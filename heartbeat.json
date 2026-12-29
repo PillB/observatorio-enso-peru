@@ -1,8 +1,8 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-28T23:58:35+00:00",
+ "at": "2026-12-29T02:02:28+00:00",
  "result": "ok",
- "reachable": "155/162",
+ "reachable": "95/102",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
@@ -19,7 +19,7 @@
   "enfen-docs": "4/11",
   "imarpe-repo": "27/27",
   "coen-paginas": "11/11",
-  "coen-docs": "74/74",
+  "coen-docs": "14/14",
   "enlaces": "3/3",
   "minsa-defunciones": "1/1"
  },
@@ -86,7 +86,8 @@
   "dns": 5,
   "empty": 1,
   "http-403": 2,
-  "ok": 2
+  "http-5xx": 1,
+  "ok": 1
  },
- "carried": 328
+ "carried": 397
 }

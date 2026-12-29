@@ -1,6 +1,6 @@
 {
  "schema": "enso-relay/1",
- "collected_at": "2026-12-28T23:58:35+00:00",
+ "collected_at": "2026-12-29T02:02:28+00:00",
  "collector": {
   "tz": "America/Lima",
   "contract": 6,
@@ -22,12 +22,12 @@
   {
    "url": "https://enfen.imarpe.gob.pe/wp-json/wp/v2/posts?per_page=10&search=comunicado",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:08+00:00",
+   "fetched_at": "2026-12-29T02:00:07+00:00",
    "expect": "json",
    "content_type": "application/json; charset=UTF-8",
    "bytes": 86635,
    "class": "ok",
-   "elapsed_s": 1.5,
+   "elapsed_s": 2.5,
    "detected": "json",
    "source": "enfen-comunicados",
    "file": "files/ad3659852de4ed1d.json",
@@ -37,27 +37,27 @@
   {
    "url": "https://enfen.imarpe.gob.pe/comunicados/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:08+00:00",
+   "fetched_at": "2026-12-29T02:00:08+00:00",
    "expect": "html",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 67660,
    "class": "ok",
-   "elapsed_s": 0.8,
+   "elapsed_s": 1.2,
    "detected": "html",
    "source": "enfen-comunicados",
-   "file": "files/ea7ccc6c575b3174.html",
-   "sha256": "ea7ccc6c575b3174b9c888119380ec8c17de9713b6247f73976f76cb255cf108",
+   "file": "files/31c36fca63e72346.html",
+   "sha256": "31c36fca63e723461c1fce3af7df3abee7768e0e6405c2816b4856cc62da838b",
    "group": "enfen"
   },
   {
    "url": "https://www.dhn.mil.pe/portal/comunicados-oficiales-enfen",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:10+00:00",
+   "fetched_at": "2026-12-29T02:00:11+00:00",
    "expect": "html",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 271242,
    "class": "ok",
-   "elapsed_s": 1.4,
+   "elapsed_s": 2.6,
    "detected": "html",
    "source": "enfen-comunicados",
    "file": "files/3fe98dcbfd4bbcd8.html",
@@ -67,12 +67,12 @@
   {
    "url": "http://met.igp.gob.pe/datos/ICEN.txt",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:10+00:00",
+   "fetched_at": "2026-12-29T02:00:11+00:00",
    "expect": "text",
    "content_type": "text/plain; charset=UTF-8",
    "bytes": 15887,
    "class": "ok",
-   "elapsed_s": 0.2,
+   "elapsed_s": 0.1,
    "detected": "text",
    "source": "igp-icen",
    "file": "files/c9e8b34b3197a561.txt",
@@ -82,12 +82,12 @@
   {
    "url": "https://www.senamhi.gob.pe/?p=fenomeno-el-nino",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:10+00:00",
+   "fetched_at": "2026-12-29T02:00:11+00:00",
    "expect": "html",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 79719,
    "class": "ok",
-   "elapsed_s": 0.4,
+   "elapsed_s": 0.5,
    "detected": "html",
    "source": "senamhi-www-senamhi-gob-pe-p-fenomeno-el-nino",
    "file": "files/4c3db76197f21b25.html",
@@ -97,12 +97,12 @@
   {
    "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:11+00:00",
+   "fetched_at": "2026-12-29T02:00:12+00:00",
    "expect": "html",
    "content_type": "text/html",
    "bytes": 64000,
    "class": "ok",
-   "elapsed_s": 0.8,
+   "elapsed_s": 0.9,
    "detected": "html",
    "source": "senamhi-www-senamhi-gob-pe-p-aviso-meteorologico",
    "file": "files/a8f9a21d4e602295.html",
@@ -112,12 +112,12 @@
   {
    "url": "https://www.senamhi.gob.pe/?p=boletines",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:12+00:00",
+   "fetched_at": "2026-12-29T02:00:13+00:00",
    "expect": "html",
    "content_type": "text/html",
    "bytes": 307862,
    "class": "ok",
-   "elapsed_s": 1.0,
+   "elapsed_s": 1.1,
    "detected": "html",
    "source": "senamhi-www-senamhi-gob-pe-p-boletines",
    "file": "files/8ab2a24356aecd3c.html",
@@ -127,12 +127,12 @@
   {
    "url": "https://www.senamhi.gob.pe/mapas/mapa-estaciones-2/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:14+00:00",
+   "fetched_at": "2026-12-29T02:00:15+00:00",
    "expect": "html",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 128269,
    "class": "ok",
-   "elapsed_s": 2.2,
+   "elapsed_s": 1.8,
    "detected": "html",
    "source": "senamhi-mapas-mapa-estaciones-2",
    "file": "files/6af85705d0cdbdb0.html",
@@ -142,12 +142,12 @@
   {
    "url": "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:14+00:00",
+   "fetched_at": "2026-12-29T02:00:15+00:00",
    "expect": "html",
    "content_type": "text/html",
    "bytes": 64000,
    "class": "ok",
-   "elapsed_s": 0.0,
+   "elapsed_s": 0.1,
    "detected": "html",
    "source": "senamhi-gestion-riesgo-desastres-avisos-meteorol",
    "file": "files/a8f9a21d4e602295.html",
@@ -157,12 +157,12 @@
   {
    "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:16+00:00",
+   "fetched_at": "2026-12-29T02:00:16+00:00",
    "expect": "text",
    "content_type": "application/xml",
    "bytes": 733270,
    "class": "ok",
-   "elapsed_s": 2.2,
+   "elapsed_s": 0.3,
    "detected": "xml",
    "source": "senamhi-geoserver-ows-service-wfs-version-2-0-0-",
    "file": "files/cb49fe58c5e8af46.xml",
@@ -172,12 +172,12 @@
   {
    "url": "https://idesep.senamhi.gob.pe/geoserver/g_100_01/ows?service=WFS&version=1.0.0&typeName=g_100_01:view_aviso_24horas_5dias_ultimos&request=GetFeature&maxFeatures=1000&outputFormat=application/json",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:17+00:00",
+   "fetched_at": "2026-12-29T02:00:17+00:00",
    "expect": "json",
    "content_type": "application/json;charset=UTF-8",
    "bytes": 71,
    "class": "ok",
-   "elapsed_s": 0.9,
+   "elapsed_s": 1.0,
    "detected": "json",
    "features": 0,
    "total": 0,
@@ -189,12 +189,12 @@
   {
    "url": "https://idesep.senamhi.gob.pe/geoserver/g_100_01/ows?service=WFS&version=1.0.0&typeName=g_100_01:view_aviso_24horas_5dias_ultimos&request=DescribeFeatureType",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:18+00:00",
+   "fetched_at": "2026-12-29T02:00:17+00:00",
    "expect": "text",
    "content_type": "text/xml",
    "bytes": 1646,
    "class": "ok",
-   "elapsed_s": 1.0,
+   "elapsed_s": 0.9,
    "detected": "xml",
    "source": "senamhi-geoserver-g-100-01-ows-service-wfs-versi-248fde",
    "file": "files/ae38c62a75455e3a.xml",
@@ -204,12 +204,12 @@
   {
    "url": "https://servicios.senamhi.gob.pe/api/risks/weather-warnings",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:19+00:00",
+   "fetched_at": "2026-12-29T02:00:18+00:00",
    "expect": "json",
    "content_type": "application/json",
    "bytes": 3567,
    "class": "ok",
-   "elapsed_s": 0.2,
+   "elapsed_s": 0.5,
    "detected": "json",
    "source": "senamhi-api-risks-weather-warnings",
    "file": "files/f3d15392eeb656d9.json",
@@ -219,12 +219,12 @@
   {
    "url": "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/2/query?where=1%3D1&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=NIVEL%2CNOMBDEP%2CNOMBPROV%2CNOMBDIST%2CFECHA&f=json",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:19+00:00",
+   "fetched_at": "2026-12-29T02:00:18+00:00",
    "expect": "json",
    "content_type": "application/json;charset=UTF-8",
    "bytes": 76942,
    "class": "ok",
-   "elapsed_s": 0.3,
+   "elapsed_s": 0.4,
    "detected": "json",
    "source": "news-senamhi-quebradas",
    "file": "files/9569a10fc9f75ce0.json",
@@ -234,12 +234,12 @@
   {
    "url": "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:20+00:00",
+   "fetched_at": "2026-12-29T02:00:19+00:00",
    "expect": "json",
    "content_type": "application/json;charset=UTF-8",
    "bytes": 16486,
    "class": "ok",
-   "elapsed_s": 0.9,
+   "elapsed_s": 0.8,
    "detected": "json",
    "source": "news-senamhi-hidrologicos",
    "file": "files/2bb7fe6c07dbaae3.json",
@@ -249,12 +249,12 @@
   {
    "url": "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:21+00:00",
+   "fetched_at": "2026-12-29T02:00:20+00:00",
    "expect": "json",
    "content_type": "application/geo+json;charset=UTF-8",
    "bytes": 42,
    "class": "ok",
-   "elapsed_s": 1.3,
+   "elapsed_s": 1.0,
    "detected": "json",
    "features": 0,
    "source": "news-senamhi-incendios",
@@ -265,12 +265,12 @@
   {
    "url": "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/5/query?where=1%3D1&outFields=NIVEL,FECHA&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:23+00:00",
+   "fetched_at": "2026-12-29T02:00:22+00:00",
    "expect": "json",
    "content_type": "application/geo+json;charset=UTF-8",
    "bytes": 35917,
    "class": "ok",
-   "elapsed_s": 1.4,
+   "elapsed_s": 1.5,
    "detected": "json",
    "features": 16,
    "source": "news-senamhi-lluvias",
@@ -281,12 +281,12 @@
   {
    "url": "https://repositorio.senamhi.gob.pe/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:23+00:00",
+   "fetched_at": "2026-12-29T02:00:22+00:00",
    "expect": "html",
    "content_type": "text/html;charset=UTF-8",
    "bytes": 10320,
    "class": "ok",
-   "elapsed_s": 0.5,
+   "elapsed_s": 0.6,
    "detected": "html",
    "source": "memoria-senamhi-repositorio-senamhi-gob-pe",
    "file": "files/74fd277ef6d9a970.html",
@@ -296,37 +296,37 @@
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=1",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:24+00:00",
+   "fetched_at": "2026-12-29T02:00:25+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 20361,
+   "bytes": 16703,
    "class": "ok",
-   "elapsed_s": 1.4,
+   "elapsed_s": 2.7,
    "detected": "rss",
    "source": "news-indeci-coen",
-   "file": "files/55041216d0b34799.xml",
-   "sha256": "55041216d0b347995511d548629828737fa15c19174ef3ef38a5bd9e93b538c9",
+   "file": "files/22bf8a068593723f.xml",
+   "sha256": "22bf8a068593723f2241aa1c39a70e4da87247eddab9c89164636e21d4f41a8d",
    "group": "indeci-coen"
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?s=boletin+informativo",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:25+00:00",
+   "fetched_at": "2026-12-29T02:00:27+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 11161,
+   "bytes": 11292,
    "class": "ok",
-   "elapsed_s": 1.0,
+   "elapsed_s": 1.8,
    "detected": "rss",
    "source": "news-indeci-coen-boletines",
-   "file": "files/62da5f4c5964e905.xml",
-   "sha256": "62da5f4c5964e905196a75d39f84909ec43903317468e37636a1470cb47a149a",
+   "file": "files/819f58025873709c.xml",
+   "sha256": "819f58025873709c3f120326ea88bab1e33de131a56d8a2a37df2b98c649fe0b",
    "group": "indeci-coen"
   },
   {
    "url": "https://snirh.ana.gob.pe/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:26+00:00",
+   "fetched_at": "2026-12-29T02:00:27+00:00",
    "expect": "html",
    "content_type": "text/html",
    "bytes": 1560,
@@ -341,12 +341,12 @@
   {
    "url": "https://snirh.ana.gob.pe/onrh/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:27+00:00",
+   "fetched_at": "2026-12-29T02:00:28+00:00",
    "expect": "html",
    "content_type": "text/html; charset=utf-8",
    "bytes": 91814,
    "class": "ok",
-   "elapsed_s": 1.1,
+   "elapsed_s": 1.2,
    "detected": "html",
    "source": "ana-onrh",
    "file": "files/11407005c56b363c.html",
@@ -356,7 +356,7 @@
   {
    "url": "https://repositorio.ana.gob.pe/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:27+00:00",
+   "fetched_at": "2026-12-29T02:00:28+00:00",
    "expect": "html",
    "content_type": "text/html",
    "bytes": 737,
@@ -371,42 +371,42 @@
   {
    "url": "https://www.imarpe.gob.pe/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:51:27+00:00",
+   "fetched_at": "2026-12-29T02:00:33+00:00",
    "expect": "html",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 303918,
    "class": "ok",
-   "elapsed_s": 0.8,
+   "elapsed_s": 4.4,
    "detected": "html",
    "source": "imarpe-www-imarpe-gob-pe",
-   "file": "files/f70659421fec43ec.html",
-   "sha256": "f70659421fec43ec9c7b9d9238c629a03d31196a14f565c787bdd00498f3c380",
+   "file": "files/2d534169754fa675.html",
+   "sha256": "2d534169754fa67531216aa974a790fed273d61e1859b707edb40908af3e5854",
    "group": "imarpe"
   },
   {
    "url": "https://www.imarpe.gob.pe/imarpe/index.php?id_seccion=I0178070000000000000000",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:16+00:00",
+   "fetched_at": "2026-12-29T02:00:42+00:00",
    "expect": "html",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 228590,
    "class": "ok",
-   "elapsed_s": 108.3,
+   "elapsed_s": 9.0,
    "detected": "html",
    "source": "imarpe-imarpe-index-php-id-seccion-i01780700000",
-   "file": "files/7ab042c1b2cd92c4.html",
-   "sha256": "7ab042c1b2cd92c4a30ba48765ed1bff3437aebbfba8dc231ffd8f89dc2730a4",
+   "file": "files/b8ece6c30d2bc583.html",
+   "sha256": "b8ece6c30d2bc583688174c43f6ee793db5db5c85e47d3bdb2625e746d257db5",
    "group": "imarpe"
   },
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Comunicado+Oficial+ENFEN%22&dsoType=ITEM&size=6&sort=dc.date.issued%2CDESC",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:19+00:00",
+   "fetched_at": "2026-12-29T02:00:44+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 57876,
    "class": "ok",
-   "elapsed_s": 3.2,
+   "elapsed_s": 2.4,
    "detected": "json",
    "source": "imarpe-repositorio-enfen",
    "file": "files/98d1c4b738c95483.json",
@@ -416,7 +416,7 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe+T%C3%A9cnico+ENFEN%22&dsoType=ITEM&size=4&sort=dc.date.issued%2CDESC",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:20+00:00",
+   "fetched_at": "2026-12-29T02:00:45+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 49929,
@@ -431,12 +431,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Bolet%C3%ADn+Semanal+Oceanogr%C3%A1fico+y+Biol%C3%B3gico%22&dsoType=ITEM&size=8&sort=dc.date.issued%2CDESC",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:21+00:00",
+   "fetched_at": "2026-12-29T02:00:46+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 96553,
    "class": "ok",
-   "elapsed_s": 1.2,
+   "elapsed_s": 1.0,
    "detected": "json",
    "source": "imarpe-repositorio-bsobp",
    "file": "files/fc0f979cd939f790.json",
@@ -446,12 +446,12 @@
   {
    "url": "https://sigrid.cenepred.gob.pe/arcgis/rest/services?f=pjson",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:21+00:00",
+   "fetched_at": "2026-12-29T02:00:46+00:00",
    "expect": "json",
    "content_type": "text/plain;charset=UTF-8",
    "bytes": 256,
    "class": "ok",
-   "elapsed_s": 0.2,
+   "elapsed_s": 0.1,
    "detected": "json",
    "source": "cenepred-arcgis-rest-services-f-pjson",
    "file": "files/7d675a08afb0c9fd.json",
@@ -461,12 +461,12 @@
   {
    "url": "https://sigrid.cenepred.gob.pe/sigridv3/escenario-trimestral/data-mm",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:26+00:00",
+   "fetched_at": "2026-12-29T02:00:51+00:00",
    "expect": "json",
    "content_type": "application/json",
    "bytes": 8698,
    "class": "ok",
-   "elapsed_s": 5.0,
+   "elapsed_s": 5.2,
    "detected": "json",
    "source": "cenepred-sigrid-escenarios",
    "file": "files/6c07812737b5c758.json",
@@ -476,12 +476,12 @@
   {
    "url": "https://geosinpad.indeci.gob.pe/indeci/rest/services/Emergencias/EMERGENCIAS_SINPAD/MapServer/0/query?where=FECHA+%3E%3D+timestamp+%272026-06-01+00%3A00%3A00%27&f=json&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22IDE_SINPAD%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%2C%7B%22statisticType%22%3A%22max%22%2C%22onStatisticField%22%3A%22FECHA%22%2C%22outStatisticFieldName%22%3A%22ultima%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SFALLE%22%2C%22outStatisticFieldName%22%3A%22sfalle%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SDESA%22%2C%22outStatisticFieldName%22%3A%22sdesa%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SLESI%22%2C%22outStatisticFieldName%22%3A%22slesi%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SDAMNI%22%2C%22outStatisticFieldName%22%3A%22sdamni%22%7D%2C%7B%22statisticType%22%3A%22sum%22%2C%22onStatisticField%22%3A%22SAFECTA%22%2C%22outStatisticFieldName%22%3A%22safecta%22%7D%5D",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:27+00:00",
+   "fetched_at": "2026-12-29T02:00:52+00:00",
    "expect": "json",
    "content_type": "application/json;charset=UTF-8",
    "bytes": 733,
    "class": "ok",
-   "elapsed_s": 0.2,
+   "elapsed_s": 0.4,
    "detected": "json",
    "source": "indeci-sinpad-danos",
    "file": "files/a0f715a21c871813.json",
@@ -491,7 +491,7 @@
   {
    "url": "https://bibliotecadigital.bnp.gob.pe/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:27+00:00",
+   "fetched_at": "2026-12-29T02:00:52+00:00",
    "expect": "html",
    "content_type": "text/html",
    "bytes": 3663,
@@ -506,42 +506,42 @@
   {
    "url": "https://apps.contraloria.gob.pe/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:27+00:00",
+   "fetched_at": "2026-12-29T02:00:53+00:00",
    "expect": "html",
    "content_type": "text/html; charset=utf-8",
    "bytes": 293421,
    "class": "ok",
-   "elapsed_s": 0.4,
+   "elapsed_s": 1.6,
    "detected": "html",
    "source": "memoria-contraloria-apps-contraloria-gob-pe",
-   "file": "files/0729949d30fd9cdc.html",
-   "sha256": "0729949d30fd9cdc5a35ad31f2e3f53bb9505688e36a89674a9f559274bdccc6",
+   "file": "files/cf4339ac296b57e9.html",
+   "sha256": "cf4339ac296b57e9e22cb5af3e41369d4371309cf484c8bc83e5018354fb2b03",
    "group": "contraloria"
   },
   {
    "url": "https://siea.midagri.gob.pe/portal/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:28+00:00",
+   "fetched_at": "2026-12-29T02:00:55+00:00",
    "expect": "html",
    "content_type": "text/html; charset=utf-8",
    "bytes": 111910,
    "class": "ok",
-   "elapsed_s": 1.2,
+   "elapsed_s": 1.6,
    "detected": "html",
    "source": "memoria-midagri-siea-midagri-gob-pe-portal",
-   "file": "files/0f3cad1a496f4e90.html",
-   "sha256": "0f3cad1a496f4e9000d73bf96324e649b7269225b30feeaaebfbf23936891ead",
+   "file": "files/d8b7d3db3869abac.html",
+   "sha256": "d8b7d3db3869abac04c2ffe82b1d72e1d811ce242c48320c8ec4a9c216a855b1",
    "group": "midagri"
   },
   {
    "url": "https://repositorio.unsa.edu.pe/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:29+00:00",
+   "fetched_at": "2026-12-29T02:00:56+00:00",
    "expect": "html",
    "content_type": "text/html; charset=utf-8",
    "bytes": 385881,
    "class": "ok",
-   "elapsed_s": 0.3,
+   "elapsed_s": 1.3,
    "detected": "html",
    "source": "memoria-unsa-repositorio-unsa-edu-pe",
    "file": "files/8bb79731b3c64cc6.html",
@@ -551,11 +551,11 @@
   {
    "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-22-2026/?wpdmdl=2253",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:30+00:00",
+   "fetched_at": "2026-12-29T02:00:58+00:00",
    "content_type": "application/pdf",
    "bytes": 603055,
    "class": "ok",
-   "elapsed_s": 1.3,
+   "elapsed_s": 1.4,
    "detected": "pdf",
    "goal": "comunicado 22-2026",
    "file": "files/8693212d2798b1a1.pdf",
@@ -565,12 +565,12 @@
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/22-2026.pdf",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:31+00:00",
+   "fetched_at": "2026-12-29T02:00:59+00:00",
    "expect": "pdf",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 3117,
    "class": "challenge",
-   "elapsed_s": 1.1,
+   "elapsed_s": 1.2,
    "detected": "html",
    "error": "página de verificación antirobots: no se guarda (no se evade)",
    "goal": "comunicado 22-2026",
@@ -579,11 +579,11 @@
   {
    "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-21-2026-2/?wpdmdl=2227",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:32+00:00",
+   "fetched_at": "2026-12-29T02:01:00+00:00",
    "content_type": "application/pdf",
    "bytes": 614500,
    "class": "ok",
-   "elapsed_s": 0.7,
+   "elapsed_s": 0.6,
    "detected": "pdf",
    "file": "files/39b818a4688a9993.pdf",
    "sha256": "39b818a4688a9993064ea0eb50ca219609b5e963f7ddc7092ea58c17baad420d",
@@ -592,12 +592,12 @@
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/21-2026.pdf",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:33+00:00",
+   "fetched_at": "2026-12-29T02:01:01+00:00",
    "expect": "pdf",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 3117,
    "class": "challenge",
-   "elapsed_s": 1.3,
+   "elapsed_s": 1.4,
    "detected": "html",
    "error": "página de verificación antirobots: no se guarda (no se evade)",
    "group": "enfen-docs"
@@ -605,12 +605,12 @@
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/23-2026.pdf",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:35+00:00",
+   "fetched_at": "2026-12-29T02:01:03+00:00",
    "expect": "pdf",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 3117,
    "class": "challenge",
-   "elapsed_s": 2.0,
+   "elapsed_s": 1.9,
    "detected": "html",
    "error": "página de verificación antirobots: no se guarda (no se evade)",
    "group": "enfen-docs"
@@ -618,7 +618,7 @@
   {
    "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-23-2026/",
    "status": 404,
-   "fetched_at": "2026-12-28T23:53:35+00:00",
+   "fetched_at": "2026-12-29T02:01:03+00:00",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 39353,
    "class": "http-4xx",
@@ -629,7 +629,7 @@
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/24-2026.pdf",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:37+00:00",
+   "fetched_at": "2026-12-29T02:01:05+00:00",
    "expect": "pdf",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 3117,
@@ -642,7 +642,7 @@
   {
    "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-24-2026/",
    "status": 404,
-   "fetched_at": "2026-12-28T23:53:37+00:00",
+   "fetched_at": "2026-12-29T02:01:05+00:00",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 39353,
    "class": "http-4xx",
@@ -653,26 +653,26 @@
   {
    "url": "https://enfen.imarpe.gob.pe/informes-tecnicos/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:38+00:00",
+   "fetched_at": "2026-12-29T02:01:06+00:00",
    "expect": "html",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 67409,
    "class": "ok",
    "elapsed_s": 1.1,
    "detected": "html",
-   "file": "files/5cc8a934afb0169d.html",
-   "sha256": "5cc8a934afb0169d01742980f4c67a00a1c876acc7a34ec7f79b2a5214b7ca63",
+   "file": "files/4fb1cc5fb548f06a.html",
+   "sha256": "4fb1cc5fb548f06a513c394c993f825042cfcec6b548495595dce1e54e14fd1c",
    "group": "enfen-docs"
   },
   {
    "url": "https://enfen.imarpe.gob.pe/download/informe-tecnico-enfen-ano-12-n19-al-28-de-octubre-de-2026/?wpdmdl=2202",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:43+00:00",
+   "fetched_at": "2026-12-29T02:01:11+00:00",
    "expect": "pdf",
    "content_type": "application/pdf",
    "bytes": 14490155,
    "class": "ok",
-   "elapsed_s": 5.0,
+   "elapsed_s": 4.9,
    "detected": "pdf",
    "goal": "informe técnico 19-2026",
    "file": "files/a3312a91c7238485.pdf",
@@ -682,12 +682,12 @@
   {
    "url": "https://enfen.imarpe.gob.pe/download/informe-tecnico-enfen-ano-12-n19-al-28-de-octubre-de-2026/",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:44+00:00",
+   "fetched_at": "2026-12-29T02:01:12+00:00",
    "expect": "pdf",
    "content_type": "text/html; charset=UTF-8",
    "bytes": 44777,
    "class": "empty",
-   "elapsed_s": 0.3,
+   "elapsed_s": 0.4,
    "detected": "html",
    "error": "se esperaba un PDF y llegó html",
    "goal": null,
@@ -696,12 +696,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Comunicado+Oficial+ENFEN%22+22-2026&dsoType=ITEM&size=5&sort=dc.date.issued%2CDESC",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:44+00:00",
+   "fetched_at": "2026-12-29T02:01:17+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 54610,
    "class": "ok",
-   "elapsed_s": 0.2,
+   "elapsed_s": 5.4,
    "detected": "json",
    "file": "files/ca2e90df1f2856e4.json",
    "sha256": "ca2e90df1f2856e417327de115bb036bd44990df3a1aebd6cd74d8580a7647be",
@@ -710,12 +710,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/24f6153b-1330-443b-880d-21603b334260/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:45+00:00",
+   "fetched_at": "2026-12-29T02:01:17+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11515,
    "class": "ok",
-   "elapsed_s": 0.9,
+   "elapsed_s": 0.1,
    "detected": "json",
    "file": "files/d8e736414aac5d0e.json",
    "sha256": "d8e736414aac5d0e8ec454a8d002b7ab6fbc52905bd3cad985b5a596ec39ee09",
@@ -724,12 +724,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/23bf632b-01cf-4f2d-abd9-c0227ad2e7b4/content",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:46+00:00",
+   "fetched_at": "2026-12-29T02:01:18+00:00",
    "expect": "pdf",
    "content_type": "application/pdf;charset=UTF-8",
    "bytes": 603055,
    "class": "ok",
-   "elapsed_s": 1.3,
+   "elapsed_s": 1.2,
    "detected": "pdf",
    "goal": "comunicado 22-2026",
    "file": "files/8693212d2798b1a1.pdf",
@@ -739,12 +739,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/5cbffc07-75ab-4129-84b2-027857adced2/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:47+00:00",
+   "fetched_at": "2026-12-29T02:01:19+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11632,
    "class": "ok",
-   "elapsed_s": 0.8,
+   "elapsed_s": 0.9,
    "detected": "json",
    "file": "files/d9a52c45eff943c8.json",
    "sha256": "d9a52c45eff943c81eeddc855e5e6de0491c368ab25076ade29e742706ec77b0",
@@ -753,7 +753,7 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/d695f545-0562-4da6-b8db-9818a0c755ac/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:48+00:00",
+   "fetched_at": "2026-12-29T02:01:20+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11632,
@@ -767,12 +767,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/6e021637-cf79-47b8-ab64-baa3abe5f4c3/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:49+00:00",
+   "fetched_at": "2026-12-29T02:01:21+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11622,
    "class": "ok",
-   "elapsed_s": 1.0,
+   "elapsed_s": 1.1,
    "detected": "json",
    "file": "files/87b46e2abd382db0.json",
    "sha256": "87b46e2abd382db05eb4e6213ea781150cfa5b0a796c39c2df0a4c425cc56b80",
@@ -781,7 +781,7 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/f379fb0d-b212-43e8-b67e-2121b8fab461/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:50+00:00",
+   "fetched_at": "2026-12-29T02:01:22+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11617,
@@ -795,12 +795,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe+T%C3%A9cnico+ENFEN%22+N%C2%B019%2C+2026&dsoType=ITEM&size=5&sort=dc.date.issued%2CDESC",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:51+00:00",
+   "fetched_at": "2026-12-29T02:01:23+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 61556,
    "class": "ok",
-   "elapsed_s": 1.2,
+   "elapsed_s": 1.0,
    "detected": "json",
    "file": "files/6a67d4502f785abd.json",
    "sha256": "6a67d4502f785abd5746e8af779bd4a0c4184ffbd5db586c1aada8515c881595",
@@ -809,12 +809,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/59692575-90e5-4a91-b321-506b6eb754bc/content",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:54+00:00",
+   "fetched_at": "2026-12-29T02:01:25+00:00",
    "expect": "pdf",
    "content_type": "application/pdf;charset=UTF-8",
    "bytes": 14490155,
    "class": "ok",
-   "elapsed_s": 3.3,
+   "elapsed_s": 1.9,
    "detected": "pdf",
    "goal": "informe técnico 19-2026",
    "file": "files/a3312a91c7238485.pdf",
@@ -824,7 +824,7 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Informe+T%C3%A9cnico+ENFEN%22+N%C2%B022%2C+2026&dsoType=ITEM&size=5&sort=dc.date.issued%2CDESC",
    "status": 200,
-   "fetched_at": "2026-12-28T23:53:55+00:00",
+   "fetched_at": "2026-12-29T02:01:25+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 64013,
@@ -838,12 +838,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/55b4f344-6750-480f-992a-3d7e9d93e387/content",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:14+00:00",
+   "fetched_at": "2026-12-29T02:01:27+00:00",
    "expect": "pdf",
    "content_type": "application/pdf;charset=UTF-8",
    "bytes": 11752755,
    "class": "ok",
-   "elapsed_s": 18.9,
+   "elapsed_s": 1.6,
    "detected": "pdf",
    "file": "files/a6d6a99509c9f76f.pdf",
    "sha256": "a6d6a99509c9f76f265b7a9956654a1a45c175b0374564361a858430ebbcc5bd",
@@ -852,12 +852,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/80a3d684-b5c3-4842-a663-da762dafede0/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:14+00:00",
+   "fetched_at": "2026-12-29T02:01:27+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11426,
    "class": "ok",
-   "elapsed_s": 0.1,
+   "elapsed_s": 0.4,
    "detected": "json",
    "file": "files/fd089b87ff7ac931.json",
    "sha256": "fd089b87ff7ac93176ab536d2d63d0f4fb208eaf33dd4b5637cf34256c8f6840",
@@ -866,12 +866,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/b201c629-7ae5-4377-bb76-cbada8e62582/content",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:18+00:00",
+   "fetched_at": "2026-12-29T02:01:29+00:00",
    "expect": "pdf",
    "content_type": "application/pdf;charset=UTF-8",
    "bytes": 5486926,
    "class": "ok",
-   "elapsed_s": 4.0,
+   "elapsed_s": 1.2,
    "detected": "pdf",
    "file": "files/5d5e0d953d775d80.pdf",
    "sha256": "5d5e0d953d775d80ff8d8a87e4f1b179c6f4341b482f1ee4cb5fa43171fde251",
@@ -880,12 +880,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/55d3cc0d-1000-453a-99ec-4bf65051d921/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:18+00:00",
+   "fetched_at": "2026-12-29T02:01:29+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11426,
    "class": "ok",
-   "elapsed_s": 0.1,
+   "elapsed_s": 0.7,
    "detected": "json",
    "file": "files/6fa406e492dbd10c.json",
    "sha256": "6fa406e492dbd10cc66107c4b96a5f66358b6bac89408bec09e6beaacbd378e8",
@@ -894,12 +894,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/d7242082-2275-4c03-a079-53100d9f9b6b/content",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:21+00:00",
+   "fetched_at": "2026-12-29T02:01:31+00:00",
    "expect": "pdf",
    "content_type": "application/pdf;charset=UTF-8",
    "bytes": 5090054,
    "class": "ok",
-   "elapsed_s": 3.0,
+   "elapsed_s": 1.4,
    "detected": "pdf",
    "file": "files/bb16b5076da31acc.pdf",
    "sha256": "bb16b5076da31acc3ffadebdf2ece6bc5c6c2367eddbb8e572d39514d7dca976",
@@ -908,12 +908,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:21+00:00",
+   "fetched_at": "2026-12-29T02:01:31+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11426,
    "class": "ok",
-   "elapsed_s": 0.1,
+   "elapsed_s": 0.8,
    "detected": "json",
    "file": "files/5dfb9c874c03c178.json",
    "sha256": "5dfb9c874c03c1782e1344989c2652ba9e9dc45ac0f786b3d4665806a2625248",
@@ -922,12 +922,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/657a6a1d-8a6e-4abe-80b4-c6dfe520f126/content",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:24+00:00",
+   "fetched_at": "2026-12-29T02:01:32+00:00",
    "expect": "pdf",
    "content_type": "application/pdf;charset=UTF-8",
    "bytes": 4723362,
    "class": "ok",
-   "elapsed_s": 2.9,
+   "elapsed_s": 1.1,
    "detected": "pdf",
    "file": "files/13ab70ba7f908971.pdf",
    "sha256": "13ab70ba7f90897134118f70c66d8fe85a44e0edcfe585beeb258323f57246ae",
@@ -936,12 +936,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/98ab2e2d-df02-46ca-980c-43bf15f11155/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:24+00:00",
+   "fetched_at": "2026-12-29T02:01:33+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11426,
    "class": "ok",
-   "elapsed_s": 0.1,
+   "elapsed_s": 0.8,
    "detected": "json",
    "file": "files/50ffa594ce4ba72b.json",
    "sha256": "50ffa594ce4ba72ba68174a9dcac0ffda32b36e6a87e0f70897878ab4cbc143f",
@@ -950,12 +950,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/7c6850e1-4b85-4fb0-8185-afb7cba7336d/content",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:26+00:00",
+   "fetched_at": "2026-12-29T02:01:35+00:00",
    "expect": "pdf",
    "content_type": "application/pdf;charset=UTF-8",
    "bytes": 4785683,
    "class": "ok",
-   "elapsed_s": 2.7,
+   "elapsed_s": 1.3,
    "detected": "pdf",
    "file": "files/0907fbaca1ff371a.pdf",
    "sha256": "0907fbaca1ff371aeda09dd1c7a3b0b30b41fc640a555bdfb9c27fbd283bdafa",
@@ -964,12 +964,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/dde08a92-c832-4158-9562-68281c6a04f8/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:27+00:00",
+   "fetched_at": "2026-12-29T02:01:35+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11426,
    "class": "ok",
-   "elapsed_s": 0.1,
+   "elapsed_s": 0.7,
    "detected": "json",
    "file": "files/9900219e845aea37.json",
    "sha256": "9900219e845aea37a8e896d8972e58f4e679650a9fddb68ffc1a04fdef817fb1",
@@ -978,12 +978,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/ed8dc111-9eb6-420f-aebf-770853680423/content",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:30+00:00",
+   "fetched_at": "2026-12-29T02:01:37+00:00",
    "expect": "pdf",
    "content_type": "application/pdf;charset=UTF-8",
    "bytes": 5017859,
    "class": "ok",
-   "elapsed_s": 3.2,
+   "elapsed_s": 1.4,
    "detected": "pdf",
    "file": "files/afad60f3184467ef.pdf",
    "sha256": "afad60f3184467ef41056caac9c0092da227e2a738662a20449d463652ad3d77",
@@ -992,12 +992,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/795b6ba9-62b4-4653-8fd1-922714fd72cd/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:30+00:00",
+   "fetched_at": "2026-12-29T02:01:37+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11426,
    "class": "ok",
-   "elapsed_s": 0.1,
+   "elapsed_s": 0.7,
    "detected": "json",
    "file": "files/4ff629b2e8dff397.json",
    "sha256": "4ff629b2e8dff3979b310a4b0fc60c94d69bda9a0d5c6c14712bde2fdeb18e85",
@@ -1006,12 +1006,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/cecfd906-5018-4557-b756-42e2b76ee182/content",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:33+00:00",
+   "fetched_at": "2026-12-29T02:01:39+00:00",
    "expect": "pdf",
    "content_type": "application/pdf;charset=UTF-8",
    "bytes": 4882349,
    "class": "ok",
-   "elapsed_s": 3.0,
+   "elapsed_s": 1.2,
    "detected": "pdf",
    "file": "files/8ceffbd2a0df3f61.pdf",
    "sha256": "8ceffbd2a0df3f61283d14a4e819781ce606274b686f26acb77c56d1433d5ce2",
@@ -1020,12 +1020,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/dc6e3c6f-98e2-45c6-a568-c4531b54949d/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:33+00:00",
+   "fetched_at": "2026-12-29T02:01:39+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11426,
    "class": "ok",
-   "elapsed_s": 0.1,
+   "elapsed_s": 0.8,
    "detected": "json",
    "file": "files/f51d9247c9fc089e.json",
    "sha256": "f51d9247c9fc089e0d371d735fcfdf9fc4e5f3c4fcc6f58a0d39027c2051503d",
@@ -1034,12 +1034,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/88894737-47ea-45ab-860b-6fc38936a14c/content",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:36+00:00",
+   "fetched_at": "2026-12-29T02:01:40+00:00",
    "expect": "pdf",
    "content_type": "application/pdf;charset=UTF-8",
    "bytes": 5131323,
    "class": "ok",
-   "elapsed_s": 3.6,
+   "elapsed_s": 1.2,
    "detected": "pdf",
    "file": "files/f3bb4fc7cb455385.pdf",
    "sha256": "f3bb4fc7cb455385aa46513241d680c72623b5d1d07192f9f6324cfbbfaad918",
@@ -1048,12 +1048,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/items/5f525db4-9da9-4f45-8053-afdb3070d930/bundles?embed=bitstreams",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:37+00:00",
+   "fetched_at": "2026-12-29T02:01:41+00:00",
    "expect": "json",
    "content_type": "application/hal+json;charset=UTF-8",
    "bytes": 11426,
    "class": "ok",
-   "elapsed_s": 0.1,
+   "elapsed_s": 0.9,
    "detected": "json",
    "file": "files/b7b21ac057defffd.json",
    "sha256": "b7b21ac057defffddc91e78223ad673a474bdda308dfccc2872a96af4ac176c0",
@@ -1062,12 +1062,12 @@
   {
    "url": "https://repositorio.imarpe.gob.pe/server/api/core/bitstreams/c9e23d4e-dc5e-41f8-aeb0-efa9dda1ce18/content",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:40+00:00",
+   "fetched_at": "2026-12-29T02:01:43+00:00",
    "expect": "pdf",
    "content_type": "application/pdf;charset=UTF-8",
    "bytes": 4621908,
    "class": "ok",
-   "elapsed_s": 3.4,
+   "elapsed_s": 1.3,
    "detected": "pdf",
    "file": "files/45a3a1f4547b0298.pdf",
    "sha256": "45a3a1f4547b0298f980adbeade529cd4290bf48cf437c781579931a53e16f12",
@@ -1076,156 +1076,422 @@
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=2",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:41+00:00",
+   "fetched_at": "2026-12-29T02:01:43+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 17048,
+   "bytes": 17106,
    "class": "ok",
-   "elapsed_s": 0.4,
+   "elapsed_s": 0.3,
    "detected": "rss",
-   "file": "files/60e5e13da4089905.xml",
-   "sha256": "60e5e13da4089905ff63e73d7afe4698da704aa363e71d0dd76ecebd91b497dc",
+   "file": "files/3af1238bd27c2ab3.xml",
+   "sha256": "3af1238bd27c2ab39c0060bd81eceac5d344b7f04a0cee6c6165f2f8c6ecf9c2",
    "group": "coen-paginas"
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=3",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:42+00:00",
+   "fetched_at": "2026-12-29T02:01:44+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 15914,
+   "bytes": 17919,
    "class": "ok",
-   "elapsed_s": 0.9,
+   "elapsed_s": 0.8,
    "detected": "rss",
-   "file": "files/92976bc06b1d0add.xml",
-   "sha256": "92976bc06b1d0add2d8c6c3b0b91ced00af9f1081426009aae8e289519490f95",
+   "file": "files/476a3be2dca77cd7.xml",
+   "sha256": "476a3be2dca77cd7d5c2600d67ce010b14f1aef1a5250d1c7f88ac8c8bf14b96",
    "group": "coen-paginas"
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=4",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:43+00:00",
+   "fetched_at": "2026-12-29T02:01:45+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 18058,
+   "bytes": 15862,
    "class": "ok",
-   "elapsed_s": 1.0,
+   "elapsed_s": 0.9,
    "detected": "rss",
-   "file": "files/9223349591e6a250.xml",
-   "sha256": "9223349591e6a2509b36903bf42047bc5463e4f83394efa6e841a34083d1ea88",
+   "file": "files/3634b83295e15987.xml",
+   "sha256": "3634b83295e159872f5394745af66ab59af2c956c83bc0ec1f628706b24b8d92",
    "group": "coen-paginas"
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=5",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:44+00:00",
+   "fetched_at": "2026-12-29T02:01:46+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 15108,
+   "bytes": 15913,
    "class": "ok",
-   "elapsed_s": 1.0,
+   "elapsed_s": 1.2,
    "detected": "rss",
-   "file": "files/07da612a8bc4e7e7.xml",
-   "sha256": "07da612a8bc4e7e77d174e78888c8ba3bf8e0b033b3c51e7230240b486c1c688",
+   "file": "files/fd431ff012515abe.xml",
+   "sha256": "fd431ff012515abe3b20517f318ef14d00e34822f908e49bda76095dfb7246f8",
    "group": "coen-paginas"
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=6",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:45+00:00",
+   "fetched_at": "2026-12-29T02:01:47+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 22643,
+   "bytes": 19982,
    "class": "ok",
-   "elapsed_s": 1.0,
+   "elapsed_s": 0.9,
    "detected": "rss",
-   "file": "files/eaebf470973a12cf.xml",
-   "sha256": "eaebf470973a12cf97d79d460932d495533df27a7bf0ae93b42a13fc37b0f818",
+   "file": "files/219362f1e5f14811.xml",
+   "sha256": "219362f1e5f148111a724acb8dc6a726548052bd778d54731743e624e2258e79",
    "group": "coen-paginas"
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=7",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:46+00:00",
+   "fetched_at": "2026-12-29T02:01:48+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 21807,
+   "bytes": 22784,
    "class": "ok",
    "elapsed_s": 1.0,
    "detected": "rss",
-   "file": "files/49cbe1fd7bf422d3.xml",
-   "sha256": "49cbe1fd7bf422d3533be2b53643a0479cf587281e343b66492e45d125c7b278",
+   "file": "files/24fc00ad3e235baa.xml",
+   "sha256": "24fc00ad3e235baa0860475b09685d914e1e0ce9967f1eb686f26c537889e8be",
    "group": "coen-paginas"
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=8",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:47+00:00",
+   "fetched_at": "2026-12-29T02:01:49+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 19180,
+   "bytes": 20263,
    "class": "ok",
    "elapsed_s": 1.0,
    "detected": "rss",
-   "file": "files/cd852e05aebdd01f.xml",
-   "sha256": "cd852e05aebdd01fda920a6e35cfdef6ef04974691e4e5aea159268db41edf95",
+   "file": "files/7d67e061be25e0d1.xml",
+   "sha256": "7d67e061be25e0d126df65102094ebee6fc42a45472b75a946844f6d2a271e70",
    "group": "coen-paginas"
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=9",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:48+00:00",
+   "fetched_at": "2026-12-29T02:01:50+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 23451,
+   "bytes": 16271,
    "class": "ok",
-   "elapsed_s": 1.0,
+   "elapsed_s": 0.9,
    "detected": "rss",
-   "file": "files/efbaece105663fee.xml",
-   "sha256": "efbaece105663fee5b59f16ca4286b786685b4ac2321ac665c02c43ad85d14c9",
+   "file": "files/ac6c8225b56e3c2a.xml",
+   "sha256": "ac6c8225b56e3c2afb2c66de92c2a5163fbf02de942c6b8e1300febb4a8da8ea",
    "group": "coen-paginas"
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=10",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:49+00:00",
+   "fetched_at": "2026-12-29T02:01:51+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 14486,
+   "bytes": 22971,
    "class": "ok",
-   "elapsed_s": 1.0,
+   "elapsed_s": 1.1,
    "detected": "rss",
-   "file": "files/2ebd171463de9aea.xml",
-   "sha256": "2ebd171463de9aeacefe107519c945cc8aef60e441fc0e0820fcc7e97e5ae584",
+   "file": "files/3055db784c5c5dcd.xml",
+   "sha256": "3055db784c5c5dcd7ca0061629e2e90330363ca920b875199f008237d5b5771f",
    "group": "coen-paginas"
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=11",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:50+00:00",
+   "fetched_at": "2026-12-29T02:01:53+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 13219,
+   "bytes": 13297,
    "class": "ok",
-   "elapsed_s": 1.0,
+   "elapsed_s": 1.1,
    "detected": "rss",
-   "file": "files/0b1c3cdfe5a42c02.xml",
-   "sha256": "0b1c3cdfe5a42c02e77f038afaa3b86e512ec7a165cef68d117e99dd0d6ce5af",
+   "file": "files/f81daf97794c82a0.xml",
+   "sha256": "f81daf97794c82a001f3e54d6623b85f8e635d87cef5bbc1ae5aa48de13838ff",
    "group": "coen-paginas"
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=12",
    "status": 200,
-   "fetched_at": "2026-12-28T23:54:51+00:00",
+   "fetched_at": "2026-12-29T02:01:53+00:00",
    "expect": "rss",
    "content_type": "application/rss+xml; charset=UTF-8",
-   "bytes": 18803,
+   "bytes": 15730,
+   "class": "ok",
+   "elapsed_s": 0.9,
+   "detected": "rss",
+   "file": "files/66df1c91d421ab7b.xml",
+   "sha256": "66df1c91d421ab7bb376491a413b90c0b9e17c22e155166f95ef24a951b24775",
+   "group": "coen-paginas"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-meteorologico-n544-2026-del-28-12-2026/",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:01:54+00:00",
+   "expect": "html",
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 60162,
+   "class": "ok",
+   "elapsed_s": 0.7,
+   "detected": "html",
+   "file": "files/f256d3649b9fcc99.html",
+   "sha256": "f256d3649b9fcc997c08e1877961b60d9730ef207e5cd5be3e2dbb6cf9972c15",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-METEOROLOGICO-N%C2%B0544-2026-DEL-28-12-2026.pdf",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:01:55+00:00",
+   "expect": "pdf",
+   "content_type": "application/pdf",
+   "bytes": 568437,
+   "class": "ok",
+   "elapsed_s": 0.9,
+   "detected": "pdf",
+   "coen_page": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-meteorologico-n544-2026-del-28-12-2026/",
+   "file": "files/31aad6d5cca29438.pdf",
+   "sha256": "31aad6d5cca2943890ef53d821352ff1fd28eda33c8a5a8bfd14e7e26f4bb99f",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-meteorologico-n543-2026-del-28-12-2026/",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:01:56+00:00",
+   "expect": "html",
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 60164,
+   "class": "ok",
+   "elapsed_s": 1.1,
+   "detected": "html",
+   "file": "files/2fd38f81ebc2035e.html",
+   "sha256": "2fd38f81ebc2035ea20910048dec2c8b92da66f9b17227686bfc49b8c3f986d8",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-METEOROLOGICO-N%C2%B0543-2026-DEL-28-12-2026.pdf",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:01:57+00:00",
+   "expect": "pdf",
+   "content_type": "application/pdf",
+   "bytes": 578431,
    "class": "ok",
    "elapsed_s": 1.0,
-   "detected": "rss",
-   "file": "files/765b401e101ecc88.xml",
-   "sha256": "765b401e101ecc882b046a3ba9ed522b3abd6ccc769c8c9ea4cfa5ba8492a03f",
-   "group": "coen-paginas"
+   "detected": "pdf",
+   "coen_page": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-meteorologico-n543-2026-del-28-12-2026/",
+   "file": "files/045290479a266d0b.pdf",
+   "sha256": "045290479a266d0ba0ec8dbd8434639937a24729279cdcf046dd476e78bb1c2e",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2025-2026-del-28-12-2026/",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:01:58+00:00",
+   "expect": "html",
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 60153,
+   "class": "ok",
+   "elapsed_s": 0.9,
+   "detected": "html",
+   "file": "files/23cbfe389d039b55.html",
+   "sha256": "23cbfe389d039b55cb3f2e90ffaf61f54b4d508f8702b7632f24bac35d8564e3",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02025-2026-Del-28-12-2026.pdf",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:01:59+00:00",
+   "expect": "pdf",
+   "content_type": "application/pdf",
+   "bytes": 466439,
+   "class": "ok",
+   "elapsed_s": 1.0,
+   "detected": "pdf",
+   "coen_page": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2025-2026-del-28-12-2026/",
+   "file": "files/af62517ecee5bd18.pdf",
+   "sha256": "af62517ecee5bd1822ec356d34cab90393dab4dae3e7a6bc0195e604d4654a05",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2024-2026-del-28-12-2026/",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:02:00+00:00",
+   "expect": "html",
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 60155,
+   "class": "ok",
+   "elapsed_s": 1.0,
+   "detected": "html",
+   "file": "files/4608c284cb64dcc4.html",
+   "sha256": "4608c284cb64dcc45dab7fbaecec3b3a006c566b0263d6b0bb05218af7cc38ed",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02024-2026-Del-28-12-2026-1.pdf",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:02:01+00:00",
+   "expect": "pdf",
+   "content_type": "application/pdf",
+   "bytes": 477437,
+   "class": "ok",
+   "elapsed_s": 1.1,
+   "detected": "pdf",
+   "coen_page": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2024-2026-del-28-12-2026/",
+   "file": "files/b67660b863f1ae28.pdf",
+   "sha256": "b67660b863f1ae284627e7ee0c8eb9fcb639c66e924e57cad2f7cc98b5352bf7",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2023-2026-del-28-12-2026-2/",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:02:02+00:00",
+   "expect": "html",
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 60159,
+   "class": "ok",
+   "elapsed_s": 0.9,
+   "detected": "html",
+   "file": "files/fa8da64bc2c02237.html",
+   "sha256": "fa8da64bc2c022376a82c53cb9637636a08101209198f22da8fdefc928b3bf51",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02024-2026-Del-28-12-2026.pdf",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:02:03+00:00",
+   "expect": "pdf",
+   "content_type": "application/pdf",
+   "bytes": 477437,
+   "class": "ok",
+   "elapsed_s": 1.0,
+   "detected": "pdf",
+   "coen_page": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2023-2026-del-28-12-2026-2/",
+   "file": "files/b67660b863f1ae28.pdf",
+   "sha256": "b67660b863f1ae284627e7ee0c8eb9fcb639c66e924e57cad2f7cc98b5352bf7",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2023-2026-del-28-12-2026/",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:02:04+00:00",
+   "expect": "html",
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 60153,
+   "class": "ok",
+   "elapsed_s": 1.1,
+   "detected": "html",
+   "file": "files/2ee51221b50270ad.html",
+   "sha256": "2ee51221b50270ad7b85692b10af71ffa2d5a0642d254da52f70734aa15cbb62",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02023-2026-Del-28-12-2026.pdf",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:02:05+00:00",
+   "expect": "pdf",
+   "content_type": "application/pdf",
+   "bytes": 468674,
+   "class": "ok",
+   "elapsed_s": 0.9,
+   "detected": "pdf",
+   "coen_page": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2023-2026-del-28-12-2026/",
+   "file": "files/4375cc8705d22a56.pdf",
+   "sha256": "4375cc8705d22a56553bd003699cfd415373beccf4a572a5cb7fc2d5aa8cfa7f",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-de-corto-plazo-ante-posible-activacion-de-quebradas-n262-28-12-2026/",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:02:06+00:00",
+   "expect": "html",
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 60404,
+   "class": "ok",
+   "elapsed_s": 1.1,
+   "detected": "html",
+   "file": "files/5d593c6d9b6a3a7d.html",
+   "sha256": "5d593c6d9b6a3a7d749d25aa31f6cc12ff38454979148dd5e4fd739098e2d1ae",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-DE-CORTO-PLAZO-ANTE-POSIBLE-ACTIVACION-DE-QUEBRADAS-N%C2%B0262-28-12-2026.pdf",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:02:07+00:00",
+   "expect": "pdf",
+   "content_type": "application/pdf",
+   "bytes": 582340,
+   "class": "ok",
+   "elapsed_s": 1.0,
+   "detected": "pdf",
+   "coen_page": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-de-corto-plazo-ante-posible-activacion-de-quebradas-n262-28-12-2026/",
+   "file": "files/27b5f0f672dca339.pdf",
+   "sha256": "27b5f0f672dca339c53f08f7b0ac8d4fa91967dfb7ddef8694f3dab1c69ed099",
+   "group": "coen-docs"
+  },
+  {
+   "url": "https://sigrid.cenepred.gob.pe/sigridv3/storage/escenario_trimestral/105_tabla.zip",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:02:08+00:00",
+   "expect": "zip",
+   "content_type": "application/x-zip-compressed",
+   "bytes": 1634775,
+   "class": "ok",
+   "elapsed_s": 0.3,
+   "detected": "zip",
+   "parent": "https://sigrid.cenepred.gob.pe/sigridv3/escenario-trimestral/data-mm",
+   "file": "files/99e193e6aa58b80b.zip",
+   "sha256": "99e193e6aa58b80b0635ada79a7f3a740cb1d72a29dd19e6cffc72072afee58f",
+   "group": "enlaces"
+  },
+  {
+   "url": "https://sigrid.cenepred.gob.pe/sigridv3/storage/escenario_trimestral/104_tabla.zip",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:02:13+00:00",
+   "expect": "zip",
+   "content_type": "application/x-zip-compressed",
+   "bytes": 1513482,
+   "class": "ok",
+   "elapsed_s": 5.0,
+   "detected": "zip",
+   "parent": "https://sigrid.cenepred.gob.pe/sigridv3/escenario-trimestral/data-mm",
+   "file": "files/9526ff2ede4a292d.zip",
+   "sha256": "9526ff2ede4a292d3c774dcbaca4c5f625e094f9e6bda67b0afcda1b3f82e12d",
+   "group": "enlaces"
+  },
+  {
+   "url": "https://sigrid.cenepred.gob.pe/sigridv3/storage/escenario_trimestral/103_tabla.zip",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:02:18+00:00",
+   "expect": "zip",
+   "content_type": "application/x-zip-compressed",
+   "bytes": 1418826,
+   "class": "ok",
+   "elapsed_s": 4.9,
+   "detected": "zip",
+   "parent": "https://sigrid.cenepred.gob.pe/sigridv3/escenario-trimestral/data-mm",
+   "file": "files/23cc0e4a08a57141.zip",
+   "sha256": "23cc0e4a08a571416b9b80fbfbf405eb516836d3bf762d3f4f20bf3c78049467",
+   "group": "enlaces"
+  },
+  {
+   "url": "https://files.minsa.gob.pe/s/RjeWiJt2wX3pMdG/download#totales-por-mes",
+   "status": 200,
+   "fetched_at": "2026-12-29T02:02:20+00:00",
+   "expect": "zip",
+   "content_type": "application/zip",
+   "bytes": 25224,
+   "class": "ok",
+   "elapsed_s": 1.9,
+   "detected": "json",
+   "downloaded": 65536,
+   "last_modified": "Mon, 28 Dec 2026 13:00:03 GMT",
+   "counted_at": "2026-12-28T23:58:17+00:00",
+   "counter": "d890f9cf4263bad5",
+   "file": "files/5deaa4378798877a.json",
+   "sha256": "5deaa4378798877a2828eeaf2dd8226a91fa0bc64bd7e21041b56d4070275eab",
+   "group": "minsa-defunciones"
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-de-corto-plazo-ante-lluvias-intensas-n-361-2026-del-28-12-2026/",
@@ -1239,7 +1505,11 @@
    "detected": "html",
    "file": "files/d369ffa917c1c459.html",
    "sha256": "d369ffa917c1c459c325970432cf945853f19b5032d22d495c28b454188449ad",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-DE-CORTO-PLAZO-ANTE-LLUVIAS-INTENSAS-N%C2%B0-361-2026-DEL-28-12-2026.pdf",
@@ -1254,7 +1524,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-de-corto-plazo-ante-lluvias-intensas-n-361-2026-del-28-12-2026/",
    "file": "files/3a2eebe21f37b9b4.pdf",
    "sha256": "3a2eebe21f37b9b4c2fedabc79f7658d28cb6f6c7b7d32f24cde47c0a1b87706",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-14487-19-10-2026-coen-indeci-0740-horas-reporte-n-1-granizadas-en-el-distrito-de-yauli-huancavelica/",
@@ -1268,7 +1542,11 @@
    "detected": "html",
    "file": "files/57f29d45092f3950.html",
    "sha256": "57f29d45092f395004ee82cab85edf4acfe2ae12b9dca7ccd049c2662d04ac87",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17935-28DIC2026-GRANIZADA-EN-EL-DISTRITO-DE-YAULI-HUANCAVELICA-4.pdf",
@@ -1283,7 +1561,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-14487-19-10-2026-coen-indeci-0740-horas-reporte-n-1-granizadas-en-el-distrito-de-yauli-huancavelica/",
    "file": "files/fc9b544cae774e77.pdf",
    "sha256": "fc9b544cae774e776218f9a5b06aaf61716277ae7b064beacd3cec222d1175c2",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17934-28dic2026-huaico-en-el-distrito-de-sama-tacna/",
@@ -1297,7 +1579,11 @@
    "detected": "html",
    "file": "files/034d6c9abea266bc.html",
    "sha256": "034d6c9abea266bcd2a78f5881f7d78874cd5111cca6fe09411d3404a25534c6",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17934-28DIC2026-HUAICO-EN-EL-DISTRITO-DE-SAMA-TACNA.pdf",
@@ -1312,7 +1598,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17934-28dic2026-huaico-en-el-distrito-de-sama-tacna/",
    "file": "files/cdbb9612195798e5.pdf",
    "sha256": "cdbb9612195798e5ddaca56fbf084299612e08ac30359d2ebe9bb8e9ae15dec0",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-16772-1-12-2026-coen-indeci-1830-horas-reporte-n-1-deslizamiento-en-el-distrito-de-constitucion-pasco/",
@@ -1326,7 +1616,11 @@
    "detected": "html",
    "file": "files/3491d3e266b4a328.html",
    "sha256": "3491d3e266b4a3284ca00d09d1b7208e585d5b6b5208f84cd210cc53c99815c3",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2750-28DIC2026-DESLIZAMIENTO-EN-EL-DISTRITO-DE-CONSTITUCION-PASCO-1.pdf",
@@ -1341,7 +1635,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-16772-1-12-2026-coen-indeci-1830-horas-reporte-n-1-deslizamiento-en-el-distrito-de-constitucion-pasco/",
    "file": "files/ef8b79a56e787dd2.pdf",
    "sha256": "ef8b79a56e787dd295af7ced22c8a6cbf657037fe94bc03eaceaff869f091e33",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1284-28dic2026-lluvias-intensas-en-el-distrito-de-oyotun-lambayeque/",
@@ -1355,7 +1653,11 @@
    "detected": "html",
    "file": "files/b7095cdf67c91bb9.html",
    "sha256": "b7095cdf67c91bb9abbf473ecc1ccd1bf4c4d6bc514a6079a9ebba213d2a5b79",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1284-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-OYOTUN-LAMBAYEQUE.pdf",
@@ -1370,7 +1672,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1284-28dic2026-lluvias-intensas-en-el-distrito-de-oyotun-lambayeque/",
    "file": "files/2445b19ccc3dc0c5.pdf",
    "sha256": "2445b19ccc3dc0c5c5b11c0cf04c9b0c1fb48ca719ef2ddc8f72d033d6bc993a",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17933-28dic2026-lluvias-intensas-en-el-distrito-de-palca-tacna/",
@@ -1384,7 +1690,11 @@
    "detected": "html",
    "file": "files/601f802e7ea77dc2.html",
    "sha256": "601f802e7ea77dc24df3be3e0da0aeee4cad9989730ca98f9894848ef865c88c",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17933-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-PALCA-TACNA-1.pdf",
@@ -1399,7 +1709,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17933-28dic2026-lluvias-intensas-en-el-distrito-de-palca-tacna/",
    "file": "files/877be0d713e8d2c1.pdf",
    "sha256": "877be0d713e8d2c190565d1a07cb7fa1e78583a22793737294cbcfd13c5ac05f",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1283-28dic2026-lluvias-intensas-en-el-distrito-de-morropon-piura/",
@@ -1413,7 +1727,11 @@
    "detected": "html",
    "file": "files/1b8c1d0e8a0ef9c8.html",
    "sha256": "1b8c1d0e8a0ef9c82b42e68b6760b0097bcb2f497d66cd044530b7238fe5bca4",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1283-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-MORROPON-PIURA.pdf",
@@ -1428,7 +1746,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1283-28dic2026-lluvias-intensas-en-el-distrito-de-morropon-piura/",
    "file": "files/c42f7252d96c5375.pdf",
    "sha256": "c42f7252d96c5375119ce32f8f99b3397ce920b6b373c4f2d2fcac5962eae52c",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-15272-30-10-2026-coen-indeci-1830-horas-reporte-n-1-helada-en-el-distrito-de-carhuamayo-junin/",
@@ -1442,7 +1764,11 @@
    "detected": "html",
    "file": "files/c792f85b342e64d1.html",
    "sha256": "c792f85b342e64d14f270db4dd81a292ddce6bc23689d57379900d2c9fca77ad",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2749-28DIC2026-HELADA-EN-EL-DISTRITO-DE-CARHUAMAYO-JUNIN-1.pdf",
@@ -1457,7 +1783,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-15272-30-10-2026-coen-indeci-1830-horas-reporte-n-1-helada-en-el-distrito-de-carhuamayo-junin/",
    "file": "files/6420b9bb5cc8f3a2.pdf",
    "sha256": "6420b9bb5cc8f3a20c0c6d52c9bf713d039ba99c0a79f7586589d6f85ace19af",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16708-30-11-2026-coen-indeci-2053-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-san-marcos-ancash/",
@@ -1471,7 +1801,11 @@
    "detected": "html",
    "file": "files/d973c7e27d433a06.html",
    "sha256": "d973c7e27d433a06760c4ad3609ec45c23ccc829406e267ba73cbf05928d2385",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17932-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-SAN-MARCOS-ANCASH-3.pdf",
@@ -1486,7 +1820,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16708-30-11-2026-coen-indeci-2053-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-san-marcos-ancash/",
    "file": "files/5df3e8156686316b.pdf",
    "sha256": "5df3e8156686316b92a67800e0210265893d9ce59912c94b92cf3310339d5ea0",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17931-28dic2026-vientos-fuertes-en-el-distrito-de-puerto-bermudez-pasco/",
@@ -1500,7 +1838,11 @@
    "detected": "html",
    "file": "files/1632f7d60bedf4ca.html",
    "sha256": "1632f7d60bedf4cae4de06f6e559d3da6cda0465bd91ed29619d6aeb2451e7ea",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17931-28DIC2026-VIENTOS-FUERTES-EN-EL-DISTRITO-DE-PUERTO-BERMUDEZ-PASCO-1.pdf",
@@ -1515,7 +1857,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17931-28dic2026-vientos-fuertes-en-el-distrito-de-puerto-bermudez-pasco/",
    "file": "files/092184ea1fabec3d.pdf",
    "sha256": "092184ea1fabec3d1e53c401ffcca7072034f153e616cd8d8caac469b83273b3",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1279-28-12-2026-coen-indeci-0710-horas-deslizamiento-en-el-distrito-de-ayacucho-ayacucho/",
@@ -1529,7 +1875,11 @@
    "detected": "html",
    "file": "files/6439f47c5dab5977.html",
    "sha256": "6439f47c5dab597763f278e62408c79a288e74b7e60fd0a42f3ca634dc9d716e",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1279-28DIC2026-DESLIZAMIENTO-EN-EL-DISTRITO-DE-AYACUCHO-AYACUCHO.pdf",
@@ -1544,7 +1894,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1279-28-12-2026-coen-indeci-0710-horas-deslizamiento-en-el-distrito-de-ayacucho-ayacucho/",
    "file": "files/e9eb4a3e93a20d2b.pdf",
    "sha256": "e9eb4a3e93a20d2b677dc0465e6179d6cc4b39ff3719b790f0844dcd9c096c84",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17915-28-12-2026-coen-indeci-0535-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-pativilca-lima/",
@@ -1558,7 +1912,11 @@
    "detected": "html",
    "file": "files/356f374e116054de.html",
    "sha256": "356f374e116054de07348eb1b8ff3a1905b250d7478e85403d10b3b9bf2d7566",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17915-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-PATIVILCA-LIMA-1.pdf",
@@ -1573,7 +1931,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17915-28-12-2026-coen-indeci-0535-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-pativilca-lima/",
    "file": "files/76032b39dd2fd2d2.pdf",
    "sha256": "76032b39dd2fd2d2478d7ad2fd39d1a6351eea8ae62339fcab152c59c4513b0d",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17914-28-12-2026-coen-indeci-0520-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-paramonga-lima/",
@@ -1587,7 +1949,11 @@
    "detected": "html",
    "file": "files/c917862c88be145a.html",
    "sha256": "c917862c88be145a8461d4854013764b4725c6e379404b6e4af43f23468abb78",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17914-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-PARAMONGA-LIMA-1.pdf",
@@ -1602,7 +1968,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17914-28-12-2026-coen-indeci-0520-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-paramonga-lima/",
    "file": "files/0fc641afc93bb242.pdf",
    "sha256": "0fc641afc93bb242c43882f354548b3d0bf36c3097607cc862682496d15922df",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1278-28-12-2026-coen-indeci-0615-horas-lluvias-intensas-en-el-distrito-de-motupe-lambayeque/",
@@ -1616,7 +1986,11 @@
    "detected": "html",
    "file": "files/8814e52a340420a0.html",
    "sha256": "8814e52a340420a0ed47aa059244e6945e39ce550fb73839c7bb84cbc8290323",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1278-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-MOTUPE-LAMBAYEQUE.pdf",
@@ -1631,7 +2005,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1278-28-12-2026-coen-indeci-0615-horas-lluvias-intensas-en-el-distrito-de-motupe-lambayeque/",
    "file": "files/57b619611bfb928d.pdf",
    "sha256": "57b619611bfb928d9ca76c9cc6ba3a4b58748d040efc48852bfc5c1a292ad34a",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1277-28-12-2026-coen-indeci-0515-horas-lluvias-intensas-en-el-distrito-de-salitral-piura/",
@@ -1645,7 +2023,11 @@
    "detected": "html",
    "file": "files/07faf68f33392e4e.html",
    "sha256": "07faf68f33392e4e09a4e55b1b102c9c42d7614c78b71427247f2916db2a24fb",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1277-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-SALITRAL-PIURA.pdf",
@@ -1660,7 +2042,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1277-28-12-2026-coen-indeci-0515-horas-lluvias-intensas-en-el-distrito-de-salitral-piura/",
    "file": "files/b99f63d89cc50168.pdf",
    "sha256": "b99f63d89cc5016869572f22c97612b8cfbfb9f11a3ba59fc6c19ded84b464df",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1276-28-12-2026-coen-indeci-0510-horas-huaico-en-el-distrito-de-quiquijana-cusco/",
@@ -1674,7 +2060,11 @@
    "detected": "html",
    "file": "files/959d28b987942dcf.html",
    "sha256": "959d28b987942dcfc93f323e974c35ec5b0bc5c06a3dd6ffccc8c8c24c20cade",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1276-28DIC2026-HUAICO-EN-EL-DISTRITO-DE-QUIQUIJANA-CUSCO.pdf",
@@ -1689,7 +2079,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1276-28-12-2026-coen-indeci-0510-horas-huaico-en-el-distrito-de-quiquijana-cusco/",
    "file": "files/af6a862d70faeda9.pdf",
    "sha256": "af6a862d70faeda9baf7bc9556a6d337b36703f63a7183197d87f8aac40d3ef6",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1275-28-12-2026-coen-indeci-0505-horas-lluvias-intensas-en-el-distrito-de-kosnipata-cusco/",
@@ -1703,7 +2097,11 @@
    "detected": "html",
    "file": "files/df4e8a4bb8b3102d.html",
    "sha256": "df4e8a4bb8b3102d0dc7c5001df0084d2fbfb90c7fe5761d29b4b1dd86e5a62e",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1275-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-KOSNIPATA-CUSCO.pdf",
@@ -1718,7 +2116,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1275-28-12-2026-coen-indeci-0505-horas-lluvias-intensas-en-el-distrito-de-kosnipata-cusco/",
    "file": "files/9e142afbcd76b0db.pdf",
    "sha256": "9e142afbcd76b0db3536bfcbe8407ad4766042473b837cad239d4c827396ba1f",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1273-28-12-2026-coen-indeci-0010-horas-lluvias-intensas-en-el-distrito-de-parinas-piura/",
@@ -1732,7 +2134,11 @@
    "detected": "html",
    "file": "files/0650750e5c030066.html",
    "sha256": "0650750e5c030066ea0bf1d126803a780d13fca5b6afa793f1f8db7de80d2615",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1273-28DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-PARINAS-PIURA-1.pdf",
@@ -1747,7 +2153,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1273-28-12-2026-coen-indeci-0010-horas-lluvias-intensas-en-el-distrito-de-parinas-piura/",
    "file": "files/b36eab9f3d5813df.pdf",
    "sha256": "b36eab9f3d5813dfa3cd93e82c87445672998aca493c71a3d8e0b8d3c179e6ae",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-de-peligro-inminente-n-o-0160-27-12-2026-coen-indeci-2355-horas-reporte-n-o-1-por-inundacion-por-desborde-de-rio-en-el-distrito-de-culebras-ancash/",
@@ -1761,7 +2171,11 @@
    "detected": "html",
    "file": "files/f4aa543d9a3ebb6d.html",
    "sha256": "f4aa543d9a3ebb6d35e5f2bfee9c404dbb9900f69be5a2b64e312b3d2220aac5",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-DE-PELIGRO-INMINENTE-N.o-0160-27DIC2026-POR-INUNDACION-POR-DESBORDE-DE-RIO-EN-EL-DISTRITO-DE-CULEBRAS-ANCASH-1.pdf",
@@ -1776,7 +2190,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-de-peligro-inminente-n-o-0160-27-12-2026-coen-indeci-2355-horas-reporte-n-o-1-por-inundacion-por-desborde-de-rio-en-el-distrito-de-culebras-ancash/",
    "file": "files/d1a4d1ee6ba9bc9d.pdf",
    "sha256": "d1a4d1ee6ba9bc9dc1450f39f23a1fcfd78d7913aabb41ea375fad076e36733f",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17816-24dic2026-lluvias-intensas-en-el-distrito-de-tambogrande-piura/",
@@ -1790,7 +2208,11 @@
    "detected": "html",
    "file": "files/70fab0c8a6b882c4.html",
    "sha256": "70fab0c8a6b882c439da3c8bda5f1220396606ebe459e0c2ff3dbbd45d70d6bc",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17912-27DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-TAMBOGRANDE-PIURA-3.pdf",
@@ -1805,7 +2227,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17816-24dic2026-lluvias-intensas-en-el-distrito-de-tambogrande-piura/",
    "file": "files/5d54911e6a54e87b.pdf",
    "sha256": "5d54911e6a54e87b1681aa763e59c3d3bfe62e42aeb018b433508a9b987c45ab",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1272-27-12-2026-coen-indeci-2120-horas-lluvias-intensas-en-el-distrito-de-chaclacayo-lima/",
@@ -1819,7 +2245,11 @@
    "detected": "html",
    "file": "files/365fadeea8ce6044.html",
    "sha256": "365fadeea8ce6044ac327a8c5ffeb6c622cc0f28846d76b5c7d1984dc33fef2b",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1272-27DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-CHACLACAYO-LIMA.pdf",
@@ -1834,7 +2264,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1272-27-12-2026-coen-indeci-2120-horas-lluvias-intensas-en-el-distrito-de-chaclacayo-lima/",
    "file": "files/bc92cef3ce941a06.pdf",
    "sha256": "bc92cef3ce941a0661502114705f32b64059a879eaca317a66980d25fd7601a3",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/eporte-complementario-n-o-17211-10-12-2026-coen-indeci-1530-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-lancones-piura/",
@@ -1848,7 +2282,11 @@
    "detected": "html",
    "file": "files/931a4d2efa01605e.html",
    "sha256": "931a4d2efa01605ea9fbecb28b8608f54acad5eb5cd7383b6d6d6bbb31d3a707",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17906-27DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-LANCONES-PIURA-4.pdf",
@@ -1863,7 +2301,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/eporte-complementario-n-o-17211-10-12-2026-coen-indeci-1530-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-lancones-piura/",
    "file": "files/f32272c33976b94c.pdf",
    "sha256": "f32272c33976b94c10780f2b204293a15c523394fdb8e4005e1dc55c0ecb5436",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17848-25-12-2026-coen-indeci-1805-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-nicolas-de-pierola-arequipa/",
@@ -1877,7 +2319,11 @@
    "detected": "html",
    "file": "files/2c7155808cf6fd29.html",
    "sha256": "2c7155808cf6fd296a49e02efaa125e986ac3f0050a928b534a40785a0b41342",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17900-27DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-NICOLAS-DE-PIEROLA-AREQUIPA-3.pdf",
@@ -1892,7 +2338,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17848-25-12-2026-coen-indeci-1805-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-nicolas-de-pierola-arequipa/",
    "file": "files/e6e48ae8b8696e66.pdf",
    "sha256": "e6e48ae8b8696e664c2f6836e23557fa28733ec124056f7eefe33bc403fcaf49",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-1775-23-12-2026-coen-indeci-1745-horas-reporte-n-o-1-huaico-en-el-distrito-de-atico-arequipa/",
@@ -1906,7 +2356,11 @@
    "detected": "html",
    "file": "files/0f12493412c5f9f5.html",
    "sha256": "0f12493412c5f9f58cb00f1d7800dca4a4a2c5165cffff986574f4ec53aedd38",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17896-27DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-ATICO-AREQUIPA-7.pdf",
@@ -1921,7 +2375,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-1775-23-12-2026-coen-indeci-1745-horas-reporte-n-o-1-huaico-en-el-distrito-de-atico-arequipa/",
    "file": "files/5c9c1f6580d47652.pdf",
    "sha256": "5c9c1f6580d47652ad18ec0140046f7d26c623a189ad2bf1e5bd092d9e6b4377",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-14662-21-10-2026-coen-indeci-1029-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-sicchez-piura/",
@@ -1935,7 +2393,11 @@
    "detected": "html",
    "file": "files/8ce844a7040b2964.html",
    "sha256": "8ce844a7040b296481ec24c240ef188ecbf79bcb1d39130f90f002bab889360c",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17894-27DIC2026-LLUVIAS-INTENSAS-EN-EL-DEPARTAMENTO-DE-PIURA-23.pdf",
@@ -1950,7 +2412,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-14662-21-10-2026-coen-indeci-1029-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-sicchez-piura/",
    "file": "files/3523e463b73f1e12.pdf",
    "sha256": "3523e463b73f1e12e414ccf06756d33a924245679e33f06cff340b8405f750e0",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17849-25-12-2026-coen-indeci-1835-horas-reporte-n-1-huaico-en-el-distrito-de-mariscal-caceres-arequipa/",
@@ -1964,7 +2430,11 @@
    "detected": "html",
    "file": "files/ce4940b5f6453606.html",
    "sha256": "ce4940b5f6453606d2df52d2453c0a881db769783702f0c1e4daeec548016412",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17893-27DIC2026-HUAICO-EN-EL-DISTRITO-DE-MARISCAL-CACERES-AREQUIPA-2.pdf",
@@ -1979,7 +2449,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17849-25-12-2026-coen-indeci-1835-horas-reporte-n-1-huaico-en-el-distrito-de-mariscal-caceres-arequipa/",
    "file": "files/f1a5e0064c17319f.pdf",
    "sha256": "f1a5e0064c17319ff64e0ef2599f74b0020bee05ee24bb9e3243baa6abb59bde",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17838-25-12-2026-coen-indeci-1420-horas-reporte-n-o-1-huaico-en-el-distrito-de-quechualla-arequipa/",
@@ -1993,7 +2467,11 @@
    "detected": "html",
    "file": "files/28ece999b721fdcb.html",
    "sha256": "28ece999b721fdcbeef910a0ce0ef5f2026d22dbb5a6c08976b199774ee45fb4",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17887-27DIC2026-HUAICO-EN-EL-DISTRITO-DE-QUECHUALLA-AREQUIPA-2.pdf",
@@ -2008,7 +2486,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17838-25-12-2026-coen-indeci-1420-horas-reporte-n-o-1-huaico-en-el-distrito-de-quechualla-arequipa/",
    "file": "files/611bb48b63b3486a.pdf",
    "sha256": "611bb48b63b3486aee2c808b67e0390c44dfb329f4f0e1857518856231a2a751",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1264-24dic2026-huaico-en-el-distrito-de-san-mateo-lima-pdf/",
@@ -2022,7 +2504,11 @@
    "detected": "html",
    "file": "files/7ee75ab74ff1c042.html",
    "sha256": "7ee75ab74ff1c0426ea932c581287b9083354d12965e314f3b688c7abc0fedff",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17880-27DIC2026-HUAICO-EN-EL-DISTRITO-DE-SAN-MATEO-LIMA-4.pdf",
@@ -2037,7 +2523,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1264-24dic2026-huaico-en-el-distrito-de-san-mateo-lima-pdf/",
    "file": "files/1e0c42da863f75c9.pdf",
    "sha256": "1e0c42da863f75c969658bfa80168421908e12b67ffe82826f3ebf382f984311",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1267-25-12-2026-coen-indeci-2220-horas-colapso-de-estructura-por-agente-climatico-en-el-distrito-de-chulucanas-piura/",
@@ -2051,7 +2541,11 @@
    "detected": "html",
    "file": "files/49cc32f948be9793.html",
    "sha256": "49cc32f948be9793063158e9dc0fbcc11ee2f0277fcf296970c94198237bf33e",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1267-25DIC2026-COLAPSO-DE-ESTRUCTURA-POR-AGENTE-CLIMATICO-EN-EL-DISTRITO-DE-CHULUCANAS-PIURA.pdf",
@@ -2066,7 +2560,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1267-25-12-2026-coen-indeci-2220-horas-colapso-de-estructura-por-agente-climatico-en-el-distrito-de-chulucanas-piura/",
    "file": "files/3fa53d69bda2b3bd.pdf",
    "sha256": "3fa53d69bda2b3bdeec3431c7987f47765fe8a42570c809e2102ceb76ea486b4",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17090-7-12-2026-coen-indeci-2150-horas-reporte-n-o-1-incendio-forestal-en-el-distrito-de-colcha-cusco/",
@@ -2080,7 +2578,11 @@
    "detected": "html",
    "file": "files/95617c1af5a9d0ed.html",
    "sha256": "95617c1af5a9d0ed51074fa80e38ec120c721e8c5a7f29d757c0375fa8137876",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17839-25DIC2026-INCENDIO-FORESTAL-EN-EL-DISTRITO-DE-COLCHA-CUSCO-3.pdf",
@@ -2095,7 +2597,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17090-7-12-2026-coen-indeci-2150-horas-reporte-n-o-1-incendio-forestal-en-el-distrito-de-colcha-cusco/",
    "file": "files/02cb948cc9a879c9.pdf",
    "sha256": "02cb948cc9a879c9b2417ed2210ec2d5f8c82ece6105b35f1ec13f0b3b03d470",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16811-2-12-2026-coen-indeci-1350-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-chugur-cajamarca/",
@@ -2109,7 +2615,11 @@
    "detected": "html",
    "file": "files/32edd684065b31e2.html",
    "sha256": "32edd684065b31e24d2618cf577ee52e879401e1161e28f80a0aaea35afbe0a5",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17845-25DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-CHUGUR-CAJAMARCA-3.pdf",
@@ -2124,7 +2634,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16811-2-12-2026-coen-indeci-1350-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-chugur-cajamarca/",
    "file": "files/1b0c486b4df25a66.pdf",
    "sha256": "1b0c486b4df25a66b9a02ed8ba3cf32bd2716f4b8a91115b4b4cdaae33b270a7",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17767-23-12-2026-coen-indeci-1540-horas-reporte-n-1-huaico-en-el-distrito-de-caraybamba-apurimac/",
@@ -2138,7 +2652,11 @@
    "detected": "html",
    "file": "files/6efdb07c8182205d.html",
    "sha256": "6efdb07c8182205d77531ad15ec750b48f3e749fac3b32596c8836ba5d23a573",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17844-25DIC2026-HUAICO-EN-EL-DISTRITO-DE-CARAYBAMBA-APURIMAC-2.pdf",
@@ -2153,7 +2671,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17767-23-12-2026-coen-indeci-1540-horas-reporte-n-1-huaico-en-el-distrito-de-caraybamba-apurimac/",
    "file": "files/01e9288e29fc613b.pdf",
    "sha256": "01e9288e29fc613b0311551f46dd5acb16cc3eb816678a794a73e2a5e2ad3603",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-15981-16-11-2026-coen-indeci-1135-horas-reporte-n-o-1-huaico-en-el-distrito-de-ticllos-ancash/",
@@ -2167,7 +2689,11 @@
    "detected": "html",
    "file": "files/ebb318005dd87f4a.html",
    "sha256": "ebb318005dd87f4af042c7a01d77223b511c9fa350330df6f0b1189510b0ec53",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17842-25DIC2026-HUAICO-EN-EL-DISTRITO-DE-TICLLOS-ANCASH-4.pdf",
@@ -2182,7 +2708,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-15981-16-11-2026-coen-indeci-1135-horas-reporte-n-o-1-huaico-en-el-distrito-de-ticllos-ancash/",
    "file": "files/4c2b871744d13d83.pdf",
    "sha256": "4c2b871744d13d8354b4c192d6bd2c7aa5c219cd17782f30a28b534853d78b83",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16805-2-12-2026-coen-indeci-1220-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-san-pablo-cusco/",
@@ -2196,7 +2726,11 @@
    "detected": "html",
    "file": "files/5a1ff5b30d1860eb.html",
    "sha256": "5a1ff5b30d1860eb387af1983d3fb20444168b9d5076d0d9c03363ce8f9bd512",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17840-25DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-SAN-PABLO-CUSCO-4.pdf",
@@ -2211,7 +2745,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16805-2-12-2026-coen-indeci-1220-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-san-pablo-cusco/",
    "file": "files/d9efa57d4d1bc825.pdf",
    "sha256": "d9efa57d4d1bc8250f51cc91e1556229d9f1f94e32ea4a399f16f9a5bd935cfa",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1129-11-11-2026-coen-indeci-2220-horas-lluvias-intensas-en-el-distrito-de-lircay-huancavelica/",
@@ -2225,7 +2763,11 @@
    "detected": "html",
    "file": "files/734374901154eabd.html",
    "sha256": "734374901154eabd6504f42f9b937842e13f240c621a8fd9abc20a5dc8f196ad",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17837-25DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-LIRCAY-HUANCAVELICA-2.pdf",
@@ -2240,7 +2782,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1129-11-11-2026-coen-indeci-2220-horas-lluvias-intensas-en-el-distrito-de-lircay-huancavelica/",
    "file": "files/798780f6bea7b283.pdf",
    "sha256": "798780f6bea7b28377dbed67ab28f3f04949b9d9948acff8b1527eb285e3c228",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16796-2-12-2026-coen-indeci-0425-horas-reporte-n-o-1-vientos-fuertes-en-el-distrito-de-colquemarca-cusco/",
@@ -2254,7 +2800,11 @@
    "detected": "html",
    "file": "files/29cc30fef083ce05.html",
    "sha256": "29cc30fef083ce05ace6b35b71c55c16a77b0ecb3acad46ad9401ce3d3ece482",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2747-25DIC2026-VIENTOS-FUERTES-EN-EL-DISTRITO-DE-COLQUEMARCA-CUSCO-1.pdf",
@@ -2269,7 +2819,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16796-2-12-2026-coen-indeci-0425-horas-reporte-n-o-1-vientos-fuertes-en-el-distrito-de-colquemarca-cusco/",
    "file": "files/b53c50f267943be5.pdf",
    "sha256": "b53c50f267943be5f32f88439ab82cf171e1bd109e4e9d0cdbc4ac84121e66ec",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-15689-9-11-2026-coen-indeci-1215-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-inkawasi-cusco/",
@@ -2283,7 +2837,11 @@
    "detected": "html",
    "file": "files/1f77ccff77ec9c7c.html",
    "sha256": "1f77ccff77ec9c7c55d6ee2188c988ef0d1592ea9af4ae9eeb2d94cd82bb9ae2",
-   "group": "coen-docs"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2746-25DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-INKAWASI-CUSCO-2.pdf",
@@ -2298,70 +2856,11 @@
    "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-15689-9-11-2026-coen-indeci-1215-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-inkawasi-cusco/",
    "file": "files/844d904ba2a35fb6.pdf",
    "sha256": "844d904ba2a35fb6bc127900c6036b75dab40d3d25206940ef345178e3a8c7aa",
-   "group": "coen-docs"
-  },
-  {
-   "url": "https://sigrid.cenepred.gob.pe/sigridv3/storage/escenario_trimestral/105_tabla.zip",
-   "status": 200,
-   "fetched_at": "2026-12-28T23:56:05+00:00",
-   "expect": "zip",
-   "content_type": "application/x-zip-compressed",
-   "bytes": 1634775,
-   "class": "ok",
-   "elapsed_s": 0.4,
-   "detected": "zip",
-   "parent": "https://sigrid.cenepred.gob.pe/sigridv3/escenario-trimestral/data-mm",
-   "file": "files/99e193e6aa58b80b.zip",
-   "sha256": "99e193e6aa58b80b0635ada79a7f3a740cb1d72a29dd19e6cffc72072afee58f",
-   "group": "enlaces"
-  },
-  {
-   "url": "https://sigrid.cenepred.gob.pe/sigridv3/storage/escenario_trimestral/104_tabla.zip",
-   "status": 200,
-   "fetched_at": "2026-12-28T23:56:10+00:00",
-   "expect": "zip",
-   "content_type": "application/x-zip-compressed",
-   "bytes": 1513482,
-   "class": "ok",
-   "elapsed_s": 4.9,
-   "detected": "zip",
-   "parent": "https://sigrid.cenepred.gob.pe/sigridv3/escenario-trimestral/data-mm",
-   "file": "files/9526ff2ede4a292d.zip",
-   "sha256": "9526ff2ede4a292d3c774dcbaca4c5f625e094f9e6bda67b0afcda1b3f82e12d",
-   "group": "enlaces"
-  },
-  {
-   "url": "https://sigrid.cenepred.gob.pe/sigridv3/storage/escenario_trimestral/103_tabla.zip",
-   "status": 200,
-   "fetched_at": "2026-12-28T23:56:15+00:00",
-   "expect": "zip",
-   "content_type": "application/x-zip-compressed",
-   "bytes": 1418826,
-   "class": "ok",
-   "elapsed_s": 5.0,
-   "detected": "zip",
-   "parent": "https://sigrid.cenepred.gob.pe/sigridv3/escenario-trimestral/data-mm",
-   "file": "files/23cc0e4a08a57141.zip",
-   "sha256": "23cc0e4a08a571416b9b80fbfbf405eb516836d3bf762d3f4f20bf3c78049467",
-   "group": "enlaces"
-  },
-  {
-   "url": "https://files.minsa.gob.pe/s/RjeWiJt2wX3pMdG/download#totales-por-mes",
-   "status": 200,
-   "fetched_at": "2026-12-28T23:58:17+00:00",
-   "expect": "zip",
-   "content_type": "application/zip",
-   "bytes": 25224,
-   "class": "ok",
-   "elapsed_s": 121.6,
-   "detected": "json",
-   "downloaded": 691636873,
-   "last_modified": "Mon, 28 Dec 2026 13:00:03 GMT",
-   "counted_at": "2026-12-28T23:58:17+00:00",
-   "counter": "d890f9cf4263bad5",
-   "file": "files/5deaa4378798877a.json",
-   "sha256": "5deaa4378798877a2828eeaf2dd8226a91fa0bc64bd7e21041b56d4070275eab",
-   "group": "minsa-defunciones"
+   "group": "coen-docs",
+   "carried": true,
+   "last_attempt": {
+    "note": "no se pidió esta noche"
+   }
   },
   {
    "url": "https://portal.indeci.gob.pe/emergencias/feed/?paged=13",
@@ -7983,101 +8482,6 @@
    }
   },
   {
-   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17849-25DIC2026-HUAICO-EN-EL-DISTRITO-DE-MARISCAL-CACERES-AREQUIPA-1.pdf",
-   "status": 200,
-   "fetched_at": "2026-12-26T02:02:36+00:00",
-   "expect": "pdf",
-   "content_type": "application/pdf",
-   "bytes": 365900,
-   "class": "ok",
-   "elapsed_s": 0.7,
-   "detected": "pdf",
-   "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17849-25-12-2026-coen-indeci-1835-horas-reporte-n-1-huaico-en-el-distrito-de-mariscal-caceres-arequipa/",
-   "file": "files/d521e1aeeb0dcb31.pdf",
-   "sha256": "d521e1aeeb0dcb31437d7151ce8d7d2cdacac179d901bf0eedbb53424bf07483",
-   "group": "coen-docs",
-   "carried": true,
-   "last_attempt": {
-    "note": "no se pidió esta noche"
-   }
-  },
-  {
-   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17848-25DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-NICOLAS-DE-PIEROLA-AREQUIPA-1.pdf",
-   "status": 200,
-   "fetched_at": "2026-12-26T02:02:38+00:00",
-   "expect": "pdf",
-   "content_type": "application/pdf",
-   "bytes": 356747,
-   "class": "ok",
-   "elapsed_s": 0.9,
-   "detected": "pdf",
-   "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17848-25-12-2026-coen-indeci-1805-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-nicolas-de-pierola-arequipa/",
-   "file": "files/9370f15f7f2a056c.pdf",
-   "sha256": "9370f15f7f2a056cca422aa14dcd019aa5df9d40c55d8b1800dc333a0ce216e3",
-   "group": "coen-docs",
-   "carried": true,
-   "last_attempt": {
-    "note": "no se pidió esta noche"
-   }
-  },
-  {
-   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17846-25DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-ATICO-AREQUIPA-3.pdf",
-   "status": 200,
-   "fetched_at": "2026-12-26T02:02:42+00:00",
-   "expect": "pdf",
-   "content_type": "application/pdf",
-   "bytes": 443523,
-   "class": "ok",
-   "elapsed_s": 1.1,
-   "detected": "pdf",
-   "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-1775-23-12-2026-coen-indeci-1745-horas-reporte-n-o-1-huaico-en-el-distrito-de-atico-arequipa/",
-   "file": "files/0c4d1b1620cdc1ed.pdf",
-   "sha256": "0c4d1b1620cdc1ed9f84e4461b1dbe926b632eb5596ab8c75fb8033f1a4bde15",
-   "group": "coen-docs",
-   "carried": true,
-   "last_attempt": {
-    "note": "no se pidió esta noche"
-   }
-  },
-  {
-   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17843-25DIC2026-HUAICO-EN-EL-DISTRITO-DE-SAN-MATEO-LIMA-2.pdf",
-   "status": 200,
-   "fetched_at": "2026-12-26T02:02:46+00:00",
-   "expect": "pdf",
-   "content_type": "application/pdf",
-   "bytes": 377344,
-   "class": "ok",
-   "elapsed_s": 0.7,
-   "detected": "pdf",
-   "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1264-24dic2026-huaico-en-el-distrito-de-san-mateo-lima-pdf/",
-   "file": "files/bd0a8ad8796e73a4.pdf",
-   "sha256": "bd0a8ad8796e73a47ae2eeee8d0df8b515766b2d6f6365b833efda470b787134",
-   "group": "coen-docs",
-   "carried": true,
-   "last_attempt": {
-    "note": "no se pidió esta noche"
-   }
-  },
-  {
-   "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17841-25DIC2026-HUAICO-EN-EL-DISTRITO-DE-SAN-GABAN-PUNO-12-.pdf",
-   "status": 200,
-   "fetched_at": "2026-12-26T02:02:48+00:00",
-   "expect": "pdf",
-   "content_type": "application/pdf",
-   "bytes": 1060442,
-   "class": "ok",
-   "elapsed_s": 1.0,
-   "detected": "pdf",
-   "coen_page": "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17716-22-12-2026-coen-indeci-0805-horas-reporte-n-1-huaico-en-el-distrito-de-san-gaban-puno/",
-   "file": "files/ee67e2f8a949001c.pdf",
-   "sha256": "ee67e2f8a949001c09c027a9ab3d6f7340cf21ea20f24855742d19078ec8d43c",
-   "group": "coen-docs",
-   "carried": true,
-   "last_attempt": {
-    "note": "no se pidió esta noche"
-   }
-  },
-  {
    "url": "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17838-25DIC2026-HUAICO-EN-EL-DISTRITO-DE-QUECHUALLA-AREQUIPA-1.pdf",
    "status": 200,
    "fetched_at": "2026-12-26T02:02:56+00:00",
@@ -8447,7 +8851,7 @@
   "enfen-docs": "4/11",
   "imarpe-repo": "27/27",
   "coen-paginas": "11/11",
-  "coen-docs": "74/74",
+  "coen-docs": "14/14",
   "enlaces": "3/3",
   "minsa-defunciones": "1/1"
  },
@@ -8476,102 +8880,102 @@
    "class": "ok",
    "http": 200,
    "bytes": 77006,
-   "ms": 1495,
+   "ms": 2121,
    "detail": "",
    "robots": "allowed",
-   "at": "2026-12-28T23:58:19+00:00",
+   "at": "2026-12-29T02:02:24+00:00",
    "vantage": "peru-server"
   },
   "https://web.archive.org/cdx/search/cdx?url=elcomercio.com.pe/*&from=1997&to=1998&limit=5&output=json": {
-   "class": "ok",
-   "http": 200,
-   "bytes": 3,
-   "ms": 15786,
+   "class": "http-5xx",
+   "http": 503,
+   "bytes": 11832,
+   "ms": 5161,
    "detail": "",
    "robots": "absent",
-   "at": "2026-12-28T23:58:34+00:00",
+   "at": "2026-12-29T02:02:27+00:00",
    "vantage": "peru-server"
   },
   "https://repositorio.bnp.gob.pe/": {
    "class": "dns",
    "http": null,
    "bytes": 0,
-   "ms": 3,
+   "ms": 4,
    "detail": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
    "robots": "allowed",
-   "at": "2026-12-28T23:58:17+00:00",
+   "at": "2026-12-29T02:02:21+00:00",
    "vantage": "peru-server"
   },
   "https://catalogo.bnp.gob.pe/": {
    "class": "dns",
    "http": null,
    "bytes": 0,
-   "ms": 3,
+   "ms": 6,
    "detail": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
    "robots": "allowed",
-   "at": "2026-12-28T23:58:17+00:00",
+   "at": "2026-12-29T02:02:21+00:00",
    "vantage": "peru-server"
   },
   "https://www.indeci.gob.pe/": {
    "class": "dns",
    "http": null,
    "bytes": 0,
-   "ms": 2,
+   "ms": 9,
    "detail": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
    "robots": "allowed",
-   "at": "2026-12-28T23:58:17+00:00",
+   "at": "2026-12-29T02:02:21+00:00",
    "vantage": "peru-server"
   },
   "https://bvpad.indeci.gob.pe/": {
    "class": "dns",
    "http": null,
    "bytes": 0,
-   "ms": 1,
+   "ms": 6,
    "detail": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
    "robots": "allowed",
-   "at": "2026-12-28T23:58:17+00:00",
+   "at": "2026-12-29T02:02:21+00:00",
    "vantage": "peru-server"
   },
   "https://spij.minjus.gob.pe/": {
    "class": "empty",
    "http": 200,
    "bytes": 172,
-   "ms": 53,
+   "ms": 724,
    "detail": "HTML casi vacío",
    "robots": "absent",
-   "at": "2026-12-28T23:58:17+00:00",
+   "at": "2026-12-29T02:02:21+00:00",
    "vantage": "peru-server"
   },
   "https://www.rcc.gob.pe/": {
    "class": "dns",
    "http": null,
    "bytes": 0,
-   "ms": 1,
+   "ms": 4,
    "detail": "ConnectError: [Errno 8] nodename nor servname provided, or not known",
    "robots": "allowed",
-   "at": "2026-12-28T23:58:17+00:00",
+   "at": "2026-12-29T02:02:21+00:00",
    "vantage": "peru-server"
   },
   "https://www.tvperu.gob.pe/": {
    "class": "http-403",
    "http": 403,
    "bytes": 118,
-   "ms": 96,
+   "ms": 110,
    "detail": "",
    "robots": "absent",
-   "at": "2026-12-28T23:58:18+00:00",
+   "at": "2026-12-29T02:02:21+00:00",
    "vantage": "peru-server"
   },
   "https://www.radionacional.gob.pe/": {
    "class": "http-403",
    "http": 403,
    "bytes": 118,
-   "ms": 97,
+   "ms": 108,
    "detail": "",
    "robots": "absent",
-   "at": "2026-12-28T23:58:18+00:00",
+   "at": "2026-12-29T02:02:21+00:00",
    "vantage": "peru-server"
   }
  },
- "carried": 328
+ "carried": 397
 }
