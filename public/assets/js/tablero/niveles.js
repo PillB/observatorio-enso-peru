@@ -25,8 +25,8 @@ export const SENTIDO = {
   },
   quebradas: {
     titulo: 'Aviso de posible huaico', quien: 'SENAMHI', certeza: 'aviso',
-    que: ['', 'Es posible que se activen quebradas, con severidad moderada.', 'Es posible que se activen quebradas, con severidad fuerte.', 'Es posible que se activen quebradas, con severidad extrema: es el nivel 4, el más alto.'],
-    pasa: 'No se sabe. Ningún nivel, ni el rojo, confirma que ya haya un huaico.', probable: SIN_PROBABILIDAD,
+    que: ['', 'Es probable que se activen quebradas. Es el nivel 2 de 4.', 'Es probable que se activen quebradas. Es el nivel 3 de 4.', 'Es probable que se activen quebradas, con magnitud extrema: es el nivel 4, el más alto.'],
+    pasa: 'No se sabe. Ningún nivel, ni el rojo, confirma que ya haya un huaico.', probable: 'El SENAMHI dice «probable», sin un porcentaje.',
   },
   agua: {
     titulo: 'Cortes de agua', quien: 'SUNASS', certeza: 'ocurre',
@@ -43,13 +43,13 @@ export const SENTIDO = {
     que: ['', '', '', 'Hay una emergencia de suministro declarada: puede faltar, y se prioriza a los hogares.'],
     pasa: 'Sí: la declaratoria está vigente. No quiere decir que ya no haya.', probable: `${MEDIDO} ${ACUERDO}`,
   },
-  dengue: { titulo: 'Dengue', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son casos ya notificados. El boletín llega con una a dos semanas de atraso.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
-  leptospirosis: { titulo: 'Leptospirosis', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son casos ya notificados, confirmados y probables. Suele subir después de inundaciones.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
+  dengue: { titulo: 'Dengue', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son casos ya notificados. La semana más reciente todavía puede subir: siguen llegando casos unas tres semanas.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
+  leptospirosis: { titulo: 'Leptospirosis', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son casos ya notificados, confirmados y probables. Suele subir después de inundaciones, y la semana más reciente todavía puede subir.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
   muertes: { titulo: 'Fallecidos por dengue', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son muertes notificadas en el año, con las que todavía se investigan.', probable: MEDIDO },
   camas: { titulo: 'Camas ocupadas', quien: 'MINSA', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: lo informan los hospitales del MINSA y de los gobiernos regionales. EsSalud y las clínicas no están.', probable: `${MEDIDO} ${ACUERDO} Desde 85 % ocupado, estudios de otros países ven más riesgo de no encontrar cama.` },
   uviclin: { titulo: 'Camas solo para dengue', quien: 'MINSA', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí. Son las unidades abiertas solo para dengue; un hospital también atiende dengue en otros servicios.', probable: `${MEDIDO} ${ACUERDO}` },
   uci: { titulo: 'Cuidados intensivos', quien: 'MINSA', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son las camas UCI que informan los hospitales del MINSA y de los gobiernos regionales, para cualquier enfermedad.', probable: `${MEDIDO} ${ACUERDO}` },
-  'dengue-pico': { titulo: 'Dengue frente a su peor semana', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí. Se compara con la semana que más casos tuvo cada departamento entre 2023 y 2025. Con 100 % la iguala, y con más la supera.', probable: `${MEDIDO} ${ACUERDO}` },
+  'dengue-pico': { titulo: 'Dengue frente a su peor semana', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí. Se compara con la semana que más casos tuvo cada departamento entre 2023 y 2025. Con 100 % la iguala, y con más la supera. La semana más reciente todavía puede subir.', probable: `${MEDIDO} ${ACUERDO}` },
   'lluvia-gente': { titulo: 'Gente en aviso de lluvia', quien: 'SENAMHI e INEI', certeza: 'aviso', que: ['', '', '', ''], pasa: 'No se sabe: es cuánta gente vive donde hay aviso naranja o rojo, no cuánta está afectada.', probable: SIN_PROBABILIDAD },
   'quebradas-gente': { titulo: 'Gente en aviso de huaico', quien: 'SENAMHI e INEI', certeza: 'aviso', que: ['', '', '', ''], pasa: 'No se sabe: cuenta a todo el distrito, y no solo a quien vive junto a una quebrada.', probable: SIN_PROBABILIDAD },
   'agua-gente': { titulo: 'Conexiones sin agua', quien: 'SUNASS', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son las conexiones que declara cada empresa de agua. Algunos cortes no lo dicen, y el total es «al menos».', probable: MEDIDO },
@@ -64,11 +64,11 @@ export const SENTIDO = {
 const JUNTAS = {
   coinciden: { titulo: 'Dónde coinciden más temas', lineas: [
     ['Qué dice', 'Cuánto pesan juntos los cinco temas en cada lugar. Cada tema suma de 0 a 3 según su intensidad, y el máximo es 15. Al lado va cuántos están en alerta.'],
-    ['Cuánto suma un tema', '1 en amarillo, 2 en naranja y 3 en rojo, con su peor nivel en el lugar. Dengue: 1 desde 10 casos por 100 000 habitantes en la semana, 2 desde 50 y 3 desde 100. Leptospirosis: 1 desde 5 y 2 desde 10. Camas: 1 desde 70 % ocupadas, 2 desde 85 % y 3 desde 95 %.'],
-    ['Cuándo cuenta un tema', 'Cuando suma 2 o 3. Las diarreas no cuentan: hay todo el año y nadie fija desde cuántas es una alerta.'],
+    ['Cuánto suma un tema', '1 en amarillo, 2 en naranja y 3 en rojo, con su peor nivel en el lugar. Dengue: 1 desde 10 casos por 100 000 habitantes en la semana, 2 desde 50 y 3 desde 100. Leptospirosis: 1 desde 5 y 2 desde 10. Camas: 1 desde 70 % ocupadas, 2 desde 85 % y 3 desde 95 %. Una vía con paso restringido hace más de una semana suma 1.'],
+    ['Cuándo cuenta un tema', 'Cuando suma 2 o 3. Las diarreas no cuentan: hay todo el año y nadie fija desde cuántas es una alerta. Tampoco cuidados intensivos ni las notas de medicinas: se ven en su capa.'],
     ['Por provincia', 'Se cuentan lluvia, huaico, agua y vías. Dengue, ríos, combustible y camas solo se saben por departamento.'],
     ['En qué orden', 'Primero, la intensidad más alta; si empatan, donde hay más temas en alerta y más en rojo; luego, donde más provincias tienen alguno; y al final, donde vive más gente.'],
-    ['Qué no dice', 'No mide el daño. Sumar temas distintos es una simplificación para ordenar lugares: 12 no es el doble de grave que 6. Los datos son de fechas distintas: el dengue es de la última semana cerrada y los avisos, de hoy. En un departamento, los temas pueden estar en provincias distintas: acérquese para ver cuáles coinciden.'],
+    ['Qué no dice', 'No mide el daño. Sumar temas distintos es una simplificación para ordenar lugares: 12 no es el doble de grave que 6. Los datos son de fechas distintas: el dengue es de la última semana que terminó y los avisos, de hoy. En un departamento, los temas pueden estar en provincias distintas: acérquese para ver cuáles coinciden.'],
     ['De quién es', `${ACUERDO} Junta avisos, que pueden pasar, con hechos, que ya pasan.`]] },
   grave: { titulo: 'Lo más grave', lineas: [
     ['Qué dice', 'El nivel más alto que el SENAMHI puso hoy en cada lugar, entre lluvia, posible huaico y ríos.'],

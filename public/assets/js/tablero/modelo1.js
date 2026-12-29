@@ -2,7 +2,7 @@
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
 import { daNivel, indicadores, internoQueCuenta, termino } from './afuera.js';
-import { cambio, cambioNivel, cifra, deBoletin, frenteA, nombreDe, PALABRA, semanaDe } from './cifras.js';
+import { cambio, cambioNivel, cifra, deBoletin, frenteA, nombreDe, PALABRA, semanaDe, todaviaSube } from './cifras.js';
 import { CAUSA, porLugar, sedesActivas } from './contraste.js';
 import { colorPropio, esAntiguo, esCorte, esEvento, esRojoPropio, eventosDe, temaDe, ligada } from './reciente.js';
 import { esSuprimido } from './reglas.js';
@@ -176,7 +176,8 @@ function dengue(lista, corto) {
   const cambia = delPais(lista, 'dengue-cambio'), semana = delPais(lista, 'dengue-se');
   if (!semana) return dengueDelAnio(lista);
   const texto = `Dengue: ${fmtNumber(semana.valor)} casos ${semanaDe(semana.nombre) || 'en una semana'}`;
-  if (!cambia) return { texto, hora: semana.datosHasta, dichos: [semana] };
+  const sube = todaviaSube(semana.nombre, semana.datosHasta);
+  if (sube || !cambia) return { texto: `${texto}${sube ? ', todavía puede subir' : ''}`, hora: semana.datosHasta, dichos: [semana] };
   const contra = frenteA(cambia.valor, !corto ? 'la semana anterior' : cambia.valor === 0 && 'la anterior');
   return { texto: `${texto}, ${contra}${corto ? '' : dondeSube(lista)}`, hora: semana.datosHasta, dichos: [semana, cambia] };
 }

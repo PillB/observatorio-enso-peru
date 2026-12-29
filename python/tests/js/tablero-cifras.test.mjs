@@ -115,7 +115,7 @@ test('un nivel de ayer no se compara si la lectura es la misma', () => {
 test('dengue: dice de qué semana son los casos y que la fecha es la del corte', () => {
   assert.equal(semanaDe('Casos de dengue de la SE 48, del 29/11 al 05/12'), 'del 29 nov al 5 dic');
   assert.equal(semanaDe('Casos en la semana'), '');
-  const de = (id, nombre, valor) => ind(id, { dimension: 'salud', fuente: 'boletin', nombre, valor, unidad: id.startsWith('dengue-cambio') ? '%' : 'personas', datosHasta: '2026-12-20T04:59:59Z' });
+  const de = (id, nombre, valor) => ind(id, { dimension: 'salud', fuente: 'boletin', nombre, valor, unidad: id.startsWith('dengue-cambio') ? '%' : 'personas', datosHasta: '2026-12-28T13:00:00Z' });
   const f = fila('salud', [de('dengue-se:PE', 'Casos de dengue de la SE 49, del 06/12 al 12/12', 849), de('dengue-cambio:PE', 'Dengue: SE 49 frente a la SE 48', 8)], { boletin: 'reporte' });
   assert.equal(f.texto, 'Dengue: 849 casos del 6 al 12 dic, 8 % más que la semana anterior');
   const html = String(pantalla1(deFilas([f]), AHORA));

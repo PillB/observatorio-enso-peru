@@ -77,7 +77,8 @@ export function dibujaPines(pines, id, ancho, conValor) {
 // --- Leyenda ------------------------------------------------------------------------------------------------------------
 
 const muestra = (clase, texto, explica) => html`<li>${explica ? html`<button type="button" data-explica="${explica}"><i class="${clase}"></i>${texto}</button>` : html`<span><i class="${clase}"></i>${texto}</span>`}</li>`;
-const enTramos = (cortes) => [...cortes.map((c, k) => [k + 1, k === cortes.length - 1 ? `${fmtNumber(c)} o más` : `${fmtNumber(c)} a ${fmtNumber(cortes[k + 1])}`]).reverse(), [0, `menos de ${fmtNumber(cortes[0])}`]].map(([k, t]) => muestra(`tb-m-t${k}`, t));
+const corteDe = (c) => fmtNumber(c, Number.isInteger(c) ? 0 : 1);
+const enTramos = (cortes) => [...cortes.map((c, k) => [k + 1, k === cortes.length - 1 ? `${corteDe(c)} o más` : `${corteDe(c)} a ${corteDe(cortes[k + 1])}`]).reverse(), [0, `menos de ${corteDe(cortes[0])}`]].map(([k, t]) => muestra(`tb-m-t${k}`, t));
 const enNiveles = (capa) => [...nivelesDe(capa.id).map((r) => muestra(`tb-m-${r}`, `${MARCA[r]} ${PALABRA[r]}`, `${capa.id}:${r}`)), muestra('tb-m-0', capa.niveles === 'propio' ? 'Sin reporte' : 'Sin aviso', `${capa.id}:0`)];
 /** «13 a 15», «10 a 12»… «0»: qué sumas llevan cada tono. */
 function enSumas(capa) {

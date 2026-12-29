@@ -4,7 +4,7 @@ import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { CAPAS, enLugar, n, provinciasDe, ranking, TEMAS_CON_LUGAR } from './capas.js';
-import { giro, PALABRA } from './cifras.js';
+import { giro, PALABRA, sinSubir } from './cifras.js';
 import { enCuenta, desglosa, dondeDe, noSuma, porDepartamento } from './donde.js';
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
@@ -22,7 +22,7 @@ const claveDe = (x) => (EXPLICA[x.id] ? `${EXPLICA[x.id]}${x.rango ? `:${x.rango
 
 /** Un número grande: primero la cifra, después qué cuenta, si ya pasa, y de cuándo es. */
 const fallecidos = ({ grande, texto, anio, resto, largo }) => html`<span class="tb-muertes"><b>${grande}</b> ${texto} <span class="tb-anio">${anio}</span>${largo && resto ? `; ${resto}` : ''}</span>`;
-const deCuando = (x, ahora) => (x.hora && !x.deSemana ? html` · ${hora(x.hora, ahora, x.boletin)}` : '');
+const deCuando = (x, ahora) => (x.hora && !x.deSemana ? html` · ${x.leido ? 'leído ' : ''}${hora(x.hora, ahora, x.boletin)}` : '');
 const claseNumero = (x) => `tb-num${x.hay ? '' : ' tb-num-sd'}${x.viejo ? ' tb-num-viejo' : ''}`;
 /** Subió o bajó desde la lectura anterior. La flecha dice hacia dónde va el número y el color, si eso es peor o mejor. Va fuera del flujo:
  * con marca o sin ella, nada cambia de sitio. */
@@ -111,7 +111,7 @@ function listaNumero({ numero: x, donde }, caben) {
 }
 
 /** La hora de una capa; de la que junta varias, cómo se cuenta. */
-const deCuandoCapa = (capa, ahora) => (capa.id === 'coinciden' ? html`<button type="button" class="tb-link" data-explica="${capa.solo || 'coinciden'}">Cómo se cuenta</button>` : hora(capa.hora, ahora));
+const deCuandoCapa = (capa, ahora) => (capa.id === 'coinciden' ? html`<button type="button" class="tb-link" data-explica="${capa.solo || 'coinciden'}">Cómo se cuenta</button>` : html`${capa.leido ? 'leído ' : ''}${hora(capa.hora, ahora)}`);
 /** El panel del mapa. El dibujo entra aparte (mapa-vivo.js). ``leyenda``: la de mapa.js. */
 export const panelMapa = (m, leyenda, ahora, caben = CABEN_LUGARES) => html`${temasDelMapa(m)}${segundoRenglon(m)}
   <div class="tb-mapa-y"><div class="tb-mapa-c"><div class="tb-mapa-caja" data-aparte="mapa"></div>
@@ -177,7 +177,7 @@ const peorCapa = (t, capas, codigo) => t.capas.filter((c) => !CAPAS[c].aparte).m
 function celda(t, capas, codigo) {
   const x = peorCapa(t, capas, codigo);
   if (!x) return html`<td class="tb-sin_dato">sin dato</td>`;
-  if (x.v.rango === undefined) return html`<td class="tb-m-t${x.v.tramo}">${x.capa.niveles === 'nota' ? x.v.dice : html`${x.capa.titulo} ${fmtNumber(x.v.valor, x.v.valor < 10 ? 1 : 0)}`}<span class="visually-hidden"> ${x.capa.unidad || ''}</span></td>`;
+  if (x.v.rango === undefined) return html`<td class="tb-m-t${x.v.tramo}">${x.capa.niveles === 'nota' ? x.v.dice : html`${x.capa.titulo} ${x.v.pocos ? x.v.dice : sinSubir(x.v.valor)}`}<span class="visually-hidden"> ${x.capa.unidad || ''}</span></td>`;
   return x.v.rango ? html`<td class="tb-r${x.v.rango}">${PALABRA[x.v.rango]}</td>` : html`<td>—</td>`;
 }
 /** Todos los departamentos con algún dato, en el mismo orden que «Lo más crítico»; al final, los que no tienen ninguno en alerta. */

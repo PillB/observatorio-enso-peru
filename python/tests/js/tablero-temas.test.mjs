@@ -8,6 +8,7 @@ import { deDocs } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { CAPAS, deCoinciden, enDistrito, leeCapas, provinciasDe, ranking, TEMAS_CON_LUGAR } = await import(new URL('capas.js', JS));
+const { sinSubir, todaviaSube } = await import(new URL('cifras.js', JS));
 const { afuera, DIMENSIONES, sinRojos } = await import(new URL('modelo1.js', JS));
 const { cincoTemas, contexto, deLejos, temaDeFila, TEMAS } = await import(new URL('temas.js', JS));
 const { detalleLugar, detalleTema, tablaLugares, tarjeta } = await import(new URL('temas-vista.js', JS));
@@ -386,3 +387,48 @@ for (const [caso, rompe] of Object.entries(CAIDAS)) {
     assert.doesNotMatch(sinRojos(v.filas, externo, AHORA).rotulo, /^Sin avisos/);
   });
 }
+
+// --- Lo que halló la revisión de datos del 28 de diciembre de 2026 ---------------------------------------------------------------
+
+const SE50 = 'Casos de dengue de la SE 50, del 13/12 al 19/12', CORTE = '2026-12-28T13:00:00Z';
+test('una semana que terminó hace menos de 14 días todavía sube, también en el cambio de año', () => {
+  assert.deepEqual([todaviaSube(SE50, CORTE), todaviaSube(SE50, '2027-01-01T13:00:00Z'), todaviaSube(SE50, '2027-01-02T00:00:00Z')], [true, true, false]);
+  assert.deepEqual([todaviaSube('Casos en la semana', CORTE), todaviaSube(SE50, null)], [false, false]);
+});
+
+test('dengue y leptospirosis: con la semana sin completar no hay marca ni «sin cambio», y se dice que puede subir', () => {
+  const de = (id, cambio, dias) => tema('enfermedades', ind(`${id}-se`, 'PE', 'salud', { valor: 21620, nombre: `Casos, ${dias}` }), ind(cambio, 'PE', 'salud', { valor: 0, unidad: '%' })).numeros.find((x) => x.id === id);
+  for (const [id, cambio] of [['dengue', 'dengue-cambio'], ['leptospirosis', 'leptospirosis-se-cambio']]) {
+    const abierta = de(id, cambio, 'del 20/12 al 26/12'), cerrada = de(id, cambio, 'del 13/12 al 19/12');
+    assert.deepEqual([abierta.cambio, abierta.extra], [null, 'del 20 al 26 dic; todavía puede subir'], id);
+    assert.deepEqual([cerrada.cambio.delta, cerrada.extra], [0, 'del 13 al 19 dic; sin cambio'], id);
+  }
+  const f = filas(ind('dengue-se', 'PE', 'salud', { valor: 620, nombre: 'Casos, del 20/12 al 26/12' }), ind('dengue-cambio', 'PE', 'salud', { valor: 0, unidad: '%' })).find((x) => x.id === 'salud');
+  assert.equal(f.texto, 'Dengue: 620 casos del 20 al 26 dic, todavía puede subir');
+});
+
+test('menos de 5 personas no es «sin dato»: se pinta en el tramo más bajo posible y se dice', () => {
+  const pocos = (familia, codigo) => ind(familia, codigo, 'salud', { valor: null, estado: 'sin_dato', motivo: 'Menos de 5 personas: no se da el número', datosHasta: null });
+  const capas = leeCapas(filas(dengue('20', 60), pocos('dengue-se', '05'), pocos('dengue-muertes', '07'), ind('dengue-muertes', '20', 'salud', { valor: 40 }), ind('dengue-se', '09', 'salud', { valor: null, estado: 'sin_dato', motivo: 'no respondió', datosHasta: null })));
+  assert.deepEqual([capas.dengue.deptos.get('05').dice, capas.dengue.deptos.get('05').tramo, capas.dengue.deptos.has('09')], ['menos de 5 casos', 0, false]);
+  assert.deepEqual([capas.muertes.deptos.get('07').dice, capas.muertes.deptos.get('07').tramo], ['menos de 5 fallecidos', 1]);
+});
+
+test('la leyenda dice los cortes con sus decimales, y ninguna cifra se redondea al tramo de arriba', () => {
+  const dice = texto(leyendaMapa({ ...CAPAS.leptospirosis, id: 'leptospirosis' }));
+  assert.match(dice, /0,1 a 1/);
+  assert.match(dice, /menos de 0,1/);
+  assert.deepEqual([sinSubir(49.55), sinSubir(0.27, 0), sinSubir(0), sinSubir(9.99), sinSubir(100)], ['49', 'menos de 1', '0', '9,9', '100']);
+});
+
+test('coinciden: «en rojo» es cualquier tema en 3, también dengue y camas; cuidados intensivos no pasa por el nivel del tema', () => {
+  const camas = (familia, valor) => ind(familia, '24', 'salud', { valor, denominador: 100 });
+  const capas = leeCapas(filas(dengue('24', 150), camas('camas-disponibles', 50), camas('camas-uci-disponibles', 0)));
+  assert.deepEqual([capas.coinciden.deptos.get('24').rojos, capas.coinciden.deptos.get('24').valor], [1, 3]);
+  assert.doesNotMatch(texto(tablaLugares(capas)), /Cuidados intensivos/);
+});
+
+test('huaicos: el número no se lee como que no pasa nada, y el aviso de lluvia dice que su hora es la de lectura', () => {
+  assert.doesNotMatch(readFileSync(new URL('temas.js', JS), 'utf8'), /no hay lista oficial/);
+  assert.match(texto(tarjeta(tema('inundacion', lluvia('2001', 3), lluvia('20', 3)), AHORA)), /leído/);
+});

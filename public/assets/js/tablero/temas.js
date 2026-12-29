@@ -4,7 +4,7 @@
 // Cada dato va en un solo tema. «Enfermedades» abre con dengue, leptospirosis, respiratorias y diarreas, cada una con sus casos de
 // la semana y sus fallecidos del año, como lo pidió el dueño. En «Sistema sanitario» va lo que dice si alcanza la atención.
 import { fmtNumber } from '../lib/format.js';
-import { frenteA, rangoAntes, semanaDe } from './cifras.js';
+import { frenteA, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
 import { rangoDe } from './modelo1.js';
 
 /** ``filas``: los temas de detalle que lleva cada uno; ``capas``: las suyas en el mapa; ``corto``: su nombre donde no cabe el
@@ -65,7 +65,7 @@ export const deLejos = ({ id, que, lejos }) => lejos || (['lluvia', 'quebradas']
 function enLluvia({ lista }) {
   const suyos = lista.filter((i) => i.familia === 'aviso-lluvia'), vivos = suyos.filter(vivo);
   const provincias = vivos.filter((i) => i.ambito.nivel === 'provincia'), son = provincias.length ? provincias : vivos.filter((i) => i.ambito.nivel === 'departamento');
-  const base = { id: 'lluvia', que: `${provincias.length || !son.length ? 'provincias' : 'departamentos'} con aviso de lluvia naranja o rojo`, certeza: 'aviso' };
+  const base = { id: 'lluvia', que: `${provincias.length || !son.length ? 'provincias' : 'departamentos'} con aviso de lluvia naranja o rojo`, certeza: 'aviso', leido: true };
   if (!son.length) return falta(base, suyos[0] || lista.find((i) => i.fuente === 'senamhi-avisos'));
   const { altos, dice, rango } = porNivel(son);
   return dado(base, fmtNumber(altos), altos ? dice : 'ninguna zona', son[0], { rango, cambio: cuentaAntes(son) });
@@ -108,7 +108,7 @@ function huaicosOcurridos({ lista }, filas) {
   const vias = filas.find((f) => f.id === 'transporte')?.lista || [], pais = dePais(vias, 'vias'), aMano = lista.filter((i) => i.clase === 'manual' && vivo(i) && i.rango !== 0).length;
   const base = { id: 'huaicos-vias', que: 'tramos de vía nacional dañados por huaico', certeza: 'ocurre' };
   if (!pais || !vivo(pais)) return falta(base, pais);
-  return dado(base, fmtNumber(vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length), juntos('de esta semana o aún cerrados', aMano ? `${n(aMano, 'registrado', 'registrados')} a mano` : 'no hay lista oficial de huaicos'), pais);
+  return dado(base, fmtNumber(vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length), juntos('de esta semana o aún cerrados', aMano ? `${n(aMano, 'registrado', 'registrados')} a mano` : 'el MTC cuenta tramos, no huaicos'), pais);
 }
 
 /** «en 6 departamentos»: un total sin decir en cuántos lugares no se puede situar. */
@@ -154,7 +154,13 @@ const frenteALaAnterior = (v) => (v === 0 ? 'sin cambio' : `${v > 0 ? 'subió' :
 /** El cambio de una semana a la otra. En el dengue se llama distinto; en las demás, «…-cambio» es contra el año pasado y no sirve aquí. */
 const DE_SEMANA = { dengue: 'dengue-cambio' };
 function cambioDe(lista, id) { const i = dePais(lista, DE_SEMANA[id] || `${id}-se-cambio`); return i && vivo(i) ? i.valor : null; }
-const frenteAlPico = (valor, pico) => (pico?.valor ? `equivale al ${fmtNumber(valor / pico.valor * 100, 0)} % de la peor semana de 2023 a 2025` : '');
+const frenteAlPico = (valor, pico, sube) => (pico?.valor ? `equivale ${sube ? 'al menos ' : ''}al ${sinSubir(valor / pico.valor * 100, 0)} % de la peor semana de 2023 a 2025` : '');
+/** Las que se notifican caso por caso, y cuya última semana sigue creciendo cuando ya terminó. Mientras crece no se compara con la anterior,
+ * que ya está completa: en diciembre de 2026 daba «sin cambio» con una semana que subió 39 % en cinco días. */
+const CASO_POR_CASO = ['dengue', 'leptospirosis'];
+const SUBE = 'todavía puede subir';
+/** El cambio en %, ``SUBE`` si la semana se está completando, o ``null`` si no se sabe. */
+const cambioDeSemana = (lista, id, i) => (CASO_POR_CASO.includes(id) && todaviaSube(i.nombre, i.datosHasta) ? SUBE : cambioDe(lista, id));
 /** Los infectados de la última semana cerrada y los fallecidos del año. */
 const semanal = (id) => (_, filas) => {
   const lista = filas.filter((f) => ['salud', 'enfermedades'].includes(f.id)).flatMap((f) => f.lista);
@@ -163,8 +169,8 @@ const semanal = (id) => (_, filas) => {
   // El boletín llega hasta una semana que todavía se completa, y los casos son de la anterior: sus días van en vez de la fecha del boletín.
   const semana = semanaDe(i.nombre), deSemana = Boolean(semana);
   if (!vivo(i)) return { ...viejo(base, fmtNumber(i.valor), i), extra: juntos(semana, i.motivo), deSemana };
-  const v = cambioDe(lista, id), hubo = v !== null;
-  return dado(base, fmtNumber(i.valor), juntos(semana, hubo && frenteALaAnterior(v)), i, { deSemana, cambio: hubo ? { delta: v, unidad: ' %', frente: 'la semana anterior', subirEsPeor: true } : null, largo: juntos(semana, hubo && frenteA(v, 'la semana anterior'), frenteAlPico(i.valor, dePais(lista, `${id}-pico`))) });
+  const v = cambioDeSemana(lista, id, i), hubo = typeof v === 'number', pico = frenteAlPico(i.valor, dePais(lista, `${id}-pico`), v === SUBE);
+  return dado(base, fmtNumber(i.valor), juntos(semana, hubo ? frenteALaAnterior(v) : v), i, { deSemana, cambio: hubo ? { delta: v, unidad: ' %', frente: 'la semana anterior', subirEsPeor: true } : null, largo: juntos(semana, hubo ? frenteA(v, 'la semana anterior') : v, pico) });
 };
 
 /** Las camas que informan los hospitales del MINSA y de las regiones: EsSalud y los privados no están, y se dice. */

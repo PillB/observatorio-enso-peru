@@ -105,5 +105,21 @@ export function semanaDe(nombre) {
   return `del ${d1}${m1 === m2 ? '' : ` ${MES[m1 - 1]}`} al ${d2} ${MES[m2 - 1]}`;
 }
 
+/** ¿Terminó hace tan poco que le siguen llegando casos? El dengue y la leptospirosis se notifican caso por caso: a los 9 días de cerrar una
+ * semana falta cerca de una décima parte, y a los 14, una quincuagésima (docs/tablero/dengue.md). ``hasta``: el corte de la fuente. */
+const SE_COMPLETA = 14 * 864e5;
+export function todaviaSube(nombre, hasta) {
+  const m = / al (\d\d)\/(\d\d)/.exec(nombre), corte = Date.parse(hasta);
+  if (!m || !Number.isFinite(corte)) return false;
+  const anio = new Date(corte).getUTCFullYear(), fin = [anio, anio - 1].map((a) => Date.UTC(a, m[2] - 1, m[1])).find((t) => t <= corte);
+  return corte - fin < SE_COMPLETA;
+}
+
+/** Una cifra que nunca pasa del tramo en que se pinta: 49,6 se dice 49, y no 50. Lo que no es cero no se dice cero. */
+export function sinSubir(v, decimales = v < 10 ? 1 : 0) {
+  const k = 10 ** decimales, x = Math.floor(v * k + 1e-9) / k;
+  return v > 0 && x === 0 ? `menos de ${fmtNumber(1 / k, decimales)}` : fmtNumber(x, decimales);
+}
+
 /** Un boletín por semana o por mes: su hora no es la de lo que cuenta, sino hasta dónde llega la edición. */
 export const deBoletin = (i) => i.clase === 'reporte' && ['salud', 'social'].includes(i.dimension);

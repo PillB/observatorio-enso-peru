@@ -2,6 +2,7 @@
 // provincia o distrito. Funciones puras, sin HTML. Un lugar sin dato no lleva color: no es lo mismo que «sin aviso».
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
+import { sinSubir } from './cifras.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { GENTE, VIVIENDAS } from './poblacion-distritos.js';
 import { colorPropio, eventosDe } from './reciente.js';
@@ -9,6 +10,10 @@ import { TEMAS } from './temas.js';
 import { diaLima, fechaCorta } from './tiempo.js';
 
 const vivo = (i) => i.estado === 'vigente';
+/** Con menos de 5 personas el número se reserva. Se pinta como si fuera una: es lo menos que puede ser, y no es «sin dato». */
+export const sonPocos = (i) => i.valor === null && /^Menos de 5 personas/.test(i.motivo || '');
+const seSabe = (i) => i.valor !== null || sonPocos(i);
+const reservado = (tramo, que) => ({ tramo, valor: 0, pocos: true, dice: `menos de 5 ${que}` });
 export const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
 const dep = (i) => i.ambito.codigo.slice(0, 2);
 const enDeptos = (lista, familia) => lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento');
@@ -73,7 +78,7 @@ function combustible(lista) {
   const cuenta = lista.find((i) => i.familia === 'combustible' && vivo(i)), abiertas = eventosDe(lista, 'emergencia-suministro');
   const deptos = new Map(cuenta || abiertas.length ? TODOS.map((c) => [c, { rango: 0 }]) : []), sueltas = abiertas.filter((i) => i.ambito.nivel === 'nacional').length;
   for (const i of abiertas) if (deptos.has(i.ambito.codigo)) deptos.set(i.ambito.codigo, { rango: 3, dice: i.nombre.replace(/,.*$/, '') });
-  return { deptos, finos: new Map(), corte: 'departamento', de: [cuenta, ...abiertas].filter(Boolean), nota: sueltas ? `${n(sueltas, 'declaratoria más rige', 'declaratorias más rigen')} sin precisar el departamento.` : '' };
+  return { deptos, finos: new Map(), corte: 'departamento', de: [cuenta, ...abiertas].filter(Boolean), nota: sueltas ? `${n(sueltas, 'emergencia de suministro más rige', 'emergencias de suministro más rigen')} para todo el país.` : '' };
 }
 
 /** En qué tramo cae ``v``: 0 es el más bajo. */
@@ -82,8 +87,8 @@ const tramoDe = (cortes, v) => cortes.filter((c) => v >= c).length;
  * la población con que la fuente calcula su propia tasa. La del censo es otra: en Tumbes daba 25 % más de lo que publica el CDC. */
 const tasa = (familia, por, cortes, dice, conPoblacion) => (lista) => {
   const suya = new Map(enDeptos(lista, conPoblacion).filter((i) => i.denominador).map((i) => [i.ambito.codigo, i.denominador])), gente = (c) => suya.get(c) || POBLACION[c];
-  const suyos = enDeptos(lista, familia).filter((i) => i.valor !== null && gente(i.ambito.codigo));
-  const deptos = new Map(suyos.map((i) => { const v = i.valor / gente(i.ambito.codigo) * por; return [i.ambito.codigo, { tramo: tramoDe(cortes, v), valor: v, dice: `${fmtNumber(v, v < 10 ? 1 : 0)} ${dice} (${fmtNumber(i.valor)} en total)` }]; }));
+  const suyos = enDeptos(lista, familia).filter((i) => seSabe(i) && gente(i.ambito.codigo));
+  const deptos = new Map(suyos.map((i) => { if (sonPocos(i)) return [i.ambito.codigo, reservado(tramoDe(cortes, por / gente(i.ambito.codigo)), 'casos')]; const v = i.valor / gente(i.ambito.codigo) * por; return [i.ambito.codigo, { tramo: tramoDe(cortes, v), valor: v, dice: `${sinSubir(v)} ${dice} (${fmtNumber(i.valor)} en total)` }]; }));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
 };
 
@@ -96,8 +101,8 @@ function medicinas(lista) {
 
 /** Un conteo por departamento, sin dividir: para fallecidos, cada uno cuenta. */
 const conteo = (familia, cortes, uno, varios) => (lista) => {
-  const suyos = enDeptos(lista, familia).filter((i) => i.valor !== null);
-  return { deptos: new Map(suyos.map((i) => [i.ambito.codigo, { tramo: tramoDe(cortes, i.valor), valor: i.valor, dice: n(i.valor, uno, varios) }])), finos: new Map(), corte: 'departamento', de: suyos };
+  const suyos = enDeptos(lista, familia).filter(seSabe);
+  return { deptos: new Map(suyos.map((i) => [i.ambito.codigo, sonPocos(i) ? reservado(tramoDe(cortes, 1), varios) : { tramo: tramoDe(cortes, i.valor), valor: i.valor, dice: n(i.valor, uno, varios) }])), finos: new Map(), corte: 'departamento', de: suyos };
 };
 
 // --- Cuánta gente alcanza ---------------------------------------------------------------------------------------------
@@ -111,7 +116,7 @@ const enAviso = (lector, cortes) => (lista) => {
     const en = ((finos.get(codigo) || finos.get(codigo.slice(0, 4)))?.rango ?? 0) >= 2 ? gente : 0;
     for (const k of [codigo.slice(0, 2), codigo.slice(0, 4)]) { const s = suma.get(k) || [0, 0]; suma.set(k, [s[0] + en, s[1] + gente]); }
   }
-  const valor = ([en, son]) => ({ tramo: tramoDe(cortes, en / son * 100), valor: en / son * 100, personas: en, dice: en ? `${fmtNumber(en / son * 100, 0)} % de su gente, ${fmtNumber(en)} personas` : 'nadie en naranja o rojo' });
+  const valor = ([en, son]) => ({ tramo: tramoDe(cortes, en / son * 100), valor: en / son * 100, personas: en, dice: en ? `${sinSubir(en / son * 100, 0)} % de su gente, ${fmtNumber(en)} personas` : 'nadie en naranja o rojo' });
   // Con el departamento en naranja y sin el detalle de sus distritos no se sabe cuánta gente es: queda como sin dato.
   const sabe = ([c, v]) => v.rango < 2 || suma.get(c)?.[0] > 0;
   const van = new Map([...deptos].filter(sabe).map(([c]) => [c, valor(suma.get(c))]));
@@ -124,7 +129,7 @@ function sinAgua(lista) {
   const deptos = new Map(leidos.map(({ ambito: { codigo }, valor: cuantos }) => {
     const suyos = cortes.filter((i) => dep(i) === codigo), son = suyos.reduce((s, i) => s + (i.valor || 0), 0), callan = suyos.filter((i) => !i.valor).length, v = son / VIVIENDAS[codigo] * 1000;
     if (cuantos && !son) return [codigo, null];
-    return [codigo, { tramo: tramoDe(SIN_AGUA, v), valor: v, dice: son ? `${callan ? 'al menos ' : ''}${fmtNumber(son)} conexiones, ${fmtNumber(v, v < 10 ? 1 : 0)} por 1 000 viviendas` : 'ningún corte' }];
+    return [codigo, { tramo: tramoDe(SIN_AGUA, v), valor: v, dice: son ? `${callan ? 'al menos ' : ''}${fmtNumber(son)} conexiones, ${sinSubir(v)} por 1 000 viviendas` : 'ningún corte' }];
   }).filter(([, v]) => v));
   return { deptos, finos: new Map(), corte: 'departamento', de: leidos };
 }
@@ -132,10 +137,12 @@ function sinAgua(lista) {
 /** La semana frente a la peor de los tres años anteriores. «Veces lo usual» no sirve de color: en diciembre casi no hay dengue (Lima tuvo 24,
  * 6 y 0 casos en esta semana), y toda la costa saldría igual de oscura. */
 function frenteAlPico(lista) {
-  const suyos = enDeptos(lista, 'dengue-se').filter((i) => i.valor !== null), pico = new Map(enDeptos(lista, 'dengue-pico').filter((i) => i.valor).map((i) => [i.ambito.codigo, i.valor]));
+  const suyos = enDeptos(lista, 'dengue-se').filter(seSabe), pico = new Map(enDeptos(lista, 'dengue-pico').filter((i) => i.valor).map((i) => [i.ambito.codigo, i.valor]));
   const deptos = new Map(suyos.filter((i) => pico.has(i.ambito.codigo)).map((i) => {
-    const era = pico.get(i.ambito.codigo), v = i.valor / era * 100;
-    return [i.ambito.codigo, { tramo: tramoDe(PICO, v), valor: v, dice: `${fmtNumber(v, 0)} % de su peor semana: ${fmtNumber(i.valor)} casos, y entonces ${fmtNumber(era)}` }];
+    const era = pico.get(i.ambito.codigo);
+    if (sonPocos(i)) return [i.ambito.codigo, reservado(tramoDe(PICO, 100 / era), 'casos')];
+    const v = i.valor / era * 100;
+    return [i.ambito.codigo, { tramo: tramoDe(PICO, v), valor: v, dice: `${sinSubir(v, 0)} % de su peor semana: ${fmtNumber(i.valor)} casos, y entonces ${fmtNumber(era)}` }];
   }));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
 }
@@ -150,7 +157,7 @@ function porCadaNino(lista) {
  * «sin dato», y no «camas libres». */
 const ocupacion = (libres) => (lista) => {
   const suyos = enDeptos(lista, libres).filter((i) => i.valor !== null && i.denominador);
-  const deptos = new Map(suyos.map((i) => { const v = (1 - i.valor / i.denominador) * 100; return [i.ambito.codigo, { tramo: tramoDe(CAMAS, v), valor: v, dice: `${fmtNumber(v, 0)} % ocupadas: ${i.valor === 1 ? 'queda' : 'quedan'} ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}` }]; }));
+  const deptos = new Map(suyos.map((i) => { const v = (1 - i.valor / i.denominador) * 100; return [i.ambito.codigo, { tramo: tramoDe(CAMAS, v), valor: v, dice: `${sinSubir(v, 0)} % ocupadas: ${i.valor === 1 ? 'queda' : 'quedan'} ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}` }]; }));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
 };
 
@@ -159,11 +166,11 @@ const DENGUE = [1, 10, 50, 100], LEPTO = [0.1, 1, 5, 10], MUERTES = [1, 10, 30, 
 /** ``aparte``: mide otra cosa que el nivel de hoy, como lo acumulado del año o cuánta gente alcanza: no entra en la tabla de todos los temas.
  * ``niveles``: 'oficial' (lo puso una institución), 'propio' (acuerdo del Tablero) o la lista de tramos de una tasa. */
 export const CAPAS = {
-  'lluvia-gente': { tema: 'inundacion', titulo: 'Gente en aviso de lluvia', lee: enAviso(lluvia, PERSONAS), aparte: true, niveles: PERSONAS, unidad: '% de la gente que vive en zona naranja o roja' },
+  'lluvia-gente': { tema: 'inundacion', titulo: 'Gente en aviso de lluvia', lee: enAviso(lluvia, PERSONAS), leido: true, aparte: true, niveles: PERSONAS, unidad: '% de la gente que vive en zona naranja o roja' },
   'quebradas-gente': { tema: 'huaicos', titulo: 'Gente en aviso de huaico', lee: enAviso(quebradas, PERSONAS), aparte: true, niveles: PERSONAS, unidad: '% de la gente que vive en distritos en naranja o rojo' },
   'agua-gente': { tema: 'servicios', titulo: 'Conexiones sin agua', lee: sinAgua, aparte: true, niveles: SIN_AGUA, unidad: 'Conexiones sin agua por 1 000 viviendas' },
   'dengue-pico': { tema: 'enfermedades', titulo: 'Dengue frente a su peor semana', lee: frenteAlPico, aparte: true, niveles: PICO, unidad: '% de su peor semana de 2023 a 2025' },
-  lluvia: { tema: 'inundacion', titulo: 'Aviso de lluvia', lee: lluvia, niveles: 'oficial' },
+  lluvia: { tema: 'inundacion', titulo: 'Aviso de lluvia', lee: lluvia, leido: true, niveles: 'oficial' },
   rios: { tema: 'inundacion', titulo: 'Ríos', lee: rios, niveles: 'oficial' },
   'lluvia-medida': { tema: 'inundacion', titulo: 'Lluvia ya medida', lee: conteo('umbral-lluvia', MEDIDA, 'estación llegó a su umbral', 'estaciones llegaron a su umbral'), aparte: true, niveles: MEDIDA, unidad: 'Estaciones que llegaron a su umbral de lluvia' },
   quebradas: { tema: 'huaicos', titulo: 'Posible huaico', lee: quebradas, niveles: 'oficial' },
@@ -175,7 +182,7 @@ export const CAPAS = {
   muertes: { tema: 'enfermedades', titulo: 'Fallecidos por dengue', lee: conteo('dengue-muertes', MUERTES, 'fallecido', 'fallecidos'), aparte: true, niveles: MUERTES, unidad: 'Fallecidos en el año, con los que se investigan' },
   camas: { tema: 'sanitario', titulo: 'Camas ocupadas', lee: ocupacion('camas-disponibles'), niveles: CAMAS, unidad: '% de camas ocupadas, por cualquier enfermedad' },
   uviclin: { tema: 'sanitario', titulo: 'Camas solo para dengue', lee: ocupacion('camas-uviclin-libres'), niveles: CAMAS, unidad: '% ocupado en las unidades solo para dengue' },
-  uci: { tema: 'sanitario', titulo: 'Cuidados intensivos', lee: ocupacion('camas-uci-disponibles'), niveles: CAMAS, unidad: '% de camas UCI ocupadas' },
+  uci: { tema: 'sanitario', titulo: 'Cuidados intensivos', lee: ocupacion('camas-uci-disponibles'), aparte: true, niveles: CAMAS, unidad: '% de camas UCI ocupadas' },
   medicinas: { tema: 'sanitario', titulo: 'Medicinas', lee: medicinas, niveles: 'nota', unidad: 'Notas de faltantes en 30 días' },
   respiratorias: { tema: 'enfermedades', titulo: 'Respiratorias, menores de 5', lee: porCadaNino, aparte: true, niveles: NINOS, unidad: 'Episodios en el año por cada 100 niños menores de 5' },
   diarreas: { tema: 'enfermedades', titulo: 'Diarreas', lee: tasa('diarreas-se', 1e5, DIARREAS, 'episodios por 100 000 habitantes en la semana'), aparte: true, niveles: DIARREAS, unidad: 'Episodios de la semana por 100 000 habitantes' },
@@ -249,9 +256,9 @@ function juntaTemas(codigo, cuentan, mira, de) {
   let rojos = 0, puntos = 0;
   for (const [tema, capas] of cuentan) {
     const con = capas.map(([id, grado]) => [mira(id).get(codigo), grado]).filter(([v]) => v);
-    if (con.some(([v]) => v.rango === 3)) rojos += 1;
     const mide = Math.max(0, ...con.map(([v, mira]) => mira(v)));
     puntos += mide;
+    if (mide === MAXIMO) rojos += 1;
     if (mide >= ALERTA) temas.push(tema);
     else if (!con.length) faltan.push(tema);
   }
