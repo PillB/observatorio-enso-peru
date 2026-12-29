@@ -141,6 +141,18 @@ def test_un_observatorio_que_no_sirve_no_se_baja_otra_vez_hasta_que_cambie(tres,
     assert "2026 guardado" in df.cierre(tmp_path, date(2027, 1, 23), baja) and baja.pedidos == 2 and not nota.exists()
 
 
+def test_si_el_errado_es_el_archivo_se_acepta_al_observatorio_a_mano(tres, tmp_path, monkeypatch):
+    """Lo que dice docs/operaciones.md en ``den-anio-sin-cerrar``. Falla si después de borrar los dos archivos el año sigue sin poder cerrarse."""
+    _archivo(tmp_path, "2026-12-31", 51, tres)
+    baja, hoy = Baja(tres, monkeypatch), date(2027, 1, 21)
+    baja.casos = 400
+    with pytest.raises(den_archivo.Rechazada):
+        df.cierre(tmp_path, hoy, baja)
+    for borra in ("casos/2026.json", "cierre-rechazado.json"):
+        (tmp_path / borra).unlink()
+    assert "2026 guardado" in df.cierre(tmp_path, hoy, baja) and not den_archivo.sin_cerrar(tmp_path, 2026)
+
+
 ORDEN = "HTTP 500\n::set-output name=x::1\r\n  ##[stop-commands]zz"
 
 

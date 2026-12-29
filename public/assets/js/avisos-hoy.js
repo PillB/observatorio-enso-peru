@@ -24,9 +24,9 @@ export const HORAS_VIEJA = 12;
  * vieja que eso no puede haber ninguno vigente. */
 const HORAS_COPIA = 36;
 const HORAS_COPIA_DE = { 'senamhi-quebradas': 24, 'senamhi-lluvias': 24, 'senamhi-hidrologicos': 24 };
-/** Cuánto importa el último boletín de la DHN sobre un sismo, contado desde el sismo: si todavía evalúa, un día; si dio
+/** Cuánto importa el último boletín de la DHN sobre un sismo, contado desde el sismo: si todavía evalúa, 30 horas; si dio
  * una alerta o una alarma, dos (la de Kamchatka, en julio de 2025, duró más de uno). */
-const HORAS_EVALUA = 24;
+const HORAS_EVALUA = 30;
 const HORAS_ALERTA_TSUNAMI = 48;
 /** Fuentes del grupo que nunca dan un nivel (focos de calor y sismos medidos): si fallan, no hay un rojo por conocer. */
 const SIN_AVISOS = new Set(['firms-focos', 'usgs-sismos']);

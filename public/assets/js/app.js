@@ -867,9 +867,9 @@ VIEWS.metodologia = {
         <h2 id="met-h">Cómo funciona</h2>
         <ol>
           <li><strong>Varias veces al día</strong> el pipeline descarga cada fuente directamente de la institución: poco después de las 21:00, hora de Lima, cuando termina el recolector que corre en el Perú, y en dos corridas programadas (23:37 y 12:17) que GitHub suele empezar horas después. Si la institución no responde, usa la copia más reciente que bajaron el recolector en el Perú (21:00) o el recolector n8n en la nube (22:50) y, si no hay, la del Internet Archive, y lo indica; si tampoco existe, conserva el último dato válido con su fecha real.</li>
-          <li><strong>Noticias.</strong> Se leen los canales RSS de medios y de entidades del Estado, y búsquedas de Google Noticias por tema y departamento; se conservan las notas sobre El Niño o sus impactos, se agrupan las que cuentan lo mismo y se agregan a un histórico que solo crece. Solo se guarda lo que cada medio publica en su feed.</li>
+          <li><strong>Noticias.</strong> Se leen los canales RSS de medios y de entidades del Estado, y búsquedas de Google Noticias por tema y departamento; se conservan las notas sobre El Niño o sus impactos, se agrupan las que cuentan lo mismo y se agregan a un histórico, del que una nota solo sale si lo pide la persona que nombra. Solo se guarda lo que cada medio publica en su feed.</li>
           <li><strong>Avisos oficiales y mapa de alertas.</strong> Se reúnen los avisos del SENAMHI, el INDECI (COEN), la DHN, el IGP, el USGS, el PTWC y la NASA. El nivel y la vigencia de cada aviso son los que dio su institución; el observatorio decide qué lugares se pintan y el color común cuando la institución no usa colores. Los avisos meteorológicos salen de la lista del propio SENAMHI, con su título, sus fechas y su nivel. Esa lista solo responde desde el Perú y se copia una vez cada noche; un aviso más nuevo se toma de los mapas del SENAMHI o de los mensajes que lo difunden. Las zonas de cada día salen de esos mapas: un distrito se pinta si el mapa cubre al menos el 5 % de su superficie, y una provincia o un departamento toma el nivel más alto de sus distritos. Un aviso sin mapa pinta todo el lugar que nombra, y un aviso sin nivel dice por qué no lo tiene.</li>
-          <li><strong>Boletín.</strong> Se arma en cada actualización con lo que ya publica el sitio: los avisos por peligros de El Niño (lluvias, huaicos, inundaciones, oleaje y caudal de ríos), el estado y las probabilidades del ENFEN, el estado de la NOAA, el escenario de riesgo del CENEPRED y los reportes del INDECI de las últimas 72 horas. Cada departamento lleva el color de su aviso más alto de hoy. No calcula probabilidades ni emite alertas propias, y sale una edición nueva solo cuando algo cambió. <a href="#/metodologia?fuentes=boletin">Ver las fuentes del Boletín</a>.</li>
+          <li><strong>Boletín.</strong> Se arma en cada actualización con lo que ya publica el sitio: los avisos por peligros de El Niño (lluvias, huaicos, inundaciones, oleaje y caudal de ríos), el estado y las probabilidades del ENFEN, el estado de la NOAA, el escenario de riesgo del CENEPRED y las emergencias que reportó el INDECI y ocurrieron en las 72 horas anteriores (los reportes de hechos más antiguos, de peligro inminente o sin fecha legible van aparte). Cada departamento lleva el color de su aviso más alto de hoy. No calcula probabilidades ni emite alertas propias, y sale una edición nueva solo cuando algo cambió. <a href="#/metodologia?fuentes=boletin">Ver las fuentes del Boletín</a>.</li>
           <li><strong>Mi zona.</strong> Junta, para un lugar, los avisos vigentes, los registros de la Memoria de desastres y el nivel de riesgo por lluvias que el CENEPRED da a cada distrito para el trimestre. Si el CENEPRED no responde, se conserva el último escenario leído, con su periodo. <a href="#/metodologia?fuentes=zona">Ver las fuentes de Mi zona</a>.</li>
           <li><strong>Memoria de desastres.</strong> Es un catálogo aparte, que no se rehace cada noche: une registros del INDECI, DesInventar, el IDMC, la NASA, inventarios del INGEMMET, la ANA y el IGP, decretos de El Peruano y notas de prensa. Cuando varias fuentes cuentan el mismo evento, queda un solo registro y las demás lo corroboran. La frecuencia de daños usa solo DesInventar (1970-71 a 2014-15). <a href="#/metodologia?fuentes=memoria">Ver las fuentes de la Memoria</a>.</li>
           <li><strong>Tablero estratégico.</strong> Es una página aparte, con sus propias fuentes: avisos, lluvia medida y ríos del SENAMHI, vías del MTC, cortes de agua de la SUNASS, salud del CDC Perú, alimentos del MIDAGRI y conflictos de la Defensoría. Los pronósticos de lluvia, crecidas y deslizamientos que muestra son del ECMWF y del SENAMHI. ${$('#admin-link') ? html`Pide una cuenta, salvo dos páginas: <a href="tablero/#/publico/dengue">Dengue por distrito</a> y <a href="tablero/#/publico/tormentas">Tormentas</a>. ` : ''}<a href="#/metodologia?fuentes=tablero">Ver las fuentes del Tablero</a>.</li>
@@ -1018,7 +1018,7 @@ const kindText = (it) => (it.kind && !it.ended ? html` · <span class="muted">${
 const CLASE = { pronostico: 'pronóstico', 'en-curso': 'situación en curso', reporte: 'reporte' };
 
 function officialItem(it, dep) {
-  const when = it.date ? html`<time datetime="${it.date}">${it.date.length > 10 ? F.fmtDateTime(it.date).replace(' (hora de Lima)', '') : F.fmtDate(it.date)}</time>` : '';
+  const when = it.date ? html`<time datetime="${it.date}">${F.fmtIssued(it.date, it.source)}</time>` : '';
   return html`<li class="feed-item">
     <div class="feed-meta"><span class="feed-inst">${it.institution}</span>${when ? html` · ${when}` : ''}${kindText(it)}</div>
     <h3 class="feed-title">${titulo(it, it.title)}</h3>
@@ -1114,7 +1114,7 @@ function clusterItem(c, deps = {}, dep = '') {
 function valida({ ver, ...p }) {
   const de = (v, ok) => (ok ? v : '');
   const tab = NEWS_TABS.some(([k]) => k === p.tab) ? p.tab : 'oficial';
-  return { ...p, tab, tipo: de(p.tipo, NEWS_KINDS.some(([k]) => k === p.tipo)), peligro: de(p.peligro, p.peligro === 'enso' || HAZARD_LABEL[p.peligro]),
+  return { ...p, tab, tipo: de(p.tipo, NEWS_KINDS.some(([k]) => k === p.tipo)), peligro: de(p.peligro, p.peligro === 'enso' || Object.hasOwn(HAZARD_LABEL, p.peligro)),
     ...AM.readFilter({ ...p, dep: de(p.dep, tab !== 'mundo') }) };
 }
 
@@ -1136,13 +1136,14 @@ function ponOficiales(body, feed, f, primeras) {
   if (!feed) { body.innerHTML = '<p class="card">No disponible en esta publicación.</p>'; return null; }
   const grupos = feed.groups.map((g) => ({ g, items: g.id === 'alertas' ? avisosDe(g, f) : g.items }));
   body.innerHTML = String(html`${grupos.map(({ g, items }) => grupoHtml(g, items, f))}`);
-  let avisos = null;
+  // También la lista vacía se compara: un aviso que empieza a medianoche la llena sin que nadie toque nada.
+  let avisos = { items: [], lista: null, texto: textoAvisos(feed, f) };
   for (const { g, items } of grupos.filter((x) => x.items.length)) {
     const el = $(`[data-lista="${g.id}"]`, body);
     if (g.id !== 'alertas') { ponerLista(el, { items, fila: (it) => officialItem(it), nombre: ['novedad', 'novedades'] }); continue; }
     const lista = ponerLista(el, { items, primeras, fila: (it) => officialItem(it, f.dep), nombre: ['aviso', 'avisos'], cola: AM.isFiltered(f) ? ' con este filtro' : '',
       quedan: (resto) => AM.itemsLeft(resto, f) });
-    avisos = { items, lista, texto: textoAvisos(feed, f) };
+    avisos = { ...avisos, items, lista };
   }
   return avisos;
 }
@@ -1263,11 +1264,11 @@ VIEWS.noticias = {
       <p id="news-live" class="visually-hidden" aria-live="polite"></p>
       <div id="news-body" class="news-body"><div class="skeleton"></div></div>
       <section class="card" aria-labelledby="nd-h" data-tour-id="news-downloads"><h2 id="nd-h">Descargas y estado de los feeds</h2>
-        <p class="muted small">El histórico de noticias solo crece: cada corrida agrega las notas nuevas y nunca reescribe las anteriores. Solo se guarda lo que cada medio publica en su feed (titular, resumen, fecha y enlace).</p>
+        <p class="muted small">Cada corrida agrega las notas nuevas al histórico y no reescribe las anteriores. Una nota sale de ahí solo si se retira a pedido de la persona que nombra. Solo se guarda lo que cada medio publica en su feed (titular, resumen, fecha y enlace).</p>
         <ul class="link-list cols">
           <li><a href="${DATA}news/items.csv" download>Histórico de noticias (CSV)</a></li>
-          <li><a href="${DATA}news/eventos-noticias.csv" download>Noticias en el esquema del equipo de prevención (CSV)</a> <span class="muted small">Una fila por nota y UBIGEO, con las columnas del tablero: Date, DangerType, Ubicacion, Distrito, Provincia, Departamento, Descripción, DuraciónEvento, Ubigeo, TipoEvento, Fuente, Latitud, Longitud, y los metadatos de la nota. Lea Ubigeo como texto. Se actualiza cada día. Los desastres pasados, con las mismas columnas, están en la <a href="#/memoria">Memoria de desastres</a>.</span></li>
-          <li><a href="${DATA}news/items.jsonl" download>Histórico de noticias (JSON Lines, solo anexar)</a></li>
+          <li><a href="${DATA}news/eventos-noticias.csv" download>Noticias en el esquema del equipo de prevención (CSV)</a> <span class="muted small">Una fila por nota y UBIGEO, con las columnas del tablero: Date, DangerType, Ubicacion, Distrito, Provincia, Departamento, Descripción, DuraciónEvento, Ubigeo, TipoEvento, Fuente, Latitud, Longitud, y los metadatos de la nota. Lea Ubigeo como texto.</span></li>
+          <li><a href="${DATA}news/items.jsonl" download>Histórico de noticias (JSON Lines)</a></li>
           <li><a href="${DATA}news/clusters.json">Noticias agrupadas de los últimos 14 días (JSON)</a></li>
           <li><a href="${DATA}feed.json">Novedades de las fuentes oficiales (JSON)</a></li>
           <li><a href="${DATA}news/feeds.json">Estado de cada feed (JSON)</a></li>
@@ -1288,6 +1289,7 @@ VIEWS.noticias = {
       if (!shown || !body.isConnected || cur.tab === 'oficial') return;
       const hold = holdBelow(body);
       redibuja(body, () => pinta());
+      viewReady(); // la versión B recorta la lista: después de medir, lo que se lee se movía media pantalla
       hold();
     });
     const status = hasNews ? load('news/feeds.json') : null; // solo para la tabla del final: la lista no lo espera
@@ -1319,7 +1321,7 @@ VIEWS.noticias = {
     // El mapa se repasa solo cada 5 minutos, y la lista con él: un aviso «Próximo» al abrir ya está vigente a
     // medianoche. Si nada cambió, no se toca.
     const repasa = () => {
-      if (cur.tab === 'oficial' && avisos && avisos.texto !== textoAvisos(feed, AM.readFilter(cur))) redibuja(body, () => pinta(avisos.lista.vistas()));
+      if (cur.tab === 'oficial' && avisos && avisos.texto !== textoAvisos(feed, AM.readFilter(cur))) redibuja(body, () => pinta(avisos.lista?.vistas()));
     };
     // Una barra de la cronología es un aviso: se va a ese aviso en la lista, aunque todavía no esté entre los que se ven.
     const verAviso = (id) => {

@@ -2,6 +2,7 @@
 octubre de 2026), pero su Crawl-delay se respeta y una verificación antirobots nunca se evade."""
 
 import httpx
+import pytest
 
 from enso import registry
 from enso.reach import PUBLIC_PERU_GAP_S, Robots, public_peru
@@ -35,6 +36,14 @@ def test_unreachable_robots_is_overridden_but_a_challenge_is_not():
     assert _robots("", status=503).allowed("https://example.org/") is None
     challenge = _robots("<html>Just a moment...</html>", status=403, headers={"cf-mitigated": "challenge"})
     assert challenge.allowed("https://www.senamhi.gob.pe/") is None
+
+
+@pytest.mark.parametrize("status", [200, 403, 503])
+def test_the_header_alone_is_a_challenge(status):
+    """Cloudflare marca su verificación con una cabecera: basta, aunque el cuerpo parezca un robots.txt normal."""
+    marked = _robots("User-agent: *\nAllow: /\n", status=status, headers={"cf-mitigated": "challenge"})
+    assert marked.allowed("https://www.senamhi.gob.pe/") is None
+    assert _robots("User-agent: *\nAllow: /\n", status=status).allowed("https://www.senamhi.gob.pe/") is True
 
 
 def test_pace_honours_crawl_delay_between_requests(monkeypatch):

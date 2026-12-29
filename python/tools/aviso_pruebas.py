@@ -9,7 +9,7 @@ sitio que ya salió (``despues-de-publicar.yml``), y este módulo cuenta lo que 
 
 Uso (en GitHub Actions):
     GITHUB_TOKEN=... GITHUB_REPOSITORY=owner/repo \\
-    python -m tools.aviso_pruebas --resultados DIR --paso failure --corrida URL --revision URL
+    python -m tools.aviso_pruebas --resultados DIR --paso failure --corrida URL --revision URL --numero N
 """
 
 from __future__ import annotations
@@ -21,6 +21,8 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+import httpx
 
 from tools.sync_issues import LABEL, GitHub
 
@@ -86,6 +88,19 @@ def _comentario(antes: str, malas: list[str], revision: str) -> str | None:
     return f"Cambió la lista de pruebas que fallan ({revision}):\n\n{_en_lista(malas)}"
 
 
+def llega_tarde(gh, numero: int) -> bool:
+    """Si ya terminó la suite de una publicación más nueva: ella cuenta cómo está el sitio ahora. Este trabajo puede esperar una
+    máquina mientras tanto, y escribir después abriría una falla ya corregida o cerraría una nueva. Si no se puede saber, se
+    escribe: es peor callar una falla."""
+    try:
+        nuevas = [r["id"] for r in gh.req("GET", "/actions/workflows/despues-de-publicar.yml/runs", params={"per_page": 30})["workflow_runs"]
+                  if r["run_number"] > numero]
+        return any(j["name"] == "pruebas" and j["conclusion"] in ("success", "failure")
+                   for n in nuevas for j in gh.req("GET", f"/actions/runs/{n}/jobs")["jobs"])
+    except httpx.HTTPError:
+        return False
+
+
 def avisa(gh, malas: list[str], corrida: str, revision: str) -> str:
     """Deja el issue como corresponde y dice qué hizo."""
     abierto = next((i for i in gh.open_issues() if FP in (i.get("body") or "")), None)
@@ -112,6 +127,7 @@ def main(argv=None) -> int:
     ap.add_argument("--paso", required=True, choices=["success", "failure"], help="cómo terminó el trabajo de las pruebas")
     ap.add_argument("--corrida", required=True, help="dirección de la corrida que publicó")
     ap.add_argument("--revision", required=True, help="dirección de la corrida que probó")
+    ap.add_argument("--numero", type=int, help="número de la corrida que probó: si una más nueva ya terminó, no se escribe")
     args = ap.parse_args(argv)
     token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
     if not token or not repo:
@@ -119,6 +135,9 @@ def main(argv=None) -> int:
         return 2
     malas = fallas(args.resultados, args.paso)
     gh = GitHub(repo, token)
+    if args.numero is not None and llega_tarde(gh, args.numero):
+        print("tarde: la suite de una publicación más nueva ya terminó, y ella lo cuenta")
+        return 0
     gh.ensure_label()
     print(f"{avisa(gh, malas, args.corrida, args.revision)}: {len(malas)} con falla")
     return 0

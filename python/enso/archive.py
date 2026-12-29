@@ -199,7 +199,8 @@ def _live_links(item: dict, feed) -> list[str]:
 
     at = addresses(item["link"], feed)
     if "dataUrl" in at:
-        return [a(at["url"], f"Página de la institución ({feed.name.split('·')[0].strip()})"),
+        quien = f" ({feed.name.split('·')[0].strip()})" if feed else ""  # una fuente ya retirada del catálogo
+        return [a(at["url"], f"Página de la institución{quien}"),
                 a(at["dataUrl"], "Datos de la fuente (archivo JSON, en vivo)")]
     note = [a(at["url"], "Nota original (en vivo)")]
     if feed is None:

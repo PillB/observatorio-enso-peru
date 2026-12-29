@@ -59,7 +59,7 @@ it('un aviso que terminó antes de su plazo dice «terminado», no cuenta como v
   assert.deepEqual([matches(b, { ...SIN_FILTRO, fase: 'pasado' }), matches(b, { ...SIN_FILTRO, fase: 'ahora' })], [true, false]);
   assert.equal(depState([b], '20').rank, -1); // no pinta el departamento de rojo
   const tip = String(tipHtml('Piura', alerts, { code: '20' }));
-  assert.match(tip, /<b>1<\/b> vigentes.*<b>2<\/b> reportes y pasados/);
+  assert.match(tip, /<b>1<\/b> vigente<.*<b>2<\/b> reportes y pasados/);
 });
 
 it('el filtro de nivel mira el del departamento, hoy o en los próximos días', () => {

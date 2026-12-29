@@ -42,5 +42,6 @@ docker run --rm --ipc=host -e CI \
   bash -c "set -e
     fc-list : family | grep -qx 'DejaVu Sans' || { apt-get update -qq && apt-get install -y -qq --no-install-recommends fonts-dejavu-core > /dev/null; } || echo '::warning::No se pudo instalar DejaVu Sans: las pruebas de letras anchas van a fallar.'
     echo \"Letra del sistema: \$(fc-match -f '%{family}' system-ui 2>/dev/null || echo '?') · sans-serif: \$(fc-match -f '%{family}' sans-serif 2>/dev/null || echo '?')\"
-    pip install -q --root-user-action=ignore -r requirements-dev.txt 'playwright==$pw'
+    pip install -q --root-user-action=ignore -r requirements-dev.txt
+    pip install -q --root-user-action=ignore 'playwright==$pw'  # la de la imagen, si no es la de requirements-dev.txt
     python -m pytest -q -n auto --dist worksteal $args"

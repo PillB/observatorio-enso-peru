@@ -21,7 +21,7 @@ const OCTUBRE = i('conflictos:PE', 'social', PE, 192, '2026-11-01T04:59:59Z');
 const cuenta = (n) => i('protestas:PE', 'social', PE, n, '2026-12-25T20:00:00Z');
 const PROTESTA = i('protesta:1', 'social', dep('16', 'Loreto'), null, '2026-12-23T22:00:00Z', { nombre: 'Protesta de docentes' });
 
-test('los conflictos de octubre no salen en «Afuera»: sale la protesta nueva, y octubre queda como agravante', () => {
+test('los conflictos de octubre no salen en «Frente externo»: sale la protesta nueva, y octubre queda como agravante', () => {
   const f = fila(docs(OCTUBRE, cuenta(1), PROTESTA), 'social');
   assert.deepEqual([f.palabra, f.texto, f.hora], ['Otro motivo', 'Protesta de docentes', PROTESTA.datosHasta]);
   assert.deepEqual(agravantes([f], 3).map((x) => x.i.id), ['conflictos:PE']);
@@ -38,7 +38,7 @@ for (const [grupo, nombre] of [['calma', 'Protesta de docentes por falta de pago
 test('una protesta ligada a la emergencia va antes que otra más nueva de otro motivo', () => {
   const otra = { ...PROTESTA, id: 'protesta:2', nombre: 'Protesta por falta de agua en Talara', datosHasta: '2026-12-21T22:00:00Z' };
   const f = fila(docs(cuenta(2), PROTESTA, otra), 'social');
-  assert.deepEqual([f.palabra, f.texto, f.hora], ['Nuevo', 'Protesta por falta de agua en Talara; y 1 más en 7 días', otra.datosHasta]);
+  assert.deepEqual([f.palabra, f.texto, f.hora], ['Nuevo', 'Protesta por falta de agua en Talara; y 1 nota más en 7 días', otra.datosHasta]);
 });
 
 test('en cada detalle se pliega lo que está en cero o sin aviso, y no lo que falta, lo anotado a mano ni un total del país', () => {
@@ -166,7 +166,8 @@ const AGUA = [imprevistos('PE', PE, 3, 4), imprevistos('24', TUMBES, 1, 1), impr
 
 test('un corte imprevisto pone el agua en rojo; solo programados, no', () => {
   const f = fila(docs(...AGUA), 'agua');
-  assert.deepEqual([f.chip, f.texto, f.cifra], ['r3', 'Cortes imprevistos en Lima y Tumbes', '3 de 4 cortes en curso']);
+  assert.deepEqual([f.chip, f.texto, f.cifra], ['r3', 'Cortes imprevistos en Lima y Tumbes', '3 imprevistos de 4 en curso']);
+  assert.equal(fila(docs(imprevistos('PE', PE, 1, 26), corte(4, 'imprevisto', TUMBES, '2026-12-21T20:00:00Z')), 'agua').cifra, '1 imprevisto de 26 en curso');
   assert.notEqual(fila(docs(imprevistos('PE', PE, 0, 1), corte(3, 'programado', LIMA, '2026-12-25T21:00:00Z')), 'agua').chip, 'r3');
 });
 
@@ -317,7 +318,7 @@ test('lo que ya ocurre va en crisis, lo que puede agravarse en riesgo, y sin dat
   const d = docs(...AGUA, ...VIAS, ...GAS, cuenta(1), { ...PROTESTA, nombre: 'Protesta por falta de agua' }, ...DENGUE, notas(1), FALTA, ...PRECIOS, lluvia(3));
   assert.deepEqual(grupo(d, 'crisis'), ['agua', 'transporte', 'combustible', 'social']);
   assert.deepEqual(grupo(d, 'riesgo'), ['lluvia', 'salud', 'medicinas', 'alimentos']);
-  assert.deepEqual(grupo(d, 'calma').sort(), ['enfen', 'impacto', 'quebradas', 'rios']);
+  assert.deepEqual(grupo(d, 'calma').sort(), ['enfen', 'enfermedades', 'impacto', 'quebradas', 'rios']);
 });
 
 test('un umbral rojo ya superado es crisis; el mismo rojo en un aviso o en un modelo es riesgo', () => {
@@ -450,7 +451,7 @@ test('un hecho a mano sin nivel no se pierde detrás de un nivel ni de «sin avi
 
 test('dos emergencias a la vez se nombran las dos, en la fila y en la cinta', () => {
   const glp = [['20', 'Piura'], ['24', 'Tumbes'], ['14', 'Lambayeque']].map(([c, n]) => i(`emergencia-suministro:2-${c}`, 'transporte', dep(c, n), null, '2026-12-21T05:00:00Z', { nombre: 'Suministro de GLP en emergencia, 031', enlace: 'https://x.pe/2' }));
-  const d = docs(...GAS, ...glp), dice = /gas natural \(Arequipa y Tacna\); GLP \(.+ y 1 más\)/;
+  const d = docs(...GAS, ...glp), dice = /gas natural \(Arequipa y Tacna\); GLP \(.+ y 1 lugar más\)/;
   assert.match(fila(d, 'combustible').texto, dice);
   assert.match(alertasRojas(afuera(d, AHORA)).find((x) => x.tema === 'combustible').texto, dice);
 });

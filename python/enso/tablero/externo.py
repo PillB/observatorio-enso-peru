@@ -24,29 +24,33 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_boletines, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_inei, ext_manual, ext_midagri,
-               ext_minem, ext_mtc, ext_protestas, ext_ritmo, ext_salud, ext_senamhi, ext_sitio, ext_sunass)
+from . import (ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei, ext_manual,
+               ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
-#: Tiempo para todos los pedidos de una corrida: el robot tiene 10 minutos y la meta es terminar en menos de 5.
-PRESUPUESTO_S = 240
+#: Tiempo para todos los pedidos de una corrida. El 28 de diciembre de 2026 usó 167 s en GitHub y más de 240 en otras dos máquinas:
+#: los avisos del SENAMHI gastaron 106 y las fuentes de salud, que van después, se quedaron sin tiempo.
+PRESUPUESTO_S = 300
+#: Una fuente que tarda más se nombra en el registro de la corrida.
+LENTA_S = 15
 #: Tiempo de un pedido entero. El boletín de diarreas del CDC (600 kB) tarda unos 50 s fuera del Perú.
 PEDIDO_S = 90
-#: La ingesta del tablero no acepta más de 1 MB. Un día con avisos en todo el país pasaría de ahí por los distritos.
-TOPE_BYTES = 1_000_000
+#: La ingesta del tablero no acepta más de 1,5 MB (``MAX_DOCUMENTO``). El 28 de diciembre de 2026 pesaba 1,1 MB. Un día con avisos en todo el país pasaría de ahí por los distritos.
+TOPE_BYTES = 1_450_000
 MAX_MOTIVO = 400
 #: En el orden en que se piden: el dengue casi al final, porque su aplicación puede gastar sola el tiempo de las demás. Las
 #: muertes van después: cambian una vez al día, y si no alcanza el tiempo sigue la lectura anterior.
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
-    *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
-    *ext_midagri.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_boletines.LECTORES, *ext_salud.LECTORES,
-    *ext_defunciones.LECTORES, *ext_manual.LECTORES]
+    *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_mtc_notas.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
+    *ext_midagri.LECTORES, *ext_precios.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_boletines.LECTORES, *ext_camas.LECTORES, *ext_salud.LECTORES,
+    *ext_defunciones.LECTORES, *ext_coen.LECTORES, *ext_manual.LECTORES]
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
-EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta")
+EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "via-nota", "protesta", "emergencia-suministro", "medicina-falta", "declaracion")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
-DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS}
+DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS, **ext_autodema.DIALOGOS, **ext_salas.DIALOGOS, **ext_diaria.DIALOGOS,
+            **ext_camas.DIALOGOS}
 
 
 def _sin_cifras(nombre: str) -> str:
@@ -75,7 +79,7 @@ def _ficha(f: Fuente, estado: str, ahora: datetime, lectura: Optional[Lectura], 
 
 def _estado_de(fuente: Fuente, indicadores: list[dict]) -> str:
     """Una fuente de hechos que se leyó bien y no trae ninguno está al día: no hubo protestas, no es una falla."""
-    if not indicadores and fuente.max_horas == HORAS_HECHO:
+    if not indicadores and (fuente.max_horas == HORAS_HECHO or fuente is ext_sitio.DICHOS):
         return "ok"
     vistos = {i["estado"] for i in indicadores}
     return "ok" if "vigente" in vistos else "atrasado" if "atrasado" in vistos else "sin_dato"
@@ -87,9 +91,10 @@ def _corto(texto: str) -> str:
     return " ".join(texto.split())[:MAX_MOTIVO]
 
 
-def _evento(fuente: Fuente, codigo: str, mensaje: str, severidad: str = "warning") -> dict:
-    huella = hashlib.sha256(f"{fuente.id}|tablero|{codigo}".encode()).hexdigest()[:16]
-    return {"source": fuente.id, "stage": "tablero", "code": codigo, "severity": severidad, "message": _corto(mensaje),
+def _evento(fuente: Fuente | str, codigo: str, mensaje: str, severidad: str = "warning") -> dict:
+    de = fuente if isinstance(fuente, str) else fuente.id
+    huella = hashlib.sha256(f"{de}|tablero|{codigo}".encode()).hexdigest()[:16]
+    return {"source": de, "stage": "tablero", "code": codigo, "severity": severidad, "message": _corto(mensaje),
             "fingerprint": huella}
 
 
@@ -110,7 +115,10 @@ def _leida(fuente: Fuente, lectura: Lectura, ctx: Contexto) -> tuple[dict, list[
         if i["id"].split(":")[0] not in EVENTOS]
     estado, atraso = _estado_de(fuente, lectura.indicadores), ext_ritmo.explica(fuente, lectura, ctx.ahora)
     ctx.atrasos[fuente.id] = atraso
-    ficha = _ficha(fuente, estado, ctx.ahora, lectura, atraso.dice if atraso and estado == "atrasado" else lectura.detalle)
+    detalle, falta = atraso.dice if atraso and estado == "atrasado" else lectura.detalle, ext_ritmo.sin_el_siguiente(fuente, lectura, ctx.ahora)
+    if falta and estado == "ok":
+        estado, detalle = "atrasado", f"{detalle}. {falta}"
+    ficha = _ficha(fuente, estado, ctx.ahora, lectura, detalle)
     return ficha, lectura.indicadores, [_evento(fuente, c, m) for c, m in lectura.avisos]
 
 
@@ -133,16 +141,42 @@ def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, l
     return _ficha(fuente, "error", ctx.ahora, None, motivo), filas, [_evento(fuente, codigo, dicho)]
 
 
+def _con_historia(ctx: Contexto, filas: list[dict]) -> list[dict]:
+    """Les pone su serie a las filas. La historia es un agregado: si falla, el documento sale sin ella, con sus valores de hoy."""
+    try:
+        ext_serie.agrega(ctx.estado, filas, ctx.ahora)
+    except Exception as exc:  # noqa: BLE001 — como un lector: su error se dice y no toca a los demás
+        return [_evento("serie", "tablero-lector-roto", f"la historia no se pudo armar [{type(exc).__name__}: {str(exc)[:120]}]")]
+    return []
+
+
+def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
+    """Un mismo indicador puede salir de dos fuentes, según cuál trae el dato más nuevo (los embalses de Arequipa). Si una cae, el
+    hueco que deja no repite la fila que dio la otra: dos con el mismo ``id`` harían rechazar el documento entero."""
+    vistos = {i["id"] for i in filas if i["estado"] != "sin_dato"}
+    out = []
+    for i in filas:
+        if i["estado"] != "sin_dato" or i["id"] not in vistos:
+            out.append(i)
+        vistos.add(i["id"])
+    return out
+
+
 def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list[dict]]:
     """El documento del contrato y los eventos de la corrida. Actualiza ``ctx.estado``."""
     fichas, filas, eventos = [], [], []
     for fuente, lector in lectores or LECTORES:
+        reloj = time.monotonic()
         ficha, suyas, dichos = lee_fuente(fuente, lector, ctx)
+        if (tardo := time.monotonic() - reloj) >= LENTA_S:
+            print(f"  {fuente.id}: {tardo:.0f} s")
         fichas.append(ficha)
         filas += suyas
         eventos += dichos
+    filas = _sin_huecos_repetidos(filas)
     ext_corte.compara(ctx.estado, filas, ctx.ahora)
     ext_corte.congela(ctx.estado, filas, ctx.ahora)
+    eventos += _con_historia(ctx, filas)
     doc = {"schema": ESQUEMA, "demo": False, "generadoEn": iso(ctx.ahora), "corte": iso(corte), "fuentes": fichas,
            "indicadores": filas}
     return doc, eventos

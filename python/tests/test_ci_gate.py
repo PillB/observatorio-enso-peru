@@ -7,10 +7,13 @@ import os
 import re
 import shutil
 import subprocess
+from importlib import metadata
 from pathlib import Path
 
 import pytest
 import yaml
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
 
 ROOT = Path(__file__).resolve().parents[2]
 WF = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
@@ -76,7 +79,7 @@ def test_a_new_commit_cancels_the_older_run_of_its_pull_request():
     flujos = {p.stem: yaml.safe_load(p.read_text(encoding="utf-8")) for p in (ROOT / ".github" / "workflows").glob("*.yml")}
     sin_cancelar = {n for n, wf in flujos.items() if _corre_en_pr(wf) and (wf.get("concurrency") or {}).get("cancel-in-progress") is not True}
     assert sin_cancelar == set()
-    for n in ("tablero-prospectiva", "tablero-dengue"):
+    for n in ("tablero-prospectiva", "tablero-dengue", "estaciones"):
         assert flujos[n]["concurrency"]["group"] == f"{n}-${{{{ github.head_ref || github.run_id }}}}"
 
 
@@ -141,13 +144,70 @@ def test_only_a_job_that_writes_gets_permission_to_write():
         assert isinstance(top, dict) and set(top.values()) <= {"read", "none"}, f"{p.name}: {top}"
 
 
+def test_the_tool_that_publishes_the_site_has_a_version():
+    """La acción de Cloudflare está fija por su commit, pero ella instala Wrangler, y sin versión trae el último."""
+    steps = [s for p in FLUJOS for job in yaml.safe_load(p.read_text(encoding="utf-8"))["jobs"].values() for s in job["steps"]
+             if s.get("uses", "").startswith("cloudflare/wrangler-action@")]
+    assert steps and all(re.fullmatch(r"\d+\.\d+\.\d+", s["with"].get("wranglerVersion", "")) for s in steps)
+
+
+REQUISITOS = sorted((ROOT / "python").glob("requirements*.txt"))
+
+
+def _pedidos(path: Path) -> dict[str, Requirement]:
+    """{paquete: lo que se pide} de un archivo y de los que incluye con «-r»."""
+    out: dict[str, Requirement] = {}
+    for line in (raw.split(" #")[0].strip() for raw in path.read_text(encoding="utf-8").splitlines()):
+        if line.startswith("-r "):
+            out |= _pedidos(path.parent / line[3:].strip())
+        elif line and not line.startswith("#"):
+            out[canonicalize_name(Requirement(line).name)] = Requirement(line)
+    return out
+
+
+@pytest.mark.parametrize("path", REQUISITOS, ids=lambda p: p.name)
+def test_every_python_package_has_an_exact_version(path):
+    sueltos = [str(r) for r in _pedidos(path).values() if [s.operator for s in r.specifier] != ["=="] or "*" in str(r.specifier)]
+    assert not sueltos
+
+
+def _trae(package: str) -> list[str]:
+    """Lo que un paquete hace instalar en este equipo; nada si aquí no está (los de Windows y macOS, o los del tablero)."""
+    try:
+        needs = [Requirement(n) for n in metadata.requires(package) or []]
+    except metadata.PackageNotFoundError:
+        return []
+    return [canonicalize_name(n.name) for n in needs if not n.marker or n.marker.evaluate({"extra": ""})]
+
+
+@pytest.mark.parametrize("path", REQUISITOS, ids=lambda p: p.name)
+def test_what_a_package_brings_has_an_exact_version_too(path):
+    """``pip`` instala también lo que pide cada paquete: si no está en el archivo, entra con la versión del día."""
+    pedidos = _pedidos(path)
+    traidos = {(p, need) for p in pedidos for need in _trae(p)}
+    assert ("httpx", "httpcore") in traidos
+    assert not [t for t in traidos if t[1] not in pedidos]
+
+
 def test_what_a_workflow_installs_has_a_version():
-    """Un paquete suelto en una línea de pip lleva su versión; los demás salen de python/requirements*.txt, que sí
-    aceptan rangos."""
-    sueltos = []
-    for p in FLUJOS:
-        for line in re.findall(r"pip install ([^\n]+)", p.read_text(encoding="utf-8")):
-            # Fuera, «-r archivo» y lo que un comando saca de esos archivos («"$(grep …)"»).
-            words = [w for w in re.sub(r'-r\s+\S+|"\$\(.*?\)"', "", line).split() if not w.startswith("-")]
-            sueltos += [f"{p.name}: {w}" for w in words if not re.fullmatch(r"[A-Za-z][\w-]*(\[[\w,]+\])?==[\w.]+", w)]
-    assert sueltos == []
+    """Un paquete suelto en una línea de pip, con su versión o sin ella, trae otros: por eso la línea nombra un python/requirements*.txt
+    que tiene la de todos, y el paquete está ahí. Lo mismo una lista armada en la corrida («-r "$RUNNER_TEMP/…"»)."""
+    lines = [(p.name, line) for p in FLUJOS for line in re.findall(r"pip install ([^\n]+)", p.read_text(encoding="utf-8"))]
+    assert len(lines) > 20
+    assert [(name, bad) for name, line in lines if (bad := _sin_version(line))] == []
+
+
+def _sin_version(line: str) -> list[str]:
+    """Lo que una línea de ``pip install`` puede traer con la versión del día."""
+    files = re.findall(r"-[rc]\s+((?:python/)?requirements[\w-]*\.txt)", line)
+    pinned = {name for f in files for name in _pedidos(ROOT / "python" / Path(f).name)}
+    words = [w for w in re.sub(r"-[rc]\s+\S+", "", line).split() if not w.startswith("-")]
+    return [w for w in words if canonicalize_name(re.split(r"[=<>~!\[]", w)[0]) not in pinned] + ([] if files else ["sin archivo de versiones"])
+
+
+@pytest.mark.parametrize("line,bad", [
+    ("-q -r python/requirements.txt", []), ("-r python/requirements.txt -c python/requirements-dev.txt pytest", []),
+    ('-r "$RUNNER_TEMP/lint-req.txt" -c python/requirements-dev.txt', []), ("httpx==0.29.0", ["httpx==0.29.0", "sin archivo de versiones"]),
+    ("-r python/requirements.txt pytest==9.2.0", ["pytest==9.2.0"]), ('-r "$RUNNER_TEMP/lint-req.txt"', ["sin archivo de versiones"])])
+def test_the_rule_for_a_loose_package(line, bad):
+    assert _sin_version(line) == bad

@@ -58,8 +58,8 @@ def test_documento_completo_cumple_el_contrato_y_cabe(tmp_path):
     assert validar.validar("externo", doc) == []
     # La meta era 300 kB. Sin los distritos cuyo aviso difiere del de su provincia (519 ese día) se cumple a 6 kB; con
     # ellos pesa más, y sin ellos una agencia en amarillo saldría en rojo (docs/tablero/externo.md).
-    # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13. La ingesta acepta 1 MB.
-    assert (tmp_path / "doc.json").stat().st_size < 620_000
+    # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13, y lo dicho por autoridades, hasta 15 titulares, 6. La ingesta acepta 1,5 MB.
+    assert (tmp_path / "doc.json").stat().st_size < 630_000
 
 
 def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monkeypatch):
@@ -76,7 +76,12 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
     assert [e["code"] for e in json.loads(reporte.read_text())["events"]] == [
         "tablero-fuente-caida",  # quebradas: el 24 de diciembre regía un aviso más nuevo que el que traía su capa
         "tablero-fuente-caida",  # vías: su tabla empezó el 27 de diciembre; el 24 solo estaba el libro
-        "tablero-primera-lectura", "tablero-recortado"]
+        "tablero-fuente-caida",  # vías: la página de los reportes de la noche se lee desde el 29
+        "tablero-fuente-caida",  # los precios diarios tienen sus propias respuestas archivadas, del 28
+        *["tablero-fuente-caida"] * 5,  # las cuatro salas del CDC y las camas se leen desde el 28: aquí, sus boletines
+        "tablero-primera-lectura",
+        "tablero-fuente-caida",  # los reportes del COEN tienen sus propias respuestas archivadas
+        "tablero-recortado"]
 
 
 def _con_quebradas(entero: dict, cuantos: int) -> dict:
@@ -96,7 +101,8 @@ def _peor_por_provincia(ids) -> dict[str, int]:
     return out
 
 
-def test_solo_se_quitan_las_provincias_que_hagan_falta_y_las_de_aviso_mas_bajo(tmp_path):
+def test_solo_se_quitan_las_provincias_que_hagan_falta_y_las_de_aviso_mas_bajo(tmp_path, monkeypatch):
+    monkeypatch.setattr(externo, "TOPE_BYTES", 1_000_000)
     _, entero = corre(tmp_path)
     doc = _con_quebradas(entero, 1200)
     externo.recorta(doc, [])
@@ -107,7 +113,8 @@ def test_solo_se_quitan_las_provincias_que_hagan_falta_y_las_de_aviso_mas_bajo(t
     assert max(perdidas.values()) <= min(quedan.values())
 
 
-def test_con_quebradas_en_todo_el_pais_ninguna_sede_se_queda_sin_aviso(tmp_path):
+def test_con_quebradas_en_todo_el_pais_ninguna_sede_se_queda_sin_aviso(tmp_path, monkeypatch):
+    monkeypatch.setattr(externo, "TOPE_BYTES", 1_000_000)
     doc = _con_quebradas(corre(tmp_path)[1], 1800)
     antes = {i: f["valor"] for i, f in por_id(doc).items() if i.startswith("aviso-quebradas:")}
     externo.recorta(doc, [])
@@ -120,8 +127,9 @@ def test_con_quebradas_en_todo_el_pais_ninguna_sede_se_queda_sin_aviso(tmp_path)
 
 
 @pytest.mark.parametrize("familia", ["aviso-lluvia", "aviso-quebradas"])
-def test_un_aviso_que_no_llego_tambien_se_recorta(tmp_path, familia):
+def test_un_aviso_que_no_llego_tambien_se_recorta(tmp_path, monkeypatch, familia):
     """Si la fuente falla, sus distritos siguen en la lista sin dato: ordenar por nivel detenía la corrida entera."""
+    monkeypatch.setattr(externo, "TOPE_BYTES", 1_000_000)
     doc = _con_quebradas(corre(tmp_path)[1], 1800)
     for i in doc["indicadores"]:
         if i["id"].startswith(familia + ":"):

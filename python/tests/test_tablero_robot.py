@@ -74,9 +74,34 @@ def test_una_falla_pasajera_se_repite_y_un_repetido_esta_bien():
     ((500, "x"), "no respondió en 3 intentos", 3)])
 def test_lo_que_no_quedo_guardado_se_dice(respuesta, porque, veces):
     ingesta = Ingesta(respuesta)
-    with httpx.Client(transport=httpx.MockTransport(ingesta)) as c, pytest.raises(NoGuardado, match=re.escape(porque)):
+    with httpx.Client(transport=httpx.MockTransport(ingesta)) as c, pytest.raises(NoGuardado, match=re.escape(porque)) as e:
         envia(CUERPO, URL, TOKEN, c, lambda s: None)
-    assert len(ingesta.pedidos) == veces
+    assert len(ingesta.pedidos) == veces and e.value.guardado == ""
+
+
+@pytest.mark.parametrize("codigo, guardado", [(409, "2026-12-24T14:00:00Z"), (400, "")])
+def test_si_el_tablero_ya_tiene_uno_mas_nuevo_dice_cual(codigo, guardado):
+    """Solo con un 409: en otra respuesta esa hora no quiere decir que haya uno más nuevo."""
+    ingesta = Ingesta((codigo, {"error": "no", "generadoEn": "2026-12-24T14:00:00Z"}))
+    with httpx.Client(transport=httpx.MockTransport(ingesta)) as c, pytest.raises(NoGuardado) as e:
+        envia(CUERPO, URL, TOKEN, c, lambda s: None)
+    assert e.value.guardado == guardado
+
+
+@pytest.mark.parametrize("falla", ["externo", "publico"])
+def test_se_envian_el_documento_y_su_parte_publica_y_uno_no_frena_al_otro(falla, capsys):
+    doc = json.dumps({"schema": "tablero-externo/1", "demo": False, "generadoEn": HORA, "corte": HORA, "fuentes": [], "indicadores": []}).encode()
+    vistos = []
+
+    def tablero(pedido):
+        tipo = pedido.url.path.rsplit("/", 1)[1]
+        vistos.append((tipo, json.loads(pedido.content)["schema"]))
+        return httpx.Response(400, json={"error": "no"}) if tipo == falla else httpx.Response(201, json=BIEN)
+
+    with httpx.Client(transport=httpx.MockTransport(tablero)) as c:
+        assert ext_envio.envia_todo(doc, URL, TOKEN, c) == 1
+    assert vistos == [("externo", "tablero-externo/1"), ("publico", "tablero-publico/1")]
+    assert f"no guardó el documento {falla}: HTTP 400" in capsys.readouterr().out
 
 
 def test_el_token_no_viaja_sin_cifrar():
@@ -188,6 +213,15 @@ def test_solo_main_envia_y_solo_ese_paso_ve_el_token():
     con_token = [p for p in pasos if "secrets.TABLERO_INGESTA_TOKEN" in json.dumps(p)]
     assert [p["name"] for p in con_token] == ["Send the document"]
     assert con_token[0]["if"] == "github.ref == 'refs/heads/main'"
+
+
+def test_la_lectura_acaba_antes_que_su_paso_y_su_trabajo():
+    """Si GitHub corta el paso a medias no se envía nada: ni lo que sí se leyó."""
+    trabajo = _flujo("tablero.yml")["jobs"]["externo"]
+    lee = trabajo["steps"][_paso(trabajo["steps"], "enso.tablero.externo")]
+    assert externo.PRESUPUESTO_S + 60 <= lee["timeout-minutes"] * 60
+    otros = sum(p.get("timeout-minutes", 0) for p in trabajo["steps"] if p is not lee)
+    assert lee["timeout-minutes"] + otros + 2 <= trabajo["timeout-minutes"]
 
 
 def test_los_boletines_lentos_van_aparte_y_la_hora_lee_su_cache():

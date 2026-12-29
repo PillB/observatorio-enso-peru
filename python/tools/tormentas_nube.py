@@ -55,7 +55,7 @@ class SeAcabo(Basta):
         intentos.fallo(cual, ahora, str(self))
 
 
-def _a_tiempo(hace: Callable[[], object]) -> None:
+def a_tiempo(hace: Callable[[], object]) -> None:
     """Falla si se pasó del tiempo, aunque el paso que se cortó no lo diga: una así en cada vuelta se paga."""
     sono: list[SeAcabo] = []
 
@@ -213,7 +213,7 @@ def una_vuelta(deposito: Deposito, raiz: Path, ahora: datetime, calcula: Callabl
             return None
 
     generacion = hace("esta vuelta no recuerda las anteriores ni deja nada guardado", lambda: _recuerda(deposito, raiz, fallas))
-    hace("la vuelta se cortó", lambda: _a_tiempo(lambda: calcula(raiz)))
+    hace("la vuelta se cortó", lambda: a_tiempo(lambda: calcula(raiz)))
     if generacion is not None:
         if generacion != "0":
             hace("no quedó la copia del día", lambda: _copia_del_dia(deposito, raiz, f"{ahora:%Y-%m-%d}", DIAS[ahora.weekday()]))

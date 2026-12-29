@@ -508,6 +508,23 @@ stateDiagram-v2
     EnviandoD --> Revisado
     Revisado --> Esperando: día (o semana) siguiente
   }
+  state "Una corrección, por persona y departamento" as K {
+    [*] --> SinCorreccion
+    SinCorreccion --> Contada: recibió una edición equivocada (por fecha) y el sitio publica la corrección
+    SinCorreccion --> Tratada: no la recibió (tampoco la recibirá si se suscribe después)
+    Contada --> Contada: se sabe otra cosa de ese departamento (duda → error, error → duda…)
+  }
+  state "Una corrección, en el sitio" as S {
+    [*] --> Escrita
+    Escrita --> Espera: el sitio todavía muestra de más (correccion-sin-arreglo)
+    Escrita --> Vieja: después de escribirla se dijo algo peor (correccion-vieja)
+    Escrita --> Publicada
+    Espera --> Publicada: se arregló el dato
+    Espera --> Vieja: se dijo algo peor
+    Espera --> Reemplazada: sale otra del mismo aviso
+    Vieja --> Reemplazada: se repite la orden y sale la nueva
+    Publicada --> Retirada: el aviso volvió a ese nivel, sale otra del mismo aviso, o pasaron 14 días
+  }
   state "Bandeja de salida" as B {
     [*] --> Vacia
     Vacia --> Parcial: Gmail falló en algunos (se anotan los que salieron)
@@ -516,6 +533,19 @@ stateDiagram-v2
     Parcial --> Vacia: fallaron MAX_TRIES (3) revisiones seguidas → «perdidos» (dead)
   }
 ```
+
+Los dos nodos leen y guardan el estado entero, no una lista de campos: con una lista faltaba `partial`, que se guardaba y nunca se leía.
+
+**Las correcciones** (`corrections` del boletín) no esperan a ninguna hora y salen antes que lo demás, con los punteros de antes de
+esa revisión, que dicen quién recibió qué. El flujo guarda en `corrections` lo último que contó de cada aviso y departamento
+(`aviso|departamento:lo que dijimos:lo que decía:desde cuándo`), y solo escribe si cambia. El id del correo lleva esas mismas
+anotaciones: si la revisión no termina porque falló el correo de otra persona, se sabe qué se le contó ya a cada una. Cuando una
+revisión a medias termina sin mandar esa edición, porque ya estaba corregida, sus correos quedan anotados dos semanas en
+`partial`: esa persona recibió el error aunque su puntero no se haya movido. Por la misma razón, a cada persona el cambio se le cuenta
+desde la última edición que le llegó, y no desde el puntero de todos. El flujo anota además la edición más nueva que vio (`seenAt`): si ya
+no está entre las del sitio, se volvió a una publicación anterior (`backAt`), y el primer correo de cada vía dice los niveles de ahora. Una vieja nunca sale, y no se corrige sola: el nivel más alto pudo
+ser cierto, y eso lo sabe quien mira el aviso. Lo recorre, por los mismos nodos que se importan en n8n, con secuencias al azar
+`python/tests/test_correcciones_simuladas.py`.
 
 Cada correo lleva un id (vía, suscripción y edición). «Enviar por Gmail» sigue con los demás si uno falla
 (`onError: continueRegularOutput`); «Guardar estado» anota la bandeja y termina bien, y el nodo siguiente, «Avisar
@@ -636,7 +666,7 @@ Se dejan así, con su costo dicho:
 - **Dos ejecuciones de n8n a la vez** (una revisión que tarda más de una hora) leen el mismo estado y pueden mandar
   dos veces; n8n no ofrece un bloqueo sobre los datos estáticos. Con menos de 500 correos por revisión no ocurre.
 - **Un cambio menor que llega después de la hora del resumen** espera al de mañana (antes salía en un «resumen» a
-  cualquier hora). Los importantes siguen saliendo al momento.
+  cualquier hora). Los importantes salen en la hora siguiente a cada actualización.
 - **Si llega una edición nueva mientras un envío parcial se reintenta**, quien ya recibió el correo anterior recibe
   uno que junta los dos, con los cambios del primero otra vez (una vez, no cada hora).
 - **Tras 3 revisiones fallidas (3 horas) un correo se da por perdido** para no detener a los demás. Si Gmail agotó su

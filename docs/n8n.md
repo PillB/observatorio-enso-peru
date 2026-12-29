@@ -22,15 +22,15 @@ Hay siete flujos, en `n8n/dist/`:
 | `enso-n8n-vigilante.json` | Cada 6 horas, revisar que el sitio publicado esté al día (`data/manifest.json`, `generatedAt` de menos de 30 h); si no, la ejecución falla y avisa | Ninguna |
 | `enso-n8n-reloj.json` | Pedir a GitHub, a su hora, las corridas del Tablero: lo de afuera cada hora y lo que viene con cada corrida del ECMWF ([Reloj del Tablero](#reloj-del-tablero)) | La misma de GitHub del recolector |
 | `enso-n8n-extractor.json` | Respaldo con OpenAI para leer los informes del ENFEN cuando su formato cambia: el pipeline lo llama por un webhook con token y recibe una propuesta en JSON para revisión | OpenAI del colega y un token propio |
-| `enso-n8n-boletin.json` | Cada hora, leer el boletín de eventos El Niño del sitio y mandarlo por la API de Gmail a una lista fija y a cada suscripción confirmada del sitio (con su enlace de baja en un clic): al momento si hay un cambio importante, si no en un resumen diario ([boletin](boletin.md)) | Gmail (OAuth2) de quien manda; «Header Auth» con el token de la lista |
+| `enso-n8n-boletin.json` | Cada hora, leer el boletín de eventos El Niño del sitio y mandarlo por la API de Gmail a una lista fija y a cada suscripción confirmada del sitio (con su enlace de baja en un clic): en la revisión siguiente si hay un cambio importante, si no en un resumen diario ([boletin](boletin.md)) | Gmail (OAuth2) de quien manda; «Header Auth» con el token de la lista |
 | `enso-n8n-boletin-confirmar.json` | Webhook que el sitio llama para mandar el correo de confirmación de una suscripción nueva (doble confirmación). Recibe la dirección, el tipo de correo y la clave del enlace; el texto está en el flujo | Gmail (OAuth2); «Header Auth» con el secreto compartido |
 
 Probados de punta a punta con n8n **2.44** y **1.123** (CI: `.github/workflows/n8n.yml`).
 
 ## Puesta al día en una sola sesión
 
-Lo hace el colega que administra el n8n, de arriba abajo. Los pasos 1 a 7 son necesarios; los demás dicen si son opcionales.
-El recolector ya corre todas las noches (publicó la copia del 27 de diciembre a las 22:56): no hay que volver a instalarlo.
+Lo hace el colega que administra el n8n, de arriba abajo. Los pasos 1 a 7, el 9 y el 12 son necesarios; los demás dicen si son opcionales.
+El recolector ya corre todas las noches, pero con una versión anterior: se actualiza en el paso 9, junto con el boletín.
 Ninguna clave se escribe en un comentario, en el flujo ni en el repositorio.
 
 1. **Comprobar la credencial de GitHub.** En **Credentials**, abrir `GitHub ENSO (n8n)` y pulsar **Retry** o guardar: debe quedar en
@@ -38,7 +38,8 @@ Ninguna clave se escribe en un comentario, en el flujo ni en el repositorio.
 2. **Tener un aviso de fallas.** Sin él, una falla de n8n no la ve nadie. Si ya hay un flujo que avisa, pasar al paso 3. Si no:
    crear un flujo con el nodo **Error Trigger** seguido de uno que mande un correo o un mensaje a quien administra el n8n, y guardarlo
    como `Avisar fallas`. Después, en el recolector: **⋯ → Settings → Error workflow → Avisar fallas**.
-3. **Importar el reloj.** Descargar [`enso-n8n-reloj.json`](../n8n/dist/enso-n8n-reloj.json), **⋯ → Import from File**, y revisar que «Pedir lo de
+3. **Importar el reloj.** Descargar [`enso-n8n-reloj.json`](../n8n/dist/enso-n8n-reloj.json), en un flujo nuevo, **⋯ → Import → From file**
+   (en versiones anteriores, **Import from File**), y revisar que «Pedir lo de
    afuera» y «Pedir lo que viene» muestren la credencial `GitHub ENSO (n8n)`; si no, elegirla. En **Settings → Error workflow**, elegir `Avisar fallas`.
 4. **Probarlo a mano.** Pulsar **Execute workflow**: los dos nodos terminan en verde. En GitHub →
    [Actions](https://github.com/PillB/observatorio-enso-peru/actions) aparecen, en un par de minutos, una corrida de `tablero` y otra de `tablero-prospectiva`. Pueden
@@ -61,22 +62,77 @@ Ninguna clave se escribe en un comentario, en el flujo ni en el repositorio.
 
    > Reloj de n8n activo. Primera corrida a su hora: (enlace a la corrida)
    >
-   > Aviso de fallas: (sí o no). Vigilante: (sí o no). Correos del boletín: (activos, en simulacro o sin instalar).
+   > Aviso de fallas: (sí o no). Vigilante: (sí o no). Recolector actualizado: (sí o no).
+   >
+   > Boletín: (actualizado, sin instalar o pendiente). `send` y `use_list` antes y después: (solo `true` o `false`, sin direcciones)
+   >
+   > Fuentes: (las cuatro líneas del paso 10; pueden ir después, en otro comentario)
 
    **No detener nada.** Mientras tanto, una tarea temporal nuestra revisa al SENAMHI cada tarde y publica el sitio. Con el aviso
    comprobamos varias corridas y la detenemos nosotros: con las dos encendidas, el sitio puede publicarse dos veces.
+   **Habrá un segundo reloj, en Cloudflare**, para que uno cubra al otro. Lo instalamos nosotros y no reemplaza ninguno de estos pasos: el
+   de n8n queda activo siempre, y no hay nada más que hacer ni que avisar. El de Cloudflare solo pide una corrida cuando falta, así que no se
+   pisan.
 8. **Vigilante del sitio (opcional, recomendado).** Si no está activo: importar
    [`enso-n8n-vigilante.json`](../n8n/dist/enso-n8n-vigilante.json), pulsar **Execute workflow** (termina en verde si el sitio está al día), elegir su «Error workflow» y activarlo.
    Detalles en [Vigilante del sitio](#vigilante-del-sitio-opcional-recomendado).
-9. **Correos del boletín (solo mirar).** El sitio ya tiene habilitada la suscripción, y sus correos de confirmación pasan por n8n. Mirar si `enso-n8n-boletin.json`,
-   que manda los avisos, está activo y qué dice `send` en su **Configuración**, y anotarlo en el comentario. No cambiar `send`
-   ni las direcciones: eso lo decide Pablo. Si falta instalarlo, la guía está en [boletin.md](boletin.md#correo-con-n8n-y-gmail).
-10. **Cortes de luz (opcional).** Falta saber si Osinergmin responde desde AWS: es el paso 1 de
-    [su nota](../n8n/cortes-luz/README.md#para-que-corra-en-la-nube). Anotar el resultado en el comentario y no activarlo todavía.
+9. **Actualizar el recolector y el boletín.** Los dos cambiaron el 28 de diciembre y n8n no los actualiza solo. Se hace uno por vez, **dentro del
+   flujo que ya existe**. Importar sin borrar antes los nodos deja dos copias en el mismo flujo, y crear un flujo de boletín nuevo le manda el boletín
+   completo a todos, porque no sabe qué se envió.
+
+   **El recolector**, `ENSO · Recolector n8n`:
+   1. Abrirlo y anotar si algún valor de **Configuración** se cambió a mano.
+   2. Pulsar un lugar vacío del lienzo, **Ctrl+A** (Cmd+A en Mac) y **Supr**. El lienzo debe quedar vacío.
+   3. **⋯ → Import → From file** con [`enso-n8n-recolector.json`](../n8n/dist/enso-n8n-recolector.json). Ningún nodo debe terminar en «1»: si pasa, quedaron
+      dos copias; repetir desde el punto 2.
+   4. Revisar que los nodos de GitHub muestren `GitHub ENSO (n8n)`, volver a poner lo anotado, guardar y, en n8n 2.x, **Publish**.
+   5. **Execute workflow** (8 a 12 minutos). **Resumen** debe decir `Copia publicada en PillB/observatorio-enso-peru@data-n8n`.
+
+   **El boletín**, `ENSO · Boletín de eventos El Niño por correo (Gmail)`. Si no existe en este n8n, no instalarlo: decirlo en el comentario.
+   1. Abrirlo y anotar, en privado, **todos** los valores de **Configuración**, sobre todo `to`, `bcc`, `use_list`, `list_url` y `send`. La importación los borra.
+   2. Borrar los nodos como en el recolector, comprobar que el lienzo quedó vacío e importar [`enso-n8n-boletin.json`](../n8n/dist/enso-n8n-boletin.json).
+      Deben quedar 12 nodos, y ninguno terminar en «1».
+   3. Elegir las credenciales en **Leer suscripciones** (`Lista del boletín ENSO`) y en **Enviar por Gmail** (`Gmail boletín ENSO`).
+   4. Volver a poner los valores anotados, con `send` al final y **igual que estaba**. Viene en `false`: si estaba en `true` y se olvida, nadie recibe
+      los avisos. Cambiarlo a otro valor lo decide Pablo.
+   5. **No pulsar Execute workflow con `send` en `true`**: a mano se comporta como la primera vez y manda el boletín completo. Guardar y, en n8n 2.x, **Publish**.
+   6. Pasada una hora, [api/boletin/estado](https://enso-peru.pages.dev/api/boletin/estado) debe mostrar en `flujo` la `version` que da
+      [`versiones.txt`](../n8n/dist/versiones.txt) para `enso-n8n-boletin`. Solo aparece si `use_list` es `true`.
+
+   Los demás flujos ya instalados no hay que volver a importarlos por este cambio, tampoco el del correo de confirmación.
+10. **Probar tres fuentes desde este n8n (5 minutos).** De esto depende que los cortes de agua, las vías y los cortes de luz pasen a
+    este n8n. Importar [`enso-n8n-probar-fuentes.json`](../n8n/probar-fuentes/enso-n8n-probar-fuentes.json), pulsar
+    **Execute workflow** y copiar en el comentario del PR 234 las cuatro líneas del nodo **Resultado**, también las que digan
+    «NO SIRVE». Hace un solo pedido a cada dirección (Sunass, MTC, un Excel del MTC y Osinergmin), sin credenciales y sin escribir
+    nada. **No activarlo**; después se puede borrar. Un bloqueo no se evade: ese flujo correría en el equipo del Perú.
 11. **Extractor con OpenAI (opcional).** Tiene costo y necesita dos secretos que pone Pablo en GitHub. Solo si él lo pide:
     [Extractor de informes](#extractor-de-informes-con-openai-opcional).
+12. **Respaldo del pronóstico de tormentas (necesario; puede ir otro día).** El pronóstico corre en Google Cloud cada 15 minutos y una computadora nuestra lo
+    cubre si está despierta. Falta quien lo cubra cuando las dos fallan: un contenedor con el mismo programa, en el servidor de este n8n, y un flujo que
+    le pide una vuelta cada 15 minutos. Envía solo si lo publicado se atrasa media hora, y una vez por semana para probar que puede.
+    - **Antes de empezar** hace falta una clave propia, que Pablo entrega por un medio privado. Sin ella, seguir con lo demás y dejar este paso para después.
+    - **Si n8n corre en Docker:** instalar el contenedor con los comandos de
+      [El respaldo al lado de n8n](tormentas.md#el-respaldo-al-lado-de-n8n), que también dice cuánta memoria y disco usa, cómo se actualiza y cómo se quita.
+      No abre ningún puerto del servidor.
+    - **La clave no se pega en n8n.** La pide el comando de instalación con `Clave:`, y no se ve nada mientras se pega. Queda en el archivo `.env` de ese servidor
+      con el nombre `TABLERO_TORMENTAS_TOKEN`, que el comando escribe solo. En Cloudflare se llama `TABLERO_TORMENTAS_RESPALDO_TOKEN`: si se escribe `.env` a mano con ese
+      nombre, Docker contesta «falta en .env la clave del tablero».
+    - **Si `fallas` dice `HTTP 401`,** la clave se copió mal: corregir `.env` y repetir `docker compose up --detach`. Si sigue igual, pedirle otra a Pablo, también en privado.
+    - Importar, en un flujo nuevo, [`enso-n8n-tormentas-respaldo.json`](../n8n/tormentas-respaldo/enso-n8n-tormentas-respaldo.json) y elegir `Avisar fallas` en **Settings → Error
+      workflow**. No lleva credenciales.
+    - **Probarlo:** pulsar **Execute workflow** dos veces, una después de que termine la otra. En la salida de «Revisar», `respaldo` debe decir `ensayo` la
+      primera vez (envió un pronóstico de verdad y el sitio lo aceptó) y `callo` la segunda. Si en la segunda dice `nada nuevo`, repetir a los 15 minutos. Después, activarlo.
+    - **Si no hay Docker, o la red de n8n es `host`:** importar el mismo flujo, dejar vacío `calcula` en **Configuración**, probarlo y activarlo. Así solo mira el sitio y
+      avisa si el pronóstico se atrasa: **no lo calcula**, y no cubre una caída.
+    - **Avisarnos** en el PR 234, sin claves, direcciones ni nombres del servidor:
 
-Las propuestas de cortes de agua (PR 314) y de vías (PR 315) siguen en revisión: no se instalan en esta sesión.
+      > Respaldo de tormentas: (con contenedor, o solo vigila). n8n (versión), en Docker: (sí o no), red `bridge`: (sí o no).
+      >
+      > Primera vuelta: (lo que dice `respaldo`). Segunda: (lo que dice `respaldo`). Fallas: (el texto de `fallas`, o ninguna)
+
+    Avisa a la segunda y tercera vuelta con el mismo problema, y después cada 6 horas. No cubre una caída del sitio ni de la NOAA, ni la de este mismo servidor.
+
+Los flujos de cortes de agua (PR 314), de vías (PR 315) y de cortes de luz siguen en revisión: no se instalan en esta sesión.
 
 ## Qué mide y cómo decide
 
@@ -346,10 +402,26 @@ cambiaron.
 
 Los nodos Code se generan desde `n8n/lib` y `n8n/nodes` y no se editan en
 n8n. Para cambiar algo: editar el código, `node --test n8n/test/*.test.mjs`,
-`node n8n/build.mjs`, y reimportar: abrir el flujo existente → ⋯ → **Import
-from File** → guardar (y volver a activar/publicar). La prueba de punta a
+`node n8n/build.mjs`, y reimportar: abrir el flujo existente, **borrar todos sus
+nodos**, ⋯ → **Import → From file**, revisar credenciales y **Configuración**, y
+guardar (y volver a activar/publicar). Importar **no reemplaza**: sin borrar antes,
+quedan los nodos viejos y los nuevos, con un «1» al final. Borrar los nodos no borra la
+memoria del flujo ni su «Error workflow». Los pasos están en el 9 de
+[Puesta al día en una sola sesión](#puesta-al-día-en-una-sola-sesión). La prueba de punta a
 punta con n8n real es `n8n/test/e2e.sh n8nio/n8n:2.44.4 /tmp/e2e noaa`
 (necesita Docker; usa una API de GitHub falsa).
+
+**Qué versión corre.** `n8n/dist/versiones.txt` da la versión de cada flujo. Cambia solo si cambian sus nodos, no si
+cambia el registro de fuentes, que el recolector lee de GitHub en cada corrida. La actualización del sitio compara la del
+recolector (que él anota en `data-n8n`) y la del boletín (que él dice al leer la lista, y se ve en
+`/api/boletin/estado`) con las del repositorio, y abre la incidencia `n8n-flow-old` si no son iguales. Si el del boletín
+lleva más de un día sin leer la lista, abre `n8n-bulletin-quiet`: no está corriendo. Los otros cinco flujos no dicen su versión fuera de n8n: búsquela en el archivo que importó, en `meta.ensoVersion`
+(no en uno exportado de n8n: al importar sobre un flujo que ya existe, n8n conserva ahí la versión vieja).
+
+**Al volver a importar el flujo del boletín**, importe en el que ya existe, con sus nodos borrados antes: uno nuevo empieza sin saber qué mandó y le
+manda el boletín completo a todos. Antes de guardar, anote lo que haya en **Configuración** (`to`, `bcc`, `use_list`,
+`send`), porque la importación lo reemplaza con los valores de fábrica, con `send` en `false`. Si el cambio toca también el
+sitio, publique primero el sitio.
 
 ## Problemas frecuentes
 
