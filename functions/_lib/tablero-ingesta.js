@@ -26,6 +26,8 @@ const nombresDe = (tipo) => TOKENS[tipo] || ['TABLERO_INGESTA_TOKEN'];
 /** Los que están puestos. Uno demasiado corto no vale. */
 const tokensDe = (env, tipo) => nombresDe(tipo).map((n) => String(env[n] || '')).filter((t) => t.length >= TOKEN_MIN);
 
+/** El externo llega entero (/1) o sin los campos vacíos (/2). */
+const esperados = (tipo) => (tipo === 'externo' ? ['tablero-externo/1', 'tablero-externo/2'] : [`tablero-${tipo}/1`]);
 export const tokenListo = (env) => tokensDe(env, 'externo').length > 0;
 
 /** Lee el cuerpo sin pasar de 1,5 MB, aunque la cabecera mienta sobre el largo. null si se pasa. */
@@ -55,7 +57,7 @@ function abrir(bytes, tipo, env) {
   } catch {
     return { no: fail(400, 'El cuerpo no es JSON en UTF-8.') };
   }
-  if (doc?.schema !== `tablero-${tipo}/1`) return { no: fail(400, `Se espera un documento tablero-${tipo}/1.`) };
+  if (!esperados(tipo).includes(doc?.schema)) return { no: fail(400, `Se espera un documento ${esperados(tipo).join(' o ')}.`) };
   if (!horaValida(doc.generadoEn)) return { no: fail(400, 'generadoEn debe ser una hora UTC con segundos y Z.') };
   // Sin este tope, un reloj adelantado (o quien robe el token) bloquearía todos los documentos siguientes.
   if (Date.parse(doc.generadoEn) - Date.now() > ADELANTO_MS) return { no: fail(400, 'generadoEn está en el futuro.') };

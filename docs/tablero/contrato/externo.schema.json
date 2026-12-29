@@ -270,7 +270,11 @@
  ],
  "properties": {
   "schema": {
-   "const": "tablero-externo/1"
+   "enum": [
+    "tablero-externo/1",
+    "tablero-externo/2"
+   ],
+   "description": "/2 es el mismo documento sin los campos vacíos de cada indicador (denominador, nivel, motivo, anterior y enlace): el que falta es null, «no se sabe». /1 los lleva todos"
   },
   "demo": {
    "type": "boolean",
@@ -302,13 +306,8 @@
      "fuente",
      "ambito",
      "valor",
-     "denominador",
-     "nivel",
      "datosHasta",
-     "estado",
-     "motivo",
-     "anterior",
-     "enlace"
+     "estado"
     ],
     "properties": {
      "id": {
@@ -566,6 +565,28 @@
        }
       ]
      }
+    }
+   }
+  }
+ },
+ "if": {
+  "properties": {
+   "schema": {
+    "const": "tablero-externo/1"
+   }
+  }
+ },
+ "then": {
+  "properties": {
+   "indicadores": {
+    "items": {
+     "required": [
+      "denominador",
+      "nivel",
+      "motivo",
+      "anterior",
+      "enlace"
+     ]
     }
    }
   }

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from enso.tablero import ext_corte, ext_mtc, ext_senamhi, externo
+from enso.tablero import ext_corte, ext_mtc, ext_publico, ext_senamhi, externo
 from enso.tablero.ext_base import (PERU, Contexto, FuenteCaida, Lectura, ambito, desde_iso, distritos, indicador, nivel, numero,
                                    pedir_de)
 
@@ -366,3 +366,26 @@ def test_las_muertes_se_piden_despues_del_dengue():
     """El dengue hace falta cada semana en la misma fila; las muertes cambian una vez al día y pueden esperar."""
     orden = [f.id for f, _ in externo.LECTORES]
     assert orden.index("defunciones") > orden.index("cdc-dengue")
+
+
+def _corto(doc: dict) -> dict:
+    """``tablero-externo/2``: el mismo documento sin sus campos vacíos, escrito aparte del código."""
+    vacios = {"denominador", "nivel", "motivo", "anterior", "enlace"}
+    return {**doc, "schema": "tablero-externo/2", "indicadores": [{k: v for k, v in i.items() if v is not None or k not in vacios} for i in doc["indicadores"]]}
+
+
+def test_la_forma_corta_cumple_el_contrato_y_deja_igual_la_parte_publica():
+    doc = json.loads((CONTRATO / "ejemplos/externo.json").read_text(encoding="utf-8"))
+    corto = _corto(doc)
+    assert validar.validar("externo", corto) == [] and any("motivo" not in i for i in corto["indicadores"])
+    assert validar.validar("externo", {**corto, "schema": "tablero-externo/1"})[0].startswith("ESQUEMA"), "la larga sigue pidiéndolos todos"
+    assert ext_publico.parte(corto) == ext_publico.parte(doc)
+
+
+def test_en_la_forma_corta_un_hueco_sin_motivo_se_rechaza():
+    corto = _corto(json.loads((CONTRATO / "ejemplos/externo.json").read_text(encoding="utf-8")))
+    roto = next(i for i in corto["indicadores"] if i["estado"] != "vigente")
+    del roto["motivo"]
+    assert [f[:2] for f in validar.validar("externo", corto)] == ["E2"]
+    sin_valor = {**corto, "indicadores": [{k: v for k, v in i.items() if k != "valor"} for i in corto["indicadores"]]}
+    assert validar.validar("externo", sin_valor)[0].startswith("ESQUEMA")

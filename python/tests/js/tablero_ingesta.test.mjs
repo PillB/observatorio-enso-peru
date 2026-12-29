@@ -28,6 +28,12 @@ describe('ingesta', () => {
     assert.equal(cuantos(), 2);
   });
 
+  it('el externo entra en su forma corta; los demás no tienen otra', async () => {
+    assert.equal((await ingestar(env, 'externo', doc(hace(1), { schema: 'tablero-externo/2' }))).status, 201);
+    assert.equal((await ingestar(env, 'externo', doc(hace(0), { schema: 'tablero-externo/3' }))).status, 400);
+    assert.equal((await ingestar(env, 'prospectiva', { ...ejemplo('prospectiva'), schema: 'tablero-prospectiva/2' })).status, 400);
+  });
+
   it('cada documento lleva su propia cuenta: una prospectiva vieja entra aunque el externo sea nuevo', async () => {
     await ingestar(env, 'externo', doc(hace(0)));
     assert.equal((await ingestar(env, 'prospectiva', { ...ejemplo('prospectiva'), generadoEn: hace(6) })).status, 201);
