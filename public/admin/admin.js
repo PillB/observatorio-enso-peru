@@ -462,6 +462,7 @@ const sinGuardar = () => [...state.editores.values()].some((f) => f.tocado);
 addEventListener('beforeunload', (ev) => { if (sinGuardar()) { ev.preventDefault(); ev.returnValue = true; } });
 
 async function start() {
+  const { me } = state; // si sale, o entra otra cuenta, mientras carga, esta respuesta ya no es de nadie
   $('login-view').hidden = true;
   $('session').hidden = false;
   $('who').textContent = `${state.me.username}${state.me.role === 'admin' ? ' (administración)' : ''}`;
@@ -473,11 +474,13 @@ async function start() {
     fillNames();
     await loadLatest();
   } catch (e) {
+    if (state.me !== me) return null;
     if (e.status === 401) return vencio();
     $('app-view').hidden = true;
     otraVez($('status'), `No se pudieron cargar los datos. ${e.message}`, start);
     return null;
   }
+  if (state.me !== me) return null;
   $('app-view').hidden = false;
   render();
   return null;
