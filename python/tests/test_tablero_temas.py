@@ -20,7 +20,7 @@ def _fuentes() -> set[str]:
 
 def test_la_lista_publica_solo_nombra_fuentes_que_existen_y_ninguna_manual():
     clases = {f.id: f.clase for f, _ in externo.LECTORES}
-    assert len(_fuentes()) == 13 and {f: clases.get(f) for f in _fuentes() if clases.get(f) in (None, "manual")} == {}
+    assert len(_fuentes()) == 14 and {f: clases.get(f) for f in _fuentes() if clases.get(f) in (None, "manual")} == {}
 
 
 def test_el_robot_y_el_tablero_tienen_la_misma_lista_y_los_mismos_campos():
