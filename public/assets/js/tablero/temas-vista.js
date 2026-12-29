@@ -365,10 +365,10 @@ export function listaDe(numero, filas, ahora, solo = '') {
     <p class="tb-nota">${[proyeccion(numero) && `${proyeccion(numero)}.`, giro(numero.cambio, ahora)?.dice.concat('.'), noSuma(numero, donde), donde.nota, numero.fallecidos?.hora ? `Fallecidos: lo que va del año, corte ${esDe(numero.fallecidos.hora, ahora)}.` : ''].filter(Boolean).join(' ')}</p>
     <div class="tb-corre-x"><table class="tb-tabla tb-donde"><thead><tr><th scope="col">Departamento</th><th scope="col">Provincia</th><th scope="col">Distrito o lugar</th><th scope="col">Qué dice la fuente</th><th scope="col">Desde o corte</th><th scope="col">Fuente</th></tr></thead><tbody>${van.map((x) => filaLugar(x, ahora, Boolean(numero.boletin)))}</tbody></table></div>`;
 }
-/** Un número dentro de su tema: cuánto es y en qué departamentos. */
+/** Un número dentro de su tema: cuánto es, en cuántos departamentos está en rojo, si su tarjeta no lo dice, y en cuáles hay. */
 function enDeptos(x, ahora, filas) {
   const { que, lugares } = desglosa(x, filas);
-  return html`<section class="tb-en-deptos">${numero(x.largo ? { ...x, corto: '', extra: x.largo, fallecidos: { ...x.fallecidos, largo: true } } : x, ahora)}${lugares.length ? html`<div class="tb-capas">${que ? html`<span class="tb-nota">${que}:</span>` : ''}${lugares.map((d) => html`<button type="button" class="tb-capa" data-lista="${x.id}:${d.codigo}">${d.nombre} <b>${d.dice}</b></button>`)}</div>` : html`<p class="tb-falta">${x.hay || !x.motivo ? dondeDe(x, filas).vacio : `Sin dato: ${x.motivo}.`}</p>`}</section>`;
+  return html`<section class="tb-en-deptos">${numero(x.largo ? { ...x, corto: '', extra: x.largo, fallecidos: { ...x.fallecidos, largo: true } } : x, ahora)}${x.variacion ? peores(x.semaforo) : ''}${lugares.length ? html`<div class="tb-capas">${que ? html`<span class="tb-nota">${que}:</span>` : ''}${lugares.map((d) => html`<button type="button" class="tb-capa" data-lista="${x.id}:${d.codigo}">${d.nombre} <b>${d.dice}</b></button>`)}</div>` : html`<p class="tb-falta">${x.hay || !x.motivo ? dondeDe(x, filas).vacio : `Sin dato: ${x.motivo}.`}</p>`}</section>`;
 }
 
 /** Un tema: en qué departamentos está cada número, qué significa, de qué se compone y sus capas. */

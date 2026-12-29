@@ -114,12 +114,14 @@ function combustible(lista) {
 /** En qué tramo cae ``v``: 0 es el más bajo. */
 const tramoDe = (cortes, v) => cortes.filter((c) => v >= c).length;
 /** Casos por habitantes, en tramos fijos: con el total, Lima saldría siempre peor solo por tener más gente. ``conPoblacion``: la familia que trae
- * la población con que la fuente calcula su propia tasa. La del censo es otra: en Tumbes daba 25 % más de lo que publica el CDC. */
+ * la población con que la fuente calcula su propia tasa. La del censo es otra: en Tumbes daba 25 % más de lo que publica el CDC. ``enTasa``: la misma
+ * cuenta con los casos de otra semana (capa-casos.js). */
 const tasa = (familia, por, cortes, dice, conPoblacion) => (lista) => {
   const suya = new Map(enDeptos(lista, conPoblacion).filter((i) => i.denominador).map((i) => [i.ambito.codigo, i.denominador])), gente = (c) => suya.get(c) || POBLACION[c];
   const suyos = enDeptos(lista, familia).filter((i) => seSabe(i) && gente(i.ambito.codigo));
-  const deptos = new Map(suyos.map((i) => { if (sonPocos(i)) return [i.ambito.codigo, reservado(tramoDe(cortes, por / gente(i.ambito.codigo)), 'casos')]; const v = i.valor / gente(i.ambito.codigo) * por; return [i.ambito.codigo, { tramo: tramoDe(cortes, v), valor: v, dice: `${sinSubir(v)} ${dice} (${fmtNumber(i.valor)} en total)` }]; }));
-  return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
+  const enTasa = (codigo, casos) => { const v = casos / gente(codigo) * por; return { tramo: tramoDe(cortes, v), valor: v, dice: `${sinSubir(v)} ${dice} (${fmtNumber(casos)} en total)` }; };
+  const deptos = new Map(suyos.map((i) => [i.ambito.codigo, sonPocos(i) ? reservado(tramoDe(cortes, por / gente(i.ambito.codigo)), 'casos') : enTasa(i.ambito.codigo, i.valor)]));
+  return { deptos, finos: new Map(), corte: 'departamento', de: suyos, enTasa };
 };
 
 /** Donde no hay nota de la Contraloría no se sabe: no visitó todos los establecimientos. */

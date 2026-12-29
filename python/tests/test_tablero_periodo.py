@@ -77,6 +77,15 @@ def test_al_pie_del_tema_se_dice_en_cuantos_departamentos_esta_en_rojo(abre, dia
     expect(page.locator(".tb-tema").first.locator(".tb-de-cerca")).to_contain_text("diarrea, 5 dep.; hospitalizados por dengue")
 
 
+def test_en_una_portatil_los_departamentos_en_rojo_estan_en_la_ventana_del_tema(abre, dia_29):  # noqa: F811
+    """Con menos de 800 px de alto el pie del tema no se ve: lo dice la ventana que abre su botón."""
+    page, _ = abre(dia_29, ancho=1366, alto=650, periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    page.locator(".tb-tema").first.locator("[data-tema]").first.click()
+    diarrea = page.locator("dialog[open] .tb-en-deptos", has_text="diarrea").first
+    expect(diarrea.locator(".tb-sem-dep")).to_be_visible()
+    expect(diarrea.locator(".tb-sem-dep")).to_contain_text("5 dep.")
+
+
 def test_hoy_deja_las_enfermedades_en_cantidad(abre, dia_29):  # noqa: F811
     page, _ = abre(dia_29, periodo="hoy", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     expect(_numero(page, "dengue").locator("> b")).to_have_text("21.620")
@@ -113,6 +122,9 @@ def test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas(abre, dia_29, te
     mapa.get_by_role("button", name="Por habitante").click()
     expect(mapa.locator("path.tb-lider")).to_have_count(0)
     expect(mapa.get_by_role("button", name="Por habitante")).to_have_attribute("aria-pressed", "true")
+    expect(mapa.locator(".tb-leyenda-m")).to_contain_text("Casos por 100 000 habitantes en la semana al 12 dic")
+    mapa.locator("path[data-depto='15']").click()
+    expect(mapa.locator(".tb-mapa-l")).to_contain_text("(6009 en total)")
 
 
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])

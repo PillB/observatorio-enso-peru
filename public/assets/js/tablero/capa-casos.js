@@ -13,9 +13,10 @@ const signo = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
 const cambio = (v) => (v === null ? '' : `; ${signo(Math.round(v))}${fmtNumber(Math.abs(Math.round(v)))} % en 1 sem`);
 
 const parteDe = (n, total) => (n > 0 && n / total < 0.005 ? 'menos de 1 %' : `${fmtNumber(100 * n / total, 0)} %`);
+const SIN_NUMERO = { tramo: 0, valor: 0, pocos: true, aMedias: true, dice: 'sin número: menos de 5, oculto o no llegó' }; // la serie no dice cuál, y se pinta con la trama
 /** ``casos``: el número que va en el mapa y en la lista. ``enLaLista``: lo que sigue a ese número. ``lider``: tiene más que todos. */
 function lugar({ ahora, semana }, { cortes, total, que }) {
-  if (ahora === null) return { tramo: 0, valor: 0, pocos: true, aMedias: true, dice: 'sin número: menos de 5, oculto o no llegó' }; // la serie no dice cuál, y se pinta con la trama
+  if (ahora === null) return SIN_NUMERO;
   const tramo = cortes.filter((c) => ahora >= c).length, enLaLista = `${parteDe(ahora, total)} del país${cambio(semana)}`;
   return { tramo, valor: ahora, casos: ahora, lider: tramo === PARTES.length, dice: `${fmtNumber(ahora)} ${que}, ${enLaLista}`, enLaLista };
 }
@@ -29,5 +30,14 @@ export function porCasos(capa, filas) {
   return {
     ...capa, porCasos: true, niveles: cortes, unidad: `${que[0].toUpperCase()}${que.slice(1)} en la semana al ${fechaCorta(pais.hasta)}`, primero: `${fmtNumber(mayor)}: ${lideres.join(' y ')}, donde hay más`,
     deptos: new Map(son.map((d) => [d.codigo, lugar(d, { cortes, que, total: pais.ahora })])),
+  };
+}
+/** Por habitante, con la misma semana completa que por casos: con la que aún puede subir, Lima pasaba de 6009 a 7218 al tocar el botón. */
+export function porHabitante(capa, filas) {
+  if (!porCasos(capa, filas).porCasos) return capa;
+  const [id, que] = MEDIDA[capa.id], m = medidaDe(id);
+  return {
+    ...capa, unidad: `${que[0].toUpperCase()}${que.slice(1)} por 100 000 habitantes en la semana al ${fechaCorta(variacionPais(m, filas).hasta)}`,
+    deptos: new Map(departamentosDe(m, filas).map((d) => [d.codigo, d.ahora === null ? SIN_NUMERO : capa.enTasa(d.codigo, d.ahora)])),
   };
 }
