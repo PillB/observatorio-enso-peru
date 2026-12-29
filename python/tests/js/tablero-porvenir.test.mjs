@@ -311,10 +311,11 @@ test('los números señalan una capa que existe, y el que se tocó queda marcado
 });
 
 test('una emergencia de suministro sale antes de empezar a regir, y no después', () => {
-  const fila = (nombre) => [{ lista: [{ familia: 'emergencia-suministro', estado: 'vigente', nombre }] }], l = lee(doc([]));
+  const fila = (nombre, familia = 'emergencia-suministro') => [{ lista: [{ familia, estado: 'vigente', nombre }] }], l = lee(doc([]));
   const mas = (nombre) => temasPrevistos(l, { filas: fila(nombre) }).find((t) => t.id === 'servicios').mas;
   assert.deepEqual(mas('Suministro de electricidad en emergencia, 034 (rige del 05/01/2027 al 31/05/2027)'), [{ titulo: 'Suministro de electricidad en emergencia', texto: 'desde el 5 ene' }]);
   assert.deepEqual(mas('Suministro de electricidad en emergencia, 034 (rige del 04/01/2027 al 31/05/2027)'), []);
+  assert.equal(temasPrevistos(l, { filas: fila('Suministro de electricidad en emergencia, 034 (rige del 05/01/2027 al 31/05/2027)', 'emergencia-anunciada') }).find((t) => t.id === 'servicios').mas.length, 1);
 });
 
 test('la ventana de un departamento dice también el día elegido en el mapa, y las capas que no traen ese día callan', () => {

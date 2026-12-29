@@ -16,7 +16,7 @@
 // considera que creció. ``mejora``, si está, son reglas iguales que marcan una buena noticia (que bajen los casos, que suban las camas libres), sin cambiar el color. ``porque``: de dónde sale el corte; está en la ventana de cada número. ``ojo``, si está:
 // lo que puede engañar al leer el color, y se dice junto a él.
 // ``valor`` y ``acumulado`` de un conteo son cortes del país: en los departamentos no se usan, porque no son del mismo tamaño.
-const DE_PRECIO = 'Se piden las dos cosas, subir en 4 semanas y estar por encima del año pasado, porque estos precios saltan de una semana a otra y con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Los cortes son juicio nuestro, con dos años de historia.';
+const DE_PRECIO = 'Se piden las dos cosas, subir en las últimas 4 semanas contra las 4 anteriores y estar por encima del año pasado, porque estos precios saltan de una semana a otra y con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Los cortes son juicio nuestro, con dos años de historia.';
 const precio = (que, [rojo, ambar, alto]) => ({ medida: `precio-${que}`, estado: 'propuesta', minimo: 0,
   rojo: [[{ mira: 'crece-4', desde: rojo }, { mira: 'anual', desde: rojo }]],
   ambar: [[{ mira: 'crece-4', desde: ambar }, { mira: 'anual', desde: ambar }], [{ mira: 'anual', desde: alto }]],
@@ -62,12 +62,12 @@ export const CORTES = [
     rojo: [[{ mira: 'valor', desde: 79 }], [{ mira: 'anual', desde: 40 }]],
     ambar: [[{ mira: 'valor', desde: 57 }], [{ mira: 'anual', desde: 20 }]],
     mejora: [],
-    porque: '57 y 79 se pasaron 1 de cada 4 días y 3 de cada 100 días de los últimos 15 meses.' },
+    porque: '57 y 79 salen de contar los cortes de todo el día. Aquí se cuentan los que están abiertos a la vez, que nunca pasaron de 51 en 439 días: por cantidad, este corte no se alcanza. Falta que los expertos decidan otro.' },
   { medida: 'agua-imprevistos', estado: 'propuesta', minimo: 0,
     rojo: [[{ mira: 'valor', desde: 55 }], [{ mira: 'anual', desde: 40 }]],
     ambar: [[{ mira: 'valor', desde: 42 }], [{ mira: 'anual', desde: 20 }]],
     mejora: [],
-    porque: '42 y 55 se pasaron 1 de cada 4 días y 3 de cada 100 días de los últimos 15 meses.' },
+    porque: '42 y 55 salen de contar los cortes de todo el día. Aquí se cuentan los que están abiertos a la vez, que nunca pasaron de 40 en 439 días: por cantidad, este corte no se alcanza. Falta que los expertos decidan otro.' },
   { medida: 'mercado-total-cambio', estado: 'propuesta', minimo: 0,
     rojo: [[{ mira: 'valor', hasta: -25 }]],
     ambar: [[{ mira: 'valor', hasta: -13 }]],
@@ -104,7 +104,7 @@ export const CORTES = [
     rojo: [[{ mira: 'valor', desde: 800 }, { mira: 'crece-2', desde: 20 }], [{ mira: 'valor', desde: 200 }, { mira: 'crece-2', desde: 75 }]],
     ambar: [[{ mira: 'valor', desde: 450 }], [{ mira: 'valor', desde: 200 }, { mira: 'crece-2', desde: 20 }]],
     mejora: [[{ mira: 'crece-2', hasta: -20 }]],
-    porque: 'A lo largo de los meses sube también porque declaran más hospitales. A fines de diciembre de 2026 subió 47 % en dos semanas y, por hospital que declara, 37 %: esa alza no se explica solo por eso.',
+    porque: 'Los 200, 450 y 800 son juicio nuestro. Piden cantidad y crecimiento a la vez, salvo el ámbar desde 450.',
     ojo: 'Una parte del alza puede venir de que declaran más hospitales, no necesariamente toda.' },
   { medida: 'camas-uviclin-ocupacion', estado: 'propuesta', minimo: 0,
     rojo: [[{ mira: 'valor', desde: 80 }]],

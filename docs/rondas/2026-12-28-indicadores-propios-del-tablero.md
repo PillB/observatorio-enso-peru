@@ -210,3 +210,9 @@ Una revisión de las citas halló cinco razones que decían más que su fuente. 
 - **Camas con dengue:** el alza de fines de diciembre no se explica solo por más hospitales que declaran (47 % en total, 37 % por hospital).
 - **Camas UVICLIN:** «se llenan en días» no tenía fuente.
 - **Mercado de Lima:** un feriado no siempre baja lo que llega. El lunes comparable de 2025 subió 35 %, y el 30 de noviembre de 2026, sin feriado, bajó 25 %.
+
+La misma revisión halló cuatro textos más, también sin cambiar ninguna regla:
+
+- **Cortes de agua e imprevistos:** 57 y 79, y 42 y 55, salen de contar los cortes de todo el día. El Tablero cuenta los abiertos a la vez, que en 439 días no pasaron de 51 y de 40. Lo que cuesta mientras no se acuerden otros: por cantidad, esos dos no cambian de color; solo pueden hacerlo por la comparación con el año pasado.
+- **Precios:** la razón decía «subir en 4 semanas». Ahora dice que son las últimas 4 semanas contra las 4 anteriores.
+- **Camas con dengue:** la razón no decía de dónde salen 200, 450 y 800. Ahora dice que son juicio nuestro; lo de los hospitales que declaran ya está en «Ojo».

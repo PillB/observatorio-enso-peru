@@ -3,7 +3,7 @@
 import { diaLima, horasDesde, ms } from './tiempo.js';
 
 /** Hechos sueltos que el robot lista uno por uno: un corte de agua, un tramo cerrado o restringido, una protesta. Su hora es la del hecho. */
-const EVENTOS = new Set(['corte-imprevisto', 'corte-programado', 'corte-desague', 'corte-anunciado', 'cortes-anunciados', 'tramo', 'via-limitada', 'via-demora', 'protesta', 'emergencia-suministro', 'medicina-falta', 'luz-sin-retorno', 'luz-otro']);
+const EVENTOS = new Set(['corte-imprevisto', 'corte-programado', 'corte-desague', 'corte-anunciado', 'cortes-anunciados', 'tramo', 'via-limitada', 'via-demora', 'protesta', 'emergencia-suministro', 'emergencia-anunciada', 'medicina-falta', 'luz-sin-retorno', 'luz-otro']);
 export const esEvento = (i) => EVENTOS.has(i.familia);
 /** Un hecho suelto que ya resume su conteo: todos menos las protestas. */
 export const esCorte = (i) => esEvento(i) && i.familia !== 'protesta';
@@ -24,7 +24,7 @@ export const esRojoPropio = (i) => colorPropio(i) === 3;
 /** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible, luz, lagunas, medicinas ni enfermedades:
  * llegan como transporte, ríos y salud, y aquí se separan por su familia (que, si la fuente cayó, es el nombre de la fuente). */
 const TEMA = {
-  combustible: 'combustible', 'emergencia-suministro': 'combustible', 'minem-emergencias': 'combustible', 'minem-emergencia': 'combustible',
+  combustible: 'combustible', 'emergencia-suministro': 'combustible', 'emergencia-anunciada': 'combustible', 'minem-emergencias': 'combustible', 'minem-emergencia': 'combustible',
   medicinas: 'medicinas', 'medicina-falta': 'medicinas', 'contraloria-medicinas': 'medicinas', 'contraloria-faltantes': 'medicinas',
   laguna: 'lagunas', 'inaigem-lagunas': 'lagunas',
   'luz-cortes': 'luz', 'luz-abiertos': 'luz', 'luz-sin-retorno': 'luz', 'luz-otro': 'luz', 'osinergmin-luz': 'luz', 'osinergmin-cortes': 'luz',

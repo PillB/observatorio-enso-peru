@@ -1451,12 +1451,12 @@ async function render(how = 'repinta', place = tomar()) {
   try { if (view.after) await view.after(); } catch (e) { if (my === rendering) console.error(e); }
   // Una vista que la persona ya dejó no anuncia que está lista: el tutorial, que espera «view:ready» para seguir,
   // creería que ya llegó la pestaña nueva y buscaría su contenido en la anterior.
-  if (my !== rendering) return;
-  finish(name, hold, how);
+  finish(name, hold, how, my !== rendering);
 }
 
 /** La vista terminó de pintarse: se anuncia y se deja de sostener el lugar de la persona. */
-function finish(name, hold, how) {
+function finish(name, hold, how, dejada) {
+  if (dejada) { hold?.descarta(); return; }
   viewReady();
   hold?.termina({ misma: how !== 'estado' });
   document.dispatchEvent(new CustomEvent('view:ready', { detail: name }));

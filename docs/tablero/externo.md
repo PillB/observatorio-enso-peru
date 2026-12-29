@@ -22,6 +22,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 - **De 1 a 4 personas no se da el número.**
 - **Una fila que cuenta lugares dice cuántos hay en cada nivel.** Su color es el del peor, y su texto los reparte: «152 en nivel 4
   (rojo), 271 en nivel 3 (naranja), 315 en nivel 2 (amarillo)». Vale para los distritos en aviso de quebradas y las estaciones de río.
+  La de quebradas dice además hasta cuándo rige: su capa solo trae el día en que empieza.
 - **El color de hoy sale del mapa de hoy.** El de mañana no lo cambia hasta las 00:00 de Lima.
 - **Un mapa que el SENAMHI canceló o reemplazó no cuenta.** El reemplazado sale cuando se ve el aviso nuevo: uno posterior, del
   mismo fenómeno, que cubre al menos la mitad de sus distritos. Es la regla del sitio (`avisos_cerrados.py`).
@@ -205,6 +206,8 @@ siga abierto ahí. Se midió en 17 mil cortes de octubre de 2025 a diciembre de 
 
 **Emergencia eléctrica.** El Decreto Supremo 034-2026-EM sale entre las emergencias de suministro, con su plazo. El plazo no está en la búsqueda:
 se leyó del decreto y está escrito en `ext_minem._RIGE`. Una emergencia eléctrica nueva saldrá sin plazo hasta anotarlo ahí.
+Mientras no llega su primer día sale como `emergencia-anunciada`: no cuenta como abierta ni lleva color, y «Lo que viene» dice desde cuándo.
+Ese día pasa sola a `emergencia-suministro`. La R. M. 490-2026 lleva su plazo de la misma forma: del 19/11/2026 al 18/07/2027.
 
 **Combustible y gas.** El MINEM declara en emergencia el suministro y lo termina con otra norma: `ext_minem` empareja las dos por
 producto y lugar, y respeta el plazo que la norma diga. Una ampliación mueve ese plazo. Si la búsqueda no responde, las abiertas se
