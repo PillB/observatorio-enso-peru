@@ -158,8 +158,8 @@ opera la represa. El 29 de diciembre de 2026, a las 07:00: 2 350 m³/s en el Chi
   van las dos, cada una con su fuente.
 - **Una casilla de lluvia vacía no sale como cero.** El informe deja en blanco igual el día seco y el pluviómetro que nadie leyó.
 - **Poechos tiene que cuadrar.** Entrada menos salida es el cambio de volumen. Si difieren en más de 1 hm³, la entrada sale sin dato y el robot avisa.
-- **Lo que no detecta.** El 28 de diciembre el informe dio 4 200 m³/s en Ardilla a las 07:00; el del 29 dice que el máximo de esas 24 horas fue 3 178.
-  Ninguna regla de un solo informe lo ve.
+- **Lo que no detecta.** Un caudal mal escrito en un río: el informe trae un solo dato por punto. El 28 de diciembre dio 4 200 m³/s en Ardilla.
+  Que el máximo del informe siguiente sea menor (3 178) no lo desmiente: pasa cada vez que el río baja.
 
 ## Ríos y lluvia donde no hay estación
 
