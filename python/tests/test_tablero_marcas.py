@@ -68,13 +68,13 @@ def test_la_sala_sigue_esa_eleccion_porque_ahi_nadie_puede_tocar_un_numero(abre,
     page, _ = abre(_con_rojos_adentro(dia_con_modelos), ancho=1920, alto=1080)
     _en_sala(page)
     assert page.locator(MARCAS).count() == 0
+    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0, "sin las marcas, entra entera con cualquier letra"
     pies = [x for x in page.locator(".tb-solo-sala.tb-cuando:has(.tb-luz)").all_inner_texts() if x]
     assert pies and all(x.startswith("En rojo:") for x in pies)
     page.locator("[data-sala]").click()
     con_marcas(page)
     _en_sala(page)
     assert page.locator(MARCAS).count() > 0
-    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 1, "con las marcas, este día ya se pasaba en un píxel"
 
 
 def test_en_papel_y_con_los_colores_del_sistema_las_marcas_se_quedan(abre, dia_con_modelos):  # noqa: F811

@@ -228,7 +228,7 @@ button.tb-chip { cursor: help; }
   #pantallas:not(.tb-marcas) .tb-kpi-b .tb-suma-n { min-width: 9em; text-align: right; } /* los textos de una columna empiezan en la misma línea */
   #pantallas:not(.tb-marcas) .tb-num-l > b { margin-left: calc(-1 * var(--tb-junto)); }
   #pantallas:not(.tb-marcas) :is(.tb-d-tira, .tb-d-matriz) .tb-num-l > b { margin-left: 0; }
-  .tb-sala #pantallas:not(.tb-marcas) .tb-kpi-b .tb-num-l { grid-template-columns: 0.95rem auto minmax(0, 1fr); } .tb-sala #pantallas:not(.tb-marcas) .tb-kpi-b .tb-num-l > b { margin-left: -0.35rem; } /* ahí va la flecha de subió o bajó */
+  .tb-sala #pantallas:not(.tb-marcas) .tb-kpi-b .tb-num-l { grid-template-columns: 0.75rem auto minmax(0, 1fr); } .tb-sala #pantallas:not(.tb-marcas) .tb-kpi-b .tb-num-l > b { margin-left: -0.35rem; } /* ahí va la flecha de subió o bajó */
 }
 /* El color del tema: 24 px para el dedo, sin alargar su renglón */
 .tb-tono, button.tb-chip { box-sizing: border-box; min-width: 24px; min-height: 24px !important; margin-block: -4px 0; }
