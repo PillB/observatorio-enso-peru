@@ -29,7 +29,7 @@ def _boton(page, tema: str):
 
 @pytest.mark.browser
 def test_el_metodo_cambia_el_boton_muestra_la_cuenta_y_sigue_al_volver(abre, dia_real):  # noqa: F811
-    """Ese día «Servicios esenciales» tiene uno en rojo, dos en ámbar y dos en verde: el peor es rojo y el promedio, (2 + 1 + 1 + 0 + 0) ÷ 5 = 0,8, ámbar."""
+    """Ese día «Servicios esenciales» tiene uno en rojo, tres en ámbar y dos en verde: el peor es rojo y el promedio, (2 + 1 + 1 + 1 + 0 + 0) ÷ 6 = 0,83, ámbar."""
     page, _ = abre(dia_real)
     expect(_boton(page, "servicios")).to_contain_text("Rojo")
     ventana = _abre_ventana(page)
@@ -41,7 +41,7 @@ def test_el_metodo_cambia_el_boton_muestra_la_cuenta_y_sigue_al_volver(abre, dia
     expect(page.locator(".tb-tema", has=page.locator("[data-tema='servicios']"))).to_contain_text("1 en rojo no se refleja en el color del tema")
     _boton(page, "servicios").hover()
     globo = page.get_by_role("tooltip")
-    for dice in ("Usted eligió el promedio", "(2 + 1 + 1 + 0 + 0) ÷ 5 = 0,8", "1 en rojo no se refleja"):
+    for dice in ("Usted eligió el promedio", "(2 + 1 + 1 + 1 + 0 + 0) ÷ 6 = 0,83", "1 en rojo no se refleja"):
         expect(globo).to_contain_text(dice)
 
 
