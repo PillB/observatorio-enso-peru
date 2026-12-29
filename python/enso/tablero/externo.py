@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from . import (ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei, ext_manual,
-               ext_midagri, ext_minem, ext_mtc, ext_protestas, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_sitio, ext_sunass)
+               ext_midagri, ext_minem, ext_mtc, ext_protestas, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
 
@@ -163,6 +163,7 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
     filas = _sin_huecos_repetidos(filas)
     ext_corte.compara(ctx.estado, filas, ctx.ahora)
     ext_corte.congela(ctx.estado, filas, ctx.ahora)
+    ext_serie.agrega(ctx.estado, filas, ctx.ahora)
     doc = {"schema": ESQUEMA, "demo": False, "generadoEn": iso(ctx.ahora), "corte": iso(corte), "fuentes": fichas,
            "indicadores": filas}
     return doc, eventos

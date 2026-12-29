@@ -156,6 +156,9 @@ Cuenta lo que la Defensoría informa, no todas las protestas del país.
 
 ## Combustible, medicinas y precios por ciudad
 
+**La historia corta (`serie`).** Algunos indicadores traen sus semanas desde octubre, o sus últimos 28 días, y los mismos de un año antes:
+dengue, leptospirosis, diarreas, respiratorias, neumonías, camas y agua. La forma está en el contrato y las reglas en `ext_serie`.
+
 **Una empresa de agua que deja de anotar.** Un cero de la SUNASS vale solo si la empresa sigue anotando. Si tenía 8 cortes o más en un mes y
 lleva 14 días sin ninguno, su departamento sale sin dato, con el nombre de la empresa y el día de su última anotación, salvo que otro corte
 siga abierto ahí. Se midió en 17 mil cortes de octubre de 2025 a diciembre de 2026: en una semana cualquiera calla una de 47 empresas.
