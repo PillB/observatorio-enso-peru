@@ -499,7 +499,10 @@ def _orden_pluvios(a: argparse.Namespace) -> int:
 
 
 def _orden_pysteps(a: argparse.Namespace) -> int:
-    return _en_paralelo(_steps_del_dia, _de_prueba(a.cache), a.procesos)
+    """Los días del examen y uno de cada dos de los que siguen al corte."""
+    examen = set(ajuste._dias("examen"))
+    adelante = [r for r in _de_prueba(a.cache) if date.fromisoformat(r.stem) not in examen]
+    return _en_paralelo(_steps_del_dia, [*sorted(adelante, key=lambda r: r.stem)[::2], *sorted((a.cache / "examen").glob("20*.npz"))], a.procesos)
 
 
 def _orden_campos(a: argparse.Namespace) -> int:

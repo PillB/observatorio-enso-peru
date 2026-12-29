@@ -156,6 +156,8 @@ Escrito el 29 de diciembre de 2026, antes de calcular un solo resultado. La cuen
   fábrica. *Una red neuronal* (U-Net) que recibe los mismos campos que los árboles, ajustada con lo anterior a noviembre de 2026.
 - **Los árboles que compiten** son los de «Hacia adelante»: los publicados ya vieron esos días.
 - **Los días.** Del 8 de noviembre al 27 de diciembre de 2026, y los 26 del examen. Ningún rival se retoca después de verlos. El examen no elige nada: solo confirma o desmiente.
+  pySTEPS tarda cerca de un minuto por cálculo: va a 4 horas del día, en los días del examen y en uno de cada dos de los otros. La red, cada 2 horas. A cada
+  uno se le compara con los árboles en sus mismas horas y celdas.
 - **La vara,** la misma de las rondas 8 y 9: un rival, o su mezcla con los árboles, se adopta si en la ventana de 3 a 6 horas gana 2 puntos o más en todo el
   Perú, con todo su intervalo del 90 % sobre cero, y no pierde más de medio punto en la costa. Si no, se informa y no se usa.
 - **A pySTEPS se le da ventaja.** Además de su puntaje tal cual, se calcula el mejor que podría tener si alguien corrigiera su probabilidad conociendo el resultado
