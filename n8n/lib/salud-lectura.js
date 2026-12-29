@@ -1,11 +1,16 @@
 // Recorre la sala: primero el país, después cada departamento con sus provincias. Usa salud-tablas.js y salud-sala.js.
 const acumulado = (fila, medida) => fila[medida === 'fallecidos' && 'fallecidos_total' in fila ? 'fallecidos_total' : medida];
 
-async function edades(sesion, enfermedad, lugar, fila, deCasos) {
+/** Pide primero y comprueba después: una tabla que no cuadra (``rechaza``) no es una sesión caída, que sí se vuelve a intentar. */
+async function edades(sesion, enfermedad, lugar, fila, deCasos, rechaza = (e) => { throw e; }) {
   const salen = [];
   for (const medida of MEDIDAS_DE[enfermedad].filter((m) => acumulado(fila, m) > 0)) {
     const datos = medida === 'casos' ? deCasos : await sesion.edad(lugar, MEDIDAS[medida].tipo);
-    salen.push(...leerEdadSexo(datos ?? {}, medida, acumulado(fila, medida), `${enfermedad}, ${lugar}, ${medida} por edad y sexo`));
+    try {
+      salen.push(...leerEdadSexo(datos ?? {}, medida, acumulado(fila, medida), `${enfermedad}, ${lugar}, ${medida} por edad y sexo`));
+    } catch (e) {
+      rechaza(new Error(`${enfermedad}, ${lugar}, ${medida}: ${e.message}`));
+    }
   }
   return salen;
 }
@@ -18,7 +23,8 @@ async function leerPais(pedir, enfermedad, corte) {
   const distrito = leerDistritos(t.tbl_dis, enfermedad);
   const provincia = sumarProvincias(distrito, departamento, enfermedad);
   const nacional = departamento.at(-1);
-  const semana = MEDIDAS_DE[enfermedad].flatMap((m) => leerSemanas(t[`tbl_${MEDIDAS[m].semanal}`], 'Departamento', m, `${enfermedad}, ${m} por semana`));
+  // En los primeros cortes del año puede no haber ni un fallecido, y entonces la sala no manda esa tabla.
+  const semana = MEDIDAS_DE[enfermedad].filter((m) => acumulado(nacional, m) > 0).flatMap((m) => leerSemanas(t[`tbl_${MEDIDAS[m].semanal}`] ?? {}, 'Departamento', m, `${enfermedad}, ${m} por semana`));
   for (const m of MEDIDAS_DE[enfermedad]) comprobarSemanas(semana.filter((f) => f.medida === m), departamento, m, enfermedad);
   const edad = (await edades(sesion, enfermedad, 'Perú', nacional, t.tbl_edad_sexo)).map((f) => ({ departamento: 'NACIONAL', ...f }));
   return { enfermedad, corte, anio: t.anio, departamento, distrito, provincia, semana, edad };
@@ -67,7 +73,11 @@ function semanasDeProvincia(datos, medida, esperado, lugar) {
 async function recorrer(sesion, fila, faltan, salida, queda) {
   await sesion.abrir();
   const t = await sesion.lugar(fila.departamento);
-  salida.edadDepartamento ??= await edades(sesion, salida.enfermedad, fila.departamento, fila, t.tbl_edad_sexo);
+  if (!salida.edadDepartamento) {
+    const rechazos = [];
+    salida.edadDepartamento = await edades(sesion, salida.enfermedad, fila.departamento, fila, t.tbl_edad_sexo, (e) => rechazos.push(e.message));
+    salida.rechazos = rechazos;
+  }
   while (faltan.length && queda()) {
     await leerProvincia(sesion, salida.enfermedad, faltan[0], salida);
     faltan.shift();
@@ -83,7 +93,7 @@ const LIMITES = { segundos: 200, intentos: 3, reloj: Date.now };
 /** Un departamento con sus provincias, en una sesión. Si se cae, se abre otra y sigue donde quedó; lo que no llegue queda «sin_archivo». */
 async function leerDepartamento(pedir, { enfermedad, corte, fila, provincias }, opciones) {
   const { segundos, intentos, reloj } = { ...LIMITES, ...opciones };
-  const salida = { enfermedad, departamento: fila.departamento, edadDepartamento: null, edad: [], sem: [], cobertura: [], avisos: [] };
+  const salida = { enfermedad, departamento: fila.departamento, edadDepartamento: null, edad: [], sem: [], cobertura: [], rechazos: [], avisos: [] };
   const fin = reloj() + segundos * 1000;
   const faltan = [...provincias];
   const queda = () => reloj() < fin;

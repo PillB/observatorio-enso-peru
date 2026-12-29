@@ -3,6 +3,8 @@ const ESTADO = 'estado.json';
 const HISTORICO = 'cdc_departamento_historico.csv';
 const INCIDENTES = 'incidentes_candidatos.csv';
 const TABLAS_CDC = Object.keys(COLUMNAS).map((t) => `${t}.csv`);
+/** Las que salen de recorrer los departamentos. Van juntas: la cobertura dice qué hay en las otras tres. */
+const DETALLE = ['cdc_edad_sexo', 'cdc_provincia_semana', 'cdc_provincia_edad_sexo', 'cdc_provincia_cobertura'];
 /** Un acumulado puede bajar algo, porque se descartan casos. Más que esto es una lectura incompleta. */
 const BAJA_MAXIMA = 0.1;
 /** La sala se actualiza de lunes a viernes: con un feriado largo pasan hasta 5 días. */
@@ -63,13 +65,16 @@ function sumarHistorico(texto, filas) {
   return escribirCsv(columnas, [...previas, ...filas].sort((a, b) => clave(a).localeCompare(clave(b)) || a.departamento.localeCompare(b.departamento)));
 }
 
-/** Al cambiar el año epidemiológico, el último corte del anterior queda en cierre-AAAA/. La sala solo muestra el año en curso. */
+/** Al cambiar el año epidemiológico de una enfermedad, las tablas publicadas quedan en cierre-AAAA/enfermedad/. La sala solo muestra el
+ * año en curso, y las dos enfermedades pueden cambiar en días distintos. */
 function cierreDeAnio(previo, paises, lista) {
-  const antes = Object.values(previo?.anio ?? {}).sort()[0];
-  if (!antes || paises.every((p) => p.anio === antes)) return [];
-  if (lista.some((f) => f.path === `cierre-${antes}`)) return [];
-  return lista.filter((f) => TABLAS_CDC.includes(f.path)).map((f) => ({ path: `cierre-${antes}/${f.path}`, mode: '100644', type: 'blob', sha: f.sha }));
+  const cambian = paises.filter((p) => previo?.anio?.[p.enfermedad] && previo.anio[p.enfermedad] !== p.anio);
+  const tablas = lista.filter((f) => TABLAS_CDC.includes(f.path));
+  return cambian.flatMap((p) => tablas.map((f) => ({ path: `cierre-${previo.anio[p.enfermedad]}/${p.enfermedad}/${f.path}`, mode: '100644', type: 'blob', sha: f.sha })));
 }
+
+/** Una lectura a medias no pisa el detalle publicado: queda el del último corte completo. Si no hay nada publicado, algo es mejor que nada. */
+const seGuardaDetalle = (faltan, lista) => faltan === 0 || !lista.some((f) => f.path === `${DETALLE[1]}.csv`);
 
 const cuenta = (filas, estado) => filas.filter((f) => f.estado === estado).length;
 const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
@@ -78,14 +83,18 @@ function bloqueCdc({ pais, departamentos, publicado, previo, indice, hoy }) {
   if (pais.error) return { archivos: {}, extra: [], estado: { ...previo, resultado: 'error', error: pais.error } };
   if (pais.omitido) return { archivos: {}, extra: [], estado: conAtraso({ ...previo, resultado: 'sin_novedades', error: '' }, hoy) };
   const tablas = tablasDe(pais.paises, departamentos, indice);
-  const archivos = Object.fromEntries(Object.entries(tablas).map(([t, filas]) => [`${t}.csv`, escribirCsv(COLUMNAS[t], filas)]));
-  archivos[HISTORICO] = sumarHistorico(publicado.textos[HISTORICO], tablas.cdc_departamento);
   const cobertura = Object.fromEntries(['validado', 'sin_archivo', 'rechazado'].map((e) => [e, cuenta(tablas.cdc_provincia_cobertura, e)]));
+  const sinEdad = departamentos.filter((d) => !d.edadDepartamento).map((d) => `${d.enfermedad}, ${d.departamento}`);
+  const detalle = seGuardaDetalle(cobertura.sin_archivo + sinEdad.length, publicado.lista);
+  const salen = Object.entries(tablas).filter(([t]) => detalle || !DETALLE.includes(t));
+  const archivos = Object.fromEntries(salen.map(([t, filas]) => [`${t}.csv`, escribirCsv(COLUMNAS[t], filas)]));
+  archivos[HISTORICO] = sumarHistorico(publicado.textos[HISTORICO], tablas.cdc_departamento);
+  const corte = Object.fromEntries(pais.paises.map((p) => [p.enfermedad, p.corte]));
   const totales = Object.fromEntries(pais.paises.map((p) => [p.enfermedad, { casos: p.departamento.at(-1).casos, fallecidos: p.departamento.at(-1).fallecidos_total }]));
-  const estado = { resultado: 'actualizado', error: '', corte: Object.fromEntries(pais.paises.map((p) => [p.enfermedad, p.corte])), anio: Object.fromEntries(pais.paises.map((p) => [p.enfermedad, p.anio])), totales, cobertura,
-    departamentos_sin_edad: departamentos.filter((d) => !d.edadDepartamento).map((d) => `${d.enfermedad}, ${d.departamento}`),
+  const estado = { resultado: 'actualizado', error: '', corte, corte_detalle: detalle ? corte : previo?.corte_detalle, anio: Object.fromEntries(pais.paises.map((p) => [p.enfermedad, p.anio])), totales, cobertura,
+    departamentos_sin_edad: sinEdad, departamentos_rechazados: departamentos.flatMap((d) => d.rechazos),
     sin_ubigeo: tablas.cdc_distrito.filter((f) => !f.ubigeo).map((f) => `${f.departamento} / ${f.provincia} / ${f.distrito}`),
-    filas: Object.fromEntries(Object.entries(tablas).map(([t, filas]) => [t, filas.length])), avisos: departamentos.flatMap((d) => d.avisos) };
+    filas: { ...previo?.filas, ...Object.fromEntries(salen.map(([t, filas]) => [t, filas.length])) }, avisos: departamentos.flatMap((d) => d.avisos) };
   return { archivos, extra: cierreDeAnio(previo, pais.paises, publicado.lista), estado: conAtraso(estado, hoy) };
 }
 const conAtraso = (estado, hoy) => ({ ...estado, atrasado: Object.values(estado.corte ?? {}).some((c) => diasEntre(c, hoy) > DIAS_ATRASO) });
@@ -104,7 +113,7 @@ function fallasDe({ cdc, incidentes }) {
   const fallas = [];
   if (cdc.error) fallas.push(`CDC: ${cdc.error}`);
   if (cdc.atrasado) fallas.push(`CDC: el corte tiene más de ${DIAS_ATRASO} días (${JSON.stringify(cdc.corte)})`);
-  if (cdc.cobertura?.sin_archivo || cdc.departamentos_sin_edad?.length) fallas.push(`CDC: faltan ${cdc.cobertura.sin_archivo} tablas de provincia y ${cdc.departamentos_sin_edad.length} de departamento; la próxima corrida las vuelve a pedir`);
+  if (cdc.cobertura?.sin_archivo || cdc.departamentos_sin_edad?.length) fallas.push(`CDC: faltan ${cdc.cobertura.sin_archivo} tablas de provincia y ${cdc.departamentos_sin_edad.length} de departamento; la próxima corrida las vuelve a pedir. El detalle publicado es del corte ${JSON.stringify(cdc.corte_detalle)}`);
   for (const [f, e] of Object.entries(incidentes.fuentes)) if (['caida', 'cambio_de_formato'].includes(e.estado)) fallas.push(`${f}: ${e.motivo}`);
   return fallas;
 }

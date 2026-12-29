@@ -86,7 +86,8 @@ function sumarProvincias(distritos, departamentos, enfermedad) {
   }).sort((a, b) => a.departamento.localeCompare(b.departamento) || a.provincia.localeCompare(b.provincia));
   for (const d of departamentos.filter((x) => x.departamento !== 'NACIONAL')) {
     const propias = provincias.filter((p) => p.departamento === d.departamento);
-    for (const [k, total] of [['casos', d.casos], ['fallecidos', d.fallecidos_total]]) {
+    const otras = ['confirmados', 'probables', 'hospitalizados'].filter((k) => propias.some((p) => k in p));
+    for (const [k, total] of [['casos', d.casos], ['fallecidos', d.fallecidos_total], ...otras.map((k) => [k, d[k]])]) {
       const s = suma(propias.map((p) => p[k]));
       if (s !== total) throw new Error(`${enfermedad}, ${d.departamento}: sus provincias suman ${s} ${k} y la tabla nacional dice ${total}`);
     }

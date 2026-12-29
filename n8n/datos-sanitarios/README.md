@@ -20,8 +20,8 @@ flowchart TD
 
 | Tramo | Qué hace | Si falla |
 |---|---|---|
-| Sala del CDC | Abre una sesión como la de la página y pide sus tablas de una en una. No usa navegador ni baja los 1031 Excel | Vuelve a abrir la sesión, hasta tres veces. Una provincia que no se pudo leer queda `sin_archivo` en la cobertura y se intenta en la corrida siguiente |
-| Comprobación | Los departamentos suman el país, los distritos suman el departamento, y las semanas, edades y sexos suman el acumulado de cada lugar | Si no cuadra el país o un departamento, no toca las tablas del CDC y la corrida termina en error. Una provincia que no cuadra queda `rechazado` |
+| Sala del CDC | Abre una sesión como la de la página y pide sus tablas de una en una. No usa navegador ni baja los 1031 Excel | Vuelve a abrir la sesión, hasta tres veces. Si falta una provincia, no reemplaza las tablas de detalle ya publicadas y lo intenta en la corrida siguiente |
+| Comprobación | Los departamentos suman el país, los distritos suman el departamento en cada columna, y las semanas, edades y sexos suman el acumulado de cada lugar | Si no cuadran los acumulados o las semanas del país o de un departamento, no toca las tablas del CDC y la corrida termina en error. Una provincia que no cuadra queda `rechazado`, y las edades de un departamento que no cuadran no salen y se nombran en `departamentos_rechazados` |
 | Incidentes | Lee la primera página de cada índice y suma los títulos nuevos **por revisar** | Conserva los anteriores y anota la fuente en `estado.json`. Un 403 queda como `bloqueada` y no se evade |
 | Publicación | Todos los archivos en un solo commit de la rama, que no se une a `main` | La rama queda como estaba. También si otra corrida publicó mientras tanto |
 

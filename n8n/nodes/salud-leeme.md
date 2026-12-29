@@ -18,7 +18,9 @@ CSV en UTF-8, separados por comas, con punto decimal. **Vacío es «sin dato», 
 | `incidentes_candidatos.csv` | un título de Contraloría, SUSALUD o DIGEMID **por revisar** | enlace, categoria |
 | `estado.json` | cómo terminó la última corrida | |
 
-Los CSV del CDC, salvo el histórico, son siempre el último corte completo. Los cortes anteriores están en los commits de esta rama. Al cambiar el año epidemiológico, el último corte del año que termina queda en `cierre-AAAA/`.
+Los CSV del CDC, salvo el histórico, son el último corte. Si ese día no se pudo leer todo, `cdc_edad_sexo.csv` y los tres de provincia con semanas, edades y cobertura siguen siendo los del último corte leído entero: lo dicen su `fecha_corte` y `corte_detalle` en `estado.json`. Los cortes anteriores están en los commits de esta rama.
+
+Al cambiar el año epidemiológico de una enfermedad, las tablas del año que termina quedan en `cierre-AAAA/enfermedad/`. Usar ahí solo las filas de esa enfermedad.
 
 ## Columnas
 

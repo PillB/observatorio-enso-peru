@@ -120,6 +120,59 @@ test('datos sanitarios: si la sesión se cae sigue donde quedó, y lo que no lle
   assert.equal(S.yaPublicado(bien.estado.cdc, { ...bien.estado.cdc.corte, dengue: '2026-12-29' }), false);
 });
 
+test('datos sanitarios: una lectura a medias no pisa el detalle completo ya publicado', async () => {
+  const DETALLE = ['cdc_edad_sexo.csv', 'cdc_provincia_semana.csv', 'cdc_provincia_edad_sexo.csv', 'cdc_provincia_cobertura.csv'];
+  const antes = publicadoDe(armar(await lectura()));
+  const sala = salaFalsa();
+  for (const e of ['dengue', 'leptospirosis']) sala.datos[e].corte = '2026-12-29';
+  sala.cae = (lugar, e) => e === 'dengue' && lugar === 'TUMBES - ZARUMILLA';
+  const medias = await lectura(sala);
+  const r = armar(medias, { publicado: antes });
+  assert.deepEqual(DETALLE.filter((f) => archivo(r, f) !== undefined), []);
+  assert.equal(filas(r, 'cdc_distrito')[0].fecha_corte, '2026-12-29', 'lo nacional sí avanza');
+  assert.deepEqual([r.estado.cdc.corte.dengue, r.estado.cdc.corte_detalle.dengue, S.yaPublicado(r.estado.cdc, r.estado.cdc.corte)], ['2026-12-29', '2026-12-28', false]);
+  sala.cae = () => false;
+  const completa = armar(await lectura(sala), { publicado: antes });
+  assert.deepEqual(DETALLE.filter((f) => archivo(completa, f) !== undefined), DETALLE);
+  assert.equal(completa.estado.cdc.corte_detalle.dengue, '2026-12-29');
+  assert.deepEqual(DETALLE.filter((f) => archivo(armar(medias), f) !== undefined), DETALLE, 'la primera vez no hay nada que cuidar');
+});
+
+test('datos sanitarios: a inicios de año puede no haber fallecidos, y eso no detiene la lectura', async () => {
+  const sala = salaFalsa();
+  const { values } = sala.datos.dengue.lugares['Perú'];
+  const datos = (t) => values[`tab-${t}`].x.tag.attribs.data;
+  const cero = (d, columna) => { d[columna] = d[columna].map(() => 0); };
+  for (const c of ['Relacionados a dengue', 'En investigación', 'Total de fallecidos']) cero(datos('tbl_dep'), Object.keys(datos('tbl_dep')).find((k) => k.startsWith(c)));
+  cero(datos('tbl_dis'), Object.keys(datos('tbl_dis')).find((k) => k.startsWith('Fallecidos')));
+  values['tab-tbl_def_sem'] = null;
+  const p = await S.leerPais(sala.pedir, 'dengue', '2026-12-28');
+  assert.deepEqual([p.departamento.at(-1).fallecidos_total, p.semana.some((f) => f.medida === 'fallecidos'), p.semana.some((f) => f.medida === 'casos')], [0, false, true]);
+  values['tab-tbl_casos_sem'] = null;
+  await assert.rejects(S.leerPais(sala.pedir, 'dengue', '2026-12-28'), /casos por semana: falta la columna Departamento/);
+});
+
+test('datos sanitarios: si las edades de un departamento no cuadran, sus provincias se leen igual', async () => {
+  const sala = salaFalsa();
+  sala.datos.dengue.lugares.TUMBES.values['tab-tbl_edad_sexo'].x.tag.attribs.data.Total[0] += 1;
+  const r = armar(await lectura(sala));
+  assert.deepEqual(r.estado.cdc.cobertura, armar(await lectura()).estado.cdc.cobertura);
+  assert.equal(r.estado.cdc.departamentos_rechazados.length, 1);
+  assert.match(r.estado.cdc.departamentos_rechazados[0], /^dengue, TUMBES, casos: La suma de Curso de vida/);
+  const suyas = filas(r, 'cdc_edad_sexo').filter((f) => f.enfermedad === 'dengue' && f.departamento === 'TUMBES');
+  assert.deepEqual([...new Set(suyas.map((f) => f.medida))], ['fallecidos']);
+  assert.equal(S.yaPublicado(r.estado.cdc, r.estado.cdc.corte), true, 'la fuente no cuadra: volver a pedirla no lo arregla');
+});
+
+test('datos sanitarios: los confirmados de los distritos también suman lo del departamento', async () => {
+  for (const c of ['Confirmados', 'Probables', 'Hospitalizados']) {
+    const sala = salaFalsa();
+    const d = sala.datos.leptospirosis.lugares['Perú'].values['tab-tbl_dis'].x.tag.attribs.data;
+    d[Object.keys(d).find((k) => k.startsWith(c))][0] += 1;
+    await assert.rejects(S.leerPais(sala.pedir, 'leptospirosis', '2026-12-28'), new RegExp(`sus provincias suman \\d+ ${c.toLowerCase()}`));
+  }
+});
+
 test('datos sanitarios: un error del CDC deja sus archivos como estaban', async () => {
   const antes = publicadoDe(armar(await lectura()));
   const r = armar({ pais: { error: 'la sala respondió HTTP 503', paises: [] }, departamentos: [] }, { publicado: antes });
@@ -152,9 +205,19 @@ test('datos sanitarios: al cambiar el año, el último corte del anterior queda 
   const nueva = salaFalsa();
   for (const e of ['dengue', 'leptospirosis']) nueva.datos[e] = JSON.parse(JSON.stringify(nueva.datos[e]).replaceAll(', 2026', ', 2027').replace('2026-12-28', '2027-01-12'));
   const l = await lectura(nueva);
-  const cierre = armar(l, { publicado: antes, ahora: Date.parse('2027-01-12T21:40:00-05:00') }).cuerpo.tree.filter((f) => f.path.startsWith('cierre-2026/'));
-  assert.equal(cierre.length, 8);
-  assert.equal(cierre.find((f) => f.path === 'cierre-2026/cdc_semana.csv').sha, 'sha-cdc_semana.csv');
+  const enero = { ahora: Date.parse('2027-01-12T21:40:00-05:00') };
+  const cierres = (r) => r.cuerpo.tree.filter((f) => f.path.startsWith('cierre-'));
+  assert.equal(cierres(armar(l, { publicado: antes, ...enero })).length, 16);
+  // Dengue cambia primero; leptospirosis, después de otro corte de 2026.
+  const [dengue27, lepto27] = l.pais.paises;
+  const vieja = await lectura();
+  const uno = armar({ ...l, pais: { paises: [dengue27, vieja.pais.paises[1]] } }, { publicado: antes, ...enero });
+  assert.deepEqual([...new Set(cierres(uno).map((f) => f.path.split('/').slice(0, 2).join('/')))], ['cierre-2026/dengue']);
+  assert.equal(cierres(uno).find((f) => f.path === 'cierre-2026/dengue/cdc_semana.csv').sha, 'sha-cdc_semana.csv');
+  const dos = armar({ ...l, pais: { paises: [dengue27, lepto27] } }, { publicado: publicadoDe(uno), ...enero });
+  assert.deepEqual([...new Set(cierres(dos).map((f) => f.path.split('/').slice(0, 2).join('/')))], ['cierre-2026/leptospirosis']);
+  assert.equal(cierres(dos).length, 8);
+  assert.deepEqual(cierres(armar(l, { publicado: publicadoDe(dos), ...enero })), []);
   S.comprobarRetroceso({ corte: { dengue: '2026-12-28' }, anio: { dengue: '2026' }, totales: { dengue: { casos: 999999 } } }, l.pais.paises);
   assert.equal(S.anioDe('Casos de dengue según semana epidemiológica - Perú, 2026*', '2027-01-04'), '2026');
   assert.throws(() => S.anioDe('Casos de dengue según semana epidemiológica - Perú, 2026*', '2027-02-01'), /muestra el año 2026/);
