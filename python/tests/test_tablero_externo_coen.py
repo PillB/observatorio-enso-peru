@@ -178,6 +178,22 @@ def test_uno_que_no_llega_tambien_falta_y_uno_de_otro_lector_no(monkeypatch):
     assert all(i["nombre"].startswith("Al menos: ") for i in lee(estado=estado)[1].indicadores), "la lectura anterior sigue contando"
 
 
+@pytest.mark.parametrize("ahora, dice, compara", [
+    ("2026-12-31T12:29:59Z", "Al menos (falta 1 reporte por leer): ", False), ("2026-12-31T12:30:00Z", "Al menos (falta 1 reporte que no llegó): ", True)])
+def test_un_reporte_que_nunca_llega_no_quita_la_comparacion_para_siempre(ahora, dice, compara):
+    """Los dos días cuentan desde la primera vez que se pidió. Se sigue pidiendo y, si llega, el nombre vuelve al de siempre."""
+    roto, estado = {clave("17810"): FuenteCaida("no respondió")}, {}
+    lee(roto, ahora="2026-12-29T12:30:00Z", estado=estado)
+    _, lectura, _ = lee(roto, ahora=ahora, estado=estado)
+    assert lectura.indicadores and all(i["nombre"].startswith(dice) for i in lectura.indicadores)
+    assert ext_corte._comparable(lectura.indicadores[0]) == compara
+    assert all(i["nombre"].startswith("Al menos: ") for i in lee(ahora=ahora, estado=estado)[1].indicadores) and estado[ext_coen.NO_LLEGAN] == {}
+
+
+def test_uno_perdido_y_otro_por_leer_siguen_siendo_una_cuenta_a_medias():
+    assert [ext_coen._al_menos(*x) for x in ((1, 1), (0, 2), (0, 0))] == ["Al menos (faltan 2 reportes por leer)", "Al menos (faltan 2 reportes que no llegaron)", "Al menos"]
+
+
 def test_baja_por_partes_y_lo_dice(monkeypatch):
     monkeypatch.setattr(ext_coen, "POR_CORRIDA", 5)
     estado: dict = {}
