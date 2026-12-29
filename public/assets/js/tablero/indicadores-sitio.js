@@ -80,7 +80,7 @@ function senal(doc, ahora) {
   const { signals, disclaimer } = doc.grd;
   const rojas = signals.filter((s) => s.level === 'alert'), sinRegla = signals.filter((s) => s.level === 'unclassified');
   return {
-    id: 'senales-grd', clase: 'riesgo', titulo: 'Señales del océano y la atmósfera', chip: estado(viejo(doc, ahora), 'Borrador'), hora: null, origen: 'Criterio propio, en borrador',
+    id: 'senales-grd', clase: 'riesgo', titulo: 'Señales del océano y la atmósfera', chip: estado(viejo(doc, ahora), 'Borrador'), hora: null, origen: 'Criterio del equipo',
     texto: `${rojas.length} de ${signals.length} en rojo según la tabla del equipo; ${sinRegla.length} sin regla todavía`, ir: { href: '../#/oceano', texto: 'Océano' },
     cuerpo: () => html`<p>${disclaimer}</p>${tabla(['Señal', 'Dónde', 'Valor', 'Lectura del equipo', 'Regla'], signals.map((s) => html`<tr><th scope="row">${s.name}</th><td>${s.region}</td><td>${fmtValue(s.value, s.units)} <span class="tb-fuente">${fmtMonth(s.period)}</span></td><td>${s.label}${s.stale ? ' (dato atrasado)' : ''}</td><td>${s.basis}</td></tr>`))}`,
   };
