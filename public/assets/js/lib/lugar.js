@@ -186,7 +186,7 @@ let actual = null;
  */
 export function sostiene(raiz, lugar, { firme = true } = {}) {
   actual?.suelta();
-  const oyentes = new AbortController(), toques = anotaToques(raiz);
+  const oyentes = new AbortController(), toques = anotaToques(raiz), direccion = location.hash;
   let el = null, y = null, libre = false, lista = false, cuadro = 0;
   // Solo quita lo suyo: el reloj de una vista anterior no puede soltar el alto de la que se está sosteniendo ahora.
   const quita = () => { if (actual !== h) return; raiz.style.minHeight = ''; document.body.style.overflowAnchor = ''; actual = null; };
@@ -211,10 +211,12 @@ export function sostiene(raiz, lugar, { firme = true } = {}) {
   const sigue = () => { lleva(); if (!libre) cuadro = requestAnimationFrame(sigue); };
   const h = {
     /** La vista terminó: vuelve lo abierto, lo escrito y el foco. Lo que eso mueva también se acomoda. */
-    termina(opts) {
+    termina({ misma = true } = {}) {
       if (!libre && lugar.ancla) { const a = busca(lugar.ancla, raiz); if (a) document.dispatchEvent(new CustomEvent('fold:reveal', { detail: a })); }
       toques.fin();
-      repone(lugar, raiz, { ...opts, tocados: toques.tocados });
+      // Si la persona ya abrió otra cosa mientras cargaba, es otra dirección: reponer las listas de antes la devolvía al lugar anterior.
+      const seFue = toques.tocados.size > 0 && location.hash !== direccion;
+      repone(lugar, raiz, { misma: misma && !seFue, tocados: toques.tocados });
       lleva();
       lista = true;
       if (libre) quita(); else setTimeout(suelta, 1200);

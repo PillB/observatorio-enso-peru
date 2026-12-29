@@ -65,6 +65,8 @@ resumen de la visita desde el envío anterior:
 El servidor (`functions/_lib/uso.js`) solo suma esos números por día y
 versión del sitio en la tabla `uso_daily` de la base D1 de la consola.
 
+El Tablero estratégico (`/tablero/`) es otra página y no manda esta medición.
+
 ## Privacidad
 
 - No hay cookies, identificador de visitante, IP, página de origen ni huella
@@ -93,7 +95,7 @@ versión del sitio en la tabla `uso_daily` de la base D1 de la consola.
   listas cerradas (un texto que no está en la lista no se guarda), limita los
   segundos por pestaña y envío a 1800 y las filas por día a 30 000.
 
-## El tablero
+## La página de resultados
 
 `/admin/analitica.html`, con la misma cuenta de la consola de revisores
 («Ingresar» en la cabecera del sitio y luego **Analítica**). Muestra, para 7,
@@ -162,7 +164,7 @@ Para leer el experimento `sitio` entre el 30 de noviembre y la publicación de e
 `python/tests/test_uso.py` y `python/tests/js/uso.test.mjs`: la API con una
 D1 de mentira (validación, origen, topes, sesión para leer), las trece
 pestañas en la B sin desbordes en cuatro anchos, el selector, el teclado, la
-vista previa por enlace, el envío de una visita y el tablero.
+vista previa por enlace, el envío de una visita y la página de resultados.
 `python/tests/test_browser.py` comprueba que los menús de la B se ven de verdad
 (la pantalla cambia al ocultar cada enlace) al llegar desde la A y al angostar
 la ventana, y que caben en un teléfono acostado; `python/tests/test_tour.py`,

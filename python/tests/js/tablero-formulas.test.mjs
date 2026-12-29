@@ -12,7 +12,7 @@ const { calcula, CUANTAS, FORMULAS, formulasDe, listo, revisaFormula, tituloDe }
 const { medidaDe, MEDIDAS } = await trae('medidas.js');
 const { conNumeros, enSuLugar, idsDe, opciones } = await trae('elegidos.js');
 const { conCampo, deBorrador, explicaElegido, grupoNumeros, nuevoBorrador } = await trae('elegir.js');
-const { conDiseno, conFormula, conNumerosDe, DE_SIEMPRE, esDeSiempre, lee, original, revisa, seVeDeSiempre, sinFormula } = await trae('preferencias.js');
+const { conDiseno, conFormula, conNumerosDe, DE_SIEMPRE, EN_PARTE, esDeSiempre, lee, original, revisa, seVeDeSiempre, sinFormula } = await trae('preferencias.js');
 const { DISENOS, disenoDe, renglonesDe, vecino } = await trae('disenos.js');
 const { claveSemaforo, detalleSemaforo, explicaTema, tarjeta } = await trae('temas-vista.js');
 const { nivelTema } = await trae('nivel-tema.js');
@@ -187,23 +187,24 @@ test('al cambiar de dato en el armador, la fórmula y el límite quedan con sent
 
 test('se guarda solo lo que no es de siempre, y lo de una visita vieja se sigue leyendo', () => {
   const de = ['dengue', 'respiratorias', 'diarreas'], { pref, id } = conFormula(DE_SIEMPRE, { formula: 'contar', medida: 'dengue-se', donde: ['24', '20'], op: 'min', limite: 50 });
-  assert.deepEqual([id, pref.formulas[0].donde], ['f1', ['20', '24']]);
-  assert.deepEqual(revisa(JSON.parse(JSON.stringify(conDiseno(conNumerosDe(pref, 'enfermedades', ['dengue', 'f1'], de), 'tira')))), { ...DE_SIEMPRE, diseno: 'tira', numeros: { enfermedades: ['dengue', 'f1'] }, formulas: pref.formulas });
-  assert.deepEqual(conNumerosDe(conNumerosDe(pref, 'enfermedades', ['f1'], de), 'enfermedades', de, de).numeros, {}, 'volver a mano a los de siempre es tenerlos');
+  assert.deepEqual([id, pref.formulas[0].donde], [pref.formulas[0].id, ['20', '24']]);
+  assert.deepEqual(revisa(JSON.parse(JSON.stringify(conDiseno(conNumerosDe(pref, 'enfermedades', ['dengue', id], de), 'tira')))), { ...DE_SIEMPRE, diseno: 'tira', numeros: { enfermedades: ['dengue', id] }, formulas: pref.formulas });
+  assert.deepEqual(conNumerosDe(conNumerosDe(pref, 'enfermedades', [id], de), 'enfermedades', de, de).numeros, {}, 'volver a mano a los de siempre es tenerlos');
   assert.deepEqual(revisa({ v: 1, orden: {}, plegadas: ['mapa'], ocultos: {} }), { ...DE_SIEMPRE, plegadas: ['mapa'] });
 });
 
 test('una fórmula rota o un diseño que ya no existe no se llevan la vista entera', () => {
   const buena = { id: 'f2', formula: 'maximo', medida: 'vias', donde: [] };
   const leida = lee(() => ({ getItem: () => JSON.stringify({ v: 1, orden: {}, plegadas: ['mapa'], ocultos: {}, diseno: 'foco', numeros: { servicios: ['f1', 'f2'] }, formulas: [{ id: 'f1', formula: 'borrada' }, buena, buena] }) }));
-  assert.deepEqual([leida.aviso, leida.valor.diseno, leida.valor.plegadas, leida.valor.formulas], ['', 'temas', ['mapa'], [buena]]);
+  assert.deepEqual([leida.aviso, leida.valor.diseno, leida.valor.plegadas, leida.valor.formulas, leida.valor.numeros], [EN_PARTE, 'temas', ['mapa'], [buena], { servicios: ['f2'] }]);
+  assert.equal(conFormula(leida.valor, { formula: 'maximo', medida: 'vias', donde: [] }).pref.numeros.servicios.includes('f1'), false, 'la próxima «f1» no aparece donde estaba la rota');
   assert.equal(revisa({ ...DE_SIEMPRE, numeros: { x: 'f1' } }), null);
 });
 
 test('volver a la vista original no borra las fórmulas; borrar una la quita también de su tema', () => {
-  const { pref } = conFormula(DE_SIEMPRE, { formula: 'maximo', medida: 'vias', donde: [] }), puesta = conNumerosDe(pref, 'servicios', ['f1'], ['agua', 'transporte']);
+  const { pref, id } = conFormula(DE_SIEMPRE, { formula: 'maximo', medida: 'vias', donde: [] }), puesta = conNumerosDe(pref, 'servicios', [id], ['agua', 'transporte']);
   assert.deepEqual([seVeDeSiempre(original(puesta)), esDeSiempre(original(puesta)), original(puesta).formulas.length], [true, false, 1]);
-  assert.deepEqual(sinFormula(puesta, 'f1'), DE_SIEMPRE);
+  assert.deepEqual(sinFormula(puesta, id), DE_SIEMPRE);
   const llena = Array.from({ length: CUANTAS + 1 }).reduce((p) => conFormula(p, { formula: 'maximo', medida: 'vias', donde: [] }).pref, DE_SIEMPRE);
   assert.equal(llena.formulas.length, CUANTAS);
   assert.equal(new Set(llena.formulas.map((f) => f.id)).size, CUANTAS);
@@ -748,10 +749,12 @@ test('``ya`` nombra un número de siempre de su mismo tema, y con todos los cort
   assert.ok(conSemaforo(temas, con, CORTES).every((t) => t.numeros.every((x) => x.semaforo === null)), 'sin datos no hay color');
 });
 
-test('una fórmula nueva toma el primer nombre libre, y una guardada que ya no se entiende no se lleva a las buenas', () => {
+test('una fórmula nueva toma un nombre que nadie usa ni usó, y una guardada que ya no se entiende no se lleva a las buenas', () => {
   const buena = (id) => ({ id, formula: 'contar', medida: 'dengue-se', donde: [], op: 'min', limite: 50 }), con = (formulas, numeros = {}) => revisa({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: 'temas', numeros, formulas });
-  const nueva = (...ids) => conFormula(con(ids.map(buena)), buena('f0')).id;
-  assert.deepEqual([nueva(), nueva('f1', 'f3'), nueva('f9999')], ['f1', 'f2', 'f1']);
+  const salen = ['f7', 'f7', 'f8'], nueva = conFormula(con([buena('f7')]), buena('f0'), () => salen.shift());
+  assert.deepEqual([nueva.id, nueva.pref.formulas.map((f) => f.id)], ['f8', ['f7', 'f8']], 'si el nombre ya está, busca otro');
+  const solas = Array.from({ length: 200 }, () => conFormula(con([]), buena('f0')).id);
+  assert.deepEqual([new Set(solas).size, solas.every((id) => con([buena(id)]).formulas.length === 1)], [200, true], 'y todos se pueden volver a leer');
   assert.equal(conFormula(con(Array.from({ length: CUANTAS }, (_, k) => buena(`f${k + 1}`))), buena('f0')).id, '');
   assert.deepEqual(con([...Array(CUANTAS).fill({ id: 'f1' }), buena('f13')]).formulas.map((f) => f.id), ['f13']);
   assert.ok(seVeDeSiempre({ ...DE_SIEMPRE, numeros: con([], { foo: ['agua'] }).numeros }), 'un tema que no existe no hace personal la vista');
