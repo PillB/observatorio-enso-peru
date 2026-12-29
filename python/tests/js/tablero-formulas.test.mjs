@@ -684,8 +684,8 @@ test('un rojo del equipo en un número que no se ve se nombra igual, y la clave 
   const t = cincoTemas(con).find((y) => y.id === 'sanitario'), sale = (numeros, despues) => String(tarjeta({ ...t, numeros, despues, mas: [] }, AHORA)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   assert.match(sale([x('uno')], [x('camas ocupadas', 'rojo'), x('otro', 'ambar')]), /En rojo: camas ocupadas $/);
   assert.doesNotMatch(sale([x('uno', 'rojo')], [x('otro', 'ambar')]), /En rojo:/);
-  const cuatro = String(tarjeta({ ...t, numeros: [x('a', 'rojo'), x('b'), x('c', 'rojo'), x('d')], despues: [], mas: [] }, AHORA));
-  assert.match(cuatro, /tb-solo-sala"><span[^]*?<\/span> c<\/p>/, 'en la sala no caben el tercero ni el cuarto');
+  const dep = { ...x('Dengue', 'verde'), semaforo: { ...x('Dengue', 'verde').semaforo, en: { rojo: ['Piura', 'Tumbes'], ambar: [], nada: [] } } };
+  assert.match(sale([x('uno')], [dep]), /En rojo: Dengue, 2 dep\. $/, 'quitar un número no puede esconder sus departamentos en rojo');
   const clave = (son) => String(claveSemaforo([{ numeros: son, despues: [] }])).replace(/<[^>]+>/g, '');
   assert.deepEqual([clave([x('a', 'rojo')]), clave([{ ...x('a', 'rojo'), semaforo: { propuesta: false } }]), clave([x('a')])], [' aviso oficial  propuesta del equipo', ' aviso oficial  criterio del equipo', '']);
   assert.match(String(detalleSemaforo(x('a', 'rojo'))), /cuidado[^]*el porqué/);

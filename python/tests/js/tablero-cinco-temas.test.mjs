@@ -21,7 +21,7 @@ const { turnoDe } = await import(new URL('tiempo.js', JS));
 const { afuera, DIMENSIONES, sinRojos } = await import(new URL('modelo1.js', JS));
 const { cincoTemas, contexto, deLejos, temaDeFila, TEMAS } = await import(new URL('temas.js', JS));
 const { luz } = await import(new URL('piezas.js', JS));
-const { detalleLugar, detalleTema, explicaTema, tablaLugares, tarjeta, tiraMapa } = await import(new URL('temas-vista.js', JS));
+const { detalleLugar, detalleTema, explicaTema, panelMapa, tablaLugares, tarjeta, tiraMapa } = await import(new URL('temas-vista.js', JS));
 const { leyendaMapa } = await import(new URL('mapa.js', JS));
 const { mapaVivo } = await import(new URL('mapa-vivo.js', JS));
 const { POBLACION } = await import(new URL('lugares-peru.js', JS));
@@ -106,9 +106,38 @@ test('electricidad y fallecidos por lluvias, sin dato: no se nombran ni en la ta
   for (const t of cincoTemas(f)) assert.doesNotMatch(texto(tarjeta(t, AHORA)) + texto(detalleTema(t, leeCapas(f), AHORA, f)), /Electricidad|Fallecidos por lluvias|lector/);
 });
 
+test('el máximo de «Lo más crítico» es el de los temas que se cuentan, y no siempre 15', () => {
+  const capas = capasDe(...tranquilo(lluvia('20', 3), huaico('20', 3)));
+  const dice = (capa) => texto(panelMapa({ capa, capas, activos: capa.activos, depto: '', numero: null, porDepto: true, falta: '' }, '', AHORA));
+  assert.match(dice(capas.coinciden), /Lo más crítico de 15/);
+  const dos = leeCapas(filas(...tranquilo(lluvia('20', 3), huaico('20', 3))), ['inundacion', 'huaicos']);
+  assert.match(dice(dos.coinciden), /Lo más crítico de 6/);
+  assert.doesNotMatch(dice(deCoinciden(dos, ['huaicos'])), /Lo más crítico de/, 'un solo tema va con sus niveles, sin suma');
+});
+
 test('más de un millón se dice en millones, con su palabra', () => {
-  const [, , , x] = tema('enfermedades', ind('diarreas-casos', 'PE', 'salud', { valor: 1435435 })).numeros;
-  assert.deepEqual([x.grande, x.que], ['1,4', `millones de episodios de diarrea en ${HOY.slice(0, 4)}`]);
+  const [, , , x] = tema('enfermedades', ind('diarreas-casos', 'PE', 'salud', { valor: 1435435, nombre: 'Episodios de diarrea de 2026, hasta la SE 52' })).numeros;
+  assert.deepEqual([x.grande, x.que], ['1,4', 'millones de episodios de diarrea en 2026']);
+});
+
+test('el año es el del boletín: la semana 52 de 2026 termina en enero de 2027 y no pasa a sus fallecidos a 2027', () => {
+  const con = (nombre) => tema('enfermedades', ind('diarreas-muertes', 'PE', 'enfermedades', { valor: 10, nombre, datosHasta: '2027-01-03T04:59:59Z' })).numeros.find((x) => x.id === 'diarreas').fallecidos.anio;
+  assert.equal(con('Muertes por diarrea de 2026, hasta la SE 52'), 'en 2026');
+  assert.equal(con('Muertes por diarrea de 2027, hasta el 02/01, con las que se investigan'), 'en 2027');
+  assert.equal(con('Muertes por diarrea'), 'hasta el 2 ene', 'sin año publicado va el corte, y no un año supuesto');
+});
+
+test('sin el nivel de cada distrito, los huaicos no dicen «0» ni «ninguna»: s/d, con el rojo que sí se conoce', () => {
+  const pais = huaico('PE', 3, 20), uno = ind('aviso-quebradas', '200101', 'quebradas', { rango: 3 }), num = (...l) => tema('huaicos', ...l).numeros.find((x) => x.id === 'quebradas');
+  assert.deepEqual([num(pais, uno).grande, num(pais, uno).rango], ['s/d', 3]);
+  assert.deepEqual([num(huaico('PE', 0, 0)).grande, num(huaico('PE', 0, 0)).extra], ['0', 'ninguna zona'], 'con cero distritos en el país, cero sí es cero');
+});
+
+test('la lista de los huaicos cuenta lo mismo que su tarjeta, en la misma unidad', () => {
+  const l = [huaico('PE', 3, 20), huaico('20', 3, 20), ind('aviso-quebradas', '200101', 'quebradas', { rango: 3 })], x = tema('huaicos', ...l).numeros.find((y) => y.id === 'quebradas');
+  assert.deepEqual([x.grande, x.que.split(' ')[0]], ['1', 'departamentos']);
+  assert.deepEqual(dondeDe({ id: 'quebradas' }, filas(...l)).lugares.map((d) => d.codigo), ['20']);
+  assert.deepEqual(dondeDe({ id: 'quebradas' }, filas(l[0], l[2])).lugares.map((d) => d.codigo), ['200101'], 'si a la tarjeta le falta el resto, la lista trae el que se conoce');
 });
 
 test('una capa que falta dice su motivo, y no el de otro dato de su misma fila', () => {
@@ -473,8 +502,15 @@ const reporte = (familia, codigo, valor) => ind(familia, codigo, 'impacto', { va
 test('las víctimas salen con «al menos», desde cuándo y dónde; el distrito no se suma otra vez en su departamento', () => {
   const con = filas(reporte('fallecidos-huaicos', 'PE', 90), reporte('desaparecidos-huaicos', 'PE', 44), reporte('fallecidos-huaicos', '21', 64), reporte('fallecidos-huaicos', '210309', 64), reporte('desaparecidos-huaicos', '210309', 44), reporte('fallecidos-huaicos', '09', 26), reporte('fallecidos-lluvias', 'PE', 3));
   const de = (t) => cincoTemas(con).find((x) => x.id === t).numeros.filter((x) => x.id.startsWith('victimas')).map((x) => [x.grande, x.que, x.extra]);
-  assert.deepEqual([de('huaicos'), de('inundacion'), de('servicios')], [[['90', 'fallecidos, al menos', '44 desaparecidos; COEN, desde el 24/12']], [['3', 'fallecidos, al menos', 'COEN, desde el 24/12']], []]);
+  assert.deepEqual([de('huaicos'), de('inundacion'), de('servicios')], [[['90', 'fallecidos, al menos', 'y al menos 44 desaparecidos; COEN, desde el 24/12']], [['3', 'fallecidos, al menos', 'COEN, desde el 24/12']], []]);
   assert.deepEqual(dondeDe({ id: 'victimas-huaicos' }, con).lugares.map((x) => [x.codigo, x.valor, x.que]), [['210309', 64, '64 fallecidos; 44 desaparecidos'], ['09', 26, '26 fallecidos']]);
+});
+
+test('si el reporte se atrasa, siguen todas sus cifras; una de otro reporte no se mezcla', () => {
+  const viejas = [reporte('fallecidos-huaicos', 'PE', 90), reporte('desaparecidos-huaicos', 'PE', 44), reporte('afectados-huaicos', 'PE', 900)].map((i) => ({ ...i, estado: 'atrasado' }));
+  const extra = (...l) => tema('huaicos', ...l).numeros.find((x) => x.id === 'victimas-huaicos').extra;
+  assert.equal(extra(...viejas), 'y al menos 44 desaparecidos, 900 afectados; COEN, desde el 24/12');
+  assert.equal(extra(...viejas.slice(0, 2), { ...viejas[2], datosHasta: '2027-01-02T12:00:00Z' }), 'y al menos 44 desaparecidos; COEN, desde el 24/12');
 });
 
 test('sin reporte de víctimas no hay renglón, ni un cero', () => {
@@ -525,6 +561,17 @@ test('no nombra una sola vía si son varias o si es solo un código, y sin la li
   assert.equal(dice(...sur, otra[0]), 'Vías nacionales cerradas en 3 lugares de Arequipa', 'el mismo kilómetro de otra vía es otro lugar');
   assert.equal(dice(...otra), 'Vías nacionales cerradas en 3 lugares de Arequipa');
   assert.equal(dice(...sur), '3 cierres de vía nacional registrados en Arequipa');
+});
+
+test('los cierres sin kilómetro no suman lugares al titular, y la cuenta pasa a ser «al menos»', () => {
+  const sin = (k) => tramoEn('20', 'PE-1N', k), sinKm = [1, 2, 3].map((k) => ({ ...sin(k), nombre: 'PE-1N, sin kilómetro en el reporte, cerrada por derrumbe. Tramo: A - B' }));
+  assert.equal(abre(hecho('vias:20', 3), ...sinKm), null, 'tres registros sin ubicar pueden ser un solo cierre');
+  assert.equal(abre(hecho('vias:20', 4), ...km('20', 'PE-1N', '1+000', '5+000', '9+000'), sinKm[0]).texto, 'Vías nacionales cerradas en al menos 3 lugares de Piura');
+  assert.match(dondeDe({ id: 'transporte' }, [{ lista: sinKm }]).nota, /^Son 3 registros del MTC en al menos 1 lugar: algunos no dicen el kilómetro/);
+});
+
+test('el titular dice desde cuándo se cuentan los fallecidos', () => {
+  assert.deepEqual(abre(hecho('fallecidos-huaicos:PE', 90, { nombre: 'Al menos: fallecidos por huaicos, en reportes del COEN desde el 24/12' })).fuentes, ['COEN, desde el 24/12; 18:21']);
 });
 
 test('lo atrasado, lo que no trae cifra y lo que no llega al corte dejan abrir al aviso', () => {

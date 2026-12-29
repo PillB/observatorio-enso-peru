@@ -2,7 +2,7 @@
 // pasar; con 90 fallecidos, abrir con el aviso esconde la gravedad. Solo cuenta lo que una institución informó y sigue vigente.
 import { fmtNumber } from '../lib/format.js';
 import { cuando, turnoDe } from './tiempo.js';
-import { lugaresDeVia, tramoDe } from './vias.js';
+import { lugaresDeVia, seguros, tramoDe } from './vias.js';
 
 /** Desde cuánto un hecho abre la página. Son del Tablero y provisionales. */
 export const DESDE = { fallecidos: 10, cierres: 3 };
@@ -15,7 +15,8 @@ const mayor = (lista) => lista.reduce((a, b) => (b.valor > (a?.valor ?? 0) ? b :
 function fallecidos(lista, ahora) {
   const i = mayor(lista.filter((x) => /^fallecidos-(huaicos|lluvias)$/.test(x.familia) && x.ambito.codigo === 'PE' && vivo(x)));
   if (!i || i.valor < DESDE.fallecidos) return null;
-  return { texto: `Al menos ${fmtNumber(i.valor)} fallecidos por ${i.familia.split('-')[1]}`, fuente: `COEN, ${cuando(i.datosHasta, ahora)}` };
+  const desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
+  return { texto: `Al menos ${fmtNumber(i.valor)} fallecidos por ${i.familia.split('-')[1]}`, fuente: `COEN, ${desde ? `desde el ${desde}; ` : ''}${cuando(i.datosHasta, ahora)}` };
 }
 
 /** Los registros de cierre de un departamento, si llegó la lista entera; si no, ``null``. */
@@ -27,7 +28,7 @@ const PRINCIPAL = /^(Panamericana|Carretera|Interoce)/; // «PE-34A» no le dice
 /** Las vías principales cerradas de un departamento, cada una con sus lugares. */
 function principales({ cierres, ...d }) {
   const viaDe = (i) => tramoDe(i)?.via || '', vias = [...new Set((cierres || []).map(viaDe))].filter((via) => PRINCIPAL.test(via));
-  return vias.map((via) => ({ ...d, via, valor: lugaresDeVia(cierres.filter((i) => viaDe(i) === via)) }));
+  return vias.map((via) => { const suyos = cierres.filter((i) => viaDe(i) === via); return { ...d, via, cierres: suyos, valor: lugaresDeVia(suyos) }; });
 }
 
 /** Dónde hay más cierres. Primero, si llega al corte, una vía principal: une regiones, y cuatro rutas locales no pesan lo mismo (T345).
@@ -42,7 +43,7 @@ function cerradas(lista, ahora) {
   return d ? { texto: diceCierre(d), fuente: `MTC, ${turnoDe(d.hora)}` } : null;
 }
 function diceCierre({ donde, valor, cierres, via }) {
-  const k = fmtNumber(valor);
+  const k = `${cierres && !seguros(cierres) ? 'al menos ' : ''}${fmtNumber(valor)}`;
   if (via) return `${via} cerrada en ${k} lugares de ${donde}`;
   return cierres ? `Vías nacionales cerradas en ${k} lugares de ${donde}` : `${k} cierres de vía nacional registrados en ${donde}`;
 }

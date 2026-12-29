@@ -282,8 +282,11 @@ def test_en_la_sala_todo_se_lee_de_lejos_y_entra(abre, request, letra, ruta):  #
     assert page.evaluate(CHICAS) == []
     page.evaluate("document.querySelectorAll('.tb-nav, .tb-botones').forEach((e) => { e.hidden = true; })")  # flotan sobre la pantalla
     if ruta:
+        con_dato = page.locator("[data-seccion='previstos'] .tb-kpi:has(.tb-num:not(.tb-num-sd))")
+        assert con_dato.count() > 0 and all(re.search(r"Proy\. (ECMWF|SENAMHI|propia)", t) for t in con_dato.all_inner_texts())  # quién lo proyecta y para cuándo
         expect(page.get_by_text("% de probabilidad de más de 20 mm en un día")).to_be_visible()  # si no, «62» en el mapa no dice de qué es
     else:
+        assert page.locator("[data-seccion='afuera'] .tb-tema:has([data-tema='sanitario']) .tb-kpi:visible").count() == 4  # de lejos también se lee si alcanza la atención
         assert page.locator(".tb-bloque .tb-vencido:visible").count() == page.locator(".tb-bloque .tb-vencido").count() > 0
     assert page.evaluate(DESBORDES) == []
 

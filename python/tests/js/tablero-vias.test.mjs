@@ -150,6 +150,13 @@ test('las vías cerradas se dicen por departamento con agencias: Piura y La Libe
   assert.equal(lineaDe([]), '');
 });
 
+test('tres cierres sin kilómetro en la misma vía pueden ser uno: no son tres lugares', () => {
+  const sin = (id) => ({ ...cierre(id, 1, 1, 9), nombre: 'PE-1N, sin kilómetro en el reporte, cerrada por huaico' });
+  assert.equal(cierresPorDepto([pais(3), sin('200101'), sin('200102'), sin('200103')])('20'), 1);
+  const otra = { ...sin('200103'), nombre: 'PE-08, sin kilómetro en el reporte, cerrada por huaico' };
+  assert.equal(cierresPorDepto([pais(3), sin('200101'), sin('200102'), otra])('20'), 2, 'dos vías sí son dos lugares');
+});
+
 test('los cierres de un departamento se cuentan por lugar, y sin toda la lista no hay cifra', () => {
   const son = [cierre('200101', 1, 1, 9), cierre('200102', 2, 3, 4), cierre('200103', 3, 20, 21)];
   const de = cierresPorDepto([pais(3), ...son]);

@@ -116,36 +116,51 @@ export const enOrdenDe = (capa) => [...capa.deptos].map(([codigo, v]) => ({ codi
 const falta = (id, que, capa = '') => ({ id, que, capa, grande: 's/d', hay: false, extra: 'No llegó su pronóstico' });
 const juntos = (...partes) => partes.filter(Boolean).join(' · ');
 
+/** Quién lo proyecta y para cuándo, en un renglón: es lo que la sala muestra debajo de cada número. */
+const QUIEN = { 'lluvia-viene': 'ECMWF', 'rios-viene': 'SENAMHI', 'masa-viene': 'SENAMHI', 'dengue-viene': 'propia' };
+const deLejos = (capa, cuando, tarde = '') => [`Proy. ${QUIEN[capa]}`, cuando.replace(/\bel /, ''), REPARO.reduce((x, [largo, corto]) => x.replace(largo, corto), tarde)].filter(Boolean).join(', ');
+const REPARO = [[/^modelo atrasado.*/, 'atrasado'], [/^faltan días.*/, 'faltan días'], [/^modelo /, '']];
+const enCorto = ({ periodo: p }) => `${fechaCorta(p.desde)}–${fechaCorta(p.hasta)}`;
+
 function ciudades({ tabla, hoy, doc, ahora }) {
   const id = 'ciudades-lluvia', que = 'ciudades con lluvia fuerte probable', capa = 'lluvia-viene';
   const con = tabla.map((z) => ({ nombre: z.nombre, c: mayor(z.dias.slice(0, CERCA + 1).filter((x) => x && x.fuerte !== null), (x) => x.fuerte) })).filter((x) => x.c);
   if (!con.length) return falta(id, que, capa);
+  const plazo = cubre(tabla.flatMap((z) => z.dias.filter((x) => x && x.fuerte !== null).map((x) => x.x.dia)), hoy);
   const alta = mayor(con, (x) => x.c.fuerte), n = con.filter((x) => x.c.fuerte >= PROBABLE).length;
-  return { id, que, capa, hay: true, grande: fmtNumber(n), extra: juntos(`de ${fmtNumber(con.length)}, ${hastaEl(hoy)}; la más alta, ${alta.nombre}: ${porciento(alta.c.fuerte)} ${elDia(alta.c.x.dia, hoy)}`, tarde(doc, 'ecmwf-ens', ahora)) };
+  return { id, que, capa, hay: true, grande: fmtNumber(n), sala: deLejos(capa, plazo, tarde(doc, 'ecmwf-ens', ahora)), extra: juntos(`de ${fmtNumber(con.length)}, ${plazo}; la más alta, ${alta.nombre}: ${porciento(alta.c.fuerte)} ${elDia(alta.c.x.dia, hoy)}`, tarde(doc, 'ecmwf-ens', ahora)) };
 }
 const hastaEl = (hoy) => `hasta el ${diaSemana(sumaDias(hoy, CERCA))}`;
 
 function departamentos(leido, id, capa, que, desde) {
   const c = capaPrevista(capa, JUNTOS, leido), todos = [...c.deptos.values()], son = todos.filter((v) => v.rango >= desde).length, rojos = todos.filter((v) => v.rango === 3).length;
   if (c.falta) return falta(id, que, capa);
-  const dias = c.dias.length ? `hasta el ${c.dias[0][1].replace('Hasta el ', '')}` : 'hoy';
-  return { id, que, capa, hay: true, grande: fmtNumber(son), rango: rojos ? 3 : son ? desde : 0, extra: juntos(`de ${fmtNumber(todos.length)}, ${dias}${desde < 3 && rojos ? `; ${fmtNumber(rojos)} en rojo` : ''}`, c.tarde) };
+  const plazo = cubre(leido.niveles[capa].map((x) => x.dia), leido.hoy);
+  return { id, que, capa, hay: true, grande: fmtNumber(son), rango: rojos ? 3 : son ? desde : 0, sala: deLejos(capa, plazo, c.tarde), extra: juntos(`de ${fmtNumber(todos.length)}, ${plazo}${desde < 3 && rojos ? `; ${fmtNumber(rojos)} en rojo` : ''}`, c.tarde) };
 }
 
+/** Qué días cercanos trae de verdad un modelo: «hasta el lun», «solo el mié» o «con 3 de los 4 días». Un día que falta no es un día sin peligro. */
+export function cubre(dias, hoy) {
+  const son = [...new Set(dias)].filter((d) => enPlazo(d, JUNTOS, hoy)).sort(), ultimo = son.at(-1);
+  if (!son.length) return '';
+  if (son.length === 1) return `solo ${elDia(ultimo, hoy)}`;
+  return son[0] === hoy && ultimo === sumaDias(hoy, son.length - 1) ? `hasta ${elDia(ultimo, hoy)}` : `con ${son.length} de los ${CERCA + 1} días ${hastaEl(hoy)}`;
+}
 /** Lo que queda junto a ríos en rojo, el día en que más queda. Se suma por día y no entre días: es la misma posta. El modelo de ríos solo lista lo que
  * está expuesto: si llegaron sus niveles y no hay lista, son cero. */
 function expuesto({ doc, hoy, ahora, niveles }, id, cual, que) {
-  const suyos = (doc?.expuestos || []).filter((x) => x.que === cual && x.dia >= hoy), dias = new Map(), capa = 'rios-viene';
-  if (!suyos.length && !niveles['rios-viene'].length) return falta(id, que, capa);
+  const suyos = (doc?.expuestos || []).filter((x) => x.que === cual && x.dia >= hoy && enPlazo(x.dia, JUNTOS, hoy)), dias = new Map(), capa = 'rios-viene';
+  const plazo = cubre([...suyos, ...niveles['rios-viene']].map((x) => x.dia), hoy);
+  if (!plazo) return falta(id, que, capa);
   for (const e of suyos.filter((x) => x.nivelMinimo === 3)) dias.set(e.dia, (dias.get(e.dia) || 0) + e.cantidad);
   const [dia, cuantos] = mayor([...dias], ([, v]) => v) || [null, 0];
-  return { id, que, capa, hay: true, grande: fmtNumber(Math.round(cuantos)), extra: juntos(dia ? `${elDia(dia, hoy)}, el peor día` : 'ninguno hasta donde llega el modelo', tarde(doc, 'senamhi-sonics', ahora)) };
+  return { id, que, capa, hay: true, grande: fmtNumber(Math.round(cuantos)), sala: deLejos(capa, dia ? elDia(dia, hoy) : plazo, tarde(doc, 'senamhi-sonics', ahora)), extra: juntos(dia ? `${elDia(dia, hoy)}, el peor día` : plazo, tarde(doc, 'senamhi-sonics', ahora)) };
 }
 
 const periodoDe = ({ periodo: p }) => `del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}`;
 function brotes({ dengue }) {
   const id = 'dengue-brotes', que = 'distritos donde puede empezar un brote de dengue', capa = 'dengue-viene';
-  return dengue ? { id, que, capa, hay: true, grande: fmtNumber(dengue.entra.total), extra: periodoDe(dengue) } : falta(id, que, capa);
+  return dengue ? { id, que, capa, hay: true, grande: fmtNumber(dengue.entra.total), lejos: 'distritos con posible brote de dengue', sala: deLejos(capa, enCorto(dengue)), extra: periodoDe(dengue) } : falta(id, que, capa);
 }
 /** Dónde se concentra lo que más pesará: el departamento con más distritos entre los de más casos esperados. */
 function concentra({ dengue }) {
@@ -153,14 +168,23 @@ function concentra({ dengue }) {
   const cuenta = new Map();
   for (const c of dengue.alto.codigos) cuenta.set(dep(c), (cuenta.get(dep(c)) || 0) + 1);
   const peor = mayor([...cuenta], ([, v]) => v);
-  return peor && { id: 'dengue-alto', capa: 'dengue-viene', hay: true, grande: fmtNumber(peor[1]), que: `de los ${fmtNumber(dengue.alto.codigos.length)} distritos con más casos esperados están en ${DEP_NAMES[peor[0]]}`, extra: periodoDe(dengue) };
+  return peor && { id: 'dengue-alto', capa: 'dengue-viene', hay: true, grande: fmtNumber(peor[1]), que: `de los ${fmtNumber(dengue.alto.codigos.length)} distritos con más casos esperados están en ${DEP_NAMES[peor[0]]}`, lejos: `de ${fmtNumber(dengue.alto.codigos.length)} distritos con más dengue, en ${DEP_NAMES[peor[0]]}`, sala: deLejos('dengue-viene', enCorto(dengue)), extra: periodoDe(dengue) };
 }
+/** Los departamentos donde se espera dengue, con sus camas de hoy, y los que no las tienen. El dato de otro departamento no dice nada de estos. */
+function camasDonde(dengue, camas) {
+  const con = [...new Set([...dengue.alto.codigos, ...dengue.entra.codigos].map(dep))], leidos = con.map((c) => [DEP_NAMES[c], camas.deptos.get(c)]).filter(([, v]) => v?.deHoy);
+  const hay = new Set(leidos.map(([nombre]) => nombre));
+  return { leidos, faltan: con.map((c) => DEP_NAMES[c]).filter((nombre) => !hay.has(nombre)) };
+}
+const queFalta = (faltan) => (faltan.length ? `falta la ocupación de ${faltan.length > 3 ? `${fmtNumber(faltan.length)} departamentos` : enumera(faltan, 3)}` : '');
 /** Donde las camas para dengue ya están casi llenas y el pronóstico pone más casos. Cruza lo de hoy con lo que viene: no predice camas. */
 function sinHolgura({ dengue }, camas) {
-  const id = 'sin-holgura', que = `departamentos con más dengue por venir y ${LLENAS} % o más de sus camas para dengue ocupadas`;
-  if (!dengue || !camas || camas.falta) return falta(id, que, 'dengue-viene');
-  const con = new Set([...dengue.alto.codigos, ...dengue.entra.codigos].map(dep)), son = [...camas.deptos].filter(([c, v]) => v && v.valor >= LLENAS && con.has(c)).sort((a, b) => b[1].valor - a[1].valor);
-  return { id, que, capa: 'dengue-viene', hay: true, grande: fmtNumber(son.length), extra: son.length ? enumera(son.map(([c]) => DEP_NAMES[c]), 3) : `de ${fmtNumber(camas.deptos.size)} con dato` };
+  const que = `departamentos con más dengue por venir y ${LLENAS} % o más de sus camas para dengue ocupadas`, nada = { ...falta('sin-holgura', que, 'dengue-viene'), lejos: 'dep. con más dengue y camas casi llenas' };
+  if (!dengue || !camas || camas.falta) return nada;
+  const { leidos, faltan } = camasDonde(dengue, camas);
+  if (faltan.length && !leidos.length) return { ...nada, extra: queFalta(faltan) };
+  const son = leidos.filter(([, v]) => v.valor >= LLENAS).sort((a, b) => b[1].valor - a[1].valor), dicho = son.length ? enumera(son.map(([nombre]) => nombre), 3) : `de ${fmtNumber(leidos.length)} con dato`;
+  return { ...nada, hay: true, grande: fmtNumber(son.length), sala: deLejos('dengue-viene', '', faltan.length ? `faltan ${fmtNumber(faltan.length)} dep.` : ''), extra: juntos(faltan.length && son.length ? `al menos: ${dicho}` : dicho, queFalta(faltan)) };
 }
 
 /** Una emergencia de suministro que ya tiene fecha: «Suministro de electricidad en emergencia, 034-2026-EM (rige del 01/01/2027 al …)». */

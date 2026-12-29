@@ -157,7 +157,7 @@ function porCadaNino(lista) {
  * «sin dato», y no «camas libres». */
 const ocupacion = (libres) => (lista) => {
   const suyos = enDeptos(lista, libres).filter((i) => i.valor !== null && i.denominador);
-  const deptos = new Map(suyos.map((i) => { const v = (1 - i.valor / i.denominador) * 100; return [i.ambito.codigo, { tramo: tramoDe(CAMAS, v), valor: v, dice: `${sinSubir(v, 0)} % ocupadas: ${i.valor === 1 ? 'queda' : 'quedan'} ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}` }]; }));
+  const deptos = new Map(suyos.map((i) => { const v = (1 - i.valor / i.denominador) * 100; return [i.ambito.codigo, { tramo: tramoDe(CAMAS, v), valor: v, deHoy: vivo(i), dice: `${sinSubir(v, 0)} % ocupadas: ${i.valor === 1 ? 'queda' : 'quedan'} ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}` }]; }));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
 };
 

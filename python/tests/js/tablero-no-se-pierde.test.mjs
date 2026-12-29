@@ -30,7 +30,7 @@ const seVe = (h) => String(h).replace(/<span class="(visually-hidden|tb-lejos)">
 const DIAS = { desde: '2026-10-11', dias: 7, incompletos: 0 }, SEMANAS = [90, 90, 90, 100, 100, 100, 100, 100, 150, 150];
 const semanal = (id) => ind(`${id}-se`, 'PE', id === 'neumonias' || id === 'diarreas' ? 'enfermedades' : 'salud', { valor: 150, nombre: `Casos de ${id} de la SE 50, del 13/12 al 19/12`, serie: { ...DIAS, valores: SEMANAS } });
 const DIA = [
-  ...['dengue', 'leptospirosis', 'neumonias', 'diarreas'].flatMap((id) => [semanal(id), ind(`${id}-muertes`, 'PE', id === 'dengue' || id === 'leptospirosis' ? 'salud' : 'enfermedades', { valor: 7 })]),
+  ...['dengue', 'leptospirosis', 'neumonias', 'diarreas'].flatMap((id) => [semanal(id), ind(`${id}-muertes`, 'PE', id === 'dengue' || id === 'leptospirosis' ? 'salud' : 'enfermedades', { valor: 7, nombre: `Muertes por ${id} de 2026, hasta la SE 50` })]),
   ...['lluvias', 'huaicos'].flatMap((p) => [['fallecidos', 3], ['damnificados', 672], ['afectados', 7361]].map(([q, valor]) => ind(`${q}-${p}`, 'PE', 'impacto', { valor, nombre: `${q}, desde el 24/12` }))),
   ind('mercado-total', '15', 'alimentos', { valor: 4494 }), ind('mercado-total-cambio', '15', 'alimentos', { valor: -25, nombre: 'Ingreso al mercado mayorista frente a los cuatro lunes anteriores' }),
   ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/' }), ind('precio-papa-cambio', '15', 'alimentos', { valor: 104.3, unidad: '%' }),
@@ -59,12 +59,12 @@ test('cada enfermedad dice cuántos casos, cuánto creció, cuánto suma desde n
     assert.match(x.acumulado, /^8\d\d desde nov$/, x.id);
     assert.ok(sale.includes(x.velocidad) && sale.replaceAll('\u00a0', ' ').includes(x.acumulado), x.id);
   }
-  assert.equal(sale.match(/7 fallecidos en 2027/g)?.length, 4);
+  assert.equal(sale.match(/7 fallecidos en 2026/g)?.length, 4);
 });
 
 test('la afectación va junto a los fallecidos: damnificados y afectados, por lluvias y por huaicos', () => {
   const [, lluvias, huaicos] = temasDe(...DIA);
-  for (const t of [lluvias, huaicos]) assert.match(seVe(tarjeta(t, AHORA)), /3 fallecidos, al menos 672 damnificados, 7361 afectados; COEN, desde el 24\/12/);
+  for (const t of [lluvias, huaicos]) assert.match(seVe(tarjeta(t, AHORA)), /3 fallecidos, al menos y al menos 672 damnificados, 7361 afectados; COEN, desde el 24\/12/);
 });
 
 test('servicios junta agua, vías, alimentos y energía, y un rojo de energía se nombra', () => {

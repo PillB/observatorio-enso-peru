@@ -11,6 +11,8 @@ from test_tablero_pantallas import DESBORDES, abre, sitio  # noqa: F401
 from test_tablero_personal import dia_con_modelos, dia_real  # noqa: F401
 from test_tablero_vivo import _en_sala
 
+expect = pytest.importorskip("playwright.sync_api").expect
+
 #: De cada número: el borde de su semáforo, de su cifra, de su texto y de su «i»; y la altura de la cifra y de su primer renglón de texto.
 CAJAS = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) .tb-tema')].flatMap((t, tema) => [...t.querySelectorAll('.tb-kpi')].filter((k) => k.getClientRects().length).map((k) => {
   const caja = (s) => k.querySelector(s)?.getBoundingClientRect(), b = caja('.tb-num > b'), txt = caja('.tb-num > span:last-child'), i = caja('.tb-i'), luz = caja('.tb-lz .tb-luz'), propia = k.getBoundingClientRect();
@@ -123,3 +125,22 @@ def _fuera_de_sitio(x: dict) -> list[str]:
         "y a plomo con ella": abs(x["suma"]["right"] - x["cifra"]["right"]) < 1.5,
     }
     return [f"{x['id']}: {regla}" for regla, va in reglas.items() if not va]
+
+
+@pytest.mark.browser
+def test_la_luz_del_equipo_se_explica_con_el_teclado_y_al_tocarla_sin_cambiar_el_mapa(abre, dia_con_modelos):  # noqa: F811
+    page, _ = abre(dia_con_modelos)
+    boton = page.locator(".tb-num:has(.tb-sem)").first
+    luz, globo, antes = boton.locator(".tb-sem"), page.locator("#explica"), boton.get_attribute("aria-pressed")
+    caja = luz.bounding_box()
+    page.mouse.click(caja["x"] + caja["width"] / 2, caja["y"] + caja["height"] / 2)
+    expect(globo).to_contain_text("Corte")
+    assert boton.get_attribute("aria-pressed") == antes == "false"
+    page.keyboard.press("Escape")
+    expect(globo).to_be_hidden()
+    boton.evaluate("(b) => { const t = [...document.querySelectorAll('button, a[href], [tabindex=\"0\"]')].filter((e) => e.offsetParent); t[t.indexOf(b) - 1].focus(); }")
+    page.keyboard.press("Tab")
+    expect(globo).to_contain_text("Semáforo del equipo")
+    assert boton.get_attribute("aria-describedby") == "explica"
+    page.keyboard.press("Tab")
+    assert boton.get_attribute("aria-describedby") is None

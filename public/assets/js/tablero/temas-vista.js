@@ -106,11 +106,11 @@ function enDos(t, ahora, puesto) {
   return html`<div class="tb-partido tb-un-lado ${anchoDe(t.numeros)}">${lado(lleno[0], lleno[1], ahora, puesto)}</div>`;
 }
 
-/** Un rojo del equipo en un número que no se ve se nombra igual: el que la persona quitó, el que solo sale al abrir el tema y, en la sala, el
- * tercero y el cuarto, que ahí no caben. */
-const enRojo = (l) => l.filter((x) => x.semaforo?.color === 'rojo').map((x) => x.que);
+/** Un rojo del equipo en un número que no se ve se nombra igual: el que la persona quitó y el que solo sale al abrir el tema. Si el país no está en rojo y algún departamento sí, se dice cuántos. */
+const enRojo = (l) => l.filter((x) => x.semaforo).map((x) => [x.que, x.semaforo.color === 'rojo', peorAdentro(x.semaforo)]).filter(([, todo, k]) => todo || k)
+  .map(([que, todo, k]) => (todo ? que : `${que}, ${k} dep.`));
 const rojoAparte = (l, clase = '') => (l.length ? html`<p class="tb-tema-mas ${clase}">${luz(3, 'En rojo:', true)} ${l.join('; ')}</p>` : '');
-const rojosAparte = ({ numeros, despues }) => html`${rojoAparte(enRojo(despues))}${numeros.length > 3 ? rojoAparte(enRojo(numeros.slice(2).filter((x) => !x.fallecidos)), 'tb-solo-sala') : ''}`;
+const rojosAparte = ({ despues }) => html`${rojoAparte(enRojo(despues))}`;
 
 /** Lo que está en alerta y no tiene un número propio. Con dos o más dice cuáles; qué dice cada uno, al abrir el tema. */
 const masDe = ({ mas }) => (mas.length ? html`<p class="tb-tema-mas${mas.length > 1 ? ' tb-mas-corto' : ''}">${mas.map(aparte)}</p>` : '');
@@ -118,12 +118,17 @@ const masDe = ({ mas }) => (mas.length ? html`<p class="tb-tema-mas${mas.length 
 /** Un dato que se lee en un renglón, sin cifra grande: «Alimentos: −25 % al mercado mayorista de Lima». También abre su lista. En una portátil van
  * de a dos, con lo breve; lo demás, en su ventana y al pasar por encima. */
 const enLinea = (ahora) => (x) => html`<button type="button" data-lista="${x.id}">${luzDe(x)}<strong>${x.linea}</strong><span class="tb-mas-texto">: <b>${x.grande}</b><span class="tb-entero"> ${x.hay ? `${x.corto || x.que.replace(/^alimentos que llegan /, '')} ` : ''}${x.extra}${deCuando(x, ahora)}</span><span class="tb-breve" aria-hidden="true">${x.hay ? ` ${x.breve}` : ''}</span></span></button>`;
+/** En la sala no caben la semana ni el año en cada número: van una vez. Con dos años distintos no se dice ninguno. */
+function deQueFecha(numeros) {
+  const anios = new Set(numeros.filter((x) => x.fallecidos?.hora).map((x) => x.fallecidos.anio.replace(/^por neumonía /, '')));
+  return numeros.some((x) => x.deSemana) ? html`<p class="tb-solo-sala tb-cuando">Casos de la última semana${anios.size === 1 ? `; muertes ${[...anios][0]}` : ''}</p>` : '';
+}
 const renglones = (l, ahora) => (l.length ? html`<p class="tb-tema-mas tb-en-linea">${l.map(enLinea(ahora))}</p>` : '');
 /** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. */
 export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '' } = {}) => {
   const grandes = t.numeros.filter((x) => !x.linea);
   return html`<li class="tb-tema" data-nivel="${t.color.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${etiqueta(t, ahora)}</div>
-  ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : html`<div class="tb-nums ${anchoDe(grandes)}${grandes.length > 3 ? ' tb-nums-4' : ''}">${grandes.map((x) => conSubfila(x, ahora, filas, puesto))}</div>`}${renglones(t.numeros.filter((x) => x.linea), ahora)}${masDe(t)}${rojosAparte(t)}</li>`;
+  ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : html`<div class="tb-nums ${anchoDe(grandes)}${grandes.length > 3 ? ' tb-nums-4' : ''}">${grandes.map((x) => conSubfila(x, ahora, filas, puesto))}</div>`}${deQueFecha(grandes)}<div class="tb-renglones">${renglones(t.numeros.filter((x) => x.linea), ahora)}${masDe(t)}</div>${rojosAparte(t)}</li>`;
 };
 
 // --- El mapa y su lista ------------------------------------------------------------------------------------------------------
@@ -167,7 +172,7 @@ const enZona = (capa) => ({ nombre, peor, faltan }) => html`<li>${peor ? html`<b
 const zonas = (capa) => (capa.id === 'coinciden' && !capa.falta ? html`<div class="tb-zonas"><h3>Por zona <small>el más alto</small></h3><ol class="tb-lugares">${porZona(capa).map(enZona(capa))}</ol></div>` : '');
 function listaPais(m, caben) {
   const todos = ranking(m.capa), sinLeer = enNinguno(m.capa), quedan = todos.length - caben;
-  return html`<h3>${m.capa.id === 'coinciden' ? html`Lo más crítico <small>de 15</small>` : 'Dónde está peor'}</h3>${todos.length ? html`<ol class="tb-lugares">${todos.slice(0, caben).map(lugarDepto(m.capa, sinLeer))}</ol>${sinLeer.length ? html`<p class="tb-falta">Sin dato en todo el país: ${sinLeer.map((t) => CORTO[t]).join(', ')}</p>` : ''}` : html`<p class="tb-vacio">${m.capa.falta ? 'Sin dato' : 'Ningún departamento con alerta'}</p>`}${zonas(m.capa)}
+  return html`<h3>${m.capa.id === 'coinciden' ? html`Lo más crítico${m.capa.maximo ? html` <small>de ${m.capa.maximo}</small>` : ''}` : 'Dónde está peor'}</h3>${todos.length ? html`<ol class="tb-lugares">${todos.slice(0, caben).map(lugarDepto(m.capa, sinLeer))}</ol>${sinLeer.length ? html`<p class="tb-falta">Sin dato en todo el país: ${sinLeer.map((t) => CORTO[t]).join(', ')}</p>` : ''}` : html`<p class="tb-vacio">${m.capa.falta ? 'Sin dato' : 'Ningún departamento con alerta'}</p>`}${zonas(m.capa)}
     <button type="button" class="tb-link" data-lugares>${quedan > 0 ? `Ver los ${fmtNumber(todos.length)} por tema` : 'Ver todos por tema'}</button>`;
 }
 function listaDepto(m) {
