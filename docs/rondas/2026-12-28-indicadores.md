@@ -53,3 +53,4 @@ Con las capturas que mandó el dueño a las 17:58 se corrigieron dos más:
 
 - **El mismo peligro salía dos veces en «Alertas».** «Lluvias» y «Lluvia», «Ríos e inundaciones» y «Ríos y embalses», «Huaicos» y «Quebradas»: el aviso del mapa y la fila de «Cómo amaneció». Ahora es una fila. Manda el nivel más alto, con la hora de quien lo dice, nombra los avisos oficiales y la ventana trae las dos lecturas. Con datos de ejemplo no se juntan. Prueba: «un peligro con avisos oficiales y tema propio es una sola fila…». «Alertas» queda además en orden de nivel.
 - **Un hueco al lado de «Desempeño».** «Riesgos» ocupa ahora toda su columna. Prueba: `test_en_indicadores_desempeno_va_pegado_a_alertas`.
+- **Al unir con la limpieza de rótulos de main**, estas filas siguen su regla: ninguna repite «Fila de «Cómo amaneció»» ni «no aviso»; lo dice el título del panel.

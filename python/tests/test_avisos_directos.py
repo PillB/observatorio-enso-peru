@@ -353,6 +353,11 @@ def test_a_message_that_names_more_parts_of_a_region_is_not_a_repeat(said, fits)
 @pytest.mark.parametrize("said,label,fits", [
     ("sube de nivel amarillo a nivel rojo", "Rojo", False), ("baja de alerta roja a alerta naranja", "Naranja", True),
     ("del nivel rojo al naranja", "Naranja", True), ("aviso rojo", "Rojo", False), ("baja de nivel naranja a verde", "Verde", True),
+    # «El SENAMHI mantiene un aviso de nivel rojo para Tumbes» (canal, 4-12-2026) quedaba sin nivel.
+    ("aviso de nivel rojo", "Rojo", False), ("aviso de nivel naranja", "Naranja", True),
+    ("aviso nivel rojo", "Rojo", False), ("baja de aviso de nivel rojo a nivel naranja", "Naranja", True),
+    # El color al que pasa, sin «de … a …»: «el aviso amarillo sube a rojo» se leía amarillo.
+    ("el aviso de nivel rojo baja a nivel naranja", "Naranja", True), ("el aviso amarillo sube a rojo", "Rojo", False),
 ])
 def test_a_message_that_changes_the_color_counts_the_new_one(said, label, fits):
     """«Baja de alerta roja a alerta naranja» se leía rojo: salía una segunda entrada, roja, del mismo aviso naranja."""
@@ -595,8 +600,9 @@ def test_news_without_entries_still_publishes_senamhis_warnings():
 def _report(k: int, now: datetime = NOW) -> dict:
     """Un reporte de daños del COEN, posterior a todo lo demás (sintético: solo importa su fecha y que ya ocurrió)."""
     at = (now - timedelta(minutes=k)).isoformat()
+    lima = (now - timedelta(minutes=k, hours=5)).strftime("%d/%m/%Y a las %H:%M")
     return {"id": f"r{k}", "feed": "indeci-coen", "title": f"Lluvias intensas afectan viviendas en el distrito {k}",
-            "summary": "", "link": f"https://portal.indeci.gob.pe/r/{k}", "published": at, "first_seen": at, "hazards": ["lluvias"]}
+            "summary": f"Ocurrió el {lima} h.", "link": f"https://portal.indeci.gob.pe/r/{k}", "published": at, "first_seen": at, "hazards": ["lluvias"]}
 
 
 @pytest.mark.parametrize("now,phase,at_least", [
@@ -611,11 +617,48 @@ def test_newer_damage_reports_never_push_out_a_warning_in_force(now, phase, at_l
     assert len(live[0]) >= at_least and live[1] == live[0]
 
 
+def test_newer_damage_reports_never_push_out_a_forecast_that_awaits_the_next():
+    """El de quebradas terminó el 24 a las 12:00 de Lima y a las 22:58 no había otro: el Boletín debe saberlo (``boletin.lapsed``)."""
+    ended = [{r["id"] for r in SF.alerts(items, NOW, None) if r["source"] == "news-senamhi-quebradas"}
+             for items in (_history(), [_report(k) for k in range(200)] + _history())]
+    assert len(ended[0]) >= 3 and ended[1] == ended[0]
+
+
 def test_the_limit_still_holds_for_what_is_over_and_keeps_the_newest():
-    rows = SF.alerts([_report(k) for k in range(200)] + _history(), NOW, None)
-    assert len(rows) == SF.ALERTS_MAX
-    over = [r["id"] for r in rows if r["phaseAtPublication"] == "ocurrido"]
-    assert over == [f"alert-r{k}" for k in range(len(over))]
+    old = NOW - timedelta(hours=SF.REPORT_HOURS, minutes=1)
+    rows = SF.alerts([_report(k, old) for k in range(200)], NOW, None)
+    assert [r["id"] for r in rows] == [f"alert-r{k}" for k in range(SF.ALERTS_MAX)]
+
+
+def test_the_boletin_counts_every_damage_report_of_the_last_hours_and_not_the_ones_that_fit():
+    """Con 203 reportes en 72 horas el Boletín decía 60, y las cuentas por departamento salían de esos 60."""
+    at = [("20", "Piura"), ("13", "La Libertad")]
+    crowd = [{**_report(20 * k), "geo": {"places": [{"code": at[k % 2][0], "level": "departamento", "name": at[k % 2][1], "confidence": 1}]}}
+             for k in range(203)]  # uno cada 20 minutos: 68 horas
+    doc = B.build({"groups": [{"id": "alertas", "items": SF.alerts(crowd + _history(), NOW, None)}]}, {}, None, NOW)
+    said = {s["code"]: s["reports"] for s in doc["segments"]}
+    own = [r for r in doc["reports"] if "/r/" in r["url"]]
+    assert {r["fact"] for r in own} == {"reciente"}
+    assert doc["counts"]["reportes72h"] + doc["counts"]["reportesOtros"] == len(doc["reports"])
+    assert said["20"] >= 102 and said["13"] >= 101
+
+
+def test_every_hazard_and_place_of_a_report_is_published():
+    """Se publicaban tres: quien filtraba por el cuarto peligro no veía el reporte, y nada decía que faltaba."""
+    hazards = ["lluvias", "huaico", "inundacion", "viento", "calor"]
+    places = [{"code": c, "level": "departamento", "name": n} for c, n in (("02", "Áncash"), ("13", "La Libertad"), ("15", "Lima"), ("20", "Piura"))]
+    [row] = SF.alerts([{**_report(1), "hazards": ["enso", *hazards, "emergencia"], "places": places}], NOW, None)
+    assert row["hazards"] == hazards and row["where"] == ["Áncash", "La Libertad", "Lima", "Piura"]
+
+
+def test_the_aftershocks_do_not_push_out_the_quake_that_caused_them():
+    def quake(k, mag, hours):
+        at = (NOW - timedelta(hours=hours)).isoformat()
+        return {"id": f"q{k}", "feed": "usgs-sismos", "title": f"Sismo de magnitud {mag} a 40 km al SO de Camaná, Perú", "summary": "",
+                "link": f"https://earthquake.usgs.gov/{k}", "published": at, "first_seen": at, "hazards": ["sismo"]}
+    rows = SF.alerts([quake("mayor", "8.4", 120), quake("otro", "7.9", 121)] + [quake(k, "4.6", k) for k in range(100)], NOW, None)
+    ids = [r["id"] for r in rows]
+    assert len(ids) == SF.ALERTS_MAX and ids[-2:] == ["alert-q58", "alert-qmayor"]
 
 
 def test_the_limit_never_drops_warnings_even_if_they_alone_exceed_it():

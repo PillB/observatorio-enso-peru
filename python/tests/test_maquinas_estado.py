@@ -104,13 +104,31 @@ def test_choosing_a_map_view_from_the_panel_drops_the_link_view(site, browser):
         expect(pg.locator(".amap-views [data-vista='cuencas']")).to_have_attribute("aria-pressed", "true", timeout=20000)
         pg.locator("#ver-btn").click()
         dlg = pg.get_by_role("dialog", name="Versiones del sitio")
-        expect(dlg.locator(".ver-preview")).to_contain_text("enlace")
+        expect(dlg.locator(".ver-preview")).to_contain_text("Esta vista es la que dice la dirección de la página")
         dlg.get_by_role("button", name="Quedarme con esta").click()
         assert json.loads(pg.evaluate("localStorage.getItem('enso-vista-noticias')"))["v"] == "cuencas"
         # El enlace sigue diciendo la vista (ahora la elegida): sin ella, un enlace con filtros abre otra.
         assert "vista=cuencas" in pg.url
         expect(dlg.locator(".ver-preview")).to_have_count(0)
         assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+def test_the_panel_says_where_a_borrowed_version_comes_from(site, browser):
+    """La versión A–D del mapa se queda aunque la dirección ya no la diga (un filtro la quita): el panel no puede afirmar que es
+    la de la dirección."""
+    base, _ = site
+    # La suya, fija: se sortea en la primera visita, y si le tocaba la C no había nada prestado (fallaba 1 de cada 4 veces).
+    ctx, pg = _ctx(browser, script="localStorage.setItem('enso-mapa-version', JSON.stringify({v: 'A', chosen: false, at: '2000-01-01'}));")
+    try:
+        pg.goto(f"{base}#/noticias?version=C&vista=resumen")
+        expect(pg.locator("#amap-ver")).to_have_value("C", timeout=20000)
+        pg.locator(".amap-filters [data-f='nivel'][data-v='3']").click()
+        expect(pg).to_have_url(re.compile(r"#/noticias\?nivel=3&vista=resumen$"))
+        pg.locator("#ver-btn").click()
+        dlg = pg.get_by_role("dialog", name="Versiones del sitio")
+        expect(dlg.locator(".ver-preview")).to_contain_text("Esta vista viene de un enlace o del tutorial")
     finally:
         ctx.close()
 

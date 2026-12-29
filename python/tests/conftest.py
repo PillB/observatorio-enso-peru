@@ -42,6 +42,13 @@ def no_public_peru(monkeypatch):
     monkeypatch.setattr("enso.reach.PUBLIC_PERU_SUFFIXES", ())
 
 
+@pytest.fixture(autouse=True)
+def sin_token_de_github(monkeypatch):
+    """Con el token de quien corre las pruebas, el código le pregunta al repositorio de verdad: dos pruebas del recolector
+    fallaban así (25-12-2026), porque el boletín de ejemplo ya estaba publicado. La que lo necesita pone uno ficticio."""
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+
+
 def pytest_addoption(parser):
     parser.addoption("--site-dir", default=None, help="Carpeta del sitio construido (public/) para pruebas de navegador")
 
@@ -49,6 +56,7 @@ def pytest_addoption(parser):
 def pytest_configure(config):
     config.addinivalue_line("markers", "browser: recorridos de usuario en Chromium (requieren --site-dir)")
     config.addinivalue_line("markers", "proceso: documentos de trabajo del repositorio y cómo está escrito el código; corren en ci.yml y no frenan la publicación")
+    config.addinivalue_line("markers", "nucleo: decide si una edición se publica (test_nucleo.py); lo demás no frena los avisos nuevos")
 
 
 def history(prefix: str) -> list[Path]:
@@ -123,7 +131,9 @@ def browser_letras_anchas(playwright, tmp_path_factory):
                     "En CI la instala scripts/ci/browser-checks.sh; en otra máquina: apt-get install fonts-dejavu-core.")
     tmp = tmp_path_factory.mktemp("letras")
     conf = tmp / "fonts.conf"
+    # Con las reglas del sistema: sin ellas Chromium redondea el ancho de cada letra y un alto cambia hasta 31 px frente a GitHub.
     conf.write_text(f'<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>'
+                    f'<include ignore_missing="yes">/etc/fonts/conf.d</include>'
                     f"<dir>{carpeta}</dir><cachedir>{tmp / 'cache'}</cachedir></fontconfig>\n", encoding="utf-8")
     env = {**os.environ, "FONTCONFIG_FILE": str(conf)}
     exe = os.environ.get("PW_CHROMIUM")

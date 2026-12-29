@@ -6,6 +6,7 @@
 - El README enlaza cada docs/*.md.
 - Lo que dicen los documentos y el sitio sobre el ENFEN, el IMARPE y la DHN coincide con el código y el registro.
 - La guía de Cloudflare nombra cada vínculo o secreto que leen las Functions.
+- El procedimiento para volver a una publicación anterior nombra cada flujo que puede pedir otra.
 
 Revisión del 22 de octubre de 2026: ocho códigos nuevos abrían issues sin decir qué hacer, tres documentos no
 tenían enlace desde el README y el catálogo daba al IMARPE por inalcanzable.
@@ -133,6 +134,22 @@ def test_operaciones_lists_no_code_the_pipeline_no_longer_logs():
     logged = set(logged_codes(relevant_only=False))
     stale = sorted(d for d in documented() if "*" not in d and "<" not in d and not covered(d, logged))
     assert not stale, f"filas de docs/operaciones.md con códigos que el código ya no registra: {stale}"
+
+
+def _askers() -> set[str]:
+    """Los flujos de GitHub cuyo guion pide correr otro flujo: ``{'tablero', 'watchdog'}``."""
+    scripts = {p.name for p in (ROOT / ".github" / "scripts").glob("*.cjs") if "createWorkflowDispatch" in p.read_text(encoding="utf-8")}
+    flows = {p.stem: p.read_text(encoding="utf-8") for p in (ROOT / ".github" / "workflows").glob("*.yml")}
+    return {name for name, text in flows.items() if "createWorkflowDispatch" in text or any(f"scripts/{s}" in text for s in scripts)}
+
+
+def test_going_back_names_every_workflow_that_can_publish_again():
+    """El 28 de diciembre de 2026 ``tablero`` empezó a pedir una publicación si falta el pronóstico del SENAMHI: al volver a
+    una publicación de otro día falta siempre, y habría publicado otra vez lo que se acababa de quitar."""
+    section = (DOCS / "operaciones.md").read_text(encoding="utf-8").split("## Volver a una publicación anterior", 1)[1].split("\n## ", 1)[0]
+    asks = _askers()
+    assert {"tablero", "watchdog"} <= asks, asks
+    assert not (missing := {f for f in asks if f"`{f}`" not in section}), missing
 
 
 def test_readme_links_every_doc():

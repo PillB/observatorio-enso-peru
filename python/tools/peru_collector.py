@@ -60,6 +60,7 @@ from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_
                               _communique_urls, merge_enfen_listings)
 # ``judge`` y ``detect`` son los de Actions, n8n y la revisión del equipo (``enso.reach``): un solo criterio.
 from enso.reach import Robots, classify, detect, get_checked, judge  # noqa: E402,F401
+from enso.red_publica import HIDDEN, only_public, public_hop  # noqa: E402
 
 LIMA = ZoneInfo("America/Lima")
 REPO = os.environ.get("ENSO_REPO", "PillB/observatorio-enso-peru")
@@ -102,7 +103,8 @@ REGISTRY_OLD_DAYS = 14
 #: 4: la página y el PDF de cada publicación reciente del COEN (``coen_documents``): desde el 21-12-2026 el portal del
 #: INDECI no responde fuera del Perú y sin ellos los avisos quedan sin departamentos, vigencia ni nivel (#217, #218).
 #: 5: las muertes por mes y departamento, contadas en este equipo sobre el archivo del SINADEF (``sinadef_totals``).
-COLLECTOR_CONTRACT = 5
+#: 6: lo mismo, pero leyendo de verdad ese archivo: un kit 5 lo baja entero y no lo sabe leer (``zip_corrido._peso``).
+COLLECTOR_CONTRACT = 6
 
 #: Publicaciones del COEN que se bajan por noche (dos pedidos cada una): las de sus dos feeds y las páginas anteriores,
 #: avisos primero, sin las que la copia publicada ya tiene. El COEN publica unas 40 al día (20 a 24-12-2026).
@@ -594,12 +596,6 @@ def _contador() -> str:
 CONTADOR = _contador()
 
 
-def _se_corto(r: httpx.Response) -> Iterator[bytes]:
-    """Va después de lo último que llegó: solo se llega aquí si al ZIP le falta una parte, y ``fetch`` lo pide otra vez."""
-    raise httpx.RemoteProtocolError("la descarga se cortó antes de terminar", request=r.request)
-    yield
-
-
 class _Contador:
     """El cliente de siempre, para el archivo del SINADEF: cuenta las muertes mientras baja (``hecho``) y devuelve solo el principio
     de la respuesta, que basta para saber si es un ZIP o una página de error. El archivo pesa 690 MB. ``timeout`` vale por lectura:
@@ -607,6 +603,7 @@ class _Contador:
 
     def __init__(self, client: httpx.Client, left: Callable[[], float], before: dict):
         self.client, self.left, self.before, self.hecho = client, left, before, {}
+        self.cola = b""  # lo último que llegó en este intento: un ZIP entero acaba con su cierre, de 22 bytes
 
     def _partes(self, r: httpx.Response) -> Iterator[bytes]:
         for parte in r.iter_raw():
@@ -615,18 +612,27 @@ class _Contador:
                 raise sinadef.NoSeCuenta(f"se acabó el plazo con {r.num_bytes_downloaded // 1_000_000} MB bajados")
             if r.num_bytes_downloaded > sinadef.MAX_BYTES:
                 raise sinadef.NoSeCuenta(f"la descarga pasa de {sinadef.MAX_BYTES // 1_000_000} MB")
+            self.cola = (self.cola + parte[-22:])[-22:]
             yield parte
+
+    def _se_acabo(self, r: httpx.Response) -> Iterator[bytes]:
+        """Va después de lo último que llegó: solo se llega aquí si el lector del ZIP pide más. Si llegó entero, no se supo leer, y
+        bajarlo otra vez daría lo mismo. Si no, se cortó, y ``fetch`` lo pide de nuevo."""
+        if self.cola.startswith(zip_corrido.VACIO):
+            raise sinadef.NoSeCuenta(f"llegaron sus {r.num_bytes_downloaded // 1_000_000} MB completos y no se supo leer el ZIP")
+        raise httpx.RemoteProtocolError("la descarga se cortó antes de terminar", request=r.request)
+        yield
 
     def get(self, url: str, headers: dict | None = None, **kw) -> httpx.Response:
         # Sin comprimir: descomprimido por ``httpx``, un pedazo chico puede volverse enorme antes de que se mire el plazo.
         with self.client.stream("GET", url, headers={**(headers or {}), "Accept-Encoding": "identity"}, **kw) as r:
-            self.hecho = {"status": r.status_code}
+            self.hecho, self.cola = {"status": r.status_code}, b""
             partes, inicio = self._partes(r), b""
             while len(inicio) < 65_536 and (parte := next(partes, b"")):
                 inicio += parte
             if r.status_code == 200 and detect(inicio) == "zip":
                 self.hecho["last_modified"] = r.headers.get("last-modified", "")
-                self.hecho.update(self._igual() or self._cuenta(chain([inicio], partes, _se_corto(r))))
+                self.hecho.update(self._igual() or self._cuenta(chain([inicio], partes, self._se_acabo(r))))
                 inicio = inicio[:4]  # la firma: lo demás ya son líneas de personas
             suyas = [(k, v) for k, v in r.headers.raw if k.lower() not in (b"content-encoding", b"content-length",
                                                                           b"transfer-encoding")]
@@ -706,6 +712,17 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _elapsed(cls: str, started: float) -> float:
+    """Lo que tardó un pedido fallido. De un nombre sin dirección no se dice: uno de la red local falla antes que uno que no existe."""
+    return 0.0 if cls == "dns" else round(time.monotonic() - started, 1)
+
+
+def _stopped_at(url: str, hop: str, cls: str, why: str) -> dict:
+    """Lo que se publica de una redirección que no se siguió."""
+    shown = public_hop(url, hop, cls)
+    return {"hop": shown, "error": f"redirige a {shown} y no se pide: {why}"[:300]} if shown else {"error": HIDDEN}
+
+
 def fetch(client: httpx.Client | Session, url: str, expect: str | None = None, max_bytes: int = MAX_BYTES) -> dict:
     s = client if isinstance(client, Session) else Session(client, robots=False)
     started = time.monotonic()
@@ -729,7 +746,7 @@ def fetch(client: httpx.Client | Session, url: str, expect: str | None = None, m
             # antirobots en su lugar) equivale a «todo prohibido»: esta noche no se pide nada a
             # ese servidor. La clase del intento queda como medición desde el Perú.
             cls = s.robots.failure(url) or "connect"
-            return {**out, "elapsed_s": round(time.monotonic() - started, 1), "skipped": "robots-sin-respuesta",
+            return {**out, "elapsed_s": _elapsed(cls, started), "skipped": "robots-sin-respuesta",
                     "class": cls, "error": f"robots.txt sin respuesta ({cls}): no se pide nada a este servidor"}
     err = ""
     attempts = 1 if s.down[host] else 3
@@ -749,9 +766,8 @@ def fetch(client: httpx.Client | Session, url: str, expect: str | None = None, m
             # servidor cuyo robots.txt no responde, no se pide.
             cls = "robots" if verdict is False else (s.robots.failure(hop) or "connect")
             why = "robots.txt no lo permite" if verdict is False else f"su robots.txt no respondió ({cls})"
-            return {**out, "status": r.status_code, "elapsed_s": round(time.monotonic() - started, 1),
-                    "skipped": "robots" if verdict is False else "robots-sin-respuesta", "class": cls,
-                    "hop": hop, "error": f"redirige a {hop} y no se pide: {why}"[:300]}
+            return {**out, "status": r.status_code, "elapsed_s": _elapsed(cls, started),
+                    "skipped": "robots" if verdict is False else "robots-sin-respuesta", "class": cls, **_stopped_at(url, hop, cls, why)}
         body = r.content
         ct = r.headers.get("content-type", "")
         cls, detected, why = judge(r.status_code, body, ct, expect, headers=r.headers)
@@ -769,8 +785,8 @@ def fetch(client: httpx.Client | Session, url: str, expect: str | None = None, m
             out["error"] = why
         return out
     s.down[host] += 1
-    return {**out, "error": err, "class": classify(None, b"", err), "fetched_at": _now_iso(),
-            "elapsed_s": round(time.monotonic() - started, 1)}
+    cls = classify(None, b"", err)
+    return {**out, "error": err, "class": cls, "fetched_at": _now_iso(), "elapsed_s": _elapsed(cls, started)}
 
 
 def feature_counts(body: bytes) -> dict:
@@ -1068,7 +1084,7 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
             budget = float(os.environ.get("ENSO_COLLECT_BUDGET_MIN") or COLLECT_BUDGET_MIN)
         except ValueError:
             budget = COLLECT_BUDGET_MIN
-    with httpx.Client(timeout=40.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()) as client:
+    with only_public(httpx.Client(timeout=40.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context())) as client:
         session = Session(client, budget * 60)
         results: dict[str, list[dict]] = {}
         seen: set[str] = set()
@@ -1399,7 +1415,7 @@ def probe() -> int:
     print(describe_registry(info), flush=True)
     groups, _ = plan(registry)
     meta = url_info(registry)
-    with httpx.Client(timeout=25.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()) as client:
+    with only_public(httpx.Client(timeout=25.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context())) as client:
         session = Session(client)
         ok = 0
         for group, urls in groups.items():

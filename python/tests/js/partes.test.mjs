@@ -55,6 +55,7 @@ describe('archivos en partes servidos en su URL de siempre', () => {
     assert.equal(r.status, 200);
     assert.equal(r.headers.get('Content-Type'), 'application/x-ndjson; charset=utf-8');
     assert.equal(r.headers.get('X-Partes'), '3');
+    assert.equal(r.headers.get('X-Robots-Tag'), 'noindex'); // _headers no alcanza a lo que arma una función
     assert.equal(await r.text(), parts.join(''));
   });
 

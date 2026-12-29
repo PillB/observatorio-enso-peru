@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 np = pytest.importorskip("numpy")
+pytest.importorskip("cv2")
 pytest.importorskip("sklearn")
 
 from enso.tormentas import ambiente, malla, modelo, rasgos  # noqa: E402

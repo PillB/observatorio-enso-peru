@@ -48,7 +48,7 @@ Authorization: Bearer <TABLERO_INGESTA_TOKEN>
 X-Tablero-Sha256: <sha256 en hexadecimal del cuerpo, byte por byte>
 ```
 
-El cuerpo es el documento, de 1 MB como máximo, guardado tal cual. `demo` dice solo si los datos de ese
+El cuerpo es el documento, de 1,5 MB como máximo, guardado tal cual. `demo` dice solo si los datos de ese
 documento son inventados: en modo `demo` entran los dos y se lee el más nuevo; en modo `real`, un ejemplo se rechaza (409). También se rechaza
 si `generadoEn` no es más nuevo que el último (409), si está más de 2 minutos en el futuro (un reloj adelantado frenaría a
 los siguientes) o si le falta la forma mínima (400): `fuentes` e `indicadores`, o `corridas`, con algo adentro, estados

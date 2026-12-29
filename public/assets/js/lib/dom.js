@@ -49,6 +49,7 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 /** La pestaña de una dirección: «#/memoria?area=20» → «memoria», «#/» y «» → «». */
 export const routeOf = (hash) => String(hash || '').replace(/^#\/?/, '').split('?')[0];
 
+let CURRENT = null; // el último que creó routeOwner
 /**
  * El dueño de la dirección de una vista pintada (E26). Se crea cuando la vista se pinta y recuerda la dirección que
  * vio; la vista solo la reescribe (sus filtros) mientras la dirección siga siendo esa, o la que ella misma escribió.
@@ -62,7 +63,7 @@ export const routeOf = (hash) => String(hash || '').replace(/^#\/?/, '').split('
 export function routeOwner(route, loc = location, hist = history) {
   let seen = loc.hash;
   const owns = () => routeOf(loc.hash) === route && loc.hash === seen;
-  return {
+  return (CURRENT = {
     owns,
     /** Escribe «#/route?query» si la vista sigue siendo dueña. Devuelve si la dirección quedó así. */
     replace(query = '') {
@@ -75,8 +76,32 @@ export function routeOwner(route, loc = location, hist = history) {
       seen = loc.hash;
       return true;
     },
-  };
+    /** Escribe un solo filtro y deja los demás como están en la dirección. */
+    set(key, value) {
+      const q = new URLSearchParams(loc.hash.split('?')[1] || '');
+      q.set(key, value);
+      return this.replace(q);
+    },
+  });
 }
+
+/** Un paso más en el historial dentro de la misma pestaña, para que Atrás vuelva a lo anterior. No escribe si la dirección ya es
+ * de otra pestaña: es el mismo hueco de E26, y aquí lo abría una lista que abre su lugar un momento después de tocarla. Devuelve
+ * si la dirección quedó así. */
+export function pushRoute(route, query = '', loc = location, hist = history) {
+  if (routeOf(loc.hash) !== route) return false;
+  const h = `#/${route}${query ? `?${query}` : ''}`;
+  if (loc.hash === h) return true;
+  try { hist.pushState(null, '', h); } catch { loc.hash = h; } // sin historial (un marco): la dirección de siempre
+  return true;
+}
+
+/**
+ * Anota en la dirección un filtro de una parte de la vista pintada (el mapa de Noticias: qué vista muestra). Lo escribe el
+ * dueño de esa vista: con uno propio, la página vería una dirección que no escribió y dejaría de anotar los demás filtros.
+ * ``el``: la parte; si ya no está en la página, la dirección es de otra (E25). Devuelve si quedó anotado.
+ */
+export const noteInRoute = (el, key, value) => Boolean(el.isConnected && CURRENT?.set(key, value));
 
 // Dónde estaba el puntero en el evento anterior y en el último (ver ``pointerMoved``). Lo anota un oyente en captura
 // sobre el documento, que corre antes que el de cualquier mapa.

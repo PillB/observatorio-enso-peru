@@ -1,8 +1,8 @@
-// lib/dom.js: routeOf y routeOwner (E26). Se corre con `node --test` (la lanza tests/test_direccion_pestanas.py).
+// lib/dom.js: routeOf, routeOwner (E26) y noteInRoute. Se corre con `node --test` (la lanza tests/test_direccion_pestanas.py).
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { routeOf, routeOwner } from '../../../public/assets/js/lib/dom.js';
+import { noteInRoute, pushRoute, routeOf, routeOwner } from '../../../public/assets/js/lib/dom.js';
 
 // Una dirección y un historial de mentira: replaceState cambia la dirección como en el navegador.
 const fake = (hash) => {
@@ -64,4 +64,45 @@ it('sin historial disponible, dice que no escribió', () => {
   const loc = { hash: '#/boletin?dep=20' };
   const hist = { replaceState: () => { throw new Error('SecurityError'); } };
   assert.equal(routeOwner('boletin', loc, hist).replace('dep=15'), false);
+});
+
+it('un paso nuevo en el historial solo se escribe en la pestaña de quien lo pide', () => {
+  const pasos = (hash, falla = false) => {
+    const loc = { hash }, calls = [];
+    return { loc, calls, hist: { pushState: (_s, _t, h) => { if (falla) throw new Error('sin historial'); calls.push(h); loc.hash = h; } } };
+  };
+  const zona = pasos('#/zona?area=20');
+  assert.equal(pushRoute('zona', 'area=2001', zona.loc, zona.hist), true);
+  assert.equal(pushRoute('zona', 'area=2001', zona.loc, zona.hist), true); // ya está: no agrega otro
+  assert.equal(pushRoute('zona', '', zona.loc, zona.hist), true);
+  assert.deepEqual(zona.calls, ['#/zona?area=2001', '#/zona']);
+  // La persona cambió la lista de Mi zona y enseguida tocó otra pestaña: la lista abre su lugar cuando ya no debe.
+  const otra = pasos('#/boletin');
+  assert.equal(pushRoute('zona', 'area=2001', otra.loc, otra.hist), false);
+  assert.deepEqual([otra.calls, otra.loc.hash], [[], '#/boletin']);
+  const marco = pasos('#/zona', true);
+  assert.equal(pushRoute('zona', 'area=15', marco.loc, marco.hist), true);
+  assert.equal(marco.loc.hash, '#/zona?area=15');
+});
+
+const EN_PAGINA = { isConnected: true }, FUERA = { isConnected: false };
+
+it('una parte de la vista anota lo suyo, conserva los demás filtros, y la página sigue siendo dueña', () => {
+  const { loc, hist, calls } = fake('#/noticias?tab=mundo&dep=20&vista=otra');
+  const page = routeOwner('noticias', loc, hist);
+  assert.equal(noteInRoute(EN_PAGINA, 'vista', 'resumen'), true);
+  assert.deepEqual(calls, ['#/noticias?tab=mundo&dep=20&vista=resumen']);
+  assert.equal(page.replace('tab=peru&vista=resumen'), true);
+  assert.equal(loc.hash, '#/noticias?tab=peru&vista=resumen');
+});
+
+it('no anota si la persona ya siguió otro enlace, ni si esa parte ya no está en la página', () => {
+  const { loc, hist, calls } = fake('#/noticias');
+  routeOwner('noticias', loc, hist);
+  loc.hash = '#/noticias?tab=peru'; // el hashchange aún no corrió
+  assert.equal(noteInRoute(EN_PAGINA, 'vista', 'cuencas'), false);
+  const otra = fake('#/memoria?area=20');
+  routeOwner('memoria', otra.loc, otra.hist);
+  assert.equal(noteInRoute(FUERA, 'vista', 'cuencas'), false);
+  assert.deepEqual([...calls, ...otra.calls], []);
 });

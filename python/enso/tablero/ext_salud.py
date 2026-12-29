@@ -4,6 +4,8 @@ Tres reglas que la fuente obliga a cuidar:
 
 * La última semana que publica la sala siempre está incompleta: el 23 de diciembre de 2026 la 50 iba en 15 540 casos y la
   49 en 20 849, porque los casos se notifican tarde. El cambio semanal compara las dos anteriores, ya cerradas.
+* Hay dos salas: la diaria (``ext_diaria``) va varios días por delante y la semanal queda de respaldo y pone la población. Se usa
+  entera la del corte más nuevo: no se mezclan dos cortes en una misma cuenta.
 * Un departamento sin fila, o una semana sin valor, es un hueco: nunca cero casos.
 * De 1 a 4 personas no se da el número (regla del tablero para todo dato de personas, aunque la sala sí lo publique).
 """
@@ -12,10 +14,13 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from itertools import accumulate
 from typing import Callable, Optional
 
-from .ext_base import (LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, departamentos,
+from . import ext_diaria
+from .ext_base import (LIMA, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, departamentos,
                        horas, hueco, indicador, numero)
 from .ext_cdc import PAGINA, nombre_limpio
 
@@ -107,6 +112,10 @@ def previa(anio: int, semana: int) -> tuple[int, int]:
     return se_de(fechas_se(anio, semana)[0] - UN_DIA)
 
 
+def siguiente(anio: int, semana: int) -> tuple[int, int]:
+    return se_de(fechas_se(anio, semana)[1] + UN_DIA)
+
+
 def cambio(antes: Optional[float], ahora: Optional[float]) -> tuple[Optional[int], Optional[str]]:
     """(cambio en %, por qué no hay). Con pocos casos, un porcentaje dice más de la suerte que del brote."""
     if antes is None or ahora is None:
@@ -124,53 +133,99 @@ def _dia(d: date) -> str:
     return f"{d.day:02d}/{d.month:02d}"
 
 
+def cerrada(corte: date) -> tuple[int, int]:
+    """La última semana que ya tuvo siete días para completarse. Antes, faltan muchos casos por llegar (``den_lista.COMPLETA``)."""
+    dia = corte - 7 * UN_DIA
+    anio, semana = se_de(dia)
+    return (anio, semana) if fechas_se(anio, semana)[1] == dia else previa(anio, semana)
+
+
 class _Boletin:
-    """Los indicadores de una edición de la sala: todos llevan su fecha de corte y dicen su semana."""
+    """Los indicadores de una edición: todos llevan su fecha de corte y dicen su semana."""
 
-    def __init__(self, dia: date, anio: int, semana: int, ahora: datetime):
-        self.hasta = datetime.combine(dia, time(23, 59, 59), LIMA).astimezone(UTC)
-        self.cerrada = previa(anio, semana)
+    def __init__(self, fuente: Fuente, que: str, corte: date, hasta: datetime, periodo: str, atrasado: Optional[str]):
+        self.fuente, self.que, self.hasta, self.periodo, self.atrasado = fuente, que, hasta, periodo, atrasado
+        self.cerrada = cerrada(corte)
         self.anterior = previa(*self.cerrada)
-        self.hasta_se = f"{anio}, hasta la SE {semana}"
-        tarde = horas(ahora, self.hasta) > DENGUE.max_horas
-        self.atrasado = f"La sala llega hasta el {_dia(dia)}: falta la edición de la última semana" if tarde else None
 
-    def dato(self, id_: str, nombre: str, unidad: str, donde: dict, valor, motivo: Optional[str] = None, **mas) -> dict:
+    def dato(self, id_: str, nombre: str, unidad: str, codigo: str, valor, motivo: Optional[str] = None, **mas) -> dict:
         if valor is None:
-            return hueco(id_, "salud", nombre, unidad, DENGUE, donde, motivo)
-        return indicador(id_, "salud", nombre, unidad, DENGUE, donde, valor, self.hasta, atrasado=self.atrasado, **mas)
+            return hueco(id_, "salud", nombre, unidad, self.fuente, ambito(codigo), motivo)
+        return indicador(id_, "salud", nombre, unidad, self.fuente, ambito(codigo), valor, self.hasta, atrasado=self.atrasado, **mas)
 
-    def personas(self, id_: str, nombre: str, donde: dict, n: float, **mas) -> dict:
+    def personas(self, id_: str, nombre: str, codigo: str, n: float, **mas) -> dict:
         if 0 < n < 5:
-            return self.dato(id_, nombre, "personas", donde, None, "Menos de 5 personas: no se da el número")
-        return self.dato(id_, nombre, "personas", donde, n, **mas)
+            return self.dato(id_, nombre, "personas", codigo, None, "Menos de 5 personas: no se da el número")
+        return self.dato(id_, nombre, "personas", codigo, n, **mas)
 
-    def totales(self, codigo: str, donde: dict, fila: dict) -> list[dict]:
+    def totales(self, codigo: str, fila: dict) -> list[dict]:
         """Casos sobre la población (de ahí sale la incidencia de cada departamento) y muertes."""
-        return [self.personas(f"dengue-casos:{codigo}", f"Casos de dengue de {self.hasta_se}", donde, fila["casos"],
+        return [self.personas(f"{self.que}-casos:{codigo}", f"Casos de {self.que} de {self.periodo}", codigo, fila["casos"],
                               denominador=fila["poblacion"]),
-                self.personas(f"dengue-muertes:{codigo}", f"Muertes por dengue de {self.hasta_se}, con las que se investigan",
-                              donde, fila["muertes"])]
+                self.personas(f"{self.que}-muertes:{codigo}", f"Muertes por {self.que} de {self.periodo}, con las que se investigan",
+                              codigo, fila["muertes"])]
 
-    def incidencia(self, total: dict) -> dict:
-        return self.dato("dengue-incidencia:PE", f"Incidencia de dengue de {self.hasta_se}", "casos por 100 mil habitantes",
-                         dict(PERU), _tasa(total["casos"], total["poblacion"]))
+    def incidencia(self, total: dict) -> list[dict]:
+        if not total["poblacion"]:
+            return []
+        return [self.dato(f"{self.que}-incidencia:PE", f"Incidencia de {self.que} de {self.periodo}", "casos por 100 mil habitantes",
+                          "PE", _tasa(total["casos"], total["poblacion"]))]
 
-    def semana(self, codigo: str, donde: dict, anios: dict) -> list[dict]:
-        ultima, antes = casos_semana(anios, *self.cerrada), casos_semana(anios, *self.anterior)
+    def _de_la_semana(self) -> str:
         inicio, fin = fechas_se(*self.cerrada)
-        pct, motivo = cambio(antes, ultima)
-        nombre = f"Casos de dengue de la SE {self.cerrada[1]}, del {_dia(inicio)} al {_dia(fin)}"
-        if ultima is None or ultima < 0:
-            casos = self.dato(f"dengue-se:{codigo}", nombre, "personas", donde, None, motivo)
-        else:
-            casos = self.personas(f"dengue-se:{codigo}", nombre, donde, ultima)
-        return [casos, self.dato(f"dengue-cambio:{codigo}", f"Dengue: SE {self.cerrada[1]} frente a la SE {self.anterior[1]}",
-                                 "%", donde, pct, motivo)]
+        return f"de la SE {self.cerrada[1]}, del {_dia(inicio)} al {_dia(fin)}"
+
+    def semana(self, codigo: str, anios: dict, *, familia: str = "", nombre: str = "Casos de", que: str = "") -> dict:
+        """Lo de la última semana cerrada. ``familia`` y ``nombre``, para lo que no son casos."""
+        n = casos_semana(anios, *self.cerrada)
+        nombre = f"{nombre} {que or self.que} {self._de_la_semana()}"
+        id_ = f"{self.que}{familia}-se:{codigo}"
+        if n is None or n < 0:
+            return self.dato(id_, nombre, "personas", codigo, None, cambio(casos_semana(anios, *self.anterior), n)[1])
+        return self.personas(id_, nombre, codigo, n)
+
+    def avance(self, anios: dict) -> list[dict]:
+        """Lo que va de la semana que sigue a la cerrada: ya terminó, pero le faltan muchos casos por llegar. Solo del país, y no se compara."""
+        anio, semana = siguiente(*self.cerrada)
+        n = casos_semana(anios, anio, semana)
+        if n is None or n < 0:
+            return []
+        inicio, fin = fechas_se(anio, semana)
+        return [self.personas(f"{self.que}-avance:PE", f"Casos de {self.que} hasta ahora de la SE {semana}, del {_dia(inicio)} al {_dia(fin)}: puede subir",
+                              "PE", n)]
+
+    def cambio(self, codigo: str, anios: dict, *, id_: str = "", nombre: str = "") -> dict:
+        pct, motivo = cambio(casos_semana(anios, *self.anterior), casos_semana(anios, *self.cerrada))
+        return self.dato(f"{id_ or f'{self.que}-cambio'}:{codigo}",
+                         f"{nombre or self.que.capitalize()}: SE {self.cerrada[1]} frente a la SE {self.anterior[1]}", "%", codigo, pct, motivo)
+
+
+#: Con cuántos años terminados se busca la semana con más casos. En 2026: de 2023, el peor año de la serie, a 2025.
+ANIOS_PICO = 3
+
+
+def _semanas_de(anios: dict, anio: int) -> list[tuple[float, int, int]]:
+    """(casos, año, semana) de un año terminado. Una semana que falta o que salió negativa por una corrección no entra."""
+    casos = {s: casos_semana(anios, anio, s) for s in _acumulados(anios, anio)}
+    return [(n, anio, s) for s, n in casos.items() if n is not None and n >= 0]
+
+
+def pico(b: _Boletin, codigo: str, anios: dict, anio: int) -> dict:
+    """La semana con más casos de los años anteriores: con qué comparar la de ahora."""
+    primero, ultimo, id_ = anio - ANIOS_PICO, anio - 1, f"dengue-pico:{codigo}"
+    nombre = f"Casos de dengue de la semana con más casos entre {primero} y {ultimo}"
+    por_anio = [_semanas_de(anios, a) for a in range(primero, anio)]
+    if not all(por_anio):
+        return b.dato(id_, nombre, "personas", codigo, None, f"La sala no trajo la serie de {primero} a {ultimo}")
+    casos, de, semana = max(s for a in por_anio for s in a)
+    return b.personas(id_, f"{nombre}: la SE {semana} de {de}", codigo, casos)
 
 
 def _nacional(filas: dict[str, dict]) -> dict:
-    return {k: sum(f[k] for f in filas.values()) for k in ("casos", "poblacion", "muertes")}
+    """Los totales del país. Sin la población de todos no hay incidencia: saldría más alta de lo que es."""
+    poblacion = [f["poblacion"] for f in filas.values()]
+    return {"casos": sum(f["casos"] for f in filas.values()), "muertes": sum(f["muertes"] for f in filas.values()),
+            "poblacion": sum(poblacion) if all(poblacion) else None}
 
 
 def _series(crudas: dict) -> dict[str, dict]:
@@ -220,18 +275,111 @@ def _sala(ctx: Contexto) -> tuple[tuple[date, int, int], dict, list[tuple[str, s
         return (dia, *se_de(dia)), guardada["sala"], [("tablero-fuente-caida", f"se sigue con la edición anterior: {exc}")]
 
 
+#: Días hasta los que vale un corte de la sala diaria, que se actualiza de lunes a viernes: con feriados, pasan cinco.
+DIAS_DIARIA = 7
+
+
+def de_diaria(ctx: Contexto, fuente: Fuente, que: str, leida: ext_diaria.Diaria) -> _Boletin:
+    tarde = horas(ctx.ahora, leida.hasta) > DIAS_DIARIA * 24
+    return _Boletin(fuente, que, leida.corte, leida.hasta, f"{leida.corte.year}, hasta el {_dia(leida.corte)}",
+                    f"La sala diaria llega hasta el {_dia(leida.corte)}" if tarde else None)
+
+
+def sirve(leida: ext_diaria.Diaria) -> bool:
+    """La sala diaria solo trae el año en curso: en las primeras semanas de enero no están las dos que se comparan."""
+    anio, semana = cerrada(leida.corte)
+    return anio == leida.corte.year and 2 <= semana <= len(leida.pais("casos"))
+
+
+def series_de(leida: ext_diaria.Diaria, tabla: str) -> dict[str, dict]:
+    """Código → la serie acumulada del año, como la da la sala semanal."""
+    def acumula(valores):
+        return {str(leida.corte.year): [[n, a] for n, a in enumerate(accumulate(valores), 1)]}
+    return {"PE": acumula(leida.pais(tabla)), **{c: acumula(v) for c, v in leida.tablas[tabla].items()}}
+
+
+def suma(leida: ext_diaria.Diaria, tabla: str, codigo: str) -> int:
+    return sum(leida.pais(tabla) if codigo == "PE" else leida.tablas[tabla][codigo])
+
+
+def diaria_de(ctx: Contexto, enfermedad: str) -> tuple[Optional[ext_diaria.Diaria], list[tuple[str, str]]]:
+    try:
+        leida, dichos = ext_diaria.lee(ctx, enfermedad)
+    except FuenteCaida as exc:
+        return None, [("tablero-fuente-caida", f"sala diaria de {enfermedad}: {exc}")]
+    return (leida, dichos) if sirve(leida) else (None, dichos)
+
+
+@dataclass
+class _Edicion:
+    """Lo que hace falta para los indicadores de dengue, venga de la sala diaria o de la semanal."""
+    corte: date
+    boletin: _Boletin
+    filas: dict[str, dict]
+    series: dict[str, dict]
+    dichos: list
+    picos: list = field(default_factory=list)
+
+
+def _semanal(ctx: Contexto) -> _Edicion:
+    (dia, anio, semana), sala, dichos = _sala(ctx)
+    hasta = datetime.combine(dia, time(23, 59, 59), LIMA).astimezone(UTC)
+    tarde = f"La sala llega hasta el {_dia(dia)}: falta la edición de la última semana" if horas(ctx.ahora, hasta) > DENGUE.max_horas else None
+    boletin = _Boletin(DENGUE, "dengue", dia, hasta, f"{anio}, hasta la SE {semana}", tarde)
+    series = _series(campo(sala, "series"))
+    picos = [pico(boletin, c, series.get(c, {}), anio) for c in ("PE", *departamentos())]
+    return _Edicion(dia, boletin, _filas(campo(sala, "tabla")), series, dichos, picos)
+
+
+def _de_hoy(ctx: Contexto, leida: ext_diaria.Diaria, semanal: Optional[_Edicion]) -> _Edicion:
+    """La sala diaria no trae la población: es la de la semanal."""
+    poblacion = {c: f["poblacion"] for c, f in semanal.filas.items()} if semanal else {}
+    filas = {c: {"casos": sum(v), "muertes": sum(leida.tablas["muertes"][c]), "poblacion": poblacion.get(c)}
+             for c, v in leida.tablas["casos"].items()}
+    return _Edicion(leida.corte, de_diaria(ctx, DENGUE, "dengue", leida), filas, series_de(leida, "casos"), [])
+
+
+def confirmadas(boletin: _Boletin, leida: ext_diaria.Diaria) -> dict:
+    return boletin.personas(f"{boletin.que}-muertes-confirmadas:PE", f"Muertes confirmadas por {boletin.que} de {boletin.periodo}", "PE",
+                            leida.confirmadas, denominador=sum(leida.pais("muertes")))
+
+
+def hospital(boletin: _Boletin, leida: ext_diaria.Diaria, codigos: list[str]) -> list[dict]:
+    series = series_de(leida, "hospital")
+    return [*(boletin.semana(c, series[c], familia="-hospital", nombre="Hospitalizados por") for c in codigos),
+            boletin.cambio("PE", series["PE"], id_=f"{boletin.que}-hospital-cambio", nombre=f"Hospitalizados por {boletin.que}")]
+
+
+def _elige(ctx: Contexto, leida: Optional[ext_diaria.Diaria], dichos: list) -> _Edicion:
+    """La edición de corte más nuevo. Si una de las dos no responde, basta la otra."""
+    try:
+        semanal = _semanal(ctx)
+    except FuenteCaida as exc:
+        if not leida:
+            raise
+        semanal, dichos = None, [*dichos, ("tablero-fuente-caida", f"sala semanal de dengue: {exc}")]
+    if leida and (not semanal or leida.corte > semanal.corte):
+        elegida = _de_hoy(ctx, leida, semanal)
+    else:
+        elegida = semanal
+    elegida.picos = semanal.picos if semanal else []
+    elegida.dichos = [*(semanal.dichos if semanal else []), *dichos]
+    return elegida
+
+
 def dengue(ctx: Contexto) -> Lectura:
-    corte, sala, dichos = _sala(ctx)
-    boletin = _Boletin(*corte, ctx.ahora)
-    filas, series = _filas(campo(sala, "tabla")), _series(campo(sala, "series"))
-    total = _nacional(filas)
-    out = [boletin.incidencia(total), *boletin.totales("PE", dict(PERU), total),
-           *boletin.semana("PE", dict(PERU), series.get("PE", {}))]
-    for d in departamentos():
-        if d in filas:
-            out += boletin.totales(d, ambito(d), filas[d])
-        out += boletin.semana(d, ambito(d), series.get(d, {}))
-    return Lectura(out, boletin.hasta, (len(departamentos()), len(filas)), boletin.atrasado, dichos)
+    leida, dichos = diaria_de(ctx, "dengue")
+    e = _elige(ctx, leida, dichos)
+    b, total = e.boletin, _nacional(e.filas)
+    out = [*b.incidencia(total), *b.totales("PE", total), *b.avance(e.series.get("PE", {}))]
+    for c in ("PE", *departamentos()):
+        out += b.totales(c, e.filas[c]) if c in e.filas else []
+        out += [b.semana(c, e.series.get(c, {})), b.cambio(c, e.series.get(c, {}))]
+    out += e.picos
+    if leida:
+        diaria = de_diaria(ctx, DENGUE, "dengue", leida)
+        out += [confirmadas(diaria, leida), *hospital(diaria, leida, ["PE", *departamentos()])]
+    return Lectura(out, b.hasta, (len(departamentos()), len(e.filas)), b.atrasado, e.dichos)
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(DENGUE, dengue)]
