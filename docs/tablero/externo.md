@@ -19,7 +19,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 - **Un nivel fuera de su escala no se adivina.** Hay una sola tabla de traducción (`ext_base.RANGOS`): el SENAMHI publica
   tres escalas con números parecidos (avisos 1 a 4, SONICS 1 a 3, estaciones −1 a 3).
 - **Un bloqueo es un «no».** Un 403 o una página de verificación no se rodea: la fuente pasa a registro manual.
-- **De 1 a 4 personas no se da el número.**
+- **De 1 a 4 personas no se da el número**, y tampoco el que dejaría saberlo restando del total (`ext_ocultos.py`).
 - **Una fila que cuenta lugares dice cuántos hay en cada nivel.** Su color es el del peor, y su texto los reparte: «152 en nivel 4
   (rojo), 271 en nivel 3 (naranja), 315 en nivel 2 (amarillo)». Vale para los distritos en aviso de quebradas y las estaciones de río.
   La de quebradas dice además hasta cuándo rige: su capa solo trae el día en que empieza.
