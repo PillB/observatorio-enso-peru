@@ -35,7 +35,7 @@ export function desdeDonde(request) {
 }
 
 /** El lugar y el navegador se borran con la IP. */
-export const limpiezaDeIngresos = (db) => db.prepare(`UPDATE auditoria SET detail = NULL WHERE detail IS NOT NULL AND ${DE_INGRESO} AND at < ?`).bind(HACE());
+export const limpiezaDeIngresos = (db) => db.prepare(`UPDATE auditoria SET detail = NULL WHERE detail IS NOT NULL AND (${DE_INGRESO} OR event = 'clave-creada') AND at < ?`).bind(HACE());
 
 const lee = (detalle) => { try { return JSON.parse(detalle) || {}; } catch { return {}; } };
 

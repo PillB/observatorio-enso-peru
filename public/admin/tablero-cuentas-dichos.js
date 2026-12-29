@@ -39,9 +39,10 @@ function dichoCambio({ accion, antes, ahora, cambio = [] }) {
   return partes.join('. ');
 }
 
+const CON_LUGAR = /^(login|clave-creada)/;
 /** El detalle de una fila del registro, en una frase. */
 export function dichoDetalle({ evento, detalle, sobre }) {
   if (evento === 'cuenta' && detalle?.accion) return `${String(sobre).replace('cuenta:', '')}: ${dichoCambio(detalle)}.`;
-  if (evento.startsWith('login') && detalle?.equipo) return `${lugarDe(detalle)}. ${detalle.equipo}.`;
+  if (CON_LUGAR.test(evento) && detalle?.equipo) return `${lugarDe(detalle)}. ${detalle.equipo}.`;
   return sobre || (detalle?.que ? `${detalle.que}, ${veces(detalle.filas, 'fila', 'filas')}` : '');
 }

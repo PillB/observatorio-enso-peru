@@ -185,6 +185,9 @@ La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuent
 
 `admin` configura, pero no ve la salud del personal. La leen `personas`, `seguimiento` y toda cuenta con lo interno en «Cómo amaneció»,
 «Detalle» o «Indicadores». Al dar uno de esos permisos la consola lo avisa, la cuenta queda con la marca «Lee salud del personal» y el registro lo dice.
+Eso alcanza en `demo`. Con `TABLERO_MODO=real` haría falta que lo apruebe una segunda persona, y mientras eso no esté hecho el servidor no la da a nadie desde la consola: ni al
+crear, cambiar, alargar, reactivar o invitar, ni al abrir una invitación que quedó pendiente. Suspender, quitar o corregir un nombre siempre se puede. Antes de
+pasar a `real`, revisar con el filtro «Lee salud del personal» a quién se le dio en `demo`: esas cuentas la conservan. Las de `TABLERO_USERS` no cambian.
 
 ## Las cuentas
 
@@ -254,7 +257,7 @@ entrar, abrir una invitación o usar una sesión da 403 y dice cuál es la direc
 
 ### Quién entró, cuándo y desde dónde
 
-De cada ingreso, bueno o fallido, se guardan la hora, la IP, el país, la región y la ciudad que calcula Cloudflare, la red (por ejemplo, el
+De cada ingreso, bueno o fallido, y de cada contraseña creada, se guardan la hora, la IP, el país, la región y la ciudad que calcula Cloudflare, la red (por ejemplo, el
 operador) y el navegador con su sistema. Nada de eso le pide permisos ni pasos a quien entra, y no se usan huellas del equipo ni la ubicación del
 teléfono. «Ver ingresos» muestra, por cuenta, cuántas veces y en cuántos días distintos entró, y si entró desde un país donde no se la
 había visto en 30 días: sale en la lista, en «Por atender». Cada persona ve al entrar cuándo y desde dónde fue su ingreso anterior.

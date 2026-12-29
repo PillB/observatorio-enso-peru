@@ -15,7 +15,7 @@
 //   - Quitar el acceso cierra las sesiones abiertas (7.4.2). Un permiso menos vale desde la solicitud siguiente.
 
 import { fallasDeCuenta, IDS_PERMISOS, normaliza, USUARIO_RE } from '../../public/admin/tablero-accesos.js';
-import { delSecreto, esRescate, sinPermisoDeAdmin, situacion } from './tablero-cuentas.js';
+import { delSecreto, esRescate, saludCerrada, sinPermisoDeAdmin, situacion } from './tablero-cuentas.js';
 import { resumenDeIngresos, verIngresos } from './tablero-ingresos.js';
 import { nuevaInvitacion } from './tablero-invitaciones.js';
 import { celda } from './tablero-registros.js';
@@ -158,7 +158,7 @@ function antesDeCambiar({ env, session, body }) {
 /** Lo que impide esa acción sobre lo que hay, o null. */
 function impedimento(accion, antes, expectedRev) {
   if (accion === 'crear') {
-    return antes ? json({ error: 'Hay datos por corregir. No se guardó nada.', fallas: [{ campo: 'usuario', mensaje: 'Ese usuario ya existe o existió. Los usuarios no se repiten, para que el registro diga siempre de quién fue cada cambio.' }] }, 400) : null;
+    return antes ? json({ error: 'Hay datos por corregir. No se guardó nada.', fallas: [{ campo: 'usuario', mensaje: 'Ese usuario ya existe o existió, y no se repiten. Si lo acaba de crear y se cortó la red, la cuenta quedó hecha: búsquela en la lista y use «Nueva invitación».' }] }, 400) : null;
   }
   if (!antes) return fail(404, 'No existe esa cuenta.');
   return antes.rev === expectedRev ? null : fail(409, CAMBIO_OTRO);
@@ -188,11 +188,24 @@ function filaNueva(c, antes, hace) {
   return { ...base, creada_por: base.creada_por ?? quien, ...hace.fila, rev: base.rev + 1, cambiada_en: ahora, cambiada_por: quien, yaEnPanel: base.rev > 0 };
 }
 
+const SIN_SEGUNDA = 'Con datos reales, dar acceso a la salud del personal necesita la aprobación de una segunda persona, y esta consola todavía no la tiene. No se guardó nada. Quite ese permiso, o pida el acceso a quien maneja TABLERO_USERS en Cloudflare.';
+
+const masTarde = (vence, antes) => antes !== null && (vence === null || vence > antes);
+
+/** ¿El cambio le da a alguien la salud del personal? También darla por más tiempo, o a una cuenta que ya la tenía y no podía entrar.
+ * Quitarla, suspender o corregir un nombre siempre se puede. */
+function daSalud({ env, body: { accion } }, antes, f) {
+  if (!saludCerrada(env, f) || ['suspender', 'baja', 'revisar'].includes(accion)) return false;
+  const yaPodia = accion === 'cambiar' && situacion(antes) === 'activa' && saludCerrada(env, antes);
+  return !yaPodia || masTarde(f.vence, antes.vence);
+}
+
 async function aplicar(c, antes, nueva) {
   const { accion } = c.body;
   const hace = ACCIONES[accion](antes, nueva, c.session.username);
   if (hace.error) return fail(409, `${hace.error} No se guardó nada.`);
   const f = filaNueva(c, antes, hace);
+  if (daSalud(c, antes, f)) return fail(403, SIN_SEGUNDA);
   const invitacion = hace.invita ? await nuevaInvitacion(c.db, c.url, f) : null;
   try {
     await c.db.batch(sentencias(c, accion, antes, f, { ...hace, invitacion }));

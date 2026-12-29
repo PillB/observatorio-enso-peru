@@ -27,12 +27,13 @@ const cx = {
 };
 
 const DE_VERDAD = [h('strong', {}, 'Aquí se escribe lo real.'), ' Los hechos externos salen de fuentes públicas y se ven en el tablero. No ponga nada interno. Lo demás sigue en demostración.'];
+const CUENTAS = [h('strong', {}, 'Modo demostración.'), ' Son inventados los datos que se cargan. Las cuentas son de verdad: aquí van el nombre y el correo reales.'];
 const INVENTADO = [h('strong', {}, 'Modo demostración.'), ' Solo datos inventados: no escriba nada real.'];
 /** Qué se puede escribir en lo que está abierto: depende del tipo, no solo del modo. */
 function banda(tipo) {
   const inventado = tipo ? esInventado(cx, tipo) : cx.me.modo === 'demo';
   $('t-demo').hidden = cx.me.modo !== 'demo';
-  pon($('t-demo'), inventado ? INVENTADO : DE_VERDAD);
+  pon($('t-demo'), tipo === 'cuentas' ? CUENTAS : inventado ? INVENTADO : DE_VERDAD);
 }
 
 function di(texto) {

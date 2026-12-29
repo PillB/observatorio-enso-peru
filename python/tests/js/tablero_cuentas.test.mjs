@@ -584,6 +584,16 @@ describe('desde dónde se entra', () => {
     assert.ok(filas(env, "SELECT 1 AS si FROM auditoria WHERE event = 'login' AND username = 'jefa'").length >= 3);
   });
 
+  it('crear la contraseña anota desde dónde, y se borra al mes como los ingresos', async (t) => {
+    const { invitacion } = await (await accion(jefa, 'crear', 'nueva', 0, persona())).json();
+    await pedir(env, 'invitacion', { method: 'POST', cf: LIMA, headers: { 'User-Agent': CHROME }, body: { token: invitacion.enlace.split('#')[1], crear: true } });
+    const fila = () => filas(env, "SELECT ip, detail FROM auditoria WHERE event = 'clave-creada'")[0];
+    assert.match(fila().detail, /"ciudad":"Lima".*Chrome en Windows/);
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 31 * DIA });
+    await entrar(env, 'jefa');
+    assert.deepEqual(fila(), { ip: null, detail: null });
+  });
+
   it('sin lo que agrega Cloudflare, o con un país que no conoce, entra igual', async () => {
     assert.equal((await entraDe(undefined, '')).status, 200);
     assert.equal((await entraDe({ country: 'XX', city: 7 }, 'curl/8.5')).status, 200);
@@ -639,5 +649,52 @@ describe('la salud del personal', () => {
   it('de las plantillas, solo «Solo ver, todo» la abre: administrar no, y una cuenta nueva no empieza viéndola', () => {
     assert.deepEqual(PLANTILLAS.filter((p) => leeSalud(p.permisos)).map((p) => p.id), ['ver']);
     assert.equal(leeSalud(PLANTILLAS[0].permisos), false);
+  });
+
+  /** La base sigue siendo la misma: lo que cambia es el modo del sitio. */
+  const enReal = () => { env = { ...env, TABLERO_MODO: 'real' }; };
+  const SIN = { interno: false }, CON = { interno: true };
+
+  it('en demostración la da una sola persona; con datos reales, ninguna, ni al crear ni al cambiar', async () => {
+    assert.equal((await accion(jefa, 'crear', 'uno', 0, persona({ ...CON, correo: 'uno@prueba.example' }))).status, 201);
+    assert.equal((await accion(jefa, 'crear', 'dos', 0, persona({ ...SIN, correo: 'dos@prueba.example' }))).status, 201);
+    enReal();
+    const antes = filas(env, 'SELECT * FROM cuentas').length;
+    for (const [k, con] of [CON, { ...SIN, roles: ['personas'] }, { ...SIN, roles: ['seguimiento'] }].entries()) {
+      const r = await accion(jefa, 'crear', `tres${k}`, 0, persona({ ...con, correo: `tres${k}@prueba.example` }));
+      assert.equal(r.status, 403);
+      assert.match((await r.json()).error, /segunda persona.*No se guardó nada/);
+      assert.equal((await accion(jefa, 'cambiar', 'dos', 1, persona({ ...con, correo: 'dos@prueba.example' }))).status, 403);
+    }
+    assert.equal(filas(env, 'SELECT * FROM cuentas').length, antes);
+    assert.equal((await una('dos')).rev, 1);
+    assert.equal((await accion(jefa, 'crear', 'cuatro', 0, persona({ pantallas: ['viene'], ...CON, correo: 'cuatro@prueba.example' }))).status, 201, 'lo interno sin la salud, sí');
+  });
+
+  it('con datos reales tampoco se invita ni se reactiva a quien ya la tenía, ni sirve la invitación que quedó pendiente', async () => {
+    await alta('uno', CON);
+    const pendiente = (await (await accion(jefa, 'crear', 'dos', 0, persona({ ...CON, correo: 'dos@prueba.example' }))).json()).invitacion.enlace;
+    await accion(jefa, 'suspender', 'uno', 1);
+    enReal();
+    assert.equal((await accion(jefa, 'reactivar', 'uno', 2)).status, 403);
+    assert.equal((await accion(jefa, 'invitar', 'dos', 1)).status, 403);
+    for (const crear of [false, true]) assert.equal((await conToken(pendiente, crear)).status, 403);
+    assert.equal((await una('dos')).situacion, 'pendiente');
+    assert.equal((await accion(jefa, 'baja', 'uno', 2)).status, 200, 'quitar el acceso siempre se puede');
+  });
+
+  it('con datos reales, a quien ya la lee se le corrige el nombre, se le acorta o se le quita; no se le alarga', async () => {
+    const en = (dias) => hace(-24 * dias), con = { ...CON, correo: 'uno@prueba.example' };
+    await alta('uno', { ...con, vence: en(5) });
+    enReal();
+    assert.equal((await accion(jefa, 'cambiar', 'uno', 1, persona({ ...con, vence: en(9) }))).status, 403);
+    assert.equal((await accion(jefa, 'cambiar', 'uno', 1, persona({ ...con, vence: null }))).status, 403);
+    assert.equal((await accion(jefa, 'cambiar', 'uno', 1, persona({ ...con, nombre: 'Otro Nombre', vence: en(3) }))).status, 200);
+    assert.equal((await accion(jefa, 'cambiar', 'uno', 2, persona({ ...con, ...SIN, vence: null }))).status, 200);
+    env = { ...env, TABLERO_MODO: 'demo' };
+    const luego = { ...CON, correo: 'dos@prueba.example', vence: en(9) };
+    await alta('dos', { ...luego, desde: en(5) });
+    enReal();
+    assert.equal((await accion(jefa, 'cambiar', 'dos', 1, persona({ ...luego, desde: null }))).status, 403, 'adelantar un acceso que no empezó es darlo');
   });
 });
