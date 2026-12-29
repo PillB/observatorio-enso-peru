@@ -15,7 +15,7 @@ from enso.tablero.ext_base import PERU, Contexto, FuenteCaida, Lectura, desde_is
 FIXTURES = Path(__file__).parent / "fixtures" / "tablero" / "externo"
 FUENTES = {f.id: f for f, _ in externo.LECTORES}
 CONTINUAS = {"senamhi-avisos", "senamhi-umbrales", "senamhi-rios", "senamhi-embalses", "autodema-embalses", "senamhi-sonics-vias", "sunass-cortes",
-             "enfen", "titulares",
+             "enfen", "titulares", "declaraciones",
              # Se consultan en cada corrida: un día sin hechos nuevos no es un atraso. Si dejan de llegar lo dice su plazo.
              "minem-emergencias", "minem-emergencia", "contraloria-medicinas", "contraloria-faltantes", "defensoria-notas",
              "defensoria-protestas", "sunass-detalle", "mtc-tramos"}
@@ -80,6 +80,24 @@ def test_las_vias_tienen_dos_reportes_al_dia():
     assert atraso("mtc-vias", noche, "2026-12-28T13:00:00Z") is None and atraso("mtc-vias", manana, "2026-12-29T05:00:00Z") is None
     assert atraso("mtc-vias", noche, "2026-12-28T19:00:00Z").dice.endswith("debía estar el 28/12 a las 08:00")
     assert atraso("mtc-vias", manana, "2026-12-29T05:01:00Z").dice.endswith("debía estar el 29/12 a las 00:00")
+
+
+@pytest.mark.parametrize("id_", ["mtc-vias", "mtc-tramos"])
+def test_la_ficha_de_vias_no_dice_al_dia_si_ya_debia_haber_otro_reporte(id_):
+    """El del 27 en la noche seguía «Al día» a las 9 PM del 28. Sus cifras no se quitan: valen hasta las 36 horas."""
+    def lee(ahora):
+        hasta = desde_iso("2026-12-27T17:00:00Z")
+        fila = indicador(f"{'vias' if id_ == 'mtc-vias' else 'tramo'}:PE", "transporte", "x", "tramos", FUENTES[id_], PERU, 6, hasta)
+        ctx = Contexto(desde_iso(ahora), None, {})
+        f, [i], _ = externo.lee_fuente(FUENTES[id_], lambda _: Lectura([fila], hasta, None, "Reporte de la noche del 27/12"), ctx)
+        return f["estado"], f["detalle"], i["estado"], i["valor"]
+    assert lee("2026-12-28T15:59:00Z") == ("ok", "Reporte de la noche del 27/12", "vigente", 6)
+    assert lee("2026-12-28T16:00:00Z") == ("atrasado", "Reporte de la noche del 27/12. Ya debía haber otro reporte desde el 28/12 a las 08:00", "vigente", 6)
+
+
+def test_una_fuente_sin_dos_turnos_no_cambia():
+    hasta = desde_iso("2026-12-01T05:00:00Z")
+    assert ext_ritmo.sin_el_siguiente(FUENTES["inei-precios"], Lectura([], hasta), desde_iso("2026-12-28T20:00:00Z")) is None
 
 
 def test_nadie_esta_atrasado_antes_de_que_toque():

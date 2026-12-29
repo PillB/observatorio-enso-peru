@@ -101,7 +101,7 @@ RITMOS: dict[str, Ritmo] = {
     "defensoria-conflictos": Ritmo(30 * 24, _tras(62 * 24), "Sale cada mes, durante el mes siguiente"),
 }
 #: Las que no llegan directo de la institución: si faltan, lo primero es revisar lo nuestro.
-POR_NOSOTROS = {"defunciones": "nuestro equipo en el Perú", "titulares": "nuestro lector de noticias"}
+POR_NOSOTROS = {"defunciones": "nuestro equipo en el Perú", "titulares": "nuestro lector de noticias", "declaraciones": "nuestro lector de noticias"}
 
 
 # --- De quién es el atraso -----------------------------------------------------------------------------------------------
@@ -153,6 +153,15 @@ def explica(fuente: Fuente, lectura: Lectura, ahora: datetime) -> Optional[Atras
         return Atraso(causa, f"{frase}. {ritmo.cuando}; con los feriados, el siguiente se espera hasta el {_dia(debia)}", None)
     return Atraso(causa, f"{frase}. {ritmo.cuando}; el siguiente debía estar el {_dia(debia, ritmo.cada <= 24)}", debia,
                   max(MARGEN_MINIMO, ritmo.cada / 4))
+
+
+def sin_el_siguiente(fuente: Fuente, lectura: Lectura, ahora: datetime) -> Optional[str]:
+    """Las vías cambian de un turno a otro: si ya debía haber otro reporte, la fuente no está «Al día», aunque el suyo todavía valga. El
+    28 de diciembre de 2026 a las 9 de la noche decía «Al día» sobre el del 27, sin los cierres nuevos."""
+    if fuente.id not in ("mtc-vias", "mtc-tramos") or not lectura.datos_hasta:
+        return None
+    debia = _mtc(lectura.datos_hasta)
+    return f"Ya debía haber otro reporte desde el {_dia(debia, con_hora=True)}" if horas(ahora, debia) >= MARGEN_MINIMO else None
 
 
 # --- A quién se avisa ----------------------------------------------------------------------------------------------------

@@ -47,7 +47,7 @@ LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
     *ext_midagri.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_boletines.LECTORES, *ext_camas.LECTORES, *ext_salud.LECTORES,
     *ext_defunciones.LECTORES, *ext_coen.LECTORES, *ext_manual.LECTORES]
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
-EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta")
+EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta", "declaracion")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
 DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS, **ext_autodema.DIALOGOS, **ext_salas.DIALOGOS, **ext_diaria.DIALOGOS,
             **ext_camas.DIALOGOS}
@@ -79,7 +79,7 @@ def _ficha(f: Fuente, estado: str, ahora: datetime, lectura: Optional[Lectura], 
 
 def _estado_de(fuente: Fuente, indicadores: list[dict]) -> str:
     """Una fuente de hechos que se leyó bien y no trae ninguno está al día: no hubo protestas, no es una falla."""
-    if not indicadores and fuente.max_horas == HORAS_HECHO:
+    if not indicadores and (fuente.max_horas == HORAS_HECHO or fuente is ext_sitio.DICHOS):
         return "ok"
     vistos = {i["estado"] for i in indicadores}
     return "ok" if "vigente" in vistos else "atrasado" if "atrasado" in vistos else "sin_dato"
@@ -115,7 +115,10 @@ def _leida(fuente: Fuente, lectura: Lectura, ctx: Contexto) -> tuple[dict, list[
         if i["id"].split(":")[0] not in EVENTOS]
     estado, atraso = _estado_de(fuente, lectura.indicadores), ext_ritmo.explica(fuente, lectura, ctx.ahora)
     ctx.atrasos[fuente.id] = atraso
-    ficha = _ficha(fuente, estado, ctx.ahora, lectura, atraso.dice if atraso and estado == "atrasado" else lectura.detalle)
+    detalle, falta = atraso.dice if atraso and estado == "atrasado" else lectura.detalle, ext_ritmo.sin_el_siguiente(fuente, lectura, ctx.ahora)
+    if falta and estado == "ok":
+        estado, detalle = "atrasado", f"{detalle}. {falta}"
+    ficha = _ficha(fuente, estado, ctx.ahora, lectura, detalle)
     return ficha, lectura.indicadores, [_evento(fuente, c, m) for c, m in lectura.avisos]
 
 

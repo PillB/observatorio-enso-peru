@@ -2,6 +2,7 @@
 // valía y qué afecta. Un número que no se puede abrir no dice a quién llamar.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
+import { esDeclaracion } from './declaraciones.js';
 import { alDia, DIMENSIONES, fuentesAlDia, vencidos } from './modelo1.js';
 import { enCabecera } from './oficiales.js';
 import { chip, enlace, hora } from './piezas.js';
@@ -24,7 +25,7 @@ const porque = (f, externo, ahora) => (f.estado === 'ok' && f.datosHasta ? `Venc
 /** Las fuentes que lee el robot, las atrasadas primero, con los temas que alimentan. */
 export function estadoFuentes(externo, ahora) {
   const temas = new Map(DIMENSIONES);
-  const afecta = (id) => [...new Set(externo.indicadores.filter((i) => i.fuente === id).map((i) => temas.get(i.dimension)))];
+  const afecta = (id) => [...new Set(externo.indicadores.filter((i) => i.fuente === id && !esDeclaracion(i)).map((i) => temas.get(i.dimension)))];
   return externo.fuentes.filter((f) => f.clase !== 'manual').map((f) => ({ ...f, alDia: alDia(f, ahora), afecta: afecta(f.id) }))
     .map((f) => ({ ...f, porque: f.alDia ? '' : porque(f, externo, ahora) }))
     .sort((a, b) => a.alDia - b.alDia);
