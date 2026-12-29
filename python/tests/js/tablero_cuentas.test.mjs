@@ -590,6 +590,21 @@ describe('desde dónde se entra', () => {
     for (const e of await ingresos()) assert.deepEqual([e.pais, e.ciudad, e.equipo, e.nuevo], [null, null, 'Otro programa', []]);
   });
 
+  it('quien entró desde un solo país no lleva aviso, y la lista trae solo ingresos, no lo que miró', async () => {
+    await entraDe(LIMA, CHROME);
+    const login = await entraDe(LIMA, `${CHROME} Edg/143.0.0.0`);
+    await pedir(env, 'estado', { cookie: login.headers.get('Set-Cookie').match(new RegExp(`${COOKIE}=([^;]+)`))[1] });
+    assert.equal(filas(env, "SELECT 1 AS si FROM auditoria WHERE event = 'vio' AND username = 'lectura'").length > 0, true);
+    assert.deepEqual((await ingresos()).map((e) => [e.evento, e.equipo]), [['login', 'Edge en Windows'], ['login', 'Chrome en Windows']]);
+    assert.equal((await una('lectura')).paisNuevo, null);
+  });
+
+  it('un nombre de red larguísimo se corta, y sin decir de qué cuenta se pide el dato', async () => {
+    await entraDe({ ...LIMA, asOrganization: 'x'.repeat(5000) }, CHROME);
+    assert.equal((await ingresos())[0].red.length, 80);
+    assert.equal((await pedir(env, 'cuentas/ingresos', { cookie: jefa })).status, 400);
+  });
+
   it('solo lo ve quien administra', async () => {
     assert.equal((await pedir(env, 'cuentas/ingresos?usuario=jefa', { cookie: await entrar(env, 'lectura') })).status, 403);
   });
