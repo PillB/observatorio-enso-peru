@@ -78,6 +78,8 @@ def descarga(client: httpx.Client, carpeta: Path) -> None:
                 break
             (carpeta / f"{capa}-{inicio:06d}.json").write_bytes(r.content)
             inicio += len(hay)
+            if len(hay) < PAGINA:
+                break
             time.sleep(0.5)
         print(f"{capa}: {inicio}")
 
