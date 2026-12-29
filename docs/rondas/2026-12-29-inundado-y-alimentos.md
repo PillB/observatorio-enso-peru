@@ -7,7 +7,7 @@ tenían fuente diaria. Las casas sí la tienen (PR 414). La altura y las zonas s
 |---|---|---|
 | R0 | Fallas anteriores que toca: un hueco leído como calma, una cifra parcial publicada como total y un dato viejo con hora de hoy | `test_una_imagen_danada_no_da_un_numero_a_medias` |
 | R1 | Meta: decir cuánta tierra ve inundada el radar y a dónde va la comida, sin decir más de lo que miden. Roles: DOM, DSV, QRE y UXA | `test_dice_que_es_un_minimo_y_que_no_ve`, `test_no_se_dice_que_falte_comida_ni_que_sobre` |
-| R2 | 13 pasadas sin inundación y 7 de este evento, por distrito; el país comparado por departamento; notas de gob.pe leídas a mano desde el 25 de noviembre | `test_cada_distrito_da_lo_mismo_que_contado_aparte`, `test_elige_las_notas_que_una_persona_eligio` |
+| R2 | 13 pasadas sin inundación y 7 de este evento, por distrito; el país comparado por departamento; notas de gob.pe leídas a mano desde el 25 de noviembre | `test_cada_distrito_da_lo_mismo_que_contado_aparte`, `test_en_notas_que_no_se_usaron_para_ajustarla_ve_21_de_23` |
 | R3 | Rutas, abajo | Abajo |
 | R4 | Objeciones, abajo | Abajo |
 | R5 | `ext_inundado.py` y `ext_alimentos.py`; en la pantalla, con los ríos y con los alimentos, y una medida de cada una para elegir | `tablero-inundado.test.mjs` |
@@ -35,8 +35,11 @@ tenían fuente diaria. Las casas sí la tienen (PR 414). La altura y las zonas s
 6. Entraría en la fila de las víctimas y taparía a los fallecidos. Fixed: se muestra con los ríos.
 7. «Alimentos para los afectados» se leería como «ahí falta comida», o su ausencia como que no falta. Fixed: el detalle y la nota lo dicen. Trade-off T451.
 8. Un anuncio no es una entrega. Fixed: el nombre dice «entregados o anunciados» y cada lugar lleva el título y el enlace de su nota. Trade-off T452.
-9. La regla de las notas se ajustó con las mismas notas con que se midió. Gap: falta medirla con las de enero.
+9. La regla de las notas se ajustó con las mismas notas con que se midió (lo señaló la revisión del PR). Era grave: en notas nunca vistas encontró 20 de 44, y 7 de más. Fixed:
+   se reescribió con esas notas y se midió con otras 174, etiquetadas antes de pasarla; vio 21 de 23 y eligió 5 de más. La puntuación es de esa muestra, no una promesa.
 10. El mapa de «Personalizar» no pone un pin por lugar para estas dos medidas. Gap: los lugares están en «Detalle» y en «Indicadores».
+11. Una nota sobre dos departamentos perdía el que no nombraba un distrito. Fixed: `test_cada_departamento_del_titulo_queda_aunque_solo_uno_diga_su_distrito`.
+12. El lugar puede ser el de quien dona o el del almacén. Gap: visto dos veces en las notas de ajuste, sin medir.
 
 | N.º | Decisión | Lo que se paga |
 |---|---|---|

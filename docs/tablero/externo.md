@@ -239,8 +239,11 @@ nota sobre insumos para reparar equipos. Se ajustó con esas mismas notas y no s
 **Zonas sin comida.** Nadie las publica: ni el INDECI, ni el MIDIS, ni el Programa Mundial de Alimentos en abierto. Lo más cercano que se lee cada día
 es a dónde va la ayuda (`ext_alimentos`): los lugares que nombran las notas del PAE, el INDECI y el MIDIS sobre canastas, víveres, raciones o donaciones de
 alimentos para los afectados, en 30 días. **De un lugar que no figura no se sabe**: puede no necesitarla o no haberla recibido. Un anuncio cuenta igual que una entrega; el título de la nota lo dice.
-Se leyeron a mano las notas desde el 25 de noviembre, 29 de ellas sobre esa ayuda: la regla vio 28 y no eligió ninguna de más. La que falta es un discurso largo que no dice dónde.
-Se ajustó con esas mismas notas. El Decreto de Urgencia 022-2026 prevé 114 893 canastas para escolares de 13 distritos; las notas nombran 10 de ellos, y en Piura faltan tres por nombrar.
+La regla se midió con 174 notas de otras búsquedas y otros años que no se usaron para ajustarla, etiquetadas antes de pasarla: vio 21 de las 23 que hablan de esa ayuda y eligió 5 que no son.
+La primera versión, ajustada solo con las notas de diciembre, vio 20 de 44 en su primera medición aparte y eligió 7 de más; esas 44 pasaron a las de ajuste y se apartaron otras.
+En las notas del 25 de noviembre en adelante ve 29 de 30 y no elige ninguna de más; la que falta es un discurso largo que no dice dónde. Las etiquetas las puso una sola lectura.
+**El lugar no se midió así.** Al leer las notas de ajuste se vieron dos errores: el distrito de quien dona en vez del que recibe (Tarapoto por Picota) y el almacén de donde sale la ayuda (Callao por Tambogrande).
+El Decreto de Urgencia 022-2026 prevé 114 893 canastas para escolares de 13 distritos; las notas nombran 10 de ellos, y en Piura faltan tres por nombrar.
 
 **Precios.** El INEI no publica la canasta básica por departamento ni por provincia. Lo más cercano es el alza anual del índice de
 precios en 26 ciudades, y con ese nombre se muestra.

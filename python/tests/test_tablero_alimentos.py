@@ -1,5 +1,7 @@
 """Los lugares a donde va la ayuda en alimentos. Las respuestas son las cuatro búsquedas de gob.pe del 29 de diciembre de 2026, enteras."""
 
+import gzip
+import json
 from pathlib import Path
 
 import pytest
@@ -8,11 +10,12 @@ from enso.tablero import ext_alimentos
 from enso.tablero.ext_base import Contexto, FuenteCaida, ListaAtrasada, desde_iso, pedir_de
 from enso.tablero.ext_gobpe import entradas, identificador
 
-ARCHIVO = pedir_de(Path(__file__).parent / "fixtures" / "tablero" / "ayuda")
+CARPETA = Path(__file__).parent / "fixtures" / "tablero" / "ayuda"
+ARCHIVO = pedir_de(CARPETA)
 AHORA = "2026-12-29T15:00:00Z"
-#: Leídas enteras, una por una, antes de escribir la regla: las del 25 de noviembre en adelante que cuentan que hay alimentos para gente afectada.
+#: Leídas una por una: las del 25 de noviembre en adelante que cuentan que hay alimentos para gente afectada.
 SON = {"1492603", "1492141", "1492101", "1491807", "1491578", "1491349", "1491280", "1491001", "1490886", "1490098", "1490051", "1489590", "1489062", "1489058",
-       "1488445", "1488268", "1487730", "1487257", "1487239", "1487102", "1486918", "1486581", "1486517", "1485672", "1483278", "1483043", "1482182", "1482129", "1484404"}
+       "1488445", "1488268", "1487730", "1487257", "1487239", "1487102", "1486918", "1486581", "1486517", "1485672", "1483278", "1483043", "1482182", "1482129", "1484404", "1482731"}
 #: La que la regla no ve: un discurso de diez mil letras que nombra las canastas a la mitad, sin decir dónde.
 SE_ESCAPA = {"1484404"}
 
@@ -32,20 +35,56 @@ def notas() -> dict:
             for n in entradas(ctx, f"alimentos-{i}-{t}.xml", "", i) if n["hora"] >= desde_iso("2026-11-25T00:00:00Z")}
 
 
+def guardadas(archivo: str) -> dict:
+    """Notas de otras búsquedas y de otros años, con lo que dijo quien las leyó. Los nombres de personas que no son autoridades se quitaron."""
+    return json.loads(gzip.decompress((CARPETA / archivo).read_bytes()))
+
+
+def errores(notas: dict) -> tuple[set, set]:
+    """(las que la regla no ve, las que elige sin serlo)."""
+    elige = {c for c, n in notas.items() if ext_alimentos.lleva_alimentos(n["titulo"], n["texto"], n["enlace"].split("/")[4])}
+    son = {c for c, n in notas.items() if n["alimentosParaAfectados"]}
+    return son - elige, elige - son
+
+
 def test_elige_las_notas_que_una_persona_eligio():
-    todas = notas()
-    elige = {c for c, n in todas.items() if ext_alimentos.lleva_alimentos(n["titulo"], n["texto"])}
+    todas = {c: {**n, "alimentosParaAfectados": c in SON} for c, n in notas().items()}
     assert len(todas) > len(SON & set(todas)) + 10, "la prueba necesita también notas que no son"
-    assert elige == (SON - SE_ESCAPA) & set(todas)
+    assert errores(todas) == (SE_ESCAPA, set())
 
 
-@pytest.mark.parametrize("titulo, texto", [
-    ("Midis inicia entrega de kits de cocina a comedores en Piura", "Ante el fenómeno El Niño, entregó utensilios a los comedores."),
-    ("INDECI movilizó donaciones no alimentarias a Piura", "Botas y frazadas para las familias afectadas por la emergencia."),
-    ("PAE verifica los alimentos del servicio escolar 2027", "El desayuno escolar llegará a tiempo a las escuelas de Puno."),
+def test_en_notas_que_no_se_usaron_para_ajustarla_ve_21_de_23():
+    """Las etiquetas se escribieron antes de pasar la regla, y la regla no se cambió por lo que falló aquí. Cambiarla mirando estas notas obliga a
+    pasarlas a las de ajuste y a apartar otras."""
+    apartadas = guardadas("apartadas.json.gz")
+    assert sum(n["alimentosParaAfectados"] for n in apartadas.values()) == 23 and len(apartadas) == 174
+    assert not set(apartadas) & (set(guardadas("ajuste.json.gz")) | set(notas())), "una nota apartada no puede estar entre las de ajuste"
+    faltan, sobran = errores(apartadas)
+    assert faltan == {"734146", "1135517"}
+    assert sobran == {"573581", "728064", "899118", "1156351", "1459261"}
+
+
+def test_en_las_notas_de_ajuste_no_empeora():
+    faltan, sobran = errores(guardadas("ajuste.json.gz"))
+    assert faltan == {"565130", "1373024"}
+    assert sobran == {"1131725", "1145713", "1467407", "1468597", "302886", "840879", "1430368", "1430674", "1447544"}
+
+
+@pytest.mark.parametrize("institucion, titulo, texto", [
+    ("midis", "Midis inicia entrega de kits de cocina a comedores en Piura", "Ante el fenómeno El Niño, entregó utensilios a los comedores."),
+    ("indeci", "INDECI movilizó donaciones no alimentarias a Piura", "Botas y frazadas para las familias afectadas por la emergencia."),
+    ("pae", "PAE verifica los alimentos del servicio escolar 2027", "El desayuno escolar llegará a tiempo a las escuelas de Puno."),
 ])
-def test_lo_que_no_es_comida_para_afectados_no_cuenta(titulo, texto):
-    assert not ext_alimentos.lleva_alimentos(titulo, texto)
+def test_lo_que_no_es_comida_para_afectados_no_cuenta(institucion, titulo, texto):
+    assert not ext_alimentos.lleva_alimentos(titulo, texto, institucion)
+
+
+def test_la_misma_frase_cuenta_en_el_indeci_y_en_el_midis_solo_con_los_afectados_cerca():
+    titulo, texto = "Entregan víveres en Piura", "Hay lluvias en la región. El ministro saludó. Llegaron a las familias damnificadas."
+    assert ext_alimentos.lleva_alimentos(titulo, texto, "indeci")
+    assert not ext_alimentos.lleva_alimentos(titulo, texto, "midis")
+    assert ext_alimentos.lleva_alimentos(titulo, "Llegaron a las familias damnificadas.", "midis")
+    assert not ext_alimentos.lleva_alimentos("Entregan víveres en las escuelas de Piura", "Llegaron a las familias damnificadas.", "midis")
 
 
 def test_los_lugares_son_los_que_nombran_las_notas():
@@ -71,6 +110,12 @@ def test_no_se_dice_que_falte_comida_ni_que_sobre():
     assert "no dónde falta comida" in lectura.detalle and lectura.indicadores[0]["nivel"] is None
 
 
+def test_la_nota_dice_cuantas_de_las_leidas_a_mano_entraron():
+    """Las del último mes que una persona eligió, sin la que la regla no ve."""
+    del_mes = [c for c, n in notas().items() if c in SON - SE_ESCAPA and n["hora"] >= desde_iso("2026-11-29T15:00:00Z")]
+    assert ext_alimentos.ayuda(contexto()).detalle.startswith(f"{len(del_mes)} notas oficiales")
+
+
 def test_un_mes_despues_ya_no_cuentan():
     assert ext_alimentos.ayuda(contexto("2027-01-29T15:00:00Z")).indicadores[0]["valor"] == 0
     assert ext_alimentos.ayuda(contexto("2027-01-23T04:00:00Z")).indicadores[0]["valor"] == 4, "Castilla, Montero, Mórrope y Tambogrande"
@@ -83,6 +128,11 @@ def test_si_solo_nombra_el_departamento_se_dice_el_departamento():
 
 def test_un_lugar_de_otro_departamento_que_nombra_el_texto_no_cuenta():
     assert ext_alimentos.lugares("INDECI envía víveres a Huancavelica", "Salieron del almacén del distrito de San Borja, en Lima, para el distrito de Ascensión.") == ["090118"]
+
+
+def test_cada_departamento_del_titulo_queda_aunque_solo_uno_diga_su_distrito():
+    assert ext_alimentos.lugares("INDECI envía víveres a Piura y Lambayeque",
+                                 "Para el distrito de Tambo Grande en Piura y las familias de Lambayeque.") == ["14", "200114"]
 
 
 def test_un_departamento_solo_se_lista_y_con_un_distrito_suyo_no_se_repite():

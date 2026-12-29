@@ -3,8 +3,10 @@
 Ninguna institución publica qué zonas se quedaron sin comida. Esto es lo más cercano que se puede leer cada día, y dice otra cosa: a
 dónde va la ayuda. **Un lugar que no figura es desconocido**: puede no necesitarla o puede no haberla recibido.
 
-* Se leen la búsqueda de gob.pe y el texto de cada nota. Cuenta la que nombra alimentos para llevar (canastas, víveres, raciones,
-  donaciones alimentarias) y además la emergencia. El desayuno escolar de siempre, los kits de cocina o los de higiene, no.
+* Se leen la búsqueda de gob.pe y el texto de cada nota. Cuenta la que tiene una frase donde se entregan, envían, reciben o anuncian
+  alimentos. El desayuno escolar de siempre, los kits de cocina o los de higiene, no.
+* El INDECI solo atiende emergencias: basta con que la nota nombre una. El PAE y el MIDIS dan de comer todo el año: de ellos, esa frase o la de al
+  lado tiene que nombrar a los afectados.
 * El lugar es el que dice la nota; si solo nombra el departamento, se dice el departamento. Dos notas del mismo lugar son un lugar.
 
 Cómo se midió la regla, en ``docs/tablero/externo.md``.
@@ -14,7 +16,7 @@ from __future__ import annotations
 
 import re
 from datetime import timedelta
-from typing import Callable
+from typing import Callable, Iterable
 
 from ..textnorm import fold
 from .ext_base import (HORAS_HECHO, PERU, Contexto, Fuente, Lectura, ambito, de_esta_corrida, indicador)
@@ -32,17 +34,38 @@ DIAS = 30
 TEXTO = 3000
 #: Hasta dónde se busca el lugar si el título no lo dice: más abajo salen los almacenes y las autoridades de otros sitios.
 COMIENZO = 900
-_COMIDA = re.compile(r"\b(?:canastas? (?:de (?:alimentos|viveres)|alimentari\w+)|viveres|kits? de alimentos|raci(?:on|ones) (?:de alimentos|diarias?|alimentari\w+)"
-                     r"|(?:donaciones|bienes|ayuda|asistencia)(?: de ayuda humanitaria)?(?: \w+)? ?\(?(?:\w+ )?,? ?(?:alimentos|alimentari\w+)"
-                     r"|(?:entrega|recepcion|traslado|envio)(?: \w+){0,4} de alimentos)\b")
-_NO_ES = re.compile(r"\bno alimentari\w+")
-_EMERGENCIA = re.compile(r"\b(?:afectad\w+|damnificad\w+|emergencias?|decreto de urgencia|fenomeno (?:de )?el nino|ante el nino|huaicos?|inundaci\w+)\b")
+#: Se quitan antes de buscar: nombran alimentos y no son comida que se reparte por una emergencia.
+_OTRA_COSA = re.compile(r"\b(?:programa(?: nacional)? (?:mundial )?de (?:alimentos|alimentacion escolar|complementacion alimentaria)"
+                        r"|(?:bienes |productos |donaciones )?no alimentari\w+|comites? de alimentacion escolar|manipulacion segura de alimentos"
+                        r"|alimentos (?:escolares|saludables)|(?:respuesta|seguridad) alimentaria)\b")
+_COMIDA = re.compile(r"\b(?:alimentos?|alimentari[oa]s?|viveres|canastas|raci(?:on|ones)|almuerzos)\b")
+_LLEVA = re.compile(r"\b(?:entreg\w+|envi(?:o|os|a|ar|aron|ara|ado|ados|ando)|traslad\w+|distribu\w+|moviliz\w+"
+                    r"|don(?:o|a|aron|ado|ados|ada|adas|acion|aciones|ativo|ativos)|recib\w+|brind\w+|llev\w+|llegar\w*|reparti\w+|comprend\w+|consist\w+"
+                    r"|conformad\w+|corresponden|inclu(?:ye|yen|yo|yeron)|adquirir\w*|prepararan|atendera|ayuda)\b")
+#: La frase que habla de lo que podría pasar, de un curso o de otro programa.
+_NO_CUENTA = re.compile(r"\b(?:posibilidad|se plantea|en caso|que resulten|se preve|recursos para adquirir|curso|almacenamiento y distribucion|tuberculosis|tbc)\b")
+_EL_NINO = r"ante el (?:fenomeno )?(?:de )?(?:el )?nino"
+_EMERGENCIA = re.compile(r"\b(?:afectad\w+(?! por (?:la )?tuberculosis)|damnificad\w+|emergencias?|desastres?|decreto de urgencia|sismo|huaicos?|inundaci\w+"
+                         rf"|lluvias|heladas|{_EL_NINO})\b")
+_AFECTADOS = re.compile(rf"\b(?:ayuda humanitaria|afectad[oa]s?(?! por (?:la )?tuberculosis)|damnificad[oa]s?|decreto de urgencia|{_EL_NINO})\b")
+_DE_ESCUELA = re.compile(r"\b(?:escolar(?:es)?|estudiantes|escuelas|colegios|instituciones educativas|cae|usuari[oa]s)\b")
 
 
-def lleva_alimentos(titulo: str, texto: str) -> bool:
+def _para_afectados(frases: list[str], k: int) -> bool:
+    """En una nota del PAE o del MIDIS: la frase nombra a los afectados, o lo hace la de al lado y ella no habla de la escuela."""
+    if _AFECTADOS.search(frases[k]):
+        return True
+    return not _DE_ESCUELA.search(frases[k]) and bool(_AFECTADOS.search(". ".join(frases[max(0, k - 1):k + 2])))
+
+
+def lleva_alimentos(titulo: str, texto: str, institucion: str) -> bool:
     """¿La nota cuenta que hay alimentos para la gente que afectó la emergencia?"""
-    t = _NO_ES.sub(";", fold(f"{titulo}. {texto[:TEXTO]}").lower())
-    return bool(_COMIDA.search(t) and _EMERGENCIA.search(t))
+    todo = _OTRA_COSA.sub(";", fold(f"{titulo}. {texto[:TEXTO]}").lower())
+    frases = todo.split(". ")
+    reparten = [k for k, f in enumerate(frases) if _COMIDA.search(f) and _LLEVA.search(f) and not _NO_CUENTA.search(f)]
+    if institucion == "indeci":
+        return bool(reparten and _EMERGENCIA.search(todo))
+    return any(_para_afectados(frases, k) for k in reparten)
 
 
 def _nombrados(titulo: str, texto: str = "") -> list[str]:
@@ -52,11 +75,18 @@ def _nombrados(titulo: str, texto: str = "") -> list[str]:
     return [p["code"] for p in lugar.get("places") or []]
 
 
+def _departamentos(codigos: Iterable[str]) -> set[str]:
+    return {c[:2] for c in codigos}
+
+
 def lugares(titulo: str, texto: str) -> list[str]:
-    """Los distritos que nombra la nota, del departamento de su título; si no nombra ninguno, el departamento. Vacío si no dice dónde."""
-    deps = {c[:2] for c in _nombrados(titulo)}
+    """Los distritos que nombra la nota, de los departamentos de su título. Un departamento del título sin distrito nombrado va entero, y si
+    el título no dice ninguno, los del texto cuando no hay distrito. Vacío si no dice dónde."""
+    deps = _departamentos(_nombrados(titulo))
     todos = [c for c in _nombrados(titulo, texto[:COMIENZO]) if not deps or c[:2] in deps]
-    return sorted({c for c in todos if len(c) == 6}) or sorted(deps or {c[:2] for c in todos})
+    distritos = {c for c in todos if len(c) == 6}
+    enteros = deps if deps or distritos else _departamentos(todos)
+    return sorted(distritos | (enteros - _departamentos(distritos)))
 
 
 def _por_lugar(notas: list[dict]) -> dict[str, dict]:
@@ -65,15 +95,15 @@ def _por_lugar(notas: list[dict]) -> dict[str, dict]:
     for n in sorted(notas, key=lambda n: n["hora"], reverse=True):
         for codigo in lugares(n["titulo"], n["texto"]):
             out.setdefault(codigo, n)
-    con_distrito = {c[:2] for c in out if len(c) == 6}
+    con_distrito = _departamentos(c for c in out if len(c) == 6)
     return {c: n for c, n in out.items() if len(c) == 6 or c not in con_distrito}
 
 
 def ayuda(ctx: Contexto) -> Lectura:
-    notas = {n["enlace"]: n for institucion, t in BUSQUEDAS
+    notas = {n["enlace"]: {**n, "institucion": institucion} for institucion, t in BUSQUEDAS
              for n in entradas(ctx, f"alimentos-{institucion}-{t}.xml", busqueda("noticias", institucion, t), institucion)}
     desde = ctx.ahora - timedelta(days=DIAS)
-    suyas = [n for n in notas.values() if n["hora"] >= desde and lleva_alimentos(n["titulo"], n["texto"])]
+    suyas = [n for n in notas.values() if n["hora"] >= desde and lleva_alimentos(n["titulo"], n["texto"], n["institucion"])]
     donde = _por_lugar(suyas)
     ctx.capas["ayuda-alimentaria"] = (donde,)
     fila = indicador("ayuda-alimentos:PE", "alimentos", f"Lugares con alimentos para los afectados, entregados o anunciados en {DIAS} días", "lugares", AYUDA,
