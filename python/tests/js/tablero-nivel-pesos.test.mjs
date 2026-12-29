@@ -164,6 +164,7 @@ test('si se deja una parte de lo guardado porque no se entiende, se avisa', () =
   assert.equal(con1({ niveles: { ...bien, sanitario: { metodo: 'promedio', pesos: { dengue: 0.1 } } } }).aviso, P2.EN_PARTE);
   assert.deepEqual(con1({ niveles: { ...bien, sanitario: 7 } }).valor.niveles, bien, 'lo que se entiende queda');
   assert.equal(con1({ anchos: { afuera: 'x' } }).aviso, P2.EN_PARTE);
+  assert.equal(con1({ niveles: { servicios: { metodo: 'peor', pesos: {} } } }).aviso, '', 'lo de siempre escrito entero no es una pérdida');
 });
 
 test('la cuenta escrita se puede rehacer también con los precios, que se reparten un peso', () => {

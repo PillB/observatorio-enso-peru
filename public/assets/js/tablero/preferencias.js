@@ -12,7 +12,7 @@ const CLAVE = 'enso-tablero-preferencias-v1';
 export const NO_GUARDA = 'Este navegador no deja guardar su vista: los cambios duran hasta que cierre o recargue la página.';
 export const NO_SE_LEE = 'No se pudo leer la vista que tenía guardada: se muestra la original. Puede volver a armarla en «Personalizar».';
 
-export const EN_PARTE = 'Una parte de la vista que tenía guardada no se pudo leer y quedó como la original: revise en «Personalizar» los indicadores, el cálculo del color y el ancho de las secciones.';
+export const EN_PARTE = 'Una parte de la vista que tenía guardada no se pudo leer o no cupo, y quedó como la original: revise en «Personalizar» los indicadores, el cálculo del color y el ancho de las secciones.';
 
 /** Las secciones de cada pantalla, en el orden de siempre, y su nombre. */
 export const SECCIONES = { amanecio: ['afuera', 'mapa', 'adentro'], viene: ['previstos', 'mapa-viene', 'medidas'] };
@@ -86,16 +86,20 @@ export function conNivel(pref, tema, { metodo, pesos }) {
 }
 export const conMetodo = (pref, tema, metodo) => conNivel(pref, tema, { ...nivelDe(pref, tema), metodo });
 export const conPeso = (pref, tema, id, peso) => { const { metodo, pesos } = nivelDe(pref, tema); return conNivel(pref, tema, { metodo, pesos: { ...pesos, [id]: peso } }); };
-/** Una fórmula nueva, con el primer id libre. Devuelve también ese id; '' si no se entiende o ya hay muchas. */
-export function conFormula(pref, x) {
-  const usados = pref.formulas.map((f) => f.id), n = Array.from({ length: CUANTAS + 1 }, (_, k) => k + 1).find((k) => !usados.includes(`f${k}`)), f = revisaFormula({ ...x, id: `f${n}` });
-  return f && pref.formulas.length < CUANTAS ? { pref: { ...pref, formulas: [...pref.formulas, f] }, id: f.id } : { pref, id: '' };
+/** Un nombre que no se repite. Con el primero libre («f1»), el de una fórmula borrada pasaba a otra, y una segunda pestaña le aplicaba a la nueva lo que era de la vieja. */
+const nombreNuevo = () => `f${Math.floor(Math.random() * 1e12)}`;
+/** Una fórmula nueva. Devuelve también su id; '' si no se entiende o ya hay muchas. */
+export function conFormula(pref, x, nombra = nombreNuevo) {
+  let id = nombra();
+  while (pref.formulas.some((f) => f.id === id)) id = nombra();
+  const f = revisaFormula({ ...x, id });
+  return f && pref.formulas.length < CUANTAS ? { pref: { ...pref, formulas: [...pref.formulas, f] }, id } : { pref, id: '' };
 }
 /** La fórmula se va de la lista y del tema que la mostraba. */
 export function sinFormula(pref, id) {
   const numeros = Object.entries(pref.numeros).map(([t, ids]) => [t, ids.filter((x) => x !== id)]).filter(([, ids]) => ids.length);
   const sin = { ...pref, numeros: Object.fromEntries(numeros), formulas: pref.formulas.filter((f) => f.id !== id) };
-  return Object.keys(pref.niveles).reduce((p, tema) => conPeso(p, tema, id, 1), sin); // la próxima fórmula toma este id, y no su peso
+  return Object.keys(pref.niveles).reduce((p, tema) => conPeso(p, tema, id, 1), sin); // ni su peso queda guardado
 }
 
 /** ¿Se ve como siempre? Sus fórmulas guardadas no cambian lo que se ve. */
@@ -121,7 +125,7 @@ function deHoy({ temas: _, ...queda }) {
 
 /** Un tema cuyo cálculo no se entiende vuelve al de siempre, que es el más prudente; los demás quedan. */
 const esNivel = ([t, x]) => TEMAS.some((y) => y.id === t) && esObjeto(x) && typeof x.metodo === 'string' && Object.hasOwn(METODOS, x.metodo) && esObjeto(x.pesos) && esLista(Object.keys(x.pesos)) && Object.values(x.pesos).every((w) => PESOS.includes(w));
-/** Una fórmula que ya no está no deja ni su lugar ni su peso: la próxima toma ese mismo nombre («f1»), y saldría en un tema que nadie eligió o nacería sin contar. */
+/** Una fórmula que ya no está no deja ni su lugar ni su peso. */
 export const quedaEn = (formulas) => (id) => !/^f\d+$/.test(id) || formulas.some((f) => f.id === id);
 const sinHuerfanos = (pesos, formulas) => Object.fromEntries(Object.entries(pesos).filter(([id]) => quedaEn(formulas)(id)));
 export const numerosDe = (numeros, formulas) => Object.fromEntries(Object.entries(numeros).map(([t, ids]) => [t, TEMAS.some((x) => x.id === t) ? ids.filter(quedaEn(formulas)) : []]).filter(([, ids]) => ids.length));
@@ -145,10 +149,12 @@ export function revisa(x) {
 }
 
 const cuantas = (x) => (esObjeto(x) ? Object.keys(x).length : 1);
+/** «El peor» sin pesos es lo de siempre: que no se guarde no es una pérdida. */
+const propios = (niveles) => (esObjeto(niveles) ? Object.fromEntries(Object.entries(niveles).filter(([, x]) => x?.metodo !== DE_BASE_NIVEL || !esObjeto(x.pesos) || cuantas(x.pesos))) : niveles);
 const menosPesos = (niveles, quedan) => Object.entries(quedan).some(([t, { pesos }]) => cuantas(niveles[t].pesos) > cuantas(pesos));
 const cuantosIds = (numeros) => Object.values(numeros).flat().length;
 /** ¿Se dejó algo de lo guardado porque no se entiende? */
-const perdio = ({ niveles = {}, anchos = {}, formulas = [], numeros = {} }, valor) => new Set(formulas.map((f) => f?.id)).size > valor.formulas.length || cuantosIds(numeros) > cuantosIds(valor.numeros) || cuantas(niveles) > cuantas(valor.niveles) || menosPesos(niveles, valor.niveles) || cuantas(anchos) > cuantas(valor.anchos);
+const perdio = ({ niveles = {}, anchos = {}, formulas = [], numeros = {} }, valor) => new Set(formulas.map((f) => f?.id)).size > valor.formulas.length || cuantosIds(numeros) > cuantosIds(valor.numeros) || cuantas(propios(niveles)) > cuantas(valor.niveles) || menosPesos(niveles, valor.niveles) || cuantas(anchos) > cuantas(valor.anchos);
 
 /** ``almacen`` es una función: con las cookies bloqueadas, hasta nombrar ``localStorage`` da error. */
 export function lee(almacen) {
