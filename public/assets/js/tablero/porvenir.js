@@ -213,7 +213,7 @@ function camasDonde(dengue, camas) {
 const queFalta = (faltan) => (faltan.length ? `falta la ocupación de ${faltan.length > 3 ? `${fmtNumber(faltan.length)} departamentos` : enumera(faltan, 3)}` : '');
 /** Donde las camas para dengue ya están casi llenas y el pronóstico pone más casos. Cruza lo de hoy con lo que viene: no predice camas. */
 function sinHolgura({ dengue }, camas) {
-  const que = `departamentos con más dengue por venir y ${LLENAS} % o más de sus camas para dengue ocupadas`, nada = { ...falta('sin-holgura', que, 'dengue-viene'), lejos: 'dep. con más dengue y camas casi llenas' };
+  const que = `departamentos con más dengue por venir y ${LLENAS}\u00a0% o más de sus camas para dengue ocupadas`, nada = { ...falta('sin-holgura', que, 'dengue-viene'), lejos: 'dep. con más dengue y camas casi llenas' };
   if (!dengue || !camas || camas.falta) return nada;
   const { leidos, faltan } = camasDonde(dengue, camas);
   if (faltan.length && !leidos.length) return { ...nada, extra: queFalta(faltan) };
