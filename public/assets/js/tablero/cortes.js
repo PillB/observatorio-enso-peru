@@ -28,14 +28,18 @@ function donde({ nivel, codigo, nombre }) {
   return { codigo, distrito: nivel === 'departamento' ? 'Distrito por confirmar' : distrito, dentro: nivel === 'departamento' ? nombre : dentro, preciso: nivel !== 'departamento' };
 }
 
+/** Las horas seguidas llegan con un decimal. Si pasan de las del propio corte, suman las de otro de la misma zona. */
+const HORA = DIA / 24, REDONDEO = 0.1;
+
 /** Un indicador del robot como corte, o ``null`` si su texto no se entiende. */
 export function corteDe(i) {
   const m = TEXTO.exec(i.nombre);
   if (!m) return null;
-  const leido = ms(i.datosHasta), inicio = m[5] ? instante(m[5], leido) : leido;
+  const leido = ms(i.datosHasta), inicio = m[5] ? instante(m[5], leido) : leido, fin = instante(m[6], inicio);
+  const horas = i.nivel?.texto || '', seguidas = Number.parseFloat(horas.replace(',', '.')) || 0;
   return {
-    ...donde(i.ambito), id: i.id, tipo: m[1], servicio: m[2], causa: m[3], empresa: m[4], direccion: m[7] || '', conexiones: i.valor, inicio, fin: instante(m[6], inicio),
-    rango: sinColor(i) ? SIN_COLOR : colorPropio(i), horas: i.nivel?.texto || '', seguidas: Number.parseFloat((i.nivel?.texto || '').replace(',', '.')) || 0, enlace: i.enlace,
+    ...donde(i.ambito), id: i.id, tipo: m[1], servicio: m[2], causa: m[3], empresa: m[4], direccion: m[7] || '', conexiones: i.valor, inicio, fin,
+    rango: sinColor(i) ? SIN_COLOR : colorPropio(i), horas, seguidas, juntado: seguidas - (fin - inicio) / HORA > REDONDEO, enlace: i.enlace,
   };
 }
 

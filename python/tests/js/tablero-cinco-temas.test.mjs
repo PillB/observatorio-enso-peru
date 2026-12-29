@@ -129,6 +129,26 @@ test('el máximo de «Lo más crítico» es el de los temas que se cuentan, y no
   assert.doesNotMatch(dice(deCoinciden(dos, ['huaicos'])), /Lo más crítico de/, 'un solo tema va con sus niveles, sin suma');
 });
 
+const cortesLuz = (codigo, valor, mas) => ind('luz-cortes', codigo, 'transporte', { valor, unidad: 'cortes', ...mas }), sinRetorno = (valor) => ind('luz-abiertos', 'PE', 'transporte', { valor });
+test('la electricidad entra como un número más de «Servicios esenciales», con su lista y su capa', () => {
+  const l = [cortesLuz('PE', 8), sinRetorno(2), cortesLuz('14', 5), cortesLuz('20', 3)], x = tema('servicios', ...l).numeros.find((n) => n.id === 'luz');
+  assert.deepEqual([x.grande, x.que, x.extra], ['8', 'cortes de luz en 24 horas', '2 aún sin retorno']);
+  const [t] = cincoTemas(filas(...l)).filter((y) => y.id === 'servicios');
+  assert.match(texto(tarjeta(t, AHORA)).replace(/ :/g, ':'), /Cortes de luz: 8 en 24 horas, 2 aún sin retorno/, 'va en su renglón, junto a Alimentos y Papa');
+  assert.deepEqual(dondeDe({ id: 'luz' }, filas(...l)).lugares.map((d) => [d.codigo, d.valor]), [['14', 5], ['20', 3]]);
+  const { deptos } = leeCapas(filas(...l)).luz;
+  assert.deepEqual([deptos.size, deptos.get('01').dice, deptos.get('14').dice], [25, 'ningún corte registrado en 24 horas', '5 cortes registrados en 24 horas']);
+});
+
+test('si OSINERGMIN no respondió se dice «s/d»; con una copia, su cifra va con el motivo, y los demás departamentos no quedan en cero', () => {
+  const de = (...l) => tema('servicios', ...l).numeros.find((n) => n.id === 'luz');
+  const caida = de(cortesLuz('PE', null, { estado: 'sin_dato', motivo: 'OSINERGMIN: no respondió', datosHasta: null }));
+  assert.deepEqual([caida.grande, caida.extra, caida.hay], ['s/d', 'OSINERGMIN: no respondió', false]);
+  const vieja = { estado: 'atrasado', motivo: 'Copia con datos hasta el 28/12 a las 05:52: OSINERGMIN no se pudo leer' }, x = de(cortesLuz('PE', 8, vieja));
+  assert.deepEqual([x.grande, x.viejo, x.extra], ['8', true, vieja.motivo]);
+  assert.equal(leeCapas(filas(cortesLuz('PE', 8, vieja), cortesLuz('14', 5, vieja))).luz.deptos.has('01'), false);
+});
+
 test('más de un millón se dice en millones, con su palabra', () => {
   const [, , , x] = tema('enfermedades', ind('diarreas-casos', 'PE', 'salud', { valor: 1435435, nombre: 'Episodios de diarrea de 2026, hasta la SE 52' })).numeros;
   assert.deepEqual([x.grande, x.que], ['1,4', 'millones de episodios de diarrea en 2026']);

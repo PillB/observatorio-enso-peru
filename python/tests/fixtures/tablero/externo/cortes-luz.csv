@@ -1,0 +1,9 @@
+registro,inicio,fin,horas,departamentos,provincias,lugares,ubigeos,empresa,motivo,causa,detalle,origen,usuarios,registrado,repetido_de,retirado
+90000009,2026-12-24 09:30:00,,,Piura,Piura,CATACAOS,200105,Empresa Uno,Programado,Internas,Ejemplo inventado,Distribución,5200,2026-12-24 09:40:00,,no
+90000008,2026-12-24 08:00:00,,,Junín; Pasco,Junín; Oxapampa,JUNIN; POZUZO RURAL,120501; 190304,Empresa Dos,Falla,Terceros,Ejemplo inventado,Distribución,6100,2026-12-24 09:00:00,,no
+90000007,2026-12-24 07:00:00,2026-12-24 07:35:00,0.58,Áncash,Santa,CHIMBOTE,021801,Empresa Tres,Falla,Internas,Ejemplo inventado,Distribución,9900,2026-12-24 08:10:00,,no
+90000006,2026-12-23 23:00:00,,,Lambayeque,Lambayeque,OLMOS,140308,Empresa Uno,Falla,Fenómenos naturales,Ejemplo inventado,Distribución,5678,2026-12-23 23:20:00,,no
+90000005,2026-12-23 23:00:00,,,Lambayeque,Lambayeque,OLMOS,140308,Empresa Uno,Falla,Fenómenos naturales,Ejemplo inventado,Distribución,5678,2026-12-23 23:25:00,90000006,no
+90000004,2026-12-23 22:00:00,,,Tacna,Tacna,TACNA,230101,Empresa Cuatro,Falla,Internas,Ejemplo inventado,Distribución,7000,2026-12-23 22:30:00,,si
+90000003,2026-12-22 12:00:00,,,Cajamarca,Cajamarca; San Miguel,CAJAMARCA BAJA DENSIDAD; CATILLUC,060101; 061104,Empresa Tres,Falla,Internas,Ejemplo inventado,Distribución,6518,2026-12-22 16:00:00,,no
+90000002,2026-12-20 10:00:00,,,Ica,Ica,ICA,110101,Empresa Cinco,Falla,Internas,Ejemplo inventado,Distribución,5113,2026-12-20 11:00:00,,no

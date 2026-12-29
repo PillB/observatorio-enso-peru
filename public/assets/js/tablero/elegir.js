@@ -3,7 +3,7 @@
 import { html } from '../lib/dom.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { DISENOS, disenoDe } from './disenos.js';
-import { CABEN, idsDe, opciones } from './elegidos.js';
+import { cabenEn, idsDe, opciones } from './elegidos.js';
 import { calcula, condicionDe, CUANTAS, eligeDonde, FORMULAS, formulasDe, revisaFormula, tituloDe, opcionesDe, unDecimal } from './formulas.js';
 import { medidaDe, medidasDe, POBLACIONES } from './medidas.js';
 import { SEMANAS } from './serie.js';
@@ -41,15 +41,15 @@ const armada = (x) => html`<li><span>${conValor(x)}</span><button type="button" 
 
 function deTema(t, { filas, pref, borrador, ahora }) {
   const son = opciones(t, filas, pref.formulas), { ids, perdidos } = idsDe(t, son, pref.numeros[t.id]), suyas = son.filter((x) => x.clase === 'formula');
-  const huecos = Math.min(CABEN, ids.length + 1), arma = borrador?.tema === t.id;
+  const huecos = Math.min(cabenEn(t), ids.length + 1), arma = borrador?.tema === t.id;
   return html`<section class="tb-elige"><h4>${t.titulo}</h4>${Array.from({ length: huecos }, (_, k) => puesto(t, son, ids, k))}
     ${perdidos.length ? html`<p class="tb-porque">${perdidos.length === 1 ? 'Un indicador que eligió ya no existe y se quitó.' : `${perdidos.length} indicadores que eligió ya no existen y se quitaron.`}</p>` : ''}
     ${suyas.length ? html`<ul class="tb-armadas" aria-label="Los que armó para ${t.titulo}">${suyas.map(armada)}</ul>` : ''}
     <button type="button" class="tb-link" data-arma="${t.id}" aria-expanded="${String(arma)}">${arma ? 'Cerrar la fórmula' : html`Crear uno con una fórmula<span class="visually-hidden"> para ${t.titulo}</span>`}</button>
-    ${arma ? armador(borrador, { filas, ahora }, ids.length) : ''}</section>`;
+    ${arma ? armador(borrador, { filas, ahora }, ids.length, cabenEn(t)) : ''}</section>`;
 }
 
-export const grupoNumeros = (temas, que) => html`<section class="tb-grupo-p"><h3>Indicadores</h3><p class="tb-nota">Hasta ${CABEN} números por tema, solo de ese tema. Elegir otro no quita ninguna alerta: lo que está en naranja o rojo se nombra igual, y también lo que el equipo puso en rojo.</p>${temas.map((t) => deTema(t, que))}</section>`;
+export const grupoNumeros = (temas, que) => html`<section class="tb-grupo-p"><h3>Indicadores</h3><p class="tb-nota">Hasta ${Math.min(...temas.map(cabenEn))} números por tema${temas.some((t) => cabenEn(t) > cabenEn(temas[0])) ? ` (${temas.filter((t) => cabenEn(t) > cabenEn(temas[0])).map((t) => `${cabenEn(t)} en ${t.titulo}`).join(', ')})` : ''}, solo de ese tema. Elegir otro no quita ninguna alerta: lo que está en naranja o rojo se nombra igual, y también lo que el equipo puso en rojo.</p>${temas.map((t) => deTema(t, que))}</section>`;
 
 // --- Armar uno ---------------------------------------------------------------------------------------------------------------
 
@@ -99,7 +99,7 @@ export function queFalta(b, m = medidaDe(b.medida)) {
   if (!unDecimal(b.limite)) return 'Escriba el valor con un decimal como máximo.';
   return m.signo ? 'Ese valor es demasiado grande.' : 'Con ese valor lo cumplirían todos: escriba uno mayor que cero.';
 }
-function armador(b, { filas, ahora }, puestos) {
+function armador(b, { filas, ahora }, puestos, caben) {
   const m = medidaDe(b.medida), f = deBorrador(b);
   return html`<div class="tb-armador" role="group" aria-label="Crear un indicador con una fórmula">
     ${campo('Dato', elige('medida', paraFormula(b.tema).map((x) => [x.id, `${mayuscula(x.que)}${x.lugar && !x.pais ? `, por ${x.lugar.uno}` : ''}`]), b.medida))}
@@ -107,7 +107,7 @@ function armador(b, { filas, ahora }, puestos) {
     <p class="tb-nota">En Excel: ${FORMULAS[b.formula].excel}</p>
     ${periodo(b)}${condicion(b, m)}${donde(b, m)}
     ${f ? resultado(calcula(f, filas), ahora) : html`<p class="tb-porque">${queFalta(b, m)}</p>`}
-    <button type="button" class="tb-btn tb-si" data-agrega="${b.tema}" ${f ? '' : html`aria-disabled="true"`}>${puestos < CABEN ? 'Agregar al tema' : `Poner en lugar del número ${CABEN}`}</button></div>`;
+    <button type="button" class="tb-btn tb-si" data-agrega="${b.tema}" ${f ? '' : html`aria-disabled="true"`}>${puestos < caben ? 'Agregar al tema' : `Poner en lugar del número ${caben}`}</button></div>`;
 }
 const resultado = (x, ahora) => html`<div class="tb-resultado"><b>${x.grande}</b> <span>${x.que}</span><dl>${lineas(x, ahora).map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl></div>`;
 

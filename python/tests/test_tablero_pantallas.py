@@ -415,7 +415,7 @@ def test_cada_tema_tiene_su_subpestana_con_direccion_propia(abre):
         page.locator(".tb-sub a", has_text=re.compile(f"^{enlace}$")).click()
         expect(page.locator(".tb-sub [aria-current]").first).to_have_text(enlace)
         titulos[enlace] = page.locator("[data-pantalla='3'] h2").inner_text()
-    assert len(titulos) == 22 and len(set(titulos.values())) == 22
+    assert len(titulos) == 23 and len(set(titulos.values())) == 23
     assert titulos["Agencias"] == "Agencias que atienden"
 
 
@@ -596,6 +596,8 @@ def _lleno() -> dict:
     for dim in DIMENSIONES:
         docs["externo"]["indicadores"] += _en_cada_zona(rojo, id=f"x-{dim}:0", dimension=dim)
     docs["externo"]["indicadores"] += _hechos_y_antecedentes(rojo)
+    docs["externo"]["indicadores"].append({**rojo, "id": "luz-cortes:PE", "dimension": "transporte", "nombre": "Cortes de luz que empezaron en las últimas 24 horas", "unidad": "cortes",
+                                           "ambito": {"nivel": "nacional", "codigo": "PE", "nombre": "Perú"}, "valor": 13, "nivel": None, "anterior": None})
     for x in [x for x in docs["prospectiva"]["pronosticos"] if x["peligro"] == "lluvia"]:
         docs["prospectiva"]["pronosticos"] += _en_cada_zona(x)[1:]
     medida = next(r for r in docs["interno"]["registros"] if r["tipo"] == "medida")
@@ -604,6 +606,31 @@ def _lleno() -> dict:
     lenta = {**docs["externo"]["fuentes"][0], "id": "lenta", "clase": "reporte", "maxAtrasoHoras": 9600}
     docs["externo"]["fuentes"].append(lenta)
     return docs
+
+
+def _con_luz_y_rojos(*rojos: str) -> dict:
+    """Los cortes de luz con su renglón y, además de Agua, los temas de ``rojos`` en rojo sin un número que los explique: el 29 de diciembre de 2026
+    coincidieron la luz y la emergencia de Energía, y la pantalla pedía bajar."""
+    docs = _lleno()
+    ids = {"energia": "emergencia-suministro", "alimentos": "x-alimentos", "social": "x-social"}
+    fuera = {"x-transporte", "x-agua", *ids.values()} - {ids[r] for r in rojos}
+    externo = docs["externo"]["indicadores"] = [i for i in docs["externo"]["indicadores"] if i["id"].partition(":")[0] not in fuera]
+    base = {**next(i for i in externo if i["id"] == "luz-cortes:PE")}
+    externo += [{**base, "id": f"{familia}:PE", "dimension": dimension, "valor": valor, "denominador": total, "unidad": unidad, "nombre": nombre} for familia, dimension, valor, total, unidad, nombre in (
+        ("vias", "transporte", 15, 139, "tramos", "Vías nacionales interrumpidas"), ("luz-abiertos", "transporte", 2, None, "cortes", "Cortes de luz imprevistos aún sin retorno"),
+        ("fallecidos-huaicos", "quebradas", 64, None, "fallecidos", "Fallecidos por huaicos"), ("fallecidos-lluvias", "lluvia", 3, None, "fallecidos", "Fallecidos por lluvias"))]
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+@pytest.mark.parametrize("rojos", [("energia",), ("energia", "alimentos"), ("energia", "alimentos", "social")])
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_la_luz_y_los_rojos_que_ningun_numero_explica_caben_a_la_vez(abre, request, letra, rojos, ancho, alto):
+    page, _ = abre(_con_luz_y_rojos(*rojos), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
+    assert tarjeta.locator(".tb-en-linea [data-lista=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len(rojos) + 1
+    assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
 def _textos_reales() -> dict:
@@ -681,7 +708,7 @@ def test_un_dia_real_cabe_en_una_vista_sin_texto_cortado(abre, request, monkeypa
 
 @pytest.mark.browser
 def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle(abre):
-    """Las trece filas están una vez cada una: en el detalle de su tema o, si no es de ninguno de los cinco, al pie. Y la tarjeta nombra
+    """Las catorce filas están una vez cada una: en el detalle de su tema o, si no es de ninguno de los cinco, al pie. Y la tarjeta nombra
     la fila que la pone en rojo, aunque ninguno de sus dos números la cuente o ese número hoy falte."""
     page, _ = abre(_lleno())
     vistas, sin_nombrar = page.locator("[data-seccion=afuera] [data-dimension]").evaluate_all("l => l.map(e => e.dataset.dimension)"), []
@@ -694,7 +721,7 @@ def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle
             if fila.locator(".tb-r3").count() and titulo not in tarjeta and not (titulo == "Lluvia" and "aviso de lluvia" in tarjeta):
                 sin_nombrar.append(titulo)
         page.locator("#detalle [data-cerrar]").click()
-    assert sorted(vistas) == sorted({*DIMENSIONES, "combustible", "medicinas", "enfermedades"})
+    assert sorted(vistas) == sorted({*DIMENSIONES, "combustible", "luz", "medicinas", "enfermedades"})
     assert sin_nombrar == []
 
 
