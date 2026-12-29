@@ -42,9 +42,9 @@ const cuentaDano = (cuenta, familia) => cuenta.includes(VICTIMAS.exec(familia)?.
 /** Un huaico que cortó una vía está en lo oficial como vía cortada: es lo único que lista los huaicos ocurridos. */
 const delMismoTema = (hecho, i) => esEvento(i) && (temaDe(i) === hecho.dimension || (hecho.dimension === 'quebradas' && danadaPorHuaico(i)));
 
-/** El dato oficial, con lo que hace falta para compararlo; null si le falta el lugar o la hora: una fuente que cambió de forma no rompe la consola. */
+/** El dato oficial, con lo que hace falta para compararlo; null si le falta el lugar: una fuente que cambió de forma no rompe la consola. */
 function candidato(crudo) {
-  if (!crudo?.id || !crudo.ambito?.codigo || !crudo.datosHasta) return null;
+  if (!crudo?.id || !crudo.ambito?.codigo) return null;
   return { ...crudo, familia: familiaDe(crudo) };
 }
 

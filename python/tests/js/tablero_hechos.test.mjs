@@ -82,6 +82,17 @@ describe('hechos externos de verdad en un sitio que sigue en demostración', () 
     for (const [ruta, , cuerpo] of respuestas) assert.ok(!cuerpo.includes(sede.nombre) && !cuerpo.includes('DEMO-0'), ruta);
   });
 
+  it('a una cuenta que ve las pantallas sin lo interno le llegan los hechos y nada más de adentro', async () => {
+    const g = await conSedes(env), jefe = await entrar(env, 'admin');
+    assert.ok(g);
+    const cuenta = { nombre: 'Persona de Prueba', correo: 'afuera@prueba.example', roles: [], pantallas: ['amanecio'], interno: false, desde: null, vence: null };
+    const { invitacion } = await (await pedir(env, 'cuentas', { method: 'POST', cookie: jefe, body: { accion: 'crear', usuario: 'afuera', expectedRev: 0, cuenta } })).json();
+    const { clave } = await (await pedir(env, 'invitacion', { method: 'POST', body: { token: invitacion.enlace.split('#')[1], crear: true } })).json();
+    await anota(env, quien, hecho());
+    const { hechos, interno } = (await lee(env, 'estado', await entrar(env, 'afuera', clave))).data;
+    assert.deepEqual([hechos.total, interno], [1, null]);
+  });
+
   it('lo oficial va tal cual llegó, con 304 si no cambió, y null si nunca llegó', async () => {
     assert.equal((await lee(env, 'externo', quien)).data, null);
     const doc = { ...ejemplo('externo'), generadoEn: hace(0) };
