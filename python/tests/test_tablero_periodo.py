@@ -4,8 +4,13 @@ color, y la pantalla tiene que seguir entrando entera. Las cuentas están en ``t
 from __future__ import annotations
 
 import copy
+import gzip
+import json
+from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
+import test_tablero_pantallas
 from test_tablero_maqueta import ENCIMADOS, _con_rojos_adentro, _se_salen
 from test_tablero_pantallas import abre, sitio  # noqa: F401
 from test_tablero_personal import dia_con_modelos, dia_real  # noqa: F401
@@ -15,6 +20,7 @@ pytestmark = pytest.mark.browser
 expect = pytest.importorskip("playwright.sync_api").expect
 
 GUARDADO = "() => JSON.parse(localStorage.getItem('enso-tablero-preferencias-v1') || '{}').periodo"
+DIA_29 = Path(__file__).parent / "fixtures/tablero/periodo/externo-20261229.json.gz"
 DIAS = 63  # del 1 de noviembre al 2 de enero
 
 
@@ -98,3 +104,26 @@ def test_plegado_frente_externo_el_selector_sigue_a_la_vista(abre, dia_real):  #
     page.locator("[data-seccion='afuera'] > header h2 button").click()
     expect(page.locator(".tb-cab [data-periodo='mes']")).to_be_visible()
     expect(page.locator("[data-periodo='mes']:visible")).to_have_count(1)
+
+
+@pytest.fixture
+def dia_29(dia_real, monkeypatch) -> dict:  # noqa: F811
+    """El documento del 29 de diciembre a la 1:12 p. m., con sus nombres y sus cifras largas, a su hora. Se le agrega la fila de avisos de lluvia, que llega después.
+    Con los datos inventados todo entraba, y con este la portátil se pasaba 53 px."""
+    monkeypatch.setitem(test_tablero_pantallas.CABECERAS, "Date", "Tue, 29 Dec 2026 18:20:00 GMT")
+    dia = copy.deepcopy(dia_real)
+    dia["externo"] = json.loads(gzip.decompress(DIA_29.read_bytes()))
+    base = next(i for i in dia["externo"]["indicadores"] if i["id"] == "agua-cortes:PE")
+    cuentas = {"nuevos": [int(k % 4 < 3) for k in range(58)], "rojos": [int(k >= 14) for k in range(58)]}
+    dia["externo"]["indicadores"].append({**base, "id": "avisos-lluvia:PE", "dimension": "lluvia", "nombre": "Avisos de lluvia vigentes", "unidad": "avisos", "valor": 4, "denominador": None,
+                                          "nivel": None, "acumula": {c: {"desde": "2026-11-01", "dias": 1, "valores": v} for c, v in cuentas.items()}})
+    return dia
+
+
+@pytest.mark.parametrize("periodo", ["temporada", "mes", "semana"])
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 600), (1366, 768), (1536, 730), (1920, 1080)])
+def test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo(abre, dia_29, ancho, alto, periodo):  # noqa: F811
+    page, _ = abre(dia_29, ancho=ancho, alto=alto, periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    expect(_numero(page, "lluvia")).to_contain_text("con aviso naranja o rojo hoy")
+    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+    assert _se_salen(page, ancho, False) == [] and page.evaluate(ENCIMADOS) == []

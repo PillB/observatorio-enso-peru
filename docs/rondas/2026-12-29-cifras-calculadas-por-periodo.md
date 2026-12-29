@@ -10,6 +10,7 @@
 | R5 | `periodos` en el contrato; `periodo.js` la lee; la tarjeta e «Indicadores» la escriben con su nota | Las tres de arriba |
 | R6 | Se corrigieron tres cosas que halló pillb2 en el PR #437: la falla que se partía en dos, «+1 puntos» y «t alimentos» | `test_un_corte_suelto_justo_antes_no_parte_la_falla`, `un cambio de uno dice «punto»…` |
 | R6 | La lluvia no tenía nada que sumar. pillb2 leyó los avisos del SENAMHI y propuso una fila del país con dos cuentas por día. La tarjeta dice los días en rojo, y no los avisos: el naranja o rojo estuvo 57 de 58 días y no distingue nada | `la lluvia cuenta sus días en rojo y sus avisos…` |
+| R6 | En vivo, la portátil se pasaba 53 px al ver un periodo: los días inventados tenían nombres y cifras más cortos que los de verdad. Se acortaron los textos de las tarjetas y la prueba usa ahora el documento del 29 de diciembre. En una ventana de menos de 740 px, lo que está en rojo sin tener tarjeta queda en el botón de su tema | `test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo` |
 | R7 | T520 a T522 | Ver abajo |
 | R8 | Faltan los lectores que la llenan, y que las estaciones de caudal tengan su medida | Ninguna |
 
@@ -27,6 +28,7 @@
 4. Un corte justo antes parte la falla, y una parte queda bajo 20. Fixed: vale cualquier ventana de diez minutos (`test_un_corte_suelto_justo_antes_no_parte_la_falla`).
 5. El nombre dice «en 30 días» al lado de la cifra de una semana. Fixed: en un periodo se quita (`en la tarjeta, la cifra ya calculada…`).
 6. El color de un aviso oficial cambia con el periodo. Fixed: es el mismo en los cuatro (`la lluvia cuenta sus días en rojo…`).
+7. Los días con rojo que ya pasaron llevaban «Proy.», como un aviso que todavía no pasa. Fixed: solo lo lleva lo de hoy (`la lluvia cuenta sus días en rojo…`).
 
 ## Mutaciones
 
