@@ -4,11 +4,12 @@ import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
 import { colorDe } from './color-tema.js';
 import { CORTES } from './cortes-gravedad.js';
-import { indicadorDe, serieEn } from './formulas.js';
-import { esPorDepartamento, gravedadDe, hayCorte } from './gravedad.js';
+import { indicadorDe, listo, serieEn } from './formulas.js';
+import { esPorDepartamento, gravedadDe, hayCorte, minimoDe } from './gravedad.js';
 import { medidaDe, MEDIDAS } from './medidas.js';
-import { crecimiento, desdeInicio } from './serie.js';
+import { cerrada, crecimiento, desdeInicio, hastaDe } from './serie.js';
 import { deLejos } from './temas.js';
+import { diaLima, fechaCorta } from './tiempo.js';
 
 /** Los números de siempre que son una medida. Se arma con ``ya``, y así no puede decir otra cosa que el selector. */
 const DE_SIEMPRE = new Map([...MEDIDAS.filter((m) => m.ya).map((m) => [m.ya, m.id]), ['respiratorias', 'respiratorias-se']]);
@@ -37,27 +38,34 @@ export function semaforoDe(x, filas, cortes = CORTES) {
   const id = x.hay && !x.viejo && medidaDelNumero(x);
   if (!id) return null;
   const en = porDepto(id, filas, cortes), pais = gravedadDe(id, null, filas, cortes) || (en.rojo.length + en.ambar.length ? SIN_PAIS : null);
-  return pais && { ...pais, en };
+  return pais && { ...pais, en, fuente: x.quien || '', hora: x.hora || null };
 }
-/** Qué tan rápido va, «subió 39 % en 2 sem», y cuánto suma desde el 1 de noviembre, «113.340 desde nov». Lo primero solo con semanas completas, y se calla si
- * el renglón ya compara con la semana anterior: dos cambios distintos en un número confunden. */
+/** Qué tan rápido va, «subió 39 % en 2 sem al 12 dic», y cuánto suma, «113.340 desde nov». Lo que suma llega hasta la semana que
+ * dice su renglón. Lo que creció termina antes, porque solo mira semanas completas, y por eso lleva su propio día. Se calla si el renglón ya compara con la semana anterior, porque dos cambios en un número confunden, y si
+ * antes hubo menos casos que el mínimo de su corte: el semáforo tampoco dice entonces que creció. */
 const CORRE = ['dengue', 'leptospirosis', 'neumonias', 'diarreas', 'respiratorias', 'camas-dengue'];
 const medidaQueCorre = (x) => (x.hay && !x.viejo && CORRE.includes(x.id) ? medidaDe(medidaDelNumero(x)) : null);
-const enDosSemanas = (v) => `${v < 0 ? 'bajó' : 'subió'} ${fmtNumber(Math.abs(v), 0)} % en 2 sem`;
-export function ritmoDe(x, filas) {
+const enDosSemanas = (v, serie) => `${Math.round(Math.abs(v)) ? `${v < 0 ? 'bajó' : 'subió'} ${fmtNumber(Math.abs(v), 0)} %` : 'sin cambio'} en 2 sem al ${fechaCorta(hastaDe(cerrada(serie)))}`;
+export function ritmoDe(x, filas, cortes = CORTES) {
   const m = medidaQueCorre(x);
   if (!m) return { velocidad: '', acumulado: '' };
   const serie = serieEn(m, indicadorDe(m, m.sitio || 'PE', filas), filas), t = crecimiento(serie, 2), suma = x.boletin ? desdeInicio(serie) : {};
   return {
-    velocidad: !x.cambio?.delta && Number.isFinite(t.valor) ? enDosSemanas(t.valor) : '',
+    velocidad: !x.cambio?.delta && Number.isFinite(t.valor) && t.antes >= minimoDe(m.id, cortes) ? enDosSemanas(t.valor, serie) : '',
     acumulado: Number.isFinite(suma.valor) ? `${fmtNumber(suma.valor)} desde nov` : '',
   };
+}
+/** Lo que tiene corte en este tema y no está en ninguno de sus números. Va a ``despues``: da color, se ve al abrir el tema y, en rojo, se nombra en la tarjeta. Sin esto
+ * el color dependería de qué números eligió cada quien, y un rojo que nadie eligió no saldría en ningún lado. */
+function conLosDemas(t, filas, cortes) {
+  const estan = new Set([...t.numeros, ...t.despues].map(medidaDelNumero)), faltan = cortes.map((c) => medidaDe(c.medida)).filter((m) => m?.tema === t.id && hayCorte(m.id, cortes) && !estan.has(m.id));
+  return [...t.despues, ...faltan.map((m) => listo(m, filas))];
 }
 /** Los temas con el semáforo puesto en cada número y, con todos juntos, el color del tema (color-tema.js). */
 export function conSemaforo(temas, filas, cortes = CORTES) {
   const porQue = (x) => (x.hay && !x.formula ? (hayCorte(medidaDelNumero(x), cortes) ? 'dato' : 'corte') : null);
-  const pone = (x) => { const semaforo = semaforoDe(x, filas, cortes); return { ...x, semaforo, ...ritmoDe(x, filas), sinColor: semaforo ? null : porQue(x) }; };
-  return temas.map((t) => { const con = { ...t, numeros: t.numeros.map(pone), despues: t.despues.map(pone) }; return { ...con, color: colorDe(con, deLejos) }; });
+  const pone = (x) => { const semaforo = semaforoDe(x, filas, cortes); return { ...x, semaforo, ...ritmoDe(x, filas, cortes), sinColor: semaforo ? null : porQue(x) }; };
+  return temas.map((t) => { const con = { ...t, numeros: t.numeros.map(pone), despues: conLosDemas(t, filas, cortes).map(pone) }; return { ...con, color: colorDe(con, deLejos) }; });
 }
 
 /** El mismo rango que usan los avisos: con él se elige la forma y el color. */
@@ -74,6 +82,7 @@ const lista = (titulo, l) => l.length > 0 && [titulo, l.join(', ')];
 export const lineasDe = (s) => [
   [`${nombreDe(s)} en el país`, s.dice],
   ['Corte', `${s.corte}. Es ${s.quien}, no un aviso oficial.`],
+  ['Dato', s.fuente && `${s.fuente}${s.hora ? `, hasta el ${fechaCorta(diaLima(Date.parse(s.hora)))}` : ''}.`],
   ['Ojo', s.ojo],
   ['Mejora', s.mejora && `llegó a su corte de mejora: ${s.mejora}`],
   lista('En rojo', s.en.rojo), lista('En ámbar', s.en.ambar), lista('Sin color, porque falta un dato', s.en.nada),

@@ -3,14 +3,12 @@
 import { fmtNumber } from '../lib/format.js';
 import { sonPocos } from './capas.js';
 import { CORTES } from './cortes-gravedad.js';
-import { cifraDe, gente, indicadorDe, porcientoConSigno, puedeSubir, serieEn, valorDe } from './formulas.js';
+import { cifraDe, comoSeVe, gente, indicadorDe, porcientoConSigno, puedeSubir, serieEn, valorDe } from './formulas.js';
 import { medidaDe } from './medidas.js';
 import { cerrada, conCuantos, contraElAno, crecimiento, desdeInicio, hastaDe, reciente } from './serie.js';
 import { fechaCorta } from './tiempo.js';
 
 const PERIODO = { 1: 'en 1 semana', 2: 'en 2 semanas', 4: 'en 4 semanas' };
-/** Se compara la cifra que se ve, con un decimal: «85 %» en verde, con el corte en 85, parecería un error. */
-const comoSeVe = (v) => Math.sign(v) * Math.round(Math.abs(v) * 10 + 1e-9) / 10;
 const CIEN_MIL = 1e5, SIN = { v: null };
 
 /** Con pocos casos antes no se dice que creció: ``pocos`` hace que la condición no se cumpla, sea cual sea su lado. */
@@ -114,6 +112,8 @@ function conCorte(corte, de) {
 
 const corteDe = (id, cortes) => cortes.find((c) => c.medida === id && esCorte(c));
 export const hayCorte = (id, cortes) => Boolean(corteDe(id, cortes));
+/** Con menos casos antes que estos no se dice que creció. */
+export const minimoDe = (id, cortes) => corteDe(id, cortes)?.minimo || 0;
 const conNumero = (i) => Boolean(i) && (i.estado === 'vigente' || sonPocos(i));
 /** ¿Los cortes de esta medida sirven para un departamento? */
 export function esPorDepartamento(id, cortes = CORTES) {

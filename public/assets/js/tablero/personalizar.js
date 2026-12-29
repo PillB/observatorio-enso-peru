@@ -5,7 +5,7 @@ import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigu
 import { conDiseno, conFormula, conNumerosDe, conOculto, conOrden, conPliegue, conTodos, DE_SIEMPRE, enOrden, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
-import { CABEN, conNumeros, idsDe, numeroPor, opciones } from './elegidos.js';
+import { CABEN, conNumeros, enSuLugar, idsDe, numeroPor, opciones } from './elegidos.js';
 import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador } from './elegir.js';
 import { calcula, tituloDe } from './formulas.js';
 import { chip } from './piezas.js';
@@ -132,7 +132,9 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   const nombreDe = (lista, id) => (SECCIONES[lista] ? SECCION[id] : suyo(lista, id).titulo);
 
   function mueve(cual) {
-    const [lista, id, pasos] = cual.split(':'), paso = Number(pasos), era = orden(lista);
+    const [lista, id, pasos] = cual.split(':'), paso = Number(pasos);
+    relee();
+    const era = orden(lista);
     const es = movido(era, id, paso);
     if (es.join() === era.join()) return;
     if (desde?.id !== id) desde = { id, lugar: era.indexOf(id) + 1 };
@@ -165,9 +167,10 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
 
   /** Pone un número en un lugar del tema; vacío, lo quita. */
   function eligeNumero({ dataset, value }) {
-    const [tema, k] = dataset.numero.split(':');
-    cambia((p) => { const ids = puestos(tema, p); ids.splice(Number(k), 1, ...(value ? [value] : [])); return conNumerosDe(p, tema, ids, deSiempre(tema)); });
-    dice(`${temaDe(tema).titulo}: ${puestos(tema).length} ${puestos(tema).length === 1 ? 'número' : 'números'}.`);
+    const [tema, k] = dataset.numero.split(':'), era = puestos(tema)[Number(k)];
+    let puso = false;
+    cambia((p) => { const ids = enSuLugar(puestos(tema, p), era, value); puso = Boolean(ids); return ids ? conNumerosDe(p, tema, ids, deSiempre(tema)) : p; });
+    dice(`${puso ? '' : 'No se cambió: esa lista ya es otra en otra pestaña. '}${temaDe(tema).titulo}: ${puestos(tema).length} ${puestos(tema).length === 1 ? 'número' : 'números'}.`);
   }
   function campo({ dataset, value }) {
     borrador = dataset.campo === 'nivel' ? conCampo(borrador, 'limite', value) : conCampo(borrador, dataset.campo, value);

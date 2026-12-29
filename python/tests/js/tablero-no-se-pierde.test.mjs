@@ -55,7 +55,7 @@ test('cada número de la lista se ve en la tarjeta de su tema, también si su fu
 test('cada enfermedad dice cuántos casos, cuánto creció, cuánto suma desde noviembre y cuántos murieron', () => {
   const sale = seVe(tarjeta(temasDe(...DIA)[0], AHORA));
   for (const x of temasDe(...DIA)[0].numeros) {
-    assert.match(x.velocidad, /^subió 50 % en 2 sem$/, x.id);
+    assert.match(x.velocidad, /^subió 50 % en 2 sem al 19 dic$/, x.id);
     assert.match(x.acumulado, /^8\d\d desde nov$/, x.id);
     assert.ok(sale.includes(x.velocidad) && sale.replaceAll('\u00a0', ' ').includes(x.acumulado), x.id);
   }

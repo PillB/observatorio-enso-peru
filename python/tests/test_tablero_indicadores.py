@@ -243,3 +243,15 @@ def test_los_disenos_y_el_armador_cumplen_wcag_segun_axe(abre, tema, ancho, alto
     ventana.locator("[data-compara]").click()
     malas["comparar"] = page.evaluate(AXE, WCAG)
     assert {d: x for d, x in malas.items() if x} == {}
+
+
+@pytest.mark.browser
+def test_cambiar_un_numero_no_borra_otro_si_la_lista_cambio_en_otra_pestana(abre):  # noqa: F811
+    """Se escribe lo que dejó la otra pestaña sin su aviso, que puede venir en camino: aquí todavía se ve la lista de antes."""
+    page, _ = abre()
+    _pon(page, _vista(numeros={"servicios": ["agua", "transporte", "agua-imprevistos"]}))
+    _abre_ventana(page)
+    page.evaluate("""() => { const k = Object.keys(localStorage).find((x) => (localStorage.getItem(x) || '').includes('"numeros"'));
+      const v = JSON.parse(localStorage.getItem(k)); v.numeros.servicios = ['transporte', 'agua-imprevistos']; localStorage.setItem(k, JSON.stringify(v)); }""")
+    page.locator("[data-numero='servicios:1']").select_option("combustible")
+    assert _guardada(page)["numeros"]["servicios"] == ["combustible", "agua-imprevistos"]

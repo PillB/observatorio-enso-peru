@@ -12,6 +12,7 @@ import statistics
 import subprocess
 from collections import Counter
 from datetime import date, timedelta
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pytest
@@ -24,7 +25,7 @@ CORRE = """
 import { readFileSync } from 'node:fs';
 const [{ afuera }, { MEDIDAS }, F, { POBLACION, PROVINCIA }] = await Promise.all(['modelo1', 'medidas', 'formulas', 'lugares-peru'].map((m) => import(`%s/${m}.js`)));
 const { docs, ahora } = JSON.parse(readFileSync(0, 'utf8')), filas = afuera(docs, ahora), son = [];
-const LIMITES = { nivel: [1, 2, 3], conteo: [1, 4, 5, 7, 150], porcentaje: [5, 30, 85], tasa: [100, 8000] };
+const LIMITES = { nivel: [1, 2, 3], conteo: [1, 4, 5, 7, 150], porcentaje: [5, 30, 85], tasa: [100, 8000], precio: [2, 5] };
 for (const m of MEDIDAS) {
   if (m.pais) son.push({ m, f: null, x: F.listo(m, filas) });
   for (const formula of F.formulasDe(m)) for (const donde of F.eligeDonde(formula, m) ? [[], ['20'], ['09', '20', '24']] : [[]]) for (const op of ['min', 'max']) for (const limite of [...LIMITES[m.tipo], -10, 20]) for (const semanas of F.FORMULAS[formula].semanas ? [1, 2, 4] : [2]) {
@@ -41,6 +42,12 @@ def _corre(docs: dict, ahora=AHORA) -> dict:
     r = subprocess.run([_need_node(), "--input-type=module", "-e", CORRE % JS.as_uri()], input=entra, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr[-3000:]
     return json.loads(r.stdout)
+
+
+def _llega(valor: float, f: dict) -> bool:
+    """¿Cumple el límite la cifra que se lee, con un decimal? En decimal exacto, y no con la cuenta de la página."""
+    lee = Decimal(repr(round(valor, 9))).quantize(Decimal("0.1"), ROUND_HALF_UP)
+    return (operator.ge if f["op"] == "min" else operator.le)(lee, Decimal(str(f["limite"])))
 
 
 def _suma_o_nada(valores) -> float | None:
@@ -134,7 +141,7 @@ class Aparte:
         alzas = [100 * (hoy - antes) / antes for hoy, antes in tramos if hoy is not None and antes is not None and antes >= 100]
         if not alzas or de == "creceMas":
             return max(alzas, default=None)
-        return sum(a >= f["limite"] if f["op"] == "min" else a <= f["limite"] for a in alzas)
+        return sum(_llega(a, f) for a in alzas)
 
     def _semanas(self, m: dict, codigo: str) -> list[tuple] | None:
         """(primer día, valor, el del año pasado, si está completa) de cada semana o de cada día de un lugar. Que la última semana sean
@@ -180,8 +187,7 @@ class Aparte:
         return len(hay) == max(1, len(donde)) and len(son) >= 0.95 * sum(hay)
 
     def _contar(self, m, f, son):
-        compara = operator.ge if f["op"] == "min" else operator.le
-        return sum(compara(self._dato(m, i), f["limite"]) for i in son)
+        return sum(_llega(self._dato(m, i), f) for i in son)
 
     def _parte(self, m, f, son):
         return 100 * self._contar(m, f, son) / len(son)

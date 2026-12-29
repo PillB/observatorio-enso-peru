@@ -44,7 +44,9 @@ const POR_LLUVIAS = { ...COEN, tema: 'inundacion', capa: 'lluvia' }, POR_HUAICOS
 const CAMAS = { tema: 'sanitario', por: 'departamento', nota: 'Son hospitales del MINSA y de los gobiernos regionales; EsSalud y las clínicas no informan aquí.' };
 const ALGUNOS = { algunos: 'Ahí ningún hospital informa estas camas' };
 /** De una fila, el valor de una medida que no es el suyo: la fuente da las camas libres y, de denominador, todas. */
-export const SACA = { ocupadas: (i) => (i.valor === null || !i.denominador ? null : (1 - i.valor / i.denominador) * 100) };
+/** Más camas libres que camas, o una cantidad negativa, es un dato mal escrito: no da un porcentaje, ni mucho menos un verde. */
+export const camasOcupadas = (libres, todas) => (Number.isFinite(libres) && todas > 0 && libres >= 0 && libres <= todas ? (1 - libres / todas) * 100 : null);
+export const SACA = { ocupadas: (i) => camasOcupadas(i.valor, i.denominador) };
 const OCUPACION = { tipo: 'porcentaje', saca: 'ocupadas', pide: 85 };
 /** Un precio diario de Lima. Sus semanas se promedian. */
 const PRECIO = { sitio: '15', tipo: 'precio', serie: 'promedio', anual: true };

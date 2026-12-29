@@ -82,3 +82,18 @@ crecimiento. La primera semana es la del 11 de octubre, para poder comparar la p
 | T367 | 28 dic 2026 | En los diseños densos y en la sala, un número con bandera puede callar «Ya ocurre» | Hay que saber que sin rótulo es algo que ya pasó | Un pronóstico siempre lo dice. Con la bandera no cabían los dos | Con T371 |
 | T368 | 28 dic 2026 | Cuatro diseños alternativos (con departamentos, tira, columnas y tabla) piden bajar hasta 121 px en una portátil, y el de certeza hasta 80 | No se ven de una vez | El de siempre, con los datos del 28 de diciembre, pide 12 px o menos, y en el Modo sala 34 o menos; sin la bandera eran 14 y 29; los otros son para comparar | Si alguien se queda con uno |
 | T369 | 28 dic 2026 | No se mide qué diseño prefiere la gente | La comparación la decide cada persona, sin estadística | No se mide a nadie sin que el propietario lo decida | Si lo pide |
+
+## Primera ronda de revisión externa
+
+Un revisor que no escribió el código halló 18 puntos en la versión conjunta con el rediseño. Estos ocho eran de esta parte; cada uno se reprodujo antes de corregirlo.
+
+| Qué pasaba | Qué hace ahora | Prueba |
+|---|---|---|
+| El color de un tema dependía de qué números eligió cada quien. El 28 de diciembre, los hospitalizados por dengue estaban en rojo y nada lo decía | Todo lo que tiene corte da color a su tema. En rojo se nombra en la tarjeta, y el resto se ve al abrirla | `el color de un tema no depende de qué números eligió…` |
+| Una fórmula contaba con todos los decimales y el semáforo con uno: 89,95 % era «90 %» en rojo y no entraba en «90 o más» | Las dos usan la cifra que se ve | `una fórmula cuenta con la misma cifra…` y la cuenta aparte en Python |
+| Más camas libres que camas daba «−100 %» en verde | Sin dato | `más camas libres que camas…` |
+| La suma con lugares de menos de 5 parecía exacta | Dice cuánto más puede ser | `una suma con lugares de menos de 5…` |
+| Que la última semana tuviera menos de 5 impedía comparar las completas | Se comparan | `que la última semana tenga menos de 5…` |
+| Con dos pestañas, cambiar un número podía borrar otro | Se busca el número por su nombre; si ya no está, no se cambia nada y se dice | `test_cambiar_un_numero_no_borra_otro…` |
+| «Subió 39 % en 2 sem», junto a una semana posterior a las que compara | Lleva su día: «al 12 dic» | `cuánto creció dice hasta qué día…` |
+| Decía «subió 0 %», o que subió con pocos casos | «Sin cambio», o nada si no llega al mínimo de su corte | La misma |

@@ -128,12 +128,12 @@ function lugaresDe(m, donde, lista) {
   return donde.length ? todas.filter((i) => donde.includes(dep(i))) : todas;
 }
 /** Los que tienen dato de hoy o, de un boletín atrasado, lo último que dijo. */
-function conLugares(m, donde, filas) {
+function conLugares(m, donde, filas, historia = false) {
   const lista = deFila(m.fila, filas), suyas = lugaresDe(m, donde, lista);
   const vivas = conDato(m, suyas, 'vigente'), viejas = !vivas.length && m.boletin ? conDato(m, suyas, 'atrasado') : [];
   const son = vivas.length ? vivas : viejas;
   const pocos = suyas.filter(sonPocos);
-  if (!son.length && !m.total) return { falta: faltaEn(m, donde, suyas, lista) };
+  if (!son.length && !m.total && !(historia && pocos.length)) return { falta: faltaEn(m, donde, suyas, lista) };
   return { son, pocos, viejo: viejas.length > 0, esperan: cuantos(m, donde, suyas.length), lista };
 }
 /** De una lista de solo los lugares en aviso: vacía vale cero si su total también lo dice; si faltan muchos, no se cuenta. */
@@ -160,7 +160,7 @@ const conHistoria = (con) => (con.falta === undefined ? { ...con, son: [...con.s
 const usaPais = (f) => f.formula === 'cambio' || (!f.donde.length && ['proporcion', 'tasa', 'crece', 'anual', 'temporada'].includes(f.formula));
 function base(m, f, filas) {
   if (usaPais(f)) return conPais(m, filas);
-  if (FORMULAS[f.formula].serie) return conHistoria(conLugares(m, f.donde, filas));
+  if (FORMULAS[f.formula].serie) return conHistoria(conLugares(m, f.donde, filas, true));
   return m.total ? deLista(m, f.donde, filas) : conLugares(m, f.donde, filas);
 }
 
@@ -190,7 +190,10 @@ export function condicionDe(m, { op, limite }) {
   const borde = op === 'min' ? 'o más' : 'o menos';
   return ['porcentaje', 'precio'].includes(m.tipo) ? `con ${m.que} de ${cifraDe(m, limite)} ${borde}` : `con ${cifraDe(m, limite)} ${borde} ${m.que}`;
 }
-const cumple = (m, { op, limite }) => (i) => (op === 'min' ? valorDe(m, i) >= limite : valorDe(m, i) <= limite);
+/** Se compara la cifra que se ve, con un decimal, igual que en los cortes del semáforo: «90 %» contado como menos de 90 parecería un error. */
+export const comoSeVe = (v) => Math.sign(v) * Math.round(Math.abs(v) * 10 + 1e-9) / 10;
+const llega = ({ op, limite }, v) => (op === 'min' ? comoSeVe(v) >= limite : comoSeVe(v) <= limite);
+const cumple = (m, f) => (i) => llega(f, valorDe(m, i));
 
 // Con menos de 5 personas no se da el número (capas.js). No es un dato que falte: se sabe que va de 0 a 4, y a veces eso alcanza para
 // contestar. Cuando no alcanza no se adivina, y dejarlo fuera de un promedio o de una tasa la subiría sin decirlo.
@@ -267,7 +270,7 @@ const CUENTAS = {
   },
   total(m, f, { son, pocos }) {
     const v = suma(son.map((i) => i.valor));
-    return { valor: v, grande: cifraDe(m, v), que: m.que, extra: pocos.length ? `más lo de ${pocosEn(pocos)}: menos de 5, sin número` : '', usa: son, son: son.length + pocos.length, minimo: true };
+    return { valor: v, grande: cifraDe(m, v), que: m.que, extra: pocos.length ? `más 0 a ${TOPE * pocos.length} en ${pocosEn(pocos)}: menos de 5, sin número` : '', usa: son, son: son.length + pocos.length, minimo: true };
   },
   proporcion(m, f, { son, pocos }) {
     if (pocos.length) return noAlcanza(pocos);
@@ -302,7 +305,7 @@ const CUENTAS = {
   crece: entreTramos(crecimiento),
   anual: entreTramos(contraElAno),
   crecen(m, f, { son }, filas) {
-    const con = crecidas(m, son, f, filas), van = con.filter(({ t }) => (f.op === 'min' ? t.valor >= f.limite : t.valor <= f.limite)).map(({ i }) => i);
+    const con = crecidas(m, son, f, filas), van = con.filter(({ t }) => llega(f, t.valor)).map(({ i }) => i);
     if (!con.length) return ningunoEntra(m, son, f, filas);
     return { valor: van.length, grande: fmtNumber(van.length), que: `${lugares(m, van.length)} ${conCambio(m, f)}`, extra: `${DESDE_CUANTOS(son, con)}, ${hastaSemana(m, con[0].i, filas)}`, usa: con.map(({ i }) => i), van, son: seSabeDe(m, son, con, f, filas), minimo: true, sinSemana: true };
   },

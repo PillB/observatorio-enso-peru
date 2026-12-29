@@ -33,6 +33,14 @@ export function idsDe(tema, son, guardados = []) {
   return { ids: ids.length ? ids : tema.numeros.map((x) => x.id), perdidos: guardados.filter((id) => !hay.has(id)) };
 }
 
+/** ``ids`` con ``nuevo`` donde estaba ``era``; sin ``nuevo``, lo quita, y sin ``era``, lo agrega al final. Se busca por su nombre y no por su lugar: otra pestaña
+ * pudo quitar uno, y el lugar sería de otro. ``null`` si ya no está, si el nuevo ya se ve o si no cabe. */
+export function enSuLugar(ids, era, nuevo) {
+  const k = era === undefined ? ids.length : ids.indexOf(era);
+  if (k < 0 || k >= CABEN || ids.includes(nuevo)) return null;
+  return [...ids.slice(0, k), ...(nuevo ? [nuevo] : []), ...ids.slice(k + 1)];
+}
+
 /** Los temas con los números de la persona. Los de siempre que quitó pasan a ``despues``: se ven al abrir el tema. Su nivel, su lista y sus reglas siguen saliendo de la vista entera: elegir un número no
  * baja una alerta, y lo rojo que ningún número explica se nombra debajo (``mas``, en temas.js). */
 export function conNumeros(temas, filas, { numeros, formulas }) {
@@ -42,6 +50,6 @@ export function conNumeros(temas, filas, { numeros, formulas }) {
     return [t.id, idsDe(t, son, numeros[t.id]).ids.map((id) => son.find((x) => x.id === id).entrada)];
   }));
   const suyos = new Map(cincoTemas(filas, { ...NUMEROS, ...elegidos }).map((t) => [t.id, t]));
-  const quitados = (t, van) => t.numeros.filter((x) => !van.some((y) => y.id === x.id));
-  return conSemaforo(temas.map((t) => { const van = suyos.get(t.id); return numeros[t.id] ? { ...t, numeros: van.numeros, mas: van.mas, despues: [...quitados(t, van.numeros), ...t.despues] } : t; }), filas);
+  const quitados = (t, van) => [...t.numeros, ...t.despues].filter((x) => !van.some((y) => y.id === x.id));
+  return conSemaforo(temas.map((t) => { const van = suyos.get(t.id); return numeros[t.id] ? { ...t, numeros: van.numeros, mas: van.mas, despues: quitados(t, van.numeros) } : t; }), filas);
 }
