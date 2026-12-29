@@ -33,7 +33,7 @@ RELOJ = timedelta(hours=2)
 #: Un cálculo que tardó más que esto se quedó dormido a la mitad: sus datos ya son viejos, y hay imágenes nuevas.
 DURMIO = timedelta(minutes=15)
 #: Lo que una vuelta deja para la siguiente, además de los intentos y las imágenes viejas de hoy.
-RECUERDA = ("imagen", "enviado", "contado", "reconstruido", "disco", "respaldo", "titular", "mio")
+RECUERDA = ("imagen", "enviado", "contado", "reconstruido", "disco", "respaldo", "titular", "mio", "cuenta")
 #: La de respaldo envía si lo publicado se quedó atrás más que esto: la otra perdió dos vueltas seguidas.
 ATRASO = timedelta(minutes=30)
 #: Y una vez cada tanto envía aunque la otra vaya al día: un respaldo que no envía nunca se descubre roto el día que hace falta.
@@ -136,50 +136,57 @@ class Vuelta:
             self.por_enviar.unlink()
             raise
         if self.reloj() < vence:
-            self.estado["hizo"] = "envio"
-            self._manda(self._si_hace_falta(doc, imagen) if self.estado.get("respaldo") else cuerpo, imagen, hecho)
+            hizo, cuerpo = self._si_hace_falta(doc, imagen) if self.estado.get("respaldo") else ("envio", cuerpo)
+            self.estado["hizo"] = hizo if hizo == "callo" or self._manda(cuerpo, imagen, hecho) else "callo"
         self.por_enviar.unlink()
 
-    def _manda(self, cuerpo: bytes, imagen: datetime, hecho: str) -> None:
-        """Con dos que calculan, otra pudo enviar uno más nuevo mientras tanto. El tablero no recibe el de aquí, y no es una falla."""
-        if not cuerpo:
-            return
+    def _manda(self, cuerpo: bytes, imagen: datetime, hecho: str) -> bool:
+        """Si el tablero lo recibió. Con dos respaldos, el otro pudo enviar uno igual de nuevo mientras tanto, y no es una falla. Para la principal sí: si
+        siempre le ganan, lo que se ve no es lo suyo. Cuál tiene lo dice el tablero al rechazarlo; leerlo otra vez daría la copia de hace un minuto."""
         try:
             self._envia(cuerpo)
-        except NoGuardado:
-            if not self._hay_uno_mas_nuevo(hecho):
+        except NoGuardado as e:
+            if not self.estado.get("respaldo") or e.guardado < hecho:
                 raise
-            self.estado["hizo"] = "callo"
-            return
+            return False
         self.estado.update(enviado=_escrita(imagen), mio=hecho)
         archivo.anota_envio(self.datos, imagen, self.reloj())
         self._anota()  # antes de borrarlo: un corte entre los dos lo envía otra vez, y al tablero le da igual
+        return True
 
-    def _hay_uno_mas_nuevo(self, hecho: str) -> bool:
+    def _mira_lo_publicado(self) -> None:
+        """Deja en ``titular`` la última imagen que envió otra computadora, y en ``cuenta``, la de los aciertos. Si no se pudo leer, vale lo de la vuelta
+        anterior; sin nada de antes no se envía, porque se borraría la cuenta publicada."""
         try:
-            return _hora((self._publicado() or {})["generadoEn"]) > _hora(hecho)
-        except (ValueError, KeyError, TypeError):
-            return False
+            otro = self._publicado()
+        except FuenteError as e:
+            if "cuenta" not in self.estado:
+                raise
+            self.avisos.append(f"{e}")
+            return
+        try:
+            imagen, cuenta, hecho = _escrita(_hora(otro["imagen"]["hora"])), otro["comprobacion"], otro["generadoEn"]
+        except (ValueError, KeyError, TypeError):  # no hay nada publicado, o no se entiende
+            self.estado.pop("titular", None)
+            return
+        self.estado.update(cuenta=cuenta, **({} if hecho == self.estado.get("mio") else {"titular": imagen}))
 
-    def _si_hace_falta(self, doc: dict, imagen: datetime) -> bytes:
-        """Lo que envía la de respaldo, o nada si la otra va al día. Si lo publicado es suyo, la otra sigue callada y envía cada vez. La cuenta de
+    def _si_hace_falta(self, doc: dict, imagen: datetime) -> tuple[str, bytes]:
+        """La de respaldo calla si la otra va al día, salvo que toque probar. Lo que publicó ella misma no dice que la otra haya vuelto. La cuenta de
         los aciertos sigue siendo la de la otra, con sus fechas: es la de casi todo lo que se publicó. Si la otra no vuelve, esa cuenta se
         atrasa y a los tres días se abre su incidencia, que es como se sabe."""
-        otro = self._publicado()
-        try:
-            publicada, cuenta, es_mio = _hora(otro["imagen"]["hora"]), otro["comprobacion"], otro["generadoEn"] == self.estado.get("mio")
-        except (ValueError, KeyError, TypeError):  # no hay nada publicado, o no se entiende
-            return documento.escribe(doc)
-        if not es_mio:
-            self.estado["titular"] = _escrita(publicada)
-            if imagen - publicada < ATRASO:
-                self.estado["hizo"] = "ensayo" if self._toca_ensayo(imagen, publicada) else "callo"
-        return b"" if self.estado["hizo"] == "callo" else documento.escribe({**doc, "comprobacion": cuenta})
+        self._mira_lo_publicado()
+        titular = self.estado.get("titular")
+        if titular is None:
+            return "envio", documento.escribe(doc)
+        atraso = imagen - _hora(titular)
+        hizo = "envio" if atraso >= ATRASO else "ensayo" if self._toca_ensayo(imagen, atraso) else "callo"
+        return hizo, documento.escribe({**doc, "comprobacion": self.estado["cuenta"]})
 
-    def _toca_ensayo(self, imagen: datetime, publicada: datetime) -> bool:
+    def _toca_ensayo(self, imagen: datetime, atraso: timedelta) -> bool:
         """Con una imagen más vieja que la publicada no: la página retrocedería."""
         enviado = self.estado.get("enviado")
-        return imagen >= publicada and (enviado is None or imagen - _hora(enviado) >= ENSAYO)
+        return atraso >= timedelta(0) and (enviado is None or imagen - _hora(enviado) >= ENSAYO)
 
     def _reloj_bueno(self) -> bool:
         ultima = archivo.ultima_imagen(self.datos, self.reloj())

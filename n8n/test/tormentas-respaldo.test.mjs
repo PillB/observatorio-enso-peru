@@ -13,90 +13,91 @@ const EJEMPLOS = JSON.parse(readFileSync(new URL('fixtures/tormentas-respaldo.js
 const contesta = (cual, cambios = {}) => ({ statusCode: EJEMPLOS[cual].statusCode, data: JSON.stringify({ ...EJEMPLOS[cual].dice, ...cambios }) });
 const sitio = (horas) => ({ statusCode: 200, data: JSON.stringify({ configurado: true, horasDesdeTormentas: horas }) });
 
-/** Corre «Revisar» a una hora UTC. Devuelve lo que diría su salida, con ``error`` si falla. */
-function revisa({ calcula = contesta('callo'), pagina = sitio(0.2), hora = '03:25', aMano = false } = {}) {
+const VUELTA = 15 * 60e3;
+const corre = new Function('$', '$input', '$execution', '$getWorkflowStaticData', 'Date', nodo('Revisar').parameters.jsCode);
+
+/** Corre «Revisar». Devuelve lo que diría su salida, con ``error`` si falla. Como n8n, guarda ``memoria`` solo si termina bien. */
+function revisa({ calcula = contesta('callo'), pagina = sitio(0.2), hora = Date.parse('2026-12-29T03:25:07Z'), aMano = false, memoria = {} } = {}) {
   const nodos = { Configuración: { calcula: 'http://tormentas:8080/vuelta' }, [CALCULA]: calcula };
   const $ = (n) => ({ isExecuted: nodos[n] !== null, first: () => ({ json: nodos[n] }) });
-  class Reloj extends Date { constructor(...a) { super(...(a.length ? a : [`2026-12-29T${hora}:07Z`])); } }
-  const corre = new Function('$', '$input', '$execution', 'Date', nodo('Revisar').parameters.jsCode);
+  const suya = structuredClone(memoria);
+  class Reloj extends Date { static now() { return hora; } }
   try {
-    return corre($, { first: () => ({ json: pagina }) }, { mode: aMano ? 'test' : 'production' }, Reloj)[0].json;
+    const [{ json }] = corre($, { first: () => ({ json: pagina }) }, { mode: aMano ? 'test' : 'production' }, () => suya, Reloj);
+    Object.assign(memoria, JSON.parse(JSON.stringify(suya)));
+    return json;
   } catch (e) { return { error: e.message }; }
 }
-/** En cuáles de las vueltas de un día avisa un problema que empieza en la primera. ``en(i)`` arma lo que se ve en la vuelta ``i`` (desde 1). */
-const avisos = (en, vueltas = 96) => Array.from({ length: vueltas }, (_, i) => i + 1).filter((i) => {
-  const minutos = 10 + 15 * (i - 1) + 60; // empieza a la 01:10 UTC
-  const hora = `${String(Math.floor(minutos / 60) % 24).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`;
-  return revisa({ ...en(i), hora }).error;
-});
-const horasEntre = (l) => l.slice(1).map((x, i) => (x - l[i]) / 4);
+
+/** En cuáles de las vueltas avisa. ``en(i)`` arma lo que se ve en la vuelta ``i``, desde 0, o null si n8n se la saltó. Ninguna llega en punto. */
+function avisos(en, vueltas = 96) {
+  const memoria = {}, l = [];
+  for (let i = 0; i < vueltas; i++) {
+    const mundo = en(i), tarde = (i * 37) % 120 * 1000;
+    if (mundo && revisa({ ...mundo, memoria, hora: Date.parse('2026-12-29T03:25:00Z') + i * VUELTA + tarde }).error) l.push(i);
+  }
+  return l;
+}
+const FALLA = { calcula: contesta('falla') }, ENVIO = { calcula: contesta('envio') };
+/** Todo lo que puede andar mal, y lo que se dice. */
+const PROBLEMAS = [
+  [FALLA, /El respaldo falló: no se pudo enviar: HTTP 401/],
+  [ENVIO, /Google dejó de enviar .* La última imagen que envió otro es la de las \d\d:\d\d del \d\d\/12$/],
+  [{ calcula: { error: { message: 'getaddrinfo ENOTFOUND tormentas' } } }, /no contesta en http:\/\/tormentas:8080\/vuelta: getaddrinfo ENOTFOUND/],
+  [{ calcula: { error: { level: 'info', description: 'The target 172.18.0.2 is not allowed.' } } }, /vuelta: The target 172\.18\.0\.2 is not allowed/],
+  [{ calcula: { statusCode: 404, data: '{"error":"solo hay POST /vuelta"}' } }, /no contesta .*: HTTP 404/],
+  [{ calcula: { statusCode: 200, data: '<html>' } }, /no contesta/],
+  [{ pagina: { error: { message: 'connect ETIMEDOUT' } } }, /El sitio no dice cómo va .*ETIMEDOUT/],
+  [{ pagina: { statusCode: 503, data: '{"error":"La base no responde."}' } }, /HTTP 503/],
+  [{ pagina: { statusCode: 200, data: 'Just a moment' } }, /El sitio no dice/],
+  [{ pagina: { statusCode: 200, data: '{"configurado":false,"horasDesdeTormentas":null}' } }, /en Cloudflare falta TABLERO_INGESTA_TOKEN/],
+  [{ pagina: sitio(null) }, /no tiene ningún pronóstico/],
+  [{ calcula: null, pagina: sitio(0.77) }, /de hace 46 minutos/],
+];
 
 test('si todo anda, termina bien y lo dice', () => {
   for (const cual of ['callo', 'ensayo', 'ocupado']) {
-    assert.deepEqual(revisa({ calcula: contesta(cual) }), { resultado: 'bien', dice: '', respaldo: cual, horas: 0.2 });
+    assert.deepEqual(revisa({ calcula: contesta(cual), pagina: sitio(0.75) }), { resultado: 'bien', dice: '', respaldo: cual, horas: 0.75 });
   }
   assert.equal(revisa({ calcula: null }).respaldo, 'sin respaldo');
 });
 
-test('un problema que dura avisa a la segunda vuelta y después cada seis horas, no cada quince minutos', () => {
-  for (const [cual, dice] of [['falla', /El respaldo falló: no se pudo enviar: HTTP 401/], ['envio', /Google dejó de enviar .* La última imagen que envió otro es la de las \d\d:\d\d del \d\d\/12$/]]) {
-    const l = avisos((seguidas) => ({ calcula: contesta(cual, { seguidas }) }));
-    assert.deepEqual(l, [2, 26, 50, 74], cual);
-    assert.match(revisa({ calcula: contesta(cual, { seguidas: 2 }) }).error, dice);
-    assert.match(revisa({ calcula: contesta(cual, { seguidas: 3 }) }).dice, dice, 'mientras tanto queda dicho en la salida');
-  }
-  assert.doesNotMatch(revisa({ calcula: contesta('envio', { seguidas: 2, titular: null }) }).error, /NaN|Invalid|null/);
-});
-
-test('una página vieja avisa aunque el respaldo diga que todo va bien, y también sin respaldo', () => {
-  for (const calcula of [contesta('callo'), contesta('ocupado'), null]) {
-    const l = avisos((i) => ({ calcula, pagina: sitio(0.8 + i / 4) }));
-    assert.equal(l[0], 1, 'pasa de una hora en la primera vuelta');
-    assert.ok(horasEntre(l).every((h) => h >= 5.75 || h === 0.25) && l.length <= 8, `${l}`);
-    assert.match(revisa({ calcula, pagina: sitio(1.02) }).error, /de hace 61 minutos/);
-    assert.equal(revisa({ calcula, pagina: sitio(1) }).resultado, 'bien');
-  }
-});
-
-test('la primera vuelta que ve la página vieja es la que avisa, caiga donde caiga', () => {
-  for (let c = 76; c <= 101; c++) { // centésimas de hora, como las da el sitio
-    const vueltas = [0, 25, 50].map((mas) => revisa({ pagina: sitio((c + mas) / 100) }));
-    const primera = vueltas.find((v) => v.error || v.dice);
-    assert.ok(primera.error, `empezando en ${c} centésimas`);
-  }
-});
-
-test('un contenedor o un sitio que no contesta avisa cuatro veces al día, y el motivo llega entero', () => {
-  const caidas = [
-    [{ calcula: { error: { message: 'getaddrinfo ENOTFOUND tormentas' } } }, /no contesta en http:\/\/tormentas:8080\/vuelta: getaddrinfo ENOTFOUND/],
-    [{ calcula: { error: { level: 'info', description: 'The target 172.18.0.2 is not allowed.' } } }, /vuelta: The target 172\.18\.0\.2 is not allowed/],
-    [{ calcula: { statusCode: 404, data: '{"error":"solo hay POST /vuelta"}' } }, /no contesta .*: HTTP 404/],
-    [{ calcula: { statusCode: 200, data: '<html>' } }, /no contesta/],
-    [{ pagina: { error: { message: 'connect ETIMEDOUT' } } }, /El sitio no dice cómo va .*ETIMEDOUT/],
-    [{ pagina: { statusCode: 503, data: '{"error":"La base no responde."}' } }, /HTTP 503/],
-    [{ pagina: { statusCode: 200, data: 'Just a moment' } }, /El sitio no dice/],
-    [{ pagina: sitio(null) }, /no tiene ningún pronóstico/],
-  ];
-  for (const [mundo, dice] of caidas) {
-    const l = avisos(() => mundo);
-    assert.equal(l.length, 4, `${dice}`);
-    assert.deepEqual(horasEntre(l), [6, 6, 6]);
+test('un problema que dura avisa a la segunda vuelta y a la tercera, y después cada seis horas', () => {
+  for (const [mundo, dice] of PROBLEMAS) {
+    assert.deepEqual(avisos(() => mundo), [1, 2, 25, 49, 73], `${dice}`);
+    assert.match(revisa(mundo).dice, dice, 'mientras no avisa, queda dicho en la salida');
     assert.match(revisa({ ...mundo, aMano: true }).error, dice, 'a mano se ve siempre');
   }
-});
-
-test('a mano falla siempre que haya un problema, y no cuando no lo hay', () => {
-  assert.match(revisa({ calcula: contesta('falla', { seguidas: 9 }), aMano: true }).error, /El respaldo falló/);
+  assert.doesNotMatch(revisa({ calcula: contesta('envio', { titular: null }) }).dice, /NaN|Invalid|null/);
   assert.equal(revisa({ aMano: true }).resultado, 'bien');
 });
 
-test('dos problemas a la vez se dicen los dos', () => {
-  assert.match(revisa({ calcula: contesta('falla', { seguidas: 7 }), pagina: sitio(1.1) }).error, /El respaldo falló.*hace 66 minutos/);
+test('el que va y viene no avisa cada vez que vuelve, y uno suelto no avisa', () => {
+  const azar = (i) => (Math.imul(i + 1, 2654435761) >>> 16) % 100; // siempre los mismos, repartidos de 0 a 99
+  const casos = [
+    ['uno suelto cada diez', (i) => i % 10 === 0, 0, 0], ['dos sí y uno no', (i) => i % 3 < 2, 3, 7], ['tres sí y uno no', (i) => i % 4 < 3, 3, 7],
+    ['dos sí y dos no', (i) => i % 4 < 2, 3, 7], ['la mitad, al azar', (i) => azar(i) < 50, 3, 9], ['dos seguidas cada tres horas', (i) => i % 12 < 2, 8, 8],
+  ];
+  for (const [nombre, mal, menos, mas] of casos) {
+    const n = avisos((i) => (mal(i) ? ENVIO : {})).length;
+    assert.ok(n >= menos && n <= mas, `${nombre}: ${n} al día`);
+  }
+});
+
+test('avisa pronto aunque n8n se salte la vuelta en que tocaba, y si estuvo apagado empieza de nuevo', () => {
+  assert.deepEqual(avisos((i) => (i === 1 ? null : FALLA), 24), [2]);
+  assert.deepEqual(avisos((i) => (i > 0 && i < 30 ? null : FALLA), 40), [31, 32]);
+});
+
+test('dos problemas se dicen los dos, y el que empieza después avisa cuando le toca', () => {
+  const dos = { calcula: contesta('falla', { hizo: 'envio', titular: '2026-12-29T02:00:00Z', fallas: ['no se pudo ordenar lo guardado: OSError'] }), pagina: sitio(1.1) };
+  assert.match(revisa(dos).dice, /no se pudo ordenar.*Google dejó de enviar.*21:00 del 28\/12.*hace 66 minutos/);
+  assert.deepEqual(avisos((i) => (i < 5 ? FALLA : { ...FALLA, pagina: sitio(1.1) }), 24), [1, 2, 6, 7]);
 });
 
 test('no trae claves, corre entre las vueltas de Google y se importa apagado', () => {
   assert.equal(flujo.active, false);
-  assert.ok(flujo.nodes.every((n) => !n.credentials) && !/token|bearer|authorization/i.test(JSON.stringify(flujo)));
+  assert.ok(flujo.nodes.every((n) => !n.credentials) && !/token|bearer|authorization/i.test(JSON.stringify(flujo).replace('falta TABLERO_INGESTA_TOKEN', '')));
   const minutos = nodo('Cada 15 minutos').parameters.rule.interval[0].expression.split(' ')[0].split(',').map(Number);
   const google = readFileSync(new URL('../../nube/tormentas/instala.sh', import.meta.url), 'utf8').match(/(\d+)-59\/15 \* \* \* \*/)[1];
   assert.deepEqual(minutos.map((m) => m % 15), Array(4).fill(minutos[0] % 15));

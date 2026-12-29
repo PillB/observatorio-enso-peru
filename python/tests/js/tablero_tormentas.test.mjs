@@ -89,6 +89,12 @@ describe('tormentas', () => {
     assert.equal(await manda({ ...con, TABLERO_TORMENTAS_TOKEN: '' }, RESPALDO, 4), 201, 'el respaldo no depende del otro');
   });
 
+  it('en la dirección de un despliegue anterior, que guarda los secretos de su día, no entra ningún documento', async () => {
+    const d = doc(hace(1)), manda = async (sitio) => (await ingestar(env, 'tormentas', d, { sitio: `https://${sitio}` })).status;
+    assert.deepEqual([await manda('abc12345.enso-peru.pages.dev'), await manda('una-rama.enso-peru.pages.dev')], [403, 403]);
+    assert.deepEqual([await manda('enso-peru.pages.dev'), await manda('tablero.ejemplo.pe')], [201, 200], 'la del sitio, sea de Cloudflare o propia, sí');
+  });
+
   it('guarda solo la última tormenta y no toca los otros documentos', () => enLosDosModos(async (sitio, demo) => {
     assert.equal((await ingestar(sitio, 'externo', { ...ejemplo('externo'), demo, generadoEn: hace(5) })).status, 201);
     for (const h of [3, 2, 1]) assert.equal((await ingestar(sitio, 'tormentas', doc(hace(h)))).status, 201);

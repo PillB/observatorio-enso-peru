@@ -18,6 +18,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -30,8 +31,8 @@ from tools import equipo, tormentas_equipo, tormentas_nube  # noqa: E402
 PUERTO = 8080
 #: La vuelta se suelta sola a los 8 minutos y se mata a los 9. Esto es por si ni eso.
 TOPE_S = tormentas_nube.TRABADA_S + 30
-#: ``seguidas``: cuántas van con algo que una persona tiene que saber, o cero. Con eso n8n avisa al empezar y no cada 15 minutos.
-CAMPOS = ("resultado", "seguidas", "imagen", "enviado", "titular", "segundos", "fallas", "avisos")
+#: ``hizo`` se dice aparte de ``resultado``: con otra falla en la misma vuelta también hay que saber que es él quien está enviando.
+CAMPOS = ("resultado", "hizo", "imagen", "enviado", "titular", "segundos", "fallas", "avisos")
 
 
 def da_una(raiz: Path) -> int:
@@ -72,7 +73,7 @@ class Contesta(BaseHTTPRequestHandler):
             self._dice(404, {"error": "solo hay POST /vuelta"})
         elif self.server.turno.acquire(blocking=False):
             try:
-                codigo, dice = self.server.vuelta()
+                codigo, dice = una_vuelta(self.server.raiz)
             finally:
                 self.server.turno.release()
             print(json.dumps(dice, ensure_ascii=False), flush=True)
@@ -95,13 +96,19 @@ class Contesta(BaseHTTPRequestHandler):
 class Servidor(ThreadingHTTPServer):
     def __init__(self, raiz: Path, puerto: int = PUERTO):
         super().__init__(("", puerto), Contesta)
-        self.raiz, self.turno, self.seguidas = raiz, threading.Lock(), 0
+        self.raiz, self.turno = raiz, threading.Lock()
 
-    def vuelta(self) -> tuple[int, dict]:
-        codigo, dice = una_vuelta(self.raiz)
-        if dice["resultado"] != "nada nuevo":  # sin imagen nueva no se sabe si lo de antes ya pasó
-            self.seguidas = self.seguidas + 1 if dice["resultado"] in ("falla", "envio") else 0
-        return codigo, {**dice, "seguidas": self.seguidas}
+
+def _termina(hace: Callable[[], int]) -> None:
+    """Termina el proceso sin esperar a una descarga que no contesta, también si por ella se cortó la vuelta: ya está todo guardado."""
+    codigo = 1
+    try:
+        codigo = hace()
+    except Exception:  # noqa: BLE001 — sea lo que sea, el motivo queda dicho
+        traceback.print_exc()
+    finally:
+        sys.stdout.flush()
+        os._exit(codigo)
 
 
 def main(argv: list[str]) -> int:
@@ -116,5 +123,5 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--vuelta"]:
-        os._exit(main(sys.argv[1:]))  # sin esperar a una descarga que no contesta: ya está todo guardado
+        _termina(lambda: main(sys.argv[1:]))
     sys.exit(main(sys.argv[1:]))

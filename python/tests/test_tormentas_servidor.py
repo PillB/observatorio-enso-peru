@@ -48,12 +48,12 @@ def sitio(tmp_path, monkeypatch):
 
 def test_contesta_lo_que_hizo_la_vuelta(sitio, capsys):
     r = sitio.pide()
-    assert r.status_code == 200 and r.json() == {"resultado": "callo", "seguidas": 0, **{k: QUEDO[k] for k in ("imagen", "enviado", "titular")}, "segundos": 0, "fallas": [], "avisos": []}
+    assert r.status_code == 200 and r.json() == {"resultado": "callo", "hizo": "callo", **{k: QUEDO[k] for k in ("imagen", "enviado", "titular")}, "segundos": 0, "fallas": [], "avisos": []}
     assert sitio.pidio == [([sys.executable, ts.__file__, "--vuelta"], ts.TOPE_S)] and json.loads(capsys.readouterr().out) == r.json()
 
 
 @pytest.mark.parametrize("sale, deja, fallas", [
-    (0, {**QUEDO, "fallas": ["no se pudo enviar: HTTP 401"]}, ["no se pudo enviar: HTTP 401"]),
+    (0, {**QUEDO, "fallas": ["no se pudo ordenar lo guardado: OSError"]}, ["no se pudo ordenar lo guardado: OSError"]),
     (-9, None, ["la vuelta se cortó: casi siempre es que faltó memoria"]),
     (1, None, ["la vuelta terminó con 1: el motivo está en «docker logs tormentas»"]),
     (subprocess.TimeoutExpired("x", 1), None, [f"la vuelta no terminó en {ts.TOPE_S} segundos"]),
@@ -68,12 +68,11 @@ def test_lo_que_falla_se_dice_y_no_pasa_por_bueno_lo_de_la_vuelta_anterior(sitio
     assert sitio.pide().status_code == 200
 
 
-def test_dice_cuantas_vueltas_van_con_problemas(sitio):
-    """De eso depende que n8n avise una vez y no cada cuarto de hora, aunque el problema cambie de una vuelta a otra."""
-    pasa = [("callo", [], 0), ("envio", [], 1), ("envio", ["algo"], 2), (None, [], 2), ("envio", [], 3), ("ensayo", [], 0), ("envio", [], 1), ("callo", [], 0)]
-    for hizo, fallas, van in pasa:
-        sitio.deja = {**{k: v for k, v in QUEDO.items() if k != "hizo"}, **({"hizo": hizo} if hizo else {}), "fallas": fallas}
-        assert sitio.pide().json()["seguidas"] == van, (hizo, fallas)
+@pytest.mark.parametrize("hizo, fallas, resultado", [("envio", [], "envio"), ("envio", ["algo"], "falla"), (None, [], "nada nuevo"), (None, ["algo"], "falla")])
+def test_una_falla_no_tapa_que_es_el_respaldo_quien_esta_enviando(sitio, hizo, fallas, resultado):
+    sitio.deja = {**{k: v for k, v in QUEDO.items() if k != "hizo"}, **({"hizo": hizo} if hizo else {}), "fallas": fallas}
+    dice = sitio.pide().json()
+    assert (dice["resultado"], dice["hizo"]) == (resultado, hizo)
 
 
 def test_dos_pedidos_a_la_vez_no_calculan_dos_veces(sitio):
@@ -109,16 +108,19 @@ def test_siempre_es_respaldo_y_usa_la_clave_del_entorno(tmp_path, monkeypatch, g
     assert ts.da_una(tmp_path) == 0 and visto == {"respaldo": True, "clave": "la clave"}
 
 
-def test_la_vuelta_no_espera_a_una_descarga_que_no_contesta(tmp_path):
-    """Un hilo trabado tendría ocupado el turno hasta que n8n se canse."""
-    guion = """if True:
-        import runpy, sys, threading
-        from tools import tormentas_equipo as te
+@pytest.mark.parametrize("espera, sale, dice", [("", 0, ""), ("time.sleep(30)", 1, "la vuelta llevaba 1 segundos")])
+def test_la_vuelta_no_espera_a_una_descarga_que_no_contesta(tmp_path, espera, sale, dice):
+    """Un hilo trabado tendría ocupado el turno hasta que n8n se canse: ni si la vuelta terminó igual, ni si por él se le acabó el tiempo."""
+    guion = f"""if True:
+        import runpy, sys, threading, time
+        from tools import tormentas_equipo as te, tormentas_nube as tn
         def una_vuelta(raiz, lee, trabada_s, respaldo):
             threading.Thread(target=threading.Event().wait, args=(40,)).start()
-        te.una_vuelta, sys.argv = una_vuelta, ["x", "--vuelta"]
+            {espera}
+        te.una_vuelta, tn.BASTA_S, sys.argv = una_vuelta, 1, ["x", "--vuelta"]
         runpy.run_path("tools/tormentas_servidor.py", run_name="__main__")"""
-    assert subprocess.run([sys.executable, "-c", guion], cwd=RAIZ / "python", timeout=20, env={**te.os.environ, "ENSO_TORMENTAS": str(tmp_path)}).returncode == 0
+    r = subprocess.run([sys.executable, "-c", guion], cwd=RAIZ / "python", timeout=20, capture_output=True, text=True, env={**te.os.environ, "ENSO_TORMENTAS": str(tmp_path)})
+    assert r.returncode == sale and dice in r.stderr
 
 
 def test_n8n_espera_mas_que_la_vuelta_mas_larga():

@@ -181,13 +181,17 @@ async function conSesion(request, env, url, ruta) {
 /** Lo que se lee sin cuenta. Ninguna de estas rutas recibe parámetros: qué documento devuelven está escrito aquí. */
 const PUBLICAS = { salud, publico, tormentas, radar };
 
+/** Cloudflare deja abierto cada despliegue anterior en su propia dirección, y un secreto que cambia vale desde el siguiente: en los de antes, una
+ *  clave ya anulada seguiría guardando en la misma base. */
+const esDeOtroDespliegue = (url) => /^[^.]+\.[^.]+\.pages\.dev$/.test(url.hostname);
+
 async function atender(request, env, url, ruta) {
   if (request.method === 'GET' && Object.hasOwn(PUBLICAS, ruta)) {
     const responde = () => PUBLICAS[ruta](env, request);
     return env.TABLERO_DB ? conTablas(env.TABLERO_DB, responde) : responde();
   }
   const robot = ruta.match(/^ingesta\/(externo|publico|prospectiva|tormentas|radar)$/);
-  if (robot) return ingesta(request, env, robot[1]);
+  if (robot) return esDeOtroDespliegue(url) ? fail(403, 'Los documentos se envían a la dirección del sitio, no a la de un despliegue.') : ingesta(request, env, robot[1]);
   const no = await exigirAccess(request, env);
   if (no) return no;
   if (!env.TABLERO_DB) return sinBase();

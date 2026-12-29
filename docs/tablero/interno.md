@@ -58,7 +58,8 @@ valida cada robot antes de enviar. El token no lee nada ni toca lo que cargan la
 
 `ingesta/tormentas` e `ingesta/radar` tienen su propio token, `TABLERO_TORMENTAS_TOKEN`: vive en la computadora que las calcula
 ([tormentas](../tormentas.md#el-reloj)) y no abre las otras dos. `ingesta/tormentas` acepta además `TABLERO_TORMENTAS_RESPALDO_TOKEN`, el del
-[respaldo al lado de n8n](../tormentas.md#el-respaldo-al-lado-de-n8n): está en un servidor ajeno y se puede anular sin parar a los otros. Si faltan, solo esa entrada
+[respaldo al lado de n8n](../tormentas.md#el-respaldo-al-lado-de-n8n): está en un servidor ajeno y se puede anular sin parar a los otros. Un secreto que se borra deja de valer al terminar la
+publicación siguiente. En la dirección de un despliegue (`<código>.enso-peru.pages.dev`) la ingesta responde 403: ese despliegue recuerda los secretos de su día. Si faltan, solo esa entrada
 responde 503.
 
 ### Cómo leer `faltantes`

@@ -26,11 +26,13 @@ export async function entorno(otras = {}, extra = {}) {
   };
 }
 
-export function pedir(env, ruta, { method = 'GET', body, cookie, origen = ORIGEN, headers = {} } = {}) {
+const enTexto = (body) => (typeof body === 'string' || body === undefined ? body : JSON.stringify(body));
+
+export function pedir(env, ruta, { method = 'GET', body, cookie, origen = ORIGEN, headers = {}, sitio = ORIGEN } = {}) {
   const h = { 'CF-Connecting-IP': '203.0.113.9', Origin: origen, ...headers };
   if (cookie) h.Cookie = `${COOKIE}=${cookie}`;
   if (body !== undefined) h['Content-Type'] ??= 'application/json';
-  return handle(new Request(`${ORIGEN}/api/tablero/${ruta}`, { method, headers: h, body: typeof body === 'string' || body === undefined ? body : JSON.stringify(body) }), env);
+  return handle(new Request(`${sitio}/api/tablero/${ruta}`, { method, headers: h, body: enTexto(body) }), env);
 }
 
 export async function entrar(env, usuario, clave = 'clave-1') {
@@ -58,9 +60,9 @@ export async function conSedes(env) {
   return cookie;
 }
 
-export async function ingestar(env, tipo, doc, { token = ['tormentas', 'radar'].includes(tipo) ? TOKEN_TORMENTAS : TOKEN, hash: h, texto } = {}) {
+export async function ingestar(env, tipo, doc, { token = ['tormentas', 'radar'].includes(tipo) ? TOKEN_TORMENTAS : TOKEN, hash: h, texto, sitio } = {}) {
   const cuerpo = texto ?? JSON.stringify(doc);
-  return pedir(env, `ingesta/${tipo}`, { method: 'POST', body: cuerpo, origen: '', headers: { Authorization: `Bearer ${token}`, 'X-Tablero-Sha256': h ?? await sha256(cuerpo) } });
+  return pedir(env, `ingesta/${tipo}`, { method: 'POST', body: cuerpo, origen: '', sitio, headers: { Authorization: `Bearer ${token}`, 'X-Tablero-Sha256': h ?? await sha256(cuerpo) } });
 }
 
 export const filas = (env, sql, ...args) => env.TABLERO_DB.sqlite.prepare(sql).all(...args).map((f) => ({ ...f }));

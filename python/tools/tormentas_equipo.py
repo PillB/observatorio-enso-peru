@@ -29,6 +29,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import venv
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -105,15 +106,21 @@ def _envia(cliente, lee: Optional[Callable[[], str]] = None):
     return envia
 
 
-def _publicado(cliente) -> Optional[dict]:
-    """Lo que muestra el tablero ahora, que cualquiera puede leer. Nada si no hay o no se pudo leer: entonces se envía."""
+def _publicado(cliente, duerme: Callable[[float], None] = time.sleep) -> Optional[dict]:
+    """Lo que muestra el tablero ahora, que cualquiera puede leer, o nada si no hay."""
     import httpx
-    try:
-        r = cliente.get(f"{_sitio()}/api/tablero/tormentas")
-        doc = r.json() if r.status_code == 200 else None
-    except (httpx.HTTPError, ValueError):
-        return None
-    return doc if isinstance(doc, dict) else None
+    from enso.tablero import ext_envio, pro_red
+    for espera in (*ext_envio.ESPERAS_S, None):
+        try:
+            r = cliente.get(f"{_sitio()}/api/tablero/tormentas")
+            motivo = f"HTTP {r.status_code}"
+            if r.status_code == 200 and isinstance(doc := r.json(), (dict, type(None))):
+                return doc
+        except (httpx.HTTPError, ValueError) as e:
+            motivo = type(e).__name__
+        if espera is not None:
+            duerme(espera)
+    raise pro_red.FuenteError(f"no se pudo leer lo publicado: {motivo}")
 
 
 def _cliente():

@@ -21,7 +21,7 @@ const NOTA = `## Respaldo del pronóstico de tormentas
 
 **Sin contenedor:** borrar el valor de \`calcula\` en **Configuración**. Entonces solo mira el sitio y avisa.
 
-En **Settings → Error workflow** va \`Avisar fallas\`. Un problema avisa al empezar y cada 6 horas; con **Execute workflow** falla siempre que haya uno.`;
+En **Settings → Error workflow** va \`Avisar fallas\`. Un problema avisa si sigue 15 minutos después, y otra vez cada 6 horas; con **Execute workflow** falla siempre que haya uno.`;
 
 const nodos = [
   nodo('Cada 15 minutos', 'scheduleTrigger', 1.2, [0, -120], { rule: { interval: [{ field: 'cronExpression', expression: '10,25,40,55 * * * *' }] } }),

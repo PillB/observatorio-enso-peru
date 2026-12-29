@@ -74,9 +74,18 @@ def test_una_falla_pasajera_se_repite_y_un_repetido_esta_bien():
     ((500, "x"), "no respondió en 3 intentos", 3)])
 def test_lo_que_no_quedo_guardado_se_dice(respuesta, porque, veces):
     ingesta = Ingesta(respuesta)
-    with httpx.Client(transport=httpx.MockTransport(ingesta)) as c, pytest.raises(NoGuardado, match=re.escape(porque)):
+    with httpx.Client(transport=httpx.MockTransport(ingesta)) as c, pytest.raises(NoGuardado, match=re.escape(porque)) as e:
         envia(CUERPO, URL, TOKEN, c, lambda s: None)
-    assert len(ingesta.pedidos) == veces
+    assert len(ingesta.pedidos) == veces and e.value.guardado == ""
+
+
+@pytest.mark.parametrize("codigo, guardado", [(409, "2026-12-24T14:00:00Z"), (400, "")])
+def test_si_el_tablero_ya_tiene_uno_mas_nuevo_dice_cual(codigo, guardado):
+    """Solo con un 409: en otra respuesta esa hora no quiere decir que haya uno más nuevo."""
+    ingesta = Ingesta((codigo, {"error": "no", "generadoEn": "2026-12-24T14:00:00Z"}))
+    with httpx.Client(transport=httpx.MockTransport(ingesta)) as c, pytest.raises(NoGuardado) as e:
+        envia(CUERPO, URL, TOKEN, c, lambda s: None)
+    assert e.value.guardado == guardado
 
 
 @pytest.mark.parametrize("falla", ["externo", "publico"])
