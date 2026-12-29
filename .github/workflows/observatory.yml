@@ -176,6 +176,21 @@ jobs:
           mkdir -p public/tablero/dengue
           for d in lista resumen; do mv "$RUNNER_TEMP/dengue-$d.json" "public/tablero/dengue/$d.json"; done
 
+      # La revisión de pluviómetros y de ríos que arma estaciones.yml (docs/estaciones-y-rios.md). Cada documento va por su
+      # lado: si uno llega dañado, el otro se publica. Sin ellos «Indicadores» dice «Sin dato»; de la rama atrasada avisa watchdog.yml.
+      - name: Fetch the station checks
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          rc=0; scripts/ci/trae-rama.sh data-estaciones "$RUNNER_TEMP/estaciones" || rc=$?
+          if [ "$rc" = 2 ]; then echo "::notice::La rama data-estaciones no existe todavía."; exit 0; fi
+          if [ "$rc" != 0 ]; then echo "::warning::No se pudo bajar data-estaciones: la publicación sale sin la revisión de estaciones."; exit 0; fi
+          mkdir -p public/tablero/estaciones
+          for d in pluviometros desbordes; do
+            if python -m json.tool "$RUNNER_TEMP/estaciones/$d.json" > /dev/null; then cp "$RUNNER_TEMP/estaciones/$d.json" public/tablero/estaciones/
+            else echo "::warning::$d.json de data-estaciones no se puede leer: no se publica."; fi
+          done
+
       # Copia del histórico de noticias que el job «archive» guarda en la rama
       # data-archive (sources/news/items.jsonl.gz, unión de todo lo publicado).
       # Se baja siempre (un solo archivo, por la API): el pipeline le suma al
