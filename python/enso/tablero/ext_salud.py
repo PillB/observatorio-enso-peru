@@ -21,8 +21,8 @@ from typing import Callable, Optional
 
 from . import ext_diaria
 from .ext_base import (LIMA, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, departamentos,
-                       horas, hueco, indicador, numero)
-from .ext_cdc import PAGINA, PAGINA_DIARIA, nombre_limpio
+                       horas, hueco, indicador, iso, numero, reciente)
+from .ext_cdc import MIRA_H, PAGINA, PAGINA_DIARIA, nombre_limpio
 
 #: Su página es la sala diaria, de donde salen casi siempre sus cifras. Lo que sale de la otra lleva su enlace (``_enlaza``).
 #: La semanal cierra los sábados y se publica el miércoles o jueves siguiente: el dato más viejo que es normal ver tiene 12
@@ -245,10 +245,20 @@ def _pide_sala(ctx: Contexto, semana: int, faltan: list[str]) -> dict:
     return sala
 
 
+def _pendiente(guardada: dict) -> list[str]:
+    """Lo que faltó de la edición y todavía se vuelve a pedir."""
+    return _faltan(guardada["sala"]) if guardada["intentos"] < MAX_INTENTOS else []
+
+
+def _de_memoria(guardada: dict) -> tuple[tuple[date, int, int], dict, list]:
+    dia = date.fromisoformat(guardada["corte"])
+    return (dia, *se_de(dia)), guardada["sala"], []
+
+
 def _completa(ctx: Contexto, guardada: dict, semana: int) -> list[tuple[str, str]]:
     """Pide lo que faltó de una edición que ya se tiene. Si vuelve a fallar, lo que hay sigue valiendo."""
-    sala, faltan = guardada["sala"], _faltan(guardada["sala"])
-    if not faltan or guardada["intentos"] >= MAX_INTENTOS:
+    sala, faltan = guardada["sala"], _pendiente(guardada)
+    if not faltan:
         return []
     guardada["intentos"] += 1
     try:
@@ -262,18 +272,20 @@ def _sala(ctx: Contexto) -> tuple[tuple[date, int, int], dict, list[tuple[str, s
     """(corte, sala, avisos). La edición ya leída sale de la memoria; una nueva se consulta (de uno a tres minutos). Si la
     nueva no llega, sigue la anterior con su fecha: vence sola."""
     guardada = ctx.estado.get("dengue")
+    if reciente(guardada, "visto", ctx.ahora, MIRA_H) and not _pendiente(guardada):
+        return _de_memoria(guardada)
     try:
         corte = _corte(ctx.pedir("dengue-pagina.html", PAGINA).decode("utf-8", errors="replace"))
         if not guardada or guardada["corte"] != corte[0].isoformat():
-            guardada = {"corte": corte[0].isoformat(), "sala": _pide_sala(ctx, corte[2], []), "intentos": 0}
+            guardada = {"corte": corte[0].isoformat(), "sala": _pide_sala(ctx, corte[2], []), "intentos": 0, "visto": iso(ctx.ahora)}
             ctx.estado["dengue"] = guardada
             return corte, guardada["sala"], []
+        guardada["visto"] = iso(ctx.ahora)
         return corte, guardada["sala"], _completa(ctx, guardada, corte[2])
     except FuenteCaida as exc:
         if not guardada:
             raise
-        dia = date.fromisoformat(guardada["corte"])
-        return (dia, *se_de(dia)), guardada["sala"], [("tablero-fuente-caida", f"se sigue con la edición anterior: {exc}")]
+        return *_de_memoria(guardada)[:2], [("tablero-fuente-caida", f"se sigue con la edición anterior: {exc}")]
 
 
 #: Días hasta los que vale un corte de la sala diaria, que se actualiza de lunes a viernes: con feriados, pasan cinco.

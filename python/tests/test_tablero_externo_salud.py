@@ -144,7 +144,8 @@ def test_a_los_trece_dias_del_corte_ya_falta_una_edicion(ahora, estado):
 def test_la_sala_se_consulta_solo_si_hay_corte_nuevo():
     estado: dict = {}
     assert lee(estado=estado)[2] == ["dengue-pagina.html", "dengue"]
-    assert lee(estado=estado)[2] == ["dengue-pagina.html"]
+    assert lee(estado=estado, ahora="2026-12-24T21:59:00Z")[2] == [], "a menos de 3 horas ni se mira"
+    assert lee(estado=estado, ahora="2026-12-24T22:00:00Z")[2] == ["dengue-pagina.html"]
     nueva = PAGINA.replace(b"19-12-2026 (SE 50)", b"26-12-2026 (SE 51)")
     sala = {**SALA, "hasta": "Casos acumulados hasta la (SE 51)"}
     assert lee(sala, nueva, estado=estado, ahora="2026-12-31T12:00:00Z")[2] == ["dengue-pagina.html", "dengue"]
@@ -182,14 +183,14 @@ def test_se_deja_de_insistir_tras_cinco_corridas():
     estado: dict = {}
     _con_pedidos(estado, _sin("PIURA"))
     pedidos = [len(_con_pedidos(estado, FuenteCaida("no respondió"))[2]) for _ in range(6)]
-    assert pedidos == [2, 2, 2, 2, 2, 1]
+    assert pedidos == [2, 2, 2, 2, 2, 0], "agotados los intentos, se la mira cada 3 horas, como a una completa"
 
 
 @pytest.mark.parametrize("pagina", [FuenteCaida("no respondió a tiempo"), PAGINA.replace(b"19-12-2026 (SE 50)", b"26-12-2026 (SE 51)")])
 def test_si_la_edicion_nueva_no_llega_sigue_la_anterior_con_su_fecha(pagina):
     estado: dict = {}
     antes = _con_pedidos(estado, SALA)[0]
-    ids, lectura, _ = _con_pedidos(estado, FuenteCaida("no respondió a tiempo"), pagina)
+    ids, lectura, _ = _con_pedidos(estado, FuenteCaida("no respondió a tiempo"), pagina, "2026-12-24T23:00:00Z")
     assert ids == antes and "se sigue con la edición anterior" in lectura.avisos[0][1]
     ids, _, _ = _con_pedidos(estado, FuenteCaida("no respondió a tiempo"), pagina, "2027-01-02T12:00:00Z")
     assert ids["dengue-casos:PE"]["estado"] == "atrasado"
@@ -246,6 +247,16 @@ def _sesion(respuestas):
     reloj = iter(range(10_000))
     app = Aplicacion(["o", *respuestas])
     return app, ext_cdc.Sesion(app, reloj=lambda: next(reloj))
+
+
+def test_descansa_antes_de_cada_consulta_y_no_mas():
+    reloj, siestas = iter(range(10_000)), []
+    app = Aplicacion(["o", _msg(_figura("PIURA", 1)), _msg(_figura("LIMA", 2))])
+    s = ext_cdc.Sesion(app, reloj=lambda: next(reloj), duerme=siestas.append)
+    s.manda("init", {"ten-run:shiny.action": 0})
+    s.departamento("PIURA")
+    s.departamento("LIMA")
+    assert siestas == [0.5, 0.5]
 
 
 def test_la_figura_atrasada_de_otro_departamento_no_se_toma():
