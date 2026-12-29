@@ -386,11 +386,22 @@ class Fixes:
         """``at``: la fecha de esa edición; ``before``: la de la anterior."""
         if not isinstance(c, dict) or c.get("tier") == TIER:
             return c
-        c = self._told_right(_undoubted(c), at, before)
+        c = self._relinked(self._told_right(_undoubted(c), at, before))
         for row in self.rows:
             doubts = _of_kind(self.table[row["id"]], "duda")
             c = _doubted(c, [p for p in doubts if says_more(c, row["clave"], p.dep, RANKS[p.said] - 1)])
         return c
+
+    def _wrong_in(self, dep: Optional[str]) -> set[str]:
+        """Las claves de los avisos con un nivel equivocado en ese departamento."""
+        return {r["clave"] for r in self.rows if any(p.dep == dep for p in _of_kind(self.table[r["id"]], "error"))}
+
+    def _relinked(self, c: dict) -> dict:
+        """Una subida cierta por otro aviso no enlaza el que se corrigió: «Piura sube a rojo» llevaba al que era amarillo."""
+        wrong = self._wrong_in(c.get("dep"))
+        if "url" not in c or "corrected" in c or not wrong.intersection(c.get("events") or []):
+            return c
+        return {**{k: v for k, v in c.items() if k != "url"}, **B.event_link(c, [e for k, e in self.evs.items() if k not in wrong])}
 
     def _told_right(self, c: dict, at: datetime, before: datetime) -> dict:
         """El cambio, sin lo que estaba mal: el nivel del que bajó un departamento y el que dijo."""
@@ -447,7 +458,7 @@ class Fixes:
 
     def _corrected(self, c: dict, row: dict) -> dict:
         now = self._again(c) if c.get("key") in self.evs else self._still_moved(c)
-        return {**now, **self._note(c, row)} if now else _stub(c, self._note(c, row))
+        return {**now, **B.event_link(now, self.evs.values()), **self._note(c, row)} if now else _stub(c, self._note(c, row))
 
     def _again(self, c: dict) -> dict:
         """La frase de un aviso que sigue, con lo de ahora. La de uno que volvió a regir es importante si subió algún departamento de verdad.

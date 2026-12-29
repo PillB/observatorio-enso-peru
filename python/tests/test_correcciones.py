@@ -2068,3 +2068,33 @@ def test_a_warning_that_got_its_maps_later_keeps_what_the_mail_said(sent, tmp_pa
     listed.write_text(json.dumps({"schema": C.SCHEMA, "correcciones": []}), encoding="utf-8")
     same = build([zoned({"20": 1, "24": 3})], sent, hours=3)
     assert write(same, tmp_path, listed, "20=amarillo")["lugares"]["20"]["decia"] == "rojo"
+
+
+def _linked(num, rank=3, **k):
+    return aviso(rank, ("20",), num, url=f"https://www.senamhi.gob.pe/?aviso={num}", **k)
+
+
+def _links(doc, rule):
+    return [(c["text"], c.get("url")) for e in doc["recent"] for c in e["changes"] if c["rule"] == rule]
+
+
+def test_a_rise_that_was_true_does_not_link_the_warning_that_was_wrong():
+    """El 462 era amarillo; el 470, rojo de verdad: «Piura sube a rojo» sigue y lleva al 470."""
+    soon = {"valid": {"from": "2026-11-10T17:00:00Z", "until": "2026-11-14T04:59:00Z"}}
+    low, right = _linked(400, 1), _linked(470, **soon)
+    before = build([low, _linked(462, **soon, date="2026-11-10T11:00:00Z"), right], hours=0)
+    sent = build([low, _linked(462, **soon, date="2026-11-10T11:00:00Z"), right], before, hours=3)
+    assert _links(sent, "departamento-sube")[0][1].endswith("462")
+    fix = row(lugares={"20": place(fecha=sent["editionAt"], enviado=sent["editionAt"])}, hasta=sent["editionAt"],
+              revisado=(NOW + timedelta(hours=4)).isoformat())
+    fixed = build([low, _linked(462, 1, **soon, date="2026-11-10T11:00:00Z"), right], sent, [fix], hours=5)
+    assert _links(fixed, "departamento-sube") == [("Piura sube de amarillo a rojo: lluvias intensas.", "https://www.senamhi.gob.pe/?aviso=470")]
+
+
+def test_a_line_that_is_written_again_keeps_its_link():
+    sent = build([_linked(462)], build([]), hours=1)
+    fix = row(lugares={"20": place(fecha=sent["editionAt"], enviado=sent["editionAt"])}, hasta=sent["editionAt"],
+              revisado=(NOW + timedelta(hours=2)).isoformat())
+    fixed = build([_linked(462, 1)], sent, [fix], hours=3)
+    (text, url), = _links(fixed, "aviso-nuevo")
+    assert text.startswith("Nuevo aviso amarillo") and url.endswith("462")
