@@ -372,6 +372,36 @@ def test_una_capa_casi_seca_no_corrige_a_un_dia_con_lluvia_por_una_sola_semana(r
     assert m.guardado(carpeta)[0] == []
 
 
+@pytest.mark.parametrize("mojados, mal", [(4, set()), (5, {1})])
+def test_una_capa_se_juzga_desde_cinco_aparatos_con_lluvia(mojados, mal):
+    leido = {(1, str(k)): 0.0 for k in range(9)}
+    guardado = {(INICIO, str(k)): float(k < mojados) for k in range(9)}
+    assert archivo._compara(leido, INICIO, guardado) == (set(), mal)
+
+
+def test_sin_la_ultima_semana_no_se_da_por_buena_la_lectura_entera(red_comun, tmp_path, monkeypatch):
+    """Cuadran las semanas 1 a 8, que no miran la capa 15. Esa sigue siendo la de ayer."""
+    m, carpeta = _empieza(Mundo(red_comun), tmp_path, monkeypatch)
+    prec, suma = _sin_sumas(range(9, 10))(m, 1)
+    assert "capas_a_medias" in _corre(carpeta, _dia(1), ({**prec, 15: _buena(m, 0)[0][15]}, suma))
+    assert m.guardado(carpeta) == ([], _dia(1), set())
+
+
+def test_si_falta_la_capa_de_detras_se_mira_el_archivo(red_comun, tmp_path, monkeypatch):
+    m, carpeta = _empieza(Mundo(red_comun), tmp_path, monkeypatch)
+    prec, _ = _buena(m, 1)
+    _corre(carpeta, _dia(1), ({i: v for i, v in prec.items() if i != 2}, {}))
+    assert m.guardado(carpeta)[:2] == ([], _dia(1))
+
+
+def test_la_capa_mas_vieja_se_reconoce_aunque_su_dia_ya_no_este_en_linea(red_comun, tmp_path, monkeypatch):
+    """El SENAMHI paró cuatro días y la capa 15 no se corrió: trae un día de hace más de quince, que solo está en el archivo."""
+    m, carpeta = _empieza(Mundo(red_comun), tmp_path, monkeypatch)
+    _corre(carpeta, _dia(1), _buena(m, 1))
+    assert "capas_a_medias" in _corre(carpeta, _dia(5), ({**_buena(m, 5)[0], 15: _buena(m, 1)[0][15]}, {}))
+    assert m.guardado(carpeta)[0] == []
+
+
 def test_sin_sumas_un_dia_seco_detiene_el_archivo_y_al_volver_las_sumas_no_falta_ninguno(red_comun, tmp_path, monkeypatch):
     """El costo de pedir prueba (T309): un día seco no se distingue de una capa vieja, y los de encima se comparan con él. Se avisa
     cada noche, nada queda mal, y con las sumas entra todo lo que esperaba."""

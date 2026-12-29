@@ -217,6 +217,13 @@ def test_una_fila_vacia_cuesta_esa_fila_y_se_dice_en_que_capa(vacia):
     assert capas == {c: c for c in TODAS} and avisos == [f"filas_vacias: {SUMAS[2]} trae 1 de 2 filas sin datos o sin lugar"]
 
 
+def test_las_filas_vacias_no_cuentan_para_el_minimo_de_estaciones():
+    avisos: list[str] = []
+    cuerpo = json.dumps({"features": _fila("x") + [None]}).encode()
+    assert revisa._capa("x", lambda url: cuerpo, avisos, 2) is None
+    assert [a.split(":")[0] for a in avisos] == ["filas_vacias", "capa_corta"]
+
+
 def test_la_fila_que_solo_viene_vacia_en_una_lectura_es_un_cambio_y_se_vuelve_a_leer():
     s = Servidor(lambda capa, seg: _fila(capa) + ([None] if s.pedidos <= len(TODAS) else _fila("otra")))
     assert s.lee()[1] == [] and s.pedidos == 3 * len(TODAS)
