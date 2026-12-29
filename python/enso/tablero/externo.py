@@ -24,7 +24,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_boletines, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_inei, ext_manual, ext_midagri,
+from . import (ext_autodema, ext_boletines, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_inei, ext_manual, ext_midagri,
                ext_minem, ext_mtc, ext_protestas, ext_ritmo, ext_salud, ext_senamhi, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
@@ -46,7 +46,7 @@ LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
 EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
-DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS}
+DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS, **ext_autodema.DIALOGOS}
 
 
 def _sin_cifras(nombre: str) -> str:
@@ -133,6 +133,18 @@ def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, l
     return _ficha(fuente, "error", ctx.ahora, None, motivo), filas, [_evento(fuente, codigo, dicho)]
 
 
+def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
+    """Un mismo indicador puede salir de dos fuentes, según cuál trae el dato más nuevo (los embalses de Arequipa). Si una cae, el
+    hueco que deja no repite la fila que dio la otra: dos con el mismo ``id`` harían rechazar el documento entero."""
+    vistos = {i["id"] for i in filas if i["estado"] != "sin_dato"}
+    out = []
+    for i in filas:
+        if i["estado"] != "sin_dato" or i["id"] not in vistos:
+            out.append(i)
+        vistos.add(i["id"])
+    return out
+
+
 def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list[dict]]:
     """El documento del contrato y los eventos de la corrida. Actualiza ``ctx.estado``."""
     fichas, filas, eventos = [], [], []
@@ -141,6 +153,7 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
         fichas.append(ficha)
         filas += suyas
         eventos += dichos
+    filas = _sin_huecos_repetidos(filas)
     ext_corte.compara(ctx.estado, filas, ctx.ahora)
     ext_corte.congela(ctx.estado, filas, ctx.ahora)
     doc = {"schema": ESQUEMA, "demo": False, "generadoEn": iso(ctx.ahora), "corte": iso(corte), "fuentes": fichas,

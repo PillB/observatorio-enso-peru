@@ -30,11 +30,11 @@ import json
 import re
 import unicodedata
 from datetime import datetime, timezone
-from typing import Iterator, Optional
+from typing import Iterator, NamedTuple, Optional, Sequence
 
-from .feedparse import LIMA, FeedError, Parsed, clean_summary, clean_text, _finish, text_of, truncated
-from . import tsunami
-from .textnorm import fold, level_number, lookup
+from . import dhn_viento, tsunami
+from .feedparse import LIMA, SUMMARY_FULL, SUMMARY_MAX, FeedError, Parsed, clean_summary, clean_text, _finish, text_of, truncated
+from .textnorm import fit_text, fold, level_number, lookup
 
 COMPASS = {"N": "N", "NNE": "NNE", "NE": "NE", "ENE": "ENE", "E": "E", "ESE": "ESE", "SE": "SE", "SSE": "SSE",
            "S": "S", "SSW": "SSO", "SW": "SO", "WSW": "OSO", "W": "O", "WNW": "ONO", "NW": "NO", "NNW": "NNO"}
@@ -90,7 +90,7 @@ def parse_geojson(data: dict, base_url: str = "") -> Parsed:
             items.append({
                 "title": clean_text(f"Sismo de magnitud {mag} {_place_es(p.get('place', ''))}", 300),
                 "link": p.get("url") or "", "published": _iso(when) if when else None,
-                "summary": clean_text(". ".join(x for x in facts if x) + ".", 600),
+                "summary": clean_summary(". ".join(x for x in facts if x) + "."),
                 "categories": ["sismo"] + (["tsunami"] if p.get("tsunami") else []),
                 # [lat, lon, incertidumbre en km]: el epicentro preliminar puede moverse unos 10 km
                 **({"coords": [[coords[1], coords[0], 5 if p.get("status") == "reviewed" else 10]],
@@ -122,9 +122,20 @@ def parse_geojson(data: dict, base_url: str = "") -> Parsed:
 _DHN_BLOCK_RE = re.compile(
     r'class="accordion-title">\s*(?P<title>BOLET[ÍI]N[^<]*?N[°º]\s*(?P<num>[\w-]+))\s*</div>'
     r'(?P<body>.*?)(?=class="accordion-title"|</section>)', re.S | re.I)
+#: Desde el enlace al PDF no es el texto del boletín: no entra en lo que se muestra. El nivel sí lo lee, porque una frase
+#: agregada ahí saca al boletín del formulario y sin leerla se terminaba una alerta.
+_DHN_TAIL_RE = re.compile(r'<[^<>]*class="(?:position-relative|accordion-title)', re.I)
 _DHN_WHEN_RE = re.compile(r"El d[ií]a (\d{1,2}) (\w+) (\d{4}), a (\d{1,2}:\d{2}(?::\d{2})?) hora local", re.I)
 _DHN_EVENT_RE = re.compile(r"localizado\s+(?P<where>.+?),\s*con una magnitud de\s*(?P<mag>\d+(?:[.,]\d+)?)\s*(?P<type>\w+)?"
                            r"(?:,\s*a una profundidad de\s*(?P<depth>\d+(?:[.,]\d+)?)\s*km)?", re.I | re.S)
+#: Rótulo y fórmula con que empieza cada boletín, y lo que queda de ellos: completos, el resumen se acababa justo antes de «este
+#: evento no genera tsunami». «Perú» se queda: sin esa palabra, el boletín de un sismo de otro país no sería del Perú.
+_DHN_LEAD = r"\1La Marina de Guerra del Perú informa: "
+_DHN_LEAD_RE = re.compile(r"(?:CARACTER[IÍ]STICAS DE EVENTO S[IÍ]SMICO (.{0,200}?))?La Direcci[oó]n de Hidrograf[ií]a y Navegaci[oó]n"
+                          r"[^:]{0,160}informa a la poblaci[oó]n lo siguiente:\s*", re.I)
+#: Cierre de casi todos los boletines. Se quita: como estado («se comunica que este evento se mantendrá en constante
+#: vigilancia») dice que la DHN aún evalúa (``severity``), y como cierre taparía un estado escrito con palabras nuevas.
+_DHN_CLOSE_RE = re.compile(r"(?<=\.)\s*Se mantendr[aá] en constante vigilancia dicho evento\.?", re.I)
 # «…se comunica que este evento no genera tsunami en el litoral peruano.» y, cuando aún evalúa (el sismo de
 # Panamá del 9 de octubre de 2026), «…se emite BOLETIN DE INFORMACIÓN - SE INTENSIFICA VIGILANCIA.»: sin esta
 # segunda forma el boletín quedaba sin estado y el mapa decía «sin nivel» (docs/niveles-de-aviso.md).
@@ -176,17 +187,27 @@ def _date_by_its_quake(items: list[dict]) -> None:
         i["published"] = i["published"] or dates.get(quake(i))
 
 
+def _dhn_texts(body: str) -> tuple[str, str]:
+    """El boletín entero, para su nivel, y lo que se muestra de él, sin el enlace al PDF ni lo que sigue."""
+    return clean_text(body, 3000), clean_text(_DHN_TAIL_RE.split(body, 1)[0], 3000)
+
+
+def _with_status(title: str, status: str) -> str:
+    """El titular con el estado de la alerta al final, si el boletín trae uno."""
+    return f"{title}: {status[:1].upper()}{status[1:].lower()}" if status else title
+
+
 def parse_dhn(body: bytes, base_url: str = "https://www.dhn.mil.pe/portal/boletin-sismo-tsunami") -> Parsed:
     text = text_of(body)
     if "boletin-sismo-tsunami" not in text and "BOLETÍN DE SISMO" not in text.upper():
         raise FeedError("no es el listado de boletines de la DHN")
     items, drills = [], 0
     for m in _DHN_BLOCK_RE.finditer(text):
-        body_txt = clean_text(m.group("body"), 3000)
+        body_txt, shown = _dhn_texts(m.group("body"))
         if SIMULACRO_RE.search(body_txt):
             drills += 1
             continue
-        ev, st, wh = _DHN_EVENT_RE.search(body_txt), _DHN_STATUS_RE.search(body_txt), _DHN_WHEN_RE.search(body_txt)
+        ev, st, wh = _DHN_EVENT_RE.search(shown), _DHN_STATUS_RE.search(shown), _DHN_WHEN_RE.search(shown)
         published = None
         if wh and wh.group(2).lower() in _ES_MONTHS:
             hms = wh.group(4) if wh.group(4).count(":") == 2 else wh.group(4) + ":00"
@@ -199,8 +220,10 @@ def parse_dhn(body: bytes, base_url: str = "https://www.dhn.mil.pe/portal/boleti
             title = f"Sismo de magnitud {ev.group('mag').replace(',', '.')} {ev.group('type') or ''}".strip() + f" a {clean_text(where, 120)}"
         else:
             title = clean_text(m.group("title"), 200)
-        items.append({"title": f"{title}: {status[:1].upper()}{status[1:].lower()}", "link": f"{base_url.split('#')[0]}#{m.group('num')}",
-                      "published": published, "summary": clean_text(body_txt, 600),
+        title = _with_status(title, status)
+        said = _DHN_CLOSE_RE.sub("", _DHN_LEAD_RE.sub(_DHN_LEAD, shown, count=1))
+        items.append({"title": clean_text(title, 300), "link": f"{base_url.split('#')[0]}#{m.group('num')}",
+                      "published": published, "summary": clean_summary(said),
                       "categories": ["sismo", "tsunami", clean_text(m.group("title"), 80)],
                       **_dhn_alert_geo(body_txt, says)})
     if not items and not drills:
@@ -215,26 +238,46 @@ def parse_dhn(body: bytes, base_url: str = "https://www.dhn.mil.pe/portal/boleti
 
 # --- DHN: avisos especiales de oleaje y de viento ------------------------------------
 
-#: Títulos de 2026 («AVISO ESPECIAL DE OLEAJE NRO. 42-26 (Válido del…)») y anteriores
-#: («AVISO ESPECIAL Nº 118 [Oleaje]», «… Nro. 7 (ACTUALIZACIÓN 2/3/2021)»): el tipo va entre corchetes.
-_DHN_AV_TITLE_RE = re.compile(r"AVISO ESPECIAL(?: DE (?P<kind>[A-ZÁÉÍÓÚÑ]+))?\s+N(?:RO\.?|[°º]\.?)\s*(?P<num>\d+(?:\s*-\s*\d+)?)"
-                              r"(?:\s*\((?P<valid>V[ÁA]LIDO[^)]*)\))?(?:.*?\[(?P<tag>[^\]]+)\])?", re.I)
+#: Títulos de 2026 («AVISO ESPECIAL DE OLEAJE NRO. 42-26 (Válido del…) [Oleaje]») y anteriores («AVISO ESPECIAL Nº 118 [Oleaje]»):
+#: el tipo va antes del número o entre corchetes. Dos de 2023 tienen erratas: «DE OLEAJENº 55» y «Nª 02».
+_DHN_AV_TITLE_RE = re.compile(r"AVISO ESPECIAL(?: DE (?P<kind>[A-ZÁÉÍÓÚÑ ]+?))?\s*N(?:RO)?\s*[.:°ºª]*\s*(?P<num>\d+(?:\s*-\s*\d+)?)", re.I)
+_DHN_AV_VALIDO_RE = re.compile(r"\((V[ÁA]LIDO[^)]*)\)", re.I)
+_DHN_AV_TAG_RE = re.compile(r"\s*\[([^\]]+)\]\s*$")
 _DHN_AV_ID_RE = re.compile(r"pdf-aviso-especial/(\d+)")
 _DHN_AV_VALID_RE = re.compile(r"del (\d{1,2})(?: de (\w+))?(?: del? (\d{4}))? al (\d{1,2}) de (\w+)(?: del?)? (\d{4})", re.I)
 _DHN_AV_ISSUED_RE = re.compile(r"Callao,?\s*(\d{1,2}) de (\w+)(?: del?)? (\d{4})", re.I)
-_DHN_AV_LITORAL_RE = re.compile(r"Litoral (Norte|Centro|Sur)\b[^:]*:(?P<txt>[^\n]*)", re.I)
-_DHN_AV_WIND_RE = re.compile(r"(?P<what>(?:brisa|viento)s? [a-záéíóú]+(?: [a-záéíóú]+)?) \(hasta (?P<kt>\d+) nudos\)"
-                             r"(?:[^.;]*?entre las localidades de (?P<a>[^;,.]+?) (?:a|y) (?P<b>[^;,.]+?)(?=[;,.]))?", re.I)
+#: El rótulo de uno o varios tramos: «b) Litoral Centro (Zona de Salaverry hasta San Juan de Marcona):», «Litoral Norte, Centro
+#: y Sur:». Lo que sigue es de esos tramos hasta el próximo rótulo, en las líneas que ocupe: leído línea por línea, 105 de los
+#: 431 avisos de oleaje guardados (33 de los 49 de 2026) callaban un tramo o le daban un nivel menor que la DHN.
+_DHN_AV_LITORAL_RE = re.compile(r"\bLitoral\s+((?:Norte|Centro|Sur)\b(?:\s*(?:,|y)\s*(?:Litoral\s+)?(?:Norte|Centro|Sur)\b){0,2})[^:.;]{0,120}:", re.I)
+#: Un tramo nombrado como rótulo lleva mayúscula (en una oración, la DHN escribe «el litoral sur»).
+_DHN_AV_TRAMO_RE = re.compile(r"\b(?:Litoral|Zona)\s+(?:Norte|Centro|Sur)\b")
+#: El aviso con que la DHN cierra un oleaje: «Actualmente se presenta condiciones normales en todo el litoral».
+_DHN_AV_NORMAL_RE = re.compile(r"condiciones normales en todo el litoral|en todo el litoral se presentan? condiciones normales", re.I)
+#: Lo que el título del sitio dice de ese aviso; ``boletin.events`` lo reconoce por aquí.
+DHN_NORMAL = "condiciones normales en todo el litoral"
+#: Lo que anuncia un oleaje aunque la misma frase diga «normal»: «persiste el oleaje anómalo, restableciéndose las condiciones
+#: normales desde el jueves», «se presentan condiciones normales; sin embargo, se espera la ocurrencia de oleajes anómalos».
+_DHN_AV_OLEAJE_RE = re.compile(r"\boleajes?\b(?!\s+normal)|\bsin embargo\b", re.I)
+#: «Oleaje anómalo» sin su nivel al lado; «oleajes anómalos de ligera y moderada intensidad» (N° 02 de 2022) sí lo dice.
+_DHN_AV_ANOMALO_RE = re.compile(r"\boleajes?\s+an[oó]malos?\b(?!\s+(?:de\s+)?(?:muy|fuerte|moderad|liger))", re.I)
+#: Dónde termina el pronóstico, siempre al empezar una línea: el punto 2 (no una fecha partida, «hasta el sábado / 2. Luego…»; sí
+#: tras un punto, «hasta el sábado. / 2. Estos…»), la leyenda, la nota o la firma.
+_DHN_AV_FIN_RE = re.compile(r"\b(?!(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|d[ií]a|el|al|del|y)\b(?!\s*\.))\w+\W*(?=\n2\s?\.[\s-])"
+                            r"|(?=\n(?:[a-d]\s?[).]\s*Oleaje|Oleaje Normal|Nota\b|Atentamente|Callao,?\s*\d))", re.I)
 #: Fórmula con que empieza cada aviso; se quita para que el resumen vaya al grano.
 _DHN_AV_LEAD_RE = re.compile(r"^La Marina de Guerra del Per[uú],? a trav[eé]s de la Direcci[oó]n de Hidrograf[ií]a y Navegaci[oó]n,?\s*"
                              r"(?:informa|pone en conocimiento|comunica)\s*(?:a la opini[oó]n p[uú]blica)?,?\s*(?:que,?\s*)?", re.I)
+#: Lo que esa fórmula anuncia («la persistencia de oleajes anómalos.»), que ya dice el nivel de cada tramo.
+_DHN_AV_ARRIBO_RE = re.compile(r"^(?:sobre\s+)?(?:el|la)?\s*(?:arribo|persistencia|ocurrencia) (?:de )?oleajes an[oó]malos\.?\s+", re.I)
+#: Líneas que no dicen nada del aviso: la leyenda del final («a. Oleaje Ligero: …»), la firma y el rótulo de la lista de tramos.
+_DHN_AV_SKIP_RE = re.compile(r"(?:[a-d]\s?[).]\s*Oleaje|Atentamente|DIRECCI|dihidronav|"
+                             r"(?:\d\.\s*)?El estado del mar en nuestro litoral presentar[aá])", re.I)
 _SWELL = ["ligero", "moderado", "fuerte", "muy fuerte"]
-_SWELL_RE = re.compile(r"\b(muy fuerte|fuerte|moderado|ligero)\b", re.I)
-#: Departamentos de cada tramo del litoral en los avisos de oleaje de la DHN
-#: (norte: Tumbes a Salaverry; centro: hasta San Juan de Marcona; sur: hasta Tacna).
-DHN_LITORAL = {"norte": ("Tumbes", "Piura", "Lambayeque", "La Libertad"),
-               "centro": ("La Libertad", "Áncash", "Lima", "Callao", "Ica"),
-               "sur": ("Ica", "Arequipa", "Moquegua", "Tacna")}
+#: La DHN dice «oleaje moderado» y también «oleaje de moderada intensidad».
+_SWELL_RE = re.compile(r"\b(muy\s+fuerte|fuerte|moderad[oa]|liger[oa])s?\b", re.I)
+#: Departamentos de cada tramo del litoral en los avisos de la DHN.
+DHN_LITORAL = dhn_viento.LITORAL
 
 
 def _es_date(day: str, month: str, year: str) -> Optional[datetime]:
@@ -255,36 +298,92 @@ def _dhn_aviso_when(im, vm) -> Optional[datetime]:
     return when
 
 
-def _dhn_oleaje(lines: list[str]) -> tuple[str, list[str]]:
-    """Qué dice un aviso de oleaje (el nivel más alto y en qué tramos del litoral) y los departamentos que toca."""
+def _dhn_tramos(text: str) -> list[tuple[str, str]]:
+    """(tramos, lo que el aviso dice de ellos) de cada rótulo del pronóstico. Vacío si no se ve dónde termina, o si un tramo se
+    nombra fuera de los rótulos: después del final, o en uno escrito de otra forma, cuyo nivel quedaría a nombre del anterior."""
+    labels = list(_DHN_AV_LITORAL_RE.finditer(text))
+    end = _DHN_AV_FIN_RE.search(text, labels[0].end()) if labels else None
+    if not end:
+        return []
+    labels = [m for m in labels if m.end() <= end.end()]
+    if not all(any(m.start() < t.end() <= m.end(1) for m in labels) for t in _DHN_AV_TRAMO_RE.finditer(text)):
+        return []
+    return [(m.group(1).lower(), text[m.end(): after]) for m, after in zip(labels, [m.start() for m in labels[1:]] + [end.end()])]
+
+
+def _dhn_nivel(dice: str) -> Optional[int]:
+    """El nivel más alto que se dice de un tramo (índice en ``_SWELL``) o -1 si solo se dice que está en condiciones normales. None
+    si se anuncia un oleaje sin su nivel: «persiste el oleaje anómalo, disminuyendo a ligero» no es ligero."""
+    if _DHN_AV_ANOMALO_RE.search(dice):
+        return None
+    found = [_SWELL.index(re.sub("a$", "o", " ".join(x.lower().split()))) for x in _SWELL_RE.findall(dice)]
+    if found:
+        return max(found)
+    return -1 if re.search(r"\bnormal", dice, re.I) and not _DHN_AV_OLEAJE_RE.search(dice) else None
+
+
+def _dhn_levels(lines: list[str]) -> Optional[dict[str, int]]:
+    """El nivel más alto que un aviso de oleaje da a cada tramo del litoral (índice en ``_SWELL``), sin los que están en condiciones
+    normales. None si no se leyó entero: un nivel que falta se lee como que ahí no pasa nada.
+
+    Entero quiere decir que los tres tramos salen una vez cada uno, con un nivel o con condiciones normales y ningún oleaje. Así
+    son los 410 avisos guardados que traen la lista de tramos."""
+    text = "\n".join(lines)
+    if _DHN_AV_NORMAL_RE.search(text) and _dhn_nivel(text.split("\nNota", 1)[0]) == -1:
+        return {}
     level: dict[str, int] = {}
-    for lm in _DHN_AV_LITORAL_RE.finditer("\n".join(lines)):
-        found = [_SWELL.index(x.lower()) for x in _SWELL_RE.findall(lm.group("txt"))]
-        if found:
-            level[lm.group(1).lower()] = max(found)
-    if not level:
-        return "", []
-    top = max(level.values())
-    where = [k for k in ("norte", "centro", "sur") if level.get(k) == top]
-    geo = [f"departamento de {d}" for d in dict.fromkeys(x for k in level for x in DHN_LITORAL[k])]
-    return f"oleaje {_SWELL[top]} en el litoral {_join(where)}", geo
+    seen: list[str] = []
+    for tramos, dice in _dhn_tramos(text):
+        nivel = _dhn_nivel(dice)
+        if nivel is None:
+            return None
+        names = re.findall(r"norte|centro|sur", tramos)
+        seen += names
+        level.update({tramo: nivel for tramo in names if nivel >= 0})
+    return level if sorted(seen) == ["centro", "norte", "sur"] else None
 
 
-def _dhn_viento(body_txt: str) -> str:
-    """Qué dice un aviso de vientos: el viento, hasta cuántos nudos y entre qué lugares; "" si no se reconoce."""
-    wm = _DHN_AV_WIND_RE.search(body_txt)
-    if not wm:
-        return ""
-    what = f"{wm.group('what').lower()} (hasta {wm.group('kt')} nudos)"
-    if wm.group("a"):
-        what += f" entre {wm.group('a').strip()} y {wm.group('b').strip()}"
-    return what
+class _DhnDice(NamedTuple):
+    what: str = ""             # lo que va en el título: lo más fuerte y dónde
+    geo: Sequence[str] = ()    # los departamentos que toca
+    lead: str = ""             # la primera frase del texto, con todos los lugares
+    missing: str = ""          # lo que no se pudo leer
 
 
-#: Avisos sin fecha que se toleran en el listado de la DHN. El listado completo (583 avisos desde 2015, leído el
+def _dhn_oleaje(level: Optional[dict[str, int]]) -> _DhnDice:
+    """Qué dice un aviso de oleaje. Si no se leyó entero, ningún nivel y toda la costa: con los departamentos que nombra el texto
+    cortado quedaban uno o dos, casi siempre Tumbes."""
+    if level is None:
+        return _DhnDice(geo=_litoral(DHN_LITORAL), missing="sin el nivel de cada tramo")
+    parts = [f"{_SWELL[n]} en el litoral {_join([k for k in ('norte', 'centro', 'sur') if level.get(k) == n])}"
+             for n in sorted(set(level.values()), reverse=True)]
+    if not parts:
+        return _DhnDice(DHN_NORMAL)
+    return _DhnDice(f"oleaje {parts[0]}", _litoral(level), f"Nivel más alto del oleaje: {'; '.join(parts)}. ")
+
+
+def _litoral(tramos) -> list[str]:
+    return [f"departamento de {d}" for d in dict.fromkeys(x for k in tramos for x in DHN_LITORAL[k])]
+
+
+def _dhn_summary(lines: list[str], lead: str = "") -> str:
+    """El texto del aviso sin fórmulas. Uno de oleaje empieza por el nivel de cada tramo: es lo que el lector busca, y el
+    41-26 se cortaba antes de decir que el sur llegaba a moderado."""
+    text = _DHN_AV_LEAD_RE.sub("", " ".join(x for x in lines if not _DHN_AV_SKIP_RE.match(x)))
+    if lead:
+        text = _DHN_AV_ARRIBO_RE.sub("", text)
+    return clean_summary(lead + re.sub(r"^\w(?![).])", lambda m: m.group().upper(), text))  # «a) Litoral Norte» queda igual
+
+
+def _dhn_viento(body_txt: str) -> _DhnDice:
+    says = dhn_viento.leer(body_txt)
+    return _DhnDice(says.what, [f"departamento de {d}" for d in says.deps], says.lead, says.missing)
+
+
+#: Avisos sin fecha que se toleran en el listado de la DHN. El listado completo (585 avisos desde 2015, leído el
 #: 21-11-2026) trae 7 avisos de viento antiguos (2015–2023, N° 04, 05, 07, 11, 12, 19 y 63) que nunca dijeron «Callao, …»
 #: ni su vigencia: con ``FeedError`` por cada uno, el feed entero caía (``hazard-feed-down`` a la corrida siguiente y
-#: ``degraded-persistent`` a los dos días) y el sitio perdía los 576 avisos con fecha. Un cambio de formato o de idioma
+#: ``degraded-persistent`` a los dos días) y el sitio perdía los 578 avisos con fecha. Un cambio de formato o de idioma
 #: llega primero a los avisos nuevos, que son los primeros del listado, o a todos: un aviso sin fecha entre los
 #: ``DHN_UNDATED_RECENT`` primeros, o más de 1 de cada ``DHN_UNDATED_SHARE`` avisos sin fecha, sigue siendo un cambio de
 #: formato (``tools/drift_sim.py``). Los antiguos sin fecha se omiten (no se pueden ordenar) y se anotan en ``repairs``.
@@ -292,70 +391,108 @@ DHN_UNDATED_RECENT = 10
 DHN_UNDATED_SHARE = 20
 
 
-def _dhn_aviso_parts(chunk: str) -> Optional[tuple]:
-    """(encabezado, número, tipo, líneas) de un bloque del listado de la DHN; None si el bloque no es un aviso."""
+def _dhn_title(chunk: str) -> str:
     tm = re.search(r'class="accordion-title">(.*?)</div>', chunk, re.S)
-    head = _DHN_AV_TITLE_RE.search(clean_text(tm.group(1), 300)) if tm else None
-    if not head:
-        return None
-    kind = re.sub(r"s$", "", (head.group("kind") or head.group("tag") or "").strip().lower())  # «vientos»
-    if not kind:
+    return clean_text(tm.group(1), 300) if tm else ""
+
+
+class _DhnAviso(NamedTuple):
+    num: str      # «42-26»; «?» si el título no se reconoce
+    kind: str     # oleaje, viento…
+    valid: str    # «Válido del 19 al 21 de noviembre del 2026», o nada
+    written: str  # el título tal como lo escribió la DHN, si no se reconoce
+    lines: list[str]
+
+
+def _dhn_kind(*where: str) -> str:
+    """El tipo de un aviso cuyo título no se reconoce: lo primero que lo diga (la marca entre corchetes, el título o el texto)."""
+    return next((m.group().lower() for m in (re.search(r"oleaje|viento", w, re.I) for w in where) if m), "")
+
+
+def _dhn_heading(title: str) -> tuple[str, str]:
+    """(número, tipo) del título de un aviso; vacíos si no se reconoce."""
+    head, tag = _DHN_AV_TITLE_RE.search(title), _DHN_AV_TAG_RE.search(title)
+    kind = re.sub(r"s$", "", (head and head.group("kind") or tag and tag.group(1) or "").strip().lower())  # «vientos»
+    return (re.sub(r"\s+", "", head.group("num")), kind) if head and kind else ("", "")
+
+
+def _dhn_is_aviso(title: str, chunk: str) -> bool:
+    """Un bloque del listado que no es una nota de prensa ni otra cosa de la página. No basta el título: puede traer una errata."""
+    looks = "AVISO ESPECIAL" in title.upper() or _DHN_AV_ID_RE.search(chunk) or _DHN_AV_TAG_RE.search(title)
+    return bool(looks) and not title.upper().startswith("NOTA DE PRENSA")
+
+
+def _dhn_aviso_parts(chunk: str) -> Optional[_DhnAviso]:
+    """Un bloque del listado de la DHN. None si no es un aviso.
+
+    Un título que no se reconoce (una errata, otra redacción) no lo deja fuera: sale como lo escribió la DHN, con la fecha y
+    los niveles de su texto, y el estado del feed lo dice. La DHN no corrige sus erratas: las de 2023 siguen en la página."""
+    title = _dhn_title(chunk)
+    if not _dhn_is_aviso(title, chunk):
         return None
     content = chunk.split('class="accordion-content">', 1)[-1]
-    lines = [x for x in (clean_text(y, 1000) for y in re.split(r"<br\s*/?>|</h4>", content)) if x]
-    return head, re.sub(r"\s+", "", head.group("num")), kind, lines
+    lines = [x for x in (clean_text(y, 20_000) for y in re.split(r"(?i)<br\s*/?>|</(?:h\d|p|li|div|tr)>", content)) if x]
+    valid = _DHN_AV_VALIDO_RE.search(title)
+    valid = clean_text(valid.group(1), 120) if valid else ""
+    num, kind = _dhn_heading(title)
+    if num:
+        return _DhnAviso(num, kind, valid, "", lines)
+    return _DhnAviso("?", _dhn_kind(title, " ".join(lines)), valid, _DHN_AV_TAG_RE.sub("", title) or "aviso especial", lines)
+
+
+def _dhn_dice(a: _DhnAviso) -> _DhnDice:
+    if "oleaje" in a.kind:
+        return _dhn_oleaje(_dhn_levels(a.lines))
+    return _dhn_viento(" ".join(a.lines)) if "viento" in a.kind else _DhnDice()
 
 
 def _dhn_aviso(chunk: str, base_url: str) -> Optional[tuple[Optional[dict], str, str]]:
-    """(aviso, número, muestra) de un bloque del listado de la DHN; el aviso es None si no tiene una fecha legible
-    (la muestra dice qué se leyó en su lugar). None si el bloque no es un aviso."""
-    parts = _dhn_aviso_parts(chunk)
-    if parts is None:
+    """(aviso, número, muestra) de un bloque del listado de la DHN. El aviso es None si no tiene una fecha legible (la muestra
+    dice qué se leyó en su lugar); con aviso, la muestra dice qué no se pudo leer de él. None si el bloque no es un aviso."""
+    a = _dhn_aviso_parts(chunk)
+    if a is None:
         return None
-    head, num, kind, lines = parts
-    body_txt = " ".join(lines)
-    valid = clean_text(head.group("valid") or "", 120)
+    body_txt = " ".join(a.lines)
     im = _DHN_AV_ISSUED_RE.search(body_txt)
-    when = _dhn_aviso_when(im, _DHN_AV_VALID_RE.search(valid))
+    when = _dhn_aviso_when(im, _DHN_AV_VALID_RE.search(a.valid))
     if when is None:
-        return None, num, (im.group(0) if im else valid or body_txt[:60])[:80]
-    return _dhn_aviso_item(chunk, base_url, (num, kind, valid, when), lines), num, ""
+        return None, a.num, (im.group(0) if im else a.valid or body_txt[:60])[:80]
+    says = _dhn_dice(a)
+    item = _dhn_aviso_item(chunk, base_url, a, when, says)
+    return item, a.num, f"{item['title'][:140]}{f' ({says.missing})' if says.missing else ''}" if a.written or says.missing else ""
 
 
-def _dhn_aviso_item(chunk: str, base_url: str, meta: tuple, lines: list[str]) -> dict:
+def _dhn_aviso_item(chunk: str, base_url: str, a: _DhnAviso, when: datetime, says: _DhnDice) -> dict:
     """El aviso de la DHN ya fechado: título con lo que dice y su vigencia, resumen, enlace y departamentos."""
-    num, kind, valid, when = meta
-    body_txt = " ".join(lines)
-    period = f"válido {valid.split(' ', 1)[1]}" if valid.lower().startswith("válido ") else valid.lower()
-    what, geo = _dhn_oleaje(lines) if kind == "oleaje" else (_dhn_viento(body_txt), [])
-    title = f"DHN · aviso especial de {kind} N° {num}" + (f": {what}" if what else "") + (f" ({period})" if period else "")
-    summary = _DHN_AV_LEAD_RE.sub("", " ".join(x for x in lines if not re.match(r"^(?:[a-d]\.|Atentamente|DIRECCI|dihidronav)", x)))
+    period = f"válido {a.valid.split(' ', 1)[1]}" if a.valid.lower().startswith("válido ") else a.valid.lower()
+    what = f": {says.what}" if says.what else ""
+    title = f"DHN · {a.written}{what}" if a.written else f"DHN · aviso especial de {a.kind} N° {a.num}{what}" + (f" ({period})" if period else "")
     aid = _DHN_AV_ID_RE.search(chunk)
-    item = {"title": clean_text(title, 300), "link": f"{base_url.split('#')[0]}#{aid.group(1) if aid else num}",
-            "published": _iso(when), "summary": clean_text(summary[:1].upper() + summary[1:], 600),
-            "categories": [kind, f"aviso especial {num}"]}
-    if geo:
-        item["geo"] = [", ".join(geo)]
+    # 290 letras tiene el más largo de los guardados: con 300, uno algo mayor perdía el final de sus fechas.
+    item = {"title": clean_text(title, 500), "link": f"{base_url.split('#')[0]}#{aid.group(1) if aid else a.num}",
+            "published": _iso(when), "summary": _dhn_summary(a.lines, says.lead),
+            "categories": [a.kind, "aviso especial" if a.written else f"aviso especial {a.num}"]}
+    if says.geo:
+        item["geo"] = [", ".join(says.geo)]
     return item
 
 
 def _dhn_undated(undated: list[tuple[int, str, str]], total: int) -> Optional[str]:
-    """Nota de los avisos antiguos sin fecha que se omiten (None si no hay); ``FeedError`` si los avisos sin fecha
-    dicen que la página cambió. ``undated``: (posición en el listado, número, muestra).
+    """Nota de los avisos antiguos sin fecha que se omiten (None si no hay); ``FeedError`` si esos avisos
+    dicen que la página cambió. ``undated``: (posición en el listado, número, lo que se leyó en su lugar).
 
-    Desde 2024 los avisos se numeran «NN-AA» (42-26) y todos dicen «Callao, 2 de julio de 2026» o su vigencia; los
-    siete sin fecha son de antes y sin «-AA». Es un cambio de formato (otro idioma u otro formato de fecha:
-    ``tools/drift_sim.py``, ``months-en``) si no tiene fecha un aviso «NN-AA», uno de los ``DHN_UNDATED_RECENT``
-    primeros del listado (va del más nuevo al más viejo) o más de 1 de cada ``DHN_UNDATED_SHARE``."""
+    Los avisos se numeran «NN-AA» (42-26) desde mayo de 2025, con alguna excepción hasta noviembre de ese año, y todos dicen
+    «Callao, 2 de julio de 2026» o su vigencia; los siete sin fecha son de antes y sin «-AA». Es un cambio de formato (otro
+    idioma u otro formato de fecha: ``tools/drift_sim.py``, ``months-en``) si no tiene fecha un aviso «NN-AA», uno de los
+    ``DHN_UNDATED_RECENT`` primeros del listado (va del más nuevo al más viejo) o más de 1 de cada ``DHN_UNDATED_SHARE``."""
     if not undated:
         return None
     current = [u for u in undated if "-" in u[1]]
     pos, num, sample = (current or undated)[0]
     if current or pos < DHN_UNDATED_RECENT or len(undated) * DHN_UNDATED_SHARE > total:
-        raise FeedError(f"el aviso especial N° {num} (el {pos + 1}.° del listado) no tiene una fecha que se pueda "
-                        f"leer («{sample}»; {len(undated)} de {total} avisos sin fecha)")
-    return (f"{len(undated)} avisos especiales antiguos sin fecha legible omitidos "
-            f"(N° {', '.join(n for _, n, _ in undated[:8])})")
+        raise FeedError(f"el aviso especial N° {num} (el {pos + 1}.° del listado) no tiene una fecha que se pueda leer "
+                        f"(«{sample}»; {len(undated)} de {total} avisos sin fecha)")
+    return f"{len(undated)} avisos especiales antiguos sin fecha legible omitidos (N° {', '.join(n for _, n, _ in undated[:8])})"
 
 
 def parse_dhn_avisos(body: bytes, base_url: str = "https://www.dhn.mil.pe/portal/avisos-especiales") -> Parsed:
@@ -363,20 +500,23 @@ def parse_dhn_avisos(body: bytes, base_url: str = "https://www.dhn.mil.pe/portal
     text = text_of(body)
     if "avisos-especiales" not in text or "AVISO ESPECIAL" not in text.upper():
         raise FeedError("no es el listado de avisos especiales de la DHN")
-    items, undated, total = [], [], 0
-    for chunk in text.split('class="position-relative"')[1:]:
+    items, undated, unread, total = [], [], [], 0
+    for chunk in re.split(r'<[^<>]*class="position-relative"', text)[1:]:
         got = _dhn_aviso(chunk, base_url)
         if got is None:
             continue
-        if got[0] is None:
-            undated.append((total, got[1], got[2]))
+        item, num, sample = got
+        if item is None:
+            undated.append((total, num, sample))
         else:
-            items.append(got[0])
+            items.append(item)
+            if sample and total < DHN_UNDATED_RECENT:  # de los antiguos, 21 no traen la lista de tramos
+                unread.append(sample)
         total += 1
     note = _dhn_undated(undated, total)
     if not items:
         raise FeedError("el listado de la DHN no tiene avisos especiales con el formato esperado")
-    out = _finish(Parsed("dhn-avisos-html", items))
+    out = _finish(Parsed("dhn-avisos-html", items, unread=unread))
     if note:
         out.repairs.append(note)
     return out
@@ -466,8 +606,8 @@ def parse_ptwc_text(body: bytes, base_url: str = "") -> Parsed:
              f"{(head or 'mensaje de tsunami').lower()}")
     items = [{"title": clean_text(title, 300), "link": f"{base_url}#{(published or '')[:16]}-{num.group(1) if num else ''}",
               "published": published,
-              "summary": clean_text(f"Mensaje N° {num.group(1) if num else '?'} del PTWC, en inglés y dirigido a las "
-                                    f"autoridades nacionales.{_ptwc_body(text, params, head)}", 600),
+              "summary": clean_summary(f"Mensaje N° {num.group(1) if num else '?'} del PTWC, en inglés y dirigido a las "
+                                       f"autoridades nacionales.{_ptwc_body(text, params, head)}"),
               "categories": ["tsunami"]}]
     return Parsed("ptwc-text", items)
 
@@ -693,7 +833,7 @@ def parse_telegram(body: bytes, base_url: str = "") -> Parsed:
             rest += "."
         items.append({"title": clean_text(title, 300), "link": f"https://t.me/{m.group('post')}",
                       "published": _iso(datetime.fromisoformat(when.group(1))) if when else None,
-                      "summary": clean_text((rest or body_txt) + (f" {_tg_more(links[0])}" if links else ""), 600),
+                      "summary": clean_summary(rest or body_txt, tail=_tg_more(links[0]) if links else ""),
                       "categories": tags[:12]})
     if not items:
         raise FeedError("el canal de Telegram no tiene mensajes con texto")
@@ -1032,14 +1172,14 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
                      f"departamento de {_dep_name(r.get('NOMBDEP'))}" for r in rs if r.get("NOMBDEP")]
             places = sorted({f"{_proper(str(r.get('NOM_ESTACI') or ''))} ({w})" for r, w in zip([r for r in rs if r.get("NOMBDEP")], where)})
             facts = [f"Estación {'; '.join(places)}." if places else "",
-                     clean_text(str(r0.get("PELIGRO_NI") or ""), 300), clean_text(str(r0.get("RECOMENDAC") or ""), 300)]
+                     clean_summary(str(r0.get("PELIGRO_NI") or ""), 300), clean_summary(str(r0.get("RECOMENDAC") or ""), 300)]
             points = [p for p in (_station_point(r) for r in rs) if p]
             items.append({"title": clean_text(f"SENAMHI · aviso hidrológico N° {num}"
                                               + (f" (nivel {color})" if color else "")
                                               + f": {_river_title(str(r0.get('TITULO') or 'situación de los ríos'))}", 300),
                           "link": _layer_link(base_url, f"NUM_AVISO={int(num)}" if str(num).isdigit() else f"NUM_AVISO='{num}'"),
                           "published": _iso(when) if when else None,
-                          "summary": clean_text(" ".join(x for x in facts if x), 600),
+                          "summary": clean_summary(" ".join(x for x in facts if x)),
                           "categories": [f"aviso hidrológico {num}"], "geo": list(dict.fromkeys(where)),
                           **({"points": points} if points else {})})
     elif "NIVEL" in keys and "NOMBDEP" in keys:  # activación de quebradas: cuántas por distrito (o por departamento)
@@ -1074,9 +1214,9 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
                                               f"{total} quebrada{'s' if total != 1 else ''}{in_dists} de {_join(deps[:6])}"
                                               + (f" y {len(deps) - 6} departamentos más" if len(deps) > 6 else ""), 300),
                           "link": _layer_link(base_url, where), "published": _iso(when) if when else None,
-                          "summary": clean_text("Quebradas con probable activación en las próximas 24 horas, según el SENAMHI, "
-                                                "por departamento: " + ", ".join(f"{d} ({n})" for d, n in per) + "."
-                                                + (f" Distritos con más quebradas: {top}." if top else ""), 600),
+                          "summary": clean_summary("Quebradas con probable activación en las próximas 24 horas, según el SENAMHI, "
+                                                   "por departamento: " + ", ".join(f"{d} ({n})" for d, n in per) + "."
+                                                   + (f" Distritos con más quebradas: {top}." if top else "")),
                           "categories": ["huaico", shown], "geo": [", ".join(f"departamento de {d}" for d in deps)],
                           **({"areas": [{"code": c, "name": gz.label(c)["name"], "n": n} for c, n in dists]} if dists else {})})
     elif "INTENSIDAD" in keys and "RANGO" in keys:  # peligro de incendios forestales (FWI): polígonos sin lugares
@@ -1109,10 +1249,10 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
                           "link": _layer_link(base_url, _value_filter("INTENSIDAD", raws[(fecha, intensidad, rango)])
                                               + (f" AND FECHA=DATE '{when.date().isoformat()}'" if when else "")),
                           "published": _iso(when) if when else None,
-                          "summary": clean_text(f"Zonas donde el índice meteorológico de peligro de incendios forestales (FWI) "
-                                                f"está {_range_es(rango)}, nivel {level}, según el aviso de 24 horas del SENAMHI. "
-                                                + (f"Departamentos, de mayor a menor área: {', '.join(deps)}. " if deps else "")
-                                                + "No es un incendio: son condiciones en que un fuego se inicia y propaga con facilidad.", 600),
+                          "summary": clean_summary(f"Zonas donde el índice meteorológico de peligro de incendios forestales (FWI) "
+                                                   f"está {_range_es(rango)}, nivel {level}, según el aviso de 24 horas del SENAMHI. "
+                                                   + (f"Departamentos, de mayor a menor área: {', '.join(deps)}. " if deps else "")
+                                                   + "No es un incendio: son condiciones en que un fuego se inicia y propaga con facilidad."),
                           "categories": ["incendio", "FWI", canon],
                           "ubigeo": codes, "geo": [", ".join(f"departamento de {d}" for d in deps)] if deps else [],
                           **({"shapes": [{"rings": rings}]} if rings else {})})
@@ -1150,9 +1290,9 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
                           "link": _layer_link(base_url, _value_filter("NIVEL", raws[(fecha, nivel)])
                                               + (f" AND FECHA=DATE '{when.date().isoformat()}'" if when else "")),
                           "published": _iso(when) if when else None,
-                          "summary": clean_text(f"Zonas con aviso de precipitaciones de {shown.lower()} para las próximas "
-                                                f"24 horas, según la capa del SENAMHI en {_server_name(base_url)}. "
-                                                + (f"Departamentos, de mayor a menor área: {', '.join(deps)}." if deps else ""), 600),
+                          "summary": clean_summary(f"Zonas con aviso de precipitaciones de {shown.lower()} para las próximas "
+                                                   f"24 horas, según la capa del SENAMHI en {_server_name(base_url)}. "
+                                                   + (f"Departamentos, de mayor a menor área: {', '.join(deps)}." if deps else "")),
                           "categories": ["lluvias", shown], "ubigeo": codes,
                           "geo": [", ".join(f"departamento de {d}" for d in deps)] if deps else [],
                           **({"shapes": [{"rings": rings}]} if (rings := cap_rings(shapes.get((fecha, nivel)) or [])) else {})})
@@ -1306,7 +1446,7 @@ def parse_firms(body: bytes, base_url: str = "") -> Parsed:
     # Dónde están los focos: celdas de 0,1° (~11 km) con cuántos caen en cada una (un foco es un píxel de 375 m).
     cells = [{**c, "kind": "focos"} for c in grid_points(spots)]
     item = {"title": clean_text(title, 300), "link": FIRMS_MAP, "published": _iso(max(times)) if times else None,
-            "summary": clean_text(summary, 600), "categories": ["incendio", "focos de calor"],
+            "summary": clean_summary(summary), "categories": ["incendio", "focos de calor"],
             "ubigeo": [c for c, _ in per], "geo": [", ".join(f"departamento de {names.get(c, c)}" for c, _ in per)],
             "points": cells}
     return Parsed("firms-csv", [item], repairs)
@@ -1431,7 +1571,7 @@ def _coen_report(e: dict, m: re.Match, summary: str) -> Optional[dict]:
     label += f" (actualización N° {m.group('seq')})" if m.group("seq") else ""
     f = _COEN_FACTS_RE.match(re.sub(r"\s+", " ", summary))
     facts = f"Ocurrió el {f.group('d')} a las {f.group('h')}. {f.group('txt')}" if f else summary
-    return dict(e, title=clean_text(new, 300), summary=clean_text(f"{label}. {facts}", 600),
+    return dict(e, title=clean_text(new, 300), summary=clean_summary(f"{label}. {facts}"),
                 categories=[_cap(w.group("que") if w else evento)])
 
 
@@ -1446,10 +1586,15 @@ def _coen_notice_head(kind: str, num: str, explicit: bool) -> str:
     return f"Aviso {kind} N° {num} del SENAMHI"
 
 
+def _coen_spread(title: str) -> str:
+    """Quién difunde el aviso, al final de su resumen (``documentos.apply`` lo busca ahí)."""
+    return f"Difundido por el COEN del INDECI en su {title.split(' N')[0].lower()}."
+
+
 def parse_coen(body: bytes, base_url: str) -> Parsed:
     from .feedparse import parse as parse_feed
 
-    p = parse_feed(body, base_url=base_url, default_tz=LIMA)
+    p = parse_feed(body, base_url=base_url, default_tz=LIMA, summary_max=SUMMARY_FULL)  # se recorta después de leerlo
     items, human, drills, other, unread = [], 0, 0, 0, []
     for e in p.items:
         title = re.sub(r"\s+", " ", e["title"]).strip()
@@ -1477,8 +1622,7 @@ def parse_coen(body: bytes, base_url: str) -> Parsed:
                 new = f"Aviso de corto plazo ante {_cap(cp.group('what')).lower()} (boletín N° {cp.group('num')} del COEN)"
                 cats = ["aviso de corto plazo"]
             e = dict(e, title=clean_text(new, 300),
-                     summary=clean_text(f"{flat if not flat.upper().startswith('BOLET') else ''} Difundido por el COEN del "
-                                        f"INDECI en su {title.split(' N')[0].lower()}.", 600),
+                     summary=clean_summary(flat if not flat.upper().startswith('BOLET') else '', tail=_coen_spread(title)),
                      categories=cats)
             items.append(e)
             continue
@@ -1492,10 +1636,9 @@ def parse_coen(body: bytes, base_url: str) -> Parsed:
             when = f" (vigencia: {a.group('when').strip().lower()})" if a and a.group("when") else ""
             num = a.group("num") if a else b.group("num")
             e = dict(e, title=clean_text(_coen_notice_head(kind, num, bool(a)) + (f": {what}{when}" if what else ""), 300),
-                     summary=clean_text((f"Aviso {kind} N° {num}: {what}. "
-                                         + (f"Vigencia: {a.group('when').strip().lower()}. " if a.group("when") else "")
-                                         if what else f"{summary} ")
-                                        + f"Difundido por el COEN del INDECI en su {title.split(' N')[0].lower()}.", 600),
+                     summary=clean_summary(f"Aviso {kind} N° {num}: {what}. "
+                                           + (f"Vigencia: {a.group('when').strip().lower()}. " if a.group("when") else "")
+                                           if what else summary, tail=_coen_spread(title)),
                      categories=["aviso " + kind])
         elif m and (m.group("compacta") is None or _coen_compact_date(m.group("compacta"))):
             e = _coen_report(e, m, summary)
@@ -1510,7 +1653,7 @@ def parse_coen(body: bytes, base_url: str) -> Parsed:
                 continue
             unread.append(title[:160])
             e = dict(e, title=clean_text(_cap(title), 300))
-        items.append(e)
+        items.append(dict(e, summary=fit_text(e["summary"], SUMMARY_MAX)))
     out = _finish(Parsed(p.format, items, list(p.repairs), unread=unread,
                          dates=_dates(p.items)))
     if human:

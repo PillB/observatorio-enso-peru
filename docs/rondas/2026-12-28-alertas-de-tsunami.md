@@ -19,3 +19,13 @@
 3. La DHN no publica la cancelación, o la dice con otras palabras, y la alerta queda puesta. Fixed: queda «no leída», y termina a las 48 horas del sismo (30 si solo evaluaba), `test_el_navegador_recibe_las_mismas_horas`.
 4. Un sismo distinto, con su «no genera tsunami», apaga la alerta del grande. Fixed: `test_un_sismo_no_termina_la_alerta_de_otro` y `test_una_replica_sin_amenaza_en_el_mismo_lugar_no_apaga_la_del_sismo_grande`.
 5. El sitio se actualiza unas pocas veces al día, así que un tsunami de origen cercano llega antes que la publicación. Gap: este cambio no lo resuelve; el sitio enlaza a la DHN y no debe presentarse como un sistema de alerta de tsunamis.
+
+## Unión con main (29-12-2026)
+
+Main recorta cada boletín de la DHN antes del enlace al PDF y resume a unos 600 caracteres. Al unirlo, 14 pruebas fallaron:
+
+- Una frase agregada después del PDF ya no sacaba al boletín del formulario, y «sin amenaza» terminaba la alerta. Ahora el nivel
+  lee el bloque entero y lo que se muestra se corta donde main lo corta (``hazardparse._dhn_texts``).
+- Un titular que dice lo leído (``tsunami.DHN_LIBRE``) no está en el texto: la prueba del corte lo admite.
+- El sismo mayor de la semana ya no se recorta, así que la prueba de la lista llena no la llenaba: ahora sí, y falla si el
+  reemplazo ocurre después del recorte.

@@ -17,9 +17,9 @@
 // en este navegador y el servidor suma números por día. Con «No rastrear», Global Privacy Control o la casilla del
 // selector no se manda nada.
 
-import { html, raw, esc, $, $$, storage } from './lib/dom.js';
+import { html, raw, esc, $, $$, routeOf, storage } from './lib/dom.js';
 import { ICON } from './icons.js';
-import { ab, EXPERIMENTS, canSend, choseOut, remembers, setOptOut, whyNotMeasured } from './ab.js';
+import { ab, EXPERIMENTS, VIEW_EXPS, canSend, choseOut, remembers, setOptOut, whyNotMeasured } from './ab.js';
 import { applyGuides } from './leer.js';
 
 // Pestañas (ruta, nombre, icono). La versión A las muestra todas en este orden.
@@ -207,6 +207,25 @@ function watchRow(row) {
   row.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) keepInView(row, e.target.closest('a')); });
 }
 
+/** La dirección no dice nada que tocar la pestaña ``route`` en el menú pueda quitarle a la persona. */
+function bare(route) {
+  const q = new URLSearchParams(location.hash.split('?')[1] || '');
+  if (VIEW_EXPS.includes(route) && q.get('vista') === ab(route).own) q.delete('vista');
+  return !String(q);
+}
+
+/**
+ * Tocar en el menú la pestaña en la que ya se está. La dirección dice la vista («#/memoria?vista=resumen») y la del menú no:
+ * sin esto, cada toque sumaba un paso a «Atrás». Con filtros, o con una vista que no es la de la persona, es un enlace más:
+ * «Atrás» los devuelve.
+ */
+function sameTab(e) {
+  const a = e.target.closest?.('#nav a[data-route], #subnav a[data-route]');
+  if (a?.dataset.route !== routeOf(location.hash) || e.ctrlKey || e.metaKey || e.shiftKey || !bare(a.dataset.route)) return;
+  e.preventDefault();
+  location.replace(a.getAttribute('href'));
+}
+
 /** Marca la pestaña actual (las dos versiones) y, en la B, su sección y la barra de sus pestañas. */
 export function syncNav(route) {
   $$('#nav a[data-route]').forEach((a) => a.setAttribute('aria-current', a.dataset.route === route ? 'page' : 'false'));
@@ -232,6 +251,9 @@ export function syncNav(route) {
 // Secciones plegadas y listas cortadas (versión B)
 // ---------------------------------------------------------------------------
 let currentRoute = '';
+// Las secciones que la persona abrió (no las que abre el tutorial): un redibujo de la vista las vuelve a crear, y siguen abiertas.
+const OPENED = new Set();
+const personFold = (sec, folded) => { OPENED[folded ? 'delete' : 'add'](sec.dataset.fold); setFold(sec, folded); };
 
 function setFold(sec, folded) {
   sec.classList.toggle('folded', folded);
@@ -246,22 +268,24 @@ function foldSections(main) {
   for (const id of FOLD[currentRoute] || []) {
     const h = document.getElementById(id);
     const sec = h?.closest('section');
-    if (!sec || sec.dataset.fold || !main.contains(sec)) continue;
-    sec.dataset.fold = '1';
-    sec.classList.add('foldable');
+    if (!sec || !main.contains(sec) || $(':scope > .fold-btn', sec)) continue;
+    // Una sección que se llena después («¿Se sabía antes?») borraba el botón y quedaba plegada, sin forma de abrirla.
+    const folded = sec.dataset.fold ? sec.classList.contains('folded') : !OPENED.has(id);
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'fold-btn';
     b.innerHTML = `${chevron}<span></span>`;
     b.addEventListener('click', () => {
       const opening = sec.classList.contains('folded');
-      setFold(sec, !opening);
+      personFold(sec, !opening);
       if (opening) usage.unfold(); else sec.scrollIntoView({ block: 'nearest' });
     });
     sec.append(b);
-    setFold(sec, true);
     // Quien llega con el teclado o el lector a algo que está en la parte plegada la ve completa.
-    sec.addEventListener('focusin', (e) => { if (sec.classList.contains('folded') && e.target !== b) setFold(sec, false); });
+    if (!sec.dataset.fold) sec.addEventListener('focusin', (e) => { if (sec.classList.contains('folded') && !e.target.matches('.fold-btn')) personFold(sec, false); });
+    sec.dataset.fold = id;
+    sec.classList.add('foldable');
+    setFold(sec, folded);
   }
 }
 
@@ -393,7 +417,7 @@ function panelHtml() {
     <fieldset class="ver-set"><legend>Todo el sitio</legend>
       ${radios('sitio', EXPERIMENTS.sitio.variants, v, (x) => x[1].split(': ')[1] || x[1])}</fieldset>
     ${exps.length ? html`<fieldset class="ver-set"><legend>Esta pestaña: ${NAME[currentRoute]}</legend>
-      ${exps.map((x) => html`<p class="ver-sub">${EXP_LABEL[x]}</p>${radios(x, EXPERIMENTS[x].variants, ab(x).variant, (o) => (o[0].length <= 2 ? o[1] : o[1].split(': ')[1] || ''))}${ab(x).preview ? html`<p class="small muted ver-preview">Esta vista viene de un enlace o del tutorial; la suya es «${variantLabel(x, ab(x).own)}». ${adopt(x, ab(x).preview, 'esta')}</p>` : ''}`)}</fieldset>` : ''}
+      ${exps.map((x) => html`<p class="ver-sub">${EXP_LABEL[x]}</p>${radios(x, EXPERIMENTS[x].variants, ab(x).variant, (o) => (o[0].length <= 2 ? o[1] : o[1].split(': ')[1] || ''))}${ab(x).preview ? html`<p class="small muted ver-preview">Esta vista ${VIEW_EXPS.includes(x) ? 'es la que dice la dirección de la página' : 'viene de un enlace o del tutorial'}; la suya es «${variantLabel(x, ab(x).own)}». ${adopt(x, ab(x).preview, 'esta')}</p>` : ''}`)}</fieldset>` : ''}
     <label class="ver-opt ver-optout"><input type="checkbox" id="ver-optout" ${choseOut() ? 'checked' : ''}><span class="ver-opt-l"><strong>No participar en la medición</strong><span class="muted small">La medición es anónima: cuenta, por día, cuánto se usa cada pestaña en cada versión y, en tramos, cuántas veces vino este navegador y hace cuánto. No usa cookies ni guarda quién es.</span></span></label>
     <p class="muted small" id="ver-optout-st" role="status">${optOutState()}</p>`;
 }
@@ -659,6 +683,7 @@ export function initSite(opts = {}) {
   site().mark('view');
   usage.start();
   document.addEventListener('fold:reveal', (e) => reveal(e.detail));
+  document.addEventListener('click', sameTab);
   new MutationObserver(compact).observe($('#main'), { childList: true, subtree: true });
   addEventListener('resize', compact);
 }

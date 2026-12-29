@@ -666,8 +666,12 @@ def _reportes(n: int) -> list[dict]:
              "published": (SISMO + timedelta(hours=2, minutes=k)).isoformat(), "first_seen": SISMO.isoformat()} for k in range(n)]
 
 
-def test_la_cancelacion_que_no_cabe_en_la_lista_termina_la_alerta():
-    got = sourcefeed.alerts(_boletines("31-2025", 6) + _reportes(sourcefeed.ALERTS_MAX + 5), SISMO + timedelta(hours=6))
+def test_la_cancelacion_que_no_cabe_en_la_lista_termina_la_alerta(monkeypatch):
+    llena = _reportes(sourcefeed.ALERTS_MAX + 5)
+    monkeypatch.setattr(sourcefeed, "PAST_MIN", 0)  # sin lugares reservados para lo pasado: la lista queda llena
+    # El sismo mayor de la semana no se recorta (``sourcefeed._counted``): se agrega uno más fuerte para que la cancelación sí.
+    llena[0]["title"] = "Sismo de magnitud 9.1 a 10 km al O de Ica (sintético)"
+    got = sourcefeed.alerts(_boletines("31-2025", 6) + llena, SISMO + timedelta(hours=6))
     assert not [a["url"] for a in got if a["url"].endswith("#31-2025-6")], "la lista no está llena: la prueba no mide nada"
     assert [a["url"] for a in got if a["phaseAtPublication"] == "en-curso"] == []
 

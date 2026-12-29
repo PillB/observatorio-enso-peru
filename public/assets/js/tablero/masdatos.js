@@ -3,7 +3,7 @@
 // lado: una cifra sin quién ni cuándo no se puede usar. Funciones puras, sin HTML.
 import { fmtNumber } from '../lib/format.js';
 import { cifra, deBoletin, deModelo, nombreDe } from './cifras.js';
-import { conUbigeo, corta, enumera, esEmbalse, lugaresDe, masViejo, NOMBRADOS, rangoDe, respaldo } from './modelo1.js';
+import { conUbigeo, corta, enumera, esEmbalse, INSTITUCION, lugaresDe, masViejo, NOMBRADOS, rangoDe, respaldo } from './modelo1.js';
 import { esEvento } from './reciente.js';
 import { cuando } from './tiempo.js';
 
@@ -28,7 +28,7 @@ const dicen = (f) => [...new Set((f.peores || (f.dichos.length ? f.dichos : f.li
 function deQuien(son, hora, f, ahora) {
   const nombradas = dicen(f).slice(0, FUENTES), suyas = son.map((i) => i.institucion);
   return {
-    quien: suyas.every((x) => nombradas.includes(x)) ? '' : enumera(suyas),
+    quien: suyas.every((x) => nombradas.includes(x)) ? '' : enumera(suyas, NOMBRADOS, INSTITUCION),
     hora: cuando(hora, ahora) === cuando(f.hora, ahora) ? null : hora, boletin: son.every(deBoletin),
   };
 }
@@ -97,7 +97,7 @@ const ocupa = (x) => (x.donde || `${x.que}: ${x.dice}`).length + (x.rango ? 9 : 
 /** Lo que se agrega de un tema: {niveles, hechos: [{que, dice, quien, hora, boletin}], fuente: la de la fila}. Los niveles van
  * siempre; los hechos, en su orden y mientras quepan. */
 export function masDatos(f, ahora) {
-  const suyos = niveles(f, ahora), fuente = enumera(dicen(f), FUENTES), hechos = [];
+  const suyos = niveles(f, ahora), fuente = enumera(dicen(f), FUENTES, INSTITUCION), hechos = [];
   let queda = LETRAS - fuente.length - suyos.reduce((a, x) => a + ocupa(x), 0);
   for (const x of [dondeMas(f, ahora), ...otras(f, ahora)].filter(Boolean)) if (ocupa(x) <= queda) { hechos.push(x); queda -= ocupa(x); }
   return { niveles: suyos, hechos, fuente };

@@ -512,11 +512,11 @@
   <text class="ar-s" x="526" y="1454.1" font-size="11">faltan, y tras 3 revisiones quedan en dead para no detener a los demás.</text>
   <g class="ar-warn" transform="translate(972 1352.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="1002" y="1367.1" font-size="11.5">Faltan secretos en Cloudflare</text>
-  <text class="ar-s" x="1002" y="1382.1" font-size="11">/api/boletin/estado responde enabled: false, el formulario no aparece y la</text>
-  <text class="ar-s" x="1002" y="1397.1" font-size="11">lista responde 503 con lo que falta; #/boletin?diagnostico lo revisa sin</text>
-  <text class="ar-s" x="1002" y="1412.1" font-size="11">mostrar valores.</text>
+  <text class="ar-s" x="1002" y="1382.1" font-size="11">/api/boletin/estado responde enabled: false, el formulario aparece cerrado</text>
+  <text class="ar-s" x="1002" y="1397.1" font-size="11">y dice por qué, y la lista responde 503 con lo que falta;</text>
+  <text class="ar-s" x="1002" y="1412.1" font-size="11">#/boletin?diagnostico lo revisa sin mostrar valores.</text>
   <g class="ar-warn" transform="translate(972 1424.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="1002" y="1439.1" font-size="11.5">El sitio está en GitHub Pages</text>
-  <text class="ar-s" x="1002" y="1454.1" font-size="11">No hay backend: el formulario no aparece y se ofrecen el canal Atom y el</text>
-  <text class="ar-s" x="1002" y="1469.1" font-size="11">correo de ejemplo.</text>
+  <text class="ar-s" x="1002" y="1454.1" font-size="11">No hay backend: el formulario aparece cerrado, dice por qué y se ofrecen</text>
+  <text class="ar-s" x="1002" y="1469.1" font-size="11">el canal Atom y el correo de ejemplo.</text>
 </svg>
