@@ -32,7 +32,7 @@ const TEMA = {
 };
 /** Las enfermedades que sube el agua sucia o el hacinamiento van en «Enfermedades»; el dengue, en «Salud», como lo pidió el dueño. */
 const DE_CONTAGIO = /^(?:cdc-)?(?:diarreas|respiratorias|leptospirosis)\b/;
-/** Lo registrado a mano no trae familia: lo dice su texto. Nombrar el combustible no basta: «Cisterna de combustible volcada
+/** Lo registrado a mano no trae familia. Desde el 29 dic 2026 quien lo anota elige entre todos los temas, y se respeta (``temaElegido``); en lo de antes, lo dice su texto. Nombrar el combustible no basta: «Cisterna de combustible volcada
  * bloquea la Panamericana» es de transporte. Tiene que decir que falta, y entre la falta y el producto solo caben PUENTE. */
 const PRODUCTO = '(?:combustibles?|gasolinas?|gasohol|di[eé]sel|petr[oó]leo|GLP|GNV|gas)';
 const FALTA = '(?:sin|faltan?|escas\\w*|desabastec\\w*|agot\\w*|racion\\w*|colas?|cort\\w*|no (?:hay|llegan?|queda|tienen?|venden?))';
@@ -49,6 +49,7 @@ const VIA_CORTADA = new RegExp(`\\b${CORTADA}.*\\b${VIA}\\b|\\b${VIA}\\b.*\\b${C
 const DE_ESCRITO = { transporte: ['combustible', 'luz'], alimentos: ['combustible'], salud: ['medicinas', 'enfermedades'] };
 export function temaDe(i) {
   if (i.clase !== 'manual') return TEMA[i.familia] || (DE_CONTAGIO.test(i.familia) ? 'enfermedades' : i.dimension);
+  if (i.temaElegido) return i.dimension;
   const texto = i.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // ``\w`` no incluye la «ó» de «se agotó»
   if (i.dimension === 'transporte' && VIA_CORTADA.test(texto) && !SIN_COMBUSTIBLE.test(texto)) return i.dimension;
   return ESCRITO.find(([tema, dice]) => DE_ESCRITO[i.dimension]?.includes(tema) && dice.test(texto))?.[0] || i.dimension;

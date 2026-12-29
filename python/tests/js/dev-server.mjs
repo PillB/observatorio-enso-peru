@@ -45,7 +45,7 @@ if (process.env.BOLETIN_MAIL_WEBHOOK === 'local') {
 
 /** El tablero tiene su propia base. Sin TABLERO_USERS no hay cuentas: la consola lo dice, como en producción. */
 function tablero() {
-  const nombres = ['TABLERO_USERS', 'TABLERO_INGESTA_TOKEN', 'TABLERO_MODO', 'TABLERO_ACCESS_EQUIPO', 'TABLERO_ACCESS_AUD'];
+  const nombres = ['TABLERO_USERS', 'TABLERO_INGESTA_TOKEN', 'TABLERO_MODO', 'TABLERO_HECHOS', 'TABLERO_ACCESS_EQUIPO', 'TABLERO_ACCESS_AUD'];
   return { TABLERO_DB: new FakeD1(), ...Object.fromEntries(nombres.map((n) => [n, process.env[n]])) };
 }
 

@@ -155,6 +155,12 @@ function filaLista(f, tipo, acciones) {
 const seAgrega = (tipo) => TIPOS[tipo].clave?.join() !== 'sede' || tipo === 'sede';
 const NUEVO = { sede: 'Agregar una sede', medida: 'Agregar una medida', registro_externo: 'Agregar un hecho' };
 
+/** Con qué empieza un registro nuevo. Un hecho externo empieza por confirmar y vale un día: lo que nadie renueva deja la pantalla. */
+const enUnDia = () => new Date(Date.now() + 24 * 3600e3).toISOString().replace(/\.\d{3}Z$/, 'Z');
+const EMPIEZA = {
+  registro_externo: () => ({ ambito: { nivel: 'distrito' }, situacion: 'en_curso', confirmacion: 'por_confirmar', vigenteHasta: enUnDia() }),
+};
+
 export async function vistaTipo(raiz, cx, tipo, mensaje = '') {
   const data = await api(`registros?tipo=${tipo}`);
   if (tipo === 'sede') cx.ponSedes(data.registros);
@@ -173,7 +179,7 @@ export async function vistaTipo(raiz, cx, tipo, mensaje = '') {
     existente: (r) => { const f = filaDe(cx, tipo, r); return { titulo: f.titulo, abre: () => llena([f], { ...r, corte: undefined }) }; },
   };
   const llena = (destinos, r) => abreFormulario(raiz, cx, tipo, destinos, r ? editable(r) : {}, fin);
-  const nuevo = () => abreFormulario(raiz, cx, tipo, [{ ambito: '', id: null, titulo: '', rev: 0, clave: TIPOS[tipo].libre ? claveNueva() : null }], {}, fin);
+  const nuevo = () => abreFormulario(raiz, cx, tipo, [{ ambito: '', id: null, titulo: '', rev: 0, clave: TIPOS[tipo].libre ? claveNueva() : null }], EMPIEZA[tipo]?.() ?? {}, fin);
   const acciones = (f) => [
     boton(f.r ? 'Editar' : 'Llenar', () => llena([f], f.r && { ...f.r, corte: undefined }), 'btn-small'),
     f.r && boton('Historial', () => abreHistorial(cx, tipo, f).catch(cx.falla), 'btn-small'),

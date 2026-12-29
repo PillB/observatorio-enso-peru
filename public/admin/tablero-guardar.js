@@ -2,6 +2,7 @@
 import { camposEditables, TIPOS } from './tablero-campos.js';
 import { avisosDe, cambioEnGrupo, habitual, principal, queChoca, reenvio } from './tablero-envio.js';
 import { formulario, marcaFallas, validar } from './tablero-form.js';
+import { comparador, SIN_COMPARAR } from './tablero-parecidos.js';
 import { coincide } from './tablero-pegar.js';
 import { ahoraZ, api, cuando, h, mostrar, tabla } from './tablero-piezas.js';
 
@@ -9,9 +10,12 @@ const DEL_SERVIDOR = ['tipo', 'id', 'rev', 'autor'];
 /** Un registro del servidor sin lo que pone el servidor: lo que se vuelve a enviar. */
 export const editable = (r) => Object.fromEntries(Object.entries(r).filter(([k]) => !DEL_SERVIDOR.includes(k)));
 
+/** En demostración todo es inventado, menos los hechos externos si el sitio ya los admite de verdad. */
+export const esInventado = (cx, tipo) => cx.me.modo === 'demo' && !(tipo === 'registro_externo' && cx.me.hechos === 'real');
+
 /** Envía una o varias filas. Una sola va por `registros`; varias, por `lote`: todas o ninguna. → ¿ya estaba guardado? */
 export async function enviar(cx, tipo, filas) {
-  const base = { tipo, demo: cx.me.modo === 'demo' };
+  const base = { tipo, demo: esInventado(cx, tipo) };
   const r = await (filas.length === 1 ? api('registros', { ...base, ...filas[0] }) : api('registros/lote', { ...base, filas }));
   return r.repetido === true || r.guardadas === 0;
 }
@@ -144,8 +148,17 @@ export function abreFormulario(raiz, cx, tipo, destinos, inicial, { termina, vue
   const alerta = h('p', { class: 'gc-error', role: 'alert' });
   const extra = h('div'), raros = h('div');
   const boton = h('button', { type: 'submit', class: 'btn btn-primary' }, 'Guardar');
+  const parecidos = tipo === 'registro_externo' ? comparador() : SIN_COMPARAR;
   const aMano = reenvio(), perdidos = new Map();
   let revisado = null, aceptado = '';
+
+  /** Espera la comparación si aún no llegó. Mientras tanto no se puede enviar dos veces. */
+  async function compara() {
+    if (parecidos === SIN_COMPARAR) return;
+    boton.disabled = true;
+    await parecidos.listo;
+    boton.disabled = false;
+  }
 
   const filaDe = (d, r) => {
     const partes = sin.length ? Object.fromEntries(sin.map((k, i) => [k, d.ambito.split(':')[i]])) : {};
@@ -157,16 +170,23 @@ export function abreFormulario(raiz, cx, tipo, destinos, inicial, { termina, vue
     alerta.textContent = sueltas.length ? sueltas.map((x) => x.mensaje).join(' ') : 'Revise lo marcado. No se guardó nada.';
   }
 
+  /** Enlaza el hecho con el dato oficial que la persona reconoce, y sigue guardando. */
+  const botonEsEste = (x) => h('button', { type: 'button', class: 'btn btn-small', 'aria-label': `Es este: ${x.referencia}`, onclick: () => {
+    form.querySelector('[id="referencia"]').value = x.referencia;
+    cx.toca();
+    form.requestSubmit();
+  } }, 'Es este');
+
   /** Lo raro se enseña una vez, antes de enviar. Si cambia lo que se avisa, se vuelve a enseñar. */
   function pasaAvisos(filas, elegidos) {
-    const de = (x, i) => [...(destinos.length > 1 ? cambioEnGrupo(tipo, elegidos[i].r, x.registro) : []), ...avisosDe(tipo, x.registro, { sedes: cx.sedes })];
+    const de = (x, i) => [...(destinos.length > 1 ? cambioEnGrupo(tipo, elegidos[i].r, x.registro) : []), ...avisosDe(tipo, x.registro, { sedes: cx.sedes }), ...parecidos.avisos(x.registro, elegidos[i].id)];
     const avisos = junta(filas.flatMap((x, fila) => de(x, fila).map((y) => ({ fila, ...y }))), elegidos);
     const firma = JSON.stringify(avisos.map((x) => x.mensaje));
     raros.replaceChildren();
     if (!avisos.length || firma === aceptado) return true;
     const sigue = h('button', { type: 'button', class: 'btn', onclick: () => { aceptado = firma; form.requestSubmit(); } }, 'Está bien: guardar así');
     raros.append(h('section', { class: 'tc-aviso', 'aria-labelledby': 't-raros' }, h('h2', { id: 't-raros', tabindex: '-1' }, 'Mire esto antes de guardar'),
-      h('ul', {}, avisos.map((x) => h('li', {}, x.mensaje))), sigue));
+      h('ul', {}, avisos.map((x) => h('li', {}, x.mensaje, x.referencia && [' ', botonEsEste(x)]))), sigue));
     raros.querySelector('h2').focus();
     return false;
   }
@@ -236,9 +256,11 @@ export function abreFormulario(raiz, cx, tipo, destinos, inicial, { termina, vue
     }
   }
 
-  function guarda(ev) {
+  async function guarda(ev) {
     ev.preventDefault();
     alerta.textContent = '';
+    await compara();
+    if (!form.isConnected) return; // la persona ya salió del formulario
     const elegidos = para.elegidos();
     if (!elegidos.length) { alerta.textContent = 'Elija al menos una sede.'; return; }
     const arma = (hora) => { const r = f.lee(hora); return elegidos.map((d) => filaDe(d, r)); };

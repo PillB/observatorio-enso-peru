@@ -3,6 +3,7 @@
 // ingreso, y se puede enviar al volver a entrar con la misma cuenta.
 import { TIPOS } from './tablero-campos.js';
 import { vistaConfig } from './tablero-config.js';
+import { esInventado } from './tablero-guardar.js';
 import { vistaTipo } from './tablero-lista.js';
 import { guardia } from './tablero-guardia.js';
 import { salida } from './salida.js';
@@ -22,6 +23,15 @@ const cx = {
     di('');
   },
 };
+
+const DE_VERDAD = [h('strong', {}, 'Aquí se escribe lo real.'), ' Los hechos externos salen de fuentes públicas y se ven en el tablero. No ponga nada interno. Lo demás sigue en demostración.'];
+const INVENTADO = [h('strong', {}, 'Modo demostración.'), ' Solo datos inventados: no escriba nada real.'];
+/** Qué se puede escribir en lo que está abierto: depende del tipo, no solo del modo. */
+function banda(tipo) {
+  const inventado = tipo ? esInventado(cx, tipo) : cx.me.modo === 'demo';
+  $('t-demo').hidden = cx.me.modo !== 'demo';
+  pon($('t-demo'), inventado ? INVENTADO : DE_VERDAD);
+}
 
 function di(texto) {
   $('t-estado').textContent = texto || '';
@@ -117,7 +127,7 @@ async function entra(me) {
   $('t-app').hidden = false;
   $('t-sesion').hidden = false;
   $('t-quien').textContent = me.usuario;
-  $('t-demo').hidden = me.modo !== 'demo';
+  banda(null);
   if (vuelve) { di(abierto.cambiado() ? 'Sesión abierta. Lo que escribió sigue aquí: vuelva a guardar.' : 'Sesión abierta.'); return; }
   await trae(prepara, (e) => sinCarga(prepara, e));
 }
@@ -158,6 +168,7 @@ async function abre(tipo) {
     if (tipo === 'config') await vistaConfig($('t-vista'), cx);
     else await vistaTipo($('t-vista'), cx, tipo);
     actual = tipo;
+    banda(tipo);
     history.replaceState(history.state, '', `#${tipo}`);
     for (const b of $('t-tipos').children) b.toggleAttribute('aria-current', false);
     $('t-tipos').querySelector(`[data-tipo="${tipo}"]`).setAttribute('aria-current', 'true');

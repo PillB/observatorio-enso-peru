@@ -1,0 +1,150 @@
+// Los hechos externos que anota el equipo, en el servidor: quién los escribe, en qué parte de la base quedan, quién los lee y qué no sale.
+import assert from 'node:assert/strict';
+import { beforeEach, describe, it } from 'node:test';
+
+import { HECHOS_MAX } from '../../../functions/_lib/tablero-hechos.js';
+import { deTipo, editable, ejemplo, entorno, entrar, filas, guardar, hace, ingestar, pedir, ROLES } from './tablero_ayuda.mjs';
+
+const TIPO = 'registro_externo';
+const NOMENCLATOR = { departments: { 20: 'Piura' }, provinces: { 2001: 'Piura' }, districts: { 200101: 'Piura', 200601: 'Sullana', 140101: 'Chiclayo' } };
+const conLugares = { ASSETS: { fetch: async () => new Response(JSON.stringify(NOMENCLATOR)) } };
+const hecho = (x = {}) => ({ ...editable(deTipo(TIPO)[0]), inicio: hace(3), vigenteHasta: hace(-20), ...x });
+const anota = (env, cookie, r, clave = 'h1', { rev = 0, demo = false } = {}) => guardar(env, cookie, TIPO, r, rev, { clave, demo });
+const lee = async (env, ruta, cookie) => { const r = await pedir(env, ruta, { cookie }); return { status: r.status, etag: r.headers.get('ETag'), data: r.status === 304 ? null : await r.json() }; };
+
+describe('hechos externos de verdad en un sitio que sigue en demostración', () => {
+  let env, quien, jefa;
+  beforeEach(async () => {
+    env = await entorno({}, { TABLERO_HECHOS: 'real', ...conLugares });
+    [quien, jefa] = [await entrar(env, 'seguimiento'), await entrar(env, 'lectura')];
+  });
+
+  it('lo anotado llega a las pantallas aparte de lo interno, sin quién lo escribió ni su nota', async () => {
+    const r = await anota(env, quien, hecho({ nota: 'para el equipo' }));
+    assert.equal(r.status, 201);
+    const { hechos, interno } = (await lee(env, 'estado', jefa)).data;
+    assert.deepEqual([hechos.schema, hechos.total, hechos.hechos.length], ['tablero-hechos/1', 1, 1]);
+    assert.deepEqual([hechos.hechos[0].id, hechos.hechos[0].danos.viviendasAfectadas], [`${TIPO}:h1`, 12]);
+    assert.doesNotMatch(JSON.stringify(hechos), /seguimiento|para el equipo|"autor"|"nota"/);
+    assert.deepEqual(interno.registros, [], 'no va dos veces');
+    assert.equal(interno.demo, true, 'lo interno sigue siendo de demostración');
+  });
+
+  it('sin la decisión de quien administra el sitio, nada real entra', async () => {
+    for (const valor of [undefined, '', 'si', 'Real', 'true']) {
+      env.TABLERO_HECHOS = valor;
+      const r = await anota(env, quien, hecho());
+      assert.equal(r.status, 409, String(valor));
+      assert.match((await r.json()).error, /modo demostración/);
+    }
+    assert.deepEqual(filas(env, 'SELECT id FROM registros'), []);
+  });
+
+  it('abrir los hechos no abre nada más: una agencia real se sigue rechazando', async () => {
+    const r = await guardar(env, await entrar(env, 'gestion_riesgo'), 'sede', editable(deTipo('sede')[0]), 0, { demo: false });
+    assert.equal(r.status, 409);
+  });
+
+  it('un ejemplo y un hecho de verdad con la misma clave no se tocan', async () => {
+    assert.equal((await anota(env, quien, hecho({ hecho: 'Un ejemplo inventado' }), 'h1', { demo: true })).status, 201);
+    assert.equal((await anota(env, quien, hecho())).status, 201);
+    assert.deepEqual(filas(env, 'SELECT demo, rev FROM registros ORDER BY demo'), [{ demo: 0, rev: 1 }, { demo: 1, rev: 1 }]);
+    const lista = async (mas) => (await lee(env, `registros?tipo=${TIPO}${mas}`, quien)).data;
+    assert.deepEqual([(await lista('')).registros[0].hecho, (await lista('')).demo], [hecho().hecho, false]);
+    assert.deepEqual([(await lista('&demo=1')).registros[0].hecho, (await lista('&demo=1')).demo], ['Un ejemplo inventado', true]);
+    const { hechos, interno } = (await lee(env, 'estado', jefa)).data;
+    assert.deepEqual([hechos.hechos.map((x) => x.hecho), interno.registros.map((x) => x.hecho)], [[hecho().hecho], ['Un ejemplo inventado']]);
+    assert.equal((await lee(env, `historial?id=${TIPO}:h1`, quien)).data.revisiones[0].hecho, hecho().hecho);
+  });
+
+  it('solo escriben quienes tienen ese permiso, y leer lo oficial para comparar también lo pide', async () => {
+    await ingestar(env, 'externo', { ...ejemplo('externo'), generadoEn: hace(0) });
+    for (const rol of ROLES) {
+      const c = await entrar(env, rol), puede = ['seguimiento', 'gestion_riesgo'].includes(rol);
+      assert.equal((await anota(env, c, hecho(), `de-${rol}`.replace('_', '-'))).status, puede ? 201 : 403, rol);
+      assert.equal((await lee(env, 'externo', c)).status, puede ? 200 : 403, rol);
+    }
+    assert.equal((await pedir(env, 'externo')).status, 401);
+    assert.equal((await anota(env, null, hecho())).status, 401);
+  });
+
+  it('lo oficial va tal cual llegó, con 304 si no cambió, y null si nunca llegó', async () => {
+    assert.equal((await lee(env, 'externo', quien)).data, null);
+    const doc = { ...ejemplo('externo'), generadoEn: hace(0) };
+    await ingestar(env, 'externo', doc);
+    const { data, etag } = await lee(env, 'externo', quien);
+    assert.deepEqual(data, doc);
+    assert.equal((await pedir(env, 'externo', { cookie: quien, headers: { 'If-None-Match': etag } })).status, 304);
+  });
+
+  it('anular lo saca de las pantallas y no del historial; y la etiqueta cambia', async () => {
+    await anota(env, quien, hecho());
+    const antes = await lee(env, 'estado', jefa);
+    assert.equal((await pedir(env, 'estado', { cookie: jefa, headers: { 'If-None-Match': antes.etag } })).status, 304);
+    const sinMotivo = await anota(env, quien, hecho({ situacion: 'anulado' }), 'h1', { rev: 1 });
+    assert.deepEqual((await sinMotivo.json()).fallas.map((f) => f.campo), ['nota']);
+    assert.equal((await anota(env, quien, hecho({ situacion: 'anulado', nota: 'Era de otro año' }), 'h1', { rev: 1 })).status, 201);
+    const despues = await lee(env, 'estado', jefa);
+    assert.notEqual(despues.etag, antes.etag);
+    assert.deepEqual([despues.data.hechos.total, despues.data.hechos.hechos], [0, []]);
+    assert.deepEqual((await lee(env, `historial?id=${TIPO}:h1`, quien)).data.revisiones.map((x) => x.situacion), ['anulado', 'en_curso']);
+  });
+
+  it('un código que no existe en el INEI no entra; si la lista no carga, el hecho no se pierde', async () => {
+    const en = (nivel, codigo) => hecho({ ambito: { nivel, codigo, nombre: 'X' } });
+    for (const [nivel, codigo] of [['distrito', '209999'], ['provincia', '2099'], ['departamento', '26']]) {
+      const r = await anota(env, quien, en(nivel, codigo));
+      assert.deepEqual([r.status, (await r.json()).fallas.map((f) => f.campo)], [400, ['ambito.codigo']], codigo);
+    }
+    for (const [i, x] of [['departamento', '20'], ['provincia', '2001'], ['distrito', '200101'], ['nacional', 'PE'], ['estacion', 'E1']].entries()) assert.equal((await anota(env, quien, en(...x), `l${i}`)).status, 201, x.join());
+    const sin = await entorno({}, { TABLERO_HECHOS: 'real', ASSETS: { fetch: async () => { throw new Error('caído'); } } });
+    assert.equal((await anota(sin, await entrar(sin, 'seguimiento'), en('distrito', '209999'))).status, 201);
+  });
+
+  it('lo que no cuadra dice en qué campo y no se guarda', async () => {
+    const casos = [
+      [{ valor: 3, unidad: null }, 'unidad'], [{ inicio: hace(-1) }, 'inicio'], [{ danos: Object.fromEntries(Object.keys(hecho().danos).map((k) => [k, null])) }, 'danos'],
+      [{ rango: 3, fuenteClase: 'medio' }, 'rango'], [{ rango: 3, confirmacion: 'por_confirmar' }, 'rango'], [{ referencia: '45678912' }, 'referencia'],
+      [{ detalle: 'Llamar al 987 654 321' }, 'detalle'], [{ dimension: 'otra' }, 'dimension'], [{ danos: { ...hecho().danos, fallecidos: -1 } }, 'danos.fallecidos'],
+    ];
+    for (const [x, campo] of casos) {
+      const r = await anota(env, quien, hecho(x));
+      assert.deepEqual([r.status, (await r.json()).fallas.map((f) => f.campo)], [400, [campo]], JSON.stringify(x));
+    }
+    assert.deepEqual(filas(env, 'SELECT id FROM registros'), []);
+  });
+
+  it('una pestaña abierta desde antes no pierde lo escrito, y lo que no dijo queda por confirmar', async () => {
+    const { detalle, inicio, situacion, danos, fuenteClase, confirmacion, referencia, ...viejo } = hecho({ rango: null });
+    assert.equal((await anota(env, quien, viejo)).status, 201);
+    const [h] = (await lee(env, 'estado', jefa)).data.hechos.hechos;
+    assert.deepEqual([h.situacion, h.confirmacion, h.fuenteClase, h.danos], ['en_curso', 'por_confirmar', 'otra', null]);
+  });
+
+  it('con más hechos de los que viajan, van los más nuevos y se dice cuántos hay', async () => {
+    await anota(env, quien, hecho(), 'viejo');
+    const { sqlite } = env.TABLERO_DB;
+    const pone = sqlite.prepare(`INSERT INTO vigentes SELECT demo, tipo, '${TIPO}:n' || ?, rev, ?, autor, confirmaciones, cuerpo, guardado_en FROM vigentes WHERE id = '${TIPO}:viejo'`);
+    for (let i = 0; i < HECHOS_MAX; i += 1) pone.run(i, hace(-1));
+    const { hechos } = (await lee(env, 'estado', jefa)).data;
+    assert.deepEqual([hechos.total, hechos.hechos.length, hechos.hechos.some((h) => h.id === `${TIPO}:viejo`)], [HECHOS_MAX + 1, HECHOS_MAX, false]);
+  });
+
+  it('lo vencido se ve dos días más y después no', async () => {
+    await anota(env, quien, hecho());
+    const { sqlite } = env.TABLERO_DB;
+    const vence = (h) => sqlite.prepare("UPDATE vigentes SET cuerpo = json_set(cuerpo, '$.vigenteHasta', ?)").run(hace(h));
+    vence(47);
+    assert.equal((await lee(env, 'estado', jefa)).data.hechos.total, 1);
+    vence(49);
+    assert.equal((await lee(env, 'estado', jefa)).data.hechos.total, 0);
+  });
+});
+
+it('con todo en datos reales, los hechos van en su pieza y no dentro de lo interno', async () => {
+  const env = await entorno({}, { TABLERO_MODO: 'real', ...conLugares });
+  assert.equal((await anota(env, await entrar(env, 'seguimiento'), hecho())).status, 201);
+  const { hechos, interno } = (await lee(env, 'estado', await entrar(env, 'lectura'))).data;
+  assert.deepEqual([hechos.total, interno.registros.length], [1, 0]);
+  assert.equal((await anota(env, await entrar(env, 'seguimiento'), hecho(), 'x', { demo: true })).status, 409);
+});

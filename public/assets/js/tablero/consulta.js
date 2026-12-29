@@ -1,7 +1,7 @@
 // Pide el estado del tablero cada 60 s, en pausa mientras nadie mira, y conserva lo último válido de cada documento.
 //
 // Los documentos viven solo en la memoria de la página: nada interno se guarda en el navegador. Si la sesión vence, lo
-// interno se borra también de la memoria; lo externo y la proyección, que salen de fuentes públicas, siguen a la vista
+// interno y lo que anotó el equipo se borran también de la memoria; lo externo y la proyección, que salen de fuentes públicas, siguen a la vista
 // con su hora.
 import { completo } from './completo.js';
 import { conPlazo, ESPERA, Tarda } from './espera.js';
@@ -9,8 +9,8 @@ import { conPlazo, ESPERA, Tarda } from './espera.js';
 export const CADA = 60e3;
 /** Lo que dura una sesión. Sin respuesta del servidor por más tiempo, nadie puede decir que siga abierta. */
 export const SESION = 12 * 3600e3;
-const ESQUEMAS = { externo: ['tablero-externo/1', 'tablero-externo/2'], interno: ['tablero-interno/1'], prospectiva: ['tablero-prospectiva/1'] };
-export const vacio = () => ({ externo: null, interno: null, prospectiva: null });
+const ESQUEMAS = { externo: ['tablero-externo/1', 'tablero-externo/2'], interno: ['tablero-interno/1'], prospectiva: ['tablero-prospectiva/1'], hechos: ['tablero-hechos/1'] };
+export const vacio = () => ({ externo: null, interno: null, prospectiva: null, hechos: null });
 
 /** Une lo que llegó con lo que había. Un documento de otra versión no se interpreta: queda el anterior y un aviso. */
 export function aceptar(antes, llego) {
@@ -42,13 +42,13 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
   function sinSesion(porque) {
     activo = false; // sin sesión no se pregunta más: vuelve a empezar quien ingresa
     etag = null;
-    cambia({ docs: { ...e.docs, interno: null }, sesion: false, porque, fallo: null });
+    cambia({ docs: { ...e.docs, interno: null, hechos: null }, sesion: false, porque, fallo: null });
   }
 
   /** Lo interno se oculta a su hora aunque no haya red o el servidor falle: un televisor puede quedar así toda la noche. */
   function caduca() {
     const vencio = ahora() + e.desfase >= (expira() ?? Infinity) || ahora() - (e.ultima ?? Infinity) >= SESION;
-    if (e.docs.interno && vencio) sinSesion('vencida');
+    if ((e.docs.interno || e.docs.hechos) && vencio) sinSesion('vencida');
   }
 
   async function conDatos(r, mia) {

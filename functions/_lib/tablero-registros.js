@@ -5,9 +5,9 @@
 // responde lo guardado, sin otra fila. Todo va en una transacción: entra el lote completo o no entra nada.
 
 import {
-  camposEditables, conSuprimidos, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, TIPOS,
+  alDia, camposEditables, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, TIPOS,
 } from '../../public/admin/tablero-campos.js';
-import { aRegistro, esDemo, horaValida, leerVigentes, tablaDe } from './tablero-base.js';
+import { aRegistro, esDemo, hechosDeVerdad, horaValida, leerVigentes, parteDe, tablaDe } from './tablero-base.js';
 import { leerConfig } from './tablero-config.js';
 import { calcularFaltantes } from './tablero-documento.js';
 import { puede } from './tablero-permisos.js';
@@ -43,10 +43,19 @@ function fallasDeReferencia(tipo, r, sedes) {
   return nombradas.filter(([, s]) => desconocida(s)).map(([campo]) => falla(campo, 'Esa sede no está en el catálogo. Elija otra o pida que la agreguen.'));
 }
 
+const CON_UBIGEO = new Set(['departamento', 'provincia', 'distrito']);
+/** Los tipos que nombran un lugar que hay que comprobar. */
+const CON_LUGAR = new Set(['sede', 'registro_externo']);
+
+/** ¿Se sabe que ese código no está en la lista del INEI? Sin la lista no se sabe. */
+const noExiste = (codigo, { lugares }) => Boolean(codigo && lugares) && !lugares.has(codigo);
+const conUbigeo = (ambito) => (ambito && CON_UBIGEO.has(ambito.nivel) ? ambito.codigo : null);
+
 function fallasDeLugar(tipo, r, ctx) {
   const fallas = [];
   if (ctx.demo && tipo === 'sede' && !SEDE_DEMO.test(r.sede)) fallas.push(falla('sede', 'En modo demostración los códigos empiezan con DEMO-. Todavía no se puede cargar ninguna sede real.'));
-  if (r.ubigeo && ctx.distritos && !ctx.distritos.has(r.ubigeo)) fallas.push(falla('ubigeo', 'Ese distrito no existe en la lista del INEI.'));
+  if (noExiste(r.ubigeo, ctx)) fallas.push(falla('ubigeo', 'Ese distrito no existe en la lista del INEI.'));
+  if (noExiste(conUbigeo(r.ambito), ctx)) fallas.push(falla('ambito.codigo', 'Ese código no existe en la lista del INEI. Busque el lugar por su nombre.'));
   if (r.departamento && !/^(0[1-9]|1\d|2[0-5])$/.test(r.departamento)) fallas.push(falla('departamento', 'Elija un departamento.'));
   return fallas;
 }
@@ -68,9 +77,8 @@ function fallasDeFila(tipo, r, ctx) {
 
 /** Deja la fila lista para comparar y guardar, o con sus fallas. */
 function preparar(tipo, fila, ctx) {
-  // Una pestaña abierta desde antes, o un guion viejo, no manda `suprimidos`: se lee como lo ya guardado.
-  const enviado = tipo === 'salud_personal' ? conSuprimidos(fila?.registro) : fila?.registro;
-  const registro = ajustarCorte(enviado);
+  // Una pestaña abierta desde antes, o un guion viejo, no manda los campos nuevos: se lee como lo ya guardado.
+  const registro = ajustarCorte(alDia(tipo, fila?.registro));
   const fallas = fallasDeFila(tipo, registro, ctx);
   const libre = Boolean(TIPOS[tipo].libre);
   if (libre && !LIBRE_RE.test(String(fila?.clave ?? ''))) fallas.push(falla('', 'Falta la clave del registro. Recargue la página.'));
@@ -164,36 +172,38 @@ async function escribir(db, tipo, preparadas, ctx) {
 
 const guardado = (tipo, f) => (f.que === 'nueva' ? { tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) } : vigenteDe(f));
 
-async function contexto({ db, env, url, session, ip, consola }, tipo, filas) {
+async function contexto({ db, env, url, session, ip, consola, body }, tipo, filas) {
   const demo = esDemo(env);
-  const [sedes, conf, cuenta, distritos] = await Promise.all([
+  const [sedes, conf, cuenta, lugares] = await Promise.all([
     leerVigentes(db, demo, 'sede'), leerConfig(db, demo),
     db.prepare('SELECT count FROM intentos WHERE key = ? AND window_start > ?').bind(`write:${session.username}`, epoch() - 3600).first(),
-    tipo === 'sede' ? listaDistritos(env, url) : null,
+    CON_LUGAR.has(tipo) ? listaLugares(env, url) : null,
   ]);
   const codigos = new Set(sedes.map((s) => s.id.slice('sede:'.length)));
   // Dos sedes nuevas pueden respaldarse entre sí: valen también las del mismo envío.
   if (tipo === 'sede') filas.forEach((f) => codigos.add(f?.registro?.sede));
-  return { demo, consola, ip, autor: session.username, sedes: codigos, maxHoras: conf.config.maxHoras, distritos, usadas: cuenta ? cuenta.count : 0 };
+  return { demo: parteDe(env, tipo, body.demo === true), consola, ip, autor: session.username, sedes: codigos, maxHoras: conf.config.maxHoras, lugares, usadas: cuenta ? cuenta.count : 0 };
 }
 
-let distritosCache = null;
-/** Los distritos del INEI publicados con el sitio; null si no se pudieron leer (entonces solo se mira la forma). */
-async function listaDistritos(env, url) {
-  if (distritosCache && Date.now() - distritosCache.en < 3600e3) return distritosCache.codigos;
+let lugaresCache = null;
+/** Los códigos del INEI publicados con el sitio: 2 cifras, departamento; 4, provincia; 6, distrito. Null si no se pudieron leer (entonces solo se mira la forma). */
+async function listaLugares(env, url) {
+  if (lugaresCache && Date.now() - lugaresCache.en < 3600e3) return lugaresCache.codigos;
   try {
     const r = await env.ASSETS.fetch(new URL('/data/geo/ubigeo.json', url));
-    const codigos = new Set(Object.keys((await r.json()).districts));
-    distritosCache = { en: Date.now(), codigos };
+    const { departments = {}, provinces = {}, districts } = await r.json();
+    const codigos = new Set([departments, provinces, districts].flatMap(Object.keys));
+    lugaresCache = { en: Date.now(), codigos };
     return codigos;
   } catch {
     return null;
   }
 }
-export const olvidarDistritos = () => { distritosCache = null; };
+export const olvidarDistritos = () => { lugaresCache = null; };
 
 /** En demostración solo entra lo marcado como inventado; con datos reales, solo lo que no lo está. */
 function modoEquivocado(env, body) {
+  if (body.tipo === 'registro_externo' && hechosDeVerdad(env) && body.demo !== true) return null; // de una fuente pública: vale en los dos modos
   const enDemo = Boolean(esDemo(env));
   if (enDemo && body.demo !== true) return fail(409, 'El tablero está en modo demostración: solo guarda datos inventados, marcados con «demo: true». Los datos reales esperan la aprobación de Seguridad de la Información.');
   if (!enDemo && body.demo) return fail(409, 'El tablero ya trabaja con datos reales: no acepta registros de demostración.');
@@ -250,13 +260,13 @@ export async function listarRegistros({ db, env, url, session }) {
   const tipo = url.searchParams.get('tipo');
   if (!tipoValido(tipo)) return fail(400, 'Indique el tipo de registro.');
   if (!puede(session.roles, 'leer', tipo)) return sinPermiso();
-  const demo = esDemo(env);
-  const [filas, sedes, { config }] = await Promise.all([leerVigentes(db, demo, tipo), leerVigentes(db, demo, 'sede'), leerConfig(db, demo)]);
+  const demo = esDemo(env), parte = parteDe(env, tipo, url.searchParams.get('demo') === '1');
+  const [filas, sedes, { config }] = await Promise.all([leerVigentes(db, parte, tipo), leerVigentes(db, demo, 'sede'), leerConfig(db, demo)]);
   const maxHoras = config.maxHoras[tipo] ?? null;
   const registros = filas.map(aRegistro);
   const base = tipo === 'sede' ? registros : [...registros, ...sedes.map(aRegistro)];
   return json({
-    tipo, demo: Boolean(demo), generadoEn: nowIso(), maxHoras, puedeEscribir: puede(session.roles, 'escribir', tipo), registros,
+    tipo, demo: Boolean(parte), generadoEn: nowIso(), maxHoras, puedeEscribir: puede(session.roles, 'escribir', tipo), registros,
     confirmaciones: Object.fromEntries(filas.map((f) => [f.id, f.confirmaciones])),
     faltantes: maxHoras === null ? [] : calcularFaltantes(base, { [tipo]: maxHoras }, Date.now()),
   });
@@ -269,7 +279,7 @@ export async function verHistorial({ db, env, url, session }) {
   // El historial muestra quién dijo qué: es para el área que lo escribe, no para quien solo mira el tablero.
   if (!puede(session.roles, 'escribir', tipo)) return sinPermiso();
   const { results } = await db.prepare(`SELECT tipo, id, rev, corte, autor, confirmaciones, cuerpo, guardado_en FROM ${tablaDe(tipo)}
-    WHERE demo = ? AND id = ? ORDER BY rev DESC LIMIT 200`).bind(esDemo(env), id).all();
+    WHERE demo = ? AND id = ? ORDER BY rev DESC LIMIT 200`).bind(parteDe(env, tipo), id).all();
   return json({ id, revisiones: results.map((f) => ({ ...aRegistro(f), confirmaciones: f.confirmaciones, guardadoEn: f.guardado_en })) });
 }
 
@@ -309,7 +319,7 @@ export async function exportar({ db, env, url, session, ip, consola }) {
   const tipo = url.searchParams.get('tipo');
   if (!tipoValido(tipo)) return fail(400, 'Indique el tipo de registro.');
   if (!puede(session.roles, 'escribir', tipo)) return sinPermiso();
-  const registros = (await leerVigentes(db, esDemo(env), tipo)).map(aRegistro);
+  const registros = (await leerVigentes(db, parteDe(env, tipo), tipo)).map(aRegistro);
   await consola.auditStmt(db, session.username, 'exportar', ip, null, { tipo, filas: registros.length }).run();
   const vacio = json({});
   return new Response(aCsv(tipo, registros), {

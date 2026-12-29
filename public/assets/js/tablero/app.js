@@ -4,6 +4,7 @@ import { DEP_NAMES } from '../lib/departamentos.js';
 import { avances } from './avances.js';
 import { avisos } from './avisos.js';
 import { internoQueCuenta } from './afuera.js';
+import { anotadosDe, esAnotado, seccionAnotados } from './anotados.js';
 import { deAyer } from './ayer.js';
 import { cinta } from './cinta.js';
 import { CADA, consultor } from './consulta.js';
@@ -267,9 +268,12 @@ function tema(id) {
   return { ...cuerpoDe(id), demo: afuera ? partes('externo') : partes('externo', 'interno') };
 }
 
+/** Con qué se compara lo que anotó el equipo, y cuántos hechos no mandó el servidor. */
+const contraLoOficial = () => ({ deAfuera: vista.filas.flatMap((f) => [...f.lista, ...f.antiguos]).filter((i) => !esAnotado(i)), faltan: (vista.docs.hechos?.total ?? 0) - (vista.docs.hechos?.hechos.length ?? 0) });
+
 function cuerpoDe(id) {
   const f = vista.filas.find((x) => x.id === id);
-  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos }) };
+  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, ...contraLoOficial() }) };
   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>Ingrese para verlos.</p>` };
   if (LISTAS[id]) return LISTAS[id]();
   const b = vista.bloques.find((x) => x.id === id);
@@ -303,10 +307,15 @@ function explicaUno(id) {
   const x = numeroDe(id);
   return x ? explicaNumero(x, x.elegido ? propia.explica(id) : explicaCapaDe(x)) : null;
 }
+/** Lo anotado por el equipo que va con la lista de un número. */
+function deLaLista(id, depto) {
+  const { deAfuera, faltan } = contraLoOficial();
+  return seccionAnotados(anotadosDe(id, vista.filas, depto), vista.t, deAfuera, faltan);
+}
 /** «agua» o «agua:15»: la lista de un número, entera o de un departamento. */
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
-  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${x.tramo ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}`, partes('externo'));
+  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${x.tramo ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}`, partes('externo'));
 }
 /** El número elegido va al mapa. Si no tiene lugares, o la persona quitó o plegó el mapa, se abre su lista. */
 function llevaAlMapa(id) {

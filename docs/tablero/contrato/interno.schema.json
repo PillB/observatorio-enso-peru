@@ -865,7 +865,14 @@
     "rango",
     "fuente",
     "enlace",
-    "vigenteHasta"
+    "vigenteHasta",
+    "inicio",
+    "situacion",
+    "danos",
+    "fuenteClase",
+    "confirmacion",
+    "referencia",
+    "detalle"
    ],
    "properties": {
     "tipo": {
@@ -899,7 +906,12 @@
       "alimentos",
       "impacto",
       "lluvia",
-      "rios"
+      "rios",
+      "quebradas",
+      "luz",
+      "combustible",
+      "medicinas",
+      "enfermedades"
      ]
     },
     "ambito": {
@@ -961,6 +973,160 @@
     },
     "vigenteHasta": {
      "$ref": "#/$defs/utc"
+    },
+    "inicio": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/utc"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "situacion": {
+     "enum": [
+      "en_curso",
+      "termino",
+      "anulado"
+     ]
+    },
+    "danos": {
+     "anyOf": [
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "fallecidos",
+        "desaparecidos",
+        "heridos",
+        "damnificados",
+        "afectados",
+        "viviendasDestruidas",
+        "viviendasAfectadas"
+       ],
+       "properties": {
+        "fallecidos": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "desaparecidos": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "heridos": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "damnificados": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "afectados": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "viviendasDestruidas": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "viviendasAfectadas": {
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "fuenteClase": {
+     "enum": [
+      "institucion",
+      "medio",
+      "campo",
+      "otra"
+     ]
+    },
+    "confirmacion": {
+     "enum": [
+      "confirmado",
+      "por_confirmar"
+     ]
+    },
+    "referencia": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]{0,40}:[A-Za-z0-9:._-]{1,80}$",
+       "description": "El id del indicador de tablero-externo que este hecho detalla"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "detalle": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 1000
+      },
+      {
+       "type": "null"
+      }
+     ]
     }
    }
   }

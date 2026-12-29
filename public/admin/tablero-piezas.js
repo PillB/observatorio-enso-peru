@@ -105,6 +105,14 @@ export const conoceLugares = (geo) => { lugares = geo; };
 /** Distrito, provincia y departamento de un UBIGEO; los que no se conocen no salen. */
 export const nombresDeUbigeo = (u) => [lugares.districts?.[u], lugares.provinces?.[u?.slice(0, 4)], lugares.departments?.[u?.slice(0, 2)]].filter(Boolean);
 
+const enOrden = (a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es');
+const DE_NIVEL = { departamento: 'departments', provincia: 'provinces', distrito: 'districts' };
+/** Los lugares de un alcance: {codigo, nombre, etiqueta}. El nombre lleva su departamento, porque hay cinco distritos «Santa Rosa». */
+export const lugaresDeNivel = (nivel) => Object.keys(lugares[DE_NIVEL[nivel]] || {}).map((codigo) => {
+  const suyos = [codigo.length > 4 && lugares.districts[codigo], codigo.length > 2 && lugares.provinces?.[codigo.slice(0, 4)], lugares.departments?.[codigo.slice(0, 2)]].filter(Boolean);
+  return { codigo, nombre: suyos.length > 1 ? `${suyos[0]} (${suyos.at(-1)})` : suyos[0], etiqueta: suyos.join(', ') };
+}).sort(enOrden);
+
 function distrito(c, v) {
   const n = nombresDeUbigeo(v);
   return lugares.districts?.[v] ? `${v} ${n[0]}, ${n.at(-1)}` : v;
@@ -119,7 +127,7 @@ const MUESTRA = {
   rango: etiquetaDe,
   varias: (c, v) => v.map((x) => etiquetaDe(c, x)).join(', ') || 'Ninguna',
   sedes: (c, v) => v.join(', ') || 'General',
-  objeto: (c, v) => c.campos.map((x) => `${x.etiqueta}: ${mostrar(x, v[x.id])}`).join('; '),
+  objeto: (c, v) => c.campos.filter((x) => !c.soloDados || v[x.id] !== null).map((x) => `${x.etiqueta}: ${mostrar(x, v[x.id])}`).join('; '),
   numero: (c, v) => conComa(v),
 };
 

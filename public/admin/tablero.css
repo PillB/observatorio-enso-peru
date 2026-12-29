@@ -60,3 +60,4 @@
 .gc-summary { display: block; overflow: visible; }
 .tc-cambio { margin: 4px 0; padding: 4px 8px; border-left: 3px solid var(--focus); overflow-wrap: anywhere; }
 #t-vista[inert] { opacity: 0.6; }
+.tc-aviso li .btn { margin-top: 4px; }
