@@ -73,6 +73,8 @@ def test_en_las_notas_de_ajuste_no_empeora():
 @pytest.mark.parametrize("institucion, titulo, texto", [
     ("midis", "Midis inicia entrega de kits de cocina a comedores en Piura", "Ante el fenómeno El Niño, entregó utensilios a los comedores."),
     ("indeci", "INDECI movilizó donaciones no alimentarias a Piura", "Botas y frazadas para las familias afectadas por la emergencia."),
+    ("indeci", "INDECI brinda recomendaciones de preparación ante la visita del papa León XIV al Perú",
+     "Ante un sismo, se debe mantener la calma. También se recomienda llevar agua en botella descartable, alimentos ligeros, gorro y bloqueador solar."),
     ("pae", "PAE verifica los alimentos del servicio escolar 2027", "El desayuno escolar llegará a tiempo a las escuelas de Puno."),
 ])
 def test_lo_que_no_es_comida_para_afectados_no_cuenta(institucion, titulo, texto):
@@ -148,3 +150,73 @@ def test_si_falla_una_busqueda_no_se_publica_una_cuenta_a_medias():
         ext_alimentos.ayuda(ctx)
     with pytest.raises((FuenteCaida, ListaAtrasada)):
         ext_alimentos.lugar_por_lugar(ctx)
+
+
+# --- La historia por periodos -------------------------------------------------------------------------------------------
+
+def _rss(institucion: str, *notas: tuple) -> bytes:
+    """Una búsqueda de gob.pe con notas (número, día, título); la hora es el mediodía de Lima."""
+    items = "".join(f"<item><title>{t}</title><description>Para las familias damnificadas.</description><link>https://www.gob.pe/institucion/{institucion}/noticias/{n}-x</link>"
+                    f"<pubDate>{desde_iso(dia + 'T17:00:00Z'):%a, %d %b %Y %H:%M:%S} +0000</pubDate></item>" for n, dia, t in notas)
+    return f"<rss><channel>{items}</channel></rss>".encode()
+
+
+VIEJA = (1, "2026-10-20", "Sesión de trabajo")  # hasta aquí llega la búsqueda
+
+
+def periodos(ahora: str, *indeci: tuple, estado: dict | None = None, desde: tuple = VIEJA) -> tuple[dict, dict]:
+    """Los periodos con esas notas del INDECI; las otras búsquedas no traen ninguna que cuente. Devuelve también la memoria."""
+    ctx = contexto(ahora)
+    ctx.estado = estado or {}
+    ctx.pedir = lambda clave, url: _rss(clave.split("-")[1], *(indeci if clave == "alimentos-indeci-alimentos.xml" else ()), desde)
+    return ext_alimentos.ayuda(ctx).indicadores[0]["periodos"], ctx.estado
+
+
+def test_en_cada_periodo_se_cuentan_otra_vez_los_lugares_leidos_a_mano():
+    """Contados a mano en las notas guardadas. En diciembre están los 14 distritos; en noviembre se suman la ciudad de Piura y Junín (entero)."""
+    p = ext_alimentos.ayuda(contexto()).indicadores[0]["periodos"]
+    assert p == {"temporada": {"valor": 16, "desde": "2026-11-01", "hasta": "2026-12-29"},
+                 "mes": {"valor": 14, "desde": "2026-12-02", "hasta": "2026-12-29"},
+                 "semana": {"valor": 6, "desde": "2026-12-23", "hasta": "2026-12-29"}}
+
+
+def test_un_lugar_con_dos_notas_cuenta_una_vez_y_los_bordes_son_dias_de_lima():
+    p, _ = periodos("2026-12-29T15:00:00Z", (9, "2026-12-23", "INDECI entrega víveres en el distrito de Ascensión, Huancavelica"),
+                    (8, "2026-12-22", "INDECI entrega víveres en el distrito de Sapillica, Piura"), (7, "2026-12-02", "INDECI entrega víveres en el distrito de Ascensión, Huancavelica"),
+                    (6, "2026-12-01", "INDECI entrega víveres en Tumbes"), (5, "2026-11-01", "INDECI entrega víveres en Cusco"), (4, "2026-10-31", "INDECI entrega víveres en Puno"))
+    assert [p[k]["valor"] for k in ("semana", "mes", "temporada")] == [1, 2, 4]
+    # a las 11 de la noche del 28 en Lima ya es 29 en UTC: la semana sigue siendo la del 28
+    assert periodos("2026-12-29T04:00:00Z")[0]["semana"] == {"valor": 0, "desde": "2026-12-22", "hasta": "2026-12-28"}
+
+
+def test_un_departamento_no_se_repite_si_el_distrito_salio_en_el_mismo_periodo():
+    p, _ = periodos("2026-12-29T15:00:00Z", (9, "2026-12-28", "INDECI envía víveres a Huancavelica"),
+                    (8, "2026-12-10", "INDECI entrega víveres en el distrito de Ascensión, Huancavelica"))
+    assert (p["semana"]["valor"], p["mes"]["valor"]) == (1, 1)
+
+
+CUSCO, TUMBES = (5, "2026-11-10", "INDECI entrega víveres en Cusco"), (6, "2026-12-20", "INDECI entrega víveres en Tumbes")
+
+
+def test_lo_que_la_busqueda_ya_no_trae_sale_de_la_memoria():
+    _, estado = periodos("2026-12-21T15:00:00Z", TUMBES, CUSCO)
+    corta = (2, "2026-12-19", "Sesión de trabajo")
+    p, estado = periodos("2026-12-22T15:00:00Z", TUMBES, estado=estado, desde=corta)
+    assert p["temporada"] == {"valor": 2, "desde": "2026-11-01", "hasta": "2026-12-22"}
+    # y lo que todavía trae se vuelve a leer: si la nota se retiró o la regla cambió, deja de contar
+    assert periodos("2026-12-22T16:00:00Z", estado=estado, desde=corta)[0]["temporada"]["valor"] == 1
+
+
+def test_sin_memoria_o_con_un_hueco_es_un_minimo_y_dice_desde_cuando():
+    corta = (2, "2026-12-19", "Sesión de trabajo")
+    minimo = {"valor": 1, "desde": "2026-12-20", "hasta": "2026-12-29", "minimo": True}
+    p, _ = periodos("2026-12-29T15:00:00Z", TUMBES, desde=corta)
+    assert (p["temporada"], p["mes"]) == (minimo, minimo) and "minimo" not in p["semana"]
+    _, vieja = periodos("2026-12-10T15:00:00Z", CUSCO)  # entre el 10 y el 20 nadie leyó: lo de antes no se junta
+    assert periodos("2026-12-29T15:00:00Z", TUMBES, estado=vieja, desde=corta)[0]["temporada"] == minimo
+
+
+def test_la_historia_empieza_donde_llegan_las_cuatro_busquedas():
+    ctx = contexto()
+    ctx.pedir = lambda clave, url: _rss(clave.split("-")[1], (2, "2026-12-19" if "canastas" in clave else "2026-10-20", "Sesión de trabajo"))
+    assert ext_alimentos.ayuda(ctx).indicadores[0]["periodos"]["mes"]["desde"] == "2026-12-20"
