@@ -70,13 +70,11 @@ código:
 | `data-ecmwf` | `tablero-prospectiva.yml` (se crea en su primera corrida) | Las corridas del ECMWF de los últimos 180 días, recortadas al Perú, para comparar cada pronóstico con lo que llovió |
 | `data-estaciones` | `estaciones.yml` (se crea en su primera corrida) | La lluvia diaria de cada pluviómetro, el satélite recortado al Perú, lo que se señaló cada día y los dos documentos de [estaciones-y-rios](estaciones-y-rios.md) |
 | `data-dengue` | `tablero-dengue.yml` (se crea en su primera corrida) | La lectura diaria de casos por distrito (de 1 a 4 casos, sin número), las listas publicadas y cada lista sellada, para compararla con lo que pasó |
-| `data-vias-mtc` | n8n de un colega ([vías](../n8n/vias-mtc/README.md)) | Los reportes de vías del MTC, de la mañana y de la noche |
-| `data-cortes-agua` | n8n de un colega ([cortes de agua](../n8n/cortes-agua/README.md)) | El detalle de cada corte de agua de la SUNASS |
-| `data-cortes-luz` | n8n de un colega ([cortes de luz](../n8n/cortes-luz/README.md)) | Los cortes de luz del OSINERGMIN |
+| `data-cortes-luz` | n8n de un colega ([cortes de luz](../n8n/cortes-luz/README.md)) | Los cortes de luz del OSINERGMIN, uno por fila. La lee `tablero.yml` |
 | `data-n8n` | Recolector n8n | Las copias que bajó n8n y su `index.json` |
-| `data-cortes-agua` | Un flujo de n8n del equipo, una vez al día si su computadora está encendida | Los cortes de agua de la SUNASS, uno por fila, con distrito, conexiones y horas. La lee `tablero.yml` |
-| `data-vias-mtc` | Un flujo de n8n del equipo, con cada reporte del MTC | Las vías nacionales interrumpidas y restringidas, su histórico y la lista de reportes leídos. La lee `tablero.yml` |
-| `data-cortes-luz` | Un n8n local, a mano: el flujo es una [propuesta](../n8n/cortes-luz/README.md) sin activar | Los cortes de luz de Osinergmin, uno por fila. Nada del sitio la lee todavía |
+| `data-sanitario` | n8n de un colega ([datos sanitarios](../n8n/datos-sanitarios/README.md)): el flujo está apagado y la rama se crea cuando se encienda | Casos de dengue y leptospirosis hasta distrito (de 1 a 4 personas, sin número), camas e incidentes por revisar. Nada del sitio la lee todavía |
+| `data-cortes-agua` | Un flujo de n8n del equipo ([cortes de agua](../n8n/cortes-agua/README.md)), una vez al día si su computadora está encendida | Los cortes de agua de la SUNASS, uno por fila, con distrito, conexiones y horas. La lee `tablero.yml` |
+| `data-vias-mtc` | Un flujo de n8n del equipo ([vías](../n8n/vias-mtc/README.md)), con cada reporte del MTC | Las vías nacionales interrumpidas y restringidas, su histórico y la lista de reportes leídos. La lee `tablero.yml` |
 | `data-manual` | Function `/api/docs/*` (se crea con la primera subida) | Los PDF que un administrador sube a mano desde `/admin/documentos.html` |
 | `bot/registry/main` | `probe-sources.yml` | Un registro medido que no pasó las pruebas, para revisarlo |
 | `bot/registry-pr/main` | `probe-sources.yml` (se crea la primera vez que GitHub no acepta el push a `main`) | El registro medido que espera un PR |
