@@ -25,6 +25,12 @@ const fila = (l, ahora = AHORA) => afuera(docs(...l), ahora).find((f) => f.id ==
 const familia = (i) => ({ ...i, familia: i.id.split(':')[0] });
 const vista = (l, ahora = AHORA) => viasDe(l.map(familia), ahora);
 
+test('la cifra dice cuántos están cerrados de todos los afectados', () => {
+  assert.equal(fila(TODOS).cifra, '3 cerrados de 124 afectados');
+  assert.equal(fila([total(1, 124), SUYO]).cifra, '1 cerrado de 124 afectados');
+  assert.equal(fila([total(3, null), SUYO]).cifra, '3 tramos afectados', 'sin el total no se inventa la parte');
+});
+
 test('de un tramo se leen la ruta, el kilómetro, la causa, el límite, entre qué lugares va y la ruta alterna', () => {
   const o = tramoDe(familia(OLLACHEA));
   assert.deepEqual([o.via, o.km, o.que, o.entre, o.alterna, o.rango], ['Interoceánica Sur', 'km 251+520 a 253+700', 'huaico', 'San Gabán - Ollachea', 'Puerto Maldonado - Puente Inambari - Urcos - Juliaca', 3]);
