@@ -1372,10 +1372,11 @@ def test_instalar_programa_la_copia_cada_5_minutos_y_quitar_deja_las_imagenes(ma
     assert not equipo.ruta_plist(rs.ETIQUETA).exists() and (raiz / "imagenes/PIU/2026-12-25/0415.png").exists()
 
 
-def test_corre_con_la_prioridad_mas_baja_para_no_quitarle_la_computadora_a_nadie(mac):
+def test_no_se_presenta_como_algo_que_puede_esperar(mac):
+    """«Background» deja la tarea para cuando a la Mac le sobre procesador. Que así no espere se prueba en una de verdad: ``launchd_ocupada.py``."""
     rs.instala(mac[0])
     x = plistlib.loads(equipo.ruta_plist(rs.ETIQUETA).read_bytes())
-    assert (x["ProcessType"], x["LowPriorityIO"]) == ("Background", True)
+    assert x["ProcessType"] != "Background" and not {"LowPriorityIO", "LowPriorityBackgroundIO", "Nice"} & set(x)
 
 
 def test_la_copia_instalada_se_basta_sola(mac):

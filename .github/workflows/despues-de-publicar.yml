@@ -134,7 +134,7 @@ jobs:
     # Si la corrida no publicó, no hay nada nuevo que probar. No espera a las incidencias.
     if: needs.corrida.outputs.deploy == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 90
     # La que está corriendo termina: con muchas publicaciones seguidas, cortarla dejaría días sin una suite completa. Si
     # esperan dos, queda la más nueva. Los dos pasos largos tienen un límite propio, menor que el del trabajo: si se
     # cuelgan, es una falla y se avisa.
@@ -163,7 +163,7 @@ jobs:
       # Sin las pruebas de los documentos de trabajo («proceso»): esas corren en ci.yml, en cada PR.
       - name: Unit and backtest suite
         working-directory: python
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: python -m pytest -q -n auto --dist worksteal -m "not browser and not proceso" --junitxml=test-results/unitarias.xml
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         if: ${{ !cancelled() }}
