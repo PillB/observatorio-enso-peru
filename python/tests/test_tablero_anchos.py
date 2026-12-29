@@ -483,3 +483,41 @@ def test_una_seccion_plegada_no_se_sale_por_debajo_en_una_ventana_baja(abre, req
             if salen := page.evaluate(BAJO):
                 malos[f"{plegadas} {anchos}"] = salen[:4]
     assert malos == {}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1100, 768), (1366, 768), (1366, 625), (1920, 1080)])
+def test_los_renglones_se_separan_solo_si_frente_externo_es_mas_angosta_que_la_de_siempre(abre, dia_real, ancho, alto):  # noqa: F811
+    """Mover el borde del mapa con «Frente interno» no la toca: separados, los últimos temas quedarían debajo sin que nadie la angoste."""
+    page, _ = abre(dia_real, ancho=ancho, alto=alto)
+    relleno = "() => parseFloat(getComputedStyle(document.querySelector('[data-seccion=afuera] .tb-tema')).paddingTop) / parseFloat(getComputedStyle(document.documentElement).fontSize)"
+    dice = {}
+    for anchos in ((46, 38, 16), (48, 32, 20), (45, 35, 20), (34, 46, 20)):
+        _pon(page, _vista(anchos=dict(zip(("afuera", "mapa", "adentro"), anchos, strict=True))))
+        dice[anchos[0]] = page.evaluate(relleno) > 0.5
+    assert dice == {46: False, 48: False, 45: True, 34: True}
+
+
+@pytest.mark.browser
+def test_en_una_ventana_baja_lo_que_solo_lee_un_lector_de_pantalla_no_alarga_la_pagina(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real, ancho=1100, alto=545)
+    malos = {}
+    for anchos in ((57, 28, 15), (34, 28, 38), (34, 46, 20)):
+        _pon(page, _vista(anchos=dict(zip(("afuera", "mapa", "adentro"), anchos, strict=True))))
+        fuera = page.evaluate("""() => ['.tb-temas', '.tb-mapa-y', '.tb-bloques'].flatMap((s) => { const caja = document.querySelector(`.tb-hoja:not([hidden]) .tb-p1 ${s}`);
+          return [...caja.querySelectorAll('.visually-hidden')].filter((e) => e.offsetParent && !caja.contains(e.offsetParent)).map(() => s); })""")
+        if fuera or page.evaluate(CORRE)["pagina"] > 0:
+            malos[anchos] = (fuera[:3], page.evaluate(CORRE))
+    assert malos == {}
+
+
+@pytest.mark.browser
+def test_el_marco_del_teclado_se_ve_entero_en_lo_que_se_corre(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(anchos={"afuera": 34, "mapa": 46, "adentro": 20}))
+    for caja in ("[data-seccion='afuera'] .tb-temas", "[data-seccion='mapa'] .tb-mapa-l", "[data-seccion='adentro'] .tb-bloques"):
+        page.locator(f"{caja} button").first.focus()
+        page.keyboard.press("Tab")
+        page.keyboard.press("Shift+Tab")
+        ancho, corre, visible = page.evaluate("() => { const e = document.activeElement, c = getComputedStyle(e); return [parseFloat(c.outlineWidth), parseFloat(c.outlineOffset), e.matches(':focus-visible')]; }")
+        assert visible and ancho > 0 and ancho + corre <= 0, (caja, ancho, corre)

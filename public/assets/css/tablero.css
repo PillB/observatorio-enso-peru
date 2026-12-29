@@ -926,13 +926,14 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
      «Números arriba» queda como estaba: sus temas van en un renglón y no en una columna. */
   /* Lo que se corre no empuja la página; una tira plegada, que no se corre, sí: en una ventana baja su estado de El Niño caía sobre «Lo próximo». */
   :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) > .tb-cols > .tb-panel { min-height: 20rem; }
-  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) { flex: 1 1 0px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; /* la sombra de abajo dice que hay más, también donde la barra se esconde */
+  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) { position: relative; /* sin ella, lo que solo lee un lector de pantalla se sale de la caja y alarga la página */ flex: 1 1 0px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; /* la sombra de abajo dice que hay más, también donde la barra se esconde */
     background: linear-gradient(transparent, var(--bg-elev) 70%) bottom / 100% 2.4rem no-repeat local, linear-gradient(transparent, color-mix(in srgb, var(--fg) 38%, transparent)) left 0 bottom 1px / calc(100% - var(--tb-canal, 0rem)) 0.7rem no-repeat scroll; }
   :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-temas { padding-right: 0.5rem; scrollbar-gutter: stable; --tb-canal: 1.4rem; }
   :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-tema { flex-shrink: 0; }
+  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) :focus-visible { outline-offset: -3px; } /* por fuera, la caja recorta el marco */
   .tb-arrastra .tb-p1 [data-seccion='afuera']:not(.tb-plegada) { container: afuera / inline-size; }
   /* Más angosta que la de siempre ya no tiene que entrar entera: los renglones se separan. ``#pantallas``: gana a los que los juntan en una ventana baja. */
-  @container afuera (max-width: 43.5rem) {
+  @container afuera (max-width: calc(45.5vw - 3.06rem - 10px)) { /* menos de 46 partes de 100: la mitad entre 45 y 46, sin rellenos ni bordes. Solo en rem, el ancho de siempre también caía adentro */
     #pantallas .tb-p1:not(.tb-d-tira, .tb-d-matriz) .tb-tema { padding-block: 0.6rem; }
     #pantallas .tb-p1:not(.tb-d-tira, .tb-d-matriz) .tb-nums { row-gap: 0.65rem; margin-top: 0.3rem; }
     #pantallas .tb-p1:not(.tb-d-tira, .tb-d-matriz) .tb-kpi .tb-num { line-height: 1.3; }

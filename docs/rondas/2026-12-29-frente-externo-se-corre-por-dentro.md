@@ -26,3 +26,6 @@
 4. Donde la barra se esconde, nadie sabe que hay más. Fixed: una sombra al pie de las tres secciones, que desaparece al llegar al final (`test_una_sombra_dice…`). La primera versión solo la ponía en «Frente externo»; lo halló la revisión automática.
 5. Aparece una barra a lo ancho. Fixed: la prueba mide las tres secciones también de lado (`test_angostar_frente_externo_no_alarga…`).
 6. En una ventana baja, una sección plegada no se corre y su texto se sale. Fixed: solo lo que se corre deja de empujar la página; una tira la empuja, como antes. La primera versión fijaba el alto y el estado de El Niño caía 76 px sobre «Lo próximo» en 1100 × 545; lo halló la revisión automática (`test_una_seccion_plegada_no_se_sale…`).
+7. Se separan los renglones aunque nadie haya angostado «Frente externo». Fixed: el límite sigue a la ventana y queda entre 45 y 46 partes de 100 (`test_los_renglones_se_separan_solo_si…`). En rem, el ancho de siempre caía adentro.
+8. El texto que solo lee un lector de pantalla se sale de la caja y alarga la página. Fixed: la caja lo contiene (`test_en_una_ventana_baja_lo_que_solo_lee…`).
+9. La caja recorta el marco del teclado. Fixed: ahí el marco va por dentro (`test_el_marco_del_teclado…`). Los puntos 7 a 9 los halló la revisión automática.
