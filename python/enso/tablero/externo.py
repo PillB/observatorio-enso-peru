@@ -72,7 +72,7 @@ def _huecos(fuente: Fuente, estado: dict, motivo: str) -> list[dict]:
 def _ficha(f: Fuente, estado: str, ahora: datetime, lectura: Optional[Lectura], detalle: Optional[str]) -> dict:
     censo = lectura.censo if lectura else None
     hasta = lectura.datos_hasta if lectura else None
-    return {"id": f.id, "institucion": f.institucion, "producto": f.producto, "url": f.url, "licencia": f.licencia,
+    return {"id": f.id, "institucion": f.institucion, "producto": f.producto, "url": lectura.pagina if lectura and lectura.pagina else f.url, "licencia": f.licencia,
             "clase": f.clase, "estado": estado, "leidoEn": iso(ahora) if lectura and lectura.leida else None,
             "datosHasta": iso(hasta) if hasta else None, "maxAtrasoHoras": f.max_horas,
             "censo": {"esperados": censo[0], "recibidos": censo[1]} if censo else None, "detalle": detalle}

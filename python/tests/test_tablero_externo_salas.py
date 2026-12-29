@@ -132,6 +132,31 @@ def test_dengue_usa_la_sala_diaria_si_es_mas_nueva():
     assert not lectura.avisos
 
 
+DIARIA = "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf="
+SEMANAL = "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/"
+
+
+def _paginas(lector, fuente, *ids, cambios=None) -> dict:
+    """Id → la página que abre su enlace en la pantalla: la suya o la de la ficha."""
+    filas, lectura, _ = lee(lector, cambios)
+    ficha = externo._ficha(fuente, "ok", desde_iso(AHORA), lectura, None)
+    return {k: filas[k]["enlace"] or ficha["url"] for k in ids or filas}
+
+
+def test_cada_cifra_enlaza_la_sala_de_donde_salio():
+    """La diaria abre en la enfermedad de su enlace: con el de dengue, quien busca leptospirosis ve otras cifras."""
+    ids = ("dengue-casos:15", "dengue-se:PE", "dengue-muertes:15", "dengue-pico:15")
+    assert list(_paginas(ext_salud.dengue, ext_salud.DENGUE, *ids).values()) == [*[f"{DIARIA}dengue"] * 3, SEMANAL]
+    assert set(_paginas(ext_boletines.leptospirosis, ext_boletines.LEPTO).values()) == {f"{DIARIA}leptospirosis"}
+    assert set(_paginas(ext_salud.dengue, ext_salud.DENGUE, cambios={"cdc-diaria-dengue": FuenteCaida("no respondió")}).values()) == {SEMANAL}
+
+
+def test_con_la_diaria_mas_vieja_solo_lo_que_sale_de_ella_la_enlaza():
+    vieja = alterada("cdc-diaria-dengue", lambda d: d.update(corte="2026-12-18"))
+    ids = ("dengue-casos:15", "dengue-pico:15", "dengue-hospital-se:PE", "dengue-muertes-confirmadas:PE")
+    assert list(_paginas(ext_salud.dengue, ext_salud.DENGUE, *ids, cambios=vieja).values()) == [SEMANAL, SEMANAL, *[f"{DIARIA}dengue"] * 2]
+
+
 def test_dengue_vuelve_a_la_semanal_si_la_diaria_calla():
     ids, lectura, _ = lee(ext_salud.dengue, {"cdc-diaria-dengue": FuenteCaida("no respondió")})
     assert ids["dengue-casos:PE"]["valor"] == 194106 and ids["dengue-casos:PE"]["datosHasta"] == "2026-12-20T04:59:59Z"
