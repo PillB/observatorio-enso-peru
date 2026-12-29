@@ -287,7 +287,7 @@ button.tb-chip { cursor: help; }
 .tb-p1 .tb-bloque-num b { white-space: normal; }
 .tb-p1 .tb-bloque-num { flex-wrap: wrap; row-gap: 0; line-height: 1.15; }
 .tb-contexto .tb-agravan { margin: 0; } .tb-dichos strong { text-decoration: underline dotted; text-underline-offset: 3px; }
-.tb-sala .tb-p1 .tb-panel header > .tb-sem-clave .tb-junto { font-size: 0.94rem; } /* con una letra más ancha pasaba a otro renglón, y la electricidad ya no cabía */
+.tb-sala .tb-p1 .tb-panel header > .tb-sem-clave { column-gap: 0.4rem; } .tb-sala .tb-p1 .tb-panel header > .tb-sem-clave .tb-junto { font-size: 0.99rem; letter-spacing: -0.02em; } /* con una letra más ancha pasaba a otro renglón, y la electricidad ya no cabía */
 /* En la sala, lo que no tiene un número va al lado de los fallecidos, que ahí ocupan media tarjeta. */
 .tb-nums > .tb-tema-mas { grid-column: 1 / -1; } .tb-sala .tb-nums:has(> .tb-tema-mas) > :is(.tb-kpi-r, .tb-tema-mas) { grid-column: auto; } .tb-sala .tb-nums:has(> .tb-tema-mas) > .tb-kpi-r .tb-num > span { white-space: nowrap; }
 .tb-sala .tb-en-linea { display: contents; } .tb-sala .tb-renglones { display: flex; flex-wrap: wrap; column-gap: 0.9rem; } .tb-sala :is(.tb-dichos, .tb-de-cerca) { display: none; } /* de lejos no se puede abrir */
