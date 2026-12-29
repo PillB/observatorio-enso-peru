@@ -371,6 +371,14 @@ def test_con_teclado_se_abre_el_detalle_se_lee_la_fuente_y_se_vuelve(abre):
     assert page.evaluate("document.activeElement.dataset.tema") == "inundacion"
 
 
+def _lluvia_en_calma(docs: dict) -> list[dict]:
+    """El aviso de los departamentos que el día de ejemplo no trae: sin los 25 no se puede afirmar que no hay ninguno."""
+    una = next(i for i in docs["externo"]["indicadores"] if i["id"].startswith("aviso-lluvia:") and i["ambito"]["nivel"] == "departamento")
+    hay = {i["id"] for i in docs["externo"]["indicadores"]}
+    todos = (f"{k:02d}" for k in range(1, 26))
+    return [{**una, "id": f"aviso-lluvia:{k}", "ambito": {**una["ambito"], "codigo": k, "nombre": f"Departamento {k}"}} for k in todos if f"aviso-lluvia:{k}" not in hay]
+
+
 @pytest.mark.browser
 def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
     docs = copy.deepcopy(EJEMPLOS)
@@ -382,6 +390,7 @@ def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
     pais = {"nivel": "pais", "codigo": "PE", "nombre": "Perú"}
     umbral = rio | {"id": "rio-umbral:PE", "ambito": pais, "nivel": None, "valor": 0, "denominador": 126}  # tiene corte: si no llega, tampoco se sabe
     docs["externo"]["indicadores"].append(umbral)
+    docs["externo"]["indicadores"] += _lluvia_en_calma(docs)
     page, _ = abre(docs)
     # El tablero reemplaza #pantallas al recibir las líneas propias. Leer los tres nodos en la misma
     # tarea JS evita medir el estilo de un elemento que se separó del DOM entre localizarlo y evaluarlo.
