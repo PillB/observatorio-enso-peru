@@ -68,7 +68,7 @@ def test_en_semana_santa_vence_antes_de_que_toque_el_siguiente():
 def test_las_fuentes_del_28_de_diciembre():
     ahora = "2026-12-28T19:32:00Z"
     casos = {"senamhi-quebradas": ("2026-12-27T05:00:00Z", "28/12 a las 13:00"), "mtc-vias": ("2026-12-27T05:00:00Z", "28/12 a las 00:00"),
-             "cdc-diarreas": ("2026-12-06T04:59:59Z", "24/12")}
+             "cdc-leptospirosis-boletin": ("2026-12-06T04:59:59Z", "24/12")}
     for id_, (hasta, cuando) in casos.items():
         a = atraso(id_, hasta, ahora)
         assert a.causa == "institucion" and a.dice.endswith(f"debía estar el {cuando}"), a
@@ -85,7 +85,11 @@ def test_las_vias_tienen_dos_reportes_al_dia():
 def test_nadie_esta_atrasado_antes_de_que_toque():
     assert atraso("senamhi-quebradas", "2026-12-27T05:00:00Z", "2026-12-28T18:00:00Z") is None
     assert atraso("senamhi-quebradas", "2026-12-27T05:00:00Z", "2026-12-28T18:00:01Z") is not None
-    assert atraso("cdc-diarreas", "2027-01-03T04:59:59Z", "2027-01-20T12:00:00Z") is None  # una semana que cruza el año
+    assert atraso("cdc-diarreas", "2026-12-20T04:59:59Z", "2027-01-02T04:00:00Z").desde == desde_iso("2027-01-01T04:59:59Z"), "doce días"
+    assert atraso("cdc-leptospirosis", "2026-12-28T13:00:00Z", "2026-12-30T04:59:00Z") is None
+    assert atraso("cdc-leptospirosis", "2026-12-28T13:00:00Z", "2026-12-30T05:00:00Z").dice.endswith("debía estar el 29/12 a las 23:59")
+    assert atraso("minsa-camas-dengue", "2026-12-28T14:00:00Z", "2026-12-29T20:00:00Z") is None
+    assert atraso("cdc-diarreas", "2027-01-03T04:59:59Z", "2027-01-14T12:00:00Z") is None  # una semana que cruza el año
 
 
 @pytest.mark.parametrize("codigo, causa", [("tablero-fuente-caida", "lectura"), ("tablero-edicion-pendiente", "nuestro"),
@@ -109,7 +113,7 @@ def test_el_documento_dice_la_causa_y_no_cambia_el_plazo():
     fila = indicador("x:PE", "salud", "n", "u", fuente, dict(PERU), 1, hasta, atrasado="El último boletín llega hasta el 05/12")
     ctx = Contexto(desde_iso("2026-12-28T19:32:00Z"), None, {})
     f, _, _ = externo.lee_fuente(fuente, lambda _: Lectura([fila], hasta, detalle="otra cosa"), ctx)
-    assert (f["estado"], f["maxAtrasoHoras"]) == ("atrasado", 504) and f["detalle"].startswith("MINSA, CDC Perú no muestra nada más nuevo")
+    assert (f["estado"], f["maxAtrasoHoras"]) == ("atrasado", 312) and f["detalle"].startswith("MINSA, CDC Perú no muestra nada más nuevo")
     ctx.ahora = desde_iso("2026-12-10T12:00:00Z")
     assert externo.lee_fuente(fuente, lambda _: Lectura([{**fila, "estado": "ok"}], hasta, detalle="otra cosa"), ctx)[0]["detalle"] == "otra cosa"
 
@@ -119,7 +123,7 @@ def test_el_documento_dice_la_causa_y_no_cambia_el_plazo():
 def _lepto(pagina) -> list[tuple[str, str]]:
     estado = json.loads((FIXTURES / "estado-inicial.json").read_text())
     pedir = (lambda n, u: pagina.encode()) if pagina else pedir_de(Path("/no-existe"))
-    return ext_boletines.leptospirosis(Contexto(desde_iso("2026-12-24T12:00:00Z"), pedir, estado)).avisos
+    return ext_boletines.boletin_lepto(Contexto(desde_iso("2026-12-24T12:00:00Z"), pedir, estado)).avisos
 
 
 def test_leptospirosis_mira_si_ya_salio_otra_edicion():
@@ -153,9 +157,9 @@ def test_una_falla_se_avisa_a_las_tres_horas_y_se_olvida_al_volver():
 def test_una_edicion_nueva_que_no_se_lee_se_avisa_aunque_la_anterior_no_haya_vencido():
     ahora = "2026-12-12T12:00:00Z"
     for codigo, tras, causa in (("tablero-fuente-caida", 3, "lectura"), ("tablero-edicion-pendiente", 30, "nuestro")):
-        a = {"cdc-leptospirosis": atraso("cdc-leptospirosis", "2026-12-06T04:59:59Z", ahora, [(codigo, "x")])}
+        a = {"cdc-leptospirosis-boletin": atraso("cdc-leptospirosis-boletin", "2026-12-06T04:59:59Z", ahora, [(codigo, "x")])}
         estado: dict = {}
-        f = [ficha("cdc-leptospirosis", "ok")]
+        f = [ficha("cdc-leptospirosis-boletin", "ok")]
         despues = [iso(desde_iso(ahora) + timedelta(hours=h)) for h in (0, tras - 0.1, tras)]
         assert [[c for _, c, _ in avisa(f, a, estado, h)] for h in despues] == [[], [], [causa]]
 
