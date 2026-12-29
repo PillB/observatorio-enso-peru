@@ -22,7 +22,7 @@ export const diaDe = (iso) => diaSemana(diaLima(ms(iso)));
 
 /** Si el documento sirve ahora y cómo se dice. `clase`: normal, demora, vencido o sin. */
 export function vigencia(doc, ahora) {
-  if (!doc) return { vale: false, clase: 'sin', texto: `Todavía no llega ningún cálculo. No se sabe si hay tormentas. ${OFICIAL}` };
+  if (!doc) return { vale: false, clase: 'sin', texto: `Esta página todavía no da pronósticos: el programa que los calcula no ha enviado ninguno. No se sabe si hay tormentas. ${OFICIAL}` };
   const hora = `${reloj(doc.imagen.hora)} del ${diaDe(doc.imagen.hora)}`, edad = Math.floor((ahora - ms(doc.imagen.hora)) / MINUTO);
   if (ahora < ms(doc.generadoEn) - RELOJ_CORRIDO * MINUTO) {
     return { vale: false, clase: 'sin', texto: `La hora de este equipo está atrasada: el cálculo es de las ${reloj(doc.generadoEn)} del ${diaDe(doc.generadoEn)}, hora de Lima. Corríjala para ver la proyección.` };

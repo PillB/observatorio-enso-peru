@@ -111,7 +111,8 @@ test('si falló una fuente que puede dar rojo, la cinta no dice que no hay rojos
   };
   for (const id of ['sunass-cortes', 'mtc-vias']) assert.match(dice(id, id === 'mtc-vias' ? 'transporte' : 'agua', 'error').rotulo, /^No se sabe/);
   assert.match(dice('senamhi-avisos', 'lluvia', 'error', 'aviso').texto, /^Lluvia: no respondió/);
-  assert.match(dice('senamhi-avisos', 'lluvia', 'ok', 'aviso').rotulo, /^Sin avisos/, 'un hueco de una fuente que sí respondió');
+  assert.match(dice('senamhi-avisos', 'lluvia', 'ok', 'aviso').rotulo, /^No se sabe/, 'respondió, pero no dejó ningún nivel: puede haber un rojo');
+  assert.match(dice('senamhi-umbrales', 'lluvia', 'ok', 'observado').rotulo, /^Sin avisos/, 'un hueco de una que no da avisos');
   assert.match(dice('inei', 'alimentos', 'error').rotulo, /^Sin avisos/, 'esa fuente no da rojos');
 });
 
@@ -318,7 +319,7 @@ test('lo que ya ocurre va en crisis, lo que puede agravarse en riesgo, y sin dat
   const d = docs(...AGUA, ...VIAS, ...GAS, cuenta(1), { ...PROTESTA, nombre: 'Protesta por falta de agua' }, ...DENGUE, notas(1), FALTA, ...PRECIOS, lluvia(3));
   assert.deepEqual(grupo(d, 'crisis'), ['agua', 'transporte', 'combustible', 'social']);
   assert.deepEqual(grupo(d, 'riesgo'), ['lluvia', 'salud', 'medicinas', 'alimentos']);
-  assert.deepEqual(grupo(d, 'calma').sort(), ['enfen', 'enfermedades', 'impacto', 'quebradas', 'rios']);
+  assert.deepEqual(grupo(d, 'calma').sort(), ['enfen', 'enfermedades', 'impacto', 'lagunas', 'luz', 'quebradas', 'rios']);
 });
 
 test('un umbral rojo ya superado es crisis; el mismo rojo en un aviso o en un modelo es riesgo', () => {

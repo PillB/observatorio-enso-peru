@@ -6,7 +6,7 @@ import { nombreSede, porLugar, sedesActivas, vigente } from './contraste.js';
 import { PALABRA } from './modelo1.js';
 import { peorModelo } from './modelo2.js';
 import { diaLima, diaSemana, fechaCorta, horasDesde, ms, reloj } from './tiempo.js';
-import { tramoDe } from './vias.js';
+import { cierresPorDepto, tramoDe } from './vias.js';
 
 const PEOR_PRIMERO = ['no_aperturo', 'cerrada', null, 'restringida', 'abierta'];
 
@@ -48,13 +48,13 @@ function atencion(c, horas, ahora, nombre) {
 export function agencias(docs, ahora, estaciones = {}) {
   const { interno } = docs;
   if (!interno) return [];
-  const lista = indicadores(docs, ahora), registro = porLugar(interno, ahora), max = interno.configuracion.maxHoras, nombre = nombreSede(interno);
+  const lista = indicadores(docs, ahora), registro = porLugar(interno, ahora), max = interno.configuracion.maxHoras, nombre = nombreSede(interno), cierres = cierresPorDepto(lista);
   const opciones = { estaciones, radio: interno.configuracion.reglas['C2.radioKm'] };
   return sedesActivas(interno).map((s) => {
     const e = registro('entorno', s.sede), { peor, falta } = afueraDe(s, lista, opciones);
     return {
       sede: s.sede, nombre: s.nombre, departamento: DEP_NAMES[s.ubigeo.slice(0, 2)], clase: s.clase, ...atencion(registro('continuidad', s.sede), max.continuidad, ahora, nombre), peor, falta, rango: peor ? peor.rango : null,
-      afuera: enSuZona(peor, falta), orden: Math.max(...[peor, falta].map((i) => i?.rango ?? -1)), acceso: e && horasDesde(e.corte, ahora) <= max.entorno ? e.acceso : 'sin_dato',
+      afuera: enSuZona(peor, falta), orden: Math.max(...[peor, falta].map((i) => i?.rango ?? -1)), acceso: e && horasDesde(e.corte, ahora) <= max.entorno ? e.acceso : 'sin_dato', cierres: cierres(s.ubigeo.slice(0, 2)),
     };
   }).sort((a, b) => PEOR_PRIMERO.indexOf(a.estado) - PEOR_PRIMERO.indexOf(b.estado) || b.orden - a.orden || a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
 }

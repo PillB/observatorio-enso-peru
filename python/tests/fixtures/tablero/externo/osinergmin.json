@@ -1,0 +1,112 @@
+{
+"d": [
+{
+"Reg_cod": "20266313",
+"Reg_fecha": "28/12/2026 15:12:18",
+"Fec_ini": "28/12/2026 07:30:00",
+"Fec_fin": " ",
+"Mot_motivo": "FALLA",
+"Mot_causa": "INTERNAS",
+"Afec_usuarios": "18103",
+"Sis_lugar": "OLMOS",
+"Sis_ubigeo": "140308",
+"empresa": "Electro Norte"
+},
+{
+"Reg_cod": "20266312",
+"Reg_fecha": "28/12/2026 14:55:11",
+"Fec_ini": "27/12/2026 13:50:00",
+"Fec_fin": "27/12/2026 14:00:00",
+"Mot_motivo": "FALLA",
+"Mot_causa": "OTROS SUMINISTRADORES",
+"Afec_usuarios": "14386",
+"Sis_lugar": "BAGUA GRANDE",
+"Sis_ubigeo": "010701",
+"empresa": "Emp.Munic.Utcubamba"
+},
+{
+"Reg_cod": "20266312",
+"Reg_fecha": "28/12/2026 14:55:11",
+"Fec_ini": "27/12/2026 13:50:00",
+"Fec_fin": "27/12/2026 14:00:00",
+"Mot_motivo": "FALLA",
+"Mot_causa": "OTROS SUMINISTRADORES",
+"Afec_usuarios": "14386",
+"Sis_lugar": "NARANJOS ALTO",
+"Sis_ubigeo": "010702",
+"empresa": "Emp.Munic.Utcubamba"
+},
+{
+"Reg_cod": "20266312",
+"Reg_fecha": "28/12/2026 14:55:11",
+"Fec_ini": "27/12/2026 13:50:00",
+"Fec_fin": "27/12/2026 14:00:00",
+"Mot_motivo": "FALLA",
+"Mot_causa": "OTROS SUMINISTRADORES",
+"Afec_usuarios": "14386",
+"Sis_lugar": "UTCUBAMBA(BAGUA GRANDE)",
+"Sis_ubigeo": "010701",
+"empresa": "Emp.Munic.Utcubamba"
+},
+{
+"Reg_cod": "20266312",
+"Reg_fecha": "28/12/2026 14:55:11",
+"Fec_ini": "27/12/2026 13:50:00",
+"Fec_fin": "27/12/2026 14:00:00",
+"Mot_motivo": "FALLA",
+"Mot_causa": "OTROS SUMINISTRADORES",
+"Afec_usuarios": "14386",
+"Sis_lugar": "LA VICTORIA",
+"Sis_ubigeo": "010701",
+"empresa": "Emp.Munic.Utcubamba"
+},
+{
+"Reg_cod": "20266312",
+"Reg_fecha": "28/12/2026 14:55:11",
+"Fec_ini": "27/12/2026 13:50:00",
+"Fec_fin": "27/12/2026 14:00:00",
+"Mot_motivo": "FALLA",
+"Mot_causa": "OTROS SUMINISTRADORES",
+"Afec_usuarios": "14386",
+"Sis_lugar": "MORERILLA",
+"Sis_ubigeo": "010701",
+"empresa": "Emp.Munic.Utcubamba"
+},
+{
+"Reg_cod": "20266312",
+"Reg_fecha": "28/12/2026 14:55:11",
+"Fec_ini": "27/12/2026 13:50:00",
+"Fec_fin": "27/12/2026 14:00:00",
+"Mot_motivo": "FALLA",
+"Mot_causa": "OTROS SUMINISTRADORES",
+"Afec_usuarios": "14386",
+"Sis_lugar": "CAJARURO",
+"Sis_ubigeo": "010702",
+"empresa": "Emp.Munic.Utcubamba"
+},
+{
+"Reg_cod": "20266063",
+"Reg_fecha": "20/12/2026 20:43:10",
+"Fec_ini": "20/12/2026 17:50:00",
+"Fec_fin": " ",
+"Mot_motivo": "FALLA",
+"Mot_causa": "FENOMENOS NATURALES",
+"Afec_usuarios": "5000",
+"Sis_lugar": "PAMPAS",
+"Sis_ubigeo": "090701",
+"empresa": "Electro Centro"
+},
+{
+"Reg_cod": "20266062",
+"Reg_fecha": "20/12/2026 20:32:42",
+"Fec_ini": "20/12/2026 17:50:00",
+"Fec_fin": " ",
+"Mot_motivo": "FALLA",
+"Mot_causa": "FENOMENOS NATURALES",
+"Afec_usuarios": "5000",
+"Sis_lugar": "PAMPAS",
+"Sis_ubigeo": "090701",
+"empresa": "Electro Centro"
+}
+]
+}

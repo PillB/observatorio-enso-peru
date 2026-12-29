@@ -1,7 +1,8 @@
 // Versión del sitio, selector de versiones y medición anónima del uso.
 //
 // Dos versiones de todo el sitio (experimento «sitio» de ab.js), con el mismo contenido:
-//   A  Clásica: las trece pestañas en una fila y cada sección desplegada.
+//   A  Clásica: las trece pestañas en una fila (en la computadora, las que no caben van en «Más») y cada sección
+//      desplegada.
 //   B  Agrupada: cinco secciones con submenús, una barra con las pestañas de la sección actual, las secciones largas
 //      de consulta plegadas (con una vista previa y «Mostrar toda la sección») y las listas largas cortadas en 12
 //      entradas con «Ver N más». Nada se quita: todo sigue a un clic, y el tutorial abre lo que necesita mostrar.
@@ -21,6 +22,7 @@ import { html, raw, esc, $, $$, routeOf, storage } from './lib/dom.js';
 import { ICON } from './icons.js';
 import { ab, EXPERIMENTS, VIEW_EXPS, canSend, choseOut, remembers, setOptOut, whyNotMeasured } from './ab.js';
 import { applyGuides } from './leer.js';
+import { tomaLugar, sostiene } from './lib/lugar.js';
 
 // Pestañas (ruta, nombre, icono). La versión A las muestra todas en este orden.
 export const NAV = [['', 'Resumen', 'home'], ['boletin', 'Boletín', 'bell'], ['costero', 'El Niño Costero', 'wave'], ['pacifico', 'Pacífico', 'globe'], ['oceano', 'Océano y atmósfera', 'layers'], ['mapa', 'Mapa', 'map'], ['historia', 'Historia', 'clock'], ['memoria', 'Memoria de desastres', 'pin'], ['zona', 'Mi zona', 'pin'], ['noticias', 'Noticias', 'news'], ['datos', 'Datos', 'table'], ['metodologia', 'Metodología', 'book'], ['asistente', 'Asistente', 'chat']];
@@ -40,7 +42,6 @@ const groupOf = (route) => GROUPS.find((g) => g.tabs.some(([r]) => r === route))
 // Versión B: secciones de consulta que empiezan plegadas (por el id de su título) y tamaño de las listas cortadas.
 export const FOLD = {
   '': ['peru-h', 'links-h'],
-  boletin: ['bol-rules-h'],
   historia: ['imp-h'],
   memoria: ['hz-val-h', 'hz-prev-h', 'hz-past-h', 'hz-ev-h', 'hz-m-h'],
   noticias: ['nd-h'],
@@ -75,7 +76,52 @@ const chevron = '<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fi
 const tabTablero = (clase) => ($('#admin-link') ? `<a class="${clase}" id="tablero-link" href="tablero/" title="Tablero estratégico El Niño">${ICON.shield || ICON.table}<span>Tablero</span></a>` : '');
 
 function navA() {
-  return NAV.map(([r, l, i]) => `<a href="#/${r}" data-route="${r}">${ICON[i] || ''}<span>${esc(l)}</span></a>${r === 'boletin' ? tabTablero('') : ''}`).join('');
+  const mas = `<div class="nav-group nav-more" hidden><button type="button" class="nav-gbtn" aria-expanded="false" aria-controls="ng-mas"><span>Más</span>${chevron}</button><div class="nav-menu" id="ng-mas" hidden></div></div>`;
+  return NAV.map(([r, l, i]) => `<a href="#/${r}" data-route="${r}">${ICON[i] || ''}<span>${esc(l)}</span></a>${r === 'boletin' ? tabTablero('') : ''}`).join('') + mas;
+}
+
+/** El botón «Más» dice qué pestaña está abierta cuando es una de las suyas. */
+function nameMore(mas) {
+  const cur = $('a[aria-current="page"]', mas);
+  $('.nav-gbtn > span', mas).textContent = cur ? `Más: ${cur.textContent.trim()}` : 'Más';
+  mas.classList.toggle('active', Boolean(cur));
+}
+
+const PC = '(min-width: 561px)';
+/**
+ * La fila de la versión A en una pantalla de más de 560 px: todas las pestañas se ven o se sabe que existen. Si no
+ * caben, primero se quitan los íconos; si aún no caben, las últimas pasan a «Más». Hasta diciembre de 2026 la fila se
+ * deslizaba también aquí, sin flecha: Datos, Metodología y Asistente no se veían en ninguna computadora, ni en una de
+ * 1920 px. En el teléfono se sigue deslizando con el dedo.
+ */
+function fitNav(nav = $('#nav')) {
+  const mas = $('.nav-more', nav);
+  if (!mas) return; // versión B: ya va por secciones
+  const menu = $('.nav-menu', mas), foco = nav.contains(document.activeElement) ? document.activeElement : null;
+  closeMenus();
+  nav.classList.remove('nav-tight');
+  mas.before(...menu.childNodes);
+  mas.hidden = true;
+  const pc = matchMedia(PC).matches;
+  nav.classList.toggle('nav-whole', pc);
+  const over = () => pc && nav.scrollWidth > nav.clientWidth + 1;
+  if (over()) nav.classList.add('nav-tight');
+  while (over() && mas.previousElementSibling) {
+    mas.hidden = false;
+    menu.prepend(mas.previousElementSibling);
+    nameMore(mas);
+  }
+  if (foco) (mas.contains(foco) ? $('.nav-gbtn', mas) : foco).focus({ preventScroll: true });
+}
+
+/** Al cambiar el ancho (no el alto: la barra del teléfono aparece y se va al desplazar), la fila se vuelve a repartir. */
+function refit() {
+  // El ancho, y el tamaño de la letra: con la letra agrandada con la página abierta, la fila se salía de la pantalla.
+  const nav = $('#nav'), w = `${document.documentElement.clientWidth}/${getComputedStyle(document.documentElement).fontSize}`;
+  const seSale = nav.classList.contains('nav-whole') && nav.scrollWidth > nav.clientWidth + 1; // más espacio entre letras
+  if (nav.dataset.w === w && !seSale) return;
+  nav.dataset.w = w;
+  fitNav(nav);
 }
 
 function navB() {
@@ -129,7 +175,8 @@ function escapeMenu(e, g) {
   e.preventDefault();
 }
 
-function wireNavB(nav) {
+/** Los botones con lista: las secciones de la B y «Más» de la A. */
+function wireMenus(nav) {
   nav.addEventListener('click', (e) => {
     const b = e.target.closest('.nav-gbtn');
     if (b) {
@@ -160,6 +207,7 @@ function drawNav() {
   const b = version() === 'B';
   nav.innerHTML = b ? navB() : navA();
   nav.classList.toggle('nav-grouped', b);
+  nav.classList.remove('nav-whole', 'nav-tight');
   edgeHint(nav); // la fila es la misma en las dos versiones: sin esto, la B heredaba el desvanecido de la A
   let sub = $('#subnav');
   if (!sub) {
@@ -170,7 +218,7 @@ function drawNav() {
     $('.site-header').after(sub); // fuera de la cabecera fija: en el teléfono no le quita alto a la página
   }
   sub.hidden = !b;
-  if (b && !nav.dataset.wired) { wireNavB(nav); nav.dataset.wired = '1'; }
+  if (!nav.dataset.wired) { wireMenus(nav); nav.dataset.wired = '1'; }
 }
 
 /**
@@ -187,12 +235,14 @@ export function keepInView(row, el, pad = 48) {
 
 /**
  * Marca el borde por el que la fila tiene pestañas ocultas: ese borde se desvanece («hay más a la derecha»).
- * La fila agrupada de la B no se desliza y nunca se marca: el desvanecido es una máscara, que no pinta nada fuera de
- * la caja de la fila, y sus menús cuelgan fuera. Con la marca, el menú se abría (y se podía pulsar) sin verse.
+ * La fila agrupada de la B y la entera de la A en la computadora no se deslizan y nunca se marcan: el desvanecido es una
+ * máscara, que no pinta nada fuera de la caja de la fila, y sus menús cuelgan fuera. Con la marca, el menú se abría (y se
+ * podía pulsar) sin verse.
  */
 export function edgeHint(row) {
   if (!row) return;
-  const more = !row.classList.contains('nav-grouped') && row.scrollWidth > row.clientWidth + 1;
+  const fija = row.classList.contains('nav-grouped') || row.classList.contains('nav-whole');
+  const more = !fija && row.scrollWidth > row.clientWidth + 1;
   row.classList.toggle('more-left', more && row.scrollLeft > 1);
   row.classList.toggle('more-right', more && row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
 }
@@ -200,6 +250,7 @@ export function edgeHint(row) {
 function watchRow(row) {
   if (!row || row.dataset.edge) return;
   row.dataset.edge = '1';
+  if (window.ResizeObserver) new ResizeObserver(() => refit()).observe(row);
   row.addEventListener('scroll', () => edgeHint(row), { passive: true });
   // Con el teclado, la pestaña enfocada sale del borde desvanecido (WCAG 2.2, 2.4.11: el foco no queda tapado).
   // Solo con el teclado (:focus-visible): un toque también enfoca, y mover la fila entre el «bajar» y el «subir» del dedo
@@ -222,6 +273,7 @@ function bare(route) {
 function sameTab(e) {
   const a = e.target.closest?.('#nav a[data-route], #subnav a[data-route]');
   if (a?.dataset.route !== routeOf(location.hash) || e.ctrlKey || e.metaKey || e.shiftKey || !bare(a.dataset.route)) return;
+  if (a.getAttribute('href') === location.hash) return; // la misma dirección: app.js lleva al principio de la pestaña
   e.preventDefault();
   location.replace(a.getAttribute('href'));
 }
@@ -231,6 +283,7 @@ export function syncNav(route) {
   $$('#nav a[data-route]').forEach((a) => a.setAttribute('aria-current', a.dataset.route === route ? 'page' : 'false'));
   const nav = $('#nav');
   if (version() !== 'B') {
+    fitNav(nav);
     keepInView(nav, $('a[aria-current="page"]', nav));
     edgeHint(nav);
     return;
@@ -282,18 +335,29 @@ function foldSections(main) {
     });
     sec.append(b);
     // Quien llega con el teclado o el lector a algo que está en la parte plegada la ve completa.
-    if (!sec.dataset.fold) sec.addEventListener('focusin', (e) => { if (sec.classList.contains('folded') && !e.target.matches('.fold-btn')) personFold(sec, false); });
+    if (!sec.dataset.fold) sec.addEventListener('focusin', (e) => { if (sec.classList.contains('folded') && !e.target.closest('.fold-btn')) personFold(sec, false); });
     sec.dataset.fold = id;
     sec.classList.add('foldable');
     setFold(sec, folded);
   }
 }
 
+/** Al pasar a la versión A: todo desplegado y sin los botones de la B. */
+function unfoldAll(main) {
+  $$('.foldable', main).forEach((sec) => {
+    sec.classList.remove('foldable', 'folded');
+    delete sec.dataset.fold;
+    $(':scope > .fold-btn', sec)?.remove();
+  });
+  // «b» es la marca de lo cortado aquí; «1» la usan las listas que se cortan solas y no quieren que se toquen.
+  $$('ul.feed[data-clip="b"]', main).forEach((ul) => { reveal(ul); delete ul.dataset.clip; });
+}
+
 function clipLists(main) {
   for (const ul of $$('ul.feed', main)) {
     const n = ul.children.length;
     if (ul.dataset.clip || n <= LIST_MAX + 3) continue;
-    ul.dataset.clip = '1';
+    ul.dataset.clip = 'b';
     ul.classList.add('clipped');
     const b = document.createElement('button');
     b.type = 'button';
@@ -318,6 +382,16 @@ function clipLists(main) {
  * entera (WCAG 2.1.1; axe «scrollable-region-focusable»). Solo la que de verdad se desplaza entra en el orden de
  * tabulación, con un nombre (su leyenda); si deja de desplazarse (pantalla más ancha), sale.
  */
+/** El nombre de una tabla que se desplaza: su leyenda o, si no tiene, el último título que se lee antes de ella (o el del
+ * detalle que la guarda). Todas las que no tenían leyenda se llamaban «Tabla», y un lector de pantalla las lee en una lista. */
+function scrollName(w) {
+  const own = w.querySelector('caption')?.textContent.trim();
+  if (own) return own;
+  const antes = (t) => t.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING;
+  const titulo = $$('h1, h2, h3, h4, summary', $('#main') || document)
+    .filter((t) => antes(t) && (t.localName !== 'summary' || t.parentElement.contains(w))).pop();
+  return titulo ? `Tabla: ${titulo.textContent.trim().replace(/^Tabla (de |por )/, '$1')}` : 'Tabla';
+}
 const SCROLL_ATTRS = ['tabindex', 'role', 'aria-label', 'data-scroll-focus'];
 function markScroll(w) {
   const scrolls = w.scrollWidth > w.clientWidth + 1;
@@ -325,7 +399,7 @@ function markScroll(w) {
     w.tabIndex = 0;
     w.dataset.scrollFocus = '1';
     w.setAttribute('role', 'region');
-    w.setAttribute('aria-label', `${w.querySelector('caption')?.textContent.trim() || 'Tabla'} (se desplaza a los lados)`);
+    w.setAttribute('aria-label', `${scrollName(w)} (se desplaza a los lados)`);
   } else if (!scrolls && w.dataset.scrollFocus) {
     SCROLL_ATTRS.forEach((a) => w.toggleAttribute(a, false));
   }
@@ -395,8 +469,8 @@ function verLabel() {
 
 const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : '');
 
-function radios(name, list, cur, describe = (x) => x[1]) {
-  return html`<div class="ver-opts" role="radiogroup" aria-label="${name}">${list.map((x) => html`<label class="ver-opt"><input type="radio" name="${name}" value="${x[0]}" ${x[0] === cur ? 'checked' : ''}><span class="ver-opt-l"><strong>${x[0].length <= 2 ? `Versión ${x[0]}` : x[1].split(':')[0]}</strong><span class="muted small">${cap(describe(x))}</span></span></label>`)}</div>`;
+function radios(name, label, list, cur, describe = (x) => x[1]) {
+  return html`<div class="ver-opts" role="radiogroup" aria-label="${label}">${list.map((x) => html`<label class="ver-opt"><input type="radio" name="${name}" value="${x[0]}" ${x[0] === cur ? 'checked' : ''}><span class="ver-opt-l"><strong>${x[0].length <= 2 ? `Versión ${x[0]}` : x[1].split(':')[0]}</strong><span class="muted small">${cap(describe(x))}</span></span></label>`)}</div>`;
 }
 
 /**
@@ -415,9 +489,9 @@ function panelHtml() {
     <p class="small muted">Estamos probando dos formas de ordenar el mismo contenido. Elija la que le resulte más cómoda: ${remembers() ? 'queda guardada en este navegador' : 'este navegador no deja guardarla, así que vale hasta que cierre o recargue la página'}. Nada se quita al cambiar.</p>
     ${prev ? html`<p class="notice notice-info small">${raw(ICON.info)}<span>Está viendo la versión ${prev} desde un enlace. Su versión elegida es la ${site().own}. ${adopt('sitio', prev, `la versión ${prev}`)}</span></p>` : ''}
     <fieldset class="ver-set"><legend>Todo el sitio</legend>
-      ${radios('sitio', EXPERIMENTS.sitio.variants, v, (x) => x[1].split(': ')[1] || x[1])}</fieldset>
+      ${radios('sitio', 'Todo el sitio', EXPERIMENTS.sitio.variants, v, (x) => x[1].split(': ')[1] || x[1])}</fieldset>
     ${exps.length ? html`<fieldset class="ver-set"><legend>Esta pestaña: ${NAME[currentRoute]}</legend>
-      ${exps.map((x) => html`<p class="ver-sub">${EXP_LABEL[x]}</p>${radios(x, EXPERIMENTS[x].variants, ab(x).variant, (o) => (o[0].length <= 2 ? o[1] : o[1].split(': ')[1] || ''))}${ab(x).preview ? html`<p class="small muted ver-preview">Esta vista ${VIEW_EXPS.includes(x) ? 'es la que dice la dirección de la página' : 'viene de un enlace o del tutorial'}; la suya es «${variantLabel(x, ab(x).own)}». ${adopt(x, ab(x).preview, 'esta')}</p>` : ''}`)}</fieldset>` : ''}
+      ${exps.map((x) => html`<p class="ver-sub">${EXP_LABEL[x]}</p>${radios(x, EXP_LABEL[x], EXPERIMENTS[x].variants, ab(x).variant, (o) => (o[0].length <= 2 ? o[1] : o[1].split(': ')[1] || ''))}${ab(x).preview ? html`<p class="small muted ver-preview">Esta vista ${VIEW_EXPS.includes(x) ? 'es la que dice la dirección de la página' : 'viene de un enlace o del tutorial'}; la suya es «${variantLabel(x, ab(x).own)}». ${adopt(x, ab(x).preview, 'esta')}</p>` : ''}`)}</fieldset>` : ''}
     <label class="ver-opt ver-optout"><input type="checkbox" id="ver-optout" ${choseOut() ? 'checked' : ''}><span class="ver-opt-l"><strong>No participar en la medición</strong><span class="muted small">La medición es anónima: cuenta, por día, cuánto se usa cada pestaña en cada versión y, en tramos, cuántas veces vino este navegador y hace cuánto. No usa cookies ni guarda quién es.</span></span></label>
     <p class="muted small" id="ver-optout-st" role="status">${optOutState()}</p>`;
 }
@@ -451,15 +525,29 @@ function closePanel(focus = true) {
   if (focus) b.focus();
 }
 
-/** Vuelve a pintar la vista sin cerrar el selector ni quitarle el foco: quien compara versiones sigue ahí. */
-let keepPanel = false;
-function repaint(name) {
-  keepPanel = true;
-  try { rerender(); } finally { keepPanel = false; }
-  // El panel se vuelve a armar: el aviso «desde un enlace» y el botón para adoptarla ya no aplican tras elegir.
+/** El panel se vuelve a armar sin cerrarse ni perder el foco (quien compara versiones sigue ahí): el aviso «desde un
+ * enlace» y el botón para adoptarla ya no aplican tras elegir. */
+function redrawPanel(name) {
   const pop = $('#ver-pop');
   if (pop && !pop.hidden) pop.innerHTML = String(panelHtml());
   $(`#ver-pop input[name="${name}"]:checked`)?.focus({ preventScroll: true });
+}
+
+/**
+ * Pasa la página a la versión elegida sin pintarla de nuevo: las dos tienen el mismo contenido y solo cambian el menú,
+ * lo plegado y las listas cortadas. Hasta diciembre de 2026 la vista se rehacía, y con ella se iban el lugar de la
+ * página, la fecha y el encuadre del mapa, lo escrito y la conversación del Asistente, mientras el panel decía «Nada se
+ * quita al cambiar». El título que la persona tiene a la vista queda donde estaba, y su sección, abierta.
+ */
+function switchVersion() {
+  const main = $('#main');
+  const place = tomaLugar(main);
+  applyVersion();
+  drawNav();
+  verLabel();
+  syncNav(currentRoute);
+  if (version() === 'B') compactNow(); else unfoldAll(main);
+  sostiene(main, { ...place, alto: 0 }).termina(); // sin el alto de la otra versión: la B es mucho más corta
 }
 
 /** Quita del enlace los parámetros de vista previa: tras elegir, recargar muestra la elegida y no la del enlace. */
@@ -474,7 +562,7 @@ export function dropPreviewParams(names) {
   }
   if (!changed) return;
   const search = s.toString() ? `?${s}` : '';
-  history.replaceState(null, '', `${location.pathname}${search}${path}${p.toString() ? `?${p}` : ''}`);
+  history.replaceState(history.state, '', `${location.pathname}${search}${path}${p.toString() ? `?${p}` : ''}`);
 }
 
 /**
@@ -488,7 +576,7 @@ function keepChoiceInLink(exp, v) {
   const p = new URLSearchParams(q || '');
   if (![...p.keys()].length) return;
   p.set('vista', v);
-  history.replaceState(null, '', `${location.pathname}${location.search}${path}?${p}`);
+  history.replaceState(history.state, '', `${location.pathname}${location.search}${path}?${p}`);
 }
 
 function chooseSite(v) {
@@ -497,10 +585,8 @@ function chooseSite(v) {
   usage.flush(); // el tiempo hasta aquí es de la versión anterior
   site().choose(v);
   dropPreviewParams(['sitio']);
-  applyVersion();
-  drawNav();
-  verLabel();
-  repaint('sitio');
+  switchVersion();
+  redrawPanel('sitio');
 }
 
 function wirePanel() {
@@ -517,7 +603,8 @@ function wirePanel() {
       ab(t.name).choose(t.value);
       // La vista del enlace (?vista=, ?version=) ya no manda: se ve la elegida.
       keepChoiceInLink(t.name, t.value);
-      repaint(t.name);
+      rerender();
+      redrawPanel(t.name);
     }
   });
   pop.addEventListener('click', (e) => {
@@ -529,7 +616,8 @@ function wirePanel() {
     if (!EXPERIMENTS[x]) return;
     ab(x).choose(v);
     keepChoiceInLink(x, v);
-    repaint(x);
+    rerender();
+    redrawPanel(x);
   });
   pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closePanel(); } });
   // Un clic fuera cierra el panel. En la fase de captura: antes de que el propio clic reemplace el botón pulsado (adoptar
@@ -672,6 +760,7 @@ export function initSite(opts = {}) {
   drawNav();
   watchRow($('#nav'));
   addEventListener('resize', () => {
+    refit();
     placeMenu();
     edgeHint($('#nav'));
     edgeHint($('#subnav .subnav-inner'));
@@ -694,11 +783,12 @@ export function markTab(route) {
   syncNav(route);
 }
 
-/** Llamada en cada cambio de vista (antes de pintar). */
-export function enterView(route) {
+/** Llamada antes de pintar una vista. ``misma``: es la pestaña que ya se veía (otro lugar, otra forma del mapa): no
+ * cuenta como otra visita a la pestaña ni cierra el selector. */
+export function enterView(route, { misma = false } = {}) {
   markTab(route);
   closeMenus();
-  if (!keepPanel) { closePanel(false); usage.view(route); }
+  if (!misma) { closePanel(false); usage.view(route); }
 }
 
 /** Llamada cuando la vista terminó de pintarse. */

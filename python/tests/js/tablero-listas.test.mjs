@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { deDocs } from './tablero_vista.mjs';
+import { deDocs, deLoQueViene } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const CONTRATO = new URL('../../../docs/tablero/contrato/', import.meta.url);
@@ -12,10 +12,10 @@ const { contrastar } = await import(new URL('contraste.js', JS));
 const { faltantes, noAtiende, nombreAmbito, registros, tablaMedidas, tablaPeligros } = await import(new URL('detalle.js', JS));
 const { agrupa, detalleFuentes, detalleVencidos, estadoFuentes, franja, plazo } = await import(new URL('fuentes.js', JS));
 const { adentro, afuera, fuentesAlDia, vencidos } = await import(new URL('modelo1.js', JS));
-const { diasTabla, lluvia, medidas, modelos, porDecidir, proximo, senales, zonas } = await import(new URL('modelo2.js', JS));
+const { medidas, modelos, porDecidir, proximo, zonas } = await import(new URL('modelo2.js', JS));
 const { agencias, peligros, reapertura } = await import(new URL('modelo3.js', JS));
 const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
-const { filaMedida, pantalla2 } = await import(new URL('pantalla2.js', JS));
+const { CABEN, filaMedida, pantalla2, tablaZonas } = await import(new URL('pantalla2.js', JS));
 const { abrirDetalle } = await import(new URL('piezas.js', JS));
 
 const lee = (ruta) => JSON.parse(readFileSync(new URL(ruta, CONTRATO), 'utf8'));
@@ -91,6 +91,11 @@ function otro(campo, valor, p) {
   return /^\d{4}-/.test(valor) ? '2027-01-08' : 'Otro texto';
 }
 
+test('una medida que vence en otro año lo dice: a fin de año «5 ene» no decía de cuál', () => {
+  const vence = (dia, ahora) => medidas({ registros: [{ ...de(DOCS, 'medida:1'), estado: 'en_curso', vence: dia }] }, Date.parse(ahora))[0].fecha;
+  assert.deepEqual([vence('2027-01-05', '2026-12-29T12:00:00Z'), vence('2027-01-05', '2027-01-01T04:59:00Z'), vence('2027-01-05', '2027-01-01T05:00:00Z'), vence(null, '2027-01-01T05:00:00Z')], ['5 ene 2027', '5 ene 2027', '5 ene', 'Sin fecha'], 'el año cambia a medianoche de Lima');
+});
+
 /** Todo lo que se puede llegar a leer, en un solo texto. */
 function todo(docs) {
   const t = AHORA, estaciones = { 'EST-DEMO-1': [-5.19, -80.63] }, contraste = contrastar(docs, t, { estaciones }), tabla = agencias(docs, t, estaciones);
@@ -98,7 +103,7 @@ function todo(docs) {
   for (const x of contraste.lineas) x.zona = x.lugar;
   return [
     pantalla1({ ...deDocs(docs, t, tabla), proximo: v.proximo }, t), ...contraste.lineas.map((l) => JSON.stringify([l.titulo, l.evidencias])),
-    pantalla2({ tabla: lluvia(docs, t), dias: diasTabla(t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: [], corrida: null, demo: {}, hayInterno: true }, t),
+    pantalla2(deLoQueViene(docs, t), t), tablaZonas(zonas(docs, t), modelos(docs.prospectiva, t)),
     ...['continuidad', 'infraestructura', 'salud_personal', 'equipo_seguridad', 'entorno', 'inspeccion'].map((x) => registros(x, v, zona)), ...filas.map((f) => detalleDimension(f, t)),
     tablaMedidas(v), tablaPeligros(peligros(v)), detalleVencidos(bloques, t, (tipo, a) => a),
   ].join('\n');
@@ -137,12 +142,12 @@ test('medidas: primero lo que espera decisión, de lo que vence antes a lo que v
     m('vencida', 'aprobada', '2027-01-02'), m('hecha', 'terminada', '2027-01-02')] }, AHORA);
   assert.deepEqual(l.map((x) => x.titulo), ['vencida', 'propuesta cercana', 'propuesta lejana', 'propuesta sin fecha', 'en curso']);
   assert.equal(porDecidir(l), 3);
-  assert.match(texto(filaMedida(l[1])), /6 ene propuesta cercana Propuesta · largo plazo · Canales/);
+  assert.match(texto(filaMedida(l[1])), /6 ene propuesta cercana Por decidir · largo plazo · Canales/);
   assert.match(texto(filaMedida(l[0])), /Vencida vencida Aprobada · corto plazo · Canales · 2 ene/);
-  const titulo = (lista) => texto(pantalla2({ tabla: [], dias: [], zonas: [], modelos: [], medidas: lista, senales: [], avances: [], corrida: null, demo: {}, hayInterno: true }, AHORA));
+  const titulo = (lista) => texto(pantalla2(deLoQueViene(DOCS, AHORA, { medidas: lista, senales: [] }), AHORA));
   assert.match(titulo(l), /Medidas y señales Por decidir: 3 de 5 /);
-  assert.match(titulo(Array(4).fill(l[4])), /Medidas y señales Ver las 4 /);
-  assert.doesNotMatch(titulo(Array(3).fill(l[4])), /Por decidir|Ver las/);
+  assert.match(titulo(Array(CABEN.medidas + 1).fill(l[4])), new RegExp(`Medidas y señales Ver las ${CABEN.medidas + 1} `));
+  assert.doesNotMatch(titulo(Array(CABEN.medidas).fill(l[4])), /Por decidir|Ver las/);
 });
 
 // --- T14: qué está atrasado ----------------------------------------------------------------------------------------
@@ -168,6 +173,16 @@ const quebradas = (cambia = () => {}) => {
   cambia(d);
   return d;
 };
+
+test('fuentes: lo que viaja en una dimensión prestada dice su propio tema', () => {
+  const d = structuredClone(DOCS.externo), base = d.indicadores.find((i) => i.fuente === 'sutran');
+  d.fuentes.push({ ...d.fuentes[0], id: 'osinergmin-luz' });
+  d.indicadores.push({ ...base, id: 'luz-cortes:PE', fuente: 'osinergmin-luz', dimension: 'transporte' });
+  assert.deepEqual(estadoFuentes(d, AHORA).find((f) => f.id === 'osinergmin-luz').afecta, ['Electricidad']);
+  d.fuentes.push({ ...d.fuentes[0], id: 'inaigem-lagunas' });
+  d.indicadores.push({ ...base, id: 'laguna:X', fuente: 'inaigem-lagunas', dimension: 'rios' });
+  assert.deepEqual(estadoFuentes(d, AHORA).find((f) => f.id === 'inaigem-lagunas').afecta, ['Lagunas glaciares']);
+});
 
 test('fuentes: cinco capas del mismo aviso son una fila que dice cuántas junta, y la cuenta sigue cuadrando', () => {
   const d = quebradas(), filas = agrupa(estadoFuentes(d, AHORA)), junta = filas.find((g) => g.length > 1);

@@ -118,7 +118,7 @@
   "public/assets/js/lib/charts.js::timeTicks": 13,
   "public/assets/js/lib/format.js::fmtValue": 11,
   "public/assets/js/sitio.js::flush": 11,
-  "public/assets/js/sitio.js::wireNavB.(addEventListener 'keydown' callback)": 11,
+  "public/assets/js/sitio.js::wireMenus.(addEventListener 'keydown' callback)": 11,
   "public/assets/js/tour-geo.js::placePopover": 18,
   "public/assets/js/tour-geo.js::planScroll": 20,
   "public/assets/js/tour.js::Tour.act": 27,

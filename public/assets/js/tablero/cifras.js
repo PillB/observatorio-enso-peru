@@ -9,10 +9,15 @@ const UNO = {
   estaciones: 'estación', distritos: 'distrito', cortes: 'corte', conflictos: 'conflicto', personas: 'persona', casos: 'caso', episodios: 'episodio', notas: 'nota', tramos: 'tramo',
   'tramos afectados': 'tramo afectado', establecimientos: 'establecimiento', servicios: 'servicio', 'centros poblados': 'centro poblado', camas: 'cama', toneladas: 'tonelada',
 };
+/** Con un 1 delante, lo que cuenta va en singular: «1 corte de agua», no «1 cortes de agua». */
+const EN_UNO = [[/^cortes de agua imprevistos/, 'corte de agua imprevisto'], [/^tramos de vía cerrados/, 'tramo de vía cerrado'], [/^tramos dañados/, 'tramo dañado'], [/^vías dañadas/, 'vía dañada'], [/^vías cerradas/, 'vía cerrada'], [/^provincias/, 'provincia'],
+  [/^departamentos/, 'departamento'], [/^lugares/, 'lugar'], [/^sitios/, 'sitio'], [/^(estaciones|distritos|cortes|casos|episodios|camas|personas)(?= |$)/, (x) => UNO[x]]];
+export const enUno = ({ grande }, texto) => (grande === '1' ? EN_UNO.reduce((t, [varios, uno]) => t.replace(varios, uno), texto) : texto);
 /** Un precio va con sus céntimos y la moneda delante: «S/ 4,25», no «4,3 S/». */
 const SOLES = 'S/';
+export const enSoles = (v) => `${SOLES} ${v.toLocaleString(NUM_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 function conUnidad(v, unidad) {
-  if (unidad === SOLES) return `${SOLES} ${v.toLocaleString(NUM_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  if (unidad === SOLES) return enSoles(v);
   if (!unidad || unidad === 'nivel') return fmtNumber(v, 1);
   return `${fmtNumber(v, 1)} ${unidad === 'm3/s' ? 'm³/s' : (v === 1 && UNO[unidad]) || unidad}`;
 }
@@ -32,11 +37,18 @@ export function frenteA(v, con) {
 /** El nombre de un indicador, sin la comparación que ya dice su cifra. */
 export const nombreDe = (i) => (esCambio(i) && i.valor !== null && contra(i)[1]) || i.nombre;
 
+/** Qué es la parte y qué es el total. «20 de 26 cortes en curso» se leía como 20 en curso, y en curso están los 26. */
+const PARTE = { 'agua-imprevistos': ['imprevisto', 'imprevistos', 'en curso'], vias: ['cerrado', 'cerrados', 'afectados'] };
+function deParte(i) {
+  const [uno, varios, total] = PARTE[i.familia] || [];
+  return total && i.denominador ? `${fmtNumber(i.valor)} ${i.valor === 1 ? uno : varios} de ${fmtNumber(i.denominador)} ${total}` : '';
+}
+
 /** «6 de 24 estaciones», «1 180 m³/s» o «38 % más que…»; vacío si no hay número o el número es el propio nivel. */
 export function cifra(i) {
   if (i.valor === null || i.unidad === 'nivel') return '';
   if (esCambio(i)) { const [, , al, con] = contra(i); return frenteA(i.valor, con && `${al ? 'el ' : ''}${con}`); }
-  return i.denominador === null ? conUnidad(i.valor, i.unidad) : `${fmtNumber(i.valor, 1)} de ${conUnidad(i.denominador, i.unidad)}`;
+  return deParte(i) || (i.denominador === null ? conUnidad(i.valor, i.unidad) : `${fmtNumber(i.valor, 1)} de ${conUnidad(i.denominador, i.unidad)}`);
 }
 
 // --- Contra lo de antes --------------------------------------------------------------------------------------------

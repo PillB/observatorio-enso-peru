@@ -290,12 +290,15 @@ def test_los_tres_documentos_se_contrastan_en_la_pantalla(tablero_b, externo_con
 def test_lo_que_viene_llega_con_su_corrida_su_ventana_y_su_capacidad(tablero_b):
     page = tablero_b
     page.click("a[href='#/viene']")
-    page.wait_for_selector("[data-pantalla='2']:not([hidden]) .tb-lluvia")
-    fila = page.locator("[data-pantalla='2'] .tb-lluvia tbody tr").first
+    page.wait_for_selector("[data-pantalla='2']:not([hidden]) .tb-mapa-pie")
+    assert "corrida: ayer 19:00" in page.locator("[data-pantalla='2'] .tb-mapa-pie").inner_text()
+    page.locator("[data-tabla]").click()
+    fila = page.locator("#detalle .tb-lluvia tbody tr").first
     assert fila.locator("th").inner_text() == "Piura"
     manana = fila.locator("td.tb-prob").nth(1)
     assert manana.locator("b").inner_text() == "74 %" and "27 %" in manana.locator("small").inner_text()
     assert manana.get_attribute("title").endswith("del vie 25 a las 07:00 al día siguiente a las 07:00")
-    assert "corrida: ayer 19:00" in page.locator("[data-pantalla='2'] .tb-pie").first.inner_text()
+    page.locator("#detalle [data-cerrar]").click()
+    page.locator("[data-zonas]").click()
     zona = page.locator(".tb-zonas tbody tr", has=page.locator("[data-zona='20']")).inner_text()
     assert "de 709 centros de salud" in zona and "1 de 2 agencias" in zona

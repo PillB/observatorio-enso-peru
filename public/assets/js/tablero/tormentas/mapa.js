@@ -36,7 +36,7 @@ export function mueve([x, y, w, h], [alEste, alSur], base) {
 const esquinas = (base, m) => [proyecta(base, m.norte, m.oeste), proyecta(base, m.norte - m.filas * m.paso, m.oeste + m.columnas * m.paso)];
 
 /** La malla como imagen, puesta en su lugar del mapa. */
-function capa(doc, base, malla, celdas, bandas) {
+export function capa(doc, base, malla, celdas, bandas) {
   const lienzo = Object.assign(doc.createElement('canvas'), { width: malla.columnas, height: malla.filas });
   lienzo.getContext('2d').putImageData(new ImageData(pinta(celdas, bandas), malla.columnas, malla.filas), 0, 0);
   const [[x0, y0], [x1, y1]] = esquinas(base, malla);
@@ -99,7 +99,7 @@ export function mapa(doc, base, { hora, lluvia, celdas, ventanas, tormentas }, v
 }
 
 const SIN = 'Sin dato: ahí no se sabe';
-const muestra = (color, texto) => html`<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="2" fill="${color}"/></svg>${texto}</li>`;
+export const muestra = (color, texto) => html`<li><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="2" fill="${color}"/></svg>${texto}</li>`;
 
 /** `hueco`: si lo que se muestra trae celdas sin dato, que no son celdas sin lluvia. */
 export function leyenda(k, clases, hueco, umbral) {

@@ -129,3 +129,45 @@ test('el punto va en su distrito; dos tramos del mismo distrito comparten uno, c
 test('sin ninguna vía interrumpida, Transporte va en «Además», no en «En riesgo»', () => {
   assert.equal(fila([total(0, 124)]).grupo, 'calma');
 });
+
+// --- Las carreteras hacia las agencias, en «Frente interno» --------------------------------------------------------------
+
+const { adentro } = await import(new URL('../../../public/assets/js/tablero/modelo1.js', import.meta.url));
+const { cierresPorDepto } = await import(new URL('../../../public/assets/js/tablero/vias.js', import.meta.url));
+const { agencias: tablaDe } = await import(new URL('../../../public/assets/js/tablero/modelo3.js', import.meta.url));
+const { readFileSync: leeEj } = await import('node:fs');
+const EJ = (n) => JSON.parse(leeEj(new URL(`../../../docs/tablero/contrato/ejemplos/${n}.json`, import.meta.url), 'utf8'));
+const sedeEn = (departamento, cierres, clase = 'agencia') => ({ departamento, cierres, clase });
+const lineaDe = (tabla) => { const { interno } = { interno: EJ('interno') }; return adentro(interno, Date.parse(interno.generadoEn), tabla).find((b) => b.id === 'entorno').vias; };
+const cierre = (codigo, k, a, b, estado = 'vigente') => ({ id: `tramo:${k}`, familia: 'tramo', estado, valor: null, ambito: { codigo }, nombre: `PE-3N, km ${a}+000 a ${b}+000, cerrada por huaico. Tramo: A - B` });
+const pais = (valor, estado = 'vigente') => ({ id: 'vias:PE', familia: 'vias', estado, valor, ambito: { codigo: 'PE' } });
+
+test('las vías cerradas se dicen por departamento con agencias: Piura y La Libertad primero, y las demás solo si tienen', () => {
+  assert.equal(lineaDe([sedeEn('Arequipa', 3), sedeEn('Lima', 0), sedeEn('La Libertad', 0), sedeEn('Piura', 1), sedeEn('Piura', 1), sedeEn('Loreto', 9, 'oficina')]),
+    'Vías nacionales cerradas (MTC): Piura 1, La Libertad 0, Arequipa 3');
+  assert.equal(lineaDe([sedeEn('Lima', 0), sedeEn('Ica', 0)]), 'Vías nacionales cerradas (MTC): ninguna donde hay agencias');
+  assert.equal(lineaDe([sedeEn('Piura', null)]), 'Vías nacionales cerradas: sin dato', 'sin reporte no se dice cero');
+  assert.equal(lineaDe([]), '');
+});
+
+test('tres cierres sin kilómetro en la misma vía pueden ser uno: no son tres lugares', () => {
+  const sin = (id) => ({ ...cierre(id, 1, 1, 9), nombre: 'PE-1N, sin kilómetro en el reporte, cerrada por huaico' });
+  assert.equal(cierresPorDepto([pais(3), sin('200101'), sin('200102'), sin('200103')])('20'), 1);
+  const otra = { ...sin('200103'), nombre: 'PE-08, sin kilómetro en el reporte, cerrada por huaico' };
+  assert.equal(cierresPorDepto([pais(3), sin('200101'), sin('200102'), otra])('20'), 2, 'dos vías sí son dos lugares');
+});
+
+test('los cierres de un departamento se cuentan por lugar, y sin toda la lista no hay cifra', () => {
+  const son = [cierre('200101', 1, 1, 9), cierre('200102', 2, 3, 4), cierre('200103', 3, 20, 21)];
+  const de = cierresPorDepto([pais(3), ...son]);
+  assert.deepEqual([de('20'), de('13')], [2, 0]);
+  assert.equal(cierresPorDepto([pais(5), ...son])('20'), null, 'faltan dos de la lista');
+  assert.equal(cierresPorDepto([pais(3, 'atrasado'), ...son])('20'), null);
+  assert.equal(cierresPorDepto(son)('13'), null);
+});
+
+test('la tabla de agencias dice aparte lo que vio quien está ahí y lo que el MTC dice del departamento', () => {
+  const docs = { externo: EJ('externo'), interno: EJ('interno'), prospectiva: null }, ahora = Date.parse(docs.interno.generadoEn);
+  docs.externo.indicadores = docs.externo.indicadores.filter((i) => !/^(vias|tramo):/.test(i.id));
+  assert.ok(tablaDe(docs, ahora).every((x) => x.cierres === null));
+});
