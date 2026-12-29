@@ -27,6 +27,8 @@ Las dos pantallas decían de más, y al recortarlas se habían ido datos que hac
 | T383 | Un cierre sin kilómetro no suma lugares: la cuenta pasa a «al menos» | Contar cada registro, como antes | Puede quedar corta, y por eso un titular menos |
 | T384 | En la sala, cada proyección lleva quién y hasta cuándo, los cuatro números sanitarios se ven, y la semana y el año van una vez por tema | La fecha en cada número, que se pasaba 32 px | El crecimiento y lo acumulado no salen en la sala |
 | T385 | Tocar la luz la explica y no cambia el mapa; con el teclado la explica el foco de su número | Un botón aparte, que duplicaba las paradas del teclado | Tocar justo la luz no elige el número |
+| T400 | En la tarjeta el cambio va con signo («+39 % en 2 sem al 12 dic») y un solo «al menos» cubre fallecidos, damnificados y afectados; el total de estaciones va sin su palabra | Bajar la letra | «subió», «bajó» y «estaciones» quedan en la ventana. De madrugada, con «ayer» en cada hora, la portátil se pasaba 19 px |
+| T401 | Si lo primero que trae un modelo es del quinto día, el mapa muestra ese día con su fecha y la tarjeta dice desde cuándo hay dato | «No llegó este pronóstico», que era falso | El mapa y la tarjeta miran días distintos, y los dos lo dicen |
 
 ## Causa raíz
 

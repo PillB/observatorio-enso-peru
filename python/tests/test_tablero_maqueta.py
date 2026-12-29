@@ -147,20 +147,27 @@ def test_la_luz_del_equipo_se_explica_con_el_teclado_y_al_tocarla_sin_cambiar_el
 
 
 def _con_rojos_adentro(dia: dict) -> dict:
-    """Lo que pasó el 28 de diciembre: camas llenas en varios departamentos, sin que nadie tuviera esos números a la vista."""
+    """Lo que pasó la madrugada del 29 de diciembre: fallecidos por los dos peligros, camas llenas en varios departamentos, sin que nadie tuviera esos números a la vista."""
     dia = copy.deepcopy(dia)
     molde = next(i for i in dia["externo"]["indicadores"] if i["id"] == "dengue-se:PE")
     def cama(que, codigo, libres):
         nivel = "nacional" if codigo == "PE" else "departamento"
         return molde | {"id": f"{que}:{codigo}", "dimension": "salud", "ambito": {"nivel": nivel, "codigo": codigo, "nombre": codigo}, "valor": libres, "denominador": 100, "serie": None}
     dia["externo"]["indicadores"] += [cama(que, codigo, libres) for que in ("camas-disponibles", "camas-uci-disponibles", "camas-uviclin-libres") for codigo, libres in (("PE", 60), ("20", 0), ("24", 0))]
+    ayer = "2027-01-03T23:21:00Z"  # de madrugada todo dice «ayer», y cada renglón es más largo
+    for que, cuantos in (("fallecidos", 90), ("desaparecidos", 44), ("damnificados", 494), ("afectados", 7361)):
+        for peligro in ("lluvias", "huaicos"):
+            dia["externo"]["indicadores"].append(cama(f"{que}-{peligro}", "PE", cuantos) | {"dimension": "impacto", "denominador": None, "nombre": f"Al menos: {que}, en reportes del COEN desde el 24/12"})
+    for i in dia["externo"]["indicadores"]:
+        if i["dimension"] in {"impacto", "agua"} or i["id"].startswith("camas-"):
+            i["datosHasta"] = ayer
     return dia
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("ancho, alto, sala", TAMANOS)
+@pytest.mark.parametrize("ancho, alto, sala", [*TAMANOS, (1280, 600, False)])
 def test_los_rojos_que_nadie_puso_a_la_vista_se_nombran_y_la_pantalla_entra(abre, dia_con_modelos, ancho, alto, sala):  # noqa: F811
-    page, _ = abre(_con_rojos_adentro(dia_con_modelos), ancho=ancho, alto=alto)
+    page, _ = abre(_con_semanas(_con_rojos_adentro(dia_con_modelos)), ancho=ancho, alto=alto)
     if sala:
         _en_sala(page)
     sanitario = page.locator(".tb-tema:has([data-tema='sanitario'])").inner_text()

@@ -96,16 +96,23 @@ const rotulo = (dia, hoy) => (dia === hoy ? 'Hoy' : diaSemana(dia));
 /** Los botones de día. Con un solo día no hay qué elegir. */
 function botones(dias, semana, hoy) {
   if (dias.length < 2) return [];
-  const hasta = dias.findLast((d) => d <= sumaDias(hoy, CERCA)) || dias[0];
-  return [[JUNTOS, `Hasta el ${diaSemana(hasta)}`], ...dias.map((d) => [d, rotulo(d, hoy)]), ...(semana ? [[SEMANA, 'Días 8 a 14']] : [])];
+  const hasta = dias.findLast((d) => enPlazo(d, JUNTOS, hoy));
+  return [...(hasta ? [[JUNTOS, `Hasta el ${diaSemana(hasta)}`]] : []), ...dias.map((d) => [d, rotulo(d, hoy)]), ...(semana ? [[SEMANA, 'Días 8 a 14']] : [])];
 }
 const plazoDengue = ({ dengue }) => (dengue ? `Del ${fechaCorta(dengue.periodo.desde)} al ${fechaCorta(dengue.periodo.hasta)}` : '');
-/** Una capa en un plazo. Si se pide un día que esa capa no trae, da los días cercanos: cambiar de capa no puede dejar el mapa vacío. */
+/** El día que se muestra y, si de los cercanos no llegó ninguno, el primero que sí. */
+function queDia(pedido, dias, semana, hoy) {
+  const lejano = dias.length && !dias.some((d) => enPlazo(d, JUNTOS, hoy)) ? dias[0] : '', vale = dias.includes(pedido) || (pedido === SEMANA && semana);
+  return { lejano, vale: vale ? pedido : lejano || JUNTOS };
+}
+const plazoDe = (id, leido, dias) => (id === 'dengue-viene' ? plazoDengue(leido) : dias.length === 1 ? `Solo ${elDia(dias[0], leido.hoy)}` : '');
+/** Una capa en un plazo. Si se pide un día que esa capa no trae, da los días cercanos: cambiar de capa no puede dejar el mapa vacío. Si lo
+ * primero que trae ya es del quinto día en adelante, muestra ese día y lo dice (``lejano``): no es que el pronóstico no llegó. */
 export function capaPrevista(id, pedido, leido) {
   const { hoy, doc, ahora } = leido, capa = PREVISTAS[id], dias = diasDe(id, leido), semana = id === 'lluvia-viene' && leido.tabla.some((z) => z.semana);
-  const vale = dias.includes(pedido) || (pedido === SEMANA && semana) ? pedido : JUNTOS, deptos = LEE[id](leido, vale);
+  const { lejano, vale } = queDia(pedido, dias, semana, hoy), deptos = LEE[id](leido, vale);
   return { id, ...capa, deptos, finos: new Map(), corte: 'departamento', falta: !deptos.size, pedido: vale, cifras: capa.niveles !== 'oficial', tarde: tarde(doc, capa.fuente, ahora),
-    dias: botones(dias, semana, hoy), periodo: id === 'dengue-viene' ? plazoDengue(leido) : '' };
+    lejano: lejano && elDia(lejano, hoy), dias: botones(dias, semana, hoy), periodo: plazoDe(id, leido, dias) };
 }
 /** Los departamentos de una capa, del peor al menor, sin los que están en cero. */
 export const enOrdenDe = (capa) => [...capa.deptos].map(([codigo, v]) => ({ codigo, nombre: DEP_NAMES[codigo], ...v }))
@@ -114,6 +121,8 @@ export const enOrdenDe = (capa) => [...capa.deptos].map(([codigo, v]) => ({ codi
 // --- Los números de cada tema -------------------------------------------------------------------------------------------
 
 const falta = (id, que, capa = '') => ({ id, que, capa, grande: 's/d', hay: false, extra: 'No llegó su pronóstico' });
+/** De los días cercanos no llegó nada, pero de más adelante sí. */
+const sinCerca = (id, que, capa, leido) => { const { lejano } = capaPrevista(capa, JUNTOS, leido), nada = falta(id, que, capa); return lejano ? { ...nada, extra: `Solo llegó desde ${lejano}` } : nada; };
 const juntos = (...partes) => partes.filter(Boolean).join(' · ');
 
 /** Quién lo proyecta y para cuándo, en un renglón: es lo que la sala muestra debajo de cada número. */
@@ -122,10 +131,11 @@ const deLejos = (capa, cuando, tarde = '') => [`Proy. ${QUIEN[capa]}`, cuando.re
 const REPARO = [[/^modelo atrasado.*/, 'atrasado'], [/^faltan días.*/, 'faltan días'], [/^modelo /, '']];
 const enCorto = ({ periodo: p }) => `${fechaCorta(p.desde)}–${fechaCorta(p.hasta)}`;
 
-function ciudades({ tabla, hoy, doc, ahora }) {
+function ciudades(leido) {
+  const { tabla, hoy, doc, ahora } = leido;
   const id = 'ciudades-lluvia', que = 'ciudades con lluvia fuerte probable', capa = 'lluvia-viene';
   const con = tabla.map((z) => ({ nombre: z.nombre, c: mayor(z.dias.slice(0, CERCA + 1).filter((x) => x && x.fuerte !== null), (x) => x.fuerte) })).filter((x) => x.c);
-  if (!con.length) return falta(id, que, capa);
+  if (!con.length) return sinCerca(id, que, capa, leido);
   const plazo = cubre(tabla.flatMap((z) => z.dias.filter((x) => x && x.fuerte !== null).map((x) => x.x.dia)), hoy);
   const alta = mayor(con, (x) => x.c.fuerte), n = con.filter((x) => x.c.fuerte >= PROBABLE).length;
   return { id, que, capa, hay: true, grande: fmtNumber(n), sala: deLejos(capa, plazo, tarde(doc, 'ecmwf-ens', ahora)), extra: juntos(`de ${fmtNumber(con.length)}, ${plazo}; la más alta, ${alta.nombre}: ${porciento(alta.c.fuerte)} ${elDia(alta.c.x.dia, hoy)}`, tarde(doc, 'ecmwf-ens', ahora)) };
@@ -134,7 +144,7 @@ const hastaEl = (hoy) => `hasta el ${diaSemana(sumaDias(hoy, CERCA))}`;
 
 function departamentos(leido, id, capa, que, desde) {
   const c = capaPrevista(capa, JUNTOS, leido), todos = [...c.deptos.values()], son = todos.filter((v) => v.rango >= desde).length, rojos = todos.filter((v) => v.rango === 3).length;
-  if (c.falta) return falta(id, que, capa);
+  if (c.falta || c.lejano) return sinCerca(id, que, capa, leido);
   const plazo = cubre(leido.niveles[capa].map((x) => x.dia), leido.hoy);
   return { id, que, capa, hay: true, grande: fmtNumber(son), rango: rojos ? 3 : son ? desde : 0, sala: deLejos(capa, plazo, c.tarde), extra: juntos(`de ${fmtNumber(todos.length)}, ${plazo}${desde < 3 && rojos ? `; ${fmtNumber(rojos)} en rojo` : ''}`, c.tarde) };
 }
@@ -146,14 +156,23 @@ export function cubre(dias, hoy) {
   if (son.length === 1) return `solo ${elDia(ultimo, hoy)}`;
   return son[0] === hoy && ultimo === sumaDias(hoy, son.length - 1) ? `hasta ${elDia(ultimo, hoy)}` : `con ${son.length} de los ${CERCA + 1} días ${hastaEl(hoy)}`;
 }
-/** Lo que queda junto a ríos en rojo, el día en que más queda. Se suma por día y no entre días: es la misma posta. El modelo de ríos solo lista lo que
- * está expuesto: si llegaron sus niveles y no hay lista, son cero. */
-function expuesto({ doc, hoy, ahora, niveles }, id, cual, que) {
-  const suyos = (doc?.expuestos || []).filter((x) => x.que === cual && x.dia >= hoy && enPlazo(x.dia, JUNTOS, hoy)), dias = new Map(), capa = 'rios-viene';
-  const plazo = cubre([...suyos, ...niveles['rios-viene']].map((x) => x.dia), hoy);
-  if (!plazo) return falta(id, que, capa);
+/** [día, cuánto] del día en que más queda junto a un río en rojo; ``[null, 0]`` si ninguno. */
+function peorDia(suyos) {
+  const dias = new Map();
   for (const e of suyos.filter((x) => x.nivelMinimo === 3)) dias.set(e.dia, (dias.get(e.dia) || 0) + e.cantidad);
-  const [dia, cuantos] = mayor([...dias], ([, v]) => v) || [null, 0];
+  return mayor([...dias], ([, v]) => v) || [null, 0];
+}
+const rojoCerca = ({ niveles, hoy }) => niveles['rios-viene'].some((x) => x.rango === 3 && enPlazo(x.dia, JUNTOS, hoy));
+/** Lo que queda junto a ríos en rojo, el día en que más queda. Se suma por día y no entre días: es la misma posta. El modelo de ríos solo lista lo que
+ * está expuesto: lo que no figura es cero, salvo que no haya llegado nada expuesto y
+ * algún río cercano esté en rojo: ahí la lista es la que falta. */
+function expuesto(leido, id, cual, que) {
+  const { doc, hoy, ahora, niveles } = leido;
+  const lista = (doc?.expuestos || []).filter((x) => x.dia >= hoy && enPlazo(x.dia, JUNTOS, hoy)), suyos = lista.filter((x) => x.que === cual), capa = 'rios-viene';
+  const plazo = cubre([...suyos, ...niveles['rios-viene']].map((x) => x.dia), hoy);
+  if (!plazo) return sinCerca(id, que, capa, leido);
+  if (!lista.length && rojoCerca(leido)) return { ...falta(id, que, capa), extra: 'No llegó la lista de lo expuesto' };
+  const [dia, cuantos] = peorDia(suyos);
   return { id, que, capa, hay: true, grande: fmtNumber(Math.round(cuantos)), sala: deLejos(capa, dia ? elDia(dia, hoy) : plazo, tarde(doc, 'senamhi-sonics', ahora)), extra: juntos(dia ? `${elDia(dia, hoy)}, el peor día` : plazo, tarde(doc, 'senamhi-sonics', ahora)) };
 }
 

@@ -502,15 +502,29 @@ const reporte = (familia, codigo, valor) => ind(familia, codigo, 'impacto', { va
 test('las víctimas salen con «al menos», desde cuándo y dónde; el distrito no se suma otra vez en su departamento', () => {
   const con = filas(reporte('fallecidos-huaicos', 'PE', 90), reporte('desaparecidos-huaicos', 'PE', 44), reporte('fallecidos-huaicos', '21', 64), reporte('fallecidos-huaicos', '210309', 64), reporte('desaparecidos-huaicos', '210309', 44), reporte('fallecidos-huaicos', '09', 26), reporte('fallecidos-lluvias', 'PE', 3));
   const de = (t) => cincoTemas(con).find((x) => x.id === t).numeros.filter((x) => x.id.startsWith('victimas')).map((x) => [x.grande, x.que, x.extra]);
-  assert.deepEqual([de('huaicos'), de('inundacion'), de('servicios')], [[['90', 'fallecidos, al menos', 'y al menos 44 desaparecidos; COEN, desde el 24/12']], [['3', 'fallecidos, al menos', 'COEN, desde el 24/12']], []]);
+  assert.deepEqual([de('huaicos'), de('inundacion'), de('servicios')], [[['90', 'fallecidos, al menos', '44 desaparecidos, al menos; COEN, desde el 24/12']], [['3', 'fallecidos, al menos', 'COEN, desde el 24/12']], []]);
   assert.deepEqual(dondeDe({ id: 'victimas-huaicos' }, con).lugares.map((x) => [x.codigo, x.valor, x.que]), [['210309', 64, '64 fallecidos; 44 desaparecidos'], ['09', 26, '26 fallecidos']]);
 });
 
 test('si el reporte se atrasa, siguen todas sus cifras; una de otro reporte no se mezcla', () => {
   const viejas = [reporte('fallecidos-huaicos', 'PE', 90), reporte('desaparecidos-huaicos', 'PE', 44), reporte('afectados-huaicos', 'PE', 900)].map((i) => ({ ...i, estado: 'atrasado' }));
   const extra = (...l) => tema('huaicos', ...l).numeros.find((x) => x.id === 'victimas-huaicos').extra;
-  assert.equal(extra(...viejas), 'y al menos 44 desaparecidos, 900 afectados; COEN, desde el 24/12');
-  assert.equal(extra(...viejas.slice(0, 2), { ...viejas[2], datosHasta: '2027-01-02T12:00:00Z' }), 'y al menos 44 desaparecidos; COEN, desde el 24/12');
+  assert.equal(extra(...viejas), '44 desaparecidos, 900 afectados, al menos; COEN, desde el 24/12');
+  assert.equal(extra(...viejas.slice(0, 2), { ...viejas[2], datosHasta: '2027-01-02T12:00:00Z' }), '44 desaparecidos, al menos; COEN, desde el 24/12');
+});
+
+test('si no llegó la lista de tramos, los dañados por huaico no son cero: s/d, o «al menos» si llegó una parte', () => {
+  const pais = ind('vias', 'PE', 'transporte', { valor: 2, denominador: 9 }), tramo = (codigo) => ind('tramo', codigo, 'transporte', { rango: 3, valor: 1, nombre: 'PE-3N, km 1+000, cerrada por huaico' });
+  const x = (...l) => tema('huaicos', ...l).numeros.find((y) => y.id === 'huaicos-vias');
+  assert.deepEqual([x(pais).grande, x(pais).extra], ['s/d', 'No llegó la lista de tramos']);
+  assert.deepEqual([x(pais, tramo('200101')).grande, x(pais, tramo('200101')).que], ['1', 'tramos dañados por huaico, al menos']);
+  assert.deepEqual([x(pais, tramo('200101'), tramo('200102')).grande, x(pais, tramo('200101'), tramo('200102')).que], ['2', 'tramos dañados por huaico']);
+  assert.equal(x(ind('vias', 'PE', 'transporte', { valor: 0, denominador: 0 })).grande, '0', 'sin ningún cierre ni restricción, cero sí es cero');
+});
+
+test('una sola persona fallecida va en singular', () => {
+  const [x] = tema('huaicos', reporte('fallecidos-huaicos', 'PE', 1)).numeros.filter((y) => y.victimas);
+  assert.deepEqual([x.grande, x.que, x.lejos], ['1', 'fallecido, al menos', 'fallecido, al menos']);
 });
 
 test('sin reporte de víctimas no hay renglón, ni un cero', () => {
