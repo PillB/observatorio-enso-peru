@@ -120,14 +120,18 @@ def _json(cuerpo: bytes, que: str) -> dict:
     return datos if isinstance(datos, dict) else {}
 
 
+#: Lo que ve la persona. Qué paso falló va en ``tecnico``, al registro.
+NO_LLEGO = "no llegó la última edición"
+
+
 def _copia(ctx: Contexto) -> dict:
     """La entrada de los totales en el índice del recolector: ``file``, ``sha256`` y cuándo se bajó."""
     indice = _json(ctx.pedir("peru-indice", f"{RAMA}index.json"), "el índice del equipo en el Perú")
     suya = next((e for e in campo(indice, "entries") if e.get("url") == sinadef.TOTALES), None)
     if suya is None:
-        raise FuenteCaida("el equipo en el Perú todavía no cuenta las muertes: falta actualizar su programa")
+        raise FuenteCaida(NO_LLEGO, "el recolector del Perú todavía no cuenta las muertes: falta actualizar su programa")
     if not suya.get("file"):
-        raise FuenteCaida("el equipo en el Perú no pudo traer o contar el archivo del Minsa", sinadef.motivo(suya))
+        raise FuenteCaida(NO_LLEGO, f"el recolector del Perú no pudo traer o contar el archivo del Minsa: {sinadef.motivo(suya)}")
     return suya
 
 
