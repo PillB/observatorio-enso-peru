@@ -24,12 +24,17 @@ PYTHON = Path(__file__).resolve().parents[1]
 
 # --- Lo que se rompió y nadie vio -----------------------------------------------------------------------------------
 
+def _suyos(arbol: ast.Module) -> dict[str, str]:
+    """Lo importado de este repositorio con ``from … import …``: cómo se llama en el archivo y de dónde viene."""
+    de_aca = [n for n in arbol.body if isinstance(n, ast.ImportFrom) and str(n.module).split(".")[0] in ("enso", "tools")]
+    return {a.asname or a.name: f"{n.module}.{a.name}" for n in de_aca for a in n.names}
+
+
 def _lo_que_piden(ruta: Path) -> list[tuple[str, str, int]]:
-    """Cada ``modulo.nombre`` de un archivo cuyo ``modulo`` es de este repositorio y se importó con ``from … import modulo``."""
+    """Cada ``modulo.nombre`` de un archivo cuyo ``modulo`` es de este repositorio."""
     arbol = ast.parse(ruta.read_text(encoding="utf-8"))
-    suyos = {a.asname or a.name: f"{n.module}.{a.name}" for n in arbol.body if isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[0] in ("enso", "tools")
-             for a in n.names}
-    return [(suyos[n.value.id], n.attr, n.lineno) for n in ast.walk(arbol) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in suyos]
+    suyos, usos = _suyos(arbol), [n for n in ast.walk(arbol) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)]
+    return [(suyos[n.value.id], n.attr, n.lineno) for n in usos if n.value.id in suyos]
 
 
 @pytest.mark.parametrize("ruta", sorted((PYTHON / "tools").glob("tormentas_*.py")), ids=lambda r: r.stem)
@@ -73,17 +78,25 @@ def test_la_hora_del_ideam_es_la_de_colombia():
     assert rivales.lee_pluvios([fila, lejos, malo], desde) == {"a": [1.2, -77.3, {"10": 2.5}]}
 
 
-def test_la_hora_mas_lluviosa_no_mira_fuera_de_la_ventana_ni_inventa_lo_que_falta():
-    seco = {str(m): 0.0 for m in range(0, 600, 10)}
-    # Seis lecturas de 1 mm, de 100 a 150: dentro de (90, 150] caben las seis; de (110, 210] solo 120 a 150.
-    llueve = seco | {str(m): 1.0 for m in range(100, 151, 10)}
-    assert rivales.maxima_en_una_hora(llueve, 90, 150) == 6.0
-    assert rivales.maxima_en_una_hora(llueve, 110, 210) == 4.0
-    # 5 mm repartidos en 70 minutos no son 5 mm en una hora.
-    assert rivales.maxima_en_una_hora(seco | {"100": 2.5, "160": 2.5}, 90, 210) == 2.5
-    una = {k: v for k, v in llueve.items() if k != "100"}
-    assert rivales.maxima_en_una_hora(una, 90, 150) == 5.0
-    assert rivales.maxima_en_una_hora({k: v for k, v in una.items() if k != "110"}, 90, 150) is None  # faltan 2 de 6
+SECO = {str(m): 0.0 for m in range(0, 600, 10)}
+#: Seis lecturas de 1 mm, de los minutos 100 a 150.
+LLUEVE = SECO | {str(m): 1.0 for m in range(100, 151, 10)}
+
+
+@pytest.mark.parametrize("lecturas, desde, hasta, mm", [
+    (LLUEVE, 90, 150, 6.0),   # caben las seis
+    (LLUEVE, 110, 210, 4.0),  # solo de 120 a 150
+    (SECO | {"100": 2.5, "160": 2.5}, 90, 210, 2.5),  # 5 mm repartidos en 70 minutos no son 5 mm en una hora
+])
+def test_la_hora_mas_lluviosa_no_mira_fuera_de_la_ventana(lecturas, desde, hasta, mm):
+    assert rivales.maxima_en_una_hora(lecturas, desde, hasta) == mm
+
+
+def test_si_faltan_mas_de_dos_de_cada_diez_lecturas_no_se_sabe():
+    def sin(*minutos):
+        return {k: v for k, v in LLUEVE.items() if k not in minutos}
+    assert rivales.maxima_en_una_hora(sin("100"), 90, 150) == 5.0
+    assert rivales.maxima_en_una_hora(sin("100", "110"), 90, 150) is None  # faltan 2 de 6
 
 
 # --- Puntajes -------------------------------------------------------------------------------------------------------
