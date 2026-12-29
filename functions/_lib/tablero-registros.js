@@ -10,6 +10,7 @@ import {
 import { aRegistro, esDemo, hechosDeVerdad, horaValida, leerVigentes, parteDe, tablaDe } from './tablero-base.js';
 import { leerConfig } from './tablero-config.js';
 import { calcularFaltantes } from './tablero-documento.js';
+import { loQueVe, loVe, sinReservado } from './tablero-hechos.js';
 import { puede } from './tablero-permisos.js';
 import { epoch, fail, json, nowIso } from './sesion.js';
 
@@ -60,6 +61,22 @@ function fallasDeLugar(tipo, r, ctx) {
   return fallas;
 }
 
+const palabras = (s) => String(s ?? '').match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu) || [];
+const NOMBRA_SEDE = /^(agencias?|sedes?|cajeros?|almac[eé]n(es)?|oficinas?)$/i;
+/** ¿Alguna palabra es el código de una sede? Un código de solo letras o solo cifras («PIURA», «120») cuenta si antes dice «agencia» o algo así. */
+function nombraSede(texto, sedes) {
+  const todas = palabras(texto).filter((p) => !/^(n|no|nro|c[oó]digo)$/i.test(p));
+  const esCodigo = (p, i) => sedes.has(p.toUpperCase()) && (/\d/.test(p) && /[\p{L}-]/u.test(p) || NOMBRA_SEDE.test(todas[i - 1] ?? ''));
+  return todas.some(esCodigo);
+}
+
+/** Un hecho externo lo lee quien no ve lo interno. No se dice cuál es el código: quien lo escribe quizá tampoco lo ve. */
+function fallasDeInterno(tipo, r, { sedes }) {
+  if (tipo !== 'registro_externo') return [];
+  const textos = [['hecho', r.hecho], ['detalle', r.detalle], ['fuente', r.fuente], ['unidad', r.unidad], ['ambito.nombre', r.ambito.nombre]];
+  return textos.filter(([, s]) => nombraSede(s, sedes)).map(([campo]) => falla(campo, 'Parece nombrar una agencia por su código. Quítelo: aquí no van datos internos.'));
+}
+
 /** Un corte unos minutos adelantado se guarda con la hora del servidor; más adelantado es un error. */
 function ajustarCorte(r) {
   const ahora = nowIso();
@@ -71,9 +88,12 @@ function fallasDeFila(tipo, r, ctx) {
   if (!r || typeof r !== 'object' || Array.isArray(r)) return [falla('', 'Falta el registro.')];
   const estructura = fallasDeCampos(camposEditables(tipo), r);
   if (estructura.length) return estructura;
-  const fallas = [...reglasDeRegistro(tipo, r), ...fallasDeReferencia(tipo, r, ctx.sedes), ...fallasDeLugar(tipo, r, ctx)];
+  const fallas = [...reglasDeRegistro(tipo, r), ...fallasDeReferencia(tipo, r, ctx.sedes), ...fallasDeLugar(tipo, r, ctx), ...fallasDeInterno(tipo, r, ctx)];
   return r.corte > nowIso() ? [...fallas, falla('corte', 'La hora del dato no puede ser futura.')] : fallas;
 }
+
+/** ¿Lo manda una página de antes de los campos nuevos? */
+const sinCamposNuevos = (tipo, r) => tipo === 'registro_externo' && r.situacion === undefined;
 
 /** Deja la fila lista para comparar y guardar, o con sus fallas. */
 function preparar(tipo, fila, ctx) {
@@ -85,7 +105,7 @@ function preparar(tipo, fila, ctx) {
   if (fallas.length) return { fallas };
   return {
     fallas, id: idDe(tipo, registro, fila.clave), corte: registro.corte, cuerpo: cuerpoDe(tipo, registro),
-    expectedRev: fila.expectedRev, revisado: fila.revisado === true, autor: ctx.autor,
+    expectedRev: fila.expectedRev, revisado: fila.revisado === true, autor: ctx.autor, anterior: sinCamposNuevos(tipo, fila.registro),
   };
 }
 
@@ -93,6 +113,13 @@ function preparar(tipo, fila, ctx) {
 
 const mismo = (f, v) => v.cuerpo === f.cuerpo && v.corte === f.corte && v.autor === f.autor;
 const vence = (tipo, ctx) => Object.hasOwn(ctx.maxHoras, tipo);
+
+/** Lo que impide escribir encima, sea cual sea la revisión: «oculta», esa cuenta no ve lo guardado; «anterior», borraría los campos que su página no conoce. */
+function encima(f, v, { session }) {
+  if (!v) return null;
+  if (!loVe(aRegistro(v), session)) return 'oculta';
+  return f.anterior && Object.hasOwn(JSON.parse(v.cuerpo), 'situacion') ? 'anterior' : null;
+}
 
 /** Qué pasa con una fila: «repetida» (ya se guardó), «conflicto», «igual» (nada que renovar), «revisar» o «nueva». */
 function clasificar(tipo, f, v, ctx) {
@@ -111,7 +138,8 @@ async function comparar(db, tipo, filas, ctx) {
   const vigentes = new Map((await leerVigentes(db, ctx.demo, tipo)).map((v) => [v.id, v]));
   return filas.map((f, i) => {
     const v = vigentes.get(f.id);
-    return { ...f, i, v, que: clasificar(tipo, f, v, ctx), rev: (v ? v.rev : 0) + 1, confirmaciones: confirmaciones(f, v) };
+    const que = clasificar(tipo, f, v, ctx);
+    return { ...f, i, v, que: (que !== 'repetida' && encima(f, v, ctx)) || que, rev: (v ? v.rev : 0) + 1, confirmaciones: confirmaciones(f, v) };
   });
 }
 
@@ -138,14 +166,16 @@ function sentencias(db, tipo, nuevas, ctx) {
 }
 
 const veredicto = (filas, que) => filas.filter((f) => f.que === que);
-const vigenteDe = (f) => (f.v ? aRegistro(f.v) : null);
+const vigenteDe = (f, session) => (f.v ? sinReservado(aRegistro(f.v), session) : null);
 
 /** Lo que impide guardar, o null si se puede seguir. */
-function impedimento(filas) {
+function impedimento(filas, session) {
+  if (veredicto(filas, 'oculta').length) return fail(409, 'Este hecho cambió y ahora solo lo ve quien tiene acceso a lo interno. No se guardó nada: vuelva sin guardar.');
+  if (veredicto(filas, 'anterior').length) return fail(409, 'Su página es de antes de un cambio del formulario y borraría datos que no muestra. No se guardó nada: copie lo que escribió, recargue la página y edítelo de nuevo.');
   const conflictos = veredicto(filas, 'conflicto');
   if (conflictos.length) {
     return json({ error: 'Otra persona guardó este dato mientras usted lo editaba. Compare las dos versiones y elija.',
-      conflictos: conflictos.map((f) => ({ fila: f.i, id: f.id, vigente: vigenteDe(f) })), vigente: vigenteDe(conflictos[0]) }, 409);
+      conflictos: conflictos.map((f) => ({ fila: f.i, id: f.id, vigente: vigenteDe(f, session) })), vigente: vigenteDe(conflictos[0], session) }, 409);
   }
   const revisar = veredicto(filas, 'revisar');
   if (!revisar.length) return null;
@@ -156,7 +186,7 @@ function impedimento(filas) {
 async function escribir(db, tipo, preparadas, ctx) {
   let filas = await comparar(db, tipo, preparadas, ctx);
   for (let intento = 0; ; intento += 1) {
-    const no = impedimento(filas);
+    const no = impedimento(filas, ctx.session);
     const nuevas = veredicto(filas, 'nueva');
     if (no || !nuevas.length) return { no, filas, nuevas };
     try {
@@ -170,7 +200,7 @@ async function escribir(db, tipo, preparadas, ctx) {
   }
 }
 
-const guardado = (tipo, f) => (f.que === 'nueva' ? { tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) } : vigenteDe(f));
+const guardado = (tipo, f, session) => (f.que === 'nueva' ? { tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) } : vigenteDe(f, session));
 
 async function contexto({ db, env, url, session, ip, consola, body }, tipo, filas) {
   const demo = esDemo(env);
@@ -182,7 +212,7 @@ async function contexto({ db, env, url, session, ip, consola, body }, tipo, fila
   const codigos = new Set(sedes.map((s) => s.id.slice('sede:'.length)));
   // Dos sedes nuevas pueden respaldarse entre sí: valen también las del mismo envío.
   if (tipo === 'sede') filas.forEach((f) => codigos.add(f?.registro?.sede));
-  return { demo: parteDe(env, tipo, body.demo === true), consola, ip, autor: session.username, sedes: codigos, maxHoras: conf.config.maxHoras, lugares, usadas: cuenta ? cuenta.count : 0 };
+  return { demo: parteDe(env, tipo, body.demo === true), consola, ip, session, autor: session.username, sedes: codigos, maxHoras: conf.config.maxHoras, lugares, usadas: cuenta ? cuenta.count : 0 };
 }
 
 let lugaresCache = null;
@@ -203,7 +233,10 @@ export const olvidarDistritos = () => { lugaresCache = null; };
 
 /** En demostración solo entra lo marcado como inventado; con datos reales, solo lo que no lo está. */
 function modoEquivocado(env, body) {
-  if (body.tipo === 'registro_externo' && hechosDeVerdad(env) && body.demo !== true) return null; // de una fuente pública: vale en los dos modos
+  if (body.tipo === 'registro_externo' && hechosDeVerdad(env)) {
+    if (body.demo === false) return null; // de una fuente pública: vale en los dos modos
+    if (body.demo !== true) return fail(409, 'Falta decir si el hecho es de verdad o un ejemplo: envíe «demo: false» o «demo: true». No se guardó nada.');
+  }
   const enDemo = Boolean(esDemo(env));
   if (enDemo && body.demo !== true) return fail(409, 'El tablero está en modo demostración: solo guarda datos inventados, marcados con «demo: true». Los datos reales esperan la aprobación de Seguridad de la Información.');
   if (!enDemo && body.demo) return fail(409, 'El tablero ya trabaja con datos reales: no acepta registros de demostración.');
@@ -244,14 +277,14 @@ export async function guardarRegistro(c) {
   const { expectedRev, registro, clave, revisado } = c.body;
   const { res, filas, nuevas } = await guardar(c, [{ expectedRev, registro, clave, revisado }]);
   if (res) return res;
-  return json({ registro: guardado(c.body.tipo, filas[0]), confirmaciones: nuevas.length ? filas[0].confirmaciones : filas[0].v.confirmaciones,
+  return json({ registro: guardado(c.body.tipo, filas[0], c.session), confirmaciones: nuevas.length ? filas[0].confirmaciones : filas[0].v.confirmaciones,
     ...(nuevas.length ? {} : { repetido: true }) }, nuevas.length ? 201 : 200);
 }
 
 export async function guardarLote(c) {
   const { res, filas, nuevas } = await guardar(c, c.body.filas);
   if (res) return res;
-  return json({ guardadas: nuevas.length, sinCambios: filas.length - nuevas.length, registros: filas.map((f) => guardado(c.body.tipo, f)) }, nuevas.length ? 201 : 200);
+  return json({ guardadas: nuevas.length, sinCambios: filas.length - nuevas.length, registros: filas.map((f) => guardado(c.body.tipo, f, c.session)) }, nuevas.length ? 201 : 200);
 }
 
 // --- Leer --------------------------------------------------------------------------------------------------------------
@@ -263,11 +296,11 @@ export async function listarRegistros({ db, env, url, session }) {
   const demo = esDemo(env), parte = parteDe(env, tipo, url.searchParams.get('demo') === '1');
   const [filas, sedes, { config }] = await Promise.all([leerVigentes(db, parte, tipo), leerVigentes(db, demo, 'sede'), leerConfig(db, demo)]);
   const maxHoras = config.maxHoras[tipo] ?? null;
-  const registros = filas.map(aRegistro);
+  const registros = loQueVe(filas.map(aRegistro), session), ids = new Set(registros.map((r) => r.id));
   const base = tipo === 'sede' ? registros : [...registros, ...sedes.map(aRegistro)];
   return json({
     tipo, demo: Boolean(parte), generadoEn: nowIso(), maxHoras, puedeEscribir: puede(session.roles, 'escribir', tipo), registros,
-    confirmaciones: Object.fromEntries(filas.map((f) => [f.id, f.confirmaciones])),
+    confirmaciones: Object.fromEntries(filas.filter((f) => ids.has(f.id)).map((f) => [f.id, f.confirmaciones])),
     faltantes: maxHoras === null ? [] : calcularFaltantes(base, { [tipo]: maxHoras }, Date.now()),
   });
 }
@@ -280,7 +313,8 @@ export async function verHistorial({ db, env, url, session }) {
   if (!puede(session.roles, 'escribir', tipo)) return sinPermiso();
   const { results } = await db.prepare(`SELECT tipo, id, rev, corte, autor, confirmaciones, cuerpo, guardado_en FROM ${tablaDe(tipo)}
     WHERE demo = ? AND id = ? ORDER BY rev DESC LIMIT 200`).bind(parteDe(env, tipo), id).all();
-  return json({ id, revisiones: results.map((f) => ({ ...aRegistro(f), confirmaciones: f.confirmaciones, guardadoEn: f.guardado_en })) });
+  const revisiones = results.map((f) => ({ ...aRegistro(f), confirmaciones: f.confirmaciones, guardadoEn: f.guardado_en }));
+  return json({ id, revisiones: loQueVe(revisiones, session) });
 }
 
 // --- CSV ---------------------------------------------------------------------------------------------------------------
@@ -319,7 +353,7 @@ export async function exportar({ db, env, url, session, ip, consola }) {
   const tipo = url.searchParams.get('tipo');
   if (!tipoValido(tipo)) return fail(400, 'Indique el tipo de registro.');
   if (!puede(session.roles, 'escribir', tipo)) return sinPermiso();
-  const registros = (await leerVigentes(db, parteDe(env, tipo), tipo)).map(aRegistro);
+  const registros = loQueVe((await leerVigentes(db, parteDe(env, tipo), tipo)).map(aRegistro), session);
   await consola.auditStmt(db, session.username, 'exportar', ip, null, { tipo, filas: registros.length }).run();
   const vacio = json({});
   return new Response(aCsv(tipo, registros), {

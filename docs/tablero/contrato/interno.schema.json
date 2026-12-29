@@ -39,7 +39,8 @@
     },
     "nombre": {
      "type": "string",
-     "minLength": 1
+     "minLength": 1,
+     "maxLength": 120
     }
    }
   },
@@ -936,7 +937,8 @@
      "anyOf": [
       {
        "type": "string",
-       "minLength": 1
+       "minLength": 1,
+       "maxLength": 40
       },
       {
        "type": "null"
@@ -958,7 +960,8 @@
     },
     "fuente": {
      "type": "string",
-     "minLength": 1
+     "minLength": 1,
+     "maxLength": 200
     },
     "enlace": {
      "anyOf": [

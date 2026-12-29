@@ -127,11 +127,12 @@ Lo que dijo una fuente pública y el tablero no lee solo, o los detalles que le 
 
 | Campo | Regla |
 |---|---|
+| `fuenteClase` | `campo`, lo que vio el equipo, puede ser interno: solo lo ve quien ve lo interno y quien lo escribió, en las pantallas y en la consola |
 | `fuente`, `vigenteHasta` | Siempre. Un hecho sin fuente no entra, y ninguno queda para siempre |
 | `ambito` | El lugar se busca por su nombre y la consola pone el código. El servidor rechaza un código que el INEI no tiene |
 | `confirmacion` | `confirmado` o `por_confirmar`. Lo que está por confirmar se ve, pero no sube el color de un tema: por eso no admite `rango` |
 | `valor` y `unidad` | Un conteo. Va con su unidad y **nunca se suma** a una cifra oficial |
-| `danos` | Siete cifras, con las definiciones del [EDAN Perú](https://faolex.fao.org/docs/pdf/per182784anx.pdf): vacío es «no se sabe» y 0, que no hubo |
+| `danos` | Solo con fuente `institucion` o `medio`. Siete cifras, con las definiciones del [EDAN Perú](https://faolex.fao.org/docs/pdf/per182784anx.pdf): vacío es «no se sabe» y 0, que no hubo |
 | `detalle` | Lo leen las pantallas. La `nota`, no: queda en la consola |
 | `situacion` | `en_curso`, `termino` o `anulado`. Lo anulado sale de las pantallas y sigue en el historial |
 | `referencia` | El `id` del dato oficial que detalla. La consola lo sugiere; decide la persona |
@@ -141,18 +142,30 @@ Lo que dijo una fuente pública y el tablero no lee solo, o los detalles que le 
 cuándo, hasta cuándo vale, los daños y el dato oficial al que se refiere. Lo oficial va debajo, aparte.
 
 **Cómo viajan.** En `estado.hechos` (`tablero-hechos/1`: `{schema, generadoEn, total, hechos}`), aparte de `interno` y sin
-autor, revisión ni nota. Así los recibe también quien no puede ver lo interno. Van los 300 más nuevos y `total` dice cuántos hay.
+autor, revisión ni nota: los campos que salen están nombrados uno por uno en `functions/_lib/tablero-hechos.js`. Así los recibe también
+quien no puede ver lo interno. Van los 300 más nuevos y `total` dice cuántos hay de los que esa cuenta puede ver.
+
+**La nota y el autor.** En `registros`, `historial`, `exportar` y el choque entre dos personas, solo los recibe quien ve lo interno o quien
+escribió esa revisión; los demás reciben `autor: null` y la nota vacía. Si otra cuenta edita el hecho, la nota de antes queda en el historial.
+
+**Códigos de agencia.** `hecho`, `detalle`, `fuente`, `unidad` y el nombre del lugar se rechazan si nombran una sede del catálogo por su código. Uno de
+solo letras o solo cifras cuenta si antes dice «agencia», «sede», «cajero», «almacén» u «oficina»: si no, «120 viviendas» no entraría.
+
+**Una página de antes de estos campos** recibe 409 si va a escribir sobre un hecho que ya los tiene: los borraría.
 
 **`TABLERO_HECHOS`.** En modo `demo` todo lo que se carga es inventado y las pantallas no lo muestran junto a datos oficiales
 de verdad. Con `TABLERO_HECHOS` = `real`, los hechos externos se guardan como reales aunque `TABLERO_MODO` siga en `demo`; las
 agencias, las personas y lo demás siguen siendo inventados. Sin la variable, o con otro valor, todo queda como antes. Quitarla
-los esconde sin borrarlos. `GET me` dice en `hechos` cuál rige, y la consola lo muestra en la franja de arriba.
+los esconde sin borrarlos. Con ella, cada envío dice `demo: false` o `demo: true`; si falta, 409. `GET me` dice en `hechos` cuál rige, y la consola lo muestra en la franja de arriba.
 
 **Posibles repetidos.** Antes de guardar, el navegador compara el hecho con lo oficial y con lo ya anotado: mismo tema, lugares que se
 contienen y no más de 3 días de diferencia. Solo avisa: no une, no borra y no impide guardar. Si no pudo comparar, dice por qué.
 
 **Los registros de antes** se leen con el formulario nuevo: siguen en curso, sin detalle ni daños, y «por confirmar» salvo que
-trajeran un nivel de la institución.
+trajeran un nivel de la institución. Uno con cifra y sin unidad se lee, pero para volver a guardarlo hay que escribir la unidad.
+
+**Lo que el esquema no dice.** Un nivel «por confirmar», una cifra sin unidad y daños con otra clase de fuente cumplen el esquema; los rechazan
+el formulario y el servidor.
 
 ## Quién lee y quién escribe
 

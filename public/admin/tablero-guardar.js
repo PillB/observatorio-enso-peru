@@ -33,7 +33,7 @@ function comparacion(tipo, vigente, mia) {
   const enTabla = (que) => tabla(['Dato', 'La guardada', 'La suya'], que.map((f) => [h('th', { scope: 'row' }, f.c.etiqueta), h('td', {}, f.otra), h('td', {}, f.esta)]));
   const distintas = filas.filter(cambia), iguales = filas.filter((f) => !cambia(f));
   return h('div', { class: 'tc-caja', tabindex: '0', role: 'region', 'aria-label': 'Las dos versiones' },
-    h('p', { class: 'muted' }, `La guardada es de ${vigente.autor}, ${cuando(vigente.corte)}.`),
+    h('p', { class: 'muted' }, `La guardada es de ${vigente.autor ?? 'otra cuenta'}, ${cuando(vigente.corte)}.`),
     distintas.length ? enTabla(distintas) : h('p', {}, 'Las dos dicen lo mismo.'),
     h('details', { class: 'tc-iguales' }, h('summary', {}, `Ver lo demás (${iguales.length})`), enTabla(iguales)));
 }
@@ -273,6 +273,7 @@ export function abreFormulario(raiz, cx, tipo, destinos, inicial, { termina, vue
 
   const seVa = () => vuelve((texto) => { alerta.textContent = texto; });
   const form = h('form', { novalidate: true, onsubmit: guarda, oninput: cx.toca, onchange: cx.toca }, para.nodo, f.nodo, raros, extra, alerta,
+    destinos[0].r?.autor === null && h('p', { class: 'tc-ayuda' }, 'Lo guardó otra cuenta. Si llevaba una nota, usted no la ve: queda en el historial y la que escriba aquí la reemplaza.'),
     h('div', { class: 'tc-pie' }, boton, h('button', { type: 'button', class: 'btn', onclick: seVa }, 'Volver sin guardar')));
   const titulo = nuevo ? `${TIPOS[tipo].titulo}: nuevo` : destinos.length === 1 ? destinos[0].titulo : `${TIPOS[tipo].titulo}: ${destinos.length} a la vez`;
   cx.muestra(seVa);

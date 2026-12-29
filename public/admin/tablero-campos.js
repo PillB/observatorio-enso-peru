@@ -154,7 +154,7 @@ export const TIPOS = {
         campos: [
           { id: 'nivel', etiqueta: 'Alcance', tipo: 'opcion', opciones: op(['nacional', 'Nacional'], ['departamento', 'Departamento'], ['provincia', 'Provincia'], ['distrito', 'Distrito'], ['cuenca', 'Cuenca'], ['estacion', 'Estación'], ['punto', 'Punto']) },
           { id: 'codigo', etiqueta: 'Código', tipo: 'texto', ayuda: 'UBIGEO de 2, 4 o 6 dígitos; «PE» si es nacional.' },
-          { id: 'nombre', etiqueta: 'Nombre del lugar', tipo: 'texto', min: 1 },
+          { id: 'nombre', etiqueta: 'Nombre del lugar', tipo: 'texto', min: 1, max: 120 },
         ],
       },
       { id: 'hecho', etiqueta: 'Qué pasó', tipo: 'texto', min: 5, max: 280, ayuda: 'Una frase que se entienda sola. Sin nombres de personas ni datos internos: lo lee todo el que entra al tablero.' },
@@ -162,11 +162,11 @@ export const TIPOS = {
       { id: 'inicio', etiqueta: 'Cuándo empezó', tipo: 'utc', nulo: true, ayuda: 'Cuándo ocurrió, según la fuente. Vacío si no lo dice.' },
       { id: 'situacion', etiqueta: 'Cómo está', tipo: 'opcion', opciones: op(['en_curso', 'Sigue'], ['termino', 'Ya terminó'], ['anulado', 'Era falso o se anotó por error']), ayuda: 'Lo anulado sale del tablero y queda en el historial. Diga por qué en la nota.' },
       { id: 'valor', etiqueta: 'Cifra', tipo: 'numero', nulo: true, ayuda: 'Para un conteo. Vacío si la fuente no da una cifra. No se suma a las cifras oficiales.' },
-      { id: 'unidad', etiqueta: 'Unidad', tipo: 'texto', min: 1, nulo: true, ayuda: 'Qué se cuenta: «locales cerrados», «tramos».' },
-      { id: 'danos', etiqueta: 'Daños', tipo: 'objeto', nulo: true, soloDados: true, ayuda: 'Si la fuente los da. Vacío es «no se sabe»; 0, que no hubo.', campos: DANOS },
+      { id: 'unidad', etiqueta: 'Unidad', tipo: 'texto', min: 1, max: 40, nulo: true, ayuda: 'Qué se cuenta: «locales cerrados», «tramos».' },
+      { id: 'danos', etiqueta: 'Daños', tipo: 'objeto', nulo: true, soloDados: true, ayuda: 'Si una institución o un medio los da. Vacío es «no se sabe»; 0, que no hubo.', campos: DANOS },
       { id: 'rango', etiqueta: 'Nivel que dio la fuente', tipo: 'rango', nulo: true, opciones: op([0, 'Sin peligro'], [1, 'Amarillo'], [2, 'Naranja'], [3, 'Rojo']), ayuda: 'El de la institución, no el suyo. Vacío si no dio nivel.' },
-      { id: 'fuente', etiqueta: 'Fuente', tipo: 'texto', min: 1, ayuda: 'La institución o el medio, no una persona.' },
-      { id: 'fuenteClase', etiqueta: 'Clase de fuente', tipo: 'opcion', opciones: op(['institucion', 'Institución oficial'], ['medio', 'Medio de prensa'], ['campo', 'Lo vio el equipo'], ['otra', 'Otra']) },
+      { id: 'fuente', etiqueta: 'Fuente', tipo: 'texto', min: 1, max: 200, ayuda: 'La institución o el medio, no una persona.' },
+      { id: 'fuenteClase', etiqueta: 'Clase de fuente', tipo: 'opcion', opciones: op(['institucion', 'Institución oficial'], ['medio', 'Medio de prensa'], ['campo', 'Lo vio el equipo'], ['otra', 'Otra']), ayuda: 'Lo que vio el equipo solo lo ve quien tiene acceso a lo interno.' },
       { id: 'confirmacion', etiqueta: 'Confirmación', tipo: 'opcion', opciones: op(['confirmado', 'Confirmado'], ['por_confirmar', 'Por confirmar']), ayuda: 'Confirmado: lo dijo la institución a cargo, o dos fuentes que no se copian.' },
       { id: 'enlace', etiqueta: 'Enlace', tipo: 'enlace', nulo: true, ayuda: 'Debe empezar con https://' },
       { id: 'referencia', etiqueta: 'Dato oficial que detalla', tipo: 'referencia', nulo: true, ayuda: 'Al guardar, el tablero busca parecidos y puede llenarlo por usted. Vacío si es un hecho aparte.' },
@@ -299,6 +299,7 @@ function reglasHecho(r) {
   si(r.valor !== null && r.unidad === null, 'unidad', 'Diga qué cuenta la cifra: «locales cerrados», «personas».');
   si(r.inicio !== null && r.inicio > r.corte, 'inicio', 'No puede empezar después de la hora del dato.');
   si(r.danos !== null && Object.values(r.danos).every((v) => v === null), 'danos', 'Escriba al menos un daño, o quite la marca de «Agregar».');
+  si(r.danos !== null && !['institucion', 'medio'].includes(r.fuenteClase), 'danos', 'Los daños salen de una institución o de un medio. Con otra fuente, quite la marca de «Agregar».');
   si(r.rango !== null && r.fuenteClase !== 'institucion', 'rango', 'El color lo pone una institución oficial. Con otra fuente, déjelo vacío.');
   si(r.rango !== null && r.confirmacion !== 'confirmado', 'rango', 'Lo que está por confirmar no lleva color. Confírmelo o deje el nivel vacío.');
   si(r.situacion === 'anulado' && r.nota.trim() === '', 'nota', 'Diga por qué se anula: queda en el historial.');
@@ -367,12 +368,14 @@ export function conSuprimidos(r) {
   return { ...r, suprimidos: r.suprimido ? CONTEOS.filter((k) => r[k] === null) : [] };
 }
 
+const HECHO_NUEVO = ['detalle', 'inicio', 'situacion', 'danos', 'fuenteClase', 'confirmacion', 'referencia'];
+
 /**
  * Un hecho externo anotado antes del 29 dic 2026, o enviado por una pestaña abierta desde entonces, no trae los campos nuevos.
  * El formulario de entonces pedía el nivel «que dio la institución»: con nivel se lee como oficial; sin él, por confirmar.
  */
 export function conHecho(r) {
-  if (!esObjeto(r) || r.situacion !== undefined) return r;
+  if (!esObjeto(r) || HECHO_NUEVO.some((k) => r[k] !== undefined)) return r; // a medias no es de antes: que se vea lo que falta
   const oficial = Number.isInteger(r.rango);
   return { ...r, detalle: null, inicio: null, situacion: 'en_curso', danos: null, fuenteClase: oficial ? 'institucion' : 'otra', confirmacion: oficial ? 'confirmado' : 'por_confirmar', referencia: null };
 }

@@ -20,6 +20,9 @@ Entre a `/admin/tablero.html` con la cuenta de su área. Funciona en el teléfon
 * Cada hecho se ve en el tablero, en el detalle de su tema, como «Anotado por el equipo». Su cifra no se suma a las oficiales.
 * **Detalle** lo lee todo el que entra al tablero. **Nota** queda solo en la consola.
 * **Confirmado** es que lo dijo la institución a cargo, o dos fuentes que no se copian. Lo que está por confirmar se ve, sin color.
+* **Lo vio el equipo** solo se muestra a quien tiene acceso a lo interno, y no lleva daños.
+* No nombre una agencia por su código: el hecho lo lee gente de afuera.
+* Un hecho antiguo con cifra y sin unidad pide la unidad al volver a guardarlo.
 * En los daños, vacío es «no se sabe» y 0 es que no hubo.
 * Si cambió, edite el mismo hecho; no agregue otro. Cuando acabe, ponga **Ya terminó**. Si era falso, **Era falso o se anotó por error**, y diga por qué en la nota.
 * En un hecho externo, **Nivel que dio la fuente** es el de la institución, no el suyo. Si no dio nivel, déjelo vacío.

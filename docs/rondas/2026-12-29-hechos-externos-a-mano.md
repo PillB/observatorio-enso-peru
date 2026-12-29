@@ -14,7 +14,8 @@ apoya en ella.
 | R5 | Más campos en `registro_externo`; los hechos viajan en su propia pieza, `estado.hechos`; el detalle abre con «Anotado por el equipo»; el lugar se busca por nombre; antes de guardar se avisa de posibles repetidos | `tablero_hechos.test.mjs` y `tablero-anotados.test.mjs` |
 | R6 | Ensayo con el documento oficial de hoy, fuera del repositorio: 2750 indicadores. Encontró cuatro fallas que los ejemplos no tenían: lo oficial también trae la clase «manual», dos nombres de lugar repetidos, una cifra anotada que ocupaba el sitio de la oficial y parecidos de más en las víctimas. Comparar cuesta 1,6 ms por hecho | `tablero-anotados.test.mjs` |
 | R7 | Deriva simulada: lo oficial sin llegar, lento, con otra forma, con un `id` que ya no existe; registros y pestañas viejas; la lista del INEI caída. Cada caso dice qué pasó y el hecho no se pierde. 29 cambios a propósito en el código: 28 hacían fallar una prueba; el otro enseñó una condición que sobraba, y se quitó | `test_si_lo_oficial_no_responde_se_dice_y_el_hecho_se_guarda_igual` |
-| R8 | Guías, contrato y lección en `AGENT.md`. Falta la revisión de otra persona | Sin prueba: es la entrega |
+| R4 a R7, otra vez | Revisión del otro equipo en el PR 234, con cinco cambios antes de unir. Tres eran la misma falla: se quitaba lo reservado en vez de nombrar lo permitido. Una página vieja borraba los campos nuevos; salía cualquier campo agregado; nota y autor llegaban por listas, historial y CSV, y al buscar esa falla apareció también en el choque entre dos personas; lo que «vio el equipo» iba a todos; y sin `demo` se guardaba como real. 19 cambios a propósito más: todos hicieron fallar una prueba | `tablero_hechos.test.mjs` |
+| R8 | Guías, contrato y lección en `AGENT.md`. El otro equipo repite la revisión de los cinco puntos | Sin prueba: es la entrega |
 
 ## Decision red team
 
@@ -56,3 +57,7 @@ Que una persona anote cifras junto a las oficiales:
 | T577 | Viajan los 300 hechos más nuevos | Con más, los otros solo se ven en la consola |
 | T578 | La referencia es el `id` del dato oficial | Si la fuente lo cambia, el enlace se pierde: el hecho se sigue viendo |
 | T579 | Solo enlaces, sin subir archivos | Si la página de la fuente se borra, el respaldo se pierde con ella |
+| T590 | La nota ajena no se ve y se reemplaza al editar | La de antes queda en el historial, para quien ve lo interno. La consola lo dice en el formulario |
+| T591 | Un código de agencia de solo letras o cifras solo se reconoce después de «agencia» o una palabra así | Uno suelto puede pasar. Rechazarlos siempre impediría escribir «Piura» o «120 viviendas» |
+| T592 | El rechazo de un código confirma, a quien ya lo escribió, que existe | No dice cuál es ni nada más de esa sede |
+| T593 | Lo que vio el equipo no llega a quien solo ve lo externo | Esa persona tampoco sabe que hay hechos que no ve; quien solo anota puede repetir uno |

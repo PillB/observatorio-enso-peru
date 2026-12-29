@@ -110,7 +110,7 @@ async function estado(c) {
   const acceso = accesoDe(session), ahora = Date.now();
   const [externo, prospectiva, interno, anotados] = await Promise.all([
     ultimoDocumento(db, env, 'externo'), veProyeccion(session) ? ultimoDocumento(db, env, 'prospectiva') : null, internoDe(db, esDemo(env), session, ahora),
-    hechos(db, env, ahora), anotaUnaVez(c, 'vio', session.interno ? 'tablero-interno' : 'tablero-externo'),
+    hechos(db, env, ahora, session), anotaUnaVez(c, 'vio', session.interno ? 'tablero-interno' : 'tablero-externo'),
   ]);
   // Los documentos de los robots se pegan tal cual: volver a leerlos gastaría la CPU del plan gratuito.
   const cuerpo = `{"externo":${externo?.cuerpo ?? 'null'},"interno":${JSON.stringify(interno)},"hechos":${JSON.stringify(anotados)},"prospectiva":${prospectiva?.cuerpo ?? 'null'},"acceso":${JSON.stringify(acceso)}}`;

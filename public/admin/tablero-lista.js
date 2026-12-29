@@ -61,7 +61,7 @@ export function resumen(tipo, r) {
 function revision(tipo, x, anterior) {
   const cambios = anterior ? cambiosEntre(tipo, anterior, x) : [];
   return h('li', { class: 'gc-item' },
-    h('p', {}, h('strong', {}, `Dato de ${cuando(x.corte)}`), ` · guardado ${cuando(x.guardadoEn)} · ${x.autor}${x.confirmaciones ? ' · confirmado sin cambios' : ''}`),
+    h('p', {}, h('strong', {}, `Dato de ${cuando(x.corte)}`), ` · guardado ${cuando(x.guardadoEn)} · ${x.autor ?? 'otra cuenta'}${x.confirmaciones ? ' · confirmado sin cambios' : ''}`),
     cambios.length > 0 && h('p', { class: 'tc-cambio' }, h('strong', {}, 'Cambió: '), cambios.map((c) => `${c.etiqueta}: ${c.antes} → ${c.despues}`).join(' · ')),
     h('p', { class: 'gc-summary' }, resumen(tipo, x)));
 }
@@ -147,7 +147,7 @@ const boton = (texto, onclick, clase = '') => h('button', { type: 'button', clas
 function filaLista(f, tipo, acciones) {
   return h('li', { class: 'gc-item tc-fila', 'data-id': f.id },
     h('div', {}, h('h2', {}, f.titulo, ' ', h('span', { class: `tc-chip tc-chip-${f.estado}` }, PALABRA[f.estado])), f.r ? h('p', { class: 'gc-summary' }, resumen(tipo, f.r)) : null,
-      f.r ? h('p', { class: 'gc-meta' }, `Dato de ${cuando(f.r.corte)} · ${f.r.autor}`) : null),
+      f.r ? h('p', { class: 'gc-meta' }, `Dato de ${cuando(f.r.corte)} · ${f.r.autor ?? 'otra cuenta'}`) : null),
     h('div', { class: 'gc-actions' }, acciones(f)));
 }
 
