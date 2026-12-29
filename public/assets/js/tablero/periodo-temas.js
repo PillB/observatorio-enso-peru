@@ -13,12 +13,12 @@ import { fechaCorta } from './tiempo.js';
 
 /** Los números que cuentan hechos: se suman los que empezaron, y no los que siguen abiertos cada día. ``alLado``: lo de hoy también va en la tarjeta. */
 export const HECHOS = {
-  lluvia: { medida: 'avisos-lluvia', cual: 'rojos', que: 'días con aviso de lluvia rojo del SENAMHI', corto: 'días con aviso rojo;', lejos: 'días con aviso de lluvia rojo', hoy: 'con aviso naranja o rojo hoy', alLado: true, ojo: 'Cuenta los días en que algún distrito tuvo un aviso rojo, no cuántos avisos ni cuántos lugares. El color es el del aviso de hoy.' },
-  'avisos-lluvia': { medida: 'avisos-lluvia', cual: 'nuevos', que: 'avisos de lluvia que empezaron', lejos: 'avisos de lluvia', hoy: 'vigentes hoy', ojo: 'Una ampliación lleva otro número y cuenta como otro aviso. No cuentan los cancelados ni los que otro reemplazó por completo.' },
-  agua: { medida: 'agua-cortes', cual: 'nuevos', que: 'cortes de agua nuevos', lejos: 'cortes de agua', hoy: 'en curso hoy', ojo: 'Cada código de la SUNASS cuenta una vez, el día en que empezó. Es un mínimo: algunas empresas dejan de registrar. Puede haber alguno anotado dos veces con otro código: los 079644 y 079645 de SEDAPAL, del 25 y del 27 de diciembre, parecen el mismo corte y la fuente no lo ha confirmado. El color mira cuántos hay abiertos a la vez.' },
-  luz: { medida: 'luz-cortes', cual: 'nuevos', que: 'registros de cortes de luz', corto: 'registros de cortes,', lejos: 'registros de cortes de luz', hoy: 'en 24 h', ojo: 'Son registros, y no apagones distintos: una misma falla puede dejar uno por cada empresa y zona. Cada registro cuenta una vez, el día en que empezó. Las empresas registran tarde.' },
-  transporte: { medida: 'vias', cual: 'nuevos', que: 'tramos de vía que se cerraron', lejos: 'cierres de vías', hoy: 'cerrados hoy', alLado: true, ojo: 'Cada tramo cuenta una vez, el primer día en que un reporte lo da por cerrado. El 20 de diciembre entran también los que ya lo estaban.' },
-  'huaicos-vias': { medida: 'vias', cual: 'huaicos', que: 'tramos dañados por huaico, al menos', lejos: 'vías dañadas, al menos', minimo: true, hoy: 'esta semana o aún cerrados', ojo: 'Es un mínimo: lo que se reparó antes del 20 de diciembre no está. Un tramo cerrado por un huaico está también en «tramos de vía que se cerraron»: no se suman.' },
+  lluvia: { medida: 'avisos-lluvia', cual: 'rojos', uno: { que: 'día con aviso de lluvia rojo del SENAMHI', corto: 'día con aviso rojo;', lejos: 'día con aviso de lluvia rojo' }, que: 'días con aviso de lluvia rojo del SENAMHI', corto: 'días con aviso rojo;', lejos: 'días con aviso de lluvia rojo', hoy: 'con aviso naranja o rojo hoy', alLado: true, ojo: 'Cuenta los días en que algún distrito tuvo un aviso rojo, no cuántos avisos ni cuántos lugares. El color es el del aviso de hoy.' },
+  'avisos-lluvia': { medida: 'avisos-lluvia', cual: 'nuevos', uno: { que: 'aviso de lluvia que empezó', lejos: 'aviso de lluvia' }, que: 'avisos de lluvia que empezaron', lejos: 'avisos de lluvia', hoy: 'vigentes hoy', ojo: 'Una ampliación lleva otro número y cuenta como otro aviso. No cuentan los cancelados ni los que otro reemplazó por completo.' },
+  agua: { medida: 'agua-cortes', cual: 'nuevos', uno: { que: 'corte de agua nuevo', lejos: 'corte de agua' }, que: 'cortes de agua nuevos', lejos: 'cortes de agua', hoy: 'en curso hoy', ojo: 'Cada código de la SUNASS cuenta una vez, el día en que empezó. Es un mínimo: algunas empresas dejan de registrar. Puede haber alguno anotado dos veces con otro código: los 079644 y 079645 de SEDAPAL, del 25 y del 27 de diciembre, parecen el mismo corte y la fuente no lo ha confirmado. El color mira cuántos hay abiertos a la vez.' },
+  luz: { medida: 'luz-cortes', cual: 'nuevos', uno: { que: 'registro de cortes de luz', corto: 'registro de cortes,', lejos: 'registro de cortes de luz' }, que: 'registros de cortes de luz', corto: 'registros de cortes,', lejos: 'registros de cortes de luz', hoy: 'en 24 h', ojo: 'Son registros, y no apagones distintos: una misma falla puede dejar uno por cada empresa y zona. Cada registro cuenta una vez, el día en que empezó. Las empresas registran tarde.' },
+  transporte: { medida: 'vias', cual: 'nuevos', uno: { que: 'tramo de vía que se cerró', lejos: 'cierre de vías' }, que: 'tramos de vía que se cerraron', lejos: 'cierres de vías', hoy: 'cerrados hoy', alLado: true, ojo: 'Cada tramo cuenta una vez, el primer día en que un reporte lo da por cerrado. El 20 de diciembre entran también los que ya lo estaban.' },
+  'huaicos-vias': { medida: 'vias', cual: 'huaicos', uno: { que: 'tramo dañado por huaico, al menos', lejos: 'vía dañada, al menos' }, que: 'tramos dañados por huaico, al menos', lejos: 'vías dañadas, al menos', minimo: true, hoy: 'esta semana o aún cerrados', ojo: 'Es un mínimo: lo que se reparó antes del 20 de diciembre no está. Un tramo cerrado por un huaico está también en «tramos de vía que se cerraron»: no se suman.' },
 };
 /** Un número que hoy es una comparación, y en un periodo se mira con la cantidad. */
 const OTRA_MEDIDA = { alimentos: 'mercado-total' };
@@ -34,7 +34,8 @@ const conMinimo = (nombre, { minimo }) => (minimo ? { ...nombre, que: `${nombre.
 
 const signo = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
 /** «13–19 dic» o «1 nov–19 dic». */
-export const rangoDeDias = ({ desde, hasta }) => (desde.slice(0, 7) === hasta.slice(0, 7) ? `${Number(desde.slice(8))}–${fechaCorta(hasta)}` : `${fechaCorta(desde)}–${fechaCorta(hasta)}`);
+const variosDias = ({ desde, hasta }) => (desde.slice(0, 7) === hasta.slice(0, 7) ? `${Number(desde.slice(8))}–${fechaCorta(hasta)}` : `${fechaCorta(desde)}–${fechaCorta(hasta)}`);
+export const rangoDeDias = (t) => (t.desde === t.hasta ? fechaCorta(t.hasta) : variosDias(t));
 const FALTA_PREVIO = { temporada: 'sin 2025 para comparar', mes: 'sin 4 semanas antes para comparar', semana: 'sin semana anterior para comparar' };
 const puntos = (dicho) => (dicho === '1' ? ' punto' : ' puntos');
 /** La cantidad que cambió, sin su signo. Un porcentaje cambia en puntos. */
@@ -73,7 +74,12 @@ function dondeEn(x, m, filas, p) {
 }
 
 const hechoDe = (x) => (x.elegido ? Object.values(HECHOS).find((h) => h.medida === x.id && h.cual === 'nuevos') : HECHOS[x.id]);
-const deHechos = (h, m, i, p) => ({ m: { ...m, tipo: 'conteo' }, tramo: hechosEn(i, h.cual, p.id), h, nombre: { que: h.que, corto: h.corto, ...(h.lejos && { lejos: h.lejos }) } });
+/** «1 día con aviso rojo» y «2 días con aviso rojo». */
+export const comoSeLlama = ({ que, corto, lejos, uno }, valor) => (valor === 1 ? { corto: undefined, ...uno } : { que, corto, lejos });
+function deHechos(h, m, i, p) {
+  const tramo = hechosEn(i, h.cual, p.id);
+  return { m: { ...m, tipo: 'conteo' }, tramo, h, nombre: comoSeLlama(h, tramo.valor) };
+}
 /** {medida, su cuenta en el periodo, sus nombres}, o ``null`` si el número no se suma ni se promedia. */
 function cuentaDe(x, filas, p) {
   const h = hechoDe(x), m = medidaDe(h?.medida || OTRA_MEDIDA[x.id] || medidaDelNumero(x)), i = m && indicadorDe(m, m.sitio || 'PE', filas);

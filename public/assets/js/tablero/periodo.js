@@ -65,7 +65,7 @@ const DIAS_DE = ({ desde, hasta }) => (ms(`${hasta}T00:00:00Z`) - ms(`${desde}T0
 /** La cifra que ya viene calculada de la fuente, porque no sale de sumar días: el mayor caudal, los lugares distintos. No trae con qué comparar. */
 function yaContado(suyos, periodo) {
   const de = suyos[periodo], semanas = periodoDe(periodo).semanas;
-  if (!de) return { falta: 'Su fuente no trae la cifra de este periodo' };
+  if (!de || de.desde > de.hasta) return { falta: 'Su fuente no trae la cifra de este periodo' };
   const nada = { falta: 'Su fuente no trae otro periodo con que compararlo' };
   return { ...de, completas: de.valor, semanas: DIAS_DE(de) / 7, completo: de.hasta, sube: false, parcial: semanas ? DIAS_DE(de) < 7 * semanas : de.desde > TEMPORADA, promedio: false, calculado: true, previo: nada, fechas: nada };
 }

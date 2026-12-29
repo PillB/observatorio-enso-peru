@@ -131,7 +131,7 @@ def _periodos(**mas) -> dict:
 
 @pytest.mark.parametrize("periodos, vale", [
     (_periodos(), True), (_periodos(minimo=True, nota="sin confirmar"), True), (_periodos(nota=""), False), (_periodos(nota="x" * 61), False),
-    (_periodos(minimo=False), False), (_periodos(valor=None), False), ({"anio": _periodos()["semana"]}, False), ({}, False),
+    (_periodos(minimo=False), False), (_periodos(valor=None), False), (_periodos(hasta="2026-13-39"), False), (_periodos(hasta="2026-12-00"), False), ({"anio": _periodos()["semana"]}, False), ({}, False),
 ])
 def test_el_contrato_acepta_la_cifra_ya_calculada_de_un_periodo(periodos, vale):
     esquema = json.loads((Path(__file__).parents[2] / "docs/tablero/contrato/externo.schema.json").read_text(encoding="utf-8"))

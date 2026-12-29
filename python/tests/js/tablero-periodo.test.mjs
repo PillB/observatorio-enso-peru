@@ -197,3 +197,13 @@ test('la lluvia cuenta sus días en rojo y sus avisos, deja al lado lo de hoy y 
   assert.match(enSuPeriodo(filas.flatMap((f) => f.lista).filter((i) => i.familia === 'avisos-lluvia'), filas, 'temporada'), /^44 días con aviso de lluvia rojo.*; 29 avisos de lluvia que empezaron, 1 nov–28 dic/);
   assert.equal(enCada('lluvia', provincia).temporada.soloHoy, true, 'sin la fila nueva queda como hoy');
 });
+
+test('uno solo va en singular, un solo día no es un rango y unas fechas al revés no se usan', () => {
+  const con = (semana) => { const f = filasDe(fila('ayuda-alimentos', 'alimentos', 'lugares', 17, { periodos: { semana } })); return enSuPeriodo(f.flatMap((x) => x.lista).filter((i) => i.familia === 'ayuda-alimentos'), f, 'semana'); };
+  assert.equal(con({ valor: 1, desde: '2026-12-29', hasta: '2026-12-29' }), '1 lugar distinto, 29 dic');
+  assert.equal(con({ valor: 2, desde: '2026-12-29', hasta: '2026-12-23' }), '');
+  const lluvia = (n) => numeroEn({ id: 'lluvia', que: 'x', grande: '3', hay: true }, filasDe(fila('avisos-lluvia', 'lluvia', 'avisos', 4, { acumula: { rojos: { desde: '2026-11-01', dias: 1, valores: dias(58, (k) => Number(k >= 58 - n)) } } })), 'semana');
+  assert.deepEqual([lluvia(1).grande, lluvia(1).que, lluvia(1).corto], ['1', 'día con aviso de lluvia rojo del SENAMHI', 'día con aviso rojo;']);
+  assert.deepEqual([lluvia(2).grande, lluvia(2).que], ['2', 'días con aviso de lluvia rojo del SENAMHI']);
+  assert.equal(enCada('agua', agua({ desde: '2026-11-01', dias: 1, valores: dias(58, (k) => Number(k === 57)) })).semana.que, 'corte de agua nuevo');
+});
