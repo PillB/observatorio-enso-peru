@@ -196,14 +196,26 @@ def _con_distritos() -> dict:
 def test_el_minuto_no_cierra_lo_abierto_ni_mueve_la_pagina(abre):  # noqa: F811
     page, api = abre(_con_distritos(), "#/detalle/lluvia", ancho=320, alto=640)
     page.locator("summary").click()
-    page.evaluate("document.querySelector('.tb-detalle').scrollLeft = 60; scrollTo(0, 1500); getSelection().selectAllChildren(document.querySelector('.tb-resto tbody th'))")
-    visto = "[document.querySelector('.tb-resto').open, scrollY, document.querySelector('.tb-detalle').scrollLeft, String(getSelection()), document.activeElement.tagName]"
+    page.evaluate("scrollTo(0, 1500); getSelection().selectAllChildren(document.querySelector('.tb-resto tbody th'))")
+    visto = "[document.querySelector('.tb-resto').open, scrollY, String(getSelection()), document.activeElement.tagName]"
     antes = page.evaluate(visto)
-    assert antes[0] is True and antes[1] == 1500 and antes[2] > 0 and antes[3].startswith("Distrito") and antes[4] == "SUMMARY"
+    assert antes[0] is True and antes[1] == 1500 and antes[2].startswith("Distrito") and antes[3] == "SUMMARY"
     api.docs["externo"]["corte"] = "2027-01-04T12:05:00Z"  # algo cambia: la franja de arriba
     page.clock.run_for(61_000)
     expect(page.locator(".tb-franja")).to_contain_text("07:05")
     assert page.evaluate(visto) == antes
+
+
+def test_el_minuto_no_devuelve_al_comienzo_una_tabla_que_se_corrio_a_un_lado(abre):  # noqa: F811
+    """En el teléfono los lugares van en fichas y ya no se corren; las tablas de «Frente interno», todavía sí."""
+    page, api = abre(_con_distritos(), "#/detalle/continuidad", ancho=320, alto=640)
+    corrida = "document.querySelector('.tb-detalle').scrollLeft"
+    page.evaluate(f"{corrida} = 60")
+    assert page.evaluate(corrida) == 60
+    api.docs["externo"]["corte"] = "2027-01-04T12:05:00Z"
+    page.clock.run_for(61_000)
+    expect(page.locator(".tb-franja")).to_contain_text("07:05")
+    assert page.evaluate(corrida) == 60
 
 
 def test_elegir_un_tema_con_teclado_no_pierde_el_foco(abre):  # noqa: F811
