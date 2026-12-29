@@ -32,8 +32,8 @@ import unicodedata
 from datetime import datetime, timezone
 from typing import Iterator, NamedTuple, Optional, Sequence
 
-from . import dhn_viento
-from .feedparse import LIMA, SUMMARY_FULL, SUMMARY_MAX, FeedError, Parsed, clean_summary, clean_text, _finish, text_of
+from . import dhn_viento, tsunami
+from .feedparse import LIMA, SUMMARY_FULL, SUMMARY_MAX, FeedError, Parsed, clean_summary, clean_text, _finish, text_of, truncated
 from .textnorm import fit_text, fold, level_number, lookup
 
 COMPASS = {"N": "N", "NNE": "NNE", "NE": "NE", "ENE": "ENE", "E": "E", "ESE": "ESE", "SE": "SE", "SSE": "SSE",
@@ -121,7 +121,10 @@ def parse_geojson(data: dict, base_url: str = "") -> Parsed:
 
 _DHN_BLOCK_RE = re.compile(
     r'class="accordion-title">\s*(?P<title>BOLET[ÍI]N[^<]*?N[°º]\s*(?P<num>[\w-]+))\s*</div>'
-    r'(?P<body>.*?)(?=<[^<>]*class="(?:position-relative|accordion-title)"|</section>)', re.S | re.I)
+    r'(?P<body>.*?)(?=class="accordion-title"|</section>)', re.S | re.I)
+#: Desde el enlace al PDF no es el texto del boletín: no entra en lo que se muestra. El nivel sí lo lee, porque una frase
+#: agregada ahí saca al boletín del formulario y sin leerla se terminaba una alerta.
+_DHN_TAIL_RE = re.compile(r'<[^<>]*class="(?:position-relative|accordion-title)', re.I)
 _DHN_WHEN_RE = re.compile(r"El d[ií]a (\d{1,2}) (\w+) (\d{4}), a (\d{1,2}:\d{2}(?::\d{2})?) hora local", re.I)
 _DHN_EVENT_RE = re.compile(r"localizado\s+(?P<where>.+?),\s*con una magnitud de\s*(?P<mag>\d+(?:[.,]\d+)?)\s*(?P<type>\w+)?"
                            r"(?:,\s*a una profundidad de\s*(?P<depth>\d+(?:[.,]\d+)?)\s*km)?", re.I | re.S)
@@ -143,36 +146,90 @@ _ES_MONTHS = {m: i for i, m in enumerate(["enero", "febrero", "marzo", "abril", 
                                           "septiembre", "octubre", "noviembre", "diciembre"], 1)} | {"setiembre": 9}
 
 
+def _dhn_stretches(text: str) -> list[str]:
+    named = tsunami.dhn_tramos(fold(text))
+    return [t for t in DHN_LITORAL if not named or t in named]
+
+
+def _dhn_alert_coast(text: str, says: str) -> list[str]:
+    """Los departamentos de la costa que alcanza una alerta o alarma de tsunami: los de los tramos que nombra el boletín
+    («litoral sur») o, si no nombra ninguno, todos: la DHN la da para «el litoral peruano» y manda evacuar a «la
+    población costera». Sin esto la alerta de Kamchatka (julio de 2025) no tenía ningún lugar y no salía en «Mi zona» de ningún
+    puerto. Un boletín que no se pudo leer y nombra una alerta puede ser para toda la costa."""
+    stretches = {"alerta": _dhn_stretches, "alarma": _dhn_stretches, "no-leido": _dhn_any_stretch}.get(says, lambda _: [])
+    return list(dict.fromkeys(d for t in stretches(text) for d in DHN_LITORAL[t]))
+
+
+def _dhn_any_stretch(text: str) -> list[str]:
+    return list(DHN_LITORAL) if tsunami.nombra_una_alerta(text) else []
+
+
+def _dhn_alert_geo(text: str, says: str) -> dict:
+    coast = _dhn_alert_coast(text, says)
+    return {"geo": [", ".join(f"departamento de {d}" for d in coast)]} if coast else {}
+
+
+def _cancels_another(items: list[dict]) -> None:
+    """Una cancelación de la «alarma» cuando el boletín anterior de su sismo daba una «alerta» no se sabe qué termina: queda sin
+    leer, y la alerta sigue (``tsunami.otra_cancelacion``)."""
+    of = {(m[1], int(m[2])): i for i in items for m in [re.search(r"#(.+)-(\d+)$", i["link"])] if m}  # «N° 33», sin guion: no es de una serie
+    for (quake, n), i in sorted(of.items(), key=lambda x: x[0]):  # del más viejo al más nuevo: lo que se marca en uno cuenta para el que sigue
+        if tsunami.otra_cancelacion(i["title"], [of[k]["title"] for k in sorted(of, reverse=True) if k[0] == quake and k[1] < n]):
+            i.update(_dhn_alert_geo(i["title"], "no-leido"), title=f"{i['title'].rpartition(': ')[0]}: {tsunami.DHN_LIBRE['no-leido']}")
+
+
+def _date_by_its_quake(items: list[dict]) -> None:
+    """La fecha de un boletín de la DHN es la de su sismo. Si en uno no se lee, vale la de otro del mismo sismo: con la hora
+    en que se vio por primera vez, una alerta seguiría en curso cuando su cancelación ya salió de la lista."""
+    quake = lambda i: i["link"].rsplit("#", 1)[1].rsplit("-", 1)[0]  # noqa: E731
+    dates = {quake(i): i["published"] for i in items if i["published"]}
+    for i in items:
+        i["published"] = i["published"] or dates.get(quake(i))
+
+
+def _dhn_texts(body: str) -> tuple[str, str]:
+    """El boletín entero, para su nivel, y lo que se muestra de él, sin el enlace al PDF ni lo que sigue."""
+    return clean_text(body, 3000), clean_text(_DHN_TAIL_RE.split(body, 1)[0], 3000)
+
+
+def _with_status(title: str, status: str) -> str:
+    """El titular con el estado de la alerta al final, si el boletín trae uno."""
+    return f"{title}: {status[:1].upper()}{status[1:].lower()}" if status else title
+
+
 def parse_dhn(body: bytes, base_url: str = "https://www.dhn.mil.pe/portal/boletin-sismo-tsunami") -> Parsed:
     text = text_of(body)
     if "boletin-sismo-tsunami" not in text and "BOLETÍN DE SISMO" not in text.upper():
         raise FeedError("no es el listado de boletines de la DHN")
     items, drills = [], 0
     for m in _DHN_BLOCK_RE.finditer(text):
-        body_txt = clean_text(m.group("body"), 3000)
+        body_txt, shown = _dhn_texts(m.group("body"))
         if SIMULACRO_RE.search(body_txt):
             drills += 1
             continue
-        ev, st, wh = _DHN_EVENT_RE.search(body_txt), _DHN_STATUS_RE.search(body_txt), _DHN_WHEN_RE.search(body_txt)
+        ev, st, wh = _DHN_EVENT_RE.search(shown), _DHN_STATUS_RE.search(shown), _DHN_WHEN_RE.search(shown)
         published = None
         if wh and wh.group(2).lower() in _ES_MONTHS:
             hms = wh.group(4) if wh.group(4).count(":") == 2 else wh.group(4) + ":00"
             published = _iso(datetime.strptime(f"{wh.group(3)}-{_ES_MONTHS[wh.group(2).lower()]:02d}-{int(wh.group(1)):02d} {hms}",
                                                "%Y-%m-%d %H:%M:%S").replace(tzinfo=LIMA))
-        status = clean_text(st.group("status"), 160).rstrip(".") if st else ""
+        says = tsunami.dhn_boletin(fold(body_txt))
+        status = tsunami.dhn_titular(says, clean_text(st.group("status"), 160).rstrip(".") if st else "")
         if ev:
             where = re.sub(r"(\d)\s*Km\b", r"\1 km", ev.group("where").strip(), flags=re.I)
-            title = f"Sismo de magnitud {ev.group('mag').replace(',', '.')} {ev.group('type') or ''}".strip() + f" a {where}"
+            title = f"Sismo de magnitud {ev.group('mag').replace(',', '.')} {ev.group('type') or ''}".strip() + f" a {clean_text(where, 120)}"
         else:
             title = clean_text(m.group("title"), 200)
-        if status:
-            title += f": {status[:1].upper()}{status[1:].lower()}"
-        said = _DHN_CLOSE_RE.sub("", _DHN_LEAD_RE.sub(_DHN_LEAD, body_txt, count=1))
+        title = _with_status(title, status)
+        said = _DHN_CLOSE_RE.sub("", _DHN_LEAD_RE.sub(_DHN_LEAD, shown, count=1))
         items.append({"title": clean_text(title, 300), "link": f"{base_url.split('#')[0]}#{m.group('num')}",
                       "published": published, "summary": clean_summary(said),
-                      "categories": ["sismo", "tsunami", clean_text(m.group("title"), 80)]})
+                      "categories": ["sismo", "tsunami", clean_text(m.group("title"), 80)],
+                      **_dhn_alert_geo(body_txt, says)})
     if not items and not drills:
         raise FeedError("el listado de la DHN no tiene boletines con el formato esperado")
+    _date_by_its_quake(items)
+    _cancels_another(items)
     out = _finish(Parsed("dhn-html", items))
     if drills:
         out.repairs.append(f"{drills} boletines de simulacro omitidos")
@@ -469,7 +526,13 @@ def parse_dhn_avisos(body: bytes, base_url: str = "https://www.dhn.mil.pe/portal
 
 _PTWC_ISSUED_RE = re.compile(r"^[ \t]*(\d{4}) UTC \w{3} (\w{3}) (\d{1,2}) (\d{4})[ \t]*$", re.M)
 _PTWC_PARAM_RE = re.compile(r"\*\s+(MAGNITUDE|ORIGIN TIME|COORDINATES|DEPTH|LOCATION)\s+(.+)")
-_PTWC_THREAT_RE = re.compile(r"TSUNAMI THREAT FORECAST.*?\n-+\n(?P<txt>.*?)(?:\n[A-Z][A-Z .]+\n-+\n|\Z)", re.S)
+_PTWC_SECTIONS = {k: re.compile(rf"^{k}\b[^\n]*\n-+\n(?P<txt>.*?)(?:\n[A-Z][A-Z .]+\n-+\n|\Z)", re.S | re.M)
+                  for k in ("EVALUATION", "TSUNAMI THREAT FORECAST")}
+#: El título de cada sección va sobre una línea de guiones.
+_PTWC_HEAD_RE = re.compile(r"^(\S[^\n]*)\n-{5,}$", re.M)
+_PTWC_HEADS = {"PRELIMINARY EARTHQUAKE PARAMETERS", "PRELIMINARY EARTHQUAKE PARAMETERS - FROM JMA", "PRELIMINARY VOLCANO PARAMETERS", "EVALUATION", "TSUNAMI THREAT FORECAST", "TSUNAMI THREAT FORECAST...UPDATED",
+               "RECOMMENDED ACTIONS", "ESTIMATED TIMES OF ARRIVAL", "REVISED ESTIMATED TIMES OF ARRIVAL", "POTENTIAL IMPACTS", "TSUNAMI OBSERVATIONS",
+               "NEXT UPDATE AND ADDITIONAL INFORMATION"}
 #: Nota de un mensaje del PTWC que es un simulacro: sin entradas a propósito (``news._read_feed`` no lo da por vacío).
 PTWC_EXERCISE = "el último mensaje del PTWC es un simulacro: no hay mensajes vigentes"
 _MON = {m: i for i, m in enumerate(["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], 1)}
@@ -487,6 +550,42 @@ def _ptwc_issued(text: str) -> Optional[str]:
                          int(iss.group(1)[:2]), int(iss.group(1)[2:]), tzinfo=timezone.utc))
 
 
+def _ptwc_head(text: str) -> str:
+    """El titular del mensaje: «PTWC FINAL TSUNAMI THREAT MESSAGE»."""
+    m = re.search(r"\.\.\.(PTWC [^.]+?)\.\.\.", text)
+    return m[1] if m else ""
+
+
+def _ptwc_section(text: str, name: str) -> str:
+    m = _PTWC_SECTIONS[name].search(text)
+    return m["txt"] if m else ""
+
+
+def _ptwc_other_sections(text: str) -> str:
+    """El mensaje sin su evaluación ni su pronóstico."""
+    for section in [_ptwc_section(text, name) for name in _PTWC_SECTIONS]:
+        text = text.replace(section, "\n") if section else text
+    return text
+
+
+def _ptwc_known_sections(text: str) -> bool:
+    """Si trae la evaluación y el pronóstico, y ninguna sección que no sea de las que se conocen: 352 de los 356 mensajes reales."""
+    return all(_ptwc_section(text, k).strip() for k in _PTWC_SECTIONS) and set(_PTWC_HEAD_RE.findall(text)) <= _PTWC_HEADS
+
+
+def _ptwc_body(text: str, params: dict, head: str) -> str:
+    """De qué sismo es el mensaje, si nombra al Perú y qué dice de la amenaza. Con la hora del sismo, el mensaje final
+    termina los anteriores (``sourcefeed.end_replaced_bulletins``)."""
+    forecast = _ptwc_section(text, "TSUNAMI THREAT FORECAST")
+    cut = f" {tsunami.PTWC_CORTADO}" if truncated(text.encode(), "ptwc-text") else ""
+    says = tsunami.ptwc_mensaje(head, _ptwc_section(text, "EVALUATION"), forecast, _ptwc_other_sections(text))
+    if cut or not _ptwc_known_sections(text):  # lo que falta, o lo que no se mira, puede ser la amenaza para el Perú
+        says = "threat" if says in ("threat", "low") else None
+    origin = f" Sismo de las {params['ORIGIN TIME']}." if params.get("ORIGIN TIME") else ""
+    peru = " Menciona al Perú." if re.search(r"\bPERU\b", text) else ""
+    return f"{origin}{peru}{cut} {tsunami.PTWC_DICE[says]} " + re.sub(r"\s+", " ", forecast).strip(" *")
+
+
 def parse_ptwc_text(body: bytes, base_url: str = "") -> Parsed:
     """Último mensaje del Centro de Alerta de Tsunamis del Pacífico (el filtro de relevancia
     deja solo los que nombran al Perú, como con su feed Atom)."""
@@ -501,17 +600,14 @@ def parse_ptwc_text(body: bytes, base_url: str = "") -> Parsed:
         return Parsed("ptwc-text", [], [PTWC_EXERCISE])
     params = {k: v.strip() for k, v in _PTWC_PARAM_RE.findall(text)}
     num = re.search(r"TSUNAMI MESSAGE NUMBER\s+(\d+)", text)
-    head = re.search(r"\.\.\.(PTWC [^.]+?)\.\.\.", text)
+    head = _ptwc_head(text)
     published = _ptwc_issued(text)
-    threat = _PTWC_THREAT_RE.search(text)
-    threat_txt = re.sub(r"\s+", " ", threat.group("txt")).strip(" *") if threat else ""
     title = (f"PTWC · sismo de magnitud {params.get('MAGNITUDE', '?')} en {params.get('LOCATION', '?').title()}: "
-             f"{(head.group(1) if head else 'mensaje de tsunami').lower()}")
-    peru = " Menciona al Perú." if re.search(r"\bPERU\b", text) else ""
+             f"{(head or 'mensaje de tsunami').lower()}")
     items = [{"title": clean_text(title, 300), "link": f"{base_url}#{(published or '')[:16]}-{num.group(1) if num else ''}",
               "published": published,
               "summary": clean_summary(f"Mensaje N° {num.group(1) if num else '?'} del PTWC, en inglés y dirigido a las "
-                                       f"autoridades nacionales.{peru} {threat_txt}"),
+                                       f"autoridades nacionales.{_ptwc_body(text, params, head)}"),
               "categories": ["tsunami"]}]
     return Parsed("ptwc-text", items)
 

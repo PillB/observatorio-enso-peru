@@ -28,10 +28,10 @@ function aplana(lugares, padre, salida = new Map()) {
   return salida;
 }
 
-/** Uno de una lista («Agua», en «Afuera») hereda de ella quién lo dibuja y dice qué es él. */
+/** Uno de una lista («Agua», en «Frente externo») hereda de ella quién lo dibuja y dice qué es él. */
 const deLista = (puesto, lista) => ({
   ...solo(lista, ['archivo', 'funcion']), ...solo(lista.lista, ['que', 'cabe']), id: puesto.id, padre: lista.id, nombre: puesto.nombre,
-  toca: 'Abre su ventana.', lleva: lista.lista.lleva + puesto.clave,
+  toca: 'Abre su ventana.', lleva: lista.lista.lleva.endsWith('/') ? lista.lista.lleva + puesto.clave : lista.lista.lleva, // cada uno a lo suyo, o todos a la misma ventana
 });
 
 const deDetalle = (d, clave, seccion, nombre) => ({
@@ -52,7 +52,7 @@ const dePropuesta = (f) => ({
 
 function definidas(f, temas) {
   const publico = f.pantallas.find((p) => p.id === 'publico');
-  const detalle = ['Afuera', 'Adentro', 'Decidir'].flatMap((s) => temas[s].map(([id, nombre]) => deDetalle(f.detalle, id, s, nombre)));
+  const detalle = ['Frente externo', 'Frente interno', 'Decidir'].flatMap((s) => temas[s].map(([id, nombre]) => deDetalle(f.detalle, id, s, nombre)));
   return [...f.pantallas, ...detalle, ...temas.publicas.map((s) => dePublica(publico, s)), dePropuesta(f)];
 }
 
