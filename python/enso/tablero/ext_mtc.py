@@ -25,7 +25,7 @@ from .ext_base import (HORAS_HECHO, LIMA, PERU, UN_ANIO, UTC, Contexto, Fuente, 
 
 PAGINA = "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos"
 PAGINA_NOCHE = "https://www.gob.pe/institucion/mtc/informes-publicaciones/3449434-reportes-diarios-nocturno"
-#: (turno, clave, página). El 28 de diciembre de 2026 no hubo reporte de la mañana y el de la noche traía 15 vías cerradas.
+#: (turno, clave, página). El 28 de diciembre de 2026 la página de la mañana no tenía el de ese día, y la de la noche traía 15 vías cerradas.
 PAGINAS = (("noche", "mtc-pagina-noche.html", PAGINA_NOCHE), ("dia", "mtc-pagina.html", PAGINA))
 #: Sale cada mañana, también los domingos y feriados. Con 36 horas ya faltó uno.
 MTC = Fuente("mtc-vias", "MTC, centro de emergencias", "Reporte diario de vías nacionales", PAGINA,
@@ -233,9 +233,15 @@ def _cuando(r: dict) -> str:
     return f"{r['dia']} {r.get('turno', 'dia')}"
 
 
-def _de_hoy(ctx: Contexto, dia: str) -> None:
-    if dia > ctx.ahora.astimezone(LIMA).date().isoformat():
-        raise FuenteCaida(f"el último reporte tiene una fecha futura: {dia}")
+def _hasta(r: dict) -> datetime:
+    """El reporte da su día y su turno, no su hora: el de la mañana cuenta desde las 00:00 y el de la noche, desde el mediodía."""
+    return datetime.combine(date.fromisoformat(r["dia"]), time(12 if r.get("turno") == "noche" else 0), LIMA).astimezone(UTC)
+
+
+def _de_hoy(ctx: Contexto, r: dict) -> None:
+    """Uno «de la noche» con la fecha de hoy, leído a la 1 de la mañana, está mal fechado: no reemplaza al último bueno."""
+    if _hasta(r) > ctx.ahora:
+        raise FuenteCaida(f"el último reporte tiene una fecha futura: {_cuando(r)}")
 
 
 def _manifiesto(ctx: Contexto) -> Optional[bytes]:
@@ -251,7 +257,7 @@ def _manifiesto(ctx: Contexto) -> Optional[bytes]:
 def _de_tabla(ctx: Contexto) -> dict:
     """El reporte según la tabla del equipo, todavía sin comprobar sus totales."""
     r = tabla.lee(ctx.pedir(tabla.CLAVE, tabla.CSV), _manifiesto(ctx), _clasifica, _limpia, _kilometros)
-    _de_hoy(ctx, r["dia"])
+    _de_hoy(ctx, r)
     return r
 
 
@@ -284,7 +290,7 @@ def _anterior(ctx: Contexto, suyo: Optional[dict], guardado: Optional[dict], cua
 
 def _del_libro(ctx: Contexto, enlace: dict, antes: Callable[[str], list[dict]]) -> dict:
     """El libro de un turno. ``antes`` da los tramos del reporte anterior, que dicen cuáles cambiaron de estado."""
-    _de_hoy(ctx, enlace["dia"])
+    _de_hoy(ctx, enlace)
     tramos, hechos = lee_libro(ctx.pedir("mtc-reporte.xlsx", enlace["url"]))
     _desde_que_cambio(hechos, antes(_cuando(enlace)), date.fromisoformat(enlace["dia"]))
     return enlace | {"tramos": tramos, "hechos": hechos}
@@ -335,11 +341,6 @@ def _reporte(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
             ctx.estado["mtc"] = r
             return r, avisos
     raise FuenteCaida(avisos[-1][1])
-
-
-def _hasta(r: dict) -> datetime:
-    """El reporte da su día y su turno, no su hora: el de la mañana cuenta desde las 00:00 y el de la noche, desde el mediodía."""
-    return datetime.combine(date.fromisoformat(r["dia"]), time(12 if r.get("turno") == "noche" else 0), LIMA).astimezone(UTC)
 
 
 def _atraso(ctx: Contexto, hasta: datetime, dia: date) -> Optional[str]:

@@ -32,15 +32,17 @@ NOMBRES = {"PE-1N": "Panamericana Norte", "PE-1S": "Panamericana Sur", "PE-22": 
 
 
 _HUAICO = re.compile(r"\bhua[iy]cos?\b")
-#: Antes de la palabra: lo que se teme, se previene o no pasó, y los sitios que se llaman así.
-_NO_OCURRIO = re.compile(r"\b(?:posibles?|probables?|eventual(?:es)?|riesgos?|peligro|prevenir|evitar|sin|no|ni) (?:\w+ ){0,3}$"
-                         r"|\b(?:quebrada|sector|puente|rio|cerro|caserio|anexo|poblado) (?:el |los )?$")
+#: Lo que va antes de la palabra, en la misma frase, cuando el huaico se teme o se previene, no pasó, o es el nombre de un sitio.
+_NO_OCURRIO = re.compile(r"\b(?:posib|probab|eventual|riesgo|peligro|amenaza|preven|evitar|propens|podria|en caso|descart)[^.]{0,80}$"
+                         r"|\b(?:sin|ni|(?:no|sin que) se (?:han? |hayan? )?(?:registr|report|present|produ)\w*) (?:nuevos )?$"
+                         r"|\b(?:quebrada|sector|puente|rio|caserio) (?:del |el |los )?$")
+_ALTERNA = re.compile(r"ruta alterna\s*:[^\n]*", re.IGNORECASE)
 
 
 def con_huaicos(que: str, relato: str) -> str:
     """La causa que marcó el MTC y, si solo el relato cuenta que hubo huaicos, también eso. El 28 de diciembre de 2026 los siete
     tramos cerrados de Arequipa figuraban como derrumbe, erosión o pérdida de plataforma, y ninguno como huaico."""
-    texto = " ".join(fold(relato).split())
+    texto = " ".join(fold(_ALTERNA.sub("", relato)).split())
     if _HUAICO.search(fold(que)) or not any(not _NO_OCURRIO.search(texto[:m.start()]) for m in _HUAICO.finditer(texto)):
         return que
     return f"{que} (hubo huaicos)"

@@ -264,8 +264,15 @@ def test_se_dice_que_hubo_huaicos_aunque_el_mtc_marque_otra_causa():
 
 @pytest.mark.parametrize("relato, hubo", [
     ("se produjo el ingreso de HUAICOS en el sector Ocoña", True), ("bajó un huayco", True), ("limpieza producto del huaico.", True),
-    ("Sin nuevos huaicos. El día 26 cayó un huaico", True), ("vigilancia ante posibles huaicos", False), ("riesgo de caída de huaicos", False),
-    ("no se registraron huaicos", False), ("Sector: Quebrada Huayco km 3", False), ("trabajos en Huaycoloro", False), ("se activó la quebrada", False)])
+    ("Sin nuevos huaicos. El día 26 cayó un huaico", True), ("sin pase debido al huaico", True), ("no hay paso por huaico", True),
+    ("Hay riesgo de lluvias. Cayó un huaico", True),
+    ("vigilancia ante posibles deslizamientos, derrumbes y huaicos", False), ("probables huaicos", False), ("un eventual huaico", False),
+    ("riesgo de caída de huaicos", False), ("peligro de huaicos", False), ("amenaza de huaicos", False), ("prevención de huaicos", False),
+    ("trabajos para evitar huaicos", False), ("zona propensa a huaicos", False), ("podrían generarse huaicos", False), ("en caso de huaicos", False),
+    ("se descarta huaico", False), ("sin nuevos huaicos", False), ("sin derrumbes ni huaicos", False), ("no se registraron huaicos", False),
+    ("sin que se hayan reportado nuevos huaicos", False), ("no se han presentado huaicos", False), ("no se produjo huaico", False),
+    ("Quebrada del Huayco km 3", False), ("Sector Huayco", False), ("Puente Huayco", False), ("Río Huayco", False), ("Caserío El Huayco", False), ("Quebrada Los Huaycos", False),
+    ("Ruta alterna: Tambo - Huayco - Sivia", False), ("trabajos en Huaycoloro", False), ("se activó la quebrada", False)])
 def test_solo_un_huaico_que_ocurrio_cambia_la_causa(relato, hubo):
     assert ext_mtc_tabla.con_huaicos("Derrumbe", relato) == ("Derrumbe (hubo huaicos)" if hubo else "Derrumbe")
     assert ext_mtc_tabla.con_huaicos("Huaico", relato) == "Huaico"
@@ -344,3 +351,20 @@ def test_cada_nombre_de_ruta_es_el_que_escribe_el_mtc():
     """En los reportes del 24 al 26 de diciembre; la vista por ruta los busca con ese nombre."""
     rutas = Counter(h["via"] for h in _hechos().values() if not h["via"].startswith("PE-"))
     assert rutas == {"Panamericana Norte": 10, "Panamericana Sur": 4, "Carretera Central": 2, "Corredor Vial Interoceánico Sur": 11}
+
+
+def test_el_libro_tambien_dice_que_hubo_huaicos():
+    """Es el camino del 28 de diciembre: la tabla no tenía ese reporte."""
+    fila = ["1", "V-1", "46382", "Arequipa\nCamaná / Ocoña", "Red Vial Nacional: PE-1S (Panamericana Sur),\nTramo: Atico - Ocoña,\nSector: Km 762+900 - Km 762+950", "TRÁNSITO INTERRUMPIDO", "50",
+            "Precipitaciones pluviales - Pérdida de plataforma\nSe continúa la limpieza con maquinaria pesada producto del huaico."]
+    assert ext_mtc._hecho(fila)["que"] == "Pérdida de plataforma (hubo huaicos)"
+
+
+def test_un_reporte_de_la_noche_mal_fechado_no_borra_el_ultimo_bueno():
+    """Pasada la medianoche, la página enlaza uno con la fecha del día que empieza: antes dejaba las vías sin ningún valor."""
+    estado: dict = {}
+    _vias(CAIDO, estado=estado, noche=NOCHE.format("26-12-26"))
+    ids, lectura, _ = _vias(CAIDO, ahora="2026-12-27T05:40:00Z", estado=estado, noche=NOCHE.format("27-12-26"))
+    assert (ids["vias:PE"]["datosHasta"], ids["vias:PE"]["valor"]) == ("2026-12-26T17:00:00Z", 7) and "futura" in lectura.avisos[-1][1]
+    ids, _, _ = _vias(CAIDO, ENLACE.format("27-12-26"), "2026-12-27T13:00:00Z", estado, noche=NOCHE.format("26-12-26"))
+    assert ids["vias:PE"]["datosHasta"] == "2026-12-27T05:00:00Z"
