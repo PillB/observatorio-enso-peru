@@ -1,15 +1,15 @@
 {
   "formato": "cortes-agua-estado/1",
-  "corrida": "2026-12-29T15:50:41.493Z",
+  "corrida": "2026-12-29T18:00:15.391Z",
   "csv_cambio": true,
   "resultado": "completo",
-  "fichas_pedidas": 152,
+  "fichas_pedidas": 4,
   "rango": "2026-12-15 a 2027-01-12",
   "en_registro": 660,
-  "fichas_leidas": 152,
-  "filas_antes": 1243,
-  "nuevas": 14,
-  "filas_total": 1256,
+  "fichas_leidas": 4,
+  "filas_antes": 1256,
+  "nuevas": 0,
+  "filas_total": 1255,
   "mismo_corte": [
     {
       "sale": "079661",
@@ -21,21 +21,21 @@
     }
   ],
   "anulados": [
-    "079212"
+    "079237"
   ],
   "sin_ficha": [],
   "por_releer": [],
   "revision": "2026-12-29",
   "causas_pendientes": 0,
   "alertas": {
-    "rojo": 504,
+    "rojo": 503,
     "naranja": 222,
     "amarillo": 224,
     "verde": 302,
     "sin dato": 4
   },
   "modelo": {
-    "consultas": 1,
+    "consultas": 0,
     "fallidas": 0
   },
   "agente": {
