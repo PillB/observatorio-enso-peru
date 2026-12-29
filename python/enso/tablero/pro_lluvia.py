@@ -4,6 +4,8 @@ Cada zona es una ciudad y su número es el de la celda más cercana (unos 28 km 
 departamento: la celda de Huaraz no dice nada de Chimbote. ``pVecindad`` es el máximo de las 9 celdas de alrededor y
 habla de la posición de la lluvia; no es la probabilidad de la provincia.
 
+La de 20 mm sale corregida con lo que midieron los pluviómetros (``pro_correccion``); ``pModelo`` es la que dio el modelo.
+
 Los días 8 a 14 llevan todos la misma lectura, la de la semana: a esa distancia el modelo no distingue un día de otro.
 """
 
@@ -14,7 +16,9 @@ from dataclasses import dataclass
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
+from typing import Optional
 
+from .pro_correccion import UMBRAL, Curva, dicho
 from .pro_ecmwf import CAJA, PASO, Corrida, ejes
 
 FUENTE = "ecmwf-ens"
@@ -62,17 +66,23 @@ def palabra(p: float) -> str:
     return next((texto for corte, texto in BANDAS if p >= corte), "Muy poco probable")
 
 
-def _probabilidades(c: Corrida, dia: date, lat: float, lon: float) -> list[dict]:
+def probabilidad(c: Corrida, dia: date, umbral: int, sitio: tuple[int, int], curva: Optional[Curva]) -> float:
+    """Lo que se publica para una celda: el mismo número que después se compara con lo que llovió."""
+    return dicho(umbral, c.valor(dia, umbral, *sitio), c.valor(dia, 50, *sitio), curva)
+
+
+def _probabilidades(c: Corrida, dia: date, lat: float, lon: float, curva: Optional[Curva]) -> list[dict]:
     fila, columna = celda(lat, lon)
     vecinas = [(f, k) for f in (fila - 1, fila, fila + 1) for k in (columna - 1, columna, columna + 1)]
-    return [{"evento": f"lluvia24h>{u}mm", "p": c.valor(dia, u, fila, columna),
-             "pVecindad": max(c.valor(dia, u, f, k) for f, k in vecinas)} for u in MOSTRADOS]
+    return [{"evento": f"lluvia24h>{u}mm", "p": probabilidad(c, dia, u, (fila, columna), curva),
+             "pVecindad": max(probabilidad(c, dia, u, s, curva) for s in vecinas),
+             **({"pModelo": c.valor(dia, u, fila, columna)} if curva and u == UMBRAL else {})} for u in MOSTRADOS]
 
 
-def pronosticos(c: Corrida, hoy: date) -> list[dict]:
+def pronosticos(c: Corrida, hoy: date, curva: Optional[Curva] = None) -> list[dict]:
     """Un pronóstico por ciudad y día, de hoy al día 14. Lo que la corrida dice de días ya pasados no se publica."""
     dias = [d for d in c.dias if 0 <= (d - hoy).days <= 14]
-    return [p for z in zonas() for p in _de_zona(z, {d: _probabilidades(c, d, z.lat, z.lon) for d in dias}, hoy)]
+    return [p for z in zonas() for p in _de_zona(z, {d: _probabilidades(c, d, z.lat, z.lon, curva) for d in dias}, hoy)]
 
 
 def _de_zona(z: Zona, por_dia: dict[date, list[dict]], hoy: date) -> list[dict]:

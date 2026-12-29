@@ -104,6 +104,9 @@ class Api:
 def documentos_publicos(route):
     """Los que escriben los robots no están en el repositorio: se sirve el ejemplo de su contrato, con el corte de ayer."""
     doc = tablero_mapa_ejemplo.publico(ROOT, route.request.url)
+    carpeta, nombre = route.request.url.split("?")[0].split("/")[-2:]
+    if carpeta == "estaciones":  # sin ejemplo inventado: el recorte de los de verdad, que se compara con su esquema
+        doc = json.loads((ROOT / "python/tests/fixtures/estaciones" / f"sitio-{nombre}").read_text(encoding="utf-8"))
     route.fulfill(json=doc) if doc else route.fallback()
 
 
@@ -941,6 +944,23 @@ def test_lo_que_viene_cabe_con_los_textos_mas_largos(abre, request, letra):
     """Con la letra propia de cada máquina entraba aquí y no en CI: la prueba lleva las dos."""
     page, _ = abre(_textos_reales(), "#/viene", nav=request.getfixturevalue(letra))
     assert "km de vía" in page.locator("[data-seccion='previstos']").inner_text()
+    assert page.evaluate(DESBORDES) == []
+
+
+def _con_lluvia_corregida() -> dict:
+    docs = _textos_reales()
+    for q in (q for x in docs["prospectiva"]["pronosticos"] for q in x["probabilidades"] if q["evento"] == "lluvia24h>20mm"):
+        q.update(p=round(min(q["p"], 0.49), 2), pModelo=q["p"])
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_lo_que_viene_cabe_con_la_lluvia_corregida(abre, request, letra, ancho, alto):
+    """Corregida, el número cambia de nombre («con 40 % o más de lluvia fuerte») y es más largo."""
+    page, _ = abre(_con_lluvia_corregida(), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    assert re.search(r"ciudad(es)? con 40.% o más de lluvia fuerte", page.locator("[data-seccion='previstos']").inner_text())
     assert page.evaluate(DESBORDES) == []
 
 

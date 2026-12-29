@@ -15,7 +15,8 @@ const { contrastar } = await import(new URL('contraste.js', JS));
 const { ms } = await import(new URL('tiempo.js', JS));
 const { sala } = await import(new URL('sala.js', JS));
 const { detalleDimension, detalleGrupo, pantalla1 } = await import(new URL('pantalla1.js', JS));
-const { detalleVerificacion } = await import(new URL('pantalla2.js', JS));
+const { detalleVerificacion, detalleZona } = await import(new URL('pantalla2.js', JS));
+const { corregida } = await import(new URL('acierto.js', JS));
 
 const ejemplo = (n) => JSON.parse(readFileSync(new URL(`../../../docs/tablero/contrato/ejemplos/${n}.json`, import.meta.url), 'utf8'));
 const DOCS = { externo: ejemplo('externo'), interno: ejemplo('interno'), prospectiva: ejemplo('prospectiva') };
@@ -587,6 +588,20 @@ test('dice que no se sabe cuánto acierta el modelo solo mientras ninguna fila t
   const medido = texto(fila(12, null), fila(30, 0.08));
   assert.doesNotMatch(medido, nada);
   assert.match(medido, /cuánto acertó está abajo.*0,080 \(sin modelo: 0,100\)/s);
+});
+
+test('la probabilidad corregida se dice corregida, con lo que dio el modelo; sin corregir, que suele dar de más', () => {
+  const q = (mm, p, mas) => ({ evento: `lluvia24h>${mm}mm`, p, pVecindad: p, ...mas });
+  const doc = (veinte) => ({ pronosticos: [{ peligro: 'dengue', probabilidades: [] }, { peligro: 'lluvia', probabilidades: [veinte, q(50, 0.3)] }] });
+  assert.deepEqual([doc(q(20, 0.46, { pModelo: 0.94 })), doc(q(20, 0.94)), doc(q(20, 0.01, { pModelo: 0 })), { pronosticos: [{ peligro: 'dengue' }] }, null].map(corregida), [true, false, true, false, false]);
+  const con = String(detalleVerificacion([], true)), sin = String(detalleVerificacion([], false));
+  assert.match(con, /En las de 50 y 100 mm, un 27 % quiere decir.*va corregida/s);
+  assert.doesNotMatch(con, /sin corregir/);
+  assert.match(sin, /<p>Un 27 % quiere decir.*va hoy sin corregir, y el modelo suele dar de más/s);
+  const zona = (veinte) => String(detalleZona({ dias: [{ x: { probabilidades: [veinte, q(50, 0.3)], lectura: 'x' } }] }, [{ en: 0, dia: '2026-12-29' }]));
+  assert.match(zona({ ...q(20, 0.46, { pModelo: 0.94 }), pVecindad: 0.48 }), /46 % de más de 20 mm \(hasta 48 % a unos 30 km; el modelo dio 94 %\)/);
+  assert.match(zona(q(20, 0.46, { pModelo: 0.94 })), /46 % de más de 20 mm \(el modelo dio 94 %\)<.*30 % de más de 50 mm</s);
+  assert.match(zona(q(20, 0.94)), /94 % de más de 20 mm</);
 });
 
 // --- Vuelta 1 de personas simuladas: un dato que deja de llegar no puede parecer una mejora ------------------------

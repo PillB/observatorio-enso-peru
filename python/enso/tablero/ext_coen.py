@@ -1,4 +1,4 @@
-"""Fallecidos y desaparecidos por las lluvias, de los reportes de emergencia del COEN (INDECI).
+"""Fallecidos, desaparecidos y viviendas destruidas por las lluvias, de los reportes de emergencia del COEN (INDECI).
 
 El INDECI no publica una tabla nacional. Sí publica un reporte en PDF por emergencia, y otro cada vez que cambia. Su portal no
 responde fuera del Perú: el recolector los baja allá y los deja en la rama ``data-peru``, de donde se leen aquí.
@@ -39,9 +39,12 @@ DIAS = 30
 POR_CORRIDA = 40
 #: Días que pueden separar las fechas de dos reportes del mismo hecho cuando a uno le falta su código.
 MISMO_HECHO = 3
-CIFRAS = {"Fallecidos": "fallecidos", "Desaparecidos": "desaparecidos", "Heridos": "heridos", "Damnificados": "damnificados", "Afectados": "afectados"}
+CIFRAS = {"Fallecidos": "fallecidos", "Desaparecidos": "desaparecidos", "Heridos": "heridos", "Damnificados": "damnificados", "Afectados": "afectados",
+          "ViviendasDestruidas": "viviendas-destruidas"}
 #: Las que se dan también por distrito; las demás, por departamento.
-POR_DISTRITO = {"fallecidos", "desaparecidos"}
+POR_DISTRITO = {"fallecidos", "desaparecidos", "viviendas-destruidas"}
+#: La que no cuenta personas. En cada lugar dice de qué día es su reporte: casi todas son de un solo hecho, y puede tener varios días.
+VIVIENDAS = "viviendas-destruidas"
 #: Grupo → (cómo se dice, qué peligros del título entran). Un incendio o un viento fuerte no entra en ninguno.
 GRUPOS = {"huaicos": ("huaicos y deslizamientos", re.compile(r"huaico|desli[sz]amiento|derrumbe|alud|aluvion|flujo de detritos")),
           "lluvias": ("lluvias e inundaciones", re.compile(r"lluvias|inundacion|tormenta"))}
@@ -230,6 +233,16 @@ def _sumas(vigentes: list[dict]) -> dict[tuple[str, str, str], int]:
     return dict(out)
 
 
+def _dias_viviendas(vigentes: list[dict]) -> dict[tuple[str, str, str], str]:
+    """De qué días son los reportes que cuentan las viviendas destruidas de cada departamento y distrito."""
+    horas: dict = defaultdict(set)
+    for r in vigentes:
+        con_viviendas = [codigo for codigo, cifras in r["lugares"].items() if codigo and cifras.get(VIVIENDAS)]
+        for codigo in filter(None, (r["dep"] if r["total"].get(VIVIENDAS) else None, *con_viviendas)):
+            horas[(VIVIENDAS, r["grupo"], codigo)].add(desde_iso(r["hora"]).astimezone(LIMA).date())
+    return {k: f"en reportes del COEN del {', '.join(f'{d:%d/%m}' for d in sorted(v))}" for k, v in horas.items()}
+
+
 def _avisos(todas: list[list[dict]], memoria: dict) -> list[tuple[str, str]]:
     sin_leer = [e[0]["titulo"] for e in todas if _vale(e) is None]
     raros = sum(1 for r in memoria.values() if r and r.get("ilegible"))
@@ -238,9 +251,10 @@ def _avisos(todas: list[list[dict]], memoria: dict) -> list[tuple[str, str]]:
 
 
 def _filas(vigentes: list[dict], desde: datetime, hasta: datetime) -> list[dict]:
-    dia = f"{desde.astimezone(LIMA):%d/%m}"
-    return [indicador(f"{k}-{g}:{c}", COEN.dimension, f"Al menos: {k} por {GRUPOS[g][0]}, en reportes del COEN desde el {dia}", "personas", COEN,
-                      ambito(c), n, hasta) for (k, g, c), n in sorted(_sumas(vigentes).items())]
+    todos = f"en reportes del COEN desde el {desde.astimezone(LIMA):%d/%m}"
+    dias = _dias_viviendas(vigentes)
+    return [indicador(f"{k}-{g}:{c}", COEN.dimension, f"Al menos: {k.replace('-', ' ')} por {GRUPOS[g][0]}, {dias.get((k, g, c), todos)}",
+                      "viviendas" if k == VIVIENDAS else "personas", COEN, ambito(c), n, hasta) for (k, g, c), n in sorted(_sumas(vigentes).items())]
 
 
 def _recientes(memoria: dict, ahora: datetime) -> list[dict]:

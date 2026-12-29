@@ -20,6 +20,7 @@ También manda por Gmail el boletín de eventos El Niño que publica el sitio
 | `cortes-agua/` | Propuesta en revisión: cortes de agua de la Sunass. Sale de `build.mjs`, pero no está en `dist/` hasta que se active ([nota](cortes-agua/README.md)) |
 | `cortes-luz/` | Propuesta en revisión: cortes de luz de Osinergmin. Sale de `build.mjs`, pero no está en `dist/` hasta que se active ([nota](cortes-luz/README.md)) |
 | `vias-mtc/` | Propuesta en revisión: vías interrumpidas del MTC. No sale de `build.mjs` ni está en `dist/` hasta que se active ([nota](vias-mtc/README.md)) |
+| `datos-sanitarios/` | Propuesta en revisión: dengue y leptospirosis del CDC hasta distrito, e incidentes en establecimientos. Sale de `build.mjs`, pero no está en `dist/` hasta que se active ([nota](datos-sanitarios/README.md)) |
 | `probar-fuentes/` | Flujo de una sola vez: mira si las fuentes de agua, vías y luz le responden a ese n8n. No se activa ([paso 10](../docs/n8n.md#puesta-al-día-en-una-sola-sesión)) |
 | `tormentas-respaldo/` | Respaldo del pronóstico de tormentas: enciende el cálculo que corre en un contenedor al lado de n8n, y avisa. No está en `dist/` porque necesita ese contenedor ([cómo se instala](../docs/tormentas.md#el-respaldo-al-lado-de-n8n)) |
 | `test/` | Pruebas (`node --test n8n/test/*.test.mjs`), API de GitHub falsa y prueba de punta a punta con n8n real (`test/e2e.sh`) |

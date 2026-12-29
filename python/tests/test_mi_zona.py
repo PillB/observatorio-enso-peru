@@ -191,6 +191,14 @@ def test_las_opciones_se_tocan_con_un_dedo(abre):
 
 # --- lo que tarda o no llega ----------------------------------------------------------------------------------------
 
+def _elige_lambayeque(p):
+    """Con el teclado, como una persona: ``select_option`` avisa desde un guion, y la página no lo cuenta como un toque."""
+    p.focus("#zn-dep")
+    p.keyboard.type("Lambayeque")
+    p.keyboard.press("Tab")
+    assert p.input_value("#zn-dep") == "14"
+
+
 @pytest.mark.parametrize("modo", ["corta", "cuelga"])
 def test_los_avisos_y_las_listas_no_esperan_a_la_historia(abre, modo):
     """El catálogo pesa 6,9 MB. Si no llegaba, no había avisos ni departamentos que elegir, y nada lo decía."""
@@ -207,7 +215,7 @@ def test_los_avisos_y_las_listas_no_esperan_a_la_historia(abre, modo):
         expect(p.locator("#zn-historia-no")).to_have_count(0, timeout=20000)
     else:
         expect(p.locator("#zn-historia-leyendo")).to_be_visible()
-    p.select_option("#zn-dep", "14")
+    _elige_lambayeque(p)
     expect(p.locator("#zn-lugar")).to_contain_text("Lambayeque", timeout=20000)
     _busca(p, "piura")
     expect(p.locator("#zn-lugar")).to_contain_text("Piura")
@@ -243,7 +251,7 @@ def test_lo_que_se_elige_tras_reintentar_no_vuelve_al_lugar_de_antes(abre, cuand
     p.unroute(HISTORIA)
     p.route(HISTORIA, espera.append)
     p.click("#data-retry")
-    p.select_option("#zn-dep", "14")
+    _elige_lambayeque(p)
     if cuando == "con el lugar ya abierto":
         expect(p.locator("#zn-lugar")).to_contain_text("Lambayeque", timeout=20000)
     while not espera:
@@ -253,6 +261,31 @@ def test_lo_que_se_elige_tras_reintentar_no_vuelve_al_lugar_de_antes(abre, cuand
     p.wait_for_timeout(600)  # lo que se reponía abría el lugar de antes 400 ms después
     expect(p.locator("#zn-lugar")).to_contain_text("Lambayeque")
     assert p.input_value("#zn-dep") == "14" and "Lambayeque" in p.input_value("#zn-q")
+
+
+@pytest.mark.parametrize("busca", ["piura", "chiclayo"])
+def test_lo_que_se_busca_tras_reintentar_no_vuelve_al_lugar_de_antes(abre, busca):
+    """El buscador abría el lugar nuevo, y al terminar de cargar volvían la provincia y el distrito de antes en las listas. Eso avisaba
+    «change», y 400 ms después las listas reabrían lo suyo encima de lo que la persona buscó."""
+    p, espera = abre(), []
+    p.add_init_script("document.addEventListener('view:ready', () => { const d = document.documentElement.dataset; d.listas = Number(d.listas || 0) + 1; })")
+    p.route(HISTORIA, lambda r: r.abort())
+    _zona(p, "200104")
+    expect(p.locator("#data-retry")).to_be_visible(timeout=20000)
+    p.locator("html[data-listas='1']").wait_for(timeout=20000)
+    p.unroute(HISTORIA)
+    p.route(HISTORIA, espera.append)
+    p.click("#data-retry")
+    while not espera:
+        p.wait_for_timeout(20)
+    _busca(p, busca)
+    expect(p.locator("#zn-lugar")).not_to_contain_text("Castilla", timeout=20000)
+    elegido, direccion = p.inner_text("#zn-lugar"), p.evaluate("location.hash")
+    for r in espera:
+        r.continue_()
+    p.locator("html[data-listas='2']").wait_for(timeout=20000)
+    p.wait_for_timeout(600)
+    assert [p.inner_text("#zn-lugar"), p.evaluate("location.hash")] == [elegido, direccion]
 
 
 def test_sin_el_detalle_por_manzana_se_dice_y_se_puede_reintentar(abre):
