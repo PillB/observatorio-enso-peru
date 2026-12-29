@@ -11,7 +11,7 @@ canal Atom) se explica en [boletin.md](boletin.md).
 | Referencia | Qué se tomó |
 | --- | --- |
 | NOAA CPC, [*ENSO Diagnostic Discussion*](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml) | Abrir con el estado del sistema de alerta, una sinopsis de una frase y la fecha de la próxima edición |
-| BoM (Australia), [retiro del *ENSO Outlook* dial](https://www.bom.gov.au/climate/enso/) (diciembre de 2024) | Un indicador de vigilancia/alerta se lee como pronóstico: la escalera del ENFEN se muestra como su estado oficial, sin porcentajes inventados |
+| BoM (Australia), [retiro del *ENSO Outlook* dial](https://www.bom.gov.au/climate/enso/) (diciembre de 2024) | El BoM dejó de publicarlo: un solo factor no explica el clima. Lectura nuestra: un indicador así puede tomarse por un pronóstico, y por eso la escalera del ENFEN se muestra como su estado oficial, sin porcentajes inventados |
 | Met Office, [matriz de impacto](https://www.metoffice.gov.uk/weather/guides/warnings) | Por color: qué se espera y qué hacer |
 | OMM, [avisos basados en impactos](https://library.wmo.int/records/item/54669-wmo-guidelines-on-multi-hazard-impact-based-forecast-and-warning-services) | El mensaje dice qué va a pasar y a quién, no solo el peligro |
 | [Meteoalarm](https://meteoalarm.org/) | Juntar avisos oficiales sin crear niveles propios; leyenda siempre visible |

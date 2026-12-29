@@ -50,6 +50,7 @@ Cada nota (`news/items.jsonl`, `geo/items.json`) y cada aviso de
 | `texto` | El titular o el resumen nombran el lugar | 0,55–0,95 según la regla |
 | `medio` | Un medio regional que no nombra lugar: su departamento | 0,5 (0,6 gobiernos regionales; 0,35 búsquedas de Google Noticias, que no se publica) |
 | `correccion` | Una persona en la consola | 1,0 |
+| `zonas` | Un aviso meteorológico del SENAMHI con mapas: los departamentos de sus zonas, los de nivel más alto primero (`sourcefeed.places_from_zones`) | 1,0 |
 | `region` | Solo en el mapa de alertas: un aviso del SENAMHI sin PDF ni boletín del mismo aviso, por las regiones que nombra («sierra sur») | 0,6 (se marca «≈») |
 | `anterior` | Notas guardadas antes de esta versión, sin pistas para volver a ubicarlas | 0,7 |
 
@@ -360,6 +361,9 @@ valer de inmediato.
   que una clave equivocada y recibe el mismo mensaje.
 - Sesión de 12 horas en una cookie `__Host-` `HttpOnly`, `Secure`,
   `SameSite=Strict`; en D1 se guarda el SHA-256 del token, no el token.
+  «Salir» dice «Sesión cerrada» solo si el servidor lo confirma; si no, avisa
+  que quedó abierta y deja cerrarla otra vez
+  ([estados](maquinas-de-estado.md#17-consola-sesión-y-vista)).
 - **Lo que guarda el registro.** Cada ingreso, intento fallido, cambio,
   subida, descarga y salida queda con la hora y la dirección IP, y las
   páginas de ingreso lo dicen (una prueba compara esa frase con lo que se

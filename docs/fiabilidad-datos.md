@@ -2,8 +2,8 @@
 
 Qué pasa con cada dato que el observatorio escribe o pide cuando la red se corta, cuando dos personas hacen lo mismo
 a la vez o cuando un proceso se interrumpe a la mitad. Complementa [maquinas-de-estado.md](maquinas-de-estado.md)
-(los estados del sitio) con lo que se guarda fuera del navegador: la base D1 de la consola, la rama `data-manual` en
-GitHub y los pedidos del pipeline.
+(los estados del sitio) con lo que se guarda fuera del navegador: la base D1 del sitio (consolas, boletín y contadores),
+la del tablero, las ramas de datos en GitHub y los pedidos del pipeline.
 
 La pregunta de cada sección es la misma: **si esto se hace dos veces, o a medias, ¿qué queda?**
 
@@ -16,6 +16,12 @@ La pregunta de cada sección es la misma: **si esto se hace dos veces, o a media
 | Pedido de actualización | GitHub `repository_dispatch` | la API de documentos | grupo de concurrencia de `observatory.yml` | inocuo: queda una corrida en espera | se vuelve a pedir al abrir la consola |
 | Ingreso, sesión, contadores | D1 `sessions`, `attempts`, `audit` | la consola | `INSERT … ON CONFLICT DO UPDATE` atómico | cuenta otro intento (es lo que mide) | el lote es una transacción |
 | Analítica de versiones y uso | D1 `ab_exp`, `uso_daily` | cada visita, al salir | suma atómica en la fila | se cuenta dos veces (ver abajo por qué se acepta) | una solicitud, un lote |
+| Suscripción al boletín | D1 `boletin_subs`, `boletin_limits` | cualquiera, con su correo (`/api/boletin/*`) | `UPSERT` atómico por dirección; el cupo de correos se reserva con un `UPDATE` condicional | pedir otra vez renueva el plazo de una pendiente y no cambia una activa; confirmar otra vez responde `ya: true` | el cupo se aparta antes de mandar: un corte puede gastarlo, nunca pasarse |
+| Baja del boletín | D1 `boletin_subs` | la persona, con su enlace | un `DELETE` por fila | la segunda vez responde que ya no hay suscripción que borrar (404) | una sola sentencia |
+| Dato interno del tablero | D1 del tablero: `registros`, `registros_salud`, `vigentes` | cuentas con permiso (`/api/tablero/registros` y `/lote`) | bloqueo optimista por revisión: 409 con lo vigente | se reconoce y se responde lo guardado | hasta 500 filas en una transacción: todas o ninguna |
+| Documento externo o prospectiva | D1 del tablero: `publicaciones` | los robots, con token (`/api/tablero/ingesta/*`) | `UNIQUE` por tipo y hora: queda uno | el mismo documento responde 200 (`repetido: true`); uno que no es más nuevo, 409 | el sha256 debe coincidir; un lote |
+| Cálculo de tormentas | D1 del tablero: `publicaciones` | la Mac o el Google Cloud que lo calcula, con su propio token (`/api/tablero/ingesta/tormentas`) | la misma regla | la misma regla; al guardar uno se borra el anterior | un lote: queda el nuevo o el anterior. Los pronósticos anteriores y la cuenta de aciertos día por día están solo en el equipo que calcula, con copia en un disco externo si se conecta (la Mac) o de los últimos siete días (Google) ([tormentas](tormentas.md#qué-se-guarda-y-cómo-se-corrige)) |
+| Listas de dengue y corridas del ECMWF | ramas `data-dengue` y `data-ecmwf` | `tablero-dengue.yml` y `tablero-prospectiva.yml` | un flujo por rama, sin cancelar | sin cambios no hay commit | 3 intentos de subida; si no, la corrida falla |
 | Publicación del día | `public/data/` | pipeline | un flujo a la vez (`enso-production-publication`) | la misma entrada da la misma salida | se escribe en una carpeta temporal y se cambia de una vez |
 | Cachés de la cosecha | archivos JSON | `cosecha_historico`, `build_historico` | un flujo por rama | se retoma desde el estado guardado | `write_atomic`: archivo temporal y `os.replace` |
 | Copias crudas | rama `data-archive` | pipeline | solo ese flujo escribe ahí | `cp -n`: no reescribe lo archivado | un commit que borre algo no se sube |
@@ -132,6 +138,10 @@ sube por git, que sí verifica lo que guarda.
 | La respuesta se pierde en el navegador: un reintento, una sola revisión | `test_geo_console.py::test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once` |
 | Subir dos veces el mismo PDF; commit hecho sin fila en D1 | `js/doc_uploads.test.mjs` «volver a subir…», «si el commit se hizo…» |
 | Dispatch que falla: 201, fila pendiente, relevo al abrir la consola, una sola vez | `js/doc_uploads.test.mjs` «bandeja de salida…» |
+| Dos pedidos a la vez para la misma dirección nueva; confirmar dos veces; una baja que no borró nada | `js/boletin-subs.test.mjs` «E17…», «confirmar otra vez…», «una baja que no borró nada…» |
+| Tablero: sin `expectedRev`, reintento, dos envíos a la vez | `js/tablero_api.test.mjs` «sin expectedRev, 428…», «el reintento del mismo envío…», «dos envíos a la vez…» |
+| Ingesta del tablero: nuevo, repetido, más viejo y dos a la vez | `js/tablero_ingesta.test.mjs` «guarda lo nuevo…», «dos envíos distintos…» |
+| Tormentas: queda solo la última, cada token abre solo lo suyo | `js/tablero_tormentas.test.mjs` «guarda solo la última tormenta…», «cada token abre solo lo suyo…» |
 | Dos choques seguidos en la rama | `js/doc_uploads.test.mjs` «aguanta varias subidas…» |
 | `Retry-After` con fecha, espera con azar | `test_channels.py::test_retry_after_dates_and_jittered_backoff` |
 | Correcciones vigentes: reintento, `Retry-After`, 4xx definitivo | `test_geo.py::test_overrides_retry_a_passing_failure_and_respect_retry_after` |
