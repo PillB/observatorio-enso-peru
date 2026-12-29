@@ -148,3 +148,25 @@ it('cortes por cuantiles y clases', () => {
   assert.equal(M.classOf(10, br), br.length - 1);
   assert.deepEqual(M.quantileBreaks([], 5), []);
 });
+
+// «Wayka: notas sobre peligros climáticos · 1 registros propios · corroboran 1», en Fuentes de la Memoria (28-12-2026).
+it('la cuenta de cada fuente dice «1 registro», no «1 registros»', async () => {
+  const { cuentaFuente } = await import('../../../public/assets/js/historico.js');
+  assert.equal(cuentaFuente({ tipo: 'prensa', registros: 1, corroboran: 1 }), ' · 1 registro propio · corrobora 1');
+  assert.equal(cuentaFuente({ tipo: 'prensa', registros: 0, corroboran: 2 }), ' · corrobora 2');
+  assert.equal(cuentaFuente({ registros: 1234 }), ' · 1234 registros');
+  assert.equal(cuentaFuente({ tipo: 'complemento', registros: 1 }), ' · 1 ficha unida');
+  assert.equal(cuentaFuente({ tipo: 'prevencion', registros: 2 }), ' · 2 elementos');
+  assert.equal(cuentaFuente({}), '');
+});
+
+it('cada fuente de la Memoria lleva a su página o, si no se conoce, a lo que se descarga', async (t) => {
+  globalThis.document = { baseURI: 'https://enso-peru.pages.dev/' };
+  t.after(() => { delete globalThis.document; });
+  const { srcList } = await import('../../../public/assets/js/historico.js');
+  const lista = (f) => String(srcList({ fuentes: [{ nombre: 'Fuente', ...f }] }, 'eventos'));
+  assert.match(lista({ pagina: 'https://a.pe/pagina', url: 'https://a.pe/datos.csv' }), /href="https:\/\/a\.pe\/pagina"[^>]*>Fuente</);
+  assert.match(lista({ pagina: 'https://a.pe/pagina' }), /href="https:\/\/a\.pe\/pagina"/);
+  assert.match(lista({ url: 'https://a.pe/datos.csv' }), /href="https:\/\/a\.pe\/datos\.csv"/);
+  assert.doesNotMatch(lista({}), /<a /);
+});
