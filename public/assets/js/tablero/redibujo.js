@@ -14,7 +14,7 @@ function iguala(viejo, nuevo) {
   if (viejo.isEqualNode(nuevo)) return;
   if (nombre(viejo) !== nombre(nuevo)) viejo.replaceWith(nuevo);
   else if (viejo.nodeType !== 1) viejo.nodeValue = nuevo.nodeValue;
-  else { atributos(viejo, nuevo); hijos(viejo, nuevo); }
+  else { atributos(viejo, nuevo); if (!nuevo.hasAttribute('data-aparte')) hijos(viejo, nuevo); } // ``data-aparte``: lo llena otro, como el mapa
 }
 
 /** Deja a ``viejo`` con los hijos de ``nuevo``, tocando solo los que difieren. */

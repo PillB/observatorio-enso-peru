@@ -35,12 +35,12 @@ if (cfg.use_list === true || cfg.use_list === 'true') {
   list = (typeof body === 'string' ? JSON.parse(body) : body).subs || [];
 }
 const st = $getWorkflowStaticData('global');
-const keys = ['lastEdition', 'lastEditionAt', 'lastDigestDay', 'dailyEdition', 'dailyEditionAt', 'dailyDay', 'weeklyEdition', 'weeklyEditionAt', 'weeklyWeek', 'welcomed', 'outbox', 'dead'];
 const now = Date.now();
-const out = decide(doc, cfg, Object.fromEntries(keys.map((k) => [k, st[k]])), now, list);
+// El estado entero, y no una lista de campos: uno que faltaba en ella se guardaba y nunca se leía.
+const out = decide(doc, cfg, { ...st }, now, list);
 out.lastEdition = st.lastEdition || 0;
 // Sin nada que mandar no se llega a «Guardar estado»: lo revisado (un resumen sin novedades a su hora, ediciones que
 // no le tocan a nadie, correos que ya habían salido) se anota aquí, para no volver a revisarlo a deshora. En simulacro
 // («send» = false) no se anota nada.
-Object.assign(st, quietState(cfg, st, out, now));
+store(st, quietState(cfg, st, out, now));
 return [{ json: out }];

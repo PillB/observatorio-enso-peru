@@ -169,7 +169,7 @@ def test_a_department_that_goes_down_today_and_up_tomorrow_is_not_only_going_dow
     second = B.build(feed(old, low, aviso(6, 3, 11, "06")), {}, None, at, first)
     (line,) = [c for c in second["changes"] if c["rule"] == rule]
     assert sorted(line["folded"]) == ["06", "24"] and not [c for c in second["changes"] if c["rule"] == "departamento-baja"]
-    assert "Cajamarca: amarillo hoy y rojo en los próximos días" in line["text"] and "Tumbes baja a" in line["text"]
+    assert line["text"].endswith("(Cajamarca baja a amarillo y llega a rojo desde mié 11 nov, 00:00; Tumbes baja a sin avisos).")
 
 
 def _numerado(num: int, rank: int, desde: int, hasta: int = 2) -> dict:
@@ -543,6 +543,7 @@ def test_one_aviso_for_many_departments_is_one_line():
     assert [c["rule"] for c in second["changes"]] == ["aviso-nuevo"]
     c = second["changes"][0]
     assert sorted(c["folded"]) == ["14", "20", "24"] and "suben a naranja" in c["text"] and c["key"]
+    assert c["moves"] == {"14": [-1, 2], "20": [-1, 2], "24": [-1, 2]}
 
 
 def test_whatsapp_leads_with_what_changed_and_links_the_preview(doc):

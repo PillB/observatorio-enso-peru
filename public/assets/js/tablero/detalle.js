@@ -34,7 +34,7 @@ export const noAtiende = (x) => [conLugar(x), estaEn(x), x.reabre, x.atiende ? `
 function tablaAgencias(agencias, t) {
   const cerradas = agencias.filter((x) => x.clase === 'agencia' && ['cerrada', 'no_aperturo'].includes(x.estado));
   return html`${cerradas.length ? html`<h3>No atienden</h3><ul>${cerradas.map((x) => html`<li>${noAtiende(x)}</li>`)}</ul>` : ''}
-    ${tabla(['Sede', 'Atiende', 'Afuera, en su zona', 'Acceso', 'Clientes impactados', 'Cajeros caídos', 'La atiende', 'Hora'],
+    ${tabla(['Sede', 'Atiende', 'Frente externo, en su zona', 'Acceso', 'Clientes impactados', 'Cajeros caídos', 'La atiende', 'Hora'],
     agencias.map((x) => fila(conLugar(x), estadoDe(x), nivelDe(x), ACCESO[x.acceso], dato(x.clientes), dato(x.cajeros), x.atiende || '—', hora(x.corte, t))))}`;
 }
 

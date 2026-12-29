@@ -249,12 +249,12 @@ def test_una_edicion_a_las_12_en_punto_no_mezcla_el_que_termina_con_el_que_empie
 
 
 def test_la_baja_no_se_confunde_con_el_nivel_que_viene():
-    """«Cusco: amarillo hoy y rojo en los próximos días. El rojo era de antes…» daba por viejo el rojo anunciado."""
+    """«Cusco: amarillo; llega a rojo desde mañana. El rojo era de antes…» daba por viejo el rojo anunciado."""
     fila = {**NUMERADO, "detail": {"zones": [
         {"from": NUMERADO["valid"]["from"], "until": "2026-12-29T04:59:59Z", "levels": {"1": [f"{CUSCO}0101"]}},
         {"from": "2026-12-29T05:00:00Z", "until": NUMERADO["valid"]["until"], "levels": {"3": [f"{CUSCO}0101"]}}]}}
     assert _cambios(_luego(_nuevo(1, [PIURA]), viejos=(_viejo(deps=[CUSCO]), fila))) == [
-        f"Cusco: amarillo hoy y rojo en los próximos días.{ERA_ROJO}"]
+        f"Cusco: amarillo; llega a rojo desde mar 29 dic, 00:00.{ERA_ROJO}"]
 
 
 def test_la_baja_no_se_cuenta_dentro_del_aviso_que_se_cancelo_a_la_vez():
@@ -268,9 +268,9 @@ def test_la_baja_no_se_cuenta_dentro_del_aviso_que_se_cancelo_a_la_vez():
 
 
 def test_la_baja_da_el_nivel_de_la_pagina_y_no_el_del_que_falta():
-    """«Cusco: naranja hoy y rojo en los próximos días. El naranja es del pronóstico de quebradas…» daba por vigente el que terminó."""
+    """«Cusco: naranja; llega a rojo desde mañana. El naranja es del pronóstico de quebradas…» daba por vigente el que terminó."""
     doc = _luego(_nuevo(2, [PIURA]), viejos=(_viejo(3, [CUSCO]), _viejo(2, [CUSCO], QUEBRADAS), AMARILLO_Y_ROJO))
-    assert _cambios(doc) == ["Cusco: amarillo hoy y rojo en los próximos días." + FALTABA.format("quebradas", "naranja")]
+    assert _cambios(doc) == ["Cusco: amarillo; llega a rojo desde mar 29 dic, 00:00." + FALTABA.format("quebradas", "naranja")]
 
 
 def test_si_faltan_los_dos_la_baja_nombra_el_que_daba_mas():
@@ -997,7 +997,94 @@ def test_solo_es_recien_terminado_lo_que_ya_termino():
 
 def test_lo_que_no_se_pudo_confirmar_tampoco_da_por_actual_lo_que_no_empieza():
     luego = {"code": CUSCO, "name": "Cusco", "rank": 2, "now": False, "since": "2026-12-29T05:00:00+00:00"}
-    assert B.dep_change(luego, 3, unread=3)["text"].endswith("Con lo que sí se leyó, naranja desde mar 29 dic, 00:00.")
+    assert B.dep_change({**luego, "hazards": []}, 3, [], unread=3)["text"].endswith("Con lo que sí se leyó, naranja desde mar 29 dic, 00:00.")
+
+
+# --- Con una corrección (enso/correcciones.py) --------------------------------------------------------------------------------
+
+
+def _corregida(fila: dict, decia: str, dice: str, doc: dict) -> dict:
+    """La corrección de lo que el Boletín dijo de Cusco por ese aviso hasta esa edición."""
+    dicho = doc["editionAt"]
+    lugar = {"decia": decia, "dice": dice, "edicion": doc["edition"], "fecha": dicho, "enviado": dicho, "importante": True}
+    return {"id": "2026-12-28-fix-x", "clave": B._event_key(fila), "aviso": "aviso N° 540", "institucion": "SENAMHI", "motivo": "lectura",
+            "enlace": "https://www.senamhi.gob.pe/", "revisado": dicho, "hasta": dicho, "parcial": False, "lugares": {CUSCO: lugar}}
+
+
+def _del_540(rank: int) -> dict:
+    return _numero(540, rank, {str(rank): [CUSCO]}, -12, 72)
+
+
+def _con(horas: float, filas: list[dict], previa: dict | None = None, *fijas: dict) -> dict:
+    return B.build({"groups": [{"id": "alertas", "items": filas}]}, None, None, FIN + timedelta(hours=horas), previa, corrections=fijas)
+
+
+def test_corregir_otro_aviso_no_calla_la_baja_de_un_pronostico_que_termino():
+    """El naranja del aviso 540 fue un error, y el rojo lo daba el pronóstico que terminó a las 12:00. La baja se cuenta desde el rojo, con su
+    porqué, también cuando a la vez se corrige el 540: el pronóstico ya no estaba entre los avisos de la edición anterior."""
+    rojo = _viejo(3, [CUSCO])
+    falta = _con(1.3, [rojo, _del_540(2)], _con(-.25, [rojo, _del_540(2)]))
+    doc = _con(3, [rojo, _nuevo(1, [CUSCO]), _del_540(1)], falta, _corregida(_del_540(2), "naranja", "amarillo", falta))
+    assert doc["corrections"] and _cambios(doc) == ["Cusco baja de rojo a amarillo." + ERA_ROJO]
+
+
+@pytest.mark.parametrize("nuevo", [[], [_nuevo(0, [PIURA])]])
+def test_si_el_error_era_del_pronostico_que_termino_no_hubo_baja(nuevo):
+    """Leímos rojo y el pronóstico decía amarillo: «baja de rojo a amarillo. Hasta…, le daba rojo» repetía el error que la corrección quita."""
+    leido = lambda rank: {**_viejo(rank, [CUSCO]), "id": "viejo"}  # noqa: E731
+    sigue = _fila("sigue", "news-senamhi-avisos", 1, [CUSCO], FIN - timedelta(hours=30), 120)
+    antes = _con(-.25, [leido(3), sigue], _con(-20, [sigue]))
+    falta = _con(1.3, [leido(3), sigue], antes)
+    doc = _con(3, [leido(1), sigue, *nuevo], falta, _corregida(leido(3), "rojo", "amarillo", antes))
+    assert falta["state"]["told"] == {CUSCO: 3} and doc["corrections"] and _cambios(doc) == []
+
+
+@pytest.mark.parametrize("orden", [1, -1])
+@pytest.mark.parametrize("dice", ["amarillo", "ninguno"])
+def test_la_fila_equivocada_se_reconoce_entre_varias_y_aunque_ya_no_venga(orden, dice):
+    """El SENAMHI publica una fila por nivel. La de Cusco se leyó mal en rojo; al corregirla dice amarillo o sale del feed (era un simulacro)."""
+    mala = lambda rank: {**_viejo(rank, [CUSCO]), "id": "viejo-cusco"}  # noqa: E731
+    piura, sigue = _viejo(2, [PIURA]), _fila("sigue", "news-senamhi-avisos", 1, [CUSCO], FIN - timedelta(hours=30), 120)
+    antes = _con(-.25, [*[mala(3), piura][::orden], sigue], _con(-20, [sigue]))
+    luego = [*[mala(1), piura][::orden]] if dice == "amarillo" else [piura]
+    doc = _con(3, [*luego, sigue, _nuevo(2, [PIURA])], antes, _corregida(mala(3), "rojo", dice, antes))
+    assert doc["corrections"] and _cambios(doc) == []
+
+
+def test_con_un_aviso_sin_confirmar_no_se_dice_sin_avisos_hoy():
+    """El río que daba amarillo no se pudo volver a leer: hoy puede seguir. Lo que queda, naranja, empieza mañana."""
+    rio, otro = _fila("rio", "news-senamhi-avisos", 1, [CUSCO], FIN - timedelta(hours=12), 72), _numero(539, 3, {"3": [CUSCO]}, -12, 72)
+    manana = _fila("manana", "news-senamhi-avisos", 2, [CUSCO], FIN + timedelta(hours=12))
+    antes = _con(-10, [rio, otro, manana])
+    sin_leer = {**rio, "unread": True, "readAt": (FIN - timedelta(hours=10)).isoformat(),
+                "valid": {"from": rio["valid"]["from"], "until": (FIN - timedelta(hours=9)).isoformat()}}
+    dice = lambda filas: next(c["text"] for c in _con(-8, filas, antes)["changes"] if c.get("dep") == CUSCO)  # noqa: E731
+    assert dice([manana]) == "Cusco: sin avisos hoy y naranja desde mar 29 dic, 00:00."
+    assert dice([sin_leer, manana]) == "Cusco: no se pudo confirmar si sigue su aviso amarillo; llega a naranja desde mar 29 dic, 00:00."
+
+
+def test_corregir_el_nivel_que_quedo_no_repite_una_baja_que_ya_se_dijo():
+    """«Baja de rojo a naranja» ya salió cuando llegó el siguiente. El naranja era un error del 540: al corregirlo, Cusco no baja otra vez."""
+    rojo, amarillo = _viejo(3, [CUSCO]), _nuevo(1, [CUSCO])
+    baja = _con(3, [rojo, amarillo, _del_540(2)], _con(-.25, [rojo, _del_540(2)]))
+    assert _cambios(baja) == ["Cusco baja de rojo a naranja." + ERA_ROJO]
+    doc = _con(5, [rojo, amarillo, _del_540(1)], baja, _corregida(_del_540(2), "naranja", "amarillo", baja))
+    assert doc["corrections"] and _cambios(doc) == []
+    assert "Cusco baja de rojo a amarillo." + ERA_ROJO in [c["text"] for c in doc["recent"][1]["changes"]]
+
+
+def test_un_nivel_sin_empezar_se_dice_igual_al_corregir_el_aviso_que_no_se_pudo_leer():
+    """La edición guardada seguía diciendo «estaba en rojo y no se pudo confirmar», y el rojo ya se había corregido."""
+    otro = _numero(539, 3, {"3": [CUSCO]}, -12, 72)
+    manana = _fila("manana", "news-senamhi-avisos", 2, [CUSCO], FIN + timedelta(hours=12))
+    antes = _con(-10, [_del_540(3), otro, manana])
+    baja = _con(-8, [manana], antes)
+    c = next(c for c in baja["changes"] if c.get("dep") == CUSCO)
+    assert c["left"] == "naranja desde mar 29 dic, 00:00"
+    assert B.drop_from(c, 2)["text"] == "Cusco: sin avisos hoy y naranja desde mar 29 dic, 00:00."
+    dudosa = B.dep_change({**next(s for s in baja["segments"] if s["code"] == CUSCO)}, 3, [], unread=3)
+    sin_duda = {k: v for k, v in dudosa.items() if k != "unread"}
+    assert B.drop_from(sin_duda, 3)["text"] == "Cusco: sin avisos hoy y naranja desde mar 29 dic, 00:00."
 
 
 @pytest.mark.parametrize("fuente, titulo, capa", [

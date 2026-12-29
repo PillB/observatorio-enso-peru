@@ -41,7 +41,11 @@ HEADERS = """\
   Cache-Control: public, max-age=0, must-revalidate
 
 /data/archive/*
+  X-Robots-Tag: noindex
   Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'
+
+/data/news/*
+  X-Robots-Tag: noindex
 
 /admin/*
   X-Robots-Tag: noindex, nofollow

@@ -1,4 +1,4 @@
-"""Lo nuevo en «Afuera»: cortes con su tipo, vías cortadas una por una y protestas informadas por la Defensoría.
+"""Lo nuevo en «Frente externo»: cortes con su tipo, vías cortadas una por una y protestas informadas por la Defensoría.
 
 Las respuestas son las reales del 24 de diciembre de 2026; los valores esperados se contaron en ellas a mano.
 """
