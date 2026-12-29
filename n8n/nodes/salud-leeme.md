@@ -15,7 +15,7 @@ CSV en UTF-8, separados por comas, con punto decimal. **Vacío es «sin dato», 
 | `cdc_provincia_edad_sexo.csv` | lo mismo que `cdc_edad_sexo.csv`, por provincia | + provincia, medida, dimension, categoria |
 | `cdc_provincia_cobertura.csv` | cada tabla de provincia que se esperaba | + provincia, medida, formato |
 | `cdc_departamento_historico.csv` | las filas de `cdc_departamento.csv` de cada corte guardado | enfermedad, departamento, fecha_corte |
-| `incidentes_candidatos.csv` | un título de Contraloría, SUSALUD o DIGEMID **por revisar** | enlace, categoria |
+| `incidentes_candidatos.csv` | un título de Contraloría o SUSALUD **por revisar** | enlace, categoria |
 | `estado.json` | cómo terminó la última corrida | |
 
 Los CSV del CDC, salvo el histórico, son el último corte. Si ese día no se pudo leer todo, `cdc_edad_sexo.csv` y los tres de provincia con semanas, edades y cobertura siguen siendo los del último corte leído entero: lo dicen su `fecha_corte` y `corte_detalle` en `estado.json`. Los cortes anteriores están en los commits de esta rama.

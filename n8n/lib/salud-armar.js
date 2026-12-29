@@ -125,8 +125,7 @@ function rechazosDe(cdc) {
   const n = cdc.cobertura.rechazado + cdc.departamentos_rechazados.length;
   return n ? [...avisos, `CDC: ${n} tablas no cuadran y no se publican; el motivo está en la cobertura y en departamentos_rechazados`] : avisos;
 }
-/** Un índice que deja de dar títulos. El bloqueo de DIGEMID a los servidores ya se conoce: se anota y no se avisa cada vez. */
-const callado = ([fuente, { estado }]) => estado !== 'leida' && !(estado === 'bloqueada' && INDICES.find((i) => i.fuente === fuente).bloqueoConocido);
+const callado = ([, { estado }]) => estado !== 'leida';
 
 /** Lo que tiene que ver una persona. */
 function fallasDe({ cdc, incidentes }) {

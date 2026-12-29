@@ -37,7 +37,7 @@ const NOTA = `## Datos sanitarios: dengue, leptospirosis e incidentes
 1. Publicado, corre a las **9:40, 13:40, 17:40 y 21:40 de Lima**. Este n8n tiene que estar encendido a esa hora.
 2. El CDC saca un corte por día, de lunes a viernes. Si el corte ya está publicado entero, no vuelve a recorrer la sala.
 3. Con un corte nuevo lee el país, los departamentos y todas las provincias, y comprueba las sumas. Tarda unos 12 minutos.
-4. Lee el primer índice de Contraloría, SUSALUD y DIGEMID y suma los títulos nuevos **por revisar**.
+4. Lee el primer índice de Contraloría y SUSALUD y suma los títulos nuevos **por revisar**.
 5. Todo va en un solo commit de la rama. Si la rama no existe, la crea. Lo que no se pudo leer queda como estaba.
 
 No usa ningún modelo de IA. Las camas no están aquí: ENSO ya las lee cada hora (python/enso/tablero/ext_camas.py).`;

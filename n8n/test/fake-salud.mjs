@@ -1,4 +1,4 @@
-// CDC, gob.pe, DIGEMID y GitHub falsos para probar el flujo de datos sanitarios. Las respuestas del CDC son reales
+// CDC, gob.pe y GitHub falsos para probar el flujo de datos sanitarios. Las respuestas del CDC son reales
 // (fixtures/datos-sanitarios/sala.json.gz dice de dónde salen); aquí solo se repite el diálogo de la sala.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -64,13 +64,13 @@ function repositorio(estado) {
 
 /** `estado` se cambia entre corridas: `sala`, lo que dan los índices, y `rechaza`, un pedido a GitHub que falla. */
 export function servidorFalso() {
-  const estado = { sala: salaFalsa(), indices: { contraloria: [200, pagina('contraloria.html')], susalud: [200, pagina('susalud.html')], digemid: [403, 'Forbidden'] }, rechaza: '', archivos: new Map() };
+  const estado = { sala: salaFalsa(), indices: { contraloria: [200, pagina('contraloria.html')], susalud: [200, pagina('susalud.html')] }, rechaza: '', archivos: new Map() };
   const repo = repositorio(estado);
   async function responder(metodo, url, crudo) {
     const ruta = decodeURIComponent(url.pathname);
     if (ruta.includes('__sockjs__')) { const r = await estado.sala.pedir(url.href, crudo); return [r.estado, r.texto]; }
     if (ruta.includes('shiny_sala_diaria_web')) { const [a, m, d] = estado.sala.datos[url.searchParams.get('enf')].corte.split('-'); return [200, `<p>Corte diario: ${d}-${m}-${a}</p>`]; }
-    const indice = Object.keys(estado.indices).find((i) => ruta.includes(`/${i}/`) || (i === 'digemid' && ruta.includes('/webDigemid/')));
+    const indice = Object.keys(estado.indices).find((i) => ruta.includes(`/${i}/`));
     if (indice) return estado.indices[indice];
     const pedido = ruta.split('/observatorio-enso-peru/')[1] ?? '';
     return estado.rechaza === `${metodo} ${pedido}` ? [503, { message: 'no disponible' }] : repo(metodo, pedido, crudo ? JSON.parse(crudo) : {}, url.searchParams.get('ref'));

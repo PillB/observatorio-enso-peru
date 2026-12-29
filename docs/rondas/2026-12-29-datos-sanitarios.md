@@ -22,7 +22,7 @@ Alternativas: seguir con los Excel desde un equipo con navegador; o un flujo por
 4. Dos distritos con el mismo nombre se confunden. Fixed: el ubigeo se busca con departamento y provincia, y queda vacío si no se halla (`el ubigeo separa a los distritos con el mismo nombre y no adivina`).
 5. En enero la sala empieza de cero y se pierde el año. Fixed: el último corte queda en `cierre-AAAA/enfermedad/` (`al cambiar el año, el último corte del anterior queda en su carpeta`).
 6. Los conteos de 1 a 4 personas por distrito, sexo o edad salen completos, y T76 manda ocultarlos. Trade-off T396: falta que quien administra el tablero lo acepte.
-7. DIGEMID rechaza a los servidores y sus alertas no llegan. Gap: queda `bloqueada` en `estado.json`, no se rodea.
+7. DIGEMID rechaza la lectura automática, y las alertas del handover las había leído un programa. Fixed: se quitaron de la foto y el flujo no le pide nada (`los incidentes salen por revisar, sin repetirse y sin rodear un bloqueo`). Gap: esas alertas no llegan hasta que las baje una persona.
 
 ## Compensaciones
 

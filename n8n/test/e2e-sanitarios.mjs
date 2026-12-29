@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prueba de punta a punta del flujo de datos sanitarios con n8n de verdad y el CDC, gob.pe, DIGEMID y GitHub falsos.
+// Prueba de punta a punta del flujo de datos sanitarios con n8n de verdad y el CDC, gob.pe y GitHub falsos.
 //
 //   node n8n/test/e2e-sanitarios.mjs <imagen de n8n, o ruta de bin/n8n> <carpeta de trabajo>
 import assert from 'node:assert/strict';
@@ -36,7 +36,7 @@ writeFileSync(join(dir, 'credenciales.json'), JSON.stringify([
 assert.equal(await correr('credenciales.out', 'import:credentials', `--input=${ruta('credenciales.json')}`), 0);
 // El archivo que se importa, tal cual, salvo las direcciones.
 const exportado = readFileSync(new URL('../datos-sanitarios/enso-n8n-datos-sanitarios.json', import.meta.url), 'utf8');
-writeFileSync(join(dir, 'flujo.json'), exportado.replaceAll(/https:\/\/(app7\.dge|www|www\.digemid\.minsa)\.gob\.pe/g, local).replaceAll('https://api.github.com', local));
+writeFileSync(join(dir, 'flujo.json'), exportado.replaceAll(/https:\/\/(app7\.dge|www)\.gob\.pe/g, local).replaceAll('https://api.github.com', local));
 assert.equal(await correr('importar.out', 'import:workflow', `--input=${ruta('flujo.json')}`), 0);
 
 let numero = 0;
@@ -55,7 +55,7 @@ assert.equal(r.guardado?.resultado, 'completo', r.texto.slice(-3000));
 assert.match(r.archivos.get('cdc_departamento.csv'), /^dengue,TUMBES,2772,2120,4892,,1,4,5,2026-12-28,/m);
 assert.equal(filasDe(r, 'cdc_departamento.csv'), 6);
 assert.deepEqual([r.guardado.cdc.cobertura.sin_archivo, r.guardado.cdc.cobertura.rechazado], [0, 0]);
-assert.equal(r.guardado.incidentes.fuentes.DIGEMID.estado, 'bloqueada');
+assert.deepEqual(Object.keys(r.guardado.incidentes.fuentes), ['Contraloría', 'SUSALUD']);
 assert.ok(filasDe(r, 'incidentes_candidatos.csv') > 0);
 assert.match(r.archivos.get('README.md'), /Rama solo de datos/);
 const { pedidos } = estado.sala;

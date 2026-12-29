@@ -16,8 +16,9 @@ const GEO = require('../lib/cortes-ubigeo.json');
 const AHORA = Date.parse('2026-12-28T21:40:00-05:00');
 const LEEME = readFileSync(new URL('../nodes/salud-leeme.md', import.meta.url), 'utf8');
 const VACIA = { nueva: true, parents: [], base: {}, lista: [], textos: {} };
-const NADA = [{ statusCode: 200, data: pagina('contraloria.html') }, { statusCode: 200, data: pagina('susalud.html') }, { statusCode: 403 }];
+const NADA = [{ statusCode: 200, data: pagina('contraloria.html') }, { statusCode: 200, data: pagina('susalud.html') }];
 const flujo = PROPOSALS['datos-sanitarios/enso-n8n-datos-sanitarios.json'];
+const cadenaDelFlujo = JSON.stringify(flujo);
 const cfgDe = Object.fromEntries(flujo.nodes.find((n) => n.name === 'Configuración').parameters.assignments.assignments.map((x) => [x.name, x.value]));
 
 async function lectura(sala = salaFalsa(), opciones, hasta = Infinity) {
@@ -291,24 +292,23 @@ test('datos sanitarios: el ubigeo separa a los distritos con el mismo nombre y n
 });
 
 test('datos sanitarios: los incidentes salen por revisar, sin repetirse y sin rodear un bloqueo', () => {
-  const [cgr, , digemid] = S.INDICES;
+  const [cgr] = S.INDICES;
+  assert.ok(!cadenaDelFlujo.toLowerCase().includes('digemid.minsa'), 'su sitio rechaza la lectura automática: no se le pide nada');
   const l = S.leerIndice(cgr, { statusCode: 200, data: pagina('contraloria.html') }, '2026-12-28');
   assert.ok(l.filas.some((f) => /control de fármacos del Hospital Regional de Huacho/.test(f.titulo) && f.categoria === 'abastecimiento_medicinas' && f.fecha_publicacion === '2026-12-21'));
   assert.ok(l.filas.every((f) => f.estado === 'por revisar'));
   assert.ok(!l.filas.some((f) => /socavón/.test(f.titulo)), 'un socavón en la Costa Verde no es de salud');
-  const d = S.leerIndice(digemid, { statusCode: 200, data: pagina('digemid.html') }, '2026-12-28');
-  assert.deepEqual(d.filas.map((f) => [f.titulo, f.fecha_publicacion]), [['ALERTA DIGEMID N°151-2026', '2026-12-14'], ['ALERTA DIGEMID N°150-2026', '2026-12-14']]);
-  assert.deepEqual(S.leerIndice(digemid, { statusCode: 403 }, 'x').estado, 'bloqueada');
-  assert.deepEqual(S.leerIndice(digemid, { statusCode: 200, data: 'One moment, please…' }, 'x').estado, 'cambio_de_formato');
-  assert.deepEqual(S.leerIndice(digemid, { error: 'timeout' }, 'x').estado, 'caida');
+  assert.deepEqual(S.leerIndice(cgr, { statusCode: 403 }, 'x').estado, 'bloqueada');
+  assert.deepEqual(S.leerIndice(cgr, { statusCode: 200, data: 'One moment, please…' }, 'x').estado, 'cambio_de_formato');
+  assert.deepEqual(S.leerIndice(cgr, { error: 'timeout' }, 'x').estado, 'caida');
   const aviso = (titulo) => `<li><h3><a href="/institucion/contraloria/noticias/1-x">${titulo}</a></h3><time datetime="2026-12-20"></time>`;
   for (const [titulo, n] of [['Cierre de centros de salud en Piura', 1], ['Establecimientos de salud sin agua potable', 1], ['Puestos de salud con equipos en mal estado', 1], ['Clausuran una clínica', 1], ['Cierre de una carretera en Piura', 0]]) {
     assert.equal(S.leerIndice(cgr, { statusCode: 200, data: aviso(titulo) }, 'x').filas.length, n, titulo);
   }
   const vacio = { pais: { error: 'x', paises: [] }, departamentos: [] };
   const conBloqueo = (respuestas) => armar(vacio, { respuestas }).estado.fallas;
-  assert.deepEqual(conBloqueo(NADA), ['CDC: x'], 'el bloqueo de DIGEMID ya se conoce');
-  assert.deepEqual(conBloqueo([{ statusCode: 403 }, NADA[1], NADA[2]]), ['CDC: x', 'Contraloría: bloqueada, HTTP 403']);
+  assert.deepEqual(conBloqueo(NADA), ['CDC: x']);
+  assert.deepEqual(conBloqueo([{ statusCode: 403 }, NADA[1]]), ['CDC: x', 'Contraloría: bloqueada, HTTP 403']);
   const revisado = l.filas.map((f) => ({ ...f, estado: 'descartado' }));
   assert.deepEqual(S.unirIncidentes(revisado, l.filas), S.unirIncidentes(revisado, []), 'lo que alguien ya revisó no se pisa');
 });
