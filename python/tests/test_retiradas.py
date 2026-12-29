@@ -127,6 +127,13 @@ def test_csv_rows_by_link_title_or_an_id_already_found():
     assert gone.csv(team) == team.split("\n")[0] + "\n"
 
 
+def test_what_authorities_said_loses_the_withdrawn_note():
+    """Se arrastra en el mismo archivo que los grupos cuando una corrida no leyó noticias."""
+    said = [{"id": i["id"], "quien": "COEN", "titular": i["title"], "url": i["link"]} for i in (*COPIES, other(1))]
+    got = withdrawn().carried("news/clusters.json", {"days": 14, "clusters": [], "declaraciones": said})
+    assert got["declaraciones"] == said[-1:]
+
+
 def test_clusters_lose_the_note_and_its_title():
     link = [{"id": i["id"], "title": i["title"], "url": i["link"], "outlet": "Diario"} for i in [*COPIES, other(1)]]
     lead = {"id": "c1", "title": TITLE, "summary": "El vecino Quimbaya…", "count": 4, "links": link}

@@ -141,7 +141,12 @@ class Withdrawn:
         """``news/clusters.json`` de la publicación anterior (una corrida que no leyó noticias)."""
         if not self or not isinstance(doc.get("clusters"), list):
             return doc
-        return {**doc, "clusters": [c for c in map(self._cluster, doc["clusters"]) if c]}
+        dichas = {"declaraciones": [d for d in doc["declaraciones"] if not self._dicha(d)]} if doc.get("declaraciones") else {}
+        return {**doc, "clusters": [c for c in map(self._cluster, doc["clusters"]) if c], **dichas}
+
+    def _dicha(self, d: dict) -> bool:
+        """¿Lo dicho por una autoridad (``enso/declaraciones.py``) sale de una nota retirada?"""
+        return self._link({"id": d.get("id"), "url": d.get("url"), "title": d.get("titular")})
 
     def _cluster(self, c: dict) -> Optional[dict]:
         links = c.get("links") or []
