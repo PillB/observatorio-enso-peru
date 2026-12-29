@@ -11,7 +11,7 @@ import { mirar } from './mirar.js';
 import { delGrupo, enumera } from './modelo1.js';
 import { DISPOSICION, FILAS_AFUERA, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
 import { chip, chipResultado, enlace, hora } from './piezas.js';
-import { colorPropio, esEvento, ordena } from './reciente.js';
+import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
 import { sinCierres, sinVias, viasDe } from './vias.js';
 import { vistaVias } from './vias-vista.js';
 
@@ -222,7 +222,7 @@ function comun(fila, ahora, debajo = false) {
 function lugares(fila, ahora) {
   const { antiguos } = fila, lista = ordena(fila.lista, enElDia), ausente = (i) => i.estado === 'sin_dato' && i.ambito.nivel === 'nacional';
   const faltan = lista.filter(ausente), hay = lista.filter((i) => !ausente(i)), resto = hay.slice(PRIMERAS);
-  return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${lista.some(colorPropio) ? html`<p class="tb-nota">Color puesto por acuerdo del equipo, no por un nivel oficial. En rojo, ${ACUERDO[fila.id]}.</p>` : ''}
+  return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${lista.some(colorPropio) ? html`<p class="tb-nota">Color puesto por acuerdo del equipo, no por un nivel oficial. En rojo, ${ACUERDO[fila.id] || ACUERDO[temaDe(lista.find(colorPropio))]}.</p>` : ''}
     ${lista.length ? tablaLugares([...hay.slice(0, PRIMERAS), ...faltan], ahora) : html`<p>Sin dato nuevo.</p>`}
     ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
     ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}`;

@@ -333,8 +333,6 @@ def _reporte(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
     avisos: list[tuple[str, str]] = []
     suyo = _intenta(lambda: _de_tabla(ctx), "no se usa la tabla de vías", avisos)
     enlaces = _enlaces(ctx, avisos)
-    if not suyo and not enlaces:
-        raise FuenteCaida(avisos[-1][1])
     for _, _, lee, porque in _candidatos(ctx, suyo, enlaces, avisos):
         r = _intenta(lee, porque, avisos)
         if r:

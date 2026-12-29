@@ -32,7 +32,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Iterable, Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from . import rios
+from . import rios, tsunami
 from .archive import news_page
 from .documentos import COEN_FEED, MAX_FEED_PAGES, feed_page
 from .feedparse import LIMA, MAX_FEED_BYTES, FeedError, parse as parse_any, truncated
@@ -65,6 +65,9 @@ class Feed:
     max_bytes: int = MAX_FEED_BYTES
     #: Peligros que cubre una fuente oficial de alertas (para el registro de fuentes).
     covers: tuple[str, ...] = ()
+    #: Textos que hacen relevante una entrada aunque no nombre al Perú: los sismos cuya amenaza ya se mostró
+    #: (``sourcefeed.open_quakes``). El mensaje final del PTWC no repite la lista de costas.
+    follow: tuple[str, ...] = ()
     #: Capa de ArcGIS (``adapter="arcgis"``): el nombre que la capa del URL tiene en el servidor. Una capa vacía no
     #: trae campos, así que «sin avisos vigentes» y «la capa se renumeró o se retiró» se ven iguales: cuando llega
     #: vacía se comprueba el nombre en el listado del servicio (``check_layer``).
@@ -1303,6 +1306,13 @@ def _empty_layer_moved(f: Feed, parsed, fetch, st: dict, listings: Optional[dict
     return moved
 
 
+def _followed(f: Feed, summary: str) -> bool:
+    """El final de un sismo que ya se publicó, aunque no nombre al Perú. Uno que sigue la amenaza y no lo nombra no se publica: no
+    dice nada del Perú («FOR OTHER AREAS… A FORECAST HAS NOT YET BEEN COMPUTED»), y vale el último que sí lo nombró. Entre 2016 y
+    2026 pasó en tres sismos, los tres con olas de menos de 0,3 m para el Perú: salían en rojo."""
+    return any(x in summary for x in f.follow) and tsunami.ptwc_estado("", summary) != "threat"
+
+
 def _entry_text(f: Feed, e: dict, oldest: str) -> Optional[tuple[str, str, str, str]]:
     """Medio, titular, resumen y motivo de relevancia de una entrada, o None si no es una nota que interese."""
     if oldest and (not e["published"] or e["published"] < oldest):
@@ -1312,7 +1322,7 @@ def _entry_text(f: Feed, e: dict, oldest: str) -> Optional[tuple[str, str, str, 
         return None  # publicaciones en redes sociales, no notas de prensa
     title = _strip_outlet(e["title"], outlet)
     summary = _strip_summary(e["summary"], e["title"], title, outlet)
-    why = relevance(f, title, summary)
+    why = "impacto" if _followed(f, summary) else relevance(f, title, summary)
     if not why:
         return None
     return outlet, title, summary, why
@@ -1379,7 +1389,7 @@ def _entry_item(f: Feed, e: dict, st: dict, seen_at: str, future: str, oldest: s
         return None
     outlet, title, summary, why = text
     joined = f"{title} {summary}"
-    named_peru = any((f.adapter in PERU_ONLY_ADAPTERS, PERU_WORD_RE.search(joined)))
+    named_peru = any((f.adapter in PERU_ONLY_ADAPTERS, PERU_WORD_RE.search(joined), _followed(f, summary)))
     if _foreign_outlet(f, e, named_peru):
         return None
     hint = _geo_hint(f, e)

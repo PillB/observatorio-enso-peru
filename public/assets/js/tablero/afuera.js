@@ -22,7 +22,7 @@ export function distanciaKm(a, b) {
 }
 
 /** Un hecho sigue en curso mientras el robot lo siga listando: su plazo corre desde el documento, no desde el hecho. */
-const HORAS_SIN_ROBOT = 24;
+export const HORAS_SIN_ROBOT = 24;
 function estadoAhora(i, fuente, ahora, generadoEn) {
   if (i.estado !== 'vigente') return i.estado;
   if (esEvento(i)) return horasDesde(generadoEn, ahora) <= HORAS_SIN_ROBOT ? 'vigente' : 'atrasado';

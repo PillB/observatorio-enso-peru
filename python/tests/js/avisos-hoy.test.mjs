@@ -113,6 +113,8 @@ it('un rojo que su fuente publicó sin departamento sale en la franja: una amena
   // Sintético, con la forma en que quedan los mensajes del PTWC: nivel 3 y ningún lugar.
   const tsunami = { ...rojo('ptwc', ['sismo'], []), title: 'Amenaza de tsunami', institution: 'PTWC', severity: { rank: 3, label: 'Amenaza de tsunami' } };
   const solo = texto(franjaHoy(feed([tsunami]), NOCHE));
+  // El PTWC sigue su aviso y al Perú le pronostica olas de menos de 0,3 m (``tsunami._amenaza_o_leve``): no es un rojo.
+  assert.equal(motivos([{ ...tsunami, severity: { rank: 0, label: 'Para el Perú, olas de menos de 0,3 m' } }]).Tsunami, undefined);
   assert.match(solo, /^Avisos oficiales en rojo ahora: Tsunami: su fuente no indica el departamento\. .*Tsunami , PTWC \(Amenaza de tsunami\): su fuente no indica el departamento, hasta el/);
   assert.match(solo, /El nivel de un tsunami para el Perú lo da la Dirección de Hidrografía y Navegación \(DHN\)/);
   const con = texto(franjaHoy(feed([tsunami, INCENDIO]), NOCHE));
@@ -208,11 +210,11 @@ it('un boletín de la DHN que no se pudo leer no borra la alerta que ya se leyó
   const NO_LEIDO = /no se pudo leer el último boletín de la DHN sobre un sismo reciente\./;
   // 4 dio la alerta: sigue, y además se dice que falta leer el 5.
   assert.match(texto(ver(con(5))), /^Alerta de tsunami de la DHN por el sismo del martes 29, 18:24: .*No sabemos si hay otros avisos oficiales en rojo ahora: no se pudo leer lo último de la DHN\./);
-  // Con uno que evalúa después de la alerta, lo mismo: evaluar no es cancelar. A las 25 horas la alerta sigue.
+  // Con uno que evalúa después de la alerta, lo mismo: evaluar no es cancelar. A las 31 horas la alerta sigue.
   const evalua = (b) => ({ ...b, severity: null, levelStatus: { code: 'en-evaluacion' } });
   const tras4 = kam(5).map((b) => (b.url.endsWith('-5') ? evalua(b) : b));
   assert.match(texto(ver(tras4)), /^Alerta de tsunami de la DHN .*No sabemos si hay otros avisos oficiales en rojo ahora: la DHN todavía evalúa un tsunami\. .*el último boletín de la DHN sobre un sismo reciente no dice todavía/);
-  assert.match(texto(ver(tras4, Date.parse('2025-07-31T00:25:00Z'))), /^Alerta de tsunami de la DHN .*Este sitio no leyó ningún otro aviso/);
+  assert.match(texto(ver(tras4, Date.parse('2025-07-31T06:25:00Z'))), /^Alerta de tsunami de la DHN .*Este sitio no leyó ningún otro aviso/);
   // 3 evaluaba y el 4 no se leyó; o el único que hay no se leyó: tampoco es una lectura limpia.
   for (const items of [con(4), con(2), kam(1).map(sinLeer)]) {
     assert.match(texto(ver(items)), /^No sabemos si hay avisos/);
@@ -434,9 +436,9 @@ it('de cada sismo cuenta el último boletín de la DHN: evalúa, alerta o cancel
   // Una cancelación no apaga lo que se evalúa de otro sismo.
   const otro = { ...DHN.find((b) => b.url.endsWith('#28-2026-1')), date: '2025-07-30T03:00:00Z' };
   assert.match(texto(franjaHoy(feed([...DHN.filter((b) => b.url.includes('#31-')), otro]), Date.parse('2025-07-30T04:24:00Z'))), /sobre un sismo reciente no dice todavía/);
-  // Contado desde el sismo (18:24:56): la evaluación importa 24 horas y la alerta, 48.
-  assert.match(deDhn('2025-07-30T23:24:00Z', ...kam(3)), EVALUA);
-  assert.match(deDhn('2025-07-30T23:25:00Z', ...kam(3)), /^Este sitio no leyó/);
+  // Contado desde el sismo (18:24:56): la evaluación importa 30 horas y la alerta, 48.
+  assert.match(deDhn('2025-07-31T05:24:00Z', ...kam(3)), EVALUA);
+  assert.match(deDhn('2025-07-31T05:25:00Z', ...kam(3)), /^Este sitio no leyó/);
   assert.match(deDhn('2025-07-31T23:24:00Z', ...kam(4)), ALERTA);
   assert.match(deDhn('2025-07-31T23:25:00Z', ...kam(4)), /^Este sitio no leyó/);
   // Aunque falte una fuente, la alerta de la DHN va primero.
