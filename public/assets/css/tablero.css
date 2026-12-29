@@ -393,7 +393,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-horario tr { display: grid; grid-template-columns: auto 1fr auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
   .tb-horario th, .tb-horario td, .tb-horario td:nth-child(3) { display: block; width: auto; border: 0; padding: 0; }
   .tb-horario td:nth-child(3) { grid-column: 1 / -1; order: 1; }
-  .tb-horario td:nth-child(4)::after { content: ' conexiones'; color: var(--fg-3); }
+  .tb-horario td.tb-con::after { content: ' conexiones'; color: var(--fg-3); }
   .tb-horario td:last-child { grid-column: 1 / -1; order: 1; }
   .tb-horario td:last-child::before { content: 'Vuelve '; color: var(--fg-3); }
   .tb-vias-tabla thead { display: none; }

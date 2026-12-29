@@ -253,7 +253,7 @@ def test_el_aviso_puede_leer_las_corridas_y_dice_cual_es_la_suya():
 
 
 #: Una orden de un paso que sale a la red a buscar algo.
-SALE_A_LA_RED = re.compile(r"\bgit\b[^\n]*\b(fetch|ls-remote|clone|pull)\b|\bgh api\b|\bcurl\b|\bwget\b")
+SALE_A_LA_RED = re.compile(r"\bgit\b[^\n]*\b(fetch|ls-remote|clone|pull)\b|\bgh api\b|\bcurl\b|\bwget\b|\btrae-rama\.sh\b")
 
 
 def _puede_colgarse(paso: dict) -> bool:
