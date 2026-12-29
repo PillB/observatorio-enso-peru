@@ -18,7 +18,9 @@ En las dos primeras, cada persona pliega, ordena y quita secciones y temas, sin 
 
 ## Los cinco temas
 
-Pedido del propietario del 28 de diciembre de 2026: «Afuera» se lee de un vistazo, en este orden, y cada dato va en un solo tema.
+Desde el 28 de diciembre de 2026 «Afuera» se llama **«Frente externo»** y «Adentro», **«Frente interno»**, a pedido del propietario. Los ids del código (`afuera`, `adentro`) no cambiaron: están guardados en la vista de cada persona.
+
+Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de un vistazo, en este orden, y cada dato va en un solo tema.
 
 | Tema | Filas | Sus números | Capas del mapa |
 |---|---|---|---|
@@ -60,7 +62,7 @@ casos con lo que hay que hacer. Sigue en «Detalle», y el titular no lo mezcla 
 ## Reglas que no se ven en el código de una sola función
 
 * **Orden de los lugares.** Primero los departamentos con sedes propias; después, los que tienen más provincias en el peor nivel. En orden alfabético, el departamento más afectado podía quedar escondido detrás de «y 3 más».
-* **Solo lo reciente en «Afuera».** Un indicador cuya información tiene más de 7 días (21 en salud, cuyo boletín semanal se ve con hasta 19; 36 en los precios por ciudad, que salen una vez al mes) no
+* **Solo lo reciente en «Frente externo».** Un indicador cuya información tiene más de 7 días (21 en salud, cuyo boletín semanal se ve con hasta 19; 36 en los precios por ciudad, que salen una vez al mes) no
   llena la fila: pasa a «Agravantes», en «Lo que viene» (hasta tres) y al final del detalle del tema. No aplica a lo que tiene nivel, al ENFEN, a lo
   anotado a mano ni a un corte o una vía cerrada que siguen así. Una vía restringida hace más de 7 días sí pasa a agravante. La regla está en `reciente.js`.
 * **Crisis, riesgo y agravantes.** La ventana de cada tema separa lo que **ya ocurre** (cortes de agua imprevistos, vías cortadas,
@@ -127,19 +129,19 @@ Junta lo que ya dicen las otras pantallas y los documentos públicos del sitio (
 * **Piura y Lima** van arriba, a todo el ancho, porque son las ciudades con radar (`ciudades.js`). Cada una tiene una línea para la proyección con satélite y otra para la del radar. La del radar dice «Todavía no hay predicción con radar» hasta que exista: el número del satélite no se muestra ahí.
 * **Lo nuevo aparece solo.** Un indicador de un lector nuevo sale en «Métricas», bajo su tema, sin tocar el código. Un documento nuevo del sitio pide una línea en `LECTURAS` y su función en `indicadores-sitio.js`.
 * **Lo que falta queda en su lugar**, como «Sin dato»; lo viejo, como «Atrasado».
-* **El aviso oficial más alto** va en la cabecera de todas las pantallas, también en la sala, si es naranja o rojo y ninguna fila de «Cómo amaneció» lo dice con ese nivel. Ocupa el lugar de «Corte de afuera», que está también en «Fuentes al día». A igual nivel va primero el peligro que deja menos tiempo, y el tsunami antes que todos. Si los avisos no se pudieron leer o tienen más de 12 horas, dice «sin dato»: nunca que no hay.
+* **El aviso oficial más alto** va en la cabecera de todas las pantallas, también en la sala, si es naranja o rojo y ninguna fila de «Cómo amaneció» lo dice con ese nivel. Ocupa el lugar de «Corte externo», que está también en «Fuentes al día». A igual nivel va primero el peligro que deja menos tiempo, y el tsunami antes que todos. Si los avisos no se pudieron leer o tienen más de 12 horas, dice «sin dato»: nunca que no hay.
 
 ## Modo sala
 
 Para un televisor que nadie toca. A 1920 × 1080 ninguna letra baja de 24 px (la más chica normal es de 15), y para que entre se dice con menos palabras: van siempre los cinco temas con sus dos números y, si algo más está en rojo, su nombre; el mapa de «Dónde coinciden» con cinco lugares; el estado del ENFEN, que si es viejo dice «Decía»; tres ciudades, dos zonas y dos medidas en «Lo que viene». Cuántas son está en `ENTRAN`, en `sala.js`; «Ver las 24 zonas» dice de cuántas. Se guarda lo secundario: notas, señales y las líneas de otros equipos.
 
-Los controles se esconden a los 4 segundos y vuelven al mover el mouse o tocar una tecla. Se sale con «Salir de sala» o con Escape. La hoja impresa desde la sala lleva todos los temas. Los agravantes no salen en «Afuera» de la sala: van en «Lo que viene», a donde pasa sola.
+Los controles se esconden a los 4 segundos y vuelven al mover el mouse o tocar una tecla. Se sale con «Salir de sala» o con Escape. La hoja impresa desde la sala lleva todos los temas. Los agravantes no salen en «Frente externo» de la sala: van en «Lo que viene», a donde pasa sola.
 
 Como nadie lo toca, vuelve solo. Si se recarga o se corta la luz, abre otra vez en la sala, pero sin pantalla completa: el navegador la da solo cuando alguien toca algo. Una pausa se dice en la cabecera con su hora. Una pausa o una ventana abierta se sueltan a los 15 minutos sin mouse ni teclado.
 
 ## Datos de ejemplo
 
-Cada documento dice si es inventado (`demo`). Si lo son todos, el rótulo es «Datos de ejemplo»; si no, nombra la parte: «Adentro: datos de ejemplo». Va en la cabecera, en cada panel, ventana y subpestaña que use esa parte, en la sala y en papel; lo que viene solo de instituciones no lo lleva. Mientras lo de afuera sea de verdad, nada inventado entra en «Afuera», ordena avisos o zonas ni cuenta en el titular: los hechos escritos a mano en demostración no se ven.
+Cada documento dice si es inventado (`demo`). Si lo son todos, el rótulo es «Datos de ejemplo»; si no, nombra la parte: «Frente interno: datos de ejemplo». Va en la cabecera, en cada panel, ventana y subpestaña que use esa parte, en la sala y en papel; lo que viene solo de instituciones no lo lleva. Mientras lo de afuera sea de verdad, nada inventado entra en «Frente externo», ordena avisos o zonas ni cuenta en el titular: los hechos escritos a mano en demostración no se ven.
 
 ## En papel
 

@@ -267,7 +267,7 @@ test('las notas y nombres con código adentro salen escapados', () => {
   const X = '<img src=x onerror=alert(1)>', d = copia();
   for (const s of d.interno.registros) if (s.tipo === 'sede') s.nombre = X;
   for (const i of d.externo.indicadores) i.ambito.nombre = X;
-  const linea = { resultado: 'no_cuadra', titulo: X, accion: X, incluye: [1], evidencias: [{ lado: 'Adentro', texto: X, fuente: X, hora: null }] };
+  const linea = { resultado: 'no_cuadra', titulo: X, accion: X, incluye: [1], evidencias: [{ lado: 'Frente interno', texto: X, fuente: X, hora: null }] };
   const html = [pantalla1(deDocs(d, AHORA), AHORA), detalleGrupo([linea], AHORA)].join('');
   assert.ok(html.includes('&lt;img') && !html.includes('<img'));
 });
@@ -629,7 +629,7 @@ test('afuera de una sede: con el aviso sin leer, un nivel bajo es «Incompleto»
   assert.deepEqual(dice(RIO, CALLA), ['sin_dato', 'Incompleto', 'Sin aviso por umbral del río; sin dato: aviso de lluvia, que estaba en rojo']);
   assert.deepEqual(dice({ ...RIO, rango: 2 }, CALLA).slice(0, 2), ['r2', 'Naranja']);
   assert.deepEqual(dice(RIO, null), ['r0', 'Sin aviso', 'Umbral del río']);
-  assert.deepEqual(dice({ ...RIO, rango: 1 }, CALLA), ['r1', 'Amarillo', 'Umbral del río; sin dato: aviso de lluvia, que estaba en rojo'], 'un amarillo confirmado conserva su color, como en «Afuera»');
+  assert.deepEqual(dice({ ...RIO, rango: 1 }, CALLA), ['r1', 'Amarillo', 'Umbral del río; sin dato: aviso de lluvia, que estaba en rojo'], 'un amarillo confirmado conserva su color, como en «Frente externo»');
   assert.deepEqual(dice(null, CALLA), ['sin_dato', 'Sin dato', 'sin dato: aviso de lluvia, que estaba en rojo']);
 });
 

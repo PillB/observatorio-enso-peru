@@ -48,7 +48,7 @@ const notaBloque = (b, oculto, peso) => html`${nota(b.id, oculto, porQueSigueBlo
 
 function listas(v, pref, altos, ids) {
   return html`${grupo('Los cinco temas', 'Lo rojo y lo naranja va arriba y no se quita, y un peligro sin dato tampoco. Lo demás, como usted lo ponga.', elementos('tarjetas', v.temas, ids, pref, notaTema(altos)))}
-    ${v.bloques ? grupo('Bloques de «Adentro»', 'Un bloque que quitó vuelve solo cuando sus datos vencen.', elementos('bloques', v.bloques, v.bloques.map((b) => b.id), pref, notaBloque)) : ''}`;
+    ${v.bloques ? grupo('Bloques de «Frente interno»', 'Un bloque que quitó vuelve solo cuando sus datos vencen.', elementos('bloques', v.bloques, v.bloques.map((b) => b.id), pref, notaBloque)) : ''}`;
 }
 
 function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso }) {
@@ -66,7 +66,7 @@ function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso }) {
 
 /**
  * ``dialogo``: la ventana, con ``.tb-pinta`` y ``[role=status]`` adentro: con ella abierta, el lector de pantalla no oye lo de
- * afuera. ``ids``: los temas de «Afuera», en el orden de siempre. ``pantalla``: la que se mira. ``apilada``: si las secciones
+ * afuera. ``ids``: los temas de «Frente externo», en el orden de siempre. ``pantalla``: la que se mira. ``apilada``: si las secciones
  * van una debajo de otra.
  */
 export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis }) {

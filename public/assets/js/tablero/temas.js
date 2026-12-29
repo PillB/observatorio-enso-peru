@@ -1,4 +1,4 @@
-// Los cinco temas de «Afuera» y sus números grandes. Agrupa las filas de modelo1.js, que siguen siendo el modelo: aquí no se
+// Los cinco temas de «Frente externo» y sus números grandes. Agrupa las filas de modelo1.js, que siguen siendo el modelo: aquí no se
 // calcula ningún nivel. Funciones puras, sin HTML.
 //
 // Cada dato va en un solo tema. «Enfermedades» abre con dengue, leptospirosis, respiratorias y diarreas, cada una con sus casos de

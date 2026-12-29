@@ -292,6 +292,14 @@ function sinVigente(todos, ahora) {
 
 /** Qué cuenta el número, cuando su unidad sola no lo dice. */
 const CUENTA = { 'umbral-lluvia': 'sobre su umbral', 'rio-umbral': 'sobre su umbral', 'quebradas-distritos': 'con aviso' };
+/** Qué es la parte y qué es el total. «20 de 26 cortes en curso» se leía como 20 en curso, y en curso están los 26. */
+const PARTE = { 'agua-imprevistos': ['imprevisto', 'imprevistos', 'en curso'], vias: ['cerrado', 'cerrados', 'afectados'] };
+
+function cifraConCuenta(i) {
+  const [uno, varios, total] = PARTE[i.familia] || [];
+  if (!total || !i.denominador) return [cifra(i), CUENTA[i.familia]].filter(Boolean).join(' ');
+  return `${fmtNumber(i.valor)} ${i.valor === 1 ? uno : varios} de ${fmtNumber(i.denominador)} ${total}`;
+}
 
 /** El número que acompaña a un nivel: el del propio lugar en ese nivel. El de otro lugar no: «Piura, 72,5 %» con el embalse
  * de Arequipa sería falso. Un total del país solo si se sabe decir qué cuenta (``CUENTA``): «Piura, 634,8 km» con los
@@ -312,7 +320,7 @@ function cifraDe(fila, lista) {
   if (fila.nota) return { cifra: fila.nota };
   const i = fila.de || (fila.peores && deNivel(fila.peores, lista));
   if (!i || fila.chip === 'sin_dato') return { cifra: '' };
-  return { cifra: [cifra(i), CUENTA[i.familia], esAjeno(i, fila.peores) && 'en todo el Perú'].filter(Boolean).join(' '), da: i };
+  return { cifra: [cifraConCuenta(i), esAjeno(i, fila.peores) && 'en todo el Perú'].filter(Boolean).join(' '), da: i };
 }
 
 function numero(fila, lista, ahora) {
@@ -501,7 +509,7 @@ function criticidad(f) {
 export const delGrupo = (filas, grupo, orden = []) => filas.filter((f) => (f.grupo || 'riesgo') === grupo)
   .sort((a, b) => criticidad(b) - criticidad(a) || orden.indexOf(a.id) - orden.indexOf(b.id) || (b.hora || '').localeCompare(a.hora || ''));
 
-/** Las filas de «Afuera»: solo lo reciente. ``antiguos`` son los antecedentes de cada tema y ``dichos``, los indicadores cuyo
+/** Las filas de «Frente externo»: solo lo reciente. ``antiguos`` son los antecedentes de cada tema y ``dichos``, los indicadores cuyo
  * número ya da la fila. */
 export function afuera(docs, ahora) {
   const todos = indicadores(docs, ahora);
@@ -604,7 +612,7 @@ export function sinRojos(filas, externo, ahora) {
   return { rotulo: 'Sin avisos ni eventos en rojo en los temas del Tablero', texto: 'Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.' };
 }
 
-// --- Adentro ------------------------------------------------------------------------------------------------------
+// --- Frente interno ------------------------------------------------------------------------------------------------------
 
 /** Un bloque interno vence si alguno de sus registros pasó su plazo o nunca llegó. Hora: la del más viejo. */
 function vigenciaDe(tipo, interno, ahora) {
@@ -729,7 +737,7 @@ function sinReporte(b, v, interno, ahora, tabla) {
   return { grande: 'Sin dato', texto, extra, nada: true };
 }
 
-/** Los cinco bloques de «Adentro». Un bloque sin ningún registro vigente dice «sin dato», no cero. */
+/** Los cinco bloques de «Frente interno». Un bloque sin ningún registro vigente dice «sin dato», no cero. */
 export function adentro(interno, ahora, tabla = []) {
   if (!interno) return null;
   return Object.values(BLOQUES).map((arma) => {

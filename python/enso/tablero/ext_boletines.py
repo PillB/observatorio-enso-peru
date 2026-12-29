@@ -251,9 +251,14 @@ class _Sala:
 
     def anual(self, id_: str, que: str, unidad: str, par: tuple[float, float]) -> list[dict]:
         este, antes = par
-        cambia = [self.b.dato(f"{id_}-cambio", f"{que} frente al mismo periodo de {self.anio - 1}", "%", round((este - antes) / antes * 100, 1))]
         total = self.b.dato(id_ if id_.endswith(("-muertes", "-hospital")) else f"{id_}-casos", f"{que} de {self.b.periodo}", unidad, este)
-        return [_personas(total) if unidad == "personas" else total, *(cambia if min(este, antes) >= 20 else [])]
+        return [_personas(total) if unidad == "personas" else total, *self._cambio_anual(id_, que, este, antes)]
+
+    def _cambio_anual(self, id_: str, que: str, este: float, antes: float) -> list[dict]:
+        """Con menos de 20 en alguno de los dos años no se compara; en enero el anterior puede ser cero."""
+        if min(este, antes) < 20:
+            return []
+        return [self.b.dato(f"{id_}-cambio", f"{que} frente al mismo periodo de {self.anio - 1}", "%", round((este - antes) / antes * 100, 1))]
 
     def por_departamento(self, id_: str, que: str) -> list[dict]:
         return [self.b.dato(f"{id_}-casos", f"{que} de {self.b.periodo}", "episodios", ext_salas.acumulado(self._serie(d), self.anio, self.semana), d)

@@ -1,4 +1,4 @@
-"""Emergencias de abastecimiento de combustibles y gas declaradas por el MINEM y todavía abiertas.
+"""Emergencias de abastecimiento de combustibles, gas y electricidad declaradas por el MINEM y todavía abiertas.
 
 El MINEM declara en emergencia el suministro cuando los camiones cisterna no pueden llegar o los puertos cierran, y dicta
 otra norma cuando termina. Aquí se emparejan las dos, y una ampliación mueve el plazo de la que amplía. Una declaratoria no dice que ya no haya gas: dice que el MINEM
@@ -21,18 +21,21 @@ from .ext_gobpe import busqueda, entradas, identificador
 
 URL = busqueda("normas", "minem", "emergencia suministro")
 PAGINA = "https://www.gob.pe/institucion/minem/normas-legales"
-MINEM = Fuente("minem-emergencias", "MINEM", "Emergencias de suministro de combustibles y gas", PAGINA,
+MINEM = Fuente("minem-emergencias", "MINEM", "Emergencias de suministro de combustibles, gas y electricidad", PAGINA,
                "Información pública (Ley N° 27806)", "reporte", 36, "transporte")
 UNA = Fuente("minem-emergencia", MINEM.institucion, "Emergencias de suministro, una por una", PAGINA, MINEM.licencia, "reporte",
              HORAS_HECHO, "transporte")
 
 _PRODUCTOS = (("gas natural", "gas natural"), ("glp", "GLP"), ("gas licuado", "GLP"), ("combustibles", "combustibles"),
-              ("diesel", "diésel"), ("gasohol", "gasohol"), ("gasolina", "gasolina"))
-_DECLARA = re.compile(r"^declarar en (?:situacion de )?emergencia\b")
+              ("diesel", "diésel"), ("gasohol", "gasohol"), ("gasolina", "gasolina"),
+              ("sistema electrico nacional", "electricidad"), ("sistema electrico interconectado nacional", "electricidad"))
+_DECLARA = re.compile(r"^(?:decreto supremo que declara|declarar) en (?:situacion de )?emergencia\b")
 _TERMINA = re.compile(r"^disponer la terminacion de la declaratoria de emergencia\b")
 _AMPLIA = re.compile(r"^(?:ampliar|prorrogar|extender|disponer la (?:ampliacion|prorroga|extension))\b.*\bemergencia\b")
 #: Una norma que parece cambiar una emergencia. Las que solo la citan (activar el racionamiento, calificar un hecho) no.
 _CAMBIA = re.compile(r"^(?:declarar en|disponer|modificar|ampliar|prorrogar|extender|precisar|rectificar|suspender|levantar|dejar sin efecto)\b.*\bemergencia\b")
+#: Desde y hasta cuándo rige una norma que en la búsqueda no lo dice, leído de su texto oficial: primer y último día.
+_RIGE = {"8978220-034-2026-em": (date(2027, 1, 1), date(2027, 5, 31))}
 #: Cuántas horas se siguen listando las emergencias si la búsqueda no responde.
 HORAS_LISTA = 72
 #: Durante cuántos días se avisa de una norma que no se entendió.
@@ -40,7 +43,7 @@ DIAS_AVISO = 7
 #: Dónde rige una concesión que la norma nombra sin decir sus departamentos. Sur Oeste: D. S. N° 019-2023-EM.
 _CONCESION = {"concesion sur oeste": ("04", "18", "23")}
 #: Lo que dice una norma que rige en todo el país. Sin esto ni un lugar reconocido, el lugar no se sabe: no es «todo el Perú».
-_NACIONAL = re.compile(r"\b(?:nivel nacional|mercado interno|todo el (?:pais|territorio))\b")
+_NACIONAL = re.compile(r"\b(?:nivel nacional|sistema electrico (?:interconectado )?nacional|mercado interno|todo el (?:pais|territorio))\b")
 _DIAS = re.compile(r"\((\d{1,3})\) dias")
 _HASTA = re.compile(r"\b(?:al|hasta el) (\d{1,2}) de ([a-z]+) (?:de|del) (\d{4})")
 _MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "se[pt]*iembre", "octubre", "noviembre",
@@ -74,6 +77,16 @@ def _lugares(texto: str) -> tuple[str, ...]:
 
 def _sin_lugar(n: dict) -> bool:
     return not n["donde"] and not _NACIONAL.search(fold(n["texto"]).lower())
+
+
+def _rige(n: dict) -> Optional[tuple[date, date]]:
+    return _RIGE.get(n["enlace"].rsplit("/", 1)[-1])
+
+
+def _vence(n: dict, t: str) -> Optional[datetime]:
+    if plazo := _rige(n):
+        return datetime.combine(plazo[1], datetime.min.time(), LIMA) + timedelta(days=1)
+    return _termino(t, n["hora"])
 
 
 def _termino(t: str, desde: datetime) -> Optional[datetime]:
@@ -130,7 +143,7 @@ def _aplica(out: dict[tuple, dict], n: dict) -> bool:
     if _AMPLIA.search(t) and _ampliada(out, clave, t, n["hora"]):
         return True
     if clave[0] and (_DECLARA.search(t) or _AMPLIA.search(t) and clave[1]):  # la que amplía puede ser más vieja que la búsqueda
-        out[clave] = {**n, "producto": clave[0], "donde": clave[1], "vence": _termino(t, n["hora"])}
+        out[clave] = {**n, "producto": clave[0], "donde": clave[1], "vence": _vence(n, t)}
         return True
     return not _CAMBIA.search(t) or "electric" in t
 
@@ -175,7 +188,7 @@ def _de_antes(ctx: Contexto, exc: FuenteCaida) -> Lectura:
 
 
 def _conteo(n: int, hasta: datetime, tarde: Optional[str] = None) -> dict:
-    return indicador("combustible:PE", "transporte", "Emergencias abiertas de suministro de combustibles o gas", "declaratorias", MINEM,
+    return indicador("combustible:PE", "transporte", "Emergencias abiertas de suministro de combustibles, gas o electricidad", "declaratorias", MINEM,
                      dict(PERU), n, hasta, atrasado=tarde)
 
 
@@ -198,9 +211,14 @@ def _cuando(n: dict, ahora: datetime) -> tuple[datetime, str]:
     return hora, f" (declarada el {_dia(n['hora'])})" if hora > n["hora"] else ""
 
 
+def _plazo(n: dict) -> str:
+    rige = _rige(n)
+    return f" (rige del {rige[0]:%d/%m/%Y} al {rige[1]:%d/%m/%Y})" if rige else ""
+
+
 def _filas(n: dict, ahora: datetime, tarde: Optional[str]) -> list[dict]:
     hora, nota = _cuando(n, ahora)
-    nombre = f"Suministro de {n['producto']} en emergencia, {n['titulo'].rstrip('.')}{' (lugar no precisado)' * _sin_lugar(n)}{nota}"
+    nombre = f"Suministro de {n['producto']} en emergencia, {n['titulo'].rstrip('.')}{_plazo(n)}{' (lugar no precisado)' * _sin_lugar(n)}{nota}"
     lugares = [ambito(c) for c in n["donde"]] or [dict(PERU)]
     return [indicador(f"emergencia-suministro:{identificador(n['enlace'])}-{d['codigo']}", "transporte", nombre, "declaratoria", UNA, d, None,
                       hora, enlace=n["enlace"], atrasado=tarde) for d in lugares]

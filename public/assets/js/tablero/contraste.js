@@ -37,22 +37,22 @@ const evidencia = (lado, texto, fuente, hora) => ({ lado, texto, fuente, hora })
 
 function eAfuera({ peor, falta }, usa) {
   if (usa === null || !peor) {
-    if (!falta) return evidencia('Afuera', 'Ninguna fuente da nivel para este lugar', 'Sin fuente', null);
-    return evidencia('Afuera', `${falta.nombre}: ${falta.estado === 'sin_dato' ? 'sin dato' : 'atrasado'}`, falta.institucion, falta.datosHasta);
+    if (!falta) return evidencia('Frente externo', 'Ninguna fuente da nivel para este lugar', 'Sin fuente', null);
+    return evidencia('Frente externo', `${falta.nombre}: ${falta.estado === 'sin_dato' ? 'sin dato' : 'atrasado'}`, falta.institucion, falta.datosHasta);
   }
-  return evidencia('Afuera', `${peor.nombre}: ${COLOR[peor.rango]} en ${peor.ambito.nombre}`, peor.institucion, peor.datosHasta);
+  return evidencia('Frente externo', `${peor.nombre}: ${COLOR[peor.rango]} en ${peor.ambito.nombre}`, peor.institucion, peor.datosHasta);
 }
 
 const causas = (r) => (r.causas.length ? ` por ${r.causas.map((c) => CAUSA[c]).join(' y ')}` : '');
 
 function eContinuidad(c, quien = 'Continuidad') {
-  if (!c) return evidencia('Adentro', 'No hay ningún reporte de continuidad', quien, null);
-  return evidencia('Adentro', c.estado ? `${ESTADO[c.estado]}${causas(c)}` : 'Reporte de continuidad vencido', quien, c.corte);
+  if (!c) return evidencia('Frente interno', 'No hay ningún reporte de continuidad', quien, null);
+  return evidencia('Frente interno', c.estado ? `${ESTADO[c.estado]}${causas(c)}` : 'Reporte de continuidad vencido', quien, c.corte);
 }
 
 function eEntorno(e, max) {
-  if (!e) return evidencia('Adentro', 'Entorno sin revisar', 'Entorno', null);
-  return evidencia('Adentro', e.horas > max ? `${ACCESO[e.acceso]}, ${hace(e.horas)}: ya venció` : ACCESO[e.acceso], 'Entorno', e.corte);
+  if (!e) return evidencia('Frente interno', 'Entorno sin revisar', 'Entorno', null);
+  return evidencia('Frente interno', e.horas > max ? `${ACCESO[e.acceso]}, ${hace(e.horas)}: ya venció` : ACCESO[e.acceso], 'Entorno', e.corte);
 }
 
 // --- Los registros internos de cada sede --------------------------------------------------------------------------
@@ -113,7 +113,7 @@ function casoRespaldo({ sede, c, registro, nombre }) {
   const quien = c.atiendeEn || sede.respaldo;
   const respaldo = quien ? registro('continuidad', quien) : null;
   const dice = quien ? { ...eContinuidad(respaldo), texto: `Respaldo ${nombre(quien)}: ${eContinuidad(respaldo).texto.toLowerCase()}` }
-    : evidencia('Adentro', 'No tiene respaldo asignado', 'Catálogo de sedes', sede.corte);
+    : evidencia('Frente interno', 'No tiene respaldo asignado', 'Catálogo de sedes', sede.corte);
   return ['R4', { continuidad: c, respaldo: respaldo && respaldo.estado ? respaldo : null }, [eContinuidad(c), dice]];
 }
 
@@ -121,9 +121,9 @@ function casoInspeccion({ sede, registro, max }) {
   const i = registro('inspeccion', sede.sede), d = registro('infraestructura', sede.sede);
   if (!i || i.horas > max.inspeccion || i.resultado !== 'critica') return [];
   const dano = d && d.horas <= max.infraestructura ? d.dano : null;
-  const dice = d ? evidencia('Adentro', dano ? DANO[dano] : 'Reporte de daños vencido', 'Infraestructura', d.corte)
-    : evidencia('Adentro', 'Sin reporte de daños', 'Infraestructura', null);
-  return [['R6', { inspeccion: i.resultado, infraestructura: dano }, [evidencia('Adentro', INSPECCION[i.resultado], 'Inspección', i.corte), dice]]];
+  const dice = d ? evidencia('Frente interno', dano ? DANO[dano] : 'Reporte de daños vencido', 'Infraestructura', d.corte)
+    : evidencia('Frente interno', 'Sin reporte de daños', 'Infraestructura', null);
+  return [['R6', { inspeccion: i.resultado, infraestructura: dano }, [evidencia('Frente interno', INSPECCION[i.resultado], 'Inspección', i.corte), dice]]];
 }
 
 const masViejo = (evidencias, ahora) => Math.max(0, ...evidencias.filter((e) => e.hora).map((e) => horasDesde(e.hora, ahora)));
@@ -150,8 +150,8 @@ function cambio(i) {
 }
 
 const eIndicador = (i, texto, siFalta) => (i
-  ? evidencia('Afuera', i.estado === 'vigente' ? texto : `${i.nombre}: ${i.estado === 'sin_dato' ? 'sin dato' : 'atrasado'}`, i.institucion, i.datosHasta)
-  : evidencia('Afuera', siFalta, 'Sin fuente', null));
+  ? evidencia('Frente externo', i.estado === 'vigente' ? texto : `${i.nombre}: ${i.estado === 'sin_dato' ? 'sin dato' : 'atrasado'}`, i.institucion, i.datosHasta)
+  : evidencia('Frente externo', siFalta, 'Sin fuente', null));
 
 const enfermos = (s) => (s.enfermos === null ? (esSuprimido(s, 'enfermos') ? 'menos de 5 enfermos' : 'enfermos sin dato') : `${s.enfermos} enfermos`);
 
@@ -160,7 +160,7 @@ function casoDengue(d, registro) {
   if (!d.dengue || !salud) return [];
   const c = cambioDengue(d);
   const sube = c === null ? `Dengue: ${d.dengue.valor} casos, sin semana comparable` : `Dengue: ${c >= 0 ? 'sube' : 'baja'} ${Math.abs(Math.round(c * 100))} % en la semana`;
-  return [['R5', { dengueCambio: c, salud }, [eIndicador(d.dengue, sube), evidencia('Adentro', `Personal: ${enfermos(salud)}`, 'Salud del personal', salud.corte)]]];
+  return [['R5', { dengueCambio: c, salud }, [eIndicador(d.dengue, sube), evidencia('Frente interno', `Personal: ${enfermos(salud)}`, 'Salud del personal', salud.corte)]]];
 }
 
 const valorVigente = (i, campo) => (i && i.estado === 'vigente' ? i[campo] : null);
@@ -170,7 +170,7 @@ function casoLluvia(d) {
   const aviso = valorVigente(d.aviso, 'rango'), sobre = valorVigente(d.umbral, 'valor');
   const oficial = d.aviso ? `${d.aviso.nombre}: ${COLOR[d.aviso.rango]}` : '';
   return [['R8', { aviso, sobreUmbral: sobre }, [eIndicador(d.aviso, oficial, 'Sin aviso de lluvia leído para la zona'),
-    evidencia('Afuera', sobre === null ? 'Estaciones sin lectura vigente' : `${sobre} ${sobre === 1 ? 'estación' : 'estaciones'} sobre su umbral de lluvia`, d.umbral.institucion, d.umbral.datosHasta)]]];
+    evidencia('Frente externo', sobre === null ? 'Estaciones sin lectura vigente' : `${sobre} ${sobre === 1 ? 'estación' : 'estaciones'} sobre su umbral de lluvia`, d.umbral.institucion, d.umbral.datosHasta)]]];
 }
 
 const mayor = (a, b) => (!a || (b.rango ?? -1) > (a.rango ?? -1) ? b : a);

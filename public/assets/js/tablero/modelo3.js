@@ -17,7 +17,7 @@ function loQueFalta(i) {
 }
 
 /** Qué hay afuera de una sede, con su etiqueta. «Sin aviso» solo se dice si llegó todo lo que da nivel; un nivel
- * confirmado conserva su color, igual que en «Afuera», y nombra lo que falta. */
+ * confirmado conserva su color, igual que en «Frente externo», y nombra lo que falta. */
 export function enSuZona(peor, falta) {
   const hueco = falta ? loQueFalta(falta) : '';
   if (!peor) return { chip: 'sin_dato', palabra: 'Sin dato', texto: hueco };

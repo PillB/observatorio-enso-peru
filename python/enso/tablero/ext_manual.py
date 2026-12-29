@@ -2,8 +2,8 @@
 
 Estas fuentes salen siempre en ``sin_dato`` con su enlace. La consola de datos internos ofrece como registro manual toda
 fuente de clase ``manual`` de este documento: la lista vive solo aquí. Medido el 24 de diciembre de 2026
-(``docs/tablero/externo.md``): el INDECI no publica un acumulado nacional que se pueda leer, y sumar los reportes sueltos
-que sí llegan contaría de menos.
+(``docs/tablero/externo.md``): el INDECI no publica un acumulado nacional que se pueda leer, y la suma
+de los reportes que sí llegan (``ext_coen``) es solo un mínimo.
 """
 
 from __future__ import annotations

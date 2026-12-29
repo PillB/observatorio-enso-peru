@@ -163,7 +163,7 @@ def _solo_demo(cual: str | None) -> dict:
     return {k: {**d, "demo": k == cual} for k, d in copy.deepcopy(EJEMPLOS).items()}
 
 
-NOMBRE_DE = {"externo": "Afuera", "interno": "Adentro", "prospectiva": "Lluvia prevista"}
+NOMBRE_DE = {"externo": "Frente externo", "interno": "Frente interno", "prospectiva": "Lluvia prevista"}
 
 
 @pytest.mark.browser
@@ -171,6 +171,34 @@ NOMBRE_DE = {"externo": "Afuera", "interno": "Adentro", "prospectiva": "Lluvia p
 def test_la_cabecera_nombra_la_parte_que_es_de_ejemplo(abre, cual):
     page, _ = abre(_solo_demo(cual))
     assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ([f"{NOMBRE_DE[cual]}: datos de ejemplo"] if cual else [])
+
+
+def _con_hechos_graves() -> dict:
+    """90 fallecidos por huaicos y tres cierres en la Panamericana Sur, con lo interno y la proyección de ejemplo."""
+    docs = {k: {**d, "demo": k != "externo"} for k, d in copy.deepcopy(EJEMPLOS).items()}
+    externo = docs["externo"]["indicadores"]
+    base = {**next(i for i in externo if i["id"] == "aviso-lluvia:20"), "nivel": None, "estado": "vigente", "datosHasta": "2027-01-03T23:21:00Z"}
+    pais, arequipa = {"nivel": "pais", "codigo": "PE", "nombre": "Perú"}, {"nivel": "departamento", "codigo": "04", "nombre": "Arequipa"}
+    externo.append({**base, "id": "fallecidos-huaicos:PE", "familia": "fallecidos-huaicos", "dimension": "quebradas", "ambito": pais, "valor": 90, "unidad": "fallecidos", "nombre": "Fallecidos por huaicos"})
+    externo.append({**base, "id": "vias:04", "familia": "vias", "dimension": "transporte", "ambito": arequipa, "valor": 3, "unidad": "tramos", "nombre": "Tramos cerrados"})
+    externo += [{**base, "id": f"tramo:{k}", "familia": "tramo", "dimension": "transporte", "valor": None, "unidad": "estado", "ambito": {"nivel": "distrito", "codigo": "040307", "nombre": "Ocoña (Arequipa)"},
+                 "nombre": f"Panamericana Sur, km {k}+000, cerrada por derrumbe. Tramo: A - B"} for k in (1, 5, 9)]
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_con_el_titular_y_la_etiqueta_mas_largos_quien_informa_se_lee_en_un_renglon_por_fuente(abre, request, letra, ancho, alto):
+    """Quien informa quedaba en 60 px y cinco renglones, y la página pedía bajar 50 px (visto el 28 de diciembre de 2026)."""
+    page, _ = abre(_con_hechos_graves(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    assert page.locator(".tb-cab h1").inner_text() == "Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa"
+    assert page.locator(".tb-cab .tb-ejemplo").inner_text() == "Frente interno y Lluvia prevista: datos de ejemplo"
+    fuentes = page.locator(".tb-segun span")
+    assert fuentes.count() == 2 and fuentes.evaluate_all("l => l.every((e) => e.scrollWidth <= e.clientWidth)"), "ninguna queda cortada"
+    altos = page.locator(".tb-cab h1, .tb-segun span").evaluate_all("l => l.map((e) => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight))")
+    assert max(altos) < 1.5, altos  # el titular y cada fuente, en un renglón
+    assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
 @pytest.mark.browser
@@ -182,7 +210,7 @@ def test_si_todo_es_de_ejemplo_se_dice_sin_nombrar_partes(abre):
     assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ["Datos de ejemplo"]
 
 
-ROTULO = "Adentro: datos de ejemplo"
+ROTULO = "Frente interno: datos de ejemplo"
 PANELES = {  # con solo lo interno inventado, qué rótulo lleva cada panel que se ve
     "": {"t-afuera": [], "t-mapa": [], "t-adentro": ["Datos de ejemplo"]},
     "#/viene": {"t-previstos": [], "t-mapa-viene": [], "t-medidas": [ROTULO]},
@@ -224,7 +252,7 @@ def test_la_ventana_de_detalle_y_el_papel_dicen_que_parte_es_de_ejemplo(abre):
     assert page.locator("#detalle .tb-ejemplo").count() == 0, "la ventana de una zona solo muestra la lluvia prevista"
     page.locator("#detalle [data-cerrar]").click()
     page.emulate_media(media="print")
-    assert "ADENTRO: DATOS DE EJEMPLO" in page.locator(".tb-papel").first.inner_text()
+    assert "FRENTE INTERNO: DATOS DE EJEMPLO" in page.locator(".tb-papel").first.inner_text()
 
 
 def _valores(nodo) -> set[str]:

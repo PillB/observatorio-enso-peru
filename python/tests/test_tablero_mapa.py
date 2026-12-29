@@ -189,7 +189,7 @@ def test_de_la_marca_al_agente(abre, copia, tmp_path, motor):
     d.value.save_as(guardado)
 
     otra = abre("#/marcas", archivo=guardado, motor=motor)  # otra computadora: sin nada guardado en el navegador
-    assert otra.locator(".marca strong").all_inner_texts() == ["Poner «Agua» en Cómo amaneció › Afuera › Servicios esenciales, después o debajo"]
+    assert otra.locator(".marca strong").all_inner_texts() == ["Poner «Agua» en Cómo amaneció › Frente externo › Servicios esenciales, después o debajo"]
     assert mapa.main(["--marcas", str(guardado)]) == 0
     m = json.loads(mapa.actual()[1])["marcas"][0]
     assert (m["lugar"], m["bloques"], m["posicion"], m["nota"]) == ("amanecio/afuera/servicios", ["agua"], "despues", "Cortes por <b>provincia</b> $&")

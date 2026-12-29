@@ -23,7 +23,7 @@ const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque${b.
   <span class="tb-bloque-num"><b>${b.grande}</b> <span>${b.texto}</span></span>
   ${b.ayer && b.ayer !== 'Igual que ayer' ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}</button></li>`;
 
-/** Lo que dice «Adentro» plegada: todos sus bloques, también los que la persona quitó. Plegada y sin ellos, un cierre no se vería en ninguna parte. */
+/** Lo que dice «Frente interno» plegada: todos sus bloques, también los que la persona quitó. Plegada y sin ellos, un cierre no se vería en ninguna parte. */
 const tiraAdentro = (bloques) => (!bloques.length ? SIN_INTERNO : bloques.map((b) => [b.grande, `${b.titulo}${b.vencidos ? `, ${vencidos(b.vencidos)}` : ''}`, b.vencidos > 0]));
 
 const agravante = ({ titulo, i }) => `${titulo}: ${[i.nombre, cifra(i)].filter(Boolean).join(', ')}`;
@@ -34,7 +34,7 @@ const alPie = (sueltas, viejos, fuera) => html`<div class="tb-contexto">${suelta
 /** El doble control entre lo de afuera y lo de adentro: no ocupa la pantalla, pero está a un clic. */
 function porVerificar(contraste) {
   const n = contraste && !contraste.sinInterno ? contraste.lineas.flatMap((x) => x.incluye).length : 0;
-  return n ? html`<button type="button" class="tb-verificar" data-todas title="Lo de afuera contra lo de adentro">Por verificar <b>${fmtNumber(n)}</b></button>` : '';
+  return n ? html`<button type="button" class="tb-verificar" data-todas title="Frente externo contra frente interno">Por verificar <b>${fmtNumber(n)}</b></button>` : '';
 }
 
 /** Con los departamentos de cada número, el mapa es más angosto y su lista, más corta. */

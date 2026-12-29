@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from enso import boletin, documentos as D, feedparse as F, geo_overrides as GO, hazardparse as H, news as N, sourcefeed
+from enso import boletin, documentos as D, feedparse as F, geo_overrides as GO, hazardparse as H, news as N, sourcefeed, tsunami
 from enso.feeds import peru
 
 FIX = Path(__file__).parent / "fixtures"
@@ -542,7 +542,8 @@ def test_el_boletin_de_tsunami_llega_hasta_decir_si_hay_tsunami():
     assert len(con_estado) >= 205
     for i in con_estado:
         estado = i["title"].rsplit(": ", 1)[1]
-        assert estado.lower() in i["summary"].lower(), i["title"]
+        # Si la frase de la DHN no es la que decide, el titular dice lo que se leyó (``tsunami.DHN_LIBRE``): no está en el texto.
+        assert estado in tsunami.DHN_LIBRE.values() or estado.lower() in i["summary"].lower(), i["title"]
         # Ni la página que viene después ni el cierre de cada boletín, que ``severity`` leería como «aún evalúa».
         assert not re.search(r"<|PDF|en constante vigilancia dicho evento", i["summary"]), i["title"]
 
