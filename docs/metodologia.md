@@ -1,9 +1,10 @@
 # Metodología e indicadores
 
 El observatorio no recalcula los índices oficiales: publica los valores
-que difunden las instituciones, con su categoría y su antigüedad. Solo
-calcula dos cosas propias, ambas documentadas aquí: el SOI en escala
-Troup y la señal del equipo GRD.
+que difunden las instituciones, con su categoría y su antigüedad. De los
+indicadores del Pacífico solo calcula tres cosas propias, documentadas aquí:
+el SOI en escala Troup (§5), la profundidad de la termoclina con GODAS (§7b) y
+la señal del equipo GRD (§8).
 
 La pestaña Metodología del sitio lista **todas las fuentes** (índices, avisos,
 noticias, documentos, escenarios, Memoria, cartografía, validación y
@@ -33,7 +34,12 @@ días después del segundo jueves esperado.
   ERSSTv5.
 - **Climatología:** periodos de 30 años que se actualizan cada cinco
   años; la vigente es 1991–2020.
-- **Fuente:** `met.igp.gob.pe/datos/ICEN.txt` (IGP, miembro del ENFEN).
+- **Fuente:** `met.igp.gob.pe/datos/ICEN.txt` (IGP, miembro del ENFEN). Si el
+  informe técnico del ENFEN ya trae el ICEN oficial de un mes que ese archivo
+  todavía no, el sitio lo muestra aparte, con la página y la cita del informe
+  (`latest.informeOfficial`, incidencia `icen-from-informe`). No entra a la serie,
+  y no se publica si se aparta demasiado del último mes o de Niño 1+2 OISST
+  (`informe-icen-implausible`).
 - **Magnitudes** (Nota Técnica ENFEN 01-2024, vigente desde diciembre de
   2024), en °C:
 
@@ -69,7 +75,10 @@ la prueba de backtesting confirma que coincide con el registro oficial
 NOAA dejó de actualizar ERSSTv5 en 2026 (el último mes disponible es
 junio). El cambio de base se hace restando, para cada mes del año, la
 media de 1991–2020; frente a ERSSTv5 la diferencia media es de 0,2 °C en
-Niño 1+2 y 0,14 °C en Niño 3.4.
+Niño 1+2 y 0,14 °C en Niño 3.4. Si en un mes reciente el Niño 3.4 de PSL no
+cuadra con el de CPC (`detrend.nino34`), se publica el de CPC, porque con él
+calcula CPC el ONI y el RONI (`Builder._follow_cpc`, incidencia
+`nino34-products-disagree`).
 
 **Color de las tarjetas.** Niño 1+2 (OISST y ERSSTv6, mensual y semanal) se colorea
 con el rango neutro del ENFEN y de la tabla GRD, [−0,7; +0,5] °C

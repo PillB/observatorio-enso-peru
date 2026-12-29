@@ -35,7 +35,7 @@ Los archivos de las cuatro primeras filas son compartidos. Quien los cambie avis
 
 ## Una línea en «Lo que viene»
 
-Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo de «Riesgo, capacidad y recuperación», el único espacio libre de esa pantalla a 1366 × 768. Caben **dos** líneas; se probó con tres y la pantalla se desborda.
+Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo de «Riesgo, capacidad y recuperación», el único espacio libre de esa pantalla a 1366 × 768. Caben **dos** líneas; se probó con tres y la pantalla se desborda. Hoy las ocupan tormentas y dengue: una tercera pide cambiar esa pantalla.
 
 1. **La línea en la lista:** `public/assets/js/tablero/tarjetas.js`.
 
@@ -63,12 +63,14 @@ Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo d
 
 ## Una subpestaña pública, en tres archivos
 
+Ya hay dos, en este orden: [Tormentas](../tormentas.md) y [Dengue por distrito](dengue.md#la-página).
+
 1. **El módulo:** `public/assets/js/tablero/publico/<id>.js`.
 
    ```js
    import { html } from '../../lib/dom.js';
 
-   const DATOS = new URL('../../../tablero/<carpeta>/', import.meta.url);
+   const DATOS = new URL('../../../tablero/<carpeta>/', import.meta.url); // public/assets/tablero/<carpeta>/
 
    export async function montar(caja, { resto, anota }) {
      const r = await fetch(new URL('indicadores.json', DATOS));
