@@ -8,7 +8,7 @@ import { deDocs } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { CAPAS, deCoinciden, enDistrito, leeCapas, provinciasDe, ranking, TEMAS_CON_LUGAR } = await import(new URL('capas.js', JS));
-const { sinSubir, todaviaSube } = await import(new URL('cifras.js', JS));
+const { giro, mismoDia, sinSubir, todaviaSube } = await import(new URL('cifras.js', JS));
 const { colorDe } = await import(new URL('color-tema.js', JS));
 const { porQueSigue } = await import(new URL('disposicion.js', JS));
 const { conNumeros } = await import(new URL('elegidos.js', JS));
@@ -134,7 +134,7 @@ test('la electricidad entra como un número más de «Servicios esenciales», co
   const l = [cortesLuz('PE', 8), sinRetorno(2), cortesLuz('14', 5), cortesLuz('20', 3)], x = tema('servicios', ...l).numeros.find((n) => n.id === 'luz');
   assert.deepEqual([x.grande, x.que, x.extra], ['8', 'cortes de luz en 24 horas', 'en total, 2 aún sin retorno']);
   const [t] = cincoTemas(filas(...l)).filter((y) => y.id === 'servicios');
-  assert.match(texto(tarjeta(t, AHORA)).replace(/ :/g, ':'), /Cortes de luz: 8 en 24 horas; en total, 2 aún sin retorno/, 'va en su renglón, junto a Alimentos y Papa');
+  assert.match(texto(tarjeta(t, AHORA)).replace(/ :/g, ':'), /Cortes de luz: 8 en 24 horas, al menos: las empresas registran tarde; en total, 2 aún sin retorno/, 'va en su renglón, junto a Alimentos y Papa');
   assert.deepEqual(dondeDe({ id: 'luz' }, filas(...l)).lugares.map((d) => [d.codigo, d.valor]), [['14', 5], ['20', 3]]);
   assert.equal(dondeDe({ id: 'luz' }, filas(cortesLuz('PE', 1), cortesLuz('14', 1))).lugares[0].que, '1 corte registrado en 24 horas');
   const doble = [cortesLuz('PE', 1), cortesLuz('12', 1), cortesLuz('19', 1)], uno = tema('servicios', ...doble).numeros.find((n) => n.id === 'luz');
@@ -210,9 +210,31 @@ test('más cortes de agua es ▲ y peor; menos, ▼ y mejor; igual, una raya', (
   assert.deepEqual([con(20), con(30), con(24)], [['peor', '▲', 'Subió 4 frente a ayer: empeoró'], ['mejor', '▼', 'Bajó 6 frente a ayer: mejoró'], ['igual', '–', 'Sin cambio frente a ayer']]);
 });
 
-test('menos camas libres es ▼ y peor; más camas ocupadas por dengue, ▲ y peor', () => {
-  const t = tema('sanitario', ind('camas-disponibles', 'PE', 'salud', { valor: 90, denominador: 100, ...antes(95) }), ind('camas-dengue-ocupadas', 'PE', 'salud', { valor: 12, ...antes(10) }));
-  assert.deepEqual([marcaDe(t, 'camas').slice(0, 2), marcaDe(t, 'camas-dengue').slice(0, 2)], [['peor', '▼'], ['peor', '▲']]);
+test('las camas se comparan con el mismo día de la semana anterior, y no con ayer; sin ese día, no se comparan', () => {
+  const diaria = (valores, desde = '2026-12-28') => ({ serie: { desde, dias: 1, valores } }); // hoy es lunes 4 de enero
+  const de = (familia, id, valor, mas) => marcaDe(tema('sanitario', ind(familia, 'PE', 'salud', { valor, ...antes(50), ...mas })), id);
+  assert.deepEqual(de('camas-disponibles', 'camas', 90, diaria([95, 1, 1, 1, 1, 1, 60, 90])), ['peor', '▼', 'Bajó 5 frente al mismo día de la semana anterior: empeoró'], 'contra el domingo habría subido 30');
+  assert.deepEqual(de('camas-dengue-ocupadas', 'camas-dengue', 12, diaria([10, 1, 1, 1, 1, 1, 60, 12])).slice(0, 2), ['peor', '▲']);
+  for (const [caso, mas] of Object.entries({ 'falta ese día': diaria([null, 1, 1, 1, 1, 1, 60, 90]), 'historia corta': diaria([95, 60, 90], '2027-01-02'), 'por semanas': { serie: { desde: '2026-11-16', dias: 7, valores: [95, 1, 1, 1, 1, 1, 60, 90] } }, 'no llega a hoy': diaria([95, 1, 1, 1, 1, 1, 60, 90], '2026-12-27'), 'sin historia': {} })) {
+    assert.equal(de('camas-disponibles', 'camas', 90, mas), null, caso);
+  }
+});
+
+test('si uno de los dos días fue feriado, la comparación de camas lo dice', () => {
+  const de = (dia, desde) => giro(mismoDia({ valor: 90, datosHasta: `${dia}T12:00:00Z`, serie: { desde, dias: 1, valores: [95, 1, 1, 1, 1, 1, 60, 90] } }, false), Date.parse(`${dia}T13:00:00Z`)).dice;
+  assert.match(de('2027-01-01', '2026-12-25'), /al mismo día de la semana anterior \(hubo feriado\): empeoró$/);
+  assert.match(de('2027-01-08', '2027-01-01'), /hubo feriado/, 'también si el feriado fue el de la semana anterior');
+  assert.doesNotMatch(de('2027-01-04', '2026-12-28'), /feriado/);
+});
+
+test('los departamentos sin una cama de UCI libre se nombran, aunque el país vaya en verde', () => {
+  const uci = (codigo, nombre, valor, denominador) => ({ ...ind('camas-uci-disponibles', codigo, 'salud', { valor, denominador }), ambito: { nivel: 'departamento', codigo, nombre } });
+  const x = (...l) => numeroDe('sanitario', 'camas', ind('camas-disponibles', 'PE', 'salud', { valor: 90, denominador: 100 }), ...l);
+  assert.equal(x(uci('20', 'Piura', 0, 54), uci('15', 'Lima', 45, 515), uci('09', 'Huancavelica', 0, 0)).aparte.corto, 'sin UCI libre: Piura');
+  const tres = x(uci('24', 'Tumbes', 0, 11), uci('20', 'Piura', 0, 54), uci('23', 'Tacna', 0, 6));
+  assert.equal(tres.aparte.corto, 'sin UCI libre: 3 dep.');
+  assert.match(tres.largo, /MINSA y regiones; sin UCI libre en esos hospitales: Piura, Tacna y Tumbes$/);
+  assert.equal(x(uci('20', 'Piura', 1, 54)).aparte, undefined);
 });
 
 test('sin una lectura anterior, o si es la misma, no hay marca: una raya diría que se comparó', () => {
@@ -796,4 +818,42 @@ test('el kilo de papa sale en soles, con lo que cambió en 4 semanas y su color;
   assert.deepEqual([vieja.x.viejo, vieja.x.semaforo], [true, null]);
   assert.match(vieja.html, /S\/ 4,25[^]*El último boletín es el del 28\/12/);
   assert.match(de(cambio).html, /Papa\s*: s\/d No llegó su fuente/);
+});
+
+// --- Lo que halló la auditoría de los indicadores del 29 de diciembre ---------------------------------------------------------
+
+const numeroDe = (id, x, ...l) => tema(id, ...l).numeros.find((y) => y.id === x);
+
+test('una semana que todavía recibe casos no lleva flecha ni dice que mejoró; completa, sí', () => {
+  const de = (id, incompletos) => numeroDe('enfermedades', id, ind(`${id}-se`, 'PE', 'enfermedades', { valor: 31205, nombre: 'Episodios de la SE 49, del 06/12 al 12/12', serie: { desde: '2026-10-18', dias: 7, valores: [1, 1, 1, 1, 1, 1, 33525, 31205], incompletos } }), ind(`${id}-se-cambio`, 'PE', 'enfermedades', { valor: -7, unidad: '%' }));
+  for (const id of ['diarreas', 'neumonias']) {
+    assert.deepEqual([de(id, 1).cambio, /bajó/.test(de(id, 1).extra), /puede subir/.test(de(id, 1).largo)], [null, false, true], id);
+    assert.deepEqual([de(id, 0).cambio.delta, /bajó 7 %/.test(de(id, 0).extra)], [-7, true], id);
+  }
+});
+
+test('un tramo cerrado por un huaico está en los dos números, y se dice cuántos', () => {
+  const via = (familia, codigo) => ind(familia, codigo, 'transporte', { rango: familia === 'tramo' ? 3 : 2, valor: 1, nombre: 'PE-3N, km 1+000, huaico' });
+  const x = (...l) => numeroDe('huaicos', 'huaicos-vias', ind('vias', 'PE', 'transporte', { valor: l.filter((i) => i.familia === 'tramo').length, denominador: 9 }), ...l);
+  const dos = x(via('tramo', '200101'), via('via-limitada', '200102'));
+  assert.deepEqual([dos.grande, dos.extra], ['2', '1 cerrado']);
+  assert.match(dos.largo, /1 también cuenta en «tramos de vía cerrados»/);
+  assert.equal(x(via('via-limitada', '200102')).extra, '');
+});
+
+test('el agua nombra a quien dejó de anotar, y no a una fuente que falló por otra cosa', () => {
+  const mudo = (codigo, nombre, motivo = 'EPS UNA no anota cortes desde el 11/12: no se sabe si hay') => ({ ...ind('agua-cortes', codigo, 'agua', { estado: 'sin_dato', motivo }), ambito: { nivel: 'departamento', codigo, nombre } });
+  const x = (...l) => numeroDe('servicios', 'agua', ind('agua-cortes', 'PE', 'agua', { valor: 12 }), ...l);
+  assert.match(x(mudo('20', 'Piura')).aparte?.corto ?? '', /sin dato de Piura$/);
+  assert.match(x(mudo('20', 'Piura')).largo, /Piura: EPS UNA no anota cortes desde el 11\/12$/);
+  assert.match(x(mudo('20', 'Piura'), mudo('11', 'Ica')).aparte?.corto ?? '', /sin dato de Piura e Ica$/);
+  assert.match(x(mudo('20', 'Piura'), mudo('11', 'Ica'), mudo('24', 'Tumbes')).aparte?.corto ?? '', /sin dato de 3 dep\.$/);
+  assert.doesNotMatch(x(mudo('20', 'Piura', 'No respondió')).aparte?.corto ?? '', /sin dato/);
+});
+
+test('camas con dengue: cuántas están fuera de sus unidades, solo si las dos cifras son del mismo corte', () => {
+  const x = (mas) => numeroDe('sanitario', 'camas-dengue', ind('camas-dengue-ocupadas', 'PE', 'salud', { valor: 1919 }), ind('camas-uviclin-libres', 'PE', 'salud', { valor: 198, denominador: 820, ...mas })).largo;
+  assert.equal(x({}), '622 en las unidades solo para dengue y 1297 en otros servicios');
+  assert.doesNotMatch(x({ datosHasta: '2027-01-01T12:00:00Z' }), /otros servicios/);
+  assert.doesNotMatch(x({ valor: null, estado: 'sin_dato', motivo: 'x' }), /otros servicios/);
 });
