@@ -15,6 +15,7 @@ import { dondeDe } from './donde.js';
 import { conPlazo, Tarda } from './espera.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { hechosGraves } from './hechos.js';
+import { SIN_LEER as RADAR_SIN_LEER } from './ciudades.js';
 import { reune } from './indicadores.js';
 import { lecturas } from './lecturas.js';
 import { adentro, afuera, alertasRojas, conAyer, sinRojos, titular } from './modelo1.js';
@@ -120,7 +121,7 @@ function leeOficiales(t) {
 }
 
 /** Las filas de «Indicadores». */
-const indicadores = () => reune(vista, { boletin: sitio.doc('boletin'), series: sitio.doc('series'), memoria: sitio.doc('memoria') });
+const indicadores = () => reune(vista, { boletin: sitio.doc('boletin'), series: sitio.doc('series'), memoria: sitio.doc('memoria'), radar: sitio.fallo('radar') ? RADAR_SIN_LEER : sitio.doc('radar') });
 
 function nombreZona(docs, codigo) {
   const lugares = [...(docs.externo?.indicadores || []), ...(docs.prospectiva?.pronosticos || [])].map((x) => x.ambito);

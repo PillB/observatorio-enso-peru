@@ -1013,6 +1013,32 @@ def test_cada_indicador_abre_su_ventana_y_lleva_a_una_pagina_que_existe(abre):
             assert page.locator("text=No existe la subpestaña").count() == 0, e
 
 
+def _radar_de_hace(minutos: int) -> dict:
+    """El ejemplo del contrato con todas sus horas corridas: la imagen de Piura tiene esos minutos a la hora del servidor de mentira."""
+    texto = (CONTRATO / "ejemplos/radar.json").read_text(encoding="utf-8")
+    corre = AHORA - timedelta(minutes=minutos) - datetime.fromisoformat(json.loads(texto)["radares"][0]["imagen"])
+    return {**json.loads(re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", lambda m: f"{datetime.fromisoformat(m[0]) + corre:%Y-%m-%dT%H:%M:%SZ}", texto)), "demo": False}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_el_radar_de_piura_y_lima_sale_primero_en_indicadores_y_abre_su_ventana(abre, ancho, alto):
+    radar = _radar_de_hace(12)
+    page, _ = abre(ruta="#/indicadores", ancho=ancho, alto=alto)
+    ciudades = page.locator(".tb-clase-ciudad")
+    expect(ciudades.locator("strong")).to_have_text(["Satélite, próximas horas"] * 2)
+    page.route("**/api/tablero/radar", lambda r: r.fulfill(json=radar))
+    page.reload()
+    expect(ciudades.locator("strong")).to_have_text(["Radar, próximas 2 horas", "Satélite, próximas horas"] * 2)
+    assert page.evaluate("document.documentElement.scrollWidth") <= ancho
+    ciudades.locator(".tb-fila", has_text="Radar").last.click()
+    expect(page.locator("#detalle")).to_contain_text("ve tormentas, no garúa")
+    page.locator("#detalle [data-cerrar]").click()
+    page.route("**/api/tablero/radar", lambda r: r.fulfill(status=503, body=""))
+    page.reload()
+    expect(ciudades.locator(".tb-fila", has_text="No se pudo leer el pronóstico de radar")).to_have_count(2)
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("ruta", ["", "#/viene"])
 def test_una_alerta_de_tsunami_se_ve_en_las_dos_pantallas_y_en_la_sala_sin_desbordar(abre, ruta):

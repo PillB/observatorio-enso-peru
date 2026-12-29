@@ -1,12 +1,13 @@
-// Piura y Lima, las dos ciudades con radar, en su propio lugar arriba de «Indicadores». Hoy su proyección sale de imágenes de
-// satélite, y su fila lo dice. La del radar irá en otra fila cuando exista: un número del satélite nunca va en la línea del radar.
+// Piura y Lima, las dos ciudades con radar, en su propio lugar arriba de «Indicadores». Cada una tiene la fila del radar, hasta 2 horas,
+// y la del satélite, hasta 6: son dos cálculos, y lo de uno nunca va en la fila del otro.
 import { html } from '../lib/dom.js';
 import { dice, enPunto, QUE, tramo, ventanas, vigencia } from './tormentas/lectura.js';
+import { acierta, enCiudad } from './tormentas/radar.js';
 
 /** El centro de cada ciudad. */
 export const CIUDADES = [
-  { id: 'piura', nombre: 'Piura', lat: -5.1945, lon: -80.6328 },
-  { id: 'lima', nombre: 'Lima', lat: -12.0464, lon: -77.0428 },
+  { id: 'piura', clave: 'PIU', nombre: 'Piura', lat: -5.1945, lon: -80.6328 },
+  { id: 'lima', clave: 'LIM', nombre: 'Lima', lat: -12.0464, lon: -77.0428 },
 ];
 
 const PAGINA = { href: '#/publico/tormentas', texto: 'Ver el mapa' };
@@ -35,7 +36,27 @@ function satelite(doc, { lat, lon }, ahora) {
   };
 }
 
+const sinRadar = (texto) => ({ ...sinSaber(texto), cuerpo: () => html`<p>${texto}.</p><p>No quiere decir que no llueva: mire la línea del satélite y los avisos del SENAMHI.</p>` });
+
+function radar(doc, { clave }, ahora) {
+  if (doc === SIN_LEER) return sinRadar('No se pudo leer el pronóstico de radar');
+  if (doc.demo) return sinRadar('Documento de ejemplo: no es una proyección');
+  const c = enCiudad(doc, clave, ahora);
+  if (!c.vale) return sinRadar(c.texto);
+  const r = doc.radares.find((x) => x.clave === clave), acierto = acierta(r);
+  return {
+    chip: ['conteo', 'Modelo'], texto: c.texto, hora: r.imagen,
+    cuerpo: () => html`<p>${c.texto}. ${NO_OFICIAL}</p><p>Mueve la lluvia que vio el radar del SENAMHI en sus últimas imágenes, hasta 2 horas adelante. No sabe de la que nacerá.</p>
+      <table class="tb-tabla"><tbody>${c.detalle.map((d) => html`<tr><th scope="row">${d.nombre}</th><td>${d.valor}</td></tr>`)}</tbody></table><p>${acierto}</p>`,
+  };
+}
+
 /** Una fila por ciudad, para «Indicadores». Que no es un aviso oficial lo dice una vez el título del panel. */
-export const filasDeCiudades = (doc, ahora) => CIUDADES.map((c) => ({
-  ...satelite(doc, c, ahora), id: `ciudad-${c.id}-satelite`, titulo: 'Satélite, próximas horas', origen: '', ir: PAGINA, clase: 'ciudad', ciudad: c.nombre,
-}));
+const filas = (cual, titulo, lee) => (doc, ahora) => CIUDADES.map((c) => ({ ...lee(doc, c, ahora), id: `ciudad-${c.id}-${cual}`, titulo, origen: '', ir: PAGINA, clase: 'ciudad', ciudad: c.nombre }));
+export const filasDeCiudades = filas('satelite', 'Satélite, próximas horas', satelite);
+
+/** En lugar del documento, cuando no se pudo leer o llegó con otra forma. */
+export const SIN_LEER = 'sin leer';
+const deRadar = filas('radar', 'Radar, próximas 2 horas', radar);
+/** `doc`: GET /api/tablero/radar. Es null mientras nadie calcula con radar, y entonces no hay fila: no se anuncia lo que falta. */
+export const filasDeRadar = (doc, ahora) => (doc ? deRadar(doc, ahora) : []);
