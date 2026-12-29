@@ -40,7 +40,7 @@
  "dias": 108,
  "desde": "2025-06-17",
  "hasta": "2026-12-23",
- "casos": 4806253,
+ "casos": 4225064,
  "frecuenciaPct": 4.99,
  "error_km": {
   "30": [
@@ -909,16 +909,16 @@
       0.0
      ],
      "desdePct": 20,
-     "empiezan": 8769,
+     "empiezan": 5876,
      "diasConLluvia": 46,
-     "vistasPct": 13.7,
+     "vistasPct": 13.3,
      "vistasRango": [
       7,
-      21
+      20
      ],
      "falsasPct": 75.0,
-     "falsasSueltasPct": 81.2,
-     "tiempoAvisadoPct": 3.0
+     "falsasSueltasPct": 81.1,
+     "tiempoAvisadoPct": 2.9
     },
     "costa": {
      "ventana": 4,
@@ -928,8 +928,8 @@
       0.0
      ],
      "desdePct": 20,
-     "empiezan": 300,
-     "diasConLluvia": 35,
+     "empiezan": 200,
+     "diasConLluvia": 34,
      "vistasPct": 0.0,
      "vistasRango": [
       0,
@@ -943,241 +943,241 @@
    "sigue donde está": {
     "peru": {
      "ventana": 4,
-     "mejoraPct": -0.1,
+     "mejoraPct": -0.2,
      "rango": [
-      -1.6,
-      1.5
+      -1.7,
+      1.4
      ],
      "desdePct": 20,
-     "empiezan": 8769,
+     "empiezan": 5876,
      "diasConLluvia": 46,
-     "vistasPct": 4.4,
+     "vistasPct": 4.5,
      "vistasRango": [
       3,
       6
      ],
-     "falsasPct": 75.2,
-     "falsasSueltasPct": 72.2,
-     "tiempoAvisadoPct": 2.7
+     "falsasPct": 76.0,
+     "falsasSueltasPct": 72.9,
+     "tiempoAvisadoPct": 2.6
     },
     "costa": {
      "ventana": 4,
-     "mejoraPct": 4.5,
+     "mejoraPct": 4.4,
      "rango": [
-      -5.1,
-      8.9
+      -6.5,
+      9.0
      ],
      "desdePct": 20,
-     "empiezan": 300,
-     "diasConLluvia": 35,
-     "vistasPct": 5.0,
+     "empiezan": 200,
+     "diasConLluvia": 34,
+     "vistasPct": 5.5,
      "vistasRango": [
-      3,
+      2,
       8
      ],
-     "falsasPct": 53.9,
-     "falsasSueltasPct": 55.2,
-     "tiempoAvisadoPct": 2.3
+     "falsasPct": 48.4,
+     "falsasSueltasPct": 51.5,
+     "tiempoAvisadoPct": 2.2
     }
    },
    "logística": {
     "peru": {
      "ventana": 4,
-     "mejoraPct": 13.3,
+     "mejoraPct": 12.8,
      "rango": [
-      5.8,
-      19.8
+      6.0,
+      18.6
      ],
      "desdePct": 20,
-     "empiezan": 8769,
+     "empiezan": 5876,
      "diasConLluvia": 46,
-     "vistasPct": 55.2,
+     "vistasPct": 55.7,
      "vistasRango": [
-      45,
-      63
+      47,
+      62
      ],
-     "falsasPct": 69.6,
-     "falsasSueltasPct": 70.8,
-     "tiempoAvisadoPct": 12.6
+     "falsasPct": 70.0,
+     "falsasSueltasPct": 71.3,
+     "tiempoAvisadoPct": 12.9
     },
     "costa": {
      "ventana": 4,
-     "mejoraPct": 38.8,
+     "mejoraPct": 41.6,
      "rango": [
-      27.6,
-      44.5
+      29.1,
+      47.6
      ],
      "desdePct": 20,
-     "empiezan": 300,
-     "diasConLluvia": 35,
-     "vistasPct": 86.0,
+     "empiezan": 200,
+     "diasConLluvia": 34,
+     "vistasPct": 87.5,
      "vistasRango": [
       81,
-      92
+      96
      ],
-     "falsasPct": 57.7,
-     "falsasSueltasPct": 60.5,
-     "tiempoAvisadoPct": 9.4
+     "falsasPct": 59.4,
+     "falsasSueltasPct": 58.8,
+     "tiempoAvisadoPct": 9.5
     }
    },
    "solo modelos del tiempo": {
     "peru": {
      "ventana": 4,
-     "mejoraPct": 11.1,
+     "mejoraPct": 10.6,
      "rango": [
-      2.9,
-      17.0
+      2.7,
+      16.5
      ],
      "desdePct": 20,
-     "empiezan": 8769,
+     "empiezan": 5876,
      "diasConLluvia": 46,
-     "vistasPct": 63.5,
+     "vistasPct": 64.3,
      "vistasRango": [
       55,
-      70
+      71
      ],
-     "falsasPct": 65.8,
-     "falsasSueltasPct": 73.8,
-     "tiempoAvisadoPct": 15.1
+     "falsasPct": 66.2,
+     "falsasSueltasPct": 74.3,
+     "tiempoAvisadoPct": 15.6
     },
     "costa": {
      "ventana": 4,
-     "mejoraPct": 32.0,
+     "mejoraPct": 32.4,
      "rango": [
-      24.1,
-      36.2
+      23.3,
+      37.1
      ],
      "desdePct": 20,
-     "empiezan": 300,
-     "diasConLluvia": 35,
-     "vistasPct": 80.0,
+     "empiezan": 200,
+     "diasConLluvia": 34,
+     "vistasPct": 85.0,
      "vistasRango": [
-      73,
-      89
+      79,
+      92
      ],
-     "falsasPct": 50.6,
-     "falsasSueltasPct": 61.2,
-     "tiempoAvisadoPct": 8.4
+     "falsasPct": 55.2,
+     "falsasSueltasPct": 61.4,
+     "tiempoAvisadoPct": 9.5
     }
    },
    "árboles, gfs": {
     "peru": {
      "ventana": 4,
-     "mejoraPct": 15.0,
+     "mejoraPct": 14.2,
      "rango": [
-      9.7,
-      19.7
+      9.1,
+      18.5
      ],
      "desdePct": 20,
-     "empiezan": 8769,
+     "empiezan": 5876,
      "diasConLluvia": 46,
-     "vistasPct": 56.0,
+     "vistasPct": 54.3,
      "vistasRango": [
-      48,
-      62
+      47,
+      60
      ],
-     "falsasPct": 71.0,
-     "falsasSueltasPct": 68.6,
-     "tiempoAvisadoPct": 11.6
+     "falsasPct": 71.1,
+     "falsasSueltasPct": 69.0,
+     "tiempoAvisadoPct": 11.5
     },
     "costa": {
      "ventana": 4,
-     "mejoraPct": 28.4,
+     "mejoraPct": 25.7,
      "rango": [
-      23.1,
-      31.2
+      19.2,
+      29.0
      ],
      "desdePct": 20,
-     "empiezan": 300,
-     "diasConLluvia": 35,
-     "vistasPct": 60.7,
+     "empiezan": 200,
+     "diasConLluvia": 34,
+     "vistasPct": 51.5,
      "vistasRango": [
-      55,
-      67
+      48,
+      57
      ],
-     "falsasPct": 58.9,
-     "falsasSueltasPct": 57.3,
-     "tiempoAvisadoPct": 6.1
+     "falsasPct": 57.2,
+     "falsasSueltasPct": 56.3,
+     "tiempoAvisadoPct": 5.6
     }
    },
    "árboles": {
     "peru": {
      "ventana": 4,
-     "mejoraPct": 17.4,
+     "mejoraPct": 16.9,
      "rango": [
-      10.5,
-      23.3
+      10.3,
+      22.3
      ],
      "desdePct": 20,
-     "empiezan": 8769,
+     "empiezan": 5876,
      "diasConLluvia": 46,
-     "vistasPct": 65.5,
+     "vistasPct": 65.7,
      "vistasRango": [
       56,
-      72
+      73
      ],
-     "falsasPct": 68.7,
-     "falsasSueltasPct": 68.2,
-     "tiempoAvisadoPct": 13.1
+     "falsasPct": 69.0,
+     "falsasSueltasPct": 68.8,
+     "tiempoAvisadoPct": 13.4
     },
     "costa": {
      "ventana": 4,
-     "mejoraPct": 36.8,
+     "mejoraPct": 38.0,
      "rango": [
-      29.0,
-      40.9
+      28.3,
+      42.7
      ],
      "desdePct": 20,
-     "empiezan": 300,
-     "diasConLluvia": 35,
-     "vistasPct": 81.7,
+     "empiezan": 200,
+     "diasConLluvia": 34,
+     "vistasPct": 85.5,
      "vistasRango": [
-      76,
-      88
+      80,
+      92
      ],
-     "falsasPct": 60.3,
-     "falsasSueltasPct": 58.0,
-     "tiempoAvisadoPct": 8.3
+     "falsasPct": 60.9,
+     "falsasSueltasPct": 57.4,
+     "tiempoAvisadoPct": 8.9
     }
    },
    "árboles y logística": {
     "peru": {
      "ventana": 4,
-     "mejoraPct": 16.7,
+     "mejoraPct": 16.1,
      "rango": [
       9.5,
-      22.9
+      21.6
      ],
      "desdePct": 20,
-     "empiezan": 8769,
+     "empiezan": 5876,
      "diasConLluvia": 46,
-     "vistasPct": 61.3,
+     "vistasPct": 61.4,
      "vistasRango": [
-      51,
+      52,
       69
      ],
-     "falsasPct": 67.9,
-     "falsasSueltasPct": 68.4,
-     "tiempoAvisadoPct": 12.6
+     "falsasPct": 68.1,
+     "falsasSueltasPct": 69.1,
+     "tiempoAvisadoPct": 13.0
     },
     "costa": {
      "ventana": 4,
-     "mejoraPct": 39.9,
+     "mejoraPct": 42.3,
      "rango": [
-      31.0,
-      44.5
+      31.9,
+      47.4
      ],
      "desdePct": 20,
-     "empiezan": 300,
-     "diasConLluvia": 35,
-     "vistasPct": 86.0,
+     "empiezan": 200,
+     "diasConLluvia": 34,
+     "vistasPct": 87.0,
      "vistasRango": [
       80,
-      92
+      96
      ],
-     "falsasPct": 57.5,
-     "falsasSueltasPct": 58.9,
-     "tiempoAvisadoPct": 9.0
+     "falsasPct": 58.1,
+     "falsasSueltasPct": 56.8,
+     "tiempoAvisadoPct": 9.1
     }
    },
    "árboles y red": {

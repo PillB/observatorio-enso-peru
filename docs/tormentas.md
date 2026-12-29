@@ -43,7 +43,7 @@ Los primeros 30 minutos no se cuentan como acierto: es lo que tardan el barrido,
 ## Cuánto acierta
 
 <!-- aciertos: lo escribe `python -m tools.tormentas_ajuste informe` -->
-### Por bloques de días: 108 días entre el 2025-06-17 y el 2026-12-23, 4806253 casos
+### Por bloques de días: 108 días entre el 2025-06-17 y el 2026-12-23, 4225064 casos
 
 De las lluvias fuertes que **empiezan**, las anunciadas con 3 horas o más. Entre corchetes, el intervalo del 90 % sorteando bloques de 5 días:
 
@@ -73,16 +73,18 @@ La ventana de 3 a 6 horas de cada ruta, marcando desde 20 %:
 
 | Ruta | Anunciadas, todo el Perú | Marcas sin lluvia ahí, todo el Perú | Mejora, todo el Perú | Anunciadas, costa | Marcas sin lluvia ahí, costa | Mejora, costa |
 | --- | --- | --- | --- | --- | --- | --- |
-| Lo habitual | 14 % [7, 21] | 75 % | 0 % [0, 0] | 0 % [0, 0] | — | 0 % [0, 0] |
-| Sigue donde está | 4 % [3, 6] | 75 % | -0 % [-2, 2] | 5 % [3, 8] | 54 % | 4 % [-5, 9] |
-| Logística | 55 % [45, 63] | 70 % | 13 % [6, 20] | 86 % [81, 92] | 58 % | 39 % [28, 44] |
-| Solo modelos del tiempo | 64 % [55, 70] | 66 % | 11 % [3, 17] | 80 % [73, 89] | 51 % | 32 % [24, 36] |
-| Árboles, gfs | 56 % [48, 62] | 71 % | 15 % [10, 20] | 61 % [55, 67] | 59 % | 28 % [23, 31] |
-| Árboles | 66 % [56, 72] | 69 % | 17 % [10, 23] | 82 % [76, 88] | 60 % | 37 % [29, 41] |
-| Árboles y logística | 61 % [51, 69] | 68 % | 17 % [10, 23] | 86 % [80, 92] | 58 % | 40 % [31, 44] |
+| Lo habitual | 13 % [7, 20] | 75 % | 0 % [0, 0] | 0 % [0, 0] | — | 0 % [0, 0] |
+| Sigue donde está | 4 % [3, 6] | 76 % | -0 % [-2, 1] | 6 % [2, 8] | 48 % | 4 % [-6, 9] |
+| Logística | 56 % [47, 62] | 70 % | 13 % [6, 19] | 88 % [81, 96] | 59 % | 42 % [29, 48] |
+| Solo modelos del tiempo | 64 % [55, 71] | 66 % | 11 % [3, 16] | 85 % [79, 92] | 55 % | 32 % [23, 37] |
+| Árboles, gfs | 54 % [47, 60] | 71 % | 14 % [9, 18] | 52 % [48, 57] | 57 % | 26 % [19, 29] |
+| Árboles | 66 % [56, 73] | 69 % | 17 % [10, 22] | 86 % [80, 92] | 61 % | 38 % [28, 43] |
+| Árboles y logística | 61 % [52, 69] | 68 % | 16 % [10, 22] | 87 % [80, 96] | 58 % | 42 % [32, 47] |
 | **árboles y red (la elegida)** | 59 % [50, 67] | 65 % | 19 % [13, 24] | 85 % [79, 93] | 63 % | 40 % [29, 45] |
 
-### El examen: 26 días entre el 2025-12-04 y el 2026-09-07 que no se usaron para nada
+### El examen: 26 días entre el 2025-12-04 y el 2026-09-07 que no sirvieron para ajustar
+
+Las anunciadas, contadas en todas las celdas; la mejora, en 3 de cada 10.
 
 | Marcar desde | Anunciadas, costa | Marcas sin lluvia ahí, costa | Anunciadas, todo el Perú | Marcas sin lluvia ahí, todo el Perú | Tiempo marcado, todo el Perú |
 | --- | --- | --- | --- | --- | --- |
@@ -112,12 +114,16 @@ La ventana de 3 a 6 horas de cada ruta, marcando desde 20 %:
 
 **Cómo se midió.** Tres pruebas, de la más amplia a la más dura. *Por bloques:* cada día se predice con un ajuste que no vio
 ese día ni los vecinos. *Hacia adelante:* se ajusta solo con el pasado y se prueba en la temporada de lluvias siguiente. *El
-examen:* 26 días elegidos al azar antes de mirar nada, que no sirvieron ni para ajustar ni para elegir, y que se usan una sola
-vez por versión.
+examen:* 26 días elegidos al azar antes de mirar nada, que no sirvieron para ajustar. Con la mezcla ya no es una prueba virgen: esos días
+se habían mirado al comparar los rivales (T641), y las lluvias se volvieron a contar después de ver el resultado (T640).
 
 **Qué muestra la página.** Los números por bloques, que cubren más días, salvo donde el examen salió por debajo de su intervalo:
-ahí muestra los del examen y dice los otros al lado. La regla se escribió antes de correr el examen. Con el modelo de hoy pasó en
-las dos zonas.
+ahí muestra los del examen y dice los otros al lado. La regla se escribió antes de correr el examen. Con los árboles solos pasó en
+las dos zonas; con la mezcla, solo en la costa. Por eso la cifra de todo el Perú sube en la página de 54 a 58 %: cambió la prueba que se
+publica, no lo que se anuncia, que con el mismo porcentaje es algo menos (T640).
+
+**La mezcla se queda corta entre 20 y 60 %.** De 3 a 6 horas, en el examen dijo 34, 44 y 54 % y ocurrió 42, 54 y 62; por bloques dijo 34, 44 y 54 y ocurrió 39, 48 y
+57. Los árboles solos, en el examen, dijeron 34, 44 y 54 y ocurrió 36, 48 y 56. Hacia adelante no se vio. Es el lado peligroso del error (T645).
 
 ### Radar: cómo se va a decidir
 
@@ -278,6 +284,7 @@ corchetes, el intervalo del 90 % de la diferencia con los árboles, en puntos:
 | Por bloques | 271 en 48 días | 70 % | 72 % | 1,8 [−3,5 a 7,1] | 62 y 61 % |
 | Hacia adelante | 200 en 34 días | 86 % | 85 % | −0,5 [−7,0 a 3,8] | 61 y 63 % |
 | Examen, todas las celdas | 23 en 4 días | 30 % (7) | 26 % (6) | — | 84 y 86 % |
+| Lo mismo, marcando desde 15 % | 23 en 4 días | 61 % (14) | 48 % (11) | — | 81 y 82 % |
 
   El examen se había contado con 3 de cada 10 celdas, y ahí salía 3 de 8 con los árboles y ninguna con la mezcla. Las tres eran de una sola tormenta, la del 2 de
   marzo en el norte: los árboles decían 20, 22 y 25 %, y la mezcla 19, 14 y 20 %, justo debajo de la marca. Contadas todas las celdas, las anunciadas de los dos son
@@ -750,11 +757,11 @@ Alternativas: que n8n calcule en sus propios nodos; que le pida a Google otra vu
 Alternativas: los árboles solos; la red sola; una red más grande; una biblioteca de redes en la máquina que calcula.
 
 1. La ventaja podía ser suerte de una red. Fixed: se repitió con otra desde cero y con más datos para los árboles ([lo que salió](#lo-que-salió)).
-2. Las redes que se usan no son las que se probaron. Fixed: son tres, cada una ajustada sin un tercio de los días. Cada día de «Cuánto acierta» lo predijo la que no lo vio.
-3. La red no sabe qué hacer si falta un modelo del tiempo. Fixed: en ese caso quedan los árboles solos, `test_si_falta_un_modelo_del_tiempo_quedan_los_arboles_solos`.
-4. Una red puede decir absurdos. Trade-off T442: en las dos primeras horas, más lluvia encima no baja la probabilidad. Más allá a veces sí.
+2. Las redes que se usan no son las que se probaron. Fixed: son tres, cada una ajustada sin un tercio de los días. Cada día por bloques lo predijo la que no lo vio; el promedio de las tres, que es lo que se usa, solo lo mide el examen, y ahí se queda corto. Trade-off T645.
+3. La red no sabe qué hacer si falta un modelo del tiempo. Fixed: en ese caso quedan los árboles solos, `test_si_falta_un_modelo_del_tiempo_quedan_los_arboles_solos`. También si le falta una sola celda, que antes habría puesto a todo el Perú en 95 %: `test_una_celda_sin_dato_en_un_modelo_del_tiempo_no_marca_todo_el_peru`.
+4. Una red puede decir absurdos. Trade-off T642: en las dos primeras horas, más lluvia encima no baja la probabilidad. Más allá a veces sí.
 5. La cuenta de la máquina podía no ser la del ajuste. Fixed: se compara con torch, `test_da_lo_mismo_que_la_red_con_que_se_ajusta`.
-6. El examen ya se había mirado al comparar los rivales. Trade-off T441: no es una prueba virgen. Lo que decide de aquí en adelante es la comprobación de cada día.
-7. En la costa la ventaja puede ser cero. Trade-off T443: se adopta por lo que gana en todo el Perú; en la costa anuncia lo mismo, dentro del azar.
-8. Con 20 %, que es como abre la página, anuncia menos lluvias que antes. Trade-off T444: quien quiera más avisos elige 15 %; la página dice lo que cuesta cada uno.
-9. El examen de la costa pasó de 3 de 8 a ninguna. Fixed: era una sola tormenta en 3 de cada 10 celdas; ahora se cuentan todas, `test_las_lluvias_del_examen_se_cuentan_en_todas_las_celdas`. Trade-off T440: se cambió la cuenta después de ver el resultado.
+6. El examen ya se había mirado al comparar los rivales. Trade-off T641: no es una prueba virgen. Lo que decide de aquí en adelante es la comprobación de cada día.
+7. En la costa la ventaja puede ser cero. Trade-off T643: se adopta por lo que gana en todo el Perú; en la costa anuncia lo mismo, dentro del azar.
+8. Con 20 %, que es como abre la página, anuncia menos lluvias que antes. Trade-off T644: quien quiera más avisos elige 15 %; la página dice lo que cuesta cada uno. En la costa, en el examen, con 15 % la mezcla anunció 11 de 23 y los árboles 14.
+9. El examen de la costa pasó de 3 de 8 a ninguna. Fixed: era una sola tormenta en 3 de cada 10 celdas; ahora se cuentan todas, `test_las_lluvias_del_examen_se_cuentan_en_todas_las_celdas`. Trade-off T640: se cambió la cuenta después de ver el resultado.

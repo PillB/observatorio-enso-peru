@@ -101,7 +101,7 @@ function peores(m, umbral) {
   const suyas = ZONAS.filter(([z]) => !igual(m.conTiempo[z], m.validacion[z]));
   if (!suyas.length) return '';
   const antes = juntas(suyas.map(([z, , donde]) => [m.validacion[z].find((x) => x.desdePct === umbral)?.vistasPct ?? null, 'lluvias fuertes', `en ${donde}`]));
-  return html`<p>En ${suyas.map(([, , donde]) => donde).join(' y en ')} se publica el examen, hecho en ${m.diasExamen} días que no se usaron para nada, porque salió peor.${antes ? ` En la prueba más larga, con ${umbral} % se anunciaban ${antes}.` : ''}</p>`;
+  return html`<p>En ${suyas.map(([, , donde]) => donde).join(' y en ')} se publica el examen, hecho en ${m.diasExamen} días que no sirvieron para ajustar el modelo, porque salió peor.${antes ? ` En la prueba más larga, con ${umbral} % se anunciaban ${antes}.` : ''}</p>`;
 }
 
 export function aciertos(doc, umbral) {

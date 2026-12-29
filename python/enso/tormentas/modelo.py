@@ -73,10 +73,12 @@ class Modelo:
         return self.de_matriz(matriz(campos, juego), juego, numero).reshape(np.shape(campos["region"]))
 
     def dice(self, ventanas: Sequence[Mapping[str, np.ndarray]], imagen: datetime) -> Optional[np.ndarray]:
-        """Los logitos de las redes en cada ventana, en las celdas del documento. ``None`` si falta un modelo del tiempo: no se ajustaron así."""
+        """Los logitos de las redes en cada ventana, en las celdas del documento. ``None`` si falta un modelo del tiempo: no se ajustaron así. También
+        si a uno le falta una sola celda: la red mira el mapa entero y ese hueco dejaría a todo el Perú en el porcentaje más alto."""
         if not self.redes or not set(red.CAMBIAN) <= set(ventanas[0]):
             return None
-        return red.del_documento(self.redes, ventanas, imagen)
+        logitos = red.del_documento(self.redes, ventanas, imagen)
+        return logitos if np.isfinite(logitos).all() else None
 
 
 def mezcla(p: np.ndarray, logito: np.ndarray) -> np.ndarray:

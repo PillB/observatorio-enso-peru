@@ -115,10 +115,10 @@ def _adelante(c: ajuste.Casos, antes: dict, dicho: np.ndarray) -> dict:
     if not all((fuera[d] == 0) == (d >= ajuste.CORTE) for d in fuera):
         raise SystemExit(f"el primer tercio ya no es lo que sigue al {ajuste.CORTE}: su red vio días posteriores y no sirve para «Hacia adelante»")
     todas = ajuste.rutas(c)
-    arboles, vara = (ajuste.hacia_adelante(c, todas[n]) for n in ("árboles", "lo habitual"))
-    p = modelo.mezcla(arboles, dicho)
-    print("hacia adelante, árboles:", ajuste._resumen(c, arboles, vara), "mezcla:", ajuste._resumen(c, p, vara), flush=True)
-    return antes | {"rutas": antes["rutas"] | {ajuste.ELEGIDA: ajuste._resumen(c, p, vara)}}
+    salen = {n: ajuste.hacia_adelante(c, todas[n]) for n in antes["rutas"] if n in todas}
+    salen[ajuste.ELEGIDA] = modelo.mezcla(salen["árboles"], dicho)
+    # Todas en los mismos casos: donde la red no dijo nada, tampoco cuentan las demás.
+    return antes | {"rutas": {n: ajuste._resumen(c, np.where(np.isfinite(dicho), p, np.nan), salen["lo habitual"]) for n, p in salen.items()}}
 
 
 def _anunciadas(c: ajuste.Casos, m: modelo.Modelo, dicho: np.ndarray) -> dict:
@@ -128,7 +128,7 @@ def _anunciadas(c: ajuste.Casos, m: modelo.Modelo, dicho: np.ndarray) -> dict:
 
 def _examen(cache: Path, m: modelo.Modelo) -> dict:
     """La mejora sale de una parte de las celdas, junto con los días de ajuste, que son su vara. Las lluvias anunciadas, de todas: en la costa hay
-    tan pocas que con 3 de cada 10 celdas unas centésimas en una sola tormenta cambiaban el resultado de 3 de 8 a ninguna (docs/tormentas.md, T440)."""
+    tan pocas que con 3 de cada 10 celdas unas centésimas en una sola tormenta cambiaban el resultado de 3 de 8 a ninguna (docs/tormentas.md, T640)."""
     c = ajuste.Casos(PARTE_EXAMEN, cache / "ajuste", cache / "examen")
     dicho = en_los_casos(c, cache, "dicho")
     sale = ajuste.examen(c, m, ajuste._dias("examen"), lambda p: modelo.mezcla(p, dicho))
@@ -150,7 +150,7 @@ def _orden_anotar(a: argparse.Namespace) -> int:
         raise SystemExit(f"la versión {a.version} ya dio su examen: repetirlo hasta que salga bien lo volvería otro ajuste")
     c = ajuste.Casos(a.parte, a.cache / "ajuste")
     dicho = en_los_casos(c, a.cache, "dicho")
-    ficha = {**m.ficha, "version": a.version, "redes": TERCIOS, **_por_bloques(c, dicho), "adelante": _adelante(c, m.ficha["adelante"], dicho)}
+    ficha = {**m.ficha, "version": a.version, "redes": TERCIOS, "casos": int(np.isfinite(dicho).sum()), **_por_bloques(c, dicho), "adelante": _adelante(c, m.ficha["adelante"], dicho)}
     del c, dicho
     ficha["examen"] = _examen(a.cache, m)
     red.guardar([_lee(_pesos(a.cache, t)) for t in range(TERCIOS)], rasgos.DATOS)

@@ -671,13 +671,18 @@ def informe(ficha: dict) -> str:
         f"### Hacia adelante: ajuste con lo anterior al {adelante['corte']}, prueba en {_dias_de(adelante)}", "",
         "La ventana de 3 a 6 horas de cada ruta, marcando desde 20 %:", "",
         *_tabla_rutas(adelante),
-        f"### El examen: {_dias_de(examen_)} que no se usaron para nada", "",
+        f"### El examen: {_dias_de(examen_)} que no sirvieron para ajustar", "",
+        "Las anunciadas, contadas en todas las celdas; la mejora, en 3 de cada 10.", "",
         *_tabla_con_tiempo(examen_["conTiempo"]), *_tabla_habilidad(examen_["habilidad"]), *_lectura(ficha)])
 
 
 def _orden_informe(_a: argparse.Namespace) -> int:
     falta = {"adelante": "comparar --adelante --anota", "examen": "examen"}
-    if sin := [orden for clave, orden in falta.items() if clave not in modelo.cargar().ficha]:
+    ficha = modelo.cargar().ficha
+    sin = [orden for clave, orden in falta.items() if clave not in ficha]
+    if ELEGIDA not in ficha.get("adelante", {}).get("rutas", {}):
+        sin.append("tormentas_red anotar, después de los otros dos")
+    if sin:
         raise SystemExit(f"a la ficha del modelo le falta correr: {', '.join(sin)}")
     texto = INFORME.read_text(encoding="utf-8")
     antes, resto = texto.split(MARCAS[0])

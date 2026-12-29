@@ -119,6 +119,37 @@ def test_si_falta_un_modelo_del_tiempo_quedan_los_arboles_solos(m):
     assert (calcula(m, una) != calcula(solo_arboles(m), una)).any()
 
 
+def test_una_celda_sin_dato_en_un_modelo_del_tiempo_no_marca_todo_el_peru(m):
+    """La red reparte ese hueco por el mapa entero. Los árboles sí saben qué hacer con él."""
+    class ConHueco(Tiempo):
+        def en(self, desde, hasta) -> dict:
+            campos = super().en(desde, hasta)
+            campos["cape"][301, 200] = np.nan  # la red mira filas impares y columnas pares
+            return campos
+    con = {**AMBIENTES, "gfs": ConHueco(**AMBIENTES["gfs"].valores)}
+    una = nube(150, 160)
+    np.testing.assert_array_equal(calcula(m, una, con), calcula(solo_arboles(m), una, con))
+
+
+def test_las_redes_se_promedian(monkeypatch):
+    monkeypatch.setattr(red, "canales", lambda ventanas, celdas: np.ones((red.CANALES, *rasgos.altura()[celdas].shape), np.float16))
+    dos = pesos_al_azar(1), pesos_al_azar(2)
+    juntas, *solas = (red.del_documento(r, [], HORA) for r in (dos, dos[:1], dos[1:]))
+    np.testing.assert_allclose(juntas, (solas[0] + solas[1]) / 2, atol=1e-5)
+    assert np.abs(solas[0] - solas[1]).max() > 1e-3
+
+
+@pytest.mark.parametrize("lat, lon, region", [(-12.0, -79.0, 0), (-5.19, -80.63, 1), (-13.52, -71.97, 2), (-3.75, -73.25, 3)])
+def test_lo_que_no_depende_del_tiempo_llega_en_su_canal(lat, lon, region):
+    """A las 18 UTC el reloj da seno −1 y coseno 0; a un cuarto del año, seno 1 y coseno 0. Los pesos están fijos: cambiar un canal de sitio
+    cambia el pronóstico sin que nada falle."""
+    f, c = malla.celda(lat, lon)
+    x = red.fijos(datetime(2026, 4, 1, 18, tzinfo=timezone.utc), (slice(f, f + 1), slice(c, c + 1)))[:, 0, 0]
+    assert x[:4].tolist() == [float(i == region) for i in range(4)]
+    assert x[5] == pytest.approx(lat / 18, abs=0.002)
+    assert x[6:].tolist() == pytest.approx([-1, 0, 1, 0], abs=0.01)
+
+
 def test_a_cada_ventana_se_le_suma_lo_que_la_red_dijo_de_ella(m, monkeypatch):
     """La red apaga todas las ventanas menos la segunda: cambiadas de lugar, el aviso saldría a otra hora."""
     logitos = np.array([-50.0, 50.0, -50.0, -50.0])[:, None, None] * np.ones((4, *documento.area().shape))
@@ -218,7 +249,7 @@ def test_un_hueco_cuenta_lo_que_baja_sin_decirlo_y_aparte_lo_que_calla():
 @pytest.mark.parametrize("lugar, lat, lon", [("Piura", -5.19, -80.63), ("Lima", -12.05, -77.04), ("Cusco", -13.52, -71.97), ("Iquitos", -3.75, -73.25)])
 def test_una_tormenta_encima_sube_la_probabilidad_y_una_mas_fuerte_no_la_baja(m, lugar, lat, lon):
     """La red no lleva el sentido impuesto que sí llevan los árboles. En las dos primeras horas el promedio lo respeta. Más allá puede bajar, y en
-    los días de prueba tuvo razón: donde ya llovía fuerte y decía de 5 a 10 % para de 3 a 6 horas después, ocurrió 6 de cada 100 veces (T442)."""
+    los días de prueba tuvo razón: donde ya llovía fuerte y decía de 5 a 10 % para de 3 a 6 horas después, ocurrió 6 de cada 100 veces (T642)."""
     donde, (fila, columna) = documento.celda_de_probabilidad(lat, lon), malla.celda(lat, lon)
     seco, llueve, diluvia = (calcula(m, x)[(slice(None), *donde)].astype(int) for x in
                              (np.zeros(FORMA, np.float32), nube(fila, columna, 6, 12), nube(fila, columna, 9, 40)))
