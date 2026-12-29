@@ -462,18 +462,27 @@ const hecho = (id, valor, mas = {}) => ({ id, familia: id.split(':')[0], valor, 
 const tramoEn = (codigo, via, k, porque = 'derrumbe') => hecho(`tramo:${k}`, null, { nombre: `${via}, km ${k}, cerrada por ${porque}`, ambito: { codigo, nivel: 'distrito', nombre: 'x' } });
 const abre = (...lista) => hechosGraves([{ lista: lista.slice(0, 1) }, { lista: lista.slice(1) }], T_HECHO);
 
+const km = (codigo, via, ...tramos) => tramos.map((t, k) => ({ ...tramoEn(codigo, via, k), nombre: `${via}, km ${t}, cerrada por derrumbe. Tramo: A - B` }));
+
 test('abre con lo que ya pasó, con quién lo dice y a qué hora', () => {
-  const vias = hecho('vias:04', 3, { datosHasta: '2026-12-28T17:00:00Z' }), sur = [1, 2, 3].map((k) => tramoEn('040307', 'Panamericana Sur', k));
+  const vias = hecho('vias:04', 3, { datosHasta: '2026-12-28T17:00:00Z' }), sur = km('040307', 'Panamericana Sur', '1+000 a 2+000', '5+000 a 6+000', '9+000');
   assert.deepEqual(abre(hecho('fallecidos-lluvias:PE', 12), hecho('fallecidos-huaicos:PE', 90), hecho('vias:PE', 15), hecho('vias:20', 1), vias, ...sur),
-    { texto: 'Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en Arequipa, en 3 tramos', fuentes: ['COEN, 18:21', 'MTC, noche del 28 dic'] });
+    { texto: 'Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa', fuentes: ['COEN, 18:21', 'MTC, noche del 28 dic'] });
 });
 
-test('no nombra una sola vía si son varias, si falta alguna en la lista o si es solo un código', () => {
-  const vias = hecho('vias:04', 3), dice = (...t) => abre(vias, ...t).texto;
-  const generico = '3 tramos de vía nacional cerrados en Arequipa';
-  assert.equal(dice(tramoEn('04', 'Panamericana Sur', 1), tramoEn('04', 'Panamericana Sur', 2), tramoEn('04', 'PE-34A', 3)), generico);
-  assert.equal(dice(tramoEn('04', 'Panamericana Sur', 1), tramoEn('04', 'Panamericana Sur', 2)), generico);
-  assert.equal(dice(...[1, 2, 3].map((k) => tramoEn('04', 'PE-34A', k))), generico);
+test('siete registros del MTC del 28 de diciembre, cuatro dentro de otro, son tres lugares', () => {
+  const siete = km('040206', 'Panamericana Sur', '764+900 a 764+940', '764+000 a 764+100', '765+900 a 765+925', '762+900 a 762+950', '780+050 a 780+100', '722+800 a 735+000', '762+000 a 771+000');
+  assert.equal(abre(hecho('vias:04', 7), ...siete).texto, 'Panamericana Sur cerrada en 3 lugares de Arequipa');
+  assert.equal(abre(hecho('vias:04', 5), ...siete.slice(0, 4), siete[6]), null, 'cinco registros de un solo lugar no llegan al corte');
+  assert.match(dondeDe('transporte', [{ lista: siete }]).nota, /^Son 7 registros del MTC en 3 lugares/);
+  assert.match(dondeDe('transporte', [{ lista: siete.slice(5) }]).nota, /^Son los tramos/, 'si ninguno se superpone no se dice nada');
+});
+
+test('no nombra una sola vía si son varias o si es solo un código, y sin la lista entera dice registros', () => {
+  const vias = hecho('vias:04', 3), dice = (...t) => abre(vias, ...t).texto, sur = km('04', 'Panamericana Sur', '1+000', '5+000'), otra = km('04', 'PE-34A', '1+000', '5+000', '9+000');
+  assert.equal(dice(...sur, otra[0]), 'Vías nacionales cerradas en 3 lugares de Arequipa', 'el mismo kilómetro de otra vía es otro lugar');
+  assert.equal(dice(...otra), 'Vías nacionales cerradas en 3 lugares de Arequipa');
+  assert.equal(dice(...sur), '3 cierres de vía nacional registrados en Arequipa');
 });
 
 test('lo atrasado, lo que no trae cifra y lo que no llega al corte dejan abrir al aviso', () => {
