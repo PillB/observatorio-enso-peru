@@ -74,6 +74,7 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
     assert por_id(corto)["aviso-lluvia:1401"] == por_id(entero)["aviso-lluvia:1401"]
     assert validar.validar("externo", corto) == []
     assert [e["code"] for e in json.loads(reporte.read_text())["events"]] == [
+        "tablero-fuente-caida",  # lo sumado desde noviembre: el 24 no existían las tablas de luz ni de vías
         "tablero-fuente-caida",  # quebradas: el 24 de diciembre regía un aviso más nuevo que el que traía su capa
         "tablero-fuente-caida",  # vías: su tabla empezó el 27 de diciembre; el 24 solo estaba el libro
         "tablero-fuente-caida",  # vías: la página de los reportes de la noche se lee desde el 29

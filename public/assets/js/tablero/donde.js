@@ -90,6 +90,8 @@ function enQuebradas(l) {
   return sueltos(son.length ? son : l.filter((i) => i.familia === 'aviso-quebradas'), alta);
 }
 /** Por número: la capa que va debajo de los pines, qué se lista y qué hay que saber de esa lista. */
+/** La medida con las muertes de cada enfermedad que las da por semana. */
+export const FALLECIDOS_DE = { dengue: 'dengue-muertes', leptospirosis: 'leptospirosis-muertes' };
 const DE = {
   dengue: { capa: 'dengue', lee: (l) => porDepto(l, 'dengue-se', 'casos en la semana', ['dengue-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, el Tablero no muestra el número.' },
   leptospirosis: { capa: 'leptospirosis', lee: (l) => porDepto(l, 'leptospirosis-se', 'casos en la semana', ['leptospirosis-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, el Tablero no muestra el número.' },
@@ -145,7 +147,7 @@ export function desglosa(numero, filas) {
 /** «La lista trae 22 de los 24»: si el número y su lista no suman igual, quien lee tiene que saberlo. */
 export function noSuma(numero, { lugares, porValor }) {
   const dice = Number(String(numero.grande).replace(/\D/g, ''));
-  if (porValor || (numero.donde && !numero.donde.cuenta) || !numero.hay || !lugares.length || CUENTA_DEPTOS.test(numero.que) || dice === lugares.length) return '';
+  if (numero.tramo || porValor || (numero.donde && !numero.donde.cuenta) || !numero.hay || !lugares.length || CUENTA_DEPTOS.test(numero.que) || dice === lugares.length) return '';
   return `El número dice ${numero.grande} y la fuente detalla ${fmtNumber(lugares.length)}.`;
 }
 

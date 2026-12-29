@@ -12,6 +12,7 @@ import { delGrupo } from './modelo1.js';
 import { cuantosMandan, explicaNivel, loTapado, rumboDelTema, sonVarios } from './nivel-tema.js';
 import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
+import { periodoDe } from './periodo.js';
 import { cuandoFue, esDe, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, seEspera, TEMAS } from './temas.js';
 
@@ -35,7 +36,7 @@ const conSigno = (dice = '') => dice.replace(/\bsubió (?=\d)/, '+').replace(/\b
 function segundo(x) {
   return html`${x.boletin && x.velocidad ? html`<small class="tb-corre-v">${conSigno(x.velocidad)}</small>` : ''}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
 }
-const deCuando = (x, ahora) => (x.hora && !x.deSemana ? html`${x.extra || x.velocidad ? '\u00a0· ' : ''}<span class="tb-junto">${sello(x, ahora)}</span>` : '');
+const deCuando = (x, ahora) => (x.hora && !x.deSemana && !x.tramo ? html`${x.extra || x.velocidad ? '\u00a0· ' : ''}<span class="tb-junto">${sello(x, ahora)}</span>` : '');
 /** «del 13 al 19 dic» en la tarjeta es «13–19 dic»: entero, en su ventana. */
 const enCorto = (dice = '') => dice.replace(/^del (\d+) al (\d+)/, '$1–$2');
 const claseNumero = (x) => `tb-num tb-num-l${x.hay ? '' : ' tb-num-sd'}${x.viejo ? ' tb-num-viejo' : ''}`;
@@ -174,6 +175,9 @@ function casosDe(numeros) {
 /** En la sala no caben la semana ni el año en cada número: van una vez. Con dos años distintos no se dice ninguno, y si una enfermedad va con lo del
  * año, ya lo dice ella. */
 function deQueFecha(numeros) {
+  const suyo = numeros.find((x) => x.tramo && x.boletin);
+  if (!suyo && numeros.some((x) => x.tramo?.promedio)) return html`<p class="tb-solo-sala tb-cuando">Camas: promedio del periodo</p>`;
+  if (suyo) return html`<p class="tb-solo-sala tb-cuando">${periodoDe(suyo.tramo.periodo).nombre}. Muertes por neumonía y diarrea: en el año</p>`;
   if (numeros.some((x) => x.extra === 'acumulado')) return '';
   const anios = [...new Set(numeros.filter((x) => x.fallecidos?.hora).map((x) => x.fallecidos.anio.replace(/^por neumonía /, '')))];
   const dice = [...casosDe(numeros), anios.length === 1 && `muertes ${anios[0]}`].filter(Boolean).join('; ');

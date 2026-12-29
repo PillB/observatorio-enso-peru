@@ -1,0 +1,110 @@
+// Los números de los cinco temas en el periodo que se mira: cuánto suma o promedia cada uno, cuánto cambió y su color. Con «Hoy» no toca nada. Lo que hoy
+// decía cada número queda en ``deHoy``: con eso se calcula otro periodo, y nada de lo anterior se pierde.
+import { fmtNumber } from '../lib/format.js';
+import { colorDe } from './color-tema.js';
+import { cortesDe } from './cortes-periodo.js';
+import { capaDe, FALLECIDOS_DE } from './donde.js';
+import { cifraDe, indicadorDe } from './formulas.js';
+import { medidaDe } from './medidas.js';
+import { enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
+import { conSemaforo, medidaDelNumero, semaforoDe } from './semaforo.js';
+import { deLejos } from './temas.js';
+import { fechaCorta } from './tiempo.js';
+
+/** Los números que cuentan hechos: se suman los que empezaron, y no los que siguen abiertos cada día. */
+export const HECHOS = {
+  agua: { medida: 'agua-cortes', cual: 'nuevos', que: 'cortes de agua nuevos', lejos: 'cortes de agua nuevos', hoy: 'en curso hoy', ojo: 'Cada corte cuenta una vez, el día en que empezó. Es un mínimo: algunas empresas dejan de registrar. El color mira cuántos hay abiertos a la vez.' },
+  luz: { medida: 'luz-cortes', cual: 'nuevos', que: 'cortes de luz', corto: 'registrados,', hoy: 'en 24 h', ojo: 'Cada corte cuenta una vez, el día en que empezó. Las empresas registran tarde.' },
+  transporte: { medida: 'vias', cual: 'nuevos', que: 'tramos de vía que se cerraron', lejos: 'cierres de vías', hoy: 'cerrados hoy', ojo: 'Cada tramo cuenta una vez, el primer día en que un reporte lo da por cerrado. El 20 de diciembre entran también los que ya lo estaban.' },
+  'huaicos-vias': { medida: 'vias', cual: 'huaicos', que: 'tramos dañados por huaico, al menos', lejos: 'vías dañadas, al menos', minimo: true, hoy: 'esta semana o aún cerrados', ojo: 'Es un mínimo: lo que se reparó antes del 20 de diciembre no está. Un tramo cerrado por un huaico está también en «tramos de vía que se cerraron»: no se suman.' },
+};
+/** Un número que hoy es una comparación, y en un periodo se mira con la cantidad. */
+const OTRA_MEDIDA = { alimentos: 'mercado-total' };
+/** Cómo se llama en un periodo lo que se promedia o lo que ya no es de una semana. */
+const NOMBRE = {
+  camas: { que: 'camas libres, en promedio' }, uviclin: { que: 'camas libres para dengue, en promedio' }, 'camas-dengue': { que: 'camas con dengue, en promedio' },
+  alimentos: { que: 'toneladas de alimentos al día en el mercado mayorista de Lima, en promedio', corto: 'al día, en promedio;', lejos: 'toneladas de alimentos al día', unidad: ' t' },
+  papa: { que: 'el kilo de papa al por mayor en Lima, en promedio', corto: 'el kilo, en promedio;' },
+};
+const nombreDe = (x) => NOMBRE[x.id] || { que: x.que.replace(/ en una semana$| en el año$/, '') };
+
+const signo = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+/** «13–19 dic» o «1 nov–19 dic». */
+export const rangoDeDias = ({ desde, hasta }) => (desde.slice(0, 7) === hasta.slice(0, 7) ? `${Number(desde.slice(8))}–${fechaCorta(hasta)}` : `${fechaCorta(desde)}–${fechaCorta(hasta)}`);
+const FALTA_PREVIO = { temporada: 'sin 2025 para comparar', mes: 'sin 4 semanas antes para comparar', semana: 'sin semana anterior para comparar' };
+/** La cantidad que cambió, sin su signo. Un porcentaje cambia en puntos. */
+const cantidad = (m, v) => (m.tipo === 'porcentaje' ? `${fmtNumber(Math.abs(v), 1)} puntos` : m.tipo === 'precio' ? cifraDe(m, Math.abs(v)) : fmtNumber(Math.abs(v), 0));
+/** {delta, pct, texto}: «+3.420 (+39 %) vs. sem. anterior». Un mínimo no se compara: puede haber crecido porque se leyó más. */
+export function cambioDe(m, tramo, p, minimo) {
+  const t = tramo[p.contra];
+  if (minimo) return { texto: '' };
+  if (t.antes === undefined) return { texto: FALTA_PREVIO[p.id] };
+  const delta = t.ahora - t.antes, pct = Number.isFinite(t.valor) && m.tipo !== 'porcentaje' ? ` (${signo(Math.round(t.valor))}${fmtNumber(Math.abs(t.valor), 0)} %)` : '';
+  return { delta, pct: t.valor ?? null, texto: `${signo(delta)}${cantidad(m, delta)}${pct} ${p.breve || `vs. ${tramo.desde.slice(0, 4) - 1}`}${tramo.sube ? `, al ${fechaCorta(tramo.completo)}` : ''}` };
+}
+/** Subir es peor, salvo en las camas libres. */
+const subirEsPeor = (x, m) => !(m.mejora || ['camas', 'uviclin', 'alimentos'].includes(x.id));
+
+/** Las muertes de una enfermedad en el periodo, si su sala las da por semana; si no, las del año, que ya dicen «en 2026». */
+function fallecidosEn(x, filas, p) {
+  const m = medidaDe(FALLECIDOS_DE[x.id]), i = m && indicadorDe(m, 'PE', filas), t = i && enPeriodo(m).serie ? tramoEn(m, i, filas, p.id) : { falta: true };
+  if (!x.fallecidos || t.falta) return x.fallecidos;
+  return { ...x.fallecidos, grande: fmtNumber(t.valor), anio: p.muertes, resto: 'incluye los que se investigan' };
+}
+/** Los departamentos con lo que suman en el periodo. Uno con semanas de menos de 5 casos tiene un mínimo, y lo dice. */
+function dondeEn(x, m, filas, p) {
+  if (m.serie !== true || !m.lugar || x.donde?.cuenta) return x.donde;
+  const lista = filas.flatMap((f) => f.lista).filter((i) => i.familia === m.familia && i.ambito.nivel === 'departamento');
+  const lugares = lista.map((i) => [i, tramoEn(m, i, filas, p.id)]).filter(([, t]) => !t.falta && t.valor > 0).map(([i, t]) => ({
+    codigo: i.ambito.codigo, depto: i.ambito.codigo, valor: t.valor, dice: fmtNumber(t.valor), que: `${fmtNumber(t.valor)} ${p.id === 'semana' ? 'en la semana' : 'en el periodo'}, ${rangoDeDias(t)}`, hora: i.datosHasta, quien: i.institucion, enlace: i.enlace,
+  })).sort((a, b) => b.valor - a.valor);
+  if (!lugares.length) return x.donde;
+  return { capa: x.donde?.capa ?? capaDe(x), lugares, porValor: true, cuenta: false, reparte: true, vacio: '', nota: `Suma ${p.nombre.toLowerCase()}. No está el departamento que tuvo alguna semana con menos de 5 personas: ahí no se da el número.` };
+}
+
+const hechoDe = (x) => (x.elegido ? Object.values(HECHOS).find((h) => h.medida === x.id && h.cual === 'nuevos') : HECHOS[x.id]);
+/** [medida, su cuenta en el periodo, sus nombres], o ``null`` si el número no se suma ni se promedia. */
+function cuentaDe(x, filas, p) {
+  const id = OTRA_MEDIDA[x.id] || medidaDelNumero(x), h = hechoDe(x), m = medidaDe(h?.medida || id), i = m && indicadorDe(m, m.sitio || 'PE', filas);
+  if (!i || x.formula) return null;
+  const tramo = h ? hechosEn(i, h.cual, p.id) : tramoEn(m, i, filas, p.id);
+  return tramo.falta ? null : { m: h ? { ...m, tipo: 'conteo' } : enPeriodo(m), tramo, h, nombre: h ? { que: h.que, corto: h.corto, ...(h.lejos && { lejos: h.lejos }) } : nombreDe(x) };
+}
+/** Lo de hoy, al lado de un total de hechos o de un promedio. Una semana ya no es «hoy», y no se repite. */
+function loDeHoy(x, { h, m, tramo }) {
+  if (!x.hay || x.viejo || !(h || tramo.promedio)) return '';
+  if (h) return `${x.grande} ${h.hoy}`;
+  return m.tipo === 'precio' || x.id === 'alimentos' ? '' : `${x.elegido ? 'promedio; ' : ''}ahora ${x.grande}`;
+}
+/** Un total, o un promedio con la precisión de su medida: las camas no se dan con decimales. */
+export const cifraEn = (m, { promedio, valor }) => (promedio ? cifraDe(m, m.tipo === 'conteo' ? Math.round(valor) : valor) : fmtNumber(valor));
+const juntos = (...son) => son.filter(Boolean).join('; ');
+function conTramo(x, cuenta, filas, p) {
+  const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = Number.isFinite(cambio.pct) ? `${signo(Math.round(cambio.pct))}${fmtNumber(Math.abs(cambio.pct), 0)} % · ` : '· ', rango = rangoDeDias(tramo), hoy = loDeHoy(x, cuenta);
+  const entero = juntos(tramo.parcial && `hay datos desde el ${fechaCorta(tramo.desde)}`, tramo.sube && `las semanas después del ${fechaCorta(tramo.completo)} pueden subir`, cambio.texto, h?.ojo);
+  const grande = `${cifraEn(m, tramo)}${nombre.unidad || ''}`;
+  return {
+    ...x, ...nombre, corto: nombre.corto, deHoy: x, grande, hay: true, viejo: false, motivo: '', extra: x.boletin ? hoy : juntos(rango, hoy), velocidad: cambio.texto, acumulado: x.boletin ? rango : '', deSemana: Boolean(x.boletin), hasta: '', turno: false,
+    largo: juntos(rango, hoy, entero), breve: `${pct}${rango}`, tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, m, filas, p), fallecidos: fallecidosEn(x, filas, p),
+    cambio: Number.isFinite(cambio.pct) ? { delta: cambio.pct, unidad: ' %', frente: p.frente, subirEsPeor: subirEsPeor(x, m) } : null,
+  };
+}
+/** Un número en el periodo. El que no se suma ni se promedia (los avisos, los ríos, lo del COEN) queda como hoy. */
+export function numeroEn(x, filas, periodo) {
+  const de = x.deHoy || x;
+  if (periodo === 'hoy') return de;
+  const p = periodoDe(periodo), cuenta = cuentaDe(de, filas, p);
+  return cuenta ? conTramo(de, cuenta, filas, p) : { ...de, soloHoy: true };
+}
+/** Un número suelto con su color: el que eligió la persona. */
+export const conColorEn = (x, filas, periodo) => ({ ...numeroEn(x, filas, periodo), semaforo: semaforoDe(x.deHoy || x, filas, cortesDe(periodo)) });
+
+/** Los temas en el periodo, con el color de cada uno vuelto a calcular. Los avisos oficiales no cambian: no se suman. */
+export function conPeriodo(temas, filas, periodo) {
+  const cortes = cortesDe(periodo), base = (t) => ({ ...t, numeros: t.numeros.map((x) => x.deHoy || x), despues: t.despues.map((x) => x.deHoy || x) });
+  return conSemaforo(temas.map(base), filas, cortes).map((t) => {
+    const pone = (x) => { const suyo = numeroEn(x, filas, periodo); return { ...suyo, semaforo: x.semaforo, sinColor: x.sinColor }; };
+    const con = { ...t, numeros: t.numeros.map(pone), despues: t.despues.map(pone) };
+    return { ...con, color: colorDe(con, deLejos) };
+  });
+}

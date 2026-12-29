@@ -3,6 +3,7 @@
 import { calcula, listo } from './formulas.js';
 import { medidaDe, medidasDe } from './medidas.js';
 import { colorDe } from './color-tema.js';
+import { conPeriodo } from './periodo-temas.js';
 import { conSemaforo, medidaDelNumero } from './semaforo.js';
 import { cincoTemas, deLejos, NUMEROS } from './temas.js';
 
@@ -11,7 +12,7 @@ export const CABEN = 4;
 /** Un tema que ya trae más de los que caben (Servicios, con tres en un renglón) los conserva: si no, cambiar uno borraba el último. */
 export const cabenEn = (tema) => Math.max(CABEN, tema.numeros.length);
 
-const deSiempre = (tema) => tema.numeros.map((x) => ({ id: x.id, clase: 'siempre', numero: x, entrada: [x.de, () => x] }));
+const deSiempre = (tema) => tema.numeros.map((x) => ({ id: x.id, clase: 'siempre', numero: x.deHoy || x, entrada: [x.de, () => x] }));
 const deMedida = (m, filas) => ({ id: m.id, clase: 'listo', numero: listo(m, filas), entrada: [m.fila, () => listo(m, filas)] });
 const deFormula = (f, filas) => ({ id: f.id, clase: 'formula', formula: f, numero: calcula(f, filas), entrada: [medidaDe(f.medida).fila, () => calcula(f, filas)] });
 
@@ -51,7 +52,7 @@ export function enSuLugar(ids, era, nuevo, caben = CABEN) {
 const cualEs = (x) => medidaDelNumero(x) ?? x.id;
 /** Los temas con los números de la persona. Los de siempre que quitó pasan a ``despues``: se ven al abrir el tema. Su nivel, su lista y sus reglas siguen saliendo de la vista entera: elegir un número no
  * baja una alerta, y lo rojo que ningún número explica se nombra debajo (``mas``, en temas.js). */
-export function conNumeros(temas, filas, { numeros, formulas }) {
+export function conNumeros(temas, filas, { numeros, formulas, periodo = 'hoy' }) {
   if (!Object.keys(numeros).length) return temas;
   const elegidos = Object.fromEntries(temas.map((t) => {
     const son = opciones(t, filas, formulas);
@@ -59,5 +60,6 @@ export function conNumeros(temas, filas, { numeros, formulas }) {
   }));
   const suyos = new Map(cincoTemas(filas, { ...NUMEROS, ...elegidos }).map((t) => [t.id, t]));
   const quitados = (t, van) => [...t.numeros, ...t.despues].filter((x) => !van.some((y) => cualEs(y) === cualEs(x)));
-  return conSemaforo(temas.map((t) => { const van = suyos.get(t.id); return numeros[t.id] ? { ...t, numeros: van.numeros, mas: van.mas, despues: quitados(t, van.numeros) } : t; }), filas);
+  const con = conSemaforo(temas.map((t) => { const van = suyos.get(t.id); return numeros[t.id] ? { ...t, numeros: van.numeros, mas: van.mas, despues: quitados(t, van.numeros) } : t; }), filas);
+  return conPeriodo(con, filas, periodo);
 }

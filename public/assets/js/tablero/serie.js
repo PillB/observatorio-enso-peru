@@ -96,7 +96,7 @@ function resume(van, promedio) {
 function ultimos(serie, semanas) {
   if (serie.falta) return serie;
   if (!seSabe(serie)) return SIN_SABER;
-  const n = semanas * 7 / serie.dias, van = cerrada(serie).valores.slice(-n);
+  const n = Math.round(semanas * 7 / serie.dias), van = cerrada(serie).valores.slice(-n);
   return van.length < n ? { falta: `Hacen falta ${semanas} semanas completas, y su historia trae ${Math.floor(cerrada(serie).valores.length * serie.dias / 7)}` } : { van };
 }
 /** Lo de las últimas ``semanas``: {valor}, o {falta}. */
