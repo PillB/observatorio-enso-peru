@@ -85,7 +85,7 @@ crecimiento. La primera semana es la del 11 de octubre, para poder comparar la p
 | T368 | 28 dic 2026 | Cuatro diseños alternativos (con departamentos, tira, columnas y tabla) piden bajar hasta 121 px en una portátil, y el de certeza hasta 80 | No se ven de una vez | El de siempre, con los datos del 28 de diciembre, pide 12 px o menos, y en el Modo sala 34 o menos; sin la bandera eran 14 y 29; los otros son para comparar | Si alguien se queda con uno |
 | T369 | 28 dic 2026 | No se mide qué diseño prefiere la gente | La comparación la decide cada persona, sin estadística | No se mide a nadie sin que el propietario lo decida | Si lo pide |
 | T412 | 29 dic 2026 | Si el robot se detiene, cada nivel sigue en pantalla hasta el atraso máximo de su fuente, y no hasta 24 horas para todos | Un aviso de quebradas puede verse 38 horas, con la franja que dice desde cuándo no hay lectura | Cada fuente publica a su ritmo: apagarlas todas a las 24 horas borraría rojos que siguen vigentes | Si alguien toma por nuevo un aviso viejo |
-| T413 | 29 dic 2026 | En el Modo sala, el origen de un color, relleno o contorno, se distingue mal a cuatro metros | De lejos no se sabe si un rojo es oficial o propuesta del equipo | El propietario pidió la luz sin palabras. El origen se lee de cerca y en la leyenda | Si alguien confunde una propuesta con un aviso oficial |
+| T425 | 29 dic 2026 | En el Modo sala, el origen de un color, relleno o contorno, se distingue mal a cuatro metros | De lejos no se sabe si un rojo es oficial o propuesta del equipo | El propietario pidió la luz sin palabras. El origen se lee de cerca y en la leyenda | Si alguien confunde una propuesta con un aviso oficial |
 
 ## Primera ronda de revisión externa
 
@@ -180,4 +180,4 @@ La cuarta ronda externa miró esos arreglos, el diseño, el teléfono, el papel 
 | Con otros tres rojos aparte, los seis precios quedaban en «y 1 más» | Los precios van primero | `los precios en rojo que nadie eligió…` |
 | «Los mismos datos, puestos de otra manera» no ayudaba a decidir | Se quitó | |
 
-Pidió volver a escribir «Oficial» o «Equipo» junto a cada luz. No se hizo: es la compensación T413.
+Pidió volver a escribir «Oficial» o «Equipo» junto a cada luz. No se hizo: es la compensación T425.
