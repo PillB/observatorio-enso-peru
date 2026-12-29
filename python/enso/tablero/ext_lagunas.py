@@ -24,6 +24,7 @@ INAIGEM = Fuente("inaigem-lagunas", "INAIGEM", "Semáforo de las lagunas glaciar
 MAX_HORAS_MEDIDA = 3
 NOMBRE = "Semáforo de la laguna"
 ESCALA = "INAIGEM, semáforo de lagunas glaciares"
+SIN_LEER = "no se pudo leer su nivel"
 COLORES = {"verde": 0, "amarillo": 1, "naranja": 2, "rojo": 3}
 
 
@@ -90,7 +91,7 @@ def _fila(ctx: Contexto, e: dict) -> dict:
     try:
         medida, dice = _medida(ctx.pedir(clave, f"{API}/{int(numero(campo(e, 'id'), 'estación'))}/map-state"), clave, ctx.ahora), "sin nivel publicado"
     except FuenteCaida:
-        medida, dice = None, "no se pudo leer su nivel"
+        medida, dice = None, SIN_LEER
     hasta, dice = medida or (ctx.ahora, dice)
     tarde = "La estación no manda una medición nueva hace más de 3 horas" if horas(ctx.ahora, hasta) > MAX_HORAS_MEDIDA else None
     return indicador(f"laguna:{codigo}", "rios", NOMBRE, "nivel", INAIGEM, _donde(codigo), COLORES[color], hasta, nivel_=_nivel(color, dice), atrasado=tarde)
@@ -113,6 +114,12 @@ def _una(ctx: Contexto, codigo: str, e: Optional[dict]) -> dict:
     return _falta(codigo, "El INAIGEM la da por inactiva") if e.get("activa") is False else _fila(ctx, e)
 
 
+def _avisos(filas: list[dict], nuevas: list[str]) -> list[tuple[str, str]]:
+    mudas = [f["ambito"]["nombre"] for f in filas if f["nivel"] and f["nivel"]["texto"].endswith(SIN_LEER)]
+    avisos = [("tablero-fila-ilegible", f"nivel de las lagunas: {len(mudas)} sin leer; la primera: {mudas[0]}")] if mudas else []
+    return avisos + ([("tablero-laguna-nueva", f"el INAIGEM vigila {len(nuevas)} que el Tablero no muestra; la primera: {nuevas[0][:40]}")] if nuevas else [])
+
+
 def lagunas(ctx: Contexto) -> Lectura:
     por_codigo = {e["codigo"]: e for e in _estaciones(ctx)}
     if not set(por_codigo) & set(LAGUNAS):
@@ -120,9 +127,8 @@ def lagunas(ctx: Contexto) -> Lectura:
     filas = [_una(ctx, codigo, por_codigo.get(codigo)) for codigo in LAGUNAS]
     leidas = [f for f in filas if f["estado"] == "vigente"]
     nuevas = sorted(set(por_codigo) - set(LAGUNAS))
-    avisos = [("tablero-laguna-nueva", f"el INAIGEM vigila {len(nuevas)} que el Tablero no muestra; la primera: {nuevas[0][:40]}")] if nuevas else []
     hasta = max((f["datosHasta"] for f in filas if f["datosHasta"]), default=iso(ctx.ahora))
-    return Lectura(filas, desde_iso(hasta), (len(filas), len(leidas)), f"{len(leidas)} de {len(filas)} lagunas leídas", avisos)
+    return Lectura(filas, desde_iso(hasta), (len(filas), len(leidas)), f"{len(leidas)} de {len(filas)} lagunas leídas", _avisos(filas, nuevas))
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(INAIGEM, lagunas)]

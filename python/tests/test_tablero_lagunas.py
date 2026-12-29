@@ -70,8 +70,10 @@ def test_una_medicion_vieja_queda_atrasada_con_su_hora():
 
 
 def test_sin_su_nivel_queda_el_semaforo_y_lo_dice():
-    fila = filas(lee(laguna_lazohuntay=FuenteCaida("no respondió")))["Lazohuntay (Junín)"]
+    lectura = lee(laguna_lazohuntay=FuenteCaida("no respondió"))
+    fila = filas(lectura)["Lazohuntay (Junín)"]
     assert (fila["valor"], fila["nivel"]["texto"]) == (2, "Naranja: no se pudo leer su nivel")
+    assert [c for c, _ in lectura.avisos] == ["tablero-fila-ilegible"]
 
 
 @pytest.mark.parametrize("nivel, dice", [(4646.0, ", justo en su umbral crítico"), (4645.99, ", a 1 cm de su umbral crítico"), (4647.5, ", 1,50 m sobre su umbral crítico")])
