@@ -919,10 +919,10 @@ def test_que_un_departamento_grande_traiga_poco_no_da_por_vuelto_a_otro(tmp_path
 
 
 def test_el_que_falta_por_primera_vez_no_sirve_para_comparar_a_otro(tmp_path):
-    """Piura falta desde diciembre y trae un quinto; en la primera lectura de enero tampoco viene Lima, y los casos de Áncash bajaron. Falla si Lima cuenta
-    entre los demás: a Piura se le pediría la mitad de lo que toca, y no volvería a salir."""
+    """Piura trae un quinto desde diciembre, y así quedó guardada; en la primera lectura de enero tampoco viene Lima, y los casos de Áncash bajaron. Falla si
+    Lima cuenta entre los demás: a Piura se le pediría la mitad de lo que toca, y no volvería a salir."""
     enero = {"020101": 45, "200101": 13}
-    assert {"15", "20"} <= set(_en_enero_2027(tmp_path, {"150101": 900, "020101": 90, "200101": 90}, enero, {"20": {**TRAIA, "antes": "2027-01-20"}}))
+    assert {"15", "20"} <= set(_en_enero_2027(tmp_path, {"150101": 900, "020101": 90, "200101": 18}, enero, {"20": {**TRAIA, "antes": "2027-01-20"}}))
 
 
 def test_al_que_le_falta_una_provincia_tampoco_sirve_para_comparar_a_otro(tmp_path):
@@ -959,6 +959,16 @@ def test_el_que_se_perdio_en_enero_tampoco_sirve_para_comparar_a_otro(tmp_path, 
     assert list(den_archivo.ausentes(m, cortes, tmp_path)) == [lima, "20"]
 
 
+def test_el_que_se_pierde_en_esta_lectura_tampoco_sirve_para_comparar_a_otro(tmp_path):
+    """Piura trae un quinto desde diciembre, los casos de Áncash bajaron a la mitad, y Lima, que ayer estaba, hoy no viene. Falla si Lima cuenta: a Piura se le
+    pediría la mitad de lo que toca, y no volvería a salir."""
+    den_archivo.archiva(tmp_path, den_sala.Lectura(date(2027, 1, 20), 2026, {"150101": [900] * 52, "020101": [90] * 52, "200101": [90] * 52}, [1080] * 52, []), {}, [])
+    ayer = den_sala.Lectura(date(2027, 2, 10), 2027, {"150101": [900] * 5, "020101": [45] * 5, "200101": [18] * 5}, [963] * 5, [])
+    den_archivo.archiva(tmp_path, ayer, cortes := {}, [], {"20": {**TRAIA, "desde": "2027-01-14"}})
+    hoy = ayer._replace(corte=date(2027, 2, 11), casos={c: v for c, v in ayer.casos.items() if c != "150101"})
+    assert list(den_archivo.ausentes(hoy, cortes, tmp_path)) == ["15", "1501", "20"]
+
+
 def test_si_en_los_demas_no_hay_ningun_caso_se_mira_solo_a_ese_lugar(tmp_path):
     """Tres departamentos con 12 casos por semana no traen ninguno en la primera de enero, y eso no se nota. Falla si a Piura, que trae 5 de 65, se le pide la
     mitad de nada: se daría por vuelta."""
@@ -976,8 +986,8 @@ def test_un_departamento_con_muchas_provincias_cuenta_una_vez():
 
 
 @pytest.mark.parametrize("corte, anio, dice", [
-    (date(2027, 1, 14), 2027, "trae menos de la mitad de los casos que se esperaban. Lo esperado sale de los que traía hasta el corte del 27/12/2026 y de cuánto subieron o "
-                              "bajaron desde entonces los casos en los demás departamentos."),
+    (date(2027, 1, 14), 2027, "trae menos de la mitad de los casos que se esperaban en la primera semana de 2027, o en todas las que van. Lo esperado sale de los que traía "
+                              "hasta el corte del 27/12/2026 y de cuánto subieron o bajaron desde entonces los casos en los demás departamentos."),
     (date(2027, 1, 12), 2027, "no trae los casos que traía hasta el del 27/12/2026, y todavía no hay una semana de 2027 con que saber si volvieron."),
     (date(2027, 1, 12), 2026, "trae menos de la mitad de los casos que traía hasta el del 27/12/2026.")])
 def test_en_enero_el_aviso_dice_con_que_se_compara(tmp_path, corte, anio, dice):
@@ -1070,10 +1080,11 @@ def test_en_enero_se_nota_un_tercio_aunque_el_brote_crezca(tmp_path, piura, falt
     assert list(_en_enero_2027(tmp_path, {"150101": 900, "020101": 90, "110101": 90, "200101": 300}, enero, {})) == ["20", "2001"] * falta
 
 
-@pytest.mark.parametrize("tenia, falta", [(39, False), (41, True)])
-def test_en_enero_un_lugar_con_pocos_casos_no_se_mira(tmp_path, tenia, falta):
-    """Trae 10 cuando tocaban 39 o 41, y los demás siguen igual. Falla si se mueve el límite de cuarenta: con menos, la cuarta parte es una semana cualquiera."""
-    enero = _llegan(_150101=900, _200101=10)
+@pytest.mark.parametrize("tenia, lima, falta", [(39, 900, False), (41, 900, True), (30, 1800, True), (60, 450, False)])
+def test_en_enero_un_lugar_con_pocos_casos_no_se_mira(tmp_path, tenia, lima, falta):
+    """Trae 10 cuando tocaban 39 o 41, y los demás siguen igual. Falla si se mueve el límite de cuarenta: con menos, la cuarta parte es una semana cualquiera. Y
+    si se mira cuántos traía y no cuántos tocan: en los dos últimos, Lima dobla sus casos o los baja a la mitad."""
+    enero = _llegan(_150101=lima, _200101=10)
     assert list(_en_enero_2027(tmp_path, {"150101": 900, "200101": tenia}, enero, {})) == ["20", "2001"] * falta
 
 
@@ -1111,6 +1122,64 @@ def test_en_enero_no_se_compara_con_el_que_falta_ni_consigo_mismo(tmp_path, lima
     si cuenta Piura: le tocarían 121 o menos, y 62 pasarían."""
     enero = _llegan(_150101=lima, _020101=180, _200101=62)
     assert "20" in _en_enero_2027(tmp_path, {"150101": 900, "020101": 90, "200101": 90}, enero, dichos)
+
+
+def test_la_misma_lectura_de_enero_otra_vez_dice_lo_mismo(tmp_path):
+    """El robot corre dos veces al día. A Áncash le llega el 30 %; Piura, con su brote de bajada, trae el 48 % de lo de diciembre, e Ica y Lima, el 90 y el 120.
+    Falla si en la segunda corrida Áncash, que ya se dijo, sale de la cuenta: el del medio subiría de 90 a 105 %, y saldría Piura, a la que no le falta nada."""
+    den_archivo.archiva(tmp_path, den_sala.Lectura(date(2027, 1, 20), 2026, {c: [100] * 52 for c in ("020101", "110101", "150101", "200101")}, [400] * 52, []), cortes := {}, [])
+    m = den_sala.Lectura(date(2027, 1, 14), 2027, {c: [n] for c, n in _llegan(_020101=30, _110101=90, _150101=120, _200101=48).items()}, [288], [])
+    una = den_archivo.ausentes(m, cortes, tmp_path)
+    den_archivo.archiva(tmp_path, m, cortes, [], una)
+    assert list(una) == ["02", "0201"] and den_archivo.ausentes(m, cortes, tmp_path) == una
+
+
+def test_el_que_vuelve_ya_sirve_para_comparar_en_esa_misma_lectura(tmp_path):
+    """Lima y Piura faltan desde enero. Lima vuelve con el 60 % de lo de diciembre y Piura trae el 52; Áncash, el 100, e Ica, el 120. Sin Lima, el del medio es
+    110 y a Piura le falta más de la mitad; con ella, 100, y ya no. Falla si Lima cuenta recién en la corrida siguiente: con la misma lectura, el aviso de Piura
+    saldría en una y en la otra no."""
+    dic = {c: [90] * 52 for c in ("020101", "110101", "150101", "200101")}
+    den_archivo.archiva(tmp_path, den_sala.Lectura(date(2027, 1, 20), 2026, dic, [360] * 52, []), {}, [])
+    antes = {**TRAIA, "desde": "2027-01-14", "antes": "2027-01-20"}
+    cortes = {"2027-02-10": {"anio": 2027, "faltan": {"15": antes, "20": antes}}}
+    m = den_sala.Lectura(date(2027, 2, 11), 2027, {"020101": [90] * 5, "110101": [108] * 5, "150101": [54] * 5, "200101": [47] * 5}, [299] * 5, [])
+    assert den_archivo.ausentes(m, cortes, tmp_path) == {}
+    assert list(den_archivo.ausentes(m._replace(casos={**m.casos, "150101": [18] * 5}), cortes, tmp_path)) == ["15", "20"]
+
+
+def test_las_tablas_de_dos_anios_con_la_misma_fecha_se_recuerdan_las_dos(tmp_path):
+    """Piura faltaba el 6 de enero. El 8 la sala muestra la tabla de 2026, con Piura entera, y luego, en dos corridas, la de 2027 con esa misma fecha, y así tres veces.
+    Falla si de la primera no queda nada: en la corrida siguiente Piura faltaría otra vez. O si la segunda se guarda dentro de sí misma y el archivo crece."""
+    viejo = den_sala.Lectura(date(2027, 1, 8), 2026, DICIEMBRE, [1080] * 51, [])
+    nuevo = den_sala.Lectura(date(2027, 1, 8), 2027, {"150101": [900]}, [900], [])
+    cortes = {"2027-01-06": {"anio": 2026, "faltan": {"20": TRAIA}}}
+    for m in (viejo, nuevo, nuevo) * 3:
+        den_archivo.archiva(tmp_path, m, cortes, [], den_archivo.ausentes(m, cortes, tmp_path))
+    assert den_archivo.ausentes(nuevo, cortes, tmp_path) == {}
+    assert (cortes["2027-01-08"]["anio"], cortes["2027-01-08"]["otro"]["anio"]) == (2027, 2026) and "otro" not in cortes["2027-01-08"]["otro"]
+
+
+@pytest.mark.parametrize("dia, desde", [(14, "2026-10-28"), (21, "2027-01-21")])
+def test_en_enero_tampoco_se_dice_mas_de_doce_semanas_desde_el_mismo_corte(tmp_path, dia, desde):
+    """Piura falta desde el 28 de octubre, el año se cerró con todos sus casos y en enero sigue sin traer ninguno. Falla si a los 84 días se la sigue diciendo
+    con la fecha de octubre, o si se calla: frente a la tabla cerrada, falta desde ese corte."""
+    den_archivo.archiva(tmp_path, den_sala.Lectura(date(2027, 1, 13), 2026, {"150101": [900] * 52, "200101": [90] * 52}, [990] * 52, []), {}, [])
+    cortes = {"2026-12-31": {"anio": 2026, "faltan": {"20": {**TRAIA, "desde": "2026-10-28"}}}}
+    semanas = (dia - 7) // 7
+    m = den_sala.Lectura(date(2027, 1, dia), 2027, {"150101": [900] * semanas}, [900] * semanas, [])
+    assert den_archivo.ausentes(m, cortes, tmp_path)["20"]["desde"] == desde
+
+
+@pytest.mark.parametrize("tocan, trae, falta", [(40, 19, True), (40, 20, False), (39, 19, False)])
+def test_los_limites_de_enero_son_exactos(monkeypatch, tmp_path, tocan, trae, falta):
+    """Falla si 40 casos esperados no bastan para mirarlo, o si se avisa de uno que trae la mitad justa."""
+    monkeypatch.setattr(den_archivo, "completa", lambda _: 1.0)
+    assert list(_en_enero_2027(tmp_path, {"150101": 900, "200101": tocan}, {"150101": 900, "200101": trae}, {})) == ["20", "2001"] * falta
+
+
+def test_si_no_hay_con_quien_comparar_se_mira_solo_a_ese_lugar(tmp_path):
+    """En la tabla no hay otro departamento. Falla si, sin nadie con quien comparar, no se espera ningún caso."""
+    assert list(_en_enero_2027(tmp_path, {"200101": 90}, _llegan(_200101=30), {})) == ["20", "2001"]
 
 
 def test_una_primera_semana_vacia_en_todo_el_pais_no_dice_que_falten_todos(tmp_path):

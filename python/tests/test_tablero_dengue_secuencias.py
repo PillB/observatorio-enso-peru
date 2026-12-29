@@ -34,6 +34,7 @@ class Mundo(NamedTuple):
     anio: int
     trae: dict[str, str]
     crece: float
+    ritmo: dict[str, float] = {}  # cuánto cambian los casos de cada departamento de diciembre a enero; si no se dice, todos igual
 
     def parte(self, lugar: str) -> float:
         """Qué parte de sus casos trae. Si le falta algo al departamento y a una de sus provincias, lo que quede de lo que queda; y sin una provincia, un
@@ -42,8 +43,8 @@ class Mundo(NamedTuple):
         return sum(n * PARTES[self.trae.get(c[:2], "entero")] * PARTES[self.trae.get(c[:4], "entero")] for c, n in suyos.items()) / sum(suyos.values())
 
 
-def _hubo(codigo: str, anio: int, semana: int, crece: float) -> int:
-    return round(PARTEN[codigo] * crece ** (semana - 30 + 52 * (anio - 2026)))
+def _hubo(w: Mundo, codigo: str, anio: int, semana: int) -> int:
+    return round(PARTEN[codigo] * w.crece ** (semana - 30 + 52 * (anio - 2026)) * (w.ritmo.get(codigo[:2], 1) if anio == 2027 else 1))
 
 
 def _llego(anio: int, semana: int, corte: date) -> float:
@@ -54,9 +55,9 @@ def _llego(anio: int, semana: int, corte: date) -> float:
 
 def _sala(w: Mundo, corte: date) -> den_sala.Lectura:
     semanas = [s for s in range(1, 53) if fechas_se(w.anio, s)[0] < corte]
-    casos = {c: [int(_hubo(c, w.anio, s, w.crece) * _llego(w.anio, s, corte) * w.parte(c)) for s in semanas] for c in PARTEN}
+    casos = {c: [int(_hubo(w, c, w.anio, s) * _llego(w.anio, s, corte) * w.parte(c)) for s in semanas] for c in PARTEN}
     casos = {c: v for c, v in casos.items() if any(v)}
-    casos["250101"][0] += corte.toordinal() % 50  # cada corte trae algún caso nuevo de la primera semana
+    casos["250101"][0] += corte.toordinal() % 10  # cada corte trae algún caso nuevo de la primera semana
     return den_sala.Lectura(corte, w.anio, casos, [sum(v) for v in zip(*casos.values())], [])
 
 
@@ -75,7 +76,7 @@ def _corre(w: Mundo, corte: date, carpeta) -> Optional[dict[str, str]]:
 
 
 def _cierra_2026(w: Mundo, carpeta) -> bool:
-    libros = {c: [_hubo(c, 2026, s, w.crece) for s in range(1, den_archivo.semanas_del(2026) + 1)] for c in PARTEN}
+    libros = {c: [_hubo(w, c, 2026, s) for s in range(1, den_archivo.semanas_del(2026) + 1)] for c in PARTEN}
     try:
         return den_archivo.cierra(carpeta, 2026, w.hoy, libros)
     except FuenteCaida:
@@ -111,12 +112,12 @@ class Memoria:
 
     def exige(self, w: Mundo, corte: date, avisos: dict[str, str]) -> list[str]:
         cerradas, fallas = den_archivo.usables(w.anio, 52, corte), _de_mas(w, avisos)
-        if w.anio == 2026:
-            self.se_guarda(w)
         for lugar, nombre in NOMBRES.items():
             if len(lugar) == 2 or NOMBRES[lugar[:2]] not in avisos:  # si se dice el departamento, no se dice su provincia
                 mira = self._faltaba if lugar in self.tenia else self._se_dice if nombre in avisos else self._no_se_dice
                 fallas.append(mira(lugar, w, corte, avisos.get(nombre), cerradas))
+        if w.anio == 2026:
+            self.se_guarda(w)
         return [f"{corte}: {f}" for f in fallas if f]
 
     def _faltaba(self, d: str, w: Mundo, corte: date, texto: Optional[str], cerradas: int) -> Optional[str]:
@@ -237,8 +238,11 @@ def _un_dia(azar: random.Random, w: Mundo, carpeta, memoria: Memoria) -> tuple[M
     corte = _corte(azar, hoy, w.anio)
     w = w._replace(hoy=hoy, anio=_del_anio(corte), trae=trae)
     fallas = _antes_de_leer(que, azar, w, carpeta, memoria)
-    for avisos in [_corre(w, corte, carpeta) for _ in range(azar.randint(1, 2))]:
+    corridas = [_corre(w, corte, carpeta) for _ in range(azar.randint(1, 2))]
+    for avisos in corridas:
         fallas += [] if avisos is None else memoria.exige(w, corte, avisos)
+    if corridas[0] != corridas[-1]:
+        fallas.append(f"{corte}: con la misma lectura, la segunda corrida dice otra cosa")
     return w, f"{hoy} corte {corte} {que} {({d: x for d, x in trae.items() if x != 'entero'})} {memoria.comprobados}", fallas
 
 
@@ -257,3 +261,18 @@ def test_ninguna_secuencia_de_dias_pierde_pega_o_cambia_el_aviso(semilla, tmp_pa
         w, dia, fallas = _un_dia(azar, w, tmp_path, memoria)
         dias.append(dia)
         assert not fallas, "\n".join([*dias, *fallas])
+
+
+@pytest.mark.parametrize("semilla", range(SEMILLAS))
+def test_con_la_misma_lectura_la_segunda_corrida_dice_lo_mismo(semilla, tmp_path):
+    """El robot corre dos veces al día. Aquí los casos de cada departamento cambian a su paso de diciembre a enero, entre 0,4 y 1,6 veces, así que quitar a uno
+    de la cuenta mueve al del medio. Falla si lo que se dijo en la primera corrida cambia de quién se avisa en la segunda. Con pasos tan distintos sale alguno al
+    que no le falta nada, y eso aquí no se mira."""
+    azar = random.Random(semilla)
+    w = Mundo(date(2026, 12, 20), 2026, {}, 1.0, {c[:2]: azar.uniform(0.4, 1.6) for c in PARTEN})
+    while w.hoy < date(2027, 2, 10):
+        corte = w.hoy + timedelta(days=azar.randint(1, 4))
+        trae = {**w.trae, **_cambia(azar, sorted(d for d, x in w.trae.items() if x != "entero"))}
+        w = w._replace(hoy=corte, anio=_del_anio(corte), trae=trae)
+        una, otra = (_corre(w, corte, tmp_path) for _ in range(2))
+        assert una == otra, f"{corte}, con {trae}: {sorted(una or [])} y luego {sorted(otra or [])}"
