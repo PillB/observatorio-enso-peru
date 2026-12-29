@@ -571,7 +571,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
 - **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre. Cuenta el día entero; el Tablero cuenta los que están en curso en el momento.
 - **Cortes por periodo (propuesta):** Promedio de los cortes abiertos a la vez. El ámbar se pasó 1 de cada 4 veces y el rojo, 3 de cada 100, en los últimos 15 meses. En periodos largos el promedio se mueve menos, por eso el corte baja un poco. Ojo: el gráfico de arriba cuenta los cortes de todo el día, que son más.
-  - Desde el 1 de noviembre (del 1 nov al 27 dic). Rojo: promedio desde 32 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 28 o sube 20 % frente a las mismas fechas del año pasado. Sale rojo: promedio 32,4; +19,4 % frente al año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 27 dic). Rojo: promedio desde 32 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 28 o sube 20 % frente a las mismas fechas del año pasado. Sale rojo: promedio 32,1; +19,4 % frente al año pasado.
   - Último mes (del 30 nov al 27 dic). Rojo: promedio desde 34 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 29 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 30,8; +27,7 % frente al año pasado.
   - Última semana (del 21 dic al 27 dic). Rojo: promedio desde 37 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 30 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 27,9; +22,6 % frente al año pasado.
 
@@ -591,7 +591,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
 - **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre. Cuenta el día entero; el Tablero cuenta los que están en curso en el momento.
 - **Cortes por periodo (propuesta):** Promedio de los cortes abiertos a la vez. El ámbar se pasó 1 de cada 4 veces y el rojo, 3 de cada 100, en los últimos 15 meses. En periodos largos el promedio se mueve menos, por eso el corte baja un poco. Ojo: el gráfico de arriba cuenta los cortes de todo el día, que son más.
-  - Desde el 1 de noviembre (del 1 nov al 27 dic). Rojo: promedio desde 23 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 19 o sube 20 % frente a las mismas fechas del año pasado. Sale rojo: promedio 23,1; +27,3 % frente al año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 27 dic). Rojo: promedio desde 23 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 19 o sube 20 % frente a las mismas fechas del año pasado. Sale rojo: promedio 23,1; +27,5 % frente al año pasado.
   - Último mes (del 30 nov al 27 dic). Rojo: promedio desde 24 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 20 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 22,3; +25,6 % frente al año pasado.
   - Última semana (del 21 dic al 27 dic). Rojo: promedio desde 25 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 21 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 23; +30,9 % frente al año pasado.
 
@@ -671,7 +671,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Rojo:** valor ≥ 9
 - **Ámbar:** valor ≥ 6
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): En dos años se pasó de 6 % cerca de 1 de cada 4 días y de 9 % pocos días. Un corte de verdad necesita la reserva del sistema, que todavía no tenemos.
+- **Por qué ese corte** (sustento nuestro): En dos años se pasó de 6 % cerca de 3 de cada 10 días y de 9 % pocos días. Un corte de verdad necesita la reserva del sistema, que todavía no tenemos.
 - **Contraste con daños pasados** (sin): No tenemos los apagones por falta de energía ni la reserva del sistema para comparar.
 - **Límites que ya declara:** Indicador calculado. El 24 de diciembre está inflado: hace 52 semanas cayó en Navidad.
 
@@ -789,10 +789,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Bajó de −13 % 1 de cada 10 días en el último año, y muy pocos días de −25 %. Es el mercado de Lima: no dice si falta comida en Piura.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Ya es una comparación. Queda sin dato cuando el boletín dice «similar» y no da el porcentaje.
-- **Cortes por periodo (propuesta):** Promedio de los días del periodo. En una semana, bajó de −8 % cerca de 1 de cada 10 veces y de −12 %, 3 de cada 100.
+- **Cortes por periodo (propuesta):** Promedio de los días del periodo. Con menos de 5 días de mercado no hay color: en la semana de Navidad solo hubo 3. En las semanas con 5 días o más, bajó de −8 % cerca de 1 de cada 10 veces y nunca de −12 %.
   - Desde el 1 de noviembre (Igual que el mes: sin color). Rojo: sin regla. Ámbar: sin regla. Sale sin color.
   - Último mes (Cada día se compara con las 4 semanas de antes: promediar un mes de esas comparaciones no dice nada claro. Sin color). Rojo: sin regla. Ámbar: sin regla. Sale sin color.
-  - Última semana (del 22 dic al 28 dic). Rojo: promedio hasta −12 %. Ámbar: promedio hasta −8 %. Sale verde: promedio 5,3.
+  - Última semana (del 22 dic al 28 dic). Rojo: promedio hasta −12 %. Ámbar: promedio hasta −8 %. Sale sin color: hay menos de 5 días de mercado, y así no da color.
 
 ### Alimentos que entran al mercado mayorista de Lima · `mercado-total`
 
@@ -842,7 +842,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
 - **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
-  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,5; +249 % frente al año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,5; +259,9 % frente al año pasado.
   - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale rojo: promedio 3,3; +79,6 % frente al anterior; +370,8 % frente al año pasado.
   - Última semana (del 20 dic al 26 dic). Rojo: sube 20 % frente a la semana anterior y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 10 % frente a la semana anterior y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale rojo: promedio 4,1; +54,5 % frente al anterior; +487,1 % frente al año pasado.
 
@@ -862,7 +862,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
 - **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
-  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,8; +116 % frente al año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,8; +121,1 % frente al año pasado.
   - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 3,1; +33,1 % frente al anterior; +144,2 % frente al año pasado.
   - Última semana (del 20 dic al 26 dic). Rojo: sube 20 % frente a la semana anterior y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 10 % frente a la semana anterior y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 3,1; −9,1 % frente al anterior; +138,5 % frente al año pasado.
 
@@ -882,7 +882,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
 - **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
-  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 1,3; −18 % frente al año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 1,3; −16,9 % frente al año pasado.
   - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale verde: promedio 1,4; +18,2 % frente al anterior; +3,8 % frente al año pasado.
   - Última semana (del 20 dic al 26 dic). Rojo: sube 20 % frente a la semana anterior y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 10 % frente a la semana anterior y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale verde: promedio 1,5; +1,4 % frente al anterior; +19,7 % frente al año pasado.
 
@@ -902,7 +902,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
 - **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
-  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 3,3; +47,3 % frente al año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 3,3; +46,2 % frente al año pasado.
   - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale verde: promedio 3,4; +6,8 % frente al anterior; +72,5 % frente al año pasado.
   - Última semana (del 20 dic al 26 dic). Rojo: sube 20 % frente a la semana anterior y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 10 % frente a la semana anterior y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 3,7; +10,4 % frente al anterior; +52,2 % frente al año pasado.
 
@@ -922,7 +922,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
 - **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
-  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,8; +113,6 % frente al año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,8; +107,1 % frente al año pasado.
   - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale verde: promedio 2,4; −26,3 % frente al anterior; +95,1 % frente al año pasado.
   - Última semana (del 20 dic al 26 dic). Rojo: sube 20 % frente a la semana anterior y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 10 % frente a la semana anterior y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,1; +20,2 % frente al anterior; +77,8 % frente al año pasado.
 
@@ -966,7 +966,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (sin): El corte viene de una guía británica. No tenemos cuántos pacientes se quedaron sin cama ni las muertes por hospital. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
 - **Cortes por periodo (propuesta):** Un porcentaje no se suma: es el promedio del periodo, con los mismos cortes de un día. La guía británica NICE pide planificar para no pasar de 90 %; 85 % es el límite seguro que se usaba antes.
-  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: promedio desde 90 %. Ámbar: promedio desde 85 %. Sale verde: promedio 74.
+  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: promedio desde 90 %. Ámbar: promedio desde 85 %. Sale verde: promedio 73,9.
   - Último mes (del 1 dic al 28 dic). Rojo: promedio desde 90 %. Ámbar: promedio desde 85 %. Sale verde: promedio 73.
   - Última semana (del 22 dic al 28 dic). Rojo: promedio desde 90 %. Ámbar: promedio desde 85 %. Sale verde: promedio 70,2.
 
@@ -1007,7 +1007,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (sin): No tenemos cuántos pacientes se quedaron sin cama. El corte mira qué tan raro es, no qué daño causó. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
 - **Cortes por periodo (propuesta):** Una cama libre hoy y mañana es la misma: no se suma, se promedia. Contra las mismas fechas del año pasado.
-  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: baja 15 % frente a las mismas fechas del año pasado. Ámbar: baja 5 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 4 002; −9,8 % frente al año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: baja 15 % frente a las mismas fechas del año pasado. Ámbar: baja 5 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 4 002; −9,9 % frente al año pasado.
   - Último mes (del 1 dic al 28 dic). Rojo: baja 15 % frente a las mismas fechas del año pasado. Ámbar: baja 5 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 4 124; −11,2 % frente al año pasado.
   - Última semana (del 22 dic al 28 dic). Rojo: baja 15 % frente a las mismas fechas del año pasado. Ámbar: baja 5 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 4 452; −13,8 % frente al año pasado.
 
@@ -1027,7 +1027,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (sin): No tenemos cuántos pacientes se quedaron sin cama. El corte mira qué tan raro es, no qué daño causó. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
 - **Cortes por periodo (propuesta):** Una cama libre hoy y mañana es la misma: no se suma, se promedia. Contra las mismas fechas del año pasado.
-  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: baja 20 % frente a las mismas fechas del año pasado. Ámbar: baja 10 % frente a las mismas fechas del año pasado. Sale verde: promedio 167,2; −8 % frente al año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: baja 20 % frente a las mismas fechas del año pasado. Ámbar: baja 10 % frente a las mismas fechas del año pasado. Sale verde: promedio 166,8; −8,3 % frente al año pasado.
   - Último mes (del 1 dic al 28 dic). Rojo: baja 20 % frente a las mismas fechas del año pasado. Ámbar: baja 10 % frente a las mismas fechas del año pasado. Sale verde: promedio 171,9; −5,7 % frente al año pasado.
   - Última semana (del 22 dic al 28 dic). Rojo: baja 20 % frente a las mismas fechas del año pasado. Ámbar: baja 10 % frente a las mismas fechas del año pasado. Sale verde: promedio 170,3; −6,4 % frente al año pasado.
 
@@ -1059,11 +1059,11 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Rojo:** valor ≥ 800 y crecimiento en 2 semanas, % ≥ 20 **o** valor ≥ 200 y crecimiento en 2 semanas, % ≥ 75
 - **Ámbar:** valor ≥ 450 **o** valor ≥ 200 y crecimiento en 2 semanas, % ≥ 20
 - **Mejora:** crecimiento en 2 semanas, % ≤ -20
-- **Por qué ese corte** (sustento nuestro): A lo largo de los meses sube también porque declaran más hospitales. Pero en dos semanas, a fines de diciembre de 2026, subió 47 %, y por hospital que declara, 37 %: esa alza no se explica solo por eso. Sugerimos mirar también las camas por hospital. Los 200, 450 y 800 son juicio nuestro.
+- **Por qué ese corte** (sustento nuestro): A lo largo de los meses sube también porque declaran más hospitales. Pero en dos semanas, a fines de diciembre de 2026, subió 46 %, y por hospital que declara, 37 %: esa alza no se explica solo por eso. Sugerimos mirar también las camas por hospital. Los 200, 450 y 800 son juicio nuestro. Hoy ninguna cantidad da rojo por sí sola: si las camas se quedan en su punto más alto sin crecer, el color baja a ámbar. ¿Desde cuántas camas es rojo aunque ya no crezca?
 - **Contraste con daños pasados** (contrastado): En este brote las muertes por dengue pasaron de 6 por semana desde la semana del 11 de octubre y llegaron a 93. El ámbar salió el 28 de octubre y el rojo el 24 de noviembre, con 32 muertes por semana. Es un solo brote, así que orienta y no prueba. Avisa después que los casos y que las camas por hospital.
 - **Límites que ya declara:** Ahora declaran más hospitales que antes: para comparar, use camas-dengue-por-hospital. Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
 - **Cortes por periodo (propuesta):** Promedio de camas ocupadas por día: sumar los días contaría varias veces a la misma persona. 200, 450 y 800 son juicio nuestro. El crecimiento que se pide en cada periodo es el que en la historia del país pasa más o menos tan pocas veces como el corte de dos semanas.
-  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: promedio desde 800 y sube 100 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 450 o promedio desde 200 y sube 100 % frente a las mismas fechas del año pasado. Sale rojo: promedio 1 090; +2 683 % frente al año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: promedio desde 800 y sube 100 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 450 o promedio desde 200 y sube 100 % frente a las mismas fechas del año pasado. Sale rojo: promedio 1 065; +2 646 % frente al año pasado.
   - Último mes (del 1 dic al 28 dic). Rojo: promedio desde 800 y sube 30 % frente a las 4 semanas anteriores o promedio desde 200 y sube 200 % frente a las 4 semanas anteriores. Ámbar: promedio desde 450 o promedio desde 200 y sube 30 % frente a las 4 semanas anteriores. Sale rojo: promedio 1 522; +131,1 % frente al anterior.
   - Última semana (del 22 dic al 28 dic). Rojo: promedio desde 800 y sube 15 % frente a la semana anterior o promedio desde 200 y sube 45 % frente a la semana anterior. Ámbar: promedio desde 450 o promedio desde 200 y sube 15 % frente a la semana anterior. Sale ámbar: promedio 1 906; +11,7 % frente al anterior.
 
@@ -1083,7 +1083,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (sin): No tenemos cuántos pacientes se quedaron sin cama. El corte mira qué tan raro es, no qué daño causó. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
 - **Cortes por periodo (propuesta):** Un porcentaje no se suma: es el promedio del periodo, con los mismos cortes de un día. 60 y 80 % son juicio nuestro.
-  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: promedio desde 80 %. Ámbar: promedio desde 60 %. Sale ámbar: promedio 60,3.
+  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: promedio desde 80 %. Ámbar: promedio desde 60 %. Sale ámbar: promedio 60.
   - Último mes (del 1 dic al 28 dic). Rojo: promedio desde 80 %. Ámbar: promedio desde 60 %. Sale ámbar: promedio 64,2.
   - Última semana (del 22 dic al 28 dic). Rojo: promedio desde 80 %. Ámbar: promedio desde 60 %. Sale ámbar: promedio 69,3.
 
@@ -1134,6 +1134,6 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Rojo:** valor ≥ 2,1
 - **Ámbar:** valor ≥ 1,3
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): Los mismos números del ICEN, que es de tres meses. Usarlos para una semana es juicio nuestro.
-- **Contraste con daños pasados** (contrastado): En 2017 salió ámbar desde la semana del 22 de enero, y rojo solo la del 12 de marzo, la de más fallecidos por lluvias. En 2023 salió ámbar el 5 de marzo, al empezar las lluvias fuertes, y rojo en abril. En 2025 casi todo fue verde, y hubo 83 mil damnificados en marzo, más de un tercio en Loreto. Entre enero y abril, ¿tratamos el ámbar como grave? No sirve para la selva.
+- **Por qué ese corte** (sustento nuestro): Casi los mismos números del ICEN, que es de tres meses y pide pasar de 1,3 y de 2,1; aquí basta con llegar. Usarlos para una semana es juicio nuestro.
+- **Contraste con daños pasados** (contrastado): En 2017 salió ámbar desde la semana del 22 de enero, con dos semanas en verde en febrero, y rojo solo la del 12 de marzo, la de más fallecidos por lluvias. En 2023 salió ámbar el 5 de marzo, al empezar las lluvias fuertes, y rojo en abril. En 2025 casi todo el año fue verde, pero en marzo salió ámbar 3 de 5 semanas, y ese mes hubo 83 mil damnificados, más de un tercio en Loreto. Entre enero y abril, ¿tratamos el ámbar como grave? No sirve para la selva.
 - **Límites que ya declara:** Es más rápido que el ICEN y más ruidoso. No tiene categorías oficiales propias.
