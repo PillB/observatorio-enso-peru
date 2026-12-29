@@ -41,7 +41,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `inei-precios` | reporte | 36 días | Informe mensual de precios del INEI, en PDF: alza anual en 26 ciudades |
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
 | `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura. Si el corte de la tabla anotado más tarde tiene más de 36 horas, se perdió una lectura: no se publican los anunciados y el robot avisa |
-| `osinergmin-luz`, `osinergmin-cortes` | reporte | 24 h sin un corte nuevo; cada uno, 72 h | Un pedido a OSINERGMIN en cada corrida, con los últimos 30 días (`ext_luz_directo.py`). Si no responde o cambia de forma, `cortes_luz.csv` de la rama `data-cortes-luz`, que escribe el flujo `n8n/cortes-luz` (PR 319), y el reporte de la corrida lo dice con `tablero-luz-por-copia` |
+| `osinergmin-luz`, `osinergmin-cortes` | reporte | 24 h sin un corte nuevo; cada uno, 72 h | Un pedido a OSINERGMIN en cada corrida, con los últimos 30 días (`ext_luz_directo.py`). Si no responde o cambia de forma, `cortes_luz.csv` de la rama `data-cortes-luz`, que escribe el flujo `n8n/cortes-luz` (PR 319): las cuentas salen atrasadas, la fila y la ficha dicen «Copia con datos hasta…», y el reporte de la corrida, `tablero-luz-por-copia` |
 | `mtc-tramos` | reporte | mientras el tramo siga afectado | Del mismo libro: un hecho por vía nacional cerrada (`tramo`), con paso limitado (`via-limitada`) o restringida sin más detalle (`via-demora`, solo las de los últimos 7 días). De las dos primeras, también el tramo y la ruta alterna que escribe. Si el reporte se atrasa, la lista sigue hasta 72 h con su fecha |
 | `defensoria-notas`, `defensoria-protestas` | reporte | 96 h sin una nota nueva | Notas diarias de la Defensoría, por la API pública de su WordPress |
 | `midagri-mercado` | reporte | 6 días | Boletín en PDF de cada día hábil, en la página del mes de gob.pe |
@@ -159,8 +159,9 @@ Cuenta lo que la Defensoría informa, no todas las protestas del país.
 OSINERGMIN muestra los cortes que reportan las empresas en los últimos 30 días. Se cuentan los que empezaron en las últimas 24 horas,
 sin los repetidos ni los que la fuente retiró, y se listan uno por uno, una vez por departamento. Los usuarios son del corte entero: no se suman.
 
-* **«Sin hora de retorno» no prueba que siga cortado.** En los 30 días hasta el 28 de diciembre de 2026, 116 de 485 fallas nunca la
-  recibieron. Por eso el color dura 24 horas; hasta las 72 se lista sin color y lo dice.
+* **«Sin hora de retorno» no prueba que siga cortado, y una hora que ya pasó no prueba que la luz volvió.** En los 30 días hasta el 28 de diciembre de 2026, 116 de 485 fallas nunca la
+  recibieron. Por eso sin esa hora el color dura 24 horas; hasta las 72 se lista sin color y lo dice. Con una
+  hora que todavía no llega, sigue listado y con color: la empresa dice que la luz aún no vuelve. La hora que ya pasó se muestra como «Retorno anotado».
 * **Color, por acuerdo del equipo.** Solo un corte imprevisto aún sin retorno: rojo si afecta a 50 000 usuarios o más, o si pasa de 8
   horas y su retorno previsto no ha llegado; naranja si no. Sin hora de retorno, las horas solas no lo llevan a rojo. Uno terminado o programado no lleva color.
 * **Las empresas registran tarde.** La mitad de los cortes se anotó en menos de 4,6 horas y uno de cada diez tardó más de 25. Sin ninguno, la
@@ -373,6 +374,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-edicion-pendiente` | La página ya enlaza una edición que `tablero-lento.yml` todavía no bajó | Nada el primer día; si sigue, mirar esa corrida |
 | `tablero-lector-roto` | El lector falló con un error que nadie previó | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
+| `tablero-luz-por-copia` | OSINERGMIN no respondió o cambió de forma, y los cortes de luz salieron de la copia del flujo `n8n/cortes-luz`. El sitio lo dice con su hora | Si se repite, leer el motivo: si cambió de forma, corregir `ext_luz_directo.py` |
 | `tablero-lista-atrasada` | La fuente respondió, pero su último reporte es viejo: sus hechos no se listan | Nada; si dura varios días, mirar si la fuente dejó de publicar |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
 | `tablero-reemplazo-sin-ver` | El SENAMHI reemplazó el mapa de hoy de un aviso de lluvia y el aviso nuevo no se ve; el viejo sigue contando | Mirar en la página de avisos del SENAMHI cuál lo reemplazó y por qué no se leyó. Puede haber un nivel de más |

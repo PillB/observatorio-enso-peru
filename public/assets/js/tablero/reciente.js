@@ -10,7 +10,7 @@ export const esCorte = (i) => esEvento(i) && i.familia !== 'protesta';
 /** Los que llevan color por acuerdo del equipo. No es un nivel oficial, y por eso no entra en «No cuadra». Una vía cerrada va
  * en rojo; si se pasa por un carril, por horas o por un puente dañado, en naranja; si solo demora, en amarillo. */
 const COLOR = { 'corte-imprevisto': 3, tramo: 3, 'emergencia-suministro': 3, 'via-limitada': 2, 'luz-sin-retorno': 2, 'via-demora': 1 };
-/** Un corte de agua lleva el color de sus horas seguidas, y uno de luz sin hora de retorno, el que le da el robot (``ext_luz.color``). Mientras no se conozcan, uno imprevisto va en rojo. */
+/** Un corte de agua lleva el color de sus horas seguidas, y uno de luz aún sin retorno, el que le da el robot (``ext_luz.color``). Mientras no se conozcan, uno imprevisto va en rojo. */
 const POR_HORAS = { verde: 0, amarillo: 1, naranja: 2, rojo: 3 };
 const CORTES = new Set(['corte-imprevisto', 'corte-programado', 'corte-anunciado', 'luz-sin-retorno']);
 const deCorte = (i) => (CORTES.has(i.familia) ? POR_HORAS[i.nivel?.original] : undefined);

@@ -22,7 +22,7 @@ En las dos primeras, cada persona pliega, ordena y quita secciones y temas, sin 
 * **Solo lo reciente en «Afuera».** Un indicador cuya información tiene más de 7 días (21 en salud, cuyo boletín semanal se ve con hasta 19; 36 en los precios por ciudad, que salen una vez al mes) no
   llena la fila: pasa a «Agravantes», en «Lo que viene» (hasta tres) y al final del detalle del tema. No aplica a lo que tiene nivel, al ENFEN, a lo
   anotado a mano ni a un corte o una vía cerrada que siguen así. Una vía restringida hace más de 7 días sí pasa a agravante. La regla está en `reciente.js`.
-* **Crisis, riesgo y agravantes.** «Afuera» separa lo que **ya ocurre** (cortes de agua imprevistos, cortes de luz sin hora de retorno, vías cortadas, emergencia de
+* **Crisis, riesgo y agravantes.** «Afuera» separa lo que **ya ocurre** (cortes de agua imprevistos, cortes de luz aún sin retorno, vías cortadas, emergencia de
   suministro de combustible o gas, protestas, víctimas, un umbral rojo ya superado) de lo que **puede agravarse** (avisos, pronósticos,
   dengue, precios, medicinas). Por eso un aviso rojo del SENAMHI va en riesgo, el primero, y sigue en la cinta y en el titular. En cada
   parte, lo más grave primero y, a igual gravedad, lo más reciente. Se leen hasta nueve filas enteras: una menos con

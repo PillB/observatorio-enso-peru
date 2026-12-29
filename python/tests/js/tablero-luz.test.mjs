@@ -15,12 +15,12 @@ const corte = (id, donde, color) => ({ ...base, id: `luz-${color ? 'sin-retorno'
 const fuente = (id, mas = {}) => ({ id, clase: 'reporte', institucion: 'OSINERGMIN', producto: 'x', url: 'https://x.pe/', maxAtrasoHoras: 24, estado: 'ok', datosHasta: '2026-12-28T10:52:00Z', ...mas });
 const docs = (l, mas) => ({ interno: null, prospectiva: null, externo: { generadoEn: '2026-12-28T13:20:00Z', fuentes: [fuente('osinergmin-luz', mas), fuente('osinergmin-cortes', { maxAtrasoHoras: 9600 })], indicadores: l } });
 const fila = (...l) => afuera(docs(l), AHORA).find((f) => f.id === 'luz');
-const DOS = [cuenta('luz-cortes', 8), cuenta('luz-abiertos', 2, PE, { denominador: 8 })];
+const DOS = [cuenta('luz-cortes', 8), cuenta('luz-abiertos', 2, PE)];
 const OLMOS = corte('1-14', dep('14', 'Lambayeque'), 'rojo'), JUNIN = corte('2-12', dep('12', 'Junín'), 'naranja');
 
-test('un corte sin hora de retorno va en «Crisis activa»; la fila nombra solo los de su color', () => {
+test('un corte aún sin retorno va en «Crisis activa»; la fila nombra solo los de su color', () => {
   const f = fila(...DOS, OLMOS, JUNIN);
-  assert.deepEqual([f.chip, f.grupo, f.texto], ['r3', 'crisis', 'Cortes sin hora de retorno en Lambayeque']);
+  assert.deepEqual([f.chip, f.grupo, f.texto], ['r3', 'crisis', 'Cortes aún sin retorno en Lambayeque']);
   assert.deepEqual([fila(...DOS, JUNIN).chip, fila(...DOS, JUNIN).grupo], ['r2', 'crisis']);
 });
 
@@ -32,14 +32,31 @@ test('la electricidad no se mezcla con transporte ni cambia el titular', () => {
 
 test('la cinta lleva solo los rojos; uno que toca dos departamentos cuenta una vez', () => {
   const dice = alertasRojas(afuera(docs([...DOS, OLMOS, corte('1-06', dep('06', 'Cajamarca'), 'rojo'), JUNIN]), AHORA));
-  assert.match(dice[0].texto, /^1 corte sin hora de retorno en rojo: (?:Lambayeque 1, Cajamarca 1|Cajamarca 1, Lambayeque 1)$/);
+  assert.match(dice[0].texto, /^1 corte aún sin retorno en rojo: (?:Lambayeque 1, Cajamarca 1|Cajamarca 1, Lambayeque 1)$/);
   assert.equal(dice.some((a) => a.texto.includes('Junín')), false);
   assert.ok(dice.every((a) => a.tema === 'luz' && a.tipoOrigen === 'propio'));
 });
 
+test('un corte rojo que toca varios departamentos ocupa un solo lugar en la cinta y no tapa a otro', () => {
+  const seis = [['01', 'Amazonas'], ['06', 'Cajamarca'], ['13', 'La Libertad'], ['14', 'Lambayeque'], ['20', 'Piura'], ['24', 'Tumbes']].map(([c, n]) => corte(`1-${c}`, dep(c, n), 'rojo'));
+  const otro = { ...corte('2-12', dep('12', 'Junín'), 'rojo'), datosHasta: '2026-12-27T20:00:00Z' };
+  const sueltos = alertasRojas(afuera(docs([...DOS, ...seis, otro]), AHORA)).slice(1).map((a) => a.texto);
+  assert.equal(sueltos.length, 2);
+  assert.match(sueltos[0], /^Amazonas, .* más: Corte imprevisto/);
+  assert.match(sueltos[1], /^Junín: /);
+});
+
+test('una copia se dice en la fila con su hora, y no se muestra en calma', () => {
+  const motivo = 'Copia con datos hasta el 28/12 a las 05:52: OSINERGMIN no se pudo leer', copia = [cuenta('luz-cortes', 8, PE, { estado: 'atrasado', motivo }), cuenta('luz-abiertos', 0, PE, { estado: 'atrasado', motivo })];
+  const d = docs(copia, { estado: 'atrasado', detalle: motivo }), filas = afuera(d, AHORA), f = filas.find((x) => x.id === 'luz');
+  assert.deepEqual([f.chip, f.texto], ['atrasado', motivo]);
+  assert.match(sinRojos(filas, d.externo, AHORA).texto, /^Electricidad: no respondió/);
+  assert.equal(fila(...copia, OLMOS).texto, 'Cortes aún sin retorno en Lambayeque; copia con datos hasta el 28/12 a las 05:52: OSINERGMIN no se pudo leer');
+});
+
 test('sin ninguno abierto queda en calma, y no se afirma que no hubo cortes', () => {
   const f = fila(cuenta('luz-cortes', 8), cuenta('luz-abiertos', 0), corte('3-10', dep('10', 'Huánuco'), null));
-  assert.deepEqual([f.grupo, f.texto], ['calma', '8 cortes de luz en 24 horas; ningún imprevisto sin hora de retorno']);
+  assert.deepEqual([f.grupo, f.texto], ['calma', '8 cortes de luz en 24 horas; ningún imprevisto sigue sin retorno']);
   assert.match(fila(cuenta('luz-cortes', 0), cuenta('luz-abiertos', 0)).texto, /^Las empresas no registraron/);
 });
 
@@ -53,7 +70,7 @@ test('si la tabla no existe todavía, la fila dice «sin dato» y la cinta no af
 test('el detalle dice de quién es el color, pliega los que ya no piden nada y enlaza a la fuente', () => {
   const dice = detalleDimension(fila(...DOS, corte('3-10', dep('10', 'Huánuco'), null), corte('3-19', dep('19', 'Pasco'), null), OLMOS), AHORA).toString();
   assert.match(dice, /acuerdo del equipo, no por un nivel oficial\. En rojo, todo corte imprevisto/);
-  assert.match(dice, /<summary>1 corte con la luz de vuelta, programados[\s\S]*Huánuco/);
+  assert.match(dice, /<summary>1 corte con retorno anotado, programados[\s\S]*Huánuco/);
   assert.doesNotMatch(dice, /<h3>Además/, 'no hay otra vista arriba');
   assert.doesNotMatch(dice, /Perú|8 cortes/, 'las cuentas repetirían la lista');
   assert.match(detalleDimension(fila(...DOS, cuenta('luz-cortes', 3, dep('20', 'Piura'))), AHORA).toString(), /Piura[\s\S]*3 cortes/, 'sin la lista, quedan las cuentas');

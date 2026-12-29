@@ -17,7 +17,7 @@ import httpx
 
 from ..fetch import FetchError
 from ..textnorm import fold
-from .ext_base import FuenteCaida, departamentos, enviar
+from .ext_base import FuenteCaida, departamentos, enviar, provincias
 
 DIRECCION = "https://gisem.osinergmin.gob.pe/InterrupcionesxSE/ServicioVisorInterrupciones.asmx/ConsultaAlerta"
 PEDIDO = {"numRegistros": 30, "pIDEmpresa": "000"}
@@ -48,11 +48,16 @@ def _fecha(v, campo: str) -> str:
         raise FuenteCaida(f"cambió el formato de {campo}", repr(_texto(v)[:40])) from exc
 
 
+def ubigeo_conocido(ubigeo: str) -> bool:
+    """Uno que termina en 0000 solo dice el departamento. En los demás, la provincia tiene que existir."""
+    return ubigeo[:2] in departamentos() if ubigeo.endswith("0000") else ubigeo[:4] in provincias()
+
+
 def _comprueba(f: dict) -> None:
     if _CAMPOS - set(f):
         raise FuenteCaida(f"la lista de cortes ya no trae {sorted(_CAMPOS - set(f))[0]}")
     ubigeo, usuarios, codigo = (_texto(f[c]) for c in ("Sis_ubigeo", "Afec_usuarios", "Reg_cod"))
-    if not (len(ubigeo) == 6 and ubigeo.isdigit() and ubigeo[:2] in departamentos()):
+    if not (len(ubigeo) == 6 and ubigeo.isdigit() and ubigeo_conocido(ubigeo)):
         raise FuenteCaida("trae un ubigeo desconocido", repr(ubigeo[:20]))
     if not codigo.isdigit() or usuarios and not usuarios.isdigit():
         raise FuenteCaida("trae un código o un número de usuarios que no se lee", repr((codigo[:20], usuarios[:20])))

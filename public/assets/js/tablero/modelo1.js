@@ -368,13 +368,17 @@ function porCortes(lista) {
   return pais ? { ...(rango ? { chip: `r${rango}`, palabra: PALABRA[rango] } : { chip: 'conteo', palabra: 'Conteo' }), texto: juntas(deImprevistos, deLargos), cinta: deLargos, hora: pais.datosHasta, de: pais, propio: true, ocurre: true } : null;
 }
 
-/** Los cortes de luz imprevistos sin hora de retorno. Solo se nombran los del color de la fila. */
+/** Lo que la cuenta dice de sí misma si viene de una copia. */
+const deCopia = (i) => (i?.estado === 'atrasado' ? i.motivo : '');
+
+/** Los cortes de luz imprevistos aún sin retorno. Solo se nombran los del color de la fila. Si vienen de una copia, se dice. */
 function porLuz(lista) {
   const abiertos = eventosDe(lista, 'luz-sin-retorno'), rango = Math.max(0, ...abiertos.map(colorPropio));
   if (!rango) return null;
-  const suyos = abiertos.filter((i) => colorPropio(i) === rango);
-  return { chip: `r${rango}`, palabra: PALABRA[rango], texto: `Cortes sin hora de retorno en ${enumera(porDepto(suyos).map(([nombre]) => nombre))}`, hora: suyos[0].datosHasta,
-    de: lista.find((i) => i.familia === 'luz-abiertos' && vivo(i)), propio: true, ocurre: true };
+  const suyos = abiertos.filter((i) => colorPropio(i) === rango), cuenta = lista.find((i) => i.familia === 'luz-abiertos');
+  const texto = `Cortes aún sin retorno en ${enumera(porDepto(suyos).map(([nombre]) => nombre))}`;
+  return { chip: `r${rango}`, palabra: PALABRA[rango], texto: juntas(texto, deCopia(cuenta)), hora: suyos[0].datosHasta,
+    de: [cuenta].find((i) => i && vivo(i)), propio: true, ocurre: true };
 }
 
 /** Sin ninguno abierto: cuántos hubo en el día. Las empresas registran tarde, y por eso no se dice «no hay cortes». */
@@ -382,8 +386,8 @@ function luz(lista, sueltos) {
   const cuenta = lista.find((i) => i.familia === 'luz-cortes' && i.ambito.codigo === 'PE' && vivo(i));
   if (!cuenta || eventosDe(sueltos, 'luz-sin-retorno').length) return null;
   const abiertos = lista.find((i) => i.familia === 'luz-abiertos' && vivo(i))?.valor;
-  if (abiertos) return { chip: 'conteo', palabra: 'Conteo', texto: `${fmtNumber(abiertos)} ${abiertos === 1 ? 'corte' : 'cortes'} de luz sin hora de retorno; no llegó el detalle`, hora: cuenta.datosHasta, ocurre: true };
-  return { chip: 'conteo', palabra: 'Conteo', texto: cuenta.valor ? `${fmtNumber(cuenta.valor)} ${cuenta.valor === 1 ? 'corte' : 'cortes'} de luz en 24 horas; ningún imprevisto sin hora de retorno` : 'Las empresas no registraron cortes de luz en 24 horas', hora: cuenta.datosHasta, calma: true };
+  if (abiertos) return { chip: 'conteo', palabra: 'Conteo', texto: `${fmtNumber(abiertos)} ${abiertos === 1 ? 'corte' : 'cortes'} de luz aún sin retorno; no llegó el detalle`, hora: cuenta.datosHasta, ocurre: true };
+  return { chip: 'conteo', palabra: 'Conteo', texto: cuenta.valor ? `${fmtNumber(cuenta.valor)} ${cuenta.valor === 1 ? 'corte' : 'cortes'} de luz en 24 horas; ningún imprevisto sigue sin retorno` : 'Las empresas no registraron cortes de luz en 24 horas', hora: cuenta.datosHasta, calma: true };
 }
 
 function rojoPropio(id, lista) {
@@ -550,9 +554,15 @@ function avisosDe(f) {
     texto: [dondeRigeNivel(peores, f.lista, lugaresDichos), cifraDe({ chip: 'r3', peores }, f.lista).cifra].filter(Boolean).join(' · '), hora: masViejo(peores) }));
 }
 
-const EN_ROJO = { agua: ['corte-imprevisto', 'corte imprevisto', 'cortes imprevistos'], luz: ['luz-sin-retorno', 'corte sin hora de retorno', 'cortes sin hora de retorno'] };
+const EN_ROJO = { agua: ['corte-imprevisto', 'corte imprevisto', 'cortes imprevistos'], luz: ['luz-sin-retorno', 'corte aún sin retorno', 'cortes aún sin retorno'] };
 /** Un corte de luz que toca dos departamentos llega una vez por cada uno: «registro-departamento». */
-const registros = (l) => new Set(l.map((i) => i.id.replace(/^(luz-.*)-\d\d$/, '$1'))).size;
+const registro = (i) => i.id.replace(/^(luz-.*)-\d\d$/, '$1');
+const registros = (l) => new Set(l.map(registro)).size;
+/** Cada corte una sola vez, con todos sus departamentos. */
+const porRegistro = (l) => [...new Set(l.map(registro))].map((id) => {
+  const suyos = l.filter((i) => registro(i) === id);
+  return suyos.length === 1 ? suyos[0] : { ...suyos[0], ambito: { ...suyos[0].ambito, nombre: enumera(suyos.map((i) => i.ambito.nombre)) } };
+});
 
 /** Los cortes en rojo, por departamento. ``null`` si solo llegó su conteo: entonces no se sabe cuántos lo están. */
 function cortesEnRojo(f) {
@@ -583,7 +593,7 @@ const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, ...propioDe(i), te
 export function alertasRojas(filas) {
   const avisos = filas.flatMap(avisosDe);
   const resumen = filas.flatMap(resumenPropio);
-  const sueltos = filas.flatMap((f) => eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'corte-programado', 'luz-sin-retorno', 'tramo').slice(0, EN_CINTA).map(suceso(f)));
+  const sueltos = filas.flatMap((f) => porRegistro(eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'corte-programado', 'luz-sin-retorno', 'tramo')).slice(0, EN_CINTA).map(suceso(f)));
   return [...avisos, ...resumen, ...sueltos];
 }
 

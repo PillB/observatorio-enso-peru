@@ -24,15 +24,15 @@ def test_cuenta_los_del_ultimo_dia_sin_repetidos_ni_retirados():
     """Empezaron en 24 horas el 06, 07, 08 y 09; el 05 repite al 06 y el 04 lo retiró la fuente."""
     conteos, _, _ = _lee()
     assert conteos["luz-cortes:PE"]["valor"] == 4
-    assert (conteos["luz-abiertos:PE"]["valor"], conteos["luz-abiertos:PE"]["denominador"]) == (2, 4)
+    assert (conteos["luz-abiertos:PE"]["valor"], conteos["luz-abiertos:PE"]["denominador"]) == (2, None)
     assert {k[-2:]: i["valor"] for k, i in conteos.items() if k.startswith("luz-cortes") and i["valor"]} == {"PE": 4, "02": 1, "12": 1, "14": 1, "19": 1, "20": 1}
 
 
-def test_solo_lleva_color_el_imprevisto_del_dia_sin_hora_de_retorno():
+def test_solo_lleva_color_el_imprevisto_aun_sin_retorno():
     _, cortes, _ = _lee()
     assert {k: i["nivel"]["original"] for k, i in cortes.items() if i["nivel"]} == {
         "luz-sin-retorno:90000008-12": "naranja", "luz-sin-retorno:90000008-19": "naranja", "luz-sin-retorno:90000006-14": "naranja"}
-    assert "Volvió: 24/12 07:35" in cortes["luz-otro:90000007-02"]["nombre"]
+    assert "Retorno anotado: 24/12 07:35" in cortes["luz-otro:90000007-02"]["nombre"]
     assert "Corte programado" in cortes["luz-otro:90000009-20"]["nombre"]
     assert "más de un día" in cortes["luz-otro:90000003-06"]["nombre"]
     assert not any("90000002" in k for k in cortes), "pasados tres días ya no se lista"
@@ -49,6 +49,29 @@ def test_una_hora_de_retorno_que_no_ha_llegado_no_es_luz_de_vuelta():
     assert cortes["luz-sin-retorno:90000007-02"]["nombre"].endswith("Retorno previsto: 24/12 18:00")
 
 
+@pytest.mark.parametrize("motivo, familia", [("Falla", "luz-sin-retorno"), ("Programado", "luz-otro")])
+def test_uno_de_hace_mas_de_un_dia_sigue_mientras_su_retorno_previsto_no_llegue(motivo, familia):
+    """El 02 empezó hace cuatro días: sin hora de retorno ya no se lista, y con una que no ha llegado, sí."""
+    fila = next(l for l in CUERPO.splitlines() if l.startswith("90000002"))
+    conteos, cortes, _ = _lee(CUERPO.replace(fila, fila.replace("10:00:00,,", "10:00:00,2026-12-24 20:00:00,", 1).replace("Falla", motivo)))
+    suyo = cortes[f"{familia}:90000002-11"]
+    assert suyo["nombre"].endswith("Retorno previsto: 24/12 20:00")
+    assert (suyo["nivel"] or {}).get("original") == ("rojo" if motivo == "Falla" else None)
+    assert (conteos["luz-abiertos:PE"]["valor"], conteos["luz-cortes:PE"]["valor"]) == (3 if motivo == "Falla" else 2, 4)
+
+
+def test_una_copia_se_dice_en_las_cuentas_y_en_las_dos_fichas_y_sigue_listando():
+    conteos, cortes, ficha = _lee("# por copia: no respondió (HTTP 503)\n" + CUERPO)
+    dice = "Copia con datos hasta el 24/12 a las 09:40: OSINERGMIN no se pudo leer"
+    assert {(i["estado"], i["motivo"]) for i in conteos.values()} == {("atrasado", dice)}
+    assert ficha["detalle"] == dice and "luz-sin-retorno:90000006-14" in cortes
+
+
+def test_una_copia_de_mas_de_un_dia_no_lista_cortes():
+    conteos, cortes, ficha = _lee("# por copia: no respondió\n" + CUERPO, ahora="2026-12-25T15:19:00Z")
+    assert conteos["luz-cortes:PE"]["motivo"].startswith("Copia con datos hasta el 24/12") and (cortes, ficha["estado"]) == ({}, "atrasado")
+
+
 def test_el_texto_libre_de_la_empresa_no_se_publica():
     _, cortes, _ = _lee()
     assert cortes and not any("inventado" in i["nombre"] for i in cortes.values())
@@ -62,7 +85,7 @@ def test_una_tabla_vieja_no_lista_cortes_como_de_hoy():
 
 @pytest.mark.parametrize("cuerpo", [
     "", CUERPO.splitlines()[0], CUERPO.replace("registrado,", "anotado,"), CUERPO.replace("2026-12-24 08:00:00", "24/12/2026 08:00"),
-    CUERPO.replace("140308", "990308"), CUERPO[:CUERPO.index(",Falla,Fen")]])
+    CUERPO.replace("140308", "990308"), CUERPO.replace("140308", "149901"), CUERPO[:CUERPO.index(",Falla,Fen")]])
 def test_una_tabla_que_cambio_o_llego_cortada_no_se_lee_a_medias(cuerpo):
     with pytest.raises(FuenteCaida):
         _lee(cuerpo)

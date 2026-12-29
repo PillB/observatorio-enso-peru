@@ -61,11 +61,15 @@ def test_de_dos_repetidos_vale_el_que_trae_la_hora_de_fin():
 
 @pytest.mark.parametrize("cuerpo, dice", [
     (b"<html>", "no son cortes"), (b'{"d":[]}', "ningún corte"), (_con(Mot_motivo="SABOTAJE"), "valor nuevo en Mot_motivo"),
-    (_con(Mot_causa="SOLAR"), "valor nuevo en Mot_causa"), (_con(Fec_ini="2026-12-28"), "formato de Fec_ini"), (_con(Sis_ubigeo="990101"), "ubigeo"),
+    (_con(Mot_causa="SOLAR"), "valor nuevo en Mot_causa"), (_con(Fec_ini="2026-12-28"), "formato de Fec_ini"), (_con(Sis_ubigeo="990101"), "ubigeo"), (_con(Sis_ubigeo="149901"), "ubigeo"),
     (_con(Afec_usuarios="5,000"), "no se lee"), (json.dumps({"d": [{"Reg_cod": "1"}]}).encode(), "ya no trae")])
 def test_lo_que_cambia_de_forma_no_pasa_callado(cuerpo, dice):
     with pytest.raises(FuenteCaida, match=dice):
         ext_luz_directo.a_csv(cuerpo)
+
+
+def test_un_ubigeo_que_solo_dice_el_departamento_vale():
+    assert "140000" in " ".join(f["ubigeos"] for f in _filas(_con(Sis_ubigeo="140000")).values())
 
 
 def test_primero_la_fuente_y_si_falla_el_archivo_del_flujo():
