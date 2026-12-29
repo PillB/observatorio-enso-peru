@@ -2932,6 +2932,39 @@ def test_boletin_counters_filter_the_table_and_deep_links_open_a_department(site
     ctx.close()
 
 
+@pytest.mark.parametrize("variant", ["mapa", "ficha"])
+def test_boletin_a_warning_without_a_readable_place_is_said_where_there_would_be_nothing(site, browser, bol, variant):
+    """El rojo que rige no trae un departamento. Ni la tabla, ni las tarjetas ni la ficha dicen que no hay avisos; y cada
+    cambio enlaza lo que publicó la institución, salvo que la dirección no sea de la web."""
+    from datetime import timezone
+
+    from enso import boletin as B
+
+    now = datetime.now(timezone.utc)
+    row = {"id": "x", "source": "news-senamhi-avisos", "institution": "SENAMHI", "title": "Aviso meteorológico N° 542: precipitaciones en la sierra",
+           "url": "https://www.senamhi.gob.pe/?p=aviso-542", "publishedAt": now.isoformat(), "kind": "pronostico", "hazards": ["lluvias"], "phase": "vigente",
+           "severity": {"label": "Rojo", "rank": 3, "color": "rojo", "scale": "avisos", "basis": "tabla", "relevance": "alta"},
+           "valid": {"from": (now - timedelta(hours=1)).isoformat(), "until": (now + timedelta(days=1)).isoformat()}, "geo": {"scope": "nacional", "places": []}}
+    lost = B.build({"groups": [{"id": "alertas", "items": [row]}]}, {}, None, now)
+    lost["publicationId"] = bol["publicationId"]
+    lost["changes"] = [{"rule": "aviso-nuevo", "tier": "inmediata", "text": "Nuevo aviso rojo del SENAMHI.", "url": row["url"]},
+                       {"rule": "aviso-nuevo", "tier": "inmediata", "text": "Otro aviso.", "url": "javascript:alert(1)"}]
+    ctx, pg = _bol_page(browser, site, lost, variant=variant)
+    sheet = pg.locator("#bol-sheet")
+    assert lost["unplaced"] and pg.locator(".bol-row, .fc-card").count() == 0
+    expect(sheet).to_contain_text(lost["unplaced"])
+    links = pg.locator(".bol-changes li a")
+    expect(links).to_have_count(2)
+    assert links.nth(0).get_attribute("href") == row["url"]
+    assert not (links.nth(1).get_attribute("href") or "").lower().startswith("javascript")
+    pg.goto(f"{site[0]}#/boletin?dep=20")
+    expect(pg.locator("#bol-dep .bol-depcard")).to_contain_text(lost["unplaced"], timeout=15000)
+    for calm in ("Ningún departamento tiene avisos", "Ninguna institución tiene un aviso vigente", "Sin avisos relacionados"):
+        expect(pg.locator("#main")).not_to_contain_text(calm)
+    assert not pg.errors, pg.errors
+    ctx.close()
+
+
 def test_boletin_mosaic_moves_with_the_arrow_keys(site, browser, bol):
     ctx, pg = _bol_page(browser, site, bol, variant="mosaico")
     tiles = pg.locator(".bol-tiles [data-dep]")

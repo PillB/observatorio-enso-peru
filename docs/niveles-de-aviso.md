@@ -155,6 +155,13 @@ además los peligros de El Niño que nombran esos mensajes: «Vigésimo friaje e
 costa y la sierra. A esas listas les faltan los avisos 500 a 529, y otros 51 mensajes no se pudieron comparar. Donde un aviso llega por varias vías, el mapa, Mi zona y el boletín toman los datos de la
 lista, después los de un mensaje del SENAMHI y después los de quien lo difunda (`precedence`, en `lib/avisos.js` y `boletin.py`).
 
+**Un mensaje de «en este momento» no toma el nivel del aviso que cita.** El nivel de un aviso es el más alto de todo su mapa, y el
+mensaje habla de un lugar. El 9 de noviembre de 2026 el SENAMHI contó por Telegram que llovía en Canta y citó el aviso 456, rojo; el
+mensaje pintó de rojo toda la provincia de Lima. Ahora sale «Sin escala de niveles» (`severity._level_of`), y el aviso, mientras rige,
+está en la lista con el nivel que sus mapas dan a cada lugar. Un mensaje que nombra un color sin enlazar el aviso, como el del 25 de
+diciembre sobre Camaná («nivel rojo para la costa sur»), lo pierde solo si la lista trae en curso uno de ese color, por el
+mismo peligro y en la misma región (`Table.in_force`). Si no lo trae o no se pudo leer, el color queda, porque es lo único que avisa del peligro.
+
 ## Leer el nivel con su forma, no con su grafía (`enso/textnorm.py`)
 
 Cada lector de nivel trabaja sobre el texto plegado y toma la palabra del nivel contra el vocabulario de su escala:

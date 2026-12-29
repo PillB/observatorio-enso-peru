@@ -4,16 +4,19 @@ from __future__ import annotations
 
 import copy
 import csv
+import html
 import io
 import json
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Optional
 
 import pytest
 
 from enso import boletin as B
 from enso import observatory as O
+from enso import severity as SV
 
 FIX = Path(__file__).parent / "fixtures" / "boletin"
 NOW = datetime(2026, 11, 10, 15, 31, 50, tzinfo=timezone.utc)
@@ -745,8 +748,7 @@ def _bases() -> dict[str, str]:
     from enso import senamhi_idesep, severity, sourcefeed
 
     aviso = SimpleNamespace(num=542, level="rojo", url="https://www.senamhi.gob.pe/")
-    return {"texto": TEXT, "tabla": severity._table_level(aviso, "pronostico")["basis"],
-            "tabla-citada": severity._table_level(aviso, "en-curso")["basis"],
+    return {"texto": TEXT, "tabla": severity._table_level(aviso)["basis"],
             "un-mapa": senamhi_idesep._level(3, 542, 2026, 1)["basis"], "mapas": senamhi_idesep._level(3, 542, 2026, 3)["basis"],
             "capa": sourcefeed.hidro_levels([{"feed": "senamhi-hidrologicos", "title": LAYER_TITLE}])[1990]["basis"]}
 
@@ -756,7 +758,7 @@ BASES = _bases()
 
 def _read(source: str, basis: str = "texto", *, rank: int = 3, num: int = 0, institution: str = "SENAMHI", **extra) -> dict:
     """Una entrada como la arma ``sourcefeed.alerts``: el feed que la leyó y de dónde salió su nivel."""
-    it = _aviso(institution, N542, {3: "Rojo", 2: "Naranja"}[rank], rank)
+    it = _aviso(institution, N542, {3: "Rojo", 2: "Naranja", 1: "Amarillo"}[rank], rank)
     it["severity"]["basis"] = BASES[basis]
     return {**it, "id": source, "source": f"news-{source}", **({"aviso": {"num": num, "year": 2026}} if num else {}), **extra}
 
@@ -770,7 +772,6 @@ COEN = {"institution": "INDECI"}
     ("senamhi-hidrologicos", "texto", {}, "del SENAMHI: ", ""),
     ("senamhi-telegram", "texto", {}, "del SENAMHI en Telegram: ", ""),
     ("senamhi-telegram", "tabla", {}, "del SENAMHI en Telegram: ", BY_LIST),
-    ("senamhi-telegram", "tabla-citada", {}, "del SENAMHI en Telegram: ", " (nivel según el aviso que cita)"),
     ("senamhi-telegram", "un-mapa", {}, "del SENAMHI en Telegram: ", BY_MAPS),
     ("senamhi-telegram", "mapas", {}, "del SENAMHI en Telegram: ", BY_MAPS),
     ("senamhi-telegram", "texto", {"title": "Aviso rojo del ENFEN"}, "del ENFEN, difundido por el SENAMHI en Telegram: ", ""),
@@ -787,13 +788,14 @@ def test_a_red_read_outside_the_list_and_the_maps_says_where(source, basis, extr
 
 
 def test_the_channel_leaves_the_hazard_and_the_place_in_the_subject(inputs):
-    """El mensaje de Telegram del 9 de noviembre, tal como se publicó: cita un aviso y toma su nivel de la lista. n8n corta el
+    """El mensaje de Telegram del 9 de noviembre, si su nivel saliera de la lista, que es el origen más largo. n8n corta el
     asunto a los 90 caracteres (``subjectFor``, ``n8n/lib/boletin.js``), y el peligro y el lugar tienen que caber."""
     it = next(i for i in inputs[0]["groups"][0]["items"] if (i.get("title") or "").startswith("SENAMHI, en este momento: en Canta"))
+    it = {**it, "severity": {**it["severity"], "basis": BASES["tabla"]}}
     now = datetime(2026, 11, 9, 21, 31, 50, tzinfo=timezone.utc)
     before = B.build({"groups": [{"id": "alertas", "items": []}]}, {}, None, now)
     after = B.build({"groups": [{"id": "alertas", "items": [it]}]}, {}, None, now, before)
-    texts, said = [c["text"] for c in after["changes"]], "rojo del SENAMHI en Telegram: lluvias en curso en Lima (nivel según el aviso que cita)"
+    texts, said = [c["text"] for c in after["changes"]], "rojo del SENAMHI en Telegram: lluvias en curso en Lima" + BY_LIST
     assert texts == [f"Nuevo aviso {said} (sube a rojo: Lima)."]
     assert "en Lima" in texts[0][:89]
     # La lectura rápida, que encabeza la página y el correo completo, dice lo mismo.
@@ -822,6 +824,155 @@ def test_two_channels_with_the_same_level_leave_the_one_of_the_list():
     rows = [_read("indeci-coen", num=542, **COEN), _read("senamhi-avisos", "tabla", num=542)]
     texts = [c["text"] for c in _edition(_edition(None), *rows)["changes"] if c["rule"] == "aviso-nuevo"]
     assert len(texts) == 1 and texts[0].startswith("Nuevo aviso rojo del SENAMHI: ") and "nivel según" not in texts[0]
+
+
+NO_PLACE = "lluvias intensas en departamentos que no se pudieron leer, hasta mié 11 nov, 23:59"
+
+
+def _no_place(rank: int = 3, **extra) -> dict:
+    """Un aviso que rige y no trae ningún lugar: el SENAMHI escribió «la sierra» y no hay mapas."""
+    return {**_read("senamhi-avisos", "tabla", rank=rank, num=542 + rank, **extra), "id": f"p{rank}", "geo": {"scope": "nacional", "places": []}}
+
+
+def _all_texts(doc: dict) -> dict[str, str]:
+    """Lo que lee cada quien. En el correo HTML, sin las etiquetas ni la leyenda de colores."""
+    page = " ".join([doc["summary"], *(x["text"] for x in doc["headline"]), *(x.get("brief") or "" for x in doc["headline"])])
+    mail = re.sub(r"<[^>]+>|Verde: sin avisos[^.]*\.", " ", re.sub(r"(?s)<style.*?</style>", "", doc["email"]["html"]))
+    return {"page": page, "whatsapp": doc["whatsapp"], "text": doc["email"]["text"], "html": re.sub(r"\s+", " ", mail)}
+
+
+@pytest.mark.parametrize("rows", [[_no_place()], [_no_place(), _read("senamhi-telegram", num=7, rank=2)]])
+def test_a_warning_whose_place_was_not_read_is_never_a_calm_day(rows):
+    """Un aviso rojo sin un departamento legible salía al momento y, debajo, el correo decía «sin avisos rojos ni naranjas»,
+    «Ningún departamento tiene avisos» y «Ninguna institución tiene hoy un aviso»."""
+    doc = _edition(_edition(None), *rows)
+    assert f"Nuevo aviso rojo del SENAMHI: {NO_PLACE}." in [c["text"] for c in doc["changes"]] and doc["alert"]
+    for where, text in _all_texts(doc).items():
+        assert NO_PLACE in text and f"Puede ser en el suyo: lea «{B.short(N542)}»." in text, where
+        assert not re.search(r"(?i)ningún departamento|ninguna institución|sin avisos (rojos|relacionados)", text), where
+    assert "un aviso rojo sin departamento legible" in doc["email"]["subject"] and "sin avisos" not in doc["email"]["subject"]
+
+
+def test_the_highest_warning_without_a_place_is_named_and_the_rest_are_counted():
+    texts = [_edition(None, *(_no_place(r) for r in ranks))["unplaced"] for ranks in ((2,), (2, 3), (1, 2, 3))]
+    assert [t.split(":")[0] for t in texts] == ["Hay un aviso naranja del SENAMHI", *["Hay un aviso rojo del SENAMHI"] * 2]
+    assert [re.findall(r"Hay (?:otro|\d+ más) en el mismo caso", t) for t in texts] == [[], ["Hay otro en el mismo caso"], ["Hay 2 más en el mismo caso"]]
+
+
+def test_a_warning_with_places_or_already_over_leaves_no_note():
+    over = {**_no_place(), "valid": {"from": "2026-11-08T05:00:00Z", "until": "2026-11-09T04:59:00Z"}}
+    cancelled = {**_no_place(), "aviso": {"num": 545, "year": 2026, "cancelled": True}}
+    for rows in ([_read("senamhi-avisos", num=542)], [over], [cancelled], []):
+        doc = _edition(None, *rows)
+        assert doc["unplaced"] == "" and "no se pudieron leer" not in " ".join(_all_texts(doc).values())
+    assert "Ningún departamento tiene avisos" in doc["summary"] and "sin avisos rojos ni naranjas" in doc["email"]["subject"]
+
+
+def test_a_warning_without_a_place_that_has_not_started_says_from_when():
+    soon = {**_no_place(), "valid": {"from": "2026-11-11T05:00:00Z", "until": "2026-11-12T04:59:00Z"}}
+    doc = _edition(None, soon)
+    assert "que no se pudieron leer, desde mié 11 nov, 00:00. Puede" in doc["unplaced"]
+    assert doc["email"]["subject"].endswith(": un aviso rojo sin departamento legible, que todavía no empieza")
+
+
+def test_a_warning_whose_maps_are_over_is_still_named_and_says_why_it_has_no_place():
+    """Sus mapas se leyeron: dieron un lugar hasta ayer y para hoy ninguno. No es verde: ni el lugar ni el nivel se saben."""
+    row = {**_with_days(_no_place(), "3"), "valid": {"from": "2026-11-09T05:00:00Z", "until": "2026-11-12T04:59:00Z"}}
+    doc = _edition(None, row)
+    said = "aviso del SENAMHI: lluvias intensas (los mapas no dicen dónde ni con qué nivel), hasta mié 11 nov, 23:59."
+    assert doc["events"][0]["deps"] == [] and doc["unplaced"].startswith(f"Hay un {said} Puede ser en el suyo") and _new_aviso_text(row) == f"Nuevo {said}"
+    assert doc["email"]["subject"].endswith(": un aviso sin nivel ni lugar conocidos")
+    assert "Sin avisos relacionados con El Niño" not in doc["email"]["html"]
+
+
+def _unread(num: int = 542, dep: str = "24", code: str = "no-leido", **extra) -> dict:
+    """El mismo aviso con la razón de ``severity.STATUS`` por la que no tiene nivel, en otro departamento."""
+    row = copy.deepcopy(_read("senamhi-avisos", "tabla", num=num, **extra))
+    row["geo"]["places"] = [{"code": dep, "name": B.DEP_NAMES[dep]}]
+    return {**row, "id": f"u{num}", "title": row["title"].replace("542", str(num)), "severity": None, "levelStatus": SV._status(code)}
+
+
+SOON = {"from": "2026-11-11T05:00:00Z", "until": "2026-11-12T04:59:00Z"}
+
+
+@pytest.mark.parametrize("code", SV.STATUS)
+def test_the_subject_is_not_calm_with_a_warning_whose_level_is_not_known(code):
+    """«Sin avisos rojos ni naranjas» lo afirmaba de un aviso que podía ser rojo. Solo tres razones lo descartan."""
+    calm = code in ("sin-escala", "no-aplica", "no-calculado")
+    there, nowhere = _unread(code=code), {**_unread(code=code), "geo": {"scope": "nacional", "places": []}}
+    assert _edition(None, there)["email"]["subject"].endswith(f": {B.CALM if calm else 'un aviso de nivel desconocido en Tumbes'}")
+    assert _edition(None, nowhere)["email"]["subject"].endswith(f": {B.CALM if calm else 'un aviso sin nivel ni lugar conocidos'}")
+
+
+def test_the_site_and_the_bulletin_agree_on_what_has_no_level():
+    zona = (Path(__file__).parents[2] / "public" / "assets" / "js" / "lib" / "aviso-lugar.js").read_text(encoding="utf-8")
+    assert set(re.findall(r"'([\w-]+)'", re.search(r"SIN_NIVEL = new Set\(\[(.*?)\]", zona)[1])) == SV.WITHOUT_LEVEL
+
+
+@pytest.mark.parametrize("rows,said", [
+    ([_unread(), _unread(543, "20")], "avisos de nivel desconocido en Tumbes y Piura"),
+    ([_unread(valid=SOON)], "un aviso de nivel desconocido en Tumbes, que todavía no empieza"),
+    ([_unread(valid=SOON), _no_place(3)], "un aviso de nivel desconocido en Tumbes, que todavía no empieza, y un aviso rojo sin departamento legible"),
+    ([_unread(valid=SOON), _unread(543, "20", valid=SOON)], "avisos de nivel desconocido en Tumbes y Piura, que todavía no empiezan"),
+    ([_unread(valid=SOON), _unread(543, "20")], "avisos de nivel desconocido en Piura y Tumbes"),  # primero el que ya rige
+    # Con un naranja en otro lugar, «0 en rojo» tampoco se sabe.
+    ([_read("senamhi-telegram", num=7, rank=2), _unread(543, "20")], "0 en rojo, 1 en naranja y un aviso de nivel desconocido en Piura · Tumbes naranja"),
+    ([_read("senamhi-telegram", num=7, rank=2), _unread(543, "20"), _no_place(3)],
+     "0 en rojo, 1 en naranja, un aviso de nivel desconocido en Piura y un aviso rojo sin departamento legible · Tumbes naranja"),
+    ([_read("senamhi-telegram", num=7, rank=2), _unread()], "0 en rojo, 1 en naranja y un aviso de nivel desconocido en Tumbes · Tumbes naranja"),
+    # Tumbes ya está en rojo: ese nivel no puede subirlo.
+    ([_read("senamhi-telegram", num=7), _unread()], "1 en rojo, 0 en naranja · Tumbes rojo")])
+def test_the_subject_names_where_the_level_is_not_known(rows, said):
+    assert _edition(None, *rows)["email"]["subject"].endswith(f": {said}")
+
+
+def test_a_cancelled_warning_whose_level_was_not_read_leaves_the_subject_calm():
+    row = _read("senamhi-avisos", "tabla", num=542)
+    gone = {**row, "aviso": {**row["aviso"], "cancelled": True}, "severity": None, "levelStatus": {"label": "Nivel no leído"}}
+    doc = _edition(None, gone)
+    assert [e["phase"] for e in doc["events"]] == ["cancelado"] and doc["email"]["subject"].endswith(f": {B.CALM}")
+
+
+@pytest.mark.parametrize("label,levels,said", [
+    ("Varios niveles, hasta amarillo", ("1", "1"), B.CALM), ("Varios niveles", ("1", "1"), B.CALM),
+    ("Varios niveles, hasta naranja", ("1", "1", "2"), "1 llega a naranja en los próximos días")])
+def test_a_level_that_the_maps_give_place_by_place_is_known(label, levels, said):
+    """Un boletín del COEN con mapas (``senamhi_idesep``) dice el nivel de cada departamento: hoy, amarillo en Tumbes."""
+    row = _with_days(_unread(code="multinivel"), *levels)
+    row["levelStatus"]["label"] = label
+    assert _edition(None, row)["email"]["subject"].endswith(f": {said}")
+
+
+def test_a_day_without_warnings_names_the_departments_in_calm():
+    assert "Sin avisos relacionados con El Niño: Amazonas" in _edition(None)["email"]["html"]
+
+
+@pytest.mark.parametrize("rows,said", [
+    ([_no_place(1)], "sin avisos rojos ni naranjas"),  # el asunto habla de naranjas y rojos, y no hay
+    ([_no_place(3), _read("senamhi-telegram", num=7, rank=2)], "0 en rojo, 1 en naranja y un aviso rojo sin departamento legible · Tumbes naranja")])
+def test_the_subject_adds_the_warning_without_a_place_to_the_rest(rows, said):
+    assert _edition(None, *rows)["email"]["subject"].endswith(f": {said}")
+
+
+def test_the_note_stays_when_all_the_others_are_over():
+    """El de Tumbes termina el 11 y el que no tiene lugar sigue hasta el 12: la nota y «ya vencieron» se dicen las dos."""
+    longer = {**_no_place(), "valid": {"from": "2026-11-10T05:00:00Z", "until": "2026-11-13T04:59:00Z"}}
+    doc = _edition(None, longer, _read("senamhi-telegram", num=7, rank=2))
+    text = next(x["text"] for x in doc["moments"][0]["headline"] if x["id"] == "avisos")
+    assert "que no se pudieron leer, hasta jue 12 nov, 23:59" in text and "ya vencieron" in text
+
+
+def test_a_warning_that_comes_back_after_being_cancelled_is_not_new():
+    row = _read("senamhi-avisos", "tabla", num=542)
+    gone = {**row, "aviso": {**row["aviso"], "cancelled": True}}
+    (line,) = [c for c in _edition(_edition(_edition(None, row), gone), row)["changes"] if c["rule"] == "aviso-nuevo"]
+    assert line["text"].startswith("Vuelve a regir el aviso rojo del SENAMHI: lluvias intensas en Tumbes")
+
+
+def test_the_note_leaves_when_the_warning_ends():
+    """La pestaña abierta usa el momento que ya pasó: el aviso termina el 11 y el del 12 no lo nombra."""
+    moments = _edition(None, _no_place(), _read("senamhi-telegram", num=7, rank=2))["moments"]
+    assert moments and moments[-1]["unplaced"] == "" and NO_PLACE not in moments[-1]["summary"] + moments[-1]["whatsapp"]
 
 
 def _with_days(row: dict, *levels: str) -> dict:
@@ -877,11 +1028,124 @@ def test_the_maps_that_paint_a_bulletin_of_the_coen_are_the_ones_of_the_senamhi(
     assert "(en los mapas del SENAMHI, rojo)" in _new_aviso_text(row)
 
 
-def test_a_warning_that_starts_says_where_it_was_read():
-    row = _read("senamhi-telegram", "tabla")  # no dice el nivel, así que tampoco de quién es
+def _starts(row: dict) -> str:
+    """La línea del día en que empieza un aviso que se esperaba para el 11."""
     soon = {**row, "valid": {"from": "2026-11-11T05:00:00Z", "until": "2026-11-12T04:59:00Z"}}
-    texts = [c["text"] for c in _edition(_edition(None, soon), row)["changes"] if c["rule"] == "aviso-empieza"]
-    assert texts == [f"Ya rige: {N542} (SENAMHI en Telegram), hasta mié 11 nov, 23:59."]
+    return next(c["text"] for c in _edition(_edition(None, soon), row)["changes"] if c["rule"] == "aviso-empieza")
+
+
+def test_a_warning_that_starts_says_its_level_its_place_and_where_it_was_read():
+    """«Ya rige: Aviso meteorológico N° 541 del SENAMHI… (SENAMHI)» salía al momento sin decir si era rojo ni dónde."""
+    assert _starts(_read("senamhi-telegram", "tabla")) == (
+        f"Empieza el aviso rojo del SENAMHI en Telegram: lluvias intensas en Tumbes, hasta mié 11 nov, 23:59{BY_LIST}.")
+    assert _starts(_no_place(2)) == f"Empieza el aviso naranja del SENAMHI: {NO_PLACE}."
+
+
+def test_a_warning_that_starts_below_its_highest_level_says_todays_first():
+    """Naranja hoy en Tumbes y rojo desde mañana en Piura: la línea nombraba solo Piura, donde todavía no empieza."""
+    row = _with_days(_read("senamhi-avisos", "mapas"), "1", "2", "3")
+    row["detail"]["zones"][2]["levels"] = {"2": ["240101"], "3": ["200101"]}
+    row["valid"]["until"] = "2026-11-12T04:59:00Z"
+    ahead = {**row, "valid": {**row["valid"], "from": "2026-11-11T05:00:00Z"}, "detail": {"zones": row["detail"]["zones"][2:]}}
+    (line,) = [c for c in _edition(_edition(None, ahead), row)["changes"] if c["rule"] == "aviso-empieza"]
+    assert line["text"].startswith("Empieza el aviso del SENAMHI: lluvias intensas, el mar 10 nov naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00")
+    assert line["tier"] == "inmediata"
+
+
+@pytest.mark.parametrize("row", [_read("senamhi-telegram"), _read("indeci-coen-boletines", **COEN), _read("indeci-coen-boletines", rank=1, **COEN)])
+def test_a_warning_that_starts_lower_says_who_gave_todays_level(row):
+    row = _with_days(row, "1", "2", "3")
+    if row["severity"]["rank"] == 1:  # el boletín del COEN que reúne zonas de distintos niveles
+        row["severity"] = {**row["severity"], "rank": 0, "label": "Varios niveles"}
+    row["detail"]["zones"][2]["levels"] = {"2": ["240101"], "3": ["200101"]}
+    line = B._starting_line(_edition(None, row)["events"][0], NOW)
+    assert "el mar 10 nov naranja en Tumbes; rojo en Piura" in line and line.endswith(f"{BY_MAPS}."), line
+
+
+OFFICIAL = {"aviso-nuevo": "https://x.pe/aviso?a=1&b=2", "enfen-estado": "https://enfen.pe/22", "noaa-estado": "https://noaa.gov/x",
+            "escenario-nuevo": "https://cenepred.pe/e"}
+
+
+def _with_every_change() -> dict:
+    """Una edición en que cambian un aviso, el ENFEN, la NOAA, el escenario del CENEPRED y dos departamentos."""
+    def official(status: str, noaa: str) -> dict:
+        return {"enfen": {"status": status, "number": 22, "documentUrl": OFFICIAL["enfen-estado"]},
+                "noaa": {"status": noaa, "url": OFFICIAL["noaa-estado"]}}
+
+    def scenario(n: int) -> dict:
+        return {"scenario": {"id": n, "from": "2026-11", "until": "2027-01"}, "districts": {"240101": [[0, 1]]}, "url": OFFICIAL["escenario-nuevo"]}
+
+    def feed(*rows: dict) -> dict:
+        return {"groups": [{"id": "alertas", "items": list(rows)}]}
+
+    old = {**_read("senamhi-avisos", "tabla", rank=2, num=9), "id": "viejo", "url": "https://x.pe/viejo",
+           "geo": {"places": [{"code": "20", "level": "departamento"}]}}
+    before = B.build(feed(old), official("Vigilancia", "a"), scenario(1), NOW)
+    before["state"]["deps"]["20"] = 1  # Piura sube por un aviso que ya se había comunicado
+    return B.build(feed(old, {**_read("senamhi-avisos", "tabla", num=542), "url": OFFICIAL["aviso-nuevo"]}),
+                   official("Alerta", "b"), scenario(2), NOW, before)
+
+
+def test_each_change_links_what_the_institution_published():
+    """El correo decía «Nuevo aviso rojo del SENAMHI» y no había forma de abrir ese aviso."""
+    doc = _with_every_change()
+    links = {c["rule"]: c.get("url") for c in doc["changes"]}
+    assert links == {**OFFICIAL, "departamento-sube": "https://x.pe/viejo"}
+    for url in links.values():
+        said = url.replace("&", "&amp;")
+        assert f'<a href="{said}"' in doc["email"]["html"].split("<!--cambios-->")[1].split("<!--/cambios-->")[0]
+        assert url in doc["email"]["text"] and html.escape(f'<a href="{said}">', quote=False) in B.atom_feed(doc, "https://o.pe")
+    assert not [u for u in links.values() if u in doc["whatsapp"]]  # el primer enlace se llevaría la vista previa del mapa
+
+
+def test_a_change_of_a_warning_links_that_warning_and_no_other():
+    evs = [{"key": "a", "url": "https://x.pe/a"}, {"key": "b", "url": "https://x.pe/b"}]
+    assert B._behind({"rule": "aviso-nuevo", "key": "b"}, evs) == evs[1:]
+
+
+def test_a_department_links_the_highest_of_its_warnings_that_has_a_link():
+    top = {**_read("senamhi-avisos", "tabla", num=542), "url": None}
+    same, lower = ({**_read("senamhi-telegram", num=n, rank=r), "id": f"t{n}", "url": f"https://x.pe/{n}"} for n, r in ((7, 3), (8, 2)))
+    assert _rise(top, same) == "https://x.pe/7"
+    assert _rise(top, lower) is None  # el rojo no tiene enlace, y el del naranja no explica que suba a rojo
+
+
+def _rise(*rows: dict) -> Optional[str]:
+    """El enlace de «Tumbes sube…» cuando esos avisos ya se habían comunicado."""
+    before = _edition(None, *rows)
+    before["state"]["deps"]["24"] = 0
+    (c,) = _edition(before, *rows)["changes"]
+    assert c["rule"] == "departamento-sube"
+    return c.get("url")
+
+
+def test_a_department_that_rises_today_does_not_link_the_warning_of_tomorrow():
+    today, soon = ({**_read("senamhi-telegram", num=n, rank=r), "id": f"t{n}", "url": f"https://x.pe/{n}"} for n, r in ((7, 1), (8, 3)))
+    soon["valid"] = {"from": "2026-11-11T05:00:00Z", "until": "2026-11-12T04:59:00Z"}
+    assert _rise(today, soon) == "https://x.pe/7"
+
+
+def test_a_data_query_is_not_a_link_for_a_reader():
+    """Los avisos de ríos y quebradas salen del GeoServer: su dirección abre un JSON, y a veces vacío."""
+    raw = "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&outputFormat=application/json&cql_filter=num_aviso%3D2025"
+    doc = _edition(_edition(None), {**_read("senamhi-hidrologicos"), "url": raw})
+    assert doc["events"][0]["dataUrl"] == raw and "url" not in doc["changes"][0]
+
+
+def test_a_change_without_a_safe_link_goes_without_it():
+    doc = _edition(_edition(None), {**_read("senamhi-avisos", "tabla", num=542), "url": "javascript:alert(1)"})
+    assert "url" not in doc["changes"][0] and "javascript" not in json.dumps(doc)
+    new = {"rule": "escenario-nuevo"}
+    assert B._official_link(new, {**doc, "scenario": {"url": "javascript:alert(1)"}}) == {} == B._official_link({"rule": "otra"}, doc)
+    doc["recent"][0]["changes"][0]["url"] = 'https://x.pe/" onclick="x'  # una edición anterior ya publicada
+    assert "onclick" not in B.atom_feed(doc, "https://o.pe")
+
+
+@pytest.mark.parametrize("words,said", [
+    (["lluvias", "inundaciones"], "lluvias e inundaciones"), (["Lima", "Arequipa", "Ica"], "Lima, Arequipa e Ica"),
+    (["huaicos", "hielo"], "huaicos y hielo"), (["Ica", "Lima"], "Ica y Lima"), (["viento", "Íllimo"], "viento e Íllimo")])
+def test_and_changes_before_the_sound_i(words, said):
+    assert B.join_es(words) == said
 
 
 def test_a_warning_without_a_level_does_not_say_whose_level_it_is():
@@ -1073,3 +1337,13 @@ def test_the_events_csv_keeps_the_address_that_was_read(doc):
     d["events"][0]["dataUrl"] = "https://example.pe/wfs?service=WFS"
     rows = list(csv.DictReader(io.StringIO(B.csv_events(d))))
     assert rows[0]["datos"] == "https://example.pe/wfs?service=WFS" and rows[1]["datos"] == (d["events"][1].get("dataUrl") or "")
+
+
+@pytest.mark.parametrize("first,then", [({"2": ["240101"]}, {"1": ["200101"]}), ({"1": ["240101"]}, {"2": ["200101"]})])
+def test_a_warning_that_starts_gives_no_place_a_level_that_no_map_gives(first, then):
+    """El aviso dice rojo y sus mapas llegan a naranja: «rojo en Tumbes (nivel según los mapas del SENAMHI)» era falso."""
+    row = _read("senamhi-avisos")
+    row["detail"] = {"zones": [{"from": "2026-11-10T05:00:00Z", "until": "2026-11-11T04:59:00Z", "levels": first},
+                               {"from": "2026-11-11T05:00:00Z", "until": "2026-11-12T04:59:00Z", "levels": then}]}
+    line = B._starting_line(_edition(None, row)["events"][0], NOW)
+    assert line.startswith("Empieza el aviso rojo del SENAMHI: lluvias intensas en ") and "(en sus mapas, naranja)" in line, line

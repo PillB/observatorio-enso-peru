@@ -272,6 +272,13 @@ class _Sala:
         clave = f"{anio}-{semana:02d}"
         return [self.b.dato(f"{id_}-se", nombre, "episodios", self._serie(c)[clave], c) for c in ("PE", *departamentos()) if clave in self._serie(c)]
 
+    def avance(self, id_: str, que: str) -> list[dict]:
+        """Lo que va de la semana del corte, que todavía recibe casos. Solo del país, y no se compara."""
+        inicio, fin = fechas_se(self.anio, self.semana)
+        n = self._serie("PE").get(f"{self.anio}-{self.semana:02d}")
+        nombre = f"{que} hasta ahora de la SE {self.semana}, del {inicio:%d/%m} al {fin:%d/%m}: puede subir"
+        return [] if n is None else [self.b.dato(f"{id_}-avance", nombre, "episodios", n)]
+
     def cambio_semanal(self, id_: str, que: str) -> list[dict]:
         antes = previa(*self.cerrada)
         serie = self._serie("PE")
@@ -297,6 +304,7 @@ def _sala_diarreas(ctx: Contexto) -> Lectura:
                       s.anual("diarreas-muertes", "Muertes por diarrea", "personas", de("Defunciones"))[0],
                       *s.anual("diarreas-hospital", "Hospitalizados por diarrea", "personas", de("Hospitalizaciones")),
                       *s.por_departamento("diarreas", "Episodios de diarrea"), *s.de_la_semana("diarreas", "Episodios de diarrea"),
+                      *s.avance("diarreas", "Episodios de diarrea"),
                       *s.cambio_semanal("diarreas", "Diarreas")], dichos)
 
 
@@ -320,6 +328,7 @@ def _de_todos(ctx: Contexto, s: _Sala, corte: tuple, otros: dict) -> list[dict]:
              for semana in set.intersection(*(set(o["serie"]) for o in otros.values()))}
     todas = _Sala(ctx, IRA, ext_salas.IRA, corte, {"series": {ext_salas.PAIS: serie}})
     return [*_neumonias(s, TODAS, _DE_TODAS, pares), *todas.de_la_semana(TODAS, f"Episodios de {_DE_TODAS}"),
+            *todas.avance(TODAS, f"Episodios de {_DE_TODAS}"),
             *todas.cambio_semanal(TODAS, "Neumonía en toda la población")]
 
 
@@ -331,7 +340,8 @@ def _sala_respiratorias(ctx: Contexto) -> Lectura:
     if not _MENORES_DE_5[0] < casos[0] / razon * 10_000 < _MENORES_DE_5[1]:
         raise FuenteCaida("la razón de la sala ya no es la de los menores de 5 años")
     return s.lectura([*s.anual("respiratorias", f"Episodios de {MENORES}", "episodios", casos),
-                      *s.de_la_semana("respiratorias", f"Episodios de {MENORES}"), *s.cambio_semanal("respiratorias", "Infecciones respiratorias"),
+                      *s.de_la_semana("respiratorias", f"Episodios de {MENORES}"), *s.avance("respiratorias", f"Episodios de {MENORES}"),
+                      *s.cambio_semanal("respiratorias", "Infecciones respiratorias"),
                       *s.razones("respiratorias", f"Episodios de {MENORES}"), *_de_todos(ctx, s, corte, datos["otros"]),
                       *(f for clave, que in _NEUMONIAS.items() if clave in datos["otros"]
                         for f in _neumonias(s, clave, que, _pares(datos["otros"][clave], s.anio)))], dichos)
@@ -385,7 +395,7 @@ def leptospirosis(ctx: Contexto) -> Lectura:
     del_anio = [f for c in lugares for f in (
         b.personas(f"leptospirosis-casos:{c}", f"Casos de leptospirosis de {b.periodo}, con los probables", c, suma(leida, "casos", c)),
         b.personas(f"leptospirosis-muertes:{c}", f"Muertes por leptospirosis de {b.periodo}, con las probables", c, suma(leida, "muertes", c)))]
-    filas = [*del_anio, confirmadas(b, leida), *(b.semana(c, casos[c]) for c in lugares),
+    filas = [*del_anio, confirmadas(b, leida), *(b.semana(c, casos[c]) for c in lugares), *b.avance(casos["PE"]),
              b.cambio("PE", casos["PE"], id_="leptospirosis-se-cambio"), *hospital(b, leida, ["PE"])]
     return Lectura(filas, b.hasta, (len(departamentos()), len(leida.tablas["casos"])), b.atrasado, dichos)
 

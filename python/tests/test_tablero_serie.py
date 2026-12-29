@@ -144,3 +144,20 @@ def test_si_la_historia_falla_el_documento_sale_igual_y_lo_dice():
     assert any(i["id"] == "diarreas-se:PE" and i["valor"] for i in doc["indicadores"])
     assert not any("serie" in i for i in doc["indicadores"])
     assert [(e["source"], e["code"]) for e in eventos if "historia" in e["message"]] == [("serie", "tablero-lector-roto")]
+
+
+def test_un_departamento_con_menos_de_5_en_la_ultima_semana_conserva_las_anteriores(filas):
+    """Tumbes, 28 de diciembre: su última semana de leptospirosis no se dice, y antes tuvo 23 casos en dos semanas completas."""
+    tumbes, pais = filas["leptospirosis-se:24"], filas["leptospirosis-se:PE"]
+    assert (tumbes["valor"], tumbes["datosHasta"]) == (None, None)
+    assert {k: tumbes["serie"][k] for k in ("desde", "incompletos")} == {k: pais["serie"][k] for k in ("desde", "incompletos")}
+    assert len(tumbes["serie"]["valores"]) == len(pais["serie"]["valores"])
+    assert _en(tumbes["serie"], "2026-11-29") + _en(tumbes["serie"], "2026-12-06") == 23
+    assert not {1, 2, 3, 4} & set(tumbes["serie"]["valores"])
+
+
+def test_si_tampoco_hay_fecha_del_pais_no_hay_serie():
+    estado = {"series": {"semanas": {"dengue-se:24": {"2026-12-06": 9}}, "dias": {}}}
+    fila = {"id": "dengue-se:24", "datosHasta": None, "estado": "sin_dato", "valor": None}
+    ext_serie.agrega(estado, [fila, {**fila, "id": "dengue-se:PE"}], desde_iso(AHORA))
+    assert "serie" not in fila

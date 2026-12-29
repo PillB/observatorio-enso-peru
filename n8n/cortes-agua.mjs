@@ -103,9 +103,9 @@ const formulario = (pares) => ({ sendBody: true, contentType: 'form-urlencoded',
 const TODOS = ['odBusqueda', 'epsBusqueda', 'sedeBusqueda', 'estadoBusqueda', 'tipoInterrupcionBusqueda'].map((c) => [c, '-1']);
 const PEDIDO = (c) => `={{ $('Comprobar pedido').first().json.${c} }}`;
 const NOTA = `## Cortes de agua de la Sunass
-1. Publicado, corre **cada día a las 7:00 de Lima**: pide dos semanas atrás y dos adelante, por los cortes ya anunciados. Este n8n tiene que estar encendido a esa hora.
+1. Publicado, corre **cada 3 horas, de 7:00 a 22:00 de Lima**: pide dos semanas atrás y dos adelante, por los cortes ya anunciados. Este n8n tiene que estar encendido a esas horas.
    A mano: *Execute workflow* pide lo mismo, y **Formulario** deja elegir las fechas (máximo 31 días), pero viene desactivado: activarlo solo en un n8n que no esté abierto a internet, o con contraseña.
-2. Solo se leen las fichas nuevas o cambiadas.
+2. Solo se leen las fichas nuevas o cambiadas. Las de los últimos días se releen una vez al día.
 3. **Quitar duplicados (Python)** aplica las reglas. Si este n8n no tiene ejecutor de Python, actúa el respaldo en JavaScript y el resumen lo dice.
 4. El CSV y **estado.json** se publican en un mismo commit: van los dos o ninguno. El estado dice cómo terminó cada corrida y qué fichas faltaron.
 5. En **Configuración**, *usar_modelo* decide si el texto de las fichas sin causa clara va al modelo. Viene en «no»: esas causas quedan pendientes y el resto se publica igual.
@@ -121,7 +121,7 @@ const nodos = [
   }, { webhookId: 'f2a6c1de-5b7d-4b7e-9a55-1f3f5a0c7e21', disabled: true }),
   nodo('Ejecutar a mano', base('manualTrigger'), 1, [-620, 120], {}),
   // Sin fechas se piden dos semanas atrás y dos adelante: lo que faltó si el equipo estuvo apagado, y los cortes ya anunciados.
-  nodo('Cada día a las 7', base('scheduleTrigger'), 1.2, [-620, 300], { rule: { interval: [{ field: 'days', daysInterval: 1, triggerAtHour: 7, triggerAtMinute: 0 }] } }),
+  nodo('Cada 3 horas, de 7 a 22', base('scheduleTrigger'), 1.2, [-620, 300], { rule: { interval: [{ field: 'cronExpression', expression: '0 7-22/3 * * *' }] } }),
   nodo('Configuración', base('set'), 3.4, [-400, 0], campos([
     ['desde', "={{ $json.Desde || $now.minus({ days: 14 }).toFormat('yyyy-MM-dd') }}"], ['hasta', "={{ $json.Hasta || $now.plus({ days: 14 }).toFormat('yyyy-MM-dd') }}"],
     ['repo', 'PillB/observatorio-enso-peru'], ['rama', 'data-cortes-agua'], ['archivo', 'cortes_sunass.csv'], ['api', 'https://api.github.com'],
@@ -175,7 +175,7 @@ const nodos = [
 
 // Cada línea: origen, destino y la salida del origen que se usa.
 const CONEXIONES = [
-  ['Formulario', 'Configuración'], ['Ejecutar a mano', 'Configuración'], ['Cada día a las 7', 'Configuración'], ['Configuración', 'Comprobar pedido'], ['Comprobar pedido', 'Leer rama'],
+  ['Formulario', 'Configuración'], ['Ejecutar a mano', 'Configuración'], ['Cada 3 horas, de 7 a 22', 'Configuración'], ['Configuración', 'Comprobar pedido'], ['Comprobar pedido', 'Leer rama'],
   ['Leer rama', 'Leer CSV publicado'], ['Leer CSV publicado', 'Leer estado publicado'], ['Leer estado publicado', 'Buscar en la Sunass'], ['Buscar en la Sunass', 'Elegir fichas'],
   ['Elegir fichas', '¿Hay fichas por leer?'], ['¿Hay fichas por leer?', 'Repartir fichas'], ['¿Hay fichas por leer?', 'Reunir filas', 1],
   ['Repartir fichas', 'De ocho en ocho'], ['De ocho en ocho', 'Juntar fichas'], ['De ocho en ocho', 'Pausa', 1], ['Pausa', 'Bajar ficha'],

@@ -1,5 +1,5 @@
 // Cómo se dice un número y cómo se dice que cambió. Funciones puras, sin HTML.
-import { fmtNumber } from '../lib/format.js';
+import { fmtNumber, NUM_LOCALE } from '../lib/format.js';
 import { DIA, diaLima, MES, ms } from './tiempo.js';
 
 /** La palabra que acompaña siempre al color. */
@@ -9,7 +9,10 @@ const UNO = {
   estaciones: 'estación', distritos: 'distrito', cortes: 'corte', conflictos: 'conflicto', personas: 'persona', casos: 'caso', episodios: 'episodio', notas: 'nota', tramos: 'tramo',
   'tramos afectados': 'tramo afectado', establecimientos: 'establecimiento', servicios: 'servicio', 'centros poblados': 'centro poblado', camas: 'cama', toneladas: 'tonelada',
 };
+/** Un precio va con sus céntimos y la moneda delante: «S/ 4,25», no «4,3 S/». */
+const SOLES = 'S/';
 function conUnidad(v, unidad) {
+  if (unidad === SOLES) return `${SOLES} ${v.toLocaleString(NUM_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   if (!unidad || unidad === 'nivel') return fmtNumber(v, 1);
   return `${fmtNumber(v, 1)} ${unidad === 'm3/s' ? 'm³/s' : (v === 1 && UNO[unidad]) || unidad}`;
 }
@@ -53,7 +56,7 @@ export function cambio(i, ahora) {
   if (!i.anterior || i.valor === null || i.unidad === 'nivel' || esCambio(i)) return '';
   const d = i.valor - i.anterior.valor, antes = antesDe(i, ahora);
   if (!antes) return '';
-  return d === 0 ? `igual que ${antes}` : `${d > 0 ? '▲' : '▼'} ${fmtNumber(Math.abs(d), 1)} desde ${antes}`;
+  return d === 0 ? `igual que ${antes}` : `${d > 0 ? '▲' : '▼'} ${i.unidad === SOLES ? conUnidad(Math.abs(d), SOLES) : fmtNumber(Math.abs(d), 1)} desde ${antes}`;
 }
 
 /** Cuánto cambió un número grande: hacia dónde va, si eso es peor y con qué se compara. ``null`` sin una lectura anterior distinta:

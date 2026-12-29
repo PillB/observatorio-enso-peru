@@ -12,4 +12,4 @@ enabled = true
 
 # Para apagarlo sin desinstalarlo: "no". El token va aparte, como secreto: `npx wrangler secret put GITHUB_TOKEN`.
 [vars]
-ACTIVO = "no"
+ACTIVO = "si"
