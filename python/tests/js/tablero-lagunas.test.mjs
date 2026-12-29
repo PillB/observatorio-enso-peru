@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { leeCapas } from '../../../public/assets/js/tablero/capas.js';
-import { afuera, alertasRojas, sinRojos } from '../../../public/assets/js/tablero/modelo1.js';
+import { afuera, alertasRojas, sinRojos, titular } from '../../../public/assets/js/tablero/modelo1.js';
 import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
 import { cincoTemas } from '../../../public/assets/js/tablero/temas.js';
 
@@ -63,4 +63,18 @@ test('en el mapa, un departamento sin laguna vigilada queda sin dato; con dos, l
   const { deptos } = leeCapas(filas(LAZO, GANG, ...VERDES)).lagunas;
   assert.deepEqual([...deptos.keys()].sort(), ['02', '08', '10', '12']);
   assert.deepEqual([deptos.get('12').rango, deptos.get('10')], [2, { rango: 1, dice: 'Gangrajanca, amarillo; Carhuacocha, verde' }]);
+});
+
+test('en el mapa, un verde al que le falta otra laguna del departamento queda sin dato; un color alto, no', () => {
+  const muda = { ...GANG, estado: 'atrasado', motivo: 'sin medir' }, seca = { ...VERDES[2], estado: 'sin_dato', valor: null, nivel: null };
+  const capa = (...l) => leeCapas(filas(...l)).lagunas;
+  assert.equal(capa(LAZO, muda, ...VERDES).deptos.has('10'), false);
+  assert.match(capa(LAZO, muda, ...VERDES).nota, /Hoy falta Gangrajanca \(Huánuco\)\.$/);
+  assert.deepEqual(capa(LAZO, GANG, ...VERDES.slice(0, 2), seca).deptos.get('10'), { rango: 1, dice: 'Gangrajanca, amarillo; Carhuacocha, sin dato' });
+});
+
+test('una laguna en rojo llega al titular, y también si dejó de medir', () => {
+  const roja = { ...LAZO, valor: 3, nivel: { ...LAZO.nivel, rango: 3, original: 'rojo' } };
+  assert.equal(titular(filas(roja, GANG, ...VERDES)), 'Rojo en Lazohuntay (Junín) por lagunas glaciares');
+  assert.match(titular(filas({ ...roja, estado: 'atrasado', motivo: 'sin medir' }, GANG, ...VERDES)), /^Sin dato nuevo de lagunas glaciares: estaba en rojo en Lazohuntay/);
 });

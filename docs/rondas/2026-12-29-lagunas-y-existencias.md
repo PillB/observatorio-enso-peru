@@ -12,6 +12,7 @@ Encargo del equipo: que el Tablero muestre la laguna que está en naranja y dón
 | R5 | `ext_lagunas.py`, fila y capa propias; `tablero_existencias.py`, dos capas y dos tablas en Medicinas | `test_tablero_lagunas.py`, `tablero-lagunas.test.mjs`, `test_tablero_existencias.py`, `tablero-existencias.test.mjs` |
 | R6 | Lista vacía, color desconocido, estación que falta, inactiva, nueva o sin medir | `test_si_la_lista_cambio_no_se_publica_nada` y las demás de ese archivo |
 | R7 | Un documento anterior, sin lagunas, no dice que falten | `seEspera`, en `tablero-reciente.test.mjs` |
+| R9 | La revisión automática y otra del equipo dejaron hallazgos ciertos: una laguna en rojo no llegaba al titular; el mapa daba verde a un departamento con una laguna sin leer; un verde cuya medición no se leyó quedaba al día; un color nuevo en una borraba las cinco; eran 502 los establecimientos sin provincia | `tablero-lagunas.test.mjs`, `test_un_verde_que_no_se_pudo_leer_no_queda_en_verde`, `test_un_color_desconocido_en_una_no_borra_las_demas` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
 ## Decision red team

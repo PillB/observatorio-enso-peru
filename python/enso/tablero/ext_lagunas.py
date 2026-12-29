@@ -25,6 +25,7 @@ MAX_HORAS_MEDIDA = 3
 NOMBRE = "Semáforo de la laguna"
 ESCALA = "INAIGEM, semáforo de lagunas glaciares"
 SIN_COLOR = "El INAIGEM le pone un color que el Tablero no conoce"
+SIN_COMPROBAR = "No se pudo leer su nivel: su verde no está comprobado"
 SIN_LEER = "no se pudo leer su nivel"
 COLORES = {"verde": 0, "amarillo": 1, "naranja": 2, "rojo": 3}
 
@@ -79,13 +80,15 @@ def _nivel(color: str, dice: str) -> dict:
 
 
 def _fila(ctx: Contexto, e: dict) -> dict:
-    """El semáforo vale aunque no se pueda leer el nivel, y lo dice. Con una medición vieja, no: es de cuando se midió."""
+    """Un color alto vale aunque no se pueda leer el nivel, y lo dice; un verde, no. Con una medición vieja, tampoco: es de cuando se midió."""
     codigo, color = e["codigo"], e["semaforo"]
     clave = f"laguna-{LAGUNAS[codigo].nombre.lower()}.json"
     try:
         medida, dice = _medida(ctx.pedir(clave, f"{API}/{int(numero(campo(e, 'id'), 'estación'))}/map-state"), clave, ctx.ahora), "sin nivel publicado"
     except FuenteCaida:
         medida, dice = None, SIN_LEER
+    if dice == SIN_LEER and color == "verde":
+        return _falta(codigo, SIN_COMPROBAR)
     hasta, dice = medida or (ctx.ahora, dice)
     tarde = "La estación no manda una medición nueva hace más de 3 horas" if horas(ctx.ahora, hasta) > MAX_HORAS_MEDIDA else None
     return indicador(f"laguna:{codigo}", "rios", NOMBRE, "nivel", INAIGEM, _donde(codigo), COLORES[color], hasta, nivel_=_nivel(color, dice), atrasado=tarde)
@@ -111,7 +114,7 @@ def _una(ctx: Contexto, codigo: str, e: Optional[dict]) -> dict:
 
 
 def _avisos(filas: list[dict], nuevas: list[str]) -> list[tuple[str, str]]:
-    mudas = [f["ambito"]["nombre"] for f in filas if f["motivo"] == SIN_COLOR or f["nivel"] and f["nivel"]["texto"].endswith(SIN_LEER)]
+    mudas = [f["ambito"]["nombre"] for f in filas if f["motivo"] in (SIN_COLOR, SIN_COMPROBAR) or f["nivel"] and f["nivel"]["texto"].endswith(SIN_LEER)]
     avisos = [("tablero-fila-ilegible", f"color o nivel de las lagunas: {len(mudas)} sin leer; la primera: {mudas[0]}")] if mudas else []
     return avisos + ([("tablero-laguna-nueva", f"el INAIGEM vigila {len(nuevas)} que el Tablero no muestra; la primera: {nuevas[0][:40]}")] if nuevas else [])
 

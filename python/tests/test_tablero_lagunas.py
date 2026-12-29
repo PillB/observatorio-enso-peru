@@ -83,6 +83,14 @@ def test_sin_su_nivel_queda_el_semaforo_y_lo_dice():
     assert [c for c, _ in lectura.avisos] == ["tablero-fila-ilegible"]
 
 
+def test_un_verde_que_no_se_pudo_leer_no_queda_en_verde():
+    """La estación pudo quedar muda hace días: sin su medición no se sabe."""
+    lectura = lee(laguna_upiscocha=FuenteCaida("no respondió"))
+    fila = filas(lectura)["Upiscocha (Cusco)"]
+    assert (fila["estado"], fila["valor"], lectura.censo) == ("sin_dato", None, (5, 4))
+    assert [c for c, _ in lectura.avisos] == ["tablero-fila-ilegible"]
+
+
 @pytest.mark.parametrize("nivel, dice", [(4646.0, ", justo en su umbral crítico"), (4645.99, ", a 1 cm de su umbral crítico"), (4647.5, ", 1,50 m sobre su umbral crítico")])
 def test_cuanto_falta_para_el_umbral(nivel, dice):
     fila = filas(lee(laguna_lazohuntay=lambda d: {**d, "value": nivel}))["Lazohuntay (Junín)"]

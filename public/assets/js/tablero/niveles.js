@@ -31,7 +31,7 @@ export const SENTIDO = {
   victimas: { titulo: 'Fallecidos', quien: 'COEN, INDECI', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: están en los reportes de emergencia del COEN. Es un mínimo: puede haber más sin reportar todavía.', probable: MEDIDO },
   lagunas: {
     titulo: 'Lagunas glaciares', quien: 'INAIGEM', certeza: 'ocurre',
-    que: ['El INAIGEM la tiene en verde. Dos de las cinco lagunas no publican su nivel: ese verde no tiene una medición a la vista.', 'El nivel del agua subió más de lo normal. No es un desborde.', 'El nivel del agua es crítico: podría desbordarse.', 'El desborde es inminente y podría causar un aluvión.'],
+    que: ['El INAIGEM la tiene en verde. Si la laguna no publica su nivel, ese verde no tiene una medición a la vista; la fila dice cuántas son.', 'El nivel del agua subió más de lo normal. No es un desborde.', 'El nivel del agua es crítico: podría desbordarse.', 'El desborde es inminente y podría causar un aluvión.'],
     pasa: 'El nivel del agua, sí: lo mide una estación. No confirma un desborde.', probable: 'No se publica. Rige la alerta oficial del INAIGEM y del INDECI: el Tablero se actualiza cada hora y no sirve de alerta temprana.',
   },
   agua: {

@@ -61,14 +61,17 @@ function quebradas(lista) {
     finos: new Map(distritos.map((i) => [i.ambito.codigo, delAviso(i)])), corte: 'distrito', de: suyos };
 }
 
-/** El INAIGEM vigila cinco lagunas: un departamento sin ninguna no está «sin peligro», no se sabe. */
+const LAGUNA = (i) => i.ambito.nombre.replace(/ \(.*$/, ''), COLOR_LAGUNA = (i) => (!vivo(i) ? 'sin dato' : i.rango ? PALABRA[i.rango].toLowerCase() : 'verde');
+/** El INAIGEM vigila cinco lagunas: un departamento sin ninguna no está «sin peligro», no se sabe. Tampoco va en verde uno al que le falta la
+ * lectura de una de las suyas: pudo estar en rojo. Lo alto que sí se leyó pinta igual. */
 function lagunas(lista) {
-  const suyas = lista.filter((i) => i.familia === 'laguna' && vivo(i)).sort((a, b) => b.rango - a.rango), deptos = new Map();
-  for (const i of suyas) {
-    const c = deptoDe(i.ambito), antes = deptos.get(c), dice = `${i.ambito.nombre.replace(/ \(.*$/, '')}, ${i.rango ? PALABRA[i.rango].toLowerCase() : 'verde'}`;
-    deptos.set(c, antes ? { ...antes, dice: `${antes.dice}; ${dice}` } : { rango: i.rango, dice });
+  const todas = lista.filter((i) => i.familia === 'laguna'), vivas = todas.filter(vivo), faltan = todas.filter((i) => !vivo(i)), deptos = new Map();
+  for (const c of new Set(vivas.map((i) => deptoDe(i.ambito)))) {
+    const suyas = todas.filter((i) => deptoDe(i.ambito) === c).sort((a, b) => vivo(b) - vivo(a) || b.rango - a.rango);
+    if (suyas[0].rango || suyas.every(vivo)) deptos.set(c, { rango: suyas[0].rango, dice: suyas.map((i) => `${LAGUNA(i)}, ${COLOR_LAGUNA(i)}`).join('; ') });
   }
-  return { deptos, finos: new Map(), corte: 'departamento', de: suyas, nota: 'Solo hay estación en cinco lagunas: donde no hay color, no se sabe.' };
+  const nota = 'Solo hay estación en cinco lagunas: donde no hay color, no se sabe.';
+  return { deptos, finos: new Map(), corte: 'departamento', de: vivas, nota: faltan.length ? `${nota} Hoy falta ${faltan.map((i) => i.ambito.nombre).join(', ')}.` : nota };
 }
 
 /** Un departamento del que no llegó ningún hecho suelto. El reporte de vías cuenta ahí las que llevan más de una semana con el paso
