@@ -285,6 +285,11 @@ midió con todos los que eligió entre el 18 y el 24:
 Son 44 y no 100 porque no hubo más. No se midió cuántos titulares válidos deja fuera. Si solo contaran las notas que dicen
 que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dice «carreteras afectadas» y no «vías bloqueadas».
 
+## Un reporte de vías con otro ya vencido
+
+El MTC publica dos reportes al día. Si el siguiente debía estar hace más de tres horas, `mtc-vias` y `mtc-tramos` pasan a «Atrasado» en su ficha y dicen desde cuándo
+falta. Sus cifras siguen a la vista hasta las 36 horas: una vía cerrada no se abre porque falte un reporte (T313).
+
 ## Lo dicho por autoridades
 
 El 27 de diciembre de 2026 un ministro habló de 47 huaicos entre Atico y Ocoña. Ningún reporte oficial de los que se leen cuenta huaicos y el tablero

@@ -154,6 +154,15 @@ def explica(fuente: Fuente, lectura: Lectura, ahora: datetime) -> Optional[Atras
                   max(MARGEN_MINIMO, ritmo.cada / 4))
 
 
+def sin_el_siguiente(fuente: Fuente, lectura: Lectura, ahora: datetime) -> Optional[str]:
+    """Las vías cambian de un turno a otro: si ya debía haber otro reporte, la fuente no está «Al día», aunque el suyo todavía valga. El
+    28 de diciembre de 2026 a las 9 de la noche decía «Al día» sobre el del 27, sin los cierres nuevos."""
+    if fuente.id not in ("mtc-vias", "mtc-tramos") or not lectura.datos_hasta:
+        return None
+    debia = _mtc(lectura.datos_hasta)
+    return f"Ya debía haber otro reporte desde el {_dia(debia, con_hora=True)}" if horas(ahora, debia) >= MARGEN_MINIMO else None
+
+
 # --- A quién se avisa ----------------------------------------------------------------------------------------------------
 
 def _problema(ficha: dict, atraso: Optional[Atraso]) -> Optional[Atraso]:
