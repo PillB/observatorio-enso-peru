@@ -1,15 +1,15 @@
 {
   "formato": "cortes-agua-estado/1",
-  "corrida": "2026-12-29T04:18:29.841Z",
-  "csv_cambio": false,
-  "resultado": "sin_novedades",
-  "fichas_pedidas": 6,
-  "rango": "2026-12-14 a 2027-01-11",
-  "en_registro": 695,
-  "fichas_leidas": 6,
+  "corrida": "2026-12-29T15:50:41.493Z",
+  "csv_cambio": true,
+  "resultado": "completo",
+  "fichas_pedidas": 152,
+  "rango": "2026-12-15 a 2027-01-12",
+  "en_registro": 660,
+  "fichas_leidas": 152,
   "filas_antes": 1243,
-  "nuevas": 0,
-  "filas_total": 1243,
+  "nuevas": 14,
+  "filas_total": 1256,
   "mismo_corte": [
     {
       "sale": "079661",
@@ -18,32 +18,30 @@
     {
       "sale": "079546",
       "queda": "079547"
-    },
-    {
-      "sale": "078798",
-      "queda": "078800"
     }
   ],
-  "anulados": [],
+  "anulados": [
+    "079212"
+  ],
   "sin_ficha": [],
   "por_releer": [],
-  "revision": "2026-12-28",
+  "revision": "2026-12-29",
   "causas_pendientes": 0,
   "alertas": {
-    "rojo": 501,
-    "naranja": 219,
-    "amarillo": 222,
-    "verde": 297,
+    "rojo": 504,
+    "naranja": 222,
+    "amarillo": 224,
+    "verde": 302,
     "sin dato": 4
   },
   "modelo": {
-    "consultas": 0,
+    "consultas": 1,
     "fallidas": 0
   },
   "agente": {
     "consultas": 0,
     "fallidas": 0
   },
-  "resueltas_por_agente": 22,
+  "resueltas_por_agente": 21,
   "reglas": "respaldo en JavaScript"
 }
