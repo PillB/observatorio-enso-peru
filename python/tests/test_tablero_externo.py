@@ -81,6 +81,7 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
         *["tablero-fuente-caida"] * 5,  # las cuatro salas del CDC y las camas se leen desde el 28: aquí, sus boletines
         "tablero-primera-lectura",
         "tablero-fuente-caida",  # los reportes del COEN tienen sus propias respuestas archivadas
+        *["tablero-fuente-caida"] * 3,  # la ayuda en alimentos y el satélite, también
         "tablero-fuente-caida",  # las lagunas tienen sus propias respuestas archivadas, del 29
         "tablero-recortado"]
 

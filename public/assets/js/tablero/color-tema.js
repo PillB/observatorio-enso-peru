@@ -11,14 +11,15 @@ const conColor = (x) => Object.hasOwn(RANGO, x.semaforo?.color ?? '');
 const banderaDe = (f, numeros) => (f.propio ? numeros.find((x) => x.de === f.id && !x.elegido && conColor(x)) : null);
 /** Cómo se nombra una fila en el botón de su tema. */
 const CORTO = { quebradas: 'avisos', lagunas: 'lagunas', lluvia: 'lluvia', rios: 'ríos', impacto: 'daños', combustible: 'energía' };
-const quienDe = (f) => (f.propio ? 'Color: criterio del Tablero, no aviso oficial' : f.modelo ? 'Color: un modelo, no un aviso oficial' : `Lo pone ${f.de?.institucion || f.peores?.[0]?.institucion || 'la institución que lo informa'}`);
-const deFila = (f, { titulo, id } = f) => ({ id, titulo, corto: CORTO[id] || titulo.toLowerCase(), rango: rangoDe(f), oficial: !f.propio, motivo: '', dice: f.texto, corte: '', hora: f.hora, quien: quienDe(f) });
+const quienDe = (f) => (f.propio ? '' : f.modelo ? 'Color: un modelo, no un aviso oficial' : `Lo pone ${f.de?.institucion || f.peores?.[0]?.institucion || 'la institución que lo informa'}`);
+const deFila = (f, { titulo, id } = f) => ({ id, titulo, corto: CORTO[id] || titulo.toLowerCase(), rango: rangoDe(f), oficial: !f.propio, motivo: '', dice: f.texto, corte: '', hora: f.hora, quien: quienDe(f), regla: f.propio ? 'criterio del Tablero' : '' });
 
 const SIN_LEER = ['sin_dato', 'atrasado'];
-/** Lo que aporta una fila: su nivel; el de su institución, si una bandera ya cuenta la regla propia; o que le falta el dato. */
+/** Lo que aporta una fila: su nivel y, si es una regla propia, también el que puso la institución, porque a la regla se le puede quitar peso y a la institución no;
+ * solo el de la institución, si una bandera ya cuenta la regla propia; o que le falta el dato. */
 function deLaFila(f, numeros) {
-  const queda = banderaDe(f, numeros) ? f.oficial : f;
-  if (queda && rangoDe(queda)) return [deFila(queda, f)];
+  const son = [!banderaDe(f, numeros) && f, f.propio && f.oficial].filter((x) => x && rangoDe(x));
+  if (son.length) return son.map((x) => deFila(x, f));
   return SIN_LEER.includes(f.chip) && (!['impacto', 'luz', 'lagunas'].includes(f.id) || f.lista.length > 0) ? [{ ...deFila(f), rango: null, motivo: 'dato' }] : [];
 }
 /** Una regla propia más alta que la bandera: hay un lugar en rojo aunque el país no lo esté, y se dice. */
@@ -28,7 +29,7 @@ const deNumero = (filas, numeros, corto) => (x) => {
   const base = { id: x.id, titulo: x.que, corto: corto(x), rango: null, oficial: false, motivo: 'dato', rumbo: null, cambio: x.cambio || null, dice: '', corte: '', hora: x.hora, turno: Boolean(x.turno), quien: '' };
   if (!conColor(x)) return { ...base, motivo: x.sinColor === 'corte' ? 'corte' : 'dato' };
   const s = x.semaforo, rango = RANGO[s.color], suya = filas.find((f) => banderaDe(f, numeros) === x);
-  return { ...base, rango, parcial: Boolean(s.parcial), motivo: '', rumbo: s.rumbo || null, dice: `${s.dice}${suya && rangoDe(suya) > rango ? enAlgunLugar(suya) : ''}`, corte: s.corte, quien: `Lo informa ${x.quien || 'su fuente'}. Color: ${s.propuesta ? 'propuesta' : 'criterio'} del equipo, no aviso oficial` };
+  return { ...base, rango, parcial: Boolean(s.parcial), motivo: '', rumbo: s.rumbo || null, dice: `${s.dice}${suya && rangoDe(suya) > rango ? enAlgunLugar(suya) : ''}`, corte: s.corte, quien: `Lo informa ${x.quien || 'su fuente'}`, regla: `${s.propuesta ? 'propuesta' : 'criterio'} del equipo` };
 };
 /** Su institución ya le puso un nivel, aunque sea «sin aviso»: que además le falte la bandera no deja un hueco. */
 const conNivel = (x, filas) => x.hay && !x.viejo && filas.some((f) => f.id === x.de && !f.propio && /^r\d$/.test(f.chip));
@@ -40,4 +41,5 @@ export function componentesDe(t, corto = (x) => x.que) {
   const numeros = [...t.numeros, ...t.despues];
   return [...t.filas.flatMap((f) => deLaFila(f, numeros)), ...numeros.filter(opina(t.filas)).map(deNumero(t.filas, numeros, corto))];
 }
-export const colorDe = (t, corto) => nivelTema(componentesDe(t, corto), t.nivel);
+/** ``como``: el método y los pesos de la persona, si eligió otros. */
+export const colorDe = (t, corto, como) => nivelTema(componentesDe(t, corto), t.nivel, como);

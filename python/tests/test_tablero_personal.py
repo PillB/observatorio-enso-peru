@@ -38,7 +38,7 @@ expect = pytest.importorskip("playwright.sync_api").expect
 
 CLAVE = "enso-tablero-preferencias-v1"
 WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
-BASE = {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "diseno": "temas", "numeros": {}, "formulas": []}
+BASE = {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "diseno": "temas", "numeros": {}, "formulas": [], "niveles": {}, "anchos": {}, "marcas": False}
 #: Las secciones de la página por su lugar en la pantalla: arriba antes que abajo, izquierda antes que derecha.
 A_LA_VISTA = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) [data-seccion]')].map((e) => ({ id: e.dataset.seccion, r: e.getBoundingClientRect() }))
   .sort((a, b) => Math.abs(a.r.top - b.r.top) > 4 ? a.r.top - b.r.top : a.r.left - b.r.left).map((x) => x.id)"""
@@ -459,7 +459,7 @@ def test_en_la_ventana_el_motivo_no_tapa_ni_el_nombre_ni_la_casilla(abre, ancho,
     _con_enfermedades(api, 1)
     _pon(page, _vista(ocultos={"tarjetas": {"enfermedades": 0, "inundacion": 0, "huaicos": 0, "servicios": 0}}))
     ventana = _abre_ventana(page)
-    expect(ventana.locator("li", has_text="Enfermedades").first).to_contain_text("se ve igual: empeoró desde que lo quitó")
+    expect(ventana.locator(".tb-orden li", has_text="Enfermedades").first).to_contain_text("se ve igual: empeoró desde que lo quitó")
     tapados = page.evaluate("""() => [...document.querySelectorAll('#personalizar label.tb-ver')].filter((l) => {
       l.scrollIntoView({ block: 'center' });
       const caja = l.querySelector('input').getBoundingClientRect(), nombre = l.querySelector('span').getBoundingClientRect();

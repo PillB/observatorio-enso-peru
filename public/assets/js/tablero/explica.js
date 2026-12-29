@@ -69,30 +69,32 @@ export function explicador({ doc = document, reloj = globalThis, propias = {} } 
     el.setAttribute('aria-describedby', 'explica');
   }
   /** La luz del equipo va dentro del botón que lleva al mapa: tocarla la explica y no toca el mapa; con el teclado, la explica el foco del botón. La luz
-   * se ve de 12 px y se toca en 24. */
-  const LUZ = '[data-explica^="semaforo:"]', luzDe = (el) => el.querySelector?.(LUZ);
+   * se ve de 12 px y se toca en 24. Si la persona no pidió verla, el número entero explica su color. */
+  const LUZ = '[data-explica^="semaforo:"]', luzDe = (el) => { const luz = el.querySelector?.(LUZ); return luz?.querySelector('svg')?.getClientRects().length ? luz : null; };
   function tocaLuz(ev) {
     const luz = ev.detail && ev.target.closest?.('button') && luzDe(ev.target.closest('button')); // sin ``detail`` es Enter: ese sí elige el número
     if (!luz) return null;
     const { left, width, top, height } = luz.getBoundingClientRect();
     return Math.max(Math.abs(left + width / 2 - ev.clientX), Math.abs(top + height / 2 - ev.clientY)) <= TOQUE ? luz : null;
   }
-  const suyo = (ev) => ev.target.closest?.('[data-explica]');
+  /** La «i» va dentro de lo que se explica, pero abre su lista: con la explicación puesta tapaba las «i» de abajo. */
+  const suyo = (ev) => { const el = ev.target.closest?.('[data-explica]'); return el?.contains(ev.target.closest('.tb-i')) && !el.matches('.tb-i') ? null : el; };
   const sigue = (ev) => { const el = suyo(ev); if (el) abre(el); else if (globo.contains(ev.target)) reloj.clearTimeout(espera); };
   /** Se espera un poco antes de cerrar: así se llega con el puntero a la explicación. */
   const deja = () => { if (!de) return; reloj.clearTimeout(espera); espera = reloj.setTimeout(cierra, CIERRA); };
 
   doc.addEventListener('pointerover', (ev) => { if (ev.pointerType !== 'touch') { if (suyo(ev) || globo.contains(ev.target)) sigue(ev); else deja(); } });
   doc.addEventListener('focusin', (ev) => { 
-    if (suyo(ev)?.matches('button')) return sigue(ev);
-    const su = ev.target.matches?.('button:focus-visible') && luzDe(ev.target);
+    const el = suyo(ev), abreOtra = Boolean(el?.dataset.lista);
+    if (el?.matches('button') && !abreOtra) return sigue(ev);
+    const su = ev.target.matches?.('button:focus-visible') && (luzDe(ev.target) || el);
     if (!su) return cierra();
     abre(su);
     ev.target.setAttribute('aria-describedby', 'explica');
   });
   doc.addEventListener('focusout', (ev) => { if (ev.target.getAttribute?.('aria-describedby') === 'explica') ev.target.removeAttribute('aria-describedby'); });
   doc.addEventListener('click', (ev) => { const el = tocaLuz(ev); if (el) { ev.preventDefault(); ev.stopPropagation(); abre(el); } }, true);
-  doc.addEventListener('click', (ev) => { const el = suyo(ev); if (el?.matches('button')) abre(el); else if (!globo.contains(ev.target)) cierra(); });
+  doc.addEventListener('click', (ev) => { const el = suyo(ev); if (el?.matches('button:not([data-lista])')) abre(el); else if (el?.dataset.lista) cierra(); else if (!globo.contains(ev.target)) cierra(); });
   doc.addEventListener('scroll', alCorrer, true);
   doc.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && de) { ev.preventDefault(); ev.stopPropagation(); cierra(); } }, true);
   return { cierra };

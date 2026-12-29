@@ -47,6 +47,8 @@ Con DejaVu, más ancha, y la letra al doble en un teléfono, el Boletín medía 
 
 Revisión independiente de este cambio: APPROVE WITH CHANGES. Lo tocado después de soltar el desplazamiento todavía se pisaba (medio) y dos casos no tenían prueba (bajo). Fixed: `test_lo_que_se_toca_despues_de_soltar_la_pagina_tampoco_se_pisa` y `test_una_seccion_que_la_persona_plego_y_una_opcion_que_cambio_se_quedan_asi`. Estos cambios no pasaron por una segunda revisión.
 
+Hallazgo de la revisión automática de la 416: una vista que se dejaba antes de terminar de cargar seguía anotando toques. Fixed: `render()` la descarta, `test_una_vista_que_se_deja_antes_de_cargar_no_se_queda_escuchando` (falla sin el cambio).
+
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |

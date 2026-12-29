@@ -1,0 +1,381 @@
+"""Cambiar el ancho de las secciones de «Cómo amaneció»: el borde, las vistas listas y que nada se corte. Las cuentas, en ``tablero-anchos.test.mjs``."""
+
+from __future__ import annotations
+
+import copy
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+from test_geo_console import _need_node
+from test_tablero_pantallas import abre, sitio  # noqa: F401
+from test_tablero_personal import _abre_ventana, _guardada, _pon, _vista, dia_real  # noqa: F401
+from test_tablero_vivo import _en_sala
+
+expect = pytest.importorskip("playwright.sync_api").expect
+ANCHOS = "() => Object.fromEntries([...document.querySelectorAll('.tb-p1 .tb-panel')].map((e) => [e.dataset.seccion, e.getBoundingClientRect().width]))"
+#: Texto que se sale de su sección, sin contar lo que se esconde a propósito para el lector de pantalla ni lo que se alcanza corriendo su tabla de lado.
+SALIDOS = """() => [...document.querySelectorAll('.tb-p1 .tb-panel')].flatMap((p) => { const r = p.getBoundingClientRect();
+  return [...p.querySelectorAll('*')].filter((e) => !e.closest('.visually-hidden, svg') && ![...function* () { for (let c = e.parentElement; c && c !== p; c = c.parentElement) yield c; }()].some((c) => ['auto', 'scroll'].includes(getComputedStyle(c).overflowX) && c.getBoundingClientRect().right <= r.right + 1) && e.getClientRects().length && (e.getBoundingClientRect().right > r.right + 1 || e.getBoundingClientRect().left < r.left - 9)).map((e) => `${p.dataset.seccion}: ${e.className || e.tagName}`); })"""
+
+
+def test_la_logica_con_node():
+    archivo = Path(__file__).parent / "js" / "tablero-anchos.test.mjs"
+    r = subprocess.run([_need_node(), "--test", str(archivo)], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
+    assert "# fail 0" in r.stdout and "# skipped 0" in r.stdout
+
+
+def _arrastra(page, cual: str, dx: int, suelta: bool = True):
+    c = page.locator(f"[data-borde='{cual}']").bounding_box()
+    x, y = c["x"] + c["width"] / 2, c["y"] + c["height"] / 2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + dx, y, steps=6)
+    if suelta:
+        page.mouse.up()
+
+
+@pytest.mark.browser
+def test_arrastrar_el_borde_da_ancho_a_una_y_se_lo_quita_a_su_vecina_y_queda_al_recargar(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    antes = page.evaluate(ANCHOS)
+    _arrastra(page, "afuera:mapa", 60)
+    luego = page.evaluate(ANCHOS)
+    assert 40 < luego["afuera"] - antes["afuera"] < 80 and luego["mapa"] < antes["mapa"] - 40
+    assert abs(luego["adentro"] - antes["adentro"]) < 15
+    page.reload()
+    expect(page.locator("[data-borde='afuera:mapa']")).to_be_visible()
+    assert page.evaluate(ANCHOS) == pytest.approx(luego, abs=1)
+    page.locator("[data-borde='afuera:mapa']").dblclick()
+    assert page.evaluate(ANCHOS) == pytest.approx(antes, abs=1), "doble clic, el normal"
+
+
+@pytest.mark.browser
+def test_escape_deja_el_ancho_como_estaba_y_no_guarda(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    antes = page.evaluate(ANCHOS)
+    _arrastra(page, "afuera:mapa", 60, suelta=False)
+    assert page.evaluate(ANCHOS)["afuera"] > antes["afuera"] + 30
+    page.keyboard.press("Escape")
+    page.mouse.up()
+    assert page.evaluate(ANCHOS) == pytest.approx(antes, abs=1)
+    assert page.evaluate("() => localStorage.getItem('enso-tablero-preferencias-v1')") is None
+
+
+@pytest.mark.browser
+def test_con_el_teclado_cada_flecha_mueve_lo_mismo_no_se_pierde_el_foco_y_enter_pliega(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    borde = page.locator("[data-borde='mapa:adentro']")
+    borde.focus()
+    valores = []
+    for tecla in ("ArrowLeft", "ArrowLeft", "ArrowRight", "ArrowRight"):
+        page.keyboard.press(tecla)
+        valores.append(int(borde.get_attribute("aria-valuenow")))
+        expect(borde).to_be_focused()
+    assert valores[0] - valores[1] == 2 and valores[2] == valores[0] and valores[3] - valores[2] == 2, valores
+    page.keyboard.press("Enter")
+    expect(page.locator("[data-pliega='mapa']")).to_have_attribute("aria-expanded", "false")
+    expect(page.locator("[data-pliega='mapa']")).to_be_focused()
+
+
+@pytest.mark.browser
+def test_sin_arrastrar_se_llega_a_lo_mismo_y_una_vista_lista_da_casi_todo_el_ancho(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    ventana = _abre_ventana(page)
+    antes = page.evaluate(ANCHOS)
+    ventana.locator("[data-ensancha='afuera:5']").click()
+    assert page.evaluate(ANCHOS)["afuera"] > antes["afuera"] + 30
+    for reparto, sola in (("externo", "afuera"), ("mapa", "mapa"), ("interno", "adentro")):
+        ventana.locator(f"[data-reparto='{reparto}']").check()
+        assert page.evaluate(ANCHOS)[sola] > 1366 * 0.88
+    expect(ventana.locator("[data-casilla='plegadas:adentro']")).to_be_disabled()
+    ventana.locator("[data-siempre]").click()
+    assert page.evaluate(ANCHOS) == pytest.approx(antes, abs=1)
+
+
+@pytest.mark.browser
+def test_plegada_frente_externo_sigue_diciendo_su_peor_color(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    for plegadas in (["afuera"], ["afuera", "adentro"]):
+        _pon(page, _vista(plegadas=plegadas))
+        expect(page.locator("[data-seccion='afuera'] .tb-peor")).to_be_visible()
+        expect(page.locator("[data-seccion='afuera'] .tb-peor")).to_contain_text("Rojo")
+        expect(page.locator("[data-seccion='afuera'] .tb-peor")).to_contain_text("2 temas")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080), (1100, 768)])
+def test_con_ningun_ancho_se_corta_ni_se_sale_un_texto(abre, dia_real, ancho, alto):  # noqa: F811
+    page, _ = abre(dia_real, ancho=ancho, alto=alto)
+    casos = [{"anchos": {"afuera": a, "mapa": m, "adentro": d}} for a, m, d in ((57, 28, 15), (34, 51, 15), (34, 28, 38), (46, 34, 20), (5, 5, 100))] + [{"diseno": d, "anchos": {"afuera": 34, "mapa": 28, "adentro": 38}} for d in ("tira", "matriz")] + [{"anchos": {"afuera": 34, "adentro": 66}}]
+    casos += [{"plegadas": p} for p in (["afuera"], ["adentro"], ["mapa"], ["afuera", "mapa"], ["mapa", "adentro"], ["afuera", "adentro"])]
+    malos = {}
+    for caso in casos:
+        _pon(page, _vista(**caso))
+        salen = page.evaluate(SALIDOS)
+        libre = page.evaluate("() => { const l = [...document.querySelectorAll('.tb-p1 .tb-panel')].map((e) => e.getBoundingClientRect().right); return innerWidth - Math.max(...l); }")
+        if libre > 40:
+            salen.append(f"sobran {libre:.0f} px sin usar")
+        if salen or page.evaluate("() => document.documentElement.scrollWidth > innerWidth"):
+            malos[str(caso)] = salen[:6]
+    assert malos == {}
+
+
+@pytest.mark.browser
+def test_la_sala_y_un_telefono_no_siguen_los_anchos(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(anchos={"afuera": 34, "mapa": 51, "adentro": 15}))
+    _en_sala(page)
+    assert page.locator("[data-borde]").count() == 0
+    sala = page.evaluate(ANCHOS)
+    assert sala["afuera"] > sala["mapa"], "la sala es de todos: va como siempre"
+    otra, _ = abre(dia_real, ancho=390, alto=844)
+    _pon(otra, _vista(anchos={"afuera": 34, "mapa": 51, "adentro": 15}))
+    assert len({round(w) for w in otra.evaluate(ANCHOS).values() if w}) == 1
+    expect(otra.locator("[data-borde]").first).to_be_hidden()
+
+
+@pytest.mark.browser
+def test_si_la_pantalla_se_redibuja_al_arrastrar_el_borde_no_queda_pegado_al_puntero(abre, dia_real):  # noqa: F811
+    """El borde que se tomó desaparece y se suelta fuera de la hoja: la página nunca recibe ese «soltar»."""
+    page, _ = abre(dia_real)
+    antes = page.evaluate(ANCHOS)
+    _arrastra(page, "afuera:mapa", 40, suelta=False)
+    page.evaluate("() => { const b = document.querySelector('[data-borde=\"afuera:mapa\"]'); b.replaceWith(b.cloneNode(true)); }")
+    page.mouse.move(700, 20)
+    page.mouse.up()
+    page.mouse.move(700, 400)
+    queda = page.evaluate(ANCHOS)
+    assert queda["afuera"] > antes["afuera"] + 20, "lo que ya se había movido se guarda"
+    page.mouse.move(900, 420, steps=4)
+    assert page.evaluate(ANCHOS) == pytest.approx(queda, abs=1), "sin botón apretado no se mueve nada"
+    assert _guardada(page)["anchos"]
+
+
+TODOS_PROMEDIO = {t: {"metodo": "promedio", "pesos": {}} for t in ("enfermedades", "inundacion", "huaicos", "servicios", "sanitario")}
+
+
+@pytest.mark.browser
+def test_plegado_frente_externo_no_calla_un_rojo_tapado_ni_el_estado_de_el_nino(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(niveles=TODOS_PROMEDIO))
+    assert page.locator(".tb-tapado").count() >= 1, "abierta, la tarjeta lo dice"
+    for plegadas in (["afuera"], ["afuera", "adentro"]):
+        _pon(page, _vista(plegadas=plegadas, niveles=TODOS_PROMEDIO))
+        tira = page.locator("[data-seccion='afuera']")
+        assert "Rojo sin reflejar: 1 tema" in tira.inner_text(), tira.inner_text()
+        assert "ENFEN" in tira.inner_text() and "El Niño Costero" in tira.inner_text()
+
+
+@pytest.mark.browser
+def test_plegado_y_sin_datos_no_parece_que_todo_esta_en_calma(abre, dia_real):  # noqa: F811
+    dia = copy.deepcopy(dia_real)
+    dia["externo"]["indicadores"] = []
+    page, _ = abre(dia)
+    for plegadas in (["afuera"], ["afuera", "adentro"]):
+        _pon(page, _vista(plegadas=plegadas))
+        expect(page.locator("[data-seccion='afuera'] .tb-peor")).to_contain_text("Falta dato: 5 temas")
+
+
+@pytest.mark.browser
+def test_en_un_diseno_con_los_temas_arriba_el_ancho_se_reparte_solo_entre_las_de_abajo(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(diseno="tira"))
+    ventana, antes = _abre_ventana(page), page.evaluate(ANCHOS)
+    assert ventana.locator("[data-ensancha^='afuera']").count() == 0, "va sola en su renglón"
+    ventana.locator("[data-ensancha='mapa:5']").click()
+    luego = page.evaluate(ANCHOS)
+    assert luego["mapa"] > antes["mapa"] + 20 and luego["adentro"] < antes["adentro"] - 20
+    assert luego["afuera"] == pytest.approx(antes["afuera"], abs=1)
+
+
+@pytest.mark.browser
+def test_la_primera_flecha_mueve_dos_y_volver_deja_la_vista_de_siempre(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    borde = page.locator("[data-borde='afuera:mapa']")
+    borde.focus()
+    page.keyboard.press("ArrowRight")
+    expect(borde).to_have_attribute("aria-valuenow", "48")
+    assert _guardada(page)["anchos"] == {"afuera": 48, "mapa": 32, "adentro": 20}
+    page.keyboard.press("ArrowLeft")
+    expect(page.locator(".tb-personal")).to_have_count(0)
+    assert page.evaluate("() => localStorage.getItem('enso-tablero-preferencias-v1')") is None
+
+
+@pytest.mark.browser
+def test_un_dato_que_llega_mientras_se_arrastra_no_mueve_el_borde(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _arrastra(page, "afuera:mapa", 60, suelta=False)
+    va = page.evaluate(ANCHOS)
+    page.clock.run_for(61_000)
+    page.wait_for_load_state("networkidle")
+    assert page.evaluate(ANCHOS) == pytest.approx(va, abs=2)
+    page.mouse.up()
+    assert _guardada(page)["anchos"]
+
+
+@pytest.mark.browser
+def test_en_la_sala_el_boton_del_tema_y_su_explicacion_dicen_el_mismo_color(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(niveles=TODOS_PROMEDIO))
+    _en_sala(page)
+    page.locator("[data-explica='tema:servicios']").hover()
+    globo = page.get_by_role("tooltip")
+    expect(globo).to_contain_text("servicios esenciales: rojo", ignore_case=True)
+    expect(globo).not_to_contain_text("Usted eligió")
+
+
+@pytest.mark.browser
+def test_la_tabla_por_departamento_no_ofrece_cambiar_su_ancho_ni_sigue_uno_guardado(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(diseno="matriz"))
+    antes = page.evaluate(ANCHOS)
+    _pon(page, _vista(diseno="matriz", anchos={"afuera": 34, "mapa": 28, "adentro": 38}))
+    assert page.evaluate(ANCHOS) == pytest.approx(antes, abs=1)
+    assert page.locator("[data-borde]").count() == 0
+    ventana = _abre_ventana(page)
+    expect(ventana).to_contain_text("los bordes no se arrastran")
+    assert ventana.locator("[data-ensancha]").count() == 0
+
+
+@pytest.mark.browser
+def test_plegado_frente_externo_cuenta_tambien_el_tema_que_la_persona_quito(abre):  # noqa: F811
+    """Abierta, al pie de la sección dice qué se quitó. Plegada, ese aviso no se ve: sin contarlo, su color no saldría en ninguna parte."""
+    page, _ = abre()
+    dice = {}
+    for nombre, ocultos in (("todos", {}), ("sin enfermedades", {"tarjetas": {"enfermedades": 2}})):
+        _pon(page, _vista(ocultos=ocultos))
+        assert page.locator(".tb-tema [data-tema='enfermedades']").count() == (nombre == "todos"), "abierta, se quitó de verdad"
+        _pon(page, _vista(plegadas=["afuera"], ocultos=ocultos))
+        dice[nombre] = sorted(page.locator("[data-seccion='afuera']").inner_text().splitlines())  # entre dos iguales, el quitado va después
+    assert any("Enfermedades" in x for x in dice["todos"])
+    assert dice["sin enfermedades"] == dice["todos"]
+
+
+@pytest.mark.browser
+def test_ensanchar_una_que_otra_pestana_acaba_de_plegar_no_cambia_nada_ni_da_error(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    errores = []
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    ventana = _abre_ventana(page)
+    otra = _vista(plegadas=["mapa"])
+    page.evaluate("(x) => localStorage.setItem('enso-tablero-preferencias-v1', x)", json.dumps(otra))  # el aviso de la otra pestaña todavía no llega
+    ventana.locator("[data-ensancha='mapa:5']").click()
+    assert errores == []
+    assert _guardada(page)["plegadas"] == ["mapa"] and not _guardada(page).get("anchos")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho", [1100, 1366, 1920])
+def test_el_borde_no_tapa_la_flecha_que_pliega_ni_otro_boton(abre, dia_real, ancho):  # noqa: F811
+    page, _ = abre(dia_real, ancho=ancho, alto=768)
+    expect(page.locator("[data-borde]")).to_have_count(2)
+    for seccion in ("mapa", "adentro"):
+        boton = page.locator(f"[data-pliega='{seccion}']")
+        caja = boton.bounding_box()
+        page.mouse.click(caja["x"] + 3, caja["y"] + caja["height"] / 2)
+        expect(boton).to_have_attribute("aria-expanded", "false")
+        boton.click()
+        expect(boton).to_have_attribute("aria-expanded", "true")
+
+
+@pytest.mark.browser
+def test_con_dos_plegadas_el_mapa_y_lo_interno_dicen_lo_suyo_y_nada_se_corta(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(plegadas=["mapa"]))
+    assert "en rojo" in page.locator("[data-seccion='mapa'] .tb-resumen").inner_text(), "este día el mapa tiene rojos"
+    expect(page.locator("[data-seccion='mapa'] .tb-peor")).to_be_hidden()
+    _pon(page, _vista(plegadas=["mapa", "adentro"]))
+    expect(page.locator("[data-seccion='mapa'] .tb-peor")).to_be_visible()
+    expect(page.locator("[data-seccion='mapa'] .tb-peor")).to_contain_text("dep.")
+    assert page.evaluate(SALIDOS) == []
+
+
+@pytest.mark.browser
+def test_con_dos_plegadas_y_sin_sesion_lo_interno_dice_que_no_hay_datos(abre, dia_real):  # noqa: F811
+    page, _ = abre({**dia_real, "interno": None})
+    _pon(page, _vista(plegadas=["adentro", "mapa"]))
+    expect(page.locator("[data-seccion='adentro'] .tb-peor")).to_be_visible()
+    expect(page.locator("[data-seccion='adentro'] .tb-peor")).to_contain_text("s/d: sin datos internos")
+
+
+@pytest.mark.browser
+def test_plegado_dice_tambien_un_ambar_tapado_y_separa_sus_frases(abre, dia_real):  # noqa: F811
+    sin = {"servicios": {"metodo": "peor", "pesos": {"combustible": 0, "luz": 0, "agua": 0, "transporte": 0}}}
+    dia = copy.deepcopy(dia_real)
+    dia["externo"]["indicadores"] = [i for i in dia["externo"]["indicadores"] if "gas natural" not in json.dumps(i, ensure_ascii=False).lower()]
+    page, _ = abre(dia)
+    _pon(page, _vista(plegadas=["afuera", "adentro"], niveles=sin))
+    tira = page.locator("[data-seccion='afuera'] .tb-peor")
+    expect(tira).to_contain_text("Ámbar sin reflejar: 1 tema")
+    assert "temaFalta" not in tira.text_content() and " · " in tira.text_content()
+
+
+@pytest.mark.browser
+def test_al_comparar_disenos_no_hay_borde_que_arrastrar(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-compara]").first.click()
+    expect(page.locator("[data-prueba='1']")).to_be_visible()
+    page.locator("[data-prueba='1']").click()
+    expect(page.locator("[data-borde]")).to_have_count(0)
+
+
+@pytest.mark.browser
+def test_el_estilo_del_borde_no_toca_los_departamentos_del_mapa(abre, dia_real):  # noqa: F811
+    como = "() => { const e = getComputedStyle(document.querySelector('path.tb-borde')); return [e.display, e.cursor]; }"
+    for ancho, alto in ((390, 844), (1366, 768)):
+        page, _ = abre(dia_real, ancho=ancho, alto=alto)
+        page.locator("[data-corte]").first.click()  # con el detalle por provincia, el departamento es un borde que se toca
+        page.locator("path.tb-borde").first.wait_for(state="attached")
+        display, cursor = page.evaluate(como)
+        assert display != "none" and cursor != "col-resize", (ancho, display, cursor)
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("guardado", ["{mal", _vista(niveles={"servicios": {"metodo": "promedio", "pesos": {"agua": 0.1}}})])
+def test_lo_que_otra_pestana_guardo_no_se_pierde_aunque_aqui_haya_un_aviso(abre, dia_real, guardado):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, guardado)
+    expect(page.locator(".tb-avisos")).to_contain_text("no se pudo leer" if guardado != "{mal" else "No se pudo leer")
+    # otra pestaña plegó el mapa, y su aviso todavía no llega aquí
+    page.evaluate("(x) => localStorage.setItem('enso-tablero-preferencias-v1', x)", json.dumps(_vista(plegadas=["mapa"])))
+    page.locator("[data-pliega='adentro']").click()
+    assert sorted(_guardada(page)["plegadas"]) == ["adentro", "mapa"]
+
+
+@pytest.mark.browser
+def test_deshacer_en_la_ventana_no_borra_lo_que_otra_pestana_plego(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-metodo='servicios']").select_option("promedio")
+    otra = {**_guardada(page), "plegadas": ["adentro"]}
+    page.evaluate("(x) => localStorage.setItem('enso-tablero-preferencias-v1', x)", json.dumps(otra))
+    ventana.locator("[data-deshacer]").click()
+    assert (_guardada(page)["plegadas"], _guardada(page)["niveles"]) == (["adentro"], {})
+    expect(ventana.locator("[data-deshacer]")).to_have_attribute("aria-disabled", "true")
+
+
+@pytest.mark.browser
+def test_un_segundo_dedo_no_mueve_ni_suelta_el_borde_que_tomo_el_primero(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    page.evaluate("""() => { const el = document.querySelector("[data-borde='afuera:mapa']"), x = el.getBoundingClientRect().x + 12; el.setPointerCapture = () => {};
+      const va = (que, id, dx, buttons = 1) => el.dispatchEvent(new PointerEvent(que, { bubbles: true, pointerId: id, isPrimary: id === 1, clientX: x + dx, clientY: 400, buttons }));
+      va('pointerdown', 1, 0); va('pointermove', 1, 40); window.primero = document.querySelector("[data-seccion='afuera']").getBoundingClientRect().width;
+      va('pointerdown', 2, 0); va('pointermove', 2, 200); va('pointerup', 2, 200, 0); window.segundo = document.querySelector("[data-seccion='afuera']").getBoundingClientRect().width; va('pointerup', 1, 40, 0); }""")
+    assert page.evaluate("() => window.segundo") == pytest.approx(page.evaluate("() => window.primero"), abs=0.5)
+    assert page.evaluate(ANCHOS)["afuera"] == pytest.approx(page.evaluate("() => window.primero"), abs=2)
+    assert _guardada(page)["anchos"]
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("que", ["pointerup", "lostpointercapture"])
+def test_un_dedo_que_se_suelta_donde_no_se_oye_no_deja_la_pantalla_a_medio_arrastrar(abre, dia_real, que):  # noqa: F811
+    page, _ = abre(dia_real)
+    page.evaluate("""(que) => { const el = document.querySelector("[data-borde='afuera:mapa']"), x = el.getBoundingClientRect().x + 12; el.setPointerCapture = () => {};
+      const ev = (tipo, dx) => new PointerEvent(tipo, { bubbles: true, pointerId: 4, isPrimary: true, pointerType: 'touch', clientX: x + dx, clientY: 400, buttons: 1 });
+      el.dispatchEvent(ev('pointerdown', 0)); el.dispatchEvent(ev('pointermove', 40)); el.remove(); document.dispatchEvent(ev(que, 40)); }""", que)
+    assert page.locator(".tb-arrastra").count() == 0
+    assert _guardada(page)["anchos"], "lo que se movió queda"

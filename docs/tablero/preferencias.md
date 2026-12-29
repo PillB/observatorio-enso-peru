@@ -8,11 +8,14 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | Dónde | Qué | Cómo |
 |---|---|---|
 | Las dos pantallas | Plegar una sección a un lado: «Mapa», «Frente interno», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
+| «Cómo amaneció» | Cambiar el ancho de cada sección, o dar casi toda la pantalla a una o a dos ([ronda](../rondas/2026-12-29-ancho-de-las-secciones.md)) | Se arrastra el borde entre dos; o «Personalizar», «Ancho de las secciones» |
+| Las dos pantallas y la sala | Ver una marca de color junto a cada número; de siempre no se ven ([ronda](../rondas/2026-12-29-sin-marcas-de-color.md)) | «Personalizar», «Marcas de color» |
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
 | «Cómo amaneció» | Ordenar y quitar temas de «Frente externo» y bloques de «Frente interno» | «Personalizar» |
 | «Cómo amaneció» | Cambiar entre seis diseños, y compararlos sobre la pantalla con los datos del día | «Personalizar», «Diseño» |
 | «Cómo amaneció» | Elegir hasta cuatro números por tema, solo de los de ese tema | «Personalizar», «Indicadores» |
 | «Cómo amaneció» | Armar un número con una de dieciséis fórmulas | «Crear uno con una fórmula», bajo cada tema |
+| «Cómo amaneció» | Elegir cómo se calcula el color de cada tema y cuánto cuenta cada indicador | «Personalizar», «Color de cada tema» |
 
 **Desde el rediseño del 28 de diciembre** ([ronda](../rondas/2026-12-28-tablero-cinco-temas.md)) «Frente externo» son cinco temas y el mapa ocupa el
 lugar de «No cuadra». Una vista guardada antes se sigue leyendo: el lugar que alguien le dio a «No cuadra» pasa al mapa, y el orden de las
@@ -31,7 +34,7 @@ nivel; el que solo trae un conteo, no (T180). Al pie de la sección
 se lee cada día qué está fuera, con su cifra de hoy, y «Mostrar todo». La cabecera dice «Vista personal».
 
 **Lo que no cambia nunca.** El titular, las comparaciones, los detalles, la hoja impresa y el Modo sala salen de la vista
-completa. Ningún dato se pide, se borra ni se envía.
+completa. La sala solo sigue si se ven las marcas de color; en papel salen siempre. Ningún dato se pide, se borra ni se envía.
 
 ## Los números de cada tema
 
@@ -72,6 +75,8 @@ cuenta escrita aparte.
 
 ## El semáforo del equipo
 
+Desde el 29 de diciembre las marcas de color no se ven al abrir: el color de un número sale al pasar por él y en su «i». Lo que sigue describe la marca de quien la prende.
+
 Debajo de un número grande va una bandera con su color escrito: Rojo, Ámbar o Verde. La clave, arriba de los temas, dice «Propuesta del equipo, no aviso oficial», y la bandera va
 en contorno para no parecerse al nivel oficial de un tema, que va relleno. No es un aviso oficial: no cambia el nivel del tema ni entra en la
 franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué corte pasó, de quién es ese corte y en qué departamentos está peor.
@@ -92,6 +97,18 @@ franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué cor
 - «Mejora» junto al color: pasó su corte de mejora, que en los casos es bajar y en las camas libres es subir. No cambia el color, y no sale si el ámbar viene de un cambio para mal.
 - En lo que se promedia por día, un día sin dato sale de los dos lados de la comparación, y se dice: «con dato en 10 de 14 días». Con menos de 7 de cada 10 no hay color.
 
+## El color de cada tema
+
+De siempre, el peor de sus indicadores. Cada persona puede elegir otra cuenta y dar a cada indicador un peso de 0, 0,25, 0,5, 0,75 o 1 ([ronda](../rondas/2026-12-29-pesos-del-color-de-un-tema.md)).
+
+| Cuenta | Qué hace | Cuándo sirve |
+|---|---|---|
+| El peor de todos | Uno en rojo basta. Un peso de 0 lo saca; una fracción no cambia nada | Para no perder ninguna alerta |
+| El del medio, con pesos | El color donde se junta la mitad del peso, del peor al mejor. Si hay empate, el peor | Para saber cómo está el conjunto, sin inventar distancias entre colores |
+| Promedio con pesos | Verde 0, amarillo 0,5, ámbar 1, rojo 2; el color más cercano y, a mitad de camino, el peor | Para ordenar temas parecidos |
+
+Lo que pone una institución no se puede bajar. Lo que falta no cuenta como verde. Lo que quede tapado se dice: «1 en rojo no se refleja».
+
 ## Cómo está hecho
 
 | Archivo | Qué decide |
@@ -105,10 +122,13 @@ franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué cor
 | `serie.js` | Lo que se saca de la historia: crecimiento, año pasado y acumulado, con semanas completas |
 | `cortes-gravedad.js` | Los cortes del semáforo: solo datos |
 | `gravedad.js`, `semaforo.js` | El color de un indicador en un lugar; qué indicador es cada número y en qué departamentos está peor |
+| `color-tema.js`, `nivel-tema.js`, `elegir-nivel.js` | Qué lleva dentro el color de un tema; cómo se junta y se explica; la parte de la ventana donde se elige |
+| `deshacer.js` | Juntar dos vistas: deshacer lo de una ventana sin borrar lo que otra pestaña cambió, y volver a poner lo que no se pudo guardar |
 | `disenos.js` | Los seis diseños |
+| `anchos.js` | Cuánto ancho lleva cada sección, sus mínimos, las vistas listas y el borde |
 
 En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2. De cada fórmula, además, su límite y los códigos de los departamentos elegidos. Nunca un dato, un resultado ni un nombre:
-`{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}},"diseno":"temas","numeros":{"servicios":["vias","f1"]},"formulas":[{"id":"f1","formula":"contar","medida":"agua-cortes","donde":[],"op":"min","limite":1}]}`.
+`{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}},"diseno":"temas","numeros":{"servicios":["vias","f1"]},"formulas":[{"id":"f1","formula":"contar","medida":"agua-cortes","donde":[],"op":"min","limite":1}],"niveles":{"servicios":{"metodo":"promedio","pesos":{"agua":0.5}}},"anchos":{"afuera":50,"mapa":30,"adentro":20},"marcas":true}`.
 El peso junto a cada tema quitado es el de ese día (2 en amarillo o más, 1 sin dato, 0 lo demás): con eso se sabe si
 empeoró. Si después se calma con el tablero abierto, baja a 0, para que el próximo amarillo cuente como nuevo (T171); solo cuenta un dato que llegó después del último cambio hecho en otra pestaña. Se guarda lo quitado y no lo visible, para que un tema nuevo se vea. Lo que no se entiende no se usa: se muestra la
 vista original y se dice.

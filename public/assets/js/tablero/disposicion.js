@@ -92,6 +92,6 @@ export function personaliza(v, pref, { altos, ids }) {
   const { plegadas } = pref;
   return {
     ...v, temas: temas.quedan, bloques: v.bloques && bloques.quedan, quitado: { temas, bloques },
-    disposicion: { amanecio: renglones(pref, 'amanecio'), viene: renglones(pref, 'viene'), plegadas, pliega: true },
+    disposicion: { amanecio: renglones(pref, 'amanecio'), viene: renglones(pref, 'viene'), plegadas, anchos: pref.anchos, pliega: true },
   };
 }

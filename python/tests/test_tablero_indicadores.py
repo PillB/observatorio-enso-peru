@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 from test_geo_console import _need_node
+from test_tablero_maqueta import con_marcas
 from test_tablero_pantallas import (  # noqa: F401
     AXE,
     DESBORDES,
@@ -69,11 +70,12 @@ def test_se_arma_uno_con_una_formula_y_dice_de_donde_sale(abre, dia_real, ancho,
     ventana.locator("[data-agrega]").click()
     ventana.get_by_role("button", name="Listo").click()
     page.reload()
-    mio = _kpi(page, "f1")
+    (formula,) = _guardada(page)["formulas"]
+    mio = _kpi(page, formula["id"])
     expect(mio).to_contain_text("Fórmula propia")
     expect(mio.locator("b").first).to_have_text(str(van))
     assert mio.evaluate("(e) => e.closest('.tb-tema').querySelector('[data-tema]').dataset.tema") == "servicios"
-    page.locator("[data-lista='f1']").first.click()
+    page.locator(f"[data-lista='{formula['id']}']").first.click()
     detalle = page.locator("#detalle")
     for dice in ("Fórmula", "2 o más cortes de agua", "Sunass", "No es un aviso oficial"):
         expect(detalle).to_contain_text(dice, ignore_case=True)
@@ -169,6 +171,7 @@ def test_el_semaforo_dice_su_color_con_palabras_de_quien_es_y_por_que(abre, dia_
     """Los cortes son los publicados. Si el equipo los cambia, esta prueba sigue: compara la pantalla con lo que dice la ventana."""
     page, _ = abre(_con_dengue_en_alza(dia_real), ancho=ancho, alto=alto)
     page.emulate_media(color_scheme=tema)
+    con_marcas(page)
     bandera = _kpi(page, "dengue").locator(".tb-sem")
     color = bandera.locator(".visually-hidden").text_content().split(",")[0]  # a la vista, solo su color y su forma
     assert color in ("Rojo", "Ámbar", "Verde")

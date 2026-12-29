@@ -35,7 +35,8 @@ _AMPLIA = re.compile(r"^(?:ampliar|prorrogar|extender|disponer la (?:ampliacion|
 #: Una norma que parece cambiar una emergencia. Las que solo la citan (activar el racionamiento, calificar un hecho) no.
 _CAMBIA = re.compile(r"^(?:declarar en|disponer|modificar|ampliar|prorrogar|extender|precisar|rectificar|suspender|levantar|dejar sin efecto)\b.*\bemergencia\b")
 #: Desde y hasta cuándo rige una norma que en la búsqueda no lo dice, leído de su texto oficial: primer y último día.
-_RIGE = {"8978220-034-2026-em": (date(2027, 1, 1), date(2027, 5, 31))}
+#: La R. M. 490-2026 rige «hasta ocho (8) meses, contado a partir del día siguiente de la publicación», que fue el 18/11/2026.
+_RIGE = {"8978220-034-2026-em": (date(2027, 1, 1), date(2027, 5, 31)), "8840724-490-2026-minem-dm": (date(2026, 11, 19), date(2027, 7, 18))}
 #: Cuántas horas se siguen listando las emergencias si la búsqueda no responde.
 HORAS_LISTA = 72
 #: Durante cuántos días se avisa de una norma que no se entendió.
@@ -81,6 +82,12 @@ def _sin_lugar(n: dict) -> bool:
 
 def _rige(n: dict) -> Optional[tuple[date, date]]:
     return _RIGE.get(n["enlace"].rsplit("/", 1)[-1])
+
+
+def _empezo(n: dict, ahora: datetime) -> bool:
+    """¿Ya rige? Una norma que no dice desde cuándo rige desde que sale."""
+    rige = _rige(n)
+    return not rige or ahora.astimezone(LIMA).date() >= rige[0]
 
 
 def _vence(n: dict, t: str) -> Optional[datetime]:
@@ -184,10 +191,12 @@ def _de_antes(ctx: Contexto, exc: FuenteCaida) -> Lectura:
     suyas = [n for n in todas if not n["vence"] or n["vence"] > ctx.ahora]
     tarde = f"La última lectura de sus normas es del {leido.astimezone(LIMA):%d/%m}"
     ctx.capas["minem"] = suyas, tarde, leido
-    return Lectura([_conteo(len(suyas), leido, tarde)], leido, None, tarde, [("tablero-fuente-caida", f"no llegaron las normas del MINEM: {exc}")])
+    return Lectura([_conteo(suyas, ctx.ahora, leido, tarde)], leido, None, tarde, [("tablero-fuente-caida", f"no llegaron las normas del MINEM: {exc}")])
 
 
-def _conteo(n: int, hasta: datetime, tarde: Optional[str] = None) -> dict:
+def _conteo(suyas: list[dict], ahora: datetime, hasta: datetime, tarde: Optional[str] = None) -> dict:
+    """Las que ya rigen. La que empieza otro día sale en la lista, con su fecha, y todavía no cuenta."""
+    n = sum(_empezo(x, ahora) for x in suyas)
     return indicador("combustible:PE", "transporte", "Emergencias abiertas de suministro de combustibles, gas o electricidad", "declaratorias", MINEM,
                      dict(PERU), n, hasta, atrasado=tarde)
 
@@ -200,7 +209,7 @@ def emergencias(ctx: Contexto) -> Lectura:
     suyas = abiertas(normas, ctx.ahora)
     _guarda(ctx, suyas)
     ctx.capas["minem"] = suyas, None, ctx.ahora
-    return Lectura([_conteo(len(suyas), ctx.ahora)], ctx.ahora, None, "Cuenta declaratorias del MINEM sin terminar, no grifos sin producto", avisos(normas, ctx.ahora))
+    return Lectura([_conteo(suyas, ctx.ahora, ctx.ahora)], ctx.ahora, None, "Cuenta declaratorias del MINEM sin terminar, no grifos sin producto", avisos(normas, ctx.ahora))
 
 
 def _cuando(n: dict, ahora: datetime) -> tuple[datetime, str]:
@@ -220,7 +229,8 @@ def _filas(n: dict, ahora: datetime, tarde: Optional[str]) -> list[dict]:
     hora, nota = _cuando(n, ahora)
     nombre = f"Suministro de {n['producto']} en emergencia, {n['titulo'].rstrip('.')}{_plazo(n)}{' (lugar no precisado)' * _sin_lugar(n)}{nota}"
     lugares = [ambito(c) for c in n["donde"]] or [dict(PERU)]
-    return [indicador(f"emergencia-suministro:{identificador(n['enlace'])}-{d['codigo']}", "transporte", nombre, "declaratoria", UNA, d, None,
+    familia = "emergencia-suministro" if _empezo(n, ahora) else "emergencia-anunciada"
+    return [indicador(f"{familia}:{identificador(n['enlace'])}-{d['codigo']}", "transporte", nombre, "declaratoria", UNA, d, None,
                       hora, enlace=n["enlace"], atrasado=tarde) for d in lugares]
 
 
