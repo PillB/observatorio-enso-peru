@@ -162,6 +162,17 @@ def test_si_solo_queda_la_memoria_la_incidencia_no_culpa_al_inaigem():
     assert (atraso.causa, atraso.dice) == ("lectura", "No se pudo leer: no respondió")
 
 
+@pytest.mark.parametrize("falla, tecnico", [
+    ({"lagunas_estaciones": FuenteCaida("no respondió (HTTP 403)", "HTTP 403 text/html")}, "[HTTP 403 text/html]"),
+    (estaciones(lambda l: [{**e, "semaforo": "morado"} for e in l]), "['morado']")], ids=["rechazo", "color nuevo"])
+def test_el_registro_dice_que_fallo_y_la_pantalla_no_muestra_lo_que_mando_la_fuente(falla, tecnico):
+    estado: dict = {}
+    lee(AHORA, estado, **ROJA)
+    lectura = lee("2026-12-29T05:30:00Z", estado, **falla)
+    assert lectura.avisos[0][0] == "tablero-lagunas-por-memoria" and lectura.avisos[0][1].endswith(tecnico)
+    assert tecnico not in lectura.detalle + "".join(i["motivo"] or "" for i in lectura.indicadores)
+
+
 @pytest.mark.parametrize("nivel, dice", [(4646.0, ", justo en su umbral crítico"), (4645.99, ", a 1 cm de su umbral crítico"), (4647.5, ", 1,50 m sobre su umbral crítico")])
 def test_cuanto_falta_para_el_umbral(nivel, dice):
     fila = filas(lee(laguna_lazohuntay=lambda d: {**d, "value": nivel}))["Lazohuntay (Junín)"]

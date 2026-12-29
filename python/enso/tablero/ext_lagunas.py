@@ -187,7 +187,8 @@ def _de_antes(ctx: Contexto, exc: FuenteCaida) -> Lectura:
     altas = [desde_iso(f["datosHasta"]) for f in filas if f["datosHasta"]]
     if not altas:
         raise exc
-    return Lectura(filas, max(altas), (len(filas), 0), f"No se pudo leer: {exc}", [(POR_MEMORIA, f"no llegaron las lagunas: {exc}")])
+    detalle = " ".join(f"{exc} {f'[{exc.tecnico}]' if exc.tecnico else ''}".split())
+    return Lectura(filas, max(altas), (len(filas), 0), f"No se pudo leer: {exc}", [(POR_MEMORIA, f"no llegaron las lagunas: {detalle}")])
 
 
 def _de_hoy(ctx: Contexto) -> Lectura:
