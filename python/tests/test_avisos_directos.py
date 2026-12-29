@@ -595,8 +595,9 @@ def test_news_without_entries_still_publishes_senamhis_warnings():
 def _report(k: int, now: datetime = NOW) -> dict:
     """Un reporte de daños del COEN, posterior a todo lo demás (sintético: solo importa su fecha y que ya ocurrió)."""
     at = (now - timedelta(minutes=k)).isoformat()
+    lima = (now - timedelta(minutes=k, hours=5)).strftime("%d/%m/%Y a las %H:%M")
     return {"id": f"r{k}", "feed": "indeci-coen", "title": f"Lluvias intensas afectan viviendas en el distrito {k}",
-            "summary": "", "link": f"https://portal.indeci.gob.pe/r/{k}", "published": at, "first_seen": at, "hazards": ["lluvias"]}
+            "summary": f"Ocurrió el {lima} h.", "link": f"https://portal.indeci.gob.pe/r/{k}", "published": at, "first_seen": at, "hazards": ["lluvias"]}
 
 
 @pytest.mark.parametrize("now,phase,at_least", [
@@ -632,7 +633,8 @@ def test_the_boletin_counts_every_damage_report_of_the_last_hours_and_not_the_on
     doc = B.build({"groups": [{"id": "alertas", "items": SF.alerts(crowd + _history(), NOW, None)}]}, {}, None, NOW)
     said = {s["code"]: s["reports"] for s in doc["segments"]}
     own = [r for r in doc["reports"] if "/r/" in r["url"]]
-    assert len(own) == 203 and doc["counts"]["reportes72h"] == len(doc["reports"])
+    assert [r["recent"] for r in own] == [True] * 203
+    assert doc["counts"]["reportes72h"] + doc["counts"]["reportesOtros"] == len(doc["reports"])
     assert said["20"] >= 102 and said["13"] >= 101
 
 

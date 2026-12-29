@@ -432,15 +432,24 @@ function ficha(doc, st, now) {
 }
 
 // ---------------------------------------------------------------------------------------------- tarjeta y correo
-/** Los reportes de daños de un departamento. ``s.reports`` cuenta los que hay en feed.json, que deja fuera los más viejos si no caben; la lista
- * de una edición de antes traía solo los 30 más nuevos del país, y un departamento con reportes podía decir que no tenía. */
-function damageReports(s, reps) {
-  if (!s.reports) return html`<p class="small muted">Sin reportes de daños del INDECI en 72 h.</p>`;
+/** Los reportes que publicó el INDECI en estas horas y no son de una emergencia ocurrida en ellas: van aparte, con la fecha del hecho. */
+function otherReports(reps) {
+  if (!reps.length) return '';
+  const fecha = (r) => (r.occurred ? `ocurrió: ${when(r.occurred)}` : 'sin fecha del hecho');
+  return html`<details class="small"><summary>${reps.length === 1 ? 'Otro reporte reciente, de un hecho anterior o sin fecha' : `Otros ${reps.length} reportes recientes, de hechos anteriores o sin fecha`}</summary>
+    <ul class="small">${reps.map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title} <span class="muted">(${fecha(r)})</span></li>`)}</ul></details>`;
+}
+
+/** Los reportes de daños de un departamento. ``s.reports`` cuenta los de hechos ocurridos en 72 h que hay en feed.json; la lista de una
+ * edición de antes traía solo los 30 más nuevos del país, y un departamento con reportes podía decir que no tenía. */
+function damageReports(s, all) {
+  const reps = all.filter((r) => r.recent !== false), otros = otherReports(all.filter((r) => r.recent === false));
+  if (!s.reports) return html`<p class="small muted">Sin emergencias ocurridas en las últimas 72 h, según los reportes del INDECI.</p>${otros}`;
   const { van, faltan } = corta(reps, 4), fuera = s.reports - reps.length;
   const lista = (rs) => html`<ul class="small">${rs.map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title}</li>`)}</ul>`;
-  return html`<p class="small"><strong>Daños reportados en 72 h (INDECI): ${s.reports}</strong></p>${lista(van)}
+  return html`<p class="small"><strong>Emergencias ocurridas en las últimas 72 h (INDECI): ${s.reports}</strong></p>${lista(van)}
     ${faltan ? html`<details class="small"><summary>Ver ${faltan} reportes más</summary>${lista(reps.slice(van.length))}</details>` : ''}
-    ${fuera > 0 ? html`<p class="small muted">Y ${fuera} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
+    ${fuera > 0 ? html`<p class="small muted">Y ${fuera} más en <a href="#/noticias">Noticias</a>.</p>` : ''}${otros}`;
 }
 
 export function depDetail(doc, code, now) {

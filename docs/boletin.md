@@ -32,7 +32,7 @@ Código:
 | Color de hoy con «luego …» (y «↑» en el mosaico del correo) | Un día siguiente del mismo aviso, u otro aviso próximo, trae un nivel más alto (`zonas.split_levels`, `boletin.later_text`) | El color es el nivel de hoy; «luego Rojo» dice a qué sube. Desde el 19-12-2026: antes se pintaba el más alto de todos los días y el departamento se veía rojo un día antes |
 | Qué se viene | Estado del ENFEN y su comunicado | Las probabilidades salen **solo** de la tabla del informe técnico del ENFEN, con su página; si el informe está vencido o no se leyó, no se muestra ninguna |
 | Riesgo de fondo | Escenario de riesgo por lluvias del CENEPRED | Distritos en riesgo muy alto y alto, sin cambios |
-| Daños | Reportes del INDECI de las últimas 72 horas | Se cuentan, con su enlace |
+| Daños | Reportes del INDECI publicados en las últimas 72 horas | Se cuentan los de hechos ocurridos en esas horas (`recent`), con su enlace. Los de hechos anteriores o sin fecha van aparte, con la fecha del hecho (`reportsOther`, `reportesOtros`) |
 
 Un aviso del SENAMHI por zonas (nivel 2, 3 y 4 el mismo día, leído del GeoServer del SENAMHI) da a cada departamento
 el nivel más alto que le toca en el mapa del día, no el nivel del aviso: la misma regla del mapa de alertas
@@ -103,7 +103,7 @@ El Niño (heladas, friaje, calor en la selva, volcanes) se cuentan aparte y no p
 2. Si ese nivel rige ya o solo se espera.
 3. Cuántos avisos tienen ese nivel.
 4. Cuántos avisos relacionados con El Niño tiene en total.
-5. Cuántos reportes de daños del INDECI hubo en 72 horas.
+5. Cuántas emergencias que reportó el INDECI ocurrieron en las 72 horas anteriores.
 6. Qué parte de sus distritos el CENEPRED pone en riesgo muy alto.
 
 El mismo orden está escrito al pie de la tabla y en el JSON (`order`).

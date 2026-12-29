@@ -8,12 +8,12 @@ Arma ``data/boletin.json`` en cada publicación, con lo que el observatorio ya t
   ríos), del grupo «alertas» de ``feed.json``, con **el nivel que dio cada institución** (nunca uno propio). Un mismo
   aviso del SENAMHI que también difunde el INDECI cuenta una vez («Información duplicada»).
 - El escenario de riesgo por lluvias del CENEPRED (distritos en riesgo muy alto y alto, por departamento).
-- Los reportes de daños del INDECI de las últimas 72 horas.
+- Los reportes de daños del INDECI: se cuentan los de hechos ocurridos en las últimas 72 horas (``_report``).
 
 Los «segmentos» son los 25 departamentos. Su orden de criticidad no es un puntaje inventado: es un orden
 lexicográfico, explicado en el boletín y en docs/boletin.md: (1) el nivel más alto de un aviso oficial vigente o
 próximo, (2) si ese nivel rige ya o solo se espera, (3) cuántos avisos tienen ese nivel, (4) cuántos distritos el
-CENEPRED pone en riesgo muy alto, (5) cuántos reportes de daños hubo en 72 h.
+CENEPRED pone en riesgo muy alto, (5) cuántas emergencias ocurrieron en 72 h.
 
 Colores: rojo, naranja y amarillo son los niveles de las instituciones (SENAMHI nivel 4, 3 y 2, o su color); gris,
 avisos sin nivel en su fuente; verde, ninguna institución tiene un aviso vigente o próximo relacionado con El Niño
@@ -68,7 +68,7 @@ LEVELS = {3: ("rojo", "Rojo", "#c8261b"), 2: ("naranja", "Naranja", "#ef8a2b"), 
 TOP = 10
 ORDER = ["el nivel más alto de un aviso oficial vigente o próximo", "si ese nivel rige ya o solo se espera",
          "cuántos avisos tienen ese nivel", "cuántos avisos relacionados con El Niño tiene en total",
-         "cuántos reportes de daños del INDECI hubo en 72 horas",
+         "cuántas emergencias que reportó el INDECI ocurrieron en las 72 horas anteriores",
          "qué parte de sus distritos el CENEPRED pone en riesgo muy alto"]
 #: Las reglas de aviso, en el orden de la propuesta: qué situación, qué regla del código y qué se hace.
 RULES = [
@@ -759,8 +759,23 @@ def unread_text(failed: list[str]) -> list[str]:
     return [f"No hay una lectura completa y al día de {join_es(failed, 3)}: puede faltar algún aviso."] if failed else []
 
 
+def _report(it: dict, deps: list[str], now: datetime) -> dict:
+    """Un reporte del INDECI de las últimas ``REPORT_HOURS`` horas. ``recent``: el hecho ocurrió en esas horas. El COEN publica también
+    reportes de hechos de semanas atrás y de peligros que todavía no ocurren: el 28-12-2026, 16 de los 43 que el Boletín contaba como
+    «emergencias en las últimas 72 horas». Una fecha que todavía no llega es una errata: cuenta como sin fecha."""
+    at = _dt(it.get("occurred"))
+    at = at if at and at <= now else None
+    return {"id": it.get("id"), "title": short(it.get("title") or "", 110), "date": iso(it.get("date")),
+            "occurred": iso(at.isoformat()) if at else None, "recent": bool(at) and now - at <= timedelta(hours=REPORT_HOURS),
+            "institution": it.get("institution"), "deps": deps, "url": safe_url(it.get("url"))}
+
+
+def _recent(reports: list[dict]) -> list[dict]:
+    return [r for r in reports if r["recent"]]
+
+
 def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict], int]:
-    """(avisos activos relacionados con El Niño, reportes de daños de las últimas 72 h, otros avisos activos)."""
+    """(avisos activos relacionados con El Niño, reportes de daños publicados en las últimas 72 h, otros avisos activos)."""
     group = alerts_group(feed)
     merged: dict[str, dict] = {}
     owner: dict[str, int] = {}
@@ -771,8 +786,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         if it.get("kind") == "reporte":
             t = _dt(it.get("date"))
             if is_fen(it) and t and now - t <= timedelta(hours=REPORT_HOURS) and deps:
-                reports.append({"id": it.get("id"), "title": short(it.get("title") or "", 110), "date": iso(it.get("date")),
-                                "institution": it.get("institution"), "deps": deps, "url": safe_url(it.get("url"))})
+                reports.append(_report(it, deps, now))
             continue
         if ph not in (*ACTIVE, *CLOSED.values()):
             continue
@@ -949,7 +963,8 @@ def segments(evs: list[dict], reports: list[dict], esc: Optional[dict], now: dat
             # Todas las instituciones con avisos aquí: la columna «Fuente» del sitio y del correo (antes el correo
             # mostraba solo las del nivel más alto y el sitio todas, y no coincidían).
             "institutionsAll": sorted({i for e in mine for i in [e["institution"], *e["alsoBy"]] if i}),
-            "scenario": sc[code], "reports": len(rep), "reportTitles": [r["title"] for r in rep[:3]],
+            "scenario": sc[code], "reports": len(_recent(rep)), "reportsOther": len(rep) - len(_recent(rep)),
+            "reportTitles": [r["title"] for r in _recent(rep)[:3]],
         })
     return in_order(rows)
 
@@ -1041,6 +1056,18 @@ def _unread_line(failed: list[str]) -> list[dict]:
     return [{"id": "sin-leer", "title": "Fuentes que faltan", "text": t} for t in unread_text(failed)]
 
 
+def _damage_text(reports: list[dict]) -> str:
+    """Cuántas emergencias ocurrieron en estas horas y, aparte, cuántos reportes nuevos son de otra cosa."""
+    recent = _recent(reports)
+    n, rest, hours = len(recent), len(reports) - len(recent), f"en las últimas {REPORT_HOURS} horas"
+    others = "1 reporte de un hecho anterior o sin fecha" if rest == 1 else f"{rest} reportes de hechos anteriores o sin fecha"
+    if not n:
+        return f"El INDECI publicó {others} {hours}, y ninguno de una emergencia ocurrida en ellas."
+    deps = list(dict.fromkeys(DEP_NAMES[d] for r in recent for d in r["deps"]))
+    what = "1 emergencia por lluvias, huaicos u oleaje ocurrida" if n == 1 else f"{n} emergencias por lluvias, huaicos u oleaje ocurridas"
+    return f"El INDECI reportó {what} {hours} ({join_es(deps, 4)}).{f' Además publicó {others}.' if rest else ''}"
+
+
 def headline(enso: dict, segs: list[dict], evs: list[dict], reports: list[dict], scen: Optional[dict],
              now: datetime, failed: list[str] = ()) -> list[dict]:
     lines = []
@@ -1095,15 +1122,7 @@ def headline(enso: dict, segs: list[dict], evs: list[dict], reports: list[dict],
                               f"{scen['muyAlto']} distritos en riesgo muy alto y {scen['alto']} en alto por lluvias"
                               f"{', sobre todo en ' + join_es([t['name'] for t in scen['top'][:3]]) if scen['top'] else ''}."})
     if reports:
-        deps = []
-        for r in reports:
-            for d in r["deps"]:
-                if DEP_NAMES[d] not in deps:
-                    deps.append(DEP_NAMES[d])
-        lines.append({"id": "danos", "title": "Daños recientes",
-                      "text": f"El INDECI reportó {len(reports)} {'emergencia' if len(reports) == 1 else 'emergencias'} "
-                              f"por lluvias, huaicos u oleaje en las últimas {REPORT_HOURS} horas "
-                              f"({join_es(deps, 4)})."})
+        lines.append({"id": "danos", "title": "Daños recientes", "text": _damage_text(reports)})
     return lines
 
 
@@ -2215,7 +2234,7 @@ def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[di
     enso = enso_block(official, freshness)
     scen = scenario_block(escenario, segs)
     daily, ended = forecasts(feed, now)
-    counts = {**level_counts(segs), **event_counts(evs), "reportes72h": len(reports), "otrosAvisos": others,
+    counts = {**level_counts(segs), **event_counts(evs), "reportes72h": len(_recent(reports)), "reportesOtros": len(reports) - len(_recent(reports)), "otrosAvisos": others,
               "sinConfirmar": _unconfirmed_count(lost, segs), **_lapsed_counts(ended, segs)}
     doc: dict[str, Any] = {
         "schema": SCHEMA, "cutoff": now.isoformat(timespec="seconds"), "feedAt": (feed or {}).get("generatedAt"),
