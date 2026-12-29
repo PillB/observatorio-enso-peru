@@ -1008,6 +1008,14 @@ def _titular(page) -> None:
     assert alto < 1.5, "el titular sigue en un renglón"
 
 
+#: Los renglones del titular, y si entero entraría en uno al lado de lo demás: depende de la letra de cada equipo.
+RENGLONES_TITULAR = """() => { const h = document.querySelector('.tb-cab-1 > h1'), cab = h.parentElement, s = getComputedStyle(h), hay = h.offsetHeight / parseFloat(s.lineHeight);
+  const otros = [...cab.children].filter((e) => e !== h && e.offsetWidth), gap = parseFloat(getComputedStyle(cab).columnGap) || 0;
+  const queda = cab.clientWidth - otros.reduce((n, e) => n + e.offsetWidth + gap, 0);
+  const suelto = h.cloneNode(true); suelto.style.cssText = 'position:absolute;white-space:nowrap;width:max-content;max-width:none'; cab.append(suelto);
+  const pide = suelto.getBoundingClientRect().width; suelto.remove(); return { hay, falta: Math.round(pide - queda), pide, queda }; }"""
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize("ancho", [1100, 1280, 1366, 1440, 1920])
@@ -1023,5 +1031,7 @@ def test_con_vista_personal_y_titular_largo_nada_de_la_cabecera_se_encima(abre, 
     son = page.evaluate(TEXTOS_CABECERA)
     assert len(son) == 5, son
     assert not _encimados(son), son
-    if ancho >= 1366 and letra == "browser":
+    titular = page.evaluate(RENGLONES_TITULAR)
+    assert titular["hay"] < 2.5 and titular["falta"] <= (1 if ancho == 1920 else 400), titular
+    if titular["falta"] < 0:
         _titular(page)

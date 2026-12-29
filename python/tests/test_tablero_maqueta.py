@@ -165,9 +165,11 @@ def _con_rojos_adentro(dia: dict) -> dict:
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize("ancho, alto, sala", [*TAMANOS, (1280, 600, False)])
-def test_los_rojos_que_nadie_puso_a_la_vista_se_nombran_y_la_pantalla_entra(abre, dia_con_modelos, ancho, alto, sala):  # noqa: F811
-    page, _ = abre(_con_semanas(_con_rojos_adentro(dia_con_modelos)), ancho=ancho, alto=alto)
+def test_los_rojos_que_nadie_puso_a_la_vista_se_nombran_y_la_pantalla_entra(abre, request, dia_con_modelos, ancho, alto, sala, letra):  # noqa: F811
+    """Con las dos letras: GitHub y algunos equipos no tienen Arial, y con DejaVu la pantalla se pasaba 69 px (29 de diciembre de 2026)."""
+    page, _ = abre(_con_semanas(_con_rojos_adentro(dia_con_modelos)), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     if sala:
         _en_sala(page)
     sanitario = page.locator(".tb-tema:has([data-tema='sanitario'])").inner_text()
