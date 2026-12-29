@@ -404,7 +404,8 @@ def test_angostar_frente_externo_no_alarga_la_pagina_y_sus_temas_se_corren_por_d
     ultimo, caja = page.locator("[data-seccion='afuera'] .tb-tema").last, page.locator("[data-seccion='afuera'] .tb-temas")
     caja.hover()
     page.mouse.wheel(0, 5000)
-    page.wait_for_function("() => { const e = document.querySelector('[data-seccion=afuera] .tb-temas'); return e.scrollTop + e.clientHeight >= e.scrollHeight - 1; }")
+    expect(ultimo.locator(".tb-kpi").last).to_be_in_viewport(ratio=1)  # espera a que la rueda termine de mover la lista
+    assert caja.evaluate("(e) => e.scrollHeight - e.clientHeight - e.scrollTop") <= 1
     r, c = ultimo.bounding_box(), caja.bounding_box()
     assert r["y"] + r["height"] <= c["y"] + c["height"] + 1 <= alto, "el último tema se alcanza entero"
     expect(page.locator("[data-seccion='afuera'] .tb-contexto")).to_be_in_viewport(ratio=1)  # el estado de El Niño no se corre
