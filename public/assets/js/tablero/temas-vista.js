@@ -70,7 +70,14 @@ export function claveSemaforo(temas) {
 export const explicaSemaforo = (x) => (x?.semaforo ? { titulo: 'Semáforo del equipo', lineas: lineasDe(x.semaforo) } : null);
 /** Sin color también se dice por qué: «sin bandera» no es «sin peligro». */
 const SIN_COLOR = { dato: 'Sin color: falta un dato para compararlo con su corte. No quiere decir que esté bien.', corte: 'El equipo no tiene un corte para este número. No quiere decir que esté bien.' };
-export const detalleSemaforo = (x) => (x.semaforo ? html`<h3>Semáforo del equipo</h3><dl class="tb-de-donde">${[...lineasDe(x.semaforo), ['De dónde sale', x.semaforo.porque]].filter(([, dice]) => dice).map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>` : x.sinColor ? html`<h3>Semáforo del equipo</h3><p>${SIN_COLOR[x.sinColor]}</p>` : '');
+/** El color de una institución, sin corte del equipo: su ventana explica ese aviso. «El equipo no tiene un corte» debajo de una luz roja se leía como un error. */
+const deDonde = (l) => html`<dl class="tb-de-donde">${l.filter(([, dice]) => dice).map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>`;
+function oficial(x) {
+  if (!x.rango || x.semaforo || x.elegido || !EXPLICA[x.id]) return null;
+  const { titulo, lineas } = textoDe(claveDe(x));
+  return html`<h3>Aviso oficial</h3>${deDonde([['Color', titulo], ...lineas])}`;
+}
+export const detalleSemaforo = (x) => oficial(x) || (x.semaforo ? html`<h3>Semáforo del equipo</h3>${deDonde([...lineasDe(x.semaforo), ['De dónde sale', x.semaforo.porque]])}` : x.sinColor ? html`<h3>Semáforo del equipo</h3><p>${SIN_COLOR[x.sinColor]}</p>` : '');
 
 /** Cuántos departamentos nombra cada número en la versión con desglose. */
 const TOPES = 3;
