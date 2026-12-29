@@ -88,11 +88,33 @@ def test_la_memoria_no_cambia_de_vista_sin_decirlo(site, pagina, vista, archivo)
 
 
 @pytest.mark.browser
+def test_las_noticias_salen_aunque_el_mapa_no_llegue(site, pagina):  # noqa: F811
+    base, _ = site
+    _corta(pagina, "assets/peru-map.json")
+    pagina.goto(f"{base}#/noticias")
+    expect(pagina.locator("#alert-map")).to_contain_text("No llegó el mapa de alertas", timeout=15000)
+    assert pagina.locator(".feed-item").count() > 0
+    _dice(pagina, "mapa del Perú")
+
+
+@pytest.mark.browser
 def test_las_noticias_no_esperan_a_un_mapa_que_no_contesta(site, pagina):  # noqa: F811
     base, _ = site
     _cuelga(pagina, "assets/peru-map.json")
     pagina.goto(f"{base}#/noticias")
     expect(pagina.locator(".feed-item").first).to_be_visible(timeout=12000)
+
+
+@pytest.mark.browser
+def test_el_boletin_no_espera_al_mapa_ni_a_la_suscripcion(site, pagina):  # noqa: F811
+    base, _ = site
+    abiertas = _cuelga(pagina, "assets/peru-map.json")
+    pagina.goto(f"{base}#/boletin")
+    expect(pagina.locator("#bol-main")).to_contain_text("El mapa del Perú está tardando", timeout=12000)
+    for r in abiertas:
+        r.continue_()
+    expect(pagina.locator("#bol-main")).not_to_contain_text("está tardando", timeout=10000)
+    expect(pagina.locator("#bol-main svg path").first).to_be_attached()
 
 
 @pytest.mark.browser

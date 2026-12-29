@@ -1129,7 +1129,7 @@ def test_a_data_query_is_not_a_link_for_a_reader():
     """Los avisos de ríos y quebradas salen del GeoServer: su dirección abre un JSON, y a veces vacío."""
     raw = "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&outputFormat=application/json&cql_filter=num_aviso%3D2025"
     doc = _edition(_edition(None), {**_read("senamhi-hidrologicos"), "url": raw})
-    assert doc["events"][0]["url"] == raw and "url" not in doc["changes"][0]
+    assert doc["events"][0]["dataUrl"] == raw and "url" not in doc["changes"][0]
 
 
 def test_a_change_without_a_safe_link_goes_without_it():
@@ -1311,6 +1311,32 @@ def test_la_frase_nombra_los_peligros_que_sobran_o_los_cuenta():
     assert "por lluvias, huaicos, oleaje y caudal" in B._levels_text(segs, cuenta)
     segs[0]["hazards"] += ["viento"]
     assert "por lluvias, huaicos, oleaje y 2 más" in B._levels_text(segs, cuenta)
+
+
+def _institution_page_on_top(d: dict) -> tuple[dict, str, str]:
+    """Sintético: el aviso de nivel más alto solo tiene la página de su institución, y los menores una propia."""
+    seg = next(s for s in d["segments"] if s["rank"] >= 0 and len(set(s["eventRanks"])) > 1)
+    by_key = {e["key"]: e for e in d["events"]}
+    for k, r in zip(seg["events"], seg["eventRanks"]):
+        by_key[k].update(url="https://example.pe/menor", urlOf=None)
+        if r == max(seg["eventRanks"]):
+            by_key[k].update(url="https://example.pe/alto", urlOf=B.INSTITUTION)
+    return seg, "https://example.pe/alto", "https://example.pe/menor"
+
+
+def test_the_email_links_a_department_to_a_notice_at_the_level_it_shows(doc):
+    d = json.loads(json.dumps(doc))
+    seg, alto, menor = _institution_page_on_top(d)
+    d["segments"] = [seg]
+    h = B.email_html(d, "https://x/")
+    assert alto in h and menor not in h
+
+
+def test_the_events_csv_keeps_the_address_that_was_read(doc):
+    d = json.loads(json.dumps(doc))
+    d["events"][0]["dataUrl"] = "https://example.pe/wfs?service=WFS"
+    rows = list(csv.DictReader(io.StringIO(B.csv_events(d))))
+    assert rows[0]["datos"] == "https://example.pe/wfs?service=WFS" and rows[1]["datos"] == (d["events"][1].get("dataUrl") or "")
 
 
 @pytest.mark.parametrize("first,then", [({"2": ["240101"]}, {"1": ["200101"]}), ({"1": ["240101"]}, {"2": ["200101"]})])
