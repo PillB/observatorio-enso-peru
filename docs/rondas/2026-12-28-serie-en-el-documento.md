@@ -34,3 +34,9 @@ Encargo del propietario: ver la velocidad de crecimiento y el acumulado desde no
 («2025-512») en una sala del CDC, la historia fallaba y con ella el documento entero, las 34 fuentes. Fixed en dos lugares: la sala
 se rechaza antes de guardarse, y si la historia falla por otra causa, el documento sale sin ella y el reporte de la corrida lo dice.
 Tres pruebas nuevas y tres mutaciones, que fallan.
+
+## Después: un departamento con pocos casos perdía su historia
+
+Con 1 a 4 personas en la última semana, la fila de un departamento sale sin número y sin fecha, y por eso tampoco traía su serie. En
+Tumbes se perdían así 23 casos de leptospirosis de las dos semanas anteriores, que sí se conocen. Fixed: esa fila usa la fecha del
+país, que sale de la misma sala. Las semanas de 1 a 4 personas siguen como `null`. Dos pruebas nuevas y una mutación, que falla.

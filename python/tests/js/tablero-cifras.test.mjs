@@ -128,3 +128,9 @@ test('conflictos lleva el corte de su mes; un corte de agua de hoy, solo su hora
   assert.deepEqual([de('social', 'boletin'), de('agua', 'boletin'), de('salud', 'senamhi-umbrales')], [true, false, false]);
   assert.doesNotMatch(String(detalleDimension(fila('agua', [ind('x:PE', { dimension: 'agua', nombre: 'Cortes', valor: 3, unidad: 'cortes' })]), AHORA)), /epidemiológica|<small>/);
 });
+
+test('un precio va en soles con sus dos céntimos, también en su cambio', () => {
+  const papa = ind('precio-papa:20', { valor: 4.5, unidad: 'S/', datosHasta: '2027-01-04T11:00:00Z', anterior: { valor: 4.25, datosHasta: '2027-01-03T11:00:00Z' } });
+  assert.equal(cifra(papa), 'S/ 4,50');
+  assert.equal(cambio(papa, AHORA), '▲ S/ 0,25 desde ayer');
+});
