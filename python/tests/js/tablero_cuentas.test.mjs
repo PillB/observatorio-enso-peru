@@ -1,0 +1,519 @@
+// Las cuentas que se manejan desde la consola del tablero: qué ve cada una, cómo entra, cuándo deja de entrar y quién puede
+// cambiarla. Todo por la API, con una D1 de mentira. Las personas y los correos son inventados.
+import assert from 'node:assert/strict';
+import { beforeEach, describe, it } from 'node:test';
+
+import { sha256 } from '../../../functions/_lib/sesion.js';
+import { COOKIE, handle } from '../../../functions/_lib/tablero.js';
+import { conSedes, ejemplo, entorno, entrar, filas, guardar, hace, ingestar, ORIGEN, pedir } from './tablero_ayuda.mjs';
+
+const HORA = 3600e3, DIA = 24 * HORA;
+const PANTALLAS = ['amanecio', 'viene', 'detalle', 'indicadores'];
+const persona = (cambios = {}) => ({ nombre: 'Persona de Prueba', correo: 'persona@prueba.example', roles: [], pantallas: PANTALLAS, interno: true, desde: null, vence: null, ...cambios });
+
+let env, jefa;
+beforeEach(async () => {
+  env = await entorno({ jefa: ['admin'] });
+  jefa = await entrar(env, 'jefa');
+});
+
+const accion = (cookie, que, usuario, expectedRev, cuenta) => pedir(env, 'cuentas', { method: 'POST', cookie, body: { accion: que, usuario, expectedRev, ...(cuenta ? { cuenta } : {}) } });
+const lista = async (cookie = jefa) => (await (await pedir(env, 'cuentas', { cookie })).json()).cuentas;
+const una = async (usuario) => (await lista()).find((c) => c.usuario === usuario);
+const conToken = (enlace, crear) => pedir(env, 'invitacion', { method: 'POST', body: { token: enlace.split('#')[1], ...(crear ? { crear: true } : {}) } });
+const estado = (cookie, headers) => pedir(env, 'estado', { cookie, headers });
+
+/** Crea la cuenta, abre su invitación y entra. */
+async function alta(usuario, cambios = {}) {
+  const r = await accion(jefa, 'crear', usuario, 0, persona({ correo: `${usuario}@prueba.example`, ...cambios }));
+  assert.equal(r.status, 201, await r.clone().text());
+  const { invitacion } = await r.json();
+  const { clave } = await (await conToken(invitacion.enlace, true)).json();
+  return { clave, cookie: await entrar(env, usuario, clave), enlace: invitacion.enlace };
+}
+
+describe('las cuentas que ya existen', () => {
+  // El secreto como está hoy: {"usuario": {"hash", "roles"}}. Lo que respondía antes de que hubiera cuentas en la consola.
+  const ANTES = {
+    lectura: { roles: ['lectura'], veTablero: true, escribir: [] },
+    canales: { roles: ['canales'], veTablero: false, escribir: ['continuidad', 'entorno'] },
+    seguimiento: { roles: ['seguimiento', 'externo'], veTablero: true, escribir: ['medida', 'registro_externo'] },
+    gestion_riesgo: { roles: ['gestion_riesgo', 'externo'], veTablero: false, escribir: ['sede', 'continuidad', 'entorno', 'inspeccion', 'registro_externo'] },
+    admin: { roles: ['admin'], veTablero: false, escribir: ['sede', 'medida'] },
+  };
+
+  it('entran con la misma contraseña y ven y cargan lo mismo', async () => {
+    for (const [usuario, debe] of Object.entries(ANTES)) {
+      const cookie = await entrar(env, usuario);
+      const { roles, veTablero, escribir } = await (await pedir(env, 'me', { cookie })).json();
+      assert.deepEqual({ roles, veTablero, escribir }, debe, usuario);
+      assert.equal((await estado(cookie)).status, debe.veTablero ? 200 : 403, usuario);
+    }
+  });
+
+  it('al pasar una a la consola conserva la contraseña y los permisos, y se cierran las sesiones que abrió con el secreto', async () => {
+    const vieja = await entrar(env, 'lectura');
+    const antes = await (await pedir(env, 'me', { cookie: vieja })).json();
+    const c = await una('lectura');
+    const { roles, pantallas, interno } = c;
+    assert.equal((await accion(jefa, 'cambiar', 'lectura', c.rev, persona({ roles, pantallas, interno }))).status, 200);
+    assert.equal((await estado(vieja)).status, 401);
+    assert.equal(filas(env, "SELECT COUNT(*) AS n FROM sesiones WHERE username = 'lectura'")[0].n, 0);
+    const despues = await (await pedir(env, 'me', { cookie: await entrar(env, 'lectura') })).json();
+    for (const k of ['roles', 'veTablero', 'pantallas', 'interno', 'leer', 'escribir']) assert.deepEqual(despues[k], antes[k], k);
+    assert.equal((await una('lectura')).origen, 'panel');
+  });
+
+  it('con el secreto mal pegado siguen entrando las de la consola, y la limpieza no borra ningún nombre', async () => {
+    const { clave } = await alta('nueva');
+    env.TABLERO_DB.sqlite.exec("INSERT INTO auditoria (at, username, event) VALUES ('2026-12-24T00:00:00Z', 'alguien', 'login-fallido')");
+    env.TABLERO_USERS = '{"jefa": ';
+    assert.ok(await entrar(env, 'nueva', clave));
+    assert.equal(filas(env, "SELECT username FROM auditoria WHERE event = 'login-fallido'")[0].username, 'alguien');
+  });
+});
+
+describe('cada cuenta ve solo sus pantallas', () => {
+  const TIPOS = ['sede', 'continuidad', 'infraestructura', 'salud_personal', 'equipo_seguridad', 'entorno', 'inspeccion', 'medida', 'registro_externo'];
+  // Copia a mano de lo que usa cada pantalla. No se importa del código.
+  const DE_PANTALLA = { amanecio: TIPOS, detalle: TIPOS, indicadores: TIPOS, viene: ['sede', 'continuidad', 'infraestructura', 'medida', 'registro_externo'] };
+
+  beforeEach(async () => {
+    await ingestar(env, 'externo', { ...ejemplo('externo'), generadoEn: hace(0), demo: true });
+    await ingestar(env, 'prospectiva', { ...ejemplo('prospectiva'), generadoEn: hace(0), demo: true });
+    // Una fila de cada tipo, sin pasar por el formulario: aquí se mide lo que sale, no lo que entra.
+    await conSedes(env);
+    for (const r of ejemplo('interno').registros.filter((x) => x.tipo !== 'sede')) {
+      const con = [r.tipo, r.id, hace(30), JSON.stringify(r), hace(30)];
+      for (const tabla of [r.tipo === 'salud_personal' ? 'registros_salud' : 'registros', 'vigentes']) {
+        env.TABLERO_DB.sqlite.prepare(`INSERT INTO ${tabla} (demo, tipo, id, rev, corte, autor, confirmaciones, cuerpo, guardado_en) VALUES (1, ?, ?, 1, ?, 'prueba', 0, ?, ?)`).run(...con);
+      }
+    }
+  });
+
+  it('las 30 combinaciones de pantallas y frente interno reciben solo lo suyo', async () => {
+    const { cookie } = await alta('mira');
+    let rev = 1, vistas = 0;
+    const presentes = new Set(filas(env, 'SELECT DISTINCT tipo FROM vigentes').map((f) => f.tipo));
+    assert.equal(presentes.size, 9, 'el ejemplo trae los nueve tipos');
+    for (let n = 1; n < 32; n++) {
+      const pantallas = PANTALLAS.filter((_, i) => n & (1 << i)), interno = n >= 16;
+      if (!pantallas.length) continue;
+      const cambio = await accion(jefa, 'cambiar', 'mira', rev, persona({ correo: 'mira@prueba.example', pantallas, interno }));
+      assert.equal(cambio.status, 200);
+      rev += 1;
+      const r = await (await estado(cookie)).json();
+      const esperados = interno ? [...new Set(pantallas.flatMap((p) => DE_PANTALLA[p]))].sort() : null;
+      assert.deepEqual(r.interno && [...new Set(r.interno.registros.map((x) => x.tipo))].sort(), esperados, `${pantallas} ${interno}`);
+      assert.ok(!interno || r.interno.faltantes.every((x) => esperados.includes(x.tipo)));
+      assert.equal(r.prospectiva !== null, pantallas.includes('viene'));
+      assert.ok(r.externo, 'lo externo va siempre');
+      assert.deepEqual(r.acceso, { pantallas, interno });
+      const deAyer = await pedir(env, 'ayer', { cookie });
+      assert.equal(deAyer.status, interno ? 200 : 403);
+      if (interno) assert.ok((await deAyer.json()).registros.every((x) => esperados.includes(x.tipo)));
+      vistas += 1;
+    }
+    assert.equal(vistas, 30);
+  });
+
+  it('sin el frente interno tampoco lo saca por la consola: ni la lista, ni el historial, ni el CSV', async () => {
+    const { cookie } = await alta('afuera', { interno: false });
+    for (const tipo of TIPOS) {
+      for (const ruta of [`registros?tipo=${tipo}`, `exportar?tipo=${tipo}`, `historial?id=${tipo}:DEMO-01`]) assert.equal((await pedir(env, ruta, { cookie })).status, 403, ruta);
+      assert.equal((await guardar(env, cookie, tipo, {})).status, 403, tipo);
+    }
+  });
+
+  it('quien solo ve «Lo que viene» con lo interno no lee en la consola la salud ni el equipo de seguridad', async () => {
+    const { cookie } = await alta('viene', { pantallas: ['viene'] });
+    for (const tipo of TIPOS) assert.equal((await pedir(env, `registros?tipo=${tipo}`, { cookie })).status, 403, tipo);
+  });
+
+  it('una cuenta que solo carga no ve pantallas; el permiso de lo externo anota afuera y no lee nada interno', async () => {
+    const { cookie } = await alta('anota', { roles: ['externo'], pantallas: [], interno: false });
+    assert.equal((await estado(cookie)).status, 403);
+    const { escribir, leer } = await (await pedir(env, 'me', { cookie })).json();
+    assert.deepEqual([escribir, leer], [['registro_externo'], ['registro_externo']]);
+  });
+
+  it('quitar el frente interno vale desde la solicitud siguiente, y nunca responde 304', async () => {
+    const { cookie } = await alta('mira');
+    const primera = await estado(cookie), ETag = primera.headers.get('ETag');
+    assert.equal((await estado(cookie, { 'If-None-Match': ETag })).status, 304);
+    await accion(jefa, 'cambiar', 'mira', 1, persona({ correo: 'mira@prueba.example', interno: false }));
+    const r = await estado(cookie, { 'If-None-Match': ETag });
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).interno, null);
+    // Otra pantalla con los mismos datos: el documento es igual, pero la página tiene que enterarse.
+    await accion(jefa, 'cambiar', 'mira', 2, persona({ correo: 'mira@prueba.example', interno: false, pantallas: ['amanecio'] }));
+    const uno = (await estado(cookie)).headers.get('ETag');
+    await accion(jefa, 'cambiar', 'mira', 3, persona({ correo: 'mira@prueba.example', interno: false, pantallas: ['detalle'] }));
+    assert.equal((await estado(cookie, { 'If-None-Match': uno })).status, 200);
+  });
+});
+
+describe('la invitación', () => {
+  const nueva = async () => (await (await accion(jefa, 'crear', 'nueva', 0, persona())).json()).invitacion.enlace;
+
+  it('abrirla no la gasta; el botón la gasta una vez, y la contraseña sirve para entrar', async () => {
+    const enlace = await nueva();
+    assert.ok(enlace.startsWith(`${ORIGEN}/admin/acceso.html#`), 'el token va después de «#», que el navegador no envía');
+    for (let i = 0; i < 3; i++) assert.equal((await conToken(enlace)).status, 200);
+    const { clave, usuario } = await (await conToken(enlace, true)).json();
+    assert.match(clave, /^[A-Za-z2-9]{16}$/);
+    assert.equal(usuario, 'nueva');
+    assert.equal((await conToken(enlace, true)).status, 410);
+    assert.ok(await entrar(env, 'nueva', clave));
+  });
+
+  it('dos toques a la vez dan una sola contraseña', async () => {
+    const enlace = await nueva();
+    const r = await Promise.all([1, 2, 3].map(() => conToken(enlace, true)));
+    assert.deepEqual(r.map((x) => x.status).sort(), [200, 410, 410]);
+    const { clave } = await r.find((x) => x.status === 200).json();
+    assert.ok(await entrar(env, 'nueva', clave));
+  });
+
+  it('vence a las 72 horas', async (t) => {
+    const enlace = await nueva(), ahora = Date.now();
+    t.mock.timers.enable({ apis: ['Date'], now: ahora + 72 * HORA - 5000 });
+    assert.equal((await conToken(enlace)).status, 200);
+    t.mock.timers.setTime(ahora + 72 * HORA + 1000);
+    assert.equal((await conToken(enlace, true)).status, 410);
+  });
+
+  it('invitar otra vez anula la contraseña, las sesiones y el enlace de antes', async () => {
+    const { clave, cookie } = await alta('nueva');
+    const segundo = (await (await accion(jefa, 'invitar', 'nueva', 1)).json()).invitacion.enlace;
+    assert.equal((await estado(cookie)).status, 401);
+    assert.equal(await entrar(env, 'nueva', clave), null);
+    const tercero = (await (await accion(jefa, 'invitar', 'nueva', 2)).json()).invitacion.enlace;
+    assert.equal((await conToken(segundo)).status, 410);
+    assert.equal((await conToken(tercero)).status, 200);
+  });
+
+  it('suspender o dar de baja a quien no la abrió la deja sin efecto', async () => {
+    for (const [usuario, que] of [['una-s', 'suspender'], ['una-b', 'baja']]) {
+      const { invitacion } = await (await accion(jefa, 'crear', usuario, 0, persona({ correo: `${usuario}@prueba.example` }))).json();
+      assert.equal((await accion(jefa, que, usuario, 1)).status, 200);
+      assert.equal((await conToken(invitacion.enlace, true)).status, 410, que);
+    }
+  });
+
+  it('desde otro sitio, no', async () => {
+    const enlace = await nueva();
+    const r = await pedir(env, 'invitacion', { method: 'POST', origen: 'https://otro.example', body: { token: enlace.split('#')[1], crear: true } });
+    assert.equal(r.status, 403);
+    assert.equal((await conToken(enlace)).status, 200);
+  });
+
+  it('en la base no quedan ni el token ni la contraseña, y ninguna respuesta lleva la huella', async () => {
+    const { clave, enlace } = await alta('nueva');
+    const base = ['cuentas', 'cuentas_historia', 'invitaciones', 'auditoria', 'sesiones'].map((t) => JSON.stringify(filas(env, `SELECT * FROM ${t}`))).join();
+    assert.ok(!base.includes(clave) && !base.includes(enlace.split('#')[1]));
+    const { hash } = filas(env, "SELECT hash FROM cuentas WHERE usuario = 'nueva'")[0];
+    assert.match(hash, /^pbkdf2-sha256\$5000\$/);
+    for (const ruta of ['cuentas', 'cuentas/registro', 'cuentas/exportar?que=cuentas', 'cuentas/exportar?que=registro']) {
+      const texto = await (await pedir(env, ruta, { cookie: jefa })).text();
+      assert.ok(!texto.includes('pbkdf2') && !texto.includes(clave), ruta);
+    }
+  });
+});
+
+describe('acceso por un tiempo', () => {
+  const iso = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+  it('vence en ese segundo: se cierra la sesión abierta y el ingreso dice por qué', async (t) => {
+    const fin = Math.ceil(Date.now() / 1000) * 1000 + 2 * HORA;
+    const { clave, cookie } = await alta('temporal', { vence: iso(fin) });
+    t.mock.timers.enable({ apis: ['Date'], now: fin - 1000 });
+    assert.equal((await pedir(env, 'me', { cookie })).status, 200);
+    t.mock.timers.setTime(fin);
+    assert.equal((await pedir(env, 'me', { cookie })).status, 401);
+    const r = await pedir(env, 'login', { method: 'POST', body: { username: 'temporal', password: clave } });
+    assert.equal(r.status, 403);
+    assert.match((await r.json()).error, /venció el \d\d\/\d\d\/\d{4} a las \d\d:\d\d, hora de Lima/);
+    // A quien no sabe la contraseña no se le cuenta que la cuenta existe.
+    assert.equal((await pedir(env, 'login', { method: 'POST', body: { username: 'temporal', password: 'otra' } })).status, 401);
+  });
+
+  it('acortar el plazo de quien ya está adentro también vale', async (t) => {
+    const { cookie } = await alta('temporal');
+    const fin = Math.ceil(Date.now() / 1000) * 1000 + HORA;
+    assert.equal((await accion(jefa, 'cambiar', 'temporal', 1, persona({ vence: iso(fin) }))).status, 200);
+    assert.equal((await pedir(env, 'me', { cookie })).status, 200);
+    t.mock.timers.enable({ apis: ['Date'], now: fin });
+    assert.equal((await pedir(env, 'me', { cookie })).status, 401);
+  });
+
+  it('la cookie no dura más que el acceso', async () => {
+    const { clave } = await alta('temporal', { vence: iso(Date.now() + HORA) });
+    const r = await pedir(env, 'login', { method: 'POST', body: { username: 'temporal', password: clave } });
+    const [, dura] = r.headers.get('Set-Cookie').match(/Max-Age=(\d+)/);
+    assert.ok(dura > 3500 && dura <= 3600, dura);
+  });
+
+  it('empieza el día que se dijo, y no antes', async (t) => {
+    const inicio = Math.ceil(Date.now() / 1000) * 1000 + DIA;
+    const { clave, cookie } = await alta('futura', { desde: iso(inicio) });
+    assert.equal(cookie, null);
+    t.mock.timers.enable({ apis: ['Date'], now: inicio });
+    assert.ok(await entrar(env, 'futura', clave));
+  });
+
+  it('alargar un acceso vencido lo devuelve con la misma contraseña', async (t) => {
+    const fin = Math.ceil(Date.now() / 1000) * 1000 + HORA;
+    const { clave } = await alta('temporal', { vence: iso(fin) });
+    t.mock.timers.enable({ apis: ['Date'], now: fin + HORA });
+    assert.equal(await entrar(env, 'temporal', clave), null);
+    jefa = await entrar(env, 'jefa');
+    assert.equal((await una('temporal')).situacion, 'vencida');
+    assert.equal((await accion(jefa, 'cambiar', 'temporal', 1, persona({ vence: iso(fin + DIA) }))).status, 200);
+    assert.ok(await entrar(env, 'temporal', clave));
+  });
+});
+
+describe('quitar el acceso', () => {
+  for (const que of ['suspender', 'baja', 'cerrar-sesiones']) {
+    it(`${que} cierra las sesiones abiertas`, async () => {
+      const { cookie, clave } = await alta('sale');
+      assert.equal((await accion(jefa, que, 'sale', 1)).status, 200);
+      assert.equal((await pedir(env, 'me', { cookie })).status, 401);
+      assert.equal(Boolean(await entrar(env, 'sale', clave)), que === 'cerrar-sesiones');
+      assert.equal(filas(env, "SELECT COUNT(*) AS n FROM sesiones WHERE username = 'sale'")[0].n, que === 'cerrar-sesiones' ? 1 : 0);
+    });
+  }
+
+  it('reactivar una suspendida devuelve la misma contraseña; una baja pide otra invitación', async () => {
+    const { clave } = await alta('vuelve');
+    await accion(jefa, 'suspender', 'vuelve', 1);
+    await accion(jefa, 'reactivar', 'vuelve', 2);
+    assert.ok(await entrar(env, 'vuelve', clave));
+    await accion(jefa, 'baja', 'vuelve', 3);
+    const r = await (await accion(jefa, 'reactivar', 'vuelve', 4)).json();
+    assert.equal(await entrar(env, 'vuelve', clave), null);
+    assert.ok(r.invitacion.enlace);
+  });
+
+  it('una baja que también está en el secreto no vuelve a entrar por él', async () => {
+    const c = await una('lectura');
+    await accion(jefa, 'cambiar', 'lectura', 0, persona({ roles: c.roles, pantallas: c.pantallas, interno: c.interno }));
+    await accion(jefa, 'baja', 'lectura', 1);
+    assert.equal(await entrar(env, 'lectura'), null);
+  });
+
+  it('nombre y correo de una baja se borran a los dos años; el usuario y lo que hizo quedan', async (t) => {
+    await alta('antigua');
+    await accion(jefa, 'baja', 'antigua', 1);
+    const limpia = async (ms) => { t.mock.timers.setTime(ms); await entrar(env, 'jefa'); return filas(env, "SELECT nombre, correo FROM cuentas WHERE usuario = 'antigua'")[0]; };
+    const ahora = Date.now();
+    t.mock.timers.enable({ apis: ['Date'], now: ahora });
+    assert.equal((await limpia(ahora + 730 * DIA)).correo, 'antigua@prueba.example');
+    assert.deepEqual(await limpia(ahora + 733 * DIA), { nombre: null, correo: null });
+    assert.ok(filas(env, "SELECT 1 AS si FROM auditoria WHERE username = 'antigua'").length);
+  });
+});
+
+describe('quién puede cambiar una cuenta', () => {
+  it('solo quien administra: las demás reciben 403 en todas las rutas, y queda anotado', async () => {
+    for (const usuario of ['lectura', 'canales', 'seguimiento', 'externo']) {
+      const cookie = await entrar(env, usuario);
+      for (const ruta of ['cuentas', 'cuentas/registro', 'cuentas/exportar?que=cuentas']) assert.equal((await pedir(env, ruta, { cookie })).status, 403, `${usuario} ${ruta}`);
+      assert.equal((await accion(cookie, 'crear', 'intrusa', 0, persona())).status, 403, usuario);
+      assert.ok(filas(env, `SELECT 1 AS si FROM auditoria WHERE username = '${usuario}' AND event = 'sin-permiso' AND item_id = 'cuentas'`).length, usuario);
+    }
+    assert.equal((await pedir(env, 'cuentas')).status, 401);
+    assert.equal(await una('intrusa'), undefined);
+  });
+
+  it('nadie cambia la suya, y las de rescate no se cambian desde el sitio', async () => {
+    const { cookie } = await alta('otra-jefa', { roles: ['admin'] });
+    for (const que of ['cambiar', 'suspender', 'baja', 'invitar', 'revisar', 'cerrar-sesiones']) {
+      assert.equal((await accion(cookie, que, 'otra-jefa', 1, persona({ roles: ['admin'] }))).status, 403, que);
+      assert.equal((await accion(cookie, que, 'jefa', 0, persona())).status, 403, que);
+    }
+    assert.ok((await una('jefa')).origen === 'rescate');
+  });
+
+  it('una fila en la tabla con el nombre de una cuenta de rescate no la reemplaza', async () => {
+    await alta('nueva');
+    env.TABLERO_DB.sqlite.exec(`INSERT INTO cuentas SELECT 'jefa', 1, 'X', 'x@prueba.example', hash, '{"roles":[],"pantallas":[],"interno":false}', NULL, NULL, 'baja', creada_en, creada_por, cambiada_en, cambiada_por, clave_en, NULL, NULL FROM cuentas WHERE usuario = 'nueva'`);
+    assert.equal((await pedir(env, 'cuentas', { cookie: jefa })).status, 200);
+    assert.equal((await una('jefa')).situacion, 'activa');
+  });
+
+  it('a los 15 minutos de haber entrado pide otra vez la contraseña; volver a entrar basta y cierra la sesión anterior', async (t) => {
+    const ahora = Date.now();
+    t.mock.timers.enable({ apis: ['Date'], now: ahora + 14 * 60e3 });
+    assert.equal((await accion(jefa, 'crear', 'a-tiempo', 0, persona())).status, 201);
+    t.mock.timers.setTime(ahora + 16 * 60e3);
+    const r = await accion(jefa, 'crear', 'tarde', 0, persona({ correo: 'tarde@prueba.example' }));
+    assert.deepEqual([r.status, (await r.json()).confirmar], [403, true]);
+    const login = await pedir(env, 'login', { method: 'POST', cookie: jefa, body: { username: 'jefa', password: 'clave-1' } });
+    const otra = login.headers.get('Set-Cookie').match(new RegExp(`${COOKIE}=([^;]+)`))[1];
+    assert.equal((await pedir(env, 'me', { cookie: jefa })).status, 401);
+    assert.equal((await accion(otra, 'crear', 'tarde', 0, persona({ correo: 'tarde@prueba.example' }))).status, 201);
+  });
+
+  it('un cambio pedido desde otro sitio no entra', async () => {
+    const r = await pedir(env, 'cuentas', { method: 'POST', cookie: jefa, origen: 'https://otro.example', body: { accion: 'crear', usuario: 'intrusa', expectedRev: 0, cuenta: persona() } });
+    assert.equal(r.status, 403);
+  });
+
+  it('sin cuentas de rescate, siempre queda alguien que administra sin plazo', async () => {
+    const a = await alta('admin-a', { roles: ['admin'] }), b = await alta('admin-b', { roles: ['admin'] });
+    env.TABLERO_USERS = '{}';
+    assert.equal((await accion(a.cookie, 'suspender', 'admin-b', 1)).status, 200);
+    assert.equal((await accion(a.cookie, 'reactivar', 'admin-b', 2)).status, 200);
+    // Mientras A le quita el permiso a B (o le pone plazo), B ya se lo quitó a A: el segundo cambio dejaría a nadie.
+    const b2 = await entrar(env, 'admin-b', b.clave);
+    const vence = new Date(Date.now() + DIA).toISOString().replace(/\.\d{3}Z$/, 'Z');
+    const db = env.TABLERO_DB, lote = db.batch.bind(db);
+    let revA = 1;
+    for (const cambios of [{}, { roles: ['admin'], vence }]) {
+      let cruce = null;
+      db.batch = async (s) => { db.batch = lote; cruce = await accion(b2, 'cambiar', 'admin-a', revA, persona({ correo: 'admin-a@prueba.example' })); return lote(s); };
+      const r = await accion(a.cookie, 'cambiar', 'admin-b', 3, persona({ correo: 'admin-b@prueba.example', ...cambios }));
+      assert.deepEqual([cruce.status, r.status], [200, 409]);
+      assert.match((await r.json()).error, /sin nadie que lo administre/);
+      assert.equal((await accion(b2, 'cambiar', 'admin-a', revA + 1, persona({ correo: 'admin-a@prueba.example', roles: ['admin'] }))).status, 200);
+      revA += 2;
+    }
+  });
+});
+
+describe('cambios que se cruzan', () => {
+  it('dos personas editan la misma cuenta: entra una, y a la otra se le dice', async () => {
+    const { cookie } = await alta('otra-jefa', { roles: ['admin'] });
+    await alta('tercera');
+    const cambia = (c, nombre) => accion(c, 'cambiar', 'tercera', 1, persona({ nombre, correo: 'tercera@prueba.example' }));
+    const r = await Promise.all([cambia(jefa, 'Una'), cambia(cookie, 'Otra')]);
+    assert.deepEqual(r.map((x) => x.status).sort(), [200, 409]);
+    assert.equal((await una('tercera')).rev, 2);
+    assert.equal(filas(env, "SELECT COUNT(*) AS n FROM cuentas_historia WHERE usuario = 'tercera'")[0].n, 2);
+  });
+
+  it('editar una cuenta mientras la persona crea su contraseña no se la borra', async () => {
+    const { invitacion } = await (await accion(jefa, 'crear', 'nueva', 0, persona())).json();
+    const db = env.TABLERO_DB, lote = db.batch.bind(db);
+    let clave = null;
+    db.batch = async (s) => { db.batch = lote; ({ clave } = await (await conToken(invitacion.enlace, true)).json()); return lote(s); };
+    assert.equal((await accion(jefa, 'cambiar', 'nueva', 1, persona({ nombre: 'Otro Nombre' }))).status, 200);
+    assert.ok(clave && await entrar(env, 'nueva', clave));
+  });
+
+  it('un correo repetido y un usuario que ya existió se rechazan sin guardar nada', async () => {
+    await alta('primera');
+    const r = await accion(jefa, 'crear', 'segunda', 0, persona({ correo: ' Primera@Prueba.example ' }));
+    assert.deepEqual([r.status, (await r.json()).fallas[0].campo], [400, 'correo']);
+    assert.equal(await una('segunda'), undefined);
+    await accion(jefa, 'baja', 'primera', 1);
+    assert.equal((await accion(jefa, 'crear', 'primera', 0, persona())).status, 400);
+    assert.equal((await accion(jefa, 'crear', 'lectura', 0, persona())).status, 400, 'tampoco uno del secreto');
+  });
+
+  it('lo mal escrito dice en qué campo está', async () => {
+    const casos = [[{ correo: 'sin-arroba' }, 'correo'], [{ nombre: 'x\u202ey' }, 'nombre'], [{ pantallas: [], interno: false }, 'permisos'], [{ pantallas: ['todo'] }, 'permisos'],
+      [{ roles: ['superadmin'] }, 'permisos'], [{ interno: 'sí' }, 'permisos'], [{ pantallas: [], roles: ['canales'] }, 'interno'], [{ vence: hace(1) }, 'vence'], [{ vence: '2027-02-31T00:00:00' }, 'vence'],
+      [{ desde: hace(-48), vence: hace(-24) }, 'desde']];
+    for (const [cambios, campo] of casos) {
+      const r = await accion(jefa, 'crear', 'mala', 0, persona(cambios));
+      assert.equal(r.status, 400, JSON.stringify(cambios));
+      assert.deepEqual((await r.json()).fallas.map((f) => f.campo), [campo], JSON.stringify(cambios));
+    }
+    for (const usuario of ['Ab', 'con espacio', 'ñandu', "x' OR 1=1", '../a', 7]) assert.equal((await accion(jefa, 'crear', usuario, 0, persona())).status, 400, String(usuario));
+    assert.equal((await accion(jefa, 'crear', 'mala', 0)).status, 400);
+    assert.equal((await accion(jefa, 'cambiar', 'nadie', 1, persona())).status, 404);
+    assert.equal((await accion(jefa, 'constructor', 'nadie', 1, persona())).status, 400);
+    assert.equal((await accion(jefa, 'cambiar', 'lectura', undefined, persona())).status, 428);
+  });
+});
+
+describe('un despliegue anterior, con el secreto de su día y la misma base', () => {
+  // Lo que hacía el código de antes: huella del token a secas y el rol sin marca.
+  const deAntes = async (token) => env.TABLERO_DB.sqlite.prepare('SELECT username, role FROM sesiones WHERE token_hash = ?').get(await sha256(token));
+
+  it('no reconoce la sesión de una cuenta de la consola, y sí la de una del secreto', async () => {
+    const { cookie } = await alta('nueva');
+    assert.equal(await deAntes(cookie), undefined);
+    assert.equal((await deAntes(jefa)).username, 'jefa');
+  });
+
+  it('no puede abrir sesión para una cuenta que ya se maneja desde la consola', async () => {
+    const c = await una('lectura');
+    await accion(jefa, 'cambiar', 'lectura', 0, persona({ roles: c.roles, pantallas: c.pantallas, interno: c.interno }));
+    const abre = (usuario) => env.TABLERO_DB.sqlite.prepare('INSERT INTO sesiones (token_hash, username, role, created_at, expires_at) VALUES (?, ?, ?, ?, ?)')
+      .run(`huella-${usuario}`, usuario, 'lectura', hace(0), hace(-12));
+    assert.throws(() => abre('lectura'), /se maneja desde la consola/);
+    abre('seguimiento');
+  });
+});
+
+describe('el registro', () => {
+  it('cada cambio dice quién, qué había y qué hay, sin repetir el nombre ni el correo', async () => {
+    await alta('nueva');
+    await accion(jefa, 'cambiar', 'nueva', 1, persona({ nombre: 'Nombre Cambiado', interno: false }));
+    const { eventos } = await (await pedir(env, 'cuentas/registro?usuario=nueva&evento=cuenta', { cookie: jefa })).json();
+    assert.deepEqual(eventos.map((e) => [e.usuario, e.detalle.accion]), [['jefa', 'cambiar'], ['jefa', 'crear']]);
+    assert.deepEqual([eventos[0].detalle.antes.interno, eventos[0].detalle.ahora.interno, eventos[0].detalle.cambio], [true, false, ['nombre', 'correo']]);
+    const todo = JSON.stringify([filas(env, 'SELECT * FROM auditoria'), filas(env, 'SELECT * FROM cuentas_historia')]);
+    assert.doesNotMatch(todo, /Cambiado|prueba\.example/);
+  });
+
+  it('`cuentas_historia` solo se agrega', async () => {
+    await alta('nueva');
+    assert.throws(() => env.TABLERO_DB.sqlite.exec("UPDATE cuentas_historia SET por = 'otro'"), /solo se agrega/);
+    assert.throws(() => env.TABLERO_DB.sqlite.exec('DELETE FROM cuentas_historia'), /solo se agrega/);
+  });
+
+  it('ver se anota una vez por sesión, no en cada consulta', async () => {
+    const { cookie, clave } = await alta('mira');
+    for (let i = 0; i < 4; i++) await estado(cookie);
+    const vistas = () => filas(env, "SELECT item_id FROM auditoria WHERE username = 'mira' AND event = 'vio'");
+    assert.deepEqual(vistas(), [{ item_id: 'tablero-interno' }]);
+    await estado(await entrar(env, 'mira', clave));
+    assert.equal(vistas().length, 2);
+  });
+
+  it('se lee de a cincuenta, sin saltar ni repetir', async () => {
+    const pone = env.TABLERO_DB.sqlite.prepare("INSERT INTO auditoria (at, username, event) VALUES (?, 'relleno', 'prueba')");
+    for (let i = 0; i < 120; i++) pone.run(hace(0));
+    const ids = [];
+    for (let antes = ''; ;) {
+      const { eventos, hayMas } = await (await pedir(env, `cuentas/registro?evento=prueba&antes=${antes}`, { cookie: jefa })).json();
+      ids.push(...eventos.map((e) => e.id));
+      if (!hayMas) break;
+      antes = ids.at(-1);
+    }
+    assert.equal(ids.length, 120);
+    assert.equal(new Set(ids).size, 120);
+  });
+
+  it('el CSV no deja que un nombre se vuelva una fórmula, y la descarga queda anotada', async () => {
+    await alta('nueva', { nombre: '=HYPERLINK("http://malo.example")' });
+    const texto = await (await pedir(env, 'cuentas/exportar?que=cuentas', { cookie: jefa })).text();
+    assert.doesNotMatch(texto, /(^|,)"?=HYPERLINK/m);
+    assert.match(texto, /HYPERLINK/);
+    assert.deepEqual(filas(env, "SELECT username FROM auditoria WHERE event = 'exportar'"), [{ username: 'jefa' }]);
+  });
+
+  it('si no se puede anotar que alguien miró, el tablero sale igual y queda dicho', async (t) => {
+    const { cookie } = await alta('mira');
+    env.TABLERO_DB.sqlite.exec("CREATE TRIGGER lleno BEFORE INSERT ON vistos BEGIN SELECT RAISE(ABORT, 'lleno'); END");
+    const dicho = t.mock.method(console, 'error', () => {});
+    assert.equal((await estado(cookie)).status, 200);
+    assert.equal(dicho.mock.callCount(), 1);
+  });
+});
+
+it('una base de antes, sin las tablas de cuentas, las crea en el primer ingreso y no pierde nada', async () => {
+  await conSedes(env);
+  for (const t of ['cuentas_historia', 'cuentas_guardia', 'invitaciones', 'vistos']) env.TABLERO_DB.sqlite.exec(`DROP TABLE ${t}`);
+  env.TABLERO_DB.sqlite.exec('DROP TRIGGER sesiones_solo_del_panel; DROP TABLE cuentas');
+  const cookie = await entrar(env, 'jefa');
+  assert.ok(cookie);
+  assert.equal((await pedir(env, 'cuentas', { cookie })).status, 200);
+  assert.equal(filas(env, 'SELECT COUNT(*) AS n FROM registros')[0].n, 3);
+  assert.equal((await handle(new Request(`${ORIGEN}/api/tablero/salud`), env)).status, 200);
+});

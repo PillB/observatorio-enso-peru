@@ -16,12 +16,14 @@ Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`, salv
 |---|---|---|
 | `POST login` `{username, password}` | Cualquiera con cuenta | `{usuario, roles, modo, veTablero, leer, escribir, expiresAt}` y la cookie de 12 horas |
 | `GET me`, `POST logout` | Con sesión | Lo mismo que el ingreso; cierra la sesión |
-| `GET estado` | Quien lee los nueve tipos (`lectura`, `seguimiento`) | `{externo, interno, prospectiva}` y `ETag`; `null` si nunca llegó. Con `If-None-Match` igual, 304 |
-| `GET ayer` | Los mismos | El documento interno como era hace 24 horas, con `ETag`: de cada registro, la última revisión cuya hora del dato ya había llegado. El catálogo y la configuración son los de hoy. Lo que nadie reportó ese día va en `faltantes` |
+| `GET estado` | Quien tiene alguna pantalla | `{externo, interno, prospectiva, acceso}` y `ETag`, solo con lo que usan sus pantallas ([cuentas](#las-cuentas)); `null` si nunca llegó o no le toca. Con `If-None-Match` igual, 304 |
+| `GET ayer` | Quien además ve lo interno | El documento interno como era hace 24 horas, con `ETag`: de cada registro, la última revisión cuya hora del dato ya había llegado. El catálogo y la configuración son los de hoy. Lo que nadie reportó ese día va en `faltantes` |
 | `GET registros?tipo=` | Quien lee ese tipo | `{registros, faltantes, confirmaciones, maxHoras, puedeEscribir}` |
 | `POST registros` `{tipo, demo, expectedRev, registro, clave?, revisado?}` | Quien escribe ese tipo | 201 `{registro}`; 200 si repite un envío ya guardado |
 | `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
 | `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV, con las horas en UTC y el título de esas columnas que lo dice |
+| `GET cuentas`, `POST cuentas` `{accion, usuario, expectedRev, cuenta?}`, `GET cuentas/registro`, `GET cuentas/exportar?que=` | `admin` | Las cuentas, sus cambios, el registro de uso y su CSV ([cuentas](#las-cuentas)) |
+| `POST invitacion` `{token, crear?}` | Quien tiene el enlace | De quién es la invitación; con `crear: true`, la contraseña, una sola vez |
 | `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
 | `POST ingesta/externo`, `POST ingesta/publico`, `POST ingesta/prospectiva`, `POST ingesta/tormentas`, `POST ingesta/radar` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los tres primeros dicen con `demo` si son un ejemplo, que en modo `real` se rechaza; el de tormentas y el de radar, siempre `false`: son datos públicos y de verdad en cualquier modo. Al guardar esos y el público se borra el anterior |
 | `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva", "horasDesdePublico", "horasDesdeTormentas", "horasDesdeRadar"}` |
@@ -131,9 +133,42 @@ La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuent
 | `entorno` | seguridad, gestion_riesgo, canales | lectura, seguimiento |
 | `inspeccion` | gestion_riesgo | lectura, seguimiento, mantenimiento |
 | `medida` | seguimiento, admin | todos |
-| `registro_externo` | seguimiento, gestion_riesgo | todos |
+| `registro_externo` | externo; en las cuentas del secreto, también seguimiento y gestion_riesgo | todos |
 
 `admin` configura, pero no ve la salud del personal.
+
+## Las cuentas
+
+Hay dos orígenes, y conviven:
+
+| Origen | Dónde está | Quién la cambia |
+|---|---|---|
+| Secreto | `TABLERO_USERS`, en Cloudflare. Las de siempre: misma contraseña y mismos permisos | Quien entra a Cloudflare. Las que ahí tienen `admin` son las **cuentas de rescate**: el sitio no las cambia nunca |
+| Consola | La tabla `cuentas` de `TABLERO_DB` | Quien administra, en la pestaña «Cuentas». Nadie cambia la suya |
+
+Si un usuario está en los dos, vale la consola, salvo que sea de rescate. Cambiar desde la consola una cuenta del secreto la
+pasa a la tabla con la misma contraseña.
+
+**Qué lleva una cuenta:** usuario, nombre, correo, `permisos` `{roles, pantallas, interno}`, desde cuándo y hasta cuándo
+(`desde`, `vence`) y estado (`activa`, `suspendida`, `baja`). Las pantallas son `amanecio`, `viene`, `detalle` e `indicadores`;
+lo público no pide cuenta. Sin pantallas no se ve ninguna. Lo externo va entero a cualquier pantalla, porque son datos
+oficiales ya publicados y la cinta de alertas no se le puede esconder a nadie. La proyección va solo con `viene`, y lo interno, solo con `interno` y
+solo los tipos que usan esas pantallas.
+
+| Tabla | Una fila por | Para qué |
+|---|---|---|
+| `cuentas` | usuario | Lo de ahora. El correo no se repite entre las que no son baja |
+| `cuentas_historia` | (usuario, `rev`) | Cada cambio de permisos. Solo se agrega: dos disparadores rechazan cambiar o borrar. No lleva nombre ni correo |
+| `cuentas_guardia` | una sola | Su `CHECK` anula el cambio que dejaría a nadie administrando sin plazo |
+| `invitaciones` | usuario | La huella del enlace y hasta cuándo sirve: 72 horas, una vez |
+| `vistos` | (sesión, qué) | Para anotar una vez por sesión, y no en cada consulta, qué se miró |
+
+Son tablas nuevas: ninguna de las que existían cambia. Se crean solas en el primer uso.
+
+**Volver atrás sin dejar a nadie afuera.** Al publicar la versión anterior, las cuentas del secreto entran como siempre. Las
+creadas en la consola no entran hasta que se vuelva a publicar esta: la versión anterior no las conoce. Las del secreto que ya pasaron a
+la consola tampoco, a propósito: ahí tendrían los permisos que se les quitaron (disparador `sesiones_solo_del_panel`; para
+levantarlo, `DROP TRIGGER sesiones_solo_del_panel` en la consola de D1). No hace falta borrar ninguna tabla.
 
 La tabla `auditoria` anota ingresos, intentos fallidos, salidas, descargas y cambios: cuenta, hora, registro e IP, nunca los
 valores guardados. La excepción es la configuración, que queda con lo anterior y lo nuevo. La IP se borra a los 30 días.

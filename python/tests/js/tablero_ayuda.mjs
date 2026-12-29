@@ -9,7 +9,7 @@ import { FakeD1 } from './fake-d1.mjs';
 export const ORIGEN = 'https://enso-peru.pages.dev';
 export const TOKEN = 'token-de-prueba-para-el-robot-0123456789';
 export const TOKEN_TORMENTAS = 'token-de-prueba-para-tormentas-0123456789';
-export const ROLES = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'admin'];
+export const ROLES = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'externo', 'admin'];
 const CONTRATO = new URL('../../../docs/tablero/contrato/ejemplos/', import.meta.url);
 export const ejemplo = (nombre) => JSON.parse(readFileSync(new URL(`${nombre}.json`, CONTRATO), 'utf8'));
 const DISTRITOS = { districts: { 200101: 'Piura', 200601: 'Sullana', 140101: 'Chiclayo' } };

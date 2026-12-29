@@ -50,11 +50,12 @@ const MATRIZ = {
   seguridad: /* */ 'L    L      ·     ·     E      E       ·      L      L',
   gestion_riesgo: 'E    E      L     ·     ·      E       E      L      E',
   seguimiento: /**/'L    L      L     L     L      L       L      E      E',
+  externo: /*   */ '·    ·      ·     ·     ·      ·       ·      ·      E',
   admin: /*     */ 'E    ·      ·     ·     ·      ·       ·      E      L',
 };
 
 describe('permisos', () => {
-  it('las 144 celdas de la matriz, por la API', async () => {
+  it('las 162 celdas de la matriz, por la API', async () => {
     let celdas = 0;
     for (const rol of ROLES) {
       const cookie = await entrar(env, rol);
@@ -68,7 +69,7 @@ describe('permisos', () => {
         celdas += 2;
       }
     }
-    assert.equal(celdas, 144);
+    assert.equal(celdas, 162);
   });
 
   it('el lote, el historial y el CSV piden permiso de escritura; el documento, leer los nueve tipos', async () => {
