@@ -224,3 +224,14 @@ test('lo que hay que saber de un número no se pierde al mirar un periodo: qué 
   assert.match(ve('sanitario'), /tb-aparte">; sin UCI libre: Tacna/); assert.match(camas.largo, /ahora, sin UCI libre en esos hospitales: Tacna/);
   assert.match(dengues.largo, /ahora, 20 en las unidades solo para dengue y 30 en otros servicios/);
 });
+
+test('una falla que empezó antes de medianoche es una sola, y dos fallas seguidas siguen siendo dos', () => {
+  const con = (juntos) => enCada('luz', luz({ desde: '2026-11-28', dias: 1, valores: dias(31, (k) => 20 + (juntos.find((j) => j.dia === `2026-12-${String(k - 2).padStart(2, '0')}`)?.cuantos || 0)), juntos })).semana;
+  const una = con([{ dia: '2026-12-25', cuantos: 1 }, { dia: '2026-12-26', cuantos: 65 }]);
+  assert.match(una.extra, /^66 son de una sola falla, 26 dic$/);
+  assert.equal(una.breve, '0 % sin contar 66 de una falla', 'la resta sigue siendo por día: quedan 140 contra 140');
+  assert.match(una.velocidad, /, sin la falla del 26 dic$/);
+  assert.match(con([{ dia: '2026-12-25', cuantos: 12 }, { dia: '2026-12-26', cuantos: 11 }]).extra, /^23 son de una sola falla, 25 dic$/);
+  assert.match(con([{ dia: '2026-12-25', cuantos: 30 }, { dia: '2026-12-26', cuantos: 65 }]).breve, /95 de 2 fallas/);
+  assert.match(con([{ dia: '2026-12-23', cuantos: 40 }, { dia: '2026-12-26', cuantos: 65 }]).breve, /105 de 2 fallas/);
+});

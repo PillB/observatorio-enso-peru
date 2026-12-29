@@ -82,6 +82,13 @@ function sinJuntos(cuenta, juntos) {
   const quita = new Map(juntos.map((j) => [j.dia, j.cuantos]));
   return { ...cuenta, valores: cuenta.valores.map((v, k) => Math.max(0, v - (quita.get(sumaDias(cuenta.desde, k)) || 0))) };
 }
+/** Una falla puede empezar antes de medianoche y seguir después: llega repartida en dos días. Con menos de veinte, un día no es otra falla (ext_acumulado.py): se cuenta
+ * con la de al lado, en el día que tuvo más. */
+const SON_FALLA = 20;
+const seSiguen = (a, b) => a && sumaDias(a.hasta, 1) === b.dia && Math.min(a.cuantos, b.cuantos) < SON_FALLA;
+const unaSola = (a, b) => ({ dia: b.cuantos > a.cuantos ? b.dia : a.dia, cuantos: a.cuantos + b.cuantos, hasta: b.dia });
+const fallas = (juntos) => [...juntos].sort((a, b) => a.dia.localeCompare(b.dia))
+  .reduce((l, j) => (seSiguen(l.at(-1), j) ? [...l.slice(0, -1), unaSola(l.at(-1), j)] : [...l, { ...j, hasta: j.dia }]), []).map(({ dia, cuantos }) => ({ dia, cuantos }));
 /** Cuántos hechos distintos empezaron en el periodo: ``cual`` es «nuevos» o «huaicos» (ext_acumulado.py). Cada uno cuenta una vez, aunque dure varios días. ``atraso``: cuántos días le faltan
  * a su tabla para llegar a ayer. ``juntos``: los registros de un solo hecho dentro del periodo. ``quitados``: los que no entran en el cambio, que pueden estar en el tramo de antes. */
 export function hechosEn(i, cual, periodo) {
@@ -91,5 +98,5 @@ export function hechosEn(i, cual, periodo) {
   const tramo = lee(cuenta);
   if (tramo.falta) return tramo;
   const { previo, fechas } = juntos.length ? lee(sinJuntos(cuenta, juntos)) : tramo, desde = periodoDe(periodo).contra === 'previo' ? sumaDias(tramo.desde, -7 * tramo.semanas) : tramo.desde;
-  return { ...tramo, previo, fechas, atraso, juntos: juntos.filter((j) => j.dia >= tramo.desde), quitados: juntos.filter((j) => j.dia >= desde) };
+  return { ...tramo, previo, fechas, atraso, juntos: fallas(juntos.filter((j) => j.dia >= tramo.desde)), quitados: fallas(juntos.filter((j) => j.dia >= desde)) };
 }
