@@ -117,7 +117,7 @@ button { font: inherit; color: inherit; }
 .brand svg { flex: none; }
 .brand-name { font-weight: 700; font-size: 1.02rem; letter-spacing: -0.01em; white-space: nowrap; }
 .brand-tag { display: block; font-size: 0.75rem; color: var(--fg-3); font-weight: 500; white-space: nowrap; }
-.header-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.header-actions { position: relative; margin-left: auto; display: flex; gap: 6px; align-items: center; }
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); color: var(--fg-2); cursor: pointer; font-size: 0.9rem; font-weight: 600; }
 a.icon-btn { text-decoration: none; }
 .icon-btn:hover { border-color: var(--brand); color: var(--brand); }
@@ -530,6 +530,9 @@ table.grd .chip { white-space: normal; }
 .tag-place { display: inline-flex; align-items: center; gap: 3px; }
 .tag-place svg { width: 13px; height: 13px; flex: none; }
 .tag-approx { border-style: dashed; }
+.fc-nada { color: var(--fg-3); }
+.tag-more { display: inline-block; vertical-align: middle; }
+.tag-more > summary { display: inline-flex; align-items: center; min-height: 24px; cursor: pointer; text-decoration: underline; color: var(--fg-2); }
 .tag-kind { font-weight: 600; }
 .tag-hazard { background: var(--watch-bg); color: var(--watch); font-weight: 600; }
 .src-links { margin: 6px 0 0; font-size: 0.84rem; color: var(--fg-3); overflow-wrap: anywhere; }
@@ -727,6 +730,7 @@ table.grd .chip { white-space: normal; }
 .ph-vigente, .ph-en-curso { background: var(--fg); color: var(--bg); }
 .ph-proxima { background: transparent; border: 1px dashed var(--fg-2); color: var(--fg-2); }
 .ph-vencida { text-decoration: line-through; }
+.ph-cancelado { background: transparent; border: 1px solid var(--fg-2); color: var(--fg-2); }
 .feed-level { margin: 2px 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .amap-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 0.82rem; color: var(--fg-2); }
 .amap-legend li { display: flex; align-items: center; gap: 8px; }
@@ -1134,6 +1138,7 @@ table.grd .chip { white-space: normal; }
 
 /* Mi zona: calendario de peligros por mes */
 .zn-season td { text-align: center; min-width: 34px; }
+@media print { #zn-season-resto { display: table-row-group; } .zn-season-mas { display: none; } }
 .zn-h0 { color: var(--fg-3); }
 .zn-h1 { background: color-mix(in srgb, var(--brand-2) 14%, transparent); }
 .zn-h2 { background: color-mix(in srgb, var(--brand-2) 30%, transparent); }
@@ -1302,6 +1307,8 @@ table.grd .chip { white-space: normal; }
 .bol-do dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 8px 0 4px; font-size: 0.88rem; }
 .bol-do dd { margin: 0; }
 .bol-tie { display: flex; gap: 6px; align-items: flex-start; flex-wrap: wrap; margin: 6px 0 0; }
+.solo-papel { display: none; }
+@media print { .solo-papel { display: inline; } }
 .bol-tie svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
 .bol-name { font-weight: 700; padding: 0; color: inherit; text-decoration: underline dotted; }
 .bol-tbl-ctl { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -1383,7 +1390,8 @@ table.grd .chip { white-space: normal; }
   .bol-compass, .bol-abbr, .fc-switch, .bol-tie button { display: none !important; }
   .bol-ficha { gap: 4px; zoom: 0.74; }
   /* En papel sobra lo que explica la pantalla (el orden está en el sitio): deja aire para letras más anchas. */
-  .bol-sheet .bol-order, .bol-sheet .bol-tie, .bol-ficha .fc-tl .muted { display: none !important; }
+  .bol-sheet .bol-order, .bol-tie svg, .bol-ficha .fc-tl .muted { display: none !important; }
+  .bol-sheet .bol-tie { margin: 2px 0 0; font-size: 8pt; }
   .bol-ficha .fc-lead { font-size: 9pt; margin-bottom: 3px; } .bol-ficha .fc-key ul { gap: 1px; }
   /* Ocho filas: el mínimo de 34px de pantalla no cabe siempre en A4. También aplica al mapa de respaldo. */
   .bol-sheet .bol-tiles { max-width: 190px; gap: 2px; }
@@ -1433,6 +1441,8 @@ table.data.bol-table td.num { text-align: right; white-space: nowrap; }
 .ver-opt input { margin-top: 3px; accent-color: var(--brand); width: 18px; height: 18px; flex: none; }
 .ver-opt-l { display: grid; gap: 2px; }
 .ver-optout { margin-top: 14px; background: transparent; }
+#ver-optout-st { margin: 6px 0 0; }
+#ver-optout-st:empty { margin: 0; }
 /* Colgado de su botón, el panel (380 px) se salía por la izquierda entre 561 y 680 px, con las opciones fuera. */
 @media (max-width: 760px) { .ver-pop { position: fixed; right: 12px; top: max(64px, var(--hdr-row, 0px)); max-height: min(78vh, 640px, calc(100dvh - max(64px, var(--hdr-row, 0px)) - 8px)); } } /* bajo la fila de los botones, que puede ocupar más de una línea */
 @media (max-width: 560px) { .ver-pop { left: 12px; width: auto; } }

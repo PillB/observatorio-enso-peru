@@ -168,3 +168,48 @@ describe('geometría sin DOM', () => {
     assert.ok(x > 150 && x < 210 && y > 450 && y < 510, `${x}, ${y}`);
   });
 });
+
+describe('listas cortadas de la ficha', () => {
+  const filas = (n) => Array.from({ length: n }, (_, i) => ({ id: `${i}`, label: `Peligro ${i + 1}`, v: 100 - i }));
+
+  it('las barras que no caben se cuentan y se pueden abrir', () => {
+    const [aLaVista, detras] = String(DT.bars(filas(20), { tope: 6 })).split('<details');
+    assert.deepEqual([aLaVista, detras].map((x) => x.match(/Peligro \d+/g).length), [6, 14]);
+    assert.match(detras, /Ver los otros 14/);
+    assert.match(detras, /<ol class="hz-bars" start="7">/, 'la numeración sigue');
+    assert.doesNotMatch(String(DT.bars(filas(7), { tope: 6 })), /<details/, 'si sobra una, se muestra');
+  });
+
+  it('los distritos de una casilla que no caben se cuentan, y el mapa los tiene', () => {
+    const ctx = { D: { sum: { nombres: { departamento: { '02': 'Áncash' } } } }, H: { shortName: (_, c) => `Distrito ${+c.slice(2)}` } };
+    const lista = (n) => Array.from({ length: n }, (_, i) => [`02${String(i + 1).padStart(4, '0')}`, { freq: 0.9, pob: 50 }]);
+    const texto = (n) => String(DT.crossedList(ctx, lista(n), 15));
+    assert.equal(texto(40).match(/data-area/g).length, 15);
+    assert.match(texto(40), /Son los 15 con daños más frecuentes, de 40\./);
+    assert.equal(texto(16).match(/data-area/g).length, 16);
+    assert.doesNotMatch(texto(16), /Son los/);
+  });
+
+  it('los más nombrados dicen de cuántos son', () => {
+    const texto = (n) => String(DT.masNombrados('Centros poblados', Array.from({ length: n }, (_, i) => ({ key: `l:${i}`, name: `Pueblo ${i}`, registros: 9 })), (w) => w.name));
+    assert.match(texto(1234), /más nombrados \(10 de 1\s?234\)<\/h4>/);
+    assert.equal(texto(1234).match(/data-foco/g).length, 10);
+    assert.match(texto(11), /más nombrados<\/h4>/);
+    assert.equal(texto(11).match(/data-foco/g).length, 11);
+  });
+
+  it('el ranking dice cuántos lugares hay, también si es uno o ninguno', async () => {
+    const { rankIntro } = await import('../../../public/assets/js/historico.js');
+    assert.match(rankIntro(1700, 40), /^Los 40 primeros de 1\s?700 con los filtros elegidos\. Para ver otro/);
+    assert.match(rankIntro(25, 25), /^Los 25 con los filtros elegidos\. Es también/);
+    assert.match(rankIntro(1, 1), /^El único con los filtros elegidos\./);
+    assert.match(rankIntro(0, 0), /^Ningún lugar tiene un valor/);
+  });
+
+  it('la leyenda dice cuántos ríos no se dibujan', () => {
+    const de = (min) => R.reaches.filter((r) => r.r >= min).length;
+    assert.ok(de(3) < de(2) && de(2) < R.reaches.length);
+    assert.equal(DT.riverNote(R, 3, 'Elija una cuenca'), ` en 3 registros o más: ${de(3)} de ${R.reaches.length}. Elija una cuenca para ver todos los suyos`);
+    assert.equal(DT.riverNote(R, 1, 'Elija una cuenca'), ' en registros');
+  });
+});

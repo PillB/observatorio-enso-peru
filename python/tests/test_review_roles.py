@@ -21,7 +21,8 @@ pytestmark = pytest.mark.proceso
 
 REPO = ROOT.parent
 DOC = (REPO / "docs/process/REVIEW_ROLES.md").read_text(encoding="utf-8")
-LEDGER = (REPO / "docs/TRADEOFFS.md").read_text(encoding="utf-8")
+#: Las compensaciones hasta el 28-12-2026 y, desde ahí, las de cada ronda en su archivo.
+LEDGER = "\n".join(p.read_text(encoding="utf-8") for p in [REPO / "docs/TRADEOFFS.md", *sorted((REPO / "docs/rondas").glob("*.md"))])
 FIELDS = ["Mandate", "Activates on", "Input level", "Veto scope", "Escalation"]
 LEVELS = set("DVASCP-")
 AUTHOR = "DEV"
@@ -283,6 +284,8 @@ def test_doc_matrix_and_roles():
     (".github/workflows/observatory.yml", {"SEC", "QRE"}),
     ("scripts/review/verdict.mjs", {"SEC", "QRE", "ARC"}),
     ("AGENT.md", {"SEC", "QRE", "ARC"}),
+    ("AGENTS.md", {"SEC", "QRE", "ARC"}),
+    ("CLAUDE.md", {"SEC", "QRE", "ARC"}),
     ("docs/process/REVIEW_ROLES.md", {"SEC", "QRE", "ARC"}),
 ])
 def test_doc_critical_files_call_the_roles_that_can_stop_them(path, needed):
@@ -357,14 +360,18 @@ def test_doc_command_for_a_later_review_hides_nothing_of_the_pull_request(tmp_pa
 
 
 def test_only_the_process_documents_are_left_out_of_the_publication():
-    """Corren en cada PR. La lista va a mano: la marca puesta en una prueba de datos la sacaría de la publicación."""
+    """Corren en cada PR: los documentos de trabajo y las dos pruebas de cómo está escrito el código (``test_cortes.py`` y
+    ``test_robots_gobierno.py``). La lista va a mano: la marca puesta en una prueba de datos la sacaría de la suite que corre
+    sobre lo publicado."""
     marked = {p.name for p in (REPO / "python/tests").glob("**/*.py") if re.search(r'^[^#"\n]*mark\.proceso', p.read_text(encoding="utf-8"), re.M)}
-    assert marked == {"test_agent_md.py", "test_review_roles.py", "test_review_verdict.py"}
+    assert marked == {"test_agent_md.py", "test_cortes.py", "test_review_roles.py", "test_review_verdict.py", "test_robots_gobierno.py"}
 
 
 @pytest.mark.parametrize("path, command", [
     ("workflows/ci.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "not browser" --durations=30'),
-    ("workflows/observatory.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "not browser and not proceso"'),
+    ("workflows/observatory.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "nucleo and not browser"'),
+    ("workflows/despues-de-publicar.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "not browser and not proceso"'
+                                          ' --junitxml=test-results/unitarias.xml'),
     ("scripts/registry-gate.sh", '(cd python && python -m tools.build_registry --check && python -m pytest -q -p no:cacheprovider'
                                  ' -n auto --dist worksteal -m "not browser and not proceso")'),
 ])
@@ -453,6 +460,6 @@ def test_every_decision_red_team_in_docs_process_is_complete():
 def test_every_trade_off_cited_is_in_the_ledger_once():
     ids = ledger_ids(LEDGER)
     assert ledger_ids("| T1 | x |\n|---|\n| T12 | y |\nT3") == ["T1", "T12"]
-    assert len(ids) == len(set(ids)), f"números repetidos en docs/TRADEOFFS.md: {ids}"
+    assert len(ids) == len(set(ids)), f"números de compensación repetidos: {sorted(i for i in set(ids) if ids.count(i) > 1)}"
     cited = set(re.findall(r"\bT\d+\b", DOC))
-    assert cited and cited <= set(ids), f"compensaciones citadas que no están en docs/TRADEOFFS.md: {cited - set(ids)}"
+    assert cited and cited <= set(ids), f"compensaciones citadas que no están en docs/TRADEOFFS.md ni en docs/rondas: {cited - set(ids)}"

@@ -32,7 +32,7 @@ from datetime import datetime, timedelta
 from typing import Callable, Optional
 from urllib.parse import quote, urlsplit, urlunsplit
 
-from .textnorm import fold, lookup
+from .textnorm import fit_text, fold, lookup
 
 #: Feeds cuyas publicaciones enlazan un PDF que se lee (adaptador ``indeci-coen``).
 FOLLOW_ADAPTERS = ("indeci-coen",)
@@ -58,11 +58,16 @@ KEEP_DAYS = 21
 MAX_PDF_BYTES = 15 * 2**20
 #: Más lugares que estos se publican por departamento (el resumen sigue nombrando las provincias).
 MAX_PLACES = 25
+#: Largo del resumen de una publicación con su PDF leído. Más que el de un feed (600), porque suma los lugares y el párrafo:
+#: con 600, el del boletín 432 perdía sus 20 departamentos, y su párrafo termina en lo más fuerte («en la costa norte se
+#: prevén lluvias de fuerte a extrema intensidad, principalmente en Tumbes»). Con 1300 entran completos los guardados.
+SUMMARY_MAX = 1300
 #: Versión de lo que ``read`` saca de un PDF. Una lectura guardada con una versión anterior se repite una vez (lo
 #: nuevo de la 2: el umbral de la estación de los avisos hidrológicos; de la 3: el umbral leído sobre el texto
-#: plegado, con «se encuentra en el umbral de color naranja» o una palabra partida al final de la línea), en vez de
-#: dejar esos avisos sin nivel.
-READ_VERSION = 4  # identifica el aviso SENAMHI, no el número del boletín COEN
+#: plegado, con «se encuentra en el umbral de color naranja» o una palabra partida al final de la línea; de la 4: el
+#: número del aviso del SENAMHI y no el del boletín del COEN; de la 5: el párrafo entero, que se guardaba cortado en 420),
+#: en vez de dejar esos avisos sin nivel o sin lo más fuerte.
+READ_VERSION = 5
 
 _PDF_RE = re.compile(r'href="(https?://portal\.indeci\.gob\.pe/wp-content/uploads/[^"]+?\.pdf)"', re.I)
 _PAGE_RE = re.compile(r"^https?://portal\.indeci\.gob\.pe/emergencias/[^?#]+", re.I)
@@ -393,10 +398,7 @@ _FUENTE_RE = re.compile(r"Fuente\s*:\s*(?P<src>Aviso\s+N\s*[°º]?\s*\d+[^\n]*(?
 def _body(s: str) -> str:
     """El párrafo del aviso, sin lo que el PDF pone después (rótulos, «Fuente:», la leyenda del mapa)."""
     s = _flat(re.split(r"\n\s*(?:BOLET[ÍI]N|INDECI|Fuente|SOLO|M[OÓ]DULO|Chorrillos|IMPACTO|En aplicaci)", s)[0])
-    if len(s) > 420:  # hasta la última oración completa
-        cut = s[:420].rfind(". ")
-        s = s[:cut + 1] if cut > 120 else s[:419].rstrip() + "…"
-    return s
+    return fit_text(re.sub(r"(?<=\.)\s*[A-ZÁÉÍÓÚÑ ]{4,}$", "", s), SUMMARY_MAX)
 
 
 _PROSE_RE = re.compile(
@@ -549,7 +551,8 @@ def read(text: str, title: str = "") -> dict:
 
 
 def summary(doc: dict, kind: str = "meteorológico") -> str:
-    """Resumen del aviso con lo que dice su PDF (la vigencia en la forma que lee ``severity.validity``)."""
+    """Resumen del aviso con lo que dice su PDF (la vigencia en la forma que lee ``severity.validity``). El párrafo va al
+    final: si el resumen no entra completo, se recorta él y no los departamentos ni el umbral de la estación."""
     gz = _gz()
     parts = []
     if doc.get("what"):
@@ -558,14 +561,14 @@ def summary(doc: dict, kind: str = "meteorológico") -> str:
     if doc.get("when"):
         when = doc["when"]
         parts.append(f"VIGENCIA: {when}." if re.match(r"\d", when) else f"Vigencia: {when.lower()}.")
-    if doc.get("body"):
-        parts.append(doc["body"])
     parts += _extra_parts(doc)
     codes = doc.get("codes") or []
     if codes:
         names = [gz.label(c)["name"] for c in codes if gz.valid(c)]
         shown = ", ".join(names[:12]) + (f" y {len(names) - 12} más" if len(names) > 12 else "")
         parts.append(f"Según el PDF del COEN ({doc.get('basis') or 'lugares'}): {shown}.")
+    if doc.get("body"):
+        parts.append(doc["body"])
     return _flat(" ".join(parts))
 
 
@@ -721,10 +724,9 @@ def _unanswered(entry: dict) -> bool:
 
 
 def _needs_read(item: dict, prev: dict) -> bool:
-    """Sin leer, con error y aún con intentos, o un aviso hidrológico leído antes de identificar el número SENAMHI."""
+    """Sin leer, con error y aún con intentos, o un aviso leído con una versión anterior del lector (``READ_VERSION``)."""
     if prev.get("status") in READ_OK:
-        stale = int(prev.get("v") or 1) < READ_VERSION and (item.get("title") or "").lower().startswith("aviso hidrol")
-        return stale and prev.get("status") == "ok"
+        return prev["status"] == "ok" and is_bulletin(item) and int(prev.get("v") or 1) < READ_VERSION
     return _unanswered(prev) or int(prev.get("tries") or 0) < MAX_TRIES
 
 
@@ -803,6 +805,20 @@ def _unconfirmed_hydro_title(it: dict, old: re.Match) -> str:
     return f"Aviso hidrológico difundido por el COEN (boletín N° {old.group(1)})"
 
 
+#: Un campo de la plantilla del COEN sin llenar: «Vigencia: [vigencia]», «AVISO N°[Nsenamhi]: [TsenamhiA]».
+_BLANK_RE = re.compile(r"\[\s*[A-Za-z]\w*\s*\]")
+_FILLED = ("what", "num", "when", "body", "source")
+
+
+def _without_blanks(doc: dict) -> dict:
+    """Un PDF con campos sin llenar (los de «Incremento del caudal…» de diciembre de 2026) no cambia el titular ni la vigencia
+    del RSS, que sí los trae: el aviso N° 1989 regía «del 27-12-2026 (04:00 h) al 27-12-2026 (10:00 h)» y el sitio decía
+    «vigencia: [vigencia]». El umbral, los lugares y el número del PDF sí valen."""
+    if not any(_BLANK_RE.search(str(doc.get(k) or "")) for k in _FILLED):
+        return doc
+    return {k: v for k, v in doc.items() if k not in _FILLED}
+
+
 def _apply_doc(item: dict, doc: Optional[dict]) -> dict:
     doc = doc or {}
     if doc.get("status") != "ok":
@@ -810,7 +826,7 @@ def _apply_doc(item: dict, doc: Optional[dict]) -> dict:
     _hydro_title(item, doc)
     if _identity_disagrees(item, doc):
         return {}
-    return doc
+    return _without_blanks(doc)
 
 
 def _summary_kind(title: str) -> str:
@@ -850,10 +866,10 @@ def apply(items: list[dict], cache: dict) -> int:
             # Un reporte de emergencia: lo que dice el RSS (el hecho, «Ocurrió el …», que ``severity.occurred``
             # lee) se queda; los lugares del PDF van después.
             if "Según el PDF del COEN" not in before:
-                it["summary"] = clean_text(f"{before} {text}".strip(), 900)
+                it["summary"] = fit_text(before, SUMMARY_MAX, text)
         elif text:
             tail = re.search(r"Difundido por el COEN del INDECI[^.]*\.", before)
-            it["summary"] = clean_text(text + (f" {tail.group(0)}" if tail else ""), 600)
+            it["summary"] = fit_text(text, SUMMARY_MAX, tail.group(0) if tail else "")
         if (k or oleaje) and doc.get("what"):
             # El titular con el tema y la vigencia del PDF (el RSS a veces no los trae, o pega palabras).
             head = k.group(0) if k else f"Aviso especial de oleaje N° {doc.get('num') or ''}".rstrip()

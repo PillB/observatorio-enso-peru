@@ -15,15 +15,18 @@
 
 import { html, raw, esc, safeUrl, $, $$, storage } from './lib/dom.js';
 import * as F from './lib/format.js';
+import { corta, joinEs } from './lib/lista.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
 import * as LEC from './historico-lectura.js';
 import { loadAll, downloadTeamCsv, dl } from './historico.js';
 import { blocks } from './historico-detalle.js';
 import { phaseOf, phaseText } from './alertmap.js';
+import { faltaPorLectura } from './avisos-hoy.js';
 import { avisoKey, mergeCopies } from './lib/avisos.js';
+import { remembers } from './ab.js';
 
-export { avisoKey, mergeCopies };
+export { avisoKey, joinEs, mergeCopies };
 import { zoneLevels, zoneSplit, sinMapaHoy, rankAt } from './lib/zones.js';
 
 const CODE_RE = /^\d{2}(\d{2}){0,2}$/;
@@ -47,7 +50,6 @@ const scenario = (load) => (SCENARIO ||= Promise.resolve()
     .then((B) => (usable(B) ? { ...B, bundled: true } : null)))
   .catch((e) => { console.warn(e); SCENARIO = null; return null; }));
 /** «A, B y C»; delante de una i, «e»: «Callao e Ica», «SENAMHI e INDECI». */
-export const joinEs = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} ${/^(i|í|hi(?!e))/i.test(l[l.length - 1]) ? 'e' : 'y'} ${l[l.length - 1]}` : l[0] || '');
 
 /** Etiqueta única de cada lugar para el buscador: «Chosica · Lima, Lima» (distrito · provincia, departamento). */
 export function placeLabels(names) {
@@ -70,32 +72,37 @@ const pickBy = (labels, test) => [...labels].filter(([l]) => test(foldName(l.spl
  * tomar, ``{ choices: [[etiqueta, código], …] }`` si hay que elegir, o ``{}`` si nada se parece.
  * Un nombre que es a la vez departamento, provincia y distrito (Piura, Lima, Cusco) toma el más grande: es lo que
  * pide quien escribe solo «Piura»; la provincia y el distrito quedan a un paso en las listas. Un nombre de lugares
- * distintos (Castilla en Arequipa y en Piura, los varios distritos «Santa Rosa») pide elegir. Sin nombre exacto, los
- * que empiezan así (desde 3 letras, hasta 8). */
+ * distintos (Castilla en Arequipa y en Piura, los diez distritos «Santa Rosa») pide elegir, entre todos los que se llaman
+ * así. Sin nombre exacto, los primeros que empiezan así (desde 3 letras). ``faltan``: cuántos más empiezan así. */
 export function matchPlace(labels, text) {
   const raw = String(text || '').trim();
   if (labels.has(raw)) return { code: labels.get(raw) };
   const q = foldName(raw);
   if (q.length < 2) return {};
-  return exactMatch(pickBy(labels, (n) => n === q)) || prefixMatch(q.length >= 3 ? pickBy(labels, (n) => n.startsWith(q)) : []);
+  const pre = q.length >= 3 ? pickBy(labels, (n) => n.startsWith(q)) : [];
+  return exactMatch(pickBy(labels, (n) => n === q), pre.length) || prefixMatch(pre);
 }
 
 /** Piura departamento, provincia y distrito son el mismo lugar visto de más lejos o de más cerca: se toma el más
  * grande. Castilla provincia (Arequipa) y Castilla distrito (Piura) no: entonces se pregunta. */
-function exactMatch(exact) {
+function exactMatch(exact, empiezan) {
   if (!exact.length) return null;
   const top = exact.filter(([, c]) => c.length === exact[0][1].length);
   if (top.length === 1 && exact.every(([, c]) => c.startsWith(top[0][1]))) return { code: top[0][1] };
-  return { choices: exact.slice(0, 8) };
+  return { choices: exact, faltan: Math.max(0, empiezan - exact.length) };
 }
 
-const prefixMatch = (pre) => (pre.length === 1 ? { code: pre[0][1] } : pre.length ? { choices: pre.slice(0, 8) } : {});
+function prefixMatch(pre) {
+  if (pre.length === 1) return { code: pre[0][1] };
+  const { van: choices, faltan } = corta(pre, 8);
+  return choices.length ? { choices, faltan } : {};
+}
 
 /** El mensaje bajo el buscador cuando lo escrito no es un lugar de la lista: los parecidos, como enlaces. */
-export function pickMessage(text, choices = []) {
+export function pickMessage(text, choices = [], faltan = 0) {
   if (!String(text || '').trim()) return '';
   if (!choices?.length) return html`No encontramos «${String(text).trim()}». Revise el nombre o elija en las listas de abajo.`;
-  return html`¿Cuál de estos? ${choices.map(([l, c], i) => html`${i ? ' · ' : ''}<a href="#/zona?area=${c}">${l}</a>`)}`;
+  return html`¿Cuál de estos? ${choices.map(([l, c], i) => html`${i ? ' · ' : ''}<a href="#/zona?area=${c}">${l}</a>`)}${faltan ? `. Hay ${F.fmtNumber(faltan)} más que ${faltan === 1 ? 'empieza' : 'empiezan'} así: escriba más del nombre.` : ''}`;
 }
 
 /** Nombre completo de un código: «Lurigancho, Lima, Lima». */
@@ -264,7 +271,13 @@ export function savedPlace() {
   const code = storage(PLACE_KEY) || '';
   return CODE_RE.test(code) ? { code, name: storage(PLACE_NAME_KEY) || '' } : null;
 }
-export function rememberPlace(code, name) { storage(PLACE_KEY, code); storage(PLACE_NAME_KEY, name); }
+/** Primero olvida el anterior: si no hay espacio para los dos datos, el código nuevo no queda con el nombre del otro lugar.
+ * El que ya está guardado no se toca: un navegador que dejó de guardar lo perdería al volver a abrirlo. */
+export function rememberPlace(code, name) {
+  const p = savedPlace();
+  if (p?.code === code && p.name === name) return;
+  forgetPlace(); storage(PLACE_KEY, code); storage(PLACE_NAME_KEY, name);
+}
 export function forgetPlace() { storage(PLACE_KEY, null); storage(PLACE_NAME_KEY, null); }
 
 /** El primero de la lista con el valor más alto de ``rank`` (sin contar los que no tienen), o null. */
@@ -300,7 +313,7 @@ export function placeSummary(items, code, now) {
 export function placeCard(feed, now = Date.now()) {
   const p = savedPlace();
   if (!p) {
-    return html`<p class="mine-cta">${raw(ICON.pin)}<span><strong>¿Y en su lugar?</strong> <a href="#/zona">Mi zona</a> reúne los avisos oficiales de hoy, el riesgo esperado por lluvias y la historia de su departamento, provincia o distrito. El último lugar que abra allí aparecerá aquí.</span></p>`;
+    return html`<p class="mine-cta">${raw(ICON.pin)}<span><strong>¿Y en su lugar?</strong> <a href="#/zona">Mi zona</a> reúne los avisos oficiales de hoy, el riesgo esperado por lluvias y la historia de su departamento, provincia o distrito. ${remembers() ? 'El último lugar que abra allí aparecerá aquí.' : 'Este navegador no deja guardarlo: tendrá que elegirlo en cada visita.'}</span></p>`;
   }
   return html`<section class="card mine-card" aria-labelledby="mine-h" data-place="${p.code}">
     <div class="section-head"><h2 id="mine-h">Su lugar${p.name ? `: ${p.name}` : ''}</h2><a href="#/zona?area=${p.code}">Ver Mi zona</a></div>
@@ -319,18 +332,38 @@ function nivelDe(a, code, now, despues) {
 
 const sinLeer = (n) => (n ? ` ${n === 1 ? 'Uno tiene' : `${n} tienen`} un nivel que no se pudo leer: puede ser más alto.` : '');
 
+/** «Ninguna fuente oficial tiene un aviso» se leía igual cuando una no respondió: aquí se dice cuál, o que la lectura es vieja. */
+function puedeFaltar(feed, now) {
+  const falta = feed ? faltaPorLectura(feed, now) : [];
+  return falta.length ? html` <strong>Puede faltar alguno:</strong> ${joinEs(falta)}.` : '';
+}
+
+const enParrafo = (t) => (t ? html`<p id="zn-falta">${t}</p>` : '');
+
 /** La línea de avisos de la tarjeta: leyendo, no se pudo leer, o la cuenta con el nivel más alto. */
 function placeLine(feed, code, now) {
   if (feed === undefined) return html`<span class="muted">Leyendo los avisos oficiales de hoy…</span>`;
   const items = feed?.groups?.find((g) => g.id === 'alertas')?.items;
   if (!items) return 'No se pudieron leer los avisos oficiales en esta actualización: ábralos en Mi zona o en Noticias.';
   const s = placeSummary(items, code, now);
-  return html`${s.text}${s.hoy ? html` Nivel más alto hoy: ${nivelDe(s.hoy, code, now, false)}.` : ''}${s.luego ? html` ${s.hoy ? 'En' : 'Nivel más alto en'} los próximos días: ${nivelDe(s.luego, code, now, true)}.` : ''}${sinLeer(s.unread)}`;
+  return html`${s.text}${s.hoy ? html` Nivel más alto hoy: ${nivelDe(s.hoy, code, now, false)}.` : ''}${s.luego ? html` ${s.hoy ? 'En' : 'Nivel más alto en'} los próximos días: ${nivelDe(s.luego, code, now, true)}.` : ''}${sinLeer(s.unread)}${puedeFaltar(feed, now)}`;
 }
 
+const inRoute = (k) => new URLSearchParams(location.hash.split('?')[1] || '').get(k) || '';
+
 function readArea() {
-  const a = new URLSearchParams(location.hash.split('?')[1] || '').get('area') || '';
+  const a = inRoute('area');
   return CODE_RE.test(a) ? a : '';
+}
+
+/** Guarda como «su lugar» el que se abre, y lo nombra. El de ejemplo del tutorial (tour-pasos.js) no se guarda. Que es un
+ * ejemplo lo dice la dirección, que no cambia al volver con «Atrás» o recargar con el tutorial ya cerrado; el que la persona
+ * elija durante el tutorial sí se guarda. */
+export function openPlace(names, area) {
+  const name = placeName(names, area), text = `${name} · ${LEVEL[area.length]}`;
+  if (inRoute('ejemplo')) return `${text}. Es el ejemplo del tutorial: no se guarda como su lugar.`;
+  rememberPlace(area, name);
+  return text;
 }
 
 /** Avisos que tocan el lugar, separados con las mismas reglas de vigencia que el mapa de alertas (``phaseOf``):
@@ -386,7 +419,7 @@ export function alertList(all, code, now) {
   const shown = list.filter((a) => !seCorta(a, code, now) || caben-- > 0);
   return html`<ul class="link-list">${shown.map((a) => { const l = levelHere(a, code, now); return html`<li>
     <strong>${a.institution}</strong>${a.alsoBy?.length ? html` <span class="muted small">(también lo difundió ${joinEs(a.alsoBy)})</span>` : ''}${l ? html` · <span class="lvl lvl-r${l.rank}" title="${l.title}">${l.label}</span>` : html` · <span class="muted" title="${a.levelStatus?.why || 'La fuente no asigna nivel a este aviso'}">${(a.levelStatus?.label || 'sin nivel').toLowerCase()}</span>`}
-    — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${plazo(a, now)}${F.fmtDate(a.date)}</span></li>`; })}</ul>
+    — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${plazo(a, now)}${F.fmtDate(a.date)}${a.note ? `. ${a.note}` : ''}</span></li>`; })}</ul>
     ${list.length > shown.length ? html`<p class="muted small">Y ${list.length - shown.length} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
 }
 
@@ -400,12 +433,28 @@ function statCard(label, value, note) {
   return html`<div class="card metric"><div class="metric-name">${label}</div><div class="metric-val" style="font-size:1.6rem;font-weight:700">${value}</div><div class="muted small">${note}</div></div>`;
 }
 
+const seasonRow = ({ t, m, n }) => html`<tr><th scope="row">${dl(t)}</th>${m.map((v) => html`<td class="zn-h${heat(v, Math.max(...m))}">${v || ''}</td>`)}<td><strong>${F.fmtNumber(n)}</strong></td></tr>`;
+
+/** Los peligros con más registros a la vista y los demás nombrados y a un toque: un departamento tiene unos 18, y sin
+ * decirlo Piura parecía no tener huaicos. */
 export function seasonTable(rows) {
+  const { van, faltan } = corta(rows, 8);
   if (!rows.length) return html`<p class="muted">Ningún registro de este lugar trae el mes.</p>`;
   return html`<div class="table-wrap"><table class="data zn-season"><caption class="visually-hidden">Registros por peligro y mes</caption>
     <thead><tr><th scope="col">Peligro</th>${F.MESES.map((m) => html`<th scope="col" title="${m}">${m.slice(0, 3)}</th>`)}<th scope="col">Total</th></tr></thead>
-    <tbody>${rows.slice(0, 8).map(({ t, m, n }) => { const max = Math.max(...m); return html`<tr><th scope="row">${dl(t)}</th>${m.map((v) => html`<td class="zn-h${heat(v, max)}">${v || ''}</td>`)}<td><strong>${F.fmtNumber(n)}</strong></td></tr>`; })}</tbody></table></div>
+    <tbody>${van.map(seasonRow)}</tbody>${faltan ? html`<tbody id="zn-season-resto" aria-live="off" hidden>${rows.slice(van.length).map(seasonRow)}</tbody>` : ''}</table></div>
+    ${faltan ? html`<p class="small zn-season-mas">Otros ${faltan} peligros con menos registros: ${joinEs(rows.slice(van.length).map((r) => dl(r.t)))}. <button type="button" class="linkish" data-season aria-expanded="false" aria-controls="zn-season-resto">Ver sus meses</button></p>` : ''}
     <p class="muted small">Cada fila se colorea respecto de su propio mes más alto. Solo cuenta registros con mes conocido.</p>`;
+}
+
+/** Abre o cierra los peligros con menos registros de la tabla de meses. */
+function toggleSeason(e) {
+  const b = e.target.closest('[data-season]');
+  if (!b) return;
+  const resto = $('#zn-season-resto');
+  resto.hidden = !resto.hidden;
+  b.setAttribute('aria-expanded', String(!resto.hidden));
+  b.textContent = resto.hidden ? 'Ver sus meses' : 'Ocultar sus meses';
 }
 
 const OFFICIAL = html`<p class="muted small">El observatorio no da recomendaciones propias ni es un servicio de alerta. Qué hacer antes, durante y después lo dicen el <a href="https://www.gob.pe/indeci" rel="noopener" target="_blank">INDECI</a> y su municipalidad; los escenarios de riesgo completos los publica el <a href="https://www.gob.pe/cenepred" rel="noopener" target="_blank">CENEPRED</a> en su sistema SIGRID.</p>`;
@@ -528,7 +577,7 @@ function report(D, feed, area, now, K, S, icenNow = null) {
     ${small ? html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>Pocos años con registros: los intervalos son muy anchos. Mire también la provincia y el departamento.</p></div>` : ''}
     <section class="card" aria-labelledby="zn-hoy"><h2 id="zn-hoy">Hoy</h2>
       <p>${D.ongoing ? html`Evento en curso en el catálogo: <strong>${D.ongoing}</strong>.` : 'Sin un evento ENSO en curso en el catálogo.'}${period ? html` Último ICEN publicado: <strong>${F.fmtValue(icen, 'degC')}</strong> (${F.fmtMonth(period)}).` : ''}</p>
-      <h3>Avisos oficiales que tocan este lugar</h3><p class="muted small">Incluye los que nombran su provincia o su departamento.</p>${alertsCard(alerts, now, area)}</section>
+      <h3>Avisos oficiales que tocan este lugar</h3><p class="muted small">Incluye los que nombran su provincia o su departamento.</p>${alertsCard(alerts, now, area)}${enParrafo(puedeFaltar(feed, now))}</section>
     ${riskCard(S, K, area)}
     <section class="card" aria-labelledby="zn-est"><h2 id="zn-est">Qué meses suelen ser los peores</h2>${seasonTable(seasonality(recs))}</section>
     <section class="card" aria-labelledby="zn-des"><h2 id="zn-des">Seguir</h2>
@@ -561,6 +610,7 @@ export const zonaView = {
   },
   async after(load, icenNow = null) {
     const root = $('#zn-root');
+    root.addEventListener('click', toggleSeason);
     root.innerHTML = String(html`<div class="skeleton"></div><p class="muted">Cargando el catálogo histórico…</p>`);
     let D;
     try { D = await loadAll(); } catch (e) {
@@ -611,11 +661,9 @@ export const zonaView = {
         }
         return;
       }
-      // El tutorial muestra un lugar de ejemplo: ese no pasa a ser «su lugar».
-      if (!document.documentElement.classList.contains('tour-on')) rememberPlace(area, placeName(names, area));
       q.value = byCode.get(area);
       syncPick(area);
-      msg.textContent = `${placeName(names, area)} · ${LEVEL[area.length]}`;
+      msg.textContent = openPlace(names, area);
       root.innerHTML = String(report(D, feed, area, Date.now(), K, S, icenNow));
       $('#zn-csv', root)?.addEventListener('click', async (e) => {
         const btn = e.currentTarget;
@@ -633,7 +681,7 @@ export const zonaView = {
     q.addEventListener('change', () => {
       const m = matchPlace(labels, q.value);
       if (m.code) location.hash = `#/zona?area=${m.code}`;
-      else msg.innerHTML = String(pickMessage(q.value, m.choices));
+      else msg.innerHTML = String(pickMessage(q.value, m.choices, m.faltan));
     });
     // Ubicación: solo si el navegador la ofrece. La posición se usa aquí y se descarta; nunca se envía ni se guarda.
     if (navigator.geolocation) {

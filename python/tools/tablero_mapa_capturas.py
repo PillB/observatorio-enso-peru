@@ -44,24 +44,43 @@ def servidor(publico: Path):
 
 
 def _api(datos: dict, cuenta: bool):
-    respuestas = {"estado": datos["estado"], "ayer": datos["ayer"]}
+    publicos = {"tormentas": datos["tormentas"]}
+    respuestas = {"estado": datos["estado"], "ayer": datos["ayer"], **publicos}
 
     def atiende(ruta):
-        if not cuenta:
-            return ruta.fulfill(status=401, headers=_CABECERAS, json={"error": "sin sesión"})
         pedido = ruta.request.url.split("/api/tablero/")[1].split("?")[0]
+        if not cuenta and pedido not in publicos:
+            return ruta.fulfill(status=401, headers=_CABECERAS, json={"error": "sin sesión"})
         return ruta.fulfill(status=200, headers=_CABECERAS, json=respuestas.get(pedido, {"veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"}))
 
     return atiende
+
+
+def _publicos(raiz: Path):
+    def atiende(ruta):
+        doc = ejemplo.publico(raiz, ruta.request.url)
+        return ruta.fulfill(json=doc) if doc else ruta.fallback()
+
+    return atiende
+
+
+def _abre_lo_plegado(p, id_: str) -> None:
+    """El mapa enseña también lo que empieza plegado, como «No cuadra». Por nombre: al abrir una, la lista de las cerradas cambia."""
+    cerradas = p.locator(".tb-hoja:not([hidden]) [data-pliega][aria-expanded='false']")
+    nombres = "(l) => l.map((x) => x.dataset.pliega)"
+    for seccion in cerradas.evaluate_all(nombres):
+        p.click(f"[data-pliega='{seccion}']")
+    if siguen := cerradas.evaluate_all(nombres):
+        raise RuntimeError(f"{id_}: no se abre {', '.join(siguen)}. El mapa saldría sin lo que lleva adentro.")
 
 
 class Camara:
     """Un navegador con los datos de ejemplo, y las reglas de estilo que van usando las pantallas que copia."""
 
     def __init__(self, navegador, raiz: Path, base: str, guion: str):
-        contrato = json.loads((raiz / "docs/tablero/contrato/ejemplos/interno.json").read_text(encoding="utf-8"))
-        self.datos = ejemplo.documentos(contrato["configuracion"])
-        self.navegador, self.base, self.guion = navegador, base, guion
+        interno, tormentas = (json.loads((raiz / f"docs/tablero/contrato/ejemplos/{n}.json").read_text(encoding="utf-8")) for n in ("interno", "tormentas"))
+        self.datos = {**ejemplo.documentos(interno["configuracion"]), "tormentas": tormentas}
+        self.navegador, self.raiz, self.base, self.guion = navegador, raiz, base, guion
         self.reglas: dict[tuple, tuple] = {}
 
     @contextmanager
@@ -73,6 +92,7 @@ class Camara:
             p = contexto.new_page()
             p.clock.install(time=pantalla.get("hora", ejemplo.AHORA))
             p.route("**/api/tablero/**", _api(self.datos, pantalla["cuenta"]))
+            p.route("**/tablero/*/*.json", _publicos(self.raiz))
             if pantalla.get("maqueta"):
                 p.route("**/tablero/subpestanas.js", lambda r: r.fulfill(content_type="text/javascript", body=_SIN_VISTAS))
                 p.route("**/publico/la-tuya.js", lambda r: r.fulfill(content_type="text/javascript", body=_HUECO))
@@ -87,6 +107,7 @@ class Camara:
         with self.pagina(vista, pantalla) as p:
             if pantalla.get("maqueta_html"):
                 p.evaluate("(x) => { document.body.innerHTML = x; }", pantalla["maqueta_html"])
+            _abre_lo_plegado(p, pantalla["id"])
             if pantalla.get("abre"):
                 p.locator(pantalla["abre"]).first.click()
                 p.wait_for_selector("dialog[open]")
@@ -99,9 +120,9 @@ class Camara:
     def copia(self, pantalla: dict) -> dict:
         por_vista = {v: self.una(v, pantalla) for v in VISTAS}
         una, otra = por_vista.values()
-        if una["html"] != otra["html"]:
-            raise SystemExit(f"{pantalla['id']}: el HTML cambia con el ancho; hacen falta dos copias y el mapa guarda una.")
-        return {"html": una["html"], "ventana": una["ventana"], "alto": {v: c["alto"] for v, c in por_vista.items()}, "puestos": una["puestos"]}
+        # Casi todas cambian solo de estilo con el ancho. «Cómo amaneció» también cambia de orden: ahí va una copia por ancho.
+        propia = {} if una["html"] == otra["html"] else {"telefono": otra["html"]}
+        return {"html": una["html"], **propia, "ventana": una["ventana"], "alto": {v: c["alto"] for v, c in por_vista.items()}, "puestos": una["puestos"]}
 
     def temas(self) -> dict:
         """Los temas de «Detalle» y las vistas públicas, como los declara el código: el mapa no lleva una lista aparte."""

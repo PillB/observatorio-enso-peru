@@ -22,6 +22,7 @@ import { franjaHoy } from './avisos-hoy.js';
 import { boletinView } from './boletin.js';
 import { catalogueSection, paintCatalogue } from './fuentes.js';
 import { initSite, enterView, viewReady, markTab } from './sitio.js';
+import { holdBelow } from './lib/redibujo.js';
 
 const DATA = 'data/';
 // files: lo ya leído de cada archivo (null si no es de esta publicación); pending: lo que se está pidiendo, para que
@@ -36,6 +37,8 @@ export const S = { dash: null, files: {}, pending: {}, failed: new Set(), wanted
  * respuesta cuenta como fallo. Si ya empezó a contestar, un archivo grande con mala red puede tardar lo que haga falta. */
 const ANSWER_MS = 20000;
 const RETRY_MS = 600;
+/** Lo que Noticias espera al mapa antes de mostrar la lista de avisos sin él. */
+const MAP_WAIT_MS = 4000;
 async function fetchJSON(name, bust) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(new Error(`${name}: sin respuesta en ${ANSWER_MS / 1000} s`)), ANSWER_MS);
@@ -859,7 +862,7 @@ VIEWS.metodologia = {
       <section class="card prose" data-tour-id="thresholds" aria-labelledby="th-h">
         <h2 id="th-h">Umbrales y clasificaciones</h2>
         <h3>ICEN (ENFEN)</h3><p>Nota Técnica ENFEN 01-2024: fría fuerte &lt; −1,3; fría moderada −1,3 a &lt; −1,1; fría débil −1,1 a &lt; −0,7; neutra −0,7 a +0,5; cálida débil &gt; +0,5 a +1,3; moderada &gt; +1,3 a +2,1; fuerte &gt; +2,1 a +3,5; extraordinaria &gt; +3,5 °C. Un evento requiere al menos tres meses consecutivos.</p>
-        <h3>RONI y ONI (NOAA)</h3><p>±0,5 °C. Para episodios históricos NOAA exige cinco trimestres móviles consecutivos. Las etiquetas de intensidad (débil, moderado, fuerte, muy fuerte cada 0,5 °C) son una convención de uso común, no una categoría oficial.</p>
+        <h3>RONI y ONI (NOAA)</h3><p>±0,5 °C. Para episodios históricos NOAA exige cinco trimestres móviles consecutivos. Las intensidades (débil, moderado, fuerte y muy fuerte, cada 0,5 °C desde 0,5) son las que usa NOAA en sus <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/strengths/index.php" rel="noopener" target="_blank">probabilidades oficiales de intensidad</a>, medidas con el RONI. Miden el Pacífico central, no el efecto en el Perú.</p>
         <h3>Señal operativa del equipo GRD</h3><p>Transcripción de la tabla del equipo GRD (política expert-grd-image-v1, en borrador). TSM costera: normal −0,7 a +0,5; amarillo +1,3 a +2,0; rojo &gt; +2,1 °C. TSM de cuenca: normal −0,5 a +0,5; amarillo &gt; +1,0 a +1,5; rojo &gt; +1,5 °C. Vientos: la tabla marca rojo si el flujo es de oeste a este, pero la política pide no aplicar esa regla de forma automática hasta confirmar región, nivel de presión, duración y magnitud; por eso se muestra el dato sin color. Termoclina (anomalía mensual de D20 de GODAS en Niño 1+2 y Niño 3.4): normal ±20 m; amarillo 30 a 50 m; rojo &gt; 50 m. SOI: normal −7 a +7; rojo &lt; −7. Los intervalos no definidos quedan «Sin clasificación».</p>
       </section>
       <section class="card" aria-labelledby="arch-h" data-tour-id="architecture">
@@ -873,27 +876,30 @@ VIEWS.metodologia = {
       <section class="card prose" aria-labelledby="met-h">
         <h2 id="met-h">Cómo funciona</h2>
         <ol>
-          <li><strong>Cada noche (programado a las 23:37, hora de Lima; GitHub suele empezarlo horas después)</strong> el pipeline descarga cada fuente directamente de la institución. Si la institución no responde, usa la copia más reciente que bajaron el recolector en el Perú (21:00) o el recolector n8n en la nube (22:50) y, si no hay, la del Internet Archive, y lo indica; si tampoco existe, conserva el último dato válido con su fecha real.</li>
+          <li><strong>Varias veces al día</strong> el pipeline descarga cada fuente directamente de la institución: poco después de las 21:00, hora de Lima, cuando termina el recolector que corre en el Perú, y en dos corridas programadas (23:37 y 12:17) que GitHub suele empezar horas después. Si la institución no responde, usa la copia más reciente que bajaron el recolector en el Perú (21:00) o el recolector n8n en la nube (22:50) y, si no hay, la del Internet Archive, y lo indica; si tampoco existe, conserva el último dato válido con su fecha real.</li>
           <li><strong>Noticias.</strong> Se leen los canales RSS de medios y de entidades del Estado, y búsquedas de Google Noticias por tema y departamento; se conservan las notas sobre El Niño o sus impactos, se agrupan las que cuentan lo mismo y se agregan a un histórico que solo crece. Solo se guarda lo que cada medio publica en su feed.</li>
-          <li><strong>Avisos oficiales y mapa de alertas.</strong> Se reúnen los avisos del SENAMHI, el INDECI (COEN), la DHN, el IGP, el USGS, el PTWC y la NASA. El nivel y la vigencia de cada aviso son los que dio su institución; el observatorio decide qué lugares se pintan y el color común cuando la institución no usa colores. Los avisos meteorológicos del SENAMHI toman su nivel y sus zonas de cada día del servicio de mapas del propio SENAMHI: un distrito se pinta si el mapa cubre al menos el 5 % de su superficie, y una provincia o un departamento toma el nivel más alto de sus distritos. Un aviso sin mapa pinta todo el lugar que nombra, y un aviso sin nivel dice por qué no lo tiene.</li>
+          <li><strong>Avisos oficiales y mapa de alertas.</strong> Se reúnen los avisos del SENAMHI, el INDECI (COEN), la DHN, el IGP, el USGS, el PTWC y la NASA. El nivel y la vigencia de cada aviso son los que dio su institución; el observatorio decide qué lugares se pintan y el color común cuando la institución no usa colores. Los avisos meteorológicos salen de la lista del propio SENAMHI, con su título, sus fechas y su nivel. Esa lista solo responde desde el Perú y se copia una vez cada noche; un aviso más nuevo se toma de los mapas del SENAMHI o de los mensajes que lo difunden. Las zonas de cada día salen de esos mapas: un distrito se pinta si el mapa cubre al menos el 5 % de su superficie, y una provincia o un departamento toma el nivel más alto de sus distritos. Un aviso sin mapa pinta todo el lugar que nombra, y un aviso sin nivel dice por qué no lo tiene.</li>
           <li><strong>Boletín.</strong> Se arma en cada actualización con lo que ya publica el sitio: los avisos por peligros de El Niño (lluvias, huaicos, inundaciones, oleaje y caudal de ríos), el estado y las probabilidades del ENFEN, el estado de la NOAA, el escenario de riesgo del CENEPRED y los reportes del INDECI de las últimas 72 horas. Cada departamento lleva el color de su aviso más alto de hoy. No calcula probabilidades ni emite alertas propias, y sale una edición nueva solo cuando algo cambió. <a href="#/metodologia?fuentes=boletin">Ver las fuentes del Boletín</a>.</li>
           <li><strong>Mi zona.</strong> Junta, para un lugar, los avisos vigentes, los registros de la Memoria de desastres y el nivel de riesgo por lluvias que el CENEPRED da a cada distrito para el trimestre. Si el CENEPRED no responde, se conserva el último escenario leído, con su periodo. <a href="#/metodologia?fuentes=zona">Ver las fuentes de Mi zona</a>.</li>
           <li><strong>Memoria de desastres.</strong> Es un catálogo aparte, que no se rehace cada noche: une registros del INDECI, DesInventar, el IDMC, la NASA, inventarios del INGEMMET, la ANA y el IGP, decretos de El Peruano y notas de prensa. Cuando varias fuentes cuentan el mismo evento, queda un solo registro y las demás lo corroboran. La frecuencia de daños usa solo DesInventar (1970-71 a 2014-15). <a href="#/metodologia?fuentes=memoria">Ver las fuentes de la Memoria</a>.</li>
-          <li><strong>Lectura tolerante a cambios de formato.</strong> Los archivos se leen por sus encabezados y etiquetas, no por posiciones fijas, y se comprueban rangos plausibles, duplicados y orden. Si el formato cambia, se registra una incidencia y el dato queda en validación. Los lectores de las series principales (CPC, BoM, IGP) y de los comunicados del ENFEN se prueban contra copias históricas (2004–2026); los demás, contra copias recientes.</li>
+          <li><strong>Tablero estratégico.</strong> Es una página aparte, con sus propias fuentes: avisos, lluvia medida y ríos del SENAMHI, vías del MTC, cortes de agua de la SUNASS, salud del CDC Perú, alimentos del MIDAGRI y conflictos de la Defensoría. Los pronósticos de lluvia, crecidas y deslizamientos que muestra son del ECMWF y del SENAMHI. ${$('#admin-link') ? html`Pide una cuenta, salvo dos páginas: <a href="tablero/#/publico/dengue">Dengue por distrito</a> y <a href="tablero/#/publico/tormentas">Tormentas</a>. ` : ''}<a href="#/metodologia?fuentes=tablero">Ver las fuentes del Tablero</a>.</li>
+          <li><strong>Dos pronósticos propios, que no son avisos oficiales.</strong> <em>Dengue por distrito</em> estima los casos de las cuatro semanas siguientes con los casos recientes del lugar y de sus vecinos, la época del año y la población: sirve para decidir dónde mirar primero, y un distrito fuera de sus listas no está libre de dengue. <em>Tormentas</em> es experimental: estima la probabilidad de lluvia fuerte (5 mm por hora o más, según el satélite) en las próximas 6 horas con las imágenes del GOES-19 y dos modelos del tiempo, el GFS y el IFS. No pronostica huaicos ni inundaciones, y la mayoría de sus marcas con 3 horas de anticipación no ven lluvia fuerte en ese punto. Cada página muestra cuánto acertó en las pruebas; si falta el cálculo o es viejo, lo dice.</li>
+          <li><strong>Lectura tolerante a cambios de formato.</strong> Los archivos se leen por sus encabezados y etiquetas, no por posiciones fijas, y se comprueban rangos plausibles, duplicados y orden. Si el formato cambia, se registra una incidencia y el dato queda en validación. Los lectores de las series principales (CPC e IGP) y de los comunicados del ENFEN se prueban contra copias históricas (2004–2026); los demás, contra copias recientes.</li>
           <li><strong>Vigencia por fuente.</strong> Cada serie tiene su propia antigüedad máxima según la frecuencia con que publica la institución. Un dato vencido nunca se presenta como actual: se muestra «Dato actual no disponible».</li>
           <li><strong>¿Qué tan reciente es cada dato?</strong> Cada vista tiene un recuadro que dice, para cada dato, de qué fecha es, cuándo lo bajó el observatorio y si está <em>al día</em>, <em>atrasado</em> (ya debió llegar uno más reciente según el calendario de la institución, o se usó una copia o el último dato conservado) o <em>vencido</em> (supera la antigüedad máxima y no se usa como actual). NOAA publica los índices mensuales hacia el día 10 del mes siguiente; el ICEN del IGP va unos dos meses detrás; el ENFEN y NOAA anuncian la fecha de su próximo comunicado.</li>
-          <li><strong>Informes en texto.</strong> Del comunicado del ENFEN se lee el estado y la perspectiva (magnitud esperada por región), y de su informe técnico el ICEN temporal y las probabilidades por mes, que no se publican en ningún archivo de datos. Cada valor se muestra con el enlace al PDF, la página y el texto exacto de donde se leyó. Antes de publicarse se comprueban rangos, meses, que cada mes de probabilidades sume 100 % y que el ICEN coincida con el del IGP; lo que no cuadra no se publica, se conserva el último valor bueno y queda una incidencia.</li>
+          <li><strong>Informes en texto.</strong> Del comunicado del ENFEN se lee el estado y la perspectiva (magnitud esperada por región), y de su informe técnico el ICEN temporal y las probabilidades por mes, que no se publican en ningún archivo de datos. Cada valor se muestra con el enlace al PDF, la página y el texto exacto de donde se leyó. Antes de publicarse se comprueban los rangos, los meses y que cada mes de probabilidades sume 100 % (con 2 puntos de margen por el redondeo); lo que no cuadra no se publica y queda una incidencia. Si el ICEN del informe difiere del que publica el IGP para el mismo mes, vale el del IGP.</li>
           <li><strong>Publicación atómica.</strong> Todos los archivos de una corrida comparten un identificador de publicación. El sitio verifica que coincidan antes de mostrarlos.</li>
-          <li><strong>Vigilancia.</strong> Un vigilante revisa cada 6 horas que el sitio publicado esté al día y relanza la actualización si hace falta.</li>
+          <li><strong>Vigilancia.</strong> Un vigilante revisa cada 6 horas que el sitio publicado esté al día y relanza la actualización si hace falta. También avisa si un recolector, el Tablero u otro proceso programado dejó de funcionar.</li>
         </ol>
         <h3>Decisiones y limitaciones</h3>
         <ul>
-          <li>El ICEN oficial se toma del archivo que publica el IGP para ENFEN. El observatorio no publica un ICEN propio: con ERSSTv6 el cálculo difiere del oficial hasta 0,7 °C.</li>
-          <li>El RONI se usa tal como lo publica NOAA (ahora con ERSSTv6); no se recalcula.</li>
+          <li>El ICEN oficial se toma del archivo que publica el IGP para ENFEN. Si el informe técnico del ENFEN ya trae el valor oficial de un mes que ese archivo aún no tiene, se muestra aparte, con su cita, y no entra a la serie. El observatorio no publica un ICEN propio: con ERSSTv6 el cálculo difiere del oficial hasta 0,7 °C.</li>
+          <li>El RONI se usa tal como lo publica NOAA (ahora con ERSSTv6); no se recalcula. NOAA advierte que sus valores pueden cambiar hasta dos meses después de publicados.</li>
+          <li>La serie larga de Niño 3.4 viene de NOAA/PSL. Si un mes reciente no cuadra con el archivo de NOAA/CPC, se publica el de CPC, porque con él se calculan el ONI y el RONI.</li>
           <li>La señal GRD de TSM usa las anomalías mensuales OISST de Niño 1+2 y Niño 3.4, que llegan antes que ERSST. No se aplica al ICEN ni al RONI.</li>
           <li>D20 (profundidad de la isoterma de 20 °C): ninguna institución publica una serie de D20 por región. El observatorio la calcula con los archivos mensuales de GODAS de NOAA/CPC: en cada punto de la región busca la profundidad donde el agua cruza 20 °C (0 m si el agua de superficie ya está más fría), promedia la región y resta la media 1991–2020 del mismo mes. La tabla GRD no dice qué producto usar; Niño 1+2 y Niño 3.4 son una elección del observatorio pendiente de confirmación. GODAS tarda unas dos semanas en publicar cada mes.</li>
           <li>El SOI de la tabla GRD (±7) corresponde a la escala Troup (×10) de la Oficina de Meteorología de Australia. El observatorio la calcula con las presiones de Tahití y Darwin de NOAA porque el servidor australiano no permite descargas automáticas.</li>
-          <li>Los comunicados del ENFEN se leen del PDF oficial. El portal del ENFEN no responde a los servidores de GitHub y la réplica de la DHN les pide una verificación humana, que el observatorio no intenta pasar. Por eso el PDF se toma de la copia más reciente del recolector en el Perú, de n8n o de la consola de documentos (donde una persona sube el PDF que bajó en su navegador) y, si no hay, del Internet Archive o del repositorio del IMARPE, que recibe cada comunicado unos días después. La tarjeta del estado enlaza la copia archivada del PDF que se leyó.</li>
+          <li>Los comunicados del ENFEN se leen del PDF oficial, del portal del ENFEN cuando responde: ha pasado semanas sin responder fuera del Perú. Si no responde, el PDF se toma de la copia más reciente del recolector en el Perú, de n8n o de la consola de documentos (donde una persona sube el PDF que bajó en su navegador) y, si no hay, de gob.pe, del repositorio del IMARPE, que recibe cada comunicado unos días después, o del Internet Archive. La réplica de la DHN pide una verificación humana, que el observatorio no intenta pasar. La tarjeta del estado enlaza la copia archivada del PDF que se leyó.</li>
         </ul>
         ${SITE.repo ? html`<p>Código, datos y registro de cambios: <a href="${SITE.repo}" rel="noopener" target="_blank">${SITE.repo.replace(/^https:\/\//, '')}</a>.</p>` : ''}
       </section>
@@ -999,6 +1005,14 @@ function placeTag(p, deps) {
   return html`<span class="tag tag-place${approx ? ' tag-approx' : ''}" title="${placeTitle(p)}">${raw(ICON.pin)}${approx ? '≈ ' : ''}${placeLabel(p, deps)}</span>`;
 }
 
+/** Los lugares de un aviso o de una noticia. Con un departamento elegido, los suyos van primero: así se ve por qué está en la lista. */
+function placeTags(places, deps, dep) {
+  const suyos = (p) => Boolean(dep) && p.code.startsWith(dep);
+  return AM.tagList([...places.filter(suyos), ...places.filter((p) => !suyos(p))].map((p) => placeTag(p, deps)));
+}
+
+const hazardTags = (hazards) => AM.tagList((hazards || []).filter((h) => HAZARD_LABEL[h]).map((h) => html`<span class="tag tag-hazard">${HAZARD_LABEL[h]}</span>`));
+
 function feedValue(it) {
   if (it.value === undefined || it.value === null) return '';
   const per = it.periodKind === 'season' ? seasonLabel(it.period) : it.periodKind === 'date' ? `semana del ${F.fmtDate(it.period)}` : F.fmtMonth(it.period);
@@ -1006,16 +1020,21 @@ function feedValue(it) {
   return html`<p class="feed-value"><strong>${F.fmtValue(it.value, it.units)}</strong> <span class="muted">${per}${ch}</span> ${toneChip(it.tone, it.category)}</p>`;
 }
 
+/** El texto de la fuente; antes, por qué el aviso sigue en curso o terminó (``note``, que escribe el observatorio). */
+const feedText = (it) => html`${it.note ? html`<p class="feed-text">${it.note}</p>` : ''}${it.text ? html`<p class="feed-text">${it.text}</p>` : ''}`;
+/** «· en-curso»: el tipo de aviso. De uno que ya terminó no se dice: su etiqueta dice «Terminado». */
+const kindText = (it) => (it.kind && !it.ended ? html` · <span class="muted">${it.kind}</span>` : '');
+
 function officialItem(it, dep) {
   const when = it.date ? html`<time datetime="${it.date}">${it.date.length > 10 ? F.fmtDateTime(it.date).replace(' (hora de Lima)', '') : F.fmtDate(it.date)}</time>` : '';
   return html`<li class="feed-item">
-    <div class="feed-meta"><span class="feed-inst">${it.institution}</span>${when ? html` · ${when}` : ''}${it.kind ? html` · <span class="muted">${it.kind}</span>` : ''}</div>
+    <div class="feed-meta"><span class="feed-inst">${it.institution}</span>${when ? html` · ${when}` : ''}${kindText(it)}</div>
     <h3 class="feed-title">${it.url ? html`<a href="${safeUrl(it.url)}" rel="noopener" target="_blank">${it.title}</a>` : it.title}</h3>
     ${it.group === 'alertas' ? html`<p class="feed-level">${AM.itemBadges(it, Date.now(), dep)}</p>` : ''}
     ${feedValue(it)}
-    ${it.text ? html`<p class="feed-text">${it.text}</p>` : ''}${AM.copiesNote(it)}
+    ${feedText(it)}${AM.copiesNote(it)}
     <div class="feed-tags">
-      ${(it.hazards || []).filter((h) => HAZARD_LABEL[h]).map((h) => html`<span class="tag tag-hazard">${HAZARD_LABEL[h]}</span> `)}${it.geo && (it.geo.places || []).length ? it.geo.places.slice(0, 3).map((p) => html`${placeTag(p, {})} `) : (it.where || []).map((w) => html`<span class="tag tag-place">${raw(ICON.pin)}${w}</span> `)}${it.group === 'alertas' ? AM.fineTags(it) : ''}
+      ${hazardTags(it.hazards)} ${it.geo && (it.geo.places || []).length ? placeTags(it.geo.places, {}, dep) : AM.tagList((it.where || []).map((w) => html`<span class="tag tag-place">${raw(ICON.pin)}${w}</span>`))}${it.group === 'alertas' ? AM.fineTags(it) : ''}
       ${it.level ? chip(it.level, LEVEL_TXT[it.level] && it.level !== 'ok' ? `Alerta ${LEVEL_TXT[it.level].toLowerCase()}` : undefined) : ''}
       ${it.stale ? html`<span class="tag tag-prelim">vencido</span>` : ''}
       ${it.newerListed ? html`<span class="tag tag-prelim">hay un comunicado más reciente (${it.newerListed}) sin leer</span>` : ''}
@@ -1050,20 +1069,39 @@ function alertSources(g) {
   return html`${empty}<p class="alert-sources muted small">${src.length - down.length} de ${src.length} fuentes de alertas respondieron en esta actualización.${down.length && down.length < src.length ? html` <strong>Sin respuesta:</strong> ${links(down)}. Sus avisos pueden faltar aquí; consulte la fuente.` : ''}${copies.length ? html` <strong>Leídas de una copia:</strong> ${via(copies)}; los avisos posteriores a la copia pueden faltar.` : ''}</p>`;
 }
 
+// Las notas agrupadas: las que trae el archivo, y dónde están las demás.
+function clusterLinks(c) {
+  const faltan = c.count - c.links.length;
+  if (c.links.length < 2) return '';
+  return html`<details class="feed-more"><summary>${faltan > 0 ? `Ver ${c.links.length} de las ${c.count} notas` : `Ver las ${c.links.length} notas`}</summary><ul>${c.links.map((l) => html`<li><a href="${safeUrl(l.url)}" rel="noopener" target="_blank">${l.title}</a> <span class="muted small">${l.outlet}${l.kind ? ` (${(KIND_LABEL[l.kind] || l.kind).toLowerCase()})` : ''}${l.published ? ` · ${F.fmtDate(l.published.slice(0, 10))}` : ''}</span>${archiveHref(l.archive) ? html` <a class="small" href="${archiveHref(l.archive)}" rel="noopener" target="_blank">copia</a>` : ''}</li>`)}</ul>${faltan > 0 ? html`<p class="small muted">Las otras ${faltan} están en el <a href="${DATA}news/items.csv" download>histórico de noticias (CSV)</a>.</p>` : ''}</details>`;
+}
+
 function clusterItem(c, deps = {}, dep = '') {
-  const more = c.links.length > 1;
-  // Con un departamento elegido, sus lugares van primero: la tarjeta muestra por qué está en la lista.
-  const all = c.places || [];
-  const places = (dep ? [...all.filter((p) => p.code.startsWith(dep)), ...all.filter((p) => !p.code.startsWith(dep))] : all).slice(0, 3);
   return html`<li class="feed-item">
     <div class="feed-meta"><time datetime="${c.first}">${F.fmtDateTime(c.first).replace(' (hora de Lima)', '')}</time> · <span class="feed-inst">${c.outlets.slice(0, 3).join(', ')}${c.outlets.length > 3 ? ` y ${c.outlets.length - 3} más` : ''}</span></div>
     <h3 class="feed-title"><a href="${safeUrl(c.links[0].url)}" rel="noopener" target="_blank">${c.title}</a></h3>
     ${c.summary ? html`<p class="feed-text">${c.summary}</p>` : ''}
-    <div class="feed-tags"><span class="tag">${c.relevance === 'enso' ? 'El Niño / La Niña' : 'Impactos y peligros'}</span>${(c.hazards || []).filter((h) => h !== 'enso' && HAZARD_LABEL[h]).slice(0, 3).map((h) => html` <span class="tag tag-hazard">${HAZARD_LABEL[h]}</span>`)}${c.count > 1 ? html` <span class="tag">${c.count} notas similares</span>` : ''}${(c.kinds || []).map((k) => html` <span class="tag tag-kind tag-${KIND_GROUP[k] || 'diario'}">${KIND_LABEL[k] || k}</span>`)}${places.map((p) => html` ${placeTag(p, deps)}`)}</div>
+    <div class="feed-tags"><span class="tag">${c.relevance === 'enso' ? 'El Niño / La Niña' : 'Impactos y peligros'}</span> ${hazardTags((c.hazards || []).filter((h) => h !== 'enso'))}${c.count > 1 ? html` <span class="tag">${c.count} notas similares</span>` : ''}${(c.kinds || []).map((k) => html` <span class="tag tag-kind tag-${KIND_GROUP[k] || 'diario'}">${KIND_LABEL[k] || k}</span>`)} ${placeTags(c.places || [], deps, dep)}</div>
     ${sourceLinks(c.links[0].url, c.links[0].archive, { liveLabel: 'Nota original', snapshot: c.links[0].snapshot })}
-    ${more ? html`<details class="feed-more"><summary>Ver las ${c.links.length} notas</summary><ul>${c.links.map((l) => html`<li><a href="${safeUrl(l.url)}" rel="noopener" target="_blank">${l.title}</a> <span class="muted small">${l.outlet}${l.kind ? ` (${(KIND_LABEL[l.kind] || l.kind).toLowerCase()})` : ''}${l.published ? ` · ${F.fmtDate(l.published.slice(0, 10))}` : ''}</span>${archiveHref(l.archive) ? html` <a class="small" href="${archiveHref(l.archive)}" rel="noopener" target="_blank">copia</a>` : ''}</li>`)}</ul></details>` : ''}
+    ${clusterLinks(c)}
   </li>`;
 }
+
+/** El estado de cada feed en esta publicación (``feeds.json``). */
+const feedsTable = (feeds, deps) => html`<div class="table-wrap"><table><thead><tr><th scope="col">Feed</th><th scope="col">Estado</th><th scope="col">Entradas</th><th scope="col">Más reciente</th></tr></thead><tbody>
+  ${feeds.feeds.map((f) => html`<tr><th scope="row"><a href="${safeUrl(f.url)}" rel="noopener" target="_blank">${f.name}</a><div class="muted small">${f.region === 'peru' ? (f.department && deps[f.department] ? deps[f.department] : 'Perú') : 'Mundo'} · ${KIND_LABEL[f.kind] || 'Diario'}${f.repairs && f.repairs.length ? ` · reparado: ${f.repairs.join(', ')}` : ''}</div></th>
+  <td>${f.skipped ? chip('na', f.skipped === 'robots' ? 'Omitido (robots.txt)' : 'Omitido') : f.ok ? (f.active ? chip('ok', 'Activo') : chip('watch', 'Sin novedades')) : chip('alert', 'No responde')}${f.error ? html`<div class="muted small">${f.error}</div>` : ''}${f.carried ? html`<div class="muted small">${f.skipped ? 'Corrida' : 'Lectura'} del ${F.fmtDateTime(f.checkedAt)}: este feed se lee una vez al día.</div>` : ''}</td>
+  <td>${f.items} (${f.relevant} sobre El Niño)</td><td>${f.latest ? F.fmtDate(f.latest.slice(0, 10)) : '—'}</td></tr>`)}</tbody></table></div>
+  <p class="muted small">${feeds.history.items} notas guardadas desde ${feeds.history.since ? F.fmtDate(feeds.history.since.slice(0, 10)) : '—'}; ${feeds.history.added} nuevas en esta corrida.</p>
+  ${feeds.carriedFrom ? html`<p class="muted small">Esta corrida no pudo leer los feeds: el estado y las noticias son los de la publicación del ${F.fmtDateTime(feeds.carriedFrom)}.</p>` : ''}`;
+
+// «del Perú en Piura sobre lluvias»: lo que muestra la lista de los medios.
+const pressWhat = ({ tab, dep, peligro }, deps) => {
+  const haz = peligro === 'enso' ? 'El Niño / La Niña' : HAZARD_LABEL[peligro] || peligro;
+  return `${tab === 'peru' ? 'del Perú' : 'del mundo'}${dep && deps[dep] ? ` en ${deps[dep]}` : ''}${haz ? ` sobre ${haz.toLowerCase()}` : ''}`;
+};
+const noPress = (clusters) => (clusters === undefined ? '<p class="card" role="status">Cargando las noticias de los medios…</p>'
+  : '<p class="card">Las noticias no están disponibles en esta publicación.</p>');
 
 VIEWS.noticias = {
   title: 'Noticias',
@@ -1096,12 +1134,28 @@ VIEWS.noticias = {
     const body = $('#news-body');
     const owner = routeOwner('noticias'); // E26: la dirección que vio esta vista al pintarse
     const hasNews = Boolean(S.dash.news);
-    const [feed, clusters, feeds] = await Promise.all([load('feed.json'), hasNews ? load('news/clusters.json') : null, hasNews ? load('news/feeds.json') : null]);
-    const deps = clusters?.departmentNames || AM.DEP_NAMES;
+    // Los avisos oficiales no esperan a las noticias de los medios (``clusters`` sin definir: están en camino).
+    let clusters, shown = false, deps = AM.DEP_NAMES;
+    const press = Promise.resolve(hasNews ? load('news/clusters.json') : null).then((got) => {
+      clusters = got;
+      deps = clusters?.departmentNames || deps;
+      // Quien ya mira «Perú» o «Mundo» las ve al llegar. Solo la lista: redibujar el mapa cerraba lo abierto y quitaba el foco.
+      if (!shown || !body.isConnected || cur.tab === 'oficial') return;
+      const hold = holdBelow(body);
+      paint(cur);
+      viewReady(); // la versión B recorta la lista: después de medir, lo que se lee se movía media pantalla
+      hold();
+    });
+    const status = hasNews ? load('news/feeds.json') : null; // solo para la tabla del final: la lista no lo espera
+    const feed = await load('feed.json');
+    if (!body.isConnected) return; // la persona ya se fue: sus pestañas son las de la vista nueva, que tiene su propia dirección
     let cur = newsParams();
     let map = null;
     // Llega tras cargar el feed: si la persona ya se fue o siguió otro enlace, no se escribe sobre él (E26).
-    const setUrl = (p) => owner.replace(new URLSearchParams(Object.entries(p).filter(([, v]) => v)));
+    // La pestaña por defecto no se anota: no es un filtro.
+    // La vista es la que se acaba de elegir o la que anotó el mapa, que pudo llegar después de pintar la lista: con la de ``p``,
+    // un filtro la quitaba.
+    const setUrl = (p, vista = newsParams().vista) => owner.replace(new URLSearchParams(Object.entries({ ...p, vista }).filter(([k, v]) => v && !(k === 'tab' && v === 'oficial'))));
     const show = (p) => {
       // Parámetros de la URL validados: un valor desconocido no deja la lista vacía sin explicación.
       p = { ...p };
@@ -1111,24 +1165,32 @@ VIEWS.noticias = {
       if (p.peligro && p.peligro !== 'enso' && !HAZARD_LABEL[p.peligro]) p.peligro = '';
       Object.assign(p, AM.readFilter(p));
       cur = p;
+      shown = true;
       map?.update();
+      paint(p);
+    };
+    const paint = (p) => {
       const { tab } = p;
       $$('[data-tab]').forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); });
-      if (tab === 'oficial') {
-        const f = AM.readFilter(p);
-        const group = (g) => {
-          if (g.id !== 'alertas' || !AM.isFiltered(f)) return html`<section class="card" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}<ul class="feed">${g.items.map((it) => officialItem(it))}</ul></section>`;
-          const items = AM.filterItems(g.items, f);
-          return html`<section class="card" id="fg-alertas-list" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}
-            <p class="notice notice-info amap-filtered">${raw(ICON.pin)}<span>Se muestran <strong>${items.length}</strong> de ${g.items.length} avisos según el filtro del mapa. <button type="button" class="linkish" data-clear-map>Quitar filtros</button></span></p>
-            ${items.length ? html`<ul class="feed">${items.map((it) => officialItem(it, f.dep))}</ul>` : html`<p class="muted">Ningún aviso con este filtro.</p>`}</section>`;
-        };
-        body.innerHTML = feed ? String(html`${feed.groups.map(group)}`) : '<p class="card">No disponible en esta publicación.</p>';
-        $('[data-clear-map]', body)?.addEventListener('click', () => { const n = { ...p, dep: '', fase: '', nivel: '', edad: '' }; setUrl(n); show(n); });
-        $$('.feed a', body).forEach((a) => a.addEventListener('click', () => map?.markDetail()));
-        return;
-      }
-      if (!clusters) { body.innerHTML = '<p class="card">Las noticias no están disponibles en esta publicación.</p>'; return; }
+      if (tab === 'oficial') paintOfficial(p);
+      else if (clusters) paintPress(p);
+      else body.innerHTML = noPress(clusters);
+    };
+    const paintOfficial = (p) => {
+      const f = AM.readFilter(p);
+      const group = (g) => {
+        if (g.id !== 'alertas' || !AM.isFiltered(f)) return html`<section class="card" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}<ul class="feed">${g.items.map((it) => officialItem(it))}</ul></section>`;
+        const items = AM.filterItems(g.items, f);
+        return html`<section class="card" id="fg-alertas-list" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}
+          <p class="notice notice-info amap-filtered">${raw(ICON.pin)}<span>Se muestran <strong>${items.length}</strong> de ${g.items.length} avisos según el filtro del mapa. <button type="button" class="linkish" data-clear-map>Quitar filtros</button></span></p>
+          ${items.length ? html`<ul class="feed">${items.map((it) => officialItem(it, f.dep))}</ul>` : html`<p class="muted">Ningún aviso con este filtro.</p>`}</section>`;
+      };
+      body.innerHTML = feed ? String(html`${feed.groups.map(group)}`) : '<p class="card">No disponible en esta publicación.</p>';
+      $('[data-clear-map]', body)?.addEventListener('click', () => { const n = { ...p, dep: '', fase: '', nivel: '', edad: '' }; setUrl(n); show(n); });
+      $$('.feed a', body).forEach((a) => a.addEventListener('click', () => map?.markDetail()));
+    };
+    const paintPress = (p) => {
+      const { tab } = p;
       const region = (clusters.clusters || []).filter((c) => c.region === tab);
       const byKind = (c) => !p.tipo || (c.kinds || ['diario']).some((k) => KIND_GROUP[k] === p.tipo);
       const byDep = (c) => (!p.dep || (c.departments || []).includes(p.dep)) && (!p.edad || Date.now() - Date.parse(c.last || c.first) <= Number(p.edad) * 36e5);
@@ -1146,8 +1208,7 @@ VIEWS.noticias = {
         ${tab === 'peru' ? html`<label class="dep-select"><span>Departamento</span><select id="news-dep"><option value="">Todo el Perú (${region.filter((c) => byKind(c) && byHaz(c)).length})</option>${depOpts.map((d) => html`<option value="${d}" ${d === p.dep ? 'selected' : ''}>${deps[d]} (${depCount[d] || 0})</option>`)}</select></label>` : ''}
         <label class="dep-select"><span>Peligro</span><select id="news-haz"><option value="">Todos (${hazBase.length})</option>${hazOpts.map(([h, l, n]) => html`<option value="${h}" ${h === p.peligro ? 'selected' : ''}>${l} (${n})</option>`)}</select></label>
       </div>`;
-      const hazWhat = p.peligro ? ` sobre ${(p.peligro === 'enso' ? 'El Niño / La Niña' : HAZARD_LABEL[p.peligro] || p.peligro).toLowerCase()}` : '';
-      const what = `${tab === 'peru' ? 'del Perú' : 'del mundo'}${p.dep && deps[p.dep] ? ` en ${deps[p.dep]}` : ''}${hazWhat}`;
+      const what = pressWhat(p, deps);
       $('#news-live').textContent = `${list.length} ${list.length === 1 ? 'noticia' : 'noticias'} ${what}`;
       body.innerHTML = String(html`${filters}<section class="card" aria-label="Noticias ${what}">${list.length ? html`<p class="muted small news-count">${list.length} ${list.length === 1 ? 'noticia' : 'noticias'} ${what} en los últimos ${clusters.days} días</p><ul class="feed">${list.map((c) => clusterItem(c, deps, p.dep))}</ul>` : html`<p class="muted">No hay noticias ${what} con este filtro en los últimos ${clusters.days} días.</p>`}</section>`);
       $$('.kind-chip', body).forEach((b) => b.addEventListener('click', () => {
@@ -1166,25 +1227,33 @@ VIEWS.noticias = {
       show(n);
     }));
     if (feed) {
-      map = await AM.mountAlertMap($('#alert-map'), {
+      const slot = $('#alert-map');
+      const mounted = AM.mountAlertMap(slot, {
         feed,
         getFilter: () => cur,
         onFilter: (partial) => {
           const n = { ...cur, ...partial };
           if (n.tab === 'mundo') n.tab = 'oficial';
-          setUrl(n);
+          setUrl(n, partial.vista);
           show(n);
         },
+      }).then((m) => {
+        map = m;
+        if (!m) slot.innerHTML = '';
+      }, (e) => {
+        console.error(e);
+        const hold = holdBelow(slot);
+        slot.innerHTML = String(AM.NO_MAP);
+        hold();
       });
+      // La lista de avisos oficiales no depende de los archivos del mapa: si alguno se queda colgado, sale igual.
+      const late = await Promise.race([mounted, new Promise((r) => { setTimeout(r, MAP_WAIT_MS, true); })]);
+      if (late) slot.innerHTML = '<p class="muted" role="status">Cargando el mapa de alertas…</p>';
     }
-    show(newsParams());
-    const box = $('#feeds-status .feeds-table');
-    box.innerHTML = feeds ? String(html`<div class="table-wrap"><table><thead><tr><th scope="col">Feed</th><th scope="col">Estado</th><th scope="col">Entradas</th><th scope="col">Más reciente</th></tr></thead><tbody>
-      ${feeds.feeds.map((f) => html`<tr><th scope="row"><a href="${safeUrl(f.url)}" rel="noopener" target="_blank">${f.name}</a><div class="muted small">${f.region === 'peru' ? (f.department && deps[f.department] ? deps[f.department] : 'Perú') : 'Mundo'} · ${KIND_LABEL[f.kind] || 'Diario'}${f.repairs && f.repairs.length ? ` · reparado: ${f.repairs.join(', ')}` : ''}</div></th>
-      <td>${f.skipped ? chip('na', f.skipped === 'robots' ? 'Omitido (robots.txt)' : 'Omitido') : f.ok ? (f.active ? chip('ok', 'Activo') : chip('watch', 'Sin novedades')) : chip('alert', 'No responde')}${f.error ? html`<div class="muted small">${f.error}</div>` : ''}${f.carried ? html`<div class="muted small">${f.skipped ? 'Corrida' : 'Lectura'} del ${F.fmtDateTime(f.checkedAt)}: este feed se lee una vez al día.</div>` : ''}</td>
-      <td>${f.items} (${f.relevant} sobre El Niño)</td><td>${f.latest ? F.fmtDate(f.latest.slice(0, 10)) : '—'}</td></tr>`)}</tbody></table></div>
-      <p class="muted small">${feeds.history.items} notas guardadas desde ${feeds.history.since ? F.fmtDate(feeds.history.since.slice(0, 10)) : '—'}; ${feeds.history.added} nuevas en esta corrida.</p>
-      ${feeds.carriedFrom ? html`<p class="muted small">Esta corrida no pudo leer los feeds: el estado y las noticias son los de la publicación del ${F.fmtDateTime(feeds.carriedFrom)}.</p>` : ''}`) : 'No disponible.';
+    if (!shown) show(newsParams()); // si ya eligió una pestaña mientras tanto, la lista está pintada
+    const [feeds] = await Promise.all([status, press]);
+    if (!body.isConnected) return; // la persona ya se fue
+    $('#feeds-status .feeds-table').innerHTML = feeds ? String(feedsTable(feeds, deps)) : 'No disponible.';
   },
 };
 
@@ -1330,10 +1399,22 @@ function shell() {
     const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     const next = cur === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
-    storage('enso-theme', next);
+    if (!storage('enso-theme', next)) sayThemeNotKept();
     syncThemeBtn();
     document.dispatchEvent(new Event('theme:change'));
   });
+}
+
+/** El tema cambia, pero no quedará para otra visita: se dice junto al botón, una vez por visita, hasta el toque o la tecla siguiente. */
+let themeNote = null;
+function sayThemeNotKept() {
+  if (themeNote) return;
+  themeNote = document.createElement('p');
+  themeNote.className = 'ver-pop small';
+  themeNote.setAttribute('role', 'status');
+  themeNote.textContent = 'Este navegador no deja guardar el tema: vale hasta que cierre o recargue la página.';
+  $('.header-actions').append(themeNote);
+  for (const e of ['click', 'keydown']) document.addEventListener(e, () => themeNote.remove(), { capture: true, once: true });
 }
 
 function syncThemeBtn() {

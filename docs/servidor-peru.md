@@ -19,7 +19,7 @@ computadora en el Perú y hacer doble clic en `INSTALAR` y luego en
 
 | Hora (Lima) | Qué pasa |
 |---|---|
-| 21:00 | La tarea programada descarga el listado y los PDF del ENFEN (con los mismos sondeos de los números siguientes que la actualización diaria: hasta 6, y dos ausencias seguidas cortan), el listado de informes técnicos y los PDF de los dos más recientes (hasta 20 MB cada uno), las páginas de SENAMHI, ANA e IMARPE, los avisos del observatorio del SENAMHI, los avisos de los últimos 5 días del GeoServer de IDESEP (capa `g_100_01:view_aviso_24horas_5dias_ultimos` y su lista de campos), el SIG del CENEPRED, los dos feeds del COEN del INDECI (emergencias y boletines: el 21-12-2026 dejaron de responder a Actions y a n8n a la vez), el ICEN del IGP (por http: su dirección https no responde ni desde el Perú) y, del repositorio del IMARPE, las búsquedas, los paquetes de archivos y los PDF que lee el sitio, y sube la copia a `data-peru`. Luego mide (sin guardarlas) las URL del registro que nadie midió todavía desde el Perú |
+| 21:00 | La tarea programada descarga el listado y los PDF del ENFEN (con los mismos sondeos de los números siguientes que la actualización diaria: hasta 6, y dos ausencias seguidas cortan), el listado de informes técnicos y los PDF de los dos más recientes (hasta 20 MB cada uno), las páginas de SENAMHI, ANA e IMARPE, los avisos del observatorio del SENAMHI, los avisos de los últimos 5 días del GeoServer de IDESEP (capa `g_100_01:view_aviso_24horas_5dias_ultimos` y su lista de campos), el SIG del CENEPRED, los dos feeds del COEN del INDECI (emergencias y boletines: el 21-12-2026 dejaron de responder a Actions y a n8n a la vez), el ICEN del IGP (por http: su dirección https no responde ni desde el Perú) y, del repositorio del IMARPE, las búsquedas, los paquetes de archivos y los PDF que lee el sitio; cuenta las muertes por mes y departamento en el archivo del SINADEF (Minsa), que no guarda, y sube la copia a `data-peru`. Luego mide (sin guardarlas) las URL del registro que nadie midió todavía desde el Perú |
 | 21:00 + unos minutos | Pide a GitHub la actualización del sitio en el momento (`--dispatch`) |
 | 21:30 a 23:30 | Reintentos cada 30 minutos, solo si la de las 21:00 falló |
 | Al encender o iniciar sesión | Si esa noche no hubo copia (equipo apagado o sin internet), la recolecta en ese momento |
@@ -474,14 +474,26 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   un tope de 40. `ENSO_COEN_BACK_HOURS=120` delante de `--recolectar-ahora` amplía ese
   plazo en una sola corrida, para recuperar días perdidos. Un kit anterior no trae esas
   páginas y el sitio lo avisa (`coen-feed-gap`).
-  El sitio sí lo exige (`MIN_COLLECTOR_CONTRACT` en 4), porque sin esos PDF los avisos
-  quedan sin departamentos, vigencia ni nivel.
+  El sitio sí lo exige, porque sin esos PDF los avisos quedan sin departamentos, vigencia ni nivel.
+  Desde el kit 6, el equipo cuenta las muertes por mes y departamento en el archivo del SINADEF
+  (grupo `minsa-defunciones`). Son 690 MB, porque el Minsa los manda en un ZIP sin comprimir: se cuentan
+  mientras bajan, sin guardarlos en la memoria ni en el disco, con un plazo de 10 minutos y un tope de
+  2 GB: hacen falta unos 10 Mbit/s sostenidos. Si la descarga se corta, empieza de nuevo dentro del mismo
+  plazo. Si llega entera y el programa no sabe leerla, lo dice y no la baja otra vez en esa corrida (le pasó al
+  kit 5 el 28-12-2026, con la forma en que el Minsa escribe la carpeta del ZIP). Si el servidor dice que el archivo no cambió desde la última cuenta (`Last-Modified`), se cierra
+  al empezar y vale esa cuenta, hasta 72 horas, salvo que el programa que cuenta sea otro. A la rama suben unos 25 kB, 6 comprimidos.
+  El sitio también lo exige (`MIN_COLLECTOR_CONTRACT` en 6):
+  el Minsa no responde fuera del Perú y sin esa cuenta el tablero no tiene muertes. Si el equipo sube
+  su copia pero lleva más de 36 horas sin contarlas, se abre `relay-sinadef-missing`.
   Lo que el registro marca `robots-disallowed` (el robots.txt del servidor
   no permite la ruta) no se pide; si está en la lista base, el equipo
   vuelve a leer ese robots.txt cada noche y la pide solo si ahora lo
   permite (`robots_recheck`).
-  Todo se guarda tal cual: el análisis se hace en GitHub Actions, así que
-  corregir un lector nunca exige actualizar este equipo. Las URL deben
+  Todo se guarda tal cual, salvo el archivo del SINADEF: el análisis se hace en
+  GitHub Actions, así que corregir un lector no exige actualizar este equipo.
+  El del SINADEF trae una línea por persona fallecida y la rama es pública: se
+  cuenta mientras baja, se descarta y solo se suben totales. Si el Minsa cambia sus
+  columnas, hay que corregir `enso/sinadef.py` y ejecutar `ACTUALIZAR`. Las URL deben
   coincidir con las que pide el pipeline (se buscan por URL y alias).
 - **Historial:** la rama `data-peru` guarda solo la última copia; el
   historial de git conserva las anteriores y la rama `data-archive`
@@ -555,6 +567,60 @@ journalctl -u enso-collector.service -n 50      # registro
 El temporizador usa la zona `America/Lima` aunque el equipo tenga otra, y
 `Persistent=true` recupera la corrida si estaba apagado a las 21:00.
 
+## Radar del SENAMHI (aparte del recolector)
+
+`python/tools/radar_senamhi.py` junta las imágenes de los radares de Piura, Ica y Lima. El SENAMHI lista solo las últimas 3 horas;
+las anteriores siguen en su servidor un tiempo que no anuncia y se pueden pedir por su nombre. Sirve para medir si el radar mejora
+el pronóstico de [tormentas](tormentas.md); por ahora nada del sitio lo usa. No sube nada a internet. El cálculo de tormentas es
+otro programa, que puede correr en la misma computadora: cómo se instala, en [tormentas](tormentas.md#el-reloj).
+
+| Para | Escribir (macOS, desde `python/tools`) |
+|---|---|
+| Instalarlo o actualizarlo | `python3 radar_senamhi.py --instalar` |
+| Ver si anda, cuánto ocupa y cuántos días guarda el SENAMHI | `python3 radar_senamhi.py --estado` |
+| Pasar las imágenes a un disco externo cada vez que se conecte | `python3 radar_senamhi.py --disco "/Volumes/NOMBRE"` |
+| Sacar las imágenes de un día, como PNG | `python3 radar_senamhi.py --sacar PIU 2026-12-22` |
+| Volver a pedir después de una pausa | `python3 radar_senamhi.py --reanudar` |
+| Quitarlo (las imágenes quedan) | `python3 radar_senamhi.py --quitar` |
+
+- **Qué baja.** De cada media hora mira una imagen por radar. Si dibuja lluvia, baja todas las de esa media hora y las de la
+  anterior. «Lluvia» son unos 10 km² con 1 mm/h o más (en Lima, 23 dBZ) que no estén siempre en el mismo sitio: eso es el eco de los
+  cerros. Los cerros se aprenden en 24 horas; el primer día se toman por lluvia y se baja de más. Una tormenta que nace y termina
+  entre dos miradas se pierde.
+- **Cuánto baja.** Unos 100 MB en un día seco y nunca más de 500 MB en 24 horas, contando todo lo que manda el SENAMHI, también lo
+  que no sirve. Si llueve tanto que no alcanza, primero deja de recuperar lo viejo (350 MB) y después sigue con una imagen por media
+  hora (450 MB).
+- **Si la computadora estuvo apagada,** al volver pide lo que falta por su nombre, de lo más nuevo a lo más viejo: una por media hora del
+  último día, una por hora hasta 30 días atrás, y completas las horas con lluvia.
+- **Si algo falla,** ese radar o esa imagen se prueba otra vez, cada vez más espaciado, y lo demás sigue. Una imagen se da por
+  inexistente solo si el SENAMHI responde que no la tiene: enseguida si se pidió por su nombre, y a la tercera vez, en dos horas, si
+  la había listado.
+- **Cuánto guarda el SENAMHI.** Una vez al día y por radar lo averigua preguntando si están unas pocas imágenes viejas, sin bajarlas, y
+  lo anota. Mientras no lo sepa, recupera hasta 7 días.
+  `--estado` dice cuántos días son y entre cuánto y cuánto varió. El 25 de diciembre de 2026: 30 días o más en Piura e Ica, y menos de 90 en
+  Piura.
+- **Cómo se guarda.** Los primeros dos días, el archivo del SENAMHI tal cual. Después, seis horas juntas en un paquete `.xz`, que ocupa
+  la cuarta parte: el dibujo queda igual punto por punto, pero el PNG original no se puede rehacer byte por byte (su huella SHA-256 queda
+  anotada). Un original se borra recién cuando el paquete se volvió a abrir y todo coincide. Un día seco queda en unos 17 MB, calculado con seis imágenes seguidas de cada radar.
+- **Si algo guardado se daña,** `--estado` lo dice en esa vuelta, queda en `registro/`, y lo que se perdió se pide otra vez si el SENAMHI todavía lo tiene. Para
+  notarlo a tiempo, cada vuelta lee entero un paquete, primero los nuevos y después el que hace más que no se lee. Un paquete dañado
+  queda en su carpeta y no se usa más. Un índice dañado queda como `danado-indice.sqlite` y se rehace leyendo las carpetas de la
+  computadora. Lo que ya estaba en un disco externo sigue ahí, pero no se anota de nuevo: `--sacar` no lo encuentra y el
+  programa puede volver a bajar lo del último mes.
+- **Dónde queda.** `~/Library/Application Support/ObservatorioENSO/radar`, fuera de la carpeta del recolector, porque ACTUALIZAR
+  reemplaza ese código: `imagenes/`, `paquetes/`, `indice.sqlite` (qué hay, su huella, cuánta lluvia dibuja y dónde está),
+  `registro/` (qué pasó en cada vuelta, 90 días) y `estado.json`. Las horas son UTC.
+- **El tope** son 5 GB; al llegar se borra lo más viejo, y a los 4 GB lo avisa en la pantalla una vez por semana. Con menos de 15 GB libres en
+  el disco no baja nada.
+- **El disco externo.** Hay que dejarlo conectado unos 10 minutos, hasta que avise que se puede expulsar: una vuelta copia los
+  paquetes, y la siguiente los vuelve a leer del disco y recién entonces los borra de la computadora. Desde ahí queda **una sola copia**,
+  en el disco. Si se desconecta antes, no se pierde nada. Lo reconoce por una marca que deja ahí, no por el nombre, y se pueden usar
+  varios: `--sacar` y `--estado` dicen cuál hay que conectar y qué falta en él. Lo que ya hay en el disco no se pisa: si con ese nombre hay otro distinto,
+  el nuevo termina en `-2`, `-3`… La primera vez macOS pide permiso; si se le dijo que no, `--estado` dice dónde darlo.
+- **Trato con el SENAMHI.** Un pedido a la vez, con pausa, y solo lo que falta. Si responde que no, espera 1, 4, 16 y 24 horas antes de
+  volver a probar, o lo que el SENAMHI pida si es más; si dice que está ocupado, lo que pida. Hay que citar al SENAMHI; Piura e Ica
+  dicen «producto experimental».
+
 ## Para quien mantiene el código
 
 | Archivo | Qué hace |
@@ -564,6 +630,9 @@ El temporizador usa la zona `America/Lima` aunque el equipo tenga otra, y
 | `python/tools/collector_service.py` | La corrida programada: `.env`, registro, candado, horario, comprobación del token, alarmas, `estado.json` |
 | `python/tools/collector_schedule.py` | Horas locales de los disparos, agente de launchd, crontab; estado y disparo de la tarea en los tres sistemas |
 | `python/tools/collector_check.py` | La verificación |
+| `python/tools/radar_senamhi.py` | Las imágenes de radar del SENAMHI, sin dependencias y con su propia tarea de launchd: los pedidos y las opciones |
+| `python/tools/radar_plan.py`, `radar_archivo.py`, `radar_dibujo.py` | Qué imagen conviene pedir; índice, paquetes, tope y disco externo; leer la lluvia del PNG y juntar varios en un `.xz` |
+| `python/tools/equipo.py` | Lo que comparten el radar y las tormentas: su carpeta, su registro, su turno y su tarea de launchd |
 | `python/tools/collector_kit.py` | Arma el kit (zip reproducible, `kit.json`, finales de línea y permisos) |
 | `collector/instalar.ps1`, `collector/instalar.sh`, `collector/lanzadores/` | Instaladores y lanzadores de doble clic |
 | `.github/workflows/recolector-kit.yml` | Arma el kit, revisa los scripts, instala y prueba la tarea en Windows, macOS y Linux; publica la versión `recolector-kit` desde `main` |

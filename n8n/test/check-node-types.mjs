@@ -34,7 +34,8 @@ for (const file of flows) {
   }
   for (const [from, c] of Object.entries(wf.connections)) {
     if (!names.has(from)) fail(`${file}: conexión desde un nodo inexistente: ${from}`);
-    for (const outs of Object.values(c).flat()) for (const t of outs) if (!names.has(t.node)) fail(`${file}: conexión a un nodo inexistente: ${t.node}`);
+    // «main» y también las del modelo y las herramientas de un agente (ai_languageModel, ai_tool).
+    for (const t of Object.values(c).flat(2)) if (!names.has(t.node)) fail(`${file}: conexión a un nodo inexistente: ${t.node}`);
   }
   console.log(`${errors ? '✗' : '✓'} ${file}: ${wf.nodes.length} nodos`);
 }

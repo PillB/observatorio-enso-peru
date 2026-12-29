@@ -415,6 +415,10 @@ test('qué hace n8n con cada respuesta de robots.txt (RFC 9309)', () => {
   assert.equal(v({ status: 404, body: enc('no') }).source, 'absent');
   assert.equal(v({ status: 403, body: enc('<html>Forbidden</html>') }).source, 'absent');
   assert.equal(v({ status: 401, body: enc('<html>Login</html>') }).source, 'absent');
+  // El 403 de fábrica de Apache; el de Akamai dice lo mismo, pero con su referencia.
+  const apache = '<h1>Forbidden</h1><p>You don\'t have permission to access /robots.txt on this server.</p>';
+  assert.equal(v({ status: 403, body: enc(apache) }).source, 'absent');
+  assert.equal(v({ status: 403, body: enc(`${apache}Reference&#32;&#35;18.2d3c`) }).source, 'unreachable');
   for (const r of [{ status: 429, body: enc('') }, { status: 503, body: enc('') }, { status: null, error: 'ETIMEDOUT' },
     { status: 403, headers: { 'cf-mitigated': 'challenge' }, body: enc('') },
     { status: 403, body: enc('<html><head><title>Attention Required! | Cloudflare</title></head></html>') },
@@ -506,6 +510,27 @@ test('Los flujos que nombran el sitio usan el de Cloudflare, o el de N8N_SITE_UR
   }
 });
 
+test('Reloj del Tablero: pide a la hora lo que los flujos de GitHub escuchan, y un rechazo se nota', () => {
+  const w = JSON.parse(readFileSync(join(HERE, '..', 'dist', 'enso-n8n-reloj.json'), 'utf8'));
+  const flujo = (f) => readFileSync(join(HERE, '..', '..', '.github', 'workflows', f), 'utf8');
+  const de = (n) => w.nodes.find((x) => x.name === n).parameters;
+  const cadaUno = [['Cada hora', 'enso-tablero', 'tablero.yml'], ['Con cada corrida del ECMWF', 'enso-prospectiva', 'tablero-prospectiva.yml']];
+  for (const [reloj, evento, archivo] of cadaUno) {
+    const pedido = de(w.connections[reloj].main[0][0].node);
+    assert.ok(pedido.jsonBody.includes(`event_type: '${evento}'`), reloj);
+    assert.ok(flujo(archivo).includes(`types: [${evento}]`), `${archivo} no escucha ${evento}`);
+    assert.equal(pedido.options.response, undefined, 'con neverError un token vencido pasaría en silencio');
+  }
+  assert.equal(w.settings.timezone, 'America/Lima');
+  // Los turnos del ECMWF son los de GitHub, en hora de Lima.
+  const utc = de('Con cada corrida del ECMWF').rule.interval.flatMap(({ expression }) => {
+    const [m, h] = expression.split(' ');
+    return h.split(',').map((x) => `${m} ${(Number(x) + 5) % 24} * * *`);
+  });
+  const enGithub = [...flujo('tablero-prospectiva.yml').matchAll(/cron: '([^']+)'/g)].map((x) => x[1]);
+  assert.deepEqual(utc.sort(), enGithub.sort());
+});
+
 test('Extractor: valida el pedido y convierte la respuesta de OpenAI', async () => {
   const cfg = { 'Configuración': [{ json: { model: 'gpt-x', max_chars: 50 } }] };
   const pedido = (body) => runCode('extraer-pedido', {}, { ...cfg, 'Petición del pipeline': [{ json: { body } }] });
@@ -527,7 +552,7 @@ test('Extractor: valida el pedido y convierte la respuesta de OpenAI', async () 
 });
 
 test('docs/n8n.md cuenta los flujos de n8n/dist', () => {
-  const words = { uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 };
+  const words = { uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7 };
   const m = /Hay (\w+) flujos/.exec(readFileSync(join(HERE, '..', '..', 'docs', 'n8n.md'), 'utf8'));
   assert.ok(m);
   assert.equal(words[m[1]], readdirSync(join(HERE, '..', 'dist')).filter((f) => f.endsWith('.json')).length);
@@ -631,6 +656,28 @@ test('entidades públicas del Perú: robots.txt no decide, pero una verificació
   assert.equal(v({ status: 200, body: enc('<!DOCTYPE html><html><head><title>Just a moment...</title></head></html>') }, 'https://www.imarpe.gob.pe/feed/'), false);
   // También con 503 o 429 y sin «cf-mitigated»: la página es una verificación.
   assert.equal(v({ status: 503, headers: { 'content-type': 'text/html' }, body: enc('<html><title>Just a moment...</title></html>') }, 'https://www.imarpe.gob.pe/feed/'), false);
+});
+
+test('n8n le pide la página a un servidor del Estado peruano aunque su robots.txt lo prohíba todo o no se pueda leer (regla del propietario, AGENT.md §8)', async () => {
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+  const pide = async (url, respuesta, texto) => {
+    const reg = { schema: 'enso-source-registry/1', sources: [{ id: 'f', group: 'g', url, expect: 'html', channels: ['n8n'],
+      by_url: { [url]: { status: 'unknown', channels: ['n8n'], robots: 'unknown' } } }] };
+    const primera = await runCode('fuentes', { REGISTRY: JSON.stringify(reg) }, { 'Configuración': [{ json: { scope: 'n8n', only: '' } }] });
+    assert.deepEqual(primera.map((i) => i.json.role), ['robots']);
+    const fn = new AsyncFunction('$', '$input', 'URL', nodeCode('analizar', { SOURCE_NODE: 'Fuentes' }));
+    const leido = await fn.call({ helpers: { getBinaryDataBuffer: async () => Buffer.from(texto) } }, () => ({ all: () => primera }),
+      { all: () => [{ json: respuesta, ...(texto ? { binary: { data: {} } } : {}) }] }, undefined);
+    return (await runCode('segunda', {}, {}, leido)).map((i) => i.json.url);
+  };
+  const prohibe = [{ statusCode: 200, headers: { 'content-type': 'text/plain' } }, 'User-agent: *\nDisallow: /\n'];
+  for (const url of ['https://files.minsa.gob.pe/s/abc/download', 'https://www.dhn.mil.pe/avisos']) {
+    assert.deepEqual(await pide(url, ...prohibe), [url]);
+    assert.deepEqual(await pide(url, { statusCode: 503, headers: {} }, ''), [url]);
+    assert.deepEqual(await pide(url, { error: 'ETIMEDOUT' }, ''), [url]);
+    for (const statusCode of [401, 403, 429]) assert.deepEqual(await pide(url, { statusCode, headers: {} }, 'Forbidden'), [url], String(statusCode));
+  }
+  assert.deepEqual(await pide('https://example.org/x', ...prohibe), []);
 });
 
 test('Crawl-delay: el del grupo del observatorio o «*», y se conserva en el reintento', async () => {

@@ -55,7 +55,7 @@ La primera corrida por horario, ese día a las 22:00, sumó los 4 reportes que f
 1. **Importar** `enso-n8n-vias-mtc.json`. Está probado en n8n 2.47.7, y la prueba automática lo corre en 2.44.4 y 1.123.85.
 2. **Elegir las credenciales.** Los ocho nodos de GitHub deben mostrar `GitHub ENSO (n8n)`, y «Gemini» necesita la suya. Usa `gemini-3.5-flash-lite`; para otro modelo se reemplaza ese nodo por uno de chat que admita herramientas, conectado a «Leer novedades» y a «Agente verificador».
 3. **Probar sin tocar los datos.** Crear una rama desde `data-vias-mtc`, borrar en ella los tres CSV y poner su nombre en `rama`, en «Configuración». Con los CSV borrados, la corrida pide las páginas, baja unos 10 Excel y usa el modelo.
-4. **Ver si gob.pe y su cdn responden.** Si bloquean a ese servidor no se evade: habría que correrlo en el [servidor del Perú](../../docs/servidor-peru.md), que hoy no tiene n8n.
+4. **Ver si gob.pe y su cdn responden.** Lo mide el [paso 10 de la guía de n8n](../../docs/n8n.md#puesta-al-día-en-una-sola-sesión), sin credenciales; hasta tener ese resultado, este flujo no se instala. Si bloquean a ese servidor no se evade: habría que correrlo en el [servidor del Perú](../../docs/servidor-peru.md), que hoy no tiene n8n.
 5. **Devolver `rama`** a `data-vias-mtc`.
 6. **Poner el «Error workflow»**, como en los otros flujos. Las fallas parciales avisan por ahí.
 7. **Publicarlo** y apagar el del equipo local el mismo día.
@@ -68,7 +68,7 @@ La primera corrida por horario, ese día a las 22:00, sumó los 4 reportes que f
 - El histórico empieza el 20 de diciembre: `estado_desde` no puede ir más atrás.
 - Las páginas ofrecen los últimos cinco reportes de cada turno. Si el flujo no corre en más tiempo, los anteriores se pierden.
 - El agente actuó una sola vez con datos reales, el 27 de diciembre a las 22:00: un texto decía «restricción» en un tramo que el MTC marca interrumpido, y la fila quedó con `revisar` = `si`.
-- `python/enso/tablero/ext_mtc.py` ya lee el diurno para contar tramos por departamento. Este flujo agrega kilómetro, texto, coordenadas, turno nocturno e historia. Que el sitio lea estos CSV sería otro cambio.
+- `python/enso/tablero/ext_mtc.py` ya lee el diurno para contar tramos por departamento. Este flujo agrega kilómetro, texto, coordenadas, turno nocturno e historia, y `ext_mtc_tabla.py` ya lee `vias_mtc.csv`: si le cambian las columnas, hay que cambiarlo también.
 
 ## Antes de poner las credenciales: qué se guarda y qué sale
 
@@ -86,4 +86,4 @@ Con la [cuota gratuita de Gemini](https://ai.google.dev/gemini-api/terms), Googl
 
 ## Si se aprueba
 
-El código de los nodos está dentro del JSON. Falta partirlo en `n8n/lib` y `n8n/nodes` y armarlo con `n8n/build.mjs`, igual que con la propuesta de cortes de agua (PR 314). Las fuentes y sus pruebas existen fuera de este repositorio y se pueden traer en ese paso.
+El código de los nodos está dentro del JSON. Falta partirlo en `n8n/lib` y `n8n/nodes` y armarlo con `n8n/build.mjs`, como ya se hizo con los cortes de agua y de luz. Las fuentes y sus pruebas existen fuera de este repositorio y se pueden traer en ese paso.

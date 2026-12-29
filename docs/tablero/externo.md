@@ -6,7 +6,7 @@ envía a `/api/tablero/ingesta/externo`.
 
 ```
 cd python
-python -m enso.tablero.externo --out /tmp/externo.json --estado /tmp/estado.json --modo demo
+python -m enso.tablero.externo --out /tmp/externo.json --estado /tmp/estado.json --modo real
 python ../docs/tablero/contrato/validar.py externo /tmp/externo.json
 ```
 
@@ -21,6 +21,8 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 - **Un bloqueo es un «no».** Un 403 o una página de verificación no se rodea: la fuente pasa a registro manual.
 - **De 1 a 4 personas no se da el número.**
 - **El color de hoy sale del mapa de hoy.** El de mañana no lo cambia hasta las 00:00 de Lima.
+- **Un mapa que el SENAMHI canceló o reemplazó no cuenta.** El reemplazado sale cuando se ve el aviso nuevo: uno posterior, del
+  mismo fenómeno, que cubre al menos la mitad de sus distritos. Es la regla del sitio (`avisos_cerrados.py`).
 
 ## Fuentes
 
@@ -29,15 +31,23 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-avisos` | aviso | 3 h | GeoServer, capa `g_aviso:view_aviso`, por número y día |
 | `senamhi-umbrales` | observado | 2 h | GeoServer, `g_umbrales:umbrales_precipitacion` |
 | `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
-| `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios` |
+| `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios`. Los ocho de la fila siguiente salen de ahí solo si su dato es más nuevo que el de la AUTODEMA o si esta no responde |
+| `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
-| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | Libro de Excel que el centro de emergencias del MTC sube cada mañana a gob.pe |
+| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel que el centro de emergencias del MTC sube cada mañana a gob.pe. El de la noche cuenta desde las 12:00 |
+| `minem-emergencias`, `minem-emergencia` | reporte | 36 h; cada una, hasta que otra norma la termine o venza su plazo | Normas del MINEM en la búsqueda de gob.pe (RSS) |
+| `contraloria-medicinas`, `contraloria-faltantes` | reporte | 36 h; las notas, 30 días | Notas de la Contraloría en la misma búsqueda |
+| `inei-precios` | reporte | 36 días | Informe mensual de precios del INEI, en PDF: alza anual en 26 ciudades |
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
+| `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura. Si el corte de la tabla anotado más tarde tiene más de 36 horas, se perdió una lectura: no se publican los anunciados y el robot avisa |
+| `mtc-tramos` | reporte | mientras el tramo siga afectado | Del mismo libro: un hecho por vía nacional cerrada (`tramo`), con paso limitado (`via-limitada`) o restringida sin más detalle (`via-demora`, solo las de los últimos 7 días). De las dos primeras, también el tramo y la ruta alterna que escribe. Si el reporte se atrasa, la lista sigue hasta 72 h con su fecha |
+| `defensoria-notas`, `defensoria-protestas` | reporte | 96 h sin una nota nueva | Notas diarias de la Defensoría, por la API pública de su WordPress |
 | `midagri-mercado` | reporte | 6 días | Boletín en PDF de cada día hábil, en la página del mes de gob.pe |
 | `cdc-diarreas`, `cdc-respiratorias` | reporte | 21 días | Boletines semanales en PDF que enlaza la página de vigilancia del CDC |
 | `cdc-leptospirosis` | reporte | 21 días | El mismo tipo de boletín, que baja `tablero-lento.yml` una vez al día |
 | `cdc-dengue` | reporte | 13 días | Sala situacional del CDC |
+| `defunciones` | reporte | 3 días | Archivo abierto del SINADEF (Minsa). El recolector del Perú lo cuenta cada noche y deja los totales en la rama `data-peru` |
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
@@ -48,7 +58,10 @@ enlace): no hay otra copia que mantener.
 
 ## Rutas comparadas
 
-Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. Falta repetirlo otros dos días.
+Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. El dengue y el impacto humano se midieron otra vez el 28, con
+el mismo resultado: la sala del CDC respondió en 9 s (total del país y un departamento) y seguía en la SE 50; el PDF seguía en la
+SE 49, a 14 kB/s. En las 20 noticias que lista el INDECI ese día, los fallecidos y damnificados son de un solo hecho. Falta una
+tercera medición del dengue.
 
 | Dato | Ruta | Resultado | Decisión |
 |---|---|---|---|
@@ -56,7 +69,7 @@ Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. Falta repet
 | Dengue | Sala interactiva del CDC | 60 s para los 25 departamentos, 66 kB, SE 50; los departamentos suman el total nacional | **Sí**, solo cuando cambia su fecha de corte |
 | Impacto humano | Portal del INDECI | No responde fuera del Perú | No |
 | Impacto humano | Copia del recolector del Perú | Trae 6 reportes de hechos sueltos de los cerca de 40 diarios: sumarlos contaría de menos | No |
-| Impacto humano | Capa de emergencias del INDECI (GEOSINPAD), con la evaluación de daños de cada una | No responde fuera del Perú; al recolector del Perú sí le responde ese servidor. De enero a mayo de 2017 queda a menos del 3 % del balance oficial, pero la copia de noviembre de 2026 no traía daños después de mayo | Falta medir desde el Perú si está al día |
+| Impacto humano | Capa de emergencias del INDECI (GEOSINPAD), con la evaluación de daños de cada una | No responde fuera del Perú; al recolector del Perú sí le responde ese servidor. De enero a mayo de 2017 queda a menos del 3 % del balance oficial, pero la copia de noviembre de 2026 no traía daños después de mayo | El 28 de diciembre respondió al recolector del Perú; falta bajar sus cifras para saber si está al día |
 | Impacto humano | Seguimiento del CENEPRED | Responde; el último informe es del 6 al 12 de agosto | No |
 | Impacto humano | Acumulados citados en la prensa | Fechas irregulares; el último encontrado es del 20 de marzo | Registro manual |
 | Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa, y no se rodea | No |
@@ -66,23 +79,186 @@ Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. Falta repet
 | Diarreas y respiratorias | Boletines en PDF del CDC (SE 48) | 600 kB en unos 45 s y 200 kB en 17 s; la tabla de los 25 departamentos suma el total | **Sí**, una vez por edición |
 | Leptospirosis | Boletín en PDF del CDC (SE 48) | 5,4 MB en 7 min 34 s; las muertes por departamento suman las 92 del texto. Los casos por departamento están solo en una imagen | **Sí**, una vez por edición, en una corrida aparte |
 | Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |
+| Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con el nombre propio del robot. No se rodea | No |
+| Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 | No |
+| Muertes por toda causa | El archivo diario del Minsa, en `files.minsa.gob.pe` | 403 desde fuera del Perú. Desde el equipo del Perú, con el nombre propio del robot, el 24 de diciembre a las 23:43 de Lima: 200 y el ZIP. Su `robots.txt` prohíbe todo a todos los robots; en las entidades públicas del Perú no decide | **Sí**, una vez por noche y desde el Perú |
+| Muertes por toda causa | Copia archivada en Zenodo | 1,1 millones de registros, pero acaba en mayo de 2024 | No |
+| Muertes por toda causa | `sinadef.appsbi.net`, un sitio independiente que cuenta el mismo archivo | 45 kB, con datos hasta la víspera. No dice quién lo opera | No: el oficial responde desde el Perú |
 | Conflictos | Reporte de la Defensoría | HTML de 3 MB en 1,5 s | **Sí**, una vez por mes |
 
 El mapa de la portada del reporte de la Defensoría no se actualiza: el de setiembre y el de octubre dicen lo mismo. Se lee la
 tabla por departamento, y solo si sus filas suman el total nacional.
 
 La aplicación del CDC es irregular: el 24 de diciembre respondió entera en 60 s y, menos de una hora después, dos veces no
-terminó en 190 s. Por eso va al final de la corrida, se guarda lo que alcanza a llegar, la hora siguiente se pide solo lo que
+terminó en 190 s. Por eso va casi al final de la corrida, se guarda lo que alcanza a llegar, la hora siguiente se pide solo lo que
 falta y, si una edición nueva no llega, sigue la anterior con su fecha.
 
 El reporte del MTC cubre solo la red vial nacional, y trae nombres y teléfonos: se leen el departamento y el estado de cada
-tramo, nada más. Un corte de agua cuenta entre su inicio y la hora en que la empresa **prevé** reponerlo: el registro no
-confirma que haya vuelto. La oficina de Lima de la SUNASS incluye al Callao.
+tramo, la vía, el kilómetro, el lugar, la fecha y la primera línea del hecho; del resto del texto solo se busca si se pasa por un
+carril, por horas o de manera limitada, y no se copia. El distrito se ubica por sus tres nombres; si uno no figura, queda el departamento.
+El libro conserva la fecha del primer daño: si un tramo cambia de estado de un reporte al siguiente, rige el día del cambio. Si a un tramo le falta uno de
+esos datos se dice; no tumba los conteos. Un corte de agua cuenta entre su inicio y la hora en que la empresa **prevé** reponerlo: el registro no
+confirma que haya vuelto. La oficina de Lima de la SUNASS incluye al Callao: se separan con el distrito de la ficha de cada
+corte. Si uno aún no la tiene, la zonal dice si puede ser de ahí: en los 538 cortes de Lima del 28 de noviembre al 28 de diciembre de 2026 que ya tenían
+distrito, los 37 del Callao fueron de la zonal Callao de SEDAPAL, que tuvo otros 3 en Lima. Mientras uno pueda ser del Callao, no se dice «cero».
 
 Las diarreas y las respiratorias son episodios, no personas, y las respiratorias son solo de menores de 5 años: el boletín no
 siempre lo dice, pero su razón por habitante solo sale con esa población, y se comprueba en cada edición. El ingreso de
 alimentos mide el Gran Mercado Mayorista de Lima, no el país, y se compara con el promedio de los cuatro últimos días iguales.
 Los datos son de EMMSA; el boletín, del MIDAGRI.
+
+## Embalses
+
+El SENAMHI copia a su capa lo que le dan los operadores, cada uno a su ritmo. El 28 de diciembre de 2026 cinco de 24 tenían más de
+7 días. La AUTODEMA opera ocho de ellos y publica su volumen cada día: con ella El Frayle pasó del 12 de noviembre al 28 de diciembre.
+Su `lectura` viene en metros cúbicos aunque la unidad diga «Hm3», y un número menor de 1000 se rechaza porque sería otra unidad. En las
+mismas fechas los dos porcentajes difieren hasta 2,4 puntos, porque dividen entre totales distintos. `simhei.autodema.gob.pe` no tiene
+`robots.txt` (404) y el de su API responde 401; el pedido es el mismo que hace su página pública, sin cuenta.
+
+Quedan tres sin otra fuente que se pueda leer, y su fila lo dice:
+
+| Embalse | Último dato del SENAMHI | Qué se buscó |
+|---|---|---|
+| Sistema de Lagunas (Lima) | 30 de noviembre | SEDAPAL: solo notas de prensa de otros años. COES: no lo trae |
+| Jarumas (Tacna) | 15 de diciembre | Proyecto Especial Tacna: su sistema responde con una verificación antirobots, y no se rodea. COES: no lo trae |
+| Lagunillas (Puno) | 17 de diciembre | PEBLT: sin tabla pública. COES: no lo trae. El informe del SENAMHI con ese embalse es del 26 de noviembre |
+
+El reporte de embalses de la ANA (SNIRH) solo abre desde el Perú: podría leerlo el recolector de allá.
+
+## Ríos y lluvia donde no hay estación
+
+El SENAMHI no tiene estaciones de río en el Callao ni en Pasco. El Callao muestra las del Rímac y del Chillón, que desembocan en él, y
+la fila lo dice. Pasco no: ahí nacen los ríos, y una estación de Huánuco o de Junín no dice cómo están más arriba. En el Callao tampoco hay
+estación con umbral de lluvia; el aeropuerto informa si llueve, pero no cuánto ni contra qué umbral, y no se usa.
+
+## Hechos sueltos y protestas
+
+Un corte de agua, una vía cortada o una protesta van uno por uno en una fuente aparte (`HORAS_HECHO`): su hora es la de inicio, y
+un corte del día 8 que sigue abierto no está atrasado. Solo se listan los que la corrida acaba de leer: si el registro no
+responde, no se muestra ninguno; si respondió con datos viejos, la lista queda «atrasada» sin decir que falló. Un corte solo de alcantarillado va aparte (`corte-desague`): no suma como corte de agua ni lleva color. La lista de la SUNASS da departamento, empresa y oficina zonal, **no provincia**: el
+distrito está en la ficha de cada corte, y lo agrega `ext_sunass_detalle` desde la rama `data-cortes-agua`. Esa tabla se escribe una vez al día si el
+equipo que la hace está encendido; un corte que aún no está en ella sale con su departamento y la pantalla lo dice. Las dos horas de reposición que
+trae el registro difieren poco y vale la más tardía; si distan más de tres días, una está mal escrita y vale la más temprana.
+Los cortes del último mes (al 25 de diciembre de 2026) fueron imprevistos en 7 de cada 10 casos: 969 de 1 374.
+
+El reporte mensual de conflictos sale con uno o dos meses de atraso, así que un conflicto nuevo no se ve en él. Las notas diarias
+sí lo traen. `es_protesta` exige que el título nombre una protesta, huelga, bloqueo, disturbio o enfrentamiento ocurrido, y descarta las que
+dicen que terminó o hablan de años anteriores. Se leyeron a mano los 476 títulos del 20 de setiembre al 25
+de diciembre: diez nombraban una protesta y en los diez la regla decidió bien si contarla. Se ajustó con esos mismos títulos y no se midió con otros.
+Cuenta lo que la Defensoría informa, no todas las protestas del país.
+
+## Combustible, medicinas y precios por ciudad
+
+**Combustible y gas.** El MINEM declara en emergencia el suministro y lo termina con otra norma: `ext_minem` empareja las dos por
+producto y lugar, y respeta el plazo que la norma diga. Una ampliación mueve ese plazo. Si la búsqueda no responde, las abiertas se
+listan como atrasadas hasta 72 horas, con la fecha de la última lectura. Una norma que parece cambiar una
+emergencia y no se entiende se avisa durante siete días. Una declaratoria no dice que ya no haya gas. La escasez de un grifo o de
+una ciudad sin declaratoria no sale aquí: la cuentan la prensa y OSINERGMIN, y se registra a mano.
+
+**Medicinas.** Las existencias por establecimiento (DIGEMID) rechazan la lectura automática y no se rodean. La Contraloría sí
+publica qué encontró en los pocos que visita: donde no hay nota no se sabe, y no se dice «abastecido». La regla lee el título y los
+primeros 520 caracteres. Se etiquetaron a mano las 42 notas del 18 de junio al 21 de diciembre de 2026
+(`python/tests/fixtures/tablero/contraloria-etiquetadas.json`): eligió 11 y acertó en 10, y no dejó fuera ninguna. El error es una
+nota sobre insumos para reparar equipos. Se ajustó con esas mismas notas y no se midió con otras.
+
+**Precios.** El INEI no publica la canasta básica por departamento ni por provincia. Lo más cercano es el alza anual del índice de
+precios en 26 ciudades, y con ese nombre se muestra.
+
+La búsqueda de gob.pe se pide sin el parámetro `sheet`, que su `robots.txt` no permite.
+
+## Muertes por toda causa
+
+Son los certificados de defunción de cualquier causa. **No son muertes por lluvias**: de enero a mayo de 2017 solo 44
+certificados nombran una causa de ese tipo, y el INDECI contó 162. Por eso cada cambio dice «causa del cambio no establecida»
+(la de cada muerte sí está en su certificado), no hay nivel ni color, y no se mezclan con «Impacto humano» ni con las muertes
+por dengue, que siguen saliendo del CDC y ya están dentro de este total.
+
+**De dónde salen.** El Minsa publica el archivo del SINADEF en datos abiertos, y sus servidores solo le responden a un equipo en
+el Perú. Cada noche a las 21:00 el [recolector del Perú](../servidor-peru.md) lo baja, cuenta sus líneas por mes y departamento
+(`enso/sinadef.py`) y sube los totales a la rama pública `data-peru`. **El archivo trae una línea por persona fallecida**, con su
+edad, su distrito y sus causas: se cuenta mientras baja, no se guarda en ese equipo y ningún texto suyo sale de ahí. Solo salen los
+totales, con los nombres de los 25 departamentos, «SIN REGISTRO», «EXTRANJERO» y, para cualquier otra cosa que diga esa columna,
+«OTRO LUGAR».
+
+A las 07:00 el tablero tiene la cuenta de la noche anterior, que llega hasta la víspera de esa noche: es un dato de hace dos
+días. Si el equipo no trabaja o no puede contar, sigue la lectura anterior con su fecha, a los tres días queda «atrasada» y a las
+36 horas de la última cuenta la corrida diaria abre una incidencia (`relay-stale` o `relay-sinadef-missing`).
+
+El departamento es donde ocurrió la muerte, no donde vivía la persona. El último día es el último con al menos la décima parte
+de las muertes de un día promedio: una fecha mal escrita, del año que viene, no lo mueve y no se cuenta.
+
+**Su `robots.txt`.** Leído desde el Perú el 25 de diciembre de 2026, dice `User-agent: *` y `Disallow: /`. El recolector pide el
+archivo igual, una vez por noche: en los servidores de entidades públicas del Perú el `robots.txt` no decide, por decisión del
+propietario del 26 de octubre, que repitió ese día para este archivo ([servidor-peru](../servidor-peru.md)). Un 403 o una
+verificación antirobots sí es un «no».
+
+**El archivo oficial.** El 25 de diciembre de 2026 se contó en un equipo en el Perú, sin guardar ninguna línea. Es un ZIP de 690
+226 290 bytes sin comprimir, con fecha del 24 de diciembre a las 08:00 de Lima, y trae una tabla de 37 columnas separadas por
+comas y su diccionario. Tiene 1 628 318 muertes, todas con fecha, hasta el 23 de diciembre, y todas de certificados «generales»,
+en línea o en papel: no trae muertes fetales. De enero de 2024 a diciembre de 2026 coincide mes por mes, en cada departamento,
+con la cuenta que publica un sitio independiente sobre el mismo archivo. Con la oficial se armaron las respuestas de prueba,
+desde enero de 2023.
+
+Se cuenta mientras baja. En un ensayo con un archivo del mismo tamaño, servido desde el propio equipo, bajarlo y contarlo tomó 8
+segundos y 8 MB de memoria.
+
+**Qué no se sabe todavía.**
+
+- En 2023 el archivo tiene 128 066 muertes, 1,4 % más que las 126 339 que
+  [publicó el Minsa](https://www.dge.gob.pe/Asis/indbas/2024/04%20indicadores%20basicos%202024%20-%20nivel%20nacional.pdf). No se
+  sabe por qué. Ese año no entra en ninguna comparación.
+- De enero a abril de 2024 el archivo da de 22 a 27 % más que [la copia de Zenodo](https://zenodo.org/records/20735474), que se
+  bajó del portal en mayo de 2026 y llega al 5 de mayo de 2024. Si fueran certificados que llegaron tarde, un mes cerrado crecería
+  mucho más de lo que aquí se supone. Abril, casi recién cerrado en esa copia, difiere lo mismo que enero: más parece otra forma
+  de contar.
+
+La ficha de esa copia dice también que, al consultarlo su autor el 24 de mayo de 2026, el portal anunciaba «el cierre del
+SINADEF», con las defunciones «temporalmente deshabilitada hasta nuevo aviso». El archivo volvió, y puede volver a faltar.
+
+**Qué se compara.** El último mes cerrado contra el mismo mes del año anterior. Un mes se da por cerrado cuando el archivo ya
+trae siete días del siguiente, porque los certificados se registran tarde; ese margen es una suposición y falta medirla.
+
+No se compara con el promedio de varios años, porque la forma de registrar cambió dos veces. El 14 de octubre de 2022 el Reniec
+[retiró el acceso de los médicos](https://andina.pe/agencia/noticia-reniec-conoce-las-nuevas-disposiciones-para-emitir-certificado-y-acta-defuncion-914463.aspx)
+y los certificados volvieron al papel: ese mes la cuenta bajó de 13 526 a 10 242. Y desde el 1 de mayo de 2024 el certificado
+[pide DNI electrónico](https://rpp.pe/politica/gobierno/minsa-implementa-emision-de-certificados-de-defuncion-con-firma-digital-para-evitar-falsificaciones-noticia-1547159):
+Lambayeque pasó de 233 muertes en abril a 503 en mayo. Un promedio con meses anteriores a mayo de 2024 mostraría un exceso que
+puede ser solo del registro, y por eso ninguna comparación los usa.
+
+Junto a cada cambio va lo que ese mismo cambio dio en los 12 meses anteriores. En noviembre de 2026 las muertes del país
+subieron 20 %, y en esos 12 meses el cambio estuvo entre −5 % y 7 %. Madre de Dios subió 33 %, pero ya había tenido un mes
+con 47 %. Algún departamento siempre llega a su mayor cambio, así que se dice cuántos fueron antes con la misma cuenta. De
+mayo a octubre de 2026 fueron 2, 0, 1, 1, 2 y 5; en noviembre, 9. De enero a abril dio 0, 3, 1 y 0, pero no se cuentan: usan
+meses anteriores a mayo de 2024. Son pocos meses y no son independientes: un alza del país mueve a todos a la vez.
+
+**Cuándo no se publica.** Queda sin dato, dice por qué y no sigue la lectura anterior si:
+
+- falta un mes que se compara, o el mes del país sale de lo creíble (8000 a 60 000 muertes);
+- el archivo tiene menos de 1,5 millones de registros, más de 10 millones o 1 % menos que en la última lectura buena;
+- más de una de cada mil líneas no trae una fecha que se lea, o más de 10 (o una de cada mil) entre las que llegaron desde que
+  se empezó a comparar ese mes. Las que haya se dicen en el detalle;
+- en uno de los dos meses que se comparan, más de 50 muertes no traen departamento, o más de 10 traen un nombre que no se
+  reconoce. De enero de 2024 a noviembre de 2026 fueron de 10 a 35 y ninguna;
+- algún mes de algún departamento o del país trae menos muertes que en la última lectura buena (más de 10 y más del 1 %);
+- un mes que ya había terminado crece demasiado (más de 10 muertes sobre un 10 % en el país o un 25 % en un departamento), o el
+  mes en curso suma por cada día cargado más de 1500 muertes en el país o diez veces las de un día en un departamento.
+
+Si no hay una lectura buena que ya tuviera el mes cerrado, tampoco se publica cuando las muertes por día del país bajan más de
+20 % o suben más de 30 % de un mes al siguiente, un departamento baja más de 20 % o sube más de 50 % además de lo que explica el
+azar, o el mes en curso va 50 % más rápido que el cerrado. Se miran todos los meses que entran en alguna comparación. Si nada de
+eso pasa, se publica con el evento `tablero-primera-lectura`, que se repite hasta que haya otra cuenta con que comparar.
+
+A esa primera lectura todavía le puede faltar cerca del 30 % de un mes en el país, o más de la mitad en un departamento, y se
+publicaría. Se nota después: la cuenta siguiente, ya completa, se rechaza porque trae «muchas más muertes». Si eso pasa y el archivo
+nuevo está bien, hay que subir `VERSION`.
+
+La última lectura buena se recuerda aunque haya fallas de por medio, y el mismo archivo malo se rechaza cada vez que llega. De
+dónde sale cada límite y qué no atrapa está en [T53](../TRADEOFFS.md). Si el registro corrige de verdad un mes, hacia abajo o muy
+hacia arriba, la fuente queda sin dato hasta que alguien suba `VERSION` en `ext_defunciones.py`: es a propósito, para que lo
+mire una persona. La lectura siguiente parte de cero y pasa por los límites de la primera.
+
+Con menos de 50 muertes en uno de los dos meses no hay porcentaje. El índice del recolector se mira cada seis horas y los totales
+se piden solo si son otros. No se compara con ayer: los últimos días siempre están incompletos.
 
 ## Titulares
 
@@ -102,14 +278,16 @@ que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dic
 
 ## Tamaño
 
-La meta era 300 kB y el documento pesa cerca de 570 kB. La diferencia son los distritos cuyo aviso no es el de su provincia (519 el 24
+La meta era 300 kB y el documento pesa cerca de 610 kB. La diferencia son los distritos cuyo aviso no es el de su provincia (519 el 24
 de diciembre): sin ellos una agencia en amarillo saldría en rojo, porque la provincia lleva el nivel más alto de los suyos.
-Si pasa de 900 kB (la ingesta acepta 1 MB), se quitan esos distritos, se dice en la fuente y se registra `tablero-recortado`.
+Si pasa de 1000 kB (la ingesta acepta 1024 × 1024 bytes), se quitan esos distritos de a una provincia, la de aviso más bajo
+primero y solo las que hagan falta. Si no alcanza, sigue con los del aviso de quebradas y deja una fila por provincia; se dice en la fuente y se registra `tablero-recortado`. El 28 de diciembre pesó unos 960 kB: el
+tope anterior, de 900, quitó de golpe los 650 distritos.
 
 ## Memoria entre corridas
 
 `--estado` guarda el corte de las 07:00 de Lima (para «desde ayer»), el último número de aviso, el ritmo de cada estación, la
-última sala de dengue, los últimos reportes de conflictos, de vías, de salud y del mercado y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
+última sala de dengue, los últimos reportes de conflictos, de vías, de salud, de muertes y del mercado y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
 tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día.
 
 `tablero-lento.yml` baja aparte lo que no cabe en la corrida de cada hora y lo deja en otra caché, que `externo --lento` suma a
@@ -122,24 +300,65 @@ día siguiente se vuelve a intentar.
 una incidencia y la cierra cuando vuelve a llegar uno. Lo corren `tablero.yml` después de cada envío, que ve uno que falla, y
 `watchdog.yml` cada 6 horas, que ve si `tablero.yml` dejó de correr.
 
-GitHub no garantiza la hora de una corrida programada. Con un turno por hora, entre las 22:33 UTC del 24 de diciembre y las 05:00
-UTC del 25 llegó una corrida de seis. Por eso `tablero.yml` pide cuatro turnos por hora y `.github/scripts/tablero-turno.cjs` se
-salta el que llega con un envío de hace menos de 45 minutos. Falta medir si alcanza; si no, tendrá que lanzarlo algo fuera de
-GitHub.
+GitHub no garantiza la hora de una corrida programada. `tablero.yml` pide cuatro turnos por hora y
+`.github/scripts/tablero-turno.cjs` se salta el que llega con un envío de hace menos de 45 minutos, pero no alcanzó: entre las
+06:44 UTC del 25 de diciembre y las 14:00 del 28 llegaron 13 corridas en 79 horas, una cada 6. Por eso la pide también el reloj
+de n8n ([n8n](../n8n.md#reloj-del-tablero)); los turnos de GitHub quedan como respaldo. Mientras ese flujo no esté activo, los
+datos externos pueden tener de 4 a 8 horas, y la pantalla dice la hora de cada uno.
+
+Cada corrida lleva además un trabajo que no es del tablero, `pronostico`: compara la fecha de los pronósticos de 24 horas del SENAMHI
+con la del sitio y, si falta uno, pide una publicación ([operaciones](../operaciones.md)). No espera a `turno`, y es el único del flujo
+con permiso para pedir corridas.
+
+### Fuentes atrasadas
+
+Un plazo (`max_horas`) dice hasta cuándo vale un dato. El ritmo (`RITMOS`, en `ext_ritmo.py`) dice cuándo debía llegar el
+siguiente. Ampliar un plazo para que una fuente parezca al día está prohibido: escondería el atraso. Cada atraso tiene una causa,
+que la pantalla dice debajo del nombre de la fuente:
+
+| Causa | Cómo se sabe | Qué hacer |
+|---|---|---|
+| Un paso nuestro | La página ya enlaza una edición que no se bajó, o falta lo que trae nuestro equipo | Revisar esa corrida |
+| No se pudo leer | La fuente falló, cambió de dirección o de formato, o publicó a medias | Abrir el enlace y ver «Cambios de formato». Un bloqueo no se evade |
+| La institución | Su página respondió, se leyó y no trae nada más nuevo | Esperar. Abrir el enlace por si publica en otra página, que el lector no puede ver |
+| Venció después de leerla | La pantalla lo calcula con la hora de mirar | Nada si el robot corre; si lleva más de 3 horas callado, la ventana lo dice |
+
+| Fuente | El siguiente debía estar | De dónde sale |
+|---|---|---|
+| Quebradas y sus cuatro capas | A la 1 de la tarde del día siguiente | El aviso rige 24 horas desde la 1 de la tarde |
+| MTC | Después del reporte de la noche, a las 8:00; después del de la mañana, a medianoche | El de la mañana subió del 23 al 26 de diciembre entre las 7:05 y las 7:35, y el del 27, a las 20:09; el de la noche del 27 llegó a la tabla del equipo a las 22:37 |
+| INEI, precios | 35 días después de cerrar el mes anterior | Sale el primer día de cada mes; el margen es por los feriados. No se midió con ediciones anteriores |
+| CDC, tres boletines | 19 días después de cerrar la semana anterior | Las semanas 44 a 46 tardaron 10 u 11 días y la 48, 12. La 47 de diarreas nunca salió |
+| CDC, dengue | 12 días después de cerrar la semana anterior | La semana 49 cerró el 12 de diciembre y salió el 22 |
+| MIDAGRI | Dos días hábiles después del día hábil siguiente, sin contar feriados nacionales | Sale de lunes a viernes |
+| Defensoría | 62 días después de cerrar el mes anterior | Sale durante el mes siguiente |
+| Defunciones | Dos noches | Lo cuenta nuestro equipo cada noche |
+
+Las demás se consultan en cada corrida o anuncian su propia fecha: solo tienen plazo. Una lista de hechos (protestas, tramos, cortes) puede
+pasar días sin ninguno nuevo y eso no es un atraso. Los días no laborables que el Gobierno agrega cada
+año no están en el calendario, así que en ellos el aviso puede adelantarse un día.
+
+`.github/scripts/tablero-fuentes.cjs` mantiene **una** incidencia con todas las que faltan, por causa. Entra una fuente cuando pasa
+su hora más un cuarto de su periodo (3 horas como mínimo), cuando falla 3 horas seguidas, o a las 30 horas si espera la bajada
+diaria de `tablero-lento.yml`. Solo comenta cuando se suma una, y se cierra cuando no queda ninguna.
 
 ## Eventos
 
-Cada corrida los deja en su resumen y no abren issues: una fuente que falla una hora y vuelve a la siguiente abriría y
+Cada corrida los deja en su resumen y ninguno abre un issue por sí solo (lo hace un atraso, arriba): una fuente que falla una hora y vuelve a la siguiente abriría y
 cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 
 | Código | Significado | Qué hacer |
 |---|---|---|
 | `tablero-fuente-caida` | La fuente no respondió, bloqueó el pedido o cambió de formato | Leer el motivo; si dura un día, abrir la fuente a mano |
+| `tablero-edicion-pendiente` | La página ya enlaza una edición que `tablero-lento.yml` todavía no bajó | Nada el primer día; si sigue, mirar esa corrida |
 | `tablero-lector-roto` | El lector falló con un error que nadie previó | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
+| `tablero-lista-atrasada` | La fuente respondió, pero su último reporte es viejo: sus hechos no se listan | Nada; si dura varios días, mirar si la fuente dejó de publicar |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
+| `tablero-reemplazo-sin-ver` | El SENAMHI reemplazó el mapa de hoy de un aviso de lluvia y el aviso nuevo no se ve; el viejo sigue contando | Mirar en la página de avisos del SENAMHI cuál lo reemplazó y por qué no se leyó. Puede haber un nivel de más |
 | `tablero-distrito-desconocido` | Un distrito de la capa no tiene código del INEI con ese nombre | Agregar el nombre a la tabla de lugares |
-| `tablero-recortado` | El documento pasaba de 900 kB y se quitaron los distritos | Nada, si fue un día con avisos en todo el país |
+| `tablero-primera-lectura` | Las muertes se publicaron sin una lectura anterior con que compararlas: es la primera, se perdió la memoria o subió `VERSION` | Mirar que los dos meses que se comparan sean creíbles. Si la siguiente se rechaza porque trae «muchas más muertes», a esta le faltaban: subir `VERSION`. Si se repite, la memoria no se está guardando |
+| `tablero-recortado` | El documento pasaba de 1000 kB y algunas provincias quedaron sin el detalle por distrito | Nada, si fue un día con avisos en todo el país |
 
 ## Cambios de formato
 

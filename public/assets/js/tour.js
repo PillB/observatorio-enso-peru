@@ -13,6 +13,7 @@
 // borrar. Lo que el tutorial pulsa no cuenta en la analítica de las versiones de los mapas (ab.js).
 
 import { esc, $, storage } from './lib/dom.js';
+import { remembers } from './ab.js';
 import { TOURS, tourForTab } from './tour-pasos.js';
 import { ICON } from './icons.js';
 import { EDGE, GAP, pad, rect, union, intersects, placePopover, planScroll } from './tour-geo.js';
@@ -26,12 +27,18 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const frame = () => new Promise((res) => requestAnimationFrame(() => res()));
 export const routeName = (h) => (h || '').replace(/^#\/?/, '').split('?')[0];
 
+const empty = () => ({ version: VERSION, completed: [], active: null });
+
+const stepOf = (active) => TOURS.find((m) => m.id === active?.mode)?.steps[active.step];
+
 function readState() {
   try {
     const s = JSON.parse(storage(KEY) || 'null');
-    return s && s.version === VERSION ? s : { version: VERSION, completed: [], active: null };
+    if (s?.version !== VERSION || !Array.isArray(s.completed)) return empty();
+    // Un recorrido que cambió desde que quedó en pausa: «paso 100 de 3», y «Reanudar» no abría nada.
+    return stepOf(s.active) ? s : { ...s, active: null };
   } catch {
-    return { version: VERSION, completed: [], active: null };
+    return empty();
   }
 }
 
@@ -64,6 +71,7 @@ export class Tour {
     this.getData = getData;
     this.navigate = navigate;
     this.state = readState();
+    this.known = [...this.state.completed];
     this.ui = null;
     this.gen = 0;
     this.navigating = false;
@@ -102,9 +110,25 @@ export class Tour {
     document.addEventListener('view:ready', () => this.decorate());
   }
 
-  save() { storage(KEY, JSON.stringify(this.state)); }
+  /**
+   * Con dos pestañas, lo completado es lo guardado ahora más lo que completó esta desde que leyó o guardó por última vez
+   * (`known`): así no borra lo de la otra ni devuelve lo que la otra borró.
+   */
+  sync() {
+    const now = readState().completed;
+    const mine = this.state.completed.filter((id) => !this.known.includes(id));
+    this.known = now;
+    this.state.completed = [...new Set([...now, ...mine])];
+  }
+
+  save() {
+    this.sync();
+    this.unsaved = !storage(KEY, JSON.stringify(this.state));
+    if (!this.unsaved) this.known = [...this.state.completed];
+  }
+
   mode() { return TOURS.find((m) => m.id === this.state.active?.mode); }
-  step() { const m = this.mode(); return m?.steps[this.state.active.step]; }
+  step() { return stepOf(this.state.active); }
 
   // -------------------------------------------------------------------------
   // Menú y botón de cada pestaña
@@ -126,6 +150,7 @@ export class Tour {
 
   /** Diálogo con los recorridos y los controles de progreso. */
   openMenu() {
+    this.sync();
     const dlg = document.getElementById('tour-dialog');
     const a = this.state.active;
     const paused = a && a.status === 'paused' ? TOURS.find((m) => m.id === a.mode) : null;
@@ -134,7 +159,7 @@ export class Tour {
     const general = TOURS.filter((m) => !m.tab), tabs = TOURS.filter((m) => m.tab);
     dlg.querySelector('.dlg-body').innerHTML = `
       ${paused ? `<div class="notice notice-info"><p>Tiene en pausa «${esc(paused.title)}» (paso ${a.step + 1} de ${paused.steps.length}).</p><button type="button" class="btn" data-act="resume">Reanudar</button></div>` : ''}
-      <p class="muted">Cada recorrido lleva a su sección, la resalta y le muestra cómo usar los mapas y los gráficos. Puede seguir usando la página mientras tanto. Esc lo pausa; el progreso se guarda en este navegador.</p>
+      <p class="muted">Cada recorrido lleva a su sección, la resalta y le muestra cómo usar los mapas y los gráficos. Puede seguir usando la página mientras tanto. Esc lo pausa; ${remembers() && !this.unsaved ? 'el progreso se guarda en este navegador' : 'este navegador no deja guardar el progreso: vale hasta que cierre o recargue la página'}.</p>
       ${here ? `<h3 class="tour-menu-h">En esta pestaña</h3><div class="tour-here"><button type="button" class="btn" data-mode="${esc(here.id)}">${ICON.play || ''}<span>Recorrer «${esc(here.title)}»</span></button></div>` : ''}
       <h3 class="tour-menu-h">Recorridos generales</h3>
       <ul class="tour-menu">${general.map(item).join('')}</ul>
@@ -144,8 +169,8 @@ export class Tour {
     dlg.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { dlg.close(); this.start(b.dataset.mode); }));
     dlg.querySelector('[data-act="resume"]')?.addEventListener('click', () => { dlg.close(); this.resume(); });
     dlg.querySelector('[data-act="clear"]').addEventListener('click', () => {
-      this.state = { version: VERSION, completed: [], active: null };
-      this.save();
+      storage(KEY, null); // se borra, no se guarda vacío: `save` suma lo que otra pestaña haya completado
+      this.state = empty();
       this.announce('Se borró el progreso del tutorial.');
       this.openMenu();
     });

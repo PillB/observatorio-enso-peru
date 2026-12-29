@@ -27,6 +27,7 @@ ESQUEMA = json.loads((CONTRATO / "interno.schema.json").read_text(encoding="utf-
 EJEMPLO = json.loads((CONTRATO / "ejemplos" / "interno.json").read_text(encoding="utf-8"))
 
 
+@pytest.mark.nucleo
 @pytest.mark.parametrize("archivo", sorted(p.name for p in JS.glob("tablero_*.test.mjs")))
 def test_api_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=300)
@@ -66,7 +67,7 @@ def _sin_i0(reglas: list[str]) -> list[str]:
 def test_los_danos_del_contrato_dan_el_mismo_veredicto():
     contrato = _contrato()
     casos = _danados_del_contrato(contrato)
-    assert [r for r, _ in casos] == ["I1", "I2", "I3", "I4", "I5", "I6", "ESQUEMA"]
+    assert [r for r, _ in casos] == ["I1", "I1", "I1", "I1", "I2", "I3", "I4", "I5", "I6", "ESQUEMA"]
     assert all(contrato.validar("interno", d) for _, d in casos) and not contrato.validar("interno", EJEMPLO)
     obtenido = _veredictos(documentos=[EJEMPLO, *(d for _, d in casos)])["documentos"]
     assert list(map(_sin_i0, obtenido)) == [[], *([r] for r, _ in casos)]
@@ -179,6 +180,7 @@ def test_una_cuenta_mal_pedida_no_escribe_nada(tmp_path, cuenta):
     assert not (tmp_path / "x").exists()
 
 
+@pytest.mark.nucleo
 def test_las_contrasenas_no_se_escriben_en_el_repositorio():
     assert tablero_cuentas.main(["--out", str(ROOT / "claves"), "--cuenta", "canales1=canales"]) == 2
     assert not (ROOT / "claves").exists()

@@ -269,7 +269,7 @@
     "meta_en": "valid up to 7 days; warning at 36 h",
     "details_es": "Formato enso-relay/1. Cada subida reemplaza el contenido y el historial de git guarda las anteriores. El pipeline usa copias de hasta 7 días con estado 200 y sha256 verificado, y avisa a las 36 h. Si nada respondió, solo se sube el latido «sin-fuentes».",
     "details_en": "Format enso-relay/1. Each upload replaces the contents and git history keeps the earlier ones. The pipeline uses copies up to 7 days old with status 200 and a verified sha256, and warns at 36 h. If nothing answered, only the 'sin-fuentes' heartbeat is pushed.",
-    "evidence": "python/tools/peru_collector.py#BRANCH, #collect, #heartbeat, #push_heartbeat, #carry_forward, #push; python/enso/fetch.py#Relay; python/enso/observatory.py#load_relay; .github/workflows/observatory.yml:102-120"
+    "evidence": "python/tools/peru_collector.py#BRANCH, #collect, #heartbeat, #push_heartbeat, #carry_forward, #push; python/enso/fetch.py#Relay; python/enso/observatory.py#load_relay; .github/workflows/observatory.yml:105-121"
    },
    {
     "id": "data-n8n-branch",
@@ -297,7 +297,7 @@
     "meta_en": "valid for 120 days",
     "details_es": "La crea la primera subida. Cada entrada lleva las URL con que el pipeline busca el documento (la principal y sus alias), el sha256 y quién la subió. Que la rama no exista es lo normal.",
     "details_en": "Created by the first upload. Each entry carries the URLs the pipeline looks the document up by (main and aliases), the sha256 and who uploaded it. A missing branch is normal.",
-    "evidence": "functions/_lib/doc-uploads.js:141-296; python/enso/manual.py#KEY_PREFIX, #MAX_AGE_DAYS, #key; python/enso/observatory.py#load_manual_relay; .github/workflows/observatory.yml:140-158"
+    "evidence": "functions/_lib/doc-uploads.js:141-296; python/enso/manual.py#KEY_PREFIX, #MAX_AGE_DAYS, #key; python/enso/observatory.py#load_manual_relay; .github/workflows/observatory.yml:141-159"
    },
    {
     "id": "internet-archive",
@@ -309,7 +309,7 @@
     "what_en": "Last network fallback: the most recent archived copy of an official URL. For the ENFEN communiqué it also requests a fresh copy (Save Page Now) when the existing one is over a day old.",
     "details_es": "Consulta CDX y baja la copia con estado 200 sin cambios (id_). Busca los PDF del ENFEN por prefijo (hasta 4 copias). Save Page Now solo con ENSO_ARCHIVE_SAVE=1, que vale en todas las corridas salvo una manual con archive_save desmarcado, y si robots.txt permite la URL: el Internet Archive la pide en nombre del observatorio (se lee en la corrida; si no responde, vale lo que leyó la sonda). Las noticias nunca lo usan. Pasados los 8 min de las fuentes oficiales ya no se consulta.",
     "details_en": "Queries CDX and downloads the unchanged copy with status 200 (id_). Looks up ENFEN PDFs by prefix (up to 4 copies). Save Page Now only with ENSO_ARCHIVE_SAVE=1, which holds in every run except a manual one with archive_save unticked, and if robots.txt allows the URL: the Internet Archive requests it on the observatory's behalf (read during the run; if it does not answer, what the probe read counts). News never uses it. Once the 8 official minutes are spent it is no longer queried.",
-    "evidence": "python/enso/fetch.py#Fetcher.get, #Fetcher._from_archive, #Fetcher._may_save, #archive_prefix; python/enso/observatory.py#archived_copy, #_get_communique, #run; .github/workflows/observatory.yml:25-30, 216"
+    "evidence": "python/enso/fetch.py#Fetcher.get, #Fetcher._from_archive, #Fetcher._may_save, #archive_prefix; python/enso/observatory.py#archived_copy, #_get_communique, #run; .github/workflows/observatory.yml:27-32, 217"
    },
    {
     "id": "reader-state-cache",
@@ -321,7 +321,7 @@
     "what_en": "reader-state.json in the GitHub Actions cache with the last time each reader feed was requested and its not-yet-published items.",
     "details_es": "Solo en main: se restaura la clave enso-reader-state-* más reciente y se guarda al final aunque la corrida falle. Mínimo 20 h entre pedidos; notas guardadas hasta 14 días. Fuera de main esos feeds no se piden.",
     "details_en": "Main only: the newest enso-reader-state-* key is restored and it is saved at the end even if the run fails. At least 20 h between requests; items kept up to 14 days. Outside main those feeds are not requested.",
-    "evidence": ".github/workflows/observatory.yml:195-207, 241-247; python/enso/observatory.py#read_reader_state, #write_reader_state, #acquire_news"
+    "evidence": ".github/workflows/observatory.yml:196-208, 242-248; python/enso/observatory.py#read_reader_state, #write_reader_state, #acquire_news"
    },
    {
     "id": "previous-publication",
@@ -333,7 +333,7 @@
     "what_en": "What the previous run published, read over HTTP from the live site. It supplies each source's last valid value, the news history, feed status and place corrections.",
     "details_es": "--previous ${SITE_URL}data. Lo que arrastra (sources/<id>.json, imarpe-bsobp.json, escenario-distritos.json y las copias de archive/) tiene 3 intentos; si uno los agota sin respuesta útil, el sitio se da por caído y los siguientes se piden una vez hasta que uno responda o pasen 2 min. news/items.jsonl y news/feeds.json también tienen 3 intentos; geo/overrides.json, uno. Distingue ok, missing (404/410) y unreachable: si una fuente falla y su último dato no se pudo leer, anota previous-unreachable. El tope de 8 min de las fuentes oficiales no las corta, pero las de sources/ consumen ese tiempo.",
     "details_en": "--previous ${SITE_URL}data. What it carries (sources/<id>.json, imarpe-bsobp.json, escenario-distritos.json and the archive/ copies) gets 3 tries; if one runs out without a usable answer, the site counts as down and the next ones get one try until one answers or 2 min pass. news/items.jsonl and news/feeds.json also get 3 tries; geo/overrides.json, one. Tells ok, missing (404/410) and unreachable apart: if a source fails and its last value could not be read, it logs previous-unreachable. The 8 min official cap does not cut them off, but the sources/ reads use up that time.",
-    "evidence": "python/enso/observatory.py#PreviousPublication, #PreviousPublication.TRIES, #PreviousPublication.DOWN_S, #acquire; python/enso/archive.py#write_sources, #carry; .github/workflows/observatory.yml:230"
+    "evidence": "python/enso/observatory.py#PreviousPublication, #PreviousPublication.TRIES, #PreviousPublication.DOWN_S, #acquire; python/enso/archive.py#write_sources, #carry; .github/workflows/observatory.yml:231"
    },
    {
     "id": "data-archive-branch",
@@ -345,7 +345,7 @@
     "what_en": "Permanent corpus of raw responses by source, date and sha256, plus the full copy of the news history. It only grows: it never deletes.",
     "details_es": "sources/<fuente>/<día>-<sha12>.<ext>, sources/news/<día>.jsonl y sources/news/items.jsonl.gz. Solo la escribe el job archive en main. El pipeline solo lee de vuelta items.jsonl.gz; el job archive baja sources/news/ para agregarle.",
     "details_en": "sources/<source>/<day>-<sha12>.<ext>, sources/news/<day>.jsonl and sources/news/items.jsonl.gz. Only the archive job on main writes it. The pipeline reads back only items.jsonl.gz; the archive job checks out sources/news/ to append to it.",
-    "evidence": ".github/workflows/observatory.yml:160-193, 439-524; python/tools/merge_history.py#merge, #LIMIT"
+    "evidence": ".github/workflows/observatory.yml:161-194, 424-468; python/tools/merge_history.py#merge, #LIMIT"
    },
    {
     "id": "reference-data",
@@ -501,7 +501,7 @@
     "what_en": "Adapts the site to its address, tests it in Chromium, publishes it to GitHub Pages (default) or Cloudflare Pages and checks that the live site already serves the new publication.",
     "details_es": "prepare_site.py (con Cloudflare quita los enlaces al repositorio y escribe _headers), pytest -m browser, deploy-pages o wrangler (que sube también functions/), verify_live cada 20 s hasta 10 min. El destino lo fija la variable DEPLOY_TARGET; con Cloudflare, cloudflare_pages.py crea el proyecto si falta. Solo desde main: una corrida de prueba en otra rama construye y prueba, pero no despliega.",
     "details_en": "prepare_site.py (with Cloudflare it removes the repository links and writes _headers), pytest -m browser, deploy-pages or wrangler (which also uploads functions/), verify_live every 20 s for up to 10 min. The target is set by the DEPLOY_TARGET variable; with Cloudflare, cloudflare_pages.py creates the project if missing. Only from main: a test run on another branch builds and tests but does not deploy.",
-    "evidence": ".github/workflows/observatory.yml:70-96, 249-291, 293-349; python/tools/prepare_site.py#prepare; python/tools/verify_live.py#main; python/tools/cloudflare_pages.py#ensure_project"
+    "evidence": ".github/workflows/observatory.yml:71-97, 250-291, 293-349; python/tools/prepare_site.py#prepare; python/tools/verify_live.py#main; python/tools/cloudflare_pages.py#ensure_project"
    },
    {
     "id": "live-site",
@@ -513,7 +513,7 @@
     "what_en": "The public address that serves the site and its data/ folder. By default it is https://pillb.github.io/observatorio-enso-peru/.",
     "details_es": "Con Cloudflare: <proyecto>.pages.dev o SITE_URL, más /api/geo/*, /api/docs/*, /api/boletin/*, /api/ab/* y /api/uso/* y CORS abierto en /data/*. Lo leen el público, la corrida siguiente, verify_live, los dos vigilantes y las consolas. Qué destino está activo depende de una variable del repositorio que no está en el código.",
     "details_en": "With Cloudflare: <project>.pages.dev or SITE_URL, plus /api/geo/*, /api/docs/*, /api/boletin/*, /api/ab/* and /api/uso/* and open CORS on /data/*. Read by the public, the next run, verify_live, both watchdogs and the consoles. Which target is active depends on a repository variable that is not in the code.",
-    "evidence": ".github/workflows/observatory.yml:43-46, 70-96; python/tools/prepare_site.py#HEADERS; functions/api/geo/[[path]].js; functions/api/docs/[[path]].js; functions/api/ab/[[path]].js; functions/api/uso/[[path]].js; functions/api/boletin/[[path]].js"
+    "evidence": ".github/workflows/observatory.yml:45-48, 71-97; python/tools/prepare_site.py#HEADERS; functions/api/geo/[[path]].js; functions/api/docs/[[path]].js; functions/api/ab/[[path]].js; functions/api/uso/[[path]].js; functions/api/boletin/[[path]].js"
    },
    {
     "id": "site-app",
@@ -559,7 +559,7 @@
     "what_en": "A reviewer page with its API on Cloudflare (Pages Function) and a D1 database, where each item's place is confirmed or corrected. Every change is logged with user and time.",
     "details_es": "/api/geo/*: login, corrections, audit y overrides (pública, sin usuarios ni comentarios). Base D1 GEO_DB (nunca borra correcciones) y secreto GEO_USERS con hashes PBKDF2; tools.geo_users crea un admin y revisor01 a revisor10, y el propietario carga el secreto en el panel. Solo funciona con Cloudflare; en GitHub Pages la página existe pero no tiene API.",
     "details_en": "/api/geo/*: login, corrections, audit and overrides (public, with no users or reviewer notes). D1 database GEO_DB (never deletes corrections) and secret GEO_USERS with PBKDF2 hashes; tools.geo_users creates an admin and revisor01 to revisor10, and the owner loads the secret in the dashboard. Works only with Cloudflare; on GitHub Pages the page exists but has no API.",
-    "evidence": "public/admin/index.html:30-61; public/admin/admin.js:1-12, 300-324; functions/api/geo/[[path]].js; functions/_lib/geo-console.js:1-76, 194-267; python/tools/geo_users.py#build, #main"
+    "evidence": "public/admin/index.html:30-61; public/admin/admin.js:1-14, 302-326; functions/api/geo/[[path]].js; functions/_lib/geo-console.js:1-76, 194-267; python/tools/geo_users.py#build, #main"
    },
    {
     "id": "doc-console",
@@ -571,7 +571,7 @@
     "what_en": "Console page where an administrator uploads the PDF of a document no automatic route brings (DHN asks for a human check). It uses the places console's session and audit log.",
     "details_es": "/api/docs/status y /api/docs/upload. Solo acepta documentos de data/manual-needed.json, PDF que empiezan con %PDF- y terminan con %%EOF, hasta 20 MB y 10 por hora; por omisión solo el rol admin (DOCS_UPLOAD_ROLES). El PDF pasa en flujo a GitHub sin decodificarse (10 ms de CPU del plan gratuito). Secreto DOCS_GITHUB_TOKEN (Contents: Read and write solo en este repositorio).",
     "details_en": "/api/docs/status and /api/docs/upload. It only accepts documents listed in data/manual-needed.json, PDFs that start with %PDF- and end with %%EOF, up to 20 MB and 10 an hour; by default only the admin role (DOCS_UPLOAD_ROLES). The PDF streams to GitHub without being decoded (the free plan's 10 ms of CPU). Secret DOCS_GITHUB_TOKEN (Contents: Read and write on this repository only).",
-    "evidence": "public/admin/documentos.html; public/admin/documentos.js:59-153; functions/api/docs/[[path]].js; functions/_lib/doc-uploads.js:1-37, 55-140, 297-362"
+    "evidence": "public/admin/documentos.html; public/admin/documentos.js:61-155; functions/api/docs/[[path]].js; functions/_lib/doc-uploads.js:1-37, 55-140, 297-362"
    },
    {
     "id": "boletin-subs",
@@ -637,7 +637,7 @@
     "what_en": "After a successful build on main, it adds the new raw responses to data-archive and merges the news history. It rejects any commit that deletes files.",
     "details_es": "Baja el artefacto raw-sources (7 días). No repite fuente + sha12. merge_history.py: una nota por id, límite 90 MiB. 3 intentos de push. Corre en paralelo con el despliegue.",
     "details_en": "Downloads the raw-sources artifact (7 days). Never repeats source + sha12. merge_history.py: one item per id, 90 MiB limit. 3 push attempts. Runs in parallel with the deploy.",
-    "evidence": ".github/workflows/observatory.yml:272-279, 439-524; python/tools/merge_history.py#merge"
+    "evidence": ".github/workflows/observatory.yml:273-277, 424-468; python/tools/merge_history.py#merge"
    },
    {
     "id": "observatory-workflow",
@@ -647,13 +647,13 @@
     "row": 0,
     "name_es": "Actualización diaria (observatory.yml)",
     "name_en": "Daily update (observatory.yml)",
-    "what_es": "El único flujo que publica el sitio: corre pruebas, prepara las copias, ejecuta el pipeline, despliega y archiva. Si algo falla antes del despliegue, sigue el sitio anterior.",
-    "what_en": "The only workflow that publishes the site: it runs tests, stages the copies, runs the pipeline, deploys and archives. If anything fails before deploy, the previous site stays up.",
+    "what_es": "El único flujo que publica el sitio: prepara las copias, ejecuta el pipeline, revisa que los avisos salgan bien, despliega y archiva. Si algo falla antes del despliegue, sigue el sitio anterior.",
+    "what_en": "The only workflow that publishes the site: it stages the copies, runs the pipeline, checks that the warnings come out right, deploys and archives. If anything fails before deploy, the previous site stays up.",
     "meta_es": "23:37 y 12:17 Lima (04:37 y 17:17 UTC)",
     "meta_en": "23:37 and 12:17 Lima (04:37 and 17:17 UTC)",
-    "details_es": "23:37 Lima (cron 37 4 * * *, 04:37 UTC) y 12:17 Lima (cron 17 17 * * *, para que los avisos no lleguen a tener un día), al fusionar en main (salvo .md y docs/), a mano, por enso-refresh y a pedido del vigilante. En main, una corrida a la vez y una en espera (grupo enso-production-publication; la que está en curso no se cancela); una de prueba en otra rama va a su propio grupo (enso-test-<ref>). Jobs: build 36 min (pipeline 26), deploy 15 y archive (solo en main), incidents (fuera de main solo muestra lo que haría con los issues) y keepalive, que reactiva 3 flujos programados. El paso del pipeline recibe los secretos ENSO_LLM_EXTRACT_URL y ENSO_LLM_EXTRACT_TOKEN (opcionales: el extractor de informes de n8n) y SENAMHI_API_KEY (opcional: la API de avisos del SENAMHI).",
-    "details_en": "23:37 Lima (cron 37 4 * * *, 04:37 UTC) and 12:17 Lima (cron 17 17 * * *, so warnings never get a day old), on merge to main (except .md and docs/), by hand, by enso-refresh and when the watchdog asks. On main, one run at a time and one waiting (group enso-production-publication; the running one is not cancelled); a test run on another branch goes to its own group (enso-test-<ref>). Jobs: build 36 min (pipeline 26), deploy 15 and archive (main only), incidents (outside main it only shows what it would do with the issues) and keepalive, which re-enables 3 scheduled workflows. The pipeline step gets the secrets ENSO_LLM_EXTRACT_URL and ENSO_LLM_EXTRACT_TOKEN (optional: the n8n report extractor) and SENAMHI_API_KEY (optional: SENAMHI's warnings API).",
-    "evidence": ".github/workflows/observatory.yml:1-46, 209-239, 293-296, 351-354, 375-397, 439-444, 526-541"
+    "details_es": "23:37 Lima (cron 37 4 * * *, 04:37 UTC) y 12:17 Lima (cron 17 17 * * *, para que los avisos no lleguen a tener un día), al fusionar en main (salvo .md y docs/), a mano, por enso-refresh y a pedido del vigilante. En main, una corrida a la vez y una en espera (grupo enso-production-publication; la que está en curso no se cancela); una de prueba en otra rama va a su propio grupo (enso-test-<ref>). Jobs: build 50 min (pipeline 26, revisión corta 10), deploy 15 y archive (solo en main), incidents-plan (fuera de main, muestra lo que haría con los issues) y keepalive, que reactiva 3 flujos programados. El paso del pipeline recibe los secretos ENSO_LLM_EXTRACT_URL y ENSO_LLM_EXTRACT_TOKEN (opcionales: el extractor de informes de n8n) y SENAMHI_API_KEY (opcional: la API de avisos del SENAMHI).",
+    "details_en": "23:37 Lima (cron 37 4 * * *, 04:37 UTC) and 12:17 Lima (cron 17 17 * * *, so warnings never get a day old), on merge to main (except .md and docs/), by hand, by enso-refresh and when the watchdog asks. On main, one run at a time and one waiting (group enso-production-publication; the running one is not cancelled); a test run on another branch goes to its own group (enso-test-<ref>). Jobs: build 50 min (pipeline 26, short check 10), deploy 15 and archive (main only), incidents-plan (outside main, it shows what it would do with the issues) and keepalive, which re-enables 3 scheduled workflows. The pipeline step gets the secrets ENSO_LLM_EXTRACT_URL and ENSO_LLM_EXTRACT_TOKEN (optional: the n8n report extractor) and SENAMHI_API_KEY (optional: SENAMHI's warnings API).",
+    "evidence": ".github/workflows/observatory.yml:1-48, 210-240, 293-296, 351-354, 375-397, 424-428, 470-485"
    },
    {
     "id": "watchdog",
@@ -669,7 +669,7 @@
     "meta_en": "19:17, 01:17, 07:17 and 13:17 Lima",
     "details_es": "19:17, 01:17, 07:17 y 13:17 Lima (cron 17 */6 * * *); la lógica está en .github/scripts/watchdog.cjs y un error en una revisión no impide las otras. Sitio: lee data/dashboard.json; con más de 30 h relanza la actualización en main, salvo que haya una corrida de main en curso o una lanzada a mano o por él en las últimas 6 h, y abre o comenta «El sitio publicado está desactualizado»; con Cloudflare exige la variable SITE_URL. Recolectores: lee heartbeat.json de data-peru y data-n8n; con más de 36 h abre «… no da señales (<rama>)», lo recuerda una vez al día y lo cierra cuando el recolector vuelve a latir; una rama sin latido (404) no se revisa. Sondeo: si probe-sources.yml no terminó bien en la rama principal en 8 días, lo relanza, como mucho una vez al día y sin issue. Reactiva observatory, watchdog y probe-sources para que GitHub no los apague tras 60 días sin actividad (el job keepalive del flujo diario hace lo mismo). Al final, tools.alert_email manda el correo si sus issues cambiaron.",
     "details_en": "19:17, 01:17, 07:17 and 13:17 Lima (cron 17 */6 * * *); the logic lives in .github/scripts/watchdog.cjs and an error in one check does not stop the others. Site: reads data/dashboard.json; past 30 h it relaunches the update on main, unless a main run is in progress or one was dispatched, by hand or by it, in the last 6 h, and opens or comments 'El sitio publicado está desactualizado'; with Cloudflare it requires the SITE_URL variable. Collectors: reads heartbeat.json from data-peru and data-n8n; past 36 h it opens '… no da señales (<branch>)', reminds once a day and closes it when the collector beats again; a branch with no heartbeat (404) is not checked. Probe: if probe-sources.yml has not finished well on the default branch in 8 days, it relaunches it, at most once a day and with no issue. It re-enables observatory, watchdog and probe-sources so GitHub does not switch them off after 60 idle days (the daily workflow's keepalive job does the same). At the end, tools.alert_email sends the email if its issues changed.",
-    "evidence": ".github/workflows/watchdog.yml; .github/scripts/watchdog.cjs:18-28, 42-81, 111-136, 138-163; .github/workflows/observatory.yml:526-541"
+    "evidence": ".github/workflows/watchdog.yml; .github/scripts/watchdog.cjs:18-28, 42-81, 111-136, 138-163; .github/workflows/observatory.yml:470-485"
    },
    {
     "id": "dev-tools",
@@ -705,8 +705,8 @@
     "row": 1,
     "name_es": "Colega que opera n8n",
     "name_en": "n8n operator (colleague)",
-    "what_es": "Importa los 6 flujos de n8n/dist (recolector, vigilante, validación, el extractor opcional de informes, «ENSO · Boletín de eventos El Niño por correo (Gmail)» y «ENSO · Boletín: correo de confirmación de la suscripción») en su n8n de AWS, elige las credenciales de GitHub y de Gmail y activa los programados; asignarles un Error workflow es opcional.",
-    "what_en": "Imports the 6 n8n/dist flows (collector, watchdog, validation, the optional report extractor, «ENSO · Boletín de eventos El Niño por correo (Gmail)» and «ENSO · Boletín: correo de confirmación de la suscripción») into their AWS n8n, picks the GitHub and Gmail credentials and activates the scheduled ones; assigning an Error workflow is optional.",
+    "what_es": "Importa los 7 flujos de n8n/dist (recolector, vigilante, «ENSO · Reloj del Tablero», validación, el extractor opcional de informes, «ENSO · Boletín de eventos El Niño por correo (Gmail)» y «ENSO · Boletín: correo de confirmación de la suscripción») en su n8n de AWS, elige las credenciales de GitHub y de Gmail y activa los programados; asignarles un Error workflow es opcional.",
+    "what_en": "Imports the 7 n8n/dist flows (collector, watchdog, «ENSO · Reloj del Tablero», validation, the optional report extractor, «ENSO · Boletín de eventos El Niño por correo (Gmail)» and «ENSO · Boletín: correo de confirmación de la suscripción») into their AWS n8n, picks the GitHub and Gmail credentials and activates the scheduled ones; assigning an Error workflow is optional.",
     "evidence": "n8n/README.md; n8n/build.mjs:1-8, 327-332; docs/n8n.md; docs/boletin.md"
    },
    {
@@ -717,11 +717,11 @@
     "row": 1,
     "name_es": "Issues de incidencias (incidente-datos)",
     "name_en": "Incident issues (incidente-datos)",
-    "what_es": "Al final de cada corrida de main, el job incidents convierte cada aviso, error o falla crítica de run-report.json en un issue de GitHub, uno por huella, que se cierra solo cuando el problema desaparece (un cambio de formato lo cierra una persona).",
-    "what_en": "At the end of each main run, the incidents job turns each warning, error or critical event in run-report.json into a GitHub issue, one per fingerprint, which closes itself once the problem goes away (a person closes a format change).",
-    "details_es": "tools.sync_issues ignora info y los códigos esperados (archive-channel, carried-forward, probe-found). Mientras una incidencia sigue, actualiza el cuerpo de su issue sin comentar. Un cambio de formato (format-drift) no se cierra solo: cuando deja de aparecer se comenta una vez (marca enso-gone) y lo cierra una persona tras revisar los valores; si vuelve con el issue abierto, se comenta y esa corrida el cuerpo lleva la marca enso-again. Solo en main: en otra rama, --dry-run muestra lo que haría. Avisos de documentos: manual-download-needed y, del boletín del IMARPE, bsobp-unreadable (también en la consola de documentos), bsobp-overdue (12 días sin boletín) y bsobp-unreachable. Del mapa de alertas: alert-map-grey (lo que ve quien abre el sitio), idesep-unread e idesep-level-vocab (anexo A12). La auditoría semanal de deriva abre o comenta su propio issue (anexo A14). Issues fijos, que se comentan en vez de repetirse: «La actualización diaria falló» (build, deploy o archive fallan o se cancelan en main; se cierra tras una corrida buena) y, del vigilante, «El sitio publicado está desactualizado» y «… no da señales (<rama>)» por cada recolector callado. tools.alert_email (al final del job incidents en main y del vigilante) manda un correo a ALERT_EMAILS con lo nuevo, lo resuelto y lo que volvió: un comentario nuevo en un issue fijo (también el recordatorio diario de un recolector callado) o un format-drift que volvió (SMTP en secretos).",
-    "details_en": "tools.sync_issues ignores info and the expected codes (archive-channel, carried-forward, probe-found). While an incident persists, it updates its issue's body without commenting. A format change (format-drift) does not close itself: when it stops appearing it is commented once (enso-gone marker) and a person closes it after checking the values; if it comes back while the issue is open, it is commented and that run the body carries the enso-again marker. Main only: on another branch, --dry-run shows what it would do. Document alerts: manual-download-needed and, for IMARPE's bulletin, bsobp-unreadable (also in the documents console), bsobp-overdue (12 days without a bulletin) and bsobp-unreachable. From the alert map: alert-map-grey (what a visitor sees), idesep-unread and idesep-level-vocab (annex A12). The weekly drift audit opens or comments its own issue (annex A14). Fixed issues, commented instead of repeated: 'La actualización diaria falló' (build, deploy or archive fail or are cancelled on main; closed after a good run) and, from the watchdog, 'El sitio publicado está desactualizado' and '… no da señales (<branch>)' for each silent collector. tools.alert_email (at the end of the incidents job on main and of the watchdog) emails ALERT_EMAILS what is new, resolved or back: a new comment on a fixed issue (including a silent collector's daily reminder) or a format-drift that came back (SMTP in secrets).",
-    "evidence": "python/tools/sync_issues.py#IGNORE, #STICKY, #GONE, #code_of, #sync, #main; python/tools/alert_email.py#RECURRING, #AGAIN, #changes; .github/workflows/observatory.yml:351-437; .github/scripts/watchdog.cjs:62-80, 98-136; .github/workflows/watchdog.yml:46-70"
+    "what_es": "Después de cada corrida de main, despues-de-publicar.yml convierte cada aviso, error o falla crítica de run-report.json en un issue de GitHub, uno por huella, que se cierra solo cuando el problema desaparece (un cambio de formato lo cierra una persona).",
+    "what_en": "After each main run, despues-de-publicar.yml turns each warning, error or critical event in run-report.json into a GitHub issue, one per fingerprint, which closes itself once the problem goes away (a person closes a format change).",
+    "details_es": "tools.sync_issues ignora info y los códigos esperados (archive-channel, carried-forward, probe-found). Mientras una incidencia sigue, actualiza el cuerpo de su issue sin comentar. Un cambio de formato (format-drift) no se cierra solo: cuando deja de aparecer se comenta una vez (marca enso-gone) y lo cierra una persona tras revisar los valores; si vuelve con el issue abierto, se comenta y esa corrida el cuerpo lleva la marca enso-again. Solo en main: en otra rama, --dry-run muestra lo que haría. Avisos de documentos: manual-download-needed y, del boletín del IMARPE, bsobp-unreadable (también en la consola de documentos), bsobp-overdue (12 días sin boletín) y bsobp-unreachable. Del mapa de alertas: alert-map-grey (lo que ve quien abre el sitio), idesep-unread e idesep-level-vocab (anexo A12). La auditoría semanal de deriva abre o comenta su propio issue (anexo A14). Issues fijos, que se comentan en vez de repetirse: «La actualización diaria falló» (build, deploy o archive fallan o se cancelan en main; se cierra tras una corrida buena) y, del vigilante, «El sitio publicado está desactualizado» y «… no da señales (<rama>)» por cada recolector callado. «El sitio se actualizó, pero hay pruebas que fallan» lo abre la suite entera, que corre sobre el sitio publicado, y se cierra solo. tools.alert_email (al final de las incidencias de main y del vigilante) manda un correo a ALERT_EMAILS con lo nuevo, lo resuelto y lo que volvió: un comentario nuevo en un issue fijo (también el recordatorio diario de un recolector callado) o un format-drift que volvió (SMTP en secretos).",
+    "details_en": "tools.sync_issues ignores info and the expected codes (archive-channel, carried-forward, probe-found). While an incident persists, it updates its issue's body without commenting. A format change (format-drift) does not close itself: when it stops appearing it is commented once (enso-gone marker) and a person closes it after checking the values; if it comes back while the issue is open, it is commented and that run the body carries the enso-again marker. Main only: on another branch, --dry-run shows what it would do. Document alerts: manual-download-needed and, for IMARPE's bulletin, bsobp-unreadable (also in the documents console), bsobp-overdue (12 days without a bulletin) and bsobp-unreachable. From the alert map: alert-map-grey (what a visitor sees), idesep-unread and idesep-level-vocab (annex A12). The weekly drift audit opens or comments its own issue (annex A14). Fixed issues, commented instead of repeated: 'La actualización diaria falló' (build, deploy or archive fail or are cancelled on main; closed after a good run) and, from the watchdog, 'El sitio publicado está desactualizado' and '… no da señales (<branch>)' for each silent collector. 'El sitio se actualizó, pero hay pruebas que fallan' is opened by the full suite, which runs on the published site, and closes itself. tools.alert_email (at the end of the incidents of main and of the watchdog) emails ALERT_EMAILS what is new, resolved or back: a new comment on a fixed issue (including a silent collector's daily reminder) or a format-drift that came back (SMTP in secrets).",
+    "evidence": "python/tools/sync_issues.py#IGNORE, #STICKY, #GONE, #code_of, #sync, #main; python/tools/alert_email.py#RECURRING, #AGAIN, #changes; .github/workflows/despues-de-publicar.yml; .github/scripts/corrida.cjs; python/tools/aviso_pruebas.py#avisa; .github/scripts/watchdog.cjs:62-80, 98-136; .github/workflows/watchdog.yml:46-70"
    },
    {
     "id": "n8n-watchdog",
@@ -749,7 +749,7 @@
     "name_en": "Maintainers and owner",
     "what_es": "Quienes fusionan en main, lanzan flujos a mano, eligen el destino del sitio, crean las cuentas de la consola y revisan los issues y los resultados de las ramas bot/.",
     "what_en": "Those who merge to main, run workflows by hand, choose the site's host, create the console accounts and review the issues and the bot/ branch results.",
-    "evidence": ".github/workflows/observatory.yml:12-16, 25-30; .github/workflows/ci.yml:6-10; python/tools/geo_users.py"
+    "evidence": ".github/workflows/observatory.yml:14-18, 27-32; .github/workflows/ci.yml:6-10; python/tools/geo_users.py"
    },
    {
     "id": "boletin-mailer",
@@ -959,7 +959,7 @@
     "explain_en": "Because their robots.txt forbids these 64 feeds, Actions requests them like an RSS reader: main only, no retry and at most once every 20 h. Between reads the last one is repeated.",
     "when_es": "como mucho cada 20 h; solo corridas de main",
     "when_en": "at most every 20 h; main runs only",
-    "evidence": "python/enso/registry.py#READER_MIN_HOURS, #READER_CHANNELS; python/enso/observatory.py#acquire_news; .github/workflows/observatory.yml:195-207"
+    "evidence": "python/enso/registry.py#READER_MIN_HOURS, #READER_CHANNELS; python/enso/observatory.py#acquire_news; .github/workflows/observatory.yml:196-208"
    },
    {
     "from": "robots-txt",
@@ -1127,7 +1127,7 @@
     "explain_en": "After pushing it sends repository_dispatch enso-refresh so the site updates without waiting for 23:37. If a run is in progress, it queues. It is on by default in the kit.",
     "when_es": "tras subir una copia (no si solo sube el latido)",
     "when_en": "after pushing a copy (not a heartbeat only)",
-    "evidence": "python/tools/peru_collector.py#dispatch; python/tools/collector_service.py#collect_and_push; .github/workflows/observatory.yml:31-41"
+    "evidence": "python/tools/peru_collector.py#dispatch; python/tools/collector_service.py#collect_and_push; .github/workflows/observatory.yml:33-43"
    },
    {
     "from": "n8n-collector",
@@ -1215,7 +1215,7 @@
     "explain_en": "The «Fetch, validate and build» step runs python -m enso.observatory with the Peru, n8n and documents-console copies, the history and the reader state already fetched, with a 26-minute limit.",
     "when_es": "23:37 Lima (04:37 UTC); push a main; manual; enso-refresh; vigilante",
     "when_en": "23:37 Lima (04:37 UTC); merge to main; by hand; enso-refresh; watchdog",
-    "evidence": ".github/workflows/observatory.yml:19-32, 102-239"
+    "evidence": ".github/workflows/observatory.yml:21-34, 105-240"
    },
    {
     "from": "data-peru-branch",
@@ -1227,7 +1227,7 @@
     "explain_en": "If Actions gets no valid response, or the URL is Peru-only, it uses the data-peru copy: up to 7 days old, status 200 and a verified sha256.",
     "when_es": "cada corrida de observatory.yml",
     "when_en": "every observatory.yml run",
-    "evidence": ".github/workflows/observatory.yml:102-120; python/enso/fetch.py#Relay, #Fetcher.get; python/enso/observatory.py#load_relay"
+    "evidence": ".github/workflows/observatory.yml:105-121; python/enso/fetch.py#Relay, #Fetcher.get; python/enso/observatory.py#load_relay"
    },
    {
     "from": "data-n8n-branch",
@@ -1239,7 +1239,7 @@
     "explain_en": "The same with n8n copies, valid up to 72 h. If Peru and n8n both have a copy of the same URL, the newest wins.",
     "when_es": "cada corrida de observatory.yml",
     "when_en": "every observatory.yml run",
-    "evidence": ".github/workflows/observatory.yml:122-138; python/enso/observatory.py#RELAY_STALE_HOURS, #load_n8n_relay; python/enso/fetch.py#Relay.get, #Fetcher._from_relays"
+    "evidence": ".github/workflows/observatory.yml:123-139; python/enso/observatory.py#RELAY_STALE_HOURS, #load_n8n_relay; python/enso/fetch.py#Relay.get, #Fetcher._from_relays"
    },
    {
     "from": "internet-archive",
@@ -1327,7 +1327,7 @@
     "explain_en": "At start it restores when each reader feed was last requested and its unpublished items. Without the cache they are not requested, except on the first publication. Each request is noted before it is made and the state is saved at the end even if the run fails.",
     "when_es": "solo corridas de main",
     "when_en": "main runs only",
-    "evidence": ".github/workflows/observatory.yml:195-207, 241-247; python/enso/observatory.py#read_reader_state, #write_reader_state, #acquire_news"
+    "evidence": ".github/workflows/observatory.yml:196-208, 242-248; python/enso/observatory.py#read_reader_state, #write_reader_state, #acquire_news"
    },
    {
     "from": "previous-publication",
@@ -1369,7 +1369,7 @@
     "explain_en": "Before the pipeline, sources/news/items.jsonl.gz is downloaded via the GitHub API. It is used to add missing items or rebuild the history if the site did not serve it.",
     "when_es": "al inicio de cada corrida",
     "when_en": "at the start of every run",
-    "evidence": ".github/workflows/observatory.yml:160-193; python/enso/observatory.py#read_history_backup"
+    "evidence": ".github/workflows/observatory.yml:161-194; python/enso/observatory.py#read_history_backup"
    },
    {
     "from": "news-history",
@@ -1401,7 +1401,7 @@
     "explain_en": "With Cloudflare, the pipeline requests GET /api/geo/overrides (20 s timeout) and applies each item's latest correction. With GitHub Pages there is no console and this step does not happen.",
     "when_es": "cada corrida, solo con DEPLOY_TARGET=cloudflare",
     "when_en": "every run, only with DEPLOY_TARGET=cloudflare",
-    "evidence": "functions/_lib/geo-console.js:223-231; python/enso/geo_overrides.py#fetch_overrides; .github/workflows/observatory.yml:70-96"
+    "evidence": "functions/_lib/geo-console.js:223-231; python/enso/geo_overrides.py#fetch_overrides; .github/workflows/observatory.yml:71-97"
    },
    {
     "from": "previous-publication",
@@ -1515,7 +1515,7 @@
     "label_en": "critical: no deploy",
     "explain_es": "Con --fail-on critical, si la peor severidad es critical el paso del pipeline sale con 1, el build falla y el despliegue no corre; sigue publicado el sitio anterior.",
     "explain_en": "With --fail-on critical, a critical worst severity makes the pipeline step exit 1, the build fails and deploy does not run; the previous site stays live.",
-    "evidence": "python/enso/observatory.py#main; .github/workflows/observatory.yml:209-239"
+    "evidence": "python/enso/observatory.py#main; .github/workflows/observatory.yml:210-240"
    },
    {
     "from": "write-publication",
@@ -1533,9 +1533,9 @@
     "kind": "trigger",
     "label_es": "public/ listo para probar",
     "label_en": "public/ ready to test",
-    "explain_es": "Con data/ escrita, el build adapta las direcciones del sitio, corre las pruebas de navegador en Chromium y sube el sitio; si falla uno de esos pasos, no se despliega.",
-    "explain_en": "With data/ written, the build adapts the site's addresses, runs the Chromium browser tests and uploads the site; if one of those steps fails, nothing is deployed.",
-    "evidence": ".github/workflows/observatory.yml:249-291"
+    "explain_es": "Con data/ escrita, el build adapta las direcciones del sitio, corre la revisión corta en Chromium (los niveles contra una cuenta aparte) y sube el sitio; si falla uno de esos pasos, no se despliega. La suite entera corre después.",
+    "explain_en": "With data/ written, the build adapts the site's addresses, runs the short check in Chromium (the levels against a separate count) and uploads the site; if one of those steps fails, nothing is deployed. The full suite runs afterwards.",
+    "evidence": ".github/workflows/observatory.yml:250-291"
    },
    {
     "from": "deploy",
@@ -1559,7 +1559,7 @@
     "explain_en": "What the site serves today under data/ is what the next run reads with --previous to carry data over and continue the history.",
     "when_es": "en la corrida siguiente",
     "when_en": "in the next run",
-    "evidence": ".github/workflows/observatory.yml:230; python/enso/observatory.py#PreviousPublication"
+    "evidence": ".github/workflows/observatory.yml:231; python/enso/observatory.py#PreviousPublication"
    },
    {
     "from": "live-site",
@@ -1591,7 +1591,7 @@
     "explain_en": "The build leaves the raw-sources artifact (7 days) with the new raw responses and the news history; the archive job downloads it in parallel with deploy.",
     "when_es": "cada corrida de main cuyo build pasa",
     "when_en": "every main run whose build passes",
-    "evidence": ".github/workflows/observatory.yml:272-279, 439-524; python/enso/observatory.py#archive_raw, #run"
+    "evidence": ".github/workflows/observatory.yml:273-277, 424-468; python/enso/observatory.py#archive_raw, #run"
    },
    {
     "from": "archive-job",
@@ -1603,7 +1603,7 @@
     "explain_en": "Adds the responses it lacked, appends the day's items and merges the history with merge_history.py. Rejects commits with deletions and tries the push up to 3 times.",
     "when_es": "tras cada build exitoso en main",
     "when_en": "after every successful build on main",
-    "evidence": ".github/workflows/observatory.yml:439-524; python/tools/merge_history.py#merge"
+    "evidence": ".github/workflows/observatory.yml:424-468; python/tools/merge_history.py#merge"
    },
    {
     "from": "publication-data",
@@ -1611,11 +1611,11 @@
     "kind": "control",
     "label_es": "run-report a issues",
     "label_en": "run-report to issues",
-    "explain_es": "El job incidents baja run-report.json y abre, actualiza o cierra un issue por huella; un format-drift no lo cierra: lo comenta una vez y espera a una persona. Si build, deploy o archive fallan, abre además «La actualización diaria falló». Todo esto solo en main; en otra rama muestra lo que haría.",
-    "explain_en": "The incidents job downloads run-report.json and opens, updates or closes one issue per fingerprint; a format-drift is not closed: it is commented once and waits for a person. If build, deploy or archive fail, it also opens 'La actualización diaria falló'. All of this only on main; on another branch it shows what it would do.",
+    "explain_es": "despues-de-publicar.yml baja run-report.json y abre, actualiza o cierra un issue por huella; un format-drift no lo cierra: lo comenta una vez y espera a una persona. Si build, deploy o archive fallan, abre además «La actualización diaria falló». Todo esto solo en main; en otra rama muestra lo que haría.",
+    "explain_en": "despues-de-publicar.yml downloads run-report.json and opens, updates or closes one issue per fingerprint; a format-drift is not closed: it is commented once and waits for a person. If build, deploy or archive fail, it also opens 'La actualización diaria falló'. All of this only on main; on another branch it shows what it would do.",
     "when_es": "al final de cada corrida, aunque falle (fuera de main, solo el plan)",
     "when_en": "at the end of every run, even a failed one (outside main, just the plan)",
-    "evidence": ".github/workflows/observatory.yml:263-271, 351-437; python/tools/sync_issues.py#sync, #STICKY"
+    "evidence": ".github/workflows/observatory.yml:264-272, 351-422; python/tools/sync_issues.py#sync, #STICKY"
    },
    {
     "from": "github-issues",
@@ -1731,7 +1731,7 @@
     "explain_en": "The console loads data/geo/items.json (up to 4000 items, 120 days) and ubigeo.json for its pickers; the API also uses ubigeo.json to reject unknown codes.",
     "when_es": "al abrir la consola",
     "when_en": "when the console opens",
-    "evidence": "public/admin/admin.js:1-12, 300-324; functions/_lib/geo-console.js:77-91, 113-181"
+    "evidence": "public/admin/admin.js:1-14, 302-326; functions/_lib/geo-console.js:77-91, 113-181"
    },
    {
     "from": "maintainers",
@@ -1763,7 +1763,7 @@
     "explain_en": "Each push to main publishes right away (unless only .md or docs/ changed). It can also be run by hand, choosing whether to request fresh Internet Archive copies.",
     "when_es": "al fusionar o a mano",
     "when_en": "on merge or by hand",
-    "evidence": ".github/workflows/observatory.yml:22-30, 216"
+    "evidence": ".github/workflows/observatory.yml:24-32, 217"
    },
    {
     "from": "maintainers",
@@ -1795,7 +1795,7 @@
     "label_en": "download and upload the PDF",
     "explain_es": "Con el issue manual-download-needed, un administrador abre el documento en su navegador, pasa la verificación humana él mismo (el sistema nunca la evade), guarda el PDF y lo sube.",
     "explain_en": "Prompted by the manual-download-needed issue, an administrator opens the document in their browser, passes the human check themselves (the system never evades it), saves the PDF and uploads it.",
-    "evidence": "public/admin/documentos.js:59-120; python/enso/manual.py#ManualNeeds.log"
+    "evidence": "public/admin/documentos.js:61-122; python/enso/manual.py#ManualNeeds.log"
    },
    {
     "from": "doc-console",
@@ -1819,7 +1819,7 @@
     "explain_en": "After saving the PDF, the API sends repository_dispatch enso-refresh: the refresh starts right away instead of waiting for 23:37.",
     "when_es": "en cada subida",
     "when_en": "on each upload",
-    "evidence": "functions/_lib/doc-uploads.js:297-335; .github/workflows/observatory.yml:31-32"
+    "evidence": "functions/_lib/doc-uploads.js:297-335; .github/workflows/observatory.yml:33-34"
    },
    {
     "from": "data-manual-branch",
@@ -1831,7 +1831,7 @@
     "explain_en": "The pipeline finds it by the document's own URL (or manual://enfen-informe/<id> when unknown). It is validated like any other copy: another number or period is not published and the document stays pending with the reason.",
     "when_es": "cada corrida de observatory.yml",
     "when_en": "every observatory.yml run",
-    "evidence": ".github/workflows/observatory.yml:140-158, 209-239; python/enso/observatory.py#load_manual_relay; python/enso/reports.py#acquire_informe; python/enso/manual.py#key"
+    "evidence": ".github/workflows/observatory.yml:141-159, 210-240; python/enso/observatory.py#load_manual_relay; python/enso/reports.py#acquire_informe; python/enso/manual.py#key"
    },
    {
     "from": "official-parse",
@@ -1843,7 +1843,7 @@
     "explain_en": "Only if the fixed parser fails (the technical report changed format or the communiqué outlook could not be read) and the ENSO_LLM_EXTRACT_URL secret is set: the pipeline sends the kind, the schema and the text (up to 120,000 characters) with the ENSO_LLM_EXTRACT_TOKEN token. For a report, the same PDF is not asked again once the model has answered.",
     "when_es": "solo cuando el lector fijo falla",
     "when_en": "only when the fixed parser fails",
-    "evidence": "python/enso/reports.py#llm_extract, #reusable_review, #acquire_informe; python/enso/observatory.py#_enfen_latest; .github/workflows/observatory.yml:217-219"
+    "evidence": "python/enso/reports.py#llm_extract, #reusable_review, #acquire_informe; python/enso/observatory.py#_enfen_latest; .github/workflows/observatory.yml:218-220"
    },
    {
     "from": "n8n-extractor",
@@ -1875,7 +1875,7 @@
     "explain_en": "At start the pipeline opens the data-manual branch: if it exists but could not be fetched or read, it logs manual-unreadable (warning) and the uploads are not used in this run; if it read it, manual-ok (info). A missing branch is not logged.",
     "when_es": "cada corrida de observatory.yml",
     "when_en": "every observatory.yml run",
-    "evidence": "python/enso/observatory.py#load_manual_relay; .github/workflows/observatory.yml:140-158"
+    "evidence": "python/enso/observatory.py#load_manual_relay; .github/workflows/observatory.yml:141-159"
    },
    {
     "from": "data-peru-branch",
@@ -2308,7 +2308,7 @@
     "explain_en": "Every night the collectors download the official data and alerts. What only answers inside the country, like the ENFEN portal, is fetched by the computer in Peru.",
     "when_es": "21:00, 22:50 y 23:37 Lima",
     "when_en": "21:00, 22:50 and 23:37 Lima",
-    "evidence": "full edges peru-official→peru-collector, peru-official→fetch, noaa→fetch, hazard-alerts→fetch, robots-txt→fetch; python/tools/collector_schedule.py#lima_slots; n8n/build.mjs:209; .github/workflows/observatory.yml:20-21"
+    "evidence": "full edges peru-official→peru-collector, peru-official→fetch, noaa→fetch, hazard-alerts→fetch, robots-txt→fetch; python/tools/collector_schedule.py#lima_slots; n8n/build.mjs:209; .github/workflows/observatory.yml:22-23"
    },
    {
     "from": "s-noticias",

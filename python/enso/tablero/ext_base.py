@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -27,15 +28,27 @@ LIMA = timezone(timedelta(hours=-5))
 MAX_BYTES = 40_000_000
 #: Plazos de un POST: el del envío entero, si el cliente no trae uno, y el de cada espera sin que llegue nada.
 ENVIO_S, ESPERA_LECTURA_S = 60, 30
+#: Ninguna fuente cuenta algo así de grande. Un «no es menor» también deja fuera al infinito y a lo que no es un número.
+TOPE_NUMERO = 1e15
 
 
 class FuenteCaida(RuntimeError):
     """La fuente no respondió, respondió otra cosa o cambió de formato. El texto es el motivo que ve la persona;
-    ``tecnico``, lo que solo le sirve a quien mantiene el robot."""
+    ``tecnico``, lo que solo le sirve a quien mantiene el robot. Lo que mandó la fuente va en ``tecnico``: escrito en el motivo,
+    cualquiera que controle la fuente escribiría en la pantalla. Un carácter suelto que UTF-8 no puede escribir (``\\ud800`` es un
+    texto JSON válido) detendría la corrida al guardar la memoria de todas las fuentes: queda como su código."""
 
     def __init__(self, motivo: str, tecnico: str = ""):
         super().__init__(motivo)
-        self.tecnico = tecnico
+        self.tecnico = tecnico.encode("utf-8", "backslashreplace").decode()
+
+
+class ListaAtrasada(Exception):
+    """La fuente respondió, pero lo último que trae es viejo: sus hechos no se listan como de hoy, y no es una falla de lectura."""
+
+    def __init__(self, hasta: datetime, motivo: str):
+        super().__init__(motivo)
+        self.hasta = hasta
 
 
 class EscalaCambiada(FuenteCaida):
@@ -84,15 +97,16 @@ def no_futura(hora: datetime, ahora: datetime) -> datetime:
 
 
 def numero(v, que: str) -> float:
-    """Un número JSON. Un texto («12,22»), un booleano o un hueco no se convierten: la fuente cambió."""
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
-        raise FuenteCaida(f"{que}: se esperaba un número y llegó {str(v)[:40]!r}")
+    """Un número JSON. Un texto («12,22»), un booleano o un hueco no se convierten: la fuente cambió. Un infinito tampoco: el
+    documento dejaría de ser JSON y la ingesta lo rechazaría entero, con todas las demás fuentes."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not abs(v) < TOPE_NUMERO:
+        raise FuenteCaida(f"{que}: se esperaba un número y llegó otra cosa", str(v)[:40])
     return v
 
 
 def campo(p: dict, clave: str):
     if clave not in p:
-        raise FuenteCaida(f"la capa ya no trae el campo «{clave}» (trae {sorted(p)[:8]})")
+        raise FuenteCaida(f"la capa ya no trae el campo «{clave}»", f"trae {[str(k)[:20] for k in sorted(p)[:8]]}")
     return p[clave]
 
 
@@ -171,7 +185,7 @@ def codigo_dep(nombre: str) -> str:
 
     code = _gaz().dep_by_key.get(key(nombre or ""))
     if code is None:
-        raise FuenteCaida(f"departamento desconocido: {str(nombre)[:40]!r}")
+        raise FuenteCaida("trae un departamento desconocido", repr(str(nombre)[:40]))
     return code
 
 
@@ -235,6 +249,22 @@ def hueco(id_: str, dimension: str, nombre: str, unidad: str, fuente: Fuente, do
             "anterior": None, "enlace": enlace}
 
 
+#: Un hecho suelto (un corte, un tramo cortado, una nota) lleva la hora en que empezó y puede seguir abierto semanas: su
+#: fuente tiene este plazo. Si la lectura del día falla, no se lista ninguno.
+HORAS_HECHO = 400 * 24
+#: Un hecho más viejo que ``HORAS_HECHO`` haría rechazar el documento entero, con los avisos de todas las fuentes: queda en un año.
+UN_ANIO = timedelta(days=365)
+
+
+def de_esta_corrida(ctx: "Contexto", clave: str, que: str) -> tuple:
+    """Lo que el lector de los conteos dejó hace un momento para el que lista los hechos uno por uno."""
+    if clave not in ctx.capas:
+        raise FuenteCaida(f"no se pudo leer {que} en esta corrida")
+    if isinstance(ctx.capas[clave], ListaAtrasada):
+        raise ctx.capas[clave]
+    return ctx.capas[clave]
+
+
 @dataclass
 class Contexto:
     """Lo que un lector necesita: la hora, cómo pedir y lo que dejó la corrida anterior (``estado``)."""
@@ -243,6 +273,8 @@ class Contexto:
     estado: dict
 
     capas: dict = field(default_factory=dict)
+    #: Fuente → por qué no trajo algo más nuevo (``ext_ritmo.Atraso``), en esta corrida.
+    atrasos: dict = field(default_factory=dict)
 
     def elementos(self, clave: str, url: str) -> list[dict]:
         """Las propiedades de cada elemento de una capa GeoJSON (con su ``_id``). Una capa se pide una vez por corrida."""
@@ -346,12 +378,17 @@ def _tecnico(intentos: list[dict]) -> str:
 
 
 #: Lo que el cliente anota en inglés → lo que se le dice a una persona. Lo demás ya está escrito en español.
-_EN_CLARO = (("Timeout", "no respondió a tiempo"), ("ConnectError", "no se pudo conectar con su servidor"),
-             ("Error:", "se cortó la conexión con su servidor"))
+_EN_CLARO = (("se agotó el tiempo", "no alcanzó el tiempo de nuestra lectura; se vuelve a intentar en la siguiente"),
+             ("fallos seguidos", "su servidor falló varias veces seguidas"),
+             ("Timeout", "no respondió a tiempo"), ("TooSlow", "su respuesta no terminó de llegar a tiempo"),
+             ("ConnectError", "no se pudo conectar con su servidor"), ("Error:", "se cortó la conexión con su servidor"))
+_CODIGO = re.compile(r"HTTP \d{3}")
 
 
 def en_claro(tecnico: str) -> str:
-    return next((claro for marca, claro in _EN_CLARO if marca in tecnico), f"no respondió ({tecnico})")
+    """Lo que lee una persona. El resto de lo técnico va solo en el registro del robot (``FuenteCaida.tecnico``)."""
+    codigo = _CODIGO.match(tecnico)
+    return next((claro for marca, claro in _EN_CLARO if marca in tecnico), f"no respondió ({codigo[0]})" if codigo else "no respondió")
 
 
 def enviar(fetcher, url: str, *, segundos: Optional[float] = None, **pedido) -> httpx.Response:

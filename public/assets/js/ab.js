@@ -48,6 +48,8 @@ export const EXPERIMENTS = {
   },
 };
 export const VARIANTS = EXPERIMENTS.mapa.variants;
+/** Los experimentos de vistas: su pestaña escribe siempre en la dirección la que se ve (``vista=``). */
+export const VIEW_EXPS = ['noticias', 'memoria'];
 /** Parte de las primeras visitas que recibe la versión ganadora; el resto, otra al azar. */
 export const EXPLOIT = 0.8;
 const ENDPOINT = 'api/ab/e';
@@ -70,12 +72,50 @@ const hasBackend = () => globalThis.ENSO_BACKEND === true || (location.protocol 
 
 /** La persona pidió no participar (selector de versiones), o su navegador pide no rastrear. */
 export const OPT_OUT_KEY = 'enso-medicion-no';
-export function optedOut() {
-  return Boolean(navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1' || storage(OPT_OUT_KEY) === '1');
+let unsaved = false; // un «no» de esta visita que no se pudo guardar
+let refused = false; // en esta página hubo un «no»: lo que se hizo mientras valía no se manda después, aunque se desmarque
+
+/** La persona marcó «No participar en la medición», ahora o en otra visita. Un «no» sin guardar se reintenta cada vez. */
+export function choseOut() {
+  if (unsaved) unsaved = !storage(OPT_OUT_KEY, '1');
+  const no = unsaved || storage(OPT_OUT_KEY) === '1';
+  refused ||= no;
+  return no;
+}
+
+/** El «no» vale desde ya, aunque no se pueda guardar. */
+export function setOptOut(no) {
+  choseOut(); // anota el que valía hasta ahora
+  unsaved = !storage(OPT_OUT_KEY, no ? '1' : null) && no;
+}
+
+const PROBE_KEY = 'enso-prueba-de-guardado'; // más larga que OPT_OUT_KEY: si esta cabe, el «no» también
+/** ¿Este navegador puede recordar un «no»? Se prueba cada vez: el espacio puede acabarse con la página abierta. */
+export function remembers() {
+  const ok = storage(PROBE_KEY, '1');
+  storage(PROBE_KEY, null);
+  return ok;
+}
+
+const asksNotToTrack = () => Boolean(navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1');
+
+/**
+ * Por qué no se mide, o '' si se mide:
+ *   navegador    pide no rastrear
+ *   persona      marcó la casilla, y quedó guardado
+ *   sin-memoria  no puede guardar la elección: quien diga que no tendría que repetirlo en cada visita, así que ahí no se
+ *                mide a nadie. Además, sin memoria cada visita contaría como la primera de otra persona.
+ *   recargar     desmarcó la casilla: se vuelve a medir al cargar otra vez la página, sin lo que hizo antes
+ */
+export function whyNotMeasured() {
+  if (asksNotToTrack()) return 'navegador';
+  if (choseOut()) return unsaved ? 'sin-memoria' : 'persona';
+  if (!remembers()) return 'sin-memoria';
+  return refused ? 'recargar' : '';
 }
 
 function allowed() {
-  return !optedOut() && hasBackend();
+  return !whyNotMeasured() && hasBackend();
 }
 export { hasBackend, allowed as canSend };
 
@@ -124,8 +164,13 @@ export function assignment(exp, winner = null, rnd = Math.random) {
 }
 export const assign = (exp, winner = null, rnd = Math.random) => assignment(exp, winner, rnd).v;
 
-/** El enlace trae parámetros (?vista=, ?version=, ?nivel=…) que pueden fijar lo que se ve: se sabe antes del sorteo. */
-const linkHasQuery = () => Boolean(location.search && location.search.length > 1) || /\?./.test(location.hash || '');
+/**
+ * El enlace trae parámetros (?vista=, ?version=, ?nivel=…) que pueden fijar lo que se ve: se sabe antes del sorteo. Salvo
+ * «vista=resumen» para un experimento que no es de vistas: Noticias y la Memoria la escriben siempre, y sin esta excepción
+ * quien llega con un enlace copiado dejaba de contar en los del sitio y del mapa.
+ */
+const linkHasQuery = (exp) => (location.search || '').length > 1
+  || [...new URLSearchParams((location.hash || '').split('?')[1] || '')].some(([k, v]) => k !== 'vista' || v !== 'resumen' || VIEW_EXPS.includes(exp));
 /** Eventos de una visita que cuentan como uso para la decisión. */
 const USE = new Set(['select', 'detail', 'use']);
 
@@ -138,7 +183,8 @@ function firstVisit(exp) {
   // Sin almacenamiento (bloqueado, o una ventana que no lo guarda) cada carga sería «primera visita» con un sorteo
   // nuevo: el mismo navegador contaría muchas veces. Solo entra si la versión quedó guardada.
   const kept = read(exp)?.v === a.v;
-  return { s, itt: a.r && kept && !linkHasQuery() ? { v: a.v, flags: new Set(), seen: new Set() } : null };
+  if (!kept) return { s: { ...s, v: ids(exp)[0] }, itt: null }; // y la página no cambia de forma en cada carga
+  return { s, itt: a.r && !linkHasQuery(exp) ? { v: a.v, flags: new Set(), seen: new Set() } : null };
 }
 
 class Session {

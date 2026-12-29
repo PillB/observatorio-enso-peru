@@ -3,9 +3,16 @@
 // Se corre con `node --test` (la lanza tests/test_alert_map.py). Sin navegador: location, document y localStorage
 // son de mentira, y cada prueba importa el módulo de nuevo (las sesiones se guardan por módulo).
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
 import { beforeEach, describe, it } from 'node:test';
 
 const MOD = new URL('../../../public/assets/js/ab.js', import.meta.url).href;
+const SITIO = new URL('../../../public/assets/js/sitio.js', import.meta.url).href;
+// «sitio.js?n=3» recibe «ab.js?n=3»: cada visita simulada es una página recién cargada, también para el uso de las pestañas.
+registerHooks({ resolve(que, contexto, sigue) {
+  const r = sigue(que, contexto), carga = contexto.parentURL?.startsWith(`${SITIO}?`) && r.url === MOD ? new URL(contexto.parentURL).search : '';
+  return { ...r, url: r.url + carga };
+} });
 let n = 0;
 let sent;
 let store;
@@ -176,6 +183,19 @@ describe('ab.js: qué visita entra en la decisión y cuántas veces cuenta cada 
     });
   }
 
+  it('un enlace copiado de «Resumen» solo deja fuera de la decisión a los experimentos de vistas', async () => {
+    env({ hash: '#/noticias?vista=resumen' });
+    const { ab } = await fresh();
+    const cuenta = {};
+    for (const x of ['mapa', 'sitio', 'noticias', 'memoria']) {
+      sent = [];
+      const s = ab(x); s.mark('view'); s.flush();
+      await settle();
+      cuenta[x] = count('rview');
+    }
+    assert.deepEqual(cuenta, { mapa: 1, sitio: 1, noticias: 0, memoria: 0 });
+  });
+
   it('un uso antes de que la versión se vea no cuenta como uso de la visita sorteada', async () => {
     const { ab } = await fresh();
     const s = ab('sitio');
@@ -260,11 +280,13 @@ describe('ab.js: qué visita entra en la decisión y cuántas veces cuenta cada 
     assert.deepEqual(beacons(), [`${s.own}:rview,view`]);
   });
 
-  it('sin almacenamiento cada carga sortea de nuevo: esas visitas no entran en la decisión', async () => {
-    globalThis.localStorage = { getItem: () => null, setItem: () => { throw new Error('bloqueado'); }, removeItem: () => {} };
+  it('una versión que no quedó guardada no entra en la decisión, aunque después se pueda guardar', async () => {
+    const sano = globalThis.localStorage;
     for (let i = 0; i < 2; i++) {
+      globalThis.localStorage = { ...sano, setItem: () => { throw new Error('lleno'); } };
       const { ab } = await fresh();
       const s = ab('memoria');
+      globalThis.localStorage = sano; // otra pestaña liberó espacio antes de salir
       s.mark('view');
       s.mark('select');
       s.flush();
@@ -272,5 +294,91 @@ describe('ab.js: qué visita entra en la decisión y cuántas veces cuenta cada 
     await settle();
     assert.equal(count('view'), 2);
     assert.equal(count('rview') + count('ruse'), 0, beacons().join(' '));
+  });
+});
+
+// Con el almacenamiento bloqueado, el menú cambiaba de forma en cada carga: una vez agrupado, otra vez en una fila.
+it('sin poder guardar la versión, la página abre siempre igual', async () => {
+  const sano = globalThis.localStorage;
+  globalThis.localStorage = { ...sano, setItem: () => { throw new Error('lleno'); } };
+  const vistas = new Set();
+  for (let i = 0; i < 20; i++) vistas.add((await fresh()).ab('memoria').variant);
+  globalThis.localStorage = sano;
+  assert.deepEqual([...vistas], ['resumen']);
+});
+
+// La casilla «No participar en la medición». El error (28-12-2026): el almacenamiento fallaba en silencio, la casilla se veía
+// marcada y los dos envíos (la versión de cada mapa y el uso de las pestañas) seguían saliendo.
+describe('quien no quiere que lo midan', () => {
+  const lanza = () => { throw new Error('no se puede'); };
+  /** Usa el sitio, sale de la página y devuelve a qué direcciones se mandó algo. */
+  async function visita(antes = () => {}) {
+    const { ab, setOptOut, choseOut, whyNotMeasured } = await fresh();
+    const { _usage } = await import(`${SITIO}?n=${n}`);
+    const a = [];
+    navigator.sendBeacon = (u) => { a.push(u); return true; };
+    const s = ab('memoria');
+    s.mark('view');
+    _usage.v = { resumen: 1 };
+    antes(setOptOut);
+    s.flush();
+    _usage.flush();
+    return { a, choseOut: choseOut(), why: whyNotMeasured() };
+  }
+
+  it('con un navegador que guarda y nadie que se niegue, se mandan los dos', async () => {
+    env();
+    assert.deepEqual((await visita()).a, ['api/ab/e', 'api/uso/e']);
+    assert.deepEqual([...store.keys()].filter((k) => k.startsWith('enso-prueba')), [], 'la prueba de guardado no deja rastro');
+  });
+
+  it('el «no» se guarda y vale en la visita siguiente; al desmarcarla no sale lo que se hizo mientras valía', async () => {
+    env();
+    assert.deepEqual(await visita((pon) => pon(true)), { a: [], choseOut: true, why: 'persona' });
+    assert.deepEqual(await visita(), { a: [], choseOut: true, why: 'persona' });
+    assert.deepEqual(await visita((pon) => pon(false)), { a: [], choseOut: false, why: 'recargar' });
+    assert.deepEqual(await visita(), { a: ['api/ab/e', 'api/uso/e'], choseOut: false, why: '' }, 'la visita siguiente sí se mide');
+  });
+
+  it('marcarla y desmarcarla en la misma visita tampoco manda lo de antes', async () => {
+    env();
+    assert.deepEqual(await visita((pon) => { pon(true); pon(false); }), { a: [], choseOut: false, why: 'recargar' });
+  });
+
+  for (const [caso, roto] of [
+    ['bloqueado del todo', { getItem: lanza, setItem: lanza, removeItem: lanza }],
+    ['lleno: se lee y no se escribe', { getItem: () => null, setItem: lanza, removeItem: () => {} }],
+    ['que acepta y no guarda', { getItem: () => null, setItem: () => {}, removeItem: () => {} }],
+  ]) {
+    it(`almacenamiento ${caso}: nada sale, ni con la casilla marcada ni en la visita siguiente`, async () => {
+      env();
+      globalThis.localStorage = roto;
+      assert.deepEqual(await visita((pon) => pon(true)), { a: [], choseOut: true, why: 'sin-memoria' });
+      assert.deepEqual(await visita(), { a: [], choseOut: false, why: 'sin-memoria' });
+    });
+  }
+
+  it('un «no» que no cupo se guarda apenas hay espacio, sin volver a marcarlo', async () => {
+    env();
+    const sano = globalThis.localStorage;
+    globalThis.localStorage = { ...sano, setItem: lanza };
+    const r = await visita((pon) => { pon(true); globalThis.localStorage = sano; });
+    assert.deepEqual(r, { a: [], choseOut: true, why: 'persona' });
+    assert.equal(store.get('enso-medicion-no'), '1');
+  });
+
+  it('un «no» guardado que ya no se puede borrar sigue valiendo', async () => {
+    env();
+    store.set('enso-medicion-no', '1');
+    globalThis.localStorage = { ...globalThis.localStorage, setItem: lanza, removeItem: lanza };
+    assert.deepEqual(await visita((pon) => pon(false)), { a: [], choseOut: true, why: 'persona' });
+  });
+
+  it('desmarcarla en otra pestaña vale: la que la marcó no la vuelve a poner', async () => {
+    env();
+    const { setOptOut, choseOut } = await fresh();
+    setOptOut(true);
+    store.delete('enso-medicion-no');
+    assert.equal(choseOut(), false);
   });
 });

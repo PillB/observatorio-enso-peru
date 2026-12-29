@@ -139,6 +139,75 @@ def test_un_aviso_de_frio_o_de_viento_no_pinta_la_lluvia():
                                "N° 530 (temperatura), N° 531 (temperatura), N° 534 (viento)")
 
 
+def _retoca(cuerpo: bytes, cambia) -> bytes:
+    """La misma respuesta con las propiedades de cada elemento cambiadas; el dibujo no se toca."""
+    doc = json.loads(cuerpo)
+    doc["features"] = [{**f, "properties": {**f["properties"], **cambia(f["properties"])}} for f in doc["features"]]
+    return json.dumps(doc).encode()
+
+
+def _con_cierres(pub: dict[int, str], nuevos: dict[int, dict]):
+    """Las respuestas del 24 de diciembre, con el estado (``pub``) que el SENAMHI pone a los avisos que cierra y con avisos
+    nuevos que dibujan lo mismo que el 533, en otro nivel (``nivel``) o de otro fenómeno (``cod_fen``)."""
+    ctx = contexto(AHORA)
+    pedir = ctx.pedir
+
+    def servidor(clave: str, url: str) -> bytes:
+        num = int(clave.split("-")[1])
+        if num in nuevos:
+            otro = {"nro_aviso": num, **nuevos[num]}
+            return _retoca(pedir(clave.replace(f"-{num}-", "-533-"), url),
+                           lambda p: {**otro, "nivel": otro.get("nivel", p["nivel"]) if p["nivel"] != "Nivel 1" else "Nivel 1"})
+        return _retoca(pedir(clave, url), lambda p: {"pub": pub.get(num, "1")})
+
+    ctx.pedir = servidor
+    return s.avisos(ctx)
+
+
+def _piura(lectura) -> int:
+    return next(i["nivel"]["rango"] for i in lectura.indicadores if i["id"] == "aviso-lluvia:20")
+
+
+AMARILLO = {"nivel": "Nivel 2"}
+
+
+def test_el_aviso_que_el_senamhi_reemplazo_no_pinta_encima_del_nuevo():
+    """El 28 de diciembre de 2026 el 541 reemplazó al 540 desde ese día; el 29, 274 distritos tenían en el 540 más nivel que en
+    el 541, y el tablero contaba los dos."""
+    antes, despues = _con_cierres({}, {535: AMARILLO}), _con_cierres({533: "5"}, {535: AMARILLO})
+    assert _piura(antes) == 3 and _piura(despues) == 1
+    assert "lluvia vigentes: N° 532, N° 535." in despues.detalle and despues.avisos == []
+
+
+def test_el_aviso_cancelado_no_pinta_aunque_no_haya_otro():
+    lectura = _con_cierres({533: "4"}, {})
+    assert _piura(lectura) == 0 and "N° 533" not in lectura.detalle and lectura.avisos == []  # el 532 no pinta Piura
+
+
+def test_un_aviso_reemplazado_por_otro_que_luego_se_cancelo_no_vuelve():
+    """El sitio ya lo hacía así: el 533 dejó de regir cuando salió el 535, y cancelar el 535 no lo devuelve."""
+    lectura = _con_cierres({533: "5"}, {535: {**AMARILLO, "pub": "4"}})
+    assert _piura(lectura) == 0 and "lluvia vigentes: N° 532." in lectura.detalle and lectura.avisos == []
+
+
+@pytest.mark.parametrize("nuevos", [{}, {535: {**AMARILLO, "cod_fen": "2"}}, {528: AMARILLO}],
+                         ids=["no se ve ninguno", "el nuevo es de otro fenómeno", "el otro es anterior"])
+def test_un_aviso_reemplazado_sigue_contando_si_no_se_ve_el_que_lo_reemplaza(nuevos):
+    lectura = _con_cierres({533: "5"}, nuevos)
+    assert _piura(lectura) == 3 and "N° 533" in lectura.detalle
+    assert [c for c, _ in lectura.avisos] == ["tablero-reemplazo-sin-ver"] and "533-2026" in lectura.avisos[0][1]
+
+
+def test_un_aviso_nuevo_en_otra_zona_no_reemplaza_al_que_se_cerro():
+    """El 533 es posterior al 532 y del mismo fenómeno, pero no cubre ni la mitad de sus distritos."""
+    lectura = _con_cierres({532: "5"}, {})
+    assert "N° 532" in lectura.detalle and [c for c, _ in lectura.avisos] == ["tablero-reemplazo-sin-ver"]
+
+
+def test_un_aviso_de_viento_reemplazado_no_se_cita():
+    assert "N° 534" in _con_cierres({}, {}).detalle and "N° 534" not in _con_cierres({534: "5"}, {}).detalle
+
+
 def test_una_semana_sin_avisos_nuevos_no_se_muestra_como_calma():
     estado = {"avisos": {"2027": {"ultimo": 1, "fin": {}}}}
     ctx = contexto("2027-02-20T15:00:00Z", estado=estado)
@@ -241,9 +310,39 @@ def test_embalses():
     filas = leido(s.embalses)
     poechos = filas["embalse:N_POE001"]
     assert (poechos["valor"], poechos["datosHasta"], poechos["estado"]) == (12.22, "2026-12-23T05:00:00Z", "vigente")
-    # A más de 7 días: El Frayle (12 nov), Sistema de Lagunas (30 nov), Jarumas (15 dic) y Lagunillas (17 dic, 7 d 10 h).
+    # A más de 7 días: Sistema de Lagunas (30 nov), Jarumas (15 dic) y Lagunillas (17 dic, 7 d 10 h). El Frayle (12 nov) lo da
+    # la AUTODEMA.
     viejos = sorted(i["ambito"]["nombre"].split(" (")[0] for i in filas.values() if i["estado"] == "atrasado")
-    assert viejos == ["El Frayle", "Jarumas", "Lagunillas", "Sistema De Lagunas"]
+    assert viejos == ["Jarumas", "Lagunillas", "Sistema De Lagunas"]
+
+
+def test_un_distrito_escrito_de_otra_forma_por_el_senamhi_tiene_su_codigo():
+    """Los cinco que el 28 de diciembre salieron sin código; el nombre cortado solo vale si es el único de su provincia."""
+    casos = {("02", "HUARAZ", "PAMPAS GRANDE"): "020109", ("06", "CONTUMAZA", "SANTA CRUZ DE TOLED"): "060506",
+             ("08", "LA CONVENCION", "KIMBIRI"): "080907", ("10", "LEONCIO PRADO", "DANIEL ALOMIA ROBLES"): "100602",
+             ("23", "TARATA", "HEROES ALBARRACIN"): "230402", ("06", "CONTUMAZA", "SANTA CRUZ"): None,
+             ("06", "CUTERVO", "SANTO DOMINGO DE LA CAP"): "060612", ("02", "HUARAZ", "DISTRITO INVENTADO"): None}
+    assert {d: s._codigo_quebradas(*d) for d in casos} == casos
+
+
+def test_el_callao_muestra_los_rios_que_llegan_a_el():
+    ids = leido(s.rios)
+    assert (ids["rio-umbral:07"]["denominador"], ids["rio-umbral:07"]["estado"]) == (5, "vigente")
+    assert "Rímac" in ids["rio-umbral:07"]["nombre"] and ids["rio-umbral:19"]["estado"] == "sin_dato"
+
+
+def test_una_crecida_en_chosica_sube_el_nivel_del_callao(tmp_path):
+    filas = [{**f, "properties": {**f["properties"], "nivel": 3 if f["properties"]["nom_estacion"] == "CHOSICA" else 0}}
+             for f in filas_de("estaciones") if f["properties"]["nom_cuenca"] == "Cuenca Rímac"]
+    ids = {i["id"]: i for i in s.rios(con_filas(tmp_path, "estaciones", filas)).indicadores}
+    assert (ids["rio-umbral:07"]["valor"], ids["rio-umbral:07"]["nivel"]["rango"]) == (1, 3)
+
+
+def test_una_estacion_sin_ninguna_lectura_lo_dice(tmp_path):
+    filas = filas_de("estaciones")
+    filas[0] = {**filas[0], "properties": {**filas[0]["properties"], "fecha_hora": None}}
+    motivos = [i["motivo"] for i in s.rios(con_filas(tmp_path, "estaciones", filas)).indicadores if i["ambito"]["nivel"] == "estacion" and i["estado"] == "sin_dato"]
+    assert "El SENAMHI la lista sin ninguna lectura" in motivos
 
 
 def _lector(id_: str):

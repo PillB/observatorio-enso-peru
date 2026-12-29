@@ -21,6 +21,7 @@ de alertas y preguntó si de verdad no tenían nivel o si era un problema de lec
 | Avisos hidrológicos difundidos por el COEN | 17 de 17 | El umbral está en el PDF («…ubicándose en el umbral amarillo») y no se leía | `documentos.station_threshold`; si el PDF no se leyó, el nivel del mismo aviso en la capa del SENAMHI (cubre 4 de 17: la capa solo lista los vigentes). Las dos fuentes coinciden en los 4 casos comunes |
 | Boletines de tsunami de la DHN «en evaluación» | 2 de 12 en 60 días (20 en la copia completa) | Otra redacción («se emite BOLETIN DE INFORMACIÓN - SE INTENSIFICA VIGILANCIA», «se comunica que se ha emitido…») | El lector acepta las dos; el aviso queda «En evaluación», no verde ni «sin nivel» |
 | Cancelación de una alerta de tsunami | 2 en la copia completa | «Cancelación de alerta de tsunami» contenía «alerta de tsunami» y se mostraba como alerta vigente (naranja) | Nivel propio, rango 0 («Cancelación de la alerta de tsunami») |
+| Avisos de ríos que seguían en curso después de terminar | 21 de los 27 que el sitio mostraba en curso el 28-12-2026 a las 02:20 UTC, cinco de ellos en rojo | Cada aviso hidrológico duraba 72 horas fijas: el sitio no miraba si el SENAMHI ya lo había bajado, reemplazado o sacado de su lista. Además se perdía la hora de la medición, así que dos avisos del mismo día parecían simultáneos | Rige mientras esté en la lista del SENAMHI. Fuera de ella, hasta que lo reemplaza un aviso posterior de la misma estación, con su nivel ya leído, o vence la vigencia que imprime el INDECI. Cada aviso dice de dónde sale su plazo («El SENAMHI lo tenía en su lista pública de avisos hidrológicos el…», «El INDECI le dio vigencia hasta el…»), y uno que terminó, «Terminado» y por qué. Llega al distrito de la estación y a los que el INDECI nombra en sus boletines de esa estación: por la de El Tigre, también a la ciudad de Tumbes. Que estar en la lista sea estar en curso es una deducción de este proyecto: el SENAMHI no describe esa capa (`enso/rios.py`, `test_rios_en_curso.py`, T190) |
 | Avisos verdes (PAGER verde, «no genera tsunami») | 15 | El filtro y la matriz del mapa los contaban como «Sin nivel» | Filtro «Verde» aparte |
 | Capa de lluvias con otro vocabulario («Nivel IV») | simulado | El lector descartaba todo valor que no fuera «Nivel 2» a «Nivel 4» como si fuera el nivel 1: la capa desaparecía sin aviso | Solo se descarta el nivel 1 («Nivel 1», «Nivel I»); lo demás se publica y, si no se lee, avisa |
 | El mismo nivel escrito de otra forma | simulado | Una expresión por forma: «EXTREMA», «Muy Alta», «alertas naranjas», «Nivel IV», «nivel: 3», «se encuentra en el umbral de color rojo», «ama-⏎rillo» en el PDF, un titular del COEN sin tildes quedaban sin nivel | `enso/textnorm.py` (abajo) |
@@ -109,6 +110,22 @@ entra a la lista:
 `avisos_mapas.add` pide al GeoServer los mapas de los números que siguen al último de la lista y deja de preguntar tras tres
 seguidos sin mapas. Lo que halla es una entrada como las de la lista, con el nivel, las zonas y los días de los mapas, salvo que un
 mensaje de Telegram o del COEN ya traiga ese aviso. Cuando la lista lo trae, vale la lista.
+
+**Un día que el SENAMHI canceló o reemplazó no cuenta.** Cada mapa trae su estado (`pub`): 1 y 3, publicado; 4, cancelado; 5,
+reemplazado por el de otro aviso. Es de cada día, no del aviso entero: el 27-12-2026 el 541, «(ACTUALIZACIÓN DEL AVISO 540)»,
+reemplazó los días 28 y 29 del 540, y el día 27 del 540 siguió publicado. La lista del SENAMHI no lo dice, así que el sitio usaba
+los dos: para el 29 pintaba 274 distritos con más nivel del que el SENAMHI les daba, y el Boletín ponía Ica en amarillo.
+`avisos_cerrados.close_days` quita esos días de las zonas y de la vigencia, y la ficha dice cuáles y por qué.
+
+* Un día reemplazado se quita cuando ya se ve el aviso que lo reemplaza: uno posterior, del mismo fenómeno, que ese día cubre al
+  menos la mitad de los mismos distritos. En los seis días reemplazados de los avisos 331 a 542, el nuevo cubre del 80 al 100 % y los
+  demás, 3 % o menos. Mientras no se vea, el día sigue pintado y se anota `idesep-replaced-unseen`.
+* Si no queda por delante ningún día con zonas, el aviso está cerrado (`aviso.cancelled` o `aviso.replaced`): no pinta, lleva la etiqueta «Cancelado» o
+  «Reemplazado», y el Boletín lo dice una vez, en los departamentos que pintaba, si ya lo había comunicado (`aviso-cancelado`,
+  `aviso-reemplazado`).
+* Un estado que no se conoce cuenta como publicado. El nivel del aviso sigue siendo el de la lista, que es el de todos sus días.
+* Lo que dio el SENAMHI queda en `original`. Cada corrida decide de nuevo desde ahí, y con esos días se comparan los mensajes que
+  repiten el aviso.
 
 **La lista del SENAMHI manda.** Cada aviso de la lista, mientras no termine, tiene su propia entrada, con el título, el peligro, el nivel, las fechas y
 los lugares que da el SENAMHI. Lo que lo repite (su canal de Telegram, los boletines del COEN) no es otra entrada: va dentro
