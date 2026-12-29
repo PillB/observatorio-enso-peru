@@ -379,3 +379,59 @@ def test_un_dedo_que_se_suelta_donde_no_se_oye_no_deja_la_pantalla_a_medio_arras
       el.dispatchEvent(ev('pointerdown', 0)); el.dispatchEvent(ev('pointermove', 40)); el.remove(); document.dispatchEvent(ev(que, 40)); }""", que)
     assert page.locator(".tb-arrastra").count() == 0
     assert _guardada(page)["anchos"], "lo que se movió queda"
+
+
+#: Lo que sobra de la página, y de cada caja que se corre por dentro: cuánto le falta por mostrar a lo alto y a lo ancho.
+CORRE = """() => ({ pagina: document.documentElement.scrollHeight - innerHeight, cajas: Object.fromEntries(['.tb-temas', '.tb-mapa-y', '.tb-bloques'].map((s) => { const e = document.querySelector(`.tb-hoja:not([hidden]) .tb-p1 ${s}`); return [s, [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth]]; })) })"""
+#: Los píxeles libres entre un número y el que va debajo, en «Enfermedades».
+ENTRE_NUMEROS = """() => { const l = [...document.querySelectorAll("[data-seccion='afuera'] .tb-tema:first-child .tb-kpi")].map((e) => e.getBoundingClientRect()); return Math.min(...l.slice(1).map((r, k) => r.top - l[k].bottom)); }"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 625), (1366, 768), (1879, 996)])
+def test_angostar_frente_externo_no_alarga_la_pagina_y_sus_temas_se_corren_por_dentro(abre, request, dia_real, letra, ancho, alto):  # noqa: F811
+    """Lo informó una persona del equipo: con la sección angosta la página crecía hasta 392 px y los números quedaban pegados."""
+    page, _ = abre(dia_real, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    for anchos in ((34, 46, 20), (40, 40, 20), (57, 28, 15), (34, 28, 38)):
+        _pon(page, _vista(anchos=dict(zip(("afuera", "mapa", "adentro"), anchos, strict=True))))
+        mide = page.evaluate(CORRE)
+        assert mide["pagina"] <= 0, (anchos, mide)
+        assert all(x <= 0 for _, x in mide["cajas"].values()), (anchos, mide)
+        if anchos[0] == 34:
+            assert mide["cajas"][".tb-temas"][0] > 20 and page.evaluate(ENTRE_NUMEROS) >= 7, mide
+    _pon(page, _vista(anchos={"afuera": 34, "mapa": 46, "adentro": 20}))
+    ultimo, caja = page.locator("[data-seccion='afuera'] .tb-tema").last, page.locator("[data-seccion='afuera'] .tb-temas")
+    caja.hover()
+    page.mouse.wheel(0, 5000)
+    page.wait_for_function("() => { const e = document.querySelector('[data-seccion=afuera] .tb-temas'); return e.scrollTop + e.clientHeight >= e.scrollHeight - 1; }")
+    r, c = ultimo.bounding_box(), caja.bounding_box()
+    assert r["y"] + r["height"] <= c["y"] + c["height"] + 1 <= alto, "el último tema se alcanza entero"
+    expect(page.locator("[data-seccion='afuera'] .tb-contexto")).to_be_in_viewport(ratio=1)  # el estado de El Niño no se corre
+
+
+@pytest.mark.browser
+def test_mientras_se_arrastra_tampoco_crece_y_un_dato_nuevo_no_devuelve_la_lista_arriba(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _arrastra(page, "afuera:mapa", -150, suelta=False)
+    assert page.evaluate(CORRE)["pagina"] <= 0
+    page.mouse.up()
+    assert page.evaluate(CORRE)["pagina"] <= 0
+    page.evaluate("() => { document.querySelector('[data-seccion=afuera] .tb-temas').scrollTop = 90; }")
+    page.clock.run_for(61_000)
+    page.wait_for_load_state("networkidle")
+    assert page.evaluate("() => document.querySelector('[data-seccion=afuera] .tb-temas').scrollTop") == pytest.approx(90, abs=1)
+
+
+@pytest.mark.browser
+def test_con_el_teclado_se_llega_al_ultimo_tema_aunque_no_se_vea(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(anchos={"afuera": 34, "mapa": 46, "adentro": 20}))
+    boton = page.locator("[data-seccion='afuera'] .tb-tema h3 button").last
+    page.locator("[data-seccion='afuera'] .tb-tema button").first.focus()
+    for _ in range(80):
+        if boton.evaluate("(e) => e === document.activeElement"):
+            break
+        page.keyboard.press("Tab")
+    expect(boton).to_be_focused()
+    expect(boton).to_be_in_viewport(ratio=1)

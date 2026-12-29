@@ -916,6 +916,23 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-p1 > .tb-cols:not(:has(> :not(.tb-plegada, [data-borde]) ~ :not(.tb-plegada, [data-borde]))) > .tb-panel:not(.tb-plegada) { flex: 1 1 0; }
   .tb-p1.tb-anchos [data-seccion='afuera']:not(.tb-plegada) { container: afuera / inline-size; }
   @container afuera (max-width: 36rem) { .tb-p1 .tb-nums, .tb-p1 .tb-partido { grid-template-columns: minmax(0, 1fr); } }
+  /* Con anchos propios la pantalla no crece: cada sección se corre por dentro (T540). Antes, angostar «Frente externo» alargaba toda la página y dejaba el mapa y lo interno estirados.
+     «Números arriba» queda como estaba: sus temas van en un renglón y no en una columna. */
+  .tb-main:has(.tb-hoja:not([hidden]) :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz)) { height: 100dvh; }
+  .tb-hoja > :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) { min-height: 0; }
+  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) > .tb-cols { min-height: 20rem; }
+  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) { flex: 1 1 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-temas { padding-right: 0.5rem; scrollbar-gutter: stable; /* la sombra de abajo dice que hay más, también donde la barra se esconde */
+    background: linear-gradient(transparent, var(--bg-elev) 70%) bottom / 100% 2.4rem no-repeat local, linear-gradient(transparent, color-mix(in srgb, var(--fg) 38%, transparent)) left bottom / calc(100% - 1.4rem) 0.7rem no-repeat scroll; }
+  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-tema { flex-shrink: 0; }
+  .tb-arrastra .tb-p1 [data-seccion='afuera']:not(.tb-plegada) { container: afuera / inline-size; }
+  /* Más angosta que la de siempre ya no tiene que entrar entera: los renglones se separan. ``#pantallas``: gana a los que los juntan en una ventana baja. */
+  @container afuera (max-width: 43.5rem) {
+    #pantallas .tb-p1:not(.tb-d-tira, .tb-d-matriz) .tb-tema { padding-block: 0.6rem; }
+    #pantallas .tb-p1:not(.tb-d-tira, .tb-d-matriz) .tb-nums { row-gap: 0.65rem; margin-top: 0.3rem; }
+    #pantallas .tb-p1:not(.tb-d-tira, .tb-d-matriz) .tb-kpi .tb-num { line-height: 1.3; }
+    #pantallas .tb-p1:not(.tb-d-tira, .tb-d-matriz) .tb-tema .tb-tema-mas { margin-top: 0.3rem; line-height: 1.35; }
+  }
   /* Con dos plegadas, cada tira deja casi todo el ancho a la que queda: su nombre de costado y su peor color. */
   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-panel.tb-plegada { flex-basis: 3.4rem; padding-inline: 0.3rem; align-items: center; }
   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada > header { flex-direction: column; align-items: center; border: 0; }
