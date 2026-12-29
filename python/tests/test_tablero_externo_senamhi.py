@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import json
+from collections import Counter
 from datetime import timedelta
 from pathlib import Path
 
@@ -380,11 +381,15 @@ def test_quebradas_cuenta_distritos_y_no_filas():
     assert (pais["valor"], pais["estado"]) == (sum(r > 0 for r in a_mano.values()), "vigente")
     por_distrito = [i["nivel"]["rango"] for k, i in filas.items() if k.startswith("aviso-quebradas:")]
     assert sorted(por_distrito) == sorted(r for r in a_mano.values() if r)  # todos los nombres tienen su UBIGEO
-    n = {r: sum(x == r for x in a_mano.values()) for r in (1, 2, 3)}  # «Nivel 4 (rojo). 738 distritos» se leía como 738 en rojo
-    por_color = [(3, "nivel 4 (rojo)"), (2, "nivel 3 (naranja)"), (1, "nivel 2 (amarillo)")]
-    assert pais["nivel"]["texto"] == ", ".join(f"{n[r]} en {t}" for r, t in por_color if n[r]) and pais["nivel"]["rango"] == max(a_mano.values())
     imaza = filas["aviso-quebradas:010205"]
     assert (imaza["ambito"]["nombre"], imaza["nivel"]["rango"]) == ("Imaza", a_mano[("AMAZONAS", "BAGUA", "IMAZA")])
+
+
+def test_la_fila_de_quebradas_no_pone_a_todos_en_el_color_del_peor():
+    """«Nivel 4 (rojo). 738 distritos» se leía como 738 en rojo, y eran 152 (29-12-2026)."""
+    pais, hay = leido(s.quebradas, "2026-12-18T18:00:00Z")["quebradas-distritos:PE"], Counter(_rangos_a_mano().values())
+    assert pais["nivel"]["texto"] == f"{hay[3]} en nivel 4 (rojo), {hay[2]} en nivel 3 (naranja), {hay[1]} en nivel 2 (amarillo)"
+    assert (pais["nivel"]["rango"], pais["valor"]) == (3, hay[3] + hay[2] + hay[1])
 
 
 def test_un_distrito_nuevo_lleva_el_aviso_del_que_se_separo_sin_sumar_al_total(tmp_path):
