@@ -173,7 +173,7 @@ test('los nodos aplican las reglas: juntar conserva la causa hallada y elegir re
   assert.throws(() => pide('no', '2', { statusCode: 503 }), /503 al leer el CSV publicado/);
   // 078838 falló en la corrida anterior; 070001 falló en una que pidió otras fechas y sigue anotada.
   const conEstado = pide('no', '2', undefined, { statusCode: 200, data: JSON.stringify({ por_releer: ['078838', '070001'] }) });
-  assert.deepEqual([conEstado.fichas.map((f) => f.codigo), conEstado.por_releer], [['078838'], ['070001']]);
+  assert.deepEqual([conEstado.fichas.map((f) => f.codigo), conEstado.reintentos, conEstado.por_releer], [['078838'], ['078838'], ['070001']]);
   assert.throws(() => pide('no', '2', undefined, { statusCode: 503 }), /503 al leer el estado publicado/);
   assert.equal(pide('no', '100000').fichas.length, 3, 'revisar_dias sale de la configuración');
 });
@@ -195,6 +195,13 @@ test('una ficha caída no detiene la corrida; más de una de cada cinco, o todas
   assert.throws(() => juntar(7, 2), /2 de 9 fichas; no se publica nada\. La primera: 079999/);
   assert.throws(() => juntar(0, 1), /1 de 1/);
   assert.throws(() => juntar(0, 8), /8 de 8/);
+});
+
+test('una ficha que ya había fallado puede fallar otra vez sin frenar la corrida ni tapar una caída nueva', () => {
+  const juntar = (reintentos, ...malas) => correrNodo('juntar-fichas.js', { 'Elegir fichas': { previas: [], reintentos } },
+    malas.map((codigo) => ({ falla: { codigo, motivo: 'tiempo agotado' } })), ['conservarCausa', 'comprobarCobertura']);
+  assert.deepEqual(juntar(['078838'], '078838').fallas.map((f) => f.codigo), ['078838'], 'es 1 de 1, y el estado se publica');
+  assert.throws(() => juntar(['078838'], '078838', '079999'), /1 de 1 fichas.*079999/, 'la otra es una caída nueva');
 });
 
 test('el estado distingue sin novedades, completo y parcial', () => {
@@ -414,14 +421,17 @@ test('las palabras sueltas no pisan el motivo que marcó la empresa', () => {
   for (const [motivo, detalle, causa] of casos) assert.equal(L.causaDe('IMPREVISTA', motivo, detalle).causa, causa, detalle);
 });
 
-test('una quebrada que se activó explica el corte; una en el nombre del lugar, no', () => {
+test('una quebrada explica el corte, salvo que sea claramente el nombre de un lugar', () => {
   const causa = (detalle) => L.causaDe('IMPREVISTA', 'Rotura de tubería de agua potable', detalle).causa;
-  for (const lugar of ['ROTURA DE TUBERIA EN AA.HH. QUEBRADA VERDE', 'AAHH QUEBRADA VERDE: SE ACTIVO LA BOMBA TRAS REPARAR LA TUBERIA', 'TUBERIA ROTA, DESBORDE DE BUZON EN QUEBRADA SECA']) {
+  for (const lugar of ['ROTURA DE TUBERIA EN AA.HH. QUEBRADA VERDE', 'AAHH QUEBRADA VERDE: SE ACTIVO LA BOMBA TRAS REPARAR LA TUBERIA', 'TUBERIA ROTA, DESBORDE DE BUZON EN QUEBRADA SECA',
+    'ROTURA EN URB. LA QUEBRADA', 'TUBERIA ROTA EN CALLE QUEBRADA HONDA', 'ROTURA EN EL SECTOR QUEBRADA VERDE', 'A.H. QUEBRADA VERDE, MZ B']) {
     assert.equal(causa(lugar), 'Rotura de tubería de agua potable', lugar);
   }
   // Fichas reales 078585, 078853, 079013 y 079025, resumidas.
   for (const activa of ['POR ACTIVACION DE QUEBRADAS QUE ALIMENTAN LA CAPTACION', 'POZO BARRANCOS, QUEBRADA FERNANDEZ CAUDAL ALTO', 'EN LA QUEBRADA FERNANDEZ DEBIDO A SU ACTIVACION DE LA MISMA',
-    'SE ACTIVARON QUEBRADAS ORIGINANDO QUE EL CAUCE VULNERE LOS SOPORTES', 'LA QUEBRADA SE ACTIVÓ Y ROMPIÓ LA TUBERÍA', 'DESBORDE DE LA QUEBRADA']) {
+    'SE ACTIVARON QUEBRADAS ORIGINANDO QUE EL CAUCE VULNERE LOS SOPORTES', 'LA QUEBRADA SE ACTIVÓ Y ROMPIÓ LA TUBERÍA', 'DESBORDE DE LA QUEBRADA',
+    'ROTURA POR QUEBRADA ACTIVADA', 'LA QUEBRADA SE HA ACTIVADO', 'LA QUEBRADA SE ACTIVÓ EL DÍA DE AYER', 'AUMENTO DEL CAUDAL DE LA QUEBRADA', 'LA TUBERIA SE ROMPIO AL PASAR LA QUEBRADA',
+    'ROTURA EN LA QUEBRADA POR EL PASO DEL AGUA', 'ROTURA EN EL SECTOR QUEBRADA FERNANDEZ DEBIDO A SU ACTIVACION', 'EL AGUA SE LLEVO LA TUBERIA EN QUEBRADA FERNANDEZ']) {
     assert.equal(causa(activa), 'Lluvia, huaico o agua turbia', activa);
   }
 });

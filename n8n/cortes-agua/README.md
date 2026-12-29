@@ -36,7 +36,7 @@ flowchart TD
 | Tramo | Qué hace | Si falla |
 |---|---|---|
 | Pedido | Calcula las fechas (31 días como máximo) y lee el CSV ya publicado | La corrida se detiene sin publicar |
-| Sunass | Pide la lista de cortes y baja las fichas nuevas, las que cambiaron en el registro (horario, tipo, estado, motivo o empresa) y las de los últimos días | Una ficha que no abre queda nombrada en `estado.json` y se pide otra vez en la corrida siguiente. Si falla más de una de cada cinco, termina en error y no publica |
+| Sunass | Pide la lista de cortes y baja las fichas nuevas, las que cambiaron en el registro (horario, tipo, estado, motivo o empresa) y las de los últimos días | Una ficha que no abre queda nombrada en `estado.json` y se pide otra vez en la corrida siguiente. Si falla más de una de cada cinco, sin contar las que ya habían fallado antes, termina en error y no publica |
 | Causa | Primero lo que marcó la empresa y luego reglas de palabras. Con `usar_modelo` = `si`, después el modelo y al final el agente | El CSV sale igual y la causa queda `pendiente` |
 | Duplicados | Un código es una fila; los anulados salen; el mismo corte con dos códigos queda una vez | Si quedaran códigos repetidos o se perdiera un corte sin motivo, no publica |
 | Publicación | Escribe `cortes_sunass.csv` y `estado.json` en un solo commit de la rama `data-cortes-agua`, que no se une a `main`. Si el CSV no cambió, va solo el estado | La corrida termina en error y la rama queda como estaba. También si otro publicó mientras tanto: la rama nunca se fuerza |

@@ -122,6 +122,8 @@ for (const i of [5, 6, 7, 8]) estado.cortes[i].motivo = 'CAMBIO DE VALVULA';
 estado.caidas.add('900005');
 r = await corrida('duplicado-con-ficha-caida');
 assert.deepEqual([r.guardado.resultado, r.guardado.por_releer, r.codigos], ['parcial', ['900005'], [...TODOS, '900011']]);
+r = await corrida('la-misma-ficha-falla-otra-vez');
+assert.deepEqual([r.pedidas, r.guardado.resultado, r.guardado.fichas_pedidas, r.guardado.por_releer], [['900005', '900011'], 'parcial', 2, ['900005']], r.texto.slice(-2000));
 estado.caidas.clear();
 r = await corrida('duplicado-unido');
 assert.deepEqual([r.pedidas, r.guardado.por_releer, r.codigos], [['900005', '900011'], [], [...TODOS, '900011'].filter((c) => c !== '900005')]);

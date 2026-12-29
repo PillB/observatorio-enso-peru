@@ -18,6 +18,7 @@ const enRegistro = new Set(filas.map((f) => f.codigo));
 const plan = {
   commit: rama.body.commit.sha, arbol: rama.body.commit.commit.tree.sha, anterior, previas, en_registro: filas.length,
   anulados: filas.filter((f) => f.estado === 'ANULADO').map((f) => f.codigo), fichas,
+  reintentos: fichas.map((f) => f.codigo).filter((c) => porReleer.includes(c)),
   // Una ficha que falló y es de otras fechas sigue anotada hasta la corrida que las pida.
   por_releer: porReleer.filter((c) => !enRegistro.has(c)),
 };

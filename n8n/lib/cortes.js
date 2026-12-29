@@ -216,12 +216,19 @@ function ubicar(ficha, geo) {
   };
 }
 
-// Una quebrada explica un corte si se activó o creció; sola suele ser el nombre de un lugar («AA.HH. Quebrada Verde»).
-const QUEBRADA = /(?:ACTIV|DESBORD)[A-Z]* (?:DE )?(?:LAS? |UNA )?QUEBRADA|QUEBRADA[^.]{0,30}(?:SU ACTIVACION|SE (?:ACTIV|DESBORD)(?:O|ARON)\b(?! (?:EL|LA|LOS|LAS|UN|UNA)\b)|CAUDAL ALTO)/;
+// Una quebrada explica un corte, salvo que sea claramente el nombre de un lugar: «AA.HH. Quebrada Verde», o «en Quebrada Verde»
+// si nada en el texto dice que se activó, creció o arrastró algo.
+const LUGAR_QUEBRADA = /\b(?:A\.? ?A?\.? ?H\.? ?H?\.?|ASENTAMIENTOS? HUMANOS?|URB(?:ANIZACION)?\.?|SECTOR|CALLE|JR\.?|JIRON|AV\.?|AVENIDA|PASAJE|PSJE\.?|BARRIO|ASOC(?:IACION)?\.?|CASERIO|ANEXO|CENTRO POBLADO|C\.? ?P\.?) (?:LAS? )?QUEBRADAS?\b(?![^.]{0,60}(?:SU ACTIVACION|ACTIVACION DE LA MISMA))/g;
+const EN_QUEBRADA = /\bEN (?:LAS? )?QUEBRADAS? (?!(?:POR|DEBIDO|QUE|Y|A|DE|DEL|SE|CON)\b)[A-Z]+/g;
+const OBRA_DE_QUEBRADA = /ACTIV|CAUDAL|ARRAS|LODO|SOCAV|INUND|LLEVO/;
+function sinLugares(texto) {
+  const t = texto.replace(LUGAR_QUEBRADA, '');
+  return OBRA_DE_QUEBRADA.test(t) ? t : t.replace(EN_QUEBRADA, '');
+}
 
 // Las palabras que explican un corte imprevisto, de la que más dice a la que menos.
 const REGLAS = [
-  ['Lluvia, huaico o agua turbia', new RegExp(`${QUEBRADA.source}|${/TURBI|HUA[IY]CO|LLUVI|SEDIMENT|CRECID|INCREMENTO .{0,20}CAUDAL|DESLIZ|DERRUMB|DESCONGEL|DESPRENDIMIENTOS? DE (?:TERRENO|TIERRA|ROCA|PIEDRA|MATERIAL|TALUD)/.source}`)],
+  ['Lluvia, huaico o agua turbia', /TURBI|HUA[IY]CO|LLUVI|SEDIMENT|CRECID|INCREMENTO .{0,20}CAUDAL|DESLIZ|DERRUMB|DESCONGEL|QUEBRADA|DESPRENDIMIENTOS? DE (?:TERRENO|TIERRA|ROCA|PIEDRA|MATERIAL|TALUD)/],
   ['Falta de electricidad', /ELECTRIC[OA]?(?![A-Z])|ELECTRICIDAD|ENERGIA/],
   ['Falla de bomba o pozo', /BOMBA|POZO|BOMBEO|ELECTROMEC/],
   ['Bajo nivel de reservorio o baja presión', /BAJO NIVEL|BAJ[OA]S? PRESI|NIVEL(ES)? BAJO/],
@@ -236,7 +243,7 @@ const SIN_FALLA = /MAL USO[^.]*?BOMBEO|OPTIMIZAR[^.]*/g;
 
 /** La regla que explica un corte imprevisto. Si la empresa ya marcó una rotura y la ficha habla de la tubería, solo la lluvia dice algo más. */
 function reglaPara(motivo, detalle) {
-  const texto = plano(`${motivo} ${detalle}`).replace(SIN_FALLA, '');
+  const texto = sinLugares(plano(`${motivo} ${detalle}`)).replace(SIN_FALLA, '');
   const firme = motivo === 'PROBLEMAS EN COLECTORES' || (motivo.startsWith('ROTURA') && /TUBERIA|LINEA/.test(plano(detalle)));
   return REGLAS.slice(0, firme ? 1 : REGLAS.length).find(([, patron]) => patron.test(texto));
 }
@@ -312,11 +319,16 @@ function resultadoDe({ cambio, fallidas }) {
   return cambio ? 'completo' : 'sin_novedades';
 }
 
-/** Con demasiadas fichas sin leer no se publica: la corrida termina en error y n8n la guarda y avisa. */
+/**
+ * Con demasiadas fichas sin leer no se publica: la corrida termina en error y n8n la guarda y avisa.
+ * Las de `reintentos` ya habían fallado y siguen anotadas: que una falle otra vez no impide publicar lo demás ni el estado.
+ */
 const PERDIDA_MAXIMA = 0.2;
-function comprobarCobertura(fallas, pedidas) {
-  if (fallas.length > pedidas * PERDIDA_MAXIMA) {
-    throw new Error(`No se pudieron leer ${fallas.length} de ${pedidas} fichas; no se publica nada. La primera: ${fallas[0].codigo}, ${fallas[0].motivo}`);
+function comprobarCobertura(fallas, pedidas, reintentos = []) {
+  const nuevas = fallas.filter((f) => !reintentos.includes(f.codigo));
+  const primeras = pedidas - reintentos.length;
+  if (nuevas.length > primeras * PERDIDA_MAXIMA) {
+    throw new Error(`No se pudieron leer ${nuevas.length} de ${primeras} fichas; no se publica nada. La primera: ${nuevas[0].codigo}, ${nuevas[0].motivo}`);
   }
 }
 
