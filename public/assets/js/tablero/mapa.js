@@ -6,6 +6,7 @@ import { fmtNumber } from '../lib/format.js';
 import { enDistrito, quinto } from './capas.js';
 import { PALABRA } from './cifras.js';
 import { caja, separa } from './cortes-geo.js';
+import { loDelMapa } from './donde.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { nivelesDe } from './niveles.js';
 
@@ -94,6 +95,6 @@ const FILAS = {
 export function leyendaMapa(capa, numero = null) {
   const { niveles } = capa, unidad = niveles === 'temas' ? `Intensidad, de ${capa.maximo}:` : capa.unidad;
   const filas = Array.isArray(niveles) ? enTramos(niveles) : (FILAS[niveles] || enNiveles)(capa);
-  const pin = numero ? html`<li><span><i class="tb-m-pin"></i>${numero.que}</span></li>` : '';
+  const pin = numero ? html`<li><span><i class="tb-m-pin"></i>${loDelMapa(numero)}</span></li>` : '';
   return html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa"><li class="tb-unidad"><strong>Leyenda</strong></li>${pin}${numero ? html`<li class="tb-unidad">Color, ${capa.titulo.toLowerCase()}:</li>` : ''}${unidad ? html`<li class="tb-unidad">${unidad}</li>` : ''}${filas}${muestra('tb-m-sd', 'Sin dato', `${capa.solo || capa.id}:sd`)}</ul>`;
 }

@@ -1,0 +1,84 @@
+# 2026-12-28 · Elegir el diseño y los números del Tablero, armar los propios y ver su gravedad
+
+Pedido del propietario del 28 de diciembre: cambiar entre los diseños probados, elegir qué indicadores se ven en cada tema, armar propios con fórmulas
+simples como las de Excel y Power BI, y ver cuánto crece cada uno y si es grave sin abrir nada. Cada indicador, solo en su tema. Qué hace y cómo se cambia:
+[los números de cada tema](../tablero/preferencias.md#los-números-de-cada-tema) y [el semáforo](../tablero/preferencias.md#el-semáforo-del-equipo).
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Se parte del diseño en cinco temas. Defectos vecinos de antes: un número sin fecha, un cero que era una falla, un rojo que nadie nombraba | Las de `tablero-temas.test.mjs` siguen pasando |
+| R1 | Meta: elegir o armar un número en menos de un minuto, sin poder decir algo falso ni esconder una alerta, y leer la gravedad sin tocar nada. Roles: DSV, UXA, QRE, NAV, SEC | `test_se_arma_uno_con_una_formula_y_dice_de_donde_sale` |
+| R2 | [Power BI](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-quick-measures) ofrece 27 medidas rápidas; se tomaron las que valen con un solo dato por lugar. [Beesley y otros, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9200328/): lo notificado en tiempo real queda por debajo de lo que pasó, y se corrige o se excluye. [El CDC de Estados Unidos](https://www.cdc.gov/respiratory-viruses/data/faqs.html) estima aparte sus tres últimas semanas. [BMJ Leader](https://bmjleader.bmj.com/node/2042): un color contra un corte fijo invita a reaccionar al azar | T362, T363 |
+| R3 | Seis diseños con los mismos datos. Para la bandera se midió cada diseño en 1366 × 768, 1280 × 720 y la sala: al lado de la cifra rompía renglones; debajo cabe si la cifra se achica igual en todos | `test_con_el_semaforo_la_pantalla_y_la_sala_siguen_cabiendo` |
+| R4 | Cuatro decisiones con sus objeciones, abajo | Abajo |
+| R5 | `medidas.js`, `formulas.js` y `serie.js` calculan; `gravedad.js` y `semaforo.js` dan el color; `cortes-gravedad.js` son solo datos | `tablero-formulas.test.mjs` |
+| R6 | Otra cuenta, en Python, que suma por fechas y no por posición, da lo mismo en todas las fórmulas. Los colores se compararon con los de otra implementación hecha aparte: 317 lugares e indicadores, ninguno distinto. Tres revisiones hechas por otros, sin veto, pidieron dieciséis arreglos: abajo. De 104 reglas rotas a propósito, 24 no las notaba nadie; se escribieron pruebas para todas menos una, que sobraba y se quitó. Después de las revisiones se rompieron 64 más, sobre todo en lo nuevo: 7 no las notaba nadie, y ahora sí | `test_cada_formula_da_lo_mismo_que_una_cuenta_aparte`, `test_lo_que_crece_da_lo_mismo_que_sumar_las_semanas_por_su_fecha` |
+| R7 | Se simuló que la fuente calla, que falta una semana, que no dice cuáles están completas, que un corte está mal escrito, que un departamento trae menos de 5 casos y que lo guardado nombra algo que ya no existe | «un corte mal escrito no pinta…», «sin la historia…», `test_si_la_fuente_calla_uno_propio_dice_que_no_hay_dato…` |
+| R8 | Informe en el PR. Para volver atrás: revertir el PR; lo guardado en el navegador se sigue leyendo. Para apagar solo el semáforo: dejar `CORTES` vacío | Sin prueba: es un informe |
+
+**Causa del error más grave de la ronda.** La primera cuenta decía que el dengue creció 21,9 % en dos semanas. La semana del 13 al 19 de diciembre todavía recibía
+casos (subió 39 % en cinco días), y contra semanas completas parecía frenar. Con semanas completas creció 39,0 %. La cuenta aparte no lo vio, porque sumaba las
+mismas semanas: comprobaba la aritmética y no la pregunta. Desde ahora la fuente dice qué semanas faltan (`incompletos`) y sin eso no hay crecimiento.
+
+**Una prueba que no probaba.** La primera corrida de reglas rotas dio 46 de 46, y era falso: a las copias les faltaban archivos y fallaban solas. Ahora la corrida exige
+primero que la copia sin romper pase.
+
+**Lo que hallaron las revisiones.** Las tres más graves: trece departamentos traían una semana más que el país, y su semana incompleta contaba como completa; una sola
+historia mal escrita dejaba en blanco todo el Tablero; y un número en rojo que alguien quitó de su vista no se nombraba en ninguna parte. Las tres tienen prueba. Se agregaron
+además la clave de la bandera, el motivo cuando no hay color y la comparación con la cifra como se lee.
+
+Dos revisores nuevos miraron después esos arreglos, sin veto. Lo más grave: en los cortes de agua, que se promedian por día, si a este año le faltaban cuatro días y al
+pasado no, el color podía pasar de ámbar a rojo o a verde. Ahora un día sin dato sale de los dos lados, y se dice cuántos quedan. Lo segundo: en una vista personal, el
+encabezado se apretaba y bajaba toda la pantalla unos 50 px. Se rompieron a propósito quince reglas de estos arreglos, y las pruebas notaron todas.
+
+**Qué debe traer una historia.** `serie: {desde, dias, valores, incompletos, haceUnAno?}`, en la fila de su indicador. `null` es «no se sabe». Sin `incompletos` no hay
+crecimiento. La primera semana es la del 11 de octubre, para poder comparar la primera de noviembre.
+
+## Decision red team
+
+**1. Fórmulas ya hechas y no una caja para escribirlas.** Alternativas: un lenguaje como DAX, o solo elegir de una lista.
+
+1. Alguien necesita combinar dos indicadores. Trade-off T360.
+2. La fórmula suma o promedia lo que no se puede. Fixed: solo se ofrecen las que valen con esa medida.
+3. El nombre dice otra cosa que la cuenta. Fixed: se arma solo; no se escribe.
+4. Un número propio se toma por oficial. Fixed: dice «Fórmula propia» y no lleva color.
+5. Un indicador de ríos aparece en salud. Fixed: «un indicador guardado en otro tema se salta…».
+
+**2. El crecimiento, solo con semanas completas.** Alternativas: contar la última (engaña) o estimar lo que falta, que es mejor y pide un modelo por fuente.
+
+1. Llega una o dos semanas tarde, según cuántas falten completar. Trade-off T362.
+2. De 2 a 8 casos es «+300 %». Fixed: contar o buscar dónde crece más pide un mínimo antes, y dice cuántos departamentos entran. El de un solo departamento elegido se da igual, con «de 2 a 8» al lado.
+3. Las diarreas suben cada verano. Fixed: se comparan con las mismas semanas del año pasado.
+4. Una serie sin la marca se toma por completa. Fixed: «la semana que todavía recibe casos no entra al crecimiento…».
+5. Falta la semana de un departamento y la suma parece bajar. Fixed: sin ella no hay suma.
+
+**3. Un color del equipo debajo de la cifra.** Alternativas: solo la flecha (no dice si es grave), o pintar el tema (se confundiría con un nivel oficial).
+
+1. Se toma por un aviso oficial. Fixed: lleva bandera, y su explicación dice de quién es el corte. Queda T361.
+2. Un corte fijo hace reaccionar al azar. Trade-off T363.
+3. No se distingue sin ver colores. Fixed: lleva la palabra, y pasa axe en claro y oscuro.
+4. El ámbar del país esconde departamentos en rojo. Fixed: «el ámbar del país dice cuántos departamentos están en rojo…».
+5. Un corte del país pinta de rojo a los departamentos chicos. Fixed: «un corte en casos o en camas es del país…». Se vio en pantalla con cortes de ejemplo: 23 departamentos en rojo por camas.
+
+**4. Los cortes en un archivo.** Alternativas: una pantalla para cambiarlos (pide permisos, historial y servidor) o repartidos en el código.
+
+1. Hace falta publicar para cambiar uno. Trade-off T364.
+2. Alguien lo escribe mal. Fixed: una prueba lo dice antes de publicar, y uno mal escrito no pinta.
+3. Se olvida que son una propuesta. Fixed: la pantalla lo dice mientras no estén acordados.
+4. Falta la historia que piden. Fixed: sin ella no hay color, en vez de verde.
+5. Los fallecidos no tienen color. Trade-off T365.
+
+## Trade-offs
+
+| N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
+|---|---|---|---|---|---|
+| T360 | 28 dic 2026 | Una fórmula usa un solo indicador, y su nombre se arma solo | No se puede dividir un indicador entre otro ni ponerle nombre | Mezclar fuentes de distinta fecha daría números que nadie publicó | Si piden una combinación concreta: se agrega como indicador |
+| T361 | 28 dic 2026 | La bandera usa las mismas palabras que los avisos oficiales: rojo, ámbar y verde | Quien solo mira el color puede confundirlos | Son las que pidió el propietario; la bandera y la explicación los separan | Después de probarlo con cinco personas |
+| T362 | 28 dic 2026 | El crecimiento deja fuera las semanas que todavía reciben casos | Llega una o dos semanas tarde | Contarlas escondía casi la mitad del alza. La cifra grande sí muestra la última, y dice que puede subir | Cuando haya una estimación de lo que falta, comprobada con semanas pasadas |
+| T363 | 28 dic 2026 | Cortes fijos y no límites estadísticos | Un cambio al azar cerca del corte cambia el color | Se leen sin saber estadística; piden nivel y crecimiento a la vez, y suman dos semanas para no seguir un solo dato | Con un año de historia por indicador |
+| T364 | 28 dic 2026 | Un corte se cambia en el código y se publica | No lo cambia cualquiera al momento | Queda quién, cuándo y por qué, y pasa las pruebas | Si se cambian más de una vez por semana |
+| T365 | 28 dic 2026 | Los fallecidos y otros acumulados no llevan color | Lo más grave sale sin bandera | Un acumulado nunca baja: se quedaría en rojo | Cuando se cuenten los nuevos por semana |
+| T366 | 28 dic 2026 | Hasta cuatro números por tema | Quien quiera más los ve al abrir el tema | Con más, la pantalla ya no cabe sin bajar | Si agregan una pantalla más grande |
+| T367 | 28 dic 2026 | En los diseños densos y en la sala, un número con bandera puede callar «Ya ocurre» | Hay que saber que sin rótulo es algo que ya pasó | Un pronóstico siempre lo dice. Con la bandera no cabían los dos | Con T361 |
+| T368 | 28 dic 2026 | Cuatro diseños alternativos (con departamentos, tira, columnas y tabla) piden bajar hasta 121 px en una portátil, y el de certeza hasta 80 | No se ven de una vez | El de siempre, con los datos del 28 de diciembre, pide 12 px o menos, y en el Modo sala 34 o menos; sin la bandera eran 14 y 29; los otros son para comparar | Si alguien se queda con uno |
+| T369 | 28 dic 2026 | No se mide qué diseño prefiere la gente | La comparación la decide cada persona, sin estadística | No se mide a nadie sin que el propietario lo decida | Si lo pide |

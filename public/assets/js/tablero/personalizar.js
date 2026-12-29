@@ -2,8 +2,12 @@
 // Cada cambio se ve al momento detrás de la ventana y se guarda solo; qué se puede quitar lo decide disposicion.js.
 import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
-import { conOculto, conOrden, conPliegue, conTodos, DE_SIEMPRE, enOrden, esDeSiempre, esMia, guarda, lee, movido, movidoEnRenglones, renglones, SE_PLIEGAN, SECCION, SECCIONES } from './preferencias.js';
+import { conDiseno, conFormula, conNumerosDe, conOculto, conOrden, conPliegue, conTodos, DE_SIEMPRE, enOrden, esMia, guarda, lee, movido, movidoEnRenglones, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
+import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
+import { CABEN, conNumeros, idsDe, numeroPor, opciones } from './elegidos.js';
+import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador } from './elegir.js';
+import { calcula, tituloDe } from './formulas.js';
 import { chip } from './piezas.js';
 import { pintor } from './redibujo.js';
 
@@ -51,15 +55,23 @@ function listas(v, pref, altos, ids) {
     ${v.bloques ? grupo('Bloques de «Frente interno»', 'Un bloque que quitó vuelve solo cuando sus datos vencen.', elementos('bloques', v.bloques, v.bloques.map((b) => b.id), pref, notaBloque)) : ''}`;
 }
 
-function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso }) {
+function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso, borrador }) {
+  const amanecio = pantalla === 'amanecio';
   return html`<header class="tb-dialogo-cab"><h2 id="personalizar-titulo" tabindex="-1">Personalizar «${NOMBRE[pantalla]}»</h2><button type="button" class="tb-btn" data-listo>Listo</button></header>
     <div class="tb-dialogo-cuerpo">
       <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen.</p>
       ${aviso ? html`<p class="tb-aviso">${aviso}</p>` : ''}
+      ${amanecio ? html`${grupoDiseno(pref)}${grupoNumeros(v.temas, { filas: v.filas, ahora: v.t, pref, borrador })}` : ''}
       ${grupo('Secciones', apilada ? 'De arriba abajo.' : 'De izquierda a derecha y de arriba abajo. Una sección plegada deja su ancho a las demás.', seccionesDe(pref, pantalla))}
-      ${pantalla === 'amanecio' ? listas(v, pref, altos, ids) : ''}
+      ${amanecio ? listas(v, pref, altos, ids) : ''}
     </div>
-    <footer class="tb-dialogo-pie"><button type="button" class="tb-btn" data-deshacer ${JSON.stringify(pref) === JSON.stringify(antes) ? html`aria-disabled="true"` : ''}>Deshacer estos cambios</button><button type="button" class="tb-btn" data-siempre ${esDeSiempre(pref) && !aviso ? html`aria-disabled="true"` : ''}>Volver a la vista original</button></footer>`;
+    <footer class="tb-dialogo-pie"><button type="button" class="tb-btn" data-deshacer ${JSON.stringify(pref) === JSON.stringify(antes) ? html`aria-disabled="true"` : ''}>Deshacer estos cambios</button><button type="button" class="tb-btn" data-siempre ${seVeDeSiempre(pref) && !aviso ? html`aria-disabled="true"` : ''}>Volver a la vista original</button></footer>`;
+}
+
+/** Qué diseño y cuántos temas con números propios lleva la vista de «Cómo amaneció». */
+function suyos({ diseno, numeros }) {
+  const n = Object.keys(numeros).length;
+  return [diseno !== DE_BASE && `diseño «${disenoDe(diseno).nombre}»`, n && `números propios en ${n} ${n === 1 ? 'tema' : 'temas'}`].filter(Boolean);
 }
 
 // --- El estado de la vista ------------------------------------------------------------------------------------------
@@ -72,6 +84,7 @@ function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso }) {
 export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis }) {
   let { valor: pref, aviso } = lee(almacen);
   let altos = new Map(), entera = null, fuera = { temas: [], bloques: [] }, antes = pref, espera = null, desde = null, porDecir = '';
+  let prueba = null, borrador = null; // el diseño que se está comparando y la fórmula a medio armar: ninguno se guarda
   let llegada = null, vieja; // la hora del último dato, y la del que había cuando otra pestaña cambió la vista
   const cuerpo = pintor(dialogo.querySelector('.tb-pinta')), voz = dialogo.querySelector('[role=status]');
 
@@ -79,9 +92,10 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (!dialogo.open) return;
     const cual = PANTALLA[pantalla()];
     if (!entera || !cual) { dialogo.close(); return; }
-    cuerpo.pinta(ventana({ v: entera, pref, altos, ids, pantalla: cual, apilada: apilada(), antes, aviso }).toString());
+    cuerpo.pinta(ventana({ v: entera, pref, altos, ids, pantalla: cual, apilada: apilada(), antes, aviso, borrador }).toString());
     // La casilla que alguien tocó ya no mira su atributo: sin esto, «Deshacer» no la devuelve.
     for (const x of dialogo.querySelectorAll('input')) x.checked = x.hasAttribute('checked');
+    for (const x of dialogo.querySelectorAll('select')) x.value = x.querySelector('[selected]')?.value ?? '';
   }
 
   /** Todo cambio parte de lo guardado: otra pestaña pudo cambiarlo y su aviso venir en camino. Si lo cambió, el dato de aquí es viejo. */
@@ -93,13 +107,14 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   }
 
   /** ``como``: de la vista de ahora a la nueva. */
-  function cambia(como) {
+  function cambia(como, dicho = '') {
     const era = aviso;
     relee();
     pref = como(pref);
     aviso = guarda(almacen, pref);
     redibuja();
-    if (aviso && aviso !== era) { porDecir = aviso; dice(''); }
+    if (aviso && aviso !== era) porDecir = aviso;
+    if (dicho || porDecir) dice(dicho);
   }
 
   /** Dice un cambio cuando la persona deja de tocar: solo el último, para no leer cinco lugares seguidos. Si además no se pudo
@@ -142,6 +157,72 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (porque) dice(`${nombreDe(lista, id)} se ve igual: ${porque}.`); // la casilla quedó vacía y el tema sigue ahí
   }
 
+  // --- Los números y las fórmulas ---
+
+  const temaDe = (id) => entera.temas.find((t) => t.id === id);
+  const deSiempre = (id) => temaDe(id).numeros.map((x) => x.id);
+  const puestos = (id, p = pref) => idsDe(temaDe(id), opciones(temaDe(id), entera.filas, p.formulas), p.numeros[id]).ids;
+
+  /** Pone un número en un lugar del tema; vacío, lo quita. */
+  function eligeNumero({ dataset, value }) {
+    const [tema, k] = dataset.numero.split(':');
+    cambia((p) => { const ids = puestos(tema, p); ids.splice(Number(k), 1, ...(value ? [value] : [])); return conNumerosDe(p, tema, ids, deSiempre(tema)); });
+    dice(`${temaDe(tema).titulo}: ${puestos(tema).length} ${puestos(tema).length === 1 ? 'número' : 'números'}.`);
+  }
+  function campo({ dataset, value }) {
+    borrador = dataset.campo === 'nivel' ? conCampo(borrador, 'limite', value) : conCampo(borrador, dataset.campo, value);
+    alArmar();
+  }
+  /** El resultado se dice cuando la persona deja de tocar: cambia en la ventana, lejos de donde está el teclado. */
+  function alArmar() {
+    pinta();
+    const f = deBorrador(borrador), x = f && calcula(f, entera.filas);
+    dice(x ? `Resultado: ${x.grande} ${x.que}.` : 'Todavía falta algo para calcularlo.');
+  }
+  function arma(tema) {
+    borrador = borrador?.tema === tema ? null : nuevoBorrador(tema);
+    pinta();
+    if (borrador) dialogo.querySelector('[data-campo]').focus();
+  }
+  /** La fórmula armada se guarda y se pone en su tema: en el primer lugar libre o, si no hay, en el último. */
+  function agrega(tema) {
+    const f = deBorrador(borrador);
+    if (!f) return;
+    let id = '';
+    cambia((p) => {
+      const con = conFormula(p, f);
+      ({ id } = con);
+      return id ? conNumerosDe(con.pref, tema, [...puestos(tema, p).slice(0, CABEN - 1), id], deSiempre(tema)) : p;
+    });
+    if (!id) { dice(`Ya armó ${pref.formulas.length} indicadores: borre uno para agregar otro.`); return; }
+    borrador = null;
+    pinta();
+    dialogo.querySelector(`[data-arma="${tema}"]`).focus();
+    dice(`Agregado a ${temaDe(tema).titulo}: ${tituloDe(f)}.`);
+  }
+  function borra(id) {
+    const { medida, ...f } = pref.formulas.find((x) => x.id === id);
+    cambia((p) => sinFormula(p, id));
+    dialogo.querySelector('h2').focus();
+    dice(`Borrado: ${tituloDe({ medida, ...f })}. Su lugar quedó libre. Con «Deshacer estos cambios» vuelve, mientras no cierre esta ventana.`);
+  }
+
+  /** Comparar cambia lo que se ve y nada más: se guarda solo al decir «Quedarme con este». */
+  function compara(id) {
+    prueba = id;
+    redibuja();
+  }
+  const alBoton = () => { redibuja(); conFoco(); };
+
+  /** Qué hace cada control de la ventana al cambiar, por su atributo. */
+  const AL_CAMBIAR = {
+    casilla,
+    numero: eligeNumero,
+    campo,
+    diseno: ({ dataset }) => cambia((p) => conDiseno(p, dataset.diseno), `Diseño: ${disenoDe(dataset.diseno).nombre}.`),
+    donde: ({ dataset, checked }) => { borrador = conLugar(borrador, dataset.donde, checked); alArmar(); },
+  };
+
   /** El botón que la persona acaba de usar ya no está: el teclado sigue desde «Personalizar» y no desde el principio. */
   function conFoco() {
     const doc = dialogo.ownerDocument;
@@ -173,6 +254,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
 
   function abre() {
     antes = pref;
+    borrador = null;
     voz.textContent = '';
     dialogo.showModal();
     pinta();
@@ -180,8 +262,15 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   }
 
   dialogo.addEventListener('close', () => { if (!dialogo.open) { cuerpo.borra(); conFoco(); } }); // nombra temas y bloques con su nivel: cerrada no queda nada
-  dialogo.addEventListener('change', (ev) => { if (ev.target.dataset.casilla) casilla(ev.target); });
+  dialogo.addEventListener('change', (ev) => { const [que] = Object.keys(ev.target.dataset); AL_CAMBIAR[que]?.(ev.target); });
+  dialogo.addEventListener('input', (ev) => { if (ev.target.dataset.campo === 'limite') campo(ev.target); }); // el resultado sigue lo que se escribe
   ventanaDe.addEventListener('storage', (ev) => { if (esMia(ev)) { ({ valor: pref, aviso } = lee(almacen)); vieja = llegada; redibuja(); } }); // lo cambió otra pestaña
+
+  /** Qué tienen de propio las secciones de una pantalla. */
+  function deSecciones(cual) {
+    const n = cual === 'amanecio' ? fuera.temas.length + fuera.bloques.length : 0, p = pref.plegadas.filter((id) => SECCIONES[cual]?.includes(id) && !DE_SIEMPRE.plegadas.includes(id)).length;
+    return [p && `${p}\u00a0${p === 1 ? 'plegada' : 'plegadas'}`, n && `${n}\u00a0${n === 1 ? 'quitado' : 'quitados'}`, (DE_CADA[cual] || []).some((l) => pref.orden[l]?.length) && 'orden propio'].filter(Boolean);
+  }
 
   return {
     /** Cada dibujo, también en la sala: qué estuvo en alerta y qué dejó de estarlo. En la sala nadie ve esta vista, pero lo que pasa
@@ -198,22 +287,47 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       // Solo los nombres: lo de adentro no puede quedar en la memoria de la página después de salir.
       fuera = Object.fromEntries(Object.entries(suya.quitado).map(([lista, x]) => [lista, x.fuera.map((y) => y.id)]));
       pinta();
-      return suya;
+      const diseno = disenoDe(prueba || pref.diseno), { disposicion } = suya;
+      return {
+        ...suya, temas: conNumeros(suya.temas, v.filas, pref), diseno, compara: prueba, desglose: diseno.desglose ? v.filas : null,
+        disposicion: { ...disposicion, amanecio: renglonesDe(diseno, disposicion.amanecio) },
+      };
     },
     /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. */
     marca() {
-      const cual = PANTALLA[pantalla()], n = cual === 'amanecio' ? fuera.temas.length + fuera.bloques.length : 0, p = pref.plegadas.filter((id) => SECCIONES[cual]?.includes(id) && !DE_SIEMPRE.plegadas.includes(id)).length;
-      const que = [p && `${p}\u00a0${p === 1 ? 'plegada' : 'plegadas'}`, n && `${n}\u00a0${n === 1 ? 'quitado' : 'quitados'}`, (DE_CADA[cual] || []).some((l) => pref.orden[l]?.length) && 'orden propio'].filter(Boolean).join(', ');
-      return que ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que}</button>` : '';
+      const cual = PANTALLA[pantalla()], que = cual === 'amanecio' ? [...suyos(pref), ...deSecciones(cual)] : deSecciones(cual);
+      return que.length ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que.join(', ')}</button>` : '';
     },
     boton: () => (PANTALLA[pantalla()] ? html`<button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button>` : ''),
     avisos: () => (aviso ? [aviso] : []),
-    cierra() { entera = null; pinta(); },
+    /** Qué quiere decir el número elegido ``id``, para la explicación que sale al tocarlo; null si ya no está. */
+    explica(id) {
+      const x = entera && numeroPor(id, entera.filas, pref.formulas);
+      return x ? explicaElegido(x, entera.t) : null;
+    },
+    /** El número elegido o armado por la persona con ese id, calculado con ``filas``; null si es uno de los de siempre. */
+    numero: (id, filas) => numeroPor(id, filas, pref.formulas),
+    /** Un tema para su ventana: primero los números de la persona y después los que no se ven en la tarjeta. */
+    conSuyos: (t, filas) => conNumeros([t], filas, pref)[0],
+    cierra() { entera = null; prueba = null; pinta(); },
     acciones: {
       personalizar: abre,
       listo: () => dialogo.close(),
-      deshacer: () => cambia(() => antes),
-      siempre: () => cambia(() => DE_SIEMPRE),
+      deshacer: () => cambia(() => antes, 'Deshecho: la vista volvió a como estaba al abrir esta ventana.'),
+      siempre: () => cambia(original, 'Volvió la vista original.'),
+      arma,
+      agrega,
+      borra,
+      desglose: () => { const id = pref.diseno === 'desglose' ? DE_BASE : 'desglose'; cambia((p) => conDiseno(p, id)); },
+      compara() {
+        dialogo.close(); compara(pref.diseno);
+        const doc = dialogo.ownerDocument;
+        doc.querySelector('[data-prueba="1"]')?.focus({ preventScroll: true });
+        doc.querySelector('.tb-cab')?.scrollIntoView?.({ block: 'start' }); // la barra sigue a la vista; lo que cambia está arriba
+      },
+      prueba: (paso) => compara(vecino(prueba, Number(paso))),
+      quedase: () => { const id = prueba; prueba = null; cambia((p) => conDiseno(p, id)); conFoco(); },
+      vuelve: () => { prueba = null; alBoton(); },
       pliega: (id) => { const plegada = !pref.plegadas.includes(id); cambia((p) => conPliegue(p, id, plegada)); },
       muestra,
       mueve,

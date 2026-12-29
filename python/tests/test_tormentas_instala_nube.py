@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -352,6 +353,11 @@ def test_la_clave_no_se_ve_mientras_se_pega(nube):
     visto = b""
     while "no se va a ver".encode() not in visto:
         visto += os.read(arriba, 4096)
+    # El bash de macOS (3.2) escribe el aviso antes de apagar la repetición: nadie pega tan rápido, pero esta prueba sí.
+    limite = time.monotonic() + 10
+    while termios.tcgetattr(arriba)[3] & termios.ECHO:
+        assert time.monotonic() < limite, "pidió la clave y la terminal sigue repitiendo lo que se escribe"
+        time.sleep(0.01)
     os.write(arriba, CLAVE.encode() + b"\n")
     with contextlib.suppress(OSError):  # Linux avisa así que la terminal se cerró
         while parte := os.read(arriba, 4096):

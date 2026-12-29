@@ -1,6 +1,10 @@
 // Lo que cada persona elige ver y en qué orden. Solo presentación: nunca los datos, los permisos ni las reglas de gravedad.
-// Se guarda en este navegador: identificadores de secciones y temas, y un peso de 0 a 2 de lo que se quitó. Nunca una cifra, un
-// nombre ni un lugar (docs/tablero/preferencias.md).
+// Se guarda en este navegador: identificadores de secciones, temas, diseño e indicadores, un peso de 0 a 2 de lo que se quitó, y de cada
+// fórmula, su límite y los departamentos que elige. Nunca un dato, un resultado ni un nombre (docs/tablero/preferencias.md).
+import { DE_BASE, disenoDe } from './disenos.js';
+import { CUANTAS, revisaFormula } from './formulas.js';
+import { TEMAS } from './temas.js';
+
 const CLAVE = 'enso-tablero-preferencias-v1';
 
 export const NO_GUARDA = 'Este navegador no deja guardar su vista: los cambios duran hasta que cierre o recargue la página.';
@@ -16,7 +20,8 @@ export const SE_PLIEGAN = ['mapa', 'adentro', 'zonas', 'medidas'];
 const CON_ORDEN = ['amanecio', 'viene', 'tarjetas', 'bloques', 'temas'];
 const SE_OCULTAN = ['tarjetas', 'bloques', 'temas'];
 /** ``ocultos``: qué quitó la persona y cuánto pesaba al quitarlo (``gravedad``, en disposicion.js): si empeora, vuelve. */
-export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {} });
+/** ``numeros``: los elegidos de cada tema, solo si no son los de siempre. ``formulas``: las que armó, se vean o no. */
+export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: DE_BASE, numeros: {}, formulas: [] });
 
 // --- El orden ------------------------------------------------------------------------------------------------------
 
@@ -70,7 +75,29 @@ export function conOculto(pref, lista, id, peso) {
 }
 export const conTodos = (pref, lista) => ({ ...pref, ocultos: { ...pref.ocultos, [lista]: {} } });
 
-export const esDeSiempre = (pref) => pref.plegadas.join() === DE_SIEMPRE.plegadas.join() && Object.values(pref.orden).every((l) => !l.length) && Object.values(pref.ocultos).every((o) => !Object.keys(o).length);
+export const conDiseno = (pref, id) => ({ ...pref, diseno: disenoDe(id).id });
+/** Los números de un tema; si son los de siempre, no se guardan: así uno nuevo se ve cuando llegue. */
+export function conNumerosDe(pref, tema, ids, original) {
+  const { [tema]: _, ...demas } = pref.numeros;
+  return { ...pref, numeros: !ids.length || ids.join() === original.join() ? demas : { ...demas, [tema]: ids } };
+}
+/** Una fórmula nueva, con el primer id libre. Devuelve también ese id; '' si no se entiende o ya hay muchas. */
+export function conFormula(pref, x) {
+  const usados = pref.formulas.map((f) => f.id), n = Array.from({ length: CUANTAS + 1 }, (_, k) => k + 1).find((k) => !usados.includes(`f${k}`)), f = revisaFormula({ ...x, id: `f${n}` });
+  return f && pref.formulas.length < CUANTAS ? { pref: { ...pref, formulas: [...pref.formulas, f] }, id: f.id } : { pref, id: '' };
+}
+/** La fórmula se va de la lista y del tema que la mostraba. */
+export function sinFormula(pref, id) {
+  const numeros = Object.entries(pref.numeros).map(([t, ids]) => [t, ids.filter((x) => x !== id)]).filter(([, ids]) => ids.length);
+  return { ...pref, numeros: Object.fromEntries(numeros), formulas: pref.formulas.filter((f) => f.id !== id) };
+}
+
+/** ¿Se ve como siempre? Sus fórmulas guardadas no cambian lo que se ve. */
+export const seVeDeSiempre = (pref) => pref.diseno === DE_BASE && !Object.keys(pref.numeros).length && pref.plegadas.join() === DE_SIEMPRE.plegadas.join() && Object.values(pref.orden).every((l) => !l.length) && Object.values(pref.ocultos).every((o) => !Object.keys(o).length);
+
+export const esDeSiempre = (pref) => seVeDeSiempre(pref) && !pref.formulas.length;
+/** «Volver a la vista original» no borra las fórmulas: armarlas costó, y sin elegirlas no se ven. */
+export const original = (pref) => ({ ...DE_SIEMPRE, formulas: pref.formulas });
 
 // --- Guardar y leer ------------------------------------------------------------------------------------------------
 
@@ -86,10 +113,18 @@ function deHoy({ temas: _, ...queda }) {
   return queda.amanecio ? { ...queda, amanecio: queda.amanecio.map((id) => (id === 'nocuadra' ? 'mapa' : id)) } : queda;
 }
 
+/** Lo que se agregó después: una vista guardada antes no lo trae. Una fórmula que ya no se entiende se salta y no se lleva la vista entera. */
+function agregado({ diseno, numeros = {}, formulas = [] }) {
+  if (!esObjeto(numeros) || !Object.entries(numeros).every(([t, ids]) => esId(t) && esLista(ids)) || !Array.isArray(formulas)) return null;
+  const son = formulas.map(revisaFormula).filter(Boolean);
+  return { diseno: disenoDe(diseno).id, numeros: Object.fromEntries(Object.entries(numeros).filter(([t]) => TEMAS.some((x) => x.id === t))), formulas: son.filter((f, k) => son.findIndex((g) => g.id === f.id) === k).slice(0, CUANTAS) };
+}
+
 /** Lo guardado, ya revisado, o null si no se entiende. Se guarda lo oculto y no lo visible: así un tema nuevo se ve. */
 export function revisa(x) {
   if (x?.v !== 1 || !esLista(x.plegadas) || !cada(x.orden, CON_ORDEN, esLista) || !cada(x.ocultos, SE_OCULTAN, sonPesos)) return null;
-  return { v: 1, orden: deHoy(x.orden), plegadas: x.plegadas.filter((id) => SE_PLIEGAN.includes(id)), ocultos: deHoy(x.ocultos) };
+  const mas = agregado(x);
+  return mas && { v: 1, orden: deHoy(x.orden), plegadas: x.plegadas.filter((id) => SE_PLIEGAN.includes(id)), ocultos: deHoy(x.ocultos), ...mas };
 }
 
 /** ``almacen`` es una función: con las cookies bloqueadas, hasta nombrar ``localStorage`` da error. */

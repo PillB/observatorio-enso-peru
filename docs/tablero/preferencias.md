@@ -10,6 +10,9 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | Las dos pantallas | Plegar una sección a un lado: «Mapa», «Frente interno», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
 | «Cómo amaneció» | Ordenar y quitar temas de «Frente externo» y bloques de «Frente interno» | «Personalizar» |
+| «Cómo amaneció» | Cambiar entre seis diseños, y compararlos sobre la pantalla con los datos del día | «Personalizar», «Diseño» |
+| «Cómo amaneció» | Elegir hasta cuatro números por tema, solo de los de ese tema | «Personalizar», «Indicadores» |
+| «Cómo amaneció» | Armar un número con una de dieciséis fórmulas | «Crear uno con una fórmula», bajo cada tema |
 
 **Desde el rediseño del 28 de diciembre** ([ronda](../rondas/2026-12-28-tablero-cinco-temas.md)) «Frente externo» son cinco temas y el mapa ocupa el
 lugar de «No cuadra». Una vista guardada antes se sigue leyendo: el lugar que alguien le dio a «No cuadra» pasa al mapa, y el orden de las
@@ -30,6 +33,63 @@ se lee cada día qué está fuera, con su cifra de hoy, y «Mostrar todo». La c
 **Lo que no cambia nunca.** El titular, las comparaciones, los detalles, la hoja impresa y el Modo sala salen de la vista
 completa. Ningún dato se pide, se borra ni se envía.
 
+## Los números de cada tema
+
+Pedido del propietario del 28 de diciembre: poder cambiar de diseño, elegir los indicadores y armar los propios con fórmulas simples, como en Excel
+y Power BI, cada uno solo en su tema. La [ronda](../rondas/2026-12-28-indicadores-propios-del-tablero.md) dice qué se probó.
+
+**Una lista de medidas y dieciséis fórmulas.** `medidas.js` tiene una línea por dato: de qué tema es, qué cuenta y en qué lugares llega. Cada fórmula
+usa una sola medida, y así no puede mezclar temas, fuentes ni unidades.
+
+| Fórmula | En Excel | Con qué datos se ofrece |
+|---|---|---|
+| Cuántos lugares cumplen algo | `CONTAR.SI` | Todo lo que llega por lugar |
+| Qué porcentaje de los lugares cumple algo | `CONTAR.SI ÷ CONTAR` | Lo mismo, salvo las listas que solo traen los lugares con aviso |
+| Total de los departamentos que elija | `SUMAR.SI` | Conteos por departamento |
+| Qué porcentaje es del total | `A ÷ B` | Los que traen su total de la misma fuente |
+| Por cada 100 000 habitantes; dónde hay más por habitante | `A ÷ B`; `MAX` | Enfermedades, con la población que usa esa fuente |
+| Cuánto creció en 1, 2 o 4 semanas; en cuántos departamentos creció tanto; dónde crece más | `(AHORA − ANTES) ÷ ANTES`; `CONTAR.SI`; `MAX` | Los que traen su historia por semana |
+| Cambio contra el año pasado | `SAMEPERIODLASTYEAR` (Power BI) | Lo que sube y baja con la estación, si la fuente trae el año anterior |
+| Acumulado desde el 1 de noviembre | `SUMAR.SI` | Casos por semana |
+| Lo más alto, y dónde | `MAX` | Todo menos los colores |
+| Lo más bajo, y dónde; el lugar del medio | `MIN`; `MEDIANA` | Porcentajes y tasas |
+| Promedio por lugar | `PROMEDIO` | Conteos |
+| Cambio desde ayer | `HOY − AYER` | Conteos que cambian cada día |
+
+**Lo que una fórmula no puede hacer.**
+
+- Dar por suyo un total que no publicó la fuente: el del país se lee, nunca se suma aquí.
+- Sumar o promediar porcentajes de lugares de distinto tamaño. De ellos se da la mediana.
+- Convertir lo que falta en cero: dice «al menos: faltan 2 departamentos» o «con dato en 23 de 25».
+- Adivinar donde la fuente calla el número por ser menos de 5 personas. El resultado se da solo si sería el mismo con 0 y con 4.
+- Dividir o comparar con ayer los fallecidos de los reportes del COEN: son un mínimo, y suben también porque se leen más reportes.
+- Contar en el crecimiento una semana que todavía recibe casos. Se dice hasta qué día llega la cuenta; si la fuente no dice cuáles están completas, no hay crecimiento.
+- Llevar color. Los cortes del equipo son de cada indicador, y no de lo que alguien calculó con él; el número dice «Fórmula propia» y, al tocarlo, su cuenta, su fuente, su fecha y que no es un aviso oficial.
+- Esconder una alerta: el nivel del tema sale de todos sus datos, y lo que está en naranja o rojo se nombra debajo aunque nadie lo haya elegido.
+
+**Para agregar un indicador** se pone una línea en `MEDIDAS`. `test_tablero_formulas.py` lo prueba solo, con todas las fórmulas que admite y contra otra
+cuenta escrita aparte.
+
+## El semáforo del equipo
+
+Debajo de un número grande va una bandera con su color escrito: Rojo, Ámbar o Verde. La clave, arriba de los temas, dice «Propuesta del equipo, no aviso oficial», y la bandera va
+en contorno para no parecerse al nivel oficial de un tema, que va relleno. No es un aviso oficial: no cambia el nivel del tema ni entra en la
+franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué corte pasó, de quién es ese corte y en qué departamentos está peor.
+
+**Para cambiar un corte** se cambia `cortes-gravedad.js`, y nada más. Ahí está el formato. Hoy son una propuesta, y la pantalla lo dice; al acordarlos se pone
+`estado: 'acordado'`. El cambio se ve cuando se publica el sitio.
+
+- Sin color no es verde. No hay color si el dato es viejo, si falta algo que podría dar rojo, o si el indicador no tiene corte.
+- Verde quiere decir «no llega a ninguno de los cortes», y no «sin peligro».
+- El corte se compara con la cifra como se lee, con un decimal: si dice 25 % y el corte es 25 %, lo pasa.
+- Una historia que terminó más de 28 días antes que el dato no da color ni crecimiento, y se dice hasta dónde llegó. La de un departamento se corta donde termina la del país.
+- Un número sin bandera dice por qué al tocarlo: le falta un dato para comparar, o el equipo no tiene corte para él. «Sin color» sale en la tarjeta solo si hay departamentos en rojo o en ámbar.
+- De una cifra que todavía puede subir, o que es un mínimo, se sabe que ya pasó un corte y nunca que no llegará: puede dar rojo o ámbar, y no verde.
+- Un corte en casos o en camas es del país. En un departamento solo vale una tasa, un porcentaje o un cambio.
+- Si el país no está en rojo y hay departamentos que sí, el número lo dice: «⚑ 8 dep. en rojo». Si alguien quitó un número que está en rojo, se nombra debajo del tema.
+- «Mejora» junto al color: pasó su corte de mejora, que en los casos es bajar y en las camas libres es subir. No cambia el color, y no sale si el ámbar viene de un cambio para mal.
+- En lo que se promedia por día, un día sin dato sale de los dos lados de la comparación, y se dice: «con dato en 10 de 14 días». Con menos de 7 de cada 10 no hay color.
+
 ## Cómo está hecho
 
 | Archivo | Qué decide |
@@ -38,9 +98,15 @@ completa. Ningún dato se pide, se borra ni se envía.
 | `disposicion.js` | Qué no se puede quitar, qué vuelve, y en qué orden queda |
 | `paneles.js` | Los paneles, las tiras y la línea de lo quitado |
 | `personalizar.js` | La ventana y el estado de la vista durante la visita |
+| `medidas.js`, `formulas.js` | Qué se puede medir en cada tema; las cuentas y qué dicen cuando falta algo |
+| `elegidos.js`, `elegir.js` | Qué números se ven en cada tema; las partes de la ventana donde se eligen y se arman |
+| `serie.js` | Lo que se saca de la historia: crecimiento, año pasado y acumulado, con semanas completas |
+| `cortes-gravedad.js` | Los cortes del semáforo: solo datos |
+| `gravedad.js`, `semaforo.js` | El color de un indicador en un lugar; qué indicador es cada número y en qué departamentos está peor |
+| `disenos.js` | Los seis diseños |
 
-En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2; nunca una cifra, un nombre ni un lugar:
-`{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}}}`.
+En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2. De cada fórmula, además, su límite y los códigos de los departamentos elegidos. Nunca un dato, un resultado ni un nombre:
+`{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}},"diseno":"temas","numeros":{"servicios":["vias","f1"]},"formulas":[{"id":"f1","formula":"contar","medida":"agua-cortes","donde":[],"op":"min","limite":1}]}`.
 El peso junto a cada tema quitado es el de ese día (2 en amarillo o más, 1 sin dato, 0 lo demás): con eso se sabe si
 empeoró. Si después se calma con el tablero abierto, baja a 0, para que el próximo amarillo cuente como nuevo (T171); solo cuenta un dato que llegó después del último cambio hecho en otra pestaña. Se guarda lo quitado y no lo visible, para que un tema nuevo se vea. Lo que no se entiende no se usa: se muestra la
 vista original y se dice.
@@ -123,7 +189,7 @@ paso) o en la dirección de la página (se copia sin querer al compartirla). Ele
    el tablero anota solo, `test_cuando_un_dato_se_calma_no_se_pisa_lo_que_cambio_otra_pestana`. Una que quedó atrás no deshace con
    su dato viejo lo que se quitó en otra: «una pestaña que quedó atrás, con un verde de hace horas…».
 5. Alguien escribe ahí código o basura. Fixed: solo pasan identificadores cortos, «lo guardado no se entiende…».
-6. Al salir queda algo interno. Fixed: lo guardado no lleva cifras, nombres ni lugares, la ventana se vacía al cerrarla,
+6. Al salir queda algo interno. Fixed: lo guardado no lleva datos ni nombres, y ninguna fórmula usa datos de «Frente interno»; la ventana se vacía al cerrarla,
    `test_al_terminar_la_sesion_la_ventana_no_deja_nada_de_adentro`, y en la memoria no queda nada, «al salir no queda en la memoria…».
 
 **5. Con qué se ordena.** Alternativas: arrastrar (no sirve con teclado ni con un dedo que tiembla, y pide una biblioteca) o

@@ -11,16 +11,15 @@ import { lugaresDeVia } from './vias.js';
 const vivo = (i) => i.estado === 'vigente';
 const alta = (i) => vivo(i) && i.rango >= 2;
 const CODIGO = new Map(Object.entries(DEP_NAMES).map(([codigo, nombre]) => [nombre, codigo]));
-/** Una estación no trae el código de su departamento: lo dice entre paréntesis, «Tambogrande (Piura)». */
-const deptoDe = ({ nivel, codigo, nombre }) => (nivel === 'estacion' ? CODIGO.get(/\(([^()]+)\)$/.exec(nombre)?.[1]) || '' : codigo.slice(0, 2));
+/** Una estación o un embalse no trae el código de su departamento: lo dice entre paréntesis, «Tambogrande (Piura)». */
+const deptoDe = ({ nivel, codigo, nombre }) => (['estacion', 'punto'].includes(nivel) ? CODIGO.get(/\(([^()]+)\)$/.exec(nombre)?.[1]) || '' : codigo.slice(0, 2));
 const sinParentesis = (nombre) => nombre.replace(/ \([^()]*\)$/, '');
 
 /** Un hecho suelto con su lugar, hasta donde la fuente lo diga. */
-const suelto = (i) => ({ codigo: i.ambito.codigo, depto: deptoDe(i.ambito), provincia: ['provincia', 'distrito'].includes(i.ambito.nivel) ? PROVINCIA[i.ambito.codigo.slice(0, 4)] || '' : '',
+export const suelto = (i) => ({ codigo: i.ambito.codigo, depto: deptoDe(i.ambito), provincia: ['provincia', 'distrito'].includes(i.ambito.nivel) ? PROVINCIA[i.ambito.codigo.slice(0, 4)] || '' : '',
   lugar: i.ambito.nivel === 'departamento' ? '' : i.ambito.nivel === 'provincia' ? '' : sinParentesis(i.ambito.nombre), que: i.nombre, nivel: i.nivel?.texto || '', rango: i.rango, valor: 1, hora: i.datosHasta, enlace: i.enlace, quien: i.institucion });
 const sueltos = (lista, sirve) => lista.filter(sirve).map(suelto).sort((a, b) => (b.rango ?? 0) - (a.rango ?? 0) || String(b.hora).localeCompare(String(a.hora)) || a.codigo.localeCompare(b.codigo));
 
-/** Con menos de 5 personas el Tablero no da el número, aunque la fuente lo tenga. Eso no es cero ni es «sin dato»: se dice tal cual. */
 const cuantos = (i) => (i.valor === null ? sonPocos(i) && 'menos de 5' : fmtNumber(i.valor));
 /** El conteo de un departamento, escrito. Un lugar de la lista nunca vale cero: cero aquí es «menos de 5, sin número». */
 export const enCuenta = (v) => (v ? fmtNumber(v) : '<5');
@@ -85,33 +84,39 @@ const DE = {
   'camas-dengue': { capa: 'uviclin', lee: hospitales, nota: `Un pin por hospital con 5 o más camas ocupadas por dengue: los de menos no traen el número. ${SIN_ESSALUD}` },
   medicinas: { capa: 'medicinas', lee: (l) => sueltos(l, (i) => i.familia === 'medicina-falta' && vivo(i)), nota: 'La Contraloría visita pocos establecimientos: donde no hay nota, no se sabe.' },
 };
-export const capaDe = (id) => DE[id]?.capa || null;
+export const capaDe = ({ id, donde }) => (donde || DE[id])?.capa || null;
 
-/** {lugares, nota, vacio, porValor}: todo lo que cuenta ese número. ``porValor``: cada lugar trae una cantidad, y no es un hecho suelto. */
-export function dondeDe(id, filas) {
+/** {lugares, nota, vacio, porValor}: todo lo que cuenta ese número. ``porValor``: cada lugar trae una cantidad, y no es un hecho suelto. Uno
+ * que eligió la persona trae los suyos (formulas.js). */
+export function dondeDe({ id, donde }, filas) {
+  if (donde) return donde;
   const { lee, nota = '', vacio = 'No hay ninguno en lo que se leyó.' } = DE[id] || { lee: () => [], vacio: 'Esta página todavía no sabe dónde.' };
   const lista = filas.flatMap((f) => f.lista), lugares = lee(lista);
   return { lugares, nota: typeof nota === 'function' ? nota(lista) : nota, vacio, porValor: lugares.some((x) => x.valor !== 1) };
 }
 
-/** Los departamentos de una lista, del que más tiene al que menos: [{codigo, nombre, valor}]. */
+/** Cómo se llama lo que se ve en el mapa y en su lista: de «cuánto creció» se ven los casos de cada lugar, y no cuánto creció ahí. */
+export const loDelMapa = (x) => x.donde?.que || x.que;
+/** Los departamentos de una lista, del que más tiene al que menos: [{codigo, nombre, valor, dice}]. ``dice``: la cifra escrita; un porcentaje o
+ * una tasa trae la suya, porque ahí el valor solo cuenta lugares. */
 export function porDepartamento(lugares) {
   const m = new Map();
-  for (const x of lugares) m.set(x.depto, (m.get(x.depto) || 0) + x.valor);
-  return [...m].map(([codigo, valor]) => ({ codigo, nombre: DEP_NAMES[codigo] || 'Sin precisar', valor })).sort((a, b) => b.valor - a.valor || a.nombre.localeCompare(b.nombre, 'es'));
+  for (const x of lugares) m.set(x.depto, { valor: (m.get(x.depto)?.valor || 0) + x.valor, dice: m.has(x.depto) ? '' : x.dice });
+  return [...m].map(([codigo, { valor, dice }]) => ({ codigo, nombre: DEP_NAMES[codigo] || 'Sin precisar', valor, dice: dice || enCuenta(valor) })).sort((a, b) => b.valor - a.valor || a.nombre.localeCompare(b.nombre, 'es'));
 }
 
 /** Lo que va debajo de un número en la versión con departamentos: {hay, que, lugares}. ``hay`` es falso si nadie lo publica por lugar. Un
- * número que ya cuenta departamentos no se reparte entre ellos. */
+ * número que ya cuenta departamentos no se reparte entre ellos, y una fórmula que no cuenta ni suma, tampoco: ``callado``. */
 export function desglosa(numero, filas) {
-  const hay = Boolean(capaDe(numero.id)) && !/^departamentos/.test(numero.que);
-  return { hay, que: DE[numero.id]?.prefijo || '', lugares: hay ? porDepartamento(dondeDe(numero.id, filas).lugares) : [] };
+  if (numero.donde && !numero.donde.reparte) return { hay: false, que: '', lugares: [], callado: true };
+  const hay = Boolean(numero.donde || capaDe(numero)) && !/^departamentos/.test(numero.que);
+  return { hay, que: DE[numero.id]?.prefijo || '', lugares: hay ? porDepartamento(dondeDe(numero, filas).lugares) : [] };
 }
 
 /** «La lista trae 22 de los 24»: si el número y su lista no suman igual, quien lee tiene que saberlo. */
 export function noSuma(numero, { lugares, porValor }) {
   const dice = Number(String(numero.grande).replace(/\D/g, ''));
-  if (porValor || !numero.hay || !lugares.length || /^departamentos/.test(numero.que) || dice === lugares.length) return '';
+  if (porValor || (numero.donde && !numero.donde.cuenta) || !numero.hay || !lugares.length || /^departamentos/.test(numero.que) || dice === lugares.length) return '';
   return `El número dice ${numero.grande} y la fuente detalla ${fmtNumber(lugares.length)}.`;
 }
 

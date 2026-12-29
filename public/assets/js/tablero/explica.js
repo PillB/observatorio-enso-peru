@@ -19,7 +19,8 @@ export function lugar(ancla, caja, ventana) {
   return { x, y: abajo + caja.height <= ventana.alto ? abajo : Math.max(SEPARA, ancla.top - caja.height - SEPARA) };
 }
 
-export function explicador({ doc = document, reloj = globalThis } = {}) {
+/** ``propio``: qué dice un número que eligió la persona («mio:…»); null si ya no está. */
+export function explicador({ doc = document, reloj = globalThis, propias = {} } = {}) {
   const globo = doc.createElement('div');
   globo.id = 'explica';
   globo.className = 'tb-explica';
@@ -36,9 +37,11 @@ export function explicador({ doc = document, reloj = globalThis } = {}) {
   function abre(el) {
     reloj.clearTimeout(espera);
     if (el === de) return;
+    const [capa, id] = el.dataset.explica.split(':'), dice = Object.hasOwn(propias, capa) ? propias[capa](id) : textoDe(el.dataset.explica);
     cierra();
+    if (!dice) return;
     de = el;
-    globo.innerHTML = cuerpoExplica(textoDe(el.dataset.explica)).toString();
+    globo.innerHTML = cuerpoExplica(dice).toString();
     (el.closest('dialog') || doc.body).append(globo); // con una ventana abierta, lo de afuera queda debajo
     globo.hidden = false;
     const { x, y } = lugar(el.getBoundingClientRect(), globo.getBoundingClientRect(), { ancho: doc.documentElement.clientWidth, alto: doc.documentElement.clientHeight });

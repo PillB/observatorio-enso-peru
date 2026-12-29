@@ -186,6 +186,27 @@ button.tb-chip { cursor: help; }
 .tb-num { flex: 1; margin: 0; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; border-radius: 6px; }
 .tb-num:hover { background: var(--bg-elev); }
 .tb-num[aria-pressed='true'] { outline: 2px solid var(--pin); outline-offset: 1px; }
+/* El semáforo del equipo, debajo de la cifra: bandera, contorno y letra de color sobre un fondo claro. El relleno fuerte queda para los avisos oficiales */
+.tb-num-sem { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.5rem; align-content: center; }
+.tb-num-sem > b, .tb-num-sem > .tb-ancho { grid-area: 1 / 1; align-self: end; } .tb-num-sem > span { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+.tb-sem { grid-area: 2 / 1; justify-self: start; align-self: start; padding: 0 0.35rem; border: 1.5px solid; border-radius: 99px; background: var(--bg-elev); font: 700 0.75rem/1.25 system-ui, sans-serif; white-space: nowrap; cursor: help; }
+.tb-sem-rojo { background: var(--alert-bg); border-color: var(--amap-r3); color: var(--amap-r3-ink); } .tb-sem-ambar { background: var(--watch-bg); border-color: var(--amap-r1-ink); color: var(--amap-r1-ink); } .tb-sem-verde { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); } .tb-sem-nada { color: var(--fg-2); }
+.tb-sem-clave { font-size: 0.8rem; color: var(--fg-2); } .tb-solo-sala { display: none; } .tb-sala .tb-solo-sala { display: block; }
+.tb-sem-dep { color: var(--alert); font-size: 0.8rem; }
+/* Con la bandera debajo, la cifra se achica en todos por igual: las dos juntas miden lo que mide su texto */
+.tb-con-sem:is(.tb-d-temas, .tb-d-desglose, .tb-d-columnas):not(.tb-con-propios) :is(.tb-tema .tb-num, .tb-nums-4 .tb-num) > :is(b, .tb-ancho) { font-size: 1.75rem; line-height: 0.92; } .tb-con-sem .tb-sem { line-height: 1.1; }
+/* La cifra y su bandera, juntas, no más altas que dos renglones de texto: con dos temas llenos cada píxel se cuenta varias veces */
+.tb-con-sem.tb-d-temas:not(.tb-con-propios) :is(.tb-tema, .tb-nums-4) .tb-num-sem > :is(b, .tb-ancho) { line-height: 0.76; } .tb-con-sem.tb-d-temas .tb-num-sem .tb-sem { line-height: 1; margin-top: 3px; }
+/* Donde no sobra alto, un número con bandera calla «Ya ocurre»; el que es un pronóstico lo sigue diciendo */
+:is(.tb-sala, .tb-d-desglose, .tb-d-columnas, .tb-d-tira, .tb-d-matriz) .tb-num-sem .tb-c-ocurre { display: none; }
+.tb-con-sem:is(.tb-d-desglose, .tb-d-columnas):not(.tb-con-propios) .tb-tema .tb-num-sem > :is(b, .tb-ancho) { font-size: 1.4rem; line-height: 0.9; }
+.tb-sala .tb-con-sem.tb-d-temas .tb-nums-4 .tb-num > :is(b, .tb-ancho) { font-size: 1.4rem; line-height: 0.82; } .tb-sala .tb-nums-4 .tb-num-sem { column-gap: 0.35rem; }
+.tb-sala .tb-nums-4 .tb-num-sem > span { font-size: 0.78em; } .tb-sala .tb-sem { font-size: 0.68rem; } .tb-sala .tb-num .tb-sem-dep { display: block; font-size: 1em; line-height: 1; }
+.tb-sala .tb-con-sem .tb-num-sem > :is(b, .tb-ancho) { line-height: 0.82; } .tb-sala .tb-con-sem .tb-num-sem .tb-sem { line-height: 1; margin-top: 2px; } .tb-sala .tb-num-sem .tb-certeza.tb-c-ocurre { display: none; }
+@media (min-width: 1100px) and (max-height: 740px) {
+  .tb-num-sem .tb-c-ocurre { display: none; }
+  .tb-con-sem.tb-d-temas:not(.tb-con-propios) :is(.tb-tema .tb-num, .tb-nums-4 .tb-num) > :is(b, .tb-ancho) { font-size: 1.5rem; }
+}
 .tb-i { flex: none; align-self: flex-start; width: 24px; height: 24px; padding: 0; border: 1px solid var(--fg-3); border-radius: 50%; background: var(--bg-elev); color: var(--brand); font: italic 700 0.86rem/1 Georgia, serif; cursor: pointer; }
 .tb-i:hover { background: var(--brand); color: var(--brand-ink); }
 /* Subió o bajó: debajo de la «i» y fuera del flujo, para que ningún número se mueva. */
@@ -200,7 +221,7 @@ button.tb-chip { cursor: help; }
 .tb-nums-4 .tb-num-sd > b { font-size: 1.5rem; }
 .tb-kpi-f .tb-num small { display: block; } .tb-kpi-f .tb-num small small { display: inline; }
 .tb-mas-corto .tb-mas-texto { display: none; } /* con dos o más, cuáles son; qué dicen, al abrir el tema */
-.tb-kpi-f .tb-num > b, .tb-kpi-f .tb-num > .tb-ancho { flex: none; width: 5.35ch; font-size: 1.7rem; white-space: nowrap; }
+.tb-kpi-f .tb-num > b, .tb-kpi-f .tb-num > .tb-ancho { flex: none; width: auto; min-width: 5.35ch; font-size: 1.7rem; white-space: nowrap; }
 .tb-sala .tb-nums-4 .tb-kpi-f .tb-num > b { width: 5.35ch; font-size: 1.55rem; } .tb-sala .tb-kpi-f .tb-num { gap: 0.55rem; line-height: 1.1; } .tb-sala .tb-kpi-f .tb-num > span { font-size: 0.86em; }
 .tb-sala :is(.tb-num small, .tb-kpi-f .tb-certeza, .tb-anio, .tb-nums-4 > .tb-kpi:not(.tb-kpi-f):nth-child(n+3)) { display: none; }
 .tb-sala .tb-kpi-r .tb-num > b { font-size: 1.7rem; line-height: 0.9; } .tb-sala .tb-nums .tb-kpi-r .tb-num .tb-certeza { display: none; }
@@ -244,6 +265,63 @@ button.tb-chip { cursor: help; }
 .tb-p1 .tb-bloque-num { flex-wrap: wrap; row-gap: 0; line-height: 1.15; }
 .tb-contexto .tb-agravan { margin: 0; }
 .tb-contexto .tb-corta, .tb-num, .tb-tema-mas { min-width: 0; overflow-wrap: anywhere; }
+
+/* Un número que armó la persona: ni color ni forma de aviso oficial. */
+.tb-mia { display: inline-block; line-height: 1.05; font-style: normal; font-weight: 600; border: 1px dashed var(--fg-3); border-radius: 4px; padding: 0 0.25rem; }
+.tb-de-donde > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0.4rem; } .tb-de-donde dt { color: var(--fg-2); } .tb-de-donde dd { margin: 0; }
+
+/* Los otros diseños: las mismas piezas en otro lugar. */
+.tb-lado-n { min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.tb-lado-n h4 { margin: 0; font-size: 0.76rem; font-weight: 600; color: var(--fg-2); }
+.tb-lado-n h4 small { font-weight: 400; }
+.tb-un-lado .tb-lado-n { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.2rem 0.9rem; } .tb-un-lado h4 { grid-column: 1 / -1; }
+.tb-lado-n + .tb-lado-n { border-left: 1px solid var(--line-2); padding-left: 0.9rem; }
+.tb-mapa-t { position: relative; }
+.tb-mapa-t > * { font-size: 0.8rem; }
+.tb-mapa-t .tb-cruce { font-size: 0.8rem; }
+.tb-mapa-t .tb-cruce th, .tb-mapa-t .tb-cruce td { padding: 0.15rem 0.35rem; }
+@media screen and (min-width: 1100px) and (min-height: 540px) {
+  /* Con números elegidos, más texto por tema: todo un punto más chico, como en la versión con departamentos. */
+  .tb-con-propios .tb-tema { padding-block: 0; }
+  .tb-con-propios .tb-tema-cab .tb-chip { min-height: 0; padding-block: 0; }
+  .tb-con-propios .tb-num, .tb-con-propios .tb-num small, .tb-con-propios .tb-num small .tb-hora { font-size: 0.78rem; line-height: 1.12; }
+  .tb-con-propios .tb-num > b { font-size: 1.6rem; }
+  .tb-con-propios .tb-num-sd > b { font-size: 1.2rem; }
+  .tb-d-certeza [data-seccion='mapa']:not(.tb-plegada) { flex-basis: calc((100% - 1.2rem) * 0.34); }
+  .tb-d-certeza .tb-num > b { font-size: 1.45rem; } .tb-d-certeza .tb-num > .tb-ancho { font-size: 1.3rem; }
+  .tb-d-certeza .tb-num .tb-certeza { display: none; } /* ya lo dice su columna */
+  .tb-d-certeza .tb-tema { padding-block: 0; } .tb-d-certeza .tb-tema-cab .tb-chip { min-height: 0; padding-block: 0; }
+  .tb-d-certeza .tb-num, .tb-d-certeza .tb-num small, .tb-d-certeza .tb-num small .tb-hora { font-size: 0.78rem; line-height: 1.12; }
+  .tb-d-columnas [data-seccion='mapa']:not(.tb-plegada) { flex-basis: calc((100% - 1.2rem) * 0.36); }
+  .tb-d-tira > .tb-cols:first-child, .tb-d-matriz > .tb-cols:first-child { flex: none; }
+  .tb-d-tira .tb-temas, .tb-d-matriz .tb-temas { display: flex; flex-direction: row; gap: 0 0.8rem; }
+  .tb-d-tira .tb-tema, .tb-d-matriz .tb-tema { flex: 1 1 0; min-width: 0; }
+  .tb-d-tira .tb-tema:has(.tb-nums-4), .tb-d-matriz .tb-tema:has(.tb-nums-4) { flex-grow: 1.7; } /* cuatro números van de a dos: en una columna serían cuatro renglones */
+  .tb-d-tira .tb-tema, .tb-d-matriz .tb-tema { border-bottom: 0; justify-content: flex-start; }
+  .tb-d-tira .tb-nums:not(.tb-nums-4), .tb-d-matriz .tb-nums:not(.tb-nums-4) { grid-template-columns: minmax(0, 1fr); }
+  .tb-d-tira .tb-kpi-f .tb-num > b, .tb-d-matriz .tb-kpi-f .tb-num > b, .tb-d-certeza .tb-kpi-f .tb-num > b { min-width: 0; }
+  .tb-d-tira .tb-num, .tb-d-matriz .tb-num { display: block; } /* el texto sigue a la cifra y pasa por debajo: al lado le quedarían tres palabras por renglón */
+  .tb-d-tira .tb-num > b, .tb-d-matriz .tb-num > b, .tb-d-tira .tb-num > .tb-ancho, .tb-d-matriz .tb-num > .tb-ancho { font-size: 1.3rem; margin-right: 0.25rem; }
+  .tb-d-tira .tb-num .tb-lejos, .tb-d-matriz .tb-num .tb-lejos { display: none; } .tb-d-tira .tb-muertes, .tb-d-matriz .tb-muertes { display: inline; }
+  .tb-d-tira .tb-kpi, .tb-d-matriz .tb-kpi { align-items: flex-start; }
+  .tb-d-tira .tb-num, .tb-d-tira .tb-num small, .tb-d-tira .tb-num small .tb-hora, .tb-d-matriz .tb-num, .tb-d-matriz .tb-num small, .tb-d-matriz .tb-num small .tb-hora { font-size: 0.78rem; line-height: 1.12; }
+  .tb-d-tira .tb-mapa-caja, .tb-d-matriz .tb-mapa-caja { min-height: 7.5rem; }
+  .tb-d-tira .tb-tema-mas .tb-mas-texto, .tb-d-matriz .tb-tema-mas .tb-mas-texto { display: none; } /* queda qué está en rojo; el detalle, al abrir el tema */
+  .tb-d-tira .tb-tema-cab .tb-propio, .tb-d-matriz .tb-tema-cab .tb-propio { order: 3; }
+  .tb-d-matriz .tb-mapa-y:has(.tb-mapa-t) { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); }
+  .tb-d-columnas .tb-mapa-y:not(:has(.tb-mapa-l)) { grid-template-columns: minmax(0, 1fr); }
+  .tb-d-tira .tb-tema-cab, .tb-d-matriz .tb-tema-cab { flex-wrap: wrap; gap: 0 0.4rem; } .tb-d-tira .tb-tema-cab .tb-chip, .tb-d-matriz .tb-tema-cab .tb-chip { min-width: 0; }
+  .tb-d-matriz .tb-mapa-t { overflow: auto; contain: size; } /* la tabla se corre adentro: con los 25 departamentos, empujaría la página */
+  .tb-d-tira [data-seccion='mapa']:not(.tb-plegada), .tb-d-matriz [data-seccion='mapa']:not(.tb-plegada) { flex: 1 1 0; }
+  .tb-d-tira [data-seccion='adentro']:not(.tb-plegada), .tb-d-matriz [data-seccion='adentro']:not(.tb-plegada) { flex: 0 0 30%; }
+  .tb-d-tira .tb-bloques, .tb-d-matriz .tb-bloques { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 0.8rem; align-content: start; }
+  .tb-d-tira .tb-bloque-num b, .tb-d-matriz .tb-bloque-num b { font-size: 1.35rem; white-space: normal; }
+}
+.tb-compara { align-items: center; background: var(--bg-elev); border: 1px solid var(--brand); border-radius: 8px; padding: 0.2rem 0.6rem; }
+.tb-compara > span { flex: 1 1 14rem; font-size: 0.92rem; }
+/* En un teléfono sigue a la vista: al final de la página no se veía qué cambiaba con cada diseño. */
+@media screen and (max-width: 1099px) { .tb-compara { position: sticky; bottom: 0; z-index: 6; box-shadow: 0 -0.3rem 0.9rem rgba(8, 18, 29, 0.2); } }
+.tb-btn.tb-si { background: var(--brand); color: var(--brand-ink); }
 
 /* El mapa: el dibujo llena lo que queda y no empuja la página. */
 .tb-capas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; padding-top: 0.3rem; }
@@ -493,6 +571,7 @@ button.tb-chip { cursor: help; }
 .tb-personal { font-size: 0.86rem; line-height: 1.1; text-align: right; text-wrap: balance; flex: 0 999999 auto; min-width: 11rem; margin-left: auto; }
 /* Junto a él, la etiqueta de ejemplo cede también: la más larga ocupa la cuarta parte de la pantalla. */
 .tb-personal + .tb-ejemplo-g { font-size: 0.86rem; line-height: 1.1; padding-block: 0.1rem; white-space: normal; text-align: center; text-wrap: balance; flex: 0 999999 auto; min-width: 12rem; }
+@media screen and (max-width: 1099px) { .tb-personal { text-align: left; } .tb-desglose button { min-height: 24px; min-width: 24px; } }
 .tb-lado { width: min(29rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; border-width: 0 0 0 1px; border-radius: 0; box-shadow: -0.4rem 0 1.6rem rgba(8, 18, 29, 0.28); }
 .tb-lado::backdrop { background: rgba(8, 18, 29, 0.12); }
 .tb-pinta { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -504,6 +583,29 @@ button.tb-chip { cursor: help; }
 .tb-grupo-p { margin-top: 0.9rem; }
 .tb-grupo-p h3 { font-size: 1rem; }
 .tb-orden { list-style: none; margin: 0.25rem 0 0; padding: 0; }
+.tb-disenos { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.3rem 0.8rem; margin-top: 0.3rem; }
+.tb-diseno { display: flex; align-items: flex-start; gap: 0.45rem; min-height: 1.9rem; font-size: 0.92rem; line-height: 1.25; cursor: pointer; }
+.tb-diseno input, .tb-deptos-e input { width: 1.1rem; height: 1.1rem; margin: 0.05rem 0 0; flex: none; accent-color: var(--brand); }
+.tb-diseno small { display: block; color: var(--fg-2); font-size: 0.82rem; }
+.tb-elige { margin-top: 0.6rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line-2); }
+.tb-elige h4 { margin: 0 0 0.2rem; font-size: 0.92rem; }
+.tb-puesto { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; }
+.tb-puesto > span:not(.visually-hidden) { width: 1em; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.tb-elige select, .tb-elige input[type='number'] { font: inherit; font-size: 0.92rem; flex: 1; min-width: 0; width: 100%; min-height: 1.9rem; padding: 0.1rem 0.35rem; border: 1px solid var(--fg-3); border-radius: 6px; background: var(--bg-elev); color: var(--fg); }
+.tb-elige .tb-link { min-height: 24px; }
+.tb-armadas { list-style: none; margin: 0.2rem 0; padding: 0; font-size: 0.88rem; }
+.tb-armadas li { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.1rem 0; }
+.tb-armador { margin: 0.4rem 0; padding: 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-sunk); display: flex; flex-direction: column; gap: 0.45rem; }
+.tb-campo { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 0.5rem; font-size: 0.92rem; }
+.tb-donde summary { cursor: pointer; min-height: 24px; }
+.tb-deptos-e { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.15rem 0.6rem; font-size: 0.88rem; }
+.tb-deptos-e label { display: flex; align-items: center; gap: 0.4rem; min-height: 1.7rem; }
+.tb-resultado { padding: 0.5rem 0.6rem; border-radius: 6px; background: var(--bg-elev); }
+.tb-resultado > b { font-size: 1.8rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.tb-resultado dl { margin: 0.4rem 0 0; font-size: 0.85rem; }
+.tb-resultado dl > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.4rem; }
+.tb-resultado dt { color: var(--fg-2); } .tb-resultado dd { margin: 0; }
+.tb-armador > .tb-btn { align-self: flex-start; }
 .tb-orden > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; padding: 0.15rem 0; border-bottom: 1px solid var(--line-2); font-size: 0.92rem; }
 .tb-ver { flex: 1 1 8.5rem; min-width: 0; font-weight: 600; }
 label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min-height: 1.9rem; cursor: pointer; }
@@ -547,6 +649,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-mueven { margin-left: auto; }
   .tb-mueve { min-width: 44px; }
   .tb-plegar { min-height: 44px; }
+  .tb-diseno, .tb-deptos-e label, .tb-donde summary, .tb-elige select, .tb-elige input[type='number'], .tb-lado .tb-link { min-height: 44px; } .tb-elige .tb-link { min-height: 44px; }
   .tb-mapa-hora { grid-template-columns: minmax(0, 1fr); }
   .tb-mapas { max-width: 34rem; }
   .tb-panel > header { flex-wrap: wrap; }
@@ -559,7 +662,9 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-banda { flex-wrap: wrap; }
 }
 @media screen and (max-width: 719px) {
-  .tb-nums { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .tb-mapa-t { overflow-x: auto; max-width: 100%; } .tb-mapa-y > * { min-width: 0; }
+  .tb-nums, .tb-un-lado .tb-lado-n { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .tb-tema-cab { flex-wrap: wrap; row-gap: 0.2rem; }
   .tb-panel h2 { white-space: normal; }
   .tb-zonas-agua { columns: auto; }
   .tb-zona li { grid-template-columns: auto minmax(0, 1fr) auto; }

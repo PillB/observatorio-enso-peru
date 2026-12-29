@@ -1,0 +1,244 @@
+"""Elegir el diseño y los números de cada tema, y armar uno propio con una fórmula: lo que solo se ve en un navegador.
+Las cuentas se prueban en ``test_tablero_formulas.py`` y las reglas, en ``tablero-formulas.test.mjs``.
+"""
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+from test_geo_console import _need_node
+from test_tablero_pantallas import (  # noqa: F401
+    AXE,
+    DESBORDES,
+    _lleno,
+    abre,
+    sitio,
+)
+from test_tablero_personal import (  # noqa: F401
+    WCAG,
+    _abre_ventana,
+    _guardada,
+    _llega,
+    _pon,
+    _vista,
+    dia_real,
+)
+from test_tablero_vivo import _en_sala
+
+expect = pytest.importorskip("playwright.sync_api").expect
+
+DISENOS = ["temas", "desglose", "certeza", "tira", "columnas", "matriz"]
+CORTES = {"id": "f1", "formula": "contar", "medida": "agua-cortes", "donde": [], "op": "min", "limite": 1}
+LLUVIA = {"id": "f2", "formula": "contar", "medida": "lluvia-provincias", "donde": ["20", "24"], "op": "min", "limite": 1}
+PROPIOS = {"numeros": {"servicios": ["agua", "transporte", "f1"], "inundacion": ["rios", "f2"]}, "formulas": [CORTES, LLUVIA]}
+#: Cada número a la vista: su tema, su id y lo que dice.
+NUMEROS = """() => [...document.querySelectorAll('.tb-tema')].flatMap((t) => [...t.querySelectorAll('[data-kpi]')].map((e) =>
+  [t.querySelector('[data-tema]').dataset.tema, e.dataset.kpi, e.querySelector('b').textContent, e.querySelector('.tb-que').textContent])).sort((a, b) => (a + '').localeCompare(b + ''))"""
+
+
+def test_la_logica_con_node():
+    archivo = Path(__file__).parent / "js" / "tablero-formulas.test.mjs"
+    r = subprocess.run([_need_node(), "--test", str(archivo)], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
+    assert "# fail 0" in r.stdout and "# skipped 0" in r.stdout
+
+
+def _kpi(page, codigo: str):
+    return page.locator(f".tb-num[data-kpi='{codigo}']")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_se_arma_uno_con_una_formula_y_dice_de_donde_sale(abre, dia_real, ancho, alto):  # noqa: F811
+    """El recorrido entero: armarlo, verlo en su tema, abrir su lista y encontrarlo al volver."""
+    page, _ = abre(dia_real, ancho=ancho, alto=alto)
+    cortes = {i["ambito"]["codigo"]: i["valor"] for i in dia_real["externo"]["indicadores"] if i["id"].startswith("agua-cortes:") and i["ambito"]["nivel"] == "departamento"}
+    van = sum(v >= 2 for v in cortes.values())
+    assert 0 < van < len(cortes), "si van todos o ninguno, contar mal no se notaría"
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-arma='servicios']").click()
+    ventana.locator("[data-campo='medida']").select_option("agua-cortes")
+    ventana.locator("[data-campo='formula']").select_option("contar")
+    ventana.locator("[data-campo='limite']").fill("2")
+    expect(ventana.locator(".tb-resultado > b")).to_have_text(str(van))
+    ventana.locator("[data-agrega]").click()
+    ventana.get_by_role("button", name="Listo").click()
+    page.reload()
+    mio = _kpi(page, "f1")
+    expect(mio).to_contain_text("Fórmula propia")
+    expect(mio.locator("b").first).to_have_text(str(van))
+    assert mio.evaluate("(e) => e.closest('.tb-tema').querySelector('[data-tema]').dataset.tema") == "servicios"
+    page.locator("[data-lista='f1']").first.click()
+    detalle = page.locator("#detalle")
+    for dice in ("Fórmula", "2 o más cortes de agua", "Sunass", "No es un aviso oficial"):
+        expect(detalle).to_contain_text(dice, ignore_case=True)
+    assert detalle.locator(".tb-donde tbody tr").count() == van, "la lista trae los mismos lugares que cuenta el número"
+
+
+@pytest.mark.browser
+def test_al_tocar_uno_propio_el_mapa_lo_muestra_y_al_quitarlo_no_quedan_sus_pines(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(**PROPIOS))
+    _kpi(page, "f1").click()
+    expect(_kpi(page, "f1")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".tb-mapa-caja .tb-pines g").first).to_be_attached()
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-borra='f1']").click()
+    expect(page.locator(".tb-mapa-caja .tb-pines g")).to_have_count(0)
+
+
+@pytest.mark.browser
+def test_si_la_fuente_calla_uno_propio_dice_que_no_hay_dato_y_no_repite_el_de_antes(abre, dia_real):  # noqa: F811
+    page, api = abre(dia_real)
+    _pon(page, _vista(**PROPIOS))
+    expect(_kpi(page, "f1").locator("b").first).not_to_have_text("s/d")
+    api.docs["externo"]["indicadores"] = [i for i in api.docs["externo"]["indicadores"] if not i["id"].startswith("agua-cortes")]
+    _llega(page, api)
+    expect(_kpi(page, "f1").locator("b").first).to_have_text("s/d")
+    expect(_kpi(page, "f1")).to_contain_text("Fórmula propia")
+
+
+@pytest.mark.browser
+def test_comparar_no_guarda_nada_hasta_quedarse_con_uno(abre):  # noqa: F811
+    page, _ = abre()
+    _abre_ventana(page).locator("[data-compara]").click()
+    barra = page.get_by_role("group", name="Comparar diseños")
+    expect(barra).to_contain_text("Diseño 1 de 6")
+    expect(page.locator("[data-prueba='1']")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.locator(".tb-p1")).to_have_class("tb-p1 tb-d-desglose tb-con-desglose")
+    expect(page.locator("[data-prueba='1']")).to_be_focused()
+    assert _guardada(page) is None
+    page.get_by_role("button", name="Volver al mío").click()
+    expect(page.locator(".tb-p1")).to_have_class("tb-p1 tb-d-temas")
+    _abre_ventana(page).locator("[data-compara]").click()
+    page.get_by_role("button", name="Diseño anterior").click()
+    page.get_by_role("button", name="Quedarme con este").click()
+    expect(barra).to_have_count(0)
+    page.reload()
+    expect(page.locator(".tb-p1")).to_have_class("tb-p1 tb-d-matriz")
+    expect(page.locator(".tb-personal")).to_contain_text("diseño «Tabla por departamento»")
+
+
+def _sobresale(page, ancho: int) -> list:
+    """Lo que no cabe en su sección o en el ancho. La página puede ser más alta que la ventana, y la tabla se corre dentro de su cuadro."""
+    sin_tabla = DESBORDES.replace("'*:not(.visually-hidden)'", "'*:not(.visually-hidden, .tb-mapa-t, .tb-mapa-t *)'")
+    return [x for x in page.evaluate(sin_tabla) if x[0] != "ventana" or x[1] > ancho]
+
+
+def _distintos_de(uno: str, todos: dict) -> dict:
+    return {d: x for d, x in todos.items() if x != todos[uno]}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080), (390, 844)])
+def test_todos_los_disenos_dicen_lo_mismo_y_nada_se_sale_de_su_seccion(abre, request, dia_real, letra, ancho, alto):  # noqa: F811
+    """Un diseño cambia dónde va cada cosa, no qué se dice: los mismos números, los mismos niveles y ningún texto cortado o encima."""
+    page, _ = abre(dia_real, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    dicen, malos = {}, {}
+    for diseno in DISENOS:
+        _pon(page, _vista(diseno=diseno, **PROPIOS))
+        dicen[diseno] = page.evaluate(NUMEROS), page.locator(".tb-tema-cab .tb-chip").all_inner_texts()
+        malos[diseno] = _sobresale(page, ancho)
+    assert ["servicios", "f1"] in [x[:2] for x in dicen["temas"][0]]
+    assert _distintos_de("temas", dicen) == {}
+    assert malos == dict.fromkeys(DISENOS, [])
+
+
+def _con_dengue_en_alza(docs: dict) -> dict:
+    """El día guardado con la historia del dengue y del año pasado de las camas: con ella hay rojo, ámbar y verde a la vez."""
+    docs = copy.deepcopy(docs)
+    series = json.loads((Path(__file__).parent / "fixtures/tablero/series-semanales.json").read_text(encoding="utf-8"))["dengue-se"]
+    camas = {"desde": "2026-12-01", "dias": 1, "valores": [4200] * 28, "incompletos": 0, "haceUnAno": [4300] * 28}
+    for i in docs["externo"]["indicadores"]:
+        familia, codigo = i["id"].rsplit(":", 1)
+        i |= {"serie": series[codigo]} if familia == "dengue-se" and codigo in series else {"serie": camas} if i["id"] == "camas-disponibles:PE" else {}
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("tema", ["light", "dark"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_el_semaforo_dice_su_color_con_palabras_de_quien_es_y_por_que(abre, dia_real, tema, ancho, alto):  # noqa: F811
+    """Los cortes son los publicados. Si el equipo los cambia, esta prueba sigue: compara la pantalla con lo que dice la ventana."""
+    page, _ = abre(_con_dengue_en_alza(dia_real), ancho=ancho, alto=alto)
+    page.emulate_media(color_scheme=tema)
+    bandera = _kpi(page, "dengue").locator(".tb-sem")
+    color = bandera.inner_text().split()[1].rstrip(",")
+    assert color in ("Rojo", "Ámbar", "Verde")
+    cifra, debajo = _kpi(page, "dengue").locator("b").first.bounding_box(), bandera.bounding_box()
+    assert debajo["y"] >= cifra["y"] + cifra["height"] - 3 and abs(debajo["x"] - cifra["x"]) < 3, "va debajo de la cifra"
+    assert page.locator(".tb-sem").count() >= 2
+    page.clock.resume()
+    page.evaluate((Path(importlib.util.find_spec("axe_playwright_python").origin).parent / "axe.min.js").read_text(encoding="utf-8"))
+    assert page.evaluate(AXE, WCAG) == []
+    page.locator("[data-lista='dengue']").first.click()
+    detalle = page.locator("#detalle")
+    for dice in (f"{color} en el país", "semanas completas", "no un aviso oficial"):
+        expect(detalle).to_contain_text(dice)
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1280, 720), (1920, 1080)])
+def test_con_el_semaforo_la_pantalla_y_la_sala_siguen_cabiendo(abre, dia_real, ancho, alto):  # noqa: F811
+    page, _ = abre(_con_dengue_en_alza(dia_real), ancho=ancho, alto=alto)
+    alto_de = "() => document.documentElement.scrollHeight - innerHeight"
+    assert page.locator(".tb-sem").count() >= 2 and page.evaluate(alto_de) <= 0 and _sobresale(page, ancho) == []
+    _en_sala(page)
+    assert page.locator(".tb-sem").count() >= 2 and page.evaluate(alto_de) <= 0
+
+
+@pytest.mark.browser
+def test_la_sala_y_el_papel_no_siguen_ni_el_diseno_ni_los_numeros_propios(abre):  # noqa: F811
+    page, _ = abre()
+    de_siempre = page.evaluate(NUMEROS)
+    _pon(page, _vista(diseno="matriz", **PROPIOS))
+    assert page.evaluate(NUMEROS) != de_siempre
+    page.evaluate("() => { window.print = () => window.dispatchEvent(new Event('beforeprint')); }")
+    page.get_by_role("button", name="Imprimir").click()
+    expect(page.locator(".tb-p1")).to_have_class("tb-p1 tb-d-temas")
+    assert page.evaluate(NUMEROS) == de_siempre
+    page.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
+    expect(page.locator(".tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-con-propios")
+    _en_sala(page)
+    expect(page.locator(".tb-mia")).to_have_count(0)
+
+
+@pytest.mark.browser
+def test_lo_que_se_borra_en_una_pestana_se_va_de_la_otra(abre):  # noqa: F811
+    page, api = abre()
+    _pon(page, _vista(**PROPIOS))
+    otra = page.context.new_page()
+    otra.clock.install(time=page.evaluate("Date.now()"))
+    otra.route("**/api/tablero/**", api.atiende)
+    otra.goto(page.url)
+    expect(_kpi(otra, "f1")).to_have_count(1)
+    _abre_ventana(page).locator("[data-borra='f1']").click()
+    expect(_kpi(otra, "f1")).to_have_count(0)
+    expect(_kpi(otra, "f2")).to_have_count(1)
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("tema", ["light", "dark"])
+@pytest.mark.parametrize("ancho, alto", [(390, 844), (1366, 768)])
+def test_los_disenos_y_el_armador_cumplen_wcag_segun_axe(abre, tema, ancho, alto):  # noqa: F811
+    page, _ = abre(_lleno(), ancho=ancho, alto=alto)
+    axe, malas = (Path(importlib.util.find_spec("axe_playwright_python").origin).parent / "axe.min.js").read_text(encoding="utf-8"), {}
+    page.clock.resume()  # axe espera con temporizadores
+    page.emulate_media(color_scheme=tema)
+    for diseno in DISENOS:
+        _pon(page, _vista(diseno=diseno, **PROPIOS))
+        page.evaluate(axe)
+        malas[diseno] = page.evaluate(AXE, WCAG)
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-arma='sanitario']").click()
+    malas["armador"] = page.evaluate(AXE, WCAG)
+    ventana.locator("[data-compara]").click()
+    malas["comparar"] = page.evaluate(AXE, WCAG)
+    assert {d: x for d, x in malas.items() if x} == {}

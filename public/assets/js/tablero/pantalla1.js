@@ -3,6 +3,9 @@
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
+import { DISENOS } from './disenos.js';
+import { loDelMapa } from './donde.js';
+import { barraCompara } from './elegir.js';
 import { cambioNivel, cifra, deBoletin, deModelo, nombreDe, PALABRA } from './cifras.js';
 import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
 import { vistaCortes } from './cortes-vista.js';
@@ -12,7 +15,7 @@ import { mirar } from './mirar.js';
 import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
 import { chip, chipResultado, enlace, hora } from './piezas.js';
 import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
-import { panelMapa, tarjeta, tiraMapa } from './temas-vista.js';
+import { claveSemaforo, panelMapa, tarjeta, tiraMapa } from './temas-vista.js';
 import { sinCierres, sinVias, viasDe } from './vias.js';
 import { vistaVias } from './vias-vista.js';
 
@@ -37,30 +40,30 @@ function porVerificar(contraste) {
   return n ? html`<button type="button" class="tb-verificar" data-todas title="Frente externo contra frente interno">Por verificar <b>${fmtNumber(n)}</b></button>` : '';
 }
 
-/** Con los departamentos de cada número, el mapa es más angosto y su lista, más corta. */
-const LUGARES_ANGOSTO = 4;
-
+/** El botón que prende y apaga los departamentos: solo en los dos diseños que cambia, y no donde la vista no es de nadie. */
+const botonDesglose = (desglose, { pliega }, diseno, compara) => (pliega && !compara && ['temas', 'desglose'].includes(diseno.id)
+  ? html`<button type="button" class="tb-link tb-desglosa" data-desglose aria-pressed="${String(Boolean(desglose))}">${desglose ? 'Quitar departamentos' : 'Ver departamentos'}</button>` : '');
+const queMira = ({ capa, depto, numero }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : capa.titulo}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
 const deAdentro = (bloques, fuera, ahora) => (bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`);
-const botonDesglose = (puesto) => html`<button type="button" class="tb-link tb-desglosa" data-desglose aria-pressed="${String(puesto)}">${puesto ? 'Quitar departamentos' : 'Ver departamentos'}</button>`;
-const queMuestra = ({ numero, capa, depto }) => html`<span class="tb-nota tb-clave">${numero ? numero.que : capa.titulo}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
-const enElMapa = (temas, kpi) => (kpi ? temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === kpi) : null);
 
-export function pantalla1({ temas, sueltas = [], agravantes = [], mapa: suyo, bloques, contraste, proximo, demo, desglose = null, caben = {}, quitado: fuera = {}, disposicion = DISPOSICION }, ahora) {
-  const numero = enElMapa(temas, suyo.kpi), mapa = { ...suyo, numero };
+/** ``diseno``: uno de disenos.js. ``compara``: el que se está probando, si la persona los compara. Sin vista de nadie, el de siempre. */
+const DE_NADIE = { sueltas: [], agravantes: [], desglose: null, diseno: DISENOS[0], compara: null, caben: {}, quitado: {}, disposicion: DISPOSICION };
+export function pantalla1(vista, ahora) {
+  const { temas, sueltas, agravantes, mapa: del, bloques, contraste, proximo, demo, desglose, diseno, compara, caben, quitado: fuera, disposicion } = { ...DE_NADIE, ...vista };
+  const mapa = { ...del, numero: temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === del.kpi) || null };
   const son = {
-    afuera: { junto: botonDesglose(Boolean(desglose)), demo: { externo: demo.externo },
-      cuerpo: html`<ul class="tb-temas">${temas.map((t) => tarjeta(t, ahora, desglose, mapa.kpi))}</ul>${alPie(sueltas, agravantes, quitado(fuera.temas, 'tarjetas'))}` },
-    mapa: { junto: queMuestra(mapa), demo: { externo: demo.externo }, resumen: () => tiraMapa(mapa),
-      cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, numero), ahora, desglose ? LUGARES_ANGOSTO : caben.lugares) },
-    adentro: {
-      junto: '', demo: { interno: demo.interno }, resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]),
-      cuerpo: deAdentro(bloques, fuera.bloques, ahora),
-    },
+    afuera: { junto: html`${claveSemaforo(temas)}${botonDesglose(desglose, disposicion, diseno, compara)}`, demo: { externo: demo.externo },
+      cuerpo: html`<ul class="tb-temas">${temas.map((t) => tarjeta(t, ahora, { filas: desglose, partido: diseno.partido, puesto: mapa.kpi }))}</ul>${alPie(sueltas, agravantes, quitado(fuera.temas, 'tarjetas'))}` },
+    mapa: { junto: queMira(mapa), demo: { externo: demo.externo }, resumen: () => tiraMapa(mapa),
+      cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, mapa.numero), ahora, { caben: diseno.caben || caben.lugares, lista: diseno.lista }) },
+    adentro: { junto: '', demo: { interno: demo.interno }, resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]), cuerpo: deAdentro(bloques, fuera.bloques, ahora) },
   };
-  return html`<div class="tb-p1${desglose ? ' tb-con-desglose' : ''}">${paneles(son, disposicion, 'amanecio')}
-    <div class="tb-abajo"><a class="tb-banda" href="#/viene"><strong>Lo próximo</strong><span>${proximo ? `${proximo.texto} (modelo)` : 'Sin proyección de lluvia vigente'}</span><span aria-hidden="true">Ver lo que viene →</span></a>${porVerificar(contraste)}</div>
+  const clases = ['tb-p1', `tb-d-${diseno.id}`, desglose && 'tb-con-desglose', temas.some((t) => t.numeros.some((x) => x.elegido)) && 'tb-con-propios', temas.some((t) => t.numeros.some((x) => x.semaforo)) && 'tb-con-sem'].filter(Boolean).join(' ');
+  return html`<div class="${clases}">${paneles(son, disposicion, 'amanecio')}
+    ${compara ? barraCompara(compara) : alPieDe(proximo, contraste)}
   </div>`;
 }
+const alPieDe = (proximo, contraste) => html`<div class="tb-abajo"><a class="tb-banda" href="#/viene"><strong>Lo próximo</strong><span>${proximo ? `${proximo.texto} (modelo)` : 'Sin proyección de lluvia vigente'}</span><span aria-hidden="true">Ver lo que viene →</span></a>${porVerificar(contraste)}</div>`;
 
 // --- Detalle ------------------------------------------------------------------------------------------------------
 

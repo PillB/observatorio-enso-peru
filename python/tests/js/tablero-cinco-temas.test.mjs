@@ -309,7 +309,7 @@ test('la lluvia de un distrito manda sobre la de su provincia, que lleva la del 
 
 test('los tres departamentos más altos van debajo de su indicador; sin reparto, lo dice', () => {
   const f = filas(...[['15', 5836], ['13', 3469], ['20', 3021], ['24', 588]].map(([c, valor]) => ind('dengue-se', c, 'salud', { valor })), ind('dengue-se', 'PE', 'salud', { valor: 20849 }));
-  const t = cincoTemas(f).find((x) => x.id === 'enfermedades'), con = texto(tarjeta(t, AHORA, f));
+  const t = cincoTemas(f).find((x) => x.id === 'enfermedades'), con = texto(tarjeta(t, AHORA, { filas: f }));
   assert.match(con, /Lima 5836 La Libertad 3469 Piura 3021 y 1 más/);
   assert.match(con, /Por departamento: sin dato/);
   assert.doesNotMatch(texto(tarjeta(t, AHORA)), /3469/, 'el diseño 1 queda como estaba');
@@ -440,7 +440,7 @@ test('las víctimas salen con «al menos», desde cuándo y dónde; el distrito 
   const con = filas(reporte('fallecidos-huaicos', 'PE', 90), reporte('desaparecidos-huaicos', 'PE', 44), reporte('fallecidos-huaicos', '21', 64), reporte('fallecidos-huaicos', '210309', 64), reporte('desaparecidos-huaicos', '210309', 44), reporte('fallecidos-huaicos', '09', 26), reporte('fallecidos-lluvias', 'PE', 3));
   const de = (t) => cincoTemas(con).find((x) => x.id === t).numeros.filter((x) => x.id.startsWith('victimas')).map((x) => [x.grande, x.que, x.extra]);
   assert.deepEqual([de('huaicos'), de('inundacion'), de('servicios')], [[['90', 'fallecidos, al menos', '44 desaparecidos; COEN, desde el 24/12']], [['3', 'fallecidos, al menos', 'COEN, desde el 24/12']], []]);
-  assert.deepEqual(dondeDe('victimas-huaicos', con).lugares.map((x) => [x.codigo, x.valor, x.que]), [['210309', 64, '64 fallecidos; 44 desaparecidos'], ['09', 26, '26 fallecidos']]);
+  assert.deepEqual(dondeDe({ id: 'victimas-huaicos' }, con).lugares.map((x) => [x.codigo, x.valor, x.que]), [['210309', 64, '64 fallecidos; 44 desaparecidos'], ['09', 26, '26 fallecidos']]);
 });
 
 test('sin reporte de víctimas no hay renglón, ni un cero', () => {
@@ -474,8 +474,8 @@ test('siete registros del MTC del 28 de diciembre, cuatro dentro de otro, son tr
   const siete = km('040206', 'Panamericana Sur', '764+900 a 764+940', '764+000 a 764+100', '765+900 a 765+925', '762+900 a 762+950', '780+050 a 780+100', '722+800 a 735+000', '762+000 a 771+000');
   assert.equal(abre(hecho('vias:04', 7), ...siete).texto, 'Panamericana Sur cerrada en 3 lugares de Arequipa');
   assert.equal(abre(hecho('vias:04', 5), ...siete.slice(0, 4), siete[6]), null, 'cinco registros de un solo lugar no llegan al corte');
-  assert.match(dondeDe('transporte', [{ lista: siete }]).nota, /^Son 7 registros del MTC en 3 lugares/);
-  assert.match(dondeDe('transporte', [{ lista: siete.slice(5) }]).nota, /^Son los tramos/, 'si ninguno se superpone no se dice nada');
+  assert.match(dondeDe({ id: 'transporte' }, [{ lista: siete }]).nota, /^Son 7 registros del MTC en 3 lugares/);
+  assert.match(dondeDe({ id: 'transporte' }, [{ lista: siete.slice(5) }]).nota, /^Son los tramos/, 'si ninguno se superpone no se dice nada');
 });
 
 test('no nombra una sola vía si son varias o si es solo un código, y sin la lista entera dice registros', () => {

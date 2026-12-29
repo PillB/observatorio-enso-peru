@@ -48,7 +48,7 @@ function porNivel(lista) {
 /** ¿Llegaron casi todos los lugares que se comparan? Con menos, la diferencia puede ser de quién informó y no de lo que pasó. */
 const CASI = 0.95;
 /** Lo que cambió una cifra frente al corte de la mañana anterior. ``subirEsPeor``: las camas libres son lo único que mejora al subir. */
-const desdeAntes = (i, subirEsPeor = true) => (i.anterior ? { delta: i.valor - i.anterior.valor, i, subirEsPeor } : null);
+export const desdeAntes = (i, subirEsPeor = true) => (i.anterior ? { delta: i.valor - i.anterior.valor, i, subirEsPeor } : null);
 /** Lo mismo para una cuenta de lugares en naranja o rojo: los mismos lugares, antes y ahora. */
 function cuentaAntes(lista) {
   const con = lista.map((i) => ({ i, antes: rangoAntes(i) })).filter((x) => x.antes !== null);
@@ -195,7 +195,7 @@ const enVictimas = (peligro) => (_, filas) => {
     juntos(faltan?.valor && n(faltan.valor, 'desaparecido', 'desaparecidos'), desde && `COEN, desde el ${desde}`), i, { cambio: desdeAntes(i) });
 };
 
-const NUMEROS = {
+export const NUMEROS = {
   enfermedades: [['salud', semanal('dengue')], ['salud', semanal('leptospirosis')], ['enfermedades', semanal('neumonias')], ['enfermedades', semanal('diarreas')]],
   inundacion: [['rios', enRios], ['lluvia', enLluvia], ['impacto', enVictimas('lluvias')]],
   huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['impacto', enVictimas('huaicos')]],
@@ -212,8 +212,8 @@ const cuentan = (lista = [], todas) => lista.map(([de, cuenta]) => { const x = c
 
 // --- Lo que no cabe en un número -----------------------------------------------------------------------
 
-/** ¿Ese número dice por qué la fila está alta? Uno que falta, no; uno sin nivel, solo si el nivel lo puso el Tablero contando. */
-const explica = (x, f) => x.de === f.id && x.hay && ((x.rango ?? 0) >= rangoDe(f) || Boolean(f.propio));
+/** ¿Ese número dice por qué la fila está alta? Uno que falta o que eligió la persona, no; uno sin nivel, solo si el nivel lo puso el Tablero contando. */
+const explica = (x, f) => !x.elegido && x.de === f.id && x.hay && ((x.rango ?? 0) >= rangoDe(f) || Boolean(f.propio));
 /** Los hechos altos o en crisis de un tema que ninguno de sus dos números explica: un rojo no puede quedar solo en el detalle. */
 const otrosAltos = (filas, numeros) => filas.filter((f) => !numeros.some((x) => explica(x, f)) && (rangoDe(f) >= 2 || f.grupo === 'crisis'))
   .map((f) => ({ de: f.id, titulo: f.titulo, texto: f.texto, rango: rangoDe(f), palabra: f.palabra }));
@@ -239,11 +239,11 @@ function sinNivel(filas, numeros) {
 const seEspera = (f) => f.id !== 'impacto' || f.lista.length > 0;
 const CHIP = { true: 'crisis', false: 'riesgo' };
 /** Los cinco temas con sus filas, su nivel, sus dos números y lo que no cabe en ellos. ``chip``, ``lista`` y ``grupo`` son los que leen
- * las reglas de la vista de cada persona (disposicion.js). */
-export function cincoTemas(todas) {
+ * las reglas de la vista de cada persona (disposicion.js). ``numerosDe``: los que ella eligió (elegidos.js), con la misma forma. */
+export function cincoTemas(todas, numerosDe = NUMEROS) {
   return TEMAS.map(({ id, titulo, filas, capas }) => {
     const suyas = todas.filter((f) => filas.includes(f.id)), leidas = suyas.filter(seEspera);
-    const numeros = cuentan(NUMEROS[id], todas);
+    const numeros = cuentan(numerosDe[id], todas);
     const nivel = peorDe(leidas) || sinNivel(leidas, numeros);
     return {
       id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(suyas, numeros), despues: cuentan(DESPUES[id], todas),

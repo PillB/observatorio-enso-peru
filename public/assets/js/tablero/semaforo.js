@@ -1,0 +1,61 @@
+// El semáforo del equipo junto a cada número grande: qué medida es, su color en el país y en qué departamentos está peor. Solo junta lo que
+// calcula gravedad.js. Va aparte del nivel de cada tema, que lo ponen las instituciones: no lo sube, no lo baja y no entra en la franja de avisos.
+import { DEP_NAMES } from '../lib/departamentos.js';
+import { CORTES } from './cortes-gravedad.js';
+import { indicadorDe } from './formulas.js';
+import { esPorDepartamento, gravedadDe, hayCorte } from './gravedad.js';
+import { medidaDe, MEDIDAS } from './medidas.js';
+
+/** Los números de siempre que son una medida. Se arma con ``ya``, y así no puede decir otra cosa que el selector. */
+const DE_SIEMPRE = new Map([...MEDIDAS.filter((m) => m.ya).map((m) => [m.ya, m.id]), ['respiratorias', 'respiratorias-se']]);
+/** Una fórmula propia no lleva color: los cortes son de cada medida, y no de lo que alguien calculó con ella. Su id («f1») no es de ninguna. */
+const medidaDelNumero = (x) => DE_SIEMPRE.get(x.id) || medidaDe(x.id)?.id || null;
+
+const POR_NOMBRE = Object.entries(DEP_NAMES).sort(([, a], [, b]) => a.localeCompare(b, 'es'));
+/** Con pocas camas, un porcentaje asusta más de lo que hay: se dice de cuántas sale. */
+const POCAS = 20;
+function conTamano(m, codigo, nombre, filas) {
+  const de = m.tipo === 'porcentaje' ? indicadorDe(m, codigo, filas)?.denominador : null;
+  return de && de < POCAS ? `${nombre} (son ${de})` : nombre;
+}
+/** Los departamentos en rojo, en ámbar y sin color, por nombre. Vacío si la medida o sus cortes no son por departamento. Los que quedan sin color se
+ * nombran: si no, parecería que están bien. */
+function porDepto(id, filas, cortes) {
+  const m = medidaDe(id), son = esPorDepartamento(id, cortes) ? POR_NOMBRE.map(([codigo, nombre]) => [conTamano(m, codigo, nombre, filas), gravedadDe(id, codigo, filas, cortes)?.color]) : [];
+  const los = (color) => son.filter(([, c]) => c === color).map(([nombre]) => nombre), nada = los(undefined);
+  return { rojo: los('rojo'), ambar: los('ambar'), nada: nada.length < son.length ? nada : nada.slice(0, 1).map(() => 'todos los departamentos') };
+}
+/** Si al país le falta un dato pero hay departamentos en rojo o en ámbar, se dice: callarlo los escondería. */
+const SIN_PAIS = { color: 'nada', dice: 'le falta un dato', corte: 'no se puede comparar', mejora: null, quien: 'una comparación del equipo', porque: '', ojo: null };
+
+/** El semáforo de un número: lo de gravedadDe en el país y ``en``: {rojo, ambar}, con sus departamentos. ``null`` si no tiene. */
+export function semaforoDe(x, filas, cortes = CORTES) {
+  const id = x.hay && !x.viejo && medidaDelNumero(x);
+  if (!id) return null;
+  const en = porDepto(id, filas, cortes), pais = gravedadDe(id, null, filas, cortes) || (en.rojo.length + en.ambar.length ? SIN_PAIS : null);
+  return pais && { ...pais, en };
+}
+/** Los temas con el semáforo puesto en cada número. */
+export function conSemaforo(temas, filas, cortes = CORTES) {
+  if (!cortes.length) return temas;
+  const porQue = (x) => (x.hay && !x.formula ? (hayCorte(medidaDelNumero(x), cortes) ? 'dato' : 'corte') : null);
+  const pone = (x) => { const semaforo = semaforoDe(x, filas, cortes); return { ...x, semaforo, sinColor: semaforo ? null : porQue(x) }; };
+  return temas.map((t) => ({ ...t, numeros: t.numeros.map(pone), despues: t.despues.map(pone) }));
+}
+
+const NOMBRE = { rojo: 'Rojo', ambar: 'Ámbar', verde: 'Verde', nada: 'Sin color' };
+export const nombreDe = (s) => NOMBRE[s.color];
+/** «⚑ 8 dep. en rojo», solo si están peor que el país: su color no puede esconderlos. */
+export function peorAdentro({ color, en }) {
+  const n = en.rojo.length;
+  return color !== 'rojo' && n ? `⚑ ${n} dep. en rojo` : '';
+}
+const lista = (titulo, l) => l.length > 0 && [titulo, l.join(', ')];
+/** Todo lo que hay que saber del color, para su explicación y su ventana: [título, texto]. */
+export const lineasDe = (s) => [
+  [`${nombreDe(s)} en el país`, s.dice],
+  ['Corte', `${s.corte}. Es ${s.quien}, no un aviso oficial.`],
+  ['Ojo', s.ojo],
+  ['Mejora', s.mejora && `llegó a su corte de mejora: ${s.mejora}`],
+  lista('En rojo', s.en.rojo), lista('En ámbar', s.en.ambar), lista('Sin color, porque falta un dato', s.en.nada),
+].filter((l) => l && l[1]);

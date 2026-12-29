@@ -184,7 +184,7 @@ function dengue(lista, corto) {
 
 /** El departamento donde el dengue sube más rápido. Con menos de cien casos en la semana, dos más ya son un porcentaje
  * enorme: no cuentan. */
-const CASOS_MINIMOS = 100;
+export const CASOS_MINIMOS = 100;
 function dondeSube(lista) {
   const casos = new Map(lista.filter((i) => i.familia === 'dengue-se').map((i) => [i.ambito.codigo, i.valor]));
   const [mayor] = lista.filter((i) => i.familia === 'dengue-cambio' && i.ambito.nivel === 'departamento' && vivo(i) && i.valor > 0 && casos.get(i.ambito.codigo) >= CASOS_MINIMOS)
