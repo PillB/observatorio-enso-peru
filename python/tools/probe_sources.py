@@ -38,12 +38,26 @@ from enso import registry  # noqa: E402
 # 403 a «Mozilla/5.0 (compatible; …)» y 200 a curl desde el mismo ejecutor) y otros que no envían su certificado
 # intermedio (repositorio.imarpe.gob.pe): la sonda mide lo que verá el pipeline.
 from enso.fetch import UA, ssl_context  # noqa: E402
+from enso.red_publica import HIDDEN, only_public, public_hop  # noqa: E402
 from enso.reach import ROBOTS_TIMEOUT_S, Robots, classify, get_checked, judge  # noqa: E402
 
 #: Días tras los que se olvida una URL que ya no está en el registro, contados desde la medición más reciente
 #: del archivo: los PDF que n8n siguió y los feeds retirados no crecen reachability.json para siempre, y una
 #: fuente que vuelve pronto conserva su historia.
 PRUNE_DAYS = 30
+
+
+def _took(cls: str, started: float) -> int:
+    """Los milisegundos. De un nombre sin dirección no se dicen: uno de la red local falla antes que uno que no existe."""
+    return 0 if cls == "dns" else int((time.monotonic() - started) * 1000)
+
+
+def _stopped(url: str, hop: str, verdict: bool | None, cls: str, vantage: str) -> dict:
+    """Lo que se publica de una redirección que no se siguió. El recolector mide el registro desde la casa de alguien, y de ahí no
+    sale a dónde llevó el router. Desde otra red va entera: el registro lee el robots.txt de ese destino (``registry._hop``)."""
+    shown = public_hop(url, hop, cls) if vantage == "peru-server" else hop
+    why = "no permite la ruta" if verdict is False else "sin respuesta"
+    return {"detail": f"redirige a {shown}: robots.txt {why}", "hop": shown} if shown else {"detail": HIDDEN}
 
 
 def probe(urls: list[str], vantage: str, timeout: float = 25.0,
@@ -56,7 +70,7 @@ def probe(urls: list[str], vantage: str, timeout: float = 25.0,
     robots.txt: un 4xx), ``disallowed`` o ``unreachable``."""
     if expect is None:
         expect = _expects(registry.build(reach={}))
-    client = httpx.Client(timeout=timeout, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context())
+    client = only_public(httpx.Client(timeout=timeout, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()))
     robots = Robots(client, timeout=min(timeout, ROBOTS_TIMEOUT_S))
     locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
     last: dict[str, float] = {}
@@ -87,16 +101,14 @@ def probe(urls: list[str], vantage: str, timeout: float = 25.0,
             finally:
                 last[host] = time.monotonic()
         if hop:
-            return url, {"class": "robots" if verdict is False else (robots.failure(hop) or "connect"),
-                         "http": status, "bytes": 0, "ms": int((time.monotonic() - started) * 1000),
-                         "detail": f"redirige a {hop}: robots.txt "
-                                   + ("no permite la ruta" if verdict is False else "sin respuesta"),
-                         "robots": "disallowed" if verdict is False else "unreachable", "hop": hop,
+            cls = "robots" if verdict is False else (robots.failure(hop) or "connect")
+            return url, {"class": cls, "http": status, "bytes": 0, "ms": _took(cls, started),
+                         "robots": "disallowed" if verdict is False else "unreachable", **_stopped(url, hop, verdict, cls, vantage),
                          "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage}
         cls, _, why = judge(status, body, headers.get("content-type", "") if headers else "",
                             (expect or {}).get(url), err, headers)
         return url, {"class": cls, "http": status, "bytes": len(body),
-                     "ms": int((time.monotonic() - started) * 1000), "detail": err or why,
+                     "ms": _took(cls, started), "detail": err or why,
                      "robots": "absent" if robots.source(url) == "absent" else "allowed",
                      "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage}
 

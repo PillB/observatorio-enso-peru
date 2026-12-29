@@ -101,6 +101,15 @@ it('la tarjeta de Mi zona solo dice «más» o «menos» si el intervalo lo perm
   assert.equal(L.rangoRazon([null, null]), '—');
 });
 
+it('un distrito es un solo lugar: su tarjeta cuenta años con daños, no «más lugares»', () => {
+  const piura = { ...D, recs: recs.filter((r) => r.u.startsWith('20')) }, N = sum.nombres;
+  const claros = (d, codes) => codes.map((c) => L.ninoCard(d, c, years)[0]).filter((t) => /^(Más|Menos) /.test(t));
+  const listas = [claros(piura, Object.keys(N.distrito).filter((c) => c.startsWith('20'))), claros(D, Object.keys(N.departamento))];
+  assert.ok(listas.every((l) => l.length >= 5), `con intervalo claro: ${listas.map((l) => l.length)}`);
+  assert.deepEqual(listas.map((l) => [...new Set(l.map((t) => t.replace(/^(Más|Menos) /, '')))]), [['años con daños'], ['lugares con daños']]);
+  assert.deepEqual(['20', '2001', '200101'].map(L.queCuenta), ['lugares con daños por año', 'lugares con daños por año', 'años con daños']);
+});
+
 it('donde el distrito no alcanza, la tarjeta da los conteos y el área mayor donde sí se sabe', () => {
   // Con «Sin diferencia clara» en grande, Piura, Trujillo, Chiclayo y Tumbes parecían lugares donde El Niño no pesa.
   const [title, note] = L.ninoCard(D, '200101', years);
