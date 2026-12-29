@@ -30,8 +30,11 @@ from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Le
                        no_futura, pedir_de, pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
-#: Tiempo para todos los pedidos de una corrida: el robot tiene 10 minutos y la meta es terminar en menos de 5.
-PRESUPUESTO_S = 240
+#: Tiempo para todos los pedidos de una corrida. El 28 de diciembre de 2026 usó 167 s en GitHub y más de 240 en otras dos máquinas:
+#: los avisos del SENAMHI gastaron 106 y las fuentes de salud, que van después, se quedaron sin tiempo.
+PRESUPUESTO_S = 300
+#: Una fuente que tarda más se nombra en el registro de la corrida.
+LENTA_S = 15
 #: Tiempo de un pedido entero. El boletín de diarreas del CDC (600 kB) tarda unos 50 s fuera del Perú.
 PEDIDO_S = 90
 #: La ingesta del tablero no acepta más de 1,5 MB (``MAX_DOCUMENTO``). El 28 de diciembre de 2026 pesaba 1,1 MB. Un día con avisos en todo el país pasaría de ahí por los distritos.
@@ -150,7 +153,10 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
     """El documento del contrato y los eventos de la corrida. Actualiza ``ctx.estado``."""
     fichas, filas, eventos = [], [], []
     for fuente, lector in lectores or LECTORES:
+        reloj = time.monotonic()
         ficha, suyas, dichos = lee_fuente(fuente, lector, ctx)
+        if (tardo := time.monotonic() - reloj) >= LENTA_S:
+            print(f"  {fuente.id}: {tardo:.0f} s")
         fichas.append(ficha)
         filas += suyas
         eventos += dichos

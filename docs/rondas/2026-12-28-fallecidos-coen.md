@@ -32,3 +32,10 @@ Encargo del propietario: «incluir y buscar cantidad de fallecidos por temas rel
    arregló un caso: la lista rompía la lectura del cuadro de Sapillica.
 5. La cifra de San Gabán es del 25 de diciembre, aunque el reporte es del 28. Gap: la fecha que se da es la del último reporte.
 6. Si el recolector del Perú se apaga, no hay reportes nuevos. La fuente vence a las 48 horas y lo dice.
+
+## Después: el tiempo de la lectura
+
+La primera corrida con las fuentes de salud usó 167 de sus 240 segundos en GitHub. En otras dos máquinas no alcanzó: los avisos del
+SENAMHI gastaron 106 segundos y el dengue, las camas y las defunciones, que se piden después, quedaron sin leer. Los reportes del COEN
+suman pedidos. La lectura tiene ahora 300 segundos, lo que cabe en los 6 minutos de su paso y los 10 de su trabajo. Toda fuente que tarda 15 segundos o más se
+nombra en el registro. Una prueba comprueba que la lectura acabe antes de que GitHub corte el paso.
