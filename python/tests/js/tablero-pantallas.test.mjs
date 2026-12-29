@@ -455,6 +455,19 @@ test('sin proyección vigente no se inventa un próximo', () => {
   assert.equal(proximo(DOCS, AHORA + 30 * 24 * H), null);
 });
 
+/** El titular con esos porcentajes de más de 20 y de más de 50 mm en todas las zonas. */
+function titularCon(veinte, cincuenta) {
+  const d = copia();
+  for (const x of d.prospectiva.pronosticos.filter((q) => q.peligro === 'lluvia'))
+    for (const q of x.probabilidades) if (q.evento.includes('20')) q.p = veinte; else if (q.evento.includes('50')) q.p = cincuenta;
+  return proximo(d, AHORA);
+}
+
+test('desde 40 % de pasar de 50 mm se dice que el modelo suele dar de más; con menos o con el de 20, que ya va corregido, no', () => {
+  const dicho = (x) => ['titular', 'texto'].map((k) => x[k].endsWith('; el modelo suele dar de más'));
+  assert.deepEqual([[0.9, 0.4], [0.9, 0.39], [0.9, 0]].map(([a, b]) => { const x = titularCon(a, b); return [x.mm, x.p, ...dicho(x)]; }), [[50, 0.4, true, true], [50, 0.39, false, false], [20, 0.9, false, false]]);
+});
+
 // --- Modo sala: 3.7.1 ----------------------------------------------------------------------------------------------
 
 test('doce horas en la sala: avisa desde 15 minutos antes, y la pausa detiene el cambio', () => {
