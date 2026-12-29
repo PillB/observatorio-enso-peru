@@ -173,11 +173,8 @@ def test_la_cabecera_nombra_la_parte_que_es_de_ejemplo(abre, cual):
     assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ([f"{NOMBRE_DE[cual]}: datos de ejemplo"] if cual else [])
 
 
-@pytest.mark.browser
-@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
-@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
-def test_con_el_titular_y_la_etiqueta_mas_largos_quien_informa_se_lee_en_un_renglon_por_fuente(abre, request, letra, ancho, alto):
-    """Quien informa quedaba en 60 px y cinco renglones, y la página pedía bajar 50 px (visto el 28 de diciembre de 2026)."""
+def _con_hechos_graves() -> dict:
+    """90 fallecidos por huaicos y tres cierres en la Panamericana Sur, con lo interno y la proyección de ejemplo."""
     docs = {k: {**d, "demo": k != "externo"} for k, d in copy.deepcopy(EJEMPLOS).items()}
     externo = docs["externo"]["indicadores"]
     base = {**next(i for i in externo if i["id"] == "aviso-lluvia:20"), "nivel": None, "estado": "vigente", "datosHasta": "2027-01-03T23:21:00Z"}
@@ -186,7 +183,15 @@ def test_con_el_titular_y_la_etiqueta_mas_largos_quien_informa_se_lee_en_un_reng
     externo.append({**base, "id": "vias:04", "familia": "vias", "dimension": "transporte", "ambito": arequipa, "valor": 3, "unidad": "tramos", "nombre": "Tramos cerrados"})
     externo += [{**base, "id": f"tramo:{k}", "familia": "tramo", "dimension": "transporte", "valor": None, "unidad": "estado", "ambito": {"nivel": "distrito", "codigo": "040307", "nombre": "Ocoña (Arequipa)"},
                  "nombre": f"Panamericana Sur, km {k}+000, cerrada por derrumbe. Tramo: A - B"} for k in (1, 5, 9)]
-    page, _ = abre(docs, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_con_el_titular_y_la_etiqueta_mas_largos_quien_informa_se_lee_en_un_renglon_por_fuente(abre, request, letra, ancho, alto):
+    """Quien informa quedaba en 60 px y cinco renglones, y la página pedía bajar 50 px (visto el 28 de diciembre de 2026)."""
+    page, _ = abre(_con_hechos_graves(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     assert page.locator(".tb-cab h1").inner_text() == "Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa"
     assert page.locator(".tb-cab .tb-ejemplo").inner_text() == "Frente interno y Lluvia prevista: datos de ejemplo"
     fuentes = page.locator(".tb-segun span")
