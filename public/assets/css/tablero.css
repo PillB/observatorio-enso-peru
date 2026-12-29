@@ -201,7 +201,7 @@ button.tb-chip { cursor: help; }
   .tb-p1.tb-con-desglose :is([data-seccion='mapa'], [data-seccion='mapa-viene']):not(.tb-plegada) { flex-basis: calc((100% - 1.2rem) * 0.3); }
   .tb-con-desglose .tb-tema { padding-block: 0; }
   .tb-con-desglose .tb-tema-cab .tb-chip { min-height: 0; padding-block: 0; }
-  .tb-con-desglose { --tb-n: 1.5rem; --tb-t: 0.8rem; --tb-s: 0.78rem; } .tb-con-desglose .tb-desglose { font-size: 0.78rem; line-height: 24px; margin-block: 0 !important; } /* 24 px para el dedo, también si parte en dos */
+  .tb-con-desglose { --tb-n: 1.5rem; --tb-t: 0.8rem; --tb-s: 0.78rem; } .tb-con-desglose .tb-desglose { font-size: 0.78rem; line-height: max(24px, 1.12em); margin-block: 0 !important; } /* 24 px para el dedo, también si parte en dos */
 }
 .tb-sala .tb-desglose, .tb-sala .tb-desglosa { display: none; } /* de lejos no se leen, y quitarían sitio a los números */
 .tb-kpi { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 0.35rem; min-width: 0; }
