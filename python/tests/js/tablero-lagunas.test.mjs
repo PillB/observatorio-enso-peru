@@ -62,7 +62,8 @@ test('el detalle dice cuántas se leyeron, pliega las verdes con su estado y no 
 test('en el mapa, un departamento sin laguna vigilada queda sin dato; con dos, lleva la más alta', () => {
   const { deptos } = leeCapas(filas(LAZO, GANG, ...VERDES)).lagunas;
   assert.deepEqual([...deptos.keys()].sort(), ['02', '08', '10', '12']);
-  assert.deepEqual([deptos.get('12').rango, deptos.get('10')], [2, { rango: 1, dice: 'Gangrajanca, amarillo; Carhuacocha, verde' }]);
+  assert.deepEqual([deptos.get('12').rango, deptos.get('10')], [2, { rango: 1, dice: 'Gangrajanca, amarillo; Carhuacocha, verde, sin nivel publicado' }]);
+  assert.deepEqual([deptos.get('02').dice, deptos.get('08').dice], ['Palcacocha, verde, sin nivel publicado', 'Upiscocha, verde']);
 });
 
 test('en el mapa, un verde al que le falta otra laguna del departamento queda sin dato; un color alto, no', () => {

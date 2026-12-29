@@ -8,6 +8,7 @@ import { GENTE, VIVIENDAS } from './poblacion-distritos.js';
 import { colorPropio, eventosDe } from './reciente.js';
 import { TEMAS } from './temas.js';
 import { diaLima, fechaCorta } from './tiempo.js';
+import { sinMedida } from './modelo1.js';
 
 const vivo = (i) => i.estado === 'vigente';
 /** Con menos de 5 personas el número se reserva. Se pinta como si fuera una: es lo menos que puede ser, y no es «sin dato». */
@@ -60,7 +61,7 @@ function quebradas(lista) {
     finos: new Map(distritos.map((i) => [i.ambito.codigo, delAviso(i)])), corte: 'distrito', de: suyos };
 }
 
-const LAGUNA = (i) => i.ambito.nombre.replace(/ \(.*$/, ''), COLOR_LAGUNA = (i) => (!vivo(i) ? 'sin dato' : i.rango ? PALABRA[i.rango].toLowerCase() : 'verde');
+const LAGUNA = (i) => i.ambito.nombre.replace(/ \(.*$/, ''), COLOR_LAGUNA = (i) => (!vivo(i) ? 'sin dato' : i.rango ? PALABRA[i.rango].toLowerCase() : `verde${sinMedida(i) ? ', sin nivel publicado' : ''}`);
 /** El INAIGEM vigila cinco lagunas: un departamento sin ninguna no está «sin peligro», no se sabe. Tampoco va en verde uno al que le falta la
  * lectura de una de las suyas: pudo estar en rojo. Lo alto que sí se leyó pinta igual. */
 function lagunas(lista) {
