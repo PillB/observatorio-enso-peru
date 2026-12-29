@@ -165,3 +165,9 @@ def test_el_correo_prefiere_el_aviso_que_tiene_pagina_propia():
     propia = {"url": "https://portal.indeci.gob.pe/aviso-12"}
     assert L.own_page_first([{"url": None}, general, propia]) is propia
     assert L.own_page_first([general]) is general and L.own_page_first([{"url": None}]) is None
+
+
+@pytest.mark.parametrize("enlace", ["http://[abc/x", "http://[abc/x?service=wfs"])
+def test_un_enlace_mal_formado_no_detiene_las_noticias(enlace):
+    """Sintético: un corchete suelto en el enlace de un medio hacía fallar ``urlsplit``."""
+    assert L.addresses(enlace, None) == {"url": enlace}

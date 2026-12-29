@@ -22,8 +22,13 @@ INSTITUTION = "institucion"
 
 
 def is_data(url: str) -> bool:
-    """Si la dirección responde un archivo o una consulta de datos, y no una página."""
-    return bool(_QUERY_RE.search(url or "") or _FILE_RE.search(urlsplit(url or "").path))
+    """Si la dirección responde un archivo o una consulta de datos, y no una página. Una que no se puede partir
+    («http://[abc/x», en el RSS de un medio) no lo es: detenía el armado de todas las noticias."""
+    try:
+        path = urlsplit(url or "").path
+    except ValueError:
+        return False
+    return bool(_QUERY_RE.search(url or "") or _FILE_RE.search(path))
 
 
 def home_page(feed) -> str:

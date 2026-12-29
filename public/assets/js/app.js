@@ -1114,7 +1114,7 @@ function clusterItem(c, deps = {}, dep = '') {
 function valida({ ver, ...p }) {
   const de = (v, ok) => (ok ? v : '');
   const tab = NEWS_TABS.some(([k]) => k === p.tab) ? p.tab : 'oficial';
-  return { ...p, tab, tipo: de(p.tipo, NEWS_KINDS.some(([k]) => k === p.tipo)), peligro: de(p.peligro, p.peligro === 'enso' || HAZARD_LABEL[p.peligro]),
+  return { ...p, tab, tipo: de(p.tipo, NEWS_KINDS.some(([k]) => k === p.tipo)), peligro: de(p.peligro, p.peligro === 'enso' || Object.hasOwn(HAZARD_LABEL, p.peligro)),
     ...AM.readFilter({ ...p, dep: de(p.dep, tab !== 'mundo') }) };
 }
 
