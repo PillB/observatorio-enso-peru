@@ -859,3 +859,20 @@ test('camas con dengue: cuántas están fuera de sus unidades, solo si las dos c
   assert.doesNotMatch(x({ datosHasta: '2027-01-01T12:00:00Z' }), /otros servicios/);
   assert.doesNotMatch(x({ valor: null, estado: 'sin_dato', motivo: 'x' }), /otros servicios/);
 });
+
+test('con reportes del COEN sin leer, el número y el titular lo dicen: 64 después de 90 no puede leerse como que bajó', () => {
+  const con = (cuales) => filas(ind('fallecidos-huaicos', 'PE', 'impacto', { valor: 64, nombre: `Al menos${cuales}: fallecidos por huaicos, en reportes del COEN desde el 24/12` }));
+  const extra = (cuales) => cincoTemas(con(cuales)).find((t) => t.id === 'huaicos').numeros.find((x) => x.victimas).extra, titular = (cuales) => JSON.stringify(hechosGraves(con(cuales), AHORA));
+  for (const [cuales, dice] of [[' (faltan 31 reportes por leer)', 'faltan 31 reportes'], [' (falta 1 reporte que no llegó)', 'falta 1 reporte']]) {
+    assert.equal(extra(cuales), `${dice}; COEN, desde el 24/12`);
+    assert.ok(titular(cuales).includes(`COEN, ${dice}; desde el 24/12`), titular(cuales));
+  }
+  assert.equal(extra(''), 'COEN, desde el 24/12');
+  assert.doesNotMatch(titular(''), /falta/);
+});
+
+test('la frase que busca la pantalla es la que escribe el robot', () => {
+  const robot = readFileSync(new URL('../../enso/tablero/ext_coen.py', import.meta.url), 'utf8');
+  assert.match(robot, /f"faltan \{n\} reportes"/);
+  assert.match(robot, /"falta 1 reporte"/);
+});

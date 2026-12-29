@@ -65,6 +65,9 @@ export function antesDe(i, ahora) {
   return dias === 1 ? 'el día anterior' : `${dias} días antes`;
 }
 
+/** «faltan 31 reportes»: una cuenta del COEN a la que le falta leer parte lo dice en su nombre (ext_coen.py). Sin decirlo, 64 después de 90 parece que bajó. */
+export const leFaltan = (i) => /^Al menos \((faltan? \d+ reportes?)\b/.exec(i.nombre)?.[1] || '';
+
 const SEMANA = 7;
 /** Las camas, contra el mismo día de la semana anterior: domingos y feriados declaran menos hospitales, y contra ayer un domingo parecería que se
  * acaban. Ese día se busca por su fecha en la historia diaria, que puede llegar solo hasta ayer; si no está, no se compara. */
