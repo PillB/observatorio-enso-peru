@@ -1,0 +1,30 @@
+# 2026-12-29 · Lagunas glaciares y existencias de medicinas
+
+Encargo del equipo: que el Tablero muestre la laguna que está en naranja y dónde faltan medicinas.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El INAIGEM publica el semáforo de cinco lagunas; Lazohuntay estaba 2 cm sobre su umbral crítico. DIGEMID publica existencias, pero rechaza la lectura automática | Sin prueba: es una medición |
+| R1 | Meta: copiar el color del INAIGEM sin interpretarlo, y mostrar las existencias diciendo de qué mes son. Roles: DOM, DSV, QRE | `test_las_cinco_con_el_color_del_inaigem_y_su_nivel` |
+| R2 | En los datos reales, dos de los tres verdes no traen nivel | `test_las_cinco_con_el_color_del_inaigem_y_su_nivel` |
+| R3 | Rutas, abajo | Abajo |
+| R4 | Objeciones, abajo | Abajo |
+| R5 | `ext_lagunas.py`, fila y capa propias; `tablero_existencias.py`, dos capas y dos tablas en Medicinas | `test_tablero_lagunas.py`, `tablero-lagunas.test.mjs`, `test_tablero_existencias.py`, `tablero-existencias.test.mjs` |
+| R6 | Lista vacía, color desconocido, estación que falta, inactiva, nueva o sin medir | `test_si_la_lista_cambio_no_se_publica_nada` y las demás de ese archivo |
+| R7 | Un documento anterior, sin lagunas, no dice que falten | `seEspera`, en `tablero-reciente.test.mjs` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+## Decision red team
+
+| Ruta | Por qué se descarta o se elige |
+|---|---|
+| Juntar las lagunas con «Ríos y embalses» | Otro peligro y otra escala: una laguna taparía a un río en rojo |
+| Las existencias en el documento de cada hora | Pesan y no cambian en el mes. El documento ya se acerca a su tope |
+| **Fila propia para las lagunas; existencias en un archivo de la página** | Elegida |
+
+1. Un verde sin nivel tranquiliza sin medir. Fixed: se dice cuántos son.
+2. Alguien puede usar el Tablero como alerta temprana. Fixed: el detalle dice que no lo es y enlaza el visor.
+3. La foto de medicinas envejece. Fixed: lleva su mes. Gap: actualizarla depende de una persona.
+4. Noviembre y octubre se pueden leer como una serie. Fixed: capas y tablas aparte, y se dice que no se comparan.
+5. Ninguna de las dos cuenta en «Dónde coinciden». Gap: es decisión del propietario.
+6. No se sabe si el INAIGEM responde desde GitHub. Gap: se verá en la primera corrida; si no responde, el Tablero lo dice.

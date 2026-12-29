@@ -2,7 +2,8 @@
 // provincia o distrito. Funciones puras, sin HTML. Un lugar sin dato no lleva color: no es lo mismo que «sin aviso».
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { sinSubir } from './cifras.js';
+import { PALABRA, sinSubir } from './cifras.js';
+import { BAJO_80, enDepartamentos, enProvincias, HASTA_60 } from './existencias.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { GENTE, VIVIENDAS } from './poblacion-distritos.js';
 import { colorPropio, eventosDe } from './reciente.js';
@@ -16,6 +17,9 @@ const seSabe = (i) => i.valor !== null || sonPocos(i);
 const reservado = (tramo, que) => ({ tramo, valor: 0, pocos: true, dice: `menos de 5 ${que}` });
 export const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
 const dep = (i) => i.ambito.codigo.slice(0, 2);
+const CODIGO = new Map(Object.entries(DEP_NAMES).map(([codigo, nombre]) => [nombre, codigo]));
+/** Una estación no trae el código de su departamento: lo dice entre paréntesis, «Tambogrande (Piura)». */
+export const deptoDe = ({ nivel, codigo, nombre }) => (nivel === 'estacion' ? CODIGO.get(/\(([^()]+)\)$/.exec(nombre)?.[1]) || '' : codigo.slice(0, 2));
 const enDeptos = (lista, familia) => lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento');
 const masViejo = (l) => l.map((i) => i.datosHasta).filter(Boolean).sort()[0] || null;
 const TODOS = Object.keys(POBLACION);
@@ -55,6 +59,16 @@ function quebradas(lista) {
   const suyos = enDeptos(lista, 'quebradas-distritos').filter(vivo), distritos = lista.filter((i) => DISTRITO_EN_AVISO.has(i.familia) && vivo(i));
   return { deptos: new Map(suyos.map((i) => [i.ambito.codigo, { rango: i.rango, dice: i.valor ? `${n(i.valor, 'distrito', 'distritos')} en aviso` : '' }])),
     finos: new Map(distritos.map((i) => [i.ambito.codigo, delAviso(i)])), corte: 'distrito', de: suyos };
+}
+
+/** El INAIGEM vigila cinco lagunas: un departamento sin ninguna no está «sin peligro», no se sabe. */
+function lagunas(lista) {
+  const suyas = lista.filter((i) => i.familia === 'laguna' && vivo(i)).sort((a, b) => b.rango - a.rango), deptos = new Map();
+  for (const i of suyas) {
+    const c = deptoDe(i.ambito), antes = deptos.get(c), dice = `${i.ambito.nombre.replace(/ \(.*$/, '')}, ${i.rango ? PALABRA[i.rango].toLowerCase() : 'verde'}`;
+    deptos.set(c, antes ? { ...antes, dice: `${antes.dice}; ${dice}` } : { rango: i.rango, dice });
+  }
+  return { deptos, finos: new Map(), corte: 'departamento', de: suyas, nota: 'Solo hay estación en cinco lagunas: donde no hay color, no se sabe.' };
 }
 
 /** Un departamento del que no llegó ningún hecho suelto. El reporte de vías cuenta ahí las que llevan más de una semana con el paso
@@ -186,6 +200,7 @@ export const CAPAS = {
   rios: { tema: 'inundacion', titulo: 'Ríos', lee: rios, niveles: 'oficial' },
   'lluvia-medida': { tema: 'inundacion', titulo: 'Lluvia ya medida', lee: conteo('umbral-lluvia', MEDIDA, 'estación llegó a su umbral', 'estaciones llegaron a su umbral'), aparte: true, niveles: MEDIDA, unidad: 'Estaciones que llegaron a su umbral de lluvia' },
   quebradas: { tema: 'huaicos', titulo: 'Posible huaico', lee: quebradas, niveles: 'oficial' },
+  lagunas: { tema: 'huaicos', titulo: 'Lagunas glaciares', lee: lagunas, aparte: true, niveles: 'oficial' },
   agua: { tema: 'servicios', titulo: 'Agua', lee: deHechos(['corte-imprevisto', 'corte-programado'], 'agua-cortes', 'corte', 'cortes'), niveles: 'propio' },
   luz: { tema: 'servicios', titulo: 'Electricidad', lee: electricidad, aparte: true, niveles: 'propio' },
   transporte: { tema: 'servicios', turno: true, titulo: 'Vías', lee: deHechos(['tramo', 'via-limitada', 'via-demora'], 'vias', 'tramo de vía', 'tramos de vía'), niveles: 'propio' },
@@ -197,6 +212,8 @@ export const CAPAS = {
   uviclin: { tema: 'sanitario', titulo: 'Camas solo para dengue', lee: ocupacion('camas-uviclin-libres'), niveles: CAMAS, unidad: '% ocupado en las unidades solo para dengue' },
   uci: { tema: 'sanitario', titulo: 'Cuidados intensivos', lee: ocupacion('camas-uci-disponibles'), aparte: true, niveles: CAMAS, unidad: '% de camas UCI ocupadas' },
   medicinas: { tema: 'sanitario', titulo: 'Medicinas', lee: medicinas, niveles: 'nota', unidad: 'Notas de faltantes en 30 días' },
+  existencias: { tema: 'sanitario', titulo: 'Existencias', lee: enDepartamentos, aparte: true, niveles: BAJO_80, unidad: '% de establecimientos con 80 % o menos de sus medicamentos esenciales' },
+  'existencias-provincia': { tema: 'sanitario', titulo: 'Existencias por provincia', lee: enProvincias, aparte: true, niveles: HASTA_60, unidad: '% de establecimientos con 60 % o menos de sus productos' },
   respiratorias: { tema: 'enfermedades', titulo: 'Respiratorias, menores de 5', lee: porCadaNino, aparte: true, niveles: NINOS, unidad: 'Episodios en el año por cada 100 niños menores de 5' },
   diarreas: { tema: 'enfermedades', titulo: 'Diarreas', lee: tasa('diarreas-se', 1e5, DIARREAS, 'episodios por 100 000 habitantes en la semana'), aparte: true, niveles: DIARREAS, unidad: 'Episodios de la semana por 100 000 habitantes' },
 };

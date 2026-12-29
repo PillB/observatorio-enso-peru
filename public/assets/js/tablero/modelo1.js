@@ -12,7 +12,7 @@ import { cuando, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
 export { cifra, nombreDe, PALABRA };
 
 export const DIMENSIONES = [
-  ['lluvia', 'Lluvia'], ['rios', 'Ríos y embalses'], ['quebradas', 'Quebradas'], ['agua', 'Agua'], ['luz', 'Electricidad'], ['transporte', 'Transporte'],
+  ['lluvia', 'Lluvia'], ['rios', 'Ríos y embalses'], ['quebradas', 'Quebradas'], ['lagunas', 'Lagunas glaciares'], ['agua', 'Agua'], ['luz', 'Electricidad'], ['transporte', 'Transporte'],
   ['combustible', 'Energía'], ['enfermedades', 'Enfermedades'], ['salud', 'Salud'], ['medicinas', 'Medicinas'], ['impacto', 'Impacto humano'], ['social', 'Problemas sociales'], ['alimentos', 'Alimentos'], ['enfen', 'ENFEN'],
 ];
 
@@ -485,9 +485,21 @@ function conPropio(id, { lista, sueltos }, oficial, ahora) {
   return { ...propio, texto: `${propio.texto}${nivelTapado(oficial, ultimoNivel(lista, ahora))}`, falta: oficial.falta, oficial };
 }
 
+/** Las lagunas: las del color más alto por su nombre y, aparte, las que están en uno menor. En verde se dice cuántas no publican su nivel: ese
+ * verde no tiene una medición a la vista. */
+export const sinMedida = (i) => i.rango === 0 && !/\d/.test(i.nivel.texto);
+function deLagunas(fila, lista) {
+  if (!fila.peores) return fila;
+  const vivas = lista.filter((i) => vivo(i) && i.rango !== null), sin = vivas.filter(sinMedida).length;
+  if (!rangoDe(fila)) return { ...fila, texto: `${n(vivas.length, 'laguna', 'lagunas')} en verde${sin ? `; ${fmtNumber(sin)} sin nivel publicado` : ''}` };
+  const otras = [2, 1].filter((r) => r < rangoDe(fila)).map((r) => [r, vivas.filter((i) => i.rango === r)]).filter(([, l]) => l.length);
+  return { ...fila, texto: juntas(fila.texto, ...otras.map(([r, l]) => `en ${PALABRA[r].toLowerCase()}, ${enumera(l.map((i) => i.ambito.nombre))}`)) };
+}
+
 /** La fila de un tema con lo reciente. Un hecho registrado a mano sin nivel no se pierde: si no llena la fila, suma
  * su lugar o, si la fila ya nombra ese lugar por otro motivo, el hecho entero. */
 function filaDe(id, datos, ahora) {
+  if (id === 'lagunas') return deLagunas(deFuentes(datos, ahora), datos.lista);
   const fila = conPropio(id, datos, deFuentes(datos, ahora), ahora), mano = registrado(datos.lista);
   if (!mano || fila.de === mano.de) return fila;
   if (fila.chip === 'r0') return { ...mano, oficial: fila };

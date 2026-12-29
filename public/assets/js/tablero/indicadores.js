@@ -49,7 +49,7 @@ function deAvisos(o, t) {
 // --- Frente externo -------------------------------------------------------------------------------------------------------
 
 /** Los temas cuyo nivel lo da una institución. Los demás cuentan o anticipan. */
-const DE_ALERTA = ['lluvia', 'rios', 'quebradas', 'enfen'];
+const DE_ALERTA = ['lluvia', 'rios', 'quebradas', 'lagunas', 'enfen'];
 
 const deTema = (demo) => (f) => ({
   id: `tema-${f.id}`, clase: DE_ALERTA.includes(f.id) ? 'alerta' : 'riesgo', titulo: f.titulo, chip: [f.chip, f.palabra], hora: f.hora, boletin: f.boletin, ejemplo: demo.externo && 'externo', origen: f.modelo ? 'Modelo' : f.propio ? 'Criterio del tablero' : '',

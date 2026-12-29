@@ -2,7 +2,7 @@
 // El número y su lista salen de las mismas filas; si no suman igual, se dice. Funciones puras, sin HTML.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { n, sonPocos } from './capas.js';
+import { deptoDe, n, sonPocos } from './capas.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { eventosDe } from './reciente.js';
 import { danadaPorHuaico } from './temas.js';
@@ -10,9 +10,6 @@ import { lugaresDeVia } from './vias.js';
 
 const vivo = (i) => i.estado === 'vigente';
 const alta = (i) => vivo(i) && i.rango >= 2;
-const CODIGO = new Map(Object.entries(DEP_NAMES).map(([codigo, nombre]) => [nombre, codigo]));
-/** Una estación no trae el código de su departamento: lo dice entre paréntesis, «Tambogrande (Piura)». */
-const deptoDe = ({ nivel, codigo, nombre }) => (nivel === 'estacion' ? CODIGO.get(/\(([^()]+)\)$/.exec(nombre)?.[1]) || '' : codigo.slice(0, 2));
 const sinParentesis = (nombre) => nombre.replace(/ \([^()]*\)$/, '');
 
 /** Un hecho suelto con su lugar, hasta donde la fuente lo diga. */

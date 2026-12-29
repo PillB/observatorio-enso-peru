@@ -26,16 +26,16 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
 |---|---|---|---|
 | Enfermedades | Dengue y leptospirosis, y las demás enfermedades | Casos de la última semana cerrada de dengue, leptospirosis, neumonía de toda la población y diarreas, con sus fallecidos del año. Al abrir: respiratorias en menores de 5 | Dengue frente a su peor semana, casos y fallecidos |
 | Inundación pluvial | Lluvia, Ríos y embalses | Estaciones de río en naranja o rojo; provincias con aviso de lluvia | Gente en aviso, Lluvia, Ríos |
-| Movimiento en masa (huaicos) | Quebradas | Tramos de vía dañados por huaico; distritos con aviso | Gente en aviso, Posible huaico |
+| Movimiento en masa (huaicos) | Quebradas, Lagunas glaciares | Tramos de vía dañados por huaico; distritos con aviso | Gente en aviso, Posible huaico, Lagunas glaciares |
 | Servicios esenciales | Agua, Electricidad, Transporte, Energía (emergencias de suministro), Alimentos, Problemas sociales | Cortes de agua en curso; cortes de luz en 24 horas; vías nacionales cerradas | Conexiones sin agua, Agua, Electricidad, Vías, Combustible |
-| Sistema sanitario | Camas, Medicinas, Impacto humano | Camas libres, libres solo para dengue y ocupadas por dengue; notas por falta de medicinas | Camas ocupadas, Medicinas |
+| Sistema sanitario | Camas, Medicinas, Impacto humano | Camas libres, libres solo para dengue y ocupadas por dengue; notas por falta de medicinas | Camas ocupadas, Medicinas, Existencias, Existencias por provincia |
 
 * **Lo que no es de ninguno** (hoy, el estado del ENFEN) va al pie, y ahí cae también una fila que esta página todavía no conoce.
 * **Cada número dice si ya ocurre, si es un pronóstico o si es de un modelo**, y su fecha. Al pasar el puntero, enfocarlo o tocarlo se explica qué
   quiere decir cada nivel, con las palabras de quien lo emite (`niveles.js`). Donde la institución no da una probabilidad, se dice que
   no la da: no se pone un porcentaje propio.
 * **Un rojo o un naranja nunca queda solo en el detalle.** Si ninguno de los dos números lo explica, o si ese número hoy falta, la
-  tarjeta lo nombra debajo (`otrosAltos`).
+  tarjeta lo nombra debajo (`otrosAltos`). Una laguna glaciar se nombra desde amarillo, a pedido del equipo; las verdes van plegadas en su detalle, con su estado.
 * **Subió, bajó o sigue igual.** Al lado del número, ▲ rojo si empeoró, ▼ verde si mejoró y – ámbar si no cambió. El color dice si es
   peor o mejor y la flecha hacia dónde fue: menos camas libres es ▼ rojo. Sin una lectura anterior comparable no hay marca (`giro`).
 * **Lo que nadie publica no lleva renglón.** El propietario pidió quitar los avisos de electricidad y de fallecidos por lluvias: cuando haya cifra, entra como un número más. La de electricidad ya llega de OSINERGMIN; si un día no responde, se dice. No cuenta en «Dónde coinciden».

@@ -1,0 +1,126 @@
+"""El semáforo de las lagunas glaciares que vigila el INAIGEM: Palcacocha, Carhuacocha, Gangrajanca, Lazohuntay y Upiscocha.
+
+Es la misma lectura pública, sin usuario, que usa su visor en tiempo real: la lista de estaciones trae el semáforo de cada una y otra
+dirección, su nivel del agua, sus umbrales y la hora de la medición.
+
+* **El color es el del INAIGEM.** Aquí no se calcula: si el nivel y el semáforo no coinciden, vale el semáforo.
+* **Un verde puede no tener una medición detrás.** El 28 de diciembre de 2026, Palcacocha y Carhuacocha estaban en verde sin publicar
+  su nivel: la fila lo dice.
+* **Una estación que desaparece de la lista es un hueco**, no un verde: se compara con las cinco conocidas. Una nueva se avisa, y no
+  se muestra hasta agregarla a ``LAGUNAS``, porque su departamento no viene en la respuesta.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Callable, NamedTuple, Optional
+
+from .ext_base import Contexto, EscalaCambiada, Fuente, FuenteCaida, Lectura, _json, ambito, campo, desde_iso, horas, hueco, indicador, iso, no_futura, numero
+
+VISOR = "https://cenmgem.inaigem.gob.pe/monitoreo-tiempo-real"
+API = "https://monitoreo-api.inaigem.gob.pe/api/public/stations"
+INAIGEM = Fuente("inaigem-lagunas", "INAIGEM", "Semáforo de las lagunas glaciares", VISOR, "Información pública (Ley N° 27806)", "observado", 3, "rios")
+#: Una estación mide cada pocos minutos. Pasado este tiempo, su nivel ya no dice cómo está la laguna.
+MAX_HORAS_MEDIDA = 3
+NOMBRE = "Semáforo de la laguna"
+ESCALA = "INAIGEM, semáforo de lagunas glaciares"
+COLORES = {"verde": 0, "amarillo": 1, "naranja": 2, "rojo": 3}
+
+
+class Laguna(NamedTuple):
+    nombre: str
+    distrito: str
+
+
+#: Código de la estación → laguna y distrito en que cae su punto, según los límites del INDECI (``enso.limites``).
+LAGUNAS = {"HID-ANC-PALC01-2025": Laguna("Palcacocha", "020105"), "HID-HUA-CARH01-2026": Laguna("Carhuacocha", "101004"),
+           "HID-HCO-GANG01-2024": Laguna("Gangrajanca", "101001"), "HID-HUA-LAZUN01-2026": Laguna("Lazohuntay", "120101"),
+           "HID-CUS-UPIS01-2026": Laguna("Upiscocha", "081210")}
+
+
+def _donde(codigo: str) -> dict:
+    laguna = LAGUNAS[codigo]
+    return {"nivel": "estacion", "codigo": codigo, "nombre": f"{laguna.nombre} ({ambito(laguna.distrito[:2])['nombre']})"}
+
+
+def _metros(v: float, decimales: int = 2) -> str:
+    return f"{v:.{decimales}f}".replace(".", ",")
+
+
+def _hasta_el_critico(valor: float, umbrales: dict) -> str:
+    """Cuánto falta para el umbral crítico, o cuánto lo pasa."""
+    critico = umbrales.get("umbral_crit")
+    if critico is None:
+        return ""
+    cm = round((numero(critico, "umbral crítico") - valor) * 100)
+    lejos = f"{abs(cm)} cm" if abs(cm) < 100 else f"{_metros(abs(cm) / 100)} m"
+    if cm == 0:
+        return ", justo en su umbral crítico"
+    return f", a {lejos} de su umbral crítico" if cm > 0 else f", {lejos} sobre su umbral crítico"
+
+
+def _medida(cuerpo: bytes, clave: str, ahora: datetime) -> Optional[tuple[datetime, str]]:
+    """(hora de la medición, lo que dice), o ``None`` si la estación no publica su nivel."""
+    m = _json(cuerpo, clave)
+    valor = campo(m, "value")
+    if valor is None:
+        return None
+    umbrales = campo(m, "thresholds") or {}
+    if not isinstance(umbrales, dict):
+        raise FuenteCaida("los umbrales de una laguna cambiaron de forma")
+    valor = numero(valor, "nivel de la laguna")
+    return no_futura(desde_iso(campo(m, "measured_at")), ahora), f"{_metros(valor)} m s. n. m.{_hasta_el_critico(valor, umbrales)}"
+
+
+def _nivel(color: str, dice: str) -> dict:
+    return {"rango": COLORES[color], "texto": f"{color.capitalize()}: {dice}", "escala": ESCALA, "original": color}
+
+
+def _color(e: dict) -> str:
+    color = campo(e, "semaforo")
+    if color not in COLORES:
+        raise EscalaCambiada("el semáforo de una laguna trae un color que no conocemos", repr(color)[:40])
+    return color
+
+
+def _fila(ctx: Contexto, e: dict) -> dict:
+    """El semáforo vale aunque no se pueda leer el nivel, y lo dice. Con una medición vieja, no: es de cuando se midió."""
+    codigo, color = e["codigo"], _color(e)
+    clave = f"laguna-{LAGUNAS[codigo].nombre.lower()}.json"
+    try:
+        medida, dice = _medida(ctx.pedir(clave, f"{API}/{int(numero(campo(e, 'id'), 'estación'))}/map-state"), clave, ctx.ahora), "sin nivel publicado"
+    except FuenteCaida:
+        medida, dice = None, "no se pudo leer su nivel"
+    hasta, dice = medida or (ctx.ahora, dice)
+    tarde = "La estación no manda una medición nueva hace más de 3 horas" if horas(ctx.ahora, hasta) > MAX_HORAS_MEDIDA else None
+    return indicador(f"laguna:{codigo}", "rios", NOMBRE, "nivel", INAIGEM, _donde(codigo), COLORES[color], hasta, nivel_=_nivel(color, dice), atrasado=tarde)
+
+
+def _estaciones(ctx: Contexto) -> list[dict]:
+    lista = _json(ctx.pedir("lagunas-estaciones.json", API), "las lagunas").get("estaciones")
+    if not isinstance(lista, list) or not lista or not all(isinstance(e, dict) and isinstance(e.get("codigo"), str) for e in lista):
+        raise FuenteCaida("la lista de lagunas llegó vacía o cambió de forma")
+    return lista
+
+
+def _falta(codigo: str, motivo: str) -> dict:
+    return hueco(f"laguna:{codigo}", "rios", NOMBRE, "nivel", INAIGEM, _donde(codigo), motivo)
+
+
+def lagunas(ctx: Contexto) -> Lectura:
+    por_codigo = {e["codigo"]: e for e in _estaciones(ctx)}
+    filas = []
+    for codigo in LAGUNAS:
+        e = por_codigo.get(codigo)
+        filas.append(_falta(codigo, "El INAIGEM no la incluye en su lista") if e is None else
+                     _falta(codigo, "El INAIGEM la da por inactiva") if e.get("activa") is False else _fila(ctx, e))
+    leidas = [f for f in filas if f["estado"] == "vigente"]
+    if not any(c in por_codigo for c in LAGUNAS):
+        raise FuenteCaida("la lista de lagunas no trae ninguna de las conocidas")
+    nuevas = sorted(set(por_codigo) - set(LAGUNAS))
+    avisos = [("tablero-laguna-nueva", f"el INAIGEM vigila {len(nuevas)} que el Tablero no muestra; la primera: {nuevas[0][:40]}")] if nuevas else []
+    hasta = max((f["datosHasta"] for f in filas if f["datosHasta"]), default=iso(ctx.ahora))
+    return Lectura(filas, desde_iso(hasta), (len(filas), len(leidas)), f"{len(leidas)} de {len(filas)} lagunas leídas", avisos)
+
+
+LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(INAIGEM, lagunas)]

@@ -12,9 +12,9 @@ import { rangoDe } from './modelo1.js';
 export const TEMAS = [
   { id: 'enfermedades', titulo: 'Enfermedades', corto: 'Enfermedades', filas: ['enfermedades', 'salud'], capas: ['dengue', 'dengue-pico', 'leptospirosis', 'muertes', 'respiratorias', 'diarreas'] },
   { id: 'inundacion', titulo: 'Inundación pluvial', corto: 'Inundación', filas: ['lluvia', 'rios', 'impacto'], capas: ['lluvia-gente', 'lluvia', 'lluvia-medida', 'rios'] },
-  { id: 'huaicos', titulo: 'Movimiento en masa (huaicos)', corto: 'Huaicos', filas: ['quebradas'], capas: ['quebradas-gente', 'quebradas'] },
+  { id: 'huaicos', titulo: 'Movimiento en masa (huaicos)', corto: 'Huaicos', filas: ['quebradas', 'lagunas'], capas: ['quebradas-gente', 'quebradas', 'lagunas'] },
   { id: 'servicios', titulo: 'Servicios esenciales', corto: 'Servicios', filas: ['agua', 'luz', 'transporte', 'combustible', 'alimentos', 'social'], capas: ['agua-gente', 'agua', 'luz', 'transporte', 'combustible'] },
-  { id: 'sanitario', titulo: 'Sistema sanitario', corto: 'Sanitario', filas: ['medicinas'], capas: ['camas', 'uviclin', 'uci', 'medicinas'] },
+  { id: 'sanitario', titulo: 'Sistema sanitario', corto: 'Sanitario', filas: ['medicinas'], capas: ['camas', 'uviclin', 'uci', 'medicinas', 'existencias', 'existencias-provincia'] },
 ];
 const DE_TEMA = new Map(TEMAS.flatMap((t) => t.filas.map((f) => [f, t.id])));
 /** El tema de una fila, o ``null``: el ENFEN es el estado del país, y una fila que esta página no conoce se ve aparte. */
@@ -224,8 +224,10 @@ const cuentan = (lista = [], todas) => lista.map(([de, cuenta]) => { const x = c
 
 /** ¿Ese número dice por qué la fila está alta? Uno que falta, no; uno sin nivel, solo si el nivel lo puso el Tablero contando. */
 const explica = (x, f) => x.de === f.id && x.hay && ((x.rango ?? 0) >= rangoDe(f) || Boolean(f.propio));
+/** Desde qué nivel se nombra un tema en su tarjeta. Una laguna, desde amarillo: lo pidió el equipo. */
+const DESDE = { lagunas: 1 };
 /** Los hechos altos o en crisis de un tema que ninguno de sus dos números explica: un rojo no puede quedar solo en el detalle. */
-const otrosAltos = (filas, numeros) => filas.filter((f) => !numeros.some((x) => explica(x, f)) && (rangoDe(f) >= 2 || f.grupo === 'crisis'))
+const otrosAltos = (filas, numeros) => filas.filter((f) => !numeros.some((x) => explica(x, f)) && (rangoDe(f) >= (DESDE[f.id] ?? 2) || f.grupo === 'crisis'))
   .map((f) => ({ de: f.id, titulo: f.titulo, texto: f.texto, rango: rangoDe(f), palabra: f.palabra }));
 
 // --- Los cinco temas ---------------------------------------------------------------------------------------------------
@@ -246,8 +248,8 @@ function sinNivel(filas, numeros) {
 }
 
 /** El impacto humano lo anota una persona, y casi nunca hay: que falte no deja incompleta a la lluvia, que sí se leyó. Y un documento de antes
- * de que llegara la electricidad no la nombra. */
-export const seEspera = (f) => !['impacto', 'luz'].includes(f.id) || f.lista.length > 0;
+ * de que llegaran la electricidad y las lagunas no las nombra. */
+export const seEspera = (f) => !['impacto', 'luz', 'lagunas'].includes(f.id) || f.lista.length > 0;
 const CHIP = { true: 'crisis', false: 'riesgo' };
 /** Los cinco temas con sus filas, su nivel, sus dos números y lo que no cabe en ellos. ``chip``, ``lista`` y ``grupo`` son los que leen
  * las reglas de la vista de cada persona (disposicion.js). */

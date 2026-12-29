@@ -4,11 +4,15 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { cambioNivel, cifra, deBoletin, deModelo, nombreDe, PALABRA } from './cifras.js';
+import { n } from './capas.js';
 import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
 import { vistaCortes } from './cortes-vista.js';
+import { EN_PROVINCIA, EN_REGION, enOrden } from './existencias.js';
 import { leyenda } from './leyenda.js';
+import { PROVINCIA } from './lugares-peru.js';
 import { leyendaMapa } from './mapa.js';
 import { mirar } from './mirar.js';
+import { sinMedida } from './modelo1.js';
 import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
 import { chip, chipResultado, enlace, hora } from './piezas.js';
 import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
@@ -146,7 +150,23 @@ function detalleLuz(fila, ahora) {
 }
 
 const conLeyenda = (fila, ahora) => html`${leyenda(fila.id)}${comun(fila, ahora)}`;
-const PROPIOS = { agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, luz: detalleLuz };
+/** Las lagunas en verde van plegadas, pero cuántas se leyeron y cuáles faltan se ve siempre. */
+function detalleLagunas(fila, ahora) {
+  const leidas = fila.lista.filter((i) => i.estado === 'vigente').length;
+  return html`<p class="tb-nota"><strong>${fmtNumber(leidas)} de ${n(fila.lista.length, 'laguna leída', 'lagunas leídas')}.</strong> El color es el del INAIGEM. Un nivel crítico no es un desborde, y el Tablero no reemplaza a su alerta.</p>${comun(fila, ahora)}`;
+}
+
+const filaExistencia = (nombre) => (x) => html`<tr><th scope="row">${nombre(x.codigo)}</th><td>${x.dice}</td></tr>`;
+const tablaExistencias = (titulo, son, nombre) => html`<details class="tb-resto"><summary>${titulo}</summary><table class="tb-tabla"><tbody>${son.map(filaExistencia(nombre))}</tbody></table></details>`;
+/** Dónde falta medicina: las notas de la Contraloría, que son de unos pocos sitios, y la foto mensual de DIGEMID, que es de casi todos. */
+function detalleMedicinas(fila, ahora) {
+  const { departamentos, provincias } = enOrden();
+  return html`${comun(fila, ahora)}<h3>Existencias, según DIGEMID</h3><p class="tb-nota">Es una foto de cada mes, no de hoy, y no se actualiza sola. Son establecimientos del MINSA y de las regiones; EsSalud no está. Los dos meses se miden distinto y no se comparan.</p>
+    ${tablaExistencias(`Por departamento, ${EN_REGION}: establecimientos con 80 % o menos de sus medicamentos esenciales`, departamentos, (c) => DEP_NAMES[c])}
+    ${tablaExistencias(`Por provincia, ${EN_PROVINCIA}: establecimientos con 60 % o menos de sus productos (${n(provincias.length, 'provincia', 'provincias')})`, provincias, (c) => `${PROVINCIA[c]} (${DEP_NAMES[c.slice(0, 2)]})`)}`;
+}
+
+const PROPIOS = { agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz, medicinas: detalleMedicinas };
 /** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
 export const detalleDimension = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
 
@@ -158,11 +178,15 @@ const CALMA = { agua: 'sin cortes ni alertas', transporte: 'sin vías cerradas n
 
 const pliegue = (dice, lista, ahora) => html`<details class="tb-resto tb-calma"><summary>${dice}</summary>${tablaLugares(ordena(lista, enElDia), ahora)}</details>`;
 
+/** «3 en verde: 1 con su nivel y 2 sin nivel publicado». */
+const enVerde = (l) => { const sin = l.filter(sinMedida).length; return `${fmtNumber(l.length)} en verde: ${[l.length - sin && `${fmtNumber(l.length - sin)} con su nivel`, sin && `${fmtNumber(sin)} sin nivel publicado`].filter(Boolean).join(' y ')}`; };
+
 /** Los que están en calma, plegados en una línea que dice cuántos son. */
 function calmados(id, lista, visibles, ahora) {
   if (!lista.length) return '';
   const cortes = new Set(lista.map((i) => i.id.replace(/-\d+$/, ''))).size; // uno va una vez por departamento
   if (id === 'luz') return pliegue(`${fmtNumber(cortes)} ${cortes === 1 ? 'corte' : 'cortes'} con retorno anotado, programados o de hace más de un día`, lista, ahora);
+  if (id === 'lagunas') return pliegue(enVerde(lista), lista, ahora);
   const arriba = new Set(visibles.map((i) => i.ambito.codigo)), n = new Set(lista.map((i) => i.ambito.codigo).filter((c) => !arriba.has(c))).size;
   const dice = n ? `${fmtNumber(n)} ${n === 1 ? 'lugar' : 'lugares'} ${CALMA[id] || 'sin alertas ni casos'}` : `${fmtNumber(lista.length)} ${lista.length === 1 ? 'dato' : 'datos'} en cero o sin aviso`;
   return pliegue(dice, lista, ahora);

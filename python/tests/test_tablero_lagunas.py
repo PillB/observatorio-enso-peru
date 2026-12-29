@@ -1,0 +1,88 @@
+"""El semáforo de las lagunas. Las respuestas son las del 28 de diciembre de 2026 a las 23:25 de Lima, enteras."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from enso.limites import locate
+from enso.tablero import ext_lagunas
+from enso.tablero.ext_base import Contexto, EscalaCambiada, FuenteCaida, desde_iso
+
+CARPETA = Path(__file__).parent / "fixtures" / "tablero" / "lagunas"
+AHORA = "2026-12-29T04:30:00Z"
+#: Latitud y longitud que da la propia lista, leídas a mano.
+PUNTOS = {e["codigo"]: (e["latitud"], e["longitud"]) for e in json.loads((CARPETA / "lagunas-estaciones.json").read_text())["estaciones"]}
+
+
+def lee(ahora: str = AHORA, **cambia):
+    """``cambia``: nombre del archivo, sin extensión y con «_», → función sobre su JSON, o una falla."""
+    def pedir(clave: str, url: str) -> bytes:
+        cambio = cambia.get(clave.removesuffix(".json").replace("-", "_"))
+        if isinstance(cambio, Exception):
+            raise cambio
+        d = json.loads((CARPETA / clave).read_text())
+        return json.dumps(cambio(d) if cambio else d).encode()
+    return ext_lagunas.lagunas(Contexto(desde_iso(ahora), pedir, {}))
+
+
+def filas(lectura) -> dict:
+    return {i["ambito"]["nombre"]: i for i in lectura.indicadores}
+
+
+def estaciones(cambia):
+    return {"lagunas_estaciones": lambda d: {"estaciones": cambia(d["estaciones"])}}
+
+
+def test_las_cinco_con_el_color_del_inaigem_y_su_nivel():
+    lectura = lee()
+    assert {n: i["nivel"]["texto"] for n, i in filas(lectura).items()} == {
+        "Palcacocha (Áncash)": "Verde: sin nivel publicado", "Carhuacocha (Huánuco)": "Verde: sin nivel publicado",
+        "Gangrajanca (Huánuco)": "Amarillo: 4204,64 m s. n. m., a 3,54 m de su umbral crítico",
+        "Lazohuntay (Junín)": "Naranja: 4646,02 m s. n. m., 2 cm sobre su umbral crítico",
+        "Upiscocha (Cusco)": "Verde: 4547,69 m s. n. m., a 1,10 m de su umbral crítico"}
+    assert (lectura.censo, lectura.avisos) == ((5, 5), [])
+
+
+def test_cada_laguna_esta_en_el_distrito_donde_cae_su_punto():
+    assert {c: x.distrito for c, x in ext_lagunas.LAGUNAS.items()} == {c: locate(*p)["code"] for c, p in PUNTOS.items()}
+
+
+def test_una_que_deja_la_lista_es_un_hueco_y_no_un_verde():
+    lectura = lee(**estaciones(lambda l: [e for e in l if "PALC" not in e["codigo"]]))
+    falta = filas(lectura)["Palcacocha (Áncash)"]
+    assert (falta["estado"], falta["valor"], lectura.censo) == ("sin_dato", None, (5, 4))
+
+
+def test_una_inactiva_tampoco_es_un_verde():
+    assert filas(lee(**estaciones(lambda l: [{**e, "activa": False} for e in l])))["Upiscocha (Cusco)"]["estado"] == "sin_dato"
+
+
+def test_una_nueva_se_avisa():
+    lectura = lee(**estaciones(lambda l: [*l, {**l[0], "codigo": "HID-ANC-PARON01-2027"}]))
+    assert [c for c, _ in lectura.avisos] == ["tablero-laguna-nueva"] and len(lectura.indicadores) == 5
+
+
+def test_una_medicion_vieja_queda_atrasada_con_su_hora():
+    fila = filas(lee("2026-12-29T07:20:00Z"))
+    assert (fila["Gangrajanca (Huánuco)"]["estado"], fila["Gangrajanca (Huánuco)"]["datosHasta"]) == ("atrasado", "2026-12-29T04:08:25Z")
+    assert fila["Lazohuntay (Junín)"]["estado"] == "vigente"
+
+
+def test_sin_su_nivel_queda_el_semaforo_y_lo_dice():
+    fila = filas(lee(laguna_lazohuntay=FuenteCaida("no respondió")))["Lazohuntay (Junín)"]
+    assert (fila["valor"], fila["nivel"]["texto"]) == (2, "Naranja: no se pudo leer su nivel")
+
+
+@pytest.mark.parametrize("nivel, dice", [(4646.0, ", justo en su umbral crítico"), (4645.99, ", a 1 cm de su umbral crítico"), (4647.5, ", 1,50 m sobre su umbral crítico")])
+def test_cuanto_falta_para_el_umbral(nivel, dice):
+    fila = filas(lee(laguna_lazohuntay=lambda d: {**d, "value": nivel}))["Lazohuntay (Junín)"]
+    assert fila["nivel"]["texto"].endswith(f"m s. n. m.{dice}")
+
+
+@pytest.mark.parametrize("cambia, falla", [
+    (lambda l: [], FuenteCaida), (lambda l: [{**e, "semaforo": "morado"} for e in l], EscalaCambiada),
+    (lambda l: [{**e, "codigo": f"X{n}"} for n, e in enumerate(l)], FuenteCaida)])
+def test_si_la_lista_cambio_no_se_publica_nada(cambia, falla):
+    with pytest.raises(falla):
+        lee(**estaciones(cambia))

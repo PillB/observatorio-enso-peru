@@ -38,6 +38,7 @@ AHORA = desde_iso("2026-12-24T15:19:00Z")
 #: Las salas del CDC y las camas se archivaron cuatro días después: sus lectores corren a esa hora.
 SALAS, AHORA_SALAS = ROOT / "tests/fixtures/tablero/externo-salas", desde_iso("2026-12-28T23:40:00Z")
 COEN = ROOT / "tests/fixtures/tablero/externo-coen"
+LAGUNAS = ROOT / "tests/fixtures/tablero/lagunas"
 PRECIOS = ROOT / "tests/fixtures/tablero/externo-precios"
 DE_SALAS = (ext_coen.lee, ext_boletines.diarreas, ext_boletines.respiratorias, ext_boletines.leptospirosis, ext_salud.dengue, ext_camas.lee, ext_precios.precios)
 #: Lo que piden los dos boletines de precios; ``midagri-lista.html`` a secas es del de abastecimiento.
@@ -173,7 +174,7 @@ LECTORES = [(f, _JUNTOS.get(f.id, lee)) for f, lee in externo.LECTORES] + RESPAL
 
 
 def _archivada(clave: str, url: str) -> bytes:
-    if carpeta := next((c for empieza, c in (("coen", COEN), *((f"midagri-{q}", PRECIOS) for q in DE_PRECIOS)) if clave.startswith(empieza)), None):
+    if carpeta := next((c for empieza, c in (("coen", COEN), ("laguna", LAGUNAS), *((f"midagri-{q}", PRECIOS) for q in DE_PRECIOS)) if clave.startswith(empieza)), None):
         return pedir_de(carpeta)(clave, url)
     try:
         return pedir_de(SALAS)(clave, url)

@@ -29,6 +29,11 @@ export const SENTIDO = {
     pasa: 'No se sabe. Ningún nivel, ni el rojo, confirma que ya haya un huaico.', probable: 'El SENAMHI dice «probable», sin un porcentaje.',
   },
   victimas: { titulo: 'Fallecidos', quien: 'COEN, INDECI', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: están en los reportes de emergencia del COEN. Es un mínimo: puede haber más sin reportar todavía.', probable: MEDIDO },
+  lagunas: {
+    titulo: 'Lagunas glaciares', quien: 'INAIGEM', certeza: 'ocurre',
+    que: ['El INAIGEM la tiene en verde. Dos de las cinco lagunas no publican su nivel: ese verde no tiene una medición a la vista.', 'El nivel del agua subió más de lo normal. No es un desborde.', 'El nivel del agua es crítico: podría desbordarse.', 'El desborde es inminente y podría causar un aluvión.'],
+    pasa: 'El nivel del agua, sí: lo mide una estación. No confirma un desborde.', probable: 'No se publica. Rige la alerta oficial del INAIGEM y del INDECI: el Tablero se actualiza cada hora y no sirve de alerta temprana.',
+  },
   agua: {
     titulo: 'Cortes de agua', quien: 'SUNASS', certeza: 'ocurre',
     que: ['', 'Hay un corte de 4 a 8 horas, según cuánta gente viva ahí.', 'Hay un corte de 6 a 8 horas en un distrito muy poblado.', 'Hay un corte de más de 8 horas seguidas, o uno imprevisto sin hora de retorno conocida.'],
@@ -64,6 +69,8 @@ export const SENTIDO = {
   neumonias: { titulo: 'Neumonía, toda la población', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son atenciones de una semana ya cerrada, de todas las edades. No incluye gripes ni otras infecciones respiratorias.', probable: `${MEDIDO} El CDC solo la publica para todo el país.` },
   respiratorias: { titulo: 'Infecciones respiratorias, menores de 5', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son atenciones ya registradas, solo de menores de 5 años. Un niño puede tener más de un episodio.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
   medicinas: { titulo: 'Falta de medicinas', quien: 'Contraloría', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: la Contraloría lo encontró en una visita de los últimos 30 días.', probable: `${MEDIDO} Visita pocos establecimientos: donde no hay nota, no se sabe.` },
+  existencias: { titulo: 'Existencias de medicinas', quien: 'DIGEMID, MINSA', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Pasaba al cierre de ese mes. Cuenta los establecimientos con 80 % o menos de sus medicamentos esenciales. EsSalud y las clínicas no están.', probable: `${MEDIDO} ${ACUERDO}` },
+  'existencias-provincia': { titulo: 'Existencias por provincia', quien: 'DIGEMID, MINSA', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Pasaba al cierre de ese mes. Cuenta los establecimientos con 60 % o menos de sus productos, con insumos. Algunos se ubicaron por su red, y los que no tienen provincia solo suman en su departamento.', probable: `${MEDIDO} ${ACUERDO}` },
 };
 
 /** Las dos capas que juntan otras. */
