@@ -18,21 +18,21 @@ Pedido del dueño: revisar qué fuentes públicas le faltan al tablero, probarla
 
 Decisión: publicar los caudales sin nivel, una fila por punto. Otras rutas: ponerles un umbral propio, o dejar solo un enlace al informe.
 
-1. Un número sin color puede no decirle nada a quien no conoce el río. Trade-off T490: no hay un caudal de desborde del Chira que se sostenga.
+1. Un número sin color puede no decirle nada a quien no conoce el río. Trade-off T520: no hay un caudal de desborde del Chira que se sostenga.
 2. Una lluvia en blanco se leería como cero. Fixed: no sale, y el detalle dice cuántos puntos la traen, `test_una_lluvia_en_blanco_no_es_un_cero`.
 3. Una cifra mal escrita por el operador llegaría a la pantalla. Fixed: la que no puede ser deja sin dato solo a su punto, `test_una_cifra_que_no_puede_ser_deja_sin_dato_solo_a_su_punto`, y Poechos se comprueba con sus propias cuentas. Gap: una equivocada pero posible no se nota.
 4. El dato de las 07:00 se leería como el de ahora. Fixed: el nombre dice «a las 07:00» y va aparte el máximo de 24 horas.
 5. Si el informe no llega, una sede con todo verde quedaría «sin dato» por una fuente que no da nivel. Fixed: su falta solo cuenta en la sede que acordó un umbral para ese punto, `el caudal del PECHP no trae nivel` en `tablero-contraste.test.mjs`. La misma prueba halló que un caudal bajo el umbral acordado se rotulaba «Sobre el umbral»; ya no.
 6. Sumar un certificado al archivo podría debilitar la verificación. Does not apply: es un intermedio público que llega a una raíz ya conocida; sin él la conexión falla, y no se apaga nada.
-7. El documento crece 15 kB y el tope de la prueba sube de 640 000 a 660 000 bytes. Trade-off T491.
-8. El plazo de 36 horas se puso sin medir la hora de salida. Trade-off T492.
+7. El documento crece 15 kB y el tope de la prueba sube de 640 000 a 660 000 bytes. Trade-off T521.
+8. El plazo de 36 horas se puso sin medir la hora de salida. Trade-off T522.
 9. Por una cifra mala se perdía el informe entero (lo vio el otro equipo al revisar). Fixed: hasta dos quitan solo su punto; con tres se toma por cambio de formato, `test_dos_cifras_malas_son_de_su_punto_y_tres_un_cambio_de_formato`. En los 59 informes de noviembre y diciembre no hubo ninguna.
 
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T490 | 2026-12-29 | Caudales sin nivel | Quien no conoce el río no sabe si 2 350 m³/s es mucho | Hay desbordes registrados con mucho menos de lo que se suele citar para el Chira; un umbral mal puesto da una calma falsa | Cuando un hidrólogo o el operador confirme un caudal por punto |
-| T491 | 2026-12-29 | Hasta 32 filas más en cada corrida | El documento pesa más y la lista de ríos es más larga | La ingesta acepta 1,5 MB, y son los ríos de la zona más afectada | Si el documento real pasa de 1,3 MB |
-| T492 | 2026-12-29 | Vence a las 36 horas de las 07:00 | Un informe que falta se nota recién a las 19:00 del día siguiente; desde las 13:00 la fila ya dice que el atraso es del PECHP | No se midió a qué hora sale | Con dos semanas de corridas |
-| T493 | 2026-12-29 | Más de dos cifras imposibles en un informe lo descartan entero | Un día con tres errores sueltos del operador no se vería | Con las columnas cambiadas de sitio, los puntos donde los dos datos coinciden pasarían como buenos | Si pasa alguna vez |
+| T520 | 2026-12-29 | Caudales sin nivel | Quien no conoce el río no sabe si 2 350 m³/s es mucho | Hay desbordes registrados con mucho menos de lo que se suele citar para el Chira; un umbral mal puesto da una calma falsa | Cuando un hidrólogo o el operador confirme un caudal por punto |
+| T521 | 2026-12-29 | Hasta 32 filas más en cada corrida | El documento pesa más y la lista de ríos es más larga | La ingesta acepta 1,5 MB, y son los ríos de la zona más afectada | Si el documento real pasa de 1,3 MB |
+| T522 | 2026-12-29 | Vence a las 36 horas de las 07:00 | Un informe que falta se nota recién a las 19:00 del día siguiente; desde las 13:00 la fila ya dice que el atraso es del PECHP | No se midió a qué hora sale | Con dos semanas de corridas |
+| T523 | 2026-12-29 | Más de dos cifras imposibles en un informe lo descartan entero | Un día con tres errores sueltos del operador no se vería | Con las columnas cambiadas de sitio, los puntos donde los dos datos coinciden pasarían como buenos | Si pasa alguna vez |
