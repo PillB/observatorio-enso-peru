@@ -1,7 +1,7 @@
 {
  "version": 1,
  "casosHasta": "2026-12-24",
- "aviso": "El rojo lo publica la autoridad, el SENAMHI o la ANA, y manda. Estos casos lo acompañan, no lo reemplazan. Se buscaron sobre todo crecidas que llegaron al rojo: que falte un desborde con menos agua no quiere decir que no lo haya.",
+ "aviso": "El rojo lo publica la autoridad, el SENAMHI o la ANA, y manda. Estos casos lo acompañan, no lo reemplazan. Se buscaron sobre todo crecidas que llegaron al rojo: que falte un desborde con menos agua no quiere decir que no lo haya. La propuesta es de este observatorio, no de la autoridad: avisa antes que el rojo de hoy, y no asegura que avise antes del desborde.",
  "fuentes": [
   "Llauca, H., Montesinos-Caceres, C., Gutierrez-Reynaga, M. y Lavado-Casimiro, W. (2026). CAMELS-PE: Catchment Attributes and Meteorology for Large-sample Studies in Peru, v1.0.1. https://doi.org/10.5281/zenodo.21195425. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.es. Aquí se pasó la lámina diaria a caudal y se contaron las crecidas.",
   "Umbrales rojos: SENAMHI y ANA, con el enlace de cada uno.",
@@ -39,6 +39,12 @@
    "cauce": null,
    "lectura": "bajo_el_rojo",
    "desbordeDesde": "tumbes-eltigre-2023-03-09",
+   "propuesta": {
+    "valor": 858.59,
+    "base": "desborde_visto",
+    "caso": "tumbes-eltigre-2023-03-09",
+    "confianza": "media"
+   },
    "enRojo": {
     "total": 13,
     "conDesborde": 12,
@@ -62,6 +68,14 @@
     "explica": true,
     "crecidas": 187,
     "conRegistro": 24,
+    "alRojo": {
+     "crecidas": 35,
+     "conRegistro": 13
+    },
+    "al90": {
+     "crecidas": 51,
+     "conRegistro": 17
+    },
     "tramos": [
      {
       "desde": 0.3,
@@ -575,6 +589,12 @@
    "cauce": null,
    "lectura": "desde_el_rojo",
    "desbordeDesde": "tumbes-caboinga-2022-03-05",
+   "propuesta": {
+    "valor": 900.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 6,
     "conDesborde": 4,
@@ -735,6 +755,12 @@
    "cauce": null,
    "lectura": "bajo_el_rojo",
    "desbordeDesde": "zarumilla-palmales-2026-11-20",
+   "propuesta": {
+    "valor": 477.99,
+    "base": "desborde_visto",
+    "caso": "zarumilla-palmales-2026-11-20",
+    "confianza": "media"
+   },
    "enRojo": {
     "total": 0,
     "conDesborde": 0,
@@ -786,6 +812,12 @@
    "cauce": null,
    "lectura": "despues_de_la_medida",
    "desbordeDesde": "chira-psr-2023-04-16",
+   "propuesta": {
+    "valor": 1170.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 5,
     "conDesborde": 1,
@@ -997,6 +1029,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 1618.2,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 2,
     "conDesborde": 0,
@@ -1069,6 +1107,12 @@
    "cauce": null,
    "lectura": "desde_el_rojo",
    "desbordeDesde": "alamor-2026-02-18",
+   "propuesta": {
+    "valor": 380.7,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 2,
     "conDesborde": 1,
@@ -1200,6 +1244,12 @@
    },
    "lectura": "desde_el_rojo",
    "desbordeDesde": "piura-sanchezcerro-2017-03-05",
+   "propuesta": {
+    "valor": 1710.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "media"
+   },
    "enRojo": {
     "total": 2,
     "conDesborde": 2,
@@ -1309,6 +1359,12 @@
    "cauce": null,
    "lectura": "bajo_el_rojo",
    "desbordeDesde": "piura-tambogrande-2023-03-14",
+   "propuesta": {
+    "valor": 1124.1,
+    "base": "desborde_visto",
+    "caso": "piura-tambogrande-2023-03-14",
+    "confianza": "media"
+   },
    "enRojo": {
     "total": 2,
     "conDesborde": 1,
@@ -1432,6 +1488,12 @@
    "cauce": null,
    "lectura": "desde_el_rojo",
    "desbordeDesde": "piura-nacara-2017-03-26",
+   "propuesta": {
+    "valor": 990.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 1,
@@ -1513,6 +1575,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 330.3,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -1568,6 +1636,7 @@
    "cauce": null,
    "lectura": "antes_de_la_medida",
    "desbordeDesde": "laleche-puchaca-2023-03-08",
+   "propuesta": null,
    "enRojo": {
     "total": 5,
     "conDesborde": 1,
@@ -1770,6 +1839,12 @@
    "cauce": null,
    "lectura": "desde_el_rojo",
    "desbordeDesde": "chancaylamb-racarumi-2022-03-03",
+   "propuesta": {
+    "valor": 450.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 1,
@@ -1825,6 +1900,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 254.74,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -1889,6 +1970,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 270.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -1944,6 +2031,12 @@
    "cauce": null,
    "lectura": "desde_el_rojo",
    "desbordeDesde": "chicama-salinar-2026-02-17",
+   "propuesta": {
+    "valor": 306.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 2,
     "conDesborde": 1,
@@ -2050,6 +2143,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 558.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "media"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -2110,6 +2209,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 67.5,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 2,
     "conDesborde": 0,
@@ -2182,6 +2287,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 126.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 2,
     "conDesborde": 0,
@@ -2250,6 +2361,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 24.7,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "media"
+   },
    "enRojo": {
     "total": 4,
     "conDesborde": 0,
@@ -2395,6 +2512,12 @@
    "cauce": null,
    "lectura": "bajo_el_rojo",
    "desbordeDesde": "rimac-chosica-2017-03-16",
+   "propuesta": {
+    "valor": 108.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 7,
     "conDesborde": 1,
@@ -2603,6 +2726,12 @@
    "cauce": null,
    "lectura": "bajo_el_rojo",
    "desbordeDesde": "mala-lacapilla-2017-03-17",
+   "propuesta": {
+    "valor": 85.5,
+    "base": "desborde_visto",
+    "caso": "mala-lacapilla-2017-03-17",
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 3,
     "conDesborde": 2,
@@ -2717,6 +2846,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 225.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "media"
+   },
    "enRojo": {
     "total": 4,
     "conDesborde": 0,
@@ -2857,6 +2992,12 @@
    "cauce": null,
    "lectura": "desde_el_rojo",
    "desbordeDesde": "pisco-letrayoc-2023-02-06",
+   "propuesta": {
+    "valor": 225.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 7,
     "conDesborde": 3,
@@ -3030,6 +3171,12 @@
    "cauce": null,
    "lectura": "bajo_el_rojo",
    "desbordeDesde": "ica-losmolinos-2024-01-24",
+   "propuesta": {
+    "valor": 176.02,
+    "base": "desborde_visto",
+    "caso": "ica-losmolinos-2024-01-24",
+    "confianza": "media"
+   },
    "enRojo": {
     "total": 0,
     "conDesborde": 0,
@@ -3126,6 +3273,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 252.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -3190,6 +3343,12 @@
    "cauce": null,
    "lectura": "bajo_el_rojo",
    "desbordeDesde": "ocona-2024-01-18",
+   "propuesta": {
+    "valor": 542.83,
+    "base": "desborde_visto",
+    "caso": "ocona-2024-01-18",
+    "confianza": "media"
+   },
    "enRojo": {
     "total": 8,
     "conDesborde": 3,
@@ -3435,6 +3594,12 @@
    "cauce": null,
    "lectura": "desde_el_rojo",
    "desbordeDesde": "majes-huatiapa-2024-03-06",
+   "propuesta": {
+    "valor": 360.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 6,
     "conDesborde": 4,
@@ -3630,6 +3795,7 @@
    "cauce": null,
    "lectura": "sin_rojo_publicado",
    "desbordeDesde": "chili-charcani-2019-02-21",
+   "propuesta": null,
    "enRojo": {
     "total": 0,
     "conDesborde": 0,
@@ -3690,6 +3856,12 @@
    "cauce": null,
    "lectura": "bajo_el_rojo",
    "desbordeDesde": "tumilaca-2024-01-20",
+   "propuesta": {
+    "valor": 38.26,
+    "base": "desborde_visto",
+    "caso": "tumilaca-2024-01-20",
+    "confianza": "media"
+   },
    "enRojo": {
     "total": 0,
     "conDesborde": 0,
@@ -3745,6 +3917,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 36.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -3800,6 +3978,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 261.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 3,
     "conDesborde": 0,
@@ -3898,6 +4082,7 @@
    "cauce": null,
    "lectura": "antes_de_la_medida",
    "desbordeDesde": "maranon-corralquemado-2023-03",
+   "propuesta": null,
    "enRojo": {
     "total": 1,
     "conDesborde": 1,
@@ -3970,6 +4155,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 585.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 0,
     "conDesborde": 0,
@@ -4025,6 +4216,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 360.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "media"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -4080,6 +4277,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 722.48,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 0,
     "conDesborde": 0,
@@ -4131,6 +4334,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 144.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 3,
     "conDesborde": 0,
@@ -4228,6 +4437,12 @@
    "cauce": null,
    "lectura": "despues_de_la_medida",
    "desbordeDesde": "ramis-2025-03",
+   "propuesta": {
+    "valor": 418.5,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 1,
@@ -4287,6 +4502,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 130.5,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -4346,6 +4567,12 @@
    "cauce": null,
    "lectura": "antes_de_la_medida",
    "desbordeDesde": "coata-2022-02",
+   "propuesta": {
+    "valor": 360.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 2,
     "conDesborde": 2,
@@ -4431,6 +4658,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 558.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -4486,6 +4719,7 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": null,
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -4541,6 +4775,12 @@
    "cauce": null,
    "lectura": "antes_de_la_medida",
    "desbordeDesde": "lampa-2022-02",
+   "propuesta": {
+    "valor": 157.5,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 1,
@@ -4605,6 +4845,7 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": null,
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -4660,6 +4901,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 30.6,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 2,
     "conDesborde": 0,
@@ -4736,6 +4983,12 @@
    "cauce": null,
    "lectura": "antes_de_la_medida",
    "desbordeDesde": "madrededios-amarumayu-2021-02",
+   "propuesta": {
+    "valor": 18900.0,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 1,
@@ -4808,6 +5061,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 9308.7,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -4872,6 +5131,7 @@
    "cauce": null,
    "lectura": "desde_el_rojo",
    "desbordeDesde": "huallaga-tingomaria-2024-01",
+   "propuesta": null,
    "enRojo": {
     "total": 1,
     "conDesborde": 1,
@@ -4927,6 +5187,7 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": null,
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -4982,6 +5243,12 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": {
+    "valor": 2933.1,
+    "base": "rojo",
+    "caso": null,
+    "confianza": "baja"
+   },
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -5038,6 +5305,7 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": null,
    "enRojo": {
     "total": 0,
     "conDesborde": 0,
@@ -5110,6 +5378,7 @@
    "cauce": null,
    "lectura": "desde_el_rojo",
    "desbordeDesde": "huallaga-yurimaguas-2025-03",
+   "propuesta": null,
    "enRojo": {
     "total": 4,
     "conDesborde": 2,
@@ -5224,6 +5493,7 @@
    "cauce": null,
    "lectura": "despues_de_la_medida",
    "desbordeDesde": "pachitea-puertoinca-2026-12",
+   "propuesta": null,
    "enRojo": {
     "total": 1,
     "conDesborde": 1,
@@ -5342,6 +5612,7 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": null,
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -5406,6 +5677,7 @@
    "cauce": null,
    "lectura": "antes_de_la_medida",
    "desbordeDesde": "ucayali-contamana-2025-04",
+   "propuesta": null,
    "enRojo": {
     "total": 2,
     "conDesborde": 1,
@@ -5491,6 +5763,7 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": null,
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -5559,6 +5832,7 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": null,
    "enRojo": {
     "total": 5,
     "conDesborde": 0,
@@ -5717,6 +5991,7 @@
    "cauce": null,
    "lectura": "sin_desborde_confirmado",
    "desbordeDesde": null,
+   "propuesta": null,
    "enRojo": {
     "total": 1,
     "conDesborde": 0,
@@ -5772,6 +6047,7 @@
    "cauce": null,
    "lectura": "desde_el_rojo",
    "desbordeDesde": "amazonas-enapu-2015-02",
+   "propuesta": null,
    "enRojo": {
     "total": 7,
     "conDesborde": 4,

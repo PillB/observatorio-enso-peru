@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generadoEn": "2026-12-29T04:33:07+00:00",
+ "generadoEn": "2026-12-29T07:10:40+00:00",
  "hasta": "2026-12-27",
  "desde": "2026-12-13",
  "diaPluviometrico": "de 07:00 del día indicado a 07:00 del siguiente, hora de Perú",
@@ -24,7 +24,8 @@
   "diasConLluviaObservados": 0
  },
  "avisos": [
-  "capa_ilegible: monitoreo_meteorologico:prec_1_ac07d_all_points no es GeoJSON; el servidor dice: java.lang.RuntimeException: java.io.FileNotFoundException: prec_1_ac07d_all_points.shp (No existe el fichero o el directorio)"
+  "capa_ilegible: monitoreo_meteorologico:prec_1_ac07d_all_points no es GeoJSON; el servidor dice: java.lang.RuntimeException: java.io.FileNotFoundException: prec_1_ac07d_all_points.shp (No existe el fichero o el directorio)",
+  "satelite_incompleto: 2026-12-28 trae 37 de 48 medias horas"
  ],
  "notas": [
   "dos_aparatos: PATAHUASI-AREQUIPA (116073, 47E360B8): 4 de 13 días no se pueden atribuir y quedan sin dato",
@@ -41,8 +42,7 @@
   "dos_aparatos: CHUGUR (106077, 4727F484): 6 de 15 días no se pueden atribuir y quedan sin dato",
   "dos_aparatos: MALACASI (108007, 472FA05E): 2 de 14 días no se pueden atribuir y quedan sin dato",
   "dos_aparatos: HUANCABAMBA (105055, 472FE354): 2 de 15 días no se pueden atribuir y quedan sin dato",
-  "dos_aparatos: MORROPON (105106, 472F7636): 1 de 11 días no se pueden atribuir y quedan sin dato",
-  "satelite_incompleto: 2026-12-10 trae 34 de 48 medias horas"
+  "dos_aparatos: MORROPON (105106, 472F7636): 1 de 11 días no se pueden atribuir y quedan sin dato"
  ],
  "estaciones": [
   {
