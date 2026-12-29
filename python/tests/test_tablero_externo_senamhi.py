@@ -310,9 +310,39 @@ def test_embalses():
     filas = leido(s.embalses)
     poechos = filas["embalse:N_POE001"]
     assert (poechos["valor"], poechos["datosHasta"], poechos["estado"]) == (12.22, "2026-12-23T05:00:00Z", "vigente")
-    # A más de 7 días: El Frayle (12 nov), Sistema de Lagunas (30 nov), Jarumas (15 dic) y Lagunillas (17 dic, 7 d 10 h).
+    # A más de 7 días: Sistema de Lagunas (30 nov), Jarumas (15 dic) y Lagunillas (17 dic, 7 d 10 h). El Frayle (12 nov) lo da
+    # la AUTODEMA.
     viejos = sorted(i["ambito"]["nombre"].split(" (")[0] for i in filas.values() if i["estado"] == "atrasado")
-    assert viejos == ["El Frayle", "Jarumas", "Lagunillas", "Sistema De Lagunas"]
+    assert viejos == ["Jarumas", "Lagunillas", "Sistema De Lagunas"]
+
+
+def test_un_distrito_escrito_de_otra_forma_por_el_senamhi_tiene_su_codigo():
+    """Los cinco que el 28 de diciembre salieron sin código; el nombre cortado solo vale si es el único de su provincia."""
+    casos = {("02", "HUARAZ", "PAMPAS GRANDE"): "020109", ("06", "CONTUMAZA", "SANTA CRUZ DE TOLED"): "060506",
+             ("08", "LA CONVENCION", "KIMBIRI"): "080907", ("10", "LEONCIO PRADO", "DANIEL ALOMIA ROBLES"): "100602",
+             ("23", "TARATA", "HEROES ALBARRACIN"): "230402", ("06", "CONTUMAZA", "SANTA CRUZ"): None,
+             ("06", "CUTERVO", "SANTO DOMINGO DE LA CAP"): "060612", ("02", "HUARAZ", "DISTRITO INVENTADO"): None}
+    assert {d: s._codigo_quebradas(*d) for d in casos} == casos
+
+
+def test_el_callao_muestra_los_rios_que_llegan_a_el():
+    ids = leido(s.rios)
+    assert (ids["rio-umbral:07"]["denominador"], ids["rio-umbral:07"]["estado"]) == (5, "vigente")
+    assert "Rímac" in ids["rio-umbral:07"]["nombre"] and ids["rio-umbral:19"]["estado"] == "sin_dato"
+
+
+def test_una_crecida_en_chosica_sube_el_nivel_del_callao(tmp_path):
+    filas = [{**f, "properties": {**f["properties"], "nivel": 3 if f["properties"]["nom_estacion"] == "CHOSICA" else 0}}
+             for f in filas_de("estaciones") if f["properties"]["nom_cuenca"] == "Cuenca Rímac"]
+    ids = {i["id"]: i for i in s.rios(con_filas(tmp_path, "estaciones", filas)).indicadores}
+    assert (ids["rio-umbral:07"]["valor"], ids["rio-umbral:07"]["nivel"]["rango"]) == (1, 3)
+
+
+def test_una_estacion_sin_ninguna_lectura_lo_dice(tmp_path):
+    filas = filas_de("estaciones")
+    filas[0] = {**filas[0], "properties": {**filas[0]["properties"], "fecha_hora": None}}
+    motivos = [i["motivo"] for i in s.rios(con_filas(tmp_path, "estaciones", filas)).indicadores if i["ambito"]["nivel"] == "estacion" and i["estado"] == "sin_dato"]
+    assert "El SENAMHI la lista sin ninguna lectura" in motivos
 
 
 def _lector(id_: str):

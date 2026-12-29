@@ -24,8 +24,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_boletines, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_inei, ext_luz, ext_manual, ext_midagri,
-               ext_minem, ext_mtc, ext_protestas, ext_ritmo, ext_salud, ext_senamhi, ext_sitio, ext_sunass)
+from . import (ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
+               ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_protestas, ext_ritmo, ext_salas, ext_salud, ext_senamhi,
+               ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
 
@@ -34,19 +35,20 @@ ESQUEMA = "tablero-externo/1"
 PRESUPUESTO_S = 240
 #: Tiempo de un pedido entero. El boletín de diarreas del CDC (600 kB) tarda unos 50 s fuera del Perú.
 PEDIDO_S = 90
-#: La ingesta del tablero no acepta más de 1 MB. Un día con avisos en todo el país pasaría de ahí por los distritos.
-TOPE_BYTES = 1_000_000
+#: La ingesta del tablero no acepta más de 1,5 MB (``MAX_DOCUMENTO``). El 28 de diciembre de 2026 pesaba 1,1 MB. Un día con avisos en todo el país pasaría de ahí por los distritos.
+TOPE_BYTES = 1_450_000
 MAX_MOTIVO = 400
 #: En el orden en que se piden: el dengue casi al final, porque su aplicación puede gastar sola el tiempo de las demás. Las
 #: muertes van después: cambian una vez al día, y si no alcanza el tiempo sigue la lectura anterior.
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
     *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
-    *ext_midagri.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_luz.LECTORES, *ext_boletines.LECTORES, *ext_salud.LECTORES,
+    *ext_midagri.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_luz.LECTORES, *ext_boletines.LECTORES, *ext_camas.LECTORES, *ext_salud.LECTORES,
     *ext_defunciones.LECTORES, *ext_manual.LECTORES]
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
 EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta", "luz-sin-retorno", "luz-otro")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
-DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS}
+DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS, **ext_autodema.DIALOGOS, **ext_salas.DIALOGOS, **ext_diaria.DIALOGOS,
+            **ext_camas.DIALOGOS, ext_luz.CLAVE: ext_luz_directo.dialogo}
 
 
 def _sin_cifras(nombre: str) -> str:
@@ -133,6 +135,18 @@ def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, l
     return _ficha(fuente, "error", ctx.ahora, None, motivo), filas, [_evento(fuente, codigo, dicho)]
 
 
+def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
+    """Un mismo indicador puede salir de dos fuentes, según cuál trae el dato más nuevo (los embalses de Arequipa). Si una cae, el
+    hueco que deja no repite la fila que dio la otra: dos con el mismo ``id`` harían rechazar el documento entero."""
+    vistos = {i["id"] for i in filas if i["estado"] != "sin_dato"}
+    out = []
+    for i in filas:
+        if i["estado"] != "sin_dato" or i["id"] not in vistos:
+            out.append(i)
+        vistos.add(i["id"])
+    return out
+
+
 def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list[dict]]:
     """El documento del contrato y los eventos de la corrida. Actualiza ``ctx.estado``."""
     fichas, filas, eventos = [], [], []
@@ -141,6 +155,7 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
         fichas.append(ficha)
         filas += suyas
         eventos += dichos
+    filas = _sin_huecos_repetidos(filas)
     ext_corte.compara(ctx.estado, filas, ctx.ahora)
     ext_corte.congela(ctx.estado, filas, ctx.ahora)
     doc = {"schema": ESQUEMA, "demo": False, "generadoEn": iso(ctx.ahora), "corte": iso(corte), "fuentes": fichas,

@@ -38,10 +38,12 @@ import urllib.parse
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
+from itertools import filterfalse
 from typing import Any, Optional
 
+from .hazardparse import DHN_NORMAL
 from .plazos import days_over, drawn_rank, end_moment, level_run, level_span, moment as _dt, transitions, windows, zone_days
-from .sourcefeed import DIRECT
+from .sourcefeed import DIRECT, REPORT_HOURS
 from .zonas import active_levels, by_unit, later_starts, split_levels
 
 SCHEMA = "enso-boletin/1"
@@ -59,7 +61,7 @@ FEN_HAZARDS = {
     "lluvias": "lluvias intensas", "huaico": "huaicos y activación de quebradas", "inundacion": "inundaciones",
     "oleaje": "oleaje anómalo", "sequia": "caudal de ríos", "emergencia": "lluvias en curso",
 }
-FEN_TITLE_RE = re.compile(r"precipitaci|lluvi|quebrad|huai?co|inunda|desborde|oleaje|caudal|\brío\b|crecida|hidrol[óo]gic", re.I)
+FEN_TITLE_RE = re.compile(r"precipitaci|lluvi|quebrad|huai?co|inunda|desborde|oleaje|caudal|\br[íi]o\b|crecida|hidrol[óo]gic", re.I)
 LEVELS = {3: ("rojo", "Rojo", "#c8261b"), 2: ("naranja", "Naranja", "#ef8a2b"), 1: ("amarillo", "Amarillo", "#f5d046"),
           0: ("sin-nivel", "Sin nivel", "#8fa0b4"), -1: ("verde", "Sin avisos", "#1f7a4c")}
 TOP = 10
@@ -67,7 +69,6 @@ ORDER = ["el nivel más alto de un aviso oficial vigente o próximo", "si ese ni
          "cuántos avisos tienen ese nivel", "cuántos avisos relacionados con El Niño tiene en total",
          "cuántos reportes de daños del INDECI hubo en 72 horas",
          "qué parte de sus distritos el CENEPRED pone en riesgo muy alto"]
-REPORT_HOURS = 72
 #: Las reglas de aviso, en el orden de la propuesta: qué situación, qué regla del código y qué se hace.
 RULES = [
     {"rule": "aviso-nuevo", "when": "Un aviso oficial nuevo, rojo o naranja", "tier": "inmediata"},
@@ -205,6 +206,11 @@ def is_fen(it: dict) -> bool:
     if hz & set(FEN_HAZARDS):
         return True
     return not hz and bool(FEN_TITLE_RE.search(it.get("title") or ""))
+
+
+def _closes_swell(it: dict) -> bool:
+    """El aviso con que la DHN cierra un oleaje. Contaba como uno más: «Nuevo aviso de la DHN: oleaje anómalo.»"""
+    return it.get("source") == "news-dhn-avisos" and DHN_NORMAL in (it.get("title") or "")
 
 
 def precedence(it: dict) -> int:
@@ -379,7 +385,7 @@ def hazard_words(hz: list[str], title: str = "") -> list[str]:
         t = title.lower()
         words = ["lluvias intensas" if re.search(r"precipitaci|lluvi", t) else
                  "huaicos y activación de quebradas" if re.search(r"quebrad|huai?co", t) else
-                 "oleaje anómalo" if "oleaje" in t else "caudal de ríos" if re.search(r"\brío\b|caudal|crecida|hidrol[óo]gic", t)
+                 "oleaje anómalo" if "oleaje" in t else "caudal de ríos" if re.search(r"\br[íi]o\b|caudal|crecida|hidrol[óo]gic", t)
                  else "inundaciones"]
     return list(dict.fromkeys(words))
 
@@ -570,9 +576,9 @@ def unconfirmed_deps(avisos: list[dict], known=None) -> dict[str, int]:
 
 
 def _unconfirmed_count(avisos: list[dict], segs: list[dict]) -> int:
-    """En cuántos departamentos el aviso que no se pudo confirmar era más alto que lo que sí se leyó."""
+    """En cuántos departamentos el aviso que no se pudo confirmar era más alto que lo que sí se leyó y no ha vencido."""
     lost = unconfirmed_deps(avisos)
-    return sum(1 for s in segs if lost.get(s["code"], -1) > s["rank"])
+    return sum(1 for s in segs if lost.get(s["code"], -1) > (-1 if s.get("ended") else s["rank"]))
 
 
 def unread_text(failed: list[str]) -> list[str]:
@@ -587,7 +593,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
     merged: dict[str, dict] = {}
     owner: dict[str, int] = {}
     reports, others = [], 0
-    for it in group.get("items") or []:
+    for it in filterfalse(_closes_swell, group.get("items") or []):
         ph = phase(it, now)
         deps, fine, approx = _places(it)
         if it.get("kind") == "reporte":
@@ -789,7 +795,7 @@ def enso_block(official: Optional[dict], freshness: Optional[dict]) -> dict:
                         "step": 2 if str(code or "").startswith("alerta") else 1 if str(code or "").startswith("vigilancia")
                         else 0 if code == "no_activo" else None,
                         "phase": "nina" if str(code or "").endswith("_nina") else "nino" if code and code != "no_activo" else None,
-                        "summary": re.split(r"(?<=\.)\s", e.get("summary") or "")[0][:300] or None}
+                        "summary": re.split(r"(?<=\.)\s", e.get("summary") or "")[0] or None}
         if not e.get("stale"):
             out["outlook"] = [{"region": o.get("region"), "phase": o.get("phase"), "magnitude": o.get("magnitude"),
                                "until": o.get("until"), "quote": o.get("quote")} for o in e.get("outlook") or []]
@@ -1660,7 +1666,8 @@ def _texts(doc: dict, rows: list[dict], evs: list[dict], reports: list[dict], t:
     """Los contadores, los plazos y las frases de un momento. En las frases no entran los departamentos cuyos avisos ya
     vencieron: lo que se dice en presente es lo que sigue."""
     live = [r for r in rows if not r.get("ended")]
-    counts = {**doc["counts"], **level_counts(rows), **event_counts(evs)}
+    counts = {**doc["counts"], **level_counts(rows), **event_counts(evs),
+              "sinConfirmar": _unconfirmed_count(doc["unconfirmed"], rows)}
     summary, lines = summary_line(doc["enso"], live, counts), headline(doc["enso"], live, evs, reports, doc["scenario"], t, doc["sources"]["failed"])
     if not any(r["rank"] >= 0 for r in live) and counts["vencidos"]:
         # «Ninguna institución tiene hoy un aviso» sería falso: nadie lo ha mirado desde el corte.

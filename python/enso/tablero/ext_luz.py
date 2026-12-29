@@ -1,7 +1,7 @@
 """Cortes de luz que las empresas reportan a OSINERGMIN: cuántos empezaron en el último día y cuáles no dicen que volvió la luz.
 
-OSINERGMIN no se lee desde aquí. Un flujo del equipo (``n8n/cortes-luz``) lo lee varias veces al día y deja ``cortes_luz.csv``
-en la rama de solo datos ``data-cortes-luz``. Mientras esa rama no exista, el tema sale «sin dato».
+Se le pide a OSINERGMIN en cada corrida (``ext_luz_directo``). Si no responde, se usa ``cortes_luz.csv``, la copia que un flujo del
+equipo (``n8n/cortes-luz``) deja en la rama de solo datos ``data-cortes-luz``, y el reporte de la corrida dice por qué.
 
 Tres cautelas de la fuente. Las empresas registran con horas de retraso, así que lo de las últimas horas puede faltar. «Sin
 hora de retorno» no prueba que siga cortado: en 30 días, una de cada cuatro fallas nunca la recibió; por eso el color dura un
@@ -17,6 +17,7 @@ import io
 from datetime import datetime
 from typing import Callable, Optional
 
+from . import ext_luz_directo
 from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, de_esta_corrida,
                        departamentos, horas, indicador)
 
@@ -117,7 +118,8 @@ def _por_departamento(hoy: list[dict], hasta: datetime, tarde: Optional[str]) ->
 
 
 def cortes_de_luz(ctx: Contexto) -> Lectura:
-    todos, ultimo = tabla(ctx.pedir(CLAVE, CSV))
+    cuerpo, avisos = ext_luz_directo.separa(ctx.pedir(CLAVE, CSV))
+    todos, ultimo = tabla(cuerpo)
     hasta = min(ultimo, ctx.ahora)
     tarde = f"El último corte de luz se registró el {hasta.astimezone(LIMA):%d/%m a las %H:%M}" if horas(ctx.ahora, hasta) > LUZ.max_horas else None
     hoy = [c for c in todos if _hace(c, ctx.ahora, HORAS_DIA)]
@@ -128,7 +130,7 @@ def cortes_de_luz(ctx: Contexto) -> Lectura:
            *_por_departamento(hoy, hasta, tarde)]
     lista = [c for c in todos if _se_lista(c, ctx.ahora)]
     ctx.capas["luz"] = ListaAtrasada(hasta, tarde) if tarde else (lista, hasta)
-    return Lectura(out, hasta, None, tarde or "Las empresas registran con retraso: los de las últimas horas pueden faltar")
+    return Lectura(out, hasta, None, tarde or "Las empresas registran con retraso: los de las últimas horas pueden faltar", avisos)
 
 
 def _donde(departamento: str, provincias: set[str]) -> dict:

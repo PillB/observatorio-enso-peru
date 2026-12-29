@@ -134,8 +134,8 @@
   <text class="ar-m" x="48" y="197" font-size="10.5">leave behind</text>
   <rect class="ar-col" x="385.3" y="141" width="300" height="1061.8" rx="10"/>
   <text class="ar-h" x="397.3" y="166" font-size="15">Automatic on GitHub</text>
-  <text class="ar-m" x="397.3" y="183" font-size="10.5">incidents and keepalive jobs · watchdog.yml and</text>
-  <text class="ar-m" x="397.3" y="197" font-size="10.5">watchdog.cjs</text>
+  <text class="ar-m" x="397.3" y="183" font-size="10.5">despues-de-publicar.yml · keepalive job ·</text>
+  <text class="ar-m" x="397.3" y="197" font-size="10.5">watchdog.yml and watchdog.cjs</text>
   <rect class="ar-col" x="754.7" y="141" width="300" height="1061.8" rx="10"/>
   <text class="ar-h" x="766.7" y="166" font-size="15">Outside GitHub</text>
   <text class="ar-m" x="766.7" y="183" font-size="10.5">SMTP · n8n on AWS</text>

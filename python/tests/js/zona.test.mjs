@@ -330,6 +330,65 @@ it('la tarjeta «Su lugar» escribe el nivel de hoy y, aparte, el que viene', as
   } finally { forgetPlace(); delete globalThis.localStorage; }
 });
 
+/** Un `localStorage` de mentira, con lo que se le cambie. */
+const almacen = (cambios = {}) => {
+  const m = new Map();
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), ...cambios };
+};
+const lleno = () => { throw new Error('lleno'); };
+
+it('el Resumen promete recordar su lugar solo en un navegador que deja guardar', async () => {
+  const { placeCard } = await import('../../../public/assets/js/zona.js');
+  const dice = () => String(placeCard(undefined)).replace(/<[^>]+>/g, '');
+  try {
+    globalThis.localStorage = almacen();
+    assert.match(dice(), /El último lugar que abra allí aparecerá aquí\.$/);
+    for (const roto of [{ setItem: lleno }, { setItem() {} }, { getItem: lleno, setItem: lleno, removeItem: lleno }]) {
+      globalThis.localStorage = almacen(roto);
+      assert.match(dice(), /Este navegador no deja guardarlo: tendrá que elegirlo en cada visita\.$/);
+      assert.doesNotMatch(dice(), /aparecerá aquí/);
+    }
+  } finally { delete globalThis.localStorage; }
+});
+
+it('el lugar de ejemplo del tutorial no se guarda y se dice; el que elige la persona sí, aunque sea el mismo', async () => {
+  const { openPlace, savedPlace } = await import('../../../public/assets/js/zona.js');
+  const abre = (hash, code) => { globalThis.location = { hash }; return openPlace(names, code); };
+  try {
+    globalThis.localStorage = almacen();
+    assert.equal(abre('#/zona?area=20', '20'), 'Piura · departamento');
+    assert.equal(abre('#/zona?area=150110&ejemplo=1', '150110'), 'Comas, Lima, Lima · distrito. Es el ejemplo del tutorial: no se guarda como su lugar.');
+    assert.deepEqual(savedPlace(), { code: '20', name: 'Piura' });
+    assert.equal(abre('#/zona?area=150110', '150110'), 'Comas, Lima, Lima · distrito');
+    assert.deepEqual(savedPlace(), { code: '150110', name: 'Comas, Lima, Lima' });
+  } finally { delete globalThis.localStorage; delete globalThis.location; }
+});
+
+it('un lugar guardado a medias no queda con el nombre del anterior', async () => {
+  const { rememberPlace, savedPlace } = await import('../../../public/assets/js/zona.js');
+  try {
+    globalThis.localStorage = almacen();
+    rememberPlace('2005', 'Paita, Piura');
+    const { setItem } = localStorage;
+    // El espacio se acaba con el código ya escrito: el nombre nuevo, más largo, no entra.
+    localStorage.setItem = (k, v) => (k.endsWith('-nombre') ? lleno() : setItem(k, v));
+    rememberPlace('150132', 'San Juan de Lurigancho, Lima, Lima');
+    assert.deepEqual(savedPlace(), { code: '150132', name: '' });
+    // Ni el código entra: el nombre nuevo no se guarda junto al código viejo.
+    localStorage.setItem = setItem;
+    rememberPlace('20', 'Piura');
+    localStorage.setItem = (k, v) => (k.endsWith('-nombre') ? setItem(k, v) : lleno());
+    rememberPlace('150110', 'Comas');
+    assert.equal(savedPlace(), null);
+    // El navegador deja de guardar: volver a abrir el lugar ya guardado no lo borra.
+    localStorage.setItem = setItem;
+    rememberPlace('2005', 'Paita, Piura');
+    localStorage.setItem = lleno;
+    rememberPlace('2005', 'Paita, Piura');
+    assert.deepEqual(savedPlace(), { code: '2005', name: 'Paita, Piura' });
+  } finally { delete globalThis.localStorage; }
+});
+
 it('Mi zona pone primero el aviso rojo aunque la fuente lo mande noveno', () => {
   const ocho = [1, 'no-aplica', 1, 2, 1, 2, 1, 0].map((r, i) => avisoDe(i + 1, r));
   const lista = alertList([...ocho, avisoDe(9, 3)], '20', DIA18);
@@ -476,6 +535,10 @@ it('los datos de un aviso son los de la lista del SENAMHI, y nombra a quienes lo
   assert.deepEqual(sinFechas.valid, msg.valid);
   assert.deepEqual(mergeCopies([red])[0].alsoBy, ['INDECI']);
   assert.equal(mergeCopies([msg, { ...msg, title: 'otro' }])[0].title, msg.title); // entre iguales, el primero: el más nuevo
+  // Sin la lista, manda el nivel del mensaje del SENAMHI; si no trae ninguno, vale el que dice quien lo repite.
+  const aviso = { num: 537, year: 2026 }, rojo = { ...msg, aviso, institution: 'INDECI', severity: { rank: 3 } };
+  const nivel = (m) => [[m, rojo], [rojo, m]].map((l) => mergeCopies(l)[0].severity?.rank);
+  assert.deepEqual([nivel({ ...msg, aviso }), nivel({ ...msg, aviso, severity: null })], [[1, 1], [3, 3]]);
 });
 
 // «Inundacion fluvial» y «Desborde de rio» son los códigos del catálogo (esquema del tablero del equipo, sin tildes):

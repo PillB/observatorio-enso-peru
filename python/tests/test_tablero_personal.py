@@ -186,6 +186,7 @@ def test_la_tira_dice_cuantos_no_cuadran_aunque_cambien_mientras_esta_plegada(ab
 
 ORDENES = list(itertools.permutations(["afuera", "nocuadra", "adentro"]))
 PLIEGUES = [[], ["nocuadra"], ["adentro"], ["nocuadra", "adentro"]]
+RENGLONES = "(e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))"
 
 
 @pytest.mark.browser
@@ -208,16 +209,14 @@ def test_un_mal_dia_cabe_en_los_seis_ordenes_y_con_cada_pliegue(abre, request, l
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1366, 625), (1920, 1080)])
 def test_un_dia_real_cabe_con_cada_pliegue_y_con_todo_quitado(abre, request, dia_real, letra, ancho, alto):  # noqa: F811
-    """El segundo día, sin avisos, no se prueba con la letra ancha a 625 de alto: pide 9 px de más aun sin plegar nada."""
     todos = {"temas": dict.fromkeys(("lluvia", "rios", "quebradas", "agua", "transporte", "salud", "social", "alimentos"), 2)}
     malos = {}
-    dias = {"real": dia_real} if (letra, alto) == ("browser_letras_anchas", 625) else {"real": dia_real, "sin avisos": _callan()}
-    for nombre, dia in dias.items():
+    for nombre, dia in {"real": dia_real, "sin avisos": _callan()}.items():
         page, _ = abre(copy.deepcopy(dia), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
-        for plegadas, ocultos in itertools.product(PLIEGUES, ({}, todos)):
-            _pon(page, _vista(plegadas=plegadas, ocultos=ocultos))
+        for plegadas, ocultos, orden in itertools.product(PLIEGUES, ({}, todos), ({}, {"amanecio": ["nocuadra", "afuera", "adentro"]})):
+            _pon(page, _vista(plegadas=plegadas, ocultos=ocultos, orden=orden))
             if desborda := page.evaluate(DESBORDES):
-                malos[f"{nombre}, plegadas {plegadas}, {'todo quitado' if ocultos else 'nada quitado'}"] = desborda
+                malos[f"{nombre}, plegadas {plegadas}, {'todo quitado' if ocultos else 'nada quitado'}, {'orden propio' if orden else 'orden de siempre'}"] = desborda
     assert malos == {}
 
 
@@ -337,8 +336,41 @@ def test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene(abre, request, dia,
         _pon(page, _vista(plegadas=plegadas))
         sobra["-".join(plegadas) or "nada"] = page.evaluate("document.documentElement.scrollHeight - innerHeight")
     assert max(sobra.values()) <= sobra["nada"] + (18 if alto == 600 else 0), sobra
-    if letra == "browser" and alto != 600:
+    if alto != 600:  # con las dos letras: la de este equipo pudo no ser la de GitHub, y ahí falló lo que aquí pasaba
         assert sobra["nada"] == 0, sobra
+        for plegadas in ([], ["zonas", "medidas"]):  # el aviso «Vista personal» y la etiqueta de ejemplo más larga empujaban el titular
+            _pon(page, _vista(plegadas=plegadas, orden={"viene": ["medidas", "zonas", "lluvia"]}))
+            assert page.evaluate("document.documentElement.scrollHeight - innerHeight") == 0, plegadas
+            assert page.locator(".tb-cab h1").evaluate(RENGLONES) == 1, plegadas
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_el_aviso_y_la_etiqueta_ceden_antes_que_el_titular(abre, dia_real, ancho, alto):  # noqa: F811
+    """Con el titular más largo que entra en un renglón cuando los otros dos ocupan lo mínimo: 11 y 12 rem en tablero.css."""
+    page, _ = abre(copy.deepcopy(dia_real), "#/viene", ancho=ancho, alto=alto)
+    _pon(page, _vista(plegadas=["zonas", "medidas"], orden={"viene": ["medidas", "zonas", "lluvia"]}))
+    page.evaluate("""() => {
+      const titular = document.querySelector('.tb-cab h1'), caja = titular.parentElement, rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const libre = caja.clientWidth - 2 * parseFloat(getComputedStyle(caja).columnGap) - 24 * rem, regla = document.createRange();
+      const ancho = () => { titular.style.whiteSpace = 'nowrap'; regla.selectNodeContents(titular); const x = regla.getBoundingClientRect().width; titular.style.whiteSpace = ''; return x; };
+      let texto = 'Lluvia';
+      do { titular.textContent = texto; texto += ' en Piura'; } while (ancho() < libre);
+      titular.textContent = texto.slice(0, -' en Piura en Piura'.length);
+    }""")
+    assert page.locator(".tb-cab h1").evaluate(RENGLONES) == 1
+
+
+@pytest.mark.browser
+def test_con_las_dos_de_abajo_plegadas_cada_cifra_queda_junto_a_su_nombre_y_lejos_de_la_vecina(abre):  # noqa: F811
+    """Van en renglones seguidos: con 3 px entre una y otra se leía «0 medidas vencidas 2 por decidir 5…» y el 2 parecía de «vencidas»."""
+    page, _ = abre(None, "#/viene")
+    _pon(page, _vista(plegadas=["zonas", "medidas"]))
+    juntos = page.evaluate("""() => [...document.querySelectorAll('.tb-p2 .tb-resumen')].flatMap((ul) => {
+      const cajas = [...ul.children].map((li) => li.getBoundingClientRect()), espacio = parseFloat(getComputedStyle(ul).fontSize) * 0.3;
+      return cajas.slice(1).map((c, k) => [c, cajas[k]]).filter(([c, antes]) => Math.abs(c.top - antes.top) < 2).map(([c, antes]) => (c.left - antes.right) / espacio);
+    })""")
+    assert len(juntos) >= 3 and min(juntos) >= 2, juntos
 
 
 @pytest.mark.browser
@@ -952,6 +984,15 @@ def test_apiladas_se_leen_en_el_orden_en_que_se_ven(abre, ancho, alto):  # noqa:
     assert ventana.locator(".tb-dialogo-cuerpo").evaluate("(e) => e.scrollWidth - e.clientWidth") == 0
     chicos = ventana.locator("button, label").evaluate_all("(l) => l.map((e) => e.getBoundingClientRect()).filter((r) => r.height < 44 || r.width < 44).length")
     assert chicos == 0
+
+
+@pytest.mark.browser
+def test_la_etiqueta_de_ejemplo_mas_larga_no_ensancha_un_telefono_de_320(abre):  # noqa: F811
+    docs = _lleno()
+    docs["externo"]["demo"] = False
+    page, _ = abre(docs, ancho=320, alto=568)
+    expect(page.locator(".tb-ejemplo-g")).to_have_text("Adentro y Lluvia prevista: datos de ejemplo")
+    assert page.evaluate("document.documentElement.scrollWidth") == 320
 
 
 @pytest.mark.browser

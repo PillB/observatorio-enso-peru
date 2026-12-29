@@ -4,7 +4,8 @@
 
 | Flujo | Cuándo | Qué hace |
 |---|---|---|
-| `observatory.yml` | Todos los días a las 04:37 UTC (23:37 en Lima) y a las 17:17 UTC (12:17 en Lima, para que los avisos no lleguen a tener un día), al fusionar en `main` (salvo cambios solo en `.md` o `docs/`), al recibir `enso-refresh` (lo manda el recolector del Perú tras subir su copia; la consola de documentos tras cada subida; n8n, si se activa su aviso), a pedido del vigilante o a mano | Pruebas → pipeline con datos en vivo → recorridos de navegador → despliegue en GitHub Pages o Cloudflare Pages ([despliegue-cloudflare](despliegue-cloudflare.md)) y verificación del sitio en vivo, a la par del archivo de respuestas originales (solo en `main`) → sincronización de incidencias |
+| `observatory.yml` | Todos los días a las 04:37 UTC (23:37 en Lima) y a las 17:17 UTC (12:17 en Lima, para que los avisos no lleguen a tener un día), al fusionar en `main` (salvo cambios solo en `.md` o `docs/`), al recibir `enso-refresh` (lo manda el recolector del Perú tras subir su copia; la consola de documentos tras cada subida; n8n, si se activa su aviso), a pedido del vigilante o a mano | Control de acceso → pipeline con datos en vivo → revisión corta del sitio ([qué puede frenar una publicación](#qué-puede-frenar-una-publicación)) → despliegue en GitHub Pages o Cloudflare Pages ([despliegue-cloudflare](despliegue-cloudflare.md)) y verificación del sitio en vivo, a la par del archivo de respuestas originales (solo en `main`) |
+| `despues-de-publicar.yml` | Al terminar cada corrida de `observatory.yml` en `main` | Sincroniza las incidencias con issues, avisa si la corrida falló y manda el correo; si se publicó, corre la suite entera sobre el sitio publicado y abre «[pruebas] El sitio se actualizó, pero hay pruebas que fallan» si algo no pasa. Va aparte para no tener esperando a la publicación siguiente |
 | `watchdog.yml` | Cada 6 horas (minuto 17) | Reactiva `observatory.yml`, `watchdog.yml` y `probe-sources.yml` (no `n8n.yml`, que también es programado) y lee el sitio en vivo; si la publicación tiene más de 30 horas, relanza el flujo diario y abre un issue. También lee el `heartbeat.json` de `data-peru` y de `data-n8n`: si un recolector lleva más de 36 h sin latido (o el latido no se puede leer), abre «[datos] … no da señales» (huella `collector-silent-<rama>`), lo recuerda una vez al día y lo cierra cuando el recolector vuelve a latir. Una rama que todavía no existe (404) no se revisa. Si `probe-sources.yml` no terminó bien en `main` en 8 días (GitHub puede saltarse una corrida programada), la relanza en `main`, como mucho una vez al día, sin abrir issue; si la relanzada falla, lo dice en el registro del vigilante. Si otro flujo programado (`n8n.yml`, `drift-audit.yml`, `memoria-cosecha.yml`, `tablero-lento.yml` o `tablero-prospectiva.yml`) falló o no corre en su plazo, abre «[datos] … necesita revisión» (huella `scheduled-<flujo>`) y lo cierra cuando vuelve |
 | `tablero-lento.yml` | Cada día (04:34 de Lima) y a mano | Baja el boletín semanal de leptospirosis si hay uno nuevo (5,4 MB, más de 7 minutos) y lo deja en la caché de `tablero.yml`. Falla si la edición nueva no llega o no se entiende: el tablero sigue con la anterior ([externo](tablero/externo.md)) |
 | `tablero.yml` | Cuatro turnos por hora (minutos 4, 19, 34 y 49), de los que envía uno, y a mano | Lee las fuentes externas del tablero estratégico, comprueba el contrato y envía el documento a su API; sin el secreto `TABLERO_INGESTA_TOKEN` no envía ([externo](tablero/externo.md)). En cada corrida, aparte, `.github/scripts/pronostico-turno.cjs` compara la fecha de los pronósticos de 24 horas del SENAMHI (lluvia y quebradas) con la del sitio: si el SENAMHI tiene uno más nuevo y no hay una publicación en curso o en espera, lanza `observatory.yml`, hasta 3 veces por pronóstico. No abre incidencias: el motivo queda en la corrida |
@@ -87,7 +88,7 @@ Los demás códigos salen como avisos en la página y en la corrida; su tabla es
 Cada corrida escribe `run-report.json` con todas las incidencias:
 severidad (`info`, `warning`, `error`, `critical`), fuente, etapa
 (`fetch`, `parse`, `validate`, `derive`, `publish`), código y huella.
-El trabajo `incidents` las convierte en issues con la etiqueta
+El flujo `despues-de-publicar.yml` las convierte en issues con la etiqueta
 `incidente-datos`:
 
 - Una incidencia nueva abre un issue con el mensaje, la corrida y la
@@ -119,12 +120,57 @@ El trabajo `incidents` las convierte en issues con la etiqueta
   cierra sola con la siguiente corrida buena. Vale para todas las corridas
   de `observatory.yml`, también la que se lanza al fusionar en `main`. También si un job pasó su
   límite de tiempo (GitHub lo marca «cancelled»): el pipeline tiene 26 min
-  y el build 36. También si solo falló el job
+  y el build 50. También si solo falló el job
   `archive`: el sitio se actualizó, pero `data-archive` y su copia del
   histórico de noticias no. El despliegue no espera al archivo a propósito:
   los datos y avisos oficiales salen aunque `data-archive` falle; a cambio,
   si en la corrida siguiente el sitio tampoco responde, el histórico se
   rehace con una copia a la que le faltan las notas de esa corrida.
+
+### Qué puede frenar una publicación
+
+Los avisos nuevos salen salvo que el pipeline encuentre un error crítico en los datos o falle una de estas pruebas (marca
+`nucleo`). La pregunta para poner una aquí es una sola: si falla, ¿es mejor que la gente siga viendo los avisos de la
+edición anterior? Si no lo es, la prueba no lleva la marca: corre en el PR y otra vez después de publicar.
+
+| Prueba | Qué evita que salga |
+|---|---|
+| `test_nucleo.py::test_las_paginas_de_los_avisos_abren_y_son_de_esta_edicion` | Resumen, Noticias, Boletín o Mi zona que no abren, en las versiones A y B |
+| `test_nucleo.py::test_el_mapa_dice_el_nivel_de_cada_departamento` | Un mapa con un nivel que no es el de los avisos, en cualquiera de sus cuatro versiones |
+| `test_nucleo.py::test_el_mapa_pinta_el_nivel_con_el_color_de_la_leyenda` | Un mapa que no se ve, o con un color que no es el del nivel |
+| `test_nucleo.py::test_el_boletin_no_dice_ni_mas_ni_menos_que_los_avisos` | Un Boletín que calla un rojo o lo inventa |
+| `test_nucleo.py::test_lo_que_se_manda_cuenta_los_departamentos_en_rojo` | Un correo o un texto de WhatsApp con otra cuenta de departamentos en rojo |
+| `test_nucleo.py::test_la_portada_nombra_cada_departamento_en_rojo_y_ninguno_mas` | Una portada sin un departamento en rojo, o con uno que no lo está |
+| `test_nucleo.py::test_mi_zona_dice_el_nivel_del_distrito` | Un distrito con el nivel de otro lugar o del aviso entero, o un aviso que no dice quién lo dio ni hasta cuándo |
+| `test_geo_console.py::test_api_with_node` | Correcciones de lugares y avisos sin permiso |
+| `test_doc_uploads.py::test_upload_api_with_node` | Subir documentos sin permiso |
+| `test_doc_uploads.py::test_documents_page_is_private_and_reuses_the_console_session` | La consola de documentos abierta a cualquiera |
+| `test_tablero_consola.py::test_api_con_node` | Leer o escribir en el Tablero sin cuenta o con el rol de otro |
+| `test_tablero_consola.py::test_las_contrasenas_no_se_escriben_en_el_repositorio` | Contraseñas en el repositorio, que es público |
+| `test_boletin.py::test_subscription_api_with_node` | Ver o cambiar la suscripción de otra persona |
+| `test_uso.py::test_usage_api_with_node` | Guardar datos que identifiquen a quien visita el sitio |
+| `test_alert_map.py::test_ab_api_with_node` | Que otra página envíe datos a la comparación de versiones |
+| `test_browser.py::test_no_inline_scripts_and_strict_csp` | Un sitio que deja correr código puesto en un titular |
+| `test_boletin.py::test_email_escapes_hostile_text` | Un correo que lleva código de un titular |
+| `test_boletin.py::test_links_from_sources_are_http_only_and_dates_are_iso` | Un enlace de una fuente que ejecuta código |
+| `test_boletin.py::test_csv_cells_never_start_a_formula` | Un archivo CSV que ejecuta una fórmula al abrirlo |
+| `test_news.py::test_history_is_append_only_and_csv_is_safe` | Lo mismo en el CSV del histórico de noticias |
+| `test_boletin.py::test_the_share_page_escapes_hostile_text` | Una vista previa del Boletín que lleva código de un titular |
+| `test_archive.py::test_news_day_page_escapes_feed_text` | Una página del archivo de noticias que lleva código de un titular |
+| `test_reports.py::test_llm_error_never_publishes_the_secret_webhook_url` | Una dirección secreta en el informe de la corrida, que es público |
+| `test_datos_internos.py::test_no_hay_datos_internos_en_los_archivos_que_sigue_git` | Datos internos de una institución |
+| `test_prepare_site.py::test_rewrites_address_and_hides_repo` | Direcciones equivocadas en el sitio publicado |
+| `test_prepare_site.py::test_private_pages_are_not_indexed_cached_or_framed` | Las páginas privadas en los buscadores o dentro de otra página |
+| `test_prepare_site.py::test_code_leak_fails` | Un sitio publicado que enlaza lo que no debe |
+
+Los niveles se comparan con una cuenta aparte (`python/tests/nucleo_cuenta.py`), que sale del archivo de avisos y de la hora,
+sin usar el código del sitio. Se miran a la hora de la edición y ocho horas después: la de la noche se lee casi toda al día
+siguiente, y los niveles del SENAMHI cambian a medianoche. Si esa cuenta y el sitio no coinciden, no se publica y se abre «La actualización diaria falló».
+
+**Una prueba falla después de publicar.** El sitio ya está al día; el issue «[pruebas] El sitio se actualizó, pero hay pruebas
+que fallan» trae la lista y se cierra solo cuando pasan todas. Baje el artefacto `pruebas-tras-publicar` de la corrida y
+decida (este issue no se manda a `ALERT_EMAILS`: GitHub avisa por correo a quien sigue el repositorio): si el sitio está mal, corríjalo, o revierta el PR que lo cambió (la reversión se publica sola al fusionarse); si está
+mal la prueba, corrija la prueba. Una falla que puede engañar a alguien sobre un aviso se atiende el mismo día.
 
 ### Avisos por correo a otras direcciones
 
@@ -236,7 +282,7 @@ código que registra el pipeline esté en esta tabla. `archive-channel`,
 | `outlook-unread` | El comunicado trae una perspectiva con magnitud que no se pudo leer (toda o una región): la vista El Niño costero no la muestra. Se repite en cada corrida mientras siga ese comunicado | Revisar la oración en el PDF y las reglas de `python/enso/reports.py` ([informes-texto](informes-texto.md)); con el modelo de lenguaje configurado queda una propuesta para revisión |
 | `communique-reread-failed` | El comunicado vigente se leyó con un lector anterior (su `reader` en `sources/enfen-comunicados.json` no es la huella de hoy, `reports.reader_version`: el código de `python/enso/feeds/peru.py`, `python/enso/reports.py`, `python/enso/textnorm.py` y la versión de pypdf) y no se pudo releer desde su copia archivada: la copia no respondió, no es un PDF o es otro comunicado. Se publica la lectura anterior, a la que le puede faltar lo que el lector de hoy sí lee (perspectiva, resumen). Sin este control un comunicado se leía una sola vez: el N° 22-2026 siguió con el resumen roto y sin la perspectiva de Niño 1+2 una semana después de corregido el lector | Abrir la copia archivada que nombra el mensaje (`/data/archive/sources/enfen-comunicados/…`); si falta, subir el PDF del comunicado en la consola de documentos o esperar al próximo comunicado; si es otro número, revisar `latest.archive` |
 | `informe-reread-failed` | Lo mismo para el informe técnico que se reutiliza (`informe.reader`): no se pudo releer desde su copia archivada o la relectura no dio ningún valor que pase la validación. Se publica la lectura anterior | Abrir la copia archivada y probar el lector (`python -m pytest -q tests/test_relectura_enfen.py`); si la relectura no valida, ver qué regla la rechaza en `python/enso/reports.py` |
-| `feed-titles-unread` | Un feed respondió, pero algunas entradas que su lector reconoce como suyas (un reporte de emergencia del COEN: «REPORTE …», «INFORME DE EMERGENCIA …») tienen un titular de otra forma: salen con el titular tal cual, sin el peligro ni el lugar leídos, y un peligro inducido por el hombre (incendio urbano) podría no filtrarse. El 20 de diciembre de 2026 el COEN pasó a titular con el nombre del archivo («… – 20DIC2026 – … – APURÍMAC (2).pdf») y nada avisó. La fuente del issue es `news-<feed>`; `news/feeds.json` lleva `unreadTitles` y `unreadSample` | Ver los titulares del mensaje y ampliar `_COEN_TITLE_RE` en `python/enso/hazardparse.py` con la forma nueva, con una prueba que use el titular real (`tests/test_hazards.py`) |
+| `feed-titles-unread` | Un feed respondió, pero algunas entradas que su lector reconoce como suyas (un reporte de emergencia del COEN: «REPORTE …», «INFORME DE EMERGENCIA …») tienen un titular de otra forma: salen con el titular tal cual, sin el peligro ni el lugar leídos, y un peligro inducido por el hombre (incendio urbano) podría no filtrarse. El 20 de diciembre de 2026 el COEN pasó a titular con el nombre del archivo («… – 20DIC2026 – … – APURÍMAC (2).pdf») y nada avisó. También avisa de un aviso especial reciente de la DHN (de los 10 primeros del listado) con un título que no se reconoce, que sale como lo escribió la DHN, sin el nivel de cada tramo del litoral, que sale para toda la costa y sin nivel, o de viento con una velocidad o un lugar que no se entiende, que sale para toda la costa. La fuente del issue es `news-<feed>`; `news/feeds.json` lleva `unreadTitles` y `unreadSample` | Ver los titulares del mensaje y ampliar `_COEN_TITLE_RE` en `python/enso/hazardparse.py` con la forma nueva, con una prueba que use el titular real (`tests/test_hazards.py`). En los de la DHN, `_dhn_heading` (títulos) o `_DHN_AV_LITORAL_RE` y `_DHN_AV_FIN_RE` (tramos y final del pronóstico), con el formato nuevo en `FORMATOS` (`tests/test_texto_cortado.py`). En los de viento, agregar la localidad a `COSTA` o la palabra a `KNOWN`, en `python/enso/dhn_viento.py` |
 | `informe-*` (`informe-unread`, `informe-exception`, `informe-icen-mismatch`, `informe-number-mismatch`, `informe-probability-sum`, `informe-period-*`, `informe-schema*`…) | El informe técnico del ENFEN no se encontró, no se bajó o no se leyó (`informe-unread`, `informe-exception`), o una parte no pasó la validación (sumas de probabilidades, meses, periodo, saltos, el ICEN del IGP; `informe-number-mismatch`: el número de la portada no es el de su dirección, y se publica el de la portada con el otro anotado). Solo se retiene la parte afectada; sin informe nuevo se conserva el último leído, marcado atrasado | Revisar el PDF (el mensaje da la URL) y `python/enso/reports.py` ([informes-texto](informes-texto.md)); si el PDF no llega por ninguna ruta, subirlo en la consola de documentos |
 | `icen-from-informe` (info), `informe-icen-implausible` | El archivo del IGP todavía no trae el ICEN oficial de un mes que el informe técnico ya publicó (22-12-2026: octubre, +5,08, informe N° 22, p. 29). Se publica aparte, con su cita, junto al último del IGP (`latest.informeOfficial`), sin entrar a la serie, y lo reemplaza el del IGP cuando llega. `informe-icen-implausible`: el valor del informe salta más de 1,2 °C por mes desde el último del IGP (el mayor salto de 1950–2026 fue 1,06) o se aparta más de 1,0 °C de Niño 1+2 OISST, y no se publica | Comparar la tabla del informe (el mensaje da la página) con el archivo del IGP y con `sstoi.indices`; si el informe trae una errata, avisar al ENFEN ([informe de errores](informe-fuentes-2026-12.md)) |
 | `bsobp-unreadable` | El repositorio del IMARPE listó un boletín semanal (BS-OBP) cuyo PDF no se pudo bajar o leer, o que dice otro número. Queda también en la consola de documentos | Abrir la página del boletín que trae el mensaje, bajar el PDF y subirlo en la consola de documentos; la actualización siguiente lo lee. El issue se cierra solo |

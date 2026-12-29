@@ -496,6 +496,10 @@ def test_history_backup_reads_the_full_copy_first(tmp_path):
     assert obs.read_history_backup(d) == ""
 
 
+#: La hora de la captura de los sismos: con la de hoy sus entradas son viejas, no entra ninguna y la prueba no prueba nada.
+SISMOS_AT = datetime(2026, 10, 18, tzinfo=timezone.utc)
+
+
 def _one_feed(monkeypatch):
     from enso import news as N
 
@@ -508,6 +512,32 @@ def _one_feed(monkeypatch):
     return Fetcher(polite_delay=0)
 
 
+def _each(edition: dict, key: str) -> dict:
+    return {i["id"]: i.get(key) for i in edition["items"]}
+
+
+def _kept_cut_and_in_puno(row: dict) -> str:
+    return json.dumps({**row, "summary": row["summary"][:20], "geoHint": {"coords": [[-15.84, -70.02, 5]]}}) + "\n"
+
+
+def test_the_edition_shows_todays_text_of_an_entry_the_history_kept_cut(tmp_path, monkeypatch):
+    """El histórico guarda el texto y las pistas de lugar de la primera vez. Al mejorar un lector, el aviso vigente seguía a media
+    palabra y con los departamentos de antes: se ubica después de ponerle lo de hoy."""
+    fetcher, site = _one_feed(monkeypatch), tmp_path / "site"
+    (site / "news").mkdir(parents=True)
+    first = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), obs.EventLog(), SISMOS_AT, None)
+    rows = [json.loads(x) for x in first["jsonl"].splitlines()]
+    assert rows
+    assert all(len(r["summary"]) > 20 for r in rows)
+    cut = "".join(map(_kept_cut_and_in_puno, rows))
+    (site / "news" / "items.jsonl").write_text(cut, encoding="utf-8")
+    (site / "news" / "feeds.json").write_text(json.dumps(first["feeds"]), encoding="utf-8")
+    second = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), obs.EventLog(), SISMOS_AT, None)
+    assert _each(second, "summary") == _each(first, "summary")
+    assert _each(second, "departments") == _each(first, "departments") and ["21"] not in _each(first, "departments").values()
+    assert second["jsonl"] == cut  # el histórico no se reescribe ni gana líneas
+
+
 def test_a_restarted_history_is_flagged_and_completed_from_the_copy(tmp_path, monkeypatch):
     """Si no se leyó ni el histórico publicado ni la copia, se publica con las notas de hoy, se marca
     «restarted» y no se pisa la copia de data-archive; la corrida siguiente lo completa con esa copia."""
@@ -518,12 +548,12 @@ def test_a_restarted_history_is_flagged_and_completed_from_the_copy(tmp_path, mo
     (site / "news").mkdir(parents=True)
     (site / "news" / "feeds.json").write_text(json.dumps({"history": {"items": 3}}), encoding="utf-8")
     raw, log = tmp_path / "raw", obs.EventLog()
-    got = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log, NOW, raw)
+    got = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log, SISMOS_AT, raw)
     assert got["feeds"]["history"]["restarted"] is True
     assert any(e.code == "news-history-missing" and e.severity == "error" for e in log.events)
     # Se deja para el job «archive», que lo une a la copia de data-archive sin quitarle notas.
-    assert gzip.decompress((raw / "news" / "items.jsonl.gz").read_bytes()).decode() == got["jsonl"]
     today = got["jsonl"]
+    assert "" != today == gzip.decompress((raw / "news" / "items.jsonl.gz").read_bytes()).decode()
 
     (site / "news" / "items.jsonl").write_text(today, encoding="utf-8")
     (site / "news" / "feeds.json").write_text(json.dumps(got["feeds"]), encoding="utf-8")
@@ -531,7 +561,7 @@ def test_a_restarted_history_is_flagged_and_completed_from_the_copy(tmp_path, mo
     backup.mkdir()
     (backup / "items.jsonl.gz").write_bytes(gzip.compress("".join(json.dumps(i) + "\n" for i in old).encode()))
     raw2, log2 = tmp_path / "raw2", obs.EventLog()
-    got2 = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log2, NOW, raw2, backup)
+    got2 = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log2, SISMOS_AT, raw2, backup)
     assert got2["jsonl"].startswith(today)  # solo se agrega al final
     assert {"old0", "old1", "old2"} <= {i["id"] for i in got2["items"]}
     assert "restarted" not in got2["feeds"]["history"]
@@ -573,7 +603,7 @@ def test_a_site_that_does_not_answer_is_not_a_first_publication(tmp_path, monkey
     raw, log = tmp_path / "raw", obs.EventLog()
     unavailable = tmp_path / "history"
     unavailable.mkdir()  # el flujo deja la carpeta vacía si la descarga falló
-    got = obs.acquire_news(fetcher, None, obs.PreviousPublication("https://sitio.example/data", down), log, NOW, raw,
+    got = obs.acquire_news(fetcher, None, obs.PreviousPublication("https://sitio.example/data", down), log, SISMOS_AT, raw,
                            unavailable)
     assert got["feeds"]["history"]["restarted"] is True
     err = next(e for e in log.events if e.code == "news-history-missing")
@@ -582,11 +612,11 @@ def test_a_site_that_does_not_answer_is_not_a_first_publication(tmp_path, monkey
     gone = Fetcher(polite_delay=0)
     gone.client = real(transport=httpx.MockTransport(lambda req: httpx.Response(404)))
     raw2, log2 = tmp_path / "raw2", obs.EventLog()
-    got2 = obs.acquire_news(fetcher, None, obs.PreviousPublication("https://sitio.example/data", gone), log2, NOW,
+    got2 = obs.acquire_news(fetcher, None, obs.PreviousPublication("https://sitio.example/data", gone), log2, SISMOS_AT,
                             raw2, tmp_path / "vacia", history_absent=True)
     assert "restarted" not in got2["feeds"]["history"]
     assert not any(e.code.startswith("news-history") for e in log2.events)
-    assert gzip.decompress((raw2 / "news" / "items.jsonl.gz").read_bytes()).decode() == got2["jsonl"]
+    assert "" != got2["jsonl"] == gzip.decompress((raw2 / "news" / "items.jsonl.gz").read_bytes()).decode()
 
 
 def test_history_takes_the_notes_of_a_run_that_did_not_publish(tmp_path, monkeypatch):
@@ -980,17 +1010,8 @@ def test_history_backup_is_fetched_every_run():
     main = "github.ref == 'refs/heads/main'"
     assert main in steps[restore]["if"] and main in steps[save]["if"] and main in pipeline["env"]["READER_STATE"]
     assert '${READER_STATE:+--reader-state "$READER_STATE"}' in pipeline["run"]
-    # Si falla el archivo, se abre la incidencia de corrida fallida (el sitio pudo quedar por delante de la copia).
-    inc = wf["jobs"]["incidents"]
-    assert "archive" in inc["needs"]
-    opener = next(st for st in inc["steps"] if st.get("name") == "Open an issue when the run itself failed")
-    # «cancelled» también: así termina un job que pasa su límite de tiempo.
-    assert "needs.archive.result" in opener["if"] and '["failure","cancelled"]' in opener["if"]
     # Solo en main (también al fusionar): la copia del histórico vuelve al sitio publicado.
     assert wf["jobs"]["archive"]["if"] == "success() && github.ref == 'refs/heads/main'"
-    # Aunque falle la sincronización de incidencias, la falla de la corrida se avisa (y se cierra).
-    for name in ("Open an issue when the run itself failed", "Close the run-failure issue after a good run"):
-        assert next(st for st in inc["steps"] if st.get("name") == name)["if"].startswith("always() && ")
     # El pipeline tiene su propio límite, por debajo del del job: si se pasa, el estado de los feeds «reader» se
     # guarda igual. Las subidas auxiliares no detienen el despliegue.
     assert pipeline["timeout-minutes"] <= wf["jobs"]["build"]["timeout-minutes"] - 10
@@ -1009,12 +1030,12 @@ def test_the_publishing_run_checks_only_what_it_installs_and_reports_every_failu
     contenedor, que la cortaba."""
     import yaml
 
-    wf = yaml.safe_load((obs.REPO / ".github" / "workflows" / "observatory.yml").read_text(encoding="utf-8"))
-    run = next(s for s in wf["jobs"]["build"]["steps"] if s.get("name") == "Browser checks against the built site")["run"]
-    # La imagen de Playwright trae los tres motores; la publicación solo corre Chromium.
+    wf = yaml.safe_load((obs.REPO / ".github" / "workflows" / "despues-de-publicar.yml").read_text(encoding="utf-8"))
+    run = next(s for s in wf["jobs"]["pruebas"]["steps"] if s.get("name") == "Browser checks against the published site")["run"]
+    # La imagen de Playwright trae los tres motores; sobre lo publicado solo corre Chromium.
     for engine in ("webkit", "firefox"):
         assert f"not {engine}" in run, engine
-    assert "event_name" not in wf["jobs"]["incidents"]["if"]
+    assert "event" not in wf["jobs"]["incidencias"]["if"].replace("github.event.workflow_run.head_", "")
     for path in (obs.REPO / "n8n" / "test" / "e2e.sh", obs.REPO / ".github" / "workflows" / "n8n.yml"):
         lines = [line for line in path.read_text(encoding="utf-8").splitlines() if "--rawOutput" in line]
         assert lines and all("--rawOutput > /w/" in line for line in lines), path.name
@@ -1029,20 +1050,32 @@ def test_only_main_deploys_and_touches_the_incident_issues():
     wf = yaml.safe_load((obs.REPO / ".github" / "workflows" / "observatory.yml").read_text(encoding="utf-8"))
     main = "github.ref == 'refs/heads/main'"
     assert wf["jobs"]["deploy"]["if"] == main
-    inc = wf["jobs"]["incidents"]
-    steps = {st.get("name"): st for st in inc["steps"]}
-    for name in ("Sync incidents with issues", "Open an issue when the run itself failed",
-                 "Close the run-failure issue after a good run", "Email the configured addresses"):
-        assert main in steps[name]["if"], name
-    plan = steps["Show what the incident sync would do (branches other than main)"]
-    assert plan["if"] == "github.ref != 'refs/heads/main'" and plan["continue-on-error"] is True
-    assert "python -m tools.sync_issues" in plan["run"] and "--dry-run" in plan["run"]
-    assert "--dry-run" not in steps["Sync incidents with issues"]["run"]
-    # El correo sigue al final, después de cerrar el issue de la corrida fallida.
-    assert inc["steps"][-1]["name"] == "Email the configured addresses"
+    plan = wf["jobs"]["incidents-plan"]
+    assert "github.ref != 'refs/heads/main'" in plan["if"] and plan["permissions"]["issues"] == "read"
+    paso = plan["steps"][-1]
+    assert "python -m tools.sync_issues" in paso["run"] and "--dry-run" in paso["run"] and paso["continue-on-error"] is True
     # Los disparos de producción siguen corriendo en main: programado, push a main y el pedido de los recolectores.
     on = wf[True] if True in wf else wf["on"]
     assert on["push"]["branches"] == ["main"] and "schedule" in on and "repository_dispatch" in on
+
+
+def test_the_incident_issues_are_written_after_a_run_of_main():
+    import yaml
+
+    despues = yaml.safe_load((obs.REPO / ".github" / "workflows" / "despues-de-publicar.yml").read_text(encoding="utf-8"))
+    assert despues[True]["workflow_run"] == {"workflows": ["observatory"], "types": ["completed"], "branches": ["main"]}
+    corrida, inc = despues["jobs"]["corrida"], despues["jobs"]["incidencias"]
+    assert corrida["if"] == ("github.event.workflow_run.head_branch == 'main' && "
+                             "github.event.workflow_run.head_repository.full_name == github.repository")
+    # Los demás dependen de ese trabajo: una corrida de otra rama o de una copia del repositorio se los salta a todos.
+    assert {n: j.get("needs") for n, j in despues["jobs"].items()} == {
+        "corrida": None, "incidencias": "corrida", "pruebas": "corrida", "aviso": "pruebas"}
+    steps = {st.get("name"): st for st in inc["steps"]}
+    assert "--dry-run" not in steps["Sync incidents with issues"]["run"]
+    # Aunque falle la sincronización de incidencias, la falla de la corrida se avisa; salvo que ya terminara otra más nueva.
+    assert steps["Open or close the run-failure issue"]["if"] == "always() && steps.turno.outputs.vale != 'no'"
+    # El correo sigue al final, después de cerrar el issue de la corrida fallida.
+    assert inc["steps"][-1]["name"] == "Email the configured addresses"
 
 
 def test_the_weekly_probe_rebuilds_the_n8n_flows_with_the_registry():
@@ -1069,9 +1102,9 @@ def _copy_n8n(seed):
     """Lo que ``n8n/build.mjs`` lee y escribe."""
     import shutil
 
-    for d in ("lib", "nodes", "dist", "cortes-luz"):
+    for d in ("lib", "nodes", "dist", "cortes-agua", "cortes-luz", "probar-fuentes"):
         shutil.copytree(obs.REPO / "n8n" / d, seed / "n8n" / d)
-    for f in ("build.mjs", "cortes-luz.mjs"):
+    for f in ("build.mjs", "cortes-agua.mjs", "cortes-luz.mjs", "probar-fuentes.mjs"):
         shutil.copy(obs.REPO / "n8n" / f, seed / "n8n")
 
 
@@ -1937,9 +1970,10 @@ def test_the_pr_and_the_publishing_run_check_the_browser_in_the_same_environment
     """RCA de la corrida 47033467026 (docs/rca-build-47033467026.md): el PR #153 pasó sus pruebas de navegador en la
     imagen de Playwright y la publicación las repitió en el runner de Ubuntu, con otra letra del sistema; tres pruebas
     de diseño detuvieron la publicación tres días. Los dos flujos llaman al mismo guion, ninguno instala navegadores
-    por su cuenta, y el guion asegura la letra ancha que necesitan las pruebas de tests/test_letras_anchas.py."""
+    por su cuenta (la prueba siguiente mira el guion)."""
     base = "-m browser --site-dir=../public"
-    assert _args_navegador("observatory.yml") == base
+    assert _args_navegador("observatory.yml") == '-m "nucleo and browser" --site-dir=../public'
+    assert _args_navegador("despues-de-publicar.yml") == f"{base} --junitxml=test-results/navegador.xml"
     # El PR parte la suite en dos trabajos (recorridos y accesibilidad) y pide diagnóstico por prueba: lo que agrega
     # solo elige pruebas o informa, nunca cambia el entorno (ni navegadores, ni imagen, ni letras).
     pr = _args_navegador("ci.yml")
@@ -1947,6 +1981,10 @@ def test_the_pr_and_the_publishing_run_check_the_browser_in_the_same_environment
     extra = [t for t in pr[len(base):].split() if t != "\\"]
     assert set(extra) <= {"-vv", "--durations=30", "-o", "faulthandler_timeout=120",
                           "--junitxml=test-results/browser.xml", '"${selection[@]}"'}, extra
+
+
+def test_the_browser_script_brings_the_wide_letter():
+    """El guion asegura la letra ancha que necesitan las pruebas de tests/test_letras_anchas.py."""
     guion = obs.REPO / GUION_NAVEGADOR
     texto = guion.read_text(encoding="utf-8")
     assert "mcr.microsoft.com/playwright/python:v$pw-noble" in texto and "fonts-dejavu-core" in texto
@@ -1955,8 +1993,8 @@ def test_the_pr_and_the_publishing_run_check_the_browser_in_the_same_environment
 
 
 def test_the_browser_checks_run_in_parallel():
-    """En serie, este paso usaba 34 de los 40 minutos que le da observatory.yml (24-12-2026): unas pocas pruebas más y
-    la publicación se habría cortado. Va en el guion compartido para que el PR y la publicación corran igual."""
+    """En serie, la suite usaba 34 de los 40 minutos que tenía en la publicación (24-12-2026): unas pocas pruebas más y se
+    habría cortado. Va en el guion compartido para que el PR y lo publicado corran igual."""
     guion = (obs.REPO / GUION_NAVEGADOR).read_text(encoding="utf-8")
     assert "pytest -q -n auto --dist worksteal $args" in guion
     assert "pytest-xdist==" in (obs.REPO / "python" / "requirements-dev.txt").read_text(encoding="utf-8")
@@ -1964,7 +2002,7 @@ def test_the_browser_checks_run_in_parallel():
 
 def test_the_offline_suite_runs_in_parallel_everywhere():
     """En serie tardaba 8,5 min en cada PR, en cada publicación y en la sonda semanal; con los 4 núcleos, unos 3."""
-    commands = [r for name in ("ci.yml", "observatory.yml") for r in _corridas(name) if '-m "not browser' in r]
+    commands = [r for name in ("ci.yml", "despues-de-publicar.yml") for r in _corridas(name) if '-m "not browser' in r]
     commands += [line for line in (obs.REPO / ".github" / "scripts" / "registry-gate.sh").read_text(encoding="utf-8").splitlines()
                  if '-m "not browser' in line]
     assert len(commands) == 3

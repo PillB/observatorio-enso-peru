@@ -64,6 +64,16 @@ def _publicos(raiz: Path):
     return atiende
 
 
+def _abre_lo_plegado(p, id_: str) -> None:
+    """El mapa enseña también lo que empieza plegado, como «No cuadra». Por nombre: al abrir una, la lista de las cerradas cambia."""
+    cerradas = p.locator(".tb-hoja:not([hidden]) [data-pliega][aria-expanded='false']")
+    nombres = "(l) => l.map((x) => x.dataset.pliega)"
+    for seccion in cerradas.evaluate_all(nombres):
+        p.click(f"[data-pliega='{seccion}']")
+    if siguen := cerradas.evaluate_all(nombres):
+        raise RuntimeError(f"{id_}: no se abre {', '.join(siguen)}. El mapa saldría sin lo que lleva adentro.")
+
+
 class Camara:
     """Un navegador con los datos de ejemplo, y las reglas de estilo que van usando las pantallas que copia."""
 
@@ -97,8 +107,7 @@ class Camara:
         with self.pagina(vista, pantalla) as p:
             if pantalla.get("maqueta_html"):
                 p.evaluate("(x) => { document.body.innerHTML = x; }", pantalla["maqueta_html"])
-            for plegada in p.locator(".tb-hoja:not([hidden]) [data-pliega][aria-expanded='false']").all():
-                plegada.click()  # el mapa enseña también lo que empieza plegado, como «No cuadra»
+            _abre_lo_plegado(p, pantalla["id"])
             if pantalla.get("abre"):
                 p.locator(pantalla["abre"]).first.click()
                 p.wait_for_selector("dialog[open]")

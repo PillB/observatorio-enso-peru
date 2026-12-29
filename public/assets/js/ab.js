@@ -48,6 +48,8 @@ export const EXPERIMENTS = {
   },
 };
 export const VARIANTS = EXPERIMENTS.mapa.variants;
+/** Los experimentos de vistas: su pestaña escribe siempre en la dirección la que se ve (``vista=``). */
+export const VIEW_EXPS = ['noticias', 'memoria'];
 /** Parte de las primeras visitas que recibe la versión ganadora; el resto, otra al azar. */
 export const EXPLOIT = 0.8;
 const ENDPOINT = 'api/ab/e';
@@ -162,8 +164,13 @@ export function assignment(exp, winner = null, rnd = Math.random) {
 }
 export const assign = (exp, winner = null, rnd = Math.random) => assignment(exp, winner, rnd).v;
 
-/** El enlace trae parámetros (?vista=, ?version=, ?nivel=…) que pueden fijar lo que se ve: se sabe antes del sorteo. */
-const linkHasQuery = () => Boolean(location.search && location.search.length > 1) || /\?./.test(location.hash || '');
+/**
+ * El enlace trae parámetros (?vista=, ?version=, ?nivel=…) que pueden fijar lo que se ve: se sabe antes del sorteo. Salvo
+ * «vista=resumen» para un experimento que no es de vistas: Noticias y la Memoria la escriben siempre, y sin esta excepción
+ * quien llega con un enlace copiado dejaba de contar en los del sitio y del mapa.
+ */
+const linkHasQuery = (exp) => (location.search || '').length > 1
+  || [...new URLSearchParams((location.hash || '').split('?')[1] || '')].some(([k, v]) => k !== 'vista' || v !== 'resumen' || VIEW_EXPS.includes(exp));
 /** Eventos de una visita que cuentan como uso para la decisión. */
 const USE = new Set(['select', 'detail', 'use']);
 
@@ -177,7 +184,7 @@ function firstVisit(exp) {
   // nuevo: el mismo navegador contaría muchas veces. Solo entra si la versión quedó guardada.
   const kept = read(exp)?.v === a.v;
   if (!kept) return { s: { ...s, v: ids(exp)[0] }, itt: null }; // y la página no cambia de forma en cada carga
-  return { s, itt: a.r && !linkHasQuery() ? { v: a.v, flags: new Set(), seen: new Set() } : null };
+  return { s, itt: a.r && !linkHasQuery(exp) ? { v: a.v, flags: new Set(), seen: new Set() } : null };
 }
 
 class Session {

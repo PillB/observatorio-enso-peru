@@ -17,7 +17,7 @@ from enso.tablero import ext_sunass
 from enso.tablero import ext_sunass_detalle as detalle
 from enso.tablero.ext_base import FuenteCaida, desde_iso
 from tests.test_tablero_externo import FIXTURES
-from tests.test_tablero_externo_servicios import AGUA, AHORA
+from tests.test_tablero_externo_servicios import SIN_FICHAS as AGUA, AHORA
 from tests.test_tablero_reciente import _ctx
 
 CUERPO = gzip.decompress((FIXTURES / "cortes-agua.csv.gz").read_bytes())
@@ -199,13 +199,16 @@ def test_un_corte_en_varios_distritos_los_nombra_con_el_codigo_de_la_provincia()
 @pytest.mark.parametrize("cuerpo", [FuenteCaida("no respondió a tiempo"), b"codigo,ubigeo\n079440,240203\n", b"<html>"])
 def test_sin_la_tabla_los_cortes_se_listan_igual_y_se_avisa(cuerpo):
     ctx = _ctx(AGUA)
-    ext_sunass.cortes_de_agua(ctx)
+    registro = ctx.pedir
 
-    def pedir(_clave, _url):
+    def pedir(clave, url):
+        if clave != detalle.CLAVE:
+            return registro(clave, url)
         if isinstance(cuerpo, FuenteCaida):
             raise cuerpo
         return cuerpo
     ctx.pedir = pedir
+    ext_sunass.cortes_de_agua(ctx)
     lectura = ext_sunass.uno_por_uno(ctx)
     assert len(lectura.indicadores) == 23 and {i["ambito"]["nivel"] for i in lectura.indicadores} == {"departamento"}
     assert "detalle por distrito" in lectura.avisos[0][1]

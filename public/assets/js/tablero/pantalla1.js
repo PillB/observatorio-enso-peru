@@ -6,6 +6,7 @@ import { cambioNivel, cifra, deBoletin, deModelo, nombreDe, PALABRA } from './ci
 import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
 import { vistaCortes } from './cortes-vista.js';
 import { masDatos } from './masdatos.js';
+import { leyenda } from './leyenda.js';
 import { mirar } from './mirar.js';
 import { delGrupo, enumera } from './modelo1.js';
 import { DISPOSICION, FILAS_AFUERA, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
@@ -196,7 +197,8 @@ function detalleLuz(fila, ahora) {
   return comun(fila.lista.some(uno) ? { ...fila, lista: fila.lista.filter((i) => !cuentas(i)) } : { ...fila, lista: sinPeru(fila.lista) }, ahora);
 }
 
-const PROPIOS = { agua: detalleAgua, transporte: detalleVias, luz: detalleLuz };
+const conLeyenda = (fila, ahora) => html`${leyenda(fila.id)}${comun(fila, ahora)}`;
+const PROPIOS = { agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, luz: detalleLuz };
 /** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
 export const detalleDimension = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
 

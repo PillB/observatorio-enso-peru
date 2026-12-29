@@ -62,21 +62,29 @@ Ninguna clave se escribe en un comentario, en el flujo ni en el repositorio.
    > Reloj de n8n activo. Primera corrida a su hora: (enlace a la corrida)
    >
    > Aviso de fallas: (sí o no). Vigilante: (sí o no). Correos del boletín: (activos, en simulacro o sin instalar).
+   >
+   > Fuentes: (las cuatro líneas del paso 10; pueden ir después, en otro comentario)
 
    **No detener nada.** Mientras tanto, una tarea temporal nuestra revisa al SENAMHI cada tarde y publica el sitio. Con el aviso
    comprobamos varias corridas y la detenemos nosotros: con las dos encendidas, el sitio puede publicarse dos veces.
+   **Habrá un segundo reloj, en Cloudflare**, para que uno cubra al otro. Lo instalamos nosotros y no reemplaza ninguno de estos pasos: el
+   de n8n queda activo siempre, y no hay nada más que hacer ni que avisar. El de Cloudflare solo pide una corrida cuando falta, así que no se
+   pisan.
 8. **Vigilante del sitio (opcional, recomendado).** Si no está activo: importar
    [`enso-n8n-vigilante.json`](../n8n/dist/enso-n8n-vigilante.json), pulsar **Execute workflow** (termina en verde si el sitio está al día), elegir su «Error workflow» y activarlo.
    Detalles en [Vigilante del sitio](#vigilante-del-sitio-opcional-recomendado).
 9. **Correos del boletín (solo mirar).** El sitio ya tiene habilitada la suscripción, y sus correos de confirmación pasan por n8n. Mirar si `enso-n8n-boletin.json`,
    que manda los avisos, está activo y qué dice `send` en su **Configuración**, y anotarlo en el comentario. No cambiar `send`
    ni las direcciones: eso lo decide Pablo. Si falta instalarlo, la guía está en [boletin.md](boletin.md#correo-con-n8n-y-gmail).
-10. **Cortes de luz (opcional).** Falta saber si Osinergmin responde desde AWS: es el paso 1 de
-    [su nota](../n8n/cortes-luz/README.md#para-que-corra-en-la-nube). Anotar el resultado en el comentario y no activarlo todavía.
+10. **Probar tres fuentes desde este n8n (5 minutos).** De esto depende que los cortes de agua, las vías y los cortes de luz pasen a
+    este n8n. Importar [`enso-n8n-probar-fuentes.json`](../n8n/probar-fuentes/enso-n8n-probar-fuentes.json), pulsar
+    **Execute workflow** y copiar en el comentario del PR 234 las cuatro líneas del nodo **Resultado**, también las que digan
+    «NO SIRVE». Hace un solo pedido a cada dirección (Sunass, MTC, un Excel del MTC y Osinergmin), sin credenciales y sin escribir
+    nada. **No activarlo**; después se puede borrar. Un bloqueo no se evade: ese flujo correría en el equipo del Perú.
 11. **Extractor con OpenAI (opcional).** Tiene costo y necesita dos secretos que pone Pablo en GitHub. Solo si él lo pide:
     [Extractor de informes](#extractor-de-informes-con-openai-opcional).
 
-Las propuestas de cortes de agua (PR 314) y de vías (PR 315) siguen en revisión: no se instalan en esta sesión.
+Los flujos de cortes de agua (PR 314), de vías (PR 315) y de cortes de luz siguen en revisión: no se instalan en esta sesión.
 
 ## Qué mide y cómo decide
 

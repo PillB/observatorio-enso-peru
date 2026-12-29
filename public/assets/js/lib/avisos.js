@@ -43,7 +43,7 @@ export function mergeCopies(list) {
     if (!first) { const x = { ...a, alsoBy: others((a.copies || []).map((c) => c.institution), a.institution) }; out.push(x); if (k) byKey.set(k, x); continue; }
     const keepNew = precedence(a) > precedence(first);
     const [main, copy] = keepNew ? [a, first] : [first, a];
-    Object.assign(first, { ...main, geo: joinPlaces(main.geo, copy.geo), valid: validOf(main, copy),
+    Object.assign(first, { ...main, geo: joinPlaces(main.geo, copy.geo), valid: validOf(main, copy), severity: main.severity || copy.severity,
       alsoBy: others([...first.alsoBy, ...(a.copies || []).map((c) => c.institution), copy.institution], main.institution) });
   }
   return out;
