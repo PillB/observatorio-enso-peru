@@ -95,6 +95,9 @@ jobs:
         id: build
         if: github.event_name != 'push' && (steps.cosecha.outputs.estado == 'completa' || (inputs.reconstruir && steps.cosecha.outputs.estado != ''))
         working-directory: python
+        env:
+          # Clave de config/noticias-retiradas.json: con notas en la lista y sin ella, la construcción se detiene.
+          RETIRADAS_CLAVE: ${{ secrets.RETIRADAS_CLAVE }}
         run: |
           mkdir -p "$RUNNER_TEMP/antes"
           git show HEAD:data/historico/fuentes.json > "$RUNNER_TEMP/antes/fuentes.json"
