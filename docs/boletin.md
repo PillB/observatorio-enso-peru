@@ -75,16 +75,32 @@ Un aviso naranja o rojo sale al momento aunque lo traiga un solo canal, así que
 empieza dice por dónde se supo (`_through`): «del SENAMHI en Telegram», «del SENAMHI, difundido por el INDECI». La lectura rápida
 del aviso más alto, también. Sin esa aclaración, un aviso del SENAMHI se leyó en su lista de avisos o en sus mapas. Si el nivel
 salió de otro lado que el aviso, lo dice al final (`_level_from`): «Nuevo aviso rojo del SENAMHI en Telegram: lluvias intensas
-en Tumbes (nivel según la lista del SENAMHI)». Un mensaje de «en este momento» suele no traer nivel y toma, de la lista, el del
-aviso que cita: «(nivel según el aviso que cita)». Va al final porque esa línea suele ser el asunto del correo, que n8n corta a los 90 caracteres, y el peligro y
-el lugar importan más. El canal es el del feed que trajo la entrada, y el del nivel, el que anota su `basis`: no se compara lo que
+en Tumbes (nivel según la lista del SENAMHI)». Va al final
+porque esa línea suele ser el asunto del correo, que n8n corta a los 90 caracteres, y el peligro y el lugar importan más. El canal es el del feed que trajo la entrada, y el del nivel, el que anota su `basis`: no se compara lo que
 dice cada canal ni se cuenta cuántos lo traen. Las líneas que no lo dicen, y por qué, están en [T18](rondas/2026-12-28-por-que-canal-se-supo.md).
+
+El aviso que empieza se anuncia igual que uno nuevo, con su nivel y su lugar: «Empieza el aviso rojo del SENAMHI: lluvias intensas
+en Arequipa, Moquegua y Tacna, hasta mar 29 dic, 23:59». Si su nivel más alto llega otro día, primero va el de ese día: «Empieza el aviso
+del SENAMHI: lluvias intensas, el mar 10 nov naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00» (`_starting_line`). Un cambio enlaza lo que
+publicó la institución («Fuente oficial», `_official_link`) en la página, en los correos y en el canal Atom; en WhatsApp no, porque
+la vista previa del mapa sale del único enlace del mensaje ([T156](rondas/2026-12-28-el-boletin-dice-donde-y-cuanto.md)). Van sin
+enlace un departamento que baja, porque el aviso ya no está, y los avisos de ríos, quebradas y lluvias de 24 horas, cuya dirección
+abre un archivo de datos.
+
+**Un aviso sin un departamento legible.** El SENAMHI escribe a veces «la sierra», y sin sus mapas no se sabe qué departamentos son.
+Ese aviso no está en ninguna fila ni pinta el mapa, así que el boletín lo nombra aparte (`unplaced_text`, `unplaced` en el JSON):
+«Hay un aviso rojo del SENAMHI: lluvias intensas en departamentos que no se pudieron leer, hasta mié 11 nov, 23:59. Puede ser en el
+suyo: lea «Lluvia intensa en la sierra»». Si sus mapas se leyeron y ya terminaron, dice «(los mapas no dicen dónde ni con qué nivel)». Va en la frase de resumen, en «Qué se viene», en la tabla vacía, en la ficha de un departamento sin avisos, en WhatsApp y, si es
+naranja, rojo o de nivel desconocido, en el asunto del correo. Antes esos textos decían que no había avisos.
 
 El fin de un nivel dice qué sigue
 («hasta jue 24 dic, 23:59; después, naranja»). Los contadores suman los avisos próximos,
 así que dicen cuántos todavía no empiezan, y cuántos departamentos tienen avisos sin nivel. La frase de resumen y el texto
 para compartir dicen además qué departamentos llegan a rojo en los
-próximos días, y a naranja; el asunto del correo, si alguno llega a rojo (o a naranja, cuando hoy no hay ninguno). De un nivel
+próximos días, y a naranja; el asunto del correo, si alguno llega a rojo (o a naranja, cuando hoy no hay ninguno). El asunto nombra
+además los avisos de nivel desconocido, porque pueden ser rojos («un aviso de nivel desconocido en Tumbes», y no «sin avisos rojos ni
+naranjas»): el que no se pudo leer, el que sigue pendiente, el que reúne varios niveles sin mapas y el de una fuente sin regla. No cuenta un
+departamento que ya está en rojo, ni un aviso al que la institución no asigna nivel. De un nivel
 que todavía no empieza se dice desde cuándo («llega a rojo desde sáb 26 dic, 00:00») y no «sube». Un departamento que hoy
 baja y vuelve a subir en los próximos días no se anuncia como «baja», sino «Áncash: amarillo; llega a naranja desde lun 28 dic, 00:00».
 El nivel de hoy termina donde empieza uno más alto, aunque el aviso que lo da siga. El texto para compartir trae, en un momento posterior al corte, desde qué hora son los niveles («Niveles desde el vie 25 dic, 00:00»); ese

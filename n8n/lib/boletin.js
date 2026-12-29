@@ -231,9 +231,16 @@ function aheadSentence({ unread = -1, lost = -1 }, name, coming) {
 /** El cambio neto dicho de nuevo, con el porqué y la duda que llevaba la última frase. */
 function netSentence(last, segment, from, to) {
   const up = to > from, name = segment.name || String(last.text).split(/[ :]/)[0];
-  return { ...last, from, rank: to, rule: up ? 'departamento-sube' : 'departamento-baja', tier: up && to >= 2 ? 'inmediata' : 'resumen',
+  // El enlace es al aviso que dio el nivel de esa edición: con otro nivel, o si al final bajó, lo explicaría un aviso que no es.
+  const said = up && to === Number(last.rank) ? last : withoutLink(last);
+  return { ...said, from, rank: to, rule: up ? 'departamento-sube' : 'departamento-baja', tier: up && to >= 2 ? 'inmediata' : 'resumen',
     text: `${levelSentence(segment, name, from, to)}.${afterLevel(last)}` };
 }
+
+const withoutLink = ({ url, ...rest }) => rest;
+
+/** Una subida no enlaza un aviso que el mismo correo da por cancelado: si el nivel sigue, es por otro. */
+const linkInForce = (net, ended) => ([...ended.keys()].some((c) => listOf(net?.events).includes(c.key)) ? withoutLink(net) : net);
 
 /**
  * El cambio neto de un departamento entre dos correos, o null si no hay nada que contar. ``segment``: cómo está ahora, que puede no ser
@@ -279,7 +286,7 @@ function unreadSentence(last, segment, { from, to, lost }) {
   const starts = segment.now === false && segment.told === undefined ? String(segment.coming || '').match(/ (desde .+)$/) : null;
   const read = to >= 0 ? ` Con lo que sí se leyó, ${LEVEL_WORD[to]}${starts ? ` ${starts[1]}` : ''}.` : '';
   const later = segment.rankLater ? ` En los próximos días, ${LEVEL_WORD[segment.rankLater]}.` : '';
-  return { ...last, from, rank: to, unread: lost, rule: 'departamento-baja', tier: 'resumen', text: `${what}.${read}${later}${afterLevel(last)}` };
+  return { ...withoutLink(last), from, rank: to, unread: lost, rule: 'departamento-baja', tier: 'resumen', text: `${what}.${read}${later}${afterLevel(last)}` };
 }
 
 /** El cambio neto, o la subida que siguió a una corrección (``corrected``: la primera edición que corrigió ese departamento): su correo
@@ -347,7 +354,7 @@ function consolidate(changes, segments = {}, corrected = {}) {
   const falls = new Map(lines.filter(isEnd).map((c) => [c, []]));
   const place = (g) => {
     const { dep, within } = lastOf(g);
-    const net = sinceLastMail(g, segments[dep], lines, corrected[dep] ?? Infinity);
+    const net = linkInForce(sinceLastMail(g, segments[dep], lines, corrected[dep] ?? Infinity), falls);
     const end = net?.rule === 'departamento-baja' && net.unread === undefined && within?.base ? falls.get(within) : null;
     end?.push(net);
     return end ? null : net;
@@ -409,16 +416,21 @@ function byWeight(changes) {
   return [...changes].sort((a, b) => (rank[a.tier] ?? 2) - (rank[b.tier] ?? 2) || level(b) - level(a));
 }
 
+/** El enlace de un cambio a lo que publicó la institución (``_official_link``, boletin.py), o ''. */
+const official = (c) => (/^https?:\/\/[^\s<>"']+$/i.test(c.url || '') ? c.url : '');
+
 /** Bloque «Qué cambió» del correo, con los cambios de todas las ediciones nuevas. */
 function changesHtml(changes, gap) {
   const list = changes.filter((c) => c.rule !== 'inicial');
   if (!list.length && !gap) return '';
   // «Importante» solo distingue algo cuando hay de los dos tipos; si todos lo son, ya lo dice el asunto.
   const mixed = list.some((c) => c.tier === 'inmediata') && list.some((c) => c.tier !== 'inmediata');
-  const tag = (c) => (mixed && c.tier === 'inmediata' ? '<strong style="color:#a3141f">Importante:</strong> ' : '');
-  const items = list.slice(0, 12).map((c) => `<li style="margin:0 0 4px">${tag(c)}${esc(c.text)}</li>`).join('');
-  return '<div style="background:#fff8e1;border-left:4px solid #ef8a2b;padding:8px 12px;margin:0 0 12px">'
-    + '<div style="font:700 13px Arial,sans-serif;margin:0 0 4px">Qué cambió desde el último correo</div>'
+  const tag = (c) => (mixed && c.tier === 'inmediata' ? '<strong class="tx" style="color:#a3141f">Importante:</strong> ' : '');
+  const link = (c) => (official(c) ? ` <a href="${esc(official(c))}" style="color:#0b4f71">Fuente oficial</a>` : '');
+  const items = list.slice(0, 12).map((c) => `<li style="margin:0 0 4px">${tag(c)}${esc(c.text)}${link(c)}</li>`).join('');
+  // Con las clases de la hoja del correo (email_html, boletin.py), que en modo oscuro cambian el fondo y la letra.
+  return '<div class="warn" style="background-color:#fff8e1;border-left:4px solid #ef8a2b;padding:8px 12px;margin:0 0 12px">'
+    + '<div class="tx" style="font:700 13px Arial,sans-serif;margin:0 0 4px">Qué cambió desde el último correo</div>'
     + `<ul style="margin:0;padding-left:18px;font:13px/1.4 Arial,sans-serif">${items}</ul>`
     + (list.length > 12 ? `<p style="margin:4px 0 0;font:12px Arial,sans-serif">Y ${list.length - 12} cambios más en el sitio.</p>` : '')
     + (gap ? '<p style="margin:4px 0 0;font:12px Arial,sans-serif">Hubo ediciones que este correo no alcanzó a cubrir: vea el boletín completo en el sitio.</p>' : '')
@@ -526,7 +538,8 @@ function mime({ from, to, bcc, subject, html, text, headers = {} }, seed = '') {
   return toB64(lines.join('\r\n')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-const withBlock = (html, block) => (/<!--cambios-->[\s\S]*?<!--\/cambios-->/.test(html) ? html.replace(/<!--cambios-->[\s\S]*?<!--\/cambios-->/, `<!--cambios-->${block}<!--/cambios-->`) : html);
+// El reemplazo es una función: en uno de texto, ``$&`` o ``$` `` de un enlace copiarían ahí un trozo del correo.
+const withBlock = (html, block) => html.replace(/<!--cambios-->[\s\S]*?<!--\/cambios-->/, () => `<!--cambios-->${block}<!--/cambios-->`);
 const cut = (html, tag) => html.replace(new RegExp(`<!--${tag}-->[\\s\\S]*?<!--\\/${tag}-->`, 'g'), '');
 
 /**
@@ -544,7 +557,7 @@ function body(doc, changes, gap, full, siteUrl = '') {
   if (full) return { block, html, text: String(doc.email.text || '') };
   const list = changes.filter((c) => c.rule !== 'inicial');
   const site = String(siteUrl || '').replace(/\/?$/, '/');
-  const text = [`Qué cambió desde el último correo:\n${list.slice(0, 12).map((c) => `- ${c.text}`).join('\n')}`
+  const text = [`Qué cambió desde el último correo:\n${list.slice(0, 12).map((c) => `- ${c.text}${official(c) ? ` Fuente oficial: ${official(c)}` : ''}`).join('\n')}`
     + (list.length > 12 ? `\n- Y ${list.length - 12} cambios más en el sitio.` : '') + (gap ? '\n(Hubo ediciones que este correo no alcanzó a cubrir.)' : ''),
   doc.summary ? `Ahora: ${doc.summary}` : '',
   `Boletín completo (N° ${doc.edition}): ${siteUrl ? `${site}#/boletin` : 'en el sitio'}`,
@@ -569,7 +582,7 @@ function personalize(html, text, sub, names) {
   const deps = (sub.deps || []).map((d) => names[d] || d);
   const why = `Recibe este correo porque se suscribió al Boletín de eventos El Niño${deps.length ? ` (departamentos: ${deps.join(', ')})` : ''}.`;
   const foot = `<p style="margin:10px 0 0;font:12px/1.5 Arial,sans-serif;color:#4a5560">${esc(why)} <a href="${esc(sub.preferencias)}" style="color:#0b4f71">Preferencias</a> · <a href="${esc(sub.baja)}" style="color:#0b4f71">Darse de baja</a></p>`;
-  const h = /<!--baja-->[\s\S]*?<!--\/baja-->/.test(html) ? html.replace(/<!--baja-->[\s\S]*?<!--\/baja-->/, `<!--baja-->${foot}<!--/baja-->`) : html.replace(/<\/body>/i, `${foot}</body>`);
+  const h = /<!--baja-->[\s\S]*?<!--\/baja-->/.test(html) ? html.replace(/<!--baja-->[\s\S]*?<!--\/baja-->/, () => `<!--baja-->${foot}<!--/baja-->`) : html.replace(/<\/body>/i, () => `${foot}</body>`);
   return { html: h, text: `${text}\n\n—\n${why}\nPreferencias: ${sub.preferencias}\nDarse de baja: ${sub.baja}` };
 }
 
