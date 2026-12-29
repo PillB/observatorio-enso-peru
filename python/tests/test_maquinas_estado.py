@@ -143,15 +143,13 @@ def test_map_animation_stops_when_the_view_is_painted_again(site, browser):
         pg.locator("#map-play").click()
         pg.wait_for_timeout(500)
         assert pg.locator("#map-date").inner_text() != last  # la animación corre
-        # Cambiar la versión del sitio vuelve a pintar la vista sin cambiar de ruta.
-        pg.locator("#ver-btn").click()
-        pg.locator("input[name=sitio][value=B]").check()
-        expect(pg.locator("html")).to_have_attribute("data-sitio", "B")
-        # (Corta: la animación vieja llega sola a la última semana en ~10 s.)
-        expect(pg.locator("#map-date")).to_have_text(last, timeout=2000)
+        # Pulsar la pestaña que ya se ve la vuelve a pintar sin cambiar de ruta. (Cambiar de versión ya no la pinta.)
+        pg.locator('#nav a[data-route="mapa"]').click()
+        expect(pg.locator("#map-play")).to_contain_text("Reproducir", timeout=2000)
+        shown = pg.locator("#map-date").inner_text()
         pg.wait_for_timeout(1200)
-        # La animación vieja no escribe en el mapa nuevo: sigue en la última semana y en pausa.
-        assert pg.locator("#map-date").inner_text() == last
+        # La animación vieja no escribe en el mapa nuevo: sigue en la semana repuesta y en pausa.
+        assert pg.locator("#map-date").inner_text() == shown
         expect(pg.locator("#map-play")).to_contain_text("Reproducir")
         assert not pg.errors, pg.errors
     finally:

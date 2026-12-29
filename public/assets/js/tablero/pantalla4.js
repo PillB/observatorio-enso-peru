@@ -28,7 +28,7 @@ const panel = (filas, ahora) => ([id, titulo, nota]) => {
 };
 
 /** Piura y Lima van arriba y a todo el ancho: son las ciudades con radar. */
-const ciudades = (filas, ahora) => html`<section class="tb-panel tb-clase-ciudad" aria-labelledby="t-ciudad"><header><h2 id="t-ciudad">Piura y Lima: lluvia en las próximas horas</h2><span class="tb-nota">Modelo propio con imágenes de satélite: no es un aviso oficial</span></header>
+const ciudades = (filas, ahora) => html`<section class="tb-panel tb-clase-ciudad" aria-labelledby="t-ciudad"><header><h2 id="t-ciudad">Piura y Lima: lluvia en las próximas horas</h2><span class="tb-nota">${filas.some((f) => f.titulo.startsWith('Radar')) ? 'Modelos propios con radar y con satélite: no son avisos oficiales' : 'Modelo propio con imágenes de satélite: no es un aviso oficial'}</span></header>
   <div class="tb-ciudades">${porCiudad(filas).map(([nombre, suyas]) => html`<div><h3>${nombre}</h3>${lista(suyas, ahora)}</div>`)}</div></section>`;
 const porCiudad = (filas) => [...new Set(filas.map((f) => f.ciudad).filter(Boolean))].map((c) => [c, filas.filter((f) => f.ciudad === c)]);
 

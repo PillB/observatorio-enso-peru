@@ -24,6 +24,7 @@ try:
 except ImportError:  # Windows
     fcntl = None
 
+ADELANTE = timedelta(minutes=10)  # un dato de más adelante que esto quiere decir que la hora de esta computadora está atrasada
 REGISTRO = timedelta(days=90)
 ESPERA_TURNO_S = 600
 
@@ -109,11 +110,12 @@ def del_disco(elegido: Optional[dict], aqui: int, alla: int = 0) -> str:
 
 # --- macOS ---------------------------------------------------------------------
 
-def plist(etiqueta: str, orden: list[str], cada_s: int, raiz: Path, entorno: dict[str, str]) -> bytes:
+def plist(etiqueta: str, orden: list[str], cada_s: int, raiz: Path, entorno: dict[str, str], desde: int = 0) -> bytes:
+    """``desde``: el primer minuto de cada hora en que corre."""
     return plistlib.dumps({
         "Label": etiqueta, "ProgramArguments": orden, "RunAtLoad": True,
         # Con horas fijas, macOS corre al despertar la que se perdió dormida; con StartInterval se la salta.
-        "StartCalendarInterval": [{"Minute": m} for m in range(0, 60, cada_s // 60)],
+        "StartCalendarInterval": [{"Minute": m} for m in range(desde, 60, cada_s // 60)],
         "ProcessType": "Background", "LowPriorityIO": True, "StandardOutPath": "/dev/null",
         "StandardErrorPath": str(raiz / "launchd.log"), "EnvironmentVariables": {"PYTHONUTF8": "1", **entorno}})
 
@@ -129,6 +131,7 @@ def _launchctl(*args: str) -> subprocess.CompletedProcess:
 def programa_tarea(etiqueta: str, tarea: bytes) -> None:
     """La deja corriendo desde ya y cada vez que la persona inicia sesión. Reemplaza a la anterior."""
     ruta_plist(etiqueta).parent.mkdir(parents=True, exist_ok=True)
+    Path(plistlib.loads(tarea)["StandardErrorPath"]).parent.mkdir(parents=True, exist_ok=True)  # sin la carpeta, macOS no llega a empezar el programa
     ruta_plist(etiqueta).write_bytes(tarea)
     dominio = f"gui/{os.getuid()}"
     _launchctl("bootout", f"{dominio}/{etiqueta}")

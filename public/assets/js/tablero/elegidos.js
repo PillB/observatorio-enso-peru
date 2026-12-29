@@ -8,6 +8,8 @@ import { cincoTemas, deLejos, NUMEROS } from './temas.js';
 
 /** Cuántos números caben en un tema sin que la pantalla pase de alto. */
 export const CABEN = 4;
+/** Un tema que ya trae más de los que caben (Servicios, con tres en un renglón) los conserva: si no, cambiar uno borraba el último. */
+export const cabenEn = (tema) => Math.max(CABEN, tema.numeros.length);
 
 const deSiempre = (tema) => tema.numeros.map((x) => ({ id: x.id, clase: 'siempre', numero: x, entrada: [x.de, () => x] }));
 const deMedida = (m, filas) => ({ id: m.id, clase: 'listo', numero: listo(m, filas), entrada: [m.fila, () => listo(m, filas)] });
@@ -30,7 +32,7 @@ export function numeroPor(id, filas, formulas) {
 
 /** Los ids que se ven en ``tema``; ``perdidos``: los guardados que ya no existen o no son de este tema. */
 export function idsDe(tema, son, guardados = []) {
-  const hay = new Set(son.map((x) => x.id)), ids = guardados.filter((id) => hay.has(id)).slice(0, CABEN);
+  const hay = new Set(son.map((x) => x.id)), ids = guardados.filter((id) => hay.has(id)).slice(0, cabenEn(tema));
   return { ids: ids.length ? ids : tema.numeros.map((x) => x.id), perdidos: guardados.filter((id) => !hay.has(id)) };
 }
 
@@ -39,9 +41,9 @@ export const conNiveles = (temas, { niveles }) => temas.map((t) => (niveles[t.id
 
 /** ``ids`` con ``nuevo`` donde estaba ``era``; sin ``nuevo``, lo quita, y sin ``era``, lo agrega al final. Se busca por su nombre y no por su lugar: otra pestaña
  * pudo quitar uno, y el lugar sería de otro. ``null`` si ya no está, si el nuevo ya se ve o si no cabe. */
-export function enSuLugar(ids, era, nuevo) {
+export function enSuLugar(ids, era, nuevo, caben = CABEN) {
   const k = era === undefined ? ids.length : ids.indexOf(era);
-  if (k < 0 || k >= CABEN || ids.includes(nuevo)) return null;
+  if (k < 0 || k >= caben || ids.includes(nuevo)) return null;
   return [...ids.slice(0, k), ...(nuevo ? [nuevo] : []), ...ids.slice(k + 1)];
 }
 

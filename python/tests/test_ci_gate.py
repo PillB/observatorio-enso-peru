@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+from fnmatch import fnmatch
 from importlib import metadata
 from pathlib import Path
 
@@ -127,6 +128,39 @@ def test_no_browser_test_waits_with_eval():
 
 
 FLUJOS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+#: Lo que traen los requirements de tormentas, prospectiva y dengue. La suite del sitio corre sin ellas.
+OPCIONALES = {"numpy", "scipy", "cv2", "h5py", "eccodes", "sklearn"}
+
+
+def _importa_opcional(texto: str) -> bool:
+    """Al cargar el archivo, no dentro de una función."""
+    return any(OPCIONALES & {(x.name if isinstance(n, ast.Import) else n.module or "").split(".")[0] for x in n.names}
+               for n in ast.parse(texto).body if isinstance(n, (ast.Import, ast.ImportFrom)))
+
+
+def _con_opcionales(carpeta: Path, cuales: str) -> list[str]:
+    return [p.relative_to(ROOT).as_posix() for p in sorted(carpeta.rglob(cuales)) if _importa_opcional(p.read_text(encoding="utf-8"))]
+
+
+def test_no_test_file_needs_an_optional_library_to_load():
+    """Un ``import numpy`` suelto en dos pruebas del radar cortó la suite entera en GitHub, y en una computadora que sí lo
+    tiene no se nota. Va con ``pytest.importorskip``."""
+    assert [_importa_opcional(t) for t in ("import numpy as np", "from scipy.stats import norm", "import json", "def f():\n    import cv2")] == [True, True, False, False]
+    assert _con_opcionales(Path(__file__).resolve().parent, "test_*.py") == []
+
+
+def _rutas_de_un_pr(flujo: str) -> list[str]:
+    de_un_pr = (yaml.safe_load(flujo).get(True) or {}).get("pull_request")
+    return de_un_pr.get("paths", []) if isinstance(de_un_pr, dict) else []
+
+
+def test_code_that_needs_an_optional_library_starts_a_workflow_that_tests_it():
+    """La suite del sitio salta esas pruebas: si ningún flujo se enciende con ese archivo, un cambio entra sin probarse.
+    Cuenta todo flujo que instala un ``requirements-*.txt`` que no sea el de desarrollo, y así vale para el módulo que venga."""
+    flujos = [p.read_text(encoding="utf-8") for p in FLUJOS]
+    rutas = [r for t in flujos if re.search(r"pip install.*requirements-(?!dev)\w+", t) for r in _rutas_de_un_pr(t)]
+    usan = _con_opcionales(ROOT / "python/enso", "*.py")
+    assert usan and [u for u in usan if not any(fnmatch(u, r) for r in rutas)] == []
 
 
 def test_every_action_is_pinned_to_a_commit():

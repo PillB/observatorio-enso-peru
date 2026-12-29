@@ -583,7 +583,7 @@ El temporizador usa la zona `America/Lima` aunque el equipo tenga otra, y
 
 `python/tools/radar_senamhi.py` junta las imágenes de los radares de Piura, Ica y Lima. El SENAMHI lista solo las últimas 3 horas;
 las anteriores siguen en su servidor un tiempo que no anuncia y se pueden pedir por su nombre. Sirve para medir si el radar mejora
-el pronóstico de [tormentas](tormentas.md); por ahora nada del sitio lo usa. No sube nada a internet. El cálculo de tormentas es
+el pronóstico de [tormentas](tormentas.md), y de ellas sale el de radar a 2 horas (más abajo). Este programa no sube nada a internet. El cálculo de tormentas es
 otro programa, que puede correr en la misma computadora: cómo se instala, en [tormentas](tormentas.md#el-reloj).
 
 | Para | Escribir (macOS, desde `python/tools`) |
@@ -600,8 +600,8 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
   cerros. Los cerros se aprenden en 24 horas; el primer día se toman por lluvia y se baja de más. Una tormenta que nace y termina
   entre dos miradas se pierde.
 - **Cuánto baja.** Unos 100 MB en un día seco y nunca más de 500 MB en 24 horas, contando todo lo que manda el SENAMHI, también lo
-  que no sirve. Si llueve tanto que no alcanza, primero deja de recuperar lo viejo (350 MB) y después sigue con una imagen por media
-  hora (450 MB).
+  que no sirve. Si llueve tanto que no alcanza, primero deja de recuperar lo viejo (350 MB) y después sigue con
+  una imagen por media hora (450 MB). A los 500 MB no baja nada hasta que pasen las 24 horas, y `--estado` lo dice.
 - **Si la computadora estuvo apagada,** al volver pide lo que falta por su nombre, de lo más nuevo a lo más viejo: una por media hora del
   último día, una por hora hasta 30 días atrás, y completas las horas con lluvia.
 - **Si algo falla,** ese radar o esa imagen se prueba otra vez, cada vez más espaciado, y lo demás sigue. Una imagen se da por
@@ -614,11 +614,21 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
 - **Cómo se guarda.** Los primeros dos días, el archivo del SENAMHI tal cual. Después, seis horas juntas en un paquete `.xz`, que ocupa
   la cuarta parte: el dibujo queda igual punto por punto, pero el PNG original no se puede rehacer byte por byte (su huella SHA-256 queda
   anotada). Un original se borra recién cuando el paquete se volvió a abrir y todo coincide. Un día seco queda en unos 17 MB, calculado con seis imágenes seguidas de cada radar.
+  Comprimir es lo más lento: un paquete se cierra cuando se acaba el tiempo de la vuelta, con seis imágenes o más, y las otras van en `…-2.xz`, `…-3.xz`. Seis horas
+  de lluvia de una vez llevaron 16 minutos en la Mac, y en ese rato no bajó ninguna imagen nueva.
 - **Si algo guardado se daña,** `--estado` lo dice en esa vuelta, queda en `registro/`, y lo que se perdió se pide otra vez si el SENAMHI todavía lo tiene. Para
   notarlo a tiempo, cada vuelta lee entero un paquete, primero los nuevos y después el que hace más que no se lee. Un paquete dañado
   queda en su carpeta y no se usa más. Un índice dañado queda como `danado-indice.sqlite` y se rehace leyendo las carpetas de la
   computadora. Lo que ya estaba en un disco externo sigue ahí, pero no se anota de nuevo: `--sacar` no lo encuentra y el
   programa puede volver a bajar lo del último mes.
+- **El pronóstico de radar.** `python/tools/radar_vivo.py` mira cada 5 minutos si llegó una imagen de Piura o de Lima, calcula hacia dónde va la lluvia y
+  envía al tablero solo el resultado: la lluvia de ahora y la de cada media hora, en celdas de 2 km (500 m en Lima) y 7 niveles, sin la imagen. No pide nada
+  al SENAMHI. Se instala al final, con todo de la misma copia del repositorio: `radar_senamhi.py --instalar`, `tormentas_equipo.py --instalar` (de ahí toma
+  las bibliotecas y la clave) y `python3.12 python/tools/radar_vivo.py --instalar`. Si las versiones no coinciden, no se instala y dice cuál falta. Mientras
+  está puesto se baja una imagen cada 10 minutos de esos dos radares aunque no llueva: unos 235 MB en un día seco. Lo viejo se recupera aparte, hasta 130 MB
+  al día. A los 300 MB en 24 horas se dejan las demás imágenes de lluvia, a los 350 MB lo viejo, y a los 420 MB sigue con una por media hora. Por eso conviene
+  ponerlo cuando `radar_senamhi.py --estado` diga que ya se recuperó lo de los últimos días y no que conviene esperar. `--estado` dice de cuándo es lo último que se envió, y `--quitar`
+  lo saca y deja las bajadas como estaban.
 - **Dónde queda.** `~/Library/Application Support/ObservatorioENSO/radar`, fuera de la carpeta del recolector, porque ACTUALIZAR
   reemplaza ese código: `imagenes/`, `paquetes/`, `indice.sqlite` (qué hay, su huella, cuánta lluvia dibuja y dónde está),
   `registro/` (qué pasó en cada vuelta, 90 días) y `estado.json`. Las horas son UTC.
@@ -644,6 +654,7 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
 | `python/tools/collector_check.py` | La verificación |
 | `python/tools/radar_senamhi.py` | Las imágenes de radar del SENAMHI, sin dependencias y con su propia tarea de launchd: los pedidos y las opciones |
 | `python/tools/radar_plan.py`, `radar_archivo.py`, `radar_dibujo.py` | Qué imagen conviene pedir; índice, paquetes, tope y disco externo; leer la lluvia del PNG y juntar varios en un `.xz` |
+| `python/tools/radar_vivo.py` | El pronóstico de radar a 2 horas ([tormentas](tormentas.md#radar-a-2-horas-qué-se-dice-y-qué-no)): lee las imágenes guardadas, calcula y envía |
 | `python/tools/equipo.py` | Lo que comparten el radar y las tormentas: su carpeta, su registro, su turno y su tarea de launchd |
 | `python/tools/collector_kit.py` | Arma el kit (zip reproducible, `kit.json`, finales de línea y permisos) |
 | `collector/instalar.ps1`, `collector/instalar.sh`, `collector/lanzadores/` | Instaladores y lanzadores de doble clic |

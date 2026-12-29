@@ -122,6 +122,7 @@ _PERU = {
 
 #: Fuentes fijas cuya página explica el dato, pero que se piden a otro servidor (copias oficiales en la nube).
 SERVIDOR = {
+    "inaigem-lagunas": ["monitoreo-api.inaigem.gob.pe"],
     "autodema-embalses": ["simhei-api.autodema.gob.pe"],
     "minsa-camas-dengue": ["wabi-south-central-us-api.analysis.windows.net"],
     "noaa-goes19-lluvia": ["noaa-enterprise-rainrate-pds.s3.amazonaws.com"], "noaa-gfs-ambiente": ["noaa-gfs-bdp-pds.s3.amazonaws.com"],
@@ -159,6 +160,11 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("sunass-cortes", "alertas", "Registro de interrupciones del servicio de agua potable", "SUNASS",
      "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
      "Cortes de agua en curso por departamento, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("osinergmin-cortes", "alertas", "Interrupciones del servicio eléctrico que registran las empresas", "OSINERGMIN",
+     "https://gisem.osinergmin.gob.pe/InterrupcionesxSE/",
+     "Electricidad, en el tablero estratégico. Las empresas registran tarde", _TABLERO, PUBLICA),
+    ("inaigem-lagunas", "alertas", "Semáforo de cinco lagunas glaciares, con su nivel del agua y sus umbrales", "INAIGEM",
+     "https://cenmgem.inaigem.gob.pe/monitoreo-tiempo-real", "Lagunas glaciares, en el tablero estratégico", _TABLERO, PUBLICA),
     ("minem-emergencias", "alertas", "Resoluciones que declaran o terminan una emergencia de suministro de combustibles, gas o electricidad", "MINEM",
      "https://www.gob.pe/institucion/minem/normas-legales",
      "Combustible y gas, en el tablero estratégico", _TABLERO, PUBLICA),

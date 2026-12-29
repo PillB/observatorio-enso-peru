@@ -21,6 +21,8 @@ import { remembers } from './ab.js';
 const q = (s) => document.querySelector(s);
 /** Un lugar de ejemplo. Con `ejemplo`, Mi zona no lo guarda como el de la persona (zona.js). */
 const ZONA = '#/zona?area=150110&ejemplo=1';
+/** Sin un lugar elegido no hay nada que señalar: se abre el de ejemplo. Con uno, el recorrido muestra el de la persona. */
+const zonaAbierta = { when: () => !new URLSearchParams(location.hash.split('?')[1]).get('area'), act: { abre: ZONA }, ready: '#zn-q' };
 
 /** Un botón de alternar (aria-pressed) que debe quedar activo. */
 const pressed = (sel, ready = sel) => ({ when: () => !q(`${sel}[aria-pressed="true"]`), act: { click: sel }, ready });
@@ -232,10 +234,10 @@ export const TOURS = [
     id: 'zona', tab: 'zona', next: 'noticias', title: 'Mi zona', desc: 'La historia, los meses críticos y los avisos de un lugar.',
     steps: [
       { route: ZONA, target: '#zn-q', title: 'Elija su lugar', text: 'Escriba el nombre de un distrito, una provincia o un departamento y elija uno de la lista.' },
-      { route: ZONA, target: '#zn-hoy', title: 'Hoy', text: 'Los avisos oficiales que tocan este lugar: el nivel que les dio su institución, hasta cuándo valen y qué pide ese nivel.' },
-      { route: ZONA, target: '[data-parte="antes"] .grid', title: 'Qué pasó antes', text: 'Cuántos años hubo daños, cada cuánto tiempo y cuánto más con El Niño costero, en palabras; las cifras con su margen de error están debajo. Es historia, no pronóstico.' },
-      { route: ZONA, target: '.zn-season', title: 'Meses críticos', text: 'Cuántos registros hubo de cada peligro en cada mes: los más oscuros son los peores meses de ese peligro en este lugar.' },
-      { route: ZONA, target: '#zn-csv', title: 'Descargar', text: 'Los registros del lugar en CSV, con las 13 columnas del tablero del equipo de prevención y los metadatos de la Memoria: el mismo archivo que da la tabla de la Memoria con este lugar elegido.' },
+      { route: ZONA, target: '#zn-hoy', ensure: [zonaAbierta], title: 'Hoy', text: 'Los avisos oficiales que tocan este lugar: el nivel que les dio su institución, hasta cuándo valen y qué pide ese nivel.' },
+      { route: ZONA, target: '[data-parte="antes"] .grid', ensure: [zonaAbierta], title: 'Qué pasó antes', text: 'Cuántos años hubo daños, cada cuánto tiempo y cuánto más con El Niño costero, en palabras; las cifras con su margen de error están debajo. Es historia, no pronóstico.' },
+      { route: ZONA, target: '.zn-season', ensure: [zonaAbierta], title: 'Meses críticos', text: 'Cuántos registros hubo de cada peligro en cada mes: los más oscuros son los peores meses de ese peligro en este lugar.' },
+      { route: ZONA, target: '#zn-csv', ensure: [zonaAbierta], title: 'Descargar', text: 'Los registros del lugar en CSV, con las 13 columnas del tablero del equipo de prevención y los metadatos de la Memoria: el mismo archivo que da la tabla de la Memoria con este lugar elegido.' },
     ],
   },
   {

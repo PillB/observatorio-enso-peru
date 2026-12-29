@@ -342,7 +342,7 @@ export class Tour {
       await this.waitFor(e.ready || null, 4000);
       if (!live()) return;
       if (e.when()) {
-        await this.act(e.act, { visible: false });
+        await this.prepare(e.act);
         await this.settle(e.ready);
         if (!live()) return;
       }
@@ -491,6 +491,11 @@ export class Tour {
   // -------------------------------------------------------------------------
   // Acciones: lo que el tutorial hace en la página
   // -------------------------------------------------------------------------
+
+  /** Deja la página como la necesita el paso, sin que se vea: ``abre`` es otra dirección de la misma pestaña. */
+  async prepare(a) {
+    if (a.abre) this.navigate(a.abre); else await this.act(a, { visible: false });
+  }
 
   async act(a, { visible, el = null }) {
     el = el || find(a.click || a.select || a.type || a.hover || a.open);
