@@ -29,3 +29,8 @@ Encargo del propietario: «ensure they are up to date and extra focus in making 
 4. Un token vencido pasaría callado. Gap: la ejecución falla en Cloudflare, pero nadie recibe un aviso; se nota si además n8n se detiene. `watchdog.yml` avisa entonces por las 3 horas sin documentos.
 5. Si GitHub Actions no corre, no sirve. Gap: los dos relojes piden la misma corrida.
 6. El primer diseño solo cubría `tablero.yml`. Fixed: pide también `tablero-prospectiva.yml`, por turno y no por horas, porque sale dos veces al día.
+
+## Después: encendido
+
+El propietario creó el permiso y el reloj quedó encendido el 28 de diciembre a las 21:34 de Lima. `wrangler.toml` pasa a `ACTIVO = "si"`:
+con `"no"`, volver a instalarlo desde el repositorio lo apagaría sin que nadie lo note. La prueba de la fila R5 comprueba ahora eso.

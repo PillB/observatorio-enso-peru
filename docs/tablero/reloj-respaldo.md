@@ -1,6 +1,7 @@
 # El reloj del Tablero en Cloudflare
 
-**Estado: instalado en Cloudflare el 28 de diciembre de 2026, apagado.** Falta el permiso de GitHub, que solo puede crear el propietario.
+**Estado: encendido en Cloudflare desde el 28 de diciembre de 2026.** Su permiso de GitHub vence el 28 de marzo de 2027: hay que
+renovarlo antes, con los pasos 1 y 2, o el reloj deja de pedir lecturas.
 
 El Tablero tiene dos relojes en paralelo, para que uno cubra al otro: el de n8n ([n8n](../n8n.md#reloj-del-tablero)) y este. Cada 15 minutos
 este mira [api/tablero/salud](https://enso-peru.pages.dev/api/tablero/salud) y pide una corrida solo si falta un documento. Con n8n al día no pide
@@ -36,7 +37,7 @@ No arregla una fuente caída ni un error de la corrida: solo reemplaza al reloj.
    npx wrangler secret put GITHUB_TOKEN   # pide el token; no se escribe en ningún archivo
    ```
 
-3. Queda apagado: mira y anota, sin pedir nada. Para encenderlo, cambiar `ACTIVO` a `"si"` en `wrangler.toml` y repetir `npx wrangler deploy`.
+3. Con `ACTIVO = "si"` en `wrangler.toml` queda encendido. Con `"no"` mira y anota, sin pedir nada.
 4. Comprobarlo en Cloudflare, *Workers & Pages* → `enso-reloj-tablero` → *Logs*: cada 15 minutos sale una línea con lo que hizo y por qué.
 
 **Apagarlo:** `ACTIVO = "no"` y `npx wrangler deploy`. **Quitarlo:** `npx wrangler delete` y borrar el token en GitHub.

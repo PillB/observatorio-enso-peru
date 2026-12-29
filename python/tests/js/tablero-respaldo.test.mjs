@@ -86,6 +86,6 @@ test('si un pedido falla, el otro sale igual', async () => {
   assert.deepEqual(r.posts.map((p) => p.flujo).sort(), [PROSPECTIVA, EXTERNO].sort());
 });
 
-test('se guarda apagado: encenderlo es un paso aparte', () => {
-  assert.match(readFileSync(new URL('../../../cloudflare/reloj-tablero/wrangler.toml', import.meta.url), 'utf8'), /^ACTIVO = "no"$/m);
+test('volver a instalarlo desde el repositorio no lo apaga', () => {
+  assert.match(readFileSync(new URL('../../../cloudflare/reloj-tablero/wrangler.toml', import.meta.url), 'utf8'), /^ACTIVO = "si"$/m);
 });
