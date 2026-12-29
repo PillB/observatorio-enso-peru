@@ -618,7 +618,23 @@ def _fen_rows(feed: Optional[dict]) -> list[dict]:
 def _past(feed: Optional[dict], now: datetime) -> dict[str, dict]:
     """Capa → el último pronóstico que terminó, haya llegado o no el siguiente."""
     olds = {layer: _layer_forecasts(_fen_rows(feed), layer, now)[1] for layer in DAILY}
-    return {layer: {"until": _ended(old), "ranks": _ranks(old), "key": _event_key(old[0])} for layer, old in olds.items() if old}
+    return {layer: {"until": _ended(old), "ranks": _ranks(old), "keys": _row_keys(old)} for layer, old in olds.items() if old}
+
+
+def _daily_keys(feed: Optional[dict], now: datetime) -> dict[str, dict[str, str]]:
+    """Capa → la clave de la fila que da el nivel en cada departamento, del pronóstico de ``forecasts``: el SENAMHI publica una por nivel."""
+    lasts = {layer: next(filter(None, _layer_forecasts(_fen_rows(feed), layer, now)), None) for layer in DAILY}
+    return {layer: _row_keys(its) for layer, its in lasts.items() if its}
+
+
+def _row_keys(its: list[dict]) -> dict[str, str]:
+    return {d: key for _, d, key in sorted((r, d, _event_key(it)) for it in its for d, r in _dep_ranks(it).items())}
+
+
+def _clean_keys(layers: Any) -> dict[str, dict[str, str]]:
+    if not isinstance(layers, dict):
+        return {}
+    return {k: {str(d): key for d, key in v.items() if isinstance(key, str)} for k, v in layers.items() if k in DAILY and isinstance(v, dict)}
 
 
 def _half_read(feed: Optional[dict], now: datetime, prev: Optional[dict], daily: dict[str, dict]) -> dict[str, dict]:
@@ -1149,6 +1165,7 @@ def clean_state(st: Any) -> Optional[dict]:
            "escenario": st.get("escenario"), "deps": _clean_ranks(st.get("deps"), rk), "events": evs,
            "told": _clean_ranks(st.get("told"), rk),
            "daily": _clean_layers(st.get("daily"), "ranks", lambda v: _clean_ranks(v, rk)),
+           "dailyKeys": _clean_keys(st.get("dailyKeys")),
            "blind": _clean_layers(st.get("blind"), "ranks", lambda v: _clean_ranks(v, rk)),
            "waits": _clean_layers(st.get("waits"), "deps", _known_deps),
            "corrections": strings(st.get("corrections"))}
@@ -1200,9 +1217,12 @@ def with_why(c: dict, was: dict) -> dict:
 
 
 def _back_later(c: dict) -> str:
-    """«Piura: amarillo; llega a rojo desde…», de una baja que después vuelve a subir. No dice de qué nivel bajó."""
+    """«Piura: amarillo; llega a rojo desde…», de una baja que después vuelve a subir. No dice de qué nivel bajó. ``unsure``: el
+    nivel de un aviso que nadie pudo volver a leer; con uno así, «sin avisos hoy» no se sabe."""
     if "later" in c:
         return f"{DEP_NAMES[c['dep']]}: {LEVELS[c['rank']][1].lower()}; {c['later']['text']}."
+    if "unsure" in c and "left" in c:
+        return f"{DEP_NAMES[c['dep']]}: no se pudo confirmar si sigue su aviso {LEVELS[c['unsure']][1].lower()}; llega a {c['left']}."
     return f"{DEP_NAMES[c['dep']]}: sin avisos hoy y {c['left']}." if "left" in c else c["text"]
 
 
@@ -1349,11 +1369,10 @@ def _steps(prev: dict, cur: dict, doc: dict) -> tuple[list[tuple[dict, Step]], d
 
 
 def _ended_forecasts(prev: dict, cur: dict) -> list[dict]:
-    """Los últimos pronósticos que se conocen: los que guardó la edición anterior y los terminados que trae el feed, que son los que traen su
-    clave (``key``)."""
-    past = cur.get("past") or {}
-    same = lambda layer, f: past.get(layer, {}).get("until") == f["until"]  # noqa: E731
-    kept = [{**f, "key": past[layer]["key"] if same(layer, f) else layer} for layer, f in (prev.get("daily") or {}).items()]
+    """Los últimos pronósticos que se conocen: los que guardó la edición anterior y los terminados que trae el feed. ``keys``: la clave
+    de la fila que daba el nivel en cada departamento; la que se guardó primero, porque una fila mal leída puede salir del feed al corregirla."""
+    past, saved = cur.get("past") or {}, prev.get("dailyKeys") or {}
+    kept = [{**f, "keys": {**past.get(layer, {}).get("keys", {}), **saved.get(layer, {})}} for layer, f in (prev.get("daily") or {}).items()]
     return [*kept, *past.values()]
 
 
@@ -1364,7 +1383,8 @@ def _gave(code: str, told: int, old: list[dict], now: datetime) -> dict:
     for f in old:
         rank = f["ranks"].get(code, -1)
         if _dt(f["until"]) <= now and 0 < rank <= told:
-            out[f["key"]] = max(rank, out.get(f["key"], -1))
+            key = f["keys"].get(code, "")
+            out[key] = max(rank, out.get(key, -1))
     return {"gave": out} if out else {}
 
 
@@ -1386,7 +1406,10 @@ def _dep_line(s: dict, x: Step, unread: int, over: dict[str, dict], old: list[di
         return {**dep_change(s, x.told, doc["events"], unread), **_gave(s["code"], x.told, old, now)}
     if not x.change:
         return None
-    c = with_why(dep_change(s, x.told, doc["events"]), {"why": _by_forecast(s["code"], x, over, old, now)})
+    c = dep_change(s, x.told, doc["events"])
+    if unread >= 0 and "left" in c:
+        c = drop_from({**c, "unsure": unread}, x.told)
+    c = with_why(c, {"why": _by_forecast(s["code"], x, over, old, now)})
     return {**c, **_gave(s["code"], x.told, old, now)} if x.now < x.told else c
 
 
@@ -2204,7 +2227,7 @@ def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[di
     }
     doc["summary"] = summary_line(enso, segs, counts) + fixes.caveat()
     doc["headline"] = headline(enso, segs, evs, reports, scen, now, doc["sources"]["failed"])
-    st = {**state(doc), "daily": daily}
+    st = {**state(doc), "daily": daily, "dailyKeys": _daily_keys(feed, now)}
     prev_state = (clean_state(previous.get("state")) if isinstance(previous, dict) and previous.get("schema") == SCHEMA
                   else None)
     try:

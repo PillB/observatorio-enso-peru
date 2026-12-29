@@ -578,7 +578,10 @@ def _unread_right(c: dict, caps: dict[str, tuple[int, int]]) -> dict:
     if "unread" not in c or not c.get("unreadKeys"):
         return c
     level = _hidden(c, caps)
-    return {**c, "unread": level} if level > c["rank"] else {k: v for k, v in c.items() if k != "unread"}
+    if level > c["rank"]:
+        return {**c, "unread": level}
+    # Lo que queda (``rank``) puede empezar otro día: hoy sigue la duda de un nivel más bajo.
+    return {k: v for k, v in c.items() if k not in ("unread", "unsure")} | ({"unsure": level} if level >= 0 else {})
 
 
 def _level_of(ranks: list[list[int]]) -> int:

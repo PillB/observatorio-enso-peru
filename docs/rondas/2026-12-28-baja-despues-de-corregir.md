@@ -19,7 +19,9 @@ Los dos cambios tocan las mismas frases. Un revisor aparte rechazó la primera u
 - Un pronóstico que terminó ya no está entre los avisos de la edición anterior. Al corregir otro aviso a la vez, una baja cierta se callaba. La baja
   guarda ahora qué daba cada pronóstico terminado (`gave`; `test_corregir_otro_aviso_no_calla_la_baja_de_un_pronostico_que_termino`).
 - Si el error era del propio pronóstico, el correo repetía «baja de rojo… le daba rojo» junto a la corrección
-  (`test_si_el_error_era_del_pronostico_que_termino_no_hubo_baja`).
+  (`test_si_el_error_era_del_pronostico_que_termino_no_hubo_baja`). El SENAMHI publica una fila por nivel: el estado guarda la clave de la que daba
+  cada departamento (`dailyKeys`; `test_la_fila_equivocada_se_reconoce_entre_varias_y_aunque_ya_no_venga`).
+- «Sin avisos hoy» se decía con un aviso que nadie pudo volver a leer (`test_con_un_aviso_sin_confirmar_no_se_dice_sin_avisos_hoy`).
 - Una baja ya dicha se volvía a decir desde el nivel equivocado que había quedado
   (`test_corregir_el_nivel_que_quedo_no_repite_una_baja_que_ya_se_dijo`).
 - Lo que aún no empieza se dice con su fecha, en la edición y en el correo

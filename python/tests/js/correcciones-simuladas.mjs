@@ -67,7 +67,7 @@ const OTHERS = '[^<>:;().]+?';
 /** Un departamento al comienzo de lo que se dice de él, solo o con otros: «Áncash, Piura y Tumbes: amarillo; llegan a rojo desde…». */
 const about = (name) => `${FIRST}(?:${OTHERS}(?:, | y ))?${name}(?:(?:, | y )${OTHERS})?`;
 /** «Piura: estaba en rojo y no se pudo confirmar si el aviso sigue. Con lo que sí se leyó, amarillo.» */
-const unsure = (name) => new RegExp(`${FIRST}${name}:? estaba en ([a-z]+),? y no se pudo confirmar si (?:el aviso sigue|sigue su aviso [a-z]+)\\.(?: Con lo que sí se leyó, ([a-z ]+)\\.)?`);
+const unsure = (name) => new RegExp(`${FIRST}${name}:? estaba en ([a-z]+),? y no se pudo confirmar si (?:el aviso sigue|sigue su aviso [a-z]+)\\.(?: Con lo que sí se leyó, ([a-z ]+?)(?: desde [^.]+)?\\.)?`);
 /** Los cambios de una edición, también las bajas que van dentro de la línea de un aviso que terminó. */
 const changesOf = (r) => r.changes.flatMap((c) => [c, ...(c.falls || [])]);
 const isEnd = (c) => ['aviso-cancelado', 'aviso-reemplazado'].includes(c.rule);

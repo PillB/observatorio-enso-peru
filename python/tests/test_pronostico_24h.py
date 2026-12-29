@@ -1039,6 +1039,30 @@ def test_si_el_error_era_del_pronostico_que_termino_no_hubo_baja(nuevo):
     assert falta["state"]["told"] == {CUSCO: 3} and doc["corrections"] and _cambios(doc) == []
 
 
+@pytest.mark.parametrize("orden", [1, -1])
+@pytest.mark.parametrize("dice", ["amarillo", "ninguno"])
+def test_la_fila_equivocada_se_reconoce_entre_varias_y_aunque_ya_no_venga(orden, dice):
+    """El SENAMHI publica una fila por nivel. La de Cusco se leyó mal en rojo; al corregirla dice amarillo o sale del feed (era un simulacro)."""
+    mala = lambda rank: {**_viejo(rank, [CUSCO]), "id": "viejo-cusco"}  # noqa: E731
+    piura, sigue = _viejo(2, [PIURA]), _fila("sigue", "news-senamhi-avisos", 1, [CUSCO], FIN - timedelta(hours=30), 120)
+    antes = _con(-.25, [*[mala(3), piura][::orden], sigue], _con(-20, [sigue]))
+    luego = [*[mala(1), piura][::orden]] if dice == "amarillo" else [piura]
+    doc = _con(3, [*luego, sigue, _nuevo(2, [PIURA])], antes, _corregida(mala(3), "rojo", dice, antes))
+    assert doc["corrections"] and _cambios(doc) == []
+
+
+def test_con_un_aviso_sin_confirmar_no_se_dice_sin_avisos_hoy():
+    """El río que daba amarillo no se pudo volver a leer: hoy puede seguir. Lo que queda, naranja, empieza mañana."""
+    rio, otro = _fila("rio", "news-senamhi-avisos", 1, [CUSCO], FIN - timedelta(hours=12), 72), _numero(539, 3, {"3": [CUSCO]}, -12, 72)
+    manana = _fila("manana", "news-senamhi-avisos", 2, [CUSCO], FIN + timedelta(hours=12))
+    antes = _con(-10, [rio, otro, manana])
+    sin_leer = {**rio, "unread": True, "readAt": (FIN - timedelta(hours=10)).isoformat(),
+                "valid": {"from": rio["valid"]["from"], "until": (FIN - timedelta(hours=9)).isoformat()}}
+    dice = lambda filas: next(c["text"] for c in _con(-8, filas, antes)["changes"] if c.get("dep") == CUSCO)  # noqa: E731
+    assert dice([manana]) == "Cusco: sin avisos hoy y naranja desde mar 29 dic, 00:00."
+    assert dice([sin_leer, manana]) == "Cusco: no se pudo confirmar si sigue su aviso amarillo; llega a naranja desde mar 29 dic, 00:00."
+
+
 def test_corregir_el_nivel_que_quedo_no_repite_una_baja_que_ya_se_dijo():
     """«Baja de rojo a naranja» ya salió cuando llegó el siguiente. El naranja era un error del 540: al corregirlo, Cusco no baja otra vez."""
     rojo, amarillo = _viejo(3, [CUSCO]), _nuevo(1, [CUSCO])
