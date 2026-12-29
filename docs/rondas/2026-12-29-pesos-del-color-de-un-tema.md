@@ -70,3 +70,12 @@ Nada que bloquee: tres importantes, que ya estaban en el sitio, y una menor. Tod
 - **Lo que no se pudo guardar** se perdía al llegar un cambio de otra pestaña. Se vuelve a poner encima y se guarda en cuanto se puede (`lo que no se pudo guardar…`).
 - **Una lectura que falla un momento** hacía que el cambio siguiente borrara la vista guardada (`si un momento no se puede leer…`).
 - **Un segundo dedo** movía el borde que había tomado el primero (`test_un_segundo_dedo…`).
+
+## Ronda 4 de Codex
+
+Nada que bloquee: tres importantes y dos menores, arregladas con su prueba. Las dos primeras las trajo el arreglo de la ronda 3.
+
+- **Lo que no se pudo guardar** se anotaba como una operación que retenía datos internos después de salir y que podía dar error. Ahora se guarda solo la diferencia entre dos vistas, sin ningún dato (`salir con algo sin guardar…`, `los cambios seguidos…`).
+- **Un dedo que se suelta fuera de la hoja** dejaba la pantalla a medio arrastrar (`test_un_dedo_que_se_suelta…`).
+- **Un indicador con dos niveles**, el del equipo y el de una institución, se contaba dos veces: «1 de 2» donde el sitio decía «1 de 1». Se cuenta una vez y se explica en dos renglones (`un indicador con regla del equipo…`).
+- **Con todos los temas en verde**, la tira angosta no decía nada (`con dos secciones plegadas y todos los temas en verde…`).

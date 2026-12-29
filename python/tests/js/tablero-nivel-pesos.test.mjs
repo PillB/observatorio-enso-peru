@@ -209,3 +209,12 @@ test('la tira angosta del mapa dice cuántos departamentos tienen dato si no son
   const uno = { falta: false, activos: ['servicios'], finos: new Map(), deptos: new Map([['20', { temas: [], faltan: [], rojos: 0, tramo: 0, valor: 0 }]]) };
   assert.deepEqual(resumenMapa({ capas: { coinciden: uno } }).map((y) => y.texto).slice(0, 2), ['0 dep. en alerta', '1 de 25 dep. con dato']);
 });
+
+test('un indicador con regla del equipo y nivel de una institución se cuenta una vez y se explica en dos renglones', () => {
+  const fila = { id: 'agua', titulo: 'Agua', propio: true, chip: 'r3', texto: 'cortes', lista: [], hora: null, peores: [], oficial: { chip: 'r1', texto: 'aviso', de: { institucion: 'Una' }, peores: [] } };
+  const c = nivelTema(componentesDe({ filas: [fila], numeros: [], despues: [] }), SIN);
+  assert.equal(cuantosMandan(c).cuantos, '1 de 1');
+  const dice = explicaNivel('Tema', c, () => '');
+  assert.equal(dice.titulo, 'Tema: rojo');
+  assert.deepEqual(dice.lineas.map(([q]) => q).filter((q) => /Agua/.test(q)), ['Manda: Agua, criterio del Tablero', 'Agua, nivel de la institución']);
+});

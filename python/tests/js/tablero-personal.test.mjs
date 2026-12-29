@@ -265,6 +265,29 @@ test('lo que no se pudo guardar no se pierde cuando otra pestaña cambia algo, y
   assert.deepEqual([JSON.parse(n.texto).plegadas.toSorted(), una.p.avisos()], [['adentro', 'mapa'], []]);
 });
 
+test('salir con algo sin guardar no deja datos de adentro en la memoria, y el aviso de otra pestaña no da error', async () => {
+  setFlagsFromString('--expose-gc');
+  const barre = runInNewContext('gc'), pasa = () => new Promise((listo) => { setTimeout(listo); });
+  const n = navegador(P.conOculto(P.DE_SIEMPRE, 'bloques', 'entorno', 1)), una = n.pestana();
+  una.sinEscribir = true;
+  const bloque = (() => { const b = { id: 'entorno', titulo: 'Entorno', grande: '0', vencidos: 0, registros: [{ sede: 'A-0101' }] }; una.llega('r0', [b]); return new WeakRef(b.registros); })();
+  una.p.acciones.pliega('adentro');
+  una.suelta();
+  una.p.cierra();
+  await pasa(); barre();
+  assert.equal(bloque.deref(), undefined);
+  n.texto = JSON.stringify(P.conPliegue(JSON.parse(n.texto), 'mapa', true));
+  una.llega('r0');
+  n.oyen.get(una)({ key: CLAVE });
+  assert.deepEqual(plegadasDe(una).toSorted(), ['adentro', 'mapa']);
+});
+
+test('los cambios seguidos de una ventana se guardan como uno solo', () => {
+  const uno = P.conPliegue(P.DE_SIEMPRE, 'mapa', true), dos = P.conMetodo(uno, 'servicios', 'medio');
+  assert.deepEqual(P.conHecho(P.conHecho([], P.DE_SIEMPRE, uno), uno, dos), [[P.DE_SIEMPRE, dos]]);
+  assert.equal(P.conHecho([[P.DE_SIEMPRE, uno]], dos, uno).length, 2, 'otra pestaña cambió algo en el medio');
+});
+
 test('si un momento no se puede leer, un cambio no borra la vista que ya se conocía', () => {
   const n = navegador(P.conPliegue(P.DE_SIEMPRE, 'mapa', true)), una = n.pestana();
   una.llega('r0');

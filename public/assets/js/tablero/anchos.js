@@ -100,8 +100,14 @@ export function bordes({ raiz, lee, guarda, pliega }) {
     va.nuevos = conAncho(va.anchos, va.id, va.vecina, va.anchos[va.id] + (ev.clientX - va.desde) / va.todo * 100);
     dibuja(va.nuevos);
   });
-  raiz.addEventListener('pointerup', (ev) => { if (!esOtro(ev)) suelta(true); });
-  raiz.addEventListener('pointercancel', (ev) => { if (!esOtro(ev)) suelta(false); });
+  const doc = raiz.ownerDocument; // un dedo que se suelta fuera de la hoja, o cuando su borde ya no está, solo se oye aquí
+  doc.addEventListener('pointerup', (ev) => { if (!esOtro(ev)) suelta(true); });
+  doc.addEventListener('pointercancel', (ev) => { if (!esOtro(ev)) suelta(false); });
+  /** La pantalla se redibujó y el borde que se tomó ya no está: sigue en el nuevo; si no hay, lo movido queda y termina. */
+  doc.addEventListener('lostpointercapture', (ev) => {
+    if (!va || esOtro(ev)) return;
+    try { raiz.querySelector(`[data-borde="${va.id}:${va.vecina}"]`).setPointerCapture(va.puntero); } catch { suelta(true); }
+  });
   raiz.addEventListener('dblclick', (ev) => { if (deBorde(ev)) guarda({}); });
   raiz.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') { suelta(false); return; }

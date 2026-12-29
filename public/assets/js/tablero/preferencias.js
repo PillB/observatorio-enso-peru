@@ -178,6 +178,13 @@ export const deshace = (pref, hechos) => hechos.reduceRight((p, [de, a]) => {
   const plegadas = sinPliegues(p.plegadas, de.plegadas, a.plegadas);
   return { ...sinCambio(p, de, a), plegadas: igual([...plegadas].sort(), [...de.plegadas].sort()) ? de.plegadas : abreUna(plegadas) };
 }, pref);
+/** Lo que aquí cambió desde ``base`` y no se pudo guardar, puesto sobre lo que hay guardado ahora. Son solo preferencias: ningún dato de adentro espera aquí. */
+export const conPendiente = (guardado, base, pref) => deshace(guardado, [[pref, base]]);
+/** Suma un cambio a los hechos: los seguidos se juntan en uno. */
+export function conHecho(hechos, de, a) {
+  const ultimo = hechos.at(-1);
+  return ultimo && JSON.stringify(ultimo[1]) === JSON.stringify(de) ? [...hechos.slice(0, -1), [ultimo[0], a]] : [...hechos, [de, a]];
+}
 
 /** Devuelve qué decirle a la persona: nada si quedó guardado. La vista de siempre se borra en vez de guardarse. */
 export function guarda(almacen, pref) {

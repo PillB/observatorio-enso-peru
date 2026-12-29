@@ -368,3 +368,14 @@ def test_un_segundo_dedo_no_mueve_ni_suelta_el_borde_que_tomo_el_primero(abre, d
     assert page.evaluate("() => window.segundo") == pytest.approx(page.evaluate("() => window.primero"), abs=0.5)
     assert page.evaluate(ANCHOS)["afuera"] == pytest.approx(page.evaluate("() => window.primero"), abs=2)
     assert _guardada(page)["anchos"]
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("que", ["pointerup", "lostpointercapture"])
+def test_un_dedo_que_se_suelta_donde_no_se_oye_no_deja_la_pantalla_a_medio_arrastrar(abre, dia_real, que):  # noqa: F811
+    page, _ = abre(dia_real)
+    page.evaluate("""(que) => { const el = document.querySelector("[data-borde='afuera:mapa']"), x = el.getBoundingClientRect().x + 12; el.setPointerCapture = () => {};
+      const ev = (tipo, dx) => new PointerEvent(tipo, { bubbles: true, pointerId: 4, isPrimary: true, pointerType: 'touch', clientX: x + dx, clientY: 400, buttons: 1 });
+      el.dispatchEvent(ev('pointerdown', 0)); el.dispatchEvent(ev('pointermove', 40)); el.remove(); document.dispatchEvent(ev(que, 40)); }""", que)
+    assert page.locator(".tb-arrastra").count() == 0
+    assert _guardada(page)["anchos"], "lo que se movió queda"

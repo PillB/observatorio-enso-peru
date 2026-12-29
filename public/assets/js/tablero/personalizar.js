@@ -2,7 +2,7 @@
 // Cada cambio se ve al momento detrás de la ventana y se guarda solo; qué se puede quitar lo decide disposicion.js.
 import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
-import { conAnchos, conDiseno, conFormula, conMetodo, conNumerosDe, conOculto, conOrden, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, deshace, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
+import { conAnchos, conDiseno, conFormula, conHecho, conMetodo, conNumerosDe, conOculto, conOrden, conPendiente, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, deshace, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
 import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
@@ -101,7 +101,8 @@ function suyos({ diseno, numeros, niveles, anchos }) {
  */
 export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis, raiz = null }) {
   let { valor: pref, aviso } = lee(almacen);
-  let pendientes = [], hechos = []; // lo que el navegador no dejó guardar, para volver a ponerlo; y lo que se cambió con la ventana abierta, para deshacerlo
+  let guardada = pref, pendiente = false; // lo último que se supo guardado, y si lo de aquí tiene algo que el navegador no dejó guardar
+  let hechos = []; // lo que se cambió con la ventana abierta, para deshacerlo
   let altos = new Map(), entera = null, fuera = { temas: [], bloques: [] }, espera = null, desde = null, porDecir = '';
   let prueba = null, borrador = null; // el diseño que se está comparando y la fórmula a medio armar: ninguno se guarda
   let llegada = null, vieja; // la hora del último dato, y la del que había cuando otra pestaña cambió la vista
@@ -121,10 +122,19 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   function relee() {
     const era = JSON.stringify(pref), dijo = aviso, leido = lee(almacen);
     if (leido.sinAcceso) return; // vale lo último que se supo
-    pref = pendientes.reduce((p, como) => como(p), leido.valor);
-    aviso = pendientes.length ? aviso : leido.aviso;
+    pref = pendiente ? conPendiente(leido.valor, guardada, pref) : leido.valor;
+    guardada = leido.valor;
+    aviso = pendiente ? aviso : leido.aviso;
     if (JSON.stringify(pref) !== era) vieja = llegada;
     if (aviso && aviso !== dijo) porDecir = aviso;
+  }
+
+  /** Guarda la vista y devuelve qué decir si no se pudo. */
+  function escribe() {
+    const falla = guarda(almacen, pref);
+    pendiente = Boolean(falla);
+    if (!falla) guardada = pref;
+    return falla;
   }
 
   /** ``como``: de la vista de ahora a la nueva. */
@@ -133,9 +143,8 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     relee();
     const de = pref;
     pref = como(de);
-    if (dialogo.open) hechos.push([de, pref]);
-    aviso = guarda(almacen, pref);
-    pendientes = aviso ? [...pendientes, como] : [];
+    if (dialogo.open) hechos = conHecho(hechos, de, pref);
+    aviso = escribe();
     redibuja();
     if (aviso && aviso !== era) porDecir = aviso;
     if (dicho || porDecir) dice(dicho);
@@ -309,9 +318,8 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     relee();
     if (llegada === vieja) return; // la cambió otra pestaña y su aviso viene en camino
     pref = menos(pref);
-    const leido = pendientes.length ? '' : aviso, falla = guarda(almacen, pref); // nadie tocó nada: lo que no se pudo leer se sigue diciendo
-    pendientes = falla ? [...pendientes, menos] : [];
-    aviso = falla || leido;
+    const leido = pendiente ? '' : aviso; // nadie tocó nada: lo que no se pudo leer se sigue diciendo
+    aviso = escribe() || leido;
   }
 
   function abre() {

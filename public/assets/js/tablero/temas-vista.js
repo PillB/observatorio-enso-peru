@@ -9,7 +9,7 @@ import { enUno, giro, PALABRA, sinSubir } from './cifras.js';
 import { desglosa, dondeDe, loDelMapa, noSuma, porDepartamento } from './donde.js';
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
-import { cuantosMandan, explicaNivel, loTapado, rumboDelTema } from './nivel-tema.js';
+import { cuantosMandan, explicaNivel, loTapado, rumboDelTema, sonVarios } from './nivel-tema.js';
 import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
 import { cuandoFue, esDe, turnoDe } from './tiempo.js';
@@ -97,7 +97,7 @@ function porQue(c, ahora) {
 function etiqueta({ id, titulo, color: c }, ahora) {
   const como = html`<span class="visually-hidden">${c.equipo ? ', según el equipo' : ''}: cómo se calcula ${titulo}</span>`; // sin el tema, en una lista de botones serían cinco iguales
   if (c.rango === null) return html`<button type="button" class="tb-chip tb-${c.chip}" data-explica="tema:${id}">${c.palabra}${como}</button>`;
-  return html`${porQue(c, ahora)}<button type="button" class="tb-tono" data-explica="tema:${id}">${c.mandan.length && c.cuentan.length > 1 ? html`<span>${cuantosMandan(c).cuantos}</span> ` : ''}${luz(c.rango, c.palabra, c.equipo)}${como}</button>`;
+  return html`${porQue(c, ahora)}<button type="button" class="tb-tono" data-explica="tema:${id}">${c.mandan.length && sonVarios(c) ? html`<span>${cuantosMandan(c).cuantos}</span> ` : ''}${luz(c.rango, c.palabra, c.equipo)}${como}</button>`;
 }
 /** El cálculo del color de un tema, para el globo y para su ventana. */
 export const explicaTema = (t, ahora) => (t?.color ? explicaNivel(t.titulo, t.color, (x) => (x.turno ? turnoDe(x.hora) : cuandoFue(x.hora, ahora)), ahora) : null);

@@ -52,7 +52,7 @@ const sinReflejar = (temas) => [3, 2, 1].map((rango) => {
 function peorDe(temas, sueltas) {
   const [peor] = peorPrimero(temas), rango = peor?.color.rango, conChip = (...chips) => temas.filter((t) => chips.includes(t.color.chip)).length;
   const faltan = conChip('sin_dato', 'atrasado'), sinColor = conChip('conteo');
-  return enTira([rango && html`${luz(rango, `${peor.color.palabra}:`, peor.color.equipo)} ${nota(cuantosTemas(temas.filter((t) => t.color.rango === rango).length))}`,
+  return enTira([Number.isInteger(rango) && html`${luz(rango, `${peor.color.palabra}:`, peor.color.equipo)} ${nota(cuantosTemas(temas.filter((t) => t.color.rango === rango).length))}`,
     ...sinReflejar(temas), faltan && nota(`Falta dato: ${cuantosTemas(faltan)}`), sinColor && nota(`Sin color: ${cuantosTemas(sinColor)}`),
     ...sueltas.map((f) => html`<span class="tb-peor-n tb-peor-suelta">${f.titulo}: ${f.texto.replace(/ \(.*$/, '')}</span>`)]);
 }

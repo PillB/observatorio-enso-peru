@@ -86,10 +86,13 @@ export function rumboDelTema({ mandan }, ahora) {
   if (son.includes('peor')) return 'peor';
   return son.length && son.every((r) => r === 'mejor') ? 'mejor' : null;
 }
+/** Cuántos indicadores distintos: uno con regla del equipo y nivel de una institución entra dos veces en el cálculo y es uno solo. */
+const cuantos = (l) => new Set(l.map((x) => x.id)).size;
+export const sonVarios = ({ cuentan }) => cuantos(cuentan) > 1;
 /** «2 de 5 en rojo»: cuántos de los que tienen color están en el peor. */
 export function cuantosMandan({ mandan, cuentan, palabra, uso, manda, puntos }) {
-  if (uso === 'peor' || manda) return { cuantos: `${mandan.length} de ${cuentan.length}`, color: `en ${palabra.toLowerCase()}` };
-  return uso === 'medio' ? { cuantos: 'el del medio', color: `de ${cuentan.length}` } : { cuantos: `promedio ${fmtNumber(puntos, 2)}`, color: 'de 2' };
+  if (uso === 'peor' || manda) return { cuantos: `${cuantos(mandan)} de ${cuantos(cuentan)}`, color: `en ${palabra.toLowerCase()}` };
+  return uso === 'medio' ? { cuantos: 'el del medio', color: `de ${cuantos(cuentan)}` } : { cuantos: `promedio ${fmtNumber(puntos, 2)}`, color: 'de 2' };
 }
 /** «1 en rojo no se refleja»: lo que está peor que el color del tema, por el método o por un peso de 0. Sin esto, elegir otra cuenta escondería una alerta. */
 export function loTapado({ tapados }) {
@@ -135,10 +138,11 @@ function agrupa(l) {
 /** El cálculo, para mostrarlo al pasar el puntero o al tocar: {titulo, lineas}. ``cuando(componente)``: su fecha en palabras. */
 export function explicaNivel(titulo, c, cuando, ahora) {
   const RUMBO = { peor: 'Empeora', mejor: 'Mejora', igual: 'Casi igual que antes' }, van = (x) => RUMBO[rumboDe(x, ahora)] || '', pesa = (x) => c.uso !== 'peor' && x.peso !== 1 && `Pesa ${pesoEscrito(x)}${x.entre ? ` entre ${x.entre}` : ''}`;
-  const manda = (x) => [c.uso === 'peor' || c.manda ? `Manda: ${x.titulo}` : mayuscula(x.titulo), frase(palabraDe(x), pesa(x), van(x), x.dice, x.corte && `Corte: ${x.corte}`, x.hora && `Dato: ${cuando(x)}`, x.quien)];
-  const otro = (x) => [mayuscula(x.titulo), frase(palabraDe(x), pesa(x), x.dice)];
+  const doble = (x) => [...c.cuentan, ...c.fuera].filter((y) => y.id === x.id).length > 1, nombre = (x) => `${x.titulo}${doble(x) ? (x.oficial ? ', nivel de la institución' : ', criterio del Tablero') : ''}`;
+  const manda = (x) => [c.uso === 'peor' || c.manda ? `Manda: ${nombre(x)}` : mayuscula(nombre(x)), frase(palabraDe(x), pesa(x), van(x), x.dice, x.corte && `Corte: ${x.corte}`, x.hora && `Dato: ${cuando(x)}`, x.quien)];
+  const otro = (x) => [mayuscula(nombre(x)), frase(palabraDe(x), pesa(x), x.dice)];
   return {
-    titulo: `${titulo}: ${c.palabra.toLowerCase()}${c.mandan.length && c.cuentan.length > 1 ? `, ${cuantosMandan(c).cuantos} ${cuantosMandan(c).color}` : ''}`,
+    titulo: `${titulo}: ${c.palabra.toLowerCase()}${c.mandan.length && sonVarios(c) ? `, ${cuantosMandan(c).cuantos} ${cuantosMandan(c).color}` : ''}`,
     lineas: [['Cómo se calcula', frase(c.mandan.length ? loParcial(c) : porQueSin(c), ...reglaDe(c))], ...division(c), ...enLista('Ojo', [loTapado(c)].filter(Boolean)), ...c.mandan.map(manda), ...c.cuentan.filter((x) => !c.mandan.includes(x)).map(otro),
       ...enLista('No cuentan: usted les puso 0', c.fuera.map((x) => (x.rango === null ? `${x.titulo}${x.motivo === 'dato' ? ' (sin dato)' : ''}` : `${x.titulo} (${palabraDe(x).toLowerCase()})`))), ...enLista('Falta el dato, y no cuenta como verde', agrupa(c.falta)), ...enLista('Sin color: nadie fijó un corte', c.sinCorte)],
   };
