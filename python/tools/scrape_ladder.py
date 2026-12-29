@@ -39,6 +39,7 @@ Uso (en GitHub Actions; el contenedor de desarrollo no tiene salida a estas fuen
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -81,10 +82,11 @@ SKIP_TYPES = ("Image", "Media", "Font")
 #: Reglas de precarga («speculation rules»): Chromium hace esas precargas por fuera de la sesión ``Fetch``, así que
 #: no deben llegar a leerse. Las de la cabecera ``Speculation-Rules`` se quitan de la respuesta; las de un
 #: ``<script type=speculationrules>`` las saca este guion, que corre en cada página y marco antes que los de la
-#: página, apenas el elemento entra al documento (o a una sombra abierta, o a una creada con ``attachShadow``) y
-#: antes de que Chromium las procese, que lo hace en una microtarea posterior. Reescribir el HTML en la sesión
-#: ``Fetch`` (``fulfillRequest``) no sirve: deja colgados los iframes de otro sitio. Lo que escape (una sombra
-#: declarativa cerrada, una página que lo esquive a propósito) aparece en ``unchecked``.
+#: página, apenas el elemento entra al documento (o a una sombra creada con ``attachShadow``) y antes de que Chromium
+#: las procese, que lo hace en una microtarea posterior. Una sombra declarativa (``<template shadowrootmode>``) no
+#: avisa cuando aparece: si el HTML se corta justo antes de ella, el guion no la ve. Por eso solo a esas páginas se les
+#: cambia el HTML al llegar (``without_shadow_rules``); las demás pasan tal cual. Lo que escape (una página que lo
+#: esquive a propósito) aparece en ``unchecked``.
 SPECULATION_GUARD_JS = """(() => {
   const rules = e => e.localName === 'script' && (e.getAttribute('type') || '').trim().toLowerCase() === 'speculationrules';
   const watched = new WeakSet();
@@ -109,6 +111,20 @@ SPECULATION_GUARD_JS = """(() => {
   Element.prototype.attachShadow = function (...a) { const r = attach.apply(this, a); watch(r); return r; };
   watch(document);
 })();"""
+
+
+def without_shadow_rules(html: bytes) -> bytes:
+    """El HTML sin reglas de precarga si trae una sombra declarativa: con otro nombre, Chromium no las reconoce."""
+    return re.sub(rb"(?i)speculationrules", b"speculation-rules", html) if re.search(rb"(?i)shadowrootmode", html) else html
+
+
+def _paused_html(cdp, ev: dict) -> bytes:
+    """El HTML de una página detenida al llegar; vacío si es una redirección u otro tipo de archivo."""
+    kind = next((h["value"] for h in ev.get("responseHeaders") or [] if h["name"].lower() == "content-type"), "html")
+    if 300 <= ev["responseStatusCode"] < 400 or "html" not in kind.lower():
+        return b""
+    got = cdp.send("Fetch.getResponseBody", {"requestId": ev["requestId"]})
+    return base64.b64decode(got["body"]) if got.get("base64Encoded") else got["body"].encode("utf-8")
 
 
 def _ext(content_type: str, body: bytes) -> str:
@@ -211,7 +227,12 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
         rid, code = ev["requestId"], ev["responseStatusCode"]
         all_headers = ev.get("responseHeaders") or []
         headers = [h for h in all_headers if h["name"].lower() != "speculation-rules"]
-        if len(headers) == len(all_headers):
+        html = _paused_html(cdp, ev)
+        safe = without_shadow_rules(html)
+        if safe != html:
+            cdp.send("Fetch.fulfillRequest", {"requestId": rid, "responseCode": code, "responseHeaders": headers,
+                                              "body": base64.b64encode(safe).decode("ascii")})
+        elif len(headers) == len(all_headers):
             cdp.send("Fetch.continueRequest", {"requestId": rid})
         else:  # solo cambian las cabeceras: el cuerpo sigue tal cual
             cdp.send("Fetch.continueResponse", {"requestId": rid, "responseCode": code, "responseHeaders": headers})
