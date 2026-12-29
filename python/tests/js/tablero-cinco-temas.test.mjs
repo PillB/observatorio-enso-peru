@@ -498,7 +498,8 @@ test('un tema leído a medias dice qué capa falta: un «0» de ríos no es calm
   assert.doesNotMatch(con.coinciden.nota, /lluvia/);
   const [cero, falta] = tiraMapa({ capas: solo });
   assert.deepEqual(cero, ['0', 'departamentos con un tema en alerta, en lo que sí llegó']);
-  assert.match(falta.join(' '), /^s\/d no llegó: .*aviso de lluvia.*posible huaico/);
+  assert.match(falta.join(' '), /^s\/d no llegaron \d+ capas$/);
+  assert.deepEqual(tiraMapa({ capas: { coinciden: { ...solo.coinciden, sinLeer: ['aviso de lluvia'] } } })[1], ['s/d', 'no llegó: aviso de lluvia']);
 });
 
 test('una cifra que cambia sin cambiar de color también se ve al señalar su departamento', () => {
