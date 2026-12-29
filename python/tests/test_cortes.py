@@ -28,9 +28,10 @@ CORTE_PY = re.compile(r"[\w\])}\"']+\[\s*0?\s*:(?!\s*-)\s*([^\[\]:]+(?:\[[^\[\]]
 
 #: archivo -> {corte: lo que dice cuántos faltan, tal como está escrito en ese archivo}
 SE_CUENTAN = {
-    "alertmap.js": {"rows.slice(0, 6)": "y ${rows.length - 6} provincias más", "items.slice(0, 3)": "y ${items.length - 3} más",
+    "alertmap.js": {"items.slice(0, 3)": "y ${items.length - 3} más", "items.slice(0, 2)": "y ${items.length - 2} más",
+                    "rest.slice(0, 4)": "y ${rest.length - 4} avisos más",
                     "a).slice(0, 2)": "+${a.deps.length - 2}",
-                    "rows.slice(0, 14)": "y ${rows.length - shown.length} avisos más", "rows.slice(0, 12)": "y ${rows.length - 12} ${unit} más."},
+                    "rows.slice(0, TL_MAX)": "Se muestran <strong>${shown.length} de ${rows.length}</strong> avisos", "rows.slice(0, 12)": "y ${rows.length - 12} ${unit} más."},
     "app.js": {"outlets.slice(0, 3)": " y ${c.outlets.length - 3} más"},
     "avisos-hoy.js": {"de.slice(0, 3)": "'otros peligros'", "de.slice(0, 4)": "[...partes, 'otros peligros']"},
     "boletin.js": {"0).slice(0, TOP)": "Y ${rated.length - TOP} departamentos más con avisos",
@@ -49,7 +50,7 @@ SE_CUENTAN = {
 }
 #: archivo -> {corte: por qué no esconde nada}
 NO_SON_LISTA = {
-    "alertmap.js": {"s.slice(0, max - 1)": "texto con «…»"},
+    "alertmap.js": {"s.slice(0, max - 1)": "texto con «…»", "district?.slice(0, 2)": "código UBIGEO"},
     "avisos-hoy.js": {"PHONES.slice(0, 2)": "Defensa Civil y Bomberos, en una frase; los cuatro teléfonos están en el Asistente"},
     "historico-detalle.js": {"1]).slice(0, n)": "topEntries: quien la llama elige n y titula «los más»",
                              "d)).slice(0, 6)": "bajo «Los que más daños reportan»; todos están en la tabla de registros",
