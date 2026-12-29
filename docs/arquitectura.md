@@ -864,7 +864,7 @@ _In English: [anexos/a9-en.svg](anexos/a9-en.svg)._
 | **Accesibilidad y vigencia** | Carga en el navegador | Teclado, roles ARIA y tema claro u oscuro, probados con Playwright en Chromium, WebKit y Firefox. Cada dato muestra su periodo y se marca si está vencido. | Playwright |
 | **13 vistas** | Vistas | Resumen, Boletín, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias, Datos, Metodología y Asistente; cada una tiene un recorrido guiado que la usa delante de la persona. Cada vista reescribe la dirección solo mientras sigue siendo la suya (routeOwner) y un puntero quieto no abre tooltips (pointerMoved). | app.js, tour.js, tour-pasos.js, tour-geo.js, lib/dom.js |
 | **Procedencia de cada valor** | Vistas | Junto a cada dato: la fuente en vivo y la copia archivada en data/archive/, por si la fuente cambia o cae. |  |
-| **Asistente de datos** | Vistas | No es un modelo de lenguaje: reconoce la pregunta con reglas y responde solo con valores de la publicación, citando serie, periodo, fuente y publicación. Ante una emergencia da los teléfonos 115, 116, 105 y 106; una pregunta de un lugar lleva a Mi zona. | assistant.js |
+| **Asistente de datos** | Vistas | No es un modelo de lenguaje: reconoce la pregunta con reglas y responde solo con valores de la publicación, citando serie, periodo, fuente y publicación. Si la persona está en peligro, primero da los teléfonos de emergencia; si nombra un lugar, dice sus avisos. | assistant.js |
 | **Metodología y arquitectura** | Vistas | Explica los métodos y muestra estos diagramas; cada caja explica su parte y las etiquetas A1 a A11 abren su anexo. |  |
 | **Público** | Personas | Personas, equipos de gestión del riesgo y medios que consultan el estado de El Niño y sus fuentes. |  |
 | **Usuarios de datos abiertos** | Personas | Descargan los CSV y JSON de data/ o los leen desde sus programas; manifest.json lista cada archivo. |  |
@@ -1264,6 +1264,7 @@ _In English: [anexos/a14-en.svg](anexos/a14-en.svg)._
 | `sourcefeed.py` | Alertas y reportes de peligros de los últimos 7 días (con las fuentes de alertas que no respondieron) y la última novedad de cada fuente oficial, agrupada por tipo. Vigila los niveles: `audit_levels` (`alert-level-unread`, `-norule`, `-conflict`, `-approx`) y `audit_grey_map` (`alert-map-grey`: la mitad o más, y al menos 4, de los avisos de pronóstico vigentes o próximos sin nivel ni zonas, sin contar los que no tienen escala por diseño) |
 | `rios.py` | Hasta cuándo rige un aviso hidrológico: rige mientras el SENAMHI lo tenga en su lista; fuera de ella, hasta que lo reemplaza otro posterior de su estación o vence la vigencia que imprime el INDECI. Guarda en `news/feeds.json` qué avisos traía la última lista leída |
 | `severity.py` | Nivel, vigencia y tipo de cada aviso de peligro para el mapa de alertas: el nivel es el que dio la institución en su escala (un aviso sin nivel queda «sin nivel»), nunca uno calculado; el sitio solo compara la vigencia con la hora |
+| `enlaces.py` | Dos direcciones por cada aviso: la página que abre una persona (`url`) y la respuesta de datos que leyó el observatorio (`dataUrl`). |
 | `textnorm.py` | Forma del texto antes de leer un nivel: plegado (tildes, mayúsculas, guiones de corte del PDF), raíz de flexión del español, números romanos y en palabras, y lectura aproximada marcada de una errata; nunca traduce ni adivina (docs/niveles-de-aviso.md). También el largo de un texto que lee una persona (`fit_text`): si no entra, termina en una oración o en una palabra entera y dice «… (sigue en la fuente)» |
 | `tsunami.py` | Qué dice de un tsunami un boletín de la DHN o un mensaje del PTWC, con una lista cerrada de frases: solo una frase entera que se conoce termina una alerta; lo demás queda «no leído» y la alerta anterior sigue |
 | `sinadef.py`, `zip_corrido.py` | Lo que corre el recolector del Perú sobre el archivo del SINADEF (Minsa, 690 MB, una línea por persona fallecida): cuenta las muertes por mes y departamento mientras llega y descarta las líneas. `zip_corrido.py` lee un ZIP por partes, sin tenerlo entero, y comprueba la suma de cada archivo de adentro. Los totales los lee `tablero/ext_defunciones.py` |
@@ -1284,6 +1285,7 @@ _In English: [anexos/a14-en.svg](anexos/a14-en.svg)._
 | `manual.py` | Documentos que hay que bajar a mano: arma `data/manual-needed.json` y la incidencia `manual-download-needed`; la copia subida en la consola de documentos (rama `data-manual`, canal `relay-manual`) vale `MAX_AGE_DAYS` (120 días) |
 | `freshness.py` | Vigencia de cada dato que muestra el sitio (al día, atrasado, vencido o sin dato) según el calendario de su institución, agrupada por vista en el bloque `freshness` de `dashboard.json`; anota `late-<dato>` |
 | `archive.py` | Copias archivadas que publica el propio sitio (el enlace «copia archivada»): `data/archive/` con la respuesta original de cada fuente oficial, cada feed bajado y una página por día de noticias; tope de 20 MiB por copia |
+| `enlaces.py` | Las dos direcciones de cada aviso: la página que abre una persona (`url`) y, si lo que se leyó es un archivo de datos, esa respuesta (`dataUrl`) con la página de la institución (`urlOf`). La usan `news.py`, `sourcefeed.py`, `boletin.py` y `archive.py` |
 | `feeds/godas.py` | D20 (profundidad de la isoterma de 20 °C) calculado con los GRIB mensuales de NCEP GODAS, pedidos por rango HTTP, en Niño 1+2 y Niño 3.4; el directorio y cada archivo, solo si su `robots.txt` lo permite |
 | `feeds/imarpe_repo.py` | API REST del repositorio institucional del IMARPE (DSpace): ruta oficial y sin verificación humana para los comunicados y los informes técnicos del ENFEN, unos días después de publicados; sus búsquedas están en el registro con `n8n: false` |
 | `feeds/gobpe_enfen.py` | Comunicados e informes técnicos del ENFEN que el SENAMHI publica en gob.pe: una búsqueda RSS y el PDF en `cdn.www.gob.pe`, sin verificación humana y al alcance de GitHub Actions; la ruta directa cuando la DHN pide verificación y el recolector del Perú no subió la copia |
@@ -1396,7 +1398,7 @@ si no coinciden, muestra un aviso en lugar de mezclar datos.
 | `run-report.json` | Todas las incidencias de la corrida con severidad, etapa, código y huella |
 | `health.json` | Resumen de la corrida (ningún vigilante lo lee hoy: el de GitHub lee `dashboard.json` y el de n8n `manifest.json`) |
 | `manifest.json` | Lista de archivos, versión del pipeline, commit (`gitSha`), series y `contentHash` |
-| `feed.json` | Alertas de peligros (últimos 7 días, con el estado de cada fuente de alertas) y novedades de las fuentes oficiales agrupadas por tipo: título, fecha, valor, categoría, cambio, enlace en vivo, copia archivada y respuesta original. Cada aviso lleva el nivel que dio su institución con su base (`severity`), o la razón de no tenerlo (`levelStatus`), su vigencia (`valid`) y, en `detail`, lo que dice con más precisión: zonas por distrito y día (`zones`), distritos con quebradas, estaciones, epicentros, volcanes, focos y centros poblados. El grupo de alertas dice de dónde salieron los niveles (`levelsFrom`) y las zonas (`zonesFrom`) ([anexo A12](#a12)) |
+| `feed.json` | Alertas de peligros (últimos 7 días, con el estado de cada fuente de alertas) y novedades de las fuentes oficiales agrupadas por tipo: título, fecha, valor, categoría, cambio, enlace en vivo, copia archivada y respuesta original. El enlace (`url`) es una página para personas; si lo que se leyó es un archivo de datos, va aparte en `dataUrl`. Cada aviso lleva el nivel que dio su institución con su base (`severity`), o la razón de no tenerlo (`levelStatus`), su vigencia (`valid`) y, en `detail`, lo que dice con más precisión: zonas por distrito y día (`zones`), distritos con quebradas, estaciones, epicentros, volcanes, focos y centros poblados. El grupo de alertas dice de dónde salieron los niveles (`levelsFrom`) y las zonas (`zonesFrom`) ([anexo A12](#a12)) |
 | `boletin.json`, `boletin-correo.html`, `boletin.png`, `boletin-compartir.html`, `boletin.xml`, `csv/boletin-*.csv` | Boletín de eventos El Niño (esquema `enso-boletin/1`): nivel de hoy de cada departamento por peligros de El Niño, los diez más críticos, ENFEN, edición, cambios con su regla y las últimas 14 ediciones; su correo, la imagen para compartir con su página Open Graph, el canal Atom y dos CSV ([boletin](boletin.md), [anexo A13](#a13)) |
 | `escenario-distritos.json` | El escenario de riesgo por lluvias del CENEPRED vigente, por distrito («Mi zona» y el boletín) |
 | `degraded.json` | Desde cuándo y en cuántas corridas cada fuente o feed está degradado; lo lee la corrida siguiente para escalar lo que persiste (`persistent.py`) |
@@ -1473,9 +1475,29 @@ disponible», nunca como vigente.
   gráfico y al mapa.
 - `assets/js/assistant.js` responde con reglas deterministas a partir de
   la publicación y cita la evidencia de cada respuesta; no usa un modelo
-  de lenguaje ni inventa valores. Ante una emergencia da los teléfonos
-  (115 Defensa Civil, 116 Bomberos, 105, 106) y lleva las preguntas de un
-  lugar a Mi zona.
+  de lenguaje ni inventa valores. Funciona en el navegador y no envía a
+  ninguna parte lo que escribe la persona. En orden:
+  1. `lib/texto.js` lleva cada palabra a cómo suena («huayco», «waico» y
+     «HUAICO» son la misma) y perdona una letra mal en las palabras de auxilio.
+  2. `lib/urgencias.js` mira antes que nada si la persona está en peligro.
+     A quien escribe que quiere morir o hacerse daño le da la Línea 113 del
+     Ministerio de Salud (opción 5), el 106 y el 105, sin cifras. A una
+     emergencia, el 115, 116, 105 y 106. No usa ningún archivo: responde
+     también sin conexión. Ante la duda, da los teléfonos.
+  3. `lib/lugar-dicho.js` halla el lugar que nombra la frase; el nombre más
+     largo gana («San Martín de Porres» no es San Martín). Si hay varios con
+     ese nombre, pregunta cuál.
+  4. Las reglas de `assistant.js`, en orden, con las respuestas de
+     `lib/respuestas.js` (lo del ENFEN, la NOAA y los índices) y
+     `lib/respuestas-avisos.js` (los avisos, con las mismas cuentas que la
+     portada y Mi zona).
+  5. Si ninguna sirve, dice que no sabe y da los teléfonos.
+- Si los avisos no llegan en 6 segundos, dice que no se pudieron leer y
+  corrige la respuesta cuando llegan. Nunca dice que no hay avisos.
+- La caja de la pregunta queda siempre a la vista, bajo la cabecera, y la
+  respuesta nueva sale arriba de las otras.
+- Las frases con que se prueba están en `python/tests/js/asistente-frases.json`.
+  Para agregar una regla, primero se anota ahí la frase que falló.
 - `assets/js/geo.js` contiene la costa de Natural Earth ya proyectada; se
   regenera con `scripts/geo/gen.mjs`.
 

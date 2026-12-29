@@ -80,6 +80,14 @@ it('todo aviso dice hasta cuándo vale o que su fuente no lo dice', () => {
   assert.equal(vigencia(casos[3], '200104', AHORA), 'publicado hoy domingo 27, 12:00; no dice hasta cuándo');
 });
 
+it('lo que un satélite ya detectó no se lee como un aviso vencido', () => {
+  const fuego = (until) => ({ valid: { from: '2026-12-25T18:00:00Z', until, observed: true } });
+  assert.equal(vigencia(fuego('2026-12-26T18:00:00Z'), '200104', AHORA), 'detectado hasta ayer sábado 26, 13:00');
+  assert.equal(vigencia(fuego('2026-12-28T18:00:00Z'), '200104', AHORA), 'hasta mañana lunes 28, 13:00');
+  const aviso = { valid: { from: '2026-12-25T18:00:00Z', until: '2026-12-26T18:00:00Z' } };
+  assert.equal(vigencia(aviso, '200104', AHORA), 'hasta ayer sábado 26, 13:00'); // uno que venció de verdad no se disfraza
+});
+
 it('una hora o menos entre dos tramos es seguido; más, el aviso se corta y vuelve', () => {
   const dos = (from) => ({ severity: { rank: 3 }, detail: { zones: [{ from: '2026-12-27T05:00:00Z', until: '2026-12-28T04:00:00Z', levels: { 1: ['200104'] } }, { from, until: '2026-12-29T04:59:00Z', levels: { 2: ['200104'] } }] } });
   assert.equal(vigencia(dos('2026-12-28T05:00:00Z'), '200104', AHORA), 'hasta hoy domingo 27, 23:00; después Naranja hasta mañana lunes 28, 23:59');

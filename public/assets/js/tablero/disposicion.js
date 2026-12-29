@@ -48,16 +48,18 @@ function porSusDatos(f) {
   return conFallecidos(f) ? 'tiene fallecidos' : '';
 }
 /** Por qué se ve aunque la persona lo haya quitado cuando pesaba ``peso``; vacío si queda fuera. */
+const porAlta = (f) => (f.color?.rango === 3 || rangoDe(f) >= 2 || enCrisis(f) ? 'en alerta' : 'lo último que se supo era una alerta');
 export function porQueSigue(f, altos, peso = 0) {
   if (esFijo(f.id)) return 'se ve siempre';
-  if (esAlta(f)) return rangoDe(f) >= 2 || enCrisis(f) ? 'en alerta' : 'lo último que se supo era una alerta';
+  if (esAlta(f) || f.color?.rango === 3) return porAlta(f);
   if (altos.has(f.id)) return 'estuvo en alerta y no se sabe si bajó';
   return porSusDatos(f) || (gravedad(f) > peso ? 'empeoró desde que lo quitó' : '');
 }
 
 // --- El orden de la persona ------------------------------------------------------------------------------------------
 
-const urgencia = (f, altos) => (ultimoRango(f) >= 2 ? ultimoRango(f) : altos.get(f.id) || 0);
+/** El rojo del equipo cuenta como el de una institución: así también vuelve lo que se quitó (porQueSigue). */
+const urgencia = (f, altos) => (f.color?.rango === 3 ? 3 : ultimoRango(f) >= 2 ? ultimoRango(f) : altos.get(f.id) || 0);
 
 /** Los temas en el orden de la persona, con lo rojo primero y lo naranja después: en un orden propio, un rojo puede haber
  * quedado último. Cuenta también el que estuvo alto y cuya fuente calló. */
@@ -82,18 +84,14 @@ export function porQueSigueBloque(b, peso = 0) {
   return gravedad(b) > peso ? 'tiene datos vencidos' : '';
 }
 
-/** Las filas que entran de más en «Lo que viene» cuando las dos de abajo se pliegan. Medido a 1366 × 768 con un mal día. Con una sola, no: con
- * los modelos del SENAMHI de verdad, otra zona ya no entraba. */
-const deMas = (plegadas) => (['zonas', 'medidas'].every((id) => plegadas.includes(id)) ? { tabla: 9 } : {});
-
 /** La vista que se dibuja en pantalla. ``quitado`` lleva lo que la persona quitó, para decirlo donde estaba. */
-export function personaliza(v, pref, { altos, ids, apilada = false }) {
+export function personaliza(v, pref, { altos, ids }) {
   const temas = separa(enOrdenPropio(v.temas, ids, pref.orden.tarjetas, altos), pref.ocultos.tarjetas, (f, peso) => porQueSigue(f, altos, peso));
   const suyos = v.bloques || [], pos = enOrden(suyos.map((b) => b.id), pref.orden.bloques);
   const bloques = separa(pos.map((id) => suyos.find((b) => b.id === id)), pref.ocultos.bloques, porQueSigueBloque);
   const { plegadas } = pref;
   return {
-    ...v, temas: temas.quedan, bloques: v.bloques && bloques.quedan, quitado: { temas, bloques }, caben: apilada ? {} : deMas(plegadas),
+    ...v, temas: temas.quedan, bloques: v.bloques && bloques.quedan, quitado: { temas, bloques },
     disposicion: { amanecio: renglones(pref, 'amanecio'), viene: renglones(pref, 'viene'), plegadas, pliega: true },
   };
 }

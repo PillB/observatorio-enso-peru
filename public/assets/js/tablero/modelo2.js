@@ -1,12 +1,13 @@
 // Pantalla 2, «Lo que viene»: probabilidad por zona, exposición, capacidad de hoy, recuperación, medidas y señales.
 // Funciones puras, sin HTML. Los días se cuentan desde hoy en Lima, no desde que se armó el documento.
+import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
 import { indicadores, internoQueCuenta } from './afuera.js';
 import { esAntiguo, esCorte, esEvento } from './reciente.js';
 import { porLugar, sedesActivas } from './contraste.js';
 import { deBoletin } from './cifras.js';
 import { cifra, enumera, esEmbalse, masVacio, mayuscula, nombreDe, PALABRA } from './modelo1.js';
-import { diaLima, diaSemana, fechaCorta, finDelDia, horasDesde, ms, sumaDias } from './tiempo.js';
+import { diaLima, diaSemana, fechaConAno, fechaCorta, finDelDia, horasDesde, ms, sumaDias } from './tiempo.js';
 
 export const FUERTE = 'lluvia24h>20mm';
 export const EXTREMA = 'lluvia24h>50mm';
@@ -21,10 +22,25 @@ const elDia = (dia, ahora) => (dia === diaLima(ahora) ? 'hoy' : `el ${diaSemana(
 const p = (x, evento) => x.probabilidades.find((q) => q.evento === evento)?.p ?? null;
 const diasEntre = (a, b) => Math.round((ms(`${b}T00:00:00Z`) - ms(`${a}T00:00:00Z`)) / 86400e3);
 
+const esProbabilidad = ({ p: v }) => Number.isFinite(v) && v >= 0 && v <= 1;
+const esNivel = (n) => [0, 1, 2, 3].includes(n?.rango);
+/** Lo que se puede creer de un pronóstico: sin probabilidades imposibles ni niveles que no existen. ``null`` si no queda nada o si su lugar no es de ningún
+ * departamento. El recolector ya lo rechaza: es por si un día no lo hace, porque «600 %» o un rojo sin lugar se leerían como ciertos. */
+function creible(x) {
+  const probabilidades = x.probabilidades.filter(esProbabilidad), nivel = esNivel(x.nivel) ? x.nivel : null;
+  return Object.hasOwn(DEP_NAMES, x.ambito.codigo.slice(0, 2)) && (nivel || probabilidades.length) ? { ...x, probabilidades, nivel } : null;
+}
+const YA = new WeakMap();
+/** Los pronósticos creíbles de un documento. Todo lo que lee pronósticos pasa por aquí. */
+export function creibles(doc) {
+  if (!doc?.pronosticos) return [];
+  if (!YA.has(doc)) YA.set(doc, doc.pronosticos.map(creible).filter(Boolean));
+  return YA.get(doc);
+}
 /** Los pronósticos que todavía sirven, con su distancia a hoy. */
 function pronosticos(doc, ahora) {
   const hoy = diaLima(ahora);
-  return (doc?.pronosticos || []).map((x) => ({ ...x, en: diasEntre(hoy, x.dia) })).filter((x) => x.en >= 0 && x.en <= 14);
+  return creibles(doc).map((x) => ({ ...x, en: diasEntre(hoy, x.dia) })).filter((x) => x.en >= 0 && x.en <= 14);
 }
 
 export const diasTabla = (ahora) => Array.from({ length: 8 }, (_, k) => ({ en: k, dia: sumaDias(diaLima(ahora), k), tramo: k <= 3 ? '1-3' : '4-7' }));
@@ -72,7 +88,7 @@ function reparo(doc, fuentes, ahora) {
 }
 
 /** El reparo para el renglón bajo la tabla. Un modelo atrasado dice de qué día es: no pesa igual uno de ayer que uno de hace cuatro días. */
-function queLeFalta(doc, fuentes, ahora) {
+export function queLeFalta(doc, fuentes, ahora) {
   const como = reparo(doc, fuentes, ahora), [primera] = fuentes.map((f) => corridaDe(doc, f, ahora)?.corrida).filter(Boolean).sort();
   return `${FALTA[como] || ''}${como === 'atrasado' && primera ? `, del ${fechaCorta(diaLima(ms(primera)))}` : ''}`;
 }
@@ -112,7 +128,7 @@ export function modelos(doc, ahora) {
 
 const depto = (codigo) => codigo.slice(0, 2);
 /** Si una fuente dejó algo utilizable: una que falló del todo no cuenta como «nada que mostrar». */
-const llego = (doc, fuente) => (doc?.corridas || []).some((c) => c.fuente === fuente && (c.estado === 'ok' || doc.pronosticos.some((x) => x.fuente === fuente)));
+const llego = (doc, fuente) => (doc?.corridas || []).some((c) => c.fuente === fuente && (c.estado === 'ok' || creibles(doc).some((x) => x.fuente === fuente)));
 
 function queViene(codigo, zona, { oficiales, doc }, ahora) {
   const partes = [];
@@ -183,7 +199,7 @@ export function zonas(docs, ahora) {
 // --- Medidas y señales --------------------------------------------------------------------------------------------
 
 export const AREA = { seguridad: 'Seguridad', canales: 'Canales', mantenimiento: 'Mantenimiento', personas: 'Personas', gestion_riesgo: 'Gestión del riesgo', otra: 'Otra área' };
-export const MEDIDA = { propuesta: 'Propuesta', aprobada: 'Aprobada', en_curso: 'En curso', terminada: 'Terminada', descartada: 'Descartada' };
+export const MEDIDA = { propuesta: 'Por decidir', aprobada: 'Aprobada', en_curso: 'En curso', terminada: 'Terminada', descartada: 'Descartada' };
 export const PLAZO = { corto: 'Corto plazo', mediano: 'Mediano plazo', largo: 'Largo plazo' };
 const ORDEN_PLAZO = ['corto', 'mediano', 'largo'];
 
@@ -195,11 +211,11 @@ export const porDecidir = (lista) => lista.filter((m) => m.estado === 'propuesta
  * terminar su día en Lima. */
 export function medidas(interno, ahora) {
   const vivas = (interno?.registros || []).filter((r) => r.tipo === 'medida' && !['terminada', 'descartada'].includes(r.estado));
-  return vivas.map((m) => ({ ...m, vencida: Boolean(m.vence) && ahora >= finDelDia(m.vence) }))
+  return vivas.map((m) => ({ ...m, fecha: m.vence ? fechaConAno(m.vence, ahora) : 'Sin fecha', vencida: Boolean(m.vence) && ahora >= finDelDia(m.vence) }))
     .sort((a, b) => espera(b) - espera(a) || (espera(a) ? (a.vence || '9').localeCompare(b.vence || '9') : 0) || ORDEN_PLAZO.indexOf(a.plazo) - ORDEN_PLAZO.indexOf(b.plazo) || (a.vence || '9').localeCompare(b.vence || '9'));
 }
 
-const SENALES = [['Sociales', ['social']], ['Ambientales', ['agua', 'quebradas']], ['Alimentos', ['alimentos']], ['Producción', []]];
+const SENALES = [['Sociales', ['social']], ['Ambientales', ['agua', 'quebradas']], ['Alimentos', ['alimentos']]];
 
 /** Qué señal va: la de más nivel; si ninguna está en aviso, el embalse más vacío, que es el que puede dejar sin agua. */
 function primeroSenal(a, b) {
@@ -222,7 +238,6 @@ export function senales(docs, ahora) {
   const orden = (i) => (i.rango ? i.rango + 1 : propio(i) ? 1 : 0);
   const antes = (i) => orden(i) * 2 + esEvento(i);
   return SENALES.map(([titulo, dimensiones]) => {
-    if (!dimensiones.length) return { titulo, texto: 'Sin fuente todavía', hay: false };
     const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort((a, b) => antes(b) - antes(a) || primeroSenal(a, b) || b.datosHasta.localeCompare(a.datosHasta));
     if (!i) return { titulo, texto: 'Sin dato: se registra a mano', hay: false };
     return { titulo, texto: dichoSenal(i), hay: true, quien: i.institucion, hora: i.datosHasta, boletin: deBoletin(i) };

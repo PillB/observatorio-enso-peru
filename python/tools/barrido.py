@@ -104,7 +104,7 @@ class Pagina:
 
 
 def _externo(it: dict, base: str) -> bool:
-    return bool(re.match(r"^(https?:|mailto:)", it["href"])) and not it["href"].startswith(base)
+    return bool(re.match(r"^(https?:|mailto:|tel:)", it["href"])) and not it["href"].startswith(base)
 
 
 def _se_salta(it: dict) -> bool:

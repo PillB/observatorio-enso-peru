@@ -1,0 +1,867 @@
+{
+ "estaciones": [
+  "El Tigre",
+  "Puente Sánchez Cerro",
+  "Racarumi",
+  "Yonán",
+  "Salinar",
+  "Condorcerro",
+  "Santo Domingo",
+  "Obrajillo",
+  "Chosica",
+  "Socsi",
+  "Letrayoc",
+  "Písac"
+ ],
+ "registrados": 121,
+ "sinCrecida": 46,
+ "elegida": 0.9,
+ "rojo": {
+  "hallados": 34,
+  "avisos": 197,
+  "conRegistro": 35,
+  "pagan": 0.178
+ },
+ "partes": [
+  {
+   "parte": 0.95,
+   "hallados": 39,
+   "avisos": 241,
+   "conRegistro": 40,
+   "paganLosDeMas": 0.114,
+   "menosLoDelRojo": [
+    -0.194,
+    0.037
+   ]
+  },
+  {
+   "parte": 0.9,
+   "hallados": 48,
+   "avisos": 288,
+   "conRegistro": 49,
+   "paganLosDeMas": 0.154,
+   "menosLoDelRojo": [
+    -0.122,
+    0.041
+   ]
+  },
+  {
+   "parte": 0.85,
+   "hallados": 49,
+   "avisos": 334,
+   "conRegistro": 50,
+   "paganLosDeMas": 0.109,
+   "menosLoDelRojo": [
+    -0.178,
+    0.001
+   ]
+  },
+  {
+   "parte": 0.8,
+   "hallados": 51,
+   "avisos": 391,
+   "conRegistro": 52,
+   "paganLosDeMas": 0.088,
+   "menosLoDelRojo": [
+    -0.202,
+    -0.016
+   ]
+  }
+ ],
+ "adelante": [
+  {
+   "corte": 1995,
+   "registrados": 70,
+   "aniosEstacion": 248,
+   "elegida": {
+    "parte": 0.9,
+    "paganLosDeMas": 0.136,
+    "paganLosDelRojo": 0.143
+   },
+   "formas": {
+    "parte 1": {
+     "hallados": 14,
+     "avisos": 105,
+     "conRegistro": 15
+    },
+    "parte 0.95": {
+     "hallados": 18,
+     "avisos": 135,
+     "conRegistro": 19
+    },
+    "parte 0.9": {
+     "hallados": 23,
+     "avisos": 171,
+     "conRegistro": 24
+    },
+    "parte 0.85": {
+     "hallados": 23,
+     "avisos": 204,
+     "conRegistro": 24
+    },
+    "parte 0.8": {
+     "hallados": 25,
+     "avisos": 245,
+     "conRegistro": 26
+    },
+    "parte 0.7": {
+     "hallados": 27,
+     "avisos": 347,
+     "conRegistro": 28
+    },
+    "parte 0.6": {
+     "hallados": 31,
+     "avisos": 500,
+     "conRegistro": 32
+    },
+    "parte 0.5": {
+     "hallados": 34,
+     "avisos": 686,
+     "conRegistro": 35
+    },
+    "propios 0": {
+     "hallados": 29,
+     "avisos": 391,
+     "conRegistro": 30
+    },
+    "propios 0.1": {
+     "hallados": 23,
+     "avisos": 224,
+     "conRegistro": 24
+    },
+    "propios 0.2": {
+     "hallados": 19,
+     "avisos": 182,
+     "conRegistro": 20
+    },
+    "propios 0.3": {
+     "hallados": 18,
+     "avisos": 177,
+     "conRegistro": 19
+    },
+    "propios 0.5": {
+     "hallados": 18,
+     "avisos": 175,
+     "conRegistro": 19
+    },
+    "retorno 1.25": {
+     "hallados": 30,
+     "avisos": 470,
+     "conRegistro": 31
+    },
+    "retorno 1.5": {
+     "hallados": 27,
+     "avisos": 343,
+     "conRegistro": 28
+    },
+    "retorno 2": {
+     "hallados": 19,
+     "avisos": 250,
+     "conRegistro": 20
+    },
+    "retorno 3": {
+     "hallados": 19,
+     "avisos": 205,
+     "conRegistro": 20
+    },
+    "retorno 5": {
+     "hallados": 19,
+     "avisos": 180,
+     "conRegistro": 20
+    }
+   }
+  },
+  {
+   "corte": 2000,
+   "registrados": 53,
+   "aniosEstacion": 243,
+   "elegida": {
+    "parte": 0.9,
+    "paganLosDeMas": 0.145,
+    "paganLosDelRojo": 0.13
+   },
+   "formas": {
+    "parte 1": {
+     "hallados": 10,
+     "avisos": 77,
+     "conRegistro": 10
+    },
+    "parte 0.95": {
+     "hallados": 14,
+     "avisos": 106,
+     "conRegistro": 14
+    },
+    "parte 0.9": {
+     "hallados": 19,
+     "avisos": 139,
+     "conRegistro": 19
+    },
+    "parte 0.85": {
+     "hallados": 19,
+     "avisos": 171,
+     "conRegistro": 19
+    },
+    "parte 0.8": {
+     "hallados": 21,
+     "avisos": 213,
+     "conRegistro": 21
+    },
+    "parte 0.7": {
+     "hallados": 25,
+     "avisos": 327,
+     "conRegistro": 25
+    },
+    "parte 0.6": {
+     "hallados": 28,
+     "avisos": 493,
+     "conRegistro": 28
+    },
+    "parte 0.5": {
+     "hallados": 31,
+     "avisos": 688,
+     "conRegistro": 31
+    },
+    "propios 0": {
+     "hallados": 26,
+     "avisos": 437,
+     "conRegistro": 26
+    },
+    "propios 0.1": {
+     "hallados": 18,
+     "avisos": 350,
+     "conRegistro": 18
+    },
+    "propios 0.2": {
+     "hallados": 17,
+     "avisos": 232,
+     "conRegistro": 17
+    },
+    "propios 0.3": {
+     "hallados": 17,
+     "avisos": 205,
+     "conRegistro": 17
+    },
+    "propios 0.5": {
+     "hallados": 14,
+     "avisos": 120,
+     "conRegistro": 14
+    },
+    "retorno 1.25": {
+     "hallados": 26,
+     "avisos": 399,
+     "conRegistro": 26
+    },
+    "retorno 1.5": {
+     "hallados": 24,
+     "avisos": 292,
+     "conRegistro": 24
+    },
+    "retorno 2": {
+     "hallados": 17,
+     "avisos": 204,
+     "conRegistro": 17
+    },
+    "retorno 3": {
+     "hallados": 17,
+     "avisos": 164,
+     "conRegistro": 17
+    },
+    "retorno 5": {
+     "hallados": 17,
+     "avisos": 152,
+     "conRegistro": 17
+    }
+   }
+  },
+  {
+   "corte": 2005,
+   "registrados": 37,
+   "aniosEstacion": 197,
+   "elegida": {
+    "parte": 0.9,
+    "paganLosDeMas": 0.125,
+    "paganLosDelRojo": 0.117
+   },
+   "formas": {
+    "parte 1": {
+     "hallados": 7,
+     "avisos": 60,
+     "conRegistro": 7
+    },
+    "parte 0.95": {
+     "hallados": 10,
+     "avisos": 83,
+     "conRegistro": 10
+    },
+    "parte 0.9": {
+     "hallados": 13,
+     "avisos": 108,
+     "conRegistro": 13
+    },
+    "parte 0.85": {
+     "hallados": 13,
+     "avisos": 134,
+     "conRegistro": 13
+    },
+    "parte 0.8": {
+     "hallados": 15,
+     "avisos": 169,
+     "conRegistro": 15
+    },
+    "parte 0.7": {
+     "hallados": 19,
+     "avisos": 266,
+     "conRegistro": 19
+    },
+    "parte 0.6": {
+     "hallados": 22,
+     "avisos": 400,
+     "conRegistro": 22
+    },
+    "parte 0.5": {
+     "hallados": 24,
+     "avisos": 563,
+     "conRegistro": 24
+    },
+    "propios 0": {
+     "hallados": 19,
+     "avisos": 399,
+     "conRegistro": 19
+    },
+    "propios 0.1": {
+     "hallados": 17,
+     "avisos": 322,
+     "conRegistro": 17
+    },
+    "propios 0.2": {
+     "hallados": 12,
+     "avisos": 165,
+     "conRegistro": 12
+    },
+    "propios 0.3": {
+     "hallados": 10,
+     "avisos": 99,
+     "conRegistro": 10
+    },
+    "propios 0.5": {
+     "hallados": 8,
+     "avisos": 85,
+     "conRegistro": 8
+    },
+    "retorno 1.25": {
+     "hallados": 20,
+     "avisos": 361,
+     "conRegistro": 20
+    },
+    "retorno 1.5": {
+     "hallados": 19,
+     "avisos": 260,
+     "conRegistro": 19
+    },
+    "retorno 2": {
+     "hallados": 14,
+     "avisos": 185,
+     "conRegistro": 14
+    },
+    "retorno 3": {
+     "hallados": 9,
+     "avisos": 109,
+     "conRegistro": 9
+    },
+    "retorno 5": {
+     "hallados": 9,
+     "avisos": 101,
+     "conRegistro": 9
+    }
+   }
+  },
+  {
+   "corte": 2010,
+   "registrados": 31,
+   "aniosEstacion": 149,
+   "elegida": {
+    "parte": 0.9,
+    "paganLosDeMas": 0.118,
+    "paganLosDelRojo": 0.125
+   },
+   "formas": {
+    "parte 1": {
+     "hallados": 6,
+     "avisos": 48,
+     "conRegistro": 6
+    },
+    "parte 0.95": {
+     "hallados": 8,
+     "avisos": 65,
+     "conRegistro": 8
+    },
+    "parte 0.9": {
+     "hallados": 10,
+     "avisos": 82,
+     "conRegistro": 10
+    },
+    "parte 0.85": {
+     "hallados": 10,
+     "avisos": 99,
+     "conRegistro": 10
+    },
+    "parte 0.8": {
+     "hallados": 12,
+     "avisos": 123,
+     "conRegistro": 12
+    },
+    "parte 0.7": {
+     "hallados": 16,
+     "avisos": 193,
+     "conRegistro": 16
+    },
+    "parte 0.6": {
+     "hallados": 18,
+     "avisos": 290,
+     "conRegistro": 18
+    },
+    "parte 0.5": {
+     "hallados": 20,
+     "avisos": 420,
+     "conRegistro": 20
+    },
+    "propios 0": {
+     "hallados": 15,
+     "avisos": 293,
+     "conRegistro": 15
+    },
+    "propios 0.1": {
+     "hallados": 14,
+     "avisos": 238,
+     "conRegistro": 14
+    },
+    "propios 0.2": {
+     "hallados": 12,
+     "avisos": 122,
+     "conRegistro": 12
+    },
+    "propios 0.3": {
+     "hallados": 8,
+     "avisos": 71,
+     "conRegistro": 8
+    },
+    "propios 0.5": {
+     "hallados": 7,
+     "avisos": 65,
+     "conRegistro": 7
+    },
+    "retorno 1.25": {
+     "hallados": 17,
+     "avisos": 292,
+     "conRegistro": 17
+    },
+    "retorno 1.5": {
+     "hallados": 15,
+     "avisos": 204,
+     "conRegistro": 15
+    },
+    "retorno 2": {
+     "hallados": 11,
+     "avisos": 132,
+     "conRegistro": 11
+    },
+    "retorno 3": {
+     "hallados": 9,
+     "avisos": 98,
+     "conRegistro": 9
+    },
+    "retorno 5": {
+     "hallados": 7,
+     "avisos": 77,
+     "conRegistro": 7
+    }
+   }
+  }
+ ],
+ "porEstacion": [
+  {
+   "nombre": "El Tigre",
+   "aniosConDato": 42.8,
+   "registrados": 34,
+   "propuesta": 858.59,
+   "conElRojo": {
+    "hallados": 13,
+    "avisos": 35,
+    "conRegistro": 13
+   },
+   "conLaPropuesta": {
+    "hallados": 17,
+    "avisos": 57,
+    "conRegistro": 17
+   }
+  },
+  {
+   "nombre": "Puente Sánchez Cerro",
+   "aniosConDato": 13.4,
+   "registrados": 11,
+   "propuesta": 1710.0,
+   "conElRojo": {
+    "hallados": 4,
+    "avisos": 5,
+    "conRegistro": 4
+   },
+   "conLaPropuesta": {
+    "hallados": 5,
+    "avisos": 8,
+    "conRegistro": 5
+   }
+  },
+  {
+   "nombre": "Racarumi",
+   "aniosConDato": 42.5,
+   "registrados": 6,
+   "propuesta": 450.0,
+   "conElRojo": {
+    "hallados": 0,
+    "avisos": 0,
+    "conRegistro": 0
+   },
+   "conLaPropuesta": {
+    "hallados": 0,
+    "avisos": 0,
+    "conRegistro": 0
+   }
+  },
+  {
+   "nombre": "Cirato",
+   "aniosConDato": 17.0,
+   "registrados": 1,
+   "propuesta": 254.74,
+   "conElRojo": {
+    "hallados": 0,
+    "avisos": 0,
+    "conRegistro": 0
+   },
+   "conLaPropuesta": {
+    "hallados": 0,
+    "avisos": 0,
+    "conRegistro": 0
+   }
+  },
+  {
+   "nombre": "Yonán",
+   "aniosConDato": 40.2,
+   "registrados": 6,
+   "propuesta": 270.0,
+   "conElRojo": {
+    "hallados": 2,
+    "avisos": 21,
+    "conRegistro": 2
+   },
+   "conLaPropuesta": {
+    "hallados": 2,
+    "avisos": 25,
+    "conRegistro": 2
+   }
+  },
+  {
+   "nombre": "Salinar",
+   "aniosConDato": 39.8,
+   "registrados": 9,
+   "propuesta": 306.0,
+   "conElRojo": {
+    "hallados": 2,
+    "avisos": 12,
+    "conRegistro": 3
+   },
+   "conLaPropuesta": {
+    "hallados": 2,
+    "avisos": 18,
+    "conRegistro": 3
+   }
+  },
+  {
+   "nombre": "Condorcerro",
+   "aniosConDato": 44.2,
+   "registrados": 16,
+   "propuesta": 558.0,
+   "conElRojo": {
+    "hallados": 5,
+    "avisos": 30,
+    "conRegistro": 5
+   },
+   "conLaPropuesta": {
+    "hallados": 7,
+    "avisos": 42,
+    "conRegistro": 7
+   }
+  },
+  {
+   "nombre": "Sayán",
+   "aniosConDato": 38.1,
+   "registrados": 5,
+   "propuesta": 67.5,
+   "conElRojo": {
+    "hallados": 1,
+    "avisos": 59,
+    "conRegistro": 1
+   },
+   "conLaPropuesta": {
+    "hallados": 2,
+    "avisos": 72,
+    "conRegistro": 2
+   }
+  },
+  {
+   "nombre": "Santo Domingo",
+   "aniosConDato": 28.5,
+   "registrados": 4,
+   "propuesta": 126.0,
+   "conElRojo": {
+    "hallados": 1,
+    "avisos": 2,
+    "conRegistro": 1
+   },
+   "conLaPropuesta": {
+    "hallados": 1,
+    "avisos": 5,
+    "conRegistro": 1
+   }
+  },
+  {
+   "nombre": "Obrajillo",
+   "aniosConDato": 30.9,
+   "registrados": 12,
+   "propuesta": 24.7,
+   "conElRojo": {
+    "hallados": 4,
+    "avisos": 12,
+    "conRegistro": 4
+   },
+   "conLaPropuesta": {
+    "hallados": 7,
+    "avisos": 27,
+    "conRegistro": 7
+   }
+  },
+  {
+   "nombre": "Chosica",
+   "aniosConDato": 24.7,
+   "registrados": 8,
+   "propuesta": 108.0,
+   "conElRojo": {
+    "hallados": 1,
+    "avisos": 5,
+    "conRegistro": 1
+   },
+   "conLaPropuesta": {
+    "hallados": 3,
+    "avisos": 9,
+    "conRegistro": 3
+   }
+  },
+  {
+   "nombre": "La Capilla",
+   "aniosConDato": 33.9,
+   "registrados": 5,
+   "propuesta": 85.5,
+   "conElRojo": {
+    "hallados": 1,
+    "avisos": 23,
+    "conRegistro": 1
+   },
+   "conLaPropuesta": {
+    "hallados": 1,
+    "avisos": 65,
+    "conRegistro": 1
+   }
+  },
+  {
+   "nombre": "Socsi",
+   "aniosConDato": 33.8,
+   "registrados": 5,
+   "propuesta": 225.0,
+   "conElRojo": {
+    "hallados": 1,
+    "avisos": 41,
+    "conRegistro": 1
+   },
+   "conLaPropuesta": {
+    "hallados": 2,
+    "avisos": 56,
+    "conRegistro": 2
+   }
+  },
+  {
+   "nombre": "Letrayoc",
+   "aniosConDato": 39.0,
+   "registrados": 5,
+   "propuesta": 225.0,
+   "conElRojo": {
+    "hallados": 1,
+    "avisos": 32,
+    "conRegistro": 1
+   },
+   "conLaPropuesta": {
+    "hallados": 1,
+    "avisos": 39,
+    "conRegistro": 1
+   }
+  },
+  {
+   "nombre": "Ocoña",
+   "aniosConDato": 17.5,
+   "registrados": 3,
+   "propuesta": 542.83,
+   "conElRojo": {
+    "hallados": 0,
+    "avisos": 0,
+    "conRegistro": 0
+   },
+   "conLaPropuesta": {
+    "hallados": 1,
+    "avisos": 12,
+    "conRegistro": 1
+   }
+  },
+  {
+   "nombre": "Huatiapa",
+   "aniosConDato": 21.8,
+   "registrados": 5,
+   "propuesta": 360.0,
+   "conElRojo": {
+    "hallados": 0,
+    "avisos": 29,
+    "conRegistro": 0
+   },
+   "conLaPropuesta": {
+    "hallados": 0,
+    "avisos": 37,
+    "conRegistro": 0
+   }
+  },
+  {
+   "nombre": "Puente Breña",
+   "aniosConDato": 27.8,
+   "registrados": 10,
+   "propuesta": 585.0,
+   "conElRojo": {
+    "hallados": 0,
+    "avisos": 5,
+    "conRegistro": 0
+   },
+   "conLaPropuesta": {
+    "hallados": 0,
+    "avisos": 8,
+    "conRegistro": 0
+   }
+  },
+  {
+   "nombre": "Písac",
+   "aniosConDato": 28.9,
+   "registrados": 5,
+   "propuesta": 360.0,
+   "conElRojo": {
+    "hallados": 0,
+    "avisos": 2,
+    "conRegistro": 0
+   },
+   "conLaPropuesta": {
+    "hallados": 1,
+    "avisos": 8,
+    "conRegistro": 1
+   }
+  },
+  {
+   "nombre": "Intihuatana Km 105",
+   "aniosConDato": 12.3,
+   "registrados": 2,
+   "propuesta": 722.48,
+   "conElRojo": {
+    "hallados": 0,
+    "avisos": 0,
+    "conRegistro": 0
+   },
+   "conLaPropuesta": {
+    "hallados": 0,
+    "avisos": 0,
+    "conRegistro": 0
+   }
+  },
+  {
+   "nombre": "Puente Ramis",
+   "aniosConDato": 33.7,
+   "registrados": 0,
+   "propuesta": 418.5,
+   "conElRojo": {
+    "hallados": 0,
+    "avisos": 10,
+    "conRegistro": 0
+   },
+   "conLaPropuesta": {
+    "hallados": 0,
+    "avisos": 19,
+    "conRegistro": 0
+   }
+  },
+  {
+   "nombre": "Puente Huancané",
+   "aniosConDato": 34.1,
+   "registrados": 2,
+   "propuesta": 130.5,
+   "conElRojo": {
+    "hallados": 1,
+    "avisos": 28,
+    "conRegistro": 1
+   },
+   "conLaPropuesta": {
+    "hallados": 2,
+    "avisos": 31,
+    "conRegistro": 2
+   }
+  },
+  {
+   "nombre": "Puente Unocolla",
+   "aniosConDato": 32.0,
+   "registrados": 0,
+   "propuesta": 360.0,
+   "conElRojo": {
+    "hallados": 0,
+    "avisos": 8,
+    "conRegistro": 0
+   },
+   "conLaPropuesta": {
+    "hallados": 0,
+    "avisos": 11,
+    "conRegistro": 0
+   }
+  },
+  {
+   "nombre": "Puente Ilave",
+   "aniosConDato": 26.9,
+   "registrados": 1,
+   "propuesta": 558.0,
+   "conElRojo": {
+    "hallados": 1,
+    "avisos": 5,
+    "conRegistro": 1
+   },
+   "conLaPropuesta": {
+    "hallados": 1,
+    "avisos": 6,
+    "conRegistro": 1
+   }
+  },
+  {
+   "nombre": "Puente Tocache",
+   "aniosConDato": 28.7,
+   "registrados": 0,
+   "propuesta": 2933.1,
+   "conElRojo": {
+    "hallados": 0,
+    "avisos": 13,
+    "conRegistro": 0
+   },
+   "conLaPropuesta": {
+    "hallados": 0,
+    "avisos": 27,
+    "conRegistro": 0
+   }
+  }
+ ]
+}

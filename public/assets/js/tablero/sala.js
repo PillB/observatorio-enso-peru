@@ -16,10 +16,10 @@ export const RECUERDO = 'tablero-sala';
 // --- Qué entra -----------------------------------------------------------------------------------------------------
 
 /** Cuántas líneas de cada lista entran a 1920 × 1080 con ninguna letra menor de 24 px. Los cinco temas entran siempre. */
-export const ENTRAN = { lugares: 5, lluvia: 3, zonas: 2, medidas: 2 };
+export const ENTRAN = { lugares: 5, medidas: 2 };
 
 /** Lo que se dibuja en la sala, a partir de lo que se dibuja siempre. Las listas van enteras: quien las dibuja corta, y así dice de cuántas. */
-export const paraSala = (v) => ({ ...v, caben: { lugares: ENTRAN.lugares, tabla: ENTRAN.lluvia, zonas: ENTRAN.zonas, medidas: ENTRAN.medidas } });
+export const paraSala = (v) => ({ ...v, caben: ENTRAN });
 
 // --- El modo -------------------------------------------------------------------------------------------------------
 

@@ -145,12 +145,21 @@ export const ultimoRango = (f) => Math.max(rangoDe(f), ...quedaron(f.lista).map(
 
 export const estabaEn = ({ rango, donde }) => `estaba en ${PALABRA[rango].toLowerCase()} en ${donde}`;
 
+/** El aviso de lluvia trae siempre los 25 departamentos, con o sin aviso. Si llegó cortado, que los demás estén en calma no dice nada de los que no vinieron. */
+export function deptosSinLluvia(lista) {
+  const suyos = lista.filter((i) => i.familia === 'aviso-lluvia'), leidos = new Set(suyos.filter((i) => vivo(i) && i.rango !== null).map((i) => i.ambito.codigo));
+  return suyos.length ? Object.keys(DEP_NAMES).filter((codigo) => !leidos.has(codigo)).length : 0;
+}
+function deptosSinLeer(lista) {
+  const faltan = deptosSinLluvia(lista);
+  return faltan ? { nombre: `el aviso de lluvia en ${faltan === 1 ? '1 departamento' : `${faltan} departamentos`}`, institucion: lista.find((i) => i.familia === 'aviso-lluvia').institucion } : null;
+}
 /** La fila cuando alguna fuente da nivel. Un «sin peligro» con otra fuente de avisos caída no se puede afirmar. */
 function conNivel(lista) {
   const leidos = lista.filter((i) => vivo(i) && i.rango !== null).sort((a, b) => b.rango - a.rango);
   if (!leidos.length) return null;
   const rango = leidos[0].rango;
-  const caida = lista.find((i) => !vivo(i) && daNivel(i));
+  const caida = lista.find((i) => !vivo(i) && daNivel(i)) || deptosSinLeer(lista);
   if (rango === 0 && caida) return { chip: 'sin_dato', palabra: 'Incompleto', texto: `Falta: ${caida.nombre.toLowerCase()} (${caida.institucion})`, hora: leidos[0].datosHasta };
   const peores = leidos.filter((i) => i.rango === rango);
   const donde = rango === 0 ? 'Ninguna zona con aviso' : lugares(peores, lista), texto = rango === 0 ? donde : dondeRigeNivel(peores, lista);
@@ -185,7 +194,7 @@ function dengue(lista, corto) {
 
 /** El departamento donde el dengue sube más rápido. Con menos de cien casos en la semana, dos más ya son un porcentaje
  * enorme: no cuentan. */
-const CASOS_MINIMOS = 100;
+export const CASOS_MINIMOS = 100;
 function dondeSube(lista) {
   const casos = new Map(lista.filter((i) => i.familia === 'dengue-se').map((i) => [i.ambito.codigo, i.valor]));
   const [mayor] = lista.filter((i) => i.familia === 'dengue-cambio' && i.ambito.nivel === 'departamento' && vivo(i) && i.valor > 0 && casos.get(i.ambito.codigo) >= CASOS_MINIMOS)
@@ -600,13 +609,17 @@ const sinRespuesta = (externo, ahora) => {
   return (f) => f.lista.some((i) => caidas.has(i.fuente) && (daNivel(i) || DAN_ROJO.has(i.fuente)));
 };
 
+/** Los temas que solo pinta un aviso oficial: sin su dato no se sabe si hay un rojo, aunque la fuente diga que respondió o no haya dejado ni una fila. */
+const DE_AVISO = { lluvia: 'senamhi-avisos', quebradas: 'senamhi-quebradas', rios: 'senamhi-rios' };
+const sinAviso = ({ fuentes }) => (f) => f.chip === 'sin_dato' && fuentes.some((x) => x.id === DE_AVISO[f.id]);
+
 /** Qué dice la cinta cuando no lleva ningún rojo. «Sin rojos» solo se afirma si se leyó todo lo que puede darlo. ``falta`` son los
  * temas en los que puede haber uno que no llegó: se dicen también cuando la cinta lleva los de otros temas. */
 const TEMAS = ['tema', 'temas'];
 export function sinRojos(filas, externo, ahora) {
   if (!externo) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'No llegaron los indicadores de las instituciones.' };
   if (!externo.indicadores.length) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'El documento de las instituciones llegó vacío.' };
-  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), caidos = filas.filter(sinRespuesta(externo, ahora)).map((f) => f.titulo);
+  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), respuesta = sinRespuesta(externo, ahora), muda = sinAviso(externo), caidos = filas.filter((f) => respuesta(f) || muda(f)).map((f) => f.titulo);
   const falta = [...new Set([...callados, ...caidos])];
   if (callados.length) return { falta, rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados, NOMBRADOS, TEMAS)}: su hora va en cada fila.` };
   if (caidos.length) return { falta, rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos, NOMBRADOS, TEMAS)}: no respondió o está atrasada una fuente que puede darlos.` };
@@ -711,7 +724,19 @@ function equipo(interno) {
   };
 }
 
-function entorno(interno, ahora) {
+const PRIMERO = ['Piura', 'La Libertad']; // donde más pesa: lo pidió el dueño del Tablero (T346)
+/** Las carreteras hacia las agencias: vías nacionales cerradas en cada departamento donde hay una. Es de departamento: no dice que a
+ * esa agencia no se llegue. */
+function carreteras(tabla) {
+  const deptos = new Map(tabla.filter((x) => x.clase === 'agencia' && x.departamento).map((x) => [x.departamento, x.cierres]));
+  if (!deptos.size) return '';
+  if ([...deptos.values()].includes(null)) return 'Vías nacionales cerradas: sin dato';
+  const lugar = ([d]) => (PRIMERO.includes(d) ? PRIMERO.indexOf(d) : PRIMERO.length), orden = [...deptos].sort((a, b) => lugar(a) - lugar(b) || b[1] - a[1] || a[0].localeCompare(b[0], 'es'));
+  const van = orden.filter(([d, k]) => k > 0 || PRIMERO.includes(d)), resto = orden.length - van.length;
+  return `Vías nacionales cerradas (MTC): ${[...van.slice(0, 4).map(([d, k]) => `${d} ${k}`), van.length > 4 && `${van.length - 4} más`, resto && !van.length && 'ninguna donde hay agencias'].filter(Boolean).join(', ')}`;
+}
+
+function entorno(interno, ahora, tabla) {
   const max = interno.configuracion.maxHoras.entorno;
   const l = interno.registros.filter((r) => r.tipo === 'entorno' && horasDesde(r.corte, ahora) <= max);
   const con = (a) => l.filter((r) => r.acceso === a).length;
@@ -720,7 +745,7 @@ function entorno(interno, ahora) {
   return {
     id: 'entorno', nada: !revisadas, titulo: 'Entorno', grande: parcial && islas ? `al menos ${cuantas}` : cuantas,
     texto: parcial && !islas ? `sin poder abrir por el acceso, en ${revisadas === 1 ? 'la única sede revisada' : `las ${fmtNumber(revisadas)} sedes revisadas`}` : `no se ${islas === 1 ? 'puede' : 'pueden'} abrir por inaccesibilidad de la zona`,
-    extra: `${n(con('parcial'), 'acceso parcial', 'accesos parciales')}; ${fmtNumber(sedes - revisadas)} de ${fmtNumber(sedes)} sin revisar`,
+    extra: `${n(con('parcial'), 'acceso parcial', 'accesos parciales')}; ${fmtNumber(sedes - revisadas)} de ${fmtNumber(sedes)} sin revisar`, vias: carreteras(tabla),
   };
 }
 

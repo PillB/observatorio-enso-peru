@@ -28,9 +28,10 @@ CORTE_PY = re.compile(r"[\w\])}\"']+\[\s*0?\s*:(?!\s*-)\s*([^\[\]:]+(?:\[[^\[\]]
 
 #: archivo -> {corte: lo que dice cuántos faltan, tal como está escrito en ese archivo}
 SE_CUENTAN = {
-    "alertmap.js": {"rows.slice(0, 6)": "y ${rows.length - 6} provincias más", "items.slice(0, 3)": "y ${items.length - 3} más",
+    "alertmap.js": {"items.slice(0, 3)": "y ${items.length - 3} más", "items.slice(0, 2)": "y ${items.length - 2} más",
+                    "rest.slice(0, 4)": "y ${rest.length - 4} avisos más",
                     "a).slice(0, 2)": "+${a.deps.length - 2}",
-                    "rows.slice(0, 14)": "y ${rows.length - shown.length} avisos más", "rows.slice(0, 12)": "y ${rows.length - 12} ${unit} más."},
+                    "rows.slice(0, TL_MAX)": "Se muestran <strong>${shown.length} de ${rows.length}</strong> avisos", "rows.slice(0, 12)": "y ${rows.length - 12} ${unit} más."},
     "app.js": {"outlets.slice(0, 3)": " y ${c.outlets.length - 3} más"},
     "avisos-hoy.js": {"de.slice(0, 3)": "'otros peligros'", "de.slice(0, 4)": "[...partes, 'otros peligros']"},
     "boletin.js": {"0).slice(0, TOP)": "Y ${rated.length - TOP} departamentos más con avisos",
@@ -39,6 +40,7 @@ SE_CUENTAN = {
     "historico.js": {"sorted.slice(0, shown)": "(quedan ${n0(sorted.length - shown)})", "ana.slice(0, 15)": "Y ${n0(ana.length - 15)} más",
                      "zc.slice(0, 15)": "Y ${n0(zc.length - 15)} más", "reports.slice(0, 12)": "Y ${n0(reports.length - 12)} más"},
     "lib/lugares.js": {"orden.slice(0, tope)": "Aquí van ${vistos} de ${n}"},
+    "lib/respuestas-avisos.js": {"suyos.slice(0, CABEN)": ": ${suyos.length}. Los de nivel más alto"},
     "tablero/publico/dengue-vistas.js": {"todas.slice(0, PRIMERAS)": "quedan = todas.length - salen.length"},
     "tablero/publico/tormentas.js": {"filas.slice(0, 3)": "Y ${filas.length - 3} más en la lista.",
                                      "todos.slice(0, EN_LISTA)": "Llegan a 10 % o más ${todos.length} de ${total}."},
@@ -49,7 +51,7 @@ SE_CUENTAN = {
 }
 #: archivo -> {corte: por qué no esconde nada}
 NO_SON_LISTA = {
-    "alertmap.js": {"s.slice(0, max - 1)": "texto con «…»"},
+    "alertmap.js": {"s.slice(0, max - 1)": "texto con «…»", "district?.slice(0, 2)": "código UBIGEO"},
     "avisos-hoy.js": {"PHONES.slice(0, 2)": "Defensa Civil y Bomberos, en una frase; los cuatro teléfonos están en el Asistente"},
     "historico-detalle.js": {"1]).slice(0, n)": "topEntries: quien la llama elige n y titula «los más»",
                              "d)).slice(0, 6)": "bajo «Los que más daños reportan»; todos están en la tabla de registros",
@@ -62,6 +64,11 @@ NO_SON_LISTA = {
                      ").slice(0, TBL.shown)": "las filas que ya se ven en la tabla"},
     "lib/limites.js": {"out.slice(0, n)": "los distritos más cercanos que se piden"},
     "lib/lugares.js": {"code.slice(0, n)": "código UBIGEO", ").slice(0, 60)": "lo que escribió la persona, repetido en una frase"},
+    "lib/respuestas.js": {"o).slice(0, 12)": "las primeras palabras de una oración, para no repetirla",
+                          "months.slice(0, 4) ×2": "los meses que siguen cuando no se pidió ninguno; enlaza «La tabla completa»",
+                          "peak).slice(0, 3)": "los tres primeros de «Los El Niño costeros más intensos»"},
+    "lib/texto.js": {"a.slice(0, i) ×2": "el comienzo de una palabra"},
+    "lib/urgencias.js": {"t.slice(0, 2)": "las dos primeras palabras de la pregunta"},
     "lib/lista.js": {"lista.slice(0, tope)": "es ``corta``: devuelve cuántos faltan"},
     "lib/zones.js": {"c.slice(0, digits)": "código UBIGEO"},
     "tablero/tormentas/lugares.js": {"'').slice(0, 80)": "el largo de un nombre escrito por la persona"},

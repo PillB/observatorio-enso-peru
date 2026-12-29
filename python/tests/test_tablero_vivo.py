@@ -75,14 +75,14 @@ def test_sin_sesion_ni_datos_nuevos_lo_de_ayer_no_pasa_por_lo_de_hoy(abre):  # n
         f["maxAtrasoHoras"] = 3
     page, api = abre(docs)
     tema = page.locator(".tb-tema", has=page.locator("[data-tema='inundacion']"))
-    chip, lluvia = tema.locator(".tb-tema-cab .tb-chip"), tema.locator(".tb-kpi[data-explica^='lluvia']")
+    chip, lluvia = tema.locator(".tb-tema-cab button[data-explica]"), tema.locator(".tb-kpi[data-explica^='lluvia']")
     expect(chip).to_contain_text("Rojo")
     assert lluvia.locator("b").inner_text() == "2" and lluvia.locator(".tb-hora").inner_text() == "07:00"
     api.sesion = False
     page.clock.run_for(61_000)
     expect(page.locator(".tb-avisos")).to_contain_text("venció")
     page.clock.fast_forward("18:02:00")  # el servidor de mentira da siempre la misma hora: el equipo queda un minuto adelantado
-    expect(chip).to_have_text("Atrasado")
+    expect(chip).to_contain_text("Atrasado")
     expect(tema.locator(".tb-r3, .tb-r2")).to_have_count(0)  # tampoco queda el naranja de ayer en lo que se agrega debajo
     expect(lluvia.locator("b")).to_have_text("s/d")
     expect(lluvia.locator(".tb-hora")).to_have_text("ayer 07:00")
@@ -156,17 +156,17 @@ def test_quien_solo_carga_recibe_un_enlace_a_la_consola(abre, sitio):  # noqa: F
 def test_en_el_telefono_cada_casilla_de_lluvia_dice_su_dia(abre, ancho):  # noqa: F811
     page, _ = abre(_lleno(), "#/viene", ancho=ancho, alto=844)
     dias = ["hoy", "mar 5", "mié 6", "jue 7", "vie 8", "sáb 9", "dom 10", "lun 11"]
-    for caja in ("[data-pantalla='2']", "#detalle"):
-        fila = page.locator(f"{caja} .tb-lluvia tbody tr").first
-        assert fila.locator(".tb-dia:visible").all_inner_texts() == dias
-        assert fila.locator(".tb-prob").evaluate_all("l => l.filter((e) => e.scrollWidth > e.clientWidth).length") == 0
-        assert page.evaluate("document.documentElement.scrollWidth") <= ancho
-        if caja != "#detalle":
-            page.get_by_role("button", name="Ver las 8 zonas").first.click()
+    assert page.evaluate("document.documentElement.scrollWidth") <= ancho
+    page.locator("[data-tabla]").click()
+    fila = page.locator("#detalle .tb-lluvia tbody tr").first
+    assert fila.locator(".tb-dia:visible").all_inner_texts() == dias
+    assert fila.locator(".tb-prob").evaluate_all("l => l.filter((e) => e.scrollWidth > e.clientWidth).length") == 0
+    assert page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
 def test_en_el_escritorio_el_dia_va_solo_en_la_cabecera(abre):  # noqa: F811
     page, _ = abre(_lleno(), "#/viene")
+    page.locator("[data-tabla]").click()
     assert page.locator(".tb-dia:visible").count() == 0
     assert "mar 5" in page.locator(".tb-lluvia thead").inner_text()
 
@@ -282,8 +282,11 @@ def test_en_la_sala_todo_se_lee_de_lejos_y_entra(abre, request, letra, ruta):  #
     assert page.evaluate(CHICAS) == []
     page.evaluate("document.querySelectorAll('.tb-nav, .tb-botones').forEach((e) => { e.hidden = true; })")  # flotan sobre la pantalla
     if ruta:
-        expect(page.get_by_text("Arriba, de pasar de 20 mm; abajo, de 50 mm.")).to_be_visible()  # si no, «62 %» y «18 %» no dicen de qué son
+        con_dato = page.locator("[data-seccion='previstos'] .tb-kpi:has(.tb-num:not(.tb-num-sd))")
+        assert con_dato.count() > 0 and all(re.search(r"Proy\. (ECMWF|SENAMHI|propia)", t) for t in con_dato.all_inner_texts())  # quién lo proyecta y para cuándo
+        expect(page.get_by_text("% de probabilidad de más de 20 mm en un día")).to_be_visible()  # si no, «62» en el mapa no dice de qué es
     else:
+        assert page.locator("[data-seccion='afuera'] .tb-tema:has([data-tema='sanitario']) .tb-kpi:visible").count() == 4  # de lejos también se lee si alcanza la atención
         assert page.locator(".tb-bloque .tb-vencido:visible").count() == page.locator(".tb-bloque .tb-vencido").count() > 0
     assert page.evaluate(DESBORDES) == []
 
@@ -294,8 +297,7 @@ def test_lo_que_viene_entra_en_la_sala_con_los_textos_mas_largos(abre, request, 
     page, _ = abre(_textos_reales(), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     _en_sala(page)
     page.evaluate("document.querySelectorAll('.tb-nav, .tb-botones').forEach((e) => { e.hidden = true; })")
-    assert "hay una más nueva que no llegó" in page.locator("[aria-labelledby='t-lluvia'] .tb-pie").inner_text()
-    assert "km de vía" in page.locator(".tb-zonas").inner_text() and "deslizamientos en rojo" in page.locator(".tb-zonas").inner_text()
+    assert "km de vía" in page.locator("[data-seccion='previstos']").inner_text() and "deslizamientos en naranja o rojo" in page.locator("[data-seccion='previstos']").inner_text()
     assert page.evaluate(DESBORDES) == []
 
 
@@ -312,7 +314,7 @@ def test_la_sala_recordada_no_saca_a_nadie_de_lo_publico(abre, sitio):  # noqa: 
 def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F811
     page, _ = abre(_lleno(), ancho=1920, alto=1080)
     _en_sala(page)
-    temas = page.locator(".tb-tema").all_inner_texts()
+    temas = page.locator("[data-seccion='afuera'] .tb-tema").all_inner_texts()
     assert len(temas) == 5
     botones = page.locator(".tb-botones")
     page.clock.run_for(5_000)
@@ -321,11 +323,11 @@ def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F81
     page.mouse.move(320, 300)
     expect(botones).to_have_css("opacity", "1")
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
-    assert page.locator(".tb-tema").count() == 5, "la hoja impresa lleva los cinco temas"
+    assert page.locator("[data-seccion='afuera'] .tb-tema").count() == 5, "la hoja impresa lleva los cinco temas"
     page.evaluate("dispatchEvent(new Event('afterprint'))")
-    assert page.locator(".tb-tema").all_inner_texts() == temas
+    assert page.locator("[data-seccion='afuera'] .tb-tema").all_inner_texts() == temas
     page.reload()
-    page.locator(".tb-tema").first.wait_for()
+    page.locator("[data-seccion='afuera'] .tb-tema").first.wait_for()
     expect(page.locator("html")).to_have_class(re.compile("tb-sala"))  # tras un corte de luz el televisor sigue en la sala
     page.get_by_role("button", name="Pausar").click()
     expect(page.locator(".tb-avisos")).to_contain_text("En pausa desde las 07:10")

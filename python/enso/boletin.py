@@ -41,6 +41,7 @@ from functools import lru_cache
 from itertools import filterfalse
 from typing import Any, Callable, Iterable, Optional
 
+from .enlaces import INSTITUTION, is_data, of_item, own_page_first
 from .hazardparse import DHN_NORMAL
 from .plazos import days_over, drawn_rank, end_moment, level_run, level_span, moment as _dt, transitions, windows, zone_days
 from .pronosticos import DAILY, Step, just_ended, missing, series, step, today, waited
@@ -155,6 +156,16 @@ def safe_url(u: Any) -> Optional[str]:
     """Solo enlaces http(s): un «javascript:» o «data:» de una fuente no llega al sitio, al correo ni al CSV."""
     s = str(u or "").strip()
     return s if re.match(r"^https?://[^\s<>\"']+$", s, re.I) else None
+
+
+def event_links(it: dict) -> dict:
+    """Las direcciones de un aviso (``enlaces``): su documento o su página, y la respuesta de datos si no tiene una propia."""
+    doc = safe_url(it.get("document"))
+    if doc:
+        return {"url": doc}
+    got = of_item(it)
+    page, data = safe_url(got.get("url")), safe_url(got.get("dataUrl"))
+    return {"url": page, "urlOf": INSTITUTION, "dataUrl": data} if data else {"url": page}
 
 
 def month(ym: Optional[str]) -> str:
@@ -839,7 +850,7 @@ def _report(it: dict, deps: list[str], now: datetime) -> dict:
     at = _happened(it)
     return {"id": it.get("id"), "title": short(it.get("title") or "", 110), "date": iso(it.get("date")),
             "occurred": iso(at.isoformat()) if at else None, "fact": _fact(it, now),
-            "institution": it.get("institution"), "deps": deps, "url": safe_url(it.get("url"))}
+            "institution": it.get("institution"), "deps": deps, "url": safe_url(of_item(it).get("url"))}
 
 
 def damage_count(seg: dict) -> str:
@@ -883,7 +894,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             "rank": rank, "level": level_label(it) if rank == rank_of(it) else LEVELS[rank][1], "scale": sev.get("scaleLabel") or None,
             "kind": it.get("kind"), "phase": ph, "from": iso((it.get("valid") or {}).get("from")),
             "until": iso((it.get("valid") or {}).get("until")), "date": iso(it.get("date")), "deps": deps,
-            "places": _once(*fine.values()), "_placesIn": fine, "approx": approx, "url": safe_url(it.get("document")) or safe_url(it.get("url")),
+            "places": _once(*fine.values()), "_placesIn": fine, "approx": approx, **event_links(it),
             **zf, "zoned": drawn_rank(it) > 0,
         }
         old = merged.get(key)
@@ -1649,9 +1660,9 @@ def _known_change(e: dict, old: dict, now: Optional[datetime]) -> list[dict]:
     return []
 def _page(e: dict) -> Optional[str]:
     """La página de un aviso, si es para leer. Los de ríos, quebradas y lluvias de 24 horas salen del GeoServer del SENAMHI, y
-    su dirección abre un JSON, a veces vacío."""
+    su dirección abre un JSON, a veces vacío. La portada de la institución (``enlaces``) tampoco: no es la fuente del aviso."""
     url = e.get("url") or ""
-    return None if "outputformat=application/json" in url.lower() else url or None
+    return None if e.get("urlOf") == INSTITUTION or is_data(url) else url or None
 
 
 def _behind(c: dict, evs: list[dict]) -> list[dict]:
@@ -1969,6 +1980,21 @@ def unsubscribe_footer(site: str) -> str:
               12, MUTED, "8px 0 0")
 
 
+def _shown_level_events(seg: dict, events: dict) -> list[dict]:
+    """Los avisos del nivel que muestra la fila: el nombre de las instituciones no debe llevar a uno menor solo porque tiene
+    página propia."""
+    ranks = seg.get("eventRanks") or []
+    top = max(ranks, default=None)
+    return [events[k] for k, r in zip(seg["events"], ranks) if r == top and k in events]
+
+
+def _source_link(seg: dict, events: dict) -> str:
+    """Las instituciones de la fila del correo, enlazadas a un aviso del nivel que muestra."""
+    src = ", ".join(seg.get("institutionsAll") or seg["institutions"]) or "—"
+    first = own_page_first(_shown_level_events(seg, events) or [events[k] for k in seg["events"] if k in events])
+    return f'<a href="{_e(first["url"])}" style="color:{BRAND}">{_e(src)}</a>' if first else _e(src)
+
+
 def _change_html(c: dict) -> str:
     return _e(c["text"]) + _source_html(c)
 
@@ -2036,9 +2062,7 @@ def email_html(doc: dict, site: str) -> str:
         evs = [events[k] for k in s["events"] if k in events]
         risk = (f'{sc["muyAlto"]} muy alto · {sc["alto"]} alto de {sc["districts"]} distritos' if sc["districts"]
                 else "sin escenario")
-        src = ", ".join(s.get("institutionsAll") or s["institutions"]) or "—"
-        first = next((e for e in evs if e.get("url")), None)
-        src_html = (f'<a href="{_e(first["url"])}" style="color:{BRAND}">{_e(src)}</a>' if first else _e(src))
+        src_html = _source_link(s, events)
         return (f'<tr><td style="padding:10px 0;border-top:1px solid #e3e7eb">'
                 f'<div class="tx" style="font:700 15px/1.4 {FONT};color:#1f1f1f">{s["position"]}. {_e(s["name"])} &nbsp;{_chip(s["rank"])}{_later_chip(s)}</div>'
                 f'<div class="tx" style="font:14px/1.45 {FONT};color:#1f1f1f">{_e(join_es(s["hazards"], 3) or "—")}'
@@ -2519,10 +2543,10 @@ def csv_events(doc: dict) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["edicion", "clave", "institucion", "tambien_difunde", "nivel", "rango", "momento", "desde", "hasta",
-                "peligros", "departamentos", "lugares", "titulo", "enlace"])
+                "peligros", "departamentos", "lugares", "titulo", "enlace", "datos"])
     for e in doc["events"]:
         w.writerow([doc["edition"], _cell(e["key"]), _cell(e["institution"]), _cell("; ".join(e["alsoBy"])),
                     _cell(e["level"] or "Sin nivel"), e["rank"], e["phase"], e["from"] or "", e["until"] or "",
                     _cell(e["what"]), "; ".join(DEP_NAMES[d] for d in e["deps"]), _cell("; ".join(e["places"])),
-                    _cell(e["title"]), e["url"] or ""])
+                    _cell(e["title"]), e["url"] or "", e.get("dataUrl") or ""])
     return buf.getvalue()

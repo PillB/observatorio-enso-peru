@@ -442,6 +442,55 @@ def test_tras_dos_semanas_sin_corrida_la_fecha_la_da_el_satelite(tmp_path):
     assert archivo.fecha_por_archivo(_capas(verdad, 15), tmp_path, HOY + timedelta(days=16)) is None
 
 
+def _esperan(carpeta: Path, clave: str, desde: date, noches: int) -> dict:
+    """Los que deberían venir si `clave` se vio `noches` noches y en su lugar ya había datos hasta `desde`."""
+    vistas = " ".join((HOY - timedelta(days=n)).isoformat() for n in range(noches))
+    archivo.escribe_tabla(carpeta / "espera.csv", archivo.CAMPOS_ESPERA, [(clave, desde.isoformat(), vistas)])
+    return registro.vigentes(carpeta, HOY)
+
+
+def _con_vecino(carpeta: Path) -> Path:
+    """El registro y uno más, a un kilómetro del 1000. Los dos tienen datos hasta ayer."""
+    archivo.guarda(_con_registro(carpeta), [_serie("vecino", -10.01, -75.0)], HOY - timedelta(days=1))
+    return carpeta
+
+
+@pytest.mark.parametrize("noches, hace, sigue", [(3, 1, False), (2, 1, True), (3, 2, True)],
+                         ids=["lo reemplazó", "el otro aún no entra", "dio un dato después"])
+def test_a_uno_lo_reemplaza_solo_quien_ya_entro_y_si_no_volvio_a_dar_un_dato(tmp_path, noches, hace, sigue):
+    vigentes = _esperan(_con_vecino(tmp_path), "vecino", HOY - timedelta(days=hace), noches)
+    assert ("1000" in vigentes) == sigue
+    assert "vecino" in vigentes, "nadie se reemplaza a sí mismo"
+
+
+def test_lo_que_se_espero_hace_mas_de_dos_semanas_se_borra_de_la_lista(tmp_path):
+    carpeta, serie = _con_registro(tmp_path), [_serie(*c) for c in CONOCIDOS[2:]]
+    _reconoce(carpeta, serie + [_serie("uno", -10.0, -75.0)], 0)
+    _reconoce(carpeta, serie + [_serie("dos", CONOCIDOS[1][1], CONOCIDOS[1][2])], 17)
+    assert [f["clave"] for f in archivo.lee_tabla(carpeta / "espera.csv", archivo.CAMPOS_ESPERA)] == ["dos"]
+
+
+@pytest.mark.parametrize("dias", [10, 11])
+def test_un_archivo_de_hasta_diez_dias_que_contradice_todo_detiene_la_noche(tmp_path, dias):
+    """Más viejo que eso ya casi no tiene con qué compararse, y la fecha la da el satélite."""
+    archivo.guarda(tmp_path, _capas(_verdad(4), 0), HOY)
+    otra = lambda: archivo.fecha_por_archivo(_capas(_verdad(5), 5), tmp_path, HOY + timedelta(days=dias))
+    if dias == 10:
+        with pytest.raises(archivo.FechaDudosa, match="ningún corrimiento coincide"):
+            otra()
+    else:
+        assert otra() is None
+
+
+@pytest.mark.parametrize("lluvias, repetidas", [([1.0, 2.0, 3.0, 4.0, 5.0], []), ([9.0] * 5, [1])], ids=["otro día", "el mismo"])
+def test_dos_dias_casi_secos_no_son_el_mismo_por_sus_ceros(lluvias, repetidas):
+    """95 ceros iguales no dicen nada: solo cuentan los aparatos con lluvia en los dos."""
+    series = [_serie(str(k), -10, -75, 0.0) for k in range(100)]
+    for s, mm in zip(series, lluvias):
+        s.mm[1], s.mm[2] = 9.0, mm
+    assert archivo.capas_repetidas(series) == repetidas
+
+
 def test_la_capa_1_no_puede_ser_la_de_hoy(tmp_path):
     """El día pluviométrico de hoy cierra mañana a las 07:00, aunque el archivo diga que coincide."""
     verdad = _verdad(3)
@@ -600,11 +649,11 @@ def test_uno_que_se_muda_con_su_codigo_no_pierde_dias_ni_los_repite(tmp_path):
     assert {k for k, (antes, ahora) in lugar.items() if antes != ahora} == otros
 
 
-@pytest.mark.parametrize("falta, entra", [(True, False), (False, True)])
-def test_un_codigo_nuevo_a_un_kilometro_de_uno_que_hoy_falta_espera(tmp_path, falta, entra):
-    """Pueden haberlo mudado y cambiado de código a la vez. Si el de siempre también vino, es otro y entra."""
+@pytest.mark.parametrize("falta, lat, entra", [(True, -10.01, False), (False, -10.01, True), (True, -10.05, True)])
+def test_un_codigo_nuevo_a_un_kilometro_de_uno_que_hoy_falta_espera(tmp_path, falta, lat, entra):
+    """Pueden haberlo mudado y cambiado de código a la vez. Si el de siempre también vino, o queda a cinco kilómetros, es otro y entra."""
     carpeta = _con_registro(tmp_path)
-    salen, _ = _reconoce(carpeta, [_serie(*c) for c in CONOCIDOS[falta:]] + [_serie("nuevo", -10.01, -75.0)])
+    salen, _ = _reconoce(carpeta, [_serie(*c) for c in CONOCIDOS[falta:]] + [_serie("nuevo", lat, -75.0)])
     assert ("nuevo" in salen) == entra
 
 
@@ -636,6 +685,13 @@ def test_uno_nuevo_entra_la_misma_noche_aunque_muchos_no_hayan_reportado(tmp_pat
     """Que falten diez no dice nada del nuevo: solo son sospechosos si llegan otros tantos."""
     salen, dichos = _reconoce(_con_registro(tmp_path), [_serie(*c) for c in CONOCIDOS[10:]] + [_serie("nuevo", -5, -80)])
     assert salen["nuevo"] == 15 and dichos == lluvia.Dichos([], [])
+
+
+def test_un_codigo_en_dos_lugares_no_se_cuenta_dos_veces_al_mirar_si_cambio_la_red(tmp_path):
+    """Son dos series raras, no cuatro: el nuevo entra la misma noche."""
+    raras = [_serie("nadie", -1, -70), _serie("nadie", -3, -72)]
+    salen, _ = _reconoce(_con_registro(tmp_path), [_serie(*c) for c in CONOCIDOS] + raras + [_serie("nuevo", -5, -80)])
+    assert salen["nuevo"] == 15 and len(salen) == 101
 
 
 def test_los_que_dejaron_de_reportar_hace_semanas_no_hacen_sospechar_de_los_nuevos(tmp_path):

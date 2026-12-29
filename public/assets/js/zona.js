@@ -296,7 +296,7 @@ function ademas({ sinLugar, detecciones }) {
 /** La cuenta del lugar en una línea, con el nivel más alto de hoy y el que viene. Si no hay ninguno y la lectura tiene
  * dudas (es vieja, faltó una fuente), no se sabe: hasta el 28-12-2026 la portada decía «Ninguna fuente oficial tiene hoy
  * un aviso» con una lectura de tres días antes. */
-function lineaHoy(s, falta, code, now) {
+export function lineaHoy(s, falta, code, now) {
   if (!s.n) return html`${falta.length ? 'No sabemos si alguna fuente oficial tiene un aviso para este lugar.' : NINGUNA}${ademas(s)}`;
   const hoy = s.hoy ? html` Nivel más alto hoy: ${nivelDe(s.hoy, code, now)}.` : '';
   const luego = s.luego ? html` ${s.hoy ? 'En' : 'Nivel más alto en'} los próximos días: ${nivelDe(s.luego, code, now, true)}.` : '';

@@ -27,6 +27,9 @@ export const reloj = (iso) => new Date(ms(iso) + LIMA).toISOString().slice(11, 1
 /** «6 ene». */
 export const fechaCorta = (dia) => `${Number(dia.slice(8, 10))} ${MES_CORTO[Number(dia.slice(5, 7)) - 1]}`;
 
+/** Con su año si no es el de hoy: a fin de año «5 ene» podía ser la semana que viene o hace un año. */
+export const fechaConAno = (dia, ahora) => `${fechaCorta(dia)}${dia.slice(0, 4) === diaLima(ahora).slice(0, 4) ? '' : ` ${dia.slice(0, 4)}`}`;
+
 /** «mié 6». */
 export const diaSemana = (dia) => `${SEMANA[new Date(`${dia}T00:00:00Z`).getUTCDay()]} ${Number(dia.slice(8, 10))}`;
 
