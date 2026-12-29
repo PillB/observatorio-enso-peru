@@ -1,6 +1,5 @@
-// Piura y Lima, las dos ciudades con radar, en su propio lugar arriba de «Indicadores». Dos fuentes que no se mezclan: la
-// proyección que hoy sale de imágenes de satélite y la del radar, que todavía no existe y se dice así. Un número del satélite
-// nunca va en la línea del radar.
+// Piura y Lima, las dos ciudades con radar, en su propio lugar arriba de «Indicadores». Hoy su proyección sale de imágenes de
+// satélite, y su fila lo dice. La del radar irá en otra fila cuando exista: un número del satélite nunca va en la línea del radar.
 import { html } from '../lib/dom.js';
 import { dice, enPunto, QUE, tramo, ventanas, vigencia } from './tormentas/lectura.js';
 
@@ -36,13 +35,7 @@ function satelite(doc, { lat, lon }, ahora) {
   };
 }
 
-const RADAR = {
-  chip: ['sin_dato', 'Aún no'], texto: 'Todavía no hay predicción con radar', hora: null,
-  cuerpo: () => html`<p>La predicción con radar se está construyendo. Dirá si se acerca lluvia, hacia dónde y a qué velocidad va, si crece o se debilita y a qué hora llega.</p><p>Mientras tanto, lo que este tablero muestra para la ciudad sale del satélite y está en la otra línea.</p>`,
-};
-
-/** Dos filas por ciudad, para «Indicadores». */
-export const filasDeCiudades = (doc, ahora) => CIUDADES.flatMap((c) => [
-  { ...satelite(doc, c, ahora), id: `ciudad-${c.id}-satelite`, titulo: 'Satélite, próximas horas', origen: 'Modelo propio, no aviso', ir: PAGINA },
-  { ...RADAR, id: `ciudad-${c.id}-radar`, titulo: 'Radar, próximas 2 horas', origen: 'En construcción' },
-].map((f) => ({ ...f, clase: 'ciudad', ciudad: c.nombre })));
+/** Una fila por ciudad, para «Indicadores». Que no es un aviso oficial lo dice una vez el título del panel. */
+export const filasDeCiudades = (doc, ahora) => CIUDADES.map((c) => ({
+  ...satelite(doc, c, ahora), id: `ciudad-${c.id}-satelite`, titulo: 'Satélite, próximas horas', origen: '', ir: PAGINA, clase: 'ciudad', ciudad: c.nombre,
+}));

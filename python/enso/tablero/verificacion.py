@@ -6,21 +6,38 @@ y no la estación. Por eso el puntaje mide a la vez el error del modelo y esa di
 El puntaje de Brier es el promedio de (probabilidad − lo que pasó)²: 0 es perfecto. Solo dice algo comparado con el de
 la climatología, que aquí es haber dicho siempre la frecuencia con que ocurrió en esos mismos casos. Esa referencia conoce
 el resultado, así que es más difícil de ganar que una climatología de años anteriores: no favorece al modelo.
+
+La lluvia medida sale de la rama ``data-estaciones``, que guarda la de cada pluviómetro del SENAMHI con su fecha comprobada (el
+SENAMHI la borra a los 15 días y sus capas no traen fecha). Aquí solo se lee: ``medidas``.
 """
 
 from __future__ import annotations
 
+import csv
+import json
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
+from pathlib import Path
 from typing import Iterable, NamedTuple, Optional
 
+from . import pro_archivo
 from .pro_ecmwf import LIMA, Corrida
-from .pro_lluvia import MOSTRADOS, celda, tramo
+from .pro_lluvia import BANDAS, MOSTRADOS, celda, tramo
+from .pro_red import FuenteError
 
 #: Con menos casos, una frecuencia observada no distingue un 20 % de un 40 % (error típico de 9 puntos con 30).
 MINIMO = 30
 TRAMOS = ("1-3", "4-7", "8-14")
 MAXIMO = 14
+#: Días hacia atrás que se comparan. Con más, el puntaje mezcla la temporada seca con la de lluvias.
+VENTANA = 30
+#: Las estaciones de una misma tormenta no son casos independientes: con menos días distintos no se dice cada cuánto acertó.
+MINIMO_DIAS = 5
+#: Desde aquí la pantalla dice «Probable»: es el número alto que alguien usaría para decidir.
+ALTA = BANDAS[0][0]
+COLUMNAS = {"aparatos.csv": {"clave", "codigo", "nombre", "lat", "lon"}, "lluvia": {"dia", "clave", "mm"}}
+#: Pluviómetros que marcan cero aunque a su lado llovió: contarían como un pronóstico errado.
+DUDOSOS = {"cero_dudoso", "en_observacion"}
 
 
 class Medida(NamedTuple):
@@ -38,6 +55,52 @@ class Caso(NamedTuple):
     p: float
     paso: bool
 
+
+# --- La lluvia medida ---------------------------------------------------------------------------------------------
+
+def _tabla(ruta: Path, columnas: set[str]) -> list[dict[str, str]]:
+    with ruta.open(newline="", encoding="utf-8") as f:
+        lector = csv.DictReader(f)
+        if not columnas <= set(lector.fieldnames or ()):
+            raise FuenteError(f"{ruta.name}: columnas {lector.fieldnames}, se esperaban {sorted(columnas)}")
+        return list(lector)
+
+
+def _dudosos(carpeta: Path) -> set[tuple]:
+    """Los aparatos en duda hoy, por su código o, si no traen, por su nombre y su sitio."""
+    ruta = carpeta / "pluviometros.json"
+    if not ruta.exists():
+        return set()
+    filas = json.loads(ruta.read_text(encoding="utf-8"))["estaciones"]
+    return {_quien(e) for e in filas if e["estado"] in DUDOSOS}
+
+
+def _quien(e: dict) -> tuple:
+    return (e["codigo"],) if e["codigo"] else (e["nombre"], float(e["lat"]), float(e["lon"]))
+
+
+def _meses(desde: date, hasta: date) -> list[str]:
+    return sorted({f"{desde + timedelta(days=k):%Y-%m}" for k in range((hasta - desde).days + 1)})
+
+
+def medidas(carpeta: Path, hoy: date) -> list[Medida]:
+    """La lluvia de los últimos 30 días del archivo de estaciones. Una fila que falta es un hueco, no un cero."""
+    dudosos, desde = _dudosos(carpeta), hoy - timedelta(days=VENTANA)
+    donde = {a["clave"]: (float(a["lat"]), float(a["lon"])) for a in _tabla(carpeta / "aparatos.csv", COLUMNAS["aparatos.csv"])
+             if _quien(a) not in dudosos}
+    rutas = [r for m in _meses(desde, hoy) if (r := carpeta / "lluvia" / f"{m}.csv").exists()]
+    filas = [f for r in rutas for f in _tabla(r, COLUMNAS["lluvia"]) if f["clave"] in donde]
+    return [Medida(f["clave"], *donde[f["clave"]], d, float(f["mm"])) for f in filas if desde <= (d := date.fromisoformat(f["dia"])) < hoy]
+
+
+def comprueba(corridas: Path, estaciones: Path, hoy: date) -> list[dict]:
+    """La sección ``verificacion`` con lo guardado: las corridas que pronosticaron alguno de los últimos 30 días."""
+    desde = hoy - timedelta(days=VENTANA + MAXIMO)
+    utiles = (pro_archivo.abrir(corridas, c) for c in pro_archivo.corridas(corridas) if c.astimezone(LIMA).date() >= desde)
+    return resumen(casos(utiles, medidas(estaciones, hoy)))
+
+
+# --- Los casos y sus puntajes -------------------------------------------------------------------------------------
 
 def casos(corridas: Iterable[Corrida], medidas: Iterable[Medida]) -> list[Caso]:
     """Un caso por corrida, umbral, estación y día. Sin medición no hay caso: un hueco no quiere decir que no llovió."""
@@ -80,7 +143,17 @@ def _fila(evento: str, t: str, suyos: list[Caso]) -> dict:
     alcanza = len(pares) >= MINIMO
     return {"evento": evento, "tramo": t, "casos": len(pares), "brier": round(brier(pares), 4) if alcanza else None,
             "brierClimatologia": round(climatologia(pares), 4) if alcanza else None,
-            "desde": min(dias).isoformat(), "hasta": max(dias).isoformat()}
+            "desde": min(dias).isoformat(), "hasta": max(dias).isoformat(), "dias": len(set(dias)), "altas": _altas(suyos)}
+
+
+def _altas(suyos: list[Caso]) -> Optional[dict]:
+    """De las veces que dijo «Probable», en cuántas pasó. Es lo que se puede decir en una frase; el puntaje de Brier, no."""
+    altas = [c for c in suyos if c.p >= ALTA]
+    dias = len({c.dia for c in altas})
+    if len(altas) < MINIMO or dias < MINIMO_DIAS:
+        return None
+    return {"desde": ALTA, "casos": len(altas), "dias": dias, "dicho": round(sum(c.p for c in altas) / len(altas), 2),
+            "ocurrio": round(sum(c.paso for c in altas) / len(altas), 2)}
 
 
 def confiabilidad(pares: list[tuple[float, bool]], ancho: float = 0.1) -> list[dict]:

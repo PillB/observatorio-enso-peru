@@ -122,8 +122,9 @@ describe('ingesta', () => {
     await ingestar(env, 'externo', doc(hace(3)));
     assert.equal((await visto()).demo, true);
     assert.equal((await ingestar(env, 'externo', doc(hace(4), { demo: false }))).status, 409);
-    await ingestar(env, 'externo', doc(hace(2), { demo: false }));
-    assert.deepEqual([(await visto()).demo, (await visto()).generadoEn], [false, hace(2)]);
+    const verdad = hace(2); // una vez: pedir la hora de nuevo al comparar fallaba si entre las dos cambiaba el segundo
+    await ingestar(env, 'externo', doc(verdad, { demo: false }));
+    assert.deepEqual([(await visto()).demo, (await visto()).generadoEn], [false, verdad]);
     await ingestar(env, 'externo', doc(hace(1)));
     assert.equal((await visto()).demo, true);
     assert.equal((await (await pedir(env, 'salud')).json()).horasDesdeExterno, 1);
@@ -132,7 +133,7 @@ describe('ingesta', () => {
     const plan = env.TABLERO_DB.sqlite.prepare(`EXPLAIN QUERY PLAN ${pedidas[0]}`).all('externo').map((x) => x.detail);
     assert.ok(plan.filter((x) => /SEARCH publicaciones USING INDEX/.test(x)).length === 2 && !plan.some((x) => /SCAN publicaciones/.test(x)), `lee una fila de cada grupo: ${JSON.stringify(plan)}`);
     const real = { ...env, TABLERO_MODO: 'real' };
-    assert.equal((await visto(real)).generadoEn, hace(2), 'con datos reales, el ejemplo más nuevo no se ve');
+    assert.equal((await visto(real)).generadoEn, verdad, 'con datos reales, el ejemplo más nuevo no se ve');
     assert.equal((await (await pedir(real, 'salud')).json()).horasDesdeExterno, 2);
   });
 

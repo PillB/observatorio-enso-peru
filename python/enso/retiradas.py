@@ -141,7 +141,8 @@ class Withdrawn:
         """``news/clusters.json`` de la publicación anterior (una corrida que no leyó noticias)."""
         if not self or not isinstance(doc.get("clusters"), list):
             return doc
-        return {**doc, "clusters": [c for c in map(self._cluster, doc["clusters"]) if c]}
+        dichas = [d for d in doc.get("declaraciones") or [] if not self._link({"id": d.get("id"), "title": d.get("titular"), "url": d.get("url")})]
+        return {**doc, "clusters": [c for c in map(self._cluster, doc["clusters"]) if c], **({"declaraciones": dichas} if "declaraciones" in doc else {})}
 
     def _cluster(self, c: dict) -> Optional[dict]:
         links = c.get("links") or []
