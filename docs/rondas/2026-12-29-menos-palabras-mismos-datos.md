@@ -21,12 +21,14 @@ Las dos pantallas decían de más, y al recortarlas se habían ido datos que hac
 | T377 | La cifra de un departamento va en la tinta de su tono, con el borde de ese mismo tono | Tinta negra con borde blanco en todos | Sobre los tonos oscuros el número es blanco y en los claros, negro |
 | T378 | El kilo de papa va en Servicios esenciales, en el mismo renglón que los alimentos que llegan a Lima; en una portátil, los dos en breve | Un número grande más, que no entraba | En la portátil, «frente a los cuatro lunes anteriores» y la hora se leen en su ventana |
 | T379 | Lo dicho por autoridades se abre aparte, desde el pie, y lo primero que dice es que no está comprobado | En el titular o en su tema, como un dato más | Hay que tocar para leerlo; en la sala no sale |
-| T386 | El año de los fallecidos sale del nombre que publica el boletín; sin año, va hasta qué día cuenta | El año de la fecha del dato, que en enero ponía 2027 a la semana 52 de 2026 | Si la fuente deja de escribir el año, se lee «hasta el 2 ene» |
+| T396 | El año de los fallecidos sale del nombre que publica el boletín; sin año, va hasta qué día cuenta | El año de la fecha del dato, que en enero ponía 2027 a la semana 52 de 2026 | Si la fuente deja de escribir el año, se lee «hasta el 2 ene» |
 | T381 | Camas y dengue por venir se cruzan solo con camas de hoy y en los departamentos del pronóstico; lo que falta se dice | Usar la última cama conocida | Más «s/d» y «al menos» |
 | T382 | Lo cercano es hoy y tres días más para todos los números de «Lo que viene», y dice qué días llegaron | Tomar el peor día de todo el modelo | Lo del quinto día se ve en el mapa y no en la tarjeta |
 | T383 | Un cierre sin kilómetro no suma lugares: la cuenta pasa a «al menos» | Contar cada registro, como antes | Puede quedar corta, y por eso un titular menos |
 | T384 | En la sala, cada proyección lleva quién y hasta cuándo, los cuatro números sanitarios se ven, y la semana y el año van una vez por tema | La fecha en cada número, que se pasaba 32 px | El crecimiento y lo acumulado no salen en la sala |
 | T385 | Tocar la luz la explica y no cambia el mapa; con el teclado la explica el foco de su número | Un botón aparte, que duplicaba las paradas del teclado | Tocar justo la luz no elige el número |
+| T400 | En la tarjeta el cambio va con signo («+39 % en 2 sem al 12 dic») y un solo «al menos» cubre fallecidos, damnificados y afectados; el total de estaciones va sin su palabra | Bajar la letra | «subió», «bajó» y «estaciones» quedan en la ventana. De madrugada, con «ayer» en cada hora, la portátil se pasaba 19 px |
+| T401 | Si lo primero que trae un modelo es del quinto día, el mapa muestra ese día con su fecha y la tarjeta dice desde cuándo hay dato | «No llegó este pronóstico», que era falso | El mapa y la tarjeta miran días distintos, y los dos lo dicen |
 
 ## Causa raíz
 

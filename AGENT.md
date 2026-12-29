@@ -24,7 +24,7 @@ For every feature and every decision:
 4. **State every trade-off** in the PR description and, if it lasts, in `docs/`. A trade-off that is absorbed
    silently is a bug report waiting to be written.
 
-The owner's words, kept as the rule (November 2026):
+The owner's words, kept as the rule (November 2026; repeated on 28 December 2026 with the last three lines):
 
 > Are all features perfect and prod ready? For every feature and for every decision, research online and ask what
 > the best expert in that field would do (supported by evidence or preponderance of research or authoritative
@@ -34,6 +34,25 @@ The owner's words, kept as the rule (November 2026):
 > the user, never absorbed. Give particular focus to methodological and scientific correctness and SOTA techniques
 > and practices and usability and intuitiveness of the user flow and QOL features. Tautological tests considered
 > harmful.
+>
+> - Reconsider the approach after 3 failed rounds
+> - Focus subsequent reviews on newly modified code
+> - Flag similar bugs together
+
+They also asked for a test in every task and every round, and for a `chore(lint)` that enforces a complexity ceiling in every
+round with code. Section 2 says how each of these is done, and section 4 has the ceiling.
+
+The same message asks for the following, and each one is a rule here:
+
+| What the owner asked for | Where it is a rule |
+|---|---|
+| Architect, plan and research in depth; find similar issues and get ahead of them | R0 to R2, and "Flag similar bugs together" (section 2) |
+| Rounds before the code that try the alternate routes and check which is better | Round 1, R3 |
+| Red team the work; look for edge cases | Round 3, R4, and the decision red team (section 2) |
+| Runs that are robust and reliable, and that fail verbose with clear diagnostics | R7 and sections 3, 5 and 7 |
+| A retrospect and a preamble that use past, current and possible future issues | R0, round 4 and section 6 |
+| Simulate future source drift; future-proof the process | R7 and section 5 |
+| Root cause analysis, then fix and improve the pull request | R7; after 3 failed rounds, a different route (section 2) |
 
 Focus areas, in order: methodological and scientific correctness (index definitions, base periods, units,
 thresholds, provenance), state-of-the-art practice, then usability, intuitiveness of the user flow and
@@ -62,6 +81,8 @@ steps short enough to log, one line each, so the next task can start from them. 
 A new entry is its own file, `docs/rondas/<date>-<topic>.md`: two branches writing at the top of one file always conflict,
 and joining them repeats every check. `docs/ROUNDS.md` keeps the entries up to 28 December 2026. The
 same file holds the new trade-offs of that round, as numbered rows like those in `docs/TRADEOFFS.md`.
+`tests/test_rondas_registradas.py` fails if an entry leaves out a step of R0 to R8, leaves the test column of a step empty, or
+names no test that exists. It reads the entries dated 30 December 2026 or later (`DESDE`); never move that date forward.
 
 | Step | Round | What you do | The test that proves it |
 |---|---|---|---|
@@ -330,6 +351,8 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 | 25 Dec 2026: the site showed 2 of SENAMHI's 9 warnings in force, six of the missing ones red. A list capped at the 60 newest entries dropped three because damage reports were newer; four more were in SENAMHI's own table, which was only used to add a level to what Telegram or the COEN had already repeated | Every check looked at the warnings that were on the site; none compared the site with the institution's own list | Never cap or window a list of warnings by date without keeping what is in force; publish from the institution's own list, not from who repeats it; compare what the site shows with that list (`tests/test_avisos_directos.py`) |
 | 25 Dec 2026: the publishing run of PR #261 failed one Tablero test (`test_tablero_avances.py`) that had passed on its pull request, and nothing was deployed | `page.wait_for_function` retries with `eval`, which the site's CSP forbids: it passes when the first look already holds and raises `EvalError` on a slow machine. Four comments in other tests already warned about it; a comment does not stop the next author | Wait with `expect(...)` or a selector. `test_no_browser_test_waits_with_eval` (`python/tests/test_ci_gate.py`) forbids `wait_for_function` in every test. To reproduce a race, delay the thing awaited (a 1.5 s module: 6 of 8 tests failed before, 0 after) |
 | 25 Dec 2026: the Boletín painted 19 departments red under «Ahora» while its own table said 5, and gave the end of the whole warning as the end of the red (Cajamarca and La Libertad, red until the 24th, read «hasta sáb 26») | Third time for one cause. The level of a SENAMHI warning belongs to a place and a day; the fixes of 17 and 18 Dec each corrected the part someone had looked at, and the timeline, the end date, the shared text, the circles of version B, the basins and the «Rojo» filter kept reading the level of the whole warning | When a rule changes what a number means, list every place that reads it and make them read one count (`enso/plazos.py`). `test_nivel_del_lugar.py` counts the real warning N° 533 from its zones with other code and asks every part of the site for the same answer at every hour something changes |
+| 28 Dec 2026, rain gauges: SENAMHI rebuilds its 31 files while they are being read (17 of them missing in one reading, back 13 seconds later), so one reading can mix two days. Three rounds of rules that guessed afterwards which layers were old each left another case, and one rule let the doubtful days in by itself after five bad nights | The rules looked for the effect, not the cause; the tests repeated the shapes of failure already seen | When a source can change while it is read, read all of it twice and use it only if both readings agree (`lee_quietas` in `python/enso/estaciones/revisa.py`). What cannot be dated waits, and never enters just because time passed: ask each item for proof of its date instead of searching for signs of a fault. Try random mixtures of bad nights, not only the ones you thought of, and in dry months as well as wet ones: every invented month had rain on half of the gauges, so nobody saw that in dry weather 28 of 40 months ended with rain stored on the wrong day |
+| 27 and 28 Dec 2026, twice in the same pull request: a new test file imported NumPy, and another needed OpenCV, with no guard. Three CI jobs that install fewer libraries failed | The author's machine has every library, so the full suite passed there | A library that only one topic needs goes behind `pytest.importorskip`. `python/tests/test_extras.py` hides each of them and collects every test file, so it fails on any machine |
 | 20–28 Dec 2026: ten of 91 publishing runs were stopped by a test and none by the data; the site once stayed about 25 hours on an old edition, and on 28 Dec kept the night's data with 16 departments in red | Every test had the same power: a count on one screen or a slow console could hold back a red warning. Each time the test was repaired and the rule that gave it that power was not | Ask of every check: if it fails, is it better that people keep reading the previous warnings? Only those checks run before publishing (marker `nucleo`, listed in `docs/operaciones.md`), and they compare the site with a count made without the site's code. The rest run on the published site and open an issue |
 | 28 Dec 2026: a tsunami alert of the Peruvian navy (DHN) was never "in force" on the map or in Mi zona, and had no place | Every DHN bulletin was filed as a report of something that already happened, because nearly all of them say "no genera tsunami". The three alerts of the archive were the exceptions, and no test looked at one | When a source sends the same form for "nothing happened" and for "evacuate", the kind comes from what the text says, not from the source. A test uses a whole real event, from the first message to the cancellation |
 | 28 Dec 2026: 32 of the 80 messages of the Pacific tsunami center (2016 to 2026) that list Peru put it only under "less than 0.3 meters", which that center does not call a threat, and the site showed 31 of them in red (Panama, 9 October 2026) | The rule asked whether the message named Peru, not what it said about Peru. Nine reviews argued over invented sentences and nobody had measured the rule against the real messages, which are public | Before the second round of argument about how to read a source, get its whole archive and count (`python/tests/fixtures/ptwc/wepa40-2016-2026.txt.gz`). Invented sentences come after |
@@ -352,6 +375,19 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 
 - Work on the branch you were given; never push to `main` or rewrite shared history.
 - Generated files are regenerated, never hand-merged: `node n8n/build.mjs`, `python -m tools.architecture`.
+- **Never take out what the owner asked for without changing its test and saying why.** Before you remove, hide or replace
+  something visible, look for the request in the pull request that added it, `docs/rondas/`, `docs/ROUNDS.md`,
+  `docs/TRADEOFFS.md` and `docs/requisitos-del-propietario.md`. If the owner asked for it, the same pull request changes the test that protects it
+  (or adds the missing one) and says what goes, why, and which message of the owner's allows it. With no such message, it
+  stays, unless it is wrong or a leak: then section 7, the leak rule below or gate G10 comes first, and the owner is told. A merge that drops it by accident is a bug: bring it back with a test.
+- **Keep pull requests from clashing** (145 of the 390 merges replayed in the last week of December 2026 did):
+  - Never edit an old row of `docs/TRADEOFFS.md`. A correction goes in the file of its round, in `docs/rondas/`, and names the row.
+  - One thread at a time draws the architecture diagrams (PR 320 in December 2026). Any other pull request describes its
+    change in its text and does not redraw or extend them. If `python -m tools.architecture --check` or a test fails because
+    a citation, a count or a listed name no longer matches the code (a file renamed, a feed added), correct only that, in
+    the JSON or in `docs/arquitectura.md`, and regenerate.
+  - Join `main` into your branch only when GitHub reports a conflict or whoever merges asks for it: each join repeats every
+    check. In exchange, whoever merges tests the pull requests together first.
 - Dev tools are pinned in `python/requirements-dev.txt`; CI runs Python 3.12 and Node 22.
 - Don't put secrets or personal data in commits, fixtures or requests to outside services.
 - **This repository and its site are public.** Internal data of any organisation (sites, staff, continuity, river

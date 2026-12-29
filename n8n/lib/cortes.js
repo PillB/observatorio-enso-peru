@@ -314,14 +314,16 @@ function resultadoDe({ cambio, fallidas }) {
 }
 
 /**
- * Con demasiadas fichas sin leer no se publica: la corrida termina en error y n8n la guarda y avisa.
+ * Con demasiadas fichas sin leer no se publica: la corrida termina en error y n8n la guarda y avisa. Una o dos no bastan: en una
+ * corrida con pocas fichas, una que nunca abre frenaría esa y las siguientes sin quedar anotada.
  * Las de `reintentos` ya habían fallado y siguen anotadas: que una falle otra vez no impide publicar lo demás ni el estado.
  */
 const PERDIDA_MAXIMA = 0.2;
+const PERDIDA_TOLERADA = 2;
 function comprobarCobertura(fallas, pedidas, reintentos = []) {
   const nuevas = fallas.filter((f) => !reintentos.includes(f.codigo));
   const primeras = pedidas - reintentos.length;
-  if (nuevas.length > primeras * PERDIDA_MAXIMA) {
+  if (nuevas.length > Math.max(PERDIDA_TOLERADA, primeras * PERDIDA_MAXIMA)) {
     throw new Error(`No se pudieron leer ${nuevas.length} de ${primeras} fichas; no se publica nada. La primera: ${nuevas[0].codigo}, ${nuevas[0].motivo}`);
   }
 }

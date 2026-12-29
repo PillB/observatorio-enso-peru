@@ -57,14 +57,14 @@ test('cada enfermedad dice cuántos casos, cuánto creció, cuánto suma desde n
   for (const x of temasDe(...DIA)[0].numeros) {
     assert.match(x.velocidad, /^subió 50 % en 2 sem al 19 dic$/, x.id);
     assert.match(x.acumulado, /^8\d\d desde nov$/, x.id);
-    assert.ok(sale.includes(x.velocidad) && sale.replaceAll('\u00a0', ' ').includes(x.acumulado), x.id);
+    assert.ok(sale.includes(x.velocidad.replace('subió ', '+')) && sale.replaceAll('\u00a0', ' ').includes(x.acumulado), x.id);
   }
   assert.equal(sale.match(/7 fallecidos en 2026/g)?.length, 4);
 });
 
 test('la afectación va junto a los fallecidos: damnificados y afectados, por lluvias y por huaicos', () => {
   const [, lluvias, huaicos] = temasDe(...DIA);
-  for (const t of [lluvias, huaicos]) assert.match(seVe(tarjeta(t, AHORA)), /3 fallecidos, al menos y al menos 672 damnificados, 7361 afectados; COEN, desde el 24\/12/);
+  for (const t of [lluvias, huaicos]) assert.match(seVe(tarjeta(t, AHORA)), /3 fallecidos, 672 damnificados, 7361 afectados, al menos; COEN, desde el 24\/12/);
 });
 
 test('servicios junta agua, vías, alimentos y energía, y un rojo de energía se nombra', () => {

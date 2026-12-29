@@ -178,22 +178,37 @@ test('los nodos aplican las reglas: juntar conserva la causa hallada y elegir re
   assert.equal(pide('no', '100000').fichas.length, 3, 'revisar_dias sale de la configuración');
 });
 
+test('lo reciente se relee una vez al día, y solo cuenta una corrida que lo haya pedido', () => {
+  const [hoy, ayer] = [L.diaDeRevision(0), L.diaDeRevision(1)];
+  const deHoy = (html) => html.replaceAll('05/12/26', hoy.slice(2).split('-').reverse().join('/'));
+  const conHoy = REGISTRO.match(/<tr\b[\s\S]*?<\/tr>/g).filter((f) => f.includes('078838')).map(deHoy).join('');
+  const html = REGISTRO.replace(/<tr\b(?:(?!<\/tr>)[\s\S])*?<td[\s\S]*?<\/tr>/g, '').replace('</table>', `${conHoy}</table>`).replace(/Mostrando .*? registros/, 'Mostrando 1 - 1 de 1 registros');
+  const publicadas = L.escribirCsv([{ ...L.armarFila(L.leerRegistro(html, { desde: hoy, hasta: hoy })[0], L.leerFicha(FICHAS['078838'], '078838'), GEO), causa_origen: 'ficha' }]);
+  const elegir = (revision, pedido = { desde: L.diaDeRevision(14), hasta: hoy }) => correrNodo('elegir-fichas.js', { 'Configuración': { usar_modelo: 'si', revisar_dias: '2' },
+    'Leer rama': { statusCode: 200, body: { commit: { sha: 'a', commit: { tree: { sha: 'b' } } } } }, 'Leer CSV publicado': { statusCode: 200, data: publicadas },
+    'Leer estado publicado': { statusCode: 200, data: JSON.stringify({ revision }) }, 'Comprobar pedido': pedido }, [{ data: html }], ['leerCsv', 'leerRegistro', 'fichasPorLeer', 'diaDeRevision']);
+  const visto = (...a) => { const p = elegir(...a); return [p.fichas.length, p.revision]; };
+  assert.deepEqual([visto(undefined), visto(ayer), visto(hoy)], [[1, hoy], [1, hoy], [0, hoy]]);
+  assert.deepEqual(visto(ayer, { desde: hoy, hasta: hoy }), [1, ayer], 'un pedido a mano que no cubre los últimos días no cuenta');
+});
+
 test('el estado anota las fichas por releer: las que fallaron ahora y las de otras fechas', () => {
   const fila = corte('1');
-  const salidas = { 'Elegir fichas': { previas: [fila], fichas: [1, 2, 3, 4, 5], anterior: '', en_registro: 5, por_releer: ['070001'] }, 'Comprobar pedido': DICIEMBRE,
+  const salidas = { 'Elegir fichas': { previas: [fila], fichas: [1, 2, 3, 4, 5], anterior: '', en_registro: 5, por_releer: ['070001'], revision: '2026-12-28' }, 'Comprobar pedido': DICIEMBRE,
     'Reunir filas': { fallas: [{ codigo: '078838', motivo: 'tiempo agotado' }] } };
   const mas = { conAlertas: (f) => f, GEO: 0, DENSIDAD: 0 };
   const { resumen } = correrNodo('armar-csv.js', salidas, [{ filas: [fila], anulados: [], mismo_corte: [] }], ['comprobarSalida', 'escribirCsv', 'resultadoDe'], mas);
-  assert.deepEqual(resumen.por_releer, ['070001', '078838']);
+  assert.deepEqual([resumen.por_releer, resumen.revision], [['070001', '078838'], '2026-12-28']);
 });
 
-test('una ficha caída no detiene la corrida; más de una de cada cinco, o todas, sí', () => {
+test('una o dos fichas caídas no detienen la corrida; tres o más, si pasan de una de cada cinco, sí', () => {
   const juntar = (bien, mal) => correrNodo('juntar-fichas.js', { 'Elegir fichas': { previas: [] } },
     [...Array(bien).fill({ fila: { codigo: '1', causa_origen: 'ficha' } }), ...Array(mal).fill({ falla: { codigo: '079999', motivo: 'tiempo agotado' } })], ['conservarCausa', 'comprobarCobertura']);
   assert.equal(juntar(9, 1).fallas.length, 1);
   assert.equal(juntar(4, 1).fallas.length, 1, 'justo una de cinco');
-  assert.throws(() => juntar(7, 2), /2 de 9 fichas; no se publica nada\. La primera: 079999/);
-  assert.throws(() => juntar(0, 1), /1 de 1/);
+  assert.equal(juntar(12, 3).fallas.length, 3, 'tres de quince');
+  assert.deepEqual([juntar(0, 1), juntar(0, 2), juntar(1, 2)].map((r) => r.fallas.length), [1, 2, 2], 'con pocas fichas, quedan anotadas y lo demás sale');
+  assert.throws(() => juntar(6, 3), /3 de 9 fichas; no se publica nada\. La primera: 079999/);
   assert.throws(() => juntar(0, 8), /8 de 8/);
 });
 
@@ -201,7 +216,7 @@ test('una ficha que ya había fallado puede fallar otra vez sin frenar la corrid
   const juntar = (reintentos, ...malas) => correrNodo('juntar-fichas.js', { 'Elegir fichas': { previas: [], reintentos } },
     malas.map((codigo) => ({ falla: { codigo, motivo: 'tiempo agotado' } })), ['conservarCausa', 'comprobarCobertura']);
   assert.deepEqual(juntar(['078838'], '078838').fallas.map((f) => f.codigo), ['078838'], 'es 1 de 1, y el estado se publica');
-  assert.throws(() => juntar(['078838'], '078838', '079999'), /1 de 1 fichas.*079999/, 'la otra es una caída nueva');
+  assert.throws(() => juntar(['078838'], '078838', '079997', '079998', '079999'), /3 de 3 fichas.*079997/, 'las otras son una caída nueva');
 });
 
 test('el estado distingue sin novedades, completo y parcial', () => {

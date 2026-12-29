@@ -111,6 +111,16 @@ test('los números cercanos no toman el quinto día, y dicen qué días llegaron
   assert.equal(numero(lee(doc([rio('20', 5, 3)], { expuestos: [km(5, 9)] })), 'km-vias').grande, 's/d', 'sin ningún día cercano no hay cero');
 });
 
+test('si lo único que llegó es del quinto día, el mapa muestra ese día y la tarjeta lo dice: no es «no llegó»', () => {
+  const l = lee(doc([rio('20', 5, 3)])), capa = capaPrevista('rios-viene', JUNTOS, l), x = numero(l, 'rios-rojo');
+  assert.deepEqual([capa.falta, capa.pedido, capa.periodo, enOrdenDe(capa).map((d) => d.nombre)], [false, dia(5), 'Solo el sáb 9', ['Piura']]);
+  assert.deepEqual([x.grande, x.extra], ['s/d', 'Solo llegó desde el sáb 9']);
+  const dos = capaPrevista('rios-viene', JUNTOS, lee(doc([rio('20', 5, 3), rio('24', 6, 2)])));
+  assert.deepEqual([dos.dias.map(([, t]) => t), dos.pedido], [['sáb 9', 'dom 10'], dia(5)], 'sin botón «Hasta el…»: no hay días cercanos que juntar');
+  assert.equal(capaPrevista('rios-viene', JUNTOS, lee(doc([rio('20', 2, 3)]))).periodo, 'Solo el mié 6', 'con un solo día, el mapa dice cuál');
+  assert.equal(numero(lee(doc([])), 'rios-rojo').extra, 'No llegó su pronóstico');
+});
+
 test('un modelo que llegó a medias, atrasado o viejo lo dice junto a su número y bajo el mapa', () => {
   const con = (estado, cuando) => lee(doc([rio('20', 0, 3), rio('20', 1, 3)], { corridas: [corrida('senamhi-sonics', cuando, estado)] }));
   const dice = (l) => numero(l, 'rios-rojo').extra.split(' · ')[1];

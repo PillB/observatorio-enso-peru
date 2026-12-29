@@ -1,0 +1,33 @@
+# El respaldo del pronóstico de tormentas al lado de n8n (docs/tormentas.md, «El respaldo al lado de n8n»). Al lado, en `.env`, van la red
+# de n8n y la clave. No abre ningún puerto del servidor: solo llegan a él los contenedores de esa red.
+name: tormentas
+services:
+  tormentas:
+    image: tormentas
+    build:
+      context: ../..
+      dockerfile: nube/tormentas/Dockerfile
+    container_name: tormentas
+    command: [python, python/tools/tormentas_servidor.py]
+    environment:
+      ENSO_TORMENTAS: /datos
+      ENSO_SITIO: ${ENSO_SITIO:-https://enso-peru.pages.dev}
+      TABLERO_TORMENTAS_TOKEN: ${TABLERO_TORMENTAS_TOKEN:?falta en .env la clave del tablero}
+    volumes: [datos:/datos]
+    networks: [n8n]
+    restart: unless-stopped
+    init: true  # sin esto no atiende el pedido de detenerse, y Docker espera 10 segundos y lo mata
+    cpus: 1
+    mem_limit: 1500m
+    memswap_limit: 1500m
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "2"}}
+volumes:
+  datos:
+networks:
+  n8n:
+    external: true
+    name: ${RED_N8N:?falta en .env la red de Docker de n8n}

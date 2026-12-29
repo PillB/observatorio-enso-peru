@@ -8,13 +8,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Optional
 
 import pytest
 
 from enso import archive
 from enso import observatory as obs
+from enso import senamhi_api as API
 from enso import senamhi_avisos as SA
 from enso import severity as SV
 from enso import sourcefeed
@@ -79,11 +82,71 @@ def test_a_message_without_link_matches_on_dates_and_words(table, telegram):
     assert SV.assess("senamhi-telegram", other, plain, i["published"], NOW, table)["severity"] is None
 
 
-def test_a_current_report_takes_the_level_of_the_aviso_it_cites(table, telegram):
+@pytest.mark.parametrize("extra", ["", " Hay aviso rojo vigente."])
+def test_a_current_report_does_not_take_the_level_of_the_aviso_it_cites(table, telegram, extra):
+    """El nivel de un aviso es el más alto de su mapa, no el del lugar del mensaje: el 9-11-2026 una lluvia en Canta pintó de
+    rojo la provincia de Lima. El aviso citado sale aparte, con el nivel de cada lugar."""
     i = next(i for i in telegram if i["title"].startswith("SENAMHI, en este momento") and "29257" in i["summary"])
-    a = SV.assess("senamhi-telegram", i["title"], i["summary"], i["published"], NOW, table)
-    assert a["kind"] == "en-curso" and a["severity"]["label"] == "Naranja" and "que cita" in a["severity"]["basis"]
+    a = SV.assess("senamhi-telegram", i["title"], i["summary"] + extra, i["published"], NOW, table)
+    assert a["kind"] == "en-curso" and a["aviso"]["num"] and a["severity"] is None and a["levelStatus"]["code"] == "sin-escala"
     assert a["valid"] is None  # la vigencia del aviso no es la del mensaje
+
+
+RED = SA.Aviso(id=1, year=2026, num=538, title="LLUVIA EN LA COSTA CENTRO Y SUR", issued=date(2026, 12, 24), start=date(2026, 12, 25),
+               end=date(2026, 12, 26), level="rojo")
+CAMANA = "SENAMHI, en este momento: se registran lluvias en el valle de Camaná, Arequipa."
+
+
+REMINDER = "Recuerda que está vigente el aviso de precipitaciones en la costa centro y sur, nivel rojo para la costa sur."
+
+
+def _color_named(table, title: str = CAMANA, feed: str = "senamhi-telegram", published: str = "2026-12-25T19:15:32Z",
+                 summary: str = REMINDER) -> Optional[str]:
+    """El nivel del mensaje del 25-12-2026, que nombra el color de un aviso de toda la costa sur y no enlaza ninguno."""
+    a = SV.assess(feed, title, summary, published, NOW, table)
+    assert a.get("aviso") is None
+    return (a["severity"] or {}).get("label")
+
+
+@pytest.mark.parametrize("changes,label", [
+    ({}, None), ({"level": "naranja"}, "Rojo"), ({"current": False}, "Rojo"), ({"cancelled": True}, "Rojo"),
+    ({"end": date(2026, 12, 24)}, "Rojo"), ({"start": date(2026, 12, 26)}, "Rojo"),
+    ({"title": "INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA CENTRO Y SUR"}, "Rojo"), ({"title": "LLUVIA EN LA SELVA NORTE"}, "Rojo")])
+def test_a_current_report_keeps_the_color_it_names_only_if_that_warning_is_not_listed(changes, label):
+    """Si ese aviso no está en la lista, no sale por su lado, y ese color es lo único que avisa del peligro."""
+    assert _color_named(SA.Table([replace(RED, **changes)])) == label
+    assert _color_named(None) == _color_named(SA.Table([])) == "Rojo"
+
+
+def test_the_hazard_of_a_current_report_can_be_named_only_in_its_title():
+    heat = replace(RED, title="INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA CENTRO Y SUR")
+    assert _color_named(SA.Table([heat]), summary="Está vigente el aviso, nivel rojo para la costa sur.") == "Rojo"
+
+
+def test_the_real_list_of_that_day_has_the_warning_the_message_names():
+    """Ese día había cuatro avisos rojos en curso; el mensaje habla del 532, precipitaciones en la costa centro y sur."""
+    rows = SA.Table(API.parse([(Path(__file__).parent / "fixtures" / "senamhi" / "servicio-avisos-20261225.json").read_bytes()]))
+    assert _color_named(rows) is None
+    assert _color_named(SA.Table([a for a in rows.avisos if a.num != 532])) == "Rojo"
+
+
+def test_a_current_report_with_an_unreadable_date_is_read_as_of_today():
+    today = replace(RED, start=date(2026, 10, 20), end=date(2026, 10, 21))
+    assert _color_named(SA.Table([today]), published="sin fecha") is None
+
+
+def test_the_day_of_a_current_report_is_the_one_in_lima():
+    """A las 22:00 del 26 en Lima el aviso rige, y en UTC ya es 27."""
+    assert _color_named(SA.Table([RED]), published="2026-12-27T03:00:00Z") is None
+    assert _color_named(SA.Table([RED]), published="2026-12-27T06:00:00Z") == "Rojo"
+
+
+@pytest.mark.parametrize("feed,title,kind", [
+    ("senamhi-telegram", "Aviso de lluvias en la selva norte", "pronostico"),
+    ("indeci-coen-boletines", "Aviso hidrológico N° 12 del SENAMHI: río Ocoña", "en-curso")])
+def test_only_a_current_report_loses_the_color_it_names(feed, title, kind):
+    """Un aviso que no está en la lista, o el de un río, no pierde su nivel porque otro del mismo color esté en curso."""
+    assert SV.kind_of(feed, title) == kind and _color_named(SA.Table([RED]), title, feed) == "Rojo"
 
 
 def test_coen_repost_matches_number_and_year(table):
@@ -189,6 +252,11 @@ def test_without_any_list_the_incident_says_which_warnings_are_missing(tmp_path)
     assert ev.code == "senamhi-avisos-unread" and ev.severity == "warning" and "no se ven en el sitio" in ev.message
 
 
+def _pronosticos(items: list[dict]) -> list[dict]:
+    """Sin los mensajes «en este momento…», que citan un aviso y no llevan su nivel."""
+    return [i for i in items if i["kind"] == "pronostico"]
+
+
 def test_the_level_links_the_aviso_and_the_published_copy_of_the_table(tmp_path, telegram):
     t = SA.from_relay(_relay(tmp_path / "relay", TABLE))
     items = [dict(i, id=f"tg{n}", feed="senamhi-telegram", first_seen=i["published"], hazards=["lluvias"])
@@ -197,7 +265,7 @@ def test_the_level_links_the_aviso_and_the_published_copy_of_the_table(tmp_path,
     g = next(g for g in feed["groups"] if g["id"] == "alertas")
     assert g["levelsFrom"] == {"source": "senamhi-avisos", "institution": "SENAMHI", "url": SA.URL,
                                "copyAt": t.copy_at, "avisos": 24}
-    rated = [i for i in g["items"] if i.get("aviso")]
+    rated = [i for i in _pronosticos(g["items"]) if i.get("aviso")]
     assert rated and all(i["severity"]["basisUrl"] == i["aviso"]["url"] for i in rated)
 
     w = archive.Writer(tmp_path / "pub")
