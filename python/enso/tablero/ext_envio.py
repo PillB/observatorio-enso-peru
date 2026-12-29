@@ -26,6 +26,8 @@ from .ext_publico import parte
 RUTA = "/api/tablero/ingesta/"
 ESPERAS_S = (2, 8)
 TOKEN = "TABLERO_INGESTA_TOKEN"
+#: El plan gratuito de D1 admite 500 MB por base. Llena, no guarda nada más: ni los documentos ni lo que cargan las áreas.
+BASE_MAXIMA_MB = 500
 
 
 class NoGuardado(RuntimeError):
@@ -61,6 +63,17 @@ def _un_intento(cliente: httpx.Client, url: str, cuerpo: bytes, cabeceras: dict)
     return None if r.status_code >= 500 and r.status_code != 503 else r
 
 
+def _anota_base(mb: object) -> None:
+    """Lo que ocupa la base, para el registro y para ``tablero-vigila.cjs``, que abre la incidencia. Sin el dato no se anota un cero."""
+    if isinstance(mb, bool) or not isinstance(mb, (int, float)):
+        print("::notice::el tablero no dijo cuánto ocupa su base")
+        return
+    print(f"base del tablero: {mb} MB de {BASE_MAXIMA_MB}")
+    if salida := os.environ.get("GITHUB_OUTPUT"):
+        with open(salida, "a", encoding="utf-8") as f:
+            f.write(f"base_mb={mb}\n")
+
+
 def _rechazo(codigo: int, dicho: dict) -> NoGuardado:
     return NoGuardado(f"HTTP {codigo}: {str(dicho.get('error') or 'respuesta que no es de la ingesta')[:300]}",
                       str(dicho.get("generadoEn") or "") if codigo == 409 else "")
@@ -83,7 +96,10 @@ def envia(cuerpo: bytes, url: str, token: str, cliente: httpx.Client, dormir: Ca
     dicho = _dice(r)
     if r.status_code not in (200, 201) or dicho.get("ok") is not True or dicho.get("generadoEn") != hora:
         raise _rechazo(r.status_code, dicho)
-    return "ya estaba guardado" if dicho.get("repetido") else "guardado"
+    if dicho.get("repetido"):
+        return "ya estaba guardado"
+    _anota_base(dicho.get("baseMB"))
+    return "guardado"
 
 
 def envios(cuerpo: bytes) -> dict[str, bytes]:

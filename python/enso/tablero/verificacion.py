@@ -9,6 +9,9 @@ el resultado, así que es más difícil de ganar que una climatología de años 
 
 La lluvia medida sale de la rama ``data-estaciones``, que guarda la de cada pluviómetro del SENAMHI con su fecha comprobada (el
 SENAMHI la borra a los 15 días y sus capas no traen fecha). Aquí solo se lee: ``medidas``.
+
+Se comprueba el número que se publica. El de 20 mm lleva una corrección (``pro_correccion``) y solo cuentan los días que ella no vio:
+con los de su ajuste saldría mejor de lo que es.
 """
 
 from __future__ import annotations
@@ -20,9 +23,10 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Iterable, NamedTuple, Optional
 
-from . import pro_archivo
+from . import pro_archivo, pro_correccion
+from .pro_correccion import Curva
 from .pro_ecmwf import LIMA, Corrida
-from .pro_lluvia import BANDAS, MOSTRADOS, celda, tramo
+from .pro_lluvia import BANDAS, MOSTRADOS, celda, probabilidad, tramo
 from .pro_red import FuenteError
 
 #: Con menos casos, una frecuencia observada no distingue un 20 % de un 40 % (error típico de 9 puntos con 30).
@@ -35,6 +39,8 @@ VENTANA = 30
 MINIMO_DIAS = 5
 #: Desde aquí la pantalla dice «Probable»: es el número alto que alguien usaría para decidir.
 ALTA = BANDAS[0][0]
+#: El corregido no pasa de 50 %: ahí lo alto es «Tan probable como no». Con 60 % nunca habría un caso que contar.
+ALTA_CORREGIDA = BANDAS[1][0]
 COLUMNAS = {"aparatos.csv": {"clave", "codigo", "nombre", "lat", "lon"}, "lluvia": {"dia", "clave", "mm"}}
 #: Pluviómetros que marcan cero aunque a su lado llovió: contarían como un pronóstico errado.
 DUDOSOS = {"cero_dudoso", "en_observacion"}
@@ -52,8 +58,9 @@ class Caso(NamedTuple):
     evento: str
     tramo: str
     dia: date
-    p: float
+    p: float  # lo que se publica
     paso: bool
+    modelo: float  # lo que dio el modelo, sin corregir
 
 
 # --- La lluvia medida ---------------------------------------------------------------------------------------------
@@ -93,23 +100,44 @@ def medidas(carpeta: Path, hoy: date) -> list[Medida]:
     return [Medida(f["clave"], *donde[f["clave"]], d, float(f["mm"])) for f in filas if desde <= (d := date.fromisoformat(f["dia"])) < hoy]
 
 
-def comprueba(corridas: Path, estaciones: Path, hoy: date) -> list[dict]:
-    """La sección ``verificacion`` con lo guardado: las corridas que pronosticaron alguno de los últimos 30 días."""
+class Comprobado(NamedTuple):
+    filas: list[dict]  # la sección ``verificacion``
+    curva: Optional[Curva]  # con cuál se publica: ninguna si la prueba la frenó
+    prueba: pro_correccion.Prueba
+
+
+def comprueba(corridas: Path, estaciones: Path, hoy: date, curva: Optional[Curva] = None) -> Comprobado:
+    """Lo guardado contra lo medido: las corridas que pronosticaron alguno de los últimos 30 días.
+
+    Si la curva ya no gana, las filas se rehacen con el número del modelo, que es el que se va a publicar."""
     desde = hoy - timedelta(days=VENTANA + MAXIMO)
     utiles = (pro_archivo.abrir(corridas, c) for c in pro_archivo.corridas(corridas) if c.astimezone(LIMA).date() >= desde)
-    return resumen(casos(utiles, medidas(estaciones, hoy)))
+    todas, midio = list(utiles), medidas(estaciones, hoy)
+    suyos = casos(todas, midio, curva)
+    prueba = pro_correccion.prueba((c.dia, c.p, c.modelo, c.paso) for c in suyos if curva and c.evento == CORREGIDO)
+    if prueba.frena:
+        return Comprobado(resumen(casos(todas, midio)), None, prueba)
+    return Comprobado(resumen(suyos, curva), curva, prueba)
 
 
 # --- Los casos y sus puntajes -------------------------------------------------------------------------------------
 
-def casos(corridas: Iterable[Corrida], medidas: Iterable[Medida]) -> list[Caso]:
+CORREGIDO = f"lluvia24h>{pro_correccion.UMBRAL}mm"
+
+
+def _cuenta(umbral: int, dia: date, curva: Optional[Curva]) -> bool:
+    """El día en que se ajustó la curva no prueba nada de ella."""
+    return curva is None or umbral != pro_correccion.UMBRAL or dia > curva.hasta
+
+
+def casos(corridas: Iterable[Corrida], medidas: Iterable[Medida], curva: Optional[Curva] = None) -> list[Caso]:
     """Un caso por corrida, umbral, estación y día. Sin medición no hay caso: un hueco no quiere decir que no llovió."""
     por_dia = defaultdict(list)
     for m in medidas:
         if m.mm is not None:
             por_dia[m.dia].append((*celda(m.lat, m.lon), m.mm))
-    return [Caso(f"lluvia24h>{u}mm", tramo(h), dia, c.valor(dia, u, f, k), mm > u)
-            for c in corridas for dia, h in _dias(c) for f, k, mm in por_dia.get(dia, ()) for u in MOSTRADOS]
+    return [Caso(f"lluvia24h>{u}mm", tramo(h), dia, probabilidad(c, dia, u, (f, k), curva), mm > u, c.valor(dia, u, f, k))
+            for c in corridas for dia, h in _dias(c) for f, k, mm in por_dia.get(dia, ()) for u in MOSTRADOS if _cuenta(u, dia, curva)]
 
 
 def _dias(c: Corrida) -> list[tuple[date, int]]:
@@ -130,29 +158,29 @@ def climatologia(pares: list[tuple[float, bool]]) -> Optional[float]:
     return frecuencia * (1 - frecuencia)
 
 
-def resumen(todos: list[Caso]) -> list[dict]:
+def resumen(todos: list[Caso], curva: Optional[Curva] = None) -> list[dict]:
     """La sección ``verificacion`` del contrato: una fila por evento y tramo. Con menos de 30 casos no da puntaje."""
     grupos = defaultdict(list)
     for c in todos:
         grupos[c.evento, c.tramo].append(c)
-    return [_fila(evento, t, grupos[evento, t]) for evento, t in sorted(grupos, key=lambda x: (x[0], TRAMOS.index(x[1])))]
+    return [_fila(evento, t, grupos[evento, t], ALTA_CORREGIDA if curva and evento == CORREGIDO else ALTA) for evento, t in sorted(grupos, key=lambda x: (x[0], TRAMOS.index(x[1])))]
 
 
-def _fila(evento: str, t: str, suyos: list[Caso]) -> dict:
+def _fila(evento: str, t: str, suyos: list[Caso], alta: float) -> dict:
     pares, dias = [(c.p, c.paso) for c in suyos], [c.dia for c in suyos]
     alcanza = len(pares) >= MINIMO
     return {"evento": evento, "tramo": t, "casos": len(pares), "brier": round(brier(pares), 4) if alcanza else None,
             "brierClimatologia": round(climatologia(pares), 4) if alcanza else None,
-            "desde": min(dias).isoformat(), "hasta": max(dias).isoformat(), "dias": len(set(dias)), "altas": _altas(suyos)}
+            "desde": min(dias).isoformat(), "hasta": max(dias).isoformat(), "dias": len(set(dias)), "altas": _altas(suyos, alta)}
 
 
-def _altas(suyos: list[Caso]) -> Optional[dict]:
-    """De las veces que dijo «Probable», en cuántas pasó. Es lo que se puede decir en una frase; el puntaje de Brier, no."""
-    altas = [c for c in suyos if c.p >= ALTA]
+def _altas(suyos: list[Caso], alta: float) -> Optional[dict]:
+    """De las veces que dijo un número alto, en cuántas pasó. Es lo que se puede decir en una frase; el puntaje de Brier, no."""
+    altas = [c for c in suyos if c.p >= alta]
     dias = len({c.dia for c in altas})
     if len(altas) < MINIMO or dias < MINIMO_DIAS:
         return None
-    return {"desde": ALTA, "casos": len(altas), "dias": dias, "dicho": round(sum(c.p for c in altas) / len(altas), 2),
+    return {"desde": alta, "casos": len(altas), "dias": dias, "dicho": round(sum(c.p for c in altas) / len(altas), 2),
             "ocurrio": round(sum(c.paso for c in altas) / len(altas), 2)}
 
 
