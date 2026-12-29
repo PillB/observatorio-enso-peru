@@ -15,7 +15,7 @@ AHORA = "2026-12-29T04:30:00Z"
 PUNTOS = {e["codigo"]: (e["latitud"], e["longitud"]) for e in json.loads((CARPETA / "lagunas-estaciones.json").read_text())["estaciones"]}
 
 
-def lee(ahora: str = AHORA, **cambia):
+def lee(ahora: str = AHORA, estado: dict | None = None, **cambia):
     """``cambia``: nombre del archivo, sin extensión y con «_», → función sobre su JSON, o una falla."""
     def pedir(clave: str, url: str) -> bytes:
         cambio = cambia.get(clave.removesuffix(".json").replace("-", "_"))
@@ -23,7 +23,7 @@ def lee(ahora: str = AHORA, **cambia):
             raise cambio
         d = json.loads((CARPETA / clave).read_text())
         return json.dumps(cambio(d) if cambio else d).encode()
-    return ext_lagunas.lagunas(Contexto(desde_iso(ahora), pedir, {}))
+    return ext_lagunas.lagunas(Contexto(desde_iso(ahora), pedir, {} if estado is None else estado))
 
 
 def filas(lectura) -> dict:
@@ -102,6 +102,34 @@ def test_un_verde_que_no_se_pudo_leer_no_queda_en_verde():
     fila = filas(lectura)["Upiscocha (Cusco)"]
     assert (fila["estado"], fila["valor"], lectura.censo) == ("sin_dato", None, (5, 4))
     assert [c for c, _ in lectura.avisos] == ["tablero-fila-ilegible"]
+
+
+ROJA = estaciones(lambda l: [{**e, "semaforo": "rojo" if "LAZUN" in e["codigo"] else "verde"} for e in l])
+
+
+@pytest.mark.parametrize("despues", [
+    estaciones(lambda l: [{**e, "activa": "LAZUN" not in e["codigo"], "semaforo": "verde"} for e in l]),
+    estaciones(lambda l: [{**e, "semaforo": "verde"} for e in l if "LAZUN" not in e["codigo"]]),
+    {**estaciones(lambda l: [{**e, "semaforo": "verde"} for e in l]), "laguna_lazohuntay": FuenteCaida("no respondió")},
+    {"lagunas_estaciones": FuenteCaida("no respondió")},
+], ids=["inactiva", "fuera de la lista", "verde sin comprobar", "nada responde"])
+def test_una_que_estaba_en_rojo_no_se_olvida_si_deja_de_leerse(despues):
+    """El aluvión puede dañar la estación: sin esto, la cinta decía que no hay rojos."""
+    estado: dict = {}
+    lee(AHORA, estado, **ROJA)
+    fila = filas(lee("2026-12-29T05:30:00Z", estado, **despues))["Lazohuntay (Junín)"]
+    assert (fila["estado"], fila["valor"], fila["nivel"]["rango"], desde_iso(fila["datosHasta"])) == ("atrasado", 3, 3, desde_iso(AHORA))
+    assert fila["motivo"].startswith("Estaba en rojo el 28/12 a las 23:30. ")
+
+
+def test_la_que_estaba_en_rojo_se_olvida_a_los_tres_dias_o_con_un_verde_comprobado():
+    estado: dict = {}
+    lee(AHORA, estado, **ROJA)
+    with pytest.raises(FuenteCaida):
+        lee("2027-01-01T05:00:00Z", dict(estado), lagunas_estaciones=FuenteCaida("no respondió"))
+    lee("2026-12-29T05:30:00Z", estado, **estaciones(lambda l: [{**e, "semaforo": "verde"} for e in l]))
+    with pytest.raises(FuenteCaida):
+        lee("2026-12-29T06:30:00Z", estado, lagunas_estaciones=FuenteCaida("no respondió"))
 
 
 @pytest.mark.parametrize("nivel, dice", [(4646.0, ", justo en su umbral crítico"), (4645.99, ", a 1 cm de su umbral crítico"), (4647.5, ", 1,50 m sobre su umbral crítico")])

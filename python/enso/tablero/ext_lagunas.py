@@ -27,6 +27,8 @@ ESCALA = "INAIGEM, semáforo de lagunas glaciares"
 SIN_COLOR = "El INAIGEM le pone un color que el Tablero no conoce"
 SIN_COMPROBAR = "No se pudo leer su nivel: su verde no está comprobado"
 SIN_LEER = "no se pudo leer su nivel"
+#: Memoria de las lagunas que no estaban en verde, y por cuántas horas se sigue diciendo si dejan de poder leerse.
+ALTAS, HORAS_ALTA = "lagunas-altas", 72
 COLORES = {"verde": 0, "amarillo": 1, "naranja": 2, "rojo": 3}
 
 
@@ -144,14 +146,48 @@ def _comprueba(por_codigo: dict[str, dict]) -> None:
         raise EscalaCambiada("el semáforo de las lagunas trae colores que no conocemos", repr(conocidas[0].get("semaforo"))[:40])
 
 
-def lagunas(ctx: Contexto) -> Lectura:
+def _estaba(ctx: Contexto, fila: dict) -> dict:
+    """Una que estaba alta y hoy no se puede saber sigue diciendo cómo estaba, con su hora: el aluvión puede dañar la estación o hacer que
+    salga de la lista. Solo un verde comprobado la baja."""
+    memoria, codigo = ctx.estado.setdefault(ALTAS, {}), fila["ambito"]["codigo"]
+    if fila["estado"] == "vigente":
+        memoria.pop(codigo, None)
+        if fila["valor"]:
+            memoria[codigo] = {"nivel": fila["nivel"], "hora": fila["datosHasta"]}
+        return fila
+    antes = memoria.get(codigo)
+    if not antes or horas(ctx.ahora, desde_iso(antes["hora"])) > HORAS_ALTA:
+        memoria.pop(codigo, None)
+        return fila
+    hora = desde_iso(antes["hora"])
+    motivo = f"Estaba en {antes['nivel']['original']} el {hora.astimezone(LIMA):%d/%m a las %H:%M}. {fila['motivo']}"
+    return indicador(fila["id"], "rios", NOMBRE, "nivel", INAIGEM, fila["ambito"], antes["nivel"]["rango"], hora, nivel_=antes["nivel"], atrasado=motivo)
+
+
+def _de_antes(ctx: Contexto, exc: FuenteCaida) -> Lectura:
+    """Si hoy no responde nada, las que estaban altas; si ninguna lo estaba, es una fuente caída como las demás."""
+    filas = [_estaba(ctx, _falta(codigo, f"INAIGEM: {exc}")) for codigo in LAGUNAS]
+    altas = [desde_iso(f["datosHasta"]) for f in filas if f["datosHasta"]]
+    if not altas:
+        raise exc
+    return Lectura(filas, max(altas), (len(filas), 0), f"No se pudo leer: {exc}", [("tablero-fuente-caida", f"no llegaron las lagunas: {exc}")])
+
+
+def _de_hoy(ctx: Contexto) -> Lectura:
     por_codigo = {e["codigo"]: e for e in _estaciones(ctx)}
     _comprueba(por_codigo)
     filas = [_una(ctx, codigo, por_codigo.get(codigo)) for codigo in LAGUNAS]
     leidas = [f for f in filas if f["estado"] == "vigente"]
     nuevas = sorted(set(por_codigo) - set(LAGUNAS))
     hasta = max((f["datosHasta"] for f in filas if f["datosHasta"]), default=iso(ctx.ahora))
-    return Lectura(filas, desde_iso(hasta), (len(filas), len(leidas)), f"{len(leidas)} de {len(filas)} lagunas leídas", _avisos(filas, nuevas))
+    return Lectura([_estaba(ctx, f) for f in filas], desde_iso(hasta), (len(filas), len(leidas)), f"{len(leidas)} de {len(filas)} lagunas leídas", _avisos(filas, nuevas))
+
+
+def lagunas(ctx: Contexto) -> Lectura:
+    try:
+        return _de_hoy(ctx)
+    except FuenteCaida as exc:
+        return _de_antes(ctx, exc)
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(INAIGEM, lagunas)]
