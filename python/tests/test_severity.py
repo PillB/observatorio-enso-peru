@@ -103,3 +103,14 @@ def test_alerts_in_feed_carry_severity_and_validity(monkeypatch):
     a = out[0]
     assert a["severity"]["label"] == "Nivel 4" and a["severity"]["rank"] == 3
     assert a["kind"] == "pronostico" and a["phaseAtPublication"] == "vigente" and a["valid"]["until"] == "2026-10-22T17:00:00Z"
+
+
+@pytest.mark.parametrize("feed, kind", [
+    ("senamhi-quebradas", "pronostico"), ("senamhi-lluvias", "pronostico"), ("senamhi-incendios", "pronostico"),
+    ("dhn-avisos", "pronostico"), ("ptwc-mensajes", "pronostico"), ("ptwc-wepa40", "pronostico"),
+    ("senamhi-telegram", "pronostico"), ("senamhi-hidrologicos", "en-curso"), ("igp-cenvul-boletines", "en-curso"),
+    ("igp-cenvul-alertas", "en-curso"), ("firms-focos", "deteccion"), ("usgs-sismos", "reporte"),
+])
+def test_what_each_source_publishes(feed, kind):
+    """Una alerta de volcán leída como «reporte» sale del mapa y el Boletín la cuenta como un daño."""
+    assert SV.kind_of(feed, "Un titular cualquiera") == kind

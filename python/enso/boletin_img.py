@@ -138,6 +138,13 @@ def change_lines(changes: list[dict], room: int) -> list[str]:
     return out
 
 
+def missing_line(counts: dict) -> str:
+    """Que falta el nuevo pronóstico de 24 horas, junto a los contadores: la imagen se comparte suelta, y el 28 de diciembre de 2026 a la
+    1:20 mostraba 3 departamentos en rojo de los 16 de la mañana, sin decir por qué."""
+    n = counts.get("sinPronostico")
+    return f"FALTA EL NUEVO PRONOSTICO DE 24 H: EL ANTERIOR DABA MAS EN {n}" if n else ""
+
+
 def share_png(doc: dict) -> bytes:
     """La imagen de la edición: mosaico a la izquierda; contadores, ENFEN y la frase de resumen a la derecha."""
     from . import boletin as B
@@ -178,6 +185,7 @@ def share_png(doc: dict) -> bytes:
         c.text(x + (bw - c.text_width(n, 6)) // 2, cy + 14, n, 6, fg)
         c.text(x + (bw - c.text_width(lbl, 2)) // 2, cy + 74, lbl, 2, fg)
     c.text(cx, cy + bh + 12, "DEPARTAMENTOS SEGUN EL NIVEL MAS ALTO DE SUS AVISOS OFICIALES", 2, muted)
+    c.text(cx, cy + bh + 32, missing_line(counts), 2, B.LEVELS[3][2])
     # ENFEN.
     y = cy + bh + 52
     e = ((doc.get("enso") or {}).get("enfen")) or {}

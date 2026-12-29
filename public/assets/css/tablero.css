@@ -688,4 +688,9 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 @media (min-width: 1100px) { .tb-cab h1.tb-larga { font-size: 1.32rem; } .tb-sala .tb-cab h1.tb-larga { font-size: 1.2rem; } }
 /* Quién informa lo del titular, junto a él y en el alto de su renglón. */
 .tb-segun { display: flex; flex-wrap: wrap; gap: 0 0.8rem; color: var(--fg-2); font-size: 0.8rem; line-height: 1.1; }
-@media (min-width: 1100px) { .tb-segun { flex: 1 1 0; flex-direction: column; } }
+/* Quien informa va en un renglón por fuente. Con la etiqueta más larga («Frente interno y Lluvia prevista: datos de ejemplo») quedaba en 60 px y cinco renglones: ahora se parte la etiqueta. */
+@media (min-width: 1100px) {
+  .tb-segun { flex: 1 1 0; flex-direction: column; min-width: 9.5rem; }
+  .tb-segun span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tb-segun ~ .tb-ejemplo-g { font-size: 0.86rem; line-height: 1.1; padding-block: 0.1rem; white-space: normal; text-align: center; text-wrap: balance; flex: 0 999999 auto; min-width: 12rem; }
+}

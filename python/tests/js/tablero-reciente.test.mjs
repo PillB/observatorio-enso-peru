@@ -166,7 +166,8 @@ const AGUA = [imprevistos('PE', PE, 3, 4), imprevistos('24', TUMBES, 1, 1), impr
 
 test('un corte imprevisto pone el agua en rojo; solo programados, no', () => {
   const f = fila(docs(...AGUA), 'agua');
-  assert.deepEqual([f.chip, f.texto, f.cifra], ['r3', 'Cortes imprevistos en Lima y Tumbes', '3 de 4 cortes en curso']);
+  assert.deepEqual([f.chip, f.texto, f.cifra], ['r3', 'Cortes imprevistos en Lima y Tumbes', '3 imprevistos de 4 en curso']);
+  assert.equal(fila(docs(imprevistos('PE', PE, 1, 26), corte(4, 'imprevisto', TUMBES, '2026-12-21T20:00:00Z')), 'agua').cifra, '1 imprevisto de 26 en curso');
   assert.notEqual(fila(docs(imprevistos('PE', PE, 0, 1), corte(3, 'programado', LIMA, '2026-12-25T21:00:00Z')), 'agua').chip, 'r3');
 });
 
