@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import json
+from collections import Counter
 from datetime import timedelta
 from pathlib import Path
 
@@ -279,7 +280,7 @@ def test_un_rio_en_nivel_0_con_dato_viejo_no_es_normal():
     assert (puente["estado"], puente["nivel"]["rango"], puente["nivel"]["texto"]) == ("vigente", 2, "Umbral naranja")
     assert filas["rio-umbral:20"]["nivel"]["rango"] == 2 and filas["rio-umbral:20"]["valor"] == 1
     # En el país: naranja la de Piura y amarillas Santa María de Nanay y Requena.
-    assert filas["rio-umbral:PE"]["valor"] == 3
+    assert (filas["rio-umbral:PE"]["valor"], filas["rio-umbral:PE"]["nivel"]["texto"]) == (3, "1 en umbral naranja, 2 en umbral amarillo")
     # Tumbes: cuenta solo las que están al día (Cabo Inga no).
     assert filas["rio-umbral:24"]["denominador"] < sum(1 for f in filas_de("estaciones")
                                                        if f["properties"]["nom_departamento"] == "TUMBES")
@@ -382,6 +383,13 @@ def test_quebradas_cuenta_distritos_y_no_filas():
     assert sorted(por_distrito) == sorted(r for r in a_mano.values() if r)  # todos los nombres tienen su UBIGEO
     imaza = filas["aviso-quebradas:010205"]
     assert (imaza["ambito"]["nombre"], imaza["nivel"]["rango"]) == ("Imaza", a_mano[("AMAZONAS", "BAGUA", "IMAZA")])
+
+
+def test_la_fila_de_quebradas_no_pone_a_todos_en_el_color_del_peor():
+    """«Nivel 4 (rojo). 738 distritos» se leía como 738 en rojo, y eran 152 (29-12-2026)."""
+    pais, hay = leido(s.quebradas, "2026-12-18T18:00:00Z")["quebradas-distritos:PE"], Counter(_rangos_a_mano().values())
+    assert pais["nivel"]["texto"] == f"{hay[3]} en nivel 4 (rojo), {hay[2]} en nivel 3 (naranja), {hay[1]} en nivel 2 (amarillo)"
+    assert (pais["nivel"]["rango"], pais["valor"]) == (3, hay[3] + hay[2] + hay[1])
 
 
 def test_un_distrito_nuevo_lleva_el_aviso_del_que_se_separo_sin_sumar_al_total(tmp_path):
