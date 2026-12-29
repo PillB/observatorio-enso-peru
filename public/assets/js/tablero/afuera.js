@@ -3,6 +3,7 @@
 // La vigencia se calcula aquí, con la hora de la consulta y el atraso máximo de cada fuente: «vigente» en el documento
 // quiere decir vigente cuando se armó, y un robot detenido lo dejaría «vigente» para siempre.
 import { esDeclaracion } from './declaraciones.js';
+import { esNotaMtc } from './notas-mtc.js';
 import { esEvento } from './reciente.js';
 import { horasDesde, ms } from './tiempo.js';
 
@@ -57,12 +58,13 @@ export const soloInternoDeEjemplo = ({ externo, interno }) => Boolean(interno?.d
 /** Lo interno que puede entrar, ordenar o contar entre lo de afuera: lo inventado, no. */
 export const internoQueCuenta = (docs) => (soloInternoDeEjemplo(docs) ? null : docs.interno);
 
-/** Todos los indicadores, del robot y a mano, con su vigencia a la hora ``ahora``. Lo que dijo una autoridad no es un indicador: sale por ``declaracionesDe``. */
+/** Todos los indicadores, del robot y a mano, con su vigencia a la hora ``ahora``. Lo que dijo una autoridad no es un indicador: sale por
+ * ``declaracionesDe`` y, si es una nota del MTC sobre un tramo cerrado, por ``notasMtcDe``. */
 export function indicadores(docs, ahora) {
   const { externo } = docs;
   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
   const manuales = (internoQueCuenta(docs)?.registros || []).filter((r) => r.tipo === 'registro_externo');
-  return [...(externo?.indicadores || []).filter((i) => !esDeclaracion(i)).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...manuales.map((r) => aMano(r, ahora))];
+  return [...(externo?.indicadores || []).filter((i) => !esDeclaracion(i) && !esNotaMtc(i)).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...manuales.map((r) => aMano(r, ahora))];
 }
 
 // --- Qué toca a una sede ------------------------------------------------------------------------------------------

@@ -4,6 +4,7 @@ import { fmtNumber } from '../lib/format.js';
 import { daNivel, indicadores, internoQueCuenta, termino } from './afuera.js';
 import { cambio, cambioNivel, cifra, deBoletin, frenteA, nombreDe, PALABRA, semanaDe } from './cifras.js';
 import { CAUSA, porLugar, sedesActivas } from './contraste.js';
+import { notasMtcDe } from './notas-mtc.js';
 import { colorPropio, esAntiguo, esCorte, esEvento, esRojoPropio, eventosDe, temaDe, ligada } from './reciente.js';
 import { esSuprimido } from './reglas.js';
 import { cuando, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
@@ -510,7 +511,7 @@ export function afuera(docs, ahora) {
     const dicho = filaDe(id, { lista, antiguos, sueltos: completa }, ahora);
     const antes = cambioNivel(dicho.peores || [], ahora, (l) => lugares(l, lista));
     const { da, ...num } = numero(dicho, lista, ahora);
-    const fila = { id, titulo, lista: completa, antiguos, faltan: completa.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), nuevo: antes.nuevo, nivelAntes: antes.texto, ...dicho, ...num, dichos: dicho.dichos || (da ? [da] : []) };
+    const fila = { id, titulo, lista: completa, antiguos, faltan: completa.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), nuevo: antes.nuevo, nivelAntes: antes.texto, ...dicho, ...num, dichos: dicho.dichos || (da ? [da] : []), ...(id === 'transporte' ? { notas: notasMtcDe(docs) } : {}) };
     return { ...fila, grupo: grupoDe(fila) };
   });
 }

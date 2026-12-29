@@ -3,6 +3,7 @@ import { enumera } from './modelo1.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { separa } from './cortes-geo.js';
+import { notasDeTramos } from './notas-mtc.js';
 import { chip, enlace } from './piezas.js';
 import { DIA, diaLima, fechaCorta, ms, sumaDias } from './tiempo.js';
 import { PASO, puntos } from './vias.js';
@@ -33,9 +34,13 @@ const linea = (ahora, conVia) => (x) => html`<li data-id="${x.id}">${paso(x.rang
 
 const cuentas = (g) => [g.cerrados && n(g.cerrados, 'cerrado', 'cerrados'), g.limitados && `${fmtNumber(g.limitados)} con límite`, g.demoran && `${fmtNumber(g.demoran)} con demora`].filter(Boolean).join(' · ');
 
-const ruta = (ahora) => (g) => html`<section class="tb-zona"><h3>${g.nombre} <span class="tb-nota">${cuentas(g)}</span></h3>${g.une ? html`<p class="tb-nota">${g.une}</p>` : ''}<ul>${g.tramos.map(linea(ahora, !g.une))}</ul></section>`;
+/** Lo que dice el propio MTC del plazo o de la ruta alterna, con sus palabras. Una nota habla de todo el tramo: va una vez. */
+const nota = (ahora) => (x) => html`<li data-id="${x.id}"><span>${enlace(x.enlace, x.titulo) || x.titulo}<span class="tb-linea">${x.resumen} Nota del MTC sobre ${x.tramo.replace(' - ', ' y ')}, ${dia(ms(x.dia), ahora)}</span></span></li>`;
+const notas = (l, ahora) => (l.length ? html`<ul class="tb-notas-mtc">${l.map(nota(ahora))}</ul>` : '');
 
-const resumen = (v, ahora) => html`${datos(v)}<div class="tb-zonas-agua">${v.rutas.map(ruta(ahora))}
+const ruta = (ahora, dichas) => (g) => html`<section class="tb-zona"><h3>${g.nombre} <span class="tb-nota">${cuentas(g)}</span></h3>${g.une ? html`<p class="tb-nota">${g.une}</p>` : ''}<ul>${g.tramos.map(linea(ahora, !g.une))}</ul>${notas(notasDeTramos(dichas, g.tramos), ahora)}</section>`;
+
+const resumen = (v, ahora) => html`${datos(v)}<div class="tb-zonas-agua">${v.rutas.map(ruta(ahora, v.notas || []))}
   ${v.otros.cuantos ? html`<section class="tb-zona"><h3>Otras vías con límite <span class="tb-nota">${fmtNumber(v.otros.cuantos)}</span></h3><p>${v.otros.donde.map(([d, k]) => `${d} ${fmtNumber(k)}`).join(', ')}. <span class="tb-nota">Una por una, en el mapa.</span></p></section>` : ''}</div>`;
 
 // --- Mapa ---------------------------------------------------------------------------------------------------------

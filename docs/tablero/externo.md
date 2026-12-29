@@ -42,6 +42,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
 | `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura. Si el corte de la tabla anotado más tarde tiene más de 36 horas, se perdió una lectura: no se publican los anunciados y el robot avisa |
 | `mtc-tramos` | reporte | mientras el tramo siga afectado | Del mismo libro: un hecho por vía nacional cerrada (`tramo`), con paso limitado (`via-limitada`) o restringida sin más detalle (`via-demora`, solo las de los últimos 7 días). De las dos primeras, también el tramo y la ruta alterna que escribe. Si el reporte se atrasa, la lista sigue hasta 72 h con su fecha |
+| `mtc-notas` | reporte | mientras el reporte dé el tramo por cerrado | Las nueve últimas notas de prensa del MTC, en `noticias.json` de gob.pe: las que nombran juntos los dos extremos de un tramo cerrado (`via-nota`) |
 | `defensoria-notas`, `defensoria-protestas` | reporte | 96 h sin una nota nueva | Notas diarias de la Defensoría, por la API pública de su WordPress |
 | `midagri-mercado` | reporte | 6 días | Boletín en PDF de cada día hábil, en la página del mes de gob.pe |
 | `cdc-diarreas`, `cdc-respiratorias` | reporte | 13 días | Salas interactivas del CDC. Si una no responde y no hay nada guardado, su boletín en PDF, que va dos semanas detrás |
@@ -300,6 +301,15 @@ que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dic
 
 El MTC publica dos reportes al día. Si el siguiente debía estar hace más de tres horas, `mtc-vias` y `mtc-tramos` pasan a «Atrasado» en su ficha y dicen desde cuándo
 falta. Sus cifras siguen a la vista hasta las 36 horas: una vía cerrada no se abre porque falte un reporte (T313).
+
+## Lo que dice el MTC de un tramo cerrado
+
+El reporte trae el kilómetro y la causa, pero casi nunca el plazo ni la ruta alterna. Esos salen en las notas de prensa del ministerio: la del 27 de diciembre de 2026
+decía que Atico-Ocoña «estará cerrada unos 15 días» y daba la ruta por Nazca. La familia `via-nota` lleva el título y el resumen de cada nota, sin cambiarles nada, con esta forma:
+«título». resumen Tramo: Atico - Ocoña. El plazo y la ruta no van en campos aparte: gob.pe corta el resumen y la ruta entera está solo en la nota, que va enlazada (T314).
+
+Una nota sale si nombra seguidos los dos extremos del tramo, si no es de antes del cierre y mientras el reporte lo dé por cerrado (T315). Gob.pe la quita de su lista en unos dos
+días, así que el robot la guarda hasta 30. No lleva valor ni nivel y no entra en ningún conteo ni color: la pantalla la pide aparte con `notasMtcDe` (`notas-mtc.js`).
 
 ## Lo dicho por autoridades
 
