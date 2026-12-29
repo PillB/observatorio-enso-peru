@@ -220,7 +220,7 @@ export function sostiene(raiz, lugar, { firme = true } = {}) {
       if (libre) quita(); else setTimeout(suelta, 1200);
     },
     /** Otra vista ocupa su lugar: no queda nada de esta. */
-    suelta() { lista = true; toques.fin(); suelta(); },
+    suelta() { lista = true; suelta(); },
   };
   actual = h;
   raiz.style.minHeight = `${lugar.alto || 0}px`;

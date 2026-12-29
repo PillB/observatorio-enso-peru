@@ -526,3 +526,33 @@ def test_lo_que_la_persona_cambia_mientras_carga_no_lo_pisa_lo_guardado(abre, to
     visto = p.evaluate("""() => [raiz.querySelector('#t-texto').value, raiz.querySelector('#t-lista').value,
       raiz.querySelector('#t-caja').open, raiz.querySelector('#t-dos').getAttribute('aria-pressed')]""")
     assert visto == (["nuevo", "a", False, "true"] if toca else ["viejo", "b", True, "false"])
+
+
+def test_lo_que_se_toca_despues_de_soltar_la_pagina_tampoco_se_pisa(abre):  # noqa: F811
+    """Un enlace dentro de la página suelta el desplazamiento antes de que la vista termine de cargar."""
+    p = abre(COMPUTADORA)
+    _abre(p, "#/zona")
+    p.evaluate(VISTA)
+    p.evaluate("""() => { raiz.querySelector('#t-texto').value = 'viejo'; const l = lugar.tomaLugar(raiz);
+      raiz.querySelector('#t-texto').value = ''; window.h = lugar.sostiene(raiz, l); lugar.sueltaTodo(); }""")
+    p.locator("#t-texto").fill("nuevo")
+    p.locator("#t-texto").blur()
+    p.evaluate("() => h.termina({})")
+    assert p.locator("#t-texto").input_value() == "nuevo"
+
+
+def test_una_seccion_que_la_persona_plego_y_una_opcion_que_cambio_se_quedan_asi(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, "#/zona")
+    p.evaluate(VISTA)
+    p.evaluate("""() => { raiz.insertAdjacentHTML('beforeend', `<label><input type="radio" name="g" id="t-r1">1</label>
+        <label><input type="radio" name="g" id="t-r2">2</label><section id="t-sec" class="foldable">
+        <button type="button" class="fold-btn">Plegar</button></section>`);
+      document.addEventListener('fold:reveal', (e) => e.detail.classList.remove('folded'));
+      raiz.querySelector('#t-r1').checked = true; const l = lugar.tomaLugar(raiz);
+      raiz.querySelector('#t-r1').checked = false; raiz.querySelector('#t-sec').classList.add('folded');
+      window.h = lugar.sostiene(raiz, l); }""")
+    p.locator("#t-r2").check()
+    p.locator("#t-sec .fold-btn").press("Enter")
+    p.evaluate("() => h.termina({})")
+    assert p.evaluate("() => [raiz.querySelector('#t-r2').checked, raiz.querySelector('#t-sec').classList.contains('folded')]") == [True, True]
