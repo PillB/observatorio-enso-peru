@@ -2271,6 +2271,14 @@ def test_a_copied_link_opens_the_same_view_in_another_browser(site, browser, rut
         otra.close()
 
 
+def _toca_pestana(pg, ruta):
+    """Como una persona: la pestaña que no cabe en la fila (depende del ancho y de la letra) está dentro de «Más»."""
+    enlace = pg.locator(f"#nav a[data-route='{ruta}']")
+    if not enlace.is_visible():
+        pg.locator("#nav .nav-more > .nav-gbtn").click()
+    enlace.click()
+
+
 def test_stating_the_view_keeps_the_rest_of_the_address_and_the_history(site, browser):
     """La vista se anota sin sumar un paso a «Atrás», sin tocar los demás filtros y sin que Noticias deje de anotar los suyos
     (la dirección tiene un solo dueño, E26)."""
@@ -2302,15 +2310,15 @@ def test_stating_the_view_keeps_the_rest_of_the_address_and_the_history(site, br
         pg.locator("[data-vista='resumen']").click()
         expect(pg).to_have_url(re.compile(r"#/noticias\?vista=resumen$"))
         # Tocar en el menú la pestaña en la que ya se está no suma pasos; con un filtro puesto, «Atrás» lo devuelve.
-        pasos, menu = pg.evaluate("history.length"), pg.locator("#nav a[data-route='noticias']")
+        pasos = pg.evaluate("history.length")
         for _ in range(3):
-            menu.click()
+            _toca_pestana(pg, "noticias")
             _puesta(pg, "resumen")
             expect(pg).to_have_url(re.compile(r"#/noticias\?vista=resumen$"))
         assert pg.evaluate("history.length") == pasos
         pg.locator(".amap-filters [data-f='nivel'][data-v='3']").click()
         expect(pg).to_have_url(re.compile("nivel=3"))
-        menu.click()
+        _toca_pestana(pg, "noticias")
         expect(pg).to_have_url(re.compile(r"#/noticias\?vista=resumen$"))
         pg.go_back()
         expect(pg).to_have_url(re.compile("nivel=3"))
@@ -2329,7 +2337,7 @@ def test_back_returns_the_view_of_a_link_after_touching_the_same_tab(site, brows
         go(pg, base, "costero")
         pg.goto(f"{base}#/{ruta}?vista=cuencas")
         _puesta(pg, "cuencas")
-        pg.locator(f"#nav a[data-route='{ruta}']").click()
+        _toca_pestana(pg, ruta)
         _puesta(pg, "resumen")
         pg.go_back()
         expect(pg).to_have_url(re.compile(rf"#/{ruta}\?vista=cuencas$"))
