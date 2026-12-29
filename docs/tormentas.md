@@ -334,19 +334,32 @@ Todos los números, por ventana y zona, en [prueba-tormentas.json](tablero/prueb
 Escrita el 29 de diciembre de 2026, antes de contar ningún día. Los árboles solos siguen en la página. La mezcla se compara después, con los
 archivos de satélite y de los modelos del tiempo que quedan guardados en sus fuentes: no cuesta nada y no toca lo que está en marcha.
 
-- **Qué se compara.** Los árboles de hoy y su mezcla con las tres redes, con los pesos congelados. `tormentas_temporada.py` se niega si son otros.
+- **Qué se compara.** Los árboles de hoy y su mezcla con las tres redes, con los pesos congelados. `tormentas_temporada.py` se niega si son otros. A la mezcla se
+  le suma 0,1 en escala logarítmica: su 18,5 % pasa a ser 20 %, y así marca tanto como los árboles (T647).
 - **En qué días.** Todos desde el 30 de diciembre de 2026, sin saltar ninguno. En cada hora se usa solo la corrida que ya se habría publicado.
-- **Cuándo se mira.** Una sola vez: con 55 días en que empezó una lluvia fuerte en la costa, o el 30 de abril de 2027 con lo que haya. Antes, el programa no
-  dice cómo va cada uno.
+- **Si faltan archivos.** El día que no aparece tras 15 días de intentos, en tres fechas o más, queda fuera para los dos, y el resultado lo nombra. Si quedan fuera más de
+  1 de cada 10, no se adopta.
+- **Hasta cuándo.** Hasta el día en que se llega a 55 con lluvia fuerte que empieza en la costa, o el 30 de abril de 2027. Lo que se cuente después no cambia el
+  resultado, y antes el programa no dice cómo va cada uno.
 - **Se adopta la mezcla solo si,** en la ventana de 3 a 6 horas, cumple las cuatro:
   1. Su error (Brier) en todo el Perú es al menos 2 % menor que el de los árboles, con todo el intervalo del 90 % sobre cero.
   2. En la costa su error no es más de 0,5 % mayor.
   3. Marcando desde 20 %, el intervalo del 90 % descarta que anuncie 5 puntos menos de lluvias, en la costa y también en todo el Perú.
   4. Cuando dice de 40 a 60 %, no ocurre más de 5 puntos por encima de lo que dijo.
-- **Si no,** siguen los árboles solos.
+- **Si no,** siguen los árboles solos. Un «no» quiere decir que no quedó demostrado, no que la mezcla sea peor.
+
+**Qué se sabe de antes.** Con árboles ajustados hasta octubre, en 46 días desde noviembre y en toda la costa:
+
+| | Anunciadas, árboles | Mezcla tal cual | Mezcla con 0,1 | Error, mezcla con 0,1 |
+|---|---|---|---|---|
+| Costa, 9736 lluvias en 43 días | 81 % | −0,1 puntos [−2,3 a 1,7] | 2,3 [0,6 a 3,9] | 1,6 % menor [−0,1 a 2,9] |
+| Todo el Perú | 66 % | −5,9 [−7,3 a −4,7] | −1,9 [−3,0 a −0,8] | 2,9 % menor [2,0 a 3,6] |
+
+Tal cual, la mezcla no habría cumplido la condición 3. Sorteando esos mismos días, si los dos anunciaran lo mismo, 55 días bastan para cumplirla en 98 de cada 100
+intentos. Es una cuenta optimista: sale de 10 rachas de una sola temporada.
 
 **Lo que esta prueba no ve:** un modelo del tiempo que llega tarde, una descarga que falla y la corrección diaria con lo ocurrido en vivo, que aquí no lleva ninguno
-de los dos (T646). De los días ya mirados, la condición 3 falla en todo el Perú hacia adelante (59 contra 66 %): con esta regla la mezcla no habría entrado.
+de los dos (T646).
 
 ## Rutas que se probaron y se descartaron
 

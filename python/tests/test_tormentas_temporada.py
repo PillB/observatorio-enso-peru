@@ -67,6 +67,35 @@ def test_antes_de_tiempo_no_dice_como_va_cada_uno(tmp_path, capsys):
     assert capsys.readouterr().out == ""
 
 
+def test_correrla_mas_tarde_da_lo_mismo():
+    """La mezcla pierde en los primeros 55 días de la costa y gana en todos los que siguen."""
+    dias = temporada(110)
+    for d in list(dias)[:55]:
+        dias[d] = dia(vistas_costa=50)
+    a_tiempo = t.resuelve({d: x for d, x in dias.items() if d < t.DESDE + timedelta(days=55)})
+    assert t.resuelve(dias) == a_tiempo and not a_tiempo["seAdopta"] and a_tiempo["dias"] == 55
+
+
+def test_un_dia_sin_archivos_queda_fuera_con_su_nombre_y_no_detiene_la_decision():
+    dias = temporada(70)
+    dias[t.DESDE + timedelta(days=3)] = {"fuera": "no hay GFS"}
+    x = t.resuelve(dias)
+    assert t.falta(dias) == "" and x["seAdopta"] and x["fuera"] == {"2027-01-02": "no hay GFS"}
+    assert x["dias"] == 55 and x["hasta"] == str(t.DESDE + timedelta(days=55))  # uno más, por el que faltó
+    dias |= {t.DESDE + timedelta(days=n): {"fuera": "no hay GFS"} for n in range(8)}
+    assert not t.resuelve(dias)["seAdopta"]
+
+
+@pytest.mark.parametrize("dias, ya", [((0, 0, 0), False), ((0, 15), False), ((0, 1, 14), False), ((0, 7, 15), True)])
+def test_un_dia_solo_queda_fuera_tras_quince_dias_de_intentos(tmp_path, dias, ya):
+    hoy = date(2027, 3, 1)
+    assert [t.no_aparece(tmp_path / "x" / "dia.json", hoy + timedelta(days=n)) for n in dias][-1] is ya
+
+
+def test_lo_que_se_le_suma_a_la_mezcla_lleva_el_18_y_medio_al_20():
+    assert t.sube(np.array([0.1845, 0.5])) == pytest.approx([0.2, 0.525], abs=5e-4)
+
+
 def test_con_otros_pesos_no_se_cuenta(tmp_path):
     for nombre in t.CONGELADOS:
         (tmp_path / nombre).write_bytes((t.rasgos.DATOS / nombre).read_bytes())
