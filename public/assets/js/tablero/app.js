@@ -47,7 +47,6 @@ import { salida } from './salida.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
-import { enSuSemana } from './capa-casos.js';
 import { detalleLugar, detalleSemaforo, detalleTema, explicaCapaDe, explicaNumero, explicaSemaforo, explicaTema, listaDe, tablaLugares } from './temas-vista.js';
 import { detalleVariacion } from './variacion-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
@@ -294,7 +293,7 @@ function temaDe(id) {
 /** Uno de los cinco temas: sus números, qué significan y dónde. */
 function abreUnTema(id) {
   const t = temaDe(id);
-  abre(t.titulo, detalleTema(t, enSuSemana(vista.mapa.capas, vista.filas), vista.t, vista.filas), partes('externo'));
+  abre(t.titulo, detalleTema(t, vista.mapa.capas, vista.t, vista.filas), partes('externo'));
 }
 function numeroDe(id) {
   const suyo = propia.numero(id, vista.filas);
@@ -400,7 +399,7 @@ const ACCIONES = {
   lista: abreLista,
   kpi: llevaAlMapa,
   lugares: () => abre('Los departamentos, por tema', tablaLugares(vista.mapa.capas), partes('externo')),
-  lugar: (codigo) => abre(nombreDepto(codigo), detalleLugar(codigo, enSuSemana(vista.mapa.capas, vista.filas)), partes('externo')),
+  lugar: (codigo) => abre(nombreDepto(codigo), detalleLugar(codigo, vista.mapa.capas), partes('externo')),
   dimension: abreTema,
   agua: cambia('agua'),
   transporte: cambia('transporte'),

@@ -37,6 +37,7 @@ export function semanasDe(m, filas) {
   const serie = serieEn(m, indicadorDe(m, 'PE', filas), filas), k = seCompara(serie) ? primeraDe(serie) : -1;
   if (k < 0) return [];
   const { valores, incompletos } = serie, completas = valores.length - incompletos, minimo = minimoEn(m);
+  if (completas - k > UN_ANO) return [];
   let suma = 0;
   return valores.map((valor, j) => ({ valor, j })).slice(k).map(({ valor, j }) => {
     const sube = j >= completas;

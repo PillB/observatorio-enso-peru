@@ -53,6 +53,8 @@ test('semana por semana: la que aún puede subir va sin porcentaje, y la suma se
   assert.deepEqual(van.map((s) => s.suma), [9784, 21275, 34690, 50752, 70130, 91720, 113340, 120850]);
   assert.deepEqual(van.map((s) => (s.semana === null ? null : conSigno(s.semana))), ['+28 %', '+17 %', '+17 %', '+20 %', '+21 %', '+11 %', null, null]);
   assert.deepEqual(van.map((s) => s.sube), [false, false, false, false, false, false, true, true]);
+  const larga = serie({ valores: Array(60).fill(20) });
+  assert.deepEqual(semanasDe(medidaDe('dengue-se'), filasDe([fila('dengue-se', PAIS, 20, { serie: larga })])), []); // pasado un año sumaría dos temporadas
   const hueco = semanasDe(medidaDe('dengue-se'), filasDe([fila('dengue-se', PAIS, 21620, { serie: serie({ valores: [...VALORES.slice(0, 5), null, ...VALORES.slice(6)] }) })]));
   assert.deepEqual(hueco.map((s) => s.suma), [9784, 21275, null, null, null, null, null, null]);
 });

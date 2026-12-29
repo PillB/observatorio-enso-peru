@@ -41,5 +41,5 @@ export function porHabitante(capa, filas) {
     deptos: new Map(departamentosDe(m, filas).map((d) => [d.codigo, d.ahora === null ? SIN_NUMERO : capa.enTasa(d.codigo, d.ahora, al)])),
   };
 }
-/** Las capas para una ventana, donde se leen al lado del mapa: las enfermedades, con la misma semana que él. */
+/** Las capas para las ventanas y la tabla por tema, que se leen al lado del mapa: las enfermedades, con la misma semana que él. */
 export const enSuSemana = (capas, filas) => ({ ...capas, ...Object.fromEntries(Object.keys(MEDIDA).map((id) => [id, porHabitante(capas[id], filas)])) });

@@ -133,6 +133,15 @@ def test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas(abre, dia_29, te
     page.keyboard.press("Escape")
     page.locator(".tb-tema").first.locator("[data-tema]").first.click()
     expect(ventana.locator(".tb-de-capas")).to_contain_text("en la semana al 12 dic (6009 en total)")
+    # La tabla por tema dice lo mismo que la ventana que se abre desde ella; sin número, la trama y no el tono más bajo.
+    page.keyboard.press("Escape")
+    mapa.get_by_role("button", name="Todo el Perú").click()
+    mapa.locator("[data-lugares]").click()
+    expect(ventana).to_contain_text("En azul, casos por 100 000 habitantes en la semana al 12 dic")
+    expect(ventana.locator("tr", has=page.locator("[data-lugar='15']"))).to_contain_text("Dengue 51")
+    ventana.locator("[data-lugar='23']").click()
+    sin_numero = ventana.locator("p", has_text="sin número: menos de 5, oculto o no llegó").first
+    expect(sin_numero.locator(".tb-cuadro")).to_have_class(re.compile("tb-m-sd"))
     # La lista de un departamento queda a la vista, sin las tablas del país delante.
     page.keyboard.press("Escape")
     page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()

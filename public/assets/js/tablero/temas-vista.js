@@ -244,7 +244,8 @@ function segundoRenglon(m) {
 }
 
 const POSICION = { temas: (x) => html`<b class="tb-cuenta tb-m-t${x.tramo}">${x.valor}<span class="visually-hidden"> de ${x.de} de intensidad</span></b>` };
-const enTramo = (x) => html`<i class="tb-cuadro tb-m-t${x.tramo}"></i>`;
+/** Sin número no es «pocos»: lleva la trama, como en el mapa. */
+const enTramo = (x) => html`<i class="tb-cuadro tb-m-${x.aMedias ? 'sd' : `t${x.tramo}`}"></i>`;
 const enCasos = (x) => html`<b class="tb-cuenta tb-m-t${x.tramo}">${fmtNumber(x.casos)}</b>`;
 const nivel = (capa, x) => (x.casos !== undefined ? enCasos(x) : x.rango === undefined ? (POSICION[capa.niveles] || enTramo)(x) : chip(`r${x.rango}`, x.rango ? PALABRA[x.rango] : 'Sin aviso'));
 /** Al lado del mapa, el color solo; en las ventanas, con su palabra. */
@@ -386,7 +387,7 @@ const peorCapa = (t, capas, codigo) => t.capas.filter((c) => !CAPAS[c].aparte).m
 function celda(t, capas, codigo) {
   const x = peorCapa(t, capas, codigo);
   if (!x) return html`<td class="tb-sin_dato">sin dato</td>`;
-  if (x.v.rango === undefined) return html`<td class="tb-m-t${x.v.tramo}">${x.capa.niveles === 'nota' ? x.v.dice : html`${x.capa.titulo} ${x.v.pocos ? x.v.dice : sinSubir(x.v.valor)}`}<span class="visually-hidden"> ${x.capa.unidad || ''}</span></td>`;
+  if (x.v.rango === undefined) return html`<td class="${x.v.aMedias ? 'tb-sin_dato' : `tb-m-t${x.v.tramo}`}">${x.capa.niveles === 'nota' ? x.v.dice : html`${x.capa.titulo} ${x.v.pocos ? x.v.dice : sinSubir(x.v.valor)}`}<span class="visually-hidden"> ${x.capa.unidad || ''}</span></td>`;
   return x.v.rango ? html`<td class="tb-r${x.v.rango}">${PALABRA[x.v.rango]}</td>` : html`<td>—</td>`;
 }
 /** Todos los departamentos con algún dato, en el mismo orden que «Lo más crítico»; al final, los que no tienen ninguno en alerta. */
@@ -396,7 +397,7 @@ function todosEnOrden(coinciden) {
 }
 /** Los departamentos por tema, los que más temas juntan primero. */
 const porQueFalta = (coinciden) => enNinguno(coinciden).map((t) => `${CORTO[t]}: ${coinciden.porQue[t] || 'no llegó su fuente'}`).join('. ');
-export const tablaLugares = (capas) => html`${enNinguno(capas.coinciden).length ? html`<p class="tb-falta">Sin dato en todo el país. ${porQueFalta(capas.coinciden)}.</p>` : ''}<p class="tb-nota">En color, el nivel más alto de cada tema. En azul, ${CAPAS.dengue.unidad.toLowerCase()}. Toque un departamento para ver sus provincias.</p>
+export const tablaLugares = (capas) => html`${enNinguno(capas.coinciden).length ? html`<p class="tb-falta">Sin dato en todo el país. ${porQueFalta(capas.coinciden)}.</p>` : ''}<p class="tb-nota">En color, el nivel más alto de cada tema. En azul, ${(capas.dengue.unidad || CAPAS.dengue.unidad).replace(/^./, (l) => l.toLowerCase())}. Toque un departamento para ver sus provincias.</p>
   <table class="tb-tabla tb-cruce"><thead><tr><th scope="col">Departamento</th><th scope="col">Intensidad</th><th scope="col">Temas en alerta</th>${TEMAS.map((t) => html`<th scope="col">${t.titulo}</th>`)}</tr></thead>
   <tbody>${todosEnOrden(capas.coinciden).map((x) => html`<tr><th scope="row"><button type="button" class="tb-link" data-lugar="${x.codigo}">${DEP_NAMES[x.codigo]}</button></th><td class="tb-m-t${x.tramo}"><b>${x.valor}</b></td><td><b>${x.temas.length}</b></td>${TEMAS.map((t) => celda(t, capas, x.codigo))}</tr>`)}</tbody></table>`;
 
