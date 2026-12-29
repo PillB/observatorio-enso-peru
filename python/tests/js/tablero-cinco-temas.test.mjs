@@ -685,7 +685,9 @@ test('el color del tema es el peor de sus indicadores, y el botón dice cuál ma
   assert.deepEqual([t.color.palabra, t.color.equipo, t.color.mandan.map((x) => x.id), t.color.cuentan.map((x) => x.rango)], ['Rojo', true, ['transporte'], [3, 2]]);
   assert.match(texto(boton(t)), /^Servicios esenciales vías cerradas 1 de 2 Rojo , según el equipo/);
   assert.match(String(tarjeta(t, AHORA)), /data-nivel="3"/);
-  assert.match(dice(t), /Manda: tramos de vía cerrados: Rojo\. 15\. Corte: desde 10\. Dato: .*Color: propuesta del equipo/);
+  assert.match(dice(t), /Manda: tramos de vía cerrados: Rojo\. 15\. Corte: desde 10\. Dato: .*Lo informa Una\./);
+  assert.equal(dice(t).match(/no un aviso oficial/g).length, 1, 'de quién es el color se dice una vez, y no en cada indicador');
+  assert.match(dice(t), /De quién es el color: Es propuesta del equipo, no un aviso oficial\./);
   assert.match(dice(t), /Cortes de agua: Ámbar\./);
   assert.equal(temaCon('servicios', vias(4), cortes(60)).color.palabra, 'Ámbar', 'con dos en ámbar no hay rojo');
 });
@@ -704,7 +706,7 @@ test('la bandera reemplaza la regla propia de su fila, y el lugar en rojo se dic
   const con = temaCon('servicios', cortes(60), largo), sin = temaCon('servicios', cortes(null), largo);
   assert.deepEqual([con.color.palabra, sin.color.palabra], ['Ámbar', 'Rojo']);
   assert.match(dice(con), /En rojo en algún lugar: Cortes programados de más de 8 horas/);
-  assert.match(dice(sin), /criterio del Tablero, no aviso oficial/);
+  assert.match(dice(sin), /criterio del Tablero[^:]*, no un aviso oficial/);
   const debajo = { id: 'agua', titulo: 'Agua', chip: 'r2', palabra: 'Naranja', texto: 'Piura', lista: [], de: { institucion: 'Una entidad' } };
   const t = colorDe({ nivel: { rango: 3 }, despues: [], filas: [{ ...debajo, chip: 'r3', propio: true, oficial: debajo }], numeros: [{ id: 'agua', de: 'agua', que: 'cortes', hay: true, semaforo: { color: 'verde', dice: '1', corte: 'x' } }] });
   assert.deepEqual([t.palabra, t.equipo], ['Naranja', false], 'el nivel de la institución sigue contando debajo');
@@ -714,7 +716,7 @@ test('quitar un número de la vista no baja el color, y el que se quitó se nomb
   const f = filas(vias(15), cortes(3)), antes = conSemaforo(cincoTemas(f), f), pref = { numeros: { servicios: ['agua'] }, formulas: [] };
   const [a, b] = [antes, conNumeros(antes, f, pref)].map((l) => l.find((t) => t.id === 'servicios'));
   assert.deepEqual([a.color.palabra, b.color.palabra, b.numeros.map((x) => x.id)], ['Rojo', 'Rojo', ['agua']]);
-  assert.match(texto(tarjeta(b, AHORA)), /esenciales vías cerradas Rojo[^]*En rojo: tramos de vía cerrados/);
+  assert.match(texto(tarjeta(b, AHORA)), /esenciales vías cerradas 1 de 1 Rojo[^]*En rojo: tramos de vía cerrados/);
 });
 
 test('un rojo que no es un número grande cuenta y siempre se ve en su tema', () => {

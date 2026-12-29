@@ -45,7 +45,7 @@ import { salida } from './salida.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
-import { detalleLugar, detalleSemaforo, detalleTema, explicaSemaforo, explicaTema, listaDe, tablaLugares } from './temas-vista.js';
+import { detalleLugar, detalleSemaforo, detalleTema, explicaCapaDe, explicaNumero, explicaSemaforo, explicaTema, listaDe, tablaLugares } from './temas-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 
 const API = '/api/tablero/';
@@ -290,6 +290,11 @@ function abreUnTema(id) {
 function numeroDe(id) {
   const suyo = propia.numero(id, vista.filas);
   return suyo ? { ...suyo, semaforo: semaforoDe(suyo, vista.filas) } : vista.temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === id);
+}
+/** Lo que sale al pasar por un número: su color y qué cuenta. */
+function explicaUno(id) {
+  const x = numeroDe(id);
+  return x ? explicaNumero(x, x.elegido ? propia.explica(id) : explicaCapaDe(x)) : null;
 }
 /** «agua» o «agua:15»: la lista de un número, entera o de un departamento. */
 function abreLista(clave) {
@@ -566,7 +571,7 @@ function siTarda() {
 }
 
 async function empieza() {
-  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), tema: (id) => explicaTema(temaDe(id), vista.t) } });
+  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t) } });
   usaTema();
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;

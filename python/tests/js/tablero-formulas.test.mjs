@@ -650,7 +650,7 @@ test('la bandera que se ve lleva el color, la palabra y los departamentos de lo 
     assert.deepEqual([clase, dice.replace(/<[^>]+>/g, '')], [rango, `${palabra}, semáforo del equipo.`]);
   }
   assert.match(sale({ color: 'verde', en: en(0), mejora: 'x' }), /Verde, mejora, semáforo del equipo/);
-  assert.match(sale({ color: 'ambar', en: en(8) }), /En rojo:<\/span><\/span> 8 dep\.<\/strong>/);
+  assert.match(sale({ color: 'ambar', en: en(8) }), /En rojo:<\/span><\/span> 8 dep\.<span class=\"tb-dice\" aria-hidden=\"true\"> en rojo<\/span><\/strong>/);
   assert.doesNotMatch(sale({ color: 'rojo', en: en(8) }), / dep\./);
   assert.match(sale({ color: 'rojo', en: en(0) }), /aria-label="Semáforo y lista: q, y dónde"/);
   assert.doesNotMatch(sale(null), /tb-sem|Semáforo/);
@@ -684,7 +684,7 @@ test('uno elegido de la lista lleva el color de su medida, como los de siempre',
 test('el ámbar del país dice cuántos departamentos están en rojo, y la explicación los nombra', () => {
   const con = filas(SEMANAL('PE', [1000, 1300]), deGente('PE', 1e8), SEMANAL('20', [200, 500]), deGente('20', 1e6), SEMANAL('24', [200, 260]), deGente('24', 1e6)), s = semaforoDe({ id: 'dengue', hay: true }, con, SEM);
   assert.deepEqual([s.color, peorAdentro(s), s.en.rojo, s.en.ambar, s.en.nada.length], ['ambar', 1, ['Piura'], ['Tumbes'], 23]);
-  assert.deepEqual(lineasDe(s).map(([que]) => que), ['Ámbar en el país', 'Corte', 'En rojo', 'En ámbar', 'Sin color, porque falta un dato']);
+  assert.deepEqual(lineasDe(s).map(([que]) => que), ['Ámbar en el país', 'Corte para el ámbar', 'En rojo', 'En ámbar', 'Sin color, porque falta un dato']);
   assert.match(lineasDe(s)[1][1], /propuesta que el equipo todavía no acuerda, no un aviso oficial/);
   assert.equal(peorAdentro({ ...s, color: 'rojo' }), 0, 'con el país en rojo ya no esconde nada');
 });
@@ -704,7 +704,7 @@ test('un porcentaje de pocas camas dice de cuántas sale', () => {
 test('un rojo del equipo en un número que no se ve se nombra igual, y la clave no falta', () => {
   const rojo = [{ medida: 'camas-ocupacion', estado: 'propuesta', porque: 'el porqué', ojo: 'cuidado', rojo: [[{ mira: 'valor', desde: 50 }]], ambar: [] }];
   const con = filas(PE('camas-disponibles', 'salud', { valor: 5, denominador: 100 }), PE('camas-uci-disponibles', 'salud', { valor: 5, denominador: 100 })), x = (id, color) => ({ id, que: id, hay: true, grande: '1', extra: '', certeza: 'ocurre', semaforo: color && { ...semaforoDe({ id: 'camas-ocupacion', hay: true }, con, rojo), color } });
-  const t = cincoTemas(con).find((y) => y.id === 'sanitario'), sale = (numeros, despues) => String(tarjeta({ ...t, numeros, despues, mas: [] }, AHORA)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const t = cincoTemas(con).find((y) => y.id === 'sanitario'), sale = (numeros, despues) => String(tarjeta({ ...t, numeros, despues, mas: [] }, AHORA)).replace(/<span class="tb-dice".*?<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   assert.match(sale([x('uno')], [x('camas ocupadas', 'rojo'), x('otro', 'ambar')]), /En rojo: camas ocupadas $/);
   assert.doesNotMatch(sale([x('uno', 'rojo')], [x('otro', 'ambar')]), /En rojo:/);
   const dep = { ...x('Dengue', 'verde'), semaforo: { ...x('Dengue', 'verde').semaforo, en: { rojo: ['Piura', 'Tumbes'], ambar: [], nada: [] } } };
