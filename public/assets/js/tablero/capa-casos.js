@@ -1,7 +1,6 @@
 // El mapa de una enfermedad por cuántos casos hay: qué departamento tiene más se ve sin leer la lista. Por habitante, la otra forma de mirarlo, queda a un toque.
 // Funciones puras. Cuenta la última semana completa, la misma de la tarjeta: la que todavía puede subir pondría primero a quien notifica más rápido.
 import { fmtNumber } from '../lib/format.js';
-import { indicadorDe } from './formulas.js';
 import { medidaDe } from './medidas.js';
 import { fechaCorta } from './tiempo.js';
 import { departamentosDe, variacionPais } from './variacion.js';
@@ -13,20 +12,28 @@ const PARTES = [0.1, 0.25, 0.5, 1];
 const signo = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
 const cambio = (v) => (v === null ? '' : `; ${signo(Math.round(v))}${fmtNumber(Math.abs(Math.round(v)))} % en 1 sem`);
 
-/** ``casos``: el número que va en el mapa y en la lista. ``lider``: tiene más que todos. */
+const parteDe = (n, total) => (n > 0 && n / total < 0.005 ? 'menos de 1 %' : `${fmtNumber(100 * n / total, 0)} %`);
+/** ``casos``: el número que va en el mapa y en la lista. ``enLaLista``: lo que sigue a ese número. ``lider``: tiene más que todos. */
 function lugar({ ahora, semana }, { cortes, total, que }) {
-  if (ahora === null) return { tramo: 0, valor: 0, pocos: true, dice: `menos de 5 ${que}` };
-  const tramo = cortes.filter((c) => ahora >= c).length;
-  return { tramo, valor: ahora, casos: ahora, lider: tramo === PARTES.length, dice: `${total ? `${fmtNumber(100 * ahora / total, 0)} % del país` : que}${cambio(semana)}` };
+  if (ahora === null) return { tramo: 0, valor: 0, pocos: true, aMedias: true, dice: 'sin número: menos de 5, oculto o no llegó' }; // la serie no dice cuál, y se pinta con la trama
+  const tramo = cortes.filter((c) => ahora >= c).length, enLaLista = `${parteDe(ahora, total)} del país${cambio(semana)}`;
+  return { tramo, valor: ahora, casos: ahora, lider: tramo === PARTES.length, dice: `${fmtNumber(ahora)} ${que}, ${enLaLista}`, enLaLista };
 }
-/** La misma capa contada por casos, o la que vino si la fuente no trae la historia de los departamentos. */
+/** La misma capa contada por casos, o la que vino si no se sabe quién tiene más: cuando lo que falta para llegar al total del país
+ * alcanza al mayor de los que llegaron, el primero puede ser uno que no llegó. */
 export function porCasos(capa, filas) {
   if (capa.falta || !seCuentaPorCasos(capa.id)) return capa;
   const [id, que] = MEDIDA[capa.id], m = medidaDe(id), son = departamentosDe(m, filas), mayor = Math.max(0, ...son.map((d) => d.ahora ?? 0)), pais = variacionPais(m, filas);
-  if (!mayor || !pais || !indicadorDe(m, 'PE', filas)) return capa;
+  if (!mayor || !pais || pais.ahora - son.reduce((s, d) => s + (d.ahora ?? 0), 0) >= mayor) return capa;
   const cortes = PARTES.map((p) => Math.ceil(p * mayor)), lideres = son.filter((d) => d.ahora === mayor).map((d) => d.nombre);
   return {
     ...capa, porCasos: true, niveles: cortes, unidad: `${que[0].toUpperCase()}${que.slice(1)} en la semana al ${fechaCorta(pais.hasta)}`, primero: `${fmtNumber(mayor)}: ${lideres.join(' y ')}, donde hay más`,
     deptos: new Map(son.map((d) => [d.codigo, lugar(d, { cortes, que, total: pais.ahora })])),
   };
+}
+/** Los lugares del número elegido, con la misma semana que pinta el mapa: el círculo decía 7218, de la que aún puede subir, y el color 6009, de la completa. */
+export function conSuSemana(donde, capa) {
+  if (!donde || !capa.porCasos) return donde;
+  const lugares = [...capa.deptos].filter(([, v]) => v.casos > 0).map(([codigo, v]) => ({ codigo, depto: codigo, valor: v.casos, dice: fmtNumber(v.casos), que: v.dice }));
+  return { ...donde, lugares, porValor: true };
 }

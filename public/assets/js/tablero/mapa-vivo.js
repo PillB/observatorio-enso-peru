@@ -1,7 +1,7 @@
 // Lo que la persona eligió en el mapa y los límites que hay que pedir. El dibujo va aparte del resto de la pantalla, que se rehace
 // cada minuto: son casi dos mil distritos, y solo se vuelve a dibujar si cambió la capa, el lugar o el dato.
 import { deCoinciden, leeCapas, TEMAS_CUENTAN } from './capas.js';
-import { porCasos, seCuentaPorCasos } from './capa-casos.js';
+import { conSuSemana, porCasos, seCuentaPorCasos } from './capa-casos.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { caja } from './cortes-geo.js';
@@ -76,7 +76,8 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     /** Lo que dibuja la pantalla: el estado, las capas y qué falta. */
     sigue(filas) {
       if (filas !== filasDe || activosDe !== estado.activos) { capas = leeCapas(filas, estado.activos, (medida, codigo) => gravedadDe(medida, codigo, filas)?.color); filasDe = filas; activosDe = estado.activos; }
-      donde = estado.kpi ? dondeDe(numero(estado.kpi, filas), filas) : null;
+      const x = estado.kpi ? numero(estado.kpi, filas) : null;
+      donde = x && (capaDe(x) === estado.capa ? conSuSemana(dondeDe(x, filas), capa()) : dondeDe(x, filas));
       return { ...estado, donde, capas, capa: capa(), eligeForma: seCuentaPorCasos(estado.capa) && Boolean(porCasos(suya(), filas).porCasos), falta: faltaDe(estado, capa(), limites.datos) };
     },
     pide,

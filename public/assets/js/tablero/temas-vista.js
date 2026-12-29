@@ -33,8 +33,11 @@ const fallecidos = ({ grande, texto, anio, resto, largo }) => html`<span class="
 /** «subió 39 % en 2 sem al 12 dic» en la tarjeta es «+39 % en 2 sem al 12 dic»: con la palabra pasaba a otro renglón. */
 const conSigno = (dice = '') => dice.replace(/\bsubió (?=\d)/, '+').replace(/\bbajó (?=\d)/, '−');
 /** Debajo de la semana de una enfermedad: qué tan rápido va y cuántos murieron. Lo que suma va debajo de su cifra. */
+/** Los dos cambios de una enfermedad en un periodo: su última semana completa contra la anterior y contra la primera de noviembre. En la sala va solo el primero. */
+const cambios = ({ variacion: v }) => html`<small class="tb-corre-v"><b>${enPorciento(v.semana)}</b> <span class="tb-en">en </span>${sinPartir(`1 sem al ${fechaCorta(v.hasta)}`)}${v.noviembre === null ? '' : html`; <b>${enPorciento(v.noviembre)}</b> vs. 1.ª sem. nov`}</small><span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
+const corre = (x) => (x.boletin && (x.velocidad || x.tramo) ? html`<small class="tb-corre-v">${conSigno(x.velocidad)}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : '');
 function segundo(x) {
-  return html`${x.boletin && (x.velocidad || x.tramo) ? html`<small class="tb-corre-v">${conSigno(x.velocidad)}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : ''}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
+  return html`${x.variacion ? cambios(x) : corre(x)}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
 }
 /** En un periodo, hasta qué día llega, si ya pasaron varios: el selector promete «la última semana» y la fuente puede ir atrás. */
 const DIAS_ATRAS = 3;
@@ -71,13 +74,8 @@ const loAparte = (x) => (x.aparte?.corto ? html`<span class="tb-aparte">; ${sinP
 const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCorto(x.extra)))}${deCuando(x, ahora)} ${x.tramo ? '' : peores(x.semaforo)}</small>`
   : html`${peores(x.semaforo)}<small>${sinPartir(une(x.extra, conSigno(x.velocidad)))}${loAparte(x)}${deCuando(x, ahora)}</small>`);
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
-const nombres = (x) => html`${queEs(x)}<span class="tb-que">${enUno(x, x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, deLejos(x))}</span>`;
-const enCantidad = (x, ahora) => html`<b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
-  <span>${nombres(x)} ${debajo(x, ahora)}${segundo(x)}</span>`;
-/** Una enfermedad en un periodo: en grande, cuánto cambió su última semana completa; al lado, cuánto desde la primera de noviembre. La cantidad va chica, debajo. */
-const enVariacion = (x) => html`<b>${enPorciento(x.variacion.semana)}</b><small class="tb-suma-n">${sinPartir(`en 1 sem al ${fechaCorta(x.variacion.hasta)}`)}</small>
-  <span>${nombres(x)} ${x.variacion.noviembre === null ? '' : html`<span class="tb-desde-nov"><b>${enPorciento(x.variacion.noviembre)}</b> <span class="tb-desde">desde </span>nov</span>`}<span class="tb-cuantos"><small><span class="tb-total">Total </span>${x.grande};</small> ${x.fallecidos ? fallecidos(x.fallecidos) : ''} <small>${peores(x.semaforo)}</small></span></span>`;
-const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span>${x.variacion ? enVariacion(x) : enCantidad(x, ahora)}</button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
+const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
+  <span>${queEs(x)}<span class="tb-que">${enUno(x, x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, deLejos(x))}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
 
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {
@@ -211,7 +209,7 @@ const dondeVaLoDemas = (t, grandes, suelta) => (suelta && grandes.at(-1)?.renglo
 /** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. */
 export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '' } = {}) => {
   const grandes = t.numeros.filter((x) => !x.linea), { al, abajo } = dondeVaLoDemas(t, grandes, !filas && !partido);
-  return html`<li class="tb-tema" data-nivel="${t.color.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button>${t.numeros.some((x) => x.variacion) ? html` <small class="tb-comparado">en 1 sem y desde nov</small>` : ''}</h3>${etiqueta(t, ahora)}</div>
+  return html`<li class="tb-tema" data-nivel="${t.color.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button>${t.numeros.some((x) => x.variacion) ? html` <small class="tb-comparado">% en 1 sem</small>` : ''}</h3>${etiqueta(t, ahora)}</div>
   ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : rejilla(grandes, { ahora, filas, puesto, al })}${deQueFecha(grandes)}<div class="tb-renglones">${renglones(t.numeros.filter((x) => x.linea), ahora)}${abajo}</div>${rojosAparte(t)}${tapado(t.color)}</li>`;
 };
 
@@ -240,8 +238,9 @@ const nivel = (capa, x) => (x.casos !== undefined ? enCasos(x) : x.rango === und
 /** Al lado del mapa, el color solo; en las ventanas, con su palabra. */
 const tono = (capa, x) => (x.rango === undefined ? nivel(capa, x) : luz(x.rango, x.rango ? PALABRA[x.rango] : 'Sin aviso'));
 /** «Inundación pluvial, Movimiento en masa»: cuáles son, porque el número solo no dice qué hacer. */
+const enPalabrasDe = (x) => x.enLaLista || x.dice || '';
 const cuales = (x, yaDicho = []) => {
-  if (!x.temas) return x.dice || '';
+  if (!x.temas) return enPalabrasDe(x);
   const faltan = x.faltan.filter((t) => !yaDicho.includes(t));
   return html`${x.temas.length === TEMAS.length ? (x.rojos ? '' : 'los cinco temas') : x.temas.map((t) => CORTO[t]).join(', ') || 'ningún tema en alerta'}${x.rojos ? html`${x.temas.length === TEMAS.length ? '' : ' · '}<b>${x.rojos} en rojo</b>` : ''}${faltan.length ? html` <span class="tb-falta">sin dato: ${faltan.map((t) => CORTO[t]).join(', ')}</span>` : ''}`;
 };

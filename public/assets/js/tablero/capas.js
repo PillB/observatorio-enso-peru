@@ -166,15 +166,18 @@ function sinAgua(lista) {
 
 /** La semana frente a la peor de los tres años anteriores. «Veces lo usual» no sirve de color: en diciembre casi no hay dengue (Lima tuvo 24,
  * 6 y 0 casos en esta semana), y toda la costa saldría igual de oscura. */
-/** Con menos casos que estos no se compara: Arequipa, con 14 casos y 5 en su peor semana, salía primera, delante de Lima con 7218. */
+/** Si ni la semana ni la peor llegan a estos casos, no se comparan: Arequipa, con 14 contra 5, salía primera, delante de Lima con 7218. Es un criterio nuestro, no una
+ * regla oficial. Con 30 o más en una de las dos, el porcentaje sí dice algo: 40 casos donde lo peor fueron 5 es una alarma. */
 const POCOS_CASOS = 30;
+/** Va con la trama, y no con el tono más bajo: no se sabe si está bien o mal. */
+const sinComparar = (i) => ({ tramo: 0, valor: 0, pocos: true, aMedias: true, dice: `${sonPocos(i) ? 'menos de 5' : fmtNumber(i.valor)} casos: muy pocos para compararlos` });
 function frenteAlPico(lista) {
   const suyos = enDeptos(lista, 'dengue-se').filter(seSabe), pico = new Map(enDeptos(lista, 'dengue-pico').filter((i) => i.valor).map((i) => [i.ambito.codigo, i.valor]));
   const deptos = new Map(suyos.filter((i) => pico.has(i.ambito.codigo)).map((i) => {
     const era = pico.get(i.ambito.codigo);
+    if (i.valor < POCOS_CASOS && era < POCOS_CASOS) return [i.ambito.codigo, sinComparar(i)];
     if (sonPocos(i)) return [i.ambito.codigo, reservado(tramoDe(PICO, 100 / era), 'casos')];
     const v = i.valor / era * 100;
-    if (i.valor < POCOS_CASOS) return [i.ambito.codigo, { tramo: 0, valor: 0, dice: `${fmtNumber(i.valor)} casos: muy pocos para compararlos` }];
     return [i.ambito.codigo, { tramo: tramoDe(PICO, v), valor: v, dice: `${sinSubir(v, 0)} % de su peor semana: ${fmtNumber(i.valor)} casos, y entonces ${fmtNumber(era)}` }];
   }));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos };

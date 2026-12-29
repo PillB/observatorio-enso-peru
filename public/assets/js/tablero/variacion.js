@@ -25,8 +25,11 @@ export function variacionDe(serie, minimo = 0) {
   return { semana, noviembre: hay ? enPorciento(ahora, van[k], minimo) : null, ahora, antes, primera: hay ? van[k] : null, inicio: hay ? sumaDias(serie.desde, 7 * k) : null, hasta: hastaDe(cerrada(serie)) };
 }
 
-const minimoEn = (m) => minimoDe(m.id, cortesDe('semana'));
-/** La de una medida en el país. */
+/** Las que van en porcentaje: casos y episodios. Las muertes y los hospitalizados que alguien elige siguen en cantidad: de 1 a 3 muertes no es «+200 %». */
+const EN_PORCENTAJE = new Set(['dengue-se', 'leptospirosis-se', 'diarreas-se', 'neumonias-se', 'respiratorias-se']);
+/** El mínimo que pide el semáforo y, donde no pide ninguno, 15: el mismo del dengue. Lo que no va en porcentaje no llega nunca. */
+const minimoEn = (m) => (EN_PORCENTAJE.has(m.id) ? Math.max(15, minimoDe(m.id, cortesDe('semana'))) : Infinity);
+/** La de una medida en el país, o ``null`` si esa medida no va en porcentaje. */
 export const variacionPais = (m, filas) => variacionDe(serieEn(m, indicadorDe(m, 'PE', filas), filas), minimoEn(m));
 
 /** Cada semana desde noviembre: {desde, hasta, valor, semana, noviembre, suma, sube}. ``sube``: todavía se está completando, y no se compara. */
@@ -42,13 +45,14 @@ export function semanasDe(m, filas) {
   });
 }
 
-/** Los departamentos con su última semana completa, los de más casos primero: {codigo, nombre, ahora, semana, noviembre}. El que tuvo menos de 5 no da su número. */
+/** Los departamentos con su última semana completa, los de más casos primero: {codigo, nombre, ahora, semana, noviembre}. ``ahora`` es
+ * ``null`` si no hay número: tuvo menos de 5, se oculta para que no se saque otro restando, o no llegó. La serie no dice cuál de las tres. */
 export function departamentosDe(m, filas) {
   const minimo = minimoEn(m);
   return Object.entries(DEP_NAMES).map(([codigo, nombre]) => {
     const i = indicadorDe(m, codigo, filas), serie = i ? serieEn(m, i, filas) : { falta: 'no llegó' };
-    if (!seCompara(serie)) return null;
+    if (!seCompara(serie)) return { codigo, nombre, ahora: null, semana: null, noviembre: null };
     const van = cerrada(serie).valores, ahora = van.at(-1) ?? null, k = primeraDe(serie);
     return { codigo, nombre, ahora, semana: enPorciento(ahora, van.at(-2), minimo), noviembre: k < 0 || k >= van.length - 1 ? null : enPorciento(ahora, van[k], minimo) };
-  }).filter(Boolean).sort((a, b) => (b.ahora ?? 0) - (a.ahora ?? 0) || a.nombre.localeCompare(b.nombre, 'es'));
+  }).sort((a, b) => (b.ahora ?? -1) - (a.ahora ?? -1) || a.nombre.localeCompare(b.nombre, 'es'));
 }

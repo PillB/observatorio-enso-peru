@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { leeCapas, TEMAS_CUENTAN } from '../../../public/assets/js/tablero/capas.js';
-import { porCasos } from '../../../public/assets/js/tablero/capa-casos.js';
-import { leyendaMapa } from '../../../public/assets/js/tablero/mapa.js';
+import { conSuSemana, porCasos } from '../../../public/assets/js/tablero/capa-casos.js';
+import { leyendaMapa, tinta } from '../../../public/assets/js/tablero/mapa.js';
 import { medidaDe } from '../../../public/assets/js/tablero/medidas.js';
 import { afuera } from '../../../public/assets/js/tablero/modelo1.js';
-import { departamentosDe, semanasDe, variacionDe } from '../../../public/assets/js/tablero/variacion.js';
+import { departamentosDe, semanasDe, variacionDe, variacionPais } from '../../../public/assets/js/tablero/variacion.js';
 import { conSigno, detalleVariacion } from '../../../public/assets/js/tablero/variacion-vista.js';
 
 const AHORA = Date.parse('2026-12-29T17:00:00Z');
@@ -19,6 +19,8 @@ const filasDe = (indicadores) => afuera({ interno: null, prospectiva: null, exte
 /** Un departamento con sus tres últimas semanas: la primera de noviembre, la anterior y la última completa. Las dos que siguen aún pueden subir. */
 const lugar = (codigo, [nov, antes, ahora], suben = [1, 1]) => fila('dengue-se', depto(codigo), ahora, { serie: serie({ valores: [50, 50, 50, nov, 50, 50, 50, antes, ahora, ...suben] }) });
 const conDeptos = (...son) => filasDe([fila('dengue-se', PAIS, 21620, { serie: serie() }), ...son]);
+/** Los demás del 29 de diciembre: con ellos, lo que falta para los 21 590 del país es menos que lo de Lima. */
+const RESTO = [['13', 3738], ['14', 3088], ['02', 1212], ['22', 644], ['16', 629], ['24', 622]].map(([c, n]) => lugar(c, [50, n, n]));
 const LIMA = lugar('15', [965, 4451, 6009]), PIURA = lugar('20', [1202, 2909, 3113], [90000, 90000]), ICA = lugar('11', [46, 320, 509]);
 const capaDe = (filas, id = 'dengue') => porCasos(leeCapas(filas, TEMAS_CUENTAN, () => undefined)[id], filas);
 
@@ -55,24 +57,25 @@ test('semana por semana: la que aún puede subir va sin porcentaje, y la suma se
 });
 
 test('el departamento con más casos es el único del último tono, y lo dicen la leyenda y su cifra', () => {
-  const capa = capaDe(conDeptos(PIURA, LIMA, ICA)), de = (c) => capa.deptos.get(c);
+  const capa = capaDe(conDeptos(PIURA, LIMA, ICA, ...RESTO)), de = (c) => capa.deptos.get(c);
   assert.deepEqual(capa.niveles, [601, 1503, 3005, 6009]); // 10, 25 y 50 % de 6009, hacia arriba
   assert.deepEqual([de('15').tramo, de('20').tramo, de('11').tramo], [4, 3, 0]);
   assert.deepEqual([de('15').lider, de('20').lider], [true, false]); // Piura tiene 90 000 en la semana que aún sube, y no manda
-  assert.equal(de('15').dice, '28 % del país; +35 % en 1 sem'); // 6009 de 21590; 6009 contra 4451
+  assert.equal(de('15').dice, '6009 casos, 28 % del país; +35 % en 1 sem'); // 6009 de 21590; 6009 contra 4451
   assert.match(String(leyendaMapa(capa)), /6009: Lima, donde hay más/);
   assert.match(String(leyendaMapa(capa)), /Casos en la semana al 12 dic/);
 });
 
 test('si dos empatan, los dos van como primeros', () => {
-  const capa = capaDe(conDeptos(LIMA, lugar('20', [1202, 2909, 6009])));
+  const capa = capaDe(conDeptos(LIMA, lugar('20', [1202, 2909, 6009]), ...RESTO));
   assert.match(capa.primero, /Lima y Piura/);
   assert.ok(capa.deptos.get('15').lider && capa.deptos.get('20').lider);
 });
 
-test('con menos de 5 casos no se da el número: ni en el mapa, ni en la lista, ni en la ventana', () => {
-  const filas = conDeptos(LIMA, lugar('18', [50, 60, null])), v = capaDe(filas).deptos.get('18');
-  assert.deepEqual([v.casos, v.dice, v.tramo], [undefined, 'menos de 5 casos', 0]);
+test('sin número no se dice «menos de 5» como si se supiera, ni se pinta como el tono más bajo', () => {
+  const filas = conDeptos(LIMA, PIURA, lugar('18', [50, 60, null]), lugar('23', [50, 60, 40]), ...RESTO), v = capaDe(filas).deptos.get('18');
+  assert.deepEqual([v.casos, v.dice, tinta(v)], [undefined, 'sin número: menos de 5, oculto o no llegó', 'tb-zsd']); // también se ocultan algunos con más de 5
+  assert.equal(capaDe(filas).deptos.get('23').dice, '40 casos, menos de 1 % del país; −33 % en 1 sem');
   assert.equal(departamentosDe(medidaDe('dengue-se'), filas).find((d) => d.codigo === '18').semana, null);
 });
 
@@ -81,11 +84,43 @@ test('sin la historia de los departamentos, el mapa queda por habitante, como es
   assert.equal(porCasos(antes, filas), antes);
 });
 
-test('frente a su peor semana, quien tiene menos de 30 casos no sale primero', () => {
-  const pico = (c, v) => fila('dengue-pico', depto(c), v), filas = filasDe([fila('dengue-se', PAIS, 7300), fila('dengue-se', depto('04'), 14), pico('04', 5), fila('dengue-se', depto('15'), 30), pico('15', 20)]);
+test('si no llegó el departamento con más casos, no se nombra a otro como el primero', () => {
+  for (const suya of [[], [lugar('15', [965, 4451, null])]]) { // no llegó, o le falta la última semana
+    const filas = conDeptos(PIURA, ICA, ...RESTO, ...suya), antes = leeCapas(filas, TEMAS_CUENTAN, () => undefined).dengue;
+    assert.equal(porCasos(antes, filas), antes); // faltan 8035 casos para los 21 590, y La Libertad tiene 3738
+  }
+});
+
+test('en la ventana, una semana del país que no llegó no dice «menos de 5»', () => {
+  const x = { id: 'dengue', que: 'casos de dengue', variacion: variacionDe(serie(), 15), semaforo: null };
+  const filas = filasDe([fila('dengue-se', PAIS, 21620, { serie: serie({ valores: [...VALORES.slice(0, 5), null, ...VALORES.slice(6)] }) })]);
+  const texto = String(detalleVariacion(x, filas));
+  assert.match(texto, /15 nov al 21 nov<\/th><td>sin número</);
+  assert.doesNotMatch(texto, /<td>menos de 5/);
+});
+
+test('el círculo del número elegido dice la misma semana que el color', () => {
+  const capa = capaDe(conDeptos(PIURA, LIMA, ICA, ...RESTO)), viejo = { lugares: [{ codigo: '15', depto: '15', valor: 7218 }], nota: 'n' };
+  assert.equal(conSuSemana(viejo, capa).lugares.find((l) => l.codigo === '15').dice, '6009');
+  assert.equal(conSuSemana(viejo, { ...capa, porCasos: false }), viejo); // por habitante no se toca
+});
+
+test('las muertes no van en porcentaje, y los casos sí', () => {
+  const pais = (id) => variacionPais(medidaDe(id), filasDe([fila(id, PAIS, 3, { serie: serie({ valores: [90, 90, 90, 90, 90, 90, 90, 100, 300, 1, 1] }) })]));
+  const filas = filasDe(['PE', '15'].map((c) => fila('dengue-muertes', c === 'PE' ? PAIS : depto(c), 300, { serie: serie({ valores: [90, 90, 90, 90, 90, 90, 90, 100, 300, 1, 1] }) }))), m = medidaDe('dengue-muertes');
+  assert.equal(pais('dengue-muertes'), null);
+  assert.ok(semanasDe(m, filas).every((s) => s.semana === null && s.noviembre === null) && departamentosDe(m, filas).every((d) => d.semana === null && d.noviembre === null));
+  assert.equal(conSigno(pais('dengue-se').semana), '+200 %');
+});
+
+test('frente a su peor semana, 14 casos contra 5 no se comparan, y 30 contra 5 sí', () => {
+  const pico = (c, v) => fila('dengue-pico', depto(c), v), filas = filasDe([fila('dengue-se', PAIS, 7300), fila('dengue-se', depto('04'), 14), pico('04', 5), fila('dengue-se', depto('03'), null, { estado: 'sin_dato', motivo: 'Menos de 5 personas: no se da el número' }), pico('03', 5), fila('dengue-se', depto('15'), 30), pico('15', 5), fila('dengue-se', depto('01'), 28), pico('01', 40)]);
   const { deptos } = leeCapas(filas, TEMAS_CUENTAN, () => undefined)['dengue-pico'];
-  assert.deepEqual([deptos.get('04').tramo, deptos.get('04').dice], [0, '14 casos: muy pocos para compararlos']); // sería 280 %, delante de todos
-  assert.match(deptos.get('15').dice, /^150 % de su peor semana/);
+  assert.deepEqual([tinta(deptos.get('04')), deptos.get('04').dice], ['tb-zsd', '14 casos: muy pocos para compararlos']); // sería 280 %, delante de todos
+  assert.deepEqual([deptos.get('03').tramo, tinta(deptos.get('03'))], [0, 'tb-zsd']); // menos de 5 contra 5: tampoco se compara
+  assert.match(deptos.get('15').dice, /^600 % de su peor semana: 30 casos, y entonces 5/); // con 30 o más sí es una alarma
+  assert.match(deptos.get('01').dice, /^70 % de su peor semana: 28 casos, y entonces 40/);
+  assert.equal(deptos.get('04').pocos, true); // la tabla por departamento escribe la frase, y no «0»
 });
 
 test('la ventana no repite nada en una tarjeta sin porcentaje', () => assert.equal(detalleVariacion({ variacion: null }, []), ''));
