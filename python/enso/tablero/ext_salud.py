@@ -21,6 +21,7 @@ from typing import Callable, Optional
 
 from . import ext_diaria
 from .ext_base import (LIMA, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, departamentos,
+                       horas, hueco, indicador, iso, numero, reciente)
 from .ext_cdc import MIRA_H, PAGINA, PAGINA_DIARIA, nombre_limpio
 
 #: Su página es la sala diaria, de donde salen casi siempre sus cifras. Lo que sale de la otra lleva su enlace (``_enlaza``).
