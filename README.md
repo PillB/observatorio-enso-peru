@@ -1,6 +1,8 @@
 # Cortes de agua potable (rama solo de datos)
 
-`cortes_sunass.csv` reúne los cortes de agua potable que publica la Sunass en su [registro de interrupciones](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html), con el lugar y la razón que da la ficha de cada corte. Lo escribe un flujo de n8n que corre cada día a las 7:00 de Lima, si el equipo donde vive está encendido. Pide desde dos semanas atrás hasta dos semanas adelante, así que incluye cortes anunciados que todavía no empiezan. No está unido a `main` y no lleva código.
+`cortes_sunass.csv` reúne los cortes de agua potable que publica la Sunass en su [registro de interrupciones](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html), con el lugar y la razón que da la ficha de cada corte. Lo escribe un flujo de n8n que corre cada 3 horas, de 7:00 a 22:00 de Lima, si el equipo donde vive está encendido. Pide desde dos semanas atrás hasta dos semanas adelante, así que incluye cortes anunciados que todavía no empiezan. No está unido a `main` y no lleva código.
+
+`estado.json` cuenta la última corrida: `completo`, `parcial` o `sin_novedades`, y las fichas que no abrieron.
 
 Dirección para leerlo: `https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-cortes-agua/cortes_sunass.csv`
 
@@ -15,7 +17,7 @@ Dirección para leerlo: `https://raw.githubusercontent.com/PillB/observatorio-en
 | `motivo` | Razón que marcó la empresa |
 | `causa_origen` | De dónde salió `causa`: `ficha`, `regla`, `modelo`, `agente` o `pendiente` (se vuelve a intentar) |
 | `conexiones`, `cifra_dudosa` | Conexiones afectadas; no sumar las que llevan `si` en `cifra_dudosa` |
-| `horario_dudoso` | `si` cuando el inicio y el retorno son iguales |
+| `horario_dudoso` | `si` cuando el retorno no es posterior al inicio |
 | `empresa`, `estado_registro` | Empresa de agua y estado del registro |
 | `horas` | Duración anunciada de la fila |
 | `horas_seguidas` | Duración del corte en la zona: suma los tramos seguidos del mismo lugar |
