@@ -927,9 +927,9 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-main:has(.tb-hoja:not([hidden]) :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz)) { height: 100dvh; }
   .tb-hoja > :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) { min-height: 0; }
   :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) > .tb-cols { min-height: 20rem; }
-  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) { flex: 1 1 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
-  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-temas { padding-right: 0.5rem; scrollbar-gutter: stable; /* la sombra de abajo dice que hay más, también donde la barra se esconde */
-    background: linear-gradient(transparent, var(--bg-elev) 70%) bottom / 100% 2.4rem no-repeat local, linear-gradient(transparent, color-mix(in srgb, var(--fg) 38%, transparent)) left bottom / calc(100% - 1.4rem) 0.7rem no-repeat scroll; }
+  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) { flex: 1 1 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; /* la sombra de abajo dice que hay más, también donde la barra se esconde */
+    background: linear-gradient(transparent, var(--bg-elev) 70%) bottom / 100% 2.4rem no-repeat local, linear-gradient(transparent, color-mix(in srgb, var(--fg) 38%, transparent)) left 0 bottom 1px / calc(100% - var(--tb-canal, 0rem)) 0.7rem no-repeat scroll; }
+  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-temas { padding-right: 0.5rem; scrollbar-gutter: stable; --tb-canal: 1.4rem; }
   :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-tema { flex-shrink: 0; }
   .tb-arrastra .tb-p1 [data-seccion='afuera']:not(.tb-plegada) { container: afuera / inline-size; }
   /* Más angosta que la de siempre ya no tiene que entrar entera: los renglones se separan. ``#pantallas``: gana a los que los juntan en una ventana baja. */

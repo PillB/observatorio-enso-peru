@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from test_geo_console import _need_node
 from test_tablero_pantallas import abre, sitio  # noqa: F401
-from test_tablero_personal import _abre_ventana, _guardada, _pon, _vista, dia_real  # noqa: F401
+from test_tablero_personal import _abre_ventana, _guardada, _llega, _pon, _vista, dia_real  # noqa: F401
 from test_tablero_vivo import _en_sala
 
 expect = pytest.importorskip("playwright.sync_api").expect
@@ -413,14 +413,16 @@ def test_angostar_frente_externo_no_alarga_la_pagina_y_sus_temas_se_corren_por_d
 
 @pytest.mark.browser
 def test_mientras_se_arrastra_tampoco_crece_y_un_dato_nuevo_no_devuelve_la_lista_arriba(abre, dia_real):  # noqa: F811
-    page, _ = abre(dia_real)
+    page, api = abre(copy.deepcopy(dia_real))
     _arrastra(page, "afuera:mapa", -150, suelta=False)
     assert page.evaluate(CORRE)["pagina"] <= 0
     page.mouse.up()
     assert page.evaluate(CORRE)["pagina"] <= 0
     page.evaluate("() => { document.querySelector('[data-seccion=afuera] .tb-temas').scrollTop = 90; }")
-    page.clock.run_for(61_000)
-    page.wait_for_load_state("networkidle")
+    fila = next(i for i in api.docs["externo"]["indicadores"] if i["id"] == "dengue-se:PE")
+    fila["valor"] = 77_777
+    _llega(page, api)
+    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > b")).to_have_text("77.777")
     assert page.evaluate("() => document.querySelector('[data-seccion=afuera] .tb-temas').scrollTop") == pytest.approx(90, abs=1)
 
 
@@ -436,3 +438,29 @@ def test_con_el_teclado_se_llega_al_ultimo_tema_aunque_no_se_vea(abre, dia_real)
         page.keyboard.press("Tab")
     expect(boton).to_be_focused()
     expect(boton).to_be_in_viewport(ratio=1)
+
+
+def _se_ve_la_sombra(page, caja) -> bool:
+    """La sombra es un fondo: se compara lo pintado al pie de la caja con ella y sin ella."""
+    r = caja.bounding_box()
+    pie = {"x": r["x"], "y": r["y"] + r["height"] - 8, "width": r["width"], "height": 8}
+    con = page.screenshot(clip=pie, animations="disabled")
+    caja.evaluate("(e) => e.style.setProperty('background', 'none', 'important')")
+    sin = page.screenshot(clip=pie, animations="disabled")
+    caja.evaluate("(e) => e.style.removeProperty('background')")
+    return con != sin
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("seccion, clase", [("afuera", ".tb-temas"), ("mapa", ".tb-mapa-y"), ("adentro", ".tb-bloques")])
+def test_una_sombra_dice_que_hay_mas_debajo_y_se_va_al_llegar_al_final(abre, dia_real, seccion, clase):  # noqa: F811
+    """Donde la barra se esconde, sin ella un cierre de «Frente interno» quedaría oculto y nada lo diría."""
+    page, _ = abre(dia_real, ancho=1100, alto=545)
+    _pon(page, _vista(anchos={"afuera": 34, "mapa": 46, "adentro": 20} if seccion == "afuera" else {"afuera": 57, "mapa": 28, "adentro": 15}))
+    caja = page.locator(f"[data-seccion='{seccion}'] {clase}")
+    falta = caja.evaluate("(e) => e.scrollHeight - e.clientHeight")
+    assert falta > 10, "si todo entra, esta medida no prueba nada"
+    assert _se_ve_la_sombra(page, caja)
+    caja.evaluate("(e) => { e.scrollTop = e.scrollHeight; }")
+    assert caja.evaluate("(e) => e.scrollTop") >= falta - 1
+    assert not _se_ve_la_sombra(page, caja)

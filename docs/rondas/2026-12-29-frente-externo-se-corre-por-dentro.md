@@ -23,5 +23,5 @@
 1. Al llegar un dato nuevo, la lista vuelve arriba. Does not apply: la página cambia solo lo que cambió (`test_mientras_se_arrastra…`).
 2. Crece mientras se arrastra y salta al soltar. Fixed: las mismas reglas valen durante el arrastre (`test_mientras_se_arrastra…`).
 3. Con el teclado se llega a un botón que no se ve. Does not apply: el navegador lo trae a la vista (`test_con_el_teclado_se_llega_al_ultimo_tema…`).
-4. Donde la barra se esconde, nadie sabe que hay más. Fixed: la sombra de abajo, que desaparece al llegar al final. Se miró en claro y en oscuro; no tiene prueba propia.
+4. Donde la barra se esconde, nadie sabe que hay más. Fixed: una sombra al pie de las tres secciones, que desaparece al llegar al final (`test_una_sombra_dice…`). La primera versión solo la ponía en «Frente externo»; lo halló la revisión automática.
 5. Aparece una barra a lo ancho. Fixed: la prueba mide las tres secciones también de lado (`test_angostar_frente_externo_no_alarga…`).
