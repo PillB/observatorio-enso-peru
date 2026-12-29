@@ -18,9 +18,12 @@ import pytest
 for _biblioteca in ("numpy", "h5py", "cv2"):
     pytest.importorskip(_biblioteca)
 
+from enso.tablero.ext_envio import NoGuardado  # noqa: E402
+from enso.tablero.pro_red import FuenteError  # noqa: E402
 from enso.tormentas import archivo  # noqa: E402
-from tests.test_tormentas_apagada import liviana  # noqa: E402,F401 — es un fixture
+from tests.test_tormentas_apagada import Rapida, liviana  # noqa: E402,F401 — liviana es un fixture
 from tests.test_tormentas_comprobacion import AHORA, pronostico  # noqa: E402
+from tests.test_tormentas_equipo import Mac  # noqa: E402
 from tools import equipo, tormentas_equipo as te, tormentas_nube as tn  # noqa: E402
 
 UTC = timezone.utc
@@ -405,16 +408,17 @@ def _titular(hora: str, cuenta=None, hecho: str = "2026-12-24T22:00:00Z") -> dic
     return {"imagen": {"hora": hora}, "generadoEn": hecho, "comprobacion": cuenta}
 
 
-@pytest.mark.parametrize("publicada, envia", [("22:10", False), ("21:41", False), ("21:40", True), ("20:00", True)])
-def test_el_respaldo_envia_solo_si_lo_publicado_se_quedo_media_hora_atras(liviana, monkeypatch, publicada, envia):  # noqa: F811
+@pytest.mark.parametrize("publicada, hizo, enviado", [("22:10", "callo", "10:00"), ("21:41", "callo", "10:00"), ("21:40", "envio", "22:10"), ("20:00", "envio", "22:10")])
+def test_el_respaldo_envia_solo_si_lo_publicado_se_quedo_media_hora_atras(liviana, monkeypatch, publicada, hizo, enviado):  # noqa: F811
     """La última imagen es la de las 22:10."""
     from enso.tormentas import vuelta
-    liviana.estado = {"respaldo": True}
+    liviana.estado = {"respaldo": True, "enviado": "2026-12-24T10:00:00Z"}
     corre = vuelta.Vuelta
     monkeypatch.setattr(vuelta, "Vuelta", lambda *a, **k: corre(*a, **k, publicado=lambda: _titular(f"2026-12-24T{publicada}:00Z")))
     e = liviana.da()
-    assert e["fallas"] == [] and liviana.enviados == (["2026-12-24T22:10:00Z"] if envia else [])
-    assert e["titular"] == f"2026-12-24T{publicada}:00Z" and ("enviado" in e) == envia and e["respaldo"]
+    envia = hizo == "envio"
+    assert e["fallas"] == [] and liviana.enviados == ["2026-12-24T22:10:00Z"] * envia
+    assert [e[k] for k in ("titular", "enviado", "respaldo", "hizo")] == [f"2026-12-24T{publicada}:00Z", f"2026-12-24T{enviado}:00Z", True, hizo]
     assert not (liviana.raiz / "por-enviar.json").exists()  # no queda para después: sería más viejo que lo publicado
     assert len(archivo.recibidos(liviana.raiz / "datos", AHORA.date())) == envia
 
@@ -447,10 +451,11 @@ def test_la_vuelta_de_esta_computadora_mira_lo_publicado_antes_de_enviar(tmp_pat
 @pytest.mark.parametrize("publicado", [None, {}, {"imagen": None}, {"imagen": {"hora": "ayer"}, "comprobacion": None}, {"imagen": {"hora": "2026-12-24T22:10:00Z"}}])
 def test_si_no_se_sabe_que_hay_publicado_el_respaldo_envia(liviana, monkeypatch, publicado):  # noqa: F811
     from enso.tormentas import vuelta
-    liviana.estado = {"respaldo": True}
+    liviana.estado = {"respaldo": True, "titular": "2026-12-24T22:10:00Z", "enviado": "2026-12-24T10:00:00Z", "cuenta": {"hasta": "2026-12-20"}}  # hace un rato sí había
     corre = vuelta.Vuelta
     monkeypatch.setattr(vuelta, "Vuelta", lambda *a, **k: corre(*a, **k, publicado=lambda: publicado))
-    assert liviana.da()["fallas"] == [] and liviana.enviados == ["2026-12-24T22:10:00Z"]
+    e = liviana.da()
+    assert e["fallas"] == [] and e["hizo"] == "envio" and liviana.enviados == ["2026-12-24T22:10:00Z"]
 
 
 def test_lo_que_envia_el_respaldo_lleva_la_cuenta_de_la_otra(liviana, monkeypatch):  # noqa: F811
@@ -462,6 +467,123 @@ def test_lo_que_envia_el_respaldo_lleva_la_cuenta_de_la_otra(liviana, monkeypatc
     monkeypatch.setattr(vuelta, "Vuelta", lambda raiz, red, _envia, *a: corre(raiz, red, cuerpos.append, *a, publicado=lambda: _titular("2026-12-24T20:00:00Z", cuenta)))
     liviana.da()
     assert json.loads(cuerpos[0])["comprobacion"] == cuenta
+
+
+@pytest.mark.parametrize("enviado, publicada, hizo", [
+    (None, "22:10", "ensayo"), ("2026-12-17T22:10:00Z", "22:10", "ensayo"), ("2026-12-17T22:20:00Z", "22:10", "callo"), (None, "22:20", "callo")])
+def test_una_vez_por_semana_el_respaldo_envia_para_probar_que_puede(liviana, monkeypatch, enviado, publicada, hizo):  # noqa: F811
+    """Así una clave vencida o un programa viejo se saben antes de que hagan falta. Con una imagen más vieja que la publicada, espera."""
+    from enso.tormentas import vuelta
+    cuenta, cuerpos = {"hasta": "2026-12-23"}, []
+    liviana.estado = {"respaldo": True, **({"enviado": enviado} if enviado else {})}
+    corre = vuelta.Vuelta
+    monkeypatch.setattr(vuelta, "Vuelta", lambda raiz, red, _envia, *a: corre(raiz, red, cuerpos.append, *a, publicado=lambda: _titular(f"2026-12-24T{publicada}:00Z", cuenta)))
+    assert liviana.da()["hizo"] == hizo and [json.loads(c)["comprobacion"] for c in cuerpos] == ([cuenta] if hizo == "ensayo" else [])
+
+
+def test_despues_de_un_ensayo_calla_aunque_lo_publicado_sea_suyo(liviana, monkeypatch):  # noqa: F811
+    """Quien lo instala lo enciende dos veces seguidas: la segunda no puede decir que Google se detuvo. Si de verdad se detuvo, a la media hora envía."""
+    from enso.tormentas import vuelta
+    tablero, corre = [_titular("2026-12-24T22:10:00Z")], vuelta.Vuelta
+    liviana.estado = {"respaldo": True}
+    monkeypatch.setattr(vuelta, "Vuelta", lambda raiz, red, _envia, *a: corre(raiz, red, lambda c: tablero.append(json.loads(c)), *a, publicado=lambda: tablero[-1]))
+    assert [liviana.da()["hizo"], *(liviana.da(10, imagen=True)["hizo"] for _ in range(4))] == ["ensayo", "callo", "callo", "envio", "envio"]
+
+
+def test_si_no_se_puede_leer_lo_publicado_vale_lo_de_la_vuelta_anterior(liviana, monkeypatch):  # noqa: F811
+    """Con Google detenido, una lectura que falla no puede cambiar la cuenta de los aciertos publicada por la de esta computadora, que es casi nada."""
+    from enso.tormentas import vuelta
+    cuenta, falla, corre = {"hasta": "2026-12-20"}, [], vuelta.Vuelta
+    tablero = [_titular("2026-12-24T22:00:00Z", cuenta)]
+
+    def publicado():
+        if falla:
+            raise FuenteError("no se pudo leer lo publicado: HTTP 503")
+        return tablero[-1]
+    monkeypatch.setattr(vuelta, "Vuelta", lambda raiz, red, _envia, *a: corre(raiz, red, lambda c: tablero.append(json.loads(c)), *a, publicado=publicado))
+    liviana.estado, falla[:] = {"respaldo": True, "enviado": "2026-12-24T10:00:00Z"}, [1]
+    assert liviana.da()["fallas"] == ["no se pudo enviar: no se pudo leer lo publicado: HTTP 503"] and len(tablero) == 1, "sin nada de antes, no envía"
+    falla.clear()
+    hizo = [liviana.da(1)["hizo"]]
+    falla[:] = [1]
+    for _ in range(4):
+        e = liviana.da(10, imagen=True)
+        hizo.append(e["hizo"])
+        assert e["fallas"] == [] and "no se pudo leer lo publicado: HTTP 503" in e["avisos"]
+    assert hizo == ["callo", "callo", "envio", "envio", "envio"] and [d["comprobacion"] for d in tablero] == [cuenta] * 4
+
+
+def test_sin_imagen_nueva_no_dice_que_envio_ni_que_callo(liviana):  # noqa: F811
+    assert liviana.da()["hizo"] == "envio" and "hizo" not in liviana.da(1)
+
+
+class Tablero:
+    """Recibe como el de verdad (``guardarDocumento``): solo uno más nuevo que el que tiene. Y muestra como él (``publica``): lo leído en el último
+    minuto, aunque en la base ya haya otro."""
+
+    def __init__(self, doc: dict):
+        self.docs, self.copia = [doc], (None, None)
+
+    def muestra(self, ahora) -> dict:
+        if self.copia[0] is None or ahora - self.copia[0] >= timedelta(seconds=60):
+            self.copia = (ahora, self.docs[-1])
+        return self.copia[1]
+
+    def recibe(self, cuerpo: bytes) -> str:
+        doc = json.loads(cuerpo)
+        if doc["generadoEn"] <= self.docs[-1]["generadoEn"]:
+            raise NoGuardado("HTTP 409: Ya hay un documento igual de nuevo o más nuevo.", self.docs[-1]["generadoEn"])
+        self.docs.append(doc)
+        return "guardado"
+
+
+@pytest.fixture
+def dos(liviana, tmp_path, monkeypatch):  # noqa: F811
+    """La Mac y el respaldo al lado de n8n, con la nube detenida hace dos horas. Los dos despiertan a la vez."""
+    from enso.tormentas import vuelta
+    tablero = Tablero(_titular("2026-12-24T20:00:00Z", {"hasta": "2026-12-23", "emitidos": 380}))
+    uno, otro = liviana, Mac(tmp_path / "otro")
+    otro.noaa = Rapida()
+    corre = vuelta.Vuelta
+    monkeypatch.setattr(vuelta, "Vuelta", lambda *a, **k: corre(*a, **k, publicado=lambda: tablero.muestra(max(uno.hora, otro.hora))))
+    for m in (uno, otro):
+        m.estado, m.envia = {"respaldo": True, "enviado": "2026-12-24T10:00:00Z"}, tablero.recibe
+    return uno, otro, tablero
+
+
+@pytest.mark.parametrize("segundos, envian, hizo, enviado", [(-2, 2, "envio", "22:10"), (0, 1, "callo", "10:00"), (2, 1, "callo", "10:00")])
+def test_dos_respaldos_a_la_vez_no_se_estorban_ni_pierden_la_cuenta(dos, segundos, envian, hizo, enviado):
+    """El otro da su vuelta entera entre que uno mira lo publicado y envía lo suyo. Si el del otro salió más nuevo, el tablero no recibe el de
+    uno, y nada falló: hay un pronóstico al día. Desde ahí envía uno solo."""
+    uno, otro, tablero = dos
+    cuenta = tablero.docs[0]["comprobacion"]
+    otro.hora += timedelta(seconds=segundos)
+
+    def despues_del_otro(cuerpo: bytes) -> str:
+        assert otro.da()["fallas"] == []
+        return tablero.recibe(cuerpo)
+    uno.envia = despues_del_otro
+    e = uno.da()
+    uno.envia = tablero.recibe
+    assert len(tablero.docs) == 1 + envian
+    assert [e[k] for k in ("fallas", "hizo", "enviado")] == [[], hizo, f"2026-12-24T{enviado}:00Z"], "lo que el tablero no recibió no cuenta como enviado"
+    assert [m.da(15, imagen=True)["fallas"] for _ in range(4) for m in (uno, otro)] == [[]] * 8
+    assert [d["comprobacion"] for d in tablero.docs] == [cuenta] * (1 + envian + 4), "uno por imagen, y siempre con la cuenta de la nube"
+
+
+@pytest.mark.parametrize("respaldo, motivo, guardado, falla", [
+    (True, "HTTP 409: ya hay uno", "2026-12-24T23:59:00Z", False), (False, "HTTP 409: ya hay uno", "2026-12-24T23:59:00Z", True),
+    (True, "HTTP 401: No autorizado.", "", True), (True, "HTTP 409: ya hay uno", "2026-12-24T20:00:00Z", True)])
+def test_que_le_ganen_es_una_falla_salvo_para_un_respaldo(dos, respaldo, motivo, guardado, falla):
+    """Una clave que no sirve se dice aunque lo publicado sea más nuevo. Y a Google, que envía siempre, nadie tendría que ganarle."""
+    uno, _, tablero = dos
+
+    def rechaza(_cuerpo):
+        raise NoGuardado(motivo, guardado)
+    uno.envia, uno.estado["respaldo"] = rechaza, respaldo
+    e = uno.da()
+    assert (e["fallas"], e.get("hizo")) == (([f"no se pudo enviar: {motivo}"], None) if falla else ([], "callo"))
+    assert len(tablero.docs) == 1 and (uno.raiz / "por-enviar.json").exists() is falla
 
 
 def test_quien_no_es_respaldo_no_pregunta(liviana, monkeypatch):  # noqa: F811
@@ -488,12 +610,22 @@ def test_se_elige_con_una_orden_y_se_recuerda(tmp_path, monkeypatch, opcion, que
 
 
 @pytest.mark.parametrize("contesta, sale", [
-    (httpx.Response(200, json=_titular("x")), _titular("x")), (httpx.Response(200, text="null"), None), (httpx.Response(200, text="<html>"), None),
-    (httpx.Response(401, json={"error": "Inicie sesión."}), None), (None, None)])
+    (httpx.Response(200, json=_titular("x")), _titular("x")), (httpx.Response(200, text="null"), None), (httpx.Response(200, text="<html>"), "JSONDecodeError"),
+    (httpx.Response(200, json=[]), "HTTP 200"), (httpx.Response(503, json={"error": "La base no responde."}), "HTTP 503"), (None, "ConnectError")])
 def test_lo_publicado_se_lee_del_tablero_sin_clave(contesta, sale):
+    """Que no haya nada y que no se pueda leer son cosas distintas: lo segundo se prueba tres veces y se dice."""
+    veces, esperas = [], []
+
     def mira(p):
+        veces.append(p)
         assert p.url.path == "/api/tablero/tormentas" and "Authorization" not in p.headers
         if contesta is None:
             raise httpx.ConnectError("sin red", request=p)
         return contesta
-    assert te._publicado(httpx.Client(transport=httpx.MockTransport(mira))) == sale
+    cliente = httpx.Client(transport=httpx.MockTransport(mira))
+    if isinstance(sale, str):
+        with pytest.raises(FuenteError, match=f"no se pudo leer lo publicado: {sale}$"):
+            te._publicado(cliente, esperas.append)
+        assert len(veces) == 3 and esperas == [2, 8]
+    else:
+        assert te._publicado(cliente, esperas.append) == sale and len(veces) == 1

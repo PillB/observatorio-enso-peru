@@ -92,7 +92,7 @@ rutas de analítica responden sin hacer nada y las consolas no inician sesión.
 | Cloudflare → *enso-peru → Settings* | Vínculo `GEO_DB`; secretos `GEO_USERS`, `DOCS_GITHUB_TOKEN`, `BOLETIN_*`, `RESEND_API_KEY` |
 | n8n (AWS) | Token de GitHub para `data-n8n`, Gmail OAuth2, OpenAI del colega, «Header Auth» del boletín |
 | Equipo del Perú | Token de GitHub de grano fino (solo este repositorio, *Contents: Read and write*) en el archivo de configuración del recolector |
-| Tablero estratégico (Cloudflare → *enso-peru → Settings*) | Vínculo `TABLERO_DB`; secretos `TABLERO_USERS`, `TABLERO_TORMENTAS_TOKEN` (lo inventa la computadora que calcula las tormentas) y `TABLERO_INGESTA_TOKEN` (este, el mismo valor que en GitHub Actions); variables `TABLERO_MODO`, `TABLERO_ACCESS_EQUIPO` y `TABLERO_ACCESS_AUD` |
+| Tablero estratégico (Cloudflare → *enso-peru → Settings*) | Vínculo `TABLERO_DB`; secretos `TABLERO_USERS`, `TABLERO_TORMENTAS_TOKEN` (lo inventa la computadora que calcula las tormentas), `TABLERO_TORMENTAS_RESPALDO_TOKEN` (solo para el respaldo al lado de n8n) y `TABLERO_INGESTA_TOKEN` (este, el mismo valor que en GitHub Actions); variables `TABLERO_MODO`, `TABLERO_ACCESS_EQUIPO` y `TABLERO_ACCESS_AUD` |
 
 Nunca se guardan secretos en el repositorio ni en sus ramas de datos.
 
