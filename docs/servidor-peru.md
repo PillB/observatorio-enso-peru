@@ -614,6 +614,8 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
 - **Cómo se guarda.** Los primeros dos días, el archivo del SENAMHI tal cual. Después, seis horas juntas en un paquete `.xz`, que ocupa
   la cuarta parte: el dibujo queda igual punto por punto, pero el PNG original no se puede rehacer byte por byte (su huella SHA-256 queda
   anotada). Un original se borra recién cuando el paquete se volvió a abrir y todo coincide. Un día seco queda en unos 17 MB, calculado con seis imágenes seguidas de cada radar.
+  Comprimir es lo más lento: un paquete se cierra cuando se acaba el tiempo de la vuelta, con seis imágenes o más, y las otras van en `…-2.xz`, `…-3.xz`. Seis horas
+  de lluvia de una vez llevaron 16 minutos en la Mac, y en ese rato no bajó ninguna imagen nueva.
 - **Si algo guardado se daña,** `--estado` lo dice en esa vuelta, queda en `registro/`, y lo que se perdió se pide otra vez si el SENAMHI todavía lo tiene. Para
   notarlo a tiempo, cada vuelta lee entero un paquete, primero los nuevos y después el que hace más que no se lee. Un paquete dañado
   queda en su carpeta y no se usa más. Un índice dañado queda como `danado-indice.sqlite` y se rehace leyendo las carpetas de la

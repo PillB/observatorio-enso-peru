@@ -59,6 +59,7 @@ PAUSA_S = 1.5  # entre un pedido y el siguiente
 POR_VUELTA = 12  # imágenes nuevas, y otros tantos pedidos para recuperar las viejas: sin ráfagas
 DURA_S = 200  # una vuelta no empieza nada más pasado esto, y la siguiente es a los 300
 REVISA_S = 90  # de esos, los que puede llevarse leer lo que ya estaba en la carpeta antes de pedir: a 3 segundos por imagen, 2200 fueron dos horas y media sin una nueva
+DE_A = 6  # imágenes que lleva por lo menos un paquete, aunque se pase un poco de la hora: de a menos comprime mal
 INTENTOS = 3  # veces que el SENAMHI tiene que decir que no tiene una imagen que él mismo lista
 MAXIMO_LISTA, MAXIMO_IMAGEN = 2_000_000, 5_000_000
 #: En 24 horas. Recuperar lo viejo se detiene primero, después las de lluvia, y al final queda una por media hora.
@@ -591,8 +592,9 @@ def _termina_de_leer(vuelta: Vuelta) -> None:
 
 
 def _empaca(vuelta: Vuelta) -> int:
+    """Un paquete se cierra cuando se acaba el tiempo de la vuelta. El 29 de diciembre de 2026 comprimir seis horas de lluvia de una vez llevó 16 minutos, sin bajar una sola nueva."""
     hechos = 0
-    while vuelta.queda() and vuelta.archivo.empaca(vuelta.ahora()):
+    while vuelta.queda() and vuelta.archivo.empaca(vuelta.ahora(), lambda van: van < DE_A or vuelta.queda()):
         hechos += 1
     return hechos
 

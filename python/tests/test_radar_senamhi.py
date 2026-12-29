@@ -1148,7 +1148,46 @@ def test_lo_que_no_entra_en_una_vuelta_sigue_en_la_otra(tmp_path, monkeypatch, m
         s.vuelta(raiz)
         assert s.ahora - antes < timedelta(seconds=rs.CADA_S)
         s.ahora = antes + timedelta(seconds=rs.CADA_S)
-    assert _paquetes(raiz) == (0, 8) and sacadas(raiz) + sacadas(raiz, "2026-12-21") == 96
+    por_pasar, alla = _paquetes(raiz)
+    assert por_pasar == 0 and alla >= 8 and sacadas(raiz) + sacadas(raiz, "2026-12-21") == 96
+
+
+def _de_a_una(s: Senamhi, imagenes, segundos: int):
+    """Una computadora que tarda tanto en comprimir cada una."""
+    for i in imagenes:
+        s.ahora += timedelta(seconds=segundos)
+        yield i
+
+
+def test_comprimir_no_deja_esperando_a_las_nuevas(tmp_path, monkeypatch):
+    """Seis horas de lluvia, una imagen cada 5 minutos, y una computadora que tarda 13 segundos en comprimir cada una: 16 minutos seguidos, como pasó en la Mac."""
+    raiz, s, sirve = tmp_path / "radar", Senamhi(guarda=0, solo="PIU"), rs.dibujo.empaca
+    deja(raiz, "PIU", [DIA + timedelta(minutes=5 * k) for k in range(72)])
+    monkeypatch.setattr(rs.dibujo, "empaca", lambda destino, imagenes: sirve(destino, _de_a_una(s, imagenes, 13)))
+    vueltas = 0
+    while _paquetes(raiz)[0] == 0 or list((raiz / "imagenes/PIU" / str(DIA.date())).glob("*.png")):
+        antes, vueltas = s.ahora, vueltas + 1
+        s.vuelta(raiz)
+        assert s.ahora - antes < timedelta(seconds=rs.CADA_S), "la vuelta siguiente no empieza hasta que termina esta"
+        s.ahora = antes + timedelta(seconds=rs.CADA_S)
+        assert vueltas < 12
+    assert sacadas(raiz) == 72 and _paquetes(raiz)[0] <= 6, "de a pocas comprime mal"
+
+
+def test_aunque_los_pedidos_se_lleven_casi_toda_la_vuelta_algo_se_empaca(tmp_path, monkeypatch):
+    """Mientras se recuperan los días que faltan, a cada vuelta le sobra poco. Si nunca empacara, lo guardado llegaría al tope y se borraría."""
+    raiz, s, corre, sirve = tmp_path / "radar", Senamhi(guarda=0, solo="PIU"), rs.Vuelta.corre, rs.dibujo.empaca
+    deja(raiz, "PIU", [DIA + timedelta(minutes=5 * k) for k in range(24)])
+
+    def tarda(vuelta):
+        corre(vuelta)
+        s.ahora += timedelta(seconds=rs.DURA_S - 1 - (vuelta.reloj() - vuelta.empezo))
+    monkeypatch.setattr(rs.Vuelta, "corre", tarda)
+    monkeypatch.setattr(rs.dibujo, "empaca", lambda destino, imagenes: sirve(destino, _de_a_una(s, imagenes, 13)))
+    antes = s.ahora
+    s.vuelta(raiz)
+    assert s.ahora - antes < timedelta(seconds=rs.CADA_S)
+    assert _paquetes(raiz)[0] == 1 and sacadas(raiz) == 24 and len(list((raiz / "imagenes/PIU" / str(DIA.date())).glob("*.png"))) == 18
 
 
 @pytest.mark.parametrize("pesa, borra", [(4_990_000_000, False), (5_010_000_000, True)])

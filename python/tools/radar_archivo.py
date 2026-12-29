@@ -291,8 +291,9 @@ class Archivo:
         """También si está solo en la carpeta: el índice se pudo perder."""
         return self.paquete(nombre).exists() or bool(self._pregunta("SELECT 1 FROM paquetes WHERE nombre = ?", nombre))
 
-    def empaca(self, ahora: datetime) -> Optional[str]:
-        """Junta las seis horas más viejas que ya reposaron, si las hay. Devuelve el nombre del paquete."""
+    def empaca(self, ahora: datetime, sigue: Callable[[int], bool] = lambda van: True) -> Optional[str]:
+        """Junta las seis horas más viejas que ya reposaron, si las hay. Devuelve el nombre del paquete. ``sigue``: con tantas adentro, si entra otra; cuando
+        dice que no, el paquete se cierra y las demás van en otro."""
         antes = texto(ahora - REPOSO)
         grupo = self._pregunta(
             "SELECT radar, substr(hora, 1, 8), substr(hora, 10, 2) / 6 FROM imagenes WHERE lugar = 'suelta' AND huella IS NOT NULL "
@@ -305,13 +306,19 @@ class Archivo:
             "SELECT hora, sha256 FROM imagenes WHERE radar = ? AND substr(hora, 1, 8) = ? AND substr(hora, 10, 2) / 6 = ? AND lugar = 'suelta' "
             "AND huella IS NOT NULL ORDER BY hora", radar, dia, parte) if self._sigue_ahi(radar, h, suma)]
         if not horas:
-            return self.empaca(ahora)
+            return self.empaca(ahora, sigue)
         # Si llegaron más imágenes de esas horas después de armar el primero, van en otro.
         nombre = next(n for n in self._numerados(f"{radar}/{dia[:4]}-{dia[4:6]}-{dia[6:]}_{parte * 6:02d}.xz") if not self._usado(n))
         destino = self.paquete(nombre)
-        dibujo.empaca(destino, (dibujo.Guardada(f"{h:%H%M}", dibujo.abre(self.png(radar, h).read_bytes())) for h in horas))
-        self._anota_paquete(nombre, destino, [(f"{h:%H%M}", "") for h in horas])
-        for h in horas:
+        entran: list[datetime] = []
+
+        def de_a_una() -> Iterator[dibujo.Guardada]:
+            for h in itertools.takewhile(lambda _: not entran or sigue(len(entran)), horas):
+                entran.append(h)
+                yield dibujo.Guardada(f"{h:%H%M}", dibujo.abre(self.png(radar, h).read_bytes()))
+        dibujo.empaca(destino, de_a_una())
+        self._anota_paquete(nombre, destino, [(f"{h:%H%M}", "") for h in entran])
+        for h in entran:
             _borra(self.png(radar, h))
         return nombre
 
