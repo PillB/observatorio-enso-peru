@@ -286,6 +286,8 @@ class _Fin:
     nota: str = ""
     #: Se dejó de mostrar en curso porque nadie pudo leer la lista, no porque la fuente lo terminara.
     sin_leer: bool = False
+    #: Cuándo se leyó por última vez, si estaba en la lista.
+    leida: Optional[datetime] = None
 
 
 def _fin(n: int, avisos: dict[int, _Aviso], leidas: Lecturas, now: datetime) -> _Fin:
@@ -310,7 +312,8 @@ def _impresa(hasta: datetime) -> str:
 
 def _en_la_lista(visto: datetime, copia: Optional[datetime], impresa: Optional[datetime], now: datetime) -> _Fin:
     copia = copia if copia and visto < copia <= visto + timedelta(days=VISTO_DIAS) else None  # la del INDECI puede ser de antes
-    fin = max(filter(None, ((copia or visto) + timedelta(hours=LECTURA_HORAS), impresa)))
+    leida = copia or visto
+    fin = max(filter(None, (leida + timedelta(hours=LECTURA_HORAS), impresa)))
     luego = "; desde entonces no se pudo leer esa lista." if copia or now > fin else "."
     nota = f"El SENAMHI lo tenía en su lista pública de avisos hidrológicos el {_hora_de_lima(visto)}{luego}"
     if copia:
@@ -318,7 +321,7 @@ def _en_la_lista(visto: datetime, copia: Optional[datetime], impresa: Optional[d
     if impresa:
         nota += f" El{_impresa(impresa)}" if impresa >= visto else \
             f" El{_impresa(impresa)[:-1]}; después de esa hora seguía en la lista del SENAMHI."
-    return _Fin(fin, nota=nota, sin_leer=now > fin)
+    return _Fin(fin, nota=nota, sin_leer=now > fin, leida=leida)
 
 
 def _expuestos(filas: list[tuple[tuple, dict]], avisos: dict[int, _Aviso]) -> dict[str, dict[str, dict]]:
@@ -358,7 +361,7 @@ def _nivel(nivel: dict, cuando: datetime, fin: _Fin, now: datetime) -> dict:
     if fin.hasta is None:
         return nivel
     horas = max(YA_NO, round((fin.hasta - cuando).total_seconds() / 3600, 2))
-    nivel = {**nivel, "unread": True} if fin.sin_leer else nivel
+    nivel = {**nivel, "unread": True, "readAt": fin.leida.isoformat(timespec="seconds")} if fin.sin_leer else nivel
     return {**nivel, "currentHours": horas, "phaseAtPublication": "en-curso" if now <= fin.hasta else "reciente"}
 
 

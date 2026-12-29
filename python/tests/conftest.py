@@ -124,7 +124,9 @@ def browser_letras_anchas(playwright, tmp_path_factory):
                     "En CI la instala scripts/ci/browser-checks.sh; en otra máquina: apt-get install fonts-dejavu-core.")
     tmp = tmp_path_factory.mktemp("letras")
     conf = tmp / "fonts.conf"
+    # Con las reglas del sistema: sin ellas Chromium redondea el ancho de cada letra y un alto cambia hasta 31 px frente a GitHub.
     conf.write_text(f'<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>'
+                    f'<include ignore_missing="yes">/etc/fonts/conf.d</include>'
                     f"<dir>{carpeta}</dir><cachedir>{tmp / 'cache'}</cachedir></fontconfig>\n", encoding="utf-8")
     env = {**os.environ, "FONTCONFIG_FILE": str(conf)}
     exe = os.environ.get("PW_CHROMIUM")

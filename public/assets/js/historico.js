@@ -20,6 +20,7 @@ import { holdBelow, keepFolds, keepingPlace } from './lib/redibujo.js';
 import { placeLabels, matchPlace, frase, listaOpciones, alSalir } from './lib/lugares.js';
 import { aLaVista } from './lib/a-la-vista.js';
 import { ab, abReady } from './ab.js';
+import { archivo } from './lib/archivo.js';
 import { SITE } from './content.js';
 
 const BASE = 'assets/historico/';
@@ -34,11 +35,20 @@ async function getJSON(path) {
   return r.json();
 }
 
+// El catálogo pasa por lib/archivo.js: plazo, segundo intento y, si no llega, la franja de arriba con «Reintentar». Un mapa
+// que llega con otra forma cuenta como que no llegó. Se piden en cada llamada (``archivo`` no los baja dos veces): así la
+// franja sale en la vista que los espera ahora, aunque la descarga la haya empezado otra que ya se fue.
+const conForma = (clave) => (m) => { if (!m[clave]) throw new Error('Memoria: un mapa llegó con otra forma'); return m; };
+const mapaConDistritos = conForma('districts'), peruConDepartamentos = conForma('departments');
+const eventosConFilas = conForma('rows'), resumenConAtributos = conForma('atributos');
+
 export async function loadAll() {
+  const partes = Promise.all([archivo(`${BASE}eventos.json`, eventosConFilas), archivo(`${BASE}resumen.json`, resumenConAtributos),
+    archivo(`${BASE}mapa.json`, mapaConDistritos), archivo('assets/peru-map.json', peruConDepartamentos)]);
+  partes.catch(() => {}); // lo dice quien espera ``CACHE``
   if (!CACHE) {
-    CACHE = Promise.all([getJSON(`${BASE}eventos.json`), getJSON(`${BASE}resumen.json`), getJSON(`${BASE}mapa.json`), getJSON('assets/peru-map.json')])
+    CACHE = partes
       .then(([ev, sum, map, peru]) => {
-        if (!map.districts || !peru.departments) throw new Error('Memoria: un mapa llegó con otra forma');
         const recs = M.decode(ev);
         const attrs = new Map(Object.entries(sum.atributos.distritos));
         return {
@@ -146,6 +156,11 @@ const eventOptions = (D) => [['', 'Todos los registros'], ['grandes', 'Solo los 
 const oneOf = (options, v) => options.some(([k]) => k === v);
 /** Una opción, o el nombre de un evento del catálogo: el enlace a uno que ya no está en la lista sigue sirviendo. */
 const isEvent = (D, v) => oneOf(eventOptions(D), v) || D.recs.some((r) => r.e === v);
+/** Las opciones del selector. El enlace a un evento que ya no está en la lista (FEN 1972-73) filtra, y el selector lo dice. */
+function shownEvents(D, v) {
+  const listed = eventOptions(D);
+  return oneOf(listed, v) ? listed : [...listed, [v, v]];
+}
 const isSeason = (v) => /^\d{4}$/.test(v);
 
 /** Qué valores de la dirección se aceptan. Los demás se descartan: la página escribe los filtros elegidos, y no el texto que
@@ -202,9 +217,15 @@ function statsFor(D, s, recs, years, level = s.nivel) {
   for (const st of stats.values()) markFilters(st, s);
   return stats;
 }
+const noRatio = (s) => Boolean(s.evento || s.desde || s.hasta);
+/** Lo que cambia en el mapa con un filtro de evento o de temporadas. */
+function mapFilterNote(s) {
+  if (!noRatio(s)) return '';
+  return `${s.evento ? ' Con un filtro de evento, «años con daños» cuenta solo los años con registros de ese evento.' : ''} Con un filtro de evento o de temporadas la razón de El Niño no aplica.`;
+}
 const hasFilters = (s) => Boolean(s.evento || s.peligro || s.desde || s.hasta);
 function markFilters(st, s) {
-  if (s.evento || s.desde || s.hasta) { st.razonNino = null; st.razonNinoIC = [null, null]; }
+  if (noRatio(s)) { st.razonNino = null; st.razonNinoIC = [null, null]; }
   st.filtrado = hasFilters(s);
 }
 
@@ -242,10 +263,13 @@ function population(D, code) {
   return tot || null;
 }
 
+/** DesInventar cubre las temporadas 1970 a 2014. Con un filtro solo se sabe que no hay registros de lo elegido. */
+const noRecords = (filtered) => (filtered ? 'Con este filtro, sin registros en DesInventar' : 'Sin registros en DesInventar, temporadas 1970 a 2014');
+
 /** La frecuencia histórica con su intervalo, como etiqueta de la ficha. */
 function freqChip(st) {
   if (!st?.aniosCobertura) return html`<span class="hz-attn hz-attn-0">Fuera del periodo 1970-2015</span>`;
-  if (!st.aniosConEvento) return html`<span class="hz-attn hz-attn-0">Sin registros en DesInventar, temporadas 1970 a 2014</span>`;
+  if (!st.aniosConEvento) return html`<span class="hz-attn hz-attn-0">${noRecords(st.filtrado)}</span>`;
   return html`<span class="hz-attn hz-attn-2">${raw(ICON.info)}Daños en ${pctRange(st.frecuenciaIC)} de los años</span>`;
 }
 
@@ -285,7 +309,7 @@ function metricText(st, metric) {
 //: distrito, rara vez. Con un solo juego de cortes, un nivel saldría todo oscuro o todo claro.
 const YEAR_BREAKS = { departamento: [0.6, 0.75, 0.9, 0.98, 1.01], provincia: [0.2, 0.35, 0.5, 0.7, 1.01], distrito: [0.05, 0.1, 0.2, 0.35, 1.01] };
 
-function scaleFor(metric, values, level = 'provincia') {
+function scaleFor(metric, values, level = 'provincia', filtered = false) {
   if (metric === 'razon') {
     // Solo se colorea lo que el intervalo distingue de 1; el resto, gris (con cientos de áreas, muchas razones
     // grandes son ruido de muestras pequeñas).
@@ -308,7 +332,7 @@ function scaleFor(metric, values, level = 'provincia') {
     const p = (v) => F.fmtNumber(v * 100, 0);
     const lab = br.map((b, i) => (i === 0 ? `Menos del ${p(b)} % de los años` : i === br.length - 1 ? `${p(br[i - 1])} % de los años o más` : `${p(br[i - 1])}–${p(b)} %`));
     const cls = (v) => (v === null || v === undefined ? 'na' : v <= 0 ? 'none' : `q${br.findIndex((b) => v < b)}`);
-    return { cls, legend: [['none', metric === 'minimo' ? 'Cero o sin registros en DesInventar' : 'Sin registros en DesInventar, temporadas 1970 a 2014'], ...lab.map((l, i) => [`q${i}`, l]), ['na', 'Fuera de cobertura']] };
+    return { cls, legend: [['none', metric === 'minimo' ? 'Cero o sin registros en DesInventar' : noRecords(filtered)], ...lab.map((l, i) => [`q${i}`, l]), ['na', 'Fuera de cobertura']] };
   }
   const br = M.quantileBreaks(values, 5);
   const off = 5 - br.length; // con pocos valores distintos, las clases que quedan son las más oscuras
@@ -580,7 +604,7 @@ function currentFilter(D, s) {
 const viewButton = (s, [k, t]) => html`<button type="button" data-vista="${k}" aria-pressed="${String(k === s.vista)}" title="${DT.VIEW_HINT[k]}">${t}</button>`;
 
 /** Lo que historico-detalle.js necesita de esta vista. */
-const HELPERS = { timeline, areaName, shortName, dl, when, scaleFor, statsFor, viewBoxFor, selRing, areaShape };
+const HELPERS = { timeline, areaName, shortName, dl, when, scaleFor, hasFilters, statsFor, viewBoxFor, selRing, areaShape };
 
 /** ``aviso``: sus datos no llegaron. «Daños y pobreza» se dibuja igual, sin las manzanas. */
 function detailView(D, s, recs, years, aviso) {
@@ -617,8 +641,8 @@ function page(D, s, aviso) {
   const V = det ? detailView(D, s, recs, years, aviso) : null;
   const stats = statsFor(D, s, recs, years);
   const vals = [...stats.values()].map((st) => metricValue(st, s.metrica)).filter((v) => v !== null);
-  const scale = scaleFor(s.metrica, vals, s.nivel);
-  const evOpts = eventOptions(D);
+  const scale = scaleFor(s.metrica, vals, s.nivel, hasFilters(s));
+  const evOpts = shownEvents(D, s.evento);
   const yMin = D.sum.cobertura.anios[0], yMax = D.sum.cobertura.anios[1];
   const label = `Mapa por ${s.nivel}: ${METRICS.find(([k]) => k === s.metrica)[1]}`;
   const nat = M.summarize(recs, years, D.nino, D.great, D.hom);
@@ -651,7 +675,7 @@ function page(D, s, aviso) {
           ${legendHtml(scale, s.metrica)}
           <div class="hz-layers" role="group" aria-label="Capas del mapa"><button type="button" class="kind-chip" data-layer="cuencas" aria-pressed="${String(s.cuencas === '1')}"><span class="hz-sw-basin" aria-hidden="true"></span>Cuencas (ANA)</button>
             <span class="muted small" id="hz-pts-note">${s.area ? 'Cargando los puntos de los registros…' : 'Elija un área para ver sus registros como puntos: el punto de campo de la fuente, el centro poblado o el río que nombran.'}</span></div>
-          <p class="muted small">${s.nivel === 'departamento' ? 'Toque un departamento para ver su ficha.' : 'Toque un área para ver su ficha y acercar el mapa a su departamento. También puede buscarla arriba o elegirla en la tabla.'} Los registros a escala de departamento no se pintan en provincias ni distritos. Desde y hasta son temporadas de julio a junio (1997 = 1997-98).${s.evento ? ' Con un filtro de evento, «años con daños» cuenta solo los años con registros de ese evento y la razón de El Niño no aplica.' : ''}</p>
+          <p class="muted small">${s.nivel === 'departamento' ? 'Toque un departamento para ver su ficha.' : 'Toque un área para ver su ficha y acercar el mapa a su departamento. También puede buscarla arriba o elegirla en la tabla.'} Los registros a escala de departamento no se pintan en provincias ni distritos. Desde y hasta son temporadas de julio a junio (1997 = 1997-98).${mapFilterNote(s)}</p>
         </div>
         <aside class="hz-side" id="hz-side" aria-live="polite">${s.area ? profileShell(D, s, recs, years) : nationalCard(D, nat, recs, years, s)}</aside>`}
       </div>

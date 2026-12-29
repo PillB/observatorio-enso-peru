@@ -170,6 +170,14 @@ def test_una_lista_vacia_o_que_no_respondio_no_apaga_ni_enciende_nada():
     assert _en_curso(notas, sin_leer, now + timedelta(hours=23.9)) and not _en_curso(notas, sin_leer, now + timedelta(hours=24.1))
 
 
+def test_los_que_quedan_sin_confirmar_dicen_cuando_se_leyeron():
+    """El Boletín lo usa si se corrige uno: un rojo leído después de la comprobación no es el error (``enso.correcciones``)."""
+    now, _, notas, estados = _ultima()
+    tarde = [a for a in sourcefeed.alerts(notas, now + timedelta(hours=24.1), None, None, estados) if a.get("unread")]
+    assert tarde and {_hora(a["readAt"]) for a in tarde} == {now.replace(microsecond=0)}
+    assert not [a for a in sourcefeed.alerts(notas, now, None, None, estados) if "readAt" in a]
+
+
 def _sin_1964(capa, como: str):
     """La lectura con la fila del N° 1964, rojo, dañada; o sin ella, y el total del GeoServer dice que falta una."""
     filas = [f for f in capa["features"] if f["properties"]["num_aviso"] != 1964]
@@ -719,6 +727,16 @@ def test_un_rojo_que_sigue_llegando_en_una_lista_con_una_fila_danada_no_se_apaga
     assert not fuente["ok"] and fuente["error"].startswith("llegó incompleta: ")
 
 
+def test_la_ultima_lectura_de_un_aviso_sin_confirmar_puede_ser_la_de_la_copia():
+    """Sintético: como la de abajo, pasado otro día sin la lista ni la copia."""
+    now = _hora("2026-12-04T12:00:00+00:00")
+    luego = now + timedelta(hours=25)
+    notas = _lee(None, now, espejo=CUATRO["capa"])[0]
+    estados = _estado(_lee(None, luego, espejo=CUATRO["capa"])[1], [_anotada(_numeros(CUATRO["capa"]), now.isoformat())])
+    tarde = sourcefeed.alerts(notas, luego + timedelta(hours=24.1), None, None, estados)
+    assert [a["readAt"] for a in tarde if rios.numero(a["title"]) == 1781] == [luego.isoformat(timespec="seconds")]
+
+
 def test_un_rojo_de_la_ultima_lista_que_la_copia_del_indeci_aun_trae_no_se_apaga_al_dia():
     """Sintético: la capa del 4-12 como última lista del SENAMHI, que deja de responder, y la copia del INDECI con los mismos."""
     now = _hora("2026-12-04T12:00:00+00:00")
@@ -956,10 +974,12 @@ LLUVIA = {"530": {"rank": 3, "phase": "vigente", "title": "Lluvias"}}
     (2, {}, RIO, "Piura: estaba en naranja y no se pudo confirmar si el aviso sigue."),
     # Un río que se dejó de leer hace días no explica la lluvia que terminó hoy.
     (1, {}, LLUVIA, "Piura baja de amarillo a sin avisos."),
+    # Se dejó de leer con la lluvia en rojo, que lo tapaba: nadie lo dijo hasta que terminó la lluvia.
+    (3, {}, LLUVIA, "Piura estaba en rojo, y no se pudo confirmar si sigue su aviso naranja."),
     # Terminó el rojo de la lluvia; el naranja del río nadie lo leyó.
     (3, {}, {**RIO, **LLUVIA}, "Piura estaba en rojo, y no se pudo confirmar si sigue su aviso naranja."),
     # Lo que sí se leyó, y un rojo que llega en los próximos días, no se callan.
-    (2, {"rank": 1, "rankLater": 3, "labelLater": "Rojo"}, RIO,
+    (2, {"rank": 1, "rankLater": 3, "labelLater": "Rojo", "coming": "llega a rojo en los próximos días"}, RIO,
      "Piura: estaba en naranja y no se pudo confirmar si el aviso sigue. Con lo que sí se leyó, amarillo. En los próximos días, rojo."),
     (3, {"rank": 2}, {**RIO, **LLUVIA}, "Piura baja de rojo a naranja.")])
 def test_lo_que_se_dice_de_un_departamento_con_un_aviso_sin_confirmar(antes, ahora, visto, dice):

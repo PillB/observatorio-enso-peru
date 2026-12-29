@@ -32,7 +32,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Iterable, Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from . import rios
+from . import rios, tsunami
 from .archive import news_page
 from .documentos import COEN_FEED, MAX_FEED_PAGES, feed_page
 from .enlaces import addresses, home_page
@@ -67,6 +67,9 @@ class Feed:
     max_bytes: int = MAX_FEED_BYTES
     #: Peligros que cubre una fuente oficial de alertas (para el registro de fuentes).
     covers: tuple[str, ...] = ()
+    #: Textos que hacen relevante una entrada aunque no nombre al Perú: los sismos cuya amenaza ya se mostró
+    #: (``sourcefeed.open_quakes``). El mensaje final del PTWC no repite la lista de costas.
+    follow: tuple[str, ...] = ()
     #: Capa de ArcGIS (``adapter="arcgis"``): el nombre que la capa del URL tiene en el servidor. Una capa vacía no
     #: trae campos, así que «sin avisos vigentes» y «la capa se renumeró o se retiró» se ven iguales: cuando llega
     #: vacía se comprueba el nombre en el listado del servicio (``check_layer``).
@@ -558,38 +561,73 @@ def _rx(pattern: str, flags: int = re.I) -> re.Pattern:
 _ENSO_CASED = re.compile(r"\b(?:[Ee]l|EL) (?:Ni[ñn]o|NI[ÑN]O)\b|\b(?:[Ll]a|LA) (?:Ni[ñn]a|NI[ÑN]A)\b|\bFEN\b|\bENSO\b|\bENFEN\b|\bICEN\b")
 ENSO_RE = _rx(r"fen[oó]meno (?:del?|de el|de la) ni[nñ][oa]|ni[nñ]o costero|ni[nñ]a costera|enfen|icen|enso|"
               r"oscilaci[oó]n del sur|anomal[ií]as? de (?:la )?temperatura (?:superficial )?del mar|"
-              r"calentamiento (?:anómalo )?del mar|temperatura superficial del mar|niño 1\+2|niño 3\.4")
+              r"calentamiento (?:anómalo )?del mar|(?:incremento|aumento) de (?:las? )?temperaturas? (?:superficial(?:es)? )?del (?:agua del )?mar|temperatura superficial del mar|niño 1\+2|niño 3\.4")
+
+#: Piezas de los patrones de abajo. Un titular dice «lluvia torrencial» o «lluvias torrenciales», y «se activó la quebrada» o
+#: «activación de quebradas»: cada pieza trae las formas de una palabra, para que ninguna se quede fuera por la grafía.
+_FUERTE = r"(?:intensas?|fuertes?|torrencial(?:es)?|extremas?)"
+_MATERIAL = r"(?:lodo|barro|piedras?|rocas?|tierras?|nieve|hielo|escombros|detritos)"
+_ACTIVA = r"(?:re)?activ(?:[aoó]|as|an|aron|ar(?:se|[aá]n?|[ií]an?)?|ad[oa]s?)"
+_CUANTAS = r"(?:(?:de|las?|una?|unas|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|\d+|varias|algunas|otras|nuevas?) ){0,3}"
+#: «Alud de lodo», «alud de San Gabán» o «avalancha en Perú», pero no «un alud de críticas» ni «una avalancha humana»: tras
+#: «de», o un material o un nombre propio. En un estadio o un concierto, la avalancha es de gente.
+_ALUD = (rf"(?:alud(?:es)?|avalanchas?)(?! human[oa]s?\b)(?! de (?!{_MATERIAL}\b)(?-i:[a-záéíóúñ]))"
+         r"(?!.{0,80}\b(?:estadios?|hinchas?|conciertos?|estampidas?)\b)")
+#: «Inundar el mercado con acero barato» es comercio; «inundan el mercado de Piura» es una inundación.
+_NO_COMERCIO = r"(?! (?:el |los |su )?mercados?(?: [\w.]+)? con\b)"
+#: Lo que sube en «aumento de temperatura» cuando no es el calor de un lugar: el planeta, el mar o un enfermo.
+_NO_AIRE = r"(?! (?:global|mundial|corporal|(?:\w+ )?(?:del?|en) (?:el |los |las )?(?:mar|oc[eé]anos?|aguas?)|marina))"
+#: Lugares que se llaman como el peligro: el barrio Huayco de Tarapoto, El Huayco Bajo, «el sector de Huerta huayco,». No son
+#: un huaico. El nombre va con mayúscula, porque «se cae el puente: huaico en Matucana» sí lo es; en «Huerta huayco» basta la
+#: del primer nombre si ahí termina la frase.
+_HUAICO_LUGAR_RE = re.compile(
+    r"\b(?:barrio|sector|localidad|anexo|caser[ií]o|centro poblado|asentamiento humano|a\.? ?h\.?|aa\.? ?hh\.?|urbanizaci[oó]n|urb\.|"
+    r"comunidad|santuario|mercado|parque|plaza|puente|calle|avenida|av\.|jir[oó]n|jr\.)(?: de| del)?(?: el)? "
+    r"(?-i:Hua[iy]cos?\b|[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+ [Hh]ua[iy]cos?(?=\s*(?:[,;.()]|$)))|"
+    r"(?-i:(?:(?<= en )|(?<= de ))El Hua[iy]co\b)", re.I)
 
 #: Peligros concretos (cuentan aunque estén solo en el resumen).
 HAZARDS: dict[str, tuple[str, re.Pattern]] = {
-    "lluvias": ("Lluvias", _rx(r"lluvias? (?:intensas?|fuertes?|torrenciales?|extremas?)|(?:intensas?|fuertes?|torrenciales?) lluvias?|"
-                               r"precipitaciones (?:intensas|fuertes|extremas)|tormentas? el[eé]ctricas?|aguaceros?|heavy rain(?:s|fall)?|"
+    "lluvias": ("Lluvias", _rx(rf"(?:lluvias?|precipitaci[oó]n(?:es)?) (?:m[aá]s )?{_FUERTE}|{_FUERTE} (?:lluvias?|precipitaci[oó]n(?:es)?)|"
+                               r"lluvias? de (?:\w+ a )?\W?(?:fuerte|extrema|gran) intensidad|lluvias? con descargas el[eé]ctricas|"
+                               r"tormentas? el[eé]ctricas?|aguaceros?|heavy rain(?:s|fall)?|"
                                r"avisos? (?:meteorol[oó]gicos? )?(?:de|por) lluvias?|"
                                # Los titulares con que llega un aviso del SENAMHI: «…: lluvia en la selva» (COEN y la
                                # tabla) y «Aviso del SENAMHI: del 19 al 21 de diciembre, se esperan lluvias en…».
                                r"aviso meteorol[oó]gico[^.:]{0,30}: (?:precipitaciones|lluvias?)|"
                                r"aviso del senamhi:(?:(?!\b(?:sin|no habr[aá]n?|(?:ausencia|ces\w+|disminu\w+|no se (?:esper|prev|registr|present)\w*)(?: \w+){0,2}) lluvias?)[^.:]){0,80} lluvias?|"
                                r"(?:se (?:presentar|registrar|esperar?|prev)\w*|registr[aá]ndose|continuar\w*(?: las)?|ocurrencia de) precipitaciones(?! (?:ligeras|d[eé]biles|aisladas))")),
-    "inundacion": ("Inundaciones", _rx(r"inundaci[oó]n(?:es)?|inundad[oa]s?|inunda(?:n|ron)?|inund[oó]|desbordes?|desbord(?:a|an|[oó]|aron)|"
+    "inundacion": ("Inundaciones", _rx(r"inundaci[oó]n(?:es)?|inundad[oa]s?|"
+                                       rf"(?:inunda(?:n|ron)?|inund[oó]|inundar(?:se|[aá]n?|[ií]an?)?){_NO_COMERCIO}|"
+                                       r"desbordes?|desbordamientos?|desbord(?:a|an|[oó]|aron)|"
+                                       # «Desbordar» a secas casi siempre es otra cosa: «desbordar el techo de gasto».
+                                       r"desbordarse|se desbordar(?:[aá]n?|[ií]an?)|desbordar (?:el |los |un )?r[ií]os?|r[ií]os?(?: [\w.]+){1,6} desbordar|"
+                                       r"(?:incremento|aumento|ascenso|crecimiento)(?: \W?extremo\W?)? del? (?:su )?caudal(?! electoral)|"
+                                       r"(?:aument|increment)(?:a|an|[oó]|aron|ar[aá]n?) (?:el |su )?caudal(?! electoral)|"
                                        r"crecidas?|aniegos?|anegad[oa]s?|floods?|flooding|(?:incremento|aumento|ascenso) del (?:nivel|caudal) del r[ií]o|"
                                        r"tendencia ascendente en su nivel|(?:ascenso|incremento|aumento) en su nivel")),
-    "huaico": ("Huaicos y deslizamientos", _rx(r"huaicos?|aluvi[oó]n(?:es)?|activaci[oó]n de (?:las )?quebradas?|quebradas? activad\w*|"
-                                               r"deslizamientos?|derrumbes?|landslides?|mudslides?")),
+    "huaico": ("Huaicos y deslizamientos", _rx(rf"hua[iy]c(?:os?|azos?)|aluvi[oó]n(?:es)?|{_ALUD}|flujos? de {_MATERIAL}|"
+                                               rf"(?:re)?activaci[oó]n(?:es)? {_CUANTAS}quebradas?|{_ACTIVA} {_CUANTAS}quebradas?|"
+                                               rf"quebradas? (?:que )?(?:se |a[uú]n |siguen |contin[uú]an )*{_ACTIVA}|"
+                                               rf"quebradas? (?:[\w.]+ ){{1,4}}?se {_ACTIVA}|"
+                                               rf"(?:desprendimientos?|ca[ií]das?|desplazamientos?|corrimientos?) de {_MATERIAL}|"
+                                               r"deslizamientos?|deslaves?|derrumbes?|landslides?|mudslides?")),
     "sequia": ("Sequía", _rx(r"sequ[ií]as?|d[eé]ficit h[ií]drico|estr[eé]s h[ií]drico|escasez (?:de|del) agua|condiciones secas|"
-                             r"d[eé]ficit de lluvias|lluvias deficitarias|drought|vaciantes?|descenso del (?:nivel|caudal) del r[ií]o|"
+                             r"escasez h[ií]drica|(?:d[eé]ficit|falta|ausencia) de lluvias|lluvias deficitarias|drought|vaciantes?|descenso del (?:nivel|caudal) del r[ií]o|"
                              r"tendencia descendente en su nivel|descenso en su nivel")),
     "calor": ("Calor", _rx(r"olas? de calor|altas temperaturas|temperaturas? (?:extremas|r[eé]cord)|calor (?:extremo|intenso)|"
-                           r"intenso calor|incremento de (?:la )?temperatura|radiaci[oó]n (?:uv|ultravioleta)(?: (?:extrema|muy alta))?|"
+                           rf"intenso calor|(?:incremento|aumento) de (?:las? )?temperaturas?{_NO_AIRE}|"
+                           r"radiaci[oó]n (?:uv|ultravioleta)(?: (?:extrema|muy alta))?|"
                            r"alta radiaci[oó]n|heat ?waves?")),
     "frio": ("Frío, friaje y heladas", _rx(r"friajes?|heladas?|nevadas?|granizadas?|granizo|aguanieve|nieve|olas? de fr[ií]o|bajas temperaturas|"
-                                           r"descenso de (?:la )?temperatura|temperaturas? bajo cero|cold waves?")),
-    "viento": ("Vientos", _rx(r"vientos? (?:fuertes|intensos|paracas)|(?:fuertes|intensos) vientos|r[aá]fagas(?: de viento)?|"
+                                           r"descenso de (?:las? )?temperaturas?|temperaturas? bajo cero|cold waves?")),
+    "viento": ("Vientos", _rx(r"vientos? (?:fuertes?|intensos?|huracanados?|paracas)|(?:fuertes?|intensos?) vientos?|ventarr[oó]n(?:es)?|trombas? marinas?|r[aá]fagas(?: de viento)?|"
                               r"vientos? de hasta \d+|incremento de (?:la )?(?:velocidad del )?vientos?|"
                               r"(?:incrementar[aá]|aumentar[aá]) la velocidad del viento|avisos? especial(?:es)? de vientos?|brisas? (?:fuertes?|frescas?)|vientos? (?:de moderada|moderados?) a (?:fuerte|extrema)")),
-    "oleaje": ("Oleaje", _rx(r"oleajes?|maretazos?|bravezas? (?:del? )?mar|cierre de puertos|swells?")),
-    "sismo": ("Sismos y tsunamis", _rx(r"sismos?|terremotos?|temblor(?:es)?|r[eé]plicas? s[ií]smicas?|tsunamis?|maremotos?|earthquakes?")),
-    "volcan": ("Volcanes", _rx(r"volc[aá]n(?:es)?|erupci[oó]n(?:es)?|ceniza volc[aá]nica|ubinas|sabancaya|volcano(?:es)?")),
-    "incendio": ("Incendios", _rx(r"incen[dc]ios?|quemas? agr[ií]colas?|focos? de calor|wildfires?|forest fires?")),
+    "oleaje": ("Oleaje", _rx(r"oleajes?|maretazos?|bravezas? (?:del? )?mar|cierre de (?:\d+ )?puertos|puertos cerrados|olas an[oó]malas|swells?")),
+    "sismo": ("Sismos y tsunamis", _rx(r"sismos?|movimientos? (?:s[ií]smicos?|tel[uú]ricos?)|terremotos?|temblor(?:es)?|r[eé]plicas? s[ií]smicas?|tsunamis?|maremotos?|earthquakes?")),
+    "volcan": ("Volcanes", _rx(r"volc[aá]n(?:es)?|erupci[oó]n(?:es)?|cenizas? volc[aá]nicas?|ca[ií]da de cenizas?|lahar(?:es)?|ubinas|sabancaya|volcano(?:es)?")),
+    "incendio": ("Incendios", _rx(r"incen[dc]ios?|quemas? (?:agr[ií]colas?|de (?:pastizal(?:es)?|pastos|rastrojos?|bosques?))|focos? de calor|wildfires?|forest fires?")),
     "emergencia": ("Emergencias", _rx(r"estado de emergencia|damnificad[oa]s?|alerta (?:roja|naranja)|aviso (?:meteorol|hidrol)[oó]gico|"
                                       r"peligro inminente|zona de desastre|declaratoria de emergencia|evacuad[oa]s?|evacuaci[oó]n")),
     "salud": ("Salud", _rx(r"dengue|leptospirosis|zancudos?|fiebre amarilla|infecciones respiratorias|neumon[ií]as?")),
@@ -616,14 +654,16 @@ OFFICIAL_ALERT_RE = _rx(r"(?:senamhi|indeci|igp|dhn|enfen|cenepred|coen|coer|ana
 #: «sismo de magnitud 3.5»: los sismos leves que el IGP reporta a diario no son una alerta.
 MAGNITUDE_RE = re.compile(r"magnitud (?:de )?(\d+(?:[.,]\d)?)", re.I)
 #: Incendios que no son forestales: solo cuentan en feeds de emergencias o regionales.
-FOREST_FIRE_RE = _rx(r"incen[dc]ios? forestal(?:es)?|quemas? agr[ií]colas?|focos? de calor|wildfires?|forest fires?")
+FOREST_FIRE_RE = _rx(r"incen[dc]ios? (?:forestal(?:es)?|de (?:pastizal(?:es)?|pastos|bosques?))|"
+                     r"quemas? (?:agr[ií]colas?|de (?:pastizal(?:es)?|pastos|rastrojos?|bosques?))|focos? de calor|wildfires?|forest fires?")
 PERU_RE = re.compile(r"\b(per[uú]|peruan[oa]s?|peruvian|lima|piura|tumbes|lambayeque|la libertad|ica|arequipa|"
                      r"ancash|[aá]ncash|loreto|cusco|puno|cajamarca|jun[ií]n)\b", re.I)
 
 
 def hazards(title: str, summary: str = "") -> list[str]:
     """Tipos de peligro de una entrada (claves de ``HAZARDS`` y «enso»)."""
-    text = f"{title} {summary}"
+    # El titular y el resumen por separado: «Se cae el puente» + «Huaico arrastró la estructura» no nombra un puente Huaico.
+    text = " ".join(_HUAICO_LUGAR_RE.sub(" ", part) for part in (title, summary))
     out = ["enso"] if _ENSO_CASED.search(text) or ENSO_RE.search(text) else []
     out += [k for k, (_, rx) in HAZARDS.items() if rx.search(text)]
     if "salud" in out and not any(h in out for h in ("enso", *HYDRO)) and not WEAK_RE.search(text):
@@ -842,6 +882,19 @@ def _kind(i: dict) -> str:
     return f.kind if f else "diario"
 
 
+def official(feed_id: Optional[str]) -> bool:
+    """Un feed de avisos oficiales: lo que trae alimenta el mapa de alertas y el boletín."""
+    f = FEED_BY_ID.get(feed_id or "")
+    return bool(f and f.covers)
+
+
+def _cluster_link(i: dict) -> dict:
+    """Una nota de un grupo. ``official`` marca los avisos oficiales, que nunca se retiran a pedido (``enso/retiradas.py``)."""
+    return {"id": i["id"], "title": i["title"], "outlet": _outlet(i), **addresses(i["link"], FEED_BY_ID.get(i.get("feed"))),
+            "published": i.get("published"),
+            "kind": i.get("kind") or _kind(i), "archive": news_page(i), **({"official": True} if official(i.get("feed")) else {})}
+
+
 def _without_title(i: dict) -> str:
     """El resumen sin el titular repetido al comienzo (algunos medios lo repiten)."""
     summ, title = i["summary"].strip(), i["title"].strip().rstrip(".")
@@ -937,10 +990,7 @@ def cluster(items: list[dict], now: datetime, days: int = 14, current: Iterable[
             "hazards": list(dict.fromkeys(h for i in its for h in (i.get("hazards") or hazards(i["title"], i.get("summary", ""))))),
             "departments": list(dict.fromkeys(d for i in its for d in (i.get("departments") or []))),
             "places": places,  # todos: la tarjeta muestra tres y dice cuántos faltan
-            "links": [{"id": i["id"], "title": i["title"], "outlet": _outlet(i),
-                       **addresses(i["link"], FEED_BY_ID.get(i.get("feed"))),
-                       "published": i.get("published"), "kind": i.get("kind") or _kind(i), "archive": news_page(i)}
-                      for i in its][:8],
+            "links": [_cluster_link(i) for i in its[:8]],
         })
     out.sort(key=lambda g: (g["last"], g["count"]), reverse=True)
     return out
@@ -966,7 +1016,7 @@ def _csv_value(i: dict, k: str) -> str:
 
 def read_jsonl(text: str) -> list[dict]:
     out = []
-    for line in text.splitlines():
+    for line in text.split("\n"):  # no splitlines(): un titular puede traer U+2028, que JSON no escapa
         line = line.strip()
         if not line:
             continue
@@ -1021,14 +1071,23 @@ def new_lines(history: list[dict], fresh: list[dict], skipped: Optional[list] = 
     return out
 
 
+def _todays(i: dict, f: dict) -> dict:
+    """Lo que ``f``, la lectura de hoy, cambia de la entrada guardada ``i``. Una pista que hoy no trae ningún lugar (una capa del
+    SENAMHI con el departamento vacío) no borra la que sí lo traía."""
+    had, has = ([k for k in PLACE_KEYS if (x.get("geoHint") or {}).get(k)] for x in (i, f))
+    return {k: f[k] for k in ("summary", "hazards", "geoHint") if k in f and (k != "geoHint" or has or not had)}
+
+
 def todays_texts(items: list[dict], found: list[dict]) -> int:
-    """Pone en memoria el resumen y los peligros que un feed trae hoy en la misma entrada (``id``) del histórico, que guarda
-    los de la primera vez. Sin esto, los avisos vigentes el día en que cambia el lector seguían cortados a media palabra
-    hasta vencer. El JSONL queda como se guardó, y no es una noticia nueva. Devuelve cuántas cambiaron."""
+    """Pone en memoria el resumen, los peligros y las pistas de lugar que un feed trae hoy en la misma entrada (``id``) del
+    histórico, que guarda los de la primera vez. Sin esto, los avisos vigentes el día en que cambia el lector seguían cortados
+    a media palabra, o sin un departamento que el lector ya reconoce, hasta vencer. Va antes de ``geo_overrides.apply_all``,
+    que ubica cada nota con esas pistas. El JSONL queda como se guardó, y no es una noticia nueva. Devuelve cuántas cambiaron."""
     today = {f["id"]: f for f in found if f.get("summary")}
-    old = [i for i in items if i["id"] in today and i.get("summary") != today[i["id"]]["summary"]]
-    for i in old:
-        i.update({k: today[i["id"]][k] for k in ("summary", "hazards") if k in today[i["id"]]})
+    news = [(i, _todays(i, today[i["id"]])) for i in items if i["id"] in today]
+    old = [(i, new) for i, new in news if any(i.get(k) != new[k] for k in ("summary", "geoHint") if k in new)]
+    for i, new in old:
+        i.update(new)
     return len(old)
 
 
@@ -1254,6 +1313,13 @@ def _empty_layer_moved(f: Feed, parsed, fetch, st: dict, listings: Optional[dict
     return moved
 
 
+def _followed(f: Feed, summary: str) -> bool:
+    """El final de un sismo que ya se publicó, aunque no nombre al Perú. Uno que sigue la amenaza y no lo nombra no se publica: no
+    dice nada del Perú («FOR OTHER AREAS… A FORECAST HAS NOT YET BEEN COMPUTED»), y vale el último que sí lo nombró. Entre 2016 y
+    2026 pasó en tres sismos, los tres con olas de menos de 0,3 m para el Perú: salían en rojo."""
+    return any(x in summary for x in f.follow) and tsunami.ptwc_estado("", summary) != "threat"
+
+
 def _entry_text(f: Feed, e: dict, oldest: str) -> Optional[tuple[str, str, str, str]]:
     """Medio, titular, resumen y motivo de relevancia de una entrada, o None si no es una nota que interese."""
     if oldest and (not e["published"] or e["published"] < oldest):
@@ -1263,7 +1329,7 @@ def _entry_text(f: Feed, e: dict, oldest: str) -> Optional[tuple[str, str, str, 
         return None  # publicaciones en redes sociales, no notas de prensa
     title = _strip_outlet(e["title"], outlet)
     summary = _strip_summary(e["summary"], e["title"], title, outlet)
-    why = relevance(f, title, summary)
+    why = "impacto" if _followed(f, summary) else relevance(f, title, summary)
     if not why:
         return None
     return outlet, title, summary, why
@@ -1274,10 +1340,14 @@ def _foreign_outlet(f: Feed, e: dict, named_peru: bool) -> bool:
     return f.region == "peru" and not named_peru and bool(FOREIGN_TLD_RE.search(e.get("outletUrl") or ""))
 
 
+#: Lo que trae un lugar en una pista (``geoHint``), además de las categorías.
+PLACE_KEYS = ("ubigeo", "coords", "geo")
+
+
 def _geo_hint(f: Feed, e: dict) -> dict:
     """Lo que ubica la nota además del texto: códigos, coordenadas, lugares en campos propios y, en medios
     nacionales, las categorías (las de un medio regional son sus secciones: «Trujillo», «Edición Impresa»)."""
-    hint = {k: e[k] for k in ("ubigeo", "coords", "geo") if e.get(k)}
+    hint = {k: e[k] for k in PLACE_KEYS if e.get(k)}
     if e.get("categories") and not f.department:
         hint["categories"] = e["categories"]
     return hint
@@ -1326,7 +1396,7 @@ def _entry_item(f: Feed, e: dict, st: dict, seen_at: str, future: str, oldest: s
         return None
     outlet, title, summary, why = text
     joined = f"{title} {summary}"
-    named_peru = any((f.adapter in PERU_ONLY_ADAPTERS, PERU_WORD_RE.search(joined)))
+    named_peru = any((f.adapter in PERU_ONLY_ADAPTERS, PERU_WORD_RE.search(joined), _followed(f, summary)))
     if _foreign_outlet(f, e, named_peru):
         return None
     hint = _geo_hint(f, e)
@@ -1343,17 +1413,17 @@ def _entry_item(f: Feed, e: dict, st: dict, seen_at: str, future: str, oldest: s
     return item
 
 
-def _host_down(f: Feed, fetch, now: datetime, listings: Optional[dict]) -> tuple[dict, list[dict], Optional[bytes]]:
+def _host_down(f: Feed, fetch, now: datetime, listings: Optional[dict], gone=None) -> tuple[dict, list[dict], Optional[bytes]]:
     """Un feed cuyo servidor ya no respondió en esta corrida: omitido o, con otro servidor para el mismo aviso
     (``alt``), leído de ese."""
     why = "omitido: el servidor no respondió a los feeds anteriores"
     if f.alt:
-        return _read_feed(f, fetch, now, listings, skip_primary=why)
+        return _read_feed(f, fetch, now, listings, skip_primary=why, gone=gone)
     return _status(f, now, why) | {"omitted": "host"}, [], None
 
 
 def _read_feed(f: Feed, fetch, now: datetime, listings: Optional[dict] = None,
-               skip_primary: str = "") -> tuple[dict, list[dict], Optional[bytes]]:
+               skip_primary: str = "", gone=None) -> tuple[dict, list[dict], Optional[bytes]]:
     """Lee el feed por su URL y, si no respondió o no se pudo leer, por cada URL de ``f.alt`` en orden. El estado
     es el del URL que sirvió (``url``), con el error del principal en ``primaryError`` para que la falla no se calle;
     si ninguno sirvió, el del principal con el de cada alternativa en ``altErrors``. ``skip_primary``: el principal no
@@ -1361,12 +1431,12 @@ def _read_feed(f: Feed, fetch, now: datetime, listings: Optional[dict] = None,
     if skip_primary:
         res = (_status(f, now, skip_primary) | {"omitted": "host"}, [], None)
     else:
-        res = _read_one(f, fetch, now, listings)
+        res = _read_one(f, fetch, now, listings, gone)
     errors = []
     for url in f.alt:
         if res[0]["ok"]:
             break
-        st2, found2, body2 = _read_one(replace(f, url=url, alt=()), fetch, now, listings)
+        st2, found2, body2 = _read_one(replace(f, url=url, alt=()), fetch, now, listings, gone)
         if st2["ok"]:
             st2["primaryUrl"], st2["primaryError"] = f.url, res[0].get("error") or "sin respuesta"
             rios.es_del_indeci(st2)
@@ -1377,11 +1447,16 @@ def _read_feed(f: Feed, fetch, now: datetime, listings: Optional[dict] = None,
     return res
 
 
+def _publishable(gone, f: Feed, entries: list[dict], found: list[dict], body: bytes) -> Optional[bytes]:
+    """La respuesta del feed para archivarla tal cual, o ``None`` si traía una nota retirada (también la saca de ``found``)."""
+    return None if gone and gone.sweep(f.id, entries, found) else body
+
+
 #: Dos páginas de un feed bajadas con menos de esta diferencia son de la misma recolección (dura 25 min como mucho).
 SAME_COLLECTION = timedelta(hours=1)
 
 
-def _add_back_pages(f: Feed, res: tuple, copy, now: datetime) -> tuple:
+def _add_back_pages(f: Feed, res: tuple, copy, now: datetime, gone=None) -> tuple:
     """Suma a la lectura de un feed las páginas que trajo un recolector, hasta la primera que falte; también su copia de
     la primera, por si el feed se leyó directo y ya no tiene lo de anoche. ``oldest`` dice hasta dónde se leyó sin
     huecos: una página lejana trae publicaciones útiles, pero entre ella y lo demás puede faltar algo."""
@@ -1394,7 +1469,7 @@ def _add_back_pages(f: Feed, res: tuple, copy, now: datetime) -> tuple:
         if page is None:
             break
         st2, more, _ = _read_one(replace(f, url=url), lambda _url, p=page: (
-            200, p.body, p.content_type, "", {"channel": p.channel, "copyAt": p.archived_at}), now)
+            200, p.body, p.content_type, "", {"channel": p.channel, "copyAt": p.archived_at}), now, gone=gone)
         joined = joined and st2["ok"] and _adjoins(st, last, st2)
         _count_page(st, found, more, st2 if url != f.url else {})
         if joined:
@@ -1443,7 +1518,9 @@ def _ask_again(f: Feed, fetch, parsed, body: bytes, now: datetime, st: dict) -> 
     return parsed, body
 
 
-def _read_one(f: Feed, fetch, now: datetime, listings: Optional[dict] = None) -> tuple[dict, list[dict], Optional[bytes]]:
+def _read_one(f: Feed, fetch, now: datetime, listings: Optional[dict] = None,
+              gone=None) -> tuple[dict, list[dict], Optional[bytes]]:
+    """``gone``: las notas retiradas (``retiradas.Withdrawn``)."""
     seen_at = now.isoformat(timespec="seconds")
     st = _status(f, now)
     got = fetch(f.url)
@@ -1467,16 +1544,17 @@ def _read_one(f: Feed, fetch, now: datetime, listings: Optional[dict] = None) ->
         item = _entry_item(f, e, st, seen_at, future, oldest)
         if item is not None:
             found.append(item)
-    return st, found, body
+    return st, found, _publishable(gone, f, parsed.items, found, body)
 
 
 def collect(fetch, now: datetime, feeds: Optional[list[Feed]] = None, workers: int = 8,
             deadline: Optional[float] = None, host_failures: int = 2,
-            on_result=None, copy=None) -> tuple[list[dict], list[dict], dict[str, bytes]]:
+            on_result=None, copy=None, gone=None) -> tuple[list[dict], list[dict], dict[str, bytes]]:
     """Descarga los feeds. ``fetch(url)`` devuelve (estado, cuerpo, tipo, error[, {channel, copyAt}]) y debe
     ser seguro entre hilos. ``on_result(feed, estado, entradas, cuerpo)``, si se da, se llama en cuanto termina
     cada feed (también seguro entre hilos); un error suyo no detiene la recolección. ``copy(url)`` devuelve la copia
     de un recolector (``fetch.Response``) o None, sin pedir nada: de ahí salen las ``back_pages``.
+    ``gone``: ver ``_read_one``.
 
     Los feeds de un mismo servidor se piden en serie (cortesía). Tras ``host_failures``
     fallos de red seguidos se omiten los demás feeds de ese servidor, y pasados
@@ -1496,14 +1574,14 @@ def collect(fetch, now: datetime, feeds: Optional[list[Feed]] = None, workers: i
         fails = 0
         for f in group:
             if fails >= host_failures:
-                results[f.id] = _host_down(f, fetch, now, listings)
+                results[f.id] = _host_down(f, fetch, now, listings, gone)
                 continue
             if deadline is not None and time.monotonic() - started > deadline:
                 results[f.id] = (_status(f, now, "omitido: se agotó el tiempo de la recolección de noticias")
                                  | {"omitted": "deadline"}, [], None)
                 continue
             try:
-                results[f.id] = _add_back_pages(f, _read_feed(f, fetch, now, listings), copy, now)
+                results[f.id] = _add_back_pages(f, _read_feed(f, fetch, now, listings, gone=gone), copy, now, gone)
             except Exception as exc:  # noqa: BLE001 — un feed que falla de forma inesperada no detiene a los demás
                 results[f.id] = (_status(f, now, f"error inesperado: {type(exc).__name__}: {exc}"[:300]), [], None)
             if on_result is not None:

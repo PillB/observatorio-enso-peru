@@ -611,6 +611,13 @@ def test_newer_damage_reports_never_push_out_a_warning_in_force(now, phase, at_l
     assert len(live[0]) >= at_least and live[1] == live[0]
 
 
+def test_newer_damage_reports_never_push_out_a_forecast_that_awaits_the_next():
+    """El de quebradas terminó el 24 a las 12:00 de Lima y a las 22:58 no había otro: el Boletín debe saberlo (``boletin.lapsed``)."""
+    ended = [{r["id"] for r in SF.alerts(items, NOW, None) if r["source"] == "news-senamhi-quebradas"}
+             for items in (_history(), [_report(k) for k in range(200)] + _history())]
+    assert len(ended[0]) >= 3 and ended[1] == ended[0]
+
+
 def test_the_limit_still_holds_for_what_is_over_and_keeps_the_newest():
     old = NOW - timedelta(hours=SF.REPORT_HOURS, minutes=1)
     rows = SF.alerts([_report(k, old) for k in range(200)], NOW, None)

@@ -415,6 +415,10 @@ test('qué hace n8n con cada respuesta de robots.txt (RFC 9309)', () => {
   assert.equal(v({ status: 404, body: enc('no') }).source, 'absent');
   assert.equal(v({ status: 403, body: enc('<html>Forbidden</html>') }).source, 'absent');
   assert.equal(v({ status: 401, body: enc('<html>Login</html>') }).source, 'absent');
+  // El 403 de fábrica de Apache; el de Akamai dice lo mismo, pero con su referencia.
+  const apache = '<h1>Forbidden</h1><p>You don\'t have permission to access /robots.txt on this server.</p>';
+  assert.equal(v({ status: 403, body: enc(apache) }).source, 'absent');
+  assert.equal(v({ status: 403, body: enc(`${apache}Reference&#32;&#35;18.2d3c`) }).source, 'unreachable');
   for (const r of [{ status: 429, body: enc('') }, { status: 503, body: enc('') }, { status: null, error: 'ETIMEDOUT' },
     { status: 403, headers: { 'cf-mitigated': 'challenge' }, body: enc('') },
     { status: 403, body: enc('<html><head><title>Attention Required! | Cloudflare</title></head></html>') },
@@ -654,6 +658,28 @@ test('entidades públicas del Perú: robots.txt no decide, pero una verificació
   assert.equal(v({ status: 503, headers: { 'content-type': 'text/html' }, body: enc('<html><title>Just a moment...</title></html>') }, 'https://www.imarpe.gob.pe/feed/'), false);
 });
 
+test('n8n le pide la página a un servidor del Estado peruano aunque su robots.txt lo prohíba todo o no se pueda leer (regla del propietario, AGENT.md §8)', async () => {
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+  const pide = async (url, respuesta, texto) => {
+    const reg = { schema: 'enso-source-registry/1', sources: [{ id: 'f', group: 'g', url, expect: 'html', channels: ['n8n'],
+      by_url: { [url]: { status: 'unknown', channels: ['n8n'], robots: 'unknown' } } }] };
+    const primera = await runCode('fuentes', { REGISTRY: JSON.stringify(reg) }, { 'Configuración': [{ json: { scope: 'n8n', only: '' } }] });
+    assert.deepEqual(primera.map((i) => i.json.role), ['robots']);
+    const fn = new AsyncFunction('$', '$input', 'URL', nodeCode('analizar', { SOURCE_NODE: 'Fuentes' }));
+    const leido = await fn.call({ helpers: { getBinaryDataBuffer: async () => Buffer.from(texto) } }, () => ({ all: () => primera }),
+      { all: () => [{ json: respuesta, ...(texto ? { binary: { data: {} } } : {}) }] }, undefined);
+    return (await runCode('segunda', {}, {}, leido)).map((i) => i.json.url);
+  };
+  const prohibe = [{ statusCode: 200, headers: { 'content-type': 'text/plain' } }, 'User-agent: *\nDisallow: /\n'];
+  for (const url of ['https://files.minsa.gob.pe/s/abc/download', 'https://www.dhn.mil.pe/avisos']) {
+    assert.deepEqual(await pide(url, ...prohibe), [url]);
+    assert.deepEqual(await pide(url, { statusCode: 503, headers: {} }, ''), [url]);
+    assert.deepEqual(await pide(url, { error: 'ETIMEDOUT' }, ''), [url]);
+    for (const statusCode of [401, 403, 429]) assert.deepEqual(await pide(url, { statusCode, headers: {} }, 'Forbidden'), [url], String(statusCode));
+  }
+  assert.deepEqual(await pide('https://example.org/x', ...prohibe), []);
+});
+
 test('Crawl-delay: el del grupo del observatorio o «*», y se conserva en el reintento', async () => {
   const { robotGroup } = loadWith({ URL: undefined }, 'robots');
   assert.equal(robotGroup('User-agent: *\nCrawl-delay: 3\nDisallow: /x\n').delay, 3);
@@ -742,4 +768,22 @@ test('Fuentes: las URL que solo responden desde el Perú, que agotan la espera, 
     slow.push(part.filter((it) => it.json.channels.includes('peru-server')).length);
   }
   assert.deepEqual(slow, [2, 2, 2, 2]);
+});
+
+test('la versión de un flujo cambia con sus nodos, y no con el registro, las credenciales ni la dirección del sitio', async () => {
+  const { sealed, VERSIONS, WORKFLOWS } = await import('../build.mjs');
+  const registro = JSON.parse(readFileSync(new URL('../../registry/sources.json', import.meta.url), 'utf8'));
+  const flow = (reg, cred, site, extra = '') => sealed({ nodes: [{ name: 'Fuentes', parameters: { jsCode: `const E = ${JSON.stringify(reg)}; // enso-version-por-poner${extra}` }, credentials: { id: cred } }, { name: 'Configuración', site }], connections: {}, meta: { ensoVersion: 'enso-version-por-poner' } });
+  const base = flow(registro, 'a', 'https://enso-peru.pages.dev/');
+  assert.match(base.meta.ensoVersion, /^[0-9a-f]{10}$/);
+  assert.ok(base.nodes[0].parameters.jsCode.endsWith(base.meta.ensoVersion), 'el código lleva la misma versión');
+  assert.equal(flow(registro, 'b', 'https://enso-peru.pages.dev/').meta.ensoVersion, base.meta.ensoVersion);
+  assert.notEqual(flow(registro, 'a', 'https://enso-peru.pages.dev/', ' // otra').meta.ensoVersion, base.meta.ensoVersion);
+  // El registro de verdad queda fuera: sin él dentro del nodo, la misma versión.
+  assert.equal(sealed(JSON.parse(JSON.stringify(flow(registro, 'a', '')).split(JSON.stringify(JSON.stringify(registro)).slice(1, -1)).join('').split(base.meta.ensoVersion).join('enso-version-por-poner'))).meta.ensoVersion, base.meta.ensoVersion);
+  assert.equal(new Set(Object.values(VERSIONS)).size, Object.keys(WORKFLOWS).length);
+  // El del boletín la dice al leer la lista.
+  const boletin = JSON.parse(readFileSync(join(HERE, '..', 'dist', 'enso-n8n-boletin.json'), 'utf8'));
+  const leer = boletin.nodes.find((n) => n.name === 'Leer suscripciones').parameters;
+  assert.deepEqual([leer.sendHeaders, leer.headerParameters.parameters], [true, [{ name: 'X-Enso-Flow', value: VERSIONS['enso-n8n-boletin'] }]]);
 });

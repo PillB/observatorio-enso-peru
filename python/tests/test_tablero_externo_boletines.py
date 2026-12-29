@@ -15,7 +15,9 @@ from tests.test_tablero_externo import FIXTURES
 from tests.test_tablero_externo_servicios import AHORA, con
 
 VIGILANCIA = gzip.decompress((FIXTURES / "cdc-vigilancia.html.gz").read_bytes()).decode()
-CDC = {"cdc-vigilancia.html": VIGILANCIA, "cdc-edas.pdf": (FIXTURES / "cdc-edas.pdf").read_bytes(),
+#: Sin las salas interactivas: los boletines son el respaldo (las salas se prueban en ``test_tablero_externo_salas``).
+SIN_SALAS = {f"sala-{n}.html": FuenteCaida("no respondió") for n in ("eda", "ira")} | {"cdc-diaria-leptospirosis": FuenteCaida("no respondió")}
+CDC = {**SIN_SALAS, "cdc-vigilancia.html": VIGILANCIA, "cdc-edas.pdf": (FIXTURES / "cdc-edas.pdf").read_bytes(),
        "cdc-iras.pdf": (FIXTURES / "cdc-iras.pdf").read_bytes()}
 #: Del boletín de leptospirosis se archivaron las tres páginas que se leen, sin sus imágenes: entero pesa 5,4 MB.
 LENTO = {"cdc-vigilancia.html": VIGILANCIA, "cdc-leptospirosis.pdf": (FIXTURES / "cdc-leptospirosis.pdf").read_bytes()}
@@ -34,7 +36,12 @@ def test_diarreas_de_la_semana_48():
     assert (ids["diarreas-muertes:PE"]["valor"], ids["diarreas-cambio:PE"]["valor"]) == (28, 13.8)
     assert len([i for i in ids if i.startswith("diarreas-casos:")]) == 26
     assert ids["diarreas-casos:PE"]["datosHasta"] == "2026-12-06T04:59:59Z", "el sábado 5, a medianoche de Lima"
-    assert ids["diarreas-casos:PE"]["enlace"].endswith("/2026/SE48/edas.pdf") and not lectura.avisos
+
+
+def test_el_boletin_enlaza_su_pdf_y_avisa_que_es_el_respaldo():
+    ids, lectura, _ = con(ext_boletines.diarreas, CDC)
+    assert ids["diarreas-casos:PE"]["enlace"].endswith("/2026/SE48/edas.pdf")
+    assert [c for c, _ in lectura.avisos] == ["tablero-fuente-caida"] and "boletín en PDF" in lectura.avisos[0][1]
 
 
 def test_respiratorias_dice_que_son_menores_de_5():
@@ -65,17 +72,17 @@ def test_un_boletin_que_no_cuadra_no_se_publica(lee, texto, antes, despues, dice
 
 def test_el_pdf_se_baja_una_vez_por_edicion_y_la_nueva_manda():
     estado: dict = {}
-    assert con(ext_boletines.diarreas, CDC, estado=estado)[2] == ["cdc-vigilancia.html", "cdc-edas.pdf"]
-    assert con(ext_boletines.diarreas, CDC, estado=estado)[2] == ["cdc-vigilancia.html"]
+    assert con(ext_boletines.diarreas, CDC, estado=estado)[2] == ["sala-eda.html", "cdc-vigilancia.html", "cdc-edas.pdf"]
+    assert con(ext_boletines.diarreas, CDC, estado=estado)[2] == ["sala-eda.html", "cdc-vigilancia.html"]
     nueva = {**CDC, "cdc-vigilancia.html": VIGILANCIA + VIGILANCIA.replace("SE48/edas.pdf", "SE49/edas.pdf")}
     ids, lectura, pedidos = con(ext_boletines.diarreas, nueva, estado=estado)
     assert pedidos[-1] == "cdc-edas.pdf", "la 49 está enlazada: se pide"
     assert "hasta la SE 48" in ids["diarreas-casos:PE"]["nombre"], "ese PDF dice 48, no 49: sigue la anterior, con su fecha"
-    assert "se sigue con la edición anterior" in lectura.avisos[0][1]
+    assert "se sigue con la edición anterior" in lectura.avisos[1][1]
 
 
 def test_un_boletin_viejo_se_rotula_y_sin_memoria_una_caida_es_un_hueco():
-    motivo = {h: con(ext_boletines.diarreas, CDC, h)[0]["diarreas-casos:20"]["motivo"] for h in ("2026-12-27T04:00:00Z", "2026-12-27T06:00:00Z")}
+    motivo = {h: con(ext_boletines.diarreas, CDC, h)[0]["diarreas-casos:20"]["motivo"] for h in ("2026-12-19T04:00:00Z", "2026-12-19T06:00:00Z")}
     assert list(motivo.values()) == [None, "El último boletín llega hasta el 05/12"]
     with pytest.raises(FuenteCaida, match="respondió otra cosa"):
         con(ext_boletines.diarreas, {**CDC, "cdc-edas.pdf": b"<html>portada</html>"})
@@ -99,9 +106,12 @@ def _baja(carpeta, respuestas=LENTO) -> tuple[int, dict | None]:
 def test_leptospirosis_de_la_semana_48_llega_de_la_corrida_aparte(tmp_path):
     salida, memoria = _baja(tmp_path)
     assert salida == 0
-    ids, _, pedidos = con(ext_boletines.leptospirosis, {"cdc-vigilancia.html": VIGILANCIA}, estado=memoria)
-    assert {k: i["valor"] for k, i in ids.items()} == {
-        "leptospirosis-casos:PE": 21214, "leptospirosis-muertes:PE": 92, "leptospirosis-cambio:PE": -63.1}
+    ids, _, pedidos = con(ext_boletines.leptospirosis, SIN_SALAS, estado=memoria)
+    assert {k: (i["valor"], i["estado"]) for k, i in ids.items()} == {
+        "leptospirosis-casos:PE": (21214, "atrasado"), "leptospirosis-muertes:PE": (92, "atrasado")}, "la sala diaria es más nueva"
+    otra, _, mas = con(ext_boletines.boletin_lepto, {"cdc-vigilancia.html": VIGILANCIA}, estado=memoria)
+    assert {k: (i["valor"], i["estado"]) for k, i in otra.items()} == {"leptospirosis-cambio:PE": (-63.1, "vigente")}
+    pedidos += mas
     assert not any(".pdf" in str(p) for p in pedidos), "la corrida de cada hora no espera al boletín"
     assert ids["leptospirosis-casos:PE"]["datosHasta"] == "2026-12-06T04:59:59Z"
 
@@ -116,7 +126,7 @@ def test_una_edicion_nueva_ilegible_falla_y_conserva_la_anterior(tmp_path, capsy
 def test_sin_edicion_ninguna_dice_por_que(tmp_path):
     assert _baja(tmp_path, {**LENTO, "cdc-leptospirosis.pdf": "<html>"}) == (1, None)
     with pytest.raises(FuenteCaida, match="una vez al día"):
-        con(ext_boletines.leptospirosis, {}, estado={})
+        con(ext_boletines.leptospirosis, SIN_SALAS, estado={})
 
 
 def test_la_corrida_de_cada_hora_publica_lo_que_dejo_la_aparte(tmp_path):
@@ -127,8 +137,8 @@ def test_la_corrida_de_cada_hora_publica_lo_que_dejo_la_aparte(tmp_path):
     for lento in ([], ["--lento", str(tmp_path / "lento.json")]):
         externo.main(a + lento)
         filas = json.loads((tmp_path / "doc.json").read_text())["indicadores"]
-        valores.append([i["valor"] for i in filas if i["fuente"] == "cdc-leptospirosis"])
-    assert valores == [[None], [21214, 92, -63.1]]
+        valores.append([i["valor"] for i in filas if i["fuente"].startswith("cdc-leptospirosis")])
+    assert valores == [[None, None], [21214, 92, -63.1]]
 
 
 @pytest.mark.parametrize("dice, cambio", [("una reducción del 63,1%", -63.1), ("un incremento del 12%", 12.0), ("un aumento del 7,5 %", 7.5)])
@@ -159,7 +169,7 @@ def test_menor_resta_y_similar_no_inventa_un_cero(monkeypatch):
     monkeypatch.undo()
     ids = _con_texto(monkeypatch, "toneladas de papa, cantidad mayor en 45% respecto al", "toneladas de papa, cantidad similar al")
     papa = ids["mercado-papa-cambio:15"]
-    assert (papa["valor"], papa["estado"], ids["mercado-papa:15"]["valor"]) == (None, "sin_dato", 2255) and "similar" in papa["motivo"]
+    assert (papa["valor"], papa["estado"], ids["mercado-papa:15"]["valor"]) == (None, "vigente", 2255) and "similar al promedio" in papa["nombre"]
 
 
 @pytest.mark.parametrize("antes, despues, dice", [

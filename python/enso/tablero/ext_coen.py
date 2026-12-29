@@ -1,0 +1,268 @@
+"""Fallecidos y desaparecidos por las lluvias, de los reportes de emergencia del COEN (INDECI).
+
+El INDECI no publica una tabla nacional. Sí publica un reporte en PDF por emergencia, y otro cada vez que cambia. Su portal no
+responde fuera del Perú: el recolector los baja allá y los deja en la rama ``data-peru``, de donde se leen aquí.
+
+* **Es un mínimo.** Cuenta las emergencias cuyo reporte se leyó, no todas: el recolector trae los de las últimas 36 horas.
+  El nombre dice «al menos» y desde qué día. El acumulado nacional sigue anotándose a mano (``ext_manual``).
+* **Una emergencia, una vez.** El huaico de San Gabán tuvo 18 reportes. Dos son del mismo hecho si comparten el código SINPAD o, si a
+  uno le falta, el mismo título con pocos días de diferencia. Vale el último que se entiende.
+* **Lo que no se entiende no se suma.** El cuadro lo lee ``historico.coen_cuadro``, que rechaza lo dudoso.
+* **Los reportes traen nombres y edades de las víctimas.** De cada uno se guardan solo cifras, lugar, fecha y código.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import subprocess
+from collections import defaultdict
+from datetime import date, datetime, timedelta
+from functools import lru_cache
+from pathlib import Path
+from typing import Callable, Optional
+from urllib.parse import unquote
+
+from ..geo import key
+from ..historico import coen_cuadro, cosecha
+from ..historico.cosecha import coen_pdf
+from ..textnorm import fold
+from .ext_base import (LIMA, Contexto, Fuente, FuenteCaida, Lectura, _gaz, _json, ambito, campo, codigo_dep, codigo_distrito,
+                       desde_iso, indicador, iso, no_futura)
+from .ext_defunciones import RAMA
+
+COEN = Fuente("coen-reportes", "INDECI, COEN", "Reportes de emergencia", "https://portal.indeci.gob.pe/emergencias/",
+              "Información pública (Ley N° 27806)", "reporte", 48, "impacto")
+#: Una emergencia deja de contarse a los tantos días de su último reporte.
+DIAS = 30
+#: Reportes que se bajan por corrida (de 0,3 a 3 MB): los demás, en la siguiente, y mientras tanto se dice.
+POR_CORRIDA = 40
+#: Días que pueden separar las fechas de dos reportes del mismo hecho cuando a uno le falta su código.
+MISMO_HECHO = 3
+CIFRAS = {"Fallecidos": "fallecidos", "Desaparecidos": "desaparecidos", "Heridos": "heridos", "Damnificados": "damnificados", "Afectados": "afectados"}
+#: Las que se dan también por distrito; las demás, por departamento.
+POR_DISTRITO = {"fallecidos", "desaparecidos"}
+#: Grupo → (cómo se dice, qué peligros del título entran). Un incendio o un viento fuerte no entra en ninguno.
+GRUPOS = {"huaicos": ("huaicos y deslizamientos", re.compile(r"huaico|desli[sz]amiento|derrumbe|alud|aluvion|flujo de detritos")),
+          "lluvias": ("lluvias e inundaciones", re.compile(r"lluvias|inundacion|tormenta"))}
+_EMERGENCIA = re.compile(r"/(?:reporte-comple|reporte-preliminar|informe-de-emergencia)")
+_CABEZA = re.compile(r"(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(20\d\d)\s*/\s*COEN\s*-\s*INDECI\s*/\s*(\d{1,2}):(\d{2})", re.I)
+_TITULO = re.compile(r"\n([^\n]*\bEN\s+(?:EL|LOS|LA)\s+(?:DISTRITOS?|PROVINCIAS?|DEPARTAMENTOS?)\b.*?)\n\s*\d\s*\.", re.S)
+#: Dónde termina el cuadro y empieza la lista de víctimas o el resto del reporte. Leerla rompía el cuadro, y no hace falta.
+_FIN = re.compile(r"\n[^\n]*(?:Personas? (?:Fallecida|Lesionada|Herida|Desaparecida|Damnificada)s?[ \t]*$|Detalle de|Apellidos|\s[34]\.\s*2|"
+                  r"Informaci[oó]n contextual|ACCIONES)", re.I | re.M)
+#: El código, solo en el cuadro de ubicación: el resto del texto puede nombrar el de otra emergencia.
+_CODIGO = re.compile(r"\n\s*2\. UBICACI.*?SINPAD.*?(?<!\d)(\d{5,7})(?!\d).*?\n\s*3\. EVALUACI", re.S)
+_SECCIONES = (("1", "HECHOS"), ("2", r"UBICACI[OÓ]N"), ("3", r"EVALUACI[OÓ]N DE DA[NÑ]OS"))
+
+
+# --- Un reporte ----------------------------------------------------------------------------------------------------------
+
+def texto(cuerpo: bytes) -> str:
+    """El texto con las columnas en su sitio. Lo que no es un PDF ya es ese texto: así se archivan los de las pruebas."""
+    if not cuerpo.startswith(b"%PDF"):
+        return cuerpo.decode("utf-8")
+    try:
+        r = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", "-", "-"], input=cuerpo, capture_output=True, timeout=30, check=True)
+    except FileNotFoundError as exc:
+        raise FuenteCaida("faltó el programa que lee sus reportes", "no está instalado pdftotext (poppler-utils)") from exc
+    except subprocess.SubprocessError as exc:  # no se guarda: se vuelve a leer en la corrida siguiente
+        raise FuenteCaida("un reporte no se pudo leer", f"pdftotext: {type(exc).__name__}") from exc
+    return r.stdout.decode("utf-8", errors="replace")
+
+
+def _numera(t: str) -> str:
+    """Las secciones con su número de siempre: un reporte con antecedentes las corre en uno, y no se hallarían."""
+    for n, nombre in _SECCIONES:
+        t = re.sub(rf"\n(\s*)\d\s*\.\s*(?={nombre})", rf"\n\g<1>{n}. ", t, count=1)
+    return t
+
+
+def _recorta(t: str) -> str:
+    """Hasta el final del cuadro de daños."""
+    cuadro = re.search(r"\n\s*3\. EVALUACI", t)
+    fin = _FIN.search(t, cuadro.end()) if cuadro else None
+    return t[:fin.start()] + "\n" if fin else t
+
+
+def _codigo(t: str) -> Optional[str]:
+    m = _CODIGO.search(t)
+    return m[1] if m and "Distribuci" not in t[m.start():m.start(1)] else None
+
+
+def _grupo(titulo: str) -> Optional[str]:
+    return next((g for g, (_, peligro) in GRUPOS.items() if peligro.search(titulo)), None)
+
+
+def _departamento(ubicacion: list, titulo: str) -> Optional[str]:
+    """El de su cuadro de ubicación o, si no se pudo leer, el que cierra el título: «… DE ASCENSIÓN - HUANCAVELICA»."""
+    nombre = ubicacion[0][0] if ubicacion else re.split(r"-|departamento de ", titulo)[-1]
+    try:
+        return codigo_dep(nombre.strip())
+    except FuenteCaida:
+        return None
+
+
+def _distrito(nombre: str, dep: str, ubicacion: list) -> Optional[str]:
+    """El UBIGEO por sus tres nombres o, sin la provincia, si en el departamento hay uno solo con ese nombre."""
+    for _, provincia, distrito in ubicacion:
+        if key(distrito) == key(nombre):
+            return codigo_distrito(dep, provincia, distrito)
+    iguales = [c for c, d in _gaz().dists.items() if c[:2] == dep and key(d["name"]) == key(nombre)]
+    return iguales[0] if len(iguales) == 1 else None
+
+
+def _cifras(danos: dict) -> dict[str, int]:
+    return {k: int(danos[c]) for c, k in CIFRAS.items() if danos.get(c)}
+
+
+def _lugares(danos: dict, dep: Optional[str], ubicacion: list) -> dict[str, dict]:
+    """UBIGEO → cifras. Con «» va el distrito que no se pudo ubicar: cuenta en su departamento."""
+    con_cifras = {n: _cifras(c) for n, c in danos.items() if n != "total" and _cifras(c)}
+    return {(_distrito(n, dep, ubicacion) if dep else None) or "": c for n, c in con_cifras.items()}
+
+
+def _hechos(t: str, titulo: str) -> dict:
+    r = coen_pdf(t)
+    dep, danos = _departamento(r["ubicacion"], titulo), r.get("danos")
+    return {"ocurrio": r.get("fecha"), "sinpad": _codigo(t), "nombra": r.get("sinpad"), "dep": dep,
+            "total": None if danos is None else _cifras(danos.get("total", {})), "lugares": _lugares(danos or {}, dep, r["ubicacion"])}
+
+
+def lee_reporte(t: str) -> Optional[dict]:
+    """Lo que se guarda de un reporte, o nada si no es de estos peligros. ``total`` es ``None`` si el cuadro no se entiende."""
+    cabeza, titulo = _CABEZA.search(t), _TITULO.search(t)
+    if not cabeza or not titulo:
+        return {"grupo": None, "ilegible": True}
+    titulo = fold(re.sub(r"\s+", " ", titulo[1]).strip())
+    grupo = _grupo(titulo)
+    if grupo is None:
+        return None
+    d, m, a, h, mi = map(int, cabeza.groups())
+    return {"grupo": grupo, "titulo": titulo, "hora": iso(datetime(a, m, d, h, mi, tzinfo=LIMA)), **_hechos(_recorta(_numera(t)), titulo)}
+
+
+# --- Varios reportes -----------------------------------------------------------------------------------------------------
+
+def _cerca(a: Optional[str], b: Optional[str]) -> bool:
+    return not (a and b) or abs(date.fromisoformat(a) - date.fromisoformat(b)) <= timedelta(days=MISMO_HECHO)
+
+
+def _mismo(a: dict, b: dict) -> bool:
+    """Un código que solo se nombra en el texto sirve para juntar, no para separar: puede ser el de otra emergencia."""
+    if a["sinpad"] and b["sinpad"]:
+        return a["sinpad"] == b["sinpad"]
+    if a["nombra"] and a["nombra"] == b["nombra"]:
+        return True
+    return a["titulo"] == b["titulo"] and _cerca(a["ocurrio"], b["ocurrio"])
+
+
+def emergencias(reportes: list[dict]) -> list[list[dict]]:
+    """Los reportes juntados por emergencia, del último al primero."""
+    out: list[list[dict]] = []
+    for r in sorted(reportes, key=lambda r: r["hora"], reverse=True):
+        suya = next((e for e in out if any(_mismo(r, otro) for otro in e)), None)
+        if suya is None:
+            out.append([r])
+        else:
+            suya.append(r)
+    return out
+
+
+def _vale(emergencia: list[dict]) -> Optional[dict]:
+    return next((r for r in emergencia if r["total"] is not None), None)
+
+
+# --- La fuente -----------------------------------------------------------------------------------------------------------
+
+def _publicados(indice: dict) -> dict[str, str]:
+    """Dirección del PDF → archivo en la rama, del más nuevo al más viejo. Los avisos y boletines no traen daños."""
+    suyos = [e for e in campo(indice, "entries") if e.get("coen_page") and e.get("file") and _EMERGENCIA.search(e["coen_page"])]
+    peligrosos = [e for e in suyos if _grupo(fold(unquote(e["url"].rpartition("/")[2])).replace("-", " "))]
+    return {e["url"]: e["file"] for e in sorted(peligrosos, key=lambda e: e.get("fetched_at", ""), reverse=True)}
+
+
+@lru_cache(maxsize=1)
+def lector() -> str:
+    """Huella del código que lee un reporte. Si cambia, los que siguen en la rama se vuelven a leer: una corrección del lector tiene que
+    llegar a las cifras que ya se muestran."""
+    h = hashlib.sha256()
+    for ruta in (__file__, cosecha.__file__, coen_cuadro.__file__):
+        h.update(Path(ruta).read_bytes())
+    return h.hexdigest()[:12]
+
+
+def _baja(ctx: Contexto, memoria: dict, publicados: dict[str, str]) -> list[tuple[str, str]]:
+    """Lee los que faltan y los que leyó otra versión del lector. Uno que no llega se vuelve a pedir en la corrida siguiente."""
+    faltan = [(u, f) for u, f in publicados.items() if (memoria.get(u) or {}).get("lector") != lector()]
+    fallas = []
+    for url, archivo in faltan[:POR_CORRIDA]:
+        try:
+            leido = lee_reporte(texto(ctx.pedir(f"coen/{archivo.rpartition('/')[2]}", RAMA + archivo)))
+            memoria[url] = {**(leido or {"grupo": None}), "lector": lector()}
+        except FuenteCaida as exc:
+            fallas.append(exc.tecnico or str(exc))
+    pendientes = len(faltan) - POR_CORRIDA
+    return [*([("tablero-fuente-caida", f"{len(fallas)} reportes del COEN no llegaron: {fallas[-1]}")] if fallas else []),
+            *([("tablero-edicion-pendiente", f"quedan {pendientes} reportes del COEN para la corrida siguiente")] if pendientes > 0 else [])]
+
+
+def _poda(memoria: dict, publicados: dict[str, str], ahora: datetime) -> dict:
+    """Lo viejo se olvida, y lo que no sirvió, cuando sale de la rama. Lo que sigue en la rama no se vuelve a bajar."""
+    desde = iso(ahora - timedelta(days=DIAS))
+    return {u: r for u, r in memoria.items() if u in publicados or (r and r.get("hora", "") >= desde)}
+
+
+def _sumas(vigentes: list[dict]) -> dict[tuple[str, str, str], int]:
+    """(cifra, grupo, código) → personas: el país, cada departamento y cada distrito con alguna."""
+    out: dict = defaultdict(int)
+    for g in GRUPOS:
+        for k in CIFRAS.values():
+            out[(k, g, "PE")] = 0
+    for r in vigentes:
+        for k, n in r["total"].items():
+            for codigo in filter(None, ("PE", r["dep"])):
+                out[(k, r["grupo"], codigo)] += n
+        for codigo, cifras in r["lugares"].items():
+            for k, n in cifras.items():
+                if codigo and k in POR_DISTRITO:
+                    out[(k, r["grupo"], codigo)] += n
+    return dict(out)
+
+
+def _avisos(todas: list[list[dict]], memoria: dict) -> list[tuple[str, str]]:
+    sin_leer = [e[0]["titulo"] for e in todas if _vale(e) is None]
+    raros = sum(1 for r in memoria.values() if r and r.get("ilegible"))
+    return [*([("tablero-fuente-caida", f"no se entendió el cuadro de {len(sin_leer)} emergencias: {'; '.join(sin_leer[:3])}")] if sin_leer else []),
+            *([("tablero-fuente-caida", f"{raros} reportes del COEN llegaron con otra forma")] if raros else [])]
+
+
+def _filas(vigentes: list[dict], desde: datetime, hasta: datetime) -> list[dict]:
+    dia = f"{desde.astimezone(LIMA):%d/%m}"
+    return [indicador(f"{k}-{g}:{c}", COEN.dimension, f"Al menos: {k} por {GRUPOS[g][0]}, en reportes del COEN desde el {dia}", "personas", COEN,
+                      ambito(c), n, hasta) for (k, g, c), n in sorted(_sumas(vigentes).items())]
+
+
+def _recientes(memoria: dict, ahora: datetime) -> list[dict]:
+    desde = iso(ahora - timedelta(days=DIAS))
+    return [r for r in memoria.values() if r and r["grupo"] and r["hora"] >= desde]
+
+
+def lee(ctx: Contexto) -> Lectura:
+    publicados = _publicados(_json(ctx.pedir("coen-indice", f"{RAMA}index.json"), "el índice del equipo en el Perú"))
+    memoria = ctx.estado.setdefault(COEN.id, {})
+    dichos = _baja(ctx, memoria, publicados)
+    ctx.estado[COEN.id] = memoria = _poda(memoria, publicados, ctx.ahora)
+    reportes = _recientes(memoria, ctx.ahora)
+    if not reportes:
+        raise FuenteCaida("no llegó ningún reporte de emergencia", dichos[0][1] if dichos else "")
+    todas = emergencias(reportes)
+    vigentes = [v for v in map(_vale, todas) if v]
+    if not vigentes:  # sin ningún cuadro leído, cero fallecidos sería falso
+        raise FuenteCaida("no se entendió el cuadro de daños de ningún reporte", _avisos(todas, memoria)[0][1])
+    desde, hasta = (desde_iso(f(r["hora"] for r in reportes)) for f in (min, max))
+    return Lectura(_filas(vigentes, desde, no_futura(hasta, ctx.ahora)), hasta, (len(todas), len(vigentes)), None,
+                   [*dichos, *_avisos(todas, memoria)])
+
+
+LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(COEN, lee)]

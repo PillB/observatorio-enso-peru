@@ -1,0 +1,317 @@
+"""Las salas del CDC (diarreas, respiratorias, dengue y leptospirosis de cada día) y las camas del MINSA. Las respuestas son las
+del 28 de diciembre de 2026; los valores esperados se leyeron ese día en las páginas, no en el lector."""
+
+from __future__ import annotations
+
+import gzip
+import json
+import shutil
+from datetime import date
+from pathlib import Path
+
+import httpx
+import pytest
+
+from enso.tablero import ext_boletines, ext_camas, ext_diaria, ext_salas, ext_salud, externo
+from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso
+from tests.test_tablero_externo import FIXTURES, validar
+
+SALAS = Path(__file__).resolve().parent / "fixtures/tablero/externo-salas"
+AHORA = "2026-12-28T23:40:00Z"
+
+
+def crudo(nombre: str) -> bytes:
+    carpeta = SALAS if (SALAS / f"{nombre}.gz").exists() else FIXTURES
+    return gzip.decompress((carpeta / f"{nombre}.gz").read_bytes())
+
+
+RESPUESTAS = {"sala-eda.html": crudo("sala-eda.html"), "sala-eda": crudo("sala-eda.json"), "sala-ira.html": crudo("sala-ira.html"),
+              "sala-ira": crudo("sala-ira.json"), "cdc-diaria-dengue": crudo("cdc-diaria-dengue.json"),
+              "cdc-diaria-leptospirosis": crudo("cdc-diaria-leptospirosis.json"), "camas-dengue.json": crudo("camas-dengue.json"),
+              "dengue-pagina.html": crudo("dengue-pagina.html"), "dengue": crudo("dengue.json")}
+
+
+def lee(lector, cambios: dict | None = None, ahora: str = AHORA, estado: dict | None = None):
+    respuestas, pedidos = {**RESPUESTAS, **(cambios or {})}, []
+
+    def pedir(clave, url):
+        pedidos.append((clave, url.partition("#")[2]))
+        r = respuestas.get(clave, FuenteCaida("no respondió"))
+        if isinstance(r, Exception):
+            raise r
+        return r if isinstance(r, bytes) else json.dumps(r).encode()
+    lectura = lector(Contexto(desde_iso(ahora), pedir, {} if estado is None else estado))
+    return {i["id"]: i for i in lectura.indicadores}, lectura, pedidos
+
+
+def alterada(clave: str, cambia) -> dict:
+    d = json.loads(RESPUESTAS[clave])
+    cambia(d)
+    return {clave: d}
+
+
+# --- Diarreas y respiratorias --------------------------------------------------------------------------------------------
+
+def test_diarreas_hasta_la_semana_50():
+    ids, lectura, _ = lee(ext_boletines.diarreas)
+    assert {k: ids[f"{k}:PE"]["valor"] for k in ("diarreas-casos", "diarreas-muertes", "diarreas-hospital", "diarreas-se")} == {
+        "diarreas-casos": 1496224, "diarreas-muertes": 32, "diarreas-hospital": 13578, "diarreas-se": 31205}
+    assert ids["diarreas-se:20"]["valor"] == 1902 and "SE 49, del 06/12 al 12/12" in ids["diarreas-se:20"]["nombre"]
+    assert ids["diarreas-cambio:PE"]["valor"] == 13.9 and lectura.censo == (25, 25) and not lectura.avisos
+
+
+def test_la_neumonia_de_todos_suma_los_cinco_grupos_de_edad():
+    ids, _, _ = lee(ext_boletines.respiratorias)
+    assert ids["neumonias-casos:PE"]["valor"] == 25820 + 12178 + 8065 + 22669 + 42213 == 110945
+    assert "toda la población" in ids["neumonias-casos:PE"]["nombre"]
+    assert ids["neumonias-cambio:PE"]["valor"] == round((110945 / (29475 + 15456 + 10027 + 27042 + 45088) - 1) * 100, 1)
+
+
+@pytest.mark.parametrize("grupo", list(ext_salas.IRA.otros))
+def test_si_falta_un_grupo_de_edad_no_hay_total_de_todos(grupo):
+    ids, _, _ = lee(ext_boletines.respiratorias, alterada("sala-ira", lambda d: d["otros"].pop(grupo)))
+    assert not [i for i in ids if i.startswith(("neumonias-casos", "neumonias-se", "neumonias-muertes", "neumonias-hospital"))]
+    assert ids["respiratorias-casos:PE"]["valor"] == 1740291
+
+
+def test_respiratorias_por_departamento_es_una_razon_de_menores_de_5():
+    ids, _, _ = lee(ext_boletines.respiratorias)
+    assert ids["respiratorias-razon:13"]["valor"] == 4870.82 and ids["respiratorias-razon:PE"]["valor"] == 7790.28
+    assert len([i for i in ids if i.startswith("respiratorias-razon:")]) == 26
+    assert all("menores de 5 años" in f["nombre"] for i, f in ids.items() if i.startswith("respiratorias") and not i.endswith("se-cambio:PE"))
+
+
+@pytest.mark.parametrize("clave, lector, cambia, dice", [
+    ("sala-ira", ext_boletines.respiratorias, lambda d: d["razones"].pop("PIURA"), "trae 24 de 25"),
+    ("sala-ira", ext_boletines.respiratorias, lambda d: d["razones"].update({"PERÚ": 7000}), "no es la misma"),
+    ("sala-ira", ext_boletines.respiratorias, lambda d: d["series"]["PERÚ"].update({"2026-07": 1}), "no suma los episodios"),
+    ("sala-ira", ext_boletines.respiratorias, lambda d: d.update(hasta=49), "su figura llega a la 49"),
+    ("sala-eda", ext_boletines.diarreas, lambda d: d["series"].update(PIURA=d["series"]["LIMA"]), "los departamentos suman"),
+    ("sala-eda", ext_boletines.diarreas, lambda d: d["series"]["PERÚ"].pop("2026-07"), "le falta la 2026-07"),
+    ("sala-eda", ext_boletines.diarreas, lambda d: d["series"]["LIMA"].update({"2025-512": 1}), "una semana que no existe"),
+    ("sala-ira", ext_boletines.respiratorias, lambda d: d["otros"]["neumonias-60"]["serie"].update({"2025": 1}), "una semana que no existe")])
+def test_una_sala_que_no_cuadra_no_se_publica(clave, lector, cambia, dice):
+    with pytest.raises(FuenteCaida, match="ya no enlaza|no respondió"):  # tampoco hay PDF: dice por qué cayó
+        lee(lector, alterada(clave, cambia))
+    sala = ext_salas.SALAS[clave]
+    with pytest.raises(FuenteCaida, match=dice):
+        lee(lambda ctx: ext_salas.edicion(ctx, sala, ext_salud._corte), alterada(clave, cambia))
+
+
+def test_lo_que_falto_se_pide_solo_y_se_deja_de_insistir():
+    estado: dict = {}
+
+    def faltan(d):
+        d["series"].pop("PIURA")
+        d["series"].pop("TUMBES")
+    lectura = lee(ext_boletines.diarreas, alterada("sala-eda", faltan), estado=estado)[1]
+    assert lectura.censo == (25, 23) and "le faltan 2 partes" in lectura.avisos[0][1]
+    for _ in range(ext_salas.MAX_INTENTOS):
+        _, _, pedidos = lee(ext_boletines.diarreas, {"sala-eda": FuenteCaida("no respondió")}, estado=estado)
+        assert pedidos[1] == ("sala-eda", "PIURA,TUMBES")
+    assert len(lee(ext_boletines.diarreas, estado=estado)[2]) == 1
+
+
+def test_la_sala_se_consulta_una_vez_por_edicion_y_si_calla_sigue_con_su_fecha():
+    estado: dict = {}
+    antes = lee(ext_boletines.diarreas, estado=estado)[0]
+    assert lee(ext_boletines.diarreas, estado=estado)[2] == [("sala-eda.html", "")]
+    ids, lectura, _ = lee(ext_boletines.diarreas, {"sala-eda.html": FuenteCaida("no respondió")}, estado=estado)
+    assert ids == antes and "se sigue con la edición anterior" in lectura.avisos[0][1]
+    ids, _, _ = lee(ext_boletines.diarreas, {"sala-eda.html": FuenteCaida("x")}, "2027-01-03T12:00:00Z", estado)
+    assert {i["estado"] for i in ids.values()} == {"atrasado"}
+
+
+# --- Dengue y leptospirosis de cada día ----------------------------------------------------------------------------------
+
+def test_dengue_usa_la_sala_diaria_si_es_mas_nueva():
+    ids, lectura, _ = lee(ext_salud.dengue)
+    assert {k: ids[f"{k}:PE"]["valor"] for k in ("dengue-se", "dengue-casos", "dengue-muertes", "dengue-muertes-confirmadas", "dengue-hospital-se")} == {
+        "dengue-se": 21620, "dengue-casos": 207064, "dengue-muertes": 470, "dengue-muertes-confirmadas": 331, "dengue-hospital-se": 1907}
+    assert ids["dengue-casos:PE"]["datosHasta"] == "2026-12-28T13:00:00Z" and "SE 50, del 13/12 al 19/12" in ids["dengue-se:PE"]["nombre"]
+    assert not lectura.avisos
+
+
+def test_dengue_vuelve_a_la_semanal_si_la_diaria_calla():
+    ids, lectura, _ = lee(ext_salud.dengue, {"cdc-diaria-dengue": FuenteCaida("no respondió")})
+    assert ids["dengue-casos:PE"]["valor"] == 194106 and ids["dengue-casos:PE"]["datosHasta"] == "2026-12-20T04:59:59Z"
+    assert not [i for i in ids if "confirmadas" in i or "hospital" in i] and lectura.avisos
+
+
+def test_en_enero_la_diaria_no_alcanza_para_comparar():
+    def enero(d):
+        d["corte"] = "2027-01-11"
+        for t in d["tablas"].values():
+            t["titulo"] = t["titulo"].replace("2026", "2027")
+    leida = ext_diaria.convierte(json.dumps(alterada("cdc-diaria-dengue", enero)["cdc-diaria-dengue"]).encode(), "dengue")
+    assert not ext_salud.sirve(leida), "la última semana cerrada todavía es la 52"
+    assert ext_salud.sirve(leida._replace(corte=leida.corte.replace(month=2)))
+
+
+def test_el_pico_de_los_tres_anios_anteriores():
+    ids, _, _ = lee(ext_salud.dengue)
+    assert ids["dengue-pico:PE"]["valor"] == 21628 and ids["dengue-pico:15"]["valor"] == 10256
+    assert ids["dengue-pico:PE"]["nombre"].endswith("entre 2023 y 2025: la SE 14 de 2024")
+    sin = alterada("dengue", lambda d: d["series"]["PIURA"]["anios"].pop("2023"))
+    assert lee(ext_salud.dengue, sin)[0]["dengue-pico:20"]["estado"] == "sin_dato"
+
+
+def test_leptospirosis_del_dia():
+    ids, _, _ = lee(ext_boletines.leptospirosis)
+    assert {k: ids[f"leptospirosis-{k}:PE"]["valor"] for k in ("casos", "muertes", "muertes-confirmadas", "se")} == {
+        "casos": 24810, "muertes": 107, "muertes-confirmadas": 83, "se": 1125}
+
+
+@pytest.mark.parametrize("lector", [ext_boletines.leptospirosis, ext_salud.dengue, ext_camas.lee])
+def test_de_una_a_cuatro_personas_nunca_sale_el_numero(lector):
+    ids, _, _ = lee(lector)
+    assert {i["valor"] for i in ids.values() if "Menos de 5" in str(i["motivo"])} == {None}
+    # Las camas libres no son personas: esas sí pueden ser pocas.
+    con_numero = {i["valor"] for k, i in ids.items() if i["unidad"] == "personas" or k.startswith("camas-dengue")}
+    assert not con_numero & {1, 2, 3, 4}
+
+
+@pytest.mark.parametrize("cambia, dice", [
+    (lambda d: d["tablas"]["casos"].update(titulo=d["tablas"]["casos"]["titulo"].replace("leptospirosis", "dengue")), "no es la de leptospirosis"),
+    (lambda d: d["detalle"]["Total de fallecidos"].append(1), "no suman las de las semanas"),
+    (lambda d: d.update(corte="2026-12-30"), "todavía no llega"),
+    (lambda d: d["tablas"]["casos"]["datos"]["Total"].pop(), "departamentos y"),
+    (lambda d: d["tablas"]["hospital"]["datos"].update(Total=[]), "y 0 totales"),
+    (lambda d: d["tablas"]["casos"]["datos"]["1"].clear(), "cambió de forma"),
+    (lambda d: d["tablas"].pop("muertes"), "cambió de forma")])
+def test_una_sala_diaria_que_no_cuadra_no_se_publica(cambia, dice):
+    with pytest.raises(FuenteCaida, match=dice):
+        lee(lambda ctx: ext_diaria.lee(ctx, "leptospirosis"), alterada("cdc-diaria-leptospirosis", cambia))
+
+
+@pytest.mark.parametrize("este, antes, compara", [(0, 0, False), (50, 0, False), (19, 30, False), (20, 20, True)])
+def test_en_enero_un_anio_anterior_en_cero_no_rompe_la_lectura(este, antes, compara):
+    d = json.loads(RESPUESTAS["sala-eda"])
+    s = ext_boletines._Sala(Contexto(desde_iso(AHORA), None, {}), ext_boletines.EDA, ext_salas.EDA, (date(2026, 12, 28), 2026, 50), d)
+    filas = s.anual("diarreas-hospital", "Hospitalizados por diarrea", "personas", (este, antes))
+    assert len(filas) == 1 + compara and filas[0]["id"].startswith("diarreas-hospital")
+
+
+# --- Camas ---------------------------------------------------------------------------------------------------------------
+
+def test_camas_como_las_muestra_el_panel():
+    ids, lectura, _ = lee(ext_camas.lee)
+    assert {k: (ids[k]["valor"], ids[k]["denominador"]) for k in (
+        "camas-dengue-ocupadas:PE", "camas-dengue-uci:PE", "camas-uviclin:PE", "camas-uviclin-libres:PE", "camas-disponibles:PE",
+        "camas-dengue-ocupadas:13", "camas-uviclin-libres:20", "camas-disponibles:23")} == {
+        "camas-dengue-ocupadas:PE": (1919, None), "camas-dengue-uci:PE": (70, None), "camas-uviclin:PE": (820, None),
+        "camas-uviclin-libres:PE": (820 - 622, 820), "camas-disponibles:PE": (4219, 14330), "camas-dengue-ocupadas:13": (333, None),
+        "camas-uviclin-libres:20": (132 - 116, 132), "camas-disponibles:23": (9, 189)}
+    assert ids["camas-dengue-ocupadas:PE"]["datosHasta"] == "2026-12-28T14:18:27Z", "9:18 de Lima"
+    assert "sin EsSalud" in lectura.detalle
+
+
+def test_un_departamento_que_no_declara_no_es_cero():
+    ids, _, _ = lee(ext_camas.lee)
+    for k in ("camas-dengue-ocupadas:17", "camas-disponibles:17"):
+        assert (ids[k]["valor"], ids[k]["estado"]) == (None, "sin_dato") and "Ningún hospital" in ids[k]["motivo"]
+    assert ids["camas-dengue-ocupadas:23"]["valor"] == 0, "Tacna sí declaró, y tiene cero"
+    assert "Menos de 5" in ids["camas-dengue-ocupadas:04"]["motivo"]
+
+
+def test_cada_hospital_dice_su_distrito_y_solo_desde_cinco():
+    ids, _, _ = lee(ext_camas.lee)
+    hospitales = {k: i for k, i in ids.items() if k.startswith("camas-dengue-hospital:")}
+    h = hospitales["camas-dengue-hospital:150133:00005987"]
+    assert h["valor"] == 98 and h["ambito"]["nombre"] == "Hospital Maria Auxiliadora (San Juan de Miraflores, Lima)"
+    assert len(hospitales) == 80 and min(i["valor"] for i in hospitales.values()) == 5
+    assert all(len(k.split(":")[1]) == 6 for k in hospitales), "todos con su distrito"
+
+
+def _dia(n: int, hospitales: int, camas: int = 9) -> list:
+    return [n * 86_400_000, hospitales, n * 86_400_000 + 1, camas, 0, 0, 0]
+
+
+@pytest.mark.parametrize("ultimo, elegido", [(209, 4), (210, 5), (0, 4)])
+def test_un_dia_a_medio_declarar_no_se_usa(ultimo, elegido):
+    dias = [_dia(n, 300) for n in range(5)] + [_dia(5, ultimo)]
+    assert ext_camas.elige_dia(dias[::-1]) == _dia(elegido, 300 if elegido == 4 else ultimo)
+
+
+def test_una_respuesta_partida_o_que_no_suma_no_se_publica():
+    def cambia(d):
+        d["dias"]["DS"][0]["PH"][0]["DM0"][-1]["C"][-4] += 1
+    with pytest.raises(FuenteCaida, match="no suman el total"):
+        lee(ext_camas.lee, alterada("camas-dengue.json", cambia))
+    with pytest.raises(FuenteCaida, match="no mandó todas"):
+        lee(ext_camas.lee, alterada("camas-dengue.json", lambda d: d["hospitales"]["DS"][0].update(RT=[["x"]])))
+    with pytest.raises(FuenteCaida, match="cambió de forma"):
+        lee(ext_camas.lee, alterada("camas-dengue.json", lambda d: d.pop("pais")))
+
+
+def test_las_mascaras_de_power_bi():
+    dm0 = [{"S": [{"N": "G0", "DN": "D0"}, {"N": "M0"}, {"N": "M1"}], "C": [1, 7, 8]}, {"C": [0, 9], "R": 4}, {"C": [5], "R": 1, "Ø": 4}]
+    ds = {"DS": [{"PH": [{"DM0": dm0}], "ValueDicts": {"D0": ["LIMA", "PIURA"]}}]}
+    assert ext_camas.filas(ds) == [["PIURA", 7, 8], ["LIMA", 9, 8], ["LIMA", 5, None]]
+
+
+class _Panel:
+    """Responde como el panel, con lo archivado, y guarda cada consulta."""
+    deadline, max_seconds = None, 60
+
+    def __init__(self, modelo: int = ext_camas.MODELO):
+        self.modelo, self.consultas = modelo, []
+        self.client = httpx.Client(transport=httpx.MockTransport(self.responde))
+
+    def responde(self, pedido: httpx.Request) -> httpx.Response:
+        if pedido.method == "GET":
+            return httpx.Response(200, json={"models": [{"id": self.modelo}]})
+        q = json.loads(pedido.content)
+        self.consultas.append(q)
+        if q["modelId"] != self.modelo:
+            return httpx.Response(404)
+        orden = q["queries"][0]["Query"]["Commands"][0]["SemanticQueryDataShapeCommand"]["Query"]
+        texto = json.dumps(orden["Select"], ensure_ascii=False)
+        parte = "dias" if '"Date"' in texto else "hospitales" if "ESTABLECIMIENTO" in texto else "departamentos" if "Departamento" in texto else "pais"
+        dsr = json.loads(RESPUESTAS["camas-dengue.json"])[parte]
+        return httpx.Response(200, json={"results": [{"result": {"data": {"dsr": dsr}}}]})
+
+
+@pytest.mark.parametrize("modelo", [ext_camas.MODELO, 999])
+def test_el_dialogo_sigue_al_panel_si_lo_vuelven_a_publicar(modelo):
+    panel = _Panel(modelo)
+    assert json.loads(ext_camas.dialogo(panel, "")) == json.loads(RESPUESTAS["camas-dengue.json"])
+    assert {q["modelId"] for q in panel.consultas[-3:]} == {modelo}
+    assert "2026-12-28T00:00:00" in json.dumps(panel.consultas[-1])
+
+
+def test_nunca_se_pide_un_dato_personal():
+    """Ese panel también guarda nombres, documentos y teléfonos. Solo salen los campos escritos aquí, uno por uno."""
+    camas = {"Date", "FECHA_HORA", "COL_COD_CAT_ESTABLECIMIENTO", "DEPARTAMENTO", "PROVINCIA", "DISTRITO", "ESTABLECIMIENTO",
+             "TIENE_REGISTROS_HISTORICOS", "Departamento", "TOTAL_CAMAS_DENGUE", "TOTAL_UCI", "UVICLIN_CAMAS_OFERTADASS",
+             "UVICLIN_CAMAS_OCUPADAS", "HOSP_OPE", "HOSP_OCUP", "HOSP_DISP", "UCI_OPE", "UCI_DISP"}
+
+    def nombres(x) -> set[str]:
+        if isinstance(x, list):
+            return set().union(*map(nombres, x))
+        if not isinstance(x, dict):
+            return set()
+        return ({x["Property"]} if "Property" in x else set()).union(*map(nombres, x.values()))
+    panel = _Panel()
+    ext_camas.dialogo(panel, "")
+    assert nombres(panel.consultas) == camas
+    entidades = {f["Entity"] for q in panel.consultas for f in q["queries"][0]["Query"]["Commands"][0]["SemanticQueryDataShapeCommand"]["Query"]["From"]}
+    assert entidades == {"OPENLINE", "RENIPRESS", "MEDIDAS", "Calendario"}
+    with pytest.raises(ValueError, match="no está en la lista"):
+        ext_camas._campo("o", "TELEFONO")
+
+
+# --- El documento entero -------------------------------------------------------------------------------------------------
+
+def test_con_las_salas_el_documento_cumple_el_contrato_y_cabe(tmp_path):
+    todo = tmp_path / "todo"
+    shutil.copytree(FIXTURES, todo)
+    shutil.copytree(SALAS, todo, dirs_exist_ok=True)
+    salida = externo.main(["--out", str(tmp_path / "doc.json"), "--fixtures", str(todo), "--corte", "2026-12-28T23:00:00Z",
+                           "--estado", str(tmp_path / "e.json"), "--lento", str(FIXTURES / "estado-inicial.json")])
+    doc = json.loads((tmp_path / "doc.json").read_text())
+    assert salida == 0 and validar.validar("externo", doc) == []
+    fichas = {f["id"]: f["estado"] for f in doc["fuentes"]}
+    assert {fichas[i] for i in ("cdc-diarreas", "cdc-respiratorias", "cdc-leptospirosis", "cdc-dengue", "minsa-camas-dengue")} == {"ok"}
+    assert fichas["cdc-leptospirosis-boletin"] == "atrasado", "el PDF llega al 5 de diciembre"
+    assert (tmp_path / "doc.json").stat().st_size < externo.TOPE_BYTES - 300_000
