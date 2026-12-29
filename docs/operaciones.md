@@ -216,7 +216,7 @@ código que registra el pipeline esté en esta tabla. `archive-channel`,
 | `relay-sinadef-missing` | El recolector del Perú sube su copia, pero hace más de 36 horas que no cuenta las muertes del SINADEF, o nunca las contó. Dice qué anotó de su último intento. Mientras tanto el tablero sigue con la cuenta anterior y su fecha, y después dice que no hay | Leer el motivo. «Ya no trae la columna…» u otro cambio del archivo: corregir `python/enso/sinadef.py`, publicar el kit y ejecutar `otras-acciones/ACTUALIZAR` en el equipo. HTTP 403 o una verificación antirobots: el Minsa dejó de permitirlo, no se rodea y se le pide acceso |
 | `relay-n8n-missing` | La rama `data-n8n` no existe o no se pudo leer: no hay segundo canal si Actions no alcanza una fuente | Revisar el flujo «ENSO · Recolector n8n» ([n8n](n8n.md)) |
 | `relay-n8n-stale` | La última corrida de n8n tiene más de 36 h | Revisar que el flujo siga activo en n8n |
-| `n8n-flow-old` | El recolector o el boletín corren en n8n con una versión distinta de la del repositorio: lo que se arregló después no está en marcha. De los otros cinco flujos (validación, vigilante, reloj del Tablero, extractor y correo de confirmación) no se sabe qué versión corre | Importar en n8n el archivo que dice el mensaje ([n8n](n8n.md#cambios-y-actualizaciones)). Si es el del boletín, siga ahí el orden: primero se publica el sitio |
+| `n8n-flow-old` | El recolector o el boletín corren en n8n con una versión distinta de la del repositorio: lo que se arregló después no está en marcha. De los otros cinco flujos (validación, vigilante, reloj del Tablero, extractor y correo de confirmación) no se sabe qué versión corre | En n8n, abrir el flujo que ya existe, borrar sus nodos y ahí importar el archivo que dice el mensaje ([n8n](n8n.md#cambios-y-actualizaciones)). Sin borrarlos quedan los viejos y los nuevos, y el boletín puede salir dos veces. Si es el del boletín, siga ahí el orden: primero se publica el sitio |
 | `n8n-bulletin-quiet` | El flujo del boletín lee la lista de suscripciones cada hora, también con `send` en `false`, y lleva más de un día sin leerla: nadie de la lista recibe avisos | En n8n, ver si el flujo está activo, si `use_list` está en `true` y qué dice su última ejecución ([n8n](n8n.md#cambios-y-actualizaciones)). Si se desactivó a propósito, volver a activarlo |
 | `relay-n8n-sources-down` | n8n corrió hoy, pero ninguna fuente le respondió | Nada en n8n: son las fuentes o la red de su nube; se usan copias de hasta 72 h |
 | `news-history-missing` | La publicación anterior no trajo el histórico de noticias tras tres intentos (el mensaje dice si no existe o si el sitio no respondió). Advertencia si se rehízo con la copia de `data-archive` (`sources/news/items.jsonl.gz`); error si tampoco se pudo leer la copia: se publican solo las notas de hoy y el histórico queda marcado `restarted`. El error se repite en cada corrida hasta que se lea la copia (la copia no pierde notas: el job `archive` solo le agrega) | Revisar el sitio publicado y el paso «News history backup» de la corrida |
@@ -619,7 +619,8 @@ pendiente la anuncia. La corrección se publica 14 días.
 - **Las ediciones anteriores a este cambio** no guardan el nivel de cada departamento. En un aviso que ya terminó, `--listar`
   muestra en todos el más alto: compruébelo antes con el correo que salió.
 
-El flujo importado en n8n tiene que conocer las correcciones: si hay una incidencia `n8n-flow-old` del boletín, impórtelo antes.
+El flujo importado en n8n tiene que conocer las correcciones: si hay una incidencia `n8n-flow-old` del boletín, actualícelo antes
+([n8n](n8n.md#cambios-y-actualizaciones)): se importa en el flujo que ya existe, con sus nodos borrados.
 
 ## Retirar una nota a pedido de una persona
 
