@@ -2,8 +2,8 @@
 
 Estas fuentes salen siempre en ``sin_dato`` con su enlace. La consola de datos internos ofrece como registro manual toda
 fuente de clase ``manual`` de este documento: la lista vive solo aquí. Medido el 24 de diciembre de 2026
-(``docs/tablero/externo.md``): el INDECI no publica un acumulado nacional que se pueda leer, y sumar los reportes sueltos
-que sí llegan contaría de menos.
+(``docs/tablero/externo.md``): el INDECI no publica un acumulado nacional que se pueda leer, y la suma
+de los reportes que sí llegan (``ext_coen``) es solo un mínimo.
 """
 
 from __future__ import annotations
@@ -23,7 +23,6 @@ def _fuente(id_: str, institucion: str, producto: str, url: str, dimension: str)
 
 INDECI = _fuente("indeci-impacto", "INDECI, COEN", "Daños acumulados a las personas",
                  "https://www.gob.pe/institucion/indeci/noticias", "impacto")
-SUSALUD = _fuente("susalud-camas", "SUSALUD", "Camas de hospital disponibles", "https://www.gob.pe/susalud", "salud")
 
 IMPACTO = ("fallecidos", "desaparecidos", "heridos", "damnificados", "afectados")
 
@@ -33,12 +32,11 @@ def _nacional(id_: str, nombre: str, unidad: str) -> tuple:
     return (f"{id_}:PE", nombre, unidad, dict(PERU))
 
 
-#: Fuente → (qué huecos deja, por qué no se lee sola).
+#: Fuente → (qué huecos deja, qué dice cada uno). El motivo sale en cada fila: corto. El INDECI da el acumulado nacional en notas
+#: de prensa, no en una tabla: se anota a mano, con la fecha de la nota.
 MANUALES: list[tuple[Fuente, Callable[[], list[tuple]], str]] = [
     (INDECI, lambda: [_nacional(f"impacto-{k}", f"{k.capitalize()} por las lluvias", "personas") for k in IMPACTO],
-     "El INDECI da el acumulado nacional en notas de prensa, no en una tabla: se anota a mano, con la fecha de la nota"),
-    (SUSALUD, lambda: [_nacional("camas-disponibles", "Camas de hospital disponibles", "camas")],
-     "SUSALUD no publica hoy las camas disponibles como datos: se anotan a mano"),
+     "Sin cifra al día"),
 ]
 
 

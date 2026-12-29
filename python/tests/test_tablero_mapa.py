@@ -171,7 +171,7 @@ def test_de_la_marca_al_agente(abre, copia, tmp_path, motor):
     p.locator(".bandeja").get_by_role("button", name="Agua").click()
     p.locator('.caja[data-nodo="amanecio/afuera"]').click()
     _listo(p, "amanecio")
-    p.locator('.toque[data-id="amanecio/afuera/agua"]').click()
+    p.locator('.toque[data-id="amanecio/afuera/servicios"]').click()
     p.get_by_text("Después o debajo").click()
     p.fill("#nota", "Cortes por <b>provincia</b> $&")
     p.click("[data-do=dibuja]")
@@ -189,10 +189,10 @@ def test_de_la_marca_al_agente(abre, copia, tmp_path, motor):
     d.value.save_as(guardado)
 
     otra = abre("#/marcas", archivo=guardado, motor=motor)  # otra computadora: sin nada guardado en el navegador
-    assert otra.locator(".marca strong").all_inner_texts() == ["Poner «Agua» en Cómo amaneció › Afuera › Agua, después o debajo"]
+    assert otra.locator(".marca strong").all_inner_texts() == ["Poner «Agua» en Cómo amaneció › Frente externo › Servicios esenciales, después o debajo"]
     assert mapa.main(["--marcas", str(guardado)]) == 0
     m = json.loads(mapa.actual()[1])["marcas"][0]
-    assert (m["lugar"], m["bloques"], m["posicion"], m["nota"]) == ("amanecio/afuera/agua", ["agua"], "despues", "Cortes por <b>provincia</b> $&")
+    assert (m["lugar"], m["bloques"], m["posicion"], m["nota"]) == ("amanecio/afuera/servicios", ["agua"], "despues", "Cortes por <b>provincia</b> $&")
     assert m["recuadro"]["ancho"] == pytest.approx(100 / escala, abs=3) and m["recuadro"]["alto"] == pytest.approx(60 / escala, abs=3)
 
 
@@ -210,9 +210,9 @@ def test_todo_lugar_se_puede_tocar_en_su_pantalla(abre):
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("ancho, primera", [(1366, "afuera"), (390, "nocuadra")])
+@pytest.mark.parametrize("ancho, primera", [(1366, "afuera"), (390, "afuera")])
 def test_cada_copia_lleva_el_orden_de_su_ancho(abre, ancho, primera):
-    """En el teléfono «No cuadra» va antes que «Afuera» en la página, no solo a la vista."""
+    """Los cinco temas van primero también en el teléfono."""
     p = abre("#/lugar/amanecio", viewport={"width": ancho, "height": 844})
     _listo(p, "amanecio")
     assert p.evaluate("document.querySelector('.lienzo iframe').contentDocument.querySelector('[data-seccion]').dataset.seccion") == primera
@@ -319,6 +319,32 @@ def test_accesible_y_sin_desbordar(abre, ancho, tema):
         p.evaluate("location.hash = '#/'")
         p.wait_for_selector(".lamina")
         assert p.evaluate("document.documentElement.scrollHeight <= innerHeight"), "el diagrama ya no cabe entero en 1366 × 768"
+
+
+class _ConVista:
+    """Un navegador donde alguien ya dejó dos secciones plegadas, y con ``traba`` ninguna se abre."""
+
+    def __init__(self, navegador, traba=False):
+        self.navegador, self.traba = navegador, traba
+
+    def new_context(self, **como):
+        contexto = self.navegador.new_context(**como)
+        vista = json.dumps({"v": 1, "orden": {}, "plegadas": ["zonas", "medidas"], "ocultos": {}})
+        contexto.add_init_script(f"localStorage.setItem('enso-tablero-preferencias-v1', {json.dumps(vista)})")
+        if self.traba:
+            contexto.add_init_script("addEventListener('click', (e) => e.stopImmediatePropagation(), true)")
+        return contexto
+
+
+@pytest.mark.browser
+def test_el_mapa_abre_todo_lo_que_empieza_plegado_o_dice_que_no_pudo(motores):
+    with camara.servidor(RAIZ / "public") as base:
+        def copia(navegador):
+            c = camara.Camara(navegador, RAIZ, base, (mapa.FUENTE / "captura.js").read_text(encoding="utf-8").rstrip().rstrip(";"))
+            return c.una("escritorio", {"id": "viene", "ruta": "#/viene", "cuenta": True, "espera": ".tb-p2", "lugares": []})["html"]
+        assert copia(_ConVista(motores("chromium"))).count('aria-expanded="true"') == 2
+        with pytest.raises(RuntimeError, match="viene: no se abre zonas, medidas"):
+            copia(_ConVista(motores("chromium"), traba=True))
 
 
 @pytest.mark.browser

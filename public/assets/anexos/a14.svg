@@ -173,7 +173,7 @@
     <text class="ar-t" x="540" y="563.6" font-size="10.5" text-anchor="middle">5</text>
   </g>
   <g class="ar-edge" id="a14-e-6" data-edge="6" data-from="contraste" data-to="issues" tabindex="0">
-    <title>6. Contraste entre fuentes → Issues incidente-datos: avisos de la corrida. Por run-report.json y el job incidents, solo en main.</title>
+    <title>6. Contraste entre fuentes → Issues incidente-datos: avisos de la corrida. Por run-report.json y despues-de-publicar.yml, solo en main.</title>
     <path class="ar-e ar-e-trigger" d="M682 630 L732 630 Q738 630 738 636 L738 780 Q738 786 744 786 L1086 786 Q1092 786 1092 780 L1092 672 Q1092 666 1098 666 L1114 666" stroke-dasharray="2 3" marker-end="url(#a14-m-trigger)"/>
     <circle class="ar-badge ar-e-trigger" cx="915" cy="786" r="9"/>
     <text class="ar-t" x="915" y="789.8" font-size="10.5" text-anchor="middle">6</text>
@@ -444,7 +444,7 @@
   <text class="ar-t" x="506" y="1048.6" font-size="10.5" text-anchor="middle">6</text>
   <text class="ar-t" x="526" y="1048.8" font-size="11.5">avisos de la corrida</text>
   <text class="ar-m" x="526" y="1062.8" font-size="10.5">Contraste entre fuentes → Issues incidente-datos</text>
-  <text class="ar-s" x="526" y="1077.8" font-size="11">Por run-report.json y el job incidents, solo en main.</text>
+  <text class="ar-s" x="526" y="1077.8" font-size="11">Por run-report.json y despues-de-publicar.yml, solo en main.</text>
   <circle class="ar-badge ar-e-human" cx="506" cy="1100.8" r="9"/>
   <text class="ar-t" x="506" y="1104.6" font-size="10.5" text-anchor="middle">7</text>
   <text class="ar-t" x="526" y="1104.8" font-size="11.5">error de la fuente</text>

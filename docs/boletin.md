@@ -55,9 +55,9 @@ atenuado, y se cuenta aparte («los avisos ya vencieron: falta la próxima actua
 momentos: llevan los niveles del corte de su edición.
 
 **Lo que no cabe se cuenta.** `boletin.json` trae todas las provincias de cada departamento y todos los reportes de daños
-de las 72 horas que hay en `feed.json`. Ese archivo guarda todo lo vigente o próximo y, en los lugares que queden hasta 60
-(15 como mínimo), lo pasado más nuevo (`_fit`, `sourcefeed.py`): en una emergencia grande puede faltar un reporte de daños, y eso
-todavía no se dice. Los lugares de un aviso van en la fila de su departamento, no en la de todos los
+de las 72 horas que hay en `feed.json`. Ese archivo guarda todo lo vigente o próximo, los pronósticos de 24 horas que terminaron hace
+menos de 25 y, en los lugares que queden hasta 60 (15 como mínimo), lo pasado más nuevo (`_fit`, `sourcefeed.py`). Tampoco se
+recortan esos reportes de daños (`_counted`). Los lugares de un aviso van en la fila de su departamento, no en la de todos los
 que toca. Cada salida recorta a su medida y dice cuántos faltan: la tabla, cuatro provincias «y 16 más»; la tarjeta
 de un departamento, los avisos y reportes detrás de «Ver N más»; el correo, ocho cambios y «Y 4 cambios más en el
 boletín»; la imagen, los cambios enteros que entran y la cuenta de los demás; la hoja impresa, los nombres de los
@@ -102,12 +102,13 @@ además los avisos de nivel desconocido, porque pueden ser rojos («un aviso de 
 naranjas»): el que no se pudo leer, el que sigue pendiente, el que reúne varios niveles sin mapas y el de una fuente sin regla. No cuenta un
 departamento que ya está en rojo, ni un aviso al que la institución no asigna nivel. De un nivel
 que todavía no empieza se dice desde cuándo («llega a rojo desde sáb 26 dic, 00:00») y no «sube». Un departamento que hoy
-baja y vuelve a subir en los próximos días no se anuncia como «baja». El texto para compartir trae, en un momento posterior al corte, desde qué hora son los niveles («Niveles desde el vie 25 dic, 00:00»); ese
+baja y vuelve a subir en los próximos días no se anuncia como «baja», sino «Áncash: amarillo; llega a naranja desde lun 28 dic, 00:00».
+El nivel de hoy termina donde empieza uno más alto, aunque el aviso que lo da siga. El texto para compartir trae, en un momento posterior al corte, desde qué hora son los niveles («Niveles desde el vie 25 dic, 00:00»); ese
 texto no trae «Qué cambió», que cuenta lo del corte, y no se manda con la imagen, que también es la del corte.
 
 Un mismo aviso del
 SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»), con los datos de la lista del SENAMHI; si solo uno de los dos trae los mapas, el nivel
-es el de ese. El mapa de alertas del sitio cuenta los
+es el de ese; si ninguno los trae y no dicen lo mismo, el más alto, con quién lo dijo. El mapa de alertas del sitio cuenta los
 avisos de todos los peligros; el boletín, solo los de El Niño: por eso un departamento puede tener color en el sitio y
 verde en el boletín (el pie del mapa de alertas lo aclara). Los avisos que no son de
 El Niño (heladas, friaje, calor en la selva, volcanes) se cuentan aparte y no pintan el mapa.
@@ -157,6 +158,29 @@ Cada actualización diaria compara con el boletín anterior. Si nada cambió, la
 desde …»); si algo cambió, sale una edición nueva con la lista de cambios y la regla de cada uno. `recent` guarda las
 últimas 14 ediciones con sus cambios.
 
+Un pronóstico de 24 horas del SENAMHI (lluvia o quebradas) termina a las 12:00 y el siguiente puede salir horas después. En ese
+rato el nivel de la página y del mapa baja, porque no rige ninguno, pero nadie ha dicho que el peligro bajó. El Boletín no lo cuenta
+como una baja (`enso/pronosticos.py`). Compara la página con el último nivel que **dijo** de cada departamento:
+
+- `state.told` guarda ese nivel donde es más que el de la página; `state.daily`, el último pronóstico de cada capa, con su fecha y el
+  nivel que daba en cada departamento; y `state.waits`, en qué departamentos falta el siguiente; y `state.blind`, el
+  último nivel leído donde el pronóstico más nuevo nombra un departamento sin nivel. Al terminar una edición, lo dicho es
+  igual que la página, o falta un pronóstico que daba al menos eso. `segments[].told` lleva lo mismo a n8n, para que un correo que junta
+  varias ediciones cuente el cambio desde lo que ya dijo.
+- Al terminar, una línea (`pronostico-termina`) dice qué pronóstico era y que eso no quiere decir que el peligro bajó. No nombra
+  niveles ni dice que falta el siguiente, porque el correo junta ediciones y copia sus cambios horas después.
+- Lo que falta en la edición de ahora lo dicen el resumen, el asunto, la imagen y el texto para compartir (`counts.sinPronostico`, en
+  cuántos departamentos daba más nivel, y `counts.pronosticoQueFalta`, cuál es), también en los `moments`.
+- Cuando llega el nuevo: si trae el mismo nivel no hay nada que contar, y si trae menos, la baja se dice entonces, desde el último nivel
+  dicho y con la razón («Junín baja de rojo a naranja. Hasta lun 28 dic, 12:00, el pronóstico de 24 horas del SENAMHI le daba rojo.»).
+  La razón va también en `why`, y ese cambio no se junta con la línea de un aviso.
+- Si otro aviso mueve la página sin pasar de lo último que se dijo, una línea sin `dep` (`pronostico-falta`) dice de qué nivel a cuál y
+  por qué («Cusco pasó de sin avisos a naranja mientras faltaba el nuevo pronóstico de lluvia (edición de lun 28 dic, 15:00).»). Si pasa de lo último que se dijo, es
+  una subida como las demás.
+- Un pronóstico que llegó sin nivel que se pueda leer no cuenta como el siguiente, ni mientras rige ni cuando termina. Uno en verde, sí.
+- El boletín del COEN que repite un pronóstico dura una hora más, así que se espera al siguiente 25 horas (`WAIT`). Después se deja de
+  decir que falta, y no se inventa una baja: queda dicho lo que daba el otro pronóstico, si también falta.
+
 | Situación | Regla | Qué se hace |
 | --- | --- | --- |
 | Un aviso oficial nuevo, rojo o naranja | `aviso-nuevo` | Correo inmediato |
@@ -165,9 +189,12 @@ desde …»); si algo cambió, sale una edición nueva con la lista de cambios y
 | Un aviso naranja o rojo que se esperaba empieza a regir | `aviso-empieza` | Correo inmediato (amarillo o sin nivel: resumen) |
 | El ENFEN cambia de estado | `enfen-estado` | Correo inmediato |
 | Se cancela un aviso naranja o rojo ya comunicado | `aviso-cancelado` | Correo inmediato |
+| Termina un pronóstico de 24 horas del SENAMHI y falta el siguiente | `pronostico-termina` | Va en el resumen diario, en una línea para todos los departamentos |
+| Mientras falta, otro aviso mueve un departamento sin pasar del último nivel dicho | `pronostico-falta` | Correo inmediato si queda en naranja o rojo por otro aviso; si no, resumen |
 | El SENAMHI reemplaza por otro un aviso ya comunicado | `aviso-reemplazado` | Va en el resumen diario; el aviso nuevo tiene su propia línea |
 | Un aviso que se dio por cancelado o reemplazado vuelve a regir | `aviso-nuevo` («Vuelve a regir…») | Va en el resumen diario; si sube un departamento, correo inmediato |
 | Avisos amarillos o sin nivel, departamentos que bajan, un comunicado del ENFEN sin cambio de estado, un escenario nuevo del CENEPRED, otro estado de la NOAA | `resumen` | Van en el resumen diario |
+| El SENAMHI cambia entre sí el número de dos avisos, con las mismas fechas y niveles | — | Nada (`_renumbered`): ninguno subió |
 | El mismo aviso difundido por dos instituciones, o una publicación sin cambios | `duplicado` | Nada |
 
 ## Correo con n8n y Gmail
@@ -211,8 +238,8 @@ preferencias; antes se guardaba «todo», la más frecuente.
 
 | Frecuencia | Qué recibe |
 | --- | --- |
-| `todo` | Lo mismo que la lista fija: lo importante al momento y el resumen diario |
-| `importantes` | Solo los cambios importantes (naranja o rojo, estado del ENFEN), al momento |
+| `todo` | Lo mismo que la lista fija: lo importante, en la hora siguiente a cada actualización del sitio (normalmente dos o más al día; si una falla, tardan más), y el resumen diario |
+| `importantes` | Solo los cambios importantes (naranja o rojo, estado del ENFEN), en la hora siguiente a cada actualización del sitio. Si el correo se atrasó y ese departamento ya bajó, también se lo dice |
 | `diario` | Un solo correo al día, a la hora del resumen, con todo lo que cambió |
 | `semanal` | Un solo correo a la semana, el lunes a la hora del resumen, con todo lo que cambió |
 
@@ -224,9 +251,19 @@ semanal sale en la primera revisión posterior a la hora del resumen de esa sema
 **Bienvenida.** Una suscripción que este flujo no conoce (la lista trae el `id` de cada una) recibe el boletín
 completo en la revisión siguiente, a cualquier hora, con una línea que dice qué le llegará desde ahora. Después solo
 recibe los cambios de ediciones posteriores a esa bienvenida. El flujo guarda en sus datos estáticos (`welcomed`) el
-`id` de cada suscripción activa con la edición de su bienvenida; las bajas salen solas de ahí.
+`id` de cada suscripción activa con la fecha de la edición de su bienvenida; las bajas salen solas de ahí. Es la fecha y no el
+número porque, al [volver a una publicación anterior](operaciones.md#volver-a-una-publicación-anterior), los números se repiten.
+Un estado de antes del 25 de diciembre de 2026 guarda el número, y el flujo lo convierte solo.
 
 Si eligió departamentos, solo le llegan los cambios de esos (los del ENFEN le llegan siempre).
+
+**Corrección.** Si un aviso ya mandado estaba mal, quienes recibieron una edición equivocada reciben una vez un correo aparte, con
+cualquier frecuencia y a cualquier hora. Empieza por lo que rige ahora en sus lugares y sigue con una línea por departamento: qué
+nivel dijimos y cuál daba el aviso, o que falta confirmarlo. A quien pidió solo los importantes le llega si el error salió en un
+cambio importante. Hay una corrección por aviso; si después se sabe más, la siguiente toma su lugar y cada persona recibe solo lo
+que cambió. En las ediciones guardadas, «baja de rojo a amarillo» pasa a decir el nivel del que bajó de verdad, y si no bajó, deja de
+salir: cada baja guarda qué nivel daba cada aviso antes de ella (`was`). La escribe una persona y la fusiona el propietario; los pasos están en
+[operaciones.md](operaciones.md#corregir-un-aviso-ya-mandado).
 
 ### Qué lleva cada correo (sin repetir)
 
@@ -239,10 +276,19 @@ Quien recibe varios correos al día no debe leer cinco veces lo mismo. Por eso:
 
 - **Cambios netos.** Entre dos correos se dice el cambio neto: un departamento que subió y volvió a su nivel, un aviso
   que salió y se canceló, o el ENFEN que cambió y volvió, no se cuentan; de dos comunicados seguidos queda el último;
-  con un cambio de estado del ENFEN no se repite su comunicado (`consolidate` en `n8n/lib/boletin.js`).
+  con un cambio de estado del ENFEN no se repite su comunicado (`consolidate` en `n8n/lib/boletin.js`). El nivel de un departamento se
+  dice como está en el boletín que se manda, no como quedó en una edición ya pasada. A quien se suscribió en medio se le cuenta desde su
+  bienvenida, y a quien ya recibió una edición en una revisión que no terminó, desde esa. Un aviso que terminó y volvió a regir sale como
+  «Vuelve a regir el aviso…», y como «Nuevo aviso…» para quien no supo del primero.
+- **Después de [volver a una publicación anterior](operaciones.md#volver-a-una-publicación-anterior)**, el primer correo de cada vía dice
+  también los niveles de ahora y los que vienen («Niveles de ahora: naranja en Áncash. Piura: amarillo; llega a rojo desde mié 11 nov,
+  00:00»): lo último que leyó cada persona pudo ser de la publicación que se retiró. Sale con la primera edición nueva: si nada cambia, no
+  hay correo.
 - **Una línea por aviso.** Un aviso nuevo para quince departamentos era una línea del aviso y quince de «sube a
   naranja»; ahora es una: «Nuevo aviso naranja del SENAMHI: … (suben a naranja: Piura, Tumbes y …)» (`fold_departments`
-  en `python/enso/boletin.py`). Igual con un aviso cancelado y los departamentos que bajan.
+  en `python/enso/boletin.py`). Solo si ese aviso le da ese nivel a ese departamento: si se lo da otro, va en su propia línea. Igual con
+  un aviso cancelado o reemplazado y los departamentos que bajan; si ese correo sale tarde, el flujo pone el nivel que tienen ahora y a
+  cuál vuelven a subir (`endLine`).
 - **El asunto dice el cambio**, no el estado de siempre: «[Aviso] Nuevo aviso rojo del SENAMHI: … (+1 cambio) ·
   Boletín El Niño N° 6». «Importante» solo marca cuando el correo mezcla cambios importantes y menores.
 - **Sin repetir dentro del correo.** «Qué se viene» ya no repite el estado del ENFEN, el comunicado y las
@@ -313,10 +359,19 @@ suscripción anterior dice que no tiene nada que borrar y manda a usar el del ú
    - **Con Resend:** `RESEND_API_KEY` y `BOLETIN_FROM` (una dirección de un dominio verificado en Resend).
 3. En el flujo del boletín: crear una credencial **Header Auth** `Lista del boletín ENSO` con nombre `Authorization`
    y valor `Bearer <BOLETIN_LIST_TOKEN>`, elegirla en **Leer suscripciones** y poner `use_list = true`.
-4. Volver a publicar el sitio. La pestaña muestra el formulario solo cuando `/api/boletin/estado` dice que está
-   habilitada; si falta algo, ofrece el canal Atom y el correo de ejemplo.
+4. Volver a publicar el sitio. La pestaña pregunta a `/api/boletin/estado` y el formulario depende de la respuesta:
 
-Sin backend (por ejemplo, en GitHub Pages) el formulario no aparece y nada se rompe.
+| Respuesta | Formulario | Se vuelve a preguntar |
+| --- | --- | --- |
+| `enabled: true` | Abierto | No |
+| `enabled: false` (falta algo en este despliegue) | Cerrado: «La suscripción por correo está apagada por ahora», con el canal Atom y WhatsApp | No |
+| Una copia del sitio sin backend (por ejemplo, GitHub Pages): no se pregunta | Cerrado: «La suscripción funciona en el sitio publicado», con el canal Atom y WhatsApp | No |
+| Sin respuesta en 20 segundos, un error o una página que no es del servicio, también con 404 (el sitio publicado la da si Cloudflare no atiende la API) | Abierto, y dice que el servicio no contestó: «Suscribirme» es el nuevo intento y lo escrito no se borra | Al volver a entrar a la pestaña |
+
+La hoja del Boletín no espera esa respuesta. Mientras no se sabe por dónde sale el correo de confirmación, «Sus datos» dice
+que puede ser Resend. Los enlaces del correo siguen la misma regla: solo el servicio puede decir que algo se hizo o que no
+hay suscripción. Si no contesta, la página lo dice y deja intentar otra vez, también cuando no cargan las preferencias. El
+panel del enlace no espera los datos del Boletín: quien viene a darse de baja puede hacerlo aunque la hoja no cargue.
 
 ### «No se pudo mandar el correo de confirmación»
 

@@ -547,17 +547,20 @@ def _give_zones(a: dict, by_day: dict[str, list[dict]]) -> bool:
     return True
 
 
-def drawn_zones(alerts: list[dict]) -> int:
+def drawn_zones(alerts: list[dict], now: Optional[datetime] = None) -> int:
     """Da a cada aviso de una capa del SENAMHI que trae su dibujo (precipitaciones para 24 horas, peligro de incendios)
     los distritos que ese dibujo cubre, con su nivel. Sin esto el aviso valía en todo el departamento que su título
     nombra: una franja de nivel 4 en el norte de Lambayeque ponía «Nivel 4» en todos sus distritos. Ningún departamento
-    que el aviso nombra se queda sin distritos (``_keep_named``). Devuelve cuántos avisos recibieron zonas."""
+    que el aviso nombra se queda sin distritos (``_keep_named``). También a un pronóstico de 24 horas recién terminado: el
+    Boletín dice en qué departamentos falta el siguiente (``boletin.lapsed``). Devuelve cuántos avisos recibieron zonas."""
+    from .pronosticos import just_ended
     from .zonas import pack
 
     done = 0
     for a in alerts:
         d, v = a.get("detail") or {}, a.get("valid") or {}
-        if not d.get("shapes") or d.get("zones") or a.get("phaseAtPublication") not in ACTIVE:
+        counts = a.get("phaseAtPublication") in ACTIVE or (now and just_ended(a.get("source"), a.get("title"), v, now))
+        if not d.get("shapes") or d.get("zones") or not counts:
             continue
         levels = _layer_levels([a])
         if levels:

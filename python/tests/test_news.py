@@ -155,6 +155,7 @@ def test_collect_isolates_bad_feeds_and_slow_hosts():
     assert calls == ["https://a.pe/1", "https://a.pe/2"]
 
 
+@pytest.mark.nucleo
 def test_history_is_append_only_and_csv_is_safe():
     found, _, _ = _collect({"elcomercio": RSS})
     hist = N.read_jsonl(json.dumps(found[0]) + "\n{roto\n")

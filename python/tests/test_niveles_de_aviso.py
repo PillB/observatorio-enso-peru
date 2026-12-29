@@ -284,7 +284,9 @@ def test_cached_reads_from_before_the_threshold_are_read_again_once():
     assert D._needs_read(hidro, {"status": "ok", "tries": 1})  # leído con la versión 1: sin umbral
     assert not D._needs_read(hidro, {"status": "ok", "tries": 2, "v": D.READ_VERSION})  # ya releído
     assert D._needs_read(hidro, {"status": "ok", "tries": 1, "v": 3, "umbral": "rojo"})
-    assert not D._needs_read({"title": "Aviso de corto plazo ante lluvias intensas"}, {"status": "ok", "tries": 1})
+    # Desde la versión 5, todos los avisos: su párrafo se guardaba cortado. Los reportes de emergencia no.
+    assert D._needs_read({"title": "Aviso meteorológico N° 432 del SENAMHI: lluvias"}, {"status": "ok", "tries": 1, "v": 4})
+    assert not D._needs_read({"title": "Huaico en el distrito de Huaraz (Áncash)"}, {"status": "ok", "tries": 1, "v": 4})
     assert D._needs_read(hidro, {"status": "error", "tries": D.MAX_TRIES - 1})
     assert not D._needs_read(hidro, {"status": "error", "tries": D.MAX_TRIES})
 

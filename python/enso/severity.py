@@ -48,7 +48,8 @@ solo un orden para colorear y filtrar; la etiqueta que se muestra es siempre la 
 
 El sitio calcula con el reloj del navegador si un pronóstico está vigente, es próximo o venció,
 comparando la hora actual con ``valid``; aquí también se guarda cómo estaba al publicar
-(``phaseAtPublication``) para quien lea el JSON sin ese cálculo.
+(``phaseAtPublication``) para quien lea el JSON sin ese cálculo. Lo que terminó antes de su plazo, porque lo reemplazó otro o
+porque su institución lo sacó de su lista, lleva ``ended`` y la fase «terminado» (``rios``, ``sourcefeed.end_replaced_bulletins``).
 """
 
 from __future__ import annotations
@@ -58,6 +59,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
+from . import tsunami
 from .feedparse import LIMA
 from .textnorm import Match, fold, level_number, lookup
 
@@ -89,7 +91,9 @@ SCALES = {
                                "alto": (2, "Peligro alto", "naranja"), "muy alto": (3, "Peligro muy alto", "rojo"),
                                "extremo": (3, "Peligro extremo", "morado")}},
     "ptwc": {"label": "PTWC, amenaza de tsunami",
-             "levels": {"none": (0, "Sin amenaza de tsunami", "verde"), "threat": (3, "Amenaza de tsunami", "rojo")}},
+             "levels": {"none": (0, "Sin amenaza de tsunami", "verde"), "over": (0, "Fin de la amenaza de tsunami", "verde"),
+                        "mostly": (0, "La amenaza de tsunami pasó en su mayor parte", "verde"),
+                        "low": (0, "Para el Perú, olas de menos de 0,3 m", "verde"), "threat": (3, "Amenaza de tsunami", "rojo")}},
 }
 
 _MONTHS = {m: i for i, m in enumerate(["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
@@ -137,8 +141,13 @@ _FIRMS_RE = re.compile(r"entre el (\d{1,2})/(\d{1,2}) (\d{1,2}):(\d{2}) y el (\d
 
 #: Horas que dura lo que «está ocurriendo en este momento» o el estado de un río o un volcán, para
 #: que el mapa no lo presente como actual días después. No es una vigencia de la fuente.
+#: El boletín de la DHN lleva la hora del sismo, no la suya, y una alerta por un sismo lejano dura más de un día (la de
+#: Kamchatka, del 29 al 30 de julio de 2025): 48 horas, si antes no la cancela (``sourcefeed.end_replaced_bulletins``).
 CURRENT_HOURS = {"senamhi-telegram": 12, "senamhi-hidrologicos": 72, "igp-cenvul-boletines": 336,
-                 "igp-cenvul-alertas": 24, "firms-focos": 24}
+                 "igp-cenvul-alertas": 24, "firms-focos": 24, "dhn-tsunamis": 48}
+#: Lo que la DHN deja «en evaluación» y no vuelve a mencionar. El PTWC calculó 18,2 horas de Kamchatka a La Punta (13 271 km): a esa
+#: velocidad, un tsunami de Filipinas (17 826 km) tarda unas 24,4. ``HORAS_EVALUA`` en public/assets/js/avisos-hoy.js es la misma.
+EVALUATION_HOURS = 30
 
 
 def is_coen(feed_id: str) -> bool:
@@ -237,35 +246,14 @@ def _sev_usgs(feed_id: str, title: str, summary: str) -> Optional[dict]:
     return _level("usgs-pager", m.group(1), "alerta PAGER publicada por USGS") if m else None
 
 
-#: Nombres de instituciones que contienen «alerta de tsunamis»: el boletín los cita en cada número («organismo
-#: responsable del Sistema Nacional de Alerta de Tsunamis»). Se quitan antes de buscar el estado: la regla vieja
-#: solo los esquivaba porque pedía «tsunami» en singular, y aceptar el plural los volvía alertas.
-_DHN_NAMES_RE = re.compile(r"\b(?:sistema|centro) nacional de alerta de tsunamis?\b|\bsnat\b|\bcnat\b")
-
-
 def _sev_dhn_tsunami(feed_id: str, title: str, summary: str) -> Optional[dict]:
-    low = _DHN_NAMES_RE.sub(" ", f"{title} {summary}")
-    # Antes que «alerta»: «Cancelación de alerta de tsunami en el litoral peruano» se mostraba como una alerta
-    # vigente (naranja) hasta noviembre de 2026.
-    # «…hasta la cancelación de ALERTA de tsunamis» es parte de una alerta vigente, no su cancelación.
-    if re.search(r"(?<!hasta la )\bcancelacion de (?:la )?(?:alerta|alarma) de tsunami\b", low):
-        return _level("dhn-tsunami", "cancelacion", "estado del boletín de la DHN")
-    if re.search(r"\balarmas? de tsunamis?\b", low):
-        return _level("dhn-tsunami", "alarma", "estado del boletín de la DHN")
-    if re.search(r"\balertas? de tsunamis?\b", low) and not re.search(r"no (?:genera|representa)", low):
-        return _level("dhn-tsunami", "alerta", "estado del boletín de la DHN")
-    if re.search(r"no (?:genera|generar[ií]a|representa)\w*\s+(?:\w+\s+){0,3}tsunami", low):
-        return _level("dhn-tsunami", "info", "estado del boletín de la DHN")
-    return None
+    estado = tsunami.dhn_estado(title, summary)
+    return _level("dhn-tsunami", estado, "estado del boletín de la DHN") if estado in SCALES["dhn-tsunami"]["levels"] else None
 
 
 def _sev_ptwc(feed_id: str, title: str, summary: str) -> Optional[dict]:
-    up = f"{title} {summary}".upper()
-    if "NO TSUNAMI THREAT" in up:
-        return _level("ptwc", "none", "mensaje del PTWC")
-    if "HAZARDOUS TSUNAMI WAVES" in up or "TSUNAMI THREAT" in up:
-        return _level("ptwc", "threat", "mensaje del PTWC")
-    return None
+    estado = tsunami.ptwc_estado(title, summary)
+    return _level("ptwc", estado, "mensaje del PTWC") if estado else None
 
 
 def last_color(text: str) -> str:
@@ -332,8 +320,6 @@ STATUS = {
 #: ``zona.js`` (``SIN_NIVEL``) tiene la misma lista.
 WITHOUT_LEVEL = frozenset({"sin-escala", "no-aplica", "no-calculado"})
 
-#: La DHN aún evalúa: «se intensifica vigilancia», «se intensificará la vigilancia», «se mantendrá en constante vigilancia».
-_VIGILANCIA_RE = re.compile(r"intensific\w*\s+(?:la\s+)?vigilancia|constante\s+vigilancia", re.I)
 _COEN_RULES = (  # (comienzo del titular en minúsculas, razón) para lo que el COEN difunde sin nivel
     ("aviso de corto plazo", "multinivel"), ("boletín informativo de aviso de corto plazo", "multinivel"),
     ("aviso especial de oleaje", "sin-escala"), ("boletín informativo de aviso especial de oleaje", "sin-escala"),
@@ -372,7 +358,7 @@ def level_status(feed_id: str, kind: str, title: str, summary: str, sev: Optiona
     leyó (``no-leido``) o la fuente no tiene regla (``sin-regla``): la publicación abre una incidencia."""
     if sev is not None:
         return None
-    if feed_id == "dhn-tsunamis" and _VIGILANCIA_RE.search(fold(f"{title} {summary}")):
+    if feed_id == "dhn-tsunamis" and tsunami.dhn_estado(title, summary) == "evalua":
         return _status("en-evaluacion")
     if feed_id in LEVELED:
         return _status("no-leido", "la fuente asigna un nivel a cada aviso y no se encontró en el titular ni en "
@@ -387,8 +373,22 @@ def level_status(feed_id: str, kind: str, title: str, summary: str, sev: Optiona
     return _status("sin-regla")
 
 
-def kind_of(feed_id: str, title: str) -> str:
+def _dhn_kind(title: str, summary: str) -> str:
+    """Un sismo que no genera tsunami, o cuya alerta se canceló, es un reporte. Lo demás sigue en curso: una alerta o alarma, un
+    sismo que la DHN aún evalúa, y un boletín cuyo estado no se pudo leer."""
+    return "reporte" if tsunami.dhn_estado(title, summary) in ("cancelacion", "info") else "en-curso"
+
+
+#: Qué es lo que publica cada fuente que siempre publica lo mismo, por el comienzo de su id.
+_KINDS = (("senamhi-quebradas", "pronostico"), ("senamhi-lluvias", "pronostico"), ("senamhi-incendios", "pronostico"),
+          ("dhn-avisos", "pronostico"), ("ptwc", "pronostico"), ("senamhi-hidrologicos", "en-curso"),
+          ("igp-cenvul", "en-curso"), ("firms-focos", "deteccion"))
+
+
+def kind_of(feed_id: str, title: str, summary: str = "") -> str:
     low = title.lower()
+    if feed_id == "dhn-tsunamis":
+        return _dhn_kind(title, summary)
     if feed_id == "senamhi-telegram":
         return "en-curso" if low.startswith("senamhi, en este momento") else "pronostico"
     if is_coen(feed_id):
@@ -399,13 +399,7 @@ def kind_of(feed_id: str, title: str) -> str:
         if re.match(r"aviso (especial de oleaje|de corto plazo)\b", low):
             return "pronostico"  # boletines de oleaje (DHN) y de corto plazo (SENAMHI) del COEN
         return "pronostico" if "aviso" in low and ("boletín" in low or "boletin" in low) else "reporte"
-    if feed_id in ("senamhi-quebradas", "senamhi-lluvias", "senamhi-incendios", "dhn-avisos") or feed_id.startswith("ptwc"):
-        return "pronostico"
-    if feed_id in ("senamhi-hidrologicos",) or feed_id.startswith("igp-cenvul"):
-        return "en-curso"
-    if feed_id == "firms-focos":
-        return "deteccion"
-    return "reporte"  # sismos de USGS y de la DHN
+    return next((kind for prefix, kind in _KINDS if feed_id.startswith(prefix)), "reporte")  # reporte: sismos del USGS
 
 
 def _imminent(feed_id: str, title: str) -> bool:
@@ -420,13 +414,13 @@ def official_warning(feed, item: dict) -> bool:
     SENAMHI, el PDF del COEN) o subir. Lo que decide es la fuente y el tipo de mensaje."""
     from .hazardparse import TG_KINDS
 
-    title = item.get("title") or ""
+    title, summary = (item.get(k) or "" for k in ("title", "summary"))
     if not feed or not feed.covers:
         return False
     if feed.adapter == "telegram" and not title.startswith(tuple(TG_KINDS.values())):
         return False
-    return (kind_of(feed.id, title) in ("pronostico", "en-curso") or feed.id in LEVELED or _imminent(feed.id, title)
-            or severity(feed.id, title, item.get("summary") or "") is not None)
+    return (kind_of(feed.id, title, summary) in ("pronostico", "en-curso") or feed.id in LEVELED or _imminent(feed.id, title)
+            or severity(feed.id, title, summary) is not None)
 
 
 def validity(feed_id: str, title: str, summary: str, published: Optional[str]) -> Optional[dict]:
@@ -471,7 +465,15 @@ def occurred(feed_id: str, summary: str) -> Optional[str]:
     return _iso(d) if d else None
 
 
-def phase(kind: str, valid: Optional[dict], published: Optional[str], now: datetime, feed_id: str = "") -> str:
+def _current_hours(feed_id: str, sev: Optional[dict]) -> int:
+    """Cuántas horas se muestra como actual algo en curso o una detección de esa fuente."""
+    if feed_id == "dhn-tsunamis" and sev is None:
+        return EVALUATION_HOURS
+    return CURRENT_HOURS.get(feed_id, 24)
+
+
+def phase(kind: str, valid: Optional[dict], published: Optional[str], now: datetime, feed_id: str = "",
+          sev: Optional[dict] = None) -> str:
     """vigente, proxima, vencida (pronósticos), en-curso, reciente (estado y detecciones) u ocurrido."""
     if kind == "pronostico" and valid:
         a, b = _parse_when(valid["from"]), _parse_when(valid["until"])
@@ -482,7 +484,7 @@ def phase(kind: str, valid: Optional[dict], published: Optional[str], now: datet
     if kind == "pronostico":
         return "vigente" if ref and now - ref <= timedelta(hours=24) else "vencida"
     if kind in ("en-curso", "deteccion"):
-        hours = CURRENT_HOURS.get(feed_id, 24)
+        hours = _current_hours(feed_id, sev)
         return "en-curso" if ref and now - ref <= timedelta(hours=hours) else "reciente"
     return "ocurrido"
 
@@ -556,6 +558,20 @@ def _status_field(feed_id: str, kind: str, title: str, summary: str, sev: Option
     return {"levelStatus": st} if st else {}
 
 
+#: Lo que el nivel de un tsunami no dice por sí solo. El sitio pone la alerta en departamentos enteros: salía en «Mi zona» de Huaraz.
+_TSUNAMI_NOTES = {"Alerta de tsunami": "La DHN la da para el litoral, no para todo el departamento.",
+                  "Alarma de tsunami": "La DHN la da para el litoral, no para todo el departamento.",
+                  "Fin de la amenaza de tsunami": "Para el Perú decide la DHN, y su boletín manda.",
+                  "La amenaza de tsunami pasó en su mayor parte": "Para el Perú decide la DHN, y su boletín manda.",
+                  "Para el Perú, olas de menos de 0,3 m": "El PTWC llama amenaza a las olas de 0,3 m o más (guía de sus mensajes, 2013). Es un pronóstico y "
+                                                          "puede cambiar en su mensaje siguiente. Para el Perú decide la DHN, y su boletín manda."}
+
+
+def _tsunami_note(sev: Optional[dict]) -> dict:
+    note = _TSUNAMI_NOTES.get((sev or {}).get("label") or "")
+    return {"note": note} if note else {}
+
+
 def assess(feed_id: str, title: str, summary: str, published: Optional[str], now: datetime,
            avisos=None) -> dict:
     """Todo lo que el mapa necesita de un aviso, leído de su fuente.
@@ -564,20 +580,20 @@ def assess(feed_id: str, title: str, summary: str, published: Optional[str], now
     Telegram o un boletín del COEN que es uno de sus avisos toma el nivel de la tabla y, si su texto no da fechas o la
     tabla da la hora, su inicio y su fin (``valid.source == "tabla"``). Uno de «en este momento» que solo lo cita no toma
     nada de eso (``_level_of``)."""
-    kind = kind_of(feed_id, title)
+    kind = kind_of(feed_id, title, summary)
     valid = validity(feed_id, title, summary, published)
     aviso = avisos.find(feed_id, title, summary, published, valid) if avisos is not None else None
     if aviso is not None and kind == "pronostico":
         valid = _best_validity(valid, aviso)
     day = (_parse_when(published) or now).astimezone(LIMA).date()
     sev = _level_of(feed_id, kind, title, summary, day, avisos, aviso)
-    out = {"kind": kind, "severity": sev, "valid": valid, "phaseAtPublication": phase(kind, valid, published, now, feed_id)}
-    out.update(_status_field(feed_id, kind, title, summary, sev))
+    out = {"kind": kind, "severity": sev, "valid": valid, "phaseAtPublication": phase(kind, valid, published, now, feed_id, sev)}
+    out.update(_status_field(feed_id, kind, title, summary, sev) | _tsunami_note(sev))
     if aviso is not None:
         out["aviso"] = _aviso_field(aviso)
     occ = occurred(feed_id, summary)
     if occ:
         out["occurred"] = occ
     if kind in ("en-curso", "deteccion") and feed_id in CURRENT_HOURS:
-        out["currentHours"] = CURRENT_HOURS[feed_id]
+        out["currentHours"] = _current_hours(feed_id, sev)
     return out

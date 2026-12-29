@@ -9,12 +9,14 @@
 import { html, raw, esc, safeUrl, $, $$, clearOfTour, routeOwner, pointerMoved } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { corta, joinEs } from './lib/lista.js';
+import { pedidos } from './lib/reintento.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
 import * as LEC from './historico-lectura.js';
 import * as EV from './historico-evidencia.js';
 import * as DT from './historico-detalle.js';
 import * as TB from './historico-tabla.js';
+import { holdBelow, keepFolds, keepingPlace } from './lib/redibujo.js';
 import { ab, abReady } from './ab.js';
 import { SITE } from './content.js';
 
@@ -34,6 +36,7 @@ export async function loadAll() {
   if (!CACHE) {
     CACHE = Promise.all([getJSON(`${BASE}eventos.json`), getJSON(`${BASE}resumen.json`), getJSON(`${BASE}mapa.json`), getJSON('assets/peru-map.json')])
       .then(([ev, sum, map, peru]) => {
+        if (!map.districts || !peru.departments) throw new Error('Memoria: un mapa llegó con otra forma');
         const recs = M.decode(ev);
         const attrs = new Map(Object.entries(sum.atributos.distritos));
         return {
@@ -72,10 +75,17 @@ function coords() {
 
 /** Unidades hidrográficas de la ANA con su trazo y la cuenca de cada distrito (python -m tools.build_cuencas_mapa). */
 let BASINS = null;
-function basins() {
-  if (!BASINS) BASINS = getJSON('assets/cuencas-mapa.json').catch(() => ({ units: {}, districts: {} }));
+function basinMap() {
+  if (!BASINS) {
+    BASINS = getJSON('assets/cuencas-mapa.json').then((b) => {
+      if (!b.units || !b.districts) throw new Error('cuencas-mapa.json: llegó con otra forma');
+      return b;
+    }).catch((e) => { BASINS = null; throw e; });
+  }
   return BASINS;
 }
+/** Para las fichas, que sin ese archivo salen sin el nombre de la cuenca. */
+const basins = () => basinMap().catch(() => ({ units: {}, districts: {} }));
 
 // ---------------------------------------------------------------------------
 // Estado (en la dirección: #/memoria?nivel=distrito&evento=grandes&area=200104)
@@ -134,6 +144,11 @@ const eventOptions = (D) => [['', 'Todos los registros'], ['grandes', 'Solo los 
 const oneOf = (options, v) => options.some(([k]) => k === v);
 /** Una opción, o el nombre de un evento del catálogo: el enlace a uno que ya no está en la lista sigue sirviendo. */
 const isEvent = (D, v) => oneOf(eventOptions(D), v) || D.recs.some((r) => r.e === v);
+/** Las opciones del selector. El enlace a un evento que ya no está en la lista (FEN 1972-73) filtra, y el selector lo dice. */
+function shownEvents(D, v) {
+  const listed = eventOptions(D);
+  return oneOf(listed, v) ? listed : [...listed, [v, v]];
+}
 const isSeason = (v) => /^\d{4}$/.test(v);
 
 /** Qué valores de la dirección se aceptan. Los demás se descartan: la página escribe los filtros elegidos, y no el texto que
@@ -153,9 +168,10 @@ export function readState() {
 /** Dueño de la dirección de la Memoria pintada (se renueva en cada pintado, ``after``). */
 let OWNER = null;
 
+/** La vista va siempre, también «Resumen»: sin ella, quien recibe el enlace ve la suya. */
 function writeState(s) {
   const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(s)) if (v && v !== DEFAULTS[k]) q.set(k, v);
+  for (const [k, v] of Object.entries(s)) if (v && (k === 'vista' || v !== DEFAULTS[k])) q.set(k, v);
   OWNER?.replace(q); // nunca sobre una dirección que no escribió esta Memoria (E26)
 }
 
@@ -189,9 +205,15 @@ function statsFor(D, s, recs, years, level = s.nivel) {
   for (const st of stats.values()) markFilters(st, s);
   return stats;
 }
+const noRatio = (s) => Boolean(s.evento || s.desde || s.hasta);
+/** Lo que cambia en el mapa con un filtro de evento o de temporadas. */
+function mapFilterNote(s) {
+  if (!noRatio(s)) return '';
+  return `${s.evento ? ' Con un filtro de evento, «años con daños» cuenta solo los años con registros de ese evento.' : ''} Con un filtro de evento o de temporadas la razón de El Niño no aplica.`;
+}
 const hasFilters = (s) => Boolean(s.evento || s.peligro || s.desde || s.hasta);
 function markFilters(st, s) {
-  if (s.evento || s.desde || s.hasta) { st.razonNino = null; st.razonNinoIC = [null, null]; }
+  if (noRatio(s)) { st.razonNino = null; st.razonNinoIC = [null, null]; }
   st.filtrado = hasFilters(s);
 }
 
@@ -229,10 +251,13 @@ function population(D, code) {
   return tot || null;
 }
 
+/** DesInventar cubre las temporadas 1970 a 2014. Con un filtro solo se sabe que no hay registros de lo elegido. */
+const noRecords = (filtered) => (filtered ? 'Con este filtro, sin registros en DesInventar' : 'Sin registros en DesInventar, temporadas 1970 a 2014');
+
 /** La frecuencia histórica con su intervalo, como etiqueta de la ficha. */
 function freqChip(st) {
   if (!st?.aniosCobertura) return html`<span class="hz-attn hz-attn-0">Fuera del periodo 1970-2015</span>`;
-  if (!st.aniosConEvento) return html`<span class="hz-attn hz-attn-0">Sin registros en DesInventar, temporadas 1970 a 2014</span>`;
+  if (!st.aniosConEvento) return html`<span class="hz-attn hz-attn-0">${noRecords(st.filtrado)}</span>`;
   return html`<span class="hz-attn hz-attn-2">${raw(ICON.info)}Daños en ${pctRange(st.frecuenciaIC)} de los años</span>`;
 }
 
@@ -272,7 +297,7 @@ function metricText(st, metric) {
 //: distrito, rara vez. Con un solo juego de cortes, un nivel saldría todo oscuro o todo claro.
 const YEAR_BREAKS = { departamento: [0.6, 0.75, 0.9, 0.98, 1.01], provincia: [0.2, 0.35, 0.5, 0.7, 1.01], distrito: [0.05, 0.1, 0.2, 0.35, 1.01] };
 
-function scaleFor(metric, values, level = 'provincia') {
+function scaleFor(metric, values, level = 'provincia', filtered = false) {
   if (metric === 'razon') {
     // Solo se colorea lo que el intervalo distingue de 1; el resto, gris (con cientos de áreas, muchas razones
     // grandes son ruido de muestras pequeñas).
@@ -295,7 +320,7 @@ function scaleFor(metric, values, level = 'provincia') {
     const p = (v) => F.fmtNumber(v * 100, 0);
     const lab = br.map((b, i) => (i === 0 ? `Menos del ${p(b)} % de los años` : i === br.length - 1 ? `${p(br[i - 1])} % de los años o más` : `${p(br[i - 1])}–${p(b)} %`));
     const cls = (v) => (v === null || v === undefined ? 'na' : v <= 0 ? 'none' : `q${br.findIndex((b) => v < b)}`);
-    return { cls, legend: [['none', metric === 'minimo' ? 'Cero o sin registros en DesInventar' : 'Sin registros en DesInventar, temporadas 1970 a 2014'], ...lab.map((l, i) => [`q${i}`, l]), ['na', 'Fuera de cobertura']] };
+    return { cls, legend: [['none', metric === 'minimo' ? 'Cero o sin registros en DesInventar' : noRecords(filtered)], ...lab.map((l, i) => [`q${i}`, l]), ['na', 'Fuera de cobertura']] };
   }
   const br = M.quantileBreaks(values, 5);
   const off = 5 - br.length; // con pocos valores distintos, las clases que quedan son las más oscuras
@@ -454,11 +479,17 @@ export const memoriaView = {
   },
 };
 
-/** Lo que necesita la vista de detalle (historico-detalle.js), cuando ya llegó. */
-let DETAIL_DATA = null;
-function detailData() {
-  return Promise.all([DT.fine(), DT.rivers(), DT.blocks(), basins()]).then(([X, R, K, B]) => (DETAIL_DATA = { X, R, K, B }));
-}
+/** Las manzanas del CENEPRED. Si el archivo no llega, ``DT.blocks`` da una lista vacía: aquí es una falla, para decirla. */
+const blocks = () => DT.blocks().then((K) => { if (!K.levels.length) throw new Error('manzanas-riesgo.json: no llegó'); return K; });
+/** Lo que usa cada vista de detalle (historico-detalle.js): una vista no falla por un archivo que no usa. */
+const USES = { cuencas: ['X', 'R', 'B'], puntos: ['X', 'R', 'B'], riesgo: ['K'] };
+const SOURCES = { X: DT.fine, R: DT.rivers, B: basinMap, K: blocks };
+/** Lo que ya llegó. Queda aunque otro archivo falle: al reintentar se pide solo lo que falta. */
+const DETAIL_DATA = {};
+const lacks = (vista) => (USES[vista] || []).some((k) => !DETAIL_DATA[k]);
+const detailData = (vista) => Promise.all(USES[vista].map(async (k) => { DETAIL_DATA[k] ??= await SOURCES[k](); }));
+const MISSING = (vista) => (vista === 'riesgo' ? 'No llegaron las manzanas en riesgo del CENEPRED y este mapa no las muestra.' : 'No llegaron los datos de esta vista.');
+
 /** La sesión del experimento de la vista (ab.js «memoria»): cuenta qué vista abre la gente y cuál usa. */
 let SESSION = null;
 
@@ -484,21 +515,21 @@ async function mount(root, D, here) {
   if (!q.has('vista')) s.vista = [...q.keys()].length ? 'resumen' : session.own;
   session.show(s.vista);
   const set = (partial, sel) => { s = { ...s, ...partial }; draw(sel); };
-  let detailPending = false;
-  const draw = (focusSel) => {
+  // Lo de cada detalle. La vista elegida no cambia porque sus datos no lleguen, y si la persona ya pasó a otra, lo de la
+  // anterior no la redibuja.
+  const P = pedidos(Object.fromEntries(Object.keys(USES).map((v) => [v, () => detailData(v)])),
+    (v) => { if (v === s.vista) redrawn(v); });
+  // Un redibujo que la persona no pidió: llegó (o no) lo que faltaba.
+  const redrawn = (v) => keepingPlace(root, `[data-vista="${v}"]`, holdBelow($('#hz-map-h', root).closest('section'), root), () => draw('', true));
+  const missing = (nuevo) => {
+    if (!lacks(s.vista)) return '';
+    P.falta(s.vista);
+    return P.aviso(s.vista, MISSING(s.vista), nuevo);
+  };
+  const draw = (focusSel, nuevo) => {
     if (!here()) return; // un redibujo tardío (datos de detalle) con otra vista en pantalla (E25, E26)
     writeState(s);
-    if (s.vista !== 'resumen' && !DETAIL_DATA && !detailPending) {
-      // Un solo redibujo cuando llegan los datos, aunque la persona cambie filtros mientras tanto.
-      detailPending = true;
-      detailData().finally(() => { detailPending = false; }).then(() => { if (root.isConnected) draw(focusSel); }).catch((e) => {
-        console.error(e);
-        session.show('resumen');
-        s = { ...s, vista: 'resumen' };
-        if (root.isConnected) draw(focusSel);
-      });
-    }
-    root.innerHTML = String(page(D, s));
+    root.innerHTML = String(page(D, s, missing(nuevo)));
     wire(root, D, s, set);
     if (focusSel) $(focusSel, root)?.focus({ preventScroll: true });
     if (s.area && $('#hz-list', root)) { fillDetail(root, D, s); fillContext(root, D, s); fillPrevArea(root, D, s); }
@@ -516,6 +547,7 @@ async function mount(root, D, here) {
       const vista = v.dataset.vista;
       if (vista === s.vista) return;
       session.choose(vista);
+      P.elegida(vista);
       // Lo elegido pasa a la vista que también lo muestra (un río, de cuencas a ríos y lugares); si no, se suelta.
       set({ vista, celda: '', foco: vista === 'cuencas' || vista === 'puntos' ? s.foco : '', cuenca: vista === 'cuencas' ? s.cuenca : '' }, `[data-vista="${vista}"]`);
       return;
@@ -543,6 +575,11 @@ async function mount(root, D, here) {
     set({ area, nivel, ...(area ? { cuenca: '', foco: '' } : {}) }, '#hz-side');
     if (area) toMap();
   });
+  root.addEventListener('click', (e) => {
+    // Elegir otra vez la vista cuyos datos no llegaron también los pide.
+    const b = e.target.closest(`#reintentar, [data-vista="${s.vista}"]`) && $('#reintentar', root);
+    if (b) P.reintenta(s.vista, b);
+  });
   draw();
 }
 
@@ -555,39 +592,45 @@ function currentFilter(D, s) {
 const viewButton = (s, [k, t]) => html`<button type="button" data-vista="${k}" aria-pressed="${String(k === s.vista)}" title="${DT.VIEW_HINT[k]}">${t}</button>`;
 
 /** Lo que historico-detalle.js necesita de esta vista. */
-const HELPERS = { timeline, areaName, shortName, dl, when, scaleFor, statsFor, viewBoxFor, selRing, areaShape };
+const HELPERS = { timeline, areaName, shortName, dl, when, scaleFor, hasFilters, statsFor, viewBoxFor, selRing, areaShape };
 
-function detailView(D, s, recs, years) {
-  if (!DETAIL_DATA) return null;
+/** ``aviso``: sus datos no llegaron. «Daños y pobreza» se dibuja igual, sin las manzanas. */
+function detailView(D, s, recs, years, aviso) {
+  if (lacks(s.vista) && !(aviso && s.vista === 'riesgo')) return null;
   const ctx = { D, s, recs, years, H: HELPERS, ...DETAIL_DATA };
   return s.vista === 'cuencas' ? DT.basinView(ctx) : s.vista === 'puntos' ? DT.pointsView(ctx) : DT.riskView(ctx);
 }
 
-/** El mapa y la ficha de una vista de detalle; sin datos todavía, el aviso de carga. */
-function detailBox(D, s, V, recs, years) {
+/** Una vista de detalle sin datos: en camino, o el aviso de que no llegaron. */
+const emptyBox = (aviso) => html`<div class="hz-mapbox">${aviso || html`<div class="skeleton" aria-hidden="true"></div><p class="muted">Cargando los datos de esta vista…</p>`}</div>
+    <aside class="hz-side" id="hz-side" aria-live="polite"></aside>`;
+
+/** El mapa y la ficha de una vista de detalle. */
+function detailBox(D, s, V, recs, years, aviso) {
+  if (!V) return emptyBox(aviso);
   const zoomed = s.area || s.cuenca || s.foco;
   const hint = { cuencas: 'Toque una cuenca o un río para ver su ficha.', puntos: 'Toque un hexágono para acercarse a su departamento, un punto para ver su distrito o un río para ver sus registros.', riesgo: 'Toque un distrito para ver su ficha y acercar el mapa a su departamento.' }[s.vista];
-  const side = !V ? '' : V.side || (s.area ? html`${V.extra}${profileShell(D, s, recs, years)}` : '');
+  const side = V.side || (s.area ? html`${V.extra}${profileShell(D, s, recs, years)}` : '');
   return html`<div class="hz-mapbox">
-      ${V ? raw(V.svg) : html`<div class="skeleton" aria-hidden="true"></div><p class="muted">Cargando el detalle: cuencas, puntos y ríos de los registros…</p>`}
+      ${aviso}${raw(V.svg)}
       <div class="hz-tip" role="tooltip" hidden></div>
-      ${V && zoomed ? html`<button type="button" class="btn ghost hz-zoomout" data-zoom-out>${raw(ICON.globe)}<span>Ver todo el Perú</span></button>` : ''}
-      ${V ? V.legend : ''}
+      ${zoomed ? html`<button type="button" class="btn ghost hz-zoomout" data-zoom-out>${raw(ICON.globe)}<span>Ver todo el Perú</span></button>` : ''}
+      ${V.legend}
       <p class="muted small">${hint} Los filtros de arriba (evento, peligro y temporadas) también valen aquí.</p>
     </div>
     <aside class="hz-side" id="hz-side" aria-live="polite">${side}</aside>`;
 }
 
-function page(D, s) {
+function page(D, s, aviso) {
   const f = currentFilter(D, s);
   const recs = M.filter(D.recs, f);
   const years = M.coverageYears(D.sum.cobertura.homogenea, f.from, f.to);
   const det = s.vista !== 'resumen';
-  const V = det ? detailView(D, s, recs, years) : null;
+  const V = det ? detailView(D, s, recs, years, aviso) : null;
   const stats = statsFor(D, s, recs, years);
   const vals = [...stats.values()].map((st) => metricValue(st, s.metrica)).filter((v) => v !== null);
-  const scale = scaleFor(s.metrica, vals, s.nivel);
-  const evOpts = eventOptions(D);
+  const scale = scaleFor(s.metrica, vals, s.nivel, hasFilters(s));
+  const evOpts = shownEvents(D, s.evento);
   const yMin = D.sum.cobertura.anios[0], yMax = D.sum.cobertura.anios[1];
   const label = `Mapa por ${s.nivel}: ${METRICS.find(([k]) => k === s.metrica)[1]}`;
   const nat = M.summarize(recs, years, D.nino, D.great, D.hom);
@@ -613,14 +656,14 @@ function page(D, s) {
         ${hasFilters(s) || s.area ? html`<button type="button" class="btn ghost hz-clear" data-clear>Quitar filtros</button>` : ''}
       </form>
       <div class="hz-grid">
-        ${det ? detailBox(D, s, V, recs, years) : html`<div class="hz-mapbox">
+        ${det ? detailBox(D, s, V, recs, years, aviso) : html`<div class="hz-mapbox">
           ${raw(mapSvg(D, s, stats, scale, { label }))}
           <div class="hz-tip" role="tooltip" hidden></div>
           ${s.area && s.nivel !== 'departamento' ? html`<button type="button" class="btn ghost hz-zoomout" data-area="">${raw(ICON.globe)}<span>Ver todo el Perú</span></button>` : ''}
           ${legendHtml(scale, s.metrica)}
           <div class="hz-layers" role="group" aria-label="Capas del mapa"><button type="button" class="kind-chip" data-layer="cuencas" aria-pressed="${String(s.cuencas === '1')}"><span class="hz-sw-basin" aria-hidden="true"></span>Cuencas (ANA)</button>
             <span class="muted small" id="hz-pts-note">${s.area ? 'Cargando los puntos de los registros…' : 'Elija un área para ver sus registros como puntos: el punto de campo de la fuente, el centro poblado o el río que nombran.'}</span></div>
-          <p class="muted small">${s.nivel === 'departamento' ? 'Toque un departamento para ver su ficha.' : 'Toque un área para ver su ficha y acercar el mapa a su departamento. También puede buscarla arriba o elegirla en la tabla.'} Los registros a escala de departamento no se pintan en provincias ni distritos. Desde y hasta son temporadas de julio a junio (1997 = 1997-98).${s.evento ? ' Con un filtro de evento, «años con daños» cuenta solo los años con registros de ese evento y la razón de El Niño no aplica.' : ''}</p>
+          <p class="muted small">${s.nivel === 'departamento' ? 'Toque un departamento para ver su ficha.' : 'Toque un área para ver su ficha y acercar el mapa a su departamento. También puede buscarla arriba o elegirla en la tabla.'} Los registros a escala de departamento no se pintan en provincias ni distritos. Desde y hasta son temporadas de julio a junio (1997 = 1997-98).${mapFilterNote(s)}</p>
         </div>
         <aside class="hz-side" id="hz-side" aria-live="polite">${s.area ? profileShell(D, s, recs, years) : nationalCard(D, nat, recs, years, s)}</aside>`}
       </div>
@@ -1308,8 +1351,10 @@ function fillTable(root, D, s) {
     }
     const deps = visibleDeps();
     const lacking = deps.filter((d) => !FICHAS.has(d));
+    const reopen = keepFolds(body); // las descripciones largas que abrió
     body.innerHTML = String(html`${TB.tableHtml(rows(), TBL, { caption, placeName, label: dl, sourceName: (o) => SOURCE_LINK[o] || o, fichas: FICHAS, C, wantDetail: wantDetail() })}
       ${!wantDetail() && lacking.length ? html`<p class="small hz-tbl-load"><button type="button" class="btn ghost" data-tbl-detail>Cargar descripción, ubicación, duración y fuente</button> <span class="muted">Las filas visibles son de ${lacking.length} departamentos: se piden sus fichas (de 50 a 800 KB cada una).</span></p>` : ''}`);
+    reopen();
     if (typeof focusSel === 'number') {
       const row = $$('tbody tr', body)[focusSel];
       if (row) { row.tabIndex = -1; row.focus({ preventScroll: false }); }
