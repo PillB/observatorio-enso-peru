@@ -72,6 +72,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (contrastado): En este brote las muertes por dengue pasaron de 6 por semana desde la semana del 11 de octubre y llegaron a 93. El ámbar salió dos semanas antes, el 27 de setiembre. El rojo salió el 1 de noviembre, cuando ya morían 19 personas por semana. Los datos se completan con unas dos semanas de atraso, así que en la práctica cada color se ve más tarde. Es un solo brote, así que orienta y no prueba. ¿Actuamos desde el ámbar, o adelantamos el rojo? Abajo hay un corte más temprano para comparar.
 - **Límites que ya declara:** De 2018 a 2025, del Observatorio de Clima y Salud del CDC; 2026, de la sala diaria. Las dos últimas semanas todavía suben. En departamentos, los conteos de 1 a 4 casos no se publican.
 - **Corte alterno en la página:** {"titulo": "Para comparar: un rojo más temprano", "texto": "Agrega una regla al rojo: 15 casos por 100 mil en dos semanas y, además, 25 % más que en las dos anteriores. Las reglas de ahora se quedan.", "regla": [{"mira": "tasa", "desde": 15}, {"mira": "crece-2", "desde": 25}], "cab": ["Primera semana en rojo, Perú", "Corte de ahora", "Más temprano"], "filas": [["2023", "30 abr", "19 mar"], ["2024", "18 feb", "28 ene"], ["2026", "1 nov", "27 set"], ["Muertes esa semana de 2026", "19", "5"], ["Semanas en rojo desde 2018", "15", "29"], ["Departamentos en rojo hoy", "12", "13"]], "pie": "Con los dos cortes, los años sin brote nacional no tienen ninguna semana en rojo en el país. En los departamentos sí hay más avisos: por ejemplo, 88 semanas en rojo contra 43 en 2020, sumando todos. Lo elegimos mirando esos mismos brotes, así que falta probarlo en uno nuevo."}
+- **Cortes por periodo (propuesta):** El ritmo es el de los cortes de dos semanas que ya se propusieron, partido entre dos: el total cambia con las semanas, el color no. El crecimiento que se pide en cada periodo es el que en la historia del país pasa más o menos tan pocas veces como el corte de dos semanas.
+  - Desde el 1 de noviembre (del 1 nov al 12 dic). Rojo: 75 por 100 mil a la semana o 25 por 100 mil a la semana y sube 100 % frente a las mismas fechas del año pasado. Ámbar: 25 por 100 mil a la semana o 5 por 100 mil a la semana y sube 100 % frente a las mismas fechas del año pasado. Sale rojo: 44,1 por 100 mil a la semana; +4 722 % frente al año pasado.
+  - Último mes (del 15 nov al 12 dic). Rojo: 75 por 100 mil a la semana o 25 por 100 mil a la semana y sube 45 % frente a las 4 semanas anteriores o 5 por 100 mil a la semana y sube 250 % frente a las 4 semanas anteriores. Ámbar: 25 por 100 mil a la semana o 5 por 100 mil a la semana y sube 45 % frente a las 4 semanas anteriores o sube 250 % frente a las 4 semanas anteriores. Sale rojo: 50,8 por 100 mil a la semana; +97,8 % frente al anterior.
+  - Última semana (del 6 dic al 12 dic). Rojo: 75 por 100 mil a la semana o 25 por 100 mil a la semana y sube 15 % frente a la semana anterior o 5 por 100 mil a la semana y sube 70 % frente a la semana anterior. Ámbar: 25 por 100 mil a la semana o 5 por 100 mil a la semana y sube 15 % frente a la semana anterior o sube 70 % frente a la semana anterior. Sale ámbar: 62,3 por 100 mil a la semana; +11,4 % frente al anterior.
 
 ### Hospitalizados por dengue, por semana · `dengue-hospital-se`
 
@@ -89,6 +93,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Misma idea que los casos. No encontramos un corte publicado de hospitalizados por habitante.
 - **Contraste con daños pasados** (contrastado): En este brote las muertes por dengue pasaron de 6 por semana desde la semana del 11 de octubre y llegaron a 93. El ámbar salió dos semanas antes, el 27 de setiembre. El rojo salió el 22 de noviembre, con 32 muertes por semana: tarde. Los datos se completan con unas dos semanas de atraso, así que en la práctica cada color se ve más tarde. Es un solo brote, así que orienta y no prueba. ¿Bajamos el rojo? Tuvo 4 semanas en ámbar antes, sin que subieran las muertes.
 - **Límites que ya declara:** El CDC solo muestra el año en curso. Las dos últimas semanas todavía suben.
+- **Cortes por periodo (propuesta):** El ritmo es el de los cortes de dos semanas que ya se propusieron, partido entre dos: el total cambia con las semanas, el color no. El crecimiento que se pide en cada periodo es el que en la historia del país pasa más o menos tan pocas veces como el corte de dos semanas. Desde noviembre solo mira el ritmo: su fuente no trae el año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 12 dic). Rojo: 5 por 100 mil a la semana. Ámbar: 1,5 por 100 mil a la semana. Sale ámbar: 3,9 por 100 mil a la semana.
+  - Último mes (del 15 nov al 12 dic). Rojo: 5 por 100 mil a la semana o 1,5 por 100 mil a la semana y sube 80 % frente a las 4 semanas anteriores. Ámbar: 1,5 por 100 mil a la semana o 0,5 por 100 mil a la semana y sube 55 % frente a las 4 semanas anteriores. Sale rojo: 4,6 por 100 mil a la semana; +119,1 % frente al anterior.
+  - Última semana (del 6 dic al 12 dic). Rojo: 5 por 100 mil a la semana o 1,5 por 100 mil a la semana y sube 30 % frente a la semana anterior. Ámbar: 1,5 por 100 mil a la semana o 0,5 por 100 mil a la semana y sube 15 % frente a la semana anterior. Sale rojo: 6,1 por 100 mil a la semana; +18,1 % frente al anterior.
 
 ### Muertes por dengue, por semana · `dengue-muertes-se`
 
@@ -106,6 +114,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): 0,2 por 100 mil en dos semanas es una muerte por semana por cada millón de habitantes. No hay un corte publicado por habitante.
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo. Salió rojo el 25 de octubre, con 13 muertes por semana. Cuando sale rojo, el daño ya ocurrió: para avisar antes hay que mirar los casos.
 - **Límites que ya declara:** El CDC solo muestra el año en curso. Las dos últimas semanas todavía suben.
+- **Cortes por periodo (propuesta):** Los cortes de dos semanas de la página de los expertos, partidos entre dos. Incluye muertes que todavía se investigan. Son pocas: en una semana no se mira cuánto crecen. Juicio nuestro.
+  - Desde el 1 de noviembre (del 1 nov al 12 dic). Rojo: 1 por millón a la semana. Ámbar: 0,25 por millón a la semana. Sale ámbar: 0,99 por millón a la semana.
+  - Último mes (del 15 nov al 12 dic). Rojo: 1 por millón a la semana o 0,25 por millón a la semana y sube 100 % frente a las 4 semanas anteriores. Ámbar: 0,25 por millón a la semana. Sale rojo: 1,2 por millón a la semana; +160,3 % frente al anterior.
+  - Última semana (del 6 dic al 12 dic). Rojo: 1 por millón a la semana. Ámbar: 0,25 por millón a la semana. Sale rojo: 1,9 por millón a la semana.
 
 ### Muertes por cada 100 casos de dengue · `dengue-letalidad`
 
@@ -205,6 +217,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Citas del corte:** Estudio mundial de leptospirosis, https://pmc.ncbi.nlm.nih.gov/articles/PMC4574773
 - **Contraste con daños pasados** (sin): Las muertes van de 0 a 8 por semana y no siguen una subida clara, así que no permiten probar el corte. El CDC solo muestra 2026.
 - **Límites que ya declara:** El CDC solo muestra el año en curso. Las dos últimas semanas todavía suben.
+- **Cortes por periodo (propuesta):** El ritmo es el de los cortes de dos semanas que ya se propusieron, partido entre dos: el total cambia con las semanas, el color no. El crecimiento que se pide en cada periodo es el que en la historia del país pasa más o menos tan pocas veces como el corte de dos semanas. Desde noviembre solo mira el ritmo: su fuente no trae el año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 12 dic). Rojo: 2,5 por 100 mil a la semana. Ámbar: 0,5 por 100 mil a la semana. Sale rojo: 3,7 por 100 mil a la semana.
+  - Último mes (del 15 nov al 12 dic). Rojo: 2,5 por 100 mil a la semana o 0,5 por 100 mil a la semana y sube 85 % frente a las 4 semanas anteriores. Ámbar: 0,5 por 100 mil a la semana. Sale rojo: 3,9 por 100 mil a la semana; +43,4 % frente al anterior.
+  - Última semana (del 6 dic al 12 dic). Rojo: 2,5 por 100 mil a la semana o 0,5 por 100 mil a la semana y sube 30 % frente a la semana anterior. Ámbar: 0,5 por 100 mil a la semana. Sale rojo: 4,2 por 100 mil a la semana; +14,7 % frente al anterior.
 
 ### Hospitalizados por leptospirosis, por semana · `leptospirosis-hospital-se`
 
@@ -222,6 +238,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Salen de lo visto en 2026.
 - **Contraste con daños pasados** (sin): Las muertes van de 0 a 8 por semana y no siguen una subida clara, así que no permiten probar el corte. El CDC solo muestra 2026.
 - **Límites que ya declara:** El CDC solo muestra el año en curso. Las dos últimas semanas todavía suben.
+- **Cortes por periodo (propuesta):** El ritmo es el de los cortes de dos semanas que ya se propusieron, partido entre dos: el total cambia con las semanas, el color no. El crecimiento que se pide en cada periodo es el que en la historia del país pasa más o menos tan pocas veces como el corte de dos semanas. Desde noviembre solo mira el ritmo: su fuente no trae el año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 12 dic). Rojo: 0,5 por 100 mil a la semana. Ámbar: 0,15 por 100 mil a la semana. Sale ámbar: 0,4 por 100 mil a la semana.
+  - Último mes (del 15 nov al 12 dic). Rojo: 0,5 por 100 mil a la semana o 0,15 por 100 mil a la semana y sube 75 % frente a las 4 semanas anteriores. Ámbar: 0,15 por 100 mil a la semana. Sale ámbar: 0,4 por 100 mil a la semana; +73,9 % frente al anterior.
+  - Última semana (del 6 dic al 12 dic). Rojo: 0,5 por 100 mil a la semana o 0,15 por 100 mil a la semana y sube 45 % frente a la semana anterior. Ámbar: 0,15 por 100 mil a la semana. Sale rojo: 0,6 por 100 mil a la semana; +33,1 % frente al anterior.
 
 ### Muertes por leptospirosis, por semana · `leptospirosis-muertes-se`
 
@@ -303,6 +323,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Sube y baja con la estación, por eso se compara con las mismas semanas del año pasado. El corte es juicio nuestro.
 - **Contraste con daños pasados** (sin): Tenemos los casos desde 2021, pero no las muertes ni las hospitalizaciones de cada semana. El corte mira qué tan raro es el cambio, no qué daño causó. ¿El MINSA puede dar las muertes por semana?
 - **Límites que ya declara:** Las dos últimas semanas todavía pueden subir, y no entran en los cambios. Es la misma regla del Tablero.
+- **Cortes por periodo (propuesta):** Contra las mismas fechas del año pasado, los mismos 15 y 30 % en los tres periodos. El crecimiento que se pide en cada periodo es el que en la historia del país pasa más o menos tan pocas veces como el corte de dos semanas.
+  - Desde el 1 de noviembre (del 1 nov al 5 dic). Rojo: sube 30 % frente a las mismas fechas del año pasado. Ámbar: sube 15 % frente a las mismas fechas del año pasado. Sale ámbar: +19,9 % frente al año pasado.
+  - Último mes (del 8 nov al 5 dic). Rojo: sube 30 % frente a las mismas fechas del año pasado o sube 30 % frente a las 4 semanas anteriores. Ámbar: sube 15 % frente a las mismas fechas del año pasado o sube 15 % frente a las 4 semanas anteriores. Sale ámbar: +4,6 % frente al anterior; +21,5 % frente al año pasado.
+  - Última semana (del 29 nov al 5 dic). Rojo: sube 30 % frente a las mismas fechas del año pasado o sube 20 % frente a la semana anterior. Ámbar: sube 15 % frente a las mismas fechas del año pasado o sube 10 % frente a la semana anterior. Sale ámbar: −5 % frente al anterior; +22,3 % frente al año pasado.
 
 ### Neumonías por semana, toda la población · `neumonias-se`
 
@@ -320,6 +344,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Sube y baja con la estación, por eso se compara con las mismas semanas del año pasado. El corte es juicio nuestro.
 - **Contraste con daños pasados** (sin): Tenemos los casos desde 2021, pero no las muertes ni las hospitalizaciones de cada semana. El corte mira qué tan raro es el cambio, no qué daño causó. ¿El MINSA puede dar las muertes por semana?
 - **Límites que ya declara:** Las dos últimas semanas todavía pueden subir, y no entran en los cambios. Es la misma regla del Tablero.
+- **Cortes por periodo (propuesta):** Contra las mismas fechas del año pasado, los mismos 15 y 30 % en los tres periodos. El crecimiento que se pide en cada periodo es el que en la historia del país pasa más o menos tan pocas veces como el corte de dos semanas.
+  - Desde el 1 de noviembre (del 1 nov al 5 dic). Rojo: sube 30 % frente a las mismas fechas del año pasado. Ámbar: sube 15 % frente a las mismas fechas del año pasado. Sale verde: −8,3 % frente al año pasado.
+  - Último mes (del 8 nov al 5 dic). Rojo: sube 30 % frente a las mismas fechas del año pasado o sube 30 % frente a las 4 semanas anteriores. Ámbar: sube 15 % frente a las mismas fechas del año pasado o sube 15 % frente a las 4 semanas anteriores. Sale verde: +10,1 % frente al anterior; −6,4 % frente al año pasado.
+  - Última semana (del 29 nov al 5 dic). Rojo: sube 30 % frente a las mismas fechas del año pasado o sube 20 % frente a la semana anterior. Ámbar: sube 15 % frente a las mismas fechas del año pasado o sube 10 % frente a la semana anterior. Sale verde: +3,1 % frente al anterior; −0,9 % frente al año pasado.
 
 ### Neumonías en personas de 60 años o más · `neumonias-60-se`
 
@@ -354,6 +382,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Sube y baja con la estación, por eso se compara con las mismas semanas del año pasado. El corte es juicio nuestro.
 - **Contraste con daños pasados** (sin): Tenemos los casos desde 2021, pero no las muertes ni las hospitalizaciones de cada semana. El corte mira qué tan raro es el cambio, no qué daño causó. ¿El MINSA puede dar las muertes por semana?
 - **Límites que ya declara:** El CDC no publica todas las edades. Las dos últimas semanas todavía pueden subir, y no entran en los cambios. Es la misma regla del Tablero.
+- **Cortes por periodo (propuesta):** Contra las mismas fechas del año pasado, los mismos 15 y 30 % en los tres periodos. El crecimiento que se pide en cada periodo es el que en la historia del país pasa más o menos tan pocas veces como el corte de dos semanas.
+  - Desde el 1 de noviembre (del 1 nov al 5 dic). Rojo: sube 30 % frente a las mismas fechas del año pasado. Ámbar: sube 15 % frente a las mismas fechas del año pasado. Sale verde: −5,9 % frente al año pasado.
+  - Último mes (del 8 nov al 5 dic). Rojo: sube 30 % frente a las mismas fechas del año pasado o sube 30 % frente a las 4 semanas anteriores. Ámbar: sube 15 % frente a las mismas fechas del año pasado o sube 15 % frente a las 4 semanas anteriores. Sale verde: +10,2 % frente al anterior; −4,6 % frente al año pasado.
+  - Última semana (del 29 nov al 5 dic). Rojo: sube 30 % frente a las mismas fechas del año pasado o sube 20 % frente a la semana anterior. Ámbar: sube 15 % frente a las mismas fechas del año pasado o sube 10 % frente a la semana anterior. Sale verde: −5,9 % frente al anterior; −2,9 % frente al año pasado.
 
 
 ## Inundación pluvial (4)
@@ -406,6 +438,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (parcial): En 8 de 19 estaciones el río se desbordó con menos agua que su rojo oficial (arriba están una por una). El número de estaciones que hace un rojo nacional no se puede probar: el SENAMHI no guarda los días anteriores. Arriba está el umbral que proponemos para cada estación. ¿Cuáles aceptan? Pueden anotarlo en «Por qué» y guardar.
 - **Límites que ya declara:** El SENAMHI publica solo el último valor.
 - **Banda «rango habitual»:** no tiene, porque no hay historia.
+- **Cortes por periodo (propuesta):** Promedio de estaciones sobre su umbral. Los mismos 5 y 20, sin historia que los respalde.
+  - Desde el 1 de noviembre (Falta historia. Sin color). Rojo: sin regla. Ámbar: sin regla. Sale sin color.
+  - Último mes (Falta historia. Sin color). Rojo: sin regla. Ámbar: sin regla. Sale sin color.
+  - Última semana (Falta historia en esta página). Rojo: promedio desde 20. Ámbar: promedio desde 5. Sale sin color.
 
 ### Fallecidos por lluvias e inundaciones · `fallecidos-lluvias`
 
@@ -443,6 +479,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no qué causó: pueblos aislados, o comida y medicinas que no llegaron. Solo hay nueve días de historia. ¿Alguien registra los pueblos aislados por cada cierre?
 - **Límites que ya declara:** Según el reporte de la noche de cada día. Solo desde el 20 de diciembre: el MTC retira los reportes viejos. Cuenta los registros del MTC: varios pueden caer en un mismo cierre, y no son huaicos.
 - **Banda «rango habitual»:** no se dibuja; el texto usa 8 días.
+- **Cortes por periodo (propuesta):** Promedio de tramos cerrados a la vez. Los mismos 3 y 10, sin historia que los respalde.
+  - Desde el 1 de noviembre (Hay datos desde el 20 de diciembre, no desde noviembre. Sin color). Rojo: sin regla. Ámbar: sin regla. Sale sin color.
+  - Último mes (Hay datos desde el 20 de diciembre: no alcanza para un mes. Sin color). Rojo: sin regla. Ámbar: sin regla. Sale sin color.
+  - Última semana (del 22 dic al 28 dic). Rojo: promedio desde 10. Ámbar: promedio desde 3. Sale ámbar: promedio 6,7.
 
 ### Departamentos con una vía nacional cerrada · `vias-departamentos-cerradas`
 
@@ -530,6 +570,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): 57 y 79 se pasaron 1 de cada 4 días y 3 de cada 100 días de los últimos 15 meses. Valen para los cortes de todo el día, que es lo que cuenta esta página. El Tablero cuenta los que están abiertos a la vez, y ahí el máximo fue 51: con esa cuenta, la misma frecuencia da 32 y 43. ¿Con cuál se quedan?
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
 - **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre. Cuenta el día entero; el Tablero cuenta los que están en curso en el momento.
+- **Cortes por periodo (propuesta):** Promedio de los cortes abiertos a la vez. El ámbar se pasó 1 de cada 4 veces y el rojo, 3 de cada 100, en los últimos 15 meses. En periodos largos el promedio se mueve menos, por eso el corte baja un poco. Ojo: el gráfico de arriba cuenta los cortes de todo el día, que son más.
+  - Desde el 1 de noviembre (del 1 nov al 27 dic). Rojo: promedio desde 32 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 28 o sube 20 % frente a las mismas fechas del año pasado. Sale rojo: promedio 32,4; +19,4 % frente al año pasado.
+  - Último mes (del 30 nov al 27 dic). Rojo: promedio desde 34 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 29 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 30,8; +27,7 % frente al año pasado.
+  - Última semana (del 21 dic al 27 dic). Rojo: promedio desde 37 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 30 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 27,9; +22,6 % frente al año pasado.
 
 ### Cortes de agua imprevistos del día · `agua-imprevistos`
 
@@ -546,6 +590,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): 42 y 55 se pasaron 1 de cada 4 días y 3 de cada 100 días de los últimos 15 meses. Valen para los cortes de todo el día, que es lo que cuenta esta página. El Tablero cuenta los que están abiertos a la vez, y ahí el máximo fue 40: con esa cuenta, la misma frecuencia da 22 y 30. ¿Con cuál se quedan?
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
 - **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre. Cuenta el día entero; el Tablero cuenta los que están en curso en el momento.
+- **Cortes por periodo (propuesta):** Promedio de los cortes abiertos a la vez. El ámbar se pasó 1 de cada 4 veces y el rojo, 3 de cada 100, en los últimos 15 meses. En periodos largos el promedio se mueve menos, por eso el corte baja un poco. Ojo: el gráfico de arriba cuenta los cortes de todo el día, que son más.
+  - Desde el 1 de noviembre (del 1 nov al 27 dic). Rojo: promedio desde 23 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 19 o sube 20 % frente a las mismas fechas del año pasado. Sale rojo: promedio 23,1; +27,3 % frente al año pasado.
+  - Último mes (del 30 nov al 27 dic). Rojo: promedio desde 24 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 20 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 22,3; +25,6 % frente al año pasado.
+  - Última semana (del 21 dic al 27 dic). Rojo: promedio desde 25 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 21 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 23; +30,9 % frente al año pasado.
 
 ### Fallas de desagüe del día · `desague-cortes`
 
@@ -741,6 +789,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Bajó de −13 % 1 de cada 10 días en el último año, y muy pocos días de −25 %. Es el mercado de Lima: no dice si falta comida en Piura.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Ya es una comparación. Queda sin dato cuando el boletín dice «similar» y no da el porcentaje.
+- **Cortes por periodo (propuesta):** Promedio de los días del periodo. En una semana, bajó de −8 % cerca de 1 de cada 10 veces y de −12 %, 3 de cada 100.
+  - Desde el 1 de noviembre (Igual que el mes: sin color). Rojo: sin regla. Ámbar: sin regla. Sale sin color.
+  - Último mes (Cada día se compara con las 4 semanas de antes: promediar un mes de esas comparaciones no dice nada claro. Sin color). Rojo: sin regla. Ámbar: sin regla. Sale sin color.
+  - Última semana (del 22 dic al 28 dic). Rojo: promedio hasta −12 %. Ámbar: promedio hasta −8 %. Sale verde: promedio 5,3.
 
 ### Alimentos que entran al mercado mayorista de Lima · `mercado-total`
 
@@ -789,6 +841,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Rojo es subir la mitad o más en 4 semanas y estar también 50 % por encima del año pasado. Se piden las dos cosas porque estos precios saltan mucho de una semana a otra y también con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Son dos años de historia.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
+- **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
+  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,5; +249 % frente al año pasado.
+  - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale rojo: promedio 3,3; +79,6 % frente al anterior; +370,8 % frente al año pasado.
+  - Última semana (del 20 dic al 26 dic). Rojo: sube 20 % frente a la semana anterior y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 10 % frente a la semana anterior y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale rojo: promedio 4,1; +54,5 % frente al anterior; +487,1 % frente al año pasado.
 
 ### Precio de cebolla roja al por mayor en Lima · `precio-cebolla`
 
@@ -805,6 +861,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Rojo es subir la mitad o más en 4 semanas y estar también 50 % por encima del año pasado. Se piden las dos cosas porque estos precios saltan mucho de una semana a otra y también con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Son dos años de historia.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
+- **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
+  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,8; +116 % frente al año pasado.
+  - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 3,1; +33,1 % frente al anterior; +144,2 % frente al año pasado.
+  - Última semana (del 20 dic al 26 dic). Rojo: sube 20 % frente a la semana anterior y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 10 % frente a la semana anterior y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 3,1; −9,1 % frente al anterior; +138,5 % frente al año pasado.
 
 ### Precio de limón al por mayor en Lima · `precio-limon`
 
@@ -821,6 +881,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Rojo es subir la mitad o más en 4 semanas y estar también 50 % por encima del año pasado. Se piden las dos cosas porque estos precios saltan mucho de una semana a otra y también con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Son dos años de historia.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
+- **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
+  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 1,3; −18 % frente al año pasado.
+  - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale verde: promedio 1,4; +18,2 % frente al anterior; +3,8 % frente al año pasado.
+  - Última semana (del 20 dic al 26 dic). Rojo: sube 20 % frente a la semana anterior y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 10 % frente a la semana anterior y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale verde: promedio 1,5; +1,4 % frente al anterior; +19,7 % frente al año pasado.
 
 ### Precio de tomate al por mayor en Lima · `precio-tomate`
 
@@ -837,6 +901,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Rojo es subir la mitad o más en 4 semanas y estar también 50 % por encima del año pasado. Se piden las dos cosas porque estos precios saltan mucho de una semana a otra y también con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Son dos años de historia.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
+- **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
+  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 3,3; +47,3 % frente al año pasado.
+  - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale verde: promedio 3,4; +6,8 % frente al anterior; +72,5 % frente al año pasado.
+  - Última semana (del 20 dic al 26 dic). Rojo: sube 20 % frente a la semana anterior y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 10 % frente a la semana anterior y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 3,7; +10,4 % frente al anterior; +52,2 % frente al año pasado.
 
 ### Precio de zanahoria al por mayor en Lima · `precio-zanahoria`
 
@@ -853,6 +921,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Rojo es subir la mitad o más en 4 semanas y estar también 50 % por encima del año pasado. Se piden las dos cosas porque estos precios saltan mucho de una semana a otra y también con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Son dos años de historia.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
+- **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
+  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,8; +113,6 % frente al año pasado.
+  - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale verde: promedio 2,4; −26,3 % frente al anterior; +95,1 % frente al año pasado.
+  - Última semana (del 20 dic al 26 dic). Rojo: sube 20 % frente a la semana anterior y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 10 % frente a la semana anterior y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,1; +20,2 % frente al anterior; +77,8 % frente al año pasado.
 
 ### Precio de pollo vivo al por mayor en Lima · `precio-pollo`
 
@@ -869,6 +941,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): El pollo varía menos que las verduras, así que los cortes son la mitad. Se pide que suba en 4 semanas y que esté también por encima del año pasado. Son dos años de historia.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
+- **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
+  - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las mismas fechas del año pasado. Sale verde: promedio 6,6; +5,2 % frente al año pasado.
+  - Último mes (del 29 nov al 26 dic). Rojo: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado. Ámbar: sube 15 % frente a las 4 semanas anteriores y sube 15 % frente a las mismas fechas del año pasado o sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 7,2; +19,5 % frente al anterior; +3 % frente al año pasado.
+  - Última semana (del 20 dic al 26 dic). Rojo: sube 12 % frente a la semana anterior y sube 25 % frente a las mismas fechas del año pasado. Ámbar: sube 6 % frente a la semana anterior y sube 15 % frente a las mismas fechas del año pasado o sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 7,4; 0 % frente al anterior; 0 % frente al año pasado.
 
 
 ## Sistema sanitario (8)
@@ -889,6 +965,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Citas del corte:** Guía NICE, https://www.nice.org.uk/guidance/ng94/documents/draft-guideline-39
 - **Contraste con daños pasados** (sin): El corte viene de una guía británica. No tenemos cuántos pacientes se quedaron sin cama ni las muertes por hospital. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
+- **Cortes por periodo (propuesta):** Un porcentaje no se suma: es el promedio del periodo, con los mismos cortes de un día. La guía británica NICE pide planificar para no pasar de 90 %; 85 % es el límite seguro que se usaba antes.
+  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: promedio desde 90 %. Ámbar: promedio desde 85 %. Sale verde: promedio 74.
+  - Último mes (del 1 dic al 28 dic). Rojo: promedio desde 90 %. Ámbar: promedio desde 85 %. Sale verde: promedio 73.
+  - Última semana (del 22 dic al 28 dic). Rojo: promedio desde 90 %. Ámbar: promedio desde 85 %. Sale verde: promedio 70,2.
 
 ### Ocupación de cuidados intensivos (UCI) · `uci-ocupacion`
 
@@ -906,6 +986,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Citas del corte:** Guía NICE, https://www.nice.org.uk/guidance/ng94/documents/draft-guideline-39
 - **Contraste con daños pasados** (sin): El corte viene de una guía británica. No tenemos cuántos pacientes se quedaron sin cama ni las muertes por hospital. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
+- **Cortes por periodo (propuesta):** Un porcentaje no se suma: es el promedio del periodo, con los mismos cortes de un día. Usar 85 y 90 % para UCI es juicio nuestro.
+  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: promedio desde 90 %. Ámbar: promedio desde 85 %. Sale ámbar: promedio 85,2.
+  - Último mes (del 1 dic al 28 dic). Rojo: promedio desde 90 %. Ámbar: promedio desde 85 %. Sale verde: promedio 84,8.
+  - Última semana (del 22 dic al 28 dic). Rojo: promedio desde 90 %. Ámbar: promedio desde 85 %. Sale verde: promedio 84,8.
 
 ### Camas de hospital disponibles · `camas-disponibles`
 
@@ -922,6 +1006,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Compara con las mismas semanas del año pasado. De un día a otro engaña: en domingos y feriados declaran menos hospitales y parece que se acaban las camas. Para eso, miren la ocupación.
 - **Contraste con daños pasados** (sin): No tenemos cuántos pacientes se quedaron sin cama. El corte mira qué tan raro es, no qué daño causó. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
+- **Cortes por periodo (propuesta):** Una cama libre hoy y mañana es la misma: no se suma, se promedia. Contra las mismas fechas del año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: baja 15 % frente a las mismas fechas del año pasado. Ámbar: baja 5 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 4 002; −9,8 % frente al año pasado.
+  - Último mes (del 1 dic al 28 dic). Rojo: baja 15 % frente a las mismas fechas del año pasado. Ámbar: baja 5 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 4 124; −11,2 % frente al año pasado.
+  - Última semana (del 22 dic al 28 dic). Rojo: baja 15 % frente a las mismas fechas del año pasado. Ámbar: baja 5 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 4 452; −13,8 % frente al año pasado.
 
 ### Camas UCI disponibles · `uci-disponibles`
 
@@ -938,6 +1026,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Compara con las mismas semanas del año pasado.
 - **Contraste con daños pasados** (sin): No tenemos cuántos pacientes se quedaron sin cama. El corte mira qué tan raro es, no qué daño causó. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
+- **Cortes por periodo (propuesta):** Una cama libre hoy y mañana es la misma: no se suma, se promedia. Contra las mismas fechas del año pasado.
+  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: baja 20 % frente a las mismas fechas del año pasado. Ámbar: baja 10 % frente a las mismas fechas del año pasado. Sale verde: promedio 167,2; −8 % frente al año pasado.
+  - Último mes (del 1 dic al 28 dic). Rojo: baja 20 % frente a las mismas fechas del año pasado. Ámbar: baja 10 % frente a las mismas fechas del año pasado. Sale verde: promedio 171,9; −5,7 % frente al año pasado.
+  - Última semana (del 22 dic al 28 dic). Rojo: baja 20 % frente a las mismas fechas del año pasado. Ámbar: baja 10 % frente a las mismas fechas del año pasado. Sale verde: promedio 170,3; −6,4 % frente al año pasado.
 
 ### Camas con dengue por hospital que declara · `camas-dengue-por-hospital`
 
@@ -970,6 +1062,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): A lo largo de los meses sube también porque declaran más hospitales. Pero en dos semanas, a fines de diciembre de 2026, subió 47 %, y por hospital que declara, 37 %: esa alza no se explica solo por eso. Sugerimos mirar también las camas por hospital. Los 200, 450 y 800 son juicio nuestro.
 - **Contraste con daños pasados** (contrastado): En este brote las muertes por dengue pasaron de 6 por semana desde la semana del 11 de octubre y llegaron a 93. El ámbar salió el 28 de octubre y el rojo el 24 de noviembre, con 32 muertes por semana. Es un solo brote, así que orienta y no prueba. Avisa después que los casos y que las camas por hospital.
 - **Límites que ya declara:** Ahora declaran más hospitales que antes: para comparar, use camas-dengue-por-hospital. Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
+- **Cortes por periodo (propuesta):** Promedio de camas ocupadas por día: sumar los días contaría varias veces a la misma persona. 200, 450 y 800 son juicio nuestro. El crecimiento que se pide en cada periodo es el que en la historia del país pasa más o menos tan pocas veces como el corte de dos semanas.
+  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: promedio desde 800 y sube 100 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 450 o promedio desde 200 y sube 100 % frente a las mismas fechas del año pasado. Sale rojo: promedio 1 090; +2 683 % frente al año pasado.
+  - Último mes (del 1 dic al 28 dic). Rojo: promedio desde 800 y sube 30 % frente a las 4 semanas anteriores o promedio desde 200 y sube 200 % frente a las 4 semanas anteriores. Ámbar: promedio desde 450 o promedio desde 200 y sube 30 % frente a las 4 semanas anteriores. Sale rojo: promedio 1 522; +131,1 % frente al anterior.
+  - Última semana (del 22 dic al 28 dic). Rojo: promedio desde 800 y sube 15 % frente a la semana anterior o promedio desde 200 y sube 45 % frente a la semana anterior. Ámbar: promedio desde 450 o promedio desde 200 y sube 15 % frente a la semana anterior. Sale ámbar: promedio 1 906; +11,7 % frente al anterior.
 
 ### Ocupación de las camas de vigilancia por dengue (UVICLIN) · `uviclin-ocupacion`
 
@@ -986,6 +1082,10 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Más bajo que en hospitalización, por precaución. Es juicio nuestro: no tenemos una fuente que diga qué tan rápido se llenan estas camas.
 - **Contraste con daños pasados** (sin): No tenemos cuántos pacientes se quedaron sin cama. El corte mira qué tan raro es, no qué daño causó. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
+- **Cortes por periodo (propuesta):** Un porcentaje no se suma: es el promedio del periodo, con los mismos cortes de un día. 60 y 80 % son juicio nuestro.
+  - Desde el 1 de noviembre (del 1 nov al 28 dic). Rojo: promedio desde 80 %. Ámbar: promedio desde 60 %. Sale ámbar: promedio 60,3.
+  - Último mes (del 1 dic al 28 dic). Rojo: promedio desde 80 %. Ámbar: promedio desde 60 %. Sale ámbar: promedio 64,2.
+  - Última semana (del 22 dic al 28 dic). Rojo: promedio desde 80 %. Ámbar: promedio desde 60 %. Sale ámbar: promedio 69,3.
 
 ### Camas de vigilancia por dengue habilitadas (UVICLIN) · `uviclin-camas`
 
