@@ -236,6 +236,9 @@ button.tb-chip { cursor: help; }
 /* Cuatro números en un tema: la misma tarjeta de dos columnas que los demás. Las enfermedades llevan cinco cifras: ocupan un ancho fijo,
    para que sus textos empiecen en la misma línea. */
 .tb-nums-4 { row-gap: 0.35rem; }
+/* La cifra de la semana y, debajo, lo que suma; al lado, cuatro renglones: qué es, cuándo, cuánto corre y los fallecidos. */
+.tb-kpi-b .tb-num-l { grid-template-rows: auto 1fr; column-gap: 0.45rem; } .tb-kpi-b .tb-num > span:last-child { grid-row: 1 / 3; grid-column: 3; } .tb-main .tb-kpi-b .tb-num > .tb-suma-n { grid-column: 1 / 3; grid-row: 2; justify-self: end; padding-top: 0.15rem; font-size: var(--tb-s); white-space: nowrap; color: var(--fg-2); }
+.tb-nums:has(> .tb-kpi-b) { column-gap: 0.6rem; } .tb-kpi-b .tb-num > span:last-child, .tb-kpi-b .tb-muertes { text-wrap: wrap; }
 .tb-mas-corto .tb-mas-texto { display: none; } /* con dos o más, cuáles son; qué dicen, al abrir el tema */
 .tb-sala :is(.tb-num small, .tb-kpi-f .tb-certeza, .tb-anio, .tb-nums-4 > .tb-kpi:not(.tb-kpi-f):nth-child(n+3)) { display: none; }
 .tb-sala .tb-nums .tb-kpi-r .tb-num .tb-certeza { display: none; }

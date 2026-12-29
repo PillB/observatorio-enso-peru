@@ -135,19 +135,21 @@ function enVias({ lista }) {
 
 /** De qué familia salen los fallecidos de cada enfermedad. En las respiratorias, el CDC cuenta los de neumonía. */
 const MUERTES = { dengue: ['dengue-muertes', 'fallecidos'], leptospirosis: ['leptospirosis-muertes', 'fallecidos'], neumonias: ['neumonias-muertes', 'fallecidos'], respiratorias: ['neumonias-5-muertes', 'fallecidos', 'neumonía '], diarreas: ['diarreas-muertes', 'fallecidos'] };
+/** «en 2026». Sin fecha no se inventa el año: tampoco se cae la pantalla. */
+const delAnioDe = (i) => (i.datosHasta ? `en ${i.datosHasta.slice(0, 4)}` : 'este año');
 /** Los fallecidos de una enfermedad en lo que va del año, y cuántos siguen en estudio. No se suman con los de otra: cada una se confirma
  * a su manera. */
 function fallecidosDe(lista, id) {
   const [familia, dice, por = ''] = MUERTES[id], i = dePais(lista, familia), firmes = dePais(lista, `${familia}-confirmadas`);
   if (!i || i.valor === null) return { grande: 's/d', texto: dice, anio: '', resto: '', hora: null };
   const resto = firmes && firmes.valor !== null && firmes.datosHasta === i.datosHasta ? i.valor - firmes.valor : 0; // de cortes distintos, la resta no es nada
-  return { grande: fmtNumber(i.valor), texto: dice, anio: `${por && 'por '}${por}en ${i.datosHasta.slice(0, 4)}`, resto: resto > 0 ? `${fmtNumber(resto)} por confirmar` : /investigan/.test(i.nombre) ? 'incluye los que se investigan' : '', hora: i.datosHasta };
+  return { grande: fmtNumber(i.valor), texto: dice, anio: `${por && 'por '}${por}${delAnioDe(i)}`, resto: resto > 0 ? `${fmtNumber(resto)} por confirmar` : /investigan/.test(i.nombre) ? 'incluye los que se investigan' : '', hora: i.datosHasta };
 }
 /** Sin la semana, lo acumulado del año: dice menos, pero no es un hueco. */
 function delAnio(base, id, lista) {
   const i = dePais(lista, `${id}-casos`);
   if (!i || i.valor === null) return null;
-  const [grande, de] = enMillones(i.valor), va = { ...base, que: `${de}${CASOS[id]} en ${i.datosHasta.slice(0, 4)}`, lejos: `${de}${DE_LEJOS[id]} en ${i.datosHasta.slice(0, 4)}` };
+  const [grande, de] = enMillones(i.valor), va = { ...base, que: `${de}${CASOS[id]} ${delAnioDe(i)}`, lejos: `${de}${DE_LEJOS[id]} ${delAnioDe(i)}` };
   return { ...(vivo(i) ? dado(va, grande, '', i) : viejo(va, grande, i)), extra: 'acumulado' };
 }
 /** [cifra, lo que va delante de qué se cuenta]. Siete cifras no caben en la tarjeta: «1,4» y «millones de episodios». */
@@ -168,7 +170,7 @@ const cambioDeSemana = (lista, id, i) => (CASO_POR_CASO.includes(id) && todaviaS
 /** Los infectados de la última semana cerrada y los fallecidos del año. */
 const semanal = (id) => (_, filas) => {
   const lista = filas.filter((f) => ['salud', 'enfermedades'].includes(f.id)).flatMap((f) => f.lista);
-  const i = dePais(lista, `${id}-se`), base = { id, que: CASOS[id], certeza: 'ocurre', boletin: true, renglon: true, fallecidos: fallecidosDe(lista, id) };
+  const i = dePais(lista, `${id}-se`), base = { id, que: CASOS[id], certeza: 'ocurre', boletin: true, fallecidos: fallecidosDe(lista, id) };
   if (!i || i.valor === null) return delAnio(base, id, lista) || falta(base, i || lista.find((x) => x.fuente === `cdc-${id}`));
   // El boletín llega hasta una semana que todavía se completa, y los casos son de la anterior: sus días van en vez de la fecha del boletín.
   const semana = semanaDe(i.nombre), deSemana = Boolean(semana);
@@ -205,12 +207,15 @@ function enAlimentos({ lista }) {
 }
 
 /** Los fallecidos de los reportes del COEN, por peligro. Es un mínimo: suma los reportes leídos desde una fecha, y su nombre la trae. Sin
- * reporte no hay número: el dueño pidió no llenar la tarjeta con lo que falta. */
+ * reporte no hay número: el dueño pidió no llenar la tarjeta con lo que falta. Si el último quedó viejo, sigue a la vista con su fecha: nadie
+ * deja de haber muerto porque una fuente calle. */
 const enVictimas = (peligro) => (_, filas) => {
   const lista = filas.flatMap((f) => f.lista), i = dePais(lista, `fallecidos-${peligro}`), tambien = (que, uno, varios) => { const v = dePais(lista, `${que}-${peligro}`); return v && vivo(v) && v.valor ? n(v.valor, uno, varios) : ''; };
-  if (!i || !vivo(i) || i.valor === null) return null;
+  if (!i || i.valor === null) return null;
   const desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
-  return dado({ id: `victimas-${peligro}`, que: 'fallecidos, al menos', lejos: 'fallecidos, al menos', certeza: 'ocurre', renglon: true, victimas: true }, fmtNumber(i.valor),
+  const base = { id: `victimas-${peligro}`, que: 'fallecidos, al menos', lejos: 'fallecidos, al menos', certeza: 'ocurre', renglon: true, victimas: true };
+  if (!vivo(i)) return { ...viejo(base, fmtNumber(i.valor), i), extra: desde ? `COEN, desde el ${desde}` : '' };
+  return dado(base, fmtNumber(i.valor),
     juntos([tambien('desaparecidos', 'desaparecido', 'desaparecidos'), tambien('damnificados', 'damnificado', 'damnificados'), tambien('afectados', 'afectado', 'afectados')].filter(Boolean).join(', '), desde && `COEN, desde el ${desde}`), i, { cambio: desdeAntes(i) });
 };
 
@@ -254,6 +259,8 @@ function sinNivel(filas, numeros) {
   return { rango: null, chip: 'conteo', palabra: 'Sin escala' };
 }
 
+/** Los fallecidos por huaicos tienen su número en Huaicos: no se repiten en Inundación, donde están las filas del impacto humano. */
+const deOtroTema = (f, tema, todas) => tema === 'inundacion' && f.id === 'impacto' && f.lista.length > 0 && f.lista.every((i) => i.familia?.endsWith('-huaicos')) && Boolean(enVictimas('huaicos')(f, todas));
 /** El impacto humano lo anota una persona, y casi nunca hay: que falte no deja incompleta a la lluvia, que sí se leyó. */
 const seEspera = (f) => f.id !== 'impacto' || f.lista.length > 0;
 const CHIP = { true: 'crisis', false: 'riesgo' };
@@ -265,7 +272,7 @@ export function cincoTemas(todas, numerosDe = NUMEROS) {
     const numeros = cuentan(numerosDe[id], todas);
     const nivel = peorDe(leidas) || sinNivel(leidas, numeros);
     const t = {
-      id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(suyas, numeros), despues: cuentan(DESPUES[id], todas),
+      id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(suyas.filter((f) => !deOtroTema(f, id, todas)), numeros), despues: cuentan(DESPUES[id], todas),
       chip: nivel.chip, palabra: nivel.palabra, lista: suyas.flatMap((f) => f.lista), grupo: suyas.length && suyas.every((f) => f.grupo === 'calma') ? 'calma' : CHIP[suyas.some((f) => f.grupo === 'crisis')],
       texto: numeros.filter((x) => x.hay).map((x) => `${x.grande} ${x.que}`).join('; '),
       falta: leidas.filter((f) => sinLeer(f) || f.falta).map((f) => f.titulo).join(', '),

@@ -27,12 +27,13 @@ const claveDe = (x) => (x.elegido ? `mio:${x.id}` : EXPLICA[x.id] ? `${EXPLICA[x
 const sello = (x, ahora) => (x.turno ? turnoDe(x.hora) : html`${x.leido ? 'leído ' : ''}${hora(x.hora, ahora, x.boletin)}`);
 /** Un número grande: primero la cifra, después qué cuenta, si ya pasa, y de cuándo es. */
 const fallecidos = ({ grande, texto, anio, resto, largo }) => html`<span class="tb-muertes"><b>${grande}</b> <span class="tb-que">${texto}</span><span class="tb-lejos">muertes</span> <span class="tb-anio">${anio}</span>${largo && resto ? `; ${resto}` : ''}</span>`;
-/** El segundo renglón de una enfermedad: qué tan rápido va, cuánto suma y cuántos murieron. */
+/** Debajo de la semana de una enfermedad: qué tan rápido va y cuántos murieron. Lo que suma va debajo de su cifra. */
 function segundo(x) {
-  const van = [x.boletin && x.velocidad && html`<small class="tb-corre-v">${sinPartir(x.velocidad)}</small>`, x.fallecidos && (x.hay || x.fallecidos.hora) && fallecidos(x.fallecidos)].filter(Boolean);
-  return van.length ? html`<span class="tb-segundo">${van.map((v, k) => html`${k ? ' · ' : ''}${v}`)}</span>` : '';
+  return html`${x.boletin && x.velocidad ? html`<small class="tb-corre-v">${x.velocidad}</small>` : ''}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
 }
 const deCuando = (x, ahora) => (x.hora && !x.deSemana ? html`${x.extra || x.velocidad ? '\u00a0· ' : ''}<span class="tb-junto">${sello(x, ahora)}</span>` : '');
+/** «del 13 al 19 dic» en la tarjeta es «13–19 dic»: entero, en su ventana. */
+const enCorto = (dice = '') => dice.replace(/^del (\d+) al (\d+)/, '$1–$2');
 const claseNumero = (x) => `tb-num tb-num-l${x.hay ? '' : ' tb-num-sd'}${x.viejo ? ' tb-num-viejo' : ''}`;
 /** El color de un número, delante de lo que cuenta: el del equipo si tiene un corte; si no, el del aviso oficial. Su palabra y su cálculo, al pasar el puntero. */
 function luzDe({ id, semaforo: s, rango }) {
@@ -52,8 +53,8 @@ const PROYECTA = { lluvia: 'aviso del SENAMHI', quebradas: 'aviso del SENAMHI' }
 const proyeccion = (x) => (x.certeza === 'ocurre' ? '' : `Proyección: ${PROYECTA[x.id] || { aviso: 'un aviso, todavía no pasa', modelo: 'la calcula un modelo' }[x.certeza]}`);
 const queEs = (x) => html`${x.hay && CERTEZA[x.certeza] ? html`<abbr class="tb-certeza tb-c-${x.certeza}" title="${proyeccion(x)}">${CERTEZA[x.certeza]}</abbr> ` : ''}${x.formula ? html`<em class="tb-mia">Fórmula propia</em> ` : ''}`;
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
-const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>
-  <span>${queEs(x)}<span class="tb-que">${x.corto || x.que}</span><span class="tb-lejos">${deLejos(x)}</span> ${peores(x.semaforo)}<small>${sinPartir([x.extra, !x.boletin && x.velocidad].filter(Boolean).join('; '))}${deCuando(x, ahora)}</small>${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
+const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
+  <span>${queEs(x)}<span class="tb-que">${x.corto || x.que}</span><span class="tb-lejos">${deLejos(x)}</span> ${peores(x.semaforo)}<small>${sinPartir([x.boletin ? enCorto(x.extra) : x.extra, !x.boletin && x.velocidad].filter(Boolean).join('; '))}${deCuando(x, ahora)}</small>${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
 
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {
