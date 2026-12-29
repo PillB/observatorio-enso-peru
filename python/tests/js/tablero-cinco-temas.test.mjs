@@ -478,6 +478,13 @@ test('siete registros del MTC del 28 de diciembre, cuatro dentro de otro, son tr
   assert.match(dondeDe('transporte', [{ lista: siete.slice(5) }]).nota, /^Son los tramos/, 'si ninguno se superpone no se dice nada');
 });
 
+test('una vía principal cerrada en tres lugares va antes que cuatro cierres en rutas locales de otro departamento', () => {
+  const sur = km('04', 'Panamericana Sur', '1+000', '5+000', '9+000'), locales = ['PE-3N', 'PE-02C', 'PE-02A', 'PE-1NL'].flatMap((via) => km('20', via, '3+000'));
+  assert.equal(abre(hecho('vias:20', 4), hecho('vias:04', 3), ...locales, ...sur).texto, 'Panamericana Sur cerrada en 3 lugares de Arequipa');
+  assert.equal(abre(hecho('vias:04', 4), ...sur, ...km('04', 'PE-34A', '2+000')).texto, 'Panamericana Sur cerrada en 3 lugares de Arequipa', 'otra ruta cerrada en el mismo departamento no la tapa');
+  assert.equal(abre(hecho('vias:20', 4), hecho('vias:04', 2), ...locales, ...sur.slice(0, 2)).texto, 'Vías nacionales cerradas en 4 lugares de Piura', 'dos no llegan al corte');
+});
+
 test('no nombra una sola vía si son varias o si es solo un código, y sin la lista entera dice registros', () => {
   const vias = hecho('vias:04', 3), dice = (...t) => abre(vias, ...t).texto, sur = km('04', 'Panamericana Sur', '1+000', '5+000'), otra = km('04', 'PE-34A', '1+000', '5+000', '9+000');
   assert.equal(dice(...sur, otra[0]), 'Vías nacionales cerradas en 3 lugares de Arequipa', 'el mismo kilómetro de otra vía es otro lugar');

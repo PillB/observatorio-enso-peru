@@ -23,25 +23,26 @@ function cierresDe(lista, i) {
   const suyos = lista.filter((x) => x.familia === 'tramo' && x.estado === 'vigente' && x.ambito.codigo.startsWith(i.ambito.codigo));
   return suyos.length === i.valor ? suyos : null;
 }
-/** El nombre de la vía, si todos los cierres son de la misma y su nombre dice algo a quien lee («PE-34A» no). */
-function viaDe(cierres) {
-  const vias = [...new Set(cierres.map((i) => tramoDe(i)?.via))];
-  return vias.length === 1 && /^(Panamericana|Carretera|Interoce)/.test(vias[0]) ? vias[0] : null;
+const PRINCIPAL = /^(Panamericana|Carretera|Interoce)/; // «PE-34A» no le dice nada a quien lee
+/** Las vías principales cerradas de un departamento, cada una con sus lugares. */
+function principales({ cierres, ...d }) {
+  const viaDe = (i) => tramoDe(i)?.via || '', vias = [...new Set((cierres || []).map(viaDe))].filter((via) => PRINCIPAL.test(via));
+  return vias.map((via) => ({ ...d, via, valor: lugaresDeVia(cierres.filter((i) => viaDe(i) === via)) }));
 }
 
-/** El departamento con más cierres. Cuenta lugares y no registros, que se superponen; sin la lista entera dice los registros. No dice
- * «aislado»: el reporte no sabe si queda otra ruta. */
+/** Dónde hay más cierres. Primero, si llega al corte, una vía principal: une regiones, y cuatro rutas locales no pesan lo mismo (T345).
+ * Cuenta lugares y no registros, que se superponen; sin la lista entera dice los registros. No dice «aislado»: el reporte no sabe si
+ * queda otra ruta. */
 function cerradas(lista, ahora) {
   const deptos = lista.filter((x) => x.familia === 'vias' && x.ambito.nivel === 'departamento' && vivo(x)).map((i) => {
     const cierres = cierresDe(lista, i);
     return { donde: i.ambito.nombre, hora: i.datosHasta, cierres, valor: cierres ? lugaresDeVia(cierres) : i.valor };
   });
-  const d = mayor(deptos);
-  if (!d || d.valor < DESDE.cierres) return null;
-  return { texto: diceCierre(d), fuente: `MTC, ${turnoDe(d.hora)}` };
+  const d = [deptos.flatMap(principales), deptos].map(mayor).find((x) => x?.valor >= DESDE.cierres);
+  return d ? { texto: diceCierre(d), fuente: `MTC, ${turnoDe(d.hora)}` } : null;
 }
-function diceCierre({ donde, valor, cierres }) {
-  const via = cierres && viaDe(cierres), k = fmtNumber(valor);
+function diceCierre({ donde, valor, cierres, via }) {
+  const k = fmtNumber(valor);
   if (via) return `${via} cerrada en ${k} lugares de ${donde}`;
   return cierres ? `Vías nacionales cerradas en ${k} lugares de ${donde}` : `${k} cierres de vía nacional registrados en ${donde}`;
 }
