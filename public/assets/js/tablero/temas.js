@@ -181,6 +181,8 @@ const CASO_POR_CASO = ['dengue', 'leptospirosis'];
 const SUBE = 'puede subir';
 /** El cambio en %, ``SUBE`` si la semana se está completando, o ``null`` si no se sabe. */
 const cambioDeSemana = (lista, id, i) => (CASO_POR_CASO.includes(id) && todaviaSube(i.nombre, i.datosHasta) ? SUBE : cambioDe(lista, id));
+/** «al 14 nov»: hasta qué día llega un número atrasado. La sala lo dice al pie del tema, porque ahí el renglón con la semana no se ve. */
+const hastaCuando = (semana, i) => /\bal .+$/.exec(semana)?.[0] || `al ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}`;
 /** Los infectados de la última semana cerrada y los fallecidos del año. */
 const semanal = (id) => (_, filas) => {
   const lista = filas.filter((f) => ['salud', 'enfermedades'].includes(f.id)).flatMap((f) => f.lista);
@@ -188,7 +190,7 @@ const semanal = (id) => (_, filas) => {
   if (!i || i.valor === null) return delAnio(base, id, lista) || falta(base, i || lista.find((x) => x.fuente === `cdc-${id}`));
   // El boletín llega hasta una semana que todavía se completa, y los casos son de la anterior: sus días van en vez de la fecha del boletín.
   const semana = semanaDe(i.nombre), deSemana = Boolean(semana);
-  if (!vivo(i)) return { ...viejo(base, fmtNumber(i.valor), i), extra: juntos(semana, i.motivo), deSemana };
+  if (!vivo(i)) return { ...viejo(base, fmtNumber(i.valor), i), extra: juntos(semana, i.motivo), deSemana, hasta: hastaCuando(semana, i) };
   const v = cambioDeSemana(lista, id, i), hubo = typeof v === 'number', pico = frenteAlPico(i.valor, dePais(lista, `${id}-pico`), v === SUBE);
   return dado(base, fmtNumber(i.valor), juntos(semana, hubo ? frenteALaAnterior(v) : v), i, { deSemana, cambio: hubo ? { delta: v, unidad: ' %', frente: 'la semana anterior', subirEsPeor: true } : null, largo: juntos(semana, hubo ? frenteA(v, 'la semana anterior') : v, pico) });
 };

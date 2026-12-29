@@ -138,15 +138,21 @@ function ciudades(leido) {
   if (!con.length) return sinCerca(id, que, capa, leido);
   const plazo = cubre(tabla.flatMap((z) => z.dias.filter((x) => x && x.fuerte !== null).map((x) => x.x.dia)), hoy);
   const alta = mayor(con, (x) => x.c.fuerte), n = con.filter((x) => x.c.fuerte >= PROBABLE).length;
-  return { id, que, capa, hay: true, grande: fmtNumber(n), sala: deLejos(capa, plazo, tarde(doc, 'ecmwf-ens', ahora)), extra: juntos(`de ${fmtNumber(con.length)}, ${plazo}; la más alta, ${alta.nombre}: ${porciento(alta.c.fuerte)} ${elDia(alta.c.x.dia, hoy)}`, tarde(doc, 'ecmwf-ens', ahora)) };
+  return { id, que, capa, hay: true, alerta: n > 0, grande: fmtNumber(n), sala: deLejos(capa, plazo, tarde(doc, 'ecmwf-ens', ahora)), extra: juntos(`de ${fmtNumber(con.length)}, ${plazo}; la más alta, ${alta.nombre}: ${porciento(alta.c.fuerte)} ${elDia(alta.c.x.dia, hoy)}`, tarde(doc, 'ecmwf-ens', ahora)) };
 }
 const hastaEl = (hoy) => `hasta el ${diaSemana(sumaDias(hoy, CERCA))}`;
 
+/** Cuántos están en el nivel más alto, si el número no los cuenta ya: «; 10 en naranja». Sin esto, un «0 en rojo» con luz ámbar no se entiende. */
+function enElPeor(rangos, peor, desde) {
+  const son = rangos.filter((r) => r === peor).length;
+  return peor > 0 && peor !== desde ? `; ${fmtNumber(son)} en ${PALABRA[peor].toLowerCase()}` : '';
+}
+/** ``desde``: el nivel que se cuenta. La luz (``rango``) es la del peor departamento, lo cuente o no el número. */
 function departamentos(leido, id, capa, que, desde) {
-  const c = capaPrevista(capa, JUNTOS, leido), todos = [...c.deptos.values()], son = todos.filter((v) => v.rango >= desde).length, rojos = todos.filter((v) => v.rango === 3).length;
+  const c = capaPrevista(capa, JUNTOS, leido), rangos = [...c.deptos.values()].map((v) => v.rango), peor = Math.max(0, ...rangos);
   if (c.falta || c.lejano) return sinCerca(id, que, capa, leido);
   const plazo = cubre(leido.niveles[capa].map((x) => x.dia), leido.hoy);
-  return { id, que, capa, hay: true, grande: fmtNumber(son), rango: rojos ? 3 : son ? desde : 0, sala: deLejos(capa, plazo, c.tarde), extra: juntos(`de ${fmtNumber(todos.length)}, ${plazo}${desde < 3 && rojos ? `; ${fmtNumber(rojos)} en rojo` : ''}`, c.tarde) };
+  return { id, que, capa, hay: true, grande: fmtNumber(rangos.filter((r) => r >= desde).length), rango: peor, sala: deLejos(capa, plazo, c.tarde), extra: juntos(`de ${fmtNumber(rangos.length)}, ${plazo}${enElPeor(rangos, peor, desde)}`, c.tarde) };
 }
 
 /** Qué días cercanos trae de verdad un modelo: «hasta el lun», «solo el mié» o «con 3 de los 4 días». Un día que falta no es un día sin peligro. */
@@ -162,18 +168,27 @@ function peorDia(suyos) {
   for (const e of suyos.filter((x) => x.nivelMinimo === 3)) dias.set(e.dia, (dias.get(e.dia) || 0) + e.cantidad);
   return mayor([...dias], ([, v]) => v) || [null, 0];
 }
-const rojoCerca = ({ niveles, hoy }) => niveles['rios-viene'].some((x) => x.rango === 3 && enPlazo(x.dia, JUNTOS, hoy));
-/** Lo que queda junto a ríos en rojo, el día en que más queda. Se suma por día y no entre días: es la misma posta. El modelo de ríos solo lista lo que
- * está expuesto: lo que no figura es cero, salvo que no haya llegado nada expuesto y
- * algún río cercano esté en rojo: ahí la lista es la que falta. */
+/** Los días cercanos con algún río en rojo de los que no llegó nada expuesto. El modelo de ríos solo lista lo que está expuesto: con un día en rojo,
+ * una lista vacía es una lista que falta, y no un cero. */
+function sinLista({ niveles, hoy }, lista) {
+  const con = new Set(lista.map((x) => x.dia));
+  return [...new Set(niveles['rios-viene'].filter((x) => x.rango === 3 && enPlazo(x.dia, JUNTOS, hoy) && !con.has(x.dia)).map((x) => x.dia))].sort();
+}
+/** Cuándo es lo más alto y, si a un día en rojo le falta su lista, que es «al menos» y cuál falta. */
+function cuandoExpuesto(dia, plazo, faltan, hoy) {
+  if (!dia) return plazo;
+  return faltan.length ? `al menos, ${elDia(dia, hoy)}; falta la lista de ${enumera(faltan.map((d) => elDia(d, hoy)), 3)}`.replace('de el ', 'del ') : `${elDia(dia, hoy)}, el peor día`;
+}
+/** Lo que queda junto a ríos en rojo, el día en que más queda. Se suma por día y no entre días: es la misma posta. */
 function expuesto(leido, id, cual, que) {
-  const { doc, hoy, ahora, niveles } = leido;
-  const lista = (doc?.expuestos || []).filter((x) => x.dia >= hoy && enPlazo(x.dia, JUNTOS, hoy)), suyos = lista.filter((x) => x.que === cual), capa = 'rios-viene';
-  const plazo = cubre([...suyos, ...niveles['rios-viene']].map((x) => x.dia), hoy);
+  const { doc, hoy, ahora, niveles } = leido, capa = 'rios-viene';
+  const lista = (doc?.expuestos || []).filter((x) => x.dia >= hoy && enPlazo(x.dia, JUNTOS, hoy)), suyos = lista.filter((x) => x.que === cual);
+  const plazo = cubre([...suyos, ...niveles[capa]].map((x) => x.dia), hoy);
   if (!plazo) return sinCerca(id, que, capa, leido);
-  if (!lista.length && rojoCerca(leido)) return { ...falta(id, que, capa), extra: 'No llegó la lista de lo expuesto' };
-  const [dia, cuantos] = peorDia(suyos);
-  return { id, que, capa, hay: true, grande: fmtNumber(Math.round(cuantos)), sala: deLejos(capa, dia ? elDia(dia, hoy) : plazo, tarde(doc, 'senamhi-sonics', ahora)), extra: juntos(dia ? `${elDia(dia, hoy)}, el peor día` : plazo, tarde(doc, 'senamhi-sonics', ahora)) };
+  const [dia, cuantos] = peorDia(suyos), faltan = sinLista(leido, lista), reparo = tarde(doc, 'senamhi-sonics', ahora);
+  if (faltan.length && !dia) return { ...falta(id, que, capa), extra: 'No llegó la lista de lo expuesto' };
+  const cuando = `${faltan.length ? 'al menos, ' : ''}${dia ? elDia(dia, hoy) : plazo}`;
+  return { id, que, capa, hay: true, grande: fmtNumber(Math.round(cuantos)), sala: deLejos(capa, cuando, reparo), extra: juntos(cuandoExpuesto(dia, plazo, faltan, hoy), reparo) };
 }
 
 const periodoDe = ({ periodo: p }) => `del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}`;
@@ -227,11 +242,16 @@ const SOLO = { ciudades: 'ciudad', departamentos: 'departamento', distritos: 'di
 /** «1 departamento con ríos en rojo», y no «1 departamentos». */
 const enUno = (x) => (x.grande === '1' ? { ...x, que: x.que.replace(/^(ciudades|departamentos|distritos|centros)\b/, (y) => SOLO[y]).replace(' están en ', ' está en ') } : x);
 
+/** La luz del tema: el peor nivel de su modelo oficial. En verde pero con lluvia fuerte probable no lleva ninguna: diría «Sin peligro» junto a un 94 %. */
+function luzPrevista(numeros) {
+  const rango = Math.max(...numeros.map((x) => x.rango ?? -1));
+  return rango < 0 || (rango === 0 && numeros.some((x) => x.alerta)) ? null : rango;
+}
 /** Los cinco temas con lo que se espera de cada uno. ``camas``: la capa de camas para dengue de hoy; ``filas``: las de modelo1.js. */
 export function temasPrevistos(leido, { camas = null, filas = [] } = {}) {
   return TEMAS.map(({ id, titulo }) => {
-    const numeros = NUMEROS[id](leido, camas).filter(Boolean).map(enUno), rango = Math.max(...numeros.map((x) => x.rango ?? -1));
-    return { id, titulo, numeros, rango: rango < 0 ? null : rango, mas: id === 'servicios' ? emergencias(filas, leido.hoy) : [] };
+    const numeros = NUMEROS[id](leido, camas).filter(Boolean).map(enUno);
+    return { id, titulo, numeros, rango: luzPrevista(numeros), mas: id === 'servicios' ? emergencias(filas, leido.hoy) : [] };
   });
 }
 

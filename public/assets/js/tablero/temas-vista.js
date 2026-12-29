@@ -128,11 +128,20 @@ const masDe = ({ mas }) => (mas.length ? html`<p class="tb-tema-mas${mas.length 
 /** Un dato que se lee en un renglón, sin cifra grande: «Alimentos: −25 % al mercado mayorista de Lima». También abre su lista. En una portátil van
  * de a dos, con lo breve; lo demás, en su ventana y al pasar por encima. */
 const enLinea = (ahora) => (x) => html`<button type="button" data-lista="${x.id}">${luzDe(x)}<strong>${x.linea}</strong><span class="tb-mas-texto">: <b>${x.grande}</b><span class="tb-entero"> ${x.hay ? `${x.corto || x.que.replace(/^alimentos que llegan /, '')} ` : ''}${x.extra}${deCuando(x, ahora)}</span><span class="tb-breve" aria-hidden="true">${x.hay ? ` ${x.breve}` : ''}</span></span></button>`;
-/** En la sala no caben la semana ni el año en cada número: van una vez. Con dos años distintos no se dice
- * ninguno, y si una enfermedad va con lo del año, ya lo dice ella. */
+/** De cuándo son los casos: «casos de la última semana; dengue, al 14 nov». Con todos atrasados al mismo día, «casos al 14 nov». */
+function casosDe(numeros) {
+  const viejos = new Map(), hoy = numeros.some((x) => x.deSemana && !x.viejo);
+  for (const x of numeros.filter((y) => y.hasta)) viejos.set(x.hasta, [...(viejos.get(x.hasta) || []), deLejos(x)]);
+  if (!hoy && viejos.size === 1) return [`casos ${[...viejos.keys()][0]}`];
+  return [hoy && 'casos de la última semana', ...[...viejos].map(([hasta, l]) => `${l.join(' y ')}, ${hasta}`)];
+}
+/** En la sala no caben la semana ni el año en cada número: van una vez. Con dos años distintos no se dice ninguno, y si una enfermedad va con lo del
+ * año, ya lo dice ella. */
 function deQueFecha(numeros) {
-  const anios = new Set(numeros.filter((x) => x.fallecidos?.hora).map((x) => x.fallecidos.anio.replace(/^por neumonía /, '')));
-  return numeros.some((x) => x.deSemana) && !numeros.some((x) => x.extra === 'acumulado') ? html`<p class="tb-solo-sala tb-cuando">Casos de la última semana${anios.size === 1 ? `; muertes ${[...anios][0]}` : ''}</p>` : '';
+  if (numeros.some((x) => x.extra === 'acumulado')) return '';
+  const anios = [...new Set(numeros.filter((x) => x.fallecidos?.hora).map((x) => x.fallecidos.anio.replace(/^por neumonía /, '')))];
+  const dice = [...casosDe(numeros), anios.length === 1 && `muertes ${anios[0]}`].filter(Boolean).join('; ');
+  return dice ? html`<p class="tb-solo-sala tb-cuando">${dice[0].toUpperCase()}${dice.slice(1)}</p>` : '';
 }
 const renglones = (l, ahora) => (l.length ? html`<p class="tb-tema-mas tb-en-linea">${l.map(enLinea(ahora))}</p>` : '');
 /** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. */
