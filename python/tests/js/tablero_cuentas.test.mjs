@@ -507,6 +507,71 @@ describe('el registro', () => {
   });
 });
 
+describe('desde dónde se entra', () => {
+  const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1';
+  const LIMA = { country: 'PE', region: 'Lima Province', city: 'Lima', asOrganization: 'Red de Prueba', latitude: '-12.04', longitude: '-77.03', postalCode: '15001' };
+  const entraDe = (cf, ua, password = 'clave-1', username = 'lectura') => pedir(env, 'login', { method: 'POST', cf, headers: { 'User-Agent': ua }, body: { username, password } });
+  const ingresos = async (usuario = 'lectura') => (await (await pedir(env, `cuentas/ingresos?usuario=${usuario}`, { cookie: jefa })).json()).ingresos;
+
+  it('anota lugar, red y navegador, sin coordenadas, código postal ni el texto del navegador', async () => {
+    await entraDe(LIMA, CHROME);
+    const [e] = await ingresos();
+    assert.deepEqual(e, { en: e.en, evento: 'login', ip: '203.0.113.9', pais: 'PE', region: 'Lima Province', ciudad: 'Lima', red: 'Red de Prueba', equipo: 'Chrome en Windows', nuevo: [] });
+    assert.doesNotMatch(JSON.stringify(filas(env, 'SELECT * FROM auditoria')), /12\.04|77\.03|15001|Mozilla/);
+  });
+
+  it('avisa de un país o un navegador nuevo, no del primero ni de uno conocido; los fallos no cuentan como conocidos', async () => {
+    await entraDe(LIMA, CHROME);
+    await entraDe({ ...LIMA, country: 'BR', city: 'Manaus' }, CHROME, 'mal');
+    await entraDe(LIMA, IPHONE);
+    await entraDe({ ...LIMA, country: 'BR', city: 'Manaus' }, CHROME);
+    await entraDe(LIMA, CHROME);
+    assert.deepEqual((await ingresos()).reverse().map((e) => [e.evento, e.nuevo]),
+      [['login', []], ['login-fallido', []], ['login', ['equipo']], ['login', ['pais']], ['login', []]]);
+    const c = await una('lectura');
+    assert.deepEqual([c.ingresosMes, c.fallidosMes, c.paisNuevo.pais], [4, 1, 'BR']);
+    assert.equal((await una('canales')).ingresosMes, 0);
+  });
+
+  it('cada persona ve su ingreso anterior y cuántas veces fallaron desde entonces', async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+    const me = async () => (await pedir(env, 'me', { cookie: await entrar(env, 'lectura') })).json();
+    assert.equal((await me()).ingresoAnterior, null);
+    t.mock.timers.tick(5000);
+    await entraDe({ ...LIMA, city: 'Piura' }, IPHONE);
+    t.mock.timers.tick(5000);
+    await entraDe(LIMA, CHROME, 'mal');
+    t.mock.timers.tick(5000);
+    const { ingresoAnterior: a } = await me();
+    assert.deepEqual([a.ciudad, a.equipo, a.fallidos], ['Piura', 'Safari en iOS', 1]);
+  });
+
+  it('al mes se borran el lugar y el navegador con la IP; que entró y a qué hora queda', async (t) => {
+    await entraDe(LIMA, CHROME);
+    const ahora = Date.now();
+    const fila = () => filas(env, "SELECT event, ip, detail FROM auditoria WHERE username = 'lectura'")[0];
+    t.mock.timers.enable({ apis: ['Date'], now: ahora + 29 * DIA });
+    await entrar(env, 'jefa');
+    assert.match(fila().detail, /Lima/);
+    t.mock.timers.setTime(ahora + 31 * DIA);
+    await entrar(env, 'jefa');
+    assert.deepEqual(fila(), { event: 'login', ip: null, detail: null });
+    // El detalle de un cambio de cuenta no es de un ingreso: ese queda.
+    assert.ok(filas(env, "SELECT 1 AS si FROM auditoria WHERE event = 'login' AND username = 'jefa'").length >= 3);
+  });
+
+  it('sin lo que agrega Cloudflare, o con un país que no conoce, entra igual', async () => {
+    assert.equal((await entraDe(undefined, '')).status, 200);
+    assert.equal((await entraDe({ country: 'XX', city: 7 }, 'curl/8.5')).status, 200);
+    for (const e of await ingresos()) assert.deepEqual([e.pais, e.ciudad, e.equipo, e.nuevo], [null, null, 'Otro programa', []]);
+  });
+
+  it('solo lo ve quien administra', async () => {
+    assert.equal((await pedir(env, 'cuentas/ingresos?usuario=jefa', { cookie: await entrar(env, 'lectura') })).status, 403);
+  });
+});
+
 it('una base de antes, sin las tablas de cuentas, las crea en el primer ingreso y no pierde nada', async () => {
   await conSedes(env);
   for (const t of ['cuentas_historia', 'cuentas_guardia', 'invitaciones', 'vistos']) env.TABLERO_DB.sqlite.exec(`DROP TABLE ${t}`);

@@ -8,7 +8,7 @@
 //   POST registros/lote                       hasta 500 filas, todo o nada
 //   GET  historial?id=     GET exportar?tipo= para el área que escribe ese tipo
 //   GET  config            POST config        administrador
-//   cuentas, cuentas/registro, cuentas/exportar            administrador (tablero-cuentas-admin.js)
+//   cuentas, cuentas/ingresos, cuentas/registro, cuentas/exportar   administrador (tablero-cuentas-admin.js)
 //   POST invitacion                           sin sesión: la persona invitada recibe su contraseña (tablero-invitaciones.js)
 //   POST ingesta/externo, /publico, /prospectiva   robot con TABLERO_INGESTA_TOKEN
 //   POST ingesta/tormentas, ingesta/radar     la computadora que los calcula, con TABLERO_TORMENTAS_TOKEN; tormentas, también TABLERO_TORMENTAS_RESPALDO_TOKEN
@@ -26,6 +26,7 @@ import { documentoInterno } from './tablero-documento.js';
 import { guardarDocumento, recibir, tokenListo } from './tablero-ingesta.js';
 import { anotaUnaVez, cuentaDe, DEL_PANEL, delSecreto, hayCuentas, limpiezaDeCuentas, sinPermisoDeAdmin, usuariosDe } from './tablero-cuentas.js';
 import { RUTAS_CUENTAS } from './tablero-cuentas-admin.js';
+import { desdeDonde, ingresoAnterior } from './tablero-ingresos.js';
 import { invitacion } from './tablero-invitaciones.js';
 import { tiposEnPantallas, tiposQuePuede, veProyeccion } from './tablero-permisos.js';
 import { exportar, guardarLote, guardarRegistro, listarRegistros, verHistorial } from './tablero-registros.js';
@@ -134,7 +135,7 @@ const anotado = (que, f) => async (c) => {
 /** Rutas con sesión: método → función. */
 const CON_SESION = {
   logout: { POST: (c) => consola.logout(c.env, c.session, c.ip) },
-  me: { GET: (c) => json({ ...perfil(c.session.username, c.session, c.env), expiresAt: c.session.expiresAt }) },
+  me: { GET: async (c) => json({ ...perfil(c.session.username, c.session, c.env), expiresAt: c.session.expiresAt, ingresoAnterior: await ingresoAnterior(c.db, c.session) }) },
   estado: { GET: conPantallas(estado) },
   ayer: { GET: conInterno(ayer) },
   registros: { GET: anotado('registros', listarRegistros), POST: guardarRegistro },
@@ -175,7 +176,7 @@ async function ingreso(request, env, url) {
   const body = await readJson(request, MAX_CUERPO);
   return conTablas(env.TABLERO_DB, async () => {
     if (!await hayCuentas(env)) return fail(503, 'No hay cuentas configuradas (TABLERO_USERS).');
-    return consola.login(env, url, body, clientIp(request), await consola.tokenHashes(request));
+    return consola.login(env, url, body, clientIp(request), { previous: await consola.tokenHashes(request), seen: desdeDonde(request) });
   });
 }
 

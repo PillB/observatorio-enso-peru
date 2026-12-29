@@ -12,6 +12,7 @@
 import { rolesConVista, rolesDelSecreto, ROLES, vistaDeRoles } from './tablero-permisos.js';
 import { fail, noTable, nowIso, readUsers } from './sesion.js';
 import { crearTablas, horaZ } from './tablero-base.js';
+import { limpiezaDeIngresos } from './tablero-ingresos.js';
 
 export const DEL_PANEL = 'panel:';
 /** El nombre y el correo de una cuenta dada de baja quedan dos años, lo que el registro debe poder decir de quién fue cada
@@ -81,6 +82,7 @@ export async function usuariosDe(env) {
 /** Lo de las cuentas que también se borra solo: invitaciones vencidas, y nombre y correo de las bajas viejas. */
 export const limpiezaDeCuentas = ({ TABLERO_DB: db }) => [
   db.prepare('DELETE FROM invitaciones WHERE vence_en <= ?').bind(nowIso()),
+  limpiezaDeIngresos(db),
   db.prepare('DELETE FROM vistos WHERE token_hash NOT IN (SELECT token_hash FROM sesiones)'),
   db.prepare("UPDATE cuentas SET nombre = NULL, correo = NULL WHERE estado = 'baja' AND correo IS NOT NULL AND cambiada_en < ?")
     .bind(horaZ(Date.now() - DATOS_DE_BAJA_DIAS * 864e5)),
