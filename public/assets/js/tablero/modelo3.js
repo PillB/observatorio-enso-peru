@@ -16,12 +16,12 @@ function loQueFalta(i) {
   return `sin dato: ${nombre}${i.rango > 0 ? `, que estaba en ${PALABRA[i.rango].toLowerCase()}` : ''}`;
 }
 
-/** Qué hay afuera de una sede, con su etiqueta. «Sin peligro» solo se dice si llegó todo lo que da nivel; un nivel
- * confirmado conserva su color, igual que en «Afuera», y nombra lo que falta. */
+/** Qué hay afuera de una sede, con su etiqueta. «Sin aviso» solo se dice si llegó todo lo que da nivel; un nivel
+ * confirmado conserva su color, igual que en «Frente externo», y nombra lo que falta. */
 export function enSuZona(peor, falta) {
   const hueco = falta ? loQueFalta(falta) : '';
   if (!peor) return { chip: 'sin_dato', palabra: 'Sin dato', texto: hueco };
-  if (falta && peor.rango === 0) return { chip: 'sin_dato', palabra: 'Incompleto', texto: `Sin peligro por ${peor.nombre.toLowerCase()}; ${hueco}` };
+  if (falta && peor.rango === 0) return { chip: 'sin_dato', palabra: 'Incompleto', texto: `Sin aviso por ${peor.nombre.toLowerCase()}; ${hueco}` };
   return { chip: `r${peor.rango}`, palabra: PALABRA[peor.rango], texto: [peor.nombre, hueco].filter(Boolean).join('; ') };
 }
 

@@ -11,15 +11,18 @@ import { contrastar } from './contraste.js';
 import { cortesDeAgua } from './cortes.js';
 import { geografia } from './cortes-geo.js';
 import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
-import { encajador } from './encaja.js';
+import { dondeDe } from './donde.js';
 import { conPlazo, Tarda } from './espera.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
+import { hechosGraves } from './hechos.js';
 import { reune } from './indicadores.js';
 import { lecturas } from './lecturas.js';
-import { adentro, afuera, alertasRojas, conAyer, DIMENSIONES, sinRojos, titular } from './modelo1.js';
+import { adentro, afuera, alertasRojas, conAyer, sinRojos, titular } from './modelo1.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, modelos, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
+import { explicador } from './explica.js';
+import { mapaVivo } from './mapa-vivo.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
@@ -33,6 +36,8 @@ import { paraSala, sala } from './sala.js';
 import { salida } from './salida.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
+import { cincoTemas, contexto, TEMAS } from './temas.js';
+import { detalleLugar, detalleTema, listaDe, tablaLugares } from './temas-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 
 const API = '/api/tablero/';
@@ -53,7 +58,7 @@ const c = consultor({
   pide: (etag, signal) => fetch(`${API}estado`, { signal, headers: etag ? { 'If-None-Match': etag } : {}, credentials: 'same-origin', cache: 'no-store' }),
   visible: () => !document.hidden,
   expira: () => expira,
-  avisa: (e) => { dibuja(e); pideMapa(); },
+  avisa: (e) => { dibuja(e); pideMapa(); if (vista) mapa.pide(); },
 });
 const ayer = deAyer({
   pide: (signal) => fetch(`${API}ayer`, { signal, credentials: 'same-origin' }),
@@ -73,14 +78,16 @@ const banda = cinta({ raiz: $('#cinta') });
 /** Los temas con dos pestañas: cuál se mira en cada uno y los límites de sus mapas. */
 const pestanas = { agua: 'resumen', transporte: 'resumen' };
 const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
+/** ¿Cada número lleva debajo sus departamentos? Se elige en cada visita: el diseño de siempre es sin ellos. */
+let conDesglose = false;
+/** El mapa de «Cómo amaneció». Sus límites van aparte de los de las ventanas: aquí se piden al entrar y son los de todo el país. */
+const bordes = geografia({ avisa: () => alDia() });
+const mapa = mapaVivo({ raiz: () => $('#pantallas .tb-mapa-caja'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones });
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const pantallas = pintor($('#pantallas'));
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const apiladas = window.matchMedia('(max-width: 1099px), (max-height: 539px)');
-const bajas = window.matchMedia('(max-height: 680px)');
-const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, baja: () => bajas.matches, ids: DIMENSIONES.map(([id]) => id) });
-/** Cuánto se pasa de alto la primera pantalla. En papel, apilada o en otra pantalla no se acomoda nada. */
-const encaja = encajador(() => (enPapel || apiladas.matches || pantallaActual() !== 1 ? 0 : document.documentElement.scrollHeight - window.innerHeight));
+const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: TEMAS.map((t) => t.id) });
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -94,8 +101,8 @@ function calcula(e) {
   const filas = afuera(docs, t), bloques = conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc());
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
-    t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
-    zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+    t, docs, contraste, filas, temas: cincoTemas(filas), desglose: conDesglose ? filas : null, sueltas: contexto(filas), mapa: mapa.sigue(filas), bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
+    graves: hechosGraves(filas, t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
 }
@@ -122,18 +129,27 @@ function nombreZona(docs, codigo) {
 
 const datoFranja = ({ que, cuanto, abre: accion }) => html`<li>${que} ${accion ? html`<button type="button" class="tb-link" data-${accion}>${cuanto}<span class="visually-hidden">: ver cuáles</span></button>` : html`<b>${cuanto}</b>`}</li>`;
 
+/** Lo que ya pasó manda sobre lo que se avisa; sin nada grave, abre el aviso. */
+const queAbre = (v) => (v.graves ? v.graves.texto : titular(v.filas));
 const FRASE = {
-  1: (v) => titular(v.filas, v.contraste),
+  1: queAbre,
   2: (v) => (v.proximo ? v.proximo.titular : 'Sin proyección de lluvia vigente'),
-  3: (v) => titular(v.filas, v.contraste),
-  4: (v) => titular(v.filas, v.contraste),
+  3: queAbre,
+  4: queAbre,
 };
 
+/** Quién informa lo del titular y a qué hora. Va a su lado; en el televisor no cabe ahí y va primero en la franja. */
+const segun = (v) => (v.graves && pantallaActual() !== 2 ? v.graves.fuentes : []);
+const alLado = (v) => (segun(v).length && !modo.activo() ? html`<p class="tb-segun">${segun(v).map((x) => html`<span>${x}</span>`)}</p>` : '');
+const conSegun = (v) => [...(segun(v).length && modo.activo() ? [{ que: 'Según', cuanto: segun(v).join(' · ') }] : []), ...franja(v)];
 const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
 
+/** Desde cuántas letras el titular va algo más chico, para que siga en un renglón y no empuje los temas fuera de la pantalla. */
+const LARGA = 62;
 function cabecera(v, e) {
-  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
-    <div class="tb-cab-2"><ul class="tb-franja">${franja(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${pestana(4, '#/indicadores', 'Indicadores')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
+  const frase = FRASE[pantallaActual()](v);
+  return html`<header class="tb-cab"><div class="tb-cab-1"><h1${String(frase).length > LARGA ? html` class="tb-larga"` : ''}>${frase}</h1>${alLado(v)}${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
+    <div class="tb-cab-2"><ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${pestana(4, '#/indicadores', 'Indicadores')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
     <div class="tb-botones">${modo.activo() ? '' : propia.boton()}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : propia.avisos())].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
@@ -178,9 +194,9 @@ function reparte(nadie) {
 }
 
 /** En papel va todo, en su orden de siempre; en la sala, lo que decide sala.js; y si no, la vista de cada persona. */
-function paraDibujar(menos) {
+function paraDibujar() {
   if (enPapel) return vista;
-  return modo.activo() ? paraSala(vista, menos) : propia.vista(vista, menos);
+  return modo.activo() ? paraSala(vista) : propia.vista(vista);
 }
 
 function dibuja(e) {
@@ -194,14 +210,11 @@ function dibuja(e) {
   vista = calcula(e);
   banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
   propia.sigue(vista, e.ultima);
-  encaja([window.innerWidth, window.innerHeight, e.ultima, modo.activo(), propia.clave()].join(), (menos) => dibujaPantallas(e, menos));
-}
-
-function dibujaPantallas(e, menos) {
-  const v = paraDibujar(menos); // el detalle siempre sale de la vista entera
+  const v = paraDibujar(); // el detalle siempre sale de la vista entera
   pantallas.pinta(html`${cabecera(vista, e)}
     ${hoja(1, pantalla1(v, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
     ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString());
+  mapa.pinta();
 }
 
 // --- Detalle, sesión y botones ------------------------------------------------------------------------------------
@@ -217,6 +230,7 @@ const BLOQUE = {
 
 /** Lo que se lista entero y no resume ningún bloque de la primera pantalla. */
 const LISTAS = {
+  verificar: () => ({ titulo: 'Por verificar: frente externo contra frente interno', cuerpo: detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t) }),
   peligros: () => ({ titulo: 'Peligros, en orden de prioridad', cuerpo: tablaPeligros(peligros(vista)) }),
   medida: () => ({ titulo: 'Medidas de corto, mediano y largo plazo', cuerpo: tablaMedidas(vista) }),
   inspeccion: () => ({ titulo: 'Inspecciones y pendientes', cuerpo: detalleBloque('inspeccion') }),
@@ -245,6 +259,25 @@ function detalleBloque(id, b) {
     ${suyas.length ? html`<h3>Por verificar</h3>${detalleGrupo(suyas, vista.t)}` : html`<p>Nada por verificar en este bloque.</p>`}`;
 }
 
+/** Uno de los cinco temas: sus números, qué significan y dónde. */
+function abreUnTema(id) {
+  const t = vista.temas.find((x) => x.id === id);
+  abre(t.titulo, detalleTema(t, vista.mapa.capas, vista.t, vista.filas), partes('externo'));
+}
+const numeroDe = (id) => vista.temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === id);
+/** «agua» o «agua:15»: la lista de un número, entera o de un departamento. */
+function abreLista(clave) {
+  const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
+  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, listaDe(x, vista.filas, vista.t, depto), partes('externo'));
+}
+/** El número elegido va al mapa. Si no tiene lugares, o la persona quitó o plegó el mapa, se abre su lista. */
+function llevaAlMapa(id) {
+  if (!dondeDe(id, vista.filas).lugares.length || !$('#pantallas .tb-mapa-caja')) { abreLista(id); return; }
+  if ($('#detalle').open) cierraDetalle($('#detalle'));
+  mapa.acciones.kpi(id);
+  const caja = $('#pantallas .tb-mapa-caja'), { top, bottom } = caja.getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight) caja.scrollIntoView({ block: 'center' }); // en un teléfono el mapa queda más abajo
+}
 const abreTema = (id) => { const t = tema(id); abre(t.titulo, t.cuerpo, t.demo); };
 
 function abreIndicador(id) {
@@ -313,6 +346,13 @@ function salir() {
 
 /** Cada botón de las pantallas, por su atributo data-. */
 const ACCIONES = {
+  ...mapa.acciones,
+  tema: abreUnTema,
+  lista: abreLista,
+  kpi: llevaAlMapa,
+  desglose: () => { conDesglose = !conDesglose; alDia(); },
+  lugares: () => abre('Los departamentos, por tema', tablaLugares(vista.mapa.capas), partes('externo')),
+  lugar: (codigo) => abre(nombreDepto(codigo), detalleLugar(codigo, vista.mapa.capas), partes('externo')),
   dimension: abreTema,
   agua: cambia('agua'),
   transporte: cambia('transporte'),
@@ -327,7 +367,7 @@ const ACCIONES = {
   tabla: () => abre('Probabilidad de más de 20 mm, todas las zonas', detalleTabla(vista.tabla, vista.dias), partes('prospectiva')),
   medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`, partes('interno')),
   verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || []), partes('prospectiva')),
-  fuentes: () => abre('Fuentes de afuera', detalleFuentes(vista.docs.externo, vista.t), partes('externo')),
+  fuentes: () => abre('Fuentes del frente externo', detalleFuentes(vista.docs.externo, vista.t), partes('externo')),
   vencidos: () => abre('Datos internos vencidos', detalleVencidos(vista.bloques, vista.t, (tipo, ambito) => nombreAmbito(tipo, ambito, vista.docs.interno, zona)), partes('interno')),
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),
@@ -338,8 +378,10 @@ const ACCIONES = {
   cerrar: () => cierraDetalle($('#detalle')),
 };
 
+const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
+
 function alTocar(ev) {
-  const el = ev.target.closest('button');
+  const el = ev.target.closest('button, path[data-depto], g[data-lista]');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
   if (ACCIONES[accion]) ACCIONES[accion](valor);
 }
@@ -429,10 +471,7 @@ function escucha() {
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => c.vuelve());
   window.addEventListener('hashchange', alNavegar);
-  for (const m of [apiladas, bajas]) m.addEventListener('change', alDia);
-  let espera = null;
-  window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(alDia, 150); });
-  document.fonts?.ready.then(alDia); // con su letra, el texto mide otra cosa
+  apiladas.addEventListener('change', alDia);
 }
 
 const pideCuenta = () => conPlazo(async (signal) => {
@@ -491,6 +530,7 @@ function siTarda() {
 }
 
 async function empieza() {
+  explicador();
   usaTema();
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;
