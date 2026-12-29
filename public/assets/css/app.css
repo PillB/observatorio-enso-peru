@@ -1299,8 +1299,8 @@ table.grd .chip { white-space: normal; }
   /* Con cambios o correcciones, la hoja sigue siendo una: tres cambios y un mapa más chico. */
   .bol-changes li:nth-child(n + 4) { display: none; }
   .bol-sheet:has(.bol-changes) .bol-svg { max-height: 50mm; }
-  .bol-sheet:has(.bol-changes) { zoom: 0.76; }
-  .bol-ficha:has(.bol-changes) { zoom: 0.66; }
+  .bol-sheet:has(.bol-changes) { zoom: 0.71; }
+  .bol-ficha:has(.bol-changes) { zoom: 0.62; }
   .bol-prob { padding: 4px 8px; margin: 4px 0; }
   .bol-sheet a { color: inherit; text-decoration: none; }
 }
