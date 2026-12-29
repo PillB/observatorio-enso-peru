@@ -27,6 +27,7 @@ import { agencias, peligros } from './modelo3.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
 import { explicador } from './explica.js';
+import { cauces } from './cauces.js';
 import { mapaVivo } from './mapa-vivo.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
@@ -90,7 +91,8 @@ const pestanas = { agua: 'resumen', transporte: 'resumen' };
 const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
 /** El mapa de «Cómo amaneció». Sus límites van aparte de los de las ventanas: aquí se piden al entrar y son los de todo el país. */
 const bordes = geografia({ avisa: () => alDia() });
-const mapa = mapaVivo({ raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
+const rios = cauces({ avisa: () => alDia() });
+const mapa = mapaVivo({ rios, raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
 /** Qué capa y qué días muestra el mapa de «Lo que viene». */
 let previsto = { capa: 'lluvia-viene', dia: JUNTOS };
 const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };

@@ -1,5 +1,6 @@
 // Las tarjetas de los cinco temas, el orden de los departamentos y sus ventanas de detalle. Solo dibuja; qué dice cada número lo
 // deciden temas.js y capas.js.
+import { botonCauces, pieCauces } from './cauces.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
@@ -279,9 +280,9 @@ const deCuandoCapa = (capa, ahora) => (capa.id === 'coinciden' ? html`<button ty
 /** El panel del mapa. El dibujo entra aparte (mapa-vivo.js). ``leyenda``: la de mapa.js. */
 export const panelMapa = (m, leyenda, ahora, { caben = CABEN_LUGARES, lista = 'peores' } = {}) => html`${temasDelMapa(m)}${segundoRenglon(m)}
   <div class="tb-mapa-y"><div class="tb-mapa-c"><div class="tb-mapa-caja" data-aparte="mapa"></div>
-    <div class="tb-mapa-pie">${m.depto ? html`<button type="button" class="tb-btn" data-pais>← Todo el Perú</button>` : ''}${!m.depto && m.capa.finos.size ? html`<button type="button" class="tb-btn" data-corte aria-pressed="${String(m.porDepto)}">Por departamento</button>` : ''}
+    <div class="tb-mapa-pie">${m.depto ? html`<button type="button" class="tb-btn" data-pais>← Todo el Perú</button>` : ''}${!m.depto && m.capa.finos.size ? html`<button type="button" class="tb-btn" data-corte aria-pressed="${String(m.porDepto)}">Por departamento</button>` : ''}${botonCauces(m)}
       <span class="tb-nota">${[m.capa.quien, m.capa.atrasada && 'dato atrasado'].filter(Boolean).join(', ')} ${deCuandoCapa(m.capa, ahora)} ${[m.capa.nota, m.falta].filter(Boolean).join(' ')}</span></div>
-    ${leyenda}</div>
+    ${pieCauces(m)}${leyenda}</div>
     ${alLado(m, caben, lista)}</div>`;
 
 /** Lo que dice el mapa plegado. */

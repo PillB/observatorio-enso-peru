@@ -1,0 +1,105 @@
+"""Ríos, quebradas y puntos críticos del mapa de «Cómo amaneció»: los archivos contra sus fuentes, y el botón en un navegador."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from test_tablero_pantallas import abre, sitio  # noqa: F401
+from test_tablero_personal import dia_real  # noqa: F401
+from tools.build_rios_tablero import Cerca, por_departamento, sin_relleno
+
+RAIZ = Path(__file__).resolve().parents[2]
+CAPAS = RAIZ / "public" / "assets" / "capas" / "rios"
+DEPTOS = [f"{k:02d}" for k in range(1, 26)]
+
+
+def _doc(nombre: str) -> dict:
+    return json.loads((CAPAS / f"{nombre}.json").read_text(encoding="utf-8"))
+
+
+def _inicios(doc: dict) -> list[tuple[float, float]]:
+    """Dónde empieza cada trazo, en grados."""
+    from tools.build_peru_map import BOX, COS, K
+
+    trazos = "".join(t for g in ("rios", "chicos", "quebradas", "conPunto") for _, t in doc[g])
+    return [(float(x) / COS / K + BOX[0], BOX[3] - float(y) / K) for x, y in re.findall(r"M(-?[\d.]+) (-?[\d.]+)", trazos)]
+
+
+def _fuera(p, caja) -> bool:
+    # 0,1°: el trazo se redondea y el límite departamental también está simplificado
+    return not (caja[0] - 0.1 <= p[0] <= caja[2] + 0.1 and caja[1] - 0.1 <= p[1] <= caja[3] + 0.1)
+
+
+def test_cada_trazo_empieza_dentro_de_su_departamento():
+    from enso.limites import limits
+
+    lim = limits()
+    for d in DEPTOS:
+        caja, inicios = [v / lim.scale for v in lim.levels[2][d]["bbox"]], _inicios(_doc(d))
+        assert inicios, d
+        assert [p for p in inicios if _fuera(p, caja)] == [], d
+
+
+@pytest.mark.parametrize(("depto", "rio"), [("20", "Río Piura"), ("15", "Río Rímac"), ("24", "Río Tumbes"), ("16", "Río Marañón"), ("11", "Río Ica")])
+def test_los_rios_que_todos_conocen_estan_en_su_departamento(depto, rio):
+    doc = _doc(depto)
+    assert rio in {n for g in ("rios", "anchos") for n, _ in doc[g]}
+
+
+def test_en_el_pais_no_faltan_los_rios_mas_grandes():
+    # El 29 de diciembre faltaban: la Carta los trae como áreas y no como líneas.
+    doc = _doc("pais")
+    assert {"Río Amazonas", "Río Ucayali", "Río Marañón", "Río Napo", "Río Madre de Dios"} <= {n for g in ("rios", "anchos") for n, _ in doc[g]}
+
+
+def test_el_relleno_de_la_carta_no_es_un_nombre():
+    assert [sin_relleno(n) for n in ("UNK", "Unk", "N/P", "Quebrada", "Qda.", "Río S/N")] == [""] * 6
+    assert [sin_relleno(n) for n in ("Río Unkal", "Quebrada Honda", "Río Napo")] == ["Río Unkal", "Quebrada Honda", "Río Napo"]
+
+
+def test_cerca_corta_en_250_metros():
+    # 0,001° de latitud son 110,57 m: el cauce pasa a 243 m del primer punto y a 265 m del segundo.
+    cauce = [(-79.05, -8.0), (-78.95, -8.0)]
+    assert Cerca([(-79.0, -8.0022)]).toca(cauce)
+    assert not Cerca([(-79.0, -8.0024)]).toca(cauce)
+
+
+def test_un_rio_que_cruza_dos_departamentos_se_corta_sin_dejar_hueco():
+    class Grid:
+        def district(self, x, _y):
+            return "010101" if x < -780000 else "020101"
+
+    linea = [(-78.2, -5.0), (-78.1, -5.0), (-77.9, -5.0), (-77.8, -5.0)]
+    assert por_departamento(linea, Grid()) == [("01", linea[:2]), ("02", linea[1:])]
+
+
+BOTON = "[data-cauces]"
+
+
+@pytest.mark.browser
+def test_el_boton_dibuja_los_rios_y_al_acercar_salen_las_quebradas_y_no_pinta_un_aviso(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    assert page.locator(".tb-cauces").count() == 0
+    antes = page.locator("[data-aparte='mapa'] path[data-depto]").evaluate_all("l => l.map(x => x.getAttribute('class'))")
+    page.locator(BOTON).click()
+    page.wait_for_selector(".tb-cauces .tb-rio", state="attached")
+    assert page.locator(BOTON).get_attribute("aria-pressed") == "true"
+    assert page.locator("[data-aparte='mapa'] path[data-depto]").evaluate_all("l => l.map(x => x.getAttribute('class'))") == antes
+    page.locator("[data-aparte='mapa'] path[data-depto='20']").click()  # los ríos no se comen el toque
+    page.wait_for_selector(".tb-cauces .tb-qda", state="attached")
+    assert "No indican que hoy haya un aviso" in page.locator(".tb-pie-cauces").inner_text()
+    page.locator(BOTON).click()
+    assert page.locator(".tb-cauces, .tb-pie-cauces").count() == 0
+
+
+@pytest.mark.browser
+def test_si_los_rios_no_cargan_lo_dice_y_el_mapa_sigue(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    page.route("**/capas/rios/*.json", lambda r: r.fulfill(status=503, body=""))
+    page.locator(BOTON).click()
+    page.wait_for_selector(".tb-pie-cauces:has-text('no cargaron')")
+    assert page.locator("[data-aparte='mapa'] path[data-depto]").count() == 25
