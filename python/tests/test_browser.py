@@ -458,6 +458,13 @@ def test_architecture_explorer_navigates_from_the_diagrams_to_their_annexes(site
       return bad;
     }""")
     assert not outside, outside
+    # El menú es más alto que una pantalla de portátil: al abrir el último anexo, su entrada queda a la vista.
+    page.set_viewport_size({"width": 1440, "height": 720})
+    last = page.locator(".ax-nav [data-view^=a]").last
+    page.goto(f"{base}arquitectura.html#{last.get_attribute('data-view')}")
+    page.reload()
+    expect(last).to_have_attribute("aria-current", "page", timeout=10000)
+    expect(last).to_be_in_viewport(ratio=0.9)  # sin la corrección: 0; con ella, 0,99 por el redondeo
     assert not page.errors, page.errors
     # Desde Metodología, la etiqueta de una caja abre su anexo en el explorador.
     go(page, base, "metodologia")

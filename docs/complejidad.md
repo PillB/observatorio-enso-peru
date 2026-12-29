@@ -109,12 +109,12 @@ los fragmentos contados a mano.
   implementación libre, mantenida y con versión fija para los dos lenguajes; v(G) es la que tiene base en pruebas
   (el número de casos de prueba de NIST). Un `switch` o una tabla de casos largos y planos pasa el techo igual: se
   resuelve con una tabla (dict u objeto).
-- **La lista es larga** (734 funciones al ponerla): el techo protege lo nuevo y obliga a que lo viejo no empeore;
+- **La lista es larga** (734 funciones al ponerla, 692 el 28 de diciembre de 2026): el techo protege lo nuevo y obliga a que lo viejo no empeore;
   no arregla lo viejo. Bajarlo es trabajo aparte, función por función, empezando por las de `--report`.
 - **Los nombres de las funciones anónimas** llevan un número de orden (`(map callback) #2`): si se agrega una antes,
   la de la lista cambia de número y aparece como «NO EXISTE» + «NUEVA». `--update` lo traslada si el número de
   complejidad es el mismo; si además cambió, hay que darle nombre a la función (mejor de todos modos).
 - **El renombre** se detecta solo por archivo y número: dos funciones de la lista con el mismo número en el mismo
   archivo no se trasladan solas.
-- **Python 3.11**: `python/enso/hazardparse.py` usa comillas repetidas dentro de un f-string (PEP 701, Python 3.12),
-  así que en 3.11 no se analiza; la revisión sale con 2 y lo dice. CI usa 3.12.
+- **Python 3.11**: es lo mínimo que pide el recolector del Perú, y una sintaxis de 3.12 (comillas repetidas dentro de un
+  f-string, PEP 701) lo rompería. El trabajo `lint` compila antes todo el código con 3.11; la complejidad se mide con 3.12.
