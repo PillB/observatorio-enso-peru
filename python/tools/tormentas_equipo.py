@@ -121,18 +121,19 @@ def _cliente():
     return httpx.Client(timeout=60, headers={"User-Agent": UA}, follow_redirects=False)
 
 
-def _corre(raiz: Path, lee: Optional[Callable[[], str]]) -> dict:
+def _corre(raiz: Path, lee: Optional[Callable[[], str]], siempre: dict) -> dict:
     from enso.tormentas import vuelta
     with _cliente() as cliente:
-        v = vuelta.Vuelta(raiz, vuelta.red_de(raiz, cliente), _envia(cliente, lee), equipo.lee_estado(raiz),
+        v = vuelta.Vuelta(raiz, vuelta.red_de(raiz, cliente), _envia(cliente, lee), {**equipo.lee_estado(raiz), **siempre},
                           guarda=lambda e: equipo.guarda_estado(raiz, e), publicado=lambda: _publicado(cliente))
         estado = v.corre()
     equipo.anota(raiz, datetime.now(timezone.utc), **estado, **({"rastros": v.rastros} if v.rastros else {}))
     return estado
 
 
-def una_vuelta(raiz: Path, lee: Optional[Callable[[], str]] = None, trabada_s: Optional[int] = None) -> int:
-    """``lee`` entrega la clave del tablero y ``trabada_s`` es cuánto se le espera; si no se dicen, lo de esta computadora."""
+def una_vuelta(raiz: Path, lee: Optional[Callable[[], str]] = None, trabada_s: Optional[int] = None, **siempre) -> int:
+    """``lee`` entrega la clave del tablero y ``trabada_s`` es cuánto se le espera; si no se dicen, lo de esta computadora. ``siempre`` es lo
+    del estado que vale aunque se borre."""
     with equipo.turno(raiz) as es_mio:
         if not es_mio:
             return 0
@@ -141,7 +142,7 @@ def una_vuelta(raiz: Path, lee: Optional[Callable[[], str]] = None, trabada_s: O
             empezo = datetime.now(timezone.utc)
             faulthandler.dump_traceback_later(trabada_s or TRABADA_S, exit=True, file=sys.__stderr__)
             try:
-                estado = _corre(raiz, lee)
+                estado = _corre(raiz, lee, siempre)
             finally:
                 faulthandler.cancel_dump_traceback_later()
             if (datetime.now(timezone.utc) - empezo).total_seconds() < CADA_S:
@@ -293,7 +294,7 @@ def elige_disco(raiz: Path, ruta: str) -> str:
 
 def elige_respaldo(raiz: Path, si: bool) -> str:
     equipo.cambia_estado(raiz, respaldo=si)
-    return ("Desde ahora es el respaldo: sigue calculando, y envía solo si el tablero se queda media hora atrás" if si else
+    return ("Desde ahora es el respaldo: sigue calculando, y envía si el tablero se queda media hora atrás, o una vez por semana para probar que puede" if si else
             "Desde ahora envía cada cálculo")
 
 

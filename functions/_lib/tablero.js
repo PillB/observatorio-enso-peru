@@ -9,7 +9,7 @@
 //   GET  historial?id=     GET exportar?tipo= para el área que escribe ese tipo
 //   GET  config            POST config        administrador
 //   POST ingesta/externo, /publico, /prospectiva   robot con TABLERO_INGESTA_TOKEN
-//   POST ingesta/tormentas, ingesta/radar     la computadora que los calcula, con TABLERO_TORMENTAS_TOKEN
+//   POST ingesta/tormentas, ingesta/radar     la computadora que los calcula, con TABLERO_TORMENTAS_TOKEN; tormentas, también TABLERO_TORMENTAS_RESPALDO_TOKEN
 //   GET  salud                                pública: si está configurado y hace cuántas horas llegó cada documento
 //   GET  tormentas, GET radar                públicas: el último documento de tormentas o del radar, o null (tablero-tormentas.js)
 //   GET  publico                              pública: agua, vías y otros cuatro temas, la parte pública que manda el robot (tablero-publico.js)

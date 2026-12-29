@@ -237,7 +237,8 @@ marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovi
 
 ## El reloj
 
-Corre en dos lugares: en Google Cloud, que no se duerme, y en una Mac que queda de respaldo. En los dos es el mismo programa.
+Corre en Google Cloud, que no se duerme, y en una Mac que queda de respaldo. Puede haber otro respaldo [al lado de un n8n](#el-respaldo-al-lado-de-n8n). En todos es el
+mismo programa.
 
 `tools/tormentas_equipo.py` corre en la Mac cada 15 minutos (launchd). Cada vuelta mira si hay una imagen nueva, calcula, revisa
 el documento contra el contrato, lo envía, cuenta un día terminado si toca, rehace las horas que faltaron y ordena lo guardado. Son
@@ -267,7 +268,7 @@ se sube al terminar.
 | Dos vueltas a la vez | No debería: cada una dura 10 minutos como mucho y son cada 15. Si pasa, la segunda en terminar no guarda y lo dice |
 | Un error del programa arruina lo guardado | Hay una copia de cada uno de los últimos siete días (`copia-lunes.tar`…), hecha antes de la primera vuelta del día. Se vuelve a una con `gcloud storage cp gs://…-memoria/copia-lunes.tar gs://…-memoria/tormentas.tar` |
 | Alguien borra lo guardado | Sigue sola con la copia más nueva, y lo dice |
-| Google se detiene | La Mac, si está despierta, envía en cuanto lo publicado se queda media hora atrás, y después cada 15 minutos hasta que la otra vuelva. La cuenta de los aciertos se queda en el último día de Google, con su fecha: a los 3 días se abre su incidencia |
+| Google se detiene | Un respaldo, si está despierto, envía en cuanto lo publicado se queda media hora atrás, y después cada 15 minutos hasta que la otra vuelva. La cuenta de los aciertos se queda en el último día de Google, con su fecha: a los 3 días se abre su incidencia |
 
 **Instalarla.** En [Cloud Shell](https://shell.cloud.google.com), la terminal que Google da en el navegador, con una cuenta que tenga la facturación
 activada. En el periodo de prueba también corre y no se cobra nada, pero a los 90 días, o al acabarse el crédito, Google detiene todo y 30 días
@@ -307,6 +308,59 @@ tope: a los 10 dólares del mes (36 soles) detiene Cloud Run en ese proyecto has
 gratis, así que un mes normal son 4 de esos 10 y se paga cero. Google tarda en enterarse de lo gastado, y lo que pase de ahí mientras tanto se paga. Sus páginas nombran Cloud Run sin
 decir si el tope alcanza a los trabajos programados, como este. `nube/tormentas/prueba.sh` corre el contenedor entero en cualquier computadora con docker, con la
 NOAA de verdad y un depósito y un tablero de mentira.
+
+### El respaldo al lado de n8n
+
+Cubre lo que la Mac no puede: que Google falle, llegue al tope de gasto o se termine su periodo de prueba mientras la Mac duerme. Es el mismo contenedor de
+Google, con lo guardado en un volumen de Docker, y `tools/tormentas_servidor.py` esperando pedidos. Cada 15 minutos, a los minutos 10, 25, 40 y 55, un flujo de n8n
+(`n8n/tormentas-respaldo/`) le pide una vuelta, mira el sitio y avisa si algo anda mal. Por qué así, en D12 y T350.
+
+**Cuándo envía.** Si la imagen publicada tiene 30 minutos o más que la suya, o una vez por semana para probar que puede («ensayo»). El primer ensayo sale al
+instalarlo: si la clave no sirve, se sabe ese día. Un ensayo lleva la cuenta de aciertos de Google y dura en la página hasta su vuelta siguiente, 15 minutos como mucho.
+La Mac hace lo mismo. Si las dos despiertan a la vez, queda el pronóstico más nuevo y desde ahí envía una sola.
+
+| Qué cubre | Qué no |
+|---|---|
+| Google caído, detenido por el tope o borrado | El sitio o su base caídos |
+| La Mac dormida o apagada | La NOAA sin imágenes |
+| Una clave vencida, dentro de la semana, y sin parar a los otros: la suya es aparte | Un error del cálculo: los tres corren el mismo |
+| | El radar: el SENAMHI rechaza los servidores de fuera del Perú |
+| | El propio servidor de n8n caído. Con Google y la Mac también detenidos, lo único que avisa es la incidencia de las 24 horas |
+
+**Qué hace falta.** Un n8n que corra en Docker, 1 procesador, 1,5 GB de memoria mientras calcula (10 segundos; el resto del tiempo, 25 MB) y 3 GB de disco. Baja unos 330 MB al
+día. Sirve en servidores Intel, AMD y ARM.
+
+**Instalarlo**, en el servidor de n8n. `<n8n>` es el nombre de su contenedor, el que dice `docker ps`:
+
+```bash
+git clone --depth 1 https://github.com/PillB/observatorio-enso-peru && cd observatorio-enso-peru/nube/tormentas
+docker inspect --format '{{range $red, $_ := .NetworkSettings.Networks}}{{println $red}}{{end}}' <n8n>   # la red de n8n
+(umask 077; read -rp 'Red: ' red; read -rsp 'Clave: ' clave; printf 'RED_N8N=%s\nTABLERO_TORMENTAS_TOKEN=%s\n' "$red" "$clave" > .env)
+docker compose up --detach --build
+```
+
+La clave es la de `TABLERO_TORMENTAS_RESPALDO_TOKEN`, un secreto de Cloudflare propio de este respaldo: el propietario la inventa (`openssl rand -hex 32`), la pega en Cloudflare
+y la entrega por un medio privado. Queda solo en `.env`, que git no sube. El contenedor no abre ningún puerto del servidor.
+
+En n8n se importa `n8n/tormentas-respaldo/enso-n8n-tormentas-respaldo.json`, se elige `Avisar fallas` en **Settings → Error workflow**, se prueba con **Execute workflow** y se
+activa. Si ese n8n tiene `N8N_SSRF_PROTECTION_ENABLED=true`, necesita además `N8N_SSRF_ALLOWED_HOSTNAMES=tormentas`.
+
+**Saber si anda.** La salida de «Revisar» dice `bien`, y `respaldo` qué hizo: `ensayo` la primera vez y `callo` después, mientras Google vaya al día. `docker logs --tail 5
+tormentas` muestra las últimas vueltas. **Actualizarlo:** `git pull && docker compose up --detach --build`, en la misma carpeta. **Quitarlo:** desactivar el flujo y `docker compose down --volumes`.
+
+| Lo que contesta `POST /vuelta` | Qué quiere decir |
+|---|---|
+| 200, `"resultado": "callo"` | Lo publicado va al día |
+| 200, `"resultado": "ensayo"` | Iba al día y envió igual, para probar que puede |
+| 200, `"resultado": "envio"` | El principal se detuvo y este está enviando |
+| 200, `"resultado": "nada nuevo"` | No hay una imagen nueva desde la vuelta anterior |
+| 409, `"resultado": "ocupado"` | La vuelta anterior no terminó |
+| 500, `"resultado": "falla"` | `fallas` dice por qué. Las más comunes están en la tabla de más abajo |
+
+`seguidas` es cuántas vueltas van con una falla o enviando. n8n avisa a la segunda y después cada 6 horas; si el contenedor o el sitio no contestan, a la 1, las 7, las 13 y las 19. Sin
+contenedor también sirve: con `calcula` vacío en «Configuración», el flujo solo mira el sitio y avisa cuando el último pronóstico tiene más de una hora.
+
+`nube/tormentas/prueba-n8n.sh` corre todo junto con docker: el contenedor, el flujo en un n8n de verdad, la NOAA de verdad y un tablero de mentira.
 
 ### Si se apaga, se duerme o se corta
 
@@ -355,7 +409,7 @@ llavero y repetir los dos pasos.
 la Mac entre en reposo automáticamente con el adaptador conectado y la pantalla apagada*. Con batería se duerme.
 
 **Si se detiene:** a los 90 minutos de la última imagen la página deja de mostrar proyección y dice que no hay dato. A las 24
-horas se abre la incidencia «No se calculan las tormentas»; antes no, porque una Mac duerme de noche (cuando lleve unos días en Google, ese plazo se
+horas se abre la incidencia «No se calculan las tormentas» (el flujo de n8n, si está, avisa a la hora); antes no, porque una Mac duerme de noche (cuando lleve unos días en Google, ese plazo se
 baja). `--estado` dice qué falla: el de `tormentas_equipo.py` en la Mac y el de `instala.sh` en Cloud Shell. Si se detuvo a propósito, la variable del repositorio `TORMENTAS` con el valor `no` cierra el aviso.
 El pronóstico de radar tiene las suyas: «No llega el pronóstico de radar», a las 24 horas sin recibirlo, y «No hay imágenes del radar de Piura» o «de Lima» si falta uno y
 el otro sigue. Se cierran solas o con la variable `RADAR` en `no`. Si nunca llegó uno, no avisa.
@@ -533,3 +587,15 @@ Alternativas: esperar a que D9 decida y no mostrar nada del radar; enlazar solo 
 3. Lima tiene pocos días de imágenes y no publica lluvia, sino la fuerza del eco. Fixed: sale con la cuenta y sin porcentaje hasta que junte 8 días de lluvia, y ni el texto ni el mapa dan milímetros: `test_piura_y_lima_salen_arriba_con_su_hora_y_caben`.
 4. El centro de Lima está a 55 km de un radar que se usa hasta 60: de la lluvia que entra por el oeste no hay aviso. Fixed: donde el aire viene de fuera del alcance dice «no se sabe», y no «no llueve». Lo mismo detrás de los cerros (Trade-off T47).
 5. El SENAMHI ya da un [pronóstico oficial a 2 horas](https://observatorio.senamhi.gob.pe/avisos/aviso-lluvia-muy-corto-plazo/radar), y dos números distintos confunden. Trade-off T46: el oficial se enlaza arriba, el nuestro dice que es experimental, y no se afirma que sea mejor porque ninguno publicó sus aciertos.
+
+### D12. Un segundo respaldo, al lado de n8n
+
+Alternativas: que n8n calcule en sus propios nodos; que le pida a Google otra vuelta; que encienda una corrida de GitHub Actions; o que solo avise. El propietario pidió el
+28 de diciembre que el n8n de un colega sea respaldo.
+
+1. Un respaldo que nadie usa se descubre roto el día que hace falta: la clave cambió, o el tablero ya no recibe ese documento. Fixed: envía uno de verdad al instalarlo y otro cada semana (`test_una_vez_por_semana_el_respaldo_envia_para_probar_que_puede`). Trade-off T350: una vez por semana y durante 15 minutos la página muestra el cálculo del respaldo.
+2. Los nodos de n8n parecen el lugar natural para calcular. Does not apply: el de código [corta a los 60 segundos](https://docs.n8n.io/deploy/host-n8n/configure-n8n/basic-configuration/use-environment-variables/task-runners.md) y no trae estas bibliotecas, y el que corre órdenes viene [apagado desde n8n 2](https://docs.n8n.io/changelog/v20-breaking-changes). Un contenedor aparte, al que se llama por HTTP, no toca al n8n del colega.
+3. Pedirle a Google otra vuelta sirve solo si falló su reloj, no si está caído, sin saldo o borrado. Y GitHub Actions no es un servidor para una aplicación, según sus términos (D5). Por eso calcula aparte.
+4. La clave queda en un servidor ajeno. Fixed: es otra, abre solo las tormentas y se anula sin parar a Google ni a la Mac (`el respaldo tiene su propio token`, en `tablero_tormentas.test.mjs`). Trade-off T350: quien la tenga puede publicar un pronóstico de tormentas falso hasta que se anule.
+5. Con dos respaldos, los dos despiertan a la vez y uno recibe un «no» del tablero, que parecería una falla. Fixed: si ya hay uno más nuevo publicado, calla; y desde ahí envía uno solo (`test_dos_respaldos_a_la_vez_no_se_estorban_ni_pierden_la_cuenta`).
+6. Cuatro avisos por hora durante una noche hacen que nadie los lea. Fixed: avisa a la segunda vuelta con el mismo problema y después cada 6 horas (`tormentas-respaldo.test.mjs`).
