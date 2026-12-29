@@ -21,6 +21,7 @@ from email.utils import format_datetime
 from pathlib import Path
 
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from enso.tablero import externo
 from enso.tablero.ext_base import LIMA, Contexto, desde_iso, pedir_de
 from test_geo_console import _need_node
@@ -36,7 +37,7 @@ AHORA = datetime(2027, 1, 4, 12, 10, tzinfo=timezone.utc)
 CABECERAS = {"Date": "Mon, 04 Jan 2027 12:10:00 GMT", "ETag": '"a"'}
 
 
-@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-reciente.test.mjs", "tablero-temas.test.mjs", "tablero-vivo.test.mjs", "tablero-cifras.test.mjs", "tablero-listas.test.mjs", "tablero-indicadores.test.mjs",
+@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-reciente.test.mjs", "tablero-temas.test.mjs", "tablero-cinco-temas.test.mjs", "tablero-vivo.test.mjs", "tablero-cifras.test.mjs", "tablero-listas.test.mjs", "tablero-indicadores.test.mjs",
                                      "tablero-cortes.test.mjs", "tablero-vias.test.mjs"])
 def test_la_logica_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
@@ -82,8 +83,10 @@ class Api:
             return
         elif self.falla:
             route.fulfill(status=self.falla, headers=CABECERAS, body="<h1>Error interno</h1>")
-        elif ruta == "tormentas":  # la única que se lee sin cuenta
+        elif ruta == "tormentas":
             route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("tormentas"))
+        elif ruta == "publico":
+            route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("externo"))
         elif not self.sesion:
             route.fulfill(status=401, headers=CABECERAS, json={"error": "Inicie sesión."})
         elif ruta == "estado":
@@ -111,6 +114,10 @@ def abre(browser, sitio, request):
         page, api = ctx.new_page(), Api(copy.deepcopy(EJEMPLOS) if docs is None else docs, sesion)
         page.on("pageerror", lambda e: fallas.append(str(e)))
         page.on("request", lambda r: None if r.url.startswith(sitio) else fallas.append(f"pide a un tercero: {r.url}"))
+        pendientes = set()
+        page.on("request", pendientes.add)
+        for fin in ("requestfinished", "requestfailed"):
+            page.on(fin, pendientes.discard)
         page.clock.install(time=ahora)
         page.route("**/api/tablero/**", api.atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
@@ -118,7 +125,10 @@ def abre(browser, sitio, request):
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
         page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")  # las líneas propias llegan después
-        page.wait_for_load_state("networkidle")  # con el reloj falso, adelantar un minuto vence lo que todavía se está leyendo
+        try:
+            page.wait_for_load_state("networkidle")  # con el reloj falso, adelantar un minuto vence lo que todavía se está leyendo
+        except PlaywrightTimeout:  # Firefox pierde a veces el aviso; lo que importa es que no quede nada por leer
+            assert not pendientes, f"la página no terminó de leer: {sorted(r.url for r in pendientes)}"
         return page, api
 
     yield _abre

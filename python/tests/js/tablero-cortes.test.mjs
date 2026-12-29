@@ -243,3 +243,22 @@ test('un tema sin vista propia no dice «Además», y si todo está en calma lo 
   assert.doesNotMatch(dice(3), /<h3>Además/);
   assert.match(dice(0), /Ningún lugar con alertas ni casos/);
 });
+
+test('las horas de un corte no pasan por un estado oficial, y el estado del ENFEN sí', async () => {
+  const { sinColor } = await import('../../../public/assets/js/tablero/modelo1.js');
+  const amarillo = [1, 2].map((k) => corte(`${k}`, distrito('150103', 'Ate (Lima)'), 10, 'amarillo'));
+  const f = agua(cuenta('PE', 2), imprevistos('PE', 2), ...amarillo), enfen = { ...f.lista[0], familia: 'enfen-alerta', id: 'enfen-alerta:PE', rango: null, nivel: { texto: 'Alerta de El Niño Costero' } };
+  assert.deepEqual(sinColor([...f.lista, enfen]).map((i) => i.id), ['enfen-alerta:PE']);
+});
+
+test('la ventana de «Indicadores» dice qué va en rojo según el tema, y nunca deja la frase a medias', () => {
+  const { lista } = agua(...TODOS), dice = String(detalleDimension({ id: 'familia', titulo: 'x', lista: lista.filter((i) => i.familia === 'corte-imprevisto'), antiguos: [] }, AHORA));
+  assert.match(dice, /En rojo, todo corte de más de 8 horas/);
+});
+
+test('en el horario, «conexiones» acompaña solo a una cifra', () => {
+  const dice = String(detalleDimension(agua(...TODOS), AHORA, { pestana: 'mapa', geo: {} })), celdas = [...dice.matchAll(/<td class="([^"]*)"><b>([^<]*)<\/b><\/td>/g)].map(([, c, b]) => [c, b]);
+  assert.equal(celdas.length, 5);
+  for (const [clase, texto] of celdas) assert.equal(clase === 'tb-con', texto !== 'sin dato', texto);
+  assert.ok(celdas.some(([, b]) => b === 'sin dato'));
+});

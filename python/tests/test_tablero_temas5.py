@@ -1,6 +1,6 @@
 """Los datos fijos de los cinco temas del Tablero contra la fuente de la que se copiaron: nombres de provincia y personas por
 departamento. Un código mal copiado pintaría otra provincia, y una población vieja cambiaría quién encabeza el dengue.
-La lógica se prueba con ``tablero-temas.test.mjs``; las pantallas, con ``test_tablero_pantallas.py``.
+La lógica se prueba con ``tablero-cinco-temas.test.mjs``; las pantallas, con ``test_tablero_pantallas.py``.
 """
 
 from __future__ import annotations
