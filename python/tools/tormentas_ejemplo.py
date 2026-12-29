@@ -13,7 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
-from enso.tormentas import ambiente, archivo, ciclo, comprueba, documento, goes, malla, modelo
+from enso import disco
+from enso.tormentas import ambiente, ciclo, comprueba, documento, goes, malla, modelo
 
 DESTINO = Path(__file__).resolve().parents[2] / "docs/tablero/contrato/ejemplos/tormentas.json"
 SIN_CORREGIR = np.arange(len(documento.PELDANOS))
@@ -59,5 +60,5 @@ def comprobados(dias: int = 12) -> list[dict]:
 
 
 if __name__ == "__main__":
-    archivo.escribe(DESTINO, documento.escribe(ejemplo()))
+    disco.escribe(DESTINO, documento.escribe(ejemplo()))
     print(DESTINO, DESTINO.stat().st_size)

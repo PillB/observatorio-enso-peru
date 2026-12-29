@@ -146,6 +146,23 @@ El intervalo sale de sortear bloques de 5 días y no celdas: dos celdas de la mi
 quiere decir 3 horas sin lluvia fuerte antes: acertar que sigue lloviendo es lo fácil. Una marca es una racha de horas
 marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovió fuerte ahí.
 
+### Contra los rivales y contra pluviómetros: la regla, antes de mirar
+
+Escrito el 29 de diciembre de 2026, antes de calcular un solo resultado. La cuenta la hace `tools/tormentas_rivales.py`.
+
+**Las dos preguntas.** ¿Hay un método publicado que gane con los mismos datos? ¿Se cumple lo que decimos si quien mide es un pluviómetro y no el mismo satélite?
+
+- **Los rivales.** *pySTEPS*, la referencia abierta con que se comparan los métodos nuevos: conjunto STEPS de 12 miembros, con sus valores de
+  fábrica. *Una red neuronal* (U-Net) que recibe los mismos campos que los árboles, ajustada con lo anterior a noviembre de 2026.
+- **Los árboles que compiten** son los de «Hacia adelante»: los publicados ya vieron esos días.
+- **Los días.** Del 8 de noviembre al 27 de diciembre de 2026, y los 26 del examen. Ningún rival se retoca después de verlos. El examen no elige nada: solo confirma o desmiente.
+- **La vara,** la misma de las rondas 8 y 9: un rival, o su mezcla con los árboles, se adopta si en la ventana de 3 a 6 horas gana 2 puntos o más en todo el
+  Perú, con todo su intervalo del 90 % sobre cero, y no pierde más de medio punto en la costa. Si no, se informa y no se usa.
+- **A pySTEPS se le da ventaja.** Además de su puntaje tal cual, se calcula el mejor que podría tener si alguien corrigiera su probabilidad conociendo el resultado
+  (la curva isotónica de [Dimitriadis y otros, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7923594/)). Si así tampoco gana, no es por falta de ajuste.
+- **Los pluviómetros.** Los automáticos del IDEAM en el sur de Colombia, que miden cada 10 minutos y caen dentro de nuestra malla. Fuerte es 5 mm o más en
+  60 minutos seguidos dentro de la ventana. No son del Perú: los del SENAMHI abiertos dan un número por día. Se usa el modelo publicado, solo en días que no vio.
+
 ## Rutas que se probaron y se descartaron
 
 | Ronda | Qué se probó | Qué se vio | Qué se hizo |

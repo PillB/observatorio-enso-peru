@@ -37,8 +37,9 @@ from typing import Callable, Iterable, Iterator
 import httpx
 import numpy as np
 
+from enso import disco
 from enso.tablero.pro_red import FuenteError, pide
-from enso.tormentas import ambiente, arboles, archivo, comprueba, documento, ecmwf, gfs, goes, malla, modelo, movimiento, rasgos, recalibra
+from enso.tormentas import ambiente, arboles, comprueba, documento, ecmwf, gfs, goes, malla, modelo, movimiento, rasgos, recalibra
 from enso.tormentas.rasgos import CON_TIEMPO, DEMORA_MIN, FUERTE, VENTANAS
 
 UTC = timezone.utc
@@ -86,7 +87,7 @@ def bajar_europeo(corrida: datetime, cache: Path, cliente: httpx.Client) -> str:
                 raise
     buf = io.BytesIO()
     np.savez_compressed(buf, **a.campos)
-    archivo.escribe(destino, buf.getvalue())
+    disco.escribe(destino, buf.getvalue())
     return "bajada"
 
 
