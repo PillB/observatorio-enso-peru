@@ -84,7 +84,7 @@ crecimiento. La primera semana es la del 11 de octubre, para poder comparar la p
 | T367 | 28 dic 2026 | En los diseños densos y en la sala, un número con bandera puede callar «Ya ocurre» | Hay que saber que sin rótulo es algo que ya pasó | Un pronóstico siempre lo dice. Con la bandera no cabían los dos | Con T371 |
 | T368 | 28 dic 2026 | Cuatro diseños alternativos (con departamentos, tira, columnas y tabla) piden bajar hasta 121 px en una portátil, y el de certeza hasta 80 | No se ven de una vez | El de siempre, con los datos del 28 de diciembre, pide 12 px o menos, y en el Modo sala 34 o menos; sin la bandera eran 14 y 29; los otros son para comparar | Si alguien se queda con uno |
 | T369 | 28 dic 2026 | No se mide qué diseño prefiere la gente | La comparación la decide cada persona, sin estadística | No se mide a nadie sin que el propietario lo decida | Si lo pide |
-| T411 | 29 dic 2026 | Si el robot se detiene, cada nivel sigue en pantalla hasta el atraso máximo de su fuente, y no hasta 24 horas para todos | Un aviso de quebradas puede verse 38 horas, con la franja que dice desde cuándo no hay lectura | Cada fuente publica a su ritmo: apagarlas todas a las 24 horas borraría rojos que siguen vigentes | Si alguien toma por nuevo un aviso viejo |
+| T412 | 29 dic 2026 | Si el robot se detiene, cada nivel sigue en pantalla hasta el atraso máximo de su fuente, y no hasta 24 horas para todos | Un aviso de quebradas puede verse 38 horas, con la franja que dice desde cuándo no hay lectura | Cada fuente publica a su ritmo: apagarlas todas a las 24 horas borraría rojos que siguen vigentes | Si alguien toma por nuevo un aviso viejo |
 
 ## Primera ronda de revisión externa
 
@@ -157,7 +157,7 @@ La segunda ronda externa, sobre las cuentas, halló ocho; seis eran de esta part
 
 También señaló tres pruebas que pasaban sin su arreglo. Dos se completaron. La tercera pedía distinguir 24,96 % sin redondear, pero en los dos casos se escribe «25 %»: no hay nada que ver.
 
-La tercera ronda externa miró qué pasa cuando una fuente cae, se atrasa o manda algo raro. Halló ocho; cinco se corrigieron aquí, uno es una compensación (T411) y los de «Lo que viene» van en la otra ronda:
+La tercera ronda externa miró qué pasa cuando una fuente cae, se atrasa o manda algo raro. Halló ocho; cinco se corrigieron aquí, uno es una compensación (T412) y los de «Lo que viene» van en la otra ronda:
 
 | Qué pasaba | Qué hace ahora | Prueba |
 |---|---|---|
