@@ -31,7 +31,11 @@ BASE_MAXIMA_MB = 500
 
 
 class NoGuardado(RuntimeError):
-    """El tablero respondió que no, o no respondió. El texto dice por qué."""
+    """El tablero respondió que no, o no respondió. El texto dice por qué, y ``guardado``, la hora del que tiene si es que no es más viejo."""
+
+    def __init__(self, texto: str, guardado: str = ""):
+        super().__init__(texto)
+        self.guardado = guardado
 
 
 def destino(url: str, tipo: str = "externo") -> str:
@@ -70,6 +74,11 @@ def _anota_base(mb: object) -> None:
             f.write(f"base_mb={mb}\n")
 
 
+def _rechazo(codigo: int, dicho: dict) -> NoGuardado:
+    return NoGuardado(f"HTTP {codigo}: {str(dicho.get('error') or 'respuesta que no es de la ingesta')[:300]}",
+                      str(dicho.get("generadoEn") or "") if codigo == 409 else "")
+
+
 def envia(cuerpo: bytes, url: str, token: str, cliente: httpx.Client, dormir: Callable[[float], None] = time.sleep) -> str:
     """Repetir es seguro: el mismo documento no se guarda dos veces. Un 200 no basta: la respuesta tiene que nombrar la
     hora de este documento, porque una página de Cloudflare también responde 200."""
@@ -86,7 +95,7 @@ def envia(cuerpo: bytes, url: str, token: str, cliente: httpx.Client, dormir: Ca
         raise NoGuardado(f"el tablero no respondió en {len(ESPERAS_S) + 1} intentos")
     dicho = _dice(r)
     if r.status_code not in (200, 201) or dicho.get("ok") is not True or dicho.get("generadoEn") != hora:
-        raise NoGuardado(f"HTTP {r.status_code}: {str(dicho.get('error') or 'respuesta que no es de la ingesta')[:300]}")
+        raise _rechazo(r.status_code, dicho)
     if dicho.get("repetido"):
         return "ya estaba guardado"
     _anota_base(dicho.get("baseMB"))

@@ -5,6 +5,7 @@
 !python/tools/equipo.py
 !python/tools/tormentas_equipo.py
 !python/tools/tormentas_nube.py
+!python/tools/tormentas_servidor.py
 !python/requirements*.txt
 !docs/tablero/contrato
 **/__pycache__

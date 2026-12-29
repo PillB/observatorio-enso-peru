@@ -2,8 +2,9 @@
 // interpretarlos.
 //
 // El robot manda `Authorization: Bearer <token>` y `X-Tablero-Sha256` con el sha256 del cuerpo. El token solo sirve para
-// agregar un documento más nuevo: no lee nada, ni borra, ni toca lo que cargan las áreas. Hay dos, y cada uno abre solo lo suyo:
-// las tormentas se calculan en la computadora de una persona, y lo que se pierda ahí no puede alcanzar para nada más.
+// agregar un documento más nuevo: no lee nada, ni borra, ni toca lo que cargan las áreas. Hay tres, y cada uno abre solo lo suyo:
+// las tormentas se calculan en la computadora de una persona, y lo que se pierda ahí no puede alcanzar para nada más. El del respaldo
+// está en un servidor ajeno: es aparte para poder anularlo sin parar a los otros.
 
 import { admiteEjemplo, enLima, horaValida, horaZ, modo, ultimoDocumento } from './tablero-base.js';
 import { fallaDeForma } from './tablero-forma.js';
@@ -19,14 +20,13 @@ const DIAS_CORTES = 60;
 const CORTE_LIMA = '07:00:00';
 const SALUD_DIAS = 90;
 
-const nombreDelToken = (tipo) => (tipo === 'tormentas' ? 'TABLERO_TORMENTAS_TOKEN' : 'TABLERO_INGESTA_TOKEN');
-/** El token de ese tipo de documento, o '' si falta o es demasiado corto. */
-function tokenDe(env, tipo) {
-  const t = String(env[nombreDelToken(tipo)] || '');
-  return t.length >= TOKEN_MIN ? t : '';
-}
+/** Los que abren cada tipo de documento. El primero es el de siempre. */
+const TOKENS = { tormentas: ['TABLERO_TORMENTAS_TOKEN', 'TABLERO_TORMENTAS_RESPALDO_TOKEN'] };
+const nombresDe = (tipo) => TOKENS[tipo] || ['TABLERO_INGESTA_TOKEN'];
+/** Los que están puestos. Uno demasiado corto no vale. */
+const tokensDe = (env, tipo) => nombresDe(tipo).map((n) => String(env[n] || '')).filter((t) => t.length >= TOKEN_MIN);
 
-export const tokenListo = (env) => Boolean(tokenDe(env, 'externo'));
+export const tokenListo = (env) => tokensDe(env, 'externo').length > 0;
 
 /** Lee el cuerpo sin pasar de 1,5 MB, aunque la cabecera mienta sobre el largo. null si se pasa. */
 async function leerHasta(request, max) {
@@ -100,9 +100,10 @@ export function borrarSaludVieja(db) {
     db.prepare("DELETE FROM vigentes WHERE tipo = 'salud_personal' AND corte < ?").bind(limite)];
 }
 
-async function autorizado(request, token) {
+/** Compara con todos aunque el primero coincida: lo que tarda no dice cuál es. */
+async function autorizado(request, tokens) {
   const m = (request.headers.get('Authorization') || '').match(/^Bearer (.+)$/);
-  return sameSecret(m ? m[1] : '', token);
+  return (await Promise.all(tokens.map((t) => sameSecret(m ? m[1] : '', t)))).includes(true);
 }
 
 const ultima = (db, env, tipo) => ultimoDocumento(db, env, tipo, 'generado_en, sha256');
@@ -116,9 +117,9 @@ function yaGuardado(u, doc, hash) {
 
 /** Lee y comprueba el envío antes de tocar la base: {tipo, doc, hash, bytes} o {no}. */
 export async function recibir(request, env, tipo) {
-  const token = tokenDe(env, tipo);
-  if (!token) return { no: fail(503, `La ingesta no está configurada (${nombreDelToken(tipo)}).`) };
-  if (!await autorizado(request, token)) return { no: fail(401, 'No autorizado.') };
+  const tokens = tokensDe(env, tipo);
+  if (!tokens.length) return { no: fail(503, `La ingesta no está configurada (${nombresDe(tipo)[0]}).`) };
+  if (!await autorizado(request, tokens)) return { no: fail(401, 'No autorizado.') };
   const bytes = await leerHasta(request, MAX_DOCUMENTO);
   if (!bytes) return { no: fail(413, 'El documento pasa de 1,5 MB.') };
   const hash = await sha256(bytes);

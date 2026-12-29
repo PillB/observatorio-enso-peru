@@ -1,0 +1,262 @@
+{
+  "id": "EnsoRespTorment1",
+  "name": "ENSO · Respaldo del pronóstico de tormentas",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Respaldo del pronóstico de tormentas\n**Calcula** el contenedor «tormentas», al lado de este n8n. Envía solo si lo publicado se quedó media hora atrás, y una vez por semana para probar que puede.\n\n**Sin contenedor:** borrar el valor de `calcula` en **Configuración**. Entonces solo mira el sitio y avisa.\n\nEn **Settings → Error workflow** va `Avisar fallas`. Un problema avisa si sigue 15 minutos después, y otra vez cada 6 horas; con **Execute workflow** falla siempre que haya uno.",
+        "height": 300,
+        "width": 620
+      },
+      "id": "f102cf21-a2aa-4388-84ea-61a48fd25d48",
+      "name": "Instrucciones",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "10,25,40,55 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "c714b82d-0a2f-4d32-864c-04450d5a09e7",
+      "name": "Cada 15 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "833ec7bd-a15d-4ff2-8bb4-2cc96350e2e4",
+      "name": "Ejecutar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2ab10d06",
+              "name": "calcula",
+              "value": "http://tormentas:8080/vuelta",
+              "type": "string"
+            },
+            {
+              "id": "87060a31",
+              "name": "sitio",
+              "value": "https://enso-peru.pages.dev/",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5bfadf6d-3dbe-49ae-8492-eb7aa6e4a4d1",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3d0c5b7e-8f21-4a96-b1c4-6e7d2a9f0b38",
+              "leftValue": "={{ $json.calcula }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "24158728-64cf-4d2d-83f9-579d67e2a2b9",
+      "name": "¿Hay contenedor?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.calcula }}",
+        "options": {
+          "timeout": 660000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "0a9a5410-1ac0-4f5d-85e2-fb2526f5dca1",
+      "name": "Calcular y enviar si hace falta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        -120
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configuración').first().json.sitio.replace(/\\/?$/, '/') + 'api/tablero/salud?t=' + Date.now() }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "0f5a43f8-67d0-4e47-8f36-a30db2837164",
+      "name": "Mirar el sitio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// ¿Hay un pronóstico de tormentas al día? Falla, y «Avisar fallas» avisa, si el respaldo no anda, si es él quien está enviando porque Google\n// se detuvo, o si lo publicado se quedó viejo aunque el respaldo diga que todo va bien.\n//\n// Corre cada 15 minutos y un problema puede durar horas. Avisa a la segunda vuelta que lo ve, porque uno suelto se arregla solo; a la tercera,\n// por si n8n se saltó la segunda; y después cada 6 horas. Mientras tanto termina bien y lo dice en su salida. A mano falla siempre, que es\n// como se prueba.\nconst cfg = $('Configuración').first().json;\nconst calculo = $('Calcular y enviar si hace falta');\nconst memoria = $getWorkflowStaticData('global');\nconst VUELTA = 15 * 60e3;\nconst SEIS_HORAS = 24; // vueltas\nconst CALMA = 4; // vueltas sin un problema para darlo por terminado: el que va y viene es uno solo, y no avisa de nuevo cada vez que vuelve\nconst TARDE = 45; // minutos. Google envía cada 15, y el respaldo, cuando a lo publicado le faltan 30\nconst ahora = Date.now();\nconst vueltasDesde = (hora) => Math.round((ahora - hora) / VUELTA);\n\nconst lima = (iso) => new Date(Date.parse(iso) - 5 * 3600e3).toISOString().replace(/^\\d+-(\\d+)-(\\d+)T(\\d+:\\d+).*/, '$3 del $2/$1');\n/** Lo que contestó, o un objeto vacío si no era JSON. */\nconst leido = (r) => { try { return JSON.parse(r.data) || {}; } catch (e) { return {}; } };\nconst porque = (r) => (r.error ? String(r.error.message || r.error.description || r.error.code || JSON.stringify(r.error)).slice(0, 200) : `HTTP ${r.statusCode}`);\n\n/** Qué anda mal, por clase: {clase: lo que se dice}. */\nfunction delRespaldo(r) {\n  if (!r) return {};\n  const x = leido(r), mal = {};\n  if (!x.resultado) return { contenedor: `El respaldo no contesta en ${cfg.calcula}: ${porque(r)}` };\n  if (x.fallas.length) mal.falla = `El respaldo falló: ${x.fallas.join('; ')}`;\n  if (x.hizo === 'envio') mal.envio = `Google dejó de enviar el pronóstico y lo está enviando este respaldo${x.titular ? `. La última imagen que envió otro es la de las ${lima(x.titular)}` : ''}`;\n  return mal;\n}\n\nfunction deLaPagina(r) {\n  const x = leido(r);\n  if (!('horasDesdeTormentas' in x)) return { sitio: `El sitio no dice cómo va el pronóstico: ${porque(r)}` };\n  if (x.configurado === false) return { sitio: 'El sitio no puede decir cómo va el pronóstico: en Cloudflare falta TABLERO_INGESTA_TOKEN, TABLERO_USERS o la base' };\n  if (typeof x.horasDesdeTormentas !== 'number') return { pagina: 'El sitio no tiene ningún pronóstico de tormentas' };\n  const minutos = Math.round(x.horasDesdeTormentas * 60);\n  return minutos <= TARDE ? {} : { pagina: `El último pronóstico publicado es de hace ${minutos} minutos: a los 90 minutos de su imagen la página deja de mostrarlo` };\n}\n\n/**\n * Desde cuándo está cada problema: {clase: {desde, buenas}}, con las vueltas seguidas en que no se lo vio. n8n lo guarda solo si la vuelta\n * termina bien, o sea en todas menos las que avisan: por eso la primera nunca avisa. Pasada una hora sin guardar, estuvo apagado y se\n * empieza de nuevo.\n */\nfunction recuerda(clases) {\n  const quedan = {};\n  for (const [c, m] of Object.entries(vueltasDesde(memoria.guardado || 0) > CALMA ? {} : memoria.problemas)) {\n    const buenas = clases.includes(c) ? 0 : m.buenas + 1;\n    const suelto = buenas === 1 && vueltasDesde(m.desde) === 1;\n    if (buenas < CALMA && !suelto) quedan[c] = { desde: m.desde, buenas };\n  }\n  for (const c of clases) quedan[c] = quedan[c] || { desde: ahora, buenas: 0 };\n  return quedan;\n}\n\nconst toca = (vueltas) => vueltas === 2 || vueltas % SEIS_HORAS === 1;\n\nconst pedido = calculo.isExecuted ? calculo.first().json : null;\nconst pagina = $input.first().json;\nconst problemas = { ...delRespaldo(pedido), ...deLaPagina(pagina) };\nconst clases = Object.keys(problemas), dice = Object.values(problemas).join('. ');\nconst estan = recuerda(clases);\nif (clases.some((c) => $execution.mode === 'test' || toca(vueltasDesde(estan[c].desde)))) throw new Error(dice);\nObject.assign(memoria, { problemas: estan, guardado: ahora });\nreturn [{ json: {\n  resultado: dice ? 'con problemas: avisa si sigue en la vuelta siguiente, y después cada 6 horas' : 'bien', dice,\n  respaldo: pedido ? leido(pedido).resultado : 'sin respaldo', horas: leido(pagina).horasDesdeTormentas,\n} }];\n"
+      },
+      "id": "a2a24584-4714-43e2-8880-06781407489b",
+      "name": "Revisar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Cada 15 minutos": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar a mano": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "¿Hay contenedor?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay contenedor?": {
+      "main": [
+        [
+          {
+            "node": "Calcular y enviar si hace falta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mirar el sitio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular y enviar si hace falta": {
+      "main": [
+        [
+          {
+            "node": "Mirar el sitio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mirar el sitio": {
+      "main": [
+        [
+          {
+            "node": "Revisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "executionTimeout": 840
+  },
+  "tags": []
+}

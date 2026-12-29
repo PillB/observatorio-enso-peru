@@ -1,6 +1,6 @@
 # Cortes de agua de la Sunass (propuesta, en revisión)
 
-Flujo de n8n que lee el [registro de interrupciones de la Sunass](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html), abre la ficha PDF de cada corte y publica un CSV con lugar, causa, duración y alerta. Una versión previa, sin la pausa entre fichas, corre cada día a las 7:00 de Lima en un n8n local (2.47.7, Windows): solo funciona si ese equipo está encendido. La propuesta es pasarlo al n8n del proyecto.
+Flujo de n8n que lee el [registro de interrupciones de la Sunass](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html), abre la ficha PDF de cada corte y publica un CSV con lugar, causa, duración y alerta. Una versión previa, sin la pausa entre fichas, corre cada 3 horas, de 7:00 a 22:00 de Lima, en un n8n local (2.47.7, Windows): solo funciona si ese equipo está encendido. La propuesta es pasarlo al n8n del proyecto.
 
 `enso-n8n-cortes-agua.json` es la versión para el n8n del proyecto. Lo que cambia:
 
@@ -18,7 +18,7 @@ El archivo no trae claves ni datos de personas.
 
 ```mermaid
 flowchart TD
-  T["Cada día a las 7 · Ejecutar a mano"] --> C["Configuración y Comprobar pedido<br/>14 días atrás y 14 adelante"]
+  T["Cada 3 horas, de 7 a 22 · Ejecutar a mano"] --> C["Configuración y Comprobar pedido<br/>14 días atrás y 14 adelante"]
   C --> G["Leer rama, Leer CSV y estado publicados<br/>en el mismo commit"]
   G --> S["Buscar en la Sunass"] --> E["Elegir fichas<br/>solo cortes nuevos o cambiados"]
   E --> P["Bajar ficha y Leer ficha<br/>PDF, una por segundo"]
@@ -36,7 +36,7 @@ flowchart TD
 | Tramo | Qué hace | Si falla |
 |---|---|---|
 | Pedido | Calcula las fechas (31 días como máximo) y lee el CSV ya publicado | La corrida se detiene sin publicar |
-| Sunass | Pide la lista de cortes y baja las fichas nuevas, las que cambiaron en el registro (horario, tipo, estado, motivo o empresa) y las de los últimos días | Una ficha que no abre queda nombrada en `estado.json` y se pide otra vez en la corrida siguiente. Si falla más de una de cada cinco, sin contar las que ya habían fallado antes, termina en error y no publica |
+| Sunass | Pide la lista de cortes y baja las fichas nuevas, las que cambiaron en el registro (horario, tipo, estado, motivo o empresa) y las de los últimos días | Una ficha que no abre queda nombrada en `estado.json` y se pide otra vez en la corrida siguiente. Si fallan más de dos y más de una de cada cinco, sin contar las que ya habían fallado antes, termina en error y no publica |
 | Causa | Primero lo que marcó la empresa y luego reglas de palabras. Con `usar_modelo` = `si`, después el modelo y al final el agente | El CSV sale igual y la causa queda `pendiente` |
 | Duplicados | Un código es una fila; los anulados salen; el mismo corte con dos códigos queda una vez | Si quedaran códigos repetidos o se perdiera un corte sin motivo, no publica |
 | Publicación | Escribe `cortes_sunass.csv` y `estado.json` en un solo commit de la rama `data-cortes-agua`, que no se une a `main`. Si el CSV no cambió, va solo el estado | La corrida termina en error y la rama queda como estaba. También si otro publicó mientras tanto: la rama nunca se fuerza |
@@ -49,18 +49,18 @@ n8n no guarda las corridas de este flujo que terminan bien, porque llevan los PD
 |---|---|
 | `sin_novedades` | Se leyó todo y el CSV ya estaba al día |
 | `completo` | Se leyó todo y se publicó un CSV nuevo |
-| `parcial` | Faltaron fichas: hasta una de cada cinco entre las que se piden por primera vez, más cualquiera de las que ya habían fallado. `fichas_pedidas` y `sin_ficha` dicen cuántas |
+| `parcial` | Faltaron fichas: hasta dos, o una de cada cinco si son más, entre las que se piden por primera vez, más cualquiera de las que ya habían fallado. `fichas_pedidas` y `sin_ficha` dicen cuántas |
 
 Los dos archivos se publican en el mismo commit, así que el estado siempre describe el CSV que tiene al lado. Quien lea los dos debe pedirlos en un mismo commit, no uno tras otro por el nombre de la rama. `csv_cambio` dice si esa corrida tocó el CSV.
 
 Una corrida con error no toca ninguno de los dos. n8n la guarda y corre el «Error workflow». Si la hora de `estado.json` tiene más de un día, el flujo no corrió o falló.
 
-El límite de una de cada cinco es una propuesta (`PERDIDA_MAXIMA` en `n8n/lib/cortes.js`).
+El límite de dos fichas y una de cada cinco es una propuesta (`PERDIDA_TOLERADA` y `PERDIDA_MAXIMA` en `n8n/lib/cortes.js`).
 
 ## Cuándo se vuelve a leer una ficha
 
 - Si en el registro cambian el horario, el tipo, el estado, el motivo o la empresa.
-- Si el corte empezó hace dos días o menos, o todavía no empieza (`revisar_dias` = 2). El PDF puede corregirse sin que cambie el registro, que no da la versión de la ficha.
+- Si el corte empezó hace dos días o menos, o todavía no empieza (`revisar_dias` = 2). El PDF puede corregirse sin que cambie el registro, que no da la versión de la ficha. Esta relectura se hace una vez al día, en la primera corrida que termina bien (`revision` en `estado.json`); las demás piden solo lo nuevo o cambiado.
 - Si la ficha falló en una corrida anterior (`por_releer` en `estado.json`). Si esa corrida pidió otras fechas, sigue anotada hasta la que las vuelva a pedir.
 - Si el corte comparte empresa y horario con uno de los anteriores, para reconocer duplicados.
 
