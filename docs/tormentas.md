@@ -179,7 +179,7 @@ aviso de 3 a 6 horas; esta, cuánto vale un pronóstico propio del radar para la
 - **Qué eco cuenta como lluvia.** El que mide 4 km² seguidos o más, que es una celda de Piura. En Lima la celda es dieciséis veces más chica, y hasta el 29 de
   diciembre un punto suelto de un cuarto de kilómetro contaba como lluvia a 5 km a la redonda. Se mide el eco entero, con lo débil: el centro chico de una tormenta no
   se borra. Es la idea del [filtro de Gabella](https://www.copernicus.org/erad/online/erad-305.pdf), y con el mismo costo: una tormenta que recién nace no aparece hasta
-  que llega a ese tamaño (T385).
+  que llega a ese tamaño (T430).
 - **El satélite hace de árbitro.** El examen toma por cierto lo que ve el mismo radar, y así no nota un eco que no es lluvia. `tools/radar_ecos.py` lo compara con el
   satélite a la misma hora y en el mismo lugar. Un filtro vale si cumple cuatro cosas: cerca de la ciudad
   el radar marca lluvia en menos del 2 % de los casos en que el satélite no ve nada a 20 km; de todo lo que marca, menos del 20 % cae donde el satélite no ve nada;
