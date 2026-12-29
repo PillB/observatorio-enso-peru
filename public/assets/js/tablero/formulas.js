@@ -37,7 +37,7 @@ const DE_PUNTO = ['estacion', 'embalse'];
 export const FORMULAS = {
   contar: { titulo: 'Cuántos lugares cumplen algo', excel: 'CONTAR.SI', condicion: true, vale: conLugar },
   parte: { titulo: 'Qué porcentaje de los lugares cumple algo', excel: 'CONTAR.SI ÷ CONTAR', condicion: true, vale: (m) => conLugar(m) && !m.total && !m.alMenos },
-  total: { titulo: 'Total de los departamentos que elija', excel: 'SUMAR.SI', elige: true, vale: (m) => deTipo(m, 'conteo') && m.lugar.id === 'departamento' },
+  total: { titulo: 'Total de los departamentos que elija', excel: 'SUMAR.SI', elige: true, ojo: 'La suma puede no coincidir con el total del país: lo que abarca dos departamentos puede contarse en los dos, y lo que la fuente no asigna a uno solo queda fuera.', vale: (m) => deTipo(m, 'conteo') && m.lugar.id === 'departamento' },
   proporcion: { titulo: 'Qué porcentaje es del total', excel: 'A ÷ B', vale: (m) => Boolean(m.parte) },
   tasa: { titulo: 'Por cada 100 000 habitantes', excel: 'A ÷ B', vale: porHabitante },
   tasaMaxima: { titulo: 'Dónde hay más por habitante', excel: 'MAX', vale: porHabitante },
@@ -121,7 +121,14 @@ function cuantos(m, donde, llegaron) {
 
 const motivoDe = (...listas) => listas.flat().find((i) => i.motivo)?.motivo || SIN_FUENTE;
 /** Por qué no hay nada en los lugares elegidos. */
-const faltaEn = (m, donde, suyas, lista) => (m.algunos && donde.length && !suyas.length && lista.some((i) => i.familia === m.familia) ? m.algunos : motivoDe(suyas, lista.filter((i) => i.familia === m.familia), lista));
+function faltaEn(m, donde, suyas, lista) {
+  const deEsta = lista.filter((i) => i.familia === m.familia);
+  if (!m.algunos || suyas.length || !deEsta.length) return motivoDe(suyas, deEsta, lista);
+  if (donde.length) return m.algunos;
+  const pais = delPais(deEsta, m.familia);
+  if (pais?.estado !== 'vigente' || pais.valor === null) return motivoDe(deEsta, lista);
+  return (pais.valor === 0 && m.ninguno) || SOLO_PAIS; // si el país llegó, el motivo de otra fila no viene al caso
+}
 /** Los lugares de una medida, con dato o sin él, en los departamentos elegidos o en todo el país. */
 function lugaresDe(m, donde, lista) {
   const llegan = lista.filter((i) => i.familia === m.familia && i.ambito.nivel === m.lugar.ambito), todas = llegan.length ? llegan : provinciasEnCalma(m, lista);
