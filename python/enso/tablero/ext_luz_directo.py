@@ -21,8 +21,10 @@ from .ext_base import FuenteCaida, departamentos, enviar, provincias
 
 DIRECCION = "https://gisem.osinergmin.gob.pe/InterrupcionesxSE/ServicioVisorInterrupciones.asmx/ConsultaAlerta"
 PEDIDO = {"numRegistros": 30, "pIDEmpresa": "000"}
+#: Responde en pocos segundos. Si no conecta, no puede quitarles el tiempo de la corrida a las fuentes de salud, que van después.
+PLAZO_S = 20
 #: La primera línea de una tabla que no vino directamente de la fuente.
-MARCA = "# por copia: "
+MARCA, POR_COPIA = "# por copia: ", "tablero-luz-por-copia"
 COLUMNAS = ["registro", "inicio", "fin", "lugares", "ubigeos", "empresa", "motivo", "causa", "usuarios", "registrado", "repetido_de", "retirado"]
 _CAMPOS = {"Reg_cod", "Reg_fecha", "Fec_ini", "Fec_fin", "Mot_motivo", "Mot_causa", "Afec_usuarios", "Sis_lugar", "Sis_ubigeo", "empresa"}
 NOMBRES = {fold(n): n for n in ("Falla", "Operación", "Programado", "Rechazo de carga", "Internas", "Fenómenos naturales", "Terceros",
@@ -123,11 +125,11 @@ def separa(cuerpo: bytes) -> tuple[bytes, list[tuple[str, str]]]:
     if not cuerpo.startswith(marca):
         return cuerpo, []
     motivo, _, tabla = cuerpo[len(marca):].partition(b"\n")
-    return tabla, [("tablero-luz-por-copia", f"Se usó la copia del flujo de n8n: OSINERGMIN {motivo.decode()}")]
+    return tabla, [(POR_COPIA, f"Se usó la copia del flujo de n8n: OSINERGMIN {motivo.decode()}")]
 
 
 def _pide(fetcher) -> bytes:
-    r = enviar(fetcher, DIRECCION, json=PEDIDO)
+    r = enviar(fetcher, DIRECCION, segundos=PLAZO_S, json=PEDIDO)
     if r.status_code != 200:
         raise FuenteCaida(f"no respondió (HTTP {r.status_code})")
     return r.content

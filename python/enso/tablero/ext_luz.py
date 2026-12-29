@@ -17,10 +17,10 @@ import io
 from datetime import datetime
 from typing import Callable, Optional
 
-from . import ext_luz_directo
+from . import ext_luz_directo, ext_ritmo
 from .ext_luz_directo import ubigeo_conocido
 from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, de_esta_corrida,
-                       departamentos, horas, indicador)
+                       departamentos, horas, hueco, indicador)
 
 CSV = "https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-cortes-luz/cortes_luz.csv"
 CLAVE = "cortes-luz.csv"
@@ -105,13 +105,16 @@ def color(edad: float, usuarios: Optional[int], previsto: bool) -> str:
     return "rojo" if previsto and edad > HORAS_ROJO or (usuarios or 0) >= USUARIOS_ROJO else "naranja"
 
 
+CUANTOS, ABIERTOS = "Cortes de luz que empezaron en las últimas 24 horas", "Cortes de luz imprevistos aún sin retorno"
+
+
 def _cuenta(codigo: str, cortes: list[dict], hasta: datetime, tarde: Optional[str]) -> dict:
-    return indicador(f"luz-cortes:{codigo}", "transporte", "Cortes de luz que empezaron en las últimas 24 horas", "cortes", LUZ,
+    return indicador(f"luz-cortes:{codigo}", "transporte", CUANTOS, "cortes", LUZ,
                      ambito(codigo), len(cortes), hasta, atrasado=tarde)
 
 
 def _abiertos(cortes: list[dict], hasta: datetime, tarde: Optional[str]) -> dict:
-    return indicador("luz-abiertos:PE", "transporte", "Cortes de luz imprevistos aún sin retorno", "cortes", LUZ, dict(PERU), len(cortes), hasta, atrasado=tarde)
+    return indicador("luz-abiertos:PE", "transporte", ABIERTOS, "cortes", LUZ, dict(PERU), len(cortes), hasta, atrasado=tarde)
 
 
 def _se_lista(c: dict, ahora: datetime) -> bool:
@@ -128,6 +131,11 @@ def _vieja(ahora: datetime, hasta: datetime) -> Optional[str]:
     return f"El último corte de luz se registró el {hasta.astimezone(LIMA):%d/%m a las %H:%M}" if horas(ahora, hasta) > LUZ.max_horas else None
 
 
+def _sin_cuenta(motivo: str) -> list[dict]:
+    """De una tabla de hace más de un día no se sabe cuántos hubo en las últimas 24 horas: un cero diría que ninguno."""
+    return [hueco(f"{familia}:PE", "transporte", nombre, "cortes", LUZ, dict(PERU), motivo) for familia, nombre in (("luz-cortes", CUANTOS), ("luz-abiertos", ABIERTOS))]
+
+
 def _copia(avisos: list, hasta: datetime) -> Optional[str]:
     """Lo que se dice en el sitio si los cortes no vinieron de la fuente, sino del último archivo del flujo."""
     return f"Copia con datos hasta el {hasta.astimezone(LIMA):%d/%m a las %H:%M}: OSINERGMIN no se pudo leer" if avisos else None
@@ -138,19 +146,25 @@ def _empezados(cuerpo: bytes, ahora: datetime) -> tuple[list[dict], datetime]:
     return [c for c in cortes if c["inicio"] <= ahora], ultimo
 
 
+def _cuentas(todos: list[dict], ahora: datetime, hasta: datetime, copia: Optional[str]) -> list[dict]:
+    hoy = [c for c in todos if _edad(c, ahora) <= HORAS_DIA]
+    return [_cuenta("PE", hoy, hasta, copia), _abiertos([c for c in todos if _sin_retorno(c, ahora)], hasta, copia),
+            *_por_departamento(hoy, hasta, copia)]
+
+
 def cortes_de_luz(ctx: Contexto) -> Lectura:
     cuerpo, avisos = ext_luz_directo.separa(ctx.pedir(CLAVE, CSV))
     todos, ultimo = _empezados(cuerpo, ctx.ahora)
     hasta = min(ultimo, ctx.ahora)
     copia, vieja = _copia(avisos, hasta), _vieja(ctx.ahora, hasta)
-    tarde = copia or vieja
-    hoy = [c for c in todos if _edad(c, ctx.ahora) <= HORAS_DIA]
-    out = [_cuenta("PE", hoy, hasta, tarde),
-           _abiertos([c for c in todos if _sin_retorno(c, ctx.ahora)], hasta, tarde),
-           *_por_departamento(hoy, hasta, tarde)]
-    lista = [c for c in todos if _se_lista(c, ctx.ahora)]
-    ctx.capas["luz"] = ListaAtrasada(hasta, tarde) if vieja else (lista, hasta, copia)
-    return Lectura(out, hasta, None, tarde or "Las empresas registran con retraso: los de las últimas horas pueden faltar", avisos)
+    if copia:  # la lista de cortes sale de la misma copia: si es vieja, tampoco es que la institución no publique
+        ctx.atrasos[UNO.id] = ext_ritmo.Atraso(ext_ritmo.LECTURA, copia, None)
+    if vieja:
+        ctx.capas["luz"] = ListaAtrasada(hasta, copia or vieja)
+        return Lectura(_sin_cuenta(copia or vieja), hasta, None, copia or vieja, avisos)
+    ctx.capas["luz"] = [c for c in todos if _se_lista(c, ctx.ahora)], hasta, copia
+    return Lectura(_cuentas(todos, ctx.ahora, hasta, copia), hasta, None,
+                   copia or "Las empresas registran con retraso: los de las últimas horas pueden faltar", avisos)
 
 
 def _donde(departamento: str, provincias: set[str]) -> dict:

@@ -81,6 +81,14 @@ def test_primero_la_fuente_y_si_falla_el_archivo_del_flujo():
     assert externo.DIALOGOS[ext_luz.CLAVE] is ext_luz_directo.dialogo
 
 
+def test_el_pedido_no_gasta_el_tiempo_de_las_demas_fuentes():
+    plazos, cliente = [], _cliente()
+    cliente.client = httpx.Client(transport=httpx.MockTransport(lambda p: plazos.append(p.extensions["timeout"]["connect"]) or httpx.Response(200, content=CUERPO)))
+    cliente.max_seconds = 90
+    ext_luz_directo.dialogo(cliente, "x")
+    assert len(plazos) == 1 and plazos[0] <= 20
+
+
 def test_si_tampoco_hay_copia_dice_por_que_fallo_la_fuente():
     def sin_copia(urls, archive):
         raise FetchError(urls[0], [])
