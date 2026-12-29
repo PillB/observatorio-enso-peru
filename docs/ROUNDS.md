@@ -321,7 +321,7 @@ Las pruebas directas a `_damage_column` de la primera ronda se sustituyen por pr
 Encargo del propietario: hallar las estaciones que marcan cero mientras llueve a su lado, y comparar el umbral rojo de cada
 río con el caudal en que de verdad se desbordó. Método, cifras y red team en
 [estaciones-y-rios.md](estaciones-y-rios.md); lo que se pierde, en
-[T300 a T308](rondas/2026-12-28-pluviometros-dos-versiones-en-una.md#compensaciones). No abre G4: no cambia nada en el sitio.
+[T301 a T309 y T319](rondas/2026-12-28-pluviometros-dos-versiones-en-una.md#compensaciones). No abre G4: no cambia nada en el sitio.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -450,7 +450,7 @@ río con el caudal en que de verdad se desbordó. Método, cifras y red team en
 
 **Queda pendiente:**
 
-- Los cortes se rehacen con un año de archivo peruano (T300). Los casos y los rojos se revisan a mano al cierre de cada
+- Los cortes se rehacen con un año de archivo peruano (T319). Los casos y los rojos se revisan a mano al cierre de cada
   temporada (T302 y T306).
 - Saber qué sitios son estaciones de río sin pluviómetro.
 - Mostrarlo en el sitio: es de otra tarea, y ahí se abre G4.

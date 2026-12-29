@@ -249,6 +249,7 @@ def _dias_con(guardado, quien, mm):
 @pytest.mark.parametrize("quien, lat, lon", [
     ("otro", -10.0, -75.0),            # otro código en el lugar del 1000
     ("otro", -10.0009, -75.0),         # a 100 metros sigue siendo su lugar
+    ("otro", -10.01, -75.0),           # a un kilómetro del que falta puede ser el mismo, mudado
     ("1000", -10.05, -75.0)])          # el 1000, a 5 kilómetros
 def test_un_codigo_que_no_calza_espera_tres_noches_y_trae_solo_los_dias_que_no_estaban(tmp_path, quien, lat, lon):
     """La cuarta noche entraban los 15 días, también los ya guardados en ese lugar con el código anterior."""
@@ -278,6 +279,22 @@ def test_si_el_codigo_viejo_sale_mientras_el_nuevo_espera_no_se_guarda_un_dia_do
         archivo.guarda(carpeta, salen, HOY + timedelta(days=n - 1))
     dias = Counter(d for d, k in archivo.lluvia(carpeta, HOY - timedelta(days=60), HOY + timedelta(days=9)) if k in ("1000", "otro"))
     assert set(dias.values()) == {1} and max(dias) == HOY + timedelta(days=6)
+
+
+def _noches_de_otro(carpeta: Path, noches: range, atraso: int, viejo_en: set[int]) -> set[date]:
+    """Los días que se guardan con el código nuevo. La capa 1 es de `atraso` días antes de cada noche."""
+    for n in noches:
+        series = [_serie(*c) for c in CONOCIDOS[n not in viejo_en:]] + [_serie("otro", -10.0, -75.0, 2.0)]
+        archivo.guarda(carpeta, registro.identifica(series, carpeta, HOY + timedelta(days=n), lluvia.Dichos([], [])),
+                       HOY + timedelta(days=n - atraso))
+    return _dias_con(archivo.lluvia(carpeta, HOY - timedelta(days=60), HOY + timedelta(days=60)), "otro", 2.0)
+
+
+@pytest.mark.parametrize("noches, atraso, viejo_en", [(range(15, 18), 6, set()), (range(1, 4), 1, {3})],
+                         ids=["faltaba hace 16 días y el SENAMHI va atrasado", "el viejo vuelve la noche en que entra"])
+def test_los_dias_ya_guardados_en_su_lugar_no_se_guardan_otra_vez_con_el_codigo_nuevo(tmp_path, noches, atraso, viejo_en):
+    """El último día guardado del viejo se recuerda aunque sea de hace más de 15 días, y aunque esta noche no falte."""
+    assert min(_noches_de_otro(_con_registro(tmp_path), noches, atraso, viejo_en)) == HOY
 
 
 def _seis_noches(carpeta: Path, series) -> list[str]:
@@ -425,6 +442,48 @@ def test_tras_dos_semanas_sin_corrida_la_fecha_la_da_el_satelite(tmp_path):
     assert archivo.fecha_por_archivo(_capas(verdad, 15), tmp_path, HOY + timedelta(days=16)) is None
 
 
+def test_la_capa_1_no_puede_ser_la_de_hoy(tmp_path):
+    """El día pluviométrico de hoy cierra mañana a las 07:00, aunque el archivo diga que coincide."""
+    verdad = _verdad(3)
+    archivo.guarda(tmp_path, _capas(verdad, 0), HOY)
+    with pytest.raises(archivo.FechaDudosa, match="ningún corrimiento coincide"):
+        archivo.fecha_por_archivo(_capas(verdad, 0), tmp_path, HOY)
+    assert archivo.fecha_por_archivo(_capas(verdad, 0), tmp_path, HOY + timedelta(days=1)) == HOY
+
+
+@pytest.mark.parametrize("atraso", range(8))
+def test_el_satelite_halla_la_fecha_de_ayer_a_seis_dias_atras_y_no_dice_hoy(atraso):
+    llueve = np.random.default_rng(5).gamma(0.7, 9.0, (40, 60))              # por día hacia atrás y aparato
+    satelite, mm = {HOY - timedelta(days=k): llueve[k] for k in range(40)}, llueve[atraso:atraso + 15].T
+    if 1 <= atraso <= 6:
+        assert archivo.fecha_por_satelite(mm, satelite, HOY)[0] == HOY - timedelta(days=atraso)
+    else:
+        with pytest.raises(archivo.FechaDudosa, match="no distingue la fecha"):
+            archivo.fecha_por_satelite(mm, satelite, HOY)
+
+
+@pytest.mark.parametrize("cuantas", [7, 8])
+def test_sin_archivo_la_fecha_vale_para_el_tramo_con_mas_de_la_mitad_de_los_dias(cuantas):
+    tramo = set(range(1, cuantas + 1))
+    assert archivo._atadas([tramo], set(), set()) == (tramo if cuantas == 8 else set())
+
+
+@pytest.mark.parametrize("mal, firme", [(2, True), (3, False)])
+def test_una_semana_es_firme_si_falla_en_cinco_de_cada_mil_o_menos(mal, firme):
+    series = [_serie(str(k), -10, -75) for k in range(400)]
+    for s in series[:mal]:
+        s.semanas_mal = frozenset({1})
+    assert lluvia.Lectura(series, [], [], {1}).firmes == ({1} if firme else set())
+
+
+def test_un_codigo_solo_se_da_por_viejo_si_se_leyeron_las_nueve_semanas_y_no_esta_en_ninguna():
+    """La suma 9 va del día 9 al 15: el que está en ella midió en los quince días. Si faltó una, pudo estar en esa."""
+    sitio = (-10.0, -75.0)
+    codigos = {"a": {1: 7.0}, "en la 9": {9: 7.0}, "viejo": {10: 7.0}}
+    assert set(lluvia._al_dia({sitio: codigos}, set(range(1, 10)))[sitio]) == {"a", "en la 9"}
+    assert lluvia._al_dia({sitio: codigos}, set(range(1, 9)))[sitio] == codigos
+
+
 def test_con_tres_codigos_en_un_sitio_solo_cuentan_los_que_midieron_en_los_quince_dias():
     semanas = lambda desde, hasta: {i: 7.0 for i in range(desde, hasta + 1)}
     tres = {"a": semanas(1, 16), "nuevo": semanas(1, 4), "viejo": semanas(10, 16)}
@@ -447,6 +506,16 @@ def test_un_codigo_viejo_que_solo_queda_en_sumas_viejas_no_deja_sin_dato_a_los_d
     suma[1].append(copy.deepcopy(suma[1][0]))
     suma[1][-1]["properties"]["codigo"] = None  # un código nulo tumbaba la noche entera
     assert len(limpio) == 2 and _del_sitio(prec, suma, dos) == limpio
+
+
+def test_dos_aparatos_de_un_sitio_que_ningun_reparto_explica_se_dicen():
+    prec, suma = B.capas()
+    dos = next(s for s, c in lluvia._sumas_por_sitio(suma).items() if len(c) == 2 and all(1 in v for v in c.values()))
+    veces = lambda p, t: sum(int(n.split()[1]) for n in lluvia.arma(p, t).notas if n.startswith("sumas_no_cuadran"))
+    antes = veces(prec, suma)
+    for r in (r for r in suma[1] if lluvia._sitio(r) == dos):
+        r["properties"]["precacd"] += 50
+    assert veces(prec, suma) == antes + 2
 
 
 def _reporta(carpeta: Path) -> dict[str, list[float]]:

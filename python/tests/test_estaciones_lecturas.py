@@ -87,7 +87,7 @@ def test_los_archivos_que_faltaron_un_momento_el_28_de_diciembre_vuelven_a_estar
     capas, avisos = s.lee()
     assert capas == {c: c for c in TODAS if c != SUMAS[0]}
     assert [a.split(" no es ")[0] for a in avisos] == [f"capa_ilegible: {SUMAS[0]}"]
-    assert s.pedidos == (1 + revisa.MISMO_HUECO) * len(TODAS), "la que falta desde antes no se pide ocho veces"
+    assert s.pedidos == 4 * len(TODAS), "la que falta desde antes no se pide ocho veces"
 
 
 @pytest.mark.parametrize("vuelve", range(1, 8))
@@ -95,9 +95,16 @@ def test_la_capa_que_vuelve_se_usa_si_no_falto_tres_veces_seguidas(vuelve):
     """Una que se está rehaciendo vuelve en segundos. Si las otras 30 están quietas dos minutos, a esa no se la espera más."""
     s = Servidor(lambda capa, seg: None if capa == DIARIAS[4] and s.pedidos <= vuelve * len(TODAS) else _fila(capa))
     capas, avisos = s.lee()
-    falto = vuelve >= revisa.MISMO_HUECO
+    falto = vuelve >= 3
     assert (DIARIAS[4] not in capas) == falto == bool(avisos)
-    assert s.pedidos == (revisa.MISMO_HUECO if falto else vuelve + 2) * len(TODAS)
+    assert s.pedidos == (3 if falto else vuelve + 2) * len(TODAS)
+
+
+def test_si_otra_capa_cambia_mientras_falta_una_se_vuelve_a_contar_desde_ahi():
+    """Lo que falta solo se da por perdido si nada se movió en tres lecturas seguidas."""
+    s = Servidor(lambda capa, seg: None if capa == SUMAS[0] else _fila("ayer" if capa == DIARIAS[0] and s.pedidos <= len(TODAS) else "hoy"))
+    capas, _ = s.lee()
+    assert set(capas.values()) == {"hoy"} and s.pedidos == 4 * len(TODAS)
 
 
 @pytest.mark.parametrize("vez", range(4))

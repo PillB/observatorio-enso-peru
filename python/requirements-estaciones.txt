@@ -4,3 +4,8 @@
 numpy==2.5.5
 h5py==3.16.0  # leer el satélite CMORPH2 (NetCDF-4)
 jsonschema==4.26.0  # validar los documentos antes de guardarlos
+# Lo que trae jsonschema, con la misma versión que en requirements-dev.txt.
+attrs==26.1.0
+jsonschema-specifications==2025.9.1
+referencing==0.37.0
+rpds-py==2026.12.2

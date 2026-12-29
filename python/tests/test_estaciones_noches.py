@@ -328,8 +328,9 @@ def test_un_dia_que_quedo_mal_se_corrige_en_la_primera_noche_buena(red_comun, tm
     assert m.guardado(carpeta)[:2] == ([], _dia(2))
 
 
+@pytest.mark.parametrize("atraso", [1, 3], ids=["al día", "detenido"])
 @pytest.mark.parametrize("sumas, entra", [(range(0), True), (range(1, 17), False)], ids=["con sumas", "sin sumas"])
-def test_si_el_archivo_contradice_a_tantas_como_confirma_deciden_las_sumas(red_comun, tmp_path, monkeypatch, sumas, entra):
+def test_si_el_archivo_contradice_a_tantas_como_confirma_deciden_las_sumas(red_comun, tmp_path, monkeypatch, sumas, entra, atraso):
     """El día 1 quedó en cero y no se corrió en doce noches: de lo guardado solo siguen en línea el 0, que coincide, y el 1 ya corregido.
     Se rechazaba todo, y a la noche siguiente el día 1 ya no se podía corregir."""
     m, carpeta = _empieza(Mundo(red_comun), tmp_path, monkeypatch)
@@ -337,7 +338,7 @@ def test_si_el_archivo_contradice_a_tantas_como_confirma_deciden_las_sumas(red_c
     _corre(carpeta, _dia(1), _buena(m, 1))
     m.mm = bien
     antes = archivo.lluvia(carpeta, INICIO, _dia(20))
-    _corre(carpeta, _dia(14), _sin_sumas(sumas)(m, 14))
+    _corre(carpeta, _dia(14), _sin_sumas(sumas)(m, 14), atraso)
     assert m.guardado(carpeta) == ([], _dia(14), set()) if entra else archivo.lluvia(carpeta, INICIO, _dia(20)) == antes
 
 

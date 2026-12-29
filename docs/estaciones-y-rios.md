@@ -119,7 +119,7 @@ ve.
 **Los cortes se eligieron mirando estos mismos tramos.** Para saber cuánto ayuda eso, se eligió el corte con cuatro tramos y
 se probó en el quinto, cinco veces, con la meta de no pasar de 2 % en la primera tabla. Salieron cortes de 11,5 a 13, y en
 el tramo que no se había usado señalaron 2 % (1,2 a 2,9). El de 14 es más exigente que todos ellos. La probabilidad mínima
-de 0,5 también se eligió con estos datos, y esta prueba no mide cuánto ayudó: la tasa real puede ser algo mayor (T300).
+de 0,5 también se eligió con estos datos, y esta prueba no mide cuánto ayudó: la tasa real puede ser algo mayor (T319).
 
 **Con fallas reales, sin inyectar nada.** Hubo 282 rachas de 147 aparatos que pasaron de 14 y en las que después se esperaba
 lluvia; otras 7 no se pueden juzgar. En los 14 días siguientes debieron registrarla 2.352 veces y lo hicieron 410. El 7,8 %
@@ -249,7 +249,7 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
   confirme la fecha; o que corrija el día y no la suma de la semana. En esta última los días nuevos también esperan, hasta 14
   noches, y el aviso `sumas_no_cuadran` lo dice. En los meses inventados las sumas siempre se rehacen con el día. Del 24 al 28 de diciembre de 2026 no corrigió ninguno de los 5.301 valores que
   seguían en línea, así que esto solo se ha visto en pruebas.
-- Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T300).
+- Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T319).
 - Si varias vecinas se traban juntas, se tapan entre sí. Queda el satélite.
 - La regla del aparato gemelo no está en esas tasas, porque Colombia no tiene gemelos. En las capas del Perú, de 180 días en
   que un gemelo midió 1 mm o más, el otro marcó cero 32 (18 %). Dos días así son comunes y solos no prueban nada: por eso la
@@ -475,7 +475,7 @@ sin lugar ni fuente. `rios.py` rechaza lo que no cumpla y las pruebas corren en 
 
 Alternativas: una regla publicada (De Vos o GSDR-QC) y una cadena de Markov oculta. Arriba está lo que se midió.
 
-1. Los cortes podrían valer solo en Colombia. `Trade-off T300:` se rehacen con un año de archivo peruano.
+1. Los cortes podrían valer solo en Colombia. `Trade-off T319:` se rehacen con un año de archivo peruano.
 2. La prueba podría elegir a los sanos con el mismo método que evalúa. `Fixed:` pasó en la primera versión; ahora los elige
    un criterio que no mira la suma (`tools.prueba_estaciones.sanas`), y se publican tres.
 3. La fuente podría publicar ceros en todo el país. `Fixed:` `test_si_la_fuente_publica_ceros_en_todo_el_pais_se_dice`
