@@ -6,11 +6,13 @@
 // sea pronto: sin esa hora, la página seguiría mostrando como vigente una proyección de hace una semana.
 
 import { horaValida } from './tablero-base.js';
+import { noEsPublico } from './tablero-publico.js';
 
 const ESTADOS = { fuentes: ['ok', 'atrasado', 'sin_dato', 'error'], corridas: ['ok', 'atrasado', 'sin_dato', 'error'], indicadores: ['vigente', 'atrasado', 'sin_dato'] };
 /** Las listas de cada documento y si pueden venir vacías. Sin fuentes, corridas o indicadores no hay nada que mostrar. */
 const LISTAS = {
   externo: { fuentes: false, indicadores: false },
+  publico: { fuentes: false, indicadores: false },
   prospectiva: { corridas: false, pronosticos: true, expuestos: true, verificacion: true },
   tormentas: { ventanas: false, tormentas: true, distritos: true },
   radar: { radares: false },
@@ -56,7 +58,8 @@ function fallaDeRadares({ radares, ventanas, generadoEn }) {
   return i < 0 ? null : `radares[${i}]: debe ser PIU, ICA o LIM, con la imagen anterior a generadoEn y vencer después, a 2 horas y cuarto de la imagen como mucho.`;
 }
 
-const HORAS = { tormentas: fallaDeHoras, radar: fallaDeRadares };
+/** Lo que solo se le pide a un tipo de documento. */
+const PROPIAS = { tormentas: fallaDeHoras, radar: fallaDeRadares, publico: noEsPublico };
 
 /** Qué le falta al documento para poder mostrarse, o null. El mensaje nombra el lugar, no el valor. */
 export function fallaDeForma(tipo, doc) {
@@ -64,5 +67,5 @@ export function fallaDeForma(tipo, doc) {
     const f = fallaDeLista(lista, doc[lista], vacia);
     if (f) return f;
   }
-  return HORAS[tipo]?.(doc) ?? null;
+  return PROPIAS[tipo]?.(doc) ?? null;
 }

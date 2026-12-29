@@ -295,6 +295,21 @@ it('el detalle por cuenca y por distrito: color del aviso, memoria y enlace a la
   assert.match(String(D.svg), /class="dist hz-na s-r2"[^>]*data-dist="200111"[^>]*data-tip="[^"]*Sin registros en la memoria de desastres\./);
 });
 
+it('los datos de una vista no llegaron: alerta una sola vez, y el segundo intento fallido se nota', async () => {
+  const { noLlego } = await import('../../../public/assets/js/lib/reintento.js');
+  const [primero, repintado, segundo] = [noLlego('No llegó <X>.', 1, true), noLlego('No llegó <X>.', 1), noLlego('No llegó <X>.', 2, true)].map(String);
+  for (const t of [primero, repintado, segundo]) {
+    assert.match(t, /No llegó &lt;X&gt;\. .*«Reintentar»/);
+    assert.match(t, /<button type="button"[^>]*>Reintentar<\/button>/);
+  }
+  assert.match(primero, /role="alert"/);
+  assert.match(segundo, /role="alert"/);
+  assert.match(repintado, /role="status"/);
+  const texto = (t) => t.match(/<p [^>]*>(.*?)<\/p>/)[1];
+  assert.equal(texto(repintado), texto(primero));
+  assert.notEqual(texto(segundo), texto(primero));
+});
+
 it('#/variantes: los cinco experimentos con su tasa de uso, su intervalo y la decisión', async () => {
   const { statsHtml } = await import('../../../public/assets/js/alertmap.js');
   const { decide, EXPERIMENTS } = await import('../../../functions/_lib/ab.js');

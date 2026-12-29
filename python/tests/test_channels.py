@@ -496,6 +496,10 @@ def test_history_backup_reads_the_full_copy_first(tmp_path):
     assert obs.read_history_backup(d) == ""
 
 
+#: La hora de la captura de los sismos: con la de hoy sus entradas son viejas, no entra ninguna y la prueba no prueba nada.
+SISMOS_AT = datetime(2026, 10, 18, tzinfo=timezone.utc)
+
+
 def _one_feed(monkeypatch):
     from enso import news as N
 
@@ -508,6 +512,32 @@ def _one_feed(monkeypatch):
     return Fetcher(polite_delay=0)
 
 
+def _each(edition: dict, key: str) -> dict:
+    return {i["id"]: i.get(key) for i in edition["items"]}
+
+
+def _kept_cut_and_in_puno(row: dict) -> str:
+    return json.dumps({**row, "summary": row["summary"][:20], "geoHint": {"coords": [[-15.84, -70.02, 5]]}}) + "\n"
+
+
+def test_the_edition_shows_todays_text_of_an_entry_the_history_kept_cut(tmp_path, monkeypatch):
+    """El histórico guarda el texto y las pistas de lugar de la primera vez. Al mejorar un lector, el aviso vigente seguía a media
+    palabra y con los departamentos de antes: se ubica después de ponerle lo de hoy."""
+    fetcher, site = _one_feed(monkeypatch), tmp_path / "site"
+    (site / "news").mkdir(parents=True)
+    first = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), obs.EventLog(), SISMOS_AT, None)
+    rows = [json.loads(x) for x in first["jsonl"].splitlines()]
+    assert rows
+    assert all(len(r["summary"]) > 20 for r in rows)
+    cut = "".join(map(_kept_cut_and_in_puno, rows))
+    (site / "news" / "items.jsonl").write_text(cut, encoding="utf-8")
+    (site / "news" / "feeds.json").write_text(json.dumps(first["feeds"]), encoding="utf-8")
+    second = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), obs.EventLog(), SISMOS_AT, None)
+    assert _each(second, "summary") == _each(first, "summary")
+    assert _each(second, "departments") == _each(first, "departments") and ["21"] not in _each(first, "departments").values()
+    assert second["jsonl"] == cut  # el histórico no se reescribe ni gana líneas
+
+
 def test_a_restarted_history_is_flagged_and_completed_from_the_copy(tmp_path, monkeypatch):
     """Si no se leyó ni el histórico publicado ni la copia, se publica con las notas de hoy, se marca
     «restarted» y no se pisa la copia de data-archive; la corrida siguiente lo completa con esa copia."""
@@ -518,12 +548,12 @@ def test_a_restarted_history_is_flagged_and_completed_from_the_copy(tmp_path, mo
     (site / "news").mkdir(parents=True)
     (site / "news" / "feeds.json").write_text(json.dumps({"history": {"items": 3}}), encoding="utf-8")
     raw, log = tmp_path / "raw", obs.EventLog()
-    got = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log, NOW, raw)
+    got = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log, SISMOS_AT, raw)
     assert got["feeds"]["history"]["restarted"] is True
     assert any(e.code == "news-history-missing" and e.severity == "error" for e in log.events)
     # Se deja para el job «archive», que lo une a la copia de data-archive sin quitarle notas.
-    assert gzip.decompress((raw / "news" / "items.jsonl.gz").read_bytes()).decode() == got["jsonl"]
     today = got["jsonl"]
+    assert "" != today == gzip.decompress((raw / "news" / "items.jsonl.gz").read_bytes()).decode()
 
     (site / "news" / "items.jsonl").write_text(today, encoding="utf-8")
     (site / "news" / "feeds.json").write_text(json.dumps(got["feeds"]), encoding="utf-8")
@@ -531,7 +561,7 @@ def test_a_restarted_history_is_flagged_and_completed_from_the_copy(tmp_path, mo
     backup.mkdir()
     (backup / "items.jsonl.gz").write_bytes(gzip.compress("".join(json.dumps(i) + "\n" for i in old).encode()))
     raw2, log2 = tmp_path / "raw2", obs.EventLog()
-    got2 = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log2, NOW, raw2, backup)
+    got2 = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log2, SISMOS_AT, raw2, backup)
     assert got2["jsonl"].startswith(today)  # solo se agrega al final
     assert {"old0", "old1", "old2"} <= {i["id"] for i in got2["items"]}
     assert "restarted" not in got2["feeds"]["history"]
@@ -573,7 +603,7 @@ def test_a_site_that_does_not_answer_is_not_a_first_publication(tmp_path, monkey
     raw, log = tmp_path / "raw", obs.EventLog()
     unavailable = tmp_path / "history"
     unavailable.mkdir()  # el flujo deja la carpeta vacía si la descarga falló
-    got = obs.acquire_news(fetcher, None, obs.PreviousPublication("https://sitio.example/data", down), log, NOW, raw,
+    got = obs.acquire_news(fetcher, None, obs.PreviousPublication("https://sitio.example/data", down), log, SISMOS_AT, raw,
                            unavailable)
     assert got["feeds"]["history"]["restarted"] is True
     err = next(e for e in log.events if e.code == "news-history-missing")
@@ -582,11 +612,11 @@ def test_a_site_that_does_not_answer_is_not_a_first_publication(tmp_path, monkey
     gone = Fetcher(polite_delay=0)
     gone.client = real(transport=httpx.MockTransport(lambda req: httpx.Response(404)))
     raw2, log2 = tmp_path / "raw2", obs.EventLog()
-    got2 = obs.acquire_news(fetcher, None, obs.PreviousPublication("https://sitio.example/data", gone), log2, NOW,
+    got2 = obs.acquire_news(fetcher, None, obs.PreviousPublication("https://sitio.example/data", gone), log2, SISMOS_AT,
                             raw2, tmp_path / "vacia", history_absent=True)
     assert "restarted" not in got2["feeds"]["history"]
     assert not any(e.code.startswith("news-history") for e in log2.events)
-    assert gzip.decompress((raw2 / "news" / "items.jsonl.gz").read_bytes()).decode() == got2["jsonl"]
+    assert "" != got2["jsonl"] == gzip.decompress((raw2 / "news" / "items.jsonl.gz").read_bytes()).decode()
 
 
 def test_history_takes_the_notes_of_a_run_that_did_not_publish(tmp_path, monkeypatch):
@@ -1072,9 +1102,9 @@ def _copy_n8n(seed):
     """Lo que ``n8n/build.mjs`` lee y escribe."""
     import shutil
 
-    for d in ("lib", "nodes", "dist", "cortes-luz", "probar-fuentes"):
+    for d in ("lib", "nodes", "dist", "cortes-agua", "cortes-luz", "probar-fuentes"):
         shutil.copytree(obs.REPO / "n8n" / d, seed / "n8n" / d)
-    for f in ("build.mjs", "cortes-luz.mjs", "probar-fuentes.mjs"):
+    for f in ("build.mjs", "cortes-agua.mjs", "cortes-luz.mjs", "probar-fuentes.mjs"):
         shutil.copy(obs.REPO / "n8n" / f, seed / "n8n")
 
 

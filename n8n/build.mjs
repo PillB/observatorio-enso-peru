@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cortesAgua } from './cortes-agua.mjs';
 import { cortesLuz } from './cortes-luz.mjs';
 import { probarFuentes } from './probar-fuentes.mjs';
 
@@ -484,8 +485,9 @@ export const WORKFLOWS = {
   'enso-n8n-boletin-confirmar.json': confirmFlow,
 };
 
-/** Flujos que se construyen y comprueban igual, pero no están en dist/ porque no se activan: uno en revisión y uno de una sola vez. */
+/** Flujos que se construyen y comprueban igual, pero no están en dist/ porque no se activan: dos en revisión y uno de una sola vez. */
 export const PROPOSALS = {
+  'cortes-agua/enso-n8n-cortes-agua.json': cortesAgua,
   'cortes-luz/enso-n8n-cortes-luz.json': cortesLuz,
   'probar-fuentes/enso-n8n-probar-fuentes.json': probarFuentes,
 };

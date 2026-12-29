@@ -8,10 +8,11 @@
 //   POST registros/lote                       hasta 500 filas, todo o nada
 //   GET  historial?id=     GET exportar?tipo= para el área que escribe ese tipo
 //   GET  config            POST config        administrador
-//   POST ingesta/externo, /prospectiva        robot con TABLERO_INGESTA_TOKEN
+//   POST ingesta/externo, /publico, /prospectiva   robot con TABLERO_INGESTA_TOKEN
 //   POST ingesta/tormentas, ingesta/radar     la computadora que los calcula, con TABLERO_TORMENTAS_TOKEN
 //   GET  salud                                pública: si está configurado y hace cuántas horas llegó cada documento
-//   GET  tormentas                            pública: el último documento de tormentas, o null (tablero-tormentas.js)
+//   GET  tormentas, GET radar                públicas: el último documento de tormentas o del radar, o null (tablero-tormentas.js)
+//   GET  publico                              pública: agua, vías y otros cuatro temas, la parte pública que manda el robot (tablero-publico.js)
 //
 // Ninguna respuesta sin sesión lleva un dato interno, y ningún error repite lo que se envió. Lo que se escribe en los
 // registros de Cloudflare es la ruta y la clase del error, nunca su texto.
@@ -23,6 +24,7 @@ import { documentoInterno } from './tablero-documento.js';
 import { guardarDocumento, recibir, tokenListo } from './tablero-ingesta.js';
 import { ROLES, tiposQuePuede, veTodo } from './tablero-permisos.js';
 import { exportar, guardarLote, guardarRegistro, listarRegistros, verHistorial } from './tablero-registros.js';
+import { publico } from './tablero-publico.js';
 import { radar, tormentas } from './tablero-tormentas.js';
 import {
   checkWrite, clientIp, createConsole, fail, json, noTable, readJson, readUsers, sha256,
@@ -94,10 +96,10 @@ async function estado({ db, env, request }) {
 const horasDesde = (f) => (f ? Math.max(0, Math.round((Date.now() - Date.parse(f.generado_en)) / 36e3) / 100) : null); // centésimas: la vigilancia avisa a las 3 h 01 min
 
 async function salud(env) {
-  const nada = { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdeTormentas: null, horasDesdeRadar: null };
+  const nada = { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null, horasDesdeRadar: null };
   if (!env.TABLERO_DB || !Object.keys(cuentas(env)).length || !tokenListo(env)) return json(nada);
-  const [e, p, t, r] = await Promise.all(['externo', 'prospectiva', 'tormentas', 'radar'].map((tipo) => ultimoDocumento(env.TABLERO_DB, env, tipo, 'generado_en')));
-  return json({ configurado: true, horasDesdeExterno: horasDesde(e), horasDesdeProspectiva: horasDesde(p), horasDesdeTormentas: horasDesde(t), horasDesdeRadar: horasDesde(r) });
+  const [e, p, u, t, r] = await Promise.all(['externo', 'prospectiva', 'publico', 'tormentas', 'radar'].map((tipo) => ultimoDocumento(env.TABLERO_DB, env, tipo, 'generado_en')));
+  return json({ configurado: true, horasDesdeExterno: horasDesde(e), horasDesdeProspectiva: horasDesde(p), horasDesdePublico: horasDesde(u), horasDesdeTormentas: horasDesde(t), horasDesdeRadar: horasDesde(r) });
 }
 
 const soloAdmin = (f) => (c) => (c.session.roles.includes('admin') ? f(c) : fail(403, 'Solo quien administra el tablero puede hacer esto.'));
@@ -177,14 +179,14 @@ async function conSesion(request, env, url, ruta) {
 }
 
 /** Lo que se lee sin cuenta. Ninguna de estas rutas recibe parámetros: qué documento devuelven está escrito aquí. */
-const PUBLICAS = { salud, tormentas, radar };
+const PUBLICAS = { salud, publico, tormentas, radar };
 
 async function atender(request, env, url, ruta) {
   if (request.method === 'GET' && Object.hasOwn(PUBLICAS, ruta)) {
     const responde = () => PUBLICAS[ruta](env, request);
     return env.TABLERO_DB ? conTablas(env.TABLERO_DB, responde) : responde();
   }
-  const robot = ruta.match(/^ingesta\/(externo|prospectiva|tormentas|radar)$/);
+  const robot = ruta.match(/^ingesta\/(externo|publico|prospectiva|tormentas|radar)$/);
   if (robot) return ingesta(request, env, robot[1]);
   const no = await exigirAccess(request, env);
   if (no) return no;

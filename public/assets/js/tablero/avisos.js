@@ -1,4 +1,5 @@
 // Lo que falla ahora mismo y qué sigue valiendo. Nunca reemplaza la pantalla: va encima. Funciones puras.
+import { HORAS_SIN_ROBOT } from './modelo2.js';
 import { esDe, hace, horasDesde } from './tiempo.js';
 
 const SIN_SESION = { vencida: 'La sesión venció: se ocultó lo interno.', permiso: 'Su cuenta ya no ve el tablero: se ocultó lo interno.' };
@@ -19,6 +20,6 @@ export function avisos(e, docs, t) {
   for (const r of e.raros) lista.push(`Llegó una versión nueva de ${NOMBRE[r]} que esta página no sabe leer: queda la anterior. Recargue la página.`);
   const x = docs.externo, p = docs.prospectiva;
   if (x && horasDesde(x.generadoEn, t) > 3) lista.push(`Los indicadores externos no se actualizan desde ${hace(horasDesde(x.generadoEn, t))}.`);
-  if (p && horasDesde(p.generadoEn, t) > 36) lista.push(`La proyección es de ${hace(horasDesde(p.generadoEn, t))}: los días que ya pasaron no se muestran.`);
+  if (p && horasDesde(p.generadoEn, t) > HORAS_SIN_ROBOT) lista.push(`La proyección es de ${hace(horasDesde(p.generadoEn, t))}: los días que ya pasaron no se muestran.`);
   return lista;
 }

@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 
 import pytest
+from hypothesis import given, strategies as st
 
 from enso import documentos as D
 from enso import severity as SV
@@ -230,3 +231,51 @@ def test_level_forms_keep_every_level(feed):
     assert _without_link(got.obs) == _without_link(base.obs)
     [r] = DS.simulate([t], ["level-forms"])
     assert r.verdict == DS.BENIGN or (r.verdict == DS.SILENT and DS.allowed(r)), (r.verdict, r.detail)
+
+
+# ---------------------------------------------------------------------------
+# Un texto que lee una persona y no entra completo (``fit_text``)
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("abreviado", [
+    "según el aviso N.° 41 de la DHN", "según el aviso Nro. 41 de la DHN", "desde las 7 a. m. Hora de Lima", "con ayuda de EE. UU. Mañana",
+    "sobre los 2800 m s. n. m. En la sierra", "con olas de 3.5 m en la costa", "dijo el Sr. Pérez en Lima", "dijo J. Pérez en Lima",
+    "en la Av. Grau de Piura", "dijo el Cnel. Pérez en Lima", "en el Psje. Grau de Piura", "de Pesquera Sur Ltda. Puerto", "del 12 dic. Hora de Lima", "por S/. 300 millones", "en estos puntos: 2. Estos oleajes", "en el litoral: ? Al sur de Salaverry"])
+def test_una_abreviatura_o_un_decimal_no_cierran_la_oracion(abreviado):
+    """Cortado en cualquier punto de ``abreviado``, el texto termina en la oración de antes o en una palabra entera."""
+    antes = "El aviso sigue vigente en toda la costa del norte y del centro del Perú hasta mañana. "
+    texto = f"{antes}Llega {abreviado} y continúa con más detalle en la página de la institución que lo emitió."
+    for n in range(len(antes) + len("Llega "), len(antes) + len("Llega ") + len(abreviado)):
+        got = T.fit_text(texto, n + len(T.MORE) + 1)
+        dicho = got.removesuffix(T.MORE)
+        assert not dicho.endswith(" ") or dicho.rstrip() == antes.rstrip(), got
+        assert texto.startswith(dicho.rstrip()) and not texto[len(dicho.rstrip()):][:1].isalnum(), got
+
+
+def test_termina_en_la_oracion_si_esta_cerca_y_si_no_en_una_palabra_entera():
+    corta, larga = "Lluvias en Piura. ", "Se esperan lluvias de moderada a fuerte intensidad en la costa norte"
+    assert T.fit_text(f"{larga}. {larga} y la sierra.", 100) == f"{larga}. {T.MORE}"
+    # La única oración completa dejaría fuera casi todo el texto que entra: se corta en una palabra y no se dice como cierre.
+    assert T.fit_text(f"{corta}{larga} y en toda la sierra del país.", 105) == \
+        f"{corta}Se esperan lluvias de moderada a fuerte intensidad en la costa{T.MORE}"
+    assert T.fit_text("«¿Habrá clases?» Sí, " + "x" * 90, 45) == f"«¿Habrá clases?» Sí{T.MORE}"
+
+
+def test_lo_que_entra_queda_igual_y_la_cola_no_se_recorta():
+    assert T.fit_text(" Lluvias en Piura. ", 17) == "Lluvias en Piura."
+    assert T.fit_text("", 50) == "" and T.fit_text("", 50, "Difundido por el COEN.") == "Difundido por el COEN."
+    assert T.fit_text("Lluvias en Piura.", 60, "Difundido por el COEN.") == "Lluvias en Piura. Difundido por el COEN."
+    assert T.fit_text("Lluvias en Piura y en Tumbes desde el lunes.", 62, "Difundido por el COEN.") == \
+        f"Lluvias en Piura{T.MORE} Difundido por el COEN."
+
+
+TROZOS = st.lists(st.sampled_from(["lluvias", "Piura.", "a. m.", "N.° 41", "3.5 m", "¿Hay clases?", "Tumbes,", "(sigue)", "EE. UU.", "…", "2.",
+                                   "Sí.", "x" * 70]), min_size=1, max_size=80).map(" ".join)
+
+
+@given(TROZOS, st.integers(60, 200), st.sampled_from(["", "Difundido por el COEN."]))
+def test_nunca_pasa_del_limite_ni_se_marca_dos_veces(texto, limite, cola):
+    got = T.fit_text(texto, limite, cola)
+    entra = len(f"{texto} {cola}".strip()) <= limite
+    assert len(got) <= limite and got.endswith(cola) and got.count(T.MORE) == (not entra)
+    assert T.fit_text(got, limite) == got  # volver a recortar no cambia nada
+    assert T.fit_text(got, 60).count(T.MORE) <= 1

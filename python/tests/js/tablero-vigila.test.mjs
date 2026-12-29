@@ -71,6 +71,26 @@ test('una API caída o una página que no es la API avisan', async () => {
   }
 });
 
+test('si solo falla el envío de la parte pública, tiene su aviso; recién publicado el sitio, no', async () => {
+  const con = (publico, horas = 0.2, issues = []) => mundo(Response.json({ configurado: true, horasDesdeExterno: horas, horasDesdePublico: publico, horasDesdeTormentas: 0.2 }), issues);
+  const issues = [], calla = con(3.02, 0.2, issues);
+  await calla.mira();
+  assert.deepEqual(calla.hechos, ['abre']);
+  assert.match(issues[0].body, /^Las páginas públicas no reciben datos nuevos hace 3\.0 horas[^]*publico-callado/);
+  // En el límite, sin el primer envío, y con un sitio publicado antes de que ``salud`` lo contara.
+  for (const horas of [3, null, undefined]) {
+    const m = con(horas);
+    await m.mira();
+    assert.deepEqual(m.hechos, [], String(horas));
+  }
+  const nada = con(9, 9, issues), vuelve = con(0.2, 0.2, issues);
+  await nada.mira();
+  assert.deepEqual([nada.hechos, issues[0].state], [['abre'], undefined], 'si no llega nada, basta el aviso del tablero');
+  issues.length = 1;
+  await vuelve.mira();
+  assert.deepEqual(vuelve.dichos, ['Las páginas públicas volvieron a recibir datos. Se cierra automáticamente.']);
+});
+
 const conTormentas = (tormentas, horas = 0.2) => Response.json({ configurado: true, horasDesdeExterno: horas, horasDesdeTormentas: tormentas });
 
 test('las tormentas tienen su propio issue: se abre a las 24 h, porque la computadora duerme, y se cierra sin tocar el del tablero', async () => {

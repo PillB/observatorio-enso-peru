@@ -17,6 +17,9 @@ const MAX_DIAS_SIN_CONTAR = 3;
 const EXTERNO = { marca: '<!-- enso-fp:tablero-callado -->', titulo: '[datos] El tablero no recibe datos externos',
   revisar: 'Revisar las corridas de `tablero.yml` (docs/tablero/externo.md). Mientras tanto la pantalla muestra la hora de cada dato.',
   volvio: 'El tablero volvió a recibir documentos.' };
+const PUBLICO = { marca: '<!-- enso-fp:publico-callado -->', titulo: '[datos] Las páginas públicas del tablero no reciben datos',
+  revisar: 'El tablero sí los recibe: lo que falla es el envío de la parte pública. La corrida de `tablero.yml` dice por qué (docs/tablero/externo.md). Mientras tanto cada página muestra la hora de su dato.',
+  volvio: 'Las páginas públicas volvieron a recibir datos.' };
 const TORMENTAS = { marca: '<!-- enso-fp:tormentas-calladas -->', titulo: '[datos] No se calculan las tormentas',
   revisar: 'En la computadora que las calcula, `tormentas_equipo.py --estado` dice qué pasa (docs/tormentas.md, «Si se detiene»). Mientras tanto la página dice que no hay dato y no muestra ninguna proyección. Si se detuvo a propósito, la variable `TORMENTAS=no` cierra este aviso.',
   volvio: 'Volvieron a llegar cálculos de tormentas.' };
@@ -52,14 +55,14 @@ const pide = (fetch, sitio, ruta, limite = LIMITE_MS) => fetch(`${sitio.replace(
   headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(limite),
 });
 
-/** {configurado, horas, tormentas, radar} o {error}. */
+/** {configurado, horas, publico, tormentas, radar} o {error}. */
 async function salud(fetch, sitio, limite = LIMITE_MS) {
   try {
     const r = await pide(fetch, sitio, 'salud', limite);
     if (!r.ok) return { error: `HTTP ${r.status}` };
     const d = await r.json();
     if (typeof d?.configurado !== 'boolean') return { error: 'la respuesta no es la del tablero' };
-    return { configurado: d.configurado, horas: d.horasDesdeExterno, tormentas: d.horasDesdeTormentas, radar: d.horasDesdeRadar };
+    return { configurado: d.configurado, horas: d.horasDesdeExterno, publico: d.horasDesdePublico, tormentas: d.horasDesdeTormentas, radar: d.horasDesdeRadar };
   } catch (e) { return { error: e.message }; }
 }
 
@@ -69,6 +72,15 @@ function motivo(s) {
   if (!s.configurado) return '';
   if (typeof s.horas !== 'number') return 'El tablero está configurado y todavía no recibió ningún documento externo.';
   return s.horas > MAX_HORAS ? `El tablero no recibe un documento externo nuevo hace ${s.horas.toFixed(1)} horas (el límite es ${MAX_HORAS}).` : '';
+}
+
+/** Lo mismo para la parte pública, que se envía aparte. null si no se puede saber o si tampoco llega el documento entero, que ya tiene su aviso: ni
+    abre ni cierra. Sin ninguna todavía ('' y no un aviso): un sitio recién publicado no la tiene hasta el primer envío, y uno anterior no la cuenta. */
+function motivoPublico(s) {
+  if (s.configurado === false) return '';
+  if (motivo(s)) return null;
+  if (typeof s.publico !== 'number') return '';
+  return s.publico > MAX_HORAS ? `Las páginas públicas no reciben datos nuevos hace ${s.publico.toFixed(1)} horas (el límite es ${MAX_HORAS}).` : '';
 }
 
 /** Lo mismo para lo que calcula la computadora de una persona; null si no se puede saber: ni abre ni cierra. */
@@ -161,6 +173,7 @@ async function run({ github, context, core, fetch = globalThis.fetch, env = proc
   const detenidas = sinTablero || (env.TORMENTAS === 'no' ? DETENIDAS : '');
   const [modelos, cuenta, acierto] = await motivosDelCalculo(fetch, env.SITE_URL, s, detenidas, ahora);
   await atiende(github, context, EXTERNO, motivo(s), previo(EXTERNO.marca), sinTablero);
+  await atiende(github, context, PUBLICO, motivoPublico(s), previo(PUBLICO.marca), sinTablero);
   await atiende(github, context, TORMENTAS, motivoDeCasa(s, s.tormentas, detenidas, ['un cálculo de tormentas', 15]), previo(TORMENTAS.marca), detenidas);
   const sinRadar = sinTablero || (env.RADAR === 'no' ? SIN_RADAR : '');
   await atiendeRadar(github, context, previo, s, { fetch, sitio: env.SITE_URL, ahora, sinRadar });

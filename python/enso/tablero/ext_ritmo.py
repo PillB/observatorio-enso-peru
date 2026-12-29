@@ -78,16 +78,24 @@ def _mtc(hasta: datetime) -> datetime:
     return hasta + timedelta(hours=20 if hasta.astimezone(LIMA).hour else 24)
 
 
+def _habil_siguiente(hasta: datetime) -> datetime:
+    """El corte del siguiente día hábil, hasta el final de ese día."""
+    return datetime.combine(habil(hasta.astimezone(LIMA).date(), 1), time(23, 59, 59), LIMA).astimezone(UTC)
+
+
 _QUEBRADAS = Ritmo(24, _tras(37), "Sale cada día hacia la 1 de la tarde")
 _CDC = Ritmo(7 * 24, _tras(19 * 24), "Sale hasta 12 días después de cerrar cada semana")
+_SALA = Ritmo(7 * 24, _tras(12 * 24), "Sale el miércoles o jueves después de cerrar cada semana")
 RITMOS: dict[str, Ritmo] = {
     **dict.fromkeys(("senamhi-quebradas", "senamhi-expuestos-vias", "senamhi-expuestos-salud", "senamhi-expuestos-escuelas",
                      "senamhi-expuestos-ccpp"), _QUEBRADAS),
     "mtc-vias": Ritmo(12, _mtc, "Salen dos al día, antes de las 8 de la mañana y en la noche"),
     "inei-precios": Ritmo(30 * 24, _tras(35 * 24), "Sale el primer día de cada mes"),
     "midagri-mercado": Ritmo(24, _midagri, "Sale de lunes a viernes, uno o dos días después"),
-    **dict.fromkeys(("cdc-diarreas", "cdc-respiratorias", "cdc-leptospirosis"), _CDC),
-    "cdc-dengue": Ritmo(7 * 24, _tras(12 * 24), "Sale el miércoles o jueves después de cerrar cada semana"),
+    "cdc-leptospirosis-boletin": _CDC,
+    **dict.fromkeys(("cdc-diarreas", "cdc-respiratorias"), _SALA),
+    **dict.fromkeys(("cdc-dengue", "cdc-leptospirosis"), Ritmo(24, _habil_siguiente, "Se actualiza de lunes a viernes")),
+    "minsa-camas-dengue": Ritmo(24, _tras(30), "Los hospitales declaran sus camas cada mañana"),
     "defunciones": Ritmo(24, _tras(47), "Lo cuenta cada noche nuestro equipo en el Perú"),
     "defensoria-conflictos": Ritmo(30 * 24, _tras(62 * 24), "Sale cada mes, durante el mes siguiente"),
 }
