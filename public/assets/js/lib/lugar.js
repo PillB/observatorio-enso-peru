@@ -215,7 +215,7 @@ export function conserva(raiz, vista) {
   $$('[data-conserva][id]', raiz).forEach((el) => {
     // Una respuesta que aún se buscaba no llegará nunca a la copia: se quita la pregunta, no queda «Buscando…».
     const copia = el.cloneNode(true);
-    $$('.qa-wait', copia).forEach((w) => w.closest('.qa-turn')?.remove());
+    $$('.qa-wait, [data-pendiente]', copia).forEach((w) => w.closest('.qa-turn')?.remove());
     VISITA.set(`${vista}#${el.id}`, copia.innerHTML);
   });
 }

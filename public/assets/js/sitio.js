@@ -118,7 +118,8 @@ function fitNav(nav = $('#nav')) {
 function refit() {
   // El ancho, y el tamaño de la letra: con la letra agrandada con la página abierta, la fila se salía de la pantalla.
   const nav = $('#nav'), w = `${document.documentElement.clientWidth}/${getComputedStyle(document.documentElement).fontSize}`;
-  if (nav.dataset.w === w) return;
+  const seSale = nav.classList.contains('nav-whole') && nav.scrollWidth > nav.clientWidth + 1; // más espacio entre letras
+  if (nav.dataset.w === w && !seSale) return;
   nav.dataset.w = w;
   fitNav(nav);
 }

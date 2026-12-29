@@ -16,6 +16,18 @@ pestaña entera de nuevo y la llevaba al principio, o al Resumen.
 | R7 | Atrás mientras la vista todavía baja sus datos; Atrás desde una parte de la página; dos avisos del navegador por el mismo cambio; recargar; una dirección mal escrita; lo guardado por otra versión del sitio; 45 pasos seguidos; un enlace abierto con Ctrl; un campo que la persona ya cambió; la letra al doble; una pantalla de 640 × 360; el teléfono de lado | `ruta.test.mjs`, `test_atras_devuelve_al_lugar_donde_estaba`, `test_en_una_pantalla_baja_la_cabecera_deja_leer`, `test_la_letra_grande_agranda_todo_el_texto_sin_salirse` |
 | R8 | Informe en el PR. Para volver atrás: revertir el PR | Sin prueba: es un informe |
 
+## Revisión independiente
+
+**UXA, QRE, DOM, PRL y SEC, G4, sobre `ad7b34c7e`: VETO.** Pasar de la B a la A y volver escondía avisos; un enlace
+inventado escribía su texto en el aviso de arriba. Cinco hallazgos más: el Asistente podía volver con «Buscando…» para
+siempre, volvía marcada la aceptación, el nombre del distrito quedaba en el almacenamiento, el menú se salía con la letra
+agrandada y una prueba afirmaba algo que no era cierto.
+
+**Sobre `ab45c61b0`: APPROVE WITH CHANGES.** La misma revisión retiró el veto y dejó tres cambios menores: una respuesta
+a medias guardada para volver, una frase de `maquinas-de-estado.md` y el menú con más espacio entre letras. Los tres se
+hicieron después; **esos últimos no los ha vuelto a mirar la revisión**. Nadie ha probado el recorrido guiado, las páginas
+de baja y preferencias, un lector de pantalla, un teléfono de verdad ni un tema de contraste de Windows.
+
 ## Decision red team
 
 1. La página «sostiene» el lugar y pelea con la persona que ya está bajando. Fixed: suelta con el primer gesto (rueda, dedo, tecla o clic), y a los 1,2 segundos de terminar la vista, `lib/lugar.js` `sostiene`; `test_atras_devuelve_al_lugar_donde_estaba` baja con la rueda.
