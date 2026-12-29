@@ -141,3 +141,46 @@ test('los precios de alimentos pesan juntos como un indicador: seis en rojo no t
   assert.equal(color([...resto, ...precios(R)], con('promedio', uno)), 1);
   assert.equal(nivelTema([...resto, ...precios(R)], SIN, con('promedio', uno)).puntos, 0.5);
 });
+
+test('un empate exacto con pesos en sextos o en fracciones da el peor de los dos', () => {
+  const precios = (rango) => ['papa', 'precio-cebolla', 'precio-limon', 'precio-tomate', 'precio-zanahoria', 'precio-pollo'].map((id) => x(id, rango));
+  assert.equal(color([...precios(R), x('agua', V)], con('medio')), 3, 'seis sextos en rojo contra uno en verde');
+  assert.equal(color([...precios(A), x('agua', V)], con('medio')), 2);
+  // tres precios, cada uno con su peso entre tres: (2 × 1 + 1 × 0,5 + 0,5 × 0,25) ÷ 1,75 = 1,5
+  assert.equal(color([x('papa', R), x('precio-cebolla', A), x('precio-limon', 1)], con('promedio', { 'precio-cebolla': 0.5, 'precio-limon': 0.25 })), 3);
+  const mitad = nivelTema([...precios(null), x('agua', V)], SIN, con('promedio'));
+  assert.equal(mitad.uso, 'promedio', 'falta justo la mitad, y no más de la mitad');
+});
+
+test('lo que no cuenta y además no tiene dato se dice', () => {
+  const c = nivelTema([x('agua', null), x('luz', V)], SIN, con('peor', { agua: 0 }));
+  assert.match(JSON.stringify(explicaNivel('Tema', c, () => '')), /usted les puso 0.*Agua \(sin dato\)/);
+});
+
+test('si se deja una parte de lo guardado porque no se entiende, se avisa', () => {
+  const con1 = (mas) => P2.lee(() => ({ getItem: () => JSON.stringify({ ...DE_SIEMPRE, ...mas }) }));
+  const bien = { servicios: { metodo: 'promedio', pesos: { agua: 0.5 } } };
+  assert.equal(con1({ niveles: bien, anchos: { afuera: 50, mapa: 30, adentro: 20 } }).aviso, '');
+  assert.equal(con1({ niveles: { ...bien, sanitario: { metodo: 'promedio', pesos: { dengue: 0.1 } } } }).aviso, P2.EN_PARTE);
+  assert.deepEqual(con1({ niveles: { ...bien, sanitario: 7 } }).valor.niveles, bien, 'lo que se entiende queda');
+  assert.equal(con1({ anchos: { afuera: 'x' } }).aviso, P2.EN_PARTE);
+});
+
+test('la cuenta escrita se puede rehacer también con los precios, que se reparten un peso', () => {
+  const precios = [R, R, R, V, V, V].map((rango, k) => x(['papa', 'precio-cebolla', 'precio-limon', 'precio-tomate', 'precio-zanahoria', 'precio-pollo'][k], rango));
+  const de = (como) => explicaNivel('Tema', nivelTema([...precios, x('agua', V)], SIN, como), () => '').lineas.find(([q]) => q === 'La cuenta')[1];
+  assert.equal(de(con('promedio')), '((2 + 2 + 2 + 0 + 0 + 0) ÷ 6 + 0) ÷ 2 = 0,5');
+});
+
+test('un verde con un rojo tapado no dice que ningún indicador llega a su corte', () => {
+  const c = nivelTema(varios(R, V, V, V, V), SIN, con('promedio', { n0: 0.25 })), dice = JSON.stringify(explicaNivel('Tema', c, () => ''));
+  assert.equal(c.palabra, 'Verde');
+  assert.doesNotMatch(dice, /Ningún indicador llega/);
+  assert.match(dice, /hay indicadores en alerta/);
+});
+
+test('una fórmula nueva no hereda el peso 0 de otra que ya no está, y un método que no es texto no pasa', () => {
+  const pesos = { f1: 0, agua: 0.5 };
+  assert.deepEqual(revisa({ ...DE_SIEMPRE, niveles: { servicios: { metodo: 'medio', pesos } } }).niveles.servicios.pesos, { agua: 0.5 });
+  assert.deepEqual(revisa({ ...DE_SIEMPRE, niveles: { servicios: { metodo: ['medio'], pesos: {} } } }).niveles, {});
+});

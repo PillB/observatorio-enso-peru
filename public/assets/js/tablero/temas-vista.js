@@ -256,6 +256,12 @@ function sinLlegar({ deptos, activos }) {
   const son = [...deptos.values()];
   return TEMAS.filter((t) => activos.includes(t.id) && son.every((v) => v.faltan.includes(t.id))).map((t) => t.corto.toLowerCase());
 }
+/** Lo mismo en lo que cabe con dos secciones plegadas: cuántos departamentos en rojo o en alerta, y si falta una capa. */
+export function resumenMapa({ capas: { coinciden } }) {
+  if (coinciden.falta) return [{ texto: 's/d: no llegó ninguna capa' }];
+  const son = ranking(coinciden), rojos = son.filter((x) => x.rojos > 0).length, alerta = son.filter((x) => x.temas.length).length, faltan = sinLlegar(coinciden);
+  return [rojos ? { rango: 3, texto: `${rojos} dep.` } : { texto: `${alerta} dep. en alerta` }, ...(faltan.length ? [{ texto: `s/d: ${faltan.join(', ')}` }] : [])];
+}
 export function tiraMapa({ capas: { coinciden } }) {
   if (coinciden.falta) return [['s/d', 'no llegó ninguna capa']];
   const peores = ranking(coinciden).filter((x) => x.temas.length).slice(0, 3), { size } = coinciden.deptos;

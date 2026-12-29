@@ -41,3 +41,14 @@
 4. Se quitan todos los que tienen color y el tema dice «Sin aviso». Fixed: dice «Sin color» (`si se quita todo lo que tiene color…`).
 5. Lo guardado está roto y deja un tema más calmado. Fixed: vuelve al peor de todos (`un cálculo guardado que no se entiende…`).
 6. Nadie puede rehacer la cuenta. Fixed: sale escrita con sus números (`la cuenta del promedio se muestra entera…`).
+
+## Revisión de esta parte: una aparte y la ronda 1 de Codex
+
+Quince fallas distintas (diez de la revisión aparte y siete de Codex, dos de ellas las mismas), todas arregladas con su prueba.
+
+- **Un empate exacto daba el color más calmado.** Seis sextos suman 0,9999999999999999. Las tres comparaciones llevan ahora un margen de una milmillonésima (`un empate exacto…`).
+- **Con dos secciones plegadas**, la tira del mapa no decía su rojo; la de «Frente externo» callaba un ámbar tapado; y la de «Frente interno», sin sesión, parecía en calma (`test_con_dos_plegadas…`, `test_plegado_dice_tambien…`).
+- **El borde para arrastrar** tapaba la flecha que pliega la sección de su derecha, y su estilo alcanzaba a los departamentos del mapa: en un teléfono los quitaba (`test_el_borde_no_tapa…`, `test_el_estilo_del_borde…`).
+- **La explicación** decía «Ningún indicador llega a su corte» junto a un rojo tapado, y la división de los precios no cerraba al rehacerla (`un verde con un rojo tapado…`, `la cuenta escrita…`).
+- **Lo guardado:** una fórmula nueva heredaba el peso 0 de otra borrada, un método mal escrito pasaba, y lo que se dejaba por no entenderse no se decía (`una fórmula nueva…`, `si se deja una parte…`).
+- **Al comparar diseños**, arrastrar un borde guardaba el ancho: ahora no hay borde (`test_al_comparar…`).

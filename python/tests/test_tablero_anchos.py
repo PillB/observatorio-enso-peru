@@ -265,3 +265,70 @@ def test_ensanchar_una_que_otra_pestana_acaba_de_plegar_no_cambia_nada_ni_da_err
     ventana.locator("[data-ensancha='mapa:5']").click()
     assert errores == []
     assert _guardada(page)["plegadas"] == ["mapa"] and not _guardada(page).get("anchos")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho", [1100, 1366, 1920])
+def test_el_borde_no_tapa_la_flecha_que_pliega_ni_otro_boton(abre, dia_real, ancho):  # noqa: F811
+    page, _ = abre(dia_real, ancho=ancho, alto=768)
+    expect(page.locator("[data-borde]")).to_have_count(2)
+    for seccion in ("mapa", "adentro"):
+        boton = page.locator(f"[data-pliega='{seccion}']")
+        caja = boton.bounding_box()
+        page.mouse.click(caja["x"] + 3, caja["y"] + caja["height"] / 2)
+        expect(boton).to_have_attribute("aria-expanded", "false")
+        boton.click()
+        expect(boton).to_have_attribute("aria-expanded", "true")
+
+
+@pytest.mark.browser
+def test_con_dos_plegadas_el_mapa_y_lo_interno_dicen_lo_suyo_y_nada_se_corta(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(plegadas=["mapa"]))
+    assert "en rojo" in page.locator("[data-seccion='mapa'] .tb-resumen").inner_text(), "este día el mapa tiene rojos"
+    expect(page.locator("[data-seccion='mapa'] .tb-peor")).to_be_hidden()
+    _pon(page, _vista(plegadas=["mapa", "adentro"]))
+    expect(page.locator("[data-seccion='mapa'] .tb-peor")).to_be_visible()
+    expect(page.locator("[data-seccion='mapa'] .tb-peor")).to_contain_text("dep.")
+    assert page.evaluate(SALIDOS) == []
+
+
+@pytest.mark.browser
+def test_con_dos_plegadas_y_sin_sesion_lo_interno_dice_que_no_hay_datos(abre, dia_real):  # noqa: F811
+    page, _ = abre({**dia_real, "interno": None})
+    _pon(page, _vista(plegadas=["adentro", "mapa"]))
+    expect(page.locator("[data-seccion='adentro'] .tb-peor")).to_be_visible()
+    expect(page.locator("[data-seccion='adentro'] .tb-peor")).to_contain_text("s/d: sin datos internos")
+
+
+@pytest.mark.browser
+def test_plegado_dice_tambien_un_ambar_tapado_y_separa_sus_frases(abre, dia_real):  # noqa: F811
+    sin = {"servicios": {"metodo": "peor", "pesos": {"combustible": 0, "luz": 0, "agua": 0, "transporte": 0}}}
+    dia = copy.deepcopy(dia_real)
+    dia["externo"]["indicadores"] = [i for i in dia["externo"]["indicadores"] if "gas natural" not in json.dumps(i, ensure_ascii=False).lower()]
+    page, _ = abre(dia)
+    _pon(page, _vista(plegadas=["afuera", "adentro"], niveles=sin))
+    tira = page.locator("[data-seccion='afuera'] .tb-peor")
+    expect(tira).to_contain_text("Ámbar sin reflejar: 1 tema")
+    assert "temaFalta" not in tira.text_content() and " · " in tira.text_content()
+
+
+@pytest.mark.browser
+def test_al_comparar_disenos_no_hay_borde_que_arrastrar(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-compara]").first.click()
+    expect(page.locator("[data-prueba='1']")).to_be_visible()
+    page.locator("[data-prueba='1']").click()
+    expect(page.locator("[data-borde]")).to_have_count(0)
+
+
+@pytest.mark.browser
+def test_el_estilo_del_borde_no_toca_los_departamentos_del_mapa(abre, dia_real):  # noqa: F811
+    como = "() => { const e = getComputedStyle(document.querySelector('path.tb-borde')); return [e.display, e.cursor]; }"
+    for ancho, alto in ((390, 844), (1366, 768)):
+        page, _ = abre(dia_real, ancho=ancho, alto=alto)
+        page.locator("[data-corte]").first.click()  # con el detalle por provincia, el departamento es un borde que se toca
+        page.locator("path.tb-borde").first.wait_for(state="attached")
+        display, cursor = page.evaluate(como)
+        assert display != "none" and cursor != "col-resize", (ancho, display, cursor)

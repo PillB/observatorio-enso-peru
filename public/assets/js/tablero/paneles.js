@@ -22,10 +22,10 @@ const abierta = ({ id, junto, demo, cuerpo, pliega, otras }) => html`<section cl
 /** Una tira sin datos lo dice: vacía o en cero se leería como que no pasa nada. */
 export const SIN_INTERNO = [['s/d', 'sin datos internos']];
 
-/** Los paneles de una pantalla (``cual``). ``anchos``: los de la persona, o ``null`` si el diseño no deja cambiarlos. ``son``: {id: {junto, demo, cuerpo, resumen}}; ``resumen()``: lo que dice plegada; ``demo``: qué partes de lo
+/** Los paneles de una pantalla (``cual``). ``anchos``: los de la persona, o ``null`` si el diseño no deja cambiarlos. ``quieta``: se ven y no se cambian, porque se están comparando diseños. ``son``: {id: {junto, demo, cuerpo, resumen}}; ``resumen()``: lo que dice plegada; ``demo``: qué partes de lo
  * que lleva son inventadas. El orden va en la página y no en el estilo: así el teclado y el lector de pantalla siguen lo que se ve. */
-export const paneles = (son, { plegadas, pliega, anchos = {}, normal, ...disposicion }, cual) => disposicion[cual].map((ids) => {
-  const abiertas = ids.filter((id) => !plegadas.includes(id)), con = pliega && anchos && cual === 'amanecio' ? partes(abiertas, anchos, normal) : null;
+export const paneles = (son, { plegadas, pliega, quieta, anchos = {}, normal, ...disposicion }, cual) => disposicion[cual].map((ids) => {
+  const abiertas = ids.filter((id) => !plegadas.includes(id)), con = pliega && !quieta && anchos && cual === 'amanecio' ? partes(abiertas, anchos, normal) : null;
   /** Solo entre dos abiertas que van juntas: contra una tira no hay ancho que repartir. */
   const alLado = (id, k) => (con && id in con && ids[k + 1] in con ? borde(id, ids[k + 1], con, SECCION[id]) : '');
   return html`<div class="tb-cols">${ids.map((id, k) => html`${(plegadas.includes(id) ? tira : abierta)({ id, pliega, otras: !esLaUltima(plegadas, id), ...son[id] })}${alLado(id, k)}`)}</div>`;

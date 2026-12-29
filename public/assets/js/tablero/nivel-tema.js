@@ -32,13 +32,16 @@ export const METODOS = {
 export const DE_BASE_NIVEL = 'peor';
 export const PESOS = [0, 0.25, 0.5, 0.75, 1];
 const VALE = { 0: 0, 1: 0.5, 2: 1, 3: 2 };
+/** Seis sextos suman 0,9999999999999999: sin este margen, un empate exacto saldría del lado del color más calmado. */
+const CASI = 1e-9;
+const llega = (a, b) => a >= b - CASI;
 const suma = (l, de) => l.reduce((t, x) => t + de(x), 0);
 /** El promedio de puntos y el color que le queda más cerca; a mitad de camino, el peor. */
 const promedioDe = (l) => suma(l, (x) => x.peso * VALE[x.rango]) / suma(l, (x) => x.peso);
-const cercaDe = (puntos) => (puntos >= 1.5 ? 3 : puntos >= 0.75 ? 2 : puntos >= 0.25 ? 1 : 0);
+const cercaDe = (puntos) => (llega(puntos, 1.5) ? 3 : llega(puntos, 0.75) ? 2 : llega(puntos, 0.25) ? 1 : 0);
 const JUNTA = {
   peor: (l) => Math.max(...l.map((x) => x.rango)),
-  medio: (l) => [3, 2, 1, 0].find((r) => 2 * suma(l.filter((x) => x.rango >= r), (x) => x.peso) >= suma(l, (x) => x.peso)),
+  medio: (l) => [3, 2, 1, 0].find((r) => llega(2 * suma(l.filter((x) => x.rango >= r), (x) => x.peso), suma(l, (x) => x.peso))),
   promedio: (l) => cercaDe(promedioDe(l)),
 };
 
@@ -46,14 +49,14 @@ const JUNTA = {
 export const esPrecio = ({ id }) => /^(papa|precio-.+)$/.test(id);
 function reparte(l) {
   const n = l.filter((x) => x.peso > 0 && x.motivo !== 'corte' && esPrecio(x)).length;
-  return l.map((x) => (n > 1 && esPrecio(x) ? { ...x, peso: x.peso / n } : x));
+  return l.map((x) => (n > 1 && esPrecio(x) ? { ...x, peso: x.peso / n, entero: x.peso, entre: n } : x));
 }
 /** Lo que eligió la persona puesto sobre los componentes. Lo que dice una institución no lleva peso: no se puede bajar desde «Personalizar».
  * ``uso``: el método con que se contó; si falta el dato de más de la mitad del peso, el peor, porque lo demás no representa al tema. */
 function conPesos(componentes, { metodo = DE_BASE_NIVEL, pesos = {} }) {
   const con = reparte(componentes.map((x) => ({ ...x, peso: x.oficial ? 1 : pesos[x.id] ?? 1 }))), van = con.filter((x) => x.peso > 0);
   const pesan = van.filter((x) => !x.oficial && x.motivo !== 'corte'), conColor = pesan.filter((x) => x.rango !== null), pesa = (l) => suma(l, (x) => x.peso);
-  return { van, fuera: con.filter((x) => x.peso === 0), conColor, metodo, uso: 2 * pesa(conColor) < pesa(pesan) ? 'peor' : metodo };
+  return { van, fuera: con.filter((x) => x.peso === 0), conColor, metodo, uso: llega(2 * pesa(conColor), pesa(pesan)) ? metodo : 'peor' };
 }
 
 /** ¿Un dato más solo podría subirlo? Con el peor de todos o si manda una institución, sí; un promedio o el del medio también pueden bajar. */
@@ -102,11 +105,12 @@ const REGLA = {
 /** La regla que se usó, y por qué no fue la elegida. */
 const reglaDe = ({ metodo, uso, manda }) => [uso !== metodo ? 'Falta el dato de más de la mitad del peso, y por eso se usó el peor de todos' : '', REGLA[uso], manda && uso !== 'peor' ? 'Aquí manda el nivel de una institución, que ningún peso baja' : ''];
 /** Por qué no hay color. Si la persona los quitó todos de la cuenta, no es que nadie haya fijado un corte. */
-const porQueSin = (c) => (c.palabra === 'Sin color' && !c.sinCorte.length && c.fuera.length ? 'Usted les puso 0 a todos los indicadores que dan color, y no queda ninguno. No quiere decir que esté bien.' : SIN[c.palabra]);
-/** La división, con sus números: se puede rehacer a mano. */
+const porQueSin = (c) => (c.palabra === 'Sin color' && !c.sinCorte.length && c.fuera.length ? 'Usted les puso 0 a todos los indicadores que dan color, y no queda ninguno. No quiere decir que esté bien.' : c.palabra === 'Verde' && c.tapados.length ? 'Con la cuenta que usted eligió, el resultado no llega a amarillo, aunque hay indicadores en alerta.' : SIN[c.palabra]);
+/** La división, con sus números: se puede rehacer a mano. Los precios van con su propia división: con «0,17» seis veces, la cuenta no cerraba. */
 function division({ cuentan, uso, puntos }) {
-  const l = cuentan.filter((x) => !x.oficial), con = (x) => (x.peso === 1 ? fmtNumber(VALE[x.rango], 1) : `${fmtNumber(VALE[x.rango], 1)} × ${fmtNumber(x.peso, 2)}`);
-  return uso === 'promedio' && l.length ? [['La cuenta', `(${l.map(con).join(' + ')}) ÷ ${fmtNumber(suma(l, (x) => x.peso), 2)} = ${fmtNumber(puntos, 2)}`]] : [];
+  const l = cuentan.filter((x) => !x.oficial), precios = l.filter((x) => x.entre), con = (x) => { const w = x.entero ?? x.peso; return w === 1 ? fmtNumber(VALE[x.rango], 1) : `${fmtNumber(VALE[x.rango], 1)} × ${fmtNumber(w, 2)}`; };
+  const sumandos = [...(precios.length ? [`(${precios.map(con).join(' + ')}) ÷ ${precios[0].entre}`] : []), ...l.filter((x) => !x.entre).map(con)];
+  return uso === 'promedio' && l.length ? [['La cuenta', `(${sumandos.join(' + ')}) ÷ ${fmtNumber(suma(l, (x) => x.peso), 2)} = ${fmtNumber(puntos, 2)}`]] : [];
 }
 const SIN = { Incompleto: 'Lo que se pudo leer no está en alerta, pero falta un dato y no se puede dar por verde.', 'Sin dato': 'No llegó ningún dato de este tema. No quiere decir que esté bien.', Atrasado: 'Lo último que llegó ya venció. No quiere decir que esté bien.',
   'Sin color': 'Nadie fija desde cuánto alertarse en estos indicadores. No quiere decir que esté bien.', 'Sin aviso': 'Las fuentes respondieron y no hay ningún aviso. No garantiza que no pase nada.', Verde: 'Ningún indicador llega a su corte de alerta.' };
@@ -122,12 +126,12 @@ function agrupa(l) {
 }
 /** El cálculo, para mostrarlo al pasar el puntero o al tocar: {titulo, lineas}. ``cuando(componente)``: su fecha en palabras. */
 export function explicaNivel(titulo, c, cuando, ahora) {
-  const RUMBO = { peor: 'Empeora', mejor: 'Mejora', igual: 'Casi igual que antes' }, van = (x) => RUMBO[rumboDe(x, ahora)] || '', pesa = (x) => c.uso !== 'peor' && x.peso !== 1 && `Pesa ${fmtNumber(x.peso, 2)}`;
+  const RUMBO = { peor: 'Empeora', mejor: 'Mejora', igual: 'Casi igual que antes' }, van = (x) => RUMBO[rumboDe(x, ahora)] || '', pesa = (x) => c.uso !== 'peor' && x.peso !== 1 && `Pesa ${fmtNumber(x.entero ?? x.peso, 2)}${x.entre ? ` entre ${x.entre}` : ''}`;
   const manda = (x) => [c.uso === 'peor' || c.manda ? `Manda: ${x.titulo}` : mayuscula(x.titulo), frase(palabraDe(x), pesa(x), van(x), x.dice, x.corte && `Corte: ${x.corte}`, x.hora && `Dato: ${cuando(x)}`, x.quien)];
   const otro = (x) => [mayuscula(x.titulo), frase(palabraDe(x), pesa(x), x.dice)];
   return {
     titulo: `${titulo}: ${c.palabra.toLowerCase()}${c.mandan.length && c.cuentan.length > 1 ? `, ${cuantosMandan(c).cuantos} ${cuantosMandan(c).color}` : ''}`,
     lineas: [['Cómo se calcula', frase(c.mandan.length ? loParcial(c) : porQueSin(c), ...reglaDe(c))], ...division(c), ...enLista('Ojo', [loTapado(c)].filter(Boolean)), ...c.mandan.map(manda), ...c.cuentan.filter((x) => !c.mandan.includes(x)).map(otro),
-      ...enLista('No cuentan: usted les puso 0', c.fuera.map((x) => (x.rango === null ? x.titulo : `${x.titulo} (${palabraDe(x).toLowerCase()})`))), ...enLista('Falta el dato, y no cuenta como verde', agrupa(c.falta)), ...enLista('Sin color: nadie fijó un corte', c.sinCorte)],
+      ...enLista('No cuentan: usted les puso 0', c.fuera.map((x) => (x.rango === null ? `${x.titulo}${x.motivo === 'dato' ? ' (sin dato)' : ''}` : `${x.titulo} (${palabraDe(x).toLowerCase()})`))), ...enLista('Falta el dato, y no cuenta como verde', agrupa(c.falta)), ...enLista('Sin color: nadie fijó un corte', c.sinCorte)],
   };
 }

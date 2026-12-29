@@ -861,17 +861,18 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 }
 
 /* --- El ancho de cada sección (anchos.js) ------------------------------------------------------------------------------ */
-.tb-borde { display: none; }
+[data-borde] { display: none; }
 @media screen and (min-width: 1100px) and (min-height: 540px) {
-  .tb-borde { display: grid; place-items: center; flex: 0 0 24px; margin-inline: calc((-24px - 0.6rem) / 2); z-index: 2; cursor: col-resize; touch-action: none; }
-  .tb-borde::before { content: ''; width: 4px; height: 3rem; border-radius: 2px; background: var(--fg); opacity: 0.45; }
-  .tb-borde:hover::before, .tb-borde:focus-visible::before, .tb-arrastra .tb-borde::before { opacity: 1; background: var(--focus); }
+  /* Empieza debajo de los títulos: encima, tapaba la flecha que pliega la sección de su derecha. */
+  [data-borde] { display: grid; place-items: center; flex: 0 0 24px; margin-top: 2.6rem; margin-inline: calc((-24px - 0.6rem) / 2); z-index: 2; cursor: col-resize; touch-action: none; }
+  [data-borde]::before { content: ''; width: 4px; height: 3rem; border-radius: 2px; background: var(--fg); opacity: 0.45; }
+  [data-borde]:hover::before, [data-borde]:focus-visible::before, .tb-arrastra [data-borde]::before { opacity: 1; background: var(--focus); }
   .tb-arrastra { user-select: none; cursor: col-resize; }
   .tb-p1.tb-anchos > .tb-cols > .tb-panel[data-seccion]:not(.tb-plegada), .tb-arrastra .tb-p1 > .tb-cols > .tb-panel[data-seccion]:not(.tb-plegada) { flex: var(--ancho, 1) 1 0; }
   .tb-p1 [data-seccion='afuera'] { --ancho: var(--ancho-afuera, 46); }
   .tb-p1 [data-seccion='mapa'] { --ancho: var(--ancho-mapa, 34); }
   .tb-p1 [data-seccion='adentro'] { --ancho: var(--ancho-adentro, 20); }
-  .tb-p1 > .tb-cols:not(:has(> :not(.tb-plegada, .tb-borde) ~ :not(.tb-plegada, .tb-borde))) > .tb-panel:not(.tb-plegada) { flex: 1 1 0; }
+  .tb-p1 > .tb-cols:not(:has(> :not(.tb-plegada, [data-borde]) ~ :not(.tb-plegada, [data-borde]))) > .tb-panel:not(.tb-plegada) { flex: 1 1 0; }
   .tb-p1.tb-anchos [data-seccion='afuera']:not(.tb-plegada) { container: afuera / inline-size; }
   @container afuera (max-width: 36rem) { .tb-p1 .tb-nums, .tb-p1 .tb-partido { grid-template-columns: minmax(0, 1fr); } }
   /* Con dos plegadas, cada tira deja casi todo el ancho a la que queda: su nombre de costado y su peor color. */
@@ -879,8 +880,9 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada > header { flex-direction: column; align-items: center; border: 0; }
   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada h2 { writing-mode: vertical-rl; white-space: nowrap; hyphens: none; }
   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada .tb-peor, .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada .tb-peor > * { writing-mode: vertical-rl; min-width: 0; padding-block: 0.4rem; padding-inline: 0.2rem; }
+  .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada .tb-peor-solo { display: block; }
   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada :is(.tb-resumen, .tb-ejemplo) { display: none; }
 }
 .tb-plegada > header { flex-wrap: wrap; }
 .tb-peor { font-size: 0.78rem; text-align: center; }
-.tb-panel:not(.tb-plegada) .tb-peor { display: none; }
+.tb-peor-solo, .tb-panel:not(.tb-plegada) .tb-peor { display: none; }

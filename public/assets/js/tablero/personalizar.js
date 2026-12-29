@@ -7,7 +7,7 @@ import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
 import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
 import { grupoNivel } from './elegir-nivel.js';
-import { METODOS } from './nivel-tema.js';
+import { loTapado, METODOS } from './nivel-tema.js';
 import { cabenEn, conNiveles, conNumeros, enSuLugar, idsDe, numeroPor, opciones } from './elegidos.js';
 import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador, queFalta } from './elegir.js';
 import { calcula, tituloDe } from './formulas.js';
@@ -193,7 +193,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   /** Cómo queda el color de un tema después de tocar su cálculo: cambia detrás de la ventana. */
   function diceColor(tema, antes) {
     const { color } = conNiveles(conNumeros([temaDe(tema)], entera.filas, pref), pref)[0];
-    dice(`${temaDe(tema).titulo}: ${antes} Su color: ${color.palabra.toLowerCase()}.`);
+    dice(`${temaDe(tema).titulo}: ${antes} Su color: ${color.palabra.toLowerCase()}.${loTapado(color) ? ` Ojo: ${loTapado(color)}.` : ''}`);
   }
   function metodo({ dataset, value }) {
     cambia((p) => conMetodo(p, dataset.metodo, value));
@@ -345,7 +345,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       if (raiz && !raiz.classList.contains('tb-arrastra')) ponAnchos(raiz, Object.assign({}, ...deVecinas(pref, diseno.id).map((ids) => partesDe(pref, ids, diseno.id)))); // a medio arrastrar no se mueve
       return {
         ...suya, temas: conNiveles(conNumeros(suya.temas, v.filas, pref), pref), diseno, compara: prueba, desglose: diseno.desglose ? v.filas : null,
-        disposicion: { ...disposicion, amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, ...(diseno.fijo && { anchos: null }) },
+        disposicion: { ...disposicion, amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, quieta: Boolean(prueba), ...(diseno.fijo && { anchos: null }) },
       };
     },
     /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. */

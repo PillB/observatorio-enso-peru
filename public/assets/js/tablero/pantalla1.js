@@ -15,11 +15,11 @@ import { leyenda } from './leyenda.js';
 import { leyendaMapa } from './mapa.js';
 import { mirar } from './mirar.js';
 import { sinMedida } from './modelo1.js';
-import { loTapado } from './nivel-tema.js';
+import { loTapado, palabraDe } from './nivel-tema.js';
 import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
 import { chip, chipResultado, enlace, hora, luz } from './piezas.js';
 import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
-import { claveSemaforo, panelMapa, tarjeta, tiraMapa } from './temas-vista.js';
+import { claveSemaforo, panelMapa, resumenMapa, tarjeta, tiraMapa } from './temas-vista.js';
 import { sinCierres, sinVias, viasDe } from './vias.js';
 import { vistaVias } from './vias-vista.js';
 
@@ -40,14 +40,30 @@ const tiraAfuera = (temas, sueltas) => [
   ...sueltas.map((f) => [f.titulo, f.texto, false]),
 ];
 const cuantosTemas = (n) => `${n} ${n === 1 ? 'tema' : 'temas'}`;
-/** Lo que cabe en una tira angosta: el peor color y en cuántos temas; si algo en rojo no se refleja; cuántos temas no se saben, para que callar no parezca calma; y el estado de El Niño. */
+const nota = (texto) => html`<span class="tb-peor-n">${texto}</span>`;
+/** Las frases de una tira angosta van separadas: juntas se leían «1 temaFalta dato». */
+const enTira = (frases, clase = '') => { const son = frases.filter(Boolean); return son.length ? html`<span class="tb-peor${clase}">${son.map((x, k) => html`${k ? ' · ' : ''}${x}`)}</span>` : ''; };
+/** Cuántos temas tapan algo peor que su color, por el color de lo peor que tapan. */
+const sinReflejar = (temas) => [3, 2, 1].map((rango) => {
+  const n = temas.filter((t) => t.color.tapados[0]?.rango === rango).length;
+  return n ? nota(`${palabraDe({ rango })} sin reflejar: ${cuantosTemas(n)}`) : '';
+});
+/** Lo que cabe en una tira angosta: el peor color y en cuántos temas; qué no se refleja; cuántos temas no se saben, para que callar no parezca calma; y el estado de El Niño. */
 function peorDe(temas, sueltas) {
-  const [peor] = peorPrimero(temas), rango = peor?.color.rango, son = temas.filter((t) => t.color.rango === rango).length;
-  const tapan = temas.filter((t) => t.color.tapados[0]?.rango === 3).length, faltan = temas.filter((t) => ['sin_dato', 'atrasado'].includes(t.color.chip)).length;
-  return html`<span class="tb-peor">${rango ? html`${luz(rango, `${peor.color.palabra}:`, peor.color.equipo)} <span class="tb-peor-n">${cuantosTemas(son)}</span>` : ''}
-    ${tapan ? html`<span class="tb-peor-n">Rojo sin reflejar: ${cuantosTemas(tapan)}</span>` : ''}${faltan ? html`<span class="tb-peor-n">Falta dato: ${cuantosTemas(faltan)}</span>` : ''}${sueltas.map((f) => html`<span class="tb-peor-n tb-peor-suelta">${f.titulo}: ${f.texto.replace(/ \(.*$/, '')}</span>`)}</span>`;
+  const [peor] = peorPrimero(temas), rango = peor?.color.rango, conChip = (...chips) => temas.filter((t) => chips.includes(t.color.chip)).length;
+  const faltan = conChip('sin_dato', 'atrasado'), sinColor = conChip('conteo');
+  return enTira([rango && html`${luz(rango, `${peor.color.palabra}:`, peor.color.equipo)} ${nota(cuantosTemas(temas.filter((t) => t.color.rango === rango).length))}`,
+    ...sinReflejar(temas), faltan && nota(`Falta dato: ${cuantosTemas(faltan)}`), sinColor && nota(`Sin color: ${cuantosTemas(sinColor)}`),
+    ...sueltas.map((f) => html`<span class="tb-peor-n tb-peor-suelta">${f.titulo}: ${f.texto.replace(/ \(.*$/, '')}</span>`)]);
 }
-const conVencidos = (bloques) => { const n = (bloques || []).reduce((t, b) => t + b.vencidos, 0); return n ? html`<span class="tb-peor">${chip('vencido', vencidos(n))}</span>` : ''; };
+/** Lo de una tira que solo hace falta con dos plegadas: con una, su lista ya lo dice. */
+const SOLO_ANGOSTA = ' tb-peor-solo';
+function conVencidos(bloques) {
+  if (!bloques) return enTira([nota('s/d: sin datos internos')], SOLO_ANGOSTA);
+  const n = bloques.reduce((t, b) => t + b.vencidos, 0);
+  return enTira([n && chip('vencido', vencidos(n))]);
+}
+const peorDelMapa = (mapa) => enTira(resumenMapa(mapa).map(({ rango, texto }) => (rango ? html`${luz(rango, 'En rojo:', true)} ${nota(texto)}` : nota(texto))), SOLO_ANGOSTA);
 
 const agravante = ({ titulo, i }) => `${titulo}: ${[i.nombre, cifra(i)].filter(Boolean).join(', ')}`;
 /** Lo que no es de ninguno de los cinco: el estado de El Niño, un tema que esta página no conoce y lo que viene de antes. */
@@ -82,7 +98,7 @@ export function pantalla1(vista, ahora) {
   const son = {
     afuera: { resumen: () => tiraAfuera(deAfuera, sueltas), peor: peorDe(deAfuera, sueltas), junto: html`${claveSemaforo(temas)}${botonDesglose(desglose, disposicion, diseno, compara)}`, demo: { externo: demo.externo },
       cuerpo: html`<ul class="tb-temas">${temas.map((t) => tarjeta(t, ahora, { filas: desglose, partido: diseno.partido, puesto: mapa.kpi }))}</ul>${alPie(sueltas, agravantes, dichos, quitado(fuera.temas, 'tarjetas'))}` },
-    mapa: { junto: queMira(mapa), demo: { externo: demo.externo }, resumen: () => tiraMapa(mapa),
+    mapa: { junto: queMira(mapa), demo: { externo: demo.externo }, peor: peorDelMapa(mapa), resumen: () => tiraMapa(mapa),
       cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, mapa.numero), ahora, { caben: diseno.caben || caben.lugares, lista: diseno.lista }) },
     adentro: { junto: '', demo: { interno: demo.interno }, peor: conVencidos(bloques), resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]), cuerpo: deAdentro(bloques, fuera.bloques, ahora) },
   };

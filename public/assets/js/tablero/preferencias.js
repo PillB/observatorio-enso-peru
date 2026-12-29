@@ -12,6 +12,8 @@ const CLAVE = 'enso-tablero-preferencias-v1';
 export const NO_GUARDA = 'Este navegador no deja guardar su vista: los cambios duran hasta que cierre o recargue la página.';
 export const NO_SE_LEE = 'No se pudo leer la vista que tenía guardada: se muestra la original. Puede volver a armarla en «Personalizar».';
 
+export const EN_PARTE = 'Una parte de la vista que tenía guardada no se pudo leer y quedó como la original: revise en «Personalizar» el cálculo del color y el ancho de las secciones.';
+
 /** Las secciones de cada pantalla, en el orden de siempre, y su nombre. */
 export const SECCIONES = { amanecio: ['afuera', 'mapa', 'adentro'], viene: ['previstos', 'mapa-viene', 'medidas'] };
 export const SECCION = { afuera: 'Frente externo', mapa: 'Mapa', adentro: 'Frente interno', previstos: 'Frente externo', 'mapa-viene': 'Mapa', medidas: 'Medidas y señales' };
@@ -116,14 +118,16 @@ function deHoy({ temas: _, ...queda }) {
 }
 
 /** Un tema cuyo cálculo no se entiende vuelve al de siempre, que es el más prudente; los demás quedan. */
-const esNivel = ([t, x]) => TEMAS.some((y) => y.id === t) && esObjeto(x) && Object.hasOwn(METODOS, x.metodo) && esObjeto(x.pesos) && esLista(Object.keys(x.pesos)) && Object.values(x.pesos).every((w) => PESOS.includes(w));
-const nivelesDe = (x) => (esObjeto(x) ? Object.fromEntries(Object.entries(x).filter(esNivel).map(([t, { metodo, pesos }]) => [t, { metodo, pesos }])) : {});
+const esNivel = ([t, x]) => TEMAS.some((y) => y.id === t) && esObjeto(x) && typeof x.metodo === 'string' && Object.hasOwn(METODOS, x.metodo) && esObjeto(x.pesos) && esLista(Object.keys(x.pesos)) && Object.values(x.pesos).every((w) => PESOS.includes(w));
+/** El peso de una fórmula que ya no está no se guarda: la próxima toma ese mismo lugar («f1») y nacería sin contar. */
+const sinHuerfanos = (pesos, formulas) => Object.fromEntries(Object.entries(pesos).filter(([id]) => !/^f\d+$/.test(id) || formulas.some((f) => f.id === id)));
+const nivelesDe = (x, formulas) => (esObjeto(x) ? Object.fromEntries(Object.entries(x).filter(esNivel).map(([t, { metodo, pesos }]) => [t, { metodo, pesos: sinHuerfanos(pesos, formulas) }])) : {});
 
 /** Lo que se agregó después: una vista guardada antes no lo trae. Una fórmula que ya no se entiende se salta y no se lleva la vista entera. */
 function agregado({ diseno, numeros = {}, formulas = [], niveles = {}, anchos = {} }) {
   if (!esObjeto(numeros) || !Object.entries(numeros).every(([t, ids]) => esId(t) && esLista(ids)) || !Array.isArray(formulas)) return null;
   const son = formulas.map(revisaFormula).filter(Boolean);
-  return { diseno: disenoDe(diseno).id, numeros: Object.fromEntries(Object.entries(numeros).filter(([t]) => TEMAS.some((x) => x.id === t))), formulas: son.filter((f, k) => son.findIndex((g) => g.id === f.id) === k).slice(0, CUANTAS), niveles: nivelesDe(niveles), anchos: revisaAnchos(anchos) };
+  return { diseno: disenoDe(diseno).id, numeros: Object.fromEntries(Object.entries(numeros).filter(([t]) => TEMAS.some((x) => x.id === t))), formulas: son.filter((f, k) => son.findIndex((g) => g.id === f.id) === k).slice(0, CUANTAS), niveles: nivelesDe(niveles, son), anchos: revisaAnchos(anchos) };
 }
 
 /** Si lo guardado las pliega todas, «Frente externo» se abre: lleva los avisos. */
@@ -136,12 +140,17 @@ export function revisa(x) {
   return mas && { v: 1, orden: deHoy(x.orden), plegadas: abreUna(x.plegadas.filter((id) => SE_PLIEGAN.includes(id))), ocultos: deHoy(x.ocultos), ...mas };
 }
 
+const cuantas = (x) => (esObjeto(x) ? Object.keys(x).length : 1);
+/** ¿Se dejó algo de lo guardado porque no se entiende? */
+const perdio = ({ niveles = {}, anchos = {} }, valor) => cuantas(niveles) > cuantas(valor.niveles) || cuantas(anchos) > cuantas(valor.anchos);
+
 /** ``almacen`` es una función: con las cookies bloqueadas, hasta nombrar ``localStorage`` da error. */
 export function lee(almacen) {
   try {
     const texto = almacen().getItem(CLAVE);
-    const valor = texto === null ? DE_SIEMPRE : revisa(JSON.parse(texto));
-    if (valor) return { valor, aviso: '' };
+    if (texto === null) return { valor: DE_SIEMPRE, aviso: '' };
+    const guardado = JSON.parse(texto), valor = revisa(guardado);
+    if (valor) return { valor, aviso: perdio(guardado, valor) ? EN_PARTE : '' };
   } catch { /* Una vista ilegible no puede impedir ver el tablero. */ }
   return { valor: DE_SIEMPRE, aviso: NO_SE_LEE };
 }
