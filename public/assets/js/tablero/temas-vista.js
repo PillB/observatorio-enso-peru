@@ -126,10 +126,7 @@ export const panelMapa = (m, leyenda, ahora, caben = CABEN_LUGARES) => html`${te
 export function tiraMapa({ capas: { coinciden } }) {
   if (coinciden.falta) return [['s/d', 'no llegó ninguna capa']];
   const peores = ranking(coinciden).filter((x) => x.temas.length).slice(0, 3);
-  if (peores.length) return peores.map((x) => [x.nombre, x.dice, x.tramo > 2 || x.rojos > 0]);
-  // Sin ninguno en alerta, un «0» solo parecería calma aunque faltaran capas. Con alguno, no se agrega: la portátil ya no tiene otro renglón.
-  const { sinLeer: callan } = coinciden;
-  return [['0', `departamentos con un tema en alerta${callan.length ? ', en lo que sí llegó' : ''}`], ...(callan.length ? [['s/d', callan.length === 1 ? `no llegó: ${callan[0]}` : `no llegaron ${callan.length} capas`]] : [])];
+  return peores.length ? peores.map((x) => [x.nombre, x.dice, x.tramo > 2 || x.rojos > 0]) : [['0', 'departamentos con un tema en alerta']];
 }
 
 // --- Las ventanas --------------------------------------------------------------------------------------------------------

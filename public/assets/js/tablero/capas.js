@@ -275,11 +275,9 @@ function coinciden(capas, activos) {
   const finos = new Map(Object.keys(PROVINCIA).map((p) => [p, juntaTemas(p, solas, fina, de)]).filter(([, v]) => v.faltan.length < solas.length));
   const leidas = Object.values(capas).filter((c) => c.hora && !c.atrasada), viejas = cuentan.flatMap(([, l]) => l.map(([id]) => capas[id])).filter((c) => c.atrasada);
   // Un tema con una capa leída y otra no parece completo: se dice cuál falta, porque un «0» puede ser solo de la que sí llegó.
-  const sinLeer = cuentan.map(([, l]) => l.map(([id]) => capas[id])).map((l) => [l.filter((c) => c.falta).map((c) => c.titulo.toLowerCase()), l.length]);
-  const aMedias = sinLeer.filter(([f, de]) => f.length < de).flatMap(([f]) => f);
+  const aMedias = cuentan.map(([, l]) => l.map(([id]) => capas[id])).filter((l) => !l.every((c) => c.falta)).flatMap((l) => l.filter((c) => c.falta).map((c) => c.titulo.toLowerCase()));
   return { id: 'coinciden', titulo: 'Dónde coinciden más temas', niveles: 'temas', maximo: de, deptos, finos, corte: 'provincia', falta: !deptos.size, atrasada: false, activos, porQue: Object.fromEntries(cuentan.map(([t, l]) => [t, l.map(([id]) => capas[id]).find((c) => c.falta)?.motivo || ''])),
-    hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: '', motivo: deptos.size ? '' : 'No hay un dato por lugar de lo que eligió contar', sinLeer: sinLeer.flatMap(([f]) => f),
-    nota: [...viejas.map((c) => `${c.titulo}: lo último que leímos es del ${fechaCorta(diaLima(Date.parse(c.hora)))}.`), aMedias.length ? `Falta: ${aMedias.join(', ')}.` : ''].filter(Boolean).join(' ') };
+    hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: '', motivo: deptos.size ? '' : 'No hay un dato por lugar de lo que eligió contar', nota: [...viejas.map((c) => `${c.titulo}: lo último que leímos es del ${fechaCorta(diaLima(Date.parse(c.hora)))}.`), aMedias.length ? `Falta: ${aMedias.join(', ')}.` : ''].filter(Boolean).join(' ') };
 }
 
 export const TEMAS_CUENTAN = CUENTAN.map(([t]) => t);
