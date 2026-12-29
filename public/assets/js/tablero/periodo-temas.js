@@ -23,23 +23,28 @@ const OTRA_MEDIDA = { alimentos: 'mercado-total' };
 /** Cómo se llama en un periodo lo que se promedia o lo que ya no es de una semana. */
 const NOMBRE = {
   camas: { que: 'camas libres, en promedio' }, uviclin: { que: 'camas libres para dengue, en promedio' }, 'camas-dengue': { que: 'camas con dengue, en promedio' },
-  alimentos: { que: 'alimentos al día en el mercado mayorista de Lima, en promedio', corto: 'al día, en promedio;', lejos: 'alimentos al día', unidad: ' t' },
+  alimentos: { que: 'de alimentos al día en el mercado mayorista de Lima, en promedio', corto: 'al día, en promedio;', lejos: 'de alimentos al día', unidad: ' t' },
   papa: { que: 'el kilo de papa al por mayor en Lima, en promedio', corto: 'el kilo, en promedio;' },
 };
-const nombreDe = (x) => NOMBRE[x.id] || { que: x.que.replace(/ en una semana$| en el año$/, '') };
+const nombreDe = (x) => NOMBRE[x.id] || { que: x.que.replace(/ en una semana$| en el año$| en 30 días$/, '') };
+
+const conMinimo = (nombre, { minimo }) => (minimo ? { ...nombre, que: `${nombre.que}, al menos` } : nombre);
 
 const signo = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
 /** «13–19 dic» o «1 nov–19 dic». */
 export const rangoDeDias = ({ desde, hasta }) => (desde.slice(0, 7) === hasta.slice(0, 7) ? `${Number(desde.slice(8))}–${fechaCorta(hasta)}` : `${fechaCorta(desde)}–${fechaCorta(hasta)}`);
 const FALTA_PREVIO = { temporada: 'sin 2025 para comparar', mes: 'sin 4 semanas antes para comparar', semana: 'sin semana anterior para comparar' };
+const puntos = (dicho) => (dicho === '1' ? ' punto' : ' puntos');
 /** La cantidad que cambió, sin su signo. Un porcentaje cambia en puntos. */
-const cantidad = (m, v) => (m.tipo === 'porcentaje' ? `${fmtNumber(Math.abs(v), 1)} puntos` : m.tipo === 'precio' ? cifraDe(m, Math.abs(v)) : fmtNumber(Math.abs(v), 0));
+const cantidad = (m, v) => (m.tipo === 'porcentaje' ? `${fmtNumber(Math.abs(v), 1)}${puntos(fmtNumber(Math.abs(v), 1))}` : m.tipo === 'precio' ? cifraDe(m, Math.abs(v)) : fmtNumber(Math.abs(v), 0));
 /** «, sin la falla del 26 dic»: el cambio no cuenta lo que un solo hecho anotó muchas veces. */
 const sinEsaFalla = ({ quitados = [] }) => (quitados.length ? `, sin la falla del ${quitados.map((j) => fechaCorta(j.dia)).join(' ni la del ')}` : '');
+/** Un mínimo puede haber crecido porque se leyó más, y la cifra que ya viene calculada no trae otra con que compararla. */
+const noSeCompara = ({ calculado }, minimo) => Boolean(minimo || calculado);
 /** {delta, pct, unidad, texto}: «+3.420 (+39 %) vs. sem. anterior». Un mínimo no se compara: puede haber crecido porque se leyó más. */
 export function cambioDe(m, tramo, p, minimo) {
   const t = tramo[p.contra];
-  if (minimo) return { texto: '' };
+  if (noSeCompara(tramo, minimo)) return { texto: '' };
   if (t.antes === undefined) return { texto: FALTA_PREVIO[p.id] };
   const delta = t.ahora - t.antes, pct = Number.isFinite(t.valor) && m.tipo !== 'porcentaje' ? ` (${signo(Math.round(t.valor))}${fmtNumber(Math.abs(t.valor), 0)} %)` : '';
   const enPuntos = m.tipo === 'porcentaje';
@@ -71,7 +76,7 @@ const deHechos = (h, m, i, p) => ({ m: { ...m, tipo: 'conteo' }, tramo: hechosEn
 function cuentaDe(x, filas, p) {
   const h = hechoDe(x), m = medidaDe(h?.medida || OTRA_MEDIDA[x.id] || medidaDelNumero(x)), i = m && indicadorDe(m, m.sitio || 'PE', filas);
   if (!i || x.formula) return null;
-  const cuenta = h ? deHechos(h, m, i, p) : { m: enPeriodo(m), tramo: tramoEn(m, i, filas, p.id), nombre: nombreDe(x) };
+  const cuenta = h ? deHechos(h, m, i, p) : { m: enPeriodo(m), tramo: tramoEn(m, i, filas, p.id), nombre: conMinimo(nombreDe(x), tramoEn(m, i, filas, p.id)) };
   return cuenta.tramo.falta ? null : cuenta;
 }
 /** Lo de hoy, al lado de un total de hechos o de un promedio. Una semana ya no es «hoy», y no se repite. */
@@ -87,16 +92,20 @@ const juntos = (...son) => son.filter(Boolean).join('; ');
 const hastaCuando = ({ atraso = 0, completo }) => atraso > 1 && `hasta ${fechaCorta(completo)}`;
 const deUnaFalla = ({ juntos = [] }) => juntos.map((j) => `${fmtNumber(j.cuantos)} son de una sola falla, ${fechaCorta(j.dia)}`).join('; ');
 /** Lo que dice la tarjeta debajo del número. El periodo ya lo dice el selector: aquí va solo lo que no calza con él. Lo demás, en su ventana. */
-const enTarjeta = ({ tramo, h }, hoy) => juntos(tramo.parcial && `desde ${fechaCorta(tramo.desde)}`, hastaCuando(tramo), deUnaFalla(tramo), h?.alLado && hoy);
+const enTarjeta = ({ tramo, h }, hoy) => juntos(tramo.nota, tramo.parcial && `desde ${fechaCorta(tramo.desde)}`, hastaCuando(tramo), deUnaFalla(tramo), h?.alLado && hoy);
 /** Todo lo que se sabe de la cuenta, para la ventana del número. */
-const enteroDe = ({ tramo }, cambio) => juntos(tramo.parcial && `hay datos desde el ${fechaCorta(tramo.desde)}`, tramo.atraso > 1 && `su tabla se quedó en el ${fechaCorta(tramo.completo)}: lo de después no se sabe`, deUnaFalla(tramo), tramo.sube && `las semanas después del ${fechaCorta(tramo.completo)} pueden subir`, cambio.texto);
+const enteroDe = ({ tramo }, cambio) => juntos(tramo.nota, tramo.parcial && `hay datos desde el ${fechaCorta(tramo.desde)}`, tramo.atraso > 1 && `su tabla se quedó en el ${fechaCorta(tramo.completo)}: lo de después no se sabe`, deUnaFalla(tramo), tramo.sube && `las semanas después del ${fechaCorta(tramo.completo)} pueden subir`, cambio.texto);
 /** «+39 %», «−2 puntos», o vacío si no hay con qué comparar. */
-const enPorcentaje = ({ pct, unidad }) => (Number.isFinite(pct) ? `${signo(Math.round(pct))}${fmtNumber(Math.abs(pct), 0)}${unidad}` : '');
+const enPorcentaje = ({ pct, unidad }) => {
+  if (!Number.isFinite(pct)) return '';
+  const dicho = fmtNumber(Math.abs(pct), 0);
+  return `${signo(Math.round(pct))}${dicho}${unidad === ' puntos' ? puntos(dicho) : unidad}`;
+};
 /** Lo que cambia entre una enfermedad, que lleva debajo hasta qué día suma, y los demás. */
 const susFechas = (x, cuenta, hoy) => (x.boletin ? { extra: '', acumulado: rangoDeDias(cuenta.tramo), deSemana: true } : { extra: enTarjeta(cuenta, hoy), acumulado: '', deSemana: false });
 /** En un renglón, el cambio dice al lado que no cuenta la falla: «−4 % sin contar 65 de una sola falla, 26 dic». Solo, «220 −4 %» parecía salir de los 220. */
 function enRenglon(pct, tramo) {
-  const falla = deUnaFalla(tramo), resto = juntos(tramo.parcial && `desde ${fechaCorta(tramo.desde)}`, hastaCuando(tramo));
+  const falla = deUnaFalla(tramo), resto = juntos(tramo.nota, tramo.parcial && `desde ${fechaCorta(tramo.desde)}`, hastaCuando(tramo));
   const cambio = pct && falla ? `${pct} sin contar ${falla.replace('son ', '')}` : juntos(pct && `${pct}${sinEsaFalla(tramo)}`, falla && `incluye ${falla.replace('son ', '')}`);
   return juntos(cambio, resto).replaceAll('; ', ' · ');
 }

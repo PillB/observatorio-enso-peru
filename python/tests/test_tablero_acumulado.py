@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date
+from pathlib import Path
 
 import pytest
+from jsonschema import Draft202012Validator
 
 from enso.tablero import ext_acumulado, ext_serie
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso
@@ -112,3 +115,25 @@ def test_una_falla_nacional_cuenta_todos_sus_registros_y_dice_cuantos_son_suyos(
     serie = _suma("luz-cortes:PE/nuevos", ext_acumulado.luz, tabla)
     assert sum(serie["valores"]) == 98
     assert serie["juntos"] == [{"dia": "2026-12-26", "cuantos": 65}]
+
+
+@pytest.mark.parametrize("suelto, dia_suelto", [("2026-12-25 23:55:00", 1), ("2026-12-26 00:05:00", 0), ("2026-12-25 23:40:00", 0)])
+def test_un_corte_suelto_justo_antes_no_parte_la_falla(suelto, dia_suelto):
+    """Con uno nueve minutos antes salían 25 el día 25 y 41 el 26: el grupo se contaba desde el primero."""
+    tabla = LUZ + _luz(1, suelto, "Falla", 1) + _luz(24, "2026-12-26 00:04:00", "Rechazo de carga", 100) + _luz(41, "2026-12-26 00:06:00", "Rechazo de carga", 200)
+    juntos = {j["dia"]: j["cuantos"] for j in _suma("luz-cortes:PE/nuevos", ext_acumulado.luz, tabla)["juntos"]}
+    assert juntos.get("2026-12-25", 0) == dia_suelto and juntos["2026-12-26"] == 65 + (suelto == "2026-12-26 00:05:00")
+
+
+def _periodos(**mas) -> dict:
+    return {"semana": {"valor": 4200, "desde": "2026-12-22", "hasta": "2026-12-28", **mas}}
+
+
+@pytest.mark.parametrize("periodos, vale", [
+    (_periodos(), True), (_periodos(minimo=True, nota="sin confirmar"), True), (_periodos(nota=""), False), (_periodos(nota="x" * 61), False),
+    (_periodos(minimo=False), False), (_periodos(valor=None), False), ({"anio": _periodos()["semana"]}, False), ({}, False),
+])
+def test_el_contrato_acepta_la_cifra_ya_calculada_de_un_periodo(periodos, vale):
+    esquema = json.loads((Path(__file__).parents[2] / "docs/tablero/contrato/externo.schema.json").read_text(encoding="utf-8"))
+    suyo = {**esquema["properties"]["indicadores"]["items"]["properties"]["periodos"], "$defs": esquema["$defs"]}
+    assert Draft202012Validator(suyo).is_valid(periodos) == vale
