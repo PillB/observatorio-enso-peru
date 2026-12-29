@@ -3,15 +3,17 @@
 El fondo no se deduce del CSS: una trama, una transparencia o el mapa lo cambian. Se toma una foto de la página con las letras
 borradas y se mira qué quedó bajo cada renglón. Los límites son los de WCAG 2.2, nivel AA: 4,5 en texto, 3 en texto grande y en
 los íconos que informan. ``simula`` rehace los colores como los ve una persona con daltonismo (Machado, 2009).
+
+Las cuentas van sin numpy: el trabajo de CI que abre el navegador no lo instala, y ahí es donde esto tiene que correr.
 """
 
 from __future__ import annotations
 
 import io
-from collections.abc import Iterable
+import math
+from collections.abc import Iterable, Sequence
 from typing import NamedTuple
 
-import numpy as np
 from PIL import Image
 
 TEXTO, GRANDE = 4.5, 3.0
@@ -59,22 +61,25 @@ class Falla(NamedTuple):
 
 # --- Las cuentas ---------------------------------------------------------------------------------------------------------
 
-def _lineal(rgb) -> np.ndarray:
-    c = np.asarray(rgb, dtype=float) / 255
-    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+def _lineal(rgb: Sequence[float]) -> list[float]:
+    return [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in (x / 255 for x in rgb)]
 
 
-def luminancia(rgb) -> np.ndarray:
-    return _lineal(rgb) @ np.array([0.2126, 0.7152, 0.0722])
+def _por(matriz: Sequence[Sequence[float]], v: Sequence[float]) -> list[float]:
+    return [math.sumprod(fila, v) for fila in matriz]
+
+
+def luminancia(rgb: Sequence[float]) -> float:
+    return math.sumprod(_lineal(rgb), (0.2126, 0.7152, 0.0722))
 
 
 #: La luz que WCAG supone que la pantalla refleja, frente a la de su blanco.
 REFLEJO = 0.05
 
 
-def razon(a, b, reflejo: float = REFLEJO) -> np.ndarray:
+def razon(a: Sequence[float], b: Sequence[float], reflejo: float = REFLEJO) -> float:
     la, lb = luminancia(a), luminancia(b)
-    return (np.maximum(la, lb) + reflejo) / (np.minimum(la, lb) + reflejo)
+    return (max(la, lb) + reflejo) / (min(la, lb) + reflejo)
 
 
 #: Cómo llega el color a quien no tiene un tipo de cono.
@@ -86,20 +91,23 @@ _DALTONISMO = {
 VISTAS = ("normal", *_DALTONISMO)
 
 
-def _oklab(lineal: np.ndarray) -> np.ndarray:
-    lms = np.cbrt(np.array([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]]) @ lineal)
-    return np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099], [0.0259040371, 0.7827717662, -0.8086757660]]) @ lms
+_A_CONOS = [[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]]
+_A_OKLAB = [[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099], [0.0259040371, 0.7827717662, -0.8086757660]]
 
 
-def simula(rgb, vista: str) -> np.ndarray:
+def _oklab(lineal: Sequence[float]) -> list[float]:
+    return _por(_A_OKLAB, [math.cbrt(x) for x in _por(_A_CONOS, lineal)])
+
+
+def simula(rgb: Sequence[float], vista: str) -> list[float]:
     """El color, en luz lineal, como lo ve esa persona."""
     c = _lineal(rgb)
-    return c if vista == "normal" else np.clip(np.array(_DALTONISMO[vista]) @ c, 0, 1)
+    return c if vista == "normal" else [min(1.0, max(0.0, x)) for x in _por(_DALTONISMO[vista], c)]
 
 
-def distancia(a, b, vista: str = "normal") -> float:
+def distancia(a: Sequence[float], b: Sequence[float], vista: str = "normal") -> float:
     """Cuánto se separan dos colores (OKLab × 100): menos de 6 se confunden, y desde 8 se distinguen lado a lado."""
-    return float(100 * np.linalg.norm(_oklab(simula(a, vista)) - _oklab(simula(b, vista))))
+    return 100 * math.dist(_oklab(simula(a, vista)), _oklab(simula(b, vista)))
 
 
 # --- La página -----------------------------------------------------------------------------------------------------------
@@ -111,17 +119,32 @@ def colores(page, nombres: Iterable[str]) -> dict[str, tuple]:
     return {n: tuple(c[:3]) for n, c in zip(nombres, page.evaluate(_RESUELVE, crudos))}
 
 
-def _fondo(foto: np.ndarray, caja: list[float]) -> np.ndarray:
-    """Los píxeles a la altura de las letras: la caja de un renglón sobresale arriba y abajo de lo que se escribe."""
+def _fondo(foto: Image.Image, caja: list[float]) -> list[tuple[int, tuple]]:
+    """Cuántos píxeles de cada color hay a la altura de las letras: la caja de un renglón sobresale arriba y abajo de lo que se escribe."""
     margen = 0.2 * (caja[3] - caja[1])
-    x0, y0, x1, y1 = (round(v) for v in (caja[0], caja[1] + margen, caja[2], caja[3] - margen))
-    return foto[max(0, y0):max(y0 + 1, y1), max(0, x0):max(x0 + 1, x1), :3].reshape(-1, 3)
+    x0, y0, x1, y1 = (max(0, round(v)) for v in (caja[0], caja[1] + margen, caja[2], caja[3] - margen))
+    trozo = foto.crop((x0, y0, min(foto.width, max(x0 + 1, x1)), min(foto.height, max(y0 + 1, y1))))
+    return trozo.getcolors(trozo.width * trozo.height)
 
 
-def _peor(foto: np.ndarray, x: dict, tinta: list, halo: list | None, reflejo: float) -> float:
-    fondo = np.array([halo[:3]], dtype=float) if halo else _fondo(foto, x["caja"]).astype(float)
-    a = tinta[3] * x["opaca"]
-    return float(np.percentile(razon(np.array(tinta[:3]) * a + fondo * (1 - a), fondo, reflejo), TOLERA))
+def en_el_corte(pares: Iterable[tuple[float, int]], por_ciento: float) -> float:
+    """El valor que deja a ese tanto por ciento por debajo. Cada par es un valor y cuántas veces sale."""
+    pares = sorted(pares)
+    faltan = por_ciento / 100 * (sum(n for _, n in pares) - 1)
+    for valor, n in pares:
+        faltan -= n
+        if faltan < 0:
+            return valor
+    return pares[-1][0]
+
+
+def _sobre(tinta: Sequence[float], fondo: Sequence[float], opaca: float) -> list[float]:
+    return [t * opaca + f * (1 - opaca) for t, f in zip(tinta, fondo)]
+
+
+def _peor(foto: Image.Image, x: dict, tinta: list, halo: list | None, reflejo: float) -> float:
+    fondos = [(1, tuple(halo[:3]))] if halo else _fondo(foto, x["caja"])
+    return en_el_corte(((razon(_sobre(tinta[:3], f, tinta[3] * x["opaca"]), f, reflejo), n) for n, f in fondos), TOLERA)
 
 
 def _pide(x: dict) -> float:
@@ -135,7 +158,7 @@ def mide(page, raiz: str = "body", solo: str | None = None, luz_de_sala: float =
     son = page.evaluate(_RENGLONES, [raiz, solo]) + ([] if solo else page.evaluate(_ICONOS, raiz))
     page.evaluate(_BORRA, True)
     try:
-        foto = np.asarray(Image.open(io.BytesIO(page.screenshot(scale="css"))).convert("RGB"))
+        foto = Image.open(io.BytesIO(page.screenshot(scale="css"))).convert("RGB")
     finally:
         page.evaluate(_BORRA, False)
     tintas = page.evaluate(_RESUELVE, [x["color"] for x in son])

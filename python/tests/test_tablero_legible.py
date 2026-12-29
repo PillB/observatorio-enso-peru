@@ -52,7 +52,7 @@ def _cursor(page) -> str:
 
 def _globo(page) -> str:
     page.locator("[data-explica^='tema:']").first.hover()
-    page.wait_for_function("() => [...document.querySelectorAll('[role=tooltip]')].some((e) => e.checkVisibility())")
+    page.locator("[role=tooltip]:visible").first.wait_for()
     return "[role=tooltip]"
 
 
@@ -184,6 +184,19 @@ def test_el_aro_del_foco_se_ve(abre, modo):  # noqa: F811
     _pon(page, modo)
     c = legible.colores(page, ["--focus", "--bg", "--bg-elev", "--bg-sunk"])
     assert min(float(legible.razon(c["--focus"], c[f])) for f in ("--bg", "--bg-elev", "--bg-sunk")) >= legible.GRANDE
+
+
+def test_las_cuentas_dan_lo_que_ya_se_sabe():
+    """Contra valores publicados: negro sobre blanco es 21 (WCAG) y #767676 es el gris más claro que pasa 4,5."""
+    assert legible.razon((0, 0, 0), (255, 255, 255)) == pytest.approx(21)
+    assert legible.razon((118, 118, 118), (255, 255, 255)) >= 4.5 > legible.razon((119, 119, 119), (255, 255, 255))
+    assert legible.distancia((0, 0, 0), (255, 255, 255)) == pytest.approx(100, abs=0.01)
+    assert legible.distancia((255, 0, 0), (0, 160, 0), "deuteranopia") < legible.distancia((255, 0, 0), (0, 160, 0))
+
+
+@pytest.mark.parametrize("malos, sale", [(5, 9.0), (6, 2.0)])
+def test_un_borde_suavizado_se_tolera_y_una_mancha_no(malos, sale):
+    assert legible.en_el_corte([(9.0, 101 - malos), (2.0, malos)], legible.TOLERA) == sale
 
 
 # --- Lo que lo pone difícil ------------------------------------------------------------------------------------------------

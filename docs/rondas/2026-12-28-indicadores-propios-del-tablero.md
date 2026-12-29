@@ -183,3 +183,5 @@ La cuarta ronda externa miró esos arreglos, el diseño, el teléfono, el papel 
 Pidió volver a escribir «Oficial» o «Equipo» junto a cada luz. No se hizo: es la compensación T425.
 
 La quinta ronda externa comparó el conjunto con los pedidos, uno por uno, y halló dos, los dos en «Lo que viene». Uno no ocurría: el código 99 ya se descarta, y ahora una prueba lo fija. El otro se corrigió: si una capa no trae el día elegido, el título del mapa lo dice (T426).
+
+En GitHub fallaron tres pruebas que aquí pasaban, todas por la que mide el contraste: pedía numpy, que ese trabajo no instala, y esperaba con `wait_for_function`, que la CSP del sitio prohíbe. Saltarla donde falta numpy la dejaba sin correr justo en GitHub, así que la medida se rehizo sin esa biblioteca: da lo mismo que antes en 3300 casos al azar. Al cerrar una rama se corren también `test_extras.py` y `test_ci_gate.py`.
