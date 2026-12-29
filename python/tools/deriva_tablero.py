@@ -38,7 +38,7 @@ AHORA = desde_iso("2026-12-24T15:19:00Z")
 #: Las salas del CDC y las camas se archivaron cuatro días después: sus lectores corren a esa hora.
 SALAS, AHORA_SALAS = ROOT / "tests/fixtures/tablero/externo-salas", desde_iso("2026-12-28T23:40:00Z")
 COEN = ROOT / "tests/fixtures/tablero/externo-coen"
-LAGUNAS = ROOT / "tests/fixtures/tablero/lagunas"
+LAGUNAS, AHORA_LAGUNAS = ROOT / "tests/fixtures/tablero/lagunas", desde_iso("2026-12-29T04:30:00Z")
 AYUDA, INUNDADO, DEL_29 = ROOT / "tests/fixtures/tablero/ayuda", ROOT / "tests/fixtures/tablero/inundado", desde_iso("2026-12-29T15:03:00Z")
 PRECIOS = ROOT / "tests/fixtures/tablero/externo-precios"
 DE_SALAS = (ext_coen.lee, ext_boletines.diarreas, ext_boletines.respiratorias, ext_boletines.leptospirosis, ext_salud.dengue, ext_camas.lee, ext_precios.precios)
@@ -46,7 +46,9 @@ DE_SALAS = (ext_coen.lee, ext_boletines.diarreas, ext_boletines.respiratorias, e
 DE_PRECIOS = ("gmml", "aves", "lista-gmml", "lista-aves", "mes-gmml", "mes-aves")
 LOUD, BENIGN, SILENT = "LOUD", "BENIGN", "SILENT-WRONG"
 #: (respuesta, cambio) → por qué se acepta.
-ALLOWLIST: dict[tuple[str, str], str] = {}
+ALLOWLIST: dict[tuple[str, str], str] = {
+    (f"laguna-{laguna}.json", cambio): "El texto pierde la distancia al umbral crítico; el color y el nivel no cambian. El arreglo es del lector (ext_lagunas)."
+    for laguna in ("gangrajanca", "lazohuntay", "upiscocha") for cambio in ("renombra:umbral_crit", "vacia")}
 _NIVEL = re.compile(r"^(Nivel )?([1-4])$")
 _HORA = re.compile(r"^(\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d)?(?:\.\d+)?)(?:Z|[+-]\d\d:?\d\d)$")
 
@@ -156,11 +158,6 @@ def _notas_del_mtc(ctx: Contexto):
     return ext_mtc_notas.notas(ctx)
 
 
-def _lagunas(ctx: Contexto):
-    """Las respuestas archivadas son del 28 de diciembre por la noche: van con la hora en que se leyeron."""
-    return ext_lagunas.lagunas(Contexto(desde_iso("2026-12-29T04:30:00Z"), ctx.pedir, ctx.estado))
-
-
 def _ayuda_por_lugar(ctx: Contexto):
     return _con_su_conteo(ext_alimentos.ayuda, ext_alimentos.lugar_por_lugar)(ctx)
 
@@ -177,7 +174,6 @@ _JUNTOS = {ext_boletines.LEPTO_PDF.id: _lepto_entera,
            **{lista[0].id: _con_su_conteo(cuenta[1], lista[1])
               for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass, ext_minem, ext_contraloria, ext_luz))},
            ext_mtc_notas.NOTAS.id: _notas_del_mtc,
-           ext_lagunas.INAIGEM.id: _lagunas,
            ext_alimentos.UNA.id: _ayuda_por_lugar,
            ext_sitio.DICHOS.id: _con_su_conteo(ext_sitio.titulares, ext_sitio.dicho_por_autoridades)}
 #: Los boletines en PDF son el respaldo de dos salas: se prueban aparte, porque con la sala en pie nadie los pide.
@@ -195,8 +191,9 @@ def _archivada(clave: str, url: str) -> bytes:
 
 
 def _hora(lectores: list):
-    """La hora en que se archivó lo que leen: con una anterior sus datos se rechazan como futuros y ningún cambio se prueba. Les pasa a las
-    lagunas, que siguen con la del 24: con la suya aparecen dos cambios callados en el umbral crítico, por arreglar en su lector."""
+    """La hora en que se archivó lo que leen: con una anterior sus datos se rechazan como futuros y ningún cambio se prueba."""
+    if any(lee is ext_lagunas.lagunas for _, lee in lectores):
+        return AHORA_LAGUNAS
     if any(lee in (*DE_SALAS, _notas_del_mtc) for _, lee in lectores):
         return AHORA_SALAS
     return DEL_29 if any(lee in (_ayuda_por_lugar, ext_alimentos.ayuda, ext_inundado.inundado) for _, lee in lectores) else AHORA
@@ -232,6 +229,12 @@ def _de_a(i: dict, nuevo: Optional[dict]) -> str:
     return f"{i.get('id')}: {_dice(i)} → {_dice(nuevo) if nuevo else 'desaparece'}"
 
 
+def nuevos(eventos: list[dict], de_siempre: list[dict]) -> list[dict]:
+    """Los avisos que trajo el cambio. Uno que ya salía con la respuesta sin tocar no avisa de nada: taparía el cambio callado."""
+    dichos = {e["message"] for e in de_siempre}
+    return [e for e in eventos if e["message"] not in dichos]
+
+
 def veredicto(antes: dict, despues: dict, eventos: list[dict]) -> tuple[str, str]:
     mal = [_de_a(i, despues.get(k)) for k, i in antes.items() if _callado(i, despues.get(k))]
     if mal and not eventos:
@@ -260,10 +263,10 @@ def simula(solo: Optional[set] = None) -> list[Caso]:
     for familia, lectores in sorted(_por_familia().items()):
         if solo and familia not in solo:
             continue
-        antes = _corre(lectores)[0]
+        antes, de_siempre, _ = _corre(lectores)
         for nombre, cambia in cambios(_muestra(familia)):
             despues, eventos, _ = _corre(lectores, familia, cambia)
-            casos.append(Caso(familia, nombre, *veredicto(antes, despues, eventos)))
+            casos.append(Caso(familia, nombre, *veredicto(antes, despues, nuevos(eventos, de_siempre))))
     return casos
 
 
