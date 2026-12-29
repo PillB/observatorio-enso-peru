@@ -748,7 +748,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-tema-cab .tb-chip { min-height: 0; padding-block: 0; }
   .tb-sala .tb-num .tb-que, .tb-sala .tb-tema-mas .tb-falta, .tb-sala .tb-bloque .tb-hora, .tb-sala .tb-tema .tb-propio { display: none; }
   .tb-sala .tb-num .tb-lejos { display: inline; }
-  .tb-sala .tb-segundo { display: inline; font-size: inherit; } .tb-sala .tb-nums { row-gap: 0; } .tb-sala .tb-muertes :is(.tb-que, .tb-lejos) { display: none; } .tb-sala .tb-muertes .tb-lejos { display: inline; } .tb-sala .tb-kpi-b .tb-num .tb-muertes { white-space: nowrap; }
+  .tb-sala .tb-segundo { display: inline; font-size: inherit; } .tb-sala .tb-nums { row-gap: 0; } .tb-sala .tb-muertes :is(.tb-que, .tb-lejos) { display: none; } .tb-sala .tb-muertes .tb-lejos { display: inline; } .tb-sala .tb-kpi-b .tb-num .tb-muertes { display: inline-block; max-width: 100%; word-spacing: -0.12em; }
   .tb-sala .tb-num > span, .tb-sala .tb-bloque { line-height: 1.12; }
   .tb-sala .tb-tema-mas .tb-mas-texto { display: none; } /* dónde, lo dicen la franja y el mapa */
   .tb-sala .tb-p1 :is([data-seccion='mapa'], [data-seccion='mapa-viene']) { flex-basis: calc((100% - 1.2rem) * 0.38); }
