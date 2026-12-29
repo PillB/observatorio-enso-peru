@@ -193,7 +193,7 @@ def test_en_un_diseno_con_los_temas_arriba_el_ancho_se_reparte_solo_entre_las_de
 
 @pytest.mark.browser
 def test_la_primera_flecha_mueve_dos_y_volver_deja_la_vista_de_siempre(abre, dia_real):  # noqa: F811
-    page, _ = abre(dia_real)
+    page, _ = abre(dia_real, periodo=None)
     borde = page.locator("[data-borde='afuera:mapa']")
     borde.focus()
     page.keyboard.press("ArrowRight")

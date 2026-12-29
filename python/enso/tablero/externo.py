@@ -174,7 +174,7 @@ def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
 
 def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list[dict]]:
     """El documento del contrato y los eventos de la corrida. Actualiza ``ctx.estado``."""
-    fichas, filas, eventos = [], [], _lee_acumulados(ctx)
+    fichas, filas, eventos = [], [], [] if lectores else _lee_acumulados(ctx)  # con unos cuantos lectores, solo ellos piden
     for fuente, lector in lectores or LECTORES:
         reloj = time.monotonic()
         ficha, suyas, dichos = lee_fuente(fuente, lector, ctx)

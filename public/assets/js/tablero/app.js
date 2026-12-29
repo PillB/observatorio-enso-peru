@@ -166,7 +166,7 @@ const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActua
 /** Desde cuántas letras el titular va algo más chico, para que siga en un renglón y no empuje los temas fuera de la pantalla. */
 const LARGA = 62;
 /** Qué periodo se mira. En «Cómo amaneció» va en el panel de afuera, que es lo que cambia; plegado, arriba. En la sala el panel solo lo dice, y se cambia con un botón de los de abajo. */
-const enSuPanel = (v) => pantallaActual() === 1 && !modo.activo() && !v.disposicion.plegadas.includes('afuera');
+const enSuPanel = (v) => pantallaActual() === 1 && !modo.activo() && !v.disposicion?.plegadas.includes('afuera');
 const elPeriodo = (enPanel) => (modo.activo() ? propia.periodoDicho() : elSelector(enPanel));
 const deSala = () => (modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>${pantallaActual() === 1 ? propia.otroPeriodo() : ''}` : '');
 const elSelector = (va) => (va ? propia.periodos() : '');
