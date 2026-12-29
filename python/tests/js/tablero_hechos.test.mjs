@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 
 import { HECHOS_MAX } from '../../../functions/_lib/tablero-hechos.js';
-import { deTipo, editable, ejemplo, entorno, entrar, filas, guardar, hace, ingestar, pedir, ROLES } from './tablero_ayuda.mjs';
+import { conSedes, deTipo, editable, ejemplo, entorno, entrar, filas, guardar, hace, ingestar, pedir, ROLES } from './tablero_ayuda.mjs';
 
 const TIPO = 'registro_externo';
 const NOMENCLATOR = { departments: { 20: 'Piura' }, provinces: { 2001: 'Piura' }, districts: { 200101: 'Piura', 200601: 'Sullana', 140101: 'Chiclayo' } };
@@ -60,12 +60,26 @@ describe('hechos externos de verdad en un sitio que sigue en demostración', () 
   it('solo escriben quienes tienen ese permiso, y leer lo oficial para comparar también lo pide', async () => {
     await ingestar(env, 'externo', { ...ejemplo('externo'), generadoEn: hace(0) });
     for (const rol of ROLES) {
-      const c = await entrar(env, rol), puede = ['seguimiento', 'gestion_riesgo'].includes(rol);
+      const c = await entrar(env, rol), puede = ['seguimiento', 'gestion_riesgo', 'externo'].includes(rol);
       assert.equal((await anota(env, c, hecho(), `de-${rol}`.replace('_', '-'))).status, puede ? 201 : 403, rol);
       assert.equal((await lee(env, 'externo', c)).status, puede ? 200 : 403, rol);
     }
     assert.equal((await pedir(env, 'externo')).status, 401);
     assert.equal((await anota(env, null, hecho())).status, 401);
+  });
+
+  it('quien solo anota lo externo no llega a nada interno: ni por estado, ni por listas, historial, CSV o mensajes de error', async () => {
+    const g = await conSedes(env);
+    const [sede] = deTipo('sede'), solo = await entrar(env, 'externo'), respuestas = [];
+    await guardar(env, g, 'inspeccion', editable(deTipo('inspeccion')[0]), 0);
+    assert.equal((await anota(env, solo, hecho())).status, 201);
+    const rutas = ['estado', 'ayer', 'config', 'cuentas', ...['sede', 'inspeccion', 'medida', 'continuidad', 'salud_personal'].flatMap((t) => [`registros?tipo=${t}`, `exportar?tipo=${t}`, `historial?id=${t}:${sede.sede}`]),
+      `registros?tipo=${TIPO}`, `registros?tipo=${TIPO}&demo=1`, `historial?id=${TIPO}:h1`, `exportar?tipo=${TIPO}`, 'externo', 'me'];
+    for (const ruta of rutas) { const r = await pedir(env, ruta, { cookie: solo }); respuestas.push([ruta, r.status, await r.text()]); }
+    respuestas.push(['choque', ...await (async (r) => [r.status, await r.text()])(await anota(env, solo, hecho({ hecho: 'Otro texto' })))]);
+    respuestas.push(['sede', ...await (async (r) => [r.status, await r.text()])(await guardar(env, solo, 'sede', editable(sede), 0))]);
+    assert.deepEqual(respuestas.filter(([, s]) => s === 200).map(([r]) => r), [`registros?tipo=${TIPO}`, `registros?tipo=${TIPO}&demo=1`, `historial?id=${TIPO}:h1`, `exportar?tipo=${TIPO}`, 'externo', 'me']);
+    for (const [ruta, , cuerpo] of respuestas) assert.ok(!cuerpo.includes(sede.nombre) && !cuerpo.includes('DEMO-0'), ruta);
   });
 
   it('lo oficial va tal cual llegó, con 304 si no cambió, y null si nunca llegó', async () => {

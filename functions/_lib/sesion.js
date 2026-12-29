@@ -134,6 +134,17 @@ export async function readJson(request, maxBytes) {
   throw Object.assign(new Error('json'), { status: 400 });
 }
 
+const ownAccount = (users) => (env, name) => { const all = users(env); return Object.hasOwn(all, name) ? all[name] : null; };
+const zulu = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
+/** Hasta cuándo vale una sesión que se abre ahora: 12 horas, o lo que le quede a la cuenta si es menos. */
+const sessionEnd = (u) => Math.min(Date.now() + SESSION_HOURS * 3600e3, u.until ? Date.parse(u.until) : Infinity);
+
+/** ¿Es su contraseña? Una cuenta que no existe, o que todavía no la creó, tarda lo mismo y no entra nunca. */
+async function knows(u, password) {
+  const ok = await verifyPassword(String(password || '').slice(0, 200), u?.hash || DUMMY);
+  return ok && Boolean(u?.hash);
+}
+
 const live = (row, windowS, now) => (row && now - row.window_start < windowS ? row.count : 0);
 const isLocal = (url) => url.hostname === 'localhost' || url.hostname === '127.0.0.1';
 
@@ -142,8 +153,15 @@ const isLocal = (url) => url.hostname === 'localhost' || url.hostname === '127.0
  *   db(env)      base D1      cookie   nombre de la cookie      users(env)  {usuario: {hash, …}}
  *   tables       {sessions, attempts, audit}, con las columnas de la consola de lugares
  *   sessionRole(user) lo que se anota en la fila de la sesión     profile(name, user, env) lo que responde el ingreso
+ * Una consola que además guarda cuentas en su base (tablero-cuentas.js) agrega:
+ *   account(env, name)  la cuenta o null; con `closed` (un texto) existe, pero hoy no puede entrar, y con `until` sus sesiones no pasan de esa hora
+ *   names(env)          todas las que existen, para la limpieza     extraPurge(env) lo suyo que también se borra
+ *   mark(user)          lo que se antepone al token antes de su huella; `marks`, todas las que hay: ver tablero-cuentas.js
  */
-export function createConsole({ db, cookie, users, tables, sessionRole, profile }) {
+export function createConsole({
+  db, cookie, users, tables, sessionRole, profile, account = ownAccount(users), names = (env) => Object.keys(users(env)),
+  extraPurge = () => [], mark = () => '', marks = [''],
+}) {
   const { sessions, attempts, audit } = tables;
   const cookieRe = new RegExp(`(?:^|;\\s*)${cookie}=([A-Za-z0-9_-]{20,100})`);
 
@@ -158,18 +176,19 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
    * leen todas las cuentas de la consola. El de una cuenta dada de baja queda (tiene otros eventos en el registro): es lo
    * que se mira para saber qué se intentó con ella.
    */
-  function purgeStmts(env) {
+  async function purgeStmts(env) {
     const base = db(env);
-    const names = Object.keys(users(env));
+    const known = await names(env);
     const old = new Date(Date.now() - IP_KEEP_DAYS * 864e5).toISOString();
     return [
       base.prepare(`UPDATE ${audit} SET ip = NULL WHERE ip IS NOT NULL AND at < ?`).bind(old),
       base.prepare(`DELETE FROM ${attempts} WHERE window_start < ?`).bind(epoch() - ATTEMPTS_KEEP_S),
       // Sin cuentas (un secreto mal pegado) no se sabe cuáles existen: no se toca nada.
-      ...(names.length ? [base.prepare(`UPDATE ${audit} SET username = NULL WHERE username IS NOT NULL
+      ...(known.length ? [base.prepare(`UPDATE ${audit} SET username = NULL WHERE username IS NOT NULL
         AND event IN ('login-fallido', 'login-bloqueado') AND username NOT IN (SELECT value FROM json_each(?))
         AND username NOT IN (SELECT username FROM ${audit} WHERE username IS NOT NULL
-          AND event NOT IN ('login-fallido', 'login-bloqueado'))`).bind(JSON.stringify(names))] : []),
+          AND event NOT IN ('login-fallido', 'login-bloqueado'))`).bind(JSON.stringify(known))] : []),
+      ...extraPurge(env),
     ];
   }
 
@@ -179,7 +198,7 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
    */
   async function purge(env) {
     try {
-      await db(env).batch(purgeStmts(env));
+      await db(env).batch(await purgeStmts(env));
     } catch (e) {
       console.error('limpieza del registro', e && e.stack ? e.stack : e);
     }
@@ -215,16 +234,23 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
       .bind(key, by, now, now, windowS, now, windowS, now);
   }
 
-  async function currentSession(request, env) {
+  /** Las huellas que puede tener el token de este navegador, una por marca; [] si no trae ninguno. */
+  async function tokenHashes(request) {
     const m = (request.headers.get('Cookie') || '').match(cookieRe);
-    if (!m) return null;
-    const tokenHash = await sha256(m[1]);
-    const row = await db(env).prepare(`SELECT username, expires_at FROM ${sessions} WHERE token_hash = ?`).bind(tokenHash).first();
+    return m ? Promise.all(marks.map((x) => sha256(x + m[1]))) : [];
+  }
+
+  async function currentSession(request, env) {
+    const hashes = await tokenHashes(request);
+    if (!hashes.length) return null;
+    const row = await db(env).prepare(`SELECT token_hash, username, created_at, expires_at FROM ${sessions} WHERE token_hash IN (SELECT value FROM json_each(?))`)
+      .bind(JSON.stringify(hashes)).first();
     if (!row || row.expires_at <= nowIso()) return null;
-    const u = users(env)[row.username];
-    if (!u) return null; // usuario dado de baja: la sesión deja de valer
+    const u = await account(env, row.username);
+    if (!u || u.closed) return null; // dada de baja, suspendida o fuera de su plazo: la sesión deja de valer
+    if (row.token_hash !== hashes[marks.indexOf(mark(u))]) return null; // abierta cuando la cuenta era de otra clase
     const { hash, ...rest } = u;
-    return { username: row.username, ...rest, tokenHash, expiresAt: row.expires_at };
+    return { username: row.username, ...rest, tokenHash: row.token_hash, createdAt: row.created_at, expiresAt: row.expires_at };
   }
 
   async function readFails(base, ipKey, userKey, now) {
@@ -248,36 +274,45 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
   async function openSession(env, url, t, u) {
     const base = db(env);
     const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
-    const expires = new Date(Date.now() + SESSION_HOURS * 3600 * 1000);
+    const end = sessionEnd(u);
     await base.batch([
       base.prepare(`DELETE FROM ${sessions} WHERE expires_at <= ?`).bind(nowIso()),
+      // Quien vuelve a escribir su contraseña recibe otra sesión, y la que tenía se cierra (OWASP ASVS 5.0, 7.2.4).
+      base.prepare(`DELETE FROM ${sessions} WHERE token_hash IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(t.previous)),
       base.prepare(`DELETE FROM ${attempts} WHERE key = ?`).bind(t.userKey),
       base.prepare(`INSERT INTO ${sessions} (token_hash, username, role, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`)
-        .bind(await sha256(token), t.username, sessionRole(u), nowIso(), expires.toISOString().replace(/\.\d{3}Z$/, 'Z')),
+        .bind(await sha256(mark(u) + token), t.username, sessionRole(u), nowIso(), zulu(end)),
       auditStmt(base, t.username, 'login', t.ip),
     ]);
     await purge(env);
     const secure = url.protocol === 'https:' || isLocal(url);
-    return json({ ...profile(t.username, u, env), expiresAt: expires.toISOString() }, 200, {
-      'Set-Cookie': `${cookie}=${token}; Path=/; HttpOnly; ${secure ? 'Secure; ' : ''}SameSite=Strict; Max-Age=${SESSION_HOURS * 3600}`,
+    return json({ ...profile(t.username, u, env), expiresAt: new Date(end).toISOString() }, 200, {
+      'Set-Cookie': `${cookie}=${token}; Path=/; HttpOnly; ${secure ? 'Secure; ' : ''}SameSite=Strict; Max-Age=${Math.ceil((end - Date.now()) / 1000)}`,
     });
   }
 
   // Ingreso: una lectura (los dos contadores), una escritura en lote y, si entró, la limpieza aparte. Un intento bloqueado no escribe nada, para
   // que una avalancha de intentos no gaste las 100 000 escrituras diarias del plan gratuito; el bloqueo queda en
   // el registro una vez, con el fallo que lo provoca.
-  async function login(env, url, body, ip) {
+  /** Con la contraseña correcta se puede decir por qué no entra: solo lo lee quien ya la sabe. */
+  async function refuseClosed(env, t, u) {
+    await auditStmt(db(env), t.username, 'login-cuenta-cerrada', t.ip).run();
+    return fail(403, u.closed);
+  }
+
+  const admit = (env, url, t, u) => (u.closed ? refuseClosed(env, t, u) : openSession(env, url, t, u));
+
+  /** `previous`: las huellas posibles de la sesión que este navegador ya tenía (`tokenHashes`). */
+  async function login(env, url, body, ip, previous = []) {
     const username = String(body.username || '').trim().toLowerCase().slice(0, 40);
-    const t = { username, ip, ipKey: `ip:${ip}`, userKey: `user:${username}`, now: epoch() };
+    const t = { username, ip, previous, ipKey: `ip:${ip}`, userKey: `user:${username}`, now: epoch() };
     t.fails = await readFails(db(env), t.ipKey, t.userKey, t.now);
     if (t.fails.ip >= LOGIN_MAX_IP || t.fails.user >= LOGIN_MAX_USER) {
       return fail(429, 'Demasiados intentos. Espere 15 minutos.', { 'Retry-After': String(LOGIN_WINDOW_S) });
     }
-    const all = users(env);
-    const u = Object.hasOwn(all, username) ? all[username] : null;
+    const u = await account(env, username);
     t.known = Boolean(u);
-    const ok = await verifyPassword(String(body.password || '').slice(0, 200), u ? u.hash : DUMMY);
-    return u && ok ? openSession(env, url, t, u) : rejectLogin(db(env), t);
+    return await knows(u, body.password) ? admit(env, url, t, u) : rejectLogin(db(env), t);
   }
 
   async function logout(env, session, ip) {
@@ -291,5 +326,5 @@ export function createConsole({ db, cookie, users, tables, sessionRole, profile 
     return json({ ok: true }, 200, { 'Set-Cookie': `${cookie}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
   }
 
-  return { auditStmt, bumpStmt, currentSession, duePurge, login, logout, purge };
+  return { auditStmt, bumpStmt, currentSession, duePurge, login, logout, purge, tokenHashes };
 }
