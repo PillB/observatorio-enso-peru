@@ -1,6 +1,6 @@
 # Las pantallas del tablero
 
-Página `/tablero/`, con ingreso. Son módulos sin compilación en `public/assets/js/tablero/`; el estado llega de `GET /api/tablero/estado` cada minuto y lo de ayer, de `GET /api/tablero/ayer` cada 30 minutos.
+Página `/tablero/`. Las tres primeras pantallas piden una cuenta; los datos públicos se abren sin ella, con el enlace «Ver los datos públicos» del ingreso. Son módulos sin compilación en `public/assets/js/tablero/`; el estado llega de `GET /api/tablero/estado` cada minuto y lo de ayer, de `GET /api/tablero/ayer` cada 30 minutos.
 
 Para verlas todas, cómo se llega de una a otra y señalar dónde va algo nuevo: [el mapa interactivo](mapa/LEEME.md).
 
@@ -123,6 +123,8 @@ casos con lo que hay que hacer. Sigue en «Detalle», y el titular no lo mezcla 
 * **Salir.** Lo interno se oculta en el acto y después se pide el cierre. Si el servidor no lo confirma, se dice, queda la marca `salida-pendiente-tablero` (la misma de la consola de carga) y se insiste cada minuto: en un televisor nadie aprieta «otra vez». Con la marca puesta, al recargar se cierra la sesión antes de preguntar por ella.
 * **En el teléfono** cada casilla de la tabla de lluvia lleva su día, cuatro por renglón: arriba, hoy a día 3; abajo, días 4 a 7. Los cinco temas van primero, después el mapa. En «Detalle», los temas van en tres renglones que se desplazan a los lados y, al elegir uno, la página baja hasta su título.
 * **Agencias en zona naranja o roja.** Cuenta agencias activas, no almacenes ni oficinas, con el nivel más fino que haya para su distrito.
+* **Si algo falla.** Queda lo último que llegó, con su hora, y un aviso arriba. Al vencer la sesión se oculta lo interno, aunque no haya red. También avisa si lo externo tiene más de 3 horas o la proyección, más de 36.
+* **Modo sala.** Para un televisor: cambia entre las dos pantallas cada 30 segundos, se puede pausar y avisa 15 minutos antes de que venza la sesión.
 
 ## Indicadores
 
@@ -132,6 +134,7 @@ Junta lo que ya dicen las otras pantallas y los documentos públicos del sitio (
 * **Piura y Lima** van arriba, a todo el ancho, porque son las ciudades con radar (`ciudades.js`). Cada una tiene primero la línea del radar, hasta 2 horas, y después la del satélite, hasta 6: lo de uno no se muestra en la línea del otro. La del radar sale desde que hay un pronóstico suyo; si venció o no se pudo leer, lo dice y aclara que eso no significa que no llueva.
 * **Las aclaraciones van una vez.** Que no son avisos oficiales lo dice el título del panel, y lo de ejemplo, un rótulo en el panel que lo usa. En la fila queda solo lo que cambia cómo se lee ese número: «Modelo propio», «Criterio del tablero», «Borrador», «Atrasado» con su fecha. El motivo entero está en la ventana.
 * **Lo nuevo aparece solo.** Un indicador de un lector nuevo sale en «Métricas», bajo su tema, sin tocar el código. Un documento nuevo del sitio pide una línea en `LECTURAS` y su función en `indicadores-sitio.js`.
+* **La red de medición** (`indicadores-estaciones.js`) tiene dos filas. Los pluviómetros que marcan cero donde debió llover van en «Desempeño»: es una duda, nunca «malogrado», y la fila cuenta los que no se pueden juzgar. Los ríos que ya se desbordaron por debajo del rojo van en «Riesgos» como «Historia», sin color: el rojo oficial manda y va al lado. `observatory.yml` copia los dos documentos de la rama `data-estaciones` en cada publicación.
 * **Lo que falta queda en su lugar**, como «Sin dato»; lo viejo, como «Atrasado».
 * **El aviso oficial más alto** va en la cabecera de todas las pantallas, también en la sala, si es naranja o rojo y ninguna fila de «Cómo amaneció» lo dice con ese nivel. Ocupa el lugar de «Corte externo», que está también en «Fuentes al día». A igual nivel va primero el peligro que deja menos tiempo, y el tsunami antes que todos. Si los avisos no se pudieron leer o tienen más de 12 horas, dice «sin dato»: nunca que no hay.
 
@@ -155,6 +158,6 @@ Cada documento dice si es inventado (`demo`). Si lo son todos, el rótulo es «D
 
 `test_tablero_pantallas.py` pasa axe (WCAG 2.2 A y AA) por las dos pantallas, siete subpestañas y la ventana de detalle, en claro y oscuro, a 1366 y 390 px. `test_tablero_personal.py` hace lo mismo con la ventana «Personalizar» y las secciones plegadas. Falta probarlo con un lector de pantalla real.
 
-En la CI, las dos pantallas llenas y el ingreso, el detalle y la salida corren también en Firefox y en Safari (WebKit).
+En la CI, las dos pantallas llenas, el detalle y la salida corren también en Firefox y en Safari (WebKit), con la sesión ya abierta.
 
 La proyección se explica en [prospectiva.md](prospectiva.md).

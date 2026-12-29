@@ -1,7 +1,9 @@
 # Recolector desde el Perú (mini servidor)
 
-SENAMHI, ANA e IMARPE no responden a GitHub Actions y el portal del ENFEN
-no resuelve desde allí (ver [catálogo de fuentes](catalogo-fuentes.md)).
+Las páginas del SENAMHI, su lista de avisos, la ANA y el portal del COEN
+(INDECI) no responden a GitHub Actions; el portal del ENFEN y el repositorio
+del IMARPE hoy sí, pero se cortaron durante semanas
+(ver [catálogo de fuentes](catalogo-fuentes.md)).
 El recolector (`python/tools/peru_collector.py`) corre en una computadora
 en el Perú que sí llega a esas fuentes, guarda cada respuesta original y la
 sube a la rama `data-peru`. La actualización diaria la usa como canal
@@ -19,7 +21,7 @@ computadora en el Perú y hacer doble clic en `INSTALAR` y luego en
 
 | Hora (Lima) | Qué pasa |
 |---|---|
-| 21:00 | La tarea programada descarga el listado y los PDF del ENFEN (con los mismos sondeos de los números siguientes que la actualización diaria: hasta 6, y dos ausencias seguidas cortan), el listado de informes técnicos y los PDF de los dos más recientes (hasta 20 MB cada uno), las páginas de SENAMHI, ANA e IMARPE, los avisos del observatorio del SENAMHI, los avisos de los últimos 5 días del GeoServer de IDESEP (capa `g_100_01:view_aviso_24horas_5dias_ultimos` y su lista de campos), el SIG del CENEPRED, los dos feeds del COEN del INDECI (emergencias y boletines: el 21-12-2026 dejaron de responder a Actions y a n8n a la vez), el ICEN del IGP (por http: su dirección https no responde ni desde el Perú) y, del repositorio del IMARPE, las búsquedas, los paquetes de archivos y los PDF que lee el sitio; cuenta las muertes por mes y departamento en el archivo del SINADEF (Minsa), que no guarda, y sube la copia a `data-peru`. Luego mide (sin guardarlas) las URL del registro que nadie midió todavía desde el Perú |
+| 21:00 | La tarea programada descarga el listado y los PDF del ENFEN (con los mismos sondeos de los números siguientes que la actualización diaria: hasta 6, y dos ausencias seguidas cortan), el listado de informes técnicos y los PDF de los dos más recientes (hasta 20 MB cada uno), las páginas de SENAMHI, ANA e IMARPE, la lista de avisos meteorológicos del SENAMHI (`servicios.senamhi.gob.pe/api/risks/weather-warnings`) y la página de su observatorio, los avisos de los últimos 5 días del GeoServer de IDESEP (capa `g_100_01:view_aviso_24horas_5dias_ultimos` y su lista de campos), el SIG del CENEPRED, los dos feeds del COEN del INDECI (emergencias y boletines: el 21-12-2026 dejaron de responder a Actions y a n8n a la vez), sus páginas anteriores hasta 72 horas atrás y la página y el PDF de hasta 80 publicaciones, el ICEN del IGP (por http: su dirección https no responde ni desde el Perú) y, del repositorio del IMARPE, las búsquedas, los paquetes de archivos y los PDF que lee el sitio; cuenta las muertes por mes y departamento en el archivo del SINADEF (Minsa), que no guarda, y sube la copia a `data-peru`. Luego mide (sin guardarlas) las URL del registro que nadie midió todavía desde el Perú |
 | 21:00 + unos minutos | Pide a GitHub la actualización del sitio en el momento (`--dispatch`) |
 | 21:30 a 23:30 | Reintentos cada 30 minutos, solo si la de las 21:00 falló |
 | Al encender o iniciar sesión | Si esa noche no hubo copia (equipo apagado o sin internet), la recolecta en ese momento |
@@ -29,34 +31,32 @@ Si la última copia tiene más de 36 horas, la corrida diaria registra la
 incidencia `relay-stale` y abre un issue. Copias de más de 7 días no se
 usan. Si la rama `data-peru` no existe, el sitio funciona igual que antes.
 
-Las páginas de SENAMHI, ANA, IMARPE y CENEPRED quedan guardadas para
-construir y probar sus lectores; todavía no alimentan indicadores del sitio.
-Hasta el 17 de diciembre de 2026 el nivel oficial de cada aviso del SENAMHI
-(amarillo, naranja o rojo) y su inicio y fin salían de la tabla de
-`?p=aviso-meteorologico`, leída de esta copia (`enso/senamhi_avisos.py`). Ese
-día la página pasó a ser la aplicación `observatorio.senamhi.gob.pe` (sin filas
-en el HTML; su API `servicios.senamhi.gob.pe` tampoco responde fuera del Perú).
-Desde entonces el nivel y las zonas por distrito salen del GeoServer del
-SENAMHI (capa `g_aviso:view_aviso`, `enso/senamhi_idesep.py`), que sí responde
-desde Actions: el nivel ya no depende del recolector. La lista de avisos
-(`servicios.senamhi.gob.pe/api/risks/weather-warnings`) **sí llega solo por esta copia**, y de ella salen los
-avisos que ni Telegram ni el COEN difunden ([niveles-de-aviso](niveles-de-aviso.md)). Si esa tabla falta en la copia o no trae filas
-legibles, la corrida diaria anota `senamhi-avisos-unread`; si es de hace
-más de 36 horas (esa noche no se pudo bajar y se usa la anterior),
-`senamhi-avisos-stale`. Cuando la tabla da niveles, el sitio publica la
-copia que usó y cada nivel enlaza el aviso en el SENAMHI y esa copia; el pie
-del mapa dice de cuándo es.
+Las páginas web de SENAMHI, ANA e IMARPE quedan guardadas para construir y
+probar sus lectores; todavía no alimentan indicadores del sitio. La **lista de
+avisos meteorológicos del SENAMHI** sí se usa: es el servicio de su aplicación
+(`servicios.senamhi.gob.pe/api/risks/weather-warnings`), que solo responde desde
+el Perú. De esta copia salen el título, el inicio, el fin y el nivel (amarillo,
+naranja o rojo) de cada aviso (`enso/senamhi_api.py`,
+[niveles-de-aviso](niveles-de-aviso.md)). Las zonas por distrito y día no
+dependen de este equipo: salen del GeoServer del SENAMHI (capa
+`g_aviso:view_aviso`, `enso/senamhi_idesep.py`), que sí responde desde Actions.
+Hasta el 17 de diciembre de 2026 la lista era la tabla de
+`?p=aviso-meteorologico`; ese día la página pasó a ser la aplicación
+`observatorio.senamhi.gob.pe`, sin filas en el HTML, y queda como último respaldo
+(`enso/senamhi_avisos.py`). Si no se lee ni la lista ni la página, la corrida
+diaria anota `senamhi-avisos-unread`; si la copia es de hace más de 36 horas
+(esa noche no se pudo bajar y se usa la anterior), `senamhi-avisos-stale`. El
+sitio publica la copia que usó y cada nivel enlaza el aviso en el SENAMHI y esa
+copia; el pie del mapa dice de cuándo es.
 
-La capa de IDESEP se guarda con su esquema (`DescribeFeatureType`) para
+La capa `g_100_01:view_aviso_24horas_5dias_ultimos` se guarda con su esquema (`DescribeFeatureType`) para
 saber qué campos trae, y el registro dice cuántos avisos trajo y, si el
 servidor dice tener más, `truncado: N de M` (se piden hasta 1000). Sus
 campos son `gid`, `nivel` (entero), `fecha`, `nro_mapa`, `descripcio`,
-`recomendac`, `respons` y `geom` (multipolígono). Del 21 al 26 de octubre
-de 2026 llegó vacía todas las noches (`totalFeatures` 0), igual que la
-capa anterior `g_aviso:view_aviso`, aunque el SENAMHI emitió los avisos
-N° 431 a 440 en esos días: el servidor no la alimenta, así que el nivel de
-los avisos sale de la tabla y la capa solo se guarda para ver si vuelve a
-traer datos.
+`recomendac`, `respons` y `geom` (multipolígono). Llegó vacía
+(`totalFeatures` 0) todas las noches del 21 al 26 de octubre de 2026, y también
+el 27 de diciembre, con ocho avisos en la lista: el servidor no la alimenta. No
+se usa; solo se guarda para ver si vuelve a traer datos.
 
 El repositorio institucional del IMARPE (`repositorio.imarpe.gob.pe`,
 DSpace) no siempre alcanza a GitHub Actions (lo mide la sonda de cada lunes).
@@ -364,10 +364,9 @@ nadie está mirando.
   de la persona que la usa.
 - **Mediciones para el registro:** al final de cada corrida, si quedan al
   menos 3 minutos del plazo, el equipo mide hasta 60 URL del registro con
-  estado `unknown`, `suspected-geoblock` o `down` (por ejemplo, el feed
-  del COEN del INDECI), con el mismo código que mide desde GitHub
-  (`tools/probe_sources.py`). No las guarda. La medición diaria de
-  GitHub las lee de `index.json`: si responden desde el Perú y no desde
+  estado `unknown`, `suspected-geoblock` o `down`, con el mismo código que
+  mide desde GitHub (`tools/probe_sources.py`). No las guarda. La sonda
+  semanal de GitHub (los lunes) las lee de `index.json`: si responden desde el Perú y no desde
   EE. UU., pasan a `peru-server` y las recolecta este equipo; si no
   responden desde ningún lado, quedan `down`. `ENSO_PERU_PROBES=0` en
   `.env` lo desactiva.

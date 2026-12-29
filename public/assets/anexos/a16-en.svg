@@ -1,0 +1,946 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 3502.1" role="group" aria-labelledby="a16-t a16-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+  <title id="a16-t">Annex A16 · Tablero: internal data, console and screens</title>
+  <desc id="a16-d">The Tablero&#x27;s internal data: roles, loading console, the /api/tablero/* API with its D1 database, revisions and conflicts, sample or real mode, robot ingestion, the screens, the two public pages, printing, and what is shown when a value is missing or old.</desc>
+  <style>
+    .ar-node { stroke-width: 1.5; }
+    .ar-h { font-weight: 700; }
+    .ar-big, .ar-t, .ar-step-n { font-weight: 700; }
+    .ar-halo { stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+    .ar-badge { stroke-width: 1.5; }
+    .ar-rule { stroke-width: 1; }
+    .ar-e { fill: none; stroke-width: 1.5; }
+    .ar-edge:hover .ar-e, .ar-edge:focus .ar-e { stroke-width: 3; }
+    .ar-node-g:hover .ar-node { stroke-width: 3; }
+    .ar-tile { fill-opacity: 0.13; }
+    .ar-icon, .ar-warn { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .ar-chip { stroke-width: 1; }
+    .ar-tag { stroke-width: 1.2; }
+    .ar-tag-t, .ar-link { font-weight: 700; }
+    .ar-annex { cursor: pointer; }
+    .ar-annex:hover .ar-tag, .ar-annex:focus .ar-tag { stroke-width: 2.4; }
+    .ar-bg { fill: var(--bg-elev, #ffffff); }
+    .ar-col { fill: var(--bg-sunk, #eaeef3); }
+    .ar-node { fill: var(--bg-elev, #ffffff); }
+    .ar-h, .ar-big, .ar-t { fill: var(--fg, #0d1b2a); }
+    .ar-s { fill: var(--fg-2, #3c4d61); }
+    .ar-m { fill: var(--fg-3, #5d6e82); }
+    .ar-halo { stroke: var(--bg-elev, #ffffff); }
+    .ar-badge { fill: var(--bg-elev, #ffffff); }
+    .ar-step { fill: var(--brand, #0b4f71); }
+    .ar-step-n { fill: var(--bg-elev, #ffffff); }
+    .ar-rule { stroke: var(--line, #d5dde7); }
+    .ar-chip { fill: var(--bg-sunk, #eaeef3); stroke: var(--line, #d5dde7); }
+    .ar-chip-t { fill: var(--fg-2, #3c4d61); }
+    .ar-tag { fill: var(--bg-elev, #ffffff); stroke: var(--brand-2, #0e7490); }
+    .ar-tag-t, .ar-link { fill: var(--brand-2, #0e7490); }
+    .ar-warn { stroke: var(--watch, #8a5a00); }
+    .ar-g-sources { stroke: var(--cool, #2166ac); }
+    .ar-f-sources { fill: var(--cool, #2166ac); }
+    .ar-g-channels { stroke: var(--s2, #0f766e); }
+    .ar-f-channels { fill: var(--s2, #0f766e); }
+    .ar-g-stores { stroke: var(--watch, #8a5a00); }
+    .ar-f-stores { fill: var(--watch, #8a5a00); }
+    .ar-g-pipeline { stroke: var(--brand, #0b4f71); }
+    .ar-f-pipeline { fill: var(--brand, #0b4f71); }
+    .ar-g-publication { stroke: var(--ok, #1b7a43); }
+    .ar-f-publication { fill: var(--ok, #1b7a43); }
+    .ar-g-site { stroke: var(--s1, #c2410c); }
+    .ar-f-site { fill: var(--s1, #c2410c); }
+    .ar-g-operations { stroke: var(--na, #55657a); }
+    .ar-f-operations { fill: var(--na, #55657a); }
+    .ar-g-people { stroke: var(--warm, #b2182b); }
+    .ar-f-people { fill: var(--warm, #b2182b); }
+    .ar-e-data { stroke: var(--fg-3, #5d6e82); }
+    .ar-k-data { fill: var(--fg-3, #5d6e82); }
+    .ar-e-fallback { stroke: var(--watch, #8a5a00); }
+    .ar-k-fallback { fill: var(--watch, #8a5a00); }
+    .ar-e-trigger { stroke: var(--brand-2, #0e7490); }
+    .ar-k-trigger { fill: var(--brand-2, #0e7490); }
+    .ar-e-control { stroke: var(--brand-2, #0e7490); }
+    .ar-k-control { fill: var(--brand-2, #0e7490); }
+    .ar-e-human { stroke: var(--warm, #b2182b); }
+    .ar-k-human { fill: var(--warm, #b2182b); }
+    /* abierto solo, sigue el tema del sistema; dentro del sitio mandan las variables del tema */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme='light']) .ar-bg { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-col { fill: var(--bg-sunk, #0b1622); }
+      :root:not([data-theme='light']) .ar-node { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-h, :root:not([data-theme='light']) .ar-big, :root:not([data-theme='light']) .ar-t { fill: var(--fg, #e3ebf3); }
+      :root:not([data-theme='light']) .ar-s { fill: var(--fg-2, #b4c2d1); }
+      :root:not([data-theme='light']) .ar-m { fill: var(--fg-3, #8d9db0); }
+      :root:not([data-theme='light']) .ar-halo { stroke: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-badge { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-step { fill: var(--brand, #5cc3e6); }
+      :root:not([data-theme='light']) .ar-step-n { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-rule { stroke: var(--line, #22344a); }
+      :root:not([data-theme='light']) .ar-chip { fill: var(--bg-sunk, #0b1622); stroke: var(--line, #22344a); }
+      :root:not([data-theme='light']) .ar-chip-t { fill: var(--fg-2, #b4c2d1); }
+      :root:not([data-theme='light']) .ar-tag { fill: var(--bg-elev, #0f1c2b); stroke: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-tag-t, :root:not([data-theme='light']) .ar-link { fill: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-warn { stroke: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-g-sources { stroke: var(--cool, #6cb2e6); }
+      :root:not([data-theme='light']) .ar-f-sources { fill: var(--cool, #6cb2e6); }
+      :root:not([data-theme='light']) .ar-g-channels { stroke: var(--s2, #5eead4); }
+      :root:not([data-theme='light']) .ar-f-channels { fill: var(--s2, #5eead4); }
+      :root:not([data-theme='light']) .ar-g-stores { stroke: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-f-stores { fill: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-g-pipeline { stroke: var(--brand, #5cc3e6); }
+      :root:not([data-theme='light']) .ar-f-pipeline { fill: var(--brand, #5cc3e6); }
+      :root:not([data-theme='light']) .ar-g-publication { stroke: var(--ok, #5fd08f); }
+      :root:not([data-theme='light']) .ar-f-publication { fill: var(--ok, #5fd08f); }
+      :root:not([data-theme='light']) .ar-g-site { stroke: var(--s1, #fb923c); }
+      :root:not([data-theme='light']) .ar-f-site { fill: var(--s1, #fb923c); }
+      :root:not([data-theme='light']) .ar-g-operations { stroke: var(--na, #9aabbf); }
+      :root:not([data-theme='light']) .ar-f-operations { fill: var(--na, #9aabbf); }
+      :root:not([data-theme='light']) .ar-g-people { stroke: var(--warm, #f4795f); }
+      :root:not([data-theme='light']) .ar-f-people { fill: var(--warm, #f4795f); }
+      :root:not([data-theme='light']) .ar-e-data { stroke: var(--fg-3, #8d9db0); }
+      :root:not([data-theme='light']) .ar-k-data { fill: var(--fg-3, #8d9db0); }
+      :root:not([data-theme='light']) .ar-e-fallback { stroke: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-k-fallback { fill: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-e-trigger { stroke: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-k-trigger { fill: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-e-control { stroke: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-k-control { fill: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-e-human { stroke: var(--warm, #f4795f); }
+      :root:not([data-theme='light']) .ar-k-human { fill: var(--warm, #f4795f); }
+    }
+  </style>
+  <defs>
+    <marker id="a16-m-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-data" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a16-m-fallback" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-fallback" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a16-m-trigger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-trigger" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a16-m-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-control" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a16-m-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-human" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <rect class="ar-bg" x="0" y="0" width="1440" height="3502.1" rx="14"/>
+  <text class="ar-big" x="20" y="38" font-size="20">Annex A16 · Tablero: internal data, console and screens</text>
+  <a class="ar-annex" href="../arquitectura-en.svg" data-annex="full"><text class="ar-link" x="1420" y="36" font-size="12" text-anchor="end">← Back to the full diagram</text></a>
+  <text class="ar-s" x="20" y="60" font-size="12">The internal half of the Tablero: each area loads its part in a console with an account, its own API stores it without overwriting anything, and the screens put it next to what the institutions say. Without a session nobody gets any</text>
+  <text class="ar-s" x="20" y="77" font-size="12">internal data: what is read without an account is two pages with public data, storms and dengue.</text>
+  <text class="ar-m" x="20" y="96" font-size="11">Details these boxes of the full diagram: Tablero API (/api/tablero/*), Tablero console (/admin/tablero.html), Tablero screens (/tablero/), Areas that use the Tablero.</text>
+  <text class="ar-t" x="20" y="121" font-size="11.5">Lines:</text>
+  <path class="ar-e ar-e-data" d="M70.7 117 L104.7 117" marker-end="url(#a16-m-data)"/>
+  <text class="ar-s" x="112.7" y="121" font-size="11.5">data</text>
+  <path class="ar-e ar-e-fallback" d="M160.6 117 L194.6 117" stroke-dasharray="6 4" marker-end="url(#a16-m-fallback)"/>
+  <text class="ar-s" x="202.6" y="121" font-size="11.5">fallback</text>
+  <path class="ar-e ar-e-trigger" d="M269.4 117 L303.4 117" stroke-dasharray="2 3" marker-end="url(#a16-m-trigger)"/>
+  <text class="ar-s" x="311.4" y="121" font-size="11.5">trigger or control</text>
+  <path class="ar-e ar-e-human" d="M431.5 117 L465.5 117" stroke-dasharray="8 3 2 3" marker-end="url(#a16-m-human)"/>
+  <text class="ar-s" x="473.5" y="121" font-size="11.5">manual step</text>
+  <rect class="ar-col" x="54" y="141" width="284" height="2411.1" rx="10"/>
+  <text class="ar-h" x="66" y="166" font-size="15">Who gets in</text>
+  <text class="ar-m" x="66" y="183" font-size="10.5">accounts and roles in the TABLERO_USERS</text>
+  <text class="ar-m" x="66" y="197" font-size="10.5">secret · robots with a token · public pages, no</text>
+  <text class="ar-m" x="66" y="211" font-size="10.5">account</text>
+  <rect class="ar-col" x="403.3" y="141" width="284" height="2411.1" rx="10"/>
+  <text class="ar-h" x="415.3" y="166" font-size="15">Loading console</text>
+  <text class="ar-m" x="415.3" y="183" font-size="10.5">/admin/tablero.html · stores no data in the</text>
+  <text class="ar-m" x="415.3" y="197" font-size="10.5">browser</text>
+  <rect class="ar-col" x="752.7" y="141" width="284" height="2411.1" rx="10"/>
+  <text class="ar-h" x="764.7" y="166" font-size="15">API and database</text>
+  <text class="ar-m" x="764.7" y="183" font-size="10.5">/api/tablero/* · Cloudflare Pages Functions · D1</text>
+  <text class="ar-m" x="764.7" y="197" font-size="10.5">TABLERO_DB</text>
+  <rect class="ar-col" x="1102" y="141" width="284" height="2411.1" rx="10"/>
+  <text class="ar-h" x="1114" y="166" font-size="15">Screens</text>
+  <text class="ar-m" x="1114" y="183" font-size="10.5">/tablero/ · with login, except «Datos públicos» ·</text>
+  <text class="ar-m" x="1114" y="197" font-size="10.5">modules, no build step</text>
+  
+  <!-- conexiones -->
+  <g class="ar-edge" id="a16-e-1" data-edge="1" data-from="areas" data-to="carga" tabindex="0">
+    <title>1. Areas that load data → Loading by area: load their area&#x27;s data.</title>
+    <path class="ar-e ar-e-human" d="M328 318 L384 318 Q390 318 390 324 L390 348 Q390 354 396 354 L413.3 354" stroke-dasharray="8 3 2 3" marker-end="url(#a16-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="359" cy="318" r="9"/>
+    <text class="ar-t" x="359" y="321.8" font-size="10.5" text-anchor="middle">1</text>
+  </g>
+  <g class="ar-edge" id="a16-e-2" data-edge="2" data-from="admin" data-to="config" tabindex="0">
+    <title>2. Administrator (admin role) → Configuration: expiry times, hazards and thresholds.</title>
+    <path class="ar-e ar-e-human" d="M328 528 L384 528 Q390 528 390 534 L390 600 Q390 606 396 606 L413.3 606" stroke-dasharray="8 3 2 3" marker-end="url(#a16-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="390" cy="567" r="9"/>
+    <text class="ar-t" x="390" y="570.8" font-size="10.5" text-anchor="middle">2</text>
+  </g>
+  <g class="ar-edge" id="a16-e-3" data-edge="3" data-from="lectores" data-to="login" tabindex="0">
+    <title>3. Who watches the screens → Login and session: log in at /tablero/.</title>
+    <path class="ar-e ar-e-human" d="M328 714 L726 714 Q732 714 732 708 L732 402 Q732 396 738 396 L762.7 396" stroke-dasharray="8 3 2 3" marker-end="url(#a16-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="530" cy="714" r="9"/>
+    <text class="ar-t" x="530" y="717.8" font-size="10.5" text-anchor="middle">3</text>
+  </g>
+  <g class="ar-edge" id="a16-e-4" data-edge="4" data-from="robots" data-to="ingesta" tabindex="0">
+    <title>4. Robots for the external half → Robot ingestion: document, token and sha256. A document that is not newer, or a sample one in real mode, gets 409; one without the minimum shape, 400.</title>
+    <path class="ar-e ar-e-data" d="M328 900 L384 900 Q390 900 390 906 L390 1326 Q390 1332 396 1332 L762.7 1332" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="390" cy="1116" r="9"/>
+    <text class="ar-t" x="390" y="1119.8" font-size="10.5" text-anchor="middle">4</text>
+  </g>
+  <g class="ar-edge" id="a16-e-5" data-edge="5" data-from="carga" data-to="login" tabindex="0">
+    <title>5. Loading by area → Login and session: user and password. It is the same account as on the screens; it does not work in the places console.</title>
+    <path class="ar-e ar-e-data" d="M677.3 294 L735 294 Q738 294 738 291 L738 291 Q738 288 741 288 L762.7 288" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="707.7" cy="294" r="9"/>
+    <text class="ar-t" x="707.7" y="297.8" font-size="10.5" text-anchor="middle">5</text>
+  </g>
+  <g class="ar-edge" id="a16-e-6" data-edge="6" data-from="carga" data-to="guardar" tabindex="0">
+    <title>6. Loading by area → Revisions and conflicts: record and expectedRev. One row or up to 500 per request: all go in or none. Repeating a request that already went in creates no other revision.</title>
+    <path class="ar-e ar-e-data" d="M677.3 414 L732 414 Q738 414 738 420 L738 534 Q738 540 744 540 L762.7 540" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="738" cy="477" r="9"/>
+    <text class="ar-t" x="738" y="480.8" font-size="10.5" text-anchor="middle">6</text>
+  </g>
+  <g class="ar-edge" id="a16-e-7" data-edge="7" data-from="config" data-to="guardar" tabindex="0">
+    <title>7. Configuration → Revisions and conflicts: new configuration.</title>
+    <path class="ar-e ar-e-data" d="M677.3 606 L732 606 Q738 606 738 612 L738 618 Q738 624 744 624 L762.7 624" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="707.7" cy="606" r="9"/>
+    <text class="ar-t" x="707.7" y="609.8" font-size="10.5" text-anchor="middle">7</text>
+  </g>
+  <g class="ar-edge" id="a16-e-8" data-edge="8" data-from="modo" data-to="ingesta" tabindex="0">
+    <title>8. Sample or real mode → Robot ingestion: whether samples are accepted. In real mode a sample document is rejected. An area&#x27;s record is accepted only if it belongs to the current mode.</title>
+    <path class="ar-e ar-e-control" d="M677.3 834 L732 834 Q738 834 738 840 L738 1200 Q738 1206 744 1206 L762.7 1206" stroke-dasharray="2 3" marker-end="url(#a16-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="738" cy="1020" r="9"/>
+    <text class="ar-t" x="738" y="1023.8" font-size="10.5" text-anchor="middle">8</text>
+  </g>
+  <g class="ar-edge" id="a16-e-9" data-edge="9" data-from="login" data-to="d1" tabindex="0">
+    <title>9. Login and session → Its own D1 database (TABLERO_DB): session, attempts and audit.</title>
+    <path class="ar-e ar-e-data" d="M1026.7 342 L1044 342 Q1050 342 1050 348 L1050 744 Q1050 750 1044 750 L1026.7 750" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1050" cy="546" r="9"/>
+    <text class="ar-t" x="1050" y="549.8" font-size="10.5" text-anchor="middle">9</text>
+  </g>
+  <g class="ar-edge" id="a16-e-10" data-edge="10" data-from="guardar" data-to="d1" tabindex="0">
+    <title>10. Revisions and conflicts → Its own D1 database (TABLERO_DB): new revision and audit. The audit log says who, when and which record, without the values.</title>
+    <path class="ar-e ar-e-data" d="M894 679.1 L894 709.1" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="894" cy="694.1" r="9"/>
+    <text class="ar-t" x="894" y="697.9" font-size="10.5" text-anchor="middle">10</text>
+  </g>
+  <g class="ar-edge" id="a16-e-11" data-edge="11" data-from="ingesta" data-to="d1" tabindex="0">
+    <title>11. Robot ingestion → Its own D1 database (TABLERO_DB): document as is.</title>
+    <path class="ar-e ar-e-data" d="M1026.7 1266 L1044 1266 Q1050 1266 1050 1260 L1050 810 Q1050 804 1044 804 L1026.7 804" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1050" cy="1035" r="9"/>
+    <text class="ar-t" x="1050" y="1038.8" font-size="10.5" text-anchor="middle">11</text>
+  </g>
+  <g class="ar-edge" id="a16-e-12" data-edge="12" data-from="d1" data-to="estado" tabindex="0">
+    <title>12. Its own D1 database (TABLERO_DB) → GET estado and GET ayer: current, missing and documents.</title>
+    <path class="ar-e ar-e-data" d="M894 899.3 L894 929.3" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="894" cy="914.3" r="9"/>
+    <text class="ar-t" x="894" y="918.1" font-size="10.5" text-anchor="middle">12</text>
+  </g>
+  <g class="ar-edge" id="a16-e-13" data-edge="13" data-from="d1" data-to="abierto" tabindex="0">
+    <title>13. Its own D1 database (TABLERO_DB) → GET tormentas and GET salud: last storm calculation. Also the time of the last document of each type.</title>
+    <path class="ar-e ar-e-data" d="M1026.7 858 L1050 858 Q1056 858 1056 864 L1056 1476 Q1056 1482 1050 1482 L1026.7 1482" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1056" cy="1170" r="9"/>
+    <text class="ar-t" x="1056" y="1173.8" font-size="10.5" text-anchor="middle">13</text>
+  </g>
+  <g class="ar-edge" id="a16-e-14" data-edge="14" data-from="estado" data-to="app" tabindex="0">
+    <title>14. GET estado and GET ayer → The page that polls: estado and ayer. The page sends the ETag of what it already has: no change, 304.</title>
+    <path class="ar-e ar-e-data" d="M1026.7 1014 L1080 1014 Q1086 1014 1086 1008 L1086 300 Q1086 294 1092 294 L1112 294" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1086" cy="654" r="9"/>
+    <text class="ar-t" x="1086" y="657.8" font-size="10.5" text-anchor="middle">14</text>
+  </g>
+  <g class="ar-edge" id="a16-e-15" data-edge="15" data-from="app" data-to="cinta" tabindex="0">
+    <title>15. The page that polls → The strip of red warnings and events: what is red and current. Without a session it is not shown. The team&#x27;s own colour does not change the headline or the «Por verificar» rules.</title>
+    <path class="ar-e ar-e-data" d="M1376 252 L1398 252 Q1404 252 1404 258 L1404 912 Q1404 918 1398 918 L1376 918" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1404" cy="585" r="9"/>
+    <text class="ar-t" x="1404" y="588.8" font-size="10.5" text-anchor="middle">15</text>
+  </g>
+  <g class="ar-edge" id="a16-e-16" data-edge="16" data-from="app" data-to="amanecio" tabindex="0">
+    <title>16. The page that polls → «Cómo amaneció» (this morning): external, internal and yesterday.</title>
+    <path class="ar-e ar-e-data" d="M1376 294 L1404 294 Q1410 294 1410 300 L1410 1116 Q1410 1122 1404 1122 L1376 1122" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1410" cy="708" r="9"/>
+    <text class="ar-t" x="1410" y="711.8" font-size="10.5" text-anchor="middle">16</text>
+  </g>
+  <g class="ar-edge" id="a16-e-17" data-edge="17" data-from="vista" data-to="amanecio" tabindex="0">
+    <title>17. Each person&#x27;s view → «Cómo amaneció» (this morning): what is shown and in what order. Also in «Lo que viene», where sections are folded and ordered.</title>
+    <path class="ar-e ar-e-control" d="M1376 654 L1392 654 Q1398 654 1398 660 L1398 1248 Q1398 1254 1392 1254 L1376 1254" stroke-dasharray="2 3" marker-end="url(#a16-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="1398" cy="954" r="9"/>
+    <text class="ar-t" x="1398" y="957.8" font-size="10.5" text-anchor="middle">17</text>
+  </g>
+  <g class="ar-edge" id="a16-e-18" data-edge="18" data-from="app" data-to="viene" tabindex="0">
+    <title>18. The page that polls → «Lo que viene» (what is coming): outlook and internal.</title>
+    <path class="ar-e ar-e-data" d="M1376 336 L1410 336 Q1416 336 1416 342 L1416 1470 Q1416 1476 1410 1476 L1376 1476" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1416" cy="906" r="9"/>
+    <text class="ar-t" x="1416" y="909.8" font-size="10.5" text-anchor="middle">18</text>
+  </g>
+  <g class="ar-edge" id="a16-e-19" data-edge="19" data-from="app" data-to="detalle" tabindex="0">
+    <title>19. The page that polls → «Detalle» (detail): the same data, opened up.</title>
+    <path class="ar-e ar-e-data" d="M1376 378 L1416 378 Q1422 378 1422 384 L1422 1728 Q1422 1734 1416 1734 L1376 1734" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1422" cy="1056" r="9"/>
+    <text class="ar-t" x="1422" y="1059.8" font-size="10.5" text-anchor="middle">19</text>
+  </g>
+  <g class="ar-edge" id="a16-e-20" data-edge="20" data-from="app" data-to="indicadores" tabindex="0">
+    <title>20. The page that polls → «Indicadores» (everything that is read): the same and four of the site&#x27;s documents. feed.json every 10 minutes, boletin.json, dashboard.json and the Memoria summary. If one does not arrive, its rows say «Sin dato» (no data).</title>
+    <path class="ar-e ar-e-data" d="M1376 420 L1422 420 Q1428 420 1428 426 L1428 1974 Q1428 1980 1422 1980 L1376 1980" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1428" cy="1200" r="9"/>
+    <text class="ar-t" x="1428" y="1203.8" font-size="10.5" text-anchor="middle">20</text>
+  </g>
+  <g class="ar-edge" id="a16-e-21" data-edge="21" data-from="app" data-to="papel" tabindex="0">
+    <title>21. The page that polls → Printing: «Imprimir» button.</title>
+    <path class="ar-e ar-e-data" d="M1376 456 L1392 456 Q1398 456 1398 462 L1398 645 Q1398 648 1395 648 L1395 648 Q1392 648 1392 651 L1392 918 Q1392 924 1398 924 L1398 924 Q1404 924 1404 930 L1404 2202 Q1404 2208 1398 2208 L1376 2208" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1404" cy="1566" r="9"/>
+    <text class="ar-t" x="1404" y="1569.8" font-size="10.5" text-anchor="middle">21</text>
+  </g>
+  <g class="ar-edge" id="a16-e-22" data-edge="22" data-from="app" data-to="publico" tabindex="0">
+    <title>22. The page that polls → «Datos públicos» (public data): without waiting for the session.</title>
+    <path class="ar-e ar-e-control" d="M1112 420 L1086 420 Q1080 420 1080 426 L1080 2370 Q1080 2376 1086 2376 L1112 2376" stroke-dasharray="2 3" marker-end="url(#a16-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="1080" cy="1398" r="9"/>
+    <text class="ar-t" x="1080" y="1401.8" font-size="10.5" text-anchor="middle">22</text>
+  </g>
+  <g class="ar-edge" id="a16-e-23" data-edge="23" data-from="abierto" data-to="publico" tabindex="0">
+    <title>23. GET tormentas and GET salud → «Datos públicos» (public data): storms, no account. The page asks for it when a new calculation is due. The dengue lists do not come from the API: they are files of the site.</title>
+    <path class="ar-e ar-e-data" d="M1026.7 1566 L1080 1566 Q1086 1566 1086 1572 L1086 2490 Q1086 2496 1092 2496 L1112 2496" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1086" cy="2031" r="9"/>
+    <text class="ar-t" x="1086" y="2034.8" font-size="10.5" text-anchor="middle">23</text>
+  </g>
+  <g class="ar-edge" id="a16-e-24" data-edge="24" data-from="cualquiera" data-to="publico" tabindex="0">
+    <title>24. Anyone → «Datos públicos» (public data): reads the two public pages.</title>
+    <path class="ar-e ar-e-human" d="M328 1356 L738 1356 Q744 1356 744 1362 L744 2430 Q744 2436 750 2436 L1112 2436" stroke-dasharray="8 3 2 3" marker-end="url(#a16-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="744" cy="1896" r="9"/>
+    <text class="ar-t" x="744" y="1899.8" font-size="10.5" text-anchor="middle">24</text>
+  </g>
+  
+  <!-- cajas -->
+  <g class="ar-node-g" id="a16-n-areas" data-node="areas">
+    <title>Areas that load data. Roles canales, mantenimiento, personas, seguridad, gestion_riesgo and seguimiento. Each one writes only its own: whether sites opened, damage, health totals by department, shifts and surroundings, catalogue and inspections, measures and external facts. Technology: tablero-permisos.js.</title>
+    <rect class="ar-node ar-g-people" x="64" y="223" width="264" height="190.3" rx="8"/>
+    <rect class="ar-f-people" x="64" y="231" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-people" x="76" y="233" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-people" transform="translate(79 236)"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></g>
+    <text class="ar-t" x="114" y="252.5" font-size="12.5">Areas that load data</text>
+    <text class="ar-s" x="76" y="284.4" font-size="11">Roles canales, mantenimiento, personas,</text>
+    <text class="ar-s" x="76" y="299.6" font-size="11">seguridad, gestion_riesgo and</text>
+    <text class="ar-s" x="76" y="314.8" font-size="11">seguimiento. Each one writes only its own:</text>
+    <text class="ar-s" x="76" y="330" font-size="11">whether sites opened, damage, health</text>
+    <text class="ar-s" x="76" y="345.2" font-size="11">totals by department, shifts and</text>
+    <text class="ar-s" x="76" y="360.3" font-size="11">surroundings, catalogue and inspections,</text>
+    <text class="ar-s" x="76" y="375.5" font-size="11">measures and external facts.</text>
+    <rect class="ar-chip" x="76" y="385.3" width="108" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="82" y="397.3" font-size="10">tablero-permisos.js</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-admin" data-node="admin">
+    <title>Administrator (admin role). Changes the configuration and may correct the site catalogue and the measures. On its own that role sees neither the screens nor staff health. Accounts come from python -m tools.tablero_cuentas: the secret holds only hashes. Technology: tools.tablero_cuentas.</title>
+    <rect class="ar-node ar-g-people" x="64" y="443.3" width="264" height="175.1" rx="8"/>
+    <rect class="ar-f-people" x="64" y="451.3" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-people" x="76" y="453.3" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-people" transform="translate(79 456.3)"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M14 9l2 2"/></g>
+    <text class="ar-t" x="114" y="472.8" font-size="12.5">Administrator (admin role)</text>
+    <text class="ar-s" x="76" y="504.7" font-size="11">Changes the configuration and may correct</text>
+    <text class="ar-s" x="76" y="519.9" font-size="11">the site catalogue and the measures. On</text>
+    <text class="ar-s" x="76" y="535" font-size="11">its own that role sees neither the screens</text>
+    <text class="ar-s" x="76" y="550.2" font-size="11">nor staff health. Accounts come from</text>
+    <text class="ar-s" x="76" y="565.4" font-size="11">python -m tools.tablero_cuentas: the</text>
+    <text class="ar-s" x="76" y="580.6" font-size="11">secret holds only hashes.</text>
+    <rect class="ar-chip" x="76" y="590.3" width="119.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="82" y="602.3" font-size="10">tools.tablero_cuentas</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-lectores" data-node="lectores">
+    <title>Who watches the screens. Roles lectura and seguimiento: the only ones that may read all nine record types, and the full Tablero carries them all. Other accounts are told by the page that they cannot see it and are sent to the console.</title>
+    <rect class="ar-node ar-g-people" x="64" y="648.3" width="264" height="135.9" rx="8"/>
+    <rect class="ar-f-people" x="64" y="656.3" width="4" height="119.9" rx="2"/>
+    <rect class="ar-tile ar-f-people" x="76" y="658.3" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-people" transform="translate(79 661.3)"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g>
+    <text class="ar-t" x="114" y="677.8" font-size="12.5">Who watches the screens</text>
+    <text class="ar-s" x="76" y="709.8" font-size="11">Roles lectura and seguimiento: the only</text>
+    <text class="ar-s" x="76" y="724.9" font-size="11">ones that may read all nine record types,</text>
+    <text class="ar-s" x="76" y="740.1" font-size="11">and the full Tablero carries them all. Other</text>
+    <text class="ar-s" x="76" y="755.3" font-size="11">accounts are told by the page that they</text>
+    <text class="ar-s" x="76" y="770.5" font-size="11">cannot see it and are sent to the console.</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-robots" data-node="robots">
+    <title>Robots for the external half. GitHub Actions builds two documents: the external one, with what the institutions say today, and the outlook, with what the rain, river and landslide models forecast. Its token only adds a newer document: it reads nothing. Technology: tablero.yml, tablero-prospectiva.yml.</title>
+    <rect class="ar-node ar-g-operations" x="64" y="814.2" width="264" height="175.1" rx="8"/>
+    <rect class="ar-f-operations" x="64" y="822.2" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="76" y="824.2" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(79 827.2)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
+    <text class="ar-t" x="114" y="838.7" font-size="12.5">Robots for the</text>
+    <text class="ar-t" x="114" y="855" font-size="12.5">external half</text>
+    <text class="ar-s" x="76" y="875.7" font-size="11">GitHub Actions builds two documents: the</text>
+    <text class="ar-s" x="76" y="890.8" font-size="11">external one, with what the institutions say</text>
+    <text class="ar-s" x="76" y="906" font-size="11">today, and the outlook, with what the rain,</text>
+    <text class="ar-s" x="76" y="921.2" font-size="11">river and landslide models forecast. Its</text>
+    <text class="ar-s" x="76" y="936.4" font-size="11">token only adds a newer document: it</text>
+    <text class="ar-s" x="76" y="951.6" font-size="11">reads nothing.</text>
+    <rect class="ar-chip" x="76" y="961.3" width="69.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="82" y="973.3" font-size="10">tablero.yml</text>
+    <rect class="ar-chip" x="150.2" y="961.3" width="131.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="156.2" y="973.3" font-size="10">tablero-prospectiva.yml</text>
+    <a class="ar-annex" href="a15-en.svg" data-annex="a15"><title>Annex A15: Tablero: external data, what is coming and dengue</title><rect class="ar-tag" x="285.3" y="821.2" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="302.6" y="833.7" font-size="10.5" text-anchor="middle">A15</text></a>
+  </g>
+  <g class="ar-node-g" id="a16-n-cualquiera" data-node="cualquiera">
+    <title>Anyone. Without an account opens «Ver los datos públicos» (see the public data), below the login, and reads the storm and dengue pages. Sees nothing of what the areas load.</title>
+    <rect class="ar-node ar-g-people" x="64" y="1289.3" width="264" height="135.9" rx="8"/>
+    <rect class="ar-f-people" x="64" y="1297.3" width="4" height="119.9" rx="2"/>
+    <rect class="ar-tile ar-f-people" x="76" y="1299.3" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-people" transform="translate(79 1302.3)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
+    <text class="ar-t" x="114" y="1318.8" font-size="12.5">Anyone</text>
+    <text class="ar-s" x="76" y="1350.8" font-size="11">Without an account opens «Ver los datos</text>
+    <text class="ar-s" x="76" y="1365.9" font-size="11">públicos» (see the public data), below the</text>
+    <text class="ar-s" x="76" y="1381.1" font-size="11">login, and reads the storm and dengue</text>
+    <text class="ar-s" x="76" y="1396.3" font-size="11">pages. Sees nothing of what the areas</text>
+    <text class="ar-s" x="76" y="1411.5" font-size="11">load.</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-carga" data-node="carga">
+    <title>Loading by area. One tab per type the account may write. «Llenar las N que faltan» and «Llenar las N que vencieron» store the same value for several sites; «Sin cambios desde la última carga» shows every value before renewing its time. An odd value is pointed out before saving. The site catalogue is pasted from Excel, up to 500 rows, all or nothing. A health total of 1 to 4 leaves as «menos de 5» (fewer than 5). Technology: tablero-campos.js, tablero-lista.js, tablero-pegar.js.</title>
+    <rect class="ar-node ar-g-site" x="413.3" y="223" width="264" height="257.8" rx="8"/>
+    <rect class="ar-f-site" x="413.3" y="231" width="4" height="241.8" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="425.3" y="233" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(428.3 236)"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></g>
+    <text class="ar-t" x="463.3" y="252.5" font-size="12.5">Loading by area</text>
+    <text class="ar-s" x="425.3" y="284.4" font-size="11">One tab per type the account may write.</text>
+    <text class="ar-s" x="425.3" y="299.6" font-size="11">«Llenar las N que faltan» and «Llenar las N</text>
+    <text class="ar-s" x="425.3" y="314.8" font-size="11">que vencieron» store the same value for</text>
+    <text class="ar-s" x="425.3" y="330" font-size="11">several sites; «Sin cambios desde la última</text>
+    <text class="ar-s" x="425.3" y="345.2" font-size="11">carga» shows every value before renewing</text>
+    <text class="ar-s" x="425.3" y="360.3" font-size="11">its time. An odd value is pointed out before</text>
+    <text class="ar-s" x="425.3" y="375.5" font-size="11">saving. The site catalogue is pasted from</text>
+    <text class="ar-s" x="425.3" y="390.7" font-size="11">Excel, up to 500 rows, all or nothing. A</text>
+    <text class="ar-s" x="425.3" y="405.9" font-size="11">health total of 1 to 4 leaves as «menos de</text>
+    <text class="ar-s" x="425.3" y="421.1" font-size="11">5» (fewer than 5).</text>
+    <rect class="ar-chip" x="425.3" y="430.8" width="101.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="431.3" y="442.8" font-size="10">tablero-campos.js</text>
+    <rect class="ar-chip" x="531.7" y="430.8" width="83.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="537.7" y="442.8" font-size="10">tablero-lista.js</text>
+    <rect class="ar-chip" x="425.3" y="452.8" width="91.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="431.3" y="464.8" font-size="10">tablero-pegar.js</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-config" data-node="config">
+    <title>Configuration. How many hours each kind of value stays valid, the order of the hazards and the rule thresholds. At the start: surroundings 6 h; continuity and team, 12; infrastructure and health, 24; inspection, 720. Every change leaves the old and the new value in the audit log. Technology: tablero-config.js.</title>
+    <rect class="ar-node ar-g-site" x="413.3" y="510.8" width="264" height="190.3" rx="8"/>
+    <rect class="ar-f-site" x="413.3" y="518.8" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="425.3" y="520.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(428.3 523.8)"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+    <text class="ar-t" x="463.3" y="540.3" font-size="12.5">Configuration</text>
+    <text class="ar-s" x="425.3" y="572.2" font-size="11">How many hours each kind of value stays</text>
+    <text class="ar-s" x="425.3" y="587.4" font-size="11">valid, the order of the hazards and the rule</text>
+    <text class="ar-s" x="425.3" y="602.6" font-size="11">thresholds. At the start: surroundings 6 h;</text>
+    <text class="ar-s" x="425.3" y="617.8" font-size="11">continuity and team, 12; infrastructure and</text>
+    <text class="ar-s" x="425.3" y="632.9" font-size="11">health, 24; inspection, 720. Every change</text>
+    <text class="ar-s" x="425.3" y="648.1" font-size="11">leaves the old and the new value in the</text>
+    <text class="ar-s" x="425.3" y="663.3" font-size="11">audit log.</text>
+    <rect class="ar-chip" x="425.3" y="673.1" width="93" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="431.3" y="685.1" font-size="10">tablero-config.js</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-modo" data-node="modo">
+    <title>Sample or real mode. Cloudflare&#x27;s TABLERO_MODO variable. In demo, areas can only load sites whose code starts with DEMO-, and the console warns. It only governs internal data: the robots always send outside data as real, and real mode rejects a sample document. The screens name the invented part, which never counts among the real warnings. Technology: TABLERO_MODO.</title>
+    <rect class="ar-node ar-g-operations" x="413.3" y="731.1" width="264" height="205.4" rx="8"/>
+    <rect class="ar-f-operations" x="413.3" y="739.1" width="4" height="189.4" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="425.3" y="741.1" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(428.3 744.1)"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g>
+    <text class="ar-t" x="463.3" y="760.6" font-size="12.5">Sample or real mode</text>
+    <text class="ar-s" x="425.3" y="792.5" font-size="11">Cloudflare&#x27;s TABLERO_MODO variable. In</text>
+    <text class="ar-s" x="425.3" y="807.7" font-size="11">demo, areas can only load sites whose</text>
+    <text class="ar-s" x="425.3" y="822.8" font-size="11">code starts with DEMO-, and the console</text>
+    <text class="ar-s" x="425.3" y="838" font-size="11">warns. It only governs internal data: the</text>
+    <text class="ar-s" x="425.3" y="853.2" font-size="11">robots always send outside data as real,</text>
+    <text class="ar-s" x="425.3" y="868.4" font-size="11">and real mode rejects a sample document.</text>
+    <text class="ar-s" x="425.3" y="883.6" font-size="11">The screens name the invented part, which</text>
+    <text class="ar-s" x="425.3" y="898.7" font-size="11">never counts among the real warnings.</text>
+    <rect class="ar-chip" x="425.3" y="908.5" width="95.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="431.3" y="920.5" font-size="10">TABLERO_MODO</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-login" data-node="login">
+    <title>Login and session. POST login checks the hash and hands out a 12-hour __Host- cookie; the database keeps only the hash of the token. After 8 failures per user or 30 per connection in 15 minutes it answers 429. The audit log records logins, attempts, changes and downloads; the IP is deleted after 30 days. «Salir» (log out) deletes the session; the console and the screens say it closed only if the server confirms it. Technology: sesion.js, salida.js.</title>
+    <rect class="ar-node ar-g-operations" x="762.7" y="223" width="264" height="235.8" rx="8"/>
+    <rect class="ar-f-operations" x="762.7" y="231" width="4" height="219.8" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="774.7" y="233" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(777.7 236)"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></g>
+    <text class="ar-t" x="812.7" y="252.5" font-size="12.5">Login and session</text>
+    <text class="ar-s" x="774.7" y="284.4" font-size="11">POST login checks the hash and hands out</text>
+    <text class="ar-s" x="774.7" y="299.6" font-size="11">a 12-hour __Host- cookie; the database</text>
+    <text class="ar-s" x="774.7" y="314.8" font-size="11">keeps only the hash of the token. After 8</text>
+    <text class="ar-s" x="774.7" y="330" font-size="11">failures per user or 30 per connection in 15</text>
+    <text class="ar-s" x="774.7" y="345.2" font-size="11">minutes it answers 429. The audit log</text>
+    <text class="ar-s" x="774.7" y="360.3" font-size="11">records logins, attempts, changes and</text>
+    <text class="ar-s" x="774.7" y="375.5" font-size="11">downloads; the IP is deleted after 30 days.</text>
+    <text class="ar-s" x="774.7" y="390.7" font-size="11">«Salir» (log out) deletes the session; the</text>
+    <text class="ar-s" x="774.7" y="405.9" font-size="11">console and the screens say it closed only</text>
+    <text class="ar-s" x="774.7" y="421.1" font-size="11">if the server confirms it.</text>
+    <rect class="ar-chip" x="774.7" y="430.8" width="55" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="780.7" y="442.8" font-size="10">sesion.js</text>
+    <rect class="ar-chip" x="834.6" y="430.8" width="52.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="840.6" y="442.8" font-size="10">salida.js</text>
+    <a class="ar-annex" href="a7-en.svg" data-annex="a7"><title>Annex A7: Review consoles on Cloudflare</title><rect class="ar-tag" x="991.2" y="230" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1004.9" y="242.5" font-size="10.5" text-anchor="middle">A7</text></a>
+  </g>
+  <g class="ar-node-g" id="a16-n-guardar" data-node="guardar">
+    <title>Revisions and conflicts. Saving adds a revision with author and time; nothing is overwritten. The request says which revision it was written on (expectedRev): if someone else saved first, it answers 409 with the current value and stores nothing. It validates everything again with the console&#x27;s own field table. Technology: registros, registros/lote.</title>
+    <rect class="ar-node ar-g-site" x="762.7" y="488.8" width="264" height="190.3" rx="8"/>
+    <rect class="ar-f-site" x="762.7" y="496.8" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="774.7" y="498.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(777.7 501.8)"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 4v4.5H8M12 8v4.5l3 2"/></g>
+    <text class="ar-t" x="812.7" y="518.3" font-size="12.5">Revisions and conflicts</text>
+    <text class="ar-s" x="774.7" y="550.2" font-size="11">Saving adds a revision with author and</text>
+    <text class="ar-s" x="774.7" y="565.4" font-size="11">time; nothing is overwritten. The request</text>
+    <text class="ar-s" x="774.7" y="580.6" font-size="11">says which revision it was written on</text>
+    <text class="ar-s" x="774.7" y="595.8" font-size="11">(expectedRev): if someone else saved first,</text>
+    <text class="ar-s" x="774.7" y="610.9" font-size="11">it answers 409 with the current value and</text>
+    <text class="ar-s" x="774.7" y="626.1" font-size="11">stores nothing. It validates everything</text>
+    <text class="ar-s" x="774.7" y="641.3" font-size="11">again with the console&#x27;s own field table.</text>
+    <rect class="ar-chip" x="774.7" y="651.1" width="56" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="780.7" y="663.1" font-size="10">registros</text>
+    <rect class="ar-chip" x="835.6" y="651.1" width="78.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="841.6" y="663.1" font-size="10">registros/lote</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-d1" data-node="d1">
+    <title>Its own D1 database (TABLERO_DB). registros is append-only: two triggers reject changes and deletes. registros_salud is deleted after 90 days. vigentes holds the latest revision of each record and publicaciones, the robots&#x27; documents. Also: configuracion, sesiones, intentos and auditoria. Technology: Cloudflare D1, SQLite.</title>
+    <rect class="ar-node ar-g-stores" x="762.7" y="709.1" width="264" height="190.3" rx="8"/>
+    <rect class="ar-f-stores" x="762.7" y="717.1" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-stores" x="774.7" y="719.1" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-stores" transform="translate(777.7 722.1)"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></g>
+    <text class="ar-t" x="812.7" y="733.6" font-size="12.5">Its own D1 database</text>
+    <text class="ar-t" x="812.7" y="749.8" font-size="12.5">(TABLERO_DB)</text>
+    <text class="ar-s" x="774.7" y="770.5" font-size="11">registros is append-only: two triggers</text>
+    <text class="ar-s" x="774.7" y="785.7" font-size="11">reject changes and deletes. registros_salud</text>
+    <text class="ar-s" x="774.7" y="800.8" font-size="11">is deleted after 90 days. vigentes holds the</text>
+    <text class="ar-s" x="774.7" y="816" font-size="11">latest revision of each record and</text>
+    <text class="ar-s" x="774.7" y="831.2" font-size="11">publicaciones, the robots&#x27; documents.</text>
+    <text class="ar-s" x="774.7" y="846.4" font-size="11">Also: configuracion, sesiones, intentos and</text>
+    <text class="ar-s" x="774.7" y="861.6" font-size="11">auditoria.</text>
+    <rect class="ar-chip" x="774.7" y="871.3" width="80.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="780.7" y="883.3" font-size="10">Cloudflare D1</text>
+    <rect class="ar-chip" x="860.2" y="871.3" width="44.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="866.2" y="883.3" font-size="10">SQLite</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-estado" data-node="estado">
+    <title>GET estado and GET ayer. estado joins the external document, the internal one and the outlook; the internal one says what expired and what was never reported. ayer is the internal one from 24 hours ago. Both carry an ETag: if nothing changed, the answer is 304, with no body. Technology: ETag, tablero-interno/1.</title>
+    <rect class="ar-node ar-g-site" x="762.7" y="929.3" width="264" height="175.1" rx="8"/>
+    <rect class="ar-f-site" x="762.7" y="937.3" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="774.7" y="939.3" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(777.7 942.3)"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></g>
+    <text class="ar-t" x="812.7" y="958.8" font-size="12.5">GET estado and GET ayer</text>
+    <text class="ar-s" x="774.7" y="990.7" font-size="11">estado joins the external document, the</text>
+    <text class="ar-s" x="774.7" y="1005.9" font-size="11">internal one and the outlook; the internal</text>
+    <text class="ar-s" x="774.7" y="1021.1" font-size="11">one says what expired and what was never</text>
+    <text class="ar-s" x="774.7" y="1036.3" font-size="11">reported. ayer is the internal one from 24</text>
+    <text class="ar-s" x="774.7" y="1051.5" font-size="11">hours ago. Both carry an ETag: if nothing</text>
+    <text class="ar-s" x="774.7" y="1066.6" font-size="11">changed, the answer is 304, with no body.</text>
+    <rect class="ar-chip" x="774.7" y="1076.4" width="36.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="780.7" y="1088.4" font-size="10">ETag</text>
+    <rect class="ar-chip" x="816.6" y="1076.4" width="96.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="822.6" y="1088.4" font-size="10">tablero-interno/1</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-ingesta" data-node="ingesta">
+    <title>Robot ingestion. POST ingesta/externo and POST ingesta/prospectiva require the TABLERO_INGESTA_TOKEN token and the sha256 of the body, 1 MB at most. It stores only a document newer than the last one and with the minimum shape. After 2 days one per day remains, up to 60 days: the first from 07:00 on or, if there was none, the last of the early morning. POST ingesta/tormentas requires another token, TABLERO_TORMENTAS_TOKEN, and stores only the last calculation. Technology: Bearer, sha256.</title>
+    <rect class="ar-node ar-g-operations" x="762.7" y="1134.4" width="264" height="266.2" rx="8"/>
+    <rect class="ar-f-operations" x="762.7" y="1142.4" width="4" height="250.2" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="774.7" y="1144.4" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(777.7 1147.4)"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></g>
+    <text class="ar-t" x="812.7" y="1163.9" font-size="12.5">Robot ingestion</text>
+    <text class="ar-s" x="774.7" y="1195.8" font-size="11">POST ingesta/externo and POST</text>
+    <text class="ar-s" x="774.7" y="1211" font-size="11">ingesta/prospectiva require the</text>
+    <text class="ar-s" x="774.7" y="1226.2" font-size="11">TABLERO_INGESTA_TOKEN token and the</text>
+    <text class="ar-s" x="774.7" y="1241.4" font-size="11">sha256 of the body, 1 MB at most. It stores</text>
+    <text class="ar-s" x="774.7" y="1256.6" font-size="11">only a document newer than the last one</text>
+    <text class="ar-s" x="774.7" y="1271.7" font-size="11">and with the minimum shape. After 2 days</text>
+    <text class="ar-s" x="774.7" y="1286.9" font-size="11">one per day remains, up to 60 days: the</text>
+    <text class="ar-s" x="774.7" y="1302.1" font-size="11">first from 07:00 on or, if there was none,</text>
+    <text class="ar-s" x="774.7" y="1317.3" font-size="11">the last of the early morning. POST</text>
+    <text class="ar-s" x="774.7" y="1332.5" font-size="11">ingesta/tormentas requires another token,</text>
+    <text class="ar-s" x="774.7" y="1347.6" font-size="11">TABLERO_TORMENTAS_TOKEN, and stores</text>
+    <text class="ar-s" x="774.7" y="1362.8" font-size="11">only the last calculation.</text>
+    <rect class="ar-chip" x="774.7" y="1372.6" width="45.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="780.7" y="1384.6" font-size="10">Bearer</text>
+    <rect class="ar-chip" x="825.2" y="1372.6" width="48.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="831.2" y="1384.6" font-size="10">sha256</text>
+    <a class="ar-annex" href="a15-en.svg" data-annex="a15"><title>Annex A15: Tablero: external data, what is coming and dengue</title><rect class="ar-tag" x="983.9" y="1141.4" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1001.3" y="1153.9" font-size="10.5" text-anchor="middle">A15</text></a>
+  </g>
+  <g class="ar-node-g" id="a16-n-abierto" data-node="abierto">
+    <title>GET tormentas and GET salud. The two routes that answer without an account. tormentas gives the last calculation, or nothing if none arrived, and is kept for 60 seconds in Cloudflare&#x27;s cache. salud only says whether the Tablero is configured and how many hours ago each document arrived. Technology: tablero-tormentas.js, ETag.</title>
+    <rect class="ar-node ar-g-site" x="762.7" y="1430.6" width="264" height="190.3" rx="8"/>
+    <rect class="ar-f-site" x="762.7" y="1438.6" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="774.7" y="1440.6" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(777.7 1443.6)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
+    <text class="ar-t" x="812.7" y="1455.1" font-size="12.5">GET tormentas and GET</text>
+    <text class="ar-t" x="812.7" y="1471.3" font-size="12.5">salud</text>
+    <text class="ar-s" x="774.7" y="1492" font-size="11">The two routes that answer without an</text>
+    <text class="ar-s" x="774.7" y="1507.2" font-size="11">account. tormentas gives the last</text>
+    <text class="ar-s" x="774.7" y="1522.4" font-size="11">calculation, or nothing if none arrived, and</text>
+    <text class="ar-s" x="774.7" y="1537.5" font-size="11">is kept for 60 seconds in Cloudflare&#x27;s</text>
+    <text class="ar-s" x="774.7" y="1552.7" font-size="11">cache. salud only says whether the Tablero</text>
+    <text class="ar-s" x="774.7" y="1567.9" font-size="11">is configured and how many hours ago</text>
+    <text class="ar-s" x="774.7" y="1583.1" font-size="11">each document arrived.</text>
+    <rect class="ar-chip" x="774.7" y="1592.8" width="114" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="780.7" y="1604.8" font-size="10">tablero-tormentas.js</text>
+    <rect class="ar-chip" x="893.6" y="1592.8" width="36.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="899.6" y="1604.8" font-size="10">ETag</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-app" data-node="app">
+    <title>The page that polls. It requests estado every minute, while someone is looking at the tab, and ayer every 30 minutes. The data lives only in the page&#x27;s memory: the last valid value stays with its time and the internal part is hidden when the session expires, even offline. A request without an answer is cut after 20 seconds. The header names the highest official warning, if no row says it. «Modo sala» (room mode), for a TV, alternates «Cómo amaneció» and «Lo que viene» every 30 seconds. Technology: consulta.js, ayer.js, sala.js.</title>
+    <rect class="ar-node ar-g-site" x="1112" y="223" width="264" height="266.2" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="231" width="4" height="250.2" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1124" y="233" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1127 236)"><path d="M20 11a8 8 0 0 0-14.3-4.5L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.5l1.7-2M20 20v-4.5h-4.5"/></g>
+    <text class="ar-t" x="1162" y="252.5" font-size="12.5">The page that polls</text>
+    <text class="ar-s" x="1124" y="284.4" font-size="11">It requests estado every minute, while</text>
+    <text class="ar-s" x="1124" y="299.6" font-size="11">someone is looking at the tab, and ayer</text>
+    <text class="ar-s" x="1124" y="314.8" font-size="11">every 30 minutes. The data lives only in</text>
+    <text class="ar-s" x="1124" y="330" font-size="11">the page&#x27;s memory: the last valid value</text>
+    <text class="ar-s" x="1124" y="345.2" font-size="11">stays with its time and the internal part is</text>
+    <text class="ar-s" x="1124" y="360.3" font-size="11">hidden when the session expires, even</text>
+    <text class="ar-s" x="1124" y="375.5" font-size="11">offline. A request without an answer is cut</text>
+    <text class="ar-s" x="1124" y="390.7" font-size="11">after 20 seconds. The header names the</text>
+    <text class="ar-s" x="1124" y="405.9" font-size="11">highest official warning, if no row says it.</text>
+    <text class="ar-s" x="1124" y="421.1" font-size="11">«Modo sala» (room mode), for a TV,</text>
+    <text class="ar-s" x="1124" y="436.2" font-size="11">alternates «Cómo amaneció» and «Lo que</text>
+    <text class="ar-s" x="1124" y="451.4" font-size="11">viene» every 30 seconds.</text>
+    <rect class="ar-chip" x="1124" y="461.2" width="65.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="473.2" font-size="10">consulta.js</text>
+    <rect class="ar-chip" x="1194.5" y="461.2" width="45.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1200.5" y="473.2" font-size="10">ayer.js</text>
+    <rect class="ar-chip" x="1245" y="461.2" width="43.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1251" y="473.2" font-size="10">sala.js</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-vista" data-node="vista">
+    <title>Each person&#x27;s view. «Personalizar» folds, orders and removes sections and topics, only in that browser: it stores identifiers, never figures or places. They also choose up to four indicators per topic, with ready formulas, and one of six designs. Red, orange, a hazard with no data, deaths and ENFEN cannot be removed. What goes up a level comes back by itself, and the foot says what is out. The headline, the paper and the room mode do not follow it. Technology: preferencias.js, disposicion.js, localStorage.</title>
+    <rect class="ar-node ar-g-site" x="1112" y="519.2" width="264" height="273" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="527.2" width="4" height="257" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1124" y="529.2" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1127 532.2)"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/></g>
+    <text class="ar-t" x="1162" y="548.7" font-size="12.5">Each person&#x27;s view</text>
+    <text class="ar-s" x="1124" y="580.6" font-size="11">«Personalizar» folds, orders and removes</text>
+    <text class="ar-s" x="1124" y="595.8" font-size="11">sections and topics, only in that browser: it</text>
+    <text class="ar-s" x="1124" y="610.9" font-size="11">stores identifiers, never figures or places.</text>
+    <text class="ar-s" x="1124" y="626.1" font-size="11">They also choose up to four indicators per</text>
+    <text class="ar-s" x="1124" y="641.3" font-size="11">topic, with ready formulas, and one of six</text>
+    <text class="ar-s" x="1124" y="656.5" font-size="11">designs. Red, orange, a hazard with no</text>
+    <text class="ar-s" x="1124" y="671.7" font-size="11">data, deaths and ENFEN cannot be</text>
+    <text class="ar-s" x="1124" y="686.8" font-size="11">removed. What goes up a level comes</text>
+    <text class="ar-s" x="1124" y="702" font-size="11">back by itself, and the foot says what is</text>
+    <text class="ar-s" x="1124" y="717.2" font-size="11">out. The headline, the paper and the room</text>
+    <text class="ar-s" x="1124" y="732.4" font-size="11">mode do not follow it.</text>
+    <rect class="ar-chip" x="1124" y="742.1" width="85.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="754.1" font-size="10">preferencias.js</text>
+    <rect class="ar-chip" x="1214.7" y="742.1" width="78.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1220.7" y="754.1" font-size="10">disposicion.js</text>
+    <rect class="ar-chip" x="1124" y="764.1" width="74.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="776.1" font-size="10">localStorage</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-cinta" data-node="cinta">
+    <title>The strip of red warnings and events. It runs above the screens, with only what is red and current. Each red says who set it: an official source, a model, a manual entry or the team&#x27;s own rule (cuts over 8 hours, closed roads, supply emergencies). A button stops it. If a source went silent, it says which red may be missing. Technology: cinta.js.</title>
+    <rect class="ar-node ar-g-site" x="1112" y="822.1" width="264" height="190.3" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="830.1" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1124" y="832.1" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1127 835.1)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+    <text class="ar-t" x="1162" y="846.6" font-size="12.5">The strip of red warnings</text>
+    <text class="ar-t" x="1162" y="862.9" font-size="12.5">and events</text>
+    <text class="ar-s" x="1124" y="883.6" font-size="11">It runs above the screens, with only what is</text>
+    <text class="ar-s" x="1124" y="898.7" font-size="11">red and current. Each red says who set it:</text>
+    <text class="ar-s" x="1124" y="913.9" font-size="11">an official source, a model, a manual entry</text>
+    <text class="ar-s" x="1124" y="929.1" font-size="11">or the team&#x27;s own rule (cuts over 8 hours,</text>
+    <text class="ar-s" x="1124" y="944.3" font-size="11">closed roads, supply emergencies). A</text>
+    <text class="ar-s" x="1124" y="959.5" font-size="11">button stops it. If a source went silent, it</text>
+    <text class="ar-s" x="1124" y="974.6" font-size="11">says which red may be missing.</text>
+    <rect class="ar-chip" x="1124" y="984.4" width="47.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="996.4" font-size="10">cinta.js</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-amanecio" data-node="amanecio">
+    <title>«Cómo amaneció» (this morning). External front: five topics (diseases, pluvial flooding, landslides, essential services and the health system), each with its big numbers, whether it went up or down and a traffic light per number (solid: set by an institution; outline: a cut proposed by the team). A layered map shows where they coincide. Internal front: the organisation&#x27;s own data, with yesterday&#x27;s next to it. At the foot, «Por verificar»: eight rules compare both sides. What is missing never reads as calm. Technology: modelo1.js, reciente.js, contraste.js, reglas.js.</title>
+    <rect class="ar-node ar-g-site" x="1112" y="1042.4" width="264" height="288.2" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="1050.4" width="4" height="272.2" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1124" y="1052.4" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1127 1055.4)"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></g>
+    <text class="ar-t" x="1162" y="1066.9" font-size="12.5">«Cómo amaneció» (this</text>
+    <text class="ar-t" x="1162" y="1083.2" font-size="12.5">morning)</text>
+    <text class="ar-s" x="1124" y="1103.8" font-size="11">External front: five topics (diseases, pluvial</text>
+    <text class="ar-s" x="1124" y="1119" font-size="11">flooding, landslides, essential services and</text>
+    <text class="ar-s" x="1124" y="1134.2" font-size="11">the health system), each with its big</text>
+    <text class="ar-s" x="1124" y="1149.4" font-size="11">numbers, whether it went up or down and</text>
+    <text class="ar-s" x="1124" y="1164.6" font-size="11">a traffic light per number (solid: set by an</text>
+    <text class="ar-s" x="1124" y="1179.7" font-size="11">institution; outline: a cut proposed by the</text>
+    <text class="ar-s" x="1124" y="1194.9" font-size="11">team). A layered map shows where they</text>
+    <text class="ar-s" x="1124" y="1210.1" font-size="11">coincide. Internal front: the organisation&#x27;s</text>
+    <text class="ar-s" x="1124" y="1225.3" font-size="11">own data, with yesterday&#x27;s next to it. At</text>
+    <text class="ar-s" x="1124" y="1240.5" font-size="11">the foot, «Por verificar»: eight rules</text>
+    <text class="ar-s" x="1124" y="1255.6" font-size="11">compare both sides. What is missing never</text>
+    <text class="ar-s" x="1124" y="1270.8" font-size="11">reads as calm.</text>
+    <rect class="ar-chip" x="1124" y="1280.6" width="66.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="1292.6" font-size="10">modelo1.js</text>
+    <rect class="ar-chip" x="1195.8" y="1280.6" width="64.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1201.8" y="1292.6" font-size="10">reciente.js</text>
+    <rect class="ar-chip" x="1265.1" y="1280.6" width="70.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1271.1" y="1292.6" font-size="10">contraste.js</text>
+    <rect class="ar-chip" x="1124" y="1302.6" width="53.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="1314.6" font-size="10">reglas.js</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-viene" data-node="viene">
+    <title>«Lo que viene» (what is coming). The same five topics looking ahead: each number says which model gives it, its horizon and whether it is late; a model is never shown as a warning and what did not arrive says «s/d» (no data). A map of heavy rain, river rises, landslides and dengue, with a day selector; tapping a department shows what is exposed and its cities. Also the measures, the signals and the aggravating factors. Technology: modelo2.js, pantalla2.js.</title>
+    <rect class="ar-node ar-g-site" x="1112" y="1360.6" width="264" height="235.8" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="1368.6" width="4" height="219.8" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1124" y="1370.6" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1127 1373.6)"><path d="M2 12c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 17c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M12 3v4"/></g>
+    <text class="ar-t" x="1162" y="1385.1" font-size="12.5">«Lo que viene» (what</text>
+    <text class="ar-t" x="1162" y="1401.3" font-size="12.5">is coming)</text>
+    <text class="ar-s" x="1124" y="1422" font-size="11">The same five topics looking ahead: each</text>
+    <text class="ar-s" x="1124" y="1437.2" font-size="11">number says which model gives it, its</text>
+    <text class="ar-s" x="1124" y="1452.4" font-size="11">horizon and whether it is late; a model is</text>
+    <text class="ar-s" x="1124" y="1467.5" font-size="11">never shown as a warning and what did</text>
+    <text class="ar-s" x="1124" y="1482.7" font-size="11">not arrive says «s/d» (no data). A map of</text>
+    <text class="ar-s" x="1124" y="1497.9" font-size="11">heavy rain, river rises, landslides and</text>
+    <text class="ar-s" x="1124" y="1513.1" font-size="11">dengue, with a day selector; tapping a</text>
+    <text class="ar-s" x="1124" y="1528.3" font-size="11">department shows what is exposed and its</text>
+    <text class="ar-s" x="1124" y="1543.4" font-size="11">cities. Also the measures, the signals and</text>
+    <text class="ar-s" x="1124" y="1558.6" font-size="11">the aggravating factors.</text>
+    <rect class="ar-chip" x="1124" y="1568.4" width="66.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="1580.4" font-size="10">modelo2.js</text>
+    <rect class="ar-chip" x="1195.8" y="1568.4" width="70.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1201.8" y="1580.4" font-size="10">pantalla2.js</text>
+    <a class="ar-annex" href="a15-en.svg" data-annex="a15"><title>Annex A15: Tablero: external data, what is coming and dengue</title><rect class="ar-tag" x="1333.3" y="1367.6" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1350.6" y="1380.1" font-size="10.5" text-anchor="middle">A15</text></a>
+  </g>
+  <g class="ar-node-g" id="a16-n-detalle" data-node="detalle">
+    <title>«Detalle» (detail). One sub-tab with its own address per topic: thirteen outside, six inside and three for deciding. The outside part goes place by place with its time, source and link; calm places are folded. «Agua» (water) and «Transporte» (roads) also have a map, with every cut and every road; what the robot cannot read stays as a link under «Para mirar». Technology: pantalla3.js, detalle.js, mirar.js.</title>
+    <rect class="ar-node ar-g-site" x="1112" y="1626.4" width="264" height="220.6" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="1634.4" width="4" height="204.6" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1124" y="1636.4" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1127 1639.4)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g>
+    <text class="ar-t" x="1162" y="1655.9" font-size="12.5">«Detalle» (detail)</text>
+    <text class="ar-s" x="1124" y="1687.8" font-size="11">One sub-tab with its own address per</text>
+    <text class="ar-s" x="1124" y="1703" font-size="11">topic: thirteen outside, six inside and three</text>
+    <text class="ar-s" x="1124" y="1718.2" font-size="11">for deciding. The outside part goes place</text>
+    <text class="ar-s" x="1124" y="1733.3" font-size="11">by place with its time, source and link;</text>
+    <text class="ar-s" x="1124" y="1748.5" font-size="11">calm places are folded. «Agua» (water)</text>
+    <text class="ar-s" x="1124" y="1763.7" font-size="11">and «Transporte» (roads) also have a map,</text>
+    <text class="ar-s" x="1124" y="1778.9" font-size="11">with every cut and every road; what the</text>
+    <text class="ar-s" x="1124" y="1794.1" font-size="11">robot cannot read stays as a link under</text>
+    <text class="ar-s" x="1124" y="1809.2" font-size="11">«Para mirar».</text>
+    <rect class="ar-chip" x="1124" y="1819" width="70.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="1831" font-size="10">pantalla3.js</text>
+    <rect class="ar-chip" x="1199.1" y="1819" width="57.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1205.1" y="1831" font-size="10">detalle.js</text>
+    <rect class="ar-chip" x="1261.5" y="1819" width="50" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1267.5" y="1831" font-size="10">mirar.js</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-indicadores" data-node="indicadores">
+    <title>«Indicadores» (everything that is read). Everything that is read, as an alert, risk, performance or metric; each row opens its window. It adds four public documents of the site: warnings, bulletin, series and Memoria. It computes no levels. Piura and Lima go on top, with the satellite and the radar on separate lines: the radar rows say what it marks 2 hours ahead in Piura. Technology: indicadores.js, lecturas.js.</title>
+    <rect class="ar-node ar-g-site" x="1112" y="1877" width="264" height="205.4" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="1885" width="4" height="189.4" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1124" y="1887" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1127 1890)"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></g>
+    <text class="ar-t" x="1162" y="1901.5" font-size="12.5">«Indicadores» (everything</text>
+    <text class="ar-t" x="1162" y="1917.7" font-size="12.5">that is read)</text>
+    <text class="ar-s" x="1124" y="1938.4" font-size="11">Everything that is read, as an alert, risk,</text>
+    <text class="ar-s" x="1124" y="1953.6" font-size="11">performance or metric; each row opens its</text>
+    <text class="ar-s" x="1124" y="1968.8" font-size="11">window. It adds four public documents of</text>
+    <text class="ar-s" x="1124" y="1984" font-size="11">the site: warnings, bulletin, series and</text>
+    <text class="ar-s" x="1124" y="1999.1" font-size="11">Memoria. It computes no levels. Piura and</text>
+    <text class="ar-s" x="1124" y="2014.3" font-size="11">Lima go on top, with the satellite and the</text>
+    <text class="ar-s" x="1124" y="2029.5" font-size="11">radar on separate lines: the radar rows say</text>
+    <text class="ar-s" x="1124" y="2044.7" font-size="11">what it marks 2 hours ahead in Piura.</text>
+    <rect class="ar-chip" x="1124" y="2054.4" width="81" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="2066.4" font-size="10">indicadores.js</text>
+    <rect class="ar-chip" x="1210" y="2054.4" width="63.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1216" y="2066.4" font-size="10">lecturas.js</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-papel" data-node="papel">
+    <title>Printing. Two landscape A4 sheets, «Cómo amaneció» and «Lo que viene»; from «Detalle» or «Indicadores», only that. Each sheet carries its headline, the day and time it was printed, the failure notices and which part is sample data, if any. Always in the light theme. Technology: tablero.css.</title>
+    <rect class="ar-node ar-g-site" x="1112" y="2112.4" width="264" height="190.3" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="2120.4" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1124" y="2122.4" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1127 2125.4)"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></g>
+    <text class="ar-t" x="1162" y="2141.9" font-size="12.5">Printing</text>
+    <text class="ar-s" x="1124" y="2173.8" font-size="11">Two landscape A4 sheets, «Cómo</text>
+    <text class="ar-s" x="1124" y="2189" font-size="11">amaneció» and «Lo que viene»; from</text>
+    <text class="ar-s" x="1124" y="2204.2" font-size="11">«Detalle» or «Indicadores», only that. Each</text>
+    <text class="ar-s" x="1124" y="2219.4" font-size="11">sheet carries its headline, the day and</text>
+    <text class="ar-s" x="1124" y="2234.6" font-size="11">time it was printed, the failure notices and</text>
+    <text class="ar-s" x="1124" y="2249.7" font-size="11">which part is sample data, if any. Always in</text>
+    <text class="ar-s" x="1124" y="2264.9" font-size="11">the light theme.</text>
+    <rect class="ar-chip" x="1124" y="2274.7" width="66.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="2286.7" font-size="10">tablero.css</text>
+  </g>
+  <g class="ar-node-g" id="a16-n-publico" data-node="publico">
+    <title>«Datos públicos» (public data). Two pages that open without an account; if one fails, it says so and the other carries on. Storms, experimental: chance of heavy rain in the next 6 hours; a person&#x27;s own places stay in the browser. Dengue: two lists of districts, with a map and how often they are right. They are not official warnings. Technology: publico.js, tormentas.js, dengue.js.</title>
+    <rect class="ar-node ar-g-site" x="1112" y="2332.7" width="264" height="205.4" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="2340.7" width="4" height="189.4" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1124" y="2342.7" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1127 2345.7)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
+    <text class="ar-t" x="1162" y="2357.2" font-size="12.5">«Datos públicos»</text>
+    <text class="ar-t" x="1162" y="2373.4" font-size="12.5">(public data)</text>
+    <text class="ar-s" x="1124" y="2394.1" font-size="11">Two pages that open without an account; if</text>
+    <text class="ar-s" x="1124" y="2409.3" font-size="11">one fails, it says so and the other carries</text>
+    <text class="ar-s" x="1124" y="2424.5" font-size="11">on. Storms, experimental: chance of heavy</text>
+    <text class="ar-s" x="1124" y="2439.6" font-size="11">rain in the next 6 hours; a person&#x27;s own</text>
+    <text class="ar-s" x="1124" y="2454.8" font-size="11">places stay in the browser. Dengue: two</text>
+    <text class="ar-s" x="1124" y="2470" font-size="11">lists of districts, with a map and how often</text>
+    <text class="ar-s" x="1124" y="2485.2" font-size="11">they are right. They are not official</text>
+    <text class="ar-s" x="1124" y="2500.4" font-size="11">warnings.</text>
+    <rect class="ar-chip" x="1124" y="2510.1" width="59.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="2522.1" font-size="10">publico.js</text>
+    <rect class="ar-chip" x="1188.4" y="2510.1" width="74.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1194.4" y="2522.1" font-size="10">tormentas.js</text>
+    <rect class="ar-chip" x="1268.2" y="2510.1" width="60.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1274.2" y="2522.1" font-size="10">dengue.js</text>
+    <a class="ar-annex" href="a17-en.svg" data-annex="a17"><title>Annex A17: Tablero: storms, heavy rain in the next 6 hours</title><rect class="ar-tag" x="1333.3" y="2339.7" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1350.6" y="2352.2" font-size="10.5" text-anchor="middle">A17</text></a>
+    <a class="ar-annex" href="a15-en.svg" data-annex="a15"><title>Annex A15: Tablero: external data, what is coming and dengue</title><rect class="ar-tag" x="1294.5" y="2339.7" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1311.9" y="2352.2" font-size="10.5" text-anchor="middle">A15</text></a>
+  </g>
+  <line class="ar-rule" x1="20" y1="2592.1" x2="1420" y2="2592.1"/>
+  <text class="ar-h" x="20" y="2622.1" font-size="15">Steps and connections: what travels along each line, when and why</text>
+  <circle class="ar-badge ar-e-human" cx="30" cy="2650.1" r="9"/>
+  <text class="ar-t" x="30" y="2653.9" font-size="10.5" text-anchor="middle">1</text>
+  <text class="ar-t" x="50" y="2654.1" font-size="11.5">load their area&#x27;s data</text>
+  <text class="ar-m" x="50" y="2668.1" font-size="10.5">Areas that load data → Loading by area · every day or at each change of shift</text>
+  <circle class="ar-badge ar-e-human" cx="30" cy="2691.1" r="9"/>
+  <text class="ar-t" x="30" y="2694.9" font-size="10.5" text-anchor="middle">2</text>
+  <text class="ar-t" x="50" y="2695.1" font-size="11.5">expiry times, hazards and thresholds</text>
+  <text class="ar-m" x="50" y="2709.1" font-size="10.5">Administrator (admin role) → Configuration</text>
+  <circle class="ar-badge ar-e-human" cx="30" cy="2732.1" r="9"/>
+  <text class="ar-t" x="30" y="2735.9" font-size="10.5" text-anchor="middle">3</text>
+  <text class="ar-t" x="50" y="2736.1" font-size="11.5">log in at /tablero/</text>
+  <text class="ar-m" x="50" y="2750.1" font-size="10.5">Who watches the screens → Login and session</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="2773.1" r="9"/>
+  <text class="ar-t" x="30" y="2776.9" font-size="10.5" text-anchor="middle">4</text>
+  <text class="ar-t" x="50" y="2777.1" font-size="11.5">document, token and sha256</text>
+  <text class="ar-m" x="50" y="2791.1" font-size="10.5">Robots for the external half → Robot ingestion · external: 4 slots an hour;</text>
+  <text class="ar-m" x="50" y="2805.1" font-size="10.5">outlook: 4 times a day</text>
+  <text class="ar-s" x="50" y="2820.1" font-size="11">A document that is not newer, or a sample one in real mode, gets 409; one</text>
+  <text class="ar-s" x="50" y="2835.1" font-size="11">without the minimum shape, 400.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="2858.1" r="9"/>
+  <text class="ar-t" x="30" y="2861.9" font-size="10.5" text-anchor="middle">5</text>
+  <text class="ar-t" x="50" y="2862.1" font-size="11.5">user and password</text>
+  <text class="ar-m" x="50" y="2876.1" font-size="10.5">Loading by area → Login and session</text>
+  <text class="ar-s" x="50" y="2891.1" font-size="11">It is the same account as on the screens; it does not work in the places</text>
+  <text class="ar-s" x="50" y="2906.1" font-size="11">console.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="2929.1" r="9"/>
+  <text class="ar-t" x="30" y="2932.9" font-size="10.5" text-anchor="middle">6</text>
+  <text class="ar-t" x="50" y="2933.1" font-size="11.5">record and expectedRev</text>
+  <text class="ar-m" x="50" y="2947.1" font-size="10.5">Loading by area → Revisions and conflicts</text>
+  <text class="ar-s" x="50" y="2962.1" font-size="11">One row or up to 500 per request: all go in or none. Repeating a request</text>
+  <text class="ar-s" x="50" y="2977.1" font-size="11">that already went in creates no other revision.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="3000.1" r="9"/>
+  <text class="ar-t" x="30" y="3003.9" font-size="10.5" text-anchor="middle">7</text>
+  <text class="ar-t" x="50" y="3004.1" font-size="11.5">new configuration</text>
+  <text class="ar-m" x="50" y="3018.1" font-size="10.5">Configuration → Revisions and conflicts</text>
+  <circle class="ar-badge ar-e-control" cx="30" cy="3041.1" r="9"/>
+  <text class="ar-t" x="30" y="3044.9" font-size="10.5" text-anchor="middle">8</text>
+  <text class="ar-t" x="50" y="3045.1" font-size="11.5">whether samples are accepted</text>
+  <text class="ar-m" x="50" y="3059.1" font-size="10.5">Sample or real mode → Robot ingestion</text>
+  <text class="ar-s" x="50" y="3074.1" font-size="11">In real mode a sample document is rejected. An area&#x27;s record is accepted</text>
+  <text class="ar-s" x="50" y="3089.1" font-size="11">only if it belongs to the current mode.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="2650.1" r="9"/>
+  <text class="ar-t" x="506" y="2653.9" font-size="10.5" text-anchor="middle">9</text>
+  <text class="ar-t" x="526" y="2654.1" font-size="11.5">session, attempts and audit</text>
+  <text class="ar-m" x="526" y="2668.1" font-size="10.5">Login and session → Its own D1 database (TABLERO_DB)</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="2691.1" r="9"/>
+  <text class="ar-t" x="506" y="2694.9" font-size="10.5" text-anchor="middle">10</text>
+  <text class="ar-t" x="526" y="2695.1" font-size="11.5">new revision and audit</text>
+  <text class="ar-m" x="526" y="2709.1" font-size="10.5">Revisions and conflicts → Its own D1 database (TABLERO_DB)</text>
+  <text class="ar-s" x="526" y="2724.1" font-size="11">The audit log says who, when and which record, without the values.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="2747.1" r="9"/>
+  <text class="ar-t" x="506" y="2750.9" font-size="10.5" text-anchor="middle">11</text>
+  <text class="ar-t" x="526" y="2751.1" font-size="11.5">document as is</text>
+  <text class="ar-m" x="526" y="2765.1" font-size="10.5">Robot ingestion → Its own D1 database (TABLERO_DB)</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="2788.1" r="9"/>
+  <text class="ar-t" x="506" y="2791.9" font-size="10.5" text-anchor="middle">12</text>
+  <text class="ar-t" x="526" y="2792.1" font-size="11.5">current, missing and documents</text>
+  <text class="ar-m" x="526" y="2806.1" font-size="10.5">Its own D1 database (TABLERO_DB) → GET estado and GET ayer</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="2829.1" r="9"/>
+  <text class="ar-t" x="506" y="2832.9" font-size="10.5" text-anchor="middle">13</text>
+  <text class="ar-t" x="526" y="2833.1" font-size="11.5">last storm calculation</text>
+  <text class="ar-m" x="526" y="2847.1" font-size="10.5">Its own D1 database (TABLERO_DB) → GET tormentas and GET salud</text>
+  <text class="ar-s" x="526" y="2862.1" font-size="11">Also the time of the last document of each type.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="2885.1" r="9"/>
+  <text class="ar-t" x="506" y="2888.9" font-size="10.5" text-anchor="middle">14</text>
+  <text class="ar-t" x="526" y="2889.1" font-size="11.5">estado and ayer</text>
+  <text class="ar-m" x="526" y="2903.1" font-size="10.5">GET estado and GET ayer → The page that polls · every minute and every 30</text>
+  <text class="ar-m" x="526" y="2917.1" font-size="10.5">minutes</text>
+  <text class="ar-s" x="526" y="2932.1" font-size="11">The page sends the ETag of what it already has: no change, 304.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="2955.1" r="9"/>
+  <text class="ar-t" x="506" y="2958.9" font-size="10.5" text-anchor="middle">15</text>
+  <text class="ar-t" x="526" y="2959.1" font-size="11.5">what is red and current</text>
+  <text class="ar-m" x="526" y="2973.1" font-size="10.5">The page that polls → The strip of red warnings and events</text>
+  <text class="ar-s" x="526" y="2988.1" font-size="11">Without a session it is not shown. The team&#x27;s own colour does not change</text>
+  <text class="ar-s" x="526" y="3003.1" font-size="11">the headline or the «Por verificar» rules.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="3026.1" r="9"/>
+  <text class="ar-t" x="506" y="3029.9" font-size="10.5" text-anchor="middle">16</text>
+  <text class="ar-t" x="526" y="3030.1" font-size="11.5">external, internal and yesterday</text>
+  <text class="ar-m" x="526" y="3044.1" font-size="10.5">The page that polls → «Cómo amaneció» (this morning)</text>
+  <circle class="ar-badge ar-e-control" cx="982" cy="2650.1" r="9"/>
+  <text class="ar-t" x="982" y="2653.9" font-size="10.5" text-anchor="middle">17</text>
+  <text class="ar-t" x="1002" y="2654.1" font-size="11.5">what is shown and in what order</text>
+  <text class="ar-m" x="1002" y="2668.1" font-size="10.5">Each person&#x27;s view → «Cómo amaneció» (this morning)</text>
+  <text class="ar-s" x="1002" y="2683.1" font-size="11">Also in «Lo que viene», where sections are folded and ordered.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="2706.1" r="9"/>
+  <text class="ar-t" x="982" y="2709.9" font-size="10.5" text-anchor="middle">18</text>
+  <text class="ar-t" x="1002" y="2710.1" font-size="11.5">outlook and internal</text>
+  <text class="ar-m" x="1002" y="2724.1" font-size="10.5">The page that polls → «Lo que viene» (what is coming)</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="2747.1" r="9"/>
+  <text class="ar-t" x="982" y="2750.9" font-size="10.5" text-anchor="middle">19</text>
+  <text class="ar-t" x="1002" y="2751.1" font-size="11.5">the same data, opened up</text>
+  <text class="ar-m" x="1002" y="2765.1" font-size="10.5">The page that polls → «Detalle» (detail)</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="2788.1" r="9"/>
+  <text class="ar-t" x="982" y="2791.9" font-size="10.5" text-anchor="middle">20</text>
+  <text class="ar-t" x="1002" y="2792.1" font-size="11.5">the same and four of the site&#x27;s documents</text>
+  <text class="ar-m" x="1002" y="2806.1" font-size="10.5">The page that polls → «Indicadores» (everything that is read)</text>
+  <text class="ar-s" x="1002" y="2821.1" font-size="11">feed.json every 10 minutes, boletin.json, dashboard.json and the Memoria</text>
+  <text class="ar-s" x="1002" y="2836.1" font-size="11">summary. If one does not arrive, its rows say «Sin dato» (no data).</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="2859.1" r="9"/>
+  <text class="ar-t" x="982" y="2862.9" font-size="10.5" text-anchor="middle">21</text>
+  <text class="ar-t" x="1002" y="2863.1" font-size="11.5">«Imprimir» button</text>
+  <text class="ar-m" x="1002" y="2877.1" font-size="10.5">The page that polls → Printing</text>
+  <circle class="ar-badge ar-e-control" cx="982" cy="2900.1" r="9"/>
+  <text class="ar-t" x="982" y="2903.9" font-size="10.5" text-anchor="middle">22</text>
+  <text class="ar-t" x="1002" y="2904.1" font-size="11.5">without waiting for the session</text>
+  <text class="ar-m" x="1002" y="2918.1" font-size="10.5">The page that polls → «Datos públicos» (public data)</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="2941.1" r="9"/>
+  <text class="ar-t" x="982" y="2944.9" font-size="10.5" text-anchor="middle">23</text>
+  <text class="ar-t" x="1002" y="2945.1" font-size="11.5">storms, no account</text>
+  <text class="ar-m" x="1002" y="2959.1" font-size="10.5">GET tormentas and GET salud → «Datos públicos» (public data)</text>
+  <text class="ar-s" x="1002" y="2974.1" font-size="11">The page asks for it when a new calculation is due. The dengue lists do not</text>
+  <text class="ar-s" x="1002" y="2989.1" font-size="11">come from the API: they are files of the site.</text>
+  <circle class="ar-badge ar-e-human" cx="982" cy="3012.1" r="9"/>
+  <text class="ar-t" x="982" y="3015.9" font-size="10.5" text-anchor="middle">24</text>
+  <text class="ar-t" x="1002" y="3016.1" font-size="11.5">reads the two public pages</text>
+  <text class="ar-m" x="1002" y="3030.1" font-size="10.5">Anyone → «Datos públicos» (public data)</text>
+  <line class="ar-rule" x1="20" y1="3124.1" x2="1420" y2="3124.1"/>
+  <text class="ar-h" x="20" y="3154.1" font-size="15">If something fails: what happens and which fallback takes over</text>
+  <g class="ar-warn" transform="translate(20 3171.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="3186.1" font-size="11.5">An internal report passes its expiry or never arrived</text>
+  <text class="ar-s" x="50" y="3201.1" font-size="11">It is listed in faltantes and the screen counts it as expired. A site without a</text>
+  <text class="ar-s" x="50" y="3216.1" font-size="11">current report is «sin dato» (no data), not open, and its comparison says</text>
+  <text class="ar-s" x="50" y="3231.1" font-size="11">«Falta dato» (missing data).</text>
+  <g class="ar-warn" transform="translate(20 3243.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="3258.1" font-size="11.5">The robots stop sending</text>
+  <text class="ar-s" x="50" y="3273.1" font-size="11">Each external value turns «Atrasado» (late) when it passes its source&#x27;s</text>
+  <text class="ar-s" x="50" y="3288.1" font-size="11">limit. After 3 hours the screen says so at the top, and the GitHub watch,</text>
+  <text class="ar-s" x="50" y="3303.1" font-size="11">scheduled every 6 hours to read GET salud, opens an incident when it sees</text>
+  <text class="ar-s" x="50" y="3318.1" font-size="11">it. With an outlook over 36 hours old it also warns, and days already past</text>
+  <text class="ar-s" x="50" y="3333.1" font-size="11">are not shown.</text>
+  <g class="ar-warn" transform="translate(20 3345.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="3360.1" font-size="11.5">A source that gives a level stops arriving</text>
+  <text class="ar-s" x="50" y="3375.1" font-size="11">If no other current level remains in that topic, its row says «Atrasado»</text>
+  <text class="ar-s" x="50" y="3390.1" font-size="11">(late), which level it was at, where and when. If another remains, the row</text>
+  <text class="ar-s" x="50" y="3405.1" font-size="11">shows that one, or «Incompleto» (incomplete) if it is «Sin peligro» (no</text>
+  <text class="ar-s" x="50" y="3420.1" font-size="11">danger), and names the missing warning or the station that was at orange</text>
+  <text class="ar-s" x="50" y="3435.1" font-size="11">or red; the last level stays in the detail. If what went silent was worse than</text>
+  <text class="ar-s" x="50" y="3450.1" font-size="11">its row and equal to or worse than the worst confirmed level, the headline</text>
+  <text class="ar-s" x="50" y="3465.1" font-size="11">says it first, for up to three days.</text>
+  <g class="ar-warn" transform="translate(496 3171.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="3186.1" font-size="11.5">The site&#x27;s warnings document does not arrive or is old</text>
+  <text class="ar-s" x="526" y="3201.1" font-size="11">The header says «Avisos oficiales: sin dato» (official warnings: no data),</text>
+  <text class="ar-s" x="526" y="3216.1" font-size="11">never that there are none.</text>
+  <g class="ar-warn" transform="translate(496 3228.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="3243.1" font-size="11.5">The network drops or the session expires</text>
+  <text class="ar-s" x="526" y="3258.1" font-size="11">The screen says what failed and keeps the last values with their time;</text>
+  <text class="ar-s" x="526" y="3273.1" font-size="11">when the session expires it hides the internal part. In the console what was</text>
+  <text class="ar-s" x="526" y="3288.1" font-size="11">typed stays on the page; after logging in again with the same account it</text>
+  <text class="ar-s" x="526" y="3303.1" font-size="11">has to be saved again. If the value had already arrived, the server</text>
+  <text class="ar-s" x="526" y="3318.1" font-size="11">recognises it and creates no other revision.</text>
+  <g class="ar-warn" transform="translate(496 3330.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="3345.1" font-size="11.5">The server does not confirm the logout</text>
+  <text class="ar-s" x="526" y="3360.1" font-size="11">The internal part is hidden at once and the page warns that the session</text>
+  <text class="ar-s" x="526" y="3375.1" font-size="11">may still be open. The console leaves a button to close it again; the</text>
+  <text class="ar-s" x="526" y="3390.1" font-size="11">screens retry on their own every minute. On reload, both ask for the logout</text>
+  <text class="ar-s" x="526" y="3405.1" font-size="11">again.</text>
+  <g class="ar-warn" transform="translate(496 3417.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="3432.1" font-size="11.5">Two people change the same record</text>
+  <text class="ar-s" x="526" y="3447.1" font-size="11">The second gets 409 and sees the fields that differ, with both versions;</text>
+  <text class="ar-s" x="526" y="3462.1" font-size="11">nothing is stored until they choose.</text>
+  <g class="ar-warn" transform="translate(972 3171.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="3186.1" font-size="11.5">A robot sends a broken document</text>
+  <text class="ar-s" x="1002" y="3201.1" font-size="11">Ingestion rejects it and the screens stay with the last good one, with its</text>
+  <text class="ar-s" x="1002" y="3216.1" font-size="11">time.</text>
+  <g class="ar-warn" transform="translate(972 3228.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="3243.1" font-size="11.5">The database does not answer or reached its daily limit</text>
+  <text class="ar-s" x="1002" y="3258.1" font-size="11">The API answers 503 and, if it is the free plan&#x27;s limit, says it will be back at</text>
+  <text class="ar-s" x="1002" y="3273.1" font-size="11">19:00 Lima. Nothing is left half stored.</text>
+  <g class="ar-warn" transform="translate(972 3285.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="3300.1" font-size="11.5">The site is published outside Cloudflare</text>
+  <text class="ar-s" x="1002" y="3315.1" font-size="11">There is no API: the «Tablero» entry does not appear in the menu.</text>
+  <g class="ar-warn" transform="translate(972 3327.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="3342.1" font-size="11.5">There is no current storm calculation</text>
+  <text class="ar-s" x="1002" y="3357.1" font-size="11">The page says it is not known whether there are storms, draws no</text>
+  <text class="ar-s" x="1002" y="3372.1" font-size="11">projection and points to SENAMHI&#x27;s warnings. It happens when no machine</text>
+  <text class="ar-s" x="1002" y="3387.1" font-size="11">that computes it is on and able to send: a calculation expires 90 minutes</text>
+  <text class="ar-s" x="1002" y="3402.1" font-size="11">after its image.</text>
+</svg>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1380.8" role="group" aria-labelledby="a14-t a14-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1601" role="group" aria-labelledby="a14-t a14-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
   <title id="a14-t">Annex A14 · Data quality: drift, ranges, cross-checks and audit</title>
   <desc id="a14-d">The defences against silent source changes: check pages, format fingerprint, two-tier ranges, comparison with what was published, declared base, cross-checks between sources, drift simulator, stress test, complexity ceiling and the weekly audit.</desc>
   <style>
@@ -113,7 +113,7 @@
     <marker id="a14-m-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-control" d="M0 0L10 5L0 10z"/></marker>
     <marker id="a14-m-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-human" d="M0 0L10 5L0 10z"/></marker>
   </defs>
-  <rect class="ar-bg" x="0" y="0" width="1440" height="1380.8" rx="14"/>
+  <rect class="ar-bg" x="0" y="0" width="1440" height="1601" rx="14"/>
   <text class="ar-big" x="20" y="38" font-size="20">Annex A14 · Data quality: drift, ranges, cross-checks and audit</text>
   <a class="ar-annex" href="../arquitectura-en.svg" data-annex="full"><text class="ar-link" x="1420" y="36" font-size="12" text-anchor="end">← Back to the full diagram</text></a>
   <text class="ar-s" x="20" y="60" font-size="12">Every source changes without notice at some point. A parse that works is no proof that it is right: every run compares, cross-checks and range-checks; before a change is merged the real responses are corrupted on purpose, and</text>
@@ -128,16 +128,16 @@
   <text class="ar-s" x="311.4" y="121" font-size="11.5">trigger or control</text>
   <path class="ar-e ar-e-human" d="M431.5 117 L465.5 117" stroke-dasharray="8 3 2 3" marker-end="url(#a14-m-human)"/>
   <text class="ar-s" x="473.5" y="121" font-size="11.5">manual step</text>
-  <rect class="ar-col" x="36" y="141" width="300" height="764.8" rx="10"/>
+  <rect class="ar-col" x="36" y="141" width="300" height="985" rx="10"/>
   <text class="ar-h" x="48" y="166" font-size="15">When reading (every run)</text>
   <text class="ar-m" x="48" y="183" font-size="10.5">reach.py · feeds/__init__.py</text>
-  <rect class="ar-col" x="392" y="141" width="300" height="764.8" rx="10"/>
+  <rect class="ar-col" x="392" y="141" width="300" height="985" rx="10"/>
   <text class="ar-h" x="404" y="166" font-size="15">When comparing (every run)</text>
   <text class="ar-m" x="404" y="183" font-size="10.5">drift.py · Builder</text>
-  <rect class="ar-col" x="748" y="141" width="300" height="764.8" rx="10"/>
+  <rect class="ar-col" x="748" y="141" width="300" height="985" rx="10"/>
   <text class="ar-h" x="760" y="166" font-size="15">Before merging a change</text>
-  <text class="ar-m" x="760" y="183" font-size="10.5">ci.yml · pytest</text>
-  <rect class="ar-col" x="1104" y="141" width="300" height="764.8" rx="10"/>
+  <text class="ar-m" x="760" y="183" font-size="10.5">ci.yml on every PR · pytest</text>
+  <rect class="ar-col" x="1104" y="141" width="300" height="985" rx="10"/>
   <text class="ar-h" x="1116" y="166" font-size="15">Every week and after</text>
   <text class="ar-m" x="1116" y="183" font-size="10.5">drift-audit.yml · persistent.py · issues</text>
   
@@ -174,15 +174,15 @@
   </g>
   <g class="ar-edge" id="a14-e-6" data-edge="6" data-from="contraste" data-to="issues" tabindex="0">
     <title>6. Cross-checks between sources → incidente-datos issues: the run&#x27;s warnings. Through run-report.json and despues-de-publicar.yml, on main only.</title>
-    <path class="ar-e ar-e-trigger" d="M682 630 L732 630 Q738 630 738 636 L738 762 Q738 768 744 768 L1086 768 Q1092 768 1092 762 L1092 672 Q1092 666 1098 666 L1114 666" stroke-dasharray="2 3" marker-end="url(#a14-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="915" cy="768" r="9"/>
-    <text class="ar-t" x="915" y="771.8" font-size="10.5" text-anchor="middle">6</text>
+    <path class="ar-e ar-e-trigger" d="M682 630 L732 630 Q738 630 738 636 L738 798 Q738 804 744 804 L1086 804 Q1092 804 1092 798 L1092 672 Q1092 666 1098 666 L1114 666" stroke-dasharray="2 3" marker-end="url(#a14-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="915" cy="804" r="9"/>
+    <text class="ar-t" x="915" y="807.8" font-size="10.5" text-anchor="middle">6</text>
   </g>
   <g class="ar-edge" id="a14-e-7" data-edge="7" data-from="contraste" data-to="informe" tabindex="0">
     <title>7. Cross-checks between sources → Report to the agencies: source error.</title>
     <path class="ar-e ar-e-human" d="M682 714 L726 714 Q732 714 732 720 L732 816 Q732 822 738 822 L1114 822" stroke-dasharray="8 3 2 3" marker-end="url(#a14-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="923" cy="822" r="9"/>
-    <text class="ar-t" x="923" y="825.8" font-size="10.5" text-anchor="middle">7</text>
+    <circle class="ar-badge ar-e-human" cx="732" cy="768" r="9"/>
+    <text class="ar-t" x="732" y="771.8" font-size="10.5" text-anchor="middle">7</text>
   </g>
   <g class="ar-edge" id="a14-e-8" data-edge="8" data-from="sim" data-to="huella" tabindex="0">
     <title>8. Drift simulator → Format fingerprint: mutations. Proves that each parser and each signature ends in a code, not in a wrong value.</title>
@@ -341,19 +341,21 @@
     <text class="ar-chip-t" x="776" y="574.3" font-size="10">estres_lectura.py</text>
   </g>
   <g class="ar-node-g" id="a14-n-complejidad" data-node="complejidad">
-    <title>Complexity ceiling. v(G) ≤ 10 per function (NIST SP 500-235); the 734 that already exceeded it are in a baseline that can only go down. ci.yml lint job. Technology: tools.complexity, ESLint.</title>
-    <rect class="ar-node ar-g-operations" x="758" y="620.3" width="280" height="129.5" rx="8"/>
-    <rect class="ar-f-operations" x="758" y="628.3" width="4" height="113.5" rx="2"/>
+    <title>Complexity ceiling. v(G) ≤ 10 per function (NIST SP 500-235); the 734 that already exceeded it when it was set went into a baseline that can only go down: today there are 692. ci.yml lint job, on every PR. Technology: tools.complexity, ESLint.</title>
+    <rect class="ar-node ar-g-operations" x="758" y="620.3" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-operations" x="758" y="628.3" width="4" height="143.9" rx="2"/>
     <rect class="ar-tile ar-f-operations" x="770" y="630.3" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-operations" transform="translate(773 633.3)"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/></g>
     <text class="ar-t" x="808" y="649.8" font-size="12.5">Complexity ceiling</text>
     <text class="ar-s" x="770" y="681.8" font-size="11">v(G) ≤ 10 per function (NIST SP 500-235); the</text>
-    <text class="ar-s" x="770" y="696.9" font-size="11">734 that already exceeded it are in a baseline</text>
-    <text class="ar-s" x="770" y="712.1" font-size="11">that can only go down. ci.yml lint job.</text>
-    <rect class="ar-chip" x="770" y="721.9" width="94.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="776" y="733.9" font-size="10">tools.complexity</text>
-    <rect class="ar-chip" x="869.5" y="721.9" width="43.3" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="875.5" y="733.9" font-size="10">ESLint</text>
+    <text class="ar-s" x="770" y="696.9" font-size="11">734 that already exceeded it when it was set</text>
+    <text class="ar-s" x="770" y="712.1" font-size="11">went into a baseline that can only go down:</text>
+    <text class="ar-s" x="770" y="727.3" font-size="11">today there are 692. ci.yml lint job, on every</text>
+    <text class="ar-s" x="770" y="742.5" font-size="11">PR.</text>
+    <rect class="ar-chip" x="770" y="752.2" width="94.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="764.2" font-size="10">tools.complexity</text>
+    <rect class="ar-chip" x="869.5" y="752.2" width="43.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="875.5" y="764.2" font-size="10">ESLint</text>
   </g>
   <g class="ar-node-g" id="a14-n-auditoria" data-node="auditoria">
     <title>Weekly audit. drift-audit.yml, Mondays 05:43 Lima: re-reads 8 days of raw copies from data-archive with today&#x27;s parsers and signatures and compares them pairwise, without asking the sources anything. What was reviewed is in drift_audit_known.json. Exit 0, 1 or 2 (could not audit). Technology: tools.drift_audit.</title>
@@ -414,73 +416,94 @@
     <text class="ar-s" x="1126" y="862.8" font-size="11">docs/informe-fuentes-2026-12.md, for ENFEN,</text>
     <text class="ar-s" x="1126" y="878" font-size="11">IGP, NOAA and SENAMHI.</text>
   </g>
-  <line class="ar-rule" x1="20" y1="945.8" x2="1420" y2="945.8"/>
-  <text class="ar-h" x="20" y="975.8" font-size="15">Steps and connections: what travels along each line, when and why</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1003.8" r="9"/>
-  <text class="ar-t" x="30" y="1007.6" font-size="10.5" text-anchor="middle">1</text>
-  <text class="ar-t" x="50" y="1007.8" font-size="11.5">real response</text>
-  <text class="ar-m" x="50" y="1021.8" font-size="10.5">A check page is not data → Format fingerprint</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1044.8" r="9"/>
-  <text class="ar-t" x="30" y="1048.6" font-size="10.5" text-anchor="middle">2</text>
-  <text class="ar-t" x="50" y="1048.8" font-size="11.5">values read</text>
-  <text class="ar-m" x="50" y="1062.8" font-size="10.5">Format fingerprint → Two-tier ranges</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1085.8" r="9"/>
-  <text class="ar-t" x="30" y="1089.6" font-size="10.5" text-anchor="middle">3</text>
-  <text class="ar-t" x="50" y="1089.8" font-size="11.5">validated series</text>
-  <text class="ar-m" x="50" y="1103.8" font-size="10.5">Two-tier ranges → Against what was published</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1126.8" r="9"/>
-  <text class="ar-t" x="30" y="1130.6" font-size="10.5" text-anchor="middle">4</text>
-  <text class="ar-t" x="50" y="1130.8" font-size="11.5">new series</text>
-  <text class="ar-m" x="50" y="1144.8" font-size="10.5">Against what was published → Declared base vs. data</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1003.8" r="9"/>
-  <text class="ar-t" x="506" y="1007.6" font-size="10.5" text-anchor="middle">5</text>
-  <text class="ar-t" x="526" y="1007.8" font-size="11.5">the day&#x27;s series</text>
-  <text class="ar-m" x="526" y="1021.8" font-size="10.5">Declared base vs. data → Cross-checks between sources</text>
-  <circle class="ar-badge ar-e-trigger" cx="506" cy="1044.8" r="9"/>
-  <text class="ar-t" x="506" y="1048.6" font-size="10.5" text-anchor="middle">6</text>
-  <text class="ar-t" x="526" y="1048.8" font-size="11.5">the run&#x27;s warnings</text>
-  <text class="ar-m" x="526" y="1062.8" font-size="10.5">Cross-checks between sources → incidente-datos issues</text>
-  <text class="ar-s" x="526" y="1077.8" font-size="11">Through run-report.json and despues-de-publicar.yml, on main only.</text>
-  <circle class="ar-badge ar-e-human" cx="506" cy="1100.8" r="9"/>
-  <text class="ar-t" x="506" y="1104.6" font-size="10.5" text-anchor="middle">7</text>
-  <text class="ar-t" x="526" y="1104.8" font-size="11.5">source error</text>
-  <text class="ar-m" x="526" y="1118.8" font-size="10.5">Cross-checks between sources → Report to the agencies</text>
-  <circle class="ar-badge ar-e-control" cx="982" cy="1003.8" r="9"/>
-  <text class="ar-t" x="982" y="1007.6" font-size="10.5" text-anchor="middle">8</text>
-  <text class="ar-t" x="1002" y="1007.8" font-size="11.5">mutations</text>
-  <text class="ar-m" x="1002" y="1021.8" font-size="10.5">Drift simulator → Format fingerprint</text>
-  <text class="ar-s" x="1002" y="1036.8" font-size="11">Proves that each parser and each signature ends in a code, not in a wrong</text>
-  <text class="ar-s" x="1002" y="1051.8" font-size="11">value.</text>
-  <circle class="ar-badge ar-e-control" cx="982" cy="1074.8" r="9"/>
-  <text class="ar-t" x="982" y="1078.6" font-size="10.5" text-anchor="middle">9</text>
-  <text class="ar-t" x="1002" y="1078.8" font-size="11.5">corrupted variants</text>
-  <text class="ar-m" x="1002" y="1092.8" font-size="10.5">Reader stress test → Two-tier ranges</text>
-  <circle class="ar-badge ar-e-trigger" cx="982" cy="1115.8" r="9"/>
-  <text class="ar-t" x="982" y="1119.6" font-size="10.5" text-anchor="middle">10</text>
-  <text class="ar-t" x="1002" y="1119.8" font-size="11.5">new findings</text>
-  <text class="ar-m" x="1002" y="1133.8" font-size="10.5">Weekly audit → incidente-datos issues · Mondays 05:43 Lima</text>
-  <circle class="ar-badge ar-e-trigger" cx="982" cy="1156.8" r="9"/>
-  <text class="ar-t" x="982" y="1160.6" font-size="10.5" text-anchor="middle">11</text>
-  <text class="ar-t" x="1002" y="1160.8" font-size="11.5">escalates</text>
-  <text class="ar-m" x="1002" y="1174.8" font-size="10.5">What persists escalates → incidente-datos issues</text>
-  <line class="ar-rule" x1="20" y1="1209.8" x2="1420" y2="1209.8"/>
-  <text class="ar-h" x="20" y="1239.8" font-size="15">If something fails: what happens and which fallback takes over</text>
-  <g class="ar-warn" transform="translate(20 1256.8) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="1271.8" font-size="11.5">The audit finds no copies for the week</text>
-  <text class="ar-s" x="50" y="1286.8" font-size="11">It exits 2 and the issue says it could not run: «could not check» is never</text>
-  <text class="ar-s" x="50" y="1301.8" font-size="11">reported as «nothing found».</text>
-  <g class="ar-warn" transform="translate(20 1313.8) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="1328.8" font-size="11.5">An already reviewed finding shows up again</text>
-  <text class="ar-s" x="50" y="1343.8" font-size="11">It is in drift_audit_known.json with its note and opens nothing.</text>
-  <g class="ar-warn" transform="translate(496 1256.8) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="1271.8" font-size="11.5">The simulator or the stress test finds a SILENT-WRONG</text>
-  <text class="ar-s" x="526" y="1286.8" font-size="11">The test fails and the change is not merged until the case ends in a code.</text>
-  <g class="ar-warn" transform="translate(496 1298.8) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="1313.8" font-size="11.5">A value goes past the historical record</text>
-  <text class="ar-s" x="526" y="1328.8" font-size="11">It is published flagged (value-beyond-record) and checked against another</text>
-  <text class="ar-s" x="526" y="1343.8" font-size="11">source; only the physically impossible is dropped.</text>
-  <g class="ar-warn" transform="translate(972 1256.8) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="1271.8" font-size="11.5">Two sources disagree on the same value</text>
-  <text class="ar-s" x="1002" y="1286.8" font-size="11">The official source&#x27;s value is published and the incident says which one is</text>
-  <text class="ar-s" x="1002" y="1301.8" font-size="11">consistent with a third product and why.</text>
+  <g class="ar-node-g" id="a14-n-estaciones" data-node="estaciones">
+    <title>Rain gauges and rivers (daily). estaciones.yml, at 20:17: it flags the rain gauge that reads zero when its neighbours and the satellite say it rained, and compares each river with the flow at which it overflowed. It keeps both documents on the data-estaciones branch; it publishes nothing on the site and sends no alerts. Technology: GitHub Actions, Python, git.</title>
+    <rect class="ar-node ar-g-pipeline" x="1114" y="921.8" width="280" height="190.3" rx="8"/>
+    <rect class="ar-f-pipeline" x="1114" y="929.8" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="1126" y="931.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(1129 934.8)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g>
+    <text class="ar-t" x="1164" y="951.3" font-size="12.5">Rain gauges and rivers (daily)</text>
+    <text class="ar-s" x="1126" y="983.2" font-size="11">estaciones.yml, at 20:17: it flags the rain</text>
+    <text class="ar-s" x="1126" y="998.4" font-size="11">gauge that reads zero when its neighbours</text>
+    <text class="ar-s" x="1126" y="1013.6" font-size="11">and the satellite say it rained, and compares</text>
+    <text class="ar-s" x="1126" y="1028.7" font-size="11">each river with the flow at which it</text>
+    <text class="ar-s" x="1126" y="1043.9" font-size="11">overflowed. It keeps both documents on the</text>
+    <text class="ar-s" x="1126" y="1059.1" font-size="11">data-estaciones branch; it publishes nothing</text>
+    <text class="ar-s" x="1126" y="1074.3" font-size="11">on the site and sends no alerts.</text>
+    <rect class="ar-chip" x="1126" y="1084" width="86.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="1096" font-size="10">GitHub Actions</text>
+    <rect class="ar-chip" x="1217.5" y="1084" width="46.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1223.5" y="1096" font-size="10">Python</text>
+    <rect class="ar-chip" x="1269.2" y="1084" width="25.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1275.2" y="1096" font-size="10">git</text>
+  </g>
+  <line class="ar-rule" x1="20" y1="1166" x2="1420" y2="1166"/>
+  <text class="ar-h" x="20" y="1196" font-size="15">Steps and connections: what travels along each line, when and why</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1224" r="9"/>
+  <text class="ar-t" x="30" y="1227.8" font-size="10.5" text-anchor="middle">1</text>
+  <text class="ar-t" x="50" y="1228" font-size="11.5">real response</text>
+  <text class="ar-m" x="50" y="1242" font-size="10.5">A check page is not data → Format fingerprint</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1265" r="9"/>
+  <text class="ar-t" x="30" y="1268.8" font-size="10.5" text-anchor="middle">2</text>
+  <text class="ar-t" x="50" y="1269" font-size="11.5">values read</text>
+  <text class="ar-m" x="50" y="1283" font-size="10.5">Format fingerprint → Two-tier ranges</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1306" r="9"/>
+  <text class="ar-t" x="30" y="1309.8" font-size="10.5" text-anchor="middle">3</text>
+  <text class="ar-t" x="50" y="1310" font-size="11.5">validated series</text>
+  <text class="ar-m" x="50" y="1324" font-size="10.5">Two-tier ranges → Against what was published</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1347" r="9"/>
+  <text class="ar-t" x="30" y="1350.8" font-size="10.5" text-anchor="middle">4</text>
+  <text class="ar-t" x="50" y="1351" font-size="11.5">new series</text>
+  <text class="ar-m" x="50" y="1365" font-size="10.5">Against what was published → Declared base vs. data</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1224" r="9"/>
+  <text class="ar-t" x="506" y="1227.8" font-size="10.5" text-anchor="middle">5</text>
+  <text class="ar-t" x="526" y="1228" font-size="11.5">the day&#x27;s series</text>
+  <text class="ar-m" x="526" y="1242" font-size="10.5">Declared base vs. data → Cross-checks between sources</text>
+  <circle class="ar-badge ar-e-trigger" cx="506" cy="1265" r="9"/>
+  <text class="ar-t" x="506" y="1268.8" font-size="10.5" text-anchor="middle">6</text>
+  <text class="ar-t" x="526" y="1269" font-size="11.5">the run&#x27;s warnings</text>
+  <text class="ar-m" x="526" y="1283" font-size="10.5">Cross-checks between sources → incidente-datos issues</text>
+  <text class="ar-s" x="526" y="1298" font-size="11">Through run-report.json and despues-de-publicar.yml, on main only.</text>
+  <circle class="ar-badge ar-e-human" cx="506" cy="1321" r="9"/>
+  <text class="ar-t" x="506" y="1324.8" font-size="10.5" text-anchor="middle">7</text>
+  <text class="ar-t" x="526" y="1325" font-size="11.5">source error</text>
+  <text class="ar-m" x="526" y="1339" font-size="10.5">Cross-checks between sources → Report to the agencies</text>
+  <circle class="ar-badge ar-e-control" cx="982" cy="1224" r="9"/>
+  <text class="ar-t" x="982" y="1227.8" font-size="10.5" text-anchor="middle">8</text>
+  <text class="ar-t" x="1002" y="1228" font-size="11.5">mutations</text>
+  <text class="ar-m" x="1002" y="1242" font-size="10.5">Drift simulator → Format fingerprint</text>
+  <text class="ar-s" x="1002" y="1257" font-size="11">Proves that each parser and each signature ends in a code, not in a wrong</text>
+  <text class="ar-s" x="1002" y="1272" font-size="11">value.</text>
+  <circle class="ar-badge ar-e-control" cx="982" cy="1295" r="9"/>
+  <text class="ar-t" x="982" y="1298.8" font-size="10.5" text-anchor="middle">9</text>
+  <text class="ar-t" x="1002" y="1299" font-size="11.5">corrupted variants</text>
+  <text class="ar-m" x="1002" y="1313" font-size="10.5">Reader stress test → Two-tier ranges</text>
+  <circle class="ar-badge ar-e-trigger" cx="982" cy="1336" r="9"/>
+  <text class="ar-t" x="982" y="1339.8" font-size="10.5" text-anchor="middle">10</text>
+  <text class="ar-t" x="1002" y="1340" font-size="11.5">new findings</text>
+  <text class="ar-m" x="1002" y="1354" font-size="10.5">Weekly audit → incidente-datos issues · Mondays 05:43 Lima</text>
+  <circle class="ar-badge ar-e-trigger" cx="982" cy="1377" r="9"/>
+  <text class="ar-t" x="982" y="1380.8" font-size="10.5" text-anchor="middle">11</text>
+  <text class="ar-t" x="1002" y="1381" font-size="11.5">escalates</text>
+  <text class="ar-m" x="1002" y="1395" font-size="10.5">What persists escalates → incidente-datos issues</text>
+  <line class="ar-rule" x1="20" y1="1430" x2="1420" y2="1430"/>
+  <text class="ar-h" x="20" y="1460" font-size="15">If something fails: what happens and which fallback takes over</text>
+  <g class="ar-warn" transform="translate(20 1477) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1492" font-size="11.5">The audit finds no copies for the week</text>
+  <text class="ar-s" x="50" y="1507" font-size="11">It exits 2 and the issue says it could not run: «could not check» is never</text>
+  <text class="ar-s" x="50" y="1522" font-size="11">reported as «nothing found».</text>
+  <g class="ar-warn" transform="translate(20 1534) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1549" font-size="11.5">An already reviewed finding shows up again</text>
+  <text class="ar-s" x="50" y="1564" font-size="11">It is in drift_audit_known.json with its note and opens nothing.</text>
+  <g class="ar-warn" transform="translate(496 1477) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1492" font-size="11.5">The simulator or the stress test finds a SILENT-WRONG</text>
+  <text class="ar-s" x="526" y="1507" font-size="11">The test fails and the change is not merged until the case ends in a code.</text>
+  <g class="ar-warn" transform="translate(496 1519) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1534" font-size="11.5">A value goes past the historical record</text>
+  <text class="ar-s" x="526" y="1549" font-size="11">It is published flagged (value-beyond-record) and checked against another</text>
+  <text class="ar-s" x="526" y="1564" font-size="11">source; only the physically impossible is dropped.</text>
+  <g class="ar-warn" transform="translate(972 1477) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1492" font-size="11.5">Two sources disagree on the same value</text>
+  <text class="ar-s" x="1002" y="1507" font-size="11">The official source&#x27;s value is published and the incident says which one is</text>
+  <text class="ar-s" x="1002" y="1522" font-size="11">consistent with a third product and why.</text>
 </svg>
