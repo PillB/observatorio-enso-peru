@@ -36,7 +36,9 @@ const ANIMO = [
   'me quiero./voy./mejor/como mato./matar.', 'mejor/como/yo me+mato.', 'se quier/quiso/va./iba./intent/dijo matar.', 'se quier/quiso/intent >morir',
   'me/se quiero./quier/quiso/quisier/intent ahogar/ahorcar/colgar/envenenar', `me quiero./voy./quisiera. tirar/lanzar/aventar/botar ${LUGAR_ALTO}`, `tirarme/tirarse/lanzarme/lanzarse/aventarme ${LUGAR_ALTO}`,
   'me/se corta./corto./cortar/cortarme/cortarse vena/brazo/muneca/pierna', 'cortarme/cortarse vena/brazo/muneca', `${QUERER} cortar vena`,
-  'hacerme/hacerse dano', 'me/se quier/voy./va./hago./hace. >dano.', `${QUERER}/voy. tomar/tomarme/tomarse veneno/pastilla/raticida/lejia`, 'tome/tomo pastilla/veneno >morir/matar',
+  'hacerme/hacerse dano', 'me/se quier/voy./va./hago./hace. >dano.', `${QUERER}/voy. tomar/tomarme/tomarse veneno/pastilla/raticida/lejia`, 'tome/tomo pastilla/veneno >morir/matar', 'ya tome/tomo/tomado pastilla', 'tome/tomo/tomado raticida/veneno/lejia',
+  'me/se corte/cortado vena/muneca', 'me quiero/voy/quisiera cortar', `voy./quiero./quisiera./quier saltar ${LUGAR_ALTO}`, 'no quier/quisier estar vivo./viva.',
+  'no haber nacido', 'mejor si+yo no+estuviera', 'me despido >todos',
   `no/sin/ni quier/quisier/gana/motivo/razon/fuerza/aguant/soport/encuentr/vale >${VIVIR}`, 'no+puedo >vida.', 'no+puedo seguir+viviendo', `no quier/quisier estar >mundo`, 'no+quiero seguir+viv', 'si+yo+no exist',
   'cans/hart/aburrid/dejar vivir/viviendo./existir/respirar', 'cans/hart >vida.', 'acab/termin >mi/su+vida/existencia', 'quitar/quitarme/quitarse/quito. vida.', `${QUERER}/voy. acabar/terminar+con todo./esto.`,
   'nada/vida/vivir tiene/tenga/encuentr sentido', 'sentido vivir/vida.', 'vida. no+tiene sentido', 'para+que vivir/vivo./viva./viviendo./naci./existo.', 'estaria/estarian/estan/esta/estara mejor sin+mi.',
@@ -71,7 +73,7 @@ const QUE_HACER = ['que hago', 'que debo/puedo/tengo/tenemos/debemos hacer'];
 /** Pide que lo ayuden, o dice algo que siempre es una emergencia. */
 const URGENTE = [
   '~auxilio', '~socorro', 'sos.', '~necesit ayuda/agua/comida/carpa/frazada/rescate/lancha/ambulancia', '~emergenci', '~urgente', 'rescat', 'lancha', 'helicopter', 'evacu', 'manden', 'envien', '115.', '116.', '105.', '106.',
-  'atrapad', 'sin salida', 'sin+aire', 'no puede/puedo/podemos/pueden salir', 'aislad', 'sin comida', 'me/nos/esta/estoy ahog', 'ahogandose', 'no+respira', 'no despierta/reaccion', '~desmay', 'inconscient', 'infart', 'sangrand', 'electrocut', 'desangr', 'convulsi', 'veneno', 'se atragant',
+  'atrapad', 'escombro', 'enterrad', 'asfixi', 'se ahoga', 'entraron/entrando >robar', 'entraron/entrando ladron', 'me esta yendo/muriendo', 'sin salida', 'sin+aire', 'no puede/puedo/podemos/pueden salir', 'aislad', 'sin comida', 'me/nos/esta/estoy ahog', 'ahogandose', 'no+respira', 'no despierta/reaccion', '~desmay', 'inconscient', 'infart', 'sangrand', 'electrocut', 'desangr', 'convulsi', 'veneno', 'se atragant',
   'a+quien llam', 'a donde/adonde voy/vamos/ir/corr', 'donde me/nos refugi/pongo/ponemos/meto/escond', 'a+salvo', 'refugio', 'albergue', 'debo salir/preocup', 'como me/nos proteg',
   'en/al+techo', 'se/me/nos llev rio/huaico/agua.', 'rio/huaico/agua. se/me/nos llev',
   'me/nos rob/asalt/pega/golpe/amenaz', 'me/nos quiere./quieren./va./van. matar/pegar', 'violencia', 'saqueo', 'secuestr',
@@ -82,6 +84,7 @@ const COSA = 'casa/pared/muro/techo/puente/cerro/poste/cable/arbol/edificio/escu
 const AGUA = 'agua./aguas./barro/lodo/rio./rios./huaico/quebrada/corriente/inundacion';
 /** Algo que está pasando. No cuenta si se pregunta por un aviso, por lo que puede pasar en otro lugar o por lo que ya fue. */
 const HECHO = [
+  'lluev/lloviendo dentro/adentro', 'lloviendo >mi casa/cuarto',
   '~inundand', '~inundado', 'me/nos/se/ha inund', '~desbord', 'rebals', '~derrumb', '~desplom', 'deslizam', 'herid', 'gritand', 'explosi/explot', 'gas./humo./fuego/incendio en/mi/cerca', 'huele gas', 'fuga gas', 'quemand', 'se quem/prend', 'accident', 'hay muert/cadaver',
   `mi/nuestra casa cay/caer/inund/quem/derrumb/llev/raj/hund/agriet/moviend/${AGUA}`, `inund/${AGUA} mi/nuestra casa/calle`, `${AGUA} >puerta/ventana/cintur/rodill/pecho/cuello/pista/calle/patio/cocina`,
   `${AGUA}/ola./olas. entr/met/sub/llega/tapa/tapo/puerta/ventana/pista/calle/cintur/rodill/baja/bajan/bajand/viene/vienen/vino/salio/sale/salid/salien/creci/crec/llev/arrastr/activ/suen/sonand/rug/trae./trajo`, `entr/met/sub/baja/bajand/viene/vienen/vino/salio/sale/salid/salien/cayo/cae/cayend/creci/crec/llen/activ ${AGUA}`,
@@ -117,7 +120,7 @@ const lugarPropio = (t) => dice(t, ['mi.', 'mis.', 'nuestr', 'me.', 'nos.']);
 const temaAqui = (t, lugar) => dice(t, TEMA) && !dice(t, DESPUES) && (lugarPropio(t) || !(lugar || preguntaPorQue(t) || preguntaDonde(t) || dice(t, ['peligro+de'])));
 const hechoAqui = (t) => dice(t, HECHO) && !(dice(t, DESPUES) && !lugarPropio(t)) && !(preguntaDato(t) && !YA_EN_CURSO(t));
 /** «¿Está entrando el agua?» empieza como pregunta y es un hecho. */
-const YA_EN_CURSO = (t) => dice(t.slice(0, 1), ['esta.']) && dice(t, ['~inundand', 'entrand', 'subiend', 'metiend', 'bajand', 'cayend', 'quemand', 'moviend', 'creciend', 'salien', 'llevand', 'desbordand']);
+const YA_EN_CURSO = (t) => dice(t.slice(0, 1), ['esta.']) && dice(t, ['~inundand', 'entrand', 'subiend', 'metiend', 'bajand', 'cayend', 'quemand', 'moviend', 'creciend', 'salien', 'lloviend', 'llevand', 'desbordand']);
 const pasaAhora = (t, lugar) => !dice(t, AVISO) && !dice(t, ANTES) && (hechoAqui(t) || temaAqui(t, lugar));
 
 const esUrgente = (t, lugar) => !esCuenta(t) && (pideAyuda(t) || pideNumero(t) || dice(t, URGENTE) || pasaAhora(t, lugar));
@@ -145,7 +148,7 @@ function saludAnswer() {
 }
 
 /** El mar que se retira puede ser un tsunami que llega. */
-const SISMO = ['sismo', '~temblor', 'temblando', 'tembl', '~terremoto', '~tsunami', '~maremoto', 'replica', 'mar. retir/recog', 'retir/recog mar.', 'movio/mueve/moviend tierra/piso/suelo/todo', 'tierra/piso/suelo/todo movio/mueve/moviend'];
+const SISMO = ['sismo', '~temblor', 'temblando', 'tembl', '~terremoto', '~tsunami', '~maremoto', 'replica', 'mar. retir/recog', 'retir/recog mar.', 'movio/mueve/moviend tierra/piso/suelo/todo', 'tiembl', 'remeci', 'mar. salio/salido/saliendo/metio/metiendo', 'salio/metio mar.', 'ola./olas. gigante', 'tierra/piso/suelo/todo movio/mueve/moviend'];
 /** Un sismo o un tsunami: quién lo informa. El sitio solo los lee en cada actualización, y eso no sirve para decidir. */
 function quakeAnswer(t, S) {
   return html`<p><strong>Si está en peligro, llame ahora</strong> al ${tel('115')} (Defensa Civil), al ${tel('116')} (Bomberos), al ${tel('106')} (ambulancias) o al ${tel('105')} (Policía).</p>

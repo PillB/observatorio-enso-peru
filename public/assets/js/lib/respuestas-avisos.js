@@ -6,7 +6,7 @@
 import { html, raw } from './dom.js';
 import { faltaPorLectura, franjaHoy, motivoDe } from '../avisos-hoy.js';
 import { shortTitle } from '../alertmap.js';
-import { byLevelHere, currentAlerts, joinEs, levelHere, placeName, placeSummary, SIN_NIVEL, touches } from '../zona.js';
+import { ademas, byLevelHere, cuentaDelLugar, currentAlerts, joinEs, levelHere, placeName, placeSummary, SIN_NIVEL, touches } from '../zona.js';
 import { DEP_NAMES } from './departamentos.js';
 import { apodoEn, homonimos, indiceDe } from './lugar-dicho.js';
 import { dice, palabras } from './texto.js';
@@ -114,22 +114,27 @@ function lista(t, grupos) {
   return html`${altos.length ? html`<ul>${altos.map(fila)}</ul>` : ''}
     ${n ? html`<p>${altos.length ? 'Además, ' : ''}${n === 1 ? '1 aviso' : `${n} avisos`} de nivel más bajo o sin nivel: ${joinEs(resto.map(([m]) => minus(m)))}.</p>` : ''}`;
 }
+const puedeFaltar = (falta) => (falta.length ? html`<p><strong>Puede faltar alguno:</strong> ${joinEs(falta)}.</p>` : '');
+/** La cuenta de un lugar, como en Mi zona: con lo que no dice dónde y sin negar nada si la lectura tiene dudas. */
+function lineaDe(items, code, d) {
+  const s = placeSummary(items, code, d.now);
+  return `${cuentaDelLugar(s, faltaPorLectura(d.feed, d.now))}${ademas(s)}`;
+}
 /** Lo que se sabe hoy de los avisos de un lugar. */
 function avisosAqui(t, d, code) {
   const items = alertasDe(d);
   if (!items) return html`<p><strong>No sabemos si hay avisos para este lugar ahora:</strong> no se pudieron leer los avisos oficiales. Véalos en ${FUENTES}.</p>`;
   const { now: hoy, soon } = currentAlerts(items.filter((a) => touches(a, code, d.now)), d.now);
   const grupos = porPeligro(t, code, d.now, hoy, soon), falta = faltaPorLectura(d.feed, d.now);
-  return html`<p>${placeSummary(items, code, d.now).text}</p>${sinElPedido(t, grupos)}${lista(t, grupos)}
-    ${falta.length ? html`<p><strong>Puede faltar alguno:</strong> ${joinEs(falta)}.</p>` : ''}`;
+  return html`<p>${lineaDe(items, code, d)}</p>${sinElPedido(t, grupos)}${lista(t, grupos)}${puedeFaltar(falta)}`;
 }
 
 /** Lo de un lugar en una línea, para una pregunta que no se entendió pero que lo nombra: «¿puedo viajar a Piura?». */
 export function placeLine(d, code) {
   const items = alertasDe(d);
   if (!items) return html`<p>Tampoco sabemos si hay avisos oficiales para ${corto(d, code)} ahora: no se pudieron leer. Véalos en ${FUENTES}.</p>`;
-  const { text, hoy } = placeSummary(items, code, d.now), l = hoy && levelHere(hoy, code, d.now);
-  return html`<p>Lo que sí sabe este sitio de <strong>${entero(d, code)}</strong>: ${text}${l ? html` El más alto hoy: ${etiqueta({ a: hoy, l, r: alcanza(hoy, l) })}.` : ''} Véalos en ${enlace(d, code)}.</p>`;
+  const { hoy } = placeSummary(items, code, d.now), l = hoy && levelHere(hoy, code, d.now), falta = faltaPorLectura(d.feed, d.now);
+  return html`<p>Lo que sí sabe este sitio de <strong>${entero(d, code)}</strong>: ${lineaDe(items, code, d)}${l ? html` El más alto hoy: ${etiqueta({ a: hoy, l, r: alcanza(hoy, l) })}.` : ''} Véalos en ${enlace(d, code)}.</p>${puedeFaltar(falta)}`;
 }
 
 /** Los avisos de un lugar. Si se preguntó por un huaico o una inundación, los teléfonos van primero. */
@@ -218,7 +223,7 @@ const DONDE = ['donde', 'que/cual/cuales/cuant departament/rejion/zona./zonas./c
 function suLugar(d) {
   const g = d.guardado, items = alertasDe(d);
   if (!g) return '';
-  return html`<p>El último lugar que abrió en Mi zona, <a href="#/zona?area=${g.code}">${g.name || 'verlo'}</a>${items ? html`: ${placeSummary(items, g.code, d.now).text}` : '.'}</p>`;
+  return html`<p>El último lugar que abrió en Mi zona, <a href="#/zona?area=${g.code}">${g.name || 'verlo'}</a>${items ? html`: ${lineaDe(items, g.code, d)}` : '.'}</p>${items ? puedeFaltar(faltaPorLectura(d.feed, d.now)) : ''}`;
 }
 /** Los avisos de todo el país, como en la portada, y dónde ver los de un lugar. */
 export function warningsAnswer(t, d) {

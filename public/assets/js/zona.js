@@ -288,10 +288,13 @@ function noDiceSiLlega(a, code) {
 
 const sinLeer = (n) => (n ? ` ${n === 1 ? 'Uno tiene' : `${n} tienen`} un nivel que no se pudo leer: puede ser más alto.` : '');
 /** Lo que no entra en la cuenta y puede importar: un aviso que no dice en qué lugares y lo que ven los satélites. */
-function ademas({ sinLugar, detecciones }) {
+export function ademas({ sinLugar, detecciones }) {
   const d = detecciones.length, s = sinLugar.length;
   return `${s ? ` Además, ${s === 1 ? 'un aviso no dice' : `${s} avisos no dicen`} en qué lugares.` : ''}${d ? ` Hay también ${d === 1 ? 'una detección de satélite, que no es un aviso' : `${d} detecciones de satélite, que no son avisos`}.` : ''}`;
 }
+
+/** Cuántos avisos tocan el lugar. Sin ninguno y con una lectura con dudas no se sabe, y no se dice que no hay. */
+export const cuentaDelLugar = (s, falta) => (!s.n && falta.length ? 'No sabemos si alguna fuente oficial tiene un aviso para este lugar.' : s.text);
 
 /** La cuenta del lugar en una línea, con el nivel más alto de hoy y el que viene. Si no hay ninguno y la lectura tiene
  * dudas (es vieja, faltó una fuente), no se sabe: hasta el 28-12-2026 la portada decía «Ninguna fuente oficial tiene hoy

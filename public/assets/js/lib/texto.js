@@ -20,11 +20,14 @@ export const suena = (w) => (/^\d+$/.test(w) ? w : SONIDOS.reduce((t, [de, a]) =
 /** Las abreviaturas de los mensajes de texto. «Soy» («soy de Piura») se lee «vivo»: tal cual sonaría como el índice SOI. */
 const CORTAS = { soy: 'vivo', q: 'que', k: 'que', xq: 'porque', pq: 'porque', x: 'por', d: 'de', m: 'me', t: 'te', nro: 'numero', num: 'numero', tel: 'telefono', telf: 'telefono', fono: 'telefono', toy: 'estoy', ta: 'esta', tamos: 'estamos', pa: 'para', tb: 'tambien', dnd: 'donde' };
 
+/** «Hola» suena igual que «ola», y «ola gigante» se quedaba en «gigante»: el saludo, que se escribe con h, pasa a ser otro. */
+const HOLA = /^h+o+l+a+s*$/;
+
 /** Las palabras de una frase, como suenan. */
-export const palabras = (s) => plano(String(s ?? '').replace(/%/g, ' porcentaje ')).split(' ').filter(Boolean).map((w) => suena(CORTAS[w] || w));
+export const palabras = (s) => plano(String(s ?? '').replace(/%/g, ' porcentaje ')).split(' ').filter(Boolean).map((w) => suena(HOLA.test(w) ? 'buenas' : CORTAS[w] || w));
 
 /** Los saludos del principio y los ruegos del final: «hola buenas, bomberos por favor» pide lo mismo que «bomberos». */
-const CORTESIA = new Set(palabras('hola buenas buenos buen dia dias tardes noches favor porfa porfavor gracias disculpe disculpen señor señorita amigo'));
+const CORTESIA = new Set(palabras('buenas buenos buen dia dias tardes noches favor porfa porfavor gracias disculpe disculpen señor señorita amigo'));
 const FAVOR = suena('favor');
 export function sinCortesia(frase) {
   // «Por» solo es un ruego junto a «favor»: «¿por qué llueve?» no empieza con un ruego.
