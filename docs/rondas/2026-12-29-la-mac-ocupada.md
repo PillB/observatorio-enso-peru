@@ -11,13 +11,13 @@ rindió. Había un video convirtiéndose, y dos vueltas que usan unos segundos d
 | R3 | Abajo | Abajo |
 | R4 | Le quita procesador a quien usa la Mac: T431. Que una vuelta trabada siga sin dejar pasar a otra, y que una que no avanza no deje instalar el arreglo: corregidas las dos | `test_las_del_radar_tambien_se_matan_solas`, `test_instalar_corta_la_vuelta_que_no_termina_y_cambiar_una_opcion_no` |
 | R5 y R6 | `equipo.PRIORIDAD`, `con_limite` y `sin_vueltas(…, etiqueta)`. Las tres tareas salen de la misma función | `test_no_se_presenta_como_algo_que_puede_esperar` |
-| R7 | En una Mac de GitHub, con 20 procesos por procesador y launchd de verdad, se compara la tarea como queda ahora con la de antes. Si la de antes no se atrasa, la prueba falla: quiere decir que la máquina no estaba llena | `launchd_ocupada.py`, en `tablero-tormentas.yml` |
-| R8 | Falta verla en la Mac del propietario con un trabajo pesado en marcha | Sin prueba: informe |
+| R7 | En una Mac de GitHub, con 20 procesos por procesador y launchd de verdad, se compara la tarea como queda ahora con la de antes. Si la de antes no se atrasa, la prueba falla: quiere decir que la máquina no estaba llena. Con 277 procesos listos para 4 procesadores, un segundo de trabajo tardó 41 segundos con «Standard» y 9 con «Interactive»; con «Background» no había terminado a los 150 | `launchd_ocupada.py`, en `tablero-tormentas.yml` |
+| R8 | Instalada en la Mac del propietario con el mismo video en marcha y de 107 a 150 procesos listos. El instalador cortó la vuelta que no terminaba, como tenía que hacer. Tormentas da su vuelta en 66 segundos, la que guarda imágenes en 72 y 29, y el pronóstico de radar en 16 y 10. Prioridad 20; antes, 4. Falta ver cómo va varios días | Sin prueba: medición |
 
 ## Rutas (R3)
 
 1. **Pedirle a la persona que no use la Mac para otra cosa.** No es una solución: el aviso tiene que salir justo cuando nadie está pendiente.
-2. **«Interactive».** Sin ningún límite. El manual lo reserva para lo que alguien está esperando, y no hizo falta.
+2. **«Interactive».** Sin ningún límite, y la más rápida. El manual la reserva para lo que alguien está esperando; con «Standard» alcanza, y le quita menos a la persona.
 3. **«Standard», sin bajar la prioridad del disco.** Elegida. Es lo que tiene un programa cualquiera.
 4. **Dejar en «Background» solo lo pesado, que es comprimir las imágenes.** Pide otra tarea y otro turno. Comprimir ya se corta a los 200 segundos de la vuelta: queda para cuando se vea que molesta.
 

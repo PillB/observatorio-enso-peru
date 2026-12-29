@@ -75,5 +75,5 @@ def test_con_la_maquina_llena_una_vuelta_no_se_queda_esperando(ocupada, tmp_path
               "interactiva": {"ProcessType": "Interactive"}}
     tardan = {nombre: _tarda(tmp_path, nombre, cambia) for nombre, cambia in formas.items()}
     print("\n".join(["", f"{os.cpu_count()} procesadores, carga {os.getloadavg()[0]:.0f}", *(f"{n}: {s:.0f} s" for n, s in tardan.items())]))
-    assert tardan["la-nuestra"] < 60
+    assert tardan["la-nuestra"] < ESPERA_S, "con la máquina llena una vuelta corta no llega a terminar"
     assert tardan["de-antes"] > 2 * tardan["la-nuestra"], "la máquina no estaba bastante llena: esta corrida no prueba nada"
