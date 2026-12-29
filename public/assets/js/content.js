@@ -66,6 +66,9 @@ export const GLOSSARY = [
   ['Contenido de calor', 'Temperatura promedio de los 300 m superiores del océano. Su aumento suele anticipar el calentamiento en superficie.'],
   ['SOI', 'Índice de Oscilación del Sur: diferencia de presión atmosférica entre Tahití y Darwin. Valores negativos sostenidos acompañan a El Niño. Es un índice de escala cuenca: no existe un «SOI costero».'],
   ['Ondas Kelvin', 'Ondas oceánicas que cruzan el Pacífico ecuatorial de oeste a este en unos dos meses y profundizan la termoclina al llegar a la costa peruana.'],
+  ['Huaico', 'Barro, agua y piedras que bajan con fuerza por una quebrada, sobre todo cuando llueve mucho. También se escribe huayco.'],
+  ['ENFEN', 'Comisión del Estado peruano que estudia El Niño (Estudio Nacional del Fenómeno El Niño). Reúne a las instituciones que vigilan el mar, el tiempo y los ríos, y declara el estado de alerta para la costa del Perú.'],
+  ['NOAA', 'Agencia del océano y la atmósfera de los Estados Unidos. Declara El Niño y La Niña en el Pacífico central.'],
   ['Señal operativa del equipo GRD', 'Semáforo interno de gestión del riesgo de desastres, calculado con la tabla de umbrales del equipo GRD. No es una alerta oficial.'],
 ];
 
