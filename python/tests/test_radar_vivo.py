@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -10,6 +12,7 @@ np = pytest.importorskip("numpy")
 pytest.importorskip("cv2")
 
 from tests.radar_de_mentira import HORA, Mancha, lluvia, png  # noqa: E402
+from tests.test_geo_console import _need_node  # noqa: E402
 from tools import equipo, radar_archivo, radar_dibujo as dibujo, radar_estudio, radar_plan as plan, radar_vivo as rv  # noqa: E402
 
 PIURA = [Mancha(60, 0, -30, 0, 20, 9)]
@@ -200,6 +203,33 @@ def test_con_piura_callada_el_documento_sale_igual_sin_ningun_pronostico(lima_si
     [doc] = corre()
     assert doc["radares"] == [] and doc["ultimas"] == {"PIU": "2026-12-28T20:09:00Z", "LIM": "2026-12-28T20:00:00Z"} and corre.codigo == 0
     assert corre(24 * 60 + 5) == [] and corre.codigo == 0
+
+
+def lo_que_dice_el_servidor(doc: dict):
+    """La puerta de entrada de verdad (``functions/_lib/tablero-forma.js``): qué le falta al documento, o None si lo recibe."""
+    puerta = (Path(__file__).resolve().parents[2] / "functions" / "_lib" / "tablero-forma.js").as_uri()
+    programa = f"import {{ fallaDeForma }} from '{puerta}'; let t = ''; for await (const x of process.stdin) t += x; console.log(JSON.stringify(fallaDeForma('radar', JSON.parse(t))));"
+    r = subprocess.run([_need_node(), "--input-type=module", "-e", programa], input=json.dumps(doc), capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def test_el_servidor_recibe_lo_que_esta_computadora_envia_aunque_uno_de_los_dos_calle(lima_sin_comprobar):
+    corre = lima_sin_comprobar
+    deja(corre.raiz, "LIM", [])
+    [solo_lima] = corre()
+    deja(corre.raiz, "PIU", PIURA, minutos=(-10, 0, 10))
+    [los_dos] = corre(19)
+    assert (len(solo_lima["radares"]), len(los_dos["radares"])) == (0, 1)
+    assert [lo_que_dice_el_servidor(d) for d in (solo_lima, los_dos)] == [None, None]
+    assert "está vacía" in lo_que_dice_el_servidor({**solo_lima, "sinComprobar": []})
+
+
+def test_la_prueba_antes_de_instalar_dice_que_no_hay_ninguna_imagen_de_lima_y_da_la_de_piura(lima_sin_comprobar, capsys):
+    deja(lima_sin_comprobar.raiz, "PIU", PIURA, hora=datetime.now(rv.UTC).replace(second=0, microsecond=0) - timedelta(minutes=9))
+    assert rv.prueba(lima_sin_comprobar.raiz) == 0
+    dicho = capsys.readouterr().out
+    assert "Lima: ninguna imagen del último día, sin pronóstico" in dicho and "Piura: imagen de las" in dicho
 
 
 def test_un_radar_sin_comprobar_tambien_delata_la_hora_atrasada(lima_sin_comprobar):
