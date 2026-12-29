@@ -39,6 +39,9 @@ DECLARADOS = 0.7
 POCAS = 5
 SIN_NUMERO = "Menos de 5 personas: no se da el número"
 NADIE = "Ningún hospital de este departamento declaró sus camas ese día"
+#: Cuando declararon unas camas y las otras no. Sin la cifra: puede ser una de las que se ocultan.
+FALTAN = {"camas-disponibles": "Sus hospitales no declararon ese día las camas libres; sí las ocupadas por dengue",
+          "camas-dengue-ocupadas": "Sus hospitales no declararon ese día las camas ocupadas por dengue; sí las libres"}
 OCUPADAS, DISPONIBLES = "Camas ocupadas por dengue", "Camas de hospital disponibles"
 
 TABLAS = {"o": "OPENLINE", "r": "RENIPRESS", "m": "MEDIDAS", "c": "Calendario"}
@@ -284,9 +287,12 @@ def _pais(dia: list, regular: list, hasta: datetime) -> list[dict]:
             *_regular(dict(PERU), "PE", regular, hasta)]
 
 
-def _calla(codigo: str) -> list[dict]:
-    return [hueco(f"{id_}:{codigo}", "salud", nombre, "camas", CAMAS, ambito(codigo), NADIE)
-            for id_, nombre in (("camas-dengue-ocupadas", OCUPADAS), ("camas-disponibles", DISPONIBLES))]
+def _calla(codigo: str, dados: set[str]) -> list[dict]:
+    """Las filas que ``dados`` no trae. Si falta una sola, el motivo dice que la otra sí se declaró."""
+    faltan = [(id_, nombre) for id_, nombre in (("camas-dengue-ocupadas", OCUPADAS), ("camas-disponibles", DISPONIBLES))
+              if f"{id_}:{codigo}" not in dados]
+    return [hueco(f"{id_}:{codigo}", "salud", nombre, "camas", CAMAS, ambito(codigo), FALTAN[id_] if len(faltan) == 1 else NADIE)
+            for id_, nombre in faltan]
 
 
 def _departamentos(hospitales: list[list], regulares: list[list], hasta: datetime) -> list[dict]:
@@ -295,8 +301,7 @@ def _departamentos(hospitales: list[list], regulares: list[list], hasta: datetim
     for c in departamentos():
         suyos = _de_dengue(ambito(c), c, *deps[c], hasta) if c in deps else []
         suyos += _regular(ambito(c), c, otras[c], hasta) if c in otras else []
-        dados = {i["id"] for i in suyos}
-        salen += suyos + [h for h in _calla(c) if h["id"] not in dados]
+        salen += suyos + _calla(c, {i["id"] for i in suyos})
     return salen
 
 
