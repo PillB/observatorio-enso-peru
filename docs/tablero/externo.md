@@ -58,7 +58,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
 | `declaraciones` | reporte | 72 h desde la nota | De la misma copia: lo que una autoridad dijo o decidió, según el titular de un medio (`declaracion`). Sin valor ni nivel |
-| `coen-reportes` | reporte | 48 h | Reportes de emergencia del COEN, en PDF, que el recolector del Perú deja en la rama `data-peru`. Fallecidos y desaparecidos por distrito; heridos, damnificados y afectados por departamento. **Es un mínimo**: solo las emergencias cuyo reporte se leyó |
+| `coen-reportes` | reporte | 48 h | Reportes de emergencia del COEN, en PDF, que el recolector del Perú deja en la rama `data-peru`. Fallecidos, desaparecidos y viviendas destruidas por distrito, estas con el día de su reporte; heridos, damnificados y afectados por departamento. **Es un mínimo**: solo las emergencias cuyo reporte se leyó |
 | `indeci-impacto` | manual | 24 h | Se anotan a mano en la consola |
 
 La consola de datos internos toma la lista de fuentes manuales del propio documento (clase `manual`, con producto y

@@ -26,4 +26,4 @@ De paso, los cortes de luz (#338) salían con el texto de uno solo como título.
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T415 | 2026-12-29 | El tablero pide, con la sesión abierta, los dos documentos completos de estaciones | Unos 480 KB sin comprimir por visita, aunque nadie abra «Indicadores» | Es un solo formato, el que valida `docs/estaciones/`; se piden cada 12 horas | Si alguien se queja de la demora con datos móviles |
+| T442 | 2026-12-29 | El tablero pide, con la sesión abierta, los dos documentos completos de estaciones | Unos 480 KB sin comprimir por visita, aunque nadie abra «Indicadores» | Es un solo formato, el que valida `docs/estaciones/`; se piden cada 12 horas | Si alguien se queja de la demora con datos móviles |
