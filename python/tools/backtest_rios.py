@@ -34,7 +34,7 @@ from pathlib import Path
 
 import numpy as np
 
-from enso.estaciones.rios import FUENTE_CAUDAL
+from enso.estaciones.rios import FUENTE_CAUDAL, PARTE_DEL_ROJO
 
 RAIZ = Path(__file__).resolve().parents[2]
 ESTACIONES = RAIZ / "data/rios/estaciones.json"
@@ -162,6 +162,11 @@ def por_tramo(x: np.ndarray, y: np.ndarray) -> list[dict]:
             for a, b in zip(TRAMOS, TRAMOS[1:]) for o in [(x >= a) & (x < b)]]
 
 
+def desde(x: np.ndarray, y: np.ndarray, parte: float) -> dict:
+    """Las crecidas que llegan a esa parte del rojo, y cuántas dejaron registro."""
+    return {"crecidas": int((x >= parte).sum()), "conRegistro": int(y[x >= parte].sum())}
+
+
 def ajusta_curva(x: np.ndarray, y: np.ndarray, vueltas: int = 60) -> tuple[float, float]:
     """P(registro) = logística de ln(caudal/rojo), con una previa suave que impide pendientes absurdas."""
     z, b = np.c_[np.ones(len(x)), np.log(x)], np.array([-1.0, 2.0])
@@ -218,16 +223,20 @@ def adelante(r: Rio, picos: np.ndarray, x: np.ndarray, y: np.ndarray) -> list[di
     return salida
 
 
+def explica(pl: dict) -> bool:
+    return pl["p"] is not None and pl["p"] < P_PLACEBO
+
+
 def estudia(r: Rio) -> dict:
     base = {"codigo": r.codigo, "nombre": r.nombre, "rojo": r.rojo, "areaKm2": r.area,
             "aniosConDato": int((~np.isnan(r.q)).sum() / 365.25)}
     pl = placebo(r)
-    explica = pl["p"] is not None and pl["p"] < P_PLACEBO
-    if not explica:
+    if not explica(pl):
         return {**base, "placebo": pl, "explica": False}
     picos, x = crecidas(r)
     y = con_registro(picos, r.desbordes)
     return {**base, "placebo": pl, "explica": True, "crecidas": len(picos), "conRegistro": int(y.sum()),
+            "alRojo": desde(x, y, 1), "al90": desde(x, y, PARTE_DEL_ROJO),
             "tramos": por_tramo(x, y), "publicable": bool(y.sum() >= MIN_REPORTES), "adelante": adelante(r, picos, x, y)}
 
 
@@ -243,18 +252,20 @@ def comparables(estaciones: list[dict]) -> list[dict]:
     return [e for e in estaciones if e["camels"] and e["rojo"] and e["unidad"] == "m³/s"]
 
 
+def lee_rios(camels: Path, eventos: Path) -> list[Rio]:
+    est = comparables(json.loads(ESTACIONES.read_text(encoding="utf-8"))["estaciones"])
+    areas, fechas = lee_areas(camels), lee_desbordes(eventos, est)
+    return [Rio(e["codigo"], e["nombre"], e["rojo"]["valor"], areas[e["camels"]], lee_caudal(camels, e["camels"], areas[e["camels"]]),
+                separa([(d - INICIO).days for d in fechas[e["codigo"]] if d >= INICIO])) for e in est]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--camels", type=Path, required=True)
     ap.add_argument("--eventos", type=Path, required=True)
     ap.add_argument("--salida", type=Path, default=SALIDA)
     a = ap.parse_args(argv)
-    est = comparables(json.loads(ESTACIONES.read_text(encoding="utf-8"))["estaciones"])
-    areas, fechas = lee_areas(a.camels), lee_desbordes(a.eventos, est)
-    rios = [Rio(e["codigo"], e["nombre"], e["rojo"]["valor"], areas[e["camels"]],
-                lee_caudal(a.camels, e["camels"], areas[e["camels"]]),
-                separa([(d - INICIO).days for d in fechas[e["codigo"]] if d >= INICIO])) for e in est]
-    estudios = [estudia(r) for r in rios]
+    estudios = [estudia(r) for r in lee_rios(a.camels, a.eventos)]
     doc = {"fuentes": [FUENTE_CAUDAL, "Memoria de desastres del observatorio, public/assets/historico/eventos.zip"],
            "caudal": "media diaria, 1981-01-01 a 2025-12-31", "ventanaDias": [-ANTES, DESPUES],
            "juntas": junta(estudios), "estaciones": estudios}

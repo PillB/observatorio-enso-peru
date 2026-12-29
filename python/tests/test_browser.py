@@ -1646,7 +1646,8 @@ def test_a_filter_of_a_list_painted_before_the_map_keeps_the_view_in_the_address
         diarios = pg.locator(".kind-chip[data-kind='diario']")
         expect(diarios).to_be_visible(timeout=10000)
         abiertas.pop().continue_()
-        expect(pg).to_have_url(re.compile("vista=resumen"))
+        # El mapa espera hasta 2 s sus distritos: con la máquina ocupada (3 de 8 corridas del 29-12) no alcanzaban 5 s.
+        expect(pg).to_have_url(re.compile("vista=resumen"), timeout=20000)
         diarios.click()
         expect(pg).to_have_url(re.compile("tipo=diario"))
         expect(pg).to_have_url(re.compile("vista=resumen"))
