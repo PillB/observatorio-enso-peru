@@ -8,6 +8,8 @@ lo que llega después a Sullana y a la desembocadura. Su lluvia tampoco es la mi
 * **No lleva nivel.** El informe no trae umbrales y aquí no se pone ninguno: el color del río sigue siendo el del SENAMHI.
 * **Una casilla vacía no es un cero.** El informe deja en blanco igual el día seco y el pluviómetro que nadie leyó: esa lluvia no
   sale. Un caudal en blanco sale sin dato.
+* **Una cifra que no puede ser es de su punto:** ese punto sale sin dato y los demás siguen. Si son más de dos, lo que cambió es el formato y no
+  sale nada, como con otra columna u otra unidad.
 * **El operador se comprueba a sí mismo:** lo que entró a Poechos menos lo que salió tiene que ser lo que cambió su volumen. El 28 de
   diciembre de 2026 no lo era (8,4 contra 1,5 hm³), y ese día lo que entró sale sin dato.
 """
@@ -65,6 +67,9 @@ TOPE = {"m3/s": 15_000, "mmc": 1_000, "mm": 800}
 #: Lo que pueden diferir entrada menos salida y el cambio de volumen, en hm³. En 19 de los 20 informes leídos que traen los tres datos difieren en menos de 0,1.
 DESCUADRE = 1.0
 HM3_POR_M3S = 0.0864
+#: Puntos con una cifra que no puede ser en un mismo informe: con más, lo que cambió es el formato. En los 59 de noviembre y diciembre de 2026 no hubo ninguna.
+MAX_DUDOSAS = 2
+VACIO, DUDOSO = "El informe de hoy no trae este dato", "La cifra que trae el informe no puede ser"
 #: Se pide el informe de hoy y, si no está, el de ayer.
 DIAS = 2
 
@@ -112,47 +117,58 @@ def _fecha(filas: dict[Clave, dict]) -> date:
         raise FuenteCaida("la fecha de su informe no se lee", str(exc)[:80]) from exc
 
 
-def _valor(texto: str, unidad: str) -> Optional[float]:
+def _valor(texto: str) -> Optional[float]:
     """El número de una casilla, o ``None`` si está vacía."""
     if not texto.strip():
         return None
     try:
-        v = float(texto)
+        return float(texto)
     except ValueError as exc:
         raise FuenteCaida("trae una cifra que no se lee", repr(texto)[:40]) from exc
-    if not abs(v) <= TOPE[unidad]:
-        raise FuenteCaida("trae una cifra imposible", f"{texto[:20]} {unidad}")
-    return v
 
 
 class Informe:
+    """Un informe leído. ``dudosas`` junta las cifras que no pueden ser: (estación, dato) → qué tiene de malo."""
+
     def __init__(self, filas: dict[Clave, dict], hora: datetime):
-        self.filas, self.hora = filas, hora
+        self.filas, self.hora, self.dudosas = filas, hora, {}
+
+    def _posible(self, clave: Clave, columna: str, unidad: str, que: str) -> Optional[float]:
+        texto = self.filas[clave][columna]
+        v = _valor(texto)
+        if v is None or (abs(v) <= TOPE[unidad] and (v >= 0 or clave == CAMBIO)):
+            return v
+        self.dudosas[(clave, que)] = f"dice {texto.strip()[:20]} {unidad}"
+        return None
 
     def dato(self, clave: Clave, columna: str) -> Optional[float]:
-        """Lo que dice una casilla de caudal o de volumen. ``None`` si está vacía o si la fila no vino."""
+        """Lo que dice una casilla de caudal o de volumen. ``None`` si está vacía, si no puede ser o si la fila no vino."""
         fila = self.filas.get(clave)
         if fila is None:
             return None
         if fila["UNIDAD_MEDIDA"].strip() != UNIDADES[clave]:
             raise FuenteCaida("cambió la unidad de una estación", f"{clave[1]}: {fila['UNIDAD_MEDIDA'][:20]!r}")
-        v = _valor(fila[columna], UNIDADES[clave])
-        if v is not None and v < 0 and clave != CAMBIO:
-            raise FuenteCaida("trae un caudal o un volumen negativo", clave[1])
-        return v
+        return self._posible(clave, columna, UNIDADES[clave], "rio")
 
     def lluvia(self, clave: Clave) -> Optional[float]:
-        v = _valor(self.filas[clave]["PRECIP24H"], "mm") if clave in self.filas else None
-        if v is not None and v < 0:
-            raise FuenteCaida("trae una lluvia negativa", clave[1])
-        return v
+        return self._posible(clave, "PRECIP24H", "mm", "lluvia") if clave in self.filas else None
+
+    def duda(self, *claves: Clave, que: str = "rio") -> bool:
+        return any((c, que) in self.dudosas for c in claves)
+
+    def avisos(self) -> list[tuple[str, str]]:
+        """Una cifra mala es de su punto. Varias a la vez son un cambio de formato, y entonces no vale ninguna."""
+        dichas = [f"{clave[1]}: {que}" for (clave, _), que in self.dudosas.items()]
+        if len(dichas) > MAX_DUDOSAS:
+            raise FuenteCaida(f"trae {len(dichas)} cifras que no pueden ser", "; ".join(dichas)[:200])
+        return [("tablero-fila-ilegible", f"PECHP, {d}; ese punto sale sin dato") for d in dichas]
 
 
 def _donde(p: Punto) -> dict:
     return {"nivel": "estacion", "codigo": p.codigo, "nombre": p.nombre}
 
 
-def _sale(inf: Informe, base: tuple, valor: Optional[float], motivo: str = "El informe de hoy no trae este dato") -> dict:
+def _sale(inf: Informe, base: tuple, valor: Optional[float], motivo: str = VACIO) -> dict:
     return hueco(*base, motivo) if valor is None else indicador(*base, valor, inf.hora)
 
 
@@ -160,9 +176,12 @@ def _caudales(inf: Informe, clave: Clave, p: Punto, que: str) -> list[dict]:
     """El caudal de las 07:00 y el mayor de las 24 horas: el río pudo crecer y bajar en la noche."""
     maximo, ahora = inf.dato(clave, "MAXIMO24H"), inf.dato(clave, "CAUDAL07H")
     if None not in (maximo, ahora) and maximo < ahora:
-        raise FuenteCaida("trae un máximo del día menor que el caudal de las 07:00", clave[1])
-    return [_sale(inf, (f"caudal:{p.codigo}", "rios", f"{que}, a las 07:00", "m3/s", PECHP, _donde(p)), ahora),
-            _sale(inf, (f"caudal-maximo:{p.codigo}", "rios", f"{que}, máximo en 24 horas", "m3/s", PECHP, _donde(p)), maximo)]
+        inf.dudosas[(clave, "rio")] = f"el máximo del día ({maximo:g}) es menor que el caudal de las 07:00 ({ahora:g})"
+    motivo = VACIO
+    if inf.duda(clave):
+        ahora, maximo, motivo = None, None, DUDOSO
+    return [_sale(inf, (f"caudal:{p.codigo}", "rios", f"{que}, a las 07:00", "m3/s", PECHP, _donde(p)), ahora, motivo),
+            _sale(inf, (f"caudal-maximo:{p.codigo}", "rios", f"{que}, máximo en 24 horas", "m3/s", PECHP, _donde(p)), maximo, motivo)]
 
 
 def _descuadre(inf: Informe) -> Optional[float]:
@@ -171,24 +190,32 @@ def _descuadre(inf: Informe) -> Optional[float]:
     return None if None in (entra, sale, cambio) else abs((entra - sale) * HM3_POR_M3S - cambio)
 
 
+def _entrada(inf: Informe) -> tuple[Optional[float], str, list[tuple[str, str]]]:
+    """Lo que entró a la represa, por qué falta y el aviso. Con una cifra dudosa en la cuenta no hay cómo comprobarlo, y no sale."""
+    descuadre, entra = _descuadre(inf), inf.dato(ENTRADA, "PROMEDIO24H")
+    if inf.duda(ENTRADA, SALE, CAMBIO):
+        return None, DUDOSO, []
+    if descuadre is not None and descuadre > DESCUADRE:
+        return None, "El informe se contradice: lo que entró menos lo que salió no es lo que cambió el volumen", [
+            ("tablero-fila-ilegible", f"Poechos: entrada menos salida y cambio de volumen difieren en {descuadre:.1f} hm³; no se publica lo que entró")]
+    return entra, VACIO, []
+
+
 def _poechos(inf: Informe) -> tuple[list[dict], list[tuple[str, str]]]:
     """Lo que suelta, lo que le entró y lo que guarda la represa, y el aviso si sus cuentas no cuadran."""
     base = ("caudal-entrada:PECHP-POECHOS", "rios", "Caudal medio que entró a la represa en 24 horas", "m3/s", PECHP, _donde(POECHOS))
-    descuadre, entra = _descuadre(inf), inf.dato(ENTRADA, "PROMEDIO24H")
-    avisos = []
-    if descuadre is not None and descuadre > DESCUADRE:
-        entra = None
-        avisos = [("tablero-fila-ilegible", f"Poechos: entrada menos salida y cambio de volumen difieren en {descuadre:.1f} hm³; no se publica lo que entró")]
-    motivo = "El informe se contradice: lo que entró menos lo que salió no es lo que cambió el volumen" if avisos else "El informe de hoy no trae este dato"
     volumen = ("embalse-volumen:PECHP-POECHOS", "rios", "Agua guardada en la represa", "hm³", PECHP, _donde(POECHOS))
+    entra, motivo, avisos = _entrada(inf)
+    guarda = inf.dato(VOLUMEN, "CAUDAL07H")
     return [*_caudales(inf, SALIDA, POECHOS, "Caudal que la represa suelta al río Chira"), _sale(inf, base, entra, motivo),
-            _sale(inf, volumen, inf.dato(VOLUMEN, "CAUDAL07H"))], avisos
+            _sale(inf, volumen, guarda, DUDOSO if inf.duda(VOLUMEN) else VACIO)], avisos
 
 
 def _lluvias(inf: Informe) -> list[dict]:
-    medidas = [(p, inf.lluvia(clave)) for clave, p in LLUVIA.items()]
-    return [indicador(f"lluvia-dia:{p.codigo}", "lluvia", "Lluvia en 24 horas, hasta las 07:00", "mm", PECHP, _donde(p), mm, inf.hora)
-            for p, mm in medidas if mm is not None]
+    """La de cada punto que la trae. Una casilla vacía no sale; una cifra que no puede ser sale sin dato."""
+    medidas = [(clave, p, inf.lluvia(clave)) for clave, p in LLUVIA.items()]
+    return [_sale(inf, (f"lluvia-dia:{p.codigo}", "lluvia", "Lluvia en 24 horas, hasta las 07:00", "mm", PECHP, _donde(p)), mm, DUDOSO)
+            for clave, p, mm in medidas if mm is not None or inf.duda(clave, que="lluvia")]
 
 
 def _al_dia(filas: list[dict], hora: datetime, ahora: datetime) -> list[dict]:
@@ -205,12 +232,13 @@ def lee(ctx: Contexto) -> Lectura:
     hora = no_futura(datetime(dia.year, dia.month, dia.day, HORA, tzinfo=LIMA).astimezone(UTC), ctx.ahora)
     inf = Informe(filas, hora)
     rios = [i for clave, p in RIOS.items() for i in _caudales(inf, clave, p, "Caudal")]
-    if all(i["valor"] is None for i in rios):
-        raise FuenteCaida("su informe no trae el caudal de ningún río")
     poechos, avisos = _poechos(inf)
     lluvias = _lluvias(inf)
+    avisos = [*inf.avisos(), *avisos]
+    if all(i["valor"] is None for i in rios):
+        raise FuenteCaida("su informe no trae el caudal de ningún río")
     leidos = sum(i["valor"] is not None for i in rios if i["id"].startswith("caudal:"))
-    detalle = f"Informe del {dia:%d/%m} a las 07:00: caudal en {leidos} de {len(RIOS)} puntos y lluvia en {len(lluvias)} de {len(LLUVIA)}. Donde no hay lluvia anotada no se sabe si no llovió o no se midió"
+    detalle = f"Informe del {dia:%d/%m} a las 07:00: caudal en {leidos} de {len(RIOS)} puntos y lluvia en {sum(i['valor'] is not None for i in lluvias)} de {len(LLUVIA)}. Donde no hay lluvia anotada no se sabe si no llovió o no se midió"
     return Lectura(_al_dia([*rios, *poechos, *lluvias], hora, ctx.ahora), hora, (len(RIOS), leidos), detalle, avisos)
 
 

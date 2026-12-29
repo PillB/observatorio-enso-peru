@@ -97,11 +97,6 @@ def test_un_caudal_en_blanco_queda_sin_dato():
     ("CAUDAL07H", "CAUDAL_07", "columnas"),
     ("SULLANA)\",m3/s", "SULLANA)\",l/s", "unidad"),
     ("2350.00,2072.00,2350.00", "\"2350,00\",2072.00,2350.00", "no se lee"),
-    ("2350.00,2072.00,2350.00", "2350.00,2072.00,235.00", "máximo"),
-    ("2350.00,2072.00,2350.00", "-2350.00,2072.00,2350.00", "negativo"),
-    ("2350.00,2072.00,2350.00", "2350000.00,2072.00,2350000.00", "imposible"),
-    ("2350.00,2072.00,2350.00", "nan,2072.00,2350.00", "imposible"),
-    ("88.00\r\n", "-88.00\r\n", "lluvia negativa"),
     ("29/12/2026,\"RÍO CHIRA\",ARDILLA", "28/12/2026,\"RÍO CHIRA\",ARDILLA", "mezcla días"),
     ("\"RÍO CHIRA\",\"EL CIRUELO\"", "\"RÍO CHIRA\",ARDILLA", "dos veces"),
 ])
@@ -109,6 +104,76 @@ def test_un_cambio_de_formato_no_publica_nada(viejo, nuevo, dice):
     nuevo, viejo = (x if "\r\n" in HOY.decode("utf-8-sig") else x.replace("\r\n", "\n") for x in (nuevo, viejo))
     with pytest.raises(FuenteCaida, match=dice):
         lee(cambia(viejo, nuevo))
+
+
+SULLANA = "2350.00,2072.00,2350.00"
+
+
+def _aparta(lectura, codigo: str):
+    """Lo que dicen los ríos de un punto, y todas las demás filas."""
+    suyas = [i for i in lectura.indicadores if i["dimension"] == "rios" and i["ambito"]["codigo"] == codigo]
+    return [(i["valor"], i["estado"], i["motivo"]) for i in suyas], [i for i in lectura.indicadores if i not in suyas]
+
+
+@pytest.mark.parametrize("nuevo", ["2350.00,2072.00,235.00", "-2350.00,2072.00,2350.00", "2350000.00,2072.00,2350000.00", "2350.00,2072.00,15000.01", "nan,2072.00,2350.00"])
+def test_una_cifra_que_no_puede_ser_deja_sin_dato_solo_a_su_punto(nuevo):
+    lectura = lee(cambia(SULLANA, nuevo))
+    (malos, demas), (_, antes) = _aparta(lectura, "PECHP-SULLANA"), _aparta(lee(), "PECHP-SULLANA")
+    assert malos == [(None, "sin_dato", p.DUDOSO)] * 2 and demas == antes
+    assert [c for c, _ in lectura.avisos] == ["tablero-fila-ilegible"] and "SULLANA" in lectura.avisos[0][1] and lectura.censo == (8, 7)
+
+
+def test_el_tope_justo_todavia_vale():
+    i = {x["id"]: x["valor"] for x in lee(cambia(SULLANA, "2350.00,2072.00,15000.00")).indicadores}
+    assert i["caudal-maximo:PECHP-SULLANA"] == 15000
+
+
+def _con(cambios: dict) -> bytes:
+    """El informe del 29 con otras casillas: {(clave, columna): texto}."""
+    filas = p._filas(HOY)
+    for (clave, columna), texto in cambios.items():
+        filas[clave][columna] = texto
+    salida = io.StringIO()
+    escribe = csv.DictWriter(salida, list(filas[p.ENTRADA]))
+    escribe.writeheader()
+    escribe.writerows(filas.values())
+    return salida.getvalue().encode()
+
+
+RIO = list(p.RIOS)
+
+
+def test_dos_cifras_malas_son_de_su_punto_y_tres_un_cambio_de_formato():
+    mal = {(k, "CAUDAL07H"): "99999" for k in RIO[:3]}
+    r = lee(_con(dict(list(mal.items())[:2])))
+    assert (r.censo, len(r.avisos)) == ((8, 6), 2)
+    with pytest.raises(FuenteCaida, match="3 cifras que no pueden ser"):
+        lee(_con(mal))
+
+
+def test_las_columnas_cambiadas_de_sitio_no_publican_nada():
+    """Con el máximo y el caudal de las 07:00 al revés, los puntos donde son iguales pasarían; los demás delatan el cambio."""
+    filas = p._filas(HOY)
+    with pytest.raises(FuenteCaida, match="no pueden ser"):
+        lee(_con({(k, a): filas[k][b] for k in RIO for a, b in (("CAUDAL07H", "MAXIMO24H"), ("MAXIMO24H", "CAUDAL07H"))}))
+
+
+@pytest.mark.parametrize("texto", ["-88.00", "800.1"])
+def test_una_lluvia_que_no_puede_ser_no_toca_el_caudal_del_mismo_punto(texto):
+    r = lee(_con({(("RÍO CHIRA", "ARDILLA"), "PRECIP24H"): texto}))
+    i = {x["id"]: x for x in r.indicadores}
+    assert (i["lluvia-dia:PECHP-ARDILLA"]["estado"], i["lluvia-dia:PECHP-ARDILLA"]["motivo"]) == ("sin_dato", p.DUDOSO)
+    assert i["caudal:PECHP-ARDILLA"]["valor"] == 1875 and len(r.avisos) == 1
+    llenas = sum(x["valor"] is not None for x in r.indicadores if x["id"].startswith("lluvia-dia"))
+    assert f"lluvia en {llenas} de 12" in r.detalle
+
+
+@pytest.mark.parametrize("clave, columna, sin", [
+    (p.SALE, "PROMEDIO24H", "caudal-entrada:PECHP-POECHOS"), (p.CAMBIO, "PROMEDIO24H", "caudal-entrada:PECHP-POECHOS"),
+    (p.ENTRADA, "PROMEDIO24H", "caudal-entrada:PECHP-POECHOS"), (p.VOLUMEN, "CAUDAL07H", "embalse-volumen:PECHP-POECHOS")])
+def test_una_cifra_mala_de_poechos_quita_lo_que_depende_de_ella(clave, columna, sin):
+    r = lee(_con({(clave, columna): "99999"}))
+    assert {x["id"] for x in r.indicadores if x["motivo"] == p.DUDOSO} == {sin} and len(r.avisos) == 1
 
 
 @pytest.mark.parametrize("cuerpo", [b"", b"<html>No hay datos para la fecha solicitada.</html>", HOY[:700], HOY.split(b"\n")[0] + b"\n", "ñ".encode("latin1") + HOY])
