@@ -33,6 +33,8 @@ test('de un tramo se leen la ruta, el kilómetro, la causa, el límite, entre qu
   assert.deepEqual([sin.km, sin.que, sin.desde], ['sin kilómetro en el reporte', 'derrumbe', null]);
   const duda = tramoDe(familia({ ...MATEO, nombre: 'PE-22, km 1+000, paso restringido por huaico; un solo carril (fecha del daño; no se sabe si cambió después). Tramo: A - B' }));
   assert.deepEqual([duda.que, duda.incierta, duda.entre, o.incierta], ['huaico, un solo carril', true, 'A - B', false]);
+  const atico = tramoDe(familia({ ...OCONA, nombre: 'Panamericana Sur, km 722+800 a 735+000, paso restringido por derrumbe (hubo huaicos); un solo carril. Tramo: Atico - Ocoña' }));
+  assert.deepEqual([atico.que, atico.entre], ['derrumbe (hubo huaicos), un solo carril', 'Atico - Ocoña']);
   const vieja = tramoDe(familia({ ...SUYO, nombre: 'PE-08, km 1+000, cerrada por derrumbe (el reporte dice que desde el 05/03/2024). Tramo: A - B' }));
   assert.deepEqual([vieja.que, vieja.desde, vieja.entre], ['derrumbe', Date.parse('2024-03-05T05:00:00Z'), 'A - B']);
   assert.equal(tramoDe(familia({ ...SUYO, nombre: 'Vía cortada' })), null);

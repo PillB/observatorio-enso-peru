@@ -1,8 +1,8 @@
-"""Carreteras nacionales interrumpidas o restringidas: el reporte de cada mañana del centro de emergencias del MTC.
+"""Carreteras nacionales interrumpidas o restringidas: el reporte diario del centro de emergencias del MTC.
 
-El MTC sube un libro de Excel al día. La hoja ``Transportes`` trae una fila por tramo afectado y la hoja ``Resumen``, los
-totales: solo se publica si las dos coinciden. Si la tabla del equipo (``ext_mtc_tabla``) trae un reporte igual o más nuevo, por
-ejemplo el de la noche, vale ella; el libro es el respaldo. Cubre la red vial nacional: una vía regional o vecinal cortada no figura.
+El MTC sube dos libros de Excel al día, el de la mañana y el de la noche, cada uno en su página. La hoja ``Transportes`` trae una fila por tramo afectado y la hoja ``Resumen``, los
+totales: solo se publica si las dos coinciden. Si la tabla del equipo (``ext_mtc_tabla``) trae un reporte igual o más nuevo,
+vale ella; el libro más nuevo de las dos páginas es el respaldo. Cubre la red vial nacional: una vía regional o vecinal cortada no figura.
 Reemplazó al registro a mano: la SUTRAN responde 403 a la lectura automática (``docs/tablero/externo.md``).
 
 De cada tramo afectado se dicen además la fecha del hecho, el distrito, la vía, el kilómetro, qué pasó y si se puede pasar. El libro trae nombres y
@@ -24,6 +24,9 @@ from .ext_base import (HORAS_HECHO, LIMA, PERU, UN_ANIO, UTC, Contexto, Fuente, 
                        codigo_distrito, de_esta_corrida, horas, indicador)
 
 PAGINA = "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos"
+PAGINA_NOCHE = "https://www.gob.pe/institucion/mtc/informes-publicaciones/3449434-reportes-diarios-nocturno"
+#: (turno, clave, página). El 28 de diciembre de 2026 no hubo reporte de la mañana y el de la noche traía 15 vías cerradas.
+PAGINAS = (("noche", "mtc-pagina-noche.html", PAGINA_NOCHE), ("dia", "mtc-pagina.html", PAGINA))
 #: Sale cada mañana, también los domingos y feriados. Con 36 horas ya faltó uno.
 MTC = Fuente("mtc-vias", "MTC, centro de emergencias", "Reporte diario de vías nacionales", PAGINA,
              "Información pública (Ley N° 27806)", "reporte", 36, "transporte")
@@ -153,7 +156,7 @@ def _hecho(fila: list) -> dict:
     codigo, lugar = _lugar(_texto(fila, 3))
     return {"id": _texto(fila, 1) or _texto(fila, 0), "codigo": codigo, "lugar": lugar, "dia": dia and dia.isoformat(),
             "libro": dia and dia.isoformat(), "familia": familia, "limite": limite,
-            "via": (via[1] or via[0]) if via else "Vía nacional", "km": _kilometros(_texto(fila, 4)), "que": _limpia(que)[:80] or "causa no dicha",
+            "via": (via[1] or via[0]) if via else "Vía nacional", "km": _kilometros(_texto(fila, 4)), "que": tabla.con_huaicos(_limpia(que)[:80] or "causa no dicha", _texto(fila, 7)),
             "tramo": _tras("tramo", _texto(fila, 4)), "alterna": _tras("ruta alterna", _texto(fila, 7))}
 
 
@@ -270,21 +273,21 @@ def _comprobada(ctx: Contexto, suyo: dict, guardado: Optional[dict]) -> dict:
     return suyo | {"resumen": resumen}
 
 
-def _anterior(ctx: Contexto, suyo: Optional[dict], guardado: Optional[dict], dia: date, avisos: list) -> list[dict]:
+def _anterior(ctx: Contexto, suyo: Optional[dict], guardado: Optional[dict], cuando: str, avisos: list) -> list[dict]:
     """Los tramos del último reporte anterior al libro. Los de la tabla solo sirven si sus totales se comprobaron: una tabla
     rechazada no puede fechar nada."""
-    previo = guardado if guardado and _cuando(guardado) <= f"{dia.isoformat()} dia" else None
-    if suyo and (_cuando(previo) if previo else "") < _cuando(suyo) < f"{dia.isoformat()} dia":
+    previo = guardado if guardado and _cuando(guardado) <= cuando else None
+    if suyo and (_cuando(previo) if previo else "") < _cuando(suyo) < cuando:
         previo = _intenta(lambda: _comprobada(ctx, suyo, previo), "no se usa la tabla de vías", avisos) or previo
     return previo["hechos"] if previo else []
 
 
-def _del_libro(ctx: Contexto, dia: date, url: str, antes: Callable[[date], list[dict]]) -> dict:
-    """El libro de la mañana. ``antes`` da los tramos del reporte anterior, que dicen cuáles cambiaron de estado."""
-    _de_hoy(ctx, dia.isoformat())
-    tramos, hechos = lee_libro(ctx.pedir("mtc-reporte.xlsx", url))
-    _desde_que_cambio(hechos, antes(dia), dia)
-    return {"dia": dia.isoformat(), "url": url, "tramos": tramos, "hechos": hechos}
+def _del_libro(ctx: Contexto, enlace: dict, antes: Callable[[str], list[dict]]) -> dict:
+    """El libro de un turno. ``antes`` da los tramos del reporte anterior, que dicen cuáles cambiaron de estado."""
+    _de_hoy(ctx, enlace["dia"])
+    tramos, hechos = lee_libro(ctx.pedir("mtc-reporte.xlsx", enlace["url"]))
+    _desde_que_cambio(hechos, antes(_cuando(enlace)), date.fromisoformat(enlace["dia"]))
+    return enlace | {"tramos": tramos, "hechos": hechos}
 
 
 def _intenta(lee: Callable[[], object], porque: str, avisos: list[tuple[str, str]]):
@@ -296,15 +299,26 @@ def _intenta(lee: Callable[[], object], porque: str, avisos: list[tuple[str, str
         return None
 
 
-def _candidatos(ctx: Contexto, suyo: Optional[dict], enlace: Optional[tuple[date, str]], avisos: list) -> list[tuple]:
+def _del_turno(ctx: Contexto, turno: str, clave: str, pagina: str) -> dict:
+    """El reporte más nuevo de una de las dos páginas del MTC, todavía sin bajar: ``{dia, turno, url}``."""
+    dia, url = ultimo_enlace(ctx.pedir(clave, pagina).decode("utf-8", errors="replace"))
+    return {"dia": dia.isoformat(), "turno": turno, "url": url}
+
+
+def _enlaces(ctx: Contexto, avisos: list) -> list[dict]:
+    """El último libro de cada página que respondió."""
+    return [e for e in (_intenta(lambda p=p: _del_turno(ctx, *p), f"no llegó la página del MTC ({p[0]})", avisos) for p in PAGINAS) if e]
+
+
+def _candidatos(ctx: Contexto, suyo: Optional[dict], enlaces: list[dict], avisos: list) -> list[tuple]:
     """Los reportes a mano, del más nuevo al más viejo: (cuándo, preferencia si empatan, cómo leerlo, qué decir si falla)."""
     guardado, out = _guardado(ctx), []
     if suyo:
         out.append((_cuando(suyo), 3, lambda: _comprobada(ctx, suyo, guardado), "no se usa la tabla de vías"))
     if guardado:
-        out.append((_cuando(guardado), 2 if enlace and guardado["url"] == enlace[1] else 0, lambda: guardado, ""))
-    if enlace:
-        out.append((f"{enlace[0].isoformat()} dia", 1, lambda: _del_libro(ctx, *enlace, lambda dia: _anterior(ctx, suyo, guardado, dia, avisos)), "no se usa el libro de la mañana"))
+        out.append((_cuando(guardado), 2 if guardado["url"] in [e["url"] for e in enlaces] else 0, lambda: guardado, ""))
+    for e in enlaces:
+        out.append((_cuando(e), 1, lambda e=e: _del_libro(ctx, e, lambda cuando: _anterior(ctx, suyo, guardado, cuando, avisos)), f"no se usa el libro del MTC ({e['turno']})"))
     return sorted(out, key=lambda c: c[:2], reverse=True)
 
 
@@ -312,10 +326,10 @@ def _reporte(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
     """(el reporte más nuevo que se pudo leer, avisos). Nunca se vuelve a uno más viejo que el de la corrida anterior."""
     avisos: list[tuple[str, str]] = []
     suyo = _intenta(lambda: _de_tabla(ctx), "no se usa la tabla de vías", avisos)
-    enlace = _intenta(lambda: ultimo_enlace(ctx.pedir("mtc-pagina.html", PAGINA).decode("utf-8", errors="replace")), "no llegó la página del MTC", avisos)
-    if not suyo and not enlace:
+    enlaces = _enlaces(ctx, avisos)
+    if not suyo and not enlaces:
         raise FuenteCaida(avisos[-1][1])
-    for _, _, lee, porque in _candidatos(ctx, suyo, enlace, avisos):
+    for _, _, lee, porque in _candidatos(ctx, suyo, enlaces, avisos):
         r = _intenta(lee, porque, avisos)
         if r:
             ctx.estado["mtc"] = r

@@ -35,7 +35,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
-| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel que el centro de emergencias del MTC sube cada mañana a gob.pe. El de la noche cuenta desde las 12:00 |
+| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel más nuevo de los dos que el centro de emergencias del MTC sube cada día a gob.pe, el de la mañana y el de la noche, cada uno en su página. El de la noche cuenta desde las 12:00 |
 | `minem-emergencias`, `minem-emergencia` | reporte | 36 h; cada una, hasta que otra norma la termine o venza su plazo | Normas del MINEM en la búsqueda de gob.pe (RSS) |
 | `contraloria-medicinas`, `contraloria-faltantes` | reporte | 36 h; las notas, 30 días | Notas de la Contraloría en la misma búsqueda |
 | `inei-precios` | reporte | 36 días | Informe mensual de precios del INEI, en PDF: alza anual en 26 ciudades |
@@ -101,7 +101,9 @@ falta y, si una edición nueva no llega, sigue la anterior con su fecha.
 
 El reporte del MTC cubre solo la red vial nacional, y trae nombres y teléfonos: se leen el departamento y el estado de cada
 tramo, la vía, el kilómetro, el lugar, la fecha y la primera línea del hecho; del resto del texto solo se busca si se pasa por un
-carril, por horas o de manera limitada, y no se copia. El distrito se ubica por sus tres nombres; si uno no figura, queda el departamento.
+carril, por horas o de manera limitada, y si hubo huaicos, y no se copia. El MTC marca una sola causa por tramo: el 28 de diciembre de 2026 los siete
+tramos cerrados de Arequipa figuraban como derrumbe, erosión o pérdida de plataforma, y el relato de los siete nombraba huaicos. Por eso la causa sale como
+«derrumbe (hubo huaicos)». Un huaico posible, que se previene o que no ocurrió no cuenta (T300). El reporte cuenta tramos, no huaicos. El distrito se ubica por sus tres nombres; si uno no figura, queda el departamento.
 El libro conserva la fecha del primer daño: si un tramo cambia de estado de un reporte al siguiente, rige el día del cambio. Si a un tramo le falta uno de
 esos datos se dice; no tumba los conteos. Un corte de agua cuenta entre su inicio y la hora en que la empresa **prevé** reponerlo: el registro no
 confirma que haya vuelto. La oficina de Lima de la SUNASS incluye al Callao: se separan con el distrito de la ficha de cada

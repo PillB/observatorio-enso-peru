@@ -13,6 +13,7 @@ import re
 from datetime import date
 from typing import Callable, Optional
 
+from ..textnorm import fold
 from .ext_base import FuenteCaida, ambito, codigo_dep, distritos
 
 CSV = "https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-vias-mtc/vias_mtc.csv"
@@ -28,6 +29,21 @@ _LIBRO = re.compile(r"https://cdn\.www\.gob\.pe/uploads/document/file/\d+/[\w-]+
 _INTEROCEANICA = "Corredor Vial Interoceánico Sur"
 NOMBRES = {"PE-1N": "Panamericana Norte", "PE-1S": "Panamericana Sur", "PE-22": "Carretera Central",
            **dict.fromkeys(("PE-30A", "PE-30C", "PE-34B", "PE-36A"), _INTEROCEANICA)}
+
+
+_HUAICO = re.compile(r"\bhua[iy]cos?\b")
+#: Antes de la palabra: lo que se teme, se previene o no pasó, y los sitios que se llaman así.
+_NO_OCURRIO = re.compile(r"\b(?:posibles?|probables?|eventual(?:es)?|riesgos?|peligro|prevenir|evitar|sin|no|ni) (?:\w+ ){0,3}$"
+                         r"|\b(?:quebrada|sector|puente|rio|cerro|caserio|anexo|poblado) (?:el |los )?$")
+
+
+def con_huaicos(que: str, relato: str) -> str:
+    """La causa que marcó el MTC y, si solo el relato cuenta que hubo huaicos, también eso. El 28 de diciembre de 2026 los siete
+    tramos cerrados de Arequipa figuraban como derrumbe, erosión o pérdida de plataforma, y ninguno como huaico."""
+    texto = " ".join(fold(relato).split())
+    if _HUAICO.search(fold(que)) or not any(not _NO_OCURRIO.search(texto[:m.start()]) for m in _HUAICO.finditer(texto)):
+        return que
+    return f"{que} (hubo huaicos)"
 
 
 def _filas(cuerpo: bytes, columnas: set[str]) -> list[dict]:
@@ -118,7 +134,7 @@ def _hecho(fila: dict, clasifica: Callable, limpia: Callable, del_texto: Callabl
     codigo = _codigo(fila)
     lugar = fila["distrito"] or fila["provincia"] or "lugar sin precisar"
     return {"id": fila["codigo"], "codigo": codigo, "lugar": f"{lugar} ({ambito(codigo[:2])['nombre']})", "dia": dia, "libro": libro, "familia": familia,
-            "limite": limite, "via": NOMBRES.get(fila["ruta"], fila["ruta"]) or "Vía nacional", "km": _kilometros(fila, del_texto), "que": limpia(fila["evento"])[:80] or "causa no dicha",
+            "limite": limite, "via": NOMBRES.get(fila["ruta"], fila["ruta"]) or "Vía nacional", "km": _kilometros(fila, del_texto), "que": con_huaicos(limpia(fila["evento"])[:80] or "causa no dicha", relato),
             "tramo": limpia(fila["tramo"]), "alterna": limpia(fila["ruta_alterna"])}
 
 

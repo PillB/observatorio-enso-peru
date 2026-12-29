@@ -16,8 +16,8 @@ from collections import Counter
 import pytest
 from enso.tablero import ext_mtc, ext_mtc_tabla
 from enso.tablero.ext_base import FuenteCaida
-from tests.test_tablero_externo import FIXTURES
-from tests.test_tablero_externo_servicios import PAGINA, con
+from tests.test_tablero_externo import FIXTURES, contexto
+from tests.test_tablero_externo_servicios import NOCHE_VIEJA, PAGINA, con
 
 CUERPO = gzip.decompress((FIXTURES / "vias-mtc-2026-12-26.csv.gz").read_bytes())
 AHORA = "2026-12-27T01:00:00Z"
@@ -56,8 +56,8 @@ def _de_noche(f: dict) -> dict:
     return f | {"ultimo_reporte": f["ultimo_reporte"].replace("26 dia", "26 noche")}
 
 
-def _vias(cuerpo=CUERPO, pagina=ENLACE.format("26-12-26"), ahora=AHORA, estado=None, resumen=RESUMEN, reportes=SIN_LISTA):
-    return con(ext_mtc.vias, {ext_mtc_tabla.CLAVE: cuerpo, ext_mtc_tabla.CLAVE_REPORTES: reportes, "mtc-pagina.html": pagina, "mtc-resumen.xlsx": resumen, "mtc-reporte.xlsx": LIBRO}, ahora, {} if estado is None else estado)
+def _vias(cuerpo=CUERPO, pagina=ENLACE.format("26-12-26"), ahora=AHORA, estado=None, resumen=RESUMEN, reportes=SIN_LISTA, noche=NOCHE_VIEJA):
+    return con(ext_mtc.vias, {ext_mtc_tabla.CLAVE: cuerpo, ext_mtc_tabla.CLAVE_REPORTES: reportes, "mtc-pagina-noche.html": noche, "mtc-pagina.html": pagina, "mtc-resumen.xlsx": resumen, "mtc-reporte.xlsx": LIBRO}, ahora, {} if estado is None else estado)
 
 
 def _hechos(cuerpo=CUERPO) -> dict[str, dict]:
@@ -70,7 +70,7 @@ def test_la_tabla_cuadra_con_el_resumen_del_mtc_y_el_libro_no_se_baja():
     ids, lectura, pedidos = _vias()
     assert (ids["vias:PE"]["valor"], ids["vias:PE"]["denominador"], lectura.avisos) == (6, 124, [])
     assert [ids[f"vias:{c}"]["valor"] for c in ("04", "21", "14", "20", "15")] == [2, 2, 1, 1, 0]
-    assert pedidos == ["vias-mtc.csv", "vias-mtc-reportes.csv", "mtc-pagina.html", "mtc-resumen.xlsx"]
+    assert pedidos == ["vias-mtc.csv", "vias-mtc-reportes.csv", "mtc-pagina-noche.html", "mtc-pagina.html", "mtc-resumen.xlsx"]
     assert Counter(h["familia"] for h in _hechos().values()) == {"tramo": 6, "via-limitada": 16, "via-demora": 102}
 
 
@@ -111,7 +111,7 @@ def test_vale_la_tabla_si_su_reporte_es_igual_o_mas_nuevo(cuerpo, libro, hasta):
 
 def test_si_el_libro_es_mas_nuevo_vale_el_libro():
     libro = (FIXTURES / "mtc-reporte.xlsx").read_bytes()
-    ids, lectura, _ = con(ext_mtc.vias, {ext_mtc_tabla.CLAVE_REPORTES: SIN_LISTA, ext_mtc_tabla.CLAVE: _tabla(_de_noche), "mtc-pagina.html": ENLACE.format("27-12-26"), "mtc-resumen.xlsx": RESUMEN, "mtc-reporte.xlsx": libro},
+    ids, lectura, _ = con(ext_mtc.vias, {ext_mtc_tabla.CLAVE_REPORTES: SIN_LISTA, "mtc-pagina-noche.html": NOCHE_VIEJA, ext_mtc_tabla.CLAVE: _tabla(_de_noche), "mtc-pagina.html": ENLACE.format("27-12-26"), "mtc-resumen.xlsx": RESUMEN, "mtc-reporte.xlsx": libro},
                           "2026-12-27T14:00:00Z", {})
     assert (ids["vias:PE"]["valor"], ids["vias:PE"]["datosHasta"], lectura.avisos) == (7, "2026-12-27T05:00:00Z", [])
 
@@ -121,7 +121,7 @@ def test_el_libro_toma_de_la_tabla_desde_cuando_esta_cerrada_una_via():
     estado: dict = {}
     pagina = ENLACE.format("27-12-26")
     libro = (FIXTURES / "mtc-reporte.xlsx").read_bytes()
-    con(ext_mtc.vias, {ext_mtc_tabla.CLAVE_REPORTES: SIN_LISTA, ext_mtc_tabla.CLAVE: CUERPO, "mtc-pagina.html": pagina, "mtc-resumen.xlsx": RESUMEN, "mtc-reporte.xlsx": libro}, "2026-12-27T14:00:00Z", estado)
+    con(ext_mtc.vias, {ext_mtc_tabla.CLAVE_REPORTES: SIN_LISTA, "mtc-pagina-noche.html": NOCHE_VIEJA, ext_mtc_tabla.CLAVE: CUERPO, "mtc-pagina.html": pagina, "mtc-resumen.xlsx": RESUMEN, "mtc-reporte.xlsx": libro}, "2026-12-27T14:00:00Z", estado)
     assert next(h for h in estado["mtc"]["hechos"] if h["id"] == "VIALES-006971")["dia"] == "2026-12-26"
 
 
@@ -184,7 +184,7 @@ def test_el_libro_no_se_compara_con_un_reporte_posterior():
     """La tabla de la noche no cuadra y queda el libro de esa mañana: lo que pasó después no le cambia la fecha."""
     estado: dict = {}
     _vias(_con_atico("2026-12-26 noche", "restringido"), estado=estado, resumen=_resumen(1, 11))
-    assert "turno" not in estado["mtc"] and _atico(estado) == "2026-12-01"
+    assert estado["mtc"]["turno"] == "dia" and _atico(estado) == "2026-12-01"
 
 
 @pytest.mark.parametrize("con_memoria", [True, False])
@@ -251,7 +251,64 @@ def test_si_la_tabla_salto_reportes_el_cierre_lleva_el_dia_en_que_ocurrio():
 
 def test_un_telefono_en_la_causa_no_se_publica():
     cuerpo = _tabla(lambda f: f | {"evento": "Derrumbe, llamar al 987 654 321"})
-    assert {h["que"] for h in _hechos(cuerpo).values()} == {"causa no dicha"}
+    assert {h["que"] for h in _hechos(cuerpo).values()} == {"causa no dicha", "causa no dicha (hubo huaicos)"}
+
+
+def test_se_dice_que_hubo_huaicos_aunque_el_mtc_marque_otra_causa():
+    """Atico, 26 de diciembre: el MTC marcó «Derrumbe» y contó en el relato «generando huaicos de lodo y piedras». El tablero no lo sumaba."""
+    hechos = _hechos()
+    assert {k: h["que"] for k, h in hechos.items() if "(hubo" in h["que"]} == {
+        "VIALES-006971": "Derrumbe (hubo huaicos)", "VIALES-006969": "Derrumbe (hubo huaicos)", "VIALES-007133": "Erosión de plataforma (hubo huaicos)"}
+    assert Counter(h["que"] for h in hechos.values())["Huaico"] == sum(f["evento"] == "Huaico" and f["vigente"] == "si" for f in csv.DictReader(io.StringIO(CUERPO.decode("utf-8-sig"))))
+
+
+@pytest.mark.parametrize("relato, hubo", [
+    ("se produjo el ingreso de HUAICOS en el sector Ocoña", True), ("bajó un huayco", True), ("limpieza producto del huaico.", True),
+    ("Sin nuevos huaicos. El día 26 cayó un huaico", True), ("vigilancia ante posibles huaicos", False), ("riesgo de caída de huaicos", False),
+    ("no se registraron huaicos", False), ("Sector: Quebrada Huayco km 3", False), ("trabajos en Huaycoloro", False), ("se activó la quebrada", False)])
+def test_solo_un_huaico_que_ocurrio_cambia_la_causa(relato, hubo):
+    assert ext_mtc_tabla.con_huaicos("Derrumbe", relato) == ("Derrumbe (hubo huaicos)" if hubo else "Derrumbe")
+    assert ext_mtc_tabla.con_huaicos("Huaico", relato) == "Huaico"
+
+
+NOCHE = ENLACE.replace("manana", "noche")
+
+
+def test_el_reporte_de_la_noche_se_lee_aunque_la_tabla_no_lo_tenga():
+    """28 de diciembre, 8 PM: la tabla seguía en la noche del 27, el MTC no había subido el de esa mañana y el de la noche traía 15 cerradas."""
+    ids, lectura, pedidos = _vias(noche=NOCHE.format("26-12-26"))
+    assert (ids["vias:PE"]["valor"], ids["vias:PE"]["datosHasta"], ids["vias:PE"]["enlace"]) == (7, "2026-12-26T17:00:00Z", NOCHE.format("26-12-26"))
+    assert "Reporte de la noche del 26/12" in lectura.detalle and lectura.avisos == [] and pedidos.count("mtc-reporte.xlsx") == 1
+
+
+def test_una_via_que_se_cerro_entre_la_manana_y_la_noche_se_cerro_ese_dia():
+    estado: dict = {}
+    _vias(_con_atico("2026-12-26 dia", "restringido"), estado=estado, resumen=_resumen(5, 119))
+    _, _, pedidos = _vias(CAIDO, estado=estado, noche=NOCHE.format("26-12-26"))
+    assert "mtc-reporte.xlsx" in pedidos and (estado["mtc"]["turno"], _atico(estado)) == ("noche", "2026-12-26")
+    assert "mtc-reporte.xlsx" not in _vias(CAIDO, estado=estado, noche=NOCHE.format("26-12-26"))[2]
+
+
+def test_sin_la_pagina_de_la_noche_vale_el_libro_de_la_manana():
+    ids, lectura, _ = _vias(CAIDO, noche=CAIDO)
+    assert ids["vias:PE"]["datosHasta"] == "2026-12-26T05:00:00Z" and "(noche)" in lectura.avisos[1][1]
+
+
+def test_si_el_libro_de_la_noche_no_sirve_vale_el_de_la_manana():
+    dado = {"noche": b"roto", "manana": LIBRO}
+    ctx = contexto(AHORA, estado={})
+    paginas = {"mtc-pagina-noche.html": NOCHE.format("26-12-26"), "mtc-pagina.html": ENLACE.format("26-12-26")}
+
+    def pedir(clave, url):
+        if clave == "mtc-reporte.xlsx":
+            return dado[url.rsplit("-", 1)[1].removesuffix(".xlsx")]
+        if clave not in paginas:
+            raise CAIDO
+        return paginas[clave].encode()
+    ctx.pedir = pedir
+    lectura = ext_mtc.vias(ctx)
+    assert (lectura.indicadores[0]["datosHasta"], ctx.estado["mtc"]["turno"]) == ("2026-12-26T05:00:00Z", "dia")
+    assert "no se usa el libro del MTC (noche)" in lectura.avisos[-1][1]
 
 
 def _sin(columna: str) -> bytes:
@@ -266,7 +323,7 @@ def _sin(columna: str) -> bytes:
     (_tabla(lambda f: f | {"ultimo_reporte": "2026-12-30 dia"}), "futura")])
 def test_una_tabla_que_no_sirve_deja_el_libro_y_lo_avisa(cuerpo, porque):
     libro = (FIXTURES / "mtc-reporte.xlsx").read_bytes()
-    ids, lectura, _ = con(ext_mtc.vias, {ext_mtc_tabla.CLAVE_REPORTES: SIN_LISTA, ext_mtc_tabla.CLAVE: cuerpo, "mtc-pagina.html": PAGINA, "mtc-reporte.xlsx": libro}, "2026-12-24T14:00:00Z", {})
+    ids, lectura, _ = con(ext_mtc.vias, {ext_mtc_tabla.CLAVE_REPORTES: SIN_LISTA, "mtc-pagina-noche.html": NOCHE_VIEJA, ext_mtc_tabla.CLAVE: cuerpo, "mtc-pagina.html": PAGINA, "mtc-reporte.xlsx": libro}, "2026-12-24T14:00:00Z", {})
     assert ids["vias:PE"]["valor"] == 7 and porque in lectura.avisos[0][1]
 
 
@@ -274,7 +331,7 @@ def test_si_falla_la_pagina_del_mtc_basta_con_la_tabla():
     ids, lectura, _ = _vias(pagina=CAIDO)
     assert ids["vias:PE"]["valor"] == 6 and "no llegó la página" in lectura.avisos[0][1]
     with pytest.raises(FuenteCaida, match="se cortó"):
-        _vias(CAIDO, CAIDO)
+        _vias(CAIDO, CAIDO, noche=CAIDO)
 
 
 @pytest.mark.parametrize("ahora, estado", [("2026-12-28T05:00:00Z", "vigente"), ("2026-12-28T05:00:01Z", "atrasado")])
