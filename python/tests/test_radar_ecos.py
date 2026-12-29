@@ -46,6 +46,29 @@ def satelite(mm: float, horas: int = 5) -> ec.Satelite:
     return ec.Satelite(cuando, np.stack([ec._recorta("LIM", np.full((malla.FILAS, malla.COLUMNAS), mm))] * len(cuando)))
 
 
+#: A 46 km de la ciudad, donde ya no cuenta como cerca, y a la vista del radar.
+SIERRA = Mancha(46, 7.5, mm=12, km=4)
+
+
+def en_la_sierra(campo: np.ndarray) -> np.ndarray:
+    """Con una tormenta de verdad que no se mueve: sin ninguna, nada diría que ese radar ve la lluvia."""
+    return np.fmax(campo, lluvia("LIM", [SIERRA], 0))
+
+
+def mm_en_la_sierra() -> np.ndarray:
+    """Lo mismo como lo publica el satélite: ahí llueve, y en todo lo demás nada."""
+    f, c = LIMA.celda(*LIMA.ciudad[1:])
+    fila, columna = malla.celda(*LIMA.punto(f - SIERRA.norte / LIMA.km, c + SIERRA.este / LIMA.km))
+    mm = np.zeros((malla.FILAS, malla.COLUMNAS))
+    mm[fila - 2:fila + 3, columna - 2:columna + 3] = 4  # unos 20 km de lado
+    return mm
+
+
+def satelite_en_la_sierra(horas: int = 5) -> ec.Satelite:
+    seco = satelite(0, horas)
+    return seco._replace(clases=np.stack([ec._recorta("LIM", mm_en_la_sierra())] * len(seco.horas)))
+
+
 # --- El eco chico no es lluvia --------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("km2, queda", [(1.0, False), (2.25, False), (4.0, True), (9.0, True)])
@@ -100,16 +123,46 @@ def test_la_pagina_no_anuncia_ecos_sueltos_y_si_una_tormenta_entre_ellos(tmp_pat
 # --- El satélite hace de árbitro ------------------------------------------------------------------------------------
 
 def por_tamano(s: ex.Serie, sat: ec.Satelite) -> dict:
-    return {ec.Filtro(km2): {**ec.compara(ex.sin_sueltos(s, km2), sat), "aCiegasPct": 0} for km2 in ec.MINIMOS}
+    return {ec.Filtro(km2): {**ec.compara(ex.sin_sueltos(s, km2), sat), "aCiegasPct": 0, "aCiegasCiudadPct": 0} for km2 in ec.MINIMOS}
 
 
-def test_con_el_cielo_seco_se_elige_el_eco_mas_chico_que_ya_no_marca_lluvia():
-    """Los ecos miden 6,25 km²: contar desde 4 todavía los deja pasar; desde 8 ya no."""
-    s = serie(ecos(k, 6.25, 60) for k in range(45))
-    tabla = por_tamano(s, satelite(0))
+def test_se_elige_el_eco_mas_chico_que_ya_no_marca_donde_no_llueve():
+    """Los falsos miden 6,25 km²: contar desde 4 todavía los deja pasar; desde 8 ya no. La tormenta de la sierra queda igual."""
+    s = serie(en_la_sierra(ecos(k, 6.25, 60)) for k in range(45))
+    tabla = por_tamano(s, satelite_en_la_sierra())
     nada, cuatro, ocho = (tabla[ec.Filtro(km2)]["ciudad"] for km2 in (0, 4, 8))
-    assert nada["secos"] > 300 and cuatro["marcaEnSecoPct"] > 30 and cuatro["marcasEnSecoPct"] == 100 and ocho["marcaEnSecoPct"] == 0
+    assert nada["secos"] > 300 and cuatro["marcaEnSecoPct"] > 30 and cuatro["marcasEnSecoPct"] > 50 and ocho["marcaEnSecoPct"] == 0
     assert ec.elige("LIM", tabla) == ec.Filtro(8)
+
+
+def test_con_un_cielo_del_todo_seco_no_se_da_por_bueno_a_ninguno():
+    """Un radar que no marca nunca tampoco se equivoca."""
+    assert ec.elige("LIM", por_tamano(serie(lluvia("LIM", [], 0) for _ in range(30)), satelite(0))) is None
+
+
+def _de_la_mac(clave: str) -> dict[ec.Filtro, dict]:
+    """Lo que salió con las imágenes de verdad. Ese día todavía no se contaba aparte lo que queda a ciegas cerca de la ciudad: va lo de todo el alcance."""
+    hay = json.loads((FIXTURES / "radar-ecos-2026-12.json").read_text(encoding="utf-8"))[clave]
+    tabla = {}
+    for fila in hay["filas"]:
+        x = dict(zip(hay["columnas"], fila))
+        partes = {parte: hay["iguales"][parte] | {k.split(".")[1]: v for k, v in x.items() if k.startswith(f"{parte}.")} for parte in ("todo", "ciudad")}
+        tabla[ec.Filtro(x["km2"], x["imagenes"], x["seguidoPct"] / 100 or None)] = {**partes, "aCiegasPct": x["aCiegasPct"], "aCiegasCiudadPct": x["aCiegasPct"]}
+    return tabla
+
+
+def test_con_las_imagenes_de_verdad_ningun_filtro_hace_creible_al_radar_de_lima():
+    tabla = _de_la_mac("LIM")
+    assert set(tabla) == set(ec.FILTROS) and ec.elige("LIM", tabla) is None
+    solo_la_primera = [f for f in ec.FILTROS if tabla[f]["ciudad"]["marcaEnSecoPct"] < ec.FALSA]
+    assert len(solo_la_primera) == 13, "con la primera regla sola pasaban"
+    assert min(tabla[f]["todo"]["marcasEnSecoPct"] for f in solo_la_primera if tabla[f]["todo"]["marcaConLluviaPct"] > 10) > 50, "y más de la mitad de lo que marcaban era falso"
+
+
+def test_el_radar_de_piura_no_se_equivoca_como_el_de_lima():
+    """Sin filtrar nada, de cada 100 marcas 15 caen donde el satélite no ve lluvia; en Lima, 85."""
+    piura, lima = (_de_la_mac(clave)[ec.Filtro(0)]["todo"]["marcasEnSecoPct"] for clave in ("PIU", "LIM"))
+    assert piura < ec.ENGANA < 80 < lima
 
 
 def test_si_ni_asi_se_le_puede_creer_no_hay_examen():
@@ -135,21 +188,22 @@ def test_sin_un_solo_caso_seco_no_se_da_por_bueno():
 
 
 def test_en_piura_la_cuenta_sale_y_no_cambia_nada_sola():
-    malo = {"ciudad": {"secos": 100, "marcaEnSecoPct": 50.0}, "aCiegasPct": 0}
+    malo = {"ciudad": {"secos": 100, "marcaEnSecoPct": 50.0}}
     assert ec.elige("PIU", {f: malo for f in ec.FILTROS}) == ec.Filtro(rj.MINIMO_KM2)
 
 
 def _tres_dias(titila: float, llueve_el: int = -1) -> tuple[ex.Serie, ec.Satelite, tuple[int, int]]:
-    """Tres días, tres horas de cada uno. Al este de la ciudad hay un sitio de 25 km² que marca en una de cada tantas imágenes; un día, además, llueve de verdad ahí."""
+    """Tres días, tres horas de cada uno. Al este de la ciudad hay un sitio de 25 km² que marca en una de cada tantas imágenes; un día, además, llueve de verdad ahí. En la sierra
+    llueve siempre."""
     f, c = LIMA.celda(*LIMA.ciudad[1:])
     horas, campos, cuando, clases = [], [], [], []
     for d in range(3):
         for k in range(37):
-            campo = lluvia("LIM", [], 0)
+            campo = en_la_sierra(lluvia("LIM", [], 0))
             if d == llueve_el or k % round(1 / titila) == 0:
                 campo[f - 5:f + 5, c + 10:c + 20] = 12 if d == llueve_el else 3
             horas.append(HORA + timedelta(days=d, minutes=5 * k)), campos.append(campo)
-        dia = satelite(4 if d == llueve_el else 0, 6)
+        dia = satelite(4, 6) if d == llueve_el else satelite_en_la_sierra(6)
         cuando += [h + timedelta(days=d) for h in dia.horas]
         clases.append(dia.clases)
     return ex.Serie("LIM", horas, campos, [False] * len(horas), np.zeros(campos[0].shape)), ec.Satelite(cuando, np.concatenate(clases)), (f, c + 15)
@@ -163,7 +217,18 @@ def test_un_sitio_que_marca_seguido_sin_lluvia_se_deja_de_usar(titila, elige, mo
     dice = ec.informe(s, sat)
     assert dice["filtro"] == str(elige) and dice["segunElFiltro"]["16 km²"]["ciudad"]["marcaEnSecoPct"] > 5
     sin, ciego = ec.sin_seguidos(s, ec._secas(s, sat), elige.seguido)
-    assert all(np.isnan(x[sitio]) for x in sin.lluvia) and 0 < ciego < 3
+    assert all(np.isnan(x[sitio]) for x in sin.lluvia) and 0 < ciego["aCiegasPct"] < 3 < ciego["aCiegasCiudadPct"] < 25
+
+
+def test_lo_que_se_dejo_a_ciegas_no_cuenta_como_acierto():
+    """El radar no marca nada ahí porque se le quitó: contarlo como seco y bien sería premiar que se calle."""
+    s = serie(en_la_sierra(lluvia("LIM", [], 0)) for _ in range(20))
+    f, c = LIMA.celda(*LIMA.ciudad[1:])
+    tapada = [x.copy() for x in s.lluvia]
+    for x in tapada:
+        x[f - 6:f + 7, c + 4:c + 17] = np.nan
+    todos, menos = (ec.compara(x, satelite_en_la_sierra())["ciudad"] for x in (s, s._replace(lluvia=tapada)))
+    assert todos["marcaEnSecoPct"] == menos["marcaEnSecoPct"] == 0 and todos["secos"] - menos["secos"] > 10 and menos["dudosos"] == todos["dudosos"]
 
 
 def _con_uno_del_este(desde_km: float, paso_km: float, imagenes=range(12)) -> ex.Serie:
@@ -199,9 +264,9 @@ def _da_vueltas(k: int) -> np.ndarray:
 def test_ecos_anchos_que_cambian_de_sitio_se_quitan_porque_no_duran(monkeypatch):
     """El tamaño no los quita, y con un solo día tampoco hay de dónde aprender los sitios. Lo que se examina ya va sin ellos."""
     monkeypatch.setattr(ec, "FILTROS", tuple(f for f in ec.FILTROS if f.km2 in (0, 16) and f.seguido in (None, 0.02)))
-    dice = ec.informe(serie(_da_vueltas(k) for k in range(45)), satelite(0))
+    dice = ec.informe(serie(en_la_sierra(_da_vueltas(k)) for k in range(45)), satelite_en_la_sierra())
     assert [dice["segunElFiltro"][f]["ciudad"]["marcaEnSecoPct"] > 20 for f in ("0 km²", "16 km²", "0 km², 2 imágenes")] == [True, True, False]
-    assert dice["filtro"] == "0 km², 2 imágenes" and dice["examen"]["lluvia"]["ventanas"][1]["llovio"] == 0
+    assert dice["filtro"] == "0 km², 2 imágenes" and dice["examen"]["lluvia"]["ventanas"][1]["ciudad"]["llovio"] == 0
 
 
 def test_despues_de_un_hueco_no_se_borra_lo_que_no_se_pudo_comparar():
@@ -230,12 +295,25 @@ def test_la_lluvia_de_un_dia_no_vuelve_sospechoso_al_sitio():
     """El satélite la vio: esas imágenes no cuentan para decir que ahí se marca sin lluvia."""
     s, sat, sitio = _tres_dias(1 / 40, llueve_el=0)
     sin, ciego = ec.sin_seguidos(s, ec._secas(s, sat), 0.05)
-    assert ciego == 0 and sin.lluvia[3][sitio] == 12
+    assert ciego == {"aCiegasPct": 0, "aCiegasCiudadPct": 0} and sin.lluvia[3][sitio] == 12
 
 
-def test_dejar_a_ciegas_medio_radar_no_es_un_filtro():
-    bueno = {"ciudad": {"secos": 100, "marcaEnSecoPct": 0.0}, "aCiegasPct": 40.0}
-    assert ec.elige("LIM", {f: bueno for f in ec.FILTROS if f.seguido}) is None
+BUENO = {"ciudad": {"secos": 100, "marcaEnSecoPct": 0.5}, "todo": {"marcasEnSecoPct": 10.0, "marcaConLluviaPct": 50.0}, "aCiegasPct": 10.0, "aCiegasCiudadPct": 10.0}
+
+
+@pytest.mark.parametrize("cambia", [{"ciudad": {"secos": 0, "marcaEnSecoPct": None}}, {"ciudad": {"secos": 100, "marcaEnSecoPct": 2.0}},
+                                    {"todo": {"marcasEnSecoPct": 20.0, "marcaConLluviaPct": 50.0}}, {"todo": {"marcasEnSecoPct": 10.0, "marcaConLluviaPct": 29.0}},
+                                    {"todo": {"marcasEnSecoPct": None, "marcaConLluviaPct": 0.0}}, {"aCiegasPct": 26.0}, {"aCiegasCiudadPct": 26.0}],
+                         ids=["sin casos secos", "marca en seco", "casi todo falso", "se calla", "no marca nunca", "a ciegas", "la ciudad a ciegas"])
+def test_cada_condicion_alcanza_para_descartar_un_filtro(cambia):
+    f, sin = ec.Filtro(8), {**BUENO, "todo": {"marcasEnSecoPct": 80.0, "marcaConLluviaPct": 60.0}, "ciudad": {"secos": 100, "marcaEnSecoPct": 50.0}}
+    assert ec.elige("LIM", {ec.Filtro(0): sin, f: BUENO}) == f and ec.elige("LIM", {ec.Filtro(0): sin, f: {**BUENO, **cambia}}) is None
+
+
+def test_de_los_que_sirven_queda_el_que_mas_lluvia_conserva():
+    mejor = {**BUENO, "todo": {**BUENO["todo"], "marcaConLluviaPct": 55.0}}
+    sin = {**BUENO, "todo": {"marcasEnSecoPct": 80.0, "marcaConLluviaPct": 60.0}}
+    assert ec.elige("LIM", {ec.Filtro(0): sin, ec.Filtro(4, 3, 0.02): BUENO, ec.Filtro(16, 2): mejor, ec.Filtro(16, 3): mejor}) == ec.Filtro(16, 2)
 
 
 @pytest.mark.parametrize("quita, sabe", [((), True), ((7,), True), ((7, 8), False), (range(8), False)])
@@ -292,14 +370,14 @@ def test_el_satelite_se_guarda_en_poco_y_sigue_desde_donde_quedo(tmp_path):
 
 
 def test_las_dos_ordenes_de_las_imagenes_guardadas_a_la_cuenta(tmp_path, capsys):
-    """Hora y media de ecos sueltos guardada como la guarda la Mac: ninguna de las dos los toma por lluvia, y la segunda dice cuántas veces engañaban."""
+    """Hora y media de ecos sueltos, y una tormenta en la sierra, guardada como la guarda la Mac: ninguna de las dos los toma por lluvia, y la segunda dice cuántas veces engañaban."""
     archivo, radar = radar_archivo.Archivo(tmp_path), plan.RADARES["LIM"]
     for k in range(19):
         h = HORA + 5 * k * MINUTO
-        archivo.pone("LIM", h, png("LIM", ecos(k, 1.0, 150)), h, radar.escala, radar.ancho_mapa)
+        archivo.pone("LIM", h, png("LIM", en_la_sierra(ecos(k, 1.0, 150))), h, radar.escala, radar.ancho_mapa)
     archivo.cierra()
     ec.baja(tmp_path / "s.npz", "LIM", HORA - timedelta(hours=1), HORA + timedelta(hours=3), lambda desde, hasta: [
-        SimpleNamespace(hora=desde + 10 * k * MINUTO, lluvia=np.zeros((malla.FILAS, malla.COLUMNAS))) for k in range(25)])
+        SimpleNamespace(hora=desde + 10 * k * MINUTO, lluvia=mm_en_la_sierra()) for k in range(25)])
     con = ["juzga", "--archivo", str(tmp_path), "--radar", "LIM", "--dias", "1", "--hasta", str(HORA.date()), "--procesos", "1"]
     assert ex.main(con) == 0
     solo = json.loads(capsys.readouterr().out)
@@ -307,7 +385,8 @@ def test_las_dos_ordenes_de_las_imagenes_guardadas_a_la_cuenta(tmp_path, capsys)
     dice = json.loads(capsys.readouterr().out)
     assert solo["imagenes"] == dice["examen"]["imagenes"] == 19 and dice["filtro"] == "4 km²" and dice["segunElFiltro"]["0 km²"]["ciudad"]["marcaEnSecoPct"] > 40
     for nota in (solo, dice["examen"]):
-        assert nota["lluvia"]["ventanas"]["1"]["casos"] > 50 and nota["lluvia"]["ventanas"]["1"]["llovio"] == 0
+        ventana = nota["lluvia"]["ventanas"]["1"]
+        assert ventana["ciudad"]["casos"] > 50 and ventana["ciudad"]["llovio"] == 0 < ventana["llovio"]
 
 
 def test_la_casilla_de_un_milimetro_en_lima_es_la_de_23_dbz():

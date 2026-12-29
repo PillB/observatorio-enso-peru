@@ -181,11 +181,14 @@ aviso de 3 a 6 horas; esta, cuánto vale un pronóstico propio del radar para la
   se borra. Es la idea del [filtro de Gabella](https://www.copernicus.org/erad/online/erad-305.pdf), y con el mismo costo: una tormenta que recién nace no aparece hasta
   que llega a ese tamaño (T385).
 - **El satélite hace de árbitro.** El examen toma por cierto lo que ve el mismo radar, y así no nota un eco que no es lluvia. `tools/radar_ecos.py` lo compara con el
-  satélite a la misma hora y en el mismo lugar. Le vale el primer filtro con el que el radar marca lluvia cerca de la ciudad
-  en menos del 2 % de los casos en que el satélite no ve nada a 20 km, sin quedar a ciegas en más del 25 % de lo que alcanza. Si no lo cumple ninguno, no hay nota y
-  Lima no da pronóstico. Hay 48, del que menos borra al que más: el tamaño del eco (desde 0, 4, 8 o 16 km²), que esté en 1, 2 o 3 imágenes seguidas y que no salga de
-  un sitio que marca seguido cuando no llueve (en más del 10, 5 o 2 % de las imágenes secas de los otros días). La regla del 2 % se escribió antes de pasar las
-  imágenes, y los filtros que se agregaron después de que no bastara el tamaño, también antes de probarlos. Cuánta lluvia de verdad borra cada uno se mide en Piura. El satélite no ve la lluvia de nubes bajas, así que no sirve para lo contrario: no se le resta al
+  satélite a la misma hora y en el mismo lugar. Un filtro vale si cumple cuatro cosas: cerca de la ciudad
+  el radar marca lluvia en menos del 2 % de los casos en que el satélite no ve nada a 20 km; de todo lo que marca, menos del 20 % cae donde el satélite no ve nada;
+  donde el satélite sí ve lluvia, conserva al menos la mitad de lo que marcaba sin filtro; y no deja a ciegas más del 25 % de lo que alcanza, ni de lo que está cerca
+  de la ciudad. De los que cumplen se usa el que más lluvia conserva; si ninguno cumple, no hay nota y Lima no da pronóstico. Se probaron 48: el tamaño del eco (desde
+  0, 4, 8 o 16 km²), que esté en 1, 2 o 3 imágenes seguidas y que no salga de un sitio que marca seguido cuando no llueve (en más del 10, 5 o 2 % de las imágenes
+  secas de los otros días). **Ninguno las cumple en Lima** (R8): sin filtro, 85 de cada 100 marcas caen donde el satélite no ve nada, y con todos los que conservan la
+  mitad de la lluvia siguen siendo 68 o más. En Piura, sin filtrar nada, 15. Piura no cumpliría la primera (6 %): allá llueve mucho más, y no toda esa lluvia la ve el satélite.
+  La primera condición se escribió antes de pasar las imágenes; las otras tres, después de la tercera prueba, para exigir más. El satélite no ve la lluvia de nubes bajas, así que no sirve para lo contrario: no se le resta al
   radar una lluvia por no verla él.
 - **Qué lugares se examinan.** Todos los que el radar puede ver, haya llovido ahí o no. Contar solo donde alguna vez marcó lluvia escondía las falsas alarmas. De los
   que tapa un cerro también se anuncia la lluvia que va hacia allá, pero no entra en la cuenta porque el radar no puede comprobarla, y la página lo dice.
@@ -624,7 +627,7 @@ Alternativas: esperar a que D9 decida y no mostrar nada del radar; enlazar solo 
 4. El centro de Lima está a 55 km de un radar que se usa hasta 60: de la lluvia que entra por el oeste no hay aviso. Fixed: donde el aire viene de fuera del alcance dice «no se sabe», y no «no llueve». Lo mismo detrás de los cerros (Trade-off T47).
 5. El SENAMHI ya da un [pronóstico oficial a 2 horas](https://observatorio.senamhi.gob.pe/avisos/aviso-lluvia-muy-corto-plazo/radar), y dos números distintos confunden. Trade-off T46: el oficial se enlaza arriba, el nuestro dice que es experimental, y no se afirma que sea mejor porque ninguno publicó sus aciertos.
 
-6. El primer examen dijo que cerca de Lima había llovido en 57 de cada 100 medias horas; el satélite, en ninguna. Fixed en lo que se publica: de Lima no sale ningún pronóstico y la sección dice por qué (`test_de_un_radar_sin_comprobar_sale_la_hora_de_su_imagen_y_nada_de_lo_que_marca`, `test_mientras_al_radar_de_lima_no_se_le_pueda_creer_su_seccion_lo_dice_y_da_el_satelite`), y el examen de Lima solo vale si el satélite confirma que donde no hay nubes de lluvia el radar calla (`test_si_ni_asi_se_le_puede_creer_no_hay_examen`). Quitar los ecos chicos no alcanzó: bajó de 52 a 47 de cada 100.
+6. El primer examen dijo que cerca de Lima había llovido en 57 de cada 100 medias horas; el satélite, en ninguna. Fixed en lo que se publica: de Lima no sale ningún pronóstico y la sección dice por qué (`test_de_un_radar_sin_comprobar_sale_la_hora_de_su_imagen_y_nada_de_lo_que_marca`, `test_mientras_al_radar_de_lima_no_se_le_pueda_creer_su_seccion_lo_dice_y_da_el_satelite`), y el examen de Lima solo vale si el satélite confirma que donde no hay nubes de lluvia el radar calla (`test_si_ni_asi_se_le_puede_creer_no_hay_examen`). Ninguno de los 48 filtros alcanzó (`test_con_las_imagenes_de_verdad_ningun_filtro_hace_creible_al_radar_de_lima`).
 
 ### D12. Un segundo respaldo, al lado de n8n
 

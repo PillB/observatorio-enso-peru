@@ -6,13 +6,18 @@
 Hizo falta porque el examen toma por cierto lo que ve el mismo radar. El 29 de diciembre de 2026 dijo que cerca de Lima había llovido en 57 de cada 100 medias
 horas; el satélite, que en ninguna. Eran ecos chicos. El satélite tampoco es la verdad (no ve la lluvia de nubes bajas), pero se equivoca de otra manera.
 
-La regla, escrita antes de pasar las imágenes por cada cuenta: vale el primer filtro de ``FILTROS`` con el que el radar marca lluvia cerca de la ciudad en menos de
-``FALSA`` de los casos en que el satélite no ve nada alrededor, sin dejar a ciegas más de ``CIEGO`` de lo que ese radar alcanza a ver. Si no lo cumple ninguno, no hay
-examen: ese radar no puede decir que llueve. En Piura e Ica, donde el SENAMHI ya publica la lluvia filtrada, la cuenta sale igual y no cambia nada sola.
+Para que valga, un filtro tiene que cumplir las cuatro, y de los que las cumplen se usa el que más lluvia conserva. Si no las cumple ninguno no hay examen: ese radar
+no puede decir que llueve. En Piura e Ica, donde el SENAMHI ya publica la lluvia filtrada, la cuenta sale igual y no cambia nada sola.
 
-La primera vez, solo con el tamaño, no lo cumplió ninguno: con 4 km² todavía marcaba en 47 de cada 100 casos secos. De Lima el SENAMHI publica únicamente la señal sin
-filtrar. Por eso ahora se prueba además sin los sitios que marcan seguido cuando no llueve (aprendidos de los otros días, nunca del que se juzga) y pidiendo que el eco
-esté en varias imágenes seguidas: la lluvia dura y casi todo lo demás titila. Cada filtro también borra lluvia; cuánta, se ve pasando los mismos por Piura, donde sí llovió."""
+1. Cerca de la ciudad marca lluvia en menos de ``FALSA`` de los casos en que el satélite no ve nada alrededor.
+2. De lo que marca en todo su alcance, menos de ``ENGANA`` cae donde el satélite no ve nada. La primera no alcanza: casi siempre está seco, y con muy poca lluvia un
+   radar que se equivoca en 2 de cada 100 casos secos igual se equivoca casi todas las veces que habla.
+3. Donde el satélite sí ve lluvia, conserva al menos la ``GUARDA`` parte de lo que el radar marcaba sin filtro. Si no, cumple las otras dos callándose.
+4. No deja a ciegas más de ``CIEGO`` de lo que ese radar alcanza a ver, ni de lo que está cerca de la ciudad.
+
+La primera se escribió antes de pasar las imágenes. Las otras tres, el 29 de diciembre de 2026 después de la tercera prueba: con la primera sola, y el orden en que estaban
+los filtros, pasaba uno que borraba 84 de cada 100 marcas donde sí llovía. Son para exigir más, no para que pase algo que antes no. De Lima el SENAMHI publica
+únicamente la señal sin filtrar, y ninguno de los 48 las cumple."""
 from __future__ import annotations
 
 import argparse
@@ -34,7 +39,8 @@ MINIMOS = (0.0, 4.0, 8.0, 16.0)  # km²
 IMAGENES = (1, 2, 3)  # en cuántas seguidas tiene que estar el eco, contando la que se mira
 SE_MUEVE_KM = 3.0  # de una a la otra, a 36 km/h; más lejos es otro eco
 SEGUIDO = (None, 0.1, 0.05, 0.02)  # un sitio que marca en más de esta parte de las imágenes secas no se usa; ``None``: se usan todos
-FALSA, CIEGO = 2.0, 25.0  # %
+FALSA, ENGANA, CIEGO = 2.0, 20.0, 25.0  # %
+GUARDA = 0.5
 RATO = 30 * MINUTO  # se compara lo que pasó en la media hora de después de cada emisión
 HOLGURA = 20 * MINUTO  # el satélite se mira desde un poco antes y hasta un poco después: su lluvia puede ir adelantada o atrasada
 ALREDEDOR_KM = 15  # y desde más lejos que el radar, porque también puede caer corrida
@@ -55,7 +61,6 @@ class Filtro(NamedTuple):
         return f"{self.km2:g} km²" + (f", {self.imagenes} imágenes" if self.imagenes > 1 else "") + (f", sin lo que marca más de {100 * self.seguido:g} %" if self.seguido else "")
 
 
-#: Del que menos borra al que más.
 FILTROS = tuple(Filtro(k, n, p) for k in MINIMOS for n in IMAGENES for p in SEGUIDO)
 
 
@@ -135,17 +140,18 @@ def _secas(s: ex.Serie, sat: Satelite) -> tuple[np.ndarray, np.ndarray]:
     return veces, marcas
 
 
-def sin_seguidos(s: ex.Serie, secas: tuple[np.ndarray, np.ndarray], parte: Optional[float]) -> tuple[ex.Serie, float]:
-    """Sin las celdas que marcan en más de esa parte de las imágenes secas de los otros días, ni las de al lado. Ahí ya no se sabría si llueve: qué parte de lo que
-    el radar ve se queda así a ciegas (%) va aparte, porque en la cuenta esas celdas quedan como si no marcaran."""
+def sin_seguidos(s: ex.Serie, secas: tuple[np.ndarray, np.ndarray], parte: Optional[float]) -> tuple[ex.Serie, dict]:
+    """Sin las celdas que marcan en más de esa parte de las imágenes secas de los otros días, ni las de al lado. Ahí ya no se sabe si llueve, así que va también qué
+    parte de lo que el radar ve se queda a ciegas (%), en todo su alcance y cerca de la ciudad."""
     if parte is None:
-        return s, 0.0
-    veces, marcas = secas
+        return s, {"aCiegasPct": 0.0, "aCiegasCiudadPct": 0.0}
+    (veces, marcas), ve = secas, rj.alcanza(s.clave)
     malas = (marcas.sum(0) - marcas) > parte * np.maximum(veces.sum(0) - veces, 1)
     malas = np.array([cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0 for m in malas])
     dias = np.array([ex._dia(h) for h in s.horas])
     cual = np.searchsorted(np.unique(dias), dias)
-    return s._replace(lluvia=[np.where(malas[d], np.nan, x).astype(np.float32) for x, d in zip(s.lluvia, cual)]), round(100 * float(malas[:, rj.alcanza(s.clave)].mean()), 1)
+    return s._replace(lluvia=[np.where(malas[d], np.nan, x).astype(np.float32) for x, d in zip(s.lluvia, cual)]), {
+        nombre: round(100 * float(malas[:, donde].mean()), 1) for nombre, donde in (("aCiegasPct", ve), ("aCiegasCiudadPct", ve & ex._junto_a_la_ciudad(s.clave)))}
 
 
 def que_duran(s: ex.Serie, imagenes: int) -> ex.Serie:
@@ -162,15 +168,16 @@ def que_duran(s: ex.Serie, imagenes: int) -> ex.Serie:
 
 # --- La comparación -------------------------------------------------------------------------------------------------
 
-def _casos(s: ex.Serie, sat: Satelite) -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray]]:
-    """De cada emisión y en las celdas que se examinan: dónde marca lluvia el radar, dónde el satélite no ve nada y dónde ve lluvia."""
+def _casos(s: ex.Serie, sat: Satelite) -> Iterator[np.ndarray]:
+    """De cada emisión y en las celdas que se examinan: dónde marca lluvia el radar, dónde el satélite no ve nada, dónde ve lluvia, y dónde se sabe. En un sitio que
+    se dejó a ciegas, que el radar no marque nada no dice que esté seco."""
     r, celdas = rj.REJILLAS[s.clave], ex.celdas_de(s.clave)
     for i in ex.emisiones(s):
         vio, otro = ex.paso(s, s.horas[i], s.horas[i] + RATO), que_vio(s.clave, sat, s.horas[i], s.horas[i] + RATO)
         if vio is None or otro is None:
             continue
-        sabe = pr.cerca(np.isnan(vio).astype(np.float32), r.cerca, r.km).ravel()[celdas] == 0
         marca = pr.cerca(np.nan_to_num(vio), r.cerca, r.km).ravel()[celdas] >= pr.UMBRALES["lluvia"]
+        sabe = (pr.cerca(np.isnan(vio).astype(np.float32), r.cerca, r.km).ravel()[celdas] == 0) & (marca | ~np.isnan(s.lluvia[i]).ravel()[celdas])
         yield np.stack([marca & sabe, otro[0].ravel()[celdas] & sabe, otro[1].ravel()[celdas] & sabe, sabe])
 
 
@@ -194,16 +201,21 @@ def compara(s: ex.Serie, sat: Satelite) -> dict:
     return {nombre: _cuenta(*(juntos[:, k][:, donde] for k in range(4))) for nombre, donde in (("todo", np.ones_like(ciudad)), ("ciudad", ciudad))}
 
 
-def _sirve(x: dict) -> bool:
-    ciudad = x["ciudad"]
-    return ciudad["secos"] > 0 and ciudad["marcaEnSecoPct"] < FALSA and x["aCiegasPct"] <= CIEGO
+def _sirve(x: dict, sin_filtro: dict) -> bool:
+    """Las cuatro de arriba. Con un cielo del todo seco no pasa ninguno: nada diría que ese radar ve la lluvia."""
+    ciudad, todo, antes = x["ciudad"], x["todo"], sin_filtro["todo"]["marcaConLluviaPct"]
+    if not ciudad["secos"] or not antes or todo["marcasEnSecoPct"] is None:
+        return False
+    return (ciudad["marcaEnSecoPct"] < FALSA and todo["marcasEnSecoPct"] < ENGANA and todo["marcaConLluviaPct"] >= GUARDA * antes
+            and max(x["aCiegasPct"], x["aCiegasCiudadPct"]) <= CIEGO)
 
 
 def elige(clave: str, tabla: dict[Filtro, dict]) -> Optional[Filtro]:
     """El filtro, por la regla de arriba; ``None`` si con ninguno se le puede creer a ese radar."""
     if clave != "LIM":
         return Filtro(rj.MINIMO_KM2)
-    return next((f for f in FILTROS if f in tabla and _sirve(tabla[f])), None)
+    sirven = [f for f in FILTROS if f in tabla and _sirve(tabla[f], tabla[Filtro(0)])]
+    return max(sirven, key=lambda f: tabla[f]["todo"]["marcaConLluviaPct"], default=None)  # si empatan, el primero: borra menos
 
 
 def ratos(s: ex.Serie) -> list[list[int]]:
@@ -242,7 +254,7 @@ def _donde(s: ex.Serie) -> dict:
             "porRumbo": [[_pct(int(veces[z & (rumbo == k)].sum()), total) for k in range(12)] for z in anillos]}
 
 
-def _filtrada(s: ex.Serie, secas: tuple[np.ndarray, np.ndarray], f: Filtro) -> tuple[ex.Serie, float]:
+def _filtrada(s: ex.Serie, secas: tuple[np.ndarray, np.ndarray], f: Filtro) -> tuple[ex.Serie, dict]:
     limpia, ciego = sin_seguidos(s, secas, f.seguido)
     return ex.sin_sueltos(que_duran(limpia, f.imagenes), f.km2), ciego
 
@@ -251,7 +263,7 @@ def informe(s: ex.Serie, sat: Satelite, previos: Path = ex.PESOS) -> dict:
     secas, tabla = _secas(s, sat), {}
     for f in FILTROS:
         limpia, ciego = _filtrada(s, secas, f)
-        tabla[f] = {**compara(limpia, sat), "aCiegasPct": ciego}
+        tabla[f] = {**compara(limpia, sat), **ciego}
         print(f"{len(tabla)} de {len(FILTROS)}: {f}", file=sys.stderr, flush=True)
     filtro = elige(s.clave, tabla)
     sale = {"radar": s.clave, "ecos": {**_tamanos(s), **_donde(s)}, "ratos": ratos(s), "segunElFiltro": {str(f): tabla[f] for f in FILTROS}, "filtro": filtro and str(filtro)}
