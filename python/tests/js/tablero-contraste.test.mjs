@@ -100,6 +100,16 @@ test('el caudal del PECHP no trae nivel: solo pesa en la sede que acordó un umb
   assert.equal(rangoPara(afueraDe(sede('demo'), [caido, tranquilo]), 3), null, 'a quien lo acordó sí le falta');
 });
 
+test('con el umbral de Poechos se compara lo que suelta, no lo que le entró ni el máximo del día', () => {
+  // 29 de diciembre de 2026: soltaba 2 100 m³/s y le habían entrado 2 521,85 de media.
+  const sede = { ...SULLANA, umbralRio: { estacion: 'PECHP-POECHOS', caudalAlerta: 2200, caudalDesborde: 2500, unidad: 'm3/s', confirmadoPor: 'demo' } };
+  const de = (familia, valor) => ({ ...aviso('PECHP-POECHOS', 'estacion', null), id: `${familia}:PECHP-POECHOS`, familia, dimension: 'rios', clase: 'observado', fuente: 'pechp-chira-piura', unidad: 'm3/s', valor });
+  const otros = [de('caudal-entrada', 2521.85), de('caudal-maximo', 2600)];
+  assert.equal(afueraDe(sede, [de('caudal', 2100), ...otros]).peor.rango, 0);
+  assert.equal(afueraDe(sede, otros).peor, null);
+  assert.equal(afueraDe(sede, [de('caudal', 2500), ...otros]).peor.rango, 3);
+});
+
 test('un robot detenido no deja nada «vigente»: la vigencia se mide a la hora de la consulta', () => {
   const a = (horas) => indicadores(docs(), Date.parse('2027-01-04T12:00:00Z') + horas * 3600e3).find((i) => i.id === 'aviso-lluvia:20');
   assert.equal(a(24).estado, 'vigente'); // maxAtrasoHoras de la fuente: 24

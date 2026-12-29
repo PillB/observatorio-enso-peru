@@ -94,8 +94,11 @@ export function tocan(sede, lista, { estaciones = {}, radio = RADIO_KM, amplio =
   return conPeso.filter(({ i, peso }) => peso === mejor.get(i.familia)).map(({ i }) => i);
 }
 
+/** Del mismo punto y en la misma unidad, pero no es lo que lleva el río ahora: el máximo del día pasado y lo que entró a la represa. */
+const OTRO_CAUDAL = ['caudal-maximo', 'caudal-entrada'];
+
 /** ¿Es el caudal que se compara con el umbral acordado para la sede? Solo si alguien lo confirmó. */
-const delAcuerdo = ({ umbralRio: u }, i) => Boolean(u?.confirmadoPor) && i.ambito.codigo === u.estacion && i.unidad === u.unidad;
+const delAcuerdo = ({ umbralRio: u }, i) => Boolean(u?.confirmadoPor) && i.ambito.codigo === u.estacion && i.unidad === u.unidad && !OTRO_CAUDAL.includes(i.familia);
 
 /** El umbral de caudal acordado para la sede: es un cálculo propio y así se rotula. */
 function porCaudal(sede, i) {
