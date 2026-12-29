@@ -259,42 +259,40 @@ def _con_catorce_zonas() -> dict:
 @pytest.mark.browser
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
-def test_lo_que_viene_cabe_en_cada_orden_y_pliegue_y_dice_cuantas_faltan(abre, request, letra, ancho, alto):  # noqa: F811
+def test_lo_que_viene_cabe_en_cada_orden_y_pliegue(abre, request, letra, ancho, alto):  # noqa: F811
     page, _ = abre(_con_catorce_zonas(), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     malos = {}
-    for orden, plegadas in itertools.product([["lluvia", "zonas", "medidas"], ["medidas", "zonas", "lluvia"]], [[], ["zonas"], ["medidas"], ["zonas", "medidas"]]):
+    for orden, plegadas in itertools.product([["previstos", "mapa-viene", "medidas"], ["medidas", "mapa-viene", "previstos"]], [[], ["mapa-viene"], ["medidas"], ["mapa-viene", "medidas"]]):
         _pon(page, _vista(orden={"viene": orden}, plegadas=plegadas))
         assert page.evaluate(A_LA_VISTA) == orden == page.evaluate(EN_EL_DOCUMENTO)
         if desborda := page.evaluate(DESBORDES):
             malos[f"{'-'.join(orden)} plegadas {plegadas}"] = desborda
-        expect(page.locator("[data-tabla]")).to_have_text("Ver las 14 zonas")
-        assert page.locator(".tb-lluvia tbody tr").count() == (9 if len(plegadas) == 2 else 5), "con los agravantes a la vista cabe una zona menos"
-        assert page.locator(".tb-zonas tbody tr").count() == (0 if "zonas" in plegadas else 2)
+        assert page.locator(".tb-p2 .tb-tema").count() == 5
     assert malos == {}
 
 
 @pytest.mark.browser
-def test_riesgo_plegada_dice_donde_esta_el_peor_rio_o_que_no_se_sabe(abre):  # noqa: F811
+def test_el_mapa_plegado_dice_donde_esta_lo_peor_o_que_no_se_sabe(abre):  # noqa: F811
     page, api = abre(_lleno(), "#/viene")
-    _pon(page, _vista(plegadas=["zonas"]))
-    tira = page.locator("[data-seccion='zonas']")
-    expect(tira.locator(".tb-ojo")).to_have_text("Ríos Rojo el mié 6 en Piura (modelo)")
+    page.locator(".tb-p2 .tb-capas [data-previsto='rios-viene']").click()
+    _pon(page, _vista(plegadas=["mapa-viene"]))
+    tira = page.locator("[data-seccion='mapa-viene']")
+    expect(tira.locator(".tb-ojo")).to_have_text("Piura rojo el mié 6")
     api.docs["prospectiva"]["pronosticos"] = [x for x in api.docs["prospectiva"]["pronosticos"] if x["peligro"] != "inundacion_fluvial"]
     _llega(page, api)
-    expect(tira).to_contain_text("Ríos Sin dato: no llegó un pronóstico vigente")
+    expect(tira).to_contain_text("s/d crecida de ríos")
     expect(tira.locator(".tb-ojo")).to_have_count(0)
 
 
 @pytest.mark.browser
-def test_con_los_modelos_de_verdad_riesgo_plegada_nombra_todo_peligro_de_la_tabla(abre, dia_con_modelos):  # noqa: F811
-    """Tres revisiones hallaron un nivel que la tira callaba. La última, los deslizamientos: rojo en doce departamentos."""
+def test_con_los_modelos_de_verdad_cada_tema_lleva_el_peor_nivel_de_la_tabla_de_zonas(abre, dia_con_modelos):  # noqa: F811
+    """Tres revisiones hallaron un nivel que la pantalla callaba. La última, los deslizamientos: rojo en doce departamentos."""
     page, _ = abre(copy.deepcopy(dia_con_modelos), "#/viene")
+    niveles = {t: page.locator(f".tb-tema:has([data-previstos='{t}']) .tb-tema-cab .tb-chip").inner_text() for t in ("inundacion", "huaicos")}
     page.locator("[data-zonas]").click()
     en_la_tabla = {tuple(x) for x in re.findall(r"(ríos|deslizamientos) en (rojo|naranja|amarillo)", page.locator("#detalle").inner_text())}
     assert {("ríos", "rojo"), ("deslizamientos", "rojo")} <= en_la_tabla, "si no, el día archivado no prueba nada"
-    _pon(page, _vista(plegadas=["zonas"]))
-    lineas = page.locator("[data-seccion='zonas'] .tb-ojo").all_inner_texts()
-    assert [x.split(" en ")[0] for x in lineas] == ["Ríos Rojo hoy", "Deslizamientos Rojo hoy"]
+    assert niveles == {"inundacion": "Rojo", "huaicos": "Rojo"}
 
 
 @pytest.mark.browser
@@ -306,14 +304,14 @@ def test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene(abre, request, dia,
     una ventana baja no entra de ningún modo (T175): ahí se admite un renglón más."""
     page, _ = abre(copy.deepcopy(request.getfixturevalue(dia)), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     sobra = {}
-    for plegadas in ([], ["zonas"], ["medidas"], ["zonas", "medidas"]):
+    for plegadas in ([], ["mapa-viene"], ["medidas"], ["mapa-viene", "medidas"]):
         _pon(page, _vista(plegadas=plegadas))
         sobra["-".join(plegadas) or "nada"] = page.evaluate("document.documentElement.scrollHeight - innerHeight")
     assert max(sobra.values()) <= sobra["nada"] + (18 if alto == 600 else 0), sobra
     if alto != 600:  # con las dos letras: la de este equipo pudo no ser la de GitHub, y ahí falló lo que aquí pasaba
         assert sobra["nada"] == 0, sobra
-        for plegadas in ([], ["zonas", "medidas"]):  # el aviso «Vista personal» y la etiqueta de ejemplo más larga empujaban el titular
-            _pon(page, _vista(plegadas=plegadas, orden={"viene": ["medidas", "zonas", "lluvia"]}))
+        for plegadas in ([], ["mapa-viene", "medidas"]):  # el aviso «Vista personal» y la etiqueta de ejemplo más larga empujaban el titular
+            _pon(page, _vista(plegadas=plegadas, orden={"viene": ["medidas", "mapa-viene", "previstos"]}))
             assert page.evaluate("document.documentElement.scrollHeight - innerHeight") == 0, plegadas
             assert page.locator(".tb-cab h1").evaluate(RENGLONES) == 1, plegadas
 
@@ -323,7 +321,7 @@ def test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene(abre, request, dia,
 def test_el_aviso_y_la_etiqueta_ceden_antes_que_el_titular(abre, dia_real, ancho, alto):  # noqa: F811
     """Con el titular más largo que entra en un renglón cuando los otros dos ocupan lo mínimo: 11 y 12 rem en tablero.css."""
     page, _ = abre(copy.deepcopy(dia_real), "#/viene", ancho=ancho, alto=alto)
-    _pon(page, _vista(plegadas=["zonas", "medidas"], orden={"viene": ["medidas", "zonas", "lluvia"]}))
+    _pon(page, _vista(plegadas=["mapa-viene", "medidas"], orden={"viene": ["medidas", "mapa-viene", "previstos"]}))
     page.evaluate("""() => {
       const titular = document.querySelector('.tb-cab h1'), caja = titular.parentElement, rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const libre = caja.clientWidth - 2 * parseFloat(getComputedStyle(caja).columnGap) - 24 * rem, regla = document.createRange();
@@ -339,7 +337,7 @@ def test_el_aviso_y_la_etiqueta_ceden_antes_que_el_titular(abre, dia_real, ancho
 def test_con_las_dos_de_abajo_plegadas_cada_cifra_queda_junto_a_su_nombre_y_lejos_de_la_vecina(abre):  # noqa: F811
     """Van en renglones seguidos: con 3 px entre una y otra se leía «0 medidas vencidas 2 por decidir 5…» y el 2 parecía de «vencidas»."""
     page, _ = abre(None, "#/viene")
-    _pon(page, _vista(plegadas=["zonas", "medidas"]))
+    _pon(page, _vista(plegadas=["mapa-viene", "medidas"]))
     juntos = page.evaluate("""() => [...document.querySelectorAll('.tb-p2 .tb-resumen')].flatMap((ul) => {
       const cajas = [...ul.children].map((li) => li.getBoundingClientRect()), espacio = parseFloat(getComputedStyle(ul).fontSize) * 0.3;
       return cajas.slice(1).map((c, k) => [c, cajas[k]]).filter(([c, antes]) => Math.abs(c.top - antes.top) < 2).map(([c, antes]) => (c.left - antes.right) / espacio);
@@ -752,7 +750,7 @@ def test_al_terminar_la_sesion_la_ventana_no_deja_nada_de_adentro(abre, como, fi
 @pytest.mark.browser
 def test_una_tira_no_dice_cero_cuando_la_sesion_vence(abre):  # noqa: F811
     page, api = abre(_lleno(), "#/viene")
-    _pon(page, _vista(plegadas=["zonas", "medidas", "adentro", "mapa"]))
+    _pon(page, _vista(plegadas=["mapa-viene", "medidas", "adentro", "mapa"]))
     tira = page.locator("[data-seccion='medidas'] .tb-resumen")
     expect(tira).to_contain_text("6 medidas vencidas")
     expect(page.locator(".tb-personal")).to_have_text("Vista personal: 2 plegadas")
@@ -850,7 +848,7 @@ def test_con_el_texto_mas_espaciado_el_nombre_de_una_senal_no_pisa_lo_que_dice(a
       const r = document.createRange(); r.selectNodeContents(d.querySelector('dt'));
       return [d.querySelector('dt').textContent, d.querySelector('dd').getBoundingClientRect().left - r.getBoundingClientRect().right];
     }).filter(([, aire]) => aire < 0)""")
-    assert page.locator(".tb-senales:not(.tb-avances) > div").count() == 4
+    assert page.locator("[data-seccion='medidas'] .tb-senales:not(.tb-avances) > div").count() == 3
     assert pisan == []
 
 
@@ -910,7 +908,7 @@ def test_si_otra_pestana_arregla_la_vista_guardada_el_aviso_se_va(abre):  # noqa
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("plegadas, donde", [([], "zonas"), (["zonas"], "medidas"), (["zonas", "medidas"], "lluvia")])
+@pytest.mark.parametrize("plegadas, donde", [([], "medidas"), (["mapa-viene"], "medidas"), (["mapa-viene", "medidas"], "previstos")])
 def test_las_lineas_de_otros_equipos_no_se_van_con_la_seccion_que_se_pliega(abre, plegadas, donde):  # noqa: F811
     page, _ = abre(ruta="#/viene")
     _pon(page, _vista(plegadas=plegadas))

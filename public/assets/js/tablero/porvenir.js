@@ -1,0 +1,193 @@
+// «Lo que viene» en los mismos cinco temas que «Cómo amaneció»: qué puede pasar, dónde y qué día. Funciones puras, sin HTML.
+// Todo número sale de un modelo o de una lista ya publicada, y lleva el suyo. Lo que nadie pronostica no se inventa.
+import { DEP_NAMES } from '../lib/departamentos.js';
+import { fmtNumber } from '../lib/format.js';
+import { enumera, PALABRA } from './modelo1.js';
+import { banda, corridaDe, FUERTE, lluvia, porciento, queLeFalta } from './modelo2.js';
+import { TEMAS } from './temas.js';
+import { diaLima, diaSemana, fechaCorta, ms, sumaDias } from './tiempo.js';
+
+/** Desde qué probabilidad se cuenta una ciudad: el tramo «Probable» de modelo2.js. */
+const PROBABLE = 0.6;
+/** Hasta dónde se mira para decidir: hoy y los tres días que siguen. Es lo que dicen los números y el mapa al entrar. */
+const CERCA = 3;
+export const JUNTOS = 'cerca';
+const SEMANA = 'semana';
+const LLENAS = 85;
+
+const dep = (codigo) => codigo.slice(0, 2);
+const mayor = (lista, de) => lista.reduce((a, b) => (a === null || de(b) > de(a) ? b : a), null);
+const elDia = (dia, hoy) => (dia === hoy ? 'hoy' : `el ${diaSemana(dia)}`);
+
+// --- Las capas del mapa ------------------------------------------------------------------------------------------------
+
+/** ``fuente``: la corrida que la da. ``niveles``: 'oficial' (los pone el SENAMHI para su modelo) o los tramos de una cuenta. */
+export const PREVISTAS = {
+  'lluvia-viene': { tema: 'inundacion', titulo: 'Lluvia fuerte', fuente: 'ecmwf-ens', quien: 'ECMWF', niveles: [5, 20, 40, 60], unidad: '% de probabilidad de más de 20 mm en un día' },
+  'rios-viene': { tema: 'inundacion', titulo: 'Crecida de ríos', fuente: 'senamhi-sonics', quien: 'SENAMHI', peligro: 'inundacion_fluvial', niveles: 'oficial' },
+  'masa-viene': { tema: 'huaicos', titulo: 'Deslizamientos', fuente: 'senamhi-silvia', quien: 'SENAMHI', peligro: 'movimiento_masa', niveles: 'oficial' },
+  'dengue-viene': { tema: 'enfermedades', titulo: 'Dengue', quien: 'Pronóstico de este observatorio', niveles: [1, 5, 10, 20], unidad: 'Distritos donde puede empezar un brote' },
+};
+const tramoDe = (cortes, v) => cortes.filter((c) => v >= c).length;
+
+/** Los niveles de un modelo del SENAMHI por departamento y día, desde hoy: [{codigo, dia, rango}]. */
+function nivelesDe(doc, peligro, hoy) {
+  return (doc?.pronosticos || []).filter((x) => x.peligro === peligro && x.clase === 'modelo_oficial' && x.nivel && x.dia >= hoy).map((x) => ({ codigo: dep(x.ambito.codigo), dia: x.dia, rango: x.nivel.rango }));
+}
+/** Los días que se pueden pedir de una capa: los que trae, hasta el séptimo, y la semana que sigue solo para la lluvia. */
+function diasDe(id, { tabla, niveles, hoy }) {
+  if (id === 'dengue-viene') return [];
+  const dias = id === 'lluvia-viene' ? [...new Set(tabla.flatMap((z) => z.dias.filter(Boolean).map((c) => c.x.dia)))] : [...new Set(niveles[id].map((x) => x.dia))];
+  return dias.filter((d) => d <= sumaDias(hoy, 7)).sort();
+}
+const enPlazo = (dia, pedido, hoy) => (pedido === JUNTOS ? dia <= sumaDias(hoy, CERCA) : dia === pedido);
+
+/** La lluvia por departamento: su ciudad con más probabilidad. Son 35 ciudades, y no todo el departamento. */
+function deLluvia({ tabla, hoy }, pedido) {
+  const deptos = new Map();
+  for (const z of tabla) {
+    const c = mayor(z.dias.filter((x) => x && x.fuerte !== null && enPlazo(x.x.dia, pedido, hoy)), (x) => x.fuerte);
+    if (!c || (deptos.get(dep(z.codigo))?.p ?? -1) >= c.fuerte) continue;
+    deptos.set(dep(z.codigo), { p: c.fuerte, tramo: banda(c.fuerte), valor: Math.round(c.fuerte * 100), donde: `en ${z.nombre} ${elDia(c.x.dia, hoy)}`, dice: `${porciento(c.fuerte)} en ${z.nombre} ${elDia(c.x.dia, hoy)}` });
+  }
+  return deptos;
+}
+function deSemana({ tabla }) {
+  const deptos = new Map();
+  for (const z of tabla.filter((x) => x.semana)) {
+    const p = Math.max(...z.lejos.flatMap((x) => x.probabilidades.filter((q) => q.evento === FUERTE).map((q) => q.p)));
+    if ((deptos.get(dep(z.codigo))?.p ?? -1) < p) deptos.set(dep(z.codigo), { p, tramo: banda(p), valor: Math.round(p * 100), donde: `en ${z.nombre}, en el día más probable`, dice: `${porciento(p)} en ${z.nombre}, en el día más probable` });
+  }
+  return deptos;
+}
+/** El peor nivel de cada departamento en el plazo y el primer día en que llega. */
+const deNivel = (id) => ({ niveles, hoy }, pedido) => {
+  const deptos = new Map();
+  for (const x of niveles[id].filter((y) => enPlazo(y.dia, pedido, hoy)).sort((a, b) => a.dia.localeCompare(b.dia))) {
+    if ((deptos.get(x.codigo)?.rango ?? -1) < x.rango) deptos.set(x.codigo, { rango: x.rango, donde: x.rango ? elDia(x.dia, hoy) : 'sin peligro previsto', dice: x.rango ? `${PALABRA[x.rango].toLowerCase()} ${elDia(x.dia, hoy)}` : 'sin peligro previsto' });
+  }
+  return deptos;
+};
+/** Los distritos de las dos listas del pronóstico de dengue. Un departamento sin ninguno sí se miró: es cero y no «sin dato». */
+function deDengue({ dengue }) {
+  if (!dengue) return new Map();
+  const cuenta = (codigos, c) => codigos.filter((x) => dep(x) === c).length;
+  return new Map(Object.keys(DEP_NAMES).map((c) => {
+    const entra = cuenta(dengue.entra.codigos, c), alto = cuenta(dengue.alto.codigos, c);
+    return [c, { tramo: tramoDe(PREVISTAS['dengue-viene'].niveles, entra), valor: entra, alto, donde: `${entra === 1 ? 'distrito' : 'distritos'} donde puede empezar; ${fmtNumber(alto)} entre los de más casos`, dice: `${fmtNumber(entra)} donde puede empezar; ${fmtNumber(alto)} entre los de más casos` }];
+  }));
+}
+const LEE = { 'lluvia-viene': (x, pedido) => (pedido === SEMANA ? deSemana(x) : deLluvia(x, pedido)), 'rios-viene': deNivel('rios-viene'), 'masa-viene': deNivel('masa-viene'), 'dengue-viene': deDengue };
+
+/** Qué reparo lleva un modelo: si le faltan días, si se atrasó o de cuándo es. Un pronóstico de hace días se lee distinto. */
+function tarde(doc, fuente, ahora) {
+  const c = fuente && corridaDe(doc, fuente, ahora);
+  return c?.vieja ? queLeFalta(doc, [fuente], ahora) || `modelo del ${fechaCorta(diaLima(ms(c.corrida)))}` : '';
+}
+
+/** Todo lo que se lee una vez: la tabla de ciudades, los dos modelos del SENAMHI y las listas de dengue si su periodo no terminó. */
+export function leeLoQueViene(docs, dengue, ahora) {
+  const hoy = diaLima(ahora), doc = docs.prospectiva;
+  return { doc, hoy, ahora, tabla: lluvia(docs, ahora), dengue: dengue && dengue.periodo?.hasta >= hoy ? dengue : null,
+    niveles: { 'rios-viene': nivelesDe(doc, 'inundacion_fluvial', hoy), 'masa-viene': nivelesDe(doc, 'movimiento_masa', hoy) } };
+}
+
+const rotulo = (dia, hoy) => (dia === hoy ? 'Hoy' : diaSemana(dia));
+/** Los botones de día. Con un solo día no hay qué elegir. */
+function botones(dias, semana, hoy) {
+  if (dias.length < 2) return [];
+  const hasta = dias.findLast((d) => d <= sumaDias(hoy, CERCA)) || dias[0];
+  return [[JUNTOS, `Hasta el ${diaSemana(hasta)}`], ...dias.map((d) => [d, rotulo(d, hoy)]), ...(semana ? [[SEMANA, 'Días 8 a 14']] : [])];
+}
+const plazoDengue = ({ dengue }) => (dengue ? `Del ${fechaCorta(dengue.periodo.desde)} al ${fechaCorta(dengue.periodo.hasta)}` : '');
+/** Una capa en un plazo. Si se pide un día que esa capa no trae, da los días cercanos: cambiar de capa no puede dejar el mapa vacío. */
+export function capaPrevista(id, pedido, leido) {
+  const { hoy, doc, ahora } = leido, capa = PREVISTAS[id], dias = diasDe(id, leido), semana = id === 'lluvia-viene' && leido.tabla.some((z) => z.semana);
+  const vale = dias.includes(pedido) || (pedido === SEMANA && semana) ? pedido : JUNTOS, deptos = LEE[id](leido, vale);
+  return { id, ...capa, deptos, finos: new Map(), corte: 'departamento', falta: !deptos.size, pedido: vale, cifras: capa.niveles !== 'oficial', tarde: tarde(doc, capa.fuente, ahora),
+    dias: botones(dias, semana, hoy), periodo: id === 'dengue-viene' ? plazoDengue(leido) : '' };
+}
+/** Los departamentos de una capa, del peor al menor, sin los que están en cero. */
+export const enOrdenDe = (capa) => [...capa.deptos].map(([codigo, v]) => ({ codigo, nombre: DEP_NAMES[codigo], ...v }))
+  .filter((x) => (x.rango ?? x.tramo) > 0).sort((a, b) => (b.rango ?? b.p ?? b.valor) - (a.rango ?? a.p ?? a.valor) || (b.alto ?? 0) - (a.alto ?? 0) || a.nombre.localeCompare(b.nombre, 'es'));
+
+// --- Los números de cada tema -------------------------------------------------------------------------------------------
+
+const falta = (id, que, capa = '') => ({ id, que, capa, grande: 's/d', hay: false, extra: 'No llegó su pronóstico' });
+const juntos = (...partes) => partes.filter(Boolean).join(' · ');
+
+function ciudades({ tabla, hoy, doc, ahora }) {
+  const id = 'ciudades-lluvia', que = 'ciudades con lluvia fuerte probable', capa = 'lluvia-viene';
+  const con = tabla.map((z) => ({ nombre: z.nombre, c: mayor(z.dias.slice(0, CERCA + 1).filter((x) => x && x.fuerte !== null), (x) => x.fuerte) })).filter((x) => x.c);
+  if (!con.length) return falta(id, que, capa);
+  const alta = mayor(con, (x) => x.c.fuerte), n = con.filter((x) => x.c.fuerte >= PROBABLE).length;
+  return { id, que, capa, hay: true, grande: fmtNumber(n), extra: juntos(`de ${fmtNumber(con.length)}, ${hastaEl(hoy)}; la más alta, ${alta.nombre}: ${porciento(alta.c.fuerte)} ${elDia(alta.c.x.dia, hoy)}`, tarde(doc, 'ecmwf-ens', ahora)) };
+}
+const hastaEl = (hoy) => `hasta el ${diaSemana(sumaDias(hoy, CERCA))}`;
+
+function departamentos(leido, id, capa, que, desde) {
+  const c = capaPrevista(capa, JUNTOS, leido), todos = [...c.deptos.values()], son = todos.filter((v) => v.rango >= desde).length, rojos = todos.filter((v) => v.rango === 3).length;
+  if (c.falta) return falta(id, que, capa);
+  const dias = c.dias.length ? `hasta el ${c.dias[0][1].replace('Hasta el ', '')}` : 'hoy';
+  return { id, que, capa, hay: true, grande: fmtNumber(son), rango: rojos ? 3 : son ? desde : 0, extra: juntos(`de ${fmtNumber(todos.length)}, ${dias}${desde < 3 && rojos ? `; ${fmtNumber(rojos)} en rojo` : ''}`, c.tarde) };
+}
+
+/** Lo que queda junto a ríos en rojo, el día en que más queda. Se suma por día y no entre días: es la misma posta. */
+function expuesto({ doc, hoy, ahora }, id, cual, que) {
+  const suyos = (doc?.expuestos || []).filter((x) => x.que === cual && x.dia >= hoy), dias = new Map(), capa = 'rios-viene';
+  if (!suyos.length) return falta(id, que, capa);
+  for (const e of suyos.filter((x) => x.nivelMinimo === 3)) dias.set(e.dia, (dias.get(e.dia) || 0) + e.cantidad);
+  const [dia, cuantos] = mayor([...dias], ([, v]) => v) || [null, 0];
+  return { id, que, capa, hay: true, grande: fmtNumber(Math.round(cuantos)), extra: juntos(dia ? `${elDia(dia, hoy)}, el peor día` : 'ninguno hasta donde llega el modelo', tarde(doc, 'senamhi-sonics', ahora)) };
+}
+
+const periodoDe = ({ periodo: p }) => `del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}`;
+function brotes({ dengue }) {
+  const id = 'dengue-brotes', que = 'distritos donde puede empezar un brote de dengue', capa = 'dengue-viene';
+  return dengue ? { id, que, capa, hay: true, grande: fmtNumber(dengue.entra.total), extra: periodoDe(dengue) } : falta(id, que, capa);
+}
+/** Dónde se concentra lo que más pesará: el departamento con más distritos entre los de más casos esperados. */
+function concentra({ dengue }) {
+  if (!dengue) return null;
+  const cuenta = new Map();
+  for (const c of dengue.alto.codigos) cuenta.set(dep(c), (cuenta.get(dep(c)) || 0) + 1);
+  const peor = mayor([...cuenta], ([, v]) => v);
+  return peor && { id: 'dengue-alto', capa: 'dengue-viene', hay: true, grande: fmtNumber(peor[1]), que: `de los ${fmtNumber(dengue.alto.codigos.length)} distritos con más casos esperados están en ${DEP_NAMES[peor[0]]}`, extra: periodoDe(dengue) };
+}
+/** Donde las camas para dengue ya están casi llenas y el pronóstico pone más casos. Cruza lo de hoy con lo que viene: no predice camas. */
+function sinHolgura({ dengue }, camas) {
+  const id = 'sin-holgura', que = `departamentos con más dengue por venir y ${LLENAS} % o más de sus camas para dengue ocupadas`;
+  if (!dengue || !camas || camas.falta) return falta(id, que, 'dengue-viene');
+  const con = new Set([...dengue.alto.codigos, ...dengue.entra.codigos].map(dep)), son = [...camas.deptos].filter(([c, v]) => v && v.valor >= LLENAS && con.has(c)).sort((a, b) => b[1].valor - a[1].valor);
+  return { id, que, capa: 'dengue-viene', hay: true, grande: fmtNumber(son.length), extra: son.length ? enumera(son.map(([c]) => DEP_NAMES[c]), 3) : `de ${fmtNumber(camas.deptos.size)} con dato` };
+}
+
+/** Una emergencia de suministro que ya tiene fecha: «Suministro de electricidad en emergencia, 034-2026-EM (rige del 01/01/2027 al …)». */
+function emergencias(filas, hoy) {
+  const son = filas.flatMap((f) => f.lista).filter((i) => i.familia === 'emergencia-suministro' && i.estado === 'vigente').map((i) => {
+    const [, d, m, a] = /rige del (\d\d)\/(\d\d)\/(\d{4})/.exec(i.nombre) || [];
+    return a && `${a}-${m}-${d}` > hoy ? { titulo: i.nombre.split(',')[0], texto: `desde el ${fechaCorta(`${a}-${m}-${d}`)}` } : null;
+  }).filter(Boolean);
+  return [...new Map(son.map((x) => [x.titulo, x])).values()];
+}
+
+const NUMEROS = {
+  enfermedades: (l) => [brotes(l), concentra(l)],
+  inundacion: (l) => [ciudades(l), departamentos(l, 'rios-rojo', 'rios-viene', 'departamentos con ríos en rojo', 3)],
+  huaicos: (l) => [departamentos(l, 'deslizamientos', 'masa-viene', 'departamentos con deslizamientos en naranja o rojo', 2)],
+  servicios: (l) => [expuesto(l, 'km-vias', 'km_vias', 'km de vía nacional junto a ríos en rojo')],
+  sanitario: (l, camas) => [expuesto(l, 'centros-salud', 'establecimientos_salud', 'centros de salud junto a ríos en rojo'), sinHolgura(l, camas)],
+};
+
+/** Los cinco temas con lo que se espera de cada uno. ``camas``: la capa de camas para dengue de hoy; ``filas``: las de modelo1.js. */
+export function temasPrevistos(leido, { camas = null, filas = [] } = {}) {
+  return TEMAS.map(({ id, titulo }) => {
+    const numeros = NUMEROS[id](leido, camas).filter(Boolean), rango = Math.max(...numeros.map((x) => x.rango ?? -1));
+    return { id, titulo, numeros, rango: rango < 0 ? null : rango, mas: id === 'servicios' ? emergencias(filas, leido.hoy) : [] };
+  });
+}
+
+/** Todo lo de un departamento: sus ciudades día por día y cada capa en los días cercanos. */
+export function delDepartamento(codigo, leido) {
+  return { ciudades: leido.tabla.filter((z) => dep(z.codigo) === codigo), capas: Object.keys(PREVISTAS).map((id) => ({ capa: capaPrevista(id, JUNTOS, leido), v: capaPrevista(id, JUNTOS, leido).deptos.get(codigo) || null })) };
+}

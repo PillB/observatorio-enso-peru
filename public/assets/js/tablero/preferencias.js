@@ -7,10 +7,10 @@ export const NO_GUARDA = 'Este navegador no deja guardar su vista: los cambios d
 export const NO_SE_LEE = 'No se pudo leer la vista que tenía guardada: se muestra la original. Puede volver a armarla en «Personalizar».';
 
 /** Las secciones de cada pantalla, en el orden de siempre, y su nombre. */
-export const SECCIONES = { amanecio: ['afuera', 'mapa', 'adentro'], viene: ['lluvia', 'zonas', 'medidas'] };
-export const SECCION = { afuera: 'Afuera', mapa: 'Mapa', adentro: 'Adentro', lluvia: 'Probabilidad de lluvia fuerte', zonas: 'Riesgo, capacidad y recuperación', medidas: 'Medidas y señales' };
+export const SECCIONES = { amanecio: ['afuera', 'mapa', 'adentro'], viene: ['previstos', 'mapa-viene', 'medidas'] };
+export const SECCION = { afuera: 'Afuera', mapa: 'Mapa', adentro: 'Adentro', previstos: 'Afuera', 'mapa-viene': 'Mapa', medidas: 'Medidas y señales' };
 /** Las que se pliegan a un lado. «Afuera» no: lleva los avisos, y es la que crece cuando las otras se pliegan. */
-export const SE_PLIEGAN = ['mapa', 'adentro', 'zonas', 'medidas'];
+export const SE_PLIEGAN = ['mapa', 'adentro', 'mapa-viene', 'medidas'];
 
 /** ``temas`` es de la vista anterior, con doce filas: se acepta al leer y no se usa. Los cinco temas de hoy son ``tarjetas``. */
 const CON_ORDEN = ['amanecio', 'viene', 'tarjetas', 'bloques', 'temas'];
@@ -28,30 +28,14 @@ export function enOrden(ids, guardado = []) {
   return lista;
 }
 
-/** La lluvia ocupa todo el ancho: va arriba o abajo de las otras dos, nunca en medio. */
-const enRenglones = (ids) => {
-  const chicas = ids.filter((id) => id !== 'lluvia');
-  return ids[0] === 'lluvia' ? [['lluvia'], chicas] : [chicas, ['lluvia']];
-};
-
-/** Las secciones de una pantalla por renglones, en el orden de la persona. */
-export function renglones(pref, pantalla) {
-  const ids = enOrden(SECCIONES[pantalla], pref.orden[pantalla]);
-  return pantalla === 'viene' ? enRenglones(ids) : [ids];
-}
+/** Las secciones de una pantalla, en el orden de la persona. Las dos van en un solo renglón. */
+export const renglones = (pref, pantalla) => [enOrden(SECCIONES[pantalla], pref.orden[pantalla])];
 
 const corre = (lista, x, a) => { const sin = lista.filter((y) => y !== x); return [...sin.slice(0, a), x, ...sin.slice(a)]; };
 
 /** Mueve ``id`` ``paso`` lugares, hacia el principio (negativo) o hacia el final. En el borde no cambia nada. */
 export function movido(lista, id, paso) {
   return corre(lista, id, Math.min(lista.length - 1, Math.max(0, lista.indexOf(id) + paso)));
-}
-
-/** Lo mismo entre renglones: quien está en el borde del suyo se lleva el renglón entero. */
-export function movidoEnRenglones(filas, id, paso) {
-  const suya = filas.find((f) => f.includes(id)), dentro = movido(suya, id, paso);
-  if (dentro.join() !== suya.join()) return filas.map((f) => (f === suya ? dentro : f)).flat();
-  return corre(filas, suya, Math.min(filas.length - 1, Math.max(0, filas.indexOf(suya) + paso))).flat();
 }
 
 // --- Los cambios. Cada uno devuelve otra vista; ninguno toca la anterior --------------------------------------------

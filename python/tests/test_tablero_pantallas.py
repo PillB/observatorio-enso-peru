@@ -178,13 +178,14 @@ def test_si_todo_es_de_ejemplo_se_dice_sin_nombrar_partes(abre):
     page, _ = abre()
     assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ["Datos de ejemplo"]
     page.evaluate("() => { location.hash = '#/viene'; }")
-    assert "donde falta más capacidad" in page.locator("header:has(> #t-zonas) .tb-nota").inner_text()
+    page.locator("#t-medidas").wait_for()
+    assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ["Datos de ejemplo"]
 
 
 ROTULO = "Adentro: datos de ejemplo"
 PANELES = {  # con solo lo interno inventado, qué rótulo lleva cada panel que se ve
     "": {"t-afuera": [], "t-mapa": [], "t-adentro": ["Datos de ejemplo"]},
-    "#/viene": {"t-lluvia": [], "t-zonas": [ROTULO], "t-medidas": [ROTULO]},
+    "#/viene": {"t-previstos": [], "t-mapa-viene": [], "t-medidas": [ROTULO]},
     **{f"#/detalle/{x}": {"t-detalle": []} for x in ("lluvia", "agua", "transporte", "combustible", "medicinas")},
     **{f"#/detalle/{x}": {"t-detalle": [ROTULO]} for x in ("continuidad", "infraestructura", "salud_personal", "equipo_seguridad", "entorno", "inspeccion", "peligros", "medida")},
 }
@@ -215,9 +216,11 @@ def test_la_ventana_de_detalle_y_el_papel_dicen_que_parte_es_de_ejemplo(abre):
         assert page.locator("#detalle .tb-ejemplo").all_inner_texts() == dice, boton
         page.locator("#detalle [data-cerrar]").click()
     page.evaluate("() => { location.hash = '#/viene'; }")
-    nota = page.locator("header:has(> #t-zonas) .tb-nota").inner_text()
-    assert "Orden provisional" in nota and "capacidad" not in nota, "una capacidad inventada no ordena las zonas"
-    page.locator("[data-zona]").first.click()
+    page.locator("[data-zonas]").click()
+    assert page.locator("#detalle .tb-ejemplo").all_inner_texts() == [ROTULO], "la tabla de zonas lleva la capacidad inventada"
+    page.locator("#detalle [data-cerrar]").click()
+    page.locator("[data-tabla]").click()
+    page.locator("#detalle [data-zona]").first.click()
     assert page.locator("#detalle .tb-ejemplo").count() == 0, "la ventana de una zona solo muestra la lluvia prevista"
     page.locator("#detalle [data-cerrar]").click()
     page.emulate_media(media="print")
@@ -316,9 +319,10 @@ def test_una_proyeccion_de_hace_dos_dias_se_dice_y_no_muestra_dias_pasados(abre)
     page, _ = abre(docs, ruta="#/viene")
     assert "La proyección es de hace 2 días: los días que ya pasaron no se muestran." in page.locator(".tb-avisos").inner_text()
     # El ejemplo pronostica los días 1, 2, 5 y 10; dos días después quedan hoy, el 3 y la semana.
+    assert "modelo atrasado" in page.locator("[data-pantalla='2'] .tb-mapa-pie").inner_text() or "modelo del" in page.locator("[data-pantalla='2'] .tb-mapa-pie").inner_text()
+    page.locator("[data-tabla]").click()
     celdas = page.locator(".tb-lluvia tbody tr").first.locator("td.tb-prob b").all_inner_texts()
     assert celdas == ["74 %", "30 %"]
-    assert "hay una más nueva que no llegó" in page.locator("[data-pantalla='2'] .tb-pie").first.inner_text()
 
 
 @pytest.mark.browser
@@ -859,7 +863,7 @@ def test_sin_sesion_la_cinta_no_se_ve_ni_queda_en_la_pagina(abre):
 def test_lo_que_viene_cabe_con_los_textos_mas_largos(abre, request, letra):
     """Con la letra propia de cada máquina entraba aquí y no en CI: la prueba lleva las dos."""
     page, _ = abre(_textos_reales(), "#/viene", nav=request.getfixturevalue(letra))
-    assert "km de vía" in page.locator(".tb-zonas").inner_text()
+    assert "km de vía" in page.locator("[data-seccion='previstos']").inner_text()
     assert page.evaluate(DESBORDES) == []
 
 

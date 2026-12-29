@@ -2,7 +2,7 @@
 // Cada cambio se ve al momento detrás de la ventana y se guarda solo; qué se puede quitar lo decide disposicion.js.
 import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
-import { conOculto, conOrden, conPliegue, conTodos, DE_SIEMPRE, enOrden, esDeSiempre, esMia, guarda, lee, movido, movidoEnRenglones, renglones, SE_PLIEGAN, SECCION, SECCIONES } from './preferencias.js';
+import { conOculto, conOrden, conPliegue, conTodos, DE_SIEMPRE, enOrden, esDeSiempre, esMia, guarda, lee, movido, renglones, SE_PLIEGAN, SECCION, SECCIONES } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { chip } from './piezas.js';
 import { pintor } from './redibujo.js';
@@ -118,7 +118,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
 
   function mueve(cual) {
     const [lista, id, pasos] = cual.split(':'), paso = Number(pasos), era = orden(lista);
-    const es = SECCIONES[lista] ? movidoEnRenglones(renglones(pref, lista), id, paso) : movido(era, id, paso);
+    const es = movido(era, id, paso);
     if (es.join() === era.join()) return;
     if (desde?.id !== id) desde = { id, lugar: era.indexOf(id) + 1 };
     const { lugar } = desde;
@@ -194,7 +194,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     },
     /** La vista que se dibuja, a partir de la completa. */
     vista(v) {
-      const suya = personaliza(v, pref, { altos, ids, apilada: apilada() });
+      const suya = personaliza(v, pref, { altos, ids });
       // Solo los nombres: lo de adentro no puede quedar en la memoria de la página después de salir.
       fuera = Object.fromEntries(Object.entries(suya.quitado).map(([lista, x]) => [lista, x.fuera.map((y) => y.id)]));
       pinta();

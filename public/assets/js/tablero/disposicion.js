@@ -77,18 +77,14 @@ export function porQueSigueBloque(b, peso = 0) {
   return gravedad(b) > peso ? 'tiene datos vencidos' : '';
 }
 
-/** Las filas que entran de más en «Lo que viene» cuando las dos de abajo se pliegan. Medido a 1366 × 768 con un mal día. Con una sola, no: con
- * los modelos del SENAMHI de verdad, otra zona ya no entraba. */
-const deMas = (plegadas) => (['zonas', 'medidas'].every((id) => plegadas.includes(id)) ? { tabla: 9 } : {});
-
 /** La vista que se dibuja en pantalla. ``quitado`` lleva lo que la persona quitó, para decirlo donde estaba. */
-export function personaliza(v, pref, { altos, ids, apilada = false }) {
+export function personaliza(v, pref, { altos, ids }) {
   const temas = separa(enOrdenPropio(v.temas, ids, pref.orden.tarjetas, altos), pref.ocultos.tarjetas, (f, peso) => porQueSigue(f, altos, peso));
   const suyos = v.bloques || [], pos = enOrden(suyos.map((b) => b.id), pref.orden.bloques);
   const bloques = separa(pos.map((id) => suyos.find((b) => b.id === id)), pref.ocultos.bloques, porQueSigueBloque);
   const { plegadas } = pref;
   return {
-    ...v, temas: temas.quedan, bloques: v.bloques && bloques.quedan, quitado: { temas, bloques }, caben: apilada ? {} : deMas(plegadas),
+    ...v, temas: temas.quedan, bloques: v.bloques && bloques.quedan, quitado: { temas, bloques },
     disposicion: { amanecio: renglones(pref, 'amanecio'), viene: renglones(pref, 'viene'), plegadas, pliega: true },
   };
 }
