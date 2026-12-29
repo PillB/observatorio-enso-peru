@@ -4,8 +4,13 @@ color, y la pantalla tiene que seguir entrando entera. Las cuentas están en ``t
 from __future__ import annotations
 
 import copy
+import gzip
+import json
+from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
+import test_tablero_pantallas
 from test_tablero_maqueta import ENCIMADOS, _con_rojos_adentro, _se_salen
 from test_tablero_pantallas import abre, sitio  # noqa: F401
 from test_tablero_personal import dia_con_modelos, dia_real  # noqa: F401
@@ -15,6 +20,7 @@ pytestmark = pytest.mark.browser
 expect = pytest.importorskip("playwright.sync_api").expect
 
 GUARDADO = "() => JSON.parse(localStorage.getItem('enso-tablero-preferencias-v1') || '{}').periodo"
+DIA_29 = Path(__file__).parent / "fixtures/tablero/periodo/externo-20261229.json.gz"
 DIAS = 63  # del 1 de noviembre al 2 de enero
 
 
@@ -28,6 +34,10 @@ def _con_historia(dia: dict) -> dict:
               for e, d in {"dengue": "salud", "leptospirosis": "salud", "neumonias": "enfermedades"}.items()}
     todos["agua-cortes:PE"] = todos["agua-cortes:PE"] | {"estado": "vigente", "motivo": None, "acumula": {
         "nuevos": {"desde": "2026-11-01", "dias": 1, "valores": [40] * DIAS, "haceUnAno": [50] * DIAS}}}
+    # 63 días, los últimos 44 con algún distrito en rojo: la tarjeta más larga, con lo de hoy al lado.
+    cuentas = {"nuevos": [k % 2 for k in range(DIAS)], "rojos": [int(k >= DIAS - 44) for k in range(DIAS)]}
+    todos["avisos-lluvia:PE"] = todos["agua-cortes:PE"] | {"id": "avisos-lluvia:PE", "dimension": "lluvia", "nombre": "Avisos de lluvia vigentes", "unidad": "avisos", "valor": 4, "denominador": None,
+                                                           "nivel": None, "acumula": {c: {"desde": "2026-11-01", "dias": 1, "valores": v} for c, v in cuentas.items()}}
     dia["externo"]["indicadores"] = list(todos.values())
     return dia
 
@@ -44,6 +54,8 @@ def test_la_primera_vez_abre_con_lo_que_suma_desde_noviembre_y_cada_boton_cambia
     expect(dengue).to_contain_text("+81.000 (+180 %) vs. 2025")
     expect(agua.locator("> b")).to_have_text("2520")
     expect(agua).to_contain_text("−630 (−20 %) vs. 2025")
+    expect(_numero(page, "lluvia").locator("> b")).to_have_text("44")
+    expect(_numero(page, "lluvia")).to_contain_text("con aviso naranja o rojo hoy")
     page.get_by_role("button", name="Última semana").click()
     expect(dengue.locator("> b")).to_have_text("18.000")
     expect(dengue).to_contain_text("+1000 (+6 %) vs. sem. antes")
@@ -92,3 +104,35 @@ def test_plegado_frente_externo_el_selector_sigue_a_la_vista(abre, dia_real):  #
     page.locator("[data-seccion='afuera'] > header h2 button").click()
     expect(page.locator(".tb-cab [data-periodo='mes']")).to_be_visible()
     expect(page.locator("[data-periodo='mes']:visible")).to_have_count(1)
+
+
+@pytest.fixture
+def dia_29(dia_real, monkeypatch) -> dict:  # noqa: F811
+    """El documento del 29 de diciembre a la 1:12 p. m., con sus nombres y sus cifras largas, a su hora. Se le agrega la fila de avisos de lluvia, que llega después.
+    Con los datos inventados todo entraba, y con este la portátil se pasaba 53 px."""
+    monkeypatch.setitem(test_tablero_pantallas.CABECERAS, "Date", "Tue, 29 Dec 2026 18:20:00 GMT")
+    dia = copy.deepcopy(dia_real)
+    dia["externo"] = json.loads(gzip.decompress(DIA_29.read_bytes()))
+    base = next(i for i in dia["externo"]["indicadores"] if i["id"] == "agua-cortes:PE")
+    cuentas = {"nuevos": [int(k % 4 < 3) for k in range(58)], "rojos": [int(k >= 14) for k in range(58)]}
+    dia["externo"]["indicadores"].append({**base, "id": "avisos-lluvia:PE", "dimension": "lluvia", "nombre": "Avisos de lluvia vigentes", "unidad": "avisos", "valor": 4, "denominador": None,
+                                          "nivel": None, "acumula": {c: {"desde": "2026-11-01", "dias": 1, "valores": v} for c, v in cuentas.items()}})
+    return dia
+
+
+@pytest.mark.parametrize("periodo", ["temporada", "mes", "semana"])
+@pytest.mark.parametrize(("ancho", "alto", "letra"), [*((a, h, x) for a, h in ((1366, 600), (1366, 768), (1536, 730)) for x in ("browser", "browser_letras_anchas")), (1920, 1080, "browser")])
+def test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo(abre, request, dia_29, ancho, alto, letra, periodo):  # noqa: F811
+    page, _ = abre(dia_29, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    expect(_numero(page, "lluvia")).to_contain_text("con aviso naranja o rojo hoy")
+    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+    assert _se_salen(page, ancho, False) == [] and page.evaluate(ENCIMADOS) == []
+
+
+def test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio(abre, dia_29):  # noqa: F811
+    """Allí se decía «7302 t al día, en promedio; · al 26 dic», sin el cambio."""
+    page, _ = abre(dia_29, ancho=1920, alto=1080, periodo="semana", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    luz, alimentos, papa = (t.replace("\xa0", " ").strip() for t in page.locator(".tb-en-linea .tb-entero").all_inner_texts())
+    assert luz == "registros de cortes; 65 son de una sola falla, 26 dic; −7 (−4 %) vs. sem. antes, sin contarla"
+    assert alimentos == "al día, en promedio; +354 (+5 %) vs. sem. antes · al 26 dic"
+    assert papa == "el kilo, en promedio; +S/ 1,45 (+55 %) vs. sem. antes · al 26 dic"

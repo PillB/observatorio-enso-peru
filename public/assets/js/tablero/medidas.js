@@ -16,7 +16,7 @@ const LUGAR = {
  * ``por``: en qué lugares llega; sin él, solo el total del país. ``pais``: si la fuente publica ese total. ``parte``: de qué es parte su
  * denominador, y ``asi``, qué cumple esa parte. ``nota``: lo que hay que saber de ella, al tocarla. ``habitantes``: de dónde sale la población para dar casos por habitante (POBLACIONES); sin él, no tiene sentido darlos.
  * ``boletin``: sale por semana o por mes. ``total``: la familia que dice cuántos lugares hay en una lista de solo los que tienen aviso.
- * ``saca``: cuál de SACA lee su valor, si no es el de la fila. ``algunos``: qué decir donde no llega, si no se espera en todos los lugares.
+ * ``saca``: cuál de SACA lee su valor, si no es el de la fila. ``algunos``: qué decir donde no llega, si no se espera en todos los lugares; ``ninguno``: lo mismo si el total del país es cero.
  * ``alMenos``: la cifra es un mínimo; sirve para sumar y contar, no para dividir ni comparar con ayer. ``sitio``: el
  * único lugar que se mide, si no es el país. ``serie``: trae su historia (serie.js): ``true`` si sus semanas se suman, y 'promedio' si no. ``anual``: también la del año pasado. ``mejora``: subir es bueno, como en las camas libres. ``pide``: el límite con que empieza una fórmula que lo necesita. ``ya``: el
  * número de siempre (temas.js) que ya la muestra; repetirla entre los listos confundiría. */
@@ -38,7 +38,7 @@ const INVESTIGAN = 'Incluye las que todavía se investigan.', PROBABLES = 'Inclu
 const LEPTO = { por: 'departamento', habitantes: 'cdc', capa: 'leptospirosis', ...SEMANAL }, DIARREAS = { por: 'departamento', habitantes: 'censo', capa: 'diarreas', ...SEMANAL };
 /** Lo que nombran los reportes de emergencia: un mínimo, que crece también porque se leen más reportes. Llega en la fila de impacto, y
  * cada uno va a su tema: los de huaicos no se cuentan con las lluvias. */
-const COEN = { por: 'departamento', alMenos: true, algunos: 'Ahí no los nombra ningún reporte leído', nota: 'Es un mínimo: cuenta los reportes de emergencia del COEN que se pudieron leer desde el 24/12, no toda la temporada. No se suma con el acumulado del INDECI.' };
+const COEN = { por: 'departamento', alMenos: true, algunos: 'Ahí no los nombra ningún reporte leído', ninguno: 'Ningún reporte leído los nombra', nota: 'Es un mínimo: cuenta los reportes de emergencia del COEN que se pudieron leer desde el 24/12, no toda la temporada. No se suma con el acumulado del INDECI.' };
 const POR_LLUVIAS = { ...COEN, tema: 'inundacion', capa: 'lluvia' }, POR_HUAICOS = { ...COEN, tema: 'huaicos', capa: 'quebradas' };
 /** Las camas llegan en la fila de salud y son del tema sanitario. */
 const CAMAS = { tema: 'sanitario', por: 'departamento', nota: 'Son hospitales del MINSA y de los gobiernos regionales; EsSalud y las clínicas no informan aquí.' };
@@ -86,6 +86,7 @@ export const MEDIDAS = [
 
   medida('lluvia', 'lluvia-provincias', 'aviso de lluvia', { familia: 'aviso-lluvia', por: 'provincia', tipo: 'nivel', pais: false, ...EN_AVISO }),
   medida('lluvia', 'lluvia-departamentos', 'aviso de lluvia', { familia: 'aviso-lluvia', por: 'departamento', tipo: 'nivel', pais: false, ...EN_AVISO }),
+  medida('lluvia', 'avisos-lluvia', 'avisos de lluvia vigentes', { nota: 'Una ampliación lleva otro número y cuenta como otro aviso.', ...EN_AVISO }),
   medida('lluvia', 'umbral-lluvia', 'estaciones que llegaron a su umbral de lluvia', { por: 'departamento', parte: 'de las estaciones de lluvia', asi: 'llegó a su umbral' }),
   medida('rios', 'rio-estaciones', 'el río en su umbral', { familia: 'rio-estacion', por: 'estacion', tipo: 'nivel', pais: false }),
   medida('rios', 'rio-umbral', 'estaciones de río sobre su umbral', { por: 'departamento', parte: 'de las estaciones de río', asi: 'está sobre su umbral' }),
@@ -111,7 +112,7 @@ export const MEDIDAS = [
   medida('alimentos', 'mercado-total-cambio', 'ingreso de alimentos al mercado mayorista de Lima frente a las cuatro semanas anteriores', { ya: 'alimentos', sitio: '15', tipo: 'porcentaje', signo: true }),
   medida('alimentos', 'precio-papa', 'precio de la papa al por mayor en Lima, en soles por kilo', { ...PRECIO, ya: 'papa' }),
   ...[['cebolla', 'la cebolla'], ['limon', 'el limón'], ['tomate', 'el tomate'], ['zanahoria', 'la zanahoria'], ['pollo', 'el pollo vivo']].map(([id, dice]) => medida('alimentos', `precio-${id}`, `precio ${dice.startsWith('el ') ? `d${dice}` : `de ${dice}`} al por mayor en Lima, en soles por kilo`, PRECIO)),
-  medida('alimentos', 'ayuda-alimentos', 'lugares con alimentos para los afectados, entregados o anunciados en 30 días', { nota: 'Es una señal parcial: los lugares que nombran las notas del PAE, el INDECI y el MIDIS. Dice a dónde va la ayuda y no dónde falta comida: un lugar que no figura puede necesitarla igual.' }),
+  medida('alimentos', 'ayuda-alimentos', 'lugares con alimentos para los afectados, entregados o anunciados en 30 días', { junta: ['lugar distinto', 'lugares distintos'], nota: 'Es una señal parcial: los lugares que nombran las notas del PAE, el INDECI y el MIDIS. Dice a dónde va la ayuda y no dónde falta comida: un lugar que no figura puede necesitarla igual.' }),
   medida('social', 'protestas', 'notas de la Defensoría sobre protestas en 7 días'),
   medida('alimentos', 'precios-anual', 'alza de precios en un año', { por: 'ciudad', ambito: 'provincia', tipo: 'porcentaje', signo: true, ...SEMANAL }),
   medida('social', 'conflictos-activos', 'conflictos sociales activos', { por: 'departamento', parte: 'de los conflictos sociales', asi: 'está activo', ...SEMANAL }),

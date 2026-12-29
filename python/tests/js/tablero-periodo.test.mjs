@@ -7,9 +7,10 @@ import { cincoTemas } from '../../../public/assets/js/tablero/temas.js';
 import { conSemaforo } from '../../../public/assets/js/tablero/semaforo.js';
 import { esCorte } from '../../../public/assets/js/tablero/gravedad.js';
 import { cortesDe } from '../../../public/assets/js/tablero/cortes-periodo.js';
-import { conPeriodo } from '../../../public/assets/js/tablero/periodo-temas.js';
+import { conPeriodo, numeroEn } from '../../../public/assets/js/tablero/periodo-temas.js';
 import { enSuPeriodo } from '../../../public/assets/js/tablero/periodo-filas.js';
-import { hechosEn, PERIODOS, tramoDe } from '../../../public/assets/js/tablero/periodo.js';
+import { medidaDe } from '../../../public/assets/js/tablero/medidas.js';
+import { hechosEn, PERIODOS, tramoDe, tramoEn } from '../../../public/assets/js/tablero/periodo.js';
 import { serieDe } from '../../../public/assets/js/tablero/serie.js';
 
 const AHORA = Date.parse('2026-12-29T17:00:00Z');
@@ -137,8 +138,8 @@ test('los alimentos no toman el color de hoy en un periodo, y los demás sin cor
 
 test('en un renglón, el cambio dice que no cuenta la falla', () => {
   const { semana, temporada } = enCada('luz', luz({ ...SEMANA_DE_LUZ, valores: dias(31, (k) => (k === 28 ? 95 : 20)), juntos: [{ dia: '2026-12-26', cuantos: 65 }] }));
-  assert.equal(semana.breve, '+7 % sin contar 65 de una sola falla, 26 dic'); // 150 contra 140
-  assert.equal(temporada.breve, 'incluye 65 de una sola falla, 26 dic · desde 28 nov');
+  assert.equal(semana.breve, '+7 % sin contar 65 de una falla'); // 150 contra 140
+  assert.equal(temporada.breve, 'desde 28 nov · 65 de una falla');
 });
 
 test('en la sala, un periodo dice qué sigue siendo del año, y solo eso', async () => {
@@ -157,6 +158,55 @@ test('un porcentaje cambia en puntos, y a un dato por semana le faltan semanas',
   assert.deepEqual([cambio.pct, cambio.unidad, cambio.texto], [-2, ' puntos', '−2 puntos vs. sem. antes']);
   assert.equal(conCuantos({ con: 7, de: 8, dias: 7 }), ', con dato en 7 de 8 semanas');
   assert.equal(conCuantos({ con: 6, de: 7, dias: 1 }), ', con dato en 6 de 7 días');
+});
+
+test('un cambio de uno dice «punto», y uno de 1,4 dice «puntos»', async () => {
+  const { cambioDe } = await import('../../../public/assets/js/tablero/periodo-temas.js');
+  const dice = (ahora) => cambioDe({ tipo: 'porcentaje' }, { previo: { ahora, antes: 75, valor: 1 } }, PERIODOS[2]).texto;
+  assert.deepEqual([76, 74, 76.4, 75].map(dice), ['+1 punto vs. sem. antes', '−1 punto vs. sem. antes', '+1,4 puntos vs. sem. antes', '0 puntos vs. sem. antes']);
+});
+
+test('la cifra que ya viene calculada de un periodo sale tal cual, con su nota, sin sumar la serie ni inventar un cambio', () => {
+  const semana = { valor: 9, desde: '2026-12-22', hasta: '2026-12-28', minimo: true, nota: 'sin confirmar' }, mes = { valor: 16, desde: '2026-12-10', hasta: '2026-12-28' };
+  const ayuda = fila('ayuda-alimentos', 'alimentos', 'lugares', 17, { periodos: { semana, mes }, serie: { desde: '2026-11-01', dias: 1, valores: dias(58, 5), incompletos: 0 } });
+  const filas = filasDe(ayuda), lista = filas.flatMap((f) => f.lista).filter((i) => i.familia === 'ayuda-alimentos');
+  assert.equal(enSuPeriodo(lista, filas, 'semana'), 'al menos 9 lugares distintos, 22–28 dic; sin confirmar');
+  assert.equal(enSuPeriodo(lista, filas, 'mes'), '16 lugares distintos, 10–28 dic');
+  assert.equal(enSuPeriodo(lista, filas, 'temporada'), '', 'sin la cifra del periodo no se da la de otro');
+  const medida = medidaDe('ayuda-alimentos');
+  assert.deepEqual(['semana', 'mes'].map((p) => tramoEn(medida, ayuda, filas, p).parcial), [false, true]);
+});
+
+test('en la tarjeta, la cifra ya calculada dice que es un mínimo y su nota, y deja de decir «en 30 días»', () => {
+  const ayuda = fila('ayuda-alimentos', 'alimentos', 'lugares', 17, { periodos: { semana: { valor: 9, desde: '2026-12-22', hasta: '2026-12-28', minimo: true, nota: 'sin confirmar' } } });
+  const hoy = { id: 'ayuda-alimentos', elegido: true, que: medidaDe('ayuda-alimentos').que, grande: '17', hay: true }, filas = filasDe(ayuda), x = numeroEn(hoy, filas, 'semana');
+  assert.deepEqual([x.grande, x.que, x.extra, x.velocidad, x.cambio], ['9', 'lugares con alimentos para los afectados, entregados o anunciados, al menos', 'sin confirmar', '', null]);
+  assert.equal(numeroEn(hoy, filas, 'mes').grande, '17', 'sin la del mes queda la última lectura');
+});
+
+test('la lluvia cuenta sus días en rojo y sus avisos, deja al lado lo de hoy y no cambia su color oficial', () => {
+  const cuenta = (valores) => ({ desde: '2026-11-01', dias: 1, valores });
+  const rojos = dias(58, (k) => Number(k >= 14)), nuevos = dias(58, (k) => Number(k % 2 === 0)); // 44 días en rojo y 29 avisos
+  const provincia = { ...fila('aviso-lluvia', 'lluvia', 'nivel', 3, { nivel: 'rojo' }), id: 'aviso-lluvia:2001', ambito: { nivel: 'provincia', codigo: '2001', nombre: 'Piura' } };
+  const suyas = [provincia, fila('avisos-lluvia', 'lluvia', 'avisos', 4, { acumula: { nuevos: cuenta(nuevos), rojos: cuenta(rojos) } })];
+  const { temporada, mes, hoy } = enCada('lluvia', ...suyas);
+  assert.deepEqual([temporada.grande, temporada.que, temporada.extra], ['44', 'días con aviso de lluvia rojo del SENAMHI', `${hoy.grande} con aviso naranja o rojo hoy`]);
+  assert.equal(mes.grande, '28');
+  assert.deepEqual([hoy.certeza, mes.certeza], ['aviso', 'ocurre'], 'los días que ya pasaron no son una proyección');
+  const filas = filasDe(...suyas), temas = conSemaforo(cincoTemas(filas), filas), color = (p) => conPeriodo(temas, filas, p).find((t) => t.numeros.some((x) => x.id === 'lluvia')).color.rango;
+  assert.deepEqual(['temporada', 'mes', 'semana'].map(color), Array(3).fill(color('hoy')));
+  assert.match(enSuPeriodo(filas.flatMap((f) => f.lista).filter((i) => i.familia === 'avisos-lluvia'), filas, 'temporada'), /^44 días con aviso de lluvia rojo.*; 29 avisos de lluvia que empezaron, 1 nov–28 dic/);
+  assert.equal(enCada('lluvia', provincia).temporada.soloHoy, true, 'sin la fila nueva queda como hoy');
+});
+
+test('uno solo va en singular, un solo día no es un rango y unas fechas al revés no se usan', () => {
+  const con = (semana) => { const f = filasDe(fila('ayuda-alimentos', 'alimentos', 'lugares', 17, { periodos: { semana } })); return enSuPeriodo(f.flatMap((x) => x.lista).filter((i) => i.familia === 'ayuda-alimentos'), f, 'semana'); };
+  assert.equal(con({ valor: 1, desde: '2026-12-29', hasta: '2026-12-29' }), '1 lugar distinto, 29 dic');
+  assert.equal(con({ valor: 2, desde: '2026-12-29', hasta: '2026-12-23' }), '');
+  const lluvia = (n) => numeroEn({ id: 'lluvia', que: 'x', grande: '3', hay: true }, filasDe(fila('avisos-lluvia', 'lluvia', 'avisos', 4, { acumula: { rojos: { desde: '2026-11-01', dias: 1, valores: dias(58, (k) => Number(k >= 58 - n)) } } })), 'semana');
+  assert.deepEqual([lluvia(1).grande, lluvia(1).que, lluvia(1).corto], ['1', 'día con aviso de lluvia rojo del SENAMHI', 'día con aviso rojo']);
+  assert.deepEqual([lluvia(2).grande, lluvia(2).que], ['2', 'días con aviso de lluvia rojo del SENAMHI']);
+  assert.equal(enCada('agua', agua({ desde: '2026-11-01', dias: 1, valores: dias(58, (k) => Number(k === 57)) })).semana.que, 'corte de agua nuevo');
 });
 
 test('lo que hay que saber de un número no se pierde al mirar un periodo: qué empresa calla, qué departamento no tiene UCI libre y dónde están las camas con dengue', async () => {

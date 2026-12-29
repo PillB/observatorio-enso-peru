@@ -20,6 +20,10 @@ _INDICADOR = ("id", "dimension", "nombre", "valor", "unidad", "denominador", "ni
               "anterior", "enlace")
 
 
+#: Lo que ``tablero-externo/2`` no escribe cuando está vacío. La parte pública sigue llevándolo.
+VACIOS = ("denominador", "nivel", "motivo", "anterior", "enlace")
+
+
 def _solo(fila: dict, claves: tuple[str, ...]) -> dict:
     return {k: fila[k] for k in claves if k in fila}
 
@@ -30,4 +34,4 @@ def parte(doc: dict) -> dict:
     van = {f["id"] for f in fuentes}
     return {"schema": "tablero-publico/1", **{k: doc[k] for k in ("demo", "generadoEn", "corte")},
             "fuentes": [_solo(f, _FICHA) for f in fuentes],
-            "indicadores": [_solo(i, _INDICADOR) for i in doc["indicadores"] if i["fuente"] in van]}
+            "indicadores": [_solo({**dict.fromkeys(VACIOS), **i}, _INDICADOR) for i in doc["indicadores"] if i["fuente"] in van]}

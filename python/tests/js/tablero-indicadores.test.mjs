@@ -423,3 +423,14 @@ test('los ríos desbordados bajo el rojo son historia, con el rojo oficial y la 
   assert.doesNotMatch(f.titulo + f.texto, /ropuesta/, 'la propuesta no sale de la ventana');
   assert.doesNotMatch(dice, /Charcani/, 'sin rojo publicado no hay con qué comparar');
 });
+
+test('con la cifra de un periodo, «en 30 días» deja el nombre y pasa a lo último', () => {
+  const externo = ejemplo('externo'), [base] = externo.indicadores;
+  const hoy = '2027-01-04', periodos = { semana: { valor: 7, desde: '2026-12-29', hasta: hoy }, temporada: { valor: 17, desde: '2026-11-01', hasta: hoy } };
+  const ayuda = { ...base, id: 'ayuda-alimentos:PE', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, datosHasta: '2027-01-04T11:00:00Z', dimension: 'alimentos', nombre: 'Lugares con alimentos, entregados o anunciados en 30 días', unidad: 'lugares', valor: 16, denominador: null, nivel: null, estado: 'vigente', motivo: null, anterior: null, periodos };
+  const v = vista({ externo: { ...externo, indicadores: [...externo.indicadores, ayuda] } });
+  const de = (periodo) => reune({ ...v, periodo }, NADA).find((f) => f.id === 'familia-ayuda-alimentos');
+  assert.deepEqual([de('semana').titulo, de('semana').texto], ['Lugares con alimentos, entregados o anunciados', '7 lugares distintos, 29 dic–4 ene. Lo último, en 30 días: Perú: 16 lugares']);
+  assert.match(de('temporada').texto, /^17 lugares distintos, 1 nov–4 ene\. /);
+  for (const p of ['hoy', 'mes']) assert.deepEqual([de(p).titulo, de(p).texto], ['Lugares con alimentos, entregados o anunciados en 30 días', 'Perú: 16 lugares'], 'sin cifra del periodo no cambia nada');
+});
