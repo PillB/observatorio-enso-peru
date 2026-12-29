@@ -279,7 +279,7 @@ def test_un_rio_en_nivel_0_con_dato_viejo_no_es_normal():
     assert (puente["estado"], puente["nivel"]["rango"], puente["nivel"]["texto"]) == ("vigente", 2, "Umbral naranja")
     assert filas["rio-umbral:20"]["nivel"]["rango"] == 2 and filas["rio-umbral:20"]["valor"] == 1
     # En el país: naranja la de Piura y amarillas Santa María de Nanay y Requena.
-    assert filas["rio-umbral:PE"]["valor"] == 3
+    assert (filas["rio-umbral:PE"]["valor"], filas["rio-umbral:PE"]["nivel"]["texto"]) == (3, "1 en umbral naranja, 2 en umbral amarillo")
     # Tumbes: cuenta solo las que están al día (Cabo Inga no).
     assert filas["rio-umbral:24"]["denominador"] < sum(1 for f in filas_de("estaciones")
                                                        if f["properties"]["nom_departamento"] == "TUMBES")
@@ -380,6 +380,9 @@ def test_quebradas_cuenta_distritos_y_no_filas():
     assert (pais["valor"], pais["estado"]) == (sum(r > 0 for r in a_mano.values()), "vigente")
     por_distrito = [i["nivel"]["rango"] for k, i in filas.items() if k.startswith("aviso-quebradas:")]
     assert sorted(por_distrito) == sorted(r for r in a_mano.values() if r)  # todos los nombres tienen su UBIGEO
+    n = {r: sum(x == r for x in a_mano.values()) for r in (1, 2, 3)}  # «Nivel 4 (rojo). 738 distritos» se leía como 738 en rojo
+    por_color = [(3, "nivel 4 (rojo)"), (2, "nivel 3 (naranja)"), (1, "nivel 2 (amarillo)")]
+    assert pais["nivel"]["texto"] == ", ".join(f"{n[r]} en {t}" for r, t in por_color if n[r]) and pais["nivel"]["rango"] == max(a_mano.values())
     imaza = filas["aviso-quebradas:010205"]
     assert (imaza["ambito"]["nombre"], imaza["nivel"]["rango"]) == ("Imaza", a_mano[("AMAZONAS", "BAGUA", "IMAZA")])
 
