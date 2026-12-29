@@ -7,21 +7,23 @@
 | R2 | El COEN escribe «Ocurrió el …» en el reporte y `feed.json` ya lo trae (`occurred`): 41 de los 43. No hacía falta leer nada nuevo | La misma |
 | R3 | 1: dejar la cuenta y escribir «reportes publicados» (la cifra sigue subiendo cuando el INDECI se pone al día, y desempata el orden de los departamentos). 2: contar por la fecha del hecho y no mostrar los demás (se pierden 17 reportes, dos de ellos de un peligro que viene). Elegida 3: contar por la fecha del hecho y poner los demás aparte, con su fecha | `test_old_reports_do_not_move_a_department_up` |
 | R4 | Abajo | Las pruebas que se nombran |
-| R5 | `boletin.py` (`_report`, `_damage_text`), `boletin.js` (`otherReports`) y `docs/boletin.md` | Las mismas |
-| R6 | Con el `feed.json` de esa edición: 26 y 17, y ningún departamento cambia de puesto | Medido una vez, sin prueba fija |
-| R7 | T310, abajo | `test_a_date_that_has_not_come_yet_is_a_typo_and_does_not_count_as_recent` |
+| R5 | `boletin.py` (`_happened`, `_fact`, `_damage_text`), `boletin.js` (`otherReports`), la fila del Tablero (`indicadores-sitio.js`), la incidencia `reporte-sin-fecha` y `docs/boletin.md` | Las mismas |
+| R6 | Con el `feed.json` de esa edición: 26 emergencias, 15 reportes de hechos anteriores y 2 de peligro inminente; ningún departamento cambia de puesto | Medido una vez, sin prueba fija |
+| R7, revisión | Un revisor que no escribió el cambio halló ocho puntos. El más grave: sin fecha legible, la primera versión decía «ninguno de una emergencia ocurrida» y «Sin emergencias ocurridas», que se lee como calma. También: en enero, un año mal escrito escondía una emergencia de hoy; el Tablero seguía diciendo 43; y el peligro inminente quedaba entre los hechos pasados. Corregidos, y T310, abajo | `test_a_date_that_cannot_be_is_unread_and_never_told_as_old`, `test_a_report_without_a_readable_date_opens_an_incident_and_an_imminent_danger_does_not` |
 | R8 | El mapa de alertas dice «reportes de daños» de 7 días y no dice que los hechos sean de esos días: no se tocó | Sin prueba: es un informe |
 
 ## Decision red team
 
-1. Un peligro inminente deja de contarse y alguien no lo ve. Fixed: va en la tarjeta del departamento, bajo «Otros reportes recientes», y la frase dice cuántos hay.
-2. Baja la cifra de 43 a 26 y parece que la emergencia cede. Trade-off T310: la frase dice en seguida cuántos reportes son de hechos anteriores.
-3. El COEN escribe mal la fecha del hecho. Fixed si todavía no llega: cuenta como sin fecha. Gap si es una fecha pasada equivocada: se toma como la escribió.
-4. El reporte da el día y no la hora. Gap: se cuenta desde las 00:00, así que uno del borde puede salir del plazo unas horas antes.
-5. La emergencia ocurrió en las 72 horas y el INDECI la publica después. Gap: no hay forma de saberlo; por eso la frase dice «reportó».
+1. Un peligro inminente deja de contarse y alguien no lo ve. Fixed: va primero en la tarjeta del departamento, a la vista, y la frase dice cuántos hay.
+2. Baja la cifra de 43 a 26 y parece que la emergencia cede. Trade-off T310: la misma oración dice cuántos reportes son de otra cosa.
+3. El COEN escribe la fecha de una forma que el sitio no lee, o con un año equivocado. Fixed: no se cuenta, pero se dice «sin fecha legible» y se abre
+   una incidencia. Gap: un día o un mes equivocado que sí puede ser se toma como está escrito.
+4. El reporte da el día y no la hora. Gap: se cuenta desde las 00:00, así que uno del borde puede salir del plazo unas horas antes. La página muestra
+   solo el día.
+5. La edición se lee días después, o el sitio deja de actualizarse. Fixed: la frase dice «anteriores a esta edición».
 
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T310 | 2026-12-29 | «Daños 72 h», `reportes72h` y la columna `reportes_danos_72h` del CSV cuentan emergencias ocurridas, no reportes publicados | La cifra no se compara con la de ediciones anteriores | La anterior no era lo que decía su nombre | Si el INDECI deja de escribir «Ocurrió el …» |
+| T310 | 2026-12-29 | «Daños 72 h», `reportes72h` y la columna `reportes_danos_72h` del CSV cuentan emergencias ocurridas, no reportes publicados. Una fecha de hace un año (de 334 a 366 días) se toma por un año mal escrito | Un reporte de verdad de hace un año sale «sin fecha legible». La cifra no se compara con la de ediciones anteriores | La anterior no era lo que decía su nombre | Si se abre `reporte-sin-fecha` |

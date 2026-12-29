@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from enso import boletin as B
+from enso import observatory as O
 
 FIX = Path(__file__).parent / "fixtures" / "boletin"
 NOW = datetime(2026, 11, 10, 15, 31, 50, tzinfo=timezone.utc)
@@ -479,26 +480,47 @@ def test_an_emergency_counts_by_when_it_happened_and_not_by_when_it_was_publishe
                             ("Lluvias intensas de noviembre", NOW - timedelta(days=30)), ("Peligro inminente por lluvias intensas", None))
     assert (piura["reports"], piura["reportsOther"]) == (2, 3) == (d["counts"]["reportes72h"], d["counts"]["reportesOtros"])
     assert piura["reportTitles"] == ["Lluvias de ayer", "Huaico justo a las 72 horas"]
-    assert text == ("El INDECI reportó 2 emergencias por lluvias, huaicos u oleaje ocurridas en las últimas 72 horas (Piura). "
-                    "Además publicó 3 reportes de hechos anteriores o sin fecha.")
-    assert [r["recent"] for r in d["reports"]].count(False) == 3 and len(d["reports"]) == 5  # ninguno se pierde
+    assert text == ("El INDECI reportó 2 emergencias por lluvias, huaicos u oleaje ocurridas en las 72 horas anteriores a esta edición (Piura); "
+                    "también publicó 2 reportes de hechos anteriores y 1 de peligro inminente.")
+    assert sorted(r["fact"] for r in d["reports"]) == ["anterior", "anterior", "inminente", "reciente", "reciente"]  # ninguno se pierde
 
 
-def test_a_date_that_has_not_come_yet_is_a_typo_and_does_not_count_as_recent():
-    d, piura, text = _danos(("Lluvias intensas", NOW + timedelta(days=30)))
-    assert (piura["reports"], piura["reportsOther"], d["reports"][0]["occurred"]) == (0, 1, None)
-    assert text == ("El INDECI publicó 1 reporte de un hecho anterior o sin fecha en las últimas 72 horas, y ninguno de una "
-                    "emergencia ocurrida en ellas.")
+@pytest.mark.parametrize("occurred", [None, NOW + timedelta(days=30), NOW - timedelta(days=365, hours=2), NOW - timedelta(minutes=30)])
+def test_a_date_that_cannot_be_is_unread_and_never_told_as_old(occurred):
+    """Sin fecha, con una que no llega, con el año pasado escrito en enero o posterior al propio reporte: puede ser de hoy."""
+    d, piura, text = _danos(("Lluvias intensas", occurred))
+    assert (piura["reports"], piura["reportsOther"], d["reports"][0]["occurred"], d["reports"][0]["fact"]) == (0, 1, None, "sin-fecha")
+    assert text == "El INDECI publicó 1 reporte sin fecha legible del hecho en las 72 horas anteriores a esta edición."
 
 
-def test_one_emergency_is_told_in_singular_and_none_is_not_told():
+@pytest.mark.parametrize("days,fact", [(333, "anterior"), (334, "sin-fecha"), (366, "sin-fecha"), (367, "anterior")])
+def test_only_a_date_a_year_back_is_taken_for_a_wrong_year(days, fact):
+    it = {"date": NOW.isoformat(), "occurred": (NOW - timedelta(days=days)).isoformat()}
+    assert B._fact(it, NOW) == fact
+
+
+def test_a_report_without_a_readable_date_opens_an_incident_and_an_imminent_danger_does_not():
+    log = O.EventLog()
+    O.warn_undated_reports(log, _danos(("Peligro inminente por lluvias intensas", None), ("Huaico de ayer", NOW - timedelta(hours=9)))[0])
+    assert not log.events
+    O.warn_undated_reports(log, _danos(*[(f"Huaico {i}", None) for i in range(7)])[0])
+    assert [(e.code, e.severity) for e in log.events] == [("reporte-sin-fecha", "warning")]
+    assert "7 de 7" in log.events[0].message and "y 2 más" in log.events[0].message
+
+
+def test_each_kind_of_report_is_told_in_singular_and_plural():
+    say = lambda **n: B._others_text([{"fact": k.replace("_", "-")} for k, x in n.items() for _ in range(x)])  # noqa: E731
+    assert say(anterior=1) == "1 reporte de un hecho anterior"
+    assert say(inminente=1, sin_fecha=2) == "1 reporte de peligro inminente y 2 sin fecha legible del hecho"
+    assert say(anterior=15, inminente=2, sin_fecha=1) == "15 reportes de hechos anteriores, 2 de peligro inminente y 1 sin fecha legible del hecho"
+    assert say(inminente=2) == "2 reportes de peligro inminente" and say() == ""
     assert _danos(("Lluvias intensas", NOW - timedelta(hours=2)))[2] == \
-        "El INDECI reportó 1 emergencia por lluvias, huaicos u oleaje ocurrida en las últimas 72 horas (Piura)."
+        "El INDECI reportó 1 emergencia por lluvias, huaicos u oleaje ocurrida en las 72 horas anteriores a esta edición (Piura)."
     assert _danos()[2] is None
 
 
 def test_the_sentence_names_only_where_the_emergencies_happened():
-    text = B._damage_text([{"recent": True, "deps": ["20"]}, {"recent": False, "deps": ["02"]}])
+    text = B._damage_text([{"fact": "reciente", "deps": ["20"]}, {"fact": "anterior", "deps": ["02"]}])
     assert "(Piura)" in text and "Áncash" not in text
 
 

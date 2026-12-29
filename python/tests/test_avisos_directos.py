@@ -633,7 +633,7 @@ def test_the_boletin_counts_every_damage_report_of_the_last_hours_and_not_the_on
     doc = B.build({"groups": [{"id": "alertas", "items": SF.alerts(crowd + _history(), NOW, None)}]}, {}, None, NOW)
     said = {s["code"]: s["reports"] for s in doc["segments"]}
     own = [r for r in doc["reports"] if "/r/" in r["url"]]
-    assert [r["recent"] for r in own] == [True] * 203
+    assert {r["fact"] for r in own} == {"reciente"}
     assert doc["counts"]["reportes72h"] + doc["counts"]["reportesOtros"] == len(doc["reports"])
     assert said["20"] >= 102 and said["13"] >= 101
 

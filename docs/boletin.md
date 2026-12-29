@@ -32,7 +32,7 @@ Código:
 | Color de hoy con «luego …» (y «↑» en el mosaico del correo) | Un día siguiente del mismo aviso, u otro aviso próximo, trae un nivel más alto (`zonas.split_levels`, `boletin.later_text`) | El color es el nivel de hoy; «luego Rojo» dice a qué sube. Desde el 19-12-2026: antes se pintaba el más alto de todos los días y el departamento se veía rojo un día antes |
 | Qué se viene | Estado del ENFEN y su comunicado | Las probabilidades salen **solo** de la tabla del informe técnico del ENFEN, con su página; si el informe está vencido o no se leyó, no se muestra ninguna |
 | Riesgo de fondo | Escenario de riesgo por lluvias del CENEPRED | Distritos en riesgo muy alto y alto, sin cambios |
-| Daños | Reportes del INDECI publicados en las últimas 72 horas | Se cuentan los de hechos ocurridos en esas horas (`recent`), con su enlace. Los de hechos anteriores o sin fecha van aparte, con la fecha del hecho (`reportsOther`, `reportesOtros`) |
+| Daños | Reportes del INDECI publicados en las últimas 72 horas | Se cuentan los de hechos ocurridos en esas horas (`fact: reciente`), con su enlace. Los de hechos anteriores, de peligro inminente o sin fecha legible van aparte (`fact`, `reportsOther`, `reportesOtros`) y no se dice que no haya pasado nada |
 
 Un aviso del SENAMHI por zonas (nivel 2, 3 y 4 el mismo día, leído del GeoServer del SENAMHI) da a cada departamento
 el nivel más alto que le toca en el mapa del día, no el nivel del aviso: la misma regla del mapa de alertas

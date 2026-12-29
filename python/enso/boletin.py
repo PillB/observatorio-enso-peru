@@ -759,19 +759,36 @@ def unread_text(failed: list[str]) -> list[str]:
     return [f"No hay una lectura completa y al día de {join_es(failed, 3)}: puede faltar algún aviso."] if failed else []
 
 
+def _happened(it: dict) -> Optional[datetime]:
+    """Cuándo ocurrió el hecho de un reporte, o nada si la fecha no puede ser: todavía no llega, o es de hace un año justo. En enero se
+    escribe el año que pasó, y una emergencia de hoy saldría como de hace doce meses."""
+    at, published = _dt(it.get("occurred")), _dt(it.get("date"))
+    if not at or not published or at > published:
+        return None
+    return None if timedelta(days=334) <= published - at <= timedelta(days=366) else at
+
+
+def _fact(it: dict, now: datetime) -> str:
+    """De qué es un reporte: «reciente» (ocurrió en las últimas ``REPORT_HOURS`` horas), «anterior», «inminente» (todavía no ocurre) o
+    «sin-fecha» (no se leyó cuándo: puede ser de hoy, y no se dice que no)."""
+    at = _happened(it)
+    if at:
+        return "reciente" if now - at <= timedelta(hours=REPORT_HOURS) else "anterior"
+    return "inminente" if (it.get("title") or "").lower().startswith("peligro inminente") else "sin-fecha"
+
+
 def _report(it: dict, deps: list[str], now: datetime) -> dict:
-    """Un reporte del INDECI de las últimas ``REPORT_HOURS`` horas. ``recent``: el hecho ocurrió en esas horas. El COEN publica también
-    reportes de hechos de semanas atrás y de peligros que todavía no ocurren: el 28-12-2026, 16 de los 43 que el Boletín contaba como
-    «emergencias en las últimas 72 horas». Una fecha que todavía no llega es una errata: cuenta como sin fecha."""
-    at = _dt(it.get("occurred"))
-    at = at if at and at <= now else None
+    """Un reporte del INDECI publicado en las últimas ``REPORT_HOURS`` horas. El COEN publica también reportes de hechos de semanas
+    atrás y de peligros que todavía no ocurren: el 28-12-2026, 17 de los 43 que el Boletín contaba como «emergencias en las últimas
+    72 horas»."""
+    at = _happened(it)
     return {"id": it.get("id"), "title": short(it.get("title") or "", 110), "date": iso(it.get("date")),
-            "occurred": iso(at.isoformat()) if at else None, "recent": bool(at) and now - at <= timedelta(hours=REPORT_HOURS),
+            "occurred": iso(at.isoformat()) if at else None, "fact": _fact(it, now),
             "institution": it.get("institution"), "deps": deps, "url": safe_url(it.get("url"))}
 
 
 def _recent(reports: list[dict]) -> list[dict]:
-    return [r for r in reports if r["recent"]]
+    return [r for r in reports if r["fact"] == "reciente"]
 
 
 def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict], int]:
@@ -1056,16 +1073,31 @@ def _unread_line(failed: list[str]) -> list[dict]:
     return [{"id": "sin-leer", "title": "Fuentes que faltan", "text": t} for t in unread_text(failed)]
 
 
+#: Los reportes que no son de una emergencia de estas horas: cómo se dicen uno y varios.
+OTHER_FACTS = {"anterior": ("1 reporte de un hecho anterior", "{} reportes de hechos anteriores"),
+               "inminente": ("1 de peligro inminente", "{} de peligro inminente"),
+               "sin-fecha": ("1 sin fecha legible del hecho", "{} sin fecha legible del hecho")}
+
+
+def _others_text(reports: list[dict]) -> str:
+    """«15 reportes de hechos anteriores y 2 de peligro inminente»; vacío si no hay ninguno."""
+    n = {k: sum(r["fact"] == k for r in reports) for k in OTHER_FACTS}
+    said = [one if n[k] == 1 else many.format(n[k]) for k, (one, many) in OTHER_FACTS.items() if n[k]]
+    if said and "reporte" not in said[0]:
+        said[0] = said[0].replace(" ", " reporte " if said[0].startswith("1 ") else " reportes ", 1)
+    return join_es(said)
+
+
 def _damage_text(reports: list[dict]) -> str:
-    """Cuántas emergencias ocurrieron en estas horas y, aparte, cuántos reportes nuevos son de otra cosa."""
-    recent = _recent(reports)
-    n, rest, hours = len(recent), len(reports) - len(recent), f"en las últimas {REPORT_HOURS} horas"
-    others = "1 reporte de un hecho anterior o sin fecha" if rest == 1 else f"{rest} reportes de hechos anteriores o sin fecha"
+    """Cuántas emergencias ocurrieron en estas horas y, aparte, de qué son los demás reportes nuevos. Va en una sola oración: «El boletín
+    en 30 segundos» muestra solo la primera. Las horas son las de antes de la edición, que puede leerse días después."""
+    recent, others = _recent(reports), _others_text(reports)
+    n, hours = len(recent), f"en las {REPORT_HOURS} horas anteriores a esta edición"
     if not n:
-        return f"El INDECI publicó {others} {hours}, y ninguno de una emergencia ocurrida en ellas."
+        return f"El INDECI publicó {others} {hours}."
     deps = list(dict.fromkeys(DEP_NAMES[d] for r in recent for d in r["deps"]))
     what = "1 emergencia por lluvias, huaicos u oleaje ocurrida" if n == 1 else f"{n} emergencias por lluvias, huaicos u oleaje ocurridas"
-    return f"El INDECI reportó {what} {hours} ({join_es(deps, 4)}).{f' Además publicó {others}.' if rest else ''}"
+    return f"El INDECI reportó {what} {hours} ({join_es(deps, 4)}){f'; también publicó {others}' if others else ''}."
 
 
 def headline(enso: dict, segs: list[dict], evs: list[dict], reports: list[dict], scen: Optional[dict],

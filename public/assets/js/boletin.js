@@ -432,22 +432,30 @@ function ficha(doc, st, now) {
 }
 
 // ---------------------------------------------------------------------------------------------- tarjeta y correo
-/** Los reportes que publicó el INDECI en estas horas y no son de una emergencia ocurrida en ellas: van aparte, con la fecha del hecho. */
-function otherReports(reps) {
-  if (!reps.length) return '';
-  const fecha = (r) => (r.occurred ? `ocurrió: ${when(r.occurred)}` : 'sin fecha del hecho');
-  return html`<details class="small"><summary>${reps.length === 1 ? 'Otro reporte reciente, de un hecho anterior o sin fecha' : `Otros ${reps.length} reportes recientes, de hechos anteriores o sin fecha`}</summary>
-    <ul class="small">${reps.map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title} <span class="muted">(${fecha(r)})</span></li>`)}</ul></details>`;
+const fmtDay = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', day: 'numeric', month: 'long', year: 'numeric' });
+/** De qué es un reporte que no es de una emergencia de estas horas. Solo el día, con su año: la hora puede no venir en el reporte. */
+const factText = (r) => (r.fact === 'inminente' ? 'peligro inminente: todavía no ocurre' : r.occurred ? `ocurrió el ${fmtDay.format(new Date(r.occurred))}` : 'no se leyó cuándo ocurrió; puede ser reciente');
+
+const OTHER_FACTS = new Set(['anterior', 'inminente', 'sin-fecha']);
+
+/** Los reportes que publicó el INDECI en estas horas y no son de una emergencia ocurrida en ellas: primero lo que viene o puede ser de hoy. */
+function otherReports(all) {
+  if (!all.length) return '';
+  const viejo = (r) => r.fact === 'anterior', reps = [...all.filter((r) => !viejo(r)), ...all.filter(viejo)], { van, faltan } = corta(reps, 4);
+  const lista = (rs) => html`<ul class="small">${rs.map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title} <span class="muted">(${factText(r)})</span></li>`)}</ul>`;
+  return html`<p class="small"><strong>${reps.length === 1 ? 'Otro reporte publicado' : 'Otros reportes publicados'} en esas horas: ${reps.length}</strong></p>${lista(van)}
+    ${faltan ? html`<details class="small"><summary>Ver ${faltan} reportes más</summary>${lista(reps.slice(van.length))}</details>` : ''}`;
 }
 
 /** Los reportes de daños de un departamento. ``s.reports`` cuenta los de hechos ocurridos en 72 h que hay en feed.json; la lista de una
  * edición de antes traía solo los 30 más nuevos del país, y un departamento con reportes podía decir que no tenía. */
 function damageReports(s, all) {
-  const reps = all.filter((r) => r.recent !== false), otros = otherReports(all.filter((r) => r.recent === false));
-  if (!s.reports) return html`<p class="small muted">Sin emergencias ocurridas en las últimas 72 h, según los reportes del INDECI.</p>${otros}`;
+  const reps = all.filter((r) => !OTHER_FACTS.has(r.fact)), resto = all.filter((r) => OTHER_FACTS.has(r.fact)), otros = otherReports(resto);
+  const ninguna = resto.some((r) => r.fact === 'sin-fecha') ? 'Ninguna emergencia con fecha' : 'Sin emergencias ocurridas';
+  if (!s.reports) return html`<p class="small muted">${ninguna} en las 72 h anteriores a esta edición, según los reportes del INDECI.</p>${otros}`;
   const { van, faltan } = corta(reps, 4), fuera = s.reports - reps.length;
   const lista = (rs) => html`<ul class="small">${rs.map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title}</li>`)}</ul>`;
-  return html`<p class="small"><strong>Emergencias ocurridas en las últimas 72 h (INDECI): ${s.reports}</strong></p>${lista(van)}
+  return html`<p class="small"><strong>Emergencias ocurridas en las 72 h anteriores a esta edición (INDECI): ${s.reports}</strong></p>${lista(van)}
     ${faltan ? html`<details class="small"><summary>Ver ${faltan} reportes más</summary>${lista(reps.slice(van.length))}</details>` : ''}
     ${fuera > 0 ? html`<p class="small muted">Y ${fuera} más en <a href="#/noticias">Noticias</a>.</p>` : ''}${otros}`;
 }

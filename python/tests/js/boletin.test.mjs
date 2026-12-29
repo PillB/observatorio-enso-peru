@@ -136,7 +136,7 @@ test('la fila del boletín dice cuántas provincias y peligros no nombra, y la t
   assert.match(texto(segRow(PIURA, {}, T('25T04:00:00'))), /lluvias · huaicos · oleaje · y 2 más Piura, Ayabaca, Huancabamba, Morropón y 4 más /);
   const tarjeta = texto(depDetail({ segments: [PIURA] }, '20', T('25T04:00:00')));
   assert.match(tarjeta, /Paita, Sullana, Talara y Sechura/);
-  assert.match(tarjeta, /Sin emergencias ocurridas en las últimas 72 h/);
+  assert.match(tarjeta, /Sin emergencias ocurridas en las 72 h anteriores a esta edición/);
 });
 
 test('la tarjeta de un departamento tiene todos sus avisos, los que pasan de cinco detrás de un botón', () => {
@@ -153,16 +153,20 @@ test('los reportes de daños que no se ven se cuentan, también los que la edici
   assert.match(dice(9, 6), /Ver 2 reportes más .*Y 3 más en Noticias/);
   // Ninguno llegó, pero los hubo: no puede decir que no hay.
   assert.match(dice(2, 0), /\(INDECI\): 2 .*Y 2 más en Noticias/);
-  assert.doesNotMatch(dice(2, 0), /Sin emergencias/);
+  assert.doesNotMatch(dice(2, 0), /Sin emergencias|Ninguna emergencia/);
 });
 
-test('un reporte de un hecho anterior va aparte, con la fecha del hecho en hora de Lima', () => {
-  const reports = [{ title: 'De ayer', deps: ['20'], recent: true, occurred: '2026-12-24T01:00:00+00:00' },
-    { title: 'De noviembre', deps: ['20'], recent: false, occurred: '2026-11-29T02:00:00+00:00' }, { title: 'Peligro inminente', deps: ['20'], recent: false, occurred: null }];
+test('los reportes que no son de una emergencia de estas horas van aparte y dicen de qué son', () => {
+  const rep = (title, fact, occurred = null) => ({ title, deps: ['20'], fact, occurred });
+  const ayer = rep('De ayer', 'reciente', '2026-12-24T01:00:00+00:00'), nov = rep('De noviembre', 'anterior', '2026-11-29T02:00:00+00:00'),
+    viene = rep('Quebrada', 'inminente'), sinFecha = rep('Huaico', 'sin-fecha');
   const dice = (n, rs) => texto(depDetail({ segments: [{ ...PIURA, reports: n }], reports: rs }, '20', T('25T04:00:00')));
-  assert.match(dice(1, reports), /\(INDECI\): 1 De ayer Otros 2 reportes recientes, de hechos anteriores o sin fecha De noviembre \(ocurrió: sáb 28 nov 21:00\) Peligro inminente \(sin fecha del hecho\)/);
-  assert.match(dice(0, reports.slice(1, 2)), /Sin emergencias ocurridas.*Otro reporte reciente, de un hecho anterior o sin fecha De noviembre/);
-  assert.doesNotMatch(dice(1, reports.slice(0, 1)), /Otro/);
+  assert.match(dice(1, [ayer, nov, viene]), /\(INDECI\): 1 De ayer Otros reportes publicados en esas horas: 2 Quebrada \(peligro inminente: todavía no ocurre\) De noviembre \(ocurrió el 28 de noviembre de 2026\)/);
+  assert.match(dice(0, [nov]), /Sin emergencias ocurridas en las 72 h.*Otro reporte publicado en esas horas: 1 De noviembre/);
+  // Sin fecha legible puede ser de hoy: no dice que no pasó nada.
+  assert.match(dice(0, [nov, sinFecha]), /Ninguna emergencia con fecha en las 72 h.*: 2 Huaico \(no se leyó cuándo ocurrió; puede ser reciente\) De noviembre/);
+  assert.doesNotMatch(dice(0, [nov, sinFecha]), /Sin emergencias/);
+  assert.doesNotMatch(dice(1, [ayer]), /Otro/);
 });
 
 test('la nota de empate nombra, para el papel, los que quedaron fuera de la hoja', () => {
