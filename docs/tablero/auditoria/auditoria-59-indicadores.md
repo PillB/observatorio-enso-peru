@@ -880,7 +880,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_camas.py`, medida `camas-ocupacion`, que usa 100 × (1 − libres ÷ todas)
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** %. De cada 100 camas en uso, cuántas están ocupadas. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 670 valores, del 2025-02-01 al 2026-12-28. El último es 70,6; el último período todavía puede cambiar.
+- **Datos:** por día; 670 valores, del 2025-02-01 al 2026-12-28. El último es 70,1.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 90
 - **Ámbar:** valor ≥ 85
@@ -897,12 +897,12 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_camas.py`, medida `camas-uci-ocupacion`
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** %. De cada 100 camas UCI en uso, cuántas están ocupadas. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 682 valores, del 2025-02-01 al 2026-12-28. El último es 84,6; el último período todavía puede cambiar.
+- **Datos:** por día; 682 valores, del 2025-02-01 al 2026-12-28. El último es 84,9.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 90
 - **Ámbar:** valor ≥ 85
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento publicado): Los mismos 85 y 90 % de hospitalización (NICE). Usarlos para UCI es juicio nuestro.
+- **Por qué ese corte** (sustento publicado): Los mismos 85 y 90 % de hospitalización (NICE). Usarlos para UCI es juicio nuestro. El país puede salir en verde con departamentos llenos: el 28 de diciembre, Piura, Lambayeque, Tumbes y Tacna no tenían ninguna cama UCI libre.
 - **Citas del corte:** Guía NICE, https://www.nice.org.uk/guidance/ng94/documents/draft-guideline-39
 - **Contraste con daños pasados** (sin): El corte viene de una guía británica. No tenemos cuántos pacientes se quedaron sin cama ni las muertes por hospital. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
@@ -914,12 +914,12 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_camas.py`
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** camas. Camas libres en el día. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 670 valores, del 2025-02-01 al 2026-12-28. El último es 4219; el último período todavía puede cambiar.
+- **Datos:** por día; 670 valores, del 2025-02-01 al 2026-12-28. El último es 4826.
 - **Lo malo es que:** baja
 - **Rojo:** cambio frente al año pasado, % ≤ -15
 - **Ámbar:** cambio frente al año pasado, % ≤ -5
 - **Mejora:** cambio frente al año pasado, % ≥ 10
-- **Por qué ese corte** (sustento nuestro): Compara con las mismas semanas del año pasado.
+- **Por qué ese corte** (sustento nuestro): Compara con las mismas semanas del año pasado. De un día a otro engaña: en domingos y feriados declaran menos hospitales y parece que se acaban las camas. Para eso, miren la ocupación.
 - **Contraste con daños pasados** (sin): No tenemos cuántos pacientes se quedaron sin cama. El corte mira qué tan raro es, no qué daño causó. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
 
@@ -930,7 +930,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_camas.py`, medida `camas-uci-disponibles`
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** camas. Camas UCI libres en el día. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 682 valores, del 2025-02-01 al 2026-12-28. El último es 169; el último período todavía puede cambiar.
+- **Datos:** por día; 682 valores, del 2025-02-01 al 2026-12-28. El último es 179.
 - **Lo malo es que:** baja
 - **Rojo:** cambio frente al año pasado, % ≤ -20
 - **Ámbar:** cambio frente al año pasado, % ≤ -10
@@ -946,7 +946,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** camas por hospital. Promedio por hospital. Un 8 quiere decir 8 camas con dengue en cada hospital que informó. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 1058 valores, del 2024-01-01 al 2026-12-28. El último es 7,83; el último período todavía puede cambiar.
+- **Datos:** por día; 1058 valores, del 2024-01-01 al 2026-12-28. El último es 7,24.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 4 y crecimiento en 2 semanas, % ≥ 20 **o** valor ≥ 2 y crecimiento en 2 semanas, % ≥ 50
 - **Ámbar:** valor ≥ 3 **o** valor ≥ 1,5 y crecimiento en 2 semanas, % ≥ 20
@@ -962,12 +962,12 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_camas.py`
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** camas. Camas ocupadas en el día. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 1058 valores, del 2024-01-01 al 2026-12-28. El último es 1919; el último período todavía puede cambiar.
+- **Datos:** por día; 1058 valores, del 2024-01-01 al 2026-12-28. El último es 2209.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 800 y crecimiento en 2 semanas, % ≥ 20 **o** valor ≥ 200 y crecimiento en 2 semanas, % ≥ 75
 - **Ámbar:** valor ≥ 450 **o** valor ≥ 200 y crecimiento en 2 semanas, % ≥ 20
 - **Mejora:** crecimiento en 2 semanas, % ≤ -20
-- **Por qué ese corte** (sustento nuestro): A lo largo de los meses sube también porque declaran más hospitales. Pero en dos semanas, a fines de diciembre de 2026, subió 47 %, y por hospital que declara, 37 %: esa alza no se explica solo por eso. Sugerimos mirar también las camas por hospital.
+- **Por qué ese corte** (sustento nuestro): A lo largo de los meses sube también porque declaran más hospitales. Pero en dos semanas, a fines de diciembre de 2026, subió 47 %, y por hospital que declara, 37 %: esa alza no se explica solo por eso. Sugerimos mirar también las camas por hospital. Los 200, 450 y 800 son juicio nuestro.
 - **Contraste con daños pasados** (contrastado): En este brote las muertes por dengue pasaron de 6 por semana desde la semana del 11 de octubre y llegaron a 93. El ámbar salió el 28 de octubre y el rojo el 24 de noviembre, con 32 muertes por semana. Es un solo brote, así que orienta y no prueba. Avisa después que los casos y que las camas por hospital.
 - **Límites que ya declara:** Ahora declaran más hospitales que antes: para comparar, use camas-dengue-por-hospital. Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
 
@@ -978,7 +978,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_camas.py`, medida `camas-uviclin-ocupacion`
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** %. De cada 100 camas de vigilancia por dengue, cuántas están ocupadas. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 1080 valores, del 2024-01-01 al 2026-12-28. El último es 75,9; el último período todavía puede cambiar.
+- **Datos:** por día; 1080 valores, del 2024-01-01 al 2026-12-28. El último es 75,1.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 80
 - **Ámbar:** valor ≥ 60
@@ -994,7 +994,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** camas. Camas habilitadas en el día. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 1080 valores, del 2024-01-01 al 2026-12-28. El último es 820; el último período todavía puede cambiar.
+- **Datos:** por día; 1080 valores, del 2024-01-01 al 2026-12-28. El último es 1029.
 - **Lo malo es que:** sube
 - **Rojo:** crecimiento en 2 semanas, % ≥ 75
 - **Ámbar:** crecimiento en 2 semanas, % ≥ 25
