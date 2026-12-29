@@ -5,6 +5,7 @@ el redibujo de cada minuto. La lógica se prueba con ``tablero-vivo.test.mjs``; 
 from __future__ import annotations
 
 import copy
+import re
 from datetime import timedelta
 
 import pytest
@@ -63,7 +64,7 @@ def test_las_estaciones_colgadas_no_frenan_el_primer_dibujo(abre, sitio):  # noq
     page, _ = abre()
     page.route("**/estaciones.json", lambda route: None)
     page.goto(f"{sitio}/tablero/?otra")
-    page.locator("[data-pantalla='1'] .tb-filas:visible").first.wait_for()
+    page.locator("[data-pantalla='1'] .tb-temas:visible").first.wait_for()
 
 
 # --- La edad de lo que se ve --------------------------------------------------------------------------------------------
@@ -73,13 +74,17 @@ def test_sin_sesion_ni_datos_nuevos_lo_de_ayer_no_pasa_por_lo_de_hoy(abre):  # n
     for f in docs["externo"]["fuentes"]:
         f["maxAtrasoHoras"] = 3
     page, api = abre(docs)
-    lluvia = page.locator("[data-dimension='lluvia']")
-    assert lluvia.locator(".tb-chip").all_inner_texts() == ["Rojo", "Naranja"] and lluvia.locator(".tb-hora").inner_text() == "07:00"
+    tema = page.locator(".tb-tema", has=page.locator("[data-tema='inundacion']"))
+    chip, lluvia = tema.locator(".tb-tema-cab .tb-chip"), tema.locator(".tb-kpi[data-explica^='lluvia']")
+    expect(chip).to_contain_text("Rojo")
+    assert lluvia.locator("b").inner_text() == "2" and lluvia.locator(".tb-hora").inner_text() == "07:00"
     api.sesion = False
     page.clock.run_for(61_000)
     expect(page.locator(".tb-avisos")).to_contain_text("venció")
     page.clock.fast_forward("18:02:00")  # el servidor de mentira da siempre la misma hora: el equipo queda un minuto adelantado
-    expect(lluvia.locator(".tb-chip")).to_have_text(["Atrasado"])  # tampoco queda el naranja de ayer en lo que se agrega al costado
+    expect(chip).to_have_text("Atrasado")
+    expect(tema.locator(".tb-r3, .tb-r2")).to_have_count(0)  # tampoco queda el naranja de ayer en lo que se agrega debajo
+    expect(lluvia.locator("b")).to_have_text("s/d")
     expect(lluvia.locator(".tb-hora")).to_have_text("ayer 07:00")
     expect(page.locator(".tb-avisos")).to_contain_text("No llega nada nuevo desde hace 18 h")
     expect(page.locator(".tb-franja")).to_contain_text("ayer 07:00")
@@ -91,7 +96,7 @@ def test_el_papel_lleva_la_hora_en_que_se_imprime(abre):  # noqa: F811
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     papel = page.locator("[data-pantalla='1'] .tb-papel").text_content()
     assert "Impreso el 5 ene de 2027 a las 03:10" in papel
-    assert page.locator("[data-dimension='lluvia'] .tb-hora").inner_text() == "ayer 07:00"
+    assert page.locator(".tb-kpi[data-explica^='lluvia'] .tb-hora").inner_text() == "ayer 07:00"
 
 
 # --- Salir --------------------------------------------------------------------------------------------------------------
@@ -227,28 +232,26 @@ def test_los_numeros_de_la_franja_abren_cuales_son_y_salen_en_el_papel(abre):  #
     page.keyboard.press("Escape")
     page.emulate_media(media="print")
     for papel in page.locator(".tb-papel:visible").all_inner_texts():
-        assert "Corte de afuera 07:00 · Fuentes al día 3 de 5 · Datos internos vencidos 1" in papel
+        assert "Corte externo 07:00 · Fuentes al día 3 de 5 · Datos internos vencidos 1" in papel
 
 
-def test_ver_todo_lista_tambien_lo_que_ya_estaba_a_la_vista(abre):  # noqa: F811
+def test_por_verificar_abre_todas_las_que_cuenta(abre):  # noqa: F811
     docs = _lleno()
     sede = next(r for r in docs["interno"]["registros"] if r["id"] == "sede:DEMO-03")
     docs["interno"]["registros"] += [{**sede, "id": f"sede:DEMO-{k}", "sede": f"DEMO-{k}", "nombre": f"Agencia de ejemplo {k}", "ubigeo": f"{k}0101"} for k in range(10, 16)]
     page, _ = abre(docs)
-    page.click("[data-pliega='nocuadra']")
-    a_la_vista = page.locator("[data-seccion='nocuadra'] .tb-tarjeta").count()
     boton = page.locator("[data-todas]")
-    total = int(boton.inner_text().split("(")[1].rstrip(")"))
+    total = int(boton.inner_text().split()[-1])
     boton.click()
-    assert page.locator("#detalle .tb-tarjeta").count() == total > a_la_vista
-    assert page.locator("#detalle .tb-tarjeta h3").first.inner_text() == page.locator("[data-seccion='nocuadra'] .tb-tarjeta h3").first.inner_text()
+    assert page.locator("#detalle .tb-tarjeta").count() == total > 6
+    assert page.locator("#detalle .tb-tarjeta h3").first.inner_text().startswith("No cuadra"), "primero lo que se contradice, después lo que falta"
 
 
 def test_lo_que_hay_que_hacer_no_parece_un_enlace(abre):  # noqa: F811
     page, _ = abre()
-    page.click("[data-pliega='nocuadra']")
+    page.click("[data-todas]")
     color = "e => getComputedStyle(e).color"
-    assert page.locator(".tb-accion span").first.evaluate(color) == page.locator(".tb-tarjeta h3").first.evaluate(color)
+    assert page.locator("#detalle .tb-accion").first.evaluate(color) == page.locator("#detalle .tb-tarjeta h3").first.evaluate(color)
 
 
 # --- Modo sala ------------------------------------------------------------------------------------------------------------
@@ -309,8 +312,8 @@ def test_la_sala_recordada_no_saca_a_nadie_de_lo_publico(abre, sitio):  # noqa: 
 def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F811
     page, _ = abre(_lleno(), ancho=1920, alto=1080)
     _en_sala(page)
-    assert page.locator(".tb-fila").count() == 5
-    assert "Otros 7 temas: " in page.locator(".tb-otros").inner_text()
+    temas = page.locator(".tb-tema").all_inner_texts()
+    assert len(temas) == 5
     botones = page.locator(".tb-botones")
     page.clock.run_for(5_000)
     expect(botones).to_have_css("opacity", "0")
@@ -318,14 +321,14 @@ def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F81
     page.mouse.move(320, 300)
     expect(botones).to_have_css("opacity", "1")
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
-    assert page.locator("[data-seccion='afuera'] [data-dimension]").count() == 12, "la hoja impresa lleva todos los temas"
+    assert page.locator(".tb-tema").count() == 5, "la hoja impresa lleva los cinco temas"
     page.evaluate("dispatchEvent(new Event('afterprint'))")
-    assert page.locator(".tb-fila").count() == 5
+    assert page.locator(".tb-tema").all_inner_texts() == temas
     page.reload()
-    page.locator(".tb-otros").wait_for()
-    assert page.locator(".tb-fila").count() == 5, "tras un corte de luz el televisor sigue en la sala"
+    page.locator(".tb-tema").first.wait_for()
+    expect(page.locator("html")).to_have_class(re.compile("tb-sala"))  # tras un corte de luz el televisor sigue en la sala
     page.get_by_role("button", name="Pausar").click()
     expect(page.locator(".tb-avisos")).to_contain_text("En pausa desde las 07:10")
     page.get_by_role("button", name="Salir de sala").click()
     expect(page.get_by_role("button", name="Modo sala")).to_be_visible()
-    assert page.locator(".tb-fila").count() == 9
+    expect(page.locator("html")).not_to_have_class(re.compile("tb-sala"))

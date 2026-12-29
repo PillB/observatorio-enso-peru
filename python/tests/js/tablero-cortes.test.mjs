@@ -90,7 +90,7 @@ test('sin cortes se dice, no se deja vacío; y lo anotado a mano no se pierde', 
   assert.deepEqual(ademas([...TODOS.map((i) => ({ ...i, familia: i.id.split(':')[0] })), mano]).filter((i) => i.valor).map((i) => i.id), ['otro:20']);
 });
 
-test('la fila de «Afuera» lleva el color del corte imprevisto más grave, y la cinta solo los rojos', () => {
+test('la fila de «Frente externo» lleva el color del corte imprevisto más grave, y la cinta solo los rojos', () => {
   const suave = corte('7', distrito('150114', 'La Molina (Lima)'), 10, 'naranja', { calle: 'CALLE 5' });
   assert.equal(agua(cuenta('PE', 1), imprevistos('PE', 1), suave).chip, 'r2');
   assert.equal(agua(cuenta('PE', 1), imprevistos('PE', 1), { ...suave, nivel: null }).chip, 'r3', 'sin sus horas, rojo');
@@ -138,7 +138,7 @@ test('un programado sin ficha no sale en verde: «Sin nivel»', () => {
   assert.doesNotMatch(dice, /Verde/);
 });
 
-test('un programado de más de 8 horas va en rojo también en «Afuera» y en la cinta', () => {
+test('un programado de más de 8 horas va en rojo también en «Frente externo» y en la cinta', () => {
   const solo = agua(cuenta('PE', 1), imprevistos('PE', 0), LARGO);
   assert.deepEqual([solo.chip, solo.texto, solo.grupo], ['r3', 'Cortes programados de más de 8 horas en Cusco', 'crisis']);
   const suave = corte('7', distrito('150114', 'La Molina (Lima)'), 10, 'naranja');
@@ -244,11 +244,11 @@ test('un tema sin vista propia no dice «Además», y si todo está en calma lo 
   assert.match(dice(0), /Ningún lugar con alertas ni casos/);
 });
 
-test('en la sala, las horas de un corte no pasan por un estado oficial: Agua se cuenta con los otros temas', async () => {
-  const { paraSala } = await import('../../../public/assets/js/tablero/sala.js');
+test('las horas de un corte no pasan por un estado oficial, y el estado del ENFEN sí', async () => {
+  const { sinColor } = await import('../../../public/assets/js/tablero/modelo1.js');
   const amarillo = [1, 2].map((k) => corte(`${k}`, distrito('150103', 'Ate (Lima)'), 10, 'amarillo'));
-  const f = agua(cuenta('PE', 2), imprevistos('PE', 2), ...amarillo), rojos = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ ...f, id, titulo: id, chip: 'r3', lista: [] }));
-  assert.equal(paraSala({ filas: [f, ...rojos], contraste: {} }).otros, 'Otro tema: 1 en amarillo');
+  const f = agua(cuenta('PE', 2), imprevistos('PE', 2), ...amarillo), enfen = { ...f.lista[0], familia: 'enfen-alerta', id: 'enfen-alerta:PE', rango: null, nivel: { texto: 'Alerta de El Niño Costero' } };
+  assert.deepEqual(sinColor([...f.lista, enfen]).map((i) => i.id), ['enfen-alerta:PE']);
 });
 
 test('la ventana de «Indicadores» dice qué va en rojo según el tema, y nunca deja la frase a medias', () => {

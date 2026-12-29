@@ -21,7 +21,7 @@ const OCTUBRE = i('conflictos:PE', 'social', PE, 192, '2026-11-01T04:59:59Z');
 const cuenta = (n) => i('protestas:PE', 'social', PE, n, '2026-12-25T20:00:00Z');
 const PROTESTA = i('protesta:1', 'social', dep('16', 'Loreto'), null, '2026-12-23T22:00:00Z', { nombre: 'Protesta de docentes' });
 
-test('los conflictos de octubre no salen en «Afuera»: sale la protesta nueva, y octubre queda como agravante', () => {
+test('los conflictos de octubre no salen en «Frente externo»: sale la protesta nueva, y octubre queda como agravante', () => {
   const f = fila(docs(OCTUBRE, cuenta(1), PROTESTA), 'social');
   assert.deepEqual([f.palabra, f.texto, f.hora], ['Otro motivo', 'Protesta de docentes', PROTESTA.datosHasta]);
   assert.deepEqual(agravantes([f], 3).map((x) => x.i.id), ['conflictos:PE']);
@@ -318,7 +318,7 @@ test('lo que ya ocurre va en crisis, lo que puede agravarse en riesgo, y sin dat
   const d = docs(...AGUA, ...VIAS, ...GAS, cuenta(1), { ...PROTESTA, nombre: 'Protesta por falta de agua' }, ...DENGUE, notas(1), FALTA, ...PRECIOS, lluvia(3));
   assert.deepEqual(grupo(d, 'crisis'), ['agua', 'transporte', 'combustible', 'social']);
   assert.deepEqual(grupo(d, 'riesgo'), ['lluvia', 'salud', 'medicinas', 'alimentos']);
-  assert.deepEqual(grupo(d, 'calma').sort(), ['enfen', 'impacto', 'quebradas', 'rios']);
+  assert.deepEqual(grupo(d, 'calma').sort(), ['enfen', 'enfermedades', 'impacto', 'quebradas', 'rios']);
 });
 
 test('un umbral rojo ya superado es crisis; el mismo rojo en un aviso o en un modelo es riesgo', () => {
