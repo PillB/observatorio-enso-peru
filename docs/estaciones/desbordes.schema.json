@@ -35,7 +35,7 @@
     "estacion": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["codigo", "nombre", "rio", "departamento", "unidad", "enVivo", "rojo", "noSirve", "dicho", "cauce", "lectura", "desbordeDesde", "enRojo", "texto", "respondeAlCaudal", "historial", "casos"],
+      "required": ["codigo", "nombre", "rio", "departamento", "unidad", "enVivo", "rojo", "noSirve", "dicho", "cauce", "lectura", "desbordeDesde", "propuesta", "enRojo", "texto", "respondeAlCaudal", "historial", "casos"],
       "properties": {
         "codigo": { "type": "string", "minLength": 3, "description": "El de la capa en vivo del SENAMHI cuando enVivo es verdadero." },
         "nombre": { "type": "string" },
@@ -96,6 +96,23 @@
         },
         "lectura": { "$ref": "#/$defs/lectura" },
         "desbordeDesde": { "type": ["string", "null"], "description": "id del caso confirmado con menos agua en el mismo tramo." },
+        "propuesta": {
+          "description": "Desde cuánta agua convendría avisar, según este observatorio. No es de la autoridad y siempre es más baja que el rojo de hoy. null: no hay rojo, o el rojo es un nivel en metros y no hay un desborde visto con menos.",
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["valor", "base", "caso", "confianza"],
+              "properties": {
+                "valor": { "type": "number", "exclusiveMinimum": 0 },
+                "base": { "enum": ["desborde_visto", "rojo"], "description": "De qué se toma el 90 %: del menor desborde visto, o del rojo de hoy." },
+                "caso": { "type": ["string", "null"], "description": "id del caso, si es un desborde visto." },
+                "confianza": { "enum": ["media", "baja"], "description": "media: hay un desborde visto con menos agua que el rojo, o avisar al 90 % halló aquí desbordes que el rojo no. baja: nada de eso, o algo lo contradice." }
+              }
+            }
+          ]
+        },
         "enRojo": {
           "type": "object",
           "additionalProperties": false,

@@ -321,7 +321,8 @@ Las pruebas directas a `_damage_column` de la primera ronda se sustituyen por pr
 Encargo del propietario: hallar las estaciones que marcan cero mientras llueve a su lado, y comparar el umbral rojo de cada
 río con el caudal en que de verdad se desbordó. Método, cifras y red team en
 [estaciones-y-rios.md](estaciones-y-rios.md); lo que se pierde, en
-[T301 a T309 y T319](rondas/2026-12-28-pluviometros-dos-versiones-en-una.md#compensaciones). No abre G4: no cambia nada en el sitio.
+[T301 a T309 y T319](rondas/2026-12-28-pluviometros-dos-versiones-en-una.md#compensaciones). No abre G4: no cambia nada en el sitio. El umbral
+propio de los ríos, del 28 de diciembre, en [su ronda](rondas/2026-12-28-umbral-propio-de-los-rios.md).
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|

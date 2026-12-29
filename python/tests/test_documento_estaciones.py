@@ -201,7 +201,7 @@ def test_las_crecidas_de_45_anos(texto):
     alto = [t for t in juntas if t["desde"] >= 1]
     n, k, todos = _suma(alto, "crecidas"), _suma(alto, "conRegistro"), _suma(juntas, "conRegistro")
     assert f"{rios._n(_suma(juntas, 'crecidas'))} crecidas independientes" in texto
-    assert f"{todos - k} de los {todos} desbordes registrados" in texto and f"Lo dejaron {k} de {n}." in texto
+    assert f"{todos - k} de las {todos} crecidas con registro" in texto and f"Lo dejaron {k} de {n}." in texto
     assert f"en las otras {n - k} el río" in texto
 
 
