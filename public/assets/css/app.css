@@ -88,9 +88,16 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+/* Lo que el código marca con «hidden» no se ve, aunque otra regla le dé un display (un .btn, un .grid). */
+[hidden] { display: none !important; }
+/* Lo que se enfoca o se trae a la vista queda bajo la cabecera, que app.js mide (trackHeader): --hdr-h es su alto y
+   --hdr-off lo que sube con la página (la fila de la marca en el teléfono). Los valores de aquí valen hasta que mide. */
+html { --hdr-h: 114px; --hdr-row: 64px; --hdr-off: 0px; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--hdr-h) - var(--hdr-off) + 12px); }
+/* Con el foco en la propia cabecera no hay nada que esquivar: el navegador la creía tapada por ese margen y subía la página
+   unos 400 px con cada Tab. */
+html:has(.site-header:focus-within) { scroll-padding-top: 0; }
 body {
-  margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--font);
+  margin: 0; background: var(--bg); color: var(--fg); font: 1rem/1.55 var(--font);
   font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 img, svg { max-width: 100%; }
@@ -111,7 +118,7 @@ small, .small { font-size: 0.875rem; }
 button { font: inherit; color: inherit; }
 
 /* Cabecera */
-.site-header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg-elev) 88%, transparent); backdrop-filter: saturate(160%) blur(12px); -webkit-backdrop-filter: saturate(160%) blur(12px); border-bottom: 1px solid var(--line); }
+.site-header { position: sticky; z-index: 40; background: color-mix(in srgb, var(--bg-elev) 88%, transparent); backdrop-filter: saturate(160%) blur(12px); -webkit-backdrop-filter: saturate(160%) blur(12px); border-bottom: 1px solid var(--line); }
 .header-inner { max-width: var(--maxw); margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; min-height: 60px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; min-width: 0; }
 .brand svg { flex: none; }
@@ -123,9 +130,14 @@ a.icon-btn { text-decoration: none; }
 .icon-btn:hover { border-color: var(--brand); color: var(--brand); }
 .icon-btn svg { width: 18px; height: 18px; }
 @media (max-width: 560px) { .icon-btn .lbl { display: none; } .brand-tag { display: none; } .header-inner { padding: 8px 14px; gap: 8px; } }
-/* Teléfono: solo el menú queda fijo; la fila de la marca sube con la página (app.js, trackHeaderRow). */
-/* Durante el tutorial la cabecera entera queda fija, como antes: su planificador cuenta con una cabecera de alto fijo. */
-@media (max-width: 560px) { html:not(.tour-on) .site-header { top: calc(-1 * var(--hdr-row, 0px)); } html { scroll-padding-top: 60px; } }
+/* Teléfono, o cualquier pantalla baja (un teléfono echado, la página al 200 % en una laptop): solo el menú queda fijo; la
+   fila de la marca sube con la página. En una pantalla baja, el menú de la versión B, que puede ocupar dos líneas,
+   también sube. Durante el tutorial la cabecera entera queda fija: su planificador cuenta con un alto que no cambia. */
+.site-header { top: calc(-1 * var(--hdr-off)); }
+@media (max-width: 560px), (max-height: 500px) { html:not(.tour-on) { --hdr-off: var(--hdr-row); } }
+@media (max-height: 500px) { html[data-sitio='B']:not(.tour-on) { --hdr-off: var(--hdr-h); } }
+/* Quien llega con el teclado a un botón de la cabecera la ve entera, aunque la página esté más abajo. */
+html:has(.site-header :focus-visible) { --hdr-off: 0px; }
 
 /* Navegación */
 .nav { border-top: 1px solid var(--line-2); }
@@ -212,6 +224,8 @@ a.metric:hover { border-color: var(--brand); }
 .metric-name { font-weight: 700; font-size: 0.98rem; }
 .metric-scope { font-size: 0.78rem; color: var(--fg-3); }
 .metric-value { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+/* Con la letra al doble en un teléfono muy angosto, una cifra de 64 px no cabe en la pantalla. */
+@media (max-width: 340px) { .metric-value { font-size: min(2rem, 9vw + 0.5rem); } }
 .metric-value.warm { color: var(--warm); }
 .metric-value.cool { color: var(--cool); }
 .metric-value.na { color: var(--fg-3); font-size: 1.15rem; font-weight: 700; }
@@ -449,7 +463,7 @@ select.input { width: auto; }
 details > summary { min-height: 24px; }
 .link-list.cols { columns: 2 280px; }
 .fresh .section-head { margin-bottom: 8px; }
-.fresh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; margin-bottom: 8px; }
+.fresh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.4rem), 1fr)); gap: 12px; margin-bottom: 8px; }
 .fresh-item { background: var(--bg-sunk); border-radius: var(--radius-s); padding: 10px 12px; display: grid; gap: 2px; }
 .fresh-name { font-size: 0.85rem; font-weight: 700; color: var(--fg-2); }
 .fresh-val { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
@@ -496,7 +510,6 @@ h2 + .muted { margin-top: -4px; }
   main { padding: 0; }
 }
 main:focus, main:focus-visible { outline: none; }
-.chart .cursor[hidden] { display: none; }
 .map .region-overlay { stroke-dasharray: 5 3; stroke-width: 1.6; }
 .map .region-label tspan.region-value { font-weight: 800; }
 .metric-top { flex-wrap: wrap; }
@@ -595,7 +608,7 @@ table.grd .chip { white-space: normal; }
 .fresh-panel > summary::-webkit-details-marker { display: none; }
 .fresh-panel > summary::after { content: '▾'; margin-left: auto; color: var(--fg-3); }
 .fresh-panel[open] > summary::after { content: '▴'; }
-.fresh-sum { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.fresh-sum { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; font-weight: 700; }
 .fresh-panel .table-wrap { margin-top: 12px; }
 .fresh-panel[data-state="al-dia"] { border-color: var(--line); }
 /* Informe técnico y perspectiva del ENFEN */
@@ -736,7 +749,7 @@ table.grd .chip { white-space: normal; }
 .amap-tip .amap-zones li, .amap-sel .amap-zones li { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; padding: 3px 0; }
 .amap-zones details { border-top: 1px solid var(--line-2); padding: 4px 0; }
 .amap-zones summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
-.amap-zones .amap-zone-d { max-height: 14rem; overflow: auto; margin: 4px 0 0 14px; }
+.amap-zones .amap-zone-d { margin: 4px 0 0 14px; } /* entera: con su propio desplazamiento, el teclado no llegaba a su final */
 .amap-h4 { font-size: 0.9rem; margin: 8px 0 4px; }
 .amap-side { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .amap-h3 { font-size: 0.95rem; margin: 0; }
@@ -1244,7 +1257,6 @@ table.grd .chip { white-space: normal; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --bol-ok: #3aa36a; --bol-ok-ink: #04140b; } }
 .bol-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .bol-actions .btn svg { width: 16px; height: 16px; vertical-align: -3px; }
-.bol-actions [hidden] { display: none !important; }
 .bol-sheet { display: grid; gap: 12px; }
 .bol-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 3px solid var(--brand); padding-bottom: 10px; }
 .bol-top h2 { margin: 2px 0; font-size: 1.45rem; }
@@ -1408,9 +1420,9 @@ table.grd .chip { white-space: normal; }
 .bol-actions a[aria-disabled='true'] { pointer-events: none; opacity: 0.6; }
 .bol-copybox { width: min(100%, 420px); height: 6em; font: inherit; font-size: 0.8rem; }
 .bol-deliver-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.bol-sub, .bol-token { display: grid; gap: 10px; }
+.bol-sub, .bol-token { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .bol-sub h3, .bol-other h3 { margin: 0; }
-.bol-field { display: grid; gap: 4px; font-weight: 600; }
+.bol-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-weight: 600; }
 .bol-field input { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--bg-elev); color: var(--fg); }
 .bol-field input:focus-visible, .bol-sub input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 .bol-freq, .bol-deps-grid { border: 1px solid var(--line); border-radius: var(--radius-s); padding: 8px 10px; margin: 0; display: grid; gap: 6px; }
@@ -1467,7 +1479,7 @@ table.grd .chip { white-space: normal; }
 .fc-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 0; }
 .fc-facts dt { color: var(--fg-3); font-size: 0.75rem; } .fc-facts dd { margin: 0; }
 @media screen and (max-width: 760px) {
-  .bol-deliver-grid, .fc-grid, .fc-grid2, .fc-status { grid-template-columns: 1fr; }
+  .bol-deliver-grid, .fc-grid, .fc-grid2, .fc-status { grid-template-columns: minmax(0, 1fr); }
   .fc-ladder li span { display: none; }
   .bol-count { min-width: 0; flex: 1 1 54px; padding: 5px 4px; }
   .bol-count strong { font-size: 1.3rem; }
@@ -1521,7 +1533,6 @@ table.data.bol-table td.num { text-align: right; white-space: nowrap; }
 .ver-badge::before { content: attr(data-v); }
 .ver-badge { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--brand); color: var(--brand-ink); font-size: 0.8rem; font-weight: 800; letter-spacing: 0; }
 .ver-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: min(380px, calc(100vw - 24px)); max-height: min(78vh, 640px); overflow: auto; padding: 14px 16px 16px; background: var(--bg-elev); color: var(--fg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22); }
-.ver-pop[hidden] { display: none; }
 .ver-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ver-head h2 { font-size: 1.05rem; margin: 0; }
 .ver-close { min-width: 36px; min-height: 36px; padding: 0; }
@@ -1540,6 +1551,13 @@ table.data.bol-table td.num { text-align: right; white-space: nowrap; }
 @media (max-width: 760px) { .ver-pop { position: fixed; right: 12px; top: max(64px, var(--hdr-row, 0px)); max-height: min(78vh, 640px, calc(100dvh - max(64px, var(--hdr-row, 0px)) - 8px)); } } /* bajo la fila de los botones, que puede ocupar más de una línea */
 @media (max-width: 560px) { .ver-pop { left: 12px; width: auto; } }
 
+/* La fila entera de la versión A en una pantalla de más de 560 px (sitio.js, fitNav): usa todo el ancho, y si no cabe pierde
+   los íconos y deja las últimas pestañas en «Más». */
+.nav-whole { max-width: 100%; width: fit-content; min-width: min(100%, var(--maxw)); overflow: visible; }
+.nav-tight > a > svg { display: none; }
+.nav-tight > a, .nav-tight .nav-more > .nav-gbtn { padding-inline: 10px; }
+.nav-whole > a { flex: none; }
+
 /* Navegación agrupada (versión B) */
 .nav-grouped { overflow: visible; flex-wrap: wrap; }
 .nav-group { position: relative; }
@@ -1549,7 +1567,6 @@ table.data.bol-table td.num { text-align: right; white-space: nowrap; }
 .nav-gbtn[aria-expanded='true'] .chev { transform: rotate(180deg); }
 .nav-group.active > .nav-gbtn, .nav-grouped a.nav-solo[aria-current='page'] { color: var(--brand); border-bottom-color: var(--brand); }
 .nav-menu { position: absolute; left: 0; top: 100%; z-index: 55; min-width: 280px; max-width: calc(100vw - 16px); padding: 6px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2); display: grid; gap: 2px; overflow-y: auto; scroll-padding: 6px; } /* el alto máximo lo pone placeMenu (sitio.js); scroll-padding: el marco del foco entero */
-.nav-menu[hidden] { display: none; }
 .nav .nav-menu a { display: flex; align-items: flex-start; gap: 10px; white-space: normal; border: 0; border-radius: var(--radius-s); padding: 9px 10px; }
 .nav .nav-menu a:hover, .nav .nav-menu a:focus-visible { background: var(--bg-sunk); }
 .nav .nav-menu a[aria-current='page'] { background: color-mix(in srgb, var(--brand) 10%, var(--bg-elev)); }
@@ -1559,7 +1576,6 @@ table.data.bol-table td.num { text-align: right; white-space: nowrap; }
 .nav-menu a[aria-current='page'] .nm-name { color: var(--brand); }
 .nm-desc { font-size: 0.8rem; font-weight: 500; color: var(--fg-3); }
 .subnav { border-bottom: 1px solid var(--line-2); background: color-mix(in srgb, var(--bg-sunk) 70%, var(--bg-elev)); }
-.subnav[hidden] { display: none; }
 .subnav-inner { max-width: var(--maxw); margin: 0 auto; padding: 6px 12px; display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: thin; }
 .subnav-h { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-3); margin-right: 4px; white-space: nowrap; }
 .subnav a { white-space: nowrap; padding: 6px 12px; min-height: 36px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 0.86rem; font-weight: 600; color: var(--fg-2); text-decoration: none; border: 1px solid transparent; }
@@ -1648,4 +1664,15 @@ ul.feed.clipped > li:nth-child(n + 13) { display: none; }
   .src-t tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
   .src-t td, .src-t th[scope='row'] { border: 0; padding: 3px 0; }
   .src-t td[data-label]::before { content: attr(data-label) ': '; color: var(--fg-3); font-size: 0.82rem; }
+}
+
+/* Temas de contraste de Windows: el sistema quita los fondos y deja un solo color de texto y de borde. Lo que solo se decía
+   con el fondo conserva el suyo (el nivel de un departamento, las leyendas) o se marca con el color de «elegido» del
+   sistema (la pestaña abierta, el botón pulsado, el estado del ENFEN). */
+@media (forced-colors: active) {
+  .sw, .hz-sw, .hz-key, .hz-bv-c, .cell, .lvl-dot, .bol-tile, .bol-count, .fc-chip, .fc-stack > * { forced-color-adjust: none; }
+  .bol-tile, .bol-count { border: 1px solid CanvasText; }
+  .nav a:not([aria-current='page']), .nav-gbtn { border-bottom-color: Canvas; }
+  .nav a[aria-current='page'], .nav-group.active > .nav-gbtn, .subnav a[aria-current='page'], .seg button:is([aria-pressed='true'], [aria-selected='true']),
+  button[aria-pressed='true']:not(.bol-count, .icon-btn), [role='tab'][aria-selected='true'], .fc-ladder li.on, .fc-ladder li.on strong { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
 }

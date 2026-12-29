@@ -3469,7 +3469,8 @@ def test_switching_from_a_to_b_opens_menus_that_can_be_seen(site, browser, route
     pg = ctx.new_page()
     try:
         go(pg, base, route)
-        expect(pg.locator("#nav")).to_have_class(re.compile(hint))  # la A se desliza: hay un desvanecido que heredar
+        # En el teléfono la A se desliza y hay un desvanecido que heredar; en la computadora va entera (con «Más»).
+        expect(pg.locator("#nav")).to_have_class(re.compile(hint if width < 561 else "nav-whole"))
         pg.locator("#ver-btn").click()
         pg.locator("#ver-pop input[name=sitio][value=B]").check()
         expect(pg.locator("html")).to_have_attribute("data-sitio", "B")
@@ -3483,7 +3484,7 @@ def test_switching_from_a_to_b_opens_menus_that_can_be_seen(site, browser, route
         # Y de vuelta en la A, la fila que se desliza lo vuelve a decir.
         pg.locator("#ver-btn").click()
         pg.locator("#ver-pop input[name=sitio][value=A]").check()
-        expect(pg.locator("#nav")).to_have_class(re.compile(hint))
+        expect(pg.locator("#nav")).to_have_class(re.compile(hint if width < 561 else "nav-whole"))
     finally:
         ctx.close()
 
@@ -3546,7 +3547,8 @@ def test_an_open_menu_still_fits_when_the_phone_header_comes_back(site, browser)
     """En un teléfono la cabecera fija deja su primera fila arriba al desplazar la página: un menú abierto a media
     página baja con ella al volver al principio, y su alto se vuelve a medir."""
     base, _ = site
-    ctx = browser.new_context(viewport={"width": 390, "height": 360}, is_mobile=True, has_touch=True, locale="es-PE")
+    # Por debajo de 500 px de alto, en la B toda la cabecera sube con la página y no hay menú que abrir a media página.
+    ctx = browser.new_context(viewport={"width": 390, "height": 520}, is_mobile=True, has_touch=True, locale="es-PE")
     pg = ctx.new_page()
     try:
         go(pg, base, "?sitio=B")
@@ -3562,7 +3564,7 @@ def test_an_open_menu_still_fits_when_the_phone_header_comes_back(site, browser)
         assert pg.evaluate(header) == 0
         after = pg.locator("#ng-nino").bounding_box()
         assert after["y"] > before["y"] + 20, (before, after)  # el menú bajó con la cabecera
-        assert after["y"] + after["height"] <= 360, (before, after)
+        assert after["y"] + after["height"] <= 520, (before, after)
     finally:
         ctx.close()
 
