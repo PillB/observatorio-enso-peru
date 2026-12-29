@@ -20,13 +20,13 @@ En las dos primeras, cada persona pliega, ordena y quita secciones y temas, sin 
 
 Pedido del propietario del 28 de diciembre de 2026: «Afuera» se lee de un vistazo, en este orden, y cada dato va en un solo tema.
 
-| Tema | Filas | Sus dos números | Capas del mapa |
+| Tema | Filas | Sus números | Capas del mapa |
 |---|---|---|---|
-| Enfermedades | Enfermedades | Cambio en un año de las diarreas y de las respiratorias en menores de 5 | Diarreas |
-| Inundación pluvial | Lluvia, Ríos y embalses | Ríos sobre su umbral; provincias con aviso de lluvia | Lluvia, Ríos |
-| Movimiento en masa (huaicos) | Quebradas | Tramos de vía dañados por huaico; distritos con aviso | Posible huaico |
-| Servicios esenciales | Agua, Transporte, Combustible y gas, Alimentos, Problemas sociales | Cortes de agua en curso; vías nacionales cerradas | Agua, Vías |
-| Sistema sanitario | Salud (dengue), Medicinas, Impacto humano | Casos de dengue en una semana; departamentos con dengue alto | Dengue |
+| Enfermedades | Dengue y leptospirosis, y las demás enfermedades | Casos de la última semana cerrada de dengue, leptospirosis, neumonía de toda la población y diarreas, con sus fallecidos del año. Al abrir: respiratorias en menores de 5 | Dengue frente a su peor semana, casos y fallecidos |
+| Inundación pluvial | Lluvia, Ríos y embalses | Estaciones de río en naranja o rojo; provincias con aviso de lluvia | Gente en aviso, Lluvia, Ríos |
+| Movimiento en masa (huaicos) | Quebradas | Tramos de vía dañados por huaico; distritos con aviso | Gente en aviso, Posible huaico |
+| Servicios esenciales | Agua, Transporte, Combustible y gas, Alimentos, Problemas sociales | Cortes de agua en curso; vías nacionales cerradas | Conexiones sin agua, Agua, Vías, Combustible |
+| Sistema sanitario | Camas, Medicinas, Impacto humano | Camas libres, libres solo para dengue y ocupadas por dengue; notas por falta de medicinas | Camas ocupadas, Medicinas |
 
 * **Lo que no es de ninguno** (hoy, el estado del ENFEN) va al pie, y ahí cae también una fila que esta página todavía no conoce.
 * **Cada número dice si ya ocurre, si es un pronóstico o si es de un modelo**, y su fecha. Al pasar el puntero, enfocarlo o tocarlo se explica qué
@@ -34,20 +34,22 @@ Pedido del propietario del 28 de diciembre de 2026: «Afuera» se lee de un vist
   no la da: no se pone un porcentaje propio.
 * **Un rojo o un naranja nunca queda solo en el detalle.** Si ninguno de los dos números lo explica, o si ese número hoy falta, la
   tarjeta lo nombra debajo (`otrosAltos`).
-* **Lo que nadie publica se dice siempre**: electricidad (su lector no está encendido), camas libres y fallecidos por las lluvias.
+* **Subió, bajó o sigue igual.** Al lado del número, ▲ rojo si empeoró, ▼ verde si mejoró y – ámbar si no cambió. El color dice si es
+  peor o mejor y la flecha hacia dónde fue: menos camas libres es ▼ rojo. Sin una lectura anterior comparable no hay marca (`giro`).
+* **Lo que nadie publica no lleva renglón.** El propietario pidió quitar los avisos de electricidad y de fallecidos por lluvias: cuando haya cifra, entra como un número más.
 * **Al tocar un tema** se abren sus números con su explicación, sus filas y dónde pasa: departamento y, al abrirlo, provincias. Al tocar una
   fila, sus lugares, su hora y su fuente.
 
 ## El mapa
 
-* **Dónde coinciden más temas** es la capa inicial. Cuenta cuántos de los cinco están en alerta en cada lugar, de cero a cinco. No suma
-  niveles de escalas distintas ni cuenta dos veces dos capas del mismo tema. «En alerta» es naranja o rojo si hay aviso oficial; donde no
-  lo hay, un criterio del Tablero que «Cómo se cuenta» explica. Cada tema se puede sacar de la cuenta.
-* **El orden de «Lo más crítico»**: más temas; si empatan, más en rojo; luego, donde abarcan más provincias; al final, donde vive más gente. La tabla «Ver todos por tema» sigue el mismo.
+* **Dónde coinciden más temas** es la capa inicial. Cada tema pone de 0 a 3 según su intensidad en el lugar, y se suman: con los cinco,
+  de 0 a 15. Un tema cuenta una sola vez, con su peor capa. Es un criterio del Tablero, no un nivel oficial, y «Cómo se cuenta» lo explica.
+* **Con un solo tema elegido** el mapa y la leyenda pasan a los tramos de ese tema, con su unidad.
+* **El orden de «Lo más crítico»**: más intensidad; si empatan, más temas; luego, más en rojo. La tabla «Ver todos por tema» sigue el mismo.
 * **Lo que falta se ve**: un departamento del que no llegó nada va rayado, y un tema que no llegó en ninguna parte se dice una vez. «Ninguno»
   sale solo donde sí se leyó.
-* **Una capa por tema o por parte de un tema.** Las que llevan aviso oficial usan su color; el dengue y las diarreas, casos por habitantes
-  en azul, porque Lima siempre tendría más casos solo por tener más gente.
+* **Una capa por tema o por parte de un tema.** Las que llevan aviso oficial usan su color; las demás, una parte o una tasa en
+  tramos fijos, porque con totales Lima siempre saldría peor solo por tener más gente, y con tramos fijos hoy se compara con ayer.
 * **Zoom**: al tocar un departamento se ven sus provincias, o sus distritos si la capa llega hasta ahí.
 * **Si algo falla**: sin los límites del mapa quedan la lista y la tabla, con el motivo; sin los distritos, se pinta por departamento y
   se dice; al volver la conexión se dibuja sin recargar.

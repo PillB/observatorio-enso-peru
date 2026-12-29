@@ -124,7 +124,7 @@ export const panelMapa = (m, leyenda, ahora, caben = CABEN_LUGARES) => html`${te
 export function tiraMapa({ capas: { coinciden } }) {
   if (coinciden.falta) return [['s/d', 'no llegó ninguna capa']];
   const peores = ranking(coinciden).filter((x) => x.temas.length).slice(0, 3);
-  return peores.length ? peores.map((x) => [x.nombre, x.dice, x.temas.length > 2]) : [['0', 'departamentos con un tema en alerta']];
+  return peores.length ? peores.map((x) => [x.nombre, x.dice, x.tramo > 2 || x.rojos > 0]) : [['0', 'departamentos con un tema en alerta']];
 }
 
 // --- Las ventanas --------------------------------------------------------------------------------------------------------

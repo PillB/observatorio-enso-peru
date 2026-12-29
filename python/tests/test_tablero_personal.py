@@ -166,7 +166,7 @@ def test_la_tira_del_mapa_sigue_al_dato_mientras_esta_plegada(abre):  # noqa: F8
     page, api = abre(EJEMPLOS | {"externo": copy.deepcopy(EJEMPLOS["externo"])})
     _pon(page, _vista(plegadas=["mapa"]))
     tira = page.locator("[data-seccion='mapa'] .tb-resumen")
-    expect(tira).to_contain_text("Piura 1 tema en alerta")
+    expect(tira).to_contain_text("Piura Intensidad 4 de 15")
     api.docs["externo"]["indicadores"] = [i for i in api.docs["externo"]["indicadores"] if not i["ambito"]["codigo"].startswith("20")]
     _llega(page, api)
     expect(tira).not_to_contain_text("Piura")
@@ -326,9 +326,9 @@ def test_con_las_dos_de_abajo_plegadas_cada_cifra_queda_junto_a_su_nombre_y_lejo
 @pytest.mark.browser
 def test_en_una_tira_resalta_lo_que_preocupa_y_un_nombre_largo_no_va_en_letra_de_cifra(abre):  # noqa: F811
     page, _ = abre()
-    _pon(page, _vista(plegadas=["mapa"]))
+    _pon(page, _vista(plegadas=["mapa", "adentro"]))
     peso, letra = page.evaluate("""() => {
-      const lineas = [...document.querySelectorAll("[data-seccion='mapa'] .tb-resumen li")];
+      const lineas = [...document.querySelectorAll(".tb-p1 .tb-resumen li")];
       const de = (que, cual, si) => lineas.filter((l) => cual(l) === si).map((l) => parseFloat(getComputedStyle(l.querySelector(que === 'fontSize' ? 'b' : 'span'))[que]));
       const ojo = (l) => l.matches('.tb-ojo'), largo = (l) => l.querySelector('b').textContent.length > 14;
       return [[de('fontWeight', ojo, true), de('fontWeight', ojo, false)], [de('fontSize', largo, true), de('fontSize', largo, false)]];
@@ -546,7 +546,8 @@ def _con_enfermedades(api, chip: int | None) -> None:
     otros = [i for i in api.docs["externo"]["indicadores"] if i["dimension"] not in ("enfermedades", "salud")]
     uno = {**next(i for i in EJEMPLOS["externo"]["indicadores"] if i["dimension"] == "salud"), "id": "x-enfermedades:PE", "dimension": "enfermedades"}
     nivel = {"rango": chip, "texto": "x", "escala": "CDC", "original": chip}
-    api.docs["externo"]["indicadores"] = otros + ([] if chip is None else [{**uno, "estado": "vigente", "datosHasta": "2027-01-04T12:00:00Z", "nivel": nivel}])
+    dengue = {**uno, "id": "dengue-se:PE", "dimension": "salud", "estado": "vigente", "datosHasta": "2027-01-04T12:00:00Z", "nivel": None, "valor": 100, "unidad": "casos"}
+    api.docs["externo"]["indicadores"] = otros + ([] if chip is None else [dengue, {**uno, "estado": "vigente", "datosHasta": "2027-01-04T12:00:00Z", "nivel": nivel}])
 
 
 @pytest.mark.browser

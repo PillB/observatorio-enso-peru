@@ -214,24 +214,26 @@ const sinLeer = (f) => ['sin_dato', 'atrasado'].includes(f.chip);
 /** Lo que se dice de un tema sin ningún nivel: «Sin aviso» solo si se leyó todo lo que puede darlo. */
 function sinNivel(filas, numeros) {
   if (filas.every(sinLeer) && (numeros.some((x) => x.viejo) || filas.some((f) => f.chip === 'atrasado'))) return { rango: null, chip: 'atrasado', palabra: 'Atrasado' };
-  if (filas.some(sinLeer)) return { rango: null, chip: 'sin_dato', palabra: filas.every(sinLeer) ? 'Sin dato' : 'Incompleto' };
+  if (filas.some(sinLeer)) return { rango: null, chip: 'sin_dato', palabra: filas.every(sinLeer) && !numeros.some((x) => x.hay) ? 'Sin dato' : 'Incompleto' };
   if (filas.some((f) => f.chip === 'r0')) return { rango: 0, chip: 'r0', palabra: 'Sin aviso' };
   return { rango: null, chip: 'conteo', palabra: 'Sin escala' };
 }
 
+/** El impacto humano lo anota una persona, y casi nunca hay: que falte no deja incompleta a la lluvia, que sí se leyó. */
+const seEspera = (f) => f.id !== 'impacto' || f.lista.length > 0;
 const CHIP = { true: 'crisis', false: 'riesgo' };
 /** Los cinco temas con sus filas, su nivel, sus dos números y lo que no cabe en ellos. ``chip``, ``lista`` y ``grupo`` son los que leen
  * las reglas de la vista de cada persona (disposicion.js). */
 export function cincoTemas(todas) {
   return TEMAS.map(({ id, titulo, filas, capas }) => {
-    const suyas = todas.filter((f) => filas.includes(f.id));
+    const suyas = todas.filter((f) => filas.includes(f.id)), leidas = suyas.filter(seEspera);
     const numeros = cuentan(NUMEROS[id], todas);
-    const nivel = peorDe(suyas) || sinNivel(suyas, numeros);
+    const nivel = peorDe(leidas) || sinNivel(leidas, numeros);
     return {
       id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(suyas, numeros), despues: cuentan(DESPUES[id], todas),
       chip: nivel.chip, palabra: nivel.palabra, lista: suyas.flatMap((f) => f.lista), grupo: suyas.length && suyas.every((f) => f.grupo === 'calma') ? 'calma' : CHIP[suyas.some((f) => f.grupo === 'crisis')],
       texto: numeros.filter((x) => x.hay).map((x) => `${x.grande} ${x.que}`).join('; '),
-      falta: suyas.filter((f) => sinLeer(f) || f.falta).map((f) => f.titulo).join(', '),
+      falta: leidas.filter((f) => sinLeer(f) || f.falta).map((f) => f.titulo).join(', '),
     };
   });
 }

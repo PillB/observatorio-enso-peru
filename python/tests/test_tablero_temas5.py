@@ -28,3 +28,17 @@ def test_las_provincias_y_la_poblacion_son_las_de_sus_fuentes():
     for codigo, d in json.loads((RAIZ / "python/enso/tablero/datos/den_base.json").read_text(encoding="utf-8"))["distritos"].items():
         suma[codigo[:2]] += d["poblacion"]
     assert poblacion == dict(suma) and len(poblacion) == 25
+
+
+def test_la_gente_por_distrito_y_las_viviendas_son_las_de_sus_fuentes():
+    """Con estas cifras el mapa dice qué parte de un departamento está en aviso y cuántas conexiones hay sin agua por mil viviendas."""
+    modulo = (RAIZ / "public/assets/js/tablero/poblacion-distritos.js").as_uri()
+    r = subprocess.run([_need_node(), "--input-type=module", "-e", f"import * as L from '{modulo}'; console.log(JSON.stringify([Object.fromEntries(L.GENTE), L.VIVIENDAS]))"], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    gente, viviendas = json.loads(r.stdout)
+    distritos = json.loads((RAIZ / "python/enso/tablero/datos/den_base.json").read_text(encoding="utf-8"))["distritos"]
+    assert gente == {c: d["poblacion"] for c, d in distritos.items()} and len(gente) == 1891
+    suma: Counter[str] = Counter()
+    for codigo, d in distritos.items():
+        suma[codigo[:2]] += d["viviendas"]
+    assert viviendas == dict(suma) and len(viviendas) == 25

@@ -343,7 +343,7 @@ def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
         const c = getComputedStyle(e);
         return [d, [c.backgroundImage !== "none", c.borderTopStyle, e.textContent.split(":")[0]]];
     }))""")
-    assert vistos == {"inundacion": [False, "solid", "Sin aviso"], "huaicos": [True, "dashed", "Sin dato"], "sanitario": [True, "dashed", "Atrasado"]}
+    assert vistos == {"inundacion": [False, "solid", "Sin aviso"], "huaicos": [True, "dashed", "Sin dato"], "sanitario": [True, "dashed", "Sin dato"]}
 
 
 @pytest.mark.browser
