@@ -186,11 +186,21 @@ function casosDe(numeros) {
 }
 /** En la sala no caben la semana ni el año en cada número: van una vez. Con dos años distintos no se dice ninguno, y si una enfermedad va con lo del
  * año, ya lo dice ella. */
-/** Lo que sigue siendo del año aunque se mire un periodo: su fuente no lo da por semana. */
+/** En la sala, hasta qué día llega el cambio de cada enfermedad: [[fecha, [nombres]], …]. La primera va en el título del tema; las demás, abajo. */
+function alDia(numeros) {
+  const m = new Map();
+  for (const x of numeros.filter((y) => y.variacion)) m.set(fechaCorta(x.variacion.hasta), [...(m.get(fechaCorta(x.variacion.hasta)) || []), deLejos(x)]);
+  return [...m];
+}
+const comparado = (numeros) => alDia(numeros).slice(0, 1).map(([dia]) => html` <small class="tb-comparado">1 sem al ${dia}</small>`);
+const parrafoSala = (dice) => (dice ? html`<p class="tb-solo-sala tb-cuando">${dice[0].toUpperCase()}${dice.slice(1)}</p>` : '');
+/** Lo que sigue siendo del año aunque se mire un periodo: su fuente no lo da por semana. Y los cambios que llegan a otro día que el del título. */
 function deTodoElAnio(numeros) {
   const casos = numeros.filter((x) => x.boletin && !x.tramo).map(deLejos), muertes = numeros.filter((x) => /^en \d{4}/.test(x.fallecidos?.anio || '')).map(deLejos);
   const dice = [...casos, muertes.length && `muertes por ${muertes.join(' y ')}`].filter(Boolean).join('; ');
-  return dice ? html`<p class="tb-solo-sala tb-cuando">${dice[0].toUpperCase()}${dice.slice(1)}: en el año</p>` : '';
+  const otros = alDia(numeros).slice(1), [[dia, suyos] = []] = otros;
+  if (otros.length === 1 && !casos.length && suyos.join() === muertes.join()) return parrafoSala(`${suyos.join(' y ')}: % al ${dia}; muertes, en el año`);
+  return parrafoSala([dice && `${dice}: en el año`, ...otros.map(([d, l]) => `${l.join(' y ')}: % al ${d}`)].filter(Boolean).join('; '));
 }
 export function deQueFecha(numeros) {
   const suyo = numeros.find((x) => x.tramo && x.boletin);
@@ -209,7 +219,7 @@ const dondeVaLoDemas = (t, grandes, suelta) => (suelta && grandes.at(-1)?.renglo
 /** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. */
 export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '' } = {}) => {
   const grandes = t.numeros.filter((x) => !x.linea), { al, abajo } = dondeVaLoDemas(t, grandes, !filas && !partido);
-  return html`<li class="tb-tema" data-nivel="${t.color.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button>${t.numeros.some((x) => x.variacion) ? html` <small class="tb-comparado">% en 1 sem</small>` : ''}</h3>${etiqueta(t, ahora)}</div>
+  return html`<li class="tb-tema" data-nivel="${t.color.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button>${comparado(t.numeros)}</h3>${etiqueta(t, ahora)}</div>
   ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : rejilla(grandes, { ahora, filas, puesto, al })}${deQueFecha(grandes)}<div class="tb-renglones">${renglones(t.numeros.filter((x) => x.linea), ahora)}${abajo}</div>${rojosAparte(t)}${tapado(t.color)}</li>`;
 };
 
@@ -259,9 +269,11 @@ function listaPais(m, caben) {
   return html`<h3>${m.capa.id === 'coinciden' ? html`Lo más crítico${m.capa.maximo ? html` <small>de ${m.capa.maximo}</small>` : ''}` : m.capa.porCasos ? 'Dónde hay más casos' : 'Dónde está peor'}</h3>${todos.length ? html`<ol class="tb-lugares">${todos.slice(0, caben).map(lugarDepto(m.capa, sinLeer))}</ol>${sinLeer.length ? html`<p class="tb-falta">Sin dato en todo el país: ${sinLeer.map((t) => CORTO[t]).join(', ')}</p>` : ''}` : html`<p class="tb-vacio">${m.capa.falta ? 'Sin dato' : 'Ningún departamento con alerta'}</p>`}${zonas(m.capa)}
     <button type="button" class="tb-link" data-lugares>${quedan > 0 ? `Ver los ${fmtNumber(todos.length)} por tema` : 'Ver todos por tema'}</button>`;
 }
+/** Tocado, no lleva al lado el cuadro con su cantidad: la dice la frase. */
+const enElLugar = (v) => (v.casos === undefined ? cuales(v) : v.dice);
 function listaDepto(m) {
   const suyas = provinciasDe(m.capa, m.depto), v = enLugar(m.capa, m.depto);
-  return html`<h3>${DEP_NAMES[m.depto]}</h3><p class="tb-linea">${v ? cuales(v) : 'Sin dato'}</p>
+  return html`<h3>${DEP_NAMES[m.depto]}</h3><p class="tb-linea">${v ? enElLugar(v) : 'Sin dato'}</p>
     ${suyas.length ? html`<ol class="tb-lugares tb-corre" tabindex="0" aria-label="Provincias de ${DEP_NAMES[m.depto]}">${suyas.map(lugarProvincia(m.capa))}</ol>` : html`<p class="tb-nota">Esta capa solo se sabe por departamento.</p>`}
     <button type="button" class="tb-link" data-lugar="${m.depto}">Todo lo de ${DEP_NAMES[m.depto]}</button>`;
 }

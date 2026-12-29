@@ -94,6 +94,9 @@ def test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas(abre, dia_29, te
     tonos = mapa.locator("path[data-depto]").evaluate_all("l => Object.fromEntries(l.map(p => [p.dataset.depto, getComputedStyle(p).fill]))")
     assert [d for d, t in tonos.items() if t == tonos["15"]] == ["15"]
     assert page.evaluate(ENCIMADOS) == [] and page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+    lima.click()
+    expect(mapa.locator(".tb-mapa-l")).to_contain_text("6009 casos, 28 % del país; +35 % en 1 sem")
+    mapa.get_by_role("button", name="Todo el Perú").click()
     mapa.get_by_role("button", name="Por habitante").click()
     expect(mapa.locator("path.tb-lider")).to_have_count(0)
     expect(mapa.get_by_role("button", name="Por habitante")).to_have_attribute("aria-pressed", "true")
@@ -105,7 +108,8 @@ def test_en_la_sala_va_el_cambio_de_la_semana_y_no_alarga_la_pantalla(abre, requ
     page, _ = abre(dia_29, ancho=1920, alto=1080, nav=request.getfixturevalue(letra), periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     _en_sala(page)
     expect(_numero(page, "dengue").locator(".tb-en-sala")).to_have_text("+11 %")
-    expect(page.locator(".tb-comparado").first).to_be_visible()
+    expect(page.locator(".tb-comparado")).to_have_text("1 sem al 12 dic")
+    expect(page.locator(".tb-solo-sala.tb-cuando").first).to_have_text("Neumonía y diarrea: % al 5 dic; muertes, en el año")
     sobra, antes = "document.documentElement.scrollHeight - innerHeight", page.evaluate("document.documentElement.scrollHeight - innerHeight")
     assert page.evaluate(ENCIMADOS) == []
     page.evaluate("document.querySelectorAll('.tb-kpi-pct').forEach(e => e.classList.remove('tb-kpi-pct'))")

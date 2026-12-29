@@ -76,8 +76,9 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     /** Lo que dibuja la pantalla: el estado, las capas y qué falta. */
     sigue(filas) {
       if (filas !== filasDe || activosDe !== estado.activos) { capas = leeCapas(filas, estado.activos, (medida, codigo) => gravedadDe(medida, codigo, filas)?.color); filasDe = filas; activosDe = estado.activos; }
+      // Solo la tarjeta de esa enfermedad: sus muertes o sus hospitalizados, si alguien los eligió, usan la misma capa y cuentan otra cosa.
       const x = estado.kpi ? numero(estado.kpi, filas) : null;
-      donde = x && (capaDe(x) === estado.capa ? conSuSemana(dondeDe(x, filas), capa()) : dondeDe(x, filas));
+      donde = x && (x.id === estado.capa ? conSuSemana(dondeDe(x, filas), capa()) : dondeDe(x, filas));
       return { ...estado, donde, capas, capa: capa(), eligeForma: seCuentaPorCasos(estado.capa) && Boolean(porCasos(suya(), filas).porCasos), falta: faltaDe(estado, capa(), limites.datos) };
     },
     pide,
