@@ -21,6 +21,9 @@ vista más limpia, y revisar las explicaciones y anotaciones.
 | T483 | «Propuesta del equipo, no un aviso oficial» va una vez al final del cálculo de un tema, y no en cada indicador; lo que pone una institución dice cuál | Repetirlo hasta once veces | Hay que llegar al final para leerlo |
 | T484 | «¿Qué tan probable?» solo en los pronósticos | «Es un hecho informado, no un pronóstico» en cada hecho | Ninguno: «¿Ya pasa?» ya lo contesta |
 
+En la sala, sin las marcas la pantalla entra entera también con una letra más ancha. Con las marcas puestas y esa letra, el día de prueba más cargado se
+pasa 22 píxeles, igual que antes de este cambio: «camas con dengue» baja a un segundo renglón.
+
 Las marcas que dicen el nivel de un departamento en la lista del mapa, y las de una sección plegada, no se tocan: ahí son el dato.
 
 ## Lo que se halló al leer todas las explicaciones

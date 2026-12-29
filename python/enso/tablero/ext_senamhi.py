@@ -11,9 +11,10 @@ Cada lector recibe un ``Contexto`` y devuelve una ``Lectura``; las trampas de ca
 from __future__ import annotations
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta
-from typing import Callable, Optional
+from operator import itemgetter
+from typing import Callable, Iterable, Optional
 
 from .. import senamhi_idesep as idesep
 from ..avisos_cerrados import SHARE
@@ -410,6 +411,14 @@ def _rios_de(codigo: str, filas: list[dict], por_dep: dict[str, list[dict]], aho
     return _rios_en(codigo, vecinas, ahora, f"Estaciones de río {de} sobre su umbral")
 
 
+def _nivel_contado(peor: dict, niveles: Iterable[dict]) -> dict:
+    """El nivel de una fila que cuenta lugares: el color es el del peor y el texto dice cuántos hay en cada nivel. Con solo el del
+    peor, «Nivel 4 (rojo). 738 distritos» se leía como 738 en rojo, y eran 152 (29-12-2026)."""
+    hay = Counter((n["rango"], n["texto"]) for n in niveles if n["rango"])
+    dice = [f"{cuantos} en {texto[0].lower()}{texto[1:]}" for (_, texto), cuantos in sorted(hay.items(), reverse=True)]
+    return {**peor, "texto": ", ".join(dice)} if dice else peor
+
+
 def _rios_en(codigo: str, filas: list[dict], ahora: datetime, nombre: str = "Estaciones de río sobre su umbral") -> dict:
     base = (f"rio-umbral:{codigo}", "rios", nombre, "estaciones", RIOS, ambito(codigo))
     miden = [f for f in filas if f["al_dia"] and f["nivel"]["rango"] is not None]
@@ -422,7 +431,7 @@ def _rios_en(codigo: str, filas: list[dict], ahora: datetime, nombre: str = "Est
     # Si el nivel más alto es el de una que calló, se mantiene y se dice: sin ella, el departamento bajaría de color.
     dicho = f"Estaciones que dejaron de transmitir estando sobre su umbral: {len(mudas)}" if peor in mudas else None
     return indicador(*base, sum(f["nivel"]["rango"] > 0 for f in miden + mudas), max(f["hora"] for f in miden + mudas),
-                     denominador=len(miden + mudas), nivel_=peor["nivel"], atrasado=dicho)
+                     denominador=len(miden + mudas), nivel_=_nivel_contado(peor["nivel"], map(itemgetter("nivel"), miden + mudas)), atrasado=dicho)
 
 
 def _rio_ilegible(p: dict, motivo: str) -> dict:
@@ -646,7 +655,8 @@ def quebradas(ctx: Contexto) -> Lectura:
         rangos = [r for d, r in distritos.items() if c in ("PE", d[0])]
         salida.append(indicador(f"quebradas-distritos:{c}", "quebradas", "Distritos en aviso de activación de quebradas",
                                 "distritos", QUEBRADAS, ambito(c), len(rangos), dia,
-                                nivel_=_nivel_quebradas(max(rangos, default=0)), atrasado=tarde))
+                                nivel_=_nivel_contado(_nivel_quebradas(max(rangos, default=0)), map(_nivel_quebradas, rangos)),
+                                atrasado=tarde))
     for d, r in sorted(distritos.items()):
         codigo = _codigo_quebradas(*d)
         if codigo is None:
