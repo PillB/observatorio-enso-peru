@@ -206,6 +206,15 @@ def test_solo_main_envia_y_solo_ese_paso_ve_el_token():
     assert con_token[0]["if"] == "github.ref == 'refs/heads/main'"
 
 
+def test_la_lectura_acaba_antes_que_su_paso_y_su_trabajo():
+    """Si GitHub corta el paso a medias no se envía nada: ni lo que sí se leyó."""
+    trabajo = _flujo("tablero.yml")["jobs"]["externo"]
+    lee = trabajo["steps"][_paso(trabajo["steps"], "enso.tablero.externo")]
+    assert externo.PRESUPUESTO_S + 60 <= lee["timeout-minutes"] * 60
+    otros = sum(p.get("timeout-minutes", 0) for p in trabajo["steps"] if p is not lee)
+    assert lee["timeout-minutes"] + otros + 2 <= trabajo["timeout-minutes"]
+
+
 def test_los_boletines_lentos_van_aparte_y_la_hora_lee_su_cache():
     lento = _flujo("tablero-lento.yml")
     trabajo, texto = lento["jobs"]["boletines"], json.dumps(lento)

@@ -80,6 +80,12 @@ jobs:
           key: enso-tablero-lento-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: enso-tablero-lento-
 
+      # Los reportes del COEN son PDF con cuadros. Sin este programa siguen los ya leídos, y el reporte de la corrida lo dice.
+      - name: Install the PDF text reader (poppler)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
       - name: Read the sources and build the document
         id: externo
         working-directory: python

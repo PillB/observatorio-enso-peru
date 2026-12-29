@@ -78,7 +78,9 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
         "tablero-fuente-caida",  # vías: su tabla empezó el 27 de diciembre; el 24 solo estaba el libro
         "tablero-fuente-caida",  # vías: la página de los reportes de la noche se lee desde el 29
         *["tablero-fuente-caida"] * 5,  # las cuatro salas del CDC y las camas se leen desde el 28: aquí, sus boletines
-        "tablero-primera-lectura", "tablero-recortado"]
+        "tablero-primera-lectura",
+        "tablero-fuente-caida",  # los reportes del COEN tienen sus propias respuestas archivadas
+        "tablero-recortado"]
 
 
 def _con_quebradas(entero: dict, cuantos: int) -> dict:

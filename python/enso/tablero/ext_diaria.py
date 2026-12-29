@@ -80,6 +80,14 @@ DIALOGOS = {f"cdc-diaria-{e}": lector(e) for e in ENFERMEDADES}
 
 # --- Convertir y comprobar -----------------------------------------------------------------------------------------------
 
+def _totales(datos: dict, filas: int) -> list:
+    """Con menos totales que departamentos, los últimos quedarían en cero sin que nada lo note."""
+    totales = datos.get("Total") or []
+    if len(totales) != filas:
+        raise FuenteCaida(f"una tabla trae {filas} departamentos y {len(totales)} totales")
+    return totales
+
+
 def _tabla(tabla: dict, semanas: int) -> dict[str, list[int]]:
     datos = tabla["datos"]
     if any(k.isdigit() and int(k) > semanas for k in datos):
@@ -88,7 +96,7 @@ def _tabla(tabla: dict, semanas: int) -> dict[str, list[int]]:
     filas = den_sala._filas(tabla, "Departamento", semanas)
     if len({codigo_dep(n) for n, _ in filas}) != len(filas):
         raise FuenteCaida("un departamento viene dos veces")
-    for (nombre, valores), total in zip(filas, datos.get("Total", [None] * len(filas))):
+    for (nombre, valores), total in zip(filas, _totales(datos, len(filas))):
         if sum(valores) != total:
             raise FuenteCaida(f"las semanas de {nombre[:40]} no suman su total")
         out[codigo_dep(nombre)] = valores
@@ -121,7 +129,7 @@ def lee(ctx: Contexto, enfermedad: str) -> tuple[Diaria, list[tuple[str, str]]]:
         leida = convierte(crudo, enfermedad)
         if leida.corte > ctx.ahora.astimezone(LIMA).date():
             raise FuenteCaida("dice un corte que todavía no llega")
-    except (FuenteCaida, KeyError, TypeError, ValueError) as exc:
+    except (FuenteCaida, LookupError, TypeError, ValueError) as exc:
         guardada = ctx.estado.get(clave)
         if not guardada:
             raise exc if isinstance(exc, FuenteCaida) else FuenteCaida("su sala diaria cambió de forma") from exc

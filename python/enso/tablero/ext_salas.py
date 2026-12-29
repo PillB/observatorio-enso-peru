@@ -28,6 +28,7 @@ from ..textnorm import fold
 from . import ext_cdc
 from .ext_base import Contexto, FuenteCaida, departamentos, numero
 from .ext_base import _gaz as gazetteer
+from .ext_salud import fechas_se
 
 RAIZ = "https://app7.dge.gob.pe/maps2/"
 PAIS = "PERÚ"
@@ -246,9 +247,19 @@ def _suman(d: dict, anio: int, semana: int) -> None:
         raise FuenteCaida(f"los departamentos suman {suma} episodios y el total del país es {pais}")
 
 
+def _son_semanas(d: dict) -> None:
+    """Todas las semanas de todas las series existen. Una mal escrita quedaría en la memoria y dañaría cada corrida siguiente."""
+    try:
+        for s in {s for serie in (*d["series"].values(), *(o["serie"] for o in d["otros"].values())) for s in serie}:
+            fechas_se(*map(int, s.split("-")))
+    except (TypeError, ValueError) as exc:
+        raise FuenteCaida("la serie semanal trae una semana que no existe", str(exc)) from exc
+
+
 def _pide(ctx: Contexto, sala: Sala, corte: tuple, faltan: list[str]) -> dict:
     d = json.loads(ctx.pedir(sala.clave, f"{sala.pagina}#{','.join(faltan)}" if faltan else sala.pagina))
     _comprueba(d, *corte[1:])
+    _son_semanas(d)
     _son_todas(d, corte[1])
     return d
 
