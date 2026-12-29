@@ -55,14 +55,15 @@ function etiqueta(t) {
   return rango && CAPAS[peor?.id] ? html`<button type="button" class="tb-chip tb-${tipo}" data-explica="${peor.id}:${rango}">${palabra}<span class="visually-hidden">: qué significa</span></button>` : chip(tipo, palabra);
 }
 
-/** Con cinco, en media tarjeta harían tres renglones: van en el suyo. */
-const conLaLuz = (t) => t.mas.length < 5 && t.numeros.some((x) => x.id === 'luz');
-/** Los rojos que ningún número explica. ``junto``: en el renglón de la luz, y ahí van cortos: en uno propio la pantalla pedía bajar. */
-const sinNumero = (mas, junto) => html`<p class="tb-tema-mas${junto || mas.length > 1 ? ' tb-mas-corto' : ''}${junto ? ' tb-mas-junto' : ''}">${mas.map(aparte)}</p>`;
+/** El número que tiene su propio renglón (la luz, los fallecidos), si los rojos caben a su lado: cinco, en media tarjeta, harían tres renglones. */
+const alLado = (t) => (t.mas.length < 5 && t.numeros.find((x) => x.renglon)?.id) || '';
+/** Los rojos que ningún número explica. ``junto``: el número a cuyo lado van, porque en un renglón propio la pantalla pedía bajar. Con la luz
+ * van cortos; uno solo junto a los fallecidos dice también dónde. */
+const sinNumero = (mas, junto) => html`<p class="tb-tema-mas${junto === 'luz' || mas.length > 1 ? ' tb-mas-corto' : ''}${junto ? ' tb-mas-junto' : ''}">${mas.map(aparte)}</p>`;
 
 /** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. */
 export function tarjeta(t, ahora, filas = null, puesto = '') {
-  const junto = !filas && conLaLuz(t), rojos = t.mas.length ? sinNumero(t.mas, junto) : '';
+  const junto = filas ? '' : alLado(t), rojos = t.mas.length ? sinNumero(t.mas, junto) : '';
   return html`<li class="tb-tema" data-nivel="${t.nivel.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${t.nivel.propio ? html`<small class="tb-propio">criterio del tablero</small>` : ''}${etiqueta(t)}</div>
   <div class="tb-nums${t.numeros.length > 3 ? ' tb-nums-4' : ''}">${t.numeros.map((x) => conSubfila(x, ahora, filas, puesto))}${junto ? rojos : ''}</div>${junto ? '' : rojos}</li>`;
 }
