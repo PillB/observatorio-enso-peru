@@ -238,6 +238,8 @@ nombra. Con eso corregido fallaban 51 de 1 000 secuencias:
 - La orden con `--decia` se detenía por una respuesta que ya había salido, si faltaba publicar la fila de otro departamento
   (`test_an_answer_that_went_out_does_not_wait_for_the_row_of_another_place`).
 - Con ``told``, un nivel ya dicho salía como «llega a rojo en los próximos días».
+- La hoja del Boletín con una corrección pasaba a una segunda página con la letra de GitHub (DejaVu Sans, más ancha); aquí cabía con la nuestra. Se
+  achicó un poco más y se probó con esa letra (`test_boletin_each_form_prints_on_one_a4_page`).
 - Volver con GitHub a una publicación de la mañana del 28 de diciembre también cerraba incidencias: el paso 5 dice ahora «del 28 o de antes».
 
 **Cinco cosas que usará el cambio del pronóstico de 24 horas del SENAMHI**, que entra después y así no pide importar el flujo otra vez:
