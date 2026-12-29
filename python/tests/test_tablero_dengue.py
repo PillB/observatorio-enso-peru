@@ -313,7 +313,7 @@ def _msg(valores: dict, errores=()) -> str:
 def _con_reloj():
     """Una sesión cuyo reloj avanza 50 ms cada vez que se mira: la espera se agota sin esperar de verdad."""
     reloj = itertools.count(0, 0.05)
-    return lambda fetcher: den_sala.Sala(fetcher, reloj=lambda: next(reloj))
+    return lambda fetcher: den_sala.Sala(fetcher, reloj=lambda: next(reloj), duerme=lambda _: None)
 
 
 def test_el_dialogo_entero_llega_a_la_misma_lectura(lectura):

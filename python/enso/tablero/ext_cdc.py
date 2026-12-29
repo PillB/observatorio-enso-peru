@@ -41,6 +41,10 @@ _CLIENTE = {"pixelratio": 1, "url_protocol": "https:", "url_hostname": "app7.dge
 ESPERA_INICIO_S, ESPERA_S = 60, 20
 #: Tope de la sesión entera: la corrida tiene otras fuentes que leer.
 TOPE_S = 150
+#: Descanso antes de cada consulta de una sesión. Van de una en una: la siguiente espera la respuesta de la anterior.
+PAUSA_S = 0.5
+#: Cada cuántas horas se mira si una sala semanal trae una edición nueva.
+MIRA_H = 3
 _ANIO = re.compile(r'id="ten-fyear"[^>]*>\s*<option value="(\d{4})" selected')
 
 
@@ -73,8 +77,8 @@ class Sesion:
     Otra aplicación del CDC pasa su ``pagina`` y su ``tope_s`` (``den_sala``, la sala diaria)."""
 
     def __init__(self, fetcher, reloj: Callable[[], float] = time.monotonic, pagina: Optional[str] = None,
-                 tope_s: Optional[float] = None):
-        self.fetcher, self.reloj = fetcher, reloj
+                 tope_s: Optional[float] = None, duerme: Callable[[float], None] = time.sleep):
+        self.fetcher, self.reloj, self.duerme = fetcher, reloj, duerme
         self.base = f"{pagina or PAGINA}__sockjs__/{secrets.randbelow(1000):03d}/{secrets.token_hex(4)}"
         self.clics, self.tope = 0, reloj() + (tope_s or TOPE_S)
         self._post("/xhr")
@@ -96,6 +100,8 @@ class Sesion:
         self._post("/xhr_send", json.dumps([mensaje]))
 
     def manda(self, metodo: str, datos: dict) -> None:
+        if any(k.endswith("run:shiny.action") for k in datos) and metodo == "update":  # cada lugar que se pide es una consulta suya
+            self.duerme(PAUSA_S)
         self._envia("0|m|" + json.dumps({"method": metodo, "data": datos}))
 
     def espera(self, salidas: set[str], segundos: float, sirve: Callable[[dict], bool] = lambda v: True) -> dict:

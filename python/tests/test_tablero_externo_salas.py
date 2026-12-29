@@ -109,20 +109,75 @@ def test_lo_que_falto_se_pide_solo_y_se_deja_de_insistir():
     for _ in range(ext_salas.MAX_INTENTOS):
         _, _, pedidos = lee(ext_boletines.diarreas, {"sala-eda": FuenteCaida("no respondió")}, estado=estado)
         assert pedidos[1] == ("sala-eda", "PIURA,TUMBES")
-    assert len(lee(ext_boletines.diarreas, estado=estado)[2]) == 1
+    assert len(lee(ext_boletines.diarreas, ahora="2026-12-29T02:40:00Z", estado=estado)[2]) == 1
 
 
 def test_la_sala_se_consulta_una_vez_por_edicion_y_si_calla_sigue_con_su_fecha():
     estado: dict = {}
     antes = lee(ext_boletines.diarreas, estado=estado)[0]
-    assert lee(ext_boletines.diarreas, estado=estado)[2] == [("sala-eda.html", "")]
-    ids, lectura, _ = lee(ext_boletines.diarreas, {"sala-eda.html": FuenteCaida("no respondió")}, estado=estado)
+    assert lee(ext_boletines.diarreas, ahora="2026-12-29T02:30:00Z", estado=estado)[2] == [], "a menos de 3 horas ni se mira"
+    assert lee(ext_boletines.diarreas, ahora="2026-12-29T02:45:00Z", estado=estado)[2] == [("sala-eda.html", "")]
+    assert lee(ext_boletines.diarreas, ahora="2026-12-29T03:45:00Z", estado=estado)[2] == [], "la mirada anterior también cuenta"
+    ids, lectura, _ = lee(ext_boletines.diarreas, {"sala-eda.html": FuenteCaida("no respondió")}, "2026-12-29T06:00:00Z", estado)
     assert ids == antes and "se sigue con la edición anterior" in lectura.avisos[0][1]
     ids, _, _ = lee(ext_boletines.diarreas, {"sala-eda.html": FuenteCaida("x")}, "2027-01-03T12:00:00Z", estado)
     assert {i["estado"] for i in ids.values()} == {"atrasado"}
 
 
 # --- Dengue y leptospirosis de cada día ----------------------------------------------------------------------------------
+
+class _Pagina:
+    """El cliente, con la página de la sala diaria y su corte."""
+
+    def __init__(self, corte: str):
+        self.text = f"<b>Corte diario: {corte} 08:00</b>"
+
+    def get(self, urls, archive):
+        return self
+
+
+class _Sesion:
+    """La sesión con el CDC, con las tablas archivadas. ``abiertas`` cuenta cuántas se abrieron."""
+    abiertas = 0
+
+    def __init__(self, *_, **__):
+        type(self).abiertas += 1
+
+    def manda(self, *_):
+        pass
+
+    def espera(self, *_):
+        d = json.loads(RESPUESTAS["cdc-diaria-dengue"])
+
+        def tabla(datos):
+            return {"x": {"tag": {"attribs": {"data": datos}}}}
+        return {ext_diaria.DETALLE: tabla(d["detalle"]), **{
+            s: v for k, (t, titulo, _) in ext_diaria.SALIDAS.items()
+            for s, v in ((t, tabla(d["tablas"][k]["datos"])), (titulo, d["tablas"][k]["titulo"]))}}
+
+
+def test_la_sala_diaria_se_lee_una_vez_por_corte_y_cada_seis_horas(monkeypatch):
+    monkeypatch.setattr(_Sesion, "abiertas", 0)
+    estado, dialogo = {}, ext_diaria.lector("dengue", _Sesion)
+
+    def corrida(ahora: str, corte: str = "28-12-2026"):
+        ctx = Contexto(desde_iso(ahora), lambda _, url: dialogo(_Pagina(corte), url), estado)
+        return ext_diaria.lee(ctx, "dengue"), _Sesion.abiertas
+    primera, abiertas = corrida("2026-12-28T14:00:00Z")
+    assert abiertas == 1 and sum(primera[0].pais("casos")) == 207064
+    otra, abiertas = corrida("2026-12-28T19:59:00Z")
+    assert abiertas == 1 and otra == primera, "el mismo corte: lo guardado, con su fecha y sin aviso"
+    assert corrida("2026-12-28T20:00:00Z")[1] == 2, "a las 6 horas se relee, por si el CDC corrigió una tabla"
+    nueva, abiertas = corrida("2026-12-28T21:00:00Z", "29-12-2026")
+    assert abiertas == 3 and "todavía no llega" in nueva[1][0][1], "con otro corte se lee sin esperar"
+    nueva, abiertas = corrida("2026-12-29T14:00:00Z", "29-12-2026")
+    assert abiertas == 4 and nueva[0].corte == date(2026, 12, 29)
+
+
+def test_un_igual_que_nadie_pidio_no_se_cree():
+    with pytest.raises(FuenteCaida, match="cambió de forma"):
+        lee(lambda ctx: ext_diaria.lee(ctx, "dengue"), {"cdc-diaria-dengue": {"corte": "2026-12-28", "igual": True}})
+
 
 def test_dengue_usa_la_sala_diaria_si_es_mas_nueva():
     ids, lectura, _ = lee(ext_salud.dengue)
@@ -238,6 +293,21 @@ def test_un_departamento_que_no_declara_no_es_cero():
         assert (ids[k]["valor"], ids[k]["estado"]) == (None, "sin_dato") and "Ningún hospital" in ids[k]["motivo"]
     assert ids["camas-dengue-ocupadas:23"]["valor"] == 0, "Tacna sí declaró, y tiene cero"
     assert "Menos de 5" in ids["camas-dengue-ocupadas:04"]["motivo"]
+
+
+def test_si_declaran_unas_camas_y_no_las_otras_no_dice_que_nadie_declaro():
+    """Tumbes, el 29 de diciembre: 30 camas ocupadas por dengue y ninguna fila de camas de hospital."""
+    donde, hasta = ["TUMBES", "TUMBES", "TUMBES", "HOSPITAL", "00000001"], desde_iso(AHORA)
+    dengue, libres = [[*donde, 30, 32, 21]], [["TUMBES", 100, 60, 40, 4, 1]]
+
+    def dice(*partes):
+        ids = {i["id"]: i for i in ext_camas._departamentos(*partes, hasta)}
+        return [ids[f"{k}:24"]["valor"] if ids[f"{k}:24"]["valor"] is not None else ids[f"{k}:24"]["motivo"] for k in ("camas-dengue-ocupadas", "camas-disponibles")]
+    assert dice(dengue, []) == [30, "Sus hospitales no declararon ese día las camas libres; sí las ocupadas por dengue"]
+    assert dice([], libres) == ["Sus hospitales no declararon ese día las camas ocupadas por dengue; sí las libres", 40]
+    assert dice([], []) == ["Ningún hospital de este departamento declaró sus camas ese día"] * 2
+    pocas = dice([[*donde, 3, 0, 0]], [])
+    assert pocas == ["Menos de 5 personas: no se da el número", ext_camas.FALTAN["camas-disponibles"]] and "3" not in pocas[1]
 
 
 def test_cada_hospital_dice_su_distrito_y_solo_desde_cinco():
