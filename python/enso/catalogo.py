@@ -178,7 +178,7 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("minsa-camas-dengue", "alertas", "Panel de camas de los hospitales: ocupadas por dengue, UVICLIN, hospitalización y UCI", "MINSA, Dirección de Operaciones en Salud",
      "https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9",
      "Sistema sanitario, en el tablero estratégico. Solo hospitales del MINSA y de los gobiernos regionales", _TABLERO, PUBLICA),
-    ("coen-reportes", "alertas", "Reportes de emergencia: fallecidos, desaparecidos, heridos, damnificados y afectados por lluvias y huaicos", "INDECI, COEN",
+    ("coen-reportes", "alertas", "Reportes de emergencia: fallecidos, desaparecidos, heridos, damnificados, afectados y viviendas destruidas por lluvias y huaicos", "INDECI, COEN",
      "https://portal.indeci.gob.pe/emergencias/", "Impacto humano, en el tablero estratégico. Es un mínimo: solo las emergencias cuyo reporte se leyó", _TABLERO, PUBLICA),
     ("midagri-mercado", "alertas", "Boletín diario del Gran Mercado Mayorista de Lima: ingreso de alimentos", "MIDAGRI",
      "https://www.gob.pe/institucion/midagri/informes-publicaciones", "Alimentos, en el tablero estratégico", _TABLERO, PUBLICA),

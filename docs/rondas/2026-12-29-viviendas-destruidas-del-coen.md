@@ -11,7 +11,7 @@ Tablero ya lee cada hora traen la cifra: el lector de cuadros la entendía y `ex
 | R3 | Rutas, abajo | Abajo |
 | R4 | Objeciones, abajo | Abajo |
 | R5 | Una cifra más en `ext_coen.py`; en la pantalla, junto a los desaparecidos (`temas.js`), en la lista de lugares (`donde.js`) y dos medidas para «Personalizar» (`medidas.js`) | `las viviendas destruidas van después de los desaparecidos, en su lugar y con el día de su reporte` |
-| R6 | 16 mutaciones escritas a mano, y con todas falla una prueba. La maqueta se mide con la línea más larga | `test_tablero_maqueta.py` |
+| R6 | Mutaciones escritas a mano: 16 antes de la revisión y 5 después, y con todas falla una prueba. La maqueta se mide con la línea más larga | `test_tablero_maqueta.py` |
 | R7 | Si el INDECI cambia el cuadro, el reporte queda sin cifras y la fuente lo dice, como con los fallecidos | `test_si_el_ultimo_cuadro_no_se_entiende_vale_el_anterior` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -28,7 +28,21 @@ Tablero ya lee cada hora traen la cifra: el lector de cuadros la entendía y `ex
    de emergencias que no tuvieron un reporte nuevo desde el 24 de diciembre.
 2. La cifra de un lugar puede ser de días antes que la hora de la tarjeta. Fixed: cada lugar dice el día de sus reportes. Trade-off T441:
    es el día del reporte, y no el de la evaluación: la de Sapillica no dice cuándo se hizo.
-3. Un distrito con casas caídas y sin muertos saldría en la lista de fallecidos, con «<5» en el mapa. Fixed: va en la nota
-   (`donde se cayeron casas y no murió nadie no sale como un lugar con fallecidos: va en la nota, una sola vez`).
-4. Un distrito se sumaría otra vez en su departamento. Fixed: el departamento sale solo si ningún distrito suyo trae la cifra.
+3. Un distrito con casas caídas saldría en la lista de fallecidos, con «<5» en el mapa. Fixed: va en la nota, con su departamento
+   (`las casas de un lugar que no está en la lista van en la nota, con su departamento y una sola vez, y el lugar no sale con fallecidos`).
+4. Un distrito se sumaría otra vez en su departamento, o se perdería lo que no se pudo ubicar. Fixed: del departamento sale solo lo que
+   ningún distrito suyo cuenta.
 5. Sube también porque se leen más reportes. Fixed: las medidas llevan `alMenos`; no se dividen ni se comparan con ayer.
+6. La cifra de un lugar puede bajar: en Ascensión, el Ministerio de Vivienda descartó unas casas que contó la municipalidad. Fixed: la
+   nota dice que son cifras preliminares.
+
+| N.º | Decisión | Lo que se paga |
+|---|---|---|
+| T440 | Un mínimo con los reportes leídos desde el 24 de diciembre | Faltan las viviendas de emergencias sin un reporte nuevo desde ese día |
+| T441 | Cada lugar dice el día de su reporte | No es el día en que se evaluó el daño, que el reporte no siempre da |
+
+## La revisión separada
+
+Una sesión que no escribió el código (DOM, DSV, UXA y QRE) aprobó con cambios. Halló que la nota decía «sin fallecidos ni desaparecidos» de
+lugares donde podía haberlos, que no traía el departamento (hay cuatro distritos llamados San Pablo), dos mutaciones que ninguna prueba
+veía, lo que se perdía de un departamento y un renglón viejo del catálogo. Todo está corregido y con su prueba.

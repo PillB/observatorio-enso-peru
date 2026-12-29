@@ -44,19 +44,23 @@ function hospitales(lista) {
   }).sort((a, b) => b.valor - a.valor);
 }
 
+const diaDe = (i) => /COEN del ([\d/, ]+)$/.exec(i.nombre)?.[1] || 'sin día';
 /** «50 viviendas destruidas (24/12)»: con el día de su reporte, que puede ser anterior al de los demás. */
-const viviendas = (i) => `${n(i.valor, 'vivienda destruida', 'viviendas destruidas')} (${/COEN del ([\d/, ]+)$/.exec(i.nombre)?.[1] || 'sin día'})`;
-/** Las viviendas destruidas de cada distrito y, donde el reporte no lo dice, de su departamento: Map de código a indicador. */
+const viviendas = (i) => `${n(i.valor, 'vivienda destruida', 'viviendas destruidas')} (${diaDe(i)})`;
+/** Las viviendas destruidas de cada distrito y, de su departamento, las que ningún distrito suyo cuenta: Map de código a indicador. */
 function conViviendas(lista, peligro) {
-  const son = lista.filter((i) => i.familia === `viviendas-destruidas-${peligro}` && vivo(i) && i.valor > 0 && i.ambito.nivel !== 'nacional');
-  const conDistrito = new Set(son.filter((i) => i.ambito.nivel === 'distrito').map((i) => i.ambito.codigo.slice(0, 2)));
-  return new Map(son.filter((i) => i.ambito.nivel === 'distrito' || !conDistrito.has(i.ambito.codigo)).map((i) => [i.ambito.codigo, i]));
+  const son = lista.filter((i) => i.familia === `viviendas-destruidas-${peligro}` && vivo(i) && i.ambito.nivel !== 'nacional');
+  const enDistritos = (depto) => son.filter((i) => i.ambito.nivel === 'distrito' && i.ambito.codigo.startsWith(depto)).reduce((a, i) => a + i.valor, 0);
+  const quedan = son.map((i) => (i.ambito.nivel === 'distrito' ? i : { ...i, valor: i.valor - enDistritos(i.ambito.codigo) }));
+  return new Map(quedan.filter((i) => i.valor > 0).map((i) => [i.ambito.codigo, i]));
 }
-/** Los lugares con viviendas destruidas y sin fallecidos ni desaparecidos van en la nota: la lista y sus pines cuentan personas. */
+const conDepto = ({ codigo, nivel }, nombre) => (nivel === 'distrito' ? `${sinParentesis(nombre)} (${DEP_NAMES[codigo.slice(0, 2)]})` : `${nombre}, sin precisar el distrito`);
+/** Los lugares con viviendas destruidas que no están en la lista van en la nota: la lista y sus pines cuentan personas. No dice que ahí no
+ * murió nadie: el reporte puede dar los fallecidos solo por departamento. */
 const otrasViviendas = (peligro) => (lista) => {
   const ya = new Set(victimas(peligro)(lista).map((x) => x.codigo));
   const otras = [...conViviendas(lista, peligro)].filter(([codigo]) => !ya.has(codigo)).map(([, i]) => i).sort((a, b) => b.valor - a.valor);
-  return otras.length ? ` Sin fallecidos ni desaparecidos: ${otras.map((i) => `${sinParentesis(i.ambito.nombre)}, ${viviendas(i)}`).join('; ')}.` : '';
+  return otras.length ? ` También hay viviendas destruidas en: ${otras.map((i) => `${conDepto(i.ambito, i.ambito.nombre)}, ${fmtNumber(i.valor)} (${diaDe(i)})`).join('; ')}.` : '';
 };
 /** Fallecidos y desaparecidos por distrito y, donde el reporte no lo dice, por departamento. */
 const victimas = (peligro) => (lista) => {
@@ -71,7 +75,7 @@ const victimas = (peligro) => (lista) => {
   const conDistrito = new Set([...lugares.keys()].filter((c) => c.length > 2).map((c) => c.slice(0, 2)));
   return [...lugares].filter(([c]) => c.length > 2 || !conDistrito.has(c)).map(([, { dichos, ...x }]) => ({ ...x, que: dichos.join('; ') })).sort((a, b) => b.valor - a.valor);
 };
-const DEL_COEN = 'Es un mínimo: suma los reportes del COEN que se leyeron desde la fecha que dice, y no toda la temporada.';
+const DEL_COEN = 'Es un mínimo: suma los reportes del COEN que se leyeron desde la fecha que dice, y no toda la temporada. Son cifras preliminares: un reporte nuevo puede corregirlas.';
 
 /** El MTC anota cada daño, y varios caen dentro de otro: se dice en cuántos lugares son, si son menos que los registros. */
 function seSuperponen(cierres) {
