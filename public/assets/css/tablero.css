@@ -52,6 +52,8 @@
 .tb-nav a:focus-visible { outline-offset: -3px; }
 .tb-botones { display: flex; gap: 0.4rem; }
 .tb-avisos p { margin-top: 0.4rem; padding: 0.4rem 0.7rem; border: 1px solid var(--fg-3); border-left-width: 5px; border-radius: 6px; background: var(--bg-elev); font-size: 0.92rem; }
+/* En una pantalla que no se desliza, un aviso de más no puede empujar el pie fuera: los cortos comparten renglón. */
+@media screen and (min-width: 1100px) and (min-height: 540px) { .tb-avisos { display: flex; flex-wrap: wrap; gap: 0 0.6rem; } .tb-avisos p { flex: 1 1 auto; margin-top: 0.2rem; padding-block: 0.1rem; } }
 .tb-ejemplo { font-size: 0.8rem; font-weight: 700; color: var(--tb-ejemplo); border: 1px dashed var(--tb-ejemplo); border-radius: 6px; padding: 0.05rem 0.45rem; white-space: nowrap; }
 .tb-ejemplo-g { font-size: 0.95rem; padding: 0.2rem 0.7rem; }
 
@@ -719,6 +721,11 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-horario td.tb-con::after { content: ' conexiones'; color: var(--fg-3); }
   .tb-horario td:last-child { grid-column: 1 / -1; order: 1; }
   .tb-horario td:last-child::before { content: 'Vuelve '; color: var(--fg-3); }
+  /* Cada lugar del detalle, en una ficha: con cinco columnas lo que dice medía 55 px y la fuente quedaba fuera. */
+  .tb-lugares-t thead { display: none; } .tb-lugares-t, .tb-lugares-t tbody { display: block; }
+  .tb-lugares-t tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+  .tb-lugares-t th, .tb-lugares-t td { display: block; border: 0; padding: 0; overflow-wrap: anywhere; }
+  .tb-lugares-t :is(td:nth-child(3), td:last-child) { grid-column: 1 / -1; order: 1; }
   .tb-vias-tabla thead { display: none; }
   .tb-vias-tabla tr { display: grid; grid-template-columns: auto 1fr auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
   .tb-vias-tabla th, .tb-vias-tabla td { display: block; border: 0; padding: 0; }
@@ -777,6 +784,8 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-fila-txt { grid-area: 1 / 2 / 3 / 3; align-self: center; }
   .tb-sala .tb-fila .tb-hora { grid-area: 2 / 1; text-align: center; }
   .tb-sala .tb-fila .tb-hora small { display: inline; }
+  .tb-sala .tb-p2 .tb-agrava { display: none; } .tb-sala .tb-agrava-sala { margin: 0; padding-top: 0.2rem; border-top: 1px solid var(--line); line-height: 1.15; }
+  .tb-sala .tb-avisos p { margin-top: 0; padding-block: 0; border-width: 0 0 0 5px; border-radius: 0; line-height: 1.15; }
   .tb-sala .tb-agravan { display: none; } /* la sala pasa sola a «Lo que viene», que los trae con su cifra */
   .tb-sala .tb-filas > .tb-otros { flex: none; padding: 0.3rem 0.2rem 0; color: var(--fg-2); }
   .tb-sala .tb-p2 [data-seccion='medidas'] .tb-senales:not(.tb-avances) { display: block; } .tb-sala .tb-p2 .tb-fuente, .tb-sala .tb-p2 .tb-senales a { display: none; }
