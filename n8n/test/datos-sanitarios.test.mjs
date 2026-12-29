@@ -20,12 +20,12 @@ const NADA = [{ statusCode: 200, data: pagina('contraloria.html') }, { statusCod
 const flujo = PROPOSALS['datos-sanitarios/enso-n8n-datos-sanitarios.json'];
 const cfgDe = Object.fromEntries(flujo.nodes.find((n) => n.name === 'Configuración').parameters.assignments.assignments.map((x) => [x.name, x.value]));
 
-async function lectura(sala = salaFalsa(), opciones) {
+async function lectura(sala = salaFalsa(), opciones, hasta = Infinity) {
   const paises = [];
   for (const e of ['dengue', 'leptospirosis']) paises.push(await S.leerPais(sala.pedir, e, sala.datos[e].corte));
   const departamentos = [];
   for (const p of paises) {
-    for (const fila of p.departamento.filter((d) => d.departamento !== 'NACIONAL')) departamentos.push(await S.leerDepartamento(sala.pedir, { enfermedad: p.enfermedad, corte: p.corte, fila, provincias: p.provincia.filter((x) => x.departamento === fila.departamento) }, opciones));
+    for (const fila of p.departamento.filter((d) => d.departamento !== 'NACIONAL')) departamentos.push(await S.leerDepartamento(sala.pedir, { enfermedad: p.enfermedad, corte: p.corte, hasta, fila, provincias: p.provincia.filter((x) => x.departamento === fila.departamento) }, opciones));
   }
   return { pais: { paises }, departamentos };
 }
@@ -165,6 +165,20 @@ test('datos sanitarios: el nombre de un distrito sale sin la llamada a nota al p
   d.Distrito[0] = `${nombre}****`;
   const p = await S.leerPais(sala.pedir, 'dengue', '2026-12-28');
   assert.equal(p.distrito[0].distrito, nombre);
+});
+
+test('datos sanitarios: pasada la hora límite de la corrida no se pide más, y lo que falta se avisa', async () => {
+  const antes = publicadoDe(armar(await lectura()));
+  const sala = salaFalsa();
+  await S.leerPais(sala.pedir, 'dengue', '2026-12-28');
+  await S.leerPais(sala.pedir, 'leptospirosis', '2026-12-28');
+  const nacionales = sala.pedidos;
+  const l = await lectura(sala, undefined, Date.now() - 1);
+  assert.equal(sala.pedidos, nacionales * 2, 'ningún pedido por departamento');
+  const r = armar(l, { publicado: antes });
+  assert.ok(r.estado.cdc.cobertura.sin_archivo > 0 && r.estado.cdc.cobertura.validado === 0);
+  assert.equal(archivo(r, 'cdc_provincia_semana.csv'), undefined);
+  assert.match(r.estado.fallas.join(), /la próxima corrida las vuelve a pedir/);
 });
 
 test('datos sanitarios: a inicios de año puede no haber fallecidos, y eso no detiene la lectura', async () => {

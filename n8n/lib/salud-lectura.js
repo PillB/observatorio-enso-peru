@@ -91,10 +91,11 @@ function quitarProvincia(salida, provincia) {
 
 const LIMITES = { segundos: 200, intentos: 3, reloj: Date.now };
 /** Un departamento con sus provincias, en una sesión. Si se cae, se abre otra y sigue donde quedó; lo que no llegue queda «sin_archivo». */
-async function leerDepartamento(pedir, { enfermedad, corte, fila, provincias }, opciones) {
+async function leerDepartamento(pedir, { enfermedad, corte, fila, provincias, hasta }, opciones) {
   const { segundos, intentos, reloj } = { ...LIMITES, ...opciones };
   const salida = { enfermedad, departamento: fila.departamento, edadDepartamento: null, edad: [], sem: [], cobertura: [], rechazos: [], avisos: [] };
-  const fin = reloj() + segundos * 1000;
+  // ``hasta`` es de la corrida entera: n8n la corta a los 50 minutos, y antes hay que publicar lo que haya y el aviso.
+  const fin = Math.min(reloj() + segundos * 1000, hasta);
   const faltan = [...provincias];
   const queda = () => reloj() < fin;
   const incompleto = () => faltan.length > 0 || !salida.edadDepartamento;

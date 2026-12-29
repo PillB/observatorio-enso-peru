@@ -24,6 +24,7 @@ async function leer() {
 }
 let pais;
 try { pais = await leer(); } catch (e) { pais = { error: e.message, paises: [] }; }
+const hasta = Date.now() + 40 * 60000;
 const departamentos = pais.paises.flatMap((p) => p.departamento.filter((d) => d.departamento !== 'NACIONAL').map((fila) => ({
-  tipo: 'departamento', enfermedad: p.enfermedad, corte: p.corte, fila, provincias: p.provincia.filter((x) => x.departamento === fila.departamento) })));
+  tipo: 'departamento', enfermedad: p.enfermedad, corte: p.corte, hasta, fila, provincias: p.provincia.filter((x) => x.departamento === fila.departamento) })));
 return [{ json: { tipo: 'pais', ...pais } }, ...departamentos.map((json) => ({ json }))];
