@@ -35,7 +35,7 @@ SITIOS = {"PIU": Sitio(-5.1671, -80.6892, 564, 679, 214, (10, 200)), "ICA": Siti
 
 class Rejilla(NamedTuple):
     """``cerca``: a cuántos km de un lugar cuenta la lluvia. ``zonas``: los dos alrededores que se promedian. ``mancha``: desde
-    cuántos mm/h y cuántos km² una mancha se sigue con su nombre."""
+    cuántos mm/h y cuántos km² una mancha se sigue con su nombre. ``minimo``: cuántos km² seguidos tiene que tener un eco para ser lluvia."""
 
     clave: str
     nombre: str
@@ -48,10 +48,14 @@ class Rejilla(NamedTuple):
     cerca: float
     zonas: tuple[float, float]
     mancha: tuple[float, float]
+    minimo: float
 
     @property
     def km(self) -> float:
         return self.paso * KM_GRADO
+
+    def celdas_de(self, km2: float) -> int:
+        return max(1, round(km2 / self.km**2))
 
     def celda(self, lat: float, lon: float) -> Optional[tuple[int, int]]:
         f, c = int(np.floor((self.norte - lat) / self.paso)), int(np.floor((lon - self.oeste) / self.paso))
@@ -62,11 +66,16 @@ class Rejilla(NamedTuple):
         return self.norte - self.paso * (f + 0.5), self.oeste + self.paso * (c + 0.5)
 
 
+#: Una celda de Piura o de Ica. En Lima la celda es dieciséis veces más chica, y sin esto un punto suelto de medio kilómetro contaba como lluvia: del 25 al 29
+#: de diciembre de 2026 su radar marcó algo cerca del centro en 57 de cada 100 medias horas, y el satélite, en ninguna.
+MINIMO_KM2 = 4.0
+
+
 def _rejilla(clave: str, nombre: str, ciudad: tuple[str, float, float], ancho: int, cerca: float, zonas: tuple[float, float],
              mancha: tuple[float, float]) -> Rejilla:
     s = SITIOS[clave]
     return Rejilla(clave, nombre, ciudad, s.lat + (s.fila - PANEL[0]) / s.por_grado, s.lon - s.columna / s.por_grado, LADO / s.por_grado,
-                   (PANEL[1] - PANEL[0]) // LADO, ancho // LADO, cerca, zonas, mancha)
+                   (PANEL[1] - PANEL[0]) // LADO, ancho // LADO, cerca, zonas, mancha, MINIMO_KM2)
 
 
 #: En Lima 5 mm/h casi no se ve: ahí se sigue lo que llega a 1 mm/h, y las distancias son las de un radar tres veces más corto.

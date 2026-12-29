@@ -50,7 +50,7 @@ def lee(raiz: Path, clave: str, imagenes: dict[datetime, Path], avisos: list[str
     """Los cuadros de la última imagen que se puede leer y los de los 45 minutos anteriores. Una que no se puede se salta y se dice."""
     import numpy as np
 
-    from enso.radar import pronostico as pr, rejilla as rj
+    from enso.radar import pronostico as pr
     from tools import radar_dibujo as dibujo, radar_estudio, radar_malla as rm
 
     ancho, mm, cuadros = plan.RADARES[clave].ancho_mapa, (rm.DE_DBZ if clave == "LIM" else rm.MM_H).astype(np.float32), []
@@ -61,7 +61,7 @@ def lee(raiz: Path, clave: str, imagenes: dict[datetime, Path], avisos: list[str
             break
         try:
             c = np.frombuffer(radar_estudio.casillas(clave, p.read_bytes()), np.uint8).reshape(-1, ancho)
-            cuadros.append(pr.Cuadro(hora, rj.en_celdas(clave, mm[c], fijos)))
+            cuadros.append(pr.Cuadro(hora, pr.de_la_imagen(clave, mm[c], fijos)))
         except (OSError, dibujo.Roto) as e:
             avisos.append(f"{plan.RADARES[clave].nombre}, imagen de las {hora:%H:%M} UTC: {e}")
     return cuadros[::-1]

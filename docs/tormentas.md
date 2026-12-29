@@ -172,6 +172,15 @@ aviso de 3 a 6 horas; esta, cuánto vale un pronóstico propio del radar para la
 - **Qué «ocurrió».** Lo que vio el mismo radar: lluvia a menos de 10 km del lugar (5 en Lima) en esa media hora. Con más de 15 minutos entre dos imágenes no se
   sabe, salvo que las dos estén secas: sin lluvia se guarda una por media hora, y de los días recuperados, una por hora. «Seca» es que casi no hay lluvia: donde
   alguna de las dos marca un eco chico, tampoco se sabe.
+- **Qué eco cuenta como lluvia.** El que mide 4 km² seguidos o más, que es una celda de Piura. En Lima la celda es dieciséis veces más chica, y hasta el 29 de
+  diciembre un punto suelto de un cuarto de kilómetro contaba como lluvia a 5 km a la redonda. Se mide el eco entero, con lo débil: el centro chico de una tormenta no
+  se borra. Es la idea del [filtro de Gabella](https://www.copernicus.org/erad/online/erad-305.pdf), y con el mismo costo: una tormenta que recién nace no aparece hasta
+  que llega a ese tamaño (T385).
+- **El satélite hace de árbitro.** El examen toma por cierto lo que ve el mismo radar, y así no nota un eco que no es lluvia. `tools/radar_ecos.py` lo compara con el
+  satélite a la misma hora y en el mismo lugar. En Lima cuenta como lluvia el eco más chico (0, 1, 2, 4, 8 o 16 km²) con el que el radar marca lluvia cerca de la ciudad
+  en menos del 2 % de los casos en que el satélite no ve nada a 20 km; si con ninguno se cumple, no hay nota y Lima no da pronóstico. La regla se escribió el 29 de
+  diciembre de 2026, antes de pasar las imágenes por esa cuenta. El satélite no ve la lluvia de nubes bajas, así que no sirve para lo contrario: no se le resta al
+  radar una lluvia por no verla él.
 - **Qué lugares se examinan.** Todos los que el radar puede ver, haya llovido ahí o no. Contar solo donde alguna vez marcó lluvia escondía las falsas alarmas. De los
   que tapa un cerro también se anuncia la lluvia que va hacia allá, pero no entra en la cuenta porque el radar no puede comprobarla, y la página lo dice.
 - **Los ratos secos cuentan todos.** De los días recuperados hay una imagen por hora si estuvo seco y todas si después llovió. Sin corregirlo, el examen se quedaba
@@ -604,10 +613,12 @@ solo la Mac. El propietario eligió Google el 28 de diciembre, después de ver c
 Alternativas: esperar a que D9 decida y no mostrar nada del radar; enlazar solo el pronóstico a 2 horas que publica el SENAMHI; o una red neuronal como las de radar.
 
 1. Mover la lluvia no la hace nacer ni apagarse, y las tormentas de la costa viven menos de una hora. Fixed: el porcentaje mira también la lluvia donde está y se corta donde deja de cumplirse, y lo de 3 a 6 horas lo sigue dando el satélite con los modelos del tiempo.
-2. Lo que «ocurrió» lo dice el mismo radar, y un eco falso se acierta a sí mismo. Trade-off T46: es la única medida cada 5 minutos. Lo que está siempre en el mismo sitio se quita antes de contar.
+2. Lo que «ocurrió» lo dice el mismo radar, y un eco falso se acierta a sí mismo. Trade-off T46: es la única medida cada 5 minutos. Lo que está siempre en el mismo sitio se quita antes de contar. En Lima pasó: ver la 6.
 3. Lima tiene pocos días de imágenes y no publica lluvia, sino la fuerza del eco. Fixed: sale con la cuenta y sin porcentaje hasta que junte 8 días de lluvia, y ni el texto ni el mapa dan milímetros: `test_piura_y_lima_salen_arriba_con_su_hora_y_caben`.
 4. El centro de Lima está a 55 km de un radar que se usa hasta 60: de la lluvia que entra por el oeste no hay aviso. Fixed: donde el aire viene de fuera del alcance dice «no se sabe», y no «no llueve». Lo mismo detrás de los cerros (Trade-off T47).
 5. El SENAMHI ya da un [pronóstico oficial a 2 horas](https://observatorio.senamhi.gob.pe/avisos/aviso-lluvia-muy-corto-plazo/radar), y dos números distintos confunden. Trade-off T46: el oficial se enlaza arriba, el nuestro dice que es experimental, y no se afirma que sea mejor porque ninguno publicó sus aciertos.
+
+6. El primer examen dijo que cerca de Lima había llovido en 57 de cada 100 medias horas; el satélite, en ninguna. Fixed: el eco chico no cuenta como lluvia (`test_el_examen_ya_no_llama_lluvia_a_los_ecos_sueltos`, `test_la_pagina_no_anuncia_ecos_sueltos_y_si_una_tormenta_entre_ellos`), y el examen de Lima solo vale si el satélite confirma que donde no hay nubes de lluvia el radar calla (`test_si_ni_asi_se_le_puede_creer_no_hay_examen`). Gap: falta pasarle las imágenes.
 
 ### D12. Un segundo respaldo, al lado de n8n
 

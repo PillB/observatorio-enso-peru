@@ -6,7 +6,7 @@ import { diaDe, dura, MINUTO } from './lectura.js';
 
 export const CIUDADES = [['PIU', 'Piura'], ['LIM', 'Lima']];
 /** Lo que un radar no ve aunque esté dentro de su alcance: el de Lima está en los cerros y su haz cruza la ciudad a unos 3 km de altura. */
-export const NO_VE = { LIM: 'Este radar está en los cerros, a 2880 m, y mira por encima de la ciudad: ve tormentas, no garúa ni lluvia de nubes bajas.' };
+export const NO_VE = { LIM: 'Este radar está en los cerros, a 2880 m, y mira por encima de la ciudad: ve tormentas, no garúa ni lluvia de nubes bajas. Los ecos muy chicos y sueltos no se muestran, porque casi nunca son lluvia.' };
 /** Lo normal son 10 a 25 minutos: el SENAMHI tarda unos 7 en publicarla (Lima, hasta 22) y se pide cada 10. */
 export const ATRASADA = 45;
 const RELOJ_CORRIDO = 5;

@@ -65,13 +65,17 @@ def _marca(clave: str, alguna: np.ndarray) -> np.ndarray:
     return bloques.reshape(r.filas, rj.LADO, r.columnas, rj.LADO).mean((1, 3))
 
 
+def rumbo_de(clave: str) -> np.ndarray:
+    """De 0 a 11: en qué doceavo de la vuelta queda cada celda, desde el norte y hacia el este."""
+    s, r = rj.SITIOS[clave], rj.REJILLAS[clave]
+    lat, lon = np.meshgrid(*r.punto(np.arange(r.filas), np.arange(r.columnas)), indexing="ij")
+    return (np.degrees(np.arctan2((lon - s.lon) * np.cos(np.radians(s.lat)), lat - s.lat)) % 360 // 30).astype(int)
+
+
 def detras_del_cerro(clave: str, marca: np.ndarray) -> list[dict]:
     """Si el relieve está bien usado, el radar marca mucho menos en lo que se da por tapado que en lo demás a la misma distancia. ``rumbos``: qué
     parte de las celdas marcó algo en cada 30 grados desde el norte, para saber con qué inclinación hay que rehacer la cuenta si no es así."""
-    s, r = rj.SITIOS[clave], rj.REJILLAS[clave]
-    lat, lon = np.meshgrid(*r.punto(np.arange(r.filas), np.arange(r.columnas)), indexing="ij")
-    rumbo = (np.degrees(np.arctan2((lon - s.lon) * np.cos(np.radians(s.lat)), lat - s.lat)) % 360 // 30).astype(int)
-    km, tapado, sale = rj.lejania(clave), rj.tapado(clave), []
+    km, tapado, rumbo, sale = rj.lejania(clave), rj.tapado(clave), rumbo_de(clave), []
     lejos = rj.SITIOS[clave].km[1]
     for a, b in ((0.1, 0.4), (0.4, 0.7), (0.7, 1.0)):
         zona = (km > a * lejos) & (km <= b * lejos)
@@ -83,7 +87,7 @@ def detras_del_cerro(clave: str, marca: np.ndarray) -> list[dict]:
 
 
 def arma(clave: str, dibujos: dict[datetime, bytes]) -> Serie:
-    """De los dibujos comprimidos a mm/h por celda, sin lo que está siempre en el mismo sitio."""
+    """De los dibujos comprimidos a mm/h por celda, sin lo que está siempre en el mismo sitio. Todavía con los ecos sueltos."""
     radar, puntos, horas = plan.RADARES[clave], rm.Puntos(), sorted(dibujos)
     for h in rm.horas_en_punto(horas):
         puntos.suma(zlib.decompress(dibujos[h]), radar.escala.desde)
@@ -96,7 +100,15 @@ def arma(clave: str, dibujos: dict[datetime, bytes]) -> Serie:
     return Serie(clave, horas, lluvia, seca, _marca(clave, puntos.alguna))
 
 
+def sin_sueltos(s: Serie, km2: Optional[float] = None) -> Serie:
+    """``km2``: el eco más chico que cuenta como lluvia. Sin decirlo, el de la página."""
+    r = rj.REJILLAS[s.clave]
+    celdas = r.celdas_de(r.minimo if km2 is None else km2)
+    return s._replace(lluvia=[pr.sin_sueltos(x, celdas) for x in s.lluvia])
+
+
 def lee(raiz: Path, clave: str, dias: list[date], procesos: int) -> tuple[Serie, int]:
+    """Como salen de las imágenes, con los ecos sueltos."""
     with ProcessPoolExecutor(procesos) as grupo:
         leidos = list(grupo.map(_un_dia, [(raiz, clave, str(d)) for d in dias]))
     dibujos = {h: c for d, _ in leidos for h, c in d.items()}
@@ -363,23 +375,29 @@ def cuenta_llegadas(t: np.ndarray, demora: int) -> dict:
 
 # --- Las órdenes ----------------------------------------------------------------------------------------------------
 
+def en_el_satelite(clave: str) -> tuple[np.ndarray, np.ndarray]:
+    """En qué celda del satélite cae cada una del radar."""
+    from enso.tormentas import malla
+
+    r = rj.REJILLAS[clave]
+    lat, lon = r.punto(np.arange(r.filas), np.arange(r.columnas))
+    return np.ix_(np.floor((malla.NORTE - lat) / malla.PASO).astype(int), np.floor((lon - malla.OESTE) / malla.PASO).astype(int))
+
+
 def _del_satelite(cosas: tuple[Path, str]) -> Serie:
     """Un día de lluvia del satélite puesto en las celdas de un radar, como si la hubiera visto él."""
-    from enso.tormentas import malla
     from tools import tormentas_ajuste as ta
 
     ruta, clave = cosas
-    r, horas = rj.REJILLAS[clave], ta.horas_del_dia(date.fromisoformat(ruta.stem))
+    horas = ta.horas_del_dia(date.fromisoformat(ruta.stem))
     with np.load(ruta, allow_pickle=False) as z:
         todo = z["imagenes"].astype(np.float32) / 10
     hay = (todo >= 0).any((1, 2))  # una imagen que no está no es una imagen seca
     todo, horas = todo[hay], [h for h, x in zip(horas, hay) if x]
-    lat, lon = r.punto(np.arange(r.filas), np.arange(r.columnas))
-    f, c = np.floor((malla.NORTE - lat) / malla.PASO).astype(int), np.floor((lon - malla.OESTE) / malla.PASO).astype(int)
-    s = rj.SITIOS[clave]
+    donde, s = en_el_satelite(clave), rj.SITIOS[clave]
     usa = (rj.lejania(clave) <= s.km[1]) & (rj.lejania(clave) >= s.km[0])
     vista = np.where(rj.tapado(clave), 0, 1)  # como la vería ese radar: detrás de un cerro no marca nada
-    lluvia = [np.where(usa & (x[np.ix_(f, c)] >= 0), x[np.ix_(f, c)] * vista, np.nan).astype(np.float32) for x in todo]
+    lluvia = [np.where(usa & (x[donde] >= 0), x[donde] * vista, np.nan).astype(np.float32) for x in todo]
     return Serie(clave, horas, lluvia, [bool(np.nanmax(x, initial=0) < 1) for x in lluvia])
 
 
@@ -404,6 +422,11 @@ def previo(cache: Path, salida: Path, claves: list[str], procesos: int) -> None:
 
 def _partida(ruta: Path, clave: str, nombre: str) -> dict[str, dict]:
     return {n: v["pesos"] for n, v in json.loads(ruta.read_text(encoding="utf-8")).get(clave, {}).get(nombre, {}).items() if "pesos" in v}
+
+
+def dias_hasta(ultimo: Optional[date], dias: int) -> list[date]:
+    ultimo = ultimo or datetime.now(timezone.utc).date()
+    return [ultimo - timedelta(days=d) for d in range(dias, -1, -1)]
 
 
 def juzga(s: Serie, previos: Path = PESOS) -> dict:
@@ -432,9 +455,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     if a.orden == "previo":
         previo(a.cache, a.salida, [a.radar], a.procesos)
         return 0
-    ultimo = a.hasta or datetime.now(timezone.utc).date()
-    serie, malas = lee(a.archivo, a.radar, [ultimo - timedelta(days=d) for d in range(a.dias, -1, -1)], a.procesos)
-    print(json.dumps({"ilegibles": malas, **juzga(serie, a.previo)}, ensure_ascii=False, indent=1))
+    serie, malas = lee(a.archivo, a.radar, dias_hasta(a.hasta, a.dias), a.procesos)
+    print(json.dumps({"ilegibles": malas, **juzga(sin_sueltos(serie), a.previo)}, ensure_ascii=False, indent=1))
     return 0
 
 

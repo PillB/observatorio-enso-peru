@@ -16,7 +16,7 @@ import cv2
 import numpy as np
 
 from ..tormentas import celulas, movimiento
-from .rejilla import REJILLAS, Rejilla, alcanza
+from .rejilla import REJILLAS, Rejilla, alcanza, en_celdas
 
 PASO = movimiento.PASO_MIN
 #: Minutos entre la imagen y que alguien vea el pronóstico: lo que ya pasó no es un acierto. El SENAMHI tarda unos 7 en publicarla (en Lima, de 6 a 22), se
@@ -37,6 +37,7 @@ BORDE = 12
 RASGOS = ("llega", "parte", "zona", "cambio")
 #: Si de los alrededores de donde viene el aire falta más que esto, no se sabe.
 FALTA = 0.5
+ECO = 0.1  # mm/h: lo más débil que une un eco con el de al lado
 #: Qué parte de los minutos que faltan se da de margen a cada lado. El seguimiento de tormentas del servicio de Estados Unidos se aparta en promedio 9 km a
 #: los 30 minutos y 16 km a los 60 (Johnson y otros, 1998, y Cornell, 2012): a 40 km/h, 13 y 24 minutos. El examen dice cuántas llegaron en ese rato.
 MARGEN = 0.4
@@ -53,6 +54,20 @@ def elige(cuadros: list[Cuadro]) -> list[Cuadro]:
     antes = [c for c in cuadros if JUNTAS <= ultima - c.hora <= SEGUIDAS]
     tomadas = {min(range(len(antes)), key=lambda i: abs((ultima - antes[i].hora) - timedelta(minutes=m))) for m in ATRAS if antes}
     return [*(antes[i] for i in sorted(tomadas)), cuadros[-1]]
+
+
+def sin_sueltos(lluvia: np.ndarray, celdas: int) -> np.ndarray:
+    """Seco donde el eco tiene menos de tantas celdas seguidas. Un centro chico dentro de una lluvia débil y ancha se queda: lo que se mide es el eco entero."""
+    _, numero, medidas, _ = cv2.connectedComponentsWithStats((np.nan_to_num(lluvia) >= ECO).astype(np.uint8), connectivity=8)
+    chico = medidas[:, cv2.CC_STAT_AREA] < celdas
+    chico[0] = False  # el fondo
+    return np.where(chico[numero], 0, lluvia).astype(np.float32)
+
+
+def de_la_imagen(clave: str, lluvia: np.ndarray, fijos: Optional[np.ndarray] = None) -> np.ndarray:
+    """De mm/h por punto del mapa a mm/h por celda, sin cerros ni ecos sueltos: un avión, un barco o un cerro lejano marcan como una lluvia muy chica."""
+    r = REJILLAS[clave]
+    return sin_sueltos(en_celdas(clave, lluvia, fijos), r.celdas_de(r.minimo))
 
 
 def rellena(lluvia: np.ndarray, km: float) -> np.ndarray:
