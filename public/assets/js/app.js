@@ -1465,7 +1465,7 @@ function finish(name, hold, how, dejada) {
 /** Otro estado de la pestaña que ya se ve. Si la vista sabe cambiar sin pintarse de nuevo (``cambia``), solo cambia
  * eso; si no, se pinta otra vez y la persona sigue donde estaba. */
 function changeState(place, how) {
-  if (!VIEWS[shown].cambia?.()) return render(how, place);
+  if (!VIEWS[shown]?.cambia?.()) return render(how, place); // sin la publicación todavía no hay vista pintada
   LUGAR.sostiene($('#main'), place, { firme: how === 'vuelve' }).termina({ misma: false });
   document.dispatchEvent(new CustomEvent('view:ready', { detail: shown }));
   return null;
