@@ -5,14 +5,9 @@ import { enumera } from './modelo1.js';
 import { ejemplo } from './piezas.js';
 import { DE_SIEMPRE, renglones, SE_PLIEGAN, SECCION } from './preferencias.js';
 
-/** Cuántas filas de «Afuera» se leen completas sin desplazarse; las menos graves van en una línea, con su nivel y su nombre. */
-export const FILAS_AFUERA = 9;
-/** Las que van enteras aunque el día no entre en la pantalla. */
-export const AL_MENOS = 3;
-
 /** Las secciones como van en papel y en la sala, que no siguen la vista de nadie: ahí un título que pliega no haría nada a la vista
  * y le cambiaría la suya a quien mire después. ``pliega``: si se puede plegar. */
-export const DISPOSICION = { completas: FILAS_AFUERA, amanecio: renglones(DE_SIEMPRE, 'amanecio'), viene: renglones(DE_SIEMPRE, 'viene'), plegadas: [], holgada: false, pliega: false };
+export const DISPOSICION = { amanecio: renglones(DE_SIEMPRE, 'amanecio'), viene: renglones(DE_SIEMPRE, 'viene'), plegadas: [], pliega: false };
 
 /** El título es el botón que pliega: su nombre no cambia y el lector de pantalla dice si está abierto. */
 const titulo = (id, abierta, pliega = true) => html`<h2 id="t-${id}">${pliega && SE_PLIEGAN.includes(id) ? html`<button type="button" class="tb-pliega" data-pliega="${id}" aria-expanded="${String(abierta)}" title="${abierta ? 'Plegar a un lado' : 'Abrir'}">${SECCION[id]}</button>` : SECCION[id]}</h2>`;
@@ -42,9 +37,14 @@ const hoy = (x) => [
 const nombra = (x, extra) => `${x.titulo}${extra ? ` (${extra})` : ''}`;
 const seguidos = (l) => enumera(l, l.length);
 
+/** Con tres o más, la lista ocupaba dos renglones para nombrar lo que ya se ve arriba. */
+const loQueSigue = (siguen) => {
+  if (!siguen.length) return '';
+  return siguen.length < 3 ? `Sigue a la vista: ${seguidos(siguen.map((x) => nombra(x, x.porque)))}. ` : `Siguen a la vista ${siguen.length} que quitó: están en alerta o no se quitan. `;
+};
 /** Lo que la persona quitó de una lista, con su nivel de hoy, y lo que se ve igual, con su motivo. */
 export function quitado(que, lista) {
   const { fuera, siguen } = que || { fuera: [], siguen: [] };
   if (!fuera.length && !siguen.length) return '';
-  return html`<li class="tb-otros">${fuera.length ? html`Fuera de su vista: ${seguidos(fuera.map((x) => nombra(x, hoy(x))))}. ` : ''}${siguen.length ? html`Sigue a la vista: ${seguidos(siguen.map((x) => nombra(x, x.porque)))}. ` : ''}<button type="button" class="tb-link" data-muestra="${lista}">Mostrar todo<span class="visually-hidden"> lo que quité de ${lista === 'temas' ? 'Afuera' : 'Adentro'}</span></button></li>`;
+  return html`<li class="tb-otros">${fuera.length ? html`Fuera de su vista: ${seguidos(fuera.map((x) => nombra(x, hoy(x))))}. ` : ''}${loQueSigue(siguen)}<button type="button" class="tb-link" data-muestra="${lista}">Mostrar todo<span class="visually-hidden"> lo que quité de ${lista === 'tarjetas' ? 'Frente externo' : 'Frente interno'}</span></button></li>`;
 }

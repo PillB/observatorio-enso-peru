@@ -58,6 +58,15 @@ test('un departamento cuyo último aviso terminó dice que venció, o que la fue
   assert.equal(segWhen(seg('20', -1, 1, { ended: ended.ended }), now), '—');
 });
 
+test('un departamento donde venía un nivel más alto no se da por vencido', () => {
+  const s = seg('20', 1, 1, { until: '2026-12-26T05:00:00Z', rankLater: 3, labelLater: 'Rojo', laterSince: '2026-12-26T05:00:00Z', coming: 'llega a rojo desde sáb 26 dic, 00:00' });
+  assert.match(segWhen(s, T('25T04:00:00')), /^Ahora, hasta /);
+  assert.equal(segWhen(s, T('27T00:00:00')), 'Llega a rojo desde sáb 26 dic, 00:00');
+  assert.ok(!segExpired(s, T('27T00:00:00')));
+  // Un boletín guardado de antes no trae la frase: no se dice que venció, porque lo que sigue es más alto.
+  assert.match(segWhen({ ...s, coming: undefined }, T('27T00:00:00')), /^Ahora, hasta /);
+});
+
 test('lo que sigue cuando termina el nivel de hoy se dice, y la tabla vacía por un filtro no dice que no hay avisos', () => {
   const now = T('25T04:00:00'), until = '2026-12-25T04:59:59Z';
   assert.match(segWhen(seg('20', 3, 1, { until, rankThen: 2, labelThen: 'Naranja' }), now), /^Ahora, hasta .*23:59; después, naranja$/);

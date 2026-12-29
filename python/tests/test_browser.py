@@ -7,13 +7,14 @@ roles y textos visibles, no funciones internas de la aplicación.
 
 from __future__ import annotations
 
+import copy
 import functools
 import http.server
 import json
 import os
 import re
 import threading
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -737,6 +738,32 @@ def test_memoria_says_which_seasons_have_no_records(site, page):
     expect(page.locator("div.hz-legend")).to_contain_text("Sin registros en DesInventar, temporadas 1970 a 2014", timeout=20000)
     go(page, base, "memoria?nivel=departamento&desde=1996")
     expect(prof).to_contain_text("razón de El Niño: no aplica con un filtro de evento o de temporadas, o faltan datos", timeout=20000)
+
+
+def test_memoria_with_a_filter_says_what_the_filter_leaves_out(site, page):
+    """Con «desde 2000» el mapa decía «sin registros … 1970 a 2014» en 405 distritos que sí los tienen antes; con la razón de El
+    Niño y un filtro de temporadas quedaba gris, y el ranking vacío, sin decir por qué; y con el enlace a FEN 1972-73 el
+    selector decía «Todos los registros»."""
+    base, _ = site
+    go(page, base, "memoria?nivel=distrito&metrica=anios&desde=2000")
+    legend = page.locator("div.hz-legend")
+    expect(legend).to_contain_text("Con este filtro, sin registros en DesInventar", timeout=20000)
+    expect(legend).not_to_contain_text("temporadas 1970 a 2014")
+    go(page, base, "memoria?vista=cuencas&desde=2000")
+    expect(legend).to_contain_text("Con este filtro, sin registros en DesInventar", timeout=20000)
+    go(page, base, "memoria?nivel=departamento&metrica=razon&desde=1996")
+    expect(page.locator(".hz-mapbox")).to_contain_text("Con un filtro de evento o de temporadas la razón de El Niño no aplica.", timeout=20000)
+    ranking = page.locator("section", has=page.locator("#hz-rank-h"))
+    expect(ranking).to_contain_text("Ningún lugar tiene un valor que ordenar con los filtros elegidos.")
+    expect(ranking.locator("table")).to_be_hidden()
+    go(page, base, "memoria?nivel=departamento&evento=FEN%201972-73")
+    chosen = page.locator('#hz-filters select[name="evento"]')
+    expect(chosen).to_have_value("FEN 1972-73", timeout=20000)
+    chosen.select_option("")
+    expect(page.locator(".hz-head .muted")).not_to_contain_text("796 de", timeout=20000)
+    go(page, base, "memoria?nivel=departamento&metrica=razon")
+    expect(ranking.locator("table")).to_be_visible(timeout=20000)
+    expect(ranking).not_to_contain_text("Ningún lugar tiene un valor")
 
 
 @pytest.mark.parametrize("link, words", [("peligro=Deslizamiento", "Deslizamiento"), ("evento=FEN%201997-98", "FEN 1997-98"), ("evento=FEN%201972-73", "FEN 1972-73")])
@@ -2691,6 +2718,46 @@ def test_the_bulletin_left_open_past_midnight_changes_by_itself(site, browser):
         ctx.close()
 
 
+def _with_correction(bol):
+    """El boletín con la corrección de un aviso rojo, en los dos primeros departamentos que tienen avisos."""
+    from enso import correcciones as C
+
+    sent = "2026-12-24T21:14:00+00:00"
+    place = {"decia": "rojo", "dice": "amarillo", "edicion": 86, "fecha": sent, "enviado": sent, "importante": True}
+    row = {"id": "2026-12-25-aviso-x", "clave": "x", "aviso": "aviso de lluvias <b>fuertes</b>", "institucion": "SENAMHI", "motivo": "lectura", "parcial": True,
+           "lugares": {s["code"]: place for s in [s for s in bol["segments"] if s["rank"] >= 0][:2]}, "hasta": sent,
+           "enlace": "https://www.senamhi.gob.pe/?p=aviso-meteorologico", "revisado": "2026-12-25T03:00+00:00"}
+    assert C.problems(row) == []
+    doc = {**copy.deepcopy(bol), "corrections": []}
+    return {**doc, **C.Fixes([row], bol["events"], bol["segments"], datetime(2026, 12, 25, 4, tzinfo=timezone.utc), doc).doc()}
+
+
+@pytest.mark.parametrize("variant", ["mapa", "mosaico", "ficha"])
+def test_boletin_shows_the_correction_of_an_alert_already_mailed(site, browser, bol, variant):
+    """Quien vio el aviso equivocado en el sitio, o lo recibió por correo, lee la corrección en la pestaña. En papel, el título."""
+    doc = {**_with_correction(bol), "changes": [{"rule": "aviso-nuevo", "tier": "inmediata", "deps": [], "text": f"Cambio {i}."} for i in range(5)]}
+    mail = doc["corrections"][0]
+    ctx, pg = _bol_page(browser, site, doc, variant=variant)
+    box = pg.locator("#bol-sheet [role=note]", has_text=mail["subject"])
+    expect(box).to_have_count(1)
+    # Cada parte en su párrafo, con título, y lo que rige ahora antes que el error. Escapado: «<b>» se lee, no se interpreta.
+    expect(box.locator("h3")).to_have_text(mail["subject"])
+    assert box.locator("li").all_inner_texts() == [x["text"] for x in [*mail["inForce"], *mail["rows"]]] and len(mail["rows"]) == 2
+    assert box.locator(".no-print p").all_inner_texts() == ["Avisos oficiales que rigen o se esperan ahí:", "Qué dijimos y qué decía el aviso:", *mail["paragraphs"], mail["linkText"]]
+    expect(box.locator("a")).to_have_attribute("href", mail["url"])
+    # «Y 2 más, en la pestaña Boletín del sitio» es para el papel, que muestra tres cambios: aquí están los cinco.
+    assert pg.locator("#bol-sheet .print-only").count() == 2 and not any(p.is_visible() for p in pg.locator("#bol-sheet .print-only").all())
+    pg.emulate_media(media="print")
+    expect(box.locator("h3")).to_be_visible()
+    expect(box.locator("li").first).to_be_hidden()
+    expect(box.locator(".print-only")).to_be_visible()
+    assert not pg.errors, pg.errors
+    ctx.close()
+    ctx, pg = _bol_page(browser, site, {**doc, "corrections": []}, variant=variant)
+    expect(pg.locator("#bol-sheet")).not_to_contain_text("Corrección")
+    ctx.close()
+
+
 @pytest.mark.parametrize("variant", ["mapa", "mosaico"])
 def test_boletin_map_selects_a_department_and_switches_form(site, browser, bol, variant):
     ctx, pg = _bol_page(browser, site, bol, variant=variant)
@@ -2752,6 +2819,11 @@ def test_boletin_fits_phones_in_both_themes(site, browser, bol, w, scheme):
 @pytest.mark.parametrize("site_version", ["A", "B"])
 @pytest.mark.parametrize("variant", ["mapa", "mosaico", "ficha"])
 def test_boletin_each_form_prints_on_one_a4_page(site, browser, bol, variant, site_version):
+    # Con una corrección y más cambios de los que se imprimen, cada uno con la frase más larga que puede salir.
+    long = ("Nuevo aviso rojo del SENAMHI, difundido por el INDECI: lluvias intensas y activación de quebradas en Cajamarca, La Libertad, Lambayeque y otros, "
+            "hasta jue 24 dic, 23:59; en Huancavelica, Madre de Dios, San Martín y otros, desde vie 25 dic, 00:00; en Áncash, Lima, Ica y otros, desde sáb 26 "
+            "dic, 00:00; y en otros 9 (suben a rojo: Cajamarca, Huancavelica, La Libertad, Lambayeque, Madre de Dios, San Martín y otros).")
+    bol = {**_with_correction(bol), "changes": [{"rule": "aviso-nuevo", "tier": "inmediata", "deps": [], "text": long}] * 4}
     ctx, pg = _bol_page(browser, site, bol, variant=variant, wide=True, site_version=site_version)
     try:
         expect(pg.locator("html")).to_have_attribute("data-sitio", site_version)
