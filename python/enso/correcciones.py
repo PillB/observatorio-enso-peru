@@ -406,13 +406,14 @@ class Fixes:
 
     def _real_drop(self, c: dict, at: datetime, before: datetime) -> Optional[dict]:
         """Una baja, desde el nivel que el departamento tenía de verdad: «baja de rojo a amarillo» es falso si el rojo fue un error. None
-        si, sin el error, no bajó. Un aviso que ese día nadie pudo volver a leer cuenta con su nivel: el error lo tapaba."""
+        si, sin el error, no bajó. Un aviso que ese día nadie pudo volver a leer cuenta con su nivel: el error lo tapaba. También
+        el pronóstico de 24 horas que daba ese nivel y ya terminó (``whyRank``): no está entre los avisos de antes."""
         caps = {r["clave"]: (RANKS[p.said], RANKS.get(p.says, -1)) for r in self.rows if not self._lost_later(c, r)
                 for d, p in self._in_sight(r, at, before).items() if d == c.get("dep")}
         if c["rule"] != DROP or not caps:
             return c
         c = _unread_right(c, caps)
-        level = min(c["from"], max(_level_before(c, caps), _still_unread(c)))
+        level = min(c["from"], max(_level_before(c, caps), _still_unread(c), c.get("whyRank", -1)))
         return B.drop_from(c, level) if level > c["rank"] else None
 
     def _lost_later(self, c: dict, row: dict) -> bool:
@@ -454,7 +455,8 @@ class Fixes:
         equivocado tampoco se enteraba del naranja, que es cierto."""
         moved = (lambda s: s["rank"] < c["from"]) if c["rule"] == DROP else (lambda s: s["rank"] > c["from"])
         s = next((s for s in self.segs if c["rule"] in LEVEL and s["code"] == c.get("dep") and moved(s)), None)
-        return {**B.dep_change(s, c["from"], list(self.evs.values()), B.unread_in(c)), **{k: c[k] for k in ("was", "toldRanks", "unreadKeys") if k in c}} if s else None
+        kept = {k: c[k] for k in ("was", "toldRanks", "unreadKeys") if k in c}
+        return B.with_why({**B.dep_change(s, c["from"], list(self.evs.values()), B.unread_in(c)), **kept}, c) if s else None
 
 
 def _each(c: Any, fix: Callable[[Any], Any]) -> Any:

@@ -1204,6 +1204,9 @@ test('la línea de un aviso que terminó dice el nivel de ahora de los lugares q
   for (const rule of ['cancelado', 'reemplazado']) {
     assert.deepEqual(late(1, [END(rule, 3, 1)]), ['Terminó el aviso k (Piura baja a amarillo).'], rule);
     assert.deepEqual(lateSeg({ rank: 1, ...RED, coming }, [END(rule, 3, 1)]), [`Terminó el aviso k (Piura baja a amarillo y ${coming}).`]);
+    // Lo que le queda todavía no empieza: «baja a naranja» se leía como que hoy está en naranja.
+    const next = { code: '20', name: 'Piura', rank: 2, now: false, coming: 'llega a naranja desde mié 30 dic, 00:00' };
+    assert.deepEqual(L.pendingChanges(doc(10, [ed(5, [END(rule, 3, 2)])], { segments: [next], unconfirmed: [] }), 4).changes.map((c) => c.text), ['Terminó el aviso k (Piura: sin avisos hoy; llega a naranja desde mié 30 dic, 00:00).']);
     // El rojo que venía se canceló o se corrigió, el lugar volvió a subir por otro aviso, o bajó más por otra causa.
     assert.deepEqual(late(1, [END(rule, 3, 1, { text: `Terminó el aviso k (Piura baja a amarillo y ${coming}).` })]), ['Terminó el aviso k (Piura baja a amarillo).']);
     assert.deepEqual(late(3, [END(rule, 3, 1)], [D('sube', 1, 3)]), ['Terminó el aviso k.']);

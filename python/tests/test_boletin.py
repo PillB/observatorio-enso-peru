@@ -172,6 +172,67 @@ def test_a_department_that_goes_down_today_and_up_tomorrow_is_not_only_going_dow
     assert line["text"].endswith("(Cajamarca baja a amarillo y llega a rojo desde mié 11 nov, 00:00; Tumbes baja a sin avisos).")
 
 
+def _numerado(num: int, rank: int, desde: int, hasta: int = 2) -> dict:
+    return {"id": f"a{num}", "institution": "SENAMHI", "kind": "pronostico", "title": f"Aviso meteorológico N° {num} del SENAMHI: lluvia",
+            "hazards": ["lluvias"], "date": "2026-12-28T05:00:00Z", "severity": {"rank": rank, "label": "x"}, "aviso": {"num": num, "year": 2026},
+            "valid": {"from": f"2026-12-{desde}T05:00:00Z", "until": f"2027-01-0{hasta}T04:59:59Z"},
+            "geo": {"places": [{"code": "20" if rank == 3 else "16", "level": "departamento"}]}}
+
+
+@pytest.mark.parametrize("luego, dice", [
+    ([(543, 2, 29), (544, 3, 30)], []),  # así fue: los mismos dos avisos, con el número cambiado
+    ([(545, 3, 30), (544, 2, 29)], ["aviso-nuevo"]),  # el 543 ya no está, y trae sus fechas: es otro
+    ([(543, 3, 29), (544, 2, 30)], []),  # cambian los días y no el nivel: tampoco sube ninguno
+    ([(543, 3, 30), (544, 3, 29)], ["aviso-sube"]),  # sube de verdad
+    ([(543, 2, 30), (544, 3, 29)], ["aviso-sube"]),  # uno baja y el otro sube, cada uno en sus días
+    ([(543, 2, 29, 3), (544, 3, 30, 3)], ["aviso-sube"]),  # con otro fin ya no es seguro que sea el mismo
+    ([(543, 3, 30), (544, 3, 30)], ["aviso-sube"]),  # trae lo del otro, pero el otro sigue igual
+    ([(544, 3, 30), (545, 2, 29)], ["aviso-sube", "aviso-nuevo"])])  # un número que no estaba siempre se anuncia
+def test_dos_avisos_que_el_senamhi_cambia_de_numero_no_suben(luego, dice):
+    at = datetime(2026, 12, 28, 21, tzinfo=timezone.utc)
+    feed = lambda *avisos: {"groups": [{"id": "alertas", "items": [_numerado(*a) for a in avisos]}]}  # noqa: E731
+    antes = json.loads(json.dumps(B.build(feed((543, 3, 30), (544, 2, 29)), {}, None, at)))
+    doc = B.build(feed(*luego), {}, None, at + timedelta(minutes=40), antes)
+    assert [c["rule"] for c in doc["changes"] if c.get("key")] == dice if dice else doc["edition"] == antes["edition"]
+
+
+def test_un_aviso_igual_a_otro_reemplazado_no_vuelve_a_regir_en_cada_edicion():
+    at = datetime(2026, 12, 28, 21, tzinfo=timezone.utc)
+    viejo, nuevo = _numerado(540, 3, 29), _numerado(541, 3, 29)
+    viejo = {**viejo, "aviso": {**viejo["aviso"], "replaced": True}}
+    docs = [B.build({"groups": [{"id": "alertas", "items": [_numerado(540, 3, 29)]}]}, {}, None, at)]
+    for horas in (1, 2, 3):
+        docs.append(B.build({"groups": [{"id": "alertas", "items": copy.deepcopy([viejo, nuevo])}]}, {}, None, at + timedelta(hours=horas), docs[-1]))
+    assert [d["edition"] for d in docs] == [1, 2, 2, 2]
+
+
+def test_dos_avisos_de_los_mismos_dias_que_cruzan_su_nivel_si_cambian():
+    """Con fechas iguales no hay cómo saber si cambió el número: el rojo de verdad se callaba."""
+    at = datetime(2026, 12, 28, 21, tzinfo=timezone.utc)
+    feed = lambda *avisos: {"groups": [{"id": "alertas", "items": [_numerado(*a) for a in avisos]}]}  # noqa: E731
+    doc = B.build(feed((543, 2, 29), (544, 3, 29)), {}, None, at, B.build(feed((543, 3, 29), (544, 2, 29)), {}, None, at))
+    assert [c["rule"] for c in doc["changes"] if c.get("key")] == ["aviso-sube"]
+
+
+def test_un_rio_que_sube_mientras_otro_baja_se_dice():
+    """Los avisos de ríos no traen fechas: sin mirarlo, el que sube se tomaba por el otro con el número cambiado."""
+    at = datetime(2026, 12, 28, 21, tzinfo=timezone.utc)
+    rio = lambda num, rank: {**_numerado(num, rank, 28), "kind": "en-curso", "valid": None, "hazards": ["inundacion"]}  # noqa: E731
+    feed = lambda *rios: {"groups": [{"id": "alertas", "items": list(rios)}]}  # noqa: E731
+    doc = B.build(feed(rio(1, 2), rio(2, 3)), {}, None, at, B.build(feed(rio(1, 3), rio(2, 2)), {}, None, at))
+    assert "aviso-sube" in [c["rule"] for c in doc["changes"]]
+
+
+def test_un_estado_sin_fechas_no_cambia_ningun_numero():
+    """El publicado antes de esto no trae las fechas de cada aviso."""
+    at = datetime(2026, 12, 28, 21, tzinfo=timezone.utc)
+    antes = B.build({"groups": [{"id": "alertas", "items": [_numerado(543, 3, 30), _numerado(544, 2, 29)]}]}, {}, None, at)
+    for e in antes["state"]["events"].values():
+        del e["from"], e["until"]
+    doc = B.build({"groups": [{"id": "alertas", "items": [_numerado(543, 2, 29), _numerado(544, 3, 30)]}]}, {}, None, at, antes)
+    assert [c["rule"] for c in doc["changes"]] == ["aviso-sube"]
+
+
 def test_cancelled_aviso_that_was_sent_is_announced():
     now = NOW
     it = {"id": "x", "institution": "SENAMHI", "kind": "pronostico", "title": "SENAMHI: lluvias, nivel 4",

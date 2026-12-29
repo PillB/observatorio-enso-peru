@@ -34,6 +34,7 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -2810,7 +2811,7 @@ def zone_levels(feed: dict, fetcher, log: EventLog, find_new=None, now: Optional
     _guarded("los boletines de corto plazo del COEN", idesep.short_term, items, log)
     # Uno por uno: un dibujo roto deja sin zonas a ese aviso, que vale en los departamentos que nombra, y no a los demás.
     for it in items:
-        _guarded(f"«{str(it.get('title'))[:80]}»", idesep.drawn_zones, [it], log)
+        _guarded(f"«{str(it.get('title'))[:80]}»", partial(idesep.drawn_zones, now=now), [it], log)
 
 
 def _guarded(what: str, give_zones, items: list[dict], log: EventLog) -> None:

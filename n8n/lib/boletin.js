@@ -301,6 +301,7 @@ function endLine(c, falls, segments) {
   if (!c.base) return c;
   const tail = falls.map((d) => {
     const s = segments[d.dep];
+    if (s.now === false && s.told === undefined && d.rank > 0) return aheadSentence(s, s.name, comingText(s, d.rank));
     return `${s.name} baja a ${LEVEL_WORD[d.rank]}${s.rankLater ? ` y ${comingText(s, d.rank)}` : ''}`;
   }).join('; ');
   return { ...c, text: (tail ? `${c.base.replace(/\.$/, '')} (${tail}).` : c.base) + falls.map(doubtMark).join('') };
