@@ -81,7 +81,7 @@ prepara_proyecto() {
     storage.googleapis.com iam.googleapis.com logging.googleapis.com billingbudgets.googleapis.com cloudbilling.googleapis.com
   CUBETA="$PROYECTO-memoria"
   CALCULA="calcula@$PROYECTO.iam.gserviceaccount.com"
-  RELOJ="reloj@$PROYECTO.iam.gserviceaccount.com"
+  RELOJ="reloj-tormentas@$PROYECTO.iam.gserviceaccount.com"
   IMAGENES="$REGION-docker.pkg.dev/$PROYECTO/$NOMBRE"
 }
 
@@ -130,7 +130,7 @@ cuenta() { hay gcloud iam service-accounts describe "$1@$PROYECTO.iam.gserviceac
 pone_cuentas() {
   dice "Permisos: una cuenta que calcula y otra que solo puede encenderla"
   insiste cuenta calcula "Calcula las tormentas"
-  insiste cuenta reloj "Enciende el calculo"
+  insiste cuenta reloj-tormentas "Enciende el calculo"  # Google pide de 6 a 30 letras
 }
 
 # Sin la papelera de siete días que Google pone sola: la memoria se reemplaza 96 veces al día, y las borradas se cobrarían.

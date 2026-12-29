@@ -25,7 +25,7 @@ CLAVE = "0123456789abcdef" * 4
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="se corre en Cloud Shell, que es Linux")
 
 #: Contesta como ``gcloud``, ``docker`` y ``curl``: lo que no se creó no existe, y crear dos veces lo mismo falla. Los avisos de gasto son de la cuenta
-#: que paga y no del proyecto: siguen ahí después de borrarlo.
+#: que paga y no del proyecto: siguen ahí después de borrarlo. Los nombres cumplen las reglas de Google: sin eso pasó una cuenta de cinco letras.
 FALSO = r'''#!/usr/bin/env python3
 import json, os, re, sys
 from pathlib import Path
@@ -43,6 +43,10 @@ def crea(que):
     hechos[que] = entrada or 1
 def esta(que): return que in hechos or falla(f"{que} no existe")
 def lista(que): print(hechos.get(que, ""), end="")
+regla = {"projects create": "[a-z][-a-z0-9]{4,28}[a-z0-9]", "iam service-accounts create": "[a-z][-a-z0-9]{4,28}[a-z0-9]", "secrets create": r"[-\w]{1,255}",
+         "storage buckets create": "gs://[a-z0-9][-a-z0-9]{1,61}[a-z0-9]", "artifacts repositories create": "[a-z][-a-z0-9]{0,61}[a-z0-9]"}
+que, _, nombre = orden.rpartition(" ")
+if que in regla and not re.fullmatch(regla[que], nombre): falla(f"INVALID_ARGUMENT: el nombre {nombre} no vale")
 tropieza = os.environ.get("TROPIEZA", "")
 if tropieza and re.search(tropieza, orden) and not (lugar / "tropezo").exists():
     (lugar / "tropezo").write_text("")
@@ -82,9 +86,9 @@ class Nube:
             (lugar / "bin" / nombre).write_text(FALSO)
             (lugar / "bin" / nombre).chmod(0o755)
 
-    def corre(self, *opciones: str, clave: str = CLAVE, **entorno: str) -> subprocess.CompletedProcess:
+    def corre(self, *opciones: str, clave: str = CLAVE, guion: Path = GUION, **entorno: str) -> subprocess.CompletedProcess:
         antes = {k: v for k, v in os.environ.items() if not k.startswith(("CLOUDSDK_", "ENSO_"))}
-        r = subprocess.run(["bash", str(GUION), *opciones], input=clave + "\n", capture_output=True, text=True, timeout=120,
+        r = subprocess.run(["bash", str(guion), *opciones], input=clave + "\n", capture_output=True, text=True, timeout=120,
                            env={**antes, "PATH": f"{self.lugar / 'bin'}:{os.environ['PATH']}", "LUGAR": str(self.lugar), "HOME": str(self.lugar),
                                 "ENSO_PAUSA": "0", **entorno})
         self.dijo = r.stdout + r.stderr
@@ -192,7 +196,7 @@ def test_cada_permiso_es_sobre_una_sola_cosa_y_para_quien_lo_necesita(nube):
     assert dados == {
         f"storage buckets add-iam-policy-binding gs://{proyecto}-memoria": de("calcula", "storage.objectUser"),
         "secrets add-iam-policy-binding clave-del-tablero": de("calcula", "secretmanager.secretAccessor"),
-        "run jobs add-iam-policy-binding tormentas": de("reloj", "run.invoker")}
+        "run jobs add-iam-policy-binding tormentas": de("reloj-tormentas", "run.invoker")}
 
 
 def test_el_calculo_recibe_su_memoria_y_su_clave(nube):
@@ -210,7 +214,7 @@ def test_el_reloj_enciende_ese_calculo_y_no_puede_nada_mas(nube):
     nube.corre()
     proyecto, reloj = nube.hechos()["proyecto"], _la(nube.ordenes(), "gcloud scheduler jobs create")
     assert reloj["--uri"] == f"https://run.googleapis.com/v2/projects/{proyecto}/locations/us-east1/jobs/tormentas:run"
-    assert reloj["--oauth-service-account-email"].startswith("reloj@") and reloj["--http-method"] == "POST"
+    assert reloj["--oauth-service-account-email"].startswith("reloj-tormentas@") and reloj["--http-method"] == "POST"
 
 
 def test_se_activa_cada_servicio_que_se_usa(nube):
@@ -318,6 +322,15 @@ def test_con_otra_cuenta_o_sin_autorizar_se_dice_que_revisar_y_no_se_crea_nada(n
     assert nube.dijo.index("permiso denegado") < nube.dijo.index("No se pudo: ")  # lo que contestó Google también se ve
     assert "antes de «@cloudshell»" in nube.dijo and "gcloud auth login" in nube.dijo and "todavía no tiene la facturación" not in nube.dijo
     assert _que_hace(nube.ordenes(), "create", "delete") == []
+
+
+@pytest.mark.parametrize("viejo, nuevo", [("reloj-tormentas", "reloj"), ("enso-tormentas-", "Enso_"), ("-memoria", "-MEMORIA")])
+def test_el_google_de_mentira_no_acepta_un_nombre_que_el_de_verdad_rechaza(nube, tmp_path, viejo, nuevo):
+    """La cuenta se llamaba «reloj»: cinco letras, y Google pide seis. Aquí pasaba, y se detuvo en la instalación de verdad."""
+    guion = tmp_path / "copia" / "nube" / "tormentas" / "instala.sh"
+    guion.parent.mkdir(parents=True)
+    guion.write_text(GUION.read_text().replace(viejo, nuevo))
+    assert nube.corre(guion=guion).returncode != 0 and "INVALID_ARGUMENT: el nombre" in nube.dijo
 
 
 def test_un_proyecto_recien_creado_que_la_lista_no_muestra_no_se_crea_otra_vez(nube):
