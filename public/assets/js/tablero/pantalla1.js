@@ -13,6 +13,7 @@ import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
 import { vistaCortes } from './cortes-vista.js';
 import { leyenda } from './leyenda.js';
 import { leyendaMapa } from './mapa.js';
+import { medidaDe } from './medidas.js';
 import { mirar } from './mirar.js';
 import { sinMedida } from './modelo1.js';
 import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
@@ -186,12 +187,17 @@ function calmados(id, lista, visibles, ahora) {
   return pliegue(dice, lista, ahora);
 }
 
+/** Lo que solo es una parte de lo que pasa, por familia: dónde está escrito qué le falta. */
+const PARCIAL = { 'inundado-ha': ['Tierra inundada', 'inundado-ha'], 'ayuda-alimentos': ['Ayuda en alimentos', 'ayuda-alimentos'], 'ayuda-alimento': ['Ayuda en alimentos', 'ayuda-alimentos'] };
+/** Una nota por cada señal parcial de la lista, aunque sus filas estén plegadas. */
+const parciales = (lista) => [...new Map(lista.filter((i) => PARCIAL[i.familia]).map((i) => PARCIAL[i.familia]))].map(([titulo, id]) => html`<p class="tb-nota"><strong>${titulo}.</strong> ${medidaDe(id).nota}</p>`);
+
 /** La tabla de un tema. ``debajo``: va después de una vista propia, y entonces solo agrega lo que esa vista no dice. */
 function comun(fila, ahora, debajo = false) {
   const todos = [...fila.lista, ...(fila.antiguos || [])], calma = todos.filter(enCalma), visibles = todos.filter((i) => !enCalma(i));
   const suyos = (l = []) => l.filter((i) => !enCalma(i));
   if (!todos.length && !debajo) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
-  return html`${debajo && visibles.length ? html`<h3>Además</h3>` : ''}${visibles.length ? lugares({ ...fila, lista: suyos(fila.lista), antiguos: suyos(fila.antiguos) }, ahora) : ''}
+  return html`${debajo && visibles.length ? html`<h3>Además</h3>` : ''}${parciales(todos)}${visibles.length ? lugares({ ...fila, lista: suyos(fila.lista), antiguos: suyos(fila.antiguos) }, ahora) : ''}
     ${visibles.length || debajo ? '' : html`<p>Ningún lugar con alertas ni casos.</p>`}${calmados(fila.id, calma, visibles, ahora)}${mirar(fila.id)}`;
 }
 

@@ -51,6 +51,14 @@ test('las dos se pueden elegir como indicador, con su salvedad', () => {
   assert.match(medidaDe('ayuda-alimentos').nota, /no dónde falta comida/);
 });
 
+test('el detalle dice que las dos son señales parciales, una vez cada una, y lo demás no', () => {
+  const ayuda = [ind('ayuda-alimentos', 'PE', 'alimentos', { valor: 14, unidad: 'lugares' }), ind('ayuda-alimento', 200114, 'alimentos', { nombre: 'INDECI entregó víveres' })];
+  const dice = (id, ...l) => seVe(detalleDimension(fila(id, ...l), AHORA)), veces = (t) => t.split('señal parcial').length - 1;
+  assert.match(dice('rios', RIO, ...HA), /Tierra inundada\. Es una señal parcial.*No ve toda el agua/);
+  assert.match(dice('alimentos', ...ayuda), /Ayuda en alimentos\. Es una señal parcial.*un lugar que no figura puede necesitarla igual/);
+  assert.deepEqual([veces(dice('rios', RIO, ...HA)), veces(dice('alimentos', ...ayuda)), veces(dice('rios', RIO))], [1, 1, 0]);
+});
+
 test('cada lugar de la ayuda sale con su distrito y su enlace, y no enciende un color', () => {
   const nota = ind('ayuda-alimento', 200114, 'alimentos', { nombre: 'INDECI entregó donaciones alimentarias en Tambogrande', enlace: 'https://www.gob.pe/institucion/indeci/noticias/1492603-x' });
   const f = fila('alimentos', nota), sale = String(detalleDimension(f, AHORA));

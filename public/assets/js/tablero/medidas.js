@@ -90,7 +90,7 @@ export const MEDIDAS = [
   medida('rios', 'rio-estaciones', 'el río en su umbral', { familia: 'rio-estacion', por: 'estacion', tipo: 'nivel', pais: false }),
   medida('rios', 'rio-umbral', 'estaciones de río sobre su umbral', { por: 'departamento', parte: 'de las estaciones de río', asi: 'está sobre su umbral' }),
   medida('rios', 'inundado-ha', 'hectáreas inundadas en Piura, como mínimo', { sitio: '20', alMenos: true,
-    nota: 'Es lo que ve el radar del satélite Sentinel-1 cada 6 días (Copernicus). No puede ver dentro de las ciudades ni la altura del agua, y solo se mide en Piura: en los demás departamentos no se distingue de un mes seco.' }),
+    nota: 'Es una señal parcial: lo que alcanza a ver el radar del satélite Sentinel-1 cada 6 días (Copernicus). No ve toda el agua: no puede ver dentro de las ciudades ni la altura del agua, y solo se mide en Piura: en los demás departamentos no se distingue de un mes seco.' }),
 
   medida('quebradas', 'quebradas-aviso', 'aviso de posible huaico', { familia: 'aviso-quebradas', por: 'distrito', tipo: 'nivel', pais: false, total: 'quebradas-distritos', ...EN_AVISO }),
   medida('quebradas', 'quebradas-distritos', 'distritos con aviso de posible huaico, de cualquier color', { por: 'departamento', ...EN_AVISO }),
@@ -111,7 +111,7 @@ export const MEDIDAS = [
   medida('alimentos', 'mercado-total-cambio', 'ingreso de alimentos al mercado mayorista de Lima frente a las cuatro semanas anteriores', { ya: 'alimentos', sitio: '15', tipo: 'porcentaje', signo: true }),
   medida('alimentos', 'precio-papa', 'precio de la papa al por mayor en Lima, en soles por kilo', { ...PRECIO, ya: 'papa' }),
   ...[['cebolla', 'la cebolla'], ['limon', 'el limón'], ['tomate', 'el tomate'], ['zanahoria', 'la zanahoria'], ['pollo', 'el pollo vivo']].map(([id, dice]) => medida('alimentos', `precio-${id}`, `precio ${dice.startsWith('el ') ? `d${dice}` : `de ${dice}`} al por mayor en Lima, en soles por kilo`, PRECIO)),
-  medida('alimentos', 'ayuda-alimentos', 'lugares con alimentos para los afectados, entregados o anunciados en 30 días', { nota: 'Son los lugares que nombran las notas del PAE, el INDECI y el MIDIS. Dice a dónde va la ayuda y no dónde falta comida: de un lugar que no figura, no se sabe.' }),
+  medida('alimentos', 'ayuda-alimentos', 'lugares con alimentos para los afectados, entregados o anunciados en 30 días', { nota: 'Es una señal parcial: los lugares que nombran las notas del PAE, el INDECI y el MIDIS. Dice a dónde va la ayuda y no dónde falta comida: un lugar que no figura puede necesitarla igual.' }),
   medida('social', 'protestas', 'notas de la Defensoría sobre protestas en 7 días'),
   medida('alimentos', 'precios-anual', 'alza de precios en un año', { por: 'ciudad', ambito: 'provincia', tipo: 'porcentaje', signo: true, ...SEMANAL }),
   medida('social', 'conflictos-activos', 'conflictos sociales activos', { por: 'departamento', parte: 'de los conflictos sociales', asi: 'está activo', ...SEMANAL }),

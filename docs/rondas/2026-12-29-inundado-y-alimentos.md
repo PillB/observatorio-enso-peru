@@ -33,7 +33,7 @@ tenían fuente diaria. Las casas sí la tienen (PR 414). La altura y las zonas s
 4. Una imagen cortada o un error del servidor daría menos agua. Fixed: se rechaza entera y sigue la pasada anterior, con su hora.
 5. Al faltar, dejaría a una sede «sin dato» de ríos. Fixed: llega como `impacto` (`si el satélite no trae nada, los ríos no quedan sin dato ni una sede sin su aviso`).
 6. Entraría en la fila de las víctimas y taparía a los fallecidos. Fixed: se muestra con los ríos.
-7. «Alimentos para los afectados» se leería como «ahí falta comida», o su ausencia como que no falta. Fixed: el detalle y la nota lo dicen. Trade-off T451.
+7. «Alimentos para los afectados» se leería como «ahí falta comida», o su ausencia como que no falta. Fixed: el detalle de cada tema abre diciendo que es una señal parcial y qué le falta (`el detalle dice que las dos son señales parciales, una vez cada una, y lo demás no`). Trade-off T451.
 8. Un anuncio no es una entrega. Fixed: el nombre dice «entregados o anunciados» y cada lugar lleva el título y el enlace de su nota. Trade-off T452.
 9. La regla de las notas se ajustó con las mismas notas con que se midió (lo señaló la revisión del PR). Era grave: en notas nunca vistas encontró 20 de 44, y 7 de más. Fixed:
    se reescribió con esas notas y se midió con otras 174, etiquetadas antes de pasarla; vio 21 de 23 y eligió 5 de más. La puntuación es de esa muestra, no una promesa.
