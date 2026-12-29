@@ -10,13 +10,14 @@
 | R5 | `_sin_vacios` en `externo.py`, antes de medir el tope; `picosDe` en `periodo-filas.js` | `test_el_robot_no_escribe_los_campos_vacios_y_no_pierde_nada_mas` |
 | R6 | Orden al revés en la lista de estaciones: la prueba lo nota | `del caudal, cada periodo dice el mayor…` |
 | R6 | pillb2 halló que una falla que empieza antes de medianoche salía como dos: «66 de 2 fallas». Se une al día de al lado si alguno tiene menos de veinte | `una falla que empezó antes de medianoche es una sola…` |
-| R7 | T529 y T530 | Ver abajo |
+| R6 | Dos textos: la nota del corte de agua repetido sale, porque desde el #451 cuenta una vez; y «las mismas fechas del año pasado» son «las mismas semanas», porque se compara con 364 días antes | Sin prueba: textos |
+| R7 | T529 y T543 | Ver abajo |
 | R8 | Falta que el lector del PECHP mande `periodos` | Ninguna |
 
 ## Compensaciones
 
 - **T529.** «El mayor» compara ríos distintos: casi siempre saldrá el Chira. Por eso va con el nombre de su estación, y al abrirlo están todas.
-- **T530.** Una falla con veinte o más a cada lado de medianoche sigue saliendo como dos. Los días no traen la hora, y dos fallas seguidas de verdad también se ven así.
+- **T543.** Una falla con veinte o más a cada lado de medianoche sigue saliendo como dos. Los días no traen la hora, y dos fallas seguidas de verdad también se ven así.
 
 ## Decision red team
 

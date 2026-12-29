@@ -7,7 +7,7 @@ import { DIA, ms, sumaDias } from './tiempo.js';
 /** ``breve``: lo mismo en la tarjeta; vacío, el año con que se compara. ``semanas``: cuántas completas entran; ``null``, todas desde noviembre. ``contra``: con qué se compara. Un total desde noviembre se compara con las mismas
  * fechas del año pasado, porque antes de noviembre no hay otro tramo igual. */
 export const PERIODOS = [
-  { id: 'temporada', nombre: 'Desde el 1 nov', semanas: null, contra: 'fechas', frente: 'las mismas fechas del año pasado', breve: '', muertes: 'desde nov' },
+  { id: 'temporada', nombre: 'Desde el 1 nov', semanas: null, contra: 'fechas', frente: 'las mismas semanas del año pasado', breve: '', muertes: 'desde nov' },
   { id: 'mes', nombre: 'Último mes', semanas: 4, contra: 'previo', frente: 'las 4 semanas anteriores', breve: 'vs. 4 sem. antes', muertes: 'en 4 semanas' },
   { id: 'semana', nombre: 'Última semana', semanas: 1, contra: 'previo', frente: 'la semana anterior', breve: 'vs. sem. antes', muertes: 'en la semana' },
   { id: 'hoy', nombre: 'Hoy' },
