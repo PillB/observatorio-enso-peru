@@ -36,6 +36,10 @@ de baja y preferencias, un lector de pantalla, un teléfono de verdad ni un tema
 4. En alto contraste, dos niveles se ven iguales. Fixed: cada nivel conserva su color sobre el fondo del tema, o su palabra, `test_con_un_tema_de_contraste_se_ve_lo_que_dice_el_color`.
 5. Un enlace viejo muestra el Resumen y la persona cree que es lo que pidió. Fixed: un aviso dice que esa página no existe, `test_una_pagina_que_no_existe_lo_dice`.
 
+## Lo que vio la prueba con la letra de GitHub
+
+Con DejaVu, más ancha, y la letra al doble en un teléfono, el Boletín medía 391 píxeles de 390: la casilla «sin avisos» era más angosta que su palabra. Fixed en la página: la casilla no baja del ancho de su palabra, `test_la_letra_grande_agranda_todo_el_texto_sin_salirse[#/boletin]` con `FONTCONFIG_FILE` de DejaVu (falla sin el cambio).
+
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
