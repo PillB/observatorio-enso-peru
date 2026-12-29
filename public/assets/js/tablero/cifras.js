@@ -1,6 +1,7 @@
 // Cómo se dice un número y cómo se dice que cambió. Funciones puras, sin HTML.
 import { fmtNumber, NUM_LOCALE } from '../lib/format.js';
-import { DIA, diaLima, MES, ms } from './tiempo.js';
+import { esFeriado } from './feriados.js';
+import { DIA, diaLima, MES, ms, sumaDias } from './tiempo.js';
 
 /** La palabra que acompaña siempre al color. */
 export const PALABRA = ['Sin aviso', 'Amarillo', 'Naranja', 'Rojo'];
@@ -71,7 +72,8 @@ export const deCamas = (i) => Boolean(i.familia?.startsWith('camas-'));
 export function mismoDia(i, subirEsPeor) {
   const { desde, dias, valores = [] } = i.serie || {}, k = valores.length - 1, antes = valores[k - SEMANA] ?? null;
   if (dias !== 1 || antes === null || valores[k] !== i.valor || !i.datosHasta || diaLima(Date.parse(i.datosHasta)) !== diaLima(Date.parse(`${desde}T12:00:00Z`) + k * 864e5)) return null;
-  return { delta: i.valor - antes, i, frente: 'el mismo día de la semana anterior', subirEsPeor };
+  const dia = diaLima(Date.parse(i.datosHasta)), feriado = [dia, sumaDias(dia, -SEMANA)].some(esFeriado); // ese día declaran menos hospitales
+  return { delta: i.valor - antes, i, feriado, frente: `el mismo día de la semana anterior${feriado ? ' (hubo feriado)' : ''}`, subirEsPeor };
 }
 /** El cambio de una cifra contra el corte anterior, con la palabra que corresponde a su fecha. */
 export function cambio(i, ahora) {
@@ -82,7 +84,11 @@ export function cambio(i, ahora) {
   return d === 0 ? `igual que ${antes}` : `${d > 0 ? '▲' : '▼'} ${i.unidad === SOLES ? conUnidad(Math.abs(d), SOLES) : fmtNumber(Math.abs(d), 1)} desde ${antes}`;
 }
 
-const deUnaSemana = (c) => (!c ? '' : c.delta === 0 ? 'igual que hace una semana' : `${c.delta > 0 ? '▲' : '▼'} ${fmtNumber(Math.abs(c.delta), 1)} desde hace una semana`);
+function deUnaSemana(c) {
+  if (!c) return '';
+  const desde = `hace una semana${c.feriado ? ' (hubo feriado)' : ''}`;
+  return c.delta === 0 ? `igual que ${desde}` : `${c.delta > 0 ? '▲' : '▼'} ${fmtNumber(Math.abs(c.delta), 1)} desde ${desde}`;
+}
 
 /** Cuánto cambió un número grande: hacia dónde va, si eso es peor y con qué se compara. ``null`` sin una lectura anterior distinta:
  * entonces no va ninguna marca, porque «sin cambio» sería inventarlo. */

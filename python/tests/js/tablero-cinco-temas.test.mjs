@@ -8,7 +8,7 @@ import { deDocs } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { CAPAS, deCoinciden, enDistrito, leeCapas, provinciasDe, ranking, TEMAS_CON_LUGAR } = await import(new URL('capas.js', JS));
-const { sinSubir, todaviaSube } = await import(new URL('cifras.js', JS));
+const { giro, mismoDia, sinSubir, todaviaSube } = await import(new URL('cifras.js', JS));
 const { colorDe } = await import(new URL('color-tema.js', JS));
 const { porQueSigue } = await import(new URL('disposicion.js', JS));
 const { conNumeros } = await import(new URL('elegidos.js', JS));
@@ -218,6 +218,13 @@ test('las camas se comparan con el mismo día de la semana anterior, y no con ay
   for (const [caso, mas] of Object.entries({ 'falta ese día': diaria([null, 1, 1, 1, 1, 1, 60, 90]), 'historia corta': diaria([95, 60, 90], '2027-01-02'), 'por semanas': { serie: { desde: '2026-11-16', dias: 7, valores: [95, 1, 1, 1, 1, 1, 60, 90] } }, 'no llega a hoy': diaria([95, 1, 1, 1, 1, 1, 60, 90], '2026-12-27'), 'sin historia': {} })) {
     assert.equal(de('camas-disponibles', 'camas', 90, mas), null, caso);
   }
+});
+
+test('si uno de los dos días fue feriado, la comparación de camas lo dice', () => {
+  const de = (dia, desde) => giro(mismoDia({ valor: 90, datosHasta: `${dia}T12:00:00Z`, serie: { desde, dias: 1, valores: [95, 1, 1, 1, 1, 1, 60, 90] } }, false), Date.parse(`${dia}T13:00:00Z`)).dice;
+  assert.match(de('2027-01-01', '2026-12-25'), /al mismo día de la semana anterior \(hubo feriado\): empeoró$/);
+  assert.match(de('2027-01-08', '2027-01-01'), /hubo feriado/, 'también si el feriado fue el de la semana anterior');
+  assert.doesNotMatch(de('2027-01-04', '2026-12-28'), /feriado/);
 });
 
 test('los departamentos sin una cama de UCI libre se nombran, aunque el país vaya en verde', () => {

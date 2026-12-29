@@ -26,7 +26,7 @@ vista más limpia, y revisar las explicaciones y anotaciones.
 | T487 | El agua nombra el departamento cuya empresa dejó de anotar, y al pasar dice cuál y desde cuándo | Un total que parecía de todo el país | Un renglón más en una portátil |
 | T488 | Camas con dengue dice al pasar cuántas están en sus unidades y cuántas en otros servicios | «198 libres» parecía toda la capacidad en uso | No se ve en la tarjeta: no cabe |
 | T489 | Los cortes de luz de 24 horas van «al menos» | Una cuenta que sigue subiendo, dicha como final | Ninguno |
-| T490 | Las camas se comparan con el mismo día de la semana anterior, y no con ayer | Los domingos y feriados declaran menos hospitales: las libres bajaron 50 de 52 domingos sin que faltaran camas | Las camas con dengue y las de sus unidades quedan sin flecha: el documento no trae su historia por día |
+| T490 | Las camas se comparan con el mismo día de la semana anterior, y no con ayer; si uno de los dos fue feriado, se dice | Los domingos y feriados declaran menos hospitales: las libres bajaron 50 de 52 domingos sin que faltaran camas | Las camas con dengue y las de sus unidades quedan sin flecha: el documento no trae su historia por día |
 | T491 | Camas libres dice cuántos departamentos no tienen ninguna de UCI, y al pasar, cuáles | El país en verde los escondía | Un renglón más |
 | T492 | Medicinas dice al pasar que la visita suele ser anterior a la nota | «30 días» parecía la fecha de la falta | Solo se lee al pasar |
 
