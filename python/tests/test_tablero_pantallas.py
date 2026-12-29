@@ -419,7 +419,7 @@ def test_cada_tema_tiene_su_subpestana_con_direccion_propia(abre):
         page.locator(".tb-sub a", has_text=re.compile(f"^{enlace}$")).click()
         expect(page.locator(".tb-sub [aria-current]").first).to_have_text(enlace)
         titulos[enlace] = page.locator("[data-pantalla='3'] h2").inner_text()
-    assert len(titulos) == 23 and len(set(titulos.values())) == 23
+    assert len(titulos) == 24 and len(set(titulos.values())) == 24
     assert titulos["Agencias"] == "Agencias que atienden"
 
 
@@ -712,7 +712,7 @@ def test_un_dia_real_cabe_en_una_vista_sin_texto_cortado(abre, request, monkeypa
 
 @pytest.mark.browser
 def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle(abre):
-    """Las catorce filas están una vez cada una: en el detalle de su tema o, si no es de ninguno de los cinco, al pie. Y la tarjeta nombra
+    """Las quince filas están una vez cada una: en el detalle de su tema o, si no es de ninguno de los cinco, al pie. Y la tarjeta nombra
     la fila que la pone en rojo, aunque ninguno de sus dos números la cuente o ese número hoy falte."""
     page, _ = abre(_lleno())
     vistas, sin_nombrar = page.locator("[data-seccion=afuera] [data-dimension]").evaluate_all("l => l.map(e => e.dataset.dimension)"), []
@@ -725,7 +725,7 @@ def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle
             if fila.locator(".tb-r3").count() and titulo not in tarjeta and not (titulo == "Lluvia" and "aviso de lluvia" in tarjeta):
                 sin_nombrar.append(titulo)
         page.locator("#detalle [data-cerrar]").click()
-    assert sorted(vistas) == sorted({*DIMENSIONES, "combustible", "luz", "medicinas", "enfermedades"})
+    assert sorted(vistas) == sorted({*DIMENSIONES, "combustible", "luz", "lagunas", "medicinas", "enfermedades"})
     assert sin_nombrar == []
 
 

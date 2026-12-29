@@ -10,7 +10,7 @@ const conColor = (x) => Object.hasOwn(RANGO, x.semaforo?.color ?? '');
  * tiene color: sin él vuelve la regla de la fila, porque callarla justo cuando falla la serie escondería un corte largo. */
 const banderaDe = (f, numeros) => (f.propio ? numeros.find((x) => x.de === f.id && !x.elegido && conColor(x)) : null);
 /** Cómo se nombra una fila en el botón de su tema. */
-const CORTO = { quebradas: 'avisos', lluvia: 'lluvia', rios: 'ríos', impacto: 'daños', combustible: 'energía' };
+const CORTO = { quebradas: 'avisos', lagunas: 'lagunas', lluvia: 'lluvia', rios: 'ríos', impacto: 'daños', combustible: 'energía' };
 const quienDe = (f) => (f.propio ? 'Color: criterio del Tablero, no aviso oficial' : f.modelo ? 'Color: un modelo, no un aviso oficial' : `Lo pone ${f.de?.institucion || f.peores?.[0]?.institucion || 'la institución que lo informa'}`);
 const deFila = (f, { titulo, id } = f) => ({ id, titulo, corto: CORTO[id] || titulo.toLowerCase(), rango: rangoDe(f), oficial: !f.propio, motivo: '', dice: f.texto, corte: '', hora: f.hora, quien: quienDe(f) });
 
@@ -19,7 +19,7 @@ const SIN_LEER = ['sin_dato', 'atrasado'];
 function deLaFila(f, numeros) {
   const queda = banderaDe(f, numeros) ? f.oficial : f;
   if (queda && rangoDe(queda)) return [deFila(queda, f)];
-  return SIN_LEER.includes(f.chip) && (!['impacto', 'luz'].includes(f.id) || f.lista.length > 0) ? [{ ...deFila(f), rango: null, motivo: 'dato' }] : [];
+  return SIN_LEER.includes(f.chip) && (!['impacto', 'luz', 'lagunas'].includes(f.id) || f.lista.length > 0) ? [{ ...deFila(f), rango: null, motivo: 'dato' }] : [];
 }
 /** Una regla propia más alta que la bandera: hay un lugar en rojo aunque el país no lo esté, y se dice. */
 const enAlgunLugar = (f) => (rangoDe(f) ? `. En ${f.palabra.toLowerCase()} en algún lugar: ${f.texto}` : '');

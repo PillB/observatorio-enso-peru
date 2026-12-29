@@ -50,7 +50,7 @@ function deAvisos(o, t) {
 // --- Frente externo -------------------------------------------------------------------------------------------------------
 
 /** Los temas cuyo nivel lo da una institución. Los demás cuentan o anticipan. */
-const DE_ALERTA = ['lluvia', 'rios', 'quebradas', 'enfen'];
+const DE_ALERTA = ['lluvia', 'rios', 'quebradas', 'lagunas', 'enfen'];
 
 /** La página de cada tema en «Datos públicos». Sin ella, o si se retira, la fila lleva a su «Detalle». */
 const PAGINA = { agua: 'agua', transporte: 'vias', combustible: 'combustible', medicinas: 'medicinas', alimentos: 'precios', social: 'protestas' };

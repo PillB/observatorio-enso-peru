@@ -31,6 +31,14 @@ test('la electricidad no se mezcla con transporte ni cambia el titular', () => {
   assert.equal(JSON.stringify(titular(filas, { sinInterno: true })).includes('Lambayeque'), false);
 });
 
+test('un apagón rojo anotado a mano llega al titular; los automáticos, no', () => {
+  const mano = { ...base, id: 'apagon:2006', fuente: 'mano', nombre: 'Apagón en Sullana', unidad: 'nivel', ambito: { nivel: 'provincia', codigo: '2006', nombre: 'Sullana' }, valor: 3, datosHasta: '2026-12-28T10:52:00Z', nivel: { rango: 3, texto: 'Rojo', escala: 'INDECI', original: 'rojo' } };
+  const d = docs([...DOS, OLMOS, mano]);
+  d.externo.fuentes.push({ ...fuente('mano'), clase: 'manual', institucion: 'INDECI' });
+  assert.match(titular(afuera(d, AHORA)), /Rojo en Sullana.* por electricidad/);
+  assert.doesNotMatch(titular(afuera(docs([...DOS, OLMOS]), AHORA)), /electricidad|Lambayeque/);
+});
+
 test('la cinta lleva solo los rojos; uno que toca dos departamentos cuenta una vez', () => {
   const dice = alertasRojas(afuera(docs([...DOS, OLMOS, corte('1-06', dep('06', 'Cajamarca'), 'rojo'), JUNIN]), AHORA));
   assert.match(dice[0].texto, /^1 corte aún sin retorno en rojo: (?:Lambayeque 1, Cajamarca 1|Cajamarca 1, Lambayeque 1)$/);
@@ -83,8 +91,8 @@ test('lo anotado a mano sobre luz entra en Electricidad; un poste caído en la v
   const tema = (nombre) => temaDe({ clase: 'manual', dimension: 'transporte', nombre });
   assert.equal(temaDe({ clase: 'manual', dimension: 'salud', nombre: 'Aumentan las diarreas en Catacaos, sin luz' }), 'enfermedades');
   assert.deepEqual(['Tumbes sin luz desde anoche', 'Apagón en Sullana', 'Corte de energía eléctrica en Ica'].map(tema), ['luz', 'luz', 'luz']);
-  assert.deepEqual(['Poste de luz caído bloquea la Panamericana', 'Vía cerrada sin fecha de apertura', 'Huaico bloquea la Carretera Central y deja sin luz a Matucana', 'Puente colapsado en Chosica; la zona sigue sin luz'].map(tema), Array(4).fill('transporte'));
-  assert.equal(tema('Puente Piedra sin luz desde anoche'), 'luz', 'un distrito no es un puente');
+  assert.deepEqual(['Poste de luz caído bloquea la Panamericana', 'Vía cerrada sin fecha de apertura', 'Huaico bloquea la Carretera Central y deja sin luz a Matucana', 'Puente colapsado en Chosica; la zona sigue sin luz', 'Huaico: Carretera Central cortada y Matucana sin luz', 'Puente cortado en Chosica, sin luz'].map(tema), Array(6).fill('transporte'));
+  assert.deepEqual(['Puente Piedra sin luz desde anoche', 'Interrumpida la energía: Puente Piedra sin luz', 'Caída de un poste deja sin luz a Puente Piedra'].map(tema), ['luz', 'luz', 'luz'], 'un distrito no es un puente');
 });
 
 test('en el mapa solo da color un corte aún sin retorno: uno programado o con la luz de vuelta se cuenta, sin color', () => {

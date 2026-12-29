@@ -15,7 +15,7 @@ const { conNumeros } = await import(new URL('elegidos.js', JS));
 const { gravedadDe } = await import(new URL('gravedad.js', JS));
 const { nivelTema, rumboDelTema } = await import(new URL('nivel-tema.js', JS));
 const { conSemaforo } = await import(new URL('semaforo.js', JS));
-const { dondeDe } = await import(new URL('donde.js', JS));
+const { dondeDe, noSuma } = await import(new URL('donde.js', JS));
 const { lugar: ubica } = await import(new URL('explica.js', JS));
 const { turnoDe } = await import(new URL('tiempo.js', JS));
 const { afuera, DIMENSIONES, sinRojos } = await import(new URL('modelo1.js', JS));
@@ -132,11 +132,13 @@ test('el máximo de «Lo más crítico» es el de los temas que se cuentan, y no
 const cortesLuz = (codigo, valor, mas) => ind('luz-cortes', codigo, 'transporte', { valor, unidad: 'cortes', ...mas }), sinRetorno = (valor) => ind('luz-abiertos', 'PE', 'transporte', { valor });
 test('la electricidad entra como un número más de «Servicios esenciales», con su lista y su capa', () => {
   const l = [cortesLuz('PE', 8), sinRetorno(2), cortesLuz('14', 5), cortesLuz('20', 3)], x = tema('servicios', ...l).numeros.find((n) => n.id === 'luz');
-  assert.deepEqual([x.grande, x.que, x.extra], ['8', 'cortes de luz en 24 horas', '2 aún sin retorno']);
+  assert.deepEqual([x.grande, x.que, x.extra], ['8', 'cortes de luz en 24 horas', 'en total, 2 aún sin retorno']);
   const [t] = cincoTemas(filas(...l)).filter((y) => y.id === 'servicios');
-  assert.match(texto(tarjeta(t, AHORA)).replace(/ :/g, ':'), /Cortes de luz: 8 en 24 horas, 2 aún sin retorno/, 'va en su renglón, junto a Alimentos y Papa');
+  assert.match(texto(tarjeta(t, AHORA)).replace(/ :/g, ':'), /Cortes de luz: 8 en 24 horas; en total, 2 aún sin retorno/, 'va en su renglón, junto a Alimentos y Papa');
   assert.deepEqual(dondeDe({ id: 'luz' }, filas(...l)).lugares.map((d) => [d.codigo, d.valor]), [['14', 5], ['20', 3]]);
   assert.equal(dondeDe({ id: 'luz' }, filas(cortesLuz('PE', 1), cortesLuz('14', 1))).lugares[0].que, '1 corte registrado en 24 horas');
+  const doble = [cortesLuz('PE', 1), cortesLuz('12', 1), cortesLuz('19', 1)], uno = tema('servicios', ...doble).numeros.find((n) => n.id === 'luz');
+  assert.equal(noSuma(uno, dondeDe({ id: 'luz' }, filas(...doble))), '', 'un corte que toca dos departamentos no es una diferencia con la fuente');
   const { deptos } = leeCapas(filas(...l)).luz;
   assert.deepEqual([deptos.size, deptos.get('01').dice, deptos.get('14').dice], [25, 'ningún corte registrado en 24 horas', '5 cortes registrados en 24 horas']);
 });
