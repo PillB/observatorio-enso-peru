@@ -8,6 +8,8 @@
 
 import { html, raw, esc, safeUrl, $, $$, storage, routeOwner } from './lib/dom.js';
 import * as F from './lib/format.js';
+import { pide, insiste, alFaltar, espera } from './lib/archivo.js';
+import { DEP_NAMES } from './lib/departamentos.js';
 import { timeChart, toXY, sparkline, dataTable } from './lib/charts.js';
 import { SITE, DISCLAIMER, OFFICIAL_LINKS, PERU_IMPACTS, PAST_IMPACTS, GLOSSARY } from './content.js';
 import { mapView } from './map.js';
@@ -18,7 +20,7 @@ import * as AM from './alertmap.js';
 import { stats as abStats } from './ab.js';
 import { memoriaView } from './historico.js';
 import { zonaView, placeCard } from './zona.js';
-import { franjaHoy } from './avisos-hoy.js';
+import { franjaHoy, faltaPorLectura } from './avisos-hoy.js';
 import { boletinView } from './boletin.js';
 import { catalogueSection, paintCatalogue } from './fuentes.js';
 import { initSite, enterView, viewReady, markTab } from './sitio.js';
@@ -33,30 +35,15 @@ export const S = { dash: null, files: {}, pending: {}, failed: new Set(), wanted
 // ---------------------------------------------------------------------------
 // Datos
 // ---------------------------------------------------------------------------
-/** Un servidor que acepta la conexión y no contesta deja la petición abierta para siempre: pasado este plazo sin
- * respuesta cuenta como fallo. Si ya empezó a contestar, un archivo grande con mala red puede tardar lo que haga falta. */
-const ANSWER_MS = 20000;
-const RETRY_MS = 600;
-/** Lo que Noticias espera al mapa antes de mostrar la lista de avisos sin él. */
-const MAP_WAIT_MS = 4000;
 async function fetchJSON(name, bust) {
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(new Error(`${name}: sin respuesta en ${ANSWER_MS / 1000} s`)), ANSWER_MS);
-  const r = await fetch(`${DATA}${name}?v=${encodeURIComponent(bust)}`, { cache: 'no-cache', signal: ctl.signal }).finally(() => clearTimeout(t));
-  if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
-  const obj = await r.json();
+  const obj = await pide(`${DATA}${name}?v=${encodeURIComponent(bust)}`, name);
   if (!obj?.publicationId) throw new Error(`${name}: llegó sin su publicación`);
   return obj;
 }
 
-/** Un archivo de la publicación. Un corte de un segundo se resuelve solo: se pide otra vez antes de darlo por fallado. */
+/** Un archivo de la publicación. */
 async function fetchPub(name) {
-  let obj;
-  try { obj = await fetchJSON(name, S.pub); } catch (e) {
-    console.warn(e);
-    await new Promise((ok) => setTimeout(ok, RETRY_MS));
-    obj = await fetchJSON(name, S.pub);
-  }
+  const obj = await insiste(() => fetchJSON(name, S.pub));
   return obj.publicationId === S.pub ? obj : fetchJSON(name, `${S.pub}-${Date.now()}`);
 }
 
@@ -779,7 +766,7 @@ VIEWS.historia = {
 
 VIEWS.memoria = memoriaView;
 VIEWS.boletin = { title: boletinView.title, render: () => boletinView.render(), after: () => boletinView.after(load) };
-VIEWS.zona = { title: zonaView.title, render: () => html`${raw(String(zonaView.render()))}${freshnessPanel('zona')}`, after: () => zonaView.after(load, latest('icen')) };
+VIEWS.zona = { title: zonaView.title, render: () => html`${raw(String(zonaView.render()))}${freshnessPanel('zona')}`, after: () => zonaView.after(load, latest('icen'), faltaPorLectura) };
 
 VIEWS.datos = {
   title: 'Datos',
@@ -1247,8 +1234,7 @@ VIEWS.noticias = {
         hold();
       });
       // La lista de avisos oficiales no depende de los archivos del mapa: si alguno se queda colgado, sale igual.
-      const late = await Promise.race([mounted, new Promise((r) => { setTimeout(r, MAP_WAIT_MS, true); })]);
-      if (late) slot.innerHTML = '<p class="muted" role="status">Cargando el mapa de alertas…</p>';
+      if (!await espera(mounted)) slot.innerHTML = '<p class="muted" role="status">Cargando el mapa de alertas…</p>';
     }
     if (!shown) show(newsParams()); // si ya eligió una pestaña mientras tanto, la lista está pintada
     const [feeds] = await Promise.all([status, press]);
@@ -1288,6 +1274,11 @@ function routeName() {
 }
 
 let rendering = 0;
+// Los archivos que no son de la publicación (lib/archivo.js) avisan igual que ``load``: solo a la vista que los pidió.
+alFaltar((path) => {
+  const my = rendering;
+  return () => { if (my === rendering) { S.failed.add(path); renderBanner(); } };
+});
 async function render() {
   const name = routeName();
   const view = VIEWS[name];
@@ -1328,10 +1319,22 @@ const FILE_ES = {
   'feed.json': 'avisos oficiales y noticias', 'boletin.json': 'boletín', 'weekly.json': 'temperaturas semanales del mar', 'series.json': 'series de los gráficos',
   'news/clusters.json': 'noticias de los medios', 'news/feeds.json': 'estado de los medios', 'escenario-distritos.json': 'riesgo por distrito de la última actualización',
   'catalogo-fuentes.json': 'catálogo de fuentes', 'sources.json': 'lista de fuentes', 'run-report.json': 'informe de la última actualización', 'imarpe-bsobp.json': 'capturas de anchoveta (IMARPE)',
+  'assets/peru-map.json': 'mapa del Perú', 'assets/cuencas-mapa.json': 'cuencas de la ANA',
+  'assets/historico/eventos.json': 'catálogo de desastres', 'assets/historico/resumen.json': 'resumen del catálogo de desastres',
+  'assets/historico/mapa.json': 'límites de provincias y distritos', 'assets/historico/historia.json': 'historia de cada distrito',
+  'assets/historico/contexto.json': 'peligro identificado hoy por el INGEMMET y la ANA', 'assets/historico/prevencion.json': 'peligros documentados antes de cada emergencia',
+  'assets/historico/coordenadas.json': 'coordenadas de los registros', 'assets/historico/finos.json': 'cuenca y punto de cada registro',
+  'assets/capas/rios-mapa.json': 'trazo de los ríos', 'assets/capas/manzanas-riesgo.json': 'riesgo por manzana del CENEPRED',
+  'assets/capas/escenario-distritos.json': 'riesgo por distrito del CENEPRED',
+};
+/** Los registros de cada departamento van en su propio archivo (assets/historico/detalle/20.json). */
+const fileName = (f) => {
+  const dep = DEP_NAMES[f.match(/detalle\/(\d\d)\.json$/)?.[1]];
+  return dep ? `descripción y fuente de los registros de ${dep}` : FILE_ES[f] || f;
 };
 
 /** Lo que se pidió y no llegó, con el botón para volver a pedirlo. */
-const failedNote = () => html`<div class="notice notice-warn" role="status">${raw(ICON.triangle)}<p>No llegó una parte de los datos (${[...S.failed].map((f) => FILE_ES[f] || f).join(', ')}). Lo que falte en esta página es por eso, no porque no haya datos. <button type="button" class="linkish" id="data-retry">Reintentar</button></p></div>`;
+const failedNote = () => html`<div class="notice notice-warn" role="status">${raw(ICON.triangle)}<p>No llegó una parte de los datos (${[...S.failed].map(fileName).join(', ')}). Lo que falte en esta página es por eso, no porque no haya datos. <button type="button" class="linkish" id="data-retry">Reintentar</button></p></div>`;
 
 function wireBanner(b) {
   $('#pub-reload', b)?.addEventListener('click', () => location.reload());

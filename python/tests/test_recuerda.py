@@ -42,7 +42,7 @@ def _elige_paita(pg, base):
     go(pg, base, "zona")
     pg.locator("#zn-dep").select_option("20")
     pg.locator("#zn-prov").select_option("2005")
-    expect(pg.locator("#zn-msg")).to_have_text("Paita, Piura · provincia")
+    expect(pg.locator("#zn-msg")).to_contain_text("Paita, Piura · provincia.")
     assert pg.evaluate(SU_LUGAR) == "2005"
 
 
@@ -63,7 +63,7 @@ def test_the_example_place_of_the_tour_never_replaces_the_persons_place(site, ct
     expect(pg.locator("#zn-hoy")).to_be_visible()
     assert pg.evaluate(SU_LUGAR) == "2005"
     pg.reload()
-    expect(msg).to_have_text("Comas, Lima, Lima · distrito. Es el ejemplo del tutorial: no se guarda como su lugar.")
+    expect(msg).to_contain_text("Comas, Lima, Lima · distrito. Es el ejemplo del tutorial: no se guarda como su lugar.")
     expect(pg.locator("#zn-hoy")).to_be_visible()
     assert pg.evaluate(SU_LUGAR) == "2005"
     go(pg, base)
@@ -80,10 +80,11 @@ def test_a_place_chosen_during_the_tour_is_kept_even_if_it_is_the_example(site, 
     assert pg.evaluate(SU_LUGAR) is None
     msg = pg.locator("#zn-msg")
     pg.locator("#zn-dist").select_option("")
-    expect(msg).to_have_text("Lima, Lima · provincia")
+    expect(msg).to_contain_text("Lima, Lima · provincia.")
     assert pg.evaluate(SU_LUGAR) == "1501"
     pg.locator("#zn-dist").select_option("150110")
-    expect(msg).to_have_text("Comas, Lima, Lima · distrito")
+    expect(msg).to_contain_text("Comas, Lima, Lima · distrito.")
+    expect(msg).not_to_contain_text("ejemplo")
     assert pg.evaluate(SU_LUGAR) == "150110"
     expect(pg.locator(".tour-pop")).to_have_count(1)  # el recorrido sigue abierto
 
