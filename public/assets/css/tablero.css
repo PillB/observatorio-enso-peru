@@ -466,6 +466,8 @@ button.tb-chip { cursor: help; }
 
 /* Vías: comparte las tarjetas y el mapa de los cortes */
 .tb-vias .tb-zona li { grid-template-columns: auto 1fr; align-items: start; }
+.tb-vias .tb-notas-mtc { margin: 0.3rem 0; padding: 0.3rem 0.6rem; background: var(--bg-elev); border-left: 3px solid var(--line-2); }
+.tb-vias .tb-notas-mtc p { margin: 0; }
 .tb-vias .tb-notas-mtc li { display: block; }
 .tb-vias .tb-zona p { margin: 0 0 0.2rem; }
 .tb-vias-tabla .tb-chip { min-width: 6.5em; }

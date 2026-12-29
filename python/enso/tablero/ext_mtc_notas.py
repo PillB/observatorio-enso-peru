@@ -29,6 +29,8 @@ NOTAS = Fuente("mtc-notas", "MTC, notas de prensa", "Lo que el MTC dice de los t
 #: Una nota deja la lista en dos días y el cierre puede durar semanas: las que nombraron un tramo cerrado se guardan este tiempo.
 DIAS_GUARDADA = 30
 _URL = re.compile(re.escape(PAGINA) + r"/(\d+)-[\w-]+")
+#: gob.pe corta los resúmenes a unas 150 letras. Uno mucho más largo es otro formato, y podría pasar del peso que acepta la ingesta.
+MAX_TEXTO = 600
 _FECHA = re.compile(r"(\d{1,2}) de ([a-z]+) de (\d{4})")
 _MES = {**{m: n for n, m in enumerate(MESES, 1)}, "septiembre": 9}
 
@@ -47,6 +49,8 @@ def _una_linea(texto: object, que: str) -> str:
     """Media letra (un «surrogate» suelto) no se puede escribir en UTF-8 y tumbaría el envío entero."""
     if not isinstance(texto, str) or re.search("[\ud800-\udfff]", texto):
         raise FuenteCaida(f"una nota trae {que} que no es texto")
+    if len(texto) > MAX_TEXTO:
+        raise FuenteCaida(f"una nota trae {que} de {len(texto)} letras")
     return " ".join(texto.split())
 
 
@@ -70,18 +74,20 @@ def lee_lista(cuerpo: bytes) -> tuple[list[dict], list]:
 
 
 def _nombra(tramo: str) -> Optional[re.Pattern]:
-    """«Atico - Ocoña», «Ático–Ocoña» y «entre Atico y Ocoña»: los dos extremos seguidos. Sueltos no bastan: «Olmos» y «Piura»
-    salen juntos en notas de otra cosa."""
+    """«Atico - Ocoña», «Ático–Ocoña» y «entre Atico y Ocoña». Los dos nombres sin guion ni «entre» no bastan: «puentes en Olmos y
+    Piura» y «de Olmos a Piura» pueden hablar de las dos ciudades y no del tramo."""
     extremos = [re.escape(p) for p in fold(tramo).split(" - ") if p.strip()]
-    return re.compile(rf"\b{extremos[0]}(?: ?- ?| y | a | hasta ){extremos[-1]}\b") if len(extremos) > 1 else None
+    return re.compile(rf"\b(?:{extremos[0]} ?- ?|entre {extremos[0]} y ){extremos[-1]}\b") if len(extremos) > 1 else None
 
 
 def _cerrados(hechos: list[dict]) -> dict[str, tuple[str, dict]]:
-    """Tramo → (desde qué día hay un cierre en él, uno de sus hechos). Un cierre sin fecha no descarta ninguna nota."""
+    """Tramo → (desde qué día hay un cierre en él, uno de sus hechos). Un cierre sin fecha no descarta ninguna nota. El reporte escribe
+    «San Gaban» y «San Gabán»: es el mismo tramo."""
     out: dict[str, tuple[str, dict]] = {}
     for h in hechos:
         if h["familia"] == CERRADA and h["tramo"]:
-            out[h["tramo"]] = min(out.get(h["tramo"], ("9999", h)), (h["dia"] or "", h), key=lambda x: x[0])
+            clave = fold(h["tramo"])
+            out[clave] = min(out.get(clave, ("9999", h)), (h["dia"] or "", h), key=lambda x: x[0])
     return out
 
 
@@ -93,22 +99,33 @@ def _de_sus_tramos(notas: list[dict], cerrados: dict[str, tuple[str, dict]]) -> 
 
 
 def _fila(id_: str, nota: dict, hecho: dict, tarde: Optional[str]) -> dict:
-    """``«título». resumen Tramo: A - B``, siempre igual: así lo lee ``notas-mtc.js``. Sin valor ni nivel: no suma en nada."""
-    return indicador(id_, "transporte", f"«{nota['titulo']}». {nota['resumen']} Tramo: {hecho['tramo']}", "nota", NOTAS,
+    """El título, el resumen y el tramo, cada uno en su línea: así los lee ``notas-mtc.js``. Sin valor ni nivel: no suma en nada."""
+    return indicador(id_, "transporte", f"«{nota['titulo']}»\n{nota['resumen']}\nTramo: {hecho['tramo']}", "nota", NOTAS,
                      ambito(hecho["codigo"][:2]) if hecho["codigo"] else dict(PERU), None, dia_lima(nota["dia"]), enlace=nota["url"], atrasado=tarde)
 
 
-def _junta(ctx: Contexto) -> tuple[list[dict], list, Optional[str]]:
-    """(las notas de hoy y las guardadas, las que no se leyeron, por qué falta la lista de hoy)."""
-    limite = (ctx.ahora - timedelta(days=DIAS_GUARDADA)).date().isoformat()
-    guardadas = ctx.estado[NOTAS.id] = {k: n for k, n in ctx.estado.get(NOTAS.id, {}).items() if n["dia"] >= limite}
+def _junta(ctx: Contexto) -> tuple[list[dict], list, Optional[FuenteCaida]]:
+    """(las notas de los últimos 30 días, de hoy y guardadas; las que no se leyeron; por qué falta la lista de hoy). Una nota corregida
+    reemplaza a la guardada. Una con fecha de hace años, un error del ministerio, haría rechazar el documento entero."""
+    limite = (ctx.ahora - timedelta(days=DIAS_GUARDADA)).astimezone(LIMA).date().isoformat()
+    guardadas, nuevas, malas, falta = ctx.estado.get(NOTAS.id, {}), [], [], None
     try:
         nuevas, malas = lee_lista(ctx.pedir("mtc-notas.json", LISTA))
     except FuenteCaida as exc:
-        if not guardadas:
-            raise
-        return list(guardadas.values()), [], f"No se pudo leer la lista de notas de hoy ({exc}): van las ya leídas"
-    return list({**guardadas, **{n["id"]: n for n in nuevas}}.values()), malas, None
+        falta = exc
+    todas = {**guardadas, **{n["id"]: n for n in nuevas}}
+    ctx.estado[NOTAS.id] = {k: todas[k] for k in guardadas if todas[k]["dia"] >= limite}
+    return [n for n in todas.values() if n["dia"] >= limite], malas, falta
+
+
+def _filas(suyas: list[tuple[dict, dict]], tarde: Optional[str]) -> list[dict]:
+    """Una nota que nombra dos tramos sale en los dos: la segunda lleva «-2»."""
+    veces: dict[str, int] = {}
+    filas = []
+    for nota, hecho in suyas:
+        veces[nota["id"]] = n = veces.get(nota["id"], 0) + 1
+        filas.append(_fila(f"via-nota:{nota['id']}" + (f"-{n}" if n > 1 else ""), nota, hecho, tarde))
+    return filas
 
 
 def notas(ctx: Contexto) -> Lectura:
@@ -116,15 +133,14 @@ def notas(ctx: Contexto) -> Lectura:
     todas, malas, falta = _junta(ctx)
     hoy = ctx.ahora.astimezone(LIMA).date().isoformat()  # con una fecha futura, un error del ministerio, la nota espera a ese día
     suyas = _de_sus_tramos([n for n in todas if n["dia"] <= hoy], _cerrados(r["hechos"]))
+    if falta and not suyas:
+        raise falta
     ctx.estado[NOTAS.id].update((n["id"], n) for n, _ in suyas)
-    veces: dict[str, int] = {}
-    filas = []
-    for nota, hecho in suyas:
-        veces[nota["id"]] = n = veces.get(nota["id"], 0) + 1
-        filas.append(_fila(f"via-nota:{nota['id']}" + (f"-{n}" if n > 1 else ""), nota, hecho, falta))
+    tarde = f"No se pudo leer la lista de notas de hoy ({falta}): van las ya leídas" if falta else None
+    filas = _filas(suyas, tarde)
     return Lectura(filas, max((desde_iso(i["datosHasta"]) for i in filas), default=hasta), None,
-                   falta or "Notas que nombran un tramo que el reporte sigue dando por cerrado, con su título y su resumen",
-                   dicho_de(malas, "notas del MTC") + ([("tablero-fuente-caida", falta)] if falta else []))
+                   tarde or "Notas que nombran un tramo que el reporte sigue dando por cerrado, con su título y su resumen",
+                   dicho_de(malas, "notas del MTC") + ([("tablero-fuente-caida", tarde)] if tarde else []))
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(NOTAS, notas)]

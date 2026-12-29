@@ -305,11 +305,10 @@ falta. Sus cifras siguen a la vista hasta las 36 horas: una vía cerrada no se a
 ## Lo que dice el MTC de un tramo cerrado
 
 El reporte trae el kilómetro y la causa, pero casi nunca el plazo ni la ruta alterna. Esos salen en las notas de prensa del ministerio: la del 27 de diciembre de 2026
-decía que Atico-Ocoña «estará cerrada unos 15 días» y daba la ruta por Nazca. La familia `via-nota` lleva el título y el resumen de cada nota, sin cambiarles nada, con esta forma:
-«título». resumen Tramo: Atico - Ocoña. El plazo y la ruta no van en campos aparte: gob.pe corta el resumen y la ruta entera está solo en la nota, que va enlazada (T314).
+decía que Atico-Ocoña «estará cerrada unos 15 días» y daba la ruta por Nazca. La familia `via-nota` lleva el título y el resumen de cada nota, sin cambiarles nada, cada uno en su línea. El plazo y la ruta no van en campos aparte: gob.pe corta el resumen y la ruta entera está solo en la nota, que va enlazada (T314).
 
-Una nota sale si nombra seguidos los dos extremos del tramo, si no es de antes del cierre y mientras el reporte lo dé por cerrado (T315). Gob.pe la quita de su lista en unos dos
-días, así que el robot la guarda hasta 30. No lleva valor ni nivel y no entra en ningún conteo ni color: la pantalla la pide aparte con `notasMtcDe` (`notas-mtc.js`).
+Una nota sale si nombra el tramo («Atico-Ocoña» o «entre Atico y Ocoña»), si no es de antes del cierre y mientras el reporte lo dé por cerrado (T315). Gob.pe la quita de su lista en unos dos
+días, así que el robot la guarda hasta 30 (T317). No lleva valor ni nivel y no entra en ningún conteo ni color: la pantalla la pide aparte con `notasMtcDe` (`notas-mtc.js`).
 
 ## Lo dicho por autoridades
 
