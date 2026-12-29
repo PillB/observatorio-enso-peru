@@ -53,6 +53,14 @@ export function lugaresDeVia(indicadores) {
   return n;
 }
 
+/** En cuántos lugares de un departamento hay una vía nacional cerrada, como ``(codigo) => número``. ``null`` si no llegó el reporte de hoy
+ * o si vino sin toda su lista: cero solo se dice cuando se miró. */
+export function cierresPorDepto(indicadores) {
+  const pais = indicadores.find((i) => i.familia === 'vias' && i.ambito.codigo === 'PE' && i.estado === 'vigente');
+  const tramos = indicadores.filter((i) => i.familia === 'tramo' && i.estado === 'vigente'), completo = Boolean(pais) && tramos.length === pais.valor;
+  return (codigo) => (completo ? lugaresDeVia(tramos.filter((i) => i.ambito.codigo.startsWith(codigo))) : null);
+}
+
 /** Lo cerrado primero y, en un mismo estado, lo más reciente. */
 const porGravedad = (a, b) => b.rango - a.rango || (b.desde ?? 0) - (a.desde ?? 0);
 const cuenta = (l, rango) => l.filter((x) => x.rango === rango).length;

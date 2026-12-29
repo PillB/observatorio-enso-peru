@@ -710,7 +710,19 @@ function equipo(interno) {
   };
 }
 
-function entorno(interno, ahora) {
+const PRIMERO = ['Piura', 'La Libertad']; // donde más pesa: lo pidió el dueño del Tablero (T346)
+/** Las carreteras hacia las agencias: vías nacionales cerradas en cada departamento donde hay una. Es de departamento: no dice que a
+ * esa agencia no se llegue. */
+function carreteras(tabla) {
+  const deptos = new Map(tabla.filter((x) => x.clase === 'agencia' && x.departamento).map((x) => [x.departamento, x.cierres]));
+  if (!deptos.size) return '';
+  if ([...deptos.values()].includes(null)) return 'Vías nacionales cerradas: sin dato';
+  const lugar = ([d]) => (PRIMERO.includes(d) ? PRIMERO.indexOf(d) : PRIMERO.length), orden = [...deptos].sort((a, b) => lugar(a) - lugar(b) || b[1] - a[1] || a[0].localeCompare(b[0], 'es'));
+  const van = orden.filter(([d, k]) => k > 0 || PRIMERO.includes(d)), resto = orden.length - van.length;
+  return `Vías nacionales cerradas (MTC): ${[...van.slice(0, 4).map(([d, k]) => `${d} ${k}`), van.length > 4 && `${van.length - 4} más`, resto && !van.length && 'ninguna donde hay agencias'].filter(Boolean).join(', ')}`;
+}
+
+function entorno(interno, ahora, tabla) {
   const max = interno.configuracion.maxHoras.entorno;
   const l = interno.registros.filter((r) => r.tipo === 'entorno' && horasDesde(r.corte, ahora) <= max);
   const con = (a) => l.filter((r) => r.acceso === a).length;
@@ -719,7 +731,7 @@ function entorno(interno, ahora) {
   return {
     id: 'entorno', nada: !revisadas, titulo: 'Entorno', grande: parcial && islas ? `al menos ${cuantas}` : cuantas,
     texto: parcial && !islas ? `sin poder abrir por el acceso, en ${revisadas === 1 ? 'la única sede revisada' : `las ${fmtNumber(revisadas)} sedes revisadas`}` : `no se ${islas === 1 ? 'puede' : 'pueden'} abrir por inaccesibilidad de la zona`,
-    extra: `${n(con('parcial'), 'acceso parcial', 'accesos parciales')}; ${fmtNumber(sedes - revisadas)} de ${fmtNumber(sedes)} sin revisar`,
+    extra: `${n(con('parcial'), 'acceso parcial', 'accesos parciales')}; ${fmtNumber(sedes - revisadas)} de ${fmtNumber(sedes)} sin revisar`, vias: carreteras(tabla),
   };
 }
 
