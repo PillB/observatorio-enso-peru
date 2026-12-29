@@ -361,7 +361,7 @@ El contenedor no abre ningún puerto del servidor.
 En n8n se importa `n8n/tormentas-respaldo/enso-n8n-tormentas-respaldo.json`, se elige `Avisar fallas` en **Settings → Error workflow**, se prueba con **Execute workflow** y se
 activa. Si ese n8n tiene `N8N_SSRF_PROTECTION_ENABLED=true`, necesita además `N8N_SSRF_ALLOWED_HOSTNAMES=tormentas`.
 
-**Saber si anda.** La salida de «Revisar» dice `bien`, y `respaldo` qué hizo: `ensayo` la primera vez y `callo` después, mientras Google vaya al día. `docker logs --tail 5
+**Saber si anda.** La salida de «Revisar» dice `bien`, y `respaldo` qué hizo: `ensayo` la primera vez y `callo` después, mientras Google vaya al día; `nada nuevo` si se repite antes de que salga otra imagen, que son 10 minutos. `docker logs --tail 5
 tormentas` muestra las últimas vueltas. **Actualizarlo:** `git pull && docker compose up --detach --build`, en la misma carpeta. **Quitarlo:** desactivar el flujo, `docker compose down --volumes`, borrar `.env` y
 pedir que se anule la clave.
 
