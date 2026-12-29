@@ -242,3 +242,9 @@ def base() -> dict:
 def distritos() -> tuple[Distrito, ...]:
     return tuple(Distrito(c, f["lat"], f["lon"], f["poblacion"], f["fondo"], tuple(f["temperatura"]))
                  for c, f in sorted(base()["distritos"].items()))
+
+
+@lru_cache(maxsize=1)
+def cercanos() -> list[list[tuple[int, float]]]:
+    """Los vecinos de los distritos del modelo, que no cambian entre una lectura y otra."""
+    return vecinos(distritos())

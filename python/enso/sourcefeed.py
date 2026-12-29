@@ -279,11 +279,12 @@ def _where(places: list[dict], deps: dict[str, str]) -> list[str]:
 def _alert_row(i: dict, f, when: str, level: dict, deps: dict[str, str]) -> dict:
     """La entrada de ``feed.json`` de un aviso o reporte del histórico, con su nivel (``severity.assess``)."""
     from .archive import news_page
+    from .enlaces import addresses
 
     det = _detail(i)
     return {"group": "alertas", "id": f"alert-{i['id']}", "source": f"news-{f.id}",
             "institution": f.name.split("·")[0].strip(), "kind": f.name.split("·", 1)[-1].strip(),
-            "title": i["title"], "text": i.get("summary") or "", "date": when, "url": i["link"],
+            "title": i["title"], "text": i.get("summary") or "", "date": when, **addresses(i["link"], f),
             "archive": news_page(i), "hazards": _alert_hazards(i),
             "where": _where(i.get("places") or [], deps), "geo": _geo_brief(i.get("geo")), "stale": False,
             **({"document": i["document"]} if i.get("document") else {}),
@@ -752,7 +753,9 @@ def _dep_by_name(gz, name: str):
 
 def _source_row(f, st: dict, doubt: str) -> dict:
     """``doubt``: respondió, y aun así no se sabe si tiene otro aviso (``rios.sin_leer``)."""
-    row = {"id": f.id, "name": f.name, "url": f.url, "ok": bool(st.get("ok")) and not doubt,
+    from .enlaces import home_page
+
+    row = {"id": f.id, "name": f.name, "url": home_page(f), "ok": bool(st.get("ok")) and not doubt,
            "latest": st.get("latest"), "error": st.get("error") or doubt}
     if st.get("formatError"):
         row["formatError"] = True

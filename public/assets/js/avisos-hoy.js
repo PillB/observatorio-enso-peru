@@ -214,7 +214,7 @@ export function dudas(n, now) {
   ].filter(Boolean);
 }
 
-const mapa = html`<a href="#/noticias">Ver el mapa de alertas</a>`;
+const mapa = html`<a href="#/noticias?ver=mapa">Ver el mapa de alertas</a>`;
 const fuentes = html`el <a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico" rel="noopener" target="_blank">SENAMHI</a> y el <a href="https://www.gob.pe/indeci" rel="noopener" target="_blank">INDECI</a>`;
 const telefonos = html`En una emergencia llame al ${PHONES.slice(0, 2).map(([n, quien], i) => html`${i ? ' o al ' : ''}<a href="tel:${n}">${n}</a> (${quien})`)}.`;
 const dhn = (texto) => html`<a href="https://www.dhn.mil.pe/portal/boletin-sismo-tsunami" rel="noopener" target="_blank">${texto}</a>`;
