@@ -20,7 +20,7 @@ from .. import senamhi_idesep as idesep
 from ..avisos_cerrados import SHARE
 from ..geo import gazetteer, key
 from ..zonas import by_unit
-from . import ext_autodema
+from . import ext_autodema, ext_avisos_dias
 from .ext_base import (LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, codigo_distrito,
                        departamentos, desde_iso, dia_lima, dicho_de, distritos, elementos, fila_a_fila, horas, hueco,
                        indicador, iso, nivel, no_futura, numero, provincias)
@@ -50,7 +50,8 @@ def _fuente(id_: str, producto: str, url: str, clase: str, max_horas: float, dim
 AVISOS = _fuente("senamhi-avisos", "Avisos meteorológicos de lluvia, mapa de hoy", idesep.PAGE, "aviso", 3, "lluvia")
 #: Fenómenos (``cod_fen``) que no son lluvia: se citan en el detalle y no colorean la dimensión «lluvia». Un código que
 #: no está en ninguna de las dos listas cuenta como lluvia (el error ruidoso) y se avisa.
-LLUVIA, OTROS = {"1", "2", "3"}, {"5": "temperatura", "10": "viento"}
+LLUVIA, OTROS = {"1", "2", "3"}, {"5": "temperatura", "7": "friaje", "10": "viento"}
+#: El 7 es friaje: lo llevan los avisos 459 y 460, del 8 y el 9 de noviembre de 2026 en Madre de Dios, cuando llegó el decimoquinto del año.
 #: Se miran los 15 números anteriores al último conocido (unos diez días de avisos) y los 5 siguientes al último hallado.
 ATRAS, ADELANTE = 15, 5
 #: Los últimos números se vuelven a pedir siempre: prueban que la capa sigue contestando avisos que ya se vieron.
@@ -149,6 +150,8 @@ def _separa(ctx: Contexto) -> tuple[list[tuple], list[tuple], datetime]:
         lector = _Avisos(ctx, anio)
         for num, maps in lector.leer().items():
             fines.append(max(m["until"] for m in maps))
+            if maps[0]["fen"] not in OTROS:
+                ext_avisos_dias.anota(ctx.estado, anio, num, maps)
             hoy = mapa_de_hoy(maps, ctx.ahora)
             if hoy and not (hoy["closed"] and hoy["fen"] in OTROS):
                 (otros if hoy["fen"] in OTROS else lluvia).append((anio, num, hoy))
@@ -216,6 +219,12 @@ def _distintos(niveles: dict[str, int], por_lugar: dict[str, int]) -> dict[str, 
     return {d: n for d, n in todos.items() if n != por_lugar[d[:4]]}
 
 
+def _cuantos(ctx: Contexto, lluvia: list[tuple], motivo: Optional[str]) -> dict:
+    """La fila del país: cuántos rigen hoy, sin color propio. Lo sumado desde noviembre se le agrega al final (``ext_avisos_dias``)."""
+    ext_avisos_dias.suma(ctx.estado, ctx.ahora)
+    return indicador(ext_avisos_dias.FILA, "lluvia", "Avisos de lluvia vigentes", "avisos", AVISOS, dict(PERU), len(lluvia), ctx.ahora, atrasado=motivo)
+
+
 def avisos(ctx: Contexto) -> Lectura:
     lluvia, otros, fin = _separa(ctx)
     lluvia, niveles = _rigen(ctx, lluvia)
@@ -226,7 +235,7 @@ def avisos(ctx: Contexto) -> Lectura:
     motivo = "El SENAMHI no publica un aviso nuevo hace más de 7 días: puede que la capa no se actualice" if silencio else None
     filas = [indicador(f"aviso-lluvia:{c}", "lluvia", NOMBRE_AVISO, "nivel", AVISOS, ambito(c), por_lugar.get(c, 0) + 1,
                        ctx.ahora, nivel_=_nivel_aviso(por_lugar.get(c, 0)), atrasado=motivo)
-             for c in [*_lugares(por_lugar), *finos]]
+             for c in [*_lugares(por_lugar), *finos]] + [_cuantos(ctx, lluvia, motivo)]
     raros = sorted({m["fen"] for _, _, m in lluvia} - LLUVIA)
     dicho = [("tablero-fenomeno-nuevo", f"cod_fen sin clasificar, contado como lluvia: {raros}")] if raros else []
     solos = [f"{num}-{anio}" for anio, num, m in lluvia if m["closed"]]
