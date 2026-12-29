@@ -216,15 +216,9 @@ function ubicar(ficha, geo) {
   };
 }
 
-// Una quebrada explica un corte, salvo que sea claramente el nombre de un lugar: «AA.HH. Quebrada Verde», o «en Quebrada Verde»
-// si nada en el texto dice que se activó, creció o arrastró algo.
-const LUGAR_QUEBRADA = /\b(?:A\.? ?A?\.? ?H\.? ?H?\.?|ASENTAMIENTOS? HUMANOS?|URB(?:ANIZACION)?\.?|SECTOR|CALLE|JR\.?|JIRON|AV\.?|AVENIDA|PASAJE|PSJE\.?|BARRIO|ASOC(?:IACION)?\.?|CASERIO|ANEXO|CENTRO POBLADO|C\.? ?P\.?) (?:LAS? )?QUEBRADAS?\b(?![^.]{0,60}(?:SU ACTIVACION|ACTIVACION DE LA MISMA))/g;
-const EN_QUEBRADA = /\bEN (?:LAS? )?QUEBRADAS? (?!(?:POR|DEBIDO|QUE|Y|A|DE|DEL|SE|CON)\b)[A-Z]+/g;
-const OBRA_DE_QUEBRADA = /ACTIV|CAUDAL|ARRAS|LODO|SOCAV|INUND|LLEVO/;
-function sinLugares(texto) {
-  const t = texto.replace(LUGAR_QUEBRADA, '');
-  return OBRA_DE_QUEBRADA.test(t) ? t : t.replace(EN_QUEBRADA, '');
-}
+// Una quebrada explica un corte, salvo justo detrás de un asentamiento humano, una urbanización o una calle: ahí es un nombre,
+// como en «AA.HH. Quebrada Verde». Ante cualquier otra duda cuenta, para no perder un huaico.
+const LUGAR_QUEBRADA = /\b(?:A\.? ?A?\.? ?H\.? ?H?\.?|ASENTAMIENTOS? HUMANOS?|URB(?:ANIZACION)?\.?|CALLE|JR\.?|JIRON|AV\.?|AVENIDA|PASAJE|PSJE\.?) (?:LAS? )?QUEBRADAS?\b/g;
 
 // Las palabras que explican un corte imprevisto, de la que más dice a la que menos.
 const REGLAS = [
@@ -243,7 +237,7 @@ const SIN_FALLA = /MAL USO[^.]*?BOMBEO|OPTIMIZAR[^.]*/g;
 
 /** La regla que explica un corte imprevisto. Si la empresa ya marcó una rotura y la ficha habla de la tubería, solo la lluvia dice algo más. */
 function reglaPara(motivo, detalle) {
-  const texto = sinLugares(plano(`${motivo} ${detalle}`)).replace(SIN_FALLA, '');
+  const texto = plano(`${motivo} ${detalle}`).replace(LUGAR_QUEBRADA, '').replace(SIN_FALLA, '');
   const firme = motivo === 'PROBLEMAS EN COLECTORES' || (motivo.startsWith('ROTURA') && /TUBERIA|LINEA/.test(plano(detalle)));
   return REGLAS.slice(0, firme ? 1 : REGLAS.length).find(([, patron]) => patron.test(texto));
 }

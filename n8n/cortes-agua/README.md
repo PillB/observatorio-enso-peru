@@ -49,7 +49,7 @@ n8n no guarda las corridas de este flujo que terminan bien, porque llevan los PD
 |---|---|
 | `sin_novedades` | Se leyó todo y el CSV ya estaba al día |
 | `completo` | Se leyó todo y se publicó un CSV nuevo |
-| `parcial` | Faltaron fichas, hasta una de cada cinco |
+| `parcial` | Faltaron fichas: hasta una de cada cinco entre las que se piden por primera vez, más cualquiera de las que ya habían fallado. `fichas_pedidas` y `sin_ficha` dicen cuántas |
 
 Los dos archivos se publican en el mismo commit, así que el estado siempre describe el CSV que tiene al lado. Quien lea los dos debe pedirlos en un mismo commit, no uno tras otro por el nombre de la rama. `csv_cambio` dice si esa corrida tocó el CSV.
 
@@ -111,6 +111,7 @@ El rojo, el amarillo desde 6 horas y el uso de la densidad los pidió el respons
 - Las fichas traen nombre y correo de trabajadores. No se copian al CSV ni a `estado.json`. Con el modelo encendido se quitan antes de llamarlo, pero en el texto libre podría escaparse un nombre: por eso viene apagado.
 - Una fila publicada no se vuelve a leer si solo cambia una regla de causas, ni si la empresa corrige el PDF de un corte que empezó hace más de dos días.
 - Si se relee una ficha cuya causa halló el modelo, se conserva esa causa mientras el motivo sea el mismo.
+- En un corte imprevisto, «quebrada» cuenta como lluvia o huaico salvo justo detrás de AA.HH., urbanización, calle, jirón, avenida o pasaje. Un lugar nombrado de otra forma («en Quebrada Seca», «sector Quebrada Verde») puede salir con esa causa sin que haya llovido. Se prefiere ese error a perder un huaico.
 - La causa del corte 079299 está mal: es un mantenimiento programado y dice «Falla de bomba o pozo».
 - El Tablero ya lee este CSV: `python/enso/tablero/ext_sunass_detalle.py` toma de él el distrito, la dirección, la causa y los cortes anunciados. Si se quita o se renombra una de las columnas que exige, la prueba `el CSV trae todas las columnas que exige el Tablero` falla.
 - Si las dos horas de retorno de un corte están mal escritas y dicen lo mismo, no hay con qué notarlo.
