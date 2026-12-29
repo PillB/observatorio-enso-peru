@@ -95,7 +95,7 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Respiratorias de toda la población | Las mismas salas y los boletines | El CDC las cuenta solo en menores de 5 años. La neumonía sí viene en cinco grupos que cubren todas las edades | La suma de los cinco, si llegaron los cinco |
 | Camas | Panel de Power BI del MINSA | Abierto, 1 s, corte de las 9:18 de ese día; 245 hospitales suman los totales de sus tarjetas | **Sí**, en cada corrida. Solo se piden cantidades de camas, los campos de una lista cerrada (`ext_camas.CAMPOS`) |
 | Leptospirosis | Boletín en PDF del CDC (SE 48) | 5,4 MB en 7 min 34 s; las muertes por departamento suman las 92 del texto. Los casos por departamento están solo en una imagen | Solo para el cambio anual, en una corrida aparte |
-| Leptospirosis | Sala diaria del CDC | Corte de ese mismo día, en 1 a 3 s, con los 25 departamentos | **Sí**, en cada corrida |
+| Leptospirosis | Sala diaria del CDC | Corte de ese mismo día, en 1 a 3 s, con los 25 departamentos | **Sí**, una vez por corte y cada 6 horas |
 | Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |
 | Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con el nombre propio del robot. No se rodea | No |
 | Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 | No |
@@ -110,6 +110,20 @@ tabla por departamento, y solo si sus filas suman el total nacional.
 La aplicación del CDC es irregular: el 24 de diciembre respondió entera en 60 s y, menos de una hora después, dos veces no
 terminó en 190 s. Por eso va casi al final de la corrida, se guarda lo que alcanza a llegar, la hora siguiente se pide solo lo que
 falta y, si una edición nueva no llega, sigue la anterior con su fecha.
+
+**Cuánto se le pide al CDC.** Sus salas son públicas, y se leen sin cargarlas:
+
+| Qué | Cada cuánto |
+|---|---|
+| Página de la sala diaria (dengue y leptospirosis) | En cada corrida, cerca de una por hora: dice el corte |
+| Tablas de la sala diaria | Con un corte nuevo. Con el mismo, cada 6 horas, por si el CDC corrige una tabla sin cambiar la fecha |
+| Páginas de las tres salas semanales | Cada 3 horas |
+| Tablas de las salas semanales | Una vez por edición. Lo que no llegó se vuelve a pedir en cinco corridas, a lo más |
+| Lista de dengue por distrito (`tablero-dengue.yml`) | Dos lecturas al día: la segunda cubre una falla de la primera |
+| Página de los boletines | Una vez por corrida. El PDF de leptospirosis, una vez por edición |
+
+Dentro de una sesión, las consultas van de una en una, con medio segundo de descanso. El robot dice quién es, sigue el `robots.txt` y
+ante un bloqueo no busca otra ruta. El flujo `n8n/datos-sanitarios` recorre la misma sala diaria: está apagado, y encenderlo pediría lo mismo dos veces.
 
 El reporte del MTC cubre solo la red vial nacional, y trae nombres y teléfonos: se leen el departamento y el estado de cada
 tramo, la vía, el kilómetro, el lugar, la fecha y la primera línea del hecho; del resto del texto solo se busca si se pasa por un
