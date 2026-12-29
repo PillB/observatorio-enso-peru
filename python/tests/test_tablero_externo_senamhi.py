@@ -426,12 +426,16 @@ def test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy():
     assert {(i["estado"], i["motivo"]) for i in leido(s.quebradas, "2026-12-26T15:00:00Z").values()} == {("atrasado", s.TARDE_QUEBRADAS)}
 
 
-@pytest.mark.parametrize("ahora, estado", [("2026-12-19T18:59:59Z", "vigente"), ("2026-12-19T19:00:01Z", "atrasado")])
-def test_el_aviso_de_quebradas_vence_al_dia_siguiente(ahora, estado):
+@pytest.mark.parametrize("ahora, estado, dice", [
+    ("2026-12-19T17:59:59Z", "vigente", "Vale hasta el 19/12 a las 13:00"),
+    ("2026-12-19T18:00:00Z", "vigente", "Valió hasta el 19/12 a las 13:00"),  # la hora de margen: el nuevo puede tardar
+    ("2026-12-19T18:59:59Z", "vigente", "Valió hasta el 19/12 a las 13:00"),
+    ("2026-12-19T19:00:01Z", "atrasado", "")])
+def test_el_aviso_de_quebradas_vence_al_dia_siguiente(ahora, estado, dice):
     ctx = contexto(ahora)
     ctx.capas.update({e[0]: [] for e in s.EXPUESTOS})  # sin nada expuesto: no hay otro aviso
     pais = next(i for i in s.quebradas(ctx).indicadores if i["id"] == "quebradas-distritos:PE")
-    assert ("Vale hasta" in pais["nivel"]["texto"]) == (estado == "vigente"), "de uno vencido no se dice que vale"
+    assert pais["nivel"]["texto"].partition(". ")[2] == dice, "de uno vencido no se dice que vale"
     assert pais["estado"] == estado  # 18 dic 00:00 + 38 h = 19 dic 14:00
 
 

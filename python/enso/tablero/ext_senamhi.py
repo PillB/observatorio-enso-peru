@@ -557,13 +557,14 @@ def _nivel_quebradas(rango: int) -> dict:
     return n if rango else {**n, "texto": "Sin aviso de quebradas"}
 
 
-def _nivel_de_distritos(rangos: list[int], dia: datetime, tarde: Optional[str]) -> dict:
+def _nivel_de_distritos(rangos: list[int], dia: datetime, ahora: datetime, tarde: Optional[str]) -> dict:
     """Cuántos hay en cada nivel y hasta cuándo rige. La capa solo trae el día en que empieza: con «ayer» al lado, parecía vencido. La hora es
     la que el SENAMHI escribe en sus avisos («VIGENCIA: 25-10-2026 (13:00 h) al 26-10-2026 (13:00 h)»)."""
     n = _nivel_contado(_nivel_quebradas(max(rangos, default=0)), map(_nivel_quebradas, rangos))
     if tarde or not rangos:
         return n
-    return {**n, "texto": f"{n['texto']}. Vale hasta el {(dia + RIGE_QUEBRADAS).astimezone(LIMA):%d/%m a las %H:%M}"}
+    fin = dia + RIGE_QUEBRADAS
+    return {**n, "texto": f"{n['texto']}. {'Vale' if ahora < fin else 'Valió'} hasta el {fin.astimezone(LIMA):%d/%m a las %H:%M}"}
 
 
 def _distrito_de(p: dict) -> tuple[str, str, str]:
@@ -665,7 +666,7 @@ def quebradas(ctx: Contexto) -> Lectura:
         rangos = [r for d, r in distritos.items() if c in ("PE", d[0])]
         salida.append(indicador(f"quebradas-distritos:{c}", "quebradas", "Distritos en aviso de activación de quebradas",
                                 "distritos", QUEBRADAS, ambito(c), len(rangos), dia,
-                                nivel_=_nivel_de_distritos(rangos, dia, tarde), atrasado=tarde))
+                                nivel_=_nivel_de_distritos(rangos, dia, ctx.ahora, tarde), atrasado=tarde))
     for d, r in sorted(distritos.items()):
         codigo = _codigo_quebradas(*d)
         if codigo is None:
