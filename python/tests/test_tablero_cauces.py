@@ -1,4 +1,4 @@
-"""Ríos, quebradas y puntos críticos del mapa de «Cómo amaneció»: los archivos contra sus fuentes, y el botón en un navegador."""
+"""Ríos y quebradas del mapa de «Cómo amaneció»: los archivos contra sus fuentes, y el botón en un navegador."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from test_expert_review import _contrast, _rgb
 from test_tablero_pantallas import abre, sitio  # noqa: F401
 from test_tablero_personal import dia_real  # noqa: F401
 from tools import build_rios_tablero as brt
-from tools.build_rios_tablero import Cerca, por_departamento, sin_relleno
+from tools.build_rios_tablero import por_departamento, sin_relleno
 
 RAIZ = Path(__file__).resolve().parents[2]
 CAPAS = RAIZ / "public" / "assets" / "capas" / "rios"
@@ -27,7 +27,7 @@ def _inicios(doc: dict) -> list[tuple[float, float]]:
     """Dónde empieza cada trazo, en grados."""
     from tools.build_peru_map import BOX, COS, K
 
-    trazos = "".join(t for g in ("rios", "chicos", "quebradas", "conPunto") for _, t in doc[g])
+    trazos = "".join(t for g in ("rios", "chicos", "quebradas") for _, t in doc[g])
     return [(float(x) / COS / K + BOX[0], BOX[3] - float(y) / K) for x, y in re.findall(r"M(-?[\d.]+) (-?[\d.]+)", trazos)]
 
 
@@ -61,13 +61,6 @@ def test_en_el_pais_no_faltan_los_rios_mas_grandes():
 def test_el_relleno_de_la_carta_no_es_un_nombre():
     assert [sin_relleno(n) for n in ("UNK", "Unk", "N/P", "Quebrada", "Qda.", "Río S/N")] == [""] * 6
     assert [sin_relleno(n) for n in ("Río Unkal", "Quebrada Honda", "Río Napo")] == ["Río Unkal", "Quebrada Honda", "Río Napo"]
-
-
-def test_cerca_corta_en_250_metros():
-    # 0,001° de latitud son 110,57 m: el cauce pasa a 243 m del primer punto y a 265 m del segundo.
-    cauce = [(-79.05, -8.0), (-78.95, -8.0)]
-    assert Cerca([(-79.0, -8.0022)]).toca(cauce)
-    assert not Cerca([(-79.0, -8.0024)]).toca(cauce)
 
 
 def test_un_rio_que_cruza_dos_departamentos_se_corta_sin_dejar_hueco():
@@ -161,7 +154,7 @@ def test_el_boton_dibuja_los_rios_y_al_acercar_salen_las_quebradas_y_no_pinta_un
     assert page.locator(".tb-cauces, .tb-pie-cauces").count() == 0
 
 
-TRAZOS = """() => Object.fromEntries(['orilla-f', 'orilla-g', 'qda', 'rio', 'qda-p', 'rio-a'].map((k) => {
+TRAZOS = """() => Object.fromEntries(['orilla-f', 'orilla-g', 'qda', 'rio', 'rio-a'].map((k) => {
   const e = document.querySelector(`.tb-cauces .tb-${k}`), s = getComputedStyle(e);
   return [k, { color: s.stroke, ancho: parseFloat(s.strokeWidth), opaco: s.strokeOpacity, orden: [...e.parentNode.children].indexOf(e) }];
 }))"""
@@ -175,9 +168,9 @@ def test_cada_cauce_lleva_debajo_un_borde_que_lo_separa_de_cualquier_color(abre,
     page.evaluate("t => { document.documentElement.dataset.theme = t; }", tema)
     page.locator(BOTON).click()
     page.locator("[data-aparte='mapa'] path[data-depto='20']").click()
-    page.wait_for_selector(".tb-cauces .tb-qda-p", state="attached")
+    page.wait_for_selector(".tb-cauces .tb-qda", state="attached")
     v = page.evaluate(TRAZOS)
-    for linea, orilla in (("qda", "orilla-f"), ("rio", "orilla-g"), ("qda-p", "orilla-g"), ("rio-a", "orilla-g")):
+    for linea, orilla in (("qda", "orilla-f"), ("rio", "orilla-g"), ("rio-a", "orilla-g")):
         colores = [_rgb("rgba(" + ",".join([*re.findall(r"[\d.]+", v[k]["color"])[:3], "1)"])) for k in (linea, orilla)]
         assert _contrast(*colores) >= 3, (linea, v[linea], v[orilla])
         assert v[linea]["opaco"] == "1" and v[orilla]["orden"] < v[linea]["orden"]
@@ -216,16 +209,6 @@ def test_en_modo_sala_se_ve_que_no_son_avisos_y_entra_en_el_televisor(abre, dia_
     # y los nombres no tapan el mapa: medían 24 unidades de un dibujo de unas 100
     alto, letra = page.locator("[data-aparte='mapa'] svg.tb-mapa-svg").evaluate("e => [e.viewBox.baseVal.height, parseFloat(getComputedStyle(e.querySelector('text')).fontSize)]")
     assert letra < alto * 0.05
-
-
-@pytest.mark.browser
-def test_al_imprimir_se_distinguen_los_dos_niveles_de_punto(abre, dia_real):  # noqa: F811
-    page, _ = abre(dia_real)
-    page.locator(BOTON).click()
-    page.locator("[data-aparte='mapa'] path[data-depto='20']").click()
-    page.wait_for_selector(".tb-pie-cauces .tb-m-pc3", state="attached")
-    page.emulate_media(media="print")
-    assert page.locator(".tb-pie-cauces .tb-m-pc3").evaluate("e => getComputedStyle(e).printColorAdjust") == "exact"
 
 
 @pytest.mark.browser

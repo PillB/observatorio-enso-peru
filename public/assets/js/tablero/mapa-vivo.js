@@ -48,24 +48,19 @@ export function faltaDe(estado, capa, { pais, distritos, falla }) {
  * dentro de su tramo se quedaba vieja en el mapa mientras la lista ya decía la nueva. */
 const huella = (m) => JSON.stringify([...m]);
 
-/** Lo que mide lo que se ve: el país o un departamento. */
-function anchoVisto(depto, { pais, distritos }) {
-  if (!depto || !distritos[depto]) return pais.width;
-  const cerca = caja(Object.values(distritos[depto]));
-  return Math.max(cerca.ancho, cerca.alto) * 1.12;
-}
 /** Los cauces de lo que se ve. Un departamento que todavía va dentro del país no lleva los suyos: se verían como una mancha. */
 function caucesDelMapa(estado, capa, datos, rios) {
   const que = queDibuja(estado, capa, datos);
   if (!estado.cauces || !['depto', 'detalle', 'pais'].includes(que)) return '';
-  return dibujaCauces(rios[que === 'depto' ? estado.depto : 'pais'], anchoVisto(que === 'depto' ? estado.depto : '', datos));
+  return dibujaCauces(rios[que === 'depto' ? estado.depto : 'pais']);
 }
 
 /** Los pines del número elegido, del tamaño de lo que se ve: el país o un departamento. */
 function pinesDelNumero({ kpi, depto }, donde, { pais, distritos }, estaciones) {
   if (!kpi || !pais || !donde.lugares.length) return '';
+  const cerca = depto && distritos[depto] ? caja(Object.values(distritos[depto])) : null;
   const pines = pinesDe({ ...donde, lugares: donde.lugares.filter((x) => !depto || x.depto === depto) }, pais, estaciones);
-  return pines.length ? dibujaPines(pines, kpi, anchoVisto(depto, { pais, distritos }), donde.porValor) : '';
+  return pines.length ? dibujaPines(pines, kpi, cerca ? Math.max(cerca.ancho, cerca.alto) * 1.12 : pais.width, donde.porValor) : '';
 }
 
 /** Otra vez el mismo número lo quita. ``capa``: la suya; si no tiene, queda la que se miraba. */
