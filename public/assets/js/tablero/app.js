@@ -230,7 +230,7 @@ const BLOQUE = {
 
 /** Lo que se lista entero y no resume ningún bloque de la primera pantalla. */
 const LISTAS = {
-  verificar: () => ({ titulo: 'Por verificar: afuera contra adentro', cuerpo: detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t) }),
+  verificar: () => ({ titulo: 'Por verificar: frente externo contra frente interno', cuerpo: detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t) }),
   peligros: () => ({ titulo: 'Peligros, en orden de prioridad', cuerpo: tablaPeligros(peligros(vista)) }),
   medida: () => ({ titulo: 'Medidas de corto, mediano y largo plazo', cuerpo: tablaMedidas(vista) }),
   inspeccion: () => ({ titulo: 'Inspecciones y pendientes', cuerpo: detalleBloque('inspeccion') }),
@@ -367,7 +367,7 @@ const ACCIONES = {
   tabla: () => abre('Probabilidad de más de 20 mm, todas las zonas', detalleTabla(vista.tabla, vista.dias), partes('prospectiva')),
   medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`, partes('interno')),
   verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || []), partes('prospectiva')),
-  fuentes: () => abre('Fuentes de afuera', detalleFuentes(vista.docs.externo, vista.t), partes('externo')),
+  fuentes: () => abre('Fuentes del frente externo', detalleFuentes(vista.docs.externo, vista.t), partes('externo')),
   vencidos: () => abre('Datos internos vencidos', detalleVencidos(vista.bloques, vista.t, (tipo, ambito) => nombreAmbito(tipo, ambito, vista.docs.interno, zona)), partes('interno')),
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),

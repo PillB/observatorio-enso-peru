@@ -55,7 +55,7 @@ const filaFuente = (g, ahora) => {
 export function detalleFuentes(externo, ahora) {
   const mano = externo.fuentes.filter((f) => f.clase === 'manual').map((f) => f.institucion);
   const callado = horasDesde(externo.generadoEn, ahora) > ROBOT_CALLADO;
-  return html`<p>Corte de afuera: ${hora(externo.corte, ahora)}.${callado ? ' Desde entonces nuestro robot no trajo datos nuevos: puede haber algo más reciente en cada fuente.' : ''}</p>${tabla(['Estado', 'Fuente', 'Último dato', 'Vale por', 'Qué afecta'], agrupa(estadoFuentes(externo, ahora)).map((g) => filaFuente(g, ahora)))}
+  return html`<p>Corte externo: ${hora(externo.corte, ahora)}.${callado ? ' Desde entonces nuestro robot no trajo datos nuevos: puede haber algo más reciente en cada fuente.' : ''}</p>${tabla(['Estado', 'Fuente', 'Último dato', 'Vale por', 'Qué afecta'], agrupa(estadoFuentes(externo, ahora)).map((g) => filaFuente(g, ahora)))}
     ${mano.length ? html`<p class="tb-nota">Se anotan a mano y no cuentan aquí: ${mano.join('; ')}.</p>` : ''}`;
 }
 
@@ -68,7 +68,7 @@ const mandaElCorte = (aviso, externo, t) => aviso.cuanto === 'sin dato' && Boole
 /** Lo de afuera en la franja: un aviso oficial que ninguna fila dice ocupa el lugar del corte. Los cuatro datos no caben a
  * 1366 × 768, y el corte también está en «Fuentes al día». En papel van los dos: ahí no se puede abrir nada. */
 function deAfuera({ externo, t, oficiales, filas = [], demo = {} }, enPapel) {
-  const corte = { que: 'Corte de afuera', cuanto: externo ? cuando(externo.corte, t) : 'sin dato', abre: '' };
+  const corte = { que: 'Corte externo', cuanto: externo ? cuando(externo.corte, t) : 'sin dato', abre: '' };
   const aviso = enCabecera(oficiales, demo.externo ? [] : filas);
   if (!aviso || mandaElCorte(aviso, externo, t)) return [corte];
   return enPapel ? [aviso, corte] : [aviso];

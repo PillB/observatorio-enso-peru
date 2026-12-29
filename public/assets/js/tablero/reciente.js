@@ -1,4 +1,4 @@
-// Qué es nuevo y qué es antecedente. «Afuera» muestra solo lo reciente; lo anterior agrava lo que viene y va en «Lo que
+// Qué es nuevo y qué es antecedente. «Frente externo» muestra solo lo reciente; lo anterior agrava lo que viene y va en «Lo que
 // viene» y al final de cada «Detalle». Funciones puras, sin HTML.
 import { diaLima, horasDesde, ms } from './tiempo.js';
 

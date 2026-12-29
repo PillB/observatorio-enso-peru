@@ -21,7 +21,7 @@ const OCTUBRE = i('conflictos:PE', 'social', PE, 192, '2026-11-01T04:59:59Z');
 const cuenta = (n) => i('protestas:PE', 'social', PE, n, '2026-12-25T20:00:00Z');
 const PROTESTA = i('protesta:1', 'social', dep('16', 'Loreto'), null, '2026-12-23T22:00:00Z', { nombre: 'Protesta de docentes' });
 
-test('los conflictos de octubre no salen en «Afuera»: sale la protesta nueva, y octubre queda como agravante', () => {
+test('los conflictos de octubre no salen en «Frente externo»: sale la protesta nueva, y octubre queda como agravante', () => {
   const f = fila(docs(OCTUBRE, cuenta(1), PROTESTA), 'social');
   assert.deepEqual([f.palabra, f.texto, f.hora], ['Otro motivo', 'Protesta de docentes', PROTESTA.datosHasta]);
   assert.deepEqual(agravantes([f], 3).map((x) => x.i.id), ['conflictos:PE']);

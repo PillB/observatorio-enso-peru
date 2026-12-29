@@ -1,17 +1,17 @@
 # La vista de cada persona
 
-Pedido del propietario del 26 de diciembre de 2026: plegar «No cuadra» de costado para que «Afuera» tenga más
+Pedido del propietario del 26 de diciembre de 2026: plegar «No cuadra» de costado para que «Frente externo» tenga más
 información, y que cada persona elija los temas y el orden de las secciones.
 
 ## Qué se puede hacer
 
 | Dónde | Qué | Cómo |
 |---|---|---|
-| Las dos pantallas | Plegar una sección a un lado: «Mapa», «Adentro», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
+| Las dos pantallas | Plegar una sección a un lado: «Mapa», «Frente interno», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
-| «Cómo amaneció» | Ordenar y quitar temas de «Afuera» y bloques de «Adentro» | «Personalizar» |
+| «Cómo amaneció» | Ordenar y quitar temas de «Frente externo» y bloques de «Frente interno» | «Personalizar» |
 
-**Desde el rediseño del 28 de diciembre** ([ronda](../rondas/2026-12-28-tablero-cinco-temas.md)) «Afuera» son cinco temas y el mapa ocupa el
+**Desde el rediseño del 28 de diciembre** ([ronda](../rondas/2026-12-28-tablero-cinco-temas.md)) «Frente externo» son cinco temas y el mapa ocupa el
 lugar de «No cuadra». Una vista guardada antes se sigue leyendo: el lugar que alguien le dio a «No cuadra» pasa al mapa, y el orden de las
 filas viejas se ignora. Lo que sigue en este documento sobre «No cuadra» y las doce filas explica cómo se decidió entonces.
 
@@ -71,7 +71,7 @@ web: se usan por analogía.
 
 Las compensaciones (`T170` a `T185`) están en [su ronda](../rondas/2026-12-28-vista-personal-del-tablero.md#compensaciones).
 
-**1. Qué hacer con el ancho que se gana.** Alternativas: las filas de «Afuera» en dos columnas (en un mal día con una fuente
+**1. Qué hacer con el ancho que se gana.** Alternativas: las filas de «Frente externo» en dos columnas (en un mal día con una fuente
 callada se pasaba de la pantalla, 779 de 768 px) o la misma fila más ancha y nada más (el pedido era más información). Elegida:
 una columna más en cada fila, que entró en los 44 casos medidos con días inventados. Con los datos del 24 de diciembre no entró
 (849 de 768 px): se le puso un tope de letras, y ahora entra.
@@ -109,7 +109,7 @@ gravedad (el orden no serviría). Elegida: rojo, naranja y después el orden de 
 
 1. En un día normal, la pantalla de siempre cambia sin que nadie lo pida. Fixed: sin orden guardado no se mueve nada, «lo guardado vuelve igual…».
 2. Un tema cambia de lugar solo. Trade-off T172: solo al subir o bajar de naranja o rojo.
-3. Por grupos, un conteo pasa sobre un rojo. Fixed: «si «Afuera» viene por grupos…».
+3. Por grupos, un conteo pasa sobre un rojo. Fixed: «si «Frente externo» viene por grupos…».
 4. Una combinación que nadie pensó pierde un tema. Fixed: 3 000 días y vistas al azar, «con 3 000 días y vistas al azar…».
 5. Lo que se ve y lo que lee el teclado van en distinto orden. Fixed: `test_apiladas_se_leen_en_el_orden_en_que_se_ven`.
 

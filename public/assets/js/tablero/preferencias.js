@@ -8,8 +8,8 @@ export const NO_SE_LEE = 'No se pudo leer la vista que tenía guardada: se muest
 
 /** Las secciones de cada pantalla, en el orden de siempre, y su nombre. */
 export const SECCIONES = { amanecio: ['afuera', 'mapa', 'adentro'], viene: ['lluvia', 'zonas', 'medidas'] };
-export const SECCION = { afuera: 'Afuera', mapa: 'Mapa', adentro: 'Adentro', lluvia: 'Probabilidad de lluvia fuerte', zonas: 'Riesgo, capacidad y recuperación', medidas: 'Medidas y señales' };
-/** Las que se pliegan a un lado. «Afuera» no: lleva los avisos, y es la que crece cuando las otras se pliegan. */
+export const SECCION = { afuera: 'Frente externo', mapa: 'Mapa', adentro: 'Frente interno', lluvia: 'Probabilidad de lluvia fuerte', zonas: 'Riesgo, capacidad y recuperación', medidas: 'Medidas y señales' };
+/** Las que se pliegan a un lado. «Frente externo» no: lleva los avisos, y es la que crece cuando las otras se pliegan. */
 export const SE_PLIEGAN = ['mapa', 'adentro', 'zonas', 'medidas'];
 
 /** ``temas`` es de la vista anterior, con doce filas: se acepta al leer y no se usa. Los cinco temas de hoy son ``tarjetas``. */

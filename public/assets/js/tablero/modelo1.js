@@ -501,7 +501,7 @@ function criticidad(f) {
 export const delGrupo = (filas, grupo, orden = []) => filas.filter((f) => (f.grupo || 'riesgo') === grupo)
   .sort((a, b) => criticidad(b) - criticidad(a) || orden.indexOf(a.id) - orden.indexOf(b.id) || (b.hora || '').localeCompare(a.hora || ''));
 
-/** Las filas de «Afuera»: solo lo reciente. ``antiguos`` son los antecedentes de cada tema y ``dichos``, los indicadores cuyo
+/** Las filas de «Frente externo»: solo lo reciente. ``antiguos`` son los antecedentes de cada tema y ``dichos``, los indicadores cuyo
  * número ya da la fila. */
 export function afuera(docs, ahora) {
   const todos = indicadores(docs, ahora);
@@ -604,7 +604,7 @@ export function sinRojos(filas, externo, ahora) {
   return { rotulo: 'Sin avisos ni eventos en rojo en los temas del Tablero', texto: 'Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.' };
 }
 
-// --- Adentro ------------------------------------------------------------------------------------------------------
+// --- Frente interno ------------------------------------------------------------------------------------------------------
 
 /** Un bloque interno vence si alguno de sus registros pasó su plazo o nunca llegó. Hora: la del más viejo. */
 function vigenciaDe(tipo, interno, ahora) {
@@ -729,7 +729,7 @@ function sinReporte(b, v, interno, ahora, tabla) {
   return { grande: 'Sin dato', texto, extra, nada: true };
 }
 
-/** Los cinco bloques de «Adentro». Un bloque sin ningún registro vigente dice «sin dato», no cero. */
+/** Los cinco bloques de «Frente interno». Un bloque sin ningún registro vigente dice «sin dato», no cero. */
 export function adentro(interno, ahora, tabla = []) {
   if (!interno) return null;
   return Object.values(BLOQUES).map((arma) => {

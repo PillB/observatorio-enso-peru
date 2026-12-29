@@ -62,7 +62,7 @@ test('una vía limitada desde junio sigue en el detalle, y no se repite como agr
   assert.doesNotMatch(dice, /Agravantes|Perú/);
 });
 
-test('con el reporte atrasado las vías se listan con su fecha, sin rojo en «Afuera» ni en la cinta', () => {
+test('con el reporte atrasado las vías se listan con su fecha, sin rojo en «Frente externo» ni en la cinta', () => {
   const f = fila(ATRASADOS, TARDE);
   assert.deepEqual([f.chip, f.grupo, f.texto], ['atrasado', 'crisis', `${MOTIVO}: vías cerradas en Ocoña (Arequipa), Ollachea (Puno) y 1 lugar más`]);
   assert.equal(alertasRojas(afuera(docs(...ATRASADOS), TARDE)).length, 0);
@@ -85,7 +85,7 @@ for (const [rango, dice] of [[0, /^El último/], [2, /^Tumbes; el último report
   });
 }
 
-test('con tramos atrasados y sin el conteo, la fila queda sin hora y «Afuera» se arma igual', () => {
+test('con tramos atrasados y sin el conteo, la fila queda sin hora y «Frente externo» se arma igual', () => {
   const f = fila(ATRASADOS.slice(1), TARDE);
   assert.deepEqual([f.chip, f.hora], ['atrasado', null]);
   assert.match(detalleDimension(f, TARDE).toString(), /Ocoña/);

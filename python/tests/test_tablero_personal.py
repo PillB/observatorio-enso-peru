@@ -43,7 +43,7 @@ A_LA_VISTA = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) [dat
   .sort((a, b) => Math.abs(a.r.top - b.r.top) > 4 ? a.r.top - b.r.top : a.r.left - b.r.left).map((x) => x.id)"""
 EN_EL_DOCUMENTO = "() => [...document.querySelectorAll('.tb-hoja:not([hidden]) [data-seccion]')].map((e) => e.dataset.seccion)"
 ANCHO = "(id) => document.querySelector(`[data-seccion=${id}]`).getBoundingClientRect().width"
-#: Lo que lee un lector de pantalla de cada tarjeta de «Afuera».
+#: Lo que lee un lector de pantalla de cada tarjeta de «Frente externo».
 FILAS = "() => Object.fromEntries([...document.querySelectorAll('.tb-tema')].map((e) => [e.querySelector('[data-tema]').dataset.tema, e.textContent.replace(/\\s+/g, ' ').trim()]))"
 
 
@@ -395,7 +395,7 @@ def test_se_ordena_con_el_teclado_sin_perder_el_foco_y_queda_al_recargar(abre): 
     expect(subir).to_have_attribute("aria-disabled", "true")
     page.keyboard.press("Enter")  # en el borde no hace nada ni pierde el foco
     expect(subir).to_be_focused()
-    ventana.get_by_role("button", name="Bajar Afuera").click()
+    ventana.get_by_role("button", name="Bajar Frente externo").click()
     page.keyboard.press("Escape")
     expect(page.locator("[data-personalizar='boton']")).to_be_focused()
     page.reload()
@@ -411,7 +411,7 @@ def test_bajar_algo_y_volver_a_subirlo_es_volver_a_la_vista_original(abre, ancho
     page, _ = abre(ancho=ancho, alto=844)
     filas, secciones = page.evaluate(FILAS), page.evaluate(EN_EL_DOCUMENTO)
     ventana = _abre_ventana(page)
-    for que in ("Enfermedades", "Afuera", "Infraestructura"):
+    for que in ("Enfermedades", "Frente externo", "Infraestructura"):
         for hacia in ("Bajar", "Subir"):
             assert (_guardada(page) is None) == (hacia == "Bajar")
             ventana.get_by_role("button", name=f"{hacia} {que}", exact=True).click()
@@ -610,7 +610,7 @@ def test_deshacer_no_trae_de_vuelta_el_peso_de_un_amarillo_que_ya_termino(abre):
     _con_enfermedades(api, 0)
     _llega(page, api)
     expect(deshacer).to_have_attribute("aria-disabled", "true")  # la persona no cambió nada
-    ventana.get_by_role("checkbox", name="Plegada: Adentro").check()
+    ventana.get_by_role("checkbox", name="Plegada: Frente interno").check()
     deshacer.click()
     assert _guardada(page) == _vista(ocultos={"tarjetas": {"enfermedades": 0}})
 
@@ -635,7 +635,7 @@ def test_deshacer_y_volver_a_la_vista_de_siempre(abre):  # noqa: F811
     page, _ = abre()
     _pon(page, _vista(plegadas=["adentro"]))
     ventana = _abre_ventana(page)
-    casilla = ventana.get_by_role("checkbox", name="Plegada: Adentro")
+    casilla = ventana.get_by_role("checkbox", name="Plegada: Frente interno")
     expect(casilla).to_be_checked()
     casilla.uncheck()
     ventana.get_by_role("checkbox", name="Enfermedades", exact=True).uncheck()
@@ -798,7 +798,7 @@ def test_una_vista_guardada_ilegible_se_dice_y_se_puede_borrar(abre):  # noqa: F
 def test_si_el_navegador_no_deja_guardar_la_vista_sirve_y_se_dice(abre):  # noqa: F811
     page, _ = abre()
     page.evaluate("() => { Storage.prototype.setItem = () => { throw new DOMException('lleno', 'QuotaExceededError'); }; }")
-    page.get_by_role("button", name="Adentro", exact=True).click()
+    page.get_by_role("button", name="Frente interno", exact=True).click()
     assert page.locator(".tb-plegada").count() == 1
     expect(page.locator(".tb-avisos")).to_contain_text("Este navegador no deja guardar su vista")
 
@@ -813,7 +813,7 @@ def test_dos_pestanas_del_mismo_navegador_no_se_pisan(abre):  # noqa: F811
     otra.wait_for_selector("[data-tema]")
     otra.get_by_role("button", name="Mapa", exact=True).click()
     expect(page.locator(".tb-plegada")).to_have_count(1)
-    page.get_by_role("button", name="Adentro", exact=True).click()
+    page.get_by_role("button", name="Frente interno", exact=True).click()
     assert _guardada(page)["plegadas"] == ["mapa", "adentro"]
     expect(otra.locator("[data-seccion='adentro']")).to_have_class("tb-panel tb-plegada")
     otra.evaluate("localStorage.clear()")
@@ -858,7 +858,7 @@ def test_con_el_texto_mas_espaciado_el_nombre_de_una_senal_no_pisa_lo_que_dice(a
 def test_un_cambio_parte_de_lo_guardado_aunque_el_aviso_de_la_otra_pestana_no_haya_llegado(abre):  # noqa: F811
     page, _ = abre()
     page.evaluate(f"(x) => localStorage.setItem('{CLAVE}', x)", json.dumps(_vista(orden={"tarjetas": ["servicios"]})))  # sin evento: es la misma página
-    page.get_by_role("button", name="Adentro", exact=True).click()
+    page.get_by_role("button", name="Frente interno", exact=True).click()
     assert _guardada(page) == _vista(orden={"tarjetas": ["servicios"]}, plegadas=["adentro"])
 
 
@@ -965,7 +965,7 @@ def test_la_etiqueta_de_ejemplo_mas_larga_no_ensancha_un_telefono_de_320(abre): 
     docs = _lleno()
     docs["externo"]["demo"] = False
     page, _ = abre(docs, ancho=320, alto=568)
-    expect(page.locator(".tb-ejemplo-g")).to_have_text("Adentro y Lluvia prevista: datos de ejemplo")
+    expect(page.locator(".tb-ejemplo-g")).to_have_text("Frente interno y Lluvia prevista: datos de ejemplo")
     assert page.evaluate("document.documentElement.scrollWidth") == 320
 
 

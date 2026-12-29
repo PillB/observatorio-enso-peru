@@ -46,5 +46,5 @@ const loQueSigue = (siguen) => {
 export function quitado(que, lista) {
   const { fuera, siguen } = que || { fuera: [], siguen: [] };
   if (!fuera.length && !siguen.length) return '';
-  return html`<li class="tb-otros">${fuera.length ? html`Fuera de su vista: ${seguidos(fuera.map((x) => nombra(x, hoy(x))))}. ` : ''}${loQueSigue(siguen)}<button type="button" class="tb-link" data-muestra="${lista}">Mostrar todo<span class="visually-hidden"> lo que quité de ${lista === 'tarjetas' ? 'Afuera' : 'Adentro'}</span></button></li>`;
+  return html`<li class="tb-otros">${fuera.length ? html`Fuera de su vista: ${seguidos(fuera.map((x) => nombra(x, hoy(x))))}. ` : ''}${loQueSigue(siguen)}<button type="button" class="tb-link" data-muestra="${lista}">Mostrar todo<span class="visually-hidden"> lo que quité de ${lista === 'tarjetas' ? 'Frente externo' : 'Frente interno'}</span></button></li>`;
 }

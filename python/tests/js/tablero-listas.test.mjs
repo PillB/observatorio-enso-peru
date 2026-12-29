@@ -214,7 +214,7 @@ test('vencidos: un reporte que está vencido y además figura como faltante cuen
 
 test('la franja dice de quién es el corte y solo abre lista donde hay algo que ver', () => {
   const dice = (docs, bloques) => franja({ docs, bloques, t: AHORA });
-  assert.deepEqual(dice(DOCS, adentro(DOCS.interno, AHORA)).map((x) => [x.que, x.cuanto, x.abre]), [['Corte de afuera', '07:00', ''], ['Fuentes al día', '3 de 5', 'fuentes'], ['Datos internos vencidos', '1', 'vencidos']]);
+  assert.deepEqual(dice(DOCS, adentro(DOCS.interno, AHORA)).map((x) => [x.que, x.cuanto, x.abre]), [['Corte externo', '07:00', ''], ['Fuentes al día', '3 de 5', 'fuentes'], ['Datos internos vencidos', '1', 'vencidos']]);
   assert.deepEqual(dice({ externo: null }, null).map((x) => [x.cuanto, x.abre]), [['sin dato', ''], ['sin dato', ''], ['sin dato', '']]);
   assert.equal(dice(DOCS, [{ vencidos: 0 }])[2].abre, '');
 });
@@ -230,7 +230,7 @@ test('lo que hay que verificar se cuenta al pie de la pantalla, abre la lista en
 test('una ventana con datos inventados dice cuáles', () => {
   const d = { open: true, querySelector: () => ({ focus() {} }) };
   abrirDetalle(d, 'Lluvia', '', { interno: true, prospectiva: false });
-  assert.match(texto(d.innerHTML), /Lluvia Adentro: datos de ejemplo Cerrar/);
+  assert.match(texto(d.innerHTML), /Lluvia Frente interno: datos de ejemplo Cerrar/);
   abrirDetalle(d, 'Lluvia', '', { interno: false, prospectiva: false });
   assert.doesNotMatch(d.innerHTML, /ejemplo/);
 });

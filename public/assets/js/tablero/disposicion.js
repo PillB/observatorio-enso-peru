@@ -13,7 +13,7 @@ const FIJOS = ['sanitario', 'continuidad'];
 const FISICOS = ['inundacion', 'huaicos', 'servicios'];
 export const esFijo = (id) => FIJOS.includes(id);
 
-/** Los grupos en que «Afuera» puede venir partido y que sí admiten quitar temas. Uno que no se conoce no lo admite. */
+/** Los grupos en que «Frente externo» puede venir partido y que sí admiten quitar temas. Uno que no se conoce no lo admite. */
 const SIN_URGENCIA = ['riesgo', 'calma'];
 
 const enCrisis = (f) => Boolean(f.grupo && !SIN_URGENCIA.includes(f.grupo));
@@ -71,7 +71,7 @@ function separa(lista, ocultos = {}, motivo) {
   return { quedan: lista.filter((x) => !fuera.some((y) => y.id === x.id)), fuera, siguen: quitados.filter((x) => x.porque) };
 }
 
-/** Por qué un bloque de «Adentro» se ve aunque la persona lo haya quitado. */
+/** Por qué un bloque de «Frente interno» se ve aunque la persona lo haya quitado. */
 export function porQueSigueBloque(b, peso = 0) {
   if (esFijo(b.id)) return 'se ve siempre';
   return gravedad(b) > peso ? 'tiene datos vencidos' : '';

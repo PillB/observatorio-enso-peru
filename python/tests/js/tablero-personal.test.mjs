@@ -108,7 +108,7 @@ for (const [caso, valor] of Object.entries(ILEGIBLES)) {
   });
 }
 
-test('«Afuera» no se pliega aunque lo diga lo guardado, y un tema desconocido no estorba', () => {
+test('«Frente externo» no se pliega aunque lo diga lo guardado, y un tema desconocido no estorba', () => {
   const a = almacen(JSON.stringify({ ...BUENA, plegadas: ['afuera', 'mapa', 'lluvia'], ocultos: { tarjetas: { volcanes: 0 } } }));
   const { valor, aviso } = P.lee(a.f);
   assert.deepEqual([valor.plegadas, aviso], [['mapa'], '']);
@@ -266,14 +266,14 @@ test('al salir no queda en la memoria de la página ningún dato de adentro', as
   }
 });
 
-test('un bloque de «Adentro» quitado vuelve cuando sus datos vencen', () => {
+test('un bloque de «Frente interno» quitado vuelve cuando sus datos vencen', () => {
   const bloque = (vencidos) => ({ id: 'equipo', titulo: 'Equipo', vencidos });
   const pref = P.conOculto(P.DE_SIEMPRE, 'bloques', 'equipo', 0);
   const ids = (vencidos) => dibujada([], pref, { bloques: [bloque(vencidos)] }).bloques.length;
   assert.deepEqual([ids(0), ids(2)], [0, 1]);
 });
 
-test('plegada, «Adentro» dice cómo están todos sus bloques, también los quitados; y cuántas agencias atienden no se puede quitar', () => {
+test('plegada, «Frente interno» dice cómo están todos sus bloques, también los quitados; y cuántas agencias atienden no se puede quitar', () => {
   const v = hoy(), pref = v.bloques.reduce((p, b) => P.conOculto(p, 'bloques', b.id, 1), P.conPliegue(P.DE_SIEMPRE, 'adentro', true));
   const suya = personaliza(v, pref, { altos: new Map(), ids: IDS });
   assert.deepEqual(suya.bloques.map((b) => b.id), ['continuidad']);

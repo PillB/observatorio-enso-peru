@@ -163,7 +163,7 @@ def _solo_demo(cual: str | None) -> dict:
     return {k: {**d, "demo": k == cual} for k, d in copy.deepcopy(EJEMPLOS).items()}
 
 
-NOMBRE_DE = {"externo": "Afuera", "interno": "Adentro", "prospectiva": "Lluvia prevista"}
+NOMBRE_DE = {"externo": "Frente externo", "interno": "Frente interno", "prospectiva": "Lluvia prevista"}
 
 
 @pytest.mark.browser
@@ -181,7 +181,7 @@ def test_si_todo_es_de_ejemplo_se_dice_sin_nombrar_partes(abre):
     assert "donde falta más capacidad" in page.locator("header:has(> #t-zonas) .tb-nota").inner_text()
 
 
-ROTULO = "Adentro: datos de ejemplo"
+ROTULO = "Frente interno: datos de ejemplo"
 PANELES = {  # con solo lo interno inventado, qué rótulo lleva cada panel que se ve
     "": {"t-afuera": [], "t-mapa": [], "t-adentro": ["Datos de ejemplo"]},
     "#/viene": {"t-lluvia": [], "t-zonas": [ROTULO], "t-medidas": [ROTULO]},

@@ -232,7 +232,7 @@ def test_los_numeros_de_la_franja_abren_cuales_son_y_salen_en_el_papel(abre):  #
     page.keyboard.press("Escape")
     page.emulate_media(media="print")
     for papel in page.locator(".tb-papel:visible").all_inner_texts():
-        assert "Corte de afuera 07:00 · Fuentes al día 3 de 5 · Datos internos vencidos 1" in papel
+        assert "Corte externo 07:00 · Fuentes al día 3 de 5 · Datos internos vencidos 1" in papel
 
 
 def test_por_verificar_abre_todas_las_que_cuenta(abre):  # noqa: F811

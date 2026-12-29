@@ -36,7 +36,7 @@ const dengue = (codigo, porCien) => ind('dengue-se', codigo, 'salud', { valor: c
 
 // --- Los cinco temas ------------------------------------------------------------------------------------------------
 
-test('cada fila de «Afuera» va en un solo tema o al pie: nada se cuenta dos veces ni se pierde', () => {
+test('cada fila de «Frente externo» va en un solo tema o al pie: nada se cuenta dos veces ni se pierde', () => {
   const de = TEMAS.flatMap((t) => t.filas);
   assert.equal(new Set(de).size, de.length, 'una fila en dos temas');
   assert.deepEqual(DIMENSIONES.map(([id]) => id).filter((id) => !temaDeFila(id)), ['enfen']);
