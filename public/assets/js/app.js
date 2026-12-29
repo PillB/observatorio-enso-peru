@@ -1018,7 +1018,7 @@ const kindText = (it) => (it.kind && !it.ended ? html` · <span class="muted">${
 const CLASE = { pronostico: 'pronóstico', 'en-curso': 'situación en curso', reporte: 'reporte' };
 
 function officialItem(it, dep) {
-  const when = it.date ? html`<time datetime="${it.date}">${it.date.length > 10 ? F.fmtDateTime(it.date).replace(' (hora de Lima)', '') : F.fmtDate(it.date)}</time>` : '';
+  const when = it.date ? html`<time datetime="${it.date}">${F.fmtIssued(it.date, it.source)}</time>` : '';
   return html`<li class="feed-item">
     <div class="feed-meta"><span class="feed-inst">${it.institution}</span>${when ? html` · ${when}` : ''}${kindText(it)}</div>
     <h3 class="feed-title">${titulo(it, it.title)}</h3>
