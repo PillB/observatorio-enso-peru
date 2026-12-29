@@ -302,3 +302,24 @@ def test_el_panel_de_versiones_no_lee_nombres_de_codigo(abre):  # noqa: F811
     p.locator("#ver-btn").click()
     grupos = p.locator("[role='radiogroup']").evaluate_all("l => l.map((e) => e.getAttribute('aria-label'))")
     assert len(grupos) >= 2 and not [g for g in grupos if not g or not g[0].isupper()], grupos
+
+
+def test_tocar_en_el_menu_la_pestana_en_que_se_esta_lleva_a_su_principio(site, browser):  # noqa: F811
+    """No hacía nada: el menú cambiaba la dirección por la misma y nadie se enteraba."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, locale="es-PE")
+    p = ctx.new_page()
+    try:
+        p.goto(f"{base}?sitio=A#/historia")
+        expect(p.locator("#ev-table")).to_be_visible(timeout=20000)
+        expect(p.locator("main .skeleton")).to_have_count(0, timeout=15000)
+        p.mouse.wheel(0, 900)
+        p.wait_for_timeout(400)
+        assert p.evaluate("scrollY") > 300
+        pasos = p.evaluate("history.length")
+        p.locator('#nav a[data-route="historia"]').click()
+        p.wait_for_timeout(400)
+        assert p.evaluate("scrollY") == 0
+        assert p.evaluate("history.length") == pasos
+    finally:
+        ctx.close()

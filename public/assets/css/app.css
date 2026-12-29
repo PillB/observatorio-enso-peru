@@ -224,6 +224,8 @@ a.metric:hover { border-color: var(--brand); }
 .metric-name { font-weight: 700; font-size: 0.98rem; }
 .metric-scope { font-size: 0.78rem; color: var(--fg-3); }
 .metric-value { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+/* Con la letra al doble en un teléfono muy angosto, una cifra de 64 px no cabe en la pantalla. */
+@media (max-width: 340px) { .metric-value { font-size: min(2rem, 9vw + 0.5rem); } }
 .metric-value.warm { color: var(--warm); }
 .metric-value.cool { color: var(--cool); }
 .metric-value.na { color: var(--fg-3); font-size: 1.15rem; font-weight: 700; }
@@ -606,7 +608,7 @@ table.grd .chip { white-space: normal; }
 .fresh-panel > summary::-webkit-details-marker { display: none; }
 .fresh-panel > summary::after { content: '▾'; margin-left: auto; color: var(--fg-3); }
 .fresh-panel[open] > summary::after { content: '▴'; }
-.fresh-sum { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.fresh-sum { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; font-weight: 700; }
 .fresh-panel .table-wrap { margin-top: 12px; }
 .fresh-panel[data-state="al-dia"] { border-color: var(--line); }
 /* Informe técnico y perspectiva del ENFEN */

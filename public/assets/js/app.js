@@ -1647,7 +1647,7 @@ export function trackHeader(doc = document) {
 }
 
 function shell() {
-  initSite({ rerender: () => render() });
+  initSite({ rerender: () => render('estado') }); // otra versión de la vista: no se vuelven a pulsar los botones de la anterior
   trackHeader();
   $('#disclaimer').textContent = DISCLAIMER;
   const theme = storage('enso-theme');

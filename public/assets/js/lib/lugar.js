@@ -130,7 +130,8 @@ const abreTeclado = (el) => ESCRIBE.includes(el.type) && matchMedia('(pointer: c
 
 function vuelveFoco(s, raiz) {
   if (![document.body, raiz, null].includes(document.activeElement)) return; // la persona ya está en otra cosa
-  const el = s && busca(s, raiz, false);
+  if (!s) return; // no había foco que devolver (al recargar): el primer Tab sigue llevando a «Saltar al contenido»
+  const el = busca(s, raiz, false);
   if (el && !abreTeclado(el)) el.focus({ preventScroll: true });
   if (document.activeElement === document.body) raiz.focus({ preventScroll: true });
 }
@@ -157,7 +158,10 @@ export function sostiene(raiz, lugar, { firme = true } = {}) {
   const oyentes = new AbortController();
   let el = null, y = null, libre = false, lista = false, cuadro = 0;
   const quita = () => { raiz.style.minHeight = ''; document.body.style.overflowAnchor = ''; if (actual === h) actual = null; };
-  const suelta = () => { libre = true; cancelAnimationFrame(cuadro); oyentes.abort(); if (lista) quita(); };
+  // Con el ratón o el dedo, el alto se quita después del clic: quitarlo al apoyar movía el botón bajo el puntero y el
+  // clic caía al lado.
+  const trasElClic = () => ['pointerup', 'pointercancel'].forEach((t) => addEventListener(t, () => setTimeout(quita), { capture: true, once: true }));
+  const suelta = (e) => { libre = true; cancelAnimationFrame(cuadro); oyentes.abort(); if (lista) (e?.type === 'pointerdown' ? trasElClic : quita)(); };
   /** Alguien más movió la página: la vista, que va a su propia meta, o la barra de desplazamiento. */
   const movida = () => (!firme || lista) && y !== null && Math.abs(scrollY - y) > 2;
   /** La altura que deja el título donde estaba o, si ya no está, la que tenía la página. */

@@ -270,6 +270,7 @@ function bare(route) {
 function sameTab(e) {
   const a = e.target.closest?.('#nav a[data-route], #subnav a[data-route]');
   if (a?.dataset.route !== routeOf(location.hash) || e.ctrlKey || e.metaKey || e.shiftKey || !bare(a.dataset.route)) return;
+  if (a.getAttribute('href') === location.hash) return; // la misma dirección: app.js lleva al principio de la pestaña
   e.preventDefault();
   location.replace(a.getAttribute('href'));
 }
@@ -542,7 +543,7 @@ function switchVersion() {
   verLabel();
   syncNav(currentRoute);
   if (version() === 'B') compactNow(); else unfoldAll(main);
-  sostiene(main, place).termina();
+  sostiene(main, { ...place, alto: 0 }).termina(); // sin el alto de la otra versión: la B es mucho más corta
 }
 
 /** Quita del enlace los parámetros de vista previa: tras elegir, recargar muestra la elegida y no la del enlace. */
