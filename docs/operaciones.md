@@ -216,9 +216,12 @@ código que registra el pipeline esté en esta tabla. `archive-channel`,
 | `relay-sinadef-missing` | El recolector del Perú sube su copia, pero hace más de 36 horas que no cuenta las muertes del SINADEF, o nunca las contó. Dice qué anotó de su último intento. Mientras tanto el tablero sigue con la cuenta anterior y su fecha, y después dice que no hay | Leer el motivo. «Ya no trae la columna…» u otro cambio del archivo: corregir `python/enso/sinadef.py`, publicar el kit y ejecutar `otras-acciones/ACTUALIZAR` en el equipo. HTTP 403 o una verificación antirobots: el Minsa dejó de permitirlo, no se rodea y se le pide acceso |
 | `relay-n8n-missing` | La rama `data-n8n` no existe o no se pudo leer: no hay segundo canal si Actions no alcanza una fuente | Revisar el flujo «ENSO · Recolector n8n» ([n8n](n8n.md)) |
 | `relay-n8n-stale` | La última corrida de n8n tiene más de 36 h | Revisar que el flujo siga activo en n8n |
+| `n8n-flow-old` | El recolector o el boletín corren en n8n con una versión distinta de la del repositorio: lo que se arregló después no está en marcha. De los otros cinco flujos (validación, vigilante, reloj del Tablero, extractor y correo de confirmación) no se sabe qué versión corre | Importar en n8n el archivo que dice el mensaje ([n8n](n8n.md#cambios-y-actualizaciones)). Si es el del boletín, siga ahí el orden: primero se publica el sitio |
+| `n8n-bulletin-quiet` | El flujo del boletín lee la lista de suscripciones cada hora, también con `send` en `false`, y lleva más de un día sin leerla: nadie de la lista recibe avisos | En n8n, ver si el flujo está activo, si `use_list` está en `true` y qué dice su última ejecución ([n8n](n8n.md#cambios-y-actualizaciones)). Si se desactivó a propósito, volver a activarlo |
 | `relay-n8n-sources-down` | n8n corrió hoy, pero ninguna fuente le respondió | Nada en n8n: son las fuentes o la red de su nube; se usan copias de hasta 72 h |
 | `news-history-missing` | La publicación anterior no trajo el histórico de noticias tras tres intentos (el mensaje dice si no existe o si el sitio no respondió). Advertencia si se rehízo con la copia de `data-archive` (`sources/news/items.jsonl.gz`); error si tampoco se pudo leer la copia: se publican solo las notas de hoy y el histórico queda marcado `restarted`. El error se repite en cada corrida hasta que se lea la copia (la copia no pierde notas: el job `archive` solo le agrega) | Revisar el sitio publicado y el paso «News history backup» de la corrida |
 | `news-history-restored` | Esta corrida le agregó al histórico publicado notas de la copia de `data-archive` que no tenía (una corrida anterior no llegó a desplegar o lo publicó incompleto), o aceptó como está un histórico `restarted` porque `data-archive` no tiene copia | Ninguna: se resolvió sola |
+| `withdrawn-notes-unreadable` | `config/noticias-retiradas.json` tiene notas y el secreto `RETIRADAS_CLAVE` falta, es de otra lista, o el archivo está dañado: no se sabe cuáles son. La corrida publica los avisos oficiales y deja fuera todas las notas de prensa; el histórico no se pierde (está entero en `data-archive`) | Volver a poner el secreto, desde el gestor de contraseñas. Si se perdió, rehacer la lista con el registro privado ([Retirar una nota](#retirar-una-nota-a-pedido-de-una-persona)) |
 | `news-reader-restored` | Informativa: notas de feeds que se leen una vez al día que vienen de su última lectura (guardada en la caché de Actions), porque la corrida que las leyó no llegó a publicar | Ninguna |
 | `feeds-reader-unknown` | Los feeds que se leen una vez al día no se pidieron: no había estado guardado (la caché de Actions no se leyó) y la publicación anterior no bastaba (el sitio no respondió, o una corrida que no llegó a publicar pudo haberlos pedido), así que no se sabía cuándo se pidieron por última vez. Esa corrida cuenta como su pedido: se vuelven a pedir 20 h después | Ninguna si es aislada; si se repite, revisar el sitio y el paso «Restore the reader-feed state» |
 | `site-file-large` | Un archivo de la publicación pesa 20 MiB o más (el mensaje dice cuál); Cloudflare Pages no sirve archivos de más de 25 MiB y uno así hace fallar el despliegue entero | Si es una parte de `news/partes/`, bajar `partes.BUDGET`; si es otro archivo, publicarlo en partes (`python/enso/partes.py`, `SEGMENTED`) antes de que llegue a 25 MiB |
@@ -303,6 +306,9 @@ código que registra el pipeline esté en esta tabla. `archive-channel`,
 | `escenario-seed` | No había escenario en la publicación anterior y no se pudo leer el SIGRID: se publica la copia incluida en el sitio (`public/assets/capas/escenario-distritos.json`) | Normal en el primer despliegue o en un hosting nuevo; si se repite, ver `escenario-unreachable` y regenerar la copia con `python -m tools.build_escenario_distritos` |
 | `boletin-edicion` | Informativo: número de la edición del boletín y cuántos cambios trae (y si alguno es inmediato) | Nada ([boletin](boletin.md)) |
 | `boletin-sin-anterior` | No se pudo leer el boletín publicado (el sitio no respondió): la numeración de ediciones vuelve a la N° 1. El correo de n8n lo reconoce por la fecha y manda el boletín completo | Nada, salvo que se repita: revisar que el sitio responda ([boletin](boletin.md)) |
+| `correccion-invalida` | Una corrección de `config/correcciones-boletin.json` está mal escrita; no se publicó. El mensaje dice qué le falta | Rehacerla con `python -m tools.corregir_aviso` ([pasos](#corregir-un-aviso-ya-mandado)) |
+| `correccion-sin-arreglo` | El boletín todavía muestra el aviso con el nivel equivocado, así que la corrección espera y nadie la recibió | Arreglar el dato; la corrección sale en la publicación siguiente ([pasos](#corregir-un-aviso-ya-mandado)) |
+| `correccion-vieja` | Después de escribir la corrección y antes de publicarla, el boletín dijo un nivel más alto (o el mismo, en un cambio importante): saldría contando menos de lo que se dijo, así que espera | Repetir la orden para ese aviso ([paso 6](#corregir-un-aviso-ya-mandado)) |
 | `boletin-exception` | El armado del boletín falló por un error de programa; la publicación sale sin `boletin.json` y la pestaña Boletín lo dice. El correo de n8n no manda nada (el último boletín envejece y, pasadas 36 h, su flujo falla) | Revisar la traza y `python/enso/boletin.py` |
 | `catalogo-exception` | No se pudo armar la lista de todas las fuentes (`catalogo-fuentes.json` y su CSV) por un error de programa; la publicación sigue y Metodología dice que la lista no está disponible | Revisar la traza y `python/enso/catalogo.py` |
 | `escenario-exception` | La lectura del escenario falló por un error de programa; se conserva lo publicado | Revisar la traza y `python/enso/cenepred_escenario.py` |
@@ -399,8 +405,9 @@ HTML; para esas, `MENTIONS` exige que el HTML nombre el archivo documentado.
 - **Relanzar a mano:** Actions → `observatory` → Run workflow. La opción
   `archive_save` pide copias nuevas al Internet Archive.
 - **Probar sin red:** ver el README (publicación con `--fixtures`).
-- **Volver a una publicación anterior:** relanzar el despliegue de una
-  corrida anterior desde Actions, o revertir el commit en `main`.
+- **Volver a una publicación anterior:** ver
+  [Volver a una publicación anterior](#volver-a-una-publicación-anterior). Si lo que está mal es un aviso que ya salió por
+  correo, ver [Corregir un aviso ya mandado](#corregir-un-aviso-ya-mandado).
 - **Fuente que cambió de URL:** editar su entrada en `SOURCES` y añadir la
   URL nueva al principio de la lista; las anteriores quedan como respaldo.
 - **Conflicto en `registry/sources.json` o `n8n/dist/`:** son archivos
@@ -434,9 +441,297 @@ HTML; para esas, `MENTIONS` exige que el HTML nombre el archivo documentado.
   histórico se da por no leído (`news-history-missing`, con el motivo) y se rehace con la copia
   de `data-archive`, nunca con un histórico más corto. Con `DEPLOY_TARGET=github-pages` no hay
   funciones: ahí solo existen las partes.
-- **Quitar una nota del histórico de noticias** (p. ej. a pedido de un
-  medio): hoy no se puede sin tocar el código. El histórico publicado es de
-  solo anexar y su copia en `data-archive` (`sources/news/items.jsonl.gz`)
-  lo completa en cada corrida, así que una nota borrada en un lado vuelve
-  desde el otro. Haría falta una lista de notas retiradas que el pipeline
-  filtre al leer los dos.
+- **Quitar una nota del histórico de noticias**: con la lista de notas retiradas. Ver
+  [Retirar una nota a pedido de una persona](#retirar-una-nota-a-pedido-de-una-persona).
+
+## Volver a una publicación anterior
+
+Sirve cuando un cambio rompió el sitio o publicó algo equivocado y el arreglo va a tardar. Con la publicación anterior en
+línea, el sitio deja de actualizarse y no sale ningún aviso nuevo por correo, tampoco los verdaderos: no lo deje así más de un
+día, y arregle cuanto antes si hay un aviso rojo en curso.
+
+1. **Pare el correo.** En n8n, flujo del boletín, nodo **Configuración**, `send` en `false`, y guarde (en n8n 2.x, también
+   publique). Si está abierta la incidencia `n8n-flow-old` del boletín, este paso no se puede saltar: el flujo viejo toma una
+   edición de número menor por una serie nueva y, cuando el sitio siga desde ahí, le manda el boletín completo a todos.
+2. **Elija a cuál volver.** En Cloudflare → Workers & Pages → `enso-peru` → **Deployments**, cada despliegue dice «publicación
+   20261225T0126Z-…» y tiene su propia dirección. Ábrala y compruebe ahí que lo que está mal todavía no lo estaba.
+   Anote esa dirección y también la del despliegue equivocado: el paso siguiente la usa.
+   Si después de esa fecha se [retiró una nota](#retirar-una-nota-a-pedido-de-una-persona), la publicación de antes la trae de vuelta:
+   elija una de después del retiro. Cuándo se fusionó cada uno, en la misma hora y con el mismo formato que «20261225T0126Z»
+   (primero ponga su copia al día: la lista de retiros es la de `main`):
+
+   ```
+   git switch main && git pull
+   TZ=UTC git log --first-parent -m --date=format-local:%Y%m%dT%H%MZ --format=%cd origin/main -- config/noticias-retiradas.json
+   ```
+
+   Esa hora no basta: la de la publicación se pone al terminar la corrida, que pudo empezar antes de la fusión. Compruébelo en el
+   despliegue que eligió, desde `python/` y con la clave en `RETIRADAS_CLAVE`. Debe decir «0 reapariciones»; si le falta un
+   archivo o su copia de la lista está vacía, dice que no revisó nada:
+
+   ```
+   read -r sitio                                  # pegue su dirección, https://<id>.enso-peru.pages.dev
+   d=$(mktemp -d) && mkdir "$d/news" "$d/geo"     # una carpeta nueva cada vez: una bajada que falla no deja ver la de antes
+   for f in news/items.jsonl news/items.csv news/clusters.json geo/items.json; do curl -fsS "$sitio/data/$f" -o "$d/$f" || rm -f "$d/$f"; done
+   python -m tools.retirar_nota --revisar "$d"
+   ```
+
+   Si no hay ninguna buena, el error es más grave que la nota y el arreglo tarda horas, vuelva igual, y al terminar borre ese
+   despliegue.
+3. **¿Lo equivocado ya salió por correo?** Escriba ahora la corrección ([abajo](#corregir-un-aviso-ya-mandado)). Después de volver
+   atrás, las ediciones equivocadas ya no están en el sitio y la herramienta no las encuentra: habría que darle la dirección del
+   despliegue equivocado con `--boletin`. Guárdela en el mismo PR que el arreglo.
+4. **Pare lo que publica, en este orden.** Actions → `watchdog` → ⋯ →
+   [**Disable workflow**](https://docs.github.com/es/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) (si no,
+   el vigilante vuelve a activar la actualización). Después cancele las corridas de `observatory` en marcha o en espera.
+5. **Vuelva**, por una de las dos vías:
+   - **Cloudflare**, para cualquiera de los últimos 30 días: en ese despliegue, ⋯ →
+     [**Rollback to this deployment**](https://developers.cloudflare.com/pages/configuration/rollbacks/). Vuelven también las
+     funciones (`/api/*`) de ese día. No cambia ninguna incidencia.
+   - **GitHub**, para los últimos 3 días, también desde el teléfono: abra la corrida de `observatory` de esa publicación y
+     [repita solo el trabajo](https://docs.github.com/es/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs) `deploy`
+     (**Re-run job**). Tarda de 2 a 8 minutos. No repita la corrida entera: volvería a leer las fuentes con el código viejo.
+     Al terminar empieza `despues-de-publicar`: no toca las incidencias, porque ve que otra corrida más nueva ya terminó, y corre las
+     pruebas sobre la publicación a la que volvió. Para una publicación del 28 de diciembre de 2026 o de antes use Cloudflare: GitHub
+     repite cada corrida con el flujo de su commit, y el de entonces cerraba las incidencias de ahora.
+
+   No suba una carpeta a mano en Cloudflare: así se pierden las funciones.
+6. **Desactive `observatory`** (⋯ → **Disable workflow**). Sin esto, la corrida siguiente o la próxima fusión vuelve a publicar
+   lo que está mal. Después mire `watchdog`: si empezó una corrida programada desde el paso 4, lo volvió a activar (trabajo
+   `keepalive`), y él activaría `observatory`. Desactívelo otra vez y cancele esa corrida. Cancele también lo que haya empezado o esté en
+   espera en `observatory` desde el paso 4: desactivarlo no lo detiene. `tablero` pide una publicación si el SENAMHI tiene un pronóstico más
+   nuevo que el del sitio, y eso pasa en cuanto se vuelve a una publicación de otro día. Con `observatory` desactivado, su trabajo
+   `pronostico` puede salir en rojo hasta el paso 8: no es otra falla.
+7. **Compruebe**, desde `python/`: `python -m tools.verify_live --base https://enso-peru.pages.dev/ --expect <publicationId>`.
+   Mire también en el sitio lo que estaba mal, y que `/api/boletin/estado` diga `"enabled":true`.
+8. **Arregle y siga.** Fusione el arreglo, o un PR que revierta el cambio, con la corrección si la hay. Active `observatory`,
+   láncela a mano y repita el paso 7 con la publicación nueva. Después active `watchdog`. Si había una corrección, compruebe que
+   está en `data/boletin.json` → `corrections` y que `correctionsHeld` está vacío. Solo entonces ponga `send` en `true`: si el correo
+   anda entre la vuelta atrás y la corrección, a quien se suscriba en ese rato le llega el boletín con el error, y quien recibe el
+   resumen diario o semanal puede recibir la corrección de una edición que no le llegó (T26).
+
+**El primer correo después de volver** cuenta los cambios desde la última edición que sigue valiendo y dice también qué departamentos están
+ahora en naranja o rojo, o llegan a ese nivel en los próximos días, con su fecha. Puede repetir algo que la persona ya leyó. Sale con la
+primera edición nueva: **si los datos arreglados son iguales a los de la publicación a la que volvió, no hay edición nueva ni correo** hasta
+que cambie otra cosa, y entre dos ediciones han pasado hasta 26 horas. Si la edición retirada dio por cancelado un aviso rojo o naranja
+que sigue, o dijo que bajó, escriba a mano, como dice [«Cuánto tarda»](#corregir-un-aviso-ya-mandado).
+
+**Volver antes de arreglar también limpia el dato.** Cada corrida toma la publicación en línea como la anterior: si una fuente
+no contesta, repite su último valor. Con la publicación equivocada en línea, repetiría el equivocado.
+
+**Lo que no vuelve atrás:** los correos ya mandados, las suscripciones y las correcciones de lugar (D1), la rama `data-archive`,
+las incidencias y los flujos de n8n.
+
+**Ensayado el 25 de diciembre de 2026 en una computadora, sin tocar producción**, con dos publicaciones reales (la del 24 de
+diciembre a las 22:29 de Lima, edición 87, y la del 23 a las 21:19, edición 81), cada una con las funciones de su commit,
+servidas por turnos con `wrangler pages dev` y la misma base D1. `verify_live` reconoció cada una; la suscripción hecha con la
+publicación nueva siguió activa con la anterior; las funciones unieron el histórico de noticias de cada día (28 683 y 29 279
+líneas). Con el sitio en la edición 81, el boletín no mandó nada. En la edición siguiente, el flujo viejo le mandó el boletín
+completo a todos, y el nuevo, solo los avisos posteriores a la 81: quien ya los había recibido los recibe otra vez, en un correo.
+El ensayo no probó a quien se suscribió mientras lo equivocado estaba en línea, y las revisiones hallaron que esa persona se
+quedaba sin el siguiente aviso rojo: desde entonces el flujo compara las ediciones por fecha, y lo cuidan las pruebas de
+`n8n/test/boletin.test.mjs`.
+**No se han ensayado los botones** de Cloudflare ni de GitHub: hacerlo cambia el sitio en línea y lo decide el propietario.
+
+## Corregir un aviso ya mandado
+
+El correo sale solo cuando el sitio muestra un aviso rojo o naranja nuevo. Si ese aviso estaba mal, arreglar el dato no se lo
+dice a quien lo recibió: a la mañana siguiente le llega «baja de rojo a sin avisos», y quien pidió solo los importantes no
+recibe nada. En la falsa alarma de Hawái de 2018 la corrección tardó 38 minutos porque nadie la tenía prevista
+([informe de la FCC](https://docs.fcc.gov/public/attachments/DOC-350119A1.pdf)).
+
+**Primero, mire la página de la institución.** Si ella cambió o canceló su aviso, no hay nada que corregir: el sitio lo dice solo
+(«Cancelado», «baja»). Si el sitio mostró de menos, o dio por cancelado un aviso que seguía vigente, tampoco: al arreglar el
+dato, el aviso sale como nuevo. La excepción es si el sitio volvió a una publicación anterior que ya lo mostraba bien
+([el primer correo después de volver](#volver-a-una-publicación-anterior)).
+
+1. **Pare el correo:** en n8n, `send` en `false` en el nodo **Configuración**, y guarde (en n8n 2.x, también publique). Así el
+   error no sale otra vez en un resumen. Pero tampoco salen los avisos verdaderos: si una institución publica un naranja o un rojo
+   nuevo antes de que la corrección esté lista, vuelva a ponerlo en `true`.
+2. **Busque el aviso**, desde `python/`: `python -m tools.corregir_aviso --listar` muestra lo que dijeron las últimas ediciones, con la
+   clave de cada aviso y el nivel que dimos en cada departamento. Si el sitio ya volvió a una publicación anterior, agregue
+   `--boletin https://<id>.enso-peru.pages.dev/data/boletin.json`, con la dirección del despliegue equivocado.
+3. **Escriba la corrección:** la clave y, por cada departamento equivocado, qué nivel da el aviso. Antes escriba
+   `enlace=$(cat)`, pulse Intro, pegue la dirección de la página donde lo comprobó, y pulse Intro y Ctrl+D. (Muchas direcciones del
+   SENAMHI llevan `&`: pegada dentro de la orden, la terminal la corta ahí y ejecuta el resto.)
+
+   ```
+   python -m tools.corregir_aviso CLAVE --dice 20=amarillo 24=ninguno --enlace "$enlace"
+   ```
+
+   Los niveles son `rojo`, `naranja`, `amarillo`, `ninguno` (el aviso no le daba nivel a ese departamento) y `sin-confirmar`. Son
+   los que dice la institución, no lo que creemos. La herramienta muestra el correo tal como saldría. Si está bien, repita con
+   `--escribir`: la agrega a `config/correcciones-boletin.json`.
+
+   Dé solo los departamentos donde lo que dijimos estaba mal. El mismo aviso puede ser cierto en los demás, y el correo dice que en
+   ellos no se encontró error. Si lo que publicamos no era un aviso, diga por qué: `--motivo cancelacion` o `--motivo simulacro`. Las
+   frases son fijas, para que ninguna se lea como «ya no hay peligro».
+4. **¿Aún no se sabe qué dice la institución?** No espere: `--dice 20=sin-confirmar`. El correo dice que el nivel está sin confirmar y
+   que se trate como vigente, y sale sin arreglar el dato. No junte en la misma orden un departamento ya comprobado y otro en duda:
+   la corrección entera esperaría al arreglo. Primero la duda, y después lo comprobado.
+5. **¿Se supo algo más?** Repita la orden solo con lo nuevo. Hay una corrección por aviso: la siguiente trae los departamentos de la
+   anterior y toma su lugar, y cada persona recibe solo lo que cambió. Si el nivel dudoso era el correcto, dé ese mismo nivel y el
+   correo lo confirma.
+
+   La herramienta avisa con «OJO» si después de la corrección anterior dijimos un nivel más alto: el correo dirá que ese nivel fue un
+   error. Si el aviso sí lo tuvo y después bajó, repita la orden con `--decia 20=naranja`: el nivel que estuvo mal es ese, y del rojo no
+   se dice nada. Sirve también la primera vez, cuando dijimos dos niveles y solo el más bajo estaba mal. Si el nivel que se puso en
+   duda era cierto y el aviso bajó después, dé ese nivel (`--dice 20=rojo`): el correo lo confirma y dice cuál rige ahora. Si después hay
+   que corregir uno más bajo, publique antes esa respuesta: con `--decia` la herramienta no deja reemplazar una que no ha salido.
+6. **Arregle el dato en el mismo PR.** Mientras el boletín muestre más de lo que dice el aviso, la corrección espera
+   (`correccion-sin-arreglo`): si no, el correo diría una cosa y el sitio otra. También espera si, antes de publicarse, el boletín dijo
+   algo peor de esos departamentos (`correccion-vieja`): mire otra vez el aviso, repita la orden con `--escribir` y fusione. La nueva
+   toma el lugar de la que no salió. Si la herramienta muestra «OJO: el sitio muestra ese aviso con menos nivel» o «ya no muestra ese
+   aviso», y el aviso sigue vigente, arregle también eso.
+   La de un aviso de ríos no espera si ese día nadie puede leer su lista. Arregle el dato igual, en el mismo PR: cuando la lista se vuelva a
+   leer, el sitio diría otra vez el nivel equivocado. Si el sitio lo leyó otra vez después de la hora en que usted miró el aviso, el Boletín
+   lo sigue contando como «sin confirmar», aunque la corrección ya haya salido: pudo volver a ser cierto.
+   Lo fusiona el propietario.
+7. **Compruebe la publicación:** en `data/boletin.json`, `corrections` tiene la corrección y `correctionsHeld` está vacío. La
+   pestaña Boletín la muestra arriba.
+8. **Ponga `send` en `true`.** En la hora siguiente, la ejecución de n8n dice «Corrección de un aviso ya mandado: N correos».
+
+**Cuánto tarda:** la fusión, la publicación (de 45 a 85 minutos) y hasta una hora de n8n. Si el error no puede esperar eso,
+mande a mano, desde la misma cuenta de Gmail, el texto que mostró la herramienta, y agregue al final: «Para dejar de recibir el
+boletín, use el enlace «Darse de baja» de cualquier boletín anterior, o responda este correo». Los destinatarios van en copia
+oculta: son `to` y `bcc` del nodo **Configuración** y las suscripciones activas, que se ven en la salida de «Leer suscripciones»
+de la última ejecución. No copie esa lista fuera de n8n y de Gmail. La corrección se escribe igual, para que quede en el sitio y en
+los resúmenes; quien ya recibió la suya a mano la recibirá otra vez.
+
+La reciben una sola vez quienes recibieron una edición equivocada, con cualquier frecuencia; quien pidió solo los importantes, si el
+error salió en un cambio importante. A veces le llega también a quien recibió correos de esas fechas, pero no la frase equivocada (T54).
+En las ediciones guardadas, la frase equivocada pasa a decir lo de ahora, y ningún resumen
+pendiente la anuncia. La corrección se publica 14 días.
+
+**Lo que no cubre.** En los dos primeros casos, la única vía es el correo a mano, con un texto propio:
+
+- **El estado de alerta del ENFEN** y los avisos que el sitio dio por cancelados: la herramienta corrige avisos nuevos, que
+  suben o que empiezan.
+- **Un nivel correcto en la fecha equivocada** (un rojo de mañana mostrado hoy). La corrección habla del nivel, no del día: diría que
+  un rojo verdadero fue un error nuestro. Diga en el correo qué nivel es, desde cuándo rige y que no lo dé por pasado.
+- **Un aviso mal ubicado que sí rige en otro departamento** que no nombramos. La corrección quita el lugar equivocado; el que faltaba
+  sale solo, como aviso, al arreglar el dato.
+- **Quien cambió su frecuencia** después del correo equivocado puede quedarse sin ella: el flujo guarda hasta qué edición mandó
+  cada vía, no cada correo.
+- **Una vuelta atrás con el correo andando.** Si no se paró el envío, alguien puede quedarse sin la corrección, o recibir la de
+  una edición que no le llegó (T26).
+- **Las ediciones anteriores a este cambio** no guardan el nivel de cada departamento. En un aviso que ya terminó, `--listar`
+  muestra en todos el más alto: compruébelo antes con el correo que salió.
+
+El flujo importado en n8n tiene que conocer las correcciones: si hay una incidencia `n8n-flow-old` del boletín, impórtelo antes.
+
+## Retirar una nota a pedido de una persona
+
+El sitio publica titulares y resúmenes de prensa que nombran a personas. Quien aparece en una nota puede pedir que se
+retire. Esta es una lectura de la [Ley 29733](https://www.gob.pe/institucion/congreso-de-la-republica/normas-legales/243470-29733)
+y su [reglamento, DS 016-2024-JUS](https://cdn.www.gob.pe/uploads/document/file/7568330/6426760-decreto-supremo-n-016-2024-jus-reglamento-de-la-ley-n-29733-ley-de-proteccion-de-datos-personales-publicado-nov-2024.pdf),
+hecha por una IA: **falta que la revise un abogado**, sobre todo antes de negar un pedido.
+
+**Todo lo que diga de quién es la nota queda fuera del repositorio**: ni en un commit, ni en un PR, un issue, una prueba o
+un mensaje del registro. Si alguien abre un issue público pidiendo un retiro, copie los datos al registro privado, borre
+el issue y responda en privado.
+
+**El registro privado.** Hay que poder probar que se respondió, y guardar con qué (art. 68.4 del reglamento). Es un documento que
+solo ve quien atiende los pedidos, fuera del repositorio, en la misma cuenta de correo a la que llegan. De cada pedido guarda solo
+esto: la fecha, el nombre y el correo de la persona, el enlace de la nota, la decisión con su motivo y la respuesta enviada. No
+guarda copias de DNI. Cada pedido se borra a los dos años de respondido, salvo que haya un reclamo abierto; ese plazo es una
+propuesta y también lo revisa el abogado.
+
+**Qué se decide, en este orden:**
+
+| Caso | Qué se hace |
+|---|---|
+| Menor de edad, víctima de violencia, datos de salud o domicilio | Se retira siempre, lo pida quien lo pida |
+| Dato falso o viejo (caso archivado, absolución) | Se retira |
+| Persona particular nombrada de paso | Se retira |
+| Persona particular en un asunto que hoy es de interés público | Se pesa el tiempo, la exactitud, el daño y si hace falta el nombre. Aquí casi nunca hace falta |
+| Funcionario o candidato, por su función | Se queda y se corrigen los errores. Se vuelve a ver cuando deja el cargo |
+| Orden de un juez o de la autoridad de datos personales | Se cumple en su plazo |
+
+**Plazos** (días hábiles): desde que llega el pedido, la nota deja de mostrarse mientras se revisa. La respuesta tiene un
+máximo de 10 días (art. 69.3). Se amplía una sola vez, por otros 10 como máximo, y el motivo hay que decírselo a la persona dentro
+de los primeros 10 (art. 71). La meta aquí es retirarla el primer día y responder en cinco.
+
+**Identidad:** no pida el DNI de entrada. Basta el nombre como sale en la nota y que responda desde el mismo correo. Alguien puede
+hacerse pasar por otra persona para esconder una nota (T29), pero un retiro equivocado se puede deshacer (abajo) y una carpeta con
+copias de DNI es un riesgo nuevo.
+
+**Pasos:**
+
+1. La primera vez, cree la clave de la lista con `python -m tools.retirar_nota --clave-nueva`. Guárdela en su gestor de
+   contraseñas y como secreto `RETIRADAS_CLAVE` del repositorio (Settings → Secrets and variables → Actions). Si se pierde,
+   hay que rehacer la lista desde el registro privado.
+2. Baje el histórico completo: `sources/news/items.jsonl.gz` de la rama `data-archive`.
+3. Con la clave en la variable `RETIRADAS_CLAVE`, busque la nota desde `python/`:
+   `enlace=$(cat)`, Intro, pegue el enlace, y pulse Intro y Ctrl+D; después,
+   `python -m tools.retirar_nota "$enlace" --historico items.jsonl.gz`. (Un enlace o un titular pegado dentro de la orden puede traer
+   comillas, `&` o `$`, y la terminal los ejecuta. Con `read` ejecuta la segunda línea, si lo pegado trae dos.) Muestra todas sus
+   copias; la misma nota suele llegar también por Google Noticias. Si la persona no dio el enlace, `python -m tools.retirar_nota --buscar --historico
+   items.jsonl.gz` pregunta el nombre y muestra las notas que lo dicen. Revise que todas sean la misma y repita con `--escribir`.
+4. Haga un PR solo con `config/noticias-retiradas.json`, con el título «retirar una nota» y nada más. La lista guarda claves
+   que no dicen qué nota es.
+5. Tras la publicación, bájela y revísela con las órdenes del paso 2 de [Volver a una publicación
+   anterior](#volver-a-una-publicación-anterior) y la dirección `https://enso-peru.pages.dev`: debe decir «0 reapariciones». La lista también quita la nota de la copia de `data-archive`, y no deja que vuelva desde el feed. La primera
+   vez que la lista tiene notas, la corrida vacía además los archivos de cada día de esa rama (`sources/news/<día>.jsonl`): quitar
+   solo la nota la mostraría entera en el commit, como la única línea borrada. No se pierde nada, porque el histórico completo ya
+   trae las demás.
+6. Si la nota estaba en Memoria de desastres, el catálogo se reconstruye con la clave puesta. No haga un PR solo para eso: su
+   diferencia mostraría el registro retirado como lo único que cambió. Espere a la cosecha siguiente, que cambia muchos, o
+   láncela (`memoria-cosecha`).
+7. Busque el enlace y el titular en el repositorio y en todas sus ramas públicas, desde la raíz. Escriba otra vez `enlace=$(cat)` y
+   pegue el enlace como en el paso 3 (si abrió otra terminal, o si buscó por nombre, está vacío), y luego `titular=$(cat)` y el titular,
+   en una sola línea. Después:
+   `git fetch origin && git grep -lF -e "$enlace" -e "$titular" $(git for-each-ref --format='%(refname)' refs/remotes/origin)`.
+   Tarda unos minutos, y no ve lo que está comprimido. Anote en el registro privado en qué ramas sale: la respuesta lo dice. `data-n8n`
+   la reescribe el recolector cada noche con lo que los medios publican, así que la nota sale de ahí cuando el medio deja de
+   listarla. Las ramas `bot/fixtures/*` y `bot/news-probe/*` guardan copias de prueba: si la nota está en una que ya nadie usa, pida
+   al propietario que la borre. Si aparece en los
+   datos de prueba (`python/tests/fixtures/live-run/`, `python/tests/fixtures/news-probe/`,
+   `python/tests/fixtures/sources/`, `python/tests/geo/gold-noticias.jsonl` y `holdout-noticias.jsonl`), cambie ahí el nombre
+   por uno inventado, junto con otros cambios de esos archivos. Quien lee el historial todavía ve la versión anterior.
+8. Borre los despliegues anteriores en Cloudflare Pages: cada uno conserva la publicación de su día en su propia dirección. Espere a
+   que haya dos publicaciones buenas después del retiro: desde que los borre, solo se puede [volver](#volver-a-una-publicación-anterior)
+   a esas.
+   Si la nota tenía una corrección de lugar, borre su fila en la consola.
+9. Responda a la persona y anote en el registro privado las fechas, la decisión y la respuesta enviada.
+
+**Si el retiro fue un error**, quitar las claves no trae la nota de vuelta: ya salió de la copia. Revierta el commit de la lista,
+saque la copia anterior del historial de `data-archive` y únala a la de hoy:
+
+```
+git fetch origin data-archive
+git log --format='%h %cd' origin/data-archive -- sources/news/items.jsonl.gz    # elija el último de antes del retiro
+git show <commit>:sources/news/items.jsonl.gz > antes.jsonl.gz
+git worktree add -B data-archive ../copia origin/data-archive
+python3 python/tools/merge_history.py antes.jsonl.gz ../copia/sources/news/items.jsonl.gz
+git -C ../copia commit -am "archive: histórico de noticias" && git -C ../copia push origin data-archive
+```
+
+Hágalo con la lista ya revertida y `RETIRADAS_CLAVE` puesta: si no, el programa vuelve a quitar la nota o no hace nada. La corrida
+siguiente la agrega al sitio (`news-history-restored`).
+
+**Lo que no se puede borrar**, y hay que decírselo: el historial de git de `main`, de `data-archive` y de `data-n8n`, y las respuestas
+crudas de los medios que guardan `data-archive` (`sources/news-*`) y, mientras el medio liste la nota, `data-n8n`. Son ramas
+públicas, y la lista de retiradas no las filtra: quitarlas exige reescribir la rama, y eso lo decide el propietario. Tampoco las
+copias que otros bajaron, los correos ya enviados, los buscadores y la nota del propio medio. Desde ahora `/data/news/*` y `/data/archive/*` llevan
+`X-Robots-Tag: noindex`, para que los buscadores no las guarden.
+
+**Dos cosas que esta lista nunca hace.** No retira un aviso oficial, aunque tenga el mismo titular. Y si la clave falta, no
+detiene el sitio: esa corrida publica los avisos oficiales con sus correcciones de lugar, deja fuera todas las notas de prensa y
+abre la incidencia `withdrawn-notes-unreadable`. La copia de `data-archive` no se toca, y el histórico vuelve entero cuando la
+clave esté puesta. La cosecha de Memoria sí se detiene sin la clave: publicar un catálogo con la nota retirada sería peor.
+
+**Texto para responder:**
+
+> Retiramos la nota de nuestro sitio, de los archivos descargables y de la copia del histórico el [fecha], y evitamos que
+> vuelva a entrar. Los archivos eran públicos y otras personas pudieron copiarlos. El proyecto en GitHub, que también es público,
+> conserva versiones anteriores y copias de lo que publicaron los medios, donde la nota puede seguir [en: …]. No controlamos la nota del medio original ni los buscadores: puede pedírselo a [medio] y al buscador.
+>
+> Guardamos en un registro privado su nombre, su correo, el enlace de la nota y esta respuesta, para poder probar que
+> atendimos su pedido. Está en [servicio y país] y lo borramos a los dos años.
+
+Si no se retira, la respuesta dice el motivo concreto y que la persona puede reclamar ante la Dirección de Protección de Datos
+Personales del Ministerio de Justicia y Derechos Humanos, o presentar un hábeas data. Lleva también el párrafo del registro privado:
+de un pedido negado se guardan los mismos datos.
+
+El correo al que se escribe un pedido todavía no está en el sitio: lo elige el propietario.
