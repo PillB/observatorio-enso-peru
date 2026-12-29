@@ -142,8 +142,8 @@ test('una pestaña oculta también suelta lo interno al vencer', async () => {
   assert.equal(c.estado().docs.interno, null);
 });
 
-test('un documento de versión 2 no reemplaza al anterior y se avisa cuál', () => {
-  const nuevo = { ...copia(), externo: { schema: 'tablero-externo/2' }, prospectiva: null };
+test('un documento de una versión que no se conoce no reemplaza al anterior y se avisa cuál', () => {
+  const nuevo = { ...copia(), externo: { schema: 'tablero-externo/3' }, prospectiva: null };
   const { docs, raros } = aceptar(DOCS, nuevo);
   assert.deepEqual(raros, ['externo']);
   assert.equal(docs.externo, DOCS.externo);

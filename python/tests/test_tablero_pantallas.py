@@ -307,8 +307,8 @@ def test_al_vencer_la_sesion_el_detalle_abierto_se_cierra_y_se_vacia(abre):
     assert "venció" in page.locator(".tb-avisos").inner_text()
 
 
-def _version_dos(api):
-    api.docs["externo"] = {"schema": "tablero-externo/2", "indicadores": "otra cosa"}
+def _version_nueva(api):
+    api.docs["externo"] = {"schema": "tablero-externo/3", "indicadores": "otra cosa"}
 
 
 #: Falla provocada → qué dice la página y cuánto tarda en saberlo. Lo último válido sigue a la vista con su hora.
@@ -316,7 +316,7 @@ FALLAS = {
     "sin_red": (lambda api: setattr(api, "falla", "red"), "Sin conexión con el servidor. Lo que ve es de las 07:10.", 0),
     "error_500": (lambda api: setattr(api, "falla", 500), "El servidor respondió 500. Lo que ve es de las 07:10.", 0),
     "cuelga": (lambda api: setattr(api, "falla", "cuelga"), "El servidor no responde. Lo que ve es de las 07:10.", 20_000),
-    "version_2": (_version_dos, "Llegó una versión nueva de los indicadores externos", 0),
+    "version_nueva": (_version_nueva, "Llegó una versión nueva de los indicadores externos", 0),
 }
 
 

@@ -1,6 +1,6 @@
 # Tablero: datos externos
 
-`python -m enso.tablero.externo` arma cada hora el documento `tablero-externo/1` ([contrato](contrato/externo.schema.json)):
+`python -m enso.tablero.externo` arma cada hora el documento `tablero-externo/1` ([contrato](contrato/externo.schema.json); `/2` es el mismo sin los campos vacíos, y la pantalla y el servidor aceptan los dos):
 lo que dicen hoy las instituciones, para la mitad izquierda de la pantalla «Cómo amaneció». `tablero.yml` lo comprueba y lo
 envía a `/api/tablero/ingesta/externo`.
 
@@ -262,6 +262,12 @@ dengue, leptospirosis, diarreas, respiratorias, neumonías, camas y agua. La for
 uno. Salen de las tablas públicas de cada recolector (`ext_acumulado`), y lo anterior a ellas, de `data/tablero/series-referencia.json`. `totales`, en la `serie` de las camas, es cuántas
 camas había cada día. La luz empieza el 28 de noviembre y las vías cerradas el 20 de diciembre: antes no se guardaban.
 Cada cuenta termina en el último día completo que su tabla llegó a ver: los que faltan no son ceros, y `atraso` dice cuántos son. `juntos` son los registros de una sola falla del sistema eléctrico: cuentan en el total y no en el cambio.
+`avisos-lluvia:PE` trae `nuevos`, los avisos de lluvia por el día en que empezaron, y `rojos`, 1 en cada día en que algún distrito tuvo uno rojo: la suma son días y no avisos.
+
+**La cifra ya calculada de un periodo (`periodos`).** Hay cifras que no salen de sumar ni de promediar días: el mayor caudal, o los lugares distintos que recibieron ayuda. Su lector las
+manda hechas, cada una con `valor`, `desde` y `hasta`: `temporada` (desde el 1 de noviembre), `mes` (28 días) y `semana` (7). `minimo: true` se escribe «al menos», y `nota` (60 letras como
+máximo) va junto al valor: «sin confirmar». Un periodo que no se sabe no se manda, y la pantalla deja la última lectura. No llevan variación, porque no hay con qué comparar. Si una fila trae
+`periodos` y `serie`, manda `periodos`.
 
 **Una empresa de agua que deja de anotar.** Un cero de la SUNASS vale solo si la empresa sigue anotando. Si tenía 8 cortes o más en un mes y
 lleva 14 días sin ninguno, su departamento sale sin dato, con el nombre de la empresa y el día de su última anotación, salvo que otro corte

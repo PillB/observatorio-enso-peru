@@ -71,7 +71,14 @@ def _indicador(i: dict, fuentes: dict, doc: dict) -> list[str]:
     return fallas
 
 
+def _completo(doc: dict) -> dict:
+    """``tablero-externo/2`` con sus campos vacíos otra vez: el que falta es ``None``."""
+    vacios = dict.fromkeys(("denominador", "nivel", "motivo", "anterior", "enlace"))
+    return {**doc, "indicadores": [{**vacios, **i} for i in doc["indicadores"]]}
+
+
 def reglas_externo(doc: dict) -> list[str]:
+    doc = _completo(doc)
     fuentes = {f["id"]: f for f in doc["fuentes"]}
     fallas = [f"E7 id repetido: {i}" for i in _repetidos([f["id"] for f in doc["fuentes"]] + [i["id"] for i in doc["indicadores"]])]
     for f in doc["fuentes"]:
