@@ -379,6 +379,9 @@ def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
             i["nivel"]["rango"] = 0
     rio = next(i for i in docs["externo"]["indicadores"] if i["dimension"] == "rios" and i["nivel"])
     docs["externo"]["indicadores"].append(rio | {"id": "rio-estacion:ejemplo"})  # sin estaciones su número diría «s/d», y el tema, «Incompleto»
+    pais = {"nivel": "pais", "codigo": "PE", "nombre": "Perú"}
+    umbral = rio | {"id": "rio-umbral:PE", "ambito": pais, "nivel": None, "valor": 0, "denominador": 126}  # tiene corte: si no llega, tampoco se sabe
+    docs["externo"]["indicadores"].append(umbral)
     page, _ = abre(docs)
     # El tablero reemplaza #pantallas al recibir las líneas propias. Leer los tres nodos en la misma
     # tarea JS evita medir el estilo de un elemento que se separó del DOM entre localizarlo y evaluarlo.
@@ -388,7 +391,7 @@ def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
         const forma = e.querySelector(".tb-luz path");
         return [d, [!!forma, (e.querySelector(".tb-luz .visually-hidden") ?? e).textContent.split(":")[0]]];
     }))""")
-    assert vistos == {"inundacion": [True, "Sin aviso"], "huaicos": [False, "Sin dato"], "sanitario": [False, "Sin dato"]}, "con nivel, una forma; sin dato, la palabra"
+    assert vistos == {"inundacion": [True, "Verde"], "huaicos": [False, "Sin dato"], "sanitario": [False, "Sin dato"]}, "con nivel, una forma; sin dato, la palabra"
 
 
 @pytest.mark.browser
