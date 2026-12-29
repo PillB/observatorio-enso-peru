@@ -11,16 +11,16 @@ import { diaLima, HORA, horasDesde, ms } from './tiempo.js';
 const PLAZO_SITIO = 36;
 const REPORTES = 72;
 
-const tabla = (columnas, filas) => html`<table class="tb-tabla"><thead><tr>${columnas.map((c) => html`<th scope="col">${c}</th>`)}</tr></thead><tbody>${filas}</tbody></table>`;
+export const tabla = (columnas, filas) => html`<table class="tb-tabla"><thead><tr>${columnas.map((c) => html`<th scope="col">${c}</th>`)}</tr></thead><tbody>${filas}</tbody></table>`;
 
 /** Lo que se dice cuando falta el documento entero. */
-const falta = (doc, id, clase, titulo) => ({
+export const falta = (doc, id, clase, titulo) => ({
   id, clase, titulo, chip: ['sin_dato', 'Sin dato'], hora: null, texto: doc === undefined ? 'Leyendo…' : 'No se pudo leer el documento del sitio',
   cuerpo: () => html`<p>${doc === undefined ? 'Todavía se está leyendo.' : 'No llegó el documento. Se vuelve a pedir cada cinco minutos.'} No se sabe cuánto vale ahora.</p>`,
 });
 
 /** La etiqueta de un dato sin nivel oficial: lo viejo se marca siempre. */
-const estado = (viejo, palabra) => (viejo ? ['atrasado', 'Atrasado'] : ['conteo', palabra]);
+export const estado = (viejo, palabra) => (viejo ? ['atrasado', 'Atrasado'] : ['conteo', palabra]);
 const viejo = (doc, ahora) => !(horasDesde(doc.generatedAt, ahora) <= PLAZO_SITIO);
 
 // --- Boletín ------------------------------------------------------------------------------------------------------

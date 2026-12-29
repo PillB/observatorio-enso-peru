@@ -155,9 +155,9 @@ def _con_rojos_adentro(dia: dict) -> dict:
         return molde | {"id": f"{que}:{codigo}", "dimension": "salud", "ambito": {"nivel": nivel, "codigo": codigo, "nombre": codigo}, "valor": libres, "denominador": 100, "serie": None}
     dia["externo"]["indicadores"] += [cama(que, codigo, libres) for que in ("camas-disponibles", "camas-uci-disponibles", "camas-uviclin-libres") for codigo, libres in (("PE", 60), ("20", 0), ("24", 0))]
     ayer = "2027-01-03T23:21:00Z"  # de madrugada todo dice «ayer», y cada renglón es más largo
-    for que, cuantos in (("fallecidos", 90), ("desaparecidos", 44), ("damnificados", 494), ("afectados", 7361)):
+    for que, cuantos in (("fallecidos", 90), ("desaparecidos", 44), ("viviendas-destruidas", 110), ("damnificados", 494), ("afectados", 7361)):
         for peligro in ("lluvias", "huaicos"):
-            dia["externo"]["indicadores"].append(cama(f"{que}-{peligro}", "PE", cuantos) | {"dimension": "impacto", "denominador": None, "nombre": f"Al menos: {que}, en reportes del COEN desde el 24/12"})
+            dia["externo"]["indicadores"].append(cama(f"{que}-{peligro}", "PE", cuantos) | {"dimension": "impacto", "denominador": None, "nombre": f"Al menos: {que.replace(chr(45), chr(32))}, en reportes del COEN desde el 24/12"})
     for i in dia["externo"]["indicadores"]:
         if i["dimension"] in {"impacto", "agua"} or i["id"].startswith("camas-"):
             i["datosHasta"] = ayer
