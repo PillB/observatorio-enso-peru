@@ -90,3 +90,67 @@ it('lo que no entiende no termina ahí: ofrece dónde seguir', () => {
   assert.match(h, /href="#\/zona"/);
   assert.match(h, /href="#\/noticias"/);
 });
+
+// Sintético. Casos que las mutaciones del 29-12 cambiaban sin que ninguna prueba se enterara.
+const con = (dash = {}) => ({ pub: 'p', dash: { official: {}, series: {}, events: [], grd: { signals: [] }, ...dash } });
+const leer = (q, S, datos) => String(answer(q, S, datos).html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const evento = (start, end, mas = {}) => ({ name: `Evento ${start.slice(0, 4)}`, phase: 'warm', start, end, peak: 2, magnitude: 'fuerte', months: 10, ...mas });
+
+it('lo que no está en la publicación se dice, y no rompe la respuesta', () => {
+  assert.match(leer('¿cómo están los alisios?', con()), /No sabemos: ese dato no está en esta publicación/);
+  assert.match(leer('señal grd', con()), /No sabemos: la señal del equipo GRD no está/);
+  assert.match(leer('¿hay el niño?', { pub: 'p', dash: { series: {}, events: [], grd: { signals: [] } } }), /No sabemos cómo está hoy/);
+});
+
+it('un viento apenas más fuerte que lo normal no sale como más débil', () => {
+  const alisios = (value) => leer('¿cómo están los alisios?', con({ series: { cpac850_anom: { label: 'Alisios', frequency: 'mensual', description: 'd', periodKind: 'month', units: 'm/s', latest: { period: '2026-11', value } } } }));
+  assert.match(alisios(0.5), /más fuertes que lo normal/);
+  assert.match(alisios(-0.5), /más débiles que lo normal/);
+});
+
+it('las probabilidades vencidas no se dan, y sin la fecha de frescura no fallan', () => {
+  const informe = { number: '22', probabilities: [{ region: 'nino12', months: ['2027-03'], categories: { neutro: [50] } }] };
+  const prob = (stale) => leer('¿qué probabilidad hay de el niño en marzo?', con({ official: { enfen: { status: 'x', stale, informe } } }));
+  assert.match(prob(false), /marzo 2027: ni El Niño ni La Niña, 50 %/i);
+  assert.match(prob(true), /ya vencieron/);
+});
+
+it('un año posterior al último ICEN no se contesta como pasado, y uno de antes trae lo documentado de su evento', () => {
+  assert.match(leer('¿qué pasó en 1997?', con({ events: [evento('1996-01', '1996-05')] })), /no hace pronósticos propios/);
+  assert.match(leer('¿qué pasó en 1997?', con({ events: [evento('1997-03', '1998-09')] })), /actividad pesquera cayó/);
+  assert.doesNotMatch(leer('¿qué pasó en 2016?', con({ events: [evento('2015-04', '2016-07'), evento('2017-01', '2017-05')] })), /El Niño Costero 2017/);
+});
+
+it('«¿cuál fue el último?» responde aunque no haya uno en curso, o solo ese', () => {
+  assert.match(leer('¿cuál fue el último niño?', con({ events: [evento('2023-02', '2024-01')] })), /febrero 2023/);
+  assert.match(leer('¿cuál fue el último niño?', con({ events: [evento('2026-02', '2026-11', { ongoing: true })] })), /en curso/);
+});
+
+it('«el niño del 50» es 1950', () => {
+  assert.match(leer('el niño del 50', con({ events: [evento('1950-01', '1950-06')] })), /enero 1950/);
+});
+
+it('dos años traen lo documentado de los dos', () => {
+  const h = leer('¿qué pasó en 1997 y 2017?', con({ events: [evento('1997-03', '1998-09'), evento('2017-01', '2017-05')] }));
+  assert.match(h, /actividad pesquera cayó/);
+  assert.match(h, /El Niño Costero 2017: 169 fallecidos/);
+});
+
+it('el último año con ICEN sale de la serie cuando la hay', () => {
+  const series = { icen: { latest: { period: '1996-05' } } };
+  assert.match(leer('¿qué pasó en 1997?', con({ series, events: [evento('1997-03', '1998-09')] })), /no hace pronósticos propios/);
+});
+
+it('la perspectiva no repite la oración del resumen, ni toma la del Pacífico central por la de la costa', () => {
+  const outlook = [{ region: 'nino34', phase: 'calida', magnitude: 'fuerte', until: '2027-03', quote: 'El mar seguirá cálido. Sigue la alerta.' }];
+  const h = leer('¿cuánto va a durar el niño?', con({ official: { enfen: { status: 'Alerta', number: '1', issued: '2026-12-01', summary: 'El mar seguirá cálido. Habrá lluvias.', outlook } } }));
+  assert.equal(h.match(/El mar seguirá cálido/g).length, 1);
+  assert.match(h, /Sigue la alerta/);
+  assert.doesNotMatch(h, /El Niño Costero siga con magnitud/);
+});
+
+it('el estado de hoy trae el ICEN oficial, y un trimestre se escribe como trimestre', () => {
+  const s = (periodKind, period) => ({ label: 'ICEN', frequency: 'mensual', description: 'd', periodKind, units: '°C', latest: { period, value: 1.2 } });
+  assert.match(leer('¿cómo está el niño?', con({ series: { icen: s('month', '2026-11') } })), /ICEN:.*noviembre 2026/);
+  assert.match(leer('dame el oni', con({ series: { oni: { ...s('season', '2026-10'), label: 'ONI' } } })), /Válido para [A-Z]{3} 2026/);
+});

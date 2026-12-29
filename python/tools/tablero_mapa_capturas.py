@@ -44,7 +44,7 @@ def servidor(publico: Path):
 
 
 def _api(datos: dict, cuenta: bool):
-    publicos = {"tormentas": datos["tormentas"]}
+    publicos = {"tormentas": datos["tormentas"], "publico": datos["estado"]["externo"]}
     respuestas = {"estado": datos["estado"], "ayer": datos["ayer"], **publicos}
 
     def atiende(ruta):
@@ -62,6 +62,16 @@ def _publicos(raiz: Path):
         return ruta.fulfill(json=doc) if doc else ruta.fallback()
 
     return atiende
+
+
+def _abre_lo_plegado(p, id_: str) -> None:
+    """El mapa enseña también lo que empieza plegado, como «No cuadra». Por nombre: al abrir una, la lista de las cerradas cambia."""
+    cerradas = p.locator(".tb-hoja:not([hidden]) [data-pliega][aria-expanded='false']")
+    nombres = "(l) => l.map((x) => x.dataset.pliega)"
+    for seccion in cerradas.evaluate_all(nombres):
+        p.click(f"[data-pliega='{seccion}']")
+    if siguen := cerradas.evaluate_all(nombres):
+        raise RuntimeError(f"{id_}: no se abre {', '.join(siguen)}. El mapa saldría sin lo que lleva adentro.")
 
 
 class Camara:
@@ -97,8 +107,7 @@ class Camara:
         with self.pagina(vista, pantalla) as p:
             if pantalla.get("maqueta_html"):
                 p.evaluate("(x) => { document.body.innerHTML = x; }", pantalla["maqueta_html"])
-            for plegada in p.locator(".tb-hoja:not([hidden]) [data-pliega][aria-expanded='false']").all():
-                plegada.click()  # el mapa enseña también lo que empieza plegado, como «No cuadra»
+            _abre_lo_plegado(p, pantalla["id"])
             if pantalla.get("abre"):
                 p.locator(pantalla["abre"]).first.click()
                 p.wait_for_selector("dialog[open]")
@@ -121,7 +130,7 @@ class Camara:
             return p.evaluate("""async () => {
               const de = (m) => import(`/assets/js/tablero/${m}.js`);
               const [m1, p3, sub] = await Promise.all([de('modelo1'), de('pantalla3'), de('subpestanas')]);
-              return { Afuera: m1.DIMENSIONES, Adentro: p3.BLOQUES, Decidir: p3.DECIDIR, publicas: sub.SUBPESTANAS.map((s) => [s.id, s.nombre]) };
+              return { 'Frente externo': m1.DIMENSIONES, 'Frente interno': p3.BLOQUES, Decidir: p3.DECIDIR, publicas: sub.SUBPESTANAS.map((s) => [s.id, s.nombre]) };
             }""")
 
 
@@ -173,7 +182,7 @@ def pantallas(fuente: dict, temas: dict, nuevo: str) -> list[dict]:
     """Qué hay que abrir para cada pantalla del mapa: dirección, qué esperar y dónde está cada lugar."""
     comunes, salida = fuente["comunes"]["lugares"], _fijas(fuente, temas, nuevo)
     detalle = fuente["detalle"]["lugares"]
-    for tema, _ in temas["Afuera"] + temas["Adentro"] + temas["Decidir"]:
+    for tema, _ in temas["Frente externo"] + temas["Frente interno"] + temas["Decidir"]:
         salida.append({"id": f"detalle/{tema}", "ruta": f"#/detalle/{tema}", "cuenta": True, "espera": ".tb-p3", "lugares": [*comunes, *_con_id(detalle, f"detalle/{tema}")]})
     publico = next(p for p in fuente["pantallas"] if p["id"] == "publico")["lugares"]
     for id_, _ in temas["publicas"]:

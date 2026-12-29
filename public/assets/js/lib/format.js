@@ -1,7 +1,7 @@
 // Formato de números, fechas y periodos en español (Perú).
 // Los números usan coma decimal (como los comunicados de ENFEN); «es-PE»
 // en los navegadores usa punto, por eso los números se formatean con «es».
-const NUM_LOCALE = 'es';
+export const NUM_LOCALE = 'es';
 
 export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
 export const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
@@ -70,6 +70,16 @@ export function fmtDateTime(iso) {
   const d = iso ? new Date(iso) : null;
   if (!d || Number.isNaN(d.getTime())) return '—';
   return d.toLocaleString('es-PE', { timeZone: 'America/Lima', dateStyle: 'long', timeStyle: 'short' }) + ' (hora de Lima)';
+}
+
+/** Cuándo es un aviso, para su lista. Las capas del SENAMHI y las tarjetas del CENVUL dan solo el día, y llega como las
+ * 12:00 de Lima (``hazardparse``) o las 00:00: decir esa hora era publicar una que nadie dio. */
+const DAY_AT_NOON = /^news-(senamhi|igp-cenvul)/;
+export function fmtIssued(iso, source = '') {
+  if (String(iso).length <= 10) return fmtDate(iso);
+  const t = new Date(iso).getTime(), inDay = (t - 5 * 3600000) % 86400000;
+  const onlyDay = inDay === 0 || (inDay === 12 * 3600000 && DAY_AT_NOON.test(source));
+  return onlyDay ? fmtDate(new Date(t - 5 * 3600000).toISOString().slice(0, 10)) : fmtDateTime(iso).replace(' (hora de Lima)', '');
 }
 
 export function daysBetween(a, b = new Date()) {

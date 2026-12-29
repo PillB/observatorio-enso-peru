@@ -59,3 +59,35 @@ it('por dónde llega la persona: una tecla sola de mayúsculas no cuenta como te
   anota({ type: 'keydown', key: 'Tab' }, reg);
   assert.equal(reg.por, 'key');
 });
+
+const { prepare, tipHtml, detailMarkup } = await import('../../../public/assets/js/alertmap.js');
+const GEO = { lonLat: { lon0: -81.45, lat1: 0.05, k: 40, cos: 0.986286 } };
+const preparados = (items) => prepare({ groups: [{ id: 'alertas', items }] }, NOW).alerts;
+
+it('el cuadro de un departamento nombra dos avisos y dice cuántos más hay', () => {
+  const de = (n) => preparados(Array.from({ length: n }, (_, i) => aviso(`a${i}`, 2, i + 1)));
+  const cuatro = String(tipHtml('Piura', de(4)));
+  assert.equal(cuatro.split('class="amap-tip-t"').length - 1, 2);
+  assert.match(cuatro, /y 2 más/);
+  assert.doesNotMatch(String(tipHtml('Piura', de(2))), /más<\/p>/);
+});
+
+it('un punto es del departamento de su distrito; sin distrito, del único que nombra el aviso, y si nombra dos, de ninguno', () => {
+  const punto = (name, district) => ({ kind: 'estacion', name, lat: -5.1, lon: -80.1, ...(district ? { district } : {}) });
+  const dos = { places: [{ code: '20', level: 'departamento' }, { code: '24', level: 'departamento' }] };
+  const out = detailMarkup(GEO, preparados([
+    aviso('a', 3, 1, { geo: dos, detail: { points: [punto('Con distrito', '240101'), punto('Sin saberse')] } }),
+    aviso('b', 2, 1, { detail: { points: [punto('Del único')] } }),
+  ]), {});
+  const dep = (name) => out.match(new RegExp(`data-dep="(\\d*)" data-tip="${name}\\n`))[1];
+  assert.deepEqual(['Con distrito', 'Sin saberse', 'Del único'].map(dep), ['24', '', '20']);
+});
+
+it('las provincias se dibujan debajo de los distritos, y en el departamento elegido las quebradas conservan sus puntitos', () => {
+  const districts = { 200101: { d: 'M5 5h2v2z' }, 2002: { d: 'M0 0h9v9z' } };
+  // La provincia es roja y el distrito amarillo: se dibuja primero por ser más grande, no por su nivel.
+  const out = detailMarkup(GEO, preparados([aviso('a', 1, 1, { detail: { areas: [{ code: '200101', name: 'Piura', n: 2 }] } }),
+    aviso('b', 3, 1, { detail: { areas: [{ code: '2002', name: 'Ayabaca', kind: 'provincia' }] } })]), { dep: '20' }, { districts });
+  assert.ok(out.indexOf('M0 0h9v9z') < out.indexOf('M5 5h2v2z'), out);
+  assert.match(out, /<path d="M5 5h2v2z" style="fill:url\(#amap-queb\)"><\/path>/);
+});

@@ -430,7 +430,8 @@ function stateText(list, code = '') {
   const n = (ph) => list.filter((a) => ph.includes(a.phase)).length;
   const lvl = st.rank > 0 ? `nivel ${RANK_NAME[st.rank]}${st.soon ? ' próximo' : ' hoy'}` : st.rank === 0 ? 'avisos sin nivel' : list.length ? 'solo reportes' : 'sin avisos';
   const up = st.later ? `, ${RANK_NAME[st.later]} en los próximos días` : '';
-  return `${lvl}${up}. ${n(['vigente', 'en-curso'])} vigentes, ${n(['proxima'])} próximos, ${n(PASADAS)} reportes o pasados.`;
+  const con = (k, uno, varios) => `${k} ${k === 1 ? uno : varios}`;
+  return `${lvl}${up}. ${con(n(['vigente', 'en-curso']), 'vigente', 'vigentes')}, ${con(n(['proxima']), 'próximo', 'próximos')}, ${con(n(PASADAS), 'reporte o pasado', 'reportes o pasados')}.`;
 }
 /** Con un filtro puesto, un departamento sin nada que lo cumpla no está «sin avisos»: puede estar en naranja. */
 const depLabel = (code, list, f = {}) => `${DEP_NAMES[code]}: ${!list.length && isFiltered(f) ? 'sin avisos con este filtro' : stateText(list, code)}`;
@@ -504,7 +505,8 @@ function hereText(a, code) {
 }
 
 const cuantos = (list, ph) => list.filter((a) => ph.includes(a.phase)).length;
-const counts = (list) => html`<div class="amap-tip-n"><span><b>${cuantos(list, ['vigente', 'en-curso'])}</b> vigentes</span><span><b>${cuantos(list, ['proxima'])}</b> próximos</span><span><b>${cuantos(list, PASADAS)}</b> reportes y pasados</span></div>`;
+const cifra = (k, uno, varios) => html`<span><b>${k}</b> ${k === 1 ? uno : varios}</span>`;
+const counts = (list) => html`<div class="amap-tip-n">${cifra(cuantos(list, ['vigente', 'en-curso']), 'vigente', 'vigentes')}${cifra(cuantos(list, ['proxima']), 'próximo', 'próximos')}${cifra(cuantos(list, PASADAS), 'reporte o pasado', 'reportes y pasados')}</div>`;
 const NINGUNO = html`<p class="muted">Sin avisos ni reportes con este filtro.</p>`;
 
 /** El detalle de un lugar elegido, en el panel: cuántos avisos tiene, el desglose por provincia y distrito (``code`` de

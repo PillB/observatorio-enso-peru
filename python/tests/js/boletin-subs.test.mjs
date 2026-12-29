@@ -74,6 +74,35 @@ describe('suscripción al boletín', () => {
     assert.equal((await subscribe('ana@example.pe')).status, 503);
   });
 
+  it('dice qué versión del flujo de n8n leyó la lista por última vez, y solo si la leyó con su clave', async () => {
+    const flow = async () => (await (await req('estado', { method: 'GET' })).json()).flujo;
+    const read = (headers = {}, key = LIST) => req('lista', { method: 'GET', origin: null, headers: { Authorization: `Bearer ${key}`, ...headers } });
+    assert.equal(await flow(), undefined, 'nadie la leyó: no se sabe');
+    await read({ 'X-Enso-Flow': '0123456789' }, 'otra');
+    assert.equal(await flow(), undefined, 'sin la clave no se anota nada');
+    await read({ 'X-Enso-Flow': '0123456789' });
+    assert.equal((await flow()).version, '0123456789');
+    assert.ok(Math.abs(Date.now() - Date.parse((await flow()).visto)) < 60000);
+    await read({ 'X-Enso-Flow': 'abcdef0123' });
+    assert.equal((await flow()).version, 'abcdef0123', 'la última');
+    await read();
+    assert.equal((await flow()).version, '', 'un flujo de antes no manda la cabecera');
+    await read({ 'X-Enso-Flow': '<script>alert(1)</script>' });
+    assert.equal((await flow()).version, '', 'solo una versión como las de n8n/dist/versiones.txt');
+  });
+
+  it('si no puede anotar la versión, entrega la lista igual', async () => {
+    await subscribe('ana@example.pe');
+    await req('confirmar', { body: { t: lastLink('confirmar') } });
+    const { prepare } = env.GEO_DB;
+    env.GEO_DB.prepare = function broken(sql) {
+      if (/INTO boletin_flujo/.test(sql)) throw new Error('D1 no responde');
+      return prepare.call(this, sql);
+    };
+    const r = await req('lista', { method: 'GET', origin: null, headers: { Authorization: `Bearer ${LIST}`, 'X-Enso-Flow': '0123456789' } });
+    assert.deepEqual([r.status, (await r.json()).count], [200, 1]);
+  });
+
   it('doble confirmación: nada se activa hasta pulsar «Confirmar»', async () => {
     const r = await subscribe('Ana@Example.PE', { frecuencia: 'importantes', deps: ['20', '24', '99', '20'] });
     assert.equal(r.status, 202);

@@ -201,6 +201,10 @@ def test_los_avisos_y_las_listas_no_esperan_a_la_historia(abre, modo):
     expect(p.locator("#zn-rie-src")).to_be_visible(timeout=20000)
     if modo == "corta":
         expect(p.locator("#zn-historia-no")).to_contain_text("No llegó la historia de desastres", timeout=20000)
+        expect(p.locator("#data-retry")).to_be_visible()  # la página manda a tocar «Reintentar»: tiene que estar
+        p.unroute(HISTORIA)
+        p.click("#data-retry")
+        expect(p.locator("#zn-historia-no")).to_have_count(0, timeout=20000)
     else:
         expect(p.locator("#zn-historia-leyendo")).to_be_visible()
     p.select_option("#zn-dep", "14")
@@ -210,6 +214,17 @@ def test_los_avisos_y_las_listas_no_esperan_a_la_historia(abre, modo):
     expect(p.locator("#zn-nivel")).to_be_visible()
     ocultos = p.locator("[hidden]").evaluate_all("l => l.filter(e => e.getClientRects().length).map(e => e.id || e.className)")
     assert not ocultos, f"con el atributo hidden y a la vista: {ocultos}"
+
+
+def test_sin_el_detalle_por_manzana_se_dice_y_se_puede_reintentar(abre):
+    p = abre()
+    manzanas = "**/assets/capas/manzanas-riesgo.json"
+    p.route(manzanas, lambda r: r.abort())
+    _zona(p, "200104")
+    expect(p.locator("#zn-mz-none")).to_contain_text("No llegó el detalle por manzana", timeout=20000)
+    p.unroute(manzanas)
+    p.click("#data-retry")
+    expect(p.locator("#zn-mz")).to_be_visible(timeout=20000)
 
 
 def test_un_navegador_sin_ubicacion_no_ofrece_un_boton_que_no_hace_nada(abre):
@@ -364,6 +379,13 @@ def test_un_toque_anuncia_una_frase_y_no_el_informe(abre):
 
 # --- lo que dice cada aviso -----------------------------------------------------------------------------------------
 
+def _dice_su_plazo(fila):
+    """Un río dice en su nota que la fuente no pone fin; un satélite, hasta cuándo detectó el fuego."""
+    linea = fila.locator(".zn-fin").inner_text()
+    en_su_nota = linea.startswith("publicado ") and fila.locator(".zn-nota").count()
+    return en_su_nota or re.search(r"hasta (hoy|mañana|el) |^detectado hasta |no dice hasta cuándo$", linea)
+
+
 def test_cada_aviso_dice_hasta_cuando_y_la_pagina_que_pide_su_nivel(abre, site):  # noqa: F811
     """Con los avisos publicados, en los 25 departamentos: cada línea con su plazo, y con uno en rojo, qué hacer y a quién
     llamar."""
@@ -375,9 +397,9 @@ def test_cada_aviso_dice_hasta_cuando_y_la_pagina_que_pide_su_nivel(abre, site):
         p.evaluate(f"location.hash = '#/zona?area={dep}'")
         expect(p.locator("#zn-dep")).to_have_value(dep, timeout=15000)
         expect(p.locator("#zn-nivel")).to_be_visible(timeout=15000)
-        for linea in p.locator("#zn-root .link-list > li:has(.zn-tit) .zn-fin").all_inner_texts():
+        for fila in p.locator("#zn-root .link-list > li:has(.zn-tit)").all():
             vistos += 1
-            assert re.search(r"hasta (hoy|mañana|el) |no dice hasta cuándo$", linea), (dep, linea)
+            assert _dice_su_plazo(fila), (dep, fila.inner_text())
         if "Rojo" in p.locator("#zn-nivel").inner_text():
             rojos += 1
             expect(p.locator("#zn-pide")).to_contain_text("Qué pide el nivel rojo")

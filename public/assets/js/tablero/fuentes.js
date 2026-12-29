@@ -2,7 +2,9 @@
 // valía y qué afecta. Un número que no se puede abrir no dice a quién llamar.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
+import { esDeclaracion } from './declaraciones.js';
 import { alDia, DIMENSIONES, fuentesAlDia, vencidos } from './modelo1.js';
+import { esNotaMtc } from './notas-mtc.js';
 import { enCabecera } from './oficiales.js';
 import { chip, enlace, hora } from './piezas.js';
 import { cuando, horasDesde } from './tiempo.js';
@@ -24,7 +26,7 @@ const porque = (f, externo, ahora) => (f.estado === 'ok' && f.datosHasta ? `Venc
 /** Las fuentes que lee el robot, las atrasadas primero, con los temas que alimentan. */
 export function estadoFuentes(externo, ahora) {
   const temas = new Map(DIMENSIONES);
-  const afecta = (id) => [...new Set(externo.indicadores.filter((i) => i.fuente === id).map((i) => temas.get(i.dimension)))];
+  const afecta = (id) => [...new Set(externo.indicadores.filter((i) => i.fuente === id && !esDeclaracion(i) && !esNotaMtc(i)).map((i) => temas.get(i.dimension)))];
   return externo.fuentes.filter((f) => f.clase !== 'manual').map((f) => ({ ...f, alDia: alDia(f, ahora), afecta: afecta(f.id) }))
     .map((f) => ({ ...f, porque: f.alDia ? '' : porque(f, externo, ahora) }))
     .sort((a, b) => a.alDia - b.alDia);
@@ -55,7 +57,7 @@ const filaFuente = (g, ahora) => {
 export function detalleFuentes(externo, ahora) {
   const mano = externo.fuentes.filter((f) => f.clase === 'manual').map((f) => f.institucion);
   const callado = horasDesde(externo.generadoEn, ahora) > ROBOT_CALLADO;
-  return html`<p>Corte de afuera: ${hora(externo.corte, ahora)}.${callado ? ' Desde entonces nuestro robot no trajo datos nuevos: puede haber algo más reciente en cada fuente.' : ''}</p>${tabla(['Estado', 'Fuente', 'Último dato', 'Vale por', 'Qué afecta'], agrupa(estadoFuentes(externo, ahora)).map((g) => filaFuente(g, ahora)))}
+  return html`<p>Corte externo: ${hora(externo.corte, ahora)}.${callado ? ' Desde entonces nuestro robot no trajo datos nuevos: puede haber algo más reciente en cada fuente.' : ''}</p>${tabla(['Estado', 'Fuente', 'Último dato', 'Vale por', 'Qué afecta'], agrupa(estadoFuentes(externo, ahora)).map((g) => filaFuente(g, ahora)))}
     ${mano.length ? html`<p class="tb-nota">Se anotan a mano y no cuentan aquí: ${mano.join('; ')}.</p>` : ''}`;
 }
 
@@ -68,13 +70,13 @@ const mandaElCorte = (aviso, externo, t) => aviso.cuanto === 'sin dato' && Boole
 /** Lo de afuera en la franja: un aviso oficial que ninguna fila dice ocupa el lugar del corte. Los cuatro datos no caben a
  * 1366 × 768, y el corte también está en «Fuentes al día». En papel van los dos: ahí no se puede abrir nada. */
 function deAfuera({ externo, t, oficiales, filas = [], demo = {} }, enPapel) {
-  const corte = { que: 'Corte de afuera', cuanto: externo ? cuando(externo.corte, t) : 'sin dato', abre: '' };
+  const corte = { que: 'Corte externo', cuanto: externo ? cuando(externo.corte, t) : 'sin dato', abre: '' };
   const aviso = enCabecera(oficiales, demo.externo ? [] : filas);
   if (!aviso || mandaElCorte(aviso, externo, t)) return [corte];
   return enPapel ? [aviso, corte] : [aviso];
 }
 
-/** Los tres datos de la franja: qué son, cuánto y qué botón los abre (vacío si no hay qué abrir). */
+/** Los datos de la franja: qué son, cuánto y qué botón los abre (vacío si no hay qué abrir). */
 export function franja(vista, enPapel = false) {
   const { docs: { externo }, bloques, t } = vista, f = fuentesAlDia(externo, t), venc = vencidos(bloques);
   return [

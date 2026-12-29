@@ -72,13 +72,14 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 from functools import lru_cache
+from itertools import accumulate
 from pathlib import Path
 from typing import Iterable, Optional
 
 DATA = Path(__file__).resolve().parent / "data" / "ubigeo.json"
 
 #: Versión de las reglas: se guarda en cada nota para saber con qué se ubicó.
-GEO_VERSION = 2
+GEO_VERSION = 3
 #: Confianza mínima para publicar un lugar (los demás quedan como sugerencia en la consola).
 PUBLISH_MIN = 0.5
 
@@ -109,7 +110,16 @@ WEAK_DEPARTMENTS = {"la libertad", "amazonas", "san martin"}
 WEAK_WITH_DEPARTMENT = {"requena", "padre abad", "putumayo", "rioja", "luya", "ocros", "canta", "supe", "yura", "manu",
                         "ilave", "tinta", "pampas", "caja", "pucara", "el dorado", "cuenca"}
 
+#: Capitales de provincia que también son un apellido, un nombre o una palabra: cuentan si la nota nombra su departamento.
+NOT_ONLY_CITIES = {"mendoza", "yauri", "nauta", "juli", "pausa", "salvacion", "puquio"}
+
 SMALL = {"de", "del", "la", "las", "los", "el", "y", "en"}
+#: Largo del código que pide cada palabra de nivel; una «ciudad» es la provincia de ese nombre o, si no la hay, el distrito.
+LEVEL_SIZES = {"dep": (2,), "prov": (4,), "dist": (6,), "city": (4, 6)}
+#: Lo que puede ir en minúscula después de un nombre propio de la lista: «Lima provincias», «Lima metropolitana».
+LOWER_AFTER = SMALL | {"provincias", "region", "metropolitana"}
+#: «la región Lima», «el Alto Amazonas»: la palabra en minúscula va antes del nombre y no es parte de él.
+LOWER_BEFORE = SMALL | {"region"}
 #: Preposición antes del nombre: indica un lugar.
 CUE_RE = re.compile(
     r"\b(?:en|de|del|a|al|desde|hacia|hasta|para|por|entre|sobre|v[ií]a|carretera|tramo|ruta|in|near|at|from|across)"
@@ -117,17 +127,22 @@ CUE_RE = re.compile(
     re.I)
 #: «a 71 km al S de», «12 kilómetros al noreste de», «frente a las costas de»: el nombre es una referencia.
 RELATIVE_RE = re.compile(
-    r"(?:\b(?P<km>\d+(?:[.,]\d+)?)\s*(?:km|kil[oó]metros?)\s+(?:al?\s+)?"
+    r"(?:(?<![\d.,])(?P<km>\d+(?:[.,]\d+)?)\s*(?:km|kil[oó]metros?)\s+(?:al?\s+)?"
     r"(?:(?:[NSEO]{1,3}|norte|sur|este|oeste|noreste|noroeste|sureste|suroeste|sudeste|sudoeste|nor-?oeste|nor-?este)\s+)?"
     r"(?:de|del)\s+(?:la\s+|el\s+)?|\bfrente\s+a\s+(?:las?\s+costas?\s+de\s+)?|"
     r"\bal\s+(?:norte|sur|este|oeste|noreste|noroeste|sureste|suroeste|sudeste|sudoeste)\s+(?:de|del)\s+)$", re.I)
+#: «Los distritos ubicados al norte de Lima Metropolitana» están en ella: no es una distancia.
+WITHIN_RE = re.compile(r"\bdistritos\s+(?:(?:ubicados|situados)\s+)?al\s+\w+\s+del?\s+$", re.I)
 #: Palabra de nivel antes del nombre; el grupo indica el nivel.
 LEVEL_RE = re.compile(
-    r"\b(?:(?P<dep>regi[oó]n(?:es)?|departamentos?|gobierno regional|gore|diresa|geresa|coer)|"
+    r"\b(?:(?P<dep>regi[oó]n(?:es)?|departamentos?|gobierno regional|gobernador(?:es|as?)? regional(?:es)?|gore|diresa|geresa|coer|"
+    r"(?:sierra|serran[ií]as?)(?:\s+(?:norte|sur|centro|central))?)|"
     r"(?P<prov>provincias?|municipalidad provincial|mpp?)|"
     r"(?P<dist>distritos?|municipalidad distrital|municipalidades distritales)|"
     r"(?P<city>ciudad(?:es)?|localidad(?:es)?|municipalidad|alcald[ií]a))"
     r"\s+(?:(?:de|del|de la|de los|de las)\s+)?$", re.I)
+#: «Distrito de Miraflores, provincia y departamento de Lima», como escribe El Peruano: la provincia, que lo distingue del de Yauyos.
+LIMA_PROVINCE_RE = re.compile(r"\b(?P<prov>provincia\s+y\s+departamento)\s+(?:de\s+)?$", re.I)
 #: «21 distritos de», «cinco provincias del», «sus distritos de»: el nombre siguiente es el que los contiene.
 CONTAINER_RE = re.compile(
     r"\b(?:\d+|un|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|"
@@ -152,12 +167,28 @@ ANTI_RE = re.compile(
     r"\b(?P<w>" + _ANTI_WORDS + r")"
     r"\)?\.?\s+(?:(?:de|del|la|el|los|las|a|usuarios de|campesina de|nativa de|nacional de|regional de|"
     r"de apoyo de|docente de|de salud de|de armas de)\s+){0,2}$", re.I)
+#: «B.A.P. Tacna», «los BAP Chimbote y Talara»: buques, y no los puertos cuyo nombre llevan.
+_BAP = r"[Bb]\.?\s?[Aa]\.?\s?[Pp]\.?\s*"
+SHIP_RE = re.compile(rf"\b(?:{_BAP}|(?i:los|buques)\s+{_BAP}(?:[\"“«'‘]?[A-Z]\w+[\"”»'’]?(?:\s*,\s*|\s+[yYeE]\s+))+)[\"“«'‘]?$")
+#: «localidad de Sicuani»: un centro poblado, que puede llamarse como una ciudad de otro departamento.
+LOCALITY_RE = re.compile(r"\blocalidad(?:es)?\b", re.I)
+#: «frente a las costas de Talara y Paita»: las dos son la referencia.
+FACING_RE = re.compile(r"\bfrente\s+a\b", re.I)
+#: La palabra «ríos» en el texto sin tildes, y no el apellido de «Alcalde Juan Ríos Vega».
+_RIOS = r"(?:rios|RIOS|(?<![a-z] )Rios|(?<=[Ll]os )Rios)"
+#: «los ríos Chillón, Rímac y Lurín»: siguen siendo ríos aunque el primero no esté en el nomenclátor.
+RIVERS_RE = re.compile(
+    rf"\b(?P<w>{_RIOS}|(?i:quebradas|cuencas|subcuencas))"
+    r"\s+(?:(?i:de|del|los|las|rios)\s+){0,3}"
+    r"(?:[A-Z][\w'’]+(?:\s+[A-Z][\w'’]+)?\s*(?:,|\s[yYeE]\s)\s*)+$")
+#: Los ríos de una enumeración, para buscar cada uno en ``LANDMARKS``.
+RIVER_LIST_RE = re.compile(rf"\b{_RIOS}\s+([A-Z][\w'’]+(?:(?:\s*,\s*|\s+[yeYE]\s+|\s+)[A-Z][\w'’]+)*)")
 #: Sedes que están en el lugar que nombran: «Hospital de Chosica», «Universidad de Piura», «valle de Ica».
 LOCATED_RE = re.compile(
     r"^(?:plaza|parque|malec[oó]n|estadio|coliseo|mercados?|hospital|colegio|aeropuerto|terminal|universidad|"
     r"valles?|bah[ií]a|sectore?s?|comunidad(?:es)?(?: campesinas?| nativas?)?)$", re.I)
-#: Palabras que, después del nombre, lo vuelven otra cosa: «pisco sour» es un cóctel.
-NOT_PLACE_AFTER_RE = re.compile(r"^\s+(?:sour|acholado|quebranta|mosto verde)\b", re.I)
+#: Palabras que, después del nombre, lo vuelven otra cosa: «pisco sour» es un cóctel, y «Luya Urco», un barrio de Chachapoyas.
+NOT_PLACE_AFTER_RE = re.compile(r"^\s+(?:sour|acholado|quebranta|mosto verde|urco)\b", re.I)
 DATELINE_RE = re.compile(r"^\s*,\s*\d{1,2}\s+de\s+[a-z]+", re.I)
 SEP_RE = re.compile(r"^\s*(?:,|y|e|,\s*y|,\s*e|-|–|/|and|,\s*and)\s*$")
 HEAD_PREFIX_RE = re.compile(r"^(?:[A-ZÁÉÍÓÚÑ ]{2,20}\s*\|\s*|[\"“«'‘]\s*)?")
@@ -198,7 +229,8 @@ def _variants(n: str) -> set[str]:
 
 
 #: Otro país o una ciudad extranjera, con mayúscula inicial o en mayúsculas.
-FOREIGN_RE = re.compile(r"(?<![\w-])(" + "|".join(sorted({v for n in _FOREIGN_NAMES for v in _variants(n)},
+#: «Villa El Salvador» es un distrito de Lima.
+FOREIGN_RE = re.compile(r"(?<![\w-])(?<!(?i:villa) )(" + "|".join(sorted({v for n in _FOREIGN_NAMES for v in _variants(n)},
                                                            key=len, reverse=True)) + r")(?![\w-])")
 #: «Loreto, Hidalgo», «Santa Cruz (California)»: el nombre anterior es de otro país.
 FOREIGN_AFTER_RE = re.compile(r"^\s*(?:,|\(|-)\s*(?<![\w-])(" + "|".join(sorted(
@@ -255,8 +287,9 @@ ALIASES = {"surco": {"150140", "150732"}, "ccatcca": {"081205"}, "kimbiri": {"08
            # Grafías del INDECI (GEOSINPAD, SINPAD) distintas de las del INEI.
            "ihuayllo": {"030407"}, "hualla": {"051010"}, "kichki": {"100106"}, "quisqui kichki": {"100106"},
            "san pedro de laraos": {"150712"}, "heroes albarracin": {"230402"},
-           # «Lima» y «Callao»: la provincia (Lima Metropolitana, Callao) y no el departamento ni el distrito.
-           "lima": {"1501"}, "callao": {"0701"}}
+           # «Lima» y «Callao»: la provincia (Lima Metropolitana, Callao) y no el distrito. «Lima» es el departamento solo
+           # cuando el texto lo dice (``Gazetteer._resolve``).
+           "lima": {"15", "1501"}, "callao": {"0701"}}
 #: Lugares geográficos que caen enteros en un departamento o provincia: ubican la nota aunque no
 #: nombren una división administrativa («lago Titicaca», «río Piura»). Los ríos que cruzan varios
 #: departamentos (Mantaro, Marañón, Apurímac, Amazonas…) no están.
@@ -268,7 +301,7 @@ LANDMARKS = {
     "huaytapallana": "1201", "lomas de lachay": "1508", "rio piura": "20", "rio chira": "20", "rio tumbes": "24",
     "rio zarumilla": "24", "rio rimac": "15", "rio chillon": "15", "rio lurin": "15", "rio santa": "02",
     "rio la leche": "14", "rio chancay-lambayeque": "14", "rio ica": "11", "rio pisco": "11", "rio moche": "13",
-    "rio chicama": "13", "rio jequetepeque": "13", "rio viru": "13", "rio chili": "04",
+    "rio chicama": "13", "rio jequetepeque": "13", "rio viru": "13", "rio chao": "13", "rio chili": "04",
     "rio camana": "04", "rio majes": "04", "rio caplina": "23", "rio tambo": None, "quebrada del diablo": "2301",
     "volcan misti": "04", "el misti": "04", "volcan ubinas": "1802", "volcan sabancaya": "0405",
     "volcan huaynaputina": "18", "quebrada huaycoloro": "150118", "quebrada de huaycoloro": "150118",
@@ -352,6 +385,7 @@ class Gazetteer:
         #: solo cuentan con el respaldo de su departamento o del medio regional.
         self.minor_alias = {k for k in names if k not in official and k not in prov_capitals
                             and k not in NOTABLE_CAPITALS and k not in ALIASES}
+        self.cities = self._single_capitals(names, prov_capitals)
         self.names = names
         self.dep_by_key = {key(d["name"]): c for c, d in self.deps.items()}
         alts = sorted(names, key=len, reverse=True)
@@ -420,11 +454,11 @@ class Gazetteer:
             raw = text[start:end]
             words = raw.split()
             pos = end
-            if words[0].lower() in SMALL and words[0][:1].islower():
+            if key(words[0]) in LOWER_BEFORE and words[0][:1].islower():
                 # «el Alto Amazonas»: el artículo en minúscula no es parte del nombre; se busca otra vez después.
                 pos = start + len(words[0]) + 1
                 continue
-            if not all(w[:1].isupper() for w in words if w.lower() not in SMALL):
+            if not all(w[:1].isupper() for w in words if key(w) not in LOWER_AFTER):
                 continue  # «mala», «santa rosa» en minúsculas: no es un nombre propio
             name = key(raw)
             codes = self.names.get(name)
@@ -441,21 +475,19 @@ class Gazetteer:
                 continue
             before = folded[max(0, comp_start - 60):comp_start]
             after = folded[end:end + 60]
-            anti = ANTI_RE.search(before)
+            anti = ANTI_RE.search(before) or RIVERS_RE.search(before)
             located = bool(anti and LOCATED_RE.match(anti.group("w")) and re.search(r"\b(?:de|del)\s+$", before, re.I))
             if (anti and not located) or (chained and prev_state == "anti"):
                 prev_end, prev_state = end, "anti"  # «ríos Chira y Piura»: la enumeración sigue siendo de ríos
                 continue
-            if DATELINE_RE.match(after):
-                continue  # «Lima, 20 de octubre de 2026»: lugar de emisión del comunicado
-            if NOT_PLACE_AFTER_RE.match(after) or FOREIGN_AFTER_RE.match(after):
-                continue  # «pisco sour»; «Loreto, Hidalgo»
+            if self._cancelled(before, after):
+                continue
             if FOREIGN_RE.match(folded, start) and len(FOREIGN_RE.match(folded, start).group(0)) > end - start:
                 continue  # «Santiago de Chile», «Santa Cruz de la Sierra»
             if informative and self._part_of_longer_name(folded, start, end, codes):
                 continue
             cue, hint, container = None, None, False
-            lv = LEVEL_RE.search(before)
+            lv = self._level(before, codes)
             if lv and CONTAINER_RE.search(before):
                 cue, container = "prep", True
             elif lv:
@@ -482,9 +514,8 @@ class Gazetteer:
                             x.paren_dep = None
                     prev.paren_dep = None
                 chain_hint = prev.hint if prev.cue else None
-                dep_code = next((c for c in codes if len(c) == 2), None)
-                if dep_code and prev.codes and all(c[:2] == dep_code for c in prev.codes if len(c) > 2) \
-                        and any(len(c) > 2 for c in prev.codes) and re.match(r"^\s*(?:,|-)\s*$", gap):
+                dep_code = self._bounds(codes, prev) if re.match(r"^\s*(?:,|-)\s*$", gap) else None
+                if dep_code:
                     # «Requena-Loreto», «Atico, Arequipa»: el departamento de lo anterior, no otra provincia.
                     qualifier = True
                     cue, hint = cue or "prep", "dep"
@@ -506,9 +537,7 @@ class Gazetteer:
                        plural=bool(lv and re.search(r"(?:distritos|provincias)\s+(?:de|del)?\s*$", lv.group(0), re.I)))
             if chained and prev is not None and not mm.plural:
                 mm.plural = prev.plural
-            rel = RELATIVE_RE.search(before)
-            if rel:
-                mm.relative_km = float(rel.group("km").replace(",", ".")) if rel.group("km") else 30.0
+            mm.relative_km = self._distance(before, codes, prev if chained else None, gap)
             out.append(mm)
             prev, prev_end, prev_state = mm, end, None
             # «Pampas y Caja (Huancavelica)»: el departamento entre paréntesis respalda a toda la enumeración.
@@ -532,13 +561,63 @@ class Gazetteer:
             if all(any(len(c) == 2 for c in m.codes) for m in members):
                 for m in members:
                     m.hint, m.container, m.cue = None, True, m.cue or "prep"
-        for lm in self.landmark_re.finditer(folded):
-            code = LANDMARKS.get(key(lm.group(0)))
-            if code is None:
-                continue
-            out.append(Match(key(lm.group(0)), {code}, "prep", None, informative, lm.start(),
-                             text[lm.start():lm.end()], -1, None, False, False, True))
+        out += [Match(name, {code}, "prep", None, informative, start, text[start:end], -1, None, False, False, True)
+                for name, start, end in self._landmarks(folded) if (code := LANDMARKS.get(name))]
         return out
+
+    def _landmarks(self, folded: str) -> Iterable[tuple[str, int, int]]:
+        """«río Piura», «lago Titicaca», y cada río de «los ríos Chira, Piura y Tumbes»: su nombre y dónde está. Junto a
+        los de otro departamento, el Santa no dice Áncash: desemboca en el límite con La Libertad."""
+        for m in self.landmark_re.finditer(folded):
+            yield key(m.group(0)), m.start(), m.end()
+        for m in RIVER_LIST_RE.finditer(folded):
+            names = [f"rio {key(x)}" for x in re.split(r"\s*,\s*|\s+[yeYE]\s+", m.group(1))]
+            if {LANDMARKS.get(x) for x in names} - {None, "02"}:
+                names = [x for x in names if x != "rio santa"]
+            yield from ((x, m.start(), m.end()) for x in names)
+
+    @staticmethod
+    def _cancelled(before: str, after: str) -> bool:
+        """«B.A.P. Tacna»; «Lima, 20 de octubre de 2026» (lugar de emisión del comunicado); «pisco sour»; «Loreto, Hidalgo»."""
+        return bool(SHIP_RE.search(before) or DATELINE_RE.match(after) or NOT_PLACE_AFTER_RE.match(after)
+                    or FOREIGN_AFTER_RE.match(after))
+
+    @staticmethod
+    def _single_capitals(names: dict[str, set[str]], capitals: set[str]) -> set[str]:
+        """Capitales de provincia con un solo código (Pucallpa, Chimbote, Tarapoto): cuentan aunque la nota nombre otro departamento.
+        No, las que también son un apellido, un nombre o una palabra."""
+        return {k for k in capitals - WEAK - NOT_ONLY_CITIES if len(names[k]) == 1}
+
+    @staticmethod
+    def _level(before: str, codes: set[str]) -> Optional[re.Match]:
+        return (codes == ALIASES["lima"] and LIMA_PROVINCE_RE.search(before)) or LEVEL_RE.search(before)
+
+    @staticmethod
+    def _bounds(codes: set[str], prev: Match) -> Optional[str]:
+        """El departamento que acota el nombre anterior («Atico, Arequipa», «Canta, Lima»). En «Chorrillos, Lima» es la provincia."""
+        if codes == ALIASES["lima"] and any(c.startswith("1501") for c in prev.codes):
+            return None
+        dep = {c for c in codes if len(c) == 2}
+        return min(dep) if dep and dep == {c[:2] for c in prev.codes if len(c) > 2} else None
+
+    @staticmethod
+    def _distance(before: str, codes: set[str], prev: Optional[Match], gap: Optional[str]) -> Optional[float]:
+        """Los kilómetros de «a 71 km al S de Camaná». En «a 72 km al O de Chimbote, Santa – Áncash» valen para los tres, porque
+        cada uno contiene al anterior, y en «frente a Talara y Paita», para los dos; en «al este de Lima, Chosica amanece…» y
+        «al este de Lima y Matucana queda…», el segundo es el lugar."""
+        rel = RELATIVE_RE.search(before)
+        if rel:
+            within = codes == {"1501"} and WITHIN_RE.search(before)
+            return None if within else float((rel.group("km") or "30").replace(",", "."))
+        if prev is None:
+            return None
+        both = gap.strip().lower() in ("y", "e") and FACING_RE.search(prev.evidence)
+        shared = both or Gazetteer._contains(codes, prev.codes)
+        return prev.relative_km if shared else None
+
+    @staticmethod
+    def _contains(codes: set[str], others: set[str]) -> bool:
+        return any(o != c and o.startswith(c) for c in codes for o in others)
 
     @staticmethod
     def _part_of_longer_name(folded: str, start: int, end: int, codes: set[str]) -> bool:
@@ -560,19 +639,14 @@ class Gazetteer:
     @staticmethod
     def _resolve(codes: set[str], hint: Optional[str]) -> set[str]:
         """El nivel nombrado («provincia de Santa») o, sin palabra de nivel, el más amplio que corresponda:
-        «Piura» = departamento, provincia y distrito → departamento; «Sullana» = provincia y su capital → provincia."""
-        if hint == "dep" and any(len(c) == 2 for c in codes):
-            return {c for c in codes if len(c) == 2}
-        if hint == "prov" and any(len(c) == 4 for c in codes):
-            return {c for c in codes if len(c) == 4}
-        if hint == "dist" and any(len(c) == 6 for c in codes):
-            return {c for c in codes if len(c) == 6}
-        if hint == "city":
-            provs = {c for c in codes if len(c) == 4}
-            if provs:
-                return provs
-            if any(len(c) == 6 for c in codes):
-                return {c for c in codes if len(c) == 6}
+        «Piura» = departamento, provincia y distrito → departamento; «Sullana» = provincia y su capital → provincia.
+        «Lima» a secas es la excepción: su provincia, Lima Metropolitana."""
+        for size in LEVEL_SIZES.get(hint, ()):
+            named = {c for c in codes if len(c) == size}
+            if named:
+                return named
+        if codes == ALIASES["lima"]:
+            return {"1501"}
         deps = {c for c in codes if len(c) == 2}
         if deps:
             return deps
@@ -580,6 +654,42 @@ class Gazetteer:
         if len(p4) == 1 and next(iter(p4)) in codes:
             return p4
         return codes
+
+    @staticmethod
+    def _lima_as_department(picked: dict[str, Place]) -> None:
+        """La provincia pasa al departamento. No está en «frente a Piura, Lima e Ica»: la distancia ya dio el departamento."""
+        pl = picked.pop("1501", None)
+        if pl:
+            picked.setdefault("15", Place("15", pl.confidence, "texto", pl.evidence))
+
+    def _own_place(self, m: Match, code: str, mentioned: set[str]) -> bool:
+        """Un nombre único vale si la nota no nombra otro departamento, o si es una ciudad («Lluvias en Piura y Chimbote»). No,
+        «localidad de Sicuani, distrito de Ichuña»."""
+        city = m.name in self.cities and not LOCALITY_RE.search(m.evidence)
+        return not mentioned or code[:2] in mentioned or city
+
+    @staticmethod
+    def _referred_provinces(picked: dict[str, Place], away: dict[str, Place]) -> None:
+        """«Temblor en Lima: … a 25 km al oeste de Mala, Cañete». Con Lima Metropolitana, el departamento sobra al final, y Cañete
+        se quedaría sin la nota: entonces vale la provincia de la referencia."""
+        for code, place in away.items():
+            if any(len(c) > 2 and c[:2] == code[:2] for c in picked):
+                picked.setdefault(code, place)
+
+    @staticmethod
+    def _in_order(found: list[Match]) -> list[Match]:
+        """Los de ``WEAK_WITH_DEPARTMENT`` al final: «en Canta, sierra de Lima» nombra el departamento después."""
+        return sorted(found, key=lambda m: m.name in WEAK_WITH_DEPARTMENT)
+
+    def _beside(self, found: list[Match]) -> list[set[str]]:
+        """Por cada nombre, los departamentos de los otros de su enumeración: «en las zonas de Canta y Matucana»."""
+        lists = list(accumulate(not m.chained for m in found))
+        near: dict[int, set[str]] = {n: set() for n in lists}
+        for n, m in zip(lists, found):
+            codes = self._resolve(m.codes, m.hint)
+            if len(codes) == 1 and m.name not in WEAK:
+                near[n].add(min(codes)[:2])
+        return [near[n] for n in lists]
 
     @staticmethod
     def national(text: str) -> bool:
@@ -608,15 +718,18 @@ class Gazetteer:
             return None  # «Jaén» de El Confidencial es Jaén de España; «Junín» de El Diario Ecuador, el de Manabí
         foreign = not named_peru and bool(FOREIGN_RE.search(unicodedata.normalize("NFC", joined)))
         picked: dict[str, Place] = {}
+        away: dict[str, Place] = {}  # la provincia de una referencia, de la que se afirmó solo el departamento
 
         def pick(code: str, conf: float, m: Match, why: str = "") -> None:
             if m.relative_km is not None:
                 # Un sismo «a 18 km al SSE de Camaná» puede estar en otro distrito o en el mar: se afirma el
                 # departamento (o la provincia, si está muy cerca) y con menos confianza si está lejos.
                 km = m.relative_km
-                code = code[:4] if km <= 10 and len(code) >= 4 else code[:2]
                 conf = min(conf, 0.7 if km <= 50 else 0.55)
                 why = f"referencia: a {km:g} km de {m.name.title()}"
+                if m.chained and len(code) == 4:
+                    away[code] = Place(code, round(conf, 2), "texto", m.evidence, {"rule": why})
+                code = code[:4] if km <= 10 and len(code) >= 4 else code[:2]
             if code not in picked or picked[code].confidence < conf:
                 picked[code] = Place(code, round(conf, 2), "texto", m.evidence, {"rule": why} if why else {})
 
@@ -624,7 +737,8 @@ class Gazetteer:
         deps: list[str] = []
         provs: list[str] = []
         named: set[tuple[str, str]] = set()  # (nombre, código): «Chota» ya es la provincia
-        for m in found:
+        beside = self._beside(found)
+        for m in self._in_order(found):
             codes = self._resolve(m.codes, m.hint)
             if len(codes) != 1:
                 continue
@@ -647,7 +761,7 @@ class Gazetteer:
                         or (c == default_dep and m.cue in ("start", "prep") and m.name in WEAK_DEPARTMENTS)
                     conf = 0.85
                 else:  # «Grau», «Jorge Basadre»: provincia de nombre común, con palabra de nivel o su departamento
-                    ok = m.cue == "level" or (m.cue == "prep" and any(d == c[:2] for d in deps))
+                    ok = m.cue == "level" or (m.cue == "prep" and c[:2] in {*deps, *beside[m.pos]})
                     conf = 0.85
                 if not ok:
                     continue
@@ -664,8 +778,7 @@ class Gazetteer:
         if "1501" in provs and len({d for d in deps if d != "15"} | {p[:2] for p in provs if p[:2] != "15"}) >= 2:
             provs = [p for p in provs if p != "1501"]
             deps.append("15")
-            pl = picked.pop("1501")
-            picked.setdefault("15", Place("15", pl.confidence, "texto", pl.evidence))
+            self._lima_as_department(picked)
         mentioned = set(deps) | {p[:2] for p in provs}
         # Un departamento que solo cierra una enumeración («Atico, Arequipa») respalda a sus distritos.
         mentioned |= {m.paren_dep for m in found if m.paren_dep}
@@ -747,7 +860,7 @@ class Gazetteer:
             if len(cands) != 1 or not m.cue:
                 continue
             c = cands[0]
-            if mentioned and c[:2] not in mentioned:
+            if not self._own_place(m, c, mentioned):
                 continue  # el texto nombra otro departamento: es un homónimo (un anexo, un estadio…)
             if m.cue != "level":
                 if default_dep and c[:2] != default_dep:
@@ -774,6 +887,7 @@ class Gazetteer:
                 return {"places": [pl] if pub else [], "departments": [default_dep] if pub else [],
                         "suggested": [] if pub else [pl], "source": "medio", "confidence": pl["confidence"]}
             return None
+        self._referred_provinces(picked, away)
         order = {}
         for m in found:
             for c in self._resolve(m.codes, m.hint) | m.codes:

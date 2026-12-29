@@ -197,7 +197,7 @@ const SITIO = [
 ];
 const siteAnswer = (t) => { const x = SITIO.find(([p]) => dice(t, p)); return x ? out(x[1]) : null; };
 
-const SALUDO = ['hola.', 'como+estas.', 'que+tal.', 'buenos dias', 'buenas tardes/noches', 'buenas.', 'gracias', 'chau.', 'adios.'];
+const SALUDO = ['como+estas.', 'que+tal.', 'buenos dias', 'buenas tardes/noches', 'buenas.', 'gracias', 'chau.', 'adios.'];
 const saludoAnswer = () => out(html`<p>Hola. Puede preguntar, por ejemplo: «lluvias en Piura», «¿cómo está El Niño?» o «¿cuándo termina El Niño?».</p>${enPeligro}`);
 
 /** Lo que no está en los datos del sitio: se dice, con los teléfonos y lo que sí se puede preguntar. */
@@ -210,7 +210,7 @@ const noSe = (p) => out(html`<p><strong>No sé responder a eso.</strong> No enco
  * afirmarlo (``sinListaAnswer``). */
 function lugarAnswer(p) {
   const { t, d } = p;
-  if (!d.nombres) return p.dep || dice(t, ['en']) ? sinListaAnswer(d, p.dep) : null;
+  if (!d.nombres) return p.dep || (dice(t, ['en']) && !dice(t, ['rojo', 'naranja', 'amarill'])) ? sinListaAnswer(d, p.dep) : null;
   if (p.codigos.length) return p.codigos.length === 1 ? placeAnswer(t, d, p.codigos[0]) : choiceAnswer(d, p.codigos);
   const casi = parecidos(t, indiceDe(d.nombres));
   return casi.length ? choiceAnswer(d, casi, true) : null;

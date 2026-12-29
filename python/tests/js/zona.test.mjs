@@ -732,3 +732,44 @@ it('la tabla de meses muestra todos los peligros o dice cuántos faltan, y nunca
   }
   assert.ok(conResto > 20, String(conResto));
 });
+
+it('la línea que se anuncia no dice menos que la tarjeta: el rojo que viene, el que no se sabe si llega, el sin leer y el sin lugares', async () => {
+  const { hoyEnBreve, alertsCard } = await import('../../../public/assets/js/zona.js');
+  const breve = (items, code = '200101') => hoyEnBreve({ ...LEIDO, groups: [{ id: 'alertas', items, sources: RESPONDEN }] }, code, DIA18, () => []);
+  const sube = { ...avisoDe(2, 3), detail: { zones: [
+    { from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z', levels: { 3: ['200101'] } }] } };
+  const hoy = { ...avisoDe(1, 1), geo: { places: [{ code: '200101', name: 'Piura' }] } };
+  const conLuego = breve([hoy, sube]);
+  assert.match(conLuego.texto, /Nivel más alto hoy: Amarillo\. En los próximos días: Rojo, desde mañana sábado 19, 00:00\./);
+  assert.equal(conLuego.rank, 3);
+  const enDep = { ...avisoDe(3, 3), geo: { places: [{ code: '20', name: 'Piura' }] } };
+  assert.match(breve([hoy, enDep]).texto, /Amarillo\. Otro, que no dice si llega aquí: Rojo\./);
+  assert.equal(breve([hoy, enDep]).rank, 3);
+  const sinLeer = breve([hoy, { ...avisoDe(4, 'no-leido'), geo: hoy.geo }]);
+  assert.match(sinLeer.texto, /puede ser más alto\./);
+  assert.equal(sinLeer.rank, '');
+  const tsunami = { title: 'Amenaza de tsunami para el litoral', institution: 'PTWC', kind: 'en-curso', date: '2026-12-18T19:00:00Z', url: 'https://x.pe/', severity: { rank: 3, label: 'Amenaza de tsunami' }, geo: { places: [] } };
+  assert.match(breve([tsunami]).texto, /Un aviso oficial no dice en qué lugares: no sabemos si llega aquí\./);
+  assert.equal(breve([tsunami]).rank, '');
+  assert.match(breve([hoy, tsunami]).texto, /Hay avisos que no dicen en qué lugares\./);
+  assert.equal(breve([]).texto, 'Ninguna fuente oficial tiene un aviso vigente ni próximo que toque este lugar. Eso no quiere decir que no haya peligro.');
+  // El cuadro de qué hacer dice desde cuándo rige un nivel que hoy todavía no está.
+  const card = String(alertsCard({ ...LEIDO, groups: [{ id: 'alertas', items: [hoy, sube], sources: RESPONDEN }] }, DIA18, '200101')).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  assert.match(card, /Qué pide el nivel rojo, desde mañana sábado 19, 00:00/);
+  const yaRige = String(alertsCard({ ...LEIDO, groups: [{ id: 'alertas', items: [{ ...avisoDe(1, 3), geo: hoy.geo }], sources: RESPONDEN }] }, DIA18, '200101')).replace(/<[^>]+>/g, '');
+  assert.doesNotMatch(yaRige, /Qué pide el nivel rojo, desde/);
+});
+
+it('el «desde» del cuadro solo sale si todos los de ese nivel empiezan a la vez, y el rojo no pierde su borde', async () => {
+  const { hoyEnBreve, alertsCard } = await import('../../../public/assets/js/zona.js');
+  const feed = (items) => ({ ...LEIDO, groups: [{ id: 'alertas', items, sources: RESPONDEN }] });
+  const aqui = { places: [{ code: '200101', name: 'Piura' }] };
+  const sube = { ...avisoDe(2, 3), detail: { zones: [{ from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z', levels: { 3: ['200101'] } }] } };
+  const enDep = { ...avisoDe(3, 3), geo: { places: [{ code: '20', name: 'Piura' }] } };
+  const card = String(alertsCard(feed([enDep, sube]), DIA18, '200101')).replace(/<[^>]+>/g, '');
+  assert.match(card, /Qué pide el nivel rojo(?!, desde)/);
+  const soloDep = hoyEnBreve(feed([enDep]), '200101', DIA18, () => []);
+  assert.match(soloDep.texto, /El más alto, que no dice si llega aquí: Rojo\./);
+  const rojo = { ...avisoDe(1, 3), geo: aqui }, sinLeer = { ...avisoDe(4, 'no-leido'), geo: aqui };
+  assert.equal(hoyEnBreve(feed([rojo, sinLeer]), '200101', DIA18, () => []).rank, 3);
+});

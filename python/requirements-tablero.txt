@@ -1,5 +1,16 @@
 # Extras de la prospectiva del tablero (enso/tablero/prospectiva.py). El pipeline del sitio no los necesita.
 -r requirements.txt
-eccodes>=2.51.0,<3  # leer los GRIB2 del ECMWF; la rueda trae la biblioteca compilada
-numpy>=2.5,<3
+eccodes==2.51.0  # leer los GRIB2 del ECMWF; la rueda trae la biblioteca compilada
+numpy==2.5.5
 jsonschema==4.26.0  # validar el documento antes de enviarlo
+
+# Lo que traen las de arriba.
+attrs==26.1.0
+cffi==2.1.1
+eccodeslib==2.50.2.38; platform_system != "Windows"
+eckitlib==2.5.1.38; platform_system != "Windows"
+findlibs==0.1.5
+jsonschema-specifications==2025.9.1
+pycparser==3.12; implementation_name != "PyPy"
+referencing==0.37.0
+rpds-py==2026.12.2

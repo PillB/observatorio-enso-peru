@@ -147,7 +147,7 @@ export function outlookAnswer(S, lluvias = false) {
 /** El resumen del comunicado y la perspectiva repiten una oración: se muestra una vez. */
 function sinRepetir(citas) {
   const vistas = new Set();
-  return citas.map((c) => c.split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚ])/).filter((o) => { const k = palabras(o).slice(0, 12).join(' '); return !vistas.has(k) && vistas.add(k); }).join(' ')).filter(Boolean);
+  return citas.map((c) => c.replace(/\.\s+(?=[A-ZÁÉÍÓÚ])/g, '.\n').split('\n').filter((o) => { const k = palabras(o).slice(0, 12).join(' '); return !vistas.has(k) && vistas.add(k); }).join(' ')).filter(Boolean);
 }
 
 const CATS = [['calida_extraordinaria', 'El Niño extraordinario'], ['calida_muy_fuerte', 'El Niño muy fuerte'], ['calida_fuerte', 'El Niño fuerte'], ['calida_moderada', 'El Niño moderado'], ['calida_debil', 'El Niño débil'],

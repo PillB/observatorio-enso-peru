@@ -31,26 +31,33 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-avisos` | aviso | 3 h | GeoServer, capa `g_aviso:view_aviso`, por número y día |
 | `senamhi-umbrales` | observado | 2 h | GeoServer, `g_umbrales:umbrales_precipitacion` |
 | `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
-| `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios` |
+| `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios`. Los ocho de la fila siguiente salen de ahí solo si su dato es más nuevo que el de la AUTODEMA o si esta no responde |
+| `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
-| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel que el centro de emergencias del MTC sube cada mañana a gob.pe. El de la noche cuenta desde las 12:00 |
+| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel más nuevo de los dos que el centro de emergencias del MTC sube cada día a gob.pe, el de la mañana y el de la noche, cada uno en su página. El de la noche cuenta desde las 12:00 |
 | `minem-emergencias`, `minem-emergencia` | reporte | 36 h; cada una, hasta que otra norma la termine o venza su plazo | Normas del MINEM en la búsqueda de gob.pe (RSS) |
 | `contraloria-medicinas`, `contraloria-faltantes` | reporte | 36 h; las notas, 30 días | Notas de la Contraloría en la misma búsqueda |
 | `inei-precios` | reporte | 36 días | Informe mensual de precios del INEI, en PDF: alza anual en 26 ciudades |
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
 | `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura. Si el corte de la tabla anotado más tarde tiene más de 36 horas, se perdió una lectura: no se publican los anunciados y el robot avisa |
 | `mtc-tramos` | reporte | mientras el tramo siga afectado | Del mismo libro: un hecho por vía nacional cerrada (`tramo`), con paso limitado (`via-limitada`) o restringida sin más detalle (`via-demora`, solo las de los últimos 7 días). De las dos primeras, también el tramo y la ruta alterna que escribe. Si el reporte se atrasa, la lista sigue hasta 72 h con su fecha |
+| `mtc-notas` | reporte | mientras el reporte dé el tramo por cerrado | Las nueve últimas notas de prensa del MTC, en `noticias.json` de gob.pe: las que nombran juntos los dos extremos de un tramo cerrado (`via-nota`) |
 | `defensoria-notas`, `defensoria-protestas` | reporte | 96 h sin una nota nueva | Notas diarias de la Defensoría, por la API pública de su WordPress |
 | `midagri-mercado` | reporte | 6 días | Boletín en PDF de cada día hábil, en la página del mes de gob.pe |
-| `cdc-diarreas`, `cdc-respiratorias` | reporte | 21 días | Boletines semanales en PDF que enlaza la página de vigilancia del CDC |
-| `cdc-leptospirosis` | reporte | 21 días | El mismo tipo de boletín, que baja `tablero-lento.yml` una vez al día |
-| `cdc-dengue` | reporte | 13 días | Sala situacional del CDC |
+| `midagri-precios` | reporte | 6 días | Dos boletines en PDF de cada día hábil: el del Gran Mercado Mayorista y el de aves |
+| `cdc-diarreas`, `cdc-respiratorias` | reporte | 13 días | Salas interactivas del CDC. Si una no responde y no hay nada guardado, su boletín en PDF, que va dos semanas detrás |
+| `cdc-leptospirosis` | reporte | 7 días | Sala situacional diaria del CDC |
+| `cdc-leptospirosis-boletin` | reporte | 21 días | Boletín en PDF, que baja `tablero-lento.yml` una vez al día: el cambio frente al año anterior, que la sala diaria no da |
+| `minsa-camas-dengue` | observado | 48 h | Panel público de Power BI del MINSA (Dirección de Operaciones en Salud): camas que cada hospital declara por la mañana. No están EsSalud ni los privados |
+| `cdc-dengue` | reporte | 13 días la semanal, 7 la diaria | Las dos salas del CDC: la de corte más nuevo, entera. La población y el pico de 2023 a 2025 salen siempre de la semanal |
 | `defunciones` | reporte | 3 días | Archivo abierto del SINADEF (Minsa). El recolector del Perú lo cuenta cada noche y deja los totales en la rama `data-peru` |
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
-| `indeci-impacto`, `susalud-camas` | manual | 24 h | Se anotan a mano en la consola |
+| `declaraciones` | reporte | 72 h desde la nota | De la misma copia: lo que una autoridad dijo o decidió, según el titular de un medio (`declaracion`). Sin valor ni nivel |
+| `coen-reportes` | reporte | 48 h | Reportes de emergencia del COEN, en PDF, que el recolector del Perú deja en la rama `data-peru`. Fallecidos y desaparecidos por distrito; heridos, damnificados y afectados por departamento. **Es un mínimo**: solo las emergencias cuyo reporte se leyó |
+| `indeci-impacto` | manual | 24 h | Se anotan a mano en la consola |
 
 La consola de datos internos toma la lista de fuentes manuales del propio documento (clase `manual`, con producto y
 enlace): no hay otra copia que mantener.
@@ -67,7 +74,7 @@ tercera medición del dengue.
 | Dengue | PDF semanal del CDC (SE 49) | 18,55 MB a 11–15 kB/s: más de 20 minutos, y una semana más viejo | No |
 | Dengue | Sala interactiva del CDC | 60 s para los 25 departamentos, 66 kB, SE 50; los departamentos suman el total nacional | **Sí**, solo cuando cambia su fecha de corte |
 | Impacto humano | Portal del INDECI | No responde fuera del Perú | No |
-| Impacto humano | Copia del recolector del Perú | Trae 6 reportes de hechos sueltos de los cerca de 40 diarios: sumarlos contaría de menos | No |
+| Impacto humano | Reportes del COEN que baja el recolector del Perú | Desde diciembre trae los de las últimas 36 horas: 76 de lluvias y huaicos del 24 al 28 de diciembre, 63 emergencias. No están todas las anteriores | **Sí**, como mínimo: el nombre dice «al menos» y desde qué día |
 | Impacto humano | Capa de emergencias del INDECI (GEOSINPAD), con la evaluación de daños de cada una | No responde fuera del Perú; al recolector del Perú sí le responde ese servidor. De enero a mayo de 2017 queda a menos del 3 % del balance oficial, pero la copia de noviembre de 2026 no traía daños después de mayo | El 28 de diciembre respondió al recolector del Perú; falta bajar sus cifras para saber si está al día |
 | Impacto humano | Seguimiento del CENEPRED | Responde; el último informe es del 6 al 12 de agosto | No |
 | Impacto humano | Acumulados citados en la prensa | Fechas irregulares; el último encontrado es del 20 de marzo | Registro manual |
@@ -75,8 +82,12 @@ tercera medición del dengue.
 | Vías | Reporte diario del MTC | 2,8 MB en 2 s; 126 tramos, 7 interrumpidos el 24; los cinco últimos se leen y cuadran con su resumen (uno, con un tramo de diferencia) | **Sí**, una vez por reporte |
 | Agua | SEDAPAL | Solo Lima y Callao, y sin datos | No |
 | Agua | Registro de la SUNASS | 31 días: 12 MB en 23 s, 1 397 cortes; 3 días: 1,5 MB en 9 s | **Sí**: el mes una vez al día y 3 días cada hora |
-| Diarreas y respiratorias | Boletines en PDF del CDC (SE 48) | 600 kB en unos 45 s y 200 kB en 17 s; la tabla de los 25 departamentos suma el total | **Sí**, una vez por edición |
-| Leptospirosis | Boletín en PDF del CDC (SE 48) | 5,4 MB en 7 min 34 s; las muertes por departamento suman las 92 del texto. Los casos por departamento están solo en una imagen | **Sí**, una vez por edición, en una corrida aparte |
+| Diarreas y respiratorias | Boletines en PDF del CDC (SE 48) | 600 kB en unos 45 s y 200 kB en 17 s; la tabla de los 25 departamentos suma el total | Respaldo desde el 28 de diciembre |
+| Diarreas y respiratorias | Salas interactivas del CDC | SE 50 el 28 de diciembre, dos semanas por delante del PDF; diarreas en unos 40 s con sus 25 departamentos, respiratorias en 20 s | **Sí**, una vez por edición |
+| Respiratorias de toda la población | Las mismas salas y los boletines | El CDC las cuenta solo en menores de 5 años. La neumonía sí viene en cinco grupos que cubren todas las edades | La suma de los cinco, si llegaron los cinco |
+| Camas | Panel de Power BI del MINSA | Abierto, 1 s, corte de las 9:18 de ese día; 245 hospitales suman los totales de sus tarjetas | **Sí**, en cada corrida. Solo se piden cantidades de camas, los campos de una lista cerrada (`ext_camas.CAMPOS`) |
+| Leptospirosis | Boletín en PDF del CDC (SE 48) | 5,4 MB en 7 min 34 s; las muertes por departamento suman las 92 del texto. Los casos por departamento están solo en una imagen | Solo para el cambio anual, en una corrida aparte |
+| Leptospirosis | Sala diaria del CDC | Corte de ese mismo día, en 1 a 3 s, con los 25 departamentos | **Sí**, en cada corrida |
 | Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |
 | Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con el nombre propio del robot. No se rodea | No |
 | Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 | No |
@@ -94,15 +105,43 @@ falta y, si una edición nueva no llega, sigue la anterior con su fecha.
 
 El reporte del MTC cubre solo la red vial nacional, y trae nombres y teléfonos: se leen el departamento y el estado de cada
 tramo, la vía, el kilómetro, el lugar, la fecha y la primera línea del hecho; del resto del texto solo se busca si se pasa por un
-carril, por horas o de manera limitada, y no se copia. El distrito se ubica por sus tres nombres; si uno no figura, queda el departamento.
+carril, por horas o de manera limitada, y si hubo huaicos, y no se copia. El MTC marca una sola causa por tramo: el 28 de diciembre de 2026 los siete
+tramos cerrados de Arequipa figuraban como derrumbe, erosión o pérdida de plataforma, y el relato de los siete nombraba huaicos. Por eso la causa sale como
+«derrumbe (hubo huaicos)». Un huaico posible, que se previene o que no ocurrió no cuenta (T300). El reporte cuenta tramos, no huaicos. El distrito se ubica por sus tres nombres; si uno no figura, queda el departamento.
 El libro conserva la fecha del primer daño: si un tramo cambia de estado de un reporte al siguiente, rige el día del cambio. Si a un tramo le falta uno de
 esos datos se dice; no tumba los conteos. Un corte de agua cuenta entre su inicio y la hora en que la empresa **prevé** reponerlo: el registro no
-confirma que haya vuelto. La oficina de Lima de la SUNASS incluye al Callao.
+confirma que haya vuelto. La oficina de Lima de la SUNASS incluye al Callao: se separan con el distrito de la ficha de cada
+corte. Si uno aún no la tiene, la zonal dice si puede ser de ahí: en los 538 cortes de Lima del 28 de noviembre al 28 de diciembre de 2026 que ya tenían
+distrito, los 37 del Callao fueron de la zonal Callao de SEDAPAL, que tuvo otros 3 en Lima. Mientras uno pueda ser del Callao, no se dice «cero».
 
 Las diarreas y las respiratorias son episodios, no personas, y las respiratorias son solo de menores de 5 años: el boletín no
 siempre lo dice, pero su razón por habitante solo sale con esa población, y se comprueba en cada edición. El ingreso de
 alimentos mide el Gran Mercado Mayorista de Lima, no el país, y se compara con el promedio de los cuatro últimos días iguales.
 Los datos son de EMMSA; el boletín, del MIDAGRI.
+
+## Embalses
+
+El SENAMHI copia a su capa lo que le dan los operadores, cada uno a su ritmo. El 28 de diciembre de 2026 cinco de 24 tenían más de
+7 días. La AUTODEMA opera ocho de ellos y publica su volumen cada día: con ella El Frayle pasó del 12 de noviembre al 28 de diciembre.
+Su `lectura` viene en metros cúbicos aunque la unidad diga «Hm3», y un número menor de 1000 se rechaza porque sería otra unidad. En las
+mismas fechas los dos porcentajes difieren hasta 2,4 puntos, porque dividen entre totales distintos. `simhei.autodema.gob.pe` no tiene
+`robots.txt` (404) y el de su API responde 401; el pedido es el mismo que hace su página pública, sin cuenta.
+
+Quedan tres sin otra fuente que se pueda leer, y su fila lo dice:
+
+| Embalse | Último dato del SENAMHI | Qué se buscó |
+|---|---|---|
+| Sistema de Lagunas (Lima) | 30 de noviembre | SEDAPAL: solo notas de prensa de otros años. COES: no lo trae |
+| Jarumas (Tacna) | 15 de diciembre | Proyecto Especial Tacna: su sistema responde con una verificación antirobots, y no se rodea. COES: no lo trae |
+| Lagunillas (Puno) | 17 de diciembre | PEBLT: sin tabla pública. COES: no lo trae. El informe del SENAMHI con ese embalse es del 26 de noviembre |
+
+El reporte de embalses de la ANA (SNIRH) solo abre desde el Perú: podría leerlo el recolector de allá.
+
+## Ríos y lluvia donde no hay estación
+
+El SENAMHI no tiene estaciones de río en el Callao ni en Pasco. El Callao muestra las del Rímac y del Chillón, que desembocan en él, y
+la fila lo dice. Pasco no: ahí nacen los ríos, y una estación de Huánuco o de Junín no dice cómo están más arriba. En el Callao tampoco hay
+estación con umbral de lluvia; el aeropuerto informa si llueve, pero no cuánto ni contra qué umbral, y no se usa.
 
 ## Hechos sueltos y protestas
 
@@ -122,6 +161,16 @@ Cuenta lo que la Defensoría informa, no todas las protestas del país.
 
 ## Combustible, medicinas y precios por ciudad
 
+**La historia corta (`serie`).** Algunos indicadores traen sus semanas desde octubre, o sus últimos 28 días, y los mismos de un año antes:
+dengue, leptospirosis, diarreas, respiratorias, neumonías, camas y agua. La forma está en el contrato y las reglas en `ext_serie`.
+
+**Una empresa de agua que deja de anotar.** Un cero de la SUNASS vale solo si la empresa sigue anotando. Si tenía 8 cortes o más en un mes y
+lleva 14 días sin ninguno, su departamento sale sin dato, con el nombre de la empresa y el día de su última anotación, salvo que otro corte
+siga abierto ahí. Se midió en 17 mil cortes de octubre de 2025 a diciembre de 2026: en una semana cualquiera calla una de 47 empresas.
+
+**Emergencia eléctrica.** El Decreto Supremo 034-2026-EM sale entre las emergencias de suministro, con su plazo. El plazo no está en la búsqueda:
+se leyó del decreto y está escrito en `ext_minem._RIGE`. Una emergencia eléctrica nueva saldrá sin plazo hasta anotarlo ahí.
+
 **Combustible y gas.** El MINEM declara en emergencia el suministro y lo termina con otra norma: `ext_minem` empareja las dos por
 producto y lugar, y respeta el plazo que la norma diga. Una ampliación mueve ese plazo. Si la búsqueda no responde, las abiertas se
 listan como atrasadas hasta 72 horas, con la fecha de la última lectura. Una norma que parece cambiar una
@@ -136,6 +185,13 @@ nota sobre insumos para reparar equipos. Se ajustó con esas mismas notas y no s
 
 **Precios.** El INEI no publica la canasta básica por departamento ni por provincia. Lo más cercano es el alza anual del índice de
 precios en 26 ciudades, y con ese nombre se muestra.
+
+El alza del INEI sale una vez al mes. Para ver el salto de una semana, `midagri-precios` da el precio al por mayor en Lima de la papa blanca,
+la cebolla roja, el limón, el tomate, la zanahoria y el pollo vivo, en soles por kilo. El boletín da el limón por bolsa de 45 kilos,
+el tomate por cajón de 27 y la zanahoria por saco de 65: se divide entre la equivalencia de la misma fila. El cambio es contra cuatro
+semanas antes o el día con boletín más cercano a tres días de ahí. La serie semanal compara con el año pasado: de octubre de 2026 en adelante
+promedia los días que salieron, y antes hay una sola lectura por semana. Son precios de Lima, no de las zonas afectadas, y no reemplazan
+al INEI: miden seis productos, no todo el consumo.
 
 La búsqueda de gob.pe se pide sin el parámetro `sheet`, que su `robots.txt` no permite.
 
@@ -249,6 +305,49 @@ midió con todos los que eligió entre el 18 y el 24:
 Son 44 y no 100 porque no hubo más. No se midió cuántos titulares válidos deja fuera. Si solo contaran las notas que dicen
 que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dice «carreteras afectadas» y no «vías bloqueadas».
 
+## Un reporte de vías con otro ya vencido
+
+El MTC publica dos reportes al día. Si el siguiente debía estar hace más de tres horas, `mtc-vias` y `mtc-tramos` pasan a «Atrasado» en su ficha y dicen desde cuándo
+falta. Sus cifras siguen a la vista hasta las 36 horas: una vía cerrada no se abre porque falte un reporte (T313).
+
+## Lo que dice el MTC de un tramo cerrado
+
+El reporte trae el kilómetro y la causa, pero casi nunca el plazo ni la ruta alterna. Esos salen en las notas de prensa del ministerio: la del 27 de diciembre de 2026
+decía que Atico-Ocoña «estará cerrada unos 15 días» y daba la ruta por Nazca. La familia `via-nota` lleva el título y el resumen de cada nota, sin cambiarles nada, cada uno en su línea. El plazo y la ruta no van en campos aparte: gob.pe corta el resumen y la ruta entera está solo en la nota, que va enlazada (T314).
+
+Una nota sale si nombra el tramo («Atico-Ocoña» o «entre Atico y Ocoña»), si no es de antes del cierre y mientras el reporte lo dé por cerrado (T315). Gob.pe la quita de su lista en unos dos
+días, así que el robot la guarda hasta 30 (T317). No lleva valor ni nivel y no entra en ningún conteo ni color: la pantalla la pide aparte con `notasMtcDe` (`notas-mtc.js`).
+
+## Lo dicho por autoridades
+
+El 27 de diciembre de 2026 un ministro habló de 47 huaicos entre Atico y Ocoña. Ningún reporte oficial de los que se leen cuenta huaicos y el tablero
+no lo decía en ninguna parte. La familia `declaracion` lista lo que dijo o decidió una autoridad, con esta forma: ««titular» (medio). Autoridad: Ministro Arnillas». Lleva la
+hora de la nota, que no es la de la declaración, y su enlace. El texto es del medio, no una cita.
+
+No es un dato comprobado: va sin valor ni nivel, no entra en ningún conteo, color ni titular de «Afuera», y la pantalla lo pide aparte con
+`declaracionesDe` (`declaraciones.js`). Mientras una pantalla no la pida, no se ve en ninguna. Sale una por tema (vías, evacuación, cifras, emergencia) y lugar, la más nueva, y hasta 15; en las
+cifras, además, una por autoridad (y un conteo de muertos con más de un día de atraso frente a otro del mismo lugar ya no sale), y en las emergencias, una por asunto (eléctrica, sanitaria, pesca). El lugar es el que nombra el titular; si nombra varios
+o ninguno, el país. Si el medio corrige su titular, sale el corregido.
+
+Nombrar a una autoridad no es citarla: «56 fallecidos mientras MTC despliega rescate» no es una cifra del MTC. Una cifra sale solo si la autoridad habla en el titular («Indeci
+reporta», «según el COER», «MTC: …»); lo que decide sale también con lo que hace («Fuerzas Armadas evacúan»). A veces la autoridad habla de otra cosa: en «deja 34 fallecidos y alcalde advierte que los desaparecidos superarían
+el centenar», los 34 son del medio.
+
+La primera regla acertó en unos seis de cada siete titulares: 63 de 74 (55 desde que un sismo cuenta como error) entre el 1 de octubre y el 9 de diciembre, y 25 de 29 de las lluvias de 2017 y 2023 a 2025. Fuera de
+las lluvias elegía además paros, sismos y obras. Se cerró: el titular tiene que nombrar la lluvia, el huaico o la emergencia eléctrica, y la autoridad tiene que ir junto a lo
+que dice o hace. Con esa regla ya cerrada se bajaron otros titulares de 2015 a 2025, con búsquedas como «Indeci lluvias» o «Gobierno
+emergencia lluvias», que traen titulares fáciles. Eligió 27 y acertó en 26:
+
+| Tema | Aciertos | Intervalo del 95 % |
+|---|---|---|
+| Emergencia declarada | 21 de 22 | 78 a 99 % |
+| Cifras | 5 de 5 | 57 a 100 % |
+| Vías y evacuaciones | Sin medir | |
+
+El intervalo real es más ancho, porque varios cuentan el mismo decreto. Ninguno de los 27 trata de la emergencia eléctrica, que en diciembre de 2026 es más de la mitad de las
+emergencias. `declaracionesDe` no entrega las de vías (tampoco los conteos de tramos) ni las de evacuaciones, aunque vayan en los datos. Etiquetó Claude, no una persona (`python/tests/fixtures/tablero/declaraciones-etiquetadas.json` y `declaraciones-otros-anios.json`). No se sabe
+cuántas declaraciones deja fuera (T310). Ninguna debe ir en el titular principal de una pantalla sin un dato oficial que la respalde.
+
 ## Tamaño
 
 La meta era 300 kB y el documento pesa cerca de 610 kB. La diferencia son los distritos cuyo aviso no es el de su provincia (519 el 24
@@ -278,6 +377,8 @@ GitHub no garantiza la hora de una corrida programada. `tablero.yml` pide cuatro
 06:44 UTC del 25 de diciembre y las 14:00 del 28 llegaron 13 corridas en 79 horas, una cada 6. Por eso la pide también el reloj
 de n8n ([n8n](../n8n.md#reloj-del-tablero)); los turnos de GitHub quedan como respaldo. Mientras ese flujo no esté activo, los
 datos externos pueden tener de 4 a 8 horas, y la pantalla dice la hora de cada uno.
+
+En paralelo hay otro reloj en Cloudflare, escrito y todavía sin instalar: uno cubre al otro ([cómo funciona](reloj-respaldo.md)).
 
 Cada corrida lleva además un trabajo que no es del tablero, `pronostico`: compara la fecha de los pronósticos de 24 horas del SENAMHI
 con la del sitio y, si falta uno, pide una publicación ([operaciones](../operaciones.md)). No espera a `turno`, y es el único del flujo
@@ -324,7 +425,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 |---|---|---|
 | `tablero-fuente-caida` | La fuente no respondió, bloqueó el pedido o cambió de formato | Leer el motivo; si dura un día, abrir la fuente a mano |
 | `tablero-edicion-pendiente` | La página ya enlaza una edición que `tablero-lento.yml` todavía no bajó | Nada el primer día; si sigue, mirar esa corrida |
-| `tablero-lector-roto` | El lector falló con un error que nadie previó | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
+| `tablero-lector-roto` | El lector falló con un error que nadie previó. Si la fuente es `serie`, falló la historia y el documento salió sin ella | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
 | `tablero-lista-atrasada` | La fuente respondió, pero su último reporte es viejo: sus hechos no se listan | Nada; si dura varios días, mirar si la fuente dejó de publicar |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
@@ -337,4 +438,5 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 
 `python -m tools.deriva_tablero` aplica cada cambio conocido (una clave renombrada, otra escala, coma decimal, hora sin zona, capa
 vacía, archivo cortado) a cada respuesta archivada. Falla si un indicador vigente cambia de valor sin que nada avise. No puede
-ver un cambio que caiga dentro de la misma escala, por ejemplo que el SENAMHI invierta 2 y 3.
+ver un cambio que caiga dentro de la misma escala, por ejemplo que el SENAMHI invierta 2 y 3. La lista de dengue por distrito
+tiene el suyo, `tools.deriva_dengue` ([qué prueba](dengue.md#si-la-fuente-cambia-y-sigue-cuadrando)).
