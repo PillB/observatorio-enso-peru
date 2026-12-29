@@ -2,10 +2,11 @@
 
 El día se parte en medias horas. De cada una se mira una imagen; si dibuja lluvia, se piden todas las de esa media hora y las de
 la anterior, que es cuando la lluvia llegó. Así un día seco son 48 imágenes por radar en vez de 288, y de una tormenta quedan
-todas. Más atrás de un día se mira una por hora. Lo que puede faltar: una tormenta que nace y termina entre dos miradas."""
+todas. Más atrás de un día se mira una por hora. Lo que puede faltar: una tormenta que nace y termina entre dos miradas. Los radares ``VIVOS``,
+cuando el pronóstico de 2 horas está prendido, se miran además cada 10 minutos: una mirada por media hora llegaría tarde para avisar."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Callable, Iterable, Iterator, NamedTuple, Optional
 
 from tools import radar_dibujo as dibujo
@@ -13,6 +14,8 @@ from tools import radar_dibujo as dibujo
 MEDIA = timedelta(minutes=30)
 DE_CERCA = timedelta(hours=24)  # más atrás se mira una por hora
 EN_LISTA = timedelta(hours=3)  # lo que el SENAMHI lista; lo anterior se pide por su nombre
+CADA_VIVA = timedelta(minutes=9)  # entre dos miradas, cuando alguien espera el pronóstico: con imágenes cada 5 o 6 minutos sale cada 10 o 12
+VIVOS = ("PIU", "LIM")
 JUNTAS = timedelta(minutes=4)  # ningún radar publica dos imágenes con menos separación
 
 
@@ -71,16 +74,29 @@ class Visto:
         return hora in self.hay or hora in self.no
 
 
-def conviene_lista(visto: Visto, ahora: datetime) -> bool:
+def _ultima(visto: Visto) -> datetime:
+    return max(visto.hay, default=datetime.min.replace(tzinfo=timezone.utc))
+
+
+def conviene_lista(visto: Visto, ahora: datetime, viva: bool = False) -> bool:
     """Si la lista puede traer algo que falta. Una imagen tarda unos 7 minutos en salir."""
+    if viva and ahora - _ultima(visto) >= CADA_VIVA + timedelta(minutes=7):
+        return True
     t = media_hora(ahora - timedelta(minutes=10))
     ultimas = [t - MEDIA * k for k in range(5)]
     return any(visto.entera(x) or x not in visto.miradas for x in ultimas)
 
 
-def de_la_lista(visto: Visto, horas: list[datetime], ahora: datetime, con_lluvia: bool = True) -> Optional[datetime]:
-    """De las que ofrece el SENAMHI, la que más falta: primero la media hora más nueva. Sin ``con_lluvia``, solo una por media hora."""
+def de_la_lista(visto: Visto, horas: list[datetime], ahora: datetime, con_lluvia: bool = True, viva: bool = False) -> Optional[datetime]:
+    """De las que ofrece el SENAMHI, la que más falta: primero la media hora más nueva. Sin ``con_lluvia``, solo una por media hora. Si está ``viva``,
+    antes que nada la última de todas."""
     faltan = [h for h in horas if not visto.sabida(h)]
+    if viva and max(faltan, default=_ultima(visto)) - _ultima(visto) >= CADA_VIVA:
+        return max(faltan)
+    return _por_media_hora(visto, faltan, ahora, con_lluvia)
+
+
+def _por_media_hora(visto: Visto, faltan: list[datetime], ahora: datetime, con_lluvia: bool) -> Optional[datetime]:
     for t in sorted(set(map(media_hora, faltan)), reverse=True):
         suyas = [h for h in faltan if media_hora(h) == t]
         if visto.mirar(t, ahora):
@@ -118,6 +134,10 @@ def mas_vieja(hay: Callable[[int], bool], pista: int, tope: int = 400) -> int:
         lejos = tiene + paso if falta > tope else falta - paso if tiene == 0 else 0
         prueba, paso = lejos if tiene < lejos < falta else (tiene + falta) // 2, paso * 2
     return tiene
+
+
+#: Un radar apagado unos días se ve igual que imágenes borradas: detrás de donde parece terminar se mira también a estos días. Un hueco de 16 o más pasa por el final.
+SALTOS = (2, 4, 8, 16)
 
 
 def dias_de_mirar(serie: Iterable[tuple[str, int]]) -> str:

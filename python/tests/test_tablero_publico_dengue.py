@@ -186,6 +186,18 @@ def test_tocar_el_departamento_o_un_punto_gris_abre_su_mapa(dengue):
     assert page.locator(f".den-tabla-otros tr[data-cod='{solo}'].den-elegido").count() == 1
 
 
+@pytest.mark.browser
+def test_tocar_el_mapa_del_dengue_no_cambia_el_del_tablero(dengue):
+    """Los dos mapas marcan sus departamentos con ``data-depto``: al volver, el del Tablero salía parado en el que se tocó aquí."""
+    page, _ = dengue(sesion=True)
+    page.locator(".den-tierra[data-depto='01']").first.dispatch_event("click")
+    page.locator(".den-depto").wait_for()
+    page.evaluate("location.hash = '#/'")
+    titulo = page.locator(".tb-hoja[data-pantalla='1']:not([hidden]) [data-seccion='mapa'] > header")
+    expect(titulo).to_contain_text("Mapa")
+    expect(titulo).not_to_contain_text("Amazonas")
+
+
 def mira(page, selector: str) -> str:
     c = en_pantalla(page, selector)
     page.mouse.move(c["x"] + c["width"] / 2, c["y"] + c["height"] / 2)

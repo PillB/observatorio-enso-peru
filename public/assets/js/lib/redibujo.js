@@ -3,6 +3,7 @@
 
 import { $$ } from './dom.js';
 import { viewReady } from '../sitio.js';
+import { sostenido } from './lugar.js';
 
 /** Con qué reconocer un control en la página redibujada: su id, su nombre, la clave que se le puso (``data-key``) o, si no tiene
  * nada de eso, sus datos, los del recuadro en que está (las guías «Cómo leer esto» se llaman todas igual) y su texto. */
@@ -53,7 +54,10 @@ export function holdBelow(block, root = null) {
   // empieza lo que sigue.
   const { top: start, bottom: end } = block.getClientRects()[0] || { top: y, bottom: y };
   if (y === undefined || start >= top || end > top + innerHeight / 3) return () => {};
-  return () => scrollBy({ top: (mark()?.getBoundingClientRect().top ?? y) - y, behavior: 'instant' });
+  return () => {
+    // Al volver con Atrás la página ya se está llevando a su lugar (lib/lugar.js): si los dos la mueven, se pasa de largo.
+    if (!sostenido()) scrollBy({ top: (mark()?.getBoundingClientRect().top ?? y) - y, behavior: 'instant' });
+  };
 }
 
 /**

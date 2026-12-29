@@ -11,6 +11,7 @@ const conModelos = (gfs, ec, comprobacion = { hasta: '2026-12-23' }) =>
 
 function mundo(respuesta, issues = [], documento = conModelos('2026-12-25T00:00:00Z', '2026-12-25T00:00:00Z')) {
   const hechos = [], pedidos = [], dichos = [];
+  let radar = Response.json({ ultimas: {} });
   const github = { rest: { issues: {
     listForRepo: async () => ({ data: issues.filter((i) => i.state !== 'closed') }),
     create: async (p) => { hechos.push('abre'); issues.push({ number: 7, body: p.body, labels: p.labels }); },
@@ -19,11 +20,11 @@ function mundo(respuesta, issues = [], documento = conModelos('2026-12-25T00:00:
   } } };
   const fetch = async (url) => {
     pedidos.push(url);
-    const r = url.endsWith('/tormentas') ? documento : respuesta;
+    const r = url.endsWith('/tormentas') ? documento : url.endsWith('/radar') ? radar : respuesta;
     if (r instanceof Error) throw r;
     return r;
   };
-  const mira = (env = { SITE_URL: 'https://t.test' }, ahora = AHORA) => run({ github, context, core: { info() {} }, fetch, env, ahora });
+  const mira = (env = { SITE_URL: 'https://t.test' }, ahora = AHORA, delRadar = radar) => (radar = delRadar) && run({ github, context, core: { info() {} }, fetch, env, ahora });
   return { mira, hechos, pedidos, dichos, issues };
 }
 const salud = (horas, configurado = true) => Response.json({ configurado, horasDesdeExterno: horas, horasDesdeProspectiva: null, horasDesdeTormentas: 0.2 });
@@ -102,6 +103,51 @@ test('las tormentas tienen su propio issue: se abre a las 24 h, porque la comput
   const vuelve = mundo(conTormentas(0.1, 9), issues);
   await vuelve.mira();
   assert.deepEqual(issues.map((i) => i.state), [undefined, 'closed']);
+});
+
+test('el radar tiene el suyo: puede callarse solo, y una variable dice que fue a propósito', async () => {
+  const con = (radar) => Response.json({ configurado: true, horasDesdeExterno: 0.2, horasDesdeTormentas: 0.2, horasDesdeRadar: radar }), issues = [];
+  for (const horas of [null, undefined, 24]) await mundo(con(horas), issues).mira();
+  assert.deepEqual(issues, []);
+  await mundo(con(24.02), issues).mira({ SITE_URL: 'https://t.test', RADAR: 'no' });
+  assert.deepEqual(issues, []);
+  await mundo(con(24.02), issues).mira();
+  assert.match(issues[0].body, /^No llega un pronóstico de radar hace 24\.0 horas [^]*enso-fp:radar-callado/);
+  assert.equal(issues.length, 1);
+  const detenido = mundo(con(30), [{ number: 7, body: issues[0].body }]);
+  await detenido.mira({ SITE_URL: 'https://t.test', RADAR: 'no' });
+  assert.deepEqual(detenido.dichos, ['Alguien detuvo el pronóstico de radar a propósito (variable `RADAR=no`). Se cierra automáticamente.']);
+});
+
+test('si se calla uno solo de los dos radares también avisa, y dice cuál', async () => {
+  const s = Response.json({ configurado: true, horasDesdeExterno: 0.2, horasDesdeTormentas: 0.2, horasDesdeRadar: 0.1 }), issues = [];
+  const con = (LIM) => {
+    const m = mundo(s.clone(), issues);
+    return { ...m, mira: (env) => m.mira(env, AHORA, Response.json({ ultimas: { PIU: '2026-12-25T02:50:00Z', LIM } })) };
+  };
+  await con('2026-12-24T03:00:00Z').mira();
+  assert.equal(issues.length, 0, '24 horas justas');
+  await con('2026-12-24T02:50:00Z').mira({ SITE_URL: 'https://t.test', RADAR: 'no' });
+  assert.equal(issues.length, 0, 'detenido a propósito');
+  await con('2026-12-24T02:50:00Z').mira();
+  assert.match(issues[0].body, /^Hace 24\.2 horas que no se puede leer ninguna imagen del radar de Lima [^]*enso-fp:radar-callado-LIM/);
+  assert.ok(issues.length === 1 && !/radar de Piura/.test(issues[0].body));
+  const vuelve = con('2026-12-25T02:40:00Z');
+  await vuelve.mira();
+  assert.deepEqual(vuelve.hechos, ['comenta', 'closed']);
+});
+
+test('con un radar ya callado, que después se calle el otro, o todo, abre otra incidencia', async () => {
+  const con = (horasDesdeRadar, PIU, issues) => mundo(Response.json({ configurado: true, horasDesdeExterno: 0.2, horasDesdeTormentas: 0.2, horasDesdeRadar }), issues)
+    .mira({ SITE_URL: 'https://t.test' }, AHORA, Response.json({ ultimas: { PIU, LIM: '2026-12-20T00:00:00Z' } }));
+  const marcas = (issues) => issues.filter((i) => i.state !== 'closed').map((i) => i.body.match(/enso-fp:([\w-]+)/)[1]), uno = [], todo = [];
+  await con(0.1, '2026-12-25T02:50:00Z', uno);
+  assert.deepEqual(marcas(uno), ['radar-callado-LIM']);
+  await con(0.1, '2026-12-23T00:00:00Z', uno);
+  assert.deepEqual(marcas(uno), ['radar-callado-LIM', 'radar-callado-PIU']);
+  await con(0.1, '2026-12-25T02:50:00Z', todo);
+  await con(30, '2026-12-25T02:50:00Z', todo);
+  assert.deepEqual(marcas(todo), ['radar-callado-LIM', 'radar-callado'], 'la de Lima sigue: callado todo, de cada uno no se sabe');
 });
 
 test('no avisa si nadie las instaló todavía, ni si alguien las detuvo, ni si no se pudo preguntar', async () => {

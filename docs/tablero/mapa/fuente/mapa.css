@@ -84,7 +84,7 @@ button, select, textarea { font: inherit; color: inherit; }
 .ventanas { position: relative; z-index: 2; margin: 1.15rem auto; width: 15.5rem; text-align: center; border-radius: 99px; border-style: dashed; border-color: var(--fg3); }
 .v-zona { width: 17.5rem; margin-left: 0; }
 .det { grid-column: 1 / -1; }
-.grupos { display: grid; grid-template-columns: 1.62fr 1.1fr 0.5fr; gap: 0.4rem 1rem; padding: 0.35rem 0.7rem 0.55rem; }
+.grupos { display: grid; grid-template-columns: 2fr 1fr 0.5fr; gap: 0.4rem 1rem; padding: 0.35rem 0.7rem 0.55rem; }
 .grupos h3 { font-size: 0.86rem; color: var(--fg3); font-weight: 600; margin-bottom: 0.25rem; }
 .grupos .fichas { gap: 0.3rem; }
 .grupos .ficha { min-height: 27px; font-size: 0.84rem; padding: 0.02rem 0.5rem; }

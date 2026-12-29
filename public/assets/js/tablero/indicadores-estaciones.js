@@ -32,10 +32,13 @@ export function dePluviometros(doc, ahora) {
 
 const caudal = (valor, unidad) => `${fmtNumber(valor, Number.isInteger(valor) ? 0 : 2)} ${unidad}`;
 
+/** Lo que propone este observatorio (null: no propone). Va después del rojo oficial y dice de quién es. */
+const propone = ({ propuesta: p, unidad }) => (p ? html` Propuesta de este observatorio, no oficial: avisar desde ${caudal(p.valor, unidad)} (confianza ${p.confianza}).` : '');
+
 function rio(e) {
   const caso = e.casos.find((c) => c.id === e.desbordeDesde);
   return html`<tr><th scope="row">${e.rio}<br><span class="tb-fuente">${e.nombre}, ${e.departamento}</span></th>
-    <td>${caso ? html`<b>Se desbordó con ${caudal(caso.valor, caso.unidad)}</b> (${enlace(caso.fuenteDesborde, fmtDate(caso.fecha))}). ` : ''}<b>Rojo oficial: ${caudal(e.rojo.valor, e.unidad)}</b> (${enlace(e.rojo.fuente, e.rojo.emisor || 'fuente')}).<br>${e.texto}</td></tr>`;
+    <td>${caso ? html`<b>Se desbordó con ${caudal(caso.valor, caso.unidad)}</b> (${enlace(caso.fuenteDesborde, fmtDate(caso.fecha))}). ` : ''}<b>Rojo oficial: ${caudal(e.rojo.valor, e.unidad)}</b> (${enlace(e.rojo.fuente, e.rojo.emisor || 'fuente')}).${propone(e)}<br>${e.texto}</td></tr>`;
 }
 
 export function deDesbordes(doc) {

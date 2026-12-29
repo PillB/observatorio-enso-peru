@@ -42,8 +42,11 @@ export const crearTablas = (db) => db.batch(ESQUEMA.map((s) => db.prepare(s)));
 /** «demo» hasta que exista la aprobación del alojamiento: solo el valor exacto «real» lo cambia. */
 export const modo = (env) => (env.TABLERO_MODO === 'real' ? 'real' : 'demo');
 export const esDemo = (env) => (modo(env) === 'demo' ? 1 : 0);
-/** ¿Se admite un ejemplo de este documento? De las tormentas nunca: son públicas y se leen sin cuenta. */
-export const admiteEjemplo = (env, tipo) => (tipo === 'tormentas' ? 0 : esDemo(env));
+/** Los dos documentos de tormentas, el del satélite y el del radar: los calcula una computadora con su propio token, los lee cualquiera y solo
+ * sirve el último. Son de verdad en cualquier modo: con «Datos de ejemplo» encima, nadie haría caso de una real. */
+export const ES_DE_TORMENTAS = new Set(['tormentas', 'radar']);
+/** ¿Se admite un ejemplo de este documento? De las tormentas y del radar nunca: son públicas y se leen sin cuenta. */
+export const admiteEjemplo = (env, tipo) => (ES_DE_TORMENTAS.has(tipo) ? 0 : esDemo(env));
 
 /**
  * El último documento de un tipo que trajo un robot. Lo de las instituciones es de verdad también en demostración, y cada

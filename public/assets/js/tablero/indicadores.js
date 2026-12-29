@@ -5,7 +5,7 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { acierto } from './acierto.js';
 import { indicadores } from './afuera.js';
-import { filasDeCiudades } from './ciudades.js';
+import { filasDeCiudades, filasDeRadar, SIN_LEER } from './ciudades.js';
 import { cifra, deBoletin, nombreDe, PALABRA } from './cifras.js';
 import { deDesbordes, dePluviometros } from './indicadores-estaciones.js';
 import { deMemoria, delBoletin, deSeries } from './indicadores-sitio.js';
@@ -51,7 +51,7 @@ function deAvisos(o, t) {
 // --- Frente externo -------------------------------------------------------------------------------------------------------
 
 /** Los temas cuyo nivel lo da una institución. Los demás cuentan o anticipan. */
-const DE_ALERTA = ['lluvia', 'rios', 'quebradas', 'enfen'];
+const DE_ALERTA = ['lluvia', 'rios', 'quebradas', 'lagunas', 'enfen'];
 
 /** La página de cada tema en «Datos públicos». Sin ella, o si se retira, la fila lleva a su «Detalle». */
 const PAGINA = { agua: 'agua', transporte: 'vias', combustible: 'combustible', medicinas: 'medicinas', alimentos: 'precios', social: 'protestas' };
@@ -102,6 +102,7 @@ function chipDe(i) {
 const CONJUNTO = {
   'corte-imprevisto': 'Cortes de agua imprevistos, uno por uno', 'corte-programado': 'Cortes de agua programados, uno por uno', 'corte-anunciado': 'Cortes de agua anunciados, uno por uno', 'corte-desague': 'Cortes de desagüe, uno por uno',
   tramo: 'Vías cerradas, una por una', 'via-limitada': 'Vías con paso restringido, una por una', 'via-demora': 'Vías con demora, una por una', protesta: 'Protestas, una por una',
+  'luz-sin-retorno': 'Cortes de luz sin hora de retorno, uno por uno', 'luz-otro': 'Otros cortes de luz, uno por uno',
   'emergencia-suministro': 'Emergencias de suministro, una por una', 'medicina-falta': 'Notas sobre faltantes de medicinas, una por una', 'umbral-estacion': 'Lluvia acumulada en estaciones sobre su umbral',
 };
 
@@ -172,19 +173,19 @@ function deCalidad({ docs, demo, t }) {
 }
 
 /** Un documento del sitio con otra forma cuesta sus filas, no la pestaña: salen como si no hubiera llegado. */
-function seguro(filasDe, doc, t) {
+function seguro(filasDe, doc, t, enSuLugar = null) {
   try {
     return filasDe(doc, t);
   } catch (x) {
     console.error('Tablero, indicadores:', x);
-    return filasDe(null, t);
+    return filasDe(enSuLugar, t);
   }
 }
 
-/** Todas las filas, en el orden en que salen. ``sitio``: {boletin, series, memoria, pluviometros, desbordes}, los documentos públicos leídos. */
+/** Todas las filas, en el orden en que salen. ``sitio``: {boletin, series, memoria, radar, pluviometros, desbordes}, los documentos públicos leídos. */
 export function reune(v, sitio) {
   const filas = [
-    ...seguro(filasDeCiudades, v.tormentas, v.t), ...peligros(v), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
+    ...seguro(filasDeRadar, sitio.radar, v.t, SIN_LEER), ...seguro(filasDeCiudades, v.tormentas, v.t), ...peligros(v), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
     deLluvia(v), ...v.avances.map(deAvance), ...seguro(delBoletin, sitio.boletin, v.t), ...seguro(deDesbordes, sitio.desbordes), deContraste(v),
     ...interno(v), ...deCalidad(v), ...seguro(dePluviometros, sitio.pluviometros, v.t), ...seguro(deMemoria, sitio.memoria),
   ];

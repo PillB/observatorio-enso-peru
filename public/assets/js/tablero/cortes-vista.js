@@ -17,12 +17,15 @@ const cifra = (v) => (v === null ? 'sin dato' : fmtNumber(v));
 
 // --- Resumen ------------------------------------------------------------------------------------------------------
 
+/** Unas horas que suman las de otro corte se explican: un corte de 21 días con «35 días» al lado parece un error. */
+const CON_OTRO = 'contando otro corte seguido en la misma zona';
+const conOtro = (c) => (c.juntado ? `, ${CON_OTRO}` : '');
 const dato = (grande, texto, nota) => html`<li class="tb-dato"><b>${grande}</b> <strong>${texto}</strong> <span>${nota}</span></li>`;
 
 const datos = (v, ahora) => html`<ul class="tb-datos">
   ${dato(fmtNumber(v.rojos), v.rojos === 1 ? 'corte en rojo' : 'cortes en rojo', v.sinHoras ? `más de 8 horas seguidas, o sin horas conocidas (${fmtNumber(v.sinHoras)})` : 'más de 8 horas seguidas')}
   ${v.mayor ? dato(fmtNumber(v.mayor.conexiones), `conexiones en ${v.mayor.distrito}`, `el corte más grande; vuelve ${momento(v.mayor.fin, ahora)}`) : ''}
-  ${v.largo ? dato(v.largo.seguidas >= 48 ? `${Math.round(v.largo.seguidas / 24)} días` : `${fmtNumber(v.largo.seguidas, 1)} h`, `en ${v.largo.distrito}`, `el más largo, con lo anunciado; vuelve ${momento(v.largo.fin, ahora)}`) : ''}
+  ${v.largo ? dato(v.largo.seguidas >= 48 ? `${Math.round(v.largo.seguidas / 24)} días` : `${fmtNumber(v.largo.seguidas, 1)} h`, `en ${v.largo.distrito}`, `el más largo, con lo anunciado${conOtro(v.largo)}; vuelve ${momento(v.largo.fin, ahora)}`) : ''}
   ${v.cuantosAnunciados === null ? '' : dato(fmtNumber(v.cuantosAnunciados), 'cortes anunciados', 'empiezan en los próximos 4 días')}</ul>`;
 
 const barra = (valor, mayor, rango) => html`<svg class="tb-barra" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="${relleno(rango)}" width="${valor ? Math.max(2, Math.round(100 * valor / mayor)) : 0}" height="8"/></svg>`;
@@ -59,7 +62,7 @@ function franja(c, desde, ahora) {
     ${c.inicio < desde ? html`<text x="0.5%" y="14">◂</text>` : ''}${c.fin > desde + VENTANA ? html`<text x="99.5%" y="14" text-anchor="end">▸</text>` : ''}</svg>`;
 }
 
-const fila = (desde, ahora) => (c) => html`<tr data-id="${c.id}"><td>${color(c.rango)}</td><th scope="row">${c.distrito}<span class="tb-linea">${[c.dentro !== c.distrito && c.dentro, c.direccion].filter(Boolean).join(' · ')}</span></th><td>${franja(c, desde, ahora)}<span class="tb-linea">Desde ${momento(c.inicio, ahora)}${c.horas ? `; ${c.horas}` : ''}</span></td><td class="${c.conexiones === null ? '' : 'tb-con'}"><b>${cifra(c.conexiones)}</b></td><td>${momento(c.fin, ahora)}</td></tr>`;
+const fila = (desde, ahora) => (c) => html`<tr data-id="${c.id}"><td>${color(c.rango)}</td><th scope="row">${c.distrito}<span class="tb-linea">${[c.dentro !== c.distrito && c.dentro, c.direccion].filter(Boolean).join(' · ')}</span></th><td>${franja(c, desde, ahora)}<span class="tb-linea">Desde ${momento(c.inicio, ahora)}${c.horas ? `; ${c.horas}${conOtro(c)}` : ''}</span></td><td class="${c.conexiones === null ? '' : 'tb-con'}"><b>${cifra(c.conexiones)}</b></td><td>${momento(c.fin, ahora)}</td></tr>`;
 
 function horario(v, ahora) {
   const desde = ms(`${diaLima(ahora)}T00:00:00-05:00`);
@@ -94,5 +97,5 @@ export function vistaCortes(v, ahora, { pestana = 'resumen', geo = {} } = {}) {
   return html`<div class="tb-agua"><div class="tb-agua-cab"><p><strong>${frase(v)}</strong>${notas(v) ? html` <span class="tb-linea">${notas(v)}.</span>` : ''}</p>
     <div class="tb-pestanas" role="group" aria-label="Vista de los cortes">${PESTANAS.map(([id, texto]) => html`<button type="button" class="tb-btn" data-agua="${id}" aria-pressed="${String(id === pestana)}">${texto}</button>`)}</div></div>
     ${pestana === 'mapa' ? conMapa(v, geo, ahora) : resumen(v, ahora)}
-    <p class="tb-nota">Fuente: registro de interrupciones de la SUNASS, ${hora(v.hora, ahora)}. El retorno es el que anuncia la empresa: no confirma que el agua volvió. Una conexión no es una persona. El color es un acuerdo del equipo, no un nivel oficial. El registro cuenta al Callao dentro de Lima.</p></div>`;
+    <p class="tb-nota">Fuente: registro de interrupciones de la SUNASS, ${hora(v.hora, ahora)}. El retorno es el que anuncia la empresa: no confirma que el agua volvió. Una conexión no es una persona. El color es un acuerdo del equipo, no un nivel oficial. El registro junta al Callao con Lima; aquí se cuentan aparte cuando ya se conoce el distrito del corte.</p></div>`;
 }

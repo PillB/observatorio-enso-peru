@@ -4,18 +4,18 @@
 [data-subpestana=tormentas] h2 { font-size: 1.1rem; margin: 0 0 .35rem; }
 [data-subpestana=tormentas] section + section { margin-top: .9rem; }
 [data-subpestana=tormentas] .to-que { margin: 0 0 .4rem; }
-[data-subpestana=tormentas] .to-pasos small { display: block; font-weight: 400; }
-[data-subpestana=tormentas] .to-estado { padding: .45rem .7rem; border: 1px solid var(--fg-3); border-left-width: 5px; border-radius: 6px; background: var(--bg-elev); }
-[data-subpestana=tormentas] .to-normal { border-color: var(--line); }
-[data-subpestana=tormentas] .to-demora { border-left-style: dashed; }
-[data-subpestana=tormentas] .to-vencido, [data-subpestana=tormentas] .to-sin { background: var(--tb-trama), var(--bg-elev); border-style: dashed; font-weight: 600; }
+[data-subpestana=tormentas] .to-pasos small, [data-subpestana=tormentas] .ra-pasos small { display: block; font-weight: 400; }
+[data-subpestana=tormentas] .to-estado, [data-subpestana=tormentas] .ra-estado { padding: .45rem .7rem; border: 1px solid var(--fg-3); border-left-width: 5px; border-radius: 6px; background: var(--bg-elev); }
+[data-subpestana=tormentas] .to-normal, [data-subpestana=tormentas] .ra-normal { border-color: var(--line); }
+[data-subpestana=tormentas] .to-demora, [data-subpestana=tormentas] .ra-demora { border-left-style: dashed; }
+[data-subpestana=tormentas] .to-vencido, [data-subpestana=tormentas] .to-sin, [data-subpestana=tormentas] .ra-vencido, [data-subpestana=tormentas] .ra-sin { background: var(--tb-trama), var(--bg-elev); border-style: dashed; font-weight: 600; }
 [data-subpestana=tormentas] .to-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: .7rem; }
 [data-subpestana=tormentas] .to-izq, [data-subpestana=tormentas] .to-der { min-width: 0; }
 [data-subpestana=tormentas] .to-titular p { font-size: 1.05rem; padding: .25rem 0; }
 [data-subpestana=tormentas] .to-titular .to-hay { font-weight: 700; }
-[data-subpestana=tormentas] .to-pasos { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
-[data-subpestana=tormentas] .to-pasos .tb-btn, [data-subpestana=tormentas] .to-zoom .tb-btn, [data-subpestana=tormentas] .to-guarda .tb-btn { min-height: 44px; min-width: 44px; }
-[data-subpestana=tormentas] .to-pasos [aria-pressed=true] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+[data-subpestana=tormentas] .to-pasos, [data-subpestana=tormentas] .ra-pasos { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+[data-subpestana=tormentas] .to-pasos .tb-btn, [data-subpestana=tormentas] .to-zoom .tb-btn, [data-subpestana=tormentas] .to-guarda .tb-btn, [data-subpestana=tormentas] .ra-pasos .tb-btn { min-height: 44px; min-width: 44px; }
+[data-subpestana=tormentas] .to-pasos [aria-pressed=true], [data-subpestana=tormentas] .ra-pasos [aria-pressed=true] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 [data-subpestana=tormentas] .to-svg { display: block; width: 100%; max-height: 74vh; background: #dbe6ef; border: 1px solid var(--line); border-radius: 8px; cursor: crosshair; }
 [data-subpestana=tormentas] .to-mar { fill: #dbe6ef; }
 [data-subpestana=tormentas] .to-tierra { fill: #fbfcfd; }
@@ -54,6 +54,19 @@
 [data-subpestana=tormentas] .to-tabla .tb-nota { font-weight: 400; }
 [data-subpestana=tormentas] .to-si { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 [data-subpestana=tormentas] .to-aviso { margin-top: 1rem; padding-top: .6rem; border-top: 1px solid var(--line); color: var(--fg-2); font-size: .92rem; }
+/* La sección del radar, encima de la del satélite. */
+[data-subpestana=tormentas] .ra { margin: .6rem 0 1.2rem; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
+[data-subpestana=tormentas] .ra-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+[data-subpestana=tormentas] .ra-uno { min-width: 0; margin-top: 0; }
+[data-subpestana=tormentas] .ra-uno h3 { font-size: 1.05rem; margin: 0 0 .3rem; }
+[data-subpestana=tormentas] .ra-titular { font-size: 1.1rem; padding: .3rem 0; }
+[data-subpestana=tormentas] .ra-fuerte { font-weight: 700; }
+[data-subpestana=tormentas] .ra-svg { width: auto; max-width: 100%; max-height: 60vh; cursor: default; }
+[data-subpestana=tormentas] .ra-punta { fill: #a3006d; }
+[data-subpestana=tormentas] .ra-ciudad circle { fill: #0d1b2a; }
+[data-subpestana=tormentas] .ra-ciudad text { fill: #0d1b2a; stroke: #ffffff; stroke-width: 3; paint-order: stroke; vector-effect: non-scaling-stroke; font-weight: 600; }
+[data-subpestana=tormentas] .ra-lista { margin: .2rem 0; padding-left: 1.1rem; }
+[data-subpestana=tormentas] .ra details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 /* Hasta que llega el primer cálculo solo se ve el rótulo: lo de abajo saltaba una pantalla entera al llenarse el mapa. */
 [data-subpestana=tormentas]:not([data-clase]) :is(.to-estado, .to-cuerpo, .to-aviso) { visibility: hidden; }
 [data-subpestana=tormentas] h3 { font-size: 1rem; margin: .8rem 0 .3rem; }

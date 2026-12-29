@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - 'python/enso/tormentas/**'
+      - 'python/enso/radar/**'
       - 'python/enso/tablero/pro_red.py'
       - 'python/enso/tablero/ext_envio.py'
       - 'python/tools/tormentas_*.py'
@@ -33,13 +34,18 @@ concurrency:
 
 jobs:
   pruebas:
+    name: pruebas (${{ matrix.equipo }}, ${{ matrix.parte }})
     runs-on: ${{ matrix.equipo }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        # La que calcula de verdad es una Mac con procesador Intel y Python 3.12.
-        equipo: [ubuntu-latest, macos-15-intel]
+        # La que calcula de verdad es una Mac con procesador Intel y Python 3.12. La de GitHub tarda cuatro veces más que Linux: con todo junto
+        # llegó a los 30 minutos y la cortaron a la mitad de la instalación, así que se reparte en dos.
+        include:
+          - { equipo: ubuntu-latest, parte: todo, pruebas: tests/test_tormentas*.py tests/test_radar_*.py }
+          - { equipo: macos-15-intel, parte: tormentas, pruebas: tests/test_tormentas*.py }
+          - { equipo: macos-15-intel, parte: radar, pruebas: tests/test_radar_*.py }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -54,11 +60,11 @@ jobs:
       - run: python -c "import cv2, eccodes, h5py, numpy, sklearn"
       # A la vez: cada vuelta de mentira hace el cálculo entero, y una por una pasaban de 13 minutos en la Mac.
       - working-directory: python
-        run: python -m pytest -q -rs -m "not browser" -n 4 --dist worksteal tests/test_tormentas*.py tests/test_radar_*.py
+        run: python -m pytest -q -rs -m "not browser" -n 4 --dist worksteal --durations=15 ${{ matrix.pruebas }}
       # La instalación entera, con launchd y el llavero de verdad. El tablero al que envía no existe: aquí solo importa que la
       # tarea corra desde su carpeta, sin la copia del repositorio.
       - name: Instalar, esperar la primera vuelta y quitar
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && matrix.parte == 'tormentas'
         env:
           ENSO_SITIO: http://localhost:9
         run: |

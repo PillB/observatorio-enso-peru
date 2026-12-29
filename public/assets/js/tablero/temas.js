@@ -10,12 +10,12 @@ import { deptosSinLluvia, rangoDe } from './modelo1.js';
 import { diaLima, fechaCorta } from './tiempo.js';
 
 /** ``filas``: los temas de detalle que lleva cada uno; ``capas``: las suyas en el mapa; ``corto``: su nombre donde no cabe el
- * entero. ``luz`` llega con su propio lector. */
+ * entero. */
 export const TEMAS = [
   { id: 'enfermedades', titulo: 'Enfermedades', corto: 'Enfermedades', filas: ['enfermedades', 'salud'], capas: ['dengue', 'dengue-pico', 'leptospirosis', 'muertes', 'respiratorias', 'diarreas'] },
   { id: 'inundacion', titulo: 'Inundación pluvial', corto: 'Inundación', filas: ['lluvia', 'rios', 'impacto'], capas: ['lluvia-gente', 'lluvia', 'lluvia-medida', 'rios'] },
-  { id: 'huaicos', titulo: 'Movimiento en masa (huaicos)', corto: 'Huaicos', filas: ['quebradas'], capas: ['quebradas-gente', 'quebradas'] },
-  { id: 'servicios', titulo: 'Servicios esenciales', corto: 'Servicios', filas: ['agua', 'luz', 'transporte', 'combustible', 'alimentos', 'social'], capas: ['agua-gente', 'agua', 'transporte', 'combustible'] },
+  { id: 'huaicos', titulo: 'Movimiento en masa (huaicos)', corto: 'Huaicos', filas: ['quebradas', 'lagunas'], capas: ['quebradas-gente', 'quebradas', 'lagunas'] },
+  { id: 'servicios', titulo: 'Servicios esenciales', corto: 'Servicios', filas: ['agua', 'luz', 'transporte', 'combustible', 'alimentos', 'social'], capas: ['agua-gente', 'agua', 'luz', 'transporte', 'combustible'] },
   { id: 'sanitario', titulo: 'Sistema sanitario', corto: 'Sanitario', filas: ['medicinas'], capas: ['camas', 'uviclin', 'uci', 'medicinas'] },
 ];
 const DE_TEMA = new Map(TEMAS.flatMap((t) => t.filas.map((f) => [f, t.id])));
@@ -141,6 +141,16 @@ function enAgua({ lista }) {
   return dado(base, fmtNumber(i.valor), juntos(enCuantos(lista, 'agua-cortes'), imprevistos && vivo(imprevistos) ? n(imprevistos.valor, 'imprevisto', 'imprevistos') : ''), i, { cambio: desdeAntes(i) });
 }
 
+/** Las empresas registran tarde: cero es «ninguno registrado», y no que no hubo. Los de una copia van como atrasados, con su hora. */
+function enLuz({ lista }) {
+  const i = dePais(lista, 'luz-cortes'), abiertos = dePais(lista, 'luz-abiertos');
+  const base = { id: 'luz', que: 'cortes de luz en 24 horas', lejos: 'cortes de luz', linea: 'Cortes de luz', breve: 'en 24 h', corto: 'en 24 horas;', certeza: 'ocurre' };
+  if (!lista.length) return null; // un documento de antes de esta fuente no la nombra
+  if (!i || i.valor === null) return falta(base, i || lista[0]);
+  if (!vivo(i)) return viejo(base, fmtNumber(i.valor), i);
+  return dado(base, fmtNumber(i.valor), abiertos?.valor ? `en total, ${fmtNumber(abiertos.valor)} aún sin retorno` : '', i, { cambio: desdeAntes(i) });
+}
+
 function enVias({ lista }) {
   const i = dePais(lista, 'vias'), base = { id: 'transporte', que: 'tramos de vía cerrados', certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i);
@@ -223,7 +233,7 @@ function enMedicinas({ lista }) {
 /** Cuánta comida llega al mercado mayorista de Lima frente a los mismos días de las cuatro semanas anteriores: lo único diario que se publica de abastecimiento. */
 function enAlimentos({ lista }) {
   const de = (familia) => lista.find((i) => i.familia === familia), i = de('mercado-total-cambio'), total = de('mercado-total');
-  const base = { id: 'alimentos', que: 'alimentos que llegan al mercado mayorista de Lima', lejos: 'alimentos que llegan a Lima', linea: 'Alimentos', breve: 'al mercado de Lima', certeza: 'ocurre' };
+  const base = { id: 'alimentos', que: 'alimentos que llegan al mercado mayorista de Lima', lejos: 'alimentos que llegan a Lima', linea: 'Alimentos', breve: 'en Lima', certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i);
   return dado(base, `${i.valor > 0 ? '+' : i.valor < 0 ? '−' : ''}${fmtNumber(Math.abs(i.valor))} %`, i.nombre.replace(/^.*?(?=frente a)/, ''), i, { largo: juntos(total && vivo(total) && `${fmtNumber(total.valor)} toneladas`, i.nombre.replace(/^.*?(?=frente a)/, '')) });
 }
@@ -236,7 +246,7 @@ function enPapa({ lista }) {
   if (!vivo(i)) return viejo(base, cifra(i), i);
   if (!antes || !vivo(antes) || antes.valor === null) return dado(base, cifra(i), '', i);
   const v = Math.round(antes.valor);
-  return dado({ ...base, breve: `el kilo, ${frenteA(v)} en 4 sem` }, cifra(i), frenteA(v, 'hace 4 semanas'), i);
+  return dado({ ...base, breve: `el kilo, ${v ? `${v > 0 ? '+' : '−'}${fmtNumber(Math.abs(v))} %` : 'igual'} en 4 sem` }, cifra(i), frenteA(v, 'hace 4 semanas'), i);
 }
 
 /** Los fallecidos de los reportes del COEN, por peligro. Es un mínimo: suma los reportes leídos desde una fecha, y su nombre la trae. Sin
@@ -262,7 +272,7 @@ export const NUMEROS = {
   enfermedades: [['salud', semanal('dengue')], ['salud', semanal('leptospirosis')], ['enfermedades', semanal('neumonias')], ['enfermedades', semanal('diarreas')]],
   inundacion: [['rios', enRios], ['lluvia', enLluvia], ['impacto', enVictimas('lluvias')]],
   huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['impacto', enVictimas('huaicos')]],
-  servicios: [['agua', enAgua], ['transporte', enVias], ['alimentos', enAlimentos], ['alimentos', enPapa]],
+  servicios: [['agua', enAgua], ['transporte', enVias], ['luz', enLuz], ['alimentos', enAlimentos], ['alimentos', enPapa]],
   sanitario: [['salud', enCamas('camas', 'camas-disponibles', 'camas libres', 'MINSA y regiones')], ['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres para dengue')],
     ['salud', enCamas('camas-dengue', 'camas-dengue-ocupadas', 'camas con dengue', '', true)], ['medicinas', enMedicinas]],
 };
@@ -277,8 +287,10 @@ const cuentan = (lista = [], todas) => lista.map(([de, cuenta]) => { const x = c
 
 /** ¿Ese número dice por qué la fila está alta? Uno que falta o que eligió la persona, no; uno sin nivel, solo si el nivel lo puso el Tablero contando. */
 const explica = (x, f) => !x.elegido && x.de === f.id && x.hay && ((x.rango ?? 0) >= rangoDe(f) || Boolean(f.propio));
+/** Desde qué nivel se nombra un tema en su tarjeta. Una laguna, desde amarillo: lo pidió el equipo. */
+const DESDE = { lagunas: 1 };
 /** Los hechos altos o en crisis de un tema que ninguno de sus dos números explica: un rojo no puede quedar solo en el detalle. */
-const otrosAltos = (filas, numeros) => filas.filter((f) => !numeros.some((x) => explica(x, f)) && (rangoDe(f) >= 2 || f.grupo === 'crisis'))
+const otrosAltos = (filas, numeros) => filas.filter((f) => !numeros.some((x) => explica(x, f)) && (rangoDe(f) >= (DESDE[f.id] ?? 2) || f.grupo === 'crisis'))
   .map((f) => ({ de: f.id, titulo: f.titulo, texto: f.texto, rango: rangoDe(f), palabra: f.palabra, propio: Boolean(f.propio) }));
 
 // --- Los cinco temas ---------------------------------------------------------------------------------------------------
@@ -300,8 +312,9 @@ function sinNivel(filas, numeros) {
 
 /** Los fallecidos por huaicos tienen su número en Huaicos: no se repiten en Inundación, donde están las filas del impacto humano. */
 const deOtroTema = (f, tema, todas) => tema === 'inundacion' && f.id === 'impacto' && f.lista.length > 0 && f.lista.every((i) => i.familia?.endsWith('-huaicos')) && Boolean(enVictimas('huaicos')(f, todas));
-/** El impacto humano lo anota una persona, y casi nunca hay: que falte no deja incompleta a la lluvia, que sí se leyó. */
-const seEspera = (f) => f.id !== 'impacto' || f.lista.length > 0;
+/** El impacto humano lo anota una persona, y casi nunca hay: que falte no deja incompleta a la lluvia, que sí se leyó. Y un documento de antes
+ * de que llegaran la electricidad y las lagunas no las nombra. */
+export const seEspera = (f) => !['impacto', 'luz', 'lagunas'].includes(f.id) || f.lista.length > 0;
 const CHIP = { true: 'crisis', false: 'riesgo' };
 /** Los cinco temas con sus filas, su nivel, sus dos números y lo que no cabe en ellos. ``chip``, ``lista`` y ``grupo`` son los que leen
  * las reglas de la vista de cada persona (disposicion.js). ``numerosDe``: los que ella eligió (elegidos.js), con la misma forma. */

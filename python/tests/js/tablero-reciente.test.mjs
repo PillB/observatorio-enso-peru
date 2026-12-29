@@ -319,7 +319,7 @@ test('lo que ya ocurre va en crisis, lo que puede agravarse en riesgo, y sin dat
   const d = docs(...AGUA, ...VIAS, ...GAS, cuenta(1), { ...PROTESTA, nombre: 'Protesta por falta de agua' }, ...DENGUE, notas(1), FALTA, ...PRECIOS, lluvia(3));
   assert.deepEqual(grupo(d, 'crisis'), ['agua', 'transporte', 'combustible', 'social']);
   assert.deepEqual(grupo(d, 'riesgo'), ['lluvia', 'salud', 'medicinas', 'alimentos']);
-  assert.deepEqual(grupo(d, 'calma').sort(), ['enfen', 'enfermedades', 'impacto', 'quebradas', 'rios']);
+  assert.deepEqual(grupo(d, 'calma').sort(), ['enfen', 'enfermedades', 'impacto', 'lagunas', 'luz', 'quebradas', 'rios']);
 });
 
 test('un umbral rojo ya superado es crisis; el mismo rojo en un aviso o en un modelo es riesgo', () => {

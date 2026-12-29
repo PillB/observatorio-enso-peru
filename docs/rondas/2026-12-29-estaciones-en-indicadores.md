@@ -12,16 +12,18 @@
 | R7 | Sin rama, con un documento dañado, con uno que falta, con otra forma y con más de dos días | Las mismas y «la revisión de pluviómetros con más de dos días…» |
 | R8 | Visto en Chromium a 1433 y a 390 px con los documentos completos del 28-12. En el teléfono el motivo quedaba fuera de la ventana: las tablas pasaron de cuatro columnas a dos | Sin prueba: es un informe |
 
+De paso, los cortes de luz (#338) salían con el texto de uno solo como título. Llevan ya el nombre del conjunto, y una prueba recorre todas las listas de hechos para que la próxima no lo repita.
+
 ## Decision red team
 
 1. «Marca cero» se lee como «está malogrado». Fixed: la ventana dice que es una duda; la prueba rechaza la palabra.
 2. «3 con cero dudoso» hace creer que los demás están bien. Fixed: la fila dice de cuántos no se puede saber.
 3. Un desborde de 2017 se lee como de hoy. Fixed: etiqueta «Historia», sin color de nivel, y la ventana empieza por ahí.
-4. El caudal del desborde se toma por un umbral nuevo. Fixed: el rojo oficial va al lado, con su enlace, y no se propone otro.
+4. El caudal del desborde se toma por un umbral nuevo. Fixed: el rojo oficial va al lado, con su enlace. La propuesta de este observatorio (#391) sale solo en la ventana, después del rojo, y dice que no es oficial.
 5. Un documento dañado se publica. Fixed: cada uno se comprueba y va por su lado.
 
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T370 | 2026-12-29 | El tablero pide, con la sesión abierta, los dos documentos completos de estaciones | Unos 480 KB sin comprimir por visita, aunque nadie abra «Indicadores» | Es un solo formato, el que valida `docs/estaciones/`; se piden cada 12 horas | Si alguien se queja de la demora con datos móviles |
+| T415 | 2026-12-29 | El tablero pide, con la sesión abierta, los dos documentos completos de estaciones | Unos 480 KB sin comprimir por visita, aunque nadie abra «Indicadores» | Es un solo formato, el que valida `docs/estaciones/`; se piden cada 12 horas | Si alguien se queja de la demora con datos móviles |

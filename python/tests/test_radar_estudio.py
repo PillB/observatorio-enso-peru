@@ -10,6 +10,7 @@ import pytest
 np = pytest.importorskip("numpy")
 cv2 = pytest.importorskip("cv2")
 
+from enso.radar import rejilla  # noqa: E402
 from enso.tormentas import malla, rasgos  # noqa: E402
 from tests import radar_mentira as mentira  # noqa: E402
 from tools import radar_archivo, radar_dibujo as dibujo, radar_estudio as re_, radar_malla as rm, radar_plan as plan  # noqa: E402
@@ -218,7 +219,7 @@ def test_si_el_mapa_no_cae_donde_debe_no_se_juzga():
 
 def test_lee_las_imagenes_del_archivo_sueltas_y_empacadas(tmp_path, monkeypatch):
     mentira.achica(monkeypatch)
-    monkeypatch.setitem(rm.SITIOS, "PIU", rm.Sitio(-5.1671, -80.6892, 24, 14, 10, (10, 200)))
+    monkeypatch.setitem(rm.SITIOS, "PIU", rejilla.Sitio(-5.1671, -80.6892, 24, 14, 10, (10, 200)))
     monkeypatch.setattr(re_, "ProcessPoolExecutor", ThreadPoolExecutor)  # en macOS un proceso nuevo no hereda el radar achicado
     rm._donde_cae.cache_clear()
     a = radar_archivo.Archivo(tmp_path)
