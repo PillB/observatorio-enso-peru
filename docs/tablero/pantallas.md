@@ -1,6 +1,6 @@
 # Las pantallas del tablero
 
-Página `/tablero/`, con ingreso. Son módulos sin compilación en `public/assets/js/tablero/`; el estado llega de `GET /api/tablero/estado` cada minuto y lo de ayer, de `GET /api/tablero/ayer` cada 30 minutos.
+Página `/tablero/`. Las tres primeras pantallas piden una cuenta; los datos públicos se abren sin ella, con el enlace «Ver los datos públicos» del ingreso. Son módulos sin compilación en `public/assets/js/tablero/`; el estado llega de `GET /api/tablero/estado` cada minuto y lo de ayer, de `GET /api/tablero/ayer` cada 30 minutos.
 
 Para verlas todas, cómo se llega de una a otra y señalar dónde va algo nuevo: [el mapa interactivo](mapa/LEEME.md).
 
@@ -123,6 +123,8 @@ casos con lo que hay que hacer. Sigue en «Detalle», y el titular no lo mezcla 
 * **Salir.** Lo interno se oculta en el acto y después se pide el cierre. Si el servidor no lo confirma, se dice, queda la marca `salida-pendiente-tablero` (la misma de la consola de carga) y se insiste cada minuto: en un televisor nadie aprieta «otra vez». Con la marca puesta, al recargar se cierra la sesión antes de preguntar por ella.
 * **En el teléfono** cada casilla de la tabla de lluvia lleva su día, cuatro por renglón: arriba, hoy a día 3; abajo, días 4 a 7. Los cinco temas van primero, después el mapa. En «Detalle», los temas van en tres renglones que se desplazan a los lados y, al elegir uno, la página baja hasta su título.
 * **Agencias en zona naranja o roja.** Cuenta agencias activas, no almacenes ni oficinas, con el nivel más fino que haya para su distrito.
+* **Si algo falla.** Queda lo último que llegó, con su hora, y un aviso arriba. Al vencer la sesión se oculta lo interno, aunque no haya red. También avisa si lo externo tiene más de 3 horas o la proyección, más de 36.
+* **Modo sala.** Para un televisor: cambia entre las dos pantallas cada 30 segundos, se puede pausar y avisa 15 minutos antes de que venza la sesión.
 
 ## Indicadores
 
@@ -156,6 +158,6 @@ Cada documento dice si es inventado (`demo`). Si lo son todos, el rótulo es «D
 
 `test_tablero_pantallas.py` pasa axe (WCAG 2.2 A y AA) por las dos pantallas, siete subpestañas y la ventana de detalle, en claro y oscuro, a 1366 y 390 px. `test_tablero_personal.py` hace lo mismo con la ventana «Personalizar» y las secciones plegadas. Falta probarlo con un lector de pantalla real.
 
-En la CI, las dos pantallas llenas y el ingreso, el detalle y la salida corren también en Firefox y en Safari (WebKit).
+En la CI, las dos pantallas llenas, el detalle y la salida corren también en Firefox y en Safari (WebKit), con la sesión ya abierta.
 
 La proyección se explica en [prospectiva.md](prospectiva.md).

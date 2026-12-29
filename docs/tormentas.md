@@ -1,7 +1,7 @@
 # Tormentas: anunciar lluvia fuerte con 3 horas
 
-Página [`#/publico/tormentas`](https://enso-peru.pages.dev/tablero/#/publico/tormentas) del tablero y una línea en «Lo que
-viene» (`publico/tormentas-tarjeta.js`). Dice qué llueve ahora en el Perú, la probabilidad de lluvia fuerte en las próximas 6 horas y cuáles de los lugares
+Página [`#/publico/tormentas`](https://enso-peru.pages.dev/tablero/#/publico/tormentas) del tablero, que se lee sin cuenta, y una
+línea en «Lo que viene» (`publico/tormentas-tarjeta.js`). Dice qué llueve ahora en el Perú, la probabilidad de lluvia fuerte en las próximas 6 horas y cuáles de los lugares
 que cada persona guardó en su navegador la necesitan saber a tiempo.
 
 **Para qué.** Cerrar un local, mover una ruta o sacar gente toma unas 3 horas. La ventana que manda es la que empieza 3
@@ -10,6 +10,9 @@ horas después de publicado el cálculo; las tres anteriores, de una hora, dicen
 **Qué no es.** No es un aviso oficial ni reemplaza los del SENAMHI, del COEN o de Defensa Civil. Pronostica lluvia, no
 inundación ni huaico: esos dependen también del suelo, la quebrada y lo que ya llovió. Está marcada como experimental, y para
 evacuar no alcanza sola: de cada 10 marcas con 3 horas, 6 o 7 no ven lluvia fuerte en ese punto.
+
+**Dónde se calcula.** En una Mac, no en GitHub. Mientras no se [instale](#el-reloj) y se pegue su clave en Cloudflare, la página
+dice «Todavía no llega ningún cálculo».
 
 ## Cómo se calcula
 
