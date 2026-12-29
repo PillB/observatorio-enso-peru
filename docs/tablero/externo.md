@@ -370,7 +370,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 |---|---|---|
 | `tablero-fuente-caida` | La fuente no respondió, bloqueó el pedido o cambió de formato | Leer el motivo; si dura un día, abrir la fuente a mano |
 | `tablero-edicion-pendiente` | La página ya enlaza una edición que `tablero-lento.yml` todavía no bajó | Nada el primer día; si sigue, mirar esa corrida |
-| `tablero-lector-roto` | El lector falló con un error que nadie previó | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
+| `tablero-lector-roto` | El lector falló con un error que nadie previó. Si la fuente es `serie`, falló la historia y el documento salió sin ella | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
 | `tablero-lista-atrasada` | La fuente respondió, pero su último reporte es viejo: sus hechos no se listan | Nada; si dura varios días, mirar si la fuente dejó de publicar |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |

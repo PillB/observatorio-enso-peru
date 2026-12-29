@@ -87,7 +87,9 @@ def test_respiratorias_por_departamento_es_una_razon_de_menores_de_5():
     ("sala-ira", ext_boletines.respiratorias, lambda d: d["series"]["PERÚ"].update({"2026-07": 1}), "no suma los episodios"),
     ("sala-ira", ext_boletines.respiratorias, lambda d: d.update(hasta=49), "su figura llega a la 49"),
     ("sala-eda", ext_boletines.diarreas, lambda d: d["series"].update(PIURA=d["series"]["LIMA"]), "los departamentos suman"),
-    ("sala-eda", ext_boletines.diarreas, lambda d: d["series"]["PERÚ"].pop("2026-07"), "le falta la 2026-07")])
+    ("sala-eda", ext_boletines.diarreas, lambda d: d["series"]["PERÚ"].pop("2026-07"), "le falta la 2026-07"),
+    ("sala-eda", ext_boletines.diarreas, lambda d: d["series"]["LIMA"].update({"2025-512": 1}), "una semana que no existe"),
+    ("sala-ira", ext_boletines.respiratorias, lambda d: d["otros"]["neumonias-60"]["serie"].update({"2025": 1}), "una semana que no existe")])
 def test_una_sala_que_no_cuadra_no_se_publica(clave, lector, cambia, dice):
     with pytest.raises(FuenteCaida, match="ya no enlaza|no respondió"):  # tampoco hay PDF: dice por qué cayó
         lee(lector, alterada(clave, cambia))

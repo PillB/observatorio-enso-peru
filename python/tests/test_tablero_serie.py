@@ -5,8 +5,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from enso.tablero import ext_boletines, ext_camas, ext_serie
-from enso.tablero.ext_base import desde_iso
+from enso.tablero import ext_boletines, ext_camas, ext_serie, externo
+from enso.tablero.ext_base import Contexto, desde_iso
 from enso.tablero.ext_salud import dengue
 from tests.test_tablero_externo_salas import AHORA, RESPUESTAS, lee
 
@@ -132,3 +132,15 @@ def test_lo_leido_hace_un_anio_sigue_en_la_memoria_y_vale_mas_que_la_referencia(
     fila = _dia(id_, 5, "2026-12-30T16:00:00Z")
     ext_serie.agrega(estado, [fila], desde_iso("2026-12-30T16:00:00Z"))
     assert fila["serie"]["haceUnAno"][0] == 77 and "2024-12-01" not in estado["series"]["dias"][id_]
+
+
+def test_si_la_historia_falla_el_documento_sale_igual_y_lo_dice():
+    """Pasó en las pruebas: una semana mal escrita en la memoria tumbaba las 34 fuentes."""
+    estado: dict = {}
+    lee(ext_boletines.diarreas, estado=estado)
+    estado["sala-eda"]["datos"]["series"]["PERÚ"]["2025-512"] = 1
+    ctx = Contexto(desde_iso(AHORA), lambda clave, url: RESPUESTAS[clave], estado)
+    doc, eventos = externo.documento(ctx, ctx.ahora, [(ext_boletines.EDA, ext_boletines.diarreas)])
+    assert any(i["id"] == "diarreas-se:PE" and i["valor"] for i in doc["indicadores"])
+    assert not any("serie" in i for i in doc["indicadores"])
+    assert [(e["source"], e["code"]) for e in eventos if "historia" in e["message"]] == [("serie", "tablero-lector-roto")]

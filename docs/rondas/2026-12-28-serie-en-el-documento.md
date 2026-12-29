@@ -27,3 +27,10 @@ Encargo del propietario: ver la velocidad de crecimiento y el acumulado desde no
 3. Los cortes de agua en curso cambian con la hora. Fixed: vale la lectura más cercana al mediodía, y la referencia se calculó a las 12:00.
 4. Tres hospitales anotaron todas sus camas como dengue en 2025. Fixed: la referencia no los trae. Gap: si pasa de nuevo, la lectura diaria sí lo tomaría.
 5. Una semana sin leer en medio de la serie. Fixed: va como `null`, nunca como cero.
+
+## Después: la prueba de cambios de formato
+
+`test_deriva_tablero.py` cambia las respuestas archivadas y halló una falla que mis pruebas no vieron: con una semana imposible
+(«2025-512») en una sala del CDC, la historia fallaba y con ella el documento entero, las 34 fuentes. Fixed en dos lugares: la sala
+se rechaza antes de guardarse, y si la historia falla por otra causa, el documento sale sin ella y el reporte de la corrida lo dice.
+Tres pruebas nuevas y tres mutaciones, que fallan.

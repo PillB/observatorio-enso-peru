@@ -91,9 +91,10 @@ def _corto(texto: str) -> str:
     return " ".join(texto.split())[:MAX_MOTIVO]
 
 
-def _evento(fuente: Fuente, codigo: str, mensaje: str, severidad: str = "warning") -> dict:
-    huella = hashlib.sha256(f"{fuente.id}|tablero|{codigo}".encode()).hexdigest()[:16]
-    return {"source": fuente.id, "stage": "tablero", "code": codigo, "severity": severidad, "message": _corto(mensaje),
+def _evento(fuente: Fuente | str, codigo: str, mensaje: str, severidad: str = "warning") -> dict:
+    de = fuente if isinstance(fuente, str) else fuente.id
+    huella = hashlib.sha256(f"{de}|tablero|{codigo}".encode()).hexdigest()[:16]
+    return {"source": de, "stage": "tablero", "code": codigo, "severity": severidad, "message": _corto(mensaje),
             "fingerprint": huella}
 
 
@@ -137,6 +138,15 @@ def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, l
     return _ficha(fuente, "error", ctx.ahora, None, motivo), filas, [_evento(fuente, codigo, dicho)]
 
 
+def _con_historia(ctx: Contexto, filas: list[dict]) -> list[dict]:
+    """Les pone su serie a las filas. La historia es un agregado: si falla, el documento sale sin ella, con sus valores de hoy."""
+    try:
+        ext_serie.agrega(ctx.estado, filas, ctx.ahora)
+    except Exception as exc:  # noqa: BLE001 — como un lector: su error se dice y no toca a los demás
+        return [_evento("serie", "tablero-lector-roto", f"la historia no se pudo armar [{type(exc).__name__}: {str(exc)[:120]}]")]
+    return []
+
+
 def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
     """Un mismo indicador puede salir de dos fuentes, según cuál trae el dato más nuevo (los embalses de Arequipa). Si una cae, el
     hueco que deja no repite la fila que dio la otra: dos con el mismo ``id`` harían rechazar el documento entero."""
@@ -163,7 +173,7 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
     filas = _sin_huecos_repetidos(filas)
     ext_corte.compara(ctx.estado, filas, ctx.ahora)
     ext_corte.congela(ctx.estado, filas, ctx.ahora)
-    ext_serie.agrega(ctx.estado, filas, ctx.ahora)
+    eventos += _con_historia(ctx, filas)
     doc = {"schema": ESQUEMA, "demo": False, "generadoEn": iso(ctx.ahora), "corte": iso(corte), "fuentes": fichas,
            "indicadores": filas}
     return doc, eventos

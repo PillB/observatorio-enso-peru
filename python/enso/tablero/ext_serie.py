@@ -199,6 +199,6 @@ def _de(i: dict, memoria: dict, ahora: datetime) -> Optional[dict]:
 
 def agrega(estado: dict, indicadores: list[dict], ahora: datetime) -> None:
     memoria = anota(estado, indicadores, ahora)
-    for i in indicadores:
-        if serie := _de(i, memoria, ahora):
+    for i, serie in [(i, _de(i, memoria, ahora)) for i in indicadores]:  # todas o ninguna
+        if serie:
             i["serie"] = serie
