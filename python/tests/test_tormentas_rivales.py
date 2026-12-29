@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import importlib
+import json
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -70,12 +71,40 @@ def test_cada_ventana_usa_sus_minutos_y_cuenta_miembros():
 
 # --- Pluviómetros ---------------------------------------------------------------------------------------------------
 
-def test_la_hora_del_ideam_es_la_de_colombia():
-    """A las 19:10 del 15 en Bogotá son las 00:10 del 16 en UTC, el minuto 10 del día 16."""
-    fila = {"codigoestacion": "a", "latitud": "1.2", "longitud": "-77.3", "fechaobservacion": "2025-12-15T19:10:00.000", "valorobservado": "2.5"}
-    lejos, malo = {**fila, "codigoestacion": "b", "latitud": "4.6"}, {**fila, "fechaobservacion": "2025-12-15T19:20:00.000", "valorobservado": "-99"}
-    desde = datetime(2025, 12, 16) - rivales.HORA_IDEAM
-    assert rivales.lee_pluvios([fila, lejos, malo], desde) == {"a": [1.2, -77.3, {"10": 2.5}]}
+@pytest.mark.parametrize("sello, utc", [
+    ("2026-07-23T23:50:00", "2026-07-23T23:50:00"),  # hasta el 23 de julio de 2026, la fecha ya era UTC
+    ("2026-07-24T00:00:00", None),                   # ese día trae lo de 19 días juntos
+    ("2026-08-11T23:50:00", None),
+    ("2026-08-12T00:00:00", "2026-08-12T05:00:00"),  # desde el 12 de agosto, hora de Colombia
+])
+def test_el_reloj_del_ideam_cambio_en_2026(sello, utc):
+    """Se vio comparando cada 10 minutos con la lluvia del GOES-19 en las mismas estaciones: antes, la coincidencia es mayor leyendo UTC (0,19 contra
+    0,07); después, leyendo hora de Colombia (0,22 a 0,33 contra 0,05 o menos)."""
+    assert rivales.a_utc(datetime.fromisoformat(sello)) == (utc and datetime.fromisoformat(utc))
+
+
+def _lectura(sello: str, mm: str, estacion: str = "a", lat: str = "1.2") -> dict:
+    return {"codigoestacion": estacion, "latitud": lat, "longitud": "-77.3", "fechaobservacion": sello, "valorobservado": mm}
+
+
+def test_las_lecturas_se_suman_por_tramo_y_las_repetidas_cuentan_una_vez():
+    filas = [_lectura("2025-12-16T00:02:00.000", "0.4"), _lectura("2025-12-16T00:02:00.000", "0.4"), _lectura("2025-12-16T00:10:00.000", "0.2"),
+             _lectura("2025-12-16T00:11:00.000", "1.0"), _lectura("2025-12-16T00:20:00.000", "-99"), _lectura("2025-12-16T00:10:00.000", "3", "b", "4.6")]
+    assert rivales.lee_pluvios(filas, datetime(2025, 12, 16)) == {"a": [1.2, -77.3, {"10": 0.6, "20": 1.0}]}
+
+
+def test_una_respuesta_cortada_en_el_tope_no_pasa_por_completa(tmp_path, monkeypatch):
+    monkeypatch.setattr(rivales, "TOPE", 2)
+    monkeypatch.setattr(rivales, "pide", lambda *_: json.dumps([_lectura("2025-12-16T00:10:00.000", "1")] * 2).encode())
+    with pytest.raises(ValueError, match="tope"):
+        rivales.bajar_pluvios(date(2025, 12, 16), tmp_path)
+    assert not (tmp_path / "pluvios").exists()
+
+
+def test_se_quitan_el_tapado_y_el_descompuesto_pero_no_el_mas_lluvioso():
+    normales = {str(i): (1 + i / 100, -77.0, 0.1) for i in range(10)}
+    otros = {"tapado": (1.05, -77.01, 0.0), "descompuesto": (1.02, -77.01, 2.0), "lluvioso": (1.08, -77.01, 0.4)}
+    assert set(rivales.fiables(normales | otros)) == {*normales, "lluvioso"}
 
 
 SECO = {str(m): 0.0 for m in range(0, 600, 10)}
@@ -97,6 +126,45 @@ def test_si_faltan_mas_de_dos_de_cada_diez_lecturas_no_se_sabe():
         return {k: v for k, v in LLUEVE.items() if k not in minutos}
     assert rivales.maxima_en_una_hora(sin("100"), 90, 150) == 5.0
     assert rivales.maxima_en_una_hora(sin("100", "110"), 90, 150) is None  # faltan 2 de 6
+
+
+def test_lo_que_vio_el_satelite_es_el_de_la_misma_ventana():
+    """La emisión 0 sale con la imagen de las 00:00. A las 01:30 (minuto 90) es la ventana 1; a las 01:40, la 2."""
+    lluvia = np.zeros((ajuste.IMAGENES, malla.FILAS, malla.COLUMNAS), np.float32)
+    lluvia[ajuste.PRIMERA + 9, 100, 100] = 5.0
+    lluvia[ajuste.PRIMERA + 10, 200, 200] = 5.0
+    x = rivales.vio_el_satelite(lluvia, [(100, 101), (200, 200), (300, 300)])
+    assert x[0].T.tolist() == [[True, False, False, False], [False, True, False, False], [False] * 4]
+
+
+# --- Los del Perú, por día ---
+
+def test_el_dia_de_lluvia_empieza_a_las_7_de_lima(monkeypatch):
+    """Las 07:00 de Lima son las 12:00 UTC: esa imagen todavía es del día anterior, y la de las 12:00 del siguiente ya no pasa."""
+    dias = {d: np.zeros((ajuste.IMAGENES, malla.FILAS, malla.COLUMNAS), np.float32) for d in ("2026-12-20", "2026-12-21")}
+    for d, hora, f in (("2026-12-20", 12 * 6, 50), ("2026-12-20", 12 * 6 + 1, 100), ("2026-12-21", 12 * 6, 150), ("2026-12-21", 12 * 6 + 1, 200)):
+        dias[d][ajuste.PRIMERA + hora, f, 50] = 9.0
+    monkeypatch.setattr(rivales, "_rutas_de", lambda _: [Path(f"{d}.npz") for d in dias])
+    monkeypatch.setattr(ajuste, "abrir_dia", lambda r: (dias[r.stem], {}))
+    x = rivales.maxima_del_dia(Path(), date(2026, 12, 20))
+    assert [bool(x[f, 50]) for f in (50, 100, 150, 200)] == [False, True, True, False]
+    assert rivales.maxima_del_dia(Path(), date(2026, 12, 21)) is None
+
+
+def test_lo_anunciado_cuenta_solo_las_ventanas_que_caen_en_el_dia():
+    """La de 3 a 6 horas de las 08:00 UTC empieza a las 11:30, antes del día; la de las 05:00 del siguiente acaba a las 11:30."""
+    hoy, manana = np.zeros((24, 2)), np.zeros((24, 2))
+    hoy[8], hoy[9, 0], manana[5, 1], manana[6] = 0.9, 0.3, 0.4, 0.8
+    assert rivales.mayor_del_dia(hoy, manana).tolist() == [0.3, 0.4]
+
+
+def test_con_los_del_senamhi_a_mano():
+    """Dos pluviómetros de la costa y uno de la selva, dos días. En la costa hubo 20 mm o más tres veces y el satélite vio dos; seco, ninguna."""
+    mm = np.array([[20.0, 19.9], [35.0, 50.0], [0.0, np.nan]])
+    vio = np.array([[True, True], [True, False], [True, True]])
+    x = rivales.contra_senamhi(mm, vio, np.array([1, 1, 3]), [date(2026, 12, 20), date(2026, 12, 21)])
+    assert (x["costa"]["fuertes"], x["costa"]["vistasPct"], x["costa"]["secos"]) == (3, 67, 0)
+    assert (x["selva"]["fuertes"], x["selva"]["secos"], x["selva"]["vioEnSecoPct"]) == (0, 1, 100)
 
 
 # --- Puntajes -------------------------------------------------------------------------------------------------------
