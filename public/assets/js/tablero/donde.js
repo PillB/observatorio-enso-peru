@@ -2,7 +2,7 @@
 // El número y su lista salen de las mismas filas; si no suman igual, se dice. Funciones puras, sin HTML.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { deptoDe, n, sonPocos } from './capas.js';
+import { deptoDe, n, semanaDe, sonPocos } from './capas.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { eventosDe } from './reciente.js';
 import { danadaPorHuaico, distritosDe } from './temas.js';
@@ -20,8 +20,7 @@ const sueltos = (lista, sirve) => lista.filter(sirve).map(suelto).sort((a, b) =>
 const cuantos = (i) => (i.valor === null ? sonPocos(i) && 'menos de 5' : fmtNumber(i.valor));
 /** El conteo de un departamento, escrito. Un lugar de la lista nunca vale cero: cero aquí es «menos de 5, sin número». */
 export const enCuenta = (v) => (v ? fmtNumber(v) : '<5');
-/** «, del 13/12 al 19/12»: el mapa cuenta la última completa, que puede ser otra. */
-const deSemana = (i, unidad) => (/en la semana$/.test(unidad) ? /, del \d+\/\d+ al \d+\/\d+$/.exec(i.nombre)?.[0] || '' : '');
+const deSemana = (i, unidad) => (/en la semana$/.test(unidad) ? semanaDe(i) : '');
 /** Un conteo por departamento: ahí el valor es cuántos, y no hay nada más fino. ``mas``: otra familia que se dice al lado. */
 function porDepto(lista, familia, unidad, mas) {
   const otra = new Map(mas ? lista.filter((i) => i.familia === mas[0]).map((i) => [i.ambito.codigo, cuantos(i)]) : []);

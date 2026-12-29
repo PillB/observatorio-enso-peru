@@ -125,6 +125,21 @@ def test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas(abre, dia_29, te
     expect(mapa.locator(".tb-leyenda-m")).to_contain_text("Casos por 100 000 habitantes en la semana al 12 dic")
     mapa.locator("path[data-depto='15']").click()
     expect(mapa.locator(".tb-mapa-l")).to_contain_text("(6009 en total)")
+    # «Todo lo de Lima» y la ventana del tema cuentan la misma semana que el mapa, y la escriben.
+    ventana = page.locator("dialog[open]")
+    mapa.get_by_role("button", name="Todo lo de Lima").click()
+    expect(ventana).to_contain_text("en la semana al 12 dic (6009 en total)")
+    expect(ventana).to_contain_text("7218 casos, del 13/12 al 19/12, y entonces 10.256")  # contra su peor semana va la última que llegó, con su fecha
+    page.keyboard.press("Escape")
+    page.locator(".tb-tema").first.locator("[data-tema]").first.click()
+    expect(ventana.locator(".tb-de-capas")).to_contain_text("en la semana al 12 dic (6009 en total)")
+    # La lista de un departamento queda a la vista, sin las tablas del país delante.
+    page.keyboard.press("Escape")
+    page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()
+    expect(ventana.locator("table")).not_to_have_count(1)
+    ventana.locator("[data-lista='dengue:15']").first.click()
+    expect(ventana.locator("table")).to_have_count(1)
+    expect(ventana.locator(".tb-donde tbody tr").first).to_be_in_viewport()
 
 
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])

@@ -35,9 +35,11 @@ export function porCasos(capa, filas) {
 /** Por habitante, con la misma semana completa que por casos: con la que aún puede subir, Lima pasaba de 6009 a 7218 al tocar el botón. */
 export function porHabitante(capa, filas) {
   if (!porCasos(capa, filas).porCasos) return capa;
-  const [id, que] = MEDIDA[capa.id], m = medidaDe(id);
+  const [id, que] = MEDIDA[capa.id], m = medidaDe(id), al = ` al ${fechaCorta(variacionPais(m, filas).hasta)}`;
   return {
-    ...capa, unidad: `${que[0].toUpperCase()}${que.slice(1)} por 100 000 habitantes en la semana al ${fechaCorta(variacionPais(m, filas).hasta)}`,
-    deptos: new Map(departamentosDe(m, filas).map((d) => [d.codigo, d.ahora === null ? SIN_NUMERO : capa.enTasa(d.codigo, d.ahora)])),
+    ...capa, unidad: `${que[0].toUpperCase()}${que.slice(1)} por 100 000 habitantes en la semana${al}`,
+    deptos: new Map(departamentosDe(m, filas).map((d) => [d.codigo, d.ahora === null ? SIN_NUMERO : capa.enTasa(d.codigo, d.ahora, al)])),
   };
 }
+/** Las capas para una ventana, donde se leen al lado del mapa: las enfermedades, con la misma semana que él. */
+export const enSuSemana = (capas, filas) => ({ ...capas, ...Object.fromEntries(Object.keys(MEDIDA).map((id) => [id, porHabitante(capas[id], filas)])) });

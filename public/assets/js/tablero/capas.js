@@ -14,6 +14,8 @@ import { sinMedida } from './modelo1.js';
 const vivo = (i) => i.estado === 'vigente';
 /** Con menos de 5 personas el número se reserva. Se pinta como si fuera una: es lo menos que puede ser, y no es «sin dato». */
 export const sonPocos = (i) => i.valor === null && /^Menos de 5 personas/.test(i.motivo || '');
+/** «, del 13/12 al 19/12», del nombre del indicador: el mapa por casos cuenta la última completa, que puede ser otra. */
+export const semanaDe = (i) => /, del \d+\/\d+ al \d+\/\d+$/.exec(i.nombre || '')?.[0] || '';
 const seSabe = (i) => i.valor !== null || sonPocos(i);
 const reservado = (tramo, que) => ({ tramo, valor: 0, pocos: true, dice: `menos de 5 ${que}` });
 export const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
@@ -119,7 +121,7 @@ const tramoDe = (cortes, v) => cortes.filter((c) => v >= c).length;
 const tasa = (familia, por, cortes, dice, conPoblacion) => (lista) => {
   const suya = new Map(enDeptos(lista, conPoblacion).filter((i) => i.denominador).map((i) => [i.ambito.codigo, i.denominador])), gente = (c) => suya.get(c) || POBLACION[c];
   const suyos = enDeptos(lista, familia).filter((i) => seSabe(i) && gente(i.ambito.codigo));
-  const enTasa = (codigo, casos) => { const v = casos / gente(codigo) * por; return { tramo: tramoDe(cortes, v), valor: v, dice: `${sinSubir(v)} ${dice} (${fmtNumber(casos)} en total)` }; };
+  const enTasa = (codigo, casos, al = '') => { const v = casos / gente(codigo) * por; return { tramo: tramoDe(cortes, v), valor: v, dice: `${sinSubir(v)} ${dice}${al} (${fmtNumber(casos)} en total)` }; };
   const deptos = new Map(suyos.map((i) => [i.ambito.codigo, sonPocos(i) ? reservado(tramoDe(cortes, por / gente(i.ambito.codigo)), 'casos') : enTasa(i.ambito.codigo, i.valor)]));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos, enTasa };
 };
@@ -180,7 +182,7 @@ function frenteAlPico(lista) {
     if (i.valor < POCOS_CASOS && era < POCOS_CASOS) return [i.ambito.codigo, sinComparar(i)];
     if (sonPocos(i)) return [i.ambito.codigo, reservado(tramoDe(PICO, 100 / era), 'casos')];
     const v = i.valor / era * 100;
-    return [i.ambito.codigo, { tramo: tramoDe(PICO, v), valor: v, dice: `${sinSubir(v, 0)} % de su peor semana: ${fmtNumber(i.valor)} casos, y entonces ${fmtNumber(era)}` }];
+    return [i.ambito.codigo, { tramo: tramoDe(PICO, v), valor: v, dice: `${sinSubir(v, 0)} % de su peor semana: ${fmtNumber(i.valor)} casos${semanaDe(i)}, y entonces ${fmtNumber(era)}` }];
   }));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
 }
