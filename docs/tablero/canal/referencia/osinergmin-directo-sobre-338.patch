@@ -11,12 +11,53 @@ index a68910915..6a62f9572 100644
      ("midagri-mercado", "alertas", "Boletín diario del Gran Mercado Mayorista de Lima: ingreso de alimentos", "MIDAGRI",
       "https://www.gob.pe/institucion/midagri/informes-publicaciones", "Alimentos, en el tablero estratégico", (), PUBLICA),
      ("cenepred-coen-fen-2027", "riesgo", "Escenario de riesgo ante El Niño 2026-2027, por manzana (Piura, Tumbes y Lambayeque)",
+diff --git a/python/enso/tablero/ext_luz.py b/python/enso/tablero/ext_luz.py
+index 82b9a30fa..5423a15e3 100644
+--- a/python/enso/tablero/ext_luz.py
++++ b/python/enso/tablero/ext_luz.py
+@@ -1,7 +1,7 @@
+ """Cortes de luz que las empresas reportan a OSINERGMIN: cuántos empezaron en el último día y cuáles no dicen que volvió la luz.
+ 
+-OSINERGMIN no se lee desde aquí. Un flujo del equipo (``n8n/cortes-luz``) lo lee varias veces al día y deja ``cortes_luz.csv``
+-en la rama de solo datos ``data-cortes-luz``. Mientras esa rama no exista, el tema sale «sin dato».
++Se le pide a OSINERGMIN en cada corrida (``ext_luz_directo``). Si no responde, se usa ``cortes_luz.csv``, la copia que un flujo del
++equipo (``n8n/cortes-luz``) deja en la rama de solo datos ``data-cortes-luz``, y el reporte de la corrida dice por qué.
+ 
+ Tres cautelas de la fuente. Las empresas registran con horas de retraso, así que lo de las últimas horas puede faltar. «Sin
+ hora de retorno» no prueba que siga cortado: en 30 días, una de cada cuatro fallas nunca la recibió; por eso el color dura un
+@@ -17,6 +17,7 @@ import io
+ from datetime import datetime
+ from typing import Callable, Optional
+ 
++from . import ext_luz_directo
+ from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, de_esta_corrida,
+                        departamentos, horas, indicador)
+ 
+@@ -117,7 +118,8 @@ def _por_departamento(hoy: list[dict], hasta: datetime, tarde: Optional[str]) ->
+ 
+ 
+ def cortes_de_luz(ctx: Contexto) -> Lectura:
+-    todos, ultimo = tabla(ctx.pedir(CLAVE, CSV))
++    cuerpo, avisos = ext_luz_directo.separa(ctx.pedir(CLAVE, CSV))
++    todos, ultimo = tabla(cuerpo)
+     hasta = min(ultimo, ctx.ahora)
+     tarde = f"El último corte de luz se registró el {hasta.astimezone(LIMA):%d/%m a las %H:%M}" if horas(ctx.ahora, hasta) > LUZ.max_horas else None
+     hoy = [c for c in todos if _hace(c, ctx.ahora, HORAS_DIA)]
+@@ -128,7 +130,7 @@ def cortes_de_luz(ctx: Contexto) -> Lectura:
+            *_por_departamento(hoy, hasta, tarde)]
+     lista = [c for c in todos if _se_lista(c, ctx.ahora)]
+     ctx.capas["luz"] = ListaAtrasada(hasta, tarde) if tarde else (lista, hasta)
+-    return Lectura(out, hasta, None, tarde or "Las empresas registran con retraso: los de las últimas horas pueden faltar")
++    return Lectura(out, hasta, None, tarde or "Las empresas registran con retraso: los de las últimas horas pueden faltar", avisos)
+ 
+ 
+ def _donde(departamento: str, provincias: set[str]) -> dict:
 diff --git a/python/enso/tablero/ext_luz_directo.py b/python/enso/tablero/ext_luz_directo.py
 new file mode 100644
-index 000000000..f245dd2de
+index 000000000..e95b43568
 --- /dev/null
 +++ b/python/enso/tablero/ext_luz_directo.py
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,128 @@
 +"""Los cortes de luz pedidos directamente a OSINERGMIN, en la forma de ``cortes_luz.csv`` (``ext_luz``).
 +
 +El flujo de n8n guarda la historia. Para saber cómo está hoy basta la página de OSINERGMIN, que da los últimos 30 días en un
@@ -40,6 +81,8 @@ index 000000000..f245dd2de
 +
 +DIRECCION = "https://gisem.osinergmin.gob.pe/InterrupcionesxSE/ServicioVisorInterrupciones.asmx/ConsultaAlerta"
 +PEDIDO = {"numRegistros": 30, "pIDEmpresa": "000"}
++#: La primera línea de una tabla que no vino directamente de la fuente.
++MARCA = "# por copia: "
 +COLUMNAS = ["registro", "inicio", "fin", "lugares", "ubigeos", "empresa", "motivo", "causa", "usuarios", "registrado", "repetido_de", "retirado"]
 +_CAMPOS = {"Reg_cod", "Reg_fecha", "Fec_ini", "Fec_fin", "Mot_motivo", "Mot_causa", "Afec_usuarios", "Sis_lugar", "Sis_ubigeo", "empresa"}
 +NOMBRES = {fold(n): n for n in ("Falla", "Operación", "Programado", "Rechazo de carga", "Internas", "Fenómenos naturales", "Terceros",
@@ -117,11 +160,25 @@ index 000000000..f245dd2de
 +
 +
 +def dialogo(fetcher, url: str) -> bytes:
-+    """Primero la fuente. ``url`` es el archivo del flujo: sirve de respaldo, con la fecha de su último registro."""
++    """Primero la fuente. ``url`` es el archivo del flujo: sirve de respaldo, con la fecha de su último registro. El archivo sale
++    entonces con el motivo en la primera línea (``separa``): un cambio de forma de OSINERGMIN no puede pasar callado."""
 +    try:
 +        return a_csv(_pide(fetcher))
-+    except (FuenteCaida, FetchError, httpx.HTTPError):
-+        return fetcher.get([url], archive=False).body
++    except (FuenteCaida, httpx.HTTPError) as exc:
++        motivo = " ".join(f"{exc} {getattr(exc, 'tecnico', '')}".split())[:200]
++        try:
++            return f"{MARCA}{motivo}\n".encode() + fetcher.get([url], archive=False).body
++        except FetchError as otro:
++            raise FuenteCaida("no respondió, y su copia tampoco", motivo) from otro
++
++
++def separa(cuerpo: bytes) -> tuple[bytes, list[tuple[str, str]]]:
++    """(la tabla, por qué se usó la copia, si se usó)."""
++    marca = MARCA.encode()
++    if not cuerpo.startswith(marca):
++        return cuerpo, []
++    motivo, _, tabla = cuerpo[len(marca):].partition(b"\n")
++    return tabla, [("tablero-luz-por-copia", f"Se usó la copia del flujo de n8n: OSINERGMIN {motivo.decode()}")]
 +
 +
 +def _pide(fetcher) -> bytes:
@@ -272,10 +329,10 @@ index 000000000..7c4fb60bd
 \ No newline at end of file
 diff --git a/python/tests/test_tablero_luz_directo.py b/python/tests/test_tablero_luz_directo.py
 new file mode 100644
-index 000000000..8ec2f48b8
+index 000000000..889dda268
 --- /dev/null
 +++ b/python/tests/test_tablero_luz_directo.py
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,100 @@
 +"""Los cortes de luz pedidos a OSINERGMIN. La respuesta es un recorte de la del 28 de diciembre de 2026: cuatro cortes en nueve filas."""
 +
 +import csv
@@ -287,8 +344,9 @@ index 000000000..8ec2f48b8
 +import pytest
 +
 +from enso.tablero import ext_luz, ext_luz_directo, externo
++from enso.fetch import FetchError
 +from enso.tablero.ext_base import FuenteCaida
-+from tests.test_tablero_externo import FIXTURES
++from tests.test_tablero_externo import FIXTURES, contexto
 +
 +CUERPO = (FIXTURES / "osinergmin.json").read_bytes()
 +
@@ -347,9 +405,29 @@ index 000000000..8ec2f48b8
 +
 +def test_primero_la_fuente_y_si_falla_el_archivo_del_flujo():
 +    assert ext_luz_directo.dialogo(_cliente(), ext_luz.CSV) == ext_luz_directo.a_csv(CUERPO)
-+    for caido in (_cliente(503), _cliente(200, b"<html>")):
-+        assert ext_luz_directo.dialogo(caido, ext_luz.CSV) == f"respaldo de {ext_luz.CSV}".encode()
++    for caido, porque in ((_cliente(503), "HTTP 503"), (_cliente(200, _con(Mot_causa="SOLAR\nX")), "valor nuevo en Mot_causa")):
++        tabla, avisos = ext_luz_directo.separa(ext_luz_directo.dialogo(caido, ext_luz.CSV))
++        assert tabla == f"respaldo de {ext_luz.CSV}".encode()
++        assert [c for c, _ in avisos] == ["tablero-luz-por-copia"] and porque in avisos[0][1]
 +    assert externo.DIALOGOS[ext_luz.CLAVE] is ext_luz_directo.dialogo
++
++
++def test_si_tampoco_hay_copia_dice_por_que_fallo_la_fuente():
++    def sin_copia(urls, archive):
++        raise FetchError(urls[0], [])
++    cliente = _cliente(503)
++    cliente.get = sin_copia
++    with pytest.raises(FuenteCaida, match="tampoco") as cae:
++        ext_luz_directo.dialogo(cliente, ext_luz.CSV)
++    assert "HTTP 503" in cae.value.tecnico
++
++
++@pytest.mark.parametrize("cuerpo, codigos", [(b"", []), (b"# por copia: no respondi\xc3\xb3 (HTTP 503)\n", ["tablero-luz-por-copia"])])
++def test_el_reporte_de_la_corrida_dice_que_se_uso_la_copia(cuerpo, codigos):
++    ctx = contexto("2026-12-29T00:00:00Z", estado={})
++    ctx.pedir = lambda clave, url: cuerpo + ext_luz_directo.a_csv(CUERPO)
++    lectura = ext_luz.cortes_de_luz(ctx)
++    assert [c for c, _ in lectura.avisos] == codigos and lectura.indicadores[0]["valor"] == 1
 +
 +
 +def test_el_lector_de_siempre_entiende_esta_tabla():
