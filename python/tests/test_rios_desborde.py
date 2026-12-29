@@ -21,6 +21,7 @@ from jsonschema import Draft202012Validator  # noqa: E402
 
 from enso.estaciones import rios  # noqa: E402
 from tools import backtest_rios as bt  # noqa: E402
+from tools import umbrales_rios as ur  # noqa: E402
 
 FIX = Path(__file__).parent / "fixtures" / "estaciones"
 ESQUEMA = Path(__file__).resolve().parents[2] / "docs/estaciones/desbordes.schema.json"
@@ -31,6 +32,9 @@ DICHO = {"fecha": "2026-02-10", "valor": 80, "cuando": "2024", "quien": "ANA", "
 
 
 NADA = {"fuenteDesborde": None, "salida": None, "lugar": None, "km": None, "tramo": None, "alcance": None}
+
+
+H90 = {"placebo": {"p": 0.01}, "explica": True, "alRojo": {"crecidas": 5, "conRegistro": 1}, "al90": {"crecidas": 9, "conRegistro": 3}}
 
 
 def _estacion(**k):
@@ -343,7 +347,7 @@ def test_lo_que_dijo_la_autoridad_va_primero_aunque_no_tenga_dia():
 
 def test_el_historial_separa_lo_que_paso_el_rojo_de_lo_que_no():
     """5 + 3 crecidas desde el rojo, con 2 + 1 registros; de los 7 registros, los otros 4 fueron sin llegar."""
-    h = {"publicable": True, "explica": True, "placebo": {"p": 0.0}, "conRegistro": 7, "tramos": [{"desde": 0.85, "crecidas": 9, "conRegistro": 4}, {"desde": 1.0, "crecidas": 5, "conRegistro": 2},
+    h = {**H90, "publicable": True, "conRegistro": 7, "tramos": [{"desde": 0.85, "crecidas": 9, "conRegistro": 4}, {"desde": 1.0, "crecidas": 5, "conRegistro": 2},
                                       {"desde": 1.25, "crecidas": 3, "conRegistro": 1}]}
     texto = rios.ficha(_estacion(), [_caso(120)], h)["texto"]
     assert "8 crecidas pasaron el rojo de hoy y 3 dejaron registro de desborde; de las demás no se sabe. Otras 4 lo dejaron sin llegar a él." in texto
@@ -595,7 +599,7 @@ def test_lo_que_las_fuentes_dicen_de_los_casos_que_ponen_el_numero():
 @pytest.mark.parametrize("p, explica, responde", [(0.6, False, None), (0.001, True, True), (None, False, None)])
 def test_si_no_alcanza_para_saber_si_los_desbordes_coinciden_con_la_estacion_se_dice(p, explica, responde):
     """Con 5 fechas, que no coincidan no prueba nada: no se escribe que vienen de otro tramo."""
-    h = {"placebo": {"p": p, "n": 5}, "explica": explica}
+    h = {**H90, "placebo": {"p": p, "n": 5}, "explica": explica}
     f = rios.ficha(_estacion(), [_caso(120)], h)
     assert f["respondeAlCaudal"] is responde and f["historial"] is None
     dice = "tiene 5 desbordes de su río en días con caudal medido aquí, de 1981 a 2025."
@@ -784,3 +788,200 @@ def test_un_rio_del_mismo_nombre_en_otra_region_y_una_fecha_sin_dia_no_cuentan(t
                  "2004-03-05,Sequia,Tumbes,Río Tumbes,a\n2005-03-05,Desborde de rio,Tumbes,Quebrada Tumbes,a\n", encoding="utf-8")
     e = [{"codigo": "t", "cuerpos": ["tumbes"], "departamentos": ["TUMBES"]}, {"codigo": "a", "cuerpos": ["tumbes"], "departamentos": ["ANCASH"]}]
     assert bt.lee_desbordes(p, e) == {"t": [date(2001, 3, 5)], "a": [date(2002, 3, 5)]}
+
+
+# --- La propuesta que avisa antes ----------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("casos, historial, valor, base, confianza", [
+    ([], None, 90, "rojo", "baja"),
+    ([], H90, 90, "rojo", "media"),
+    ([], {**H90, "al90": {"crecidas": 9, "conRegistro": 1}}, 90, "rojo", "baja"),                # más avisos y ningún desborde más
+    ([], {**H90, "explica": False}, 90, "rojo", "baja"),
+    ([_caso(80), _caso(85)], None, 72, "desborde_visto", "media"),                               # nunca alta: es un solo desborde
+    ([_caso(80)], {**H90, "explica": False}, 72, "desborde_visto", "baja"),                      # sus desbordes no siguen a sus crecidas
+    ([_caso(80)], {**H90, "explica": False, "placebo": {"p": None, "n": 2}}, 72, "desborde_visto", "media"),        # no se pudo mirar
+    ([_caso(99.9)], None, 89.91, "desborde_visto", "media"),
+    ([_caso(100)], None, 90, "rojo", "baja"),
+    ([_caso(80, "sin_dato"), _caso(70, tramo="lejos"), _caso(60, confianza="baja")], None, 90, "rojo", "baja"),
+    ([_caso(80, salida="antes"), _caso(70, salida="despues")], None, 90, "rojo", "baja"),        # medidas de otro momento
+])
+def test_la_propuesta_es_el_90_de_lo_que_desborda(casos, historial, valor, base, confianza):
+    p = rios.propuesta(_estacion(), casos, historial)
+    assert (p["valor"], p["base"], p["confianza"]) == (valor, base, confianza)
+    assert p["caso"] == (min(casos, key=lambda c: c["valor"])["id"] if base == "desborde_visto" else None)
+
+
+@pytest.mark.parametrize("unidad", ["m", "m s.n.m."])
+def test_un_nivel_en_metros_no_tiene_90_por_ciento(unidad):
+    e = _estacion(unidad=unidad)
+    assert rios.propuesta(e, [_caso(150)], H90) is None and rios.propuesta(e, [_caso(99)], None)["valor"] == 99
+
+
+def test_sin_rojo_no_hay_propuesta():
+    assert rios.propuesta(_estacion(rojo=None), [_caso(80)], None) is None
+
+
+@pytest.mark.parametrize("dijo, confianza", [(80, "baja"), (95, "media")])
+def test_lo_que_se_dijo_sin_dia_no_pone_la_propuesta_y_le_quita_confianza(dijo, confianza):
+    p = rios.propuesta(_estacion(dicho={**DICHO, "valor": dijo}), [], H90)
+    assert (p["valor"], p["confianza"]) == (90, confianza)
+
+
+def test_la_propuesta_siempre_es_mas_baja_que_el_rojo():
+    con = [e for e in rios.documento()["estaciones"] if e["propuesta"]]
+    assert len(con) == 42 and all(0 < e["propuesta"]["valor"] <= 0.9 * e["rojo"]["valor"] + 0.005 for e in con)
+
+
+#: Leídos de la tabla de casos, no del programa: con cuánto se desbordó cada una.
+VISTOS = {"Tambogrande": 1249, "El Tigre": 953.99, "Ocoña": 603.14, "Palmales": 531.1, "Los Molinos": 195.58, "La Capilla": 95, "Tumilaca": 42.51}
+
+
+def _vistas():
+    return {e["nombre"]: e for e in rios.documento()["estaciones"] if e["propuesta"] and e["propuesta"]["base"] == "desborde_visto"}
+
+
+def test_a_que_estaciones_les_pone_numero_un_desborde_visto():
+    assert {n: e["propuesta"]["valor"] for n, e in _vistas().items()} == {n: round(0.9 * v, 2) for n, v in VISTOS.items()}
+
+
+def _crecidas(x=(0.5, 0.92, 1.2), y=(False, True, True), anio=(1990, 2001, 2002), desborde=(0.92, 1.2, 0.0), desborde_anio=(2001, 2002, 2003)):
+    return ur.Crecidas("a", np.array(x), np.array(y), np.array(anio), dict(zip(anio, x)), np.array(desborde), np.array(desborde_anio))
+
+
+def _con_futuro(futuro):
+    """Doce años con un desborde cada uno, y después quince crecidas que en un futuro acaban en desborde y en el otro no."""
+    x = [0.4, 0.6, 0.82, 0.93, 1.0, 1.1] * 2
+    y = [False, False, False, True, True, False] * 2
+    return _crecidas(x=x + [0.83, 0.93, 0.97, 1.0, 1.3] * 3, y=y + futuro * 3, anio=[*range(1981, 1993), *range(2000, 2015)],
+                     desborde=[0.93, 1.0] * 2 + [0.83] * 3, desborde_anio=[1984, 1985, 1990, 1991, 2000, 2001, 2005])
+
+
+def _dos_futuros():
+    return [ur.adelante([_con_futuro(f)], 1995) for f in ([True] + [False] * 4, [False] * 4 + [True])]
+
+
+def test_lo_que_se_elige_no_mira_los_anios_de_la_prueba():
+    """El futuro cambia por completo: lo elegido y cada umbral son los mismos."""
+    uno, otro = _dos_futuros()
+    assert uno["elegida"]["parte"] == otro["elegida"]["parte"] == 0.9
+    assert uno["elegida"]["paganLosDeMas"] == 0 and uno["elegida"]["paganLosDelRojo"] == 0 and otro["elegida"]["paganLosDelRojo"] == 0.5
+    assert {n: c["avisos"] for n, c in uno["formas"].items()} == {n: c["avisos"] for n, c in otro["formas"].items()}
+
+
+def test_lo_que_se_cuenta_es_solo_de_los_anios_de_la_prueba():
+    uno, _ = _dos_futuros()
+    assert (uno["registrados"], uno["aniosEstacion"]) == (3, 15)
+    assert uno["formas"]["parte 0.9"] == {"hallados": 0, "avisos": 12, "conRegistro": 0}
+    assert uno["formas"]["parte 0.8"] == {"hallados": 3, "avisos": 15, "conRegistro": 3}
+    assert uno["formas"]["propios 0"] == uno["formas"]["parte 0.9"]          # el menor de los suyos fue 0,93; después habría sido 0,83
+
+
+def test_con_poco_pasado_no_se_aprende_de_dos_desbordes():
+    assert ur.propios(0)(_crecidas()) == ur.retorno(2)(_crecidas()) == ur.SIN_PASADO
+
+
+def test_ningun_umbral_se_cuenta_por_encima_del_rojo():
+    assert ur.cuenta([_crecidas()], [5.0]) == ur.cuenta([_crecidas()], [1.0]) == {"hallados": 1, "avisos": 1, "conRegistro": 1}
+    assert ur.cuenta([_crecidas()], [0.9]) == {"hallados": 2, "avisos": 2, "conRegistro": 2}
+    assert ur.paga([_crecidas()], 0.9) == 1.0 and math.isnan(ur.paga([_crecidas()], 0.95))
+
+
+def test_un_desborde_sin_crecida_al_lado_cuenta_y_no_se_halla():
+    """El del día 700 llega con el río bajo. Callarlo hacía parecer que el rojo halla más."""
+    q = np.full(800, 5.0)
+    q[[100, 400]] = 95, 130
+    c = ur.lee(_rio(q, [101, 403, 700]))
+    assert c.desborde.tolist() == [0.95, 1.3, 0.0]
+    assert ur.cuenta([c], [1]) == {"hallados": 1, "avisos": 1, "conRegistro": 1} and ur.cuenta([c], [0.9])["hallados"] == 2
+
+
+def test_el_desborde_va_con_la_crecida_de_cinco_dias_antes_a_tres_despues():
+    q = np.full(800, 5.0)
+    q[400] = 130
+    assert ur.lee(_rio(q, [396, 397, 405, 406])).desborde.tolist() == [0.0, 1.3, 1.3, 0.0]
+
+
+def test_el_costo_de_cada_estacion_se_cuenta_con_su_propuesta():
+    q = np.full(800, 5.0)
+    q[[100, 200, 400]] = 60, 80, 130
+    r = _rio(q, [201])
+    fila, = ur.por_estacion([r], {r.codigo: 70})
+    assert fila["conElRojo"] == {"hallados": 0, "avisos": 1, "conRegistro": 0}
+    assert fila["conLaPropuesta"] == {"hallados": 1, "avisos": 2, "conRegistro": 1} and ur.por_estacion([r], {}) == []
+
+
+def test_la_diferencia_con_el_rojo_y_su_intervalo():
+    """Diez estaciones iguales: sin azar entre ellas, el intervalo es el número exacto, 1 de 4 menos 1 de 2."""
+    una = _crecidas(x=[0.91, 0.92, 0.93, 0.94, 1.1, 1.2], y=[True, False, False, False, True, False], anio=range(1990, 1996))
+    f = ur.frente_al_rojo([una] * 10, 0.9)
+    assert f["paganLosDeMas"] == 0.25 and f["menosLoDelRojo"] == [-0.25, -0.25] and f["avisos"] == 60
+
+
+def _estudio():
+    return json.loads(ur.SALIDA.read_text(encoding="utf-8")), json.loads(bt.SALIDA.read_text(encoding="utf-8"))["estaciones"]
+
+
+def _de(estudios, campo):
+    return {k: sum(e[campo][j] for e in estudios) for k, j in (("conRegistro", "conRegistro"), ("avisos", "crecidas"))}
+
+
+def test_el_estudio_de_umbrales_y_el_de_tramos_cuentan_lo_mismo():
+    umbrales, historial = _estudio()
+    buenas = [e for e in historial if e["explica"]]
+    p90 = next(p for p in umbrales["partes"] if p["parte"] == rios.PARTE_DEL_ROJO)
+    assert [e["nombre"] for e in buenas] == umbrales["estaciones"]
+    assert _de(buenas, "alRojo").items() <= umbrales["rojo"].items() and _de(buenas, "al90").items() <= p90.items()
+
+
+def _pagina() -> str:
+    return (ESQUEMA.parents[1] / "estaciones-y-rios.md").read_text(encoding="utf-8").replace("**", "")
+
+
+def test_las_cifras_publicadas_salen_del_estudio():
+    u, texto = _estudio()[0], _pagina()
+    filas = [f"| {p['parte'] * 100:.0f} % del rojo | {p['hallados']} | {p['avisos']} | {p['paganLosDeMas'] * 100:.0f} % |" for p in u["partes"]]
+    filas.append(f"| Rojo | {u['rojo']['hallados']} | {u['rojo']['avisos']} | {u['rojo']['pagan'] * 100:.0f} % |")
+    a, b = next(p["menosLoDelRojo"] for p in u["partes"] if p["parte"] == u["elegida"])
+    dichos = [f"halla, de {u['registrados']} |", f"halla {u['sinCrecida']} de los {u['registrados']}:", f"va de {-a * 100:.0f} puntos menos a {b * 100:.0f} más"]
+    assert [f for f in filas + dichos if f not in texto] == []
+    assert {c["elegida"]["parte"] for c in u["adelante"]} == {0.9} and "sale 90 % en los cuatro" in texto
+
+
+def test_la_tabla_de_desbordes_vistos_es_la_del_documento():
+    texto = _pagina()
+    for n, e in _vistas().items():
+        fila = next(x for x in texto.splitlines() if x.startswith(f"| {n} |") and x.endswith((" media |", " baja |")))
+        numeros = [float(c.replace(".", "").replace(",", ".")) for c in fila.split("|")[2:5]]
+        assert numeros == [e["rojo"]["valor"], VISTOS[n], e["propuesta"]["valor"]] and e["propuesta"]["confianza"] in fila
+
+
+def test_el_costo_de_cada_propuesta_es_el_del_documento_de_hoy():
+    propuestas = {e["nombre"]: e["propuesta"]["valor"] for e in rios.documento()["estaciones"] if e["propuesta"]}
+    por = {e["nombre"]: e for e in _estudio()[0]["porEstacion"]}
+    assert len(por) == 24 and all(e["propuesta"] == propuestas[n] for n, e in por.items())
+    for n in ("El Tigre", "La Capilla", "Ocoña"):
+        anios = f"{por[n]['aniosConDato']}".replace(".", ",")
+        assert f"| {n} | {anios} | {por[n]['conElRojo']['avisos']} | {por[n]['conLaPropuesta']['avisos']} |" in _pagina()
+
+
+def test_sin_ninguna_estacion_por_si_sola_se_pierde_lo_que_gana_el_90():
+    buenas = [e for e in _estudio()[1] if e["explica"]]
+    for fuera in buenas:
+        quedan = [e for e in buenas if e is not fuera]
+        mas = {k: sum(e["al90"][k] - e["alRojo"][k] for e in quedan) for k in ("conRegistro", "crecidas")}
+        assert mas["conRegistro"] >= 10 and mas["conRegistro"] / mas["crecidas"] >= 0.12, fuera["nombre"]
+
+
+def _ventaja(corte, nombre):
+    """Lo hallado por esa forma menos lo que hallaría la parte fija con los mismos avisos."""
+    fijas = sorted((c["avisos"], c["hallados"]) for n, c in corte["formas"].items() if n.startswith("parte"))
+    c = corte["formas"][nombre]
+    return c["hallados"] - np.interp(c["avisos"], *zip(*fijas))
+
+
+def test_a_igual_numero_de_avisos_ninguna_forma_le_gana_a_la_parte_fija():
+    """Ganar es hallar un desborde más en algún corte. El caudal de cada año y medio empata: queda a 0,2 o menos."""
+    cortes = _estudio()[0]["adelante"]
+    otras = [n for n in cortes[0]["formas"] if not n.startswith("parte")]
+    assert len(cortes) == 4 and len(otras) == 10
+    assert [n for n in otras if max(_ventaja(c, n) for c in cortes) >= 1] == []

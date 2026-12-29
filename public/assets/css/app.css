@@ -1268,7 +1268,13 @@ table.grd .chip { white-space: normal; }
 .bol-tile.soon { background-image: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.22) 0 4px, transparent 4px 8px); }
 /* En amarillo y gris el rayado blanco no se veía: rayas oscuras. */
 .bol-tile.soon.d-r1, .bol-tile.soon.d-un, .bol-tile.soon.d-r2 { background-image: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.22) 0 3px, transparent 3px 8px); }
-.bol-tile.gone, .bol-dep.gone, .bol-row.gone, .fc-card.gone { opacity: 0.55; }
+/* Lo vencido se aclara en el color del nivel, no en el texto: con la opacidad en todo el cuadro, sus letras no se leían (2,98 a 1). */
+.bol-dep.gone { opacity: 0.55; }
+.bol-tile.gone { color: var(--fg); }
+.bol-tile.gone.d-r3 { background: color-mix(in srgb, var(--amap-r3) 40%, var(--bg-elev)); }
+.bol-tile.gone.d-r2 { background: color-mix(in srgb, var(--amap-r2) 40%, var(--bg-elev)); }
+.bol-tile.gone.d-r1 { background: color-mix(in srgb, var(--amap-r1) 40%, var(--bg-elev)); }
+.bol-tile.gone.d-un { background: color-mix(in srgb, var(--amap-un) 40%, var(--bg-elev)); }
 .bol-tile.sel, .bol-tile:focus-visible { outline: 3px solid var(--fg); outline-offset: 1px; }
 .bol-legend { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; font-size: 0.78rem; color: var(--fg-2); }
 .bol-legend li { display: flex; gap: 7px; align-items: flex-start; }
