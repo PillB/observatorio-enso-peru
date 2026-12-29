@@ -565,6 +565,15 @@ OYENTES = """window.oyentes = []; const poner = EventTarget.prototype.addEventLi
     return poner.call(this, t, f, o); };"""
 
 
+def _hasta(p, condicion):
+    """Mira hasta que se cumpla. ``wait_for_function`` usa eval, que la política del sitio prohíbe."""
+    for _ in range(100):
+        if p.evaluate(condicion):
+            return
+        p.wait_for_timeout(100)
+    raise AssertionError(f"no se cumplió en 10 s: {condicion}")
+
+
 def test_una_vista_que_se_deja_antes_de_cargar_no_se_queda_escuchando(abre):  # noqa: F811
     p = abre(COMPUTADORA)
     p.add_init_script(OYENTES)
@@ -573,9 +582,9 @@ def test_una_vista_que_se_deja_antes_de_cargar_no_se_queda_escuchando(abre):  # 
     esperando = []
     p.route("**/sources.json*", lambda r: esperando.append(r))
     p.reload()  # al recargar se sostiene la altura mientras la vista pide sus datos
-    p.wait_for_function("() => window.oyentes.length > 0")
+    _hasta(p, "() => window.oyentes.length > 0")
     p.evaluate("location.hash = '#/memoria'")
     expect(p.locator("#nav a[aria-current=page][data-route=memoria]")).to_have_count(1)
     assert esperando, "la vista no llegó a esperar sus datos"
     p.unroute("**/sources.json*")  # suelta lo que estaba retenido
-    p.wait_for_function("() => window.oyentes.every((s) => s.aborted)", timeout=10000)
+    _hasta(p, "() => window.oyentes.every((s) => s.aborted)")
