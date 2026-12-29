@@ -70,6 +70,18 @@ function fiabilidad(filas) {
       <tbody>${hay.map(([dicho, ocurrio, casos]) => html`<tr><th scope="row">${Math.round(dicho)} %</th><td>${Math.round(ocurrio)} %</td><td>${veces(casos)}</td></tr>`)}</tbody></table></div></details>`;
 }
 
+/** Lo mismo, medido con pluviómetros y no con el satélite. Sale de ``docs/tablero/prueba-tormentas.json`` («senamhi»): una prueba lo compara. */
+export const PLUVIOMETROS = { estaciones: 546, desde: '2026-12-13', hasta: '2026-12-26', fuertes: 284, vioElSatelite: 79,
+  marcadas: { 10: [98, 50], 20: [93, 24], 30: [84, 11] } };
+
+function conPluviometros(umbral) {
+  const p = PLUVIOMETROS, [vistas, secos] = p.marcadas[umbral] ?? [];
+  if (vistas === undefined) return '';
+  return html`<h3>¿Y si lo mide un pluviómetro?</h3>
+    <p>Del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}, ${p.estaciones} pluviómetros del SENAMHI midieron 20 mm o más en ${p.fuertes} casos (un pluviómetro en un día). Marcando desde ${umbral} %, en ${de10(vistas)} hubo una marca ahí 3 horas antes en algún momento del día. También la hubo en ${de10(secos)} casos sin lluvia. El satélite vio lluvia fuerte cerca en ${de10(p.vioElSatelite)}.</p>
+    <p class="tb-nota">Son dos semanas de una sola temporada, con el modelo ajustado solo hasta octubre. El pluviómetro da la lluvia de todo el día: no dice si la hora de la marca fue la correcta.</p>`;
+}
+
 /** Un número negativo es peor, y se dice con esa palabra. */
 const contra = (pct) => (pct === 0 ? 'igual que' : `${Math.abs(pct)} % ${pct > 0 ? 'mejor' : 'peor'} que`);
 
@@ -98,6 +110,7 @@ export function aciertos(doc, umbral) {
     <p>Probado en ${m.dias} días pasados, cada uno sin que el modelo lo hubiera visto. «Anunciada» quiere decir que alguno de los cálculos de 3 a 5 horas antes llegó al porcentaje. Entre paréntesis, el rango en que puede estar el valor (90 %).</p>
     ${ZONAS.map(([z, nombre]) => tabla(z, nombre, m.conTiempo[z], umbral))}${peores(m, umbral)}
     ${fiabilidad(m.fiabilidad)}
+    ${conPluviometros(umbral)}
     ${enVivo(doc.comprobacion, doc.ventanas[3])}
     <p class="tb-nota">«Lluvia fuerte» es ${doc.evento.mmH} mm por hora o más a menos de ${doc.evento.radioKm} km según el satélite: una definición de este observatorio, no del SENAMHI. El satélite no ve toda la lluvia fuerte, así que puede llover fuerte sin que aparezca aquí.</p>`;
 }

@@ -621,7 +621,7 @@ def senamhi(cache: Path, s: Senamhi, predice: Callable[[np.ndarray], np.ndarray]
     ks = [k for k, m in enumerate(maximas) if m is not None and np.isfinite(p[:, k]).any()]
     dias, mm, p, vio = [s.dias[k] for k in ks], s.mm[:, ks], p[:, ks], np.stack([maximas[k][s.fila, s.columna] for k in ks], 1)
     return {"estaciones": len(mm), "desde": str(dias[0]), "hasta": str(dias[-1]), "dias": len(dias), "vioElSatelite": contra_senamhi(mm, vio, s.region, dias),
-            "anunciado": {str(round(100 * u)): contra_senamhi(mm, p >= u, s.region, dias) for u in (0.1, 0.2, 0.3)}}
+            "anunciado": {str(round(100 * u)): contra_senamhi(mm, p >= u, s.region, dias) for u in ajuste.UMBRALES}}
 
 
 def arboles_de_antes(c: ajuste.Casos, antes: np.ndarray) -> Callable[[np.ndarray], np.ndarray]:

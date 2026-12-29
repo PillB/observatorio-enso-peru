@@ -651,7 +651,7 @@ def _lectura(ficha: dict) -> list[str]:
         f"- **A 3 horas o más pesan sobre todo los modelos del tiempo.** Solos, hacia adelante, mejoran {_pct(solo_modelos['peru']['mejoraPct'])} sobre lo "
         f"habitual en todo el Perú y {_pct(solo_modelos['costa']['mejoraPct'])} en la costa; con el satélite, {_pct(todo['peru']['mejoraPct'])} y "
         f"{_pct(todo['costa']['mejoraPct'])}. En la primera hora manda el satélite.",
-        "- **Lo que «ocurrió» también lo dijo el satélite.** Contra pluviómetros los números pueden salir distintos, y no se midió.", ""]
+        "- **Lo que «ocurrió» también lo dijo el satélite.** Lo que miden los pluviómetros está en [Contra los rivales y contra pluviómetros](#contra-los-rivales-y-contra-pluviómetros-la-regla-antes-de-mirar).", ""]
 
 
 def informe(ficha: dict) -> str:

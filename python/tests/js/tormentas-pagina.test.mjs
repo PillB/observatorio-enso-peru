@@ -1,12 +1,13 @@
 // Tormentas en el navegador: la malla, qué se dice a cada hora, los lugares propios y la línea de «Lo que viene».
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { contorno, descomprime, FUERA, paleta, BANDAS, SIN_DATO, valorEn } from '../../../public/assets/js/tablero/tormentas/malla.js';
 import { capitales, decide, dice, dura, enPunto, espera, falta, faltantes, lluviaEn, titulares, tramo, ventanas, vigencia } from '../../../public/assets/js/tablero/tormentas/lectura.js';
 import * as L from '../../../public/assets/js/tablero/tormentas/lugares.js';
 import { acerca, describe as cuenta, deshace, leyenda, mueve, proyecta, recuadro } from '../../../public/assets/js/tablero/tormentas/mapa.js';
-import { aciertos, costo, de10 } from '../../../public/assets/js/tablero/tormentas/aciertos.js';
+import { aciertos, costo, de10, PLUVIOMETROS } from '../../../public/assets/js/tablero/tormentas/aciertos.js';
 import { tarjeta } from '../../../public/assets/js/tablero/publico/tormentas-tarjeta.js';
 import { TARJETAS } from '../../../public/assets/js/tablero/tarjetas.js';
 
@@ -235,6 +236,19 @@ describe('resumen y tarjeta', () => {
     assert.match(t, /<th scope="row">40 %<\/th><td>25 %<\/td>/);
     assert.doesNotMatch(t, /83 %|87 %/);
     assert.doesNotMatch(con([[10, 11, 5000]]), /to-fiable/, 'un punto solo no es un dibujo');
+  });
+
+  it('lo que midieron los pluviómetros es lo del informe, y cada porcentaje que se ofrece dice lo suyo', () => {
+    const { senamhi: s } = JSON.parse(readFileSync(new URL('../../../docs/tablero/prueba-tormentas.json', import.meta.url), 'utf8'));
+    const { fuertes, vistasPct } = s.vioElSatelite.peru;
+    assert.deepEqual(PLUVIOMETROS, { estaciones: s.estaciones, desde: s.desde, hasta: s.hasta, fuertes, vioElSatelite: vistasPct,
+      marcadas: Object.fromEntries(L.UMBRALES.map((u) => [u, [s.anunciado[u].peru.vistasPct, s.anunciado[u].peru.vioEnSecoPct]])) });
+    const filas = L.UMBRALES.map((desdePct) => ({ desdePct, empiezan: 8, diasConLluvia: 4, vistasPct: 50, vistasRango: [0, 60], falsasPct: 77, tiempoAvisadoPct: 1 })), zonas = { costa: filas, peru: filas };
+    for (const u of L.UMBRALES) {
+      const t = String(aciertos({ evento: { mmH: 5, radioKm: 10 }, ventanas: doc().ventanas, comprobacion: null, modelo: { dias: 1, diasExamen: 1, fiabilidad: [], conTiempo: zonas, validacion: zonas } }, u));
+      const [vistas, secos] = PLUVIOMETROS.marcadas[u].map(de10);
+      assert.ok(t.includes(`Marcando desde ${u} %, en ${vistas} hubo una marca`) && t.includes(`en ${secos} casos sin lluvia`), t);
+    }
   });
 
   it('si en vivo aciertan menos que lo habitual, dice «peor»', () => {
