@@ -314,7 +314,7 @@ def test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene(abre, request, dia,
         for plegadas in ([], ["mapa-viene", "medidas"]):  # el aviso «Vista personal» y la etiqueta de ejemplo más larga empujaban el titular
             _pon(page, _vista(plegadas=plegadas, orden={"viene": ["medidas", "mapa-viene", "previstos"]}))
             assert page.evaluate("document.documentElement.scrollHeight - innerHeight") == 0, plegadas
-            assert page.locator(".tb-cab h1").evaluate(RENGLONES) == 1, plegadas
+            _titular(page)
 
 
 @pytest.mark.browser
@@ -990,6 +990,20 @@ TEXTOS_CABECERA = """() => [...document.querySelectorAll('.tb-cab-1 > h1, .tb-se
   const r = document.createRange(); r.selectNodeContents(e); const { left, right, top, bottom } = r.getBoundingClientRect(); return { que: e.textContent.slice(0, 30), left, right, top, bottom, cortado: e.scrollWidth > e.clientWidth }; })"""
 
 
+def _comparten(a: dict, b: dict, desde: str, hasta: str) -> float:
+    return min(a[hasta], b[hasta]) - max(a[desde], b[desde])
+
+
+def _se_pisan(a: dict, b: dict) -> bool:
+    """Más de 4 px de alto: dos renglones seguidos de la misma letra comparten uno o dos sin tocarse."""
+    return _comparten(a, b, "left", "right") > 0.5 and _comparten(a, b, "top", "bottom") > 4
+
+
+def _titular(page) -> None:
+    alto = page.locator(".tb-cab h1").evaluate("e => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)")
+    assert alto < 1.5, "el titular sigue en un renglón"
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize("ancho", [1100, 1280, 1366, 1440, 1920])
@@ -1004,7 +1018,7 @@ def test_con_vista_personal_y_titular_largo_nada_de_la_cabecera_se_encima(abre, 
     expect(page.locator(".tb-personal")).to_have_text("Vista personal: 1 plegada")
     son = page.evaluate(TEXTOS_CABECERA)
     assert len(son) == 5, son
-    pisan = [(a["que"], b["que"]) for i, a in enumerate(son) for b in son[i + 1:] if min(a["right"], b["right"]) - max(a["left"], b["left"]) > 0.5 and min(a["bottom"], b["bottom"]) - max(a["top"], b["top"]) > 4]
+    pisan = [(a["que"], b["que"]) for a, b in itertools.combinations(son, 2) if _se_pisan(a, b)]
     assert not pisan and not [x for x in son if x["cortado"]], (pisan, son)
     if ancho >= 1366 and letra == "browser":
         assert page.locator(".tb-cab h1").evaluate("e => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)") < 1.5, "el titular sigue en un renglón"

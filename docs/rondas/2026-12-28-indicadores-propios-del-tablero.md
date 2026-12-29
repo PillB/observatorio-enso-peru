@@ -142,3 +142,16 @@ Al ver la segunda parte en una vista previa salió otra, que también estaba en 
 | Qué pasaba | Qué hace ahora | Prueba |
 |---|---|---|
 | Con el titular más largo y una vista personal, el aviso «Vista personal» tapaba la hora de quien informa | Quien informa ocupa lo que mide su texto, y cede el aviso, en dos renglones | `test_con_vista_personal_y_titular_largo_nada_de_la_cabecera_se_encima` |
+
+La segunda ronda externa, sobre las cuentas, halló ocho; seis eran de esta parte y se reprodujeron:
+
+| Qué pasaba | Qué hace ahora | Prueba |
+|---|---|---|
+| Sin la historia del país, un departamento con el dato vencido hacía pasar por completa una semana de más, y otro salía en rojo | Solo cuentan los que tienen dato de hoy | `sin la historia del país, una semana de más…` |
+| Al elegir las respiratorias de la semana, el mismo dato contaba dos veces: «1 de 2» pasaba a «2 de 3» | Se compara por la medida, no por el nombre del número | `elegir números no quita del tema…` |
+| Más camas libres que camas no daba un porcentaje, pero sí «112 camas libres de 98» | Se descarta al leer el documento, para todas las cuentas. El recolector ya lo rechazaba | `más camas libres que camas…` |
+| De seis precios en rojo que nadie eligió, tres quedaban en «y 3 más» | «precios de papa, cebolla, limón, tomate, zanahoria y pollo» | `los precios en rojo que nadie eligió…` |
+| Si el país tenía menos de 5 en la última semana, no se comparaban las completas | Se comparan, igual que en un departamento | `que la última semana tenga menos de 5…` |
+| Una baja de 19,6 % se escribía «20 %», que es el corte de mejora, sin decir que mejora | «bajó 19,6 %» | `un cambio que se redondea…` |
+
+También señaló tres pruebas que pasaban sin su arreglo. Dos se completaron. La tercera pedía distinguir 24,96 % sin redondear, pero en los dos casos se escribe «25 %»: no hay nada que ver.

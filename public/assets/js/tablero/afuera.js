@@ -58,13 +58,18 @@ export const soloInternoDeEjemplo = ({ externo, interno }) => Boolean(interno?.d
 /** Lo interno que puede entrar, ordenar o contar entre lo de afuera: lo inventado, no. */
 export const internoQueCuenta = (docs) => (soloInternoDeEjemplo(docs) ? null : docs.interno);
 
+/** Más camas libres que camas, o una cantidad negativa, es un dato mal escrito. Se descarta aquí, al entrar: así ninguna cifra, suma, mapa ni color lo usa. */
+const DE_CAMAS_LIBRES = ['camas-disponibles', 'camas-uci-disponibles', 'camas-uviclin-libres'];
+const imposible = (i) => DE_CAMAS_LIBRES.includes(i.familia) && i.valor !== null && (i.valor < 0 || (Number.isFinite(i.denominador) && i.valor > i.denominador));
+const sinImposibles = (i) => (imposible(i) ? { ...i, valor: null, estado: 'sin_dato', motivo: 'Llegaron más camas libres que camas: está mal escrito y no se usa' } : i);
+
 /** Todos los indicadores, del robot y a mano, con su vigencia a la hora ``ahora``. Lo que dijo una autoridad no es un indicador: sale por
  * ``declaracionesDe`` y, si es una nota del MTC sobre un tramo cerrado, por ``notasMtcDe``. */
 export function indicadores(docs, ahora) {
   const { externo } = docs;
   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
   const manuales = (internoQueCuenta(docs)?.registros || []).filter((r) => r.tipo === 'registro_externo');
-  return [...(externo?.indicadores || []).filter((i) => !esDeclaracion(i) && !esNotaMtc(i)).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...manuales.map((r) => aMano(r, ahora))];
+  return [...(externo?.indicadores || []).filter((i) => !esDeclaracion(i) && !esNotaMtc(i)).map((i) => sinImposibles(delRobot(i, fuentes, ahora, externo.generadoEn))), ...manuales.map((r) => aMano(r, ahora))];
 }
 
 // --- Qué toca a una sede ------------------------------------------------------------------------------------------

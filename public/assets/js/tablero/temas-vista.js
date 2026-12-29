@@ -115,8 +115,15 @@ const NOMBRADOS = 3; // los demás, al abrir el tema
 /** Un rojo del equipo en un número que no se ve se nombra igual: el que la persona quitó y el que solo sale al abrir el tema. Si el país no está en rojo y algún departamento sí, se dice cuántos. */
 const BREVES = [[/ en una semana$/, ''], [/^camas de hospital/, 'camas'], [/^camas de cuidados intensivos ocupadas/, 'UCI ocupada'], [/^camas solo para dengue/, 'camas para dengue']];
 const enBreve = (que) => BREVES.reduce((x, [largo, corto]) => x.replace(largo, corto), que);
-const enRojo = (l) => l.filter((x) => x.semaforo).map((x) => [x.que, x.semaforo.color === 'rojo', peorAdentro(x.semaforo)]).filter(([, todo, k]) => todo || k)
-  .map(([que, todo, k]) => (todo ? enBreve(que) : `${enBreve(que)}, ${k} dep.`));
+/** Los precios en rojo, en un solo nombre: «precios de papa, cebolla y pollo». Uno por uno pasaban de tres y los demás quedaban en «y 3 más». */
+const DE_PRECIO = /^(?:el kilo|precio) (?:de la|del|de) (\S+)(?: vivo)? al por mayor en Lima.*$/;
+const enLista = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l.at(-1)}` : l[0]);
+function juntaPrecios(l) {
+  const precios = l.filter((x) => DE_PRECIO.test(x)), otros = l.filter((x) => !DE_PRECIO.test(x));
+  return precios.length ? [...otros, `${precios.length > 1 ? 'precios' : 'precio'} de ${enLista(precios.map((x) => DE_PRECIO.exec(x)[1]))}`] : l;
+}
+const enRojo = (l) => juntaPrecios(l.filter((x) => x.semaforo).map((x) => [x.que, x.semaforo.color === 'rojo', peorAdentro(x.semaforo)]).filter(([, todo, k]) => todo || k)
+  .map(([que, todo, k]) => (todo ? enBreve(que) : `${enBreve(que)}, ${k} dep.`)));
 /** En la sala, los rojos que no se ven: los de un número a la vista que solo va en rojo en algunos departamentos, y cuántos hay sin número. */
 function rojosDeSala({ numeros, despues }) {
   const son = numeros.map((x) => [deLejos(x), x.semaforo ? peorAdentro(x.semaforo) : 0]).filter(([, k]) => k), nombrados = son.slice(0, NOMBRADOS - 1);

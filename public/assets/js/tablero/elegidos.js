@@ -2,7 +2,7 @@
 // en su tema: uno guardado en otro se salta. Funciones puras, sin HTML.
 import { calcula, listo } from './formulas.js';
 import { medidaDe, medidasDe } from './medidas.js';
-import { conSemaforo } from './semaforo.js';
+import { conSemaforo, medidaDelNumero } from './semaforo.js';
 import { cincoTemas, NUMEROS } from './temas.js';
 
 /** Cuántos números caben en un tema sin que la pantalla pase de alto. */
@@ -41,6 +41,8 @@ export function enSuLugar(ids, era, nuevo) {
   return [...ids.slice(0, k), ...(nuevo ? [nuevo] : []), ...ids.slice(k + 1)];
 }
 
+/** Por la medida y no por el id: «respiratorias» y «respiratorias-se» son el mismo dato, y contado dos veces cambiaba «1 de 2» por «2 de 3». */
+const cualEs = (x) => medidaDelNumero(x) ?? x.id;
 /** Los temas con los números de la persona. Los de siempre que quitó pasan a ``despues``: se ven al abrir el tema. Su nivel, su lista y sus reglas siguen saliendo de la vista entera: elegir un número no
  * baja una alerta, y lo rojo que ningún número explica se nombra debajo (``mas``, en temas.js). */
 export function conNumeros(temas, filas, { numeros, formulas }) {
@@ -50,6 +52,6 @@ export function conNumeros(temas, filas, { numeros, formulas }) {
     return [t.id, idsDe(t, son, numeros[t.id]).ids.map((id) => son.find((x) => x.id === id).entrada)];
   }));
   const suyos = new Map(cincoTemas(filas, { ...NUMEROS, ...elegidos }).map((t) => [t.id, t]));
-  const quitados = (t, van) => [...t.numeros, ...t.despues].filter((x) => !van.some((y) => y.id === x.id));
+  const quitados = (t, van) => [...t.numeros, ...t.despues].filter((x) => !van.some((y) => cualEs(y) === cualEs(x)));
   return conSemaforo(temas.map((t) => { const van = suyos.get(t.id); return numeros[t.id] ? { ...t, numeros: van.numeros, mas: van.mas, despues: quitados(t, van.numeros) } : t; }), filas);
 }

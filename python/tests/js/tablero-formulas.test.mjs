@@ -15,6 +15,7 @@ const { conCampo, deBorrador, explicaElegido, grupoNumeros, nuevoBorrador } = aw
 const { conDiseno, conFormula, conNumerosDe, DE_SIEMPRE, esDeSiempre, lee, original, revisa, seVeDeSiempre, sinFormula } = await trae('preferencias.js');
 const { DISENOS, disenoDe, renglonesDe, vecino } = await trae('disenos.js');
 const { claveSemaforo, detalleSemaforo, explicaTema, tarjeta } = await trae('temas-vista.js');
+const { nivelTema } = await trae('nivel-tema.js');
 const { desglosa, dondeDe, loDelMapa, noSuma } = await trae('donde.js');
 const { esCorte, gravedadDe } = await trae('gravedad.js');
 const { CORTES } = await trae('cortes-gravedad.js');
@@ -521,13 +522,14 @@ test('con pocos casos antes, crecer pinta solo si pasa el corte contado desde el
 });
 
 test('sin la historia del país, una semana de más de un departamento no cuenta como completa', () => {
-  const corte = { ...CORTE, rojo: [[{ mira: 'crece-1', desde: 100 }]], ambar: [] }, van = (valores, incompletos = 1) => ({ serie: { desde: '2026-10-11', dias: 7, valores, incompletos } });
+  const corte = { ...CORTE, rojo: [[{ mira: 'crece-1', desde: 100 }]], ambar: [] }, van = (valores, incompletos = 1, mas = {}) => ({ serie: { desde: '2026-10-11', dias: 7, valores, incompletos }, datosHasta: alCierre({ desde: '2026-10-11', dias: 7, valores: [1, 1, 1, 1] }), ...mas }); // el mismo boletín, aunque a unos les traiga una semana menos
   const demas = (n, s) => Array.from({ length: n }, (_, k) => SEMANAL(String(k + 1).padStart(2, '0'), [500, 500, 500], s ? van([500, 500, 500, 90]) : van([500, 500, 500])));
   const piura = SEMANAL('20', [100, 300, 200, 10], van([100, 300, 200, 10])), de = (...l) => { const x = gravedadDe('dengue-se', '20', filas(piura, ...l), [corte]); return x && [x.color, x.dice.match(/hasta el .*/)[0]]; };
   assert.deepEqual(de(PAISES([500, 500, 500])), ['rojo', 'hasta el 24 oct']);
   assert.deepEqual(de(...demas(12)), ['rojo', 'hasta el 24 oct'], 'como cierran los demás');
   assert.deepEqual(de(...demas(8), ...demas(16, true).slice(8)), ['rojo', 'hasta el 24 oct'], 'aunque la mayoría traiga la semana de más');
   assert.equal(de(), null, 'con uno solo no se sabe');
+  assert.equal(de(SEMANAL('13', [500, 500, 500, 90], van([500, 500, 500, 90], 1, { estado: 'atrasado' }))), null, 'uno vencido no cierra ninguna semana: Piura sigue sola');
 });
 
 test('de una cifra que todavía puede subir se sabe que ya pasó el corte, y no que no llegará', () => {
@@ -794,12 +796,17 @@ test('elegir números no quita del tema lo que ya se veía al abrirlo', () => {
   const con = filas(SEMANAL('PE', ONCE)), ids = (t) => [...t.numeros, ...t.despues].map((x) => x.id), antes = ids(temaCon(con, 'enfermedades')), ahora = ids(temaCon(con, 'enfermedades', ['dengue-casos']));
   assert.ok(antes.includes('respiratorias'));
   assert.deepEqual(antes.filter((id) => !ahora.includes(id)), []);
+  const RESP = { serie: { desde: '2026-11-01', dias: 7, valores: [140, 170, 260, 260], incompletos: 0 }, valor: 260 }, dos = filas(PE('respiratorias-se', 'enfermedades', RESP)), mandan = (n) => { const { color } = temaCon(dos, 'enfermedades', n); return [color.mandan.length, color.cuentan.length]; };
+  assert.deepEqual(mandan(), [1, 1]);
+  assert.deepEqual(mandan(['respiratorias-se']), mandan(), 'elegir el mismo dato con otro nombre no lo cuenta dos veces');
 });
 
 test('más camas libres que camas es un dato mal escrito: no da un porcentaje ni un verde', () => {
   const x = (valor, denominador) => { const con = filas(camasDe('camas-disponibles', 'PE', valor, denominador)), y = listo(medidaDe('camas-ocupacion'), con); return [y.grande, semaforoDe(y, con)?.color ?? null]; };
   assert.deepEqual([x(2, 1), x(5, 0), x(-1, 10)], [['s/d', null], ['s/d', null], ['s/d', null]]);
   assert.deepEqual([x(0, 10)[0], x(10, 10)[0]], ['100 %', '0 %']);
+  const libres = (valor, denominador) => { const con = filas(camasDe('camas-disponibles', 'PE', valor, denominador), camasDe('camas-disponibles', '13', valor, denominador)); return [cincoTemas(con).find((t) => t.id === 'sanitario').numeros.find((n) => n.id === 'camas').grande, calcula(F('total', 'camas-disponibles', { donde: ['13'] }), con).grande]; };
+  assert.deepEqual([libres(112, 98), libres(-2, 98), libres(90, 98), libres(90, null)], [['s/d', 's/d'], ['s/d', 's/d'], ['90', '90'], ['90', '90']], 'tampoco se ve como camas libres ni se suma');
 });
 
 test('una fórmula cuenta con la misma cifra que se ve y que mira el semáforo', () => {
@@ -821,6 +828,8 @@ test('que la última semana tenga menos de 5 no impide comparar las semanas comp
   const con = [SEMANAL('PE', v.map((x) => x ?? 1), {}, 2), SEMANAL('20', v, POCOS, 2)];
   assert.equal(dice(F('crece', 'dengue-se', { donde: ['20'] }), ...con)[0], '+50 %');
   assert.equal(dice(F('total', 'dengue-se', { donde: ['20'] }), ...con)[0], 's/d', 'lo de esta semana sigue sin saberse');
+  const pais = SEMANAL('PE', [87, 91, 108, 109, null], POCOS, 1);
+  assert.deepEqual([dice(F('crece', 'dengue-se', {}), pais)[0], dice(F('tasa', 'dengue-se', {}), pais)[0]], ['+21,9 %', 's/d'], 'en el país vale lo mismo');
 });
 
 test('cuánto creció dice hasta qué día, que no es el de la semana del renglón, y no se afirma un cambio con pocos casos', () => {
@@ -834,6 +843,10 @@ test('un cambio que se redondea no parece cruzar un corte que no cruza', () => {
   const corte = [{ medida: 'dengue-se', estado: 'propuesta', porque: 'x', minimo: 100, rojo: [[{ mira: 'crece-2', desde: 25 }]], ambar: [[{ mira: 'crece-2', desde: 10 }]] }];
   const de = (ahora) => { const t = conSemaforo(cincoTemas(filas(SEMANAL('PE', [500, 500, ahora, ahora]))), filas(SEMANAL('PE', [500, 500, ahora, ahora])), corte).find((x) => x.id === 'enfermedades').numeros.find((x) => x.id === 'dengue'); return [t.semaforo.color, t.velocidad]; };
   assert.deepEqual([623, 625, 650].map(de), [['ambar', 'subió 24,6 % en 2 sem al 7 nov'], ['rojo', 'subió 25 % en 2 sem al 7 nov'], ['rojo', 'subió 30 % en 2 sem al 7 nov']]);
+  const con = (v, mas) => { const f = filas(SEMANAL('PE', v)), c = [{ ...corte[0], ...mas }], x = conSemaforo(cincoTemas(f), f, c)[0].numeros.find((y) => y.id === 'dengue'); return [x.semaforo.color, Boolean(x.semaforo.mejora), x.velocidad.split(' en ')[0]]; };
+  assert.deepEqual(con([5000, 5000, 6248, 6248], {}), ['rojo', false, 'subió 25 %'], '24,96 se lee 25,0: es rojo, y así se escribe');
+  const baja = { mejora: [[{ mira: 'crece-2', hasta: -20 }]] };
+  assert.deepEqual([con([220, 280, 198, 204], baja), con([250, 250, 200, 200], baja)], [['verde', false, 'bajó 19,6 %'], ['verde', true, 'bajó 20 %']], 'una baja tampoco parece llegar a un corte que no llegó');
 });
 
 test('un ámbar que ya se cumple se dice aunque falte saber si es rojo, y su tema también lo dice', () => {
@@ -841,6 +854,7 @@ test('un ámbar que ya se cumple se dice aunque falte saber si es rojo, y su tem
   assert.deepEqual([agua.color, agua.parcial], ['ambar', true]);
   assert.match(lineasDe(agua)[0][1], /podría ser rojo$/);
   assert.deepEqual([t.color.parcial, t.color.cuentan.find((x) => x.id === 'agua').parcial], [true, true]);
+  assert.equal(nivelTema([{ id: 'a', titulo: 'a', corto: 'a', rango: 2, oficial: false, motivo: '', dice: '', corte: '', hora: null, quien: '', parcial: true }], { rango: null, chip: 'conteo', palabra: 'Conteo' }).parcial, true, 'por sí solo, sin que falte ningún otro');
 });
 
 test('pasado un año, lo que suma la temporada se calla en vez de juntar dos', async () => {
@@ -874,6 +888,13 @@ test('con departamentos: lo que ya los cuenta no se reparte, y lo que no se publ
   const lepto = cincoTemas(con).find((t) => t.id === 'enfermedades'), ve = String(tarjeta(lepto, AHORA, { filas: con }));
   assert.match(ve, /No se publica por departamento/);
   assert.doesNotMatch(ve, /Ningún departamento/);
+});
+
+test('los precios en rojo que nadie eligió se nombran todos, en un solo renglón', () => {
+  const serie = (n) => ({ desde: '2026-11-09', dias: 1, valores: [...Array(28).fill(1), ...Array(28).fill(n)], incompletos: 0, haceUnAno: Array(56).fill(1) });
+  const con = filas(...['papa', 'cebolla', 'limon', 'tomate', 'zanahoria', 'pollo'].map((id) => ind(`precio-${id}`, '15', 'alimentos', { valor: 2, serie: serie(2) }))), t = temaCon(con, 'servicios', ['transporte']);
+  assert.equal(t.color.mandan.length, 6);
+  assert.match(String(tarjeta(t, AHORA)).replace(/<[^>]+>/g, ' '), /En rojo:\s+precios de papa, cebolla, limón, tomate, zanahoria y pollo\s/);
 });
 
 test('sin dato no se responde si ya pasa', () => {

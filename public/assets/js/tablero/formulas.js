@@ -156,14 +156,19 @@ export const indicadorDe = (m, codigo, filas) => delPais(deFila(m.fila, filas), 
 export function serieEn(m, i, filas) {
   const pais = indicadorDe(m, m.sitio || 'PE', filas), suya = serieDe(m, i), del = serieDe(m, pais);
   if (i === pais) return suya;
-  return alPais(suya, del.falta ? sinElPais(deFila(m.fila, filas).filter((x) => x.familia === m.familia && x.ambito.nivel === 'departamento').map((x) => serieDe(m, x))) : del);
+  return alPais(suya, del.falta ? sinElPais(deFila(m.fila, filas).filter((x) => x.familia === m.familia && x.ambito.nivel === 'departamento' && (x.estado === 'vigente' || sonPocos(x))).map((x) => serieDe(m, x))) : del);
 }
 /** Con historia, también entra el que esta semana tiene menos de 5: las semanas que se comparan son otras. */
 const conHistoria = (con) => (con.falta === undefined ? { ...con, son: [...con.son, ...con.pocos], pocos: [] } : con);
 /** ¿Esta fórmula sale del total que publica la fuente y no de una lista de lugares? */
 const usaPais = (f) => f.formula === 'cambio' || (!f.donde.length && ['proporcion', 'tasa', 'crece', 'anual', 'temporada'].includes(f.formula));
+/** Entre semanas completas no hace falta la última: si el país tuvo en ella menos de 5, se compara igual que un departamento. */
+function conSuHistoria(m, f, filas) {
+  const pais = ['crece', 'anual'].includes(f.formula) && indicadorDe(m, m.sitio || 'PE', filas);
+  return pais && sonPocos(pais) ? { son: [pais], pocos: [], viejo: false, esperan: 1 } : null;
+}
 function base(m, f, filas) {
-  if (usaPais(f)) return conPais(m, filas);
+  if (usaPais(f)) return conSuHistoria(m, f, filas) || conPais(m, filas);
   if (FORMULAS[f.formula].serie) return conHistoria(conLugares(m, f.donde, filas, true));
   return m.total ? deLista(m, f.donde, filas) : conLugares(m, f.donde, filas);
 }

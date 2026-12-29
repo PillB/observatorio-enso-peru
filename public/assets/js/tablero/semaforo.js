@@ -14,7 +14,7 @@ import { diaLima, fechaCorta } from './tiempo.js';
 /** Los números de siempre que son una medida. Se arma con ``ya``, y así no puede decir otra cosa que el selector. */
 const DE_SIEMPRE = new Map([...MEDIDAS.filter((m) => m.ya).map((m) => [m.ya, m.id]), ['respiratorias', 'respiratorias-se']]);
 /** Una fórmula propia no lleva color: los cortes son de cada medida, y no de lo que alguien calculó con ella. Su id («f1») no es de ninguna. */
-const medidaDelNumero = (x) => DE_SIEMPRE.get(x.id) || medidaDe(x.id)?.id || null;
+export const medidaDelNumero = (x) => DE_SIEMPRE.get(x.id) || medidaDe(x.id)?.id || null;
 
 const POR_NOMBRE = Object.entries(DEP_NAMES).sort(([, a], [, b]) => a.localeCompare(b, 'es'));
 /** Con pocas camas, un porcentaje asusta más de lo que hay: se dice de cuántas sale. */
@@ -50,8 +50,9 @@ const CORRE = ['dengue', 'leptospirosis', 'neumonias', 'diarreas', 'respiratoria
 const medidaQueCorre = (x) => (x.hay && !x.viejo && CORRE.includes(x.id) ? medidaDe(medidaDelNumero(x)) : null);
 /** Sin decimales, salvo que al redondear parezca que cruza un corte que no cruza: 24,6 % en ámbar no se escribe «25 %» si el rojo empieza en 25. */
 function cifraDeCambio(v, id, cortes) {
-  const suyos = cortes.filter((c) => c.medida === id).flatMap((c) => [...c.rojo, ...c.ambar].flat()).filter((c) => c.mira.startsWith('crece-')).map((c) => c.desde ?? c.hasta);
-  return fmtNumber(Math.abs(v), suyos.some((c) => Math.round(v) >= c !== comoSeVe(v) >= c) ? 1 : 0);
+  const suyos = cortes.filter((c) => c.medida === id).flatMap((c) => [...c.rojo, ...c.ambar, ...(c.mejora || [])].flat()).filter((c) => c.mira.startsWith('crece-'));
+  const pasa = (c, n) => (c.desde === undefined ? n <= c.hasta : n >= c.desde), entero = Math.sign(v) * Math.round(Math.abs(v));
+  return fmtNumber(Math.abs(v), suyos.some((c) => pasa(c, entero) !== pasa(c, comoSeVe(v))) ? 1 : 0);
 }
 const enDosSemanas = (v, serie, id, cortes) => `${Math.round(Math.abs(v)) ? `${v < 0 ? 'bajó' : 'subió'} ${cifraDeCambio(v, id, cortes)} %` : 'sin cambio'} en 2 sem al ${fechaCorta(hastaDe(cerrada(serie)))}`;
 export function ritmoDe(x, filas, cortes = CORTES) {
