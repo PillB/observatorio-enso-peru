@@ -140,6 +140,7 @@ jobs:
         env:
           TORMENTAS: ${{ vars.TORMENTAS }}
           BASE_MB: ${{ steps.envio.outputs.base_mb }}
+          RADAR: ${{ vars.RADAR }}
         with:
           script: |
             const { run } = require('./.github/scripts/tablero-vigila.cjs');

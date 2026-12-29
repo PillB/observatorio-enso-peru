@@ -29,10 +29,20 @@ export const SENTIDO = {
     pasa: 'No se sabe. Ningún nivel, ni el rojo, confirma que ya haya un huaico.', probable: 'El SENAMHI dice «probable», sin un porcentaje.',
   },
   victimas: { titulo: 'Fallecidos', quien: 'COEN, INDECI', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: están en los reportes de emergencia del COEN. Es un mínimo: puede haber más sin reportar todavía.', probable: MEDIDO },
+  lagunas: {
+    titulo: 'Lagunas glaciares', quien: 'INAIGEM', certeza: 'ocurre',
+    que: ['El INAIGEM la tiene en verde. Si la laguna no publica su nivel, ese verde no tiene una medición a la vista; la fila dice cuántas son.', 'El nivel del agua subió más de lo normal. No es un desborde.', 'El nivel del agua es crítico: podría desbordarse.', 'El desborde es inminente y podría causar un aluvión.'],
+    pasa: 'El nivel del agua, sí: lo mide una estación. No confirma un desborde.', probable: 'No se publica. Rige la alerta oficial del INAIGEM y del INDECI: el Tablero se actualiza cada hora y no sirve de alerta temprana.',
+  },
   agua: {
     titulo: 'Cortes de agua', quien: 'SUNASS', certeza: 'ocurre',
     que: ['', 'Hay un corte de 4 a 8 horas, según cuánta gente viva ahí.', 'Hay un corte de 6 a 8 horas en un distrito muy poblado.', 'Hay un corte de más de 8 horas seguidas, o uno imprevisto sin hora de retorno conocida.'],
     pasa: 'Sí: la empresa de agua lo registró. La hora de retorno es la que ella anuncia.', probable: `${MEDIDO} ${ACUERDO}`,
+  },
+  luz: {
+    titulo: 'Cortes de luz', quien: 'OSINERGMIN', certeza: 'ocurre',
+    que: ['No hay registrado un corte imprevisto de las últimas 24 horas, ni uno con el retorno anunciado y pendiente, que siga sin luz. Puede haber cortes programados, con el retorno ya anotado, o más antiguos y sin hora de retorno.', '', 'Hay un corte imprevisto aún sin retorno.', 'Hay un corte imprevisto aún sin retorno que afecta a 50 000 usuarios o más, o que pasa de 8 horas y cuyo retorno anunciado no llega.'],
+    pasa: 'Sí: lo registró la empresa eléctrica. Pudo volver la luz sin que lo anotara, y los cortes de las últimas horas pueden faltar.', probable: `${MEDIDO} ${ACUERDO}`,
   },
   transporte: {
     titulo: 'Vías nacionales', quien: 'MTC', certeza: 'ocurre',
@@ -65,9 +75,9 @@ export const SENTIDO = {
 const JUNTAS = {
   coinciden: { titulo: 'Dónde coinciden más temas', lineas: [
     ['Qué dice', 'Cuánto pesan juntos los cinco temas en cada lugar. Cada tema suma de 0 a 3 según su intensidad, y el máximo es 15. Al lado va cuántos están en alerta.'],
-    ['Cuánto suma un tema', '1 en amarillo, 2 en naranja y 3 en rojo, con su peor nivel en el lugar. Dengue: 1 desde 10 casos por 100 000 habitantes en la semana, 2 desde 50 y 3 desde 100. Leptospirosis: 1 desde 5 y 2 desde 10. Camas: 1 desde 70 % ocupadas, 2 desde 85 % y 3 desde 95 %. Una vía con paso restringido hace más de una semana suma 1.'],
-    ['Cuándo cuenta un tema', 'Cuando suma 2 o 3. Las diarreas no cuentan: hay todo el año y nadie fija desde cuántas es una alerta. Tampoco cuidados intensivos ni las notas de medicinas: se ven en su capa.'],
-    ['Por provincia', 'Se cuentan lluvia, huaico, agua y vías. Dengue, ríos, combustible y camas solo se saben por departamento.'],
+    ['Cuánto suma un tema', '1 en amarillo, 2 en naranja y 3 en rojo, con su peor nivel en el lugar. Es la misma regla del color de cada tema. Enfermedades y camas no tienen nivel oficial: dengue, leptospirosis, diarreas y ocupación de camas usan las banderas ⚑, que son una propuesta del equipo, con 2 en ámbar y 3 en rojo. Sin bandera por falta de un dato, no suman y se dice «sin dato». Una vía con paso restringido hace más de una semana suma 1.'],
+    ['Cuándo cuenta un tema', 'Cuando suma 2 o 3. Cuidados intensivos y las notas de medicinas no cuentan: se ven en su capa. La neumonía tampoco: su color solo se sabe del país.'],
+    ['Por provincia', 'Se cuentan lluvia, huaico, agua y vías. Enfermedades, ríos, combustible y camas solo se saben por departamento.'],
     ['En qué orden', 'Primero, la intensidad más alta; si empatan, donde hay más temas en alerta y más en rojo; luego, donde más provincias tienen alguno; y al final, donde vive más gente.'],
     ['Qué no dice', 'No mide el daño. Sumar temas distintos es una simplificación para ordenar lugares: 12 no es el doble de grave que 6. Los datos son de fechas distintas: el dengue es de la última semana que terminó y los avisos, de hoy. En un departamento, los temas pueden estar en provincias distintas: acérquese para ver cuáles coinciden.'],
     ['De quién es', `${ACUERDO} Junta avisos, que pueden pasar, con hechos, que ya pasan.`]] },
@@ -84,7 +94,7 @@ export function explica(capa, rango) {
   const s = SENTIDO[capa];
   if (!s) return { titulo: 'Sin explicación', lineas: [['Qué dice', `Esta página todavía no conoce «${capa}».`]] };
   if (rango === null) return { titulo: `${s.titulo}: sin dato`, lineas: [['Qué dice', SIN_DATO], ['Quién lo dice', s.quien]] };
-  if (rango === 0) return { titulo: `${s.titulo}: sin aviso`, lineas: [['Qué dice', SIN_AVISO], ['Quién lo dice', s.quien]] };
+  if (rango === 0) return { titulo: `${s.titulo}: sin aviso`, lineas: [['Qué dice', s.que[0] || SIN_AVISO], ['Quién lo dice', s.quien]] };
   return { titulo: `${s.titulo}: ${PALABRA[rango].toLowerCase()}`, lineas: [['Qué dice', s.que[rango]], ['¿Ya pasa?', s.pasa], ['¿Qué tan probable?', s.probable], ['Quién lo dice', s.quien]] };
 }
 

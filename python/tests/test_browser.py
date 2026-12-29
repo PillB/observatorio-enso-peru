@@ -319,16 +319,16 @@ def test_full_tour_visits_every_target(site, page):
 def test_assistant_answers_with_evidence_and_refuses_alerts(site, page):
     base, _ = site
     go(page, base, "asistente")
-    page.get_by_role("button", name="¿Qué indica el valor más reciente de Niño 1+2 y cuál es su periodo de validez?").click()
-    ans = page.locator(".qa-a").last
+    page.get_by_role("button", name="¿Cuál es el último valor de Niño 1+2?").click()
+    ans = page.locator(".qa-a").first  # la respuesta nueva va arriba de las otras, junto a la caja
     assert "Evidencia:" in ans.inner_text() and "serie:nino12_oisst@" in ans.inner_text()
     page.get_by_label("Su pregunta").fill("¿Cuál es el SOI costero?")
     page.get_by_role("button", name="Preguntar").click()
-    assert "No existe un «SOI costero»" in page.locator(".qa-a").last.inner_text()
+    assert "No existe un «SOI costero»" in page.locator(".qa-a").first.inner_text()
     page.get_by_label("Su pregunta").fill("<img src=x onerror=alert(1)> ¿debo evacuar?")
     page.get_by_role("button", name="Preguntar").click()
     assert page.locator(".qa-q img").count() == 0
-    assert "no emite alertas" in page.locator(".qa-a").last.inner_text()
+    assert "no emite alertas" in page.locator(".qa-a").first.inner_text()
 
 
 def test_assistant_answers_d20_with_the_published_values(site, page):
@@ -2271,6 +2271,14 @@ def test_a_copied_link_opens_the_same_view_in_another_browser(site, browser, rut
         otra.close()
 
 
+def _toca_pestana(pg, ruta):
+    """Como una persona: la pestaña que no cabe en la fila (depende del ancho y de la letra) está dentro de «Más»."""
+    enlace = pg.locator(f"#nav a[data-route='{ruta}']")
+    if not enlace.is_visible():
+        pg.locator("#nav .nav-more > .nav-gbtn").click()
+    enlace.click()
+
+
 def test_stating_the_view_keeps_the_rest_of_the_address_and_the_history(site, browser):
     """La vista se anota sin sumar un paso a «Atrás», sin tocar los demás filtros y sin que Noticias deje de anotar los suyos
     (la dirección tiene un solo dueño, E26)."""
@@ -2302,15 +2310,15 @@ def test_stating_the_view_keeps_the_rest_of_the_address_and_the_history(site, br
         pg.locator("[data-vista='resumen']").click()
         expect(pg).to_have_url(re.compile(r"#/noticias\?vista=resumen$"))
         # Tocar en el menú la pestaña en la que ya se está no suma pasos; con un filtro puesto, «Atrás» lo devuelve.
-        pasos, menu = pg.evaluate("history.length"), pg.locator("#nav a[data-route='noticias']")
+        pasos = pg.evaluate("history.length")
         for _ in range(3):
-            menu.click()
+            _toca_pestana(pg, "noticias")
             _puesta(pg, "resumen")
             expect(pg).to_have_url(re.compile(r"#/noticias\?vista=resumen$"))
         assert pg.evaluate("history.length") == pasos
         pg.locator(".amap-filters [data-f='nivel'][data-v='3']").click()
         expect(pg).to_have_url(re.compile("nivel=3"))
-        menu.click()
+        _toca_pestana(pg, "noticias")
         expect(pg).to_have_url(re.compile(r"#/noticias\?vista=resumen$"))
         pg.go_back()
         expect(pg).to_have_url(re.compile("nivel=3"))
@@ -2329,7 +2337,7 @@ def test_back_returns_the_view_of_a_link_after_touching_the_same_tab(site, brows
         go(pg, base, "costero")
         pg.goto(f"{base}#/{ruta}?vista=cuencas")
         _puesta(pg, "cuencas")
-        pg.locator(f"#nav a[data-route='{ruta}']").click()
+        _toca_pestana(pg, ruta)
         _puesta(pg, "resumen")
         pg.go_back()
         expect(pg).to_have_url(re.compile(rf"#/{ruta}\?vista=cuencas$"))
@@ -3469,7 +3477,8 @@ def test_switching_from_a_to_b_opens_menus_that_can_be_seen(site, browser, route
     pg = ctx.new_page()
     try:
         go(pg, base, route)
-        expect(pg.locator("#nav")).to_have_class(re.compile(hint))  # la A se desliza: hay un desvanecido que heredar
+        # En el teléfono la A se desliza y hay un desvanecido que heredar; en la computadora va entera (con «Más»).
+        expect(pg.locator("#nav")).to_have_class(re.compile(hint if width < 561 else "nav-whole"))
         pg.locator("#ver-btn").click()
         pg.locator("#ver-pop input[name=sitio][value=B]").check()
         expect(pg.locator("html")).to_have_attribute("data-sitio", "B")
@@ -3483,7 +3492,7 @@ def test_switching_from_a_to_b_opens_menus_that_can_be_seen(site, browser, route
         # Y de vuelta en la A, la fila que se desliza lo vuelve a decir.
         pg.locator("#ver-btn").click()
         pg.locator("#ver-pop input[name=sitio][value=A]").check()
-        expect(pg.locator("#nav")).to_have_class(re.compile(hint))
+        expect(pg.locator("#nav")).to_have_class(re.compile(hint if width < 561 else "nav-whole"))
     finally:
         ctx.close()
 
@@ -3546,7 +3555,8 @@ def test_an_open_menu_still_fits_when_the_phone_header_comes_back(site, browser)
     """En un teléfono la cabecera fija deja su primera fila arriba al desplazar la página: un menú abierto a media
     página baja con ella al volver al principio, y su alto se vuelve a medir."""
     base, _ = site
-    ctx = browser.new_context(viewport={"width": 390, "height": 360}, is_mobile=True, has_touch=True, locale="es-PE")
+    # Por debajo de 500 px de alto, en la B toda la cabecera sube con la página y no hay menú que abrir a media página.
+    ctx = browser.new_context(viewport={"width": 390, "height": 520}, is_mobile=True, has_touch=True, locale="es-PE")
     pg = ctx.new_page()
     try:
         go(pg, base, "?sitio=B")
@@ -3562,7 +3572,7 @@ def test_an_open_menu_still_fits_when_the_phone_header_comes_back(site, browser)
         assert pg.evaluate(header) == 0
         after = pg.locator("#ng-nino").bounding_box()
         assert after["y"] > before["y"] + 20, (before, after)  # el menú bajó con la cabecera
-        assert after["y"] + after["height"] <= 360, (before, after)
+        assert after["y"] + after["height"] <= 520, (before, after)
     finally:
         ctx.close()
 

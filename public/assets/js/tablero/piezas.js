@@ -3,7 +3,19 @@ import { html, safeUrl } from '../lib/dom.js';
 import { cuando, cuandoFue } from './tiempo.js';
 
 /** La etiqueta de estado: color o trama, y siempre su palabra. ``tipo``: r0 a r3, conteo, atrasado, sin_dato o vencido. */
+/** El «%» no se queda solo al empezar un renglón. */
+export const sinPartir = (t) => String(t).replace(/ %/g, '\u00a0%');
 export const chip = (tipo, palabra) => html`<span class="tb-chip tb-${tipo}">${palabra}</span>`;
+
+/** El color de un semáforo, sin su palabra a la vista. Cada nivel tiene además su forma, para quien no distingue los colores y para lo impreso: cuadrado
+ * rojo, rombo naranja o ámbar, barra amarilla, círculo verde. Relleno, lo pone una institución; en contorno, el equipo. ``rango`` null: sin color. */
+const FORMA = { 3: 'M2 2h12v12H2z', 2: 'M8 .8 15.2 8 8 15.2.8 8z', 1: 'M1.2 5h13.6v6H1.2z', 0: 'M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z' };
+export const luz = (rango, palabra, equipo = false) => html`<span class="tb-luz tb-luz-${rango ?? 'nada'}${equipo ? ' tb-luz-equipo' : ''}"><svg viewBox="-1 -1 18 18" aria-hidden="true" focusable="false"><path d="${FORMA[rango] || 'M2 8h12'}"/></svg><span class="visually-hidden">${palabra}</span></span>`;
+
+/** Cuánto mide una cifra, en medias cifras: un punto o una coma ocupan un tercio. La más larga de un tema da el ancho de todas, y así sus textos
+ * empiezan en la misma línea. Una clase y no un estilo: la página no admite estilos en el HTML. */
+const mide = (grande) => [...String(grande)].reduce((n, c) => n + (/[.,\s]/.test(c) ? 0.35 : 1), 0);
+export const anchoDe = (numeros) => `tb-w-${Math.min(14, Math.max(2, ...numeros.map((x) => Math.round(mide(x.grande) * 2))))}`;
 
 /** El color solo dice el nivel de una institución. «No cuadra» no es un nivel: va en tinta, no en naranja. */
 export const chipResultado = (r) => (r === 'no_cuadra' ? chip('nocuadra', 'No cuadra') : chip('sin_dato', 'Falta dato'));

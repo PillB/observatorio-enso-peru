@@ -162,12 +162,14 @@ function aviso([codigo, nombre, nivel, rango, estado = 'vigente']) {
 const conAvisos = (...lista) => { const d = copia(); d.externo.indicadores = lista.map(aviso); return d; };
 
 const TALARA = ['2007', 'Talara', 'provincia', 3], PIURA = ['20', 'Piura', 'departamento', 1], TUMBES = ['24', 'Tumbes', 'departamento', 1];
+const EN_CALMA = Array.from({ length: 25 }, (_, k) => [String(k + 1).padStart(2, '0'), `D${k + 1}`, 'departamento', 0]);
 const LUGARES = [
   ['solo una provincia', [PIURA, TALARA], 'Rojo', 'Talara (Piura)'],
   ['el departamento sale rojo por una provincia', [['20', 'Piura', 'departamento', 3], TALARA, ['2001', 'Piura', 'provincia', 1]], 'Rojo', 'Talara (Piura)'],
   ['dos de tres provincias', [['20', 'Piura', 'departamento', 3], TALARA, ['2001', 'Piura', 'provincia', 3], ['2002', 'Ayabaca', 'provincia', 1]], 'Rojo', 'Piura (2 de 3 provincias)'],
   ['todas', [['20', 'Piura', 'departamento', 3], TALARA, ['2001', 'Piura', 'provincia', 3]], 'Rojo', 'Piura'],
-  ['nadie en aviso', [['20', 'Piura', 'departamento', 0]], 'Sin aviso', 'Ninguna zona con aviso'],
+  ['nadie en aviso', EN_CALMA, 'Sin aviso', 'Ninguna zona con aviso'],
+  ['nadie en aviso, y no vino Piura', EN_CALMA.filter(([codigo]) => codigo !== '20'), 'Incompleto', 'Falta: el aviso de lluvia en 1 departamento (SENAMHI)'],
 ];
 for (const [caso, lista, palabra, texto] of LUGARES) {
   test(`dónde: ${caso}`, () => {

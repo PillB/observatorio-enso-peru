@@ -37,8 +37,8 @@ AHORA = datetime(2027, 1, 4, 12, 10, tzinfo=timezone.utc)
 CABECERAS = {"Date": "Mon, 04 Jan 2027 12:10:00 GMT", "ETag": '"a"'}
 
 
-@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-reciente.test.mjs", "tablero-temas.test.mjs", "tablero-cinco-temas.test.mjs", "tablero-vivo.test.mjs", "tablero-cifras.test.mjs", "tablero-listas.test.mjs", "tablero-indicadores.test.mjs",
-                                     "tablero-cortes.test.mjs", "tablero-vias.test.mjs"])
+@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-reciente.test.mjs", "tablero-entrada.test.mjs", "tablero-temas.test.mjs", "tablero-cinco-temas.test.mjs", "tablero-vivo.test.mjs", "tablero-cifras.test.mjs", "tablero-listas.test.mjs", "tablero-indicadores.test.mjs",
+                                     "tablero-cortes.test.mjs", "tablero-vias.test.mjs", "tablero-no-se-pierde.test.mjs", "tablero-fuentes-raras.test.mjs"])
 def test_la_logica_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
@@ -73,6 +73,7 @@ class Api:
         self.docs, self.sesion, self.pedidos = docs, sesion, []
         self.ayer = None  # sin otro documento, ayer fue igual que hoy
         self.falla = None  # «red» corta la conexión; «cuelga» no contesta nunca; un número es el código de error
+        self.falla_en: dict[str, int] = {}  # una sola ruta que falla, con su código
 
     def atiende(self, route):
         ruta = route.request.url.split("/api/tablero/")[1]
@@ -81,20 +82,23 @@ class Api:
             route.abort("internetdisconnected")
         elif self.falla == "cuelga":
             return
-        elif self.falla:
-            route.fulfill(status=self.falla, headers=CABECERAS, body="<h1>Error interno</h1>")
-        elif ruta == "tormentas":
-            route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("tormentas"))
+        elif self.falla or ruta in self.falla_en:
+            route.fulfill(status=self.falla or self.falla_en[ruta], headers=CABECERAS, body="<h1>Error interno</h1>")
+        elif ruta in ("tormentas", "radar"):  # las que se leen sin cuenta
+            route.fulfill(status=200, headers=CABECERAS, body=json.dumps(self.docs.get(ruta)))
         elif ruta == "publico":
             route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("externo"))
         elif not self.sesion:
             route.fulfill(status=401, headers=CABECERAS, json={"error": "Inicie sesión."})
-        elif ruta == "estado":
-            route.fulfill(status=200, headers=CABECERAS, json=self.docs)
-        elif ruta == "ayer":
-            route.fulfill(status=200, headers=CABECERAS, json=self.ayer or self.docs["interno"])
         else:
-            route.fulfill(status=200, headers=CABECERAS, json={"usuario": "jefatura", "veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"})
+            route.fulfill(status=200, headers=CABECERAS, json=self.con_cuenta(ruta))
+
+    def con_cuenta(self, ruta: str) -> dict:
+        if ruta == "estado":
+            return self.docs
+        if ruta == "ayer":
+            return self.ayer or self.docs["interno"]
+        return {"usuario": "jefatura", "veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"}
 
 
 def documentos_publicos(route):
@@ -206,22 +210,24 @@ def test_si_todo_es_de_ejemplo_se_dice_sin_nombrar_partes(abre):
     page, _ = abre()
     assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ["Datos de ejemplo"]
     page.evaluate("() => { location.hash = '#/viene'; }")
-    assert "donde falta más capacidad" in page.locator("header:has(> #t-zonas) .tb-nota").inner_text()
+    page.locator("#t-medidas").wait_for()
+    assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ["Datos de ejemplo"]
 
 
 ROTULO = "Frente interno: datos de ejemplo"
 PANELES = {  # con solo lo interno inventado, qué rótulo lleva cada panel que se ve
     "": {"t-afuera": [], "t-mapa": [], "t-adentro": ["Datos de ejemplo"]},
-    "#/viene": {"t-lluvia": [], "t-zonas": [ROTULO], "t-medidas": [ROTULO]},
+    "#/viene": {"t-previstos": [], "t-mapa-viene": [], "t-medidas": [ROTULO]},
     **{f"#/detalle/{x}": {"t-detalle": []} for x in ("lluvia", "agua", "transporte", "combustible", "medicinas")},
     **{f"#/detalle/{x}": {"t-detalle": [ROTULO]} for x in ("continuidad", "infraestructura", "salud_personal", "equipo_seguridad", "entorno", "inspeccion", "peligros", "medida")},
 }
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize(("ancho", "alto", "sala"), [(1366, 768, False), (390, 844, False), (1920, 1080, True)])
-def test_lo_interno_lleva_su_rotulo_en_cada_pantalla_y_lo_de_afuera_no(abre, sitio, ancho, alto, sala):
-    page, _ = abre(_solo_demo("interno"), ancho=ancho, alto=alto)
+def test_lo_interno_lleva_su_rotulo_en_cada_pantalla_y_lo_de_afuera_no(abre, sitio, request, letra, ancho, alto, sala):
+    page, _ = abre(_solo_demo("interno"), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     if sala:
         page.evaluate("() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('sin permiso')); }")
         page.get_by_role("button", name="Modo sala").click()
@@ -243,9 +249,11 @@ def test_la_ventana_de_detalle_y_el_papel_dicen_que_parte_es_de_ejemplo(abre):
         assert page.locator("#detalle .tb-ejemplo").all_inner_texts() == dice, boton
         page.locator("#detalle [data-cerrar]").click()
     page.evaluate("() => { location.hash = '#/viene'; }")
-    nota = page.locator("header:has(> #t-zonas) .tb-nota").inner_text()
-    assert "Orden provisional" in nota and "capacidad" not in nota, "una capacidad inventada no ordena las zonas"
-    page.locator("[data-zona]").first.click()
+    page.locator("[data-zonas]").click()
+    assert page.locator("#detalle .tb-ejemplo").all_inner_texts() == [ROTULO], "la tabla de zonas lleva la capacidad inventada"
+    page.locator("#detalle [data-cerrar]").click()
+    page.locator("[data-tabla]").click()
+    page.locator("#detalle [data-zona]").first.click()
     assert page.locator("#detalle .tb-ejemplo").count() == 0, "la ventana de una zona solo muestra la lluvia prevista"
     page.locator("#detalle [data-cerrar]").click()
     page.emulate_media(media="print")
@@ -344,9 +352,10 @@ def test_una_proyeccion_de_hace_dos_dias_se_dice_y_no_muestra_dias_pasados(abre)
     page, _ = abre(docs, ruta="#/viene")
     assert "La proyección es de hace 2 días: los días que ya pasaron no se muestran." in page.locator(".tb-avisos").inner_text()
     # El ejemplo pronostica los días 1, 2, 5 y 10; dos días después quedan hoy, el 3 y la semana.
+    assert "modelo atrasado" in page.locator("[data-pantalla='2'] .tb-mapa-pie").inner_text() or "modelo del" in page.locator("[data-pantalla='2'] .tb-mapa-pie").inner_text()
+    page.locator("[data-tabla]").click()
     celdas = page.locator(".tb-lluvia tbody tr").first.locator("td.tb-prob b").all_inner_texts()
     assert celdas == ["74 %", "30 %"]
-    assert "hay una más nueva que no llegó" in page.locator("[data-pantalla='2'] .tb-pie").first.inner_text()
 
 
 @pytest.mark.browser
@@ -366,22 +375,36 @@ def test_con_teclado_se_abre_el_detalle_se_lee_la_fuente_y_se_vuelve(abre):
     assert page.evaluate("document.activeElement.dataset.tema") == "inundacion"
 
 
+def _lluvia_en_calma(docs: dict) -> list[dict]:
+    """El aviso de los departamentos que el día de ejemplo no trae: sin los 25 no se puede afirmar que no hay ninguno."""
+    una = next(i for i in docs["externo"]["indicadores"] if i["id"].startswith("aviso-lluvia:") and i["ambito"]["nivel"] == "departamento")
+    hay = {i["id"] for i in docs["externo"]["indicadores"]}
+    todos = (f"{k:02d}" for k in range(1, 26))
+    return [{**una, "id": f"aviso-lluvia:{k}", "ambito": {**una["ambito"], "codigo": k, "nombre": f"Departamento {k}"}} for k in todos if f"aviso-lluvia:{k}" not in hay]
+
+
 @pytest.mark.browser
 def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
     docs = copy.deepcopy(EJEMPLOS)
     for i in docs["externo"]["indicadores"]:
         if i["dimension"] in ("lluvia", "rios") and i["nivel"]:
             i["nivel"]["rango"] = 0
+    rio = next(i for i in docs["externo"]["indicadores"] if i["dimension"] == "rios" and i["nivel"])
+    docs["externo"]["indicadores"].append(rio | {"id": "rio-estacion:ejemplo"})  # sin estaciones su número diría «s/d», y el tema, «Incompleto»
+    pais = {"nivel": "pais", "codigo": "PE", "nombre": "Perú"}
+    umbral = rio | {"id": "rio-umbral:PE", "ambito": pais, "nivel": None, "valor": 0, "denominador": 126}  # tiene corte: si no llega, tampoco se sabe
+    docs["externo"]["indicadores"].append(umbral)
+    docs["externo"]["indicadores"] += _lluvia_en_calma(docs)
     page, _ = abre(docs)
     # El tablero reemplaza #pantallas al recibir las líneas propias. Leer los tres nodos en la misma
     # tarea JS evita medir el estilo de un elemento que se separó del DOM entre localizarlo y evaluarlo.
     vistos = page.evaluate("""() => Object.fromEntries(["inundacion", "huaicos", "sanitario"].map(d => {
-        const e = document.querySelector(`.tb-tema:has([data-tema="${d}"]) .tb-tema-cab .tb-chip`);
+        const e = document.querySelector(`.tb-tema:has([data-tema="${d}"]) .tb-tema-cab button[data-explica]`);
         if (!e || !e.isConnected) return [d, null];
-        const c = getComputedStyle(e);
-        return [d, [c.backgroundImage !== "none", c.borderTopStyle, e.textContent.split(":")[0]]];
+        const forma = e.querySelector(".tb-luz path");
+        return [d, [!!forma, (e.querySelector(".tb-luz .visually-hidden") ?? e).textContent.split(":")[0]]];
     }))""")
-    assert vistos == {"inundacion": [False, "solid", "Sin aviso"], "huaicos": [True, "dashed", "Sin dato"], "sanitario": [True, "dashed", "Sin dato"]}
+    assert vistos == {"inundacion": [True, "Verde"], "huaicos": [False, "Sin dato"], "sanitario": [False, "Sin dato"]}, "con nivel, una forma; sin dato, la palabra"
 
 
 @pytest.mark.browser
@@ -396,7 +419,7 @@ def test_cada_tema_tiene_su_subpestana_con_direccion_propia(abre):
         page.locator(".tb-sub a", has_text=re.compile(f"^{enlace}$")).click()
         expect(page.locator(".tb-sub [aria-current]").first).to_have_text(enlace)
         titulos[enlace] = page.locator("[data-pantalla='3'] h2").inner_text()
-    assert len(titulos) == 22 and len(set(titulos.values())) == 22
+    assert len(titulos) == 24 and len(set(titulos.values())) == 24
     assert titulos["Agencias"] == "Agencias que atienden"
 
 
@@ -577,6 +600,8 @@ def _lleno() -> dict:
     for dim in DIMENSIONES:
         docs["externo"]["indicadores"] += _en_cada_zona(rojo, id=f"x-{dim}:0", dimension=dim)
     docs["externo"]["indicadores"] += _hechos_y_antecedentes(rojo)
+    docs["externo"]["indicadores"].append({**rojo, "id": "luz-cortes:PE", "dimension": "transporte", "nombre": "Cortes de luz que empezaron en las últimas 24 horas", "unidad": "cortes",
+                                           "ambito": {"nivel": "nacional", "codigo": "PE", "nombre": "Perú"}, "valor": 13, "nivel": None, "anterior": None})
     for x in [x for x in docs["prospectiva"]["pronosticos"] if x["peligro"] == "lluvia"]:
         docs["prospectiva"]["pronosticos"] += _en_cada_zona(x)[1:]
     medida = next(r for r in docs["interno"]["registros"] if r["tipo"] == "medida")
@@ -585,6 +610,31 @@ def _lleno() -> dict:
     lenta = {**docs["externo"]["fuentes"][0], "id": "lenta", "clase": "reporte", "maxAtrasoHoras": 9600}
     docs["externo"]["fuentes"].append(lenta)
     return docs
+
+
+def _con_luz_y_rojos(*rojos: str) -> dict:
+    """Los cortes de luz con su renglón y, además de Agua, los temas de ``rojos`` en rojo sin un número que los explique: el 29 de diciembre de 2026
+    coincidieron la luz y la emergencia de Energía, y la pantalla pedía bajar."""
+    docs = _lleno()
+    ids = {"energia": "emergencia-suministro", "alimentos": "x-alimentos", "social": "x-social"}
+    fuera = {"x-transporte", "x-agua", *ids.values()} - {ids[r] for r in rojos}
+    externo = docs["externo"]["indicadores"] = [i for i in docs["externo"]["indicadores"] if i["id"].partition(":")[0] not in fuera]
+    base = {**next(i for i in externo if i["id"] == "luz-cortes:PE")}
+    externo += [{**base, "id": f"{familia}:PE", "dimension": dimension, "valor": valor, "denominador": total, "unidad": unidad, "nombre": nombre} for familia, dimension, valor, total, unidad, nombre in (
+        ("vias", "transporte", 15, 139, "tramos", "Vías nacionales interrumpidas"), ("luz-abiertos", "transporte", 2, None, "cortes", "Cortes de luz imprevistos aún sin retorno"),
+        ("fallecidos-huaicos", "quebradas", 64, None, "fallecidos", "Fallecidos por huaicos"), ("fallecidos-lluvias", "lluvia", 3, None, "fallecidos", "Fallecidos por lluvias"))]
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+@pytest.mark.parametrize("rojos", [("energia",), ("energia", "alimentos"), ("energia", "alimentos", "social")])
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_la_luz_y_los_rojos_que_ningun_numero_explica_caben_a_la_vez(abre, request, letra, rojos, ancho, alto):
+    page, _ = abre(_con_luz_y_rojos(*rojos), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
+    assert tarjeta.locator(".tb-en-linea [data-lista=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len(rojos) + 1
+    assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
 def _textos_reales() -> dict:
@@ -615,14 +665,17 @@ def _textos_reales() -> dict:
 DESBORDES = """() => {
   const malos = [], raiz = document.documentElement;
   if (raiz.scrollHeight > innerHeight || raiz.scrollWidth > innerWidth) malos.push(['ventana', raiz.scrollWidth, raiz.scrollHeight]);
+  // La zona del dedo es más grande que el botón y no se ve: cuenta para la ventana, y no como un texto que se sale.
+  const sinDedo = new CSSStyleSheet(); sinDedo.replaceSync(':is(.tb-i, .tb-tono)::after { content: none !important; }'); document.adoptedStyleSheets.push(sinDedo);
   for (const panel of document.querySelectorAll('.tb-hoja:not([hidden]) .tb-panel, .tb-cab')) {
     const p = panel.getBoundingClientRect();
     for (const e of panel.querySelectorAll('*:not(.visually-hidden)')) {
       const r = e.getBoundingClientRect();
-      if (r.width && (r.bottom > p.bottom + 1 || r.right > p.right + 1 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
+      if (r.width && (r.bottom > p.bottom + 1 || r.right > p.right + 1 || !(e instanceof SVGGraphicsElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
         malos.push([panel.className, e.className || e.tagName, e.textContent.slice(0, 40)]);
     }
   }
+  document.adoptedStyleSheets.pop();
   return malos.slice(0, 8);
 }"""
 
@@ -653,13 +706,13 @@ def test_un_dia_real_cabe_en_una_vista_sin_texto_cortado(abre, request, monkeypa
     docs, corte = _dia_real()
     monkeypatch.setitem(CABECERAS, "Date", format_datetime(corte, usegmt=True))
     page, _ = abre(docs, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), ahora=corte)
-    assert page.locator(".tb-tema").count() == 5
+    assert page.locator("[data-seccion='afuera'] .tb-tema").count() == 5
     assert page.evaluate(DESBORDES) == []
 
 
 @pytest.mark.browser
 def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle(abre):
-    """Las trece filas están una vez cada una: en el detalle de su tema o, si no es de ninguno de los cinco, al pie. Y la tarjeta nombra
+    """Las quince filas están una vez cada una: en el detalle de su tema o, si no es de ninguno de los cinco, al pie. Y la tarjeta nombra
     la fila que la pone en rojo, aunque ninguno de sus dos números la cuente o ese número hoy falte."""
     page, _ = abre(_lleno())
     vistas, sin_nombrar = page.locator("[data-seccion=afuera] [data-dimension]").evaluate_all("l => l.map(e => e.dataset.dimension)"), []
@@ -672,7 +725,7 @@ def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle
             if fila.locator(".tb-r3").count() and titulo not in tarjeta and not (titulo == "Lluvia" and "aviso de lluvia" in tarjeta):
                 sin_nombrar.append(titulo)
         page.locator("#detalle [data-cerrar]").click()
-    assert sorted(vistas) == sorted({*DIMENSIONES, "combustible", "medicinas", "enfermedades"})
+    assert sorted(vistas) == sorted({*DIMENSIONES, "combustible", "luz", "lagunas", "medicinas", "enfermedades"})
     assert sin_nombrar == []
 
 
@@ -861,7 +914,7 @@ def test_la_pantalla_principal_distingue_un_rojo_del_tablero_de_uno_oficial(abre
     page, _ = abre(docs, ahora=corte)
     dice = {}
     for tema, fila in (("inundacion", "lluvia"), ("servicios", "agua"), ("servicios", "transporte")):
-        assert ("criterio del tablero" in page.locator(".tb-tema", has=page.locator(f"[data-tema={tema}]")).inner_text()) == (tema == "servicios")
+        assert (page.locator(f"[data-seccion=afuera] [data-explica='tema:{tema}'] .tb-luz-equipo").count() == 1) == (tema == "servicios")
         page.click(f"[data-tema={tema}]")
         dice[fila] = page.locator(f"#detalle [data-dimension={fila}]").inner_text()
         page.locator("#detalle [data-cerrar]").click()
@@ -887,7 +940,7 @@ def test_sin_sesion_la_cinta_no_se_ve_ni_queda_en_la_pagina(abre):
 def test_lo_que_viene_cabe_con_los_textos_mas_largos(abre, request, letra):
     """Con la letra propia de cada máquina entraba aquí y no en CI: la prueba lleva las dos."""
     page, _ = abre(_textos_reales(), "#/viene", nav=request.getfixturevalue(letra))
-    assert "km de vía" in page.locator(".tb-zonas").inner_text()
+    assert "km de vía" in page.locator("[data-seccion='previstos']").inner_text()
     assert page.evaluate(DESBORDES) == []
 
 
@@ -1009,6 +1062,32 @@ def test_cada_indicador_abre_su_ventana_y_lleva_a_una_pagina_que_existe(abre):
             assert page.locator("text=No existe la subpestaña").count() == 0, e
 
 
+def _radar_de_hace(minutos: int) -> dict:
+    """El ejemplo del contrato con todas sus horas corridas: la imagen de Piura tiene esos minutos a la hora del servidor de mentira."""
+    texto = (CONTRATO / "ejemplos/radar.json").read_text(encoding="utf-8")
+    corre = AHORA - timedelta(minutes=minutos) - datetime.fromisoformat(json.loads(texto)["radares"][0]["imagen"])
+    return {**json.loads(re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", lambda m: f"{datetime.fromisoformat(m[0]) + corre:%Y-%m-%dT%H:%M:%SZ}", texto)), "demo": False}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_el_radar_de_piura_y_lima_sale_primero_en_indicadores_y_abre_su_ventana(abre, ancho, alto):
+    radar = _radar_de_hace(12)
+    page, _ = abre(ruta="#/indicadores", ancho=ancho, alto=alto)
+    ciudades = page.locator(".tb-clase-ciudad")
+    expect(ciudades.locator("strong")).to_have_text(["Satélite, próximas horas"] * 2)
+    page.route("**/api/tablero/radar", lambda r: r.fulfill(json=radar))
+    page.reload()
+    expect(ciudades.locator("strong")).to_have_text(["Radar, próximas 2 horas", "Satélite, próximas horas"] * 2)
+    assert page.evaluate("document.documentElement.scrollWidth") <= ancho
+    ciudades.locator(".tb-fila", has_text="Radar").last.click()
+    expect(page.locator("#detalle")).to_contain_text("ve tormentas, no garúa")
+    page.locator("#detalle [data-cerrar]").click()
+    page.route("**/api/tablero/radar", lambda r: r.fulfill(status=503, body=""))
+    page.reload()
+    expect(ciudades.locator(".tb-fila", has_text="No se pudo leer el pronóstico de radar")).to_have_count(2)
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("ruta", ["", "#/viene"])
 def test_una_alerta_de_tsunami_se_ve_en_las_dos_pantallas_y_en_la_sala_sin_desbordar(abre, ruta):
@@ -1072,7 +1151,7 @@ def test_un_mal_dia_se_imprime_en_dos_hojas_con_su_fecha_y_sin_botones(abre, rut
     papel = page.locator(".tb-papel:visible").all_inner_texts()
     assert [("Impreso el 4 ene de 2027 a las 07:10" in t, "DATOS DE EJEMPLO" in t) for t in papel] == [(True, True)] * 2
     assert page.locator("button[data-salir]:visible, nav:visible").count() == 0
-    assert page.locator(".tb-r3:visible").count() > 5
+    assert page.locator(".tb-r3:visible, .tb-luz-3 svg:visible").count() > 5  # el rojo también se imprime
     malos = page.evaluate("""() => [...document.querySelectorAll('.tb-hoja')].filter((h) => h.offsetHeight).flatMap((h) => {
       const fondo = h.getBoundingClientRect().bottom + 1, ancho = innerWidth + 1;
       return [...h.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.bottom > fondo || r.right > ancho); }).map((e) => e.className + ': ' + e.textContent.slice(0, 40));
@@ -1124,3 +1203,12 @@ def test_ninguna_pantalla_incumple_wcag_segun_axe(abre, tema, ancho, alto):
     page.locator("[data-tema]").first.click()
     malas["ventana de detalle"] = page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     assert {k: v for k, v in malas.items() if v} == {}
+
+
+@pytest.mark.browser
+def test_en_indicadores_desempeno_va_pegado_a_alertas(abre):
+    """«Riesgos» es más larga que «Alertas»: sin su propia columna, dejaba un hueco del alto de la diferencia."""
+    page, _ = abre(ruta="#/indicadores")
+    borde = lambda clase, lado: page.locator(f".tb-clase-{clase}").evaluate(f"(e) => e.getBoundingClientRect().{lado}")  # noqa: E731
+    assert 0 < borde("desempeno", "top") - borde("alerta", "bottom") < 20
+    assert 0 < borde("metrica", "top") - max(borde("riesgo", "bottom"), borde("desempeno", "bottom")) < 20

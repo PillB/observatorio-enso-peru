@@ -199,18 +199,68 @@ def test_encuentra_el_dia_mas_viejo_con_pocas_preguntas(hasta, pista):
     assert len(preguntas) == len(set(preguntas)) <= (2 if pista in (hasta, hasta + 1) else 18)
 
 
+@pytest.mark.parametrize("apagado", [range(8, 9), range(6, 21), [8, 25]])
+def test_unos_dias_con_el_radar_apagado_no_son_el_final_de_lo_que_guarda(tmp_path, monkeypatch, apagado):
+    """El 28 de diciembre de 2026 dijo «Lima, 7 días» después de preguntar por un solo día más. Era cierto, pero no se podía saber."""
+    monkeypatch.setattr(rs, "RECUPERA", 1)
+    s = Senamhi()
+    s.guarda = {"PIU": 30, "ICA": 41, "LIM": 40}
+    preguntas = _con_head(s, lambda url: rs.Respuesta(404, b"") if "/LIM/" in url and _hace(url) in apagado else None)
+    por_vuelta = []
+    for _ in range(36):
+        antes = len(preguntas)
+        s.pasan(tmp_path, 1 / 12)
+        por_vuelta.append(len(preguntas) - antes)
+    a = rs.radar_archivo.Archivo(tmp_path)
+    assert {r: a.retencion(r, s.ahora)[-1][1] for r in plan.RADARES} == s.guarda
+    a.cierra()
+    assert por_vuelta[-1] == 0 and len(preguntas) == len(set(preguntas)), "al final del día ya no pregunta, y nada dos veces"
+
+
+def test_con_el_servidor_lento_lo_de_mas_atras_sigue_donde_quedo(tmp_path, monkeypatch):
+    monkeypatch.setattr(rs, "RECUPERA", 1)
+    s = Senamhi(solo="LIM")
+    s.guarda = {"LIM": 40}
+    sirve = s.pide
+
+    def lenta(url, maximo, metodo="GET"):
+        s.ahora += timedelta(seconds=8 if metodo == "HEAD" else 0)
+        return rs.Respuesta(404, b"") if metodo == "HEAD" and _hace(url) == 8 else sirve(url, maximo, metodo)
+    s.pide = lenta
+    s.pasan(tmp_path, 3)
+    a = rs.radar_archivo.Archivo(tmp_path)
+    assert a.retencion("LIM", s.ahora)[-1][1] == 40
+    a.cierra()
+
+
+def test_si_preguntar_mas_atras_falla_no_insiste_y_vale_lo_medido(tmp_path, monkeypatch):
+    monkeypatch.setattr(rs, "RECUPERA", 1)
+    s = Senamhi()
+    s.guarda = {"PIU": 30, "ICA": 41, "LIM": 8}
+    preguntas = _con_head(s, lambda url: rs.Respuesta(500, b"") if "/LIM/" in url and _hace(url) > 10 else None)
+    s.pasan(tmp_path, 4)
+    a = rs.radar_archivo.Archivo(tmp_path)
+    assert a.retencion("LIM", s.ahora)[-1][1] == 8
+    a.cierra()
+    assert [_hace(u) for u in preguntas if "/LIM/" in u and _hace(u) > 10] == [12, 16, 24], "una vez cada día, y el de 10 ya se sabía"
+
+
 def test_mira_una_vez_al_dia_sin_bajar_nada_y_aprende_si_cambia(tmp_path, monkeypatch):
     monkeypatch.setattr(rs, "RECUPERA", 1)
     s = Senamhi()
     s.guarda = {"PIU": 30, "ICA": 41, "LIM": 3}
     preguntas = [u for u in s.pasan(tmp_path, 24 * 1.5) if u.startswith("HEAD")]
-    assert 0 < len(preguntas) < 200
+    assert 0 < len(preguntas) < 280  # unas 125 por día entre los tres radares; ninguna baja nada
     s.guarda["PIU"] = 12
     s.pasan(tmp_path, 24)
     a = rs.radar_archivo.Archivo(tmp_path)
     assert {r: [n for _, n in a.retencion(r, s.ahora)] for r in plan.RADARES} == {"PIU": [30, 30, 12], "ICA": [41] * 3, "LIM": [3] * 3}
     a.cierra()
     assert "Piura" in (linea := rs.informe(tmp_path, s.ahora)[0][0]) and "guarda 12 días; entre 12 y 30 en 3 días de mirar" in linea
+
+
+def _hace(url: str) -> int:
+    return (AHORA.date() - datetime.strptime(re.search(r"_(\d{8})-", url)[1], "%Y%m%d").date()).days
 
 
 def _con_head(s: Senamhi, responde) -> list[str]:
@@ -827,6 +877,66 @@ def test_las_que_guardo_la_version_anterior_se_anotan_y_no_se_piden_otra_vez(tmp
 
 
 @pytest.fixture
+def con_muchas_de_antes(tmp_path, monkeypatch):
+    """Lo que se vio el 28 de diciembre al cambiar de versión: miles de imágenes sin anotar, y leer cada una tarda 3 segundos. Aquí, 12 horas de los
+    tres radares hasta una hora antes de ahora."""
+    s, pone = Senamhi(), rs.radar_archivo.Archivo.pone
+    cada_minuto = [AHORA - timedelta(hours=1, minutes=m) for m in range(720)]
+    viejas = {clave: [h for h in cada_minuto if s.existe(clave, h)] for clave in rs.RADARES}
+    assert all(len(horas) > 100 for horas in viejas.values())
+    for clave, horas in viejas.items():
+        mentira.deja(tmp_path, clave, horas)
+
+    def despacio(self, *con):
+        s.ahora += timedelta(seconds=3)
+        return pone(self, *con)
+    monkeypatch.setattr(rs.radar_archivo.Archivo, "pone", despacio)
+    return s, {f"{clave}_{h:%Y%m%d-%H%M}" for clave, horas in viejas.items() for h in horas}
+
+
+def _nombres(pedidos: list[str]) -> set[str]:
+    """«PIU_20261225-0400» de cada imagen que se bajó."""
+    return {f"{u.split(rs.RUTA_IMAGEN)[1][:3]}_{u.rsplit('/', 1)[-1].split('_')[1]}" for u in pedidos if u.startswith("https") and u.endswith(".png")}
+
+
+def test_las_nuevas_no_esperan_a_que_se_lean_las_miles_que_ya_estaban(tmp_path, con_muchas_de_antes):
+    s, viejas = con_muchas_de_antes
+    s.vuelta(tmp_path)
+    primera = _nombres(s.pedidos)
+    assert min(max(guardadas(tmp_path, clave)) for clave in rs.RADARES) >= AHORA - timedelta(minutes=30), "seco, una por media hora"
+    assert (s.ahora - AHORA).total_seconds() < rs.CADA_S, "una vuelta no pisa a la siguiente"
+    assert "leyendo lo que ya estaba guardado, faltan" in " ".join(rs.informe(tmp_path, s.ahora)[0])
+    despues = _nombres(s.pasan(tmp_path, 1))
+    assert not rs.equipo.lee_estado(tmp_path)["avisos"], "en una hora terminó de leer"
+    assert primera and not (primera | despues) & viejas, "ninguna que ya estuviera en la carpeta"
+    a = rs.radar_archivo.Archivo(tmp_path)
+    assert list(a.sueltas_sin_anotar()) == [] and a.cuantas() >= len(viejas)
+    a.cierra()
+
+
+def test_una_guardada_que_no_se_deja_leer_no_frena_a_las_demas(tmp_path):
+    (tmp_path / "imagenes/LIM/2026-12-25/0402.png").mkdir(parents=True)
+    Senamhi().vuelta(tmp_path)
+    assert guardadas(tmp_path, "PIU")[-1] == guardadas(tmp_path, "ICA")[-1] == AHORA.replace(minute=0)
+    assert rs.equipo.lee_estado(tmp_path)["fallas"], "y se dice"
+
+
+def test_mientras_lee_lo_guardado_no_recupera_y_lo_que_falta_leer_cuenta_para_el_tope(tmp_path, con_muchas_de_antes, monkeypatch):
+    s, _ = con_muchas_de_antes
+    s.vuelta(tmp_path)
+    assert rs.equipo.lee_estado(tmp_path)["recuperadas"] == 0
+    sin_leer = tmp_path / "otra"
+    mentira.deja(sin_leer, "PIU", cada_5(s.ahora - timedelta(hours=10), 9))
+    pesan = sum(p.stat().st_size for p in sin_leer.rglob("*.png"))
+    for tope in ("TOPE_RECUPERA", "TOPE_LLUVIA", "TOPE_DIA"):
+        monkeypatch.setattr(rs, tope, pesan)
+    monkeypatch.setattr(rs, "MAXIMO_IMAGEN", 1)
+    monkeypatch.setattr(rs, "REVISA_S", 10)
+    s.vuelta(sin_leer)
+    assert not s.pedidos and any("que es el tope" in a for a in rs.equipo.lee_estado(sin_leer)["avisos"])
+
+
+@pytest.fixture
 def con_disco(tmp_path, monkeypatch):
     """Tres días andando con un disco elegido que no estaba conectado: (la carpeta, el SENAMHI, conecta el disco, lo avisado)."""
     dichos, raiz, volumen, s = [], tmp_path / "radar", tmp_path / "DISCO", Senamhi(guarda=0, solo="PIU")
@@ -1038,7 +1148,46 @@ def test_lo_que_no_entra_en_una_vuelta_sigue_en_la_otra(tmp_path, monkeypatch, m
         s.vuelta(raiz)
         assert s.ahora - antes < timedelta(seconds=rs.CADA_S)
         s.ahora = antes + timedelta(seconds=rs.CADA_S)
-    assert _paquetes(raiz) == (0, 8) and sacadas(raiz) + sacadas(raiz, "2026-12-21") == 96
+    por_pasar, alla = _paquetes(raiz)
+    assert por_pasar == 0 and alla >= 8 and sacadas(raiz) + sacadas(raiz, "2026-12-21") == 96
+
+
+def _de_a_una(s: Senamhi, imagenes, segundos: int):
+    """Una computadora que tarda tanto en comprimir cada una."""
+    for i in imagenes:
+        s.ahora += timedelta(seconds=segundos)
+        yield i
+
+
+def test_comprimir_no_deja_esperando_a_las_nuevas(tmp_path, monkeypatch):
+    """Seis horas de lluvia, una imagen cada 5 minutos, y una computadora que tarda 13 segundos en comprimir cada una: 16 minutos seguidos, como pasó en la Mac."""
+    raiz, s, sirve = tmp_path / "radar", Senamhi(guarda=0, solo="PIU"), rs.dibujo.empaca
+    deja(raiz, "PIU", [DIA + timedelta(minutes=5 * k) for k in range(72)])
+    monkeypatch.setattr(rs.dibujo, "empaca", lambda destino, imagenes: sirve(destino, _de_a_una(s, imagenes, 13)))
+    vueltas = 0
+    while _paquetes(raiz)[0] == 0 or list((raiz / "imagenes/PIU" / str(DIA.date())).glob("*.png")):
+        antes, vueltas = s.ahora, vueltas + 1
+        s.vuelta(raiz)
+        assert s.ahora - antes < timedelta(seconds=rs.CADA_S), "la vuelta siguiente no empieza hasta que termina esta"
+        s.ahora = antes + timedelta(seconds=rs.CADA_S)
+        assert vueltas < 12
+    assert sacadas(raiz) == 72 and _paquetes(raiz)[0] <= 6, "de a pocas comprime mal"
+
+
+def test_aunque_los_pedidos_se_lleven_casi_toda_la_vuelta_algo_se_empaca(tmp_path, monkeypatch):
+    """Mientras se recuperan los días que faltan, a cada vuelta le sobra poco. Si nunca empacara, lo guardado llegaría al tope y se borraría."""
+    raiz, s, corre, sirve = tmp_path / "radar", Senamhi(guarda=0, solo="PIU"), rs.Vuelta.corre, rs.dibujo.empaca
+    deja(raiz, "PIU", [DIA + timedelta(minutes=5 * k) for k in range(24)])
+
+    def tarda(vuelta):
+        corre(vuelta)
+        s.ahora += timedelta(seconds=rs.DURA_S - 1 - (vuelta.reloj() - vuelta.empezo))
+    monkeypatch.setattr(rs.Vuelta, "corre", tarda)
+    monkeypatch.setattr(rs.dibujo, "empaca", lambda destino, imagenes: sirve(destino, _de_a_una(s, imagenes, 13)))
+    antes = s.ahora
+    s.vuelta(raiz)
+    assert s.ahora - antes < timedelta(seconds=rs.CADA_S)
+    assert _paquetes(raiz)[0] == 1 and sacadas(raiz) == 24 and len(list((raiz / "imagenes/PIU" / str(DIA.date())).glob("*.png"))) == 18
 
 
 @pytest.mark.parametrize("pesa, borra", [(4_990_000_000, False), (5_010_000_000, True)])
@@ -1248,12 +1397,14 @@ def test_si_la_tarea_anterior_todavia_no_termino_se_insiste_y_si_no_carga_se_dic
     monkeypatch.setattr(equipo.Path, "home", lambda: tmp_path)
     monkeypatch.setattr(equipo, "_launchctl", launchctl)
     monkeypatch.setattr(equipo.time, "sleep", esperas.append)
+    tarea = equipo.plist("x.prueba", ["programa"], 300, tmp_path / "datos", {})
     if carga:
-        equipo.programa_tarea("x.prueba", b"")
+        equipo.programa_tarea("x.prueba", tarea)
     else:
         with pytest.raises(RuntimeError, match="no cargó la tarea: Bootstrap failed: 5"):
-            equipo.programa_tarea("x.prueba", b"")
+            equipo.programa_tarea("x.prueba", tarea)
     assert esperas == [1, 2, 4, 8] and veces[0] == "bootout"
+    assert Path(plistlib.loads(tarea)["StandardErrorPath"]).parent.is_dir(), "sin esa carpeta macOS no llega a empezar el programa"
 
 
 PROPIAS = {parte[:-3].replace("/", ".") for parte in rs.PARTES}
@@ -1281,3 +1432,39 @@ def test_el_registro_guarda_90_dias(tmp_path):
     for dias in (91, 90, 0):
         equipo.anota(tmp_path, AHORA - timedelta(days=dias))
     assert [f.stem for f in sorted((tmp_path / "registro").iterdir())] == ["2026-09-26", "2026-12-25"]
+
+
+def test_estado_dice_si_ya_se_recupero_todo_lo_viejo(tmp_path, monkeypatch):
+    monkeypatch.setattr(rs, "RECUPERA", 1)
+    s = Senamhi(guarda=1)
+    s.pasan(tmp_path, 0.2)
+    assert "todavía se está recuperando" in dice(tmp_path, s)
+    s.pasan(tmp_path, 3)
+    assert "el SENAMHI todavía tiene" in dice(tmp_path, s) and "salvo" not in dice(tmp_path, s)
+
+
+def test_estado_no_da_por_recuperado_un_radar_que_nunca_ofrecio_nada(tmp_path):
+    s = Senamhi(guarda=1)
+    s.horas = lambda radar: []
+    s.pasan(tmp_path, 0.2)
+    assert "todavía se está recuperando" in dice(tmp_path, s)
+    del s.horas
+    todas = s.horas
+    s.horas = lambda radar: [] if radar == "LIM" else todas(radar)
+    s.pasan(tmp_path, 6)
+    assert "todavía tiene, salvo de Lima, que no ofreció ninguna imagen" in dice(tmp_path, s)
+
+
+@pytest.mark.parametrize("bajado, vivo, espera", [(300, False, True), (150, False, False), (300, True, False)])
+def test_estado_dice_si_conviene_esperar_para_prender_el_pronostico(bajado, vivo, espera):
+    """Lo recién recuperado cuenta para el tope: prendido enseguida, a las 10 horas quedaría con una imagen por media hora."""
+    dicho = rs._de_lo_viejo({"completo": True, "moldes": dict.fromkeys(rs.RADARES, "x"), "vivo": vivo}, bajado * 1_000_000)
+    assert ("conviene esperar un día" in dicho) == espera
+
+
+def test_con_la_hora_atrasada_estado_no_dice_que_todo_va_bien(tmp_path):
+    s = Senamhi(guarda=1)
+    s.pasan(tmp_path, 1)
+    assert rs.informe(tmp_path, s.ahora)[1] is True
+    lineas, bien = rs.informe(tmp_path, s.ahora - timedelta(days=1))
+    assert not bien and sum(x.startswith("FALTA") for x in lineas) == 3

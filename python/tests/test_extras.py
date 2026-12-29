@@ -19,6 +19,20 @@ PYTHON = Path(__file__).resolve().parents[1]
 MODULO = {"opencv-python-headless": "cv2", "scikit-learn": "sklearn"}
 SIEMPRE = {"requirements.txt", "requirements-dev.txt"}
 
+#: Se niega a importarlas, como si no estuvieran. Un ``None`` en ``sys.modules`` no es lo mismo: scipy ve ahí el nombre y pide ``torch.Tensor``.
+SIN = """import sys
+
+
+class Falta:
+    @staticmethod
+    def find_spec(nombre, *_):
+        if nombre.split(".")[0] in {}:
+            raise ModuleNotFoundError(f"No module named '{{nombre}}'", name=nombre)
+
+
+sys.meta_path.insert(0, Falta)
+"""
+
 
 def _paquetes(archivo: Path) -> set[str]:
     nombres = re.findall(r"^([A-Za-z][\w.-]*)", archivo.read_text(encoding="utf-8"), re.MULTILINE)
@@ -33,7 +47,7 @@ def _de_un_tema() -> set[str]:
 
 
 def _carga(carpeta: Path, faltan: set[str], *pruebas: Path) -> subprocess.CompletedProcess[str]:
-    (carpeta / "sin_extras.py").write_text(f"import sys\nsys.modules.update(dict.fromkeys({sorted(faltan)!r}))\n", encoding="utf-8")
+    (carpeta / "sin_extras.py").write_text(SIN.format(sorted(faltan)), encoding="utf-8")
     return subprocess.run([sys.executable, "-m", "pytest", "-q", "--collect-only", "-p", "sin_extras", "-p", "no:cacheprovider", *map(str, pruebas)],
                           cwd=PYTHON, capture_output=True, text=True, encoding="utf-8", timeout=300,
                           env={**os.environ, "PYTHONPATH": str(carpeta), "PYTHONIOENCODING": "utf-8"})

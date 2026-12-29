@@ -6,7 +6,7 @@ import test from 'node:test';
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
 
-import { deDocs } from './tablero_vista.mjs';
+import { deDocs, deLoQueViene } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const P = await import(new URL('preferencias.js', JS));
@@ -14,9 +14,9 @@ const { aligera, gravedad, personaliza, porQueSigue, recuerda } = await import(n
 const { cincoTemas, TEMAS } = await import(new URL('temas.js', JS));
 const { quitado } = await import(new URL('paneles.js', JS));
 const { pantalla1 } = await import(new URL('pantalla1.js', JS));
-const { pantalla2 } = await import(new URL('pantalla2.js', JS));
+const { pantalla2, tablaZonas } = await import(new URL('pantalla2.js', JS));
 const { personal } = await import(new URL('personalizar.js', JS));
-const { corridaDe, diasTabla, lluvia, medidas, modelos, senales, zonas } = await import(new URL('modelo2.js', JS));
+const { corridaDe, modelos, zonas } = await import(new URL('modelo2.js', JS));
 
 const ejemplo = (n) => JSON.parse(readFileSync(new URL(`../../../docs/tablero/contrato/ejemplos/${n}.json`, import.meta.url), 'utf8'));
 const AHORA = Date.parse('2027-01-04T12:10:00Z'); // lunes 4, 07:10 en Lima
@@ -51,15 +51,11 @@ test('mover se detiene en el borde', () => {
   assert.deepEqual(P.movido(['a', 'b', 'c'], 'c', -3), ['c', 'a', 'b'], '«Llevar al inicio»');
 });
 
-test('la lluvia ocupa todo el ancho: nunca queda entre las otras dos', () => {
+test('un orden guardado cuando «Lo que viene» tenía otras secciones no la deja vacía ni repite ninguna', () => {
   const de = (viene) => P.renglones({ ...P.DE_SIEMPRE, orden: { viene } }, 'viene');
-  assert.deepEqual(de(['lluvia', 'medidas', 'zonas']), [['lluvia'], ['medidas', 'zonas']]);
-  assert.deepEqual(de(['zonas', 'lluvia', 'medidas']), [['zonas', 'medidas'], ['lluvia']], 'un orden guardado a mano también se acomoda');
-  const siempre = de([]);
-  assert.deepEqual(P.movidoEnRenglones(siempre, 'lluvia', 1), ['zonas', 'medidas', 'lluvia']);
-  assert.deepEqual(P.movidoEnRenglones(siempre, 'medidas', -1), ['lluvia', 'medidas', 'zonas']);
-  assert.deepEqual(P.movidoEnRenglones(siempre, 'zonas', -1), ['zonas', 'medidas', 'lluvia'], 'sube el renglón entero');
-  assert.deepEqual(P.movidoEnRenglones(siempre, 'medidas', 1), siempre.flat(), 'en el borde no cambia nada');
+  assert.deepEqual(de(['medidas', 'zonas', 'lluvia']).flat().sort(), [...P.SECCIONES.viene].sort());
+  assert.equal(de(['medidas', 'zonas', 'lluvia']).length, 1, 'las tres van en un renglón');
+  assert.deepEqual(de(['medidas', 'mapa-viene', 'previstos']), [['medidas', 'mapa-viene', 'previstos']]);
 });
 
 test('una sección nueva sale también en el teléfono, y toda sección tiene nombre', () => {
@@ -90,7 +86,7 @@ test('lo guardado vuelve igual, y la vista de siempre no deja nada escrito', () 
 test('una vista guardada con las doce filas de antes se lee: el mapa toma el lugar de «No cuadra» y lo de las filas no estorba', () => {
   const de = (x) => P.lee(almacen(JSON.stringify(x)).f);
   const vieja = { v: 1, orden: { amanecio: ['adentro', 'nocuadra', 'afuera'], temas: ['salud', 'agua'] }, plegadas: ['nocuadra', 'adentro'], ocultos: { temas: { lluvia: 2 }, bloques: { entorno: 0 } } };
-  assert.deepEqual(de(vieja), { valor: { v: 1, orden: { amanecio: ['adentro', 'mapa', 'afuera'] }, plegadas: ['adentro'], ocultos: { bloques: { entorno: 0 } } }, aviso: '' });
+  assert.deepEqual(de(vieja), { valor: { v: 1, orden: { amanecio: ['adentro', 'mapa', 'afuera'] }, plegadas: ['adentro'], ocultos: { bloques: { entorno: 0 } }, diseno: 'temas', numeros: {}, formulas: [] }, aviso: '' });
 });
 
 const BUENA = { v: 1, orden: { tarjetas: ['agua'] }, plegadas: ['mapa'], ocultos: { tarjetas: { salud: 0 } } };
@@ -295,6 +291,12 @@ test('en un orden propio, lo rojo va primero y lo naranja después; lo demás, c
   assert.deepEqual(ve(dibujada(filas, P.DE_SIEMPRE)), ['lluvia', 'rios', 'agua', 'salud', 'social'], 'sin orden propio, el de siempre no cambia');
 });
 
+test('en un orden propio, el rojo del equipo también va primero, y su ámbar no', () => {
+  const del = (rango) => ({ color: { rango } }), filas = [fila('lluvia', 'r2'), fila('agua', 'conteo', del(3)), fila('salud', 'conteo', del(2)), fila('rios')];
+  const pref = P.conOrden(P.DE_SIEMPRE, 'tarjetas', ['rios', 'salud', 'lluvia', 'agua']);
+  assert.deepEqual(ve(dibujada(filas, pref)), ['agua', 'lluvia', 'rios', 'salud']);
+});
+
 test('una crisis en curso que no lleva nivel cuenta como naranja mientras no se sepa que terminó', () => {
   const visto = recuerda([fila('social', 'conteo', { grupo: 'crisis' })], new Map());
   assert.deepEqual([...visto], [['social', 2]]);
@@ -382,14 +384,14 @@ test('el pie dice de cada tema quitado su nivel o su falta, su cifra con lo que 
 
 const texto = (h) => String(h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const tiraDe = (h, id) => [...new RegExp(`data-seccion="${id}"[^]*?</section>`).exec(String(h))[0].matchAll(/<li[^>]*>([^]*?)<\/li>/g)].map(([, li]) => texto(li));
-const PLEGADA = { amanecio: [['afuera', 'mapa', 'adentro']], viene: [['lluvia'], ['zonas', 'medidas']], plegadas: ['mapa', 'adentro', 'zonas', 'medidas'], pliega: true };
-const viene = (docs) => ({ tabla: lluvia(docs, AHORA), dias: diasTabla(AHORA), zonas: zonas(docs, AHORA), modelos: modelos(docs.prospectiva, AHORA), medidas: medidas(docs.interno, AHORA), senales: senales(docs, AHORA), avances: [], corrida: null, comprobado: false, demo: {}, hayInterno: Boolean(docs.interno), disposicion: PLEGADA });
+const PLEGADA = { amanecio: [['afuera', 'mapa', 'adentro']], viene: [['previstos', 'mapa-viene', 'medidas']], plegadas: ['mapa', 'adentro', 'mapa-viene', 'medidas'], pliega: true };
+const viene = (docs) => deLoQueViene(docs, AHORA, { disposicion: PLEGADA });
 
 test('sin sesión o sin proyección, una tira dice que no hay dato: nunca cero ni vacía', () => {
   const sinInterno = { ...DOCS, interno: null }, p1 = pantalla1({ ...hoy(sinInterno), disposicion: PLEGADA }, AHORA);
   assert.deepEqual(tiraDe(p1, 'adentro'), ['s/d sin datos internos']);
   assert.equal(tiraDe(pantalla2(viene(sinInterno), AHORA), 'medidas')[0], 's/d sin datos internos');
-  assert.deepEqual(tiraDe(pantalla2(viene({ ...DOCS, prospectiva: null }), AHORA), 'zonas'), ['s/d proyección de lluvia', 'Ríos Sin dato: no llegó un pronóstico vigente', 'Deslizamientos Sin dato: no llegó un pronóstico vigente']);
+  assert.deepEqual(tiraDe(pantalla2(viene({ ...DOCS, prospectiva: null }), AHORA), 'mapa-viene'), ['s/d lluvia fuerte']);
 });
 
 test('la tira del mapa nombra los departamentos donde coinciden más temas, y sin ninguna capa dice que no hay dato', () => {
@@ -407,51 +409,17 @@ test('la tira de «Medidas» cuenta las vencidas, las que esperan y las abiertas
   assert.match(String(pantalla2({ ...v, senales: tres }, AHORA)), /<li class="tb-ojo"><b>2<\/b> <span>medidas vencidas[^]*<li class="tb-ojo"><b>2<\/b> <span>por decidir/);
 });
 
-test('la tira de «Riesgo» dice qué le viene a la primera zona, cuántas la siguen y que el orden es provisional', () => {
-  const zona = (nombre, p, viene1 = `${p} de lluvia`) => ({ codigo: nombre, nombre, viene: viene1, p, rango: 0, expuesto: '', capacidad: '', recuperar: '' });
-  const rio = (rango) => ({ titulo: 'Ríos', texto: 'lo que diga', rango }), con = (rango, ...z) => pantalla2({ ...viene(DOCS), modelos: [rio(rango)], zonas: z }, AHORA);
-  assert.deepEqual(tiraDe(con(3, zona('Piura', 0.45, '45 % de más de 20 mm mañana'), zona('Tumbes', 0.3), zona('Ica', 0.01)), 'zonas'), ['Piura 45 % de más de 20 mm mañana', 'Tumbes la sigue en el orden provisional', 'Ríos lo que diga']);
-  assert.equal(tiraDe(con(3, ...['Piura', 'Tumbes', 'Lima', 'Ica', 'Puno'].map((x) => zona(x, 0.4))), 'zonas')[1], 'Tumbes, Lima y 2 más la siguen en el orden provisional', 'cortar la lista callaría que hay otras dos');
-  assert.deepEqual(tiraDe(con(3, zona('Ica', 0.01)), 'zonas'), ['Ninguna con lluvia fuerte probable (modelo)', 'Ríos lo que diga']);
-  const resalta = (rango) => /<li class="[^"]*tb-ojo[^"]*"><b>Ríos/.test(String(con(rango, zona('Ica', 0.01))));
-  assert.deepEqual([3, 2, 1, 0, null].map(resalta), [true, true, false, false, false], 'desde naranja');
-  assert.match(String(con(3, zona('Madre de Dios', 0.4), zona('La Libertad', 0.3), zona('Ica', 0.3))), /<li class="tb-largo"><b>La Libertad e? ?y? ?Ica<\/b>/);
-});
-
-/** Los pronósticos de ejemplo con la lluvia y el modelo de ríos como se pidan. */
-function prospectiva({ lluvia: hayLluvia, rios }) {
-  const cambia = { rojo: (x) => ({ ...x, nivel: { ...x.nivel, rango: 3 } }), 'sin nivel': (x) => ({ ...x, nivel: { ...x.nivel, rango: 0 } }), vencido: (x) => ({ ...x, dia: '2027-01-02' }) };
-  const otros = DOCS.prospectiva.pronosticos.filter((x) => x.peligro === 'lluvia').map((x) => ({ ...x, probabilidades: x.probabilidades.map((q) => ({ ...q, p: 0.01 })) }));
-  const suyos = DOCS.prospectiva.pronosticos.filter((x) => x.peligro === 'inundacion_fluvial');
-  assert.ok(otros.length && suyos.length, 'el ejemplo trae los dos');
-  return { ...DOCS.prospectiva, pronosticos: [...(hayLluvia ? otros : []), ...(cambia[rios] ? suyos.map(cambia[rios]) : [])] };
-}
-
-test('plegada, «Riesgo» no dice «Ninguna» de algo que no llegó o que venció', () => {
-  const SIN = 'Ríos Sin dato: no llegó un pronóstico vigente', NADA = 'Ninguna con lluvia fuerte probable (modelo)', FALTA = 's/d proyección de lluvia';
-  for (const [hayLluvia, rios, lleva, noLleva] of [
-    [true, 'sin nivel', [NADA, 'Ríos Ninguna zona con nivel (modelo)'], [FALTA, SIN]],
-    [true, 'no llegó', [NADA, SIN], [FALTA]], [true, 'vencido', [NADA, SIN], [FALTA]],
-    [false, 'sin nivel', [FALTA, 'Ríos Ninguna zona con nivel (modelo)'], [NADA, SIN]], [false, 'no llegó', [FALTA, SIN], [NADA]], [false, 'rojo', [FALTA], [NADA, SIN]],
-  ]) {
-    const dice = tiraDe(pantalla2(viene({ ...DOCS, prospectiva: prospectiva({ lluvia: hayLluvia, rios }) }), AHORA), 'zonas'), caso = `lluvia ${hayLluvia}, ríos ${rios}: ${dice.join(' | ')}`;
-    for (const x of lleva) assert.ok(dice.includes(x), `falta «${x}». ${caso}`);
-    for (const x of noLleva) assert.ok(!dice.includes(x), `sobra «${x}». ${caso}`);
-    assert.equal(dice.some((x) => x.startsWith('Ríos Rojo')), rios === 'rojo', caso);
-  }
-});
-
 const pronostico = (peligro, codigo, nombre, rango, mas) => ({ peligro, dia: '2027-01-05', clase: 'modelo_oficial', fuente: `senamhi-${peligro}`, ambito: { nivel: 'departamento', codigo, nombre }, nivel: { rango, texto: '', escala: '', original: '' }, probabilidades: [], ...mas });
 const conModelos = (pronosticos, corridas = []) => ({ ...DOCS.prospectiva, corridas, expuestos: [], pronosticos });
 
-test('todo peligro con nivel que «Riesgo» abierta nombra en alguna zona, plegada lo nombra con lo peor, venga del modelo que venga', () => {
+test('todo peligro con nivel que la tabla de zonas nombra, su renglón de abajo lo nombra con lo peor, venga del modelo que venga', () => {
   const contrato = JSON.parse(readFileSync(new URL('../../../docs/tablero/contrato/prospectiva.schema.json', import.meta.url), 'utf8'));
   const peligros = JSON.stringify(contrato).match(/"peligro":\{"enum":(\[[^\]]+\])/)[1], r = azar(20270104);
   const NIVEL = { amarillo: 1, naranja: 2, rojo: 3 }, DEPTOS = ['02', '06', '08', '13', '20', '24'];
   let vistos = 0;
   for (let k = 0; k < 400; k += 1) {
     const lista = JSON.parse(peligros).flatMap((p) => DEPTOS.filter(() => r(3) === 0).map((c) => pronostico(p, c, `D${c}`, r(4))));
-    const docs = { ...DOCS, prospectiva: conModelos(lista) }, plegada = tiraDe(pantalla2(viene(docs), AHORA), 'zonas');
+    const docs = { ...DOCS, prospectiva: conModelos(lista) }, plegada = modelos(docs.prospectiva, AHORA).map((m) => `${m.titulo} ${m.texto}`);
     for (const { viene: frase } of zonas(docs, AHORA)) for (const [, que, nivel] of frase.matchAll(/([a-zíé]+) en (rojo|naranja|amarillo)/g)) {
       const linea = plegada.find((x) => x.toLowerCase().startsWith(`${que} `) && / (Rojo|Naranja|Amarillo) /.test(x)); vistos += 1;
       assert.ok(linea && NIVEL[/ (Rojo|Naranja|Amarillo) /.exec(linea)[1].toLowerCase()] >= NIVEL[nivel], `«${frase}» no está en: ${plegada.join(' | ')}`);
@@ -460,29 +428,30 @@ test('todo peligro con nivel que «Riesgo» abierta nombra en alguna zona, plega
   assert.ok(vistos > 1000, `solo ${vistos}`);
 });
 
-test('abierta, «Riesgo» dice bajo la tabla qué modelo no llegó entero: en la fila de una zona sin nivel se leería como que no hay peligro', () => {
-  const abierta = { amanecio: [], viene: [['zonas']], plegadas: [], holgada: false, pliega: true };
+test('la tabla de zonas dice qué modelo no llegó entero: en la fila de una zona sin nivel se leería como que no hay peligro', () => {
   const pie = (estado, rango, ...mas) => {
     const p = conModelos([pronostico('movimiento_masa', '20', 'Piura', rango), ...mas], [{ fuente: 'senamhi-movimiento_masa', corrida: '2027-01-04T05:00:00Z', estado }]);
-    return texto(/<p class="tb-pie">([^]*?)<\/p>/.exec(String(pantalla2({ ...viene({ ...DOCS, prospectiva: p }), disposicion: abierta }, AHORA)))?.[1] || '').trim();
+    return [...String(tablaZonas([], modelos(p, AHORA))).matchAll(/<div>([^]*?)<\/div>/g)].map(([, x]) => texto(x)).filter((x) => /Ojo|faltan|Sin dato/.test(x));
   };
   const rios = pronostico('inundacion_fluvial', '16', 'Loreto', 0);
-  assert.deepEqual([pie('ok', 0, rios), pie('error', 0, rios), pie('error', 3, rios)], ['', 'Deslizamientos: faltan días del modelo', 'Deslizamientos: faltan días del modelo'], 'también si otra zona sí tiene nivel');
-  assert.equal(pie('atrasado', 0, rios), 'Deslizamientos: modelo atrasado, del 4 ene', 'una corrida de ayer trae un día menos');
+  assert.deepEqual(pie('ok', 0, rios), []);
+  assert.deepEqual(pie('error', 0, rios), ['Deslizamientos Sin dato: faltan días del modelo']);
+  assert.deepEqual(pie('error', 3, rios), ['Deslizamientos Rojo el mar 5 en Piura (modelo; faltan días)'], 'también si otra zona sí tiene nivel');
+  assert.match(pie('atrasado', 0, rios)[0], /Ojo: modelo atrasado, del 4 ene$/, 'una corrida de ayer trae un día menos');
+  assert.equal(pie('error', 0)[0], 'Ríos Sin dato: no llegó un pronóstico vigente');
   const helada = [pronostico('helada_fuerte', '21', 'Puno', 0), rios], falla = [{ fuente: 'senamhi-helada_fuerte', corrida: '2027-01-04T05:00:00Z', estado: 'error' }];
   const deHelada = (estado) => modelos(conModelos(helada, [{ ...falla[0], estado }]), AHORA).find((m) => m.titulo === 'Helada fuerte')?.falta;
   assert.deepEqual(['error', 'atrasado', 'ok'].map(deHelada), ['faltan días del modelo', 'modelo atrasado, del 4 ene', undefined], 'uno que la página no conoce tampoco calla');
   assert.equal(modelos(conModelos(helada), AHORA).length, 2, 'uno que llegó entero y sin nivel no ocupa renglón');
   const lluvia = pronostico('lluvia', '20', 'Piura', 0, { fuente: 'ecmwf-ens', nivel: null });
-  assert.equal(modelos(conModelos([rios, lluvia], [{ fuente: 'ecmwf-ens', corrida: '2027-01-04T05:00:00Z', estado: 'error' }]), AHORA).length, 2, 'la lluvia no trae niveles y tiene su propia sección');
-  assert.equal(pie('error', 0), 'Ríos: no llegó un pronóstico vigente; Deslizamientos: faltan días del modelo');
-  const enOtras = (...codigos) => codigos.map((x) => pronostico('inundacion_fluvial', x, `Zona ${x}`, 1));
-  assert.equal(pie('error', 0, ...enOtras('16', '24')), 'Deslizamientos: faltan días del modelo', 'con las tres zonas a la vista no hay más que ver');
-  assert.equal(pie('error', 0, ...enOtras('16', '24', '06')), 'Deslizamientos: faltan días del modelo. Ver las 4 zonas');
-  const sola = (p) => texto(/<p class="tb-vacio">Sin zonas([^]*?)<\/p>/.exec(String(pantalla2({ ...viene({ ...DOCS, prospectiva: p }), disposicion: abierta }, AHORA)))[1]);
-  for (const p of [null, conModelos([])]) assert.equal(sola(p), 'con proyección. Ríos y deslizamientos: no llegó un pronóstico vigente.', 'sin ninguna zona, el motivo va en la misma frase');
-  const agravantes = [{ tema: 'agua', titulo: 'Agua', i: { nombre: 'Embalse', valor: null, datosHasta: '2027-01-04T05:00:00Z' } }];
-  assert.match(String(pantalla2({ ...viene({ ...DOCS, prospectiva: null }), agravantes, disposicion: abierta }, AHORA)), /Agravantes: ya venían de antes/, 'sin proyección siguen los agravantes');
+  assert.equal(modelos(conModelos([rios, lluvia], [{ fuente: 'ecmwf-ens', corrida: '2027-01-04T05:00:00Z', estado: 'error' }]), AHORA).length, 2, 'la lluvia no trae niveles y tiene su propia capa');
+});
+
+test('sin proyección siguen los agravantes, y las líneas de otros equipos no se van con la sección plegada', () => {
+  const agravantes = [{ tema: 'agua', titulo: 'Agua', i: { nombre: 'Embalse', valor: null, datosHasta: '2027-01-04T05:00:00Z' } }], avances = [{ titulo: 'Otro equipo', texto: 'su línea', hay: true }];
+  const con = (mas) => String(pantalla2(deLoQueViene({ ...DOCS, prospectiva: null }, AHORA, { agravantes, avances, ...mas }), AHORA));
+  assert.match(con({}), /Agravantes: ya venían de antes/);
+  for (const h of [con({}), con({ disposicion: PLEGADA })]) assert.equal(h.split('su línea').length - 1, 1);
 });
 
 test('si el robot se detiene, una corrida que llegó a su hora deja de estarlo aunque el documento diga que sí', () => {
@@ -508,7 +477,7 @@ test('un aviso oficial no reemplaza al modelo que no llegó', () => {
 
 test('un peligro que esta página no conoce se nombra y no la deja en blanco', () => {
   const docs = { ...DOCS, prospectiva: conModelos([pronostico('helada_fuerte', '21', 'Puno', 3)]) };
-  assert.ok(tiraDe(pantalla2(viene(docs), AHORA), 'zonas').includes('Helada fuerte Rojo el mar 5 en Puno (modelo)'), 'un televisor queda abierto semanas y el contrato puede crecer');
+  assert.ok(texto(tablaZonas([], modelos(docs.prospectiva, AHORA))).includes('Helada fuerte Rojo el mar 5 en Puno (modelo)'), 'un televisor queda abierto semanas y el contrato puede crecer');
   assert.equal(zonas(docs, AHORA)[0].viene, 'helada fuerte en rojo el mar 5 (modelo)');
 });
 

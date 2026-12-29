@@ -105,7 +105,7 @@ La ventana de 3 a 6 horas de cada ruta, marcando desde 20 %:
 - **En todo el Perú**, marcando desde 20 %, las lluvias fuertes anunciadas con 3 horas o más fueron 59 % por bloques, 66 % hacia adelante y 54 % en el examen. De las marcas del examen, 64 % no vio lluvia fuerte en ese punto. Marcando desde 10 % se anuncian 80 %, con 73 % de marcas sin lluvia.
 - **En la costa no hay una cifra firme**: 70 % por bloques, 82 % hacia adelante y 38 % en el examen. El examen tuvo ahí 8 lluvias que empezaron, en 4 días: alcanza para desconfiar de la cifra alta y no para dar otra.
 - **A 3 horas o más pesan sobre todo los modelos del tiempo.** Solos, hacia adelante, mejoran 11 % sobre lo habitual en todo el Perú y 32 % en la costa; con el satélite, 17 % y 37 %. En la primera hora manda el satélite.
-- **Lo que «ocurrió» también lo dijo el satélite.** Contra pluviómetros los números pueden salir distintos, y no se midió.
+- **Lo que «ocurrió» también lo dijo el satélite.** Lo que miden los pluviómetros está en [Contra los rivales y contra pluviómetros](#contra-los-rivales-y-contra-pluviómetros-la-regla-antes-de-mirar).
 <!-- /aciertos -->
 
 **Cómo se midió.** Tres pruebas, de la más amplia a la más dura. *Por bloques:* cada día se predice con un ajuste que no vio
@@ -125,7 +125,8 @@ Escrito el 25 de diciembre de 2026, antes de leer la lluvia de una sola imagen d
 **La pregunta.** ¿Las imágenes de radar del SENAMHI que hay hasta la hora de la imagen del satélite mejoran el pronóstico que ya se publica?
 
 - **Con qué.** Los 30 días que el SENAMHI conserva, desde el 25 de noviembre. Decide Piura; Ica y Lima se informan y no deciden, porque
-  en Ica casi no llovió y Lima publica la fuerza del eco y no la lluvia.
+  en Ica casi no llovió y Lima publica la fuerza del eco y no la lluvia. Se escribió creyendo que guardaba un mes; el 28 de diciembre se supo que las de Piura duran 58
+  días. Los días de la regla no cambian: los de más, si se bajan, se informan aparte.
 - **Contra qué.** El pronóstico de hoy, ajustado solo con lo anterior a noviembre de 2026, porque el publicado vio estos días. A
   los dos se les corrige igual, con los otros días: sin eso, el radar ganaría puntos por arreglar lo que cualquier corrección arregla.
 - **Qué se le suma.** Siete números por lugar y ventana, con las mismas cuentas que se hacen con el satélite: cuánto llueve donde viene el
@@ -142,9 +143,143 @@ Escrito el 25 de diciembre de 2026, antes de leer la lluvia de una sola imagen d
 Lo que una respuesta favorable no diría: que sirva en otros meses. Son 30 días de una sola temporada; si suma, entra a prueba en paralelo un mes
 antes de cambiar lo que se publica.
 
+### Radar a 2 horas: qué se dice y qué no
+
+Escrito el 28 de diciembre de 2026, antes de pasar por esta cuenta una sola imagen de radar. Es otra pregunta: la de arriba es si el radar mejora el
+aviso de 3 a 6 horas; esta, cuánto vale un pronóstico propio del radar para la próxima hora o dos. Lo calcula `python/enso/radar/`, lo examina
+`python/tools/radar_examen.py`, y las críticas están en D11.
+
+- **La sección sale siempre, en Piura y en Lima.** Muestra la hora de la imagen, lo que llueve ahora, hacia dónde va cada mancha, a qué velocidad, si crece, y a
+  qué hora llegaría. Lo que deciden las pruebas es si además se dice un porcentaje, y hasta cuántos minutos.
+- **De Lima, por ahora, solo se dice que no se le puede creer al radar.** Marca lluvia donde el satélite no ve ninguna (abajo, «El satélite hace de árbitro»). Su
+  sección queda en su lugar, dice eso, da lo que dice de Lima el pronóstico por satélite y enlaza el oficial del SENAMHI a 2 horas. La computadora que calcula no envía
+  nada de lo que marca, solo la hora de su última imagen (`SIN_COMPROBAR` en `enso/radar/documento.py`, `sinComprobar` en el documento). Vuelve a dar horas y lugares
+  cuando un filtro cumpla la regla (T386).
+- **Cuándo hay porcentaje.** Por radar, por intensidad (1 y 5 mm/h) y por cada media hora, con 8 días de lluvia o más y si cumple las tres: le gana a decir siempre
+  lo que pasa en promedio, con todo su intervalo del 90 % encima de cero; no pierde por más de 1 % contra dejar la lluvia donde está; y, cuando dice 50 % o más,
+  lo que pasa no se aparta más de 10 puntos de lo que dijo. En la primera media hora en que una falla, ahí se corta. Tiene que cumplirlas en todo el alcance y
+  además cerca de la ciudad (30 km en Piura y en Ica, 15 en Lima): acertar en la sierra no autoriza a dar un porcentaje para Piura.
+- **Qué mira ese porcentaje.** La lluvia movida y también la lluvia donde está. En el ensayo con satélite, mover sola la lluvia fuerte de Piura perdía contra dejarla
+  quieta desde la primera media hora (de 2 a 10 % según la ventana), y en Lima ganaba en la primera hora: entre los cerros la lluvia nace siempre en el mismo sitio y el
+  viento la cruza. Con las dos, el ajuste elige. Se cambió por eso el 28 de diciembre, todavía sin mirar una imagen de radar.
+- **La hora se dice como un rato, y a más de una hora se dice que es poco seguro.** En Holanda, con radares mejores y lluvias cortas, mover la lluvia
+  sirvió unos [25 minutos](https://research.tudelft.nl/en/publications/spatial-and-temporal-evaluation-of-radar-rainfall-nowcasting-tech), y sobre ciudades
+  [ya no le ganaba a dejarla quieta después de 60](https://repository.tudelft.nl/file/File_e5a3f4c2-9f6f-4b7f-bbcb-a0b514c35800?preview=1). El margen, 40 % de los
+  minutos que faltan a cada lado y nunca menos de 10, sale de lo que se aparta el [seguimiento de tormentas de Estados
+  Unidos](https://ecommons.cornell.edu/server/api/core/bitstreams/5bd186cd-8008-4483-ad96-19a4af0164dc/content); el examen cuenta cuántas llegaron en ese rato.
+- **Lima, sin milímetros.** Su radar da la fuerza del eco. Según la fórmula, 40 dBZ son [de 12 a 22 mm/h](https://egusphere.copernicus.org/preprints/2026/egusphere-2026-5056/egusphere-2026-5056.pdf):
+  la página dice «eco débil», «fuerte» o «muy fuerte», y el mapa va en dBZ. Para mover la lluvia y comparar no importa cuál fórmula sea.
+- **Con menos días** se publica solo la cuenta: cuántas veces dijo que llegaba, cuántas llegó, y en cuántos días. Lima tiene imágenes desde el 25 de
+  diciembre, así que empieza así.
+- **De dónde salen los pesos.** De hacer la misma cuenta con 62 jornadas de lluvia del satélite, todas de antes de noviembre de 2026, puesta en las celdas de
+  cada radar. Así ningún día del examen ayudó a calcularlos. Las imágenes los corrigen, y se examina siempre en grupos de días que no se usaron para corregir.
+- **Qué «ocurrió».** Lo que vio el mismo radar: lluvia a menos de 10 km del lugar (5 en Lima) en esa media hora. Con más de 15 minutos entre dos imágenes no se
+  sabe, salvo que las dos estén secas: sin lluvia se guarda una por media hora, y de los días recuperados, una por hora. «Seca» es que casi no hay lluvia: donde
+  alguna de las dos marca un eco chico, tampoco se sabe.
+- **Qué eco cuenta como lluvia.** El que mide 4 km² seguidos o más, que es una celda de Piura. En Lima la celda es dieciséis veces más chica, y hasta el 29 de
+  diciembre un punto suelto de un cuarto de kilómetro contaba como lluvia a 5 km a la redonda. Se mide el eco entero, con lo débil: el centro chico de una tormenta no
+  se borra. Es la idea del [filtro de Gabella](https://www.copernicus.org/erad/online/erad-305.pdf), y con el mismo costo: una tormenta que recién nace no aparece hasta
+  que llega a ese tamaño (T430).
+- **El satélite hace de árbitro.** El examen toma por cierto lo que ve el mismo radar, y así no nota un eco que no es lluvia. `tools/radar_ecos.py` lo compara con el
+  satélite a la misma hora y en el mismo lugar. Un filtro vale si cumple cuatro cosas: cerca de la ciudad
+  el radar marca lluvia en menos del 2 % de los casos en que el satélite no ve nada a 20 km; de todo lo que marca, menos del 20 % cae donde el satélite no ve nada;
+  donde el satélite sí ve lluvia, conserva al menos la mitad de lo que marcaba sin filtro; y no deja a ciegas más del 25 % de lo que alcanza, ni de lo que está cerca
+  de la ciudad. De los que cumplen se usa el que más lluvia conserva; si ninguno cumple, no hay nota y Lima no da pronóstico. Se probaron 48: el tamaño del eco (desde
+  0, 4, 8 o 16 km²), que esté en 1, 2 o 3 imágenes seguidas y que no salga de un sitio que marca seguido cuando no llueve (en más del 10, 5 o 2 % de las imágenes
+  secas de los otros días). **Ninguno las cumple en Lima** (R8): sin filtro, 85 de cada 100 marcas caen donde el satélite no ve nada, y con todos los que conservan la
+  mitad de la lluvia siguen siendo 68 o más. En Piura, sin filtrar nada, 15. Piura no cumpliría la primera (6 %): allá llueve mucho más, y no toda esa lluvia la ve el satélite.
+  La primera condición se escribió antes de pasar las imágenes; las otras tres, después de la tercera prueba, para exigir más. El satélite no ve la lluvia de nubes bajas, así que no sirve para lo contrario: no se le resta al
+  radar una lluvia por no verla él.
+- **Qué lugares se examinan.** Todos los que el radar puede ver, haya llovido ahí o no. Contar solo donde alguna vez marcó lluvia escondía las falsas alarmas. De los
+  que tapa un cerro también se anuncia la lluvia que va hacia allá, pero no entra en la cuenta porque el radar no puede comprobarla, y la página lo dice.
+- **Los ratos secos cuentan todos.** De los días recuperados hay una imagen por hora si estuvo seco y todas si después llovió. Sin corregirlo, el examen se quedaba
+  solo con los ratos secos que terminaron en lluvia.
+- **Lo que tapan los cerros.** El haz sale casi horizontal y no pasa detrás de una montaña. Con el [relieve Copernicus](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM)
+  y la altura de cada radar, `tools/radar_tapado.py` calcula qué queda tapado: 24 % del alcance de Piura (37 de 108 capitales de distrito), 69 % del de Lima
+  (38 de 84) y 81 % del de Ica. Ahí dice «no se sabe», nunca seco; si alguna imagen marca lluvia, esa sí se dibuja. Las dos ciudades quedan a la vista. Es una
+  cuenta y no una medida: la inclinación del haz de Lima se tomó del nombre del producto, y el examen compara cuánto marca el radar dentro y fuera de lo tapado.
+- **El radar de Lima mira desde arriba.** Está a unos 2 880 metros, en los cerros del este. Sobre el centro su haz pasa a unos 3 km de altura: ve una tormenta, no la
+  garúa ni una lluvia baja. Que no marque nada no quiere decir que el suelo esté seco, y la página lo dice.
+- **Desde cuándo cuenta.** Una llegada a menos de 20 minutos de la imagen (30 en Lima) no entra: es lo que tarda en publicarse, bajarse y calcularse, y lo que ya
+  pasó no es un aviso. Los porcentajes empiezan a los 15 minutos de la imagen, y la página quita los de los ratos que ya terminaron.
+- **Las llegadas.** En las capitales de distrito donde no llovía: de las veces que dijo que llegaba, cuántas llegó en las 2 horas; de las que llegaron,
+  cuántas había dicho; por cuántos minutos se equivocó, y cuántas cayeron en el rato que dijo. La página da las cantidades y no un porcentaje suelto: «9 de 10»
+  y «90 de 100» no pesan igual.
+- **El texto habla de la imagen en pasado.** «A las 15:00 había lluvia fuerte cerca», no «llueve»: entre la imagen y quien lee pasaron de 10 a 45 minutos.
+- **Primero lo más próximo.** Si la lluvia común llega media hora o más antes que la fuerte, se dicen las dos. Donde no se ve ninguna, se dice hasta qué hora se
+  sabe: «no se ve llegar antes de las 15:45» no es «no va a llover».
+- **Cuándo se borra.** La imagen se marca como atrasada a los 45 minutos y el pronóstico vence a las 2 horas y cuarto de la última imagen. Que falte el radar nunca se dibuja como
+  seco.
+
 El intervalo sale de sortear bloques de 5 días y no celdas: dos celdas de la misma tormenta no son dos pruebas. «Empieza»
 quiere decir 3 horas sin lluvia fuerte antes: acertar que sigue lloviendo es lo fácil. Una marca es una racha de horas
 marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovió fuerte ahí.
+
+### Contra los rivales y contra pluviómetros: la regla, antes de mirar
+
+Escrito el 29 de diciembre de 2026, antes de calcular un solo resultado. La cuenta la hace `tools/tormentas_rivales.py`.
+
+**Las dos preguntas.** ¿Hay un método publicado que gane con los mismos datos? ¿Se cumple lo que decimos si quien mide es un pluviómetro y no el mismo satélite?
+
+- **Los rivales.** *pySTEPS*, la referencia abierta con que se comparan los métodos nuevos: conjunto STEPS de 12 miembros, con sus valores de
+  fábrica. *Una red neuronal* (U-Net) que recibe los mismos campos que los árboles, ajustada con lo anterior a noviembre de 2026.
+- **Los árboles que compiten** son los de «Hacia adelante»: los publicados ya vieron esos días.
+- **Los días.** Del 8 de noviembre al 27 de diciembre de 2026, y los 26 del examen. Ningún rival se retoca después de verlos. El examen no elige nada: solo confirma o desmiente.
+  pySTEPS va a 4 horas del día y la red cada 2 horas. A cada uno se le compara con los árboles en sus mismas horas y celdas.
+- **La vara,** la misma de las rondas 8 y 9: un rival, o su mezcla con los árboles, se adopta si en la ventana de 3 a 6 horas gana 2 puntos o más en todo el
+  Perú, con todo su intervalo del 90 % sobre cero, y no pierde más de medio punto en la costa. Si no, se informa y no se usa.
+- **A pySTEPS se le da ventaja.** Además de su puntaje tal cual, se calcula el mejor que podría tener si alguien corrigiera su probabilidad conociendo el resultado
+  (la curva isotónica de [Dimitriadis y otros, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7923594/)). Si así tampoco gana, no es por falta de ajuste.
+- **Los pluviómetros.** Los automáticos del IDEAM en el sur de Colombia, que miden cada 10 minutos y caen dentro de nuestra malla. Fuerte es 5 mm o más en
+  60 minutos seguidos dentro de la ventana. No son del Perú: los del SENAMHI abiertos dan un número por día. Se usa el modelo publicado, solo en días que no vio.
+
+**Lo que cambió después de escribirla,** para que se sepa:
+
+- pySTEPS tarda más de lo pensado. Corrió en 28 días sacados al azar, la mitad del examen, y no en todos.
+- La hora de los pluviómetros del IDEAM se corrigió **después** de una primera mirada. La lluvia de tierra no coincidía con la del satélite a ninguna hora:
+  su reloj daba hora universal hasta el 23 de julio de 2026 y hora local desde el 12 de agosto. Los 19 días del cambio tienen todos la misma fecha y no se usan.
+- Se sumaron los pluviómetros del SENAMHI, por día. No deciden qué método se usa.
+
+### Lo que salió
+
+**Ganó la mezcla de la red con los árboles, y cumple la regla.** Cuánto mejora cada uno sobre decir lo habitual a esa hora, en la ventana de 3 a 6 horas; entre
+corchetes, el intervalo del 90 % de la diferencia con los árboles, en puntos:
+
+| Método | Hacia adelante, todo el Perú | Árboles | Diferencia | Costa | Examen, todo el Perú |
+|---|---|---|---|---|---|
+| pySTEPS | −2,6 % en 14 días | 18,8 % | −21,3 [−25,7 a −15,3] | −38,0 [−60,1 a −20,5] | −25,2 [−32,7 a −17,8] |
+| U-Net | 17,9 % en 50 días | 16,3 % | 1,5 [0,8 a 2,2] | −2,6 [−5,5 a 0,2] | 3,2 [1,8 a 4,6] |
+| U-Net y árboles | 19,2 % en 50 días | 16,3 % | 2,9 [2,3 a 3,4] | 1,4 [0,5 a 2,4] | 3,3 [2,6 a 4,1] |
+
+- **pySTEPS pierde desde la primera hora,** también si alguien corrigiera sus porcentajes conociendo el resultado. Parte de la lluvia que ya
+  se ve y no usa modelos del tiempo, que es lo que más pesa a 3 horas o más.
+- **La red sola** gana en todo el Perú menos de lo que pide la regla y en la costa sale 2,6 puntos peor, dentro del azar. No se usa sola.
+- **La mezcla** (el promedio de las dos, en escala logarítmica) gana en las cuatro ventanas. Se buscó por dónde caía: con árboles ajustados con 2,5 veces más
+  casos la ventaja baja de 2,9 a 2,7 puntos y se mantiene en el examen (3,3). Falta repetirla con otra red entrenada desde cero.
+- **Todavía no está en la página.** Hay que volver a entrenarla con todos los días, llevarla a la máquina que calcula cada 15 minutos y ver qué dice
+  con huecos en la imagen. Va en una PR aparte.
+
+**Contra los pluviómetros del SENAMHI** (546 en todo el Perú, del 13 al 26 de diciembre de 2026, con árboles ajustados solo hasta octubre). De los 284
+casos con 20 mm o más en el día, el satélite vio lluvia fuerte cerca en 79 % (72 a 82):
+
+| Marcando desde | De los días con 20 mm o más, tenían marca | De los días secos, tenían marca | De las marcas, midieron 20 mm o más |
+|---|---|---|---|
+| 10 % | 98 % (96 a 100) | 50 % | 7 % |
+| 15 % | 97 % (94 a 99) | 36 % | 9 % |
+| 20 % | 93 % (86 a 96) | 24 % | 11 % |
+| 30 % | 84 % (75 a 88) | 11 % | 17 % |
+| 40 % | 70 % (59 a 76) | 5 % | 23 % |
+| 50 % | 49 % (42 a 53) | 2 % | 34 % |
+
+Con 20 %: costa 97 %, sierra 88 % y selva 94 %. Es una cuenta generosa: vale una marca a cualquier hora del día, y son dos semanas de una temporada.
+
+**Contra los pluviómetros del IDEAM** (51 en el sur de Colombia, 28 días, cada 10 minutos). Aquí la hora sí cuenta, y sale mucho peor:
+
+- En la ventana de 3 a 6 horas, marcando desde 20 % se anunció 17 % (10 a 24) de las lluvias de 5 mm o más en una hora; desde 10 %, 51 % (42 a 60).
+- Cuando decía 43 %, el pluviómetro midió lluvia fuerte 12 de cada 100 veces. El porcentaje habla de 10 km a la redonda y el pluviómetro mide un punto.
+- El propio satélite, a la misma hora, vio 23 % (17 a 31). Lo que más limita ahí es lo que el satélite alcanza a ver, no el método que lo proyecta.
+
+Todos los números, por ventana y zona, en [prueba-tormentas.json](tablero/prueba-tormentas.json).
 
 ## Rutas que se probaron y se descartaron
 
@@ -161,6 +296,7 @@ marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovi
 | 9. SENAMHI | Su pronóstico satelital a 1 y 2 horas, 11 días en común | A igual cantidad de marcas, en todo el Perú a la primera hora ve 57 de cada 100 lluvias fuertes, con 76 % de marcas falsas; el nuestro, 85 y 65 %. En la costa, 61 y 60 % contra 86 y 43 %. Sumarlo al nuestro cambia entre −0,1 y +0,4 puntos, dentro del azar. La verdad es el mismo satélite que usamos, y eso nos favorece | Se enlaza. T40 |
 | 10. Huecos en la imagen | Decir «sin dato» solo a 25 km del hueco; también donde falte algo a 100 km; hacer la cuenta con el hueco seco y con el hueco lloviendo. Con un hueco de 330 km puesto sobre la mayor tormenta de 5 días reales | De 26 837 casos con 20 % o más, seguían con un número a la mitad o menos 853, 2 a 32 y 100. Se callaban sin necesidad 4 958, 12 510 a 17 938 y 7 921 | La doble cuenta. En 431 imágenes reales no hubo ningún hueco así cerca del Perú: es un seguro, no algo de todos los días |
 | 11. Huecos más chicos | Sumar a la doble cuenta «sin dato» donde falte más del 5 % a menos de 50 km en alguna de las imágenes usadas. Con huecos de 160 km y franjas de 18 km puestos sobre la mayor tormenta de 8 días | De 97 471 casos con 20 % o más, los que seguían a la mitad o menos bajaron de 292 a 74 con el hueco y de 61 a 10 con la franja. Se callan 18 % y 67 % más celdas que antes | Se suma. En 810 cálculos con imágenes reales no calló ninguna celda. Queda algún número bajo: el peor bajó 52 puntos |
+| 12. Los rivales | pySTEPS (12 miembros), una U-Net con los mismos campos y la mezcla de la U-Net con los árboles | pySTEPS pierde en las cuatro ventanas. La red sola no llega a la regla. La mezcla gana 2,9 puntos en todo el Perú y 1,4 en la costa de 3 a 6 horas, y 3,3 en el examen | La mezcla pasa la regla. Entra en una PR aparte |
 
 ## Qué se guarda y cómo se corrige
 
@@ -221,7 +357,9 @@ se sube al terminar.
 | Google se detiene | Un respaldo, si está despierto, envía en cuanto lo publicado se queda media hora atrás, y después cada 15 minutos hasta que la otra vuelva. La cuenta de los aciertos se queda en el último día de Google, con su fecha: a los 3 días se abre su incidencia |
 
 **Instalarla.** En [Cloud Shell](https://shell.cloud.google.com), la terminal que Google da en el navegador, con una cuenta que tenga la facturación
-activada y, si estaba en el periodo de prueba, pasada a cuenta completa: si no, a los 90 días Google detiene todo.
+activada. En el periodo de prueba también corre y no se cobra nada, pero a los 90 días, o al acabarse el crédito, Google detiene todo y 30 días
+después lo borra: antes hay que pasarla a cuenta completa. Con dos cuentas de Google en el navegador, abrirla con el botón `>_` de la consola ya dentro
+de la que tiene la facturación, y aceptar cuando pida autorizar: el nombre antes de `@cloudshell` dice con cuál se abrió.
 
 ```bash
 cd && rm -rf observatorio-enso-peru && git clone --depth 1 https://github.com/PillB/observatorio-enso-peru && bash observatorio-enso-peru/nube/tormentas/instala.sh
@@ -379,6 +517,8 @@ la Mac entre en reposo automáticamente con el adaptador conectado y la pantalla
 **Si se detiene:** a los 90 minutos de la última imagen la página deja de mostrar proyección y dice que no hay dato. A las 24
 horas se abre la incidencia «No se calculan las tormentas» (el flujo de n8n, si está, avisa en cosa de una hora); antes no, porque una Mac duerme de noche (cuando lleve unos días en Google, ese plazo se
 baja). `--estado` dice qué falla: el de `tormentas_equipo.py` en la Mac y el de `instala.sh` en Cloud Shell. Si se detuvo a propósito, la variable del repositorio `TORMENTAS` con el valor `no` cierra el aviso.
+El pronóstico de radar tiene las suyas: «No llega el pronóstico de radar», a las 24 horas sin recibirlo, y «No hay imágenes del radar de Piura» o «de Lima» si falta uno y
+el otro sigue. Se cierran solas o con la variable `RADAR` en `no`. Si nunca llegó uno, no avisa.
 
 **Otras incidencias que se abren y se cierran solas:** falta un modelo del tiempo; la cuenta de aciertos se atrasa más de 3
 días; y los pronósticos aciertan menos que decir lo habitual a esa hora, con todo el intervalo del 90 % bajo cero.
@@ -415,15 +555,16 @@ la lista del departamento (hecha con OpenStreetMap) y filtra ahí mismo: ni este
 - **Permiso.** La Ley 24031, art. 4 j, le encarga al SENAMHI «otorgar conformidad a la información meteorológica» que se use en
   el país, y la RM 173-2015-PCM reserva las alertas a los organismos técnicos. Hacen falta una consulta legal y una carta al
   SENAMHI antes de difundirla (T38).
-- **Pluviómetros.** Lo que «ocurrió» es también lo que ve el satélite: no ve bien la lluvia de nubes bajas y cálidas. Falta
-  comprobarlo contra las estaciones del SENAMHI de cada hora.
+- **Pluviómetros.** Lo que «ocurrió» es también lo que ve el satélite: no ve bien la lluvia de nubes bajas y cálidas. Se
+  comprobó por día con el SENAMHI y cada 10 minutos en el sur de Colombia ([lo que salió](#lo-que-salió)). Falta comprobarlo por hora en el Perú.
+- **La red mezclada con los árboles.** Pasó la regla y todavía no está en la página.
 - **Radar.** El SENAMHI publica [una imagen cada 5 minutos](https://observatorio.senamhi.gob.pe/investigadores/tiempo/radar), unos
   7 minutos después de medir: en Piura e Ica, la lluvia estimada en mm/h (dice «producto experimental»); en Lima, solo la fuerza
   del eco. También publica cada hora un informe en PDF con lo que espera en las dos horas siguientes. Sus términos permiten
   usarlos citándolo, sin venderlos y sin presentar una versión cambiada como oficial. Su servidor corta los pedidos de GitHub y
   la lista solo trae las últimas 36 imágenes (3 horas), aunque la página ofrezca 12; las anteriores siguen en su servidor un mes o más y
   se abren por su nombre. `tools/radar_senamhi.py` las junta desde una computadora en el Perú ([servidor-peru.md](servidor-peru.md)). Falta correr
-  la cuenta de «Radar: cómo se va a decidir»; hasta entonces se enlazan. Los datos sin dibujar se pueden pedir al SENAMHI y a la UDEP.
+  la cuenta de «Radar: cómo se va a decidir»: hasta entonces no entran en el aviso de 3 a 6 horas. El pronóstico a 2 horas es aparte y ya las usa. Los datos sin dibujar se pueden pedir al SENAMHI y a la UDEP.
 - **Avisar con la página cerrada.** Hoy avisa solo con la página abierta: en el título de la pestaña y al lector de pantalla.
 
 ## Fuentes
@@ -451,7 +592,7 @@ Alternativas: dibujar el recorrido a 4 horas, como en los huracanes; o dar solo 
 
 Alternativas: una red convolucional como las de radar (MetNet, DGMR); o mover la lluvia sin cambiarla.
 
-1. Las redes ganan con años de radar y muchas tarjetas gráficas. Aquí hay 108 días y una computadora personal. Gap: se vuelve a mirar con un año de datos.
+1. Las redes ganan con años de radar y muchas tarjetas gráficas. Aquí hay 108 días y una computadora personal. Gap: con esos mismos días, una red mezclada con los árboles gana 2,9 puntos ([lo que salió](#lo-que-salió)); falta llevarla a la página.
 2. Los árboles podrían aprender un capricho de pocos días. Fixed: sentido impuesto, y prueba por bloques de días y hacia adelante.
 3. Una regresión logística da casi lo mismo con menos piezas. Fixed: se midió hacia adelante. En la costa empata; en todo el país anuncia menos con las mismas marcas falsas.
 4. El clima de 2026-2027 no se parece al de 2025. Fixed: la prueba hacia adelante ajusta antes de noviembre y prueba en la temporada de lluvias.
@@ -463,7 +604,7 @@ Alternativas: descartar todo lo que lleve una marca, como se hizo al comienzo; o
 
 1. Descartarla borraba la mitad de las celdas con 5 mm/h o más. Fixed: se lee por bits, y la lectura se detiene si la NOAA cambia lo que dice el bit 6. Que ahí se usaron las zonas vecinas es una deducción nuestra, no palabras de la NOAA.
 2. Lo estimado así puede ser menos exacto. Trade-off T33: frente a CMORPH, en 30 días, la correlación de esas celdas es 0,28 y la de las demás 0,13; exageran la intensidad 1,5 veces.
-3. CMORPH y el GOES se calibran con microondas, así que no son del todo independientes. Gap: falta comprobar con pluviómetros.
+3. CMORPH y el GOES se calibran con microondas, así que no son del todo independientes. Fixed: se comprobó con pluviómetros del SENAMHI y del IDEAM ([lo que salió](#lo-que-salió)); sale peor que contra el satélite.
 4. IMERG y CMORPH llegan horas tarde. Does not apply: no sirven para avisar, sí para comparar.
 5. El umbral de 5 mm/h del satélite no es el de un pluviómetro. Trade-off T32.
 
@@ -543,6 +684,18 @@ solo la Mac. El propietario eligió Google el 28 de diciembre, después de ver c
 3. Montar el depósito como si fuera un disco habría dejado el programa igual. Does not apply: Google dice que ahí no hay turnos entre dos que escriben, y serían unas 100 000 escrituras al mes. Un solo archivo, y solo encima de la versión que se leyó.
 4. Una máquina virtual tendría su disco y el programa no cambiaría. Does not apply: tiene 1 GB de memoria y el cálculo usa hasta 0,7, y alguien tendría que mantenerla al día.
 5. Con dos que calculan, la página podría mostrar una cuenta de aciertos un rato y otra después. Fixed: la de respaldo calla mientras la otra vaya al día, y si envía lleva la cuenta de la otra (`test_lo_que_envia_el_respaldo_lleva_la_cuenta_de_la_otra`).
+
+### D11. Un pronóstico propio del radar, a 2 horas
+
+Alternativas: esperar a que D9 decida y no mostrar nada del radar; enlazar solo el pronóstico a 2 horas que publica el SENAMHI; o una red neuronal como las de radar.
+
+1. Mover la lluvia no la hace nacer ni apagarse, y las tormentas de la costa viven menos de una hora. Fixed: el porcentaje mira también la lluvia donde está y se corta donde deja de cumplirse, y lo de 3 a 6 horas lo sigue dando el satélite con los modelos del tiempo.
+2. Lo que «ocurrió» lo dice el mismo radar, y un eco falso se acierta a sí mismo. Trade-off T46: es la única medida cada 5 minutos. Lo que está siempre en el mismo sitio se quita antes de contar. En Lima pasó: ver la 6.
+3. Lima tiene pocos días de imágenes y no publica lluvia, sino la fuerza del eco. Fixed: sale con la cuenta y sin porcentaje hasta que junte 8 días de lluvia, y ni el texto ni el mapa dan milímetros: `test_piura_y_lima_salen_arriba_con_su_hora_y_caben`.
+4. El centro de Lima está a 55 km de un radar que se usa hasta 60: de la lluvia que entra por el oeste no hay aviso. Fixed: donde el aire viene de fuera del alcance dice «no se sabe», y no «no llueve». Lo mismo detrás de los cerros (Trade-off T47).
+5. El SENAMHI ya da un [pronóstico oficial a 2 horas](https://observatorio.senamhi.gob.pe/avisos/aviso-lluvia-muy-corto-plazo/radar), y dos números distintos confunden. Trade-off T46: el oficial se enlaza arriba, el nuestro dice que es experimental, y no se afirma que sea mejor porque ninguno publicó sus aciertos.
+
+6. El primer examen dijo que cerca de Lima había llovido en 57 de cada 100 medias horas; el satélite, en ninguna. Fixed en lo que se publica: de Lima no sale ningún pronóstico y la sección dice por qué (`test_de_un_radar_sin_comprobar_sale_la_hora_de_su_imagen_y_nada_de_lo_que_marca`, `test_mientras_al_radar_de_lima_no_se_le_pueda_creer_su_seccion_lo_dice_y_da_el_satelite`), y el examen de Lima solo vale si el satélite confirma que donde no hay nubes de lluvia el radar calla (`test_si_ni_asi_se_le_puede_creer_no_hay_examen`). Ninguno de los 48 filtros alcanzó (`test_con_las_imagenes_de_verdad_ningun_filtro_hace_creible_al_radar_de_lima`).
 
 ### D12. Un segundo respaldo, al lado de n8n
 

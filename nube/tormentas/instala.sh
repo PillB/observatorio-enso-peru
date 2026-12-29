@@ -41,13 +41,27 @@ proyecto_vivo() { [[ "$(gcloud projects describe "$1" --format='value(lifecycleS
 busca_proyecto() {
   local suyo
   suyo="$(gcloud projects list --filter="labels.uso=$ETIQUETA AND lifecycleState=ACTIVE" --format='value(projectId)' --limit=1)" ||
-    falla "Google no contestó qué proyectos hay en esta cuenta. Repetir en un minuto"
+    falla "Google no contestó qué proyectos hay en esta cuenta. Repetir en un minuto. Si vuelve a pasar:"$'\n'"$(otra_cuenta)"
   if [[ -z "$suyo" && -f "$RECUERDO" ]] && proyecto_vivo "$(<"$RECUERDO")"; then suyo="$(<"$RECUERDO")"; fi
   printf '%s' "$suyo"
 }
 
+# Con dos cuentas de Google en el navegador, Cloud Shell puede abrirse con la otra, y sin «Autorizar» no tiene ninguna: gcloud lo dice en inglés y
+# pide un comando, no que se mire con cuál se entró.
+otra_cuenta() {
+  cat <<'FIN'
+Dos cosas que revisar:
+  1. Con qué cuenta se abrió esta terminal: es el nombre antes de «@cloudshell». Si no es la que tiene la facturación, entrar con esa cuenta a
+     https://console.cloud.google.com y abrir la terminal desde ahí, con el botón >_ de arriba a la derecha.
+  2. Si es la correcta, falta autorizarla: correr  gcloud auth login  y entrar con ella.
+Después, repetir la misma línea.
+FIN
+}
+
 elige_cuenta() {
-  CUENTA="${ENSO_CUENTA:-$(gcloud billing accounts list --filter=open=true --format='value(name.basename())')}"
+  CUENTA="${ENSO_CUENTA:-}"
+  [[ -n "$CUENTA" ]] || CUENTA="$(gcloud billing accounts list --filter=open=true --format='value(name.basename())')" ||
+    falla "Google no dejó ver la facturación; arriba está lo que contestó. No se creó nada."$'\n'"$(otra_cuenta)"
   [[ -n "$CUENTA" ]] || falla "esta cuenta de Google todavía no tiene la facturación activada: https://console.cloud.google.com/billing"
   [[ "$CUENTA" != *$'\n'* ]] || falla "hay varias cuentas de facturación. Elegir una y repetir con ENSO_CUENTA=… delante:"$'\n'"$CUENTA"
 }
@@ -67,7 +81,7 @@ prepara_proyecto() {
     storage.googleapis.com iam.googleapis.com logging.googleapis.com billingbudgets.googleapis.com cloudbilling.googleapis.com
   CUBETA="$PROYECTO-memoria"
   CALCULA="calcula@$PROYECTO.iam.gserviceaccount.com"
-  RELOJ="reloj@$PROYECTO.iam.gserviceaccount.com"
+  RELOJ="reloj-tormentas@$PROYECTO.iam.gserviceaccount.com"
   IMAGENES="$REGION-docker.pkg.dev/$PROYECTO/$NOMBRE"
 }
 
@@ -116,7 +130,7 @@ cuenta() { hay gcloud iam service-accounts describe "$1@$PROYECTO.iam.gserviceac
 pone_cuentas() {
   dice "Permisos: una cuenta que calcula y otra que solo puede encenderla"
   insiste cuenta calcula "Calcula las tormentas"
-  insiste cuenta reloj "Enciende el calculo"
+  insiste cuenta reloj-tormentas "Enciende el calculo"  # Google pide de 6 a 30 letras
 }
 
 # Sin la papelera de siete días que Google pone sola: la memoria se reemplaza 96 veces al día, y las borradas se cobrarían.

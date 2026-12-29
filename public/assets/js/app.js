@@ -6,7 +6,9 @@
 // de una publicación no coinciden entre sí (publicationId distinto), se
 // muestra un aviso y no se mezclan.
 
-import { html, raw, esc, safeUrl, $, $$, storage, routeOwner } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, storage, routeOwner, conSenas } from './lib/dom.js';
+import * as RUTA from './lib/ruta.js';
+import * as LUGAR from './lib/lugar.js';
 import * as F from './lib/format.js';
 import { pide, insiste, alFaltar, espera } from './lib/archivo.js';
 import { DEP_NAMES } from './lib/departamentos.js';
@@ -33,7 +35,7 @@ const DATA = 'data/';
 // files: lo ya leído de cada archivo (null si no es de esta publicación); pending: lo que se está pidiendo, para que
 // dos vistas que piden lo mismo a la vez compartan una sola descarga; failed: lo que se pidió y no llegó;
 // wanted: qué pintado de la página pidió cada archivo por última vez.
-export const S = { dash: null, files: {}, pending: {}, failed: new Set(), wanted: {}, pub: null, mismatch: [], navigated: false, newer: null, checkedAt: 0 };
+export const S = { dash: null, files: {}, pending: {}, failed: new Set(), wanted: {}, pub: null, mismatch: [], unknown: '', newer: null, checkedAt: 0 };
 
 // ---------------------------------------------------------------------------
 // Datos
@@ -769,7 +771,7 @@ VIEWS.historia = {
 
 VIEWS.memoria = memoriaView;
 VIEWS.boletin = { title: boletinView.title, render: () => boletinView.render(), after: () => boletinView.after(load) };
-VIEWS.zona = { title: zonaView.title, render: () => html`${raw(String(zonaView.render()))}${freshnessPanel('zona')}`, after: () => zonaView.after(load, latest('icen'), faltaPorLectura) };
+VIEWS.zona = { title: zonaView.title, render: () => html`${raw(String(zonaView.render()))}${freshnessPanel('zona')}`, after: () => zonaView.after(load, latest('icen'), faltaPorLectura), cambia: () => zonaView.cambia?.() };
 
 VIEWS.datos = {
   title: 'Datos',
@@ -1018,7 +1020,7 @@ const kindText = (it) => (it.kind && !it.ended ? html` · <span class="muted">${
 const CLASE = { pronostico: 'pronóstico', 'en-curso': 'situación en curso', reporte: 'reporte' };
 
 function officialItem(it, dep) {
-  const when = it.date ? html`<time datetime="${it.date}">${it.date.length > 10 ? F.fmtDateTime(it.date).replace(' (hora de Lima)', '') : F.fmtDate(it.date)}</time>` : '';
+  const when = it.date ? html`<time datetime="${it.date}">${F.fmtIssued(it.date, it.source)}</time>` : '';
   return html`<li class="feed-item">
     <div class="feed-meta"><span class="feed-inst">${it.institution}</span>${when ? html` · ${when}` : ''}${kindText(it)}</div>
     <h3 class="feed-title">${titulo(it, it.title)}</h3>
@@ -1389,42 +1391,168 @@ VIEWS.asistente = { title: 'Asistente', render: () => assistantView.render(), af
 // ---------------------------------------------------------------------------
 // Las pestañas y su agrupación en la versión B están en sitio.js (NAV, GROUPS).
 
-function routeName() {
-  const h = location.hash.replace(/^#\/?/, '').split('?')[0];
-  return VIEWS[h] ? h : '';
-}
+const esVista = (n) => Object.prototype.hasOwnProperty.call(VIEWS, n);
 
 let rendering = 0;
+let shown = null; // el nombre de la vista pintada (null antes de la primera)
 // Los archivos que no son de la publicación (lib/archivo.js) avisan igual que ``load``: solo a la vista que los pidió.
 alFaltar((path) => {
   const my = rendering;
   return () => { if (my === rendering) { S.failed.add(path); renderBanner(); } };
 });
-async function render() {
-  const name = routeName();
+
+const tomar = () => (shown === null ? null : LUGAR.tomaLugar($('#main')));
+
+/** Pinta ``name`` en la página. Lo de siempre al cambiar de vista, menos adónde mirar: eso lo decide ``render``. */
+function paint(name, view, main) {
+  if (S.failed.size) { S.failed.clear(); renderBanner(); }
+  if (shown !== null) LUGAR.conserva(main, shown);
+  main.innerHTML = String(view.render());
+  LUGAR.reponeVisita(main, name);
+  shown = name;
+  viewReady(); // la versión B pliega antes de que lleguen los gráficos: sin salto de la página
+  // La cabecera ya está: lo que se le agrega (el botón del recorrido) entra ahora y no cuando llegan los datos de la
+  // vista, segundos después, empujando todo hacia abajo (CLS 0,14 en Mapa y 0,24 en Noticias en un celular lento).
+  document.dispatchEvent(new CustomEvent('view:painted', { detail: name }));
+  document.title = `${view.title} · ${SITE.name}`;
+}
+
+/** Adónde mira la persona tras pintar. Una pestaña nueva: arriba y con el foco en su contenido. Las demás veces, el
+ * lugar donde estaba, que se sostiene mientras llegan los datos. La primera vista de la visita no mueve el foco. */
+function land(how, place, main) {
+  const top = how === 'nueva' || !place;
+  if (how !== 'abre' && (top || document.activeElement === document.body)) main.focus({ preventScroll: true });
+  if (!top) return LUGAR.sostiene(main, place, { firme: how !== 'estado' });
+  LUGAR.sueltaTodo();
+  if (how !== 'abre') window.scrollTo(0, 0);
+  return null;
+}
+
+/**
+ * Pinta la vista de la dirección. ``how`` dice por qué:
+ *   abre     la primera vista de la visita (con ``place`` si recargó o volvió de otro sitio)
+ *   nueva    otra pestaña
+ *   vuelve   Atrás o Adelante: ``place`` es donde estaba
+ *   estado   otro estado de la misma pestaña (otro lugar en Mi zona): se queda donde está
+ *   repinta  la misma dirección otra vez (Reintentar, otra forma del mapa): vuelve todo, también lo escrito
+ */
+async function render(how = 'repinta', place = tomar()) {
+  const { vista: name = shown || '' } = RUTA.leeDireccion(location.hash, esVista);
   const view = VIEWS[name];
   const main = $('#main');
   const my = ++rendering;
   // Sin la publicación todavía no hay vista que pintar, pero la pestaña que se pidió ya se marca: con mala red el menú
   // decía «Resumen» varios segundos en la dirección de otra.
   if (!S.dash) { markTab(name); return; }
-  enterView(name);
-  if (S.failed.size) { S.failed.clear(); renderBanner(); }
-  main.innerHTML = String(view.render());
-  viewReady(); // la versión B pliega antes de que lleguen los gráficos: sin salto de la página
-  // La cabecera ya está: lo que se le agrega (el botón del recorrido) entra ahora y no cuando llegan los datos de la
-  // vista, segundos después, empujando todo hacia abajo (CLS 0,14 en Mapa y 0,24 en Noticias en un celular lento).
-  document.dispatchEvent(new CustomEvent('view:painted', { detail: name }));
-  document.title = `${view.title} · ${SITE.name}`;
-  if (S.navigated) { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
-  S.navigated = true;
+  enterView(name, { misma: name === shown });
+  paint(name, view, main);
+  const hold = land(how, place, main);
   // Si la persona ya se fue a otra sección, lo que falle al terminar esta (un gráfico que ya no está) no es un error.
-  try { if (view.after && my === rendering) await view.after(); } catch (e) { if (my === rendering) console.error(e); }
+  try { if (view.after) await view.after(); } catch (e) { if (my === rendering) console.error(e); }
   // Una vista que la persona ya dejó no anuncia que está lista: el tutorial, que espera «view:ready» para seguir,
   // creería que ya llegó la pestaña nueva y buscaría su contenido en la anterior.
   if (my !== rendering) return;
+  finish(name, hold, how);
+}
+
+/** La vista terminó de pintarse: se anuncia y se deja de sostener el lugar de la persona. */
+function finish(name, hold, how) {
   viewReady();
+  hold?.termina({ misma: how !== 'estado' });
   document.dispatchEvent(new CustomEvent('view:ready', { detail: name }));
+}
+
+/** Otro estado de la pestaña que ya se ve. Si la vista sabe cambiar sin pintarse de nuevo (``cambia``), solo cambia
+ * eso; si no, se pinta otra vez y la persona sigue donde estaba. */
+function changeState(place, how) {
+  if (!VIEWS[shown].cambia?.()) return render(how, place);
+  LUGAR.sostiene($('#main'), place, { firme: how === 'vuelve' }).termina({ misma: false });
+  document.dispatchEvent(new CustomEvent('view:ready', { detail: shown }));
+  return null;
+}
+
+/** La misma pestaña desde el menú: su principio, sin perder lo que la persona escribió. */
+function toTop() {
+  $('#main').focus({ preventScroll: true });
+  return { ...tomar(), y: 0, ancla: null, foco: null };
+}
+
+let byMenu = false; // el último enlace tocado está en el menú o en el pie, no en la vista
+
+/** «#una-parte» escrita en la dirección: se muestra esa parte y la barra vuelve a decir la pestaña. */
+function onAnchor(id, before) {
+  RUTA.parte(tomar, before);
+  const el = document.getElementById(id);
+  if (el) RUTA.muestra(el);
+}
+
+/** Cambió la dirección. Ver lib/ruta.js: otra pestaña, otro estado de esta o una parte de la página. */
+function onAddress(e) {
+  const fromMenu = byMenu;
+  byMenu = false;
+  const to = RUTA.leeDireccion(location.hash, esVista);
+  if (S.dash && to.parte) { onAnchor(to.parte, new URL(e.oldURL).hash); return; }
+  const here = tomar();
+  const back = RUTA.llega(() => here);
+  if (!S.dash) { render('abre', null); return; }
+  sayUnknown(to.falta);
+  if (to.vista !== shown) render(back ? 'vuelve' : 'nueva', back);
+  else if (back) changeState(back, 'vuelve');
+  else changeState(fromMenu ? toTop() : here, 'estado');
+}
+
+/** Un enlace viejo o mal copiado abría el Resumen sin decir nada, como si fuera lo pedido. */
+function sayUnknown(name = '') {
+  if (S.unknown === name) return;
+  S.unknown = name;
+  renderBanner();
+}
+
+/** Un toque en un enlace de la propia página. Los de una parte («#bol-privacy») no cambian la dirección. */
+function onLink(e) {
+  const a = RUTA.enlaceInterno(e);
+  if (!a) return;
+  const href = a.getAttribute('href');
+  const to = RUTA.leeDireccion(href, esVista);
+  if (to.parte) { e.preventDefault(); goTo(to.parte); return; }
+  byMenu = !a.closest('#main');
+  if (href !== location.hash) return;
+  // La misma dirección no dispara nada: el menú lleva al principio de la pestaña; un enlace de la vista la rehace.
+  e.preventDefault();
+  changeState(byMenu ? toTop() : tomar(), 'estado');
+  byMenu = false;
+}
+
+/** Va a una parte de la página. Saltar al contenido no deja un paso en el historial; lo demás sí: Atrás vuelve. */
+function goTo(id) {
+  const el = document.getElementById(id);
+  if (!el) { waitFor(id); return; }
+  if (id !== 'main') RUTA.paso(tomar);
+  LUGAR.sueltaTodo();
+  RUTA.muestra(el);
+}
+
+/** La parte todavía no se dibuja (la vista espera sus datos): se va a ella cuando la vista está lista. */
+function waitFor(id) {
+  document.addEventListener('view:ready', () => {
+    const el = document.getElementById(id);
+    if (el) { LUGAR.sueltaTodo(); RUTA.muestra(el); }
+  }, { once: true });
+}
+
+/** Atrás desde una parte de la página: lo pintado es lo mismo, solo se vuelve al lugar. */
+function onPop() {
+  if (!S.dash || !RUTA.mismaPagina()) return;
+  const place = RUTA.llega(tomar);
+  if (place) LUGAR.sostiene($('#main'), place).termina();
+}
+
+/** Al abrir con «#bol-sub» (un enlace copiado o abierto en otra ventana): la pestaña de esa parte, y después la parte. */
+function openAnchor() {
+  const { parte } = RUTA.leeDireccion(location.hash, esVista);
+  if (!parte) return;
+  RUTA.corrige(`#/${RUTA.pestanaDe(parte)}`);
+  waitFor(parte);
 }
 
 /** Horas desde que se generó la publicación que muestra la página. */
@@ -1459,8 +1587,11 @@ const failedNote = () => html`<div class="notice notice-warn" role="status">${ra
 
 function wireBanner(b) {
   $('#pub-reload', b)?.addEventListener('click', () => location.reload());
-  $('#data-retry', b)?.addEventListener('click', render);
+  $('#data-retry', b)?.addEventListener('click', () => render());
 }
+
+/** El estado de las fuentes, si en la última actualización alguna no respondió con normalidad. */
+const unhealthy = () => (['error', 'critical'].includes(S.dash?.health?.worst) ? S.dash.health : null);
 
 function renderBanner() {
   const b = $('#banner');
@@ -1470,8 +1601,9 @@ function renderBanner() {
   if (S.newer) parts.push(html`<div class="notice notice-info" role="status">${raw(ICON.info)}<p>Hay una actualización más reciente (${F.fmtDateTime(S.newer.generatedAt)}). <button type="button" class="linkish" id="pub-reload">Ver los datos nuevos</button></p></div>`);
   if (S.mismatch.length && !S.newer) parts.push(html`<div class="notice notice-alert" role="alert">${raw(ICON.octagon)}<p>Algunos archivos (${S.mismatch.join(', ')}) pertenecen a otra publicación y no se muestran. <button type="button" class="linkish" id="pub-reload">Recargar la página</button></p></div>`);
   if (S.failed.size) parts.push(failedNote());
-  const h = S.dash?.health;
-  if (h && ['error', 'critical'].includes(h.worst)) parts.push(html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>En la última actualización ${h.sourcesTotal - h.sourcesOk} de ${h.sourcesTotal} fuentes no respondieron con normalidad. Los datos afectados muestran su fecha real. <a href="#/metodologia">Ver detalle</a></p></div>`);
+  if (S.unknown) parts.push(html`<div class="notice notice-warn" role="status">${raw(ICON.triangle)}<p>Este sitio no tiene la página que pide ese enlace. El enlace puede ser antiguo o estar mal copiado. Esto es el Resumen; el resto está en el menú.</p></div>`);
+  const h = unhealthy();
+  if (h) parts.push(html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>En la última actualización ${h.sourcesTotal - h.sourcesOk} de ${h.sourcesTotal} fuentes no respondieron con normalidad. Los datos afectados muestran su fecha real. <a href="#/metodologia">Ver detalle</a></p></div>`);
   const age = pubAgeHours();
   if (age > 36 && !S.newer) parts.push(html`<div class="notice notice-warn">${raw(ICON.clock)}<p>La publicación tiene ${ageText(age)} sin actualizarse. Las fechas de cada dato siguen siendo correctas.</p></div>`);
   b.innerHTML = parts.map(String).join('');
@@ -1498,23 +1630,25 @@ async function checkPublication() {
   renderBanner();
 }
 
-/** En el teléfono la cabecera fija ocupaba 115 px (marca y botones, 66; menú, 49) de unos 650 visibles. La fila de la
- * marca sube con la página y queda fijo solo el menú: la cabecera se pega con un ``top`` negativo del alto de esa fila
- * (``--hdr-row``, que cambia si el nombre ocupa dos líneas). Durante el tutorial (``html.tour-on``) la cabecera
- * entera vuelve a quedar fija (app.css). */
-export function trackHeaderRow(doc = document) {
-  const row = doc.querySelector('.header-inner');
-  if (!row || typeof ResizeObserver === 'undefined') return null;
-  const set = () => doc.documentElement.style.setProperty('--hdr-row', `${row.offsetHeight}px`);
+/** El alto de la cabecera, medido: ``--hdr-h`` entera y ``--hdr-row`` la fila de la marca. Con ellos app.css deja sitio
+ * bajo la cabecera a todo lo que se enfoca o se trae a la vista (scroll-padding-top; antes era una constante de 76 px y
+ * la cabecera mide de 50 a 164) y, en el teléfono o en una pantalla baja, deja fijo solo el menú: la cabecera se pega
+ * con un ``top`` negativo. Durante el tutorial (``html.tour-on``) la cabecera entera vuelve a quedar fija. */
+export function trackHeader(doc = document) {
+  const head = doc.querySelector('.site-header'), row = doc.querySelector('.header-inner');
+  if (!head || !row || typeof ResizeObserver === 'undefined') return null;
+  const { style } = doc.documentElement;
+  const set = () => { style.setProperty('--hdr-h', `${head.offsetHeight}px`); style.setProperty('--hdr-row', `${row.offsetHeight}px`); };
   const ro = new ResizeObserver(set);
+  ro.observe(head);
   ro.observe(row);
   set();
   return ro;
 }
 
 function shell() {
-  initSite({ rerender: () => render() });
-  trackHeaderRow();
+  initSite({ rerender: () => render('estado') }); // otra versión de la vista: no se vuelven a pulsar los botones de la anterior
+  trackHeader();
   $('#disclaimer').textContent = DISCLAIMER;
   const theme = storage('enso-theme');
   if (theme) document.documentElement.dataset.theme = theme;
@@ -1544,8 +1678,7 @@ function sayThemeNotKept() {
 function syncThemeBtn() {
   const dark = (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
   const b = $('#theme-btn');
-  b.setAttribute('aria-pressed', String(dark));
-  b.setAttribute('aria-label', dark ? 'Usar tema claro' : 'Usar tema oscuro');
+  b.setAttribute('aria-pressed', String(dark)); // el nombre («Tema oscuro») no cambia: lo que cambia es si está puesto
   b.innerHTML = dark ? ICON.sun : ICON.moon;
 }
 
@@ -1581,9 +1714,16 @@ async function firstRead() {
 
 async function boot() {
   shell();
-  window.addEventListener('hashchange', render);
-  render(); // sin la publicación solo marca la pestaña
+  const place = RUTA.empieza(tomar);
+  conSenas(() => RUTA.siguiente(tomar));
+  openAnchor();
+  const asked = location.hash;
+  window.addEventListener('popstate', onPop);
+  window.addEventListener('hashchange', onAddress);
+  document.addEventListener('click', onLink);
+  render('abre', null); // sin la publicación solo marca la pestaña
   await firstRead();
+  S.unknown = RUTA.leeDireccion(location.hash, esVista).falta || '';
   $('#pub-info').textContent = `Actualizado: ${F.fmtDateTime(S.dash.generatedAt)} · Publicación ${S.pub}`;
   renderBanner();
   S.checkedAt = Date.now();
@@ -1593,7 +1733,7 @@ async function boot() {
   setInterval(checkPublication, CHECK_MS);
   // Antes de la primera vista, para que su botón entre con la cabecera (view:painted).
   const tour = new Tour({ getData: () => S.dash, navigate: (r) => { if (location.hash !== r) location.hash = r; } });
-  await render();
+  await render('abre', location.hash === asked ? place : null);
   $('#help-btn').addEventListener('click', () => tour.openMenu());
   tour.maybeResume();
   tour.decorate();

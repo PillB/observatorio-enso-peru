@@ -12,7 +12,7 @@ import { cuando, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
 export { cifra, nombreDe, PALABRA };
 
 export const DIMENSIONES = [
-  ['lluvia', 'Lluvia'], ['rios', 'Ríos y embalses'], ['quebradas', 'Quebradas'], ['agua', 'Agua'], ['transporte', 'Transporte'],
+  ['lluvia', 'Lluvia'], ['rios', 'Ríos y embalses'], ['quebradas', 'Quebradas'], ['lagunas', 'Lagunas glaciares'], ['agua', 'Agua'], ['luz', 'Electricidad'], ['transporte', 'Transporte'],
   ['combustible', 'Energía'], ['enfermedades', 'Enfermedades'], ['salud', 'Salud'], ['medicinas', 'Medicinas'], ['impacto', 'Impacto humano'], ['social', 'Problemas sociales'], ['alimentos', 'Alimentos'], ['enfen', 'ENFEN'],
 ];
 
@@ -145,12 +145,21 @@ export const ultimoRango = (f) => Math.max(rangoDe(f), ...quedaron(f.lista).map(
 
 export const estabaEn = ({ rango, donde }) => `estaba en ${PALABRA[rango].toLowerCase()} en ${donde}`;
 
+/** El aviso de lluvia trae siempre los 25 departamentos, con o sin aviso. Si llegó cortado, que los demás estén en calma no dice nada de los que no vinieron. */
+export function deptosSinLluvia(lista) {
+  const suyos = lista.filter((i) => i.familia === 'aviso-lluvia'), leidos = new Set(suyos.filter((i) => vivo(i) && i.rango !== null).map((i) => i.ambito.codigo));
+  return suyos.length ? Object.keys(DEP_NAMES).filter((codigo) => !leidos.has(codigo)).length : 0;
+}
+function deptosSinLeer(lista) {
+  const faltan = deptosSinLluvia(lista);
+  return faltan ? { nombre: `el aviso de lluvia en ${faltan === 1 ? '1 departamento' : `${faltan} departamentos`}`, institucion: lista.find((i) => i.familia === 'aviso-lluvia').institucion } : null;
+}
 /** La fila cuando alguna fuente da nivel. Un «sin peligro» con otra fuente de avisos caída no se puede afirmar. */
 function conNivel(lista) {
   const leidos = lista.filter((i) => vivo(i) && i.rango !== null).sort((a, b) => b.rango - a.rango);
   if (!leidos.length) return null;
   const rango = leidos[0].rango;
-  const caida = lista.find((i) => !vivo(i) && daNivel(i));
+  const caida = lista.find((i) => !vivo(i) && daNivel(i)) || deptosSinLeer(lista);
   if (rango === 0 && caida) return { chip: 'sin_dato', palabra: 'Incompleto', texto: `Falta: ${caida.nombre.toLowerCase()} (${caida.institucion})`, hora: leidos[0].datosHasta };
   const peores = leidos.filter((i) => i.rango === rango);
   const donde = rango === 0 ? 'Ninguna zona con aviso' : lugares(peores, lista), texto = rango === 0 ? donde : dondeRigeNivel(peores, lista);
@@ -185,7 +194,7 @@ function dengue(lista, corto) {
 
 /** El departamento donde el dengue sube más rápido. Con menos de cien casos en la semana, dos más ya son un porcentaje
  * enorme: no cuentan. */
-const CASOS_MINIMOS = 100;
+export const CASOS_MINIMOS = 100;
 function dondeSube(lista) {
   const casos = new Map(lista.filter((i) => i.familia === 'dengue-se').map((i) => [i.ambito.codigo, i.valor]));
   const [mayor] = lista.filter((i) => i.familia === 'dengue-cambio' && i.ambito.nivel === 'departamento' && vivo(i) && i.valor > 0 && casos.get(i.ambito.codigo) >= CASOS_MINIMOS)
@@ -293,14 +302,7 @@ function sinVigente(todos, ahora) {
 
 /** Qué cuenta el número, cuando su unidad sola no lo dice. */
 const CUENTA = { 'umbral-lluvia': 'sobre su umbral', 'rio-umbral': 'sobre su umbral', 'quebradas-distritos': 'con aviso' };
-/** Qué es la parte y qué es el total. «20 de 26 cortes en curso» se leía como 20 en curso, y en curso están los 26. */
-const PARTE = { 'agua-imprevistos': ['imprevisto', 'imprevistos', 'en curso'], vias: ['cerrado', 'cerrados', 'afectados'] };
-
-function cifraConCuenta(i) {
-  const [uno, varios, total] = PARTE[i.familia] || [];
-  if (!total || !i.denominador) return [cifra(i), CUENTA[i.familia]].filter(Boolean).join(' ');
-  return `${fmtNumber(i.valor)} ${i.valor === 1 ? uno : varios} de ${fmtNumber(i.denominador)} ${total}`;
-}
+const cifraConCuenta = (i) => [cifra(i), CUENTA[i.familia]].filter(Boolean).join(' ');
 
 /** El número que acompaña a un nivel: el del propio lugar en ese nivel. El de otro lugar no: «Piura, 72,5 %» con el embalse
  * de Arequipa sería falso. Un total del país solo si se sabe decir qué cuenta (``CUENTA``): «Piura, 634,8 km» con los
@@ -387,7 +389,30 @@ function porCortes(lista) {
   return pais ? { ...(rango ? { chip: `r${rango}`, palabra: PALABRA[rango] } : { chip: 'conteo', palabra: 'Conteo' }), texto: juntas(deImprevistos, deLargos), cinta: deLargos, hora: pais.datosHasta, de: pais, propio: true, ocurre: true } : null;
 }
 
+/** Lo que la cuenta dice de sí misma si viene de una copia. */
+const deCopia = (i) => (i?.estado === 'atrasado' ? i.motivo : '');
+
+/** Los cortes de luz imprevistos aún sin retorno. Solo se nombran los del color de la fila. Si vienen de una copia, se dice. */
+function porLuz(lista) {
+  const abiertos = eventosDe(lista, 'luz-sin-retorno'), rango = Math.max(0, ...abiertos.map(colorPropio));
+  if (!rango) return null;
+  const suyos = abiertos.filter((i) => colorPropio(i) === rango), cuenta = lista.find((i) => i.familia === 'luz-abiertos');
+  const texto = `Cortes aún sin retorno en ${enumera(porDepto(suyos).map(([nombre]) => nombre))}`;
+  return { chip: `r${rango}`, palabra: PALABRA[rango], texto: juntas(texto, deCopia(cuenta)), hora: suyos[0].datosHasta,
+    de: [cuenta].find((i) => i && vivo(i)), propio: true, ocurre: true };
+}
+
+/** Sin ninguno abierto: cuántos hubo en el día. Las empresas registran tarde, y por eso no se dice «no hay cortes». */
+function luz(lista, sueltos) {
+  const cuenta = lista.find((i) => i.familia === 'luz-cortes' && i.ambito.codigo === 'PE' && vivo(i));
+  if (!cuenta || eventosDe(sueltos, 'luz-sin-retorno').length) return null;
+  const abiertos = lista.find((i) => i.familia === 'luz-abiertos' && vivo(i))?.valor;
+  if (abiertos) return { chip: 'conteo', palabra: 'Conteo', texto: `${fmtNumber(abiertos)} ${abiertos === 1 ? 'corte' : 'cortes'} de luz aún sin retorno; no llegó el detalle`, hora: cuenta.datosHasta, ocurre: true };
+  return { chip: 'conteo', palabra: 'Conteo', texto: cuenta.valor ? `${fmtNumber(cuenta.valor)} ${cuenta.valor === 1 ? 'corte' : 'cortes'} de luz en 24 horas; ningún imprevisto de esas 24 horas sigue sin retorno` : 'Las empresas no registraron cortes de luz en 24 horas', hora: cuenta.datosHasta, calma: true };
+}
+
 function rojoPropio(id, lista) {
+  if (id === 'luz') return porLuz(lista);
   if (id === 'combustible') return emergencias(lista);
   if (id === 'agua') return porCortes(lista);
   const vias = id === 'transporte' && porVias(lista);
@@ -428,7 +453,7 @@ function registrado(lista) {
   return i ? { chip: 'conteo', palabra: 'Registrado', texto: `${recorta(i.nombre)}, ${i.ambito.nombre}`, hora: i.datosHasta, de: i } : null;
 }
 
-const deSuTema = (lista, sueltos) => protestas(lista) || combustible(lista, sueltos) || medicinas(lista, sueltos) || contagio(lista) || deSalud(lista) || precios(lista) || soloConteo(lista);
+const deSuTema = (lista, sueltos) => protestas(lista) || combustible(lista, sueltos) || luz(lista, sueltos) || medicinas(lista, sueltos) || contagio(lista) || deSalud(lista) || precios(lista) || soloConteo(lista);
 
 /** Lo que dice una fila cuando ninguna fuente le pone nivel: lo de su tema o, si es más nuevo, lo registrado a mano. */
 function sinNivel(lista, sueltos) {
@@ -469,9 +494,21 @@ function conPropio(id, { lista, sueltos }, oficial, ahora) {
   return { ...propio, texto: `${propio.texto}${nivelTapado(oficial, ultimoNivel(lista, ahora))}`, falta: oficial.falta, oficial };
 }
 
+/** Las lagunas: las del color más alto por su nombre y, aparte, las que están en uno menor. En verde se dice cuántas no publican su nivel: ese
+ * verde no tiene una medición a la vista. */
+export const sinMedida = (i) => i.rango === 0 && !/\d/.test(i.nivel.texto);
+function deLagunas(fila, lista) {
+  if (!fila.peores) return fila;
+  const vivas = lista.filter((i) => vivo(i) && i.rango !== null), sin = vivas.filter(sinMedida).length;
+  if (!rangoDe(fila)) return { ...fila, texto: `${n(vivas.length, 'laguna', 'lagunas')} en verde${sin ? `; ${fmtNumber(sin)} sin nivel publicado` : ''}` };
+  const otras = [2, 1].filter((r) => r < rangoDe(fila)).map((r) => [r, vivas.filter((i) => i.rango === r)]).filter(([, l]) => l.length);
+  return { ...fila, texto: juntas(fila.texto, ...otras.map(([r, l]) => `en ${PALABRA[r].toLowerCase()}, ${enumera(l.map((i) => i.ambito.nombre))}`)) };
+}
+
 /** La fila de un tema con lo reciente. Un hecho registrado a mano sin nivel no se pierde: si no llena la fila, suma
  * su lugar o, si la fila ya nombra ese lugar por otro motivo, el hecho entero. */
 function filaDe(id, datos, ahora) {
+  if (id === 'lagunas') return deLagunas(deFuentes(datos, ahora), datos.lista);
   const fila = conPropio(id, datos, deFuentes(datos, ahora), ahora), mano = registrado(datos.lista);
   if (!mano || fila.de === mano.de) return fila;
   if (fila.chip === 'r0') return { ...mano, oficial: fila };
@@ -486,7 +523,7 @@ function filaDe(id, datos, ahora) {
 const yaPaso = (f) => Boolean(f.peores?.some((i) => !['aviso', 'modelo'].includes(i.clase)));
 /** Lo que se registra a mano en estos temas ya ocurrió, con el nivel que sea o sin él: un puente cerrado, un saqueo. En salud,
  * medicinas y alimentos se registra lo que puede agravarse: ahí solo un rojo es crisis. */
-const YA_OCURRE = new Set(['agua', 'transporte', 'combustible', 'social', 'impacto']);
+const YA_OCURRE = new Set(['agua', 'luz', 'transporte', 'combustible', 'social', 'impacto']);
 const aMano = (f) => YA_OCURRE.has(f.id) && f.lista.some((i) => i.clase === 'manual' && vivo(i) && i.rango !== 0 && i.valor !== 0);
 const conVictimas = (f) => f.id === 'impacto' && f.chip === 'conteo' && f.de?.valor > 0;
 const sinNoticia = (f) => f.calma || ['r0', 'sin_dato'].includes(f.chip) || (f.chip === 'atrasado' && !f.estaba);
@@ -550,11 +587,21 @@ function avisosDe(f) {
     texto: [dondeRigeNivel(peores, f.lista, lugaresDichos), cifraDe({ chip: 'r3', peores }, f.lista).cifra].filter(Boolean).join(' · '), hora: masViejo(peores) }));
 }
 
-/** Los cortes imprevistos en rojo, por departamento. ``null`` si solo llegó su conteo: entonces no se sabe cuántos lo están. */
+const EN_ROJO = { agua: ['corte-imprevisto', 'corte imprevisto', 'cortes imprevistos'], luz: ['luz-sin-retorno', 'corte aún sin retorno', 'cortes aún sin retorno'] };
+/** Un corte de luz que toca dos departamentos llega una vez por cada uno: «registro-departamento». */
+const registro = (i) => i.id.replace(/^(luz-.*)-\d\d$/, '$1');
+const registros = (l) => new Set(l.map(registro)).size;
+/** Cada corte una sola vez, con todos sus departamentos. */
+const porRegistro = (l) => [...new Set(l.map(registro))].map((id) => {
+  const suyos = l.filter((i) => registro(i) === id);
+  return suyos.length === 1 ? suyos[0] : { ...suyos[0], ambito: { ...suyos[0].ambito, nombre: enumera(suyos.map((i) => i.ambito.nombre)) } };
+});
+
+/** Los cortes en rojo, por departamento. ``null`` si solo llegó su conteo: entonces no se sabe cuántos lo están. */
 function cortesEnRojo(f) {
-  const cortes = f.id === 'agua' ? eventosDe(f.lista, 'corte-imprevisto') : [], rojos = cortes.filter(esRojoPropio);
+  const [familia, uno, varios] = EN_ROJO[f.id] || [], cortes = eventosDe(f.lista, familia), rojos = cortes.filter(esRojoPropio), n = registros(rojos);
   if (!cortes.length) return null;
-  return `${fmtNumber(rojos.length)} ${rojos.length === 1 ? 'corte imprevisto' : 'cortes imprevistos'} en rojo: ${porDepto(rojos).map(([nombre, n]) => `${nombre} ${fmtNumber(n)}`).join(', ')}`;
+  return `${fmtNumber(n)} ${n === 1 ? uno : varios} en rojo: ${porDepto(rojos).map(([nombre, n]) => `${nombre} ${fmtNumber(n)}`).join(', ')}`;
 }
 
 /** El texto de una fila sin lo que no está en rojo, si lo tiene aparte. */
@@ -579,7 +626,7 @@ const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, ...propioDe(i), te
 export function alertasRojas(filas) {
   const avisos = filas.flatMap(avisosDe);
   const resumen = filas.flatMap(resumenPropio);
-  const sueltos = filas.flatMap((f) => eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'corte-programado', 'tramo').slice(0, EN_CINTA).map(suceso(f)));
+  const sueltos = filas.flatMap((f) => porRegistro(eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'corte-programado', 'luz-sin-retorno', 'tramo')).slice(0, EN_CINTA).map(suceso(f)));
   return [...avisos, ...resumen, ...sueltos];
 }
 
@@ -591,7 +638,7 @@ const rojoCallado = (ahora) => (f) => {
 };
 
 /** Las fuentes de los rojos propios. Las oficiales se reconocen por ``daNivel``. */
-const DAN_ROJO = new Set(['mtc-vias', 'mtc-tramos', 'sunass-cortes', 'sunass-detalle', 'minem-emergencias', 'minem-emergencia']);
+const DAN_ROJO = new Set(['mtc-vias', 'mtc-tramos', 'sunass-cortes', 'sunass-detalle', 'minem-emergencias', 'minem-emergencia', 'osinergmin-luz', 'osinergmin-cortes']);
 const calla = (ahora) => (f) => f.estado === 'error' || f.estado === 'atrasado' || (f.datosHasta && horasDesde(f.datosHasta, ahora) > f.maxAtrasoHoras);
 /** ¿Falló o está vencida una fuente que puede dar rojo a este tema? No se sabe entonces si hay uno. Se mira la fuente: un hueco
  * suelto de una que sí está al día, como una estación muda, no cuenta, porque los hay siempre. */
@@ -600,13 +647,17 @@ const sinRespuesta = (externo, ahora) => {
   return (f) => f.lista.some((i) => caidas.has(i.fuente) && (daNivel(i) || DAN_ROJO.has(i.fuente)));
 };
 
+/** Los temas que solo pinta un aviso oficial: sin su dato no se sabe si hay un rojo, aunque la fuente diga que respondió o no haya dejado ni una fila. */
+const DE_AVISO = { lluvia: 'senamhi-avisos', quebradas: 'senamhi-quebradas', rios: 'senamhi-rios' };
+const sinAviso = ({ fuentes }) => (f) => f.chip === 'sin_dato' && fuentes.some((x) => x.id === DE_AVISO[f.id]);
+
 /** Qué dice la cinta cuando no lleva ningún rojo. «Sin rojos» solo se afirma si se leyó todo lo que puede darlo. ``falta`` son los
  * temas en los que puede haber uno que no llegó: se dicen también cuando la cinta lleva los de otros temas. */
 const TEMAS = ['tema', 'temas'];
 export function sinRojos(filas, externo, ahora) {
   if (!externo) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'No llegaron los indicadores de las instituciones.' };
   if (!externo.indicadores.length) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'El documento de las instituciones llegó vacío.' };
-  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), caidos = filas.filter(sinRespuesta(externo, ahora)).map((f) => f.titulo);
+  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), respuesta = sinRespuesta(externo, ahora), muda = sinAviso(externo), caidos = filas.filter((f) => respuesta(f) || muda(f)).map((f) => f.titulo);
   const falta = [...new Set([...callados, ...caidos])];
   if (callados.length) return { falta, rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados, NOMBRADOS, TEMAS)}: su hora va en cada fila.` };
   if (caidos.length) return { falta, rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos, NOMBRADOS, TEMAS)}: no respondió o está atrasada una fuente que puede darlos.` };
@@ -711,7 +762,19 @@ function equipo(interno) {
   };
 }
 
-function entorno(interno, ahora) {
+const PRIMERO = ['Piura', 'La Libertad']; // donde más pesa: lo pidió el dueño del Tablero (T346)
+/** Las carreteras hacia las agencias: vías nacionales cerradas en cada departamento donde hay una. Es de departamento: no dice que a
+ * esa agencia no se llegue. */
+function carreteras(tabla) {
+  const deptos = new Map(tabla.filter((x) => x.clase === 'agencia' && x.departamento).map((x) => [x.departamento, x.cierres]));
+  if (!deptos.size) return '';
+  if ([...deptos.values()].includes(null)) return 'Vías nacionales cerradas: sin dato';
+  const lugar = ([d]) => (PRIMERO.includes(d) ? PRIMERO.indexOf(d) : PRIMERO.length), orden = [...deptos].sort((a, b) => lugar(a) - lugar(b) || b[1] - a[1] || a[0].localeCompare(b[0], 'es'));
+  const van = orden.filter(([d, k]) => k > 0 || PRIMERO.includes(d)), resto = orden.length - van.length;
+  return `Vías nacionales cerradas (MTC): ${[...van.slice(0, 4).map(([d, k]) => `${d} ${k}`), van.length > 4 && `${van.length - 4} más`, resto && !van.length && 'ninguna donde hay agencias'].filter(Boolean).join(', ')}`;
+}
+
+function entorno(interno, ahora, tabla) {
   const max = interno.configuracion.maxHoras.entorno;
   const l = interno.registros.filter((r) => r.tipo === 'entorno' && horasDesde(r.corte, ahora) <= max);
   const con = (a) => l.filter((r) => r.acceso === a).length;
@@ -720,7 +783,7 @@ function entorno(interno, ahora) {
   return {
     id: 'entorno', nada: !revisadas, titulo: 'Entorno', grande: parcial && islas ? `al menos ${cuantas}` : cuantas,
     texto: parcial && !islas ? `sin poder abrir por el acceso, en ${revisadas === 1 ? 'la única sede revisada' : `las ${fmtNumber(revisadas)} sedes revisadas`}` : `no se ${islas === 1 ? 'puede' : 'pueden'} abrir por inaccesibilidad de la zona`,
-    extra: `${n(con('parcial'), 'acceso parcial', 'accesos parciales')}; ${fmtNumber(sedes - revisadas)} de ${fmtNumber(sedes)} sin revisar`,
+    extra: `${n(con('parcial'), 'acceso parcial', 'accesos parciales')}; ${fmtNumber(sedes - revisadas)} de ${fmtNumber(sedes)} sin revisar`, vias: carreteras(tabla),
   };
 }
 
@@ -774,7 +837,7 @@ export function fuentesAlDia(externo, ahora) {
   return { bien: leidas.filter((f) => alDia(f, ahora)).length, total: leidas.length };
 }
 
-const TITULAR = ['lluvia', 'rios', 'quebradas', 'transporte', 'agua'];
+const TITULAR = ['lluvia', 'rios', 'quebradas', 'transporte', 'agua', 'lagunas', 'luz'];
 
 const EN_PARTE = / \(\d+ de \d+ provincias\)$/;
 /** «Tumbes y partes de Piura»: en el titular no cabe cuántas provincias son. Los que están enteros van antes, que detrás de «partes

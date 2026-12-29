@@ -121,9 +121,9 @@ def test_switcher_changes_the_whole_site_keeps_it_and_nothing_is_lost(site, brow
     ctx, pg = _ctx(browser)
     try:
         go(pg, base, "metodologia")
-        # Sin servidor de analítica y sin elección: versión A, con las trece pestañas a la vista.
+        # Sin servidor de analítica y sin elección: versión A, con las trece pestañas (las que no caben, en «Más»).
         assert pg.locator("html").get_attribute("data-sitio") == "A"
-        assert pg.locator("#nav > a[data-route]").count() == 13
+        assert pg.locator("#nav a[data-route]").count() == 13
         btn = pg.locator("#ver-btn")
         expect(btn).to_contain_text("Versión A")
         btn.click()

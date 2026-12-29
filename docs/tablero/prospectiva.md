@@ -2,6 +2,7 @@
 
 `python/enso/tablero/prospectiva.py` escribe el documento `tablero-prospectiva/1` ([contrato](contrato/prospectiva.schema.json))
 que dibuja la pantalla «Lo que viene». Junta tres modelos. Ninguno es un aviso oficial, y la pantalla lo dice.
+Qué número lleva cada tema y cómo se pinta el mapa lo decide `porvenir.js`; el dengue llega aparte, con la lista de «Dengue por distrito».
 
 | Peligro | Modelo | Días | Lugar | Qué da |
 |---|---|---|---|---|
@@ -115,6 +116,9 @@ Todo sale de [`prueba-lluvia.json`](prueba-lluvia.json), y se rehace con:
 ```
 python -m tools.ajusta_lluvia --corridas CARPETA --estaciones CARPETA --colombia CARPETA --hasta 2026-12-28 --escribe
 ```
+
+**En «Lo que viene».** Con el corte de 60 %, el número de ciudades sería siempre cero y parecería calma. Con la corrección se cuentan desde 40 %, y la tarjeta lo dice. El verde
+se quita desde 20 %, porque lo que el modelo da como 60 % sale corregido en 26 %. Si el freno apaga la corrección, vuelven los cortes de antes.
 
 **Lo que se probó y se dejó**
 

@@ -31,7 +31,7 @@ en la cuenta cuando ya pesaba 1,1 MB, y la lista de ramas era de noviembre. Lo q
 | N.º | Fecha | Qué se cede | A cambio de qué |
 |---|---|---|---|
 | T390 | 2026-12-29 | Las probabilidades de más de 50 y 100 mm siguen dando de más: con 40 % o más de pasar de 50 mm, pasó 23 de cada 100 veces. La pantalla lo dice | No bajar, sin prueba, el número con el que se decide actuar. A veces el de 20 y el de 50 mm salen iguales, porque el de 20 no puede quedar por debajo |
-| T391 | 2026-12-29 | «Probable» casi no volverá a salir para más de 20 mm, y una zona puede bajar en el orden de «Riesgo» frente a los modelos de ríos | Que un 40 % quiera decir 40 % |
+| T391 | 2026-12-29 | «Probable» casi no volverá a salir para más de 20 mm. «Lo que viene» cuenta las ciudades desde 40 % y ya no desde 60 %, y lo dice en el nombre. Una zona puede bajar en el orden de «Riesgo» frente a los modelos de ríos | Que un 40 % quiera decir 40 % |
 | T392 | 2026-12-29 | «Acierto del pronóstico de lluvia» queda en «Aún son pocos días» hasta tener 5 días posteriores al 27 de diciembre y 30 casos altos | No presumir de un acierto medido con los días del ajuste |
 | T393 | 2026-12-29 | Se borran los documentos de hace más de 60 días y las horas de hace más de 2. La primera limpieza después de publicar borra las horas del 24 al 26 de diciembre | Que la base no se llene. Ninguna pantalla los lee |
 | T394 | 2026-12-29 | La fecha en que vence el permiso del reloj está escrita a mano en el código y en su documento | El reloj no puede avisar de sí mismo; una prueba exige que las dos digan lo mismo |

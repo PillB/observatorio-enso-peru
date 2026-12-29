@@ -42,14 +42,15 @@ class Tormenta:
     total: float
     velocidad: tuple[float, float]  # celdas por 10 minutos, hacia el este y hacia el sur
     pasado: list[tuple[datetime, tuple[float, float], float]] = field(default_factory=list)
+    km: float = malla.KM  # el lado de una celda
 
     @property
     def area_km2(self) -> float:
-        return self.celdas * malla.KM**2
+        return self.celdas * self.km**2
 
     @property
     def rapidez(self) -> float:
-        return float(movimiento.rapidez(np.array(self.velocidad)))
+        return float(movimiento.rapidez(np.array(self.velocidad), self.km))
 
     @property
     def rumbo(self) -> Optional[str]:
@@ -82,13 +83,13 @@ class Manchas:
     datos: dict[int, tuple[tuple[float, float], int, float, float]]
 
 
-def manchas(lluvia: np.ndarray) -> Manchas:
+def manchas(lluvia: np.ndarray, desde: float = FUERTE, minimas: int = CELDAS_MINIMAS) -> Manchas:
     lluvia = np.nan_to_num(lluvia)
-    n, etiqueta, medidas, _ = cv2.connectedComponentsWithStats((lluvia >= FUERTE).astype(np.uint8), connectivity=8)
+    n, etiqueta, medidas, _ = cv2.connectedComponentsWithStats((lluvia >= desde).astype(np.uint8), connectivity=8)
     datos = {}
     for k in range(1, n):
         x, y, ancho, alto, celdas = medidas[k]
-        if celdas < CELDAS_MINIMAS:
+        if celdas < minimas:
             continue
         caja = (slice(y, y + alto), slice(x, x + ancho))
         r = np.where(etiqueta[caja] == k, lluvia[caja], 0)
@@ -129,12 +130,13 @@ def _sigue(silueta: np.ndarray, velocidad: tuple[float, float], horas: list[date
     return pasado
 
 
-def tormentas(horas: list[datetime], lluvias: list[np.ndarray], v: np.ndarray) -> list[Tormenta]:
+def tormentas(horas: list[datetime], lluvias: list[np.ndarray], v: np.ndarray, km: float = malla.KM, desde: float = FUERTE,
+              minimas: int = CELDAS_MINIMAS) -> list[Tormenta]:
     """Las tormentas de la última imagen, de la que más llueve a la que menos, con su pasado."""
-    todas = [manchas(r) for r in lluvias]
+    todas = [manchas(r, desde, minimas) for r in lluvias]
     salen = []
     for k, (centro, celdas, maximo, total) in todas[-1].datos.items():
         silueta = todas[-1].etiqueta == k
         velocidad = tuple(float(x) for x in v[silueta].mean(0))
-        salen.append(Tormenta(centro, celdas, maximo, total, velocidad, _sigue(silueta, velocidad, horas, todas[:-1])))
+        salen.append(Tormenta(centro, celdas, maximo, total, velocidad, _sigue(silueta, velocidad, horas, todas[:-1]), km))
     return sorted(salen, key=lambda t: -t.total)
