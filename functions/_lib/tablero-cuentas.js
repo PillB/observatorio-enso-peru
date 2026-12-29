@@ -45,7 +45,7 @@ export function situacion(f, ahora = nowIso()) {
 }
 
 /** Con datos de verdad, dar la salud del personal pide que lo apruebe una segunda persona, y eso todavía no está hecho: mientras tanto la
- * consola no la da a nadie (compensación T580). Queda el secreto de Cloudflare, donde ya hacen falta otras manos. */
+ * consola no la da a nadie, y una cuenta suya que la tenga de cuando era demostración queda cerrada (compensación T580). Queda el secreto de Cloudflare, donde ya hacen falta otras manos. */
 export const saludCerrada = (env, f) => modo(env) === 'real' && leeSalud(JSON.parse(f.permisos));
 
 const POR_QUE_NO = {
@@ -56,11 +56,20 @@ const POR_QUE_NO = {
   vencida: (f) => `Su acceso venció el ${enTexto(f.vence)}. Si todavía lo necesita, ${PIDALO.toLowerCase()}`,
 };
 
-function delPanel(f) {
-  const como = situacion(f), permisos = JSON.parse(f.permisos);
+const SIN_SEGUNDA = 'Su cuenta incluye la salud del personal, y con datos reales eso necesita la aprobación de otra persona, que todavía no se puede dar. Pida a quien administra el tablero que le quite ese permiso para poder entrar.';
+
+/** Por qué hoy no puede entrar, o null. */
+function cerrada(env, f) {
+  const como = situacion(f);
+  if (como !== 'activa') return POR_QUE_NO[como](f);
+  return saludCerrada(env, f) ? SIN_SEGUNDA : null;
+}
+
+function delPanel(env, f) {
+  const closed = cerrada(env, f), permisos = JSON.parse(f.permisos);
   return {
     hash: f.hash, ...permisos, roles: rolesConVista(permisos), nombre: f.nombre, origen: 'panel', until: f.vence,
-    ...(como === 'activa' ? {} : { closed: POR_QUE_NO[como](f) }),
+    ...(closed ? { closed } : {}),
   };
 }
 
@@ -71,7 +80,7 @@ export async function cuentaDe(env, usuario) {
   const secretas = delSecreto(env);
   if (esRescate(secretas, usuario)) return { ...secretas[usuario], origen: 'rescate' };
   const f = USUARIO_POSIBLE.test(usuario) ? await env.TABLERO_DB.prepare('SELECT * FROM cuentas WHERE usuario = ?').bind(usuario).first() : null;
-  if (f) return delPanel(f);
+  if (f) return delPanel(env, f);
   return Object.hasOwn(secretas, usuario) ? secretas[usuario] : null;
 }
 

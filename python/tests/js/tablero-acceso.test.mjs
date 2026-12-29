@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
-const { laQueToca, porQueOtra, siguiente, sinEnlaces, susBloques, suyos } = await import(new URL('acceso.js', JS));
+const { laQueToca, porQueOtra, seQuita, siguiente, sinEnlaces, susBloques, suyos } = await import(new URL('acceso.js', JS));
 const { consultor } = await import(new URL('consulta.js', JS));
 const { sala } = await import(new URL('sala.js', JS));
 
@@ -27,6 +27,14 @@ test('los enlaces a pantallas que no toca quedan como texto, sin perder lo que d
   assert.equal(sinEnlaces(texto, de(false, 'amanecio', 'detalle')), texto.replace('<a class="x" href="#/viene"><b>Lluvia</b> mañana</a>', '<span><b>Lluvia</b> mañana</span>'));
   assert.equal(sinEnlaces(texto, de(false, 'amanecio', 'viene', 'detalle', 'indicadores')), texto);
   assert.equal(sinEnlaces('<a href="#/">Agencias</a> <a href="#/publico">P</a> <a href="#/detalle/agua">D</a>', de(false, 'viene')), '<span>Agencias</span> <a href="#/publico">P</a> <span>D</span>');
+});
+
+test('se quita algo al perder lo interno o una pantalla, y no al ganar', () => {
+  const todo = de(true, 'amanecio', 'viene');
+  assert.equal(seQuita(todo, de(false, 'amanecio', 'viene')), true);
+  assert.equal(seQuita(todo, de(true, 'viene')), true, 'con solo «Lo que viene» ya no llega la salud del personal');
+  assert.equal(seQuita(todo, todo), false);
+  assert.equal(seQuita(de(false, 'viene'), todo), false);
 });
 
 test('con solo «Lo que viene», un bloque del que no se envían datos no cuenta como vencido', () => {

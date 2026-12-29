@@ -434,3 +434,15 @@ test('con la cifra de un periodo, «en 30 días» deja el nombre y pasa a lo úl
   assert.match(de('temporada').texto, /^17 lugares distintos, 1 nov–4 ene\. /);
   for (const p of ['hoy', 'mes']) assert.deepEqual([de(p).titulo, de(p).texto], ['Lugares con alimentos, entregados o anunciados en 30 días', 'Perú: 16 lugares'], 'sin cifra del periodo no cambia nada');
 });
+
+test('del caudal, cada periodo dice el mayor y en qué estación, sin sumar estaciones; al abrirlo salen todas', () => {
+  const externo = ejemplo('externo'), [base] = externo.indicadores, semana = (valor, mas = {}) => ({ semana: { valor, desde: '2026-12-29', hasta: '2027-01-04', ...mas } });
+  const estacion = (codigo, nombre, valor, periodos) => ({ ...base, id: `caudal-maximo:${codigo}`, ambito: { nivel: 'estacion', codigo, nombre }, datosHasta: '2027-01-04T12:00:00Z', dimension: 'rios', nombre: 'Caudal del río, máximo en 24 horas', unidad: 'm3/s', valor, denominador: null, nivel: null, anterior: null, estado: 'vigente', motivo: null, periodos });
+  const suyas = [estacion('A', 'Río Macará', 300, semana(900)), estacion('B', 'Río Chira, Sullana', 2350, semana(4200, { minimo: true, nota: 'faltan 2 días' })), estacion('C', 'Río Quiroz', 80, undefined)];
+  const v = vista({ externo: { ...externo, indicadores: [...externo.indicadores, ...suyas] } }), de = (periodo) => reune({ ...v, periodo }, NADA).find((f) => f.id === 'familia-caudal-maximo');
+  assert.match(de('semana').texto, /^el mayor, Río Chira, Sullana: al menos 4200 m³\/s, 29 dic–4 ene; faltan 2 días\. Lo último: /);
+  const lista = String(de('semana').cuerpo()).split('</ul>')[0].replace(/<[^>]*>/g, '|');
+  assert.match(lista, /Río Chira, Sullana\|: al menos 4200 m³\/s.*Río Macará\|: 900 m³\/s/);
+  assert.doesNotMatch(lista, /Quiroz|5100/);
+  for (const p of ['hoy', 'mes']) assert.doesNotMatch(de(p).texto + String(de(p).cuerpo()), /el mayor/i, 'sin cifra del periodo no se da la de otro');
+});

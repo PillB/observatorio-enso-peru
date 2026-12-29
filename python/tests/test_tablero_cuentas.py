@@ -246,6 +246,13 @@ def test_con_datos_reales_no_se_da_la_salud_del_personal(sitio, cuentas, browser
         page.get_by_role("button", name="Crear y dar la invitación").click()
         expect(page.locator(".tu-form [role=alert]")).to_contain_text("aprobación de una segunda persona")
         expect(page.get_by_label("Nombre y apellido")).to_have_value("Persona Nueva")
+        # Una cuenta que la tenía de antes: la API no deja crearla en este modo, así que se cambia lo que responde.
+        page.route("**/api/tablero/cuentas", lambda r: r.fulfill(json={**(d := r.fetch().json()), "cuentas": [{**c, "cerradaPorSalud": c["usuario"] == "canales1", "interno": True, "pantallas": ["detalle"]} for c in d["cuentas"]]}))
+        page.reload()
+        a_cuentas(page)
+        page.get_by_label("Mostrar").select_option(label="Por atender")
+        expect(page.locator("[data-usuario]")).to_have_count(1)
+        expect(page.locator("[data-usuario='canales1']")).to_contain_text("Cerrada: quítele la salud del personal")
         page.context.close()
 
 

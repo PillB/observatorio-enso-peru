@@ -300,7 +300,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     campo,
     metodo,
     peso,
-    reparto: ({ dataset }) => { const r = REPARTOS.find((x) => x.id === dataset.reparto); cambia((p) => conReparto(p, { ...r, plegadas: r.plegadas.filter((id) => !faltan().includes(id)) }), `${r.nombre}.`); },
+    reparto: ({ dataset }) => { const r = REPARTOS.find((x) => x.id === dataset.reparto); cambia((p) => conReparto(p, { ...r, plegadas: [...r.plegadas.filter((id) => !faltan().includes(id)), ...faltan().filter((id) => p.plegadas.includes(id))] }), `${r.nombre}.`); },
     diseno: ({ dataset }) => cambia((p) => conDiseno(p, dataset.diseno), `Diseño: ${disenoDe(dataset.diseno).nombre}.`),
     donde: ({ dataset, checked }) => { borrador = conLugar(borrador, dataset.donde, checked); alArmar(); },
   };

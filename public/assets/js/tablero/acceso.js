@@ -27,6 +27,9 @@ export function porQueOtra(acceso, pedida, hash) {
 /** Los documentos que le tocan. Lo que ya no le toca se borra de la memoria en el momento, aunque el anterior siguiera vigente. */
 export const suyos = (docs, acceso) => ({ ...docs, interno: acceso.interno ? docs.interno : null, prospectiva: incluye(acceso, 2) ? docs.prospectiva : null });
 
+/** ¿Se le quitó algo que podía estar mirando? Una ventana abierta es una copia: no cambia sola con la consulta siguiente. */
+export const seQuita = (antes, ahora) => (antes.interno && !ahora.interno) || antes.pantallas.some((p) => !ahora.pantallas.includes(p));
+
 /** Los bloques internos de los que llegan datos: solo «Lo que viene» recibe menos. Los otros se leerían como que nadie reportó. */
 const DE_VIENE = ['continuidad', 'infraestructura'];
 export const susBloques = (bloques, acceso) => (bloques && lasQueVe(acceso).join() === '2' ? bloques.filter((b) => DE_VIENE.includes(b.id)) : bloques);
