@@ -1,6 +1,6 @@
 {
  "criterio": "El titular cuenta lo que una autoridad peruana dijo o decidió sobre un daño que ya ocurre por lluvias o huaicos, o una emergencia declarada, y la autoridad es la que sale",
- "como": "Titulares de 2015 a 2025 de medios peruanos, por la API pública de su WordPress. En cada tanda están todos los que eligió la regla de ese momento, sin repetir los de antes; la regla se corrigió después de mirar las tandas 1 a 3, y la 4 se midió con la regla de hoy. Los etiquetó Claude, no una persona",
+ "como": "Titulares de 2015 a 2025 de medios peruanos, por la API pública de su WordPress. En cada tanda están todos los que eligió la regla de ese momento, sin repetir los de antes; la regla se corrigió después de mirar las tandas 1 a 3, y la 4 se midió con la regla de hoy. Los etiquetó Claude, no una persona; la tanda 4, dos veces por separado",
  "titulares": [
   {
    "tanda": 1,
@@ -553,7 +553,7 @@
    "fecha": "2025-02-23",
    "medio": "diariouno.pe",
    "titular": "Gobierno coordina intervenciones ante declaratoria de emergencia por lluvias en Arequipa",
-   "acierta": true
+   "acierta": false
   },
   {
    "tanda": 4,

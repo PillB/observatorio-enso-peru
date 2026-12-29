@@ -22,7 +22,7 @@ _AUTORIDAD = (
     r"alcalde(?:sa)?(?: de (?:(?:san|santa|santo|la|el|los|las|villa|nuev[oa]) )?\w+)?|comando fen|poder ejecutivo|ejecutivo|gobierno|mtc|pcm|mvcs|midagri|minem|mindef"
     r"|provias|sutran|indeci|coer(?: \w+)?|fiscalia|marina|ejercito|fuerzas armadas|ff ?aa|pnp|policia)")
 _DICE = (r"(?:report|inform|confirm|alert|adviert|advirti|anunci|afirm|dijo|dice|senal|precis|asegur|elev|lament|estim|ratific|explic|pide)\w*")
-_HACE = (r"(?!cerrad[oa]s?\b|restringid[oa]s?\b)(?:declar|decret|emit|oficializ|ampli|prorrog|incluy|dispon|dispus|activ|evacu|rescat|traslad|envi|despl|habilit|instal|cierra|cerr|coordin|lider|viaj|suspend|moviliz"
+_HACE = (r"(?:declar|decret|emit|oficializ|ampli|prorrog|incluy|dispon|dispus|activ|evacu|rescat|traslad|envi|despl|habilit|instal|cierra|cerr|coordin|lider|viaj|suspend|moviliz"
          r"|atiend|continu|avanz|inici|trabaj|realiz|restring)\w*")
 #: Nombrar a una autoridad no es citarla: «56 fallecidos mientras MTC despliega rescate» no es una cifra del MTC. Tiene que ser quien
 #: habla («Indeci reporta», «según el COER», «MTC: …»). Para lo que decide, no para una cifra, también vale lo que hace.
@@ -33,13 +33,13 @@ _HABLA = (
 _DECIDE = (*_HABLA, re.compile(rf"(?<!\ba )(?<!\bal )(?<!\bcontra )(?<!\bcontra el )\b(?P<quien>{_AUTORIDAD}) {_HACE}\b"))
 _GENERICAS = ("gobierno", "ejecutivo", "poder ejecutivo")
 #: De qué habla: el primero que calza, y en el que la autoridad habla o decide, da el tema.
-_DANIO = r"(?:huaicos?|huaycos?|derrumbes?|deslizamientos?|muert[oa]s?|fallecid[oa]s?|cuerpos|desaparecid[oa]s?|damnificad[oa]s?|personas afectadas|vias?|tramos?|viviendas)"
+_DANIO = r"(?:huaicos?|huaycos?|derrumbes?|deslizamientos?|muert[oa]s?|fallecid[oa]s?|cuerpos|desaparecid[oa]s?|damnificad[oa]s?|personas afectadas|viviendas)"
 _N = r"\b(?:\d[\d.,]*(?: mil)?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)"
 _TEMAS = (
     ("emergencia", _DECIDE, re.compile(r"^(?!.*\b(?:pide|pedira|pidio|gestiona\w*|clama\w*|espera\w*)\b).*\b(?:declar\w+|declaratoria|decret\w+|oficializ\w+|ampli\w+|prorrog\w+)\b.{0,60}\bemergencia\b")),
     ("cifras", _HABLA, re.compile(rf"{_N} (?:la cifra de )?(?:personas )?{_DANIO}\b|\b{_DANIO} (?:\w+ ){{0,2}}?(?:suben?|suman|asciend\w+) (?:a )?\d")),
     ("evacuacion", _DECIDE, re.compile(r"\bevacu\w+ (?!(?:de |del |las? |el )*(?:aguas?|lluvias?|zonas)\b)(?:a|de|por|aere\w+) |\bevacuad[oa]s\b|\bvarad[oa]s\b|\bpuente (?:aereo|maritimo)\b")),
-    ("vias", _DECIDE, re.compile(r"\b(?:cierre|cerrad[oa]s?|bloque\w+|interrumpid[oa]s?|restringid[oa]s?|restriccion|no viajar|ruta alterna|puente modular|demorara\w*)\b")),
+    ("vias", _DECIDE, re.compile(r"\b\d+ (?:vias?|tramos?)\b|\b(?:cierre|cerrad[oa]s?|bloque\w+|interrumpid[oa]s?|restringid[oa]s?|restriccion|no viajar|ruta alterna|puente modular|demorara\w*)\b")),
 )
 #: Dos emergencias distintas no se tapan una a otra.
 _CUAL = re.compile(r"\b(?:electric|sanitari|combustible|hidrocarburo|pesca|aeropuerto|hidric)")

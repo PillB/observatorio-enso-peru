@@ -305,11 +305,19 @@ Nombrar a una autoridad no es citarla: «56 fallecidos mientras MTC despliega re
 reporta», «según el COER», «MTC: …»); lo que decide sale también con lo que hace («Fuerzas Armadas evacúan»). A veces la autoridad habla de otra cosa: en «deja 34 fallecidos y alcalde advierte que los desaparecidos superarían
 el centenar», los 34 son del medio.
 
-La primera regla acertó en unos seis de cada siete titulares: 63 de 74 entre el 1 de octubre y el 9 de diciembre, y 25 de 29 de las lluvias de 2017 y 2023 a 2025. Fuera de
+La primera regla acertó en unos seis de cada siete titulares: 63 de 74 (55 desde que un sismo cuenta como error) entre el 1 de octubre y el 9 de diciembre, y 25 de 29 de las lluvias de 2017 y 2023 a 2025. Fuera de
 las lluvias elegía además paros, sismos y obras. Se cerró: el titular tiene que nombrar la lluvia, el huaico o la emergencia eléctrica, y la autoridad tiene que ir junto a lo
-que dice o hace. Con esa regla ya cerrada se bajaron otros titulares de 2015 a 2025: eligió 27 y acertó en los 27 (intervalo del 95 %, de 88 a 100 %; el real es más ancho, porque
-varios cuentan el mismo decreto). De esos, 22 son emergencias declaradas y 5, cifras. **No se midió en vías ni evacuaciones**, y por eso `declaracionesDe` no las entrega,
-aunque vayan en los datos. Etiquetó Claude, no una persona (`python/tests/fixtures/tablero/declaraciones-etiquetadas.json` y `declaraciones-otros-anios.json`). No se sabe
+que dice o hace. Con esa regla ya cerrada se bajaron otros titulares de 2015 a 2025, con búsquedas como «Indeci lluvias» o «Gobierno
+emergencia lluvias», que traen titulares fáciles. Eligió 27 y acertó en 26:
+
+| Tema | Aciertos | Intervalo del 95 % |
+|---|---|---|
+| Emergencia declarada | 21 de 22 | 78 a 99 % |
+| Cifras | 5 de 5 | 57 a 100 % |
+| Vías y evacuaciones | Sin medir | |
+
+El intervalo real es más ancho, porque varios cuentan el mismo decreto. Ninguno de los 27 trata de la emergencia eléctrica, que en diciembre de 2026 es más de la mitad de las
+emergencias. `declaracionesDe` no entrega las de vías (tampoco los conteos de tramos) ni las de evacuaciones, aunque vayan en los datos. Etiquetó Claude, no una persona (`python/tests/fixtures/tablero/declaraciones-etiquetadas.json` y `declaraciones-otros-anios.json`). No se sabe
 cuántas declaraciones deja fuera (T310). Ninguna debe ir en el titular principal de una pantalla sin un dato oficial que la respalde.
 
 ## Tamaño
