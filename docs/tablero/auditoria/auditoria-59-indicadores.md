@@ -424,7 +424,7 @@ Es para no partir de cero. No reemplaza la revisión.
 
 ### Ríos sobre su umbral · `rio-umbral`
 
-- **Qué dice:** Estaciones de río que hoy pasan su umbral naranja o rojo, según el SENAMHI.
+- **Qué dice:** Estaciones de río que hoy pasan alguno de sus umbrales (amarillo, naranja o rojo), según el SENAMHI.
 - **Cálculo:** Estaciones en naranja o rojo. Sin historia ni cifra en la página.
 - **Código:** `ext_senamhi.py`
 - **Fuente:** SENAMHI, https://www.senamhi.gob.pe/
@@ -434,7 +434,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Rojo:** valor ≥ 20
 - **Ámbar:** valor ≥ 5
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): El umbral de cada estación es oficial. Cuántas estaciones hacen un rojo nacional es una primera idea nuestra, sin historia que la respalde: el 28 de diciembre eran 15.
+- **Por qué ese corte** (sustento nuestro): El umbral de cada estación es oficial. Cuántas estaciones hacen un rojo nacional es una primera idea nuestra, sin historia que la respalde. Además, cuenta igual una estación en amarillo que una en rojo: el 29 de diciembre a las 11 a. m. eran 14, con 5 en rojo oficial, 2 en naranja y 7 en amarillo, y sale ámbar. Tumbes tiene 2 estaciones y las 2 estaban en rojo. ¿Contamos solo las de naranja y rojo (7 ese día)? ¿Desde cuántas?
 - **Contraste con daños pasados** (parcial): En 8 de 19 estaciones el río se desbordó con menos agua que su rojo oficial (arriba están una por una). El número de estaciones que hace un rojo nacional no se puede probar: el SENAMHI no guarda los días anteriores. Arriba está el umbral que proponemos para cada estación. ¿Cuáles aceptan? Pueden anotarlo en «Por qué» y guardar.
 - **Límites que ya declara:** El SENAMHI publica solo el último valor.
 - **Banda «rango habitual»:** no tiene, porque no hay historia.
