@@ -174,3 +174,30 @@ def test_los_rojos_que_nadie_puso_a_la_vista_se_nombran_y_la_pantalla_entra(abre
     assert ("solo en algunos dep." if sala else "UCI ocupada") in sanitario
     assert _se_salen(page, ancho, sala) == []
     assert page.evaluate(ENCIMADOS) == []
+
+
+#: Cada marca de subió o bajó que toca una palabra, una luz o una «i» de su propia tarjeta o de la vecina.
+MARCAS_ENCIMA = """() => { const ve = (r) => r.width > 1.5 && r.height > 1.5, hoja = document.querySelector('.tb-hoja:not([hidden])');
+  const cosas = [...hoja.querySelectorAll('.tb-tema .tb-luz, .tb-tema .tb-i')].map((e) => [e.className.baseVal ?? e.className, e.getBoundingClientRect()]);
+  const w = document.createTreeWalker(hoja, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { if (!w.currentNode.parentElement.closest('.tb-tema') || w.currentNode.parentElement.closest('.tb-giro, .tb-i')) continue; for (const m of w.currentNode.data.matchAll(/\\S+/g)) { const r = document.createRange(); r.setStart(w.currentNode, m.index); r.setEnd(w.currentNode, m.index + m[0].length); cosas.push([m[0], r.getBoundingClientRect()]); } }
+  const marcas = [...hoja.querySelectorAll('.tb-giro')].map((e) => [e.closest('.tb-kpi').querySelector('.tb-num').dataset.kpi, e.getBoundingClientRect()]).filter(([, r]) => ve(r));
+  return { marcas: marcas.map(([id]) => id), encima: marcas.flatMap(([id, a]) => cosas.filter(([, b]) => ve(b) && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 4 && b.top < a.bottom - 4).map(([que]) => `${id}: la marca sobre ${que}`)) }; }"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto, sala", TAMANOS)
+@pytest.mark.parametrize("cambio", [39, 0, -23])
+def test_la_marca_de_subio_o_bajo_no_tapa_nada(abre, dia_con_modelos, ancho, alto, sala, cambio):  # noqa: F811
+    """Las cuatro enfermedades con marca a la vez: en la sala, la de la derecha caía sobre «leptospirosis»."""
+    dia = _con_semanas(_con_cifras(dia_con_modelos, None))
+    todos = dia["externo"]["indicadores"]
+    familias = ["dengue-cambio", *(f"{e}-se-cambio" for e in ("leptospirosis", "neumonias", "diarreas"))]
+    molde = next(i for i in todos if i["id"] == "dengue-se:PE")
+    dia["externo"]["indicadores"] = [i for i in todos if i["id"] not in {f"{x}:PE" for x in familias}] + [molde | {"id": f"{x}:PE", "valor": cambio, "serie": None} for x in familias]
+    page, _ = abre(dia, ancho=ancho, alto=alto)
+    if sala:
+        _en_sala(page)
+    visto = page.evaluate(MARCAS_ENCIMA)
+    assert {"dengue", "leptospirosis", "neumonias", "diarreas"} <= set(visto["marcas"])
+    assert visto["encima"] == []
