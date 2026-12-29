@@ -202,6 +202,8 @@ siga abierto ahí. Se midió en 17 mil cortes de octubre de 2025 a diciembre de 
 
 **Emergencia eléctrica.** El Decreto Supremo 034-2026-EM sale entre las emergencias de suministro, con su plazo. El plazo no está en la búsqueda:
 se leyó del decreto y está escrito en `ext_minem._RIGE`. Una emergencia eléctrica nueva saldrá sin plazo hasta anotarlo ahí.
+Mientras no llega su primer día sale como `emergencia-anunciada`: no cuenta como abierta ni lleva color, y «Lo que viene» dice desde cuándo.
+Ese día pasa sola a `emergencia-suministro`. La R. M. 490-2026 lleva su plazo de la misma forma: del 19/11/2026 al 18/07/2027.
 
 **Combustible y gas.** El MINEM declara en emergencia el suministro y lo termina con otra norma: `ext_minem` empareja las dos por
 producto y lugar, y respeta el plazo que la norma diga. Una ampliación mueve ese plazo. Si la búsqueda no responde, las abiertas se
