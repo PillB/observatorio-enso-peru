@@ -111,6 +111,7 @@ jobs:
       # el pipeline lo registra como incidencia (relay-missing): sin ella, lo
       # geobloqueado solo llega por réplicas y archivo.
       - name: Fetch the Peru relay copies
+        timeout-minutes: 3
         id: relay
         continue-on-error: true
         run: |
@@ -126,6 +127,7 @@ jobs:
       # Copias que el flujo de n8n (n8n/, docs/n8n.md) sube a la rama data-n8n:
       # un segundo canal fuera de Actions para las fuentes no geobloqueadas.
       - name: Fetch the n8n relay copies
+        timeout-minutes: 3
         id: n8n
         continue-on-error: true
         run: |
@@ -142,6 +144,7 @@ jobs:
       # python/enso/manual.py). Que la rama no exista es lo normal: se crea con
       # la primera subida.
       - name: Fetch the manually uploaded documents
+        timeout-minutes: 3
         id: manual
         continue-on-error: true
         run: |
@@ -158,6 +161,7 @@ jobs:
       # Las listas de dengue por distrito que arma tablero-dengue.yml (docs/tablero/dengue.md). Se copian los dos documentos
       # o ninguno. Sin ellos el tablero dice que no hay dato, y watchdog.yml abre la incidencia si la rama sí los tiene.
       - name: Fetch the dengue lists
+        timeout-minutes: 3
         continue-on-error: true
         run: |
           trap 'echo "::warning::den-sin-copia: la publicación sale sin las listas de dengue."' ERR
@@ -180,6 +184,7 @@ jobs:
       # descarga falle: vacía, el pipeline sabe que la copia no se pudo bajar;
       # «absent» (HTTP 404) es que todavía no hay ninguna.
       - name: News history backup
+        timeout-minutes: 3
         id: history
         continue-on-error: true
         env:

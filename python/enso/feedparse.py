@@ -299,6 +299,8 @@ def truncated(body: bytes, adapter: str = "feed") -> str:
         return _csv_unfinished(body)
     if adapter == "arcgis":
         return _layer_short(body)
+    if adapter == "ptwc-text":
+        return "" if re.search(rb"^\$\$\s*$", body, re.M) else "el mensaje no trae su línea final («$$»)"
     return ""
 
 
