@@ -39,22 +39,24 @@ export function semaforoDe(x, filas, cortes = CORTES) {
   const en = porDepto(id, filas, cortes), pais = gravedadDe(id, null, filas, cortes) || (en.rojo.length + en.ambar.length ? SIN_PAIS : null);
   return pais && { ...pais, en };
 }
-/** Qué tan rápido va y cuánto suma desde el 1 de noviembre: «+39 % en 2 semanas; 113.340 desde nov». Lo primero solo con semanas completas, y se calla si el
- * renglón ya compara con la semana anterior: dos cambios distintos en un número confunden. */
+/** Qué tan rápido va, «subió 39 % en 2 sem», y cuánto suma desde el 1 de noviembre, «113.340 desde nov». Lo primero solo con semanas completas, y se calla si
+ * el renglón ya compara con la semana anterior: dos cambios distintos en un número confunden. */
 const CORRE = ['dengue', 'leptospirosis', 'neumonias', 'diarreas', 'respiratorias', 'camas-dengue'];
 const medidaQueCorre = (x) => (x.hay && !x.viejo && CORRE.includes(x.id) ? medidaDe(medidaDelNumero(x)) : null);
-const enDosSemanas = (v, unidad) => `${v < 0 ? 'bajó' : 'subió'} ${fmtNumber(Math.abs(v), 0)} % en 2 ${unidad}`;
-export function velocidadDe(x, filas) {
+const enDosSemanas = (v) => `${v < 0 ? 'bajó' : 'subió'} ${fmtNumber(Math.abs(v), 0)} % en 2 sem`;
+export function ritmoDe(x, filas) {
   const m = medidaQueCorre(x);
-  if (!m) return '';
+  if (!m) return { velocidad: '', acumulado: '' };
   const serie = serieEn(m, indicadorDe(m, m.sitio || 'PE', filas), filas), t = crecimiento(serie, 2), suma = x.boletin ? desdeInicio(serie) : {};
-  const va = !x.cambio?.delta && Number.isFinite(t.valor) && enDosSemanas(t.valor, x.boletin ? 'semanas' : 'sem');
-  return [va, Number.isFinite(suma.valor) && `${fmtNumber(suma.valor)} desde nov`].filter(Boolean).join('; ');
+  return {
+    velocidad: !x.cambio?.delta && Number.isFinite(t.valor) ? enDosSemanas(t.valor) : '',
+    acumulado: Number.isFinite(suma.valor) ? `${fmtNumber(suma.valor)} desde nov` : '',
+  };
 }
 /** Los temas con el semáforo puesto en cada número y, con todos juntos, el color del tema (color-tema.js). */
 export function conSemaforo(temas, filas, cortes = CORTES) {
   const porQue = (x) => (x.hay && !x.formula ? (hayCorte(medidaDelNumero(x), cortes) ? 'dato' : 'corte') : null);
-  const pone = (x) => { const semaforo = semaforoDe(x, filas, cortes); return { ...x, semaforo, velocidad: velocidadDe(x, filas), sinColor: semaforo ? null : porQue(x) }; };
+  const pone = (x) => { const semaforo = semaforoDe(x, filas, cortes); return { ...x, semaforo, ...ritmoDe(x, filas), sinColor: semaforo ? null : porQue(x) }; };
   return temas.map((t) => { const con = { ...t, numeros: t.numeros.map(pone), despues: t.despues.map(pone) }; return { ...con, color: colorDe(con, deLejos) }; });
 }
 

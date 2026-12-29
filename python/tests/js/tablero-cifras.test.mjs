@@ -119,7 +119,7 @@ test('dengue: dice de qué semana son los casos y que la fecha es la del corte',
   const f = fila('salud', [de('dengue-se:PE', 'Casos de dengue de la SE 49, del 06/12 al 12/12', 849), de('dengue-cambio:PE', 'Dengue: SE 49 frente a la SE 48', 8)], { boletin: 'reporte' });
   assert.equal(f.texto, 'Dengue: 849 casos del 6 al 12 dic, 8 % más que la semana anterior');
   const html = String(pantalla1(deFilas([f]), AHORA));
-  assert.match(html, /<b>849<\/b>[\s\S]*?casos de dengue<[\s\S]*?<small>del 6 al 12 dic; subió 8\s%/);
+  assert.match(html, /<b>849<\/b>[\s\S]*?casos de dengue<[\s\S]*?<small>6–12 dic; subió 8\s%/);
   assert.match(String(detalleDimension(f, AHORA)), /semana epidemiológica/);
 });
 

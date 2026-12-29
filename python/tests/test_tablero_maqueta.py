@@ -75,3 +75,39 @@ def test_las_cifras_van_a_plomo_y_nada_se_encima(abre, dia_con_modelos, ruta, an
     renglones = page.evaluate(RENGLONES)
     assert [r for r in renglones if r.startswith(("·", ";", ",", "%"))] == []
     assert _se_salen(page, ancho, sala) == []
+
+
+#: Cada enfermedad: dónde están su tarjeta y sus piezas, y cuántos renglones ocupa su texto.
+ENFERMEDADES = """() => [...document.querySelectorAll(".tb-tema:has([data-tema='enfermedades']) .tb-kpi")].map((k) => {
+  const caja = (s) => { const e = k.querySelector(s); return e ? e.getBoundingClientRect() : null; };
+  const r = document.createRange(); r.selectNodeContents(k.querySelector('.tb-num > span:last-child'));
+  const pies = [...r.getClientRects()].filter((c) => c.width > 2).map((c) => c.bottom).sort((a, b) => a - b);
+  return { id: k.querySelector('.tb-num').dataset.kpi, x: k.getBoundingClientRect().left, y: k.getBoundingClientRect().top, renglones: pies.filter((v, i) => !i || v - pies[i - 1] > 6).length,
+    cifra: caja('.tb-num > b'), suma: caja('.tb-suma-n'), texto: caja('.tb-num > span:last-child'), i: caja('.tb-i') };
+})"""
+
+
+def _con_semanas(dia: dict) -> dict:
+    """Las cuatro enfermedades con diez semanas de casos, aunque ese día faltaran: sin ellas no se dice cuánto suma, y no habría nada que medir."""
+    todos = dia["externo"]["indicadores"]
+    dengue = next(i for i in todos if i["id"] == "dengue-se:PE")
+    serie = {"desde": "2026-10-04", "dias": 7, "incompletos": 0, "valores": [17000, 18000, 19000, 20000, 21000, 22000, 23000, 24000, 25000, 26000]}
+    otras = {"dengue": "salud", "leptospirosis": "salud", "neumonias": "enfermedades", "diarreas": "enfermedades"}
+    dia["externo"]["indicadores"] = [i for i in todos if i["id"] not in {f"{e}-se:PE" for e in otras}] + [dengue | {"id": f"{e}-se:PE", "dimension": d, "serie": serie} for e, d in otras.items()]
+    return dia
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_las_enfermedades_guardan_su_forma(abre, dia_con_modelos, ancho, alto):  # noqa: F811
+    """La forma que eligió el equipo: cuatro tarjetas, dos por renglón, con lo que suman debajo de la cifra. Si cambia, que sea a propósito."""
+    page, _ = abre(_con_semanas(_con_cifras(dia_con_modelos, 5)), ancho=ancho, alto=alto)
+    son = page.evaluate(ENFERMEDADES)
+    assert [x["id"] for x in son] == ["dengue", "leptospirosis", "neumonias", "diarreas"]
+    a, b, c, d = son
+    assert abs(a["y"] - b["y"]) < 1 and abs(c["y"] - d["y"]) < 1 and c["y"] > a["y"] + 30, "dos renglones"
+    assert abs(a["x"] - c["x"]) < 1 and abs(b["x"] - d["x"]) < 1 and b["x"] > a["x"] + 200, "dos columnas"
+    for x in son:
+        assert x["cifra"]["right"] < x["texto"]["left"] < x["i"]["left"] and x["renglones"] <= 5, x
+        assert x["i"]["width"] >= 24 and x["i"]["height"] >= 24, "la «i» se ve chica, pero se toca en 24 px"
+        assert x["suma"] and (x["suma"]["top"] >= x["cifra"]["bottom"] - 2 and abs(x["suma"]["right"] - x["cifra"]["right"]) < 1.5), x
