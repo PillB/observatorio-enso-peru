@@ -20,7 +20,8 @@ De paso, los cortes de luz (#338) salían con el texto de uno solo como título.
 2. «3 con cero dudoso» hace creer que los demás están bien. Fixed: la fila dice de cuántos no se puede saber.
 3. Un desborde de 2017 se lee como de hoy. Fixed: etiqueta «Historia», sin color de nivel, y la ventana empieza por ahí.
 4. El caudal del desborde se toma por un umbral nuevo. Fixed: el rojo oficial va al lado, con su enlace. La propuesta de este observatorio (#391) sale solo en la ventana, después del rojo, y dice que no es oficial.
-5. Un documento dañado se publica. Fixed: cada uno se comprueba y va por su lado.
+5. El caudal medido se lee como el caudal con que el río empezó a salir (lo halló la revisión automática del PR 415: en Chosica, los 116 m³/s son el pico y el agua ya estaba afuera). Fixed: el encabezado sigue `salida`.
+6. Un documento dañado se publica. Fixed: cada uno se comprueba y va por su lado.
 
 ## Compensaciones
 
