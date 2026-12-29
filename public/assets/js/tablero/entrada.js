@@ -4,7 +4,9 @@ import { DEP_NAMES } from '../lib/departamentos.js';
 
 const DIA = 86400000;
 /** Un reporte puede llevar la hora de su cierre, que cae unas horas después de que se leyó. Más de un día es un error. */
-const esFecha = (i, generado) => { const t = Date.parse(i.datosHasta); return Number.isFinite(t) && !(t - generado > DIA); };
+const esFecha = ({ datosHasta }, generado) => { const t = Date.parse(datosHasta); return Number.isFinite(t) && !(t - generado > DIA) && esDelCalendario(datosHasta); };
+/** El navegador lee «30 de febrero» como 2 de marzo. */
+const esDelCalendario = (texto) => { const [dia] = String(texto).split('T'), t = Date.parse(`${dia}T00:00:00Z`); return Number.isFinite(t) && new Date(t).toISOString().startsWith(dia); };
 /** Lo que se cuenta no baja de cero ni pasa de su total. Un cambio sí puede ser negativo, hasta −100 %. */
 const ES_CAMBIO = /-cambio$/, CON_SIGNO = /%|°|anomal|índice/i;
 function minimo({ id, unidad }) {
@@ -21,12 +23,13 @@ function conLugar(i) {
   return nivel === 'departamento' && !Object.hasOwn(DEP_NAMES, codigo) ? { ...i, ambito: { ...i.ambito, nombre: SIN_LUGAR } } : i;
 }
 function revisa(i, generado) {
-  if (i.estado === 'sin_dato' || i.datosHasta === null) return i;
+  if (i.estado === 'sin_dato' || (i.datosHasta === null && i.estado !== 'vigente')) return i;
   if (!esFecha(i, generado)) return { ...sin(i, 'Llegó con una fecha que no puede ser y no se usa'), datosHasta: null };
   return i.valor === null || esCifra(i) ? i : sin(i, 'Llegó una cifra que no puede ser y no se usa');
 }
+const momento = (i) => Date.parse(i.datosHasta) || 0; // y no por el texto: dos horas con otra zona se ordenan mal
 /** De dos filas iguales, la de peor nivel y, si empatan, la más reciente. */
-const peor = (a, b) => (b.nivel?.rango ?? -1) - (a.nivel?.rango ?? -1) || String(b.datosHasta).localeCompare(String(a.datosHasta));
+const peor = (a, b) => (b.nivel?.rango ?? -1) - (a.nivel?.rango ?? -1) || momento(b) - momento(a);
 function sinRepetidas(l) {
   const de = new Map();
   for (const i of l) de.set(i.id, de.has(i.id) ? [de.get(i.id), i].sort(peor)[0] : i);

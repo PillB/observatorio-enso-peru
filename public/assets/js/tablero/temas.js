@@ -6,7 +6,7 @@
 import { fmtNumber } from '../lib/format.js';
 import { cifra, frenteA, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
 import { colorDe } from './color-tema.js';
-import { rangoDe } from './modelo1.js';
+import { deptosSinLluvia, rangoDe } from './modelo1.js';
 import { diaLima, fechaCorta } from './tiempo.js';
 
 /** ``filas``: los temas de detalle que lleva cada uno; ``capas``: las suyas en el mapa; ``corto``: su nombre donde no cabe el
@@ -75,7 +75,7 @@ function dondeLlueve(vivos) {
 /** Provincias con aviso de lluvia. Sin provincias, los departamentos: es lo que llega cuando no hay ningún aviso. */
 function enLluvia({ lista }) {
   const suyos = lista.filter((i) => i.familia === 'aviso-lluvia'), vivos = suyos.filter(vivo);
-  const son = dondeLlueve(vivos), calladas = suyos.length - vivos.length;
+  const son = dondeLlueve(vivos), calladas = suyos.length > vivos.length || deptosSinLluvia(lista) > 0;
   const base = { id: 'lluvia', que: `${son[0]?.ambito.nivel === 'departamento' ? 'departamentos' : 'provincias'} con aviso de lluvia naranja o rojo`, certeza: 'aviso', leido: true };
   if (!son.length) return falta(base, suyos[0] || lista.find((i) => i.fuente === 'senamhi-avisos'));
   const { altos, dice, rango } = porNivel(son);

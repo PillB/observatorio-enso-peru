@@ -120,7 +120,7 @@ const DE_PRECIO = /^(?:el kilo|precio) (?:de la|del|de) (\S+)(?: vivo)? al por m
 const enLista = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l.at(-1)}` : l[0]);
 function juntaPrecios(l) {
   const precios = l.filter((x) => DE_PRECIO.test(x)), otros = l.filter((x) => !DE_PRECIO.test(x));
-  return precios.length ? [...otros, `${precios.length > 1 ? 'precios' : 'precio'} de ${enLista(precios.map((x) => DE_PRECIO.exec(x)[1]))}`] : l;
+  return precios.length ? [`${precios.length > 1 ? 'precios' : 'precio'} de ${enLista(precios.map((x) => DE_PRECIO.exec(x)[1]))}`, ...otros] : l;
 }
 const enRojo = (l) => juntaPrecios(l.filter((x) => x.semaforo).map((x) => [x.que, x.semaforo.color === 'rojo', peorAdentro(x.semaforo)]).filter(([, todo, k]) => todo || k)
   .map(([que, todo, k]) => (todo ? enBreve(que) : `${enBreve(que)}, ${k} dep.`)));

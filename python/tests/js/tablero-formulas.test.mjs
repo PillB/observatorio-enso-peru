@@ -894,7 +894,10 @@ test('los precios en rojo que nadie eligió se nombran todos, en un solo rengló
   const serie = (n) => ({ desde: '2026-11-09', dias: 1, valores: [...Array(28).fill(1), ...Array(28).fill(n)], incompletos: 0, haceUnAno: Array(56).fill(1) });
   const con = filas(...['papa', 'cebolla', 'limon', 'tomate', 'zanahoria', 'pollo'].map((id) => ind(`precio-${id}`, '15', 'alimentos', { valor: 2, serie: serie(2) }))), t = temaCon(con, 'servicios', ['transporte']);
   assert.equal(t.color.mandan.length, 6);
-  assert.match(String(tarjeta(t, AHORA)).replace(/<[^>]+>/g, ' '), /En rojo:\s+precios de papa, cebolla, limón, tomate, zanahoria y pollo\s/);
+  const ve = (x) => String(tarjeta(x, AHORA)).replace(/<[^>]+>/g, ' ');
+  assert.match(ve(t), /En rojo:\s+precios de papa, cebolla, limón, tomate, zanahoria y pollo\s/);
+  const otros = ['a', 'b', 'c'].map((que) => ({ ...t.despues.find((x) => x.semaforo?.color === 'rojo'), que }));
+  assert.match(ve({ ...t, despues: [...otros, ...t.despues] }), /En rojo:\s+precios de papa, .* y pollo; a; b y 1 más/, 'con otros tres en rojo, el grupo no se esconde');
 });
 
 test('sin dato no se responde si ya pasa', () => {

@@ -15,7 +15,7 @@ const mayuscula = (s) => s[0].toUpperCase() + s.slice(1);
 
 // --- El diseño -----------------------------------------------------------------------------------------------------------
 
-export const grupoDiseno = ({ diseno }) => html`<section class="tb-grupo-p"><h3>Diseño</h3><p class="tb-nota">Los mismos datos, puestos de otra manera. <button type="button" class="tb-link" data-compara>Compararlos en la pantalla</button></p>
+export const grupoDiseno = ({ diseno }) => html`<section class="tb-grupo-p"><h3>Diseño</h3><p class="tb-nota"><button type="button" class="tb-link" data-compara>Compararlos en la pantalla</button></p>
   <div class="tb-disenos" role="radiogroup" aria-label="Diseño">${DISENOS.map((d) => html`<label class="tb-diseno"><input type="radio" name="diseno" data-diseno="${d.id}" ${d.id === diseno ? html`checked` : ''}> <span><strong>${d.nombre}</strong> <small>${d.nota}</small></span></label>`)}</div></section>`;
 
 /** La barra para comparar: toma el lugar de «Lo próximo» y así la pantalla no cambia de alto. */

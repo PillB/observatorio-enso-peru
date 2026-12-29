@@ -22,7 +22,7 @@ test('una cifra imposible queda sin dato y con su motivo; una rara pero posible,
 
 test('una fecha que no se entiende o es de pasado mañana no da color ni tumba la página; la de un cierre de esta noche, sí vale', () => {
   const de = (datosHasta) => { const [x] = entra(lluvia('20', 3, { datosHasta })); return [x.estado, x.nivel?.rango ?? null]; };
-  assert.deepEqual([de('??'), de('2026-12-31T15:00:00Z'), de('2026-12-29T23:00:00Z')], [['sin_dato', null], ['sin_dato', null], ['vigente', 3]]);
+  assert.deepEqual([de('??'), de('2026-12-31T15:00:00Z'), de('2026-02-30T12:00:00Z'), de(null), de('2026-12-29T23:00:00Z')], [...Array(4).fill(['sin_dato', null]), ['vigente', 3]]);
   assert.doesNotThrow(() => ve([lluvia('20', 3, { datosHasta: '??' })]));
 });
 
@@ -33,6 +33,8 @@ test('una fila repetida cuenta una vez y queda la peor, llegue en el orden que l
     assert.deepEqual([queda.length, queda.find((x) => x.id === 'aviso-lluvia:20').nivel.rango], [2, 3]);
   }
   assert.equal(ve(son).tarjeta.grande, '1');
+  const [nueva] = entra(lluvia('20', 3, { datosHasta: '2026-12-29T11:30:00Z' }), lluvia('20', 3, { datosHasta: '2026-12-29T07:00:00-05:00', valor: 9 }));
+  assert.equal(nueva.valor, 9, 'las 7:00 de Lima son las 12:00 UTC: es la más reciente aunque su texto sea menor');
 });
 
 test('un código de departamento que no existe se sigue viendo en rojo, sin un nombre inventado', () => {
@@ -46,6 +48,8 @@ test('si de la lluvia no llegaron todos los departamentos, los demás en calma n
   const palabra = ({ filas }) => filas.find((x) => x.id === 'lluvia').palabra, cortado = ve(CALMA.filter((x) => x.ambito.codigo !== '20'));
   assert.deepEqual([palabra(ve(CALMA)), palabra(cortado)], ['Sin aviso', 'Incompleto']);
   assert.match(ve(CALMA).cinta, /^Sin avisos/);
+  const otro = [...CALMA.slice(0, 24), lluvia('99', 0)], sola = [lluvia('2001', 0)];
+  for (const l of [otro, sola]) assert.deepEqual([palabra(ve(l)), ve(l).tarjeta.extra], ['Incompleto', 'ninguna de las que llegaron']);
   assert.match(cortado.cinta, /^No se sabe si hay rojos/);
   assert.equal(ve([...CALMA.slice(0, 3), lluvia('20', 3)]).color.palabra, 'Rojo', 'lo rojo que sí llegó se queda');
 });

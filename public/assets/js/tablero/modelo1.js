@@ -146,9 +146,13 @@ export const ultimoRango = (f) => Math.max(rangoDe(f), ...quedaron(f.lista).map(
 export const estabaEn = ({ rango, donde }) => `estaba en ${PALABRA[rango].toLowerCase()} en ${donde}`;
 
 /** El aviso de lluvia trae siempre los 25 departamentos, con o sin aviso. Si llegó cortado, que los demás estén en calma no dice nada de los que no vinieron. */
+export function deptosSinLluvia(lista) {
+  const suyos = lista.filter((i) => i.familia === 'aviso-lluvia'), leidos = new Set(suyos.filter((i) => vivo(i) && i.rango !== null).map((i) => i.ambito.codigo));
+  return suyos.length ? Object.keys(DEP_NAMES).filter((codigo) => !leidos.has(codigo)).length : 0;
+}
 function deptosSinLeer(lista) {
-  const son = lista.filter((i) => i.familia === 'aviso-lluvia' && i.ambito.nivel === 'departamento'), hay = Object.keys(DEP_NAMES).length;
-  return son.length && son.length < hay ? { nombre: `el aviso de lluvia en ${hay - son.length === 1 ? '1 departamento' : `${hay - son.length} departamentos`}`, institucion: son[0].institucion } : null;
+  const faltan = deptosSinLluvia(lista);
+  return faltan ? { nombre: `el aviso de lluvia en ${faltan === 1 ? '1 departamento' : `${faltan} departamentos`}`, institucion: lista.find((i) => i.familia === 'aviso-lluvia').institucion } : null;
 }
 /** La fila cuando alguna fuente da nivel. Un «sin peligro» con otra fuente de avisos caída no se puede afirmar. */
 function conNivel(lista) {
