@@ -72,7 +72,7 @@ function fiabilidad(filas) {
 
 /** Lo mismo, medido con pluviómetros y no con el satélite. Sale de ``docs/tablero/prueba-tormentas.json`` («senamhi»): una prueba lo compara. */
 export const PLUVIOMETROS = { estaciones: 546, desde: '2026-12-13', hasta: '2026-12-26', fuertes: 284, vioElSatelite: 79,
-  marcadas: { 10: [98, 50], 20: [93, 24], 30: [84, 11] } };
+  marcadas: { 10: [98, 50], 15: [97, 36], 20: [93, 24], 30: [84, 11], 40: [70, 5], 50: [49, 2] } };
 
 function conPluviometros(umbral) {
   const p = PLUVIOMETROS, [vistas, secos] = p.marcadas[umbral] ?? [];
@@ -110,7 +110,7 @@ export function aciertos(doc, umbral) {
     <p>Probado en ${m.dias} días pasados, cada uno sin que el modelo lo hubiera visto. «Anunciada» quiere decir que alguno de los cálculos de 3 a 5 horas antes llegó al porcentaje. Entre paréntesis, el rango en que puede estar el valor (90 %).</p>
     ${ZONAS.map(([z, nombre]) => tabla(z, nombre, m.conTiempo[z], umbral))}${peores(m, umbral)}
     ${fiabilidad(m.fiabilidad)}
-    ${conPluviometros(umbral)}
     ${enVivo(doc.comprobacion, doc.ventanas[3])}
+    ${conPluviometros(umbral)}
     <p class="tb-nota">«Lluvia fuerte» es ${doc.evento.mmH} mm por hora o más a menos de ${doc.evento.radioKm} km según el satélite: una definición de este observatorio, no del SENAMHI. El satélite no ve toda la lluvia fuerte, así que puede llover fuerte sin que aparezca aquí.</p>`;
 }
