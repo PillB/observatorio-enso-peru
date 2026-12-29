@@ -39,6 +39,11 @@ function comprobarRetroceso(previo, paises) {
   }
 }
 
+/** Por nombre, con NACIONAL al final. La sala ordena de más a menos casos, y ese orden diría entre qué cifras está una tapada. */
+const LUGAR = ['enfermedad', 'departamento', 'provincia', 'distrito'];
+const porNombre = (a, b) => (a.enfermedad === b.enfermedad && (a.departamento === 'NACIONAL') - (b.departamento === 'NACIONAL'))
+  || LUGAR.map((c) => (a[c] ?? '').localeCompare(b[c] ?? '')).find(Boolean) || 0;
+
 /** Las filas de las ocho tablas, con las columnas del handover más el año epidemiológico y el ubigeo. */
 function tablasDe(paises, departamentos, indice) {
   const tablas = Object.fromEntries(Object.keys(COLUMNAS).map((t) => [t, []]));
@@ -54,6 +59,7 @@ function tablasDe(paises, departamentos, indice) {
     poner('cdc_provincia_edad_sexo', p, juntos('edad'));
     poner('cdc_provincia_cobertura', p, juntos('cobertura'));
   }
+  for (const filas of Object.values(tablas)) filas.sort(porNombre);
   return tablas;
 }
 

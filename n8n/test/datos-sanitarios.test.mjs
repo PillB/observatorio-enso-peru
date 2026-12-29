@@ -188,6 +188,16 @@ test('datos sanitarios: lo tapado no se saca restando, ni cruzando dos tablas', 
   assert.ok(deducidas(soloChicas).porSumas.length > 0 && deducidas(soloChicas).porCotas.length > 0);
 });
 
+test('datos sanitarios: el orden de las filas no dice qué lugar tiene más casos', async () => {
+  const lugar = (f) => [f.enfermedad, f.departamento === 'NACIONAL' ? '~' : f.departamento, f.provincia ?? '', f.distrito ?? ''].join('|');
+  const publicadas = cdcDe(armar(await lectura()));
+  for (const [t, suyas] of Object.entries(publicadas)) {
+    const lugares = [...new Set(suyas.map(lugar))];
+    assert.deepEqual(lugares, [...lugares].sort(), t);
+    assert.equal(suyas.filter((f, i) => i && lugar(f) !== lugar(suyas[i - 1])).length, lugares.length - 1, `${t}: cada lugar va junto`);
+  }
+});
+
 test('datos sanitarios: la foto del 28 de diciembre cumple lo mismo, también en las camas', () => {
   const carpeta = new URL('../../data/tablero/sanitario-2026-12-28/', import.meta.url);
   const leer = (n, columnas) => { const t = readFileSync(new URL(n, carpeta), 'utf8'); return S.leerCsv(t, columnas ?? t.split('\n')[0].split(','), n); };
@@ -200,6 +210,7 @@ test('datos sanitarios: la foto del 28 de diciembre cumple lo mismo, también en
   }
   const CAMAS = ['total_ocupadas', 'hospitalizacion', 'uci', 'ucin', 'emergencia', 'uviclin', 'internamiento'];
   const camas = leer('camas_dengue.csv');
+  assert.deepEqual(camas.map((f) => f.disa), camas.map((f) => f.disa).sort(), 'el orden tampoco delata');
   assert.ok(camas.every((f) => !CAMAS.some((c) => chico(f[c]))));
   assert.ok(camas.every((f) => f.suprimido.split(';').filter(Boolean).length !== 1), 'una sola celda tapada en una fila que suma se saca restando');
   assert.ok(leer('camas_disponibilidad_departamento.csv').every((f) => !chico(f.ocupadas_dengue) && (f.servicio !== 'uci' || (f.ocupadas_dengue === '') === (f.ocupadas_fuente === ''))));

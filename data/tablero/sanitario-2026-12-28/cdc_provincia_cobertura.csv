@@ -1,4 +1,184 @@
 enfermedad,departamento,provincia,medida,formato,esperado,estado,motivo,fecha_corte,fuente,anio_epidemiologico,ubigeo,suprimido
+dengue,AMAZONAS,BAGUA,casos,edad,1834,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,
+dengue,AMAZONAS,BAGUA,casos,sem,1834,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,
+dengue,AMAZONAS,BAGUA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,esperado
+dengue,AMAZONAS,BAGUA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,esperado
+dengue,AMAZONAS,BONGARA,casos,edad,23,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0103,
+dengue,AMAZONAS,BONGARA,casos,sem,23,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0103,
+dengue,AMAZONAS,CHACHAPOYAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0101,esperado
+dengue,AMAZONAS,CHACHAPOYAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0101,esperado
+dengue,AMAZONAS,CONDORCANQUI,casos,edad,627,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,
+dengue,AMAZONAS,CONDORCANQUI,casos,sem,627,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,
+dengue,AMAZONAS,CONDORCANQUI,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,esperado
+dengue,AMAZONAS,CONDORCANQUI,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,esperado
+dengue,AMAZONAS,LUYA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0105,esperado
+dengue,AMAZONAS,LUYA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0105,esperado
+dengue,AMAZONAS,RODRIGUEZ DE MENDOZA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
+dengue,AMAZONAS,RODRIGUEZ DE MENDOZA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
+dengue,AMAZONAS,UTCUBAMBA,casos,edad,1594,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,
+dengue,AMAZONAS,UTCUBAMBA,casos,sem,1594,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,
+dengue,AMAZONAS,UTCUBAMBA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,esperado
+dengue,AMAZONAS,UTCUBAMBA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,esperado
+dengue,ANCASH,ASUNCION,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0204,esperado
+dengue,ANCASH,ASUNCION,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0204,esperado
+dengue,ANCASH,BOLOGNESI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
+dengue,ANCASH,BOLOGNESI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
+dengue,ANCASH,CARHUAZ,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
+dengue,ANCASH,CARHUAZ,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
+dengue,ANCASH,CASMA,casos,edad,1454,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,
+dengue,ANCASH,CASMA,casos,sem,1454,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,
+dengue,ANCASH,CASMA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,esperado
+dengue,ANCASH,CASMA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,esperado
+dengue,ANCASH,HUARAZ,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0201,esperado
+dengue,ANCASH,HUARAZ,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0201,esperado
+dengue,ANCASH,HUARI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0210,esperado
+dengue,ANCASH,HUARI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0210,esperado
+dengue,ANCASH,HUARMEY,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0211,esperado
+dengue,ANCASH,HUARMEY,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0211,esperado
+dengue,ANCASH,MARISCAL LUZURIAGA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0213,esperado
+dengue,ANCASH,MARISCAL LUZURIAGA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0213,esperado
+dengue,ANCASH,PALLASCA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0215,esperado
+dengue,ANCASH,PALLASCA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0215,esperado
+dengue,ANCASH,POMABAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0216,esperado
+dengue,ANCASH,POMABAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0216,esperado
+dengue,ANCASH,SANTA,casos,edad,8196,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,
+dengue,ANCASH,SANTA,casos,sem,8196,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,
+dengue,ANCASH,SANTA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,esperado
+dengue,ANCASH,SANTA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,esperado
+dengue,ANCASH,SIHUAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0219,esperado
+dengue,ANCASH,SIHUAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0219,esperado
+dengue,APURIMAC,ABANCAY,casos,edad,32,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0301,
+dengue,APURIMAC,ABANCAY,casos,sem,32,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0301,
+dengue,APURIMAC,ANTABAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0303,esperado
+dengue,APURIMAC,ANTABAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0303,esperado
+dengue,APURIMAC,AYMARAES,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0304,esperado
+dengue,APURIMAC,AYMARAES,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0304,esperado
+dengue,APURIMAC,CHINCHEROS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
+dengue,APURIMAC,CHINCHEROS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
+dengue,APURIMAC,GRAU,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0307,esperado
+dengue,APURIMAC,GRAU,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0307,esperado
+dengue,AREQUIPA,AREQUIPA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0401,esperado
+dengue,AREQUIPA,AREQUIPA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0401,esperado
+dengue,AREQUIPA,CAMANA,casos,edad,9,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0402,
+dengue,AREQUIPA,CAMANA,casos,sem,9,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0402,
+dengue,AREQUIPA,CARAVELI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0403,esperado
+dengue,AREQUIPA,CARAVELI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0403,esperado
+dengue,AREQUIPA,CAYLLOMA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0405,esperado
+dengue,AREQUIPA,CAYLLOMA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0405,esperado
+dengue,AREQUIPA,ISLAY,casos,edad,6,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0407,
+dengue,AREQUIPA,ISLAY,casos,sem,6,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0407,
+dengue,AYACUCHO,HUAMANGA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0501,esperado
+dengue,AYACUCHO,HUAMANGA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0501,esperado
+dengue,AYACUCHO,HUANCA SANCOS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0503,esperado
+dengue,AYACUCHO,HUANCA SANCOS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0503,esperado
+dengue,AYACUCHO,HUANTA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0504,esperado
+dengue,AYACUCHO,HUANTA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0504,esperado
+dengue,AYACUCHO,LA MAR,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0505,esperado
+dengue,AYACUCHO,LA MAR,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0505,esperado
+dengue,AYACUCHO,LUCANAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0506,esperado
+dengue,AYACUCHO,LUCANAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0506,esperado
+dengue,AYACUCHO,VILCAS HUAMAN,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0511,esperado
+dengue,AYACUCHO,VILCAS HUAMAN,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0511,esperado
+dengue,CAJAMARCA,CAJABAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0602,esperado
+dengue,CAJAMARCA,CAJABAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0602,esperado
+dengue,CAJAMARCA,CAJAMARCA,casos,edad,15,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0601,
+dengue,CAJAMARCA,CAJAMARCA,casos,sem,15,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0601,
+dengue,CAJAMARCA,CELENDIN,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0603,esperado
+dengue,CAJAMARCA,CELENDIN,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0603,esperado
+dengue,CAJAMARCA,CHOTA,casos,edad,21,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0604,
+dengue,CAJAMARCA,CHOTA,casos,sem,21,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0604,
+dengue,CAJAMARCA,CONTUMAZA,casos,edad,106,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0605,
+dengue,CAJAMARCA,CONTUMAZA,casos,sem,106,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0605,
+dengue,CAJAMARCA,CUTERVO,casos,edad,30,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0606,
+dengue,CAJAMARCA,CUTERVO,casos,sem,30,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0606,
+dengue,CAJAMARCA,HUALGAYOC,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0607,esperado
+dengue,CAJAMARCA,HUALGAYOC,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0607,esperado
+dengue,CAJAMARCA,JAEN,casos,edad,939,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0608,
+dengue,CAJAMARCA,JAEN,casos,sem,939,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0608,
+dengue,CAJAMARCA,SAN IGNACIO,casos,edad,519,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0609,
+dengue,CAJAMARCA,SAN IGNACIO,casos,sem,519,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0609,
+dengue,CAJAMARCA,SAN MARCOS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0610,esperado
+dengue,CAJAMARCA,SAN MARCOS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0610,esperado
+dengue,CAJAMARCA,SAN MIGUEL,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0611,esperado
+dengue,CAJAMARCA,SAN MIGUEL,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0611,esperado
+dengue,CAJAMARCA,SAN PABLO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0612,esperado
+dengue,CAJAMARCA,SAN PABLO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0612,esperado
+dengue,CAJAMARCA,SANTA CRUZ,casos,edad,12,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0613,
+dengue,CAJAMARCA,SANTA CRUZ,casos,sem,12,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0613,
+dengue,CALLAO,CALLAO,casos,edad,1555,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,
+dengue,CALLAO,CALLAO,casos,sem,1555,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,
+dengue,CALLAO,CALLAO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,esperado
+dengue,CALLAO,CALLAO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,esperado
+dengue,CUSCO,CALCA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0804,esperado
+dengue,CUSCO,CALCA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0804,esperado
+dengue,CUSCO,CUSCO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0801,esperado
+dengue,CUSCO,CUSCO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0801,esperado
+dengue,CUSCO,LA CONVENCION,casos,edad,1107,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,
+dengue,CUSCO,LA CONVENCION,casos,sem,1107,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,
+dengue,CUSCO,LA CONVENCION,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,esperado
+dengue,CUSCO,LA CONVENCION,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,esperado
+dengue,CUSCO,PAUCARTAMBO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0811,esperado
+dengue,CUSCO,PAUCARTAMBO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0811,esperado
+dengue,CUSCO,QUISPICANCHI,casos,edad,25,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0812,
+dengue,CUSCO,QUISPICANCHI,casos,sem,25,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0812,
+dengue,HUANCAVELICA,HUANCAVELICA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0901,esperado
+dengue,HUANCAVELICA,HUANCAVELICA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0901,esperado
+dengue,HUANCAVELICA,HUAYTARA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0906,esperado
+dengue,HUANCAVELICA,HUAYTARA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0906,esperado
+dengue,HUANUCO,DOS DE MAYO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1003,esperado
+dengue,HUANUCO,DOS DE MAYO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1003,esperado
+dengue,HUANUCO,HUACAYBAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1004,esperado
+dengue,HUANUCO,HUACAYBAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1004,esperado
+dengue,HUANUCO,HUAMALIES,casos,edad,61,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1005,
+dengue,HUANUCO,HUAMALIES,casos,sem,61,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1005,
+dengue,HUANUCO,HUANUCO,casos,edad,37,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1001,
+dengue,HUANUCO,HUANUCO,casos,sem,37,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1001,
+dengue,HUANUCO,LEONCIO PRADO,casos,edad,1326,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1006,
+dengue,HUANUCO,LEONCIO PRADO,casos,sem,1326,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1006,
+dengue,HUANUCO,LEONCIO PRADO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1006,esperado
+dengue,HUANUCO,LEONCIO PRADO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1006,esperado
+dengue,HUANUCO,MARAÑON,casos,edad,61,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1007,
+dengue,HUANUCO,MARAÑON,casos,sem,61,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1007,
+dengue,HUANUCO,PACHITEA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1008,esperado
+dengue,HUANUCO,PACHITEA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1008,esperado
+dengue,HUANUCO,PUERTO INCA,casos,edad,1045,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1009,
+dengue,HUANUCO,PUERTO INCA,casos,sem,1045,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1009,
+dengue,HUANUCO,PUERTO INCA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1009,esperado
+dengue,HUANUCO,PUERTO INCA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1009,esperado
+dengue,HUANUCO,YAROWILCA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1011,esperado
+dengue,HUANUCO,YAROWILCA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1011,esperado
+dengue,ICA,CHINCHA,casos,edad,261,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,
+dengue,ICA,CHINCHA,casos,sem,261,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,
+dengue,ICA,CHINCHA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,esperado
+dengue,ICA,CHINCHA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,esperado
+dengue,ICA,ICA,casos,edad,1172,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,
+dengue,ICA,ICA,casos,sem,1172,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,
+dengue,ICA,ICA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,esperado
+dengue,ICA,ICA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,esperado
+dengue,ICA,NAZCA,casos,edad,75,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1103,
+dengue,ICA,NAZCA,casos,sem,75,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1103,
+dengue,ICA,PALPA,casos,edad,13,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1104,
+dengue,ICA,PALPA,casos,sem,13,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1104,
+dengue,ICA,PISCO,casos,edad,1186,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,
+dengue,ICA,PISCO,casos,sem,1186,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,
+dengue,ICA,PISCO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,esperado
+dengue,ICA,PISCO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,esperado
+dengue,JUNIN,CHANCHAMAYO,casos,edad,3125,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1203,
+dengue,JUNIN,CHANCHAMAYO,casos,sem,3125,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1203,
+dengue,JUNIN,CHANCHAMAYO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1203,esperado
+dengue,JUNIN,CHANCHAMAYO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1203,esperado
+dengue,JUNIN,HUANCAYO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1201,esperado
+dengue,JUNIN,HUANCAYO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1201,esperado
+dengue,JUNIN,JAUJA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1204,esperado
+dengue,JUNIN,JAUJA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1204,esperado
+dengue,JUNIN,SATIPO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1206,esperado
+dengue,JUNIN,SATIPO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1206,esperado
+dengue,JUNIN,SATIPO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1206,esperado
+dengue,JUNIN,SATIPO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1206,esperado
+dengue,JUNIN,TARMA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1207,esperado
+dengue,JUNIN,TARMA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1207,esperado
+dengue,JUNIN,YAULI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1208,esperado
+dengue,JUNIN,YAULI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1208,esperado
 dengue,LA LIBERTAD,ASCOPE,casos,edad,1622,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1302,
 dengue,LA LIBERTAD,ASCOPE,casos,sem,1622,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1302,
 dengue,LA LIBERTAD,ASCOPE,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1302,esperado
@@ -41,6 +221,74 @@ dengue,LAMBAYEQUE,LAMBAYEQUE,casos,edad,9066,validado,,2026-12-28,"CDC Perú (MI
 dengue,LAMBAYEQUE,LAMBAYEQUE,casos,sem,9066,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,
 dengue,LAMBAYEQUE,LAMBAYEQUE,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,esperado
 dengue,LAMBAYEQUE,LAMBAYEQUE,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,esperado
+dengue,LIMA,BARRANCA,casos,edad,713,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1502,
+dengue,LIMA,BARRANCA,casos,sem,713,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1502,
+dengue,LIMA,BARRANCA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1502,esperado
+dengue,LIMA,BARRANCA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1502,esperado
+dengue,LIMA,CAÑETE,casos,edad,238,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1505,
+dengue,LIMA,CAÑETE,casos,sem,238,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1505,
+dengue,LIMA,CAÑETE,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1505,esperado
+dengue,LIMA,CAÑETE,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1505,esperado
+dengue,LIMA,CANTA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1504,esperado
+dengue,LIMA,CANTA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1504,esperado
+dengue,LIMA,HUARAL,casos,edad,293,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1506,
+dengue,LIMA,HUARAL,casos,sem,293,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1506,
+dengue,LIMA,HUARAL,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1506,esperado
+dengue,LIMA,HUARAL,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1506,esperado
+dengue,LIMA,HUAROCHIRI,casos,edad,176,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1507,
+dengue,LIMA,HUAROCHIRI,casos,sem,176,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1507,
+dengue,LIMA,HUAURA,casos,edad,418,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1508,
+dengue,LIMA,HUAURA,casos,sem,418,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1508,
+dengue,LIMA,HUAURA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1508,esperado
+dengue,LIMA,HUAURA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1508,esperado
+dengue,LIMA,LIMA,casos,edad,32752,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1501,
+dengue,LIMA,LIMA,casos,sem,32752,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1501,
+dengue,LIMA,LIMA,fallecidos,edad,44,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1501,
+dengue,LIMA,LIMA,fallecidos,sem,44,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1501,
+dengue,LIMA,YAUYOS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1510,esperado
+dengue,LIMA,YAUYOS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1510,esperado
+dengue,LORETO,ALTO AMAZONAS,casos,edad,3822,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,
+dengue,LORETO,ALTO AMAZONAS,casos,sem,3822,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,
+dengue,LORETO,ALTO AMAZONAS,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,esperado
+dengue,LORETO,ALTO AMAZONAS,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,esperado
+dengue,LORETO,DATEM DEL MARAÑON,casos,edad,323,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,
+dengue,LORETO,DATEM DEL MARAÑON,casos,sem,323,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,
+dengue,LORETO,DATEM DEL MARAÑON,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,esperado
+dengue,LORETO,DATEM DEL MARAÑON,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,esperado
+dengue,LORETO,LORETO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1603,esperado
+dengue,LORETO,LORETO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1603,esperado
+dengue,LORETO,MARISCAL RAMON CASTILLA,casos,edad,159,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1604,
+dengue,LORETO,MARISCAL RAMON CASTILLA,casos,sem,159,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1604,
+dengue,LORETO,MAYNAS,casos,edad,1928,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,
+dengue,LORETO,MAYNAS,casos,sem,1928,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,
+dengue,LORETO,MAYNAS,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,esperado
+dengue,LORETO,MAYNAS,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,esperado
+dengue,LORETO,PUTUMAYO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,esperado
+dengue,LORETO,PUTUMAYO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,esperado
+dengue,LORETO,REQUENA,casos,edad,238,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,
+dengue,LORETO,REQUENA,casos,sem,238,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,
+dengue,LORETO,REQUENA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,esperado
+dengue,LORETO,REQUENA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,esperado
+dengue,LORETO,UCAYALI,casos,edad,686,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,
+dengue,LORETO,UCAYALI,casos,sem,686,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,
+dengue,LORETO,UCAYALI,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,esperado
+dengue,LORETO,UCAYALI,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,esperado
+dengue,MADRE DE DIOS,MANU,casos,edad,235,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,
+dengue,MADRE DE DIOS,MANU,casos,sem,235,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,
+dengue,MADRE DE DIOS,MANU,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,esperado
+dengue,MADRE DE DIOS,MANU,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,esperado
+dengue,MADRE DE DIOS,TAHUAMANU,casos,edad,367,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1703,
+dengue,MADRE DE DIOS,TAHUAMANU,casos,sem,367,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1703,
+dengue,MADRE DE DIOS,TAMBOPATA,casos,edad,3800,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,
+dengue,MADRE DE DIOS,TAMBOPATA,casos,sem,3800,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,
+dengue,MADRE DE DIOS,TAMBOPATA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,esperado
+dengue,MADRE DE DIOS,TAMBOPATA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,esperado
+dengue,PASCO,DANIEL ALCIDES CARRION,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1902,esperado
+dengue,PASCO,DANIEL ALCIDES CARRION,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1902,esperado
+dengue,PASCO,OXAPAMPA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
+dengue,PASCO,OXAPAMPA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
+dengue,PASCO,OXAPAMPA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
+dengue,PASCO,OXAPAMPA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
 dengue,PIURA,AYABACA,casos,edad,308,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2002,
 dengue,PIURA,AYABACA,casos,sem,308,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2002,
 dengue,PIURA,HUANCABAMBA,casos,edad,53,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,
@@ -69,32 +317,14 @@ dengue,PIURA,TALARA,casos,edad,1174,validado,,2026-12-28,"CDC Perú (MINSA), Sal
 dengue,PIURA,TALARA,casos,sem,1174,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2007,
 dengue,PIURA,TALARA,fallecidos,edad,7,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2007,
 dengue,PIURA,TALARA,fallecidos,sem,7,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2007,
-dengue,LIMA,BARRANCA,casos,edad,713,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1502,
-dengue,LIMA,BARRANCA,casos,sem,713,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1502,
-dengue,LIMA,BARRANCA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1502,esperado
-dengue,LIMA,BARRANCA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1502,esperado
-dengue,LIMA,CAÑETE,casos,edad,238,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1505,
-dengue,LIMA,CAÑETE,casos,sem,238,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1505,
-dengue,LIMA,CAÑETE,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1505,esperado
-dengue,LIMA,CAÑETE,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1505,esperado
-dengue,LIMA,CANTA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1504,esperado
-dengue,LIMA,CANTA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1504,esperado
-dengue,LIMA,HUARAL,casos,edad,293,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1506,
-dengue,LIMA,HUARAL,casos,sem,293,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1506,
-dengue,LIMA,HUARAL,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1506,esperado
-dengue,LIMA,HUARAL,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1506,esperado
-dengue,LIMA,HUAROCHIRI,casos,edad,176,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1507,
-dengue,LIMA,HUAROCHIRI,casos,sem,176,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1507,
-dengue,LIMA,HUAURA,casos,edad,418,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1508,
-dengue,LIMA,HUAURA,casos,sem,418,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1508,
-dengue,LIMA,HUAURA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1508,esperado
-dengue,LIMA,HUAURA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1508,esperado
-dengue,LIMA,LIMA,casos,edad,32752,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1501,
-dengue,LIMA,LIMA,casos,sem,32752,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1501,
-dengue,LIMA,LIMA,fallecidos,edad,44,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1501,
-dengue,LIMA,LIMA,fallecidos,sem,44,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1501,
-dengue,LIMA,YAUYOS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1510,esperado
-dengue,LIMA,YAUYOS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1510,esperado
+dengue,PUNO,CARABAYA,casos,edad,31,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2103,
+dengue,PUNO,CARABAYA,casos,sem,31,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2103,
+dengue,PUNO,PUNO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2101,esperado
+dengue,PUNO,PUNO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2101,esperado
+dengue,PUNO,SANDIA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2112,esperado
+dengue,PUNO,SANDIA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2112,esperado
+dengue,PUNO,YUNGUYO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2113,esperado
+dengue,PUNO,YUNGUYO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2113,esperado
 dengue,SAN MARTIN,BELLAVISTA,casos,edad,705,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2202,
 dengue,SAN MARTIN,BELLAVISTA,casos,sem,705,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2202,
 dengue,SAN MARTIN,BELLAVISTA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2202,esperado
@@ -131,60 +361,18 @@ dengue,SAN MARTIN,TOCACHE,casos,edad,1088,validado,,2026-12-28,"CDC Perú (MINSA
 dengue,SAN MARTIN,TOCACHE,casos,sem,1088,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2210,
 dengue,SAN MARTIN,TOCACHE,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2210,esperado
 dengue,SAN MARTIN,TOCACHE,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2210,esperado
-dengue,ANCASH,ASUNCION,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0204,esperado
-dengue,ANCASH,ASUNCION,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0204,esperado
-dengue,ANCASH,BOLOGNESI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
-dengue,ANCASH,BOLOGNESI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
-dengue,ANCASH,CARHUAZ,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
-dengue,ANCASH,CARHUAZ,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
-dengue,ANCASH,CASMA,casos,edad,1454,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,
-dengue,ANCASH,CASMA,casos,sem,1454,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,
-dengue,ANCASH,CASMA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,esperado
-dengue,ANCASH,CASMA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,esperado
-dengue,ANCASH,HUARAZ,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0201,esperado
-dengue,ANCASH,HUARAZ,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0201,esperado
-dengue,ANCASH,HUARI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0210,esperado
-dengue,ANCASH,HUARI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0210,esperado
-dengue,ANCASH,HUARMEY,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0211,esperado
-dengue,ANCASH,HUARMEY,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0211,esperado
-dengue,ANCASH,MARISCAL LUZURIAGA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0213,esperado
-dengue,ANCASH,MARISCAL LUZURIAGA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0213,esperado
-dengue,ANCASH,PALLASCA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0215,esperado
-dengue,ANCASH,PALLASCA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0215,esperado
-dengue,ANCASH,POMABAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0216,esperado
-dengue,ANCASH,POMABAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0216,esperado
-dengue,ANCASH,SANTA,casos,edad,8196,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,
-dengue,ANCASH,SANTA,casos,sem,8196,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,
-dengue,ANCASH,SANTA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,esperado
-dengue,ANCASH,SANTA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,esperado
-dengue,ANCASH,SIHUAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0219,esperado
-dengue,ANCASH,SIHUAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0219,esperado
-dengue,LORETO,ALTO AMAZONAS,casos,edad,3822,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,
-dengue,LORETO,ALTO AMAZONAS,casos,sem,3822,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,
-dengue,LORETO,ALTO AMAZONAS,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,esperado
-dengue,LORETO,ALTO AMAZONAS,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,esperado
-dengue,LORETO,DATEM DEL MARAÑON,casos,edad,323,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,
-dengue,LORETO,DATEM DEL MARAÑON,casos,sem,323,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,
-dengue,LORETO,DATEM DEL MARAÑON,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,esperado
-dengue,LORETO,DATEM DEL MARAÑON,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,esperado
-dengue,LORETO,LORETO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1603,esperado
-dengue,LORETO,LORETO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1603,esperado
-dengue,LORETO,MARISCAL RAMON CASTILLA,casos,edad,159,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1604,
-dengue,LORETO,MARISCAL RAMON CASTILLA,casos,sem,159,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1604,
-dengue,LORETO,MAYNAS,casos,edad,1928,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,
-dengue,LORETO,MAYNAS,casos,sem,1928,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,
-dengue,LORETO,MAYNAS,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,esperado
-dengue,LORETO,MAYNAS,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,esperado
-dengue,LORETO,PUTUMAYO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,esperado
-dengue,LORETO,PUTUMAYO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,esperado
-dengue,LORETO,REQUENA,casos,edad,238,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,
-dengue,LORETO,REQUENA,casos,sem,238,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,
-dengue,LORETO,REQUENA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,esperado
-dengue,LORETO,REQUENA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,esperado
-dengue,LORETO,UCAYALI,casos,edad,686,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,
-dengue,LORETO,UCAYALI,casos,sem,686,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,
-dengue,LORETO,UCAYALI,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,esperado
-dengue,LORETO,UCAYALI,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,esperado
+dengue,TUMBES,CONTRALMIRANTE VILLAR,casos,edad,766,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,
+dengue,TUMBES,CONTRALMIRANTE VILLAR,casos,sem,766,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,
+dengue,TUMBES,CONTRALMIRANTE VILLAR,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,esperado
+dengue,TUMBES,CONTRALMIRANTE VILLAR,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,esperado
+dengue,TUMBES,TUMBES,casos,edad,3365,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,
+dengue,TUMBES,TUMBES,casos,sem,3365,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,
+dengue,TUMBES,TUMBES,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,esperado
+dengue,TUMBES,TUMBES,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,esperado
+dengue,TUMBES,ZARUMILLA,casos,edad,761,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,
+dengue,TUMBES,ZARUMILLA,casos,sem,761,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,
+dengue,TUMBES,ZARUMILLA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,esperado
+dengue,TUMBES,ZARUMILLA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,esperado
 dengue,UCAYALI,ATALAYA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2502,esperado
 dengue,UCAYALI,ATALAYA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2502,esperado
 dengue,UCAYALI,ATALAYA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2502,esperado
@@ -199,330 +387,118 @@ dengue,UCAYALI,PADRE ABAD,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINS
 dengue,UCAYALI,PADRE ABAD,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,esperado
 dengue,UCAYALI,PURUS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
 dengue,UCAYALI,PURUS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
-dengue,TUMBES,CONTRALMIRANTE VILLAR,casos,edad,766,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,
-dengue,TUMBES,CONTRALMIRANTE VILLAR,casos,sem,766,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,
-dengue,TUMBES,CONTRALMIRANTE VILLAR,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,esperado
-dengue,TUMBES,CONTRALMIRANTE VILLAR,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,esperado
-dengue,TUMBES,TUMBES,casos,edad,3365,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,
-dengue,TUMBES,TUMBES,casos,sem,3365,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,
-dengue,TUMBES,TUMBES,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,esperado
-dengue,TUMBES,TUMBES,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,esperado
-dengue,TUMBES,ZARUMILLA,casos,edad,761,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,
-dengue,TUMBES,ZARUMILLA,casos,sem,761,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,
-dengue,TUMBES,ZARUMILLA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,esperado
-dengue,TUMBES,ZARUMILLA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,esperado
-dengue,MADRE DE DIOS,MANU,casos,edad,235,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,
-dengue,MADRE DE DIOS,MANU,casos,sem,235,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,
-dengue,MADRE DE DIOS,MANU,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,esperado
-dengue,MADRE DE DIOS,MANU,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,esperado
-dengue,MADRE DE DIOS,TAHUAMANU,casos,edad,367,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1703,
-dengue,MADRE DE DIOS,TAHUAMANU,casos,sem,367,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1703,
-dengue,MADRE DE DIOS,TAMBOPATA,casos,edad,3800,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,
-dengue,MADRE DE DIOS,TAMBOPATA,casos,sem,3800,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,
-dengue,MADRE DE DIOS,TAMBOPATA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,esperado
-dengue,MADRE DE DIOS,TAMBOPATA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,esperado
-dengue,AMAZONAS,BAGUA,casos,edad,1834,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,
-dengue,AMAZONAS,BAGUA,casos,sem,1834,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,
-dengue,AMAZONAS,BAGUA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,esperado
-dengue,AMAZONAS,BAGUA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,esperado
-dengue,AMAZONAS,BONGARA,casos,edad,23,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0103,
-dengue,AMAZONAS,BONGARA,casos,sem,23,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0103,
-dengue,AMAZONAS,CHACHAPOYAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0101,esperado
-dengue,AMAZONAS,CHACHAPOYAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0101,esperado
-dengue,AMAZONAS,CONDORCANQUI,casos,edad,627,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,
-dengue,AMAZONAS,CONDORCANQUI,casos,sem,627,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,
-dengue,AMAZONAS,CONDORCANQUI,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,esperado
-dengue,AMAZONAS,CONDORCANQUI,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,esperado
-dengue,AMAZONAS,LUYA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0105,esperado
-dengue,AMAZONAS,LUYA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0105,esperado
-dengue,AMAZONAS,RODRIGUEZ DE MENDOZA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
-dengue,AMAZONAS,RODRIGUEZ DE MENDOZA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
-dengue,AMAZONAS,UTCUBAMBA,casos,edad,1594,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,
-dengue,AMAZONAS,UTCUBAMBA,casos,sem,1594,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,
-dengue,AMAZONAS,UTCUBAMBA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,esperado
-dengue,AMAZONAS,UTCUBAMBA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,esperado
-dengue,JUNIN,CHANCHAMAYO,casos,edad,3125,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1203,
-dengue,JUNIN,CHANCHAMAYO,casos,sem,3125,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1203,
-dengue,JUNIN,CHANCHAMAYO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1203,esperado
-dengue,JUNIN,CHANCHAMAYO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1203,esperado
-dengue,JUNIN,HUANCAYO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1201,esperado
-dengue,JUNIN,HUANCAYO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1201,esperado
-dengue,JUNIN,JAUJA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1204,esperado
-dengue,JUNIN,JAUJA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1204,esperado
-dengue,JUNIN,SATIPO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1206,esperado
-dengue,JUNIN,SATIPO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1206,esperado
-dengue,JUNIN,SATIPO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1206,esperado
-dengue,JUNIN,SATIPO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1206,esperado
-dengue,JUNIN,TARMA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1207,esperado
-dengue,JUNIN,TARMA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1207,esperado
-dengue,JUNIN,YAULI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1208,esperado
-dengue,JUNIN,YAULI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1208,esperado
-dengue,ICA,CHINCHA,casos,edad,261,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,
-dengue,ICA,CHINCHA,casos,sem,261,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,
-dengue,ICA,CHINCHA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,esperado
-dengue,ICA,CHINCHA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,esperado
-dengue,ICA,ICA,casos,edad,1172,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,
-dengue,ICA,ICA,casos,sem,1172,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,
-dengue,ICA,ICA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,esperado
-dengue,ICA,ICA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,esperado
-dengue,ICA,NAZCA,casos,edad,75,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1103,
-dengue,ICA,NAZCA,casos,sem,75,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1103,
-dengue,ICA,PALPA,casos,edad,13,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1104,
-dengue,ICA,PALPA,casos,sem,13,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1104,
-dengue,ICA,PISCO,casos,edad,1186,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,
-dengue,ICA,PISCO,casos,sem,1186,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,
-dengue,ICA,PISCO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,esperado
-dengue,ICA,PISCO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,esperado
-dengue,HUANUCO,DOS DE MAYO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1003,esperado
-dengue,HUANUCO,DOS DE MAYO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1003,esperado
-dengue,HUANUCO,HUACAYBAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1004,esperado
-dengue,HUANUCO,HUACAYBAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1004,esperado
-dengue,HUANUCO,HUAMALIES,casos,edad,61,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1005,
-dengue,HUANUCO,HUAMALIES,casos,sem,61,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1005,
-dengue,HUANUCO,HUANUCO,casos,edad,37,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1001,
-dengue,HUANUCO,HUANUCO,casos,sem,37,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1001,
-dengue,HUANUCO,LEONCIO PRADO,casos,edad,1326,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1006,
-dengue,HUANUCO,LEONCIO PRADO,casos,sem,1326,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1006,
-dengue,HUANUCO,LEONCIO PRADO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1006,esperado
-dengue,HUANUCO,LEONCIO PRADO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1006,esperado
-dengue,HUANUCO,MARAÑON,casos,edad,61,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1007,
-dengue,HUANUCO,MARAÑON,casos,sem,61,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1007,
-dengue,HUANUCO,PACHITEA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1008,esperado
-dengue,HUANUCO,PACHITEA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1008,esperado
-dengue,HUANUCO,PUERTO INCA,casos,edad,1045,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1009,
-dengue,HUANUCO,PUERTO INCA,casos,sem,1045,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1009,
-dengue,HUANUCO,PUERTO INCA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1009,esperado
-dengue,HUANUCO,PUERTO INCA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1009,esperado
-dengue,HUANUCO,YAROWILCA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1011,esperado
-dengue,HUANUCO,YAROWILCA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1011,esperado
-dengue,CAJAMARCA,CAJABAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0602,esperado
-dengue,CAJAMARCA,CAJABAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0602,esperado
-dengue,CAJAMARCA,CAJAMARCA,casos,edad,15,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0601,
-dengue,CAJAMARCA,CAJAMARCA,casos,sem,15,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0601,
-dengue,CAJAMARCA,CELENDIN,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0603,esperado
-dengue,CAJAMARCA,CELENDIN,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0603,esperado
-dengue,CAJAMARCA,CHOTA,casos,edad,21,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0604,
-dengue,CAJAMARCA,CHOTA,casos,sem,21,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0604,
-dengue,CAJAMARCA,CONTUMAZA,casos,edad,106,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0605,
-dengue,CAJAMARCA,CONTUMAZA,casos,sem,106,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0605,
-dengue,CAJAMARCA,CUTERVO,casos,edad,30,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0606,
-dengue,CAJAMARCA,CUTERVO,casos,sem,30,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0606,
-dengue,CAJAMARCA,HUALGAYOC,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0607,esperado
-dengue,CAJAMARCA,HUALGAYOC,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0607,esperado
-dengue,CAJAMARCA,JAEN,casos,edad,939,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0608,
-dengue,CAJAMARCA,JAEN,casos,sem,939,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0608,
-dengue,CAJAMARCA,SAN IGNACIO,casos,edad,519,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0609,
-dengue,CAJAMARCA,SAN IGNACIO,casos,sem,519,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0609,
-dengue,CAJAMARCA,SAN MARCOS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0610,esperado
-dengue,CAJAMARCA,SAN MARCOS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0610,esperado
-dengue,CAJAMARCA,SAN MIGUEL,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0611,esperado
-dengue,CAJAMARCA,SAN MIGUEL,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0611,esperado
-dengue,CAJAMARCA,SAN PABLO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0612,esperado
-dengue,CAJAMARCA,SAN PABLO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0612,esperado
-dengue,CAJAMARCA,SANTA CRUZ,casos,edad,12,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0613,
-dengue,CAJAMARCA,SANTA CRUZ,casos,sem,12,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0613,
-dengue,PASCO,DANIEL ALCIDES CARRION,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1902,esperado
-dengue,PASCO,DANIEL ALCIDES CARRION,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1902,esperado
-dengue,PASCO,OXAPAMPA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
-dengue,PASCO,OXAPAMPA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
-dengue,PASCO,OXAPAMPA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
-dengue,PASCO,OXAPAMPA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
-dengue,CALLAO,CALLAO,casos,edad,1555,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,
-dengue,CALLAO,CALLAO,casos,sem,1555,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,
-dengue,CALLAO,CALLAO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,esperado
-dengue,CALLAO,CALLAO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,esperado
-dengue,CUSCO,CALCA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0804,esperado
-dengue,CUSCO,CALCA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0804,esperado
-dengue,CUSCO,CUSCO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0801,esperado
-dengue,CUSCO,CUSCO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0801,esperado
-dengue,CUSCO,LA CONVENCION,casos,edad,1107,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,
-dengue,CUSCO,LA CONVENCION,casos,sem,1107,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,
-dengue,CUSCO,LA CONVENCION,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,esperado
-dengue,CUSCO,LA CONVENCION,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,esperado
-dengue,CUSCO,PAUCARTAMBO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0811,esperado
-dengue,CUSCO,PAUCARTAMBO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0811,esperado
-dengue,CUSCO,QUISPICANCHI,casos,edad,25,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0812,
-dengue,CUSCO,QUISPICANCHI,casos,sem,25,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0812,
-dengue,AYACUCHO,HUAMANGA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0501,esperado
-dengue,AYACUCHO,HUAMANGA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0501,esperado
-dengue,AYACUCHO,HUANCA SANCOS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0503,esperado
-dengue,AYACUCHO,HUANCA SANCOS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0503,esperado
-dengue,AYACUCHO,HUANTA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0504,esperado
-dengue,AYACUCHO,HUANTA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0504,esperado
-dengue,AYACUCHO,LA MAR,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0505,esperado
-dengue,AYACUCHO,LA MAR,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0505,esperado
-dengue,AYACUCHO,LUCANAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0506,esperado
-dengue,AYACUCHO,LUCANAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0506,esperado
-dengue,AYACUCHO,VILCAS HUAMAN,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0511,esperado
-dengue,AYACUCHO,VILCAS HUAMAN,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0511,esperado
-dengue,APURIMAC,ABANCAY,casos,edad,32,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0301,
-dengue,APURIMAC,ABANCAY,casos,sem,32,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0301,
-dengue,APURIMAC,ANTABAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0303,esperado
-dengue,APURIMAC,ANTABAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0303,esperado
-dengue,APURIMAC,AYMARAES,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0304,esperado
-dengue,APURIMAC,AYMARAES,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0304,esperado
-dengue,APURIMAC,CHINCHEROS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
-dengue,APURIMAC,CHINCHEROS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
-dengue,APURIMAC,GRAU,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0307,esperado
-dengue,APURIMAC,GRAU,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0307,esperado
-dengue,PUNO,CARABAYA,casos,edad,31,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2103,
-dengue,PUNO,CARABAYA,casos,sem,31,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2103,
-dengue,PUNO,PUNO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2101,esperado
-dengue,PUNO,PUNO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2101,esperado
-dengue,PUNO,SANDIA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2112,esperado
-dengue,PUNO,SANDIA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2112,esperado
-dengue,PUNO,YUNGUYO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2113,esperado
-dengue,PUNO,YUNGUYO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2113,esperado
-dengue,AREQUIPA,AREQUIPA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0401,esperado
-dengue,AREQUIPA,AREQUIPA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0401,esperado
-dengue,AREQUIPA,CAMANA,casos,edad,9,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0402,
-dengue,AREQUIPA,CAMANA,casos,sem,9,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0402,
-dengue,AREQUIPA,CARAVELI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0403,esperado
-dengue,AREQUIPA,CARAVELI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0403,esperado
-dengue,AREQUIPA,CAYLLOMA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0405,esperado
-dengue,AREQUIPA,CAYLLOMA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0405,esperado
-dengue,AREQUIPA,ISLAY,casos,edad,6,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0407,
-dengue,AREQUIPA,ISLAY,casos,sem,6,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0407,
-dengue,HUANCAVELICA,HUANCAVELICA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0901,esperado
-dengue,HUANCAVELICA,HUANCAVELICA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0901,esperado
-dengue,HUANCAVELICA,HUAYTARA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0906,esperado
-dengue,HUANCAVELICA,HUAYTARA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0906,esperado
-leptospirosis,LORETO,ALTO AMAZONAS,casos,edad,1924,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,
-leptospirosis,LORETO,ALTO AMAZONAS,casos,sem,1924,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,
-leptospirosis,LORETO,ALTO AMAZONAS,hospitalizados,edad,58,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,
-leptospirosis,LORETO,ALTO AMAZONAS,hospitalizados,sem,58,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,
-leptospirosis,LORETO,DATEM DEL MARAÑON,casos,edad,24,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,
-leptospirosis,LORETO,DATEM DEL MARAÑON,casos,sem,24,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,
-leptospirosis,LORETO,DATEM DEL MARAÑON,hospitalizados,edad,11,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,
-leptospirosis,LORETO,DATEM DEL MARAÑON,hospitalizados,sem,11,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,
-leptospirosis,LORETO,LORETO,casos,edad,89,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1603,
-leptospirosis,LORETO,LORETO,casos,sem,89,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1603,
-leptospirosis,LORETO,LORETO,hospitalizados,edad,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1603,
-leptospirosis,LORETO,LORETO,hospitalizados,sem,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1603,
-leptospirosis,LORETO,MARISCAL RAMON CASTILLA,casos,edad,77,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1604,
-leptospirosis,LORETO,MARISCAL RAMON CASTILLA,casos,sem,77,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1604,
-leptospirosis,LORETO,MARISCAL RAMON CASTILLA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1604,esperado
-leptospirosis,LORETO,MARISCAL RAMON CASTILLA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1604,esperado
-leptospirosis,LORETO,MAYNAS,casos,edad,3554,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,
-leptospirosis,LORETO,MAYNAS,casos,sem,3554,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,
-leptospirosis,LORETO,MAYNAS,hospitalizados,edad,248,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,
-leptospirosis,LORETO,MAYNAS,hospitalizados,sem,248,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,
-leptospirosis,LORETO,MAYNAS,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,esperado
-leptospirosis,LORETO,MAYNAS,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,esperado
-leptospirosis,LORETO,PUTUMAYO,casos,edad,52,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,
-leptospirosis,LORETO,PUTUMAYO,casos,sem,52,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,
-leptospirosis,LORETO,PUTUMAYO,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,esperado
-leptospirosis,LORETO,PUTUMAYO,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,esperado
-leptospirosis,LORETO,PUTUMAYO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,esperado
-leptospirosis,LORETO,PUTUMAYO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,esperado
-leptospirosis,LORETO,REQUENA,casos,edad,70,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,
-leptospirosis,LORETO,REQUENA,casos,sem,70,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,
-leptospirosis,LORETO,REQUENA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,esperado
-leptospirosis,LORETO,REQUENA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,esperado
-leptospirosis,LORETO,REQUENA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,esperado
-leptospirosis,LORETO,REQUENA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,esperado
-leptospirosis,LORETO,UCAYALI,casos,edad,294,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,
-leptospirosis,LORETO,UCAYALI,casos,sem,294,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,
-leptospirosis,LORETO,UCAYALI,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,esperado
-leptospirosis,LORETO,UCAYALI,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,esperado
-leptospirosis,PIURA,AYABACA,casos,edad,51,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2002,
-leptospirosis,PIURA,AYABACA,casos,sem,51,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2002,
-leptospirosis,PIURA,AYABACA,hospitalizados,edad,11,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2002,
-leptospirosis,PIURA,AYABACA,hospitalizados,sem,11,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2002,
-leptospirosis,PIURA,HUANCABAMBA,casos,edad,50,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,
-leptospirosis,PIURA,HUANCABAMBA,casos,sem,50,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,
-leptospirosis,PIURA,HUANCABAMBA,hospitalizados,edad,6,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,
-leptospirosis,PIURA,HUANCABAMBA,hospitalizados,sem,6,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,
-leptospirosis,PIURA,HUANCABAMBA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,esperado
-leptospirosis,PIURA,HUANCABAMBA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,esperado
-leptospirosis,PIURA,MORROPON,casos,edad,1066,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2004,
-leptospirosis,PIURA,MORROPON,casos,sem,1066,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2004,
-leptospirosis,PIURA,MORROPON,hospitalizados,edad,320,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2004,
-leptospirosis,PIURA,MORROPON,hospitalizados,sem,320,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2004,
-leptospirosis,PIURA,MORROPON,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2004,esperado
-leptospirosis,PIURA,MORROPON,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2004,esperado
-leptospirosis,PIURA,PAITA,casos,edad,164,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2005,
-leptospirosis,PIURA,PAITA,casos,sem,164,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2005,
-leptospirosis,PIURA,PAITA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2005,esperado
-leptospirosis,PIURA,PAITA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2005,esperado
-leptospirosis,PIURA,PAITA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2005,esperado
-leptospirosis,PIURA,PAITA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2005,esperado
-leptospirosis,PIURA,PIURA,casos,edad,1990,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2001,
-leptospirosis,PIURA,PIURA,casos,sem,1990,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2001,
-leptospirosis,PIURA,PIURA,hospitalizados,edad,270,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2001,
-leptospirosis,PIURA,PIURA,hospitalizados,sem,270,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2001,
-leptospirosis,PIURA,PIURA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2001,esperado
-leptospirosis,PIURA,PIURA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2001,esperado
-leptospirosis,PIURA,SECHURA,casos,edad,36,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2008,
-leptospirosis,PIURA,SECHURA,casos,sem,36,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2008,
-leptospirosis,PIURA,SECHURA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2008,esperado
-leptospirosis,PIURA,SECHURA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2008,esperado
-leptospirosis,PIURA,SECHURA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2008,esperado
-leptospirosis,PIURA,SECHURA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2008,esperado
-leptospirosis,PIURA,SULLANA,casos,edad,1714,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2006,
-leptospirosis,PIURA,SULLANA,casos,sem,1714,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2006,
-leptospirosis,PIURA,SULLANA,hospitalizados,edad,154,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2006,
-leptospirosis,PIURA,SULLANA,hospitalizados,sem,154,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2006,
-leptospirosis,PIURA,SULLANA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2006,esperado
-leptospirosis,PIURA,SULLANA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2006,esperado
-leptospirosis,PIURA,TALARA,casos,edad,41,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2007,
-leptospirosis,PIURA,TALARA,casos,sem,41,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2007,
-leptospirosis,PIURA,TALARA,hospitalizados,edad,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2007,
-leptospirosis,PIURA,TALARA,hospitalizados,sem,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2007,
-leptospirosis,MADRE DE DIOS,MANU,casos,edad,60,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,
-leptospirosis,MADRE DE DIOS,MANU,casos,sem,60,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,
-leptospirosis,MADRE DE DIOS,MANU,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,esperado
-leptospirosis,MADRE DE DIOS,MANU,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,esperado
-leptospirosis,MADRE DE DIOS,MANU,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,esperado
-leptospirosis,MADRE DE DIOS,MANU,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,esperado
-leptospirosis,MADRE DE DIOS,TAHUAMANU,casos,edad,309,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1703,
-leptospirosis,MADRE DE DIOS,TAHUAMANU,casos,sem,309,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1703,
-leptospirosis,MADRE DE DIOS,TAHUAMANU,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1703,esperado
-leptospirosis,MADRE DE DIOS,TAHUAMANU,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1703,esperado
-leptospirosis,MADRE DE DIOS,TAMBOPATA,casos,edad,1710,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,
-leptospirosis,MADRE DE DIOS,TAMBOPATA,casos,sem,1710,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,
-leptospirosis,MADRE DE DIOS,TAMBOPATA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,esperado
-leptospirosis,MADRE DE DIOS,TAMBOPATA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,esperado
-leptospirosis,MADRE DE DIOS,TAMBOPATA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,esperado
-leptospirosis,MADRE DE DIOS,TAMBOPATA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,esperado
-leptospirosis,LAMBAYEQUE,CHICLAYO,casos,edad,1154,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1401,
-leptospirosis,LAMBAYEQUE,CHICLAYO,casos,sem,1154,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1401,
-leptospirosis,LAMBAYEQUE,CHICLAYO,hospitalizados,edad,73,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1401,
-leptospirosis,LAMBAYEQUE,CHICLAYO,hospitalizados,sem,73,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1401,
-leptospirosis,LAMBAYEQUE,CHICLAYO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1401,esperado
-leptospirosis,LAMBAYEQUE,CHICLAYO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1401,esperado
-leptospirosis,LAMBAYEQUE,FERREÑAFE,casos,edad,31,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1402,
-leptospirosis,LAMBAYEQUE,FERREÑAFE,casos,sem,31,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1402,
-leptospirosis,LAMBAYEQUE,FERREÑAFE,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1402,esperado
-leptospirosis,LAMBAYEQUE,FERREÑAFE,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1402,esperado
-leptospirosis,LAMBAYEQUE,LAMBAYEQUE,casos,edad,816,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,
-leptospirosis,LAMBAYEQUE,LAMBAYEQUE,casos,sem,816,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,
-leptospirosis,LAMBAYEQUE,LAMBAYEQUE,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,esperado
-leptospirosis,LAMBAYEQUE,LAMBAYEQUE,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,esperado
-leptospirosis,LAMBAYEQUE,LAMBAYEQUE,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,esperado
-leptospirosis,LAMBAYEQUE,LAMBAYEQUE,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,esperado
-leptospirosis,UCAYALI,ATALAYA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2502,esperado
-leptospirosis,UCAYALI,ATALAYA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2502,esperado
-leptospirosis,UCAYALI,ATALAYA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2502,esperado
-leptospirosis,UCAYALI,ATALAYA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2502,esperado
-leptospirosis,UCAYALI,CORONEL PORTILLO,casos,edad,742,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2501,
-leptospirosis,UCAYALI,CORONEL PORTILLO,casos,sem,742,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2501,
-leptospirosis,UCAYALI,CORONEL PORTILLO,hospitalizados,edad,58,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2501,
-leptospirosis,UCAYALI,CORONEL PORTILLO,hospitalizados,sem,58,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2501,
-leptospirosis,UCAYALI,CORONEL PORTILLO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2501,esperado
-leptospirosis,UCAYALI,CORONEL PORTILLO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2501,esperado
-leptospirosis,UCAYALI,PADRE ABAD,casos,edad,795,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,
-leptospirosis,UCAYALI,PADRE ABAD,casos,sem,795,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,
-leptospirosis,UCAYALI,PADRE ABAD,hospitalizados,edad,9,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,
-leptospirosis,UCAYALI,PADRE ABAD,hospitalizados,sem,9,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,
-leptospirosis,UCAYALI,PADRE ABAD,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,esperado
-leptospirosis,UCAYALI,PADRE ABAD,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,esperado
-leptospirosis,UCAYALI,PURUS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
-leptospirosis,UCAYALI,PURUS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
-leptospirosis,UCAYALI,PURUS,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
-leptospirosis,UCAYALI,PURUS,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
-leptospirosis,UCAYALI,PURUS,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
-leptospirosis,UCAYALI,PURUS,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
+leptospirosis,AMAZONAS,BAGUA,casos,edad,450,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,
+leptospirosis,AMAZONAS,BAGUA,casos,sem,450,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,
+leptospirosis,AMAZONAS,BAGUA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,esperado
+leptospirosis,AMAZONAS,BAGUA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,esperado
+leptospirosis,AMAZONAS,BONGARA,casos,edad,15,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0103,
+leptospirosis,AMAZONAS,BONGARA,casos,sem,15,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0103,
+leptospirosis,AMAZONAS,BONGARA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0103,esperado
+leptospirosis,AMAZONAS,BONGARA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0103,esperado
+leptospirosis,AMAZONAS,CHACHAPOYAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0101,esperado
+leptospirosis,AMAZONAS,CHACHAPOYAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0101,esperado
+leptospirosis,AMAZONAS,CONDORCANQUI,casos,edad,56,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,
+leptospirosis,AMAZONAS,CONDORCANQUI,casos,sem,56,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,
+leptospirosis,AMAZONAS,CONDORCANQUI,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,esperado
+leptospirosis,AMAZONAS,CONDORCANQUI,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,esperado
+leptospirosis,AMAZONAS,LUYA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0105,esperado
+leptospirosis,AMAZONAS,LUYA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0105,esperado
+leptospirosis,AMAZONAS,LUYA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0105,esperado
+leptospirosis,AMAZONAS,LUYA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0105,esperado
+leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
+leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
+leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
+leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
+leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
+leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
+leptospirosis,AMAZONAS,UTCUBAMBA,casos,edad,52,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,
+leptospirosis,AMAZONAS,UTCUBAMBA,casos,sem,52,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,
+leptospirosis,AMAZONAS,UTCUBAMBA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,esperado
+leptospirosis,AMAZONAS,UTCUBAMBA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,esperado
+leptospirosis,AMAZONAS,UTCUBAMBA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,esperado
+leptospirosis,AMAZONAS,UTCUBAMBA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,esperado
+leptospirosis,ANCASH,ASUNCION,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0204,esperado
+leptospirosis,ANCASH,ASUNCION,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0204,esperado
+leptospirosis,ANCASH,BOLOGNESI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
+leptospirosis,ANCASH,BOLOGNESI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
+leptospirosis,ANCASH,BOLOGNESI,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
+leptospirosis,ANCASH,BOLOGNESI,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
+leptospirosis,ANCASH,BOLOGNESI,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
+leptospirosis,ANCASH,BOLOGNESI,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
+leptospirosis,ANCASH,CARHUAZ,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
+leptospirosis,ANCASH,CARHUAZ,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
+leptospirosis,ANCASH,CARHUAZ,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
+leptospirosis,ANCASH,CARHUAZ,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
+leptospirosis,ANCASH,CARHUAZ,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
+leptospirosis,ANCASH,CARHUAZ,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
+leptospirosis,ANCASH,CARLOS FERMIN FITZCARRALD,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0207,esperado
+leptospirosis,ANCASH,CARLOS FERMIN FITZCARRALD,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0207,esperado
+leptospirosis,ANCASH,CASMA,casos,edad,89,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,
+leptospirosis,ANCASH,CASMA,casos,sem,89,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,
+leptospirosis,ANCASH,CASMA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,esperado
+leptospirosis,ANCASH,CASMA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,esperado
+leptospirosis,ANCASH,CASMA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,esperado
+leptospirosis,ANCASH,CASMA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,esperado
+leptospirosis,ANCASH,HUARAZ,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0201,esperado
+leptospirosis,ANCASH,HUARAZ,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0201,esperado
+leptospirosis,ANCASH,HUARAZ,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0201,esperado
+leptospirosis,ANCASH,HUARAZ,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0201,esperado
+leptospirosis,ANCASH,HUARI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0210,esperado
+leptospirosis,ANCASH,HUARI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0210,esperado
+leptospirosis,ANCASH,HUARMEY,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0211,esperado
+leptospirosis,ANCASH,HUARMEY,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0211,esperado
+leptospirosis,ANCASH,HUARMEY,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0211,esperado
+leptospirosis,ANCASH,HUARMEY,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0211,esperado
+leptospirosis,ANCASH,HUAYLAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0212,esperado
+leptospirosis,ANCASH,HUAYLAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0212,esperado
+leptospirosis,ANCASH,HUAYLAS,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0212,esperado
+leptospirosis,ANCASH,HUAYLAS,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0212,esperado
+leptospirosis,ANCASH,OCROS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0214,esperado
+leptospirosis,ANCASH,OCROS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0214,esperado
+leptospirosis,ANCASH,OCROS,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0214,esperado
+leptospirosis,ANCASH,OCROS,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0214,esperado
+leptospirosis,ANCASH,POMABAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0216,esperado
+leptospirosis,ANCASH,POMABAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0216,esperado
+leptospirosis,ANCASH,POMABAMBA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0216,esperado
+leptospirosis,ANCASH,POMABAMBA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0216,esperado
+leptospirosis,ANCASH,SANTA,casos,edad,59,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,
+leptospirosis,ANCASH,SANTA,casos,sem,59,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,
+leptospirosis,ANCASH,SANTA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,esperado
+leptospirosis,ANCASH,SANTA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,esperado
+leptospirosis,APURIMAC,ABANCAY,casos,edad,62,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0301,
+leptospirosis,APURIMAC,ABANCAY,casos,sem,62,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0301,
+leptospirosis,APURIMAC,ABANCAY,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0301,esperado
+leptospirosis,APURIMAC,ABANCAY,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0301,esperado
+leptospirosis,APURIMAC,ANDAHUAYLAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0302,esperado
+leptospirosis,APURIMAC,ANDAHUAYLAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0302,esperado
+leptospirosis,APURIMAC,AYMARAES,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0304,esperado
+leptospirosis,APURIMAC,AYMARAES,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0304,esperado
+leptospirosis,APURIMAC,AYMARAES,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0304,esperado
+leptospirosis,APURIMAC,AYMARAES,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0304,esperado
+leptospirosis,APURIMAC,CHINCHEROS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
+leptospirosis,APURIMAC,CHINCHEROS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
+leptospirosis,APURIMAC,CHINCHEROS,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
+leptospirosis,APURIMAC,CHINCHEROS,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
+leptospirosis,APURIMAC,CHINCHEROS,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
+leptospirosis,APURIMAC,CHINCHEROS,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
+leptospirosis,APURIMAC,COTABAMBAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0305,esperado
+leptospirosis,APURIMAC,COTABAMBAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0305,esperado
+leptospirosis,AREQUIPA,AREQUIPA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0401,esperado
+leptospirosis,AREQUIPA,AREQUIPA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0401,esperado
+leptospirosis,AREQUIPA,CAMANA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0402,esperado
+leptospirosis,AREQUIPA,CAMANA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0402,esperado
+leptospirosis,AREQUIPA,CAMANA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0402,esperado
+leptospirosis,AREQUIPA,CAMANA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0402,esperado
+leptospirosis,AREQUIPA,CARAVELI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0403,esperado
+leptospirosis,AREQUIPA,CARAVELI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0403,esperado
+leptospirosis,AREQUIPA,CARAVELI,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0403,esperado
+leptospirosis,AREQUIPA,CARAVELI,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0403,esperado
+leptospirosis,AREQUIPA,CONDESUYOS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0406,esperado
+leptospirosis,AREQUIPA,CONDESUYOS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0406,esperado
+leptospirosis,AREQUIPA,ISLAY,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0407,esperado
+leptospirosis,AREQUIPA,ISLAY,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0407,esperado
+leptospirosis,AREQUIPA,ISLAY,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0407,esperado
+leptospirosis,AREQUIPA,ISLAY,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0407,esperado
 leptospirosis,AYACUCHO,CANGALLO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0502,esperado
 leptospirosis,AYACUCHO,CANGALLO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0502,esperado
 leptospirosis,AYACUCHO,HUAMANGA,casos,edad,486,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0501,
@@ -549,70 +525,6 @@ leptospirosis,AYACUCHO,VICTOR FAJARDO,casos,edad,,validado,,2026-12-28,"CDC Per�
 leptospirosis,AYACUCHO,VICTOR FAJARDO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0510,esperado
 leptospirosis,AYACUCHO,VILCAS HUAMAN,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0511,esperado
 leptospirosis,AYACUCHO,VILCAS HUAMAN,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0511,esperado
-leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,casos,edad,77,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,
-leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,casos,sem,77,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,
-leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,esperado
-leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,esperado
-leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,esperado
-leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,esperado
-leptospirosis,TUMBES,TUMBES,casos,edad,1059,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,
-leptospirosis,TUMBES,TUMBES,casos,sem,1059,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,
-leptospirosis,TUMBES,TUMBES,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,esperado
-leptospirosis,TUMBES,TUMBES,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,esperado
-leptospirosis,TUMBES,TUMBES,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,esperado
-leptospirosis,TUMBES,TUMBES,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,esperado
-leptospirosis,TUMBES,ZARUMILLA,casos,edad,134,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,
-leptospirosis,TUMBES,ZARUMILLA,casos,sem,134,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,
-leptospirosis,TUMBES,ZARUMILLA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,esperado
-leptospirosis,TUMBES,ZARUMILLA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,esperado
-leptospirosis,SAN MARTIN,BELLAVISTA,casos,edad,41,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2202,
-leptospirosis,SAN MARTIN,BELLAVISTA,casos,sem,41,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2202,
-leptospirosis,SAN MARTIN,BELLAVISTA,hospitalizados,edad,14,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2202,
-leptospirosis,SAN MARTIN,BELLAVISTA,hospitalizados,sem,14,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2202,
-leptospirosis,SAN MARTIN,EL DORADO,casos,edad,27,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2203,
-leptospirosis,SAN MARTIN,EL DORADO,casos,sem,27,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2203,
-leptospirosis,SAN MARTIN,EL DORADO,hospitalizados,edad,13,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2203,
-leptospirosis,SAN MARTIN,EL DORADO,hospitalizados,sem,13,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2203,
-leptospirosis,SAN MARTIN,HUALLAGA,casos,edad,52,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2204,
-leptospirosis,SAN MARTIN,HUALLAGA,casos,sem,52,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2204,
-leptospirosis,SAN MARTIN,HUALLAGA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2204,esperado
-leptospirosis,SAN MARTIN,HUALLAGA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2204,esperado
-leptospirosis,SAN MARTIN,LAMAS,casos,edad,77,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2205,
-leptospirosis,SAN MARTIN,LAMAS,casos,sem,77,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2205,
-leptospirosis,SAN MARTIN,LAMAS,hospitalizados,edad,17,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2205,
-leptospirosis,SAN MARTIN,LAMAS,hospitalizados,sem,17,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2205,
-leptospirosis,SAN MARTIN,MARISCAL CACERES,casos,edad,89,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2206,
-leptospirosis,SAN MARTIN,MARISCAL CACERES,casos,sem,89,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2206,
-leptospirosis,SAN MARTIN,MARISCAL CACERES,hospitalizados,edad,29,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2206,
-leptospirosis,SAN MARTIN,MARISCAL CACERES,hospitalizados,sem,29,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2206,
-leptospirosis,SAN MARTIN,MARISCAL CACERES,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2206,esperado
-leptospirosis,SAN MARTIN,MARISCAL CACERES,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2206,esperado
-leptospirosis,SAN MARTIN,MOYOBAMBA,casos,edad,173,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2201,
-leptospirosis,SAN MARTIN,MOYOBAMBA,casos,sem,173,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2201,
-leptospirosis,SAN MARTIN,MOYOBAMBA,hospitalizados,edad,30,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2201,
-leptospirosis,SAN MARTIN,MOYOBAMBA,hospitalizados,sem,30,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2201,
-leptospirosis,SAN MARTIN,MOYOBAMBA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2201,esperado
-leptospirosis,SAN MARTIN,MOYOBAMBA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2201,esperado
-leptospirosis,SAN MARTIN,PICOTA,casos,edad,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2207,
-leptospirosis,SAN MARTIN,PICOTA,casos,sem,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2207,
-leptospirosis,SAN MARTIN,PICOTA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2207,esperado
-leptospirosis,SAN MARTIN,PICOTA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2207,esperado
-leptospirosis,SAN MARTIN,RIOJA,casos,edad,173,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2208,
-leptospirosis,SAN MARTIN,RIOJA,casos,sem,173,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2208,
-leptospirosis,SAN MARTIN,RIOJA,hospitalizados,edad,31,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2208,
-leptospirosis,SAN MARTIN,RIOJA,hospitalizados,sem,31,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2208,
-leptospirosis,SAN MARTIN,RIOJA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2208,esperado
-leptospirosis,SAN MARTIN,RIOJA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2208,esperado
-leptospirosis,SAN MARTIN,SAN MARTIN,casos,edad,372,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2209,
-leptospirosis,SAN MARTIN,SAN MARTIN,casos,sem,372,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2209,
-leptospirosis,SAN MARTIN,SAN MARTIN,hospitalizados,edad,103,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2209,
-leptospirosis,SAN MARTIN,SAN MARTIN,hospitalizados,sem,103,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2209,
-leptospirosis,SAN MARTIN,SAN MARTIN,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2209,esperado
-leptospirosis,SAN MARTIN,SAN MARTIN,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2209,esperado
-leptospirosis,SAN MARTIN,TOCACHE,casos,edad,131,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2210,
-leptospirosis,SAN MARTIN,TOCACHE,casos,sem,131,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2210,
-leptospirosis,SAN MARTIN,TOCACHE,hospitalizados,edad,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2210,
-leptospirosis,SAN MARTIN,TOCACHE,hospitalizados,sem,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2210,
 leptospirosis,CAJAMARCA,CAJABAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0602,esperado
 leptospirosis,CAJAMARCA,CAJABAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0602,esperado
 leptospirosis,CAJAMARCA,CAJABAMBA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0602,esperado
@@ -659,6 +571,60 @@ leptospirosis,CAJAMARCA,SANTA CRUZ,casos,edad,,validado,,2026-12-28,"CDC Perú (
 leptospirosis,CAJAMARCA,SANTA CRUZ,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0613,esperado
 leptospirosis,CAJAMARCA,SANTA CRUZ,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0613,esperado
 leptospirosis,CAJAMARCA,SANTA CRUZ,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0613,esperado
+leptospirosis,CALLAO,CALLAO,casos,edad,64,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,
+leptospirosis,CALLAO,CALLAO,casos,sem,64,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,
+leptospirosis,CALLAO,CALLAO,hospitalizados,edad,35,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,
+leptospirosis,CALLAO,CALLAO,hospitalizados,sem,35,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,
+leptospirosis,CALLAO,CALLAO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,esperado
+leptospirosis,CALLAO,CALLAO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,esperado
+leptospirosis,CUSCO,ACOMAYO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0802,esperado
+leptospirosis,CUSCO,ACOMAYO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0802,esperado
+leptospirosis,CUSCO,ANTA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0803,esperado
+leptospirosis,CUSCO,ANTA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0803,esperado
+leptospirosis,CUSCO,ANTA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0803,esperado
+leptospirosis,CUSCO,ANTA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0803,esperado
+leptospirosis,CUSCO,CALCA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0804,esperado
+leptospirosis,CUSCO,CALCA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0804,esperado
+leptospirosis,CUSCO,CANAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0805,esperado
+leptospirosis,CUSCO,CANAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0805,esperado
+leptospirosis,CUSCO,CHUMBIVILCAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0807,esperado
+leptospirosis,CUSCO,CHUMBIVILCAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0807,esperado
+leptospirosis,CUSCO,CHUMBIVILCAS,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0807,esperado
+leptospirosis,CUSCO,CHUMBIVILCAS,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0807,esperado
+leptospirosis,CUSCO,CUSCO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0801,esperado
+leptospirosis,CUSCO,CUSCO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0801,esperado
+leptospirosis,CUSCO,CUSCO,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0801,esperado
+leptospirosis,CUSCO,CUSCO,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0801,esperado
+leptospirosis,CUSCO,LA CONVENCION,casos,edad,451,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,
+leptospirosis,CUSCO,LA CONVENCION,casos,sem,451,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,
+leptospirosis,CUSCO,LA CONVENCION,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,esperado
+leptospirosis,CUSCO,LA CONVENCION,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,esperado
+leptospirosis,CUSCO,LA CONVENCION,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,esperado
+leptospirosis,CUSCO,LA CONVENCION,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,esperado
+leptospirosis,CUSCO,PAUCARTAMBO,casos,edad,24,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0811,
+leptospirosis,CUSCO,PAUCARTAMBO,casos,sem,24,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0811,
+leptospirosis,CUSCO,QUISPICANCHI,casos,edad,27,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0812,
+leptospirosis,CUSCO,QUISPICANCHI,casos,sem,27,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0812,
+leptospirosis,CUSCO,URUBAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0813,esperado
+leptospirosis,CUSCO,URUBAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0813,esperado
+leptospirosis,HUANCAVELICA,ACOBAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0902,esperado
+leptospirosis,HUANCAVELICA,ACOBAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0902,esperado
+leptospirosis,HUANCAVELICA,ANGARAES,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0903,esperado
+leptospirosis,HUANCAVELICA,ANGARAES,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0903,esperado
+leptospirosis,HUANCAVELICA,CHURCAMPA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0905,esperado
+leptospirosis,HUANCAVELICA,CHURCAMPA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0905,esperado
+leptospirosis,HUANCAVELICA,CHURCAMPA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0905,esperado
+leptospirosis,HUANCAVELICA,CHURCAMPA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0905,esperado
+leptospirosis,HUANCAVELICA,HUANCAVELICA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0901,esperado
+leptospirosis,HUANCAVELICA,HUANCAVELICA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0901,esperado
+leptospirosis,HUANCAVELICA,HUANCAVELICA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0901,esperado
+leptospirosis,HUANCAVELICA,HUANCAVELICA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0901,esperado
+leptospirosis,HUANCAVELICA,HUAYTARA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0906,esperado
+leptospirosis,HUANCAVELICA,HUAYTARA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0906,esperado
+leptospirosis,HUANCAVELICA,TAYACAJA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0907,esperado
+leptospirosis,HUANCAVELICA,TAYACAJA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0907,esperado
+leptospirosis,HUANCAVELICA,TAYACAJA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0907,esperado
+leptospirosis,HUANCAVELICA,TAYACAJA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0907,esperado
 leptospirosis,HUANUCO,AMBO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1002,esperado
 leptospirosis,HUANUCO,AMBO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1002,esperado
 leptospirosis,HUANUCO,AMBO,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1002,esperado
@@ -697,66 +663,32 @@ leptospirosis,HUANUCO,PUERTO INCA,fallecidos,edad,,validado,,2026-12-28,"CDC Per
 leptospirosis,HUANUCO,PUERTO INCA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1009,esperado
 leptospirosis,HUANUCO,YAROWILCA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1011,esperado
 leptospirosis,HUANUCO,YAROWILCA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1011,esperado
-leptospirosis,AMAZONAS,BAGUA,casos,edad,450,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,
-leptospirosis,AMAZONAS,BAGUA,casos,sem,450,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,
-leptospirosis,AMAZONAS,BAGUA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,esperado
-leptospirosis,AMAZONAS,BAGUA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0102,esperado
-leptospirosis,AMAZONAS,BONGARA,casos,edad,15,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0103,
-leptospirosis,AMAZONAS,BONGARA,casos,sem,15,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0103,
-leptospirosis,AMAZONAS,BONGARA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0103,esperado
-leptospirosis,AMAZONAS,BONGARA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0103,esperado
-leptospirosis,AMAZONAS,CHACHAPOYAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0101,esperado
-leptospirosis,AMAZONAS,CHACHAPOYAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0101,esperado
-leptospirosis,AMAZONAS,CONDORCANQUI,casos,edad,56,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,
-leptospirosis,AMAZONAS,CONDORCANQUI,casos,sem,56,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,
-leptospirosis,AMAZONAS,CONDORCANQUI,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,esperado
-leptospirosis,AMAZONAS,CONDORCANQUI,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0104,esperado
-leptospirosis,AMAZONAS,LUYA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0105,esperado
-leptospirosis,AMAZONAS,LUYA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0105,esperado
-leptospirosis,AMAZONAS,LUYA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0105,esperado
-leptospirosis,AMAZONAS,LUYA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0105,esperado
-leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
-leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
-leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
-leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
-leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
-leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0106,esperado
-leptospirosis,AMAZONAS,UTCUBAMBA,casos,edad,52,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,
-leptospirosis,AMAZONAS,UTCUBAMBA,casos,sem,52,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,
-leptospirosis,AMAZONAS,UTCUBAMBA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,esperado
-leptospirosis,AMAZONAS,UTCUBAMBA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,esperado
-leptospirosis,AMAZONAS,UTCUBAMBA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,esperado
-leptospirosis,AMAZONAS,UTCUBAMBA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0107,esperado
-leptospirosis,CUSCO,ACOMAYO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0802,esperado
-leptospirosis,CUSCO,ACOMAYO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0802,esperado
-leptospirosis,CUSCO,ANTA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0803,esperado
-leptospirosis,CUSCO,ANTA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0803,esperado
-leptospirosis,CUSCO,ANTA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0803,esperado
-leptospirosis,CUSCO,ANTA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0803,esperado
-leptospirosis,CUSCO,CALCA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0804,esperado
-leptospirosis,CUSCO,CALCA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0804,esperado
-leptospirosis,CUSCO,CANAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0805,esperado
-leptospirosis,CUSCO,CANAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0805,esperado
-leptospirosis,CUSCO,CHUMBIVILCAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0807,esperado
-leptospirosis,CUSCO,CHUMBIVILCAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0807,esperado
-leptospirosis,CUSCO,CHUMBIVILCAS,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0807,esperado
-leptospirosis,CUSCO,CHUMBIVILCAS,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0807,esperado
-leptospirosis,CUSCO,CUSCO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0801,esperado
-leptospirosis,CUSCO,CUSCO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0801,esperado
-leptospirosis,CUSCO,CUSCO,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0801,esperado
-leptospirosis,CUSCO,CUSCO,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0801,esperado
-leptospirosis,CUSCO,LA CONVENCION,casos,edad,451,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,
-leptospirosis,CUSCO,LA CONVENCION,casos,sem,451,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,
-leptospirosis,CUSCO,LA CONVENCION,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,esperado
-leptospirosis,CUSCO,LA CONVENCION,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,esperado
-leptospirosis,CUSCO,LA CONVENCION,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,esperado
-leptospirosis,CUSCO,LA CONVENCION,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0809,esperado
-leptospirosis,CUSCO,PAUCARTAMBO,casos,edad,24,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0811,
-leptospirosis,CUSCO,PAUCARTAMBO,casos,sem,24,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0811,
-leptospirosis,CUSCO,QUISPICANCHI,casos,edad,27,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0812,
-leptospirosis,CUSCO,QUISPICANCHI,casos,sem,27,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0812,
-leptospirosis,CUSCO,URUBAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0813,esperado
-leptospirosis,CUSCO,URUBAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0813,esperado
+leptospirosis,ICA,CHINCHA,casos,edad,98,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,
+leptospirosis,ICA,CHINCHA,casos,sem,98,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,
+leptospirosis,ICA,CHINCHA,hospitalizados,edad,33,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,
+leptospirosis,ICA,CHINCHA,hospitalizados,sem,33,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,
+leptospirosis,ICA,CHINCHA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,esperado
+leptospirosis,ICA,CHINCHA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,esperado
+leptospirosis,ICA,ICA,casos,edad,111,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,
+leptospirosis,ICA,ICA,casos,sem,111,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,
+leptospirosis,ICA,ICA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,esperado
+leptospirosis,ICA,ICA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,esperado
+leptospirosis,ICA,ICA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,esperado
+leptospirosis,ICA,ICA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,esperado
+leptospirosis,ICA,NAZCA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1103,esperado
+leptospirosis,ICA,NAZCA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1103,esperado
+leptospirosis,ICA,NAZCA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1103,esperado
+leptospirosis,ICA,NAZCA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1103,esperado
+leptospirosis,ICA,PALPA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1104,esperado
+leptospirosis,ICA,PALPA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1104,esperado
+leptospirosis,ICA,PALPA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1104,esperado
+leptospirosis,ICA,PALPA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1104,esperado
+leptospirosis,ICA,PISCO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,esperado
+leptospirosis,ICA,PISCO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,esperado
+leptospirosis,ICA,PISCO,hospitalizados,edad,7,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,
+leptospirosis,ICA,PISCO,hospitalizados,sem,7,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,
+leptospirosis,ICA,PISCO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,esperado
+leptospirosis,ICA,PISCO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,esperado
 leptospirosis,JUNIN,CHANCHAMAYO,casos,edad,123,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1203,
 leptospirosis,JUNIN,CHANCHAMAYO,casos,sem,123,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1203,
 leptospirosis,JUNIN,CHANCHAMAYO,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1203,esperado
@@ -825,90 +757,22 @@ leptospirosis,LA LIBERTAD,VIRU,casos,edad,23,validado,,2026-12-28,"CDC Perú (MI
 leptospirosis,LA LIBERTAD,VIRU,casos,sem,23,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1312,
 leptospirosis,LA LIBERTAD,VIRU,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1312,esperado
 leptospirosis,LA LIBERTAD,VIRU,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1312,esperado
-leptospirosis,ICA,CHINCHA,casos,edad,98,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,
-leptospirosis,ICA,CHINCHA,casos,sem,98,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,
-leptospirosis,ICA,CHINCHA,hospitalizados,edad,33,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,
-leptospirosis,ICA,CHINCHA,hospitalizados,sem,33,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,
-leptospirosis,ICA,CHINCHA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,esperado
-leptospirosis,ICA,CHINCHA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1102,esperado
-leptospirosis,ICA,ICA,casos,edad,111,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,
-leptospirosis,ICA,ICA,casos,sem,111,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,
-leptospirosis,ICA,ICA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,esperado
-leptospirosis,ICA,ICA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,esperado
-leptospirosis,ICA,ICA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,esperado
-leptospirosis,ICA,ICA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1101,esperado
-leptospirosis,ICA,NAZCA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1103,esperado
-leptospirosis,ICA,NAZCA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1103,esperado
-leptospirosis,ICA,NAZCA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1103,esperado
-leptospirosis,ICA,NAZCA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1103,esperado
-leptospirosis,ICA,PALPA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1104,esperado
-leptospirosis,ICA,PALPA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1104,esperado
-leptospirosis,ICA,PALPA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1104,esperado
-leptospirosis,ICA,PALPA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1104,esperado
-leptospirosis,ICA,PISCO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,esperado
-leptospirosis,ICA,PISCO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,esperado
-leptospirosis,ICA,PISCO,hospitalizados,edad,7,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,
-leptospirosis,ICA,PISCO,hospitalizados,sem,7,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,
-leptospirosis,ICA,PISCO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,esperado
-leptospirosis,ICA,PISCO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1105,esperado
-leptospirosis,ANCASH,ASUNCION,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0204,esperado
-leptospirosis,ANCASH,ASUNCION,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0204,esperado
-leptospirosis,ANCASH,BOLOGNESI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
-leptospirosis,ANCASH,BOLOGNESI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
-leptospirosis,ANCASH,BOLOGNESI,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
-leptospirosis,ANCASH,BOLOGNESI,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
-leptospirosis,ANCASH,BOLOGNESI,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
-leptospirosis,ANCASH,BOLOGNESI,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0205,esperado
-leptospirosis,ANCASH,CARHUAZ,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
-leptospirosis,ANCASH,CARHUAZ,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
-leptospirosis,ANCASH,CARHUAZ,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
-leptospirosis,ANCASH,CARHUAZ,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
-leptospirosis,ANCASH,CARHUAZ,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
-leptospirosis,ANCASH,CARHUAZ,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0206,esperado
-leptospirosis,ANCASH,CARLOS FERMIN FITZCARRALD,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0207,esperado
-leptospirosis,ANCASH,CARLOS FERMIN FITZCARRALD,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0207,esperado
-leptospirosis,ANCASH,CASMA,casos,edad,89,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,
-leptospirosis,ANCASH,CASMA,casos,sem,89,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,
-leptospirosis,ANCASH,CASMA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,esperado
-leptospirosis,ANCASH,CASMA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,esperado
-leptospirosis,ANCASH,CASMA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,esperado
-leptospirosis,ANCASH,CASMA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0208,esperado
-leptospirosis,ANCASH,HUARAZ,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0201,esperado
-leptospirosis,ANCASH,HUARAZ,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0201,esperado
-leptospirosis,ANCASH,HUARAZ,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0201,esperado
-leptospirosis,ANCASH,HUARAZ,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0201,esperado
-leptospirosis,ANCASH,HUARI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0210,esperado
-leptospirosis,ANCASH,HUARI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0210,esperado
-leptospirosis,ANCASH,HUARMEY,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0211,esperado
-leptospirosis,ANCASH,HUARMEY,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0211,esperado
-leptospirosis,ANCASH,HUARMEY,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0211,esperado
-leptospirosis,ANCASH,HUARMEY,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0211,esperado
-leptospirosis,ANCASH,HUAYLAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0212,esperado
-leptospirosis,ANCASH,HUAYLAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0212,esperado
-leptospirosis,ANCASH,HUAYLAS,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0212,esperado
-leptospirosis,ANCASH,HUAYLAS,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0212,esperado
-leptospirosis,ANCASH,OCROS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0214,esperado
-leptospirosis,ANCASH,OCROS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0214,esperado
-leptospirosis,ANCASH,OCROS,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0214,esperado
-leptospirosis,ANCASH,OCROS,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0214,esperado
-leptospirosis,ANCASH,POMABAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0216,esperado
-leptospirosis,ANCASH,POMABAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0216,esperado
-leptospirosis,ANCASH,POMABAMBA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0216,esperado
-leptospirosis,ANCASH,POMABAMBA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0216,esperado
-leptospirosis,ANCASH,SANTA,casos,edad,59,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,
-leptospirosis,ANCASH,SANTA,casos,sem,59,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,
-leptospirosis,ANCASH,SANTA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,esperado
-leptospirosis,ANCASH,SANTA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0218,esperado
-leptospirosis,PASCO,OXAPAMPA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
-leptospirosis,PASCO,OXAPAMPA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
-leptospirosis,PASCO,OXAPAMPA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
-leptospirosis,PASCO,OXAPAMPA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
-leptospirosis,PASCO,OXAPAMPA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
-leptospirosis,PASCO,OXAPAMPA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
-leptospirosis,PASCO,PASCO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1901,esperado
-leptospirosis,PASCO,PASCO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1901,esperado
-leptospirosis,PASCO,PASCO,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1901,esperado
-leptospirosis,PASCO,PASCO,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1901,esperado
+leptospirosis,LAMBAYEQUE,CHICLAYO,casos,edad,1154,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1401,
+leptospirosis,LAMBAYEQUE,CHICLAYO,casos,sem,1154,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1401,
+leptospirosis,LAMBAYEQUE,CHICLAYO,hospitalizados,edad,73,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1401,
+leptospirosis,LAMBAYEQUE,CHICLAYO,hospitalizados,sem,73,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1401,
+leptospirosis,LAMBAYEQUE,CHICLAYO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1401,esperado
+leptospirosis,LAMBAYEQUE,CHICLAYO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1401,esperado
+leptospirosis,LAMBAYEQUE,FERREÑAFE,casos,edad,31,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1402,
+leptospirosis,LAMBAYEQUE,FERREÑAFE,casos,sem,31,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1402,
+leptospirosis,LAMBAYEQUE,FERREÑAFE,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1402,esperado
+leptospirosis,LAMBAYEQUE,FERREÑAFE,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1402,esperado
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,casos,edad,816,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,casos,sem,816,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,esperado
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,esperado
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,esperado
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1403,esperado
 leptospirosis,LIMA,BARRANCA,casos,edad,24,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1502,
 leptospirosis,LIMA,BARRANCA,casos,sem,24,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1502,
 leptospirosis,LIMA,BARRANCA,hospitalizados,edad,11,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1502,
@@ -947,30 +811,122 @@ leptospirosis,LIMA,LIMA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA)
 leptospirosis,LIMA,LIMA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1501,esperado
 leptospirosis,LIMA,YAUYOS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1510,esperado
 leptospirosis,LIMA,YAUYOS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1510,esperado
-leptospirosis,APURIMAC,ABANCAY,casos,edad,62,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0301,
-leptospirosis,APURIMAC,ABANCAY,casos,sem,62,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0301,
-leptospirosis,APURIMAC,ABANCAY,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0301,esperado
-leptospirosis,APURIMAC,ABANCAY,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0301,esperado
-leptospirosis,APURIMAC,ANDAHUAYLAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0302,esperado
-leptospirosis,APURIMAC,ANDAHUAYLAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0302,esperado
-leptospirosis,APURIMAC,AYMARAES,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0304,esperado
-leptospirosis,APURIMAC,AYMARAES,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0304,esperado
-leptospirosis,APURIMAC,AYMARAES,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0304,esperado
-leptospirosis,APURIMAC,AYMARAES,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0304,esperado
-leptospirosis,APURIMAC,CHINCHEROS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
-leptospirosis,APURIMAC,CHINCHEROS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
-leptospirosis,APURIMAC,CHINCHEROS,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
-leptospirosis,APURIMAC,CHINCHEROS,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
-leptospirosis,APURIMAC,CHINCHEROS,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
-leptospirosis,APURIMAC,CHINCHEROS,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0306,esperado
-leptospirosis,APURIMAC,COTABAMBAS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0305,esperado
-leptospirosis,APURIMAC,COTABAMBAS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0305,esperado
-leptospirosis,CALLAO,CALLAO,casos,edad,64,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,
-leptospirosis,CALLAO,CALLAO,casos,sem,64,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,
-leptospirosis,CALLAO,CALLAO,hospitalizados,edad,35,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,
-leptospirosis,CALLAO,CALLAO,hospitalizados,sem,35,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,
-leptospirosis,CALLAO,CALLAO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,esperado
-leptospirosis,CALLAO,CALLAO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0701,esperado
+leptospirosis,LORETO,ALTO AMAZONAS,casos,edad,1924,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,
+leptospirosis,LORETO,ALTO AMAZONAS,casos,sem,1924,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,
+leptospirosis,LORETO,ALTO AMAZONAS,hospitalizados,edad,58,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,
+leptospirosis,LORETO,ALTO AMAZONAS,hospitalizados,sem,58,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1602,
+leptospirosis,LORETO,DATEM DEL MARAÑON,casos,edad,24,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,
+leptospirosis,LORETO,DATEM DEL MARAÑON,casos,sem,24,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,
+leptospirosis,LORETO,DATEM DEL MARAÑON,hospitalizados,edad,11,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,
+leptospirosis,LORETO,DATEM DEL MARAÑON,hospitalizados,sem,11,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1607,
+leptospirosis,LORETO,LORETO,casos,edad,89,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1603,
+leptospirosis,LORETO,LORETO,casos,sem,89,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1603,
+leptospirosis,LORETO,LORETO,hospitalizados,edad,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1603,
+leptospirosis,LORETO,LORETO,hospitalizados,sem,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1603,
+leptospirosis,LORETO,MARISCAL RAMON CASTILLA,casos,edad,77,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1604,
+leptospirosis,LORETO,MARISCAL RAMON CASTILLA,casos,sem,77,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1604,
+leptospirosis,LORETO,MARISCAL RAMON CASTILLA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1604,esperado
+leptospirosis,LORETO,MARISCAL RAMON CASTILLA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1604,esperado
+leptospirosis,LORETO,MAYNAS,casos,edad,3554,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,
+leptospirosis,LORETO,MAYNAS,casos,sem,3554,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,
+leptospirosis,LORETO,MAYNAS,hospitalizados,edad,248,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,
+leptospirosis,LORETO,MAYNAS,hospitalizados,sem,248,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,
+leptospirosis,LORETO,MAYNAS,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,esperado
+leptospirosis,LORETO,MAYNAS,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1601,esperado
+leptospirosis,LORETO,PUTUMAYO,casos,edad,52,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,
+leptospirosis,LORETO,PUTUMAYO,casos,sem,52,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,
+leptospirosis,LORETO,PUTUMAYO,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,esperado
+leptospirosis,LORETO,PUTUMAYO,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,esperado
+leptospirosis,LORETO,PUTUMAYO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,esperado
+leptospirosis,LORETO,PUTUMAYO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1608,esperado
+leptospirosis,LORETO,REQUENA,casos,edad,70,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,
+leptospirosis,LORETO,REQUENA,casos,sem,70,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,
+leptospirosis,LORETO,REQUENA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,esperado
+leptospirosis,LORETO,REQUENA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,esperado
+leptospirosis,LORETO,REQUENA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,esperado
+leptospirosis,LORETO,REQUENA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1605,esperado
+leptospirosis,LORETO,UCAYALI,casos,edad,294,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,
+leptospirosis,LORETO,UCAYALI,casos,sem,294,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,
+leptospirosis,LORETO,UCAYALI,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,esperado
+leptospirosis,LORETO,UCAYALI,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1606,esperado
+leptospirosis,MADRE DE DIOS,MANU,casos,edad,60,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,
+leptospirosis,MADRE DE DIOS,MANU,casos,sem,60,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,
+leptospirosis,MADRE DE DIOS,MANU,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,esperado
+leptospirosis,MADRE DE DIOS,MANU,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,esperado
+leptospirosis,MADRE DE DIOS,MANU,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,esperado
+leptospirosis,MADRE DE DIOS,MANU,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1702,esperado
+leptospirosis,MADRE DE DIOS,TAHUAMANU,casos,edad,309,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1703,
+leptospirosis,MADRE DE DIOS,TAHUAMANU,casos,sem,309,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1703,
+leptospirosis,MADRE DE DIOS,TAHUAMANU,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1703,esperado
+leptospirosis,MADRE DE DIOS,TAHUAMANU,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1703,esperado
+leptospirosis,MADRE DE DIOS,TAMBOPATA,casos,edad,1710,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,
+leptospirosis,MADRE DE DIOS,TAMBOPATA,casos,sem,1710,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,
+leptospirosis,MADRE DE DIOS,TAMBOPATA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,esperado
+leptospirosis,MADRE DE DIOS,TAMBOPATA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,esperado
+leptospirosis,MADRE DE DIOS,TAMBOPATA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,esperado
+leptospirosis,MADRE DE DIOS,TAMBOPATA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1701,esperado
+leptospirosis,MOQUEGUA,ILO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1803,esperado
+leptospirosis,MOQUEGUA,ILO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1803,esperado
+leptospirosis,MOQUEGUA,ILO,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1803,esperado
+leptospirosis,MOQUEGUA,ILO,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1803,esperado
+leptospirosis,MOQUEGUA,MARISCAL NIETO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1801,esperado
+leptospirosis,MOQUEGUA,MARISCAL NIETO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1801,esperado
+leptospirosis,MOQUEGUA,MARISCAL NIETO,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1801,esperado
+leptospirosis,MOQUEGUA,MARISCAL NIETO,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1801,esperado
+leptospirosis,PASCO,OXAPAMPA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
+leptospirosis,PASCO,OXAPAMPA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
+leptospirosis,PASCO,OXAPAMPA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
+leptospirosis,PASCO,OXAPAMPA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
+leptospirosis,PASCO,OXAPAMPA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
+leptospirosis,PASCO,OXAPAMPA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1903,esperado
+leptospirosis,PASCO,PASCO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1901,esperado
+leptospirosis,PASCO,PASCO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1901,esperado
+leptospirosis,PASCO,PASCO,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1901,esperado
+leptospirosis,PASCO,PASCO,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1901,esperado
+leptospirosis,PIURA,AYABACA,casos,edad,51,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2002,
+leptospirosis,PIURA,AYABACA,casos,sem,51,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2002,
+leptospirosis,PIURA,AYABACA,hospitalizados,edad,11,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2002,
+leptospirosis,PIURA,AYABACA,hospitalizados,sem,11,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2002,
+leptospirosis,PIURA,HUANCABAMBA,casos,edad,50,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,
+leptospirosis,PIURA,HUANCABAMBA,casos,sem,50,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,
+leptospirosis,PIURA,HUANCABAMBA,hospitalizados,edad,6,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,
+leptospirosis,PIURA,HUANCABAMBA,hospitalizados,sem,6,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,
+leptospirosis,PIURA,HUANCABAMBA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,esperado
+leptospirosis,PIURA,HUANCABAMBA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2003,esperado
+leptospirosis,PIURA,MORROPON,casos,edad,1066,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2004,
+leptospirosis,PIURA,MORROPON,casos,sem,1066,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2004,
+leptospirosis,PIURA,MORROPON,hospitalizados,edad,320,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2004,
+leptospirosis,PIURA,MORROPON,hospitalizados,sem,320,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2004,
+leptospirosis,PIURA,MORROPON,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2004,esperado
+leptospirosis,PIURA,MORROPON,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2004,esperado
+leptospirosis,PIURA,PAITA,casos,edad,164,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2005,
+leptospirosis,PIURA,PAITA,casos,sem,164,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2005,
+leptospirosis,PIURA,PAITA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2005,esperado
+leptospirosis,PIURA,PAITA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2005,esperado
+leptospirosis,PIURA,PAITA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2005,esperado
+leptospirosis,PIURA,PAITA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2005,esperado
+leptospirosis,PIURA,PIURA,casos,edad,1990,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2001,
+leptospirosis,PIURA,PIURA,casos,sem,1990,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2001,
+leptospirosis,PIURA,PIURA,hospitalizados,edad,270,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2001,
+leptospirosis,PIURA,PIURA,hospitalizados,sem,270,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2001,
+leptospirosis,PIURA,PIURA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2001,esperado
+leptospirosis,PIURA,PIURA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2001,esperado
+leptospirosis,PIURA,SECHURA,casos,edad,36,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2008,
+leptospirosis,PIURA,SECHURA,casos,sem,36,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2008,
+leptospirosis,PIURA,SECHURA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2008,esperado
+leptospirosis,PIURA,SECHURA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2008,esperado
+leptospirosis,PIURA,SECHURA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2008,esperado
+leptospirosis,PIURA,SECHURA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2008,esperado
+leptospirosis,PIURA,SULLANA,casos,edad,1714,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2006,
+leptospirosis,PIURA,SULLANA,casos,sem,1714,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2006,
+leptospirosis,PIURA,SULLANA,hospitalizados,edad,154,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2006,
+leptospirosis,PIURA,SULLANA,hospitalizados,sem,154,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2006,
+leptospirosis,PIURA,SULLANA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2006,esperado
+leptospirosis,PIURA,SULLANA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2006,esperado
+leptospirosis,PIURA,TALARA,casos,edad,41,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2007,
+leptospirosis,PIURA,TALARA,casos,sem,41,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2007,
+leptospirosis,PIURA,TALARA,hospitalizados,edad,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2007,
+leptospirosis,PIURA,TALARA,hospitalizados,sem,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2007,
 leptospirosis,PUNO,CARABAYA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2103,esperado
 leptospirosis,PUNO,CARABAYA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2103,esperado
 leptospirosis,PUNO,CARABAYA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2103,esperado
@@ -983,51 +939,95 @@ leptospirosis,PUNO,SAN ROMAN,hospitalizados,edad,,validado,,2026-12-28,"CDC Per�
 leptospirosis,PUNO,SAN ROMAN,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2111,esperado
 leptospirosis,PUNO,SANDIA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2112,esperado
 leptospirosis,PUNO,SANDIA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2112,esperado
-leptospirosis,HUANCAVELICA,ACOBAMBA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0902,esperado
-leptospirosis,HUANCAVELICA,ACOBAMBA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0902,esperado
-leptospirosis,HUANCAVELICA,ANGARAES,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0903,esperado
-leptospirosis,HUANCAVELICA,ANGARAES,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0903,esperado
-leptospirosis,HUANCAVELICA,CHURCAMPA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0905,esperado
-leptospirosis,HUANCAVELICA,CHURCAMPA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0905,esperado
-leptospirosis,HUANCAVELICA,CHURCAMPA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0905,esperado
-leptospirosis,HUANCAVELICA,CHURCAMPA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0905,esperado
-leptospirosis,HUANCAVELICA,HUANCAVELICA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0901,esperado
-leptospirosis,HUANCAVELICA,HUANCAVELICA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0901,esperado
-leptospirosis,HUANCAVELICA,HUANCAVELICA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0901,esperado
-leptospirosis,HUANCAVELICA,HUANCAVELICA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0901,esperado
-leptospirosis,HUANCAVELICA,HUAYTARA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0906,esperado
-leptospirosis,HUANCAVELICA,HUAYTARA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0906,esperado
-leptospirosis,HUANCAVELICA,TAYACAJA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0907,esperado
-leptospirosis,HUANCAVELICA,TAYACAJA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0907,esperado
-leptospirosis,HUANCAVELICA,TAYACAJA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0907,esperado
-leptospirosis,HUANCAVELICA,TAYACAJA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0907,esperado
+leptospirosis,SAN MARTIN,BELLAVISTA,casos,edad,41,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2202,
+leptospirosis,SAN MARTIN,BELLAVISTA,casos,sem,41,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2202,
+leptospirosis,SAN MARTIN,BELLAVISTA,hospitalizados,edad,14,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2202,
+leptospirosis,SAN MARTIN,BELLAVISTA,hospitalizados,sem,14,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2202,
+leptospirosis,SAN MARTIN,EL DORADO,casos,edad,27,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2203,
+leptospirosis,SAN MARTIN,EL DORADO,casos,sem,27,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2203,
+leptospirosis,SAN MARTIN,EL DORADO,hospitalizados,edad,13,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2203,
+leptospirosis,SAN MARTIN,EL DORADO,hospitalizados,sem,13,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2203,
+leptospirosis,SAN MARTIN,HUALLAGA,casos,edad,52,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2204,
+leptospirosis,SAN MARTIN,HUALLAGA,casos,sem,52,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2204,
+leptospirosis,SAN MARTIN,HUALLAGA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2204,esperado
+leptospirosis,SAN MARTIN,HUALLAGA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2204,esperado
+leptospirosis,SAN MARTIN,LAMAS,casos,edad,77,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2205,
+leptospirosis,SAN MARTIN,LAMAS,casos,sem,77,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2205,
+leptospirosis,SAN MARTIN,LAMAS,hospitalizados,edad,17,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2205,
+leptospirosis,SAN MARTIN,LAMAS,hospitalizados,sem,17,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2205,
+leptospirosis,SAN MARTIN,MARISCAL CACERES,casos,edad,89,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2206,
+leptospirosis,SAN MARTIN,MARISCAL CACERES,casos,sem,89,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2206,
+leptospirosis,SAN MARTIN,MARISCAL CACERES,hospitalizados,edad,29,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2206,
+leptospirosis,SAN MARTIN,MARISCAL CACERES,hospitalizados,sem,29,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2206,
+leptospirosis,SAN MARTIN,MARISCAL CACERES,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2206,esperado
+leptospirosis,SAN MARTIN,MARISCAL CACERES,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2206,esperado
+leptospirosis,SAN MARTIN,MOYOBAMBA,casos,edad,173,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2201,
+leptospirosis,SAN MARTIN,MOYOBAMBA,casos,sem,173,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2201,
+leptospirosis,SAN MARTIN,MOYOBAMBA,hospitalizados,edad,30,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2201,
+leptospirosis,SAN MARTIN,MOYOBAMBA,hospitalizados,sem,30,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2201,
+leptospirosis,SAN MARTIN,MOYOBAMBA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2201,esperado
+leptospirosis,SAN MARTIN,MOYOBAMBA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2201,esperado
+leptospirosis,SAN MARTIN,PICOTA,casos,edad,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2207,
+leptospirosis,SAN MARTIN,PICOTA,casos,sem,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2207,
+leptospirosis,SAN MARTIN,PICOTA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2207,esperado
+leptospirosis,SAN MARTIN,PICOTA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2207,esperado
+leptospirosis,SAN MARTIN,RIOJA,casos,edad,173,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2208,
+leptospirosis,SAN MARTIN,RIOJA,casos,sem,173,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2208,
+leptospirosis,SAN MARTIN,RIOJA,hospitalizados,edad,31,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2208,
+leptospirosis,SAN MARTIN,RIOJA,hospitalizados,sem,31,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2208,
+leptospirosis,SAN MARTIN,RIOJA,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2208,esperado
+leptospirosis,SAN MARTIN,RIOJA,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2208,esperado
+leptospirosis,SAN MARTIN,SAN MARTIN,casos,edad,372,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2209,
+leptospirosis,SAN MARTIN,SAN MARTIN,casos,sem,372,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2209,
+leptospirosis,SAN MARTIN,SAN MARTIN,hospitalizados,edad,103,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2209,
+leptospirosis,SAN MARTIN,SAN MARTIN,hospitalizados,sem,103,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2209,
+leptospirosis,SAN MARTIN,SAN MARTIN,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2209,esperado
+leptospirosis,SAN MARTIN,SAN MARTIN,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2209,esperado
+leptospirosis,SAN MARTIN,TOCACHE,casos,edad,131,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2210,
+leptospirosis,SAN MARTIN,TOCACHE,casos,sem,131,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2210,
+leptospirosis,SAN MARTIN,TOCACHE,hospitalizados,edad,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2210,
+leptospirosis,SAN MARTIN,TOCACHE,hospitalizados,sem,20,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2210,
 leptospirosis,TACNA,JORGE BASADRE,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2303,esperado
 leptospirosis,TACNA,JORGE BASADRE,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2303,esperado
 leptospirosis,TACNA,TACNA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2301,esperado
 leptospirosis,TACNA,TACNA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2301,esperado
 leptospirosis,TACNA,TACNA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2301,esperado
 leptospirosis,TACNA,TACNA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2301,esperado
-leptospirosis,AREQUIPA,AREQUIPA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0401,esperado
-leptospirosis,AREQUIPA,AREQUIPA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0401,esperado
-leptospirosis,AREQUIPA,CAMANA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0402,esperado
-leptospirosis,AREQUIPA,CAMANA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0402,esperado
-leptospirosis,AREQUIPA,CAMANA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0402,esperado
-leptospirosis,AREQUIPA,CAMANA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0402,esperado
-leptospirosis,AREQUIPA,CARAVELI,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0403,esperado
-leptospirosis,AREQUIPA,CARAVELI,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0403,esperado
-leptospirosis,AREQUIPA,CARAVELI,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0403,esperado
-leptospirosis,AREQUIPA,CARAVELI,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0403,esperado
-leptospirosis,AREQUIPA,CONDESUYOS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0406,esperado
-leptospirosis,AREQUIPA,CONDESUYOS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0406,esperado
-leptospirosis,AREQUIPA,ISLAY,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0407,esperado
-leptospirosis,AREQUIPA,ISLAY,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0407,esperado
-leptospirosis,AREQUIPA,ISLAY,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0407,esperado
-leptospirosis,AREQUIPA,ISLAY,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,0407,esperado
-leptospirosis,MOQUEGUA,ILO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1803,esperado
-leptospirosis,MOQUEGUA,ILO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1803,esperado
-leptospirosis,MOQUEGUA,ILO,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1803,esperado
-leptospirosis,MOQUEGUA,ILO,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1803,esperado
-leptospirosis,MOQUEGUA,MARISCAL NIETO,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1801,esperado
-leptospirosis,MOQUEGUA,MARISCAL NIETO,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1801,esperado
-leptospirosis,MOQUEGUA,MARISCAL NIETO,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1801,esperado
-leptospirosis,MOQUEGUA,MARISCAL NIETO,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,1801,esperado
+leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,casos,edad,77,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,
+leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,casos,sem,77,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,
+leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,esperado
+leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,esperado
+leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,esperado
+leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2402,esperado
+leptospirosis,TUMBES,TUMBES,casos,edad,1059,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,
+leptospirosis,TUMBES,TUMBES,casos,sem,1059,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,
+leptospirosis,TUMBES,TUMBES,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,esperado
+leptospirosis,TUMBES,TUMBES,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,esperado
+leptospirosis,TUMBES,TUMBES,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,esperado
+leptospirosis,TUMBES,TUMBES,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2401,esperado
+leptospirosis,TUMBES,ZARUMILLA,casos,edad,134,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,
+leptospirosis,TUMBES,ZARUMILLA,casos,sem,134,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,
+leptospirosis,TUMBES,ZARUMILLA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,esperado
+leptospirosis,TUMBES,ZARUMILLA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2403,esperado
+leptospirosis,UCAYALI,ATALAYA,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2502,esperado
+leptospirosis,UCAYALI,ATALAYA,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2502,esperado
+leptospirosis,UCAYALI,ATALAYA,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2502,esperado
+leptospirosis,UCAYALI,ATALAYA,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2502,esperado
+leptospirosis,UCAYALI,CORONEL PORTILLO,casos,edad,742,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2501,
+leptospirosis,UCAYALI,CORONEL PORTILLO,casos,sem,742,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2501,
+leptospirosis,UCAYALI,CORONEL PORTILLO,hospitalizados,edad,58,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2501,
+leptospirosis,UCAYALI,CORONEL PORTILLO,hospitalizados,sem,58,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2501,
+leptospirosis,UCAYALI,CORONEL PORTILLO,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2501,esperado
+leptospirosis,UCAYALI,CORONEL PORTILLO,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2501,esperado
+leptospirosis,UCAYALI,PADRE ABAD,casos,edad,795,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,
+leptospirosis,UCAYALI,PADRE ABAD,casos,sem,795,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,
+leptospirosis,UCAYALI,PADRE ABAD,hospitalizados,edad,9,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,
+leptospirosis,UCAYALI,PADRE ABAD,hospitalizados,sem,9,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,
+leptospirosis,UCAYALI,PADRE ABAD,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,esperado
+leptospirosis,UCAYALI,PADRE ABAD,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2503,esperado
+leptospirosis,UCAYALI,PURUS,casos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
+leptospirosis,UCAYALI,PURUS,casos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
+leptospirosis,UCAYALI,PURUS,hospitalizados,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
+leptospirosis,UCAYALI,PURUS,hospitalizados,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
+leptospirosis,UCAYALI,PURUS,fallecidos,edad,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado
+leptospirosis,UCAYALI,PURUS,fallecidos,sem,,validado,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,2504,esperado

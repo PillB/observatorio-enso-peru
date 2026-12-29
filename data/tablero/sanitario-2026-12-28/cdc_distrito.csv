@@ -314,8 +314,8 @@ dengue,LAMBAYEQUE,CHICLAYO,PIMENTEL,665,,,,,2026-12-28,"CDC Perú (MINSA), Sala 
 dengue,LAMBAYEQUE,CHICLAYO,POMALCA,363,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140118,fallecidos
 dengue,LAMBAYEQUE,CHICLAYO,PUCALA,129,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140119,
 dengue,LAMBAYEQUE,CHICLAYO,REQUE,478,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140113,fallecidos
-dengue,LAMBAYEQUE,CHICLAYO,SANTA ROSA,193,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140114,
 dengue,LAMBAYEQUE,CHICLAYO,SAÑA,265,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140115,
+dengue,LAMBAYEQUE,CHICLAYO,SANTA ROSA,193,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140114,
 dengue,LAMBAYEQUE,CHICLAYO,TUMAN,324,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140120,fallecidos
 dengue,LAMBAYEQUE,FERREÑAFE,FERREÑAFE,1482,9,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140201,
 dengue,LAMBAYEQUE,FERREÑAFE,INCAHUASI,,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140203,casos
@@ -339,8 +339,6 @@ dengue,LIMA,BARRANCA,PARAMONGA,22,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situa
 dengue,LIMA,BARRANCA,PATIVILCA,11,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150203,
 dengue,LIMA,BARRANCA,SUPE,93,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150204,fallecidos
 dengue,LIMA,BARRANCA,SUPE PUERTO,402,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150205,fallecidos
-dengue,LIMA,CANTA,CANTA,,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150401,casos
-dengue,LIMA,CANTA,SANTA ROSA DE QUIVES,55,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150407,
 dengue,LIMA,CAÑETE,ASIA,22,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150502,fallecidos
 dengue,LIMA,CAÑETE,CALANGO,,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150503,casos
 dengue,LIMA,CAÑETE,CERRO AZUL,7,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150504,
@@ -356,6 +354,8 @@ dengue,LIMA,CAÑETE,SAN LUIS,18,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situaci
 dengue,LIMA,CAÑETE,SAN VICENTE DE CAÑETE,61,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150501,
 dengue,LIMA,CAÑETE,SANTA CRUZ DE FLORES,,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150515,casos
 dengue,LIMA,CAÑETE,ZUÑIGA,,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150516,casos
+dengue,LIMA,CANTA,CANTA,,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150401,casos
+dengue,LIMA,CANTA,SANTA ROSA DE QUIVES,55,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150407,
 dengue,LIMA,HUARAL,AUCALLAMA,9,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150604,
 dengue,LIMA,HUARAL,CHANCAY,95,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150605,
 dengue,LIMA,HUARAL,HUARAL,189,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150601,fallecidos
@@ -999,8 +999,8 @@ leptospirosis,LAMBAYEQUE,CHICLAYO,PIMENTEL,21,0,6,15,,2026-12-28,"CDC Perú (MIN
 leptospirosis,LAMBAYEQUE,CHICLAYO,POMALCA,22,0,11,11,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140118,hospitalizados
 leptospirosis,LAMBAYEQUE,CHICLAYO,PUCALA,50,0,6,44,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140119,
 leptospirosis,LAMBAYEQUE,CHICLAYO,REQUE,25,0,12,13,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140113,
-leptospirosis,LAMBAYEQUE,CHICLAYO,SANTA ROSA,,0,,,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140114,casos;confirmados;probables
 leptospirosis,LAMBAYEQUE,CHICLAYO,SAÑA,18,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140115,confirmados;probables;hospitalizados
+leptospirosis,LAMBAYEQUE,CHICLAYO,SANTA ROSA,,0,,,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140114,casos;confirmados;probables
 leptospirosis,LAMBAYEQUE,CHICLAYO,TUMAN,8,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140120,confirmados;probables;hospitalizados
 leptospirosis,LAMBAYEQUE,FERREÑAFE,CAÑARIS,,0,0,,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140202,casos;probables
 leptospirosis,LAMBAYEQUE,FERREÑAFE,FERREÑAFE,17,0,9,8,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140201,hospitalizados
@@ -1026,14 +1026,14 @@ leptospirosis,LIMA,BARRANCA,PATIVILCA,,0,0,,,2026-12-28,"CDC Perú (MINSA), Sala
 leptospirosis,LIMA,BARRANCA,SUPE,7,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150204,confirmados;probables;hospitalizados
 leptospirosis,LIMA,BARRANCA,SUPE PUERTO,,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150205,casos;confirmados;probables;hospitalizados
 leptospirosis,LIMA,CAJATAMBO,MANAS,,0,,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150305,casos;confirmados
-leptospirosis,LIMA,CANTA,CANTA,,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150401,casos;confirmados;probables;hospitalizados
-leptospirosis,LIMA,CANTA,SANTA ROSA DE QUIVES,,0,0,,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150407,casos;probables
 leptospirosis,LIMA,CAÑETE,CHILCA,,0,,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150505,casos;confirmados
 leptospirosis,LIMA,CAÑETE,LUNAHUANA,,0,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150508,casos;confirmados;hospitalizados
 leptospirosis,LIMA,CAÑETE,MALA,5,0,,,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150509,confirmados;probables
 leptospirosis,LIMA,CAÑETE,QUILMANA,,0,0,,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150512,casos;probables
 leptospirosis,LIMA,CAÑETE,SAN VICENTE DE CAÑETE,8,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150501,confirmados;probables;hospitalizados;fallecidos
 leptospirosis,LIMA,CAÑETE,SANTA CRUZ DE FLORES,,0,0,,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150515,casos;probables
+leptospirosis,LIMA,CANTA,CANTA,,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150401,casos;confirmados;probables;hospitalizados
+leptospirosis,LIMA,CANTA,SANTA ROSA DE QUIVES,,0,0,,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150407,casos;probables
 leptospirosis,LIMA,HUARAL,CHANCAY,,0,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150605,casos;confirmados;hospitalizados
 leptospirosis,LIMA,HUARAL,HUARAL,11,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150601,confirmados;probables;hospitalizados
 leptospirosis,LIMA,HUARAL,LAMPIAN,,0,,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150607,casos;confirmados
