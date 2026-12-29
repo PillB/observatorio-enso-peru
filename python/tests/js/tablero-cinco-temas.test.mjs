@@ -9,7 +9,7 @@ import { deDocs } from './tablero_vista.mjs';
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { CAPAS, deCoinciden, enDistrito, leeCapas, provinciasDe, ranking, TEMAS_CON_LUGAR } = await import(new URL('capas.js', JS));
 const { sinSubir, todaviaSube } = await import(new URL('cifras.js', JS));
-const { dondeDe } = await import(new URL('donde.js', JS));
+const { dondeDe, noSuma } = await import(new URL('donde.js', JS));
 const { turnoDe } = await import(new URL('tiempo.js', JS));
 const { afuera, DIMENSIONES, sinRojos } = await import(new URL('modelo1.js', JS));
 const { cincoTemas, contexto, deLejos, temaDeFila, TEMAS } = await import(new URL('temas.js', JS));
@@ -101,8 +101,10 @@ test('electricidad y fallecidos por lluvias, sin dato: no se nombran ni en la ta
 const luz = (codigo, valor, mas) => ind('luz-cortes', codigo, 'transporte', { valor, unidad: 'cortes', ...mas }), sinRetorno = (valor) => ind('luz-abiertos', 'PE', 'transporte', { valor });
 test('la electricidad entra como un número más de «Servicios esenciales», con su lista y su capa', () => {
   const l = [luz('PE', 8), sinRetorno(2), luz('14', 5), luz('20', 3)], x = tema('servicios', ...l).numeros.find((n) => n.id === 'luz');
-  assert.deepEqual([x.grande, x.que, x.extra], ['8', 'cortes de luz en 24 horas', '2 aún sin retorno']);
+  assert.deepEqual([x.grande, x.que, x.extra], ['8', 'cortes de luz en 24 horas', 'en total, 2 aún sin retorno']);
   assert.deepEqual(dondeDe('luz', filas(...l)).lugares.map((d) => [d.codigo, d.valor]), [['14', 5], ['20', 3]]);
+  const doble = [luz('PE', 1), luz('12', 1), luz('19', 1)], uno = tema('servicios', ...doble).numeros.find((n) => n.id === 'luz');
+  assert.equal(noSuma(uno, dondeDe('luz', filas(...doble))), '', 'un corte que toca dos departamentos no es una diferencia con la fuente');
   const { deptos } = leeCapas(filas(...l)).luz;
   assert.deepEqual([deptos.size, deptos.get('01').dice, deptos.get('14').dice], [25, 'ningún corte registrado en 24 horas', '5 cortes registrados en 24 horas']);
 });

@@ -29,3 +29,15 @@ Encargo del equipo: que el Tablero muestre la laguna que está en naranja y dón
 4. Noviembre y octubre se pueden leer como una serie. Fixed: capas y tablas aparte, y se dice que no se comparan.
 5. Ninguna de las dos cuenta en «Dónde coinciden». Gap: es decisión del propietario.
 6. No se sabe si el INAIGEM responde desde GitHub. Gap: se verá en la primera corrida; si no responde, el Tablero lo dice.
+
+## Unión con el arreglo de electricidad (#338) y su última revisión
+
+| Qué | Antes | Ahora | Prueba |
+| --- | --- | --- | --- |
+| El diagrama del mapa del Tablero, con las letras de la CI | «Lagunas glaciares» y «Medicinas» abrían un cuarto renglón: 770 px en 768 | Más ancho para «Frente externo»: 739 px, también con letras un 3 % más anchas | `test_accesible_y_sin_desbordar` |
+| «N aún sin retorno» en la tarjeta de la luz | Parecía parte de los cortes de 24 horas | «en total, N aún sin retorno». «Contando anteriores» sumaba 12 px a la pantalla principal | `tablero-cinco-temas` |
+| Un corte en dos departamentos | «El número dice 1 y la fuente detalla 2» | No lo dice | `tablero-cinco-temas` |
+| «Interrumpida la energía: Puente Piedra sin luz» | Transporte | Electricidad | `tablero-luz` |
+| Qué significa «Sin reporte» en la luz | Negaba cortes sin retorno que el detalle lista | Dice cuáles pueden quedar | Solo texto |
+
+Alto de la pantalla principal en 1366 × 768 con la laguna en naranja, la luz y de uno a cuatro rojos: 768 en el ejemplo y de 768 a 772 con la lectura del 28 de diciembre.

@@ -76,7 +76,7 @@ const DE = {
   'huaicos-vias': { capa: 'quebradas', lee: (l) => sueltos(l, (i) => vivo(i) && danadaPorHuaico(i)), nota: (l) => `${seSuperponen(l.filter((i) => vivo(i) && danadaPorHuaico(i)))}El MTC cuenta tramos de vía, no huaicos: en un tramo puede haber muchos. Debajo de los pines va el aviso de posible huaico. El pin va en el centro del distrito: el MTC da la vía y el kilómetro.` },
   quebradas: { capa: 'quebradas', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-quebradas' && alta(i)) },
   agua: { capa: 'agua', lee: (l) => oConteo(eventosDe(l, 'corte-imprevisto', 'corte-programado').map(suelto), l, 'agua-cortes', 'cortes en curso'), nota: 'El pin va en el centro del distrito.' },
-  luz: { capa: 'luz', lee: (l) => porDepto(l, 'luz-cortes', 'cortes registrados en 24 horas'), nota: 'Un corte que toca dos departamentos va en los dos. Cada corte, con su lugar y su retorno, está en «Electricidad», en Detalle.' },
+  luz: { capa: 'luz', lee: (l) => porDepto(l, 'luz-cortes', 'cortes registrados en 24 horas'), porValor: true, nota: 'Un corte que toca dos departamentos va en los dos. Cada corte, con su lugar y su retorno, está en «Electricidad», en Detalle.' },
   transporte: { capa: 'transporte', lee: (l) => oConteo(sueltos(l, (i) => i.familia === 'tramo' && vivo(i)), l, 'vias', 'tramos cerrados'), nota: (l) => `${seSuperponen(l.filter((i) => i.familia === 'tramo' && vivo(i)))}Son los tramos cerrados. Las de paso restringido están en «Vías», en Detalle.` },
   camas: { capa: 'camas', lee: (l) => porDepto(l, 'camas-disponibles', 'camas libres', ['camas-uci-disponibles', 'de cuidados intensivos']), nota: SIN_ESSALUD },
   uviclin: { capa: 'uviclin', lee: (l) => porDepto(l, 'camas-uviclin-libres', 'camas libres', ['camas-uviclin', 'en total']), nota: SIN_ESSALUD },
@@ -87,9 +87,9 @@ export const capaDe = (id) => DE[id]?.capa || null;
 
 /** {lugares, nota, vacio, porValor}: todo lo que cuenta ese número. ``porValor``: cada lugar trae una cantidad, y no es un hecho suelto. */
 export function dondeDe(id, filas) {
-  const { lee, nota = '', vacio = 'No hay ninguno en lo que se leyó.' } = DE[id] || { lee: () => [], vacio: 'Esta página todavía no sabe dónde.' };
+  const { lee, porValor = false, nota = '', vacio = 'No hay ninguno en lo que se leyó.' } = DE[id] || { lee: () => [], vacio: 'Esta página todavía no sabe dónde.' };
   const lista = filas.flatMap((f) => f.lista), lugares = lee(lista);
-  return { lugares, nota: typeof nota === 'function' ? nota(lista) : nota, vacio, porValor: lugares.some((x) => x.valor !== 1) };
+  return { lugares, nota: typeof nota === 'function' ? nota(lista) : nota, vacio, porValor: porValor || lugares.some((x) => x.valor !== 1) };
 }
 
 /** Los departamentos de una lista, del que más tiene al que menos: [{codigo, nombre, valor}]. */

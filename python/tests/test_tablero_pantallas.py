@@ -589,6 +589,30 @@ def _lleno() -> dict:
     return docs
 
 
+def _con_luz_y_rojos(*rojos: str) -> dict:
+    """Los cortes de luz con su renglón y, además de Agua, los temas de ``rojos`` en rojo sin un número que los explique: el 29 de diciembre de 2026
+    coincidieron la luz y la emergencia de Energía, y la pantalla pedía bajar."""
+    docs = _lleno()
+    ids = {"energia": "emergencia-suministro", "alimentos": "x-alimentos", "social": "x-social"}
+    fuera = {"x-transporte", "x-agua", *ids.values()} - {ids[r] for r in rojos}
+    externo = docs["externo"]["indicadores"] = [i for i in docs["externo"]["indicadores"] if i["id"].partition(":")[0] not in fuera]
+    base = {**next(i for i in externo if i["id"] == "luz-cortes:PE")}
+    externo += [{**base, "id": f"{familia}:PE", "dimension": dimension, "valor": valor, "denominador": total, "unidad": unidad, "nombre": nombre} for familia, dimension, valor, total, unidad, nombre in (
+        ("vias", "transporte", 15, 139, "tramos", "Vías nacionales interrumpidas"), ("luz-abiertos", "transporte", 2, None, "cortes", "Cortes de luz imprevistos aún sin retorno"),
+        ("fallecidos-huaicos", "quebradas", 64, None, "fallecidos", "Fallecidos por huaicos"), ("fallecidos-lluvias", "lluvia", 3, None, "fallecidos", "Fallecidos por lluvias"))]
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+@pytest.mark.parametrize("rojos", [("energia",), ("energia", "alimentos"), ("energia", "alimentos", "social")])
+def test_la_luz_y_los_rojos_que_ningun_numero_explica_caben_a_la_vez(abre, rojos, ancho, alto):
+    page, _ = abre(_con_luz_y_rojos(*rojos), ancho=ancho, alto=alto)
+    tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
+    assert tarjeta.locator("[data-kpi=luz]").is_visible() and tarjeta.locator(".tb-tema-mas > span").count() == len(rojos) + 1
+    assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
+
+
 def _textos_reales() -> dict:
     """Los textos más largos del 28 de diciembre de 2026: la corrida atrasada, la semana con dos cifras, y por zona la ciudad con más lluvia,
     los deslizamientos en rojo, los centros de salud y las vías. Lambayeque y Piura, las de textos más largos, van primero."""

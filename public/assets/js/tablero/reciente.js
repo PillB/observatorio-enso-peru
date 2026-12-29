@@ -43,7 +43,7 @@ const ESCRITO = [['combustible', SIN_COMBUSTIBLE],
   ['luz', /\b(?:sin|cortes? de|falta de) (?:la )?(?:luz|energia|electricidad|fluido electrico)\b|\bapagon(?:es)?\b/i],
   ['enfermedades', /\b(?:diarreas?|leptospirosis|neumon[ií]as?|c[oó]lera|respiratori[ao]s?)\b/i]];
 /** «Huaico bloquea la Carretera Central y deja sin luz a Matucana» es primero una vía cerrada: sin esto saldría de Transporte y del titular. */
-const VIA = '(?:vias?|carreteras?|puentes?|autopistas?|panamericana|pistas?)', CORTADA = '(?:bloque|cierr|cerrad|interrump|restring|derrumb|colaps|cay|caid|destru)\\w*';
+const VIA = '(?:vias?|carreteras?|puentes?(?! piedra)|autopistas?|panamericana|pistas?)', CORTADA = '(?:bloque|cierr|cerrad|interrump|restring|derrumb|colaps|cay|caid|destru)\\w*';
 const VIA_CORTADA = new RegExp(`\\b${CORTADA}.*\\b${VIA}\\b|\\b${VIA}\\b.*\\b${CORTADA}`, 'i');
 const DE_ESCRITO = { transporte: ['combustible', 'luz'], alimentos: ['combustible'], salud: ['medicinas', 'enfermedades'] };
 export function temaDe(i) {

@@ -41,7 +41,7 @@ export const SENTIDO = {
   },
   luz: {
     titulo: 'Cortes de luz', quien: 'OSINERGMIN', certeza: 'ocurre',
-    que: ['No hay registrado un corte imprevisto aún sin retorno. Puede haber cortes programados o con el retorno ya anotado.', '', 'Hay un corte imprevisto aún sin retorno.', 'Hay un corte imprevisto aún sin retorno que afecta a 50 000 usuarios o más, o que pasa de 8 horas y cuyo retorno anunciado no llega.'],
+    que: ['No hay registrado un corte imprevisto de las últimas 24 horas, ni uno con el retorno anunciado y pendiente, que siga sin luz. Puede haber cortes programados, con el retorno ya anotado, o más antiguos y sin hora de retorno.', '', 'Hay un corte imprevisto aún sin retorno.', 'Hay un corte imprevisto aún sin retorno que afecta a 50 000 usuarios o más, o que pasa de 8 horas y cuyo retorno anunciado no llega.'],
     pasa: 'Sí: lo registró la empresa eléctrica. Pudo volver la luz sin que lo anotara, y los cortes de las últimas horas pueden faltar.', probable: `${MEDIDO} ${ACUERDO}`,
   },
   transporte: {
