@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from enso.tablero import ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
+from enso.tablero import ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/tablero/externo"
@@ -164,7 +164,7 @@ def _con_su_conteo(cuenta: Callable, lista: Callable) -> Callable:
 
 _JUNTOS = {ext_boletines.LEPTO_PDF.id: _lepto_entera,
            **{lista[0].id: _con_su_conteo(cuenta[1], lista[1])
-              for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass, ext_minem, ext_contraloria))},
+              for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass, ext_minem, ext_contraloria, ext_luz))},
            ext_mtc_notas.NOTAS.id: _notas_del_mtc,
            ext_sitio.DICHOS.id: _con_su_conteo(ext_sitio.titulares, ext_sitio.dicho_por_autoridades)}
 #: Los boletines en PDF son el respaldo de dos salas: se prueban aparte, porque con la sala en pie nadie los pide.

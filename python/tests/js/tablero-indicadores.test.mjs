@@ -213,6 +213,16 @@ test('sin avisos leídos, un corte viejo sigue en la franja; un aviso de verdad 
   assert.equal(primero('2027-01-04T12:00:00Z', rojo), 'Aviso rojo');
 });
 
+test('en la lista de indicadores también se dice cuál es la parte y cuál el total', () => {
+  const externo = ejemplo('externo'), [base] = externo.indicadores;
+  for (const [id, dimension, unidad, valor, denominador] of [['agua-imprevistos:PE', 'agua', 'cortes en curso', 20, 26], ['vias:PE', 'transporte', 'tramos afectados', 6, 132]]) {
+    externo.indicadores = externo.indicadores.filter((i) => i.id !== id).concat({ ...base, id, dimension, unidad, valor, denominador, nombre: id, ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, nivel: null, anterior: null, motivo: null, estado: 'vigente', datosHasta: iso(-1) });
+  }
+  const filas = reune(vista({ externo }), NADA), dice = (id) => filas.find((f) => f.id === id).texto;
+  assert.match(dice('familia-agua-imprevistos'), /^Perú: 20 imprevistos de 26 en curso/);
+  assert.match(dice('familia-vias'), /^Perú: 6 cerrados de 132 afectados/);
+});
+
 test('combustible y medicinas van en su tema, y un rojo del tablero dice que lo puso el tablero', () => {
   const externo = ejemplo('externo'), [base] = externo.indicadores;
   const pone = (id, dimension, mas) => externo.indicadores.push({ ...base, id, dimension, nombre: id, ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor: 1, denominador: null, unidad: 'emergencias', nivel: null, anterior: null, motivo: null, estado: 'vigente', datosHasta: iso(-1), ...mas });

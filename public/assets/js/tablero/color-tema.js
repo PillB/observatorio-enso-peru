@@ -19,7 +19,7 @@ const SIN_LEER = ['sin_dato', 'atrasado'];
 function deLaFila(f, numeros) {
   const queda = banderaDe(f, numeros) ? f.oficial : f;
   if (queda && rangoDe(queda)) return [deFila(queda, f)];
-  return SIN_LEER.includes(f.chip) && (f.id !== 'impacto' || f.lista.length > 0) ? [{ ...deFila(f), rango: null, motivo: 'dato' }] : [];
+  return SIN_LEER.includes(f.chip) && (!['impacto', 'luz'].includes(f.id) || f.lista.length > 0) ? [{ ...deFila(f), rango: null, motivo: 'dato' }] : [];
 }
 /** Una regla propia más alta que la bandera: hay un lugar en rojo aunque el país no lo esté, y se dice. */
 const enAlgunLugar = (f) => (rangoDe(f) ? `. En ${f.palabra.toLowerCase()} en algún lugar: ${f.texto}` : '');

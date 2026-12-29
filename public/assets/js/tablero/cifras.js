@@ -37,11 +37,18 @@ export function frenteA(v, con) {
 /** El nombre de un indicador, sin la comparación que ya dice su cifra. */
 export const nombreDe = (i) => (esCambio(i) && i.valor !== null && contra(i)[1]) || i.nombre;
 
+/** Qué es la parte y qué es el total. «20 de 26 cortes en curso» se leía como 20 en curso, y en curso están los 26. */
+const PARTE = { 'agua-imprevistos': ['imprevisto', 'imprevistos', 'en curso'], vias: ['cerrado', 'cerrados', 'afectados'] };
+function deParte(i) {
+  const [uno, varios, total] = PARTE[i.familia] || [];
+  return total && i.denominador ? `${fmtNumber(i.valor)} ${i.valor === 1 ? uno : varios} de ${fmtNumber(i.denominador)} ${total}` : '';
+}
+
 /** «6 de 24 estaciones», «1 180 m³/s» o «38 % más que…»; vacío si no hay número o el número es el propio nivel. */
 export function cifra(i) {
   if (i.valor === null || i.unidad === 'nivel') return '';
   if (esCambio(i)) { const [, , al, con] = contra(i); return frenteA(i.valor, con && `${al ? 'el ' : ''}${con}`); }
-  return i.denominador === null ? conUnidad(i.valor, i.unidad) : `${fmtNumber(i.valor, 1)} de ${conUnidad(i.denominador, i.unidad)}`;
+  return deParte(i) || (i.denominador === null ? conUnidad(i.valor, i.unidad) : `${fmtNumber(i.valor, 1)} de ${conUnidad(i.denominador, i.unidad)}`);
 }
 
 // --- Contra lo de antes --------------------------------------------------------------------------------------------

@@ -176,6 +176,20 @@ test('cero cortes no es un riesgo: va con lo que está en calma', () => {
   assert.deepEqual([agua(cuenta('PE', 0)).chip, agua(cuenta('PE', 0)).grupo, agua(cuenta('PE', 2)).grupo], ['conteo', 'calma', 'riesgo']);
 });
 
+test('unas horas que suman las de otro corte seguido lo dicen, en la fila y en «el más largo»; las de uno solo, no', () => {
+  // Cerro Azul, diciembre de 2026: el 079178 dura 21 días y sigue al 078580 en la misma dirección. Del 01/12 09:00 al 05/01 18:00 son 849 horas.
+  const azul = (horas) => ({ ...corte('079178', distrito('150504', 'Cerro Azul (Cañete, Lima)'), 215, 'rojo', { desde: '2026-12-15T19:15:00Z', vuelve: '05/01 18:00' }), nivel: nivel('rojo', `${horas} horas seguidas`) });
+  const dice = (horas, pestana) => detalleDimension(agua(cuenta('PE', 1), azul(horas)), AHORA, { pestana }).toString();
+  const frase = /contando otro corte seguido en la misma zona/;
+  assert.match(dice('849', 'mapa'), /849 horas seguidas, contando otro corte seguido en la misma zona/);
+  assert.match(dice('849', 'resumen'), /35 días[\s\S]*contando otro corte seguido en la misma zona; vuelve/);
+  for (const pestana of ['mapa', 'resumen']) assert.doesNotMatch(dice('507,8', pestana), frase, 'del 15/12 14:15 al 05/01 18:00 son 507 horas y tres cuartos');
+});
+
+test('la nota del Callao dice que aquí se cuenta aparte', () => {
+  assert.match(detalleDimension(agua(...TODOS), AHORA).toString(), /junta al Callao con Lima; aquí se cuentan aparte/);
+});
+
 test('la leyenda del mapa explica el gris de un corte sin nivel', () => {
   assert.match(detalleDimension(agua(...TODOS), AHORA, { pestana: 'mapa', geo: {} }).toString().match(/<ul class="tb-leyenda">.*?<\/ul>/s)[0], /Sin nivel.*falta un dato para el color/s);
 });
