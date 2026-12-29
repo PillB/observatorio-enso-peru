@@ -91,4 +91,4 @@ No lo publicaría sin arreglar tres fallas importantes, todas de ajustes persona
 
 Todo lo de juntar vistas pasó a `deshacer.js`, con 4000 casos al azar: con una sola pestaña, «Deshacer» deja la vista de antes; con dos, lo que queda siempre se puede leer.
 
-- **T430.** Si dos pestañas eligen a la vez los indicadores del mismo tema, se ven los de la que guardó primero. La fórmula de la otra no se pierde: queda en la lista de «Personalizar».
+- **T470.** Si dos pestañas eligen a la vez los indicadores del mismo tema, se ven los de la que guardó primero. La fórmula de la otra no se pierde: queda en la lista de «Personalizar».
