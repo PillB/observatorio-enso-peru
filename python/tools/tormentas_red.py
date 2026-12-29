@@ -121,10 +121,20 @@ def _adelante(c: ajuste.Casos, antes: dict, dicho: np.ndarray) -> dict:
     return antes | {"rutas": antes["rutas"] | {ajuste.ELEGIDA: ajuste._resumen(c, p, vara)}}
 
 
+def _anunciadas(c: ajuste.Casos, m: modelo.Modelo, dicho: np.ndarray) -> dict:
+    p = modelo.mezcla(ajuste.predice_modelo(c, m, np.ones(c.y.size, bool)), dicho)
+    return {g: [ajuste.con_tiempo(c, p, ajuste.GRUPOS[g][0], u) for u in ajuste.UMBRALES] for g in ("peru", "costa")}
+
+
 def _examen(cache: Path, m: modelo.Modelo) -> dict:
+    """La mejora sale de una parte de las celdas, junto con los días de ajuste, que son su vara. Las lluvias anunciadas, de todas: en la costa hay
+    tan pocas que con 3 de cada 10 celdas unas centésimas en una sola tormenta cambiaban el resultado de 3 de 8 a ninguna (docs/tormentas.md, T440)."""
     c = ajuste.Casos(PARTE_EXAMEN, cache / "ajuste", cache / "examen")
     dicho = en_los_casos(c, cache, "dicho")
-    return ajuste.examen(c, m, ajuste._dias("examen"), lambda p: modelo.mezcla(p, dicho))
+    sale = ajuste.examen(c, m, ajuste._dias("examen"), lambda p: modelo.mezcla(p, dicho))
+    del c, dicho  # las dos tablas juntas no caben en 16 GB
+    todas = ajuste.Casos(1.0, cache / "examen")
+    return sale | {"conTiempo": _anunciadas(todas, m, en_los_casos(todas, cache, "dicho"))}
 
 
 def _por_bloques(c: ajuste.Casos, dicho: np.ndarray) -> dict:

@@ -86,12 +86,12 @@ La ventana de 3 a 6 horas de cada ruta, marcando desde 20 %:
 
 | Marcar desde | Anunciadas, costa | Marcas sin lluvia ahí, costa | Anunciadas, todo el Perú | Marcas sin lluvia ahí, todo el Perú | Tiempo marcado, todo el Perú |
 | --- | --- | --- | --- | --- | --- |
-| 10 % | 62 % [0, 83] | 81 % | 78 % [72, 82] | 70 % | 18 % |
-| 15 % | 38 % [0, 60] | 80 % | 65 % [57, 70] | 65 % | 12 % |
-| 20 % | 0 % [0, 0] | 100 % | 53 % [45, 59] | 61 % | 8 % |
-| 30 % | 0 % [0, 0] | 100 % | 32 % [25, 39] | 50 % | 4 % |
-| 40 % | 0 % [0, 0] | 100 % | 16 % [10, 20] | 43 % | 2 % |
-| 50 % | 0 % [0, 0] | — | 5 % [3, 7] | 36 % | 1 % |
+| 10 % | 61 % [0, 92] | 84 % | 79 % [74, 83] | 70 % | 18 % |
+| 15 % | 48 % [0, 85] | 82 % | 66 % [59, 72] | 65 % | 12 % |
+| 20 % | 26 % [0, 46] | 86 % | 54 % [46, 61] | 60 % | 8 % |
+| 30 % | 0 % [0, 0] | 100 % | 32 % [25, 39] | 51 % | 4 % |
+| 40 % | 0 % [0, 0] | 100 % | 16 % [11, 21] | 43 % | 2 % |
+| 50 % | 0 % [0, 0] | — | 5 % [3, 7] | 35 % | 1 % |
 
 | Zona | Ventana 1 | Ventana 2 | Ventana 3 | Ventana 4 |
 | --- | --- | --- | --- | --- |
@@ -104,8 +104,8 @@ La ventana de 3 a 6 horas de cada ruta, marcando desde 20 %:
 
 ### Cómo leerlo
 
-- **En todo el Perú**, marcando desde 20 %, las lluvias fuertes anunciadas con 3 horas o más fueron 58 % por bloques, 59 % hacia adelante y 53 % en el examen. De las marcas del examen, 61 % no vio lluvia fuerte en ese punto. Marcando desde 10 % se anuncian 78 %, con 70 % de marcas sin lluvia.
-- **En la costa no hay una cifra firme**: 72 % por bloques, 85 % hacia adelante y 0 % en el examen. El examen tuvo ahí 8 lluvias que empezaron, en 4 días: alcanza para desconfiar de la cifra alta y no para dar otra.
+- **En todo el Perú**, marcando desde 20 %, las lluvias fuertes anunciadas con 3 horas o más fueron 58 % por bloques, 59 % hacia adelante y 54 % en el examen. De las marcas del examen, 60 % no vio lluvia fuerte en ese punto. Marcando desde 10 % se anuncian 79 %, con 70 % de marcas sin lluvia.
+- **En la costa no hay una cifra firme**: 72 % por bloques, 85 % hacia adelante y 26 % en el examen. El examen tuvo ahí 23 lluvias que empezaron, en 4 días: alcanza para desconfiar de la cifra alta y no para dar otra.
 - **A 3 horas o más pesan sobre todo los modelos del tiempo.** Solos, hacia adelante, mejoran 11 % sobre lo habitual en todo el Perú y 32 % en la costa; con el satélite, 19 % y 40 %. En la primera hora manda el satélite.
 - **Lo que «ocurrió» también lo dijo el satélite.** Lo que miden los pluviómetros está en [Contra los rivales y contra pluviómetros](#contra-los-rivales-y-contra-pluviómetros-la-regla-antes-de-mirar).
 <!-- /aciertos -->
@@ -268,9 +268,20 @@ corchetes, el intervalo del 90 % de la diferencia con los árboles, en puntos:
 - **Con huecos en la imagen se porta igual que los árboles.** Se borró un pedazo sobre la mayor tormenta de cada uno de los 26 días del examen. De las celdas con
   20 % o más, quedaban en la mitad o menos sin decirlo: con un hueco de 330 km, 102 de 188 141 (los árboles, 134 de 191 151); con uno de 160 km, 255 (330); con una
   franja de 18 km, ninguna (18). Las que se callan son las mismas: 53, 37 y 30 %.
-- **Con el mismo porcentaje, la mezcla marca menos y anuncia algo menos.** Desde 20 %, en todo el Perú anuncia 58 % por bloques (los árboles, 59), 59 % hacia
-  adelante (66) y 53 % en el examen (54), y le sobran entre 3 y 5 puntos menos de marcas. En la costa, 72, 85 y 0 % (70, 86 y 38): ese examen son 8 lluvias en 4 días.
-  Si se marca el mismo tiempo que antes, anuncia lo mismo y sobran 2 a 3 puntos menos. Para marcar tanto como antes hay que bajar de 20 a 18 %.
+- **Con el mismo porcentaje, en todo el Perú la mezcla marca menos y anuncia algo menos.** Desde 20 % anuncia 58 % por bloques (los árboles, 59), 59 % hacia
+  adelante (66) y 54 % en el examen (56), y le sobran entre 3 y 5 puntos menos de marcas. Si se marca el mismo tiempo que antes, anuncia lo mismo y sobran 2 a 3
+  puntos menos. Para marcar tanto como antes hay que bajar de 20 a 18 %.
+- **En la costa no se nota diferencia.** Las mismas lluvias, marcando desde 20 %; entre corchetes, el intervalo del 90 % de la diferencia:
+
+| Prueba en la costa | Lluvias que empezaron | Anunciadas, árboles | Anunciadas, mezcla | Diferencia, en puntos | Marcas sin lluvia ahí, árboles y mezcla |
+|---|---|---|---|---|---|
+| Por bloques | 271 en 48 días | 70 % | 72 % | 1,8 [−3,5 a 7,1] | 62 y 61 % |
+| Hacia adelante | 200 en 34 días | 86 % | 85 % | −0,5 [−7,0 a 3,8] | 61 y 63 % |
+| Examen, todas las celdas | 23 en 4 días | 30 % (7) | 26 % (6) | — | 84 y 86 % |
+
+  El examen se había contado con 3 de cada 10 celdas, y ahí salía 3 de 8 con los árboles y ninguna con la mezcla. Las tres eran de una sola tormenta, la del 2 de
+  marzo en el norte: los árboles decían 20, 22 y 25 %, y la mezcla 19, 14 y 20 %, justo debajo de la marca. Contadas todas las celdas, las anunciadas de los dos son
+  de ese mismo día. De los otros tres días ninguno anunció nada: el examen dice que en la costa se escapan muchas, no cuál de los dos es mejor.
 - **Corregir los porcentajes con lo de antes de noviembre no ayudó:** desde noviembre la mezcla sola dijo 24 y ocurrió 25; corregida, dijo 24 y ocurrió 20.
 - **Está en uso desde la versión 2026-12-29** (D13).
 
@@ -741,8 +752,9 @@ Alternativas: los árboles solos; la red sola; una red más grande; una bibliote
 1. La ventaja podía ser suerte de una red. Fixed: se repitió con otra desde cero y con más datos para los árboles ([lo que salió](#lo-que-salió)).
 2. Las redes que se usan no son las que se probaron. Fixed: son tres, cada una ajustada sin un tercio de los días. Cada día de «Cuánto acierta» lo predijo la que no lo vio.
 3. La red no sabe qué hacer si falta un modelo del tiempo. Fixed: en ese caso quedan los árboles solos, `test_si_falta_un_modelo_del_tiempo_quedan_los_arboles_solos`.
-4. Una red puede decir absurdos. Trade-off T405: en las dos primeras horas, más lluvia encima no baja la probabilidad. Más allá a veces sí.
+4. Una red puede decir absurdos. Trade-off T442: en las dos primeras horas, más lluvia encima no baja la probabilidad. Más allá a veces sí.
 5. La cuenta de la máquina podía no ser la del ajuste. Fixed: se compara con torch, `test_da_lo_mismo_que_la_red_con_que_se_ajusta`.
-6. El examen ya se había mirado al comparar los rivales. Trade-off T404: no es una prueba virgen. Lo que decide de aquí en adelante es la comprobación de cada día.
-7. En la costa la ventaja puede ser cero. Trade-off T406: se adopta por lo que gana en todo el Perú; en la costa no se vio que empeore de forma clara.
-8. Con 20 %, que es como abre la página, anuncia menos lluvias que antes. Trade-off T407: quien quiera más avisos elige 15 %; la página dice lo que cuesta cada uno.
+6. El examen ya se había mirado al comparar los rivales. Trade-off T441: no es una prueba virgen. Lo que decide de aquí en adelante es la comprobación de cada día.
+7. En la costa la ventaja puede ser cero. Trade-off T443: se adopta por lo que gana en todo el Perú; en la costa anuncia lo mismo, dentro del azar.
+8. Con 20 %, que es como abre la página, anuncia menos lluvias que antes. Trade-off T444: quien quiera más avisos elige 15 %; la página dice lo que cuesta cada uno.
+9. El examen de la costa pasó de 3 de 8 a ninguna. Fixed: era una sola tormenta en 3 de cada 10 celdas; ahora se cuentan todas, `test_las_lluvias_del_examen_se_cuentan_en_todas_las_celdas`. Trade-off T440: se cambió la cuenta después de ver el resultado.

@@ -184,6 +184,25 @@ def test_que_redes_opinan_de_cada_dia(fuera):
     assert max(d for d in fuera if fuera[d]) < date(2026, 11, 1)
 
 
+def test_las_lluvias_del_examen_se_cuentan_en_todas_las_celdas(monkeypatch, tmp_path):
+    """Con 3 de cada 10 celdas, la costa daba 0 de 8. Aquí hay 10 lluvias y solo se anuncian las 7 que la parte deja fuera."""
+    pytest.importorskip("sklearn")
+    from types import SimpleNamespace
+
+    from tools import tormentas_ajuste as ajuste, tormentas_red as t
+
+    def casos(parte, *_carpetas):
+        n, anunciadas = round(10 * parte), max(round(10 * parte) - 3, 0)
+        return SimpleNamespace(y=np.ones(n), dice=np.r_[np.full(n - anunciadas, 0.01), np.full(anunciadas, 0.9)])
+    monkeypatch.setattr(ajuste, "Casos", casos)
+    monkeypatch.setattr(t, "en_los_casos", lambda c, *_: np.log(c.dice / (1 - c.dice)))
+    monkeypatch.setattr(ajuste, "predice_modelo", lambda c, _m, donde: np.where(donde, c.dice, np.nan))
+    monkeypatch.setattr(ajuste, "con_tiempo", lambda c, p, _regiones, umbral: [int((p >= umbral).sum()), c.y.size])
+    monkeypatch.setattr(ajuste, "examen", lambda c, *_: {"habilidad": c.y.size, "conTiempo": "la de la parte"})
+    sale = t._examen(tmp_path, None)
+    assert sale["habilidad"] == 3 and sale["conTiempo"]["costa"] == [[7, 10]] * len(ajuste.UMBRALES)
+
+
 def test_un_hueco_cuenta_lo_que_baja_sin_decirlo_y_aparte_lo_que_calla():
     pytest.importorskip("sklearn")
     from tools import tormentas_red as t
