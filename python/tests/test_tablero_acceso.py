@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -141,6 +142,35 @@ def test_al_quitarle_lo_interno_desaparece_en_la_consulta_siguiente(abre):  # no
     page.clock.run_for(61_000)
     page.locator("#t-adentro").wait_for(state="detached")
     assert pestanas(page) == ["Cómo amaneció"]
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("pantallas, interno, abierta", [(TODAS, False, False), (["viene"], True, False), (TODAS, True, True)])
+def test_la_ventana_abierta_con_datos_internos_se_cierra_si_se_le_quitan(abre, pantallas, interno, abierta):  # noqa: F811
+    page, api = abre(documentos(TODAS, True))
+    page.get_by_role("button", name=re.compile("Agencias que atienden")).first.click()
+    ventana = page.locator("#detalle[open]")
+    ventana.wait_for()
+    api.docs = documentos(pantallas, interno)
+    antes = len(api.pedidos)
+    page.clock.run_for(61_000)
+    page.wait_for_function("(n) => n === document.querySelectorAll('#detalle[open]').length", arg=int(abierta))
+    assert len(api.pedidos) > antes
+    assert ventana.count() == int(abierta)
+    assert abierta or page.locator("#detalle").inner_text() == ""
+
+
+@pytest.mark.browser
+def test_elegir_una_vista_lista_no_abre_lo_que_otra_cuenta_dejo_plegado(abre):  # noqa: F811
+    page, _ = abre(documentos(TODAS, False))
+    clave = "enso-tablero-preferencias-v1"
+    page.evaluate("([k, v]) => localStorage.setItem(k, v)", [clave, json.dumps({"v": 1, "orden": {}, "plegadas": ["adentro"], "ocultos": {}, "periodo": "hoy"})])
+    page.reload()
+    page.locator(".tb-hoja:not([hidden]) #t-afuera").wait_for()
+    page.get_by_role("button", name="Personalizar").click()
+    page.locator("[data-reparto=mapa]").check()
+    page.get_by_role("button", name="Listo").click()
+    assert sorted(json.loads(page.evaluate("(k) => localStorage.getItem(k)", clave))["plegadas"]) == ["adentro", "afuera"]
 
 
 @pytest.mark.browser

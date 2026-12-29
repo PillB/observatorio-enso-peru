@@ -1,7 +1,7 @@
 // El tablero: ingreso, consulta cada minuto, dos pantallas y el modo sala. Sin sesión no se dibuja ni un dato.
 import { $, html, raw } from '../lib/dom.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
-import { laQueToca, lasQueVe, PANTALLAS, porQueOtra, siguiente, sinEnlaces, susBloques } from './acceso.js';
+import { laQueToca, lasQueVe, PANTALLAS, porQueOtra, seQuita, siguiente, sinEnlaces, susBloques, TODO } from './acceso.js';
 import { avances } from './avances.js';
 import { avisos } from './avisos.js';
 import { internoQueCuenta } from './afuera.js';
@@ -224,13 +224,20 @@ function paraDibujar() {
   return modo.activo() ? paraSala(vista) : propia.vista(vista);
 }
 
+let conAcceso = TODO; // con el que se dibujó la última vez
+/** El detalle abierto es una copia de los datos: se cierra al vencer la sesión y al perder un permiso. */
+function cierraLoQuitado(e) {
+  if ((!e.sesion && vista?.hayInterno) || seQuita(conAcceso, e.acceso)) cierraDetalle($('#detalle'));
+  conAcceso = e.acceso;
+}
+
 function dibuja(e) {
   ayer.sigue(e.sesion && e.acceso.interno);
   propios.sigue(e.sesion);
   sitio.sigue(e.sesion);
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   reparte(nadie);
-  if (!e.sesion && vista?.hayInterno) cierraDetalle($('#detalle')); // el detalle también es interno
+  cierraLoQuitado(e);
   if (nadie) { dibujaIngreso(e); banda.pone(null); return; }
   vista = calcula(e);
   banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
