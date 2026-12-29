@@ -1,0 +1,29 @@
+fecha_corte,departamento,disa,total_ocupadas,hospitalizacion,uci,ucin,emergencia,uviclin,internamiento,suprimido
+2026-12-28,AMAZONAS,AMAZONAS,19,7,,0,,9,0,uci;emergencia
+2026-12-28,ANCASH,ANCASH,86,35,,0,8,37,,uci;internamiento
+2026-12-28,APURIMAC,APURIMAC,0,0,0,0,0,0,0,
+2026-12-28,AREQUIPA,AREQUIPA,,0,0,0,,0,0,total_ocupadas;emergencia
+2026-12-28,AYACUCHO,AYACUCHO,,,0,0,0,0,0,total_ocupadas;hospitalizacion
+2026-12-28,CAJAMARCA,CAJAMARCA,33,17,,,,0,0,uci;ucin;emergencia
+2026-12-28,CALLAO,CALLAO,19,13,,0,,0,0,uci;emergencia
+2026-12-28,CUSCO,CUSCO,,,,0,0,0,0,total_ocupadas;hospitalizacion;uci
+2026-12-28,HUANCAVELICA,HUANCAVELICA,0,0,0,0,0,0,0,
+2026-12-28,HUANUCO,HUANUCO,,0,0,0,0,31,,total_ocupadas;internamiento
+2026-12-28,ICA,ICA,35,22,0,,,0,0,ucin;emergencia
+2026-12-28,JUNIN,JUNIN,55,32,,0,,16,0,uci;emergencia
+2026-12-28,LA LIBERTAD,LA LIBERTAD,333,119,,,128,76,0,uci;ucin
+2026-12-28,LAMBAYEQUE,LAMBAYEQUE,184,52,,0,29,92,,uci;internamiento
+2026-12-28,LIMA,LIMA,67,42,,0,,16,0,uci;emergencia
+2026-12-28,LIMA,LIMA CENTRO,256,117,,,90,31,0,uci;ucin
+2026-12-28,LIMA,LIMA ESTE,25,12,,0,,0,0,uci;emergencia
+2026-12-28,LIMA,LIMA NORTE,146,69,,,,27,0,uci;ucin;emergencia
+2026-12-28,LIMA,LIMA SUR,207,41,,,42,99,14,uci;ucin
+2026-12-28,LORETO,LORETO,28,24,,,,0,0,uci;ucin;emergencia
+2026-12-28,MOQUEGUA,MOQUEGUA,0,0,0,0,0,0,0,
+2026-12-28,PASCO,PASCO,20,,0,0,0,10,,hospitalizacion;internamiento
+2026-12-28,PIURA,PIURA,268,44,,,36,116,56,uci;ucin
+2026-12-28,PUNO,PUNO,,,0,0,0,0,0,total_ocupadas;hospitalizacion
+2026-12-28,SAN MARTIN,SAN MARTIN,39,11,,0,,14,8,uci;emergencia
+2026-12-28,TACNA,TACNA,0,0,0,0,0,0,0,
+2026-12-28,TUMBES,TUMBES,,0,0,0,0,35,,total_ocupadas;internamiento
+2026-12-28,UCAYALI,UCAYALI,20,,,0,,13,0,hospitalizacion;uci;emergencia
