@@ -11,6 +11,7 @@ import pytest
 from test_expert_review import _contrast, _rgb
 from test_tablero_pantallas import abre, sitio  # noqa: F401
 from test_tablero_personal import dia_real  # noqa: F401
+from tools import build_rios_tablero as brt
 from tools.build_rios_tablero import Cerca, por_departamento, sin_relleno
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -75,7 +76,67 @@ def test_un_rio_que_cruza_dos_departamentos_se_corta_sin_dejar_hueco():
             return "010101" if x < -780000 else "020101"
 
     linea = [(-78.2, -5.0), (-78.1, -5.0), (-77.9, -5.0), (-77.8, -5.0)]
-    assert por_departamento(linea, Grid()) == [("01", linea[:2]), ("02", linea[1:])]
+    assert por_departamento(linea, Grid()) == [("01", linea[:3]), ("02", linea[1:])]  # el tramo que cruza va en los dos
+
+
+def test_un_rio_que_es_el_limite_va_en_los_dos_departamentos():
+    class Grid:
+        def district(self, _x, y):
+            return "010101" if y >= -50000 else "020101"
+
+    cerca, lejos = [(-78.2, -5.002), (-78.1, -5.002)], [(-78.2, -5.004), (-78.1, -5.004)]  # a 221 y 442 m del límite
+    assert por_departamento(cerca, Grid()) == [("01", cerca), ("02", cerca)]
+    assert por_departamento(lejos, Grid()) == [("02", lejos)]
+
+
+def test_en_el_callao_el_rimac_y_el_chillon_llegan_al_mar():
+    from tools.build_peru_map import BOX, COS, K
+
+    rios = {n: t for g in ("rios", "chicos") for n, t in _doc("07")[g]}
+    for rio, boca in (("Río Rímac", -77.14), ("Río Chillón", -77.12)):
+        xs = []
+        for x, _y, resto in re.findall(r"M(-?[\d.]+) (-?[\d.]+)l([^M]*)", rios[rio]):
+            pasos = [float(v) for v in resto.split()][::2]
+            xs += [float(x) + sum(pasos[:k]) for k in range(len(pasos) + 1)]
+        lon = [x / COS / K + BOX[0] for x in xs]
+        assert min(lon) < boca + 0.02 and (max(lon) - min(lon)) * 108.9 > 4, (rio, min(lon), max(lon))  # km de este a oeste
+
+
+class _Ign:
+    """Un servicio que dice tener ``total`` y da páginas más cortas que las pedidas."""
+
+    def __init__(self, total: int, paginas: list[int]):
+        self.total, self.paginas = total, paginas
+
+    def __call__(self, pedido):
+        import httpx
+
+        if "robots" in pedido.url.path:
+            return httpx.Response(404)
+        if "returnCountOnly" in pedido.url.params:
+            return httpx.Response(200, json={"count": self.total})
+        return httpx.Response(200, json={"features": [{}] * (self.paginas.pop(0) if self.paginas else 0)})
+
+
+def _baja(monkeypatch, carpeta, ign):
+    import httpx
+
+    monkeypatch.setattr(brt, "CAPAS", {"rios": brt.CAPAS["rios"]})
+    monkeypatch.setattr(brt, "PAUSA_S", 0)
+    monkeypatch.setattr(brt.Robots, "pace", lambda *_: None)
+    with httpx.Client(transport=httpx.MockTransport(ign)) as client:
+        brt.descarga(client, carpeta)
+
+
+def test_una_pagina_corta_no_es_el_final_y_las_viejas_se_borran(monkeypatch, tmp_path):
+    (tmp_path / "rios-009000.json").write_text("{}", encoding="utf-8")
+    _baja(monkeypatch, tmp_path, _Ign(5, [2, 2, 1]))
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["rios-000000.json", "rios-000002.json", "rios-000004.json"]
+
+
+def test_si_el_ign_corta_la_descarga_la_herramienta_falla(monkeypatch, tmp_path):
+    with pytest.raises(SystemExit, match="2 de 5"):
+        _baja(monkeypatch, tmp_path, _Ign(5, [2]))
 
 
 BOTON = "[data-cauces]"
@@ -121,6 +182,30 @@ def test_cada_cauce_lleva_debajo_un_borde_que_lo_separa_de_cualquier_color(abre,
         assert _contrast(*colores) >= 3, (linea, v[linea], v[orilla])
         assert v[linea]["opaco"] == "1" and v[orilla]["orden"] < v[linea]["orden"]
         assert v[orilla]["ancho"] >= v[linea]["ancho"] + 1.5, linea
+
+
+@pytest.mark.browser
+def test_el_puntero_llega_al_nombre_de_una_quebrada(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    page.locator(BOTON).click()
+    page.locator("[data-aparte='mapa'] path[data-depto='20']").click()
+    page.wait_for_selector(".tb-cauces .tb-qda", state="attached")
+    nombres = page.evaluate("""() => [...document.querySelectorAll('.tb-cauces .tb-toca')].map((e) => {
+      const p = e.getPointAtLength(e.getTotalLength() / 2).matrixTransform(e.getScreenCTM());
+      return document.elementFromPoint(p.x, p.y)?.closest('.tb-toca')?.querySelector('title')?.textContent;
+    }).filter(Boolean)""")
+    quebradas = {n for n, _ in _doc("20")["quebradas"]}
+    assert len(quebradas & set(nombres)) > len(quebradas) / 2
+
+
+@pytest.mark.browser
+def test_en_el_callao_el_nombre_no_tapa_los_rios(abre, dia_real):  # noqa: F811
+    # El borde del nombre medía 3 unidades de un dibujo que tiene 12 de alto: tapaba la mitad del Callao y el Chillón.
+    page, _ = abre(dia_real)
+    page.locator("[data-aparte='mapa'] path[data-depto='07']").dispatch_event("click")
+    page.wait_for_selector("[data-aparte='mapa'] svg[aria-label^='Mapa de Callao']", state="attached")
+    borde, alto = page.locator("[data-aparte='mapa'] svg.tb-mapa-svg text").first.evaluate("e => [parseFloat(getComputedStyle(e).strokeWidth), e.ownerSVGElement.viewBox.baseVal.height]")
+    assert borde < alto * 0.04
 
 
 @pytest.mark.browser

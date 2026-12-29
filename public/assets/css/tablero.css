@@ -302,9 +302,9 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-mapa-svg .tb-cauces path { fill: none; stroke: var(--tb-agua); stroke-width: 1.4px; }
 .tb-mapa-svg .tb-cauces .tb-rio-a { fill: var(--tb-agua); fill-rule: evenodd; stroke-width: 1px; }
 .tb-mapa-svg .tb-cauces .tb-orilla { stroke: var(--bg-elev); stroke-linejoin: round; } .tb-mapa-svg .tb-cauces .tb-orilla-f { stroke-width: 2.4px; } .tb-mapa-svg .tb-cauces .tb-orilla-g { stroke-width: 4.4px; }
-.tb-mapa-svg .tb-cauces .tb-qda { stroke-width: 0.8px; } .tb-mapa-svg .tb-cauces .tb-qda-p { stroke-width: 2.4px; }
+.tb-mapa-svg .tb-cauces .tb-qda { stroke-width: 0.8px; } .tb-mapa-svg .tb-cauces .tb-toca { stroke: transparent; stroke-width: 6px; } /* una línea tan delgada no se alcanza con el puntero */ .tb-mapa-svg .tb-cauces .tb-qda-p { stroke-width: 2.4px; }
 .tb-cauces circle { stroke: var(--fg); stroke-width: 1.5px; vector-effect: non-scaling-stroke; fill: var(--bg-elev); } .tb-cauces .tb-pc-3 { fill: var(--fg); stroke: var(--bg-elev); }
-.tb-cauces :is(circle, .tb-qda-p, .tb-rio, .tb-rio-a) { pointer-events: auto; } .tb-mapa-svg:has([data-depto]) .tb-cauces * { pointer-events: none; }
+.tb-cauces :is(circle, .tb-toca, .tb-qda-p, .tb-rio, .tb-rio-a) { pointer-events: auto; } .tb-mapa-svg:has([data-depto]) .tb-cauces * { pointer-events: none; }
 .tb-pie-cauces { margin: 0; font-size: 0.78rem; line-height: 1.25; } .tb-pie-cauces i { display: inline-block; vertical-align: middle; margin: 0 0.25em 0 0.4em; width: 1.2em; border-top: 2px solid var(--tb-agua); } .tb-pie-cauces i:first-child { margin-left: 0; }
 .tb-pie-cauces .tb-m-qda { border-top-width: 1px; } .tb-pie-cauces .tb-m-qda-p { border-top-width: 3px; } .tb-pie-cauces :is(.tb-m-pc2, .tb-m-pc3) { width: 0.7em; height: 0.7em; border: 2px solid var(--fg); border-radius: 50%; } .tb-pie-cauces .tb-m-pc3 { background: var(--fg); }
 .tb-m-pin { background: var(--pin); color: var(--pin-ink); } .tb-leyenda-m i.tb-m-pin { border-radius: 50%; width: 0.9em; }
@@ -415,7 +415,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-mapa-svg path.tb-borde { fill: transparent; stroke: var(--fg); stroke-width: 1px; }
 .tb-mapa-svg path[data-depto] { cursor: zoom-in; }
 .tb-mapa-svg path[data-depto]:hover { stroke: var(--focus); stroke-width: 3px; }
-.tb-mapa-svg text { fill: var(--fg); stroke: var(--bg-elev); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; font-weight: 700; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.tb-mapa-svg text { fill: var(--fg); stroke: var(--bg-elev); stroke-width: min(3px, 0.7em); paint-order: stroke; stroke-linejoin: round; font-weight: 700; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
 /* La marca de un departamento va en la tinta de su tono, con el borde de ese mismo tono: se lee también donde sale del dibujo. */
 .tb-mapa-svg .tb-marca { stroke-width: 5px; fill: var(--tb-b3-tinta); } .tb-mapa-svg :is(.tb-en-t0, .tb-en-t1, .tb-en-t2) { fill: var(--tb-b2-tinta); }
 .tb-mapa-svg .tb-en-t0 { stroke: var(--tb-b0); } .tb-mapa-svg .tb-en-t1 { stroke: var(--tb-b1); } .tb-mapa-svg .tb-en-t2 { stroke: var(--tb-b2); } .tb-mapa-svg .tb-en-t3 { stroke: var(--tb-b3); } .tb-mapa-svg .tb-en-t4 { stroke: var(--tb-b4); } .tb-mapa-svg .tb-en-t5 { stroke: var(--tb-b5); }

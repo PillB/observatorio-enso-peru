@@ -48,11 +48,17 @@ CAPAS = {
                     "OBJECTID", 0.005),
 }
 PAGINA = 1000
+PAUSA_S = 0.5
 QUEBRADA_KM = 5.0
 #: Con menos que esto dentro del departamento, un río va en línea delgada.
 RIO_KM = 30.0
 CERCA_KM = 0.25
 ANCHO_KM2 = 50.0
+#: El trazo y el límite departamental están simplificados, hasta 110 y 150 m: más cerca que esto, un río es el límite.
+BORDE_KM = 0.3
+#: {departamento: ríos}. La Carta 1:100 000 corta el Rímac 6 km antes del mar y trae el Chillón a pedazos: en el Callao los
+#: dos salen de la cartografía 1:500 000.
+DEL_500K = {"07": ("Río Rímac", "Río Chillón")}
 #: Tolerancia del trazo en px del mapa (40 por grado): un departamento se ve unas cinco veces más grande que el país.
 TOL_DEPTO, TOL_PAIS = 0.08, 0.3
 NIVELES = {"Alto": 2, "Muy Alto": 3}
@@ -70,32 +76,49 @@ def km(a, b) -> float:
     return math.hypot((a[0] - b[0]) * 111.32 * math.cos(math.radians(a[1])), (a[1] - b[1]) * 110.57)
 
 
+def _pide(client: httpx.Client, robots: Robots, url: str, params: dict) -> httpx.Response:
+    robots.pace(url)
+    r = client.get(url + "/query", params=params, timeout=300).raise_for_status()
+    if "error" in r.json():
+        raise SystemExit(f"{url}: {r.json()['error']}")
+    return r
+
+
+def _baja_capa(client: httpx.Client, robots: Robots, carpeta: Path, capa: str) -> int:
+    """Todas las páginas de una capa, hasta la cuenta que da el servidor: una página corta no es el final."""
+    url, filtro, campos, orden, simple = CAPAS[capa]
+    total = _pide(client, robots, url, {"where": filtro, "returnCountOnly": "true", "f": "json"}).json()["count"]
+    for vieja in carpeta.glob(f"{capa}-*.json"):
+        vieja.unlink()
+    inicio = 0
+    while inicio < total:
+        r = _pide(client, robots, url, _query(filtro, campos, orden, inicio, PAGINA, simple))
+        hay = r.json().get("features")
+        if not hay:
+            raise SystemExit(f"{capa}: página vacía en {inicio} de {total}")
+        (carpeta / f"{capa}-{inicio:06d}.json").write_bytes(r.content)
+        inicio += len(hay)
+        time.sleep(PAUSA_S)
+    return total
+
+
 def descarga(client: httpx.Client, carpeta: Path) -> None:
     robots = Robots(client)
     carpeta.mkdir(parents=True, exist_ok=True)
-    for capa, (url, filtro, campos, orden, simple) in CAPAS.items():
+    for capa, (url, *_) in CAPAS.items():
         if robots.allowed(url + "/query") is not True:
             raise SystemExit(f"{url}: el sitio no deja pedirlo")
-        inicio = 0
-        while True:
-            robots.pace(url)
-            r = client.get(url + "/query", params=_query(filtro, campos, orden, inicio, PAGINA, simple), timeout=300)
-            hay = r.raise_for_status().json().get("features")
-            if hay is None:
-                raise SystemExit(f"{url}: respondió sin «features»: {r.text[:200]}")
-            if not hay:
-                break
-            (carpeta / f"{capa}-{inicio:06d}.json").write_bytes(r.content)
-            inicio += len(hay)
-            if len(hay) < PAGINA:
-                break
-            time.sleep(0.5)
-        print(f"{capa}: {inicio}")
+        print(f"{capa}: {_baja_capa(client, robots, carpeta, capa)}")
 
 
 def sin_relleno(nombre: str) -> str:
     """La Carta escribe «UNK», «N/P» o la clase sola («Qda.») donde no tiene el nombre: eso no es un nombre."""
     return "" if re.fullmatch(r"(?i)(unk|n/?p|s/?n|n|(quebrada|qda\.?|r[ií]o)( s/?n)?)", nombre.strip()) else nombre
+
+
+def _minusculas(nombre: str) -> str:
+    """«Río RÍmac» es «Río Rímac»: la Carta deja en mayúscula algunas tildes."""
+    return re.sub(r"(?<=\w)[ÁÉÍÓÚÑ]", lambda m: m[0].lower(), nombre)
 
 
 def tramos(carpeta: Path, capa: str) -> list[tuple[str, str, list]]:
@@ -104,7 +127,7 @@ def tramos(carpeta: Path, capa: str) -> list[tuple[str, str, list]]:
     for p in sorted(carpeta.glob(f"{capa}-*.json")):
         for f in json.loads(p.read_text(encoding="utf-8"))["features"]:
             a = {k.lower(): v for k, v in f["attributes"].items()}
-            nombre = sin_relleno(names(a["nombre"])[0])
+            nombre = _minusculas(sin_relleno(names(a["nombre"])[0]))
             g = f.get("geometry") or {}
             out += [(nombre, a["rasgo_prin"] or "", linea) for linea in g.get("paths") or g.get("rings") or []]
     if not out:
@@ -159,16 +182,30 @@ class Cerca:
         return any(_al_segmento(p, a, b) <= CERCA_KM for a, b in zip(linea, linea[1:]) for p in self._candidatos(a, b))
 
 
+def _deptos(p, grid) -> set[str]:
+    """Los departamentos a ``BORDE_KM`` o menos de ``p``: un río que es el límite va en los dos."""
+    dy = BORDE_KM / 110.57
+    dx = dy / math.cos(math.radians(p[1]))
+    alrededor = ((0, 0), (dx, 0), (-dx, 0), (0, dy), (0, -dy))
+    return {grid.district(round((p[0] + i) * SCALE), round((p[1] + j) * SCALE))[:2] for i, j in alrededor} - {""}
+
+
+def _corridas(linea, dentro: list[bool]) -> list[list]:
+    """Los pedazos de ``linea`` que están dentro, con un punto más a cada lado: así llegan al límite sin dejar un hueco."""
+    out, abierto = [], False
+    for k, (p, si) in enumerate(zip(linea, dentro)):
+        if si and not abierto:
+            out.append(linea[max(k - 1, 0):k])
+        if si or abierto:
+            out[-1].append(p)
+        abierto = si
+    return [tramo for tramo in out if len(tramo) > 1]
+
+
 def por_departamento(linea, grid) -> list[tuple[str, list]]:
-    """Corta la línea donde cambia de departamento. El punto del cruce va en los dos lados, para que no quede un hueco."""
-    out: list[tuple[str, list]] = []
-    for p in linea:
-        d = grid.district(round(p[0] * SCALE), round(p[1] * SCALE))[:2]
-        if out and out[-1][0] == d:
-            out[-1][1].append(p)
-        else:
-            out.append((d, [out[-1][1][-1], p] if out else [p]))
-    return [(d, l) for d, l in out if d and len(l) > 1]
+    """[(departamento, pedazo de la línea)]."""
+    de = [_deptos(p, grid) for p in linea]
+    return [(d, tramo) for d in sorted(set().union(*de)) for tramo in _corridas(linea, [d in x for x in de])]
 
 
 def largo(lineas) -> float:
@@ -226,6 +263,13 @@ def reparte(lineas, cerca: Cerca, grid) -> dict[str, dict[str, dict[str, list]]]
     return out
 
 
+def completa(suyas: dict, principales, grid) -> None:
+    """Cambia en ``suyas`` los ríos de ``DEL_500K`` por su trazo 1:500 000."""
+    for d, nombres in DEL_500K.items():
+        for n in nombres:
+            suyas[d]["rios"][n] = [t for m, _, l in principales if m == n for x, t in por_departamento(l, grid) if x == d]
+
+
 def _del_punto(p: dict) -> list:
     x, y = project(*p["xy"])
     return [round(x, 2), round(y, 2), NIVELES[p["nivel"]], p["tipo"], p["cauce"], p["distrito"], p["peligros"]]
@@ -240,8 +284,9 @@ def departamento(suyo: dict, anchos: dict) -> dict:
             "quebradas": _junta(quebradas, TOL_DEPTO), "conPunto": _junta(marcadas, TOL_DEPTO)}
 
 
-def departamentos(lineas, anillos, puntos, grid) -> dict[str, dict]:
+def departamentos(lineas, principales, anillos, puntos, grid) -> dict[str, dict]:
     suyas = reparte(lineas, Cerca([p["xy"] for p in puntos or [] if p["tipo"] == "Quebrada"]), grid)
+    completa(suyas, principales, grid)
     anchos = anchos_por_departamento(anillos, grid)
     docs = {d: departamento(suyas[d], anchos[d]) for d in (f"{k:02d}" for k in range(1, 26))}
     if puntos is not None:
@@ -273,8 +318,9 @@ def main(argv=None) -> int:
         with httpx.Client(headers={"User-Agent": UA}) as client:
             descarga(client, a.paginas)
     anillos = tramos(a.paginas, "anchos")
-    docs = {"pais": pais(tramos(a.paginas, "principales"), anillos),
-            **departamentos(tramos(a.paginas, "rios"), anillos, lee_puntos(), _Grid(limits()))}
+    principales = tramos(a.paginas, "principales")
+    docs = {"pais": pais(principales, anillos),
+            **departamentos(tramos(a.paginas, "rios"), principales, anillos, lee_puntos(), _Grid(limits()))}
     a.out.mkdir(parents=True, exist_ok=True)
     for nombre, doc in docs.items():
         ruta = a.out / f"{nombre}.json"

@@ -25,8 +25,8 @@ export function cauces({ avisa, pide = pideJson }) {
 }
 
 const linea = (clase, nombre) => ([n, d]) => html`<path class="${clase}" d="${d}"><title>${n || nombre}</title></path>`;
-/** El borde claro que va debajo de los trazos: sin él, el azul se pierde sobre los tonos oscuros y sobre el rojo de un aviso. */
-const borde = (clase, ...listas) => html`<path class="tb-orilla ${clase}" d="${listas.flat().map(([, d]) => d).join('')}"></path>`;
+/** Muchos trazos en uno. Las orillas son el borde claro que va debajo: sin él, el azul se pierde sobre los tonos oscuros y sobre el rojo de un aviso. */
+const juntos = (clase, ...listas) => html`<path class="${clase}" d="${listas.flat().map(([, d]) => d).join('')}"></path>`;
 const queEs = ([, , nivel, tipo, cauce, distrito, peligros]) => `${tipo} ${cauce}, ${distrito}: punto crítico, peligro ${PUNTO[nivel]}${peligros ? `. ${peligros}` : ''}`;
 /** Los de peligro muy alto van al final: si dos se tapan, se ve el peor. */
 const porNivel = (puntos) => [...puntos].sort((a, b) => a[2] - b[2]);
@@ -35,7 +35,7 @@ const porNivel = (puntos) => [...puntos].sort((a, b) => a[2] - b[2]);
 export function dibujaCauces(doc, ancho) {
   if (!doc) return '';
   const { rios, anchos = [], chicos = [], quebradas = [], conPunto = [], puntos = [] } = doc, r = ancho * 0.009;
-  return html`<g class="tb-cauces">${borde('tb-orilla-f', quebradas, chicos)}${borde('tb-orilla-g', anchos, rios, conPunto)}${quebradas.map(linea('tb-qda', 'Quebrada sin nombre en la Carta'))}${chicos.map(linea('tb-qda', 'Río'))}${anchos.map(linea('tb-rio-a', 'Río'))}${rios.map(linea('tb-rio', 'Río'))}${conPunto.map(linea('tb-qda-p', 'Quebrada sin nombre en la Carta'))}${porNivel(puntos).map((p) => html`<circle class="tb-pc-${p[2]}" cx="${p[0]}" cy="${p[1]}" r="${r}"><title>${queEs(p)}</title></circle>`)}</g>`;
+  return html`<g class="tb-cauces">${juntos('tb-orilla tb-orilla-f', quebradas, chicos)}${juntos('tb-orilla tb-orilla-g', anchos, rios, conPunto)}${juntos('tb-qda', quebradas, chicos)}${[...quebradas, ...chicos].map(linea('tb-toca', 'Cauce sin nombre en la Carta'))}${anchos.map(linea('tb-rio-a', 'Río'))}${rios.map(linea('tb-rio', 'Río'))}${conPunto.map(linea('tb-qda-p', 'Quebrada sin nombre en la Carta'))}${porNivel(puntos).map((p) => html`<circle class="tb-pc-${p[2]}" cx="${p[0]}" cy="${p[1]}" r="${r}"><title>${queEs(p)}</title></circle>`)}</g>`;
 }
 
 const cuantos = (puntos, nivel) => fmtNumber(puntos.filter((p) => p[2] === nivel).length);

@@ -30,6 +30,8 @@ Pedido de Marc: buscar ríos y quebradas en fuentes oficiales, comprobar que est
 5. La Carta puede ser vieja. Trade-off T540.
 6. El azul se pierde sobre los tonos oscuros y sobre el rojo. Fixed: cada trazo lleva un borde del color del fondo (`test_cada_cauce_lleva_debajo…`).
 7. Un punto del límite sale en el departamento vecino. Fixed: 13 filas revisadas con sus coordenadas (`test_un_punto_del_limite…`, `test_un_punto_nuevo_que_se_contradice…`).
+8. El Callao queda sin ríos visibles. Fixed: el río del límite va en los dos lados, y el Rímac y el Chillón salen de la cartografía 1:500 000 (`test_en_el_callao…`).
+9. El borde del nombre tapaba medio Callao, también sin los ríos. Fixed: se limita al tamaño de la letra (`test_en_el_callao_el_nombre…`).
 
 ## Compensaciones
 

@@ -21,6 +21,9 @@ Un cauce cambia poco de un año a otro y sirve aunque la Carta sea antigua, pero
 - Quebradas con nombre de 5 km o más, y toda quebrada, con nombre o sin él, a 250 m o menos de un punto crítico de la ANA que sea de quebrada.
 - «UNK», «N/P» y «Qda.» son relleno de la Carta y no cuentan como nombre.
 
+- Un río a 300 m o menos de un límite departamental sale en los dos departamentos.
+- En el Callao, el Rímac y el Chillón salen de la cartografía 1:500 000, menos detallada: la Carta 1:100 000 corta el Rímac 6 km antes del mar y trae el Chillón a pedazos.
+
 ## Qué se comprobó
 
 - De los 1 771 puntos, 1 684 caen dentro de su distrito y 87 a 2 km o menos de él. Ninguno más lejos.
