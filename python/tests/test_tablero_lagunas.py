@@ -133,6 +133,15 @@ def test_la_que_estaba_en_rojo_se_olvida_a_los_tres_dias_o_con_un_verde_comproba
         lee("2026-12-29T06:30:00Z", estado, lagunas_estaciones=FuenteCaida("no respondió"))
 
 
+def test_un_rojo_cuyo_nivel_no_se_pudo_leer_tampoco_se_borra_con_un_verde_sin_nivel():
+    """No haberlo podido leer no es lo mismo que no publicarlo."""
+    estado: dict = {}
+    lee(AHORA, estado, **ROJA, laguna_lazohuntay=FuenteCaida("no respondió"))
+    verdes = estaciones(lambda l: [{**e, "semaforo": "verde"} for e in l])
+    fila = filas(lee("2026-12-29T05:30:00Z", estado, **verdes, laguna_lazohuntay=lambda d: {**d, "value": None}))["Lazohuntay (Junín)"]
+    assert (fila["estado"], fila["valor"]) == ("atrasado", 3)
+
+
 def test_la_que_nunca_publico_su_nivel_si_baja_con_un_verde_sin_nivel():
     """Palcacocha no lo publica ni en verde: si no, un amarillo suyo duraría 72 horas."""
     estado: dict = {}

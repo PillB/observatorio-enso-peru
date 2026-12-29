@@ -164,7 +164,7 @@ def _estaba(ctx: Contexto, fila: dict) -> dict:
     if _sabida(fila, antes):
         memoria.pop(codigo, None)
         if fila["valor"]:
-            medida = "m s. n. m." in fila["nivel"]["texto"] or antes.get("medida", False)
+            medida = not fila["nivel"]["texto"].endswith(SIN_NIVEL) or antes.get("medida", False)
             memoria[codigo] = {"nivel": fila["nivel"], "hora": fila["datosHasta"], "medida": medida}
         return fila
     if not antes or horas(ctx.ahora, desde_iso(antes["hora"])) > HORAS_ALTA:
