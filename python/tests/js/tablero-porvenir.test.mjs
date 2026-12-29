@@ -6,6 +6,7 @@ import test from 'node:test';
 import { deLoQueViene } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
+const { DEP_NAMES } = await import(new URL('../lib/departamentos.js', JS));
 const { capaPrevista, delDepartamento, enOrdenDe, JUNTOS, leeLoQueViene, PREVISTAS, temasPrevistos } = await import(new URL('porvenir.js', JS));
 const { detalleDepto, detallePrevisto, tiraPrevista } = await import(new URL('porvenir-vista.js', JS));
 const { pantalla2 } = await import(new URL('pantalla2.js', JS));
@@ -80,7 +81,7 @@ test('el dengue: una lista vencida no se muestra, y el departamento sin distrito
 test('camas casi llenas: solo donde además viene más dengue, y sin la lista de camas no se dice cero', () => {
   const l = lee(doc([]), DENGUE), camas = { falta: false, deptos: new Map([['20', { valor: 85, deHoy: true }], ['24', { valor: 84, deHoy: true }], ['15', { valor: 10, deHoy: true }], ['08', { valor: 100, deHoy: true }]]) };
   const x = numero(l, 'sin-holgura', { camas });
-  assert.deepEqual([x.grande, x.extra], ['1', 'Piura'], 'Tumbes no llega a 85 y en Cusco no se espera dengue');
+  assert.deepEqual([x.grande, x.extra], ['1', 'Piura · del 3 ene al 30 ene'], 'Tumbes no llega a 85 y en Cusco no se espera dengue');
   assert.equal(numero(l, 'sin-holgura').grande, 's/d');
 });
 
@@ -88,8 +89,8 @@ test('camas y dengue: solo cuentan las de hoy y donde se espera dengue; lo que f
   const l = lee(doc([]), DENGUE), con = (...d) => { const x = numero(l, 'sin-holgura', { camas: { falta: false, deptos: new Map(d) } }); return [x.grande, x.extra]; };
   const cama = (valor, deHoy = true) => ({ valor, deHoy });
   assert.deepEqual(con(['20', cama(90, false)], ['08', cama(100)]), ['s/d', 'falta la ocupación de Piura, Lima y Tumbes'], 'ni la vencida de Piura ni la de Cusco sirven');
-  assert.deepEqual(con(['20', cama(90)], ['24', cama(10)]), ['1', 'al menos: Piura · falta la ocupación de Lima']);
-  assert.deepEqual(con(['24', cama(10)]), ['0', 'de 1 con dato · falta la ocupación de Piura y Lima']);
+  assert.deepEqual(con(['20', cama(90)], ['24', cama(10)]), ['1', 'al menos: Piura · falta la ocupación de Lima · del 3 ene al 30 ene']);
+  assert.deepEqual(con(['24', cama(10)]), ['0', 'de 1 con dato · falta la ocupación de Piura y Lima · del 3 ene al 30 ene']);
 });
 
 test('una cama de hace un mes no llega al cruce como si fuera de hoy', async () => {
@@ -101,7 +102,7 @@ test('una cama de hace un mes no llega al cruce como si fuera de hoy', async () 
 });
 
 test('los números cercanos no toman el quinto día, y dicen qué días llegaron de verdad', () => {
-  const km = (k, cantidad) => ({ que: 'km_vias', dia: dia(k), nivelMinimo: 3, cantidad });
+  const km = (k, cantidad) => ({ que: 'km_vias', dia: dia(k), ambito: { nivel: 'departamento', codigo: '20', nombre: 'Piura' }, nivelMinimo: 3, cantidad });
   const l = lee(doc([rio('20', 0, 0), rio('20', 1, 0), rio('20', 2, 0), rio('20', 3, 0), rio('20', 4, 3)], { expuestos: [km(4, 25)] }));
   assert.deepEqual([numero(l, 'rios-rojo').grande, numero(l, 'km-vias').grande, numero(l, 'km-vias').extra], ['0', '0', 'hasta el jue 7'], 'los 25 km son del viernes');
   const solo = lee(doc([rio('20', 2, 3)], { expuestos: [km(2, 25)] }));
@@ -116,8 +117,40 @@ test('con ríos en rojo y sin la lista de lo expuesto no se dice cero; sin ríos
   assert.deepEqual([x(3).grande, x(3).extra, x(1).grande], ['s/d', 'No llegó la lista de lo expuesto', '0']);
 });
 
+/** El mismo nivel en los 25 departamentos: es lo que publica el modelo cuando llega entero. */
+const enTodos = (x) => Object.keys(DEP_NAMES).map((codigo) => ({ ...x, ambito: { nivel: 'departamento', codigo, nombre: codigo } }));
+
+test('un pronóstico a medias no da verde: ni si faltan días, ni si faltan departamentos, ni si es viejo; lo que sí trae se queda', () => {
+  const ve = (p, corridas = []) => { const l = lee(doc(p, { corridas })); return [temasPrevistos(l).find((t) => t.id === 'inundacion').rango, numero(l, 'rios-rojo').extra, capaPrevista('rios-viene', JUNTOS, l).deptos.get('20').dice]; };
+  const con = (estado, cuando = '2027-01-04T05:00:00Z') => [corrida('senamhi-sonics', cuando, estado)], cero = enTodos(rio('20', 0, 0));
+  const [luz, extra, mapa] = ve(cero, con('error'));
+  assert.deepEqual([luz, mapa], [null, 'sin peligro en los días leídos']);
+  assert.match(extra, /^de 25, solo hoy; solo en los días leídos/);
+  assert.equal(ve(cero, con('atrasado', '2027-01-01T05:00:00Z'))[0], null);
+  assert.equal(ve(cero.filter((x) => x.ambito.codigo !== '15'))[0], null, 'falta Lima');
+  assert.equal(ve([rio('20', 0, 0)])[0], null, 'uno de 25 en verde no es el país en verde');
+  assert.equal(ve([...cero, ...enTodos(rio('20', 2, 0))])[0], null, 'falta el día de en medio');
+  assert.deepEqual([ve(cero, con('ok'))[0], ve(cero, con('ok'))[2]], [0, 'sin peligro previsto']);
+  assert.equal(ve([rio('20', 0, 3)], con('error'))[0], 3, 'un rojo no necesita que llegue lo demás');
+});
+
+test('una probabilidad imposible no se muestra ni se cuenta: s/d con su motivo, y la ciudad que sí llegó bien se queda', () => {
+  for (const p of [1.2, 6, -1, 'abc', NaN, null]) {
+    const x = numero(lee(doc([lluvia('200101', 'Piura', 0, p, p)])), 'ciudades-lluvia');
+    assert.deepEqual([x.grande, x.extra], ['s/d', 'Su pronóstico llegó con cifras imposibles'], String(p));
+    assert.match(numero(lee(doc([lluvia('200101', 'Piura', 0, p, p), lluvia('140101', 'Chiclayo', 0, 0.7)])), 'ciudades-lluvia').extra, /^de 1, solo hoy; la más alta, Chiclayo: 70 % hoy$/);
+  }
+  assert.equal(numero(lee(doc([])), 'ciudades-lluvia').extra, 'No llegó su pronóstico');
+});
+
+test('un código que no es de ningún departamento no entra al mapa, ni a la lista, ni a la cuenta', () => {
+  const l = lee(doc([rio('99', 0, 3), rio('20', 0, 1), lluvia('990101', 'Fantasma', 0, 0.99), lluvia('200101', 'Piura', 0, 0.3)]));
+  assert.deepEqual(['rios-viene', 'lluvia-viene'].map((id) => enOrdenDe(capaPrevista(id, JUNTOS, l)).map((x) => x.nombre)), [['Piura'], ['Piura']]);
+  assert.deepEqual([numero(l, 'rios-rojo').grande, numero(l, 'ciudades-lluvia').grande], ['0', '0']);
+});
+
 test('la luz del tema es la del peor nivel previsto, y «Sin peligro» solo si todo lo es', () => {
-  const luzDe = (id, ...p) => temasPrevistos(lee(doc(p))).find((t) => t.id === id).rango;
+  const luzDe = (id, ...p) => temasPrevistos(lee(doc([...enTodos(p[0]), ...p.slice(1)]))).find((t) => t.id === id).rango;
   assert.deepEqual([rio('20', 0, 2), rio('20', 0, 1), rio('20', 0, 0)].map((x) => luzDe('inundacion', x)), [2, 1, 0]);
   assert.equal(luzDe('huaicos', masa('20', 0, 1)), 1, 'el número cuenta desde naranja, la luz no');
   assert.match(numero(lee(doc([rio('20', 0, 2), rio('24', 0, 1)])), 'rios-rojo').extra, /; 1 en naranja$/, 'la tarjeta dice de dónde sale su luz');
@@ -132,6 +165,25 @@ test('cada día en rojo necesita su lista: si falta alguna, no se dice cero y lo
   assert.deepEqual(x([e(0, 5)], rio('20', 0, 3), rio('20', 1, 3)), ['5', 'al menos, hoy; falta la lista del mar 5']);
   assert.deepEqual(x([e(1, 5)], rio('20', 0, 3), rio('20', 1, 3)), ['5', 'al menos, el mar 5; falta la lista de hoy']);
   assert.deepEqual(x([e(0, 5), e(1, 7)], rio('20', 0, 3), rio('20', 1, 3)), ['7', 'el mar 5, el peor día']);
+});
+
+test('la lista se busca por departamento y día: con uno en rojo sin ninguna fila, es «al menos» y lo que daría cero es s/d', () => {
+  const e = (codigo, que, cantidad, k = 0) => ({ que, dia: dia(k), ambito: { nivel: 'departamento', codigo, nombre: codigo }, cantidad, total: 100, nivelMinimo: 3 });
+  const x = (expuestos, ...rios) => ['km-vias', 'centros-salud'].map((id) => { const y = numero(lee(doc(rios, { expuestos })), id); return [y.grande, y.extra]; });
+  const dos = [rio('13', 0, 3), rio('14', 0, 3)];
+  assert.deepEqual(x([e('13', 'km_vias', 12)], ...dos), [['12', 'al menos, hoy; falta la lista de Lambayeque'], ['s/d', 'No llegó la lista de lo expuesto']]);
+  assert.deepEqual(x([e('13', 'km_vias', 12), e('14', 'km_vias', 3)], ...dos), [['15', 'hoy, el peor día'], ['0', 'solo hoy']], 'con alguna fila su lista llegó, y lo que no figura es cero');
+  assert.equal(x([e('13', 'km_vias', 12)], dos[0], rio('14', 0, 2))[1][0], '0', 'en naranja no hace falta');
+});
+
+test('los tres números del dengue dicen su periodo, de cerca y en la sala: no son de estos cuatro días', () => {
+  const lejano = { ...DENGUE, periodo: { desde: '2027-01-10', hasta: '2027-02-06' } };
+  const camas = { deptos: new Map([['20', { valor: 90, deHoy: true }]]) };
+  for (const con of [camas, { deptos: new Map(['20', '24', '15'].map((c) => [c, { valor: 10, deHoy: true }])) }]) {
+    const l = lee(doc([]), lejano), son = temasPrevistos(l, { camas: con }).flatMap((t) => t.numeros).filter((x) => x.capa === 'dengue-viene');
+    assert.equal(son.length, 3);
+    for (const x of son) { assert.match(x.extra, /del 10 ene al 6 feb/, x.id); assert.match(x.sala, /10 ene–6 feb/, x.id); }
+  }
 });
 
 test('en la sala, lo expuesto con un día sin su lista también dice «al menos»', () => {

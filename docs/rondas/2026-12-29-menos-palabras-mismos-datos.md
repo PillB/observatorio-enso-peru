@@ -23,20 +23,22 @@ Las dos pantallas decían de más, y al recortarlas se habían ido datos que hac
 | T379 | Lo dicho por autoridades se abre aparte, desde el pie, y lo primero que dice es que no está comprobado | En el titular o en su tema, como un dato más | Hay que tocar para leerlo; en la sala no sale |
 | T396 | El año de los fallecidos sale del nombre que publica el boletín; sin año, va hasta qué día cuenta | El año de la fecha del dato, que en enero ponía 2027 a la semana 52 de 2026 | Si la fuente deja de escribir el año, se lee «hasta el 2 ene» |
 | T381 | Camas y dengue por venir se cruzan solo con camas de hoy y en los departamentos del pronóstico; lo que falta se dice | Usar la última cama conocida | Más «s/d» y «al menos» |
-| T382 | Lo cercano es hoy y tres días más para todos los números de «Lo que viene», y dice qué días llegaron | Tomar el peor día de todo el modelo | Lo del quinto día se ve en el mapa y no en la tarjeta |
+| T382 | Lo cercano es hoy y tres días más para la lluvia, los ríos y los deslizamientos, y dice qué días llegaron. Los tres números del dengue son de las cuatro semanas de su pronóstico, y cada uno lleva su periodo | Tomar el peor día de todo el modelo | Lo del quinto día se ve en el mapa y no en la tarjeta |
 | T383 | Un cierre sin kilómetro no suma lugares: la cuenta pasa a «al menos» | Contar cada registro, como antes | Puede quedar corta, y por eso un titular menos |
 | T384 | En la sala, cada proyección lleva quién y hasta cuándo, los cuatro números sanitarios se ven, y la semana y el año van una vez por tema | La fecha en cada número, que se pasaba 32 px | El crecimiento y lo acumulado no salen en la sala |
 | T385 | Tocar la luz la explica y no cambia el mapa; con el teclado la explica el foco de su número | Un botón aparte, que duplicaba las paradas del teclado | Tocar justo la luz no elige el número |
 | T400 | En la tarjeta el cambio va con signo («+39 % en 2 sem al 12 dic») y un solo «al menos» cubre fallecidos, damnificados y afectados; el total de estaciones va sin su palabra | Bajar la letra | «subió», «bajó» y «estaciones» quedan en la ventana. De madrugada, con «ayer» en cada hora, la portátil se pasaba 19 px |
 | T401 | Si lo primero que trae un modelo es del quinto día, el mapa muestra ese día con su fecha y la tarjeta dice desde cuándo hay dato | «No llegó este pronóstico», que era falso | El mapa y la tarjeta miran días distintos, y los dos lo dicen |
 | T402 | En «Lo que viene» la luz es la del peor nivel previsto, lo cuente o no el número, y la tarjeta dice cuántos departamentos van en él. En verde con lluvia fuerte probable no hay luz | Contar solo desde el rojo, que daba «Sin peligro» con ríos en naranja | Un tema puede quedar sin luz aunque su modelo esté en verde |
-| T403 | Lo expuesto a ríos en rojo se mira día por día: sin la lista de un día en rojo, «al menos»; sin ninguna, falta | Cero si llegó cualquier día | Menos cifras cerradas cuando el modelo llega a medias |
+| T403 | Lo expuesto a ríos en rojo se mira por departamento y día: sin la lista de uno en rojo, «al menos»; sin ninguna, falta | Cero si llegó cualquier día | Menos cifras cerradas cuando el modelo llega a medias |
 | T404 | En la sala, la fecha de un número atrasado va al pie del tema, una vez por fecha | Junto a cada nombre: con las cuatro atrasadas la pantalla se pasaba 8 px | Hay que mirar el pie; la trama del número avisa |
 | T405 | En la sala, la marca de subió o bajó va debajo de la luz | A la derecha, donde tapaba «leptospirosis»; o más chica, bajo los 24 px que pide la sala | La marca queda lejos del nombre y cerca de la cifra |
 | T406 | La trama de «sin dato» se define una vez, en la página | Un id por mapa, que cambiaría el dibujo en cada lectura | Quien use el mapa en otra página tiene que llevar la trama, o verá un gris liso |
 | T407 | En la sala, los rojos de departamento van al pie de su tema, los dos primeros con nombre | Junto a cada nombre, donde no entran | Con más de dos, el resto va contado y no nombrado |
 | T408 | En papel, la columna de los temas es más ancha y el mapa más angosto, sin las «i» y con letra de 11 px | Una hoja más | El mapa sale más chico; antes se cortaban «Sistema sanitario» y «Entorno» |
 | T409 | Con colores forzados, la leyenda y la lista conservan los colores del mapa, y lo elegido usa el del sistema | Marcas nuevas en cada cuadro | Son los únicos colores propios que quedan en ese modo |
+| T410 | «Sin peligro» solo si el modelo llegó con los 25 departamentos, todos sus días y a su hora; si no, el tema va sin luz y el mapa dice «sin peligro en los días leídos» | Verde con lo que llegó | Con el modelo atrasado no hay verde aunque todo esté en cero |
+| T411 | Una probabilidad fuera de 0 a 1, un nivel que no existe o un lugar que no es de ningún departamento no se muestran | Mostrarlos con una marca | Un rojo con el código dañado no se ve; el recolector ya lo rechaza antes |
 
 ## Causa raíz
 
