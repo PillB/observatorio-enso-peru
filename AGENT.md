@@ -24,7 +24,7 @@ For every feature and every decision:
 4. **State every trade-off** in the PR description and, if it lasts, in `docs/`. A trade-off that is absorbed
    silently is a bug report waiting to be written.
 
-The owner's words, kept as the rule (November 2026; repeated on 28 December 2026 with the last three lines):
+The owner's words, kept as the rule (November 2026; repeated on 28 December 2026 with the last three lines, and again on 29 December):
 
 > Are all features perfect and prod ready? For every feature and for every decision, research online and ask what
 > the best expert in that field would do (supported by evidence or preponderance of research or authoritative
@@ -362,6 +362,7 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 | 28 Dec 2026: a publication waited 29 minutes for a data copy and only came out after someone cancelled the run | The four `git` downloads and the news backup had no time limit of their own, so the only limit was the job's 50 minutes; `continue-on-error` does nothing for a step that never ends | Every step that goes to the network for something optional has its own `timeout-minutes`, with a test that reads the workflow |
 | 29 Dec 2026: when the Tablero said 75 % for more than 20 mm, it rained that much at the gauge 31 times in 100; its database, planned at 100 KB per document, received 1.1 MB each; and the test that protects the infrastructure page did not know three data branches | Each came from a number or a list written once: the forecast was labelled «not verified» instead of verified, the size was estimated and never measured, and the test held its own list of branches | A forecast shown to people is scored against measurements before it is trusted, with whole days held out and an independent place, and the correction switches itself off when it stops winning (`pro_correccion.py`). A capacity plan is measured by the system on every write (`baseMB`). A guard derives its list from the code. A score uses only days the model did not see |
 | 29 Dec 2026: the Tablero console accepted facts from outside entered by hand, said «Guardado», and no screen ever showed one: in demo mode the screens hide the whole internal document next to real official data, and those facts travelled inside it | Each half had its test (the form saves; the screen draws an invented document) and none went from the form to the screen with the modes production has | A form gets one test from typing to the screen that uses it, with production's switches (`test_un_hecho_va_de_la_consola_al_detalle_del_tema_enlazado_a_lo_oficial`). What a mode hides, the page that writes it says before saving |
+| 29 Dec 2026: in the first draft of the Tablero accounts, a rescue administrator with an old row in the accounts table got a 503 when signing in, and the "Administra" template opened the staff health totals | The test for the rescue account used a session that was already open and never signed in; the template was written by hand and nobody asked what the server would let it read | A test about who can enter signs in for real. A list written for the console that has a consequence on the server is compared with the server's own table in every combination (`tablero_cuentas.test.mjs`, «la salud del personal») |
 
 ## 7. Fail verbose, with clear diagnostics
 

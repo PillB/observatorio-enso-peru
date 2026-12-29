@@ -23,7 +23,7 @@ Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`, salv
 | `POST registros` `{tipo, demo, expectedRev, registro, clave?, revisado?}` | Quien escribe ese tipo | 201 `{registro}`; 200 si repite un envío ya guardado |
 | `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
 | `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV, con las horas en UTC y el título de esas columnas que lo dice |
-| `GET cuentas`, `POST cuentas` `{accion, usuario, expectedRev, cuenta?}`, `GET cuentas/registro`, `GET cuentas/exportar?que=` | `admin` | Las cuentas, sus cambios, el registro de uso y su CSV ([cuentas](#las-cuentas)) |
+| `GET cuentas`, `POST cuentas` `{accion, usuario, expectedRev, cuenta?}`, `GET cuentas/ingresos?usuario=`, `GET cuentas/registro`, `GET cuentas/exportar?que=` | `admin` | Las cuentas, sus cambios, desde dónde entra cada una, el registro de uso y su CSV ([cuentas](#las-cuentas)) |
 | `POST invitacion` `{token, crear?}` | Quien tiene el enlace | De quién es la invitación; con `crear: true`, la contraseña, una sola vez |
 | `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
 | `POST ingesta/externo`, `POST ingesta/publico`, `POST ingesta/prospectiva`, `POST ingesta/tormentas`, `POST ingesta/radar` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los tres primeros dicen con `demo` si son un ejemplo, que en modo `real` se rechaza; el de tormentas y el de radar, siempre `false`: son datos públicos y de verdad en cualquier modo. Al guardar esos y el público se borra el anterior |
@@ -170,7 +170,8 @@ La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuent
 | `medida` | seguimiento, admin | todos |
 | `registro_externo` | externo; en las cuentas del secreto, también seguimiento y gestion_riesgo | todos |
 
-`admin` configura, pero no ve la salud del personal.
+`admin` configura, pero no ve la salud del personal. La leen `personas`, `seguimiento` y toda cuenta con lo interno en «Cómo amaneció»,
+«Detalle» o «Indicadores». Al dar uno de esos permisos la consola lo avisa, la cuenta queda con la marca «Lee salud del personal» y el registro lo dice.
 
 ## Las cuentas
 
@@ -200,10 +201,59 @@ solo los tipos que usan esas pantallas.
 
 Son tablas nuevas: ninguna de las que existían cambia. Se crean solas en el primer uso.
 
-**Volver atrás sin dejar a nadie afuera.** Al publicar la versión anterior, las cuentas del secreto entran como siempre. Las
-creadas en la consola no entran hasta que se vuelva a publicar esta: la versión anterior no las conoce. Las del secreto que ya pasaron a
-la consola tampoco, a propósito: ahí tendrían los permisos que se les quitaron (disparador `sesiones_solo_del_panel`; para
-levantarlo, `DROP TRIGGER sesiones_solo_del_panel` en la consola de D1). No hace falta borrar ninguna tabla.
+**Lo que ve cada quien en la página.** Solo sus pestañas; un enlace a una pantalla que no incluye queda como texto, y una dirección guardada
+lleva a la primera que sí, con el motivo. Sin lo interno, «Frente interno» no sale ni en «Personalizar», y lo demás toma su ancho. El permiso
+manda sobre la vista guardada en el navegador, que no se borra: ahí puede entrar después otra persona. Un cambio de permisos se nota en la
+consulta siguiente, en menos de un minuto.
+
+**Antes de publicarlo por primera vez.** Crear los tres índices de `auditoria` escribe 3 filas por cada fila que ya tiene, y el plan gratuito da
+100 000 al día. Contarlas en la consola de D1 con `SELECT COUNT(*) FROM auditoria`; si pasan de 10 000, crear antes un índice por día con
+las órdenes `CREATE INDEX` de `functions/_lib/tablero-base.js`.
+
+**Volver atrás sin dejar a nadie afuera.** Al publicar la versión anterior:
+
+| Cuenta | ¿Entra? |
+|---|---|
+| Del secreto, nunca cambiada en la consola | Sí, como siempre |
+| De rescate | Sí. Solo si antes tuvo una fila en `cuentas`, no: ver abajo |
+| Creada en la consola | No, hasta que se vuelva a publicar esta versión: la anterior no la conoce |
+| Del secreto que ya pasó a la consola | No, a propósito: ahí tendría los permisos que se le quitaron. Lo impide el disparador `sesiones_solo_del_panel` |
+
+Para que entren también las que pasaron, en este orden:
+
+1. Sacar de `TABLERO_USERS` las cuentas suspendidas, vencidas o dadas de baja en la consola. Si no, vuelven a entrar.
+2. Publicar la versión anterior. Mientras esta siga publicada, su limpieza de cada hora repone el disparador.
+3. En la consola de D1: `DROP TRIGGER sesiones_solo_del_panel`.
+
+Al volver a esta versión el disparador se repone solo, a más tardar una hora después del primer ingreso o envío. Para no esperar, se pega en la
+consola de D1:
+
+```sql
+CREATE TRIGGER IF NOT EXISTS sesiones_solo_del_panel BEFORE INSERT ON sesiones
+  WHEN NEW.role NOT LIKE 'panel:%' AND NEW.role NOT LIKE 'rescate:%' AND EXISTS (SELECT 1 FROM cuentas WHERE usuario = NEW.username)
+  BEGIN SELECT RAISE(ABORT, 'la cuenta se maneja desde la consola'); END;
+```
+
+No hace falta borrar ninguna tabla.
+
+**Solo en la dirección del sitio.** Cloudflare deja abierto cada despliegue anterior en su propia dirección. Ahí solo responde lo público:
+entrar, abrir una invitación o usar una sesión da 403 y dice cuál es la dirección.
+
+### Quién entró, cuándo y desde dónde
+
+De cada ingreso, bueno o fallido, se guardan la hora, la IP, el país, la región y la ciudad que calcula Cloudflare, la red (por ejemplo, el
+operador) y el navegador con su sistema. Nada de eso le pide permisos ni pasos a quien entra, y no se usan huellas del equipo ni la ubicación del
+teléfono. «Ver ingresos» muestra, por cuenta, cuántas veces y en cuántos días distintos entró, y si entró desde un país donde no se la
+había visto en 30 días: sale en la lista, en «Por atender». Cada persona ve al entrar cuándo y desde dónde fue su ingreso anterior.
+
+La IP, el lugar, la red y el navegador se borran a los 30 días. Quién entró y cuándo, no. La ubicación por IP es aproximada: con datos móviles o una VPN
+puede salir otra ciudad o país. Por eso avisa y no bloquea.
+
+**¿Alcanzaba con ajustes de Cloudflare?** No, por dos motivos: Cloudflare no sabe qué cuenta entró, solo desde qué IP; y el cortafuegos, el
+límite de solicitudes y el modo contra robots se aplican a un dominio propio, no a `pages.dev`
+([dominios en Pages](https://developers.cloudflare.com/pages/configuration/custom-domains/)). Lo que sí se puede sumar con ajustes es
+[Cloudflare Access](https://developers.cloudflare.com/pages/platform/known-issues/#enable-access-on-your-pagesdev-domain) delante de la consola: un segundo candado, con un paso más al entrar.
+Contra robots ya están el bloqueo de 15 minutos tras los intentos fallidos y las contraseñas generadas al azar.
 
 La tabla `auditoria` anota ingresos, intentos fallidos, salidas, descargas y cambios: cuenta, hora, registro e IP, nunca los
 valores guardados. La excepción es la configuración, que queda con lo anterior y lo nuevo. La IP se borra a los 30 días.

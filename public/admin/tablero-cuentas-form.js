@@ -1,5 +1,5 @@
 // El formulario de una cuenta: quién es, qué ve, qué carga y hasta cuándo.
-import { dichoCarga, dichoVe, fallasDeCuenta, normaliza, PANTALLAS, PERMISOS, PLANTILLAS, USUARIO_RE } from './tablero-accesos.js';
+import { dichoCarga, dichoVe, fallasDeCuenta, leeSalud, normaliza, PANTALLAS, PERMISOS, PLANTILLAS, USUARIO_RE } from './tablero-accesos.js';
 import { aLima, aUtc, h, pon } from './tablero-piezas.js';
 
 const PLAZOS = [['24 horas', 24], ['7 días', 7 * 24], ['30 días', 30 * 24]];
@@ -31,7 +31,7 @@ export function formulario({ cuenta, envia, toca, vuelve }) {
   const c = cuenta || { ...PLANTILLAS[0].permisos };
   const pone = { usuario: escribe('usuario', '', { autocapitalize: 'none', spellcheck: 'false', maxlength: 32 }), nombre: escribe('nombre', c.nombre, { maxlength: 80 }), correo: escribe('correo', c.correo, { type: 'email', autocapitalize: 'none', maxlength: 254 }) };
   const vence = escribe('vence', c.vence && aLima(c.vence), { type: 'datetime-local' }), desde = escribe('desde', c.desde && aLima(c.desde), { type: 'datetime-local' });
-  const resumen = h('p', { class: 'tc-aviso', role: 'status' }), alerta = h('p', { class: 'gc-error', role: 'alert' });
+  const resumen = h('div', { class: 'tc-aviso', role: 'status' }), alerta = h('p', { class: 'gc-error', role: 'alert' });
   const marcadas = (n) => [...form.querySelectorAll(`input[name="${n}"]:checked`)].map((x) => x.value);
   const lee = () => normaliza({
     nombre: pone.nombre.value, correo: pone.correo.value, roles: marcadas('rol'), pantallas: marcadas('pantalla'), interno: marcadas('interno').length > 0 && marcadas('pantalla').length > 0,
@@ -42,7 +42,8 @@ export function formulario({ cuenta, envia, toca, vuelve }) {
   function actualiza() {
     const d = lee();
     form.querySelector('input[name="interno"]').disabled = !d.pantallas.length;
-    pon(resumen, h('strong', {}, 'Va a poder: '), `ver ${dichoVe(d).replace(/^./, (x) => x.toLowerCase())}. Cargar: ${d.roles.length ? dichoCarga(d) : 'nada'}.`.replace('ver no ve las pantallas', 'ninguna pantalla'));
+    pon(resumen, h('strong', {}, 'Va a poder: '), `ver ${dichoVe(d).replace(/^./, (x) => x.toLowerCase())}. Cargar: ${d.roles.length ? dichoCarga(d) : 'nada'}.`.replace('ver no ve las pantallas', 'ninguna pantalla'),
+      leeSalud(d) && h('p', { class: 'tu-salud' }, h('strong', {}, 'Lee la salud del personal'), ' (totales por grupo). Délo solo a quien lo necesita para su trabajo: queda marcado en la lista y en el registro.'));
   }
 
   function usa({ permisos }) {

@@ -5,6 +5,8 @@ import { beforeEach, describe, it } from 'node:test';
 
 import { sha256 } from '../../../functions/_lib/sesion.js';
 import { COOKIE, handle } from '../../../functions/_lib/tablero.js';
+import { puede, rolesConVista, tiposEnPantallas } from '../../../functions/_lib/tablero-permisos.js';
+import { leeSalud, PANTALLAS as CADA_PANTALLA, PERMISOS, PLANTILLAS } from '../../../public/admin/tablero-accesos.js';
 import { conSedes, ejemplo, entorno, entrar, filas, guardar, hace, ingestar, ORIGEN, pedir } from './tablero_ayuda.mjs';
 
 const HORA = 3600e3, DIA = 24 * HORA;
@@ -341,6 +343,27 @@ describe('quién puede cambiar una cuenta', () => {
     env.TABLERO_DB.sqlite.exec(`INSERT INTO cuentas SELECT 'jefa', 1, 'X', 'x@prueba.example', hash, '{"roles":[],"pantallas":[],"interno":false}', NULL, NULL, 'baja', creada_en, creada_por, cambiada_en, cambiada_por, clave_en, NULL, NULL FROM cuentas WHERE usuario = 'nueva'`);
     assert.equal((await pedir(env, 'cuentas', { cookie: jefa })).status, 200);
     assert.equal((await una('jefa')).situacion, 'activa');
+    const otra = await entrar(env, 'jefa');
+    assert.equal((await pedir(env, 'cuentas', { cookie: otra })).status, 200, 'y puede entrar de nuevo: el disparador no la toma por una cuenta pasada');
+  });
+
+  it('si alguien quitó el disparador para volver atrás, la limpieza de cada hora lo repone', async () => {
+    await alta('nueva');
+    const hay = () => env.TABLERO_DB.sqlite.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name = 'sesiones_solo_del_panel'").get().n;
+    env.TABLERO_DB.sqlite.exec("DROP TRIGGER sesiones_solo_del_panel; DELETE FROM intentos WHERE key = 'limpieza'");
+    assert.equal(hay(), 0);
+    await entrar(env, 'jefa');
+    await new Promise(setImmediate);
+    assert.equal(hay(), 1);
+  });
+
+  it('en la dirección de un despliegue no se entra, no se abre una invitación ni sirve una sesión; lo público sí se lee', async () => {
+    const en = (ruta, init = {}) => handle(new Request(`https://abc12345.enso-peru.pages.dev/api/tablero/${ruta}`, { ...init, headers: { Origin: 'https://abc12345.enso-peru.pages.dev', 'Content-Type': 'application/json', Cookie: `${COOKIE}=${jefa}` } }), env);
+    const post = (cuerpo) => ({ method: 'POST', body: JSON.stringify(cuerpo) });
+    const estados = await Promise.all([en('login', post({ username: 'jefa', password: 'clave-1' })), en('invitacion', post({ token: 'x' })), en('me'), en('estado'), en('cuentas')]);
+    assert.deepEqual(estados.map((r) => r.status), [403, 403, 403, 403, 403]);
+    assert.match((await estados[0].json()).error, /use la del sitio: enso-peru\.pages\.dev$/);
+    assert.equal((await en('salud')).status, 200);
   });
 
   it('a los 15 minutos de haber entrado pide otra vez la contraseña; volver a entrar basta y cierra la sesión anterior', async (t) => {
@@ -581,4 +604,25 @@ it('una base de antes, sin las tablas de cuentas, las crea en el primer ingreso 
   assert.equal((await pedir(env, 'cuentas', { cookie })).status, 200);
   assert.equal(filas(env, 'SELECT COUNT(*) AS n FROM registros')[0].n, 3);
   assert.equal((await handle(new Request(`${ORIGEN}/api/tablero/salud`), env)).status, 200);
+});
+
+describe('la salud del personal', () => {
+  const subconjuntos = (l) => l.reduce((v, x) => [...v, ...v.map((y) => [...y, x])], [[]]);
+
+  it('la consola avisa justo cuando la cuenta la puede leer de verdad, en todas las combinaciones de permisos', () => {
+    for (const roles of subconjuntos(PERMISOS.map((p) => p.id))) {
+      for (const pantallas of subconjuntos(CADA_PANTALLA.map((p) => p.id))) {
+        for (const interno of [true, false]) {
+          const c = { roles, pantallas, interno };
+          const real = puede(rolesConVista(c), 'leer', 'salud_personal') || tiposEnPantallas(c).includes('salud_personal');
+          assert.equal(leeSalud(c), real, JSON.stringify(c));
+        }
+      }
+    }
+  });
+
+  it('de las plantillas, solo «Solo ver, todo» la abre: administrar no, y una cuenta nueva no empieza viéndola', () => {
+    assert.deepEqual(PLANTILLAS.filter((p) => leeSalud(p.permisos)).map((p) => p.id), ['ver']);
+    assert.equal(leeSalud(PLANTILLAS[0].permisos), false);
+  });
 });

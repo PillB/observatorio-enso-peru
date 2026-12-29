@@ -167,17 +167,23 @@ function deMedidas({ medidas, demo }) {
 }
 
 const interno = (v) => {
+  if (v.sinInterno) return [];
   if (!v.hayInterno) return [{ id: 'interno', clase: 'desempeno', titulo: 'Datos internos', chip: ['sin_dato', 'Sin dato'], texto: 'Ingrese para verlos', hora: null, origen: '', cuerpo: () => html`<p>Sin datos internos en esta sesión.</p>` }];
   const n = vencidos(v.bloques);
   return [...v.bloques.map(deBloque(v.demo)), deMedidas(v),
     { id: 'vencidos', clase: 'desempeno', titulo: 'Datos internos vencidos', chip: ['conteo', 'Conteo'], texto: n ? `${fmtNumber(n)} por actualizar` : 'Ninguno', hora: null, origen: 'Datos internos', ejemplo: v.demo.interno && 'interno', abre: ['vencidos', ''] }];
 };
 
+function deAcierto({ docs, demo, sinProyeccion }) {
+  if (sinProyeccion) return [];
+  const { medido, texto } = acierto(docs.prospectiva);
+  return [{ id: 'acierto', clase: 'desempeno', titulo: 'Acierto del pronóstico de lluvia', chip: medido ? ['conteo', 'Medido'] : ['sin_dato', 'Sin comprobar'], texto, hora: null, origen: medido ? 'ECMWF contra pluviómetros del SENAMHI' : '', ejemplo: demo.prospectiva && 'prospectiva', ir: VIENE, abre: ['verificacion', ''] }];
+}
+
 function deCalidad({ docs, demo, t }) {
-  const f = fuentesAlDia(docs.externo, t), { medido, texto } = acierto(docs.prospectiva);
+  const f = fuentesAlDia(docs.externo, t);
   return [
     { id: 'fuentes', clase: 'desempeno', titulo: 'Fuentes externas al día', chip: f ? ['conteo', 'Conteo'] : ['sin_dato', 'Sin dato'], texto: f ? `${f.bien} de ${f.total}` : 'No llegó el corte externo', hora: docs.externo?.corte || null, origen: 'Tablero', ejemplo: demo.externo && 'externo', ...(f ? { abre: ['fuentes', ''] } : { cuerpo: () => html`<p>No llegó el corte externo: no se sabe qué fuentes están al día.</p>` }) },
-    { id: 'acierto', clase: 'desempeno', titulo: 'Acierto del pronóstico de lluvia', chip: medido ? ['conteo', 'Medido'] : ['sin_dato', 'Sin comprobar'], texto, hora: null, origen: medido ? 'ECMWF contra pluviómetros del SENAMHI' : '', ejemplo: demo.prospectiva && 'prospectiva', ir: VIENE, abre: ['verificacion', ''] },
   ];
 }
 
@@ -195,8 +201,8 @@ function seguro(filasDe, doc, t, enSuLugar = null) {
 export function reune(v, sitio) {
   const filas = [
     ...seguro(filasDeRadar, sitio.radar, v.t, SIN_LEER), ...seguro(filasDeCiudades, v.tormentas, v.t), ...peligros(v), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
-    deLluvia(v), ...v.avances.map(deAvance), ...seguro(delBoletin, sitio.boletin, v.t), ...seguro(deDesbordes, sitio.desbordes), deContraste(v),
-    ...interno(v), ...deCalidad(v), ...seguro(dePluviometros, sitio.pluviometros, v.t), ...seguro(deMemoria, sitio.memoria),
+    ...(v.sinProyeccion ? [] : [deLluvia(v)]), ...v.avances.map(deAvance), ...seguro(delBoletin, sitio.boletin, v.t), ...seguro(deDesbordes, sitio.desbordes), ...(v.sinInterno ? [] : [deContraste(v)]),
+    ...interno(v), ...deCalidad(v), ...deAcierto(v), ...seguro(dePluviometros, sitio.pluviometros, v.t), ...seguro(deMemoria, sitio.memoria),
   ];
   return filas.map((f) => ({ ...f, abre: f.abre || ['indicador', f.id] }));
 }

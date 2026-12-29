@@ -26,7 +26,7 @@ import { guardarConfig, leerConfig, verConfig } from './tablero-config.js';
 import { documentoInterno } from './tablero-documento.js';
 import { hechos } from './tablero-hechos.js';
 import { guardarDocumento, recibir, tokenListo } from './tablero-ingesta.js';
-import { anotaUnaVez, cuentaDe, DEL_PANEL, delSecreto, hayCuentas, limpiezaDeCuentas, sinPermisoDeAdmin, usuariosDe } from './tablero-cuentas.js';
+import { anotaUnaVez, cuentaDe, DEL_PANEL, delSecreto, hayCuentas, limpiezaDeCuentas, rolDeSesion, sinPermisoDeAdmin, usuariosDe } from './tablero-cuentas.js';
 import { RUTAS_CUENTAS } from './tablero-cuentas-admin.js';
 import { desdeDonde, ingresoAnterior } from './tablero-ingresos.js';
 import { invitacion } from './tablero-invitaciones.js';
@@ -57,7 +57,7 @@ const consola = createConsole({
   db: (env) => env.TABLERO_DB, cookie: COOKIE, users: delSecreto, account: cuentaDe, names: usuariosDe, extraPurge: limpiezaDeCuentas,
   mark: marca, marks: ['', DEL_PANEL],
   tables: { sessions: 'sesiones', attempts: 'intentos', audit: 'auditoria' },
-  sessionRole: (u) => marca(u) + u.roles.join(','), profile: perfil,
+  sessionRole: rolDeSesion, profile: perfil,
 });
 
 // --- Rutas propias ----------------------------------------------------------------------------------------------------
@@ -235,7 +235,7 @@ async function conSesion(request, env, url, ruta) {
 const PUBLICAS = { salud, publico, tormentas, radar };
 
 /** Cloudflare deja abierto cada despliegue anterior en su propia dirección, y un secreto que cambia vale desde el siguiente: en los de antes, una
- *  clave ya anulada seguiría guardando en la misma base. */
+ *  clave ya anulada seguiría entrando y guardando en la misma base. Ahí solo responde lo público. */
 const esDeOtroDespliegue = (url) => /^[^.]+\.[^.]+\.pages\.dev$/.test(url.hostname);
 
 async function atender(request, env, url, ruta) {
@@ -243,8 +243,9 @@ async function atender(request, env, url, ruta) {
     const responde = () => PUBLICAS[ruta](env, request);
     return env.TABLERO_DB ? conTablas(env.TABLERO_DB, responde) : responde();
   }
+  if (esDeOtroDespliegue(url)) return fail(403, `Esta es la dirección de un despliegue. Para entrar o enviar datos use la del sitio: ${url.hostname.replace(/^[^.]+\./, '')}`);
   const robot = ruta.match(/^ingesta\/(externo|publico|prospectiva|tormentas|radar)$/);
-  if (robot) return esDeOtroDespliegue(url) ? fail(403, 'Los documentos se envían a la dirección del sitio, no a la de un despliegue.') : ingesta(request, env, robot[1]);
+  if (robot) return ingesta(request, env, robot[1]);
   const no = await exigirAccess(request, env);
   if (no) return no;
   if (!env.TABLERO_DB) return sinBase();
