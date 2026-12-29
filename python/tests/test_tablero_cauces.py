@@ -222,6 +222,17 @@ def test_en_el_callao_el_nombre_no_tapa_los_rios(abre, dia_real):  # noqa: F811
 
 
 @pytest.mark.browser
+def test_si_los_distritos_no_llegan_el_pie_habla_del_pais_que_se_ve(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    page.route("**/distritos/**", lambda r: r.fulfill(status=503, body=""))
+    page.locator("[data-aparte='mapa'] path[data-depto='20']").click()
+    page.locator(BOTON).click()
+    page.wait_for_selector(".tb-cauces .tb-rio", state="attached")
+    pie = page.locator(".tb-pie-cauces").inner_text()
+    assert "Ríos principales" in pie and "Río corto o quebrada" not in pie
+
+
+@pytest.mark.browser
 def test_si_los_rios_no_cargan_lo_dice_y_el_mapa_sigue(abre, dia_real):  # noqa: F811
     page, _ = abre(dia_real)
     page.route("**/capas/rios/*.json", lambda r: r.fulfill(status=503, body=""))

@@ -29,11 +29,11 @@ export function dibujaCauces(doc) {
 }
 
 const FUENTE_RED = 'Trazo: cartografía del IGN, sin fecha de edición publicada. No indican que hoy haya un aviso.';
-/** Lo que va debajo del mapa con los cauces encendidos: la leyenda y qué falta. ``m``: {cauces: {doc, falla}, depto}. */
-export function pieCauces({ cauces: c, depto }) {
+/** Lo que va debajo del mapa con los cauces encendidos: la leyenda y qué falta. ``cauces``: {depto, doc, falla}. */
+export function pieCauces({ cauces: c }) {
   if (!c) return '';
   if (!c.doc) return html`<p class="tb-nota tb-clave tb-pie-cauces" role="status">${c.falla ? 'Los ríos no cargaron; se vuelven a pedir cada minuto.' : 'Cargando los ríos…'}</p>`;
-  if (!depto) return html`<p class="tb-nota tb-clave tb-pie-cauces"><i class="tb-m-rio"></i>Ríos principales. ${FUENTE_RED} Toque un departamento para ver sus quebradas.</p>`;
+  if (!c.depto) return html`<p class="tb-nota tb-clave tb-pie-cauces"><i class="tb-m-rio"></i>Ríos principales. ${FUENTE_RED} Toque un departamento para ver sus quebradas.</p>`;
   const marcas = [['rio', 'Río'], ['qda', 'Río corto o quebrada']];
   return html`<p class="tb-nota tb-clave tb-pie-cauces">${marcas.map(([k, que]) => html`<span class="tb-junto"><i class="tb-m-${k}"></i>${que}</span> `)}<br>${FUENTE_RED}</p>`;
 }

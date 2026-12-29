@@ -76,9 +76,11 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
   function pide() {
     if (!capas) return;
     limites.trae(estado.depto ? [estado.depto] : !estado.porDepto && capa().finos.size ? DEPTOS : []);
-    if (estado.cauces) rios.trae(estado.depto || 'pais');
+    if (estado.cauces) for (const c of new Set([estado.depto || 'pais', dondeCauces() || 'pais'])) rios.trae(c);
   }
-  const susCauces = () => (estado.cauces ? { doc: rios.datos[estado.depto || 'pais'], falla: rios.falla(estado.depto || 'pais') } : null);
+  /** El departamento cuyos cauces se dibujan; vacío mientras sus distritos no llegan, porque se sigue viendo el país. */
+  const dondeCauces = () => (queDibuja(estado, capa(), limites.datos) === 'depto' ? estado.depto : '');
+  const susCauces = () => (estado.cauces ? { depto: dondeCauces(), doc: rios.datos[dondeCauces() || 'pais'], falla: rios.falla(dondeCauces() || 'pais') } : null);
   return {
     /** Lo que dibuja la pantalla: el estado, las capas y qué falta. */
     sigue(filas) {
