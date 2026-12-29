@@ -104,6 +104,9 @@ class Api:
 def documentos_publicos(route):
     """Los que escriben los robots no están en el repositorio: se sirve el ejemplo de su contrato, con el corte de ayer."""
     doc = tablero_mapa_ejemplo.publico(ROOT, route.request.url)
+    carpeta, nombre = route.request.url.split("?")[0].split("/")[-2:]
+    if carpeta == "estaciones":  # sin ejemplo inventado: el recorte de los de verdad, que se compara con su esquema
+        doc = json.loads((ROOT / "python/tests/fixtures/estaciones" / f"sitio-{nombre}").read_text(encoding="utf-8"))
     route.fulfill(json=doc) if doc else route.fallback()
 
 
