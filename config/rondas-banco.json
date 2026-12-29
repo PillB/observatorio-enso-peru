@@ -1,0 +1,215 @@
+{
+ "nota": "Fallas reales de este sitio, ya arregladas, cada una comprobada en el navegador (3 de 3 veces antes del arreglo, 0 de 3 después). El reparto entre ajuste y examen salió de ordenar los nombres por su sha256 («ronda:» + id) y alternar, antes de correr nada. Las señales también se escribieron antes. El examen se corre una sola vez por versión del explorador.",
+ "casos": [
+  {
+   "id": "asistente-emergencia",
+   "grupo": "ajuste",
+   "que": "«¿Qué debo hacer si se inunda mi casa?» → «No encontré una respuesta»",
+   "clase": "otro",
+   "malo": "a8acc951e16ca26209bf810cdc30cbb5e17e77d4",
+   "bueno": "c51686be5019690420c7cc31c808ba64c50e76da",
+   "senal": "#/asistente · .*(No encontré|inund)",
+   "ciertas": []
+  },
+  {
+   "id": "ayuda-sin-nombre",
+   "grupo": "ajuste",
+   "que": "En el teléfono, el lector de pantalla dice solo «botón» en el icono de ayuda; a la vista es un «?» sin texto.",
+   "clase": "accesibilidad",
+   "malo": "e8e3932ca0747d57b6179e4a0ef97faa1c49e552",
+   "bueno": "099553fd37b1d5e48ae578aad2734406685ff38f",
+   "senal": "sin-nombre · .*help-btn",
+   "ciertas": []
+  },
+  {
+   "id": "boletin-mas-no-cierra",
+   "grupo": "ajuste",
+   "que": "«Más» del Boletín no se cierra al tocar fuera ni con Escape",
+   "clase": "no-responde",
+   "malo": "521841e5a3283e28539b79b9ae5e8d49d7224f9d",
+   "bueno": "a4a8c9e5598400ad8e0f4dabe7fd183aef951b36",
+   "senal": "no-cierra · #/boletin · .*(details|menu|mas|more)",
+   "ciertas": []
+  },
+  {
+   "id": "contraste-rojo",
+   "grupo": "ajuste",
+   "que": "Texto blanco sobre rojo a 3,7:1 en modo oscuro (Boletín)",
+   "clase": "accesibilidad",
+   "malo": "4cea349ef573e87d2fbef1c23542fe227b073352",
+   "bueno": "245b977f472017ef6de0e52e3eb2e76f648c2415",
+   "senal": "contraste · #/boletin · ",
+   "ciertas": []
+  },
+  {
+   "id": "enter-en-mi-zona",
+   "grupo": "ajuste",
+   "que": "Escribe «Piura» en el buscador de Mi zona, pulsa Enter y no se abre nada; solo sale «Elija un lugar de la lista».",
+   "clase": "no-responde",
+   "malo": "371737949eb1069236b29eca377711b9e2a2f87b",
+   "bueno": "9a4519e21d3d22563a11306e3bf44c3d246e78e2",
+   "senal": "#/zona · .*(Lugar|Elija un lugar|zn-)",
+   "ciertas": []
+  },
+  {
+   "id": "icono-gigante",
+   "grupo": "ajuste",
+   "que": "En el teléfono, el icono de «Reproducir» del mapa del Pacífico es enorme: el botón ocupa tres cuartos del ancho y 162 px de alto, y «Cómo leer esto» trae un hueco vacío.",
+   "clase": "desborde-o-tapado",
+   "malo": "9a4519e21d3d22563a11306e3bf44c3d246e78e2",
+   "bueno": "a8acc951e16ca26209bf810cdc30cbb5e17e77d4",
+   "senal": "(icono-gigante|desborde|encimado) · #/mapa · ",
+   "ciertas": []
+  },
+  {
+   "id": "menu-bajo-pantalla",
+   "grupo": "ajuste",
+   "que": "Con el teléfono acostado, la última página de las listas «El Niño» y «Lugares» queda bajo el borde y desplazar la página no la trae.",
+   "clase": "desborde-o-tapado",
+   "malo": "8272379e0e6251f17ed0425c3ee6a17279fcd0f8",
+   "bueno": "743173d5d07209416737b5288f183ef464e4c30d",
+   "senal": "(tapado|abierto-sin-verse|sin-efecto) · .*(nav|menu|Historia)",
+   "ciertas": []
+  },
+  {
+   "id": "menus-b-invisibles",
+   "grupo": "ajuste",
+   "que": "Tras pasar de la versión A a la B, las pestañas con lista cambian su flecha, pero la lista no aparece: el sitio parece no tener más páginas.",
+   "clase": "no-se-ve",
+   "malo": "ee2628e05b06b74ba158581b70a224a98e813670",
+   "bueno": "adba1b5c40a518d9ca6c5c41f963da5ecdc2ea69",
+   "senal": "(abierto-sin-verse|gemela|sin-efecto) · .*(nav|menu)",
+   "ciertas": []
+  },
+  {
+   "id": "ocho-dias-al-dia",
+   "grupo": "ajuste",
+   "que": "La franja dice «8 días sin actualizarse» y, debajo, el panel dice «Al día: los 14 datos son los más recientes que publicaron sus fuentes».",
+   "clase": "dato-incoherente",
+   "malo": "b9952f4c47cf5bca3fe13dcf4aae59d603462a9d",
+   "bueno": "96399ed292791a7e90a756b5348c4671e1bde9b2",
+   "senal": "(Al día|sin actualizarse)",
+   "ciertas": []
+  },
+  {
+   "id": "vista-de-memoria-perdida",
+   "grupo": "ajuste",
+   "que": "«Quedarme con esta» en Cuencas muestra Resumen",
+   "clase": "estado-cruzado",
+   "malo": "c26069592bfcf0b1b04cd96c838032f3d33b3840",
+   "bueno": "64cfbac608648d5f5b07ca681c18d7e16ed9433d",
+   "senal": "#/memoria · .*(Cuencas|Quedarme|vista)",
+   "ciertas": []
+  },
+  {
+   "id": "animacion-fantasma",
+   "grupo": "examen",
+   "que": "Cambia de versión con el mapa en movimiento: la fecha y la tabla siguen saltando solas aunque el botón dice «Reproducir».",
+   "clase": "estado-cruzado",
+   "malo": "656fc26859c5ef12089ab4f5f3b7a9ffa2c3cb22",
+   "bueno": "c26069592bfcf0b1b04cd96c838032f3d33b3840",
+   "senal": "#/mapa · .*(Semana|Reproducir|se mueve|cambia sol)",
+   "ciertas": []
+  },
+  {
+   "id": "corte-de-red",
+   "grupo": "examen",
+   "que": "Un corte de un segundo al abrir Noticias deja «No disponible en esta publicación» toda la visita, sin mapa de alertas, aunque la red ya volvió.",
+   "clase": "falla-silenciosa",
+   "malo": "656fc26859c5ef12089ab4f5f3b7a9ffa2c3cb22",
+   "bueno": "c26069592bfcf0b1b04cd96c838032f3d33b3840",
+   "senal": "(falla-silenciosa|gemela) · .*(#/noticias|feed\\.json)",
+   "ciertas": []
+  },
+  {
+   "id": "icen-distinto",
+   "grupo": "examen",
+   "que": "El último ICEN es +5,08 °C en El Niño Costero y +4,50 °C en Mi zona, el mismo día.",
+   "clase": "dato-incoherente",
+   "malo": "e8e83fc7add7c4ec588ccb7a73f301ebbf22e167",
+   "bueno": "bdbc3351413d570deef539b9f7871de0b9ae6465",
+   "senal": "ICEN",
+   "ciertas": []
+  },
+  {
+   "id": "memoria-pisa-mi-zona",
+   "grupo": "examen",
+   "que": "Con red lenta pasa de Memoria a Mi zona. Ve Mi zona, pero la barra vuelve a #/memoria; al recargar o copiar el enlace sale Memoria.",
+   "clase": "carrera",
+   "malo": "f917db09ab189fc24ecbaef7a983707c17909d00",
+   "bueno": "96d3291ee019a446c3e3c8cb1f33ea5aac175194",
+   "senal": "(#/zona|#/memoria) · .*(dirección|memoria|pestaña)",
+   "ciertas": []
+  },
+  {
+   "id": "panel-version-izquierda",
+   "grupo": "examen",
+   "que": "A 600 px el panel de versiones empieza en x=−44",
+   "clase": "desborde-o-tapado",
+   "malo": "8272379e0e6251f17ed0425c3ee6a17279fcd0f8",
+   "bueno": "743173d5d07209416737b5288f183ef464e4c30d",
+   "senal": "(tapado|abierto-sin-verse|desborde) · .*ver-",
+   "ciertas": []
+  },
+  {
+   "id": "pestana-abierta",
+   "grupo": "examen",
+   "que": "La pestaña abierta 40 h no avisa que hay otra publicación",
+   "clase": "falla-silenciosa",
+   "malo": "b9952f4c47cf5bca3fe13dcf4aae59d603462a9d",
+   "bueno": "96399ed292791a7e90a756b5348c4671e1bde9b2",
+   "senal": "(publicación|actualización|sin actualizarse|recargar)",
+   "ciertas": []
+  },
+  {
+   "id": "pestana-actual-fuera",
+   "grupo": "examen",
+   "que": "En el teléfono, la fila de pestañas arranca siempre en «Resumen»: en Asistente, Metodología o Noticias no se ve cuál está abierta.",
+   "clase": "no-se-ve",
+   "malo": "e8e3932ca0747d57b6179e4a0ef97faa1c49e552",
+   "bueno": "28982709b868342a698a504f09cebd04df5c130d",
+   "senal": "(pestana|abierto-sin-verse|tapado) · .*(no se ve|fuera|actual)",
+   "ciertas": []
+  },
+  {
+   "id": "toque-pestana-borde",
+   "grupo": "examen",
+   "que": "Tocar la pestaña cortada en el borde de la fila no abre nada (nunca llegó a main)",
+   "clase": "no-responde",
+   "malo": "35618fc9ba101b706e9d3df9bb1940a8d1450e17",
+   "bueno": "20e5f642a4de91d6a4e36ad627c3932b14c0a46b",
+   "senal": "(sin-efecto|tapado) · .*(nav|#/)",
+   "ciertas": []
+  },
+  {
+   "id": "tutorial-flecha-pildora",
+   "grupo": "examen",
+   "que": "En una ventana baja el tutorial se reduce a una píldora y la flecha → del teclado no pasa del primer paso.",
+   "clase": "accesibilidad",
+   "malo": "c223eae029acaa60337da9da7ae187619827f76b",
+   "bueno": "49349bc1656c6558e8eb783890ccb214466b09ad",
+   "senal": "(tour|tutorial|ArrowRight|Siguiente)",
+   "ciertas": []
+  },
+  {
+   "id": "tutorial-siguiente-lista",
+   "grupo": "examen",
+   "que": "En el primer paso del tutorial abre una sección, como el texto invita, y luego pulsa «Siguiente»: el tutorial no avanza.",
+   "clase": "no-responde",
+   "malo": "f400301ed6433105465eb49781f256118a9a0104",
+   "bueno": "45b96efb8b28c0ec3fd2a63211a406a5b05926ba",
+   "senal": "(tour|tutorial|Siguiente)",
+   "ciertas": []
+  },
+  {
+   "id": "version-de-enlace",
+   "grupo": "examen",
+   "que": "Quien llega con ?sitio=B y elige B vuelve a la A al recargar",
+   "clase": "estado-cruzado",
+   "malo": "656fc26859c5ef12089ab4f5f3b7a9ffa2c3cb22",
+   "bueno": "c26069592bfcf0b1b04cd96c838032f3d33b3840",
+   "senal": "(versión|sitio=|gemela · .*recarg)",
+   "ciertas": []
+  }
+ ]
+}
