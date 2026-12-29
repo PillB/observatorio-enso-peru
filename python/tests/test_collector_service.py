@@ -754,7 +754,7 @@ def test_kit_carries_the_site_contact_and_env_file_wins(tmp_path, home, monkeypa
 ])
 def test_internet_check_with_a_private_repo_or_a_captive_portal(home, monkeypatch, reply, level):
     monkeypatch.setenv("GITHUB_TOKEN", TOKEN)
-    monkeypatch.setattr(chk, "_client", lambda timeout=20.0: httpx.Client(transport=httpx.MockTransport(reply)))
+    monkeypatch.setattr(chk, "_github_client", lambda: httpx.Client(transport=httpx.MockTransport(reply)))
     results = chk.check_internet({"root": home})
     assert results[0].level == getattr(chk, level), results
 
@@ -783,7 +783,7 @@ def test_internet_check_dates_the_copy_from_its_index_not_the_heartbeat_commit(h
             return httpx.Response(200, json=files[name]) if name in files else httpx.Response(404)
         return httpx.Response(200, json={"full_name": chk.repo()}, headers={"date": now.strftime("%a, %d %b %Y %H:%M:%S GMT")})
 
-    monkeypatch.setattr(chk, "_client", lambda timeout=20.0: httpx.Client(transport=httpx.MockTransport(reply)))
+    monkeypatch.setattr(chk, "_github_client", lambda: httpx.Client(transport=httpx.MockTransport(reply)))
     results = chk.check_internet({"root": home})
     copy = next(r for r in results if r.title.startswith("última copia"))
     assert copy.level == chk.WARN and "hace 50 h" in copy.title and "index.json" in copy.detail

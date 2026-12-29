@@ -468,20 +468,60 @@ def test_what_follows_the_level_of_today_is_said():
 
 def test_a_red_that_is_coming_is_never_told_as_going_down_or_as_calm():
     """Sintético: el rojo de Lima, anunciado para el 25 y el 26, tiene hoy amarillo. Decía «baja de rojo a amarillo» la
-    víspera y el asunto del correo, «sin avisos rojos ni naranjas»."""
+    víspera y el asunto del correo, «sin avisos rojos ni naranjas». Tampoco «amarillo hoy»: la edición de las 23:37 se
+    lee en el resumen de las 07:00, con el rojo ya vigente."""
     red, yellow = {"3": ["150101"]}, {"1": ["150101"]}
     before = B.build(_feed([_made(901, "15", 3, 90, [_day(25, red)])]), None, None, CORTE - timedelta(hours=12))
     doc = B.build(_feed([_made(901, "15", 3, 90, [_day(24, yellow), _day(25, red)])]), None, None, CORTE, before)
     texts = " ".join(c["text"] for c in doc["changes"])
-    assert "Lima: amarillo hoy y rojo en los próximos días." in texts and "baja" not in texts
+    assert "Lima: amarillo; llega a rojo desde vie 25 dic, 00:00." in texts and "baja" not in texts and "hoy" not in texts
     assert "1 llega a rojo en los próximos días" in B.subject(doc) and "sin avisos" not in B.subject(doc)
     assert "Llega a rojo en los próximos días: Lima." in doc["summary"]
+
+
+def test_the_level_of_today_ends_where_a_higher_one_of_another_warning_starts():
+    """El 27 de diciembre de 2026, Áncash tenía un amarillo hasta el lunes 28 a las 23:59 y el naranja de otro aviso desde ese lunes a
+    las 00:00. El cambio decía «amarillo hasta lun 28 dic, 23:59; en los días siguientes llega a naranja», y la ficha, lo mismo."""
+    yellow, orange = {"1": ["150101"]}, {"2": ["150101"]}
+    long = _made(901, "15", 1, 90, [_day(24, yellow), _day(25, yellow), _day(26, yellow)])
+    before = B.build(_feed([long, _made(903, "15", 3, -2)]), None, None, CORTE - timedelta(hours=12))
+    doc = B.build(_feed([long, _made(902, "15", 2, 60, [_day(25, orange)])]), None, None, CORTE, before)
+    lima = next(s for s in doc["segments"] if s["code"] == "15")
+    assert (lima["label"], lima["labelLater"], lima["laterSince"], lima["until"]) == ("Amarillo", "Naranja", "2026-12-25T05:00:00+00:00", "2026-12-25T05:00:00+00:00")
+    assert "Lima: amarillo; llega a naranja desde vie 25 dic, 00:00." in [c["text"] for c in doc["changes"]]
+    # Desde las 00:00 del viernes manda el naranja, y después vuelve el amarillo.
+    assert next(m for m in doc["moments"] if m["at"] == "2026-12-25T05:00:00+00:00")["segments"][0]["label"] == "Naranja"
+
+
+def test_the_level_of_today_ends_at_the_first_higher_one_and_the_highest_is_announced():
+    """Amarillo hoy, naranja el viernes y rojo el sábado, de tres avisos: «Ahora, hasta sáb 26» callaba el naranja del viernes."""
+    zone = lambda rank, *days: [_day(d, {str(rank): ["150101"]}) for d in days]  # noqa: E731
+    items = [_made(901, "15", 1, 90, zone(1, 24, 25, 26)), _made(902, "15", 2, 60, zone(2, 25)), _made(903, "15", 3, 90, zone(3, 26))]
+    lima = _by_code(B.build(_feed(items), None, None, CORTE))["15"]
+    assert (lima["until"], lima["laterSince"], lima["coming"]) == ("2026-12-25T05:00:00+00:00", "2026-12-26T05:00:00+00:00", "llega a rojo desde sáb 26 dic, 00:00")
 
 
 def test_the_subject_says_the_red_that_is_coming_next_to_the_orange_of_today():
     red, yellow = {"3": ["150101"]}, {"1": ["150101"]}
     two = B.build(_feed([_made(901, "15", 3, 90, [_day(24, yellow), _day(25, red)]), _made(902, "20", 2, 30)]), None, None, CORTE)
     assert "0 en rojo, 1 en naranja; 1 llega a rojo en los próximos días · Piura naranja" in B.subject(two)
+
+
+def test_a_moment_keeps_every_field_of_a_department(doc):
+    """``coming`` y ``laterSince`` son nuevos: sin ellos en la lista, el sitio seguía diciendo a medianoche lo del corte."""
+    fixed = {"code", "name", "scenario", "reports", "reportsOther", "reportsUndated", "reportTitles"}
+    assert set(doc["segments"][0]) - fixed <= set(B._SEG_KEYS)
+
+
+def test_a_department_without_warnings_has_nothing_coming(doc):
+    """«Llega a sin avisos en los próximos días»: así salía cada uno en el archivo público."""
+    assert {s["coming"] for s in doc["segments"] if s["rank"] < 0} == {None}
+
+
+def test_a_level_in_force_does_not_say_when_it_started(doc):
+    here = [s for s in doc["segments"] if s["rank"] >= 1 and s["now"] and not s["rankLater"]]
+    assert here and {(s["since"], s["coming"]) for s in here} == {(None, None)}
+    assert B._arrives(3, None) == "llega a rojo en los próximos días", "un aviso que no dice cuándo empieza"
 
 
 def test_a_red_that_has_not_started_is_not_told_as_already_there():
@@ -499,7 +539,7 @@ def test_a_red_that_has_not_started_is_not_told_as_already_there():
 
 def test_a_calm_day_and_a_real_drop_are_still_told():
     calm = B.build(_feed([_made(901, "15", 1, 30)]), None, None, CORTE)
-    assert "sin avisos rojos ni naranjas" in B.subject(calm) and "Llega" not in calm["summary"]
+    assert B.subject(calm).endswith("sin avisos rojos ni naranjas") and "Llega" not in calm["summary"]
     # Si de verdad baja, lo dice.
     red_now = B.build(_feed([_made(901, "15", 3, 30)]), None, None, CORTE - timedelta(hours=2))
     down = B.build(_feed([_made(901, "15", 1, 30)]), None, None, CORTE, red_now)

@@ -1,0 +1,302 @@
+{
+ "criterio": "El titular cuenta lo que una autoridad peruana dijo o decidió sobre un daño que ya ocurre por lluvias o huaicos, o una emergencia declarada",
+ "como": "Todos los que eligió la primera regla entre el 1 de octubre y el 9 de diciembre de 2026, sin repetir; esa regla se escribió con los del 10 al 28 de diciembre. Los etiquetó Claude, no una persona. Los ocho de un sismo se cambiaron a error el 28 de diciembre, cuando el criterio pasó a pedir lluvias o huaicos",
+ "titulares": [
+  {
+   "titular": "Keiko Fujimori En Arequipa: Supervisa Evacuación De Pasajeros Tras Bloqueo En Panamericana Sur",
+   "acierta": false
+  },
+  {
+   "titular": "Gobierno declara en emergencia 34 distritos de Huánuco ante lluvias de El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno desplegará puente marítimo y aéreo para atender emergencias por El Niño",
+   "acierta": false
+  },
+  {
+   "titular": "Ministro de Vivienda anuncia declaratoria de emergencia de su sector: \"Tenemos 15 millones sin desagüe y 9 millones sin agua potable”",
+   "acierta": false
+  },
+  {
+   "titular": "Lluvias intensas en la ciudad de Tumbes dejan 55 viviendas afectadas, reporta el Indeci",
+   "acierta": true
+  },
+  {
+   "titular": "Comisión FEN: MTC avanza en la instalación de puente modular para recuperar conectividad en Chachapoyas",
+   "acierta": true
+  },
+  {
+   "titular": "Fenómeno El Niño: Gobierno prepara albergues para 30 mil evacuados ante un eventuales desastres naturales",
+   "acierta": false
+  },
+  {
+   "titular": "Huaico bloquea la Federico Basadre en Santa Rosa y el MTC envía maquinaria desde Tingo María",
+   "acierta": true
+  },
+  {
+   "titular": "Ucayali: huaico bloquea carretera Federico Basadre y MTC despliega maquinaria pesada para liberar la vía",
+   "acierta": true
+  },
+  {
+   "titular": "Comisión FEN: MTC despliega maquinaria pesada y especialistas para atender huaico que mantiene interrumpida la carretera Federico Basadre",
+   "acierta": true
+  },
+  {
+   "titular": "Ucayali: MTC inicia labores para liberar la carretera Federico Basadre tras huaico y habilita ruta alterna",
+   "acierta": true
+  },
+  {
+   "titular": "Tumbes: Mindef evacua a afectados por inundaciones hacia albergues",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno declara en emergencia 24 departamentos y el Callao por lluvias asociadas a El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno declara en emergencia 1380 distritos del Perú por lluvias intensas ante El Niño 2026-2027",
+   "acierta": true
+  },
+  {
+   "titular": "Fenómeno El Niño: Gobierno declara estado de emergencia en distritos de 25 regiones",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno de Keiko Fujimori declara en emergencia a 25 regiones por el Niño Costero",
+   "acierta": true
+  },
+  {
+   "titular": "Lluvias por El Niño: Gobierno declara en emergencia 65 distritos de Piura y otros 1.315 en el país",
+   "acierta": true
+  },
+  {
+   "titular": "Fenómeno El Niño: Gobierno declara en emergencia 1.380 distritos del Perú por lluvias intensas",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno declara emergencia en distritos de 25 regiones por El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno incluye 149 distritos de Áncash en declaratoria de estado de emergencia ante lluvias asociadas a El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Alcalde de Tumbes alerta por lluvias e inundaciones: más de 200 viviendas resultaron afectadas",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno declaró estado de emergencia 1,380 distritos en 24 departamentos del país siendo 83 distritos en Arequipa por lluvias del fenómeno del niño",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno peruano decreta emergencia en 24 departamentos ante intensas lluvias",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno declara en Emergencia por El Niño a 40 distritos de Ica y deja a tres fuera del decreto",
+   "acierta": true
+  },
+  {
+   "titular": "Tumbes: alcalde reporta un fallecido, mil agricultores afectados y cerca de 300 viviendas dañadas en Papayal por lluvias",
+   "acierta": true
+  },
+  {
+   "titular": "Minem declara en emergencia el abastecimiento nacional de combustibles por El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Minem declara emergencia en hidrocarburos hasta por ocho meses por fenómeno El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno declara en emergencia el abastecimiento de combustible por hasta ocho meses ante El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Minem declara en emergencia el abastecimiento de combustibles por El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Fenómeno El Niño: Gobierno declara en emergencia el abastecimiento de combustibles a nivel nacional",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno declara en emergencia abastecimiento de combustibles por fenómeno El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "MINEM declara en emergencia el abastecimiento de combustibles ante Fenómeno El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno declara emergencia en abastecimiento de combustibles por ocho meses ante El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno declara en emergencia el abastecimiento nacional de combustibles ante El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno declara en emergencia abastecimiento de combustibles por El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno declara en emergencia el abastecimiento de combustibles en todo el Perú por el fenómeno El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Sismo de magnitud 6.7 en Junín deja un fallecido y 853 damnificados, informa el INDECI - Entrevistas ADN",
+   "acierta": false
+  },
+  {
+   "titular": "Sismo de 6.7 en Junín: Indeci y Gore reportan viviendas afectadas, cortes de luz y bloqueo parcial en vía San Ramón–Tarma",
+   "acierta": false
+  },
+  {
+   "titular": "Sismo en Junín: Indeci y Gore reportan viviendas afectadas, cortes de luz y bloqueo parcial en vía San Ramón–Tarma",
+   "acierta": false
+  },
+  {
+   "titular": "Sismo de 6,7 en Junín: Indeci reporta daños en cuatro regiones, afectaciones en un hospital y carreteras bloqueadas por rocas",
+   "acierta": false
+  },
+  {
+   "titular": "¡ALERTA EN PERÚ! Revelan IMPACTANTES FOTOS de los DAÑOS tras el fuerte SISMO de 6.7 en Junín: INDECI confirma casas afectadas y vías bloqueadas",
+   "acierta": false
+  },
+  {
+   "titular": "Sismos en Junín dejan 127 viviendas dañadas, ocho heridos y vías afectadas, reporta Indeci",
+   "acierta": false
+  },
+  {
+   "titular": "Indeci: Sismo de magnitud 6.7 en Junín ha dejado un fallecido y más de 800 damnificados",
+   "acierta": false
+  },
+  {
+   "titular": "Sismos en Junín dejan más de 850 damnificados, 612 afectados y un fallecido, reporta Indeci",
+   "acierta": false
+  },
+  {
+   "titular": "Lluvias afectan Sullana: alcalde reporta al menos 2 000 damnificados en el Canal Vía",
+   "acierta": true
+  },
+  {
+   "titular": "Fenómeno El Niño en Perú: carreteras con tránsito interrumpido HOY, según Sutrán",
+   "acierta": true
+  },
+  {
+   "titular": "FEN: Sutran exhorta a conductores evitar atravesar desniveles inundados o vías bloqueadas por huaicos y lluvias",
+   "acierta": false
+  },
+  {
+   "titular": "Gobierno refuerza acciones de rescate y evacuación de aguas ante intensas lluvias en Piura",
+   "acierta": false
+  },
+  {
+   "titular": "Sutran exhorta a conductores evitar atravesar desniveles inundados o vías bloqueadas por huaicos y lluvias",
+   "acierta": false
+  },
+  {
+   "titular": "Sutran reporta 10 alertas viales debido a lluvias en el norte: tres vías interrumpidas",
+   "acierta": true
+  },
+  {
+   "titular": "Sutran reporta 10 vías afectadas por lluvias en el norte: cuatro están interrumpidas y seis restringidas hoy",
+   "acierta": true
+  },
+  {
+   "titular": "SUTRAN ALERTA SOBRE VÍAS NACIONALES INTERRUMPIDAS POR LLUVIAS DEL NIÑO COSTERO: CONOCE CÓMO CONSULTAR EL ESTADO DE LAS CARRETERAS",
+   "acierta": false
+  },
+  {
+   "titular": "Lluvias por El Niño afectan carreteras: Sutran reporta ocho vías bloqueadas y 11 restringidas",
+   "acierta": true
+  },
+  {
+   "titular": "Gobierno declara en emergencia seis aeropuertos para proteger su infraestructura ante las intensas lluvias",
+   "acierta": true
+  },
+  {
+   "titular": "Fenómeno El Niño: MTC declara en emergencia...",
+   "acierta": true
+  },
+  {
+   "titular": "Sutran exhorta a conductores a evitar cruzar vías inundadas o bloqueadas por huaicos y lluvias",
+   "acierta": false
+  },
+  {
+   "titular": "MTC declara en emergencia seis aeropuertos ante las intensas lluvias",
+   "acierta": true
+  },
+  {
+   "titular": "Ministerio de Cultura declara en emergencia el complejo arqueológico de Kuélap en Amazonas ante fenómeno El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Fenómeno El Niño pone en alerta a seis aeropuertos: MTC oficializa medida de emergencia en terminales aéreos por fuertes lluvias",
+   "acierta": true
+  },
+  {
+   "titular": "MTC declara en emergencia seis aeropuertos ante intensas lluvias por fenómeno El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Más de 400 personas fueron rescatadas y evacuadas tras lluvias en Piura, señaló Comando FEN",
+   "acierta": true
+  },
+  {
+   "titular": "MTC declara en emergencia seis aeropuerto por el Fenómeno El Niño",
+   "acierta": true
+  },
+  {
+   "titular": "Lluvias: Sutrán reporta vías restringidas e interrumpidas en seis regiones del país",
+   "acierta": true
+  },
+  {
+   "titular": "Sutran reporta cinco vías interrumpidas y nueve restringidas en la red nacional",
+   "acierta": true
+  },
+  {
+   "titular": "Seis aeropuertos del Perú fueron declarados en emergencia ante el fenómeno El Niño: MTC explica los alcances de la medida",
+   "acierta": true
+  },
+  {
+   "titular": "Lluvias en Piura dejan más de 900 damnificados, señaló Marco Vinelli, titular del Midagri",
+   "acierta": true
+  },
+  {
+   "titular": "Fenómeno El Niño: gobierno declara estado de emergencia en 544 distritos de 14 regiones",
+   "acierta": true
+  },
+  {
+   "titular": "Comando FEN: emergencia en Piura deja más de 900 damnificados y Gobierno reforzará medidas para mitigar su impacto",
+   "acierta": true
+  },
+  {
+   "titular": "Comando FEN: emergencia en Piura deja más de 900 damnificados",
+   "acierta": true
+  },
+  {
+   "titular": "Indeci: lluvias en Piura dejan más de 6000 damnificados y 2000 viviendas afectadas",
+   "acierta": true
+  },
+  {
+   "titular": "Más de 6.000 damnificados y 2.020 viviendas afectadas dejan las lluvias en Piura, según Indeci",
+   "acierta": true
+  },
+  {
+   "titular": "Comando FEN: Gobierno culmina labores de evacuación de aguas en El Chilcal e Ignacio Merino y mantiene atención a familias afectadas",
+   "acierta": false
+  },
+  {
+   "titular": "Lluvias en Cusco: huaico bloquea carretera a Quillabamba y Provías continúa limpieza",
+   "acierta": true
+  },
+  {
+   "titular": "Comando FEN inspecciona cuencas ciegas de El Chilcal e Ignacio Merino en Piura para acelerar la evacuación de aguas",
+   "acierta": false
+  }
+ ]
+}

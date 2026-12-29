@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from enso.tablero import ext_senamhi as s
-from enso.tablero.ext_base import FuenteCaida, departamentos, desde_iso
+from enso.tablero.ext_base import FuenteCaida, departamentos, desde_iso, distritos
 from tests.test_tablero_externo import FIXTURES, contexto
 
 AHORA = "2026-12-24T15:19:00Z"  # 10:19 de Lima, cuando se guardaron las respuestas
@@ -382,6 +382,29 @@ def test_quebradas_cuenta_distritos_y_no_filas():
     assert sorted(por_distrito) == sorted(r for r in a_mano.values() if r)  # todos los nombres tienen su UBIGEO
     imaza = filas["aviso-quebradas:010205"]
     assert (imaza["ambito"]["nombre"], imaza["nivel"]["rango"]) == ("Imaza", a_mano[("AMAZONAS", "BAGUA", "IMAZA")])
+
+
+def test_un_distrito_nuevo_lleva_el_aviso_del_que_se_separo_sin_sumar_al_total(tmp_path):
+    """El 28-12-2026 las quebradas en aviso dentro de La Morada iban a nombre de Cholón, y el mapa decía «sin aviso» en La Morada."""
+    def fila(dep, prov, dist, nivel):
+        f = {**json.loads(json.dumps(filas_de("quebradas")[0])), "id": dist}
+        f["properties"].update(nombdep=dep, nombprov=prov, nombdist=dist, nivel=f"Nivel {nivel}")
+        return f
+
+    filas = [fila("HUANUCO", "MARAÑON", "CHOLON", 4), fila("HUANUCO", "LEONCIO PRADO", "JOSE CRESPO Y CASTILLO", 4),
+             fila("HUANUCO", "LEONCIO PRADO", "PUCAYACU", 2)]
+    lectura = s.quebradas(con_filas(tmp_path, "quebradas", filas, "2026-12-18T18:00:00Z"))
+    por = {i["id"]: i for i in lectura.indicadores}
+    assert por["aviso-quebradas-origen:100704"]["nivel"]["rango"] == 3  # La Morada, de Cholón
+    assert por["quebradas-distritos:PE"]["valor"] == 3  # lo que dice el SENAMHI, sin los nuevos
+    assert "aviso-quebradas-origen:100607" not in por, "a Pucayacu el SENAMHI sí lo nombra: manda lo suyo"
+    assert "aviso-quebradas-origen:250307" not in por, "Padre Abad no está en aviso"
+
+
+def test_los_distritos_nuevos_y_su_origen_existen_y_son_del_mismo_departamento():
+    todos = set(distritos())
+    for nuevo, de in s.ORIGEN.items():
+        assert {nuevo, *de} <= todos and nuevo not in de and {o[:2] for o in de} == {nuevo[:2]}, nuevo
 
 
 def test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy():

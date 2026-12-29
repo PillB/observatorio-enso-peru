@@ -33,17 +33,19 @@ export const TILES = {
   11: [5, 1], '03': [5, 3], 21: [5, 4], '04': [6, 2], 18: [6, 3], 23: [7, 3],
 };
 export const ABBR = { '01': 'AMA', '02': 'ANC', '03': 'APU', '04': 'ARE', '05': 'AYA', '06': 'CAJ', '07': 'CAL', '08': 'CUS', '09': 'HVC', 10: 'HUC', 11: 'ICA', 12: 'JUN', 13: 'LAL', 14: 'LAM', 15: 'LIM', 16: 'LOR', 17: 'MDD', 18: 'MOQ', 19: 'PAS', 20: 'PIU', 21: 'PUN', 22: 'SAM', 23: 'TAC', 24: 'TUM', 25: 'UCA' };
-const TIER = { inmediata: ['Importante', 'r3'], resumen: ['Menor', 'r1'], ninguna: ['No se envía', 'un'], inicial: ['Primer boletín', 'un'] };
-const TIER_MAIL = { inmediata: ['Correo tras la actualización', 'r3'], resumen: ['En el resumen diario', 'r1'], ninguna: ['No se envía', 'un'] };
+const TIER = { inmediata: ['Importante', 'r3'], resumen: ['Menor', 'r1'], ninguna: ['No se envía', 'un'], inicial: ['Primer boletín', 'un'], correccion: ['Corrección', 'r2'] };
+const TIER_MAIL = { inmediata: ['Correo tras la actualización', 'r3'], resumen: ['En el resumen diario', 'r1'], ninguna: ['No se envía', 'un'], correccion: ['Correo a quien lo recibió', 'r2'] };
 export const VARIANTS = [['mapa', 'Mapa'], ['mosaico', 'Mosaico'], ['ficha', 'Ficha']];
 const FREQ = [
-  ['todo', 'Avisos importantes tras cada actualización del sitio y un resumen diario', 'Recomendado para equipos de gestión del riesgo.'],
+  ['todo', 'Avisos importantes tras cada actualización del sitio (normalmente dos o más al día) y un resumen diario', 'Recomendado para equipos de gestión del riesgo.'],
   ['importantes', 'Solo avisos importantes', 'Rojo o naranja nuevo, un departamento que sube, otro estado del ENFEN.'],
   ['diario', 'Un solo correo al día', 'El resumen de las 7:00 (hora de Lima), con todo lo que cambió.'],
   ['semanal', 'Un solo correo a la semana', 'El resumen de los lunes a las 7:00 (hora de Lima), con todo lo que cambió.'],
 ];
 
 const fmtWhen = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+/** La celda «Daños 72 h». Un reporte sin fecha legible puede ser de hoy: un 0 solo se leería como calma. Igual que ``damage_count``. */
+export const damageCount = (s) => `${s.reports}${s.reportsUndated ? ` + ${s.reportsUndated} sin fecha` : ''}`;
 /** «mié 11 nov 23:59» en hora de Lima; vacío si la fecha no se entiende (una fecha rota no tumba la pestaña). */
 export const when = (iso) => {
   const t = iso ? Date.parse(iso) : NaN;
@@ -65,7 +67,7 @@ export function alMomento(doc, now = Date.now()) {
   if (!m) return doc;
   const by = Object.fromEntries((m.segments || []).map((s) => [s.code, s]));
   const segments = doc.segments.map((s) => ({ ...s, ...by[s.code] })).sort((a, b) => a.position - b.position);
-  return { ...doc, momentAt: m.at, segments, counts: m.counts, timeline: m.timeline, summary: m.summary, headline: m.headline, whatsapp: m.whatsapp };
+  return { ...doc, momentAt: m.at, segments, counts: m.counts, timeline: m.timeline, summary: m.summary, headline: m.headline, whatsapp: m.whatsapp, unplaced: m.unplaced };
 }
 
 /** Milisegundos hasta el próximo momento en que cambia algo, o null si no queda ninguno. */
@@ -78,14 +80,23 @@ export function faltaParaCambio(doc, now = Date.now()) {
 export function segWhen(s, now = null) {
   if (s.rank < 0) return '—';
   if (!s.now && s.since) return `Desde ${when(s.since)}`;
-  if (now !== null && segExpired(s, now)) return s.until ? `Venció ${when(s.until)}` : 'Sin dato nuevo de la fuente';
-  return `Ahora${s.until ? `, hasta ${when(s.until)}${thenText(s)}` : ''}`;
+  return (now !== null && past(s, now) && overText(s)) || `Ahora${s.until ? `, hasta ${when(s.until)}${thenText(s)}` : ''}`;
+}
+/** Cuándo, si ya pasó la hora en que terminaba el nivel: lo que venía después o, si no venía nada más alto, que venció. */
+function overText(s) {
+  if (s.coming) return s.coming[0].toUpperCase() + s.coming.slice(1);
+  if (s.rankLater) return '';
+  return s.until ? `Venció ${when(s.until)}` : 'Sin dato nuevo de la fuente';
 }
 /** «; después, naranja» o «; después, otra vez rojo»: el nivel que queda cuando termina el de hoy. */
 const thenText = (s) => (s.rankThen ? `; después, ${s.rankThen === s.rank ? 'otra vez ' : ''}${s.labelThen.toLowerCase()}` : '');
 
-/** Los avisos del nivel más alto de un departamento ya vencieron a la hora ``now``. */
-export const segExpired = (s, now = Date.now()) => s.rank >= 0 && s.now && Boolean(s.ended || s.until) && Date.parse(s.ended || s.until) < now;
+/** Ya pasó la hora en que terminaba el nivel de un departamento. */
+const past = (s, now) => s.rank >= 0 && s.now && Date.parse(s.ended || s.until || '') < now;
+
+/** Los avisos del nivel más alto de un departamento ya vencieron a la hora ``now``. Si después venía uno más alto, no se da por vencido:
+ * en una edición más vieja que sus momentos, el amarillo termina justo donde empieza el rojo. */
+export const segExpired = (s, now = Date.now()) => past(s, now) && !s.rankLater;
 
 /** Avisos de la edición que ya vencieron a la hora ``now`` (la edición es una foto del corte). */
 export function expiredSince(doc, now = Date.now()) {
@@ -217,7 +228,7 @@ export function segRow(s, events, now) {
       <ul>${evs.map((e) => html`<li>${evChip(s, e)} <a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a>
         <span class="muted small">${e.institution}${e.alsoBy?.length ? ` (también ${e.alsoBy.join(', ')})` : ''} · ${e.phase === 'proxima' && Date.parse(e.from) > now ? `desde ${when(e.from)}` : e.until ? `${Date.parse(e.until) < now ? 'venció' : 'el aviso termina'} ${when(e.until)}` : 'en curso'}${e.approx ? ' · ≈ lugar aproximado' : ''}</span></li>`)}</ul></details>` : '—'}</td>
     <td data-label="Riesgo CENEPRED" class="small">${sc.districts ? html`<span class="bol-risk" role="img" aria-label="${pct} % de sus distritos en riesgo muy alto"><span style="width:${pct}%"></span></span>${F.fmtNumber(sc.muyAlto)} muy alto · ${F.fmtNumber(sc.alto)} alto <span class="muted">de ${F.fmtNumber(sc.districts)}</span>` : html`<span class="muted">sin escenario</span>`}</td>
-    <td data-label="Daños 72 h" class="num">${s.reports}</td></tr>`;
+    <td data-label="Daños 72 h" class="num">${damageCount(s)}</td></tr>`;
 }
 
 /** Qué filas se muestran: las diez primeras con aviso, las 25, o las de un nivel (contadores). */
@@ -226,9 +237,9 @@ function visibleRows(doc, st) {
   return st.all ? doc.segments : doc.segments.filter((s) => s.rank >= 0).slice(0, TOP);
 }
 
-/** Sin filas. Con «en rojo» elegido y la pestaña abierta, al terminar el último rojo la tabla decía que ningún
+/** Sin filas. Un aviso sin un departamento legible no está en ninguna: lo dice la nota (``unplaced_text``, boletin.py). Con «en rojo» elegido y la pestaña abierta, al terminar el último rojo la tabla decía que ningún
  * departamento tiene avisos, con otros en naranja o a la espera de la próxima actualización. */
-export const emptyText = (st) => (st.level === null ? 'Ningún departamento tiene avisos oficiales vigentes o próximos relacionados con El Niño.'
+export const emptyText = (st, doc) => (st.level === null ? doc?.unplaced || 'Ningún departamento tiene avisos oficiales vigentes o próximos relacionados con El Niño.'
   : 'Ningún departamento tiene ahora el nivel elegido. Toque «Quitar el filtro» para ver los demás.');
 
 function tableHead(doc, st) {
@@ -260,16 +271,29 @@ function table(doc, st, now) {
   const green = doc.segments.filter((s) => s.rank < 0);
   return html`<div class="table-wrap"><table class="data bol-table"><caption class="visually-hidden">${tableHead(doc, st)}. Orden: ${(doc.order || []).join('; ')}</caption>
     <thead><tr><th scope="col">#</th><th scope="col">Departamento</th><th scope="col">Qué podría pasar · dónde</th><th scope="col">Cuándo</th><th scope="col">Fuente oficial</th><th scope="col">Distritos en riesgo (CENEPRED)</th><th scope="col">Daños 72 h</th></tr></thead>
-    <tbody>${rows.length ? rows.map((s) => segRow(s, events, now)) : html`<tr><td colspan="7">${emptyText(st)}</td></tr>`}</tbody></table></div>
+    <tbody>${rows.length ? rows.map((s) => segRow(s, events, now)) : html`<tr><td colspan="7">${emptyText(st, doc)}</td></tr>`}</tbody></table></div>
     ${tieNote(doc, st)}
-    ${!st.all && st.level === null && green.length ? html`<p class="muted small bol-green">Sin avisos relacionados con El Niño: ${joinEs(green.map((s) => s.name))}.</p>` : ''}`;
+    ${!st.all && st.level === null && !doc.unplaced && green.length ? html`<p class="muted small bol-green">Sin avisos relacionados con El Niño: ${joinEs(green.map((s) => s.name))}.</p>` : ''}`;
 }
+
+/** Las correcciones que valen hoy (python/enso/correcciones.py): quien vio el error en el sitio también se entera. En papel, solo
+ * el título, para que la hoja siga siendo una. */
+function correctionsBlock(doc) {
+  return (doc.corrections || []).map((x) => html`<div class="bol-changes bol-fix" role="note"><h3>${x.subject}</h3>
+    <div class="no-print">${x.inForce?.length ? html`<p>Avisos oficiales que rigen o se esperan ahí:</p><ul>${x.inForce.map((f) => html`<li>${f.text}</li>`)}</ul>` : ''}
+      <p>Qué dijimos y qué decía el aviso:</p><ul>${(x.rows || []).map((r) => html`<li>${r.text}</li>`)}</ul>
+      ${(x.paragraphs || []).map((t) => html`<p>${t}</p>`)}<p><a href="${safeUrl(x.url)}" rel="noopener" target="_blank">${x.linkText}</a></p></div>
+    <p class="print-only">Detalle en la pestaña Boletín del sitio.</p></div>`);
+}
+
+/** El enlace de un cambio a lo que publicó la institución (``_official_link``, boletin.py). */
+const officialLink = (c) => (c.url ? html` <a href="${safeUrl(c.url)}" target="_blank" rel="noopener">Fuente oficial</a>` : '');
 
 function changesBlock(doc) {
   const ch = (doc.changes || []).filter((c) => c.rule !== 'inicial');
   if (!ch.length) return '';
   const same = doc.editionAt && doc.editionAt !== doc.cutoff, { van, faltan } = corta(ch, 6);
-  return html`<div class="bol-changes" role="note"><strong>Qué cambió en la edición N° ${doc.edition}${same ? ` (${when(doc.editionAt)})` : ''}:</strong><ul>${van.map((c) => html`<li><span class="lvl lvl-s lvl-${TIER[c.tier]?.[1] || 'un'}">${TIER[c.tier]?.[0] || c.tier}</span> ${c.text}</li>`)}</ul>${faltan ? html`<p class="small">Y ${faltan} cambios más. <button type="button" class="linkish" data-open="bol-recent">Ver todos los cambios</button></p>` : ''}</div>`;
+  return html`<div class="bol-changes" role="note"><strong>Qué cambió en la edición N° ${doc.edition}${same ? ` (${when(doc.editionAt)})` : ''}:</strong><ul>${van.map((c) => html`<li><span class="lvl lvl-s lvl-${TIER[c.tier]?.[1] || 'un'}">${TIER[c.tier]?.[0] || c.tier}</span> ${c.text}${officialLink(c)}</li>`)}</ul>${ch.length > 3 ? html`<p class="print-only">Y ${ch.length - 3} más, en la pestaña Boletín del sitio.</p>` : ''}${faltan ? html`<p class="small no-print">Y ${faltan} cambios más. <button type="button" class="linkish" data-open="bol-recent">Ver todos los cambios</button></p>` : ''}</div>`;
 }
 
 function enfenLine(doc, now) {
@@ -320,6 +344,7 @@ function sheet(doc, geo, st, now) {
   return html`<article class="bol-sheet card" id="bol-sheet" data-form="${st.variant}" aria-labelledby="bol-h">
     ${topHeader(doc, st)}
     ${enfenLine(doc, now)}
+    ${correctionsBlock(doc)}
     ${changesBlock(doc)}
     <div class="bol-half" data-tour-id="boletin-map">
       <div class="bol-map"><div class="bol-map-head"><strong>Nivel más alto de los avisos oficiales</strong>${variantSwitch(st.variant)}</div>
@@ -372,7 +397,7 @@ function probStack(doc) {
 function depCards(doc, st, now) {
   const events = Object.fromEntries((doc.events || []).map((e) => [e.key, e]));
   const rows = visibleRows(doc, st);
-  if (!rows.length) return html`<p>${emptyText(st)}</p>`;
+  if (!rows.length) return html`<p>${emptyText(st, doc)}</p>`;
   return html`<ol class="fc-cards">${rows.map((s) => {
     const sc = s.scenario;
     const pct = sc.districts ? Math.round((100 * sc.muyAlto) / sc.districts) : 0;
@@ -383,7 +408,7 @@ function depCards(doc, st, now) {
       <dl class="fc-facts small"><div><dt>Cuándo</dt><dd>${segWhen(s, now)}</dd></div>
         <div><dt>Fuente</dt><dd>${joinEs(s.institutionsAll || s.institutions) || '—'}${n ? ` (${n})` : ''}</dd></div>
         <div><dt>Riesgo CENEPRED</dt><dd>${sc.districts ? html`<span class="bol-risk" role="img" aria-label="${pct} % muy alto"><span style="width:${pct}%"></span></span>${pct} % muy alto` : 'sin escenario'}</dd></div>
-        <div><dt>Daños 72 h</dt><dd>${s.reports}</dd></div></dl></li>`;
+        <div><dt>Daños 72 h</dt><dd>${damageCount(s)}</dd></div></dl></li>`;
   })}</ol>`;
 }
 
@@ -392,6 +417,7 @@ function ficha(doc, st, now) {
     ${topHeader(doc, st, false)}
     <div class="fc-switch">${variantSwitch(st.variant)}</div>
     ${ladder(doc)}
+    ${correctionsBlock(doc)}
     ${changesBlock(doc)}
     <div class="fc-grid" data-tour-id="boletin-map">
       ${keyMessages(doc)}
@@ -411,15 +437,32 @@ function ficha(doc, st, now) {
 }
 
 // ---------------------------------------------------------------------------------------------- tarjeta y correo
-/** Los reportes de daños de un departamento. ``s.reports`` cuenta los que hay en feed.json, que deja fuera los más viejos si no caben; la lista
- * de una edición de antes traía solo los 30 más nuevos del país, y un departamento con reportes podía decir que no tenía. */
-function damageReports(s, reps) {
-  if (!s.reports) return html`<p class="small muted">Sin reportes de daños del INDECI en 72 h.</p>`;
+const fmtDay = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', day: 'numeric', month: 'long', year: 'numeric' });
+/** De qué es un reporte que no es de una emergencia de estas horas. Solo el día, con su año: la hora puede no venir en el reporte. */
+const factText = (r) => (r.fact === 'inminente' ? 'peligro inminente: todavía no ocurre' : r.occurred ? `ocurrió el ${fmtDay.format(new Date(r.occurred))}` : 'no se leyó cuándo ocurrió; puede ser reciente');
+
+const OTHER_FACTS = new Set(['anterior', 'inminente', 'sin-fecha']);
+
+/** Los reportes que publicó el INDECI en estas horas y no son de una emergencia ocurrida en ellas: primero lo que viene o puede ser de hoy. */
+function otherReports(all) {
+  if (!all.length) return '';
+  const viejo = (r) => r.fact === 'anterior', reps = [...all.filter((r) => !viejo(r)), ...all.filter(viejo)], { van, faltan } = corta(reps, 4);
+  const lista = (rs) => html`<ul class="small">${rs.map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title} <span class="muted">(${factText(r)})</span></li>`)}</ul>`;
+  return html`<p class="small"><strong>${reps.length === 1 ? 'Otro reporte publicado' : 'Otros reportes publicados'} en esas horas: ${reps.length}</strong></p>${lista(van)}
+    ${faltan ? html`<details class="small"><summary>Ver ${faltan} reportes más</summary>${lista(reps.slice(van.length))}</details>` : ''}`;
+}
+
+/** Los reportes de daños de un departamento. ``s.reports`` cuenta los de hechos ocurridos en 72 h que hay en feed.json; la lista de una
+ * edición de antes traía solo los 30 más nuevos del país, y un departamento con reportes podía decir que no tenía. */
+function damageReports(s, all) {
+  const reps = all.filter((r) => !OTHER_FACTS.has(r.fact)), resto = all.filter((r) => OTHER_FACTS.has(r.fact)), otros = otherReports(resto);
+  const ninguna = resto.some((r) => r.fact === 'sin-fecha') ? 'Ninguna emergencia con fecha' : 'Sin emergencias ocurridas';
+  if (!s.reports) return html`<p class="small muted">${ninguna} en las 72 h anteriores al corte, según los reportes del INDECI.</p>${otros}`;
   const { van, faltan } = corta(reps, 4), fuera = s.reports - reps.length;
   const lista = (rs) => html`<ul class="small">${rs.map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title}</li>`)}</ul>`;
-  return html`<p class="small"><strong>Daños reportados en 72 h (INDECI): ${s.reports}</strong></p>${lista(van)}
+  return html`<p class="small"><strong>Emergencias ocurridas en las 72 h anteriores al corte (INDECI): ${s.reports}</strong></p>${lista(van)}
     ${faltan ? html`<details class="small"><summary>Ver ${faltan} reportes más</summary>${lista(reps.slice(van.length))}</details>` : ''}
-    ${fuera > 0 ? html`<p class="small muted">Y ${fuera} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
+    ${fuera > 0 ? html`<p class="small muted">Y ${fuera} más en <a href="#/noticias">Noticias</a>.</p>` : ''}${otros}`;
 }
 
 export function depDetail(doc, code, now) {
@@ -431,7 +474,7 @@ export function depDetail(doc, code, now) {
   const reps = (doc.reports || []).filter((r) => (r.deps || []).includes(code));
   const sc = s.scenario;
   return html`<div class="bol-depcard" role="region" aria-label="${s.name}"><div class="section-head"><strong>${s.position}. ${s.name}</strong> ${chip(s, true)}<button type="button" class="linkish" data-close>Cerrar</button></div>
-    ${s.rank < 0 ? html`<p class="small">Ninguna institución tiene un aviso vigente o próximo relacionado con El Niño aquí. No quiere decir que no haya peligro.</p>`
+    ${s.rank < 0 ? html`<p class="small">${doc.unplaced || 'Ninguna institución tiene un aviso vigente o próximo relacionado con El Niño aquí. No quiere decir que no haya peligro.'}</p>`
       : html`<p class="small">${s.hazards.join(' · ')} · ${segWhen(s, now)}${s.places.length ? ` · ${joinEs(s.places)}` : ''}</p>
         ${avisos(van)}${faltan ? html`<details class="small"><summary>Ver ${faltan} avisos más</summary>${avisos(evs.slice(van.length))}</details>` : ''}`}
     ${damageReports(s, reps)}
@@ -469,7 +512,7 @@ function deliveryCard(doc) {
     <details class="more"><summary>Cuándo llega un correo</summary><p>Cada actualización arma una edición nueva solo si algo cambió.</p>
       <div class="table-wrap"><table class="data bol-rules"><thead><tr><th scope="col">Situación</th><th scope="col">Qué se hace</th></tr></thead>
       <tbody>${(doc.rules || []).map((r) => html`<tr><td>${r.when}</td><td><span class="lvl lvl-s lvl-${TIER_MAIL[r.tier]?.[1] || 'un'}">${TIER_MAIL[r.tier]?.[0] || r.tier}</span></td></tr>`)}</tbody></table></div></details>
-    ${recent.length > 1 ? html`<details class="more" id="bol-recent"><summary>Ediciones anteriores y sus cambios (${recent.length})</summary><ol class="bol-recent">${recent.map((r) => html`<li><details><summary><strong>N° ${r.edition}</strong> · ${when(r.at)} · ${(r.changes || []).length} ${(r.changes || []).length === 1 ? 'cambio' : 'cambios'}</summary><ul>${(r.changes || []).map((c) => html`<li>${c.text}</li>`)}</ul></details></li>`)}</ol></details>` : ''}
+    ${recent.length > 1 ? html`<details class="more" id="bol-recent"><summary>Ediciones anteriores y sus cambios (${recent.length})</summary><ol class="bol-recent">${recent.map((r) => html`<li><details><summary><strong>N° ${r.edition}</strong> · ${when(r.at)} · ${(r.changes || []).length} ${(r.changes || []).length === 1 ? 'cambio' : 'cambios'}</summary><ul>${(r.changes || []).map((c) => html`<li>${c.text}${officialLink(c)}</li>`)}</ul></details></li>`)}</ol></details>` : ''}
   </section>`;
 }
 

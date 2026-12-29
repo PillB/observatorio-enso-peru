@@ -59,7 +59,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
-      - run: pip install -q --no-cache-dir -r python/requirements.txt jsonschema==4.26.0
+      - run: pip install -q --no-cache-dir -r python/requirements.txt -c python/requirements-dev.txt jsonschema
 
       # La memoria entre corridas: el corte de las 07:00, el último aviso y la sala de dengue ya leída. Si se pierde,
       # la corrida siguiente tarda un minuto más y no hay «desde ayer» hasta el otro día.
@@ -79,6 +79,12 @@ jobs:
           path: ${{ runner.temp }}/tablero-lento.json
           key: enso-tablero-lento-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: enso-tablero-lento-
+
+      # Los reportes del COEN son PDF con cuadros. Sin este programa siguen los ya leídos, y el reporte de la corrida lo dice.
+      - name: Install the PDF text reader (poppler)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
       - name: Read the sources and build the document
         id: externo

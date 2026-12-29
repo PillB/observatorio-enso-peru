@@ -32,7 +32,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Iterable, Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from . import rios
+from . import rios, tsunami
 from .archive import news_page
 from .documentos import COEN_FEED, MAX_FEED_PAGES, feed_page
 from .feedparse import LIMA, MAX_FEED_BYTES, FeedError, parse as parse_any, truncated
@@ -65,6 +65,9 @@ class Feed:
     max_bytes: int = MAX_FEED_BYTES
     #: Peligros que cubre una fuente oficial de alertas (para el registro de fuentes).
     covers: tuple[str, ...] = ()
+    #: Textos que hacen relevante una entrada aunque no nombre al Perú: los sismos cuya amenaza ya se mostró
+    #: (``sourcefeed.open_quakes``). El mensaje final del PTWC no repite la lista de costas.
+    follow: tuple[str, ...] = ()
     #: Capa de ArcGIS (``adapter="arcgis"``): el nombre que la capa del URL tiene en el servidor. Una capa vacía no
     #: trae campos, así que «sin avisos vigentes» y «la capa se renumeró o se retiró» se ven iguales: cuando llega
     #: vacía se comprueba el nombre en el listado del servicio (``check_layer``).
@@ -872,6 +875,18 @@ def _kind(i: dict) -> str:
     return f.kind if f else "diario"
 
 
+def official(feed_id: Optional[str]) -> bool:
+    """Un feed de avisos oficiales: lo que trae alimenta el mapa de alertas y el boletín."""
+    f = FEED_BY_ID.get(feed_id or "")
+    return bool(f and f.covers)
+
+
+def _cluster_link(i: dict) -> dict:
+    """Una nota de un grupo. ``official`` marca los avisos oficiales, que nunca se retiran a pedido (``enso/retiradas.py``)."""
+    return {"id": i["id"], "title": i["title"], "url": i["link"], "outlet": _outlet(i), "published": i.get("published"),
+            "kind": i.get("kind") or _kind(i), "archive": news_page(i), **({"official": True} if official(i.get("feed")) else {})}
+
+
 def _without_title(i: dict) -> str:
     """El resumen sin el titular repetido al comienzo (algunos medios lo repiten)."""
     summ, title = i["summary"].strip(), i["title"].strip().rstrip(".")
@@ -912,15 +927,26 @@ def _unique_in_group(items: list[dict], tokens: list[set[str]]) -> list[dict]:
     return list(uniq.values())
 
 
+ENLACES = 8
+
+
+def _shown(its: list[dict]) -> list[dict]:
+    """Las notas que lista un grupo grande: la que le da el titular y las más nuevas, en orden. Antes eran las ocho más viejas: el 28 de
+    diciembre de 2026 el grupo de la Panamericana Sur no enlazaba el cierre de 15 días ni los 47 huaicos."""
+    return its if len(its) <= ENLACES else [its[0], *its[1 - ENLACES:]]
+
+
+def vigentes(items: list[dict], current: Iterable[dict] = ()) -> list[dict]:
+    """Cada nota una vez, aunque tenga otro enlace o titular: la versión que el feed trae hoy, o la última vista."""
+    current = list(current)
+    return _display_versions(latest_versions(items, current), _shared_links(items) | _shared_links(current))
+
+
 def cluster(items: list[dict], now: datetime, days: int = 14, current: Iterable[dict] = ()) -> list[dict]:
     """Grupos de entradas similares de los últimos ``days`` días, más recientes primero. ``current``: las entradas
     leídas en esta corrida (``latest_versions``)."""
     since = (now - timedelta(days=days)).isoformat()
-    # La misma nota con otro enlace o titular, una vez: la versión que el feed trae hoy, o la última vista.
-    current = list(current)
-    shared = _shared_links(items) | _shared_links(current)
-    items = _display_versions(latest_versions(items, current), shared)
-    recent = sorted((i for i in items if (i.get("published") or i["first_seen"]) >= since),
+    recent = sorted((i for i in vigentes(items, current) if (i.get("published") or i["first_seen"]) >= since),
                     key=lambda i: i.get("published") or i["first_seen"])
     groups: list[dict] = []
     for it in recent:
@@ -967,10 +993,7 @@ def cluster(items: list[dict], now: datetime, days: int = 14, current: Iterable[
             "hazards": list(dict.fromkeys(h for i in its for h in (i.get("hazards") or hazards(i["title"], i.get("summary", ""))))),
             "departments": list(dict.fromkeys(d for i in its for d in (i.get("departments") or []))),
             "places": places,  # todos: la tarjeta muestra tres y dice cuántos faltan
-            "links": [{"id": i["id"], "title": i["title"], "url": i["link"], "outlet": _outlet(i),
-                       "published": i.get("published"), "kind": i.get("kind") or _kind(i),
-                       "archive": news_page(i)}
-                      for i in its][:8],
+            "links": [_cluster_link(i) for i in _shown(its)],
         })
     out.sort(key=lambda g: (g["last"], g["count"]), reverse=True)
     return out
@@ -996,7 +1019,7 @@ def _csv_value(i: dict, k: str) -> str:
 
 def read_jsonl(text: str) -> list[dict]:
     out = []
-    for line in text.splitlines():
+    for line in text.split("\n"):  # no splitlines(): un titular puede traer U+2028, que JSON no escapa
         line = line.strip()
         if not line:
             continue
@@ -1292,6 +1315,13 @@ def _empty_layer_moved(f: Feed, parsed, fetch, st: dict, listings: Optional[dict
     return moved
 
 
+def _followed(f: Feed, summary: str) -> bool:
+    """El final de un sismo que ya se publicó, aunque no nombre al Perú. Uno que sigue la amenaza y no lo nombra no se publica: no
+    dice nada del Perú («FOR OTHER AREAS… A FORECAST HAS NOT YET BEEN COMPUTED»), y vale el último que sí lo nombró. Entre 2016 y
+    2026 pasó en tres sismos, los tres con olas de menos de 0,3 m para el Perú: salían en rojo."""
+    return any(x in summary for x in f.follow) and tsunami.ptwc_estado("", summary) != "threat"
+
+
 def _entry_text(f: Feed, e: dict, oldest: str) -> Optional[tuple[str, str, str, str]]:
     """Medio, titular, resumen y motivo de relevancia de una entrada, o None si no es una nota que interese."""
     if oldest and (not e["published"] or e["published"] < oldest):
@@ -1301,7 +1331,7 @@ def _entry_text(f: Feed, e: dict, oldest: str) -> Optional[tuple[str, str, str, 
         return None  # publicaciones en redes sociales, no notas de prensa
     title = _strip_outlet(e["title"], outlet)
     summary = _strip_summary(e["summary"], e["title"], title, outlet)
-    why = relevance(f, title, summary)
+    why = "impacto" if _followed(f, summary) else relevance(f, title, summary)
     if not why:
         return None
     return outlet, title, summary, why
@@ -1368,7 +1398,7 @@ def _entry_item(f: Feed, e: dict, st: dict, seen_at: str, future: str, oldest: s
         return None
     outlet, title, summary, why = text
     joined = f"{title} {summary}"
-    named_peru = any((f.adapter in PERU_ONLY_ADAPTERS, PERU_WORD_RE.search(joined)))
+    named_peru = any((f.adapter in PERU_ONLY_ADAPTERS, PERU_WORD_RE.search(joined), _followed(f, summary)))
     if _foreign_outlet(f, e, named_peru):
         return None
     hint = _geo_hint(f, e)
@@ -1385,17 +1415,17 @@ def _entry_item(f: Feed, e: dict, st: dict, seen_at: str, future: str, oldest: s
     return item
 
 
-def _host_down(f: Feed, fetch, now: datetime, listings: Optional[dict]) -> tuple[dict, list[dict], Optional[bytes]]:
+def _host_down(f: Feed, fetch, now: datetime, listings: Optional[dict], gone=None) -> tuple[dict, list[dict], Optional[bytes]]:
     """Un feed cuyo servidor ya no respondió en esta corrida: omitido o, con otro servidor para el mismo aviso
     (``alt``), leído de ese."""
     why = "omitido: el servidor no respondió a los feeds anteriores"
     if f.alt:
-        return _read_feed(f, fetch, now, listings, skip_primary=why)
+        return _read_feed(f, fetch, now, listings, skip_primary=why, gone=gone)
     return _status(f, now, why) | {"omitted": "host"}, [], None
 
 
 def _read_feed(f: Feed, fetch, now: datetime, listings: Optional[dict] = None,
-               skip_primary: str = "") -> tuple[dict, list[dict], Optional[bytes]]:
+               skip_primary: str = "", gone=None) -> tuple[dict, list[dict], Optional[bytes]]:
     """Lee el feed por su URL y, si no respondió o no se pudo leer, por cada URL de ``f.alt`` en orden. El estado
     es el del URL que sirvió (``url``), con el error del principal en ``primaryError`` para que la falla no se calle;
     si ninguno sirvió, el del principal con el de cada alternativa en ``altErrors``. ``skip_primary``: el principal no
@@ -1403,12 +1433,12 @@ def _read_feed(f: Feed, fetch, now: datetime, listings: Optional[dict] = None,
     if skip_primary:
         res = (_status(f, now, skip_primary) | {"omitted": "host"}, [], None)
     else:
-        res = _read_one(f, fetch, now, listings)
+        res = _read_one(f, fetch, now, listings, gone)
     errors = []
     for url in f.alt:
         if res[0]["ok"]:
             break
-        st2, found2, body2 = _read_one(replace(f, url=url, alt=()), fetch, now, listings)
+        st2, found2, body2 = _read_one(replace(f, url=url, alt=()), fetch, now, listings, gone)
         if st2["ok"]:
             st2["primaryUrl"], st2["primaryError"] = f.url, res[0].get("error") or "sin respuesta"
             rios.es_del_indeci(st2)
@@ -1419,11 +1449,16 @@ def _read_feed(f: Feed, fetch, now: datetime, listings: Optional[dict] = None,
     return res
 
 
+def _publishable(gone, f: Feed, entries: list[dict], found: list[dict], body: bytes) -> Optional[bytes]:
+    """La respuesta del feed para archivarla tal cual, o ``None`` si traía una nota retirada (también la saca de ``found``)."""
+    return None if gone and gone.sweep(f.id, entries, found) else body
+
+
 #: Dos páginas de un feed bajadas con menos de esta diferencia son de la misma recolección (dura 25 min como mucho).
 SAME_COLLECTION = timedelta(hours=1)
 
 
-def _add_back_pages(f: Feed, res: tuple, copy, now: datetime) -> tuple:
+def _add_back_pages(f: Feed, res: tuple, copy, now: datetime, gone=None) -> tuple:
     """Suma a la lectura de un feed las páginas que trajo un recolector, hasta la primera que falte; también su copia de
     la primera, por si el feed se leyó directo y ya no tiene lo de anoche. ``oldest`` dice hasta dónde se leyó sin
     huecos: una página lejana trae publicaciones útiles, pero entre ella y lo demás puede faltar algo."""
@@ -1436,7 +1471,7 @@ def _add_back_pages(f: Feed, res: tuple, copy, now: datetime) -> tuple:
         if page is None:
             break
         st2, more, _ = _read_one(replace(f, url=url), lambda _url, p=page: (
-            200, p.body, p.content_type, "", {"channel": p.channel, "copyAt": p.archived_at}), now)
+            200, p.body, p.content_type, "", {"channel": p.channel, "copyAt": p.archived_at}), now, gone=gone)
         joined = joined and st2["ok"] and _adjoins(st, last, st2)
         _count_page(st, found, more, st2 if url != f.url else {})
         if joined:
@@ -1485,7 +1520,9 @@ def _ask_again(f: Feed, fetch, parsed, body: bytes, now: datetime, st: dict) -> 
     return parsed, body
 
 
-def _read_one(f: Feed, fetch, now: datetime, listings: Optional[dict] = None) -> tuple[dict, list[dict], Optional[bytes]]:
+def _read_one(f: Feed, fetch, now: datetime, listings: Optional[dict] = None,
+              gone=None) -> tuple[dict, list[dict], Optional[bytes]]:
+    """``gone``: las notas retiradas (``retiradas.Withdrawn``)."""
     seen_at = now.isoformat(timespec="seconds")
     st = _status(f, now)
     got = fetch(f.url)
@@ -1509,16 +1546,17 @@ def _read_one(f: Feed, fetch, now: datetime, listings: Optional[dict] = None) ->
         item = _entry_item(f, e, st, seen_at, future, oldest)
         if item is not None:
             found.append(item)
-    return st, found, body
+    return st, found, _publishable(gone, f, parsed.items, found, body)
 
 
 def collect(fetch, now: datetime, feeds: Optional[list[Feed]] = None, workers: int = 8,
             deadline: Optional[float] = None, host_failures: int = 2,
-            on_result=None, copy=None) -> tuple[list[dict], list[dict], dict[str, bytes]]:
+            on_result=None, copy=None, gone=None) -> tuple[list[dict], list[dict], dict[str, bytes]]:
     """Descarga los feeds. ``fetch(url)`` devuelve (estado, cuerpo, tipo, error[, {channel, copyAt}]) y debe
     ser seguro entre hilos. ``on_result(feed, estado, entradas, cuerpo)``, si se da, se llama en cuanto termina
     cada feed (también seguro entre hilos); un error suyo no detiene la recolección. ``copy(url)`` devuelve la copia
     de un recolector (``fetch.Response``) o None, sin pedir nada: de ahí salen las ``back_pages``.
+    ``gone``: ver ``_read_one``.
 
     Los feeds de un mismo servidor se piden en serie (cortesía). Tras ``host_failures``
     fallos de red seguidos se omiten los demás feeds de ese servidor, y pasados
@@ -1538,14 +1576,14 @@ def collect(fetch, now: datetime, feeds: Optional[list[Feed]] = None, workers: i
         fails = 0
         for f in group:
             if fails >= host_failures:
-                results[f.id] = _host_down(f, fetch, now, listings)
+                results[f.id] = _host_down(f, fetch, now, listings, gone)
                 continue
             if deadline is not None and time.monotonic() - started > deadline:
                 results[f.id] = (_status(f, now, "omitido: se agotó el tiempo de la recolección de noticias")
                                  | {"omitted": "deadline"}, [], None)
                 continue
             try:
-                results[f.id] = _add_back_pages(f, _read_feed(f, fetch, now, listings), copy, now)
+                results[f.id] = _add_back_pages(f, _read_feed(f, fetch, now, listings, gone=gone), copy, now, gone)
             except Exception as exc:  # noqa: BLE001 — un feed que falla de forma inesperada no detiene a los demás
                 results[f.id] = (_status(f, now, f"error inesperado: {type(exc).__name__}: {exc}"[:300]), [], None)
             if on_result is not None:

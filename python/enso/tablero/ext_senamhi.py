@@ -577,6 +577,26 @@ def _peor_por_distrito(filas: list[dict]) -> dict[tuple, int]:
     return {d: r for d, r in out.items() if r}
 
 
+#: Distritos nuevos y de cuál o cuáles salieron. La capa de quebradas usa la división anterior: el 28-12-2026 las 16 quebradas en aviso
+#: dentro de La Morada iban a nombre de Cholón, y el mapa pintaba La Morada «sin aviso». Medido cruzando cada quebrada con los
+#: límites del INEI que publica el propio SENAMHI, y la división nueva con la anterior.
+ORIGEN = {
+    "030612": ["030604"], "050413": ["050406"], "050511": ["050505"], "050512": ["050502"], "050513": ["050509"], "050514": ["050501"],
+    "050515": ["050501"], "080914": ["080902"], "080915": ["080902"], "080916": ["080907"], "080917": ["080907"], "080918": ["080910"],
+    "090724": ["090707", "090717"], "090725": ["090718"], "100113": ["100103"], "100607": ["100604"], "100608": ["100601"],
+    "100609": ["100604"], "100610": ["100604"], "100704": ["100702"], "100705": ["100702"], "130112": ["130102"], "180107": ["180101"],
+    "221006": ["221001", "221005"], "250306": ["250301"], "250307": ["250301"],
+}
+
+
+def _de_su_origen(niveles: dict[str, int], dia: datetime, tarde: Optional[str]) -> list[dict]:
+    """Una fila por distrito nuevo que la capa no nombra y cuyo distrito de origen está en aviso. Lleva otro nombre: el total de
+    distritos sigue siendo el que da el SENAMHI."""
+    peor = {nuevo: max((niveles.get(o, 0) for o in de), default=0) for nuevo, de in ORIGEN.items() if nuevo not in niveles}
+    return [indicador(f"aviso-quebradas-origen:{c}", "quebradas", "Aviso de quebradas, a nombre del distrito del que se separó", "nivel",
+                      QUEBRADAS, ambito(c), r + 1, dia, nivel_=_nivel_quebradas(r), atrasado=tarde) for c, r in sorted(peor.items()) if r]
+
+
 def _testigos() -> dict[str, str]:
     """Las capas que hablan del mismo aviso de quebradas: el aviso y lo que está expuesto a él."""
     return {"quebradas": QUEBRADAS_URL, **{e[0]: _capa(f"g_acti_quebrada:{e[3]}", e[4]) for e in EXPUESTOS}}
@@ -621,7 +641,7 @@ def quebradas(ctx: Contexto) -> Lectura:
     if tarde:
         _sin_otro_mas_nuevo(ctx, dia)
     distritos = _peor_por_distrito(filas)
-    salida, sin_codigo = [], []
+    salida, sin_codigo, niveles = [], [], {}
     for c in ["PE", *departamentos()]:
         rangos = [r for d, r in distritos.items() if c in ("PE", d[0])]
         salida.append(indicador(f"quebradas-distritos:{c}", "quebradas", "Distritos en aviso de activación de quebradas",
@@ -632,8 +652,10 @@ def quebradas(ctx: Contexto) -> Lectura:
         if codigo is None:
             sin_codigo.append("/".join(d))
             continue
+        niveles[codigo] = r
         salida.append(indicador(f"aviso-quebradas:{codigo}", "quebradas", "Aviso de quebradas", "nivel", QUEBRADAS,
                                 ambito(codigo), r + 1, dia, nivel_=_nivel_quebradas(r), atrasado=tarde))
+    salida += _de_su_origen(niveles, dia, tarde)
     dicho = [("tablero-distrito-desconocido", f"sin código INEI: {sin_codigo[:5]}")] if sin_codigo else []
     return Lectura(salida, dia, avisos=dicho)
 

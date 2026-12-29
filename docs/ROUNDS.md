@@ -236,6 +236,20 @@ versión; o leer en el título del aviso nuevo a cuál actualiza, que falta cuan
 | R5 | La cuenta de la prueba mira también `detail.zones` | `test_a_warning_by_zones_touches_the_departments_of_its_maps` |
 | R6 a R8 | Solo cambian pruebas; el sitio queda igual. Informe en el PR | La siguiente publicación |
 
+## 2026-12-27 (Lima) · CI #283: importar NumPy en la suite que lo instala
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | [CI general relanzado](https://github.com/PillB/observatorio-enso-peru/actions/runs/51792955011/job/161196470525): 3643 aprobadas y error de recolección al importar NumPy. [Estaciones](https://github.com/PillB/observatorio-enso-peru/actions/runs/51792955102/job/161196472448) instala los extras, comprueba importaciones y aprobó 393 pruebas. | Traza exacta de `test_estaciones_registro.py:20`. |
+| R1 | Conservar la separación establecida de extras; la prueba de registro debe ejecutarse cuando las dependencias están presentes y no caer antes del guard previsto cuando faltan. | Mismo patrón en `test_estaciones.py` y `test_estaciones_fallas.py`. |
+| R2 | Se contrasta `requirements-dev.txt`, `requirements-estaciones.txt` y el workflow de estaciones; no se agrega una dependencia pesada al pipeline principal. | Job especializado importa explícitamente h5py y NumPy antes de pytest, de modo que no puede aprobar sin ellos. |
+| R3 | Usar el objeto que devuelve el guard existente en vez del import directo anterior; no se modifica configuración ni se introduce un skip nuevo. | Preambulo local sin extras: viejo ModuleNotFoundError; nuevo activa el guard previsto. Con módulos de ensayo presentes, `np` es exactamente el mismo objeto. |
+| R4 | Sin NumPy, NumPy presente, h5py ausente, extras instalados, rotura de importación y pérdida de cobertura: el trabajo especializado conserva su comprobación obligatoria. | El resultado previo de las 393 pruebas no sustituye el CI del nuevo commit. |
+| R5 | Un cambio de orden/asignación en el módulo de pruebas; sin cambiar aserciones, fuentes ni datos. | Diff de dos líneas. |
+| R6 | Reproducción de preámbulo rojo→guard y compilación Python. No se dispone de pytest/NumPy/h5py local, no se afirma una corrida local completa. | Nuevas corridas general y especializada. |
+| R7 | La suite de estaciones sigue siendo obligatoria cuando cambia el módulo; no se reduce ni el conjunto ni el criterio de pruebas con extras. | Revisar cantidad y resultado del trabajo especializado. |
+| R8 | CI por SHA pendiente; no se fusiona, publica ni actualiza el archivo de datos. | Expediente #283. |
+
 ## 2026-12-26 · CI de la consola de lugares: búsqueda con un histórico grande (PR 287)
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
@@ -301,6 +315,145 @@ Esperar la sustitución de la tarjeta marcada en la prueba, manteniendo la búsq
 5. El avance corrige solo los ejemplos mirados: Fixed: prueba de las transcripciones independientes de 140 y 360 reportes; Gap: auditoría del catálogo y atribución entre reportes aún pendiente.
 
 Las pruebas directas a `_damage_column` de la primera ronda se sustituyen por pruebas de comportamiento del lector completo. Se especifica (ha) en la tabla sintética para no asumir la unidad omitida.
+
+## 2026-12-25 · Pluviómetros que marcan cero y ríos que se desbordan
+
+Encargo del propietario: hallar las estaciones que marcan cero mientras llueve a su lado, y comparar el umbral rojo de cada
+río con el caudal en que de verdad se desbordó. Método, cifras y red team en
+[estaciones-y-rios.md](estaciones-y-rios.md); lo que se pierde, en
+[T301 a T309 y T319](rondas/2026-12-28-pluviometros-dos-versiones-en-una.md#compensaciones). No abre G4: no cambia nada en el sitio.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | De las fallas de `AGENT.md` sección 6 se repiten dos: una fuente que cambia de forma, y un hueco leído como cero. Las dos caben aquí | 33 cambios simulados en la fuente (`test_estaciones.py`, sobre `tools.deriva_tablero`), y `test_la_estacion_que_no_reporta_es_un_hueco_y_no_un_cero` |
+| R1 | Meta: señalar un cero dudoso con sus pruebas, sin pasar de 1 en 50 sanos en 75 días donde llueve cada quincena; y para cada río, el desborde con menos agua que se pueda probar. Puertas: G0, G1, G1b, G2, G3a, G3b, G5, G6 y G7, y G9 tras unirlo. Roles: ARC, QRE, SEC, PRL, ADV, DOM y DSV | `test_encuentra_pluviometros_trabados_a_proposito_y_deja_en_paz_a_los_sanos` y `test_el_numero_sale_del_desborde_confirmado_mas_bajo_del_mismo_tramo` |
+| R2 | El SENAMHI deja 15 días de lluvia diaria en su servidor de mapas, sin fecha y con dos aparatos mezclados en unos 20 sitios. Para los ríos se leyeron 266 crecidas con fecha, y luego otras cuatro veces; los rojos, dos veces por separado | `test_reparte_recupera_a_quien_pertenece_cada_valor`, `test_cada_desborde_afirmado_tiene_fuente_propia` y `test_los_rojos_coinciden_con_la_tabla_guardada_de_la_ana` |
+| R3 | Pluviómetros: la suma de sorpresas contra dos reglas publicadas, con las mismas fallas. Quién es cada aparato: no guardar la noche si faltan códigos contra un registro propio, con las mismas 16 noches malas. La primera ruta guarda 0 de 539 valores nuevos cuando faltan códigos; la segunda, de 410 a 539 en 11 casos, y en los otros 5 falla y lo dice. Ríos: en El Tigre el caudal ordena las crecidas mejor que el rojo, con 10 a 16 desbordes por corte; una curva sobre ese caudal, como probabilidad, no gana nada, y se descartó publicarla | `test_las_reglas_publicadas_llevan_su_medida`, `test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre` y `test_lo_publicado_de_el_tigre_se_rehace_desde_los_datos` |
+| R4 | Tres decisiones con cinco objeciones cada una. La que más cambió: si la fuente publica ceros en todo el país, el error del modelo **baja**. Hubo que comparar la red entera con el satélite | `test_si_la_fuente_publica_ceros_en_todo_el_pais_se_dice` |
+| R5 | `enso/estaciones/`, tres herramientas para rehacer los números, dos esquemas, una corrida diaria que guarda en `data-estaciones` y un vigilante que abre un issue | 393 pruebas nuevas |
+| R6 | 313 roturas a propósito, y las pruebas las ven todas. La cuenta anterior de los pluviómetros no valía: a la copia le faltaban dos archivos, así que fallaba siempre y toda rotura parecía vista. Ahora la copia sin cambios tiene que pasar primero | Las mismas |
+| R7 | Primera revisión, con siete sesiones nuevas de solo lectura: seis vetos. Segunda: cinco. Tercera: uno, el de ARC, y ahí se volvió a R1. Abajo, lo que hallaron. Antes de la cuarta, seis lectores compararon cada frase publicada de los ríos con su fuente, y otros seis trataron de rebatirlos: 99 observaciones, 68 confirmadas | `test_estaciones_registro.py`, `test_estaciones_fallas.py`, `test_estaciones_flujo.py` y `test_documento_estaciones.py` |
+| R8 | Informe en el PR. Sin verificar: los rojos de los PDF del servidor del SENAMHI, que ninguna persona vio, y ninguna estación visitada | Sin prueba: es un informe |
+
+**Lo que halló la primera revisión, y cómo quedó:**
+
+- *Señalaba a los secos de verdad.* La suma juntaba muchos días de lluvia poco probable. Ahora solo cuentan los días de 0,5 o
+  más. La tasa publicada también dependía de a qué se llamaba «sano», y se publican tres.
+- *Las cifras del documento no salían de ningún programa guardado.* Ahora salen de `tools.prueba_estaciones`, y una prueba
+  compara cada tabla con sus datos. Lo que se midió una vez sin guardar el código se dice sin cifra.
+- *Nadie se habría enterado si la corrida diaria fallaba.* El vigilante abre un issue, y se cierra solo.
+- *Los umbrales rojos eran viejos.* De 59 estaciones, 22 tenían otro más nuevo, otro publicado o ninguno.
+- *Un «no se desbordó» era de más.* Ninguno de los tres que quedaban se sostuvo.
+- *Diez kilómetros o cien eran el mismo tramo.* Ahora cada desborde lleva su distancia, y hay un límite de 50 km.
+
+**Lo que halló la segunda, y cómo quedó:**
+
+- *Una noche sin las capas de sumas dañaba el archivo.* Los 669 aparatos se guardaban otra vez con su nombre, y cada copia,
+  a 0 km, le daba la razón al aparato trabado. Lo creó un arreglo de la primera revisión: dejar de pedir tras seis fallas.
+  Se arregló solo para ese caso, y la tercera revisión halló otros cuatro.
+- *Una falla pequeña que se repite nunca avisaba.* Los avisos pasajeros se ignoraban para siempre. Ahora se cuentan las
+  noches: tres de cinco abren un issue.
+- *Un desborde con menos agua se escondía por llegar una semana después de otro mayor.* La Capilla, en Mala: 95 m³/s, con el
+  rojo en 110. La regla que lo apartaba se quitó, y el texto dice que el río había estado más alto.
+- *Se decía «no se sabe si empezó con menos» cuando la nota decía que sí.* Una medida tomada con el agua ya afuera tiene
+  ahora su lectura, `antes_de_la_medida`, y no cuenta como que el río aguantó hasta el rojo.
+- *El color que dio la autoridad faltaba en la mitad de los casos.* Se volvió a abrir cada página: 135 de 174 lo tienen. Con
+  eso cayó un rojo más, el de Tambogrande.
+- *Un aparato quedaba en duda con solo dos días de su gemelo.* En las capas del Perú eso pasa el 18 % de las veces. Ahora
+  hace falta además la suma de sorpresas.
+- *Las notas repetían un «no se desbordó».* Se borraron las que su fuente no decía, y `rios.py` ya no las acepta.
+
+**Lo que halló la tercera, y cómo quedó:**
+
+- *La red se podía guardar dos veces de otras cuatro formas, y sin aviso:* códigos en blanco, con prefijo o en minúsculas, y
+  capas de sumas cortadas. El arreglo de la segunda había tapado solo la forma que se vio, así que no se tapó otra: se
+  volvió a R1. Un registro propio dice quién es cada aparato, y lo que no calza espera tres noches. Son 16 casos, y ahora
+  son una prueba.
+- *Repartir los valores de dos aparatos podía no terminar.* Con pocas sumas probaba 2 elevado a 15 repartos por sitio. Se
+  reescribió día por día: tarda 0,6 segundos en el peor caso, y da lo mismo que probarlos todos en 300 sorteos.
+- *Una fila repetida se tomaba por otro aparato.* Contada una vez, las sumas cuadran en 5.697 de 5.697 semanas.
+- *El rojo de Ocoña no decía de quién era.* Los 950 los daba un diario, sin decir quién los fija. Se pasó a comparar con los
+  580 del SENAMHI. Fue un error, y lo halló la lectura siguiente.
+- *Faltaba el rojo que regía entonces.* En Chosica el COEN usaba 100 m³/s en 2017; hoy son 120. Ahora se guarda y se dice.
+- *Dos cifras se medían con los mismos datos del ajuste.* Lo que pasó después de señalar, y los más secos. Rehechas con
+  coeficientes que no vieron esos días, casi no cambian: 0,17 en vez de 0,18, y 15,2 % en vez de 15,6 %.
+- *Un día que el satélite nunca completa abría un issue.* Se avisaba tres noches, que es justo el límite. Ahora se avisa
+  una.
+- *Un «no se desbordó» entraba escrito de otra forma.* La lista de formas creció, y queda dicho que no las cubre todas
+  (T308).
+
+**Lo que halló la lectura contra las fuentes, y cómo quedó:**
+
+- *El rojo de Ocoña sí tenía dueño.* El mismo diario, un año antes: 950 es «el umbral de alerta roja establecido por el
+  Senamhi». Vuelve a compararse con 950, y son 8 las estaciones que se desbordaron con menos agua que su rojo de hoy.
+- *«No se sabe» escondía desbordes que constan.* Eran de otro tramo o de fuentes flojas, y el texto no los nombraba. Ahora los
+  nombra con su motivo; en total son 27.
+- *Un desborde se juntaba con una medida de otro momento.* En ocho casos el agua salió después de medir, y en otros ya había
+  salido. Hay una lectura nueva, `despues_de_la_medida`, y una medida así no compite con otra que sí es de ese momento.
+- *Se llamaba «rojo» a lo que el boletín llama «caudal crítico de inundación».* En 12 de las 55 estaciones. Se sigue usando
+  como rojo, y el texto lo dice.
+- *Faltaban un desborde y una crecida en rojo:* Calango, en el río Mala, y el Chicama en 2023. A otros casos les faltaba el lugar
+  o la hora. Son 175 crecidas.
+
+**Lo que halló la cuarta, con dos vetos, y cómo quedó:**
+
+- *Una capa de ayer con la fecha de hoy se quedaba en el archivo.* Si se leía cuando solo faltaba renovar la capa 1, entraba
+  como el día nuevo, y a la noche siguiente la buena se rechazaba por contradecirla, para siempre. Ahora esa capa no entra.
+- *Al cambiar de código, un aparato guardaba dos veces los días que ya tenía.* La espera de tres noches solo lo demoraba. Ahora
+  trae los días posteriores al último guardado en ese lugar.
+- *El mismo código en dos lugares mezclaba dos aparatos.* Se queda el que está donde siempre, y se avisa (`codigo_repetido`).
+- *Un código viejo dejaba sin dato a los dos aparatos del sitio por unas 16 noches.* Seguía solo en las sumas de semanas pasadas.
+- *Tras dos semanas sin corrida, la fecha no se podía saber.* Ahora la da el satélite.
+- *En Puente Huancané se leía «no se sabe», y en marzo de 2025 hubo 85 viviendas inhabitables en la provincia.* La prensa dice que
+  fue el Ramis. Se nombra, y se dice que es de otro río.
+- *Nueve desbordes que no se cuentan daban una medida de otro momento sin decirlo.* Ahora dicen si el agua salió antes o después.
+- *Dos rojos se atribuían a diarios que no los daban.* Chosica y La Ardilla salen de la tabla de la ANA.
+- *Dos frases no tenían enlace.* Una lo tiene ahora, y la otra se quitó.
+
+**Lo que halló la quinta, solo sobre esos arreglos, y cómo quedó:**
+
+- *El arreglo de la capa vieja podía correr un día el archivo entero.* Tras una noche perdida, si la capa 1 ya era nueva y las demás
+  de ayer, el día quedaba mal. Desde entonces cada noche se rechazaban más capas buenas, y a las dos semanas todo iba un día atrás.
+  Con el día anterior ya solo se compara la capa 1, y si las sumas no cuadran, lo que el archivo no puede comprobar no entra.
+- *Quedaba otra forma de guardar dos veces un día.* Si la primera noche salían el código viejo y el nuevo, entraban 12 días
+  repetidos. El tope se vuelve a calcular cada noche.
+- *«No se halló su rojo» era falso en San Regis.* La ANA publica uno, menor que su naranja. Ahora se dice, y por qué no se usa. En
+  Corral Quemado y Picota también: está en otra unidad.
+
+**Lo que enseñó:**
+
+- **Leer al revés: de la frase publicada a la página.** Cuatro lecturas habían ido del dato a su fuente, y daban por buena la
+  frase que se arma con él. Seis lectores que empezaron por la frase hallaron 17 cosas que cambian lo que se entiende.
+- **«No dice quién» no quiere decir «no se sabe quién».** Antes de quitar un dato por no tener dueño, se busca al dueño.
+- **Si el mismo tipo de falla vuelve, el arreglo está en el lugar equivocado.** Se había tapado una forma de romperse la
+  fuente. Lo que faltaba era no depender de ella para saber quién es cada aparato.
+- **Una prueba de roturas también necesita su control.** Si la copia sin cambios no pasa, «todas las roturas se ven» no dice
+  nada. Se publicó una cuenta que no valía.
+- **Un arreglo es código nuevo y se revisa como tal.** El hallazgo más grave de la segunda revisión lo creó la primera. Se
+  prueba también qué deja en el archivo, y no solo que la corrida termine.
+- **¿Cada frase de la nota está en su fuente, y el agua ya había salido?** Son dos preguntas que ninguna lectura había
+  hecho.
+- **Una alarma que se ignora por pasajera necesita memoria.** Si no se cuenta, lo pasajero puede durar meses.
+- **Releer lo que se afirma, con otra pregunta.** Tres lecturas confirmaron que cada dato estaba en su fuente. La que más
+  corrigió preguntó otra cosa: ¿es la misma estación, el mismo tramo, el mismo día? Cambió 57 de 80.
+- **Un número oficial también caduca, y la prueba está en los avisos.** Se busca si la propia autoridad lo contradijo
+  después: puso en rojo un caudal menor, o en naranja uno mayor. Así cayeron cinco.
+- **La fuente directa puede existir.** El primer lector halló los rojos del río Piura en la prensa; el segundo, en la página
+  del SENAMHI. Dos lectores que no se ven valen más que uno que relee.
+- **Un programa que abre cada enlace** y busca el número, el lugar y el color encontró lo que tres lectores habían pasado
+  por alto: páginas que no nombraban el lugar.
+- **Buscar lo que falta, y no solo revisar lo que hay.** Nadie había preguntado qué desborde no estaba en la lista. Al
+  hacerlo aparecieron 11, seis con menos agua que el rojo: justo los que cambian la respuesta.
+- **Una métrica que mejora también puede ser una alarma.** Con todo en cero, el modelo «acierta» más.
+- **Elegir a los «sanos» con el mismo método que se evalúa lo hacía ganar.** Los elige un criterio que no lo mira.
+- **Una mutación que ninguna prueba ve a veces señala código que sobra.** Dos funciones quedaron más cortas.
+
+**Queda pendiente:**
+
+- Los cortes se rehacen con un año de archivo peruano (T319). Los casos y los rojos se revisan a mano al cierre de cada
+  temporada (T302 y T306).
+- Saber qué sitios son estaciones de río sin pluviómetro.
+- Mostrarlo en el sitio: es de otra tarea, y ahí se abre G4.
 
 ## 2026-12-25 · Muertes por toda causa en el tablero
 
@@ -1325,9 +1478,6 @@ Taurija daba 18 veces, con un intervalo de 1,1 a 287,8. Lo que se pierde es esa 
 - Probar la «probabilidad en 5 años» también por provincia: la ficha ya dice que ahí no se ha probado. Una prueba rápida de un
   revisor dio una habilidad de Brier de 0,06 (196 provincias), y por departamento no se puede, porque todos los casos tuvieron
   daños.
-- El correo de bienvenida del boletín todavía dice «al momento», y el formulario, «tras cada actualización del sitio» sin decir
-  que son unas dos al día: se cambian juntos con el próximo cambio de los flujos de n8n, porque obliga a
-  importarlos de nuevo.
 - Que una persona con formación legal lea la licencia del INGEMMET
   ([atribucion-licencias.md](atribucion-licencias.md)). Con esa lectura se corrige también `licencia` en las seis entradas del
   INGEMMET de `data/historico/fuentes.json`, que hoy dicen solo «información pública».
