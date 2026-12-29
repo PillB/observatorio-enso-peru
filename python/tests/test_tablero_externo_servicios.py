@@ -46,7 +46,9 @@ def con(lector, respuestas: dict, ahora: str = AHORA, estado: dict | None = None
 
 # --- Carreteras ----------------------------------------------------------------------------------------------------------
 
-SIN_TABLA = {"vias-mtc.csv": FuenteCaida("sin tabla"), "vias-mtc-reportes.csv": FuenteCaida("HTTP 404")}
+#: La página de los reportes de la noche, con uno anterior al libro archivado (24 de diciembre, mañana).
+NOCHE_VIEJA = "https://cdn.www.gob.pe/uploads/document/file/1/3449434-reporte-del-coe-mtc-22-12-26-noche.xlsx"
+SIN_TABLA = {"vias-mtc.csv": FuenteCaida("sin tabla"), "vias-mtc-reportes.csv": FuenteCaida("HTTP 404"), "mtc-pagina-noche.html": NOCHE_VIEJA}
 MTC = {**SIN_TABLA, "mtc-pagina.html": PAGINA, "mtc-reporte.xlsx": LIBRO}
 
 
@@ -77,7 +79,7 @@ def test_el_mismo_reporte_no_se_baja_dos_veces():
     estado: dict = {}
     con(ext_mtc.vias, MTC, estado=estado)
     ids, _, pedidos = con(ext_mtc.vias, {**SIN_TABLA, "mtc-pagina.html": PAGINA}, "2026-12-24T16:00:00Z", estado)
-    assert (pedidos, ids["vias:PE"]["valor"]) == (["vias-mtc.csv", "mtc-pagina.html"], 7)
+    assert (pedidos, ids["vias:PE"]["valor"]) == (["vias-mtc.csv", "mtc-pagina-noche.html", "mtc-pagina.html"], 7)
 
 
 @pytest.mark.parametrize("ahora, estado", [("2026-12-25T17:00:00Z", "vigente"), ("2026-12-25T17:00:01Z", "atrasado")])
@@ -140,7 +142,7 @@ def test_cuando_cuadra_un_conteo_con_el_resumen_del_mtc(pais, resumen, cuadra):
 @pytest.mark.parametrize("pagina, ahora, porque", [(b"<html>", AHORA, "ya no enlaza"), (PAGINA, "2026-12-24T04:00:00Z", "futura")])
 def test_una_pagina_del_mtc_que_no_sirve(pagina, ahora, porque):
     with pytest.raises(FuenteCaida, match=porque):
-        con(ext_mtc.vias, {**MTC, "mtc-pagina.html": pagina}, ahora)
+        con(ext_mtc.vias, {**MTC, "mtc-pagina.html": pagina, "mtc-pagina-noche.html": FuenteCaida("se cortó")}, ahora)
 
 
 # --- Agua ----------------------------------------------------------------------------------------------------------------
