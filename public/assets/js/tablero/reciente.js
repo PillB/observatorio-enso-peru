@@ -46,8 +46,7 @@ const DE_ESCRITO = { transporte: ['combustible', 'luz'], alimentos: ['combustibl
 export function temaDe(i) {
   if (i.clase !== 'manual') return TEMA[i.familia] || (DE_CONTAGIO.test(i.familia) ? 'enfermedades' : i.dimension);
   const texto = i.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // ``\w`` no incluye la «ó» de «se agotó»
-  const hallado = ESCRITO.find(([, dice]) => dice.test(texto))?.[0];
-  return DE_ESCRITO[i.dimension]?.includes(hallado) ? hallado : i.dimension;
+  return ESCRITO.find(([tema, dice]) => DE_ESCRITO[i.dimension]?.includes(tema) && dice.test(texto))?.[0] || i.dimension;
 }
 
 /** Una protesta ligada a la emergencia: su título nombra el agua, las lluvias, una vía, el combustible, los alimentos o las

@@ -157,13 +157,13 @@ function detalleLagunas(fila, ahora) {
 }
 
 const filaExistencia = (nombre) => (x) => html`<tr><th scope="row">${nombre(x.codigo)}</th><td>${x.dice}</td></tr>`;
-const tablaExistencias = (titulo, son, nombre) => html`<details class="tb-resto"><summary>${titulo}</summary><table class="tb-tabla"><tbody>${son.map(filaExistencia(nombre))}</tbody></table></details>`;
+const tablaExistencias = (titulo, { son }, nombre, calma) => html`<details class="tb-resto"><summary>${titulo}</summary><table class="tb-tabla"><tbody>${son.map(filaExistencia(nombre))}</tbody></table><p class="tb-nota">${calma}</p></details>`;
 /** Dónde falta medicina: las notas de la Contraloría, que son de unos pocos sitios, y la foto mensual de DIGEMID, que es de casi todos. */
 function detalleMedicinas(fila, ahora) {
   const { departamentos, provincias } = enOrden();
   return html`${comun(fila, ahora)}<h3>Existencias, según DIGEMID</h3><p class="tb-nota">Es una foto de cada mes, no de hoy, y no se actualiza sola. Son establecimientos del MINSA y de las regiones; EsSalud no está. Los dos meses se miden distinto y no se comparan.</p>
-    ${tablaExistencias(`Por departamento, ${EN_REGION}: establecimientos con 80 % o menos de sus medicamentos esenciales`, departamentos, (c) => DEP_NAMES[c])}
-    ${tablaExistencias(`Por provincia, ${EN_PROVINCIA}: establecimientos con 60 % o menos de sus productos (${n(provincias.length, 'provincia', 'provincias')})`, provincias, (c) => `${PROVINCIA[c]} (${DEP_NAMES[c.slice(0, 2)]})`)}`;
+    ${tablaExistencias(`Por departamento, ${EN_REGION}: establecimientos con 80 % o menos de sus medicamentos esenciales`, departamentos, (c) => DEP_NAMES[c], `Sin ningún establecimiento en 80 % o menos: ${departamentos.cero.map((x) => DEP_NAMES[x.codigo]).join(', ') || 'ninguno'}.`)}
+    ${tablaExistencias(`Por provincia, ${EN_PROVINCIA}: establecimientos con 60 % o menos de sus productos (${n(provincias.son.length, 'provincia', 'provincias')})`, provincias, (c) => `${PROVINCIA[c]} (${DEP_NAMES[c.slice(0, 2)]})`, `En ${n(provincias.cero.length, 'provincia', 'provincias')} más, ningún establecimiento está en 60 % o menos.`)}`;
 }
 
 const PROPIOS = { agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz, medicinas: detalleMedicinas };

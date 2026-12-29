@@ -38,6 +38,7 @@ export function enProvincias() {
 }
 
 const masAlto = (a, b) => b.valor - a.valor || a.codigo.localeCompare(b.codigo);
-const lista = (m) => [...m].map(([codigo, x]) => ({ codigo, ...x })).filter((x) => x.valor > 0).sort(masAlto);
-/** Para el detalle: los departamentos y las provincias con algún faltante, del peor al mejor. */
-export const enOrden = () => ({ departamentos: lista(enDepartamentos().deptos), provincias: lista(enProvincias().finos) });
+const lista = (m) => [...m].map(([codigo, x]) => ({ codigo, ...x })).sort(masAlto);
+/** Para el detalle: ``son``, los departamentos o las provincias con algún faltante, del peor al mejor; ``cero``, los que no tienen ninguno. */
+const separa = (l) => ({ son: l.filter((x) => x.valor > 0), cero: l.filter((x) => !x.valor) });
+export const enOrden = () => ({ departamentos: separa(lista(enDepartamentos().deptos)), provincias: separa(lista(enProvincias().finos)) });

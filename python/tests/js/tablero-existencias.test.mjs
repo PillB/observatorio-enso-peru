@@ -29,4 +29,6 @@ test('el detalle de Medicinas ordena del peor al mejor y dice que es una foto', 
   const dice = detalleDimension({ id: 'medicinas', texto: 'x', lista: [], antiguos: [] }, Date.parse('2026-12-29T04:30:00Z')).toString();
   assert.match(dice, /Es una foto de cada mes, no de hoy/);
   assert.match(dice, /noviembre de 2026[\s\S]*Loreto[\s\S]*Piura[\s\S]*octubre de 2026[\s\S]*Datem del Marañón \(Loreto\)/);
+  assert.match(dice, /Sin ningún establecimiento en 80 % o menos: Moquegua\./);
+  assert.match(dice, /\(91 provincias\)[\s\S]*En 105 provincias más, ningún/);
 });

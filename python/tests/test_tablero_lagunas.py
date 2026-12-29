@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from enso.limites import locate
-from enso.tablero import ext_lagunas
+from enso.tablero import ext_lagunas, externo
 from enso.tablero.ext_base import Contexto, EscalaCambiada, FuenteCaida, desde_iso
 
 CARPETA = Path(__file__).parent / "fixtures" / "tablero" / "lagunas"
@@ -103,3 +103,8 @@ def test_cuanto_falta_para_el_umbral(nivel, dice):
 def test_si_la_lista_cambio_no_se_publica_nada(cambia, falla):
     with pytest.raises(falla):
         lee(**estaciones(cambia))
+
+
+def test_se_piden_al_final_para_no_quitar_tiempo_a_las_demas():
+    """Son hasta seis pedidos: con el INAIGEM colgado se irían unos 150 de los 300 segundos de la corrida."""
+    assert [f.id for f, _ in externo.LECTORES if f.clase != "manual"][-1] == "inaigem-lagunas"
