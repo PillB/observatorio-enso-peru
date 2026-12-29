@@ -28,6 +28,10 @@ def _con_historia(dia: dict) -> dict:
               for e, d in {"dengue": "salud", "leptospirosis": "salud", "neumonias": "enfermedades"}.items()}
     todos["agua-cortes:PE"] = todos["agua-cortes:PE"] | {"estado": "vigente", "motivo": None, "acumula": {
         "nuevos": {"desde": "2026-11-01", "dias": 1, "valores": [40] * DIAS, "haceUnAno": [50] * DIAS}}}
+    # 63 días, los últimos 44 con algún distrito en rojo: la tarjeta más larga, con lo de hoy al lado.
+    cuentas = {"nuevos": [k % 2 for k in range(DIAS)], "rojos": [int(k >= DIAS - 44) for k in range(DIAS)]}
+    todos["avisos-lluvia:PE"] = todos["agua-cortes:PE"] | {"id": "avisos-lluvia:PE", "dimension": "lluvia", "nombre": "Avisos de lluvia vigentes", "unidad": "avisos", "valor": 4, "denominador": None,
+                                                           "nivel": None, "acumula": {c: {"desde": "2026-11-01", "dias": 1, "valores": v} for c, v in cuentas.items()}}
     dia["externo"]["indicadores"] = list(todos.values())
     return dia
 
@@ -44,6 +48,8 @@ def test_la_primera_vez_abre_con_lo_que_suma_desde_noviembre_y_cada_boton_cambia
     expect(dengue).to_contain_text("+81.000 (+180 %) vs. 2025")
     expect(agua.locator("> b")).to_have_text("2520")
     expect(agua).to_contain_text("−630 (−20 %) vs. 2025")
+    expect(_numero(page, "lluvia").locator("> b")).to_have_text("44")
+    expect(_numero(page, "lluvia")).to_contain_text("con aviso naranja o rojo hoy")
     page.get_by_role("button", name="Última semana").click()
     expect(dengue.locator("> b")).to_have_text("18.000")
     expect(dengue).to_contain_text("+1000 (+6 %) vs. sem. antes")

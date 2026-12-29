@@ -542,12 +542,15 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "Opcional, en la fila del país: cuántos hechos distintos empezaron cada día. ``nuevos``: cortes o cierres; ``huaicos``: tramos con un huaico, un mínimo. Se suman; las cifras de la fila, no",
+      "description": "Opcional, en la fila del país: cuántos hechos distintos empezaron cada día. ``nuevos``: cortes o cierres; ``huaicos``: tramos con un huaico, un mínimo; ``rojos``: 1 si ese día algún distrito tuvo un aviso rojo, y 0 si no. Se suman; las cifras de la fila, no",
       "properties": {
        "nuevos": {
         "$ref": "#/$defs/porDia"
        },
        "huaicos": {
+        "$ref": "#/$defs/porDia"
+       },
+       "rojos": {
         "$ref": "#/$defs/porDia"
        }
       }

@@ -9,13 +9,15 @@
 | R4 | Abajo | Las pruebas que se nombran |
 | R5 | `periodos` en el contrato; `periodo.js` la lee; la tarjeta e «Indicadores» la escriben con su nota | Las tres de arriba |
 | R6 | Se corrigieron tres cosas que halló pillb2 en el PR #437: la falla que se partía en dos, «+1 puntos» y «t alimentos» | `test_un_corte_suelto_justo_antes_no_parte_la_falla`, `un cambio de uno dice «punto»…` |
-| R7 | T520 y T521 | Ver abajo |
+| R6 | La lluvia no tenía nada que sumar. pillb2 leyó los avisos del SENAMHI y propuso una fila del país con dos cuentas por día. La tarjeta dice los días en rojo, y no los avisos: el naranja o rojo estuvo 57 de 58 días y no distingue nada | `la lluvia cuenta sus días en rojo y sus avisos…` |
+| R7 | T520 a T522 | Ver abajo |
 | R8 | Faltan los lectores que la llenan, y que las estaciones de caudal tengan su medida | Ninguna |
 
 ## Compensaciones
 
 - **T520.** Una cifra ya calculada no lleva variación: la fuente no da la del periodo de antes. Se prefiere no decir nada a comparar con otra cosa.
 - **T521.** Un corte suelto que empieza hasta diez minutos antes de una falla entra con ella. No se puede distinguir, y es uno entre veinte o más.
+- **T522.** En un periodo, el número grande de la lluvia son días con rojo, y las provincias con aviso de hoy van debajo. Quien solo mira el número grande tiene que leer el renglón, pero el color sigue siendo el del aviso de hoy.
 
 ## Decision red team
 
@@ -24,6 +26,7 @@
 3. La historia empieza después que el periodo. Fixed: la tarjeta dice desde qué día (`la cifra que ya viene calculada…`).
 4. Un corte justo antes parte la falla, y una parte queda bajo 20. Fixed: vale cualquier ventana de diez minutos (`test_un_corte_suelto_justo_antes_no_parte_la_falla`).
 5. El nombre dice «en 30 días» al lado de la cifra de una semana. Fixed: en un periodo se quita (`en la tarjeta, la cifra ya calculada…`).
+6. El color de un aviso oficial cambia con el periodo. Fixed: es el mismo en los cuatro (`la lluvia cuenta sus días en rojo…`).
 
 ## Mutaciones
 

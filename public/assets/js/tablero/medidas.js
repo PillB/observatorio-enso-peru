@@ -86,6 +86,7 @@ export const MEDIDAS = [
 
   medida('lluvia', 'lluvia-provincias', 'aviso de lluvia', { familia: 'aviso-lluvia', por: 'provincia', tipo: 'nivel', pais: false, ...EN_AVISO }),
   medida('lluvia', 'lluvia-departamentos', 'aviso de lluvia', { familia: 'aviso-lluvia', por: 'departamento', tipo: 'nivel', pais: false, ...EN_AVISO }),
+  medida('lluvia', 'avisos-lluvia', 'avisos de lluvia vigentes', { nota: 'Una ampliación lleva otro número y cuenta como otro aviso.', ...EN_AVISO }),
   medida('lluvia', 'umbral-lluvia', 'estaciones que llegaron a su umbral de lluvia', { por: 'departamento', parte: 'de las estaciones de lluvia', asi: 'llegó a su umbral' }),
   medida('rios', 'rio-estaciones', 'el río en su umbral', { familia: 'rio-estacion', por: 'estacion', tipo: 'nivel', pais: false }),
   medida('rios', 'rio-umbral', 'estaciones de río sobre su umbral', { por: 'departamento', parte: 'de las estaciones de río', asi: 'está sobre su umbral' }),

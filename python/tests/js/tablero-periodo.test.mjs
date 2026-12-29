@@ -183,3 +183,17 @@ test('en la tarjeta, la cifra ya calculada dice que es un mínimo y su nota, y d
   assert.deepEqual([x.grande, x.que, x.extra, x.velocidad, x.cambio], ['9', 'lugares con alimentos para los afectados, entregados o anunciados, al menos', 'sin confirmar', '', null]);
   assert.equal(numeroEn(hoy, filas, 'mes').grande, '17', 'sin la del mes queda la última lectura');
 });
+
+test('la lluvia cuenta sus días en rojo y sus avisos, deja al lado lo de hoy y no cambia su color oficial', () => {
+  const cuenta = (valores) => ({ desde: '2026-11-01', dias: 1, valores });
+  const rojos = dias(58, (k) => Number(k >= 14)), nuevos = dias(58, (k) => Number(k % 2 === 0)); // 44 días en rojo y 29 avisos
+  const provincia = { ...fila('aviso-lluvia', 'lluvia', 'nivel', 3, { nivel: 'rojo' }), id: 'aviso-lluvia:2001', ambito: { nivel: 'provincia', codigo: '2001', nombre: 'Piura' } };
+  const suyas = [provincia, fila('avisos-lluvia', 'lluvia', 'avisos', 4, { acumula: { nuevos: cuenta(nuevos), rojos: cuenta(rojos) } })];
+  const { temporada, mes, hoy } = enCada('lluvia', ...suyas);
+  assert.deepEqual([temporada.grande, temporada.que, temporada.extra], ['44', 'días con aviso de lluvia rojo del SENAMHI', `${hoy.grande} con aviso naranja o rojo hoy`]);
+  assert.equal(mes.grande, '28');
+  const filas = filasDe(...suyas), temas = conSemaforo(cincoTemas(filas), filas), color = (p) => conPeriodo(temas, filas, p).find((t) => t.numeros.some((x) => x.id === 'lluvia')).color.rango;
+  assert.deepEqual(['temporada', 'mes', 'semana'].map(color), Array(3).fill(color('hoy')));
+  assert.match(enSuPeriodo(filas.flatMap((f) => f.lista).filter((i) => i.familia === 'avisos-lluvia'), filas, 'temporada'), /^44 días con aviso de lluvia rojo.*; 29 avisos de lluvia que empezaron, 1 nov–28 dic/);
+  assert.equal(enCada('lluvia', provincia).temporada.soloHoy, true, 'sin la fila nueva queda como hoy');
+});
