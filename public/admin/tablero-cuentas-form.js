@@ -25,9 +25,10 @@ function marca(form, fallas) {
 
 /**
  *   cuenta: la que se cambia, o null para una nueva
+ *   real: el tablero tiene datos de verdad
  *   envia(usuario, datos): guarda; lanza el error de la API si no se pudo
  */
-export function formulario({ cuenta, envia, toca, vuelve }) {
+export function formulario({ cuenta, real, envia, toca, vuelve }) {
   const c = cuenta || { ...PLANTILLAS[0].permisos };
   const pone = { usuario: escribe('usuario', '', { autocapitalize: 'none', spellcheck: 'false', maxlength: 32 }), nombre: escribe('nombre', c.nombre, { maxlength: 80 }), correo: escribe('correo', c.correo, { type: 'email', autocapitalize: 'none', maxlength: 254 }) };
   const vence = escribe('vence', c.vence && aLima(c.vence), { type: 'datetime-local' }), desde = escribe('desde', c.desde && aLima(c.desde), { type: 'datetime-local' });
@@ -43,7 +44,7 @@ export function formulario({ cuenta, envia, toca, vuelve }) {
     const d = lee();
     form.querySelector('input[name="interno"]').disabled = !d.pantallas.length;
     pon(resumen, h('strong', {}, 'Va a poder: '), `ver ${dichoVe(d).replace(/^./, (x) => x.toLowerCase())}. Cargar: ${d.roles.length ? dichoCarga(d) : 'nada'}.`.replace('ver no ve las pantallas', 'ninguna pantalla'),
-      leeSalud(d) && h('p', { class: 'tu-salud' }, h('strong', {}, 'Lee la salud del personal'), ' (totales por grupo). Délo solo a quien lo necesita para su trabajo: queda marcado en la lista y en el registro.'));
+      leeSalud(d) && h('p', { class: 'tu-salud' }, h('strong', {}, 'Lee la salud del personal'), ` (totales por grupo). ${real ? 'Con datos reales, darla necesita la aprobación de una segunda persona, y la consola todavía no la tiene: el servidor no lo va a guardar.' : 'Délo solo a quien lo necesita para su trabajo: queda marcado en la lista y en el registro.'}`));
   }
 
   function usa({ permisos }) {

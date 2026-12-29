@@ -35,7 +35,7 @@
 
 ## Compensaciones
 
-- **T580.** Dar acceso a la salud del personal lo hace una sola persona que administra: la consola lo avisa, lo marca en la lista y lo anota. pillb1 propuso que lo apruebe otra. Se cede ese segundo control para que en una emergencia nadie espere a un segundo administrador. Se puede sumar después con una tabla de aprobaciones, sin cambiar las de ahora.
+- **T580.** En `demo`, dar acceso a la salud del personal lo hace una sola persona que administra: la consola lo avisa, lo marca en la lista y lo anota. Con datos reales debería aprobarlo otra, como pidió pillb1; mientras eso no exista, el servidor no la da a nadie desde la consola (`en demostración la da una sola persona; con datos reales, ninguna, ni al crear ni al cambiar`). Se cede que, en modo real, un acceso urgente a esos totales pasa por Cloudflare. Quien ya la tenía desde `demo` la conserva: hay que revisarlo antes de cambiar de modo.
 - **T581.** Nombre y correo son obligatorios, porque el propietario los pidió para el registro, y son datos personales reales aunque el Tablero esté en `demo`. pillb1 propuso que fueran opcionales. Se borran dos años después de la baja.
 - **T582.** No hay segundo factor. Lo compensan contraseñas de 16 caracteres al azar, el bloqueo, la contraseña otra vez a los 15 minutos y el aviso de país nuevo. Access lo agrega con un ajuste.
 - **T583.** El sitio no envía correos: quien administra manda la invitación. Quien abra el enlace primero se queda con la cuenta; por eso sirve una vez y 72 horas.
@@ -48,4 +48,4 @@
 
 ## Revisión
 
-pillb1 revisó el servidor dos veces en `01b7c156` y aprobó las tablas con cambios, que están hechos salvo lo que dicen T580 y T581. No revisaron las pantallas: SEC, PRL ni UXA de otra persona.
+pillb1 revisó el servidor dos veces en `01b7c156` y otra en `f6452690`, con la pestaña «Cuentas» y la invitación. Está hecho todo lo que pidió, salvo T581, que se le pregunta al propietario. Falta que otra persona revise las pantallas por cuenta del Tablero (UXA).

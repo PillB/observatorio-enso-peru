@@ -44,6 +44,7 @@
 .tc-aviso h2 { margin: 0 0 6px; font-size: 1.05rem; }
 .tc-pegar { width: 100%; min-height: 150px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
 .tc-dialogo { width: min(720px, calc(100vw - 24px)); max-height: 85vh; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-elev); color: var(--fg); padding: 16px; }
+.tc-dialogo h2 { overflow-wrap: anywhere; }
 .tc-dialogo::backdrop { background: rgba(0, 0, 0, 0.45); }
 .tc-num input { max-width: 120px; }
 @media (max-width: 560px) { .tc-fila { grid-template-columns: 1fr; } .tc-pie .btn { flex: 1 1 auto; min-height: 48px; } }

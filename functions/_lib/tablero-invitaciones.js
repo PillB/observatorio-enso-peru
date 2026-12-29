@@ -7,7 +7,8 @@
 
 import { checkWrite, clientIp, fail, hashPassword, json, nowIso, sha256 } from './sesion.js';
 import { horaZ } from './tablero-base.js';
-import { situacion } from './tablero-cuentas.js';
+import { desdeDonde } from './tablero-ingresos.js';
+import { saludCerrada, situacion } from './tablero-cuentas.js';
 
 export const INVITACION_HORAS = 72; // alcanza para un fin de semana
 const LARGO = 16;
@@ -39,7 +40,7 @@ export async function nuevaInvitacion(db, url, { usuario, vence }) {
 const YA_NO = 'Esta invitación ya se usó, venció o fue reemplazada por otra. Pida una nueva a quien administra el tablero.';
 
 /** Crea la contraseña y gasta la invitación, todo o nada. Dos toques a la vez: el segundo ya no encuentra la invitación. */
-async function gasta(db, consola, usuario, huella, ip) {
+async function gasta({ db, consola, request }, usuario, huella) {
   const clave = contrasena(), ahora = nowIso();
   const [r] = await db.batch([
     db.prepare(`UPDATE cuentas SET hash = ?, clave_en = ? WHERE usuario = ? AND estado = 'activa'
@@ -48,18 +49,19 @@ async function gasta(db, consola, usuario, huella, ip) {
     db.prepare('DELETE FROM invitaciones WHERE usuario = ? AND token_hash = ?').bind(usuario, huella),
   ]);
   if (!r.meta.changes) return fail(410, YA_NO);
-  await consola.auditStmt(db, usuario, 'clave-creada', ip, `cuenta:${usuario}`).run();
+  await consola.auditStmt(db, usuario, 'clave-creada', clientIp(request), `cuenta:${usuario}`, desdeDonde(request)).run();
   return json({ usuario, clave });
 }
 
 /** POST invitacion {token, crear}. Sin `crear` solo dice de quién es. No hay sesión todavía: el token es la llave. */
-export async function invitacion({ request, url, db, body, consola }) {
+export async function invitacion({ request, url, env, body, consola }) {
   const no = checkWrite(request, url);
   if (no) return no;
   if (!TOKEN_RE.test(String(body.token || ''))) return fail(400, 'El enlace está incompleto. Cópielo entero, con lo que va después de «#».');
-  const huella = await sha256(body.token);
+  const db = env.TABLERO_DB, huella = await sha256(body.token);
   const f = await db.prepare('SELECT c.*, i.vence_en FROM invitaciones i JOIN cuentas c ON c.usuario = i.usuario WHERE i.token_hash = ? AND i.vence_en > ?').bind(huella, nowIso()).first();
   if (!f || !['pendiente', 'activa', 'futura'].includes(situacion(f))) return fail(410, YA_NO);
-  if (body.crear === true) return gasta(db, consola, f.usuario, huella, clientIp(request));
+  if (saludCerrada(env, f)) return fail(403, 'Esta cuenta incluye la salud del personal, y con datos reales eso necesita la aprobación de otra persona. Escriba a quien administra el tablero.');
+  if (body.crear === true) return gasta({ db, consola, request }, f.usuario, huella);
   return json({ usuario: f.usuario, nombre: f.nombre, venceEn: f.vence_en, desde: f.desde, vence: f.vence });
 }

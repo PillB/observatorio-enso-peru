@@ -11,7 +11,8 @@
 
 import { rolesConVista, rolesDelSecreto, ROLES, vistaDeRoles } from './tablero-permisos.js';
 import { fail, noTable, nowIso, readUsers } from './sesion.js';
-import { crearTablas, horaZ, SOLO_DEL_PANEL } from './tablero-base.js';
+import { leeSalud } from '../../public/admin/tablero-accesos.js';
+import { crearTablas, horaZ, modo, SOLO_DEL_PANEL } from './tablero-base.js';
 import { limpiezaDeIngresos } from './tablero-ingresos.js';
 
 export const DEL_PANEL = 'panel:';
@@ -42,6 +43,10 @@ export function situacion(f, ahora = nowIso()) {
   if (!f.hash) return 'pendiente';
   return f.desde && f.desde > ahora ? 'futura' : 'activa';
 }
+
+/** Con datos de verdad, dar la salud del personal pide que lo apruebe una segunda persona, y eso todavía no está hecho: mientras tanto la
+ * consola no la da a nadie (compensación T580). Queda el secreto de Cloudflare, donde ya hacen falta otras manos. */
+export const saludCerrada = (env, f) => modo(env) === 'real' && leeSalud(JSON.parse(f.permisos));
 
 const POR_QUE_NO = {
   suspendida: () => `Su cuenta está suspendida. ${PIDALO}`,

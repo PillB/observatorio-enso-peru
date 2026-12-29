@@ -183,7 +183,7 @@ async function ingreso(request, env, url) {
 async function invitado(request, env, url) {
   if (request.method !== 'POST') return fail(405, 'Método no permitido.', { Allow: 'POST' });
   const body = await readJson(request, MAX_CUERPO);
-  return conTablas(env.TABLERO_DB, () => invitacion({ request, url, db: env.TABLERO_DB, body, consola }));
+  return conTablas(env.TABLERO_DB, () => invitacion({ request, url, env, body, consola }));
 }
 
 const SIN_SESION = { login: ingreso, invitacion: invitado };

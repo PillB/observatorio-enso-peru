@@ -164,6 +164,10 @@ const preferido = (tipos) => tipos.find((t) => !['sede', 'cuentas', 'config'].in
 const PROPIAS = { cuentas: ['Cuentas', vistaCuentas], config: ['Configuración', vistaConfig] };
 const nombreDe = (tipo) => (PROPIAS[tipo] ? PROPIAS[tipo][0] : TIPOS[tipo].titulo);
 
+const FRANJA = { cuentas: 'Son inventados los datos que se cargan. Las cuentas son de verdad: aquí van el nombre y el correo reales.' };
+/** La franja de «Modo demostración» dice qué es inventado en cada pestaña. */
+const ponFranja = (tipo) => pon($('t-demo'), h('strong', {}, 'Modo demostración.'), ` ${FRANJA[tipo] || 'Solo datos inventados: no escriba nada real.'}`);
+
 /** Cambia de pestaña. La anterior sigue a la vista, y marcada, hasta que la nueva se dibuja. */
 async function abre(tipo) {
   if (!(await abierto.deja())) return;
@@ -171,6 +175,7 @@ async function abre(tipo) {
     if (PROPIAS[tipo]) await PROPIAS[tipo][1]($('t-vista'), cx);
     else await vistaTipo($('t-vista'), cx, tipo);
     actual = tipo;
+    ponFranja(tipo);
     history.replaceState(history.state, '', `#${tipo}`);
     for (const b of $('t-tipos').children) b.toggleAttribute('aria-current', false);
     $('t-tipos').querySelector(`[data-tipo="${tipo}"]`).setAttribute('aria-current', 'true');

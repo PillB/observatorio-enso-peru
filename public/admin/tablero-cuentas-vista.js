@@ -70,24 +70,36 @@ async function manda(cx, cuerpo) {
   }
 }
 
+/** true si quedó copiado. */
 async function copia(texto, campo, aviso) {
   try {
     await navigator.clipboard.writeText(texto);
     aviso.textContent = 'Copiado.';
+    return true;
   } catch {
     campo.select();
     aviso.textContent = 'El navegador no dejó copiar. El enlace quedó marcado: cópielo con el teclado.';
+    return false;
   }
 }
 
-function daInvitacion({ cuenta, invitacion }) {
+/** Muestra el enlace, que no vuelve a salir. Devuelve lo que falta decir si se cerró sin copiarlo. */
+async function daInvitacion({ cuenta, invitacion }) {
   const nombre = cuenta.nombre || cuenta.usuario;
   const mensaje = `Hola, ${nombre}:\n\nAbra este enlace para crear su contraseña del tablero. Sirve una sola vez, hasta el ${cuando(invitacion.venceEn)} (hora de Lima).\n\n${invitacion.enlace}\n\nSu usuario es: ${cuenta.usuario}\n`;
   const campo = h('input', { type: 'text', readonly: true, value: invitacion.enlace, 'aria-label': 'Enlace de la invitación', onfocus: () => campo.select() });
   const aviso = h('p', { role: 'status', class: 'gc-meta' });
-  return cuadro(`Invitación para ${nombre}`, h('div', { class: 'tc-campo' }, h('p', {}, `Envíesela por un medio que solo lea esa persona. Quien abra el enlace primero se queda con la cuenta. Vence ${cuando(invitacion.venceEn)} y no se vuelve a mostrar.`), campo, aviso),
-    (cierra) => [boton('Copiar el mensaje', 'btn btn-primary', () => copia(mensaje, campo, aviso)), boton('Copiar solo el enlace', 'btn', () => copia(invitacion.enlace, campo, aviso)),
-      cuenta.correo && h('a', { class: 'btn', href: `mailto:${encodeURIComponent(cuenta.correo)}?subject=${encodeURIComponent('Su acceso al tablero')}&body=${encodeURIComponent(mensaje)}` }, 'Escribirle un correo'), boton('Listo', 'btn', () => cierra(true))]);
+  let copiado = false;
+  const lleva = async (que) => { copiado = await copia(que, campo, aviso) || copiado; };
+  // El primer Esc avisa; el segundo cierra, para no encerrar a nadie.
+  const frena = (ev) => { if (!copiado && !aviso.textContent) { ev.preventDefault(); aviso.textContent = 'Todavía no copió el enlace, y no se vuelve a mostrar. Esc otra vez lo cierra.'; } };
+  const d = document.getElementById('t-dialogo');
+  d.addEventListener('cancel', frena);
+  await cuadro(`Invitación para ${nombre}`, h('div', { class: 'tc-campo' }, h('p', {}, `Envíesela por un medio que solo lea esa persona. Quien abra el enlace primero se queda con la cuenta. Vence ${cuando(invitacion.venceEn)} y no se vuelve a mostrar.`), campo, aviso),
+    (cierra) => [boton('Copiar el mensaje', 'btn btn-primary', () => lleva(mensaje)), boton('Copiar solo el enlace', 'btn', () => lleva(invitacion.enlace)),
+      cuenta.correo && h('a', { class: 'btn', href: `mailto:${encodeURIComponent(cuenta.correo)}?subject=${encodeURIComponent('Su acceso al tablero')}&body=${encodeURIComponent(mensaje)}`, onclick: () => { copiado = true; } }, 'Escribirle un correo'), boton('Listo', 'btn', () => cierra(true))]);
+  d.removeEventListener('cancel', frena);
+  return copiado ? '' : ' Si no copió el enlace, «Nueva invitación» da otro.';
 }
 
 // --- La lista -----------------------------------------------------------------------------------------------------------------
@@ -134,9 +146,6 @@ const suma = (cuentas) => {
   return `${veces(activas, 'cuenta puede', 'cuentas pueden')} entrar ahora.${n ? ` ${veces(n, 'está', 'están')} por atender.` : ''} Lo público se ve sin cuenta.`;
 };
 
-/** El aviso de arriba pide no escribir nada real: eso rige para los datos, no para las cuentas. */
-const enDemo = (me) => me.modo === 'demo' && h('p', { class: 'tc-ayuda' }, 'Aunque los datos sean de demostración, las cuentas son de verdad: use el nombre y el correo reales de cada persona.');
-
 export async function vistaCuentas(raiz, cx, mensaje = '', foco = null) {
   const { cuentas } = await api('cuentas');
   const vuelve = (texto = '', usuario = null) => cx.trae(() => vistaCuentas(raiz, cx, texto, usuario));
@@ -151,8 +160,8 @@ export async function vistaCuentas(raiz, cx, mensaje = '', foco = null) {
     cx.di('');
     try {
       const r = await manda(cx, { accion, usuario: c.usuario, expectedRev: c.rev });
-      if (r.invitacion) await daInvitacion(r);
-      return await vuelve(`La cuenta ${c.usuario} ${HECHO[accion]}.`, c.usuario);
+      const falta = r.invitacion ? await daInvitacion(r) : '';
+      return await vuelve(`La cuenta ${c.usuario} ${HECHO[accion]}.${falta}`, c.usuario);
     } catch (e) {
       return cx.falla(e);
     }
@@ -163,16 +172,16 @@ export async function vistaCuentas(raiz, cx, mensaje = '', foco = null) {
     const envia = async (usuario, cuenta) => {
       try {
         const r = await manda(cx, { accion, usuario, expectedRev: c ? c.rev : 0, cuenta });
-        if (r.invitacion) await daInvitacion(r);
-        await vuelve(`La cuenta ${usuario} ${HECHO[accion]}.`, usuario);
+        const falta = r.invitacion ? await daInvitacion(r) : '';
+        await vuelve(`La cuenta ${usuario} ${HECHO[accion]}.${falta}`, usuario);
       } catch (e) {
         if (e.status === 401) cx.sinSesion();
         throw e;
       }
     };
     cx.muestra(vuelveSiPuede);
-    pon(raiz, h('div', { class: 'tc-cab' }, h('h1', { tabindex: '-1' }, c ? `Cambiar a ${quien(c)}` : 'Cuenta nueva'), enDemo(cx.me),
-      c?.origen === 'secreto' && h('p', { class: 'tc-aviso' }, 'Esta cuenta vive en Cloudflare. Al guardar pasa a manejarse aquí: conserva su contraseña, y tiene que volver a entrar.')), formulario({ cuenta: c, envia, toca: cx.toca, vuelve: vuelveSiPuede }));
+    pon(raiz, h('div', { class: 'tc-cab' }, h('h1', { tabindex: '-1' }, c ? `Cambiar a ${quien(c)}` : 'Cuenta nueva'),
+      c?.origen === 'secreto' && h('p', { class: 'tc-aviso' }, 'Esta cuenta vive en Cloudflare. Al guardar pasa a manejarse aquí: conserva su contraseña, y tiene que volver a entrar.')), formulario({ cuenta: c, real: cx.me.modo === 'real', envia, toca: cx.toca, vuelve: vuelveSiPuede }));
     raiz.querySelector('h1').focus();
   }
 
@@ -183,7 +192,7 @@ export async function vistaCuentas(raiz, cx, mensaje = '', foco = null) {
   }
 
   cx.muestra();
-  pon(raiz, h('div', { class: 'tc-cab' }, h('h1', { tabindex: '-1' }, 'Cuentas'), h('p', { class: 'muted' }, suma(cuentas)), enDemo(cx.me)),
+  pon(raiz, h('div', { class: 'tc-cab' }, h('h1', { tabindex: '-1' }, 'Cuentas'), h('p', { class: 'muted' }, suma(cuentas))),
     h('div', { class: 'tc-barra' }, boton('Cuenta nueva', 'btn btn-primary', () => edita(null)), boton('Registro de uso', 'btn', () => cx.trae(() => vistaRegistro(raiz, cx, cuentas.map((c) => c.usuario), vuelveSiPuede))), h('a', { class: 'btn', href: urlDe('cuentas/exportar?que=cuentas'), download: '' }, 'Descargar CSV')),
     h('div', { class: 'tc-barra' }, h('label', { class: 'tc-buscar' }, 'Buscar por nombre, usuario o correo', h('input', { type: 'search', oninput: (ev) => { busca = ev.target.value; dibuja(); } })),
       h('label', { class: 'tc-buscar' }, 'Mostrar', h('select', { onchange: (ev) => { filtro = ev.target.value; dibuja(); } }, Object.entries(FILTROS).map(([v, [t]]) => h('option', { value: v }, t))))), cuantas, lista);

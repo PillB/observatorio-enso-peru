@@ -10,7 +10,7 @@ import json
 
 import pytest
 from test_accesibilidad_axe import _axe_source, _violations
-from test_tablero_carga import CLAVE, abre, api, base, cuentas, sitio  # noqa: F401  (fixtures)
+from test_tablero_carga import CLAVE, ROOT, abre, api, base, cuentas, entra, servidor, sitio  # noqa: F401  (fixtures)
 
 pytestmark = pytest.mark.browser
 expect = pytest.importorskip("playwright.sync_api").expect
@@ -205,7 +205,6 @@ def test_accesible(abre, browser, ancho):  # noqa: F811
 def test_dar_la_salud_del_personal_se_avisa_antes_y_queda_a_la_vista(abre):  # noqa: F811
     page = abre("admin1")
     a_cuentas(page)
-    expect(page.locator("#t-vista")).to_contain_text("las cuentas son de verdad")  # el aviso de arriba pide no escribir nada real
     llena(page, "Persona Nueva", "persona@prueba.example")
     aviso = page.locator(".tc-aviso[role=status]")
     expect(aviso).not_to_contain_text("salud del personal")
@@ -221,3 +220,44 @@ def test_dar_la_salud_del_personal_se_avisa_antes_y_queda_a_la_vista(abre):  # n
     expect(page.locator("[data-usuario='persona']")).to_be_visible()
     page.get_by_role("button", name="Registro de uso").click()
     expect(page.locator(".tc-tabla")).to_contain_text("Le dio acceso a la salud del personal")
+
+
+def test_la_franja_dice_que_es_inventado_en_cada_pestana(abre):  # noqa: F811
+    page = abre("admin1")
+    franja = page.locator("#t-demo")
+    a_cuentas(page)
+    expect(franja).to_contain_text("Las cuentas son de verdad")
+    expect(franja).not_to_contain_text("no escriba nada real")
+    page.locator("#t-tipos").get_by_role("button", name="Medidas").click()
+    expect(franja).to_have_text("Modo demostración. Solo datos inventados: no escriba nada real.")
+
+
+def test_con_datos_reales_no_se_da_la_salud_del_personal(sitio, cuentas, browser, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("TABLERO_MODO", "real")
+    with servidor(ROOT, sitio, cuentas) as url:
+        page = browser.new_context(locale="es-PE").new_page()
+        page.goto(url)
+        entra(page, "admin1")
+        a_cuentas(page)
+        expect(page.locator("#t-demo")).to_be_hidden()
+        llena(page, "Persona Nueva", "persona@prueba.example")
+        page.get_by_role("button", name="Solo ver, todo", exact=True).click()
+        expect(page.locator(".tc-aviso[role=status]")).to_contain_text("el servidor no lo va a guardar")
+        page.get_by_role("button", name="Crear y dar la invitación").click()
+        expect(page.locator(".tu-form [role=alert]")).to_contain_text("aprobación de una segunda persona")
+        expect(page.get_by_label("Nombre y apellido")).to_have_value("Persona Nueva")
+        page.context.close()
+
+
+def test_cerrar_la_invitacion_sin_copiarla_avisa_y_dice_como_tener_otra(abre):  # noqa: F811
+    page = abre("admin1", 390)
+    a_cuentas(page)
+    llena(page, "Nombre" * 12, "persona@prueba.example")
+    page.get_by_role("button", name="Crear y dar la invitación").click()
+    cuadro = page.locator("dialog[open]")
+    cuadro.wait_for()
+    assert cuadro.evaluate("d => d.scrollWidth <= d.clientWidth"), "un nombre largo no se sale"
+    page.keyboard.press("Escape")
+    expect(cuadro).to_contain_text("Todavía no copió el enlace")
+    page.keyboard.press("Escape")
+    expect(page.locator("#t-estado")).to_contain_text("Si no copió el enlace, «Nueva invitación» da otro.")
