@@ -27,8 +27,9 @@ const trazo = (d, v, mas = '') => html`<path d="${d}" class="${tinta(v)}${mas}" 
 /** El departamento encima, sin relleno si debajo va el detalle: su borde, su nombre al pasar y donde se toca para acercarse. */
 const tocable = (x, v, clase) => html`<path d="${x.d}" class="${clase}" ${v || clase !== tinta(v) ? '' : html`fill="url(#tb-trama-m)"`} data-depto="${x.code}"><title>${dicho(DEP_NAMES[x.code], v)}</title></path>`;
 const marca = ([x, y], v, letra) => html`<text x="${x}" y="${y}" font-size="${letra}" class="tb-marca">${v.rango === undefined ? v.valor : MARCA[v.rango]}</text>`;
-/** Con niveles, la marca del naranja y el rojo; juntando temas, la intensidad. */
-const llevaMarca = (capa, v) => Boolean(v) && (capa.niveles === 'temas' ? v.temas.length > 0 : v.rango >= 2);
+/** Con niveles, la marca del naranja y el rojo; juntando temas, la intensidad; y en un pronóstico, su cifra desde el segundo tramo. */
+const LLEVA = { temas: (v) => v.temas.length > 0, cifras: (v) => v.tramo >= 2, nivel: (v) => v.rango >= 2 };
+const llevaMarca = (capa, v) => Boolean(v) && LLEVA[capa.niveles === 'temas' ? 'temas' : capa.cifras ? 'cifras' : 'nivel'](v);
 
 const marco = ({ width, height }, capa, que, cuerpo) => html`<svg class="tb-mapa-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Mapa del Perú por ${que}. ${capa.titulo}. La lista de al lado dice lo mismo.">${TRAMA}${cuerpo}</svg>`;
 

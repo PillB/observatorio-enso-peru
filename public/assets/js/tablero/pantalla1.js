@@ -22,9 +22,9 @@ import { vistaVias } from './vias-vista.js';
 export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.map((e) => html`<div><dt>${e.lado}</dt><dd>${e.texto} <span class="tb-fuente">${e.fuente}${e.hora ? html`, ${hora(e.hora, ahora)}` : ''}</span></dd></div>`)}</dl>`;
 
 const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque${b.nada ? ' tb-bloque-nada' : ''}" data-bloque="${b.id}">
-  <span class="tb-bloque-cab"><strong>${b.titulo}</strong>${b.vencidos ? chip('vencido', vencidos(b.vencidos)) : ''}${b.nada ? '' : hora(b.hora, ahora)}</span>
+  <span class="tb-bloque-cab"><strong>${b.titulo}</strong>${b.vencidos ? chip('vencido', vencidos(b.vencidos)) : ''}${b.nada || b.vencidos ? '' : hora(b.hora, ahora)}</span>
   <span class="tb-bloque-num"><b>${b.grande}</b> <span>${b.texto}</span></span>
-  ${b.ayer && b.ayer !== 'Igual que ayer' ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}</button></li>`;
+  ${b.ayer && b.ayer !== 'Igual que ayer' ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}${b.vias ? html`<span class="tb-linea tb-vias-ag">${b.vias}</span>` : ''}${b.extra ? html`<span class="tb-linea tb-extra-ag">${b.extra}</span>` : ''}</button></li>`;
 
 /** Lo que dice «Frente interno» plegada: todos sus bloques, también los que la persona quitó. Plegada y sin ellos, un cierre no se vería en ninguna parte. */
 const tiraAdentro = (bloques) => (!bloques.length ? SIN_INTERNO : bloques.map((b) => [b.grande, `${b.titulo}${b.vencidos ? `, ${vencidos(b.vencidos)}` : ''}`, b.vencidos > 0]));

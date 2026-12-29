@@ -101,13 +101,13 @@ export const MEDIDAS = [
   medida('transporte', 'vias-crecida', 'km de vía nacional con crecida prevista en rojo', { por: 'departamento', certeza: 'modelo' }),
   medida('combustible', 'combustible', 'emergencias abiertas de suministro de combustible o gas'),
   medida('alimentos', 'mercado-total', 'toneladas de alimentos que entraron al mercado mayorista de Lima', { sitio: '15' }),
-  medida('alimentos', 'mercado-total-cambio', 'ingreso de alimentos al mercado mayorista de Lima frente a las cuatro semanas anteriores', { sitio: '15', tipo: 'porcentaje', signo: true }),
+  medida('alimentos', 'mercado-total-cambio', 'ingreso de alimentos al mercado mayorista de Lima frente a las cuatro semanas anteriores', { ya: 'alimentos', sitio: '15', tipo: 'porcentaje', signo: true }),
   medida('social', 'protestas', 'notas de la Defensoría sobre protestas en 7 días'),
   medida('alimentos', 'precios-anual', 'alza de precios en un año', { por: 'ciudad', ambito: 'provincia', tipo: 'porcentaje', signo: true, ...SEMANAL }),
   medida('social', 'conflictos-activos', 'conflictos sociales activos', { por: 'departamento', parte: 'de los conflictos sociales', asi: 'está activo', ...SEMANAL }),
   medida('social', 'conflictos', 'conflictos sociales, activos y latentes', { por: 'departamento', ...SEMANAL }),
 
-  medida('medicinas', 'medicinas', 'notas de la Contraloría por falta de medicinas en 30 días', { ya: 'medicinas' }),
+  medida('medicinas', 'medicinas', 'lugares con falta de medicinas, según la Contraloría, en 30 días', { ya: 'medicinas' }),
 
   medida('impacto', 'fallecidos-lluvias', 'fallecidos por lluvias, como mínimo', POR_LLUVIAS),
   medida('impacto', 'desaparecidos-lluvias', 'desaparecidos por lluvias, como mínimo', POR_LLUVIAS),

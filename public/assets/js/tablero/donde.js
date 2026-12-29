@@ -82,7 +82,7 @@ const DE = {
   camas: { capa: 'camas', lee: (l) => porDepto(l, 'camas-disponibles', 'camas libres', ['camas-uci-disponibles', 'de cuidados intensivos']), nota: SIN_ESSALUD },
   uviclin: { capa: 'uviclin', lee: (l) => porDepto(l, 'camas-uviclin-libres', 'camas libres', ['camas-uviclin', 'en total']), nota: SIN_ESSALUD },
   'camas-dengue': { capa: 'uviclin', lee: hospitales, nota: `Un pin por hospital con 5 o más camas ocupadas por dengue: los de menos no traen el número. ${SIN_ESSALUD}` },
-  medicinas: { capa: 'medicinas', lee: (l) => sueltos(l, (i) => i.familia === 'medicina-falta' && vivo(i)), nota: 'La Contraloría visita pocos establecimientos: donde no hay nota, no se sabe.' },
+  medicinas: { capa: 'medicinas', lee: (l) => sueltos(l, (i) => i.familia === 'medicina-falta' && vivo(i)), nota: 'Son los lugares donde la Contraloría encontró que faltan medicinas, vacunas o insumos. Visita pocos: no quiere decir que solo falten ahí.' },
 };
 export const capaDe = ({ id, donde }) => (donde || DE[id])?.capa || null;
 

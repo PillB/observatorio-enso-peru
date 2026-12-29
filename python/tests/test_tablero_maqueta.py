@@ -1,0 +1,77 @@
+"""La maqueta medida con las cajas y no a ojo: columnas a plomo, separaciones iguales, nada encimado y ningún renglón que empiece con un punto.
+Con cifras de uno a seis dígitos y con textos cortos y largos, en portátil, televisor, sala y celular.
+"""
+
+from __future__ import annotations
+
+import copy
+
+import pytest
+from test_tablero_pantallas import DESBORDES, abre, sitio  # noqa: F401
+from test_tablero_personal import dia_con_modelos, dia_real  # noqa: F401
+from test_tablero_vivo import _en_sala
+
+#: De cada número: el borde de su semáforo, de su cifra, de su texto y de su «i»; y la altura de la cifra y de su primer renglón de texto.
+CAJAS = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) .tb-tema')].flatMap((t, tema) => [...t.querySelectorAll('.tb-kpi')].filter((k) => k.getClientRects().length).map((k) => {
+  const caja = (s) => k.querySelector(s)?.getBoundingClientRect(), b = caja('.tb-num > b'), txt = caja('.tb-num > span:last-child'), i = caja('.tb-i'), luz = caja('.tb-lz .tb-luz'), propia = k.getBoundingClientRect();
+  return { tema, id: k.querySelector('.tb-num').dataset.kpi || k.querySelector('.tb-num').dataset.previsto, col: Math.round(propia.left), cifra: b.right, texto: txt.left, i: i ? i.right : null, luz: luz ? luz.left : null, dy: txt.top - b.top, arriba: propia.top, abajo: propia.bottom, hueco: txt.left - b.right };
+}))"""
+#: Los renglones que se ven de cada texto, palabra por palabra, para saber con qué empieza cada uno.
+RENGLONES = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) :is(.tb-num > span:last-child, .tb-bloque > span, .tb-tema-mas)')].filter((e) => e.getClientRects().length).flatMap((e) => {
+  const lineas = new Map(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) for (const m of w.currentNode.data.matchAll(/\\S+/g)) { const r = document.createRange(); r.setStart(w.currentNode, m.index); r.setEnd(w.currentNode, m.index + m[0].length); const c = r.getBoundingClientRect(); if (c.width > 1.5) { const y = Math.round(c.bottom / 6); const k = [y, y - 1, y + 1].find((q) => lineas.has(q)) ?? y; lineas.set(k, [...(lineas.get(k) || []), m[0]]); } }
+  return [...lineas.values()].map((l) => l.join(' '));
+})"""
+ENCIMADOS = """() => ['.tb-tema', '.tb-kpi', '.tb-bloques > li', '.tb-lugares > li', '.tb-tema-mas'].flatMap((s) => { const l = [...document.querySelectorAll(`.tb-hoja:not([hidden]) ${s}`)].map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width);
+  return l.flatMap(([a, x], k) => l.slice(k + 1).filter(([b, y]) => !a.contains(b) && x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1.5 && y.top < x.bottom - 1.5).map(([b]) => `${s}: ${a.textContent.trim().slice(0, 30)} con ${b.textContent.trim().slice(0, 30)}`)); })"""
+
+TAMANOS = [(1366, 768, False), (1366, 600, False), (1920, 1080, False), (1920, 1080, True), (390, 844, False)]
+
+
+def _con_cifras(dia: dict, digitos: int | None) -> dict:
+    """El día real con las cifras del país de ``digitos`` dígitos: la columna de números tiene que aguantar 9 y 987 654. Sin ``digitos``, tal cual."""
+    dia = copy.deepcopy(dia)
+    if digitos is None:
+        return dia
+    cifra = int("987654"[:digitos])
+    for i in dia["externo"]["indicadores"]:
+        if i["ambito"]["nivel"] == "nacional" and i["familia" if "familia" in i else "id"].split(":")[0] in {"dengue-se", "leptospirosis-se", "neumonias-se", "diarreas-se", "vias", "agua-cortes", "camas-disponibles", "camas-uviclin-libres"} and i["valor"] is not None:
+            i["valor"] = cifra
+    return dia
+
+
+def _dispares(cajas: list[dict], medida: str, tope: float) -> list[str]:
+    """La medida de estas cajas, si no es la misma en todas."""
+    suyas = [(c["id"], round(c[medida], 1)) for c in cajas if c[medida] is not None]
+    valores = [v for _, v in suyas]
+    return [f"{medida}: {suyas}"] if valores and max(valores) - min(valores) > tope else []
+
+
+def _desalineados(cajas: list[dict]) -> list[str]:
+    columnas: dict[tuple, list[dict]] = {}
+    for c in cajas:
+        columnas.setdefault((c["tema"], c["col"]), []).append(c)
+    por_columna = [malo for suyas in columnas.values() for borde in ("cifra", "texto", "i", "luz") for malo in _dispares(suyas, borde, 1.5)]
+    return por_columna + _dispares(cajas, "dy", 3) + _dispares(cajas, "hueco", 3)
+
+
+def _se_salen(page, ancho: int, sala: bool) -> list:
+    """En un celular la página se desliza: ahí no se mide. En la sala los botones flotan."""
+    return [x for x in page.evaluate(DESBORDES) if not (sala and x[0] == "tb-cab")] if ancho > 1000 else []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ruta", ["", "#/viene"])
+@pytest.mark.parametrize("ancho, alto, sala", TAMANOS)
+@pytest.mark.parametrize("digitos", [1, 6, None])
+def test_las_cifras_van_a_plomo_y_nada_se_encima(abre, dia_con_modelos, ruta, ancho, alto, sala, digitos):  # noqa: F811
+    page, _ = abre(_con_cifras(dia_con_modelos, digitos), ruta=ruta, ancho=ancho, alto=alto)
+    if sala:
+        _en_sala(page)
+    cajas = page.evaluate(CAJAS)
+    assert len(cajas) >= 6
+    assert _desalineados(cajas) == []
+    assert page.evaluate(ENCIMADOS) == []
+    renglones = page.evaluate(RENGLONES)
+    assert [r for r in renglones if r.startswith(("·", ";", ",", "%"))] == []
+    assert _se_salen(page, ancho, sala) == []

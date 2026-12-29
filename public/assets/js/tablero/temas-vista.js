@@ -4,13 +4,14 @@ import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { CAPAS, enLugar, n, provinciasDe, ranking, TEMAS_CON_LUGAR } from './capas.js';
+import { porZona } from './zonas-pais.js';
 import { giro, PALABRA, sinSubir } from './cifras.js';
 import { desglosa, dondeDe, loDelMapa, noSuma, porDepartamento } from './donde.js';
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
 import { cuantosMandan, explicaNivel, rumboDelTema } from './nivel-tema.js';
-import { chip, enlace, hora } from './piezas.js';
-import { lineasDe, nombreDe, peorAdentro } from './semaforo.js';
+import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
+import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
 import { cuandoFue, esDe, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, TEMAS } from './temas.js';
 
@@ -26,28 +27,38 @@ const claveDe = (x) => (x.elegido ? `mio:${x.id}` : EXPLICA[x.id] ? `${EXPLICA[x
 const sello = (x, ahora) => (x.turno ? turnoDe(x.hora) : html`${x.leido ? 'leído ' : ''}${hora(x.hora, ahora, x.boletin)}`);
 /** Un número grande: primero la cifra, después qué cuenta, si ya pasa, y de cuándo es. */
 const fallecidos = ({ grande, texto, anio, resto, largo }) => html`<span class="tb-muertes"><b>${grande}</b> <span class="tb-que">${texto}</span><span class="tb-lejos">muertes</span> <span class="tb-anio">${anio}</span>${largo && resto ? `; ${resto}` : ''}</span>`;
-const deCuando = (x, ahora) => (x.hora && !x.deSemana ? html` · ${sello(x, ahora)}` : '');
-const claseNumero = (x) => `tb-num${x.hay ? '' : ' tb-num-sd'}${x.viejo ? ' tb-num-viejo' : ''}${x.semaforo ? ' tb-num-sem' : ''}`;
-/** El color del equipo, debajo de la cifra. Lleva su nombre escrito, porque el color solo no lo ven todos, y una bandera, que las etiquetas de los
- * avisos oficiales no llevan. */
-const banderita = ({ id, semaforo: s }) => (s ? html`<em class="tb-sem tb-sem-${s.color}" data-explica="semaforo:${id}"><span aria-hidden="true">⚑</span> ${nombreDe(s)}${s.mejora ? html`<span class="tb-sem-mejora">, mejora</span>` : ''}<span class="visually-hidden">, semáforo del equipo.</span></em>` : '');
-const peores = (s) => { const dice = s && peorAdentro(s); return dice ? html`<strong class="tb-sem-dep">${dice}</strong> ` : ''; };
+/** El segundo renglón de una enfermedad: qué tan rápido va, cuánto suma y cuántos murieron. */
+function segundo(x) {
+  const van = [x.boletin && x.velocidad && html`<small class="tb-corre-v">${sinPartir(x.velocidad)}</small>`, x.fallecidos && (x.hay || x.fallecidos.hora) && fallecidos(x.fallecidos)].filter(Boolean);
+  return van.length ? html`<span class="tb-segundo">${van.map((v, k) => html`${k ? ' · ' : ''}${v}`)}</span>` : '';
+}
+const deCuando = (x, ahora) => (x.hora && !x.deSemana ? html`${x.extra || x.velocidad ? '\u00a0· ' : ''}<span class="tb-junto">${sello(x, ahora)}</span>` : '');
+const claseNumero = (x) => `tb-num tb-num-l${x.hay ? '' : ' tb-num-sd'}${x.viejo ? ' tb-num-viejo' : ''}`;
+/** El color de un número, delante de lo que cuenta: el del equipo si tiene un corte; si no, el del aviso oficial. Su palabra y su cálculo, al pasar el puntero. */
+function luzDe({ id, semaforo: s, rango }) {
+  if (s) return html`<span class="tb-sem" data-explica="semaforo:${id}">${luz(RANGO[s.color], `${nombreDe(s)}${s.mejora ? ', mejora' : ''}, semáforo del equipo.`, true)}</span> `;
+  return rango ? html`${luz(rango, `${PALABRA[rango]}, aviso oficial.`)} ` : '';
+}
+const peores = (s) => { const k = s ? peorAdentro(s) : 0; return k ? html`<strong class="tb-sem-dep">${luz(3, 'En rojo:', true)} ${k} dep.</strong> ` : ''; };
 /** Subió o bajó desde la lectura anterior. La flecha dice hacia dónde va el número y el color, si eso es peor o mejor. Va fuera del flujo:
  * con marca o sin ella, nada cambia de sitio. */
 function marca(x, ahora) {
   const g = x.hay && giro(x.cambio, ahora);
   return g ? html`<span class="tb-giro tb-giro-${g.tono}" role="img" aria-label="${g.dice}" title="${g.dice}">${g.signo}</span>` : '';
 }
-const claseKpi = (x) => ['tb-kpi', x.fallecidos && 'tb-kpi-f', x.renglon && 'tb-kpi-r'].filter(Boolean).join(' ');
-const queEs = (x) => html`${x.hay ? html`<em class="tb-certeza tb-c-${x.certeza}">${CERTEZA[x.certeza]}</em> ` : ''}${x.formula ? html`<em class="tb-mia">Fórmula propia</em> ` : ''}`;
+const claseKpi = (x) => ['tb-kpi', x.fallecidos && 'tb-kpi-f', x.renglon && 'tb-kpi-r', x.boletin && 'tb-kpi-b', x.victimas && 'tb-kpi-v'].filter(Boolean).join(' ');
+/** «Proy.» delante de lo que todavía no pasa; entero y con quién lo dice, al pasar el puntero, en su ventana y para un lector de pantalla. */
+const PROYECTA = { lluvia: 'aviso del SENAMHI', quebradas: 'aviso del SENAMHI' };
+const proyeccion = (x) => (x.certeza === 'ocurre' ? '' : `Proyección: ${PROYECTA[x.id] || { aviso: 'un aviso, todavía no pasa', modelo: 'la calcula un modelo' }[x.certeza]}`);
+const queEs = (x) => html`${x.hay && CERTEZA[x.certeza] ? html`<abbr class="tb-certeza tb-c-${x.certeza}" title="${proyeccion(x)}">${CERTEZA[x.certeza]}</abbr> ` : ''}${x.formula ? html`<em class="tb-mia">Fórmula propia</em> ` : ''}`;
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
-const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><b${String(x.grande).length > 5 ? html` class="tb-ancho"` : ''}>${x.grande}</b>${banderita(x)}
-  <span>${queEs(x)}<span class="tb-que">${x.que}</span><span class="tb-lejos">${deLejos(x)}</span> ${peores(x.semaforo)}<small>${x.extra}${deCuando(x, ahora)}</small>${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
+const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>
+  <span>${queEs(x)}<span class="tb-que">${x.corto || x.que}</span><span class="tb-lejos">${deLejos(x)}</span> ${peores(x.semaforo)}<small>${sinPartir([x.extra, !x.boletin && x.velocidad].filter(Boolean).join('; '))}${deCuando(x, ahora)}</small>${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
 
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {
   const son = temas.flatMap((t) => [...t.numeros, ...t.despues]).filter((x) => x.semaforo);
-  return son.length ? html`<span class="tb-sem-clave"><span aria-hidden="true">⚑</span> ${son.some((x) => x.semaforo.propuesta) ? 'Propuesta del equipo' : 'Criterio del equipo'}, no aviso oficial</span>` : '';
+  return son.length ? html`<span class="tb-sem-clave"><span class="tb-junto">${luz(3, '')} aviso oficial</span> <span class="tb-junto">${luz(3, '', true)} ${son.some((x) => x.semaforo.propuesta) ? 'propuesta' : 'criterio'} del equipo</span></span>` : '';
 }
 /** De dónde sale el color, en su explicación y en su ventana. */
 export const explicaSemaforo = (x) => (x?.semaforo ? { titulo: 'Semáforo del equipo', lineas: lineasDe(x.semaforo) } : null);
@@ -68,43 +79,49 @@ function subfila(x, filas) {
 }
 const conSubfila = (x, ahora, filas, puesto) => (filas ? html`<div class="tb-con-sub">${numero(x, ahora, puesto)}${subfila(x, filas)}</div>` : numero(x, ahora, puesto));
 
-const aparte = (x) => html`<span><span class="tb-junto">${x.rango ? html`<span class="${etiquetaDe({ equipo: x.propio, rango: x.rango, chip: `r${x.rango}` })}">${x.propio ? BANDERA : ''}${x.palabra}</span> ` : ''}<strong>${x.titulo}</strong></span><span class="tb-mas-texto">: ${x.texto.replace(/^Suministro en emergencia: /, 'en emergencia: ')}</span></span> `;
-/** El color del tema y por qué. Relleno, si lo puso una institución; en contorno y con bandera, si lo puso el equipo. Al tocarlo sale el cálculo. */
-const etiquetaDe = (c, clase = 'tb-chip') => `${clase} ${c.equipo ? `tb-equipo tb-equipo-${c.rango}` : `tb-${c.chip}`}`;
-const BANDERA = html`<span aria-hidden="true">⚑</span>&nbsp;`;
+const aparte = (x) => html`<span><span class="tb-junto">${x.rango ? html`${luz(x.rango, `${x.palabra}:`, x.propio)} ` : ''}<strong>${x.titulo}</strong></span><span class="tb-mas-texto">: ${x.texto.replace(/^Suministro en emergencia: /, 'en emergencia: ')}</span></span> `;
 const RUMBO = { peor: ['▲', 'empeora'], mejor: ['▼', 'mejora'] };
-/** Qué manda, cuántos están así y hacia dónde va: con cinco temas en rojo, es lo que dice por dónde empezar. */
+/** Qué manda y hacia dónde va: con cinco temas en rojo, es lo que dice por dónde empezar. */
 function porQue(c, ahora) {
   if (!c.mandan.length) return '';
-  const { cuantos, color } = cuantosMandan(c), rumbo = rumboDelTema(c, ahora), [signo, dice] = RUMBO[rumbo] || [];
-  const son = c.cuentan.length > 1 ? html`<span class="tb-manda-que">: </span>${cuantos}<span class="tb-manda-color"> ${color}</span>` : '';
-  return html`<small class="tb-manda"><span class="tb-manda-que">${c.mandan[0].corto}</span>${son}${signo ? html` <b class="tb-rumbo-${rumbo}"><span aria-hidden="true">${signo}</span> ${dice}</b>` : ''}</small>`;
+  const rumbo = rumboDelTema(c, ahora), [signo, dice] = RUMBO[rumbo] || [];
+  return html`<small class="tb-manda"><span class="tb-manda-que">${c.mandan[0].corto}</span>${signo ? html` <b class="tb-rumbo-${rumbo}" title="${dice}"><span aria-hidden="true">${signo}</span><span class="visually-hidden"> ${dice}</span></b>` : ''}</small>`;
 }
-const etiqueta = ({ id, color: c }, ahora) => html`${porQue(c, ahora)}<button type="button" class="${etiquetaDe(c)}" data-explica="tema:${id}">${c.equipo ? BANDERA : ''}${c.palabra}<span class="visually-hidden">${c.equipo ? ', según el equipo' : ''}: cómo se calcula</span></button>`;
+/** «2 de 5» y el color: cuántos indicadores están así. Al tocarlo sale el cálculo. Sin color no hay nada que mostrar, y se dice con su palabra. */
+function etiqueta({ id, color: c }, ahora) {
+  const como = html`<span class="visually-hidden">${c.equipo ? ', según el equipo' : ''}: cómo se calcula</span>`;
+  if (c.rango === null) return html`<button type="button" class="tb-chip tb-${c.chip}" data-explica="tema:${id}">${c.palabra}${como}</button>`;
+  return html`${porQue(c, ahora)}<button type="button" class="tb-tono" data-explica="tema:${id}">${c.mandan.length && c.cuentan.length > 1 ? html`<span>${cuantosMandan(c).cuantos}</span> ` : ''}${luz(c.rango, c.palabra, c.equipo)}${como}</button>`;
+}
 /** El cálculo del color de un tema, para el globo y para su ventana. */
 export const explicaTema = (t, ahora) => (t?.color ? explicaNivel(t.titulo, t.color, (x) => (x.turno ? turnoDe(x.hora) : cuandoFue(x.hora, ahora)), ahora) : null);
 
 /** Los números de un tema en dos columnas: lo que ya ocurre y lo que puede pasar. Si una está vacía, la otra usa su ancho. */
-const LADOS = [['Ya ocurre', (x) => x.certeza === 'ocurre'], ['Puede pasar', (x) => x.certeza !== 'ocurre']];
+const LADOS = [['Hoy', (x) => x.certeza === 'ocurre'], ['Proyección', (x) => x.certeza !== 'ocurre']];
 const lado = (titulo, numeros, ahora, puesto) => html`<div class="tb-lado-n"><h4>${titulo}</h4>${numeros.map((x) => numero(x, ahora, puesto))}</div>`;
 function enDos(t, ahora, puesto) {
   const lados = LADOS.map(([titulo, va]) => [titulo, t.numeros.filter(va)]), [lleno, otro] = [...lados].sort(([, a], [, b]) => b.length - a.length);
-  if (otro[1].length) return html`<div class="tb-nums tb-partido">${lados.map(([titulo, suyos]) => lado(titulo, suyos, ahora, puesto))}</div>`;
-  return html`<div class="tb-partido tb-un-lado">${lado(lleno[0], lleno[1], ahora, puesto)}</div>`;
+  if (otro[1].length) return html`<div class="tb-nums tb-partido ${anchoDe(t.numeros)}">${lados.map(([titulo, suyos]) => lado(titulo, suyos, ahora, puesto))}</div>`;
+  return html`<div class="tb-partido tb-un-lado ${anchoDe(t.numeros)}">${lado(lleno[0], lleno[1], ahora, puesto)}</div>`;
 }
 
 /** Un rojo del equipo en un número que no se ve se nombra igual: el que la persona quitó, el que solo sale al abrir el tema y, en la sala, el
  * tercero y el cuarto, que ahí no caben. */
 const enRojo = (l) => l.filter((x) => x.semaforo?.color === 'rojo').map((x) => x.que);
-const rojoAparte = (l, clase = '') => (l.length ? html`<p class="tb-tema-mas ${clase}"><strong class="tb-sem-dep"><span aria-hidden="true">⚑</span> Rojo:</strong> ${l.join('; ')}</p>` : '');
+const rojoAparte = (l, clase = '') => (l.length ? html`<p class="tb-tema-mas ${clase}">${luz(3, 'En rojo:', true)} ${l.join('; ')}</p>` : '');
 const rojosAparte = ({ numeros, despues }) => html`${rojoAparte(enRojo(despues))}${numeros.length > 3 ? rojoAparte(enRojo(numeros.slice(2).filter((x) => !x.fallecidos)), 'tb-solo-sala') : ''}`;
 
 /** Lo que está en alerta y no tiene un número propio. Con dos o más dice cuáles; qué dice cada uno, al abrir el tema. */
 const masDe = ({ mas }) => (mas.length ? html`<p class="tb-tema-mas${mas.length > 1 ? ' tb-mas-corto' : ''}">${mas.map(aparte)}</p>` : '');
 
+/** Un dato que se lee en un renglón, sin cifra grande: «Alimentos: −25 % al mercado mayorista de Lima». También abre su lista. */
+const enLinea = (x, ahora) => html`<p class="tb-tema-mas tb-en-linea"><button type="button" data-lista="${x.id}">${luzDe(x)}<strong>${x.linea}</strong><span class="tb-mas-texto">: <b>${x.grande}</b> ${x.hay ? `${x.que.replace(/^alimentos que llegan /, '')} ` : ''}${x.extra}${deCuando(x, ahora)}</span></button></p>`;
 /** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. */
-export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '' } = {}) => html`<li class="tb-tema" data-nivel="${t.color.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${etiqueta(t, ahora)}</div>
-  ${partido ? enDos(t, ahora, puesto) : html`<div class="tb-nums${t.numeros.length > 3 ? ' tb-nums-4' : ''}">${t.numeros.map((x) => conSubfila(x, ahora, filas, puesto))}</div>`}${masDe(t)}${rojosAparte(t)}</li>`;
+export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '' } = {}) => {
+  const grandes = t.numeros.filter((x) => !x.linea);
+  return html`<li class="tb-tema" data-nivel="${t.color.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${etiqueta(t, ahora)}</div>
+  ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : html`<div class="tb-nums ${anchoDe(grandes)}${grandes.length > 3 ? ' tb-nums-4' : ''}">${grandes.map((x) => conSubfila(x, ahora, filas, puesto))}</div>`}${t.numeros.filter((x) => x.linea).map((x) => enLinea(x, ahora))}${masDe(t)}${rojosAparte(t)}</li>`;
+};
 
 // --- El mapa y su lista ------------------------------------------------------------------------------------------------------
 
@@ -124,25 +141,30 @@ function segundoRenglon(m) {
   return html`<div class="tb-capas tb-sub-capas" role="group" aria-label="Capas de este tema"><span>Capa:</span>${suyas.map((c) => elige(c, CAPAS[c].titulo, c === id, 'tb-chica'))}</div>`;
 }
 
-const POSICION = { temas: (x) => html`<b class="tb-cuenta tb-m-t${x.tramo}">${x.valor}/${x.de}<span class="visually-hidden"> de intensidad</span></b>` };
+const POSICION = { temas: (x) => html`<b class="tb-cuenta tb-m-t${x.tramo}">${x.valor}<span class="visually-hidden"> de ${x.de} de intensidad</span></b>` };
 const enTramo = (x) => html`<i class="tb-cuadro tb-m-t${x.tramo}"></i>`;
 const nivel = (capa, x) => (x.rango === undefined ? (POSICION[capa.niveles] || enTramo)(x) : chip(`r${x.rango}`, x.rango ? PALABRA[x.rango] : 'Sin aviso'));
+/** Al lado del mapa, el color solo; en las ventanas, con su palabra. */
+const tono = (capa, x) => (x.rango === undefined ? nivel(capa, x) : luz(x.rango, x.rango ? PALABRA[x.rango] : 'Sin aviso'));
 /** «Inundación pluvial, Movimiento en masa»: cuáles son, porque el número solo no dice qué hacer. */
 const cuales = (x, yaDicho = []) => {
   if (!x.temas) return x.dice || '';
   const faltan = x.faltan.filter((t) => !yaDicho.includes(t));
-  return html`${x.temas.length === TEMAS.length ? 'los cinco temas' : x.temas.map((t) => CORTO[t]).join(', ') || 'ningún tema en alerta'}${x.rojos ? html` · <b>${x.rojos} en rojo</b>` : ''}${faltan.length ? html` <span class="tb-falta">sin dato: ${faltan.map((t) => CORTO[t]).join(', ')}</span>` : ''}`;
+  return html`${x.temas.length === TEMAS.length ? (x.rojos ? '' : 'los cinco temas') : x.temas.map((t) => CORTO[t]).join(', ') || 'ningún tema en alerta'}${x.rojos ? html`${x.temas.length === TEMAS.length ? '' : ' · '}<b>${x.rojos} en rojo</b>` : ''}${faltan.length ? html` <span class="tb-falta">sin dato: ${faltan.map((t) => CORTO[t]).join(', ')}</span>` : ''}`;
 };
 /** Los temas que no se pudieron leer en ningún departamento: se dicen una vez, y no en cada renglón. */
 const enNinguno = (capa) => (capa.niveles === 'temas' ? capa.activos.filter((t) => [...capa.deptos.values()].every((v) => v.faltan.includes(t))) : []);
 
 export const CABEN_LUGARES = 7;
-const lugarDepto = (capa, dichos) => (x) => html`<li><button type="button" data-depto="${x.codigo}">${nivel(capa, x)} <strong>${x.nombre}</strong> <small>${cuales(x, dichos)}</small></button></li>`;
-const lugarProvincia = (capa) => (x) => html`<li><span>${nivel(capa, x)} <strong>${x.nombre}</strong> <small>${cuales(x)}</small></span></li>`;
+const lugarDepto = (capa, dichos) => (x) => html`<li><button type="button" data-depto="${x.codigo}">${tono(capa, x)} <strong>${x.nombre}</strong> <small>${cuales(x, dichos)}</small></button></li>`;
+const lugarProvincia = (capa) => (x) => html`<li><span>${tono(capa, x)} <strong>${x.nombre}</strong> <small>${cuales(x)}</small></span></li>`;
 
+/** Las tres zonas que se siguen aparte. Solo en la capa que las junta todas: en las demás, la lista ya va del peor al mejor. */
+const enZona = (capa) => ({ nombre, peor, faltan }) => html`<li>${peor ? html`<button type="button" data-depto="${peor.codigo}">${tono(capa, peor)} <strong>${nombre}</strong> <small>${[peor.valor > 0 && peor.nombre, faltan && `${faltan} sin dato`].filter(Boolean).join('; ')}</small></button>` : html`<span><strong>${nombre}</strong> <small>sin dato</small></span>`}</li>`;
+const zonas = (capa) => (capa.id === 'coinciden' && !capa.falta ? html`<div class="tb-zonas"><h3>Por zona <small>el más alto</small></h3><ol class="tb-lugares">${porZona(capa).map(enZona(capa))}</ol></div>` : '');
 function listaPais(m, caben) {
   const todos = ranking(m.capa), sinLeer = enNinguno(m.capa), quedan = todos.length - caben;
-  return html`<h3>${m.capa.id === 'coinciden' ? 'Lo más crítico' : 'Dónde está peor'}</h3>${todos.length ? html`<ol class="tb-lugares">${todos.slice(0, caben).map(lugarDepto(m.capa, sinLeer))}</ol>${sinLeer.length ? html`<p class="tb-falta">Sin dato en todo el país: ${sinLeer.map((t) => CORTO[t]).join(', ')}</p>` : ''}` : html`<p class="tb-vacio">${m.capa.falta ? 'Sin dato' : 'Ningún departamento con alerta'}</p>`}
+  return html`<h3>${m.capa.id === 'coinciden' ? html`Lo más crítico <small>de 15</small>` : 'Dónde está peor'}</h3>${todos.length ? html`<ol class="tb-lugares">${todos.slice(0, caben).map(lugarDepto(m.capa, sinLeer))}</ol>${sinLeer.length ? html`<p class="tb-falta">Sin dato en todo el país: ${sinLeer.map((t) => CORTO[t]).join(', ')}</p>` : ''}` : html`<p class="tb-vacio">${m.capa.falta ? 'Sin dato' : 'Ningún departamento con alerta'}</p>`}${zonas(m.capa)}
     <button type="button" class="tb-link" data-lugares>${quedan > 0 ? `Ver los ${fmtNumber(todos.length)} por tema` : 'Ver todos por tema'}</button>`;
 }
 function listaDepto(m) {
@@ -181,15 +203,22 @@ export const panelMapa = (m, leyenda, ahora, { caben = CABEN_LUGARES, lista = 'p
     ${alLado(m, caben, lista)}</div>`;
 
 /** Lo que dice el mapa plegado. */
+/** Los temas que no se pudieron leer en ningún departamento: sin decirlos, un cero se lee como calma. */
+function sinLlegar({ deptos, activos }) {
+  const son = [...deptos.values()];
+  return TEMAS.filter((t) => activos.includes(t.id) && son.every((v) => v.faltan.includes(t.id))).map((t) => t.corto.toLowerCase());
+}
 export function tiraMapa({ capas: { coinciden } }) {
   if (coinciden.falta) return [['s/d', 'no llegó ninguna capa']];
-  const peores = ranking(coinciden).filter((x) => x.temas.length).slice(0, 3);
-  return peores.length ? peores.map((x) => [x.nombre, x.dice, x.tramo > 2 || x.rojos > 0]) : [['0', 'departamentos con un tema en alerta']];
+  const peores = ranking(coinciden).filter((x) => x.temas.length).slice(0, 3), { size } = coinciden.deptos;
+  if (peores.length) return peores.map((x) => [x.nombre, x.dice, x.tramo > 2 || x.rojos > 0]);
+  const faltan = sinLlegar(coinciden);
+  return [['0', `departamentos con un tema en alerta${size < 25 ? `, de ${fmtNumber(size)} con dato` : ''}`], ...(faltan.length ? [['s/d', faltan.join(', ')]] : [])];
 }
 
 // --- Las ventanas --------------------------------------------------------------------------------------------------------
 
-const GRUPOS = [['crisis', 'Ya ocurre'], ['riesgo', 'Puede agravarse'], ['calma', 'Sin novedad o sin dato']];
+const GRUPOS = [['crisis', 'Hoy'], ['riesgo', 'Puede agravarse'], ['calma', 'Sin novedad o sin dato']];
 const cifrasDe = (f) => [f.nivelAntes, f.cifra, f.nivelAntes ? '' : f.cambio].filter(Boolean).join(' · ');
 const filaDe = (f, ahora) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">${chip(f.chip, f.palabra)}<span class="tb-fila-txt"><strong>${f.titulo}</strong> ${f.propio ? html`<small class="tb-propio">criterio del tablero</small> ` : ''}<span class="tb-linea">${f.texto}${f.falta ? `; sin dato: ${f.falta}` : ''}${f.tambien ? `; además: ${f.tambien}` : ''}</span>${cifrasDe(f) ? html`<span class="tb-linea tb-cifra">${cifrasDe(f)}</span>` : ''}</span>${hora(f.hora, ahora, f.boletin)}</button></li>`;
 
@@ -214,19 +243,19 @@ export function listaDe(numero, filas, ahora, solo = '') {
   if (!donde.lugares.length) return html`<p class="tb-vacio">${numero.hay || !numero.motivo ? donde.vacio : `Sin dato: ${numero.motivo}.`}</p>`;
   const elige = (codigo, texto) => html`<button type="button" class="tb-capa" data-lista="${numero.id}${codigo ? `:${codigo}` : ''}" aria-pressed="${String(codigo === solo)}">${texto}</button>`;
   return html`<div class="tb-capas" role="group" aria-label="Qué departamento">${elige('', 'Todos')}${deptos.map((x) => elige(x.codigo, `${x.nombre} ${x.dice}`))}</div>
-    <p class="tb-nota">${[giro(numero.cambio, ahora)?.dice.concat('.'), noSuma(numero, donde), donde.nota, numero.fallecidos?.hora ? `Fallecidos: lo que va del año, corte ${esDe(numero.fallecidos.hora, ahora)}.` : ''].filter(Boolean).join(' ')}</p>
+    <p class="tb-nota">${[proyeccion(numero) && `${proyeccion(numero)}.`, giro(numero.cambio, ahora)?.dice.concat('.'), noSuma(numero, donde), donde.nota, numero.fallecidos?.hora ? `Fallecidos: lo que va del año, corte ${esDe(numero.fallecidos.hora, ahora)}.` : ''].filter(Boolean).join(' ')}</p>
     <div class="tb-corre-x"><table class="tb-tabla tb-donde"><thead><tr><th scope="col">Departamento</th><th scope="col">Provincia</th><th scope="col">Distrito o lugar</th><th scope="col">Qué dice la fuente</th><th scope="col">Desde o corte</th><th scope="col">Fuente</th></tr></thead><tbody>${van.map((x) => filaLugar(x, ahora, Boolean(numero.boletin)))}</tbody></table></div>`;
 }
 /** Un número dentro de su tema: cuánto es y en qué departamentos. */
 function enDeptos(x, ahora, filas) {
   const { que, lugares } = desglosa(x, filas);
-  return html`<section class="tb-en-deptos">${numero(x.largo ? { ...x, extra: x.largo, fallecidos: { ...x.fallecidos, largo: true } } : x, ahora)}${lugares.length ? html`<div class="tb-capas">${que ? html`<span class="tb-nota">${que}:</span>` : ''}${lugares.map((d) => html`<button type="button" class="tb-capa" data-lista="${x.id}:${d.codigo}">${d.nombre} <b>${d.dice}</b></button>`)}</div>` : html`<p class="tb-falta">${x.hay || !x.motivo ? dondeDe(x, filas).vacio : `Sin dato: ${x.motivo}.`}</p>`}</section>`;
+  return html`<section class="tb-en-deptos">${numero(x.largo ? { ...x, corto: '', extra: x.largo, fallecidos: { ...x.fallecidos, largo: true } } : x, ahora)}${lugares.length ? html`<div class="tb-capas">${que ? html`<span class="tb-nota">${que}:</span>` : ''}${lugares.map((d) => html`<button type="button" class="tb-capa" data-lista="${x.id}:${d.codigo}">${d.nombre} <b>${d.dice}</b></button>`)}</div>` : html`<p class="tb-falta">${x.hay || !x.motivo ? dondeDe(x, filas).vacio : `Sin dato: ${x.motivo}.`}</p>`}</section>`;
 }
 
 /** Un tema: en qué departamentos está cada número, qué significa, de qué se compone y sus capas. */
 export function detalleTema(t, capas, ahora, filas = []) {
   const todos = [...t.numeros, ...t.despues], claves = [...new Set(todos.filter((x) => !x.elegido).map(claveDe).filter(Boolean))];
-  return html`<section class="tb-calculo">${cuerpoExplica(explicaTema(t, ahora))}</section><div class="tb-tema tb-tema-solo">${todos.map((x) => enDeptos(x, ahora, filas))}${t.mas.length ? html`<p class="tb-tema-mas">${t.mas.map(aparte)}</p>` : ''}</div>
+  return html`<section class="tb-calculo">${cuerpoExplica(explicaTema(t, ahora))}</section><div class="tb-tema tb-tema-solo ${anchoDe(todos)}">${todos.map((x) => enDeptos(x, ahora, filas))}${t.mas.length ? html`<p class="tb-tema-mas">${t.mas.map(aparte)}</p>` : ''}</div>
     <h3>Qué significa</h3><div class="tb-que-es">${claves.map((c) => html`<section>${cuerpoExplica(textoDe(c))}</section>`)}</div>
     ${GRUPOS.map(([id, titulo]) => { const suyas = delGrupo(t.filas, id); return suyas.length ? html`<h3>${titulo}</h3><ul class="tb-filas">${suyas.map((f) => filaDe(f, ahora))}</ul>` : ''; })}
     <h3>Dónde</h3><div class="tb-de-capas">${t.capas.map((c) => deCapa(capas[c]))}</div>`;

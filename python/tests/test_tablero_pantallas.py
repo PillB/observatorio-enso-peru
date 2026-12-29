@@ -38,7 +38,7 @@ CABECERAS = {"Date": "Mon, 04 Jan 2027 12:10:00 GMT", "ETag": '"a"'}
 
 
 @pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-reciente.test.mjs", "tablero-temas.test.mjs", "tablero-cinco-temas.test.mjs", "tablero-vivo.test.mjs", "tablero-cifras.test.mjs", "tablero-listas.test.mjs", "tablero-indicadores.test.mjs",
-                                     "tablero-cortes.test.mjs", "tablero-vias.test.mjs"])
+                                     "tablero-cortes.test.mjs", "tablero-vias.test.mjs", "tablero-no-se-pierde.test.mjs"])
 def test_la_logica_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
@@ -206,22 +206,24 @@ def test_si_todo_es_de_ejemplo_se_dice_sin_nombrar_partes(abre):
     page, _ = abre()
     assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ["Datos de ejemplo"]
     page.evaluate("() => { location.hash = '#/viene'; }")
-    assert "donde falta más capacidad" in page.locator("header:has(> #t-zonas) .tb-nota").inner_text()
+    page.locator("#t-medidas").wait_for()
+    assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ["Datos de ejemplo"]
 
 
 ROTULO = "Frente interno: datos de ejemplo"
 PANELES = {  # con solo lo interno inventado, qué rótulo lleva cada panel que se ve
     "": {"t-afuera": [], "t-mapa": [], "t-adentro": ["Datos de ejemplo"]},
-    "#/viene": {"t-lluvia": [], "t-zonas": [ROTULO], "t-medidas": [ROTULO]},
+    "#/viene": {"t-previstos": [], "t-mapa-viene": [], "t-medidas": [ROTULO]},
     **{f"#/detalle/{x}": {"t-detalle": []} for x in ("lluvia", "agua", "transporte", "combustible", "medicinas")},
     **{f"#/detalle/{x}": {"t-detalle": [ROTULO]} for x in ("continuidad", "infraestructura", "salud_personal", "equipo_seguridad", "entorno", "inspeccion", "peligros", "medida")},
 }
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize(("ancho", "alto", "sala"), [(1366, 768, False), (390, 844, False), (1920, 1080, True)])
-def test_lo_interno_lleva_su_rotulo_en_cada_pantalla_y_lo_de_afuera_no(abre, sitio, ancho, alto, sala):
-    page, _ = abre(_solo_demo("interno"), ancho=ancho, alto=alto)
+def test_lo_interno_lleva_su_rotulo_en_cada_pantalla_y_lo_de_afuera_no(abre, sitio, request, letra, ancho, alto, sala):
+    page, _ = abre(_solo_demo("interno"), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     if sala:
         page.evaluate("() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('sin permiso')); }")
         page.get_by_role("button", name="Modo sala").click()
@@ -243,9 +245,11 @@ def test_la_ventana_de_detalle_y_el_papel_dicen_que_parte_es_de_ejemplo(abre):
         assert page.locator("#detalle .tb-ejemplo").all_inner_texts() == dice, boton
         page.locator("#detalle [data-cerrar]").click()
     page.evaluate("() => { location.hash = '#/viene'; }")
-    nota = page.locator("header:has(> #t-zonas) .tb-nota").inner_text()
-    assert "Orden provisional" in nota and "capacidad" not in nota, "una capacidad inventada no ordena las zonas"
-    page.locator("[data-zona]").first.click()
+    page.locator("[data-zonas]").click()
+    assert page.locator("#detalle .tb-ejemplo").all_inner_texts() == [ROTULO], "la tabla de zonas lleva la capacidad inventada"
+    page.locator("#detalle [data-cerrar]").click()
+    page.locator("[data-tabla]").click()
+    page.locator("#detalle [data-zona]").first.click()
     assert page.locator("#detalle .tb-ejemplo").count() == 0, "la ventana de una zona solo muestra la lluvia prevista"
     page.locator("#detalle [data-cerrar]").click()
     page.emulate_media(media="print")
@@ -344,9 +348,10 @@ def test_una_proyeccion_de_hace_dos_dias_se_dice_y_no_muestra_dias_pasados(abre)
     page, _ = abre(docs, ruta="#/viene")
     assert "La proyección es de hace 2 días: los días que ya pasaron no se muestran." in page.locator(".tb-avisos").inner_text()
     # El ejemplo pronostica los días 1, 2, 5 y 10; dos días después quedan hoy, el 3 y la semana.
+    assert "modelo atrasado" in page.locator("[data-pantalla='2'] .tb-mapa-pie").inner_text() or "modelo del" in page.locator("[data-pantalla='2'] .tb-mapa-pie").inner_text()
+    page.locator("[data-tabla]").click()
     celdas = page.locator(".tb-lluvia tbody tr").first.locator("td.tb-prob b").all_inner_texts()
     assert celdas == ["74 %", "30 %"]
-    assert "hay una más nueva que no llegó" in page.locator("[data-pantalla='2'] .tb-pie").first.inner_text()
 
 
 @pytest.mark.browser
@@ -378,12 +383,12 @@ def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
     # El tablero reemplaza #pantallas al recibir las líneas propias. Leer los tres nodos en la misma
     # tarea JS evita medir el estilo de un elemento que se separó del DOM entre localizarlo y evaluarlo.
     vistos = page.evaluate("""() => Object.fromEntries(["inundacion", "huaicos", "sanitario"].map(d => {
-        const e = document.querySelector(`.tb-tema:has([data-tema="${d}"]) .tb-tema-cab .tb-chip`);
+        const e = document.querySelector(`.tb-tema:has([data-tema="${d}"]) .tb-tema-cab button[data-explica]`);
         if (!e || !e.isConnected) return [d, null];
-        const c = getComputedStyle(e);
-        return [d, [c.backgroundImage !== "none", c.borderTopStyle, e.textContent.split(":")[0]]];
+        const forma = e.querySelector(".tb-luz path");
+        return [d, [!!forma, (e.querySelector(".tb-luz .visually-hidden") ?? e).textContent.split(":")[0]]];
     }))""")
-    assert vistos == {"inundacion": [False, "solid", "Sin aviso"], "huaicos": [True, "dashed", "Sin dato"], "sanitario": [True, "dashed", "Sin dato"]}
+    assert vistos == {"inundacion": [True, "Sin aviso"], "huaicos": [False, "Sin dato"], "sanitario": [False, "Sin dato"]}, "con nivel, una forma; sin dato, la palabra"
 
 
 @pytest.mark.browser
@@ -621,7 +626,7 @@ DESBORDES = """() => {
     const p = panel.getBoundingClientRect();
     for (const e of panel.querySelectorAll('*:not(.visually-hidden)')) {
       const r = e.getBoundingClientRect();
-      if (r.width && (r.bottom > p.bottom + 1 || r.right > p.right + 1 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
+      if (r.width && (r.bottom > p.bottom + 1 || r.right > p.right + 1 || !(e instanceof SVGGraphicsElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
         malos.push([panel.className, e.className || e.tagName, e.textContent.slice(0, 40)]);
     }
   }
@@ -655,7 +660,7 @@ def test_un_dia_real_cabe_en_una_vista_sin_texto_cortado(abre, request, monkeypa
     docs, corte = _dia_real()
     monkeypatch.setitem(CABECERAS, "Date", format_datetime(corte, usegmt=True))
     page, _ = abre(docs, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), ahora=corte)
-    assert page.locator(".tb-tema").count() == 5
+    assert page.locator("[data-seccion='afuera'] .tb-tema").count() == 5
     assert page.evaluate(DESBORDES) == []
 
 
@@ -863,7 +868,7 @@ def test_la_pantalla_principal_distingue_un_rojo_del_tablero_de_uno_oficial(abre
     page, _ = abre(docs, ahora=corte)
     dice = {}
     for tema, fila in (("inundacion", "lluvia"), ("servicios", "agua"), ("servicios", "transporte")):
-        assert ("⚑" in page.locator(f"[data-seccion=afuera] [data-explica='tema:{tema}']").inner_text()) == (tema == "servicios")
+        assert (page.locator(f"[data-seccion=afuera] [data-explica='tema:{tema}'] .tb-luz-equipo").count() == 1) == (tema == "servicios")
         page.click(f"[data-tema={tema}]")
         dice[fila] = page.locator(f"#detalle [data-dimension={fila}]").inner_text()
         page.locator("#detalle [data-cerrar]").click()
@@ -889,7 +894,7 @@ def test_sin_sesion_la_cinta_no_se_ve_ni_queda_en_la_pagina(abre):
 def test_lo_que_viene_cabe_con_los_textos_mas_largos(abre, request, letra):
     """Con la letra propia de cada máquina entraba aquí y no en CI: la prueba lleva las dos."""
     page, _ = abre(_textos_reales(), "#/viene", nav=request.getfixturevalue(letra))
-    assert "km de vía" in page.locator(".tb-zonas").inner_text()
+    assert "km de vía" in page.locator("[data-seccion='previstos']").inner_text()
     assert page.evaluate(DESBORDES) == []
 
 
@@ -1074,7 +1079,7 @@ def test_un_mal_dia_se_imprime_en_dos_hojas_con_su_fecha_y_sin_botones(abre, rut
     papel = page.locator(".tb-papel:visible").all_inner_texts()
     assert [("Impreso el 4 ene de 2027 a las 07:10" in t, "DATOS DE EJEMPLO" in t) for t in papel] == [(True, True)] * 2
     assert page.locator("button[data-salir]:visible, nav:visible").count() == 0
-    assert page.locator(".tb-r3:visible").count() > 5
+    assert page.locator(".tb-r3:visible, .tb-luz-3 svg:visible").count() > 5  # el rojo también se imprime
     malos = page.evaluate("""() => [...document.querySelectorAll('.tb-hoja')].filter((h) => h.offsetHeight).flatMap((h) => {
       const fondo = h.getBoundingClientRect().bottom + 1, ancho = innerWidth + 1;
       return [...h.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.bottom > fondo || r.right > ancho); }).map((e) => e.className + ': ' + e.textContent.slice(0, 40));

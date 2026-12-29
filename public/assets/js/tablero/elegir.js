@@ -133,7 +133,7 @@ const CUENTA = {
   temporada: (m) => `suma de ${DATO(m)} de todas las semanas que empezaron desde el 1 de noviembre`,
   cambio: (m) => `${DATO(m)} de hoy menos lo de ayer a las 7:00`,
 };
-const CERTEZA = { ocurre: 'Ya ocurre', aviso: 'Es un aviso: puede pasar', modelo: 'Lo calcula un modelo: puede pasar' };
+const CERTEZA = { ocurre: 'Sí', aviso: 'No: es la proyección de un aviso', modelo: 'No: es la proyección de un modelo' };
 
 const todaviaReciben = (n) => (n === 1 ? 'La última publicada todavía recibe casos' : `Las ${n} últimas publicadas todavía reciben casos`);
 /** Qué semanas entraron. Cada fuente dice cuántas le faltan completar: unas ninguna, y de lo que se promedia no llegan casos. */

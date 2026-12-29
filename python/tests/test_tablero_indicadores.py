@@ -111,17 +111,17 @@ def test_comparar_no_guarda_nada_hasta_quedarse_con_uno(abre):  # noqa: F811
     expect(barra).to_contain_text("Diseño 1 de 6")
     expect(page.locator("[data-prueba='1']")).to_be_focused()
     page.keyboard.press("Enter")
-    expect(page.locator(".tb-p1")).to_have_class("tb-p1 tb-d-desglose tb-con-desglose")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-desglose tb-con-desglose")
     expect(page.locator("[data-prueba='1']")).to_be_focused()
     assert _guardada(page) is None
     page.get_by_role("button", name="Volver al mío").click()
-    expect(page.locator(".tb-p1")).to_have_class("tb-p1 tb-d-temas")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-temas")
     _abre_ventana(page).locator("[data-compara]").click()
     page.get_by_role("button", name="Diseño anterior").click()
     page.get_by_role("button", name="Quedarme con este").click()
     expect(barra).to_have_count(0)
     page.reload()
-    expect(page.locator(".tb-p1")).to_have_class("tb-p1 tb-d-matriz")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz")
     expect(page.locator(".tb-personal")).to_contain_text("diseño «Tabla por departamento»")
 
 
@@ -170,10 +170,11 @@ def test_el_semaforo_dice_su_color_con_palabras_de_quien_es_y_por_que(abre, dia_
     page, _ = abre(_con_dengue_en_alza(dia_real), ancho=ancho, alto=alto)
     page.emulate_media(color_scheme=tema)
     bandera = _kpi(page, "dengue").locator(".tb-sem")
-    color = bandera.inner_text().split()[1].rstrip(",")
+    color = bandera.locator(".visually-hidden").text_content().split(",")[0]  # a la vista, solo su color y su forma
     assert color in ("Rojo", "Ámbar", "Verde")
-    cifra, debajo = _kpi(page, "dengue").locator("b").first.bounding_box(), bandera.bounding_box()
-    assert debajo["y"] >= cifra["y"] + cifra["height"] - 3 and abs(debajo["x"] - cifra["x"]) < 3, "va debajo de la cifra"
+    assert bandera.evaluate("(e) => [...e.childNodes].map((n) => n.nodeType === 3 ? n.textContent.trim() : '').join('')") == "", "sin palabras a la vista"
+    cifra, luz = _kpi(page, "dengue").locator("b").first.bounding_box(), bandera.locator("svg").bounding_box()
+    assert luz["x"] + luz["width"] <= cifra["x"] and cifra["y"] <= luz["y"] + luz["height"] / 2 <= cifra["y"] + cifra["height"], "va a la izquierda de su cifra"
     assert page.locator(".tb-sem").count() >= 2
     page.clock.resume()
     page.evaluate((Path(importlib.util.find_spec("axe_playwright_python").origin).parent / "axe.min.js").read_text(encoding="utf-8"))
@@ -202,10 +203,10 @@ def test_la_sala_y_el_papel_no_siguen_ni_el_diseno_ni_los_numeros_propios(abre):
     assert page.evaluate(NUMEROS) != de_siempre
     page.evaluate("() => { window.print = () => window.dispatchEvent(new Event('beforeprint')); }")
     page.get_by_role("button", name="Imprimir").click()
-    expect(page.locator(".tb-p1")).to_have_class("tb-p1 tb-d-temas")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-temas")
     assert page.evaluate(NUMEROS) == de_siempre
     page.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
-    expect(page.locator(".tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-con-propios")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-con-propios")
     _en_sala(page)
     expect(page.locator(".tb-mia")).to_have_count(0)
 

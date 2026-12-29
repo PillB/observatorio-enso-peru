@@ -16,6 +16,8 @@ export const esFijo = (id) => FIJOS.includes(id);
 /** Los grupos en que «Frente externo» puede venir partido y que sí admiten quitar temas. Uno que no se conoce no lo admite. */
 const SIN_URGENCIA = ['riesgo', 'calma'];
 
+/** Sus números traen fallecidos. No tienen color: si suben, ningún nivel devolvería un tema que alguien quitó. */
+const conFallecidos = (f) => [...(f.numeros || []), ...(f.despues || [])].some((x) => x.id.startsWith('victimas-') ? x.grande !== '0' : /[1-9]/.test(x.fallecidos?.grande || ''));
 const enCrisis = (f) => Boolean(f.grupo && !SIN_URGENCIA.includes(f.grupo));
 /** Naranja o rojo hoy, o lo último que se supo, o una crisis en curso. */
 export const esAlta = (f) => ultimoRango(f) >= 2 || enCrisis(f);
@@ -41,16 +43,17 @@ export function aligera(pref, { temas, bloques }, altos) {
   return Object.entries(quedan).reduce((p, [lista, son]) => son.filter((x) => p.ocultos[lista]?.[x.id] && !gravedad(x)).reduce((q, x) => conOculto(q, lista, x.id, 0), p), pref);
 }
 
-/** Hoy: por su nivel, porque ya ocurre o porque alguno de sus números está en rojo (color-tema.js). */
-const enAlerta = (f) => rangoDe(f) >= 2 || enCrisis(f) || f.color?.rango === 3;
+function porSusDatos(f) {
+  if (FISICOS.includes(f.id) && sinSaber(f)) return 'falta su dato';
+  return conFallecidos(f) ? 'tiene fallecidos' : '';
+}
 /** Por qué se ve aunque la persona lo haya quitado cuando pesaba ``peso``; vacío si queda fuera. */
+const porAlta = (f) => (f.color?.rango === 3 || rangoDe(f) >= 2 || enCrisis(f) ? 'en alerta' : 'lo último que se supo era una alerta');
 export function porQueSigue(f, altos, peso = 0) {
   if (esFijo(f.id)) return 'se ve siempre';
-  if (enAlerta(f)) return 'en alerta';
-  if (esAlta(f)) return 'lo último que se supo era una alerta';
+  if (esAlta(f) || f.color?.rango === 3) return porAlta(f);
   if (altos.has(f.id)) return 'estuvo en alerta y no se sabe si bajó';
-  if (FISICOS.includes(f.id) && sinSaber(f)) return 'falta su dato';
-  return gravedad(f) > peso ? 'empeoró desde que lo quitó' : '';
+  return porSusDatos(f) || (gravedad(f) > peso ? 'empeoró desde que lo quitó' : '');
 }
 
 // --- El orden de la persona ------------------------------------------------------------------------------------------
@@ -80,18 +83,14 @@ export function porQueSigueBloque(b, peso = 0) {
   return gravedad(b) > peso ? 'tiene datos vencidos' : '';
 }
 
-/** Las filas que entran de más en «Lo que viene» cuando las dos de abajo se pliegan. Medido a 1366 × 768 con un mal día. Con una sola, no: con
- * los modelos del SENAMHI de verdad, otra zona ya no entraba. */
-const deMas = (plegadas) => (['zonas', 'medidas'].every((id) => plegadas.includes(id)) ? { tabla: 9 } : {});
-
 /** La vista que se dibuja en pantalla. ``quitado`` lleva lo que la persona quitó, para decirlo donde estaba. */
-export function personaliza(v, pref, { altos, ids, apilada = false }) {
+export function personaliza(v, pref, { altos, ids }) {
   const temas = separa(enOrdenPropio(v.temas, ids, pref.orden.tarjetas, altos), pref.ocultos.tarjetas, (f, peso) => porQueSigue(f, altos, peso));
   const suyos = v.bloques || [], pos = enOrden(suyos.map((b) => b.id), pref.orden.bloques);
   const bloques = separa(pos.map((id) => suyos.find((b) => b.id === id)), pref.ocultos.bloques, porQueSigueBloque);
   const { plegadas } = pref;
   return {
-    ...v, temas: temas.quedan, bloques: v.bloques && bloques.quedan, quitado: { temas, bloques }, caben: apilada ? {} : deMas(plegadas),
+    ...v, temas: temas.quedan, bloques: v.bloques && bloques.quedan, quitado: { temas, bloques },
     disposicion: { amanecio: renglones(pref, 'amanecio'), viene: renglones(pref, 'viene'), plegadas, pliega: true },
   };
 }

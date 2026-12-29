@@ -20,7 +20,8 @@ const { lugar: ubica } = await import(new URL('explica.js', JS));
 const { turnoDe } = await import(new URL('tiempo.js', JS));
 const { afuera, DIMENSIONES, sinRojos } = await import(new URL('modelo1.js', JS));
 const { cincoTemas, contexto, deLejos, temaDeFila, TEMAS } = await import(new URL('temas.js', JS));
-const { detalleLugar, detalleTema, explicaTema, tablaLugares, tarjeta } = await import(new URL('temas-vista.js', JS));
+const { luz } = await import(new URL('piezas.js', JS));
+const { detalleLugar, detalleTema, explicaTema, tablaLugares, tarjeta, tiraMapa } = await import(new URL('temas-vista.js', JS));
 const { leyendaMapa } = await import(new URL('mapa.js', JS));
 const { mapaVivo } = await import(new URL('mapa-vivo.js', JS));
 const { POBLACION } = await import(new URL('lugares-peru.js', JS));
@@ -63,13 +64,13 @@ test('una fila que esta página no conoce se ve al pie: un tema nuevo del recole
 
 test('el número cuenta naranja y rojo juntos, y dice cuántos son rojos', () => {
   const [, prevista] = tema('inundacion', lluvia('2001', 3), lluvia('2002', 2), lluvia('2003', 1), lluvia('20', 3)).numeros;
-  assert.deepEqual([prevista.grande, prevista.extra, prevista.certeza], ['2', '1 en rojo', 'aviso']);
+  assert.deepEqual([prevista.grande, prevista.extra, prevista.certeza], ['2', '1 en rojo, 1 en naranja', 'aviso']);
 });
 
 test('sin dato no es cero: «s/d», su motivo y ninguna palabra que diga que ya ocurre', () => {
   const t = tema('inundacion', ind('aviso-lluvia', 'PE', 'lluvia', { estado: 'sin_dato', motivo: 'no respondió (HTTP 503)', datosHasta: null })), dice = texto(tarjeta(t, AHORA));
   assert.deepEqual(t.numeros.map((x) => [x.grande, x.hay]), [['s/d', false], ['s/d', false]]);
-  assert.deepEqual([t.palabra, /no respondió/.test(dice), /Ya ocurre|Pronóstico/.test(dice)], ['Sin dato', true, false]);
+  assert.deepEqual([t.palabra, /no respondió/.test(dice), /Proy/.test(dice)], ['Sin dato', true, false]);
 });
 
 test('una cifra semanal que se atrasó se sigue viendo con su fecha, y el tema dice «Atrasado»; un aviso viejo, no', () => {
@@ -83,7 +84,7 @@ test('una cifra semanal que se atrasó se sigue viendo con su fecha, y el tema d
 test('un rojo que ninguno de los dos números cuenta se nombra en la tarjeta', () => {
   const gas = ind('emergencia-suministro', '04', 'transporte', { nombre: 'Suministro de gas natural en emergencia, 040' });
   const t = tema('servicios', ind('combustible', 'PE', 'transporte', { valor: 1 }), gas);
-  assert.match(texto(tarjeta(t, AHORA)), /Rojo Energía : Suministro de gas natural en emergencia: 04/);
+  assert.match(texto(tarjeta(t, AHORA)), /Rojo: Energía : Suministro de gas natural en emergencia: 04/);
 });
 
 test('un rojo se nombra también cuando su número falta, se atrasó o cuenta otra cosa; si el número ya lo explica, no se repite', () => {
@@ -118,7 +119,7 @@ test('una capa que falta dice su motivo, y no el de otro dato de su misma fila',
 test('un número se nombra aunque no haya llegado nada de su tema, y ninguno sale dos veces', () => {
   const vacios = cincoTemas(filas(lluvia('20', 1))).flatMap((t) => t.numeros);
   assert.equal(new Set(vacios.map((x) => x.id)).size, vacios.length);
-  assert.deepEqual(vacios.filter((x) => x.id === 'neumonias').map((x) => [x.que, x.grande]), [['neumonías en toda la población', 's/d']]);
+  assert.deepEqual(vacios.filter((x) => x.id === 'neumonias').map((x) => [x.que, x.grande]), [['casos de neumonía', 's/d']]);
 });
 
 test('las cuatro enfermedades llevan casos de la semana y fallecidos del año, y dicen cuántos faltan confirmar', () => {
@@ -129,7 +130,7 @@ test('las cuatro enfermedades llevan casos de la semana y fallecidos del año, y
 
 test('camas: cuántas quedan y de cuántas; sin el panel, sin dato y no cero', () => {
   const camas = (...l) => { const x = tema('sanitario', ...l).numeros[0]; return [x.grande, x.extra]; };
-  assert.deepEqual([camas(lluvia('20', 1))[0], camas(ind('camas-disponibles', 'PE', 'salud', { valor: 40, denominador: 90 }))], ['s/d', ['40', 'de 90; MINSA y regiones']]);
+  assert.deepEqual([camas(lluvia('20', 1))[0], camas(ind('camas-disponibles', 'PE', 'salud', { valor: 40, denominador: 90 }))], ['s/d', ['40', 'de 90']]);
 });
 
 // --- Subió o bajó --------------------------------------------------------------------------------------------------------
@@ -364,6 +365,27 @@ test('sin los límites del mapa quedan la lista y el motivo; al llegar, se dibuj
   assert.ok(luego.caja.innerHTML.includes('<svg'));
 });
 
+test('una cifra que cambia dentro de su tramo también cambia en el mapa', () => {
+  const con = (casos) => filas(ind('dengue-se', '24', 'salud', { valor: casos, nombre: 'Casos de dengue de la SE 48, del 29/11 al 05/12' }));
+  const { m, caja } = mapa({ pais: PAIS, distritos: {}, falla: false }, con(150));
+  m.acciones.capa('dengue');
+  const antes = m.sigue(con(150));
+  m.pinta();
+  const dibujo = caja.innerHTML; caja.childElementCount = 1;
+  const luego = m.sigue(con(160));
+  assert.equal(luego.capa.deptos.get('24').tramo, antes.capa.deptos.get('24').tramo, 'el color es el mismo');
+  assert.notEqual(luego.capa.deptos.get('24').valor, antes.capa.deptos.get('24').valor);
+  m.pinta();
+  assert.notEqual(caja.innerHTML, dibujo);
+});
+
+test('el mapa plegado nombra los temas que no llegaron, y un cero dice sobre cuántos departamentos', () => {
+  const tira = tiraMapa({ capas: conBanderas({ 'dengue-se': { 24: 'verde' } }, ind('dengue-se', '24', 'salud', { valor: 1, nombre: 'Casos de dengue de la SE 48, del 29/11 al 05/12' })) });
+  assert.deepEqual(tira[0], ['0', 'departamentos con un tema en alerta, de 1 con dato']);
+  assert.equal(tira[1][0], 's/d');
+  assert.equal(tira[1][1].split(', ').length, 4, tira[1][1]);
+});
+
 test('sin los distritos se pinta por departamento, y se dice', () => {
   const f = filas(...tranquilo(lluvia('20', 3), lluvia('2001', 3))), { m, caja } = mapa({ pais: PAIS, distritos: {}, falla: true }, f);
   m.acciones.capa('lluvia');
@@ -462,7 +484,8 @@ test('sin reporte de víctimas no hay renglón, ni un cero', () => {
 test('el reporte de vías se fecha por su turno, porque el MTC no da la hora', () => {
   assert.deepEqual([turnoDe('2026-12-28T17:00:00Z'), turnoDe('2026-12-28T05:00:00Z')], ['noche del 28 dic', 'mañana del 28 dic']);
   const dice = texto(tarjeta(tema('servicios', ind('vias', 'PE', 'transporte', { valor: 15, denominador: 139, datosHasta: '2027-01-03T17:00:00Z' })), AHORA));
-  assert.match(dice, /15 .*124 más restringidos · noche del 3 ene/);
+  assert.match(dice, /15 .*noche del 3 ene/);
+  assert.match(tema('servicios', ind('vias', 'PE', 'transporte', { valor: 15, denominador: 139 })).numeros[1].largo, /de la red nacional; 124 restringidos/, 'los restringidos siguen en su ventana');
   assert.doesNotMatch(dice, /12:00/);
 });
 
@@ -488,6 +511,13 @@ test('siete registros del MTC del 28 de diciembre, cuatro dentro de otro, son tr
   assert.equal(abre(hecho('vias:04', 5), ...siete.slice(0, 4), siete[6]), null, 'cinco registros de un solo lugar no llegan al corte');
   assert.match(dondeDe({ id: 'transporte' }, [{ lista: siete }]).nota, /^Son 7 registros del MTC en 3 lugares/);
   assert.match(dondeDe({ id: 'transporte' }, [{ lista: siete.slice(5) }]).nota, /^Son los tramos/, 'si ninguno se superpone no se dice nada');
+});
+
+test('una vía principal cerrada en tres lugares va antes que cuatro cierres en rutas locales de otro departamento', () => {
+  const sur = km('04', 'Panamericana Sur', '1+000', '5+000', '9+000'), locales = ['PE-3N', 'PE-02C', 'PE-02A', 'PE-1NL'].flatMap((via) => km('20', via, '3+000'));
+  assert.equal(abre(hecho('vias:20', 4), hecho('vias:04', 3), ...locales, ...sur).texto, 'Panamericana Sur cerrada en 3 lugares de Arequipa');
+  assert.equal(abre(hecho('vias:04', 4), ...sur, ...km('04', 'PE-34A', '2+000')).texto, 'Panamericana Sur cerrada en 3 lugares de Arequipa', 'otra ruta cerrada en el mismo departamento no la tapa');
+  assert.equal(abre(hecho('vias:20', 4), hecho('vias:04', 2), ...locales, ...sur.slice(0, 2)).texto, 'Vías nacionales cerradas en 4 lugares de Piura', 'dos no llegan al corte');
 });
 
 test('no nombra una sola vía si son varias o si es solo un código, y sin la lista entera dice registros', () => {
@@ -518,19 +548,20 @@ const largo = ind('corte-programado', '2301', 'agua', { rango: 3, valor: 1, nive
 test('el color del tema es el peor de sus indicadores, y el botón dice cuál manda', () => {
   const t = temaCon('servicios', vias(15), cortes(60));
   assert.deepEqual([t.color.palabra, t.color.equipo, t.color.mandan.map((x) => x.id), t.color.cuentan.map((x) => x.rango)], ['Rojo', true, ['transporte'], [3, 2]]);
-  assert.match(texto(boton(t)), /^Servicios esenciales vías cerradas : 1 de 2 en rojo ⚑ &nbsp;Rojo/);
+  assert.match(texto(boton(t)), /^Servicios esenciales vías cerradas 1 de 2 Rojo , según el equipo/);
   assert.match(String(tarjeta(t, AHORA)), /data-nivel="3"/);
-  assert.match(dice(t), /Manda: tramos de vía nacional cerrados: Rojo\. 15\. Corte: desde 10\. Dato: .*Color: propuesta del equipo/);
-  assert.match(dice(t), /Cortes de agua en curso: Ámbar\./);
+  assert.match(dice(t), /Manda: tramos de vía cerrados: Rojo\. 15\. Corte: desde 10\. Dato: .*Color: propuesta del equipo/);
+  assert.match(dice(t), /Cortes de agua: Ámbar\./);
   assert.equal(temaCon('servicios', vias(4), cortes(60)).color.palabra, 'Ámbar', 'con dos en ámbar no hay rojo');
 });
 
-test('lo que pone una institución manda si es igual o peor, va relleno y sin bandera; lo del equipo, en contorno', () => {
+test('lo que pone una institución manda si es igual o peor, va relleno; lo del equipo, en contorno, y cada nivel con su forma', () => {
   const oficial = temaCon('inundacion', lluvia('2001', 3), ind('rio-umbral', 'PE', 'rios', { valor: 25 }));
   assert.deepEqual([oficial.color.equipo, oficial.color.mandan[0].oficial], [false, true]);
-  assert.match(boton(oficial), /class="tb-chip tb-r3"/);
-  assert.doesNotMatch(boton(oficial), /⚑/);
-  assert.match(boton(temaCon('servicios', vias(15))), /class="tb-chip tb-equipo tb-equipo-3"[^]*⚑/);
+  assert.match(boton(oficial), /class="tb-luz tb-luz-3"/);
+  assert.match(boton(temaCon('servicios', vias(15))), /class="tb-luz tb-luz-3 tb-luz-equipo"/);
+  const forma = (rango) => String(luz(rango, 'x')).match(/ d="([^"]+)"/)?.[1];
+  assert.equal(new Set([0, 1, 2, 3].map(forma)).size, 4, 'quien no distingue el rojo del verde los separa por la forma');
   assert.equal(temaCon('inundacion', lluvia('2001', 2)).color.palabra, 'Naranja', 'el naranja oficial no se llama ámbar');
 });
 
@@ -548,13 +579,13 @@ test('quitar un número de la vista no baja el color, y el que se quitó se nomb
   const f = filas(vias(15), cortes(3)), antes = conSemaforo(cincoTemas(f), f), pref = { numeros: { servicios: ['agua'] }, formulas: [] };
   const [a, b] = [antes, conNumeros(antes, f, pref)].map((l) => l.find((t) => t.id === 'servicios'));
   assert.deepEqual([a.color.palabra, b.color.palabra, b.numeros.map((x) => x.id)], ['Rojo', 'Rojo', ['agua']]);
-  assert.match(texto(tarjeta(b, AHORA)), /esenciales vías cerradas ⚑[^]*Rojo: tramos de vía nacional cerrados/);
+  assert.match(texto(tarjeta(b, AHORA)), /esenciales vías cerradas Rojo[^]*En rojo: tramos de vía cerrados/);
 });
 
 test('un rojo que no es un número grande cuenta y siempre se ve en su tema', () => {
   const t = temaCon('servicios', vias(1), cortes(1), ind('emergencia-suministro', 'PE', 'combustible', { rango: 3, valor: 1 }));
   assert.equal(t.color.palabra, 'Rojo');
-  assert.match(texto(tarjeta(t, AHORA)), /energía : 1 de 3 en rojo[^]*Rojo Energía/);
+  assert.match(texto(tarjeta(t, AHORA)), /energía 1 de 3 Rojo[^]*Rojo: Energía/);
 });
 
 test('lo que falta no cuenta como verde: sin nada en alerta queda «Incompleto» y dice qué falta', () => {
@@ -596,6 +627,6 @@ test('con varios temas en rojo se ve cuántos indicadores están así y si lo qu
   assert.deepEqual([de(c('a', 3, 'peor'), c('b', 3, 'mejor')), de(c('a', 3, 'mejor'), c('b', 2, 'peor')), de(c('a', 3, 'mejor'), c('b', 3, null)), de(c('a', 3, 'igual')), de(c('a', 0, 'peor'))], ['peor', 'mejor', null, null, null]);
   assert.equal(de(c('a', 3, null, { cambio: { delta: 2, i, subirEsPeor: true } })), 'peor', 'sin serie, cuenta la lectura anterior');
   const f = filas(vias(15), cortes(60)), t = cincoTemas(f).find((x) => x.id === 'servicios'), con = { ...t, color: nivelTema([c('dengue', 3, 'peor'), c('lepto', 3, 'igual'), c('diarrea', 2, 'mejor')], base) };
-  assert.match(texto(boton(con)), /dengue : 2 de 3 en rojo ▲ empeora/);
+  assert.match(texto(boton(con)), /dengue ▲ empeora 2 de 3 Rojo/);
   assert.match(dice(con), /Manda: dengue: Rojo\. Empeora\.[^]*Manda: lepto: Rojo\. Casi igual que antes\./);
 });

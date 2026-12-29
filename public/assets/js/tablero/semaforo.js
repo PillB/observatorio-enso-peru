@@ -1,11 +1,13 @@
 // El semáforo del equipo junto a cada número grande: qué medida es, su color en el país y en qué departamentos está peor. Solo junta lo que
 // calcula gravedad.js. Va aparte del nivel oficial de cada tema: no lo cambia ni entra en la franja de avisos. El color del tema sí los junta (color-tema.js).
 import { DEP_NAMES } from '../lib/departamentos.js';
+import { fmtNumber } from '../lib/format.js';
 import { colorDe } from './color-tema.js';
 import { CORTES } from './cortes-gravedad.js';
-import { indicadorDe } from './formulas.js';
+import { indicadorDe, serieEn } from './formulas.js';
 import { esPorDepartamento, gravedadDe, hayCorte } from './gravedad.js';
 import { medidaDe, MEDIDAS } from './medidas.js';
+import { crecimiento, desdeInicio } from './serie.js';
 import { deLejos } from './temas.js';
 
 /** Los números de siempre que son una medida. Se arma con ``ya``, y así no puede decir otra cosa que el selector. */
@@ -37,19 +39,33 @@ export function semaforoDe(x, filas, cortes = CORTES) {
   const en = porDepto(id, filas, cortes), pais = gravedadDe(id, null, filas, cortes) || (en.rojo.length + en.ambar.length ? SIN_PAIS : null);
   return pais && { ...pais, en };
 }
+/** Qué tan rápido va y cuánto suma desde el 1 de noviembre: «+39 % en 2 semanas; 113.340 desde nov». Lo primero solo con semanas completas, y se calla si el
+ * renglón ya compara con la semana anterior: dos cambios distintos en un número confunden. */
+const CORRE = ['dengue', 'leptospirosis', 'neumonias', 'diarreas', 'respiratorias', 'camas-dengue'];
+const medidaQueCorre = (x) => (x.hay && !x.viejo && CORRE.includes(x.id) ? medidaDe(medidaDelNumero(x)) : null);
+const enDosSemanas = (v, unidad) => `${v < 0 ? 'bajó' : 'subió'} ${fmtNumber(Math.abs(v), 0)} % en 2 ${unidad}`;
+export function velocidadDe(x, filas) {
+  const m = medidaQueCorre(x);
+  if (!m) return '';
+  const serie = serieEn(m, indicadorDe(m, m.sitio || 'PE', filas), filas), t = crecimiento(serie, 2), suma = x.boletin ? desdeInicio(serie) : {};
+  const va = !x.cambio?.delta && Number.isFinite(t.valor) && enDosSemanas(t.valor, x.boletin ? 'semanas' : 'sem');
+  return [va, Number.isFinite(suma.valor) && `${fmtNumber(suma.valor)} desde nov`].filter(Boolean).join('; ');
+}
 /** Los temas con el semáforo puesto en cada número y, con todos juntos, el color del tema (color-tema.js). */
 export function conSemaforo(temas, filas, cortes = CORTES) {
   const porQue = (x) => (x.hay && !x.formula ? (hayCorte(medidaDelNumero(x), cortes) ? 'dato' : 'corte') : null);
-  const pone = (x) => { const semaforo = semaforoDe(x, filas, cortes); return { ...x, semaforo, sinColor: semaforo ? null : porQue(x) }; };
+  const pone = (x) => { const semaforo = semaforoDe(x, filas, cortes); return { ...x, semaforo, velocidad: velocidadDe(x, filas), sinColor: semaforo ? null : porQue(x) }; };
   return temas.map((t) => { const con = { ...t, numeros: t.numeros.map(pone), despues: t.despues.map(pone) }; return { ...con, color: colorDe(con, deLejos) }; });
 }
 
+/** El mismo rango que usan los avisos: con él se elige la forma y el color. */
+export const RANGO = { rojo: 3, ambar: 2, verde: 0, nada: null };
 const NOMBRE = { rojo: 'Rojo', ambar: 'Ámbar', verde: 'Verde', nada: 'Sin color' };
 export const nombreDe = (s) => NOMBRE[s.color];
-/** «⚑ 8 dep. en rojo», solo si están peor que el país: su color no puede esconderlos. */
+/** Cuántos departamentos están en rojo, solo si están peor que el país: su color no puede esconderlos. */
 export function peorAdentro({ color, en }) {
   const n = en.rojo.length;
-  return color !== 'rojo' && n ? `⚑ ${n} dep. en rojo` : '';
+  return color !== 'rojo' ? n : 0;
 }
 const lista = (titulo, l) => l.length > 0 && [titulo, l.join(', ')];
 /** Todo lo que hay que saber del color, para su explicación y su ventana: [título, texto]. */

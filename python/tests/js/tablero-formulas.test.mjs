@@ -157,7 +157,7 @@ test('el cambio desde ayer necesita la lectura de ayer, y que la fuente haya pub
 test('un número propio no lleva color, y al tocarlo dice su fórmula, su fuente, su fecha y que no es un aviso oficial', () => {
   const f = F('contar', 'lluvia-provincias', { limite: 2 }), x = calcula(f, filas(ind('aviso-lluvia', '2001', 'lluvia', { rango: 3 }))), { lineas } = explicaElegido(x, AHORA), de = Object.fromEntries(lineas);
   assert.equal(x.rango, null);
-  assert.deepEqual([de['Fórmula'], de['Salió de'], de.Fuente, de['¿Ya pasa?']], ['cuántos de las provincias están con aviso de lluvia naranja o rojo', 'al menos: faltan 195 provincias', 'Una, datos hasta 07:00', 'Es un aviso: puede pasar']);
+  assert.deepEqual([de['Fórmula'], de['Salió de'], de.Fuente, de['¿Ya pasa?']], ['cuántos de las provincias están con aviso de lluvia naranja o rojo', 'al menos: faltan 195 provincias', 'Una, datos hasta 07:00', 'No: es la proyección de un aviso']);
   assert.match(de.Ojo, /No es un aviso oficial/);
   assert.equal(tituloDe(f), 'provincias con aviso de lluvia naranja o rojo');
 });
@@ -621,13 +621,13 @@ test('las infecciones respiratorias, que solo salen al abrir el tema, también l
 test('la bandera que se ve lleva el color, la palabra y los departamentos de lo que se calculó', () => {
   const t = cincoTemas(filas()).find((x) => x.id === 'enfermedades'), sale = (semaforo) => String(tarjeta({ ...t, numeros: [{ id: 'dengue', que: 'q', hay: true, grande: '1', extra: '', certeza: 'ocurre', semaforo }], despues: [], mas: [] }, AHORA));
   const en = (n) => ({ rojo: DEPTOS.slice(0, n), ambar: [], nada: [] });
-  for (const [color, palabra] of [['rojo', 'Rojo'], ['ambar', 'Ámbar'], ['verde', 'Verde'], ['nada', 'Sin color']]) {
-    const [, clase, dice] = sale({ color, en: en(0) }).match(/<em class="tb-sem tb-sem-(\w+)"[^>]*>(.*?)<\/em>/);
-    assert.deepEqual([clase, dice.replace(/<[^>]+>/g, '')], [color, `⚑ ${palabra}, semáforo del equipo.`]);
+  for (const [color, palabra, rango] of [['rojo', 'Rojo', '3'], ['ambar', 'Ámbar', '2'], ['verde', 'Verde', '0'], ['nada', 'Sin color', 'nada']]) {
+    const [, clase, dice] = sale({ color, en: en(0) }).match(/<span class="tb-sem"[^>]*><span class="tb-luz tb-luz-(\w+) tb-luz-equipo">(.*?)<\/span><\/span>/);
+    assert.deepEqual([clase, dice.replace(/<[^>]+>/g, '')], [rango, `${palabra}, semáforo del equipo.`]);
   }
-  assert.match(sale({ color: 'verde', en: en(0), mejora: 'x' }), /Verde<span class="tb-sem-mejora">, mejora<\/span>/);
-  assert.match(sale({ color: 'ambar', en: en(8) }), /<strong class="tb-sem-dep">⚑ 8 dep\. en rojo<\/strong>/);
-  assert.doesNotMatch(sale({ color: 'rojo', en: en(8) }), /dep\. en rojo/);
+  assert.match(sale({ color: 'verde', en: en(0), mejora: 'x' }), /Verde, mejora, semáforo del equipo/);
+  assert.match(sale({ color: 'ambar', en: en(8) }), /En rojo:<\/span><\/span> 8 dep\.<\/strong>/);
+  assert.doesNotMatch(sale({ color: 'rojo', en: en(8) }), / dep\./);
   assert.match(sale({ color: 'rojo', en: en(0) }), /aria-label="Semáforo y lista: q, y dónde"/);
   assert.doesNotMatch(sale(null), /tb-sem|Semáforo/);
 });
@@ -645,7 +645,7 @@ test('un corte mal escrito no pinta, y los que se publican están bien escritos,
 const SEM = [CORTE, { medida: 'vias', estado: 'acordado', porque: 'x', rojo: [[{ mira: 'valor', desde: 10 }]], ambar: [[{ mira: 'valor', desde: 5 }]] }];
 test('cada número de siempre toma el color de su medida; una fórmula propia, uno atrasado y los demás no llevan', () => {
   const con = filas(PE('vias', 'transporte', { valor: 6 }), PE('agua-cortes', 'agua', { valor: 9 }), PE('protestas', 'social', { valor: 3 })), servicios = conSemaforo(cincoTemas(con), con, SEM).find((t) => t.id === 'servicios');
-  assert.deepEqual(servicios.numeros.map((x) => [x.id, x.semaforo?.color ?? null]), [['agua', null], ['transporte', 'ambar']]);
+  assert.deepEqual(servicios.numeros.map((x) => [x.id, x.semaforo?.color ?? null]), [['agua', null], ['transporte', 'ambar'], ['alimentos', null]]);
   assert.equal(semaforoDe(calcula(F('proporcion', 'vias'), con), con, SEM), null);
   assert.equal(semaforoDe({ id: 'transporte', hay: true, viejo: true }, con, SEM), null);
   assert.deepEqual([servicios.nivel, servicios.chip], [cincoTemas(con).find((t) => t.id === 'servicios').nivel, cincoTemas(con).find((t) => t.id === 'servicios').chip], 'no mueve el nivel oficial del tema');
@@ -659,15 +659,15 @@ test('uno elegido de la lista lleva el color de su medida, como los de siempre',
 
 test('el ámbar del país dice cuántos departamentos están en rojo, y la explicación los nombra', () => {
   const con = filas(SEMANAL('PE', [1000, 1300]), deGente('PE', 1e8), SEMANAL('20', [200, 500]), deGente('20', 1e6), SEMANAL('24', [200, 260]), deGente('24', 1e6)), s = semaforoDe({ id: 'dengue', hay: true }, con, SEM);
-  assert.deepEqual([s.color, peorAdentro(s), s.en.rojo, s.en.ambar, s.en.nada.length], ['ambar', '⚑ 1 dep. en rojo', ['Piura'], ['Tumbes'], 23]);
+  assert.deepEqual([s.color, peorAdentro(s), s.en.rojo, s.en.ambar, s.en.nada.length], ['ambar', 1, ['Piura'], ['Tumbes'], 23]);
   assert.deepEqual(lineasDe(s).map(([que]) => que), ['Ámbar en el país', 'Corte', 'En rojo', 'En ámbar', 'Sin color, porque falta un dato']);
   assert.match(lineasDe(s)[1][1], /propuesta que el equipo todavía no acuerda, no un aviso oficial/);
-  assert.equal(peorAdentro({ ...s, color: 'rojo' }), '', 'con el país en rojo ya no esconde nada');
+  assert.equal(peorAdentro({ ...s, color: 'rojo' }), 0, 'con el país en rojo ya no esconde nada');
 });
 
 test('si al país le falta el dato, los departamentos en rojo no se esconden; y sin ninguno, no hay bandera', () => {
   const con = (valores) => semaforoDe({ id: 'dengue', hay: true }, filas(SEMANAL('PE', [null, 1300]), deGente('PE', 1e8), SEMANAL('20', valores), deGente('20', 1e6)), SEM);
-  assert.deepEqual([con([200, 500]).color, peorAdentro(con([200, 500])), lineasDe(con([200, 500]))[0]], ['nada', '⚑ 1 dep. en rojo', ['Sin color en el país', 'le falta un dato']]);
+  assert.deepEqual([con([200, 500]).color, peorAdentro(con([200, 500])), lineasDe(con([200, 500]))[0]], ['nada', 1, ['Sin color en el país', 'le falta un dato']]);
   assert.equal(con([200, 210]), null);
   assert.deepEqual([con([200, 260]).color, con([200, 260]).en.ambar], ['nada', ['Piura']], 'uno en ámbar también se dice');
 });
@@ -681,12 +681,12 @@ test('un rojo del equipo en un número que no se ve se nombra igual, y la clave 
   const rojo = [{ medida: 'camas-ocupacion', estado: 'propuesta', porque: 'el porqué', ojo: 'cuidado', rojo: [[{ mira: 'valor', desde: 50 }]], ambar: [] }];
   const con = filas(PE('camas-disponibles', 'salud', { valor: 5, denominador: 100 }), PE('camas-uci-disponibles', 'salud', { valor: 5, denominador: 100 })), x = (id, color) => ({ id, que: id, hay: true, grande: '1', extra: '', certeza: 'ocurre', semaforo: color && { ...semaforoDe({ id: 'camas-ocupacion', hay: true }, con, rojo), color } });
   const t = cincoTemas(con).find((y) => y.id === 'sanitario'), sale = (numeros, despues) => String(tarjeta({ ...t, numeros, despues, mas: [] }, AHORA)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  assert.match(sale([x('uno')], [x('camas ocupadas', 'rojo'), x('otro', 'ambar')]), /⚑ Rojo: camas ocupadas $/);
-  assert.doesNotMatch(sale([x('uno', 'rojo')], [x('otro', 'ambar')]), /Rojo:/);
+  assert.match(sale([x('uno')], [x('camas ocupadas', 'rojo'), x('otro', 'ambar')]), /En rojo: camas ocupadas $/);
+  assert.doesNotMatch(sale([x('uno', 'rojo')], [x('otro', 'ambar')]), /En rojo:/);
   const cuatro = String(tarjeta({ ...t, numeros: [x('a', 'rojo'), x('b'), x('c', 'rojo'), x('d')], despues: [], mas: [] }, AHORA));
-  assert.match(cuatro, /tb-solo-sala"><strong[^]*?<\/strong> c<\/p>/, 'en la sala no caben el tercero ni el cuarto');
+  assert.match(cuatro, /tb-solo-sala"><span[^]*?<\/span> c<\/p>/, 'en la sala no caben el tercero ni el cuarto');
   const clave = (son) => String(claveSemaforo([{ numeros: son, despues: [] }])).replace(/<[^>]+>/g, '');
-  assert.deepEqual([clave([x('a', 'rojo')]), clave([{ ...x('a', 'rojo'), semaforo: { propuesta: false } }]), clave([x('a')])], ['⚑ Propuesta del equipo, no aviso oficial', '⚑ Criterio del equipo, no aviso oficial', '']);
+  assert.deepEqual([clave([x('a', 'rojo')]), clave([{ ...x('a', 'rojo'), semaforo: { propuesta: false } }]), clave([x('a')])], [' aviso oficial  propuesta del equipo', ' aviso oficial  criterio del equipo', '']);
   assert.match(String(detalleSemaforo(x('a', 'rojo'))), /cuidado[^]*el porqué/);
 });
 

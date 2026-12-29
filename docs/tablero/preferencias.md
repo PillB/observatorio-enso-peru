@@ -22,8 +22,8 @@ Cada cambio se ve al momento y se guarda solo en ese navegador. «Deshacer estos
 ventana; «Volver a la vista original» borra todo, y también queda borrado si se vuelve a mano.
 
 **Lo que se gana al plegar.** Con el mapa plegado, los cinco temas pasan a ocupar casi el doble y sus números se leen de más lejos. La
-tira del mapa nombra los tres departamentos donde coinciden más temas. Una tira sin datos dice «s/d», nunca cero, y «Ninguna» solo de lo que sí llegó: la de «Riesgo» lleva una línea por
-cada peligro con nivel, venga del modelo que venga, y dice si a un modelo le faltan días o no llegó. En «Lo que viene» se gana ancho, no filas (T184).
+tira del mapa nombra los tres departamentos donde coinciden más temas. Una tira sin datos dice «s/d», nunca cero, y «Ninguna» solo de lo que sí llegó: la del mapa
+de «Lo que viene» nombra los tres departamentos más altos de la capa elegida, o dice que ese pronóstico no llegó. El nivel de cada tema sigue en su tarjeta, que no se pliega.
 
 **Lo que no se puede perder de vista.** Un tema en rojo o naranja, uno que lo estaba cuando su fuente calló, un peligro sin
 dato, el sistema sanitario (dengue, camas, fallecidos), el estado de El Niño, que va al pie, y cuántas agencias atienden. Un tema quitado vuelve solo si sube su
