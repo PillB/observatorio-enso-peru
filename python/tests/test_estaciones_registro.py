@@ -687,6 +687,13 @@ def test_uno_nuevo_entra_la_misma_noche_aunque_muchos_no_hayan_reportado(tmp_pat
     assert salen["nuevo"] == 15 and dichos == lluvia.Dichos([], [])
 
 
+def test_un_codigo_en_dos_lugares_no_se_cuenta_dos_veces_al_mirar_si_cambio_la_red(tmp_path):
+    """Son dos series raras, no cuatro: el nuevo entra la misma noche."""
+    raras = [_serie("nadie", -1, -70), _serie("nadie", -3, -72)]
+    salen, _ = _reconoce(_con_registro(tmp_path), [_serie(*c) for c in CONOCIDOS] + raras + [_serie("nuevo", -5, -80)])
+    assert salen["nuevo"] == 15 and len(salen) == 101
+
+
 def test_los_que_dejaron_de_reportar_hace_semanas_no_hacen_sospechar_de_los_nuevos(tmp_path):
     """Diez que se fueron en noviembre siguen en el registro, y no son los diez que llegan hoy."""
     archivo.guarda(tmp_path, [_serie(f"v{k}", -3, -75 - k / 10) for k in range(10)], HOY - timedelta(days=40))
