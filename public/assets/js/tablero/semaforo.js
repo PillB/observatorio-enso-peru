@@ -56,9 +56,10 @@ export function ritmoDe(x, filas, cortes = CORTES) {
   };
 }
 /** Lo que tiene corte en este tema y no está en ninguno de sus números. Va a ``despues``: da color, se ve al abrir el tema y, en rojo, se nombra en la tarjeta. Sin esto
- * el color dependería de qué números eligió cada quien, y un rojo que nadie eligió no saldría en ningún lado. */
+ * el color dependería de qué números eligió cada quien, y un rojo que nadie eligió no saldría en ningún lado. Uno que ni siquiera vino en el documento no entra: que falta su
+ * fuente ya lo dice el número de siempre que sale de ella. */
 function conLosDemas(t, filas, cortes) {
-  const estan = new Set([...t.numeros, ...t.despues].map(medidaDelNumero)), faltan = cortes.map((c) => medidaDe(c.medida)).filter((m) => m?.tema === t.id && hayCorte(m.id, cortes) && !estan.has(m.id));
+  const estan = new Set([...t.numeros, ...t.despues].map(medidaDelNumero)), faltan = cortes.map((c) => medidaDe(c.medida)).filter((m) => m?.tema === t.id && hayCorte(m.id, cortes) && !estan.has(m.id) && indicadorDe(m, m.sitio || 'PE', filas));
   return [...t.despues, ...faltan.map((m) => listo(m, filas))];
 }
 /** Los temas con el semáforo puesto en cada número y, con todos juntos, el color del tema (color-tema.js). */

@@ -752,6 +752,11 @@ test('el color de un tema no depende de qué números eligió cada quien, y un r
   assert.match(String(tarjeta(vistas[1], AHORA)), /camas de cuidados intensivos ocupadas/);
 });
 
+test('de lo que nadie eligió, falta el que vino sin dato y no el que no vino', () => {
+  const falta = (...l) => temaCon(filas(camasDe('camas-disponibles', 'PE', 20000, 50000), ...l), 'sanitario').color.falta.filter((x) => /intensivos ocupadas/.test(x)).length;
+  assert.deepEqual([falta(), falta(camasDe('camas-uci-disponibles', 'PE', null, null, { estado: 'sin_dato' }))], [0, 1]);
+});
+
 test('elegir números no quita del tema lo que ya se veía al abrirlo', () => {
   const con = filas(SEMANAL('PE', ONCE)), ids = (t) => [...t.numeros, ...t.despues].map((x) => x.id), antes = ids(temaCon(con, 'enfermedades')), ahora = ids(temaCon(con, 'enfermedades', ['dengue-casos']));
   assert.ok(antes.includes('respiratorias'));

@@ -89,7 +89,7 @@ Un revisor que no escribió el código halló 18 puntos en la versión conjunta 
 
 | Qué pasaba | Qué hace ahora | Prueba |
 |---|---|---|
-| El color de un tema dependía de qué números eligió cada quien. El 28 de diciembre, los hospitalizados por dengue estaban en rojo y nada lo decía | Todo lo que tiene corte da color a su tema. En rojo se nombra en la tarjeta, y el resto se ve al abrirla | `el color de un tema no depende de qué números eligió…` |
+| El color de un tema dependía de qué números eligió cada quien. El 28 de diciembre, los hospitalizados por dengue estaban en rojo y nada lo decía | Todo lo que tiene corte y vino en el documento da color a su tema. En rojo se nombra en la tarjeta, y el resto se ve al abrirla | `el color de un tema no depende de qué números eligió…` |
 | Una fórmula contaba con todos los decimales y el semáforo con uno: 89,95 % era «90 %» en rojo y no entraba en «90 o más» | Las dos usan la cifra que se ve | `una fórmula cuenta con la misma cifra…` y la cuenta aparte en Python |
 | Más camas libres que camas daba «−100 %» en verde | Sin dato | `más camas libres que camas…` |
 | La suma con lugares de menos de 5 parecía exacta | Dice cuánto más puede ser | `una suma con lugares de menos de 5…` |
