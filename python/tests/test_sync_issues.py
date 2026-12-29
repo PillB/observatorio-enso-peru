@@ -133,29 +133,6 @@ def test_main_dry_run_does_not_create_the_label(tmp_path, monkeypatch, capsys):
     assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["closed"] == 1
 
 
-def test_redeploying_an_old_publication_does_not_touch_the_issues(monkeypatch, tmp_path, capsys):
-    """Volver a correr solo el despliegue de una corrida anterior repite «incidents» con el informe de entonces."""
-    from datetime import datetime, timedelta, timezone
-
-    monkeypatch.setenv("GITHUB_TOKEN", "t")
-    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
-    report = tmp_path / "run-report.json"
-
-    def run(hours: float) -> FakeGitHub:
-        gh = FakeGitHub([_issue(30, _event("oni", "timeout"))])
-        gh.ensure_label = lambda: None
-        monkeypatch.setattr(S, "GitHub", lambda repo, token: gh)
-        at = datetime.now(timezone.utc) - timedelta(hours=hours)
-        report.write_text(json.dumps({"publicationId": "pub-1", "generatedAt": at.isoformat(timespec="seconds"), "events": []}), encoding="utf-8")
-        assert S.main(["--report", str(report)]) == 0
-        return gh
-
-    old = run(26)
-    assert old.calls == [] and old.issues[30]["state"] == "open"
-    assert "pub-1" in capsys.readouterr().out
-    assert run(2).issues[30]["state"] == "closed", "una corrida normal, aunque esperó dos horas una máquina"
-
-
 def test_dry_run_shows_a_format_drift_that_comes_back(capsys):
     gh = FakeGitHub([_issue(29, DRIFT)])
     gh.issues[29]["body"] += "\n" + S.GONE

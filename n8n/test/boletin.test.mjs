@@ -1,11 +1,12 @@
 // Pruebas del flujo del boletín por correo: lib/boletin.js y los nodos «Decidir envío» y «Guardar estado», tal como
 // los arma build.mjs. Ningún correo se manda: el nodo de Gmail no corre aquí (ver e2e-boletin.sh).
 
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { libSource, nodeCode, WORKFLOWS } from '../build.mjs';
 
-const L = new Function(`${libSource('boletin')}\nreturn { toB64, fromB64, parseRecipients, limaClock, pendingChanges, consolidate, changesHtml, relevantChanges, mime, encHeader, cleanSubs, decide, pointer, nextState, settle, MAX_TRIES };`)();
+const L = new Function(`${libSource('boletin')}\nreturn { toB64, fromB64, parseRecipients, limaClock, pendingChanges, consolidate, changesHtml, relevantChanges, mime, encHeader, cleanSubs, decide, pointer, nextState, settle, joinEs, MAX_TRIES };`)();
 const H = 3600000;
 const NOW = Date.parse('2026-11-11T15:00:00Z'); // 10:00 en Lima
 
@@ -729,15 +730,16 @@ test('quien recibió el error en una revisión a medias sigue anotado cuando la 
   assert.equal(L.nextState(after, { mainSent: true, edition: 90, editionAt: new Date(NIGHT + 20 * 24 * H).toISOString() }).partial, undefined);
 });
 
-/** Una revisión entera del flujo por sus nodos: {a quién le salió una corrección, estado}. ``fails``: a quién le falla el correo. */
+/** Una revisión entera del flujo por sus nodos: {a quién le salió una corrección, los correos que salieron, estado}. ``fails``: a quién le falla el correo. */
 async function review(d, prior, subs, now, { send = true, fails = [] } = {}) {
   const cfg = { ...ONLY, send, use_list: true };
   const { out, st } = await runNode('boletin', { cfg, input: { statusCode: 200, data: d }, list: { statusCode: 200, data: { subs } }, prior, now });
   const decided = out[0].json;
-  if (!decided.send) return { to: [], st };
+  if (!decided.send) return { to: [], mails: [], st };
   const gmail = decided.messages.map((m) => (fails.includes(m.to) ? 'se cayó' : null));
   const saved = await runNode('boletin-guardar', { cfg, decided, prior: st, gmail, now });
-  return { to: decided.messages.filter((m, i) => m.kind === 'Corrección' && !gmail[i]).map((m) => m.to), st: saved.st };
+  const mails = decided.messages.filter((m, i) => !gmail[i]);
+  return { to: mails.filter((m) => m.kind === 'Corrección').map((m) => m.to), mails, st: saved.st };
 }
 
 test('por los nodos del flujo: quien recibió el error a medias recibe también la corrección que sigue a la primera', async () => {
@@ -843,6 +845,158 @@ for (const [form, value] of [['con la fecha de su bienvenida', WITHDRAWN], ['con
   });
 }
 
+/** Los niveles de hoy en el boletín que siguió después de volver atrás: también lo que viene, con su fecha. */
+const LEVELS_NOW = [{ code: '20', name: 'Piura', rank: 3 }, { code: '02', name: 'Áncash', rank: 2 }, { code: '13', name: 'La Libertad', rank: 2, rankLater: 0 },
+  { code: '08', name: 'Cusco', rank: 2, now: true, rankLater: 3, coming: 'llega a rojo desde jue 12 nov, 00:00' }, { code: '24', name: 'Tumbes', rank: 3, now: false, coming: 'llega a rojo desde mié 11 nov, 12:00' },
+  { code: '06', name: 'Cajamarca', rank: 1, now: true, rankLater: 2, coming: 'llega a naranja desde vie 13 nov, 00:00' },
+  { code: '15', name: 'Lima', rank: 1 }, { code: '04', name: 'Arequipa', rank: 1, now: false, coming: 'llega a amarillo desde vie 13 nov, 00:00' }];
+const SAYS_NOW = 'El sitio volvió a una publicación anterior. Niveles de ahora: rojo en Piura; naranja en Áncash y La Libertad. Cusco: naranja; llega a rojo desde jue 12 nov, 00:00. '
+  + 'Tumbes llega a rojo desde mié 11 nov, 12:00. Cajamarca: amarillo; llega a naranja desde vie 13 nov, 00:00.';
+
+test('por los nodos del flujo: tras volver atrás, cada persona recibe una vez los niveles de ahora', async () => {
+  // Quien leyó en la N° 9 retirada «Piura baja de rojo a naranja» se quedaba con eso, con el sitio otra vez en rojo.
+  const subs = [...FREQUENCIES.map((f, i) => person(i + 1, f)), person(5, 'todo', ['15'])];
+  const told = (r) => r.mails.filter((m) => m.html.includes(SAYS_NOW)).map((m) => m.to).sort();
+  const first = await review(doc(9, [ed(9, [imm('Lo retirado.')], Date.parse(WITHDRAWN))], { editionAt: WITHDRAWN }), state(subs, { ...lanes(8, AT(8)), lastDigestDay: '2026-11-10' }), subs, NOW - 4 * H);
+  assert.equal(first.st.lastEditionAt, WITHDRAWN);
+  // Antes de la hora del resumen solo sale la vía principal. Falla un correo, y la revisión siguiente termina con lo que faltaba.
+  const back = renumbered([dig('otra cosa')], { segments: LEVELS_NOW });
+  const st = { ...first.st, dailyDay: '2026-11-11', weeklyWeek: '2026-11-09' };
+  const half = await review(back, st, subs, NOW, { fails: ['importantes2@x.pe'] });
+  assert.deepEqual(told(half), ['todo1@x.pe']);
+  const rest = await review(back, half.st, subs, NOW + H);
+  assert.deepEqual(told(rest), ['importantes2@x.pe']);
+  // El sitio ya siguió: el resumen de mañana y el del lunes también lo dicen, y la vía principal, no.
+  const day = 24 * H;
+  const next = (d, t) => doc(d.edition + 1, [ed(d.edition + 1, [dig(`cambio ${t}`)], t - H), ...d.recent], { segments: LEVELS_NOW, editionAt: new Date(t - H).toISOString(), cutoff: new Date(t - H).toISOString() });
+  const tomorrow = next(back, NOW + day);
+  const morning = await review(tomorrow, rest.st, subs, NOW + day);
+  assert.deepEqual(told(morning), ['diario3@x.pe']);
+  const monday = await review(next(tomorrow, NOW + 5 * day), morning.st, subs, NOW + 5 * day);
+  assert.deepEqual(told(monday), ['semanal4@x.pe']);
+});
+
+test('los niveles de ahora no se dicen si nadie volvió atrás, si no hay ninguno alto, ni a quien se suscribió después', () => {
+  const subs = [person(1, 'todo')];
+  const texts = (d, st) => L.decide(d, ONLY, { ...lanes(9, WITHDRAWN), welcomed: { [subs[0].id]: WITHDRAWN }, ...st }, NOW, subs).messages.map((m) => m.html.includes('Niveles de ahora'));
+  const back = renumbered([imm('Nuevo aviso.')], { segments: LEVELS_NOW });
+  assert.deepEqual(texts(back, { seenAt: WITHDRAWN }), [true]);
+  assert.deepEqual(texts(back, {}), [false], 'el flujo de antes no anotaba qué edición vio');
+  assert.deepEqual(texts(back, { seenAt: ed(8, []).at }), [false]);
+  assert.deepEqual(texts(back, { seenAt: new Date(NOW - 400 * H).toISOString() }), [false], 'una edición que ya salió de la lista por vieja no se retiró');
+  assert.deepEqual(texts({ ...back, segments: LEVELS_NOW.slice(-2) }, { seenAt: WITHDRAWN }), [false]);
+  const after = new Date(NOW - H / 2).toISOString();
+  const later = doc(10, [ed(10, [imm('Otro aviso.')], NOW - H / 4), ...back.recent], { segments: LEVELS_NOW, editionAt: new Date(NOW - H / 4).toISOString() });
+  for (const lane of [lanes(9, back.editionAt), lanes(8, ed(8, []).at)]) {
+    assert.deepEqual(texts(later, { ...lane, backAt: back.editionAt, seenAt: back.editionAt, welcomed: { [subs[0].id]: after } }), [false]);
+  }
+  // Con el sitio parado en la publicación anterior se espera a que siga: ese día sí se vio más nuevo.
+  const stopped = L.decide(doc(8, back.recent.slice(1), { editionAt: ed(8, []).at }), ONLY, { ...lanes(9, WITHDRAWN), seenAt: WITHDRAWN }, NOW, []);
+  assert.deepEqual(stopped.site, { seenAt: WITHDRAWN, backAt: undefined });
+});
+
+test('tras volver atrás, quien leyó «Cancelado» en la retirada se entera del rojo de mañana', () => {
+  const subs = FREQUENCIES.map((f, i) => person(i + 1, f, ['20']));
+  const segments = [{ code: '20', name: 'Piura', rank: 1, now: true, rankLater: 3, coming: 'llega a rojo desde mié 11 nov, 00:00' }, { code: '02', name: 'Áncash', rank: 1 }];
+  const back = renumbered([{ ...dig('Áncash sube.'), deps: ['02'] }], { segments });
+  const st = { ...lanes(9, WITHDRAWN), seenAt: WITHDRAWN, welcomed: Object.fromEntries(subs.map((s) => [s.id, AT(1)])) };
+  const r = L.decide(back, ONLY, st, NOW, subs);
+  assert.deepEqual(r.messages.map((m) => m.to).sort(), subs.map((s) => s.email).sort());
+  assert.ok(r.messages.every((m) => m.html.includes('El sitio volvió a una publicación anterior. Piura: amarillo; llega a rojo desde mié 11 nov, 00:00.')));
+});
+
+test('tras volver atrás se dice también el rojo que nadie pudo volver a leer, y cada persona lee lo de sus departamentos', () => {
+  const coming = 'llega a rojo desde mié 11 nov, 00:00', at = (code, name, rank, extra = {}) => ({ code, name, rank, now: true, ...extra });
+  const segments = [at('02', 'Áncash', 1, { rankLater: 2, coming: 'llega a naranja desde mié 11 nov, 00:00' }), at('15', 'Lima', 2), at('13', 'La Libertad', 1, { rankLater: 3, coming }), at('14', 'Lambayeque', 1, { rankLater: 3, coming }),
+    at('20', 'Piura', -1), at('24', 'Tumbes', 1), at('16', 'Loreto', 3), at('25', 'Ucayali', -1)];
+  const unconfirmed = [{ key: 'chira', rank: 3, deps: ['20'] }, { key: 'tumbes', rank: 3, deps: ['24', '16'] }, { key: 'otro', rank: 1, deps: ['25'] }];
+  const subs = [person(1, 'todo'), person(2, 'todo', ['20']), person(3, 'importantes', ['13', '02']), person(4, 'todo', ['25'])];
+  const st = { ...lanes(9, WITHDRAWN), seenAt: WITHDRAWN, welcomed: Object.fromEntries(subs.map((s) => [s.id, AT(1)])) };
+  const r = L.decide(renumbered([{ ...dig('Lima sube.'), deps: ['15'] }], { segments, unconfirmed }), { ...CFG, bcc: '' }, st, NOW, subs);
+  const said = Object.fromEntries(r.messages.map((m) => [m.to, m.html.match(/El sitio volvió a una publicación anterior\. ([^<]*)/)?.[1]]));
+  const all = `Niveles de ahora: rojo en Loreto; naranja en Lima. Piura y Tumbes: no se pudo confirmar si sigue su aviso rojo. La Libertad y Lambayeque: amarillo; llegan a rojo desde mié 11 nov, 00:00. Áncash: amarillo; llega a naranja desde mié 11 nov, 00:00.`;
+  assert.deepEqual(said, { 'yo@example.com': all, 'todo1@x.pe': all, 'todo2@x.pe': 'Piura: no se pudo confirmar si sigue su aviso rojo.',
+    'importantes3@x.pe': `La Libertad: amarillo; ${coming}. Áncash: amarillo; llega a naranja desde mié 11 nov, 00:00.` });
+});
+
+test('tras volver atrás, el rojo de mañana no tapa el de hoy que nadie pudo volver a leer', () => {
+  const coming = 'llega a rojo desde mié 11 nov, 00:00', unconfirmed = [{ key: 'chira', rank: 3, deps: ['20'] }];
+  const text = (piura) => L.decide(renumbered([{ ...dig('Lima sube.'), deps: ['15'] }], { segments: [{ code: '20', name: 'Piura', ...piura }], unconfirmed }), ONLY,
+    { ...lanes(9, WITHDRAWN), seenAt: WITHDRAWN, welcomed: { [person(1, 'todo').id]: AT(1) } }, NOW, [person(1, 'todo', ['20'])]).messages[0].html.match(/El sitio volvió[^<]*/)[0];
+  const says = 'El sitio volvió a una publicación anterior. Piura: no se pudo confirmar si sigue su aviso rojo. Piura';
+  assert.equal(text({ rank: 1, now: true, rankLater: 3, coming }), `${says}: amarillo; ${coming}.`);
+  assert.equal(text({ rank: 3, now: false, coming }), `${says} ${coming}.`);
+  assert.equal(text({ rank: 3, now: true }), 'El sitio volvió a una publicación anterior. Niveles de ahora: rojo en Piura.');
+});
+
+test('faltan ediciones solo si salieron de la lista después de lo último que leyó esa persona', () => {
+  const gap = (recent, last, since) => L.pendingChanges(doc(9, recent), last, since).gap;
+  assert.equal(gap([ed(9, []), ed(8, [])], 5), true);
+  assert.equal(gap([ed(9, []), ed(8, [])], 5, Date.parse(AT(8))), false);
+  assert.equal(gap([ed(9, []), ed(8, [])], 7), false);
+  assert.equal(gap([ed(9, [])], 0), false, 'el primer boletín no tiene uno anterior');
+  assert.equal(gap([], 5), false);
+});
+
+test('las ediciones que faltan se le dicen a quien no las leyó, aunque la lista fija sí esté al día', () => {
+  // n8n estuvo apagado: a la lista fija le llegó la 12 y a la segunda persona le falló. Sigue sin saber que le faltan la 6, la 7 y la 8.
+  const kept = (n) => ed(n, [imm(`Lo de la ${n}.`)]), cfg = { ...CFG, bcc: '' };
+  for (const [frecuencia, wait] of [['todo', 1], ['diario', 24]]) {
+    const subs = [person(1, frecuencia), person(2, frecuencia)], fails = subs[1].email;
+    const st = { ...lanes(5, AT(5)), welcomed: Object.fromEntries(subs.map((s) => [s.id, AT(1)])) };
+    const r = L.decide(doc(12, [12, 11, 10, 9].map(kept), { editionAt: AT(12) }), cfg, st, NOW, subs);
+    const half = L.settle(st, { ...r, at: NOW }, r.messages.map((m) => ({ id: m.id, ok: m.to !== fails, error: 'x' }))).state;
+    const next = L.decide(doc(13, [13, 12, 11, 10].map(kept), { editionAt: AT(13) }), cfg, half, NOW + wait * H, subs);
+    assert.deepEqual(next.messages.map((m) => [m.to, m.html.includes('no alcanzó a cubrir')]), [['yo@example.com', false], [subs[0].email, false], [fails, true]], frecuencia);
+  }
+});
+
+test('una edición que ya se leyó en una revisión a medias no se da por perdida', () => {
+  const subs = [person(1, 'todo'), person(2, 'todo')];
+  const cfg = { ...CFG, bcc: '' };
+  const st = { ...lanes(5, AT(5)), welcomed: Object.fromEntries(subs.map((s) => [s.id, AT(1)])) };
+  const six = doc(6, [ed(6, [imm('Lo de la 6.')])], { editionAt: AT(6) });
+  const r = L.decide(six, cfg, st, NOW, subs);
+  const half = L.settle(st, { ...r, at: NOW }, r.messages.map((m) => ({ id: m.id, ok: m.to !== 'todo2@x.pe', error: 'x' }))).state;
+  const next = (n, ...older) => L.decide(doc(n, [ed(n, [imm(`Lo de la ${n}.`)]), ...older], { editionAt: AT(n) }), cfg, half, NOW + H, subs).messages.map((m) => [m.to, m.html.includes('no alcanzó a cubrir')]);
+  assert.deepEqual(next(7, ...six.recent), [['yo@example.com', false], ['todo1@x.pe', false], ['todo2@x.pe', false]]);
+  // Si de verdad falta una, se dice: la 6 ya no está entre las guardadas y la 7 tampoco.
+  assert.deepEqual(next(8), [['yo@example.com', true], ['todo1@x.pe', true], ['todo2@x.pe', true]]);
+});
+
+test('a quien leyó la baja en una revisión a medias se le dice que volvió a subir', () => {
+  const subs = [person(1, 'todo'), person(2, 'todo')];
+  const segments = (rank) => ({ segments: [{ code: '20', name: 'Piura', rank }] });
+  const st = { ...lanes(4, AT(4)), welcomed: Object.fromEntries(subs.map((s) => [s.id, AT(1)])) };
+  const down = doc(5, [ed(5, [D('baja', 3, 1), imm('Otro aviso.')])], { editionAt: AT(5), ...segments(1) });
+  const r = L.decide(down, CFG, st, NIGHT, subs);
+  // A la segunda persona le falló: no leyó la baja, y de rojo a rojo no hay nada que contarle.
+  const half = L.settle(st, { ...r, at: NIGHT }, r.messages.map((m) => ({ id: m.id, ok: m.to !== 'todo2@x.pe', error: 'x' }))).state;
+  const up = doc(6, [ed(6, [D('sube', 1, 3)]), ...down.recent], { editionAt: AT(6), ...segments(3) });
+  const said = L.decide(up, CFG, half, NIGHT + H, subs).messages.map((m) => [m.to, m.html.includes('Piura sube.'), m.html.includes('Otro aviso.')]);
+  assert.deepEqual(said, [['yo@example.com', true, false], ['todo1@x.pe', true, false], ['todo2@x.pe', false, true]]);
+});
+
+test('a quien le llegó otra vez lo equivocado en una revisión a medias le toca la corrección, aunque ya esté tratada', () => {
+  // La corrección se contó; el rojo volvió, se puso en duda y se corrigió de nuevo, todo sin que una revisión terminara: es la misma fila.
+  const subs = [person(1, 'todo'), person(2, 'todo')];
+  const st = (sent) => state(subs, { corrections: [`a1|${ROW.ref}`], outbox: { sent, tries: {} } });
+  const mail = (n, at) => `Aviso:${subs[n].id}:${Date.parse(at)}`, fix = `correccion:${subs[0].id}:a1|${ROW.ref}`;
+  const who = (sent) => corrected(L.decide(fixedDoc(), ONLY, st(sent), NIGHT, subs));
+  assert.deepEqual([who([]), who([mail(0, AT(5))]), who([mail(0, AT(6))])], [[], ['todo1@x.pe'], ['todo1@x.pe']]);
+  assert.deepEqual([who([mail(0, AT(4)), mail(1, AT(7))]), who([mail(0, AT(6)), fix]), who([fix, mail(0, AT(6))])], [[], [], ['todo1@x.pe']]);
+});
+
+test('la respuesta a una duda que salió en una revisión a medias llega aunque el sitio ya no lleve la duda', () => {
+  const subs = [person(1, 'todo'), person(2, 'todo')];
+  const doubt = fixedDoc([{ ...FIX, rows: [{ ...ROW, kind: 'duda', ref: '20:rojo:sin-confirmar:5' }] }]);
+  const ask = L.decide(doubt, ONLY, state(subs), NIGHT, subs);
+  const half = L.settle(state(subs), { ...ask, at: NIGHT }, ask.messages.map((m, i) => ({ id: m.id, ok: i === 0, error: 'x' }))).state;
+  // El aviso desaparece un día, y con él la duda: la revisión termina sin nada que mandar.
+  const none = L.decide(fixedDoc([]), ONLY, half, NIGHT + H, subs);
+  assert.deepEqual([none.messages.length, none.corrections], [0, ['a1|20:rojo:sin-confirmar:5']]);
+});
+
 test('la corrección de una edición retirada llega aunque los números hayan vuelto atrás', () => {
   const subs = FREQUENCIES.map((f, i) => person(i + 1, f));
   const x = { ...FIX, rows: [{ ...ROW, sent: [WITHDRAWN, WITHDRAWN] }] };
@@ -944,6 +1098,81 @@ test('un correo que sale tarde dice el nivel de ahora: no «baja de rojo a amari
   assert.deepEqual(late(3, [D('sube', 1, 2)], [A('nuevo', 3)]), ['Aviso nuevo 3.']);
 });
 
+// La frase de un aviso que lleva dentro la subida de Piura: «Nuevo aviso rojo… (sube a rojo: Piura)».
+const IN = (from, to, extra = {}) => A(to > from ? 'nuevo' : 'cancelado', to, { moves: { 20: [from, to] }, ...extra });
+
+test('la subida que iba dentro de la frase de un aviso cuenta en el cambio neto', () => {
+  // El aviso ya no da el rojo en Piura, y el nivel de ahora lo da otro: antes, de rojo a amarillo y a rojo era «sin cambio neto».
+  const other = A('sube', 3, { depRanks: { 20: 2, 24: 3 } });
+  assert.deepEqual(late(3, [IN(-1, 3)], [D('baja', 3, 1)], [other], [D('sube', 1, 3)]), ['Piura sube de sin avisos a rojo.', 'Aviso sube 3.']);
+  // Si la frase que sale lo dice, no se repite.
+  assert.deepEqual(late(3, [IN(-1, 3)]), ['Aviso nuevo 3.']);
+  // «Nuevo aviso naranja… (sube a naranja: Piura)» no dice que el rojo que esa persona leyó, o que lee en ese mismo correo, ya no está.
+  assert.deepEqual(late(2, [D('baja', 3, -1)], [IN(-1, 2)]), ['Aviso nuevo 2.', 'Piura baja de rojo a naranja.']);
+  assert.deepEqual(late(2, [A('nuevo', 3, { key: 'r', moves: { 20: [-1, 3] } })], [D('baja', 3, -1)], [IN(-1, 2)]), ['Aviso nuevo 3.', 'Aviso nuevo 2.', 'Piura baja de rojo a naranja.']);
+  assert.deepEqual(late(3, [IN(-1, 3)], [D('baja', 3, 1)], [D('sube', 1, 3)]), ['Aviso nuevo 3.']);
+  assert.deepEqual(late(1, [IN(3, 1, { rank: undefined })]), ['Aviso cancelado 1.']);
+  // Salió y se canceló: queda lo que cambió por lo demás.
+  assert.deepEqual(late(1, [IN(-1, 3)], [IN(3, 1)]), ['Piura sube de sin avisos a amarillo.']);
+});
+
+test('la subida de un lugar que la frase del aviso ya no nombra se dice aparte', () => {
+  // «Nuevo aviso naranja… (suben a naranja: Piura y Tumbes)» y, antes del correo, «Sube a rojo… en Tumbes»: sale solo la segunda.
+  const first = A('nuevo', 2, { depRanks: { 20: 2, 24: 2 }, moves: { 20: [1, 2], 24: [1, 2] }, text: 'Nuevo aviso naranja (suben a naranja: Piura y Tumbes).' });
+  const red = (text) => A('sube', 3, { depRanks: { 20: 2, 24: 3 }, moves: { 24: [2, 3] }, text });
+  assert.deepEqual(late(2, [first], [red('Nuevo aviso rojo en Tumbes.')]), ['Nuevo aviso rojo en Tumbes.', 'Piura sube de amarillo a naranja.']);
+  assert.deepEqual(late(2, [first], [red('Nuevo aviso rojo en Tumbes (sube a naranja: Piura).')]), ['Nuevo aviso rojo en Tumbes (sube a naranja: Piura).']);
+  // Y si ya terminó, baja del nivel que esa persona leyó, no de uno que este correo no le dijo.
+  assert.deepEqual(late(-1, [first], [red('Nuevo aviso rojo en Tumbes.')], [D('baja', 2, -1)]), ['Nuevo aviso rojo en Tumbes.', 'Piura baja de amarillo a sin avisos.']);
+});
+
+test('la subida cierta que tapaba un nivel mal leído se cuenta al corregirlo', () => {
+  // La frase del rojo equivocado quedó en «Corregido después…», que no va en los correos, y Piura está en naranja por otro aviso.
+  const stub = IN(1, 3, { tier: 'correccion', text: 'Corregido después: decía «Aviso nuevo 3».' });
+  assert.deepEqual(late(2, [stub]), ['Piura sube de amarillo a naranja.']);
+  // O se escribió de nuevo, con el nivel que decía el aviso y sin «(sube a naranja: Piura)».
+  assert.deepEqual(late(2, [IN(-1, 2, { corrected: 'x', rank: 1, depRanks: { 20: 1, 24: 1 } })]), ['Piura sube de sin avisos a naranja.', 'Aviso nuevo 2.']);
+  assert.deepEqual(late(1, [stub]), []);
+});
+
+test('una baja que ninguna edición contó no se inventa', () => {
+  // Naranja y rojo mal leídos; el aviso siempre dijo amarillo.
+  const up = IN(2, 3, { corrected: 'x', rank: 1, depRanks: { 20: 1, 24: 1 } });
+  assert.deepEqual(late(1, [up]), ['Aviso nuevo 3.']);
+  assert.deepEqual(late(1, [up], [D('baja', 1, -1)], [D('sube', -1, 1)]), ['Aviso nuevo 3.']);
+  assert.deepEqual(late(-1, [up], [D('baja', 1, -1)]), ['Aviso nuevo 3.', 'Piura baja de amarillo a sin avisos.']);
+});
+
+test('la subida que sigue a una corrección se cuenta, aunque el nivel sea el de antes de ella', () => {
+  // El correo de la corrección decía «Piura, amarillo»; después volvió a rojo, y para el flujo de rojo a rojo no había cambio.
+  const fix = { rule: 'correccion', tier: 'correccion', key: 'k', deps: ['20'], text: 'Corrección.' };
+  assert.deepEqual(late(3, [fix, D('baja', 3, 1)], [D('sube', 1, 3, { text: 'Piura sube de amarillo a rojo: lluvias.' })]), ['Piura sube de amarillo a rojo: lluvias.']);
+  assert.deepEqual(late(2, [fix, D('baja', 3, -1)], [D('sube', -1, 1)], [D('sube', 1, 2)]), ['Piura sube de sin avisos a naranja.'], 'y no «baja de rojo a naranja»');
+  assert.deepEqual(late(3, [D('baja', 3, 1)], [D('sube', 1, 3)]), []);
+  // Una baja después de la corrección no le gana a la subida que nadie supo: de sin avisos a naranja, pasando por rojo.
+  assert.deepEqual(late(2, [D('sube', -1, 3)], [fix], [D('baja', 3, 2)]), ['Piura sube de sin avisos a naranja.']);
+  // La corrección hablaba de Tumbes, pero su tabla traía también Piura: el correo dijo el nivel de las dos.
+  const tumbes = { ...fix, deps: ['24'] };
+  const after = (c) => late(3, [c, D('baja', 3, 1)], [D('sube', 1, 3)]);
+  assert.deepEqual([after({ ...tumbes, table: ['24', '20'] }), after({ ...tumbes, table: ['24'] })], [['Piura sube.'], []]);
+  // El correo pudo salir una edición después de la corrección, cuando el departamento ya había bajado.
+  assert.deepEqual(late(3, [fix], [D('baja', 3, -1)], [D('sube', -1, 3)]), ['Piura sube.']);
+  // Con dos correcciones se cuenta desde el nivel más bajo que alguna dijo.
+  assert.deepEqual(late(3, [fix, D('baja', 3, 1)], [D('sube', 1, 2)], [fix], [D('sube', 2, 3)]), ['Piura sube de amarillo a rojo.']);
+});
+
+test('a quien se suscribió en medio, el cambio se le cuenta desde su bienvenida', () => {
+  // Desde el último correo del flujo, Piura bajó de rojo a naranja. Quien empezó cuando estaba en amarillo la ve subir.
+  const recent = [ed(6, [D('sube', 1, 2)]), ed(5, [D('baja', 3, 1)])];
+  const d = doc(6, recent, { segments: [{ code: '20', name: 'Piura', rank: 2 }, { code: '24', name: 'Tumbes' }] });
+  const [old, young] = [person(1, 'importantes'), person(2, 'importantes')];
+  const st = { ...lanes(4, AT(4)), welcomed: { [old.id]: AT(1), [young.id]: AT(5) } };
+  const r = L.decide(d, ONLY, st, NIGHT, [old, young]);
+  assert.deepEqual(r.messages.filter((m) => m.kind !== 'lista').map((m) => [m.to, m.html.includes('Piura sube.')]), [[young.email, true]]);
+  // Sin nadie en ese caso, una baja espera al resumen del día.
+  assert.equal(L.decide(d, ONLY, { ...st, welcomed: { [old.id]: AT(1), [young.id]: AT(1) } }, NIGHT, [old, young]).messages.length, 0);
+});
+
 test('una sola subida conserva su frase, con el peligro', () => {
   assert.deepEqual(late(3, [D('sube', 1, 3, { text: 'Piura sube de amarillo a rojo: lluvias.' })]), ['Piura sube de amarillo a rojo: lluvias.']);
 });
@@ -965,11 +1194,243 @@ test('el correo que anuncia un aviso que ya terminó en un lugar dice también q
   assert.deepEqual(late(-1, [D('sube', -1, 1)], [A('nuevo', 3, { deps: ['24'] })], down), ['Aviso nuevo 3.']);
 });
 
-test('una frase que dice qué viene va tal cual, aunque el nivel de hoy sea más bajo', () => {
-  const ahead = D('baja', 3, 1, { ahead: true, text: 'Piura: amarillo hasta jue 24 dic, 23:59; en los días siguientes llega a rojo.' });
-  assert.deepEqual(late(1, [D('sube', 2, 3)], [ahead]), [ahead.text]);
-  // Si ya no es el nivel de ahora, se dice el de ahora.
-  assert.deepEqual(late(2, [ahead], [A('nuevo', 2)]), ['Aviso nuevo 2.', 'Piura baja de rojo a naranja.']);
+// Un aviso que terminó, con las bajas de Piura que van en su línea («Cancelado: x. (Piura baja a amarillo)»).
+const END = (rule, from, rank, extra = {}) => ({ rule: `aviso-${rule}`, tier: rule === 'cancelado' ? 'inmediata' : 'resumen', key: 'k', deps: ['20', '24'], base: 'Terminó el aviso k.',
+  text: `Terminó el aviso k (Piura baja a ${rank}).`, falls: [D('baja', from, rank)], moves: { 20: [from, rank] }, ...extra });
+const again = (extra = {}) => A('nuevo', 3, { tier: 'resumen', again: true, text: 'Vuelve a regir el aviso k.', ...extra });
+
+test('la línea de un aviso que terminó dice el nivel de ahora de los lugares que bajaron por eso', () => {
+  const coming = 'llega a rojo desde sáb 26 dic, 00:00';
+  for (const rule of ['cancelado', 'reemplazado']) {
+    assert.deepEqual(late(1, [END(rule, 3, 1)]), ['Terminó el aviso k (Piura baja a amarillo).'], rule);
+    assert.deepEqual(lateSeg({ rank: 1, ...RED, coming }, [END(rule, 3, 1)]), [`Terminó el aviso k (Piura baja a amarillo y ${coming}).`]);
+    // El rojo que venía se canceló o se corrigió, el lugar volvió a subir por otro aviso, o bajó más por otra causa.
+    assert.deepEqual(late(1, [END(rule, 3, 1, { text: `Terminó el aviso k (Piura baja a amarillo y ${coming}).` })]), ['Terminó el aviso k (Piura baja a amarillo).']);
+    assert.deepEqual(late(3, [END(rule, 3, 1)], [D('sube', 1, 3)]), ['Terminó el aviso k.']);
+    assert.deepEqual(late(-1, [END(rule, 3, 1)], [D('baja', 1, -1)]), ['Terminó el aviso k.', 'Piura baja de rojo a sin avisos.']);
+  }
+  // Subió y bajó entre dos correos, y quedó más alto que antes: es una subida, y no va en «baja a».
+  assert.deepEqual(late(1, [D('sube', -1, 3)], [END('cancelado', 3, 1)]), ['Terminó el aviso k.', 'Piura sube de sin avisos a amarillo.']);
+  // Un departamento que no está en el boletín de hoy no detiene el correo.
+  assert.deepEqual(late(1, [END('cancelado', 3, 1, { moves: { 20: [3, 1], 99: [2, 1] } })]), ['Terminó el aviso k (Piura baja a amarillo).']);
+  // La duda de esa baja va también en la línea, y una edición de antes de este cambio pasa como está.
+  const doubt = ' Sin confirmar: el nivel amarillo de Piura; trátelo como vigente.';
+  assert.deepEqual(late(1, [END('reemplazado', 3, 1, { falls: [D('baja', 3, 1, { doubt })] })]), [`Terminó el aviso k (Piura baja a amarillo).${doubt}`]);
+  assert.deepEqual(late(1, [{ ...END('cancelado', 3, 1), base: undefined, falls: undefined, moves: undefined }]), ['Terminó el aviso k (Piura baja a 1).']);
+});
+
+test('un aviso reemplazado no se cuenta si salió y terminó entre dos correos, y nunca adelanta el correo', () => {
+  for (const rule of ['cancelado', 'reemplazado']) assert.deepEqual(late(1, [A('nuevo', 3)], [END(rule, 3, 1)]), ['Piura baja de rojo a amarillo.'], rule);
+  const tiers = (...eds) => L.pendingChanges(doc(10, eds.map((c, i) => ed(i + 5, c)).reverse()), 4).changes.map((c) => c.tier);
+  assert.deepEqual([tiers([A('sube', 3)], [END('reemplazado', 3, 1)]), tiers([A('empieza', 1, { tier: 'resumen' })], [END('cancelado', 3, 1)])], [['resumen'], ['inmediata']]);
+});
+
+test('un aviso que terminó y volvió se dice como nuevo a quien no supo de él', () => {
+  const lines = (...eds) => L.pendingChanges(doc(10, eds.map((c, i) => ed(i + 5, c)).reverse()), 4).changes.map((c) => [c.text, c.tier]);
+  const end = END('cancelado', 3, 1, { moves: undefined });
+  assert.deepEqual(lines([A('nuevo', 3)], [end], [again()]), [['Nuevo aviso k.', 'inmediata']]);
+  // Quien ya lo conocía: vuelve a regir, y solo es importante si algo suyo lo era.
+  assert.deepEqual(lines([end], [again()]), [['Vuelve a regir el aviso k.', 'resumen']]);
+  assert.deepEqual(lines([A('sube', 3)], [end], [again()]), [['Vuelve a regir el aviso k.', 'inmediata']]);
+  assert.deepEqual(lines([again()], [end], [again()]), [['Vuelve a regir el aviso k.', 'resumen']]);
+  assert.deepEqual(lines([A('nuevo', 1, { tier: 'resumen' })], [end], [again({ rank: 1 })]), [['Nuevo aviso k.', 'resumen']]);
+  // Volvió y terminó de nuevo entre dos correos: quien solo recibe los importantes no supo que la primera vez lo reemplazaron.
+  assert.deepEqual(lines([again()], [end]).map(([, tier]) => tier), ['inmediata']);
+});
+
+test('una subida a rojo se dice aunque el aviso que la trajo terminó y otro la repite solo en el resumen', () => {
+  const end = { ...END('cancelado', 3, 1), key: 'x', base: undefined, falls: undefined, moves: undefined };
+  const news = (rank, tier) => L.pendingChanges(doc(10, [ed(6, [end, again({ rank, depRanks: { 20: rank }, tier })]), ed(5, [A('nuevo', rank, { key: 'x', moves: { 20: [rank - 1, rank] } })])],
+    { segments: [{ code: '20', name: 'Piura', rank, now: true }] }), 4).changes.filter((c) => c.dep).map((c) => [c.text, c.tier]);
+  assert.deepEqual(news(3, 'resumen'), [['Piura sube de naranja a rojo.', 'inmediata']]);
+  assert.deepEqual(news(2, 'resumen'), [['Piura sube de amarillo a naranja.', 'inmediata']]);
+  // Si la frase del otro aviso también es importante, o la subida no lo es, no se repite.
+  assert.deepEqual([news(3, 'inmediata'), news(1, 'resumen')], [[], []]);
+});
+
+test('la subida que sigue a la baja de un aviso cancelado se cuenta, aunque otro aviso anuncie ese nivel', () => {
+  // La línea del aviso que volvió no nombra Piura, y «(sube a…)» no iba dentro de ninguna: nadie decía que subió a naranja.
+  const back = again({ depRanks: { 20: 2, 24: 3 } });
+  assert.deepEqual(late(2, [END('cancelado', 1, -1)], [D('sube', -1, 2), back]), ['Piura sube de amarillo a naranja.', 'Vuelve a regir el aviso k.']);
+});
+
+// El departamento en el boletín de hoy, con lo que le viene según los avisos de hoy.
+const lateSeg = (segment, ...eds) => L.pendingChanges(doc(10, eds.map((c, i) => ed(i + 5, c)).reverse(), { segments: [{ code: '20', name: 'Piura', ...segment }] }), 4).changes.map((c) => c.text);
+const RED = { rankLater: 3, labelLater: 'Rojo' };
+
+test('la subida que anunciaba una baja se dice con los avisos de hoy, no con los de entonces', () => {
+  const ahead = D('baja', 3, 1, { ahead: true, text: 'Piura: amarillo; llega a rojo desde vie 25 dic, 00:00.' });
+  // Sigue en pie: se dice con su hora de hoy, que pudo cambiar.
+  assert.deepEqual(lateSeg({ rank: 1, ...RED, coming: 'llega a rojo desde sáb 26 dic, 00:00' }, [D('sube', 2, 3)], [ahead]), ['Piura: amarillo; llega a rojo desde sáb 26 dic, 00:00.']);
+  // El rojo se canceló o se corrigió: el resumen no lo anuncia más.
+  assert.deepEqual(lateSeg({ rank: 1, rankLater: null }, [ahead]), ['Piura baja de rojo a amarillo.']);
+  // Ya no es el nivel de ahora, y lo que venía ya empezó.
+  assert.deepEqual(lateSeg({ rank: 2, rankLater: null }, [ahead], [A('nuevo', 2)]), ['Aviso nuevo 2.', 'Piura baja de rojo a naranja.']);
+  // Un boletín hecho antes de este cambio no trae la frase: no se inventa la hora.
+  assert.deepEqual(lateSeg({ rank: 1, ...RED }, [ahead]), ['Piura: amarillo; llega a rojo en los próximos días.']);
+});
+
+test('una baja vuelve a decir lo que viene aunque la primera frase no lo dijera', () => {
+  // El rojo nuevo de pasado mañana salió en otra edición: «baja a amarillo» solo tranquilizaría de más.
+  assert.deepEqual(lateSeg({ rank: 1, ...RED, coming: 'llega a rojo desde sáb 26 dic, 00:00' }, [D('baja', 2, 1)]), ['Piura: amarillo; llega a rojo desde sáb 26 dic, 00:00.']);
+});
+
+test('el porqué de una baja (``why``), que solo la edición sabe, no se pierde al escribir de nuevo la frase', () => {
+  const why = 'El pronóstico de 24 horas que regía hasta lun 28 dic, 12:00, le daba rojo.', doubt = ' Sin confirmar: el nivel amarillo de Piura; trátelo como vigente.';
+  const fell = (from, rank, extra = {}) => D('baja', from, rank, { why, text: `Piura baja de ${from} a ${rank}. ${why}`, ...extra });
+  assert.deepEqual(late(1, [D('baja', 3, 2)], [fell(2, 1)]), [`Piura baja de rojo a amarillo. ${why}`]);
+  assert.deepEqual(late(1, [D('baja', 3, 2)], [fell(2, 1, { doubt })]), [`Piura baja de rojo a amarillo. ${why}${doubt}`]);
+  // Una subida neta: el rojo del que habla el porqué llegó y se fue entre dos correos.
+  assert.deepEqual(late(2, [D('sube', 1, 3)], [fell(3, 2)]), [`Piura sube de amarillo a naranja. ${why}`]);
+  // Lo que además nadie pudo confirmar.
+  assert.deepEqual(late(1, [D('baja', 3, 2, { unread: 3 })], [fell(2, 1)]), [`Piura: estaba en rojo y no se pudo confirmar si el aviso sigue. Con lo que sí se leyó, amarillo. ${why}`]);
+  // Una sola baja se copia: el porqué ya está en su texto. El de una baja anterior no explica la última.
+  assert.deepEqual(late(1, [fell(2, 1)]), [`Piura baja de 2 a 1. ${why}`]);
+  assert.deepEqual(late(1, [fell(3, 2)], [D('baja', 2, 1)]), ['Piura baja de rojo a amarillo.']);
+});
+
+test('lo que pasó mientras faltaba un pronóstico se copia tal cual, al final y en el orden en que pasó', () => {
+  const gap = (rank, text) => ({ rule: 'pronostico-falta', tier: 'resumen', deps: ['20'], rank, text });
+  const first = gap(1, 'Piura pasó de naranja a amarillo mientras faltaba el nuevo pronóstico de lluvia (edición de lun 28 dic, 15:00).');
+  const then = gap(2, 'Piura pasó de amarillo a naranja mientras faltaba el nuevo pronóstico de lluvia (edición de lun 28 dic, 18:00).');
+  const other = { rule: 'escenario-nuevo', tier: 'resumen', text: 'Otra cosa.' };
+  const texts = L.pendingChanges(doc(10, [ed(6, [then, other]), ed(5, [first])], { segments: [] }), 4).changes.map((c) => c.text);
+  assert.deepEqual(texts, ['Otra cosa.', first.text, then.text]);
+});
+
+test('un departamento sin nada hoy y con un nivel que empieza otro día no «baja a naranja»', () => {
+  const later = { rank: 2, now: false, coming: 'llega a naranja desde mié 30 dic, 00:00' };
+  const fell = D('baja', 3, 2, { ahead: true, text: 'Piura: sin avisos hoy y naranja desde mié 30 dic, 00:00.' });
+  const says = (extra) => L.pendingChanges(doc(10, [ed(5, [fell])], { segments: [{ code: '20', name: 'Piura', ...later }], ...extra }), 4).changes.map((c) => c.text);
+  const lost = (rank, dep = '20') => ({ unconfirmed: [{ key: 'rio', rank, deps: [dep] }] });
+  assert.deepEqual(says({ unconfirmed: [] }), ['Piura: sin avisos hoy; llega a naranja desde mié 30 dic, 00:00.']);
+  assert.deepEqual(says(lost(3, '24')), ['Piura: sin avisos hoy; llega a naranja desde mié 30 dic, 00:00.']);
+  // Un río en naranja, en amarillo o sin nivel que hoy nadie pudo leer: no es «sin avisos».
+  for (const [rank, word] of [[2, 'naranja'], [1, 'amarillo'], [0, 'sin nivel']]) {
+    assert.deepEqual(says(lost(rank)), [`Piura: no se pudo confirmar si sigue su aviso ${word}; llega a naranja desde mié 30 dic, 00:00.`]);
+  }
+  // Con una fuente sin leer no se sabe qué hay hoy.
+  assert.deepEqual(says({ unconfirmed: [], sources: { failed: ['SENAMHI'] } }), ['Piura llega a naranja desde mié 30 dic, 00:00.']);
+  assert.deepEqual(lateSeg(later, [D('sube', 2, 3)], [D('baja', 3, 2, { ahead: true })]), []);
+  assert.deepEqual(lateSeg({ rank: -1, now: false }, [D('baja', 3, 2, { ahead: true })], [D('baja', 2, -1)]), ['Piura baja de rojo a sin avisos.']);
+  assert.deepEqual(lateSeg({ rank: 0, now: false }, [D('baja', 3, 2)], [D('baja', 2, 0)]), [`Piura baja de rojo a ${'sin nivel'}.`]);
+});
+
+test('mientras falta el pronóstico siguiente, el nivel es el último que se dijo (``told``), no el que muestra la página', () => {
+  const up = D('sube', 2, 3), before = D('sube', 1, 2);
+  assert.deepEqual(lateSeg({ rank: -1, now: false, told: 3 }, [up]), ['Piura sube.']);
+  assert.deepEqual(lateSeg({ rank: -1, now: false, told: 3 }, [before], [up]), ['Piura sube de amarillo a rojo.']);
+  assert.deepEqual(lateSeg({ rank: -1, now: false, told: 3 }, [D('baja', 3, 2)], [up]), []);
+  // Otro aviso en amarillo que empieza después no convierte en «llega a» lo que ya se dijo.
+  assert.deepEqual(lateSeg({ rank: 1, now: false, coming: 'llega a amarillo desde jue 12 nov', told: 3 }, [before], [up]), ['Piura sube de amarillo a rojo.']);
+  // Sin ``told`` manda el de la página, como siempre, también si es 0.
+  assert.deepEqual(lateSeg({ rank: 2 }, [before], [up]), ['Piura sube de amarillo a naranja.']);
+  assert.deepEqual(lateSeg({ rank: 3, told: 0 }, [D('baja', 1, 0)]), ['Piura baja.']);
+});
+
+test('una frase que se repite con otros departamentos le llega a los de todas las ediciones', () => {
+  const said = (deps, extra = {}) => ({ rule: 'pronostico-termina', tier: 'resumen', text: 'Terminó el pronóstico de 24 horas.', ...(deps && { deps }), ...extra });
+  const heard = (dep, ...eds) => L.relevantChanges(L.pendingChanges(doc(10, eds.map((c, i) => ed(i + 5, c)).reverse()), 4).changes, [dep]).map((c) => c.text);
+  const once = ['Terminó el pronóstico de 24 horas.'];
+  for (const dep of ['20', '24', '08']) assert.deepEqual(heard(dep, [said(['20', '24'])], [said(['24', '08'])]), once, dep);
+  assert.deepEqual(L.consolidate([said(['20', '24']), said(['24', '08'])])[0].deps, ['20', '24', '08']);
+  assert.deepEqual(heard('15', [said(['20', '24'])], [said(['24', '08'])]), []);
+  // Sin departamentos es para todos, sea la primera o la última.
+  for (const eds of [[said()], [said([])]]) {
+    assert.deepEqual(heard('15', eds, [said(['24'])]), once);
+    assert.deepEqual(heard('15', [said(['24'])], eds), once);
+  }
+  // Una que sale una sola vez se copia tal cual, con todos sus campos.
+  const { edition, at, ...copy } = L.pendingChanges(doc(10, [ed(5, [said(['20'], { otro: 1 })])]), 4).changes[0];
+  assert.deepEqual(copy, said(['20'], { otro: 1 }));
+});
+
+test('una baja que nadie pudo confirmar no se dice «baja» al juntar varias ediciones', () => {
+  const text = 'Piura: estaba en naranja y no se pudo confirmar si el aviso sigue.', lost = D('baja', 2, -1, { unread: 2, text });
+  // El rojo sí terminó; el naranja que quedaba es el que nadie pudo leer.
+  assert.deepEqual(late(-1, [D('baja', 3, 2)], [lost]), ['Piura estaba en rojo, y no se pudo confirmar si sigue su aviso naranja.']);
+  assert.deepEqual(lateSeg({ rank: -1, ...RED, coming: 'llega a rojo desde sáb 26 dic, 00:00' }, [lost]), [`${text} En los próximos días, rojo.`]);
+  // Si después se leyó y terminó de verdad, vale lo último.
+  assert.deepEqual(late(1, [lost], [D('sube', -1, 2)], [D('baja', 2, 1)]), ['Piura baja de naranja a amarillo.']);
+});
+
+test('un rojo que nadie pudo confirmar se dice aunque otro aviso haya movido después el departamento', () => {
+  const lost = D('baja', 3, -1, { unread: 3 }), says = (level) => `Piura: estaba en rojo y no se pudo confirmar si el aviso sigue.${level}`;
+  for (const [rank, word] of [[1, 'amarillo'], [2, 'naranja']]) {
+    // La subida va dentro de la línea del aviso nuevo, y el correo solo decía «sube a naranja: Piura» a quien había leído rojo.
+    const other = A('nuevo', rank, { deps: ['20'], moves: { 20: [-1, rank] } });
+    assert.deepEqual(late(rank, [lost], [other]), [`Aviso nuevo ${rank}.`, says(` Con lo que sí se leyó, ${word}.`)]);
+    assert.deepEqual(late(rank, [lost], [D('sube', -1, rank)]), [says(` Con lo que sí se leyó, ${word}.`)]);
+  }
+  // Tampoco entra en «(Piura baja a…)» ni en «baja de rojo» porque terminó otro aviso, más bajo.
+  const yellow = D('baja', 3, 1, { unread: 3 });
+  assert.deepEqual(late(-1, [yellow], [END('cancelado', 1, -1)]), ['Terminó el aviso k.', says('')]);
+  assert.deepEqual(late(-1, [yellow], [D('baja', 1, -1)]), [says('')]);
+  // De dos que nadie pudo leer, el más alto. Una edición de antes guardaba ``true``, y uno más alto que lo que se dijo ahí no lo sube.
+  assert.deepEqual(late(-1, [D('baja', 3, 2, { unread: 3 })], [D('baja', 2, -1, { unread: 2 })]), [says('')]);
+  assert.deepEqual(late(1, [D('baja', 3, 1, { unread: true })]), [says(' Con lo que sí se leyó, amarillo.')]);
+  // Subió y se dejó de leer entre dos correos: quien había leído amarillo no sabe que hubo un rojo.
+  assert.deepEqual(late(1, [D('sube', 1, 3)], [yellow]), [says(' Con lo que sí se leyó, amarillo.')]);
+  const doubt = ' Sin confirmar: el nivel amarillo de Piura; trátelo como vigente.';
+  assert.deepEqual(late(1, [D('baja', 3, 1, { unread: 3, doubt })]), [says(` Con lo que sí se leyó, amarillo.${doubt}`)]);
+  assert.deepEqual(late(-1, [D('baja', 1, -1, { unread: 3 })]), ['Piura: estaba en amarillo y no se pudo confirmar si el aviso sigue.']);
+});
+
+test('lo que ya se pudo leer no se dice sin confirmar, salvo que hoy falte leer una fuente', () => {
+  const mail = (unconfirmed, failed) => L.pendingChanges(doc(6, [ed(5, [D('baja', 3, 1, { unread: 3 })])], { unconfirmed, sources: { failed }, segments: [{ code: '20', name: 'Piura', rank: 1 }] }), 4).changes.map((c) => c.text);
+  const river = (rank, dep = '20') => ({ key: 'rio', rank, deps: [dep] }), unsure = ['Piura: estaba en rojo y no se pudo confirmar si el aviso sigue. Con lo que sí se leyó, amarillo.'];
+  assert.deepEqual(mail([], []), ['Piura baja de rojo a amarillo.'], 'la lista volvió, y el aviso ya no está');
+  assert.deepEqual(mail([river(3)], []), unsure);
+  assert.deepEqual(mail([], ['los avisos de ríos del SENAMHI']), unsure, 'uno viejo sale del sitio sin que nadie viera que terminó');
+  assert.deepEqual(mail([river(3, '24'), river(2)], []), ['Piura estaba en rojo, y no se pudo confirmar si sigue su aviso naranja. Con lo que sí se leyó, amarillo.']);
+});
+
+test('lo que nadie pudo confirmar mientras lo tapaba un error se dice a quien no recibió ese error', () => {
+  // El río dejó de leerse el día en que otro aviso salió en rojo por un error nuestro: ninguna edición dijo que faltaba confirmarlo.
+  const wrong = A('nuevo', 1, { deps: ['20'], moves: { 20: [2, 3] }, corrected: 'x' });
+  // Ese día la fuente figura entre las que no respondieron.
+  const mail = (rank, rows) => L.pendingChanges(doc(6, [ed(6, []), ed(5, [wrong])], { unconfirmed: rows, sources: { failed: ['ríos'] }, segments: [{ code: '20', name: 'Piura', rank }] }), 4).changes.map((c) => c.text);
+  const river = (rank) => [{ key: 'rio', rank, deps: ['20'] }];
+  assert.deepEqual(mail(1, river(2)), ['Aviso nuevo 1.', 'Piura: estaba en naranja y no se pudo confirmar si el aviso sigue. Con lo que sí se leyó, amarillo.']);
+  assert.deepEqual(mail(1, []), ['Aviso nuevo 1.']);
+  assert.deepEqual(mail(1, river(3)), ['Aviso nuevo 1.'], 'uno más alto que lo último que se leyó ya se había dicho');
+  assert.deepEqual(mail(2, river(2)), ['Aviso nuevo 1.']);
+});
+
+test('la frase de un aviso nuevo dice si después nadie pudo volver a leerlo', () => {
+  const unconfirmed = [{ key: 'k', rank: 3, deps: ['20'] }], segments = [{ code: '20', name: 'Piura', rank: 3 }];
+  const mail = (...rows) => L.pendingChanges(doc(6, rows.map((c, i) => ed(i + 5, [c])).reverse(), { unconfirmed, segments }), 4).changes.map((c) => c.text);
+  assert.deepEqual(mail(A('nuevo', 3)), ['Aviso nuevo 3. Después no se pudo confirmar si sigue.']);
+  assert.deepEqual(mail(A('nuevo', 3, { key: 'otro' })), ['Aviso nuevo 3.']);
+  assert.deepEqual(mail(END('cancelado', 3, -1)), ['Terminó el aviso k.']);
+});
+
+test('a quien leyó una corrección, un naranja nuevo le llega aunque el rojo de otro aviso esté sin confirmar', () => {
+  const fix = { rule: 'correccion', tier: 'correccion', deps: ['20'], table: ['20'], key: 'k', text: 'Corrección.' };
+  const eds = [ed(7, [D('sube', -1, 2)]), ed(6, [D('baja', 3, -1, { unread: 3 })]), ed(5, [fix])];
+  const [c] = L.pendingChanges(doc(7, eds, { segments: [{ code: '20', name: 'Piura', rank: 2, now: true }] }), 4).changes;
+  assert.deepEqual([c.text, c.tier], ['Piura: estaba en rojo y no se pudo confirmar si el aviso sigue. Con lo que sí se leyó, naranja.', 'inmediata']);
+});
+
+test('una lista cortada dice cuántos faltan, como en el sitio y en Python', () => {
+  const { casos } = JSON.parse(readFileSync(new URL('../../python/tests/fixtures/listas.json', import.meta.url), 'utf8'));
+  for (const [lista, tope, texto] of casos) assert.equal(L.joinEs(lista, tope || undefined), texto);
+  const segment = { rank: 3, now: true, hazards: ['lluvias', 'huaicos', 'oleaje', 'vientos', 'heladas'] };
+  assert.deepEqual(lateSeg(segment, [D('sube', -1, 1)], [D('sube', 1, 3)]), ['Piura sube de sin avisos a rojo: lluvias, huaicos, oleaje y 2 más.']);
+});
+
+test('una subida que aún no empieza no se dice en presente al juntarla con otra', () => {
+  const coming = 'llega a rojo desde sáb 26 dic, 00:00';
+  assert.deepEqual(lateSeg({ rank: 3, now: false, coming }, [D('sube', -1, 1)], [D('sube', 1, 3)]), ['Piura llega a rojo desde sáb 26 dic, 00:00.']);
+  assert.deepEqual(lateSeg({ rank: 3, now: true }, [D('sube', -1, 1)], [D('sube', 1, 3)]), ['Piura sube de sin avisos a rojo.']);
+});
+
+test('una subida anunciada para después se dice con la fecha de hoy, o en presente si ya empezó', () => {
+  const text = 'Piura llega a rojo desde vie 25 dic, 00:00: lluvias.', ahead = D('sube', 1, 3, { ahead: true, text });
+  const at = (day) => ({ rank: 3, now: false, hazards: ['lluvias', 'huaicos', 'oleaje', 'vientos'], coming: `llega a rojo desde ${day}, 00:00` });
+  assert.deepEqual(lateSeg(at('vie 25 dic'), [D('sube', -1, 1)], [ahead]), [text]);
+  assert.deepEqual(lateSeg(at('sáb 26 dic'), [ahead]), ['Piura llega a rojo desde sáb 26 dic, 00:00: lluvias, huaicos, oleaje y vientos.']);
+  assert.deepEqual(lateSeg({ rank: 3, now: true, hazards: ['lluvias'] }, [ahead]), ['Piura sube de amarillo a rojo: lluvias.']);
 });
 
 test('la frecuencia se explica con la espera que tiene de verdad', () => {

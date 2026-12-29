@@ -4,6 +4,8 @@
 // de la consola no permite estilos ni scripts en línea).
 
 import { statsHtml } from '../assets/js/alertmap.js';
+import { noAbrio, otraVez, pide } from './comun.js';
+import { salida } from './salida.js';
 
 const GEO = new URL('../api/geo/', location.href);
 const USO = new URL('../api/uso/', location.href);
@@ -33,17 +35,9 @@ function h(tag, attrs = {}, ...kids) {
 const s = (tag, attrs = {}, ...kids) => h(tag, { ...attrs, ns: 1 }, ...kids);
 const say = (msg) => { $('status').textContent = msg || ''; };
 
-async function call(base, path, { method = 'GET', body } = {}) {
-  const r = await fetch(new URL(path, base), {
-    method, credentials: 'same-origin', cache: 'no-store',
-    headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  let data = {};
-  try { data = await r.json(); } catch { /* sin JSON: un servidor sin la API */ }
-  if (!r.ok) throw Object.assign(new Error(data.error || `Error ${r.status}`), { status: r.status });
-  return data;
-}
+const call = (base, path, { method = 'GET', body, signal } = {}) => pide(new URL(path, base), {
+  method, signal, headers: body === undefined ? {} : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body),
+});
 
 // --- Números ---------------------------------------------------------------------------------------------------
 const nf = new Intl.NumberFormat('es-PE');
@@ -237,7 +231,7 @@ async function load(days = state.days) {
     state.ab = ab;
   } catch (e) {
     if (e.status === 401) return showLogin('Su sesión venció. Vuelva a ingresar.');
-    say(`No se pudo leer la analítica: ${e.message}`);
+    otraVez($('status'), `No se pudo leer la analítica. ${e.message}`, () => load(days));
     return null;
   }
   say('');
@@ -262,13 +256,14 @@ async function start() {
   await load();
 }
 
+const salir = salida({ sesion: 'lugares', pide: (signal) => call(GEO, 'logout', { method: 'POST', body: {}, signal }), tapa: (m) => { showLogin(m); return $('login-error'); } });
+
 async function boot() {
+  if (salir.pendiente()) return salir.sale();
   try {
     state.me = await call(GEO, 'me');
   } catch (e) {
-    if (e.status === 503) return say(e.message);
-    if (e.status !== 401) return say('La consola solo funciona en el sitio publicado en Cloudflare (no se encontró su API).');
-    return showLogin();
+    return e.status === 401 ? showLogin() : noAbrio($('status'), e, boot);
   }
   return start();
 }
@@ -281,6 +276,7 @@ if (typeof document !== 'undefined' && $('login-form')) {
     $('login-error').textContent = '';
     try {
       state.me = await call(GEO, 'login', { method: 'POST', body: { username: $('username').value, password: $('password').value } });
+      salir.entro();
       $('password').value = '';
       await start();
     } catch (e) {
@@ -289,10 +285,7 @@ if (typeof document !== 'undefined' && $('login-form')) {
       btn.disabled = false;
     }
   });
-  $('logout').addEventListener('click', async () => {
-    try { await call(GEO, 'logout', { method: 'POST', body: {} }); } catch { /* igual se sale */ }
-    showLogin('Sesión cerrada.');
-  });
+  $('logout').addEventListener('click', salir.sale);
   document.querySelectorAll('[data-days]').forEach((b) => b.addEventListener('click', () => load(Number(b.dataset.days))));
   let last = chartWidth(), timer;
   addEventListener('resize', () => {

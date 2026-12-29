@@ -53,6 +53,7 @@ comparando la hora actual con ``valid``; aquí también se guarda cómo estaba a
 
 from __future__ import annotations
 
+import math
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -125,7 +126,7 @@ _RANGE_RE = re.compile(
     rf"\b(?:del|desde el)\s+{_DAY}(?P<d1>\d{{1,2}})(?:\s+de\s+(?P<m1>{_MON_RE}))?\s+(?:al|y)\s+{_DAY}(?P<d2>\d{{1,2}})"
     rf"\s+de\s+(?P<m2>{_MON_RE})(?:\s+del?\s+(?P<y>\d{{4}}))?", re.I)
 # «VIGENCIA: 21-10-2026 (13:00 h) al 22-10-2026 (13:00 h)»
-_VIGENCIA_RE = re.compile(r"VIGENCIA:\s*(\d{1,2})-(\d{1,2})-(\d{4})\s*\((\d{1,2}):(\d{2})\s*h\)\s*al\s*"
+_VIGENCIA_RE = re.compile(r"VIGENCIA:\s*(?:del\s+)?(\d{1,2})-(\d{1,2})-(\d{4})\s*\((\d{1,2}):(\d{2})\s*h\)\s*al\s*"
                           r"(\d{1,2})-(\d{1,2})-(\d{4})\s*\((\d{1,2}):(\d{2})\s*h\)", re.I)
 # COEN: «Ocurrió el 6/10/2026 a las 03:00» o «HECHOS Fecha y hora de la ocurrencia Descripción 18/10/2026 11:30 horas»
 _OCCURRED_RE = re.compile(r"(?:Ocurri[óo] el|Fecha y hora de (?:la )?ocurrencia Descripci[óo]n)\s+(\d{1,2})/(\d{1,2})/(\d{4})"
@@ -518,8 +519,13 @@ def _aviso_field(aviso) -> dict:
 def assess_aviso(aviso, now: datetime) -> dict:
     """Lo mismo que ``assess`` para un aviso tomado directamente de la tabla del SENAMHI (``sourcefeed.direct_avisos``)."""
     valid = _table_validity(aviso)
-    return {"kind": "pronostico", "severity": _table_level(aviso, "pronostico"), "valid": valid,
-            "phaseAtPublication": phase("pronostico", valid, aviso.issued_iso, now), "aviso": _aviso_field(aviso)}
+    out = {"kind": "pronostico", "severity": _table_level(aviso, "pronostico"), "valid": valid,
+           "phaseAtPublication": phase("pronostico", valid, aviso.issued_iso, now), "aviso": _aviso_field(aviso)}
+    if valid is None and aviso.current:
+        # Con el fin antes del comienzo no se sabe cuándo termina: rige mientras la lista lo tenga, y un día más.
+        since = now - datetime.fromisoformat(aviso.issued_iso)
+        out.update(phaseAtPublication="vigente", currentHours=24 + max(0, math.ceil(since / timedelta(hours=1))))
+    return out
 
 
 def _status_field(feed_id: str, kind: str, title: str, summary: str, sev: Optional[dict]) -> dict:

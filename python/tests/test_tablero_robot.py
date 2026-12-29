@@ -14,6 +14,8 @@ import httpx
 import pytest
 import yaml
 
+from enso.news import FEEDS
+from enso.senamhi_idesep import SHORT_TERM
 from enso.tablero import ext_envio, ext_lento, externo
 from enso.tablero.ext_envio import NoGuardado, destino, envia
 from tests.test_tablero_externo import CORTE, FIXTURES
@@ -122,6 +124,23 @@ def test_varios_turnos_por_hora_fuera_del_minuto_cero_y_con_limite():
     assert f["concurrency"]["cancel-in-progress"] is False
 
 
+def _opciones(flujo: str, modulo: str) -> list[str]:
+    """Las opciones con que el flujo corre el módulo, que debe aparecer una sola vez."""
+    pasos = [p.get("run", "") for t in _flujo(flujo)["jobs"].values() for p in t["steps"]]
+    (orden,) = [r for r in pasos if f"-m {modulo} " in r]
+    return orden.split(f"-m {modulo} ")[1].split("|")[0].split()
+
+
+@pytest.mark.parametrize("flujo, modulo, modo", [
+    ("tablero.yml", "enso.tablero.externo", ["--modo", "real"]),  # escrito, por si cambia el valor por omisión
+    ("tablero-prospectiva.yml", "enso.tablero.prospectiva", [])])
+def test_lo_de_afuera_se_envia_como_dato_real_aunque_lo_interno_sea_de_ejemplo(flujo, modulo, modo):
+    opciones = _opciones(flujo, modulo)
+    assert "demo" not in " ".join(opciones)
+    assert [o for o in opciones if o in ("--modo", "real")] == modo
+    assert "TABLERO_MODO" not in (ROOT / ".github/workflows" / flujo).read_text(encoding="utf-8")
+
+
 def test_el_turno_que_sobra_no_lee_y_uno_que_falla_no_frena_el_envio():
     trabajos = _flujo("tablero.yml")["jobs"]
     turno, externo_ = trabajos["turno"], trabajos["externo"]
@@ -131,12 +150,37 @@ def test_el_turno_que_sobra_no_lee_y_uno_que_falla_no_frena_el_envio():
     assert externo_["if"] == "${{ !cancelled() && needs.turno.outputs.toca != 'false' }}"
 
 
+def test_pedir_una_publicacion_va_en_su_propio_trabajo_solo_en_main_y_sin_esperar_al_turno():
+    f = _flujo("tablero.yml")
+    pide = f["jobs"]["pronostico"]
+    assert "pronostico-turno.cjs" in json.dumps(pide["steps"]) and pide["if"] == "github.ref == 'refs/heads/main'" and "needs" not in pide
+    # el permiso de pedir corridas es solo suyo: el trabajo que lee archivos de internet no lo tiene
+    assert [k for k, t in f["jobs"].items() if "actions" in t.get("permissions", {})] == ["pronostico"] and f["permissions"] == {"contents": "read"}
+    assert "secrets." not in json.dumps(pide)
+
+
+def test_las_capas_que_se_comparan_son_las_que_lee_el_sitio():
+    texto = (ROOT / ".github/scripts/pronostico-turno.cjs").read_text(encoding="utf-8")
+    capas = dict(re.findall(r"'(news-senamhi-[a-z]+)': '([a-z0-9_]+:[a-z0-9_]+)'", texto))
+    assert capas.keys() == {fuente for _, fuente in SHORT_TERM}
+    leidas = {f"news-{f.id}": f.url for f in FEEDS}
+    assert all(f"typeName={capa}&" in leidas[fuente] for fuente, capa in capas.items())
+
+
 def test_se_comprueba_el_contrato_antes_de_enviar_y_se_falla_despues():
     pasos = _flujo("tablero.yml")["jobs"]["externo"]["steps"]
     orden = [_paso(pasos, t) for t in ("enso.tablero.externo", "validar.py externo", "ext_envio", "exit 1", "tablero-vigila")]
     assert orden == sorted(orden)
     assert "always()" not in pasos[orden[2]]["if"]  # con el contrato roto no se envía
     assert "always()" in pasos[orden[4]]["if"]
+
+
+def test_las_fuentes_atrasadas_se_avisan_con_lo_que_dejo_el_lector():
+    pasos = _flujo("tablero.yml")["jobs"]["externo"]["steps"]
+    lee, avisa = pasos[_paso(pasos, "enso.tablero.externo")], pasos[_paso(pasos, "tablero-fuentes")]
+    assert '--reporte "$RUNNER_TEMP/tablero-reporte.json"' in lee["run"]
+    assert "always()" in avisa["if"] and "refs/heads/main" in avisa["if"], "también cuando ninguna fuente respondió"
+    assert avisa["continue-on-error"] is True, "un tropiezo de la incidencia no frena el envío"
 
 
 def test_solo_main_envia_y_solo_ese_paso_ve_el_token():
@@ -167,7 +211,7 @@ def test_el_vigilante_de_cada_seis_horas_tambien_mira_el_tablero():
     assert "SITE_URL" in p["env"]
 
 
-@pytest.mark.parametrize("cual", ["tablero-vigila", "tablero-turno"])
+@pytest.mark.parametrize("cual", ["tablero-vigila", "tablero-turno", "tablero-fuentes", "pronostico-turno"])
 def test_vigilancia_y_turno_con_node(cual):
     node = shutil.which("node")
     if not node:

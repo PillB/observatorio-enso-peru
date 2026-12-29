@@ -17,6 +17,7 @@ def site(tmp_path):
     return d
 
 
+@pytest.mark.nucleo
 def test_rewrites_address_and_hides_repo(site):
     prepare(site, "https://observatorio-enso.pages.dev", hide_repo=True, cloudflare=True)
     for f in site.rglob("*"):
@@ -45,6 +46,7 @@ def test_search_engines_do_not_keep_the_news_after_a_note_is_withdrawn(site, fol
     assert "X-Robots-Tag: noindex" in rules[folder]
 
 
+@pytest.mark.nucleo
 @pytest.mark.parametrize("carpeta", ["/admin/*", "/tablero/*"])
 def test_private_pages_are_not_indexed_cached_or_framed(site, carpeta):
     prepare(site, "https://observatorio-enso.pages.dev", hide_repo=True, cloudflare=True)
@@ -68,6 +70,7 @@ def test_rejects_plain_http(site):
         prepare(site, "http://example.org/", hide_repo=True, cloudflare=False)
 
 
+@pytest.mark.nucleo
 def test_code_leak_fails(site):
     (site / "assets" / "extra.js").write_text("// https://github.com/PillB/observatorio-enso-peru", encoding="utf-8")
     with pytest.raises(RuntimeError, match="extra.js"):

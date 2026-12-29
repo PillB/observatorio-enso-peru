@@ -100,10 +100,22 @@ READERS = {
     "idmc-eventos": lambda path, t, c, sk: F.idmc_events(path.read_text(encoding="utf-8"), t, c, skipped=sk),
     "nasa-glc": lambda path, t, c, sk: F.glc(json.loads(path.read_text(encoding="utf-8")), t, c, skipped=sk),
 }
+
+
+def coen_candidates(path: Path, t, c, skipped: Counter, src: dict) -> list[dict]:
+    """Los candidatos del COEN. El manifiesto guarda cuántos reportes tenían texto (``reportesLeidos``) y en cuántos el lector
+    no entendió el cuadro de daños, por motivo (``cuadrosSinLeer``): esas cifras quedan en blanco y se tienen que poder ver."""
+    unread: Counter = Counter()
+    got = list(C.coen(json.loads(path.read_text(encoding="utf-8")), t, c, skipped=skipped, unread=unread))
+    src["reportesLeidos"] = unread.pop("leidos", 0)
+    src["cuadrosSinLeer"] = dict(unread.most_common())
+    return got
+
+
 #: Candidatos de la segunda ronda (``enso.historico.cosecha``): no se suman tal cual, se unen a las filas que
 #: cuentan el mismo evento (``enlace.link``) o quedan como filas propias.
 CANDIDATES = {
-    "coen": lambda path, t, c, sk, src: C.coen(json.loads(path.read_text(encoding="utf-8")), t, c, skipped=sk),
+    "coen": coen_candidates,
     "prensa": lambda path, t, c, sk, src: C.press(json.loads(path.read_text(encoding="utf-8")), t, c, outlet=src["medio"],
                                                departments=src.get("departamentos"), skipped=sk),
     "glof": lambda path, t, c, sk, src: C.glof(C.ods_rows(path.read_bytes()), t, c, url=src["pagina"], skipped=sk),
@@ -1335,8 +1347,19 @@ def mark_duplicate_impacts(records: list[dict]) -> None:
 # ---------------------------------------------------------------------------
 # Salidas
 # ---------------------------------------------------------------------------
-#: Impactos que una fila del IDMC pasa a su emergencia gemela del SINPAD.
+#: Días entre una fila del IDMC y su emergencia gemela del SINPAD.
 IDMC_TWIN_DAYS = 1
+#: Las columnas de viviendas, que el IDMC y el COEN toman de la misma evaluación del INDECI.
+HOMES = ("ViviendasDestruidas", "ViviendasAfectadas")
+
+
+def _known_damages(r: dict) -> tuple[str, ...]:
+    """Las columnas que una fila del SINPAD no toma del IDMC, porque ya las trae de la misma evaluación del INDECI: todas las
+    de la EDAN (``fuentes.sinpad_edan``) o, si sus cifras son del COEN y dicen algo de las viviendas, las de viviendas. Dos
+    filas del IDMC de la misma emergencia sí se suman entre ellas."""
+    if F.EDAN_NOTE in (r.get("Descripción") or ""):
+        return tuple(F.SINPAD_EDAN)
+    return HOMES if any(r.get(k) not in (None, "", 0) for k in HOMES) else ()
 
 
 def merge_idmc_twins(records: list[dict], stats: Counter) -> list[dict]:
@@ -1349,6 +1372,7 @@ def merge_idmc_twins(records: list[dict], stats: Counter) -> list[dict]:
     for r in records:
         if r["Origen"] == "sinpad" and r["PrecisionFecha"] == "dia":
             by[r["Ubigeo"]].append(r)
+    known = {r["Id"]: _known_damages(r) for rs in by.values() for r in rs}
     drop = set()
     for r in records:
         if r["Origen"] != "idmc" or len(r["Ubigeo"]) != 6 or r["PrecisionFecha"] != "dia":
@@ -1360,11 +1384,8 @@ def merge_idmc_twins(records: list[dict], stats: Counter) -> list[dict]:
         if not near:
             continue
         t = min(near, key=lambda x: x[:3])[3]
-        # Con la evaluación de daños del SINPAD (``fuentes.sinpad_edan``), las viviendas del IDMC son las mismas: solo
-        # suma lo que la EDAN no trae (las personas desplazadas).
-        edan = F.EDAN_NOTE in (t.get("Descripción") or "")
         for k in E.IMPACT_COLUMNS:
-            if r.get(k) not in (None, "") and not (edan and k in F.SINPAD_EDAN):
+            if r.get(k) not in (None, "") and k not in known[t["Id"]]:
                 t[k] = _n(t.get(k)) + _n(r[k]) if t.get(k) not in (None, "") else r[k]
         if r.get("DuraciónEvento") and not t.get("DuraciónEvento"):
             t["DuraciónEvento"] = r["DuraciónEvento"]
@@ -2281,9 +2302,10 @@ def main(argv=None) -> int:
     relocate(records, territory, quality)
     records = tidy(records, calendar, quality)
     mark_duplicate_impacts(records)
+    enlace.settle_unread(records)
     # Después de unir las filas del IDMC (sus personas desplazadas pasan a la ficha del SINPAD).
     concil["duplicado (automática)"] = CO.duplicates(records)
-    concil["cifra-de-area (automática)"] = CO.surfaces(records, territory)
+    concil["cifra-de-area (automática)"] = CO.provinces(records, territory) + CO.surfaces(records, territory)
     concil["tope-poblacion"] = CO.cap(records, territory, auto=False)
     concil["tope-poblacion (automática)"] = CO.cap(records, territory)
     concil["duplicado (automática)"] += CO.overlaps(records, territory)

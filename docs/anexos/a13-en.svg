@@ -515,11 +515,11 @@
   <text class="ar-s" x="526" y="1468.1" font-size="11">and after 3 checks they go to dead so as not to block the rest.</text>
   <g class="ar-warn" transform="translate(972 1366.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="1002" y="1381.1" font-size="11.5">Secrets are missing on Cloudflare</text>
-  <text class="ar-s" x="1002" y="1396.1" font-size="11">/api/boletin/estado answers enabled: false, the form does not appear and</text>
-  <text class="ar-s" x="1002" y="1411.1" font-size="11">the list answers 503 naming what is missing; #/boletin?diagnostico checks</text>
-  <text class="ar-s" x="1002" y="1426.1" font-size="11">it without showing values.</text>
+  <text class="ar-s" x="1002" y="1396.1" font-size="11">/api/boletin/estado answers enabled: false, the form appears closed and</text>
+  <text class="ar-s" x="1002" y="1411.1" font-size="11">says why, and the list answers 503 naming what is missing;</text>
+  <text class="ar-s" x="1002" y="1426.1" font-size="11">#/boletin?diagnostico checks it without showing values.</text>
   <g class="ar-warn" transform="translate(972 1438.1) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="1002" y="1453.1" font-size="11.5">The site is on GitHub Pages</text>
-  <text class="ar-s" x="1002" y="1468.1" font-size="11">There is no backend: the form does not appear and the Atom feed and the</text>
-  <text class="ar-s" x="1002" y="1483.1" font-size="11">sample email are offered.</text>
+  <text class="ar-s" x="1002" y="1468.1" font-size="11">There is no backend: the form appears closed, says why, and the Atom</text>
+  <text class="ar-s" x="1002" y="1483.1" font-size="11">feed and the sample email are offered.</text>
 </svg>

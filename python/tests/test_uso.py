@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 JS = Path(__file__).resolve().parent / "js"
 
 
+@pytest.mark.nucleo
 def test_usage_api_with_node():
     node = shutil.which("node")
     if not node:
@@ -248,6 +249,85 @@ def test_usage_is_measured_anonymously_and_shown_in_the_console(console, browser
         assert overflow <= 1
         errors = [e for e in pg.errors if "401" not in e]
         assert not errors, errors
+    finally:
+        ctx.close()
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("caso, roto", [
+    ("bloqueado", "Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } });"),
+    ("lleno", "Storage.prototype.setItem = () => { throw new DOMException('lleno', 'QuotaExceededError'); };"),
+])
+def test_a_refusal_that_cannot_be_saved_still_stops_the_measurement_and_says_so(site, browser, caso, roto):
+    """La casilla se veía marcada y el uso se seguía mandando, en esa visita y en las siguientes (28-12-2026)."""
+    from playwright.sync_api import expect
+
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 390, "height": 800}, locale="es-PE")
+    ctx.add_init_script("globalThis.ENSO_BACKEND = true; Object.defineProperty(Navigator.prototype, 'sendBeacon', {value: undefined});" + roto)
+    pg, sent = ctx.new_page(), []
+    pg.on("request", lambda r: sent.append(r.url) if r.method == "POST" else None)
+    sale = "window.dispatchEvent(new Event('pagehide'))"
+    try:
+        go(pg, base)
+        pg.locator("#ver-btn").click()
+        casilla = pg.get_by_label(re.compile("No participar en la medición"))
+        casilla.check()
+        expect(casilla).to_be_checked()
+        expect(pg.get_by_role("status").filter(has_text="no deja guardar su elección")).to_contain_text("Si en otra visita ve la casilla vacía, márquela otra vez.")
+        go(pg, base, "datos")
+        pg.evaluate(sale)
+        pg.reload()  # la visita siguiente, en la que nadie vuelve a marcarla
+        go(pg, base, "metodologia")
+        pg.evaluate(sale)
+        pg.wait_for_timeout(300)
+        assert sent == []
+    finally:
+        ctx.close()
+
+
+@pytest.mark.browser
+def test_the_box_shows_the_refusal_that_is_in_force(site, browser):
+    """La casilla dice lo que vale y no lo que se pulsó: un «no» que ya no se puede borrar sigue marcado, y al desmarcarla no se
+    manda lo que se hizo mientras valía."""
+    from playwright.sync_api import expect
+
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 390, "height": 800}, locale="es-PE")
+    ctx.add_init_script("globalThis.ENSO_BACKEND = true; Object.defineProperty(Navigator.prototype, 'sendBeacon', {value: undefined});")
+    pg, otra, sent = ctx.new_page(), ctx.new_page(), []
+    ctx.on("request", lambda r: sent.append(r.url) if r.method == "POST" else None)
+    sale = "window.dispatchEvent(new Event('pagehide'))"
+    visitas = "JSON.parse(localStorage.getItem('enso-uso-visitas')).n"
+    casilla, dice = pg.get_by_label(re.compile("No participar en la medición")), pg.locator("#ver-optout-st")
+    try:
+        go(otra, base)
+        go(pg, base)
+        assert pg.evaluate(visitas) == 2
+        pg.locator("#ver-btn").click()
+        casilla.check()
+        expect(dice).to_have_text("")
+        go(otra, base, "zona")  # con el «no» puesto en la otra pestaña
+        tercera = ctx.new_page()
+        go(tercera, base)
+        assert tercera.evaluate(visitas) == 2, "una visita con el «no» no se cuenta para después"
+        go(pg, base, "datos")
+        pg.locator("#ver-btn").click()
+        pg.evaluate("() => { window.quita = Storage.prototype.removeItem; Storage.prototype.removeItem = () => { throw new DOMException('no', 'SecurityError'); }; }")
+        casilla.click()
+        expect(casilla).to_be_checked()
+        pg.evaluate("() => { Storage.prototype.removeItem = window.quita; }")
+        casilla.uncheck()
+        expect(casilla).not_to_be_checked()
+        expect(dice).to_have_text("Se vuelve a medir la próxima vez que abra o recargue el sitio. Lo que hizo mientras la casilla estaba marcada no se manda.")
+        pg.evaluate(sale)
+        otra.evaluate(sale)
+        pg.wait_for_timeout(300)
+        assert sent == []
+        pg.reload()
+        go(pg, base, "metodologia")
+        with pg.expect_request("**/api/uso/e"):
+            pg.evaluate(sale)
     finally:
         ctx.close()
 

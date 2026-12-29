@@ -8,7 +8,7 @@ cada flujo su versión y las escribe todas en ``n8n/dist/versiones.txt``. De dos
 - el del boletín la dice al leer la lista de suscripciones, y el sitio la muestra en ``/api/boletin/estado`` (``flujo``).
   Lee la lista cada hora aunque ``send`` esté en ``false``: si lleva un día sin leerla, no corre y los avisos no salen.
 
-De los otros cuatro (validación, vigilante, extractor y correo de confirmación) no se sabe: hay que mirarlos en n8n.
+De los otros cinco (validación, vigilante, reloj del Tablero, extractor y correo de confirmación) no se sabe: hay que mirarlos en n8n.
 """
 
 from __future__ import annotations

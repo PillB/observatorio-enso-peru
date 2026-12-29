@@ -16,6 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from enso import rios  # noqa: E402
+
+#: Volver a pedir una capa vacía (``news._ask_again``) espera un minuto; en las pruebas, nada. Aquí y no en una ``fixture``: un
+#: archivo que lee las capas al importarse esperaba ese minuto en cada proceso de ``pytest``.
+rios.VACIA_PAUSA_S = 0
+
 FIX = ROOT / "tests" / "fixtures" / "sources"
 HIST = FIX / "history"
 
@@ -42,7 +48,8 @@ def pytest_addoption(parser):
 
 def pytest_configure(config):
     config.addinivalue_line("markers", "browser: recorridos de usuario en Chromium (requieren --site-dir)")
-    config.addinivalue_line("markers", "proceso: documentos de trabajo del repositorio; corren en ci.yml y no frenan la publicación")
+    config.addinivalue_line("markers", "proceso: documentos de trabajo del repositorio y cómo está escrito el código; corren en ci.yml y no frenan la publicación")
+    config.addinivalue_line("markers", "nucleo: decide si una edición se publica (test_nucleo.py); lo demás no frena los avisos nuevos")
 
 
 def history(prefix: str) -> list[Path]:
@@ -117,7 +124,9 @@ def browser_letras_anchas(playwright, tmp_path_factory):
                     "En CI la instala scripts/ci/browser-checks.sh; en otra máquina: apt-get install fonts-dejavu-core.")
     tmp = tmp_path_factory.mktemp("letras")
     conf = tmp / "fonts.conf"
+    # Con las reglas del sistema: sin ellas Chromium redondea el ancho de cada letra y un alto cambia hasta 31 px frente a GitHub.
     conf.write_text(f'<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>'
+                    f'<include ignore_missing="yes">/etc/fonts/conf.d</include>'
                     f"<dir>{carpeta}</dir><cachedir>{tmp / 'cache'}</cachedir></fontconfig>\n", encoding="utf-8")
     env = {**os.environ, "FONTCONFIG_FILE": str(conf)}
     exe = os.environ.get("PW_CHROMIUM")

@@ -429,6 +429,27 @@ def test_the_check_counts_what_is_left_without_naming_it(world, tmp_path, monkey
     p = _list(tmp_path / "l.json", withdrawn().keys)
     monkeypatch.setattr(T.R, "load", lambda secret: R.Withdrawn(json.loads(p.read_text())["claves"], secret))
     monkeypatch.setenv(R.SECRET_ENV, SECRET)
+    (world.site / "geo").mkdir()
+    (world.site / "geo" / "items.json").write_text(json.dumps({"items": [COPIES[0]]}), encoding="utf-8")
     assert T.main(["--revisar", str(world.site)]) == 1
     out = capsys.readouterr().out
-    assert "items-001.jsonl" in out and "clusters.json" in out and not CANARY.search(out)
+    assert all(name in out for name in ("items-001.jsonl", "clusters.json", "geo/items.json")) and not CANARY.search(out)
+
+
+@pytest.mark.parametrize("absent", ["news/items.jsonl", "news/items.csv", "news/clusters.json", "geo/items.json"])
+def test_the_check_does_not_pass_without_having_checked(absent, tmp_path, monkeypatch, capsys):
+    """Con una bajada que falló, o con la lista de una copia vieja, decía «0 reapariciones»."""
+    names = ["news/items.jsonl", "news/items.csv", "news/clusters.json", "geo/items.json"]
+    for name, text in zip(names, ["", "", '{"clusters": []}', '{"items": []}']):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    keys = withdrawn().keys
+    monkeypatch.setattr(T.R, "load", lambda secret: R.Withdrawn(keys, secret))
+    monkeypatch.setenv(R.SECRET_ENV, SECRET)
+    assert T.main(["--revisar", str(tmp_path)]) == 0 and "4 archivos revisados. 0 reapariciones." in capsys.readouterr().out
+    (tmp_path / absent).unlink()
+    with pytest.raises(SystemExit, match=f"No se revisó nada: en .* falta {re.escape(absent)}"):
+        T.main(["--revisar", str(tmp_path)])
+    keys = []
+    with pytest.raises(SystemExit, match="no tiene claves en esta copia: no se revisó nada"):
+        T.main(["--revisar", str(tmp_path)])

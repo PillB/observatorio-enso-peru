@@ -15,7 +15,7 @@ from enso import observatory as O
 from tools import corregir_aviso as T
 
 NOW = datetime(2026, 11, 10, 15, 0, tzinfo=timezone.utc)
-KEY = "senamhi-aviso-2026-462"
+KEY, OTHER_KEY = "senamhi-aviso-2026-462", "senamhi-aviso-2026-470"
 
 
 def zoned(ranks: dict[str, int], num=462, tomorrow=None, **extra):
@@ -35,8 +35,9 @@ def aviso(rank=3, deps=("20", "24"), num=462, **extra):
             "geo": {"places": [{"code": d, "level": "departamento"} for d in deps]}, **extra}
 
 
-def build(items, previous=None, corrections=(), hours=0):
-    return B.build({"groups": [{"id": "alertas", "items": items}]}, {}, None, NOW + timedelta(hours=hours), previous, corrections=corrections)
+def build(items, previous=None, corrections=(), hours=0, failed=()):
+    group = {"id": "alertas", "items": items, "sources": [{"name": name, "ok": False} for name in failed]}
+    return B.build({"groups": [group]}, {}, None, NOW + timedelta(hours=hours), previous, corrections=corrections)
 
 
 def place(**k):
@@ -142,14 +143,42 @@ def test_a_department_that_went_up_only_because_of_it_is_corrected_too():
     assert marked(kept) == []
 
 
-def test_a_rise_by_a_danger_that_was_not_there_is_corrected_even_if_the_level_stays():
+def test_a_rise_by_a_danger_that_was_not_there_says_the_one_that_is():
     """«Piura sube a naranja: lluvias intensas» era falso, aunque ahora esté en naranja por huaicos."""
     other = aviso(rank=2, deps=("20",), num=470, hazards=["huaico"])
     up = build([zoned({"20": 2, "24": 3})], build([]), hours=1)
     assert [c["hazards"] for c in up["changes"] if c.get("dep") == "20"] == [["lluvias intensas"]]
     fixed = build([zoned({"24": 3}), other], up, [row(lugares={"20": place(decia="naranja", dice="ninguno")})], hours=3)
-    assert [c["text"][:55] for r in fixed["recent"] if r["edition"] == 2 for c in r["changes"] if c["rule"] == "departamento-sube"] == [
-        "Corregido después: decía «Piura sube de sin avisos a naranja"[:55]]
+    assert [(c["text"], c["corrected"]) for c in marked(fixed) if c["rule"] == "departamento-sube"] == [
+        ("Piura sube de sin avisos a naranja: huaicos y activación de quebradas.", row()["id"])]
+
+
+def test_a_true_rise_under_a_level_read_too_high_is_told():
+    """Piura estaba en amarillo; leímos rojo y el aviso decía naranja. La subida a rojo se borraba y la baja no salía, así que quien aún
+    no había recibido nada tampoco se enteraba del naranja."""
+    yellow = build([zoned({"20": 1, "24": 3})], build([]), hours=1)
+    red = build([zoned({"20": 3, "24": 3})], yellow, hours=2)
+    fix = row(hasta=red["editionAt"], lugares={"20": place(dice="naranja", edicion=3, fecha=red["editionAt"], enviado=red["editionAt"])})
+    fixed = build([zoned({"20": 2, "24": 3})], red, [fix], hours=4)
+    (rise,) = marked(fixed, 3)
+    assert (rise["text"], rise["tier"], rise["from"], rise["rank"]) == ("Piura sube de amarillo a naranja: lluvias intensas.", "inmediata", 1, 2)
+    assert drops(fixed, fixed["edition"]) == []
+    # Si el aviso decía el mismo amarillo de antes, no subió.
+    same = build([zoned({"20": 1, "24": 3})], red, [{**fix, "lugares": {"20": {**fix["lugares"]["20"], "dice": "amarillo"}}}], hours=4)
+    assert [c["text"] for c in marked(same, 3)] == ["Corregido después: decía «Piura sube de amarillo a rojo: lluvias intensas»."]
+
+
+def test_a_rise_of_another_warning_hidden_by_the_error_is_told_too():
+    """Con Piura en un rojo mal leído, otro aviso la sube de amarillo a naranja: ninguna edición lo contó, porque seguía en rojo."""
+    other = lambda r: zoned({"20": r, "15": 3}, num=470, hazards=["huaico"])  # noqa: E731
+    yellow = build([other(1)], build([]), hours=1)
+    red = build([zoned({"24": 3}), other(1)], yellow, hours=2)
+    wrong = build([zoned({"20": 3, "24": 3}), other(1)], red, hours=3)
+    hidden = build([zoned({"20": 3, "24": 3}), other(2)], wrong, hours=4)
+    assert hidden["edition"] == wrong["edition"], "nada que contar: Piura seguía en rojo"
+    fix = row(hasta=wrong["editionAt"], lugares={"20": place(dice=C.NOTHING, edicion=wrong["edition"], fecha=wrong["editionAt"], enviado=wrong["editionAt"])})
+    fixed = build([zoned({"24": 3}), other(2)], hidden, [fix], hours=5)
+    assert "Piura sube de amarillo a naranja: huaicos y activación de quebradas." in texts(fixed, wrong["edition"])
 
 
 def test_a_drop_to_a_level_that_was_wrong_says_the_level_there_is_now():
@@ -327,7 +356,269 @@ def test_every_corrected_department_is_named():
 def test_a_higher_level_that_starts_tomorrow_is_in_the_mail():
     first = build([aviso()], build([]), hours=1)
     fixed = build([zoned({"20": 1, "24": 1}, tomorrow={"20": 2, "24": 1})], first, [row(lugares=table(d20="naranja", d24="amarillo"))], hours=3)
-    assert mail(fixed)[2][0].startswith("Piura, amarillo, luego naranja: lluvias intensas (SENAMHI). Ahora")
+    assert mail(fixed)[2][0] == ("Piura, amarillo, luego naranja: lluvias intensas (SENAMHI). Ahora, hasta mar 10 nov, 23:59; llega a naranja desde mié 11 "
+                                 "nov, 00:00.")
+
+
+def lost(item, read="2026-11-10T17:00:00Z"):
+    """El mismo aviso, el día que nadie pudo volver a leer su lista (``rios``), que se leyó por última vez a las ``read``."""
+    return {**item, "unread": True, "readAt": read, "valid": {"from": "2026-11-09T05:00:00Z", "until": "2026-11-10T06:00:00Z"}}
+
+
+def test_a_drop_nobody_could_confirm_still_says_so_after_a_correction():
+    """Piura en naranja por el río (470) y en rojo por un error (462). El día que se corrige el error, el río no se pudo leer: «baja de
+    naranja a sin avisos» diría que terminó."""
+    river = aviso(rank=2, deps=("20",), num=470)
+    first = build([aviso(deps=("20",)), river], build([]), hours=1)
+    plain = build([lost(river)], first, hours=3)
+    assert texts(plain, 3) == ["Piura estaba en rojo, y no se pudo confirmar si sigue su aviso naranja."]
+    fixed = build([lost(river)], first, [row(lugares=table(d20="ninguno"))], hours=3)
+    assert texts(fixed, 3)[1:] == ["Piura: estaba en naranja y no se pudo confirmar si el aviso sigue."]
+    # También si la corrección sale una edición después.
+    assert texts(build([lost(river)], plain, [row(lugares=table(d20="ninguno"))], hours=5), 3) == ["Piura: estaba en naranja y no se pudo confirmar si el aviso sigue."]
+
+
+def test_a_river_nobody_could_read_under_another_red_is_told_when_that_one_ends():
+    """El río rojo se dejó de leer con otro aviso rojo en Piura: ninguna edición cambió. Al cancelarse el otro, el correo decía «Piura baja a
+    sin avisos»."""
+    river, other = aviso(deps=("20",), num=470), aviso(deps=("20",))
+    both = build([other, river], build([]), hours=1)
+    quiet = build([other, lost(river)], both, hours=2)
+    assert quiet["edition"] == both["edition"]
+    done = build([closed(other, "cancelled"), lost(river)], quiet, hours=3)
+    assert texts(done, 3) == ["Cancelado: SENAMHI: aviso N° 462 (SENAMHI).", "Piura: estaba en rojo y no se pudo confirmar si el aviso sigue."]
+    # Uno que ya se había dicho no se repite, y uno que se deja de leer ese día se dice aunque allí diera menos que en otra parte.
+    low = build([lost(river)], build([aviso(rank=1, deps=("20",)), lost(river)], build([lost(river)], build([]), hours=1), hours=2), hours=3)
+    assert texts(low, 3) == ["Piura baja de amarillo a sin avisos."]
+    part = zoned({"20": 1, "24": 3}, num=470)
+    gone = texts(build([lost(part)], build([part], build([]), hours=1), hours=3), 3)
+    assert gone == [f"{name}: estaba en {level} y no se pudo confirmar si el aviso sigue." for name, level in (("Piura", "amarillo"), ("Tumbes", "rojo"))]
+
+
+def test_a_level_read_too_high_beside_a_river_nobody_could_read_is_corrected():
+    """El río rojo no se pudo leer, y lo que sí se leyó dio naranja por error."""
+    river = aviso(deps=("20",), num=470)
+    wrong = build([lost(river), aviso(rank=2, deps=("20",))], build([river]), hours=1)
+    fix = row(lugares={"20": place(decia="naranja")})
+    said = "Piura: estaba en rojo y no se pudo confirmar si el aviso sigue. Con lo que sí se leyó, "
+    assert f"{said}naranja." in texts(wrong)
+    after = lambda doc: texts(build([lost(river), aviso(rank=1, deps=("20",))], doc, [fix], hours=3), 2)  # noqa: E731
+    assert f"{said}amarillo." in after(wrong)
+    fixed = build([lost(river), aviso(rank=1, deps=("20",))], wrong, [fix], hours=3)
+    assert [c.get("unreadKeys") for c in fixed["recent"][1]["changes"] if c.get("dep") == "20"] == [{OTHER_KEY: 3}], "sigue sin saberse si bajó"
+    # Las ediciones de antes del 28 de diciembre de 2026 guardaban solo que hubo uno sin leer.
+    old = copy.deepcopy(wrong)
+    (drop,) = [c for c in old["recent"][0]["changes"] if "unread" in c]
+    drop["unread"] = True
+    assert f"{said}amarillo." in after(old)
+
+
+def test_the_correction_says_that_another_warning_there_could_not_be_confirmed(sent, tmp_path, listed, capsys):
+    """El rojo del 462 fue un error, y el del río nadie lo pudo volver a leer: «El boletín no tiene ahora otro aviso oficial para esos
+    lugares» tranquilizaba de más."""
+    river = aviso(deps=("20",), num=470)
+    first = build([aviso(), river], build([]), hours=1)
+    fixes = [row(lugares=table(d20="ninguno", d24="amarillo"))]
+    now = mail(build([aviso(rank=1, deps=("24",)), lost(river)], first, fixes, hours=3))[2]
+    assert now == ["Tumbes, amarillo: lluvias intensas (SENAMHI). Ahora, hasta vie 13 nov, 23:59.", "Piura: había otro aviso rojo, distinto del aviso de esta corrección, y no se pudo confirmar si sigue."]
+    now = mail(build([aviso(rank=1), lost(river)], first, [row()], hours=3))[2]
+    assert [n.endswith(" Además había otro aviso rojo, distinto del aviso de esta corrección, y no se pudo confirmar si sigue.") for n in now] == [True, False]
+    # El propio aviso que se corrige no cuenta, ni uno que no es más alto que lo que rige.
+    assert "no se pudo confirmar" not in " ".join(mail(build([lost(aviso())], first, fixes, hours=3))[2])
+    assert "Además" not in " ".join(mail(build([zoned({"20": 1, "24": 3}), aviso(num=480), lost(river)], first, [row(**HALF)], hours=3))[2])
+    # La orden muestra lo mismo.
+    assert run(build([aviso(rank=1), lost(river)], first, hours=3), tmp_path, KEY, "--dice", "20=amarillo", *LINK) == 0
+    assert "Además había otro aviso rojo, distinto del aviso de esta corrección, y no se pudo confirmar si sigue." in capsys.readouterr().out
+
+
+def test_a_red_that_starts_tomorrow_does_not_hide_the_one_nobody_could_confirm_today():
+    """Un rojo que recién empieza mañana no dice nada del de hoy."""
+    river = aviso(deps=("20",), num=470)
+    first, fixes = build([aviso(), river], build([]), hours=1), [row(lugares=table(d20="ninguno", d24="amarillo"))]
+    ahead = zoned({"24": 1}, num=480, tomorrow={"20": 3, "24": 1})
+    ahead["geo"]["places"].append({"code": "20", "level": "departamento"})
+    doc = build([aviso(rank=1, deps=("24",)), ahead, lost(river)], first, fixes, hours=3)
+    assert [n for n in mail(doc)[2] if n.startswith("Piura, rojo")][0].endswith(" Además había otro aviso rojo, distinto del aviso de esta corrección, y no se pudo confirmar si sigue.")
+    assert doc["counts"]["sinConfirmar"] == 1
+
+
+def test_a_corrected_warning_that_nobody_can_read_keeps_the_level_we_checked():
+    """El río 470 salió en rojo por error y su lista dejó de leerse: la copia guardada sigue en rojo. Al cancelarse otro aviso, el correo decía
+    «Piura: estaba en rojo y no se pudo confirmar si el aviso sigue», después de haber dicho que ese rojo fue un error."""
+    river, other = aviso(deps=("20",), num=470), aviso(deps=("20",))
+    first = build([other, river], build([]), hours=1)
+
+    def ended(says):
+        rows = [row(clave=OTHER_KEY, lugares={"20": place(dice=says)})]
+        return build([closed(other, "cancelled"), lost(river)], build([other, lost(river)], first, rows, hours=3), rows, hours=5)
+
+    doc = ended("amarillo")
+    assert doc["unconfirmed"] == [{"key": OTHER_KEY, "rank": 1, "deps": ["20"], "readAt": "2026-11-10T17:00:00Z"}]
+    assert texts(doc, 4) == ["Cancelado: SENAMHI: aviso N° 462 (SENAMHI).", "Piura estaba en rojo, y no se pudo confirmar si sigue su aviso amarillo."]
+    none = ended(C.NOTHING)
+    assert none["unconfirmed"] == [] and texts(none, 4) == ["Cancelado: SENAMHI: aviso N° 462 (SENAMHI) (Piura baja a sin avisos)."]
+    (drop,) = [d for c in none["changes"] for d in c.get("falls", [])]
+    assert drop["unreadKeys"] == {OTHER_KEY: 3}, "ese día tampoco se pudo leer"
+
+
+def test_only_a_copy_with_the_error_takes_the_level_we_checked():
+    """Un nivel que se confirmó o que sigue en duda no cambia, ni una copia con otro nivel que el error: si da menos ya trae el bueno, y si da
+    más es un nivel que fue cierto (``--decia``)."""
+    river, other = aviso(deps=("20",), num=470), aviso(deps=("20",))
+    first = build([other, river], build([]), hours=1)
+
+    def shown(says, copy, **k):
+        return build([other, lost(copy)], first, [row(clave=OTHER_KEY, lugares={"20": place(dice=says, **k)})], hours=3)["unconfirmed"]
+
+    assert shown("amarillo", river, decia="naranja")[0]["rank"] == 3
+    assert [shown(says, river)[0]["rank"] for says in ("amarillo", "rojo", C.UNKNOWN)] == [1, 3, 3]
+    assert shown("amarillo", aviso(rank=2, deps=("20",), num=470))[0]["rank"] == 2
+    assert shown("amarillo", {**river, "severity": {"rank": 0, "label": "Sin nivel"}})[0]["rank"] == 0
+
+
+def test_a_true_red_above_the_error_is_still_told_as_red():
+    """El río se leyó mal en naranja, después subió a rojo de verdad y su lista dejó de leerse. Al corregir solo el naranja (``--decia``), el correo
+    decía «Piura: estaba en amarillo y no se pudo confirmar»."""
+    river = aviso(deps=("20",), num=470)
+    orange = build([aviso(rank=2, deps=("20",), num=470)], build([]), hours=1)
+    red = build([river], orange, hours=2)
+    unread = build([lost(river, "2026-11-10T17:00:00Z")], red, hours=3)
+    said = "Piura: estaba en rojo y no se pudo confirmar si el aviso sigue."
+    assert said in texts(unread, unread["edition"])
+    fix = row(clave=OTHER_KEY, hasta=unread["editionAt"], lugares={"20": place(decia="naranja", dice="amarillo", edicion=orange["edition"],
+                                                    fecha=orange["editionAt"], enviado=orange["editionAt"])})
+    fixed = build([lost(river, "2026-11-10T17:00:00Z")], unread, [fix], hours=5)
+    assert fixed["corrections"] and said in texts(fixed, unread["edition"])
+
+
+def test_only_the_reading_of_that_same_warning_makes_its_level_true():
+    """Que otro río se haya leído después de la comprobación no hace cierto el error de este; ni una lectura nueva de este, lo que dijo una baja
+    de antes, cuando todavía se leía."""
+    river, other = aviso(deps=("20",), num=470), aviso(rank=1, deps=("20",), num=480)
+    both = build([river, other], build([]), hours=1)
+    unread = [lost(river, "2026-11-10T17:00:00Z"), lost(other, "2026-11-10T19:00:00Z")]
+    doc = build(unread, build(unread, both, hours=5), [row(clave=OTHER_KEY, lugares=table(d20="ninguno"))], hours=6)
+    assert texts(doc, 3) == ["Piura: estaba en amarillo y no se pudo confirmar si el aviso sigue."]
+
+    down = build([aviso(rank=1, deps=("20",), num=470)], build([river], build([]), hours=1), hours=2)
+    assert texts(down, 3) == ["Piura baja de rojo a amarillo."]
+    again = build([river], down, hours=6)
+    doc = build([lost(river, "2026-11-10T21:00:00Z")], again, [row(clave=OTHER_KEY, lugares=table(d20="amarillo"))], hours=30)
+    assert doc["corrections"] and [a["rank"] for a in doc["unconfirmed"]] == [3]
+    assert "Piura baja de rojo a amarillo." not in texts(doc, 3)
+
+
+def _unread_red_in_piura(doc) -> bool:
+    """La edición lo cuenta en rojo sin confirmar, y dice dónde."""
+    return [a["rank"] for a in doc["unconfirmed"]] == [3] and "Piura: estaba en rojo y no se pudo confirmar si el aviso sigue." in texts(doc, doc["edition"])
+
+
+def test_a_level_we_had_only_announced_does_not_stand_as_true():
+    """Piura en amarillo por error, con un naranja anunciado para mañana, que también era del error. La corrección habla del amarillo, que es lo que
+    dijimos: el naranja de esa copia no es un nivel que hubiera, y «Piura baja de amarillo a sin avisos» no fue cierto."""
+    wrong = zoned({"20": 1}, tomorrow={"20": 2})
+    first = build([zoned({"20": 1})], build([]), hours=1)
+    gone = build([], build([wrong], first, hours=2), hours=3)
+    fix = row(hasta=gone["editionAt"], lugares={"20": place(decia="amarillo", dice="ninguno", fecha=first["editionAt"], enviado=first["editionAt"], importante=False)})
+    doc = build([], gone, [fix], hours=5)
+    assert gone["changes"] and doc["corrections"]
+    assert not [t for t in texts(doc, gone["edition"]) if t.startswith("Piura baja")]
+
+
+def test_a_red_read_after_we_checked_is_not_taken_for_our_error():
+    """La corrección del río (470) esperaba porque el sitio lo seguía leyendo en rojo, y después su lista dejó de leerse. Ese rojo es de después de
+    la comprobación y puede ser cierto: el Boletín decía «sin avisos rojos» y no contaba ninguno sin confirmar."""
+    river, fixes = aviso(deps=("20",), num=470), [row(clave=OTHER_KEY, lugares=table(d20="ninguno"))]
+    held = build([river], build([river], build([]), hours=1), fixes, hours=6)
+    assert held["correctionsHeld"] and not held["corrections"]
+    after = lambda read: build([lost(river, read)], held, fixes, hours=30)  # noqa: E731
+    for read in ("2026-11-10T21:00:00Z", None):
+        doc = after(read)
+        assert doc["corrections"] and "1 sin confirmar" in doc["email"]["subject"], read
+        assert _unread_red_in_piura(doc), read
+    # Leído a la misma hora de la comprobación, o antes, es la copia con el error.
+    assert [after(read)["unconfirmed"] for read in ("2026-11-10T18:00:00Z", "2026-11-10T17:59:00Z")] == [[], []]
+
+
+def test_a_river_hidden_by_our_error_is_still_told_when_that_is_corrected():
+    """El río rojo se dejó de leer con otro aviso mal leído en rojo ahí, y ese terminó. Al corregirlo, la baja desaparecía de las ediciones: quien
+    recibe el resumen semanal no leía en ninguna parte que falta confirmar el rojo de Piura."""
+    river, wrong = aviso(deps=("20",), num=470), aviso(deps=("20",))
+    hidden = build([wrong, lost(river)], build([wrong, river], build([]), hours=1), hours=2)
+    ended = build([lost(river)], hidden, hours=3)
+    said = "Piura: estaba en rojo y no se pudo confirmar si el aviso sigue."
+    assert texts(ended, 3) == [said]
+    fixed = build([lost(river)], ended, [row(lugares=table(d20="amarillo"))], hours=5)
+    assert texts(fixed, 3) == [said]
+    # Con el río ya dicho, el amarillo mal leído de otro aviso no fue una baja, ni vuelve a decir lo del río.
+    low = aviso(rank=1, deps=("20",))
+    later = build([lost(river)], build([low, lost(river)], build([lost(river)], build([river], build([]), hours=1), hours=2), hours=3), hours=4)
+    assert texts(later, later["edition"]) == ["Piura baja de amarillo a sin avisos."]
+    fixed = build([lost(river)], later, [row(lugares={"20": place(decia="amarillo", dice="ninguno", edicion=3, fecha="2026-11-10T18:00:00+00:00", enviado="2026-11-10T18:00:00+00:00")})], hours=6)
+    assert [t[:17] for t in texts(fixed, later["edition"])] == ["Corregido después"]
+    # Si el error era el del propio río, no queda nada que decir: Piura no estuvo en rojo.
+    ours = build([lost(river)], ended, [row(lugares=table(d20="amarillo")), row(clave=OTHER_KEY, id="b", lugares=table(d20="ninguno"))], hours=5)
+    assert texts(ours, 3) == ["Piura baja de amarillo a sin avisos."]
+
+
+@pytest.mark.parametrize("says, told", [
+    ("ninguno", "Piura: amarillo; llega a rojo desde mié 11 nov, 00:00."),
+    ("naranja", "Piura: estaba en naranja y no se pudo confirmar si el aviso sigue. Con lo que sí se leyó, amarillo. En los próximos días, rojo.")])
+def test_a_drop_with_a_red_ahead_says_only_what_is_still_unconfirmed(says, told):
+    """El río rojo se dejó de leer el día que terminó un naranja, con amarillo hoy y rojo mañana por otro aviso. Ese rojo del río fue un error
+    nuestro."""
+    river, ends, ahead = aviso(deps=("20",), num=470), aviso(rank=2, deps=("20",)), zoned({"20": 1}, num=480, tomorrow={"20": 3})
+    items = [closed(ends, "cancelled"), ahead, lost(river)]
+    dropped = build(items, build([ends, ahead, river], build([]), hours=1), hours=3)
+    assert texts(dropped, 3)[1].startswith("Piura: estaba en rojo y no se pudo confirmar si el aviso sigue.")
+    fixes = [row(clave=OTHER_KEY, lugares={"20": place(dice=says)})]
+    assert texts(build(items, dropped, fixes, hours=5), 3)[1:] == [told]
+    # Las ediciones de antes de este cambio no guardaban lo que viene después: la frase queda como estaba.
+    old = copy.deepcopy(dropped)
+    (drop,) = [c for c in old["recent"][0]["changes"] if "unread" in c]
+    del drop["later"], drop["unread"], drop["unreadKeys"]
+    drop["text"] = "Piura: amarillo; llega a rojo desde mié 11 nov, 00:00."
+    assert texts(build(items, old, fixes, hours=5), 3)[1:] == [drop["text"]]
+
+
+def test_a_drop_from_another_red_says_the_level_the_unread_river_really_had():
+    """Piura estaba en rojo por otro aviso, que terminó, y por el río, que era naranja y se leyó rojo."""
+    river, ends = aviso(deps=("20",), num=470), aviso(deps=("20",))
+    dropped = build([closed(ends, "cancelled"), lost(river)], build([ends, river], build([]), hours=1), hours=3)
+    fixed = build([closed(ends, "cancelled"), lost(river)], dropped, [row(clave=OTHER_KEY, lugares={"20": place(dice="naranja")})], hours=5)
+    assert texts(fixed, 3)[1:] == ["Piura estaba en rojo, y no se pudo confirmar si sigue su aviso naranja."]
+
+
+def test_an_old_drop_nobody_could_confirm_keeps_its_level_after_a_correction():
+    """Como la de arriba, con el error en el nivel de antes: el rojo del 462, y el naranja del río que no se pudo leer."""
+    river = aviso(rank=2, deps=("20",), num=470)
+    plain = build([lost(river)], build([aviso(deps=("20",)), river], build([]), hours=1), hours=3)
+    (drop,) = [c for c in plain["recent"][0]["changes"] if "unread" in c]
+    drop["unread"] = True
+    del drop["unreadKeys"]
+    fixed = build([lost(river)], plain, [row(lugares=table(d20="ninguno"))], hours=5)
+    assert texts(fixed, 3) == ["Piura: estaba en naranja y no se pudo confirmar si el aviso sigue."]
+
+
+def test_a_level_of_another_warning_that_has_not_started_does_not_go_on():
+    """«El nivel rojo sigue por otro aviso», con el rojo del 470 recién para mañana."""
+    other = zoned({"20": 1, "24": 1}, num=470, tomorrow={"20": 3, "24": 1})
+    fixed = build([aviso(rank=1), other], build([aviso(), other], build([]), hours=1), [row()], hours=3)
+    assert mail(fixed)[2][0].endswith("llega a rojo desde mié 11 nov, 00:00. El nivel rojo viene de otro aviso, no del que corregimos.")
+    # Dijimos naranja y el otro aviso da rojo: el nivel que viene de él es el rojo.
+    ours = build([zoned({"20": 1, "24": 1}), other], build([zoned({"20": 2, "24": 1}), other], build([]), hours=1), [row(lugares={"20": place(decia="naranja")})], hours=3)
+    assert mail(ours)[2][0].endswith("llega a rojo desde mié 11 nov, 00:00. El nivel rojo viene de otro aviso, no del que corregimos.")
+    red = aviso(deps=("20",), num=470)
+    ours = build([aviso(rank=1), red], build([aviso(rank=2), red], build([]), hours=1), [row(lugares={"20": place(decia="naranja")})], hours=3)
+    assert mail(ours)[2][0].endswith("El nivel rojo sigue por otro aviso, no por el que corregimos.")
+    # El otro ya da naranja hoy, y rojo mañana: el que sigue es el naranja.
+    both = zoned({"20": 2, "24": 1}, num=470, tomorrow={"20": 3, "24": 1})
+    ours = build([aviso(rank=1), both], build([aviso(rank=2), both], build([]), hours=1), [row(lugares={"20": place(decia="naranja")})], hours=3)
+    assert mail(ours)[2][0].endswith("llega a rojo desde mié 11 nov, 00:00. El nivel naranja sigue por otro aviso, no por el que corregimos.")
+    only = zoned({"24": 1}, num=470, tomorrow={"20": 3, "24": 1})
+    only["geo"]["places"].append({"code": "20", "level": "departamento"})
+    fixed = build([aviso(rank=1, deps=("24",)), only], build([aviso(), only], build([]), hours=1), [row(lugares=table(d20=C.NOTHING, d24="amarillo"))], hours=3)
+    assert mail(fixed)[2][0].endswith("Desde mié 11 nov, 00:00. El nivel rojo viene de otro aviso, no del que corregimos.")
 
 
 @pytest.mark.parametrize("motivo, said", [("lectura", "Leímos mal el aviso."), ("cancelacion", "era una cancelación."), ("simulacro", "era un simulacro o una prueba.")])
@@ -668,6 +959,50 @@ def test_the_same_error_twice_is_told_twice(sent, tmp_path, listed):
     assert done["corrections"][0]["rows"][0]["ref"] != fixed["corrections"][0]["rows"][0]["ref"]
 
 
+def test_the_answer_to_a_doubt_goes_out_even_if_it_is_the_first_one_again(sent, tmp_path, listed):
+    """Corregida a amarillo, puesta en duda y corregida otra vez a amarillo: la última respuesta se daba por contada, y quien recibió
+    «Sin confirmar… trátelo como vigente» se quedaba con eso."""
+    right = zoned({"20": 1, "24": 3})
+    first = write(sent, tmp_path, listed, "20=amarillo")
+    fixed = build([right], sent, [first], hours=3)
+    doubt = write(fixed, tmp_path, listed, "20=sin-confirmar")
+    open_ = build([right], fixed, [first, doubt], hours=5)
+    assert [r["kind"] for r in open_["corrections"][0]["rows"]] == ["duda"] and "Sin confirmar" in open_["summary"]
+    again = write(open_, tmp_path, listed, "20=amarillo")
+    done = build([right], open_, [first, doubt, again], hours=7)
+    assert [(r["dep"], r["kind"]) for r in done["corrections"][0]["rows"]] == [("20", "error")] and "Sin confirmar" not in done["summary"]
+    # Con otro departamento en la tabla, el de la duda desaparecía sin decir nada.
+    both = write(open_, tmp_path, listed, "20=amarillo", "24=naranja")
+    assert deps(build([zoned({"20": 1, "24": 2})], open_, [first, doubt, both], hours=7)) == ["20", "24"]
+
+
+def test_the_same_error_again_after_a_doubt_is_something_new_to_tell(sent, tmp_path, listed):
+    """Dijimos naranja y rojo, y era amarillo. Después, otra vez naranja, que se puso en duda, y otra vez rojo. La segunda corrección cuenta
+    desde el primer naranja, como la primera: tenía la misma anotación, y a quien recibió el segundo rojo no le llegaba nada."""
+    at = lambda level: zoned({"20": level, "24": 3})  # noqa: E731
+    red = build([at(3)], build([at(2)], build([]), hours=1), hours=2)
+    first = write(red, tmp_path, listed, "20=amarillo")
+    orange = build([at(2)], build([at(1)], red, [first], hours=3), [first], hours=4)
+    doubt = write(orange, tmp_path, listed, "20=sin-confirmar")
+    again = build([at(3)], build([at(2)], orange, [first, doubt], hours=5), [first, doubt], hours=6)
+    second = write(again, tmp_path, listed, "20=amarillo")
+    a, b = (C.places(r)[0] for r in (first, second))
+    assert (a.said, a.says, a.first) == (b.said, b.says, b.first) and a.ref != b.ref
+
+
+def test_the_second_time_of_an_error_put_in_doubt_first_is_told_too(sent, tmp_path, listed):
+    """El mismo error dos veces, y la segunda se puso primero en duda: la edición decía «Piura baja de rojo a amarillo»."""
+    right = zoned({"20": 1, "24": 3})
+    first = write(sent, tmp_path, listed, "20=amarillo")
+    wrong = build([aviso()], build([right], sent, [first], hours=3), [first], hours=5)
+    doubt = write(wrong, tmp_path, listed, "20=sin-confirmar")
+    open_ = build([aviso()], wrong, [first, doubt], hours=7)
+    second = write(open_, tmp_path, listed, "20=amarillo")
+    done = build([right], open_, [first, doubt, second], hours=9)
+    assert [(r["dep"], r["kind"]) for r in done["corrections"][0]["rows"]] == [("20", "error")]
+    assert drops(done, done["edition"]) == []
+
+
 def test_what_a_withdrawn_correction_said_can_be_wrong_too(sent, tmp_path, listed):
     """Corregida a amarillo, Piura volvió a rojo y la corrección se retiró. Si el aviso no le daba ningún nivel, también estaba mal el
     amarillo que leyó quien recibió solo la edición corregida."""
@@ -679,13 +1014,14 @@ def test_what_a_withdrawn_correction_said_can_be_wrong_too(sent, tmp_path, liste
     assert (p["decia"], p["edicion"], p["enviado"]) == ("rojo", back["edition"], fixed["editionAt"])
 
 
-def test_a_doubt_that_ended_with_the_warning_is_another_when_it_comes_back(sent, tmp_path, listed, capsys):
+@pytest.mark.parametrize("mark", ["", "cancelled", "replaced"], ids=["desaparece", "cancelado", "reemplazado"])
+def test_a_doubt_that_ended_with_the_warning_is_another_when_it_comes_back(sent, tmp_path, listed, capsys, mark):
     first = write(sent, tmp_path, listed, "20=sin-confirmar")
     doubt = build([aviso()], sent, [first], hours=3)
     # Mientras la duda sigue publicada es la misma: confirmarla les toca a todos los que recibieron el nivel.
     assert write(doubt, tmp_path, listed, "20=rojo")["lugares"]["20"]["enviado"] == sent["editionAt"]
     listed.write_text(json.dumps({"schema": C.SCHEMA, "correcciones": [first]}), encoding="utf-8")
-    ended = build([], doubt, [first], hours=5)
+    ended = build([closed(aviso(), mark)] if mark else [], doubt, [first], hours=5)
     capsys.readouterr()
     assert run(ended, tmp_path, KEY, "--dice", "20=sin-confirmar", *LINK) == 0 and "no saldría ningún correo" in capsys.readouterr().out
     back = build([aviso()], ended, [first], hours=7)
@@ -694,6 +1030,207 @@ def test_a_doubt_that_ended_with_the_warning_is_another_when_it_comes_back(sent,
     # Y la frase de la edición 2 tampoco sale en un resumen pendiente con el rojo que nunca se confirmó.
     done = build([zoned({"20": 1, "24": 3})], back, [first, second], hours=9)
     assert texts(done, 2)[0].startswith("Nuevo aviso rojo del SENAMHI: lluvias intensas en Tumbes, hasta ")
+
+
+def test_the_level_of_a_warning_that_is_back_answers_the_doubt_it_left(sent, tmp_path, listed):
+    """El rojo se puso en duda, el aviso salió del sitio y volvió en amarillo. Confirmar ese amarillo no le decía nada a quien leyó «rojo,
+    sin confirmar»."""
+    first = write(sent, tmp_path, listed, "20=sin-confirmar")
+    back = build([aviso(rank=1)], build([], build([aviso()], sent, [first], hours=3), [first], hours=5), [first], hours=7)
+    p = write(back, tmp_path, listed, "20=amarillo")["lugares"]["20"]
+    assert (p["decia"], p["dice"], p["enviado"]) == ("rojo", "amarillo", sent["editionAt"])
+
+
+def test_a_level_given_in_decia_wins_over_the_doubt(sent, tmp_path, listed, capsys):
+    """El rojo era cierto; el aviso salió, volvió en amarillo y solo ese se confirma. Sin mirar ``--decia``, el correo decía que el rojo fue un
+    error nuestro."""
+    first = write(sent, tmp_path, listed, "20=sin-confirmar")
+    back = build([aviso(rank=1)], build([], build([aviso()], sent, [first], hours=3), [first], hours=5), [first], hours=7)
+    capsys.readouterr()
+    assert run(back, tmp_path, KEY, "--dice", "20=amarillo", *LINK) == 0
+    assert ("OJO: después de la duda, el aviso dio menos nivel en 20 (Piura), y el correo dirá que el nivel rojo fue un error. Si era cierto y bajó "
+            "después, dé --dice 20=rojo.") in capsys.readouterr().out
+    p = write(back, tmp_path, listed, "20=amarillo", more=("--decia", "20=amarillo"))["lugares"]["20"]
+    assert (p["decia"], p["dice"]) == ("amarillo", "amarillo") and "OJO: después de la duda" not in capsys.readouterr().out
+    # Sin ninguna baja después de la duda, la respuesta no necesita ese aviso.
+    listed.write_text(json.dumps({"schema": C.SCHEMA, "correcciones": [first]}), encoding="utf-8")
+    assert run(build([aviso()], sent, [first], hours=3), tmp_path, KEY, "--dice", "20=amarillo", *LINK) == 0
+    assert "OJO: después de la duda" not in capsys.readouterr().out
+
+
+def test_a_level_given_in_decia_wins_though_another_warning_kept_the_place_red(sent, tmp_path, listed, capsys):
+    """Lo mismo con el aviso N° 470 en rojo en Piura todo el tiempo: el departamento nunca bajó."""
+    other = aviso(deps=("20",), num=470)
+    before = build([aviso(), other], build([]), hours=1)
+    first = write(before, tmp_path, listed, "20=sin-confirmar")
+    back = build([aviso(rank=1), other], build([other], build([aviso(), other], before, [first], hours=3), [first], hours=5), [first], hours=7)
+    assert drops(back, back["edition"]) == []
+    capsys.readouterr()
+    assert run(back, tmp_path, KEY, "--dice", "20=amarillo", *LINK) == 0
+    assert "OJO: después de la duda, el aviso dio menos nivel en 20 (Piura)" in capsys.readouterr().out
+    p = write(back, tmp_path, listed, "20=amarillo", more=("--decia", "20=amarillo"))["lugares"]["20"]
+    assert (p["decia"], p["dice"]) == ("amarillo", "amarillo") and "OJO: después de la duda" not in capsys.readouterr().out
+
+
+def _after_the_doubt(sent, rows, *lists):
+    """Las ediciones que siguen a la que puso Piura en duda."""
+    doc = build([aviso(), *(it for it in lists[-1] if "470" in it["title"])], sent, rows, hours=3)
+    for k, items in enumerate(lists):
+        doc = build(items, doc, rows, hours=5 + 2 * k)
+    return doc
+
+
+OTHER = aviso(deps=("20",), num=470)
+
+
+@pytest.mark.parametrize("lists, told", [([[aviso(deps=("20", "24", "02"))]], False), ([[OTHER], [aviso(), OTHER]], False), ([[]], True)],
+                         ids=["llegó a otro departamento", "volvió en rojo", "terminó"])
+def test_the_note_about_a_lower_level_is_only_for_the_places_that_had_one(sent, tmp_path, listed, capsys, lists, told):
+    """«OJO: después de la duda, el aviso dio menos nivel en…» solo si lo dio ahí."""
+    doc = _after_the_doubt(sent, [write(sent, tmp_path, listed, "20=sin-confirmar")], *lists)
+    capsys.readouterr()
+    assert run(doc, tmp_path, KEY, "--dice", "20=amarillo", *LINK) == 0
+    assert ("OJO: después de la duda, el aviso dio menos nivel en 20 (Piura)" in capsys.readouterr().out) is told
+
+
+def test_a_warning_nobody_could_read_for_a_while_did_not_go_down(sent, tmp_path, listed, capsys):
+    """El rojo quedó en duda, un día no se pudo leer y volvió en naranja; decía amarillo. Contaba desde el naranja, y quien había leído «rojo,
+    sin confirmar» no recibía la respuesta."""
+    first = write(sent, tmp_path, listed, "20=sin-confirmar")
+    unread = build([lost(aviso())], build([aviso()], sent, [first], hours=3), [first], hours=5)
+    assert "Piura: estaba en rojo y no se pudo confirmar si el aviso sigue." in texts(unread)
+    p = write(build([aviso(rank=2)], unread, [first], hours=7), tmp_path, listed, "20=amarillo")["lugares"]["20"]
+    assert (p["decia"], p["dice"], p["enviado"]) == ("rojo", "amarillo", sent["editionAt"])
+
+
+def test_a_warning_that_ended_while_another_could_not_be_read_did_go_down(sent, tmp_path, listed):
+    """Como la de arriba, pero el que no se pudo leer ese día es el río: el 462, en duda, sí terminó, y después volvió mal leído. El rojo de
+    antes fue cierto o no se sabe: el error cuenta desde que volvió."""
+    river = aviso(rank=2, deps=("20",), num=470)
+    before = build([aviso(), river], build([]), hours=1)
+    first = write(before, tmp_path, listed, "20=sin-confirmar")
+    ended = build([lost(river)], build([aviso(), river], before, [first], hours=3), [first], hours=5)
+    assert any("unread" in c for c in ended["changes"])
+    back = build([aviso(), river], ended, [first], hours=7)
+    p = write(back, tmp_path, listed, "20=amarillo")["lugares"]["20"]
+    assert (p["edicion"], p["enviado"]) == (back["edition"], back["editionAt"])
+    # Uno de otro departamento que ese día no se pudo leer no dice nada de este.
+    far = lost(aviso(rank=2, deps=("24",), num=480))
+    assert [c.get("unreadKeys") for c in build([far], sent, hours=3)["changes"] if c.get("dep") == "20"] == [None]
+
+
+def test_a_level_given_in_decia_counts_from_the_confirmation(tmp_path, listed, capsys):
+    """El rojo quedó en duda y se confirmó; después bajó, y el naranja se leyó mal. La corrección decía «dijimos nivel rojo y el aviso decía
+    amarillo» a quien acababa de leer que el rojo era correcto."""
+    rows, doc = [], build([aviso()], build([aviso(rank=2)], build([]), hours=1), hours=2)
+    for word in ("sin-confirmar", "rojo"):
+        rows.append(write(doc, tmp_path, listed, f"20={word}"))
+        doc = build([aviso()], doc, rows, hours=2 + len(rows))
+    low = build([aviso(rank=2)], doc, rows, hours=8)
+    # Sin ``--decia``, lo que estuvo mal es la confirmación. Y si después no se dijo nada más de ese lugar, no hay desde dónde contar.
+    more = build([aviso(deps=("20", "24", "02"))], doc, rows, hours=8)
+    for later, decia in ((low, ()), (more, ("--decia", "20=rojo"))):
+        capsys.readouterr()
+        assert run(later, tmp_path, KEY, "--dice", "20=amarillo", *LINK, *decia) == 0
+        assert "dijimos nivel rojo y el aviso decía amarillo" in capsys.readouterr().out
+    p = write(low, tmp_path, listed, "20=amarillo", more=("--decia", "20=naranja"))["lugares"]["20"]
+    assert (p["decia"], p["dice"], p["edicion"], p["enviado"]) == ("naranja", "amarillo", low["edition"], low["editionAt"])
+
+
+def test_a_lower_level_in_the_edition_that_confirms_the_red_counts_too(sent, tmp_path, listed):
+    """Como la de arriba, con el naranja mal leído en la misma edición que confirma el rojo."""
+    rows = [write(sent, tmp_path, listed, "20=sin-confirmar")]
+    doubted = build([aviso()], sent, rows, hours=3)
+    rows.append(write(doubted, tmp_path, listed, "20=rojo"))
+    low = build([aviso(rank=2)], doubted, rows, hours=5)
+    p = write(low, tmp_path, listed, "20=amarillo", more=("--decia", "20=naranja"))["lugares"]["20"]
+    assert (p["decia"], p["dice"], p["edicion"], p["enviado"]) == ("naranja", "amarillo", low["edition"], low["editionAt"])
+
+
+def test_a_red_that_came_back_with_its_confirmation_counts_from_there(sent, tmp_path, listed):
+    """El rojo en duda bajó de verdad, y volvió mal leído en la misma edición que publicó que el de antes era correcto."""
+    rows = [write(sent, tmp_path, listed, "20=sin-confirmar")]
+    doubted = build([aviso()], sent, rows, hours=3)
+    rows.append(write(doubted, tmp_path, listed, "20=rojo"))
+    red = build([aviso()], build([aviso(rank=1)], doubted, rows[:1], hours=5), rows, hours=7)
+    p = write(red, tmp_path, listed, "20=amarillo", more=("--decia", "20=rojo"))["lugares"]["20"]
+    assert (p["decia"], p["dice"], p["edicion"], p["enviado"]) == ("rojo", "amarillo", red["edition"], red["editionAt"])
+
+
+def test_an_answer_that_did_not_go_out_is_not_replaced_by_decia(sent, tmp_path, listed):
+    """El rojo está en duda, ya se escribió que era correcto y no ha salido: corregir solo el naranja dejaba sin respuesta a quien leyó la duda."""
+    more, first = ("--decia", "20=naranja"), write(sent, tmp_path, listed, "20=sin-confirmar")
+    doubted = build([aviso()], sent, [first], hours=3)
+    yes = write(doubted, tmp_path, listed, "20=rojo")
+    low = build([aviso(rank=2)], doubted, [first], hours=5)
+    with pytest.raises(SystemExit, match=r"en duda en 20 \(Piura\) era correcto, y todavía no salió.*Publíquela primero"):
+        run(low, tmp_path, KEY, "--dice", "20=amarillo", *LINK, *more)
+    assert run(low, tmp_path, KEY, "--dice", "24=amarillo", *LINK, "--decia", "24=naranja") == 0, "de otro departamento sí"
+    out = build([aviso(rank=2)], low, [first, yes], hours=7)
+    p = write(out, tmp_path, listed, "20=amarillo", more=more)["lugares"]["20"]
+    assert (p["decia"], p["dice"], p["edicion"]) == ("naranja", "amarillo", low["edition"]), "salió antes que la respuesta"
+
+
+def test_an_answer_that_went_out_does_not_wait_for_the_row_of_another_place(sent, tmp_path, listed):
+    """La respuesta de Piura ya salió; lo que falta publicar es de Tumbes. La orden se detenía diciendo que la de Piura no había salido."""
+    first = write(sent, tmp_path, listed, "20=sin-confirmar")
+    doubted = build([aviso()], sent, [first], hours=3)
+    yes = write(doubted, tmp_path, listed, "20=rojo")
+    answered = build([aviso()], doubted, [first, yes], hours=5)
+    write(answered, tmp_path, listed, "24=naranja")
+    low = build([aviso(rank=2)], answered, [first, yes], hours=7)
+    p = write(low, tmp_path, listed, "20=amarillo", more=("--decia", "20=naranja"))["lugares"]["20"]
+    assert (p["decia"], p["dice"], p["edicion"]) == ("naranja", "amarillo", low["edition"])
+
+
+@pytest.mark.parametrize("doubt_out, second", [(False, "20=rojo"), (True, "20=ninguno")], ids=["nadie leyó la duda", "la respuesta era otra"])
+def test_decia_can_replace_what_nobody_waits_for(sent, tmp_path, listed, doubt_out, second):
+    """Si la duda tampoco salió, nadie espera la respuesta. Y una corrección que dice que el rojo estaba mal no dice que era correcto."""
+    first = write(sent, tmp_path, listed, "20=sin-confirmar")
+    doc = build([aviso()], sent, [first] if doubt_out else [], hours=3)
+    write(doc, tmp_path, listed, second)
+    low = build([aviso(rank=2)], doc, [first] if doubt_out else [], hours=5)
+    assert run(low, tmp_path, KEY, "--dice", "20=amarillo", *LINK, "--decia", "20=naranja") == 0
+
+
+def test_a_doubt_still_open_is_answered_whatever_decia_says(sent, tmp_path, listed):
+    """El rojo sigue en duda y después se leyó naranja: contar solo desde el naranja dejaba sin respuesta a quien leyó la duda."""
+    first = write(sent, tmp_path, listed, "20=sin-confirmar")
+    doc = build([aviso(rank=2)], build([aviso()], sent, [first], hours=3), [first], hours=5)
+    assert write(doc, tmp_path, listed, "20=amarillo", more=("--decia", "20=naranja"))["lugares"]["20"]["decia"] == "rojo"
+
+
+@pytest.mark.parametrize("before", ["20=sin-confirmar", "20=amarillo"], ids=["duda sin publicar", "error corregido"])
+def test_a_drop_is_only_asked_about_after_a_published_doubt(sent, tmp_path, listed, capsys, before):
+    """«Después de la duda, el aviso bajó» sería falso si nadie leyó la duda todavía, o si lo de antes fue una corrección."""
+    low = [zoned({"20": 1, "24": 3})]
+    if before == "20=sin-confirmar":
+        doc = build(low, sent, hours=3)
+        write(doc, tmp_path, listed, before, more=("--decia", "20=rojo"))
+    else:
+        first = write(sent, tmp_path, listed, before)
+        doc = build(low, build([aviso()], build(low, sent, [first], hours=3), [first], hours=5), [first], hours=7)
+    capsys.readouterr()
+    assert write(doc, tmp_path, listed, "20=amarillo", more=("--decia", "20=rojo"))["lugares"]["20"]["decia"] == "rojo"
+    assert "después de la duda" not in capsys.readouterr().out
+
+
+def test_a_doubt_does_not_reach_back_to_an_error_already_corrected(tmp_path, listed):
+    """El rojo de mañana de la 2 fue un error y se corrigió en la 3. En la 4 el aviso se leyó mal otra vez y quedó en duda. Repetir la duda la
+    llevaba hasta la 2, y el correo de «sin confirmar» salía dos veces."""
+    rows, doc = [], build([zoned({"20": 1}, tomorrow={"20": 3})], build([]), hours=1)
+    first = doc["editionAt"]
+    rows.append(write(doc, tmp_path, listed, "20=amarillo"))
+    doc = build([zoned({"20": 3})], build([zoned({"20": 1})], doc, rows, hours=2), rows, hours=3)
+    again = doc["editionAt"]
+    for hour in (4, 5):
+        rows.append(write(doc, tmp_path, listed, "20=sin-confirmar"))
+        doc = build([zoned({"20": 3})], doc, rows, hours=hour)
+        assert rows[-1]["lugares"]["20"]["enviado"] == again
+    assert doc["edition"] == 5, "la segunda duda dice lo mismo: no hay nada nuevo que mandar"
+    # La respuesta sí cuenta desde el principio: la duda tomó el lugar de la primera corrección, y con n8n parado pudo no llegarle a alguien.
+    p = write(doc, tmp_path, listed, "20=amarillo")["lugares"]["20"]
+    assert (p["edicion"], p["enviado"]) == (4, first)
 
 
 def test_a_doubt_that_the_site_no_longer_shows_is_answered_since_its_first_level(tmp_path, listed):
@@ -766,6 +1303,15 @@ def test_a_confirmed_level_that_the_warning_no_longer_gives_is_corrected_too(tmp
     # Si el aviso sigue dando ese naranja, a quien solo recibió el naranja no hay nada que corregirle.
     listed.write_text(json.dumps({"schema": C.SCHEMA, "correcciones": [sure]}), encoding="utf-8")
     assert write(wrong, tmp_path, listed, "20=naranja")["lugares"]["20"]["enviado"] == wrong["editionAt"]
+
+
+def test_a_second_correction_does_not_stretch_the_dates_of_the_first_error(sent):
+    """Se escribió dos ediciones después. Piura ya estaba bien en ellas: a quien solo recibió esas no hay nada que corregirle."""
+    first, right = row(lugares=table(d20="amarillo")), zoned({"20": 1, "24": 3})
+    fixed = build([right, aviso(num=470, deps=("15",))], build([right], sent, [first], hours=3), [first], hours=4)
+    second = row(id="2026-11-10-aviso-462-2", hasta=fixed["editionAt"], lugares=table(d20="amarillo", d24="amarillo"))
+    done = build([aviso(rank=1)], fixed, [first, second], hours=5)
+    assert {r["dep"]: r["sent"][1] for r in done["corrections"][0]["rows"]} == {"20": sent["editionAt"], "24": fixed["editionAt"]}
 
 
 def test_an_error_said_while_another_correction_waits_counts_from_its_own_edition(tmp_path, listed):
@@ -886,7 +1432,7 @@ def test_a_warning_keeps_the_level_it_gave_to_each_place():
     """La frase nombra solo los lugares del nivel más alto; para corregirla hace falta saber qué se dijo de los demás."""
     new = B.new_change(build([zoned({"02": 1, "20": 3})])["events"][0], NOW)
     assert new["depRanks"] == {"02": 1, "20": 3} and new["text"] == "Nuevo aviso rojo del SENAMHI: lluvias intensas en Piura, hasta vie 13 nov, 23:59."
-    assert "depRanks" not in B.new_change(build([aviso()])["events"][0], NOW)
+    assert B.new_change(build([aviso()])["events"][0], NOW)["depRanks"] == {"20": 3, "24": 3}, "sin mapa, el mismo en todos"
     up = build([zoned({"20": 3, "02": 1})], build([zoned({"20": 1, "02": 1})]), hours=1)
     assert [c["depRanks"] for c in up["changes"] if c["rule"] == "aviso-sube"] == [{"20": 3, "02": 1}]
 
@@ -905,13 +1451,30 @@ def test_a_department_that_goes_up_says_which_warning_raised_it():
     assert (c["rule"], c["dep"], c["events"]) == ("departamento-sube", "15", [KEY])
 
 
+def piura_from(doc, level):
+    """El cambio de Piura si antes estaba en ``level``."""
+    return B.dep_change(next(s for s in doc["segments"] if s["code"] == "20"), level, doc["events"])
+
+
 def test_a_sentence_about_what_comes_is_marked_for_the_late_mail():
     """n8n rehace «Piura sube de amarillo a rojo» al juntar ediciones; «llega a rojo desde…» no lo puede rehacer sin la fecha."""
-    tomorrow = build([zoned({"20": 0}, tomorrow={"20": 3})], build([]), hours=1)
-    c = B.dep_change(next(s for s in tomorrow["segments"] if s["code"] == "20"), 1, tomorrow["events"])
+    c = piura_from(build([zoned({"20": 0}, tomorrow={"20": 3})], build([]), hours=1), 1)
     assert c["ahead"] is True and c["text"] == "Piura llega a rojo desde mié 11 nov, 00:00: lluvias intensas."
-    now = build([zoned({"20": 3})], build([]), hours=1)
-    assert "ahead" not in B.dep_change(next(s for s in now["segments"] if s["code"] == "20"), 1, now["events"])
+    assert "ahead" not in piura_from(build([zoned({"20": 3})], build([]), hours=1), 1)
+
+
+def test_a_red_in_force_with_another_red_tomorrow_has_no_start_date():
+    """La tabla del boletín y su CSV decían «desde mañana» de un nivel que ya rige."""
+    doc = build([zoned({"20": 3}), zoned({"20": 0}, tomorrow={"20": 3}, num=470)])
+    (s,) = [s for s in doc["segments"] if s["code"] == "20"]
+    assert (s["rank"], s["now"], s["since"]) == (3, True, None)
+
+
+def test_a_place_that_goes_up_today_and_tomorrow_says_todays_level():
+    """Hoy ya es naranja, y eso es lo que se dice. ``later``: solo los avisos que dan el nivel que viene."""
+    up = build([zoned({"20": 2}, tomorrow={"20": 3}), zoned({"20": 1}, tomorrow={"20": 2}, num=470)], build([]), hours=1)
+    assert piura_from(up, 1)["text"] == "Piura sube de amarillo a naranja: lluvias intensas."
+    assert piura_from(up, 3)["later"] == {"rank": 3, "text": "llega a rojo desde mié 11 nov, 00:00", "events": [KEY]}
 
 
 def test_a_warning_taken_for_cancelled_goes_out_again():
@@ -923,7 +1486,8 @@ def test_a_warning_taken_for_cancelled_goes_out_again():
     still = build([aviso(aviso={"num": 462, "year": 2026, "cancelled": True}), other], gone, hours=1.5)
     assert still["edition"] == gone["edition"], "lo cancelado se dice una sola vez"
     back = build([aviso(), other], gone, hours=2)
-    assert [(c["rule"], c["tier"], c["key"]) for c in back["changes"]] == [("aviso-nuevo", "inmediata", KEY)]
+    (again,) = back["changes"]
+    assert (again["rule"], again["tier"], again["key"]) == ("aviso-nuevo", "resumen", KEY) and again["text"].startswith("Vuelve a regir el aviso")
 
 
 # --- Las bajas desde un nivel que fue un error ----------------------------------------------------------------------
@@ -960,6 +1524,16 @@ def test_a_drop_says_the_level_it_really_had(sent):
     # Lo mismo si la corrección se publica una edición después.
     late = build([aviso(rank=1)], build([aviso(rank=1)], both, hours=3), [row(hasta="2026-11-10T18:00:00+00:00")], hours=5)
     assert drops(late, late["edition"] - 1)[0] == "Piura baja de naranja a amarillo."
+
+
+def test_what_a_corrected_drop_says_now_was_not_said_then(sent):
+    """La orden pregunta qué dijimos y cuándo: el rojo de mañana, que trae la frase corregida, no lo dijo la edición del error."""
+    orange = build([aviso(rank=2)], sent, hours=2)
+    at = orange["editionAt"]
+    fix = row(hasta=at, lugares={"20": place(decia="naranja", edicion=3, fecha=at, enviado=at)})
+    told = build([zoned({"20": 1, "24": 2}), zoned({"20": 1}, tomorrow={"20": 3}, **HUAICO)], orange, [fix], hours=4)
+    said = [(s.at.isoformat(), s.ranks["20"]) for s in C.announced(told) if s.edition == 3 and "20" in s.ranks]
+    assert said == [(at, 2), (told["editionAt"], 1), (told["editionAt"], 3)]
 
 
 def test_a_drop_from_a_true_red_to_a_wrong_orange_says_the_right_level(sent):
@@ -1015,7 +1589,50 @@ def test_a_drop_that_announces_what_comes_keeps_its_sentence(sent):
     later = zoned({"20": 1}, tomorrow={"20": 3}, **HUAICO)
     both = build([aviso(deps=("20",)), later], sent, hours=2)
     done = build([later], both, [row(hasta=both["editionAt"], lugares=table(d20="naranja"))], hours=3)
-    assert drops(done, done["edition"]) == ["Piura: amarillo hasta mar 10 nov, 23:59; en los días siguientes llega a rojo."]
+    assert drops(done, done["edition"]) == ["Piura: amarillo; llega a rojo desde mié 11 nov, 00:00."]
+
+
+def test_a_red_of_tomorrow_that_was_wrong_leaves_the_saved_drop(sent, tmp_path, listed):
+    """«Piura: amarillo; llega a rojo desde mañana», con el rojo de mañana mal leído: seguía así en la edición guardada y en el canal
+    Atom, y la orden decía que ninguna edición había anunciado ese aviso en Piura."""
+    wrong = zoned({"20": 1, "24": 3}, tomorrow={"20": 3, "24": 3})
+    down = build([wrong], build([zoned({"20": 1, "24": 3}), aviso(rank=2, deps=("20",), **HUAICO)], build([]), hours=1), hours=2)
+    assert drops(down, down["edition"]) == ["Piura: amarillo; llega a rojo desde mié 11 nov, 00:00."]
+    fix = write(down, tmp_path, listed, "20=amarillo")
+    assert (fix["lugares"]["20"]["decia"], fix["lugares"]["20"]["enviado"]) == ("rojo", down["editionAt"])
+    doubt = build([wrong], down, [{**fix, "motivo": "", "lugares": {"20": {**fix["lugares"]["20"], "dice": C.UNKNOWN}}}], hours=3)
+    assert drops(doubt, down["edition"]) == ["Piura: amarillo; llega a rojo desde mié 11 nov, 00:00. Sin confirmar: el nivel rojo de Piura; trátelo como vigente."]
+    fixed = build([zoned({"20": 1, "24": 3})], down, [fix], hours=3)
+    assert drops(fixed, down["edition"]) == ["Piura baja de naranja a amarillo."]
+    # Si otro aviso trae ese mismo rojo mañana, por el mismo peligro, la frase es cierta y se queda.
+    other = zoned({"20": 1}, num=471, tomorrow={"20": 3})
+    kept = build([zoned({"20": 1, "24": 3}), other], down, [fix], hours=3)
+    assert drops(kept, down["edition"]) == ["Piura: amarillo; llega a rojo desde mié 11 nov, 00:00."] and marked(kept, down["edition"]) == []
+
+
+def test_a_rise_goes_in_the_line_of_the_warning_that_gives_that_level_there():
+    """«Sube a rojo: aviso N° 470 (sube a rojo: Tumbes)», con el 470 en amarillo en Tumbes: el rojo de Tumbes era del 462, y al corregirlo
+    esa frase quedaba igual."""
+    first = build([zoned({"24": 2}), zoned({"02": 2, "24": 1}, **HUAICO)], build([]), hours=1)
+    both = build([zoned({"24": 3}), zoned({"02": 3, "24": 1}, **HUAICO)], first, hours=2)
+    lines = {c["key"][-3:]: c["text"] for c in both["changes"] if c.get("key")}
+    assert "(sube a rojo: Tumbes)" in lines["462"] and "(sube a rojo: Áncash)" in lines["470"]
+    only = build([zoned({"24": 3, "20": 3}), zoned({"02": 3, "24": 1}, **HUAICO)], build([zoned({"24": 1, "20": 3}), zoned({"02": 2, "24": 1}, **HUAICO)], build([]), hours=1), hours=2)
+    assert "Tumbes sube de amarillo a rojo: lluvias intensas y huaicos y activación de quebradas." in texts(only, 3)
+
+
+def test_a_corrected_line_keeps_the_level_there_was_before_it(sent):
+    """n8n cuenta desde ahí lo que subió de verdad bajo el error (``movesIn`` en n8n/lib/boletin.js)."""
+    fixed = build([aviso(rank=1)], sent, [row()], hours=3)
+    gone = build([], sent, [row(lugares=table(d20=C.NOTHING, d24=C.NOTHING))], hours=3)
+    assert [c["moves"] for d in (fixed, gone) for c in marked(d)] == [{"20": [-1, 3], "24": [-1, 3]}] * 2
+    # También una subida suelta, que no iba en la línea de ningún aviso; de una baja no hace falta: quien no la leyó no bajó.
+    up = build([zoned({"24": 3, "20": 2})], build([zoned({"24": 3, "20": 1})], build([]), hours=1), hours=2)
+    rise = {"20": place(decia="naranja", dice="amarillo", edicion=3, fecha=up["editionAt"], enviado=up["editionAt"])}
+    (c,) = marked(build([zoned({"24": 3, "20": 1})], up, [row(hasta=up["editionAt"], lugares=rise)], hours=3), 3)
+    assert (c["tier"], c["moves"]) == (C.TIER, {"20": [1, 2]})
+    down = build([aviso(rank=1)], build([aviso(rank=1)], sent, hours=3), [row()], hours=5)
+    assert marked(down, 3) and not [c for c in marked(down, 3) if "moves" in c]
 
 
 def test_a_cancelled_warning_gave_no_level_before_the_drop(sent):
@@ -1024,6 +1641,107 @@ def test_a_cancelled_warning_gave_no_level_before_the_drop(sent):
     before = build([aviso(rank=2, deps=("20",)), gone], build([aviso(rank=2, deps=("20",)), aviso(deps=("20",), **HUAICO)], sent, hours=2), hours=3)
     (c,) = [c for c in build([aviso(rank=1, deps=("20",)), gone], before, hours=4)["changes"] if c["rule"] == "departamento-baja"]
     assert c["was"] == {KEY: [2, 2]}
+
+
+def closed(item, mark="cancelled"):
+    """El aviso, cancelado o reemplazado por el SENAMHI: sigue en la lista del sitio y ya no pinta nada."""
+    return {**item, "aviso": {**item["aviso"], mark: True}}
+
+
+def closing(doc, edition):
+    """Lo que va después del nombre del aviso que terminó: «(Piura baja a amarillo)…»."""
+    (c,) = [c for r in doc["recent"] if r["edition"] == edition for c in r["changes"] if c["rule"] in B.ENDS]
+    return c["text"].split("(SENAMHI)")[1].strip()
+
+
+def test_a_wrong_red_leaves_the_line_of_the_warning_that_ended(tmp_path, listed):
+    """«Reemplazado por otro aviso: el 462 (Piura baja a amarillo y llega a rojo desde mañana)», con el rojo del 470 mal leído: la corrección
+    del 470 no tocaba la línea del 462, y salía en el resumen siguiente."""
+    before = build([aviso()], build([]), hours=1)
+    old, new = closed(aviso(), "replaced"), zoned({"20": 1, "24": 1}, tomorrow={"20": 3, "24": 1}, **HUAICO)
+    wrong = build([old, new], before, hours=2)
+    coming = "(Piura baja a amarillo y llega a rojo desde mié 11 nov, 00:00; Tumbes baja a amarillo)."
+    assert closing(wrong, 3) == coming
+    assert [s.ranks for s in C.announced(wrong) if s.change["rule"] == "departamento-baja" and s.keys == ["senamhi-aviso-2026-470"]] == [{"20": 1}, {"20": 3}, {"24": 1}]
+    assert run(wrong, tmp_path, "senamhi-aviso-2026-470", "--dice", "20=amarillo", *LINK, "--escribir") == 0
+    (fix,) = json.loads(listed.read_text(encoding="utf-8"))["correcciones"]
+    doubt = {**fix, "motivo": "", "lugares": {"20": {**fix["lugares"]["20"], "dice": C.UNKNOWN}}}
+    open_ = build([old, new], wrong, [doubt], hours=3)
+    assert closing(open_, 3) == coming + " Sin confirmar: el nivel rojo de Piura; trátelo como vigente."
+    right = zoned({"20": 1, "24": 1}, **HUAICO)
+    done = build([old, right], wrong, [fix], hours=3)
+    assert closing(done, 3) == "(Piura baja a amarillo; Tumbes baja a amarillo)."
+    # Retirada la duda, la frase vuelve a ser la de antes.
+    done = build([old, right], open_, [doubt, {**fix, "id": fix["id"] + "-2"}], hours=4)
+    assert closing(done, 3) == "(Piura baja a amarillo; Tumbes baja a amarillo)."
+
+
+def test_a_place_that_never_had_the_level_does_not_drop_with_the_warning(sent):
+    """El 462 no decía nada de Piura, y después el SENAMHI lo canceló: Piura no bajó de ningún nivel."""
+    fix = row(lugares={"20": place(dice=C.NOTHING), "24": place(dice="rojo")})
+    # Se cancela en la misma edición que lo corrige, o en una anterior.
+    same = build([closed(aviso())], sent, [fix], hours=3)
+    assert closing(same, 3) == "(Tumbes baja a sin avisos)."
+    gone = build([closed(aviso())], sent, hours=3)
+    assert closing(gone, 3) == "(Piura baja a sin avisos; Tumbes baja a sin avisos)."
+    told = build([closed(aviso())], gone, [{**fix, "hasta": "2026-11-10T16:30:00+00:00"}], hours=5)
+    assert closing(told, 3) == "(Tumbes baja a sin avisos)."
+    (line,) = [c for r in told["recent"] if r["edition"] == 3 for c in r["changes"]]
+    assert (line["folded"], line["moves"]) == (["24"], {"24": [3, -1]})
+    both = build([closed(aviso())], gone, [{**row(lugares=table(d20=C.NOTHING, d24=C.NOTHING)), "hasta": "2026-11-10T16:30:00+00:00"}], hours=5)
+    assert closing(both, 3) == "."
+
+
+def test_a_drop_taken_out_of_the_closing_line_was_still_said(sent):
+    """El 470 daba amarillo en Piura y el 462, rojo por error. Al corregir el 462, «Piura baja a amarillo» sale de la línea, pero esa edición
+    lo dijo: si el amarillo también estaba mal, la corrección del 470 cuenta con ella."""
+    yellow = zoned({"20": 1}, **HUAICO)
+    wrong = build([closed(aviso()), yellow], build([aviso(), yellow], build([]), hours=1), hours=2)
+    assert closing(wrong, 3) == "(Piura baja a amarillo; Tumbes baja a sin avisos)."
+    done = build([closed(aviso()), yellow], wrong, [row(hasta=wrong["editionAt"], lugares=table(d20=C.NOTHING))], hours=3)
+    assert closing(done, 3) == "(Tumbes baja a sin avisos)."
+    assert [s.ranks for s in C.announced(done) if s.edition == 3 and "senamhi-aviso-2026-470" in s.keys] == [{"20": 1}]
+
+
+def test_a_warning_that_is_back_stays_important_if_a_place_really_went_up(sent):
+    """«Vuelve a regir» va en el resumen, salvo que suba algún departamento. Al corregir Piura, la línea perdía el rojo cierto de Tumbes."""
+    gone = build([closed(aviso())], sent, hours=2)
+    back = build([aviso()], gone, hours=3)
+    assert [(c["tier"], c["folded"]) for c in back["changes"]] == [("inmediata", ["20", "24"])]
+    at = back["editionAt"]
+    fix = lambda **says: row(hasta=at, lugares={d: place(dice=w, edicion=4, fecha=at, enviado=at) for d, w in says.items()})  # noqa: E731
+    one = build([zoned({"20": 1, "24": 3})], back, [fix(**{"20": "amarillo"})], hours=4)
+    assert [(c["tier"], c["text"].split(":")[0]) for c in marked(one, 4)] == [("inmediata", "Vuelve a regir el aviso rojo del SENAMHI")]
+    none = build([aviso(rank=1)], back, [fix(**{"20": "amarillo", "24": "amarillo"})], hours=4)
+    assert [(c["tier"], c["text"].split(":")[0]) for c in marked(none, 4)] == [("resumen", "Vuelve a regir el aviso amarillo del SENAMHI")]
+
+
+def test_a_corrected_rise_does_not_make_the_warning_new():
+    """El 462 ya era naranja en Piura, se leyó rojo y se corrigió. Con «aviso-nuevo» en esa línea, n8n creía que el aviso salió y terminó entre
+    dos correos, y callaba su cancelación (``passed``)."""
+    orange = zoned({"20": 2})
+    wrong = build([zoned({"20": 3})], build([orange], build([]), hours=1), hours=2)
+    fix = row(hasta=wrong["editionAt"], lugares={"20": place(dice="naranja", edicion=3, fecha=wrong["editionAt"], enviado=wrong["editionAt"])})
+    done = build([orange], wrong, [fix], hours=3)
+    assert [(c["rule"], c["rank"]) for c in marked(done, 3)] == [("aviso-sube", 2)]
+
+
+def test_a_warning_that_is_back_at_the_level_of_another_one_is_not_important(sent):
+    """Piura seguía en naranja por el 470. El 462 volvió en rojo por error, y era naranja: Piura no subió."""
+    orange = aviso(rank=2, deps=("20",), **HUAICO)
+    back = build([aviso(), orange], build([closed(aviso()), orange], sent, hours=2), hours=3)
+    at = back["editionAt"]
+    fix = row(hasta=at, lugares={d: place(dice=w, edicion=4, fecha=at, enviado=at) for d, w in {"20": "naranja", "24": "amarillo"}.items()})
+    done = build([zoned({"20": 2, "24": 1}), orange], back, [fix], hours=4)
+    assert [(c["tier"], c["text"].split(":")[0]) for c in marked(done, 4)] == [("resumen", "Vuelve a regir el aviso naranja del SENAMHI")]
+
+
+def test_the_correction_line_names_every_place_its_mail_talks_about(sent):
+    """n8n cuenta desde ahí lo que cambie en cada uno, aunque la corrección ya no esté (``pendingChanges``)."""
+    first, second = row(lugares=table(d20="amarillo")), row(id="2026-11-10-aviso-462-2", lugares=table(d20="amarillo", d24="amarillo"))
+    one = build([zoned({"20": 1, "24": 3})], sent, [first], hours=3)
+    two = build([aviso(rank=1)], one, [first, second], hours=5)
+    assert [(c["deps"], c["table"]) for d in (one, two) for c in d["changes"] if c["rule"] == "correccion"] == [(["20"], ["20"]), (["24"], ["20", "24"])]
 
 
 def test_a_true_yellow_that_ends_with_the_error_is_told(sent):
@@ -1072,7 +1790,7 @@ def test_a_drop_from_before_the_error_stays(sent):
 
 
 def test_an_edition_that_did_not_keep_the_levels_before_a_drop(sent):
-    """Las ediciones de antes del 26 de diciembre de 2026 no traen ``was``: cuenta el nivel del aviso que se corrige."""
+    """Las ediciones de antes de que hubiera correcciones no traen ``was``: cuenta el nivel del aviso que se corrige."""
     fixed = build([aviso(rank=1)], sent, hours=3)
     for c in fixed["recent"][0]["changes"]:
         c.pop("was", None)
@@ -1235,6 +1953,15 @@ def test_the_other_departments_are_not_declared_right_while_another_correction_w
     assert apart["correctionsHeld"] == [other["id"]] and "no encontramos error" in mail(apart)[1]
 
 
+def test_a_level_that_was_right_and_fell_later_is_confirmed_as_past(sent, tmp_path, listed):
+    """«Al revisarlo, el aviso que corregimos decía rojo ahí»: no se corrigió nada, y al revisarlo ya decía menos."""
+    doubt = write(sent, tmp_path, listed, "20=sin-confirmar")
+    low = build([zoned({"20": 1, "24": 3})], build([aviso()], sent, [doubt], hours=3), [doubt], hours=5)
+    right = write(low, tmp_path, listed, "20=rojo")
+    (now,) = build([zoned({"20": 1, "24": 3})], low, [doubt, right], hours=7)["corrections"][0]["inForce"]
+    assert now["text"].endswith(" El aviso sí llegó a rojo ahí. Si su página todavía lo dice, siga ese nivel.")
+
+
 def test_the_mail_says_the_level_we_checked_if_the_site_shows_less(sent, tmp_path, listed, capsys):
     """El arreglo dejó Piura en amarillo y el aviso decía naranja: «Piura, amarillo» era lo último que leía."""
     fix = row(lugares=table(d20="naranja", d24="amarillo"))
@@ -1243,8 +1970,21 @@ def test_the_mail_says_the_level_we_checked_if_the_site_shows_less(sent, tmp_pat
     assert "Al revisarlo" not in notes["24"]
     write(build([zoned({"20": 1, "24": 1})], sent, hours=3), tmp_path, listed, "20=naranja", "24=amarillo")
     assert "con menos nivel que el que usted da en 20 (Piura). " in capsys.readouterr().out
-    # Si el aviso ya no está en el sitio, no hay nivel que arreglar.
-    assert run(build([], sent, hours=3), tmp_path, KEY, "--dice", "20=naranja", *LINK) == 0 and "con menos nivel" not in capsys.readouterr().out
+    # Si el aviso ya no está en el sitio, puede haber terminado, o faltar.
+    gone = "OJO: el sitio ya no muestra ese aviso, y usted da un nivel en 20 (Piura). Si todavía rige, arregle también eso."
+    assert run(build([], sent, hours=3), tmp_path, KEY, "--dice", "20=naranja", "24=ninguno", *LINK) == 0
+    out = capsys.readouterr().out
+    assert gone in out and "con menos nivel" not in out
+    assert run(sent, tmp_path, KEY, "--dice", "20=naranja", *LINK) == 0 and "ya no muestra" not in capsys.readouterr().out
+
+
+def test_a_confirmed_red_that_the_site_no_longer_shows_is_noticed(sent, tmp_path, listed, capsys):
+    """Primero «no decía nada»: el sitio quitó el aviso. Después resultó cierto, y el correo confirmaba un rojo que el sitio no tiene."""
+    first = write(sent, tmp_path, listed, "20=ninguno", "24=ninguno")
+    fixed = build([], sent, [first], hours=3)
+    capsys.readouterr()
+    assert run(fixed, tmp_path, KEY, "--dice", "20=rojo", "24=naranja", *LINK) == 0
+    assert "y usted da un nivel en 20 (Piura) y 24 (Tumbes). Si todavía rige" in capsys.readouterr().out
 
 
 def test_a_confirmation_after_a_wrong_correction_says_so(sent):
@@ -1271,6 +2011,10 @@ def test_a_warning_that_got_its_maps_later_keeps_what_the_mail_said(sent, tmp_pa
     del old["recent"][0]["changes"][0]["depRanks"]
     with pytest.raises(SystemExit, match="dijimos amarillo, menos que naranja"):
         run(old, tmp_path, KEY, "--dice", "20=naranja", *LINK)
-    now = build([zoned({"20": 1, "24": 2})], sent, hours=3)
-    assert "depRanks" not in now["recent"][1]["changes"][0]
-    assert write(now, tmp_path, listed, "20=amarillo")["lugares"]["20"]["decia"] == "rojo"
+    changed = build([zoned({"20": 1, "24": 2})], copy.deepcopy(sent), hours=3)
+    del changed["recent"][1]["changes"][0]["depRanks"]
+    assert write(changed, tmp_path, listed, "20=amarillo")["lugares"]["20"]["decia"] == "rojo"
+    # Ahora se guardan. Con Tumbes todavía en rojo, la orden escribía «en Piura dijimos nivel amarillo, y es correcto» a quien leyó rojo.
+    listed.write_text(json.dumps({"schema": C.SCHEMA, "correcciones": []}), encoding="utf-8")
+    same = build([zoned({"20": 1, "24": 3})], sent, hours=3)
+    assert write(same, tmp_path, listed, "20=amarillo")["lugares"]["20"]["decia"] == "rojo"

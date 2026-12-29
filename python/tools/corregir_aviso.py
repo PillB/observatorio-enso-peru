@@ -6,7 +6,7 @@ Lee las ediciones publicadas, busca qué dijimos en cada departamento y arma la 
 
     python -m tools.corregir_aviso --listar                      # qué dijo cada edición: clave, nivel y departamentos
     python -m tools.corregir_aviso CLAVE --dice 20=amarillo 24=ninguno 02=sin-confirmar \\
-        --enlace https://www.senamhi.gob.pe/?p=aviso-meteorologico [--escribir]
+        --enlace "$enlace" [--escribir]                        # antes, enlace=$(cat): pegue la dirección, Intro y Ctrl+D
 
 ``--dice``: qué nivel da el aviso en cada departamento equivocado o dudoso. ``ninguno``: el aviso no le daba nivel. ``sin-confirmar``:
 todavía no se pudo leer; el correo pide tratarlo como vigente. Si después se sabe más, repita la orden con lo nuevo: la corrección
@@ -47,9 +47,10 @@ def draft(doc: dict, args: argparse.Namespace, now: datetime, earlier: list[dict
     """La corrección: lo que dijimos de cada departamento sale de las ediciones; lo que decía el aviso, de ``--dice``. ``earlier``:
     las ya escritas de ese aviso, de donde salen los departamentos que esta vez no se nombran."""
     before = earlier[-1] if earlier else {"lugares": {}}
-    says = _pairs(args.dice)
+    says, wrong = _pairs(args.dice), _pairs(args.decia, "--decia", C.RANKS)
     _all_named(doc, before, says)
-    table = {**before["lugares"], **_table(doc, args.clave, says, before["lugares"], _pairs(args.decia, "--decia", C.RANKS))}
+    _answer_first(doc, before, wrong)
+    table = {**before["lugares"], **_table(doc, args.clave, says, before["lugares"], wrong)}
     return {
         "id": _free_id(args.clave, now, earlier), "clave": args.clave, **_who(doc, args, before), "motivo": _why(args, before, table),
         "enlace": args.enlace, "revisado": now.isoformat(timespec="minutes"), "hasta": doc["editionAt"],
@@ -60,11 +61,30 @@ def draft(doc: dict, args: argparse.Namespace, now: datetime, earlier: list[dict
 def _all_named(doc: dict, before: dict, says: dict[str, str]) -> None:
     """Si la corrección anterior nunca salió y después dijimos algo peor en un departamento, hay que volver a mirarlo: copiarlo como
     estaba dejaría ese nivel sin corregir."""
-    unseen = before["lugares"] and before["id"] not in C._seen(doc.get("state"))
-    lost = [d for d in C.got_worse(before, C.announced(doc)) if d not in says] if unseen else []
+    lost = [d for d in C.got_worse(before, C.announced(doc)) if d not in says] if _unseen(doc, before) else []
     if lost:
         raise SystemExit(f"Después de escribir la corrección anterior, que todavía no salió, dijimos más en {_named(lost)}. Mire el aviso y "
                          f"dé también en --dice qué nivel da ahí ({' '.join(f'{d}=…' for d in lost)}).")
+
+
+def _unseen(doc: dict, before: dict) -> bool:
+    """¿Hay una corrección anterior de ese aviso que ninguna edición publicó?"""
+    return bool(before["lugares"]) and before["id"] not in C._seen(doc.get("state"))
+
+
+def _answer_first(doc: dict, before: dict, wrong: dict[str, str]) -> None:
+    """Si el nivel de antes quedó en duda y ya está escrito que era correcto, pero no salió, ``--decia`` tomaría su lugar: quien leyó la duda
+    se quedaría sin la respuesta."""
+    waits = [d for d in wrong if _unseen(doc, before) and _confirmed_only_here(doc, before, d)]
+    if waits:
+        raise SystemExit(f"La corrección anterior dice que el nivel que estaba en duda en {_named(waits)} era correcto, y todavía no salió: con "
+                         "--decia puede no llegarle a quien leyó la duda. Publíquela primero y repita la orden.")
+
+
+def _confirmed_only_here(doc: dict, before: dict, dep: str) -> bool:
+    """¿Se puso en duda ahí, y la respuesta está en ``before`` y no en el sitio? Lo que no salió puede ser la fila de otro departamento."""
+    p, key = before["lugares"].get(dep), before.get("clave")
+    return bool(p and p["dice"] == p["decia"] != _published(doc, key, dep) and _corrected_at(doc, key, dep))
 
 
 def _named(deps: list[str]) -> str:
@@ -120,25 +140,37 @@ def _table(doc: dict, key: str, says: dict[str, str], known: dict[str, dict], wr
         raise SystemExit(f"Ninguna de las últimas {len(doc['recent'])} ediciones anunció {key}. Vea --listar. Si el sitio volvió a una "
                          "publicación anterior, dé con --boletin la dirección del despliegue retirado.")
     heard = {d: [s for s in about if s.ranks.get(d, 0) <= C.RANKS[wrong.get(d, "rojo")]] for d in says}
-    return {d: _known_place(doc, key, known[d], heard[d], d, word) if d in known else _place(heard[d], d, word) for d, word in says.items()}
+    return {d: _known_place(doc, key, known[d], heard[d], d, word, wrong.get(d, "")) if d in known else _place(heard[d], d, word) for d, word in says.items()}
 
 
-def _known_place(doc: dict, key: str, known: dict, about: list[C.Said], dep: str, says: str) -> dict:
+def _known_place(doc: dict, key: str, known: dict, about: list[C.Said], dep: str, says: str, chosen: str) -> dict:
     """La fila nueva de un departamento que ya tenía una. Un nivel que se confirmó era cierto entonces; si ahora el aviso da menos,
-    también lo tiene que saber quien solo recibió ese, así que cuenta desde ahí y no desde el error de después."""
+    también lo tiene que saber quien solo recibió ese, así que cuenta desde ahí y no desde el error de después. ``chosen``: el
+    nivel que estuvo mal, si la persona lo dio en ``--decia``. Ese manda: si el de antes ya se confirmó, cuenta lo que dijimos después."""
     again = _said_again(doc, key, dep, about)
-    if known["dice"] == C.UNKNOWN and _same_doubt(doc, key, dep, again):
+    if known["dice"] == C.UNKNOWN and not chosen and (_same_doubt(doc, key, dep, again) or _was_right(again, dep, says)):
         again = []
-    confirmed = _published(doc, key, dep) == known["decia"]
-    return _place(about if confirmed else again, dep, says) if again else _now_says(known, about, dep, says)
+    if again:
+        return _place(about if _published(doc, key, dep) == known["decia"] else again, dep, says)
+    after = _since_confirmed(doc, key, dep, known, about, chosen) if chosen and known["dice"] == known["decia"] else []
+    return _place(after, dep, says) if after else _now_says(known, about, dep, says)
+
+
+def _since_confirmed(doc: dict, key: str, dep: str, known: dict, about: list[C.Said], wrong: str) -> list[C.Said]:
+    """Lo que se dijo de ese departamento desde la edición que confirmó su nivel. Uno más bajo que el confirmado pudo salir antes de la
+    respuesta, con el otro todavía en duda: cuenta desde que se dijo el confirmado."""
+    since = C._instant(known["fecha"]) if C.RANKS[wrong] < C.RANKS[known["decia"]] else _corrected_at(doc, key, dep)
+    return [s for s in about if since and s.at >= since and s.ranks.get(dep)]
 
 
 def _now_says(known: dict, about: list[C.Said], dep: str, says: str) -> dict:
     """La fila de antes con lo que ahora se sabe. Si el aviso decía todavía menos, también estaba mal lo que dijimos antes: cuenta
     desde ahí. Si después dijimos más, cuenta ese nivel. Y si salió en un cambio importante, le toca también a quien pidió solo esos.
-    Un nivel más alto que el error, y de antes, se dio por cierto al escribirla (``--decia``): sigue siéndolo."""
+    Un nivel más alto que el error, y de antes, se dio por cierto al escribirla (``--decia``): sigue siéndolo. Una duda repetida no mira lo de
+    antes: puede ser de un error que ya se corrigió. Su respuesta sí, porque con n8n parado pudo haber quien recibió aquel error y nunca
+    su corrección, que la duda reemplazó."""
     low, top, since = C.floor(says, known["decia"]), C.RANKS[known["decia"]], C._instant(known["enviado"])
-    over = [s for s in about if s.ranks.get(dep, 0) > low and (s.at >= since or s.ranks[dep] <= top)]
+    over = [s for s in about if s.ranks.get(dep, 0) > low and (s.at >= since or (says != C.UNKNOWN and s.ranks[dep] <= top))]
     return {**known, "dice": says, **_higher(known, over, dep),
             "enviado": min([known["enviado"], *(s.at.isoformat() for s in over)], key=C._instant),
             "importante": known["importante"] or any(s.urgent for s in over)}
@@ -172,13 +204,24 @@ def _same_doubt(doc: dict, key: str, dep: str, again: list[C.Said]) -> bool:
     """¿Lo que se dijo después de la duda sigue siendo lo dudado? Sí, si el aviso no bajó ahí en medio, aunque el sitio ya no lleve la
     duda: con n8n parado puede haber quien recibió el nivel y nunca la duda, y la corrección cuenta desde ese nivel."""
     since = _corrected_at(doc, key, dep)
-    fell = [C._instant(r["at"]) for r in doc["recent"] if any(_fell(c, key, dep) for c in r["changes"])]
-    return not any(since < at < again[0].at for at in fell if again)
+    return not any(since < at < again[0].at for at in _drops(doc, key, dep) if again)
+
+
+def _drops(doc: dict, key: str, dep: str) -> list[datetime]:
+    """Las fechas de las ediciones en que ese aviso bajó ahí."""
+    return [C._instant(r["at"]) for r in doc["recent"] if any(_fell(c, key, dep) for c in C.spread(r["changes"]))]
+
+
+def _was_right(again: list[C.Said], dep: str, says: str) -> bool:
+    """¿Lo que se dijo después de la duda era lo que decía el aviso? Entonces la orden contesta la duda: confirmar el amarillo de hoy dejaba
+    sin respuesta a quien leyó «rojo, sin confirmar»."""
+    return max((s.ranks[dep] for s in again), default=0) <= C.RANKS.get(says, 0)
 
 
 def _fell(c: dict, key: str, dep: str) -> bool:
-    """¿Es una baja de ese departamento, y ese aviso daba ahí lo que quedó o más? (``was``, solo en las bajas: {clave: [hoy, lo más alto]})"""
-    return c.get("dep") == dep and key in (c.get("was") or {}) and c["rank"] <= c["was"][key][1]
+    """¿Es una baja de ese departamento, y ese aviso daba ahí lo que quedó o más? (``was``, solo en las bajas: {clave: [hoy, lo más alto]})
+    Que ese día nadie pudiera volver a leerlo (``unreadKeys``) no es que bajó."""
+    return c.get("dep") == dep and key not in c.get("unreadKeys", ()) and key in (c.get("was") or {}) and c["rank"] <= c["was"][key][1]
 
 
 def _published(doc: dict, key: str, dep: str) -> str:
@@ -249,14 +292,14 @@ def other_keys(doc: dict, row: dict) -> list[str]:
 
 def preview(row: dict, doc: dict, earlier: list[dict], now: datetime) -> str:
     """El correo que saldría de la próxima edición, con las mismas reglas que la arman."""
-    fixes = C.Fixes([*earlier, row], doc["events"], doc["segments"], now, doc)
+    fixes = C.Fixes([*earlier, row], doc["events"], doc["segments"], now, doc, doc.get("unconfirmed") or [])
     ps = fixes.news(row)
     if not ps:
         return "Esos departamentos ya se corrigieron así, y esa corrección se retiró porque el aviso terminó o cambió: no saldría ningún correo."
-    mail = C.publish(row, ps, {p.dep: (p.first, p.first) for p in ps}, doc["segments"], fixes.evs)
+    mail = C.publish(row, ps, {p.dep: (p.first, p.first) for p in ps}, doc["segments"], fixes.evs, fixes.lost)
     notes = [f"Para quienes recibieron el boletín desde el {B.when(min(p.first for p in ps).isoformat())} hasta que la corrección se publique, y siguen "
              "alguno de esos departamentos."]
-    notes += [*_shown(row, ps, fixes), *_raised(ps, earlier)]
+    notes += [*_shown(row, ps, fixes), *_raised(ps, earlier), *_left_and_back(doc, row["clave"], ps, earlier)]
     others = other_keys(doc, row)
     if others:
         notes.append(f"OJO: otras claves dijeron ese nivel ahí: {', '.join(others)}. Si es el mismo aviso, haga una corrección para cada una.")
@@ -267,7 +310,10 @@ def preview(row: dict, doc: dict, earlier: list[dict], now: datetime) -> str:
 def _shown(row: dict, ps: list[C.Place], fixes: C.Fixes) -> list[str]:
     """Lo que el sitio todavía muestra de más, o de menos."""
     more = ["OJO: el sitio todavía muestra de más. La corrección no sale hasta que se arregle el dato."] if row in fixes.held else []
-    less = [p.dep for p in ps if C.shows_less(p, fixes.evs.get(row["clave"]))]
+    ev = fixes.evs.get(row["clave"])
+    less = [p.dep for p in ps if C.shows_less(p, ev)]
+    gone = [] if ev else [p.dep for p in ps if p.says in C.RANKS]
+    more += [f"OJO: el sitio ya no muestra ese aviso, y usted da un nivel en {_named(gone)}. Si todavía rige, arregle también eso."] if gone else []
     return more + ([f"OJO: el sitio muestra ese aviso con menos nivel que el que usted da en {_named(less)}. Si el aviso lo dice hoy, arregle "
                     "también eso."] if less else [])
 
@@ -278,6 +324,21 @@ def _raised(ps: list[C.Place], earlier: list[dict]) -> list[str]:
     up = [p for p in ps if p.kind == "error" and C.RANKS[p.said] > C.RANKS[before.get(p.dep, p.said)]]
     return [f"OJO: después de la corrección anterior dijimos {p.said} en {_named([p.dep])}, y el correo dirá que fue un error. Si el aviso "
             f"tuvo ese nivel y después bajó, repita la orden con --decia {p.dep}={before[p.dep]}." for p in up]
+
+
+def _left_and_back(doc: dict, key: str, ps: list[C.Place], earlier: list[dict]) -> list[str]:
+    """Un nivel en duda que ahora se da por error, de un aviso que después de la duda bajó ahí, o salió del sitio y volvió con menos: pudo
+    ser cierto hasta entonces."""
+    doubted = earlier[-1]["lugares"] if earlier else {}
+    ps = [p for p in ps if p.kind == "error" and doubted.get(p.dep, {}).get("dice") == C.UNKNOWN]
+    return [f"OJO: después de la duda, el aviso dio menos nivel en {_named([p.dep])}, y el correo dirá que el nivel {p.said} fue un error. Si era "
+            f"cierto y bajó después, dé --dice {p.dep}={p.said}." for p in ps if _gave_less(doc, key, p)]
+
+
+def _gave_less(doc: dict, key: str, p: C.Place) -> bool:
+    since = _corrected_at(doc, key, p.dep)
+    lower = [s.at for s in _about(doc, key) if 0 < s.ranks.get(p.dep, 0) < C.RANKS[p.said]]
+    return bool(since) and any(at > since for at in [*_drops(doc, key, p.dep), *lower])
 
 
 def _list(doc: dict) -> int:

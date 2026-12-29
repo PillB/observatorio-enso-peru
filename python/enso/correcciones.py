@@ -29,7 +29,7 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Iterable, Iterator, NamedTuple, Optional
+from typing import Any, Callable, Iterable, Iterator, NamedTuple, Optional
 
 from . import boletin as B
 
@@ -66,7 +66,7 @@ DROP = "departamento-baja"
 LEVEL = ("departamento-sube", DROP)
 #: Lo que se guarda de un cambio corregido, para ``tools.corregir_aviso``: qué dijimos, si después hay que corregir otro lugar.
 #: ``correctedAt``: desde cuándo sale con la frase nueva, que también puede estar mal en un lugar que la primera no nombraba.
-SAID = ("key", "events", "rank", "deps", "depRanks", "tier", "text")
+SAID = ("key", "events", "rank", "later", "deps", "depRanks", "tier", "text")
 NOT_SAFE = "Esta corrección no quiere decir que no haya peligro."
 OLD = datetime(2000, 1, 1, tzinfo=timezone.utc)
 
@@ -201,8 +201,9 @@ class Place(NamedTuple):
 
     @property
     def ref(self) -> str:
-        """Lo que n8n anota como tratado: si la tabla cambia en este departamento, es otra cosa que contar."""
-        return f"{self.dep}:{self.said}:{self.says}:{int(self.first.timestamp())}"
+        """Lo que n8n anota como tratado: si la tabla cambia en este departamento, es otra cosa que contar. Con las dos fechas: el mismo
+        error por segunda vez, si pasó antes por una duda, empieza donde el primero."""
+        return f"{self.dep}:{self.said}:{self.says}:{int(self.first.timestamp())}:{int(self.at.timestamp())}"
 
 
 def places(row: dict) -> list[Place]:
@@ -232,7 +233,9 @@ def shows_less(p: Place, ev: Optional[dict]) -> bool:
 class Fixes:
     """Las correcciones que lleva una edición del boletín (``boletin.build``)."""
 
-    def __init__(self, rows: Iterable[dict], evs: list[dict], segs: list[dict], now: datetime, previous: Optional[dict]):
+    def __init__(self, rows: Iterable[dict], evs: list[dict], segs: list[dict], now: datetime, previous: Optional[dict], lost: Iterable[dict] = ()):
+        """``lost``: los avisos que nadie pudo volver a leer (``boletin.unconfirmed``)."""
+        self.unread = list(lost)
         self.evs = {e["key"]: e for e in evs if e["phase"] in B.ACTIVE}
         self.segs, self.now, self.all = segs, now, list(rows)
         previous = previous if isinstance(previous, dict) else {}
@@ -242,6 +245,23 @@ class Fixes:
         # arreglado; desde ahí la recuerda el propio boletín.
         self.before = _instant(previous.get("editionAt")) or OLD
         self._sort()
+        self.lost = [b for a in self.unread for b in self._checked(a)]
+
+    def _checked(self, a: dict) -> list[dict]:
+        """Un aviso que nadie pudo volver a leer, con el nivel que ya comprobó su corrección: su copia guardada tiene todavía el error, y
+        «estaba en rojo y no se pudo confirmar si el aviso sigue» contradecía el correo. Si la copia da otro nivel, o se leyó después de la
+        comprobación, puede ser cierta y se deja como está."""
+        wrong = self._same_error(a)
+        ranks = {d: RANKS.get(wrong[d].says) if d in wrong else a["rank"] for d in a["deps"]}
+        return [{**a, "rank": rank, "deps": [d for d in ranks if ranks[d] == rank]} for rank in sorted(set(ranks.values()) - {None}, reverse=True)]
+
+    def _same_error(self, a: dict) -> dict[str, Place]:
+        rows = [r for r in self.rows if r["clave"] == a["key"] and not self._read_later(a, r)]
+        return {p.dep: p for r in rows for p in _of_kind(self.table[r["id"]], "error") if a["rank"] == RANKS[p.said]}
+
+    def _read_later(self, a: dict, row: dict) -> bool:
+        """¿Se leyó ese aviso después de comprobar la corrección? Entonces su nivel puede ser cierto."""
+        return (_instant(a.get("readAt")) or self.now) > _instant(row["revisado"])
 
     def _sort(self) -> None:
         """Cuáles esperan (``held``), qué lugares lleva cada una (``table``) y cuáles salen (``rows``)."""
@@ -261,9 +281,10 @@ class Fixes:
         return self.now - _instant(row["revisado"]) <= KEEP
 
     def _told(self, row: dict) -> set[str]:
-        """Lo que ya contaron las correcciones anteriores del mismo aviso, siga o no publicado."""
+        """Lo último que contaron de cada departamento las correcciones anteriores del mismo aviso, siga o no publicado. Lo de antes no
+        cuenta: si después se puso en duda, la respuesta es algo nuevo aunque sea la misma que la primera vez."""
         before = [r for r in self.all[: self.all.index(row)] if r["clave"] == row["clave"]]
-        return {p.ref for r in before if r["id"] in self.seen or not self._recent(r) for p in places(r)}
+        return set({p.dep: p.ref for r in before if r["id"] in self.seen or not self._recent(r) for p in places(r)}.values())
 
     def _alive(self, row: dict) -> dict[str, Optional[datetime]]:
         """{lo que la edición anterior contaba de ese aviso: fecha de la última edición con el error}."""
@@ -324,7 +345,7 @@ class Fixes:
     def publish(self, row: dict) -> dict:
         ps, waiting = self.table[row["id"]], any(r["clave"] == row["clave"] for r in self.held)
         # Con otra del mismo aviso en espera, «en los demás departamentos no encontramos error» es falso.
-        return publish({**row, "parcial": row["parcial"] and not waiting}, ps, {p.dep: self.sent(row, p) for p in ps}, self.segs, self.evs)
+        return publish({**row, "parcial": row["parcial"] and not waiting}, ps, {p.dep: self.sent(row, p) for p in ps}, self.segs, self.evs, self.lost)
 
     def caveat(self) -> str:
         """Para la frase que resume el boletín, que va en todos los correos: qué nivel está sin confirmar."""
@@ -340,21 +361,24 @@ class Fixes:
         primera edición (o si la numeración vuelve a empezar) no hay a quién corregirle nada en la lista de cambios."""
         if not prev_state:
             return changes
-        real = (self._real_drop(self._with_before(c), self.now, self.before) for c in changes)
-        return [line(r, ps) for r in self.rows for ps in [self._new(r)] if ps] + list(filter(None, real))
+        real = (_each(c, lambda d: self._real_drop(self._with_before(d), self.now, self.before)) for c in changes)
+        return [line(r, ps, self.table[r["id"]]) for r in self.rows for ps in [self._new(r)] if ps] + list(filter(None, real))
 
     def _with_before(self, c: dict) -> dict:
         """Una baja, con lo que cada aviso decía ahí en la publicación anterior (``was``: {clave: [hoy, lo más alto]}): si después se
-        corrige uno, se sabe de qué nivel bajó de verdad."""
+        corrige uno, se sabe de qué nivel bajó de verdad. ``unreadKeys``: {clave: nivel} de los que ese día nadie pudo volver a leer, que no
+        se sabe si bajaron."""
         if c["rule"] != DROP:
             return c
-        return {**c, "was": {e["key"]: [B.rank_now_in(e, c["dep"]), B.rank_in(e, c["dep"])] for e in self.was if c["dep"] in e["deps"]}}
+        unread = {a["key"]: a["rank"] for a in self.unread if c["dep"] in a["deps"]}
+        return {**c, "was": {e["key"]: [B.rank_now_in(e, c["dep"]), B.rank_in(e, c["dep"])] for e in self.was if c["dep"] in e["deps"]},
+                **({"unreadKeys": unread} if unread else {})}
 
     def mark(self, recent: list[dict]) -> list[dict]:
         """Las ediciones guardadas, con lo que estaba mal ya corregido y lo dudoso marcado como tal. Si el aviso sigue (con otro
         nivel o en otros lugares), su línea pasa a decir lo de ahora: quien aún no lo recibió debe recibir el bueno."""
         dates = [_instant(e.get("at")) or OLD for e in recent]
-        return [{**e, "changes": [self._marked(c, at, before) for c in e.get("changes") or []]}
+        return [{**e, "changes": [_each(c, lambda d: self._marked(d, at, before)) for c in e.get("changes") or []]}
                 for e, at, before in zip(recent, dates, [*dates[1:], *dates[-1:]])]
 
     def _marked(self, c: Any, at: datetime, before: datetime) -> Any:
@@ -381,12 +405,18 @@ class Fixes:
 
     def _real_drop(self, c: dict, at: datetime, before: datetime) -> Optional[dict]:
         """Una baja, desde el nivel que el departamento tenía de verdad: «baja de rojo a amarillo» es falso si el rojo fue un error. None
-        si, sin el error, no bajó."""
-        caps = {r["clave"]: RANKS.get(p.says, -1) for r in self.rows for d, p in self._in_sight(r, at, before).items() if d == c.get("dep")}
+        si, sin el error, no bajó. Un aviso que ese día nadie pudo volver a leer cuenta con su nivel: el error lo tapaba."""
+        caps = {r["clave"]: (RANKS[p.said], RANKS.get(p.says, -1)) for r in self.rows if not self._lost_later(c, r)
+                for d, p in self._in_sight(r, at, before).items() if d == c.get("dep")}
         if c["rule"] != DROP or not caps:
             return c
-        level = min(c["from"], _level_before(c, caps))
-        return {**c, "from": level, "text": c["text"] if c.get("ahead") else B.drop_text(c["dep"], level, c["rank"])} if level > c["rank"] else None
+        c = _unread_right(c, caps)
+        level = min(c["from"], max(_level_before(c, caps), _still_unread(c)))
+        return B.drop_from(c, level) if level > c["rank"] else None
+
+    def _lost_later(self, c: dict, row: dict) -> bool:
+        """¿Dice esa baja que no se pudo leer el aviso de la corrección, y su última lectura es de después de comprobarla?"""
+        return row["clave"] in c.get("unreadKeys", {}) and any(a["key"] == row["clave"] and self._read_later(a, row) for a in self.unread)
 
     def _overstates(self, c: dict, row: dict, at: datetime) -> bool:
         """¿Ese cambio, de una edición de esa fecha, dijo en algún lugar más de lo que decía el aviso? De uno ya corregido cuenta la
@@ -398,20 +428,43 @@ class Fixes:
     def _keeps(self, c: dict, p: Place) -> bool:
         """¿Es un departamento que cambió a un nivel que conserva, por los mismos peligros? Entonces lo tiene por otro aviso, y la frase
         es cierta."""
-        return c["rule"] in LEVEL and any(s["code"] == p.dep and s["rank"] >= c["rank"] and set(c.get("hazards") or []) <= set(s["hazards"])
-                                                        for s in self.segs)
+        return c["rule"] in LEVEL and any(s["code"] == p.dep and s["rank"] >= c["rank"] and _peak(s) >= max(r for r, _ in _given(c))
+                                                        and set(c.get("hazards") or []) <= set(s["hazards"]) for s in self.segs)
 
     def _corrected(self, c: dict, row: dict) -> dict:
-        now = B.new_change(self.evs[c["key"]], self.now) if c.get("key") in self.evs else self._lower(c)
+        now = self._again(c) if c.get("key") in self.evs else self._still_moved(c)
         return {**now, **self._note(c, row)} if now else _stub(c, self._note(c, row))
 
-    def _note(self, c: dict, row: dict) -> dict:
-        return {"corrected": row["id"], "correctedAt": self.now.isoformat(timespec="seconds"), "said": c.get("said") or {k: c[k] for k in SAID if k in c}}
+    def _again(self, c: dict) -> dict:
+        """La frase de un aviso que sigue, con lo de ahora. La de uno que volvió a regir es importante si subió algún departamento de verdad.
+        ``rule`` se conserva: con «aviso-nuevo», n8n daba por no comunicado un aviso que solo subía, y callaba su cancelación."""
+        now = {**B.new_change(self.evs[c["key"]], self.now, "again" in c), "rule": c["rule"]}
+        rose = any(_announced(now, dep) > max(before, 1) for dep, (before, _) in (c.get("moves") or {}).items())
+        return {**now, "tier": "inmediata"} if rose else now
 
-    def _lower(self, c: dict) -> Optional[dict]:
-        """«Áncash baja de rojo a naranja», si el naranja estaba mal: la baja es cierta, y dice el nivel de ahora."""
-        s = next((s for s in self.segs if s["code"] == c.get("dep") and c["rule"] == DROP and s["rank"] < c["from"]), None)
-        return {**B.dep_change(s, c["from"], list(self.evs.values())), "was": c.get("was")} if s else None
+    def _note(self, c: dict, row: dict) -> dict:
+        """``moves`` se conserva: el nivel que un departamento tenía antes de esa edición sigue siendo cierto."""
+        return {"corrected": row["id"], "correctedAt": self.now.isoformat(timespec="seconds"), "said": c.get("said") or {k: c[k] for k in SAID if k in c},
+                **({"moves": c["moves"]} if "moves" in c else {})}
+
+    def _still_moved(self, c: dict) -> Optional[dict]:
+        """El cambio de un departamento, con el nivel de ahora, si se movió de verdad hacia ese lado: «Áncash baja de rojo a naranja»
+        con el naranja mal leído, o «Piura sube de amarillo a rojo» si el aviso decía naranja. Sin esto, quien no recibió el rojo
+        equivocado tampoco se enteraba del naranja, que es cierto."""
+        moved = (lambda s: s["rank"] < c["from"]) if c["rule"] == DROP else (lambda s: s["rank"] > c["from"])
+        s = next((s for s in self.segs if c["rule"] in LEVEL and s["code"] == c.get("dep") and moved(s)), None)
+        return {**B.dep_change(s, c["from"], list(self.evs.values()), B.unread_in(c)), **{k: c[k] for k in ("was", "unreadKeys") if k in c}} if s else None
+
+
+def _each(c: Any, fix: Callable[[Any], Any]) -> Any:
+    """El cambio corregido o, si es la línea de un aviso que terminó, con cada departamento que bajó por eso corregido."""
+    falls = c.get("falls") if isinstance(c, dict) else None
+    return B.with_falls(c, list(filter(None, map(fix, _dicts(falls))))) if falls else fix(c)
+
+
+def _peak(s: dict) -> int:
+    """El nivel más alto de un departamento, hoy o en los próximos días."""
+    return max(s["rank"], s.get("rankLater") or 0)
 
 
 def _over(p: Place, ev: Optional[dict]) -> bool:
@@ -422,7 +475,7 @@ def _over(p: Place, ev: Optional[dict]) -> bool:
 def says_more(c: dict, key: str, dep: str, rank: int) -> bool:
     """¿Ese cambio anuncia, por ese aviso, un nivel más alto que ``rank`` en ese departamento?"""
     if c.get("rule") in LEVEL:
-        return c.get("dep") == dep and (c.get("rank") or 0) > rank and key in (c.get("events") or [key])
+        return c.get("dep") == dep and any(r > rank and key in (keys or [key]) for r, keys in _given(c))
     return c.get("rule") in ANNOUNCE and c.get("key") == key and _announced(c, dep) > rank
 
 
@@ -468,11 +521,32 @@ def _dicts(v: Any) -> list[dict]:
     return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
 
 
-def _level_before(c: dict, caps: dict[str, int]) -> int:
+def _level_before(c: dict, caps: dict[str, tuple[int, int]]) -> int:
     """El nivel antes de una baja, con lo que decía de verdad cada aviso corregido (``caps``). Las ediciones de antes de guardar ``was``:
     el nivel era el del aviso que se corrige."""
     was = c.get("was") or {key: [c["from"], c["from"]] for key in caps}
-    return _level_of([[min(rank, caps.get(key, rank)) for rank in ranks] for key, ranks in was.items()])
+    return _level_of([[min(rank, caps.get(key, (rank, rank))[1]) for rank in ranks] for key, ranks in was.items()])
+
+
+def _hidden(c: dict, caps: dict[str, tuple[int, int]]) -> int:
+    """El nivel más alto que ese día nadie pudo volver a leer ahí, con lo que decía de verdad cada aviso corregido; -1 si no hubo ninguno. Uno
+    más alto que el error que se corrige pudo ser cierto (``--decia``), y no se baja: nadie puede leerlo hoy."""
+    return max((min(rank, says) if rank <= said else rank for key, rank in c.get("unreadKeys", {}).items()
+                for said, says in [caps.get(key, (rank, rank))]), default=-1)
+
+
+def _still_unread(c: dict) -> int:
+    """El nivel que esa baja dice que no se pudo confirmar, o -1. Las de antes del 28 de diciembre de 2026 (``True``) no lo guardaban."""
+    return -1 if c.get("unread", True) is True else c["unread"]
+
+
+def _unread_right(c: dict, caps: dict[str, tuple[int, int]]) -> dict:
+    """La baja, con el nivel sin confirmar que era cierto. Si el error era el del propio aviso que no se pudo leer, y sin él no daba más que lo
+    que sí se leyó, no quedó nada sin confirmar."""
+    if "unread" not in c or not c.get("unreadKeys"):
+        return c
+    level = _hidden(c, caps)
+    return {**c, "unread": level} if level > c["rank"] else {k: v for k, v in c.items() if k != "unread"}
 
 
 def _level_of(ranks: list[list[int]]) -> int:
@@ -482,9 +556,11 @@ def _level_of(ranks: list[list[int]]) -> int:
 
 
 def _stub(c: dict, note: dict) -> dict:
-    """Lo que queda de un cambio que no fue cierto."""
+    """Lo que queda de un cambio que no fue cierto. De una subida, además, el nivel que había antes (``moves``): quien no la recibió se
+    quedó en ese, y n8n cuenta desde ahí lo que venga."""
     said = str(note["said"].get("text") or "").rstrip(".")
-    return {"rule": c.get("rule"), "tier": TIER, "deps": c.get("deps") or [], **note, "text": f"Corregido después: decía «{said}»."}
+    moves = {"moves": {c["dep"]: [c["from"], c["rank"]]}} if c.get("rule") == "departamento-sube" and {"dep", "from", "rank"} <= set(c) else {}
+    return {"rule": c.get("rule"), "tier": TIER, "deps": c.get("deps") or [], **moves, **note, "text": f"Corregido después: decía «{said}»."}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -511,34 +587,43 @@ def announced(doc: dict) -> list[Said]:
     return sorted(_sentences(doc), key=lambda s: s.at)
 
 
+def spread(changes: Any) -> list[dict]:
+    """Los cambios de una edición, también las bajas que van en la línea de un aviso que terminó."""
+    return [x for c in _dicts(changes) for x in [c, *_dicts(c.get("falls"))]]
+
+
 def _sentences(doc: dict) -> Iterator[Said]:
     now = {e.get("key"): e for e in _dicts(doc.get("events"))}
     for r in _dicts(doc.get("recent")):
-        for c, when in (pair for c in _dicts(r.get("changes")) for pair in _versions(c, r.get("at"))):
+        for c, when in (pair for c in spread(r.get("changes")) for pair in _versions(c, r.get("at"))):
             at = _instant(when)
-            keys, ranks = _content(c, now)
-            if at and ranks:
-                yield Said(r.get("edition"), at, keys, ranks, c)
+            yield from (Said(r.get("edition"), at, keys, ranks, c) for keys, ranks in _content(c, now) if at and ranks)
 
 
 def _versions(c: dict, at: Any) -> Iterator[tuple[dict, Any]]:
     """Un cambio y su fecha. De uno corregido: lo que decía y lo que dice desde la corrección (sin nivel, si no quedó nada cierto)."""
     if isinstance(c.get("said"), dict):
-        yield {**c, **c["said"]}, at
+        yield {**{k: v for k, v in c.items() if k not in SAID}, **c["said"]}, at
     yield c, c.get("correctedAt") or at
 
 
-def _content(c: dict, now: dict[Any, dict]) -> tuple[list[str], dict[str, int]]:
-    """(claves de los avisos, nivel que dio a cada departamento). Las ediciones de antes del 26 de diciembre de 2026 no guardaban el
+def _content(c: dict, now: dict[Any, dict]) -> list[tuple[list[str], dict[str, int]]]:
+    """[(claves de los avisos, nivel que dio a cada departamento)]. Las ediciones de antes de que hubiera correcciones no guardaban el
     nivel en cada uno: se toma el de hoy si el aviso sigue en el nivel que dijo la frase, y si no, ese para todos. Para una de esas, mire
     el correo que salió."""
-    rank, ranks = c.get("rank") or 0, {}
-    keys = c.get("events") or []
-    if c.get("rule") in ANNOUNCE:
-        keys, ranks = [c.get("key")], c.get("depRanks") or _still(now.get(c.get("key")), rank)
-    elif c.get("rule") not in LEVEL:
-        return [], {}
-    return keys, {d: ranks.get(d, rank) for d in c.get("deps") or []}
+    if c.get("rule") in LEVEL:
+        return [(keys, {d: rank for d in c.get("deps") or []}) for rank, keys in _given(c)]
+    if c.get("rule") not in ANNOUNCE:
+        return []
+    rank = c.get("rank") or 0
+    ranks = c.get("depRanks") or _still(now.get(c.get("key")), rank)
+    return [([c.get("key")], {d: ranks.get(d, rank) for d in c.get("deps") or []})]
+
+
+def _given(c: dict) -> list[tuple[int, list[str]]]:
+    """Los niveles que dice el cambio de un departamento, y los avisos que se los dan: «Piura: amarillo; llega a rojo desde…» dice dos."""
+    later = c.get("later")
+    return [(c.get("rank") or 0, c.get("events") or [])] + ([(later["rank"], later["events"])] if isinstance(later, dict) else [])
 
 
 def _still(event: Optional[dict], rank: int) -> dict[str, int]:
@@ -589,10 +674,11 @@ LINES = {"error": "Corrección del {}: {}. Fue un error nuestro.",
          "bien": "Confirmado, del {}: {}."}
 
 
-def line(row: dict, ps: list[Place]) -> dict:
-    """El cambio que abre la edición, en lugar de «baja de rojo a…»."""
+def line(row: dict, ps: list[Place], table: list[Place]) -> dict:
+    """El cambio que abre la edición, en lugar de «baja de rojo a…». ``table``: todos los departamentos de los que habla su correo, que dice
+    el nivel de ahora de cada uno."""
     text = [LINES[k].format(f"{row['aviso']} {B.de(row['institucion'])}", _together(some)) for k in LINES for some in [_of_kind(ps, k)] if some]
-    return {"rule": "correccion", "tier": TIER, "deps": [p.dep for p in ps], "key": row["clave"], "text": " ".join(text)}
+    return {"rule": "correccion", "tier": TIER, "deps": [p.dep for p in ps], "table": [p.dep for p in table], "key": row["clave"], "text": " ".join(text)}
 
 
 def _together(ps: list[Place]) -> str:
@@ -637,24 +723,38 @@ def _body(row: dict, ps: list[Place]) -> list[str]:
     ]))
 
 
-def publish(row: dict, ps: list[Place], sent: dict[str, tuple[datetime, datetime]], segs: list[dict], evs: dict[str, dict]) -> dict:
+def publish(row: dict, ps: list[Place], sent: dict[str, tuple[datetime, datetime]], segs: list[dict], evs: dict[str, dict],
+            lost: Iterable[dict] = ()) -> dict:
     """Lo que n8n manda y el sitio muestra: una fila por departamento, lo que vale para todos y los avisos que siguen ahí."""
     heads = {k: h.format(f"{row['aviso'][:1].upper()}{row['aviso'][1:]} {B.de(row['institucion'])}") for k, h in HEADS.items()}
     by = {p.dep: p for p in ps}
+    unread = B.unconfirmed_deps([a for a in lost if a["key"] != row["clave"]])
     return {
         "id": row["id"], "key": row["clave"], "subject": subject(heads, ps), "heads": heads,
         "rows": [_row(p, sent[p.dep]) for p in ps], "paragraphs": _body(row, ps),
         "url": row["enlace"], "linkText": f"Página {B.de(row['institucion'])}", "checkedAt": row["revisado"],
-        "inForce": [_force(s, by[s["code"]], row["clave"], evs) for s in segs if s["code"] in by and s["rank"] >= 0],
+        "inForce": [now for s in segs if s["code"] in by for now in _now(s, by[s["code"]], row["clave"], evs, unread.get(s["code"], -1))],
     }
+
+
+def _now(s: dict, p: Place, key: str, evs: dict[str, dict], lost: int) -> Iterator[dict]:
+    """Lo que rige en un departamento y, si es más alto que lo de hoy, el nivel de otro aviso que nadie pudo volver a leer (``lost``)."""
+    unread = f"había otro aviso {B.LEVELS[lost][1].lower()}, distinto del aviso de esta corrección, y no se pudo confirmar si sigue." if lost > B.rank_today(s) else ""
+    if s["rank"] >= 0:
+        now = _force(s, p, key, evs)
+        yield {**now, "text": f"{now['text']} Además {unread}"} if unread else now
+    elif unread:
+        yield {"dep": s["code"], "text": f"{s['name']}: {unread}"}
 
 
 def _force(s: dict, p: Place, key: str, evs: dict[str, dict]) -> dict:
     """Lo que rige en un departamento, con lo que viene después si es más alto."""
-    text = (f"{s['name']}, {s['label'].lower()}{B.later_text(s).lower()}: {', '.join(s['hazards'][:3]) or 'aviso oficial'} "
-            f"({'; '.join(s['institutions'])}). {B._when_seg(s)}.")
+    text = (f"{s['name']}, {s['label'].lower()}{B.later_text(s).lower()}: {B.join_es(s['hazards'], 3) or 'aviso oficial'} "
+            f"({'; '.join(s['institutions'])}). {B._when_seg(s)}{'; ' + s['coming'] if s.get('rankLater') else ''}.")
     others = any(k != key and _shown(e, p.dep) >= RANKS[p.said] for k, e in evs.items())
-    note = {("error", True): f" El nivel {p.said} sigue por otro aviso, no por el que corregimos.",
+    today = s["now"] and s["rank"] >= RANKS[p.said]
+    level = B.LEVELS[s["rank"] if today else _peak(s)][1].lower()  # el del otro aviso, que puede ser más alto que el que dijimos
+    note = {("error", True): f" El nivel {level} {'sigue por otro aviso, no por el' if today else 'viene de otro aviso, no del'} que corregimos.",
             ("duda", False): f" El nivel {p.said} es el que está sin confirmar."}.get((p.kind, others), "")
-    return {"dep": s["code"], "text": text + note + (f" Al revisarlo, el aviso que corregimos decía {p.says} ahí. Si su página todavía lo dice, siga "
-                                                     "ese nivel." if shows_less(p, evs.get(key)) else "")}
+    less = "El aviso sí llegó a" if p.kind == "bien" else "Al revisarlo, el aviso que corregimos decía"
+    return {"dep": s["code"], "text": text + note + (f" {less} {p.says} ahí. Si su página todavía lo dice, siga ese nivel." if shows_less(p, evs.get(key)) else "")}

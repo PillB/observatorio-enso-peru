@@ -1,9 +1,9 @@
-"""AGENT.md y CLAUDE.md siguen describiendo el repositorio que existe.
+"""AGENT.md, CLAUDE.md y AGENTS.md siguen describiendo el repositorio que existe.
 
 AGENT.md manda correr comandos y leer archivos concretos; si uno se renombra o se borra, las instrucciones quedan
 apuntando a nada sin que falle nada. Esta prueba lee AGENT.md con expresiones propias (no con código del proyecto) y
 comprueba contra el árbol de archivos: cada ruta entre comillas invertidas existe, cada ``python -m tools.X`` es un
-módulo de ``python/tools``, cada ``tests/…py`` existe, y CLAUDE.md remite a AGENT.md con su ruta.
+módulo de ``python/tools``, cada ``tests/…py`` existe, y CLAUDE.md y AGENTS.md remiten a AGENT.md con su ruta.
 """
 from __future__ import annotations
 
@@ -17,7 +17,6 @@ pytestmark = pytest.mark.proceso
 
 REPO = ROOT.parent
 AGENT = (REPO / "AGENT.md").read_text(encoding="utf-8")
-CLAUDE = (REPO / "CLAUDE.md").read_text(encoding="utf-8")
 
 # Rutas de archivos del repositorio citadas entre comillas invertidas (con extensión o terminadas en «/»).
 # ``enso/…`` y ``tools/…`` son relativas a ``python/``, como en la documentación del proyecto.
@@ -47,9 +46,11 @@ def test_every_module_and_test_agent_md_runs_exists():
     assert not missing, f"AGENT.md manda correr algo que no existe: {missing}"
 
 
-def test_claude_md_points_to_agent_md_with_its_path():
-    assert "AGENT.md" in CLAUDE and "/AGENT.md" in CLAUDE
-    assert re.search(r"\]\(AGENT\.md\)", CLAUDE), "el enlace relativo a AGENT.md falta"
+@pytest.mark.parametrize("nombre", ["CLAUDE.md", "AGENTS.md"])
+def test_the_entry_files_point_to_agent_md_with_its_path(nombre):
+    texto = (REPO / nombre).read_text(encoding="utf-8")
+    assert "`/AGENT.md`" in texto, f"{nombre} no dice la ruta de AGENT.md"
+    assert re.search(r"\]\(AGENT\.md\)", texto), f"{nombre}: falta el enlace relativo a AGENT.md"
 
 
 def test_agent_md_states_the_rules_it_is_required_to_state():
@@ -59,5 +60,6 @@ def test_agent_md_states_the_rules_it_is_required_to_state():
                  "Reconsider the approach after 3 failed rounds", "Focus subsequent reviews on newly modified code",
                  "Flag similar bugs together", "This repository and its site are public",
                  "R0 to R8 in `docs/ROUNDS.md`", "the open pull requests", "Find the root cause", "Ask Mirloct where their work goes", "The author never reviews its own change", "A veto counts only inside the role's written scope",
+                 "`robots.txt` does not decide on Peruvian government servers", "tests/test_robots_gobierno.py",
                  "Raising the ceiling", "absorbed trade-off is a review failure", "Definition of done"):
         assert must.lower() in AGENT.lower(), must

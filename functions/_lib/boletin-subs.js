@@ -559,11 +559,20 @@ async function diagnose(request, env, url, db) {
   return json(out, 200, { 'Cache-Control': 'no-store' });
 }
 
+/** Qué flujo leyó la lista por última vez, o null: nadie la leyó todavía (no hay tabla) o la base no contesta. De esta respuesta depende el
+ * formulario, así que nunca falla. */
+async function lastFlow(db) {
+  try {
+    return await db.prepare('SELECT version, at FROM boletin_flujo WHERE id = 1').first();
+  } catch {
+    return null;
+  }
+}
+
 /** Si la suscripción está puesta y, si lo está, por dónde sale el correo de confirmación. */
 async function status(env) {
   const on = enabled(env);
-  // Sin la tabla (nadie leyó la lista todavía) o sin base, no se dice nada del flujo.
-  const flow = on ? await env.GEO_DB.prepare('SELECT version, at FROM boletin_flujo WHERE id = 1').first().catch(() => null) : null;
+  const flow = on ? await lastFlow(env.GEO_DB) : null;
   return json({ ok: true, enabled: on, ...(on ? { via: mailer(env) } : {}), ...(flow ? { flujo: { version: flow.version, visto: flow.at } } : {}) }, 200, { 'Cache-Control': 'public, max-age=300' });
 }
 

@@ -15,8 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from enso.tablero import ext_corte, ext_mtc, externo
-from enso.tablero.ext_base import PERU, Contexto, FuenteCaida, Lectura, desde_iso, indicador, nivel, pedir_de
+from enso.tablero import ext_corte, ext_mtc, ext_senamhi, externo
+from enso.tablero.ext_base import (PERU, Contexto, FuenteCaida, Lectura, ambito, desde_iso, distritos, indicador, nivel, numero,
+                                   pedir_de)
 
 AQUI = Path(__file__).resolve().parent
 FIXTURES = AQUI / "fixtures/tablero/externo"
@@ -44,7 +45,7 @@ def por_id(doc: dict) -> dict[str, dict]:
 def test_el_validador_del_contrato_detecta_cada_dano():
     p = subprocess.run([sys.executable, str(CONTRATO / "validar.py"), "--prueba"], capture_output=True, text=True)
     assert p.returncode == 0, p.stdout
-    assert "39 de 39 comprobaciones bien" in p.stdout
+    assert "58 de 58 comprobaciones bien" in p.stdout
 
 
 # --- 1.0.2 ---------------------------------------------------------------------------------------------------------------
@@ -57,12 +58,13 @@ def test_documento_completo_cumple_el_contrato_y_cabe(tmp_path):
     assert validar.validar("externo", doc) == []
     # La meta era 300 kB. Sin los distritos cuyo aviso difiere del de su provincia (519 ese día) se cumple a 6 kB; con
     # ellos pesa más, y sin ellos una agencia en amarillo saldría en rojo (docs/tablero/externo.md).
-    assert (tmp_path / "doc.json").stat().st_size < 600_000
+    # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13. La ingesta acepta 1 MB.
+    assert (tmp_path / "doc.json").stat().st_size < 620_000
 
 
 def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monkeypatch):
     _, entero = corre(tmp_path)
-    monkeypatch.setattr(externo, "TOPE_BYTES", 400_000)
+    monkeypatch.setattr(externo, "TOPE_BYTES", 300_000)
     reporte = tmp_path / "r.json"
     salida, corto = corre(tmp_path, FIXTURES, "--reporte", str(reporte))
     assert salida == 0
@@ -73,7 +75,61 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
     assert validar.validar("externo", corto) == []
     assert [e["code"] for e in json.loads(reporte.read_text())["events"]] == [
         "tablero-fuente-caida",  # quebradas: el 24 de diciembre regía un aviso más nuevo que el que traía su capa
-        "tablero-recortado"]
+        "tablero-fuente-caida",  # vías: su tabla empezó el 27 de diciembre; el 24 solo estaba el libro
+        "tablero-primera-lectura", "tablero-recortado"]
+
+
+def _con_quebradas(entero: dict, cuantos: int) -> dict:
+    """El mismo documento con un aviso de quebradas en ``cuantos`` distritos: el 28 de diciembre fueron 733."""
+    doc = json.loads(json.dumps(entero))
+    doc["indicadores"] += [
+        indicador(f"aviso-quebradas:{c}", "quebradas", "Aviso de quebradas", "nivel", ext_senamhi.QUEBRADAS, ambito(c), 2 + n % 3,
+                  desde_iso("2026-12-24T05:00:00Z"), nivel_=nivel("aviso", f"Nivel {2 + n % 3}")) for n, c in enumerate(distritos()[:cuantos])]
+    return doc
+
+
+def _peor_por_provincia(ids) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for i, f in ids.items():
+        if i.startswith("aviso-lluvia:") and len(i) == len("aviso-lluvia:010101"):
+            out[i[:-2]] = max(out.get(i[:-2], 0), f["valor"])
+    return out
+
+
+def test_solo_se_quitan_las_provincias_que_hagan_falta_y_las_de_aviso_mas_bajo(tmp_path):
+    _, entero = corre(tmp_path)
+    doc = _con_quebradas(entero, 1200)
+    externo.recorta(doc, [])
+    assert externo.TOPE_BYTES - 15_000 < externo._pesa(doc) <= externo.TOPE_BYTES, "se quita lo justo"
+    antes, quedan = _peor_por_provincia(por_id(entero)), _peor_por_provincia(por_id(doc))
+    perdidas = {p: v for p, v in antes.items() if p not in quedan}
+    assert perdidas and quedan and all(antes[p] == v for p, v in quedan.items()), "una provincia se quita entera o no se toca"
+    assert max(perdidas.values()) <= min(quedan.values())
+
+
+def test_con_quebradas_en_todo_el_pais_ninguna_sede_se_queda_sin_aviso(tmp_path):
+    doc = _con_quebradas(corre(tmp_path)[1], 1800)
+    antes = {i: f["valor"] for i, f in por_id(doc).items() if i.startswith("aviso-quebradas:")}
+    externo.recorta(doc, [])
+    assert externo._pesa(doc) <= externo.TOPE_BYTES
+    assert validar.validar("externo", doc) == []
+    ids = por_id(doc)
+    assert any(len(i) == len("aviso-quebradas:0101") for i in ids)
+    for i, valor in antes.items():
+        assert (ids.get(i) or ids[i[:-2]])["valor"] >= valor, i
+
+
+@pytest.mark.parametrize("familia", ["aviso-lluvia", "aviso-quebradas"])
+def test_un_aviso_que_no_llego_tambien_se_recorta(tmp_path, familia):
+    """Si la fuente falla, sus distritos siguen en la lista sin dato: ordenar por nivel detenía la corrida entera."""
+    doc = _con_quebradas(corre(tmp_path)[1], 1800)
+    for i in doc["indicadores"]:
+        if i["id"].startswith(familia + ":"):
+            i |= {"valor": None, "nivel": None, "datosHasta": None, "estado": "sin_dato", "motivo": "SENAMHI: no respondió a tiempo"}
+    externo.recorta(doc, [])
+    assert externo._pesa(doc) <= externo.TOPE_BYTES and validar.validar("externo", doc) == []
+    suyos = [i for i in doc["indicadores"] if i["id"].startswith(familia + ":")]
+    assert suyos and all(i["estado"] == "sin_dato" for i in suyos), "sin dato no se vuelve «sin aviso»"
 
 
 def _sin_dato(i: dict) -> bool:
@@ -196,6 +252,16 @@ def test_un_hueco_no_se_congela_como_cero():
     assert estado["cortes"] == {"2026-12-24": {}}
 
 
+def test_las_muertes_no_se_comparan_con_ayer():
+    """Las de los últimos días siempre están incompletas, y al cambiar de mes la misma fila habla de otro."""
+    estado: dict = {}
+    muertes = {"id": "defunciones-cambio:PE", "valor": 20, "datosHasta": "2026-12-01T05:00:00Z"}
+    ext_corte.congela(estado, [_uno(3), muertes], _utc("2026-12-24T12:05:00Z"))
+    assert list(estado["cortes"]["2026-12-24"]) == ["x:PE"]
+    ext_corte.compara(estado, [muertes], _utc("2026-12-25T12:05:00Z"))
+    assert muertes["anterior"] is None
+
+
 def test_la_memoria_rota_no_detiene_la_corrida(tmp_path):
     (tmp_path / "estado.json").write_text('{"cortes": {"2026-', encoding="utf-8")
     salida, doc = corre(tmp_path)
@@ -219,3 +285,66 @@ def test_ninguna_fuente_manda_una_hora_futura(minutos, estado):
     ficha, filas, _ = externo.lee_fuente(fuente, lector, contexto("2026-12-24T12:00:00Z"))
     assert ficha["estado"] == estado
     assert {ficha["datosHasta"], *(i["datosHasta"] for i in filas)} == {"2026-12-24T12:00:00Z" if estado == "ok" else None}
+
+
+@pytest.mark.parametrize("malo", [float("inf"), float("-inf"), float("nan"), 1e15, -1e15, 10**400, True, "12", None])
+def test_lo_que_no_es_un_numero_de_verdad_no_entra(malo):
+    """``json`` de Python lee ``Infinity`` y lo escribiría igual: la ingesta rechazaría el documento entero."""
+    with pytest.raises(FuenteCaida):
+        numero(malo, "casos")
+    assert numero(999_999_999_999_999, "casos") == 999_999_999_999_999 and numero(-0.5, "casos") == -0.5
+
+
+def test_un_motivo_enorme_no_pasa_al_documento():
+    """El motivo se repite en cada indicador de la fuente: lo que mandó ella no decide cuánto pesa el tablero."""
+    fuente = ext_mtc.MTC
+
+    def lector(_):
+        raise FuenteCaida("llegó\n\n  " + "x" * 40_000)
+    ctx = contexto("2026-12-24T12:00:00Z")
+    ctx.estado["catalogo"] = {fuente.id: [["x:PE", "transporte", "X", "u", dict(PERU), "https://ejemplo.pe"]]}
+    ficha, filas, eventos = externo.lee_fuente(fuente, lector, ctx)
+    assert ficha["detalle"] == "llegó " + "x" * 394
+    assert len(filas) == 1 and len(eventos) == 1
+    textos = [ficha["detalle"], eventos[0]["message"], *(str(v) for v in filas[0].values())]
+    assert max(map(len, textos)) < 500 and not any("\n" in t for t in textos)
+
+
+def test_un_aviso_enorme_de_un_lector_tampoco():
+    ahora = desde_iso("2026-12-24T12:00:00Z")
+
+    def lector(_):
+        fila = indicador("x:PE", "transporte", "X", "u", ext_mtc.MTC, dict(PERU), 1, ahora)
+        return Lectura([fila], ahora, avisos=[("raro", "a\n" * 9_000)])
+    _, _, eventos = externo.lee_fuente(ext_mtc.MTC, lector, contexto("2026-12-24T12:00:00Z"))
+    assert [e["message"] for e in eventos] == ["a " * 200]
+
+
+def test_si_el_enfen_no_responde_se_sigue_sabiendo_que_comunicado_era():
+    """Solo a las muertes se les quitan las cifras del nombre: aquí el paréntesis dice de qué documento se habla."""
+    def lector(_):
+        raise FuenteCaida("no respondió a tiempo")
+    ctx = contexto("2026-12-24T15:00:00Z")
+    [(fuente, lee)] = [(f, lee) for f, lee in externo.LECTORES if f.id == "enfen"]
+    [antes] = externo.lee_fuente(fuente, lee, ctx)[1]
+    [hueco] = externo.lee_fuente(fuente, lector, ctx)[1]
+    assert hueco["valor"] is None and hueco["nombre"] == antes["nombre"] and "(comunicado N.° 22-2026)" in hueco["nombre"]
+
+
+def test_un_caracter_que_no_se_puede_escribir_no_borra_la_memoria(tmp_path):
+    """``"\\ud800"`` es JSON válido y no existe en UTF-8: al guardar la memoria se perdía la de todas las fuentes."""
+    ctx = contexto("2026-12-24T15:00:00Z")
+
+    def lector(_):
+        ctx.estado["defunciones"] = {"falla": [str(exc := FuenteCaida("no se sabe leer", "ValueError: \ud800")), exc.tecnico]}
+        raise exc
+    _, _, eventos = externo.lee_fuente(ext_mtc.MTC, lector, ctx)
+    for escrito in (ctx.estado, eventos):
+        (tmp_path / "e.json").write_text(json.dumps(escrito, ensure_ascii=False), encoding="utf-8")
+        assert "\\\\ud800" in (tmp_path / "e.json").read_text(encoding="utf-8")
+
+
+def test_las_muertes_se_piden_despues_del_dengue():
+    """El dengue hace falta cada semana en la misma fila; las muertes cambian una vez al día y pueden esperar."""
+    orden = [f.id for f, _ in externo.LECTORES]
+    assert orden.index("defunciones") > orden.index("cdc-dengue")

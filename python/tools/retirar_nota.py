@@ -6,7 +6,8 @@ muestra es para quien atiende el pedido: no lo copie en un commit, un PR ni un i
 
     python -m tools.retirar_nota --clave-nueva                          # una sola vez: crea la clave de la lista
     python -m tools.retirar_nota --buscar --historico items.jsonl.gz    # si la persona no dio el enlace: pregunta el nombre
-    python -m tools.retirar_nota <enlace o titular> --historico items.jsonl.gz [--solo-enlace] [--escribir]
+    nota=$(cat)                                                         # pegue el enlace o el titular, Intro y Ctrl+D: dentro de
+    python -m tools.retirar_nota "$nota" --historico items.jsonl.gz [--solo-enlace] [--escribir]    # la orden, la terminal lo ejecuta
     python -m tools.retirar_nota --revisar ../public/data               # ¿queda alguna retirada en lo publicado?
 
 La clave se lee de la variable ``RETIRADAS_CLAVE`` y el nombre se pregunta: un argumento quedaría en el historial de la
@@ -118,13 +119,23 @@ def _secret() -> str:
     return secret
 
 
+def missing(folder: Path) -> list[str]:
+    """Los archivos de noticias que faltan en una publicación bajada: sin ellos, «0 reapariciones» no diría nada."""
+    whole = [] if any(folder.glob("news/partes/items-*")) else ["news/items.jsonl", "news/items.csv"]
+    return [name for name in (*whole, "news/clusters.json", "geo/items.json") if not (folder / name).exists()]
+
+
 def _check(folder: Path) -> int:
     gone = R.load(secret=_secret())
     if gone.blind:
         raise SystemExit(f"{R.SECRET_ENV} no es la clave de esta lista.")
+    if not gone.keys:
+        raise SystemExit(f"{R.PATH.name} no tiene claves en esta copia: no se revisó nada. Si ya se retiró alguna nota, ponga su copia al día "
+                         "(git switch main && git pull).")
+    absent = missing(folder)
+    if absent:
+        raise SystemExit(f"No se revisó nada: en {folder} falta {', '.join(absent)}. Bájelos en una carpeta nueva.")
     left = leftovers(folder, gone)
-    if not left:
-        raise SystemExit(f"No hay archivos de noticias en {folder}.")
     bad = {k: n for k, n in left.items() if n}
     print(f"{len(left)} archivos revisados. " + (f"Quedan notas retiradas en: {bad}" if bad else "0 reapariciones."))
     return 1 if bad else 0
@@ -150,7 +161,7 @@ def _show(found: list[dict]) -> None:
 def _search(args) -> int:
     found = mentions(read_history(args.historico), input("Nombre a buscar: "))
     _show(found)
-    print(f"{len(found)} notas de prensa. Repita la orden con el enlace de cada una que se deba retirar.")
+    print(f"{len(found)} notas de prensa. Para cada una que se deba retirar: nota=$(cat), pegue su enlace, Intro y Ctrl+D, y repita la orden con \"$nota\".")
     return 0 if found else 1
 
 

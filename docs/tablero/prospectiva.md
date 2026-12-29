@@ -14,7 +14,7 @@ que dibuja la pantalla «Lo que viene». Junta tres modelos. Ninguno es un aviso
 ```
 pip install -r python/requirements-tablero.txt
 cd python
-python -m enso.tablero.prospectiva --corridas /tmp/ecmwf --salida /tmp/prospectiva.json --demo
+python -m enso.tablero.prospectiva --corridas /tmp/ecmwf --salida /tmp/prospectiva.json
 python ../docs/tablero/contrato/validar.py prospectiva /tmp/prospectiva.json
 ```
 
@@ -43,6 +43,9 @@ GitHub lo corre `tablero-prospectiva.yml` cuatro veces al día.
 | No llegó la corrida nueva del ECMWF | La anterior, rotulada, hasta 48 horas; después, sin proyección |
 | Falta un umbral, cambió la grilla o el índice | Esa corrida no se guarda; queda la anterior |
 | Una capa del SENAMHI llega vacía, sin un campo o con un nivel nuevo | Ese día falta y la ficha del modelo dice por qué. Nunca «sin peligro» |
+| A la corrida del SENAMHI le faltan días | Si lo que llegó no trae ningún nivel, «Sin dato: faltan días del modelo»: el día que falta puede ser el peor. Si trae alguno, va con «(modelo; faltan días)», y si la corrida es vieja, con «(modelo atrasado)» |
+| El robot se detiene más de 24 horas | Todos sus modelos se leen como atrasados, aunque el documento diga que llegaron a su hora |
+| Un modelo del SENAMHI no llegó, le faltan días o está atrasado | Lo dice un renglón bajo la tabla de «Riesgo», y si está atrasado, de qué día es. Sin ninguna zona, va en la misma frase |
 | Dos capas traen la misma fecha | No se usa ninguna: no se sabe cuál vale |
 
 ## Archivo de corridas

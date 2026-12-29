@@ -46,6 +46,7 @@ from . import n8n_flujos
 from . import partes
 from . import drift
 from . import manual
+from . import rios
 from . import reports
 from . import retiradas
 from . import signals as sig
@@ -338,11 +339,11 @@ SOURCES: list[Source] = [
     Source("cpc-rnino34", "NOAA / CPC", "Anomalía mensual relativa de TSM Niño 3.4 (ERSSTv6, serie mensual del RONI)",
            ["https://www.cpc.ncep.noaa.gov/data/indices/Rnino34.ascii.txt"],
            _txt(lambda t: cpc.parse_monthly_anom(t, name="rnino34")), 31, 50, "index", "cpc-rnino34.txt",
-           docs="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php"),
+           docs="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/"),
     Source("cpc-roni", "NOAA / CPC", "RONI — Índice Oceánico Relativo de El Niño (oficial)",
            ["https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"], _txt(lambda t: cpc.parse_seasonal(t, name="roni")),
            31, 80, "index", "cpc-roni.txt", critical=True,
-           docs="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php"),
+           docs="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/"),
     Source("cpc-oni", "NOAA / CPC", "ONI — Índice Oceánico de El Niño (tradicional)",
            ["https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"], _txt(lambda t: cpc.parse_seasonal(t, name="oni")),
            31, 80, "index", "cpc-oni.txt"),
@@ -2282,6 +2283,7 @@ def _previous_alerts(fetcher, fixtures: Optional[Path], offline: bool, prev: "Pr
                 f"Las alertas anteriores quedan con el lugar con que se guardaron ({type(exc).__name__}: {exc})"[:300])
     feed_status = [{"id": f.id, "ok": False, "error": "no se leyeron las noticias en esta corrida"}
                    for f in N.FEEDS if f.covers]
+    rios.hereda_lista(feed_status, prev.get("news/feeds.json"))
     return news_items, feed_status
 
 
@@ -2363,7 +2365,7 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
     rain_layer_vs_table(feed_status, levels, today, log, _alert_items(feed))
     # Nivel y zonas de los avisos del SENAMHI desde su GeoServer (IDESEP): responde desde fuera del Perú, a diferencia
     # de la tabla de avisos y de la copia del INDECI (docs/niveles-de-aviso.md, «diciembre de 2026»).
-    zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log, _new_on_maps(levels, feed_now, prev, log))
+    zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log, _new_on_maps(levels, feed_now, prev, log), feed_now)
     sourcefeed.places_from_zones(_alert_items(feed), feed_now)
     # Un aviso sin nivel de una fuente que sí los asigna es un cambio de formato, no «sin nivel» (docs/niveles-de-aviso.md).
     sourcefeed.audit_feed_levels(feed, log, feed_now)
@@ -2452,7 +2454,7 @@ RELAY_TOKEN_WARN_DAYS = 21
 #: Lo mínimo que debe saber recolectar el kit del Perú (``tools.peru_collector.COLLECTOR_CONTRACT``, que el
 #: recolector anota en el índice y en el latido). Sube junto con el del kit cuando el sitio pasa a necesitar
 #: algo que solo baja un kit nuevo; un kit anterior (sin el número: 0) recibe el aviso «relay-kit-outdated».
-MIN_COLLECTOR_CONTRACT = 4  # los PDF del COEN
+MIN_COLLECTOR_CONTRACT = 6  # los PDF del COEN y la cuenta de muertes del SINADEF, que un kit 5 no sabe leer
 #: Tiempo máximo para empezar a pedir feeds de noticias (el paso del pipeline tiene 26 min).
 NEWS_DEADLINE_S = 600
 #: Tiempo total de cada pedido de un feed (el plazo del cliente es por lectura, no por pedido).
@@ -2788,7 +2790,7 @@ def _new_on_maps(levels, now: datetime, prev: "PreviousPublication", log: EventL
     return find_new
 
 
-def zone_levels(feed: dict, fetcher, log: EventLog, find_new=None) -> None:
+def zone_levels(feed: dict, fetcher, log: EventLog, find_new=None, now: Optional[datetime] = None) -> None:
     """Nivel y zonas por distrito de los avisos meteorológicos del SENAMHI (``senamhi_idesep.apply``) y zonas de los
     boletines de corto plazo del COEN (``senamhi_idesep.short_term``). Sin conexión (pruebas, fixtures) solo lo
     segundo, que sale de las capas ya leídas."""
@@ -2800,7 +2802,7 @@ def zone_levels(feed: dict, fetcher, log: EventLog, find_new=None) -> None:
     items = group.get("items") or []
     if fetcher is not None:
         try:
-            res = idesep.apply(items, _idesep_get(fetcher), find_new)
+            res = idesep.apply(items, _idesep_get(fetcher), find_new, now)
         except Exception as exc:  # noqa: BLE001 — sin zonas, los avisos quedan con lo que tenían
             res = {"read": 0, "skipped": 0, "problems": [f"{type(exc).__name__}: {exc}"[:200]], "unread": []}
         group["zonesFrom"] = {"source": "idesep", "read": res["read"], "skipped": res["skipped"]}
@@ -2823,7 +2825,8 @@ def _guarded(what: str, give_zones, items: list[dict], log: EventLog) -> None:
 
 def _log_idesep(res: dict, log: EventLog) -> None:
     """``idesep-unread``: avisos que citan su número y cuyos mapas no se pudieron leer o no coinciden con su vigencia;
-    ``idesep-level-vocab``: un nivel fuera de la escala (``Nivel 1`` a ``Nivel 4``)."""
+    ``idesep-level-vocab``: un nivel fuera de la escala (``Nivel 1`` a ``Nivel 4``); ``idesep-replaced-unseen``: días que el
+    SENAMHI reemplazó por los de un aviso que aquí no se ve."""
     if res["problems"] or res["skipped"]:
         log.add("warning", "senamhi-idesep", "parse", "idesep-unread",
                 f"{res['skipped']} aviso(s) meteorológico(s) del SENAMHI sin mapas legibles en su GeoServer (IDESEP), "
@@ -2831,6 +2834,10 @@ def _log_idesep(res: dict, log: EventLog) -> None:
                 + ("; ".join(res["problems"]) or "Sin la vigencia del aviso (la da el PDF del COEN) no se sabe qué mapa "
                    "es el suyo") + ". Esos avisos quedan «Nivel pendiente» en el "
                 "mapa. Revisar la capa g_aviso:view_aviso (enso/senamhi_idesep.py, docs/niveles-de-aviso.md).")
+    if res.get("kept"):
+        log.add("warning", "senamhi-idesep", "parse", "idesep-replaced-unseen",
+                f"El SENAMHI reemplazó {', '.join(res['kept'][:6])} por otro aviso que aquí no se ve o no se pudo dibujar: siguen "
+                "pintados hasta que se vea. Revisar enso/avisos_cerrados.py y los mapas de los avisos siguientes.")
     if res["unread"]:
         log.add("warning", "senamhi-idesep", "parse", "idesep-level-vocab",
                 f"Los mapas de avisos del SENAMHI traen niveles fuera de la escala «Nivel 1» a «Nivel 4»: "
@@ -2919,15 +2926,25 @@ def _log_feed_inactive(st: dict, log: EventLog) -> None:
                                  "avisos vacía es normal si no hay avisos vigentes)." + since + check))
 
 
+#: Qué se publicó de una entrada que su lector no pudo leer entera, y dónde corregirlo (``feed-titles-unread``).
+_UNREAD_SAYS = {
+    "indeci-coen": "entrada(s) con un titular que el lector no reconoce ({sample}). Se publican con el titular tal cual, sin el peligro "
+                   "ni el lugar leídos, y un peligro inducido por el hombre podría no filtrarse. Revisar la forma del titular en "
+                   "enso/hazardparse.py (parse_coen).",
+    "dhn-avisos": "aviso(s) recientes que el lector no entendió del todo ({sample}). Se publican: sin un título legible, con el que "
+                  "escribió la DHN; sin el nivel de cada tramo o la velocidad de cada viento, para toda la costa y sin decir ninguno; sin "
+                  "reconocer todos los lugares de un viento, con el más fuerte para toda la costa. Revisar el formato en "
+                  "enso/hazardparse.py (parse_dhn_avisos) o, si es de viento, agregar la localidad o la palabra en enso/dhn_viento.py.",
+}
+
+
 def _log_titles_unread(st: dict, log: EventLog) -> None:
-    """``feed-titles-unread``: el feed respondió, pero algunas entradas que el lector reconoce (un reporte del COEN) no
-    se pudieron leer: salen con el titular sin reescribir y sin saber si son un peligro natural. Desde el 20 de
-    diciembre de 2026 el COEN titulaba con el nombre del archivo y eso no avisaba nada."""
+    """``feed-titles-unread``: el feed respondió, pero algunas entradas que el lector reconoce (un reporte del COEN, un aviso de
+    la DHN) no se pudieron leer enteras: salen como vinieron y se avisa. Desde el 20 de diciembre de 2026 el COEN titulaba con
+    el nombre del archivo y eso no avisaba nada."""
     sample = "; ".join(f"«{t}»" for t in st.get("unreadSample") or [])
-    log.add("warning", f"news-{st['id']}", "parse", "feed-titles-unread",
-            f"{st['name']}: {st['unreadTitles']} entrada(s) con un titular que el lector no reconoce ({sample}). Se "
-            "publican con el titular tal cual, sin el peligro ni el lugar leídos, y un peligro inducido por el hombre "
-            "podría no filtrarse. Revisar la forma del titular en enso/hazardparse.py (parse_coen).")
+    says = _UNREAD_SAYS.get(st["id"], _UNREAD_SAYS["indeci-coen"]).format(sample=sample)
+    log.add("warning", f"news-{st['id']}", "parse", "feed-titles-unread", f"{st['name']}: {st['unreadTitles']} {says}")
 
 
 def _feed_status_events(st: dict, feed, before: dict, now: datetime, log: EventLog) -> None:
@@ -3177,6 +3194,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
     for st in status:
         if st.get("url") in requested and "httpStatus" not in st:
             st["httpStatus"] = None
+    rios.hereda_lista(status, prev_feeds)
     if reader and reader_state is not None:
         keep = {u: v for u, v in state.items() if u in reader}
         for f in N.FEEDS:
@@ -3283,6 +3301,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
         prev_text += "\n"
     jsonl = prev_text + "".join(json.dumps(i, ensure_ascii=False, separators=(",", ":")) + "\n" for i in added)
     items = history + added
+    N.todays_texts(items, found)
     # Del aviso a su documento: el PDF que enlaza cada publicación del COEN dice los departamentos, provincias o
     # distritos expuestos, la vigencia y el texto del aviso (``documentos``). Lo leído se publica y la corrida
     # siguiente no lo vuelve a pedir; se aplica en memoria, también a notas que el histórico ya tenía.
@@ -3520,7 +3539,26 @@ def load_relay(relay_dir: Path, log: EventLog, plan: Optional[dict[str, list[str
                 f"necesita el sitio (versión {collector.get('kit') or 'sin número'}, contrato {contract}; hace falta "
                 f"{MIN_COLLECTOR_CONTRACT}): ejecutar otras-acciones/ACTUALIZAR en ese equipo (docs/servidor-peru.md, "
                 "«Mantenimiento»).")
+    _warn_sinadef(log, relay_dir, contract, age)
     return relay
+
+
+def _warn_sinadef(log: EventLog, relay_dir: Path, contract: int, age: float) -> None:
+    """``relay-sinadef-missing``: el equipo del Perú sube su copia, pero hace más de un día que no cuenta las muertes. Es la única
+    fuente que se analiza allá: si el Minsa cambia el archivo, solo se arregla con un kit nuevo. De un kit que no sabe contarlas o
+    de una copia que es toda vieja ya avisan otros códigos."""
+    from . import sinadef
+    from .fetch import _age_hours
+
+    if contract < MIN_COLLECTOR_CONTRACT or age > RELAY_STALE_HOURS:
+        return
+    entries = json.loads((relay_dir / "index.json").read_text(encoding="utf-8")).get("entries") or []
+    e = next((e for e in entries if e.get("url") == sinadef.TOTALES), {})
+    counted = e.get("fetched_at") if e.get("file") else None
+    if _age_hours(counted) > RELAY_STALE_HOURS:
+        log.add("warning", "relay-peru", "fetch", "relay-sinadef-missing",
+                f"El recolector del Perú sube su copia, pero no la cuenta de las muertes del SINADEF (última: {counted or 'ninguna'}): "
+                f"{sinadef.motivo(e)}.")
 
 
 def _goal_why(goal: str, detail) -> str:

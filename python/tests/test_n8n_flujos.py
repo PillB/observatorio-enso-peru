@@ -26,7 +26,7 @@ def opened(relay_=None, flow=None, want=WANT):
 
 def test_the_repository_publishes_the_version_of_every_flow():
     want = F.expected()
-    assert set(WANT) <= set(want) and len(want) == 6
+    assert set(WANT) <= set(want) == {p.stem for p in F.VERSIONS.parent.glob("*.json")}
     for name, version in want.items():
         flow = json.loads((F.VERSIONS.parent / f"{name}.json").read_text(encoding="utf-8"))
         assert flow["meta"]["ensoVersion"] == version

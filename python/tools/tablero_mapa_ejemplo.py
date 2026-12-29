@@ -8,7 +8,11 @@ que dos copias de la misma pantalla sean iguales. Lo de adentro sale de ``tabler
 
 from __future__ import annotations
 
+import json
+import re
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Optional
 
 from tools import tablero_demo
 
@@ -27,6 +31,9 @@ _FUENTES = {
     "rios": ("SENAMHI (ejemplo)", "Estaciones hidrológicas", "observado", 4),
     "sunass": ("SUNASS (ejemplo)", "Cortes de agua", "reporte", 24),
     "mtc": ("MTC (ejemplo)", "Emergencias en vías nacionales", "reporte", 48),
+    "minem": ("MINEM (ejemplo)", "Emergencias de suministro", "reporte", 9600),
+    "contraloria": ("Contraloría (ejemplo)", "Visitas a establecimientos de salud", "reporte", 9600),
+    "inei": ("INEI (ejemplo)", "Informe mensual de precios", "reporte", 864),
     "dengue": ("CDC Perú (ejemplo)", "Sala de dengue", "reporte", 504),
     "defensoria": ("Defensoría (ejemplo)", "Reporte de conflictos", "reporte", 1440),
     "midagri": ("MIDAGRI (ejemplo)", "Abastecimiento de Lima", "reporte", 96),
@@ -43,6 +50,12 @@ _CONTEOS = [
     ("vias:PE", "transporte", "Vías nacionales interrumpidas", "tramos afectados", "mtc", "PE", 9, None, None, 6, 8),
     ("vias:20", "transporte", "Vías nacionales interrumpidas", "tramos afectados", "mtc", "20", 4, None, None, None, 8),
     ("vias:06", "transporte", "Vías nacionales interrumpidas", "tramos afectados", "mtc", "06", 2, None, None, None, 8),
+    ("combustible:PE", "transporte", "Emergencias abiertas de suministro", "declaratorias", "minem", "PE", 1, None, None, None, 0),
+    ("emergencia-suministro:1-13", "transporte", "Suministro de gas natural en emergencia, norma de ejemplo", "declaratoria", "minem", "13", None, None, None, None, 30),
+    ("medicinas:PE", "salud", "Notas sobre faltantes de medicinas en 30 días", "notas", "contraloria", "PE", 1, None, None, None, 0),
+    ("medicina-falta:1", "salud", "Hospital de ejemplo: falta de vacunas", "nota", "contraloria", "06", None, None, None, None, 120),
+    ("precios-anual:PE", "alimentos", "Alza de precios en un año", "%", "inei", "PE", 5.1, None, None, None, 100),
+    ("precios-anual:2001", "alimentos", "Alza de precios en un año, ciudad de Piura", "%", "inei", "2001", 7.2, None, None, None, 100),
     ("dengue-se:PE", "salud", "Casos de dengue notificados en la semana", "casos", "dengue", "PE", 2140, None, None, None, 200),
     ("dengue-cambio:PE", "salud", "Cambio semanal del dengue", "%", "dengue", "PE", 12.5, None, None, None, 200),
     ("dengue-se:20", "salud", "Casos de dengue notificados en la semana", "casos", "dengue", "20", 612, None, None, None, 200),
@@ -155,3 +168,20 @@ def documentos(configuracion: dict) -> dict:
     ``configuracion`` es la del ejemplo del contrato: los plazos y los peligros no se inventan dos veces."""
     return {"estado": {"externo": _externo(), "interno": _interno(_LEIDO, configuracion), "prospectiva": _prospectiva()},
             "ayer": _interno(AHORA - timedelta(hours=24), configuracion)}
+
+
+_PUBLICO = re.compile(r"/tablero/([a-z-]+)/([a-z-]+)\.json$")
+_INVENTADO = {"codigo": "ejemplo", "texto": "Datos de ejemplo, inventados. No sirven para decidir."}
+
+
+def publico(raiz: Path, url: str) -> Optional[dict]:
+    """El documento público que pide una subpestaña o una línea propia. Los escriben los robots y no están en el repositorio:
+    aquí sale el ejemplo de su contrato, con el corte de ayer y dicho que es inventado. ``None`` si no hay ejemplo."""
+    pedido = _PUBLICO.search(url)
+    if not pedido:
+        return None
+    carpeta, nombre = pedido.groups()
+    archivo = raiz / "docs/tablero/contrato/ejemplos" / (f"{carpeta}.json" if nombre == "lista" else f"{carpeta}-{nombre}.json")
+    if not archivo.exists():
+        return None
+    return {**json.loads(archivo.read_text(encoding="utf-8")), "corte": (AHORA - timedelta(days=1)).date().isoformat(), "avisos": [_INVENTADO]}

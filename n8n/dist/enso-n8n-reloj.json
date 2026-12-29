@@ -1,0 +1,197 @@
+{
+  "id": "EnsoReloj0000001",
+  "name": "ENSO · Reloj del Tablero",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "7 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "95d37800-e89a-4f73-85a9-b126b3644bdb",
+      "name": "Cada hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "40 4,16 * * *"
+            },
+            {
+              "field": "cronExpression",
+              "expression": "25 6,18 * * *"
+            }
+          ]
+        }
+      },
+      "id": "c07475c1-0f5d-4001-8f6e-e9cc7a99c5e4",
+      "name": "Con cada corrida del ECMWF",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "031472b2-a157-4c4a-8475-5cf7202f6d7b",
+      "name": "Ejecutar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/PillB/observatorio-enso-peru/dispatches",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event_type: 'enso-tablero', client_payload: { from: 'n8n' } }) }}"
+      },
+      "id": "71053540-1e6e-4735-8218-559e15ed499e",
+      "name": "Pedir lo de afuera",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        -120
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "JFHwj9JHLMkHWCLT",
+          "name": "GitHub ENSO (n8n)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/PillB/observatorio-enso-peru/dispatches",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event_type: 'enso-prospectiva', client_payload: { from: 'n8n' } }) }}"
+      },
+      "id": "39e562b4-e5be-42fc-893a-7fc67ce84803",
+      "name": "Pedir lo que viene",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        240
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "JFHwj9JHLMkHWCLT",
+          "name": "GitHub ENSO (n8n)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Cada hora": {
+      "main": [
+        [
+          {
+            "node": "Pedir lo de afuera",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Con cada corrida del ECMWF": {
+      "main": [
+        [
+          {
+            "node": "Pedir lo que viene",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar a mano": {
+      "main": [
+        [
+          {
+            "node": "Pedir lo de afuera",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pedir lo que viene",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "saveManualExecutions": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "ensoVersion": "fde2105000"
+  },
+  "tags": []
+}

@@ -30,14 +30,15 @@ Los diagramas son Mermaid (GitHub los dibuja). Las rutas de archivo son del repo
 | 11 | [Pestañas y filtros de Noticias](#11-pestañas-y-filtros-de-noticias) | `app.js` `VIEWS.noticias` | oficial · Perú · mundo, con tipo, departamento y peligro | el enlace (`replaceState`) | la persona, el mapa |
 | 12 | [Memoria de desastres](#12-memoria-de-desastres) | `public/assets/js/historico.js` `mount` | vista (resumen, cuencas, puntos, riesgo), área, filtros; datos de detalle sin pedir → cargando → listos · fallaron | el enlace (`#/memoria?…`), `ab('memoria')` | la persona, el tutorial |
 | 13 | [Animación del mapa](#13-animación-del-mapa) | `public/assets/js/map.js` | en pausa · reproduciendo | el temporizador | la persona, la ruta, el fin de la serie |
-| 14 | [Mi zona](#14-mi-zona) | `public/assets/js/zona.js` | sin lugar (con o sin «Volver a…») · lugar · código que no existe; ubicación: pidiendo → cercanos · error | el enlace (`#/zona?area=`), `localStorage` `enso-mi-zona` (y su nombre, que lee la tarjeta del Resumen) | la persona, el GPS, el tutorial (no guarda) |
+| 14 | [Mi zona](#14-mi-zona) | `public/assets/js/zona.js` | sin lugar (con o sin «Volver a…») · lugar · código que no existe; ubicación: pidiendo → cercanos · error | el enlace (`#/zona?area=`), `localStorage` `enso-mi-zona` (y su nombre, que lee la tarjeta del Resumen) | la persona, el GPS, el tutorial (su ejemplo no se guarda) |
 | 15 | [Boletín](#15-boletín) | `public/assets/js/boletin.js` | mapa · mosaico; departamento elegido | `ab('boletin')`, memoria | la persona |
 | 16 | [Tema](#16-tema) | `app.js` `shell` | sistema · claro · oscuro | `localStorage` `enso-theme`, `data-theme` | el botón |
-| 17 | [Consola: sesión y vista](#17-consola-sesión-y-vista) | `public/admin/admin.js` | sin API · sin sesión → ingresando → en la consola; pestaña; filtros | cookie `HttpOnly`, memoria | la persona, el vencimiento de la sesión |
+| 17 | [Consola: sesión y vista](#17-consola-sesión-y-vista) | `public/admin/admin.js`, `public/admin/salida.js` | sin API · sin sesión → ingresando → en la consola → cerrando → sin sesión · salida pendiente; pestaña; filtros | cookie `HttpOnly`, memoria, `localStorage` `salida-pendiente-tablero` y `salida-pendiente-lugares` | la persona, el vencimiento de la sesión |
 | 18 | [Consola: correcciones de una nota](#18-consola-correcciones-de-una-nota) | `functions/_lib/geo-console.js` | automática → corregida/confirmada/nacional/extranjera (rev n) → deshecha; ingreso: libre → bloqueado | D1 (`corrections`, `current`, `attempts`) | revisores, el tiempo |
 | 19 | [Suscripción al boletín](#19-suscripción-al-boletín) | `functions/_lib/boletin-subs.js`, `boletin.js` `wireToken` | (sin fila) → pendiente → activa → (borrada); pendiente → vencida a los 7 días; topes por dirección, conexión y día | D1 (`boletin_subs`, `boletin_limits`), la clave en el enlace (`#/boletin?confirmar=`, `?baja=`, `?preferencias=`) | la persona, el correo, el tiempo, la lectura de la lista |
 | 20 | [Envío del boletín (n8n)](#20-envío-del-boletín-n8n) | `n8n/lib/boletin.js` `decide`/`nextState`/`settle`, nodos `boletin*.js` | por vía (principal, diaria, semanal, bienvenida): puntero de edición y período revisado; bandeja de salida (enviados, intentos, perdidos) | datos estáticos del flujo de n8n | el reloj de Lima, las ediciones del boletín, Gmail, la lista |
 | 21 | [Página abierta y publicación nueva](#21-página-abierta-y-publicación-nueva) | `app.js` `checkPublication`, `renderBanner`, `freshnessPanel` | al día → vieja (más de 36 h); misma publicación → hay una más reciente | memoria (`S.newer`, `S.checkedAt`) | el reloj, la visibilidad de la pestaña, el pipeline |
+| 23 | [Tormentas: cálculo y lugares propios](#23-tormentas-cálculo-y-lugares-propios) | `public/assets/js/tablero/tormentas/lectura.js` `vigencia`, `decide`, `espera`; `lugares.js`; `publico/tormentas.js` | cálculo: sin → normal → con demora → vencido; lugar: fuera · sin dato · tranquilo · a tiempo · ya | `localStorage` `tormentas-lugares/1`; el documento, en memoria | el reloj (cada minuto), la llegada de un cálculo, la persona |
 
 ## Cómo se tocan entre sí
 
@@ -162,7 +163,9 @@ Eventos por visita (se mandan al ocultarse la página; cada uno **una sola vez p
 y vuelva varias veces): `view`, `hover`, `select`, `detail`, `use`, `choose`, `chosen`, `keep`, `leave`. La primera
 visita sorteada (`Asignada` desde el sorteo parejo, sin parámetros en el enlace y guardada en `localStorage`) manda además `rview` y `ruse` a la
 versión sorteada, aunque en esa visita haya vista previa o se elija otra: es lo único que decide (intención de tratar).
-Con «No rastrear», GPC, la casilla del selector o sin servidor no se manda nada.
+Con «No rastrear», GPC, la casilla del selector, sin servidor o en un navegador que no deja guardar no se manda nada
+(`whyNotMeasured`, `ab.js`). En ese último caso no hay `Asignada`: se ve la primera versión en cada visita. Quien desmarca la
+casilla vuelve a contar al cargar otra vez la página, y no antes: lo que hizo mientras valía el «no» no se manda.
 
 Antes, un evento se volvía a mandar en cada ocultamiento de la página: quien filtraba, cambiaba de pestaña y volvía a
 filtrar sumaba dos «use» con una sola «view».
@@ -265,6 +268,8 @@ Cada paso nuevo sube un contador (`gen`); lo que quedó esperando de un paso ant
 detiene. Lo que pulsa el tutorial lleva `data-tour-demo` en `<html>` mientras dura el clic, y `ab.js` lo trata como
 vista previa.
 
+Con dos pestañas, los recorridos completados se suman (`sync`); el que está a medias es uno solo, el último que avanzó.
+
 Antes: la dirección («Anterior») no se reiniciaba al empezar otro recorrido, y saltar un paso opcional hacia atrás
 desde el primero no iba a ningún lado: la ventana quedaba «cargando» para siempre. Pasaba en el recorrido de la
 Memoria, cuyo primer paso solo existe con un Niño en curso (E1). Y mientras navegaba, el tutorial ignoraba que la
@@ -281,14 +286,23 @@ stateDiagram-v2
     [*] --> SinPedir
     SinPedir --> Cargando: primer dibujo
     Cargando --> ConDatos: llegaron distritos, cuencas e historia
-    Cargando --> Fallo: falta alguno
-    Fallo --> [*]: vuelve al resumen
+    Cargando --> Fallo: falta alguno (la vista elegida sigue elegida y se dice)
+    Fallo --> Cargando: «Reintentar», o volver a elegir una vista de detalle
   }
   Resumen --> Resumen: versión A–D, filtros (dep, fase, nivel, edad), reloj cada 5 min
 ```
 
 `det` era `null` tanto «sin pedir» como «cargando»: cada dibujo durante la carga (un filtro, el reloj) encadenaba otra
 espera y otro dibujo al llegar los datos (E8). Ahora hay un estado «cargando» propio.
+
+Antes, `Fallo` pasaba a «Resumen» sin decirlo, y como el archivo que faltó quedaba recordado como «nada», el segundo
+intento no salía de «Cargando…». Ahora el aviso (`lib/reintento.js`) ocupa el lugar del mapa: alerta una vez, no se repite
+con cada redibujo, y al reintentar se pide solo lo que faltó. La vista elegida y la del enlace no cambian.
+
+La lista de avisos oficiales no espera a las noticias de los medios, y espera al mapa 4 segundos (`MAP_WAIT_MS`). «Resumen» espera 2
+segundos al contorno y a los nombres de los distritos (`DETAIL_WAIT_MS`), que se agregan al llegar sin cerrar ni mover nada
+(`keepingPlace`). Sin `peru-map.json` no hay mapa: se dice, y al volver a la pestaña se pide de nuevo. Sin límite quedan
+`feed.json`, del que sale todo lo oficial, y los datos de las vistas de detalle, que dicen «Cargando…» mientras llegan.
 
 ### 10. Fase de cada aviso
 
@@ -310,6 +324,18 @@ Todo vive en el enlace (`#/noticias?tab=&tipo=&dep=&peligro=&fase=&nivel=&edad=&
 valor desconocido vuelve al de por defecto en vez de dejar la lista vacía sin explicación. «Mundo» no tiene
 departamento; filtrar en el mapa lleva a «oficial».
 
+`vista` está siempre que haya mapa, también con «Resumen» o con la vista propia: el mapa la anota al montarse, con
+`replaceState` (no suma un paso a «Atrás») y con el dueño de la dirección de la página (`noteInRoute`, lib/dom.js; E26). Sin
+ella, quien recibía el enlace veía su propia vista. Un enlace sin `vista` sigue abriendo la de quien lo sigue. Tocar en el
+menú la pestaña en la que ya se está la abre de nuevo sin sumar un paso (`sameTab`, sitio.js), salvo que haya filtros
+puestos o la vista sea la de un enlace y no la propia: ahí «Atrás» los devuelve. La vista que deja el tutorial queda en la
+dirección y sigue al recargar; el selector de versión dice que es la de la dirección y cuál es la propia. `tab=oficial`, la
+pestaña por defecto, no se anota.
+
+La lista de avisos oficiales no depende del mapa: si sus contornos no llegan, o llegan con otra forma, el lugar del mapa lo
+dice y la lista sale igual; si a los 4 segundos (`MAP_WAIT_MS`) no han llegado ni fallado, la lista sale primero y el mapa
+aparece cuando llega.
+
 ### 12. Memoria de desastres
 
 ```mermaid
@@ -322,12 +348,20 @@ stateDiagram-v2
   state Detalle {
     [*] --> Cargando: primer dibujo sin datos de detalle
     Cargando --> Lista: llegaron (un solo redibujo)
-    Cargando --> Fallo
-    Fallo --> [*]: vuelve al resumen
+    Cargando --> Fallo: falta un archivo que la vista usa (sigue elegida y se dice)
+    Fallo --> Cargando: «Reintentar», o elegir esa vista otra vez
   }
 ```
 
-Cada dibujo escribe el estado en el enlace (`writeState`, sin los valores por defecto). El mismo arreglo de E8.
+Cada dibujo escribe el estado en el enlace (`writeState`, sin los valores por defecto, salvo la vista, que va siempre). El
+mismo arreglo de E8. Cada vista pide solo los archivos que usa (`USES`) y lleva su propia cuenta (`pedidos`,
+lib/reintento.js): «Daños y pobreza» no espera los de los ríos, y si le faltan las manzanas se dibuja sin ellas y lo dice,
+también mientras reintenta. Al llegar los datos se aplica lo que la persona estaba escribiendo, siguen abiertas las guías, las
+tablas y las descripciones que abrió, el foco vuelve al mismo control (si ya no está, a la vista elegida) y lo que lee más abajo
+no se mueve (`keepingPlace` y `holdBelow`, lib/redibujo.js, que también usa el mapa de Noticias). En la versión B, las
+secciones que abrió las recuerda sitio.js (`OPENED`) hasta recargar la página; las que abre el tutorial, no. Un archivo que
+llega con otra forma cuenta como uno que no llegó y «Reintentar» lo pide de nuevo; si es uno de los de base (`loadAll`),
+sale el aviso de que no se pudo cargar el catálogo.
 
 ### 13. Animación del mapa
 
@@ -350,7 +384,7 @@ stateDiagram-v2
   SinLugar --> Lugar: buscador, listas, enlace, ubicación o «Volver a…» (el último lugar guardado)
   Lugar --> Lugar: otro lugar (cambia la ruta y la página se arma de nuevo)
   Lugar --> SinLugar: «Elija…» (no vuelve solo al lugar guardado: ofrece «Volver a…» y «Olvidarlo»)
-  note right of Lugar: al mostrarse se guarda como «su último lugar», salvo durante el tutorial
+  note right of Lugar: al mostrarse se guarda como «su último lugar», salvo el de ejemplo del tutorial (ejemplo=1)
   [*] --> CodigoInexistente: ?area= que no está en el catálogo
   state "Ubicación" as G {
     [*] --> Libre
@@ -368,7 +402,8 @@ El aviso «esta edición es del …» aparece cuando la actualización diaria no
 ### 16. Tema
 
 `sistema` (sin nada guardado, sigue `prefers-color-scheme`) → `claro` · `oscuro` con el botón; una vez elegido ya no
-sigue al sistema.
+sigue al sistema. En un navegador que no deja guardar, el tema elegido vale hasta cerrar o recargar la página: se dice junto
+al botón la primera vez (`sayThemeNotKept`).
 
 ### 17. Consola: sesión y vista
 
@@ -443,7 +478,13 @@ stateDiagram-v2
 
 En la página, el panel del enlace (`wireToken`) tiene su propia máquina: enlace incompleto · listo → enviando → hecho
 · error. Al terminar «Confirmar» o «Darme de baja», la clave sale de la dirección (`dropToken`); las preferencias se
-quedan, porque se pueden volver a cambiar.
+quedan, porque se pueden volver a cambiar. Antes de «listo», las preferencias se piden (`askPrefs`): pidiendo → listo · no
+hay suscripción (solo un 404 del propio servicio) · no contestó → «Reintentar» → pidiendo.
+
+El formulario (`subState`, `showSub`) tiene cuatro: abierta · apagada (`enabled: false`) · sin servicio (GitHub Pages, local) ·
+sin respuesta (también un 404 que no es del servicio). Las tres primeras se guardan toda la visita. «Sin respuesta» no cierra el formulario ni se guarda: se
+vuelve a preguntar al entrar otra vez, y «Suscribirme» no espera a saberlo. Antes era un solo «no», y un corte de un segundo lo
+dejaba apagado hasta recargar (la misma causa de E5).
 
 ### 20. Envío del boletín (n8n)
 
@@ -500,7 +541,9 @@ esa revisión, que dicen quién recibió qué. El flujo guarda en `corrections` 
 (`aviso|departamento:lo que dijimos:lo que decía:desde cuándo`), y solo escribe si cambia. El id del correo lleva esas mismas
 anotaciones: si la revisión no termina porque falló el correo de otra persona, se sabe qué se le contó ya a cada una. Cuando una
 revisión a medias termina sin mandar esa edición, porque ya estaba corregida, sus correos quedan anotados dos semanas en
-`partial`: esa persona recibió el error aunque su puntero no se haya movido. Una vieja nunca sale, y no se corrige sola: el nivel más alto pudo
+`partial`: esa persona recibió el error aunque su puntero no se haya movido. Por la misma razón, a cada persona el cambio se le cuenta
+desde la última edición que le llegó, y no desde el puntero de todos. El flujo anota además la edición más nueva que vio (`seenAt`): si ya
+no está entre las del sitio, se volvió a una publicación anterior (`backAt`), y el primer correo de cada vía dice los niveles de ahora. Una vieja nunca sale, y no se corrige sola: el nivel más alto pudo
 ser cierto, y eso lo sabe quien mira el aviso. Lo recorre, por los mismos nodos que se importan en n8n, con secuencias al azar
 `python/tests/test_correcciones_simuladas.py`.
 
@@ -539,7 +582,7 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 | E5 | 1 Publicación | Un archivo queda «no disponible» hasta recargar | El caché de `load` guardaba `null` también por un fallo de red; no había estado «pidiendo» | Un corte de un segundo dejaba Noticias, los gráficos o el mapa sin datos toda la visita | Promesa compartida mientras se pide; un fallo de red no se guarda; el nombre de otra publicación se avisa una vez | `test_a_network_blip_does_not_leave_a_file_unavailable_until_reload` |
 | E6 | 17 Consola | La persona siguiente hereda la vista de la anterior; departamentos repetidos | `start()` agregaba opciones en cada ingreso; `showLogin` no reiniciaba la vista; un 409 dejaba la tarjeta vieja | Filtro con 50, 75… departamentos; registro de cambios de otra sesión visible | `fillNames` rehace la lista; `resetView` al salir; tras un 409 la tarjeta se rehace con la revisión nueva | `test_geo_console.py::test_reviewer_logs_in_corrects_a_place_and_sees_the_history` |
 | E7 | 18 Correcciones | Deshacer una nota ya deshecha | La regla solo miraba si había revisiones, no la acción vigente | Revisiones vacías en el historial, escrituras gastadas | 400 si la acción vigente ya es `clear` | `js/geo_console.test.mjs` |
-| E8 | 9, 12 Mapas | Varias esperas y redibujos por la misma carga | «Sin pedir» y «cargando» eran el mismo estado (`null` / sin datos) | Redibujos de más al llegar los datos (los archivos ya se pedían una vez) | Estado «cargando» propio (`detLoading`, `detailPending`) | recorridos existentes de los mapas |
+| E8 | 9, 12 Mapas | Varias esperas y redibujos por la misma carga | «Sin pedir» y «cargando» eran el mismo estado (`null` / sin datos) | Redibujos de más al llegar los datos (los archivos ya se pedían una vez) | Estado «cargando» propio (`pedidos`, lib/reintento.js) | recorridos existentes de los mapas |
 | E9 | 3 Vigencia | «Al día: los 0 datos de esta vista…» | El peor de una lista vacía es «al día» | Panel contradictorio | No se muestra el panel sin datos que cuenten | revisión de código |
 | E10 | 18 Correcciones | Escritura a ciegas que pisa la de otro revisor | `expectedRev` era opcional en la API: sin ella no se comparaba la revisión | Un cliente que no la mandara (script, n8n) perdía cambios ajenos sin aviso | 428 sin `expectedRev` | `js/geo_console.test.mjs` |
 | E11 | 18 Correcciones | 409 falso «otra persona corrigió esta nota» tras un corte de red | Repetir un envío que ya se había guardado chocaba con su propia revisión | La persona recargaba y dudaba de si su cambio estaba | El mismo cambio de la misma persona, una revisión arriba, es una repetición: 200 con lo guardado; la consola repite una vez si la red falló | `js/geo_console.test.mjs`, `test_geo_console.py::test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once` |
@@ -564,9 +607,6 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 - **Vista previa del tutorial en las sesiones de `ab.js`.** Tras un recorrido, el mapa sigue en la vista que dejó el
   tutorial y no se cuenta como uso de la persona hasta que vuelve a montar la pestaña (lee el enlace o su vista).
   Es lo que la persona acaba de ver; con E2 puede adoptarla. Cambiarlo haría saltar la vista al terminar el paso.
-- **Archivos geográficos que fallan una vez (`geometry`, `districtShapes`, …).** Se guardan como `null` hasta
-  recargar, como hacía `load`. Son archivos del propio sitio (no de la publicación del día) y su fallo deja un aviso
-  claro; se deja anotado para hacerlo igual que `load` si aparece en los registros.
 - **Una nota deshecha sigue fuera de «Por revisar» hasta la próxima actualización.** La publicación todavía trae la
   revisión aplicada (`geo.review`). La tarjeta lo dice: «Se aplicará en la próxima actualización del sitio».
 - **El tema no sigue al sistema después de elegirlo.** Es a propósito: la elección de la persona manda.
@@ -641,7 +681,8 @@ Se dejan así, con su costo dicho:
 1. **Estados nuevos que crea el arreglo.** ✔ El reemplazo que puso `onError: continueRegularOutput` en el Gmail del
    boletín lo puso también en el del correo de confirmación: si Gmail fallaba, el flujo seguía hasta «Responder» y el
    sitio decía «le llegó un correo» sin que saliera nada. Se quitó, y una prueba lo cuida. ✔ «Mi zona» guardaba como
-   «su lugar» el de ejemplo del tutorial (Lima): no se guarda con el tutorial abierto. Sin otro hallazgo en
+   «su lugar» el de ejemplo del tutorial (Lima): no se guarda con el tutorial abierto (desde el 28 de diciembre de 2026,
+   la regla es la marca `ejemplo=1` de la dirección: con el tutorial ya cerrado se guardaba igual). Sin otro hallazgo en
    `dropToken` (las preferencias conservan su clave a propósito) ni en `checkPublication` (con la pestaña oculta no
    pregunta; la franja de antigüedad se calla cuando hay una publicación nueva, que es la que importa).
 2. **Carreras y orden de eventos.** ✔ La primera versión de «Guardar estado» lanzaba el error después de anotar la
@@ -694,3 +735,15 @@ stateDiagram-v2
 Invariante: una matriz con avisos debe mantener contraste de texto >= 4,5:1 en todos los niveles, temas y estados de selección. Las rayas de próximos no deben aclarar el rojo bajo texto blanco. Las pruebas con avisos cruzan ambos temas y anchos; una prueba de CSS fuerza los cinco niveles de matriz aun con datos vacíos. Los fallos axe guardan JSON y captura antes de cerrar el contexto.
 
 Riesgos pendientes, no corregidos por este PR: en `boletin-subs.js` el límite por dirección se comprueba antes del envío y se incrementa después; dos solicitudes simultáneas pueden superar el límite. El UPDATE de preferencias pendientes tampoco condiciona el estado a pendiente, por lo que puede intercalarse con una confirmación. En n8n el outbox de datos estáticos no garantiza exclusión mutua ni atomicidad con Gmail. Separar estos cambios del desbloqueo de publicación; exigir pruebas de concurrencia y migraciones antes de cambiar producción.
+
+## 23. Tormentas: cálculo y lugares propios
+
+El cálculo pasa por sus estados solo con el reloj: se vuelve a mirar cada minuto aunque no llegue nada, y desde `venceEn`
+no se dibuja ninguna proyección. Si un pedido falla queda el cálculo anterior con su hora, y cada fallo seguido alarga la
+espera hasta 10 minutos. Con el reloj del equipo atrasado no se muestra: se pide corregir la hora.
+
+`tormentas-lugares/1` guarda la lista (nombre y coordenadas) y, para todos, el porcentaje y el tiempo que se necesita. No sale
+del navegador. «Borrar todos» quita los lugares (con «Deshacer» mientras la página siga abierta) y deja el porcentaje y los
+minutos; al borrar los datos del sitio se va todo. Si el navegador no deja escribir ni borrar, la página lo dice en vez de darlo
+por hecho. Con dos pestañas, cada cambio se suma a lo que haya guardado la otra, también lo que esta no pudo guardar
+(`junta`, `lugares.js`). Un valor que no se puede leer se toma como una lista vacía. Pruebas: `test_tormentas_pagina.py` y `tormentas-pagina.test.mjs`.
