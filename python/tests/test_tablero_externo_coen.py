@@ -59,8 +59,31 @@ def test_por_distrito_van_solo_fallecidos_y_desaparecidos():
 
 def test_dice_que_es_un_minimo_y_desde_cuando():
     _, lectura, _ = lee()
-    assert all(i["nombre"].startswith("Al menos: ") and i["nombre"].endswith("desde el 24/12") for i in lectura.indicadores)
+    con_dia = {i["id"] for i in lectura.indicadores if i["id"].startswith("viviendas") and not i["id"].endswith(":PE")}
+    assert all(i["nombre"].startswith("Al menos: ") for i in lectura.indicadores)
+    assert {i["id"] for i in lectura.indicadores if not i["nombre"].endswith("desde el 24/12")} == con_dia
     assert lectura.datos_hasta == desde_iso("2026-12-28T20:10:00Z")
+
+
+def test_viviendas_destruidas_por_lugar_con_el_dia_de_su_reporte():
+    """Leídas en el cuadro de cada PDF. Las inhabitables y las afectadas van en otra columna y no se suman: Ascensión tiene 11 y 5."""
+    _, lectura, _ = lee()
+    son = {i["id"].removeprefix("viviendas-destruidas-"): (i["valor"], i["nombre"].rpartition("del COEN ")[2])
+           for i in lectura.indicadores if i["unidad"] == "viviendas"}
+    assert son == {"huaicos:PE": (110, "desde el 24/12"), "huaicos:09": (50, "del 24/12"), "huaicos:090118": (50, "del 24/12"),
+                   "huaicos:20": (41, "del 24/12"), "huaicos:200208": (41, "del 24/12"),
+                   "huaicos:21": (19, "del 28/12"), "huaicos:210309": (19, "del 28/12"),  # dos reportes de San Gabán, una vez
+                   "lluvias:PE": (3, "desde el 24/12"), "lluvias:24": (3, "del 26/12"), "lluvias:240101": (1, "del 26/12"),
+                   "lluvias:240301": (2, "del 26/12")}
+    assert {i["unidad"] for i in lectura.indicadores if not i["id"].startswith("viviendas")} == {"personas"}
+
+
+def test_dos_emergencias_de_un_distrito_dicen_los_dos_dias_y_sin_distrito_vale_el_departamento():
+    def de(hora, lugares):
+        return {**r(hora=hora, total={"viviendas-destruidas": 4}), "lugares": lugares}
+    dias = ext_coen._dias_viviendas([de("2026-12-29T02:00:00Z", {"210309": {"viviendas-destruidas": 4}}), de("2026-12-27T12:00:00Z", {"210309": {"viviendas-destruidas": 4}}),
+                                     de("2026-12-26T12:00:00Z", {"": {"viviendas-destruidas": 4}, "210301": {"fallecidos": 1}})])
+    assert {k[2]: v.rpartition("del ")[2] for k, v in dias.items()} == {"21": "26/12, 27/12, 28/12", "210309": "27/12, 28/12"}
 
 
 def test_un_incendio_no_es_una_lluvia():

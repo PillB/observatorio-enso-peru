@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
 import { ultimoDocumento } from '../../../functions/_lib/tablero-base.js';
+import { limpiarPublicaciones } from '../../../functions/_lib/tablero-ingesta.js';
 import { ejemplo, entorno, entrar, filas, hace, ingestar, pedir, TOKEN } from './tablero_ayuda.mjs';
 
 let env;
@@ -157,9 +158,9 @@ async function publicarPorHora(desde, dias, salta = () => false) {
 
 describe('limpieza', () => {
   // Medianoche de Lima son las 05:00 UTC: los días del ejemplo empiezan a las 05:23Z.
-  it('diez días a 24 documentos por día dejan 7 × 24 más 3 cortes de las 07:00', async () => {
-    await publicarPorHora('2027-01-01T05:23:00Z', 10);
-    assert.equal(cuantos(), 7 * 24 + 3);
+  it('cinco días a 24 documentos por día dejan 2 × 24 más 3 cortes de las 07:00', async () => {
+    await publicarPorHora('2027-01-01T05:23:00Z', 5);
+    assert.equal(cuantos(), 2 * 24 + 3);
     const cortes = filas(env, "SELECT generado_en FROM publicaciones WHERE dia_lima <= '2027-01-03' ORDER BY n").map((f) => f.generado_en);
     // El corte de las 07:00 de Lima (12:00Z) viene en la corrida de las 07:23 (12:23Z), no en la de las 06:23.
     assert.deepEqual(cortes, ['2027-01-01T12:23:00Z', '2027-01-02T12:23:00Z', '2027-01-03T12:23:00Z']);
@@ -168,6 +169,36 @@ describe('limpieza', () => {
   it('si después de las 07:00 no llegó nada, queda el último de la madrugada: ningún día se pierde', async () => {
     await publicarPorHora('2027-01-01T05:23:00Z', 9, (g) => g > '2027-01-01T11' && g < '2027-01-02T05');
     assert.deepEqual(filas(env, "SELECT generado_en FROM publicaciones WHERE dia_lima = '2027-01-01'"), [{ generado_en: '2027-01-01T10:23:00Z' }]);
+  });
+
+  it('un corte diario se guarda 60 días y ni uno más', async () => {
+    mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-01T13:00:00Z') });
+    for (let d = 0; d < 65; d += 1) {
+      const g = new Date(Date.now()).toISOString().replace('.000Z', 'Z');
+      assert.equal((await ingestar(env, 'externo', doc(g))).status, 201);
+      mock.timers.tick(24 * 3600e3);
+    }
+    // El último es del 6 de marzo a las 13:00Z. Sesenta días atrás justos es el 5 de enero a esa hora, que ya no entra.
+    const quedan = filas(env, 'SELECT generado_en FROM publicaciones ORDER BY generado_en').map((f) => f.generado_en);
+    assert.deepEqual([quedan[0], quedan.at(-1), quedan.length], ['2027-01-06T13:00:00Z', '2027-03-06T13:00:00Z', 60]);
+  });
+
+  it('tras meses de silencio el último documento sigue ahí: quien entre ve el dato viejo con su hora, no un vacío', async () => {
+    mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-01T13:00:00Z') });
+    await ingestar(env, 'externo', doc('2027-01-01T13:00:00Z'));
+    mock.timers.tick(90 * 24 * 3600e3);
+    await limpiarPublicaciones(env.TABLERO_DB, 0, 'externo').run();
+    await limpiarPublicaciones(env.TABLERO_DB, 1, 'externo').run();
+    assert.equal(cuantos(), 1);
+  });
+
+  it('al guardar responde cuánto ocupa la base; si D1 no lo dice, null y no cero', async () => {
+    const antes = (await (await ingestar(env, 'externo', doc(hace(3)))).json()).baseMB;
+    const pesado = { ...doc(hace(2)), corte: 'x'.repeat(1_000_000) };
+    const despues = (await (await ingestar(env, 'externo', pesado)).json()).baseMB;
+    assert.ok(despues - antes >= 0.9 && despues - antes <= 1.2, `${antes} → ${despues}`);
+    env.TABLERO_DB.bytes = () => undefined;
+    assert.equal((await (await ingestar(env, 'externo', doc(hace(1)))).json()).baseMB, null);
   });
 
   it('la llegada del robot borra la IP de los ingresos de hace más de un mes, aunque nadie ingrese', async () => {

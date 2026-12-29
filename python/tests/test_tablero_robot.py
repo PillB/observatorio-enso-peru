@@ -63,6 +63,20 @@ def test_una_falla_pasajera_se_repite_y_un_repetido_esta_bien():
     assert (dicho, len(pedidos), esperas) == ("ya estaba guardado", 3, [2, 8])
 
 
+@pytest.mark.parametrize("base, anota, dice", [
+    ({"baseMB": 351.2}, "base_mb=351.2\n", "base del tablero: 351.2 MB de 500"),
+    ({"baseMB": None}, "", "no dijo cuánto ocupa"),
+    ({}, "", "no dijo cuánto ocupa"),
+    ({"baseMB": "351\nsalida=0"}, "", "no dijo cuánto ocupa"),  # lo que llega de afuera no escribe otra salida del flujo
+])
+def test_lo_que_ocupa_la_base_llega_a_la_vigilancia_y_un_hueco_no_es_cero(tmp_path, monkeypatch, capsys, base, anota, dice):
+    salida = tmp_path / "salida"
+    salida.touch()
+    monkeypatch.setenv("GITHUB_OUTPUT", str(salida))
+    assert manda((201, {**BIEN, **base}))[0] == "guardado"
+    assert (salida.read_text(encoding="utf-8"), dice in capsys.readouterr().out) == (anota, True)
+
+
 @pytest.mark.parametrize("respuesta, porque, veces", [
     ((409, {"error": "Ya hay un documento igual de nuevo o más nuevo."}), "HTTP 409: Ya hay un documento", 1),
     ((401, {"error": "No autorizado."}), "HTTP 401", 1),

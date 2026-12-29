@@ -10,7 +10,7 @@ np = pytest.importorskip("numpy")
 from enso.tablero.pro_ecmwf import UMBRALES, Corrida  # noqa: E402
 from enso.tablero.pro_lluvia import celda  # noqa: E402
 from enso.tablero.pro_ecmwf import ejes  # noqa: E402
-from enso.tablero import pro_archivo  # noqa: E402
+from enso.tablero import pro_archivo, pro_correccion  # noqa: E402
 from enso.tablero.prospectiva import comprobacion  # noqa: E402
 from enso.tablero.verificacion import Medida, brier, casos, climatologia, confiabilidad, medidas, resumen  # noqa: E402
 
@@ -129,12 +129,12 @@ def test_un_pluviometro_que_marca_cero_en_duda_no_cuenta_como_pronostico_errado(
 
 def test_la_corrida_guardada_se_compara_con_lo_que_midio_el_pluviometro(tmp_path):
     corridas = tmp_path / "ecmwf"
-    c = _corrida({1: 30})
+    c = _corrida({5: 30})  # el 28: los días hasta el 27 ajustaron la corrección y no la prueban
     pro_archivo.guardar(corridas, c)
-    estaciones = _archivo(tmp_path / "e", {"2026-12": "2026-12-24,105,25\n"})
-    filas = comprobacion(corridas, estaciones, datetime(2026, 12, 28, 12, tzinfo=timezone.utc))
+    estaciones = _archivo(tmp_path / "e", {"2026-12": "2026-12-28,105,25\n"})
+    filas, _ = comprobacion(corridas, estaciones, datetime(2026, 12, 29, 12, tzinfo=timezone.utc))
     fila = next(f for f in filas if f["evento"] == "lluvia24h>20mm")
-    assert (fila["casos"], fila["dias"], fila["desde"], fila["brier"]) == (1, 1, "2026-12-24", None)
+    assert (fila["casos"], fila["dias"], fila["desde"], fila["brier"]) == (1, 1, "2026-12-28", None)
 
 
 @pytest.mark.parametrize("rompe", ["sin rama", "columnas", "número", "documento"])
@@ -147,7 +147,8 @@ def test_sin_lluvia_medida_o_con_otra_forma_el_pronostico_sale_igual(tmp_path, c
         (e / "aparatos.csv").write_text("id,lat,lon\n105,-5,-80\n", encoding="utf-8")
     if rompe == "documento":
         (e / "pluviometros.json").write_text('{"estaciones": [{"codigo": "105"}]}', encoding="utf-8")
-    assert comprobacion(corridas, e, datetime(2026, 12, 28, 12, tzinfo=timezone.utc)) == []
+    assert comprobacion(corridas, e, datetime(2026, 12, 28, 12, tzinfo=timezone.utc)) == ([], pro_correccion.vigente())
     err = capsys.readouterr().err
-    assert ("::warning::" in err) is (rompe != "sin rama")
+    assert "::warning::" in err, "la rama ya existe: que falte también se avisa"
+    assert ("data-estaciones" in err) is (rompe == "sin rama")
     assert ("se esperaban" in err) is (rompe == "columnas"), "el aviso dice qué columnas faltan"

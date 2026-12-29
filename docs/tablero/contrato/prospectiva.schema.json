@@ -257,6 +257,12 @@
            "type": "null"
           }
          ]
+        },
+        "pModelo": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1,
+         "description": "lo que dio el modelo, si «p» lleva la corrección con lluvia medida. Sin este campo, «p» es la del modelo"
         }
        }
       }

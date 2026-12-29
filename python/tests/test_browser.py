@@ -516,11 +516,21 @@ def test_items_link_to_live_source_and_archived_copy(site, page):
     """Cada noticia y cada dato oficial enlaza a su fuente en vivo y a una copia servida por el sitio."""
     base, root = site
     go(page, base, "noticias?tab=peru")
-    item = page.locator("#news-body .feed-item").first
-    expect(item).to_be_visible(timeout=10000)
-    live = item.get_by_role("link", name="Nota original")
+    items = page.locator("#news-body .feed-item")
+    expect(items.first).to_be_visible(timeout=10000)
+    # Una nota enlaza a sí misma; un aviso que solo existe como datos, a la página de quien lo publica y a esos datos.
+    # Cuál sale primero depende de las noticias del día (el 29-12-2026 fue un aviso hidrológico del SENAMHI).
+    nota = page.get_by_role("link", name="Nota original", exact=True)
+    institucion = page.get_by_role("link", name=re.compile(r"^Página del? "))
+    datos = page.get_by_role("link", name=re.compile(r"\(archivo de datos\)$"))
+    fuentes = page.locator(".src-links")
+    con_nota = items.filter(has=fuentes.filter(has=nota))
+    sin_nota = items.filter(has=fuentes.filter(has=institucion).filter(has=datos))
+    expect(con_nota.first).to_be_visible()
+    expect(con_nota.or_(sin_nota)).to_have_count(items.count())
+    item = con_nota.first
     arch = item.get_by_role("link", name="Copia archivada")
-    assert live.get_attribute("href").startswith("http")
+    assert item.get_by_role("link", name="Nota original", exact=True).get_attribute("href").startswith("http")
     href = arch.get_attribute("href")
     assert href.startswith("data/archive/news/") and "#" in href, href
     page_file, anchor = href.split("#")
