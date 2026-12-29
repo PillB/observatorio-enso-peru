@@ -42,8 +42,8 @@ _COMIDA = re.compile(r"\b(?:alimentos?|alimentari[oa]s?|viveres|canastas|raci(?:
 _LLEVA = re.compile(r"\b(?:entreg\w+|envi(?:o|os|a|ar|aron|ara|ado|ados|ando)|traslad\w+|distribu\w+|moviliz\w+"
                     r"|don(?:o|a|aron|ado|ados|ada|adas|acion|aciones|ativo|ativos)|recib\w+|brind\w+|llev\w+|llegar\w*|reparti\w+|comprend\w+|consist\w+"
                     r"|conformad\w+|corresponden|inclu(?:ye|yen|yo|yeron)|adquirir\w*|prepararan|atendera|ayuda)\b")
-#: La frase que habla de lo que podría pasar, de un curso o de otro programa.
-_NO_CUENTA = re.compile(r"\b(?:posibilidad|se plantea|en caso|que resulten|se preve|recursos para adquirir|curso|almacenamiento y distribucion|tuberculosis|tbc)\b")
+#: La frase que da un consejo («se recomienda llevar agua y alimentos ligeros»), habla de lo que podría pasar, de un curso o de otro programa.
+_NO_CUENTA = re.compile(r"\b(?:recomiend\w+|se aconseja|posibilidad|se plantea|en caso|que resulten|se preve|recursos para adquirir|curso|almacenamiento y distribucion|tuberculosis|tbc)\b")
 _EL_NINO = r"ante el (?:fenomeno )?(?:de )?(?:el )?nino"
 _EMERGENCIA = re.compile(r"\b(?:afectad\w+(?! por (?:la )?tuberculosis)|damnificad\w+|emergencias?|desastres?|decreto de urgencia|sismo|huaicos?|inundaci\w+"
                          rf"|lluvias|heladas|{_EL_NINO})\b")

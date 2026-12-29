@@ -248,6 +248,8 @@ alimentos para los afectados, en 30 días. **De un lugar que no figura no se sab
 La regla se midió con 174 notas de otras búsquedas y otros años que no se usaron para ajustarla, etiquetadas antes de pasarla: vio 21 de las 23 que hablan de esa ayuda y eligió 5 que no son.
 La primera versión, ajustada solo con las notas de diciembre, vio 20 de 44 en su primera medición aparte y eligió 7 de más; esas 44 pasaron a las de ajuste y se apartaron otras.
 En las notas del 25 de noviembre en adelante ve 29 de 30 y no elige ninguna de más; la que falta es un discurso largo que no dice dónde. Las etiquetas las puso una sola lectura.
+Una frase que da un consejo no cuenta: una nota del INDECI del 10 de noviembre recomendaba «llevar agua» y «alimentos ligeros» a la visita del papa, y la regla la tomaba por ayuda en Ucayali. Con el arreglo
+no cambió ninguna otra: ni de las 174 apartadas, ni de las de ajuste, ni de las que se leen hoy.
 **El lugar no se midió así.** Al leer las notas de ajuste se vieron dos errores: el distrito de quien dona en vez del que recibe (Tarapoto por Picota) y el almacén de donde sale la ayuda (Callao por Tambogrande).
 El Decreto de Urgencia 022-2026 prevé 114 893 canastas para escolares de 13 distritos; las notas nombran 10 de ellos, y en Piura faltan tres por nombrar.
 

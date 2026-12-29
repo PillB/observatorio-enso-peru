@@ -73,6 +73,8 @@ def test_en_las_notas_de_ajuste_no_empeora():
 @pytest.mark.parametrize("institucion, titulo, texto", [
     ("midis", "Midis inicia entrega de kits de cocina a comedores en Piura", "Ante el fenómeno El Niño, entregó utensilios a los comedores."),
     ("indeci", "INDECI movilizó donaciones no alimentarias a Piura", "Botas y frazadas para las familias afectadas por la emergencia."),
+    ("indeci", "INDECI brinda recomendaciones de preparación ante la visita del papa León XIV al Perú",
+     "Ante un sismo, se debe mantener la calma. También se recomienda llevar agua en botella descartable, alimentos ligeros, gorro y bloqueador solar."),
     ("pae", "PAE verifica los alimentos del servicio escolar 2027", "El desayuno escolar llegará a tiempo a las escuelas de Puno."),
 ])
 def test_lo_que_no_es_comida_para_afectados_no_cuenta(institucion, titulo, texto):
