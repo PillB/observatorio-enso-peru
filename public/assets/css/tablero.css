@@ -755,7 +755,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-p1 :is([data-seccion='adentro'], [data-seccion='medidas']) { flex-basis: calc((100% - 1.2rem) * 0.23); }
   .tb-sala .tb-mapa-y { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
   .tb-sala .tb-contexto, .tb-sala .tb-contexto button { text-align: left; }
-  .tb-sala .tb-kpi-b .tb-giro { left: 0; right: auto; top: 1.2rem; width: 0.85rem; font-size: 0.75rem; } /* debajo de su luz: a la derecha tapaba «leptospirosis» */
+  .tb-sala .tb-kpi-b .tb-giro { left: 0; right: auto; top: 1.2rem; width: auto; font-size: 1rem; } /* debajo de su luz: a la derecha tapaba «leptospirosis» */
   .tb-sala .tb-giro { top: 0.1rem; width: auto; } /* ahí no hay «i», y el renglón de los fallecidos llega hasta el borde */
   .tb-sala .tb-mas-corto > span + span .tb-chip, .tb-sala .tb-bloque-nada .tb-bloque-cab .tb-chip { display: none; }
   .tb-sala .tb-num small, .tb-sala .tb-capas, .tb-sala .tb-mapa-pie, .tb-sala .tb-lugares small, .tb-sala .tb-mapa-l > .tb-link, .tb-sala .tb-contexto .tb-agravan { display: none; }

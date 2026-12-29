@@ -29,6 +29,10 @@ Las dos pantallas decían de más, y al recortarlas se habían ido datos que hac
 | T385 | Tocar la luz la explica y no cambia el mapa; con el teclado la explica el foco de su número | Un botón aparte, que duplicaba las paradas del teclado | Tocar justo la luz no elige el número |
 | T400 | En la tarjeta el cambio va con signo («+39 % en 2 sem al 12 dic») y un solo «al menos» cubre fallecidos, damnificados y afectados; el total de estaciones va sin su palabra | Bajar la letra | «subió», «bajó» y «estaciones» quedan en la ventana. De madrugada, con «ayer» en cada hora, la portátil se pasaba 19 px |
 | T401 | Si lo primero que trae un modelo es del quinto día, el mapa muestra ese día con su fecha y la tarjeta dice desde cuándo hay dato | «No llegó este pronóstico», que era falso | El mapa y la tarjeta miran días distintos, y los dos lo dicen |
+| T402 | En «Lo que viene» la luz es la del peor nivel previsto, lo cuente o no el número, y la tarjeta dice cuántos departamentos van en él. En verde con lluvia fuerte probable no hay luz | Contar solo desde el rojo, que daba «Sin peligro» con ríos en naranja | Un tema puede quedar sin luz aunque su modelo esté en verde |
+| T403 | Lo expuesto a ríos en rojo se mira día por día: sin la lista de un día en rojo, «al menos»; sin ninguna, falta | Cero si llegó cualquier día | Menos cifras cerradas cuando el modelo llega a medias |
+| T404 | En la sala, la fecha de un número atrasado va al pie del tema, una vez por fecha | Junto a cada nombre: con las cuatro atrasadas la pantalla se pasaba 8 px | Hay que mirar el pie; la trama del número avisa |
+| T405 | En la sala, la marca de subió o bajó va debajo de la luz | A la derecha, donde tapaba «leptospirosis»; o más chica, bajo los 24 px que pide la sala | La marca queda lejos del nombre y cerca de la cifra |
 
 ## Causa raíz
 

@@ -185,19 +185,39 @@ MARCAS_ENCIMA = """() => { const ve = (r) => r.width > 1.5 && r.height > 1.5, ho
   return { marcas: marcas.map(([id]) => id), encima: marcas.flatMap(([id, a]) => cosas.filter(([, b]) => ve(b) && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 4 && b.top < a.bottom - 4).map(([que]) => `${id}: la marca sobre ${que}`)) }; }"""
 
 
+def _con_cambio(dia: dict, cambio: int) -> dict:
+    """Las cuatro enfermedades cambian ``cambio`` % frente a la semana anterior."""
+    dia = _con_semanas(copy.deepcopy(dia))
+    familias = ["dengue-cambio", *(f"{e}-se-cambio" for e in ("leptospirosis", "neumonias", "diarreas"))]
+    todos = dia["externo"]["indicadores"]
+    molde = next(i for i in todos if i["id"] == "dengue-se:PE")
+    dia["externo"]["indicadores"] = [i for i in todos if i["id"] not in {f"{x}:PE" for x in familias}] + [molde | {"id": f"{x}:PE", "valor": cambio, "serie": None} for x in familias]
+    return dia
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("ancho, alto, sala", TAMANOS)
 @pytest.mark.parametrize("cambio", [39, 0, -23])
 def test_la_marca_de_subio_o_bajo_no_tapa_nada(abre, dia_con_modelos, ancho, alto, sala, cambio):  # noqa: F811
     """Las cuatro enfermedades con marca a la vez: en la sala, la de la derecha caía sobre «leptospirosis»."""
-    dia = _con_semanas(_con_cifras(dia_con_modelos, None))
-    todos = dia["externo"]["indicadores"]
-    familias = ["dengue-cambio", *(f"{e}-se-cambio" for e in ("leptospirosis", "neumonias", "diarreas"))]
-    molde = next(i for i in todos if i["id"] == "dengue-se:PE")
-    dia["externo"]["indicadores"] = [i for i in todos if i["id"] not in {f"{x}:PE" for x in familias}] + [molde | {"id": f"{x}:PE", "valor": cambio, "serie": None} for x in familias]
-    page, _ = abre(dia, ancho=ancho, alto=alto)
+    page, _ = abre(_con_cambio(dia_con_modelos, cambio), ancho=ancho, alto=alto)
     if sala:
         _en_sala(page)
     visto = page.evaluate(MARCAS_ENCIMA)
     assert {"dengue", "leptospirosis", "neumonias", "diarreas"} <= set(visto["marcas"])
     assert visto["encima"] == []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("atrasadas", [1, 2, 4])
+def test_en_la_sala_lo_atrasado_dice_su_dia_y_la_pantalla_entra(abre, dia_con_modelos, atrasadas):  # noqa: F811
+    dia = _con_semanas(_con_rojos_adentro(dia_con_modelos))
+    for n, i in enumerate(i for i in dia["externo"]["indicadores"] if i["id"].endswith("-se:PE")):
+        if n < atrasadas:
+            i.update(nombre="Casos de la SE 45, del 08/11 al 14/11", estado="atrasado", motivo="no respondió")
+    page, _ = abre(dia, ancho=1920, alto=1080)
+    _en_sala(page)
+    tema = page.locator(".tb-tema:has([data-tema='enfermedades'])").inner_text()
+    assert "al 14 nov" in tema and ("última semana" in tema) == (atrasadas < 4)
+    assert _se_salen(page, 1920, True) == [] and page.evaluate(ENCIMADOS) == []
+    assert page.evaluate("() => document.documentElement.scrollHeight - innerHeight") <= 0

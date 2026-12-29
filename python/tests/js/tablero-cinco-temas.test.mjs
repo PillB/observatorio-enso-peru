@@ -42,6 +42,20 @@ const lluvia = (codigo, rango) => ind('aviso-lluvia', codigo, 'lluvia', { rango 
 const huaico = (codigo, rango, valor = 1) => ind('quebradas-distritos', codigo, 'quebradas', { rango, valor });
 const dengue = (codigo, porCien) => ind('dengue-se', codigo, 'salud', { valor: codigo === 'PE' ? porCien : Math.ceil(porCien * POBLACION[codigo] / 1e5) });
 
+test('en la sala, un número atrasado no va bajo «Casos de la última semana» y dice hasta qué día llega', () => {
+  const semana = (familia, mas = {}) => ind(familia, 'PE', 'salud', { valor: 9000, nombre: 'Casos de la SE 52, del 27/12 al 02/01', ...mas });
+  const vieja = semana('dengue-se', { nombre: 'Casos de dengue de la SE 45, del 08/11 al 14/11', estado: 'atrasado', motivo: 'no respondió' });
+  const muertes = ind('dengue-muertes', 'PE', 'salud', { valor: 470, nombre: 'Fallecidos por dengue en 2026' });
+  const deSala = (...l) => /<p class="tb-solo-sala tb-cuando">(.*?)<\/p>/.exec(String(tarjeta(tema('enfermedades', ...l), AHORA)))?.[1] ?? '';
+  const otra = { ...vieja, id: 'diarreas-se:PE', familia: 'diarreas-se' };
+  assert.equal(deSala(vieja), 'Casos al 14 nov');
+  assert.equal(deSala(vieja, otra), 'Casos al 14 nov', 'si cae el boletín entero, una vez para todas');
+  assert.match(deSala(vieja, muertes), /^Casos al 14 nov; muertes \S/, 'el año de las muertes no se pierde');
+  assert.equal(deSala(vieja, semana('leptospirosis-se')), 'Casos de la última semana; dengue, al 14 nov');
+  assert.equal(deSala({ ...vieja, nombre: 'Casos de dengue' }), 'Casos al 4 ene', 'sin la semana en el nombre, el día del dato');
+  assert.equal(deSala(semana('dengue-se')), 'Casos de la última semana');
+});
+
 // --- Los cinco temas ------------------------------------------------------------------------------------------------
 
 test('cada fila de «Frente externo» va en un solo tema o al pie: nada se cuenta dos veces ni se pierde', () => {

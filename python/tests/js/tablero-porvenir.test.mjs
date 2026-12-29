@@ -116,6 +116,29 @@ test('con ríos en rojo y sin la lista de lo expuesto no se dice cero; sin ríos
   assert.deepEqual([x(3).grande, x(3).extra, x(1).grande], ['s/d', 'No llegó la lista de lo expuesto', '0']);
 });
 
+test('la luz del tema es la del peor nivel previsto, y «Sin peligro» solo si todo lo es', () => {
+  const luzDe = (id, ...p) => temasPrevistos(lee(doc(p))).find((t) => t.id === id).rango;
+  assert.deepEqual([rio('20', 0, 2), rio('20', 0, 1), rio('20', 0, 0)].map((x) => luzDe('inundacion', x)), [2, 1, 0]);
+  assert.equal(luzDe('huaicos', masa('20', 0, 1)), 1, 'el número cuenta desde naranja, la luz no');
+  assert.match(numero(lee(doc([rio('20', 0, 2), rio('24', 0, 1)])), 'rios-rojo').extra, /; 1 en naranja$/, 'la tarjeta dice de dónde sale su luz');
+  assert.equal(luzDe('inundacion', rio('20', 0, 0), lluvia('200401', 'Chulucanas', 0, 0.94)), null, 'ríos en verde y lluvia probable: no es «Sin peligro»');
+  assert.equal(luzDe('inundacion', rio('20', 0, 0), lluvia('200401', 'Chulucanas', 0, 0.1)), 0);
+});
+
+test('cada día en rojo necesita su lista: si falta alguna, no se dice cero y lo demás es «al menos»', () => {
+  const e = (k, cantidad, nivelMinimo = 3) => ({ que: 'km_vias', dia: dia(k), ambito: { nivel: 'departamento', codigo: '20', nombre: '20' }, cantidad, total: 100, nivelMinimo });
+  const x = (expuestos, ...rios) => { const y = numero(lee(doc(rios, { expuestos })), 'km-vias'); return [y.grande, y.extra]; };
+  assert.deepEqual(x([e(0, 5, 2)], rio('20', 0, 2), rio('20', 1, 3)), ['s/d', 'No llegó la lista de lo expuesto']);
+  assert.deepEqual(x([e(0, 5)], rio('20', 0, 3), rio('20', 1, 3)), ['5', 'al menos, hoy; falta la lista del mar 5']);
+  assert.deepEqual(x([e(1, 5)], rio('20', 0, 3), rio('20', 1, 3)), ['5', 'al menos, el mar 5; falta la lista de hoy']);
+  assert.deepEqual(x([e(0, 5), e(1, 7)], rio('20', 0, 3), rio('20', 1, 3)), ['7', 'el mar 5, el peor día']);
+});
+
+test('en la sala, lo expuesto con un día sin su lista también dice «al menos»', () => {
+  const e = { que: 'km_vias', dia: dia(0), ambito: { nivel: 'departamento', codigo: '20', nombre: '20' }, cantidad: 5, total: 100, nivelMinimo: 3 };
+  assert.match(numero(lee(doc([rio('20', 0, 3), rio('20', 1, 3)], { expuestos: [e] })), 'km-vias').sala, /al menos/);
+});
+
 test('si lo único que llegó es del quinto día, el mapa muestra ese día y la tarjeta lo dice: no es «no llegó»', () => {
   const l = lee(doc([rio('20', 5, 3)])), capa = capaPrevista('rios-viene', JUNTOS, l), x = numero(l, 'rios-rojo');
   assert.deepEqual([capa.falta, capa.pedido, capa.periodo, enOrdenDe(capa).map((d) => d.nombre)], [false, dia(5), 'Solo el sáb 9', ['Piura']]);
