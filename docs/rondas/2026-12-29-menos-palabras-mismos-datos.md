@@ -39,6 +39,11 @@ Las dos pantallas decían de más, y al recortarlas se habían ido datos que hac
 | T409 | Con colores forzados, la leyenda y la lista conservan los colores del mapa, y lo elegido usa el del sistema | Marcas nuevas en cada cuadro | Son los únicos colores propios que quedan en ese modo |
 | T410 | «Sin peligro» solo si el modelo llegó con los 25 departamentos, todos sus días y a su hora; si no, el tema va sin luz y el mapa dice «sin peligro en los días leídos» | Verde con lo que llegó | Con el modelo atrasado no hay verde aunque todo esté en cero |
 | T411 | Una probabilidad fuera de 0 a 1, un nivel que no existe o un lugar que no es de ningún departamento no se muestran | Mostrarlos con una marca | Un rojo con el código dañado no se ve; el recolector ya lo rechaza antes |
+| T413 | Verde pide cada departamento y cada día que ese modelo publica (siete el de ríos, tres el de deslizamientos) y la ficha de su corrida. En el mapa, al que le falta un día va con la trama de «Sin dato» | Solo quitar la luz del tema y dejar el departamento en verde con un texto | Un hueco de un día deja ese departamento sin color aunque los otros tres sean tranquilos |
+| T414 | Lo expuesto junto a un río en rojo se da por leído solo con una fila en rojo de ese departamento y día | Aceptar cualquier fila | Ninguno conocido: el recolector saca el rojo de esas mismas filas |
+| T415 | Los tonos bajos del mapa llevan contorno propio, a 3 a 1 o más contra ellos y contra el fondo, en claro y en oscuro | Subir los tonos | Más líneas a la vista donde hay poco riesgo; subir los tonos borraba la escalera entre niveles |
+| T416 | En el teléfono, la «i» se toca en 44 de ancho por 40 de alto y el color del tema en 44 de alto, sin verse más grandes. La luz dentro de una cifra sigue en 24 | Dibujarlos de 44 px | Se pidió que fueran la mitad de chicos; y agrandar la luz de la cifra le quitaría toque a la cifra. Todo cumple los 24 px de WCAG AA |
+| T417 | Se quedan «Contar:» y «Dónde coinciden más temas» en el mapa | Borrarlos por repetidos | Dos rótulos más: el primero dice qué hacen las casillas, y el segundo es el único título del mapa en la sala y en papel, donde no hay botones |
 
 ## Causa raíz
 

@@ -28,11 +28,11 @@ const deTramos = (cortes) => [...cortes.map((c, k) => [k + 1, k === cortes.lengt
 const deNiveles = () => [3, 2, 1].map((r) => cuadro(`tb-m-${r}`, `${MARCA[r]} ${PALABRA[r]}`)).concat(cuadro('tb-m-0', 'Sin peligro'));
 const leyenda = (capa) => html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa"><li class="tb-unidad"><strong>Leyenda</strong> ${capa.unidad || ''}</li>${Array.isArray(capa.niveles) ? deTramos(capa.niveles) : deNiveles()}${cuadro('tb-m-sd', 'Sin dato')}</ul>`;
 
-const marca = (capa, x) => (x.rango === undefined ? html`<b class="tb-cuenta tb-m-t${x.tramo}">${x.valor}${capa.id === 'lluvia-viene' ? ' %' : ''}</b>` : luz(x.rango, PALABRA[x.rango]));
+const marca = (capa, x) => (x.rango === undefined ? html`<b class="tb-cuenta tb-m-t${x.tramo}">${x.valor}${capa.id === 'lluvia-viene' ? ' %' : ''}</b>` : x.aMedias ? luz(null, 'Sin dato') : luz(x.rango, PALABRA[x.rango]));
 const lugar = (capa) => (x) => html`<li><button type="button" data-depto="${x.codigo}">${marca(capa, x)} <strong>${x.nombre}</strong> <small>${x.donde || x.dice}</small></button></li>`;
 function lista(capa, caben) {
   const todos = enOrdenDe(capa);
-  if (!todos.length) return html`<h3>Dónde</h3><p class="tb-vacio">${capa.falta ? 'Sin dato' : 'Ningún departamento'}</p>`;
+  if (!todos.length) return html`<h3>Dónde</h3><p class="tb-vacio">${capa.falta ? 'Sin dato' : [...capa.deptos.values()].some((v) => v.aMedias) ? 'Ninguno en los días leídos' : 'Ningún departamento'}</p>`;
   return html`<h3>${capa.niveles === 'oficial' ? 'Dónde está peor' : 'Dónde es más probable'}</h3><ol class="tb-lugares">${todos.slice(0, caben).map(lugar(capa))}</ol><button type="button" class="tb-link" data-zonas>Riesgo y capacidad por zona</button>`;
 }
 

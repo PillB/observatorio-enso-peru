@@ -5,12 +5,12 @@
 :root {
   --tb-trama: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--na) 32%, transparent) 5px 7px);
   --tb-luz-3: #ad140b; --tb-luz-2: #cb7600; --tb-luz-1: #f2c200; --tb-luz-1-borde: #6b5200; --tb-luz-0: #098f69;
-  --tb-b0: #eef3f8; --tb-b1: #d5e5f6; --tb-b2: #a9cbee; --tb-b3: #2a6fb5; --tb-b4: #0b3f7a; --tb-b5: #06244a;
+  --tb-linde: #5a6b7d; --tb-b0: #eef3f8; --tb-b1: #d5e5f6; --tb-b2: #a9cbee; --tb-b3: #2a6fb5; --tb-b4: #0b3f7a; --tb-b5: #06244a;
   --tb-b2-tinta: #0d1b2a; --tb-b3-tinta: #ffffff; --tb-ejemplo: #6b2fa0;
 }
-:root[data-theme='dark'] { --tb-luz-3: #ef4a3e; --tb-luz-2: #ffa62e; --tb-luz-1: #fbe07a; --tb-luz-1-borde: #fbe07a; --tb-luz-0: #3fd0a4; --tb-b0: #1a2b3d; --tb-b1: #1e4163; --tb-b2: #22598c; --tb-b3: #2f86cf; --tb-b4: #4fb0ff; --tb-b5: #8ff0ff; --tb-b2-tinta: #ffffff; --tb-b3-tinta: #08121d; --tb-ejemplo: #d9b8ff; }
+:root[data-theme='dark'] { --tb-luz-3: #ef4a3e; --tb-luz-2: #ffa62e; --tb-luz-1: #fbe07a; --tb-luz-1-borde: #fbe07a; --tb-luz-0: #3fd0a4; --tb-linde: #b4c2d1; --tb-b0: #1a2b3d; --tb-b1: #1e4163; --tb-b2: #22598c; --tb-b3: #2f86cf; --tb-b4: #4fb0ff; --tb-b5: #8ff0ff; --tb-b2-tinta: #ffffff; --tb-b3-tinta: #08121d; --tb-ejemplo: #d9b8ff; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) { --tb-luz-3: #ef4a3e; --tb-luz-2: #ffa62e; --tb-luz-1: #fbe07a; --tb-luz-1-borde: #fbe07a; --tb-luz-0: #3fd0a4; --tb-b0: #1a2b3d; --tb-b1: #1e4163; --tb-b2: #22598c; --tb-b3: #2f86cf; --tb-b4: #4fb0ff; --tb-b5: #8ff0ff; --tb-b2-tinta: #ffffff; --tb-b3-tinta: #08121d; --tb-ejemplo: #d9b8ff; }
+  :root:not([data-theme='light']) { --tb-luz-3: #ef4a3e; --tb-luz-2: #ffa62e; --tb-luz-1: #fbe07a; --tb-luz-1-borde: #fbe07a; --tb-luz-0: #3fd0a4; --tb-linde: #b4c2d1; --tb-b0: #1a2b3d; --tb-b1: #1e4163; --tb-b2: #22598c; --tb-b3: #2f86cf; --tb-b4: #4fb0ff; --tb-b5: #8ff0ff; --tb-b2-tinta: #ffffff; --tb-b3-tinta: #08121d; --tb-ejemplo: #d9b8ff; }
 }
 [hidden] { display: none !important; }
 .tb > .visually-hidden { top: 0; }
@@ -215,6 +215,10 @@ button.tb-chip { cursor: help; }
 .tb-tono, button.tb-chip { box-sizing: border-box; min-width: 24px; min-height: 24px !important; margin-block: -4px 0; }
 .tb-tono { position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.35rem; padding: 0; border: 0; background: none; color: var(--fg-2); font: 600 0.82rem/1 inherit; font-family: inherit; white-space: nowrap; cursor: help; }
 .tb-tono .tb-luz { font-size: 1.25rem; vertical-align: 0; }
+/* En el teléfono se tocan en 44 px sin verse más grandes. La «i» queda en 40 de alto: es lo que hay hasta la «i» de abajo. */
+@media (max-width: 640px) {
+  .tb-i { position: relative; z-index: 1; } :is(.tb-i, .tb-tono)::after { content: ''; position: absolute; } .tb-i::after { inset: -8px -10px; } .tb-tono::after { inset: -14px -10px -6px; }
+}
 /* Por qué: cede su sitio antes que el nombre del tema, y en un teléfono baja a su renglón */
 .tb-manda { flex: 0 1 auto; min-width: 0; white-space: nowrap; color: var(--fg-2); }
 .tb-tema-cab:has(.tb-manda) h3 { flex: 1 0 auto; }
@@ -352,6 +356,8 @@ button.tb-chip { cursor: help; }
 .tb-mapa-caja { position: relative; flex: 1; min-height: 13rem; }
 .tb-mapa-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tb-mapa-svg path { stroke: var(--bg-elev); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+/* Los tonos bajos casi igualan al fondo: su contorno es lo que dibuja el país. */
+.tb-mapa-svg :is(.tb-zt0, .tb-zt1, .tb-zt2, .tb-z0) { stroke: var(--tb-linde); }
 .tb-mapa-svg path.tb-junto-z { stroke: none; }
 .tb-mapa-svg path.tb-borde { fill: transparent; stroke: var(--fg); stroke-width: 1px; }
 .tb-mapa-svg path[data-depto] { cursor: zoom-in; }

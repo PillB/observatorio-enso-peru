@@ -22,11 +22,11 @@ const elDia = (dia, hoy) => (dia === hoy ? 'hoy' : `el ${diaSemana(dia)}`);
 
 // --- Las capas del mapa ------------------------------------------------------------------------------------------------
 
-/** ``fuente``: la corrida que la da. ``niveles``: 'oficial' (los pone el SENAMHI para su modelo) o los tramos de una cuenta. */
+/** ``fuente``: la corrida que la da. ``publica``: cuántos días trae entera, los mismos que lee pro_senamhi.py. ``niveles``: 'oficial' (los pone el SENAMHI para su modelo) o los tramos de una cuenta. */
 export const PREVISTAS = {
   'lluvia-viene': { tema: 'inundacion', titulo: 'Lluvia fuerte', fuente: 'ecmwf-ens', quien: 'ECMWF', niveles: [5, 20, 40, 60], unidad: '% de probabilidad de más de 20 mm en un día' },
-  'rios-viene': { tema: 'inundacion', titulo: 'Crecida de ríos', fuente: 'senamhi-sonics', quien: 'SENAMHI', peligro: 'inundacion_fluvial', niveles: 'oficial' },
-  'masa-viene': { tema: 'huaicos', titulo: 'Deslizamientos', fuente: 'senamhi-silvia', quien: 'SENAMHI', peligro: 'movimiento_masa', niveles: 'oficial' },
+  'rios-viene': { tema: 'inundacion', titulo: 'Crecida de ríos', fuente: 'senamhi-sonics', quien: 'SENAMHI', publica: 7, peligro: 'inundacion_fluvial', niveles: 'oficial' },
+  'masa-viene': { tema: 'huaicos', titulo: 'Deslizamientos', fuente: 'senamhi-silvia', quien: 'SENAMHI', publica: 3, peligro: 'movimiento_masa', niveles: 'oficial' },
   'dengue-viene': { tema: 'enfermedades', titulo: 'Dengue', quien: 'Pronóstico de este observatorio', niveles: [1, 5, 10, 20], unidad: 'Distritos donde puede empezar un brote' },
 };
 const tramoDe = (cortes, v) => cortes.filter((c) => v >= c).length;
@@ -107,14 +107,28 @@ function queDia(pedido, dias, semana, hoy) {
   return { lejano, vale: vale ? pedido : lejano || JUNTOS };
 }
 const plazoDe = (id, leido, dias) => (id === 'dengue-viene' ? plazoDengue(leido) : dias.length === 1 ? `Solo ${elDia(dias[0], leido.hoy)}` : '');
-/** Con el modelo a medias o atrasado, un departamento en verde lo está solo en lo que se leyó. */
-const conReparo = (deptos, reparo) => (reparo ? new Map([...deptos].map(([c, v]) => [c, v.rango === 0 ? { ...v, donde: 'sin peligro en los días leídos', dice: 'sin peligro en los días leídos' } : v])) : deptos);
+/** Los días que un modelo debió traer para lo que se pide. Vacío si no hay ficha de su corrida o si llegó atrasada o con error: no se sabe qué falta. */
+function esperados({ doc, hoy, ahora }, { fuente, publica }, pedido) {
+  const c = corridaDe(doc, fuente, ahora);
+  if (!c || c.vieja) return [];
+  const ultimo = sumaDias(diaLima(ms(c.corrida)), publica - 1);
+  return pedido === JUNTOS ? Array.from({ length: CERCA + 1 }, (_, k) => sumaDias(hoy, k)).filter((d) => d <= ultimo) : [pedido];
+}
+const EN_LO_LEIDO = 'sin peligro en los días leídos';
+/** Un departamento está en verde si llegó cada día que se esperaba. Si falta uno, el peor nivel puede ser ese: el mapa lo pinta sin dato y lo dice. Lo que
+ * sí llegó en amarillo, naranja o rojo se queda. */
+function conReparo(deptos, capa, leido, pedido) {
+  if (capa.niveles !== 'oficial') return deptos;
+  const dias = esperados(leido, capa, pedido), hay = new Set(leido.niveles[capa.id].map((x) => `${x.codigo} ${x.dia}`));
+  const entero = (c) => dias.length > 0 && dias.every((d) => hay.has(`${c} ${d}`));
+  return new Map([...deptos].map(([c, v]) => [c, v.rango > 0 || entero(c) ? v : { ...v, aMedias: true, donde: EN_LO_LEIDO, dice: EN_LO_LEIDO }]));
+}
 /** Una capa en un plazo. Si se pide un día que esa capa no trae, da los días cercanos: cambiar de capa no puede dejar el mapa vacío. Si lo
  * primero que trae ya es del quinto día en adelante, muestra ese día y lo dice (``lejano``): no es que el pronóstico no llegó. */
 export function capaPrevista(id, pedido, leido) {
-  const { hoy, doc, ahora } = leido, capa = PREVISTAS[id], dias = diasDe(id, leido), semana = id === 'lluvia-viene' && leido.tabla.some((z) => z.semana);
-  const { lejano, vale } = queDia(pedido, dias, semana, hoy), reparo = tarde(doc, capa.fuente, ahora), deptos = conReparo(LEE[id](leido, vale), reparo);
-  return { id, ...capa, deptos, finos: new Map(), corte: 'departamento', falta: !deptos.size, pedido: vale, cifras: capa.niveles !== 'oficial', tarde: reparo,
+  const { hoy, doc, ahora } = leido, capa = { id, ...PREVISTAS[id] }, dias = diasDe(id, leido), semana = id === 'lluvia-viene' && leido.tabla.some((z) => z.semana);
+  const { lejano, vale } = queDia(pedido, dias, semana, hoy), reparo = tarde(doc, capa.fuente, ahora), deptos = conReparo(LEE[id](leido, vale), capa, leido, vale);
+  return { ...capa, deptos, finos: new Map(), corte: 'departamento', falta: !deptos.size, pedido: vale, cifras: capa.niveles !== 'oficial', tarde: reparo,
     lejano: lejano && elDia(lejano, hoy), dias: botones(dias, semana, hoy), periodo: plazoDe(id, leido, dias) };
 }
 /** Los departamentos de una capa, del peor al menor, sin los que están en cero. */
@@ -152,13 +166,13 @@ function enElPeor(rangos, peor, desde) {
   const son = rangos.filter((r) => r === peor).length;
   return peor > 0 && peor !== desde ? `; ${fmtNumber(son)} en ${PALABRA[peor].toLowerCase()}` : '';
 }
-/** Verde es que se leyó todo el país, todos los días que cubre el modelo y a su hora. Si no, el peor nivel puede estar en lo que falta. */
-const entero = (capa, plazo) => capa.deptos.size === Object.keys(DEP_NAMES).length && !capa.tarde && !plazo.startsWith('con ');
+/** Verde es que se leyó todo el país, cada día que el modelo publica y a su hora. */
+const entero = ({ deptos }) => deptos.size === Object.keys(DEP_NAMES).length && ![...deptos.values()].some((v) => v.aMedias);
 /** ``desde``: el nivel que se cuenta. La luz (``rango``) es la del peor departamento, lo cuente o no el número. En cero y a medias no lleva ninguna. */
 function departamentos(leido, id, capa, que, desde) {
   const c = capaPrevista(capa, JUNTOS, leido), rangos = [...c.deptos.values()].map((v) => v.rango), peor = Math.max(0, ...rangos);
   if (c.falta || c.lejano) return sinCerca(id, que, capa, leido);
-  const plazo = cubre(leido.niveles[capa].map((x) => x.dia), leido.hoy), aMedias = peor === 0 && !entero(c, plazo);
+  const plazo = cubre(leido.niveles[capa].map((x) => x.dia), leido.hoy), aMedias = peor === 0 && !entero(c);
   return { id, que, capa, hay: true, grande: fmtNumber(rangos.filter((r) => r >= desde).length), rango: aMedias ? null : peor, sala: deLejos(capa, plazo, c.tarde), extra: juntos(`de ${fmtNumber(rangos.length)}, ${plazo}${enElPeor(rangos, peor, desde)}${aMedias ? '; solo en los días leídos' : ''}`, c.tarde) };
 }
 
@@ -175,10 +189,10 @@ function peorDia(suyos) {
   for (const e of suyos.filter((x) => x.nivelMinimo === 3)) dias.set(e.dia, (dias.get(e.dia) || 0) + e.cantidad);
   return mayor([...dias], ([, v]) => v) || [null, 0];
 }
-/** De qué ríos en rojo no llegó nada expuesto: el día, si falta entero, o el departamento. En la corrida del 28 de diciembre los 78 en rojo traían alguna
- * fila, así que un departamento en rojo sin ninguna es una lista que falta, y no un cero. */
+/** De qué ríos en rojo no llegó lo expuesto en rojo: el día, si falta entero, o el departamento. pro_senamhi.py saca el rojo de esas mismas filas, así que un
+ * departamento en rojo sin ninguna fila en rojo es una lista que falta, y no un cero. Una en naranja no prueba que la otra llegó. */
 function sinLista({ niveles, hoy }, lista) {
-  const con = new Set(lista.flatMap((x) => [x.dia, `${dep(x.ambito.codigo)} ${x.dia}`])), rojos = niveles['rios-viene'].filter((x) => x.rango === 3 && enPlazo(x.dia, JUNTOS, hoy));
+  const con = new Set(lista.filter((x) => x.nivelMinimo === 3).flatMap((x) => [x.dia, `${dep(x.ambito.codigo)} ${x.dia}`])), rojos = niveles['rios-viene'].filter((x) => x.rango === 3 && enPlazo(x.dia, JUNTOS, hoy));
   const dias = rojos.filter((x) => !con.has(x.dia)).map((x) => x.dia).sort(), deptos = rojos.filter((x) => con.has(x.dia) && !con.has(`${x.codigo} ${x.dia}`)).map((x) => DEP_NAMES[x.codigo]);
   return [...new Set([...dias.map((d) => elDia(d, hoy)), ...deptos])];
 }
