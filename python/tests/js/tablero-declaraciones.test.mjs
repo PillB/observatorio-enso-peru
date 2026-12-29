@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { declaracionesDe } from '../../../public/assets/js/tablero/declaraciones.js';
+import { botonDichos, detalleDichos } from '../../../public/assets/js/tablero/declaraciones-vista.js';
 import { afuera } from '../../../public/assets/js/tablero/modelo1.js';
 
 const AHORA = Date.parse('2026-12-29T01:05:00Z');
@@ -33,4 +34,15 @@ test('las de vías y evacuaciones no salen: ahí la regla no se ha medido', () =
 test('lo que dijo una autoridad, o su hueco, no cambia ninguna fila de «Afuera»', () => {
   const hueco = fila('declaraciones:PE', null, { estado: 'sin_dato', motivo: 'no llegó' });
   assert.deepEqual(afuera(docs(UNA, hueco, { ...UNA, id: 'declaracion:v', dimension: 'transporte' }), AHORA), afuera(docs(), AHORA));
+});
+
+test('al abrirlas se lee quién, dónde, el medio y a qué hora, y antes que nada que no están comprobadas', () => {
+  const sale = String(detalleDichos(declaracionesDe(docs(UNA, fila('declaracion:p', '2026-12-28T18:00:00Z', { ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, enlace: 'javascript:alert(1)' })), AHORA), AHORA));
+  const lee = sale.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.ok(lee.indexOf('No están comprobados') < lee.indexOf('Ministro Arnillas'));
+  assert.match(lee, /Ministro Arnillas Arequipa « ?Arequipa: 47 huaicos[^]*Diario Correo, /);
+  assert.match(sale, /datetime="2026-12-28T20:00:00Z"/);
+  assert.doesNotMatch(sale, /javascript:|>Perú</);
+  assert.match(String(botonDichos(declaracionesDe(docs(UNA), AHORA))), /data-dichos/);
+  assert.equal(String(botonDichos([])), '', 'sin ninguna, no hay botón');
 });

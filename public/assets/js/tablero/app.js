@@ -10,6 +10,8 @@ import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
 import { cortesDeAgua } from './cortes.js';
 import { geografia } from './cortes-geo.js';
+import { declaracionesDe } from './declaraciones.js';
+import { detalleDichos } from './declaraciones-vista.js';
 import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
 import { dondeDe } from './donde.js';
 import { conPlazo, Tarda } from './espera.js';
@@ -22,6 +24,7 @@ import { adentro, afuera, alertasRojas, conAyer, sinRojos, titular } from './mod
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, modelos, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
+import { detalleElegido } from './elegir.js';
 import { explicador } from './explica.js';
 import { mapaVivo } from './mapa-vivo.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
@@ -29,16 +32,19 @@ import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida,
 import { pantalla3, subpestana } from './pantalla3.js';
 import { pantalla4 } from './pantalla4.js';
 import { personal } from './personalizar.js';
+import { capaPrevista, delDepartamento, JUNTOS, leeLoQueViene, temasPrevistos } from './porvenir.js';
+import { detalleDepto, detallePrevisto } from './porvenir-vista.js';
 import { abrirDetalle, cierraDetalle, dichoEjemplo, ejemplo } from './piezas.js';
 import { anfitrion } from './publico.js';
 import { agravantes } from './reciente.js';
 import { pintor } from './redibujo.js';
 import { paraSala, sala } from './sala.js';
+import { conSemaforo, semaforoDe } from './semaforo.js';
 import { salida } from './salida.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
-import { detalleLugar, detalleTema, listaDe, tablaLugares } from './temas-vista.js';
+import { detalleLugar, detalleSemaforo, detalleTema, explicaSemaforo, explicaTema, listaDe, tablaLugares } from './temas-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 
 const API = '/api/tablero/';
@@ -79,11 +85,12 @@ const banda = cinta({ raiz: $('#cinta') });
 /** Los temas con dos pestañas: cuál se mira en cada uno y los límites de sus mapas. */
 const pestanas = { agua: 'resumen', transporte: 'resumen' };
 const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
-/** ¿Cada número lleva debajo sus departamentos? Se elige en cada visita: el diseño de siempre es sin ellos. */
-let conDesglose = false;
 /** El mapa de «Cómo amaneció». Sus límites van aparte de los de las ventanas: aquí se piden al entrar y son los de todo el país. */
 const bordes = geografia({ avisa: () => alDia() });
-const mapa = mapaVivo({ raiz: () => $('#pantallas .tb-mapa-caja'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones });
+const mapa = mapaVivo({ raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
+/** Qué capa y qué días muestra el mapa de «Lo que viene». */
+let previsto = { capa: 'lluvia-viene', dia: JUNTOS };
+const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const pantallas = pintor($('#pantallas'));
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
@@ -101,11 +108,19 @@ function calcula(e) {
   const tablaSedes = agencias(docs, t, estaciones || {});
   const filas = afuera(docs, t), bloques = conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc());
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
+  const delMapa = mapa.sigue(filas);
   return {
-    t, docs, contraste, filas, temas: cincoTemas(filas), desglose: conDesglose ? filas : null, sueltas: contexto(filas), mapa: mapa.sigue(filas), bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
-    graves: hechosGraves(filas, t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+    viene: loQueViene(docs, filas, delMapa.capas, t), geo: bordes.datos,
+    t, docs, contraste, filas, temas: conSemaforo(cincoTemas(filas), filas), sueltas: contexto(filas), mapa: delMapa, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
+    graves: hechosGraves(filas, t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), dichos: declaracionesDe(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
+}
+
+/** «Lo que viene»: sus temas, la capa y el día que se miran. */
+function loQueViene(docs, filas, capas, t) {
+  const leido = leeLoQueViene(docs, propios.doc('dengue'), t);
+  return { leido, temas: temasPrevistos(leido, { camas: capas?.uviclin, filas }), capa: capaPrevista(previsto.capa, previsto.dia, leido) };
 }
 
 /** Los avisos de todos los peligros. Null mientras no llegan el lector y el documento. */
@@ -212,6 +227,7 @@ function dibuja(e) {
   banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
   propia.sigue(vista, e.ultima);
   const v = paraDibujar(); // el detalle siempre sale de la vista entera
+  mapa.deja(v.temas.flatMap((x) => [...x.numeros, ...x.despues].map((y) => y.id)));
   pantallas.pinta(html`${cabecera(vista, e)}
     ${hoja(1, pantalla1(v, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
     ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString());
@@ -262,18 +278,21 @@ function detalleBloque(id, b) {
 
 /** Uno de los cinco temas: sus números, qué significan y dónde. */
 function abreUnTema(id) {
-  const t = vista.temas.find((x) => x.id === id);
+  const t = propia.conSuyos(vista.temas.find((x) => x.id === id), vista.filas);
   abre(t.titulo, detalleTema(t, vista.mapa.capas, vista.t, vista.filas), partes('externo'));
 }
-const numeroDe = (id) => vista.temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === id);
+function numeroDe(id) {
+  const suyo = propia.numero(id, vista.filas);
+  return suyo ? { ...suyo, semaforo: semaforoDe(suyo, vista.filas) } : vista.temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === id);
+}
 /** «agua» o «agua:15»: la lista de un número, entera o de un departamento. */
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
-  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, listaDe(x, vista.filas, vista.t, depto), partes('externo'));
+  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}`, partes('externo'));
 }
 /** El número elegido va al mapa. Si no tiene lugares, o la persona quitó o plegó el mapa, se abre su lista. */
 function llevaAlMapa(id) {
-  if (!dondeDe(id, vista.filas).lugares.length || !$('#pantallas .tb-mapa-caja')) { abreLista(id); return; }
+  if (!dondeDe(numeroDe(id), vista.filas).lugares.length || !$('#pantallas .tb-mapa-caja')) { abreLista(id); return; }
   if ($('#detalle').open) cierraDetalle($('#detalle'));
   mapa.acciones.kpi(id);
   const caja = $('#pantallas .tb-mapa-caja'), { top, bottom } = caja.getBoundingClientRect();
@@ -319,6 +338,11 @@ function detalleDeZona(codigo) {
   else abre('Sin proyección de lluvia', html`<p>El modelo de lluvia no trae esta zona hoy.</p>`, partes('prospectiva'));
 }
 
+/** Lo que viene en un departamento, con lo que hay expuesto y la capacidad de sus agencias. */
+function abreDepto(codigo) {
+  abre(nombreDepto(codigo), detalleDepto(codigo, delDepartamento(codigo, vista.viene.leido, previsto.dia), vista.zonas.find((z) => z.codigo === codigo), (ciudades) => detalleTabla(ciudades, vista.dias)), partes('prospectiva', 'interno'));
+}
+
 const ACCESO = 'Acceso solo para personas autorizadas.';
 const motivo = (texto) => { $('#ingreso-motivo').textContent = texto; };
 
@@ -348,10 +372,13 @@ function salir() {
 /** Cada botón de las pantallas, por su atributo data-. */
 const ACCIONES = {
   ...mapa.acciones,
+  depto: (codigo) => (pantallaActual() === 2 ? abreDepto(codigo) : mapa.acciones.depto(codigo)),
+  previsto: (capa) => prevee({ capa }),
+  dia: (dia) => prevee({ dia }),
+  previstos: (id) => { const t = vista.viene.temas.find((x) => x.id === id); abre(t.titulo, detallePrevisto(t, vista.viene.leido), partes('prospectiva')); },
   tema: abreUnTema,
   lista: abreLista,
   kpi: llevaAlMapa,
-  desglose: () => { conDesglose = !conDesglose; alDia(); },
   lugares: () => abre('Los departamentos, por tema', tablaLugares(vista.mapa.capas), partes('externo')),
   lugar: (codigo) => abre(nombreDepto(codigo), detalleLugar(codigo, vista.mapa.capas), partes('externo')),
   dimension: abreTema,
@@ -361,10 +388,11 @@ const ACCIONES = {
   bloque: abreTema,
   grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
   todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t)),
+  dichos: () => abre('Dicho por autoridades, según la prensa', detalleDichos(vista.dichos, vista.t), partes('externo')),
   zona: detalleDeZona,
   indicador: abreIndicador,
   oficiales: () => abre('Avisos oficiales, todos los peligros', detalleOficiales(vista.oficiales, vista.t), {}),
-  zonas: () => abre('Todas las zonas', tablaZonas(vista.zonas)),
+  zonas: () => abre('Todas las zonas', tablaZonas(vista.zonas, vista.modelos), partes('prospectiva', 'interno')),
   tabla: () => abre('Probabilidad de más de 20 mm, todas las zonas', detalleTabla(vista.tabla, vista.dias), partes('prospectiva')),
   medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`, partes('interno')),
   verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || []), partes('prospectiva')),
@@ -374,7 +402,6 @@ const ACCIONES = {
   pausa: () => modo.pausa(),
   detiene: () => banda.pausa(),
   imprimir: () => window.print(),
-  ...propia.acciones,
   salir,
   cerrar: () => cierraDetalle($('#detalle')),
 };
@@ -384,7 +411,9 @@ const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 function alTocar(ev) {
   const el = ev.target.closest('button, path[data-depto], g[data-lista]');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
-  if (ACCIONES[accion]) ACCIONES[accion](valor);
+  // Lo público escucha sus propios botones, y algunos se llaman igual que los de «Personalizar»: «Borrar» o «Mover» de Tormentas no son de esa ventana.
+  const hace = ACCIONES[accion] || (!el?.closest('#publica') && propia.acciones[accion]);
+  if (hace) hace(valor);
 }
 
 /** Con la cuenta ya reconocida: a los datos, o por qué no los ve. */
@@ -531,7 +560,7 @@ function siTarda() {
 }
 
 async function empieza() {
-  explicador();
+  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), tema: (id) => explicaTema(propia.conSuyos(vista.temas.find((t) => t.id === id), vista.filas), vista.t) } });
   usaTema();
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;

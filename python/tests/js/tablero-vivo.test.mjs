@@ -4,13 +4,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+import { deLoQueViene } from './tablero_vista.mjs';
+
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { conPlazo, ESPERA, Tarda } = await import(new URL('espera.js', JS));
 const { consultor } = await import(new URL('consulta.js', JS));
 const { deAyer } = await import(new URL('ayer.js', JS));
 const { avances } = await import(new URL('avances.js', JS));
 const { avisos } = await import(new URL('avisos.js', JS));
-const { pantalla2 } = await import(new URL('pantalla2.js', JS));
+const { CABEN, pantalla2 } = await import(new URL('pantalla2.js', JS));
 const { A_LA_VISTA, ABANDONO, ENTRAN, paraSala, RECUERDO, sala } = await import(new URL('sala.js', JS));
 const { salida } = await import(new URL('salida.js', JS));
 const { pintor } = await import(new URL('redibujo.js', JS));
@@ -333,16 +335,18 @@ test('los controles se guardan a los 4 segundos y vuelven solo si el mouse cambi
 test('en la sala están siempre los cinco temas, y de los lugares van menos y se dice cuántos hay', () => {
   const v = { temas: ['a', 'b', 'c', 'd', 'e'], sueltas: [1], tabla: Array(8).fill(0) }, p = paraSala(v);
   assert.deepEqual([p.temas, p.sueltas, p.tabla.length], [v.temas, v.sueltas, 8]);
-  assert.deepEqual(p.caben, { lugares: ENTRAN.lugares, tabla: ENTRAN.lluvia, zonas: ENTRAN.zonas, medidas: ENTRAN.medidas });
+  assert.deepEqual(p.caben, ENTRAN);
 });
 
-test('en la sala, «Lo que viene» dice de cuántas zonas y medidas son las que muestra', () => {
-  const zona = (k) => ({ codigo: `${k}`, nombre: `Zona ${k}`, dias: [], semana: null, viene: '', expuesto: '', capacidad: '', recuperar: '' });
-  const medida = (k) => ({ titulo: `Medida ${k}`, estado: 'en_curso', plazo: 'corto', area: 'seguridad', vence: '2027-01-03', vencida: k === 3 });
-  const v = { filas: [], contraste: {}, tabla: Array.from({ length: 24 }, (_, k) => zona(k)), dias: [], zonas: Array.from({ length: 23 }, (_, k) => zona(k)), modelos: [], medidas: [1, 2, 3].map(medida), senales: [], avances: [], corrida: null, demo: {}, hayInterno: true };
-  const cuenta = (x) => ['data-tabla>Ver las 24 zonas', 'data-zonas>Ver las 23 zonas', 'Ver las 3<', '<li>', 'data-zona='].map((s) => String(pantalla2(x, AHORA)).split(s).length - 1);
-  assert.deepEqual(cuenta(v), [1, 1, 0, 3, 6 + 3]);
-  assert.deepEqual(cuenta(paraSala(v)), [1, 1, 1, ENTRAN.medidas, ENTRAN.lluvia + ENTRAN.zonas]);
+test('en la sala, «Lo que viene» muestra menos lugares y medidas, y dice de cuántas medidas son', () => {
+  const docs = { externo: ejemplo('externo'), interno: ejemplo('interno'), prospectiva: ejemplo('prospectiva') }, ahora = Date.parse('2027-01-04T12:10:00Z');
+  const [base] = docs.prospectiva.pronosticos;
+  docs.prospectiva.pronosticos = ['01', '02', '06', '13', '14', '20', '24', '25'].map((codigo) => ({ ...base, ambito: { nivel: 'departamento', codigo, nombre: `Zona ${codigo}` } }));
+  const medida = (k) => ({ titulo: `Medida ${k}`, estado: 'en_curso', plazo: 'corto', area: 'seguridad', fecha: '3 ene' });
+  const v = deLoQueViene(docs, ahora, { medidas: [1, 2, 3, 4, 5].map(medida) });
+  const cuenta = (x) => { const h = String(pantalla2(x, ahora)); return [h.split('data-depto=').length - 1, h.split('Medida ').length - 1, /Ver las 5</.test(h)]; };
+  assert.deepEqual(cuenta(v), [6, CABEN.medidas, true]);
+  assert.deepEqual(cuenta(paraSala(v)), [ENTRAN.lugares, ENTRAN.medidas, true]);
 });
 
 test('una pausa se dice en la cabecera, y lo que alguien dejó en pausa o abierto se suelta a los 15 minutos sin uso', async () => {

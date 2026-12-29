@@ -111,7 +111,8 @@ test('si falló una fuente que puede dar rojo, la cinta no dice que no hay rojos
   };
   for (const id of ['sunass-cortes', 'mtc-vias']) assert.match(dice(id, id === 'mtc-vias' ? 'transporte' : 'agua', 'error').rotulo, /^No se sabe/);
   assert.match(dice('senamhi-avisos', 'lluvia', 'error', 'aviso').texto, /^Lluvia: no respondió/);
-  assert.match(dice('senamhi-avisos', 'lluvia', 'ok', 'aviso').rotulo, /^Sin avisos/, 'un hueco de una fuente que sí respondió');
+  assert.match(dice('senamhi-avisos', 'lluvia', 'ok', 'aviso').rotulo, /^No se sabe/, 'respondió, pero no dejó ningún nivel: puede haber un rojo');
+  assert.match(dice('senamhi-umbrales', 'lluvia', 'ok', 'observado').rotulo, /^Sin avisos/, 'un hueco de una que no da avisos');
   assert.match(dice('inei', 'alimentos', 'error').rotulo, /^Sin avisos/, 'esa fuente no da rojos');
 });
 

@@ -65,9 +65,9 @@ export const SENTIDO = {
 const JUNTAS = {
   coinciden: { titulo: 'Dónde coinciden más temas', lineas: [
     ['Qué dice', 'Cuánto pesan juntos los cinco temas en cada lugar. Cada tema suma de 0 a 3 según su intensidad, y el máximo es 15. Al lado va cuántos están en alerta.'],
-    ['Cuánto suma un tema', '1 en amarillo, 2 en naranja y 3 en rojo, con su peor nivel en el lugar. Dengue: 1 desde 10 casos por 100 000 habitantes en la semana, 2 desde 50 y 3 desde 100. Leptospirosis: 1 desde 5 y 2 desde 10. Camas: 1 desde 70 % ocupadas, 2 desde 85 % y 3 desde 95 %. Una vía con paso restringido hace más de una semana suma 1.'],
-    ['Cuándo cuenta un tema', 'Cuando suma 2 o 3. Las diarreas no cuentan: hay todo el año y nadie fija desde cuántas es una alerta. Tampoco cuidados intensivos ni las notas de medicinas: se ven en su capa.'],
-    ['Por provincia', 'Se cuentan lluvia, huaico, agua y vías. Dengue, ríos, combustible y camas solo se saben por departamento.'],
+    ['Cuánto suma un tema', '1 en amarillo, 2 en naranja y 3 en rojo, con su peor nivel en el lugar. Es la misma regla del color de cada tema. Enfermedades y camas no tienen nivel oficial: dengue, leptospirosis, diarreas y ocupación de camas usan las banderas ⚑, que son una propuesta del equipo, con 2 en ámbar y 3 en rojo. Sin bandera por falta de un dato, no suman y se dice «sin dato». Una vía con paso restringido hace más de una semana suma 1.'],
+    ['Cuándo cuenta un tema', 'Cuando suma 2 o 3. Cuidados intensivos y las notas de medicinas no cuentan: se ven en su capa. La neumonía tampoco: su color solo se sabe del país.'],
+    ['Por provincia', 'Se cuentan lluvia, huaico, agua y vías. Enfermedades, ríos, combustible y camas solo se saben por departamento.'],
     ['En qué orden', 'Primero, la intensidad más alta; si empatan, donde hay más temas en alerta y más en rojo; luego, donde más provincias tienen alguno; y al final, donde vive más gente.'],
     ['Qué no dice', 'No mide el daño. Sumar temas distintos es una simplificación para ordenar lugares: 12 no es el doble de grave que 6. Los datos son de fechas distintas: el dengue es de la última semana que terminó y los avisos, de hoy. En un departamento, los temas pueden estar en provincias distintas: acérquese para ver cuáles coinciden.'],
     ['De quién es', `${ACUERDO} Junta avisos, que pueden pasar, con hechos, que ya pasan.`]] },
