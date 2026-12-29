@@ -91,7 +91,7 @@ RITMOS: dict[str, Ritmo] = {
                      "senamhi-expuestos-ccpp"), _QUEBRADAS),
     "mtc-vias": Ritmo(12, _mtc, "Salen dos al día, antes de las 8 de la mañana y en la noche"),
     "inei-precios": Ritmo(30 * 24, _tras(35 * 24), "Sale el primer día de cada mes"),
-    "midagri-mercado": Ritmo(24, _midagri, "Sale de lunes a viernes, uno o dos días después"),
+    **dict.fromkeys(("midagri-mercado", "midagri-precios"), Ritmo(24, _midagri, "Sale de lunes a viernes, uno o dos días después")),
     "cdc-leptospirosis-boletin": _CDC,
     **dict.fromkeys(("cdc-diarreas", "cdc-respiratorias"), _SALA),
     **dict.fromkeys(("cdc-dengue", "cdc-leptospirosis"), Ritmo(24, _habil_siguiente, "Se actualiza de lunes a viernes")),

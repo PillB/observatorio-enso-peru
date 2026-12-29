@@ -44,6 +44,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `mtc-tramos` | reporte | mientras el tramo siga afectado | Del mismo libro: un hecho por vía nacional cerrada (`tramo`), con paso limitado (`via-limitada`) o restringida sin más detalle (`via-demora`, solo las de los últimos 7 días). De las dos primeras, también el tramo y la ruta alterna que escribe. Si el reporte se atrasa, la lista sigue hasta 72 h con su fecha |
 | `defensoria-notas`, `defensoria-protestas` | reporte | 96 h sin una nota nueva | Notas diarias de la Defensoría, por la API pública de su WordPress |
 | `midagri-mercado` | reporte | 6 días | Boletín en PDF de cada día hábil, en la página del mes de gob.pe |
+| `midagri-precios` | reporte | 6 días | Dos boletines en PDF de cada día hábil: el del Gran Mercado Mayorista y el de aves |
 | `cdc-diarreas`, `cdc-respiratorias` | reporte | 13 días | Salas interactivas del CDC. Si una no responde y no hay nada guardado, su boletín en PDF, que va dos semanas detrás |
 | `cdc-leptospirosis` | reporte | 7 días | Sala situacional diaria del CDC |
 | `cdc-leptospirosis-boletin` | reporte | 21 días | Boletín en PDF, que baja `tablero-lento.yml` una vez al día: el cambio frente al año anterior, que la sala diaria no da |
@@ -182,6 +183,13 @@ nota sobre insumos para reparar equipos. Se ajustó con esas mismas notas y no s
 
 **Precios.** El INEI no publica la canasta básica por departamento ni por provincia. Lo más cercano es el alza anual del índice de
 precios en 26 ciudades, y con ese nombre se muestra.
+
+El alza del INEI sale una vez al mes. Para ver el salto de una semana, `midagri-precios` da el precio al por mayor en Lima de la papa blanca,
+la cebolla roja, el limón, el tomate, la zanahoria y el pollo vivo, en soles por kilo. El boletín da el limón por bolsa de 45 kilos,
+el tomate por cajón de 27 y la zanahoria por saco de 65: se divide entre la equivalencia de la misma fila. El cambio es contra cuatro
+semanas antes o el día con boletín más cercano a tres días de ahí. La serie semanal compara con el año pasado: de octubre de 2026 en adelante
+promedia los días que salieron, y antes hay una sola lectura por semana. Son precios de Lima, no de las zonas afectadas, y no reemplazan
+al INEI: miden seis productos, no todo el consumo.
 
 La búsqueda de gob.pe se pide sin el parámetro `sheet`, que su `robots.txt` no permite.
 

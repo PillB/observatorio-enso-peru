@@ -1,7 +1,7 @@
 // Formato de números, fechas y periodos en español (Perú).
 // Los números usan coma decimal (como los comunicados de ENFEN); «es-PE»
 // en los navegadores usa punto, por eso los números se formatean con «es».
-const NUM_LOCALE = 'es';
+export const NUM_LOCALE = 'es';
 
 export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
 export const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
