@@ -18,7 +18,7 @@ const AL_DIA = 'El Tablero cambió. Desde python/: python -m tools.tablero_mapa 
 
 test('el mapa tiene los mismos temas y vistas públicas que el código', () => {
   const pares = (lista) => lista.map(([id, nombre]) => [id, nombre]);
-  assert.deepEqual(capturas.temas, { Afuera: pares(DIMENSIONES), Adentro: pares(BLOQUES), Decidir: pares(DECIDIR), publicas: SUBPESTANAS.map((s) => [s.id, s.nombre]) }, AL_DIA);
+  assert.deepEqual(capturas.temas, { 'Frente externo': pares(DIMENSIONES), 'Frente interno': pares(BLOQUES), Decidir: pares(DECIDIR), publicas: SUBPESTANAS.map((s) => [s.id, s.nombre]) }, AL_DIA);
   for (const [id] of [...DIMENSIONES, ...BLOQUES, ...DECIDIR]) assert.ok(lugares.has(`detalle/${id}`), `${id}: ${AL_DIA}`);
 });
 
@@ -43,15 +43,16 @@ test('ningún lugar de lugares.json se quedó sin aparecer en una pantalla', () 
 });
 
 test('el camino de un lugar se lee como se llega a él', () => {
-  assert.equal(L.donde(lugares, 'amanecio/afuera/agua'), 'Cómo amaneció › Afuera › Agua');
+  assert.equal(L.donde(lugares, 'amanecio/afuera/servicios'), 'Cómo amaneció › Frente externo › Servicios esenciales');
   assert.equal(L.donde(lugares, 'detalle/agua/tabla'), 'Detalle › Agua › Tabla');
   assert.equal(L.donde(lugares, 'cabecera/menu'), 'Las tres pantallas con cuenta › Cabecera › Menú de pantallas');
   assert.equal(L.donde(lugares, 'viene/nada'), 'viene/nada (ya no está en el mapa)');
-  assert.equal(lugares.get('amanecio/afuera/agua').lleva, 'detalle/agua');
+  assert.equal(lugares.get('amanecio/afuera/servicios').lleva, 'ventana/tema');
+  assert.equal(lugares.get('amanecio/adentro/continuidad').lleva, 'detalle/continuidad');
 });
 
 const NOTA = 'Con $& y $1, </script><b>etiquetas</b>, ```cercos```, "comillas" \\ barras\ny otra línea}';
-const marca = (mas) => ({ id: 'm1', lugar: 'amanecio/afuera/agua', accion: 'poner', bloques: ['agua'], posicion: 'despues', nota: NOTA, vista: 'telefono', recuadro: { x: 1, y: 2, ancho: 30, alto: 40 }, hecha: false, pr: null, ...mas });
+const marca = (mas) => ({ id: 'm1', lugar: 'amanecio/afuera/servicios', accion: 'poner', bloques: ['agua'], posicion: 'despues', nota: NOTA, vista: 'telefono', recuadro: { x: 1, y: 2, ancho: 30, alto: 40 }, hecha: false, pr: null, ...mas });
 const DOC = L.normaliza({ guardado: '2027-01-04T12:00:00.000Z', marcas: [marca()], respuestas: { quien: 'La gerencia, a las 7' } }, fuente);
 
 for (const [como, texto] of [['el archivo guardado', L.mete(pagina, DOC)], ['el texto copiado', L.paraAgente(DOC, fuente, lugares)], ['el JSON solo', JSON.stringify(DOC)], ['lo copiado dentro de otro mensaje', `hola\n\n${L.paraAgente(DOC, fuente, lugares)}\ngracias {}`]]) {
@@ -86,10 +87,10 @@ assert.equal(new Set(doc.marcas.map((m) => m.id)).size, 4, 'dos marcas con el mi
 
 test('cada acción se puede decir en una frase', () => {
   const frase = (accion, mas) => L.frase(L.normaliza({ marcas: [marca({ accion, ...mas })] }, fuente).marcas[0], fuente, lugares);
-  assert.equal(frase('poner'), 'Poner «Agua» en Cómo amaneció › Afuera › Agua, después o debajo');
-  assert.equal(frase('reemplazar', { bloques: ['agua', 'mapa'] }), 'Reemplazar Cómo amaneció › Afuera › Agua por «Agua» y «Mapa»');
-  assert.equal(frase('poner', { bloques: [] }), 'Poner lo que dice la nota en Cómo amaneció › Afuera › Agua, después o debajo');
-  assert.deepEqual(['cambiar', 'quitar', 'preguntar'].map((a) => frase(a)), ['Cambiar Cómo amaneció › Afuera › Agua', 'Quitar Cómo amaneció › Afuera › Agua', 'Pregunta sobre Cómo amaneció › Afuera › Agua']);
+  assert.equal(frase('poner'), 'Poner «Agua» en Cómo amaneció › Frente externo › Servicios esenciales, después o debajo');
+  assert.equal(frase('reemplazar', { bloques: ['agua', 'mapa'] }), 'Reemplazar Cómo amaneció › Frente externo › Servicios esenciales por «Agua» y «Mapa»');
+  assert.equal(frase('poner', { bloques: [] }), 'Poner lo que dice la nota en Cómo amaneció › Frente externo › Servicios esenciales, después o debajo');
+  assert.deepEqual(['cambiar', 'quitar', 'preguntar'].map((a) => frase(a)), ['Cambiar Cómo amaneció › Frente externo › Servicios esenciales', 'Quitar Cómo amaneció › Frente externo › Servicios esenciales', 'Pregunta sobre Cómo amaneció › Frente externo › Servicios esenciales']);
 });
 
 test('el resumen dice qué falta: bloques sin lugar y preguntas sin responder', () => {

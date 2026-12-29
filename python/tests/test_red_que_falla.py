@@ -159,6 +159,7 @@ def test_salir_antes_de_que_falle_no_lleva_la_franja_a_la_otra_pestana(site, pag
 @pytest.mark.parametrize("ruta, titulo, primero, segundos", [
     ("metodologia", "Metodología", "data/sources.json", "data/(run-report|catalogo-fuentes).json"),
     ("zona", "Mi zona", "assets/historico/resumen.json", "data/(feed|escenario-distritos).json"),
+    ("zona?area=20", "Mi zona", "data/feed.json", "assets/historico/eventos.json"),  # la historia se pide después de lo de hoy
 ])
 def test_lo_que_una_vista_pide_despues_de_irse_no_le_falta_a_la_otra(site, pagina, ruta, titulo, primero, segundos):  # noqa: F811
     """La vista espera un archivo y luego pide otro. Si la persona se va en el medio y el segundo falla, a la pestaña

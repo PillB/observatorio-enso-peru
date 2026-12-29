@@ -1,4 +1,4 @@
-// Qué es nuevo y qué es antecedente. «Afuera» muestra solo lo reciente; lo anterior agrava lo que viene y va en «Lo que
+// Qué es nuevo y qué es antecedente. «Frente externo» muestra solo lo reciente; lo anterior agrava lo que viene y va en «Lo que
 // viene» y al final de cada «Detalle». Funciones puras, sin HTML.
 import { diaLima, horasDesde, ms } from './tiempo.js';
 
@@ -21,13 +21,15 @@ export const colorPropio = (i) => deCorte(i) ?? (conHoras(i) ? 0 : COLOR[i.famil
 export const sinColor = (i) => colorPropio(i) === 0 && deCorte(i) === undefined;
 export const esRojoPropio = (i) => colorPropio(i) === 3;
 
-/** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible, luz ni medicinas: llegan como
- * transporte, transporte y salud, y aquí se separan por su familia (que, si la fuente cayó, es el nombre de la fuente). */
+/** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible, luz, medicinas ni enfermedades:
+ * llegan como transporte y salud, y aquí se separan por su familia (que, si la fuente cayó, es el nombre de la fuente). */
 const TEMA = {
   combustible: 'combustible', 'emergencia-suministro': 'combustible', 'minem-emergencias': 'combustible', 'minem-emergencia': 'combustible',
   medicinas: 'medicinas', 'medicina-falta': 'medicinas', 'contraloria-medicinas': 'medicinas', 'contraloria-faltantes': 'medicinas',
   'luz-cortes': 'luz', 'luz-abiertos': 'luz', 'luz-sin-retorno': 'luz', 'luz-otro': 'luz', 'osinergmin-luz': 'luz', 'osinergmin-cortes': 'luz',
 };
+/** Las enfermedades que sube el agua sucia o el hacinamiento van en «Enfermedades»; el dengue, en «Salud», como lo pidió el dueño. */
+const DE_CONTAGIO = /^(?:cdc-)?(?:diarreas|respiratorias|leptospirosis)\b/;
 /** Lo registrado a mano no trae familia: lo dice su texto. Nombrar el combustible no basta: «Cisterna de combustible volcada
  * bloquea la Panamericana» es de transporte. Tiene que decir que falta, y entre la falta y el producto solo caben PUENTE. */
 const PRODUCTO = '(?:combustibles?|gasolinas?|gasohol|di[eé]sel|petr[oó]leo|GLP|GNV|gas)';
@@ -37,10 +39,11 @@ const SE_ACABA = '(?:agot\\w*|escas\\w*|racion\\w*|restring\\w*|interrump\\w*|no
 const SIN_COMBUSTIBLE = new RegExp(`\\b${FALTA}\\s+(?:${PUENTE}\\s+)*${PRODUCTO}\\b|\\b${PRODUCTO}(?:\\s+natural)?\\s+(?:se\\s+)?${SE_ACABA}`, 'i');
 const ESCRITO = [['combustible', SIN_COMBUSTIBLE],
   ['medicinas', /\b(?:medicinas?|medicamentos?|paracetamol|sueros?|vacunas?|reactivos)\b/i],
-  ['luz', /\b(?:sin|cortes? de|falta de) (?:la )?(?:luz|energia|electricidad|fluido electrico)\b|\bapagon(?:es)?\b/i]];
-const DE_ESCRITO = { transporte: ['combustible', 'luz'], alimentos: ['combustible'], salud: ['medicinas'] };
+  ['luz', /\b(?:sin|cortes? de|falta de) (?:la )?(?:luz|energia|electricidad|fluido electrico)\b|\bapagon(?:es)?\b/i],
+  ['enfermedades', /\b(?:diarreas?|leptospirosis|neumon[ií]as?|c[oó]lera|respiratori[ao]s?)\b/i]];
+const DE_ESCRITO = { transporte: ['combustible', 'luz'], alimentos: ['combustible'], salud: ['medicinas', 'enfermedades'] };
 export function temaDe(i) {
-  if (i.clase !== 'manual') return TEMA[i.familia] || i.dimension;
+  if (i.clase !== 'manual') return TEMA[i.familia] || (DE_CONTAGIO.test(i.familia) ? 'enfermedades' : i.dimension);
   const texto = i.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // ``\w`` no incluye la «ó» de «se agotó»
   const hallado = ESCRITO.find(([, dice]) => dice.test(texto))?.[0];
   return DE_ESCRITO[i.dimension]?.includes(hallado) ? hallado : i.dimension;

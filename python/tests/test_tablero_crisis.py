@@ -151,6 +151,28 @@ def test_las_normas_reales_no_dejan_ninguna_sin_entender():
     assert ext_minem.emergencias(_ctx()).avisos == []
 
 
+LUZ = {**_norma(27, "Decreto Supremo que declara en emergencia el sistema eléctrico nacional y establece medidas excepcionales y temporales "
+                    "para garantizar la continuidad del suministro eléctrico ante el Fenómeno El Niño 2026-2027."),
+       "titulo": "034-2026-EM", "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8978220-034-2026-em"}
+
+
+@pytest.mark.parametrize("ahora, abierta", [("2026-12-28T00:00:00Z", True), ("2027-06-01T04:59:59Z", True), ("2027-06-01T05:00:00Z", False)])
+def test_la_emergencia_del_sistema_electrico_sale_con_su_plazo_y_en_todo_el_pais(ahora, abierta):
+    normas = [LUZ, _norma(24, "Declarar en emergencia el suministro de GLP en Loreto")]
+    suyas = [n for n in ext_minem.abiertas(normas, desde_iso(ahora)) if n["producto"] == "electricidad"]
+    assert len(suyas) == abierta and ext_minem.avisos(normas, desde_iso(ahora)) == []
+    if abierta:
+        (fila,) = ext_minem._filas(suyas[0], desde_iso(ahora), None)
+        assert fila["nombre"] == "Suministro de electricidad en emergencia, 034-2026-EM (rige del 01/01/2027 al 31/05/2027)"
+        assert fila["ambito"]["codigo"] == "PE" and fila["enlace"] == LUZ["enlace"]
+
+
+@pytest.mark.parametrize("texto", ["Otorgar la calificación como Sistema Eléctrico Rural al proyecto X", "Declarar en emergencia la red eléctrica de una obra",
+                                   "Declarar FUNDADO EN PARTE el recurso de la Empresa de Electricidad"])
+def test_una_norma_de_electricidad_que_no_declara_no_abre_nada(texto):
+    assert ext_minem.abiertas([_norma(18, texto)], desde_iso("2026-12-28T00:00:00Z")) == []
+
+
 def test_del_mismo_dia_vale_la_norma_mas_nueva():
     """La búsqueda da primero la más nueva: termina la anterior y declara otra el mismo día, o al revés."""
     ahora = desde_iso(AHORA)

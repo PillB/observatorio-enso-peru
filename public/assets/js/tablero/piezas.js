@@ -19,7 +19,7 @@ export function cierraDetalle(dialogo) {
   dialogo.replaceChildren();
 }
 
-const PARTE = { externo: 'Afuera', interno: 'Adentro', prospectiva: 'Lluvia prevista' };
+const PARTE = { externo: 'Frente externo', interno: 'Frente interno', prospectiva: 'Lluvia prevista' };
 
 /** Qué es de ejemplo entre las partes que se muestran, con su nombre: un «Datos de ejemplo» a secas al lado de un aviso de
  * verdad haría dudar del aviso. Si lo son todas, no hace falta nombrarlas; si ninguna, ''. */

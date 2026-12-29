@@ -92,6 +92,7 @@ jobs:
             echo "ENSO_CONTACT_URL=${url%/}/" >> "$GITHUB_ENV"
             # Correcciones de la consola de lugares (Pages Function); si no responde, se usan las anteriores.
             echo "GEO_OVERRIDES_URL=${GEO_OVERRIDES_URL_VAR:-${url%/}/api/geo/overrides}" >> "$GITHUB_ENV"
+            echo "BOLETIN_ESTADO_URL=${url%/}/api/boletin/estado" >> "$GITHUB_ENV"
           elif [ "$DEPLOY_TARGET" != github-pages ]; then
             echo "::error::DEPLOY_TARGET debe ser github-pages o cloudflare (es «$DEPLOY_TARGET»)"; exit 1
           fi
@@ -110,6 +111,7 @@ jobs:
       # el pipeline lo registra como incidencia (relay-missing): sin ella, lo
       # geobloqueado solo llega por réplicas y archivo.
       - name: Fetch the Peru relay copies
+        timeout-minutes: 3
         id: relay
         continue-on-error: true
         run: |
@@ -125,6 +127,7 @@ jobs:
       # Copias que el flujo de n8n (n8n/, docs/n8n.md) sube a la rama data-n8n:
       # un segundo canal fuera de Actions para las fuentes no geobloqueadas.
       - name: Fetch the n8n relay copies
+        timeout-minutes: 3
         id: n8n
         continue-on-error: true
         run: |
@@ -141,6 +144,7 @@ jobs:
       # python/enso/manual.py). Que la rama no exista es lo normal: se crea con
       # la primera subida.
       - name: Fetch the manually uploaded documents
+        timeout-minutes: 3
         id: manual
         continue-on-error: true
         run: |
@@ -157,6 +161,7 @@ jobs:
       # Las listas de dengue por distrito que arma tablero-dengue.yml (docs/tablero/dengue.md). Se copian los dos documentos
       # o ninguno. Sin ellos el tablero dice que no hay dato, y watchdog.yml abre la incidencia si la rama sí los tiene.
       - name: Fetch the dengue lists
+        timeout-minutes: 3
         continue-on-error: true
         run: |
           trap 'echo "::warning::den-sin-copia: la publicación sale sin las listas de dengue."' ERR
@@ -179,6 +184,7 @@ jobs:
       # descarga falle: vacía, el pipeline sabe que la copia no se pudo bajar;
       # «absent» (HTTP 404) es que todavía no hay ninguna.
       - name: News history backup
+        timeout-minutes: 3
         id: history
         continue-on-error: true
         env:
@@ -235,6 +241,9 @@ jobs:
           # Clave de la API de interoperabilidad del SENAMHI (avisos meteorológicos; enso/senamhi_api.py). Opcional:
           # sin ella, el nivel de los avisos sale de la copia del Perú de su página y de su GeoServer.
           SENAMHI_API_KEY: ${{ secrets.SENAMHI_API_KEY }}
+          # Clave de config/noticias-retiradas.json (docs/operaciones.md, «Retirar una nota»). Sin notas en la lista no
+          # hace falta; con notas y sin ella, la corrida publica los avisos oficiales y ninguna nota de prensa.
+          RETIRADAS_CLAVE: ${{ secrets.RETIRADAS_CLAVE }}
           RELAY_DIR: ${{ steps.relay.outputs.dir }}
           N8N_DIR: ${{ steps.n8n.outputs.dir }}
           MANUAL_DIR: ${{ steps.manual.outputs.dir }}
@@ -350,7 +359,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
-      - run: pip install httpx==0.29.0
+      - run: pip install -r python/requirements.txt
       - name: Make sure the Cloudflare Pages project exists
         id: cf
         if: env.DEPLOY_TARGET == 'cloudflare'
@@ -379,6 +388,10 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Sin esto, la acción instala en cada corrida el último 4.x en el paso que tiene el token. Esta versión fija también
+          # los paquetes que ella pide; los que piden esos, no todos (T168). Dependabot no la sube: se cambia a mano, y se mira que la
+          # corrida de main publique.
+          wranglerVersion: '4.177.0'
           command: pages deploy public --project-name=${{ env.CF_PROJECT }} --branch=${{ steps.cf.outputs.branch }} --commit-message="publicación ${{ needs.build.outputs.publication_id }}" --commit-dirty=true
       - name: Verify the live site serves this publication
         working-directory: python
@@ -409,7 +422,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
-      - run: pip install httpx==0.29.0
+      - run: pip install -r python/requirements.txt
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: run-report
@@ -447,6 +460,7 @@ jobs:
       - name: Commit new raw responses to the data-archive branch
         env:
           RAW_OUTCOME: ${{ steps.raw.outcome }}
+          RETIRADAS_CLAVE: ${{ secrets.RETIRADAS_CLAVE }}
         run: |
           # Una descarga que falló a medias deja archivos cortados: se mira el resultado, no la carpeta.
           if [ "$RAW_OUTCOME" != success ] || [ ! -d raw ]; then

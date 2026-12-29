@@ -37,7 +37,7 @@ def test_ab_api_with_node():
 
 
 def test_ab_session_and_map_phase_with_node():
-    _con_node("ab-session.test.mjs", "alertmap.test.mjs", "map.test.mjs", "assistant.test.mjs", "format.test.mjs")
+    _con_node("ab-session.test.mjs", "alertmap.test.mjs", "map.test.mjs", "assistant.test.mjs", "format.test.mjs", "compat.test.mjs")
 
 
 def _con_node(*archivos):

@@ -90,7 +90,7 @@ test('sin cortes se dice, no se deja vacío; y lo anotado a mano no se pierde', 
   assert.deepEqual(ademas([...TODOS.map((i) => ({ ...i, familia: i.id.split(':')[0] })), mano]).filter((i) => i.valor).map((i) => i.id), ['otro:20']);
 });
 
-test('la fila de «Afuera» lleva el color del corte imprevisto más grave, y la cinta solo los rojos', () => {
+test('la fila de «Frente externo» lleva el color del corte imprevisto más grave, y la cinta solo los rojos', () => {
   const suave = corte('7', distrito('150114', 'La Molina (Lima)'), 10, 'naranja', { calle: 'CALLE 5' });
   assert.equal(agua(cuenta('PE', 1), imprevistos('PE', 1), suave).chip, 'r2');
   assert.equal(agua(cuenta('PE', 1), imprevistos('PE', 1), { ...suave, nivel: null }).chip, 'r3', 'sin sus horas, rojo');
@@ -138,7 +138,7 @@ test('un programado sin ficha no sale en verde: «Sin nivel»', () => {
   assert.doesNotMatch(dice, /Verde/);
 });
 
-test('un programado de más de 8 horas va en rojo también en «Afuera» y en la cinta', () => {
+test('un programado de más de 8 horas va en rojo también en «Frente externo» y en la cinta', () => {
   const solo = agua(cuenta('PE', 1), imprevistos('PE', 0), LARGO);
   assert.deepEqual([solo.chip, solo.texto, solo.grupo], ['r3', 'Cortes programados de más de 8 horas en Cusco', 'crisis']);
   const suave = corte('7', distrito('150114', 'La Molina (Lima)'), 10, 'naranja');
@@ -174,6 +174,20 @@ test('un imprevisto en verde o sin densidad sigue en «Crisis activa», sin pone
 
 test('cero cortes no es un riesgo: va con lo que está en calma', () => {
   assert.deepEqual([agua(cuenta('PE', 0)).chip, agua(cuenta('PE', 0)).grupo, agua(cuenta('PE', 2)).grupo], ['conteo', 'calma', 'riesgo']);
+});
+
+test('unas horas que suman las de otro corte seguido lo dicen, en la fila y en «el más largo»; las de uno solo, no', () => {
+  // Cerro Azul, diciembre de 2026: el 079178 dura 21 días y sigue al 078580 en la misma dirección. Del 01/12 09:00 al 05/01 18:00 son 849 horas.
+  const azul = (horas) => ({ ...corte('079178', distrito('150504', 'Cerro Azul (Cañete, Lima)'), 215, 'rojo', { desde: '2026-12-15T19:15:00Z', vuelve: '05/01 18:00' }), nivel: nivel('rojo', `${horas} horas seguidas`) });
+  const dice = (horas, pestana) => detalleDimension(agua(cuenta('PE', 1), azul(horas)), AHORA, { pestana }).toString();
+  const frase = /contando otro corte seguido en la misma zona/;
+  assert.match(dice('849', 'mapa'), /849 horas seguidas, contando otro corte seguido en la misma zona/);
+  assert.match(dice('849', 'resumen'), /35 días[\s\S]*contando otro corte seguido en la misma zona; vuelve/);
+  for (const pestana of ['mapa', 'resumen']) assert.doesNotMatch(dice('507,8', pestana), frase, 'del 15/12 14:15 al 05/01 18:00 son 507 horas y tres cuartos');
+});
+
+test('la nota del Callao dice que aquí se cuenta aparte', () => {
+  assert.match(detalleDimension(agua(...TODOS), AHORA).toString(), /junta al Callao con Lima; aquí se cuentan aparte/);
 });
 
 test('la leyenda del mapa explica el gris de un corte sin nivel', () => {
@@ -244,11 +258,11 @@ test('un tema sin vista propia no dice «Además», y si todo está en calma lo 
   assert.match(dice(0), /Ningún lugar con alertas ni casos/);
 });
 
-test('en la sala, las horas de un corte no pasan por un estado oficial: Agua se cuenta con los otros temas', async () => {
-  const { paraSala } = await import('../../../public/assets/js/tablero/sala.js');
+test('las horas de un corte no pasan por un estado oficial, y el estado del ENFEN sí', async () => {
+  const { sinColor } = await import('../../../public/assets/js/tablero/modelo1.js');
   const amarillo = [1, 2].map((k) => corte(`${k}`, distrito('150103', 'Ate (Lima)'), 10, 'amarillo'));
-  const f = agua(cuenta('PE', 2), imprevistos('PE', 2), ...amarillo), rojos = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ ...f, id, titulo: id, chip: 'r3', lista: [] }));
-  assert.equal(paraSala({ filas: [f, ...rojos], contraste: {} }).otros, 'Otro tema: 1 en amarillo');
+  const f = agua(cuenta('PE', 2), imprevistos('PE', 2), ...amarillo), enfen = { ...f.lista[0], familia: 'enfen-alerta', id: 'enfen-alerta:PE', rango: null, nivel: { texto: 'Alerta de El Niño Costero' } };
+  assert.deepEqual(sinColor([...f.lista, enfen]).map((i) => i.id), ['enfen-alerta:PE']);
 });
 
 test('la ventana de «Indicadores» dice qué va en rojo según el tema, y nunca deja la frase a medias', () => {
