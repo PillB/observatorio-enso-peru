@@ -647,11 +647,21 @@ def forecasts(feed: Optional[dict], now: datetime) -> tuple[dict[str, dict], lis
 
 
 def _layer_forecasts(rows: list[dict], layer: str, now: datetime) -> tuple[list[dict], list[dict]]:
-    """(los avisos del pronóstico que rige, los del último que terminó), de los que se leyó el nivel. Si de la capa no hay ninguno, los
-    del boletín del COEN que la repite."""
+    """(los avisos del pronóstico que rige, los del último que terminó), de los que se leyó el nivel. Si de la capa no rige ninguno, los
+    del boletín del COEN que la repite; pero si queda el que terminó, solo cuentan los del día siguiente (``_next_day``)."""
     read = [it for it in rows if _rated(it)]
-    own = _last_forecasts([it for it in read if it.get("source") == layer], now)
-    return own if any(own) else _last_forecasts([it for it in read if series(it.get("source"), it.get("title")) == layer], now)
+    live, old = _last_forecasts([it for it in read if it.get("source") == layer], now)
+    if live:
+        return live, old
+    repeated = _last_forecasts([it for it in read if series(it.get("source"), it.get("title")) == layer], now)
+    return (_next_day(repeated[0], old), old) if old else repeated
+
+
+def _next_day(live: list[dict], old: list[dict]) -> list[dict]:
+    """Los del COEN que dicen qué sigue a ``old``: empiezan cuando ya terminó y nombran departamentos. El del mismo día rige una hora
+    más que la capa, y uno sin lugares solo avisa que hay otro."""
+    end = _ends(old[0])
+    return [it for it in live if (start := _dt((it.get("valid") or {}).get("from"))) and start >= end and _places(it)[0]]
 
 
 def _fen_rows(feed: Optional[dict]) -> list[dict]:

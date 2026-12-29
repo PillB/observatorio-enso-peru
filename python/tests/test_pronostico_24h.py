@@ -511,6 +511,25 @@ def test_el_boletin_del_coen_que_vuelve_a_dar_el_mismo_rojo_no_es_una_subida():
     assert doc["state"]["deps"][MADRE_DE_DIOS] == 3 and _cambios(doc) == []
 
 
+def test_el_pronostico_vencido_de_la_capa_no_tapa_los_niveles_vigentes_del_coen():
+    """La capa nueva llegó sin nivel y el feed todavía trae la anterior, en rojo. El COEN ya da los del día nuevo: es una baja, y el
+    Boletín la callaba y decía que faltaba el pronóstico, mientras la página mostraba amarillo."""
+    sin_nivel = {**_nuevo(0, [MADRE_DE_DIOS]), "severity": None}
+    del_coen = {**_zonas({**COEN_MANANA, "geo": {"places": COEN["geo"]["places"]}}, 1, [MADRE_DE_DIOS]), "severity": None}
+    viejo = _viejo(deps=[MADRE_DE_DIOS])
+    doc = _edicion(FIN + timedelta(hours=3), viejo, sin_nivel, del_coen, previa=_edicion(ANTES, viejo))
+    assert doc["state"]["deps"][MADRE_DE_DIOS] == 1 and doc["counts"]["sinPronostico"] == 0 and doc["lapsed"] == []
+    assert _cambios(doc) == ["Madre de Dios baja de rojo a amarillo." + ERA_ROJO]
+
+
+def test_un_boletin_del_coen_sin_hora_de_inicio_no_dice_que_bajo():
+    """No se sabe si es el del día siguiente o el que ya se tenía: sigue faltando el pronóstico."""
+    viejo, coen = _viejo(deps=[MADRE_DE_DIOS]), _fila("coen-3", "news-indeci-coen", 1, [MADRE_DE_DIOS], FIN + timedelta(hours=1))
+    coen = {**coen, "title": COEN["title"], "valid": {"until": coen["valid"]["until"]}}
+    doc = _edicion(FIN + timedelta(hours=3), viejo, coen, previa=_edicion(ANTES, viejo))
+    assert [a["ranks"] for a in doc["lapsed"]] == [{MADRE_DE_DIOS: 3}] and not any("baja" in c for c in _cambios(doc))
+
+
 def test_un_aviso_sin_nivel_que_llega_mientras_falta_no_sube_un_departamento_que_estaba_en_rojo():
     sin_nivel = {**NUMERADO, "severity": None}
     doc = _edicion(DESPUES + timedelta(hours=1), _viejo(), sin_nivel, previa=_dos(_viejo()))
