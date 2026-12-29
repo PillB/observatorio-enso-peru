@@ -311,6 +311,15 @@ def test_si_google_no_dice_que_proyectos_hay_no_se_crea_otro(nube):
     assert _que_hace(nube.ordenes(), "create", "delete") == []
 
 
+@pytest.mark.parametrize("opcion, orden", [((), "billing accounts list"), ((), "projects list"), (("--estado",), "projects list"), (("--quitar",), "projects list")])
+def test_con_otra_cuenta_o_sin_autorizar_se_dice_que_revisar_y_no_se_crea_nada(nube, opcion, orden):
+    """Pasó el 28 de diciembre: la terminal se abrió con otra cuenta de Google, y salía solo «You do not currently have an active account»."""
+    assert nube.corre(*opcion, FALLA=orden).returncode == 1
+    assert nube.dijo.index("permiso denegado") < nube.dijo.index("No se pudo: ")  # lo que contestó Google también se ve
+    assert "antes de «@cloudshell»" in nube.dijo and "gcloud auth login" in nube.dijo and "todavía no tiene la facturación" not in nube.dijo
+    assert _que_hace(nube.ordenes(), "create", "delete") == []
+
+
 def test_un_proyecto_recien_creado_que_la_lista_no_muestra_no_se_crea_otra_vez(nube):
     assert nube.corre(FALLA="services enable").returncode == 1
     nube.ordenes()

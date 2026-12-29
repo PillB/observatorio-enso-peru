@@ -270,7 +270,9 @@ se sube al terminar.
 | Google se detiene | La Mac, si está despierta, envía en cuanto lo publicado se queda media hora atrás, y después cada 15 minutos hasta que la otra vuelva. La cuenta de los aciertos se queda en el último día de Google, con su fecha: a los 3 días se abre su incidencia |
 
 **Instalarla.** En [Cloud Shell](https://shell.cloud.google.com), la terminal que Google da en el navegador, con una cuenta que tenga la facturación
-activada y, si estaba en el periodo de prueba, pasada a cuenta completa: si no, a los 90 días Google detiene todo.
+activada. En el periodo de prueba también corre y no se cobra nada, pero a los 90 días, o al acabarse el crédito, Google detiene todo y 30 días
+después lo borra: antes hay que pasarla a cuenta completa. Con dos cuentas de Google en el navegador, abrirla con el botón `>_` de la consola ya dentro
+de la que tiene la facturación, y aceptar cuando pida autorizar: el nombre antes de `@cloudshell` dice con cuál se abrió.
 
 ```bash
 cd && rm -rf observatorio-enso-peru && git clone --depth 1 https://github.com/PillB/observatorio-enso-peru && bash observatorio-enso-peru/nube/tormentas/instala.sh
