@@ -39,7 +39,7 @@ import { salida } from './salida.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
-import { detalleLugar, detalleSemaforo, detalleTema, explicaSemaforo, listaDe, tablaLugares } from './temas-vista.js';
+import { detalleLugar, detalleSemaforo, detalleTema, explicaSemaforo, explicaTema, listaDe, tablaLugares } from './temas-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 
 const API = '/api/tablero/';
@@ -533,7 +533,7 @@ function siTarda() {
 }
 
 async function empieza() {
-  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)) } });
+  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), tema: (id) => explicaTema(propia.conSuyos(vista.temas.find((t) => t.id === id), vista.filas), vista.t) } });
   usaTema();
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;

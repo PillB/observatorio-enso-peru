@@ -372,6 +372,8 @@ def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
     for i in docs["externo"]["indicadores"]:
         if i["dimension"] in ("lluvia", "rios") and i["nivel"]:
             i["nivel"]["rango"] = 0
+    rio = next(i for i in docs["externo"]["indicadores"] if i["dimension"] == "rios" and i["nivel"])
+    docs["externo"]["indicadores"].append(rio | {"id": "rio-estacion:ejemplo"})  # sin estaciones su número diría «s/d», y el tema, «Incompleto»
     page, _ = abre(docs)
     # El tablero reemplaza #pantallas al recibir las líneas propias. Leer los tres nodos en la misma
     # tarea JS evita medir el estilo de un elemento que se separó del DOM entre localizarlo y evaluarlo.
@@ -861,7 +863,7 @@ def test_la_pantalla_principal_distingue_un_rojo_del_tablero_de_uno_oficial(abre
     page, _ = abre(docs, ahora=corte)
     dice = {}
     for tema, fila in (("inundacion", "lluvia"), ("servicios", "agua"), ("servicios", "transporte")):
-        assert ("criterio del tablero" in page.locator(".tb-tema", has=page.locator(f"[data-tema={tema}]")).inner_text()) == (tema == "servicios")
+        assert ("⚑" in page.locator(f"[data-seccion=afuera] [data-explica='tema:{tema}']").inner_text()) == (tema == "servicios")
         page.click(f"[data-tema={tema}]")
         dice[fila] = page.locator(f"#detalle [data-dimension={fila}]").inner_text()
         page.locator("#detalle [data-cerrar]").click()

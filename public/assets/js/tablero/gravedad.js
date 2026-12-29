@@ -94,9 +94,17 @@ function mejoraDe(color, porque, corte, de) {
   const regla = cualSeCumple(corte.mejora || [], de);
   return regla ? cortesDe(regla, de.m) : null;
 }
-/** El color y con qué se explica. ``mejora`` no lo cambia. */
+const QUIETO = 5; // en %: menos que eso, en dos semanas, es lo mismo
+/** Hacia dónde va, si sus cortes miran cuánto crece: «peor», «mejor», «igual» o ``null``. Contra el año pasado no sirve: no dice si hoy sube. */
+function rumboDe(corte, de) {
+  const c = [...corte.rojo, ...corte.ambar].flat().find((x) => x.mira.startsWith('crece-'));
+  const { v, pocos } = c ? MIRA[c.mira].lee(de) : SIN;
+  if (v === null || pocos) return null;
+  return Math.abs(v) < QUIETO ? 'igual' : v > 0 === (c.hasta === undefined) ? 'peor' : 'mejor';
+}
+/** El color y con qué se explica. ``mejora`` y ``rumbo`` no lo cambian. */
 function explica([color, regla], corte, de) {
-  return { color, dice: loQueSeVe(corte, de), corte: regla ? cortesDe(regla, de.m) : 'no llega a ninguno', mejora: mejoraDe(color, regla, corte, de), quien: DE_QUIEN[corte.estado], propuesta: corte.estado !== 'acordado', porque: corte.porque, ojo: corte.ojo || null };
+  return { color, dice: loQueSeVe(corte, de), corte: regla ? cortesDe(regla, de.m) : 'no llega a ninguno', mejora: mejoraDe(color, regla, corte, de), rumbo: rumboDe(corte, de), quien: DE_QUIEN[corte.estado], propuesta: corte.estado !== 'acordado', porque: corte.porque, ojo: corte.ojo || null };
 }
 
 function conCorte(corte, de) {

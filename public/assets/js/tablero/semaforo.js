@@ -1,10 +1,12 @@
 // El semáforo del equipo junto a cada número grande: qué medida es, su color en el país y en qué departamentos está peor. Solo junta lo que
-// calcula gravedad.js. Va aparte del nivel de cada tema, que lo ponen las instituciones: no lo sube, no lo baja y no entra en la franja de avisos.
+// calcula gravedad.js. Va aparte del nivel oficial de cada tema: no lo cambia ni entra en la franja de avisos. El color del tema sí los junta (color-tema.js).
 import { DEP_NAMES } from '../lib/departamentos.js';
+import { colorDe } from './color-tema.js';
 import { CORTES } from './cortes-gravedad.js';
 import { indicadorDe } from './formulas.js';
 import { esPorDepartamento, gravedadDe, hayCorte } from './gravedad.js';
 import { medidaDe, MEDIDAS } from './medidas.js';
+import { deLejos } from './temas.js';
 
 /** Los números de siempre que son una medida. Se arma con ``ya``, y así no puede decir otra cosa que el selector. */
 const DE_SIEMPRE = new Map([...MEDIDAS.filter((m) => m.ya).map((m) => [m.ya, m.id]), ['respiratorias', 'respiratorias-se']]);
@@ -35,12 +37,11 @@ export function semaforoDe(x, filas, cortes = CORTES) {
   const en = porDepto(id, filas, cortes), pais = gravedadDe(id, null, filas, cortes) || (en.rojo.length + en.ambar.length ? SIN_PAIS : null);
   return pais && { ...pais, en };
 }
-/** Los temas con el semáforo puesto en cada número. */
+/** Los temas con el semáforo puesto en cada número y, con todos juntos, el color del tema (color-tema.js). */
 export function conSemaforo(temas, filas, cortes = CORTES) {
-  if (!cortes.length) return temas;
   const porQue = (x) => (x.hay && !x.formula ? (hayCorte(medidaDelNumero(x), cortes) ? 'dato' : 'corte') : null);
   const pone = (x) => { const semaforo = semaforoDe(x, filas, cortes); return { ...x, semaforo, sinColor: semaforo ? null : porQue(x) }; };
-  return temas.map((t) => ({ ...t, numeros: t.numeros.map(pone), despues: t.despues.map(pone) }));
+  return temas.map((t) => { const con = { ...t, numeros: t.numeros.map(pone), despues: t.despues.map(pone) }; return { ...con, color: colorDe(con, deLejos) }; });
 }
 
 const NOMBRE = { rojo: 'Rojo', ambar: 'Ámbar', verde: 'Verde', nada: 'Sin color' };

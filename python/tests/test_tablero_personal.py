@@ -168,7 +168,7 @@ def test_la_tira_del_mapa_sigue_al_dato_mientras_esta_plegada(abre):  # noqa: F8
     page, api = abre(EJEMPLOS | {"externo": copy.deepcopy(EJEMPLOS["externo"])})
     _pon(page, _vista(plegadas=["mapa"]))
     tira = page.locator("[data-seccion='mapa'] .tb-resumen")
-    expect(tira).to_contain_text("Piura Intensidad 4 de 15")
+    expect(tira).to_contain_text("Piura Intensidad 3 de 15")
     api.docs["externo"]["indicadores"] = [i for i in api.docs["externo"]["indicadores"] if not i["ambito"]["codigo"].startswith("20")]
     _llega(page, api)
     expect(tira).not_to_contain_text("Piura")

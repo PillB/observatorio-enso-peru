@@ -225,18 +225,18 @@ function finosDe(capas) {
 
 // --- Dónde coinciden más temas -------------------------------------------------------------------------------------------
 
-/** La intensidad de un tema en un lugar, de 0 a 3, como los colores: 1 vigilar, 2 alerta y 3 lo más alto. Una tasa sin nivel oficial usa sus
- * tramos: los dos más altos son 2 y 3. La leptospirosis llega hasta 2: sus casos son pocos, y con uno más un lugar chico salta de tramo. */
-const nivelado = (v) => v.rango, porTramo = (v) => Math.max(0, v.tramo - 1), leve = (v) => Math.max(0, v.tramo - 2);
+/** La intensidad de un tema en un lugar, de 0 a 3, como los colores: 1 vigilar, 2 alerta y 3 lo más alto. Lo que no tiene nivel oficial usa
+ * la bandera del equipo en ese departamento (gravedad.js), la misma que sale junto a su número: ``medida`` dice cuál. */
+const nivelado = (v) => v.rango, BANDERA = { rojo: 3, ambar: 2, verde: 0 };
 export const MAXIMO = 3;
 const ALERTA = 2;
 /** Con qué capas se mide un tema en un lugar y cómo pasa cada una a intensidad. Desde 2, el tema está en alerta. ``provincia``: si su
- * dato sirve por provincia. Las diarreas no cuentan: hay todo el año, y nadie fija desde cuántas es una alerta. Ríos, combustible y dengue solo se saben por departamento, y no se reparten a sus provincias: la
+ * dato sirve por provincia. La neumonía solo se sabe del país. Ríos, combustible y dengue solo se saben por departamento, y no se reparten a sus provincias: la
  * tasa de Piura no es la de Ayabaca. «Sanitario» cuenta con 85 % de camas ocupadas, en
- * general o en las unidades de dengue; una nota de faltantes de medicinas es de un establecimiento, y no cuenta. */
+ * general, o 60 % en las unidades de dengue; una nota de faltantes de medicinas es de un establecimiento, y no cuenta. */
 const CUENTAN = [
-  ['enfermedades', [['dengue', porTramo, false], ['leptospirosis', leve, false]]], ['inundacion', [['lluvia', nivelado, true], ['rios', nivelado, false]]], ['huaicos', [['quebradas', nivelado, true]]],
-  ['servicios', [['agua', nivelado, true], ['transporte', nivelado, true], ['combustible', nivelado, false]]], ['sanitario', [['camas', porTramo, false], ['uviclin', porTramo, false]]],
+  ['enfermedades', [['dengue', 'dengue-se', false], ['leptospirosis', 'leptospirosis-se', false], ['diarreas', 'diarreas-se', false]]], ['inundacion', [['lluvia', nivelado, true], ['rios', nivelado, false]]], ['huaicos', [['quebradas', nivelado, true]]],
+  ['servicios', [['agua', nivelado, true], ['transporte', nivelado, true], ['combustible', nivelado, false]]], ['sanitario', [['camas', 'camas-ocupacion', false], ['uviclin', 'camas-uviclin-ocupacion', false]]],
 ];
 
 /** Por provincia: el peor valor de sus distritos o, si la capa no es más fina, el de su departamento. */
@@ -249,14 +249,14 @@ function porProvincia(capa) {
 
 /** De 0 a 5, en qué quinto del máximo cae una suma: es el tono del mapa. */
 export const quinto = (puntos, de) => Math.ceil(puntos / de * 5);
-/** La intensidad de un lugar, sus temas en alerta y los que no se pudieron leer. ``mira(id)``: el mapa de valores de una capa; ``de``: lo
+/** La intensidad de un lugar, sus temas en alerta y los que no se pudieron leer. ``mira(id, grado)``: el mapa de intensidades de una capa; ``de``: lo
  * más que se puede sumar. */
 function juntaTemas(codigo, cuentan, mira, de) {
   const temas = [], faltan = [];
   let rojos = 0, puntos = 0;
   for (const [tema, capas] of cuentan) {
-    const con = capas.map(([id, grado]) => [mira(id).get(codigo), grado]).filter(([v]) => v);
-    const mide = Math.max(0, ...con.map(([v, mira]) => mira(v)));
+    const con = capas.map(([id, grado]) => mira(id, grado).get(codigo)).filter((v) => v !== undefined);
+    const mide = Math.max(0, ...con);
     puntos += mide;
     if (mide === MAXIMO) rojos += 1;
     if (mide >= ALERTA) temas.push(tema);
@@ -265,12 +265,16 @@ function juntaTemas(codigo, cuentan, mira, de) {
   return { tramo: quinto(puntos, de), valor: puntos, de, rojos, temas, faltan, dice: `Intensidad ${fmtNumber(puntos)} de ${fmtNumber(de)}: ${n(temas.length, 'tema', 'temas')} en alerta${rojos ? `, ${fmtNumber(rojos)} en rojo` : ''}${faltan.length ? `, ${fmtNumber(faltan.length)} sin dato` : ''}` };
 }
 
+const enGrados = (m, grado) => new Map([...m].map(([codigo, v]) => [codigo, grado(v)]));
+/** Un departamento sin color queda fuera, como sin dato: no se sabe si está bien. */
+const deBanderas = (medida, bandera) => new Map(TODOS.map((c) => [c, BANDERA[bandera(medida, c)]]).filter(([, v]) => v !== undefined));
 /** Cuánto pesan juntos los cinco temas en cada lugar: la suma de la intensidad de cada uno, de 0 a 3. Contar solo temas dejaba igual a un
  * lugar con cinco en naranja y a otro con cinco en rojo. ``activos``: los que la persona dejó encendidos. */
-function coinciden(capas, activos) {
-  const cuentan = CUENTAN.filter(([t]) => activos.includes(t)), finas = new Map(), de = MAXIMO * cuentan.length;
-  const fina = (id) => finas.get(id) || finas.set(id, porProvincia(capas[id])).get(id);
-  const deptos = new Map(TODOS.map((c) => [c, juntaTemas(c, cuentan, (id) => capas[id].deptos, de)]).filter(([, v]) => v.faltan.length < cuentan.length));
+function coinciden(capas, activos, bandera) {
+  const cuentan = CUENTAN.filter(([t]) => activos.includes(t)), finas = new Map(), gruesas = new Map(), de = MAXIMO * cuentan.length;
+  const fina = (id, grado) => finas.get(id) || finas.set(id, enGrados(porProvincia(capas[id]), grado)).get(id);
+  const gruesa = (id, grado) => gruesas.get(id) || gruesas.set(id, typeof grado === 'string' ? deBanderas(grado, bandera) : enGrados(capas[id].deptos, grado)).get(id);
+  const deptos = new Map(TODOS.map((c) => [c, juntaTemas(c, cuentan, gruesa, de)]).filter(([, v]) => v.faltan.length < cuentan.length));
   const solas = cuentan.map(([t, l]) => [t, l.filter(([, , sirve]) => sirve)]).filter(([, l]) => l.length);
   const finos = new Map(Object.keys(PROVINCIA).map((p) => [p, juntaTemas(p, solas, fina, de)]).filter(([, v]) => v.faltan.length < solas.length));
   const leidas = Object.values(capas).filter((c) => c.hora && !c.atrasada), viejas = cuentan.flatMap(([, l]) => l.map(([id]) => capas[id])).filter((c) => c.atrasada);
@@ -287,10 +291,12 @@ export function deCoinciden(capas, activos) {
   const solo = TEMAS.find((t) => t.id === activos[0]).capas[0];
   return { ...capas[solo], id: 'coinciden', solo, activos };
 }
-/** Todas las capas, ya leídas, por su id. */
-export function leeCapas(filas, activos = TEMAS_CUENTAN) {
+const SIN_BANDERA = () => null;
+/** Todas las capas, ya leídas, por su id. ``bandera(medida, codigo)``: el color del equipo en un departamento, o ``null``. Llega de afuera porque
+ * gravedad.js usa este archivo. */
+export function leeCapas(filas, activos = TEMAS_CUENTAN, bandera = SIN_BANDERA) {
   const capas = Object.fromEntries(Object.keys(CAPAS).map((id) => [id, lee(id, filas)]));
-  return { coinciden: coinciden(capas, activos), grave: grave(capas), ...capas };
+  return { coinciden: coinciden(capas, activos, bandera), grave: grave(capas), ...capas };
 }
 
 /** Lo que dice una capa de un departamento, o ``null`` si no hay dato. */

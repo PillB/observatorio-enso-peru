@@ -5,6 +5,7 @@ import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { caja } from './cortes-geo.js';
 import { capaDe, dondeDe, pinesDe } from './donde.js';
+import { gravedadDe } from './gravedad.js';
 import { dibujaPines, mapaDepto, mapaDetalle, mapaPais } from './mapa.js';
 
 const DEPTOS = Object.keys(DEP_NAMES);
@@ -70,7 +71,7 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
   return {
     /** Lo que dibuja la pantalla: el estado, las capas y qué falta. */
     sigue(filas) {
-      if (filas !== filasDe || activosDe !== estado.activos) { capas = leeCapas(filas, estado.activos); filasDe = filas; activosDe = estado.activos; }
+      if (filas !== filasDe || activosDe !== estado.activos) { capas = leeCapas(filas, estado.activos, (medida, codigo) => gravedadDe(medida, codigo, filas)?.color); filasDe = filas; activosDe = estado.activos; }
       donde = estado.kpi ? dondeDe(numero(estado.kpi, filas), filas) : null;
       return { ...estado, donde, capas, capa: capa(), falta: faltaDe(estado, capa(), limites.datos) };
     },

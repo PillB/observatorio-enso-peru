@@ -41,10 +41,13 @@ export function aligera(pref, { temas, bloques }, altos) {
   return Object.entries(quedan).reduce((p, [lista, son]) => son.filter((x) => p.ocultos[lista]?.[x.id] && !gravedad(x)).reduce((q, x) => conOculto(q, lista, x.id, 0), p), pref);
 }
 
+/** Hoy: por su nivel, porque ya ocurre o porque alguno de sus números está en rojo (color-tema.js). */
+const enAlerta = (f) => rangoDe(f) >= 2 || enCrisis(f) || f.color?.rango === 3;
 /** Por qué se ve aunque la persona lo haya quitado cuando pesaba ``peso``; vacío si queda fuera. */
 export function porQueSigue(f, altos, peso = 0) {
   if (esFijo(f.id)) return 'se ve siempre';
-  if (esAlta(f)) return rangoDe(f) >= 2 || enCrisis(f) ? 'en alerta' : 'lo último que se supo era una alerta';
+  if (enAlerta(f)) return 'en alerta';
+  if (esAlta(f)) return 'lo último que se supo era una alerta';
   if (altos.has(f.id)) return 'estuvo en alerta y no se sabe si bajó';
   if (FISICOS.includes(f.id) && sinSaber(f)) return 'falta su dato';
   return gravedad(f) > peso ? 'empeoró desde que lo quitó' : '';

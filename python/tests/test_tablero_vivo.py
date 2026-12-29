@@ -82,7 +82,7 @@ def test_sin_sesion_ni_datos_nuevos_lo_de_ayer_no_pasa_por_lo_de_hoy(abre):  # n
     page.clock.run_for(61_000)
     expect(page.locator(".tb-avisos")).to_contain_text("venció")
     page.clock.fast_forward("18:02:00")  # el servidor de mentira da siempre la misma hora: el equipo queda un minuto adelantado
-    expect(chip).to_have_text("Atrasado")
+    expect(chip).to_contain_text("Atrasado")
     expect(tema.locator(".tb-r3, .tb-r2")).to_have_count(0)  # tampoco queda el naranja de ayer en lo que se agrega debajo
     expect(lluvia.locator("b")).to_have_text("s/d")
     expect(lluvia.locator(".tb-hora")).to_have_text("ayer 07:00")

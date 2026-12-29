@@ -8,9 +8,10 @@ import { giro, PALABRA, sinSubir } from './cifras.js';
 import { desglosa, dondeDe, loDelMapa, noSuma, porDepartamento } from './donde.js';
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
+import { cuantosMandan, explicaNivel, rumboDelTema } from './nivel-tema.js';
 import { chip, enlace, hora } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro } from './semaforo.js';
-import { esDe, turnoDe } from './tiempo.js';
+import { cuandoFue, esDe, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, TEMAS } from './temas.js';
 
 const CORTO = Object.fromEntries(TEMAS.map((t) => [t.id, t.corto]));
@@ -67,12 +68,21 @@ function subfila(x, filas) {
 }
 const conSubfila = (x, ahora, filas, puesto) => (filas ? html`<div class="tb-con-sub">${numero(x, ahora, puesto)}${subfila(x, filas)}</div>` : numero(x, ahora, puesto));
 
-const aparte = (x) => html`<span><span class="tb-junto">${x.rango ? html`${chip(`r${x.rango}`, x.palabra)} ` : ''}<strong>${x.titulo}</strong></span><span class="tb-mas-texto">: ${x.texto}</span></span> `;
-/** La etiqueta explica el nivel de la capa que lo dio. */
-function etiqueta(t) {
-  const { rango, chip: tipo, palabra } = t.nivel, peor = t.filas.find((f) => f.chip === `r${rango}`);
-  return rango && CAPAS[peor?.id] ? html`<button type="button" class="tb-chip tb-${tipo}" data-explica="${peor.id}:${rango}">${palabra}<span class="visually-hidden">: qué significa</span></button>` : chip(tipo, palabra);
+const aparte = (x) => html`<span><span class="tb-junto">${x.rango ? html`<span class="${etiquetaDe({ equipo: x.propio, rango: x.rango, chip: `r${x.rango}` })}">${x.propio ? BANDERA : ''}${x.palabra}</span> ` : ''}<strong>${x.titulo}</strong></span><span class="tb-mas-texto">: ${x.texto.replace(/^Suministro en emergencia: /, 'en emergencia: ')}</span></span> `;
+/** El color del tema y por qué. Relleno, si lo puso una institución; en contorno y con bandera, si lo puso el equipo. Al tocarlo sale el cálculo. */
+const etiquetaDe = (c, clase = 'tb-chip') => `${clase} ${c.equipo ? `tb-equipo tb-equipo-${c.rango}` : `tb-${c.chip}`}`;
+const BANDERA = html`<span aria-hidden="true">⚑</span>&nbsp;`;
+const RUMBO = { peor: ['▲', 'empeora'], mejor: ['▼', 'mejora'] };
+/** Qué manda, cuántos están así y hacia dónde va: con cinco temas en rojo, es lo que dice por dónde empezar. */
+function porQue(c, ahora) {
+  if (!c.mandan.length) return '';
+  const { cuantos, color } = cuantosMandan(c), rumbo = rumboDelTema(c, ahora), [signo, dice] = RUMBO[rumbo] || [];
+  const son = c.cuentan.length > 1 ? html`<span class="tb-manda-que">: </span>${cuantos}<span class="tb-manda-color"> ${color}</span>` : '';
+  return html`<small class="tb-manda"><span class="tb-manda-que">${c.mandan[0].corto}</span>${son}${signo ? html` <b class="tb-rumbo-${rumbo}"><span aria-hidden="true">${signo}</span> ${dice}</b>` : ''}</small>`;
 }
+const etiqueta = ({ id, color: c }, ahora) => html`${porQue(c, ahora)}<button type="button" class="${etiquetaDe(c)}" data-explica="tema:${id}">${c.equipo ? BANDERA : ''}${c.palabra}<span class="visually-hidden">${c.equipo ? ', según el equipo' : ''}: cómo se calcula</span></button>`;
+/** El cálculo del color de un tema, para el globo y para su ventana. */
+export const explicaTema = (t, ahora) => (t?.color ? explicaNivel(t.titulo, t.color, (x) => (x.turno ? turnoDe(x.hora) : cuandoFue(x.hora, ahora)), ahora) : null);
 
 /** Los números de un tema en dos columnas: lo que ya ocurre y lo que puede pasar. Si una está vacía, la otra usa su ancho. */
 const LADOS = [['Ya ocurre', (x) => x.certeza === 'ocurre'], ['Puede pasar', (x) => x.certeza !== 'ocurre']];
@@ -93,7 +103,7 @@ const rojosAparte = ({ numeros, despues }) => html`${rojoAparte(enRojo(despues))
 const masDe = ({ mas }) => (mas.length ? html`<p class="tb-tema-mas${mas.length > 1 ? ' tb-mas-corto' : ''}">${mas.map(aparte)}</p>` : '');
 
 /** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. */
-export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '' } = {}) => html`<li class="tb-tema" data-nivel="${t.nivel.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${t.nivel.propio ? html`<small class="tb-propio">criterio del tablero</small>` : ''}${etiqueta(t)}</div>
+export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '' } = {}) => html`<li class="tb-tema" data-nivel="${t.color.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${etiqueta(t, ahora)}</div>
   ${partido ? enDos(t, ahora, puesto) : html`<div class="tb-nums${t.numeros.length > 3 ? ' tb-nums-4' : ''}">${t.numeros.map((x) => conSubfila(x, ahora, filas, puesto))}</div>`}${masDe(t)}${rojosAparte(t)}</li>`;
 
 // --- El mapa y su lista ------------------------------------------------------------------------------------------------------
@@ -216,7 +226,7 @@ function enDeptos(x, ahora, filas) {
 /** Un tema: en qué departamentos está cada número, qué significa, de qué se compone y sus capas. */
 export function detalleTema(t, capas, ahora, filas = []) {
   const todos = [...t.numeros, ...t.despues], claves = [...new Set(todos.filter((x) => !x.elegido).map(claveDe).filter(Boolean))];
-  return html`<div class="tb-tema tb-tema-solo">${todos.map((x) => enDeptos(x, ahora, filas))}${t.mas.length ? html`<p class="tb-tema-mas">${t.mas.map(aparte)}</p>` : ''}</div>
+  return html`<section class="tb-calculo">${cuerpoExplica(explicaTema(t, ahora))}</section><div class="tb-tema tb-tema-solo">${todos.map((x) => enDeptos(x, ahora, filas))}${t.mas.length ? html`<p class="tb-tema-mas">${t.mas.map(aparte)}</p>` : ''}</div>
     <h3>Qué significa</h3><div class="tb-que-es">${claves.map((c) => html`<section>${cuerpoExplica(textoDe(c))}</section>`)}</div>
     ${GRUPOS.map(([id, titulo]) => { const suyas = delGrupo(t.filas, id); return suyas.length ? html`<h3>${titulo}</h3><ul class="tb-filas">${suyas.map((f) => filaDe(f, ahora))}</ul>` : ''; })}
     <h3>Dónde</h3><div class="tb-de-capas">${t.capas.map((c) => deCapa(capas[c]))}</div>`;

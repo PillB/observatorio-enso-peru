@@ -13,10 +13,14 @@ export function textoDe(clave) {
 export const cuerpoExplica = ({ titulo, lineas }) => html`<b>${titulo}</b><dl>${lineas.map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>`;
 
 const SEPARA = 6, CIERRA = 180;
-/** Dentro de la ventana y, si cabe, debajo de lo que explica. */
+/** Dentro de la ventana: debajo de lo que explica, encima o, si es más alta que esos dos sitios, al lado. Encima de lo que explica le quitaría el
+ * puntero y el toque; solo pasa en un teléfono, donde no hay otro sitio y se cierra al tocar afuera. */
 export function lugar(ancla, caja, ventana) {
-  const x = Math.max(SEPARA, Math.min(ancla.left, ventana.ancho - caja.width - SEPARA)), abajo = ancla.bottom + SEPARA;
-  return { x, y: abajo + caja.height <= ventana.alto ? abajo : Math.max(SEPARA, ancla.top - caja.height - SEPARA) };
+  const dentro = (v, mide, cabe) => Math.max(SEPARA, Math.min(v, cabe - mide - SEPARA)), x = dentro(ancla.left, caja.width, ventana.ancho), abajo = ancla.bottom + SEPARA, encima = ancla.top - caja.height - SEPARA;
+  if (abajo + caja.height <= ventana.alto) return { x, y: abajo };
+  if (encima >= SEPARA) return { x, y: encima };
+  const lados = [ancla.right + SEPARA, ancla.left - caja.width - SEPARA], cabe = lados.find((l) => l >= SEPARA && l + caja.width <= ventana.ancho);
+  return { x: cabe ?? x, y: dentro(ancla.top, caja.height, ventana.alto) };
 }
 
 /** ``propio``: qué dice un número que eligió la persona («mio:…»); null si ya no está. */

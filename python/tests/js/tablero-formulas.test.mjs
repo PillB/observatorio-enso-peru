@@ -523,11 +523,11 @@ test('de una cifra que todavía puede subir se sabe que ya pasó el corte, y no 
 test('si lo malo es bajar, el corte es «hasta»', () => {
   const camas = (valor) => gravedadDe('camas-disponibles', null, filas(PE('camas-disponibles', 'salud', { valor })), [{ medida: 'camas-disponibles', estado: 'acordado', porque: 'x', rojo: [[{ mira: 'valor', hasta: 100 }]], ambar: [[{ mira: 'valor', hasta: 500 }]] }]);
   assert.deepEqual([50, 100, 400, 900].map((v) => camas(v).color), ['rojo', 'rojo', 'ambar', 'verde']);
-  assert.deepEqual(camas(50), { color: 'rojo', dice: '50', corte: 'hasta 100', mejora: null, quien: 'un criterio del equipo', propuesta: false, porque: 'x', ojo: null });
+  assert.deepEqual(camas(50), { color: 'rojo', dice: '50', corte: 'hasta 100', mejora: null, rumbo: null, quien: 'un criterio del equipo', propuesta: false, porque: 'x', ojo: null });
 });
 
 test('el color dice cuánto creció, la tasa, qué corte pasó y que es del equipo y provisional', () => {
-  assert.deepEqual(gravedadDe('dengue-se', '20', filas(SEMANAL('20', [200, 400]), deGente('20', 1e6)), [CORTE]), { color: 'rojo', dice: 'subió 100 % en 1 semana; 60 por 100 000 hab. en 2 semanas; semanas completas, hasta el 24 oct', corte: 'desde +100 % en 1 semana y desde 50 por 100 000 hab. en 2 semanas', mejora: null, quien: 'una propuesta que el equipo todavía no acuerda', propuesta: true, porque: 'prueba', ojo: null });
+  assert.deepEqual(gravedadDe('dengue-se', '20', filas(SEMANAL('20', [200, 400]), deGente('20', 1e6)), [CORTE]), { color: 'rojo', dice: 'subió 100 % en 1 semana; 60 por 100 000 hab. en 2 semanas; semanas completas, hasta el 24 oct', corte: 'desde +100 % en 1 semana y desde 50 por 100 000 hab. en 2 semanas', mejora: null, rumbo: 'peor', quien: 'una propuesta que el equipo todavía no acuerda', propuesta: true, porque: 'prueba', ojo: null });
 });
 
 test('se compara la cifra que se ve: 84,96 % se lee 85 % y ya es ámbar; 84,94 % no', () => {
@@ -704,7 +704,7 @@ test('el corte se compara con la cifra como se lee, también hacia abajo', () =>
 
 test('los números que solo salen al abrir el tema también llevan color, y uno propio no dice que le falta un corte', () => {
   const con = filas(PE('respiratorias-se', 'enfermedades', { valor: 50 }), PE('vias', 'transporte', { valor: 6 })), corte = [{ medida: 'respiratorias-se', estado: 'propuesta', porque: 'x', rojo: [[{ mira: 'valor', desde: 10 }]], ambar: [] }];
-  const propio = calcula(F('proporcion', 'vias'), con), [t] = conSemaforo([{ numeros: [{ ...propio, hay: true }], despues: [{ id: 'respiratorias', hay: true }] }], con, corte);
+  const propio = calcula(F('proporcion', 'vias'), con), [t] = conSemaforo([{ filas: [], nivel: { rango: null }, numeros: [{ ...propio, hay: true }], despues: [{ id: 'respiratorias', hay: true }] }], con, corte);
   assert.deepEqual([t.numeros[0].semaforo, t.numeros[0].sinColor, t.despues[0].semaforo?.color], [null, null, 'rojo']);
 });
 
