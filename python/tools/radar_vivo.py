@@ -141,12 +141,13 @@ def una_vuelta(raiz: Path, imagenes: Path, envia: Callable[[bytes], str] = _envi
         estado.setdefault("desde", f"{ahora:%Y-%m-%dT%H:%M:%SZ}")
         borrador = raiz / "borrador.json"
         try:
-            doc = calcula(imagenes, ahora, estado.get("enviadas", {}), avisos, fallas, borrador)
-            if doc:
-                leidas = doc["ultimas"]
-                doc["ultimas"] = dict.fromkeys(plan.VIVOS, estado["desde"]) | leidas  # del que nunca llegó ninguna, desde cuándo se intenta
-                envia(_comprobado(doc, borrador))
-                estado["enviadas"] = leidas
+            with equipo.con_limite(equipo.TRABADA_S):
+                doc = calcula(imagenes, ahora, estado.get("enviadas", {}), avisos, fallas, borrador)
+                if doc:
+                    leidas = doc["ultimas"]
+                    doc["ultimas"] = dict.fromkeys(plan.VIVOS, estado["desde"]) | leidas  # del que nunca llegó ninguna, desde cuándo se intenta
+                    envia(_comprobado(doc, borrador))
+                    estado["enviadas"] = leidas
         except Exception as e:  # noqa: BLE001 — que --estado lo diga
             fallas.append(f"{type(e).__name__}: {e}")
         estado |= {"ultimaVuelta": f"{ahora:%Y-%m-%dT%H:%M:%SZ}", "avisos": avisos, "fallas": fallas}
