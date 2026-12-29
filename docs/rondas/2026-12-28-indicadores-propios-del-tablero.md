@@ -200,3 +200,13 @@ Después, lo menor que hallaron las dos revisiones de esa diferencia:
 - Tocar un departamento en el mapa del dengue cambiaba también el del Tablero. Ahora la página no atiende ningún botón de los datos públicos, que ya escuchan los suyos. La prueba falla si se quita.
 - En una pantalla 4K, los renglones del desglose se tocaban: su alto crece con la letra.
 - **T429, lo que cuesta:** en «Con departamentos», a 1100 × 700 y a 1280 × 600 la página se desliza de 11 a 48 px. Entraba con filas de 12 px, que no se aciertan con el dedo. Es una vista que se elige, y en las demás medidas entra.
+
+## Corrección del 29 de diciembre: lo que dicen las razones de los cortes
+
+Una revisión de las citas halló cinco razones que decían más que su fuente. Cambió el texto y ninguna regla de rojo, ámbar o mejora: esas las deciden los expertos.
+
+- **Dengue:** el boletín de Brasil suma todo el año; 150 y 50 en dos semanas son juicio nuestro.
+- **Leptospirosis:** 21,9 por 100 mil estima a todos los enfermos (de 7,9 a 39,8), y aquí se cuentan los notificados.
+- **Camas con dengue:** el alza de fines de diciembre no se explica solo por más hospitales que declaran (47 % en total, 37 % por hospital).
+- **Camas UVICLIN:** «se llenan en días» no tenía fuente.
+- **Mercado de Lima:** un feriado no siempre baja lo que llega. El lunes comparable de 2025 subió 35 %, y el 30 de noviembre de 2026, sin feriado, bajó 25 %.
