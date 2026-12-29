@@ -140,6 +140,43 @@ def test_los_tonos_del_mapa_van_en_escalera(abre, modo):  # noqa: F811
     assert min(pasos) >= 1.12, pasos
 
 
+#: Los trazos del mapa que casi igualan al fondo y no llevan el linde.
+SIN_LINDE = """() => [...document.querySelectorAll('.tb-mapa-svg path[data-depto]:is(.tb-zt0, .tb-zt1, .tb-zt2, .tb-z0)')].filter((e) => e.checkVisibility())
+  .map((e) => getComputedStyle(e).stroke)"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("modo", MODOS)
+def test_el_contorno_de_los_tonos_bajos_dibuja_el_pais(abre, dia_real, modo):  # noqa: F811
+    """Los tres primeros tonos no llegan a 3 a 1 contra el fondo: sin su contorno, el país pierde la forma."""
+    page, _ = abre(dia_real)
+    _pon(page, modo)
+    c = legible.colores(page, ["--tb-linde", "--tb-b0", "--tb-b1", "--tb-b2", "--bg-elev", "--bg-sunk"])
+    linde = c.pop("--tb-linde")
+    assert {k: float(legible.razon(linde, v)) for k, v in c.items() if legible.razon(linde, v) < legible.GRANDE} == {}
+    trazos = page.evaluate(SIN_LINDE)
+    assert trazos and set(trazos) == {"rgb({}, {}, {})".format(*(round(x) for x in linde[:3]))}
+
+
+#: De cada «i» y cada color de tema, si el dedo la acierta a ``y`` px de su centro hacia arriba o abajo y a 20 hacia afuera.
+ACIERTA = """() => [...document.querySelectorAll('.tb-tema .tb-i, .tb-tema .tb-tono')].filter((e) => e.checkVisibility()).flatMap((e) => {
+  e.scrollIntoView({ block: 'center' });
+  const r = e.getBoundingClientRect(), x = r.right - 12, y = r.top + r.height / 2, mal = [];
+  for (const [dx, dy] of e.matches('.tb-i') ? [[0, -18], [0, 18], [-20, 0], [20, 0]] : [[0, -24], [20, 0], [0, 0]])
+    if (!e.contains(document.elementFromPoint(x + dx, y + dy))) mal.push([e.className, e.closest('.tb-tema').querySelector('h3').innerText, dx, dy]);
+  return mal; })"""
+
+
+@pytest.mark.browser
+def test_en_el_telefono_la_i_y_el_color_se_tocan_mas_grandes_de_lo_que_se_ven(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real, ancho=390, alto=844)
+    assert page.locator(".tb-tema .tb-i:visible").count() > 5
+    assert page.evaluate(ACIERTA) == []
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390
+    page.locator(".tb-tema .tb-i:visible").first.scroll_into_view_if_needed()
+    assert page.locator(".tb-tema .tb-i:visible").first.bounding_box()["width"] == 24, "se ve igual de chica"
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("modo", MODOS)
 def test_el_aro_del_foco_se_ve(abre, modo):  # noqa: F811

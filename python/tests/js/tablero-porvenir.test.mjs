@@ -130,8 +130,39 @@ test('un pronóstico a medias no da verde: ni si faltan días, ni si faltan depa
   assert.equal(ve(cero.filter((x) => x.ambito.codigo !== '15'))[0], null, 'falta Lima');
   assert.equal(ve([rio('20', 0, 0)])[0], null, 'uno de 25 en verde no es el país en verde');
   assert.equal(ve([...cero, ...enTodos(rio('20', 2, 0))])[0], null, 'falta el día de en medio');
-  assert.deepEqual([ve(cero, con('ok'))[0], ve(cero, con('ok'))[2]], [0, 'sin peligro previsto']);
+  const entero = [0, 1, 2, 3].flatMap((k) => enTodos(rio('20', k, 0)));
+  assert.deepEqual([ve(entero, con('ok'))[0], ve(entero, con('ok'))[2]], [0, 'sin peligro previsto']);
   assert.equal(ve([rio('20', 0, 3)], con('error'))[0], 3, 'un rojo no necesita que llegue lo demás');
+});
+
+test('verde pide cada departamento y cada día que ese modelo publica: con una sola celda menos no hay luz, y en el mapa ese departamento va sin dato', async () => {
+  const { tinta } = await import(new URL('mapa.js', JS));
+  const dias = (hasta, de = rio) => Array.from({ length: hasta + 1 }, (_, k) => enTodos(de('20', k, 0))).flat();
+  const ve = (filas, corridas = [corrida('senamhi-sonics', '2027-01-04T05:00:00Z')], tema = 'inundacion', capa = 'rios-viene') => {
+    const l = lee(doc(filas, { corridas })), { deptos } = capaPrevista(capa, JUNTOS, l);
+    return [temasPrevistos(l).find((t) => t.id === tema).rango, tinta(deptos.get('20')), tinta(deptos.get('24'))];
+  };
+  const sin = (codigo, k) => dias(3).filter((x) => !(x.ambito.codigo === codigo && x.dia === dia(k)));
+  assert.deepEqual(ve(dias(3)), [0, 'tb-z0', 'tb-z0']);
+  for (const k of [0, 1, 3]) assert.deepEqual(ve(sin('20', k)), [null, 'tb-zsd', 'tb-z0'], `falta Piura el día ${k}`);
+  assert.deepEqual(ve(dias(0)), [null, 'tb-zsd', 'tb-zsd'], 'solo hoy, de un modelo que publica siete días');
+  assert.deepEqual(ve(dias(3), []), [null, 'tb-zsd', 'tb-zsd'], 'sin la ficha de su corrida no se sabe de cuándo es');
+  assert.deepEqual(ve([...sin('20', 0).filter((x) => x.ambito.codigo !== '24'), rio('24', 1, 2)]), [2, 'tb-zsd', 'tb-z2'], 'lo que sí llegó en naranja no se borra');
+  const silvia = [corrida('senamhi-silvia', '2027-01-04T05:00:00Z')];
+  assert.deepEqual(ve(dias(2, masa), silvia, 'huaicos', 'masa-viene'), [0, 'tb-z0', 'tb-z0'], 'el de deslizamientos solo publica tres días');
+  assert.deepEqual(ve(dias(1, masa), silvia, 'huaicos', 'masa-viene'), [null, 'tb-zsd', 'tb-zsd']);
+});
+
+test('los días que se esperan de cada modelo son los que lee el recolector', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const py = await readFile(new URL('../../enso/tablero/pro_senamhi.py', import.meta.url), 'utf8'), [, sonics, silvia] = /DIAS_SONICS, DIAS_SILVIA = (\d+), (\d+)/.exec(py);
+  assert.deepEqual([PREVISTAS['rios-viene'].publica, PREVISTAS['masa-viene'].publica], [Number(sonics), Number(silvia)]);
+});
+
+test('una fila en naranja no prueba que llegó la lista de lo que está en rojo', () => {
+  const e = (codigo, que, cantidad, nivelMinimo) => ({ que, dia: dia(0), ambito: { nivel: 'departamento', codigo, nombre: codigo }, cantidad, total: 100, nivelMinimo });
+  const l = lee(doc([rio('20', 0, 3), rio('24', 0, 3)], { expuestos: [e('20', 'establecimientos_salud', 10, 3), e('24', 'km_vias', 4, 2)] }));
+  assert.deepEqual(['centros-salud', 'km-vias'].map((id) => [numero(l, id).grande, numero(l, id).extra]), [['10', 'al menos, hoy; falta la lista de Tumbes'], ['s/d', 'No llegó la lista de lo expuesto']]);
 });
 
 test('una probabilidad imposible no se muestra ni se cuenta: s/d con su motivo, y la ciudad que sí llegó bien se queda', () => {
@@ -150,7 +181,7 @@ test('un código que no es de ningún departamento no entra al mapa, ni a la lis
 });
 
 test('la luz del tema es la del peor nivel previsto, y «Sin peligro» solo si todo lo es', () => {
-  const luzDe = (id, ...p) => temasPrevistos(lee(doc([...enTodos(p[0]), ...p.slice(1)]))).find((t) => t.id === id).rango;
+  const luzDe = (id, ...p) => temasPrevistos(lee(doc([...[0, 1, 2, 3].flatMap((k) => enTodos({ ...p[0], dia: dia(k) })), ...p.slice(1)], { corridas: ['senamhi-sonics', 'senamhi-silvia'].map((f) => corrida(f, '2027-01-04T05:00:00Z')) }))).find((t) => t.id === id).rango;
   assert.deepEqual([rio('20', 0, 2), rio('20', 0, 1), rio('20', 0, 0)].map((x) => luzDe('inundacion', x)), [2, 1, 0]);
   assert.equal(luzDe('huaicos', masa('20', 0, 1)), 1, 'el número cuenta desde naranja, la luz no');
   assert.match(numero(lee(doc([rio('20', 0, 2), rio('24', 0, 1)])), 'rios-rojo').extra, /; 1 en naranja$/, 'la tarjeta dice de dónde sale su luz');
@@ -238,7 +269,7 @@ test('una emergencia de suministro sale antes de empezar a regir, y no después'
 
 test('la ventana de un departamento dice también el día elegido en el mapa, y las capas que no traen ese día callan', () => {
   const l = lee(doc([rio('20', 0, 0), rio('20', 5, 3), masa('20', 0, 1)])), dice = (dia_) => String(detalleDepto('20', delDepartamento('20', l, dia_), null, () => '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  assert.match(dice(dia(5)), /Crecida de ríos sin peligro previsto [^ ]+ 9, elegido en el mapa: Rojo el sáb 9/);
+  assert.match(dice(dia(5)), /Sin dato Crecida de ríos sin peligro en los días leídos [^ ]+ 9, elegido en el mapa: Rojo el sáb 9/);
   assert.equal(dice(dia(5)).match(/elegido en el mapa/g).length, 1, 'deslizamientos no trae el sábado');
   assert.doesNotMatch(dice(JUNTOS), /elegido/);
 });

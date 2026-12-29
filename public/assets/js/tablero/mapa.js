@@ -16,18 +16,20 @@ export const MARCA = ['', '●', '◆', '▲'];
  * hoja oculta no pinta nada. El gris de después es por si la página quedó guardada sin él. */
 const TRAMA = html`fill="url(#tb-trama-m) #c3ccd6"`;
 
+/** ``aMedias``: a su verde le faltan días, y se pinta como lo que no se sabe. */
+const sinSaber = (v) => !v || Boolean(v.aMedias);
 /** La clase de color de un valor: su nivel, su tramo o la trama. */
-export const tinta = (v) => (!v ? 'tb-zsd' : v.rango === undefined ? `tb-zt${v.tramo}` : `tb-z${v.rango}`);
+export const tinta = (v) => (sinSaber(v) ? 'tb-zsd' : v.rango === undefined ? `tb-zt${v.tramo}` : `tb-z${v.rango}`);
 const dichoNivel = (v) => (v.rango ? PALABRA[v.rango] : 'Sin aviso');
 /** «Piura: rojo, 39 distritos en aviso». Es también lo que oye quien no ve el mapa. */
 export function dicho(nombre, v) {
   if (!v) return `${nombre}: sin dato`;
-  return `${nombre}: ${[v.rango === undefined ? '' : dichoNivel(v).toLowerCase(), v.dice].filter(Boolean).join(', ')}`;
+  return `${nombre}: ${[v.rango === undefined || v.aMedias ? '' : dichoNivel(v).toLowerCase(), v.dice].filter(Boolean).join(', ')}`;
 }
 
-const trazo = (d, v, mas = '') => html`<path d="${d}" class="${tinta(v)}${mas}" ${v ? '' : TRAMA}/>`;
+const trazo = (d, v, mas = '') => html`<path d="${d}" class="${tinta(v)}${mas}" ${sinSaber(v) ? TRAMA : ''}/>`;
 /** El departamento encima, sin relleno si debajo va el detalle: su borde, su nombre al pasar y donde se toca para acercarse. */
-const tocable = (x, v, clase) => html`<path d="${x.d}" class="${clase}" ${v || clase !== tinta(v) ? '' : TRAMA} data-depto="${x.code}"><title>${dicho(DEP_NAMES[x.code], v)}</title></path>`;
+const tocable = (x, v, clase) => html`<path d="${x.d}" class="${clase}" ${sinSaber(v) && clase === tinta(v) ? TRAMA : ''} data-depto="${x.code}"><title>${dicho(DEP_NAMES[x.code], v)}</title></path>`;
 const marca = ([x, y], v, letra) => html`<text x="${x}" y="${y}" font-size="${letra}" class="tb-marca tb-en-${v.rango ?? `t${v.tramo}`}">${v.rango === undefined ? v.valor : MARCA[v.rango]}</text>`;
 /** Con niveles, la marca del naranja y el rojo; juntando temas, la intensidad; y en un pronóstico, su cifra desde el segundo tramo. */
 const LLEVA = { temas: (v) => v.temas.length > 0, cifras: (v) => v.tramo >= 2, nivel: (v) => v.rango >= 2 };
