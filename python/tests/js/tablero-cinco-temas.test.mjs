@@ -513,6 +513,15 @@ test('si el reporte se atrasa, siguen todas sus cifras; una de otro reporte no s
   assert.equal(extra(...viejas.slice(0, 2), { ...viejas[2], datosHasta: '2027-01-02T12:00:00Z' }), '44 desaparecidos, al menos; COEN, desde el 24/12');
 });
 
+test('si no llegó la lista de tramos, los dañados por huaico no son cero: s/d, o «al menos» si llegó una parte', () => {
+  const pais = ind('vias', 'PE', 'transporte', { valor: 2, denominador: 9 }), tramo = (codigo) => ind('tramo', codigo, 'transporte', { rango: 3, valor: 1, nombre: 'PE-3N, km 1+000, cerrada por huaico' });
+  const x = (...l) => tema('huaicos', ...l).numeros.find((y) => y.id === 'huaicos-vias');
+  assert.deepEqual([x(pais).grande, x(pais).extra], ['s/d', 'No llegó la lista de tramos']);
+  assert.deepEqual([x(pais, tramo('200101')).grande, x(pais, tramo('200101')).que], ['1', 'tramos dañados por huaico, al menos']);
+  assert.deepEqual([x(pais, tramo('200101'), tramo('200102')).grande, x(pais, tramo('200101'), tramo('200102')).que], ['2', 'tramos dañados por huaico']);
+  assert.equal(x(ind('vias', 'PE', 'transporte', { valor: 0, denominador: 0 })).grande, '0', 'sin ningún cierre ni restricción, cero sí es cero');
+});
+
 test('una sola persona fallecida va en singular', () => {
   const [x] = tema('huaicos', reporte('fallecidos-huaicos', 'PE', 1)).numeros.filter((y) => y.victimas);
   assert.deepEqual([x.grande, x.que, x.lejos], ['1', 'fallecido, al menos', 'fallecido, al menos']);

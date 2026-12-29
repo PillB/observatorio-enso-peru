@@ -111,6 +111,11 @@ test('los números cercanos no toman el quinto día, y dicen qué días llegaron
   assert.equal(numero(lee(doc([rio('20', 5, 3)], { expuestos: [km(5, 9)] })), 'km-vias').grande, 's/d', 'sin ningún día cercano no hay cero');
 });
 
+test('con ríos en rojo y sin la lista de lo expuesto no se dice cero; sin ríos en rojo, sí', () => {
+  const x = (nivel) => numero(lee(doc([rio('20', 0, nivel)])), 'km-vias');
+  assert.deepEqual([x(3).grande, x(3).extra, x(1).grande], ['s/d', 'No llegó la lista de lo expuesto', '0']);
+});
+
 test('si lo único que llegó es del quinto día, el mapa muestra ese día y la tarjeta lo dice: no es «no llegó»', () => {
   const l = lee(doc([rio('20', 5, 3)])), capa = capaPrevista('rios-viene', JUNTOS, l), x = numero(l, 'rios-rojo');
   assert.deepEqual([capa.falta, capa.pedido, capa.periodo, enOrdenDe(capa).map((d) => d.nombre)], [false, dia(5), 'Solo el sáb 9', ['Piura']]);

@@ -112,11 +112,16 @@ const POR_HUAICO = /\bhua[iy]cos?\b|activaci[oó]n de quebrada|flujos? de (?:lod
 const VIAS = ['tramo', 'via-limitada', 'via-demora'];
 export const danadaPorHuaico = (i) => VIAS.includes(i.familia) && POR_HUAICO.test(i.nombre);
 /** Ninguna institución lista los huaicos ocurridos. Lo que sí se sabe es qué vías nacionales dañaron. Es una muestra, no el total. */
+/** ¿Llegó la lista de tramos que resume el total del MTC? Trae todos los cerrados; si falta alguno, no se sabe cuáles dañó un huaico. */
+const faltanTramos = (vias, pais) => vias.filter((i) => i.familia === 'tramo' && vivo(i)).length < pais.valor || (pais.denominador > 0 && !vias.some((i) => VIAS.includes(i.familia) && vivo(i)));
 function huaicosOcurridos({ lista }, filas) {
   const vias = filas.find((f) => f.id === 'transporte')?.lista || [], pais = dePais(vias, 'vias'), aMano = lista.filter((i) => i.clase === 'manual' && vivo(i) && i.rango !== 0).length;
   const base = { id: 'huaicos-vias', que: 'tramos dañados por huaico', certeza: 'ocurre' };
   if (!pais || !vivo(pais)) return falta(base, pais);
-  return dado(base, fmtNumber(vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length), aMano ? `${n(aMano, 'registrado', 'registrados')} a mano` : '', pais, { turno: true, largo: juntos('de esta semana o aún cerrados', aMano && `${n(aMano, 'registrado', 'registrados')} a mano`) });
+  const son = vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length, parte = faltanTramos(vias, pais);
+  if (parte && !son) return falta(base, { ...pais, motivo: 'No llegó la lista de tramos' });
+  if (parte) Object.assign(base, { que: 'tramos dañados por huaico, al menos', lejos: 'vías dañadas, al menos' });
+  return dado(base, fmtNumber(son), aMano ? `${n(aMano, 'registrado', 'registrados')} a mano` : '', pais, { turno: true, largo: juntos('de esta semana o aún cerrados', aMano && `${n(aMano, 'registrado', 'registrados')} a mano`) });
 }
 
 /** «en 6 departamentos»: un total sin decir en cuántos lugares no se puede situar. */

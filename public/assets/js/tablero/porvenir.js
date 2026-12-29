@@ -156,15 +156,23 @@ export function cubre(dias, hoy) {
   if (son.length === 1) return `solo ${elDia(ultimo, hoy)}`;
   return son[0] === hoy && ultimo === sumaDias(hoy, son.length - 1) ? `hasta ${elDia(ultimo, hoy)}` : `con ${son.length} de los ${CERCA + 1} días ${hastaEl(hoy)}`;
 }
+/** [día, cuánto] del día en que más queda junto a un río en rojo; ``[null, 0]`` si ninguno. */
+function peorDia(suyos) {
+  const dias = new Map();
+  for (const e of suyos.filter((x) => x.nivelMinimo === 3)) dias.set(e.dia, (dias.get(e.dia) || 0) + e.cantidad);
+  return mayor([...dias], ([, v]) => v) || [null, 0];
+}
+const rojoCerca = ({ niveles, hoy }) => niveles['rios-viene'].some((x) => x.rango === 3 && enPlazo(x.dia, JUNTOS, hoy));
 /** Lo que queda junto a ríos en rojo, el día en que más queda. Se suma por día y no entre días: es la misma posta. El modelo de ríos solo lista lo que
- * está expuesto: si llegaron sus niveles y no hay lista, son cero. */
+ * está expuesto: lo que no figura es cero, salvo que no haya llegado nada expuesto y
+ * algún río cercano esté en rojo: ahí la lista es la que falta. */
 function expuesto(leido, id, cual, que) {
   const { doc, hoy, ahora, niveles } = leido;
-  const suyos = (doc?.expuestos || []).filter((x) => x.que === cual && x.dia >= hoy && enPlazo(x.dia, JUNTOS, hoy)), dias = new Map(), capa = 'rios-viene';
+  const lista = (doc?.expuestos || []).filter((x) => x.dia >= hoy && enPlazo(x.dia, JUNTOS, hoy)), suyos = lista.filter((x) => x.que === cual), capa = 'rios-viene';
   const plazo = cubre([...suyos, ...niveles['rios-viene']].map((x) => x.dia), hoy);
   if (!plazo) return sinCerca(id, que, capa, leido);
-  for (const e of suyos.filter((x) => x.nivelMinimo === 3)) dias.set(e.dia, (dias.get(e.dia) || 0) + e.cantidad);
-  const [dia, cuantos] = mayor([...dias], ([, v]) => v) || [null, 0];
+  if (!lista.length && rojoCerca(leido)) return { ...falta(id, que, capa), extra: 'No llegó la lista de lo expuesto' };
+  const [dia, cuantos] = peorDia(suyos);
   return { id, que, capa, hay: true, grande: fmtNumber(Math.round(cuantos)), sala: deLejos(capa, dia ? elDia(dia, hoy) : plazo, tarde(doc, 'senamhi-sonics', ahora)), extra: juntos(dia ? `${elDia(dia, hoy)}, el peor día` : plazo, tarde(doc, 'senamhi-sonics', ahora)) };
 }
 
