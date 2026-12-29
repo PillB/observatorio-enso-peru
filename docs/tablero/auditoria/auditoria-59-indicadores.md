@@ -902,7 +902,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Rojo:** valor ≥ 90
 - **Ámbar:** valor ≥ 85
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento publicado): Los mismos 85 y 90 % de hospitalización (NICE). Usarlos para UCI es juicio nuestro. El país puede salir en verde con departamentos llenos: el 28 de diciembre, Piura, Lambayeque, Tumbes y Tacna no tenían ninguna cama UCI libre.
+- **Por qué ese corte** (sustento publicado): Los mismos 85 y 90 % de hospitalización (NICE). Usarlos para UCI es juicio nuestro. El país puede salir en verde con departamentos llenos: el 28 de diciembre, Piura, Lambayeque, Tumbes y Tacna no tenían ninguna cama UCI libre. Además, en domingos declaran menos hospitales y el número sube: en el último año llegó a 85 % en 32 de 52 domingos y en 11 de 52 miércoles. ¿Prefieren el promedio de 7 días?
 - **Citas del corte:** Guía NICE, https://www.nice.org.uk/guidance/ng94/documents/draft-guideline-39
 - **Contraste con daños pasados** (sin): El corte viene de una guía británica. No tenemos cuántos pacientes se quedaron sin cama ni las muertes por hospital. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
