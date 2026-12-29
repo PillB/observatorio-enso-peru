@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const fuente = (n) => readFileSync(new URL(`../lib/${n}.js`, import.meta.url), 'utf8').split('// @export')[0];
 // En n8n las bibliotecas van juntas en un nodo: aquí también.
 const S = new Function(`${['salud-tablas', 'salud-sala', 'salud-lectura', 'salud-incidentes', 'salud-armar'].map(fuente).join('\n')}
-return { COLUMNAS, INDICES, OTROS_UBIGEOS, leerPais, leerDepartamento, corteDe, anioDe, valoresDe, leerCsv, escribirCsv, indiceUbigeo, ubigeoDe, leerIndice, tarjetas, unirIncidentes, leerPublicado, yaPublicado, comprobarRetroceso, armar };`)();
+return { conLimite, COLUMNAS, INDICES, OTROS_UBIGEOS, leerPais, leerDepartamento, corteDe, anioDe, valoresDe, leerCsv, escribirCsv, indiceUbigeo, ubigeoDe, leerIndice, tarjetas, unirIncidentes, leerPublicado, yaPublicado, comprobarRetroceso, armar };`)();
 const GEO = require('../lib/cortes-ubigeo.json');
 const AHORA = Date.parse('2026-12-28T21:40:00-05:00');
 const LEEME = readFileSync(new URL('../nodes/salud-leeme.md', import.meta.url), 'utf8');
@@ -179,6 +179,21 @@ test('datos sanitarios: pasada la hora límite de la corrida no se pide más, y 
   assert.ok(r.estado.cdc.cobertura.sin_archivo > 0 && r.estado.cdc.cobertura.validado === 0);
   assert.equal(archivo(r, 'cdc_provincia_semana.csv'), undefined);
   assert.match(r.estado.fallas.join(), /la próxima corrida las vuelve a pedir/);
+});
+
+test('datos sanitarios: una sala lenta no pasa del tiempo que n8n da a un nodo', async () => {
+  const sala = salaFalsa();
+  const pais = await S.leerPais(sala.pedir, 'dengue', '2026-12-28');
+  let ahora = 0;
+  let ultimo = 0;
+  const lento = (...a) => { ultimo = ahora; ahora += 25000; return sala.pedir(...a); };
+  await assert.rejects(S.leerPais(S.conLimite(lento, 220000, () => ahora), 'dengue', '2026-12-28').then(() => S.leerPais(S.conLimite(lento, 220000, () => ahora), 'dengue', '2026-12-28')), /se acabó el tiempo/);
+  assert.ok(ultimo < 220000);
+  ahora = 0;
+  const fila = pais.departamento.find((d) => d.departamento === 'TUMBES');
+  const d = await S.leerDepartamento(lento, { enfermedad: 'dengue', corte: '2026-12-28', hasta: Infinity, fila, provincias: pais.provincia.filter((p) => p.departamento === 'TUMBES') }, { reloj: () => ahora });
+  assert.ok(ultimo < 200000, `el último pedido salió a los ${ultimo / 1000} s`);
+  assert.ok(d.cobertura.some((c) => c.estado === 'sin_archivo'));
 });
 
 test('datos sanitarios: a inicios de año puede no haber fallecidos, y eso no detiene la lectura', async () => {

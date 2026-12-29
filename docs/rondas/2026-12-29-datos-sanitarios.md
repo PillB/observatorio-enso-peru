@@ -21,7 +21,7 @@ Alternativas: seguir con los Excel desde un equipo con navegador; o un flujo por
 3. El recorrido son más de mil pedidos y carga al CDC en cada corrida. Fixed: solo se hace con un corte nuevo, uno por día hábil; las otras corridas leen la fecha (`mismo-corte`, en `n8n/test/e2e-sanitarios.mjs`). Trade-off T395: si falta una sola provincia, la corrida siguiente vuelve a leer todo.
 4. Dos distritos con el mismo nombre se confunden. Fixed: el ubigeo se busca con departamento y provincia, y queda vacío si no se halla (`el ubigeo separa a los distritos con el mismo nombre y no adivina`).
 5. En enero la sala empieza de cero y se pierde el año. Fixed: el último corte queda en `cierre-AAAA/enfermedad/` (`al cambiar el año, el último corte del anterior queda en su carpeta`).
-6. Los conteos de 1 a 4 personas por distrito, sexo o edad salen completos, y el sitio los oculta. Trade-off T396.
+6. Los conteos de 1 a 4 personas por distrito, sexo o edad salen completos, y T76 manda ocultarlos. Trade-off T396: falta que quien administra el tablero lo acepte.
 7. DIGEMID rechaza a los servidores y sus alertas no llegan. Gap: queda `bloqueada` en `estado.json`, no se rodea.
 
 ## Compensaciones
@@ -30,4 +30,4 @@ Alternativas: seguir con los Excel desde un equipo con navegador; o un flujo por
 |---|---|---|---|---|---|
 | T395 | 2026-12-29 | Si falta una provincia, se vuelve a leer la enfermedad entera | Unos diez minutos y cerca de dos mil pedidos más ese día | Guardar lo leído entre corridas pide otra tabla y otra forma de fallar. En la lectura real no faltó ninguna | Si pasa más de una vez por semana |
 | T397 | 2026-12-29 | Si falta una sola provincia, no se reemplaza ninguna tabla de detalle | Ese día el detalle por provincia queda en el corte anterior, aunque se leyeran las demás | Mezclar cortes en un archivo confunde más que un día de atraso, y `corte_detalle` lo dice. La corrida termina con aviso | Si una provincia falla varios días seguidos |
-| T396 | 2026-12-29 | Publicar los conteos completos, también los de 1 a 4 | Un lector puede ver que en un distrito hubo un caso o un fallecido | Lo decidió quien aporta los datos: el CDC ya los publica así y son de interés nacional. Las filas no traen nombres ni establecimientos. Cómo se muestran en el sitio lo decide quien lo mantiene | Si el sitio empieza a leer estos CSV |
+| T396 | 2026-12-29 | Publicar los conteos completos, también los de 1 a 4. **Contradice T76**, que está vigente y dice que no se da ese número «aunque la sala del CDC lo publique» | Un lector puede ver que en un distrito hubo un caso o un fallecido, también en lo que `data-dengue` tapa | Lo decidió quien aporta los datos: el CDC ya los publica así y son de interés nacional. Las filas no traen nombres ni establecimientos. T76 se revisa si la cambia quien administra el tablero: sin su sí, este PR no se fusiona | Si el sitio empieza a leer estos CSV |

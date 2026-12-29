@@ -3,11 +3,11 @@ const cfg = $('Configuración').first().json;
 const publicado = leerPublicado($('Leer rama').first().json, $('Leer lista de archivos').first().json, { [ESTADO]: $('Leer estado').first().json });
 const previo = publicado.textos[ESTADO] ? JSON.parse(publicado.textos[ESTADO]).cdc : null;
 const helpers = this.helpers;
-async function http(method, url, body) {
+const http = conLimite(async (method, url, body) => {
   const r = await helpers.httpRequest({ method, url, ...(body === undefined ? {} : { body }), headers: { 'User-Agent': cfg.agente, 'Content-Type': 'text/plain;charset=UTF-8' },
     encoding: 'text', json: false, returnFullResponse: true, ignoreHttpStatusErrors: true, timeout: 60000 });
   return { estado: r.statusCode, texto: String(r.body ?? '') };
-}
+}, Date.now() + 220000);
 const pedir = (url, cuerpo) => http('POST', url, cuerpo);
 async function leer() {
   const cortes = {};

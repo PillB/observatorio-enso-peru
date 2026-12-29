@@ -1,4 +1,9 @@
 // Recorre la sala: primero el país, después cada departamento con sus provincias. Usa salud-tablas.js y salud-sala.js.
+/** n8n corta un nodo de código a los 300 segundos, y con él lo leído y el aviso. Pasada ``fin`` no sale otro pedido; el último tarda 60 como mucho. */
+const conLimite = (pedir, fin, reloj = Date.now) => async (...args) => {
+  if (reloj() >= fin) throw new Error('la sala tarda demasiado: se acabó el tiempo de esta lectura');
+  return pedir(...args);
+};
 const acumulado = (fila, medida) => fila[medida === 'fallecidos' && 'fallecidos_total' in fila ? 'fallecidos_total' : medida];
 
 /** Pide primero y comprueba después: una tabla que no cuadra (``rechaza``) no es una sesión caída, que sí se vuelve a intentar. */
@@ -97,11 +102,12 @@ async function leerDepartamento(pedir, { enfermedad, corte, fila, provincias, ha
   // ``hasta`` es de la corrida entera: n8n la corta a los 50 minutos, y antes hay que publicar lo que haya y el aviso.
   const fin = Math.min(reloj() + segundos * 1000, hasta);
   const faltan = [...provincias];
+  const pedirATiempo = conLimite(pedir, fin, reloj);
   const queda = () => reloj() < fin;
   const incompleto = () => faltan.length > 0 || !salida.edadDepartamento;
   for (let i = 0; i < intentos && incompleto() && queda(); i += 1) {
     try {
-      await recorrer(nuevaSesion(pedir, { enfermedad, corte, reloj }), fila, faltan, salida, queda);
+      await recorrer(nuevaSesion(pedirATiempo, { enfermedad, corte, reloj }), fila, faltan, salida, queda);
     } catch (e) {
       quitarProvincia(salida, faltan[0]?.provincia);
       salida.avisos.push(`${enfermedad}, ${fila.departamento}: ${e.message}`);
@@ -115,4 +121,4 @@ const sinArchivo = (enfermedad, p) => MEDIDAS_DE[enfermedad].filter((m) => p[m] 
   departamento: p.departamento, provincia: p.provincia, medida, formato, esperado: p[medida], estado: 'sin_archivo', motivo: '' })));
 
 // @export
-if (typeof module !== 'undefined') module.exports = { leerPais, leerDepartamento };
+if (typeof module !== 'undefined') module.exports = { conLimite, leerPais, leerDepartamento };
