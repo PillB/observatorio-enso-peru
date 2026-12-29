@@ -6579,8 +6579,8 @@
      "group": "stores",
      "name_es": "Rama data-ecmwf",
      "name_en": "data-ecmwf branch",
-     "what_es": "Cada corrida recortada al Perú, con sus siete umbrales, por 180 días. El ECMWF solo deja en línea las 12 últimas: sin esta copia no se podría comparar un pronóstico con lo que llovió.",
-     "what_en": "Each run cropped to Peru, with its seven thresholds, for 180 days. ECMWF keeps only the last 12 online: without this copy a forecast could not be compared with the rain that fell.",
+     "what_es": "Cada corrida recortada al Perú, con sus siete umbrales, por 180 días. El ECMWF solo deja en línea las 12 últimas: sin esta copia no se podría comparar un pronóstico con lo que llovió. Si el ECMWF no entrega una corrida, se toma de su copia en Google Cloud.",
+     "what_en": "Each run cropped to Peru, with its seven thresholds, for 180 days. ECMWF keeps only the last 12 online: without this copy a forecast could not be compared with the rain that fell. If ECMWF does not deliver a run, it is taken from its copy on Google Cloud.",
      "tech": [
       "pro_archivo.py",
       "NPZ"
@@ -6609,8 +6609,8 @@
      "group": "site",
      "name_es": "/api/tablero/ingesta/*",
      "name_en": "/api/tablero/ingesta/*",
-     "what_es": "Pide la clave del robot y el SHA-256 del documento. Rechaza lo que pasa de 1 MB, no tiene la forma o no es más nuevo; en modo real, también lo que viene marcado como ejemplo. Guarda 7 días completos y, de antes, un documento por día. Las tormentas entran con otra clave, y de ellas queda solo el último cálculo.",
-     "what_en": "Requires the robot's key and the document's SHA-256. Rejects anything over 1 MB, without the right shape or not newer; in real mode, also anything marked as sample data. It keeps 7 full days and, before that, one document a day. Storms come in with another key, and only their last calculation is kept.",
+     "what_es": "Pide la clave del robot y el SHA-256 del documento. Rechaza lo que pasa de 1 MB, no tiene la forma o no es más nuevo; en modo real, también lo que viene marcado como ejemplo. Guarda completos los 2 últimos días y, de antes, un documento por día, hasta 60 días. Las tormentas entran con otra clave, y de ellas queda solo el último cálculo.",
+     "what_en": "Requires the robot's key and the document's SHA-256. Rejects anything over 1 MB, without the right shape or not newer; in real mode, also anything marked as sample data. It keeps the last 2 days in full and, before that, one document a day, up to 60 days. Storms come in with another key, and only their last calculation is kept.",
      "tech": [
       "Pages Functions",
       "D1 TABLERO_DB"
@@ -7190,8 +7190,8 @@
      "group": "operations",
      "name_es": "Ingesta de los robots",
      "name_en": "Robot ingestion",
-     "what_es": "POST ingesta/externo y POST ingesta/prospectiva piden el token TABLERO_INGESTA_TOKEN y el sha256 del cuerpo, de 1 MB como máximo. Guarda solo un documento más nuevo que el último y con la forma mínima. Pasados 7 días queda uno por día: el primero desde las 07:00 o, si no hubo, el último de la madrugada. POST ingesta/tormentas pide otro token, TABLERO_TORMENTAS_TOKEN, y guarda solo el último cálculo.",
-     "what_en": "POST ingesta/externo and POST ingesta/prospectiva require the TABLERO_INGESTA_TOKEN token and the sha256 of the body, 1 MB at most. It stores only a document newer than the last one and with the minimum shape. After 7 days one per day remains: the first from 07:00 on or, if there was none, the last of the early morning. POST ingesta/tormentas requires another token, TABLERO_TORMENTAS_TOKEN, and stores only the last calculation.",
+     "what_es": "POST ingesta/externo y POST ingesta/prospectiva piden el token TABLERO_INGESTA_TOKEN y el sha256 del cuerpo, de 1 MB como máximo. Guarda solo un documento más nuevo que el último y con la forma mínima. Pasados 2 días queda uno por día, hasta 60 días: el primero desde las 07:00 o, si no hubo, el último de la madrugada. POST ingesta/tormentas pide otro token, TABLERO_TORMENTAS_TOKEN, y guarda solo el último cálculo.",
+     "what_en": "POST ingesta/externo and POST ingesta/prospectiva require the TABLERO_INGESTA_TOKEN token and the sha256 of the body, 1 MB at most. It stores only a document newer than the last one and with the minimum shape. After 2 days one per day remains, up to 60 days: the first from 07:00 on or, if there was none, the last of the early morning. POST ingesta/tormentas requires another token, TABLERO_TORMENTAS_TOKEN, and stores only the last calculation.",
      "tech": [
       "Bearer",
       "sha256"

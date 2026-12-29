@@ -512,7 +512,7 @@
     <text class="ar-chip-t" x="822.6" y="1088.4" font-size="10">tablero-interno/1</text>
   </g>
   <g class="ar-node-g" id="a16-n-ingesta" data-node="ingesta">
-    <title>Robot ingestion. POST ingesta/externo and POST ingesta/prospectiva require the TABLERO_INGESTA_TOKEN token and the sha256 of the body, 1 MB at most. It stores only a document newer than the last one and with the minimum shape. After 7 days one per day remains: the first from 07:00 on or, if there was none, the last of the early morning. POST ingesta/tormentas requires another token, TABLERO_TORMENTAS_TOKEN, and stores only the last calculation. Technology: Bearer, sha256.</title>
+    <title>Robot ingestion. POST ingesta/externo and POST ingesta/prospectiva require the TABLERO_INGESTA_TOKEN token and the sha256 of the body, 1 MB at most. It stores only a document newer than the last one and with the minimum shape. After 2 days one per day remains, up to 60 days: the first from 07:00 on or, if there was none, the last of the early morning. POST ingesta/tormentas requires another token, TABLERO_TORMENTAS_TOKEN, and stores only the last calculation. Technology: Bearer, sha256.</title>
     <rect class="ar-node ar-g-operations" x="762.7" y="1134.4" width="264" height="266.2" rx="8"/>
     <rect class="ar-f-operations" x="762.7" y="1142.4" width="4" height="250.2" rx="2"/>
     <rect class="ar-tile ar-f-operations" x="774.7" y="1144.4" width="30" height="30" rx="7"/>
@@ -523,11 +523,11 @@
     <text class="ar-s" x="774.7" y="1226.2" font-size="11">TABLERO_INGESTA_TOKEN token and the</text>
     <text class="ar-s" x="774.7" y="1241.4" font-size="11">sha256 of the body, 1 MB at most. It stores</text>
     <text class="ar-s" x="774.7" y="1256.6" font-size="11">only a document newer than the last one</text>
-    <text class="ar-s" x="774.7" y="1271.7" font-size="11">and with the minimum shape. After 7 days</text>
-    <text class="ar-s" x="774.7" y="1286.9" font-size="11">one per day remains: the first from 07:00</text>
-    <text class="ar-s" x="774.7" y="1302.1" font-size="11">on or, if there was none, the last of the</text>
-    <text class="ar-s" x="774.7" y="1317.3" font-size="11">early morning. POST ingesta/tormentas</text>
-    <text class="ar-s" x="774.7" y="1332.5" font-size="11">requires another token,</text>
+    <text class="ar-s" x="774.7" y="1271.7" font-size="11">and with the minimum shape. After 2 days</text>
+    <text class="ar-s" x="774.7" y="1286.9" font-size="11">one per day remains, up to 60 days: the</text>
+    <text class="ar-s" x="774.7" y="1302.1" font-size="11">first from 07:00 on or, if there was none,</text>
+    <text class="ar-s" x="774.7" y="1317.3" font-size="11">the last of the early morning. POST</text>
+    <text class="ar-s" x="774.7" y="1332.5" font-size="11">ingesta/tormentas requires another token,</text>
     <text class="ar-s" x="774.7" y="1347.6" font-size="11">TABLERO_TORMENTAS_TOKEN, and stores</text>
     <text class="ar-s" x="774.7" y="1362.8" font-size="11">only the last calculation.</text>
     <rect class="ar-chip" x="774.7" y="1372.6" width="45.5" height="17" rx="8.5"/>

@@ -166,9 +166,9 @@
   </g>
   <g class="ar-edge" id="a16-e-4" data-edge="4" data-from="robots" data-to="ingesta" tabindex="0">
     <title>4. Robots de lo externo → Ingesta de los robots: documento, token y sha256. Un documento que no es más nuevo, o uno de ejemplo en modo real, recibe 409; uno sin la forma mínima, 400.</title>
-    <path class="ar-e ar-e-data" d="M328 888 L384 888 Q390 888 390 894 L390 1284 Q390 1290 396 1290 L762.7 1290" marker-end="url(#a16-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="390" cy="1089" r="9"/>
-    <text class="ar-t" x="390" y="1092.8" font-size="10.5" text-anchor="middle">4</text>
+    <path class="ar-e ar-e-data" d="M328 888 L384 888 Q390 888 390 894 L390 1296 Q390 1302 396 1302 L762.7 1302" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="390" cy="1095" r="9"/>
+    <text class="ar-t" x="390" y="1098.8" font-size="10.5" text-anchor="middle">4</text>
   </g>
   <g class="ar-edge" id="a16-e-5" data-edge="5" data-from="carga" data-to="login" tabindex="0">
     <title>5. Carga por área → Ingreso y sesión: usuario y contraseña. Es la misma cuenta que en las pantallas; no sirve en la consola de lugares.</title>
@@ -190,9 +190,9 @@
   </g>
   <g class="ar-edge" id="a16-e-8" data-edge="8" data-from="modo" data-to="ingesta" tabindex="0">
     <title>8. Modo de ejemplo o real → Ingesta de los robots: si admite ejemplos. En modo real se rechaza un documento de ejemplo. Un registro de un área entra solo si es del modo vigente.</title>
-    <path class="ar-e ar-e-control" d="M677.3 822 L732 822 Q738 822 738 828 L738 1164 Q738 1170 744 1170 L762.7 1170" stroke-dasharray="2 3" marker-end="url(#a16-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="738" cy="996" r="9"/>
-    <text class="ar-t" x="738" y="999.8" font-size="10.5" text-anchor="middle">8</text>
+    <path class="ar-e ar-e-control" d="M677.3 822 L732 822 Q738 822 738 828 L738 1170 Q738 1176 744 1176 L762.7 1176" stroke-dasharray="2 3" marker-end="url(#a16-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="738" cy="999" r="9"/>
+    <text class="ar-t" x="738" y="1002.8" font-size="10.5" text-anchor="middle">8</text>
   </g>
   <g class="ar-edge" id="a16-e-9" data-edge="9" data-from="login" data-to="d1" tabindex="0">
     <title>9. Ingreso y sesión → Base D1 propia (TABLERO_DB): sesión, intentos y auditoría.</title>
@@ -208,9 +208,9 @@
   </g>
   <g class="ar-edge" id="a16-e-11" data-edge="11" data-from="ingesta" data-to="d1" tabindex="0">
     <title>11. Ingesta de los robots → Base D1 propia (TABLERO_DB): documento tal cual.</title>
-    <path class="ar-e ar-e-data" d="M1026.7 1230 L1044 1230 Q1050 1230 1050 1224 L1050 780 Q1050 774 1044 774 L1026.7 774" marker-end="url(#a16-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1050" cy="1002" r="9"/>
-    <text class="ar-t" x="1050" y="1005.8" font-size="10.5" text-anchor="middle">11</text>
+    <path class="ar-e ar-e-data" d="M1026.7 1236 L1044 1236 Q1050 1236 1050 1230 L1050 780 Q1050 774 1044 774 L1026.7 774" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1050" cy="1005" r="9"/>
+    <text class="ar-t" x="1050" y="1008.8" font-size="10.5" text-anchor="middle">11</text>
   </g>
   <g class="ar-edge" id="a16-e-12" data-edge="12" data-from="d1" data-to="estado" tabindex="0">
     <title>12. Base D1 propia (TABLERO_DB) → GET estado y GET ayer: vigentes, faltantes y documentos.</title>
@@ -220,9 +220,9 @@
   </g>
   <g class="ar-edge" id="a16-e-13" data-edge="13" data-from="d1" data-to="abierto" tabindex="0">
     <title>13. Base D1 propia (TABLERO_DB) → GET tormentas y GET salud: último cálculo de tormentas. También la hora del último documento de cada tipo.</title>
-    <path class="ar-e ar-e-data" d="M1026.7 834 L1050 834 Q1056 834 1056 840 L1056 1428 Q1056 1434 1050 1434 L1026.7 1434" marker-end="url(#a16-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1056" cy="1134" r="9"/>
-    <text class="ar-t" x="1056" y="1137.8" font-size="10.5" text-anchor="middle">13</text>
+    <path class="ar-e ar-e-data" d="M1026.7 834 L1050 834 Q1056 834 1056 840 L1056 1446 Q1056 1452 1050 1452 L1026.7 1452" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1056" cy="1143" r="9"/>
+    <text class="ar-t" x="1056" y="1146.8" font-size="10.5" text-anchor="middle">13</text>
   </g>
   <g class="ar-edge" id="a16-e-14" data-edge="14" data-from="estado" data-to="app" tabindex="0">
     <title>14. GET estado y GET ayer → La página que consulta: estado y ayer. La página manda el ETag de lo que ya tiene: sin cambios, 304.</title>
@@ -280,9 +280,9 @@
   </g>
   <g class="ar-edge" id="a16-e-23" data-edge="23" data-from="abierto" data-to="publico" tabindex="0">
     <title>23. GET tormentas y GET salud → «Datos públicos»: tormentas, sin cuenta. La página lo pide cuando toca un cálculo nuevo. Las listas de dengue no salen de la API: son archivos del sitio.</title>
-    <path class="ar-e ar-e-data" d="M1026.7 1512 L1080 1512 Q1086 1512 1086 1518 L1086 2478 Q1086 2484 1092 2484 L1112 2484" marker-end="url(#a16-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1086" cy="1998" r="9"/>
-    <text class="ar-t" x="1086" y="2001.8" font-size="10.5" text-anchor="middle">23</text>
+    <path class="ar-e ar-e-data" d="M1026.7 1530 L1080 1530 Q1086 1530 1086 1536 L1086 2478 Q1086 2484 1092 2484 L1112 2484" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1086" cy="2007" r="9"/>
+    <text class="ar-t" x="1086" y="2010.8" font-size="10.5" text-anchor="middle">23</text>
   </g>
   <g class="ar-edge" id="a16-e-24" data-edge="24" data-from="cualquiera" data-to="publico" tabindex="0">
     <title>24. Cualquier persona → «Datos públicos»: lee las dos páginas públicas.</title>
@@ -508,9 +508,9 @@
     <text class="ar-chip-t" x="822.6" y="1059.2" font-size="10">tablero-interno/1</text>
   </g>
   <g class="ar-node-g" id="a16-n-ingesta" data-node="ingesta">
-    <title>Ingesta de los robots. POST ingesta/externo y POST ingesta/prospectiva piden el token TABLERO_INGESTA_TOKEN y el sha256 del cuerpo, de 1 MB como máximo. Guarda solo un documento más nuevo que el último y con la forma mínima. Pasados 7 días queda uno por día: el primero desde las 07:00 o, si no hubo, el último de la madrugada. POST ingesta/tormentas pide otro token, TABLERO_TORMENTAS_TOKEN, y guarda solo el último cálculo. Tecnología: Bearer, sha256.</title>
-    <rect class="ar-node ar-g-operations" x="762.7" y="1105.2" width="264" height="251" rx="8"/>
-    <rect class="ar-f-operations" x="762.7" y="1113.2" width="4" height="235" rx="2"/>
+    <title>Ingesta de los robots. POST ingesta/externo y POST ingesta/prospectiva piden el token TABLERO_INGESTA_TOKEN y el sha256 del cuerpo, de 1 MB como máximo. Guarda solo un documento más nuevo que el último y con la forma mínima. Pasados 2 días queda uno por día, hasta 60 días: el primero desde las 07:00 o, si no hubo, el último de la madrugada. POST ingesta/tormentas pide otro token, TABLERO_TORMENTAS_TOKEN, y guarda solo el último cálculo. Tecnología: Bearer, sha256.</title>
+    <rect class="ar-node ar-g-operations" x="762.7" y="1105.2" width="264" height="266.2" rx="8"/>
+    <rect class="ar-f-operations" x="762.7" y="1113.2" width="4" height="250.2" rx="2"/>
     <rect class="ar-tile ar-f-operations" x="774.7" y="1115.2" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-operations" transform="translate(777.7 1118.2)"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></g>
     <text class="ar-t" x="812.7" y="1134.7" font-size="12.5">Ingesta de los robots</text>
@@ -519,35 +519,36 @@
     <text class="ar-s" x="774.7" y="1197" font-size="11">TABLERO_INGESTA_TOKEN y el sha256 del</text>
     <text class="ar-s" x="774.7" y="1212.2" font-size="11">cuerpo, de 1 MB como máximo. Guarda</text>
     <text class="ar-s" x="774.7" y="1227.4" font-size="11">solo un documento más nuevo que el</text>
-    <text class="ar-s" x="774.7" y="1242.6" font-size="11">último y con la forma mínima. Pasados 7</text>
-    <text class="ar-s" x="774.7" y="1257.7" font-size="11">días queda uno por día: el primero desde</text>
-    <text class="ar-s" x="774.7" y="1272.9" font-size="11">las 07:00 o, si no hubo, el último de la</text>
-    <text class="ar-s" x="774.7" y="1288.1" font-size="11">madrugada. POST ingesta/tormentas pide</text>
-    <text class="ar-s" x="774.7" y="1303.3" font-size="11">otro token, TABLERO_TORMENTAS_TOKEN,</text>
-    <text class="ar-s" x="774.7" y="1318.5" font-size="11">y guarda solo el último cálculo.</text>
-    <rect class="ar-chip" x="774.7" y="1328.2" width="45.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="780.7" y="1340.2" font-size="10">Bearer</text>
-    <rect class="ar-chip" x="825.2" y="1328.2" width="48.8" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="831.2" y="1340.2" font-size="10">sha256</text>
+    <text class="ar-s" x="774.7" y="1242.6" font-size="11">último y con la forma mínima. Pasados 2</text>
+    <text class="ar-s" x="774.7" y="1257.7" font-size="11">días queda uno por día, hasta 60 días: el</text>
+    <text class="ar-s" x="774.7" y="1272.9" font-size="11">primero desde las 07:00 o, si no hubo, el</text>
+    <text class="ar-s" x="774.7" y="1288.1" font-size="11">último de la madrugada. POST</text>
+    <text class="ar-s" x="774.7" y="1303.3" font-size="11">ingesta/tormentas pide otro token,</text>
+    <text class="ar-s" x="774.7" y="1318.5" font-size="11">TABLERO_TORMENTAS_TOKEN, y guarda</text>
+    <text class="ar-s" x="774.7" y="1333.6" font-size="11">solo el último cálculo.</text>
+    <rect class="ar-chip" x="774.7" y="1343.4" width="45.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="780.7" y="1355.4" font-size="10">Bearer</text>
+    <rect class="ar-chip" x="825.2" y="1343.4" width="48.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="831.2" y="1355.4" font-size="10">sha256</text>
     <a class="ar-annex" href="a15.svg" data-annex="a15"><title>Anexo A15: Tablero: datos externos, lo que viene y dengue</title><rect class="ar-tag" x="983.9" y="1112.2" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1001.3" y="1124.7" font-size="10.5" text-anchor="middle">A15</text></a>
   </g>
   <g class="ar-node-g" id="a16-n-abierto" data-node="abierto">
     <title>GET tormentas y GET salud. Las dos rutas que responden sin cuenta. tormentas da el último cálculo, o nada si no llegó ninguno, y se guarda 60 segundos en la caché de Cloudflare. salud dice solo si el Tablero está configurado y hace cuántas horas llegó cada documento. Tecnología: tablero-tormentas.js, ETag.</title>
-    <rect class="ar-node ar-g-site" x="762.7" y="1386.2" width="264" height="175.1" rx="8"/>
-    <rect class="ar-f-site" x="762.7" y="1394.2" width="4" height="159.1" rx="2"/>
-    <rect class="ar-tile ar-f-site" x="774.7" y="1396.2" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-site" transform="translate(777.7 1399.2)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
-    <text class="ar-t" x="812.7" y="1415.7" font-size="12.5">GET tormentas y GET salud</text>
-    <text class="ar-s" x="774.7" y="1447.6" font-size="11">Las dos rutas que responden sin cuenta.</text>
-    <text class="ar-s" x="774.7" y="1462.8" font-size="11">tormentas da el último cálculo, o nada si</text>
-    <text class="ar-s" x="774.7" y="1478" font-size="11">no llegó ninguno, y se guarda 60 segundos</text>
-    <text class="ar-s" x="774.7" y="1493.2" font-size="11">en la caché de Cloudflare. salud dice solo</text>
-    <text class="ar-s" x="774.7" y="1508.4" font-size="11">si el Tablero está configurado y hace</text>
-    <text class="ar-s" x="774.7" y="1523.5" font-size="11">cuántas horas llegó cada documento.</text>
-    <rect class="ar-chip" x="774.7" y="1533.3" width="114" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="780.7" y="1545.3" font-size="10">tablero-tormentas.js</text>
-    <rect class="ar-chip" x="893.6" y="1533.3" width="36.9" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="899.6" y="1545.3" font-size="10">ETag</text>
+    <rect class="ar-node ar-g-site" x="762.7" y="1401.4" width="264" height="175.1" rx="8"/>
+    <rect class="ar-f-site" x="762.7" y="1409.4" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="774.7" y="1411.4" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(777.7 1414.4)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
+    <text class="ar-t" x="812.7" y="1430.9" font-size="12.5">GET tormentas y GET salud</text>
+    <text class="ar-s" x="774.7" y="1462.8" font-size="11">Las dos rutas que responden sin cuenta.</text>
+    <text class="ar-s" x="774.7" y="1478" font-size="11">tormentas da el último cálculo, o nada si</text>
+    <text class="ar-s" x="774.7" y="1493.2" font-size="11">no llegó ninguno, y se guarda 60 segundos</text>
+    <text class="ar-s" x="774.7" y="1508.4" font-size="11">en la caché de Cloudflare. salud dice solo</text>
+    <text class="ar-s" x="774.7" y="1523.5" font-size="11">si el Tablero está configurado y hace</text>
+    <text class="ar-s" x="774.7" y="1538.7" font-size="11">cuántas horas llegó cada documento.</text>
+    <rect class="ar-chip" x="774.7" y="1548.5" width="114" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="780.7" y="1560.5" font-size="10">tablero-tormentas.js</text>
+    <rect class="ar-chip" x="893.6" y="1548.5" width="36.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="899.6" y="1560.5" font-size="10">ETag</text>
   </g>
   <g class="ar-node-g" id="a16-n-app" data-node="app">
     <title>La página que consulta. Pide estado cada minuto, mientras alguien mira la pestaña, y ayer cada 30 minutos. Los datos viven solo en la memoria de la página: lo último válido sigue con su hora y lo interno se oculta al vencer la sesión, aunque no haya red. Un pedido sin respuesta se corta a los 20 segundos. La cabecera nombra el aviso oficial más alto, si ninguna fila lo dice. «Modo sala», para un televisor, alterna «Cómo amaneció» y «Lo que viene» cada 30 segundos. Tecnología: consulta.js, ayer.js, sala.js.</title>

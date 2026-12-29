@@ -210,9 +210,9 @@
   </g>
   <g class="ar-edge" id="a15-e-12" data-edge="12" data-from="prospectiva" data-to="ecmwf-b" tabindex="0">
     <title>12. What is coming (tablero-prospectiva.yml) → data-ecmwf branch: run cropped to Peru. It is stored even if the document fails. If the new run did not arrive, the previous one comes from here.</title>
-    <path class="ar-e ar-e-data" d="M682 960 L720 960 Q726 960 726 954 L726 468 Q726 462 732 462 L758 462" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="726" cy="711" r="9"/>
-    <text class="ar-t" x="726" y="714.8" font-size="10.5" text-anchor="middle">12</text>
+    <path class="ar-e ar-e-data" d="M682 960 L720 960 Q726 960 726 954 L726 480 Q726 474 732 474 L758 474" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="726" cy="717" r="9"/>
+    <text class="ar-t" x="726" y="720.8" font-size="10.5" text-anchor="middle">12</text>
   </g>
   <g class="ar-edge" id="a15-e-13" data-edge="13" data-from="prospectiva" data-to="contratos" tabindex="0">
     <title>13. What is coming (tablero-prospectiva.yml) → Each document&#x27;s contract: tablero-prospectiva/1.</title>
@@ -252,15 +252,15 @@
   </g>
   <g class="ar-edge" id="a15-e-19" data-edge="19" data-from="contratos" data-to="dengue-b" tabindex="0">
     <title>19. Each document&#x27;s contract → data-dengue branch: reading and lists that comply. If they do not comply, everything from that reading is undone.</title>
-    <path class="ar-e ar-e-data" d="M1038 312 L1056 312 Q1062 312 1062 318 L1062 612 Q1062 618 1056 618 L1038 618" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1062" cy="465" r="9"/>
-    <text class="ar-t" x="1062" y="468.8" font-size="10.5" text-anchor="middle">19</text>
+    <path class="ar-e ar-e-data" d="M1038 312 L1056 312 Q1062 312 1062 318 L1062 624 Q1062 630 1056 630 L1038 630" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1062" cy="471" r="9"/>
+    <text class="ar-t" x="1062" y="474.8" font-size="10.5" text-anchor="middle">19</text>
   </g>
   <g class="ar-edge" id="a15-e-20" data-edge="20" data-from="dengue-b" data-to="listas" tabindex="0">
     <title>20. data-dengue branch → Published dengue lists: lista.json and resumen.json. Both are copied or neither.</title>
-    <path class="ar-e ar-e-data" d="M1038 678 L1086 678 Q1092 678 1092 684 L1092 942 Q1092 948 1098 948 L1114 948" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1092" cy="813" r="9"/>
-    <text class="ar-t" x="1092" y="816.8" font-size="10.5" text-anchor="middle">20</text>
+    <path class="ar-e ar-e-data" d="M1038 696 L1086 696 Q1092 696 1092 702 L1092 942 Q1092 948 1098 948 L1114 948" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1092" cy="822" r="9"/>
+    <text class="ar-t" x="1092" y="825.8" font-size="10.5" text-anchor="middle">20</text>
   </g>
   <g class="ar-edge" id="a15-e-21" data-edge="21" data-from="listas" data-to="pagina" tabindex="0">
     <title>21. Published dengue lists → Dengue by district, no account: lista.json. It reads it from the site, without going through the API. The map is requested separately: if it does not arrive, the table is shown anyway.</title>
@@ -535,9 +535,9 @@
     <a class="ar-annex" href="a14-en.svg" data-annex="a14"><title>Annex A14: Data quality: drift, ranges, cross-checks and audit</title><rect class="ar-tag" x="995.3" y="202" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1012.6" y="214.5" font-size="10.5" text-anchor="middle">A14</text></a>
   </g>
   <g class="ar-node-g" id="a15-n-ecmwf-b" data-node="ecmwf-b">
-    <title>data-ecmwf branch. Each run cropped to Peru, with its seven thresholds, for 180 days. ECMWF keeps only the last 12 online: without this copy a forecast could not be compared with the rain that fell. Technology: pro_archivo.py, NPZ.</title>
-    <rect class="ar-node ar-g-stores" x="758" y="384.9" width="280" height="159.9" rx="8"/>
-    <rect class="ar-f-stores" x="758" y="392.9" width="4" height="143.9" rx="2"/>
+    <title>data-ecmwf branch. Each run cropped to Peru, with its seven thresholds, for 180 days. ECMWF keeps only the last 12 online: without this copy a forecast could not be compared with the rain that fell. If ECMWF does not deliver a run, it is taken from its copy on Google Cloud. Technology: pro_archivo.py, NPZ.</title>
+    <rect class="ar-node ar-g-stores" x="758" y="384.9" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-stores" x="758" y="392.9" width="4" height="159.1" rx="2"/>
     <rect class="ar-tile ar-f-stores" x="770" y="394.9" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-stores" transform="translate(773 397.9)"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="7" r="2.2"/><path d="M6 7.2v9.6M18 9.2c0 5-6 3.5-11 7.8"/></g>
     <text class="ar-t" x="808" y="414.4" font-size="12.5">data-ecmwf branch</text>
@@ -545,30 +545,31 @@
     <text class="ar-s" x="770" y="461.5" font-size="11">thresholds, for 180 days. ECMWF keeps only</text>
     <text class="ar-s" x="770" y="476.7" font-size="11">the last 12 online: without this copy a</text>
     <text class="ar-s" x="770" y="491.9" font-size="11">forecast could not be compared with the rain</text>
-    <text class="ar-s" x="770" y="507.1" font-size="11">that fell.</text>
-    <rect class="ar-chip" x="770" y="516.8" width="85.9" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="776" y="528.8" font-size="10">pro_archivo.py</text>
-    <rect class="ar-chip" x="860.9" y="516.8" width="32.4" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="866.9" y="528.8" font-size="10">NPZ</text>
+    <text class="ar-s" x="770" y="507.1" font-size="11">that fell. If ECMWF does not deliver a run, it is</text>
+    <text class="ar-s" x="770" y="522.2" font-size="11">taken from its copy on Google Cloud.</text>
+    <rect class="ar-chip" x="770" y="532" width="85.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="544" font-size="10">pro_archivo.py</text>
+    <rect class="ar-chip" x="860.9" y="532" width="32.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="866.9" y="544" font-size="10">NPZ</text>
   </g>
   <g class="ar-node-g" id="a15-n-dengue-b" data-node="dengue-b">
     <title>data-dengue branch. Every reading (1 to 4 cases, without the number), the two lists and the first list of each week, sealed: it is never rewritten, and is later compared with the cases that occurred. Technology: den_archivo.py, den_aciertos.py.</title>
-    <rect class="ar-node ar-g-stores" x="758" y="574.8" width="280" height="144.7" rx="8"/>
-    <rect class="ar-f-stores" x="758" y="582.8" width="4" height="128.7" rx="2"/>
-    <rect class="ar-tile ar-f-stores" x="770" y="584.8" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-stores" transform="translate(773 587.8)"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="7" r="2.2"/><path d="M6 7.2v9.6M18 9.2c0 5-6 3.5-11 7.8"/></g>
-    <text class="ar-t" x="808" y="604.3" font-size="12.5">data-dengue branch</text>
-    <text class="ar-s" x="770" y="636.2" font-size="11">Every reading (1 to 4 cases, without the</text>
-    <text class="ar-s" x="770" y="651.4" font-size="11">number), the two lists and the first list of each</text>
-    <text class="ar-s" x="770" y="666.6" font-size="11">week, sealed: it is never rewritten, and is</text>
-    <text class="ar-s" x="770" y="681.8" font-size="11">later compared with the cases that occurred.</text>
-    <rect class="ar-chip" x="770" y="691.5" width="88.2" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="776" y="703.5" font-size="10">den_archivo.py</text>
-    <rect class="ar-chip" x="863.2" y="691.5" width="91.2" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="869.2" y="703.5" font-size="10">den_aciertos.py</text>
+    <rect class="ar-node ar-g-stores" x="758" y="590" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-stores" x="758" y="598" width="4" height="128.7" rx="2"/>
+    <rect class="ar-tile ar-f-stores" x="770" y="600" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-stores" transform="translate(773 603)"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="7" r="2.2"/><path d="M6 7.2v9.6M18 9.2c0 5-6 3.5-11 7.8"/></g>
+    <text class="ar-t" x="808" y="619.5" font-size="12.5">data-dengue branch</text>
+    <text class="ar-s" x="770" y="651.4" font-size="11">Every reading (1 to 4 cases, without the</text>
+    <text class="ar-s" x="770" y="666.6" font-size="11">number), the two lists and the first list of each</text>
+    <text class="ar-s" x="770" y="681.8" font-size="11">week, sealed: it is never rewritten, and is</text>
+    <text class="ar-s" x="770" y="696.9" font-size="11">later compared with the cases that occurred.</text>
+    <rect class="ar-chip" x="770" y="706.7" width="88.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="718.7" font-size="10">den_archivo.py</text>
+    <rect class="ar-chip" x="863.2" y="706.7" width="91.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="869.2" y="718.7" font-size="10">den_aciertos.py</text>
   </g>
   <g class="ar-node-g" id="a15-n-ingesta" data-node="ingesta">
-    <title>/api/tablero/ingesta/*. Requires the robot&#x27;s key and the document&#x27;s SHA-256. Rejects anything over 1 MB, without the right shape or not newer; in real mode, also anything marked as sample data. It keeps 7 full days and, before that, one document a day. Storms come in with another key, and only their last calculation is kept. Technology: Pages Functions, D1 TABLERO_DB.</title>
+    <title>/api/tablero/ingesta/*. Requires the robot&#x27;s key and the document&#x27;s SHA-256. Rejects anything over 1 MB, without the right shape or not newer; in real mode, also anything marked as sample data. It keeps the last 2 days in full and, before that, one document a day, up to 60 days. Storms come in with another key, and only their last calculation is kept. Technology: Pages Functions, D1 TABLERO_DB.</title>
     <rect class="ar-node ar-g-site" x="1114" y="195" width="280" height="205.4" rx="8"/>
     <rect class="ar-f-site" x="1114" y="203" width="4" height="189.4" rx="2"/>
     <rect class="ar-tile ar-f-site" x="1126" y="205" width="30" height="30" rx="7"/>
@@ -578,10 +579,10 @@
     <text class="ar-s" x="1126" y="271.6" font-size="11">SHA-256. Rejects anything over 1 MB, without</text>
     <text class="ar-s" x="1126" y="286.8" font-size="11">the right shape or not newer; in real mode,</text>
     <text class="ar-s" x="1126" y="302" font-size="11">also anything marked as sample data. It</text>
-    <text class="ar-s" x="1126" y="317.2" font-size="11">keeps 7 full days and, before that, one</text>
-    <text class="ar-s" x="1126" y="332.3" font-size="11">document a day. Storms come in with</text>
-    <text class="ar-s" x="1126" y="347.5" font-size="11">another key, and only their last calculation is</text>
-    <text class="ar-s" x="1126" y="362.7" font-size="11">kept.</text>
+    <text class="ar-s" x="1126" y="317.2" font-size="11">keeps the last 2 days in full and, before that,</text>
+    <text class="ar-s" x="1126" y="332.3" font-size="11">one document a day, up to 60 days. Storms</text>
+    <text class="ar-s" x="1126" y="347.5" font-size="11">come in with another key, and only their last</text>
+    <text class="ar-s" x="1126" y="362.7" font-size="11">calculation is kept.</text>
     <rect class="ar-chip" x="1126" y="372.4" width="93.3" height="17" rx="8.5"/>
     <text class="ar-chip-t" x="1132" y="384.4" font-size="10">Pages Functions</text>
     <rect class="ar-chip" x="1224.3" y="372.4" width="95.3" height="17" rx="8.5"/>
