@@ -117,9 +117,15 @@ const BREVES = [[/ en una semana$/, ''], [/^camas de hospital/, 'camas'], [/^cam
 const enBreve = (que) => BREVES.reduce((x, [largo, corto]) => x.replace(largo, corto), que);
 const enRojo = (l) => l.filter((x) => x.semaforo).map((x) => [x.que, x.semaforo.color === 'rojo', peorAdentro(x.semaforo)]).filter(([, todo, k]) => todo || k)
   .map(([que, todo, k]) => (todo ? enBreve(que) : `${enBreve(que)}, ${k} dep.`));
-const rojosAparte = ({ despues }) => {
-  const l = enRojo(despues), k = l.filter((x) => / dep\.$/.test(x)).length; // en la sala, los del país ya van en la cuenta del tema, «4 de 7»
-  return l.length ? html`<p class="tb-tema-mas tb-de-cerca">${luz(3, 'En rojo:', true)} ${l.slice(0, NOMBRADOS).join('; ')}${l.length > NOMBRADOS ? ` y ${l.length - NOMBRADOS} más` : ''}</p>${k ? html`<p class="tb-solo-sala tb-cuando">${luz(3, 'En rojo:', true)} ${k} más, solo en algunos dep.</p>` : ''}` : '';
+/** En la sala, los rojos que no se ven: los de un número a la vista que solo va en rojo en algunos departamentos, y cuántos hay sin número. */
+function rojosDeSala({ numeros, despues }) {
+  const son = numeros.map((x) => [deLejos(x), x.semaforo ? peorAdentro(x.semaforo) : 0]).filter(([, k]) => k), nombrados = son.slice(0, NOMBRADOS - 1);
+  const mas = son.length - nombrados.length + enRojo(despues).filter((x) => / dep\.$/.test(x)).length; // los del país ya van en la cuenta del tema, «4 de 7»
+  return [...nombrados.map(([que, k]) => `${que}, ${k} dep.`), mas && `${mas} más, solo en algunos dep.`].filter(Boolean).join('; ');
+}
+const rojosAparte = (t) => {
+  const l = enRojo(t.despues), sala = rojosDeSala(t);
+  return html`${l.length ? html`<p class="tb-tema-mas tb-de-cerca">${luz(3, 'En rojo:', true)} ${l.slice(0, NOMBRADOS).join('; ')}${l.length > NOMBRADOS ? ` y ${l.length - NOMBRADOS} más` : ''}</p>` : ''}${sala ? html`<p class="tb-solo-sala tb-cuando">${luz(3, 'En rojo:', true)} ${sala}</p>` : ''}`;
 };
 
 /** Lo que está en alerta y no tiene un número propio. Con dos o más dice cuáles; qué dice cada uno, al abrir el tema. */
