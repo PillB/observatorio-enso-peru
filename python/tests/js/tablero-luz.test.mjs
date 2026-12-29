@@ -31,6 +31,14 @@ test('la electricidad no se mezcla con transporte ni cambia el titular', () => {
   assert.equal(JSON.stringify(titular(filas, { sinInterno: true })).includes('Lambayeque'), false);
 });
 
+test('un apagón rojo anotado a mano llega al titular; los automáticos, no', () => {
+  const mano = { ...base, id: 'apagon:2006', fuente: 'mano', nombre: 'Apagón en Sullana', unidad: 'nivel', ambito: { nivel: 'provincia', codigo: '2006', nombre: 'Sullana' }, valor: 3, datosHasta: '2026-12-28T10:52:00Z', nivel: { rango: 3, texto: 'Rojo', escala: 'INDECI', original: 'rojo' } };
+  const d = docs([...DOS, OLMOS, mano]);
+  d.externo.fuentes.push({ ...fuente('mano'), clase: 'manual', institucion: 'INDECI' });
+  assert.match(titular(afuera(d, AHORA)), /Rojo en Sullana.* por electricidad/);
+  assert.doesNotMatch(titular(afuera(docs([...DOS, OLMOS]), AHORA)), /electricidad|Lambayeque/);
+});
+
 test('la cinta lleva solo los rojos; uno que toca dos departamentos cuenta una vez', () => {
   const dice = alertasRojas(afuera(docs([...DOS, OLMOS, corte('1-06', dep('06', 'Cajamarca'), 'rojo'), JUNIN]), AHORA));
   assert.match(dice[0].texto, /^1 corte aún sin retorno en rojo: (?:Lambayeque 1, Cajamarca 1|Cajamarca 1, Lambayeque 1)$/);

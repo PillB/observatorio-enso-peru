@@ -812,7 +812,7 @@ export function fuentesAlDia(externo, ahora) {
   return { bien: leidas.filter((f) => alDia(f, ahora)).length, total: leidas.length };
 }
 
-const TITULAR = ['lluvia', 'rios', 'quebradas', 'transporte', 'agua', 'lagunas'];
+const TITULAR = ['lluvia', 'rios', 'quebradas', 'transporte', 'agua', 'lagunas', 'luz'];
 
 const EN_PARTE = / \(\d+ de \d+ provincias\)$/;
 /** «Tumbes y partes de Piura»: en el titular no cabe cuántas provincias son. Los que están enteros van antes, que detrás de «partes
