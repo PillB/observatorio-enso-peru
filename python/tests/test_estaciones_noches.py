@@ -207,7 +207,7 @@ def _a_ratos(semilla: int) -> Callable[[int], float]:
 
 
 #: Qué meses inventados. La prueba larga: `MESES=500:540 python -m pytest tests/test_estaciones_noches.py -k "mes_seco or mes_con_todo"`.
-#: Con los de antes del 500 se eligió la regla. Los del 500 en adelante no se miraron hasta tenerla.
+#: Con los de antes del 500, y el 1030, se eligió la regla. Los del 500 al 539 no se miraron hasta tenerla.
 MESES = range(*map(int, os.environ.get("MESES", "0:2").split(":")))
 
 
@@ -370,6 +370,19 @@ def test_una_capa_casi_seca_no_corrige_a_un_dia_con_lluvia_por_una_sola_semana(r
     (hoy, suma), (ayer, _) = _buena(m, 2), _buena(m, 1)
     _corre(carpeta, _dia(2), ({**ayer, 15: hoy[15]}, suma))
     assert m.guardado(carpeta)[0] == []
+
+
+def test_sin_sumas_un_dia_seco_detiene_el_archivo_y_al_volver_las_sumas_no_falta_ninguno(red_comun, tmp_path, monkeypatch):
+    """El costo de pedir prueba (T309): un día seco no se distingue de una capa vieja, y los de encima se comparan con él. Se avisa
+    cada noche, nada queda mal, y con las sumas entra todo lo que esperaba."""
+    m = Mundo(red_comun)
+    m.llueve(lambda n: 0.0 if n == 2 else 0.4)
+    m, carpeta = _empieza(m, tmp_path, monkeypatch)
+    for n in range(1, 13):
+        avisos = _corre(carpeta, _dia(n), _sin_sumas(range(1, 17))(m, n))
+        assert m.guardado(carpeta)[:2] == ([], _dia(min(n, 1))) and ("capas_a_medias" in avisos) == (n > 1), n
+    _corre(carpeta, _dia(13), _buena(m, 13))
+    assert m.guardado(carpeta) == ([], _dia(13), set())
 
 
 def test_un_dia_subido_en_cero_no_entra_como_el_siguiente(red_comun, tmp_path, monkeypatch):

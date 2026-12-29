@@ -237,13 +237,16 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
   (T307).
 - Uno que nadie conocía y llega sin código, o con el de otro, espera hasta traer el suyo, y puede perder los dos días más viejos.
 - Si llovió en menos de 5 pluviómetros del país y falta la suma más reciente, el día nuevo espera, casi siempre una noche. Si no
-  llega ninguna suma, espera a que llueva: 14 días como mucho en la prueba más seca, con lluvia en 5 de cada 1.000 (T309).
+  llega ninguna suma, un solo día así detiene el archivo aunque después llueva: lo destraba que lleguen las sumas o, a las 15
+  noches, que ese día salga de línea, y entonces se pierde. En 30 noches sin sumas y con lluvia en 5 de cada 1.000, el archivo se
+  atrasó hasta 24 y faltaron 14 días. Sale `capas_a_medias` cada noche, y las copias crudas duran 90 días. Se prefiere eso a
+  guardar un día por otro (T309).
 - Un día puede quedar una noche con la lluvia de otro si fallan varias cosas a la vez y casi no llovió. Con la regla de hoy no se
   halló ningún caso en 1.260 noches con el SENAMHI detenido de 2 a 4 días y a medio camino al volver, 252 de ellas sin ninguna
-  suma; con la anterior, 8. No prueba que no exista: los revisores hallaron otro cada vez que buscaron (T309).
+  suma (0 de 252 admite hasta 1,5 %); con la anterior, 8. No prueba que no exista: los revisores hallaron otro cada vez que buscaron (T309).
 - Un día que el SENAMHI corrige se arregla la primera noche que llega completo. Hay tres excepciones, y en ellas queda lo primero
   que publicó: que en los 15 días que sigue en línea ninguna noche llegue completa; que llueva tan poco que ningún otro día
-  confirme la fecha; o que corrija el día y no la suma de la semana. En esta última los días nuevos también esperan, unas 14
+  confirme la fecha; o que corrija el día y no la suma de la semana. En esta última los días nuevos también esperan, hasta 14
   noches, y el aviso `sumas_no_cuadran` lo dice. En los meses inventados las sumas siempre se rehacen con el día. Del 24 al 28 de diciembre de 2026 no corrigió ninguno de los 5.301 valores que
   seguían en línea, así que esto solo se ha visto en pruebas.
 - Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T300).
