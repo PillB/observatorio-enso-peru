@@ -5,7 +5,7 @@ const COLUMNAS = ['codigo', 'ubigeo', 'departamento', 'provincia', 'distrito', '
   'conexiones', 'cifra_dudosa', 'horario_dudoso', 'empresa', 'estado_registro', 'causa_origen', 'horas', 'horas_seguidas', 'densidad', 'alerta'];
 const SIN_PRECISAR = 'Otra, sin precisar';
 const TITULOS = { 1: 'CODIGO', 3: 'REGION', 4: 'EPS', 6: 'ESTADO', 9: 'FECHA/HORA DE INICIO',
-  10: 'FECHA/HORA PREVISTA DE RESTABLECIMIENTO', 12: 'TIPO DE INTERRUPCION', 13: 'SERVICIO AFECTADO', 14: 'MOTIVO' };
+  10: 'FECHA/HORA PREVISTA DE RESTABLECIMIENTO', 11: 'FECHA/HORA PREVISTA DE REAPERTURA', 12: 'TIPO DE INTERRUPCION', 13: 'SERVICIO AFECTADO', 14: 'MOTIVO' };
 const ESTADOS = ['COMPLETO', 'INCOMPLETO', 'ANULADO'];
 const TIPOS = ['PROGRAMADA', 'IMPREVISTA'];
 const MAXIMO_CREIBLE = 100000;
@@ -44,6 +44,19 @@ function hora(texto) {
   return `20${m[3]}-${m[2]}-${m[1]} ${m[4]}`;
 }
 
+// Las dos horas previstas difieren en una o dos horas. Más de tres días es un mes o un día mal escrito: el corte 079643 decía
+// 28/12/26 en una y 28/01/27 en la otra.
+const DISTAN = 3 * 86400000;
+const enMs = (h) => Date.parse(`${h.replace(' ', 'T')}:00Z`);
+
+/** La más tardía de las dos horas previstas o, si una está mal escrita, la más temprana que siga al inicio. La misma regla que `_fin`, en `python/enso/tablero/ext_sunass.py`. */
+function retornoDe(inicio, ...previstas) {
+  const siguen = previstas.filter((h) => h > inicio);
+  const posibles = (siguen.length ? siguen : previstas).sort();
+  const [primera, ultima] = [posibles[0], posibles.at(-1)];
+  return enMs(ultima) - enMs(primera) > DISTAN ? primera : ultima;
+}
+
 const celdas = (fila, etiqueta) => [...fila.matchAll(new RegExp(`<${etiqueta}\\b[^>]*>([\\s\\S]*?)</${etiqueta}>`, 'g'))].map((m) => sinHtml(m[1]));
 
 function comprobarTitulos(html) {
@@ -56,7 +69,8 @@ function leerFila(tr) {
   const c = celdas(tr, 'td');
   if (c.length < 15 || !/^\d{6}$/.test(c[1])) return null;
   const id = /name="int" value="([^"]+)"/.exec(tr);
-  const r = { codigo: c[1], id: id ? id[1] : '', empresa: c[4], estado: plano(c[6]), inicio: hora(c[9]), retorno: hora(c[10]),
+  const inicio = hora(c[9]);
+  const r = { codigo: c[1], id: id ? id[1] : '', empresa: c[4], estado: plano(c[6]), inicio, retorno: retornoDe(inicio, hora(c[10]), hora(c[11])),
     tipo: plano(c[12]), servicio: plano(c[13]), motivo: c[14] };
   if (!ESTADOS.includes(r.estado) || !TIPOS.includes(r.tipo) || r.servicio !== 'AGUA POTABLE' || !r.id) {
     throw new Error(`El corte ${r.codigo} trae un valor desconocido: ${r.estado}, ${r.tipo}, ${r.servicio}`);
@@ -98,11 +112,15 @@ function conservarCausa(fila, previa) {
   return sirve ? { ...fila, causa: previa.causa, causa_origen: previa.causa_origen } : fila;
 }
 
-/** Los cortes nuevos o cambiados y los que comparten empresa y horario con ellos: solo así se reconoce un corte anotado dos veces. */
+/**
+ * Los cortes nuevos o cambiados y los que comparten empresa y horario con ellos: solo así se reconoce un corte anotado dos veces.
+ * `porReleer` son las fichas que fallaron antes: se piden con su grupo aunque en el registro no haya cambiado nada.
+ */
 function fichasPorLeer(filas, previas, opciones) {
   const conocidas = new Map(previas.map((p) => [p.codigo, p]));
   const vigentes = filas.filter((r) => r.estado !== 'ANULADO');
-  const grupos = new Set(vigentes.filter((r) => cambio(r, conocidas.get(r.codigo), opciones)).map(grupo));
+  const faltan = new Set(opciones.porReleer);
+  const grupos = new Set(vigentes.filter((r) => faltan.has(r.codigo) || cambio(r, conocidas.get(r.codigo), opciones)).map(grupo));
   return vigentes.filter((r) => grupos.has(grupo(r)));
 }
 
@@ -198,9 +216,12 @@ function ubicar(ficha, geo) {
   };
 }
 
+// Una quebrada explica un corte si se activó o creció; sola suele ser el nombre de un lugar («AA.HH. Quebrada Verde»).
+const QUEBRADA = /(?:ACTIV|DESBORD)[A-Z]* (?:DE )?(?:LAS? |UNA )?QUEBRADA|QUEBRADA[^.]{0,30}(?:SU ACTIVACION|SE (?:ACTIV|DESBORD)(?:O|ARON)\b(?! (?:EL|LA|LOS|LAS|UN|UNA)\b)|CAUDAL ALTO)/;
+
 // Las palabras que explican un corte imprevisto, de la que más dice a la que menos.
 const REGLAS = [
-  ['Lluvia, huaico o agua turbia', /TURBI|HUA[IY]CO|LLUVI|SEDIMENT|CRECID|INCREMENTO .{0,20}CAUDAL|DESLIZ|DERRUMB|DESCONGEL|QUEBRADA|DESPRENDIMIENTOS? DE (?:TERRENO|TIERRA|ROCA|PIEDRA|MATERIAL|TALUD)/],
+  ['Lluvia, huaico o agua turbia', new RegExp(`${QUEBRADA.source}|${/TURBI|HUA[IY]CO|LLUVI|SEDIMENT|CRECID|INCREMENTO .{0,20}CAUDAL|DESLIZ|DERRUMB|DESCONGEL|DESPRENDIMIENTOS? DE (?:TERRENO|TIERRA|ROCA|PIEDRA|MATERIAL|TALUD)/.source}`)],
   ['Falta de electricidad', /ELECTRIC[OA]?(?![A-Z])|ELECTRICIDAD|ENERGIA/],
   ['Falla de bomba o pozo', /BOMBA|POZO|BOMBEO|ELECTROMEC/],
   ['Bajo nivel de reservorio o baja presión', /BAJO NIVEL|BAJ[OA]S? PRESI|NIVEL(ES)? BAJO/],
@@ -236,7 +257,7 @@ function armarFila(r, ficha, geo) {
   return {
     codigo: r.codigo, ...ubicar(ficha, geo), direccion: ficha.direccion, inicio: r.inicio, retorno_previsto: r.retorno, tipo: r.tipo.toLowerCase(),
     ...causaDe(r.tipo, r.motivo, ficha.detalle), motivo: enFrase(r.motivo), conexiones: String(ficha.conexiones),
-    cifra_dudosa: siNo(ficha.conexiones === '' || ficha.conexiones > MAXIMO_CREIBLE), horario_dudoso: siNo(r.inicio === r.retorno),
+    cifra_dudosa: siNo(ficha.conexiones === '' || ficha.conexiones > MAXIMO_CREIBLE), horario_dudoso: siNo(r.retorno <= r.inicio),
     empresa: r.empresa, estado_registro: r.estado.toLowerCase(),
     _lugar: plano(ficha.lugar), _detalle: ficha.detalle,
   };
@@ -311,5 +332,5 @@ function comprobarSalida(r, plan) {
 }
 
 // @export
-module.exports = { COLUMNAS, CAUSAS, SIN_PRECISAR, comprobarPedido, leerRegistro, fichasPorLeer, diaDeRevision, conservarCausa, resultadoDe, comprobarCobertura, leerFicha, sinPersonas, ubicar, causaDe, armarFila, leerCsv, escribirCsv,
+module.exports = { COLUMNAS, CAUSAS, SIN_PRECISAR, comprobarPedido, leerRegistro, retornoDe, fichasPorLeer, diaDeRevision, conservarCausa, resultadoDe, comprobarCobertura, leerFicha, sinPersonas, ubicar, causaDe, armarFila, leerCsv, escribirCsv,
   causasDelModelo, lotesDe, comprobarSalida, plano, limpio };

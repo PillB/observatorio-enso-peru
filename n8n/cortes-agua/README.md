@@ -19,7 +19,7 @@ El archivo no trae claves ni datos de personas.
 ```mermaid
 flowchart TD
   T["Cada día a las 7 · Ejecutar a mano"] --> C["Configuración y Comprobar pedido<br/>14 días atrás y 14 adelante"]
-  C --> G["Leer rama y Leer CSV publicado<br/>en el mismo commit"]
+  C --> G["Leer rama, Leer CSV y estado publicados<br/>en el mismo commit"]
   G --> S["Buscar en la Sunass"] --> E["Elegir fichas<br/>solo cortes nuevos o cambiados"]
   E --> P["Bajar ficha y Leer ficha<br/>PDF, una por segundo"]
   P --> M["Preguntar la causa (modelo)<br/>apagado; solo si la ficha no la deja clara"]
@@ -61,6 +61,7 @@ El límite de una de cada cinco es una propuesta (`PERDIDA_MAXIMA` en `n8n/lib/c
 
 - Si en el registro cambian el horario, el tipo, el estado, el motivo o la empresa.
 - Si el corte empezó hace dos días o menos, o todavía no empieza (`revisar_dias` = 2). El PDF puede corregirse sin que cambie el registro, que no da la versión de la ficha.
+- Si la ficha falló en una corrida anterior (`por_releer` en `estado.json`). Si esa corrida pidió otras fechas, sigue anotada hasta la que las vuelva a pedir.
 - Si el corte comparte empresa y horario con uno de los anteriores, para reconocer duplicados.
 
 El plazo de dos días es una propuesta con una medida corta detrás. Se compararon 181 fichas de los cortes más recientes, del 26 de diciembre hacia atrás, con su copia de unas 25 horas antes: ninguna cambió en lo que se publica. Con esa muestra, hasta un 2 % podría corregirse en un día sin que se vea. En el registro, uno de 443 cortes cambió en ese tiempo, y ese sí se vuelve a leer.
@@ -89,7 +90,7 @@ La alerta usa las horas seguidas sin agua en la zona y la densidad del distrito:
 
 El rojo, el amarillo desde 6 horas y el uso de la densidad los pidió el responsable de los datos. El naranja, los tramos menores de 6 horas y el límite de 1500 son una propuesta y se pueden cambiar.
 
-`n8n/test/e2e-cortes.mjs` corre este mismo archivo en n8n de verdad, con Sunass, GitHub y modelo falsos, y el CI lo repite en las dos versiones. Prueba una ficha caída, su recuperación, una corrida sin novedades, un motivo corregido, todas las fichas caídas, una falla en cada una de las tres escrituras a GitHub, otra corrida que publica a la vez y el modelo encendido.
+`n8n/test/e2e-cortes.mjs` corre este mismo archivo en n8n de verdad, con Sunass, GitHub y modelo falsos, y el CI lo repite en las dos versiones. Prueba una ficha caída, su recuperación, una corrida sin novedades, un motivo corregido, todas las fichas caídas, una falla en cada una de las tres escrituras a GitHub, otra corrida que publica a la vez, el modelo encendido y un duplicado que llega cuando la ficha de su gemelo no abre.
 
 **Cuánto tarda.** Con una ficha por segundo, 441 fichas tomaron 8 minutos, y la repetición, con 20 fichas, 26 segundos. A ese ritmo una carga de 31 días, con unas 1200 fichas, tomaría unos 22 minutos (cálculo, no medida). El flujo se corta a los 60. En esas pruebas el modelo y la Sunass eran locales: con los de verdad tarda algo más.
 
@@ -97,7 +98,7 @@ El rojo, el amarillo desde 6 horas y el uso de la densidad los pidió el respons
 
 1. **Probar la Sunass desde ese n8n.** Es la línea «Sunass, cortes de agua» del flujo de una sola vez [`probar-fuentes`](../probar-fuentes/enso-n8n-probar-fuentes.json), en el [paso 10 de la guía](../../docs/n8n.md#puesta-al-día-en-una-sola-sesión). No está medido si responde desde AWS. Si responde con un bloqueo no se evade: tendría que correr en el [servidor del Perú](../../docs/servidor-peru.md).
 2. **Decidir si se usa un modelo.** Sin él, las causas que la ficha no deja claras quedan `pendiente`; en la tabla de hoy las resolvió el modelo en 121 de 1184 cortes. Para usarlo hay que poner `usar_modelo` en `si` y aceptar que el texto libre de esas fichas sale hacia el proveedor. El flujo trae `gemini-3.5-flash-lite`, solo para la prueba. Se puede reemplazar el nodo «Gemini» por otro modelo de chat que admita herramientas, por ejemplo con la credencial `OpenAI ENSO (n8n)`, y se conecta a «Preguntar la causa» y a «Agente investigador». Con otro modelo hay que volver a medir los aciertos.
-3. **Revisar las credenciales.** Los cinco nodos de GitHub deben mostrar `GitHub ENSO (n8n)`. Las claves se escriben solo en n8n.
+3. **Revisar las credenciales.** Los seis nodos de GitHub deben mostrar `GitHub ENSO (n8n)`. Las claves se escriben solo en n8n.
 4. **Python es opcional.** Si ese n8n tiene ejecutor de Python, actúan las reglas en Python. Si no, actúa el respaldo en JavaScript, con las mismas reglas. El campo `reglas` del resumen dice cuál actuó.
 5. **Probar sin tocar los datos.** En «Configuración», cambiar `rama` por una de prueba, creada desde `data-cortes-agua`, y ejecutar a mano.
 6. **Poner el «Error workflow»**, como en los otros flujos. Sin él, una corrida con error queda guardada en n8n pero no avisa a nadie.
@@ -105,13 +106,14 @@ El rojo, el amarillo desde 6 horas y el uso de la densidad los pidió el respons
 
 ## Límites
 
-- La hora de retorno es la que anuncia la empresa. No confirma que el agua volvió.
+- La hora de retorno es la que anuncia la empresa. No confirma que el agua volvió. El registro da dos, la de restablecimiento y la de reapertura: vale la más tardía y, si se separan más de tres días o una no es posterior al inicio, la que resulta creíble. Es la regla de `_fin` en `python/enso/tablero/ext_sunass.py`. Si ninguna es posterior al inicio, `horario_dudoso` dice `si` y el corte no lleva color.
 - La densidad es el promedio del distrito: una ciudad dentro de un distrito extenso queda por debajo del límite.
 - Las fichas traen nombre y correo de trabajadores. No se copian al CSV ni a `estado.json`. Con el modelo encendido se quitan antes de llamarlo, pero en el texto libre podría escaparse un nombre: por eso viene apagado.
 - Una fila publicada no se vuelve a leer si solo cambia una regla de causas, ni si la empresa corrige el PDF de un corte que empezó hace más de dos días.
 - Si se relee una ficha cuya causa halló el modelo, se conserva esa causa mientras el motivo sea el mismo.
 - La causa del corte 079299 está mal: es un mantenimiento programado y dice «Falla de bomba o pozo».
-- `python/enso/tablero/ext_sunass.py` ya lee el mismo registro para contar los cortes en curso por departamento. Este flujo agrega distrito, dirección, causa y alerta. Que el sitio lea el CSV sería otro cambio.
+- El Tablero ya lee este CSV: `python/enso/tablero/ext_sunass_detalle.py` toma de él el distrito, la dirección, la causa y los cortes anunciados. Si se quita o se renombra una de las columnas que exige, la prueba `el CSV trae todas las columnas que exige el Tablero` falla.
+- Si las dos horas de retorno de un corte están mal escritas y dicen lo mismo, no hay con qué notarlo.
 
 ## Si se aprueba
 

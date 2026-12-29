@@ -62,6 +62,39 @@ test('el registro falla si cambian sus columnas, faltan filas o hay cortes fuera
   assert.throws(() => L.leerRegistro(REGISTRO, { desde: '2026-12-01', hasta: '2026-12-14' }), /fuera del rango/);
 });
 
+/** El registro con otras horas en un corte: inicio y las dos previstas, como las escribe la Sunass. */
+function conHoras(codigo, ...horas) {
+  const tr = REGISTRO.match(/<tr\b[\s\S]*?<\/tr>/g).find((f) => f.includes(codigo));
+  const pendientes = [...horas];
+  const html = REGISTRO.replace(tr, tr.replace(/\d\d\/\d\d\/\d\d \d\d:\d\d(?!:)/g, () => pendientes.shift()));
+  assert.equal(pendientes.length, 0);
+  return L.leerRegistro(html, DICIEMBRE).find((f) => f.codigo === codigo);
+}
+
+test('una hora de retorno con el mes o el día mal escrito no se publica como un corte de cientos de horas', () => {
+  const retorno = (...horas) => conHoras('078838', ...horas).retorno;
+  // 079643 y 079661, con el día de inicio dentro del rango de prueba: el error estuvo en una columna y en la otra.
+  assert.equal(retorno('05/12/26 11:00', '06/12/26 15:00', '06/01/27 14:00'), '2026-12-06 15:00');
+  assert.equal(retorno('05/12/26 05:00', '12/12/26 12:00', '05/12/26 12:00'), '2026-12-05 12:00');
+  assert.equal(retorno('05/12/26 09:00', '05/12/26 09:00', '05/12/26 18:00'), '2026-12-05 18:00', 'una hora igual al inicio no cuenta');
+  assert.equal(retorno('05/12/26 09:00', '05/11/26 18:00', '05/12/26 17:00'), '2026-12-05 17:00', 'ni una anterior');
+  assert.equal(retorno('05/12/26 09:00', '05/12/26 18:00', '05/12/26 17:00'), '2026-12-05 18:00');
+  assert.equal(retorno('11/12/26 12:00', '11/01/27 18:00', '11/01/27 18:00'), '2027-01-11 18:00', '079044: un corte de un mes, si las dos horas lo dicen');
+  assert.equal(retorno('05/12/26 09:00', '08/12/26 18:00', '05/12/26 18:00'), '2026-12-08 18:00', 'justo tres días no es un error');
+  const dudoso = (...horas) => L.armarFila(conHoras('078838', ...horas), L.leerFicha(FICHAS['078838'], '078838'), GEO).horario_dudoso;
+  assert.deepEqual([dudoso('05/12/26 09:00', '05/12/26 09:00', '05/12/26 09:00'), dudoso('05/12/26 09:00', '04/12/26 18:00', '04/12/26 17:00'), dudoso('05/12/26 09:00', '05/12/26 18:00', '05/12/26 17:00')], ['si', 'si', 'no']);
+});
+
+test('el flujo y el sitio eligen la misma hora de retorno', () => {
+  const horas = ['2026-12-05 09:00', '2026-12-05 12:00', '2026-12-05 18:00', '2026-12-08 12:00', '2026-12-08 12:01', '2026-11-05 18:00', '2027-01-05 18:00'];
+  const casos = horas.flatMap((a) => horas.map((b) => [a, b]));
+  const fuente = leer('../python/enso/tablero/ext_sunass.py');
+  const regla = `${/^DISTAN = .*$/m.exec(fuente)[0]}\n${/^def _fin[\s\S]*?\n\n/m.exec(fuente)[0]}`;
+  const programa = `import json, sys\nfrom datetime import datetime, timedelta\n${regla}\nh = lambda t: datetime.strptime(t, "%Y-%m-%d %H:%M")\nprint(json.dumps([_fin(h("2026-12-05 09:00"), h(a), h(b)).strftime("%Y-%m-%d %H:%M") for a, b in json.load(sys.stdin)]))`;
+  const sitio = JSON.parse(execFileSync('python3', ['-I', '-c', programa], { input: JSON.stringify(casos), encoding: 'utf8' }));
+  assert.deepEqual(casos.map((c) => L.retornoDe('2026-12-05 09:00', ...c)), sitio);
+});
+
 test('las fechas: 31 días sí, 32 no, y nunca una que no existe', () => {
   assert.deepEqual(L.comprobarPedido('2026-12-16', '2026-12-26').hastaSunass, '26/12/2026');
   assert.ok(L.comprobarPedido('2026-12-01', '2026-12-31'));
@@ -91,6 +124,15 @@ test('solo se piden las fichas nuevas o cambiadas y las que comparten empresa y 
   assert.deepEqual(pide(previas, [...filas, gemelo]), ['078838', '078839']);
 });
 
+test('una ficha que falló se vuelve a pedir con su grupo, aunque el registro no haya cambiado', () => {
+  const filas = L.leerRegistro(REGISTRO, DICIEMBRE);
+  const gemelo = { ...filas.find((f) => f.codigo === '078838'), codigo: '078839' };
+  const previas = ['079192', '078838', '078367'].map(filaDe).map((f) => ({ ...f, causa_origen: 'ficha' }));
+  const todas = [...previas, { ...previas[1], codigo: '078839' }]; // salieron los dos porque una ficha no abrió
+  const pide = (porReleer) => L.fichasPorLeer([...filas, gemelo], todas, { modelo: false, revisarDesde: '2026-12-16', porReleer }).map((r) => r.codigo).sort();
+  assert.deepEqual([pide([]), pide(['078838']), pide(['999999'])], [[], ['078838', '078839'], []]);
+});
+
 test('el día de revisión se cuenta en hora de Lima', () => {
   assert.equal(L.diaDeRevision(2, Date.parse('2026-12-28T03:00:00Z')), '2026-12-25', 'en Lima todavía es 27');
   assert.equal(L.diaDeRevision(2, Date.parse('2026-12-28T05:00:00Z')), '2026-12-26');
@@ -109,10 +151,10 @@ test('al releer una ficha se conserva la causa que halló el modelo, salvo que c
 // ---- Fichas que faltan ----
 
 /** Corre un nodo Code con las salidas de los nodos anteriores que se le den. */
-function correrNodo(archivo, salidas, entrada = [], nombres = []) {
+function correrNodo(archivo, salidas, entrada = [], nombres = [], mas = {}) {
   const $ = (n) => ({ isExecuted: n in salidas, first: () => ({ json: salidas[n] }) });
   const $input = { all: () => entrada.map((json) => ({ json })), first: () => ({ json: entrada[0] }) };
-  return new Function('$', '$input', ...nombres, leer(`nodes/cortes-${archivo}`))($, $input, ...nombres.map((n) => L[n]))[0].json;
+  return new Function('$', '$input', ...nombres, ...Object.keys(mas), leer(`nodes/cortes-${archivo}`))($, $input, ...nombres.map((n) => L[n]), ...Object.values(mas))[0].json;
 }
 
 test('los nodos aplican las reglas: juntar conserva la causa hallada y elegir respeta usar_modelo', () => {
@@ -123,13 +165,26 @@ test('los nodos aplican las reglas: juntar conserva la causa hallada y elegir re
   assert.deepEqual([filas[0].causa, pendientes], ['Cambio de válvula', 0]);
 
   const previas = L.escribirCsv(['079192', '078838', '078367'].map((c) => ({ ...filaDe(c), causa_origen: c === '078367' ? 'pendiente' : 'ficha' })));
-  const pide = (usar_modelo, revisar_dias = '2', csv = { statusCode: 200, data: previas }) => correrNodo('elegir-fichas.js', { 'Configuración': { usar_modelo, revisar_dias },
-    'Leer rama': { statusCode: 200, body: { commit: { sha: 'a', commit: { tree: { sha: 'b' } } } } }, 'Leer CSV publicado': csv,
+  const pide = (usar_modelo, revisar_dias = '2', csv = { statusCode: 200, data: previas }, estado = { statusCode: 404 }) => correrNodo('elegir-fichas.js', { 'Configuración': { usar_modelo, revisar_dias },
+    'Leer rama': { statusCode: 200, body: { commit: { sha: 'a', commit: { tree: { sha: 'b' } } } } }, 'Leer CSV publicado': csv, 'Leer estado publicado': estado,
     'Comprobar pedido': DICIEMBRE }, [{ data: REGISTRO }], ['leerCsv', 'leerRegistro', 'fichasPorLeer', 'diaDeRevision']);
   assert.deepEqual([pide('si').fichas.map((f) => f.codigo), pide('no').fichas.length, pide('no').commit, pide('no').arbol], [['078367'], 0, 'a', 'b']);
   assert.equal(pide('no', '2', { statusCode: 404 }).previas.length, 0, 'sin archivo todavía, empieza de cero');
   assert.throws(() => pide('no', '2', { statusCode: 503 }), /503 al leer el CSV publicado/);
+  // 078838 falló en la corrida anterior; 070001 falló en una que pidió otras fechas y sigue anotada.
+  const conEstado = pide('no', '2', undefined, { statusCode: 200, data: JSON.stringify({ por_releer: ['078838', '070001'] }) });
+  assert.deepEqual([conEstado.fichas.map((f) => f.codigo), conEstado.por_releer], [['078838'], ['070001']]);
+  assert.throws(() => pide('no', '2', undefined, { statusCode: 503 }), /503 al leer el estado publicado/);
   assert.equal(pide('no', '100000').fichas.length, 3, 'revisar_dias sale de la configuración');
+});
+
+test('el estado anota las fichas por releer: las que fallaron ahora y las de otras fechas', () => {
+  const fila = corte('1');
+  const salidas = { 'Elegir fichas': { previas: [fila], fichas: [1, 2, 3, 4, 5], anterior: '', en_registro: 5, por_releer: ['070001'] }, 'Comprobar pedido': DICIEMBRE,
+    'Reunir filas': { fallas: [{ codigo: '078838', motivo: 'tiempo agotado' }] } };
+  const mas = { conAlertas: (f) => f, GEO: 0, DENSIDAD: 0 };
+  const { resumen } = correrNodo('armar-csv.js', salidas, [{ filas: [fila], anulados: [], mismo_corte: [] }], ['comprobarSalida', 'escribirCsv', 'resultadoDe'], mas);
+  assert.deepEqual(resumen.por_releer, ['070001', '078838']);
 });
 
 test('una ficha caída no detiene la corrida; más de una de cada cinco, o todas, sí', () => {
@@ -359,6 +414,18 @@ test('las palabras sueltas no pisan el motivo que marcó la empresa', () => {
   for (const [motivo, detalle, causa] of casos) assert.equal(L.causaDe('IMPREVISTA', motivo, detalle).causa, causa, detalle);
 });
 
+test('una quebrada que se activó explica el corte; una en el nombre del lugar, no', () => {
+  const causa = (detalle) => L.causaDe('IMPREVISTA', 'Rotura de tubería de agua potable', detalle).causa;
+  for (const lugar of ['ROTURA DE TUBERIA EN AA.HH. QUEBRADA VERDE', 'AAHH QUEBRADA VERDE: SE ACTIVO LA BOMBA TRAS REPARAR LA TUBERIA', 'TUBERIA ROTA, DESBORDE DE BUZON EN QUEBRADA SECA']) {
+    assert.equal(causa(lugar), 'Rotura de tubería de agua potable', lugar);
+  }
+  // Fichas reales 078585, 078853, 079013 y 079025, resumidas.
+  for (const activa of ['POR ACTIVACION DE QUEBRADAS QUE ALIMENTAN LA CAPTACION', 'POZO BARRANCOS, QUEBRADA FERNANDEZ CAUDAL ALTO', 'EN LA QUEBRADA FERNANDEZ DEBIDO A SU ACTIVACION DE LA MISMA',
+    'SE ACTIVARON QUEBRADAS ORIGINANDO QUE EL CAUCE VULNERE LOS SOPORTES', 'LA QUEBRADA SE ACTIVÓ Y ROMPIÓ LA TUBERÍA', 'DESBORDE DE LA QUEBRADA']) {
+    assert.equal(causa(activa), 'Lluvia, huaico o agua turbia', activa);
+  }
+});
+
 test('los nombres sueltos salen del texto que va al modelo y las palabras del corte se quedan', () => {
   assert.equal(L.sinPersonas('FUGA J PRUEBA-RVC COORDINAR CON TEC JUANA PRUEBA QUISPE (SZ)', ''), 'FUGA [nombre]-RVC COORDINAR CON TEC [nombre] (SZ)');
   assert.equal(L.sinPersonas('TUBO ROTO REPORTA CAPATAZ PRUEBA Y OPERARIO JUANA PRUEBA GRUPO FUNCIONAL', ''), 'TUBO ROTO REPORTA [nombre] Y OPERARIO [nombre] GRUPO FUNCIONAL');
@@ -391,6 +458,20 @@ test('cortes de agua: se importa apagado, sin formulario abierto a internet, y e
   const escriben = flujo.nodes.filter((n) => n.type.endsWith('.httpRequest') && n.parameters.method !== 'GET' && n.parameters.url.includes('/repos/'));
   assert.deepEqual(escriben.map((n) => `${n.parameters.method} ${n.parameters.url.split('}}/').pop()}`), ['POST git/trees', 'POST git/commits', "PATCH git/refs/heads/{{ $('Configuración').first().json.rama }}"]);
   assert.match(nodo('Leer CSV publicado').parameters.url, /\?ref=\{\{ \$json\.body\.commit\?\.sha \}\}$/, 'el CSV se lee en el commit del que sale el nuevo');
+  assert.match(nodo('Leer estado publicado').parameters.url, /\?ref=\{\{ \$\('Leer rama'\)\.first\(\)\.json\.body\.commit\?\.sha \}\}$/, 'y el estado, en el mismo');
+});
+
+test('el CSV trae todas las columnas que exige el Tablero', () => {
+  const [, lista] = /_COLUMNAS = \{([^}]+)\}/.exec(leer('../python/enso/tablero/ext_sunass_detalle.py'));
+  const exige = [...lista.matchAll(/"(\w+)"/g)].map((m) => m[1]);
+  assert.ok(exige.length > 10);
+  assert.deepEqual(exige.filter((c) => !L.COLUMNAS.includes(c)), []);
+});
+
+test('la Sunass recibe el nombre del proyecto en cada pedido', () => {
+  const pedidos = flujo.nodes.filter((n) => n.parameters.url?.includes('sunass'));
+  assert.deepEqual(pedidos.map((n) => n.name), ['Buscar en la Sunass', 'Bajar ficha']);
+  for (const n of pedidos) assert.match(n.parameters.headerParameters?.parameters.find((h) => h.name === 'User-Agent')?.value ?? '', /^Observatorio-ENSO-Peru\/\S+ \(\+https:\/\/github\.com\/PillB\/observatorio-enso-peru;/, n.name);
 });
 
 test('cortes de agua: conexiones y referencias entre nodos existen', () => {
