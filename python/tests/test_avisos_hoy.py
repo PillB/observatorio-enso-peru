@@ -122,7 +122,7 @@ def test_la_portada_abierta_toda_la_noche_avanza_con_la_hora(site, browser):  # 
         expect(lugar).to_contain_text("Nivel más alto en los próximos días: Rojo")
         franja.evaluate("e => { e.dataset.marca = 'la misma'; }")
         franja.locator("summary").click()
-        mapa = franja.locator('a[href="#/noticias"]')
+        mapa = franja.locator('a[href="#/noticias?ver=mapa"]')
         mapa.focus()
         pg.clock.fast_forward("00:05:00")
         expect(franja).to_have_attribute("data-marca", "la misma")
