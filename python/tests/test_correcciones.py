@@ -491,6 +491,56 @@ def test_a_true_red_above_the_error_is_still_told_as_red():
     assert fixed["corrections"] and said in texts(fixed, unread["edition"])
 
 
+def test_a_true_red_after_the_error_still_goes_down():
+    """El aviso se leyó mal en naranja y después subió a rojo de verdad. Al corregir solo el naranja (``--decia``), «Piura baja de rojo a amarillo»
+    desaparecía, y quien recibió el rojo no se enteraba."""
+    orange = build([aviso(rank=2, deps=("20",))], build([]), hours=1)
+    red = build([aviso(deps=("20",))], orange, hours=2)
+    at = orange["editionAt"]
+    fix = row(hasta=red["editionAt"], lugares={"20": place(decia="naranja", edicion=orange["edition"], fecha=at, enviado=at)})
+    down = build([aviso(rank=1, deps=("20",))], red, [fix], hours=4)
+    assert ids(down) == [fix["id"]] and drops(down, down["edition"]) == ["Piura baja de rojo a amarillo."]
+
+
+def test_a_drop_corrected_by_another_warning_remembers_what_was_told():
+    """La baja del 462 (naranja mal leído, después rojo cierto) llegó a naranja por un 470 mal leído. Al corregir primero el 470 y después el 462, sigue
+    siendo una baja desde el rojo."""
+    one, other = (lambda rank: aviso(rank=rank, deps=("20",))), aviso(rank=2, deps=("20",), **HUAICO)
+    orange = build([one(2)], build([]), hours=1)
+    red = build([one(3)], orange, hours=2)
+    down = build([one(1), other], red, hours=3)
+    assert drops(down, down["edition"]) == ["Piura baja de rojo a naranja."]
+    at = down["editionAt"]
+    first = row(id="2026-11-10-aviso-470", clave=OTHER_KEY, hasta=at, lugares={"20": place(decia="naranja", dice="ninguno", edicion=down["edition"], fecha=at, enviado=at)})
+    fixed = build([one(1)], down, [first], hours=5)
+    assert drops(fixed, down["edition"]) == ["Piura baja de rojo a amarillo."]
+    at = orange["editionAt"]
+    second = row(hasta=red["editionAt"], lugares={"20": place(decia="naranja", edicion=orange["edition"], fecha=at, enviado=at)})
+    both = build([one(1)], fixed, [first, second], hours=6)
+    assert drops(both, down["edition"]) == ["Piura baja de rojo a amarillo."]
+
+
+def test_a_drop_from_before_we_kept_what_was_told_stays_as_it_was():
+    """Las bajas de las ediciones ya publicadas no traen ``toldRanks``: no se sabe si alguna frase dijo ese rojo, y no se da por cierto."""
+    old = {"from": 3, "was": {KEY: [3, 3]}}
+    assert C._level_before(old, {KEY: (2, 1)}) == 1
+    assert C._level_before({**old, "toldRanks": {KEY: 3}}, {KEY: (2, 1)}) == 3
+
+
+def test_a_red_no_sentence_gave_does_not_make_the_drop_true():
+    """El 462 se leyó mal en naranja y después en rojo, pero ninguna frase dio ese rojo en Piura: ya lo tenía por otro aviso. La corrección nombra el
+    naranja, que es lo que dijimos, y ese rojo era del mismo error: Piura no bajó desde ahí por él."""
+    other = aviso(deps=("20",), **HUAICO)
+    orange = build([aviso(rank=2, deps=("20",)), other], build([other], build([])), hours=1)
+    red = build([zoned({"20": 3, "24": 3}), other], orange, hours=2)
+    red["recent"][0]["changes"] = [c for c in red["recent"][0]["changes"] if "20" not in (c.get("deps") or [])]
+    at = orange["editionAt"]
+    fix = row(hasta=red["editionAt"], lugares={"20": place(decia="naranja", dice="ninguno", edicion=orange["edition"], fecha=at, enviado=at)})
+    alone = {**red, "events": [e for e in red["events"] if e["key"] == KEY]}
+    down = build([], alone, [fix], hours=4)
+    assert ids(down) == [fix["id"]] and drops(down, down["edition"]) == ["Tumbes baja de rojo a sin avisos."]
+
+
 def test_only_the_reading_of_that_same_warning_makes_its_level_true():
     """Que otro río se haya leído después de la comprobación no hace cierto el error de este; ni una lectura nueva de este, lo que dijo una baja
     de antes, cuando todavía se leía."""

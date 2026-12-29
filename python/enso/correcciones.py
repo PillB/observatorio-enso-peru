@@ -367,11 +367,12 @@ class Fixes:
     def _with_before(self, c: dict) -> dict:
         """Una baja, con lo que cada aviso decía ahí en la publicación anterior (``was``: {clave: [hoy, lo más alto]}): si después se
         corrige uno, se sabe de qué nivel bajó de verdad. ``unreadKeys``: {clave: nivel} de los que ese día nadie pudo volver a leer, que no
-        se sabe si bajaron."""
+        se sabe si bajaron. ``toldRanks``: {clave: el nivel más alto que alguna frase le dio ahí}."""
         if c["rule"] != DROP:
             return c
         unread = {a["key"]: a["rank"] for a in self.unread if c["dep"] in a["deps"]}
-        return {**c, "was": {e["key"]: [B.rank_now_in(e, c["dep"]), B.rank_in(e, c["dep"])] for e in self.was if c["dep"] in e["deps"]},
+        was = {e["key"]: [B.rank_now_in(e, c["dep"]), B.rank_in(e, c["dep"])] for e in self.was if c["dep"] in e["deps"]}
+        return {**c, "was": was, "toldRanks": {key: max((s.ranks.get(c["dep"], 0) for s in self.said if key in s.keys), default=0) for key in was},
                 **({"unreadKeys": unread} if unread else {})}
 
     def mark(self, recent: list[dict]) -> list[dict]:
@@ -453,7 +454,7 @@ class Fixes:
         equivocado tampoco se enteraba del naranja, que es cierto."""
         moved = (lambda s: s["rank"] < c["from"]) if c["rule"] == DROP else (lambda s: s["rank"] > c["from"])
         s = next((s for s in self.segs if c["rule"] in LEVEL and s["code"] == c.get("dep") and moved(s)), None)
-        return {**B.dep_change(s, c["from"], list(self.evs.values()), B.unread_in(c)), **{k: c[k] for k in ("was", "unreadKeys") if k in c}} if s else None
+        return {**B.dep_change(s, c["from"], list(self.evs.values()), B.unread_in(c)), **{k: c[k] for k in ("was", "toldRanks", "unreadKeys") if k in c}} if s else None
 
 
 def _each(c: Any, fix: Callable[[Any], Any]) -> Any:
@@ -525,7 +526,14 @@ def _level_before(c: dict, caps: dict[str, tuple[int, int]]) -> int:
     """El nivel antes de una baja, con lo que decía de verdad cada aviso corregido (``caps``). Las ediciones de antes de guardar ``was``:
     el nivel era el del aviso que se corrige."""
     was = c.get("was") or {key: [c["from"], c["from"]] for key in caps}
-    return _level_of([[min(rank, caps.get(key, (rank, rank))[1]) for rank in ranks] for key, ranks in was.items()])
+    told = c.get("toldRanks") or {}
+    return _level_of([_true_ranks(ranks, *caps[key], told.get(key, 0)) if key in caps else ranks for key, ranks in was.items()])
+
+
+def _true_ranks(ranks: list[int], said: int, says: int, told: int) -> list[int]:
+    """[hoy, lo más alto] de un aviso corregido, sin el error. Si ese día regía en un nivel más alto que el error, y alguna frase lo dijo (``told``),
+    ese era cierto: quien corrigió eligió el otro (``--decia``). Uno que ninguna frase dijo pudo ser del mismo error."""
+    return ranks if min(ranks[0], told) > said else [min(rank, says) for rank in ranks]
 
 
 def _hidden(c: dict, caps: dict[str, tuple[int, int]]) -> int:
