@@ -1,0 +1,178 @@
+"""Cuántos cortes de agua, cortes de luz, cierres de vía y daños por huaico **distintos** hubo cada día, para sumarlos desde el 1 de noviembre.
+
+Las cifras de estas filas son una foto: cuántos hay ahora. Sumar las fotos de cada día contaría varias veces un corte que dura tres.
+Aquí cada uno se cuenta una vez, el día en que empezó, desde las tablas que los flujos del equipo guardan en ramas de solo datos. Va en
+la fila del país que ya existe, sin agregar otra::
+
+    "acumula": {"nuevos": {"desde": "2026-12-01", "dias": 1, "valores": [50, 52, …]}}
+
+* **Desde cuándo.** ``desde`` es el primer día con datos, y nunca antes del 1 de noviembre. Si es posterior, el total es parcial y la pantalla dice desde qué día.
+* **Hasta el último día completo de su tabla**, y nunca hoy, que está a medias. Una tabla que dejó de actualizarse no dice que después no hubo ninguno: sus
+  días que faltan no son ceros. ``atraso`` es cuántos días le faltan para llegar a ayer, y la pantalla dice entonces hasta qué día cuenta.
+* **Agua.** Cada código de la SUNASS es un corte: si la empresa lo partió en dos códigos, son dos (cerca del 3 %). Uno anunciado que no empezó
+  no cuenta. La tabla empieza el 1 de diciembre; noviembre y el año pasado salen de ``series-referencia.json``, contados igual, de la misma fuente.
+  Es un mínimo: hay empresas que dejan de registrar.
+* **Luz.** Los registros repetidos y los que la fuente retiró no cuentan. Una falla del sistema nacional deja un registro por empresa y por zona: el 26 de
+  diciembre fueron 65 entre las 00:04 y las 00:06. Cuentan todos, porque así los da la fuente, y ``juntos`` dice qué día y cuántos, para que el cambio se mida sin ellos.
+* **Vías.** Un tramo cuenta el primer día en que un reporte lo da por interrumpido. El primer reporte es del 20 de diciembre: ese día entran
+  también los que ya estaban cerrados.
+* **Huaicos.** Tramos con un huaico, por la fecha del hecho. Es un mínimo: lo que se reparó antes del 20 de diciembre no está en la tabla. Un tramo cerrado
+  por un huaico está en las dos cuentas, y por eso no se suman entre sí.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+from collections import Counter
+from datetime import date, datetime, timedelta
+from typing import Callable, Iterable, NamedTuple
+
+from . import ext_luz, ext_mtc_tabla, ext_sunass_detalle
+from .ext_base import LIMA, Contexto, FuenteCaida
+from .ext_serie import referencia
+
+INICIO = date(2026, 11, 1)
+HISTORICO = ext_mtc_tabla.CSV.replace("vias_mtc.csv", "vias_mtc_historico.csv")
+UN_ANIO = timedelta(days=364)
+#: Lo anterior a las tablas y el año pasado, contado igual (``series-referencia.json``).
+REFERENCIA = {"agua-cortes:PE/nuevos": "agua-cortes-nuevos:PE"}
+
+
+#: Registros de luz que empiezan en estos minutos, y desde cuántos se tratan como un solo hecho del sistema.
+MINUTOS_JUNTOS, SON_JUNTOS = timedelta(minutes=10), 20
+
+
+class Cuenta(NamedTuple):
+    """El día en que empezó cada hecho, el último día que la tabla llegó a ver, que puede estar a medias, y los hechos anotados muchas veces."""
+
+    dias: list[date]
+    ultimo: date
+    juntos: dict[date, int] = {}
+
+
+def _filas(cuerpo: bytes, columnas: set[str], que: str) -> list[dict]:
+    lector = csv.DictReader(io.StringIO(cuerpo.decode("utf-8-sig", errors="replace")))
+    if faltan := columnas - set(lector.fieldnames or []):
+        raise FuenteCaida(f"la tabla de {que} ya no trae {sorted(faltan)[:3]}")
+    filas = list(lector)
+    if not filas or any(None in f or None in f.values() for f in filas):
+        raise FuenteCaida(f"la tabla de {que} llegó vacía o cortada")
+    return filas
+
+
+def _hora(texto: str) -> datetime:
+    try:
+        return datetime.fromisoformat(texto)
+    except ValueError as exc:
+        raise FuenteCaida(f"una hora de la tabla no se lee: {texto[:30]!r}") from exc
+
+
+def agua(cuerpo: bytes, hoy: date) -> Cuenta:
+    """El día en que empezó cada corte de agua. Un corte es un código de la fuente. Hasta dónde llega la tabla lo dicen los cortes imprevistos: hay unos
+    treinta al día, y los programados se anotan con semanas de anticipación."""
+    filas = _filas(cuerpo, {"codigo", "inicio", "tipo"}, "cortes de agua")
+    vistos = [d for f in filas if f["tipo"] == "imprevista" and (d := _hora(f["inicio"]).date()) <= hoy]
+    if not vistos:
+        raise FuenteCaida("la tabla de cortes de agua no trae ninguno imprevisto y no se sabe hasta qué día llega")
+    return Cuenta([_hora(inicio).date() for inicio in {f["codigo"]: f["inicio"] for f in filas}.values()], max(vistos))
+
+
+def _juntos(inicios: list[datetime]) -> dict[date, int]:
+    """{día: cuántos} de los que empezaron casi a la vez. Los programados no entran: que veinte empiecen a las 6 de la mañana es costumbre, y no una falla."""
+    van, grupo = {}, []
+    for t in [*sorted(inicios), None]:
+        if grupo and (t is None or t - grupo[0] > MINUTOS_JUNTOS):
+            if len(grupo) >= SON_JUNTOS:
+                dia = grupo[0].astimezone(LIMA).date()
+                van[dia] = van.get(dia, 0) + len(grupo)
+            grupo = []
+        grupo.append(t)
+    return van
+
+
+def luz(cuerpo: bytes, _hoy: date) -> Cuenta:
+    cortes, registrado = ext_luz.tabla(cuerpo)
+    inicios = [c["inicio"] for c in cortes]
+    return Cuenta([t.astimezone(LIMA).date() for t in inicios], registrado.astimezone(LIMA).date(), _juntos([c["inicio"] for c in cortes if c["motivo"] != "Programado"]))
+
+
+def vias(cuerpo: bytes, _hoy: date) -> Cuenta:
+    """El primer reporte en que cada tramo figura interrumpido."""
+    primero: dict[str, date] = {}
+    filas = [(_hora(f["reporte"][:10]).date(), f) for f in _filas(cuerpo, {"reporte", "codigo", "estado"}, "reportes de vías")]
+    for dia, f in filas:
+        if f["estado"] == "interrumpido":
+            primero[f["codigo"]] = min(dia, primero.get(f["codigo"], dia))
+    return Cuenta(list(primero.values()), max(dia for dia, _ in filas))
+
+
+_HUAICO = "huaico"
+
+
+def huaicos(cuerpo: bytes, _hoy: date) -> Cuenta:
+    filas = _filas(cuerpo, {"codigo", "evento", "fecha_evento", "ocurrencia", "ultimo_reporte"}, "vías")
+    suyas = {f["codigo"]: f for f in filas if f["fecha_evento"] and _HUAICO in ext_mtc_tabla.con_huaicos(f["evento"], f["ocurrencia"]).lower()}
+    return Cuenta([_hora(f["fecha_evento"]).date() for f in suyas.values()], max(_hora(f["ultimo_reporte"][:10]).date() for f in filas))
+
+
+#: Fila del país → (nombre de la cuenta, clave, dirección, lector).
+CUENTAS: tuple[tuple[str, str, str, str, Callable], ...] = (
+    ("agua-cortes:PE", "nuevos", ext_sunass_detalle.CLAVE, ext_sunass_detalle.CSV, agua),
+    ("luz-cortes:PE", "nuevos", "cortes-luz-copia.csv", ext_luz.CSV, luz),
+    ("vias:PE", "nuevos", "vias-mtc-historico.csv", HISTORICO, vias),
+    ("vias:PE", "huaicos", ext_mtc_tabla.CLAVE, ext_mtc_tabla.CSV, huaicos),
+)
+
+
+def _antes(cual: str, van: dict[date, int]) -> dict[date, int]:
+    """Lo de la referencia, solo en los días anteriores al primero de la tabla."""
+    antes = {date.fromisoformat(d): n for d, n in referencia().get(REFERENCIA.get(cual, ""), {}).items()}
+    return {d: n for d, n in antes.items() if INICIO <= d and (not van or d < min(van))}
+
+
+def _hace_un_anio(cual: str, dias: list[date]) -> dict:
+    antes = referencia().get(REFERENCIA.get(cual, ""), {})
+    hace = [antes.get((d - UN_ANIO).isoformat()) for d in dias]
+    return {"haceUnAno": hace} if any(n is not None for n in hace) else {}
+
+
+def por_dia(cual: str, cuenta: Cuenta, hoy: date) -> dict | None:
+    """Los de cada día, del primero con datos desde noviembre hasta el último completo. Un día sin ninguno, entre medio, es un cero."""
+    fin = min(hoy, cuenta.ultimo)
+    van = Counter(d for d in cuenta.dias if INICIO <= d < fin)
+    van.update(_antes(cual, van))
+    if not van:
+        return None
+    desde = min(van)
+    son = [desde + timedelta(n) for n in range((fin - desde).days)]
+    juntos = [{"dia": d.isoformat(), "cuantos": n} for d, n in cuenta.juntos.items() if desde <= d < fin]
+    return {"desde": desde.isoformat(), "dias": 1, "valores": [van[d] for d in son], **_hace_un_anio(cual, son), **({"juntos": juntos} if juntos else {})}
+
+
+def lee(ctx: Contexto) -> list[str]:
+    """Actualiza las cuentas en la memoria. Si una tabla no llega, queda la anterior, que termina en su propio día. Devuelve lo que falló.
+    Va antes que los demás lectores: son cuatro archivos chicos, y al final de una corrida larga ya no quedaba tiempo para pedirlos."""
+    memoria, fallas = ctx.estado.setdefault("acumulado", {}), []
+    hoy = ctx.ahora.astimezone(LIMA).date()
+    for id_, que, clave, url, cuenta in CUENTAS:
+        try:
+            memoria[f"{id_}/{que}"] = por_dia(f"{id_}/{que}", cuenta(ctx.pedir(clave, url), hoy), hoy)
+        except FuenteCaida as exc:
+            fallas.append(f"{id_} ({que}): {exc}")
+    return fallas
+
+
+def _con_atraso(serie: dict, hoy: date) -> dict:
+    """Se calcula al publicar: una cuenta que quedó en la memoria envejece aunque su tabla no llegue."""
+    falta = (hoy - date.fromisoformat(serie["desde"])).days - len(serie["valores"])
+    return {**serie, **({"atraso": falta} if falta > 0 else {})}
+
+
+def agrega(estado: dict, indicadores: list[dict], hoy: date) -> None:
+    """Pone ``acumula`` en las filas del país que tienen una cuenta."""
+    por_id = {i["id"]: i for i in indicadores}
+    for cual, serie in estado.get("acumulado", {}).items():
+        id_, _, que = cual.partition("/")
+        if serie and id_ in por_id:
+            por_id[id_].setdefault("acumula", {})[que] = _con_atraso(serie, hoy)

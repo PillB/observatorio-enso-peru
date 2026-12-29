@@ -3,6 +3,7 @@
 // La vigencia se calcula aquí, con la hora de la consulta y el atraso máximo de cada fuente: «vigente» en el documento
 // quiere decir vigente cuando se armó, y un robot detenido lo dejaría «vigente» para siempre.
 import { esDeclaracion } from './declaraciones.js';
+import { todaviaSube } from './cifras.js';
 import { queEntran } from './entrada.js';
 import { esNotaMtc } from './notas-mtc.js';
 import { esEvento } from './reciente.js';
@@ -59,13 +60,22 @@ export const soloInternoDeEjemplo = ({ externo, interno }) => Boolean(interno?.d
 /** Lo interno que puede entrar, ordenar o contar entre lo de afuera: lo inventado, no. */
 export const internoQueCuenta = (docs) => (soloInternoDeEjemplo(docs) ? null : docs.interno);
 
+/** El cambio de una semana a otra, y la semana que mira. Mientras a esa semana le lleguen casos, el cambio dice que bajó lo que todavía sube: el 29 de
+ * diciembre de 2026, leptospirosis salía −23 % junto a un rojo. La fila queda y dice por qué no da la cifra (``cifra``, en cifras.js). */
+const DE_SEMANA = { 'dengue-cambio': 'dengue-se', 'leptospirosis-se-cambio': 'leptospirosis-se' };
+function sinCompletar(lista) {
+  const semana = new Map(lista.filter((i) => Object.values(DE_SEMANA).includes(i.familia)).map((i) => [`${i.familia}:${i.ambito.codigo}`, i]));
+  const suya = (i) => semana.get(`${DE_SEMANA[i.familia]}:${i.ambito.codigo}`) || semana.get(`${DE_SEMANA[i.familia]}:PE`);
+  return lista.map((i) => { const de = DE_SEMANA[i.familia] && suya(i); return de && todaviaSube(de.nombre, de.datosHasta) ? { ...i, porCompletar: true } : i; });
+}
+
 /** Todos los indicadores, del robot y a mano, con su vigencia a la hora ``ahora``. Lo que dijo una autoridad no es un indicador: sale por
  * ``declaracionesDe`` y, si es una nota del MTC sobre un tramo cerrado, por ``notasMtcDe``. */
 export function indicadores(docs, ahora) {
   const { externo } = docs;
   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
   const manuales = (internoQueCuenta(docs)?.registros || []).filter((r) => r.tipo === 'registro_externo');
-  return [...(externo ? queEntran(externo) : []).filter((i) => !esDeclaracion(i) && !esNotaMtc(i)).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...manuales.map((r) => aMano(r, ahora))];
+  return sinCompletar([...(externo ? queEntran(externo) : []).filter((i) => !esDeclaracion(i) && !esNotaMtc(i)).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...manuales.map((r) => aMano(r, ahora))]);
 }
 
 // --- Qué toca a una sede ------------------------------------------------------------------------------------------

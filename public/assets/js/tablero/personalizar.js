@@ -3,7 +3,7 @@
 import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
 import { conHecho, conPendiente, deshace, mismaVista } from './deshacer.js';
-import { conAnchos, conDiseno, conFormula, conMarcas, conMetodo, conNumerosDe, conOculto, conOrden, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
+import { conAnchos, conDiseno, conFormula, conMarcas, conMetodo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
 import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
@@ -13,6 +13,7 @@ import { cabenEn, conNiveles, conNumeros, enSuLugar, idsDe, numeroPor, opciones 
 import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador, queFalta } from './elegir.js';
 import { calcula, tituloDe } from './formulas.js';
 import { chip } from './piezas.js';
+import { periodoDe, PERIODOS } from './periodo.js';
 import { pintor } from './redibujo.js';
 
 const PANTALLA = { 1: 'amanecio', 2: 'viene' };
@@ -382,6 +383,16 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       const cual = PANTALLA[pantalla()], que = [...(cual === 'amanecio' ? suyos(pref) : []), pref.marcas && 'marcas de color', ...deSecciones(cual)].filter(Boolean);
       return que.length ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que.join(', ')}</button>` : '';
     },
+    /** Qué periodo se mira. */
+    periodo: () => pref.periodo,
+    /** Los cuatro periodos, para la cabecera. */
+    periodos: () => html`<div class="tb-periodo" role="group" aria-label="Qué periodo se mira">${PERIODOS.map((p) => html`<button type="button" data-periodo="${p.id}" aria-pressed="${String(p.id === pref.periodo)}">${p.nombre}</button>`)}</div>`,
+    /** En la sala: cuál se mira, en palabras, y el botón que pasa al siguiente. */
+    periodoDicho: () => html`<span class="tb-nota tb-clave">${periodoDe(pref.periodo).nombre}</span>`,
+    otroPeriodo() {
+      const { id, nombre } = PERIODOS[(PERIODOS.findIndex((p) => p.id === pref.periodo) + 1) % PERIODOS.length];
+      return html`<button type="button" class="tb-btn" data-periodo="${id}">Ver ${nombre.toLowerCase()}</button>`;
+    },
     boton: () => (PANTALLA[pantalla()] ? html`<button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button>` : ''),
     avisos: () => (aviso ? [aviso] : []),
     /** Qué quiere decir el número elegido ``id``, para la explicación que sale al tocarlo; null si ya no está. */
@@ -399,6 +410,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       listo: () => dialogo.close(),
       deshacer: () => { const son = hechos; cambia((p) => deshace(p, son), 'Deshecho: se quitó lo que cambió en esta ventana.'); hechos = []; pinta(); },
       siempre: () => cambia(original, 'Volvió la vista original.'),
+      periodo: (id) => cambia((p) => conPeriodoDe(p, id), `Se mira: ${PERIODOS.find((p) => p.id === id).nombre.toLowerCase()}.`),
       ensancha,
       arma,
       agrega,

@@ -47,6 +47,7 @@ function deParte(i) {
 /** «6 de 24 estaciones», «1 180 m³/s» o «38 % más que…»; vacío si no hay número o el número es el propio nivel. */
 export function cifra(i) {
   if (i.valor === null || i.unidad === 'nivel') return '';
+  if (i.porCompletar) return 'puede subir: faltan registros';
   if (esCambio(i)) { const [, , al, con] = contra(i); return frenteA(i.valor, con && `${al ? 'el ' : ''}${con}`); }
   return deParte(i) || (i.denominador === null ? conUnidad(i.valor, i.unidad) : `${fmtNumber(i.valor, 1)} de ${conUnidad(i.denominador, i.unidad)}`);
 }

@@ -5,6 +5,7 @@ import { revisaAnchos } from './anchos.js';
 import { DE_BASE, disenoDe } from './disenos.js';
 import { CUANTAS, revisaFormula } from './formulas.js';
 import { DE_BASE_NIVEL, METODOS, PESOS } from './nivel-tema.js';
+import { DE_BASE_PERIODO, esPeriodo } from './periodo.js';
 import { TEMAS } from './temas.js';
 
 const CLAVE = 'enso-tablero-preferencias-v1';
@@ -30,7 +31,8 @@ const SE_OCULTAN = ['tarjetas', 'bloques', 'temas'];
 /** ``anchos``: las partes de cada sección de «Cómo amaneció» (anchos.js); vacío, los de siempre. */
 /** ``niveles``: de cada tema, cómo se calcula su color y los pesos que no son 1; solo si no es lo de siempre. */
 /** ``numeros``: los elegidos de cada tema, solo si no son los de siempre. ``formulas``: las que armó, se vean o no. */
-export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: DE_BASE, numeros: {}, formulas: [], niveles: {}, anchos: {}, marcas: false });
+/** ``periodo``: qué periodo se mira (periodo.js). No es parte de la vista: elegirlo no la vuelve personal, y «Volver a la vista original» no lo cambia. */
+export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: DE_BASE, numeros: {}, formulas: [], niveles: {}, anchos: {}, marcas: false, periodo: DE_BASE_PERIODO });
 
 // --- El orden ------------------------------------------------------------------------------------------------------
 
@@ -62,6 +64,7 @@ export function conPliegue(pref, id, plegada) {
   return { ...pref, plegadas: plegada && SE_PLIEGAN.includes(id) && !esLaUltima(demas, id) ? [...demas, id] : demas };
 }
 export const conMarcas = (pref, marcas) => ({ ...pref, marcas });
+export const conPeriodoDe = (pref, periodo) => ({ ...pref, periodo });
 export const conAnchos = (pref, anchos) => ({ ...pref, anchos });
 /** Una vista ya hecha (anchos.js, REPARTOS). Lo plegado en «Lo que viene» no cambia. */
 export const conReparto = (pref, { plegadas, anchos }) => ({ ...pref, anchos, plegadas: [...pref.plegadas.filter((id) => !SECCIONES.amanecio.includes(id)), ...plegadas] });
@@ -105,9 +108,9 @@ export function sinFormula(pref, id) {
 /** ¿Se ve como siempre? Sus fórmulas guardadas no cambian lo que se ve. */
 export const seVeDeSiempre = (pref) => pref.diseno === DE_BASE && !pref.marcas && !Object.keys(pref.numeros).length && !Object.keys(pref.niveles).length && !Object.keys(pref.anchos).length && pref.plegadas.join() === DE_SIEMPRE.plegadas.join() && Object.values(pref.orden).every((l) => !l.length) && Object.values(pref.ocultos).every((o) => !Object.keys(o).length);
 
-export const esDeSiempre = (pref) => seVeDeSiempre(pref) && !pref.formulas.length;
+export const esDeSiempre = (pref) => seVeDeSiempre(pref) && !pref.formulas.length && pref.periodo === DE_BASE_PERIODO;
 /** «Volver a la vista original» no borra las fórmulas: armarlas costó, y sin elegirlas no se ven. */
-export const original = (pref) => ({ ...DE_SIEMPRE, formulas: pref.formulas });
+export const original = (pref) => ({ ...DE_SIEMPRE, formulas: pref.formulas, periodo: pref.periodo });
 
 // --- Guardar y leer ------------------------------------------------------------------------------------------------
 
@@ -132,10 +135,10 @@ export const numerosDe = (numeros, formulas) => Object.fromEntries(Object.entrie
 const nivelesDe = (x, formulas) => (esObjeto(x) ? Object.fromEntries(Object.entries(x).filter(esNivel).map(([t, { metodo, pesos }]) => [t, { metodo, pesos: sinHuerfanos(pesos, formulas) }]).filter(([, x]) => x.metodo !== DE_BASE_NIVEL || Object.keys(x.pesos).length)) : {});
 
 /** Lo que se agregó después: una vista guardada antes no lo trae. Una fórmula que ya no se entiende se salta y no se lleva la vista entera. */
-function agregado({ diseno, numeros = {}, formulas = [], niveles = {}, anchos = {}, marcas = false }) {
+function agregado({ diseno, numeros = {}, formulas = [], niveles = {}, anchos = {}, marcas = false, periodo }) {
   if (!esObjeto(numeros) || !Object.entries(numeros).every(([t, ids]) => esId(t) && esLista(ids)) || !Array.isArray(formulas)) return null;
   const validas = formulas.map(revisaFormula).filter(Boolean), son = validas.filter((f, k) => validas.findIndex((g) => g.id === f.id) === k).slice(0, CUANTAS);
-  return { diseno: disenoDe(diseno).id, numeros: numerosDe(numeros, son), formulas: son, niveles: nivelesDe(niveles, son), anchos: revisaAnchos(anchos), marcas: marcas === true };
+  return { diseno: disenoDe(diseno).id, numeros: numerosDe(numeros, son), formulas: son, niveles: nivelesDe(niveles, son), anchos: revisaAnchos(anchos), marcas: marcas === true, periodo: esPeriodo(periodo) ? periodo : DE_BASE_PERIODO };
 }
 
 /** Si lo guardado las pliega todas, «Frente externo» se abre: lleva los avisos. */

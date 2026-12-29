@@ -102,5 +102,5 @@ def test_la_serie_da_el_promedio_de_cada_semana_y_el_del_anio_pasado():
 
 def test_la_referencia_solo_trae_precios_posibles():
     suyas = {k: v for k, v in ext_serie.referencia().items() if k.startswith("precio-")}
-    assert set(suyas) == {f"precio-{p}:15" for p in ext_precios.DICE} == set(ext_serie.PROMEDIOS) - {"camas-dengue-ocupadas:PE"}
+    assert set(suyas) == {f"precio-{p}:15" for p in ext_precios.DICE} == set(ext_serie.PROMEDIOS) - {"camas-dengue-ocupadas:PE", "mercado-total:15"}
     assert all(ext_precios.CREIBLE[0] < n < 10 and len(v) > 140 for v in suyas.values() for n in v.values()), json.dumps(list(suyas))
