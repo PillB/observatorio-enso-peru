@@ -98,4 +98,4 @@ Todo lo de juntar vistas pasó a `deshacer.js`, con 4000 casos al azar: con una 
 Los cuatro arreglos de la ronda 5 quedaron bien, pero el nombre de una fórmula borrada («f1») pasaba a la siguiente. Con dos pestañas, una tarjeta podía mostrar una cuenta que nadie eligió ahí.
 Ahora cada fórmula tiene un nombre que no se repite, y las guardadas con «f1» siguen valiendo (`una fórmula borrada no le deja su nombre a otra…`, `con una colisión en la vista…`).
 
-- **T475.** Si al juntar dos pestañas hay más de doce fórmulas, quedan doce, y al volver a abrir se dice que una parte no se pudo leer.
+- **T475.** Si al juntar dos pestañas hay más de doce fórmulas, quedan doce, y al volver a abrir se dice que una parte no cupo.

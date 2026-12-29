@@ -12,7 +12,7 @@ const CLAVE = 'enso-tablero-preferencias-v1';
 export const NO_GUARDA = 'Este navegador no deja guardar su vista: los cambios duran hasta que cierre o recargue la página.';
 export const NO_SE_LEE = 'No se pudo leer la vista que tenía guardada: se muestra la original. Puede volver a armarla en «Personalizar».';
 
-export const EN_PARTE = 'Una parte de la vista que tenía guardada no se pudo leer y quedó como la original: revise en «Personalizar» los indicadores, el cálculo del color y el ancho de las secciones.';
+export const EN_PARTE = 'Una parte de la vista que tenía guardada no se pudo leer o no cupo, y quedó como la original: revise en «Personalizar» los indicadores, el cálculo del color y el ancho de las secciones.';
 
 /** Las secciones de cada pantalla, en el orden de siempre, y su nombre. */
 export const SECCIONES = { amanecio: ['afuera', 'mapa', 'adentro'], viene: ['previstos', 'mapa-viene', 'medidas'] };
