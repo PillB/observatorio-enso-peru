@@ -11,7 +11,7 @@ salas del CDC solo muestran el año en curso y en enero perderían diciembre::
 * ``haceUnAno``: la misma semana epidemiológica del año anterior, o el día de hace 364 días, que cae en el mismo día de la semana.
 * ``totales``: en las camas libres, cuántas camas había cada día, para promediar qué parte estaba ocupada.
 * En una fila de muertes, los valores son las muertes de cada semana, aunque la fila dé el acumulado del año.
-* Por departamento, de 1 a 4 personas va como ``null``, igual que en su fila.
+* Por departamento, de 1 a 4 personas va como ``null``, igual que en su fila, y también el que dejaría saberlo restando (``ext_ocultos``).
 * Los días guardan la lectura más cercana al mediodía y llegan hasta ayer: de noche casi no hay cortes de agua en curso.
 
 ``data/tablero/series-referencia.json`` trae lo anterior a este código, de las mismas fuentes: el año pasado y las primeras semanas.
@@ -20,12 +20,13 @@ salas del CDC solo muestran el año en curso y en enero perderían diciembre::
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterator, Optional
+from typing import Iterable, Iterator, Optional
 
-from . import ext_diaria, ext_salas
+from . import ext_diaria, ext_ocultos, ext_salas
 from .ext_base import LIMA, codigo_dep, desde_iso
 from .ext_salud import fechas_se
 
@@ -38,7 +39,6 @@ DIAS, UN_ANIO, TEMPORADA = 56, timedelta(days=364), date(2026, 11, 1)
 GUARDA = DESDE - UN_ANIO - timedelta(weeks=1)
 #: Días desde que cierra una semana de dengue o leptospirosis hasta que sus casos dejan de subir.
 MADURA = 14
-POCOS = 5
 MEDIODIA = 12
 DIARIOS = ("agua-cortes:PE", "agua-imprevistos:PE", "camas-disponibles:PE", "camas-uci-disponibles:PE", "camas-uviclin-libres:PE")
 #: Los que son parte de un total que también cambia de un día a otro: las camas libres y todas las camas.
@@ -60,8 +60,19 @@ def _domingo(anio: int, semana: int) -> date:
     return fechas_se(anio, semana)[0]
 
 
-def _tapa(n: Optional[float], codigo: str) -> Optional[float]:
-    return None if codigo != "PE" and n is not None and 0 < n < POCOS else n
+def _tapadas(lecturas: Iterable[tuple[str, dict[str, float]]]) -> dict[str, dict[str, Optional[float]]]:
+    """Cada semana, sin los departamentos con 1 a 4 personas ni los que dejarían saberlos (``ext_ocultos``)."""
+    semanas: dict[tuple[str, str], dict[str, float]] = defaultdict(dict)
+    for id_, valores in lecturas:
+        familia, _, codigo = id_.partition(":")
+        for d, n in valores.items():
+            if d >= GUARDA.isoformat():
+                semanas[familia, d][codigo] = n
+    out: dict[str, dict[str, Optional[float]]] = defaultdict(dict)
+    for (familia, d), valores in semanas.items():
+        for codigo, n in ext_ocultos.tapa(valores).items():
+            out[f"{familia}:{codigo}"][d] = n
+    return out
 
 
 # --- Lo que hay en la memoria --------------------------------------------------------------------------------------------
@@ -113,8 +124,7 @@ def _poda(dias: dict[str, dict], ahora: datetime) -> dict[str, dict]:
 def anota(estado: dict, indicadores: list[dict], ahora: datetime) -> dict[str, dict]:
     """Suma a la memoria lo leído en esta corrida. Una semana corregida reemplaza a la de antes."""
     memoria = estado.setdefault("series", {"semanas": {}, "dias": {}})
-    for id_, valores in (*_de_diarias(estado), *_de_salas(estado)):
-        nuevas = {d: _tapa(n, id_.rpartition(":")[2]) for d, n in valores.items() if d >= GUARDA.isoformat()}
+    for id_, nuevas in _tapadas([*_de_diarias(estado), *_de_salas(estado)]).items():
         memoria["semanas"].setdefault(id_, {}).update(nuevas)
     for i in filter(_del_dia, indicadores):
         hora = desde_iso(i["datosHasta"]).astimezone(LIMA)
