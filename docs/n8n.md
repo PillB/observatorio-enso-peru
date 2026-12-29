@@ -67,6 +67,9 @@ Ninguna clave se escribe en un comentario, en el flujo ni en el repositorio.
 
    **No detener nada.** Mientras tanto, una tarea temporal nuestra revisa al SENAMHI cada tarde y publica el sitio. Con el aviso
    comprobamos varias corridas y la detenemos nosotros: con las dos encendidas, el sitio puede publicarse dos veces.
+   **Habrá un segundo reloj, en Cloudflare**, para que uno cubra al otro. Lo instalamos nosotros y no reemplaza ninguno de estos pasos: el
+   de n8n queda activo siempre, y no hay nada más que hacer ni que avisar. El de Cloudflare solo pide una lectura si pasan más de dos horas
+   sin ninguna, así que no se pisan.
 8. **Vigilante del sitio (opcional, recomendado).** Si no está activo: importar
    [`enso-n8n-vigilante.json`](../n8n/dist/enso-n8n-vigilante.json), pulsar **Execute workflow** (termina en verde si el sitio está al día), elegir su «Error workflow» y activarlo.
    Detalles en [Vigilante del sitio](#vigilante-del-sitio-opcional-recomendado).
