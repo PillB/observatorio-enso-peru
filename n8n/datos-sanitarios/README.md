@@ -20,7 +20,7 @@ flowchart TD
 
 | Tramo | Qué hace | Si falla |
 |---|---|---|
-| Sala del CDC | Abre una sesión como la de la página y pide sus tablas de una en una. No usa navegador ni baja los 1031 Excel | Vuelve a abrir la sesión, hasta tres veces. Si falta una provincia, no reemplaza las tablas de detalle ya publicadas y lo intenta en la corrida siguiente |
+| Sala del CDC | Abre una sesión como la de la página y pide sus tablas de una en una. No usa navegador ni baja los 1031 Excel | Vuelve a abrir la sesión, hasta tres veces. Si falta una provincia, no publica ese corte y lo intenta en la corrida siguiente: tapar dos veces el mismo corte con distinto detalle dejaría despejar cifras |
 | Comprobación | Los departamentos suman el país, los distritos suman el departamento en cada columna, y las semanas, edades y sexos suman el acumulado de cada lugar | Si no cuadran los acumulados o las semanas del país o de un departamento, no toca las tablas del CDC y la corrida termina en error. Una provincia que no cuadra queda `rechazado`, y las edades de un departamento que no cuadran no salen y se nombran en `departamentos_rechazados`. La corrida avisa. Si no cuadra más de la mitad, queda el detalle anterior |
 | Tapado | Al escribir, deja vacías las cifras de 1 a 4 personas y las que hagan falta para que no se deduzcan, y las nombra en `suprimido`. Lo decide mirando las ocho tablas juntas (`n8n/lib/salud-tapar.js`) | Si una cifra se pudiera deducir y no quedara qué tapar, la corrida se detiene y no publica nada |
 | Incidentes | Lee la primera página de cada índice y suma los títulos nuevos **por revisar** | Conserva los anteriores y anota la fuente en `estado.json`. Un 403 queda como `bloqueada` y no se evade, y la corrida termina en error |

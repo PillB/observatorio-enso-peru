@@ -274,31 +274,46 @@ test('datos sanitarios: si la sesión se cae sigue donde quedó, y lo que no lle
   assert.equal(mitad, 2, 'la provincia que quedó a medias se vuelve a pedir');
   for (const t of ['cdc_provincia_semana', 'cdc_provincia_edad_sexo', 'cdc_provincia_cobertura']) assert.deepEqual(filas(aMedias, t), filas(bien, t), `${t}: ni repetida ni a medias`);
   sala.cae = (lugar, e) => e === 'dengue' && lugar === 'TUMBES - TUMBES';
-  const mal = armar(await lectura(sala));
-  const faltan = filas(mal, 'cdc_provincia_cobertura').filter((f) => f.estado === 'sin_archivo');
+  const leida = await lectura(sala);
+  const mal = armar(leida);
+  const faltan = enteras(leida).cdc_provincia_cobertura.filter((f) => f.estado === 'sin_archivo');
   assert.ok(faltan.some((f) => f.provincia === 'TUMBES' && f.medida === 'casos' && f.formato === 'sem'));
   assert.equal(mal.estado.resultado, 'con_fallas');
-  assert.equal(S.yaPublicado(mal.estado.cdc, mal.estado.cdc.corte), false, 'la corrida siguiente lo vuelve a pedir');
+  assert.equal(S.yaPublicado(mal.estado.cdc, bien.estado.cdc.corte), false, 'la corrida siguiente lo vuelve a pedir');
   assert.equal(S.yaPublicado(bien.estado.cdc, bien.estado.cdc.corte), true);
   assert.equal(S.yaPublicado(bien.estado.cdc, { ...bien.estado.cdc.corte, dengue: '2026-12-29' }), false);
 });
 
-test('datos sanitarios: una lectura a medias no pisa el detalle completo ya publicado', async () => {
-  const DETALLE = ['cdc_edad_sexo.csv', 'cdc_provincia_semana.csv', 'cdc_provincia_edad_sexo.csv', 'cdc_provincia_cobertura.csv'];
+test('datos sanitarios: un corte leído a medias no se publica, y el siguiente sale entero', async () => {
   const antes = publicadoDe(armar(await lectura()));
   const sala = salaFalsa();
   for (const e of ['dengue', 'leptospirosis']) sala.datos[e].corte = '2026-12-29';
+  const nuevo = { dengue: '2026-12-29', leptospirosis: '2026-12-29' };
   sala.cae = (lugar, e) => e === 'dengue' && lugar === 'TUMBES - ZARUMILLA';
   const medias = await lectura(sala);
+  const delCdc = (r) => r.cuerpo.tree.map((f) => f.path).filter((f) => f.startsWith('cdc_') || f.startsWith('cierre-'));
+  for (const publicado of [antes, VACIA]) {
+    const r = armar(medias, { publicado });
+    // Ni una parte: con otro tapado del mismo corte, los dos commits juntos dejarían despejar cifras.
+    assert.deepEqual([delCdc(r), r.estado.cdc.resultado, r.estado.cdc.pendiente.corte], [[], 'incompleto', nuevo]);
+    assert.equal(S.yaPublicado(r.estado.cdc, nuevo), false);
+    assert.match(r.estado.fallas.join(), /no se publica hasta leerlo entero/);
+  }
   const r = armar(medias, { publicado: antes });
-  assert.deepEqual(DETALLE.filter((f) => archivo(r, f) !== undefined), []);
-  assert.equal(filas(r, 'cdc_distrito')[0].fecha_corte, '2026-12-29', 'lo nacional sí avanza');
-  assert.deepEqual([r.estado.cdc.corte.dengue, r.estado.cdc.corte_detalle.dengue, S.yaPublicado(r.estado.cdc, r.estado.cdc.corte)], ['2026-12-29', '2026-12-28', false]);
+  assert.equal(r.estado.cdc.corte.dengue, '2026-12-28', 'el estado sigue diciendo lo que hay en la rama');
+  const estado = { ...antes, textos: { ...antes.textos, 'estado.json': archivo(r, 'estado.json') } };
   sala.cae = () => false;
-  const completa = armar(await lectura(sala), { publicado: antes });
-  assert.deepEqual(DETALLE.filter((f) => archivo(completa, f) !== undefined), DETALLE);
-  assert.equal(completa.estado.cdc.corte_detalle.dengue, '2026-12-29');
-  assert.deepEqual(DETALLE.filter((f) => archivo(armar(medias), f) !== undefined), DETALLE, 'la primera vez no hay nada que cuidar');
+  const completa = armar(await lectura(sala), { publicado: estado });
+  assert.equal(delCdc(completa).length, 9);
+  assert.deepEqual([completa.estado.cdc.corte, completa.estado.cdc.corte_detalle, completa.estado.cdc.pendiente, completa.estado.fallas], [nuevo, nuevo, undefined, []]);
+});
+
+test('datos sanitarios: un distrito que no está en la lista del INEI se avisa', async () => {
+  const sala = salaFalsa();
+  const d = sala.datos.dengue.lugares['Perú'].values['tab-tbl_dis'].x.tag.attribs.data;
+  d.Distrito[0] = 'DISTRITO NUEVO';
+  const r = armar(await lectura(sala));
+  assert.deepEqual(r.estado.fallas, ['CDC: 1 distritos sin ubigeo, por un nombre nuevo o cambiado: MADRE DE DIOS / MANU / DISTRITO NUEVO']);
 });
 
 test('datos sanitarios: si la sala cambia una tabla de provincia, no se publica vacía y se avisa', async () => {
@@ -348,9 +363,9 @@ test('datos sanitarios: pasada la hora límite de la corrida no se pide más, y 
   const l = await lectura(sala, undefined, Date.now() - 1);
   assert.equal(sala.pedidos, nacionales * 2, 'ningún pedido por departamento');
   const r = armar(l, { publicado: antes });
-  assert.ok(r.estado.cdc.cobertura.sin_archivo > 0 && r.estado.cdc.cobertura.validado === 0);
+  assert.equal(r.estado.cdc.pendiente.departamentos.length, 4);
   assert.equal(archivo(r, 'cdc_provincia_semana.csv'), undefined);
-  assert.match(r.estado.fallas.join(), /la próxima corrida las vuelve a pedir/);
+  assert.match(r.estado.fallas.join(), /la próxima corrida lo vuelve a pedir/);
 });
 
 test('datos sanitarios: una sala lenta no pasa del tiempo que n8n da a un nodo', async () => {

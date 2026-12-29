@@ -20,7 +20,7 @@ CSV en UTF-8, separados por comas, con punto decimal. **Vacío nunca es cero**: 
 | `incidentes_candidatos.csv` | un título de Contraloría o SUSALUD **por revisar** | enlace, categoria |
 | `estado.json` | cómo terminó la última corrida | |
 
-Los CSV del CDC, salvo el histórico, son el último corte. Si ese día no se pudo leer todo, `cdc_edad_sexo.csv` y los tres de provincia con semanas, edades y cobertura siguen siendo los del último corte leído entero: lo dicen su `fecha_corte` y `corte_detalle` en `estado.json`. Los cortes anteriores están en los commits de esta rama.
+Los CSV del CDC, salvo el histórico, son el último corte. Un corte se publica una sola vez y entero: si falta una tabla, siguen los del corte anterior y `cdc.pendiente` en `estado.json` dice qué falta. Si la sala cambia y más de la mitad de las tablas de provincia no cuadran, `cdc_edad_sexo.csv` y los tres de provincia con semanas, edades y cobertura se quedan en el corte anterior: lo dicen su `fecha_corte` y `corte_detalle`. Los cortes anteriores están en los commits de esta rama.
 
 Al cambiar el año epidemiológico de una enfermedad, las tablas del año que termina quedan en `cierre-AAAA/enfermedad/`. Usar ahí solo las filas de esa enfermedad.
 
@@ -40,7 +40,7 @@ Al cambiar el año epidemiológico de una enfermedad, las tablas del año que te
 | `dimension` | `Curso de vida` o `Sexo`. Son dos desgloses del mismo total: no se cruzan ni se suman |
 | `suprimido` | Las columnas de esa fila que van vacías por la regla de 1 a 4, separadas por `;`. Vacío: no se tapó nada |
 | `esperado` (cobertura) | El acumulado que la tabla tenía que sumar |
-| `estado` (cobertura) | `validado`; `sin_archivo`: no se pudo leer; `rechazado`: no suma el acumulado y no se publica. Los dos últimos no son cero |
+| `estado` (cobertura) | `validado`, o `rechazado`: no suma el acumulado y no se publica. Eso no es cero |
 | `estado` (incidentes) | `por revisar`. Que un título coincida no prueba el hecho ni que siga vigente |
 | `detectado` | Día en que el flujo vio el título por primera vez |
 

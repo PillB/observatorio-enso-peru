@@ -24,8 +24,8 @@ function leerPublicado(rama, arbol, archivos) {
   return { nueva: false, parents: [rama.body.commit.sha], base: { base_tree: rama.body.commit.commit.tree.sha }, lista, textos };
 }
 
-/** ¿Ya está publicado este corte, entero? Un «rechazado» no se vuelve a pedir: la fuente no cuadra. Un «sin_archivo», sí. */
-const yaPublicado = (previo, cortes) => Boolean(previo?.corte) && Object.entries(cortes).every(([e, c]) => previo.corte[e] === c) && !previo.cobertura?.sin_archivo;
+/** ¿Ya está publicado este corte? Un «rechazado» no se vuelve a pedir: la fuente no cuadra. Uno al que le faltó algo no se publicó. */
+const yaPublicado = (previo, cortes) => Boolean(previo?.corte) && Object.entries(cortes).every(([e, c]) => previo.corte[e] === c);
 
 function comprobarRetroceso(previo, paises) {
   for (const p of paises) {
@@ -74,8 +74,8 @@ function cierreDeAnio(previo, paises, lista) {
   return cambian.flatMap((p) => tablas.map((f) => ({ path: `cierre-${previo.anio[p.enfermedad]}/${p.enfermedad}/${f.path}`, mode: '100644', type: 'blob', sha: f.sha })));
 }
 
-/** Una lectura a medias no pisa el detalle publicado: queda el del último corte completo. Si no hay nada publicado, algo es mejor que nada. */
-const seGuardaDetalle = (faltan, lista) => faltan === 0 || !lista.some((f) => f.path === `${DETALLE[1]}.csv`);
+/** Un detalle rechazado casi entero no pisa el publicado. Si no hay nada publicado, algo es mejor que nada. */
+const seGuardaDetalle = (masivo, lista) => masivo.length === 0 || !lista.some((f) => f.path === `${DETALLE[1]}.csv`);
 
 /** Las tablas que la sala mandó y no cuadran, si son más de la mitad de las de una enfermedad: eso es un cambio de la página, no un lugar mal sumado. */
 function rechazoMasivo(cobertura, departamentos) {
@@ -90,24 +90,26 @@ const cuenta = (filas, estado) => filas.filter((f) => f.estado === estado).lengt
 const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
 function bloqueCdc({ pais, departamentos, publicado, previo, indice, hoy }) {
-  if (pais.error) return { archivos: {}, extra: [], estado: { ...previo, resultado: 'error', error: pais.error } };
-  if (pais.omitido) return { archivos: {}, extra: [], estado: conAtraso({ ...previo, resultado: 'sin_novedades', error: '' }, hoy) };
+  if (pais.error) return { archivos: {}, extra: [], estado: { ...previo, resultado: 'error', error: pais.error, pendiente: undefined } };
+  if (pais.omitido) return { archivos: {}, extra: [], estado: conAtraso({ ...previo, resultado: 'sin_novedades', error: '', pendiente: undefined }, hoy) };
   const tablas = tablasDe(pais.paises, departamentos, indice);
+  const corte = Object.fromEntries(pais.paises.map((p) => [p.enfermedad, p.corte]));
   const cobertura = Object.fromEntries(['validado', 'sin_archivo', 'rechazado'].map((e) => [e, cuenta(tablas.cdc_provincia_cobertura, e)]));
   const sinEdad = departamentos.filter((d) => !d.edadDepartamento).map((d) => `${d.enfermedad}, ${d.departamento}`);
+  // Un corte se publica una vez y entero: tapado dos veces con distinto detalle, lo que se ve en una sirve para despejar la otra.
+  if (cobertura.sin_archivo + sinEdad.length) return { archivos: {}, extra: [], estado: conAtraso({ ...previo, resultado: 'incompleto', error: '', avisos: departamentos.flatMap((d) => d.avisos), pendiente: { corte, provincias: cobertura.sin_archivo, departamentos: sinEdad } }, hoy) };
   const masivo = rechazoMasivo(tablas.cdc_provincia_cobertura, departamentos);
-  const detalle = seGuardaDetalle(cobertura.sin_archivo + sinEdad.length + masivo.length, publicado.lista);
+  const detalle = seGuardaDetalle(masivo, publicado.lista);
   // Hasta aquí, todo con las cifras completas. Lo que se escribe sale de ``publicas``.
   const publicas = tapar(tablas);
   const salen = Object.entries(publicas).filter(([t]) => detalle || !DETALLE.includes(t));
   const archivos = Object.fromEntries(salen.map(([t, filas]) => [`${t}.csv`, escribirCsv(COLUMNAS[t], filas)]));
   archivos[HISTORICO] = sumarHistorico(publicado.textos[HISTORICO], publicas.cdc_departamento);
-  const corte = Object.fromEntries(pais.paises.map((p) => [p.enfermedad, p.corte]));
   const nacional = (e) => publicas.cdc_departamento.find((f) => f.enfermedad === e && f.departamento === 'NACIONAL');
   const sinTapar = (v) => (v === '' ? null : v);
   const totales = Object.fromEntries(pais.paises.map((p) => [p.enfermedad, { casos: sinTapar(nacional(p.enfermedad).casos), fallecidos: sinTapar(nacional(p.enfermedad).fallecidos_total) }]));
   const estado = { resultado: 'actualizado', error: '', corte, corte_detalle: detalle ? corte : previo?.corte_detalle, anio: Object.fromEntries(pais.paises.map((p) => [p.enfermedad, p.anio])), totales, cobertura,
-    departamentos_sin_edad: sinEdad, departamentos_rechazados: departamentos.flatMap((d) => d.rechazos), rechazo_masivo: masivo,
+    departamentos_rechazados: departamentos.flatMap((d) => d.rechazos), rechazo_masivo: masivo,
     sin_ubigeo: tablas.cdc_distrito.filter((f) => !f.ubigeo).map((f) => `${f.departamento} / ${f.provincia} / ${f.distrito}`),
     filas: { ...previo?.filas, ...Object.fromEntries(salen.map(([t, filas]) => [t, filas.length])) }, avisos: departamentos.flatMap((d) => d.avisos) };
   return { archivos, extra: cierreDeAnio(previo, pais.paises, publicado.lista), estado: conAtraso(estado, hoy) };
@@ -127,6 +129,7 @@ function bloqueIncidentes({ respuestas, publicado, hoy }) {
 function rechazosDe(cdc) {
   if (cdc.resultado !== 'actualizado') return [];
   const avisos = cdc.rechazo_masivo.map((g) => `CDC: ${g}: más de la mitad de las tablas no se pudo aceptar; revisar si la sala cambió. El detalle publicado es del corte ${JSON.stringify(cdc.corte_detalle)}`);
+  if (cdc.sin_ubigeo.length) avisos.push(`CDC: ${cdc.sin_ubigeo.length} distritos sin ubigeo, por un nombre nuevo o cambiado: ${cdc.sin_ubigeo.join(', ')}`);
   const n = cdc.cobertura.rechazado + cdc.departamentos_rechazados.length;
   return n ? [...avisos, `CDC: ${n} tablas no cuadran y no se publican; el motivo está en la cobertura y en departamentos_rechazados`] : avisos;
 }
@@ -137,7 +140,7 @@ function fallasDe({ cdc, incidentes }) {
   const fallas = [];
   if (cdc.error) fallas.push(`CDC: ${cdc.error}`);
   if (cdc.atrasado) fallas.push(`CDC: el corte tiene más de ${DIAS_ATRASO} días (${JSON.stringify(cdc.corte)})`);
-  if (cdc.cobertura?.sin_archivo || cdc.departamentos_sin_edad?.length) fallas.push(`CDC: faltan ${cdc.cobertura.sin_archivo} tablas de provincia y ${cdc.departamentos_sin_edad.length} de departamento; la próxima corrida las vuelve a pedir. El detalle publicado es del corte ${JSON.stringify(cdc.corte_detalle)}`);
+  if (cdc.pendiente) fallas.push(`CDC: al corte ${JSON.stringify(cdc.pendiente.corte)} le faltan ${cdc.pendiente.provincias} tablas de provincia y ${cdc.pendiente.departamentos.length} de departamento; no se publica hasta leerlo entero, y la próxima corrida lo vuelve a pedir`);
   const mudos = Object.entries(incidentes.fuentes).filter(callado).map(([f, e]) => `${f}: ${e.estado}, ${e.motivo}`);
   return [...fallas, ...rechazosDe(cdc), ...mudos];
 }
