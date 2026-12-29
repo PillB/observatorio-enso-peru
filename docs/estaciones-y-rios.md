@@ -251,7 +251,11 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
   seguían en línea, así que esto solo se ha visto en pruebas.
 - Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T319).
 - `Gap:` `tools/ajusta_estaciones.py` toma las lecturas del IDEAM como hora de Colombia, y hasta el 23 de julio de 2026 venían en UTC ([cómo se
-  supo](tablero/prospectiva.md)). En esos nueve meses, el satélite y el pluviómetro no miran las mismas 24 horas: van corridos cinco. Falta rehacer el ajuste y medir cuánto cambian los cortes.
+  supo](tablero/prospectiva.md)). En esos nueve meses, el satélite y el pluviómetro miraban 24 horas corridas en cinco. El 29 de diciembre se midió cuánto pesa,
+  rehaciendo todo con la hora vieja y con la buena: la correlación con el satélite sube de 0,43 a 0,46 en esos meses, la probabilidad de cada día en el Perú cambia
+  0,5 puntos en promedio frente al modelo publicado, y ningún aparato peruano cambiaba de estado el 27 de diciembre. Con el corte de 14, los sanos señalados quedan
+  en 1,5 % (era 1,4 %) y los trabados hallados en 30 días, en 85 % (era 81 %), dentro de los intervalos de arriba. Por eso los cortes y el modelo no se tocan. La herramienta
+  se corrige cuando se rehaga el ajuste (T319).
 - Si varias vecinas se traban juntas, se tapan entre sí. Queda el satélite.
 - La regla del aparato gemelo no está en esas tasas, porque Colombia no tiene gemelos. En las capas del Perú, de 180 días en
   que un gemelo midió 1 mm o más, el otro marcó cero 32 (18 %). Dos días así son comunes y solos no prueban nada: por eso la
