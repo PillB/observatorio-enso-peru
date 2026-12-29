@@ -194,3 +194,9 @@ La primera corrida completa de navegador en GitHub halló dos fallas de la pági
 - **Botones del desglose.** Con la letra más pareja quedaban a menos de 24 px de sus vecinos; ahora cada fila mide 24.
 
 Desde ahora, antes de entregar se corre el navegador con las dos letras y con las páginas públicas.
+
+Después, lo menor que hallaron las dos revisiones de esa diferencia:
+
+- Tocar un departamento en el mapa del dengue cambiaba también el del Tablero. Ahora la página no atiende ningún botón de los datos públicos, que ya escuchan los suyos. La prueba falla si se quita.
+- En una pantalla 4K, los renglones del desglose se tocaban: su alto crece con la letra.
+- **T429, lo que cuesta:** en «Con departamentos», a 1100 × 700 y a 1280 × 600 la página se desliza de 11 a 48 px. Entraba con filas de 12 px, que no se aciertan con el dedo. Es una vista que se elige, y en las demás medidas entra.

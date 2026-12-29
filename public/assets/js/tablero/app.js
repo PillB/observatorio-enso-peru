@@ -401,6 +401,7 @@ const ACCIONES = {
   pausa: () => modo.pausa(),
   detiene: () => banda.pausa(),
   imprimir: () => window.print(),
+  ...propia.acciones,
   salir,
   cerrar: () => cierraDetalle($('#detalle')),
 };
@@ -410,9 +411,8 @@ const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 function alTocar(ev) {
   const el = ev.target.closest('button, path[data-depto], g[data-lista]');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
-  // Lo público escucha sus propios botones, y algunos se llaman igual que los de «Personalizar»: «Borrar» o «Mover» de Tormentas no son de esa ventana.
-  const hace = ACCIONES[accion] || (!el?.closest('#publica') && propia.acciones[accion]);
-  if (hace) hace(valor);
+  if (el?.closest('#publica')) return; // lo público escucha lo suyo, y varios se llaman igual: «Borrar» de Tormentas, o un departamento del mapa del dengue
+  if (ACCIONES[accion]) ACCIONES[accion](valor);
 }
 
 /** Con la cuenta ya reconocida: a los datos, o por qué no los ve. */
