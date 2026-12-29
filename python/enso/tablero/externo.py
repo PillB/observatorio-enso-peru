@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from . import (ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei, ext_manual,
-               ext_midagri, ext_minem, ext_mtc, ext_protestas, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
+               ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_protestas, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
 
@@ -43,11 +43,11 @@ MAX_MOTIVO = 400
 #: En el orden en que se piden: el dengue casi al final, porque su aplicación puede gastar sola el tiempo de las demás. Las
 #: muertes van después: cambian una vez al día, y si no alcanza el tiempo sigue la lectura anterior.
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
-    *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
+    *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_mtc_notas.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
     *ext_midagri.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_boletines.LECTORES, *ext_camas.LECTORES, *ext_salud.LECTORES,
     *ext_defunciones.LECTORES, *ext_coen.LECTORES, *ext_manual.LECTORES]
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
-EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta")
+EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "via-nota", "protesta", "emergencia-suministro", "medicina-falta", "declaracion")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
 DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS, **ext_autodema.DIALOGOS, **ext_salas.DIALOGOS, **ext_diaria.DIALOGOS,
             **ext_camas.DIALOGOS}
@@ -79,7 +79,7 @@ def _ficha(f: Fuente, estado: str, ahora: datetime, lectura: Optional[Lectura], 
 
 def _estado_de(fuente: Fuente, indicadores: list[dict]) -> str:
     """Una fuente de hechos que se leyó bien y no trae ninguno está al día: no hubo protestas, no es una falla."""
-    if not indicadores and fuente.max_horas == HORAS_HECHO:
+    if not indicadores and (fuente.max_horas == HORAS_HECHO or fuente is ext_sitio.DICHOS):
         return "ok"
     vistos = {i["estado"] for i in indicadores}
     return "ok" if "vigente" in vistos else "atrasado" if "atrasado" in vistos else "sin_dato"
@@ -115,7 +115,10 @@ def _leida(fuente: Fuente, lectura: Lectura, ctx: Contexto) -> tuple[dict, list[
         if i["id"].split(":")[0] not in EVENTOS]
     estado, atraso = _estado_de(fuente, lectura.indicadores), ext_ritmo.explica(fuente, lectura, ctx.ahora)
     ctx.atrasos[fuente.id] = atraso
-    ficha = _ficha(fuente, estado, ctx.ahora, lectura, atraso.dice if atraso and estado == "atrasado" else lectura.detalle)
+    detalle, falta = atraso.dice if atraso and estado == "atrasado" else lectura.detalle, ext_ritmo.sin_el_siguiente(fuente, lectura, ctx.ahora)
+    if falta and estado == "ok":
+        estado, detalle = "atrasado", f"{detalle}. {falta}"
+    ficha = _ficha(fuente, estado, ctx.ahora, lectura, detalle)
     return ficha, lectura.indicadores, [_evento(fuente, c, m) for c, m in lectura.avisos]
 
 

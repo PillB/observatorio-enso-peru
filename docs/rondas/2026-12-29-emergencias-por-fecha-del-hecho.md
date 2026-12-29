@@ -9,14 +9,14 @@
 | R4 | Abajo | Las pruebas que se nombran |
 | R5 | `boletin.py` (`_happened`, `_fact`, `_damage_text`), `boletin.js` (`otherReports`), la fila del Tablero (`indicadores-sitio.js`), la incidencia `reporte-sin-fecha` y `docs/boletin.md` | Las mismas |
 | R6 | Con el `feed.json` de esa edición: 26 emergencias, 15 reportes de hechos anteriores y 2 de peligro inminente; ningún departamento cambia de puesto | Medido una vez, sin prueba fija |
-| R7, revisión | Un revisor que no escribió el cambio halló ocho puntos. El más grave: sin fecha legible, la primera versión decía «ninguno de una emergencia ocurrida» y «Sin emergencias ocurridas», que se lee como calma. También: en enero, un año mal escrito escondía una emergencia de hoy; el Tablero seguía diciendo 43; y el peligro inminente quedaba entre los hechos pasados. Corregidos, y T310, abajo | `test_a_date_that_cannot_be_is_unread_and_never_told_as_old`, `test_a_report_without_a_readable_date_opens_an_incident_and_an_imminent_danger_does_not` |
+| R7, revisión | Un revisor que no escribió el cambio halló ocho puntos. El más grave: sin fecha legible, la primera versión decía «ninguno de una emergencia ocurrida» y «Sin emergencias ocurridas», que se lee como calma. También: en enero, un año mal escrito escondía una emergencia de hoy; el Tablero seguía diciendo 43; y el peligro inminente quedaba entre los hechos pasados. Corregidos, y T360, abajo | `test_a_date_that_cannot_be_is_unread_and_never_told_as_old`, `test_a_report_without_a_readable_date_opens_an_incident_and_an_imminent_danger_does_not` |
 | R7, segunda revisión | Solo de los arreglos: la regla del año equivocado dejaba pasar los reportes con dos o más días de demora; un «0» solo en la tabla, el correo y el Tablero se leía como calma; un peligro inminente con fecha contaba como emergencia; y las horas se cuentan desde el corte, no desde la edición. Corregidos | `test_only_a_date_a_year_back_is_taken_for_a_wrong_year`, `test_a_zero_never_stands_alone_when_a_report_has_no_readable_date`, `test_an_imminent_danger_is_not_an_emergency_even_with_a_date` |
 | R8 | El mapa de alertas dice «reportes de daños» de 7 días y no dice que los hechos sean de esos días: no se tocó | Sin prueba: es un informe |
 
 ## Decision red team
 
 1. Un peligro inminente deja de contarse y alguien no lo ve. Fixed: va primero en la tarjeta del departamento, a la vista, y la frase dice cuántos hay.
-2. Baja la cifra de 43 a 26 y parece que la emergencia cede. Trade-off T310: la misma oración dice cuántos reportes son de otra cosa.
+2. Baja la cifra de 43 a 26 y parece que la emergencia cede. Trade-off T360: la misma oración dice cuántos reportes son de otra cosa.
 3. El COEN escribe la fecha de una forma que el sitio no lee, o con un año equivocado. Fixed: no se cuenta, pero se dice «sin fecha legible» y se abre
    una incidencia. Gap: un día o un mes equivocado que sí puede ser se toma como está escrito.
 4. El reporte da el día y no la hora. Gap: se cuenta desde las 00:00, así que uno del borde puede salir del plazo unas horas antes. La página muestra
@@ -27,4 +27,4 @@
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T310 | 2026-12-29 | «Daños 72 h», `reportes72h` y la columna `reportes_danos_72h` del CSV cuentan emergencias ocurridas, no reportes publicados. Una fecha de hace un año (de 365 a 396 días) se toma por un año mal escrito | Un reporte de verdad de hace un año sale «sin fecha legible». La cifra no se compara con la de ediciones anteriores | La anterior no era lo que decía su nombre | Si se abre `reporte-sin-fecha` |
+| T360 | 2026-12-29 | «Daños 72 h», `reportes72h` y la columna `reportes_danos_72h` del CSV cuentan emergencias ocurridas, no reportes publicados. Una fecha de hace un año (de 365 a 396 días) se toma por un año mal escrito | Un reporte de verdad de hace un año sale «sin fecha legible». La cifra no se compara con la de ediciones anteriores | La anterior no era lo que decía su nombre | Si se abre `reporte-sin-fecha` |

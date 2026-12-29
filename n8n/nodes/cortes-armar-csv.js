@@ -11,7 +11,8 @@ const { fallas, modelo, agente } = $('Reunir filas').first().json;
 const resumen = {
   rango: `${pedido.desde} a ${pedido.hasta}`, en_registro: plan.en_registro, fichas_leidas: plan.fichas.length - fallas.length,
   filas_antes: plan.previas.length, nuevas: r.filas.filter((f) => !antes.has(f.codigo)).length, filas_total: r.filas.length,
-  mismo_corte: r.mismo_corte, anulados: r.anulados, sin_ficha: fallas, causas_pendientes: r.filas.filter((f) => f.causa_origen === 'pendiente').length,
+  mismo_corte: r.mismo_corte, anulados: r.anulados, sin_ficha: fallas, por_releer: [...plan.por_releer, ...fallas.map((f) => f.codigo)],
+  causas_pendientes: r.filas.filter((f) => f.causa_origen === 'pendiente').length,
   alertas: Object.fromEntries(['rojo', 'naranja', 'amarillo', 'verde', 'sin dato'].map((n) => [n, r.filas.filter((f) => f.alerta === n).length])),
   modelo, agente, resueltas_por_agente: r.filas.filter((f) => f.causa_origen === 'agente').length, reglas: r.reglas,
 };

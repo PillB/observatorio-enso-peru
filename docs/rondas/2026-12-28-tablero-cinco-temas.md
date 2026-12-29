@@ -135,3 +135,6 @@ Nunca dice «aislado»: el reporte de vías no sabe si queda otra ruta. Lo prueb
 
 Al unir `main`, el acomodo por filas (`encaja.js`) se quitó: los cinco temas van siempre enteros. Su prueba con nombres de lugar largos quedó, y
 halló que un titular de dos renglones empujaba la página; ahora va en uno, algo más chico.
+
+La revisión automática del PR halló tres más, cada una con su prueba: el mapa guardaba una cifra vieja si cambiaba sin cambiar de color; se podía quitar un tema
+con fallecidos que no lleva color; y el mapa plegado decía «0 departamentos» sin nombrar los temas que no llegaron.

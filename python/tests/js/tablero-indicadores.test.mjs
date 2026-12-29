@@ -8,6 +8,8 @@ const { lee } = await import(new URL('avisos-oficiales.js', JS));
 const { detalleOficiales, enCabecera, SIN_LEER } = await import(new URL('oficiales.js', JS));
 const { franja } = await import(new URL('fuentes.js', JS));
 const { reune } = await import(new URL('indicadores.js', JS));
+const { pantalla4 } = await import(new URL('pantalla4.js', JS));
+const { acierto } = await import(new URL('acierto.js', JS));
 const { lecturas } = await import(new URL('lecturas.js', JS));
 const { afuera, adentro } = await import(new URL('modelo1.js', JS));
 const { contrastar } = await import(new URL('contraste.js', JS));
@@ -161,17 +163,13 @@ test('un documento con otra forma cuesta sus filas, no la pestaña', (t) => {
 const TORMENTAS = { ...ejemplo('tormentas'), demo: false };
 const ciudad = (doc, id, t = AHORA) => reune({ ...vista(), tormentas: doc, t }, NADA).find((f) => f.id === `ciudad-${id}`);
 
-test('Piura y Lima tienen cada una su línea de satélite y su línea de radar', () => {
-  const ids = reune(vista(), NADA).filter((f) => f.clase === 'ciudad').map((f) => `${f.ciudad}:${f.id}`);
-  assert.deepEqual(ids, ['Piura:ciudad-piura-satelite', 'Piura:ciudad-piura-radar', 'Lima:ciudad-lima-satelite', 'Lima:ciudad-lima-radar']);
-});
-
-test('la línea del radar no toma nunca el número del satélite', () => {
-  assert.match(ciudad(TORMENTAS, 'piura-satelite').texto, /^\d+ % de probabilidad de lluvia fuerte/);
-  for (const id of ['piura-radar', 'lima-radar']) {
-    const f = ciudad(TORMENTAS, id);
-    assert.equal(f.texto, 'Todavía no hay predicción con radar');
-    assert.ok(!/%/.test(f.texto + f.cuerpo()), id);
+test('Piura y Lima tienen cada una su línea, que dice que sale del satélite; la del radar no se anuncia mientras no existe', () => {
+  const filas = reune({ ...vista(), tormentas: TORMENTAS }, NADA).filter((f) => f.clase === 'ciudad');
+  assert.deepEqual(filas.map((f) => `${f.ciudad}:${f.id}`), ['Piura:ciudad-piura-satelite', 'Lima:ciudad-lima-satelite']);
+  for (const f of filas) {
+    assert.match(f.titulo, /^Satélite/);
+    assert.match(f.texto, /^\d+ % de probabilidad de lluvia fuerte/);
+    assert.match(String(f.cuerpo()), /no un aviso oficial.*no del radar/s, 'la ventana sigue diciendo qué no es');
   }
 });
 
@@ -215,7 +213,7 @@ test('sin avisos leídos, un corte viejo sigue en la franja; un aviso de verdad 
   assert.equal(primero('2027-01-04T12:00:00Z', rojo), 'Aviso rojo');
 });
 
-test('combustible y medicinas van en su tema, y un rojo del tablero dice que no es un aviso', () => {
+test('combustible y medicinas van en su tema, y un rojo del tablero dice que lo puso el tablero', () => {
   const externo = ejemplo('externo'), [base] = externo.indicadores;
   const pone = (id, dimension, mas) => externo.indicadores.push({ ...base, id, dimension, nombre: id, ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor: 1, denominador: null, unidad: 'emergencias', nivel: null, anterior: null, motivo: null, estado: 'vigente', datosHasta: iso(-1), ...mas });
   pone('combustible:PE', 'transporte'); pone('medicinas:PE', 'salud', { unidad: 'notas' });
@@ -224,5 +222,48 @@ test('combustible y medicinas van en su tema, y un rojo del tablero dice que no 
   const filas = reune(vista({ externo, interno: null }), NADA), de = (id) => filas.find((f) => f.id === id);
   assert.deepEqual(['familia-combustible', 'familia-medicinas'].map((id) => [de(id).grupo, de(id).ir.href]), [['Energía', '#/detalle/combustible'], ['Medicinas', '#/detalle/medicinas']]);
   assert.deepEqual([de('tema-combustible').clase, de('tema-combustible').chip[0]], ['riesgo', 'r3']);
-  assert.match(de('tema-combustible').origen, /criterio del tablero, no aviso/);
+  assert.match(de('tema-combustible').origen, /^Criterio del tablero$/);
+});
+
+// --- Las aclaraciones: una vez, donde cambian lo que se hace -------------------------------------------------------
+
+const veces = (texto, que) => texto.split(que).length - 1;
+const panelDe = (pagina, id) => pagina.split('<section ').find((x) => x.includes(`tb-clase-${id}"`));
+
+test('lo de ejemplo se dice una vez por panel, con su parte, y solo en el que la usa', () => {
+  const pagina = (demo) => String(pantalla4(reune({ ...vista(), demo }, NADA), AHORA));
+  const interno = pagina({ interno: true });
+  for (const [id, n] of [['desempeno', 1], ['riesgo', 1], ['alerta', 0], ['metrica', 0]]) assert.equal(veces(panelDe(interno, id), 'Frente interno: datos de ejemplo'), n, id);
+  assert.match(panelDe(pagina({ externo: true }), 'alerta'), /Frente externo: datos de ejemplo/);
+  assert.equal(veces(pagina({}), 'datos de ejemplo'), 0);
+});
+
+test('que no es un aviso oficial lo dice el título del panel, no cada fila', () => {
+  const pagina = String(pantalla4(reune({ ...vista(), tormentas: TORMENTAS }, NADA), AHORA));
+  assert.equal(veces(panelDe(pagina, 'riesgo'), 'No son avisos oficiales'), 1);
+  assert.equal(veces(panelDe(pagina, 'ciudad'), 'no es un aviso oficial'), 1);
+  assert.equal(veces(pagina, 'no aviso'), 0);
+  assert.equal(veces(pagina, 'Fila de «Cómo amaneció»'), 0);
+});
+
+test('un dato atrasado lleva su etiqueta y su fecha, sin repetir el motivo; uno que falta sí dice por qué', () => {
+  const externo = ejemplo('externo'), [base] = externo.indicadores;
+  const pone = (id, estado, motivo) => externo.indicadores.push({ ...base, id, dimension: 'salud', nombre: id, ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, nivel: null, valor: estado === 'sin_dato' ? null : 5, estado, motivo });
+  pone('viejo:PE', 'atrasado', 'El último boletín llega hasta el 05/12'); pone('hueco:PE', 'sin_dato', 'Sin cifra al día');
+  const de = (id) => reune(vista({ externo }), NADA).find((f) => f.id === `familia-${id}`);
+  assert.deepEqual([de('viejo').chip[1], de('viejo').hora, /boletín/.test(de('viejo').texto)], ['Atrasado', base.datosHasta, false]);
+  assert.match(String(de('viejo').cuerpo()), /El último boletín llega hasta el 05\/12/, 'la ventana lo dice entero');
+  assert.match(de('hueco').texto, /Sin cifra al día/);
+});
+
+test('el acierto de la lluvia es una cifra con sus días; con pocos días o sin lluvia medida no se inventa', () => {
+  const fila = (mas) => ({ evento: 'lluvia24h>20mm', tramo: '1-3', casos: 900, brier: 0.09, brierClimatologia: 0.08, desde: '2026-12-22', hasta: '2026-12-27', ...mas });
+  const altas = { desde: 0.6, casos: 300, dias: 6, dicho: 0.76, ocurrio: 0.35 };
+  const doc = (...verificacion) => ({ verificacion });
+  assert.deepEqual(acierto(doc(fila({ evento: 'lluvia24h>50mm', altas: { ...altas, ocurrio: 0.9 } }), fila({ tramo: '4-7', altas: { ...altas, ocurrio: 0.8 } }), fila({ altas }))), { medido: true, texto: 'Cuando dijo 60 % o más de pasar de 20 mm, pasó en el pluviómetro 35 de cada 100 veces (6 días medidos)' });
+  assert.doesNotMatch(acierto(doc(fila({ altas: null }), fila({ tramo: '4-7', altas }), fila({ evento: 'lluvia24h>50mm', altas }))).texto, /de cada 100/, 'la cifra de otro plazo o de otra lluvia no sirve');
+  assert.deepEqual(acierto(doc(fila({ altas: null }))).medido, true);
+  for (const d of [null, doc(), doc(fila({ casos: 0, brier: null, altas: null }))]) assert.equal(acierto(d).medido, false);
+  const v = vista(); v.docs.prospectiva = doc(fila({ altas }));
+  assert.deepEqual(reune(v, NADA).find((f) => f.id === 'acierto').chip, ['conteo', 'Medido']);
 });
