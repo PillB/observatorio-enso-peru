@@ -26,7 +26,7 @@ tenían fuente diaria. Las casas sí la tienen (PR 414). La altura y las zonas s
 | Leerlo una vez al día, aparte | La medición toma 8 segundos cada 6 días: cabe en la corrida de cada hora, y llega antes |
 | **Hectáreas en Piura, y lugares a donde va la ayuda** | Elegida |
 
-1. Se leería como toda la tierra inundada. Fixed: dice «como mínimo» y que no ve dentro de las ciudades. Trade-off T450.
+1. Se leería como toda la tierra inundada. Fixed: dice «como mínimo» y que no ve dentro de las ciudades. Trade-off T453.
 2. El desierto y las salinas se ven como agua. Fixed: solo la pasada de la madrugada, y un piso por distrito medido en meses secos.
 3. Con una escena sin publicar, el total bajaría como si el agua se hubiera ido: sin la del sur se perdían 11 mil hectáreas de Sechura y la primera versión lo
    aceptaba. Fixed: la pasada tiene que cubrir todos los distritos menos los de Huancabamba.
@@ -43,7 +43,7 @@ tenían fuente diaria. Las casas sí la tienen (PR 414). La altura y las zonas s
 
 | N.º | Decisión | Lo que se paga |
 |---|---|---|
-| T450 | Un mínimo que no ve ciudades | La ciudad de Piura, que se inundó, no suma nada |
+| T453 | Un mínimo que no ve ciudades | La ciudad de Piura, que se inundó, no suma nada |
 | T451 | Mostrar a dónde va la ayuda, y no dónde falta | La pregunta original sigue sin respuesta directa |
 | T452 | Un anuncio cuenta como lugar | Puede nombrar un distrito a donde la comida todavía no llegó |
 
