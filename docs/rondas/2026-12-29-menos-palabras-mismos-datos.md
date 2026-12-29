@@ -12,7 +12,7 @@ Las dos pantallas decían de más, y al recortarlas se habían ido datos que hac
 | T357 | La maqueta se mide: `test_tablero_maqueta.py` compara las cajas (columnas, encimes, renglones que empiezan con un signo) con cifras de una a seis dígitos | Mirar capturas | Tarda unos 40 s más |
 | T358 | Botones y etiquetas ocupan la mitad. La «i» se ve de 12 px y se toca en 24; las capas del mapa miden 18 px con 6 de separación, que es lo que WCAG 2.2 admite. En el teléfono siguen de 44 | Letra también a la mitad, que daba 6 px | En pantalla de escritorio hay que apuntar algo mejor |
 | T359 | Por zona se muestra el valor más alto y quién lo tiene | Promedio | Un promedio escondía el departamento peor |
-| T360 | Las enfermedades van de a dos por renglón; lo que suman desde noviembre, debajo de su cifra. Una prueba mide esa forma | Un renglón entero por enfermedad: se probó y se descartó porque rompía la forma de los demás temas | «13–19 dic» en vez de «del 13 al 19 dic»; entero, en su ventana |
+| T373 | Las enfermedades van de a dos por renglón; lo que suman desde noviembre, debajo de su cifra. Una prueba mide esa forma | Un renglón entero por enfermedad: se probó y se descartó porque rompía la forma de los demás temas | «13–19 dic» en vez de «del 13 al 19 dic»; entero, en su ventana |
 | T361 | `tools/tablero_mutantes.py` quita una pieza a la vez y exige que alguna prueba falle; antes comprueba que sin quitar nada pasan | Confiar en la cobertura | Unos 4 minutos, a mano y no en cada cambio |
 | T362 | Si el reporte de fallecidos se atrasa, su cifra sigue con su fecha | Esconderla, como antes | Puede quedar corta; por eso dice «al menos» |
 
