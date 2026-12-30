@@ -16,6 +16,7 @@ import re
 from datetime import date, datetime
 from typing import Callable, Optional
 
+from ..geo import key
 from .ext_base import (LIMA, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, departamentos, desde_iso, distritos, horas, indicador,
                        no_futura, provincias)
 
@@ -40,10 +41,12 @@ SUBMOTIVOS = {"climatologico": "evento climatológico", "aumento_de_caudal_volum
               "reclamos": "reclamos", "siniestro_vial": "siniestro vial", "vehiculo_averiado": "vehículo averiado"}
 _FORMAS = {"codigo": r"SIGEA-\d{6}-\d{2,3}", "estado": r"interrumpido|restringido", "ruta": r"(?:[A-Z]{2}-[0-9A-Z]{1,6})?",
            "km": r"(?:km \d{1,4}(?:\+\d{3})?(?: a \d{1,4}(?:\+\d{3})?)?)?", "fecha_evento": r"(?:\d{4}-\d\d-\d\d)?", "vigente_hasta": r"(?:\d{4}-\d\d-\d\d)?",
-           "enlace": re.escape(PAGINA) + r"alerta/[A-Za-z0-9-]+"}
-_COLUMNAS = {*_FORMAS, "motivo", "submotivo", "ubigeo"}
-#: Estas no se usan aquí, pero la entrega las trae. Cualquier otra puede ser texto libre, y la rama es pública.
-_ADEMAS = {"departamento", "provincia", "distrito", "lat", "lng", "ultima_accion"}
+           "submotivo": "(?:(?:" + "|".join(MOTIVOS) + r")\.(?:" + "|".join([*SUBMOTIVOS, "otros"]) + "))?", "lat": r"-\d{1,2}(?:\.\d+)?", "lng": r"-\d{2}(?:\.\d+)?",
+           "ultima_accion": r"(?:\d{4}-\d\d-\d\dT[\d:.]+Z)?", "enlace": re.escape(PAGINA) + r"alerta/[A-Za-z0-9-]+"}
+#: Los nombres del lugar, con cuántas cifras del ubigeo les tocan.
+_NOMBRES = {"departamento": 2, "provincia": 4, "distrito": 6}
+#: Todas las de la entrega, aunque aquí no se usen: la rama es pública y ninguna puede traer un texto libre.
+_COLUMNAS = {*_FORMAS, *_NOMBRES, "motivo", "ubigeo"}
 
 
 def _corte(cuerpo: bytes) -> dict:
@@ -76,6 +79,8 @@ def _alerta(f: dict) -> dict:
         raise FuenteCaida(f"una alerta trae «{mal or 'motivo'}» con otra forma")
     if f["ubigeo"] not in {*distritos(), *provincias(), *departamentos()}:
         raise FuenteCaida("una alerta trae un lugar que no existe")
+    if any(key(f[k]) != key(ambito(f["ubigeo"][:n])["nombre"] if len(f["ubigeo"]) >= n else "") for k, n in _NOMBRES.items()):
+        raise FuenteCaida("una alerta nombra un lugar que no es el de su código")
     return {**f, "fecha_evento": _fecha(f["fecha_evento"]), "vigente_hasta": _fecha(f["vigente_hasta"]),
             "causa": SUBMOTIVOS.get(f["submotivo"].rpartition(".")[2], MOTIVOS[f["motivo"]])}
 
@@ -86,8 +91,8 @@ def _tabla(cuerpo: bytes) -> list[dict]:
     faltan = _COLUMNAS - set(lector.fieldnames or [])
     if faltan:
         raise FuenteCaida(f"la tabla de la SUTRAN ya no trae {sorted(faltan)[:3]}")
-    if set(lector.fieldnames or []) - _COLUMNAS - _ADEMAS or any(None in f for f in filas):  # sin nombrarla: podría ser el dato personal
-        raise FuenteCaida("la tabla de la SUTRAN trae una columna de más: revisar que no sea texto libre y retirarla de la rama")
+    if set(lector.fieldnames or []) - _COLUMNAS or any(None in f for f in filas):  # en pantalla no se dice qué hay de más: la rama es pública
+        raise FuenteCaida("la tabla de la SUTRAN trae otra forma", "sobra una columna o una celda: revisar que no sea texto libre y retirarla de la rama")
     return [_alerta({k: (f[k] or "").strip() for k in _COLUMNAS}) for f in filas]
 
 
@@ -124,6 +129,18 @@ def _pide(ctx: Contexto) -> Optional[tuple[bytes, bytes]]:
     return ctx.pedir(CLAVE, TABLA), corte
 
 
+def _termino(f: dict, corte: datetime, ahora: datetime) -> bool:
+    """Si su plazo terminó después del corte. Uno que ya había pasado no la quita: la SUTRAN la seguía mostrando."""
+    dia = [t.astimezone(LIMA).date().isoformat() for t in (corte, ahora)]
+    return bool(f["vigente_hasta"]) and dia[0] <= f["vigente_hasta"] < dia[1]
+
+
+def _omitidas(n: int) -> str:
+    if not n:
+        return ""
+    return "1 alerta cuyo plazo terminó después del corte ya no se lista" if n == 1 else f"{n} alertas cuyo plazo terminó después del corte ya no se listan"
+
+
 def alertas(ctx: Contexto) -> Lectura:
     cuerpos = _pide(ctx)
     if cuerpos is None:
@@ -135,9 +152,8 @@ def alertas(ctx: Contexto) -> Lectura:
     if edad > HORAS_LISTA:
         raise ListaAtrasada(hasta, f"La última entrega del equipo es del {dicho}")
     tarde = f"La última entrega del equipo es del {dicho}" if edad > HORAS_AL_DIA else None
-    hoy = ctx.ahora.astimezone(LIMA).date().isoformat()
-    vigentes = [f for f in filas if not f["vigente_hasta"] or f["vigente_hasta"] >= hoy]
-    return Lectura([_fila(f, hasta, tarde) for f in vigentes], hasta, None, ". ".join(x for x in (tarde, METODOS[c["metodo"]]) if x))
+    vigentes = [f for f in filas if not _termino(f, hasta, ctx.ahora)]
+    return Lectura([_fila(f, hasta, tarde) for f in vigentes], hasta, None, ". ".join(x for x in (tarde, METODOS[c["metodo"]], _omitidas(len(filas) - len(vigentes))) if x))
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(SUTRAN, alertas)]

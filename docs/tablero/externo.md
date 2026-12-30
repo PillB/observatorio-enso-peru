@@ -452,7 +452,7 @@ su computadora y, con un comando que no abre la página, deja dos archivos en la
 
 * **No se suman al MTC.** Las dos listas pueden traer el mismo cierre con otro kilómetro. La familia `via-sutran` va sin valor ni nivel, y no cambia la cifra, el color ni el orden de «Transporte» (T651).
 * **Dónde se ven.** En «Resumen», en su propio recuadro; en «Mapa», con un rombo sin relleno por distrito y su tabla plegada; en la cinta, una línea con las interrumpidas, si el corte tiene menos de un día.
-* **Cuándo vencen.** A las 24 horas del corte la entrega dice que está atrasada, y a las 72 no se lista ninguna. Una alerta deja de salir al terminar el día de su `vigente_hasta`.
+* **Cuándo vencen.** A las 24 horas del corte la entrega dice que está atrasada, y a las 72 no se lista ninguna. Una alerta deja de salir al terminar el día de su `vigente_hasta`, y se dice cuántas salieron así. Si ese día ya había pasado en el corte, se queda: la SUTRAN la seguía mostrando.
 * **Si vence o no se puede leer.** El recuadro dice «sin dato» o que está atrasada, y la cinta dice que en «Transporte» puede faltar un rojo.
 * **También en público.** La página de vías de «Datos públicos» usa la misma vista.
 * **Qué la detiene.** Si llega sin ninguna alerta, si la tabla y el corte no cuentan lo mismo, si un campo trae otra forma, si sobra una columna o si no dice cómo se leyó, no sale ninguna. No lleva textos libres, porque los de la SUTRAN traen nombres y teléfonos.

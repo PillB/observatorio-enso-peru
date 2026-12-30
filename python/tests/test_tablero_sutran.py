@@ -98,14 +98,23 @@ def test_una_lista_vacia_es_una_falla_y_una_sin_vias_afectadas_no():
 def test_una_alerta_deja_de_salir_al_terminar_su_ultimo_dia():
     # SIGEA-261226-01 vale hasta el 30: sigue a las 23:59 de Lima y sale a las 00:00.
     assert "via-sutran:SIGEA-261226-01" in corre(ahora="2026-12-31T04:59:00Z")[0]
-    assert "via-sutran:SIGEA-261226-01" not in corre(ahora="2026-12-31T05:00:00Z")[0]
+    filas, ficha, _, _ = corre(ahora="2026-12-31T05:00:00Z")
+    fuera = TABLA.count(",2026-12-30,")
+    assert "via-sutran:SIGEA-261226-01" not in filas and len(filas) == 47 - fuera
+    assert f"{fuera} alertas cuyo plazo terminó después del corte ya no se listan" in ficha["detalle"] and "plazo" not in corre()[1]["detalle"]
+
+
+def test_una_que_la_sutran_sigue_mostrando_con_el_plazo_pasado_no_se_quita():
+    pasada = TABLA.replace("2026-12-25,2026-12-31,", "2026-12-25,2026-12-28,", 1)
+    assert pasada != TABLA and len(corre(tabla=pasada)[0]) == 47
 
 
 @pytest.mark.parametrize("de, a", [
     ("km 763 a 771", "llamar a Fulano 999999999"), ("PE-1S,km 763", "Ruta de Fulano,km 763"), ("SIGEA-251226-01,", "SIGEA-251226-03,"),
     ("040206,Arequipa,Camaná,Ocoña,PE-1S,km 763", "049999,Arequipa,Camaná,Ocoña,PE-1S,km 763"), ("SIGEA-251226-01,interrumpido", "SIGEA-251226-01,restringido"),
     ("SIGEA-251226-01,interrumpido", "SIGEA-251226-01,normal"), ("2026-12-25,2026-12-31,2026-12-29T22:01", "2026-12-35,2026-12-31,2026-12-29T22:01"),
-    ("enlace\n", "otro\n"), ("https://alertasviales.sutran.gob.pe/alerta/ef9f", "https://otro.example/alerta/ef9f"),
+    ("enlace\n", "otro\n"), ("Arequipa,Camaná,Ocoña", "Arequipa,Camaná,Fulano"), ("2026-12-27T15:33:45.562Z", "avisar a Fulano"), ("-5.384461553692219", "Fulano"),
+    ("fenomenos_naturales.movimientos_en_masa", "fenomenos_naturales.fulano_de_tal"), ("https://alertasviales.sutran.gob.pe/alerta/ef9f", "https://otro.example/alerta/ef9f"),
 ])
 def test_una_entrega_a_medias_o_con_texto_libre_no_publica_ninguna_alerta(de, a):
     assert TABLA.count(de) >= 1
@@ -118,7 +127,8 @@ def test_una_entrega_a_medias_o_con_texto_libre_no_publica_ninguna_alerta(de, a)
 def test_una_columna_de_mas_detiene_la_entrega_porque_la_rama_es_publica(cabecera, celda):
     titulos, primera, resto = TABLA.split("\n", 2)
     filas, ficha, eventos, _ = corre(tabla="\n".join([titulos.rstrip("\r") + cabecera, primera.rstrip("\r") + celda, resto]))
-    assert list(filas) == ["sutran-alertas:PE"] and "columna de más" in ficha["detalle"] and "Fulano" not in json.dumps([ficha, eventos, filas])
+    assert list(filas) == ["sutran-alertas:PE"] and "trae otra forma" in ficha["detalle"] and "Fulano" not in json.dumps([ficha, eventos, filas])
+    assert "columna" not in ficha["detalle"] and "retirarla de la rama" in json.dumps(eventos, ensure_ascii=False)  # a quien la mantiene, no en la página pública
 
 
 @pytest.mark.parametrize("cambio", [{"esquema": "x"}, {"interrumpidas": 21}, {"interrumpidas": 21, "visibles": 82}, {"normales": 35}, {"restringidas": None}, {"corte": "2026-12-29T23:40:20"}, {"corte": "2026-12-31T00:00:00Z"}])
