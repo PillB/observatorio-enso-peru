@@ -14,7 +14,8 @@ import httpx
 import pytest
 
 from conftest import FIX
-from enso import senamhi_copia as C
+from enso import reach, senamhi_copia as C
+from enso.reach import Robots
 from tools import collector_kit, collector_service as svc, peru_collector as pc, senamhi_clave as K
 
 from test_relay import _peru_only
@@ -28,13 +29,22 @@ RIOS = {**SOBRE, "data": [
     {"id": 70914, "number": 1788, "level": {"code": 3, "name": "Fuerte"}, "station": {"code": "240111"}}]}
 
 
-def _servidor(cambios: dict | None = None):
-    """La API de la guía. Sin la cabecera contesta como la de verdad (29-12-2026)."""
+@pytest.fixture(autouse=True)
+def _sin_esperas(monkeypatch):
+    """``Robots.pace`` espera de verdad un segundo entre pedidos."""
+    monkeypatch.setattr(reach.time, "sleep", lambda s: None)
+
+
+def _servidor(cambios: dict | None = None, robots: str = ""):
+    """La API de la guía. Sin la cabecera, y sin robots.txt, contesta como la de verdad (29-12-2026)."""
     pedidos: list[httpx.Request] = []
     cuerpos = {"/weather-warnings/active": GUIA["ww-active"], "/weather-warnings/issued": GUIA["ww-issued"],
                "/hydrological-warnings/active": RIOS, **(cambios or {})}
 
     def responde(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/robots.txt":
+            assert "apikey" not in req.headers
+            return httpx.Response(200, text=robots) if robots else httpx.Response(404, json={"error_msg": "404 Route Not Found"})
         pedidos.append(req)
         if req.headers.get("apikey") != CLAVE:
             return httpx.Response(401, json={"message": "Missing API key in request"})
@@ -45,7 +55,7 @@ def _servidor(cambios: dict | None = None):
 
 def _copia(cambios=None, clave=CLAVE, **kw):
     cliente, pedidos = _servidor(cambios)
-    return C.copia(cliente, clave, espera=lambda s: None, **kw), [str(p.url).removeprefix(API) for p in pedidos]
+    return C.copia(cliente, Robots(cliente), clave, espera=lambda s: None, **kw), [str(p.url).removeprefix(API) for p in pedidos]
 
 
 @pytest.mark.parametrize("clave", ["", "  ", None])
@@ -80,8 +90,26 @@ def test_un_error_del_servicio_no_impide_leer_lo_demas():
 def test_la_clave_no_viaja_a_otro_servidor():
     otro = httpx.Response(302, headers={"location": "https://otro.example/x"})
     cliente, pedidos = _servidor({"/weather-warnings/active": otro})
-    got = C.copia(cliente, CLAVE, espera=lambda s: None)
+    got = C.copia(cliente, Robots(cliente), CLAVE, espera=lambda s: None)
     assert {p.url.host for p in pedidos} == {"interoperabilidad.senamhi.gob.pe"} and got[0]["body"] == b""
+
+
+@pytest.mark.parametrize("location", ["https:a.example/y", "https://xn--zz.example/y"])
+def test_un_location_que_httpx_no_puede_armar_no_corta_la_corrida(location):
+    """Los dos casos de ``test_a_location_httpx_cannot_build_is_a_server_error``: no son ``httpx.HTTPError``."""
+    got, pedidos = _copia({"/weather-warnings/active": httpx.Response(302, headers={"location": location})})
+    assert got[0]["error"] == "RemoteProtocolError" and got[0]["body"] == b"" and len(pedidos) == 10
+
+
+def test_espera_lo_que_pide_el_servidor_y_una_verificacion_lo_detiene(monkeypatch):
+    esperas: list[float] = []
+    monkeypatch.setattr(reach.time, "sleep", esperas.append)
+    cliente, _ = _servidor(robots="User-agent: *\nCrawl-delay: 4\n")
+    C.copia(cliente, Robots(cliente), CLAVE, espera=lambda s: None)
+    assert max(esperas) > 3
+    cliente, pedidos = _servidor(robots="<html><title>Just a moment...</title><script src='/cdn-cgi/challenge-platform/x'></script></html>")
+    got = C.copia(cliente, Robots(cliente), CLAVE, espera=lambda s: None)
+    assert pedidos == [] and got and not any(r["body"] for r in got)
 
 
 @pytest.mark.parametrize("cuerpo", [{**SOBRE, "message": f"cuenta {CLAVE}"}, {"status": False, "data": None}, {"status": True}])
@@ -94,7 +122,7 @@ def test_no_pasa_de_una_consulta_por_segundo_ni_de_cuarenta_rios():
     rios = {**SOBRE, "data": [{"id": n} for n in range(300)]}
     pausas: list[float] = []
     cliente, pedidos = _servidor({"/hydrological-warnings/active": rios})
-    C.copia(cliente, CLAVE, espera=pausas.append)
+    C.copia(cliente, Robots(cliente), CLAVE, espera=pausas.append)
     assert len(pedidos) == len(pausas) == 48 and min(pausas) >= 1.0
 
 
@@ -103,7 +131,8 @@ def test_se_detiene_al_acabarse_el_plazo_y_con_el_servidor_caido():
 
     def caido(req):
         raise httpx.ConnectTimeout("x", request=req)
-    got = C.copia(httpx.Client(transport=httpx.MockTransport(caido)), CLAVE, espera=lambda s: None)
+    cliente = httpx.Client(transport=httpx.MockTransport(caido))
+    got = C.copia(cliente, Robots(cliente), CLAVE, espera=lambda s: None)
     assert [(r["status"], r["error"]) for r in got] == [(None, "ConnectTimeout")] * 2
 
 

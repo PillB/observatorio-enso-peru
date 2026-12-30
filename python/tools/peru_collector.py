@@ -1065,7 +1065,7 @@ def probe_registry(registry: dict, skip: set[str], session: Session) -> dict[str
 def senamhi_con_clave(session: Session, keep: Callable[[str, list[dict]], object]) -> None:
     """La copia de la API del SENAMHI (``enso.senamhi_copia``). Sin clave en este equipo no hay grupo: el resumen no cuenta una
     fuente que nadie pidió."""
-    if copia := senamhi_copia.copia(session.client, os.environ.get(senamhi_api.ENV), session.left):
+    if copia := senamhi_copia.copia(session.client, session.robots, os.environ.get(senamhi_api.ENV), session.left):
         keep(senamhi_copia.GRUPO, copia)
 
 

@@ -21,6 +21,7 @@ from typing import Callable, Iterator, Optional
 
 import httpx
 
+from .reach import BAD_LOCATION, Robots, RobotsHop
 from .senamhi_api import BASE, PATHS, WHY
 
 GRUPO = "senamhi-api"
@@ -101,14 +102,25 @@ def _corridas(pide: Pide, clave: str, queda: Callable[[], float], espera: Callab
         espera(PAUSA_S)
 
 
-def pedidor(client, clave: str) -> Pide:
-    """Pide con la clave en su cabecera y sin seguir redirecciones: ``httpx`` la llevaría al otro servidor."""
+def pedidor(client, robots: Robots, clave: str) -> Pide:
+    """Pide con la clave en su cabecera y sin seguir redirecciones: ``httpx`` la llevaría al otro servidor. Antes, la regla de
+    todos los pedidos: ``Robots.allowed`` (sin la clave) y el ``Crawl-delay`` del servidor."""
     cabeceras = {CABECERA: clave, "Accept": "application/json"}
-    return lambda url: client.get(url, headers=cabeceras, follow_redirects=False)
+
+    def pide(url: str) -> httpx.Response:
+        permiso = robots.allowed(url)
+        if permiso is not True:
+            raise RobotsHop(url, permiso, "robots.txt")
+        robots.pace(url)
+        try:
+            return client.get(url, headers=cabeceras, follow_redirects=False)
+        except BAD_LOCATION:  # httpx arma el salto aunque no lo siga: error del servidor, no de la corrida
+            raise httpx.RemoteProtocolError("Location no válido") from None
+    return pide
 
 
-def copia(client, clave: Optional[str], queda: Callable[[], float] = lambda: float("inf"),
+def copia(client, robots: Robots, clave: Optional[str], queda: Callable[[], float] = lambda: float("inf"),
           espera: Callable[[float], None] = time.sleep) -> list[dict]:
     """Las respuestas de esta noche, o ninguna si no hay clave. ``queda``: segundos del plazo de la corrida."""
     clave = (clave or "").strip()
-    return list(_corridas(pedidor(client, clave), clave, queda, espera)) if clave else []
+    return list(_corridas(pedidor(client, robots, clave), clave, queda, espera)) if clave else []

@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from enso import senamhi_api, senamhi_copia  # noqa: E402
 from enso.fetch import UA, ssl_context  # noqa: E402
+from enso.reach import Robots  # noqa: E402
 from enso.red_publica import only_public  # noqa: E402
 from tools.collector_service import paths  # noqa: E402
 
@@ -49,7 +50,7 @@ def guarda(env: Path, clave: str) -> None:
 
 
 def prueba(cliente, clave: str) -> tuple[bool, str]:
-    r = senamhi_copia.lee(senamhi_copia.pedidor(cliente, clave), senamhi_api.PATHS[0], clave)
+    r = senamhi_copia.lee(senamhi_copia.pedidor(cliente, Robots(cliente), clave), senamhi_api.PATHS[0], clave)
     if r["body"]:
         return True, "El SENAMHI aceptó la clave desde este equipo."
     return False, QUE_HACER.get(r["status"], f"No se pudo probar: {r['error']}.")
