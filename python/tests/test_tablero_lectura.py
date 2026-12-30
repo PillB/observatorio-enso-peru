@@ -317,12 +317,11 @@ TAPADAS = """() => {
     const flecha = i.parentElement.querySelector(':scope > .tb-giro');
     if (!flecha) continue;
     const textos = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
-    const g = document.createRange(); g.selectNodeContents(flecha);
     while (textos.nextNode()) {
       const n = textos.currentNode;
       if (flecha.contains(n) || !n.data.trim() || !n.parentElement.checkVisibility() || n.parentElement.closest('.visually-hidden')) continue;
       const r = document.createRange(); r.selectNodeContents(n);
-      if ([...r.getClientRects()].some((x) => cruza(x, g.getBoundingClientRect()))) van.push(`${nombre}: la flecha pisa «${n.data.trim().slice(0, 20)}»`);
+      if ([...r.getClientRects()].some((x) => cruza(x, flecha.getBoundingClientRect()))) van.push(`${nombre}: la flecha pisa «${n.data.trim().slice(0, 20)}»`);
     }
   }
   return [...new Set(van)];
