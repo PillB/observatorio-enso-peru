@@ -170,6 +170,15 @@ test('sin el nivel de cada distrito, los huaicos no dicen «0» ni «ninguna»: 
   assert.deepEqual([num(huaico('PE', 0, 0)).grande, num(huaico('PE', 0, 0)).extra], ['0', 'ninguna zona'], 'con cero distritos en el país, cero sí es cero');
 });
 
+test('el número de avisos de huaico cuenta solo los rojos, y los naranjas se dicen debajo y se ven en la lista', () => {
+  const son = (...rangos) => [huaico('PE', Math.max(...rangos), rangos.length), ...rangos.map((rango, k) => ind('aviso-quebradas', `20010${k + 1}`, 'quebradas', { rango }))];
+  const num = (...l) => tema('huaicos', ...l).numeros.find((x) => x.id === 'quebradas'), dice = (x) => [x.grande, x.que, x.extra, x.rango];
+  assert.deepEqual(dice(num(...son(3, 3, 2, 1))), ['2', 'distritos con aviso de huaico en rojo', '1 en naranja', 3]);
+  assert.deepEqual(dice(num(...son(2, 2, 1))), ['0', 'distritos con aviso de huaico en rojo', '2 en naranja', 2], 'sin rojos es cero, y no parece que no hay avisos');
+  assert.equal(num({ ...huaico('PE', 3, 20), estado: 'sin_dato', valor: null }).grande, 's/d', 'si la fuente no llegó, no es cero');
+  assert.deepEqual(dondeDe({ id: 'quebradas' }, filas(...son(2, 3, 1))).lugares.map((d) => [d.codigo, d.rango]), [['200102', 3], ['200101', 2]]);
+});
+
 test('la lista de los huaicos cuenta lo mismo que su tarjeta, en la misma unidad', () => {
   const l = [huaico('PE', 3, 20), huaico('20', 3, 20), ind('aviso-quebradas', '200101', 'quebradas', { rango: 3 })], x = tema('huaicos', ...l).numeros.find((y) => y.id === 'quebradas');
   assert.deepEqual([x.grande, x.que.split(' ')[0]], ['1', 'departamentos']);

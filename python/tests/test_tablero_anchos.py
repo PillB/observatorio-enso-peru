@@ -591,8 +591,12 @@ def test_el_renglon_no_sale_si_todo_se_ve_y_se_va_cuando_vuelve_a_entrar(abre, d
     _pon(page, _vista(**ANGOSTA))
     assert _cuadra(page, "angosta") and renglon.is_visible()
     # Más ventana, sin dibujar de nuevo: solo cambió el alto de la lista.
+    # A 1600 px de alto queda tapado el final, sin que nada lo dijera: con todos los títulos a la vista, nombra el final del último.
+    page.set_viewport_size({"width": 1879, "height": 1600})
+    expect(renglon.locator(".tb-sobra-abajo")).to_be_visible()
     page.set_viewport_size({"width": 1879, "height": 1800})
     expect(renglon).to_be_hidden()
+    assert page.locator("[data-seccion='afuera'] .tb-temas").evaluate("(e) => e.scrollHeight - e.clientHeight") == 0
     assert _cuadra(page, "con más alto") == {}
     page.set_viewport_size({"width": 1879, "height": 996})
     expect(renglon).to_be_visible()

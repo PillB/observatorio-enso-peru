@@ -102,16 +102,18 @@ export function distritosDe(lista) {
 /** Un distrito que ayer tenía aviso y hoy no, ya no llega: no se sabe si estaba en naranja. Solo se compara si no falta ninguno. */
 function quebradasAntes(pais, son) {
   if (!pais.anterior || son.some((i) => i.familia !== 'aviso-quebradas') || son.filter((i) => i.anterior).length !== pais.anterior.valor) return null;
-  return { delta: porNivel(son).altos - son.filter((i) => rangoAntes(i) >= 2).length, i: pais, subirEsPeor: true };
+  return { delta: porNivel(son).rojos - son.filter((i) => rangoAntes(i) === 3).length, i: pais, subirEsPeor: true };
 }
+/** Solo los de nivel rojo, por pedido del 30 de diciembre de 2026: es lo que hay que atender primero. Cuántos hay en naranja va debajo, y con su color:
+ * con cero rojos, «0» solo se leería como que no hay ningún aviso. */
 function enQuebradas({ lista }) {
   const { son, que } = distritosDe(lista), pais = dePais(lista, 'quebradas-distritos');
-  const base = { id: 'quebradas', que: `${que} con aviso de huaico naranja o rojo`, certeza: 'aviso' };
+  const base = { id: 'quebradas', que: `${que} con aviso de huaico en rojo`, lejos: `${que} en rojo`, certeza: 'aviso' };
   if (!pais || !vivo(pais)) return falta(base, pais || lista[0]);
   // Hay distritos en aviso y no llegó en qué nivel están todos: ni cero ni «ninguna». El rojo que sí se conoce sigue a la vista.
   if (!son.length && pais.valor > 0) return { ...falta(base, { ...pais, motivo: 'Falta el nivel de cada distrito' }), rango: porNivel(lista.filter((i) => i.familia === 'aviso-quebradas' && vivo(i))).rango || null };
-  const { altos, dice, rango } = porNivel(son);
-  return dado(base, fmtNumber(altos), altos ? dice : 'ninguna zona', pais, { rango, cambio: quebradasAntes(pais, son), ...enCorto(base, altos, dice) });
+  const { altos, rojos, rango } = porNivel(son), naranjas = altos - rojos;
+  return dado(base, fmtNumber(rojos), naranjas ? `${fmtNumber(naranjas)} en naranja` : altos ? 'ninguno en naranja' : 'ninguna zona', pais, { rango, cambio: quebradasAntes(pais, son) });
 }
 
 /** Lo que el MTC escribe cuando un huaico dañó una vía. Un derrumbe o una erosión no son un huaico. */

@@ -19,6 +19,10 @@ movimientos en masa, separar lo que proyectan las entidades técnico-científica
 pasaron a número grande. En «Daños» quedan las viviendas destruidas del COEN y los tramos de vía del MTC. Pruebas: `las tarjetas no llevan fallecidos por lluvias
 ni por huaicos…`, `en su tarjeta dice cuántas no están en verde…` y `sin lectura de hoy va lo último que se supo…`.
 
+**Avisos de huaico: solo los rojos.** A pedido, el número cuenta solo los distritos en nivel rojo. Los naranjas se dicen debajo y siguen en la lista y en el mapa;
+el color del tema no cambia. El 30 de diciembre a las 18:26 había 141 en rojo, 524 en naranja y 408 en amarillo. Prueba: `el número de avisos de huaico cuenta solo
+los rojos…`. El número de lluvia sigue contando naranja y rojo.
+
 **Lo que se resigna (T870).** Las víctimas del COEN por «lluvias e inundaciones» no se reparten entre pluvial y fluvial: el Tablero las cuenta juntas. Repartirlas
 pide leer de nuevo el peligro de cada reporte. Se vuelve a mirar si alguien pide la cifra de cada uno.
 
