@@ -423,6 +423,10 @@ def official_warning(feed, item: dict) -> bool:
             or severity(feed.id, title, summary) is not None)
 
 
+#: Lo que rige un aviso de 24 horas de las capas del SENAMHI, desde el mediodía del día que lleva (``hazardparse._day_ms``).
+LAYER_SPAN = timedelta(hours=24)
+
+
 def validity(feed_id: str, title: str, summary: str, published: Optional[str]) -> Optional[dict]:
     """Vigencia declarada por el aviso (``from``, ``until``, ``basis``), o una ventana de observación."""
     ref = _parse_when(published)
@@ -436,7 +440,7 @@ def validity(feed_id: str, title: str, summary: str, published: Optional[str]) -
         if a and b and b > a:
             return {"from": _iso(a), "until": _iso(b), "basis": "vigencia del boletín del COEN"}
     if feed_id in ("senamhi-quebradas", "senamhi-lluvias") or (feed_id == "senamhi-incendios" and "24 horas" in text):
-        return {"from": _iso(ref), "until": _iso(ref + timedelta(hours=24)),
+        return {"from": _iso(ref), "until": _iso(ref + LAYER_SPAN),
                 "basis": "aviso para las 24 horas siguientes a su emisión"}
     if feed_id in ("senamhi-telegram", "dhn-avisos") or (is_coen(feed_id) and kind_of(feed_id, title) == "pronostico"):
         r = _range(title, ref) or _range(summary, ref)

@@ -27,14 +27,16 @@ def _geosinpad_url(f) -> str:
     return next((u for u in (f.url, *f.alt) if "geosinpad.indeci.gob.pe" in u), f.url)
 
 
-#: La capa FWI en GEOSINPAD (la alternativa desde diciembre de 2026, #198): la que se comprueba en el listado del servicio.
-FWI_GEOS = replace(N.FEED_BY_ID["senamhi-incendios"], url=_geosinpad_url(N.FEED_BY_ID["senamhi-incendios"]), alt=())
+#: La capa FWI en GEOSINPAD, que el sitio dejó de pedir el 30-12-2026 porque llega vacía: la que se comprueba en el listado del servicio.
+FWI_GEOS = replace(N.FEED_BY_ID["senamhi-incendios"], alt=(), url=(
+    "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1"
+    "&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson"))
 
 
 def _collect(*ids):
     """Los feeds leídos de su respuesta archivada. Las capas del SENAMHI archivadas son las de GEOSINPAD: se piden como
     alternativa, con el GeoServer del SENAMHI (IDESEP, el principal) sin responder, como el 17 y 18-12-2026."""
-    feeds = [N.FEED_BY_ID[i] for i in ids]
+    feeds = [FWI_GEOS if i == FWI_GEOS.id else N.FEED_BY_ID[i] for i in ids]
     by_url = {_geosinpad_url(f): f for f in feeds}
 
     def fetch(url):
@@ -414,8 +416,8 @@ def test_geosinpad_feeds_name_the_layer_of_their_url():
     """Cada feed de GEOSINPAD apunta a la capa con el nombre que declara (listado real del servidor)."""
     names = {x["id"]: x["name"] for x in json.loads(LISTING.read_bytes())["layers"]}
     geos = [f for f in N.FEEDS if "geosinpad.indeci.gob.pe" in _geosinpad_url(f) and f.adapter == "arcgis"]
-    assert {f.id for f in geos} == {"senamhi-quebradas", "senamhi-hidrologicos", "senamhi-incendios", "senamhi-lluvias"}
-    for f in geos:
+    assert {f.id for f in geos} == {"senamhi-quebradas", "senamhi-hidrologicos", "senamhi-lluvias"}
+    for f in (*geos, FWI_GEOS):
         lid = int(re.search(r"/MapServer/(\d+)/query", _geosinpad_url(f)).group(1))
         assert f.layer and names[lid] == f.layer, f.id
     assert N.FEED_BY_ID["senamhi-incendios"].layer == "SDE.SENAMHI_AvisoFWI24H"
@@ -519,8 +521,8 @@ def test_renumbered_fire_layer_twice_is_a_warning(tmp_path, monkeypatch):
 
 def test_one_listing_request_for_several_empty_layers_of_the_same_service():
     """Varias capas vacías del mismo servicio (o un listado que no responde) cuestan un solo pedido por corrida."""
-    geos = [replace(N.FEED_BY_ID[i], url=_geosinpad_url(N.FEED_BY_ID[i]), alt=())
-            for i in ("senamhi-hidrologicos", "senamhi-incendios", "senamhi-lluvias")]
+    geos = [FWI_GEOS, *(replace(N.FEED_BY_ID[i], url=_geosinpad_url(N.FEED_BY_ID[i]), alt=())
+                        for i in ("senamhi-hidrologicos", "senamhi-lluvias"))]
     for listing in (LISTING.read_bytes(), None):
         fetch, asked = _fetch_with_listing(listing)
         _, status, _ = N.collect(fetch, NOW, feeds=geos, host_failures=99)

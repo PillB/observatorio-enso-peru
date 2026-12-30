@@ -25,7 +25,7 @@ El nivel es siempre **el que publica la institución**; el observatorio decide q
 |---|---|---|
 | SENAMHI, activación de quebradas (GeoServer del SENAMHI, IDESEP; si no responde, su copia en GEOSINPAD) | Nivel 1 a 4 (verde, amarillo, naranja, rojo) | `NIVEL` de la capa `view_av_activ_qdra` |
 | SENAMHI, avisos de precipitaciones para 24 horas (IDESEP; si no, GEOSINPAD) | Nivel 2 a 4 (amarillo, naranja, rojo) | `NIVEL` de la capa `view_aviso24h` (en GEOSINPAD, `SENAMHI_AvisoPP24H`) |
-| SENAMHI, peligro de incendios forestales, índice FWI (IDESEP; si no, GEOSINPAD) | Peligro moderado, alto, muy alto o extremo (amarillo, naranja y, los dos últimos, rojo) | `INTENSIDAD` de la capa FWI |
+| SENAMHI, peligro de incendios forestales, índice FWI (IDESEP) | Peligro moderado, alto, muy alto o extremo (amarillo, naranja y, los dos últimos, rojo) | `INTENSIDAD` de la capa FWI |
 | SENAMHI, avisos hidrológicos (IDESEP; si no, GEOSINPAD) | Umbral amarillo, naranja o rojo de la estación | `COLOR_TEXT` de la capa `aviso_hidro_pub` |
 | SENAMHI, avisos meteorológicos (su lista; dentro de cada uno, los mensajes de Telegram y del COEN que lo repiten) | Nivel 2 a 4 (amarillo, naranja, rojo), por zonas y por día | nivel, inicio y fin: la lista de avisos del SENAMHI, que el recolector del Perú copia cada noche (`enso/senamhi_api.py`); zonas por distrito y día: los mapas del aviso en la capa `g_aviso:view_aviso` de su GeoServer (`enso/senamhi_idesep.py`, ver «Zonas por distrito»). Un aviso que no está en la lista toma el nivel de sus mapas |
 | COEN, boletines de corto plazo (lluvias intensas, activación de quebradas) | «Varios niveles»: su mapa es una imagen en el PDF | zonas de la capa del SENAMHI del mismo día y tipo (`senamhi_idesep.short_term`, `detail.zones`) |
@@ -46,7 +46,11 @@ es una vigencia de la fuente y el sitio lo dibuja distinto. Un aviso de río rig
 SENAMHI, con una lectura de 24 horas o menos, y no por un plazo fijo: [la regla](niveles-de-aviso.md), en `enso/rios.py`.
 
 Cuando una capa se lee de GEOSINPAD porque el GeoServer del SENAMHI no respondió, el estado de la fuente guarda el
-error del principal (`primaryError`), así la caída de uno no se calla aunque el mapa siga completo.
+error del principal (`primaryError`), así la caída de uno no se calla aunque el mapa siga completo, y `copyFrom` y `noticeDay` dicen de quién es la copia y de qué día
+es su aviso: el mapa y el Boletín lo muestran. Esa copia va hasta un día atrás. La de quebradas y la de lluvias sirven solo mientras
+rige su aviso más nuevo, de las 12:00 de su día a las 12:00 del siguiente en Lima (`enso/respaldos.py`); a la medianoche no pasa nada,
+porque el de ayer sigue rigiendo. Terminado, sin fecha o vacío, la fuente cuenta como no leída (`copyRejected`) y el mapa avisa que un
+lugar sin color puede tener un aviso. La misma regla vale para lo que guardó un recolector.
 
 **Lugar**: los publicados por la georreferenciación (confianza ≥ 0,5). Los aproximados (< 0,8, sin revisar
 en la consola) se marcan «≈»; los revisados en la consola, «lugar revisado».
@@ -90,7 +94,7 @@ precisión. Viene en `detail` de cada alerta de `feed.json` (`sourcefeed._detail
 
 | Qué | De dónde | Cómo se dibuja |
 |---|---|---|
-| **Zona del aviso** (`shapes`) | Polígonos de las capas del SENAMHI (IDESEP, o su copia en GEOSINPAD): precipitaciones de 24 horas y peligro de incendios forestales (FWI), simplificados a unos 2 km | Un borde de rayitas, sin relleno, solo si el aviso está vigente o es próximo |
+| **Zona del aviso** (`shapes`) | Polígonos de las capas del SENAMHI (IDESEP): precipitaciones de 24 horas (o su copia en GEOSINPAD) y peligro de incendios forestales (FWI), simplificados a unos 2 km | Un borde de rayitas, sin relleno, solo si el aviso está vigente o es próximo |
 | **Distritos con quebradas** (`areas`) | La capa de activación de quebradas trae cada quebrada (unas decenas de hectáreas); la consulta las cuenta por nivel, fecha y distrito | Puntitos oscuros sobre el distrito. Un distrito en avisos de varios niveles se dibuja una vez, y su cuadro dice el nivel y cuántas quebradas trae cada aviso |
 | **Estación hidrológica** (`points`, rombo) | `LATITUD` y `LONGITUD` de la estación en la capa de avisos hidrológicos, con su río y la cuenca que le asigna el SENAMHI | En todas las fases |
 | **Epicentro** (círculo) | El punto de USGS, con su magnitud, su profundidad y la incertidumbre (5 km si lo revisó un sismólogo, si no 10 km) | |

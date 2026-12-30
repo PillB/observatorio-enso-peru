@@ -23,6 +23,7 @@ import { hasBackend, stats as abStats } from './ab.js';
 import { memoriaView } from './historico.js';
 import { zonaView, placeCard } from './zona.js';
 import { franjaHoy, faltaPorLectura } from './avisos-hoy.js';
+import { deQuien } from './lib/copias.js';
 import { boletinView } from './boletin.js';
 import { catalogueSection, paintCatalogue, fold } from './fuentes.js';
 import { enlaces, esDato, nombra, nombrePagina, titulo, tituloYDatos } from './lib/enlaces.js';
@@ -1054,10 +1055,11 @@ function alertSources(g) {
   const src = g.sources || [];
   if (!src.length) return '';
   const down = src.filter((s) => !s.ok);
-  const copies = src.filter((s) => s.ok && CHANNEL_SHORT[s.channel]);
+  const copies = src.filter((s) => s.ok && (CHANNEL_SHORT[s.channel] || s.copyFrom));
   const link = (s) => (enlaces(s).pagina ? html`<a href="${safeUrl(enlaces(s).pagina)}" rel="noopener" target="_blank">${s.name}</a>` : s.name);
   const links = (list) => list.map((s, i) => html`${i ? ', ' : ''}${link(s)}`);
-  const via = (list) => list.map((s, i) => html`${i ? ', ' : ''}${link(s)} (${CHANNEL_SHORT[s.channel]}${s.copyAt ? `, copia del ${F.fmtDateTime(s.copyAt).replace(' (hora de Lima)', '')}` : ''})`);
+  const como = (s) => [deQuien(s), CHANNEL_SHORT[s.channel], s.channel && s.copyAt ? `copia del ${F.fmtDateTime(s.copyAt).replace(' (hora de Lima)', '')}` : ''].filter(Boolean).join(', ');
+  const via = (list) => list.map((s, i) => html`${i ? ', ' : ''}${link(s)} (${como(s)})`);
   // Ninguna leída: los avisos que haya son los últimos conocidos, no los de hoy.
   const empty = down.length === src.length
     ? html`<p class="notice notice-alert">${g.items.length ? 'Ninguna fuente de alertas se leyó en esta actualización: los avisos de abajo son los últimos conocidos y pueden faltar los más recientes. Consulte directamente a las instituciones.' : 'Ninguna fuente de alertas respondió en esta actualización: consulte directamente a las instituciones.'}</p>`

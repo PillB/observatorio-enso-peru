@@ -22,6 +22,7 @@ import { opcional, callado } from './lib/archivo.js';
 import { enlaces, nombra, tituloYDatos } from './lib/enlaces.js';
 import { montarCuadro } from './lib/cuadro.js';
 import { redibuja } from './lib/foco.js';
+import { notas } from './lib/copias.js';
 import { applyGuides } from './leer.js';
 import { corta, joinEs } from './lib/lista.js';
 import { pedidos } from './lib/reintento.js';
@@ -136,7 +137,7 @@ export function prepare(feed, now = Date.now()) {
   // Un aviso del SENAMHI y la copia que difunde el INDECI son uno: se cuentan una vez (lib/avisos.js).
   const alerts = mergeCopies(g?.items || []).map((it) => toAlert(it, now)).sort(byPrio);
   const src = g?.sources || [];
-  return { alerts, now, generatedAt: feed?.generatedAt, sources: { ok: src.filter((s) => s.ok).length, total: src.length },
+  return { alerts, now, generatedAt: feed?.generatedAt, sources: { ok: src.filter((s) => s.ok).length, total: src.length, filas: src },
     hasLevels: alerts.some((a) => a.kind), levels: g?.levelsFrom || null };
 }
 
@@ -1250,6 +1251,7 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter, onAviso = (
         <div class="amap-tools"><div class="hz-views amap-views" role="group" aria-label="Vista del mapa"><div class="seg">${viewBtn('resumen')}</div><span class="hz-views-l" aria-hidden="true">Detalle</span><div class="seg">${VIDS.slice(1).map(viewBtn)}</div></div>
         ${vista === 'resumen' ? html`<label class="amap-ver"><span>Versión del mapa</span><select id="amap-ver">${VARIANTS.map(([k, l]) => html`<option value="${k}" ${k === v ? 'selected' : ''}>Versión ${k}: ${l}</option>`)}</select></label>` : ''}</div></div>
       ${model.sources.total && !model.sources.ok ? html`<p class="notice notice-alert">${raw(ICON.octagon)}<span>Ninguna fuente de alertas respondió en la última actualización: el mapa muestra los últimos avisos conocidos y puede faltar lo más reciente. Consulte directamente al SENAMHI y al INDECI.</span></p>` : ''}
+      ${notas(model.sources.filas, [raw(ICON.octagon), raw(ICON.info)])}
       ${!model.hasLevels && model.alerts.length ? html`<p class="notice notice-info">${raw(ICON.info)}<span>Esta publicación es anterior al mapa: los niveles y la vigencia de cada aviso aparecerán con la próxima actualización diaria.</span></p>` : ''}
       ${vista === 'resumen' ? aviso : ''}${body}
       ${filtersHtml(f, model.alerts)}

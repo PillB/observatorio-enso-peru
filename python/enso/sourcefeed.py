@@ -761,7 +761,15 @@ def _source_row(f, st: dict, doubt: str) -> dict:
         row["formatError"] = True
     if st.get("channel"):  # respondió una copia (Perú, n8n), no la fuente: de cuándo es
         row.update({"channel": st["channel"], "copyAt": st.get("copyAt")})
-    return row
+    return row | _copy_note(st)
+
+
+def _copy_note(st: dict) -> dict:
+    """De quién es la copia que se leyó y de qué día es su aviso; y, si no sirvió ninguna, lo mismo de la que se descartó."""
+    from . import respaldos
+
+    late = [r for r in (st, *(st.get("altErrors") or [])) if r.get("copyRejected")]
+    return respaldos.fila(max(late, key=lambda r: r.get("noticeDay") or "") if late else st)
 
 
 def alert_sources(feed_status: Optional[list[dict]], unlisted: Optional[dict] = None, table=None,

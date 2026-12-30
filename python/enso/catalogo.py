@@ -421,7 +421,7 @@ def _feed_state(st: dict, carried_doc: bool = False) -> dict:
     if not st.get("ok"):
         return _unread_feed(st, earlier)
     live = "earlier" if earlier else "ok" if st.get("active") else "quiet"
-    return {"state": "copy" if st.get("channel") else live, "retrievedAt": st.get("copyAt") or st.get("checkedAt"),
+    return {"state": "copy" if st.get("channel") or st.get("copyFrom") else live, "retrievedAt": st.get("copyAt") or st.get("checkedAt"),
             "latest": st.get("latest")}
 
 

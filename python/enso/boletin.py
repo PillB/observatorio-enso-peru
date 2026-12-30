@@ -823,6 +823,11 @@ def unread_text(failed: list[str]) -> list[str]:
     return [f"No hay una lectura completa y al día de {join_es(failed, 3)}: puede faltar algún aviso."] if failed else []
 
 
+def copied_text(copies: Optional[list[str]]) -> list[str]:
+    """Lo que no llegó del SENAMHI sino de la copia que tiene otra institución (``respaldos``), con el día de su aviso."""
+    return [f"El servidor del SENAMHI no respondió y esto se leyó de una copia: {join_es(copies)}."] if copies else []
+
+
 def _happened(it: dict) -> Optional[datetime]:
     """Cuándo ocurrió el hecho de un reporte, o nada si la fecha no puede ser: es posterior al reporte, o con un año más caería en el
     mes anterior a él. En enero se escribe el año que pasó, y una emergencia de hoy saldría como de hace doce meses."""
@@ -1149,6 +1154,10 @@ def _unread_line(failed: list[str]) -> list[dict]:
     return [{"id": "sin-leer", "title": "Fuentes que faltan", "text": t} for t in unread_text(failed)]
 
 
+def _copied_line(copies: Optional[list[str]]) -> list[dict]:
+    return [{"id": "copia", "title": "Leído de una copia", "text": t} for t in copied_text(copies)]
+
+
 def _without_departments(lost: str) -> str:
     return lost or ("Ninguna institución tiene hoy un aviso vigente o próximo relacionado con El Niño. "
                     "Eso no quiere decir que no haya peligro: siga al SENAMHI y al INDECI.")
@@ -1182,7 +1191,7 @@ def _damage_text(reports: list[dict]) -> str:
 
 
 def headline(enso: dict, segs: list[dict], evs: list[dict], reports: list[dict], scen: Optional[dict],
-             now: datetime, failed: list[str] = ()) -> list[dict]:
+             now: datetime, failed: list[str] = (), copies: Optional[list[str]] = None) -> list[dict]:
     lines = []
     e = enso.get("enfen")
     if e:
@@ -1226,7 +1235,7 @@ def headline(enso: dict, segs: list[dict], evs: list[dict], reports: list[dict],
         lines.append({"id": "avisos", "title": "Qué se viene", "text": txt, "brief": brief})
     else:
         lines.append({"id": "avisos", "title": "Qué se viene", "text": _without_departments(unplaced_text(evs, now))})
-    lines += _unread_line(failed)
+    lines += _unread_line(failed) + _copied_line(copies)
     if scen:
         lines.append({"id": "riesgo", "title": "Riesgo esperado",
                       "text": f"El escenario del CENEPRED para {month(scen['from'])} a {month(scen['until'])} pone "
@@ -2212,7 +2221,7 @@ def whatsapp_text(doc: dict, site: str) -> str:
         lines.append(f"{emo[s['rank']]} {s['name']}: {join_es(s['hazards'], 2)} · {_when_seg(s).lower()}{later_text(s).lower()}")
     if len(rated) > 5:
         lines.append(f"… y {len(rated) - 5} departamentos más con avisos.")
-    lines += unread_text(doc["sources"]["failed"])
+    lines += unread_text(doc["sources"]["failed"]) + copied_text(doc["sources"].get("copies"))
     lines.append("No es una alerta oficial: siga al SENAMHI, al INDECI y a su municipalidad.")
     # El enlace a la página para compartir: WhatsApp muestra el mapa como vista previa (Open Graph); el número de
     # edición evita que muestre la imagen de una edición vieja, que WhatsApp guarda por dirección.
@@ -2418,7 +2427,8 @@ def _texts(doc: dict, rows: list[dict], evs: list[dict], reports: list[dict], t:
     counts = {**doc["counts"], **level_counts(rows), **event_counts(evs), **_lapsed_counts(doc["lapsed"], live),
               "sinConfirmar": _unconfirmed_count(doc["unconfirmed"], rows)}
     lost = unplaced_text(evs, t)
-    summary, lines = summary_line(doc["enso"], live, counts, lost), headline(doc["enso"], live, evs, reports, doc["scenario"], t, doc["sources"]["failed"])
+    summary, lines = summary_line(doc["enso"], live, counts, lost), headline(doc["enso"], live, evs, reports, doc["scenario"], t,
+                                                                             doc["sources"]["failed"], doc["sources"].get("copies"))
     if not any(r["rank"] >= 0 for r in live) and counts["vencidos"]:
         # «Ninguna institución tiene hoy un aviso» sería falso: nadie lo ha mirado desde el corte.
         lines = [{**x, "text": f"{lost} {expired_text(counts)}".strip(), "brief": ""} if x["id"] == "avisos" else x for x in lines]
@@ -2453,7 +2463,20 @@ def _sources(group: dict) -> dict:
     """Cuántas fuentes de avisos respondieron y el nombre de todas las que no."""
     src = [x for x in group.get("sources") or [] if isinstance(x, dict)]
     down = {str(s.get("name") or s.get("id") or "") for s in src if not s.get("ok")}
-    return {"ok": sum(1 for s in src if s.get("ok")), "total": len(src), "failed": sorted(down - {""})}
+    return {"ok": sum(1 for s in src if s.get("ok")), "total": len(src), "failed": sorted(down - {""})} | _copies(src)
+
+
+def _copies(src: list[dict]) -> dict:
+    """``copies``: lo que se leyó de la copia de otra institución (``copied_text``); nada si todo llegó de su fuente."""
+    copies = [_copied(s) for s in src if s.get("ok") and s.get("copyFrom")]
+    return {"copies": copies} if copies else {}
+
+
+def _copied(s: dict) -> str:
+    """«avisos de activación de quebradas (copia del INDECI con el aviso del 25 de diciembre)»."""
+    what = re.sub(r"\s*\(.*$", "", str(s.get("name") or s.get("id") or "").removeprefix("SENAMHI · "))
+    on = f" con el aviso del {day(s['noticeDay'])}" if s.get("noticeDay") else ""
+    return f"{what} (copia del {s['copyFrom']}{on})"
 
 
 def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[dict], now: datetime,
@@ -2482,7 +2505,7 @@ def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[di
         "timeline": timeline(evs, now), "unplaced": unplaced_text(evs, now), "unconfirmed": lost, "lapsed": ended, **fixes.doc(),
     }
     doc["summary"] = summary_line(enso, segs, counts, doc["unplaced"]) + fixes.caveat()
-    doc["headline"] = headline(enso, segs, evs, reports, scen, now, doc["sources"]["failed"])
+    doc["headline"] = headline(enso, segs, evs, reports, scen, now, doc["sources"]["failed"], doc["sources"].get("copies"))
     st = {**state(doc), "daily": daily, "dailyKeys": _daily_keys(feed, now)}
     prev_state = (clean_state(previous.get("state")) if isinstance(previous, dict) and previous.get("schema") == SCHEMA
                   else None)
