@@ -121,7 +121,7 @@ publicar con el mismo código y datos nuevos. Se guarda como referencia. Al pasa
 Cada prueba guarda las dos horas que la persona tenía en pantalla. Si son anteriores, se guarda, no cuenta para cerrar y la
 página pide recargar.
 
-**Quién cierra. Como arreglado, no puede cerrarlo quien reportó ni quien hizo la única prueba. Quien reportó sí puede
+**Quién cierra.** Como arreglado, no puede cerrarlo quien reportó ni quien hizo la única prueba. Quien reportó sí puede
 ser quien vuelve a probar, y es lo mejor: vio el problema. [WebKit](https://webkit.org/bug-life-cycle) lo hace así. Con dos personas alcanza: una reporta y
 prueba, la otra arregla y cierra. Si no hay nadie más, quien administra puede cerrar escribiendo por qué, y queda anotado.
 
