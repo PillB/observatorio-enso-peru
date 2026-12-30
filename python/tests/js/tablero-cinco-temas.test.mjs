@@ -853,6 +853,18 @@ test('el agua nombra a quien dejó de anotar, y no a una fuente que falló por o
   assert.doesNotMatch(x(mudo('20', 'Piura', 'No respondió')).aparte?.corto ?? '', /sin dato/);
 });
 
+test('si una nota oficial habla de una falta de agua donde la empresa calla, la tarjeta lo dice sin sumarla a los cortes', () => {
+  const ambito = { nivel: 'departamento', codigo: '20', nombre: 'Piura' };
+  const mudo = { ...ind('agua-cortes', '20', 'agua', { estado: 'sin_dato', motivo: 'EPS UNA no anota cortes desde el 11/12: no se sabe si hay' }), ambito };
+  const nota = (n, mas = {}) => ({ ...ind('agua-nota', `20-${n}`, 'agua', { valor: null, unidad: 'nota', nombre: '«Falta agua»', ...mas }), ambito });
+  const x = (...l) => numeroDe('servicios', 'agua', ind('agua-cortes', 'PE', 'agua', { valor: 12 }), mudo, ...l);
+  const con = x(nota(1), nota(2));
+  assert.deepEqual([con.grande, con.aparte.corto], ['12', 'sin dato de Piura; notas de falta de agua en Piura']);
+  assert.match(con.largo, /Piura: EPS UNA no anota cortes desde el 11\/12; notas de falta de agua en Piura$/);
+  assert.equal(x().aparte.corto, 'sin dato de Piura');
+  assert.equal(x(nota(1, { estado: 'sin_dato' })).aparte.corto, 'sin dato de Piura');
+});
+
 test('camas con dengue: cuántas están fuera de sus unidades, solo si las dos cifras son del mismo corte', () => {
   const x = (mas) => numeroDe('sanitario', 'camas-dengue', ind('camas-dengue-ocupadas', 'PE', 'salud', { valor: 1919 }), ind('camas-uviclin-libres', 'PE', 'salud', { valor: 198, denominador: 820, ...mas })).largo;
   assert.equal(x({}), '622 en las unidades solo para dengue y 1297 en otros servicios');

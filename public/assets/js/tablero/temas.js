@@ -147,13 +147,19 @@ const callados = (lista) => lista.filter((i) => i.familia === 'agua-cortes' && i
 const enLista = (son) => (son.length < 2 ? son.join('') : `${son.slice(0, -1).join(', ')} ${/^I/.test(son.at(-1)) ? 'e' : 'y'} ${son.at(-1)}`);
 /** Hasta dos lugares caben por su nombre; de ahí, cuántos son. */
 const lugares = (son) => (son.length > 2 ? `${fmtNumber(son.length)} dep.` : enLista(son));
+/** Dónde hay notas oficiales de falta de agua. Solo se buscan donde la empresa calla (``ext_agua_notas.py``), y no dicen cuántos cortes son. */
+const conNotas = (lista) => [...new Set(lista.filter((i) => i.familia === 'agua-nota' && vivo(i)).map((i) => i.ambito.nombre))];
+/** Lo que el total no cuenta: quién no anota y dónde lo dice una nota. */
+function sinContar(lista) {
+  const sin = callados(lista), notas = conNotas(lista), dicen = (son) => (notas.length ? `notas de falta de agua en ${son}` : '');
+  return { corto: juntos(sin.length ? `sin dato de ${lugares(sin.map((x) => x.nombre))}` : '', dicen(lugares(notas))), largo: juntos(...sin.map((x) => `${x.nombre}: ${x.motivo}`), dicen(enLista(notas))) };
+}
 function enAgua({ lista }) {
   const i = dePais(lista, 'agua-cortes'), imprevistos = dePais(lista, 'agua-imprevistos');
   const base = { id: 'agua', que: 'cortes de agua', certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i || lista.find((x) => x.fuente === 'sunass-cortes'));
-  const sin = callados(lista), que = juntos(enCuantos(lista, 'agua-cortes'), imprevistos && vivo(imprevistos) ? n(imprevistos.valor, 'imprevisto', 'imprevistos') : '');
-  const calla = sin.length ? { corto: `sin dato de ${lugares(sin.map((x) => x.nombre))}`, largo: juntos(que, ...sin.map((x) => `${x.nombre}: ${x.motivo}`)) } : { corto: '', largo: '' };
-  return dado(base, fmtNumber(i.valor), que, i, { largo: calla.largo, cambio: desdeAntes(i), aparte: { corto: calla.corto, largo: sin.map((x) => `${x.nombre}: ${x.motivo}`).join('; ') } });
+  const que = juntos(enCuantos(lista, 'agua-cortes'), imprevistos && vivo(imprevistos) ? n(imprevistos.valor, 'imprevisto', 'imprevistos') : ''), aparte = sinContar(lista);
+  return dado(base, fmtNumber(i.valor), que, i, { largo: aparte.largo && juntos(que, aparte.largo), cambio: desdeAntes(i), aparte });
 }
 
 /** Las empresas registran tarde: cero es «ninguno registrado», y no que no hubo. Los de una copia van como atrasados, con su hora. */

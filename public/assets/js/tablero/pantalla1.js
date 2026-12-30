@@ -122,7 +122,7 @@ const ESTADO = { atrasado: 'Atrasado', sin_dato: 'Sin dato' };
 /** Lambayeque es un departamento y una provincia: la fila dice cuál. */
 const CLASE = { provincia: 'provincia', distrito: 'distrito' };
 
-const HECHO = { protesta: 'Protesta', 'corte-programado': 'Programado', 'corte-desague': 'Desagüe', 'medicina-falta': 'Faltante', 'ayuda-alimento': 'Ayuda', 'luz-otro': 'Sin nivel' };
+const HECHO = { protesta: 'Protesta', 'agua-nota': 'Nota oficial', 'corte-programado': 'Programado', 'corte-desague': 'Desagüe', 'medicina-falta': 'Faltante', 'ayuda-alimento': 'Ayuda', 'luz-otro': 'Sin nivel' };
 
 function etiqueta(i) {
   if (i.estado !== 'vigente') return chip(i.estado, ESTADO[i.estado]);

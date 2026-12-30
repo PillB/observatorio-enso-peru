@@ -1,0 +1,94 @@
+"""Lo que dicen las notas oficiales de una falta de agua que el registro de SUNASS no muestra, porque su empresa dejó de anotar.
+
+El 29 de diciembre de 2026 el registro no tenía nada de la EPS Grau desde el 11, y el Tablero decía «no se sabe si hay» en Piura. Ese
+mismo día cuatro entidades contaban en gob.pe que Piura, Castilla y Veintiséis de Octubre seguían sin su planta de agua.
+
+Solo se buscan notas de los departamentos con una empresa callada (``ext_sunass._calladas``): en los demás manda el registro. Sale el
+título, sin cambiarlo, con su entidad, su fecha y su enlace. Una nota no dice las horas del corte: no lleva color ni suma en ningún conteo.
+Cómo se midió la regla, en ``docs/tablero/externo.md``.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import timedelta
+from typing import Callable, Optional
+
+from ..textnorm import fold
+from .ext_base import HORAS_HECHO, Contexto, Fuente, FuenteCaida, Lectura, ambito, de_esta_corrida, indicador
+from .ext_gobpe import BASE, busqueda, entradas, identificador
+from .ext_sunass import SUNASS
+
+NOTAS = Fuente("agua-notas", "Vivienda, OTASS, ANA y Defensa", "Notas oficiales de falta de agua donde la empresa no anota sus cortes", f"{BASE}/busquedas?contenido[]=noticias&term=agua+potable",
+               SUNASS.licencia, "reporte", HORAS_HECHO, "agua")
+#: Las que atienden una falta de agua: quien rige el sector, quien asiste a las empresas, quien maneja los ríos y quien reparte.
+ENTIDADES = {"vivienda": "Ministerio de Vivienda", "otass": "OTASS", "ana": "ANA", "mindef": "Ministerio de Defensa"}
+#: Pasada una semana sin una nota nueva, no se sabe si sigue.
+DIAS = 7
+#: Las más nuevas de cada departamento: cuentan la misma emergencia.
+POR_DEPARTAMENTO = 3
+#: El primer párrafo dice de qué trata; los siguientes, lo que la entidad hizo en otros lugares.
+COMIENZO = 520
+_FALTA = re.compile(
+    r"\b(?:falta de agua|sin agua potable|desabastecimiento de agua|dotar de agua"
+    r"|(?:restable|restitu|reabaste)\w+[^.;]{0,60}\bagua"
+    r"|recupera\w*[^.;]{0,30}\b(?:abastecimiento|servicio|conduccion|suministro) de agua"
+    r"|cisternas?\b[^.;]{0,70}\bagua|abastecer de agua)\b")
+#: «Para evitar la falta de agua» habla de lo que no ha pasado.
+_AUN_NO = re.compile(r"\b(?:evitar|prevenir|riesgo de|posible|eventual|simulacro\w*)\b[^.;]{0,30}$")
+
+
+def falta_agua(titulo: str, texto: str) -> bool:
+    """¿La nota cuenta que en algún lugar falta el agua potable o que se trabaja para que vuelva?"""
+    t = fold(f"{titulo}. {texto[:COMIENZO]}").lower()
+    return any(not _AUN_NO.search(t[:m.start()]) for m in _FALTA.finditer(t))
+
+
+def nombra(departamento: str, titulo: str, texto: str) -> bool:
+    return bool(re.search(rf"\b{re.escape(fold(departamento).lower())}\b", fold(f"{titulo}. {texto[:COMIENZO]}").lower()))
+
+
+def _junta(ctx: Contexto) -> tuple[list[dict], list[str]]:
+    """(las notas de los últimos días que hablan de una falta de agua, la más nueva primero; las entidades que no respondieron)."""
+    desde, notas, faltan = ctx.ahora - timedelta(days=DIAS), [], []
+    for clave, entidad in ENTIDADES.items():
+        try:
+            suyas = entradas(ctx, f"agua-notas-{clave}.xml", busqueda("noticias", clave, "agua potable"), clave)
+        except FuenteCaida as exc:
+            faltan.append(f"{entidad} ({exc})")
+            continue
+        notas += [{**n, "entidad": entidad} for n in suyas if desde <= n["hora"] <= ctx.ahora and falta_agua(n["titulo"], n["texto"])]
+    if len(faltan) == len(ENTIDADES):
+        raise FuenteCaida(f"no respondió ninguna entidad: {faltan[0]}")
+    return sorted(notas, key=lambda n: n["hora"], reverse=True), faltan
+
+
+def _suyas(notas: list[dict], departamento: str) -> list[dict]:
+    """Las que nombran al departamento. Dos entidades publican la misma nota con el mismo título: va una vez, la más nueva."""
+    unicas: dict[str, dict] = {}
+    for n in notas:
+        if nombra(departamento, n["titulo"], n["texto"]):
+            unicas.setdefault(fold(n["titulo"]).lower(), n)
+    return list(unicas.values())[:POR_DEPARTAMENTO]
+
+
+def _fila(nota: dict, donde: dict) -> dict:
+    """El título entre comillas y, si no la nombra, su entidad."""
+    quien = "" if nota["entidad"] in nota["titulo"] else f"{nota['entidad']}: "
+    return indicador(f"agua-nota:{donde['codigo']}-{identificador(nota['enlace'])}", "agua", f"{quien}«{nota['titulo']}»", "nota", NOTAS, donde,
+                     None, nota["hora"], enlace=nota["enlace"])
+
+
+def notas_de_agua(ctx: Contexto) -> Lectura:
+    de_esta_corrida(ctx, "sunass", "el registro de cortes")
+    calladas: dict[str, tuple] = ctx.capas["sunass-calladas"]
+    if not calladas:
+        return Lectura([], ctx.ahora, None, "Todas las empresas anotan sus cortes: no hizo falta buscar notas")
+    notas, faltan = _junta(ctx)
+    filas = [_fila(n, donde) for d in sorted(calladas) for donde in [ambito(d)] for n in _suyas(notas, donde["nombre"])]
+    aviso: Optional[str] = f"no se leyeron las notas de {'; '.join(faltan)}" if faltan else None
+    return Lectura(filas, ctx.ahora, None, f"Notas de los últimos {DIAS} días sobre {', '.join(ambito(d)['nombre'] for d in sorted(calladas))}. Que no haya una no prueba que haya agua"
+                   + (f". Hoy {aviso}" if aviso else ""), [("tablero-fuente-caida", aviso)] if aviso else [])
+
+
+LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(NOTAS, notas_de_agua)]

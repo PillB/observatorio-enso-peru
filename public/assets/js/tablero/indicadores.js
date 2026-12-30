@@ -101,6 +101,7 @@ function chipDe(i) {
 
 /** Familias donde cada indicador se llama como un solo hecho o lugar: su fila lleva el nombre del conjunto. */
 const CONJUNTO = {
+  'agua-nota': 'Notas oficiales de falta de agua, una por una',
   'corte-imprevisto': 'Cortes de agua imprevistos, uno por uno', 'corte-programado': 'Cortes de agua programados, uno por uno', 'corte-anunciado': 'Cortes de agua anunciados, uno por uno', 'corte-desague': 'Cortes de desagüe, uno por uno',
   tramo: 'Vías cerradas, una por una', 'via-limitada': 'Vías con paso restringido, una por una', 'via-demora': 'Vías con demora, una por una', protesta: 'Protestas, una por una',
   'luz-sin-retorno': 'Cortes de luz sin hora de retorno, uno por uno', 'luz-otro': 'Otros cortes de luz, uno por uno',
