@@ -3,7 +3,8 @@
 import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
 import { conHecho, conPendiente, deshace, mismaVista } from './deshacer.js';
-import { conAnchos, conDiseno, conFormula, conMarcas, conMetodo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
+import { conLectura, contrasteDe, grupoLectura, NOMBRE_LECTURA, otroTamano } from './lectura.js';
+import { conAnchos, conDiseno, conFormula, conLecturaDe, conMarcas, conMetodo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
 import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
@@ -79,12 +80,13 @@ const grupoMarcas = (pref) => html`<section class="tb-grupo-p"><h3>Marcas de col
     <label class="tb-ver"><input type="checkbox" data-marcas ${pref.marcas ? html`checked` : ''}> <span>Mostrar una marca de color junto a cada número</span></label>
     <p class="tb-nota">Cuadrado rojo, rombo ámbar o naranja, barra amarilla y círculo verde. Rellena, la pone un aviso oficial; en contorno, el equipo. Sin marcas, el color de un número y quién lo pone salen al pasar por él y en su «i». Esta elección también vale en el Modo sala. En papel salen siempre.</p></section>`;
 
-function ventana({ v, pref, altos, ids, pantalla, apilada, deshecho, aviso, borrador }) {
+function ventana({ v, pref, altos, ids, pantalla, apilada, deshecho, aviso, borrador, pide }) {
   const amanecio = pantalla === 'amanecio';
   return html`<header class="tb-dialogo-cab"><h2 id="personalizar-titulo" tabindex="-1">Personalizar «${NOMBRE[pantalla]}»</h2><button type="button" class="tb-btn" data-listo>Listo</button></header>
     <div class="tb-dialogo-cuerpo">
-      <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen, salvo las marcas de color.</p>
+      <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen, salvo las marcas de color y lo que dice «Lectura».</p>
       ${aviso ? html`<p class="tb-aviso">${aviso}</p>` : ''}
+      ${grupoLectura(pref.lectura, pide)}
       ${amanecio ? html`${grupoDiseno(pref)}${grupoNumeros(v.temas, { filas: v.filas, ahora: v.t, pref, borrador })}${grupoNivel(conNumeros(v.temas, v.filas, pref), pref)}` : ''}
       ${grupoMarcas(pref)}
       ${amanecio ? grupoAnchos(pref, apilada) : ''}
@@ -107,7 +109,7 @@ function suyos({ diseno, numeros, niveles, anchos }) {
  * afuera. ``ids``: los temas de «Frente externo», en el orden de siempre. ``pantalla``: la que se mira. ``apilada``: si las secciones
  * van una debajo de otra.
  */
-export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis, raiz = null }) {
+export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis, raiz = null, pide = () => ({}) }) {
   let { valor: pref, aviso } = lee(almacen);
   let guardada = pref, pendiente = false; // lo último que se supo guardado, y si lo de aquí tiene algo que el navegador no dejó guardar
   let hechos = []; // lo que se cambió con la ventana abierta, para deshacerlo
@@ -120,7 +122,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (!dialogo.open) return;
     const cual = PANTALLA[pantalla()];
     if (!entera || !cual) { dialogo.close(); return; }
-    cuerpo.pinta(ventana({ v: entera, pref, altos, ids, pantalla: cual, apilada: apilada(), deshecho: deshace(pref, hechos), aviso, borrador }).toString());
+    cuerpo.pinta(ventana({ v: entera, pref, altos, ids, pantalla: cual, apilada: apilada(), deshecho: deshace(pref, hechos), aviso, borrador, pide: pide() }).toString());
     // La casilla que alguien tocó ya no mira su atributo: sin esto, «Deshacer» no la devuelve.
     for (const x of dialogo.querySelectorAll('input')) x.checked = x.hasAttribute('checked');
     for (const x of dialogo.querySelectorAll('select')) x.value = x.querySelector('[selected]')?.value ?? '';
@@ -288,11 +290,23 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   }
   const alBoton = () => { redibuja(); conFoco(); };
 
+  /** Una opción de lectura, por su casilla. */
+  function lee1({ dataset, checked }) {
+    const que = dataset.lectura, valor = { contraste: () => contrasteDe(checked, Boolean(pide().contraste)), letra: () => checked && 'legible', espacio: () => checked && 'mas', quieto: () => checked }[que]();
+    cambia((p) => conLecturaDe(p, conLectura(p.lectura, que, valor)), `${NOMBRE_LECTURA[que][0]}: ${checked ? 'sí' : 'no'}.`);
+  }
+  function agranda(paso) {
+    cambia((p) => conLecturaDe(p, conLectura(p.lectura, 'tamano', otroTamano(p.lectura, Number(paso)))));
+    dialogo.querySelector(`[data-agranda="${paso}"]`)?.scrollIntoView({ block: 'nearest' }); // con otra letra, la ventana se acomoda
+    dice(`Letra al ${pref.lectura.tamano || 100} %.`);
+  }
+
   /** Qué hace cada control de la ventana al cambiar, por su atributo. */
   const AL_CAMBIAR = {
     casilla,
     marcas: ({ checked }) => cambia((p) => conMarcas(p, checked), checked ? 'Se ven las marcas de color.' : 'Ya no se ven las marcas de color.'),
     numero: eligeNumero,
+    lectura: lee1,
     campo,
     metodo,
     peso,
@@ -355,6 +369,8 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   }
 
   return {
+    /** Cómo eligió leer: se aplica también en el ingreso, antes de que haya una vista. */
+    lectura: () => pref.lectura,
     /** Cada dibujo, también en la sala: qué estuvo en alerta y qué dejó de estarlo. En la sala nadie ve esta vista, pero lo que pasa
      * mientras tanto cuenta al volver. ``cuando``: la hora del último dato que llegó. */
     sigue(v, cuando) {
@@ -412,6 +428,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       siempre: () => cambia(original, 'Volvió la vista original.'),
       periodo: (id) => cambia((p) => conPeriodoDe(p, id), `Se mira: ${PERIODOS.find((p) => p.id === id).nombre.toLowerCase()}.`),
       ensancha,
+      agranda,
       arma,
       agrega,
       borra,

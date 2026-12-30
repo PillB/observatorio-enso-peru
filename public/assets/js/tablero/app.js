@@ -28,6 +28,7 @@ import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
 import { explicador } from './explica.js';
 import { fueraDeVista } from './fuera-de-vista.js';
+import { lectura } from './lectura.js';
 import { mapaVivo } from './mapa-vivo.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
@@ -86,7 +87,9 @@ const sitio = lecturas({
   avisa: () => dibuja(c.estado()),
 });
 let lector = null; // avisos-oficiales.js, que llega aparte: trae consigo el mapa de alertas del sitio
-const banda = cinta({ raiz: $('#cinta') });
+/** Tamaño, contraste, letra, espacio y movimiento, como los eligió cada persona. */
+const leer = lectura({ alCambiar: () => alDia() });
+const banda = cinta({ raiz: $('#cinta'), quieto: leer.quieto });
 /** Los temas con dos pestañas: cuál se mira en cada uno y los límites de sus mapas. */
 const pestanas = { agua: 'resumen', transporte: 'resumen' };
 const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
@@ -99,8 +102,8 @@ const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
-const apiladas = window.matchMedia('(max-width: 1099px), (max-height: 539px)');
-const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
+const APILADAS = '(max-width: 1099px), (max-height: 539px)';
+const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => leer.cumple(APILADAS), pide: leer.pide, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -236,6 +239,7 @@ function dibuja(e) {
   vista = calcula(e);
   banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
   propia.sigue(vista, e.ultima);
+  leer.aplica(propia.lectura(), !enPapel && !modo.activo());
   const v = paraDibujar(), enPanel = enSuPanel(v); // el detalle siempre sale de la vista entera
   mapa.deja(v.temas.flatMap((x) => [...x.numeros, ...x.despues].map((y) => y.id)));
   pantallas.pinta(html`${cabecera(vista, e, enPanel)}
@@ -522,7 +526,8 @@ function escucha() {
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => c.vuelve());
   window.addEventListener('hashchange', alNavegar);
-  apiladas.addEventListener('change', alDia);
+  let era = leer.cumple(APILADAS);
+  window.addEventListener('resize', () => { const va = leer.cumple(APILADAS); if (va !== era) { era = va; alDia(); } });
 }
 
 const pideCuenta = () => conPlazo(async (signal) => {
@@ -583,6 +588,7 @@ function siTarda() {
 async function empieza() {
   explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t) } });
   usaTema();
+  leer.aplica(propia.lectura());
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;
   $('#publica').hidden = !publico.abre(location.hash); // lo público no espera a la sesión ni a la API

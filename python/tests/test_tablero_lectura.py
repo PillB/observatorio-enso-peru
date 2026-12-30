@@ -1,0 +1,186 @@
+"""«Lectura», en «Personalizar»: tamaño, contraste, letra, espacio y movimiento. Las cuentas están en ``tablero-lectura.test.mjs``; aquí, que se
+vea bien: nada cortado, ninguna palabra partida, el contraste medido por axe y que ni el papel ni el Modo sala se rompan."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+from test_accesibilidad_axe import _axe_source
+from test_geo_console import _need_node
+from test_tablero_indicadores import DISENOS
+from test_tablero_pantallas import abre, sitio  # noqa: F401
+from test_tablero_personal import _abre_ventana, _guardada, _pon, dia_real  # noqa: F401
+from test_tablero_vivo import _en_sala
+
+expect = pytest.importorskip("playwright.sync_api").expect
+TODO = {"tamano": 200, "contraste": "mas", "letra": "legible", "espacio": "mas", "quieto": True}
+PANTALLAS = ["", "#/viene", "#/detalle", "#/indicadores"]
+RAIZ = "() => parseFloat(getComputedStyle(document.documentElement).fontSize)"
+#: Lo que se corta sin poder correrse, lo que se sale de su sección, las palabras partidas en dos renglones y si la página se corre de lado.
+FALTAS = """() => {
+  const se = (e) => e.checkVisibility() && !e.closest('svg, .visually-hidden, .tb-cinta-via, .tb-detalle, .tb-mapa-t, .tb-sub');
+  const nombre = (e) => e.className || e.tagName, van = [], raiz = document.querySelector('dialog[open]') || document.querySelector('.tb-main');
+  for (const e of raiz.querySelectorAll('*')) {
+    if (!se(e) || !e.clientWidth || e.matches('select')) continue; // un «select» cerrado corta su texto en todo navegador; abierto se lee entero
+    const c = getComputedStyle(e);
+    for (const [eje, sobra] of [['overflowX', e.scrollWidth - e.clientWidth], ['overflowY', e.scrollHeight - e.clientHeight]]) if (/hidden|clip/.test(c[eje]) && sobra > 2) van.push(`cortado: ${nombre(e)}`);
+    const p = e.closest('.tb-panel');
+    if (p && e.getBoundingClientRect().right > p.getBoundingClientRect().right + 1) van.push(`se sale: ${nombre(e)}`);
+  }
+  const textos = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  while (textos.nextNode()) {
+    const n = textos.currentNode;
+    if (!se(n.parentElement)) continue;
+    for (const m of n.data.matchAll(/[\\p{L}\\d]+/gu)) {
+      const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+      if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) van.push(`partida: ${m[0]}`);
+    }
+  }
+  if (document.documentElement.scrollWidth > innerWidth) van.push(`de lado: ${document.documentElement.scrollWidth - innerWidth} px`);
+  return [...new Set(van)];
+}"""
+
+
+def _lee(page, **lectura):
+    """Deja guardada una vista con esas opciones y recarga, como quien vuelve al día siguiente."""
+    _pon(page, {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "periodo": "hoy", "lectura": lectura})
+
+
+def test_la_logica_con_node():
+    r = subprocess.run([_need_node(), "--test", str(Path(__file__).parent / "js/tablero-lectura.test.mjs")], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
+    assert "# fail 0" in r.stdout and "# skipped 0" in r.stdout
+
+
+def test_la_letra_va_con_su_licencia_y_sale_de_este_sitio():
+    letras = Path(__file__).resolve().parents[2] / "public/assets/letras"
+    assert "SIL OPEN FONT LICENSE Version 1.1" in (letras / "atkinson-hyperlegible-next-OFL.txt").read_text(encoding="utf-8")
+    assert (letras / "atkinson-hyperlegible-next.woff2").read_bytes()[:4] == b"wOF2"
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ruta", PANTALLAS)
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080), (390, 844)])
+def test_agrandada_no_se_corta_ni_se_parte_ninguna_palabra(abre, dia_real, ruta, ancho, alto):  # noqa: F811
+    page, _ = abre(dia_real, ruta, ancho=ancho, alto=alto)
+    faltas, base = {}, page.evaluate(RAIZ)
+    assert page.evaluate(FALTAS) == [], "sin elegir nada"
+    for lectura in ({"tamano": 90}, {"tamano": 115}, {"tamano": 130}, {"tamano": 150}, {"tamano": 200}, {"espacio": "mas"}, {"letra": "legible"}):
+        _lee(page, **lectura)
+        faltas[json.dumps(lectura)] = page.evaluate(FALTAS)
+        if lectura.get("tamano", 0) > 100:
+            assert page.evaluate(RAIZ) >= base * lectura["tamano"] / 100 - 0.1, lectura
+    assert faltas == dict.fromkeys(faltas, [])
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("diseno", [d for d in DISENOS if d != "temas"])
+def test_los_otros_disenos_tambien_se_agrandan(abre, request, dia_real, diseno, letra):  # noqa: F811
+    page, _ = abre(dia_real, ancho=1920, alto=1080, nav=request.getfixturevalue(letra))
+    faltas = {}
+    for lectura in ({"tamano": 130}, {"tamano": 200}, {"espacio": "mas"}):
+        _pon(page, {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "periodo": "hoy", "diseno": diseno, "lectura": lectura})
+        faltas[json.dumps(lectura)] = page.evaluate(FALTAS)
+    assert faltas == dict.fromkeys(faltas, [])
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("tema", ["light", "dark"])
+@pytest.mark.parametrize("ruta", PANTALLAS)
+def test_con_mas_contraste_todo_texto_llega_a_7_a_1(abre, dia_real, tema, ruta):  # noqa: F811
+    """axe mide lo que se ve, con su regla AAA (WCAG 1.4.6). Sin la opción, esa regla encuentra faltas: si no, esta prueba no diría nada."""
+    page, _ = abre(dia_real, ruta)
+    page.emulate_media(color_scheme=tema)
+    mide = "async () => (await axe.run('.tb-main', { runOnly: ['color-contrast-enhanced', 'color-contrast'] })).violations.flatMap((v) => v.nodes.map((n) => `${n.any[0].data.contrastRatio} ${n.any[0].data.fgColor} ${n.any[0].data.bgColor} ${n.html.slice(0, 90)}`))"
+    page.evaluate(_axe_source())
+    assert page.evaluate(mide), "sin elegir nada tenía que faltar"
+    _lee(page, contraste="mas")
+    page.evaluate(_axe_source())
+    assert page.evaluate(mide) == []
+    if ruta == "":
+        _abre_ventana(page)
+        assert page.evaluate(mide.replace(".tb-main", "#personalizar")) == []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_en_la_ventana_se_agranda_con_el_teclado_se_deshace_y_queda_al_volver_a_la_original(abre, dia_real, ancho, alto):  # noqa: F811
+    page, _ = abre(dia_real, ancho=ancho, alto=alto)
+    antes = page.evaluate(RAIZ)
+    ventana = _abre_ventana(page)
+    mas = ventana.get_by_role("button", name="Letra más grande")
+    mas.focus()
+    for _ in range(5):
+        page.keyboard.press("Enter")
+        expect(mas).to_be_focused()
+        expect(mas).to_be_in_viewport()
+    expect(mas).to_have_attribute("aria-disabled", "true")
+    expect(ventana).to_contain_text("Tamaño de la letra: 200 %")
+    expect(ventana.get_by_role("status")).to_have_text("Letra al 200 %.")
+    assert page.evaluate(RAIZ) >= antes * 2 - 0.1
+    assert page.evaluate(FALTAS) == []
+    ventana.get_by_label("Letra que distingue mejor").check()
+    ventana.get_by_label("Más espacio").check()
+    assert _guardada(page)["lectura"] == {"tamano": 200, "letra": "legible", "espacio": "mas"}
+    assert page.evaluate("async () => { await document.fonts.ready; return document.fonts.check(\"16px 'Atkinson Hyperlegible Next'\"); }")
+    ventana.get_by_label("Mostrar una marca de color").check()
+    ventana.get_by_role("button", name="Volver a la vista original").click()
+    assert _guardada(page)["lectura"]["tamano"] == 200 and not _guardada(page)["marcas"]
+    ventana.get_by_role("button", name="Deshacer estos cambios").click()
+    assert page.evaluate(RAIZ) == pytest.approx(antes, abs=0.1)
+    assert page.evaluate("Object.keys(document.documentElement.dataset)") == []
+
+
+@pytest.mark.browser
+def test_sin_movimiento_detiene_la_cinta_al_momento_y_lo_del_equipo_vale_sin_elegir_nada(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    corren = "() => document.getAnimations().filter((a) => a.playState === 'running').length"
+    assert page.evaluate(corren) == 1
+    ventana = _abre_ventana(page)
+    ventana.get_by_label("Sin movimiento").check()
+    assert page.evaluate(corren) == 0
+    expect(page.locator(".tb-cinta-via")).to_have_attribute("tabindex", "0")  # quieta, se corre a mano
+    ventana.get_by_label("Sin movimiento").uncheck()
+    assert page.evaluate(corren) == 1
+    page.emulate_media(reduced_motion="reduce", contrast="more")
+    expect(page.locator("html[data-quieto='si'][data-contraste='mas']")).to_have_count(1)
+    assert page.evaluate(corren) == 0
+    expect(ventana.get_by_label("Sin movimiento")).to_be_checked()
+    expect(ventana.get_by_label("Sin movimiento")).to_be_disabled()  # manda el equipo
+    ventana.get_by_label("Más contraste").uncheck()
+    expect(page.locator("html[data-contraste]")).to_have_count(0)
+    assert _guardada(page)["lectura"] == {"contraste": "no"}
+
+
+@pytest.mark.browser
+def test_el_modo_sala_y_el_papel_no_cambian_de_medidas(abre, dia_real):  # noqa: F811
+    """Los dos tienen su propia letra: con la de una persona, la pantalla de la sala no entraba."""
+    MEDIDAS = "() => [getComputedStyle(document.documentElement).fontSize, document.documentElement.scrollHeight, [...document.querySelectorAll('.tb-panel')].map((e) => Math.round(e.getBoundingClientRect().width))]"
+    dice = {}
+    for lectura in ({}, TODO):
+        page, _ = abre(dia_real, ancho=1920, alto=1080)
+        _lee(page, **lectura)
+        page.emulate_media(media="print")
+        page.evaluate("dispatchEvent(new Event('beforeprint'))")
+        papel = page.evaluate(MEDIDAS)
+        page.evaluate("dispatchEvent(new Event('afterprint'))")
+        page.emulate_media(media="screen")
+        _en_sala(page)
+        dice[len(lectura)] = papel, page.evaluate(MEDIDAS)
+    assert dice[0] == dice[len(TODO)]
+
+
+@pytest.mark.browser
+def test_vale_en_el_ingreso_y_un_guardado_roto_no_impide_entrar(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real, sesion=False)
+    antes = page.evaluate(RAIZ)
+    for lectura, veces in (({"tamano": 150, "contraste": "mas"}, 1.5), ({"tamano": "enorme", "letra": 7}, 1)):
+        page.evaluate("(l) => localStorage.setItem('enso-tablero-preferencias-v1', JSON.stringify({ v: 1, orden: {}, plegadas: [], ocultos: {}, lectura: l }))", lectura)
+        page.reload()
+        expect(page.locator("#ingreso")).to_be_visible()
+        assert page.evaluate(RAIZ) >= antes * veces - 0.1
+        assert page.evaluate(FALTAS) == []
