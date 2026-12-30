@@ -406,6 +406,13 @@ def _corta(doc: dict) -> None:
         cifras[1] = sum(p["precios"][q][1] for p in doc["provincias"] if q in p["precios"])
 
 
+def _repite(doc: dict) -> None:
+    """Una provincia dos veces, con las cuentas del país hechas sobre las dos: solo la delata su código."""
+    doc["provincias"].append(doc["provincias"][0])
+    for q, cifras in doc["provincias"][0]["precios"].items():
+        doc["pais"][q][1] += cifras[1]
+
+
 def _pinta(m: dict, valor: int) -> None:
     """Cambia la primera celda de una malla, que cae en el mar: ninguna capital de distrito la mira."""
     pares = base64.b64decode(m["datos"])
@@ -491,7 +498,7 @@ DANOS = [
     ("dengue", lambda d: d["entra"][0].update(casos=3), "ESQUEMA"),
     ("dengue-resumen", lambda d: d["entra"].update(total=1), "D5"),
     ("dengue-resumen", lambda d: d.pop("nota"), "ESQUEMA"),
-    ("combustibles-precios", lambda d: d["provincias"].append(d["provincias"][0]), "C"),
+    ("combustibles-precios", _repite, "C1"),
     ("combustibles-precios", lambda d: d["provincias"][0].update(ubigeo="2601"), "C1"),
     ("combustibles-precios", lambda d: d["pais"].update(diesel=[2.135, d["pais"]["diesel"][1]]), "C2"),
     ("combustibles-precios", lambda d: _de(d, "0101", "diesel").__setitem__(0, 24.51), "C3"),

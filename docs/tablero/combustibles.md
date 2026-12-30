@@ -24,7 +24,7 @@ Un flujo de n8n, en la computadora de un colega, lo baja, calcula las medianas y
 ## Qué se cuenta
 
 * Un precio por grifo y combustible, de los registrados en los 30 días anteriores al último registro. Quedan fuera los que OSINERGMIN marca con
-  `ULT_PRECIO_DIF_CERO` = NO y los líquidos de menos de S/ 10 por galón, que son errores de digitación o de unidad.
+  `ULT_PRECIO_DIF_CERO` = NO y el diésel y las gasolinas de menos de S/ 10 por galón, que son errores de digitación o de unidad.
 * **Mediana**, para que un precio mal escrito no la mueva. «La mayoría cobra» va del percentil 10 al 90.
 * Gasolina regular y premium juntan gasolina y gasohol. Diésel, gasolinas y GLP van por galón; el gas natural vehicular, por metro cúbico.
 * La gasolina 84 no va: solo siete provincias la registran.
