@@ -301,3 +301,44 @@ def test_agrandar_y_despues_maximizar_la_ventana_deja_al_dia_lo_que_dice(abre, d
     expect(ventana.get_by_text("De arriba abajo").first).to_be_visible()
     page.set_viewport_size({"width": 1920, "height": 1080})
     expect(ventana.get_by_text("De izquierda a derecha").first).to_be_visible()
+
+
+#: Lo que cae sobre cada «i»: en su centro y hacia sus cuatro bordes tiene que responder ella, y la flecha no puede ir encima de ningún texto.
+TAPADAS = """() => {
+  const van = [], raiz = document.querySelector('dialog[open]') || document.querySelector('.tb-main'), cruza = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  for (const i of raiz.querySelectorAll('.tb-kpi > .tb-i')) {
+    if (!i.checkVisibility()) continue;
+    i.scrollIntoView({ block: 'center' });
+    const c = i.getBoundingClientRect(), nombre = i.dataset.lista;
+    for (const [dx, dy] of [[0, 0], [0, -0.45], [0, 0.45], [-0.45, 0], [0.45, 0]]) {
+      const hay = document.elementFromPoint(c.left + c.width * (0.5 + dx), c.top + c.height * (0.5 + dy));
+      if (hay !== i) van.push(`${nombre}: la tapa ${hay?.className}`);
+    }
+    const flecha = i.parentElement.querySelector(':scope > .tb-giro');
+    if (!flecha) continue;
+    const textos = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+    const g = document.createRange(); g.selectNodeContents(flecha);
+    while (textos.nextNode()) {
+      const n = textos.currentNode;
+      if (flecha.contains(n) || !n.data.trim() || !n.parentElement.checkVisibility() || n.parentElement.closest('.visually-hidden')) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      if ([...r.getClientRects()].some((x) => cruza(x, g.getBoundingClientRect()))) van.push(`${nombre}: la flecha pisa «${n.data.trim().slice(0, 20)}»`);
+    }
+  }
+  return [...new Set(van)];
+}"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080), (390, 844)])
+def test_agrandada_la_flecha_no_tapa_la_i(abre, dia_real, ancho, alto):  # noqa: F811
+    page, _ = abre(dia_real, ancho=ancho, alto=alto, periodo="temporada")
+    assert page.locator(".tb-kpi:has(> .tb-giro) > .tb-i:visible").count() >= 2
+    faltas = {}
+    for tamano in (90, 100, 115, 130, 150, 200):
+        _pon(page, {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "periodo": "temporada", "lectura": {"tamano": tamano}})
+        faltas[tamano] = page.evaluate(TAPADAS)
+        page.locator("[data-seccion='afuera'] .tb-tema-cab [data-tema]").first.click()
+        faltas[f"{tamano}, en la ventana"] = page.evaluate(TAPADAS)
+        page.keyboard.press("Escape")
+    assert faltas == dict.fromkeys(faltas, [])

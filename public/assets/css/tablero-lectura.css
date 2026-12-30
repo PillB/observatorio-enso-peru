@@ -11,6 +11,9 @@
   :root[data-tamano='200'] { --tb-escala: 2; }
   html[data-tamano] { font-size: calc(max(100%, min(1.02vw, 1.82vh, 40px)) * var(--tb-escala)); }
   [data-tamano] .tb-i { zoom: var(--tb-escala); } /* mide en píxeles: el dedo y la vista la necesitan igual de grande que lo demás */
+  /* La flecha va debajo de la «i»: baja lo mismo que ella crece, o la tapa y no se puede tocar. */
+  html[data-amplia][data-tamano] .tb-kpi.tb-kpi:not(.tb-kpi-r) > .tb-giro { top: calc(26px * var(--tb-escala)); width: calc(24px * var(--tb-escala)); }
+  html[data-amplia][data-tamano] .tb-kpi.tb-kpi:not(.tb-kpi-r):has(> .tb-giro) { min-height: calc(26px * var(--tb-escala) + 1.1rem); }
   /* Agrandado (o con más espacio), lo que no entra pasa a otro renglón en vez de cortarse. */
   [data-amplia] .tb-nav { flex-wrap: wrap; }
 
@@ -48,7 +51,7 @@
   [data-amplia] body.tb :not(svg, svg *, .tb-cinta-tren, .tb-cinta-tren *, .visually-hidden) { white-space: normal !important; overflow-wrap: break-word; }
   /* El número arriba y su texto abajo, a todo el ancho: al lado quedaban dos letras por renglón. */
   [data-amplia] body.tb :is(.tb-kpi .tb-num, .tb-kpi .tb-num-l, .tb-fila, .tb-senales, .tb-senales > div) { display: block; }
-  [data-amplia] body.tb .tb-kpi .tb-num > :is(b, span) { min-width: 0; margin-left: 0; text-align: left; }
+  [data-amplia] body.tb .tb-kpi .tb-num > :is(b, span) { min-width: 0; margin-left: 0 !important; text-align: left; }
   [data-amplia] body.tb :is(.tb-periodo, .tb-tema-cab, .tb-panel > header) { flex-wrap: wrap; }
   [data-amplia] body.tb .tb-periodo button { flex: 1 1 auto; }
   /* Una tabla conserva sus columnas y sus palabras enteras: se corre de lado dentro de su región, que ya se alcanza con el teclado. */
@@ -56,7 +59,7 @@
   [data-amplia] .tb-cinta-rotulo { flex: 1 1 100%; }
   /* La ventana de un detalle es más angosta que la página: el número, a todo el ancho y sin partirse, y su «i» y su flecha debajo; «Cerrar», debajo del título. */
   [data-amplia] body.tb .tb-kpi .tb-num > b { white-space: nowrap !important; }
-  [data-amplia] body.tb .tb-dialogo :is(.tb-kpi, .tb-dialogo-cab) { flex-wrap: wrap; } [data-amplia] body.tb .tb-dialogo .tb-kpi .tb-num { flex: 1 1 100%; } [data-amplia] body.tb .tb-dialogo-cuerpo { padding-inline: 0.5rem; }
+  [data-amplia] body.tb .tb-dialogo :is(.tb-kpi, .tb-dialogo-cab) { flex-wrap: wrap; } [data-amplia] body.tb .tb-dialogo .tb-kpi .tb-num { flex: 1 1 100%; } [data-amplia] body.tb .tb-dialogo .tb-kpi > .tb-giro { position: static; align-self: center; } [data-amplia] body.tb .tb-dialogo-cuerpo { padding-inline: 0.5rem; }
   [data-amplia] body.tb .tb-dialogo :is(li, label):has(> select) { flex-wrap: wrap; } [data-amplia] body.tb .tb-dialogo select { max-width: 100%; }
   /* Las páginas públicas y las tablas que en el teléfono son fichas: cada ficha en una sola columna, y ninguna caja más ancha que la pantalla. */
   [data-amplia] body.tb .te-detalle .tb-tabla:not(.tb-horario, .tb-vias-tabla) tr { grid-template-columns: minmax(0, 1fr); }
