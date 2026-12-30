@@ -112,8 +112,8 @@ def test_hoy_suma_hasta_el_ultimo_dato_y_la_ventana_separa_confirmados_y_probabl
     expect(tipos.locator("tbody tr")).to_have_count(2)
 
 
-#: Con la letra ancha de la CI, los datos del 29 de diciembre ya se pasaban antes de este cambio (38, 43 y 31 px). Ahora se pasan menos, y no debe volver a crecer.
-SE_PASABA = {(1366, 768, "browser_letras_anchas", "hoy"): 34, (1920, 1080, "browser_letras_anchas", "hoy"): 18, (1920, 1080, "browser_letras_anchas", "temporada"): 8}
+#: Con la letra ancha de la CI, los datos del 29 de diciembre ya se pasaban antes de este cambio (38 y 43 px). Ahora se pasan menos, y no debe volver a crecer. En la sala, nada.
+SE_PASABA = {(1366, 768, "browser_letras_anchas", "hoy"): 34, (1920, 1080, "browser_letras_anchas", "hoy"): 18}
 
 
 @pytest.mark.parametrize("periodo", ["hoy", "temporada"])
@@ -126,7 +126,7 @@ def test_con_lo_que_va_hasta_hoy_la_pantalla_entra(abre, request, dia_29, ancho,
         expect(page.locator(".tb-tema").first).to_contain_text("Casos parciales desde el 1 nov, al 29 dic" if periodo == "hoy" else "en el año")
     expect(_numero(page, "dengue").locator("> b")).to_have_text("125.296")
     assert page.evaluate(ENCIMADOS) == [] and [x for x in _se_salen(page, ancho, sala) if x[0] != "ventana"] == []
-    assert ancho < 640 or page.evaluate("document.documentElement.scrollHeight - innerHeight") <= SE_PASABA.get((ancho, alto, letra, periodo), 0)
+    assert ancho < 640 or page.evaluate("document.documentElement.scrollHeight - innerHeight") <= (0 if sala else SE_PASABA.get((ancho, alto, letra, periodo), 0))
 
 
 @pytest.mark.parametrize("ancho, alto, sala", [x for x in TAMANOS if x[1] != 600])  # a 600 px ya se tocaban en main: camas con su «i»

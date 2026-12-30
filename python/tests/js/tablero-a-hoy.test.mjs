@@ -5,7 +5,7 @@ import test from 'node:test';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url), trae = (f) => import(new URL(f, JS));
 const { afuera } = await trae('modelo1.js'), { cincoTemas } = await trae('temas.js'), { conSemaforo } = await trae('semaforo.js'), { conPeriodo } = await trae('periodo-temas.js');
-const { aHoyDe, detalleTipos } = await trae('a-hoy.js'), { deQueFecha, detalleTema } = await trae('temas-vista.js'), E = await trae('efectos.js');
+const { aHoyDe, detalleTipos } = await trae('a-hoy.js'), { deQueFecha, detalleTema, listaDe } = await trae('temas-vista.js'), E = await trae('efectos.js');
 const { leeCapas } = await trae('capas.js');
 
 const AHORA = Date.parse('2026-12-29T17:00:00Z'), CORTE = '2026-12-29T13:00:00Z';
@@ -81,6 +81,9 @@ test('al abrir el tema, los departamentos dicen que son de una semana y no parte
   const lima = SE({ id: 'dengue-se:15', valor: 7218, serie: undefined, ambito: { nivel: 'departamento', codigo: '15', nombre: 'Lima' } });
   const abierto = (...l) => { const f = filasDe(l); return seVe(detalleTema(conSemaforo(cincoTemas(f), f)[0], leeCapas(f), AHORA, f)); };
   assert.match(abierto(SE(), TOTAL(), lima), /Semana 13–19 dic: Lima 7218/);
+  const [x, f] = dengue([SE(), TOTAL(), lima]), [y, g] = dengue([SE({ serie: undefined }), lima]);
+  assert.match(seVe(listaDe(x, f, AHORA)), /^Semana 13–19 dic: Todos Lima 7218/);
+  assert.match(seVe(listaDe(y, g, AHORA)), /^Todos Lima 7218/);
   assert.doesNotMatch(abierto(SE({ serie: undefined }), lima), /Semana 13–19 dic:/, 'sin total, el número grande ya es de esa semana');
 });
 
