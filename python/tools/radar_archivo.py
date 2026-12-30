@@ -198,6 +198,11 @@ class Archivo:
                    cuenta=json.dumps(leida.cuenta) if leida.cuenta else None, mueve=leida.mueve, lugar="suelta")
         return leida
 
+    def bajadas(self, radar: str) -> dict[datetime, datetime]:
+        """De cada imagen que se tiene, a qué hora llegó."""
+        filas = self._pregunta("SELECT hora, bajada FROM imagenes WHERE radar = ? AND lugar != 'no está' ORDER BY hora", radar)
+        return {momento(hora): momento(bajada) for hora, bajada in filas}
+
     def no_esta(self, radar: str, hora: datetime, ahora: datetime) -> None:
         self._fila(radar, hora, bajada=texto(ahora), bytes=0, lugar="no está")
 

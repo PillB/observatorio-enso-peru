@@ -3,7 +3,10 @@
     python -m tools.radar_dia --archivo CARPETA --radar PIU --desde 2026-12-29T17:04 --hasta 2026-12-30T14:55     # horas UTC; solo imprime cuentas
 
 Es la cuenta de ``radar_examen`` sin porcentajes ni ajuste: un día no alcanza para una nota. Al lado va siempre la vara más simple, dejar la lluvia donde
-estaba, porque acertar no dice nada si quedarse quieto acierta igual. Los pronósticos se rehacen con las imágenes guardadas, uno por media hora."""
+estaba, porque acertar no dice nada si quedarse quieto acierta igual.
+
+El programa que los envía no los guarda. Aquí se rehacen, cada uno solo con las imágenes que a esa hora ya habían llegado: las que se recuperan horas después
+dicen qué pasó, pero nadie las tuvo para anunciarlo."""
 from __future__ import annotations
 
 import argparse
@@ -16,10 +19,20 @@ from typing import Iterator, NamedTuple, Optional
 import numpy as np
 
 from enso.radar import pronostico as pr, rejilla as rj
-from tools import radar_examen as ex
+from tools import radar_archivo, radar_examen as ex
 
 #: Días de imágenes que se leen antes para saber qué ecos están siempre en el mismo sitio. No entran en la cuenta.
 PARA_LO_FIJO = 7
+MISMA_RONDA = timedelta(minutes=3)  # las que llegan juntas salen en un solo pronóstico, el de la más nueva; entre una ronda y otra hay 5
+HUECO = timedelta(minutes=30)  # sin un pronóstico nuevo por más que esto, se dice
+
+
+class Salida(NamedTuple):
+    """Un pronóstico que salió: con qué imagen, a qué hora llegó esa imagen, y las que había para medir el movimiento."""
+
+    i: int
+    llego: datetime
+    cuadros: list[pr.Cuadro]
 
 
 class Rato(NamedTuple):
@@ -30,10 +43,22 @@ class Rato(NamedTuple):
     llovio: np.ndarray
 
 
-def corta(s: ex.Serie, desde: datetime, hasta: datetime) -> ex.Serie:
-    """Las imágenes de ese rato y las de los minutos anteriores con que se mide el movimiento."""
-    toma = [k for k, h in enumerate(s.horas) if desde - pr.SEGUIDAS <= h <= hasta]
-    return s._replace(horas=[s.horas[k] for k in toma], lluvia=[s.lluvia[k] for k in toma], seca=[s.seca[k] for k in toma])
+def _nuevas(bajada: dict[datetime, datetime], desde: datetime, hasta: datetime) -> list[tuple[datetime, datetime]]:
+    """Cuándo llegó y de qué hora es cada imagen más nueva que todas las que ya habían llegado."""
+    sale, ultima = [], datetime.min.replace(tzinfo=timezone.utc)
+    for llego, hora in sorted((b, h) for h, b in bajada.items() if b <= hasta):
+        if hora > ultima:
+            ultima = hora
+            sale.append((llego, hora))
+    return [(llego, hora) for llego, hora in sale if llego >= desde]
+
+
+def salidas(s: ex.Serie, bajada: dict[datetime, datetime], desde: datetime, hasta: datetime) -> list[Salida]:
+    """Sale un pronóstico por ronda en que llega una imagen más nueva."""
+    nuevas, horas = _nuevas({h: bajada[h] for h in s.horas}, desde, hasta), dict(zip(s.horas, s.lluvia))
+    siguiente = [*(llego for llego, _ in nuevas[1:]), datetime.max.replace(tzinfo=timezone.utc)]
+    return [Salida(s.horas.index(hora), llego, [pr.Cuadro(h, x) for h, x in horas.items() if hora - pr.SEGUIDAS <= h <= hora and bajada[h] <= llego])
+            for (llego, hora), otra in zip(nuevas, siguiente) if otra - llego >= MISMA_RONDA]
 
 
 def _marca(a: pr.Arrastre, numero: int, umbral: float) -> np.ndarray:
@@ -41,17 +66,27 @@ def _marca(a: pr.Arrastre, numero: int, umbral: float) -> np.ndarray:
     return pr.cerca(np.max([a.pasos[k] for k in pr.en_ventana(numero)], 0), r.cerca, r.km) >= umbral
 
 
-def _de_una(s: ex.Serie, i: int, lugares: tuple[np.ndarray, np.ndarray]) -> Iterator[tuple[tuple[str, int], Rato]]:
-    r, cuadros = rj.REJILLAS[s.clave], ex._cuadros(s, i)
-    movida, quieta = pr.arrastra(s.clave, cuadros), pr.arrastra(s.clave, cuadros, quieta=True)
+def _demora(s: ex.Serie, x: Salida) -> float:
+    """Minutos desde la imagen hasta que alguien pudo verla anunciada: lo de antes no era un pronóstico."""
+    return max((x.llego - s.horas[x.i]) / ex.MINUTO, pr.DEMORA_MIN[s.clave])
+
+
+def _ratos(s: ex.Serie, x: Salida, movida: pr.Arrastre, lugares: tuple[np.ndarray, np.ndarray]) -> Iterator[tuple[tuple[str, int], Rato]]:
+    r, demora, quieta = rj.REJILLAS[s.clave], _demora(s, x), pr.arrastra(s.clave, x.cuadros, quieta=True)
     for n, (a, b) in pr.VENTANAS.items():
-        vio = ex.paso(s, s.horas[i] + a * ex.MINUTO, s.horas[i] + b * ex.MINUTO)
-        if vio is None:
+        vio = ex.paso(s, s.horas[x.i] + a * ex.MINUTO, s.horas[x.i] + b * ex.MINUTO)
+        if vio is None or demora > max(a, pr.DEMORA_MIN[s.clave]):
             continue
         sabe = (pr.se_sabe(movida, n) & (pr.cerca(np.isnan(vio), r.cerca, r.km) == 0))[lugares]
         maximo = pr.cerca(np.nan_to_num(vio), r.cerca, r.km)[lugares][sabe]
         for nombre, umbral in pr.UMBRALES.items():
-            yield (nombre, n), Rato(*(_marca(x, n, umbral)[lugares][sabe] for x in (movida, quieta)), maximo >= umbral)
+            yield (nombre, n), Rato(*(_marca(y, n, umbral)[lugares][sabe] for y in (movida, quieta)), maximo >= umbral)
+
+
+def _llegadas(s: ex.Serie, x: Salida, movida: pr.Arrastre) -> Iterator[tuple[str, np.ndarray]]:
+    """Una que llegó antes de que se pudiera leer el anuncio no cuenta, ni a favor ni en contra."""
+    for nombre, umbral in pr.UMBRALES.items():
+        yield nombre, np.array([f for f in ex.anunciadas(s, x.i, movida, umbral) if f[2] < 0 or f[2] >= _demora(s, x)], int).reshape(-1, 3)
 
 
 def cuenta(r: Rato) -> dict:
@@ -60,21 +95,46 @@ def cuenta(r: Rato) -> dict:
     return sale | {k: {"dijo": int(x.sum()), "dijoYLlovio": int((x & r.llovio).sum())} for k, x in (("movida", r.movida), ("quieta", r.quieta))}
 
 
-def _ventanas(s: ex.Serie, tomadas: list[int]) -> dict:
-    lugares = tuple(np.array(x, int) for x in zip(*ex._lugares(s)))
-    juntos: dict[tuple[str, int], list[Rato]] = {}
-    for i in tomadas:
-        for clave, r in _de_una(s, i, lugares):
-            juntos.setdefault(clave, []).append(r)
-    cuentas = {clave: cuenta(Rato(*(np.concatenate(x) for x in zip(*ratos)))) for clave, ratos in juntos.items()}
-    return {u: {n: c for (cual, n), c in cuentas.items() if cual == u} for u in pr.UMBRALES}
+def _por_ventana(ratos: list[tuple[tuple[str, int], Rato]], umbral: str) -> dict[int, dict]:
+    sale = {}
+    for n in pr.VENTANAS:
+        if suyos := [r for clave, r in ratos if clave == (umbral, n)]:
+            sale[n] = cuenta(Rato(*(np.concatenate(x) for x in zip(*suyos))))
+    return sale
 
 
-def del_rato(s: ex.Serie, desde: datetime, hasta: datetime) -> dict:
-    s = corta(s, desde, hasta)
-    tomadas = [i for i in ex.emisiones(s) if s.horas[i] >= desde] if s.horas else []
-    return {"radar": s.clave, "imagenes": sum(h >= desde for h in s.horas), "pronosticos": len(tomadas), "conLluvia": sum(not s.seca[i] for i in tomadas),
-            "ventanas": _ventanas(s, tomadas), "llegadas": {u: ex.llegadas(s, x, desde) for u, x in pr.UMBRALES.items() if tomadas}}
+def _cuentas(s: ex.Serie, salen: list[Salida]) -> dict:
+    lugares, ratos, filas = tuple(np.array(x, int) for x in zip(*ex._lugares(s))), [], [(u, np.empty((0, 3), int)) for u in pr.UMBRALES]
+    for x in salen:
+        movida = pr.arrastra(s.clave, x.cuadros)
+        ratos += _ratos(s, x, movida, lugares)
+        filas += _llegadas(s, x, movida)
+    llegadas = {u: ex.cuenta_llegadas(np.concatenate([f for cual, f in filas if cual == u]), pr.DEMORA_MIN[s.clave]) for u in pr.UMBRALES}
+    return {"ventanas": {u: _por_ventana(ratos, u) for u in pr.UMBRALES}, "llegadas": llegadas}
+
+
+def huecos(cuando: list[datetime]) -> list[list]:
+    """Desde cuándo y cuántos minutos se pasó sin un pronóstico nuevo."""
+    return [[f"{a:%Y-%m-%dT%H:%MZ}", round((b - a) / ex.MINUTO)] for a, b in zip(cuando, cuando[1:]) if b - a > HUECO]
+
+
+def corta(s: ex.Serie, bajada: dict[datetime, datetime], desde: datetime, hasta: datetime) -> ex.Serie:
+    """Las de ese rato y las de antes, que hacen falta para el movimiento. Las de después no: lo anunciado para entonces todavía no se sabe."""
+    toma = [k for k, h in enumerate(s.horas) if desde - ex.SECO <= h <= hasta and h in bajada]
+    return s._replace(horas=[s.horas[k] for k in toma], lluvia=[s.lluvia[k] for k in toma], seca=[s.seca[k] for k in toma])
+
+
+def _demoras(s: ex.Serie, salen: list[Salida]) -> Optional[list[int]]:
+    """La de la mitad, la que solo una de cada cinco pasa, y la peor."""
+    minutos = [(x.llego - s.horas[x.i]) / ex.MINUTO for x in salen]
+    return [int(q) for q in np.quantile(minutos, (0.5, 0.8, 1))] if minutos else None
+
+
+def del_rato(s: ex.Serie, bajada: dict[datetime, datetime], desde: datetime, hasta: datetime) -> dict:
+    s = corta(s, bajada, desde, hasta)
+    salen = salidas(s, bajada, desde, hasta)
+    return {"radar": s.clave, "pronosticos": len(salen), "conLluvia": sum(not s.seca[x.i] for x in salen), "minutosDeDemora": _demoras(s, salen),
+            "huecos": huecos([desde, *(x.llego for x in salen), hasta]), **_cuentas(s, salen)}
 
 
 def _utc(texto: str) -> datetime:
@@ -91,7 +151,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     a = ap.parse_args(argv)
     dias = ex.dias_hasta(a.hasta.date(), (a.hasta.date() - (a.desde - timedelta(days=PARA_LO_FIJO)).date()).days)
     serie, malas = ex.lee(a.archivo, a.radar, dias, a.procesos)
-    print(json.dumps({"ilegibles": malas, **del_rato(ex.sin_sueltos(serie), a.desde, a.hasta)}, ensure_ascii=False, indent=1))
+    archivo = radar_archivo.Archivo(a.archivo)
+    try:
+        bajada = archivo.bajadas(a.radar)
+    finally:
+        archivo.cierra()
+    print(json.dumps({"ilegibles": malas, **del_rato(ex.sin_sueltos(serie), bajada, a.desde, a.hasta)}, ensure_ascii=False, indent=1))
     return 0
 
 

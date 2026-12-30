@@ -345,18 +345,16 @@ def _primera(s: Serie, i: int, umbral: float) -> Optional[np.ndarray]:
     return sale
 
 
-def llegadas(s: Serie, umbral: float, desde: Optional[datetime] = None) -> dict:
-    """Donde no llovía: cuántas veces dijo que llegaba y llegó, por cuántos minutos se equivocó, y cuántas llegadas había dicho. ``desde``: la primera emisión."""
-    lugares, filas = _lugares(s), []
-    for i in emisiones(s):
-        vio = _primera(s, i, umbral) if desde is None or s.horas[i] >= desde else None
-        if vio is None:
-            continue
-        a = pr.arrastra(s.clave, _cuadros(s, i))
-        for lugar in lugares:
-            dijo = pr.llegada(a, lugar, umbral)
-            if dijo is None or dijo.minutos > 0:
-                filas.append((_dia(s.horas[i]), dijo.minutos if dijo else -1, int(vio[lugar])))
+def anunciadas(s: Serie, i: int, a: pr.Arrastre, umbral: float) -> list[tuple[int, int, int]]:
+    """De una emisión, por cada capital donde no llovía: el día, en cuántos minutos dijo que llegaba y en cuántos llegó (−1: nunca)."""
+    vio = _primera(s, i, umbral)
+    dijo = ((lugar, pr.llegada(a, lugar, umbral)) for lugar in (_lugares(s) if vio is not None else []))
+    return [(_dia(s.horas[i]), ll.minutos if ll else -1, int(vio[lugar])) for lugar, ll in dijo if ll is None or ll.minutos > 0]
+
+
+def llegadas(s: Serie, umbral: float) -> dict:
+    """Donde no llovía: cuántas veces dijo que llegaba y llegó, por cuántos minutos se equivocó, y cuántas llegadas había dicho."""
+    filas = [f for i in emisiones(s) for f in anunciadas(s, i, pr.arrastra(s.clave, _cuadros(s, i)), umbral)]
     return cuenta_llegadas(np.array(filas, int).reshape(-1, 3), pr.DEMORA_MIN[s.clave])
 
 
