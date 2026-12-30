@@ -1,5 +1,4 @@
-# Sonda de una vez: de cuándo es la última edición de cada fuente. Rama temporal: no se une y se borra al terminar.
-# No usa secretos ni envía nada al sitio. Solo imprime fechas y conteos.
+# Sonda temporal: captura respuestas públicas para pruebas. No se une y se borra al terminar. No usa secretos ni envía nada.
 name: sonda-frescura
 on:
   push:
@@ -9,30 +8,10 @@ permissions:
 jobs:
   sonda:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
-        with:
-          python-version: '3.12'
-      - run: pip install -q --no-cache-dir -r python/requirements.txt && sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        continue-on-error: true
-        with:
-          path: ${{ runner.temp }}/tablero-estado.json
-          key: enso-tablero-estado-${{ github.run_id }}-x
-          restore-keys: enso-tablero-estado-
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        continue-on-error: true
-        with:
-          path: ${{ runner.temp }}/tablero-lento.json
-          key: enso-tablero-lento-${{ github.run_id }}-x
-          restore-keys: enso-tablero-lento-
-      - name: Sonda
-        run: |
-          cd python
-          python -m enso.tablero.externo --out "$RUNNER_TEMP/externo.json" --estado "$RUNNER_TEMP/tablero-estado.json" --lento "$RUNNER_TEMP/tablero-lento.json" --reporte "$RUNNER_TEMP/reporte.json" --modo real || true
-          cp "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/estado.json"
-          python ../sonda/fuentes.py "$RUNNER_TEMP"
+          sparse-checkout: sonda
+      - run: python3 sonda/captura.py
