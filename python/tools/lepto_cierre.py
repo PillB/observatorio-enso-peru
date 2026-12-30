@@ -48,7 +48,7 @@ def por_departamento(filas: Iterable[tuple], anio: int) -> dict[str, list[int]]:
             leidas.setdefault(codigo_dep(nombre), {})[semana] = casos
             ultima = max(ultima, semana if tipo else 0)
     enteras = _enteras(leidas, ultima)
-    if not ultima :
+    if not ultima or set(enteras) != set(departamentos()):
         raise FuenteCaida(f"los libros de leptospirosis de {anio} vienen incompletos: {len(enteras)} de {len(departamentos())} departamentos enteros")
     return enteras
 
