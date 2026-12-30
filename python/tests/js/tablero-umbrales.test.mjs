@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { compara, iguales } from '../../../docs/tablero/auditoria/umbrales/valida.mjs';
 import { visorDe } from '../../../docs/tablero/auditoria/umbrales/visor.mjs';
 import { conFuentes, fuentes } from '../../../docs/tablero/auditoria/umbrales/pon-fuentes.mjs';
@@ -55,4 +56,22 @@ test('las fuentes apuntan a una institución que existe y a una página, no a la
   for (const { url } of Object.values(enlaces)) assert.ok(/^https:\/\//.test(url) || url === 'http://met.igp.gob.pe/datos/ICEN.txt', url);
   for (const { url } of Object.values(enlaces)) assert.ok(!/\/ows$|senamhi\.gob\.pe\/$/.test(url), `${url} no muestra el dato`);
   assert.match(enlaces[fichas['rio-umbral'][0]].url, /estaciones_monitoreo/);
+});
+
+/** Una lista, una colección, un buscador o una portada: ahí el experto todavía tendría que encontrar el reporte. */
+const NO_ES_EL_REPORTE = [/^https?:\/\/[^/?#]+\/?$/, /\/colecciones\//, /\/informes-publicaciones\//, /\/(noticias|normas-legales|emergencias|reportes)\/?$/, /\/(dataset|datasets)\//, /avisos-meteorologicos$/, /\/datosh$/, /portalidesep/];
+const noEsElReporte = (url) => NO_ES_EL_REPORTE.some((r) => r.test(url));
+test('cada enlace abre el archivo, la nota o el visor del dato, no la lista donde buscarlo', () => {
+  assert.ok(noEsElReporte('https://www.gob.pe/institucion/pae/noticias') && noEsElReporte('https://portal.indeci.gob.pe/emergencias/') && noEsElReporte('https://global-flood.emergency.copernicus.eu/'));
+  assert.deepEqual(Object.values(fuentes().enlaces).map((e) => e.url).filter(noEsElReporte), []);
+});
+
+test('desde la tercera fuente van en una lista que se abre, y ninguna se pierde', () => {
+  const ventana = { DATOS: { kpis: [{ id: 'afectados-lluvias', url: 'x' }] }, FUENTES: { ...fuentes(), logos: {} } };
+  runInNewContext(readFileSync(new URL('../../../docs/tablero/auditoria/umbrales/fuentes.js', import.meta.url), 'utf8'), { window: ventana });
+  const html = ventana.fuentesV('afectados-lluvias'), [vista, lista] = html.split('<details'), cuantos = (t) => t.match(/<a /g).length;
+  assert.equal(cuantos(vista), 2);
+  assert.equal(cuantos(vista) + cuantos(lista), ventana.FUENTES.fichas['afectados-lluvias'].length);
+  assert.match(html, /suma varios reportes/);
+  assert.match(ventana.DATOS.kpis[0].url, /REPORTE-COMPLEMENTARIO/);
 });
