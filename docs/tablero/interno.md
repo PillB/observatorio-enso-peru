@@ -227,6 +227,10 @@ Contra robots ya están el bloqueo de 15 minutos tras los intentos fallidos y la
 La tabla `auditoria` anota ingresos, intentos fallidos, salidas, descargas y cambios: cuenta, hora, registro e IP, nunca los
 valores guardados. La excepción es la configuración, que queda con lo anterior y lo nuevo. La IP se borra a los 30 días.
 
+«Descargar CSV» baja el registro entero con el filtro puesto. El servidor lo da en partes de 5000 filas y la consola las junta; cada parte
+queda anotada como una descarga. Si una parte falla, no se guarda ningún archivo y la pantalla lo dice. Quien pide `cuentas/exportar?que=registro` por
+su dirección recibe una parte: si faltan filas, la última línea del archivo lo dice y `X-Tablero-Sigue` trae el `antes=` de la siguiente.
+
 ## Decisiones y lo que se cede
 
 | Decisión | Por qué | Qué se cede |
