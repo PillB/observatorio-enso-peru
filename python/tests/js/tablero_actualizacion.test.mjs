@@ -10,20 +10,25 @@ import { ejemplo, entorno, entrar, filas, ingestar, pedir } from './tablero_ayud
 const MIN = 60e3, HORA = 60 * MIN;
 const T0 = Date.parse('2026-12-29T12:01:00Z');
 const z = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
-const corrida = (haceMin, { status = 'completed', event = 'workflow_dispatch', ahora = T0 } = {}) => ({ created_at: z(ahora - haceMin * MIN), status, event });
+const corrida = (haceMin, { id = 1, status = 'completed', event = 'workflow_dispatch', ahora = T0 } = {}) => ({ id, created_at: z(ahora - haceMin * MIN), status, event });
 
 // --- El reloj ---------------------------------------------------------------------------------------------------------
 
 /** Lo que decide el reloj con un documento de hace `leido` minutos (null: nunca llegó) y esas corridas. */
-async function decide({ leido = 30, corridas = [corrida(35)], ahora = T0, activo = 'si', estados = {} } = {}) {
+async function decide({ leido = 30, corridas = [corrida(35)], ahora = T0, activo = 'si', estados = {}, despues = null } = {}) {
   const posts = [];
   const fetch = async (url, { method = 'GET', headers, body } = {}) => {
     assert.match(url, /^https:\/\/api\.github\.com\/repos\/PillB\/observatorio-enso-peru\/actions\/workflows\/tablero\.yml\//);
     assert.equal(headers.Authorization, 'Bearer t0k');
-    if (method === 'POST') { posts.push(body); return new Response(null, { status: estados.post ?? 204 }); }
-    return Response.json({ workflow_runs: corridas }, { status: estados.lista ?? 200 });
+    if (method === 'POST') {
+      posts.push(body);
+      if (estados.post === 'cortado') throw new TypeError('red');
+      return new Response(null, { status: estados.post ?? 204 });
+    }
+    const tras = posts.length > 0; // la segunda mirada, después de pedir
+    return Response.json({ workflow_runs: tras && despues ? despues : corridas }, { status: (tras ? estados.otra : estados.lista) ?? 200 });
   };
-  const r = await actualiza({ ACTIVO: activo, GITHUB_TOKEN: 't0k' }, leido === null ? 0 : ahora - leido * MIN, fetch, ahora);
+  const r = await actualiza({ ACTIVO: activo, GITHUB_TOKEN: 't0k' }, leido === null ? 0 : ahora - leido * MIN, fetch, ahora, async () => {});
   return { ...r, en: r.hacia && Math.round((r.hacia - ahora) / MIN), posts };
 }
 
@@ -34,10 +39,20 @@ describe('el reloj: pedir, avisar que ya va o esperar la de siempre', () => {
   });
 
   it('con una lectura en camino no pide otra, y dice cuándo debería llegar', async () => {
-    for (const status of ['queued', 'in_progress', 'pending', 'waiting']) {
+    for (const [status, en] of [['queued', 5], ['in_progress', 3], ['pending', 5], ['waiting', 5]]) { // en cola le falta la lectura entera
       const r = await decide({ corridas: [corrida(2, { status }), corrida(60)] });
-      assert.deepEqual([r.estado, r.en, r.posts], ['en-curso', 3, []], status);
+      assert.deepEqual([r.estado, r.en, r.posts], ['en-curso', en, []], status);
     }
+  });
+
+  it('la que tarda más de lo previsto no promete una hora que ya pasó', async () => {
+    assert.equal((await decide({ corridas: [corrida(17, { status: 'queued' })] })).en, 5);
+    assert.equal((await decide({ corridas: [corrida(17, { status: 'in_progress' })] })).en, 2);
+  });
+
+  it('una sin terminar cuenta desde un minuto antes de los 45: pregunta si le toca al arrancar, no al crearse', async () => {
+    const con = async (leido, hace) => (await decide({ leido, corridas: [corrida(hace, { status: 'in_progress', event: 'schedule' })] })).estado;
+    assert.deepEqual([await con(43.9, 0.2), await con(44, 0.2), await con(45.2, 0.4)], ['pedida', 'en-curso', 'en-curso']);
   });
 
   it('la encuentra aunque no sea la más nueva', async () => {
@@ -57,6 +72,12 @@ describe('el reloj: pedir, avisar que ya va o esperar la de siempre', () => {
     assert.deepEqual([r.estado, r.en, r.posts], ['programada', 19, []]);
     // El de las 11:01 los cumple a las 12:16: le toca a las 12:30, y eso ya es lejos.
     assert.equal((await decide({ leido: 60, corridas: [corrida(65)] })).estado, 'pedida');
+  });
+
+  it('no promete el turno que la hora redondeada hace saltar', async () => {
+    // A las 12:15 el documento tendría 75 minutos y 10 segundos: la API dice 1,25 horas y el reloj no pide hasta las 12:30.
+    assert.equal((await decide({ leido: 61 + 10 / 60, corridas: [corrida(65)] })).estado, 'pedida');
+    assert.equal((await decide({ leido: 61.3, corridas: [corrida(65)] })).estado, 'programada', 'con 75 minutos y 18 segundos ya dice 1,26');
   });
 
   it('el borde: faltan 15 minutos justos espera; 16, pide', async () => {
@@ -94,6 +115,20 @@ describe('el reloj: pedir, avisar que ya va o esperar la de siempre', () => {
   it('si GitHub falla, falla: nunca dice que pidió', async () => {
     await assert.rejects(decide({ estados: { lista: 401 } }), /HTTP 401/);
     await assert.rejects(decide({ estados: { post: 422 } }), /HTTP 422/);
+  });
+
+  it('si se pierde la respuesta de GitHub, busca la corrida; y si no la ve, dice que no se sabe', async () => {
+    const mudo = mock.method(console, 'error', () => {});
+    try {
+      const antes = [corrida(35)], nueva = corrida(0, { id: 2, status: 'queued' });
+      for (const post of ['cortado', 502]) {
+        assert.equal((await decide({ corridas: antes, despues: [nueva, ...antes], estados: { post } })).estado, 'pedida', String(post));
+        for (const caso of [{}, { despues: [{ ...nueva, event: 'schedule' }, ...antes] }, { estados: { otra: 500 } }]) {
+          const r = await decide({ corridas: antes, ...caso, estados: { post, ...caso.estados } });
+          assert.deepEqual([r.estado, r.hacia, r.posts.length], ['incierta', null, 1]);
+        }
+      }
+    } finally { mudo.mock.restore(); }
   });
 
   it('desde el sitio solo se le puede pedir eso, y el error no cuenta el porqué', async () => {
@@ -238,11 +273,10 @@ describe('la API: quién puede y cada cuánto', () => {
 
   prueba('si el pedido no sale, no se gasta el turno, y no se insiste por dos minutos', async () => {
     const mudo = mock.method(console, 'error', () => {});
-    const malas = [async () => new Response('{"estado":"fallo"}', { status: 502 }), async () => { throw new TypeError('red'); }, async () => new Response('<h1>'), async () => Response.json({ estado: 'otra' }),
-      async () => Response.json({ estado: 'pedida' }), async () => Response.json({ estado: 'apagado', hacia: null })];
+    const malas = [async () => new Response('{"estado":"fallo"}', { status: 502 }), async () => new Response(null, { status: 404 }), async () => Response.json({ estado: 'apagado', hacia: null })];
     for (const [i, mala] of malas.entries()) {
       responde = mala;
-      assert.equal((await pideCon(ana)).estado, i === 5 ? 'apagado' : 'fallo', String(i));
+      assert.equal((await pideCon(ana)).estado, i === 2 ? 'apagado' : 'fallo', String(i));
       const r = await pideCon(beto);
       assert.deepEqual([r.estado, r.motivo, r.desde], ['espera', 'fallo', z(Date.now() + 2 * MIN)]);
       assert.equal(llamadas.length, i + 1);
@@ -253,6 +287,38 @@ describe('la API: quién puede y cada cuánto', () => {
     mudo.mock.restore();
   });
 
+  prueba('si no se sabe si salió, cuenta para los dos topes: una respuesta perdida no da otro pedido', async () => {
+    const mudo = mock.method(console, 'error', () => {});
+    const raras = [async () => Response.json({ estado: 'incierta', hacia: null }), async () => { throw new TypeError('red'); }, async () => new Response('<h1>'), async () => new Response('error 1101', { status: 500 }),
+      async () => Response.json({ estado: 'otra' }), async () => Response.json({ estado: 'pedida' })];
+    for (const [i, rara] of raras.entries()) {
+      responde = rara;
+      const desde = Date.now(), [una, otra] = [await entrar(env, 'ana'), await entrar(env, 'beto')];
+      assert.equal((await pideCon(una)).estado, 'incierta', String(i));
+      pasa(2 * MIN);
+      assert.deepEqual([(await pideCon(una)).motivo, (await pideCon(otra)).motivo], ['persona', 'todos']);
+      pasa(28 * MIN);
+      assert.deepEqual([(await mira(otra)).estado, (await mira(una)).desde], ['lista', z(desde + 12 * HORA)]);
+      assert.equal(llamadas.length, i + 1);
+      pasa(12 * HORA);
+    }
+    mudo.mock.restore();
+  });
+
+  prueba('en una base de antes, sin la tabla de los pedidos, ver y pedir funcionan, y la limpieza también', async () => {
+    const quita = () => env.TABLERO_DB.sqlite.exec('DROP TABLE actualizaciones');
+    quita();
+    assert.equal((await mira(ana)).estado, 'lista');
+    quita();
+    assert.equal((await pideCon(ana)).estado, 'pedida');
+    assert.equal(llamadas.length, 1);
+    quita();
+    const errores = mock.method(console, 'error', () => {});
+    await llega();
+    assert.equal(errores.mock.callCount(), 0);
+    errores.mock.restore();
+  });
+
   prueba('una lectura que no llega deja de anunciarse a los 15 minutos, y sigue contando para la media hora', async () => {
     await pideCon(ana);
     pasa(15 * MIN);
@@ -260,7 +326,7 @@ describe('la API: quién puede y cada cuánto', () => {
     assert.deepEqual([r.estado, r.motivo], ['espera', 'todos']);
   });
 
-  prueba('si el servidor se corta después de reservar, nadie queda trabado 12 horas', async () => {
+  prueba('si el servidor se corta después de reservar, cuenta como pedido: cortar a tiempo no da otro turno', async () => {
     responde = () => new Promise(() => {}); // nunca vuelve
     pideCon(ana);
     await new Promise((ok) => { setTimeout(ok, 100); });
@@ -269,21 +335,24 @@ describe('la API: quién puede y cada cuánto', () => {
     pasa(MIN);
     assert.equal((await mira(beto)).motivo, 'todos', 'pudo haber salido');
     pasa(29 * MIN);
-    assert.equal((await mira(ana)).estado, 'lista');
+    assert.deepEqual([(await mira(beto)).estado, (await mira(ana)).motivo], ['lista', 'persona']);
   });
 
-  prueba('quitar el permiso vale en el momento, y los pedidos viejos se borran', async () => {
+  prueba('quién pidió y cuándo se borra al día, aunque nadie vuelva a pedir', async () => {
+    const quedan = () => filas(env, 'SELECT usuario FROM actualizaciones').length;
     await pideCon(ana);
-    pasa(25 * HORA);
-    await pideCon(await entrar(env, 'beto'));
-    pasa(MIN);
-    assert.deepEqual(filas(env, 'SELECT usuario FROM actualizaciones ORDER BY n').map((f) => f.usuario), ['ana', 'beto'], 'la última nunca se borra: con ella se comparan dos pedidos a la vez');
-    pasa(25 * HORA);
-    const otra = await entrar(env, 'ana');
-    await pideCon(otra);
-    assert.deepEqual(filas(env, 'SELECT usuario FROM actualizaciones ORDER BY n').map((f) => f.usuario), ['beto', 'ana']);
+    pasa(24 * HORA);
+    await llega(); // lo mueve el envío de cada hora
+    assert.equal(quedan(), 1);
+    pasa(1e3);
+    await llega();
+    assert.equal(quedan(), 0);
+    assert.equal((await pideCon(await entrar(env, 'beto'))).estado, 'pedida', 'con la tabla vacía se sigue pudiendo');
+  });
+
+  prueba('quitar el permiso vale en el momento, con la misma sesión', async () => {
     env.TABLERO_USERS = env.TABLERO_USERS.replaceAll(',"pedir_datos"]', ']');
-    assert.equal((await pedir(env, 'actualizacion', { cookie: otra })).status, 403, 'con la misma sesión');
+    assert.equal((await pedir(env, 'actualizacion', { cookie: ana })).status, 403);
   });
 
   it('el mismo tope en cualquier orden: nunca dos en media hora, ni dos de una cuenta en 12 horas', () => {

@@ -99,7 +99,7 @@ const sitio = lecturas({
 /** «Pedir datos»: solo sale si la cuenta lo tiene. La cuenta va con el pedido, para no gastar el turno de otra que entró en otra pestaña. */
 const datos = pedido({
   pide: (method, signal) => fetch(`${API}actualizacion`, { method, signal, cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(cuenta ? { 'X-Tablero-Usuario': cuenta } : {}) }, ...(method === 'POST' ? { body: '{}' } : {}) }),
-  dialogo: $('#detalle'), abre: (titulo, cuerpo) => abre(titulo, cuerpo, {}), hora: () => ahora(), avisa: () => alDia(),
+  dialogo: $('#detalle'), abre: (titulo, cuerpo) => abre(titulo, cuerpo, {}), hora: () => ahora(), avisa: () => alDia(), enPantalla: () => c.estado().docs.externo?.generadoEn,
 });
 let lector = null; // avisos-oficiales.js, que llega aparte: trae consigo el mapa de alertas del sitio
 /** Tamaño, contraste, letra, espacio y movimiento, como los eligió cada persona. */

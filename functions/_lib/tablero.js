@@ -153,7 +153,8 @@ const CON_SESION = {
   estado: { GET: conPantallas(estado) },
   ayer: { GET: conInterno(ayer) },
   externo: { GET: oficial },
-  actualizacion: { GET: verActualizacion, POST: pedirActualizacion },
+  // Su tabla es más nueva que la base en uso, y la sesión no la toca: sin esto nadie la crearía.
+  actualizacion: { GET: (c) => conTablas(c.db, () => verActualizacion(c)), POST: (c) => conTablas(c.db, () => pedirActualizacion(c)) },
   registros: { GET: anotado('registros', listarRegistros), POST: guardarRegistro },
   'registros/lote': { POST: guardarLote },
   historial: { GET: anotado('historial', verHistorial) },
