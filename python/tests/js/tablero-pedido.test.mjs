@@ -35,23 +35,33 @@ test('cada espera dice por qué y desde cuándo', () => {
   assert.match(de('fallo'), /no salió.*desde las 07:30/);
 });
 
+/** Un documento con esas fuentes: true, al día; false, no respondió. */
+const doc = (generadoEn, fuentes = [true, true]) => ({ generadoEn, fuentes: fuentes.map((ok) => ({ clase: 'reporte', estado: ok ? 'ok' : 'sin_dato', datosHasta: ok ? z(0) : null, maxAtrasoHoras: 24 })) });
+
+test('llegar no es traer datos: dice cuántas fuentes están al día', () => {
+  const con = (...fuentes) => avisoDe({ datosDe: z(-50), hacia: z(5) }, doc(z(4), fuentes), T + 5 * MIN);
+  assert.equal(con(true, true), 'Llegaron los datos nuevos: la lectura es de las 07:14.');
+  assert.equal(con(true, false, false), 'Llegó la lectura de las 07:14, con 1 de 3 fuentes al día.');
+  assert.equal(con(false, false), 'Llegó la lectura de las 07:14, pero ninguna de las 2 fuentes está al día.');
+});
+
 test('el aviso de arriba dura hasta que llega el documento, y dice si no llegó', () => {
   const espera = { datosDe: z(-50), hacia: z(5) };
-  const a = (min, generado = z(-50)) => avisoDe(espera, generado, T + min * MIN);
+  const a = (min, generado = z(-50)) => avisoDe(espera, doc(generado), T + min * MIN);
   assert.match(a(0), /en camino\. Los datos nuevos deberían llegar hacia las 07:15/);
   assert.match(a(14.9), /en camino.*en unos minutos/);
   assert.match(a(15), /hacia las 07:15 no llegó/);
   assert.equal(a(20), '');
   assert.match(a(6, z(4)), /Llegaron los datos nuevos: la lectura es de las 07:14/);
   assert.equal(a(9, z(4)), '');
-  assert.match(avisoDe({ ...espera, datosDe: null }, z(4), T + 5 * MIN), /Llegaron/, 'el primero de todos');
+  assert.match(avisoDe({ ...espera, datosDe: null }, doc(z(4)), T + 5 * MIN), /Llegaron/, 'el primero de todos');
 });
 
 /** Un pedidor con una ventana de mentira: guarda lo último que se escribió en ella. */
-function arma(responde) {
-  const caja = { innerHTML: '', focos: 0, focus() { this.focos += 1; }, querySelector: () => null }, pedidos = [];
-  const p = pedido({ pide: async (m) => { pedidos.push(m); return responde(m); }, abre: (_, c) => { caja.innerHTML = String(c); }, dialogo: { querySelector: () => caja }, hora: () => T, avisa: () => {} });
-  return { p, caja, pedidos };
+function arma(responde, enPantalla = z(-50)) {
+  const caja = { innerHTML: '', focos: 0, focus() { this.focos += 1; }, querySelector: () => null }, pedidos = [], turnos = [];
+  const p = pedido({ pide: async (m) => { pedidos.push(m); return responde(m); }, abre: (_, c) => { caja.innerHTML = String(c); }, dialogo: { querySelector: () => caja }, hora: () => T, avisa: () => {}, enPantalla: () => enPantalla, temporizador: { setTimeout: (f) => turnos.push(f), clearTimeout: () => { turnos.length = 0; } } });
+  return { p, caja, pedidos, turnos };
 }
 const e = (mas = {}) => ({ sesion: true, acceso: { pideDatos: true }, docs: { externo: { generadoEn: z(-50) } }, ...mas });
 
@@ -93,4 +103,44 @@ test('una respuesta que llega después de salir no se dibuja', async () => {
   await va;
   assert.equal(caja.innerHTML, 'otra cosa');
   assert.deepEqual(p.avisos(e()), []);
+});
+
+test('la hora de «la lectura que se ve» es la de la pantalla, y dice si ya hay una más nueva', async () => {
+  const ve = async (enPantalla, datosDe) => { const { p, caja } = arma(async () => Response.json({ estado: 'lista', hacia: null, desde: null, datosDe }), enPantalla); await p.acciones.datos(); return caja.innerHTML; };
+  const vieja = await ve(z(-50), z(-2));
+  assert.match(vieja, /La lectura que se ve es <b>de las 06:20<\/b>/);
+  assert.match(vieja, /una más nueva, de las 07:08/);
+  assert.doesNotMatch(await ve(z(-2), z(-2)), /más nueva/);
+  assert.doesNotMatch(await ve(null, null), /La lectura que se ve/);
+});
+
+test('quien pidió a la vez que otro vuelve a mirar hasta saber si salió, y se entera si falló', async () => {
+  const respuestas = [{ estado: 'en-curso', hacia: null }, { estado: 'en-curso', hacia: null }, { estado: 'espera', motivo: 'fallo', desde: z(2) }];
+  const { p, caja, pedidos, turnos } = arma(async () => Response.json(respuestas.shift()));
+  await p.acciones.pide();
+  assert.match(caja.innerHTML, /Comprobando si salió/);
+  assert.doesNotMatch(caja.innerHTML, /en curso|deberían llegar/, 'todavía no se sabe');
+  assert.equal(turnos.length, 1);
+  await turnos.pop()();
+  assert.match(caja.innerHTML, /Comprobando si salió/);
+  await turnos.pop()();
+  assert.match(caja.innerHTML, /no salió\. Se puede volver a pedir desde las 07:12/);
+  assert.deepEqual([pedidos, turnos.length, caja.focos], [['POST', 'GET', 'GET'], 0, 1], 'mirar no pide otra vez, ni sigue, ni mueve el foco');
+});
+
+test('si salió la del otro, se le dice cuándo llega y que su turno sigue; al salir de la cuenta deja de mirar', async () => {
+  const respuestas = [{ estado: 'en-curso', hacia: null }, { estado: 'en-curso', hacia: z(5), datosDe: z(-50) }, { estado: 'en-curso', hacia: null }];
+  const { p, caja, turnos } = arma(async () => Response.json(respuestas.shift()));
+  await p.acciones.pide();
+  await turnos.pop()();
+  assert.match(caja.innerHTML, /en curso.*07:15.*sigue disponible/s);
+  assert.equal(p.avisos(e()).length, 1);
+  await p.acciones.pide();
+  assert.equal(turnos.length, 1);
+  p.olvida();
+  assert.equal(turnos.length, 0);
+});
+
+test('si no se sabe si salió, lo dice y dice que cuenta', () => {
+  assert.match(dicho({ estado: 'incierta', hacia: null, pidio: true }), /no se sabe si el pedido salió.*Cuenta como su pedido de las 12 horas/);
 });
