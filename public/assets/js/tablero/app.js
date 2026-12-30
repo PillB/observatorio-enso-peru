@@ -505,12 +505,16 @@ function abreNovedad(clave) {
   const [tipo, id] = clave.split(':');
   ({ numero: abreLista, tema: abreUnTema, bloque: abreTema })[tipo](id);
 }
-/** Pasa a otra novedad y, si su lugar no está a la vista, como en un teléfono, lleva la página hasta él. */
+/** ¿Queda fuera de la ventana, o de la lista que se corre por dentro en una vista propia? */
+function noSeVe(el) {
+  const { top, bottom } = el.getBoundingClientRect(), lista = el.closest('.tb-temas, .tb-bloques')?.getBoundingClientRect();
+  return [{ top: 0, bottom: window.innerHeight }, lista].some((caja) => caja && (top < caja.top - 1 || bottom > caja.bottom + 1));
+}
+/** Pasa a otra novedad y, si su lugar no está a la vista, lleva hasta él la página o la lista. */
 function pasaNovedad(paso) {
   const el = atencion.pasa(paso);
   alDia();
-  const { top, bottom } = el?.getBoundingClientRect() || { top: 0, bottom: 0 };
-  if (top < 0 || bottom > window.innerHeight) el.scrollIntoView({ block: 'center' });
+  if (el && noSeVe(el)) el.scrollIntoView({ block: 'center' });
 }
 
 const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;

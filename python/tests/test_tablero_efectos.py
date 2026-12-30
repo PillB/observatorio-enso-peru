@@ -295,6 +295,23 @@ def test_el_repaso_pasa_de_una_en_una_y_lleva_a_su_detalle(abre, dia_real):  # n
 
 
 @pytest.mark.browser
+def test_la_novedad_siguiente_corre_la_lista_que_se_corre_por_dentro(abre, dia_real):  # noqa: F811
+    """En una vista propia la página no se mueve: la novedad quedaba dentro de la ventana, pero tapada en su lista."""
+    page, api = abre(copy.deepcopy(dia_real), ancho=1366, alto=768)
+    _pon(page, _vista(efectos=["novedades"], anchos={"afuera": 34, "mapa": 46, "adentro": 20}))
+    next(i for i in api.docs["externo"]["indicadores"] if i["id"] == "agua-cortes:PE")["valor"] = 31
+    _llega(page, api, 11)
+    escondida = """() => { const e = document.querySelector('.tb-ef-puesta'), l = e?.closest('.tb-temas, .tb-bloques'); if (!l) return 0;
+      const a = e.getBoundingClientRect(), b = l.getBoundingClientRect(); return Math.max(b.top - a.top, a.bottom - b.bottom); }"""
+    lista, corrio = page.locator("[data-seccion='afuera'] .tb-temas"), False
+    for _ in range(int(page.locator(".tb-novedades [role=status]").inner_text().split(" de ")[1].split(".")[0])):
+        page.locator(".tb-novedades").get_by_role("button", name="Novedad siguiente").click()
+        assert page.evaluate(escondida) <= 1
+        corrio = corrio or lista.evaluate("(e) => e.scrollTop") > 0
+    assert corrio, "si todas estaban a la vista, no se probó nada"
+
+
+@pytest.mark.browser
 def test_en_personalizar_vienen_apagados_se_prueban_ahi_y_volver_a_la_original_los_apaga(abre):  # noqa: F811
     page, _ = abre(_calma())
     ventana = _abre_ventana(page)
