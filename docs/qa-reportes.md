@@ -95,22 +95,33 @@ Lo comprobamos corriendo su servidor en `b2e518ff`. No son accesos indebidos: so
 | `nuevo` | Llegó y nadie lo ha mirado |
 | `aceptado` | Es un problema y hay que arreglarlo |
 | `en_curso` | Alguien lo está arreglando |
-| `por_probar` | El arreglo **ya está publicado** y falta volver a probar. Unir un cambio no basta: el sitio se publica después |
+| `por_probar` | El arreglo **ya se ve en el sitio** y falta volver a probar. Unir un cambio no basta: el sitio se publica después |
 | `cerrado` | Con un motivo: `arreglado`, `duplicado`, `no_se_hara` o `no_pasa` |
 
 | De | A | Condición |
 |---|---|---|
 | `nuevo` | `aceptado` | |
 | `aceptado` | `en_curso` | |
-| `aceptado`, `en_curso` | `por_probar` | Se anota desde qué publicación está el arreglo |
-| `por_probar` | `cerrado` (`arreglado`) | Al menos una prueba «ya está arreglado» en esa publicación o una posterior, y ninguna «me pasa» más reciente |
+| `aceptado`, `en_curso` | `por_probar` | Se anota desde cuándo se ve el arreglo; ver abajo |
+| `por_probar` | `cerrado` (`arreglado`) | Al menos una prueba «ya está arreglado» hecha con esa hora o una posterior, y ninguna «me pasa» más reciente |
 | `por_probar` | `en_curso` | Todavía pasa |
 | `nuevo`, `aceptado`, `en_curso`, `por_probar` | `cerrado` (otro motivo) | Motivo escrito. Un duplicado apunta a un reporte que no es duplicado |
 | `cerrado` | `aceptado` | Se reabre con motivo; borra la fecha de cierre y ya no valen las pruebas anteriores |
 
 Cualquier otro paso se rechaza. Todo cambio lleva la revisión que la persona estaba viendo: si ya cambió, no se guarda.
 
-**Quién cierra.** Como arreglado, no puede cerrarlo quien reportó ni quien hizo la única prueba. Quien reportó sí puede
+**Desde cuándo se ve el arreglo.** Se comparan horas, nunca códigos: `gitSha` no dice cuál va primero, y el sitio se vuelve a
+publicar con el mismo código y datos nuevos. Se guarda como referencia. Al pasar a `por_probar` se elige una de dos:
+
+| Tipo de arreglo | Qué se anota | Qué prueba vale |
+|---|---|---|
+| Del sitio (código o texto) | `generatedAt` de la primera publicación que lo trae | La hecha viendo esa publicación o una con hora posterior |
+| Del dato (fuente caída, dato viejo o equivocado) | La fuente o el indicador, y la hora del dato que ya está bien. No pide código nuevo | La hecha viendo ese dato con esa hora o una posterior |
+
+Cada prueba guarda las dos horas que la persona tenía en pantalla. Si son anteriores, se guarda, no cuenta para cerrar y la
+página pide recargar.
+
+**Quién cierra. Como arreglado, no puede cerrarlo quien reportó ni quien hizo la única prueba. Quien reportó sí puede
 ser quien vuelve a probar, y es lo mejor: vio el problema. [WebKit](https://webkit.org/bug-life-cycle) lo hace así. Con dos personas alcanza: una reporta y
 prueba, la otra arregla y cierra. Si no hay nadie más, quien administra puede cerrar escribiendo por qué, y queda anotado.
 
@@ -121,7 +132,7 @@ prueba, la otra arregla y cierra. Si no hay nadie más, quien administra puede c
 | Escribir un reporte y exportarlo (etapa 2) | Sí, con el enlace de pruebas | Sí | Sí | Sí |
 | Enviarlo | No | Sí | Sí | Sí |
 | Ver los reportes del sitio público | No | Sí, sin saber de quién | Sí | Sí |
-| Ver los reportes del Tablero interno | No | Solo si su cuenta ve esa pantalla y lo interno | Igual | Sí |
+| Ver los reportes del Tablero interno | No | Solo si su cuenta ve esa pantalla y lo interno | Igual | Igual: ser `admin` no basta |
 | Ver capturas | No | Las suyas | Sí | Sí |
 | Borrar una captura | No | La suya | Sí | Sí |
 | Anotar una prueba | No | Sí | Sí | Sí |
@@ -132,6 +143,12 @@ prueba, la otra arregla y cierra. Si no hay nadie más, quien administra puede c
 
 - Los papeles son entradas nuevas en `ROLES` y `PERMISOS`. Una cuenta con `probador` y ninguna pantalla no ve el Tablero.
 - Los permisos se leen en cada solicitud: quitar un papel vale enseguida.
+- **Un reporte que la cuenta no puede ver no existe para ella.** La misma regla, en una sola función del servidor, rige la lista, el
+  detalle, la búsqueda, los conteos, las capturas y las descargas. Pedirlo por su número responde como si no existiera.
+- Si un duplicado apunta a un reporte que la cuenta no puede ver, dice solo «Duplicado de un reporte que su cuenta no puede ver»,
+  sin número, título ni texto. Tampoco se puede marcar un duplicado de algo que no se ve.
+- Cada reporte guarda dónde nació (sitio público o pantalla del Tablero). Lo pone el servidor según la ruta de envío y no se
+  cambia después: así un texto interno no pasa a la lista pública.
 - Rigen las reglas de la consola: mismo origen, sesión de 12 horas, `X-Tablero-Usuario`, Access si está puesto, y nada de sesión en
   la dirección de un despliegue.
 
@@ -140,7 +157,8 @@ prueba, la otra arregla y cierra. Si no hay nadie más, quien administra puede c
 ### Activar las pruebas
 
 Un enlace con `?pruebas=1` muestra el botón «Reportar un problema» en ese navegador, y la ventana trae cómo apagarlo. La
-ventana se descarga recién al abrirla: quien visita el sitio no baja nada más. Activarla no da ningún permiso; el
+ventana se descarga recién al abrirla: quien visita el sitio no baja nada más. Usa los colores y piezas que ya hay. En el Tablero no se
+agrega ningún botón hasta que se decida su lugar. Activarla no da ningún permiso; el
 servidor decide al enviar. Sus partes llevan el prefijo `rep-`: `qa-` ya es del Asistente (`ruta.js`). La ventana dice arriba: «Esto no es para emergencias. Bomberos 116, Defensa Civil 115».
 
 ### Contexto
@@ -172,6 +190,20 @@ Se muestra completo antes de enviar, y cada dato opcional se puede quitar.
 - **Antes de enviar** se ve la imagen y se puede quitar. En las pantallas internas del Tablero no hay captura.
 - **Teléfonos:** Chrome y Firefox en Android no ofrecen capturar, y Safari en iPhone recién desde la 27
   ([caniuse](https://caniuse.com/mdn-api_mediadevices_getdisplaymedia)). Se adjunta una imagen, con el mismo tratamiento.
+
+### Aviso de lo que puede hacer daño
+
+Un aviso oficial con otro nivel no puede esperar a que alguien abra la consola. Es parte de la etapa 3, y sin esto no se publica.
+
+1. Al recibir un reporte con esa gravedad, el servidor pide un correo a quienes administran. Usa el camino que ya manda los correos
+   del boletín (`BOLETIN_MAIL_WEBHOOK`, con n8n y Gmail).
+2. El correo dice solo el número, la pestaña, la hora y el enlace a la consola. Nunca el texto ni la captura.
+3. El pedido se anota junto con el reporte. Si el correo falla, queda pendiente y lo reintenta el robot de cada hora. Quien reportó
+   ve si el aviso salió o si debe avisar por otra vía.
+4. Si en 4 horas nadie lo mueve de `nuevo`, sale otra vez, y así hasta tres veces. Un tope por día evita que una cuenta llene el correo.
+5. La consola lo muestra primero, arriba de todo.
+
+A quién se envía y activar el envío necesitan el permiso del propietario. Las direcciones van en la configuración, nunca en el repositorio.
 
 ### Base de datos
 
@@ -215,7 +247,7 @@ con otro contenido se rechaza y no pisa nada.
 | Alguien inunda de reportes | Solo cuentas, con topes, en base aparte | Una cuenta tomada gasta su tope |
 | Un reporte falso hace cambiar un aviso | Un reporte nunca cambia un dato. Quien arregla va a la fuente oficial | |
 | Alguien cree que reportar es pedir ayuda | El texto de arriba, y solo con el enlace de pruebas | |
-| Un problema que puede hacer daño espera días | Va primero en la cola y se cuenta en la consola. La ventana pide avisar también a quien administra | **Gap:** no hay aviso automático. Se propone en la etapa 3 |
+| Un problema que puede hacer daño espera días | Correo inmediato a quienes administran, con reintentos, y primero en la consola | Si n8n está caído, sale con hasta una hora de atraso. Alguien tiene que leer el correo |
 | Se identifica a quien prueba | Sin alias, sin correo y sin tiempo de prueba | En un equipo de dos o tres se adivina. T615 |
 | Copias después de borrar | D1 permite volver atrás [7 días](https://developers.cloudflare.com/d1/reference/time-travel/) en el plan gratuito | El borrado es definitivo a los 7 días. T616 |
 | La ventana rompe el sitio | Se descarga aparte y solo al abrirla | Una prueba compara lo que baja una visita normal |
@@ -239,9 +271,9 @@ Las toma el propietario. Aquí va lo que recomendamos.
 | Etapa | Qué trae | Qué la prueba | Qué espera |
 |---|---|---|---|
 | 1. Análisis | Este documento | Pruebas de documentos | La revisión de pillb1 |
-| 2. En el navegador | Ventana, contexto, señalar, captura, borrador, exportar e importar | Recargar no pierde lo escrito. Importar no pisa. Un parámetro fuera de la lista no aparece en el archivo exportado. Recorrido con teclado y en teléfono, y `axe`. Una visita normal no descarga la ventana | Puede avanzar en borrador |
-| 3. Servidor y panel | `QA_DB`, envío, topes, lista, estados, notas, conteos, descargas | Reenviar no duplica. Un archivo que no es imagen se rechaza. Quien prueba no recibe identidades en la respuesta. El texto no se ejecuta ni en el panel ni en el CSV. Dos personas a la vez no se pisan | Revisión del análisis; permiso del propietario para la base y los papeles |
-| 4. Panel de QA | Volver a probar, cola, cierre, historia, borrado | `probador` no puede cerrar. Una prueba vieja no permite cerrar. Volver a guardar no alarga el plazo. Recorrido completo, de reportar a cerrar, con dos cuentas | La etapa 3 |
+| 2. En el navegador | Ventana, contexto, señalar, captura, borrador, exportar e importar | Recargar no pierde lo escrito. Importar no pisa. Un parámetro fuera de la lista no aparece en el archivo exportado. Recorrido con teclado y en teléfono, con letra grande y alto contraste, y `axe`. Una visita normal no descarga la ventana | Puede avanzar en borrador |
+| 3. Servidor y panel | `QA_DB`, envío, topes, lista, estados, notas, conteos, descargas, aviso por correo | Un `admin` sin lo interno no recibe un reporte interno en la lista, el detalle, la búsqueda, los conteos, el CSV, el JSON ni un duplicado. Un reporte grave pide el correo una sola vez y, si falla, se reintenta. Reenviar no duplica. Un archivo que no es imagen se rechaza. Quien prueba no recibe identidades en la respuesta. El texto no se ejecuta ni en el panel ni en el CSV. Dos personas a la vez no se pisan | Las cuatro decisiones y el permiso del propietario para la base, los papeles y el correo |
+| 4. Panel de QA | Volver a probar, cola, cierre, historia, borrado | `probador` no puede cerrar. Una prueba vieja no permite cerrar. Dos publicaciones con el mismo código se ordenan por hora. Un arreglo del dato se cierra sin código nuevo. Volver a guardar no alarga el plazo. Recorrido completo, de reportar a cerrar, con dos cuentas | La etapa 3 |
 
 ## Qué no se comprobó
 

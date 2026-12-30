@@ -12,7 +12,7 @@ El análisis está en [docs/qa-reportes.md](../qa-reportes.md). Esta etapa trae 
 | R5 | Dos documentos y una línea en el README | `test_rondas_registradas` |
 | R6 | En Chromium, con la política de las consolas y nuestra `Permissions-Policy`: capturar, redibujar y mostrar con `data:` funciona; `blob:` en una imagen, no. Nueve capturas del sitio: 86 a 156 KB | Sin prueba automática: fue una medición. La etapa 2 trae la prueba de navegador |
 | R7 | T610 a T618 | Abajo |
-| R8 | La revisa pillb1 antes de la etapa 3 | Sin prueba: es una revisión |
+| R8 | pillb1 revisó `79e33fb8` y pidió cinco cambios: `admin` no ve lo interno por ser `admin`; la misma regla en descargas, conteos, búsquedas y duplicados; comparar horas y no códigos; cómo se cierra un arreglo del dato; y el aviso de lo que puede hacer daño, resuelto en la etapa 3. Están hechos | Sin prueba: son reglas de diseño; la tabla de etapas dice qué prueba las cubre |
 
 ## Decision red team
 
@@ -58,7 +58,7 @@ reportó, descartada porque quien no responde deja todo abierto.
 
 1. No hay una segunda persona. Trade-off T614.
 2. Una prueba vieja vale para un arreglo nuevo. Fixed: cuenta desde el último `por_probar` (etapa 4).
-3. Se prueba antes de que el arreglo esté publicado. Fixed: se compara la publicación (etapa 4).
+3. Se prueba antes de que el arreglo esté publicado. Fixed: se comparan la hora de la publicación o la del dato, no el código (etapa 4).
 4. Dos personas cambian lo mismo. Fixed: revisión esperada (etapa 3).
 5. Se cierra un duplicado que apunta a otro duplicado. Fixed: se rechaza, también en la otra dirección (etapa 3).
 
@@ -71,7 +71,7 @@ descartada porque quien prueba no lo sabe o no lo escribe.
 2. El distrito revela dónde vive la persona. Fixed: apagado de entrada y a la vista (etapa 2).
 3. El selector copia texto interno. Fixed: nunca lleva texto de la pantalla (etapa 2).
 4. Sin alias, se adivina quién reportó. Trade-off T615.
-5. Un reporte grave espera sin que nadie lo vea. Gap: no hay aviso automático; se propone en la etapa 3.
+5. Un reporte grave espera sin que nadie lo vea. Fixed: correo a quienes administran, con reintentos; sin eso la etapa 3 no se publica (etapa 3).
 
 ## Compensaciones
 
