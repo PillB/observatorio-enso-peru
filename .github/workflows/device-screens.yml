@@ -45,7 +45,7 @@ jobs:
       - name: Build the site from captured sources
         working-directory: python
         run: python -m enso.observatory --out ../public/data --previous '' --fixtures tests/fixtures/sources --fail-on critical
-      - name: Mide
+      - name: Mide otra vez
         run: scripts/ci/browser-checks.sh -m browser --site-dir=../public tests/test_medir_alimentos.py
       - name: Commit screenshots
         if: always()
