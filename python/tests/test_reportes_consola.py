@@ -17,7 +17,7 @@ from conftest import ROOT
 from test_accesibilidad_axe import _axe_source, _violations
 from test_browser import browser, expect  # noqa: F401
 from test_geo_console import _free_port, _need_node
-from test_reportar import PNG, llena
+from test_reportar import LENTO, PNG, llena
 
 from tools import geo_users
 
@@ -241,6 +241,82 @@ def test_si_la_sesion_vencio_no_sale_como_del_publico(base, persona):
     s = persona(base, "supervisa1")
     consola(s, base)
     expect(s.locator("#r-vista")).to_contain_text("Todavía no hay reportes")
+
+
+def test_guardar_no_envia_aunque_el_servidor_conteste_mientras_se_guarda(base, persona):
+    p = persona(base, "prueba1")
+    en_el_sitio(p, base)
+    espera = []
+    p.route("**/api/qa/estado", lambda route: espera.append(route))  # todavía no se sabe si se puede enviar: el botón dice «Guardar»
+    p.locator("#rep-boton").click()
+    llena(p, "Solo para mí")
+    p.evaluate(LENTO)
+    p.get_by_role("button", name="Guardar el reporte").click()
+    assert len(espera) == 1
+    with p.expect_response("**/api/qa/estado"):
+        espera[0].continue_()
+    p.wait_for_timeout(200)
+    p.evaluate("window.sigue = window.guardando === true")
+    expect(p.locator("#rep-dice")).to_contain_text("Guardado en este navegador")
+    assert not [u for u in p.pedidos if u.endswith("/api/qa/reportes")]
+    p.locator(".rep-lista summary").click()
+    p.get_by_role("button", name="Enviar este reporte").click()  # ahora sí lo pide
+    expect(p.locator("#rep-dice")).to_contain_text("Enviado.")
+
+
+def test_quien_leyo_sin_cuenta_no_envia_con_nombre_si_entro_en_otra_pestana(base, persona):
+    p = persona(base)
+    en_el_sitio(p, base, "")
+    baja_al_pie(p)
+    p.locator("#rep-pie button").click()
+    expect(p.get_by_role("button", name="Enviar el reporte")).to_be_visible()
+    llena(p, "Sin mi nombre")
+    r = p.context.request.post(f"{base}api/tablero/login", data={"username": "prueba1", "password": CLAVE}, headers={"Origin": base.rstrip("/")})
+    assert r.ok, r.text()
+    envia(p, "No podemos responderle, porque no pedimos sus datos")
+    s = persona(base, "supervisa1")
+    consola(s, base)
+    abre_reporte(s, "Sin mi nombre")
+    assert "prueba1" not in s.locator("#r-vista").inner_text()
+
+
+def test_lo_de_una_cuenta_no_aparece_en_la_siguiente(base, persona):
+    p = persona(base, "prueba1")
+    en_el_sitio(p, base)
+    abre_boton(p)
+    llena(p, "Con nota interna")
+    envia(p, "número 1.")
+    s = persona(base, "supervisa1")
+    consola(s, base)
+    s.locator("#r-q").fill("nota")
+    s.keyboard.press("Enter")
+    abre_reporte(s, "Con nota interna")
+    s.get_by_label("Nota interna").fill("Dato reservado")
+    tarde = []
+
+    def espera(route):  # el servidor ya contestó, y la respuesta tarda en llegar
+        tarde.append((route, route.fetch()))
+
+    s.route("**/api/qa/reportes/1", espera)
+    s.get_by_role("button", name="Guardar la nota").click()
+    for _ in range(50):
+        if tarde:
+            break
+        s.wait_for_timeout(100)
+    assert "Dato reservado" in tarde[0][1].text()
+    s.locator("#t-salir").click()
+    expect(s.locator("#t-ingreso")).to_be_visible()
+    assert s.locator("#r-vista").inner_text() == "" and s.locator("#r-q").input_value() == ""
+    expect(s.locator("#t-motivo")).to_contain_text("Sesión cerrada")
+    s.locator("#t-usuario").fill("prueba2")
+    s.locator("#t-clave").fill(CLAVE)
+    s.keyboard.press("Enter")
+    expect(s.locator("#t-app")).to_be_visible()
+    expect(s.locator("#t-estado")).to_have_text("")
+    tarde[0][0].fulfill(response=tarde[0][1])
+    s.wait_for_timeout(300)
+    assert "Dato reservado" not in s.content()
+    assert s.locator(".r-ficha").count() == 0
 
 
 def test_el_publico_no_ve_el_enlace_si_no_se_recibe_ni_se_pregunta_antes_de_llegar_al_pie(request, persona):

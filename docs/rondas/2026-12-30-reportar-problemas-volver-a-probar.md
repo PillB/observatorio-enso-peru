@@ -10,6 +10,7 @@ Las reglas están en [docs/qa-reportes.md](../qa-reportes.md#estados). Sigue apa
 | R3 | Dos decisiones con dos alternativas cada una; abajo | Abajo |
 | R4 | Abajo | Las pruebas que se nombran |
 | R5 | `qa-pruebas.js` y `reportes-prueba.js`. De paso, a quien reporta algo grave desde fuera se le decía que salió un correo cuando ese correo era anterior a su reporte: lo halló la lectura de #495 | `qa_api.test.mjs` |
+| R5, segunda lectura | Codex halló cinco fallas en la etapa 3 y pillb1 las reprodujo: «Guardar» podía enviar; lo abierto podía verse en la cuenta siguiente; una captura borrada podía volver; se decía que salió un correo de otro reporte; uno del público podía llevar un usuario. Corregidas aquí, cada una con una prueba que falla sin su arreglo | `test_guardar_no_envia_aunque_el_servidor_conteste_mientras_se_guarda`, `test_lo_de_una_cuenta_no_aparece_en_la_siguiente`, `test_quien_leyo_sin_cuenta_no_envia_con_nombre_si_entro_en_otra_pestana`, `qa_api.test.mjs` |
 | R6 | De reportar a cerrar con dos cuentas; teclado, `axe` y teléfono de 320 px. En ese teléfono el formulario se salía de la pantalla: corregido | `test_probar_con_teclado_en_un_telefono_y_si_vio_algo_anterior_se_le_dice` |
 | R7 | T780 a T783 | Abajo |
 | R8 | Falta la revisión de pillb1, y probarlo en Cloudflare cuando se encienda | Sin prueba: espera la revisión |

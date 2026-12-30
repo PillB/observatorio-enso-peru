@@ -13,14 +13,16 @@ import { ARREGLOS, IDS_MOTIVOS, sePuede } from '../../public/admin/reportes-esta
 const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const chocan = (f, s) => json({ error: 'Otra persona cambió este reporte mientras lo miraba. No se guardó nada: revise cómo quedó.', reporte: aReporte(f, s) }, 409);
 
-/** Guarda `cambios` y su hecho si el reporte sigue en la revisión `f.rev`. `si`: otra condición que debe cumplirse en ese momento. */
-async function aplica({ db, session }, f, cambios, que, detalle, si = { sql: '', args: [] }) {
+/** Guarda `cambios` y su hecho si el reporte sigue en la revisión `f.rev`. `si`: otra condición que debe cumplirse en ese momento.
+ * `ademas`: lo que tiene que pasar junto con eso o no pasar. */
+async function aplica({ db, session }, f, cambios, que, detalle, si = { sql: '', args: [] }, ademas = []) {
   const campos = Object.keys(cambios);
   const [hecho] = await db.batch([
     db.prepare(`INSERT INTO reporte_hechos (reporte, rev, en, quien, que, detalle) SELECT n, rev + 1, ?, ?, ?, ? FROM reportes WHERE n = ? AND rev = ?${si.sql}`)
       .bind(nowIso(), session.username, que, JSON.stringify(detalle), f.n, f.rev, ...si.args),
     db.prepare(`UPDATE reportes SET rev = rev + 1${campos.map((c) => `, ${c} = ?`).join('')} WHERE n = ? AND rev = ?${si.sql}`)
       .bind(...Object.values(cambios), f.n, f.rev, ...si.args),
+    ...ademas,
   ]);
   const ahora = await elReporte(db, session, f.n);
   if (!ahora) return noExiste();
@@ -102,7 +104,6 @@ export async function anotar(c, n) {
 export async function borrarTexto(c, n) {
   const { f, res } = await elSuyo(c, n);
   if (res) return res;
-  const r = await aplica(c, f, { cuerpo: null, huella: '' }, 'borra-texto', null);
-  if (r.ok) await c.db.prepare('DELETE FROM reporte_imagenes WHERE reporte = ?').bind(f.n).run();
-  return r;
+  const capturas = c.db.prepare('DELETE FROM reporte_imagenes WHERE reporte = ?1 AND EXISTS (SELECT 1 FROM reportes WHERE n = ?1 AND cuerpo IS NULL)').bind(f.n);
+  return aplica(c, f, { cuerpo: null, huella: '' }, 'borra-texto', null, undefined, [capturas]);
 }

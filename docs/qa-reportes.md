@@ -179,6 +179,9 @@ Así un bromista no llena el correo ni tapa el aviso de quien prueba. T648.
 **Dónde va.** Cuando el servidor funcione, un enlace al pie de cada página, bajo «¿Vio un error?». El botón flotante sigue solo con
 `?pruebas=1`. Con el enlace también se ve el aviso de que esto no es para emergencias. Mientras no haya servidor, el público no ve nada.
 
+**Con cuenta o sin ella.** Un reporte lleva el usuario solo si la ventana dijo que se enviaba con esa cuenta. Si decía que era del público, el
+servidor no mira la sesión, aunque la persona haya entrado mientras tanto en otra pestaña.
+
 **Datos personales.** Alguien puede escribir los suyos aunque se le pida que no. Quien clasifica puede borrar el texto en el momento, y
 el pie de la ventana dice qué se guarda, para qué y cuánto tiempo. Ese texto lo tiene que ver un abogado, como el del boletín.
 
@@ -229,7 +232,8 @@ Un aviso oficial con otro nivel no puede esperar a que alguien abra la consola. 
    del boletín (`BOLETIN_MAIL_WEBHOOK`, con n8n y Gmail).
 2. El correo dice que hay un reporte así y trae el enlace a la consola. Nada más: ni el texto, ni la captura, ni quién reportó. Las frases están
    fijas en el flujo de n8n, y así nadie puede hacer que el Observatorio mande un correo con palabras suyas.
-3. Del público, si el correo de esa hora ya salió por otro reporte, la ventana lo dice: el que avisa del suyo sale en una hora, o mañana.
+3. Del público, si el correo de esa hora ya salió por otro reporte, la ventana dice que por el suyo no salió: sale en una hora, o
+   mañana si ya salieron los de hoy.
 4. El pedido se anota junto con el reporte. Si el correo falla, queda pendiente y lo reintenta el robot de cada hora. Quien reportó
    ve si el aviso salió o si debe avisar por otra vía.
 5. Si en 4 horas nadie lo mueve de `nuevo`, sale otra vez, y así hasta tres veces. Un tope por día evita que una cuenta llene el correo.
@@ -343,8 +347,9 @@ Nada de esto se hace sin el permiso del propietario. Mientras falte el paso 1 o 
 1. Crear una base D1 nueva y ponerla en el proyecto con el vínculo `QA_DB`. Las tablas se crean solas la primera vez.
 2. Poner el secreto `QA_SECRETO`: 32 caracteres o más, al azar. Con él se calcula el código diario que cuenta los reportes por conexión.
 3. En «Cuentas» del Tablero, dar `probador` a quienes prueban y `supervisor` a la persona elegida. Quienes administran ya pueden.
-4. Para los correos: poner `QA_AVISOS` (secreto, direcciones separadas por comas) e importar otra vez en n8n
-   `n8n/dist/enso-n8n-boletin-confirmar.json`. El flujo anterior no conoce estos dos correos. Probar con un reporte que «puede hacer daño».
+4. Para los correos: poner `QA_AVISOS` (secreto, direcciones separadas por comas) y actualizar el flujo de n8n con
+   `n8n/dist/enso-n8n-boletin-confirmar.json`: abrir el flujo que ya existe, borrar sus nodos e importar ahí. No crear uno nuevo: dos flujos
+   con la misma dirección chocan. El anterior no conoce estos dos correos. Probar con un reporte que «puede hacer daño».
 5. Volver a publicar el sitio: Cloudflare toma los vínculos nuevos al publicar.
 6. **Aparte y al final, el público:** `QA_PUBLICO` = `si`. Antes, alguien tiene que comprometerse a leerlos cada día y un abogado tiene que
    ver el texto de privacidad de la ventana (`privacidad` en `envio.js`).

@@ -37,12 +37,12 @@ beforeEach(async () => {
 afterEach(() => { globalThis.fetch = real; });
 
 const COMUN = { ip: '203.0.113.9', headers: {}, origen: ORIGEN, sitio: ORIGEN };
-/** `crudo`: una imagen. `body`: un objeto, que va como JSON. Sin ninguno, es una lectura. */
+/** `crudo`: una imagen. `body`: un objeto, que va como JSON. Sin ninguno, es una lectura. `comoPublico`: hay sesión, y la página no la nombra. */
 function qa(ruta, opciones = {}) {
-  const { quien, body, crudo, ip, headers, origen, sitio } = { ...COMUN, ...opciones };
+  const { quien, body, crudo, ip, headers, origen, sitio, comoPublico } = { ...COMUN, ...opciones };
   const envio = crudo ?? (body && JSON.stringify(body));
   const h = { 'CF-Connecting-IP': ip, Origin: origen, 'Content-Type': crudo ? 'image/jpeg' : 'application/json', ...headers };
-  if (quien) h.Cookie = `${COOKIE}=${galletas[quien]}`;
+  if (quien) Object.assign(h, { Cookie: `${COOKIE}=${galletas[quien]}` }, comoPublico ? {} : { 'X-Tablero-Usuario': quien, ...headers });
   return handle(new Request(`${sitio}/api/qa/${ruta}`, { method: envio ? 'POST' : 'GET', headers: h, body: envio }), env);
 }
 let serie = 0;
@@ -84,8 +84,17 @@ describe('encender y apagar', () => {
   it('una cuenta del tablero sin estos papeles no lee nada, y si reporta su usuario no queda', async () => {
     galletas.lectura = await entrar(env, 'lectura');
     for (const ruta of ['reportes', 'conteos', 'descargar?forma=csv']) assert.equal((await qa(ruta, { quien: 'lectura' })).status, 403, ruta);
-    const n = await enviar('lectura');
+    const n = await enviar('lectura', {}, { comoPublico: true });
     assert.equal(base('SELECT cuenta FROM reportes WHERE n = ?', n)[0].cuenta, null);
+  });
+
+  it('a quien la página le dijo que enviaba sin cuenta no se le pone nombre, aunque haya entrado en otra pestaña', async () => {
+    const n = await enviar('prueba', {}, { comoPublico: true });
+    assert.equal(base('SELECT cuenta FROM reportes WHERE n = ?', n)[0].cuenta, null);
+    assert.equal(base('SELECT quien FROM reporte_hechos WHERE reporte = ?', n).filter((h) => h.quien === 'prueba').length, 0);
+    assert.deepEqual(await numeros('prueba'), [], 'es del público: espera que alguien lo acepte');
+    env.QA_PUBLICO = '';
+    assert.equal((await qa('reportes', { quien: 'prueba', body: nuevo(), comoPublico: true })).status, 401, 'cerrado al público, no se usa la sesión en su lugar');
   });
 
   it('desde otro sitio, desde un despliegue viejo o con otra cuenta en la página no se guarda', async () => {
@@ -258,6 +267,28 @@ describe('capturas', () => {
     assert.equal((await pon('prueba', n, 0, Uint8Array.from([...JPEG, 9]))).status, 409);
     assert.equal((await pon('prueba2', n, 1)).status, 404);
     assert.equal(base('SELECT COUNT(*) AS n FROM reporte_imagenes')[0].n, 1);
+  });
+
+  it('una captura borrada no vuelve: ni la que quitó quien supervisa, ni la que venció, ni la que llega mientras se borra', async () => {
+    const cuantas = () => base('SELECT COUNT(*) AS n FROM reporte_imagenes')[0].n;
+    const borra = async (n) => assert.equal((await qa(`reportes/${n}/borra`, { quien: 'supervisa', body: { rev: (await lee('jefa', `reportes/${n}`)).rev } })).status, 200);
+    const n = await enviar('prueba');
+    await pon('prueba', n);
+    await borra(n);
+    assert.deepEqual([(await pon('prueba', n)).status, (await pon('prueba', n, 1)).status, cuantas()], [410, 410, 0]);
+    const vencida = await enviar('prueba');
+    await pon('prueba', vencida);
+    pone('DELETE FROM reporte_imagenes');
+    assert.deepEqual([(await pon('prueba', vencida)).status, (await pon('prueba', vencida, 1)).status], [410, 201], 'la segunda nunca había llegado');
+    pone('DELETE FROM reporte_imagenes');
+    // El borrado entra después de que el servidor miró el reporte y antes de que guarde la captura.
+    const carrera = await enviar('prueba'), prepara = env.QA_DB.prepare.bind(env.QA_DB);
+    let borrado = false;
+    env.QA_DB.prepare = (sql) => {
+      if (sql.startsWith('INSERT INTO reporte_imagenes') && !borrado) { borrado = true; pone("UPDATE reportes SET cuerpo = NULL, huella = '' WHERE n = ?", carrera); }
+      return prepara(sql);
+    };
+    assert.deepEqual([(await pon('prueba', carrera)).status, borrado, cuantas()], [410, true, 0]);
   });
 
   it('el público no manda capturas, y con el lugar lleno el texto igual queda', async () => {
@@ -602,7 +633,7 @@ describe('correos', () => {
     const hoy = new Date().toISOString().slice(0, 10);
     pone('DELETE FROM avisos');
     for (let i = 0; i < 6; i++) pone("INSERT INTO avisos (clave, tipo, pedido, enviado) VALUES (?, 'reporte-dano', ?, ?)", `dano-publico:antes${i}`, `${hoy}T00:00:0${i}Z`, `${hoy}T00:00:0${i}Z`);
-    assert.equal((await manda(null, { ip: '10.0.0.3' })).aviso, 'manana');
+    assert.equal((await manda(null, { ip: '10.0.0.3' })).aviso, 'manana', 'el último correo es de otro reporte');
     await alaHora(env);
     assert.equal(claves().length, 6);
     assert.equal((await manda('prueba')).aviso, true);

@@ -12,6 +12,7 @@ const viendo = { estado: '', cola: '', q: '' };
 const di = (t) => { $('t-estado').textContent = t || ''; };
 
 function falla(e) {
+  if (e === VIEJO) return;
   if (e.status === 401) { verIngreso('La sesión venció. Entre otra vez.'); return; }
   di(e.status === undefined ? 'Algo falló en la página. Recárguela.' : e.message);
 }
@@ -30,7 +31,7 @@ const NADA = { '': 'Todavía no hay reportes.', con: 'Ningún reporte coincide.'
 function parte({ reportes, sigue }, ul, mas) {
   const nuevas = reportes.map(fila);
   ul.append(...nuevas);
-  pon(mas, sigue !== null && h('button', { type: 'button', class: 'btn', onclick: intenta(async () => { parte(await qa(`reportes?${consulta({ desde: sigue })}`), ul, mas); }) }, 'Mostrar más'));
+  pon(mas, sigue !== null && h('button', { type: 'button', class: 'btn', onclick: intenta(async () => { parte(await turno()(qa(`reportes?${consulta({ desde: sigue })}`)), ul, mas); }) }, 'Mostrar más'));
   if (nuevas[0] && nuevas[0] !== ul.firstChild) nuevas[0].querySelector('button').focus();
 }
 
@@ -52,12 +53,22 @@ function espera(n) {
 
 function cuentas(n) { estados(n); espera(n); }
 
-let pedido = 0; // si se toca otra pestaña antes de que llegue una, vale la última
-const lista = intenta(async () => {
+/**
+ * Cada cosa que se pide toma un turno. Al llegar la respuesta se mira si sigue valiendo: si la persona abrió otra cosa, salió o entró otra
+ * cuenta, no se muestra nada de lo anterior, tampoco su error.
+ */
+let pedido = 0;
+const VIEJO = new Error('Respuesta que ya no se muestra');
+function turno() {
   const este = ++pedido;
+  const vale = (x) => { if (este !== pedido) throw VIEJO; return x; };
+  return (promesa) => promesa.then(vale, (e) => { throw vale(e); });
+}
+
+const lista = intenta(async () => {
+  const pasa = turno();
   di('Cargando…');
-  const [l, n] = await Promise.all([qa(`reportes?${consulta()}`), qa('conteos')]);
-  if (este !== pedido || !cuenta) return;
+  const [l, n] = await pasa(Promise.all([qa(`reportes?${consulta()}`), qa('conteos')]));
   cuentas(n);
   const ul = h('ul', { class: 'gc-list' }), mas = h('p');
   pon($('r-vista'), l.reportes.length ? ul : h('p', {}, NADA[viendo.cola ? 'cola' : viendo.estado || viendo.q ? 'con' : '']), mas);
@@ -79,38 +90,46 @@ function pinta(r, dice = '') {
   di(dice);
 }
 
-const abre = intenta(async (n) => { const este = ++pedido; const r = await qa(`reportes/${n}`); if (este === pedido && cuenta) pinta(r); });
+const abre = intenta(async (n) => { pinta(await turno()(qa(`reportes/${n}`))); });
 
 const NO_VALE = 'Se guardó, pero no cuenta para cerrar: lo que vio es anterior al arreglo. Recargue la pantalla y pruebe otra vez.';
 
 /** Guarda y vuelve a pedirlo entero. Si otra persona lo cambió, se muestra cómo quedó: lo escrito no se guardó. */
-async function envia(r, ruta, datos, control) {
-  const alerta = $('r-vista').querySelector('.gc-error');
+const envia = intenta(async (r, ruta, datos, control) => {
+  const alerta = $('r-vista').querySelector('.gc-error'), pasa = turno();
   control.inert = true;
+  let dice;
   try {
-    const { vale } = await qa(`reportes/${r.n}/${ruta}`, { rev: r.rev, ...datos });
-    pinta(await qa(`reportes/${r.n}`), vale === false ? NO_VALE : 'Guardado.');
-    qa('conteos').then((n) => { if (cuenta) cuentas(n); }, () => {}); // lo guardado ya está: si esto falla, los números se corrigen al volver a la lista
+    const { vale } = await pasa(qa(`reportes/${r.n}/${ruta}`, { rev: r.rev, ...datos }));
+    dice = vale === false ? NO_VALE : 'Guardado.';
   } catch (e) {
     control.inert = false;
-    if (e.status === 409 && e.data.reporte) { pinta(await qa(`reportes/${r.n}`), e.message); return; }
-    if (e.status === 400) alerta.textContent = e.message;
-    else falla(e);
+    if (e.status === 400) { alerta.textContent = e.message; return; }
+    if (e.status !== 409 || !e.data.reporte) throw e;
+    dice = e.message;
   }
-}
+  pinta(await pasa(qa(`reportes/${r.n}`)), dice);
+  pasa(qa('conteos')).then(cuentas, () => {}); // lo guardado ya está: si esto falla, los números se corrigen al volver a la lista
+});
 
 const TIPO = { csv: 'text/csv;charset=utf-8', json: 'application/json' };
 const descarga = intenta(async (forma) => {
+  const quien = cuenta;
   const r = await fetch(urlDe(`../qa/descargar?${consulta({ forma })}`), { credentials: 'same-origin', cache: 'no-store', headers: { 'X-Tablero-Usuario': cuenta.usuario } });
-  if (!r.ok) throw Object.assign(new Error((await r.json().catch(() => ({}))).error || 'No se pudo descargar.'), { status: r.status });
-  guardaArchivo(`reportes.${forma}`, await r.text(), TIPO[forma]);
+  const texto = await r.text();
+  if (cuenta !== quien) return; // salió, o entró otra persona
+  if (!r.ok) throw Object.assign(new Error('No se pudo descargar.'), { status: r.status });
+  guardaArchivo(`reportes.${forma}`, texto, TIPO[forma]);
   di('Se descargó el archivo, sin capturas.');
 });
 
 // --- Sesión ---------------------------------------------------------------------------------------------------------------
 
 function verIngreso(motivo) {
+  pedido += 1; // lo que todavía viene en camino era de la cuenta que salió
   cuenta = null;
+  Object.assign(viendo, { estado: '', cola: '', q: '' });
+  $('r-q').value = '';
   muestraCuenta(null);
   pon($('r-vista'));
   pon($('r-estados'));
