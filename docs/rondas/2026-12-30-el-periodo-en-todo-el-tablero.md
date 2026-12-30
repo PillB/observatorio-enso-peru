@@ -36,4 +36,26 @@
 
 ## Mutaciones
 
-MUTACIONES
+Cada una se hizo a mano en una copia, y se comprobó qué prueba falla.
+
+| Mutación | Prueba que falla |
+|---|---|
+| El mapa de una enfermedad no mira el periodo | `el mapa de una enfermedad cuenta el periodo…` y tres más |
+| La semana que falta cuenta como cero | `un departamento al que le falta una semana queda sin número…` |
+| Los tonos no se multiplican | `por habitante, los tonos de varias semanas…` |
+| El mapa lleva los lugares de hoy | `el mapa de los cortes de agua reparte los del periodo…` |
+| Con cero en el periodo, la lista de hoy | `un departamento que tuvo cero…` |
+| La lista de hoy no dice «hoy» | `sin el reparto del periodo…` |
+| Lo del COEN no cambia en la pantalla | `lo del COEN cuenta las emergencias del periodo…` |
+| Un documento viejo del COEN dice «hoy» | `si el documento todavía no trae los periodos del COEN…` |
+| La lista trae todas las notas de medicinas | `las medicinas cuentan los lugares del periodo…` |
+| La tarjeta no lleva «Hoy» | `un número que solo se sabe hoy lo dice…` |
+| La leyenda no dice «hoy» | `debajo de los pines de un periodo…` |
+| COEN por el día del reporte, o la semana con un día menos | `test_cada_periodo_cuenta_las_emergencias…`, `test_los_bordes_del_periodo_y_un_reporte_que_no_dice_que_dia_fue` |
+| El robot reconoce el hospital con otra regla | `test_el_robot_y_la_pantalla_reconocen_el_establecimiento_con_la_misma_regla` |
+| El robot no manda `deptos` | `test_por_departamento_cuenta_los_mismos_hechos…` |
+| Un corte de luz cuenta en un solo departamento | `test_un_corte_de_luz_que_toca_dos_departamentos_cuenta_en_los_dos` |
+| Sin la tabla de vías, se cae el total | `test_el_departamento_de_una_via_sale_de_la_otra_tabla…` |
+
+Con el sitio de antes del cambio falla `test_el_mapa_y_su_lista_siguen_al_periodo_y_lo_que_no_cambia_dice_hoy`. La prueba del mapa del dengue abría «Desde el 1 nov» y esperaba los 6009 casos de una semana. Ahora los pide con «Hoy», y
+`test_el_mapa_del_dengue_cuenta_el_periodo_elegido` pide 27.304, 15.155 y 6009.
