@@ -37,6 +37,7 @@
   {"grupo":"lluvias","peligro":"lluvias intensas","ocurrio":"2026-11-19","dep":"19","distrito":"190109","reporte":"2026-11-20","cifras":{"afectados":13}},
   {"grupo":"huaicos","peligro":"deslizamiento","ocurrio":"2026-11-21","dep":"20","distrito":"200306","reporte":"2026-11-23","cifras":{"afectados":3}},
   {"grupo":"lluvias","peligro":"lluvias intensas","ocurrio":"2026-11-22","dep":"06","distrito":"060811","reporte":"2026-11-25","cifras":{"afectados":31}},
+  {"grupo":"lluvias","peligro":"inundacion","ocurrio":"2026-11-22","dep":"20","distrito":"200114","reporte":"2026-11-23","cifras":{"damnificados":15}},
   {"grupo":"lluvias","peligro":"lluvias intensas","ocurrio":"2026-11-22","dep":"20","distrito":"200114","reporte":"2026-11-24","cifras":{"afectados":50}},
   {"grupo":"huaicos","peligro":"huaico","ocurrio":"2026-11-22","dep":"20","distrito":"200208","reporte":"2026-11-24","cifras":{"afectados":84}},
   {"grupo":"lluvias","peligro":"lluvias intensas","ocurrio":"2026-11-22","dep":"20","distrito":"200401","reporte":"2026-11-24","cifras":{"afectados":40}},
