@@ -4,6 +4,8 @@ Va con [RELEVO.md](RELEVO.md), que dice cómo se toma un punto y todo lo demás 
 
 Estado del 30 de diciembre de 2026, 12:05 PM de Lima. Es una foto: antes de cada fusión, vuelva a mirar el commit, sus pruebas y la PR 234.
 
+**Desde entonces entraron #503, #459, #499 y #495.** El estado de las PR se sigue en [RELEVO.md](RELEVO.md), sección 3; aquí valen las reglas, los choques y los pasos.
+
 ## Cómo quedó `main`
 
 - `main` está en `9f6042199` y es lo que está publicado: los archivos del sitio coinciden. No quedó ninguna fusión ni publicación a medias.
