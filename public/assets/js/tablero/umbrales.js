@@ -36,7 +36,8 @@ export const cuentaLugares = (x) => x.cambio?.antes !== undefined && Boolean(umb
 export function gradoDe(x, tono) {
   if (tono !== 'peor') return { grado: 'gris', dice: '' };
   const u = (cuentaLugares(x) ? null : umbralDe(x)) || GENERAL, corte = (u.cambio || GENERAL.cambio)[PLAZOS.indexOf(plazoDe(x))] || GENERAL.cambio[0];
-  const grado = GRADOS[corte.filter((c) => cuantoCambio(x.cambio, u) >= c).length];
+  const cuanto = Number(cuantoCambio(x.cambio, u).toFixed(6)); // 2,3 − 2,1 da 0,1999…
+  const grado = GRADOS[corte.filter((c) => cuanto >= c).length];
   return { grado, dice: `${DICE[grado]} (medio desde ${enCifra(corte[0], u)}, alto desde ${enCifra(corte[1], u)})` };
 }
 /** La flecha de un tema que empeora lleva el color de la más seria de los números que mandan. Si ninguno dice cuánto cambió, va en ámbar: empeora, y no se sabe cuánto. */

@@ -141,3 +141,20 @@ def test_la_llamada_al_pie_lleva_al_sustento(expertos):
     page.locator("[data-pie='nivel']").click()
     expect(page.locator("#pie-nivel")).to_be_focused()
     expect(page.locator("#pie-nivel")).to_be_in_viewport()
+
+
+def test_dos_pestanas_abiertas_no_se_borran_lo_escrito(expertos, pagina):
+    """Sin la base, cada una guardaba lo que leyó al abrirse, y la segunda borraba lo de la primera."""
+    una = expertos("dengue-se")
+    otra = una.context.new_page()
+    otra.route(re.compile("^https?://"), lambda r: r.abort())
+    otra.goto(f"{pagina.as_uri()}#ficha-diarreas-se", wait_until="domcontentloaded")
+    otra.locator("#umbrales").wait_for()
+    _casilla(una, "nivel,0").fill("60")
+    _casilla(otra, "nivel,0").fill("7")
+    otra.evaluate("() => { location.hash = 'ficha-dengue-se'; }")
+    expect(_casilla(otra, "nivel,0")).to_have_value("60")
+    _casilla(otra, "nivel,1").fill("90")
+    una.reload(wait_until="domcontentloaded")
+    guardado = una.evaluate("() => JSON.parse(localStorage.getItem('umbrales-nivel-1'))")
+    assert {k: v["nivel"] for k, v in guardado.items()} == {"dengue-se": [60, 90], "diarreas-se": [7, None]}

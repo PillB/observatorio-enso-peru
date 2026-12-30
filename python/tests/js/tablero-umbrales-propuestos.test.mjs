@@ -231,3 +231,9 @@ test('la de lluvia cuenta lugares y no puntos de nivel, y la ventana dice con qu
   assert.match(gradoDe(x(6, 3), 'peor').dice, /medio desde 50 %, alto desde 100 %/);
   assert.match(texto(detalleUmbrales(x(6, 3), [])), /cuántos lugares más hay en naranja o rojo: medio desde 50 %, alto desde 100 %/);
 });
+
+test('un cambio que cae justo en el corte cuenta, aunque la resta deje decimales de más', () => {
+  const de = (valor, antes) => gradoDe({ id: 'precios-anual', cambio: { delta: valor - antes, i: { familia: 'precios-anual', valor, datosHasta: '2026-12-30T12:00:00Z', anterior: { valor: antes, datosHasta: '2026-11-30T12:00:00Z' } }, unidad: 'puntos', subirEsPeor: true } }, 'peor').grado;
+  assert.ok(2.3 - 2.1 < 0.2);
+  assert.deepEqual([de(2.3, 2.1), de(2.29, 2.1)], ['ambar', 'gris']);
+});
