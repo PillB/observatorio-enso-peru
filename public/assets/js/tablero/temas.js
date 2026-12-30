@@ -222,7 +222,7 @@ function conLoDeHoy(x, id, i, lista) {
   const hoy = x.deSemana && aHoyDe(id, lista);
   if (!hoy) return sinElTotal(x, x.deSemana && porQueNoSuma(id, lista));
   const van = `${x.largo.includes(SUBE) ? 'van ' : ''}${fmtNumber(i.valor)}`;
-  return { ...x, grande: fmtNumber(hoy.valor), extra: '', cambio: null, desdeNov: loQueVa(hoy, hoy.sube), hora: hoy.hora, enSemana: `${semanaCorta(i.nombre)}: ${van}`, largo: juntos(rangoDeDias(hoy), hoy.sube && SUBE, `${van} ${x.largo}`) };
+  return { ...x, grande: fmtNumber(hoy.valor), extra: '', cambio: null, suma: hoy, desdeNov: loQueVa(hoy, hoy.sube), hora: hoy.hora, enSemana: `${semanaCorta(i.nombre)}: ${van}`, largo: juntos(rangoDeDias(hoy), hoy.sube && SUBE, `${van} ${x.largo}`) };
 }
 /** Los infectados desde noviembre, los de la última semana cerrada y los fallecidos del año. */
 const semanal = (id) => (_, filas) => {

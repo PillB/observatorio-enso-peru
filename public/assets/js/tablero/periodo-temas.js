@@ -82,7 +82,7 @@ function deHechos(h, m, i, p) {
 /** Desde noviembre, una enfermedad suma también la semana en curso, que su historia no trae. Su cambio sigue siendo entre semanas completas. */
 function hastaHoy(x, tramo, filas, p) {
   const hoy = p.id === 'temporada' && x.boletin && !tramo.falta ? aHoyDe(x.id, deSalud(filas)) : null;
-  return hoy && hoy.hasta > tramo.hasta ? { ...tramo, valor: hoy.valor, hasta: hoy.hasta, sube: true, enCurso: true } : tramo;
+  return hoy && hoy.hasta > tramo.hasta ? { ...tramo, valor: hoy.valor, hasta: hoy.hasta, sube: true } : tramo;
 }
 /** {medida, su cuenta en el periodo, sus nombres}, o ``null`` si el número no se suma ni se promedia. */
 function cuentaDe(x, filas, p) {
@@ -114,7 +114,7 @@ const enPorcentaje = ({ pct, unidad }) => {
   return `${signo(Math.round(pct))}${dicho}${unidad === ' puntos' ? puntos(dicho) : unidad}`;
 };
 /** Lo que cambia entre una enfermedad, que lleva debajo hasta qué día suma, y los demás. */
-const susFechas = (x, cuenta, hoy) => (x.boletin ? { extra: '', acumulado: loQueVa(cuenta.tramo, cuenta.tramo.enCurso), deSemana: true } : { extra: enTarjeta(cuenta, hoy), acumulado: '', deSemana: false });
+const susFechas = (x, cuenta, hoy) => (x.boletin ? { extra: '', acumulado: loQueVa(cuenta.tramo, cuenta.tramo.sube), deSemana: true } : { extra: enTarjeta(cuenta, hoy), acumulado: '', deSemana: false });
 /** «65 de una falla»: en un renglón, qué día fue lo dice su ventana. */
 const cuantosDeFalla = ({ juntos: son = [] }) => (son.length ? `${fmtNumber(son.reduce((a, j) => a + j.cuantos, 0))} de ${son.length === 1 ? 'una falla' : `${son.length} fallas`}` : '');
 /** En un renglón, el cambio dice al lado que no cuenta la falla: «−4 % sin contar 65 de una falla». Solo, «220 −4 %» parecía salir de los 220. */
@@ -129,7 +129,7 @@ const flechaDe = (x, m, { variacion, cambio, pct, frente }) => (variacion ? { de
 function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
-    ...x, desdeNov: '', enSemana: '', ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
+    ...x, desdeNov: '', enSemana: '', suma: null, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
     largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, m, filas, p), fallecidos: fallecidosEn(x, filas, p),
     cambio: flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };

@@ -40,7 +40,9 @@ semana que ya se había completado. Nuestro equipo pidió ver lo último: lo que
    nov»; la ventana da el motivo, y la sala la nombra aparte. Lo que se paga: ese número baja de golpe, con su explicación al lado.
 8. ¿La semana de abajo está completa? No siempre: ya tuvo siete días, pero puede subir. Fixed: dice «13–19 dic: van 22.231».
 9. ¿Y si el CDC cambia la figura? El cuadro se va y el robot lo avisa (`test_si_no_suma_lo_de_la_tabla_no_se_separa`).
-10. El mapa sigue por la última semana completa, que es la que permite comparar departamentos. Accepted.
+10. En la sala no se ven las fechas de cada número. Fixed en «Hoy»: el pie dice «Casos parciales desde el 1 nov, al 29 dic; neumonía y diarrea, al 19
+   dic». En «Desde el 1 nov» esas fechas agregan un renglón y la pantalla se pasa 30 px: se quedan en la vista normal, donde ahora también dice «parcial».
+11. El mapa sigue por la última semana completa, que es la que permite comparar departamentos. Accepted.
 
 | N.º | Decisión | Lo que se paga |
 |---|---|---|

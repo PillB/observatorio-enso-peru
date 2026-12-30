@@ -369,7 +369,7 @@ def semana_confirmados(boletin: _Boletin, leida: ext_diaria.Diaria) -> list[dict
         return []
     anios = {str(leida.anio): [[n, a] for n, a in enumerate(accumulate(leida.confirmados), 1)]}
     fila, casos = boletin.semana("PE", anios, familia="-confirmados", nombre="Casos confirmados de"), boletin.semana("PE", series_de(leida, "casos")["PE"])
-    return [] if fila["valor"] is None or 0 < casos["valor"] - fila["valor"] < 5 else [fila]  # restando se sabrían los probables
+    return [] if None in (fila["valor"], casos["valor"]) or 0 < casos["valor"] - fila["valor"] < 5 else [fila]  # restando se sabrían los probables
 
 
 def hospital(boletin: _Boletin, leida: ext_diaria.Diaria, codigos: list[str]) -> list[dict]:

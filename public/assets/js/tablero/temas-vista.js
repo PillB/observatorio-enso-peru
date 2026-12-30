@@ -181,11 +181,17 @@ const tapado = (c) => (loTapado(c) ? html`<p class="tb-tema-mas tb-tapado">${luz
 /** En un periodo, también cuánto cambió: en una pantalla alta no se decía. */
 const enEntero = (x) => (x.tramo ? [(x.corto || '').replace(/,$/, ''), x.extra, conSigno(x.velocidad).replace(/, sin la falla del .*/, ', sin contarla')].filter(Boolean).join('; ') : `${x.hay ? `${x.corto || x.que.replace(/^alimentos que llegan /, '')} ` : ''}${x.extra}`);
 const enLinea = (ahora) => (x) => html`<button type="button" data-lista="${x.id}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}>${luzDe(x)}<strong>${x.linea}</strong><span class="tb-mas-texto">: <b>${x.grande}</b><span class="tb-entero"> ${sinPartir(enEntero(x))}${deCuando(x, ahora)}</span><span class="tb-breve" aria-hidden="true">${x.hay ? ` ${x.breve}` : ''}</span></span></button>`;
-/** Si a una enfermedad le falta su total, en grande va su última semana: se nombra aparte, porque en la sala no se ve nada más que lo diga. */
+/** Hasta qué día suma cada una: en la sala no se ve otra cosa que lo diga, y una puede ir diez días detrás de otra. */
+function hastaDonde(numeros) {
+  const sumas = numeros.filter((x) => x.suma), dias = [...new Set(sumas.map((x) => x.suma.hasta))].sort().reverse();
+  const [primero, ...otros] = dias, suyas = (dia) => sumas.filter((x) => x.suma.hasta === dia).map(deLejos).join(' y ');
+  return primero ? [`casos ${sumas.some((x) => x.suma.sube) ? 'parciales ' : ''}desde el 1 nov, al ${fechaCorta(primero)}`, ...otros.map((dia) => `${suyas(dia)}, al ${fechaCorta(dia)}`)] : [];
+}
+/** Si a una enfermedad le falta su total, en grande va su última semana: también se nombra aparte. */
+const soloSuSemana = (numeros) => numeros.filter((x) => x.deSemana && !x.tramo && !x.suma).map((x) => `${deLejos(x)}, ${x.viejo ? x.hasta : 'solo la última semana'}`);
 function queSuman(alDiaVan) {
-  const sueltas = alDiaVan.filter((x) => !x.desdeNov).map(deLejos);
-  if (sueltas.length === alDiaVan.length) return 'casos de la última semana';
-  return ['casos desde el 1 nov', sueltas.length && `${sueltas.join(' y ')}, solo la última semana`].filter(Boolean).join('; ');
+  const sumas = hastaDonde(alDiaVan);
+  return sumas.length ? [...sumas, ...soloSuSemana(alDiaVan)].join('; ') : 'casos de la última semana';
 }
 /** De cuándo son los casos: «casos de la última semana; dengue, al 14 nov». Con todos atrasados al mismo día, «casos al 14 nov». */
 function casosDe(numeros) {
@@ -206,11 +212,11 @@ const comparado = (numeros) => alDia(numeros).slice(0, 1).map(([dia]) => html` <
 const parrafoSala = (dice) => (dice ? html`<p class="tb-solo-sala tb-cuando">${dice[0].toUpperCase()}${dice.slice(1)}</p>` : '');
 /** Lo que sigue siendo del año aunque se mire un periodo: su fuente no lo da por semana. Y los cambios que llegan a otro día que el del título. */
 function deTodoElAnio(numeros) {
-  const casos = numeros.filter((x) => x.boletin && !x.tramo).map(deLejos), muertes = numeros.filter((x) => /^en \d{4}/.test(x.fallecidos?.anio || '')).map(deLejos);
+  const casos = numeros.filter((x) => x.boletin && !x.tramo && !x.deSemana).map(deLejos), sueltas = soloSuSemana(numeros), muertes = numeros.filter((x) => /^en \d{4}/.test(x.fallecidos?.anio || '')).map(deLejos);
   const dice = [...casos, muertes.length && `muertes por ${muertes.join(' y ')}`].filter(Boolean).join('; ');
   const otros = alDia(numeros).slice(1), [[dia, suyos] = []] = otros;
-  if (otros.length === 1 && !casos.length && suyos.join() === muertes.join()) return parrafoSala(`${suyos.join(' y ')}: % al ${dia}; muertes, en el año`);
-  return parrafoSala([dice && `${dice}: en el año`, ...otros.map(([d, l]) => `${l.join(' y ')}: % al ${d}`)].filter(Boolean).join('; '));
+  if (otros.length === 1 && !casos.length && !sueltas.length && suyos.join() === muertes.join()) return parrafoSala(`${suyos.join(' y ')}: % al ${dia}; muertes, en el año`);
+  return parrafoSala([...sueltas, dice && `${dice}: en el año`, ...otros.map(([d, l]) => `${l.join(' y ')}: % al ${d}`)].filter(Boolean).join('; '));
 }
 export function deQueFecha(numeros) {
   const suyo = numeros.find((x) => x.tramo && x.boletin);

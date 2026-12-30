@@ -114,6 +114,17 @@ def test_con_1_a_4_probables_no_salen_los_confirmados():
     assert set(ids) == {"dengue-a-hoy:PE"}
 
 
+def test_una_semana_de_1_a_4_casos_sin_confirmados_no_tumba_la_lectura():
+    """El total se tapa (sin número) y los confirmados son 0: restar rompía toda la enfermedad."""
+    leida = ext_diaria.Diaria(date(2026, 12, 29), 2026, {"casos": {"15": [9, 3]}}, 0, [4, 0])
+    boletin = ext_salud._Boletin.__new__(ext_salud._Boletin)
+    boletin.que, boletin.cerrada, boletin.anterior = "dengue", (2026, 2), (2026, 1)
+    boletin.dato = lambda id_, nombre, unidad, codigo, valor, motivo=None, **_: {"id": id_, "valor": valor}
+    boletin.personas = lambda id_, nombre, codigo, n, **_: {"id": id_, "valor": None if 0 < n < 5 else n}
+    assert boletin.semana("PE", ext_salud.series_de(leida, "casos")["PE"])["valor"] is None
+    assert ext_salud.semana_confirmados(boletin, leida) == []
+
+
 def test_antes_de_la_hora_del_corte_no_sale_ninguna_hora_futura():
     """El corte es de las 08:00. Una sola hora futura haría rechazar el documento entero."""
     estado = {"cdc-diaria-dengue": _guardada("2026-12-29", CASOS, CONFIRMADOS)}

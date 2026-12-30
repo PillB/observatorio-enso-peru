@@ -30,7 +30,7 @@ test('el cambio sigue siendo entre semanas completas, aunque la suma llegue hast
   assert.match(con.velocidad, /en 2 sem al 12 dic$/);
   assert.equal(con.velocidad, sin.velocidad);
   const [a, b] = [dengue([SE(), TOTAL()], 'temporada')[0], dengue([SE()], 'temporada')[0]];
-  assert.deepEqual([a.grande, a.acumulado, b.grande, b.acumulado], ['125.296', '1 nov–29 dic; parcial', '125.045', '1 nov–26 dic']);
+  assert.deepEqual([a.grande, a.acumulado, b.grande, b.acumulado], ['125.296', '1 nov–29 dic; parcial', '125.045', '1 nov–26 dic; parcial']);
   assert.deepEqual([a.velocidad, a.variacion, a.cambio], [b.velocidad, b.variacion, b.cambio]);
   for (const p of ['mes', 'semana']) {
     const x = dengue([SE(), TOTAL()], p)[0];
@@ -46,11 +46,21 @@ test('sin el total de hoy, o si se quedó atrás, suma las semanas de su histori
   assert.deepEqual([viejo.viejo, viejo.grande], [true, '22.231']);
 });
 
+const pie = (l, periodo) => { const f = filasDe(l); return seVe(deQueFecha(conPeriodo(conSemaforo(cincoTemas(f), f), f, periodo)[0].numeros)); };
+test('en la sala, cada suma dice hasta qué día llega', () => {
+  const diarrea = SE({ id: 'diarreas-se:PE', nombre: 'Episodios de diarrea de la SE 49, del 06/12 al 12/12', serie: { desde: '2026-10-11', dias: 7, valores: VALORES.slice(0, 10), incompletos: 1 } });
+  assert.match(pie([SE(), TOTAL(), diarrea], 'hoy'), /^Casos parciales desde el 1 nov, al 29 dic; diarrea, al 19 dic/);
+  const cerrada = { desde: '2026-10-11', dias: 7, valores: VALORES, incompletos: 0 };
+  assert.match(pie([SE({ serie: cerrada })], 'hoy'), /^Casos desde el 1 nov, al 26 dic/);
+});
+
 test('en la sala, la que no tiene su total se nombra aparte: su número es de una semana', () => {
   const lepto = SE({ id: 'leptospirosis-se:PE', nombre: 'Casos de leptospirosis de la SE 50, del 13/12 al 19/12', serie: undefined });
-  const dice = (...l) => { const f = filasDe(l); return seVe(deQueFecha(conSemaforo(cincoTemas(f), f)[0].numeros)); };
-  assert.match(dice(SE(), TOTAL(), lepto), /^Casos desde el 1 nov; leptospirosis, solo la última semana$/);
-  assert.match(dice(SE(), TOTAL()), /^Casos desde el 1 nov$/);
+  const dice = (...l) => pie(l, 'hoy');
+  assert.equal(dice(SE(), TOTAL(), lepto), 'Casos parciales desde el 1 nov, al 29 dic; leptospirosis, solo la última semana');
+  assert.equal(dice(SE(), TOTAL()), 'Casos parciales desde el 1 nov, al 29 dic');
+  assert.match(pie([SE(), TOTAL(), lepto], 'temporada'), /^Leptospirosis, solo la última semana; /, 'y no «en el año»');
+  assert.doesNotMatch(pie([SE(), TOTAL(), lepto], 'temporada'), /leptospirosis[^;]*en el año/i);
   assert.match(dice(lepto), /^Casos de la última semana$/);
 });
 
