@@ -6,17 +6,22 @@ import test from 'node:test';
 
 const PUBLICO = new URL('../../../public/', import.meta.url), JS = new URL('assets/js/tablero/', PUBLICO);
 const { capa, cuesta, enConjunto, frase, motivo, nivelConjunto, pct, pedido, precio, puntos, sinColor, vigente, vistas } = await import(new URL('publico/alimentos-modelo.js', JS));
+const { decisivo, sinSuAlza } = await import(new URL('publico/alimentos-costo.js', JS));
 const { revisa, revisaMapa } = await import(new URL('publico/alimentos-documento.js', JS));
 const { nota } = await import(new URL('publico/alimentos-notas.js', JS));
 const { departamento, secciones } = await import(new URL('publico/alimentos-vistas.js', JS));
 const { renglones } = await import(new URL('menu.js', JS));
+const { porQueQueda } = await import(new URL('pantallas-suyas.js', JS));
 const leeJson = (ruta) => JSON.parse(readFileSync(new URL(ruta, PUBLICO), 'utf8'));
 const CRUDO = leeJson('assets/tablero/alimentos/precios.json'), DOC = revisa(structuredClone(CRUDO)), PAIS = leeJson('assets/peru-map.json');
 const HOY = Date.parse('2026-12-30T15:00:00Z');
 const plano = (x) => String(x).replace(/<[^>]+>/g, ' ').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 /** Las tres secciones; ``quita``: tarjetas que la persona quitó. */
 const vista = (doc, { elegida = '', marcado = '', quita = [], ahora = HOY } = {}) => secciones({ doc, elegida, marcado, ahora, geo: { pais: PAIS, falla: '' } }, (lista, todas) => ({ son: todas.filter((x) => !quita.includes(x.id)), pie: '' }));
-const copia = (cambia) => { const d = structuredClone(CRUDO); cambia(d); return revisa(d); };
+/** Un documento ya revisado con otras cifras, para probar qué se dibuja. */
+const copia = (cambia) => { const d = structuredClone(DOC); cambia(d); return d; };
+/** El archivo como llega, con un cambio, por la misma revisión que la página. */
+const llega = (cambia) => { const d = structuredClone(CRUDO); cambia(d); return revisa(d); };
 const de = (d, codigo) => d.departamentos.find((x) => x.codigo === codigo);
 /** Todos los departamentos con el mismo costo de lo básico, salvo los que se piden. */
 const conConjunto = (valores) => copia((d) => { for (const x of d.departamentos) x.conjunto = { cambio: valores[x.codigo] ?? 1, costo: 100.4, mas: 14.6, empuja: [['Papa', 58], ['Ajo', 9], ['Yuca', 8]], kilos: {} }; });
@@ -50,7 +55,7 @@ test('con más de cuatro en vigilancia la tarjeta los cuenta, y si comer cuesta 
 test('la tarjeta de básico en riesgo sale solo si hay uno, y lo que una ciudad dejó de reportar se avisa sin decir que falta', () => {
   const con = (alimentos, callan) => plano(vista(copia((d) => { d.riesgo = { alimentos, callan }; }))['ali-criticas'].cuerpo);
   const papa = { alimento: 'Papa', mes: 30, ingreso: -8, hogares: 90.4 }, ajo = { alimento: 'Ajo', mes: 12, ingreso: -6, hogares: 67 };
-  assert.match(con([papa, ajo], []), /Alimento básico en riesgo: Papa \. Precio al consumidor, variación mensual i ▲ \+30 % Lo consume el 90 % de los hogares del Perú y su ingreso a los mercados mayoristas de Lima fue 8 % menor que en noviembre\. También ajo \(precio \+12 %, ingreso a Lima −6 %\)\. Todas las ciudades/);
+  assert.match(con([papa, ajo], []), /Alimento básico en riesgo: Papa \. Precio al consumidor, variación mensual i ▲ \+30 % Lo consume el 90 % de los hogares del Perú y su ingreso a los mercados mayoristas de Lima fue 8 % menor que en noviembre\. También ajo \(precio \+12 %, ingreso a Lima −6 %\)\. De las ciudades que sí tienen precios en diciembre, ninguna/);
   assert.match(con([papa], [{ departamento: '06', ciudad: 'Jaén', alimentos: ['Arroz', 'Ajo'] }]), /Alimentos básicos sin precio reportado en diciembre, por verificar: arroz y ajo en Jaén\./);
   assert.doesNotMatch(con([], []), /básico en riesgo/i);
 });
@@ -132,15 +137,15 @@ test('una fuente vence al terminar su plazo, contado en Lima, y la página lo di
 });
 
 test('si falta un departamento, una fecha o una cifra, la página lo dice y no dibuja a medias', () => {
-  assert.throws(() => copia((d) => d.departamentos.splice(d.departamentos.findIndex((x) => x.codigo === '24'), 1)), /no trae Tumbes/);
-  assert.throws(() => copia((d) => d.departamentos.push(d.departamentos[0])), /repite un departamento/);
-  assert.throws(() => copia((d) => { d.fuentes[0].datosHasta = '28/12/2026'; }), /«precio» no trae hasta qué día/);
-  assert.throws(() => copia((d) => { d.criticas[0].cambio = null; }), /una variación crítica vino incompleta/);
-  assert.throws(() => copia((d) => { d.criticas[0].departamento = '99'; }), /nombra un departamento que no existe/);
-  assert.throws(() => copia((d) => { de(d, '20').conjunto.cambio = null; }), /el conjunto de Piura vino incompleto/);
-  assert.throws(() => copia((d) => { delete d.alimentos[0].semana.bajan; }), /sin cuántos suben y bajan/);
-  assert.throws(() => copia((d) => { delete d.riesgo; }), /no trae los básicos en riesgo/);
-  assert.throws(() => copia((d) => { d.riesgo.alimentos[0].ingreso = null; }), /básico en riesgo vino incompleto/);
+  assert.throws(() => llega((d) => d.departamentos.splice(d.departamentos.findIndex((x) => x.codigo === '24'), 1)), /no trae Tumbes/);
+  assert.throws(() => llega((d) => d.departamentos.push(d.departamentos[0])), /repite un departamento/);
+  assert.throws(() => llega((d) => { d.fuentes[0].datosHasta = '28/12/2026'; }), /«precio» no trae hasta qué día/);
+  assert.throws(() => llega((d) => { d.criticas[0].cambio = null; }), /una variación crítica vino incompleta/);
+  assert.throws(() => llega((d) => { d.criticas[0].departamento = '99'; }), /nombra un departamento que no existe/);
+  assert.throws(() => llega((d) => { de(d, '20').conjunto.cambio = null; }), /el conjunto de Piura vino incompleto/);
+  assert.throws(() => llega((d) => { delete d.alimentos[0].semana.bajan; }), /sin cuántos suben y bajan/);
+  assert.throws(() => llega((d) => { delete d.riesgo; }), /no trae los básicos en riesgo/);
+  assert.throws(() => llega((d) => { d.riesgo.alimentos[0].ingreso = null; }), /básico en riesgo vino incompleto/);
   assert.throws(() => revisa({}), /otro formato/);
   for (const malo of [{}, null, { ...PAIS, departments: PAIS.departments.slice(1) }]) assert.throws(() => revisaMapa(malo), /otra forma/);
 });
@@ -176,4 +181,74 @@ test('una tarjeta que se quita sale de la lista, y plegada la tira sigue nombran
   assert.match(sin.resumen().map(([, que]) => que).join(), /papa en Jaén/);
   assert.match(sin.resumen()[0].join(' '), /\+17.% costo de alimentos básicos en Apurímac\. En nivel crítico: Apurímac, Piura.* y Tacna/);
   assert.match(sin.resumen()[1].join(' '), /papa, básico en riesgo/);
+});
+
+// --- Lo que puede cambiar en el archivo sin que nadie avise. Cada caso pasaba callado o rompía la página antes de esta revisión. -------------
+
+test('un archivo que cambió por dentro no se dibuja: la página dice qué cambió y dónde', () => {
+  const piura = (d) => de(d, '20'), papa = (l) => l.find((x) => x.n === 'Papa'), conCosto = (d) => d.departamentos.filter((x) => x.conjunto);
+  const casos = [
+    [/en Piura falta el precio o el cambio del mes de Papa/, (d) => { papa(piura(d).alimentos).n = 'Papa blanca'; }],
+    [/la lista nombra Papa blanca, que no está en ningún departamento/, (d) => { papa(d.alimentos).n = 'Papa blanca'; }],
+    [/el costo de Piura no sale de sus precios/, (d) => { for (const x of piura(d).alimentos) x.precio *= 1000; }],
+    [/el costo de Apurímac no sale de sus precios: dice 0\.1728 %/, (d) => { for (const x of conCosto(d)) x.conjunto.cambio /= 100; }],
+    [/falta el precio o el cambio del mes de Papa/, (d) => { papa(piura(d).alimentos).mes = null; }],
+    [/falta el precio o el cambio del mes de Papa/, (d) => { papa(piura(d).alimentos).precio = 0; }],
+    [/Piura repite un alimento/, (d) => { piura(d).alimentos.push({ ...piura(d).alimentos[0], precio: 1 }); }],
+    [/Piura vino sin su costo y sin decir por qué/, (d) => { Object.assign(piura(d), { conjunto: null, alimentos: [] }); }],
+    [/Apurímac vino sin las cantidades/, (d) => { for (const x of conCosto(d)) delete x.conjunto.kilos; }],
+    [/ningún departamento trae el costo/, (d) => { for (const x of conCosto(d)) x.conjunto = null; d.criticas = []; }],
+    [/la lista de alimentos vino vacía/, (d) => { d.alimentos = []; }],
+    [/la producción de Lima vino incompleta/, (d) => { de(d, '15').produccion.cambio = null; }],
+    [/la producción de Lima vino incompleta/, (d) => { delete de(d, '15').produccion.sube; }],
+    [/no trae qué día se extrajo/, (d) => { delete d.extraido; }],
+    [/«precio» llega a un día posterior al de la extracción/, (d) => { d.fuentes[0].datosHasta = '2026-12-31'; }],
+    [/comparan diciembre con noviembre de 2026/, (d) => { d.extraido = '2027-01-20'; d.fuentes[0].datosHasta = '2027-01-18'; }],
+    [/Piura no dice bien hasta qué día/, (d) => { piura(d).hasta = '23 dic'; }],
+  ];
+  for (const [dice, cambia] of casos) assert.throws(() => llega(cambia), dice, String(cambia));
+  assert.doesNotThrow(() => llega(() => {}), 'la foto publicada pasa la misma revisión');
+});
+
+test('los departamentos sin dato se nombran arriba, en la tarjeta y en el mapa, y no se leen como tranquilos', () => {
+  const faltan = 'Amazonas, Áncash, Cusco, Puno, San Martín y Tumbes', cuerpos = vista(DOC);
+  assert.ok(frase(DOC).endsWith(`Sin dato: ${faltan}.`), frase(DOC));
+  assert.match(plano(cuerpos['ali-criticas'].cuerpo), new RegExp(`Son 8 de 19 departamentos con dato\\. Sin precio suficiente: ${faltan}\\.`));
+  assert.match(plano(cuerpos['ali-mapa'].cuerpo), new RegExp(`Sin dato en 6 departamentos: ${faltan}\\. Ver por qué`));
+  assert.doesNotMatch(plano(cuerpos['ali-criticas'].cuerpo), /Todas las ciudades/);
+  const calma = conConjunto({}); // los 25 con dato y ninguno crítico
+  assert.doesNotMatch(frase(calma) + plano(vista(calma)['ali-criticas'].cuerpo), /sin (dato|precio suficiente)/i);
+});
+
+test('se dice cuánto depende el nivel crítico de un solo alimento, con una cuenta hecha a mano', () => {
+  // Papa: 12 kg al año a S/ 6, y costaba 3 (+100 %). Arroz: 24 kg a S/ 5,50, y costaba 5 (+10 %). Al mes: hoy 6 + 11 = 17; antes 3 + 10 = 13. Sube 30,8 %.
+  // Si la papa no hubiera subido: 3 + 11 = 14 sobre 13, +7,7 %. Si no hubiera subido el arroz: 6 + 10 = 16 sobre 13, +23,1 %.
+  const uno = (codigo, papa) => ({ codigo, conjunto: { kilos: { Papa: 12, Arroz: 24 } }, alimentos: [{ n: 'Papa', precio: 3 * (1 + papa / 100), mes: papa }, { n: 'Arroz', precio: 5.5, mes: 10 }] });
+  const l = [{ n: 'Papa', hoy: 6, antes: 3 }, { n: 'Arroz', hoy: 11, antes: 10 }];
+  assert.deepEqual([sinSuAlza(l, 'Papa'), sinSuAlza(l, 'Arroz')].map((v) => v.toFixed(1)), ['7.7', '23.1']);
+  assert.deepEqual(decisivo([uno('03', 100), uno('20', 100)], 7), { n: 'Papa', siguen: ['03', '20'] });
+  assert.deepEqual(decisivo([uno('03', 100), uno('20', 100)], 8), { n: 'Papa', siguen: [] });
+  assert.equal(decisivo([], 10), null);
+  assert.match(plano(vista(DOC)['ali-criticas'].cuerpo), /Sin el alza en papa, solo Piura seguiría en nivel crítico\./);
+});
+
+test('con un departamento en nivel crítico su tarjeta no se puede quitar, y «Personalizar» dice por qué; sin ninguno, sí', () => {
+  const fijas = (doc) => { let van; secciones({ doc, elegida: '', marcado: '', ahora: HOY, geo: { pais: PAIS, falla: '' } }, (lista, todas) => { van = todas; return { son: todas, pie: '' }; }); return van.filter((x) => porQueQueda(x, 1)).map((x) => `${x.id}: ${porQueQueda(x, 1)}`); };
+  assert.deepEqual(fijas(DOC), ['conjunto: hay departamentos en nivel crítico']);
+  assert.deepEqual([fijas(conConjunto({ '20': 9.99 })), fijas(conConjunto({ '20': 10 })).length], [[], 1]);
+});
+
+test('Piura dice que su último precio es del 23, donde se lea su cifra; los demás no llevan nota', () => {
+  const pie = (depto) => plano(departamento({ doc: DOC, depto, ahora: HOY }));
+  assert.match(pie('20'), /En Piura, último precio, 23 dic/);
+  assert.doesNotMatch(pie('15'), /último precio/);
+  assert.match(plano(vista(DOC)['ali-criticas'].cuerpo), /Tomate en Piura.*En Piura, último precio, 23 dic/);
+  for (const id of ['conjunto', 'papa']) assert.match(capa(DOC, vistas(DOC).find((v) => v.id === id), '').deptos.get('20').dice, /; último precio, 23 dic$/);
+});
+
+test('en la producción no salen condimentos y un salto de tres veces o más se marca por verificar', () => {
+  const con = (sube) => plano(departamento({ doc: copia((d) => { de(d, '20').produccion = { cambio: 2, baja: [], sube }; }), depto: '20', ahora: HOY }));
+  const t = con([['Ají', 80], ['Rocoto', 17], ['Pimiento piquillo', 9], ['Ajo', 12], ['Zapallo', 199.4], ['Maíz morado', 200]]);
+  assert.doesNotMatch(t, /Ají|Rocoto|Pimiento/);
+  assert.match(t, /Ajo ▲ \+12 % Zapallo ▲ \+199 % Maíz morado ▲ \+200 % salto atípico, por verificar/);
 });

@@ -4,6 +4,7 @@ import { DEP_NAMES } from '../../lib/departamentos.js';
 import { fmtNumber } from '../../lib/format.js';
 import { quinto } from '../capas.js';
 import { DIA, fechaCorta, finDelDia } from '../tiempo.js';
+import { decisivo } from './alimentos-costo.js';
 
 const NBSP = '\u00a0';
 const signo = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
@@ -48,7 +49,20 @@ export const enConjunto = (doc) => doc.departamentos.filter((d) => d.conjunto).m
 export const NOMBRE_COSTO = 'Costo mensual de alimentos básicos por persona';
 /** Cuántos alimentos suma, del departamento con menos al que tiene más: «12 a 18». */
 export const conRango = (doc) => { const l = enConjunto(doc).map(([, x]) => Object.keys(x.kilos).length); return `${Math.min(...l)} a ${Math.max(...l)}`; };
+export const enCuantos = (doc) => `${enConjunto(doc).filter(([, x]) => nivelConjunto(x) === 2).length} de ${enConjunto(doc).length}`;
 export const conjuntoDe = (doc, codigo) => doc.departamentos.find((d) => d.codigo === codigo)?.conjunto ?? null;
+
+/** Los que no tienen costo: hay que nombrarlos junto a los críticos, o callar se lee como estar bien. */
+export const sinCosto = (doc) => doc.departamentos.filter((d) => !d.conjunto).map((d) => DEP_NAMES[d.codigo]).sort((a, b) => a.localeCompare(b, 'es'));
+/** «Sin el alza en papa, solo Piura seguiría en nivel crítico.» Sin críticos no dice nada. */
+export function deQuienDepende(doc) {
+  const x = decisivo(doc.departamentos.filter((d) => d.conjunto && nivelConjunto(d.conjunto) === 2), CRITICO);
+  if (!x) return '';
+  const quien = [`ningún departamento seguiría`, `solo ${DEP_NAMES[x.siguen[0]]} seguiría`][x.siguen.length] ?? `${x.siguen.length} departamentos seguirían`;
+  return `Sin el alza en ${x.n.toLowerCase()}, ${quien} en nivel crítico.`;
+}
+/** Solo cuando un departamento llega a otro día que su fuente. */
+export const ultimoPrecio = ({ hasta }) => (hasta ? `último precio, ${fechaCorta(hasta)}` : '');
 
 /** Por qué un departamento no tiene cambio de precio: no es lo mismo no reportar que reportar un solo día. */
 export function motivo({ falta }) {
@@ -82,7 +96,7 @@ function pintaPrecio(d, n) {
   const x = precioDe(d, n);
   if (!x || x.mes === null) return null;
   const anio = x.anual === null ? '' : `; ${pct(x.anual)} en un año`;
-  return { tramo: tramo(CORTES.precio, x.mes), valor: pct(x.mes).replace(`${NBSP}%`, ''), dice: `${pct(x.mes)} en el mes; ${soles(x.precio)} el kilo${anio}` };
+  return { tramo: tramo(CORTES.precio, x.mes), valor: pct(x.mes).replace(`${NBSP}%`, ''), dice: conDia(d, `${pct(x.mes)} en el mes; ${soles(x.precio)} el kilo${anio}`) };
 }
 const registro = (t) => (t ? toneladas(t) : 'sin registro');
 function pintaEnvio(d, envios) {
@@ -99,10 +113,12 @@ function pintaPresion(d) {
 export const TONO_CONJUNTO = [0, 1, 3, 5];
 /** En soles redondos: «S/ 101 en diciembre, S/ 15 más que en noviembre». */
 export const cuesta = (x) => `S/${NBSP}${Math.round(x.costo)} en diciembre, S/${NBSP}${Math.abs(Math.round(x.mas))} ${x.mas < 0 ? 'menos' : 'más'} que en noviembre`;
-function pintaConjunto({ conjunto: x }) {
+const conDia = (d, dice) => [dice, ultimoPrecio(d)].filter(Boolean).join('; ');
+function pintaConjunto(d) {
+  const x = d.conjunto;
   if (!x) return null;
   const n = nivelConjunto(x);
-  return { tramo: TONO_CONJUNTO[x.cambio < 0.5 ? 0 : n + 1], valor: pct(x.cambio).replace(`${NBSP}%`, ''), dice: `${pct(x.cambio, 1)} en el mes, ${DICHO[n]}; ${cuesta(x)}` };
+  return { tramo: TONO_CONJUNTO[x.cambio < 0.5 ? 0 : n + 1], valor: pct(x.cambio).replace(`${NBSP}%`, ''), dice: conDia(d, `${pct(x.cambio, 1)} en el mes, ${DICHO[n]}; ${cuesta(x)}`) };
 }
 const PINTA = { conjunto: (d) => pintaConjunto(d), presion: (d) => pintaPresion(d), precio: (d, v) => pintaPrecio(d, v.alimento), envio: (d, v) => pintaEnvio(d, v.envios) };
 
@@ -135,12 +151,12 @@ export function porCiudad(doc, v) {
 /** El lugar en palabras y el departamento que abre el mapa. «Jaén (Cajamarca)», «Piura». */
 export const lugar = (c) => (c.ciudad && c.ciudad !== DEP_NAMES[c.departamento] ? [`${c.ciudad} (`, c.departamento, ')'] : ['', c.departamento, '']);
 export const vistaDe = (c) => clave(c.alimento) + (c.tipo === 'envio' ? '-a-lima' : '');
-/** La línea de arriba: lo mismo que las tarjetas, sin juzgarlo. */
+/** La línea de arriba: lo mismo que las tarjetas, sin juzgarlo, y siempre de qué departamentos no se sabe. */
 export function frase(doc) {
   const alzas = doc.criticas.filter((c) => c.tipo !== 'envio').map((c) => `${c.alimento.toLowerCase()} en ${c.ciudad || DEP_NAMES[c.departamento]} ${pct(c.cambio)}`);
-  const envio = doc.criticas.find((c) => c.tipo === 'envio'), criticos = enConjunto(doc).filter(([, x]) => nivelConjunto(x) === 2).map(([c]) => DEP_NAMES[c]);
-  const dicho = [criticos.length && `Costo de alimentos básicos en nivel crítico: ${lista(criticos)}`, alzas.length && `Precio al consumidor en un mes: ${lista(alzas)}`, envio && `${envio.alimento} que entra a Lima, ${pct(envio.cambio)} en un año`].filter(Boolean);
-  return dicho.length ? `${dicho.join('. ')}.` : 'Ningún alimento pasó los umbrales de esta página.';
+  const callados = sinCosto(doc), criticos = enConjunto(doc).filter(([, x]) => nivelConjunto(x) === 2).map(([c]) => DEP_NAMES[c]);
+  const dicho = [criticos.length && `Costo de alimentos básicos en nivel crítico: ${lista(criticos)}`, alzas.length && `Precio al consumidor en un mes: ${lista(alzas)}`].filter(Boolean);
+  return [dicho.length ? `${dicho.join('. ')}.` : 'Ningún alimento pasó los umbrales de esta página.', callados.length && `Sin dato: ${lista(callados)}.`].filter(Boolean).join(' ');
 }
 
 // --- La dirección -----------------------------------------------------------------------------------------------------------------
