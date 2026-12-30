@@ -59,14 +59,14 @@ const subirEsPeor = (x, m) => !(m.mejora || ['camas', 'uviclin', 'alimentos'].in
 function fallecidosEn(x, filas, p) {
   const m = medidaDe(FALLECIDOS_DE[x.id]), i = m && indicadorDe(m, 'PE', filas), t = i && enPeriodo(m).serie ? tramoEn(m, i, filas, p.id) : { falta: true };
   if (!x.fallecidos || t.falta) return x.fallecidos;
-  return { ...x.fallecidos, grande: fmtNumber(t.valor), anio: p.muertes, resto: 'incluye los que se investigan' };
+  return { ...x.fallecidos, grande: fmtNumber(t.valor), anio: p.muertes, resto: juntos(t.nota, 'incluye los que se investigan') };
 }
 /** Los departamentos con lo que suman en el periodo. Uno con semanas de menos de 5 casos tiene un mínimo, y lo dice. */
 function dondeEn(x, m, filas, p) {
   if (m.serie !== true || !m.lugar || x.donde?.cuenta) return x.donde;
   const lista = filas.flatMap((f) => f.lista).filter((i) => i.familia === m.familia && i.ambito.nivel === 'departamento');
   const lugares = lista.map((i) => [i, tramoEn(m, i, filas, p.id)]).filter(([, t]) => !t.falta && t.valor > 0).map(([i, t]) => ({
-    codigo: i.ambito.codigo, depto: i.ambito.codigo, valor: t.valor, dice: fmtNumber(t.valor), que: `${fmtNumber(t.valor)} ${p.id === 'semana' ? 'en la semana' : 'en el periodo'}, ${rangoDeDias(t)}`, hora: i.datosHasta, quien: i.institucion, enlace: i.enlace,
+    codigo: i.ambito.codigo, depto: i.ambito.codigo, valor: t.valor, dice: fmtNumber(t.valor), que: `${fmtNumber(t.valor)} ${p.id === 'semana' ? 'en la semana' : 'en el periodo'}, ${rangoDeDias(t)}${t.nota ? `, ${t.nota}` : ''}`, hora: i.datosHasta, quien: i.institucion, enlace: i.enlace,
   })).sort((a, b) => b.valor - a.valor);
   if (!lugares.length) return x.donde;
   return { capa: x.donde?.capa ?? capaDe(x), lugares, porValor: true, cuenta: false, reparte: true, vacio: '', nota: `Suma ${p.nombre.toLowerCase()}. No está el departamento que tuvo alguna semana con menos de 5 personas: ahí no se da el número.` };
@@ -114,7 +114,7 @@ const enPorcentaje = ({ pct, unidad }) => {
   return `${signo(Math.round(pct))}${dicho}${unidad === ' puntos' ? puntos(dicho) : unidad}`;
 };
 /** Lo que cambia entre una enfermedad, que lleva debajo hasta qué día suma, y los demás. */
-const susFechas = (x, cuenta, hoy) => (x.boletin ? { extra: '', acumulado: loQueVa(cuenta.tramo, cuenta.tramo.sube), deSemana: true } : { extra: enTarjeta(cuenta, hoy), acumulado: '', deSemana: false });
+const susFechas = (x, cuenta, hoy) => (x.boletin ? { extra: '', acumulado: juntos(loQueVa(cuenta.tramo, cuenta.tramo.sube), cuenta.tramo.nota), deSemana: true } : { extra: enTarjeta(cuenta, hoy), acumulado: '', deSemana: false });
 /** «65 de una falla»: en la tarjeta y en un renglón, qué día fue lo dice su ventana. */
 const cuantosDeFalla = ({ juntos: son = [] }) => (son.length ? `${fmtNumber(son.reduce((a, j) => a + j.cuantos, 0))} de ${son.length === 1 ? 'una falla' : `${son.length} fallas`}` : '');
 /** En un renglón, el cambio dice al lado que no cuenta la falla: «−4 % sin contar 65 de una falla». Solo, «220 −4 %» parecía salir de los 220. */
