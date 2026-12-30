@@ -4,10 +4,11 @@
 
 import { IDS_PANTALLAS } from '../../public/admin/tablero-accesos.js';
 
-export const ROLES = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'externo', 'admin'];
+export const ROLES = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'externo', 'probador', 'supervisor', 'admin'];
 
 /** Quienes trabajan con lo interno. Escritos uno por uno: un rol nuevo no lee nada hasta que alguien lo ponga aquí. `externo` no
- * está: quien solo anota hechos de afuera no lee el catálogo de sedes ni las medidas. */
+ * está: quien solo anota hechos de afuera no lee el catálogo de sedes ni las medidas. `probador` y `supervisor` tampoco: son de los
+ * reportes de problemas (qa.js) y en el tablero no dan nada. */
 const TODOS = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'admin'];
 
 /** tipo → [quién escribe, quién lee además]. Quien escribe también lee. */
