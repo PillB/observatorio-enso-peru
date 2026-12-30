@@ -666,6 +666,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-disenos { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.3rem 0.8rem; margin-top: 0.3rem; }
 .tb-diseno { display: flex; align-items: flex-start; gap: 0.45rem; min-height: 1.9rem; font-size: 0.92rem; line-height: 1.25; cursor: pointer; }
 .tb-diseno input, .tb-deptos-e input { width: 1.1rem; height: 1.1rem; margin: 0.05rem 0 0; flex: none; accent-color: var(--brand); }
+.tb-modos { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px solid var(--line-2, var(--line)); }
 .tb-diseno small { display: block; color: var(--fg-2); font-size: 0.82rem; }
 .tb-elige { margin-top: 0.6rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line-2); }
 .tb-elige h4 { margin: 0 0 0.2rem; font-size: 0.92rem; }

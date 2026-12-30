@@ -3,10 +3,11 @@
 import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
 import { conHecho, conPendiente, deshace, mismaVista } from './deshacer.js';
-import { conAnchos, conDiseno, conFormula, conMarcas, conMetodo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
+import { conAnchos, conDiseno, conEstilo, conFormula, conMarcas, conMetodo, conModo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
 import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
+import { ESTILOS, estiloDe, modoDe, MODOS } from './estilos.js';
 import { grupoNivel } from './elegir-nivel.js';
 import { loTapado, METODOS } from './nivel-tema.js';
 import { cabenEn, conNiveles, conNumeros, enSuLugar, idsDe, numeroPor, opciones } from './elegidos.js';
@@ -79,13 +80,20 @@ const grupoMarcas = (pref) => html`<section class="tb-grupo-p"><h3>Marcas de col
     <label class="tb-ver"><input type="checkbox" data-marcas ${pref.marcas ? html`checked` : ''}> <span>Mostrar una marca de color junto a cada número</span></label>
     <p class="tb-nota">Cuadrado rojo, rombo ámbar o naranja, barra amarilla y círculo verde. Rellena, la pone un aviso oficial; en contorno, el equipo. Sin marcas, el color de un número y quién lo pone salen al pasar por él y en su «i». Esta elección también vale en el Modo sala. En papel salen siempre.</p></section>`;
 
-function ventana({ v, pref, altos, ids, pantalla, apilada, deshecho, aviso, borrador }) {
+const elige = (clase, x, es) => html`<label class="tb-diseno"><input type="radio" name="${clase}" data-${clase}="${x.id}" ${x.id === es ? html`checked` : ''}> <span><strong>${x.nombre}</strong>${x.nota ? html` <small>${x.nota}</small>` : ''}</span></label>`;
+/** El estilo y el modo. ``sitio``: el modo elegido en el resto del sitio. */
+const grupoAspecto = (pref, sitio) => html`<section class="tb-grupo-p"><h3>Aspecto</h3><p class="tb-nota">Cambia los colores de fondo, las letras y las formas de todo el Tablero, también en el Modo sala. Los números, el semáforo y lo que significa no cambian. En papel sale siempre el de siempre.</p>
+    <div class="tb-disenos" role="radiogroup" aria-label="Estilo">${ESTILOS.map((e) => elige('estilo', e, pref.estilo))}</div>
+    <div class="tb-disenos tb-modos" role="radiogroup" aria-label="Claro u oscuro">${MODOS.map((m) => elige('modo', m, modoDe(pref.modo, sitio)))}</div></section>`;
+
+function ventana({ v, pref, altos, ids, pantalla, apilada, deshecho, aviso, borrador, sitio }) {
   const amanecio = pantalla === 'amanecio';
   return html`<header class="tb-dialogo-cab"><h2 id="personalizar-titulo" tabindex="-1">Personalizar «${NOMBRE[pantalla]}»</h2><button type="button" class="tb-btn" data-listo>Listo</button></header>
     <div class="tb-dialogo-cuerpo">
-      <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen, salvo las marcas de color.</p>
+      <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen, salvo las marcas de color y, en la sala, el aspecto.</p>
       ${aviso ? html`<p class="tb-aviso">${aviso}</p>` : ''}
       ${amanecio ? html`${grupoDiseno(pref)}${grupoNumeros(v.temas, { filas: v.filas, ahora: v.t, pref, borrador })}${grupoNivel(conNumeros(v.temas, v.filas, pref), pref)}` : ''}
+      ${grupoAspecto(pref, sitio)}
       ${grupoMarcas(pref)}
       ${amanecio ? grupoAnchos(pref, apilada) : ''}
       ${grupo('Secciones', apilada ? 'De arriba abajo.' : 'De izquierda a derecha y de arriba abajo. Una sección plegada deja su ancho a las demás.', seccionesDe(pref, pantalla))}
@@ -107,7 +115,7 @@ function suyos({ diseno, numeros, niveles, anchos }) {
  * afuera. ``ids``: los temas de «Frente externo», en el orden de siempre. ``pantalla``: la que se mira. ``apilada``: si las secciones
  * van una debajo de otra.
  */
-export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis, raiz = null }) {
+export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis, raiz = null, aspecto = () => {}, sitio = () => null }) {
   let { valor: pref, aviso } = lee(almacen);
   let guardada = pref, pendiente = false; // lo último que se supo guardado, y si lo de aquí tiene algo que el navegador no dejó guardar
   let hechos = []; // lo que se cambió con la ventana abierta, para deshacerlo
@@ -120,7 +128,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (!dialogo.open) return;
     const cual = PANTALLA[pantalla()];
     if (!entera || !cual) { dialogo.close(); return; }
-    cuerpo.pinta(ventana({ v: entera, pref, altos, ids, pantalla: cual, apilada: apilada(), deshecho: deshace(pref, hechos), aviso, borrador }).toString());
+    cuerpo.pinta(ventana({ v: entera, pref, altos, ids, pantalla: cual, apilada: apilada(), deshecho: deshace(pref, hechos), aviso, borrador, sitio: sitio() }).toString());
     // La casilla que alguien tocó ya no mira su atributo: sin esto, «Deshacer» no la devuelve.
     for (const x of dialogo.querySelectorAll('input')) x.checked = x.hasAttribute('checked');
     for (const x of dialogo.querySelectorAll('select')) x.value = x.querySelector('[selected]')?.value ?? '';
@@ -292,6 +300,8 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   const AL_CAMBIAR = {
     casilla,
     marcas: ({ checked }) => cambia((p) => conMarcas(p, checked), checked ? 'Se ven las marcas de color.' : 'Ya no se ven las marcas de color.'),
+    estilo: ({ dataset }) => cambia((p) => conEstilo(p, dataset.estilo), `Estilo: ${estiloDe(dataset.estilo).nombre}.`),
+    modo: ({ dataset }) => cambia((p) => conModo(p, dataset.modo), `${MODOS.find((m) => m.id === dataset.modo).nombre}.`),
     numero: eligeNumero,
     campo,
     metodo,
@@ -332,7 +342,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   }
 
   /** También en la sala, donde nadie puede pasar por un número para ver su color. Lo que se ve o no lo decide tablero.css. */
-  const ponMarcas = () => raiz?.classList.toggle('tb-marcas', pref.marcas);
+  const ponMarcas = () => { raiz?.classList.toggle('tb-marcas', pref.marcas); aspecto(pref); };
 
   function abre() {
     hechos = [];
@@ -354,7 +364,11 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     return [p && `${p}\u00a0${p === 1 ? 'plegada' : 'plegadas'}`, n && `${n}\u00a0${n === 1 ? 'quitado' : 'quitados'}`, (DE_CADA[cual] || []).some((l) => pref.orden[l]?.length) && 'orden propio'].filter(Boolean);
   }
 
+  aspecto(pref); // antes de ingresar ya se ve con su estilo
+
   return {
+    /** El estilo y el modo de ahora. */
+    aspecto: () => aspecto(pref),
     /** Cada dibujo, también en la sala: qué estuvo en alerta y qué dejó de estarlo. En la sala nadie ve esta vista, pero lo que pasa
      * mientras tanto cuenta al volver. ``cuando``: la hora del último dato que llegó. */
     sigue(v, cuando) {
@@ -378,7 +392,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
         disposicion: { ...disposicion, amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, quieta: Boolean(prueba), ...(diseno.fijo && { anchos: null }) },
       };
     },
-    /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. */
+    /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. El estilo no va: no cambia qué se ve ni qué dice. */
     marca() {
       const cual = PANTALLA[pantalla()], que = [...(cual === 'amanecio' ? suyos(pref) : []), pref.marcas && 'marcas de color', ...deSecciones(cual)].filter(Boolean);
       return que.length ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que.join(', ')}</button>` : '';
