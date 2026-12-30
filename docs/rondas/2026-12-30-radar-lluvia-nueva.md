@@ -12,7 +12,8 @@ El primer día del radar mostró su punto débil: de 555 veces que llegó lluvia
 | R4, en la Mac | La primera versión decidía qué es cerro con los días de antes, y la Mac guarda imágenes desde el 25 de diciembre: no hay días de antes. Se decide para cada día con los demás. Un cerro está todos los días; una lluvia larga de uno solo no se borra a sí misma | `test_una_lluvia_de_un_dia_entero_no_pasa_por_cerro_ese_dia_y_un_cerro_si`, `test_la_cuenta_con_imagenes_de_un_solo_dia_se_niega` |
 | R5 y R6 | `radar_nueva.py`, en dos partes: el pronóstico por satélite se rehace en cualquier computadora y pesa 11 KB; la cuenta corre donde están las imágenes del SENAMHI, que no salen de ahí | `test_radar_nueva.py` |
 | R7 | Una tormenta inventada que nace donde no llovía: moverla no avisa ninguna llegada, y un pronóstico que la anuncia acierta solo si después llueve. Con quince cambios a propósito en el código falla al menos una prueba, y sin cambiar nada pasan todas. Dos pasaban al principio y se corrigieron las pruebas | `test_la_lluvia_que_todavia_no_existe_la_avisa_el_satelite_y_no_moverla`, `test_un_satelite_que_dice_que_si_en_todas_partes_no_acierta_mas_seguido` |
-| R8 | La cuenta contra el radar, en la Mac del propietario. Falta: corre cuando la Mac esté enchufada | Sin prueba: medición |
+| R8 | La cuenta contra el radar, en la Mac del propietario: 215 segundos. Con 6 días de lluvia, dos menos de los que pide la regla. El corte de 30 % avisa mucho más que mover la lluvia, y se equivoca demasiado: no se agrega así. Abajo | Sin prueba: medición |
+| R5, otra vez | El satélite solo exagera contra el radar, y el radar solo no ve lo que nace. Un porcentaje que mire los dos y aprenda cuánto creerle a cada uno, examinado siempre con días que no usó | `test_el_porcentaje_con_los_dos_aprende_de_cual_fiarse`, `test_un_satelite_que_exagera_tres_veces_queda_corregido` |
 
 ## Contado con el satélite, cinco días nuevos (R1)
 
@@ -35,5 +36,31 @@ Se cuenta la lluvia fuerte en Piura con 8 días de lluvia o más. El pronóstico
 2. de lo que avisa con ese corte, llueve al menos en 1 de cada 3.
 
 Si falla la primera, no hay forma mejor de avisar lluvia nueva y la página lo sigue diciendo. Si falla solo la segunda, se busca otro corte con otros días, no con los mismos.
+
+## Contado con el radar, los mismos cinco días (R8)
+
+| Lluvia que llega a un lugar seco | Forma de avisar | Avisos | Acierta | De las llegadas, avisó |
+|---|---|---|---|---|
+| Fuerte, 5 mm/h o más: 823 llegadas | Mover la lluvia | 114 | 50 % | 7 % |
+| | Satélite, 30 % o más | 1 060 | 23 % | 30 % |
+| | Satélite, 50 % o más | 634 | 27 % | 21 % |
+| Toda, 1 mm/h o más: 1 337 llegadas | Mover la lluvia | 215 | 75 % | 12 % |
+| | Satélite, 30 % o más | 489 | 48 % | 18 % |
+| | Cualquiera de los dos | 633 | 53 % | 25 % |
+
+- **La primera condición se cumple y la segunda no.** El satélite avisó más llegadas fuertes que mover la lluvia en cada uno de los 6 días. De lo que avisó llovió en 1 de cada 4, y hacía falta 1 de cada 3.
+- **Su porcentaje no vale para el radar tal como sale.** Cuando decía 90 % o más, el radar vio lluvia fuerte en 37 de cada 100. Contado con el mismo satélite parecía mucho mejor: por eso la cuenta que
+  decide es esta.
+- Con las dos cosas todavía quedan sin aviso 3 de cada 4 llegadas. La página lo tiene que seguir diciendo.
+- Los días 26 y 27 tienen pocas imágenes, y una misma tormenta entra en muchas filas. Es una medición para saber por dónde seguir.
+
+## Lo que sigue: un porcentaje con los dos
+
+Escrito antes de correrlo contra el radar. `radar_nueva.py cuenta` ya lo calcula. Sale en la página, como «probabilidad de que llegue lluvia en las próximas 2 horas» y por intensidad, si con 8 días de lluvia o más:
+
+1. se equivoca menos que decir siempre el promedio, y también menos que mirar el radar solo, con todo el intervalo del 90 % encima de cero;
+2. cuando dice 50 % o más, lo que pasa no se aparta más de 10 puntos de lo que dijo.
+
+Si no, se dice que no alcanzó y sigue la cuenta hasta el 13 de enero.
 
 Ninguna compensación nueva.

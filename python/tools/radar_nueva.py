@@ -91,25 +91,30 @@ def _el_que_habia(x: Satelite, hora: datetime) -> Optional[np.ndarray]:
 
 
 class Filas(NamedTuple):
-    """Un lugar seco en una emisión: el día, en cuántos minutos llegó la lluvia (−1: no llegó), si moverla la anunciaba, y qué porcentaje daba el satélite."""
+    """Un lugar seco en una emisión: el día, en cuántos minutos llegó la lluvia (−1: no llegó), si moverla la anunciaba, qué porcentaje daba el satélite, y lo
+    que el radar ve alrededor (``pr.RASGOS``, el más alto de las cuatro ventanas)."""
 
     dia: np.ndarray
     llego: np.ndarray
     movida: np.ndarray
     satelite: np.ndarray
+    radar: np.ndarray
+
+
+def _de_una(s: ex.Serie, i: int, p: np.ndarray, umbral: float) -> Iterator[tuple]:
+    a, celdas = pr.arrastra(s.clave, ex._cuadros(s, i)), list(ex.capitales_del_radar(s.clave).values())
+    ve = np.max([pr.rasgos(a, n, umbral) for n in pr.VENTANAS], 0)
+    for n, dijo, llego in ex.donde_no_llovia(s, i, a, umbral):
+        yield ex._dia(s.horas[i]), llego, dijo > 0, p[n], *ve[celdas[n]]
 
 
 def filas(s: ex.Serie, x: Satelite, umbral: float) -> Filas:
     """Una llegada tan pronto que ninguno de los dos la podía avisar no entra, y tampoco los lugares sin pronóstico por satélite."""
-    sale = []
-    for i in ex.emisiones(s):
-        p = _el_que_habia(x, s.horas[i])
-        if p is not None:
-            a = pr.arrastra(s.clave, ex._cuadros(s, i))
-            sale += [(ex._dia(s.horas[i]), llego, dijo > 0, p[n]) for n, dijo, llego in ex.donde_no_llovia(s, i, a, umbral)]
-    t = np.array(sale, int).reshape(-1, 4)
+    hay = ((i, p) for i in ex.emisiones(s) if (p := _el_que_habia(x, s.horas[i])) is not None)
+    t = np.array([f for i, p in hay for f in _de_una(s, i, p, umbral)], float).reshape(-1, 4 + len(pr.RASGOS))
     pronto = pr.DEMORA_MIN[s.clave] + ATRASO / ex.MINUTO
-    return Filas(*t[(t[:, 3] != SIN_DATO) & ((t[:, 1] < 0) | (t[:, 1] >= pronto))].T)
+    t = t[(t[:, 3] != SIN_DATO) & ((t[:, 1] < 0) | (t[:, 1] >= pronto))]
+    return Filas(*t[:, :4].astype(int).T, t[:, 4:].astype(np.float32))
 
 
 def _avisos(f: Filas) -> Iterator[tuple[str, np.ndarray]]:
@@ -134,6 +139,25 @@ def cuenta(f: Filas) -> dict:
             "cuandoDecia": {f"{10 * k}": [int((decenas == k).sum()), int((llego & (decenas == k)).sum())] for k in np.unique(decenas)}}
 
 
+def _rasgos(f: Filas) -> dict[str, np.ndarray]:
+    """Con qué se hace cada porcentaje. El del satélite va como razón de probabilidades: así un ajuste puede bajarlo o subirlo parejo."""
+    p = np.clip(f.satelite, 1, 97) / 100
+    satelite = np.log(p / (1 - p))[:, None].astype(np.float32)
+    return {"juntos": np.hstack([f.radar, satelite]), "radar": f.radar, "satelite": satelite}
+
+
+def porcentaje(f: Filas) -> dict:
+    """Qué tan bueno sería decir «hay tanto por ciento de que llegue lluvia» mirando los dos, el radar solo o el satélite solo. Cada día se examina con pesos de
+    los otros grupos de días. ``sobre…``: cuánto menos se equivoca mirando los dos, en %, y su intervalo del 90 %."""
+    c = ex.Casos(f.dia, f.dia, f.radar, f.radar, f.llego >= 0)
+    if not c.si.any() or np.unique(ex._grupos(c.dia)).size < 2:
+        return {"falta": "dos grupos de días o más, con alguna llegada"}
+    p = {k: ex.sin_verlo(c, x, None) for k, x in _rasgos(f).items()}
+    varas = {"sobrePromedio": ex.frecuencia(c), "sobreRadar": p["radar"], "sobreSatelite": p["satelite"]}
+    return {"diasConLlegadas": int(np.unique(c.dia[c.si]).size), **{k: ex._marcas(v, c.si) for k, v in p.items()},
+            **{k: [*ex.re_._mejora(c.dia, c.si.astype(float), vara, p["juntos"])] for k, vara in varas.items()}}
+
+
 def _orden_satelite(a: argparse.Namespace) -> int:
     rutas = sorted(a.cache.glob("20??-??-??.npz"))
     with ProcessPoolExecutor(a.procesos) as grupo:
@@ -143,13 +167,17 @@ def _orden_satelite(a: argparse.Namespace) -> int:
     return 0
 
 
+def _de_un_umbral(f: Filas) -> dict:
+    return cuenta(f) | {"porcentaje": porcentaje(f)}
+
+
 def _orden_cuenta(a: argparse.Namespace) -> int:
     x = abre(a.satelite)
     desde, hasta = x.horas[0], x.horas[-1] + timedelta(minutes=pr.HASTA)
     dias = ex.dias_hasta(hasta.date(), (hasta - desde).days + radar_dia.PARA_LO_FIJO)
     serie, malas = ex.lee(a.archivo, x.radar, dias, a.procesos, ex.de_los_otros_dias)
     s = radar_dia.corta(ex.sin_sueltos(serie), desde, hasta + ex.SECO)
-    print(json.dumps({"radar": x.radar, "ilegibles": malas, **{nombre: cuenta(filas(s, x, umbral)) for nombre, umbral in pr.UMBRALES.items()}}, ensure_ascii=False))
+    print(json.dumps({"radar": x.radar, "ilegibles": malas, **{nombre: _de_un_umbral(filas(s, x, umbral)) for nombre, umbral in pr.UMBRALES.items()}}, ensure_ascii=False))
     return 0
 
 

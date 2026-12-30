@@ -71,13 +71,42 @@ def test_ni_lo_que_llega_enseguida_ni_los_lugares_sin_dato_entran():
 
 
 def test_la_cuenta_hecha_a_mano():
-    f = rn.Filas(dia=np.array([5, 5, 5, 6, 6]), llego=np.array([40, -1, 100, 60, -1]), movida=np.array([1, 1, 0, 0, 0]), satelite=np.array([35, 5, 29, 100, 45]))
+    f = rn.Filas(dia=np.array([5, 5, 5, 6, 6]), llego=np.array([40, -1, 100, 60, -1]), movida=np.array([1, 1, 0, 0, 0]), satelite=np.array([35, 5, 29, 100, 45]),
+                 radar=np.zeros((5, 4)))
     r = rn.cuenta(f)
     assert (r["lugaresYHoras"], r["llegaron"], r["llegaronPorDia"], r["dias"]) == (5, 3, [2, 1], ["0001-01-05", "0001-01-06"])
     assert r["avisos"]["movida"] == {"dijo": 2, "dijoYLlego": 1, "minutosAntes": 40, "porDia": [[2, 1], [0, 0]]}
     assert r["avisos"]["satelite30"] == {"dijo": 3, "dijoYLlego": 2, "minutosAntes": 50, "porDia": [[1, 1], [2, 1]]}
     assert r["avisos"]["cualquiera"]["porDia"] == [[2, 1], [2, 1]]
     assert r["cuandoDecia"] == {"0": [1, 0], "20": [1, 1], "30": [1, 1], "40": [1, 0], "90": [1, 1]}
+
+
+def _inventadas(dias: int, manda: str) -> rn.Filas:
+    """800 casos por día. La lluvia llega según lo que diga ``manda``; lo otro es azar."""
+    azar, n = np.random.default_rng(7), 800 * dias
+    radar, satelite = azar.normal(size=(n, 4)).astype(np.float32), azar.integers(1, 97, n)
+    p = {"radar": 1 / (1 + np.exp(1.5 - 2 * radar[:, 0])), "satelite": satelite / 300}[manda]
+    return rn.Filas(np.repeat(740000 + 3 * np.arange(dias), 800), np.where(azar.random(n) < p, 60, -1), np.zeros(n, int), satelite, radar)
+
+
+@pytest.mark.parametrize("manda, otro", [("radar", "satelite"), ("satelite", "radar")])
+def test_el_porcentaje_con_los_dos_aprende_de_cual_fiarse(manda, otro):
+    r = rn.porcentaje(_inventadas(8, manda))
+    sobre = {"radar": r["sobreRadar"], "satelite": r["sobreSatelite"]}
+    assert r["sobrePromedio"][1][0] > 0 and sobre[otro][1][0] > 0, "le gana al que no sabe, con todo el intervalo"
+    assert abs(sobre[manda][0]) < 1, "y sumarle el que no sabe no mejora ni estropea al que sabe"
+
+
+def test_un_satelite_que_exagera_tres_veces_queda_corregido():
+    """Dice 90 % y pasa el 30 %: con los pesos de otros días, lo que dice y lo que pasa se parecen."""
+    tabla = rn.porcentaje(_inventadas(8, "satelite"))["satelite"]["tabla"]
+    assert len(tabla) >= 2 and all(abs(dijo - paso) <= 5 for dijo, paso, _ in tabla), tabla
+
+
+def test_con_un_solo_grupo_de_dias_no_hay_porcentaje():
+    f = _inventadas(8, "radar")
+    assert "falta" in rn.porcentaje(f._replace(dia=np.full(f.dia.size, 740000)))
+    assert "falta" in rn.porcentaje(f._replace(llego=np.full(f.dia.size, -1)))
 
 
 def test_de_las_imagenes_guardadas_a_la_cuenta(tmp_path, capsys):
