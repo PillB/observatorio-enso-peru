@@ -39,6 +39,9 @@ Una segunda revisión halló dos cosas más. «No hay desabastecimiento de agua�
 (`test_que_nota_habla_de_una_falta_de_agua`). Y con notas de Piura y de Ica a la vez, la pantalla pasaba 6 px del alto a 1366 × 768 en su medición (aquí no se reprodujo): ahora dice
 «sin dato de Ica y Piura (hay notas oficiales)», y en cuáles va en el texto largo («con notas de dos departamentos la tarjeta no se alarga»).
 
+Una tercera vuelta de la revisión automática: «mientras se restablece» y «aún no se ha restablecido» se leían como agua repuesta, y el agua de
+riego contaba como potable. Los dos casos están en `test_que_nota_habla_de_una_falta_de_agua`.
+
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |

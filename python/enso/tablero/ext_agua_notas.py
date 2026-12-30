@@ -32,18 +32,26 @@ POR_DEPARTAMENTO = 3
 #: El primer párrafo dice de qué trata; los siguientes, lo que la entidad hizo en otros lugares.
 COMIENZO = 520
 _SERVICIO = r"(?:servicio|abastecimiento|suministro|conduccion|distribucion)s?"
+_VOLVIO = r"(?:restablec(?:e|en|io|ieron|ido|ida)|restituy(?:e|en|o|eron)|restituid[oa]|recuper(?:a|an|o|aron|ado|ada))"
 _FALTA = re.compile(
     r"\b(?:falta de agua|sin agua potable|desabastecimiento de agua|dificultades para disponer de agua"
     rf"|(?:normalizar|restablecer|restablecimiento|restituir|restitucion|recuperar|recuperacion)\b[^.;]{{0,60}}\b{_SERVICIO}\b[^.;]{{0,20}}\bagua"
     rf"|emergencia que afecta[^.;]{{0,30}}\b{_SERVICIO} de agua"
     r"|cisternas? (?:de|con) agua(?! (?:de lluvia|tratada))|cisternas?\b[^.;]{0,70}\b(?:abastecer de agua|agua potable)"
-    r"|agua potable[^.;]{0,20}\bcisternas?|(?:reparto|distribucion|despacho)[^.;]{0,20}\bpor (?:camiones )?cisternas?"
+    rf"|(?:mientras|no)(?: \w+){{0,2}} {_VOLVIO} (?:el agua|(?:el|la) {_SERVICIO} de agua)"
+    r"|(?:repart|distribu|llev|entreg)\w+ agua\b[^.;]{0,20}\bcisternas?|agua potable[^.;]{0,20}\bcisternas?|(?:reparto|distribucion|despacho)[^.;]{0,20}\bpor (?:camiones )?cisternas?"
     r"|(?:ptap|planta de tratamiento de agua potable)\b[^.;]{0,30}\bparaliz\w+|paraliz\w+[^.;]{0,60}\b(?:ptap|planta de tratamiento de agua potable))\b")
 #: «Para evitar la falta de agua» y «no hay falta de agua» hablan de lo que no ha pasado; «se logró recuperar el servicio», de lo que ya pasó.
-_NO_ES = re.compile(r"\b(?:evitar|prevenir|riesgo de|posible|eventual|simulacro\w*|logro|lograron|culmino|culminaron|concluyo|concluyeron|no (?:hay|hubo|habra|existe))\b[^.;]{0,30}$")
+_NO_ES = re.compile(r"\b(?:evitar|prevenir|riesgo de|(?<!tiempo )(?<!pronto )(?<!antes )(?<!brevedad )posible|eventual|simulacro\w*|logro|lograron|culmino|culminaron|concluyo|concluyeron|no (?:hay|hubo|habra|existe))\b[^.;]{0,30}$")
 #: El título dice que el agua ya volvió: la nota no cuenta una falta, aunque después recuerde la que hubo.
-_VOLVIO = r"(?:restablec(?:e|en|io|ieron|ido|ida)|restituy(?:e|en|o|eron)|restituid[oa]|recuper(?:a|an|o|aron|ado|ada))"
-_YA = re.compile(rf"(?<!\bno )(?<!\bno se )\b{_VOLVIO}\b[^.;]{{0,60}}\bagua\b|\bagua\b[^.;]{{0,60}}(?<!\bno )(?<!\bno se )\b{_VOLVIO}\b")
+_YA = re.compile(rf"\b{_VOLVIO}\b")
+#: Lo que vuelve es el agua o su servicio, no un canal.
+_LO_QUE_VUELVE = re.compile(rf"\bel agua\b|\b{_SERVICIO} de agua\b")
+#: «Mientras se restablece», «aún no se ha restablecido»: todavía no volvió.
+_AUN_FALTA = re.compile(r"\b(?:mientras|no|cuando|hasta que)(?: \w+){0,2} $")
+#: El agua de los cultivos es otro tema. Se quita antes el nombre del ministerio de la ANA, que va en todas sus notas.
+_RIEGO = re.compile(r"\b(?:riego|regar|cultivos?|agricol\w*|agricultor\w*|sembrios?)\b")
+_MINISTERIO = re.compile(r"desarrollo agrario y riego")
 #: Lugares que llevan el nombre de un departamento y quedan en otro.
 _OTRO_LUGAR = re.compile(r"\b(?:san martin de (?:porres|pangoa)|nueva cajamarca|puerto callao|rio amazonas)\b")
 
@@ -52,12 +60,27 @@ def _comienzo(titulo: str, texto: str) -> str:
     return fold(f"{titulo}. {texto[:COMIENZO]}").lower()
 
 
+def _frase(t: str, m: re.Match) -> str:
+    """La frase donde aparece: de punto a punto."""
+    return re.split(r"[.;]", t[:m.start()])[-1] + re.split(r"[.;]", t[m.start():])[0]
+
+
+def _ya_volvio(titulo: str) -> bool:
+    return any(_LO_QUE_VUELVE.search(_frase(titulo, m)) and not _AUN_FALTA.search(titulo[:m.start()]) for m in _YA.finditer(titulo))
+
+
+def _de_riego(t: str, m: re.Match) -> bool:
+    """La frase donde aparece habla de riego o cultivos y no de agua potable."""
+    frase = _frase(t, m)
+    return bool(_RIEGO.search(frase)) and "potable" not in frase
+
+
 def falta_agua(titulo: str, texto: str) -> bool:
     """¿La nota cuenta que en algún lugar falta el agua potable o que se trabaja para que vuelva?"""
-    if _YA.search(fold(titulo).lower()):
+    if _ya_volvio(fold(titulo).lower()):
         return False
-    t = _comienzo(titulo, texto)
-    return any(not _NO_ES.search(t[:m.start()]) for m in _FALTA.finditer(t))
+    t = _MINISTERIO.sub(" ", _comienzo(titulo, texto))
+    return any(not _NO_ES.search(t[:m.start()]) and not _de_riego(t, m) for m in _FALTA.finditer(t))
 
 
 def nombra(departamento: str, titulo: str, texto: str) -> bool:

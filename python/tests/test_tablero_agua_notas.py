@@ -94,6 +94,11 @@ DE_LA_EMPRESA = {"1490105", "1489700", "1489283", "1485512", "1487911", "1484722
     ("Servicio de agua potable quedó restablecido en Piura", "Tras la falta de agua.", False),
     ("Piura", "Se logró restablecer el servicio de agua potable.", False), ("Trabajan para restablecer el servicio de agua potable", "", True),
     ("En Piura no hay desabastecimiento de agua", "", False), ("Piura: se restableció el servicio de agua potable", "", False),
+    ("EPS Grau reparte agua en cisternas mientras se restablece el servicio", "", True), ("Aún no se ha restablecido el agua en Castilla", "", True),
+    ("Buscan en el menor tiempo posible restablecer el servicio de agua", "", True), ("Falta de agua para riego afecta cultivos en Piura", "", False),
+    ("Agricultores de Piura denuncian falta de agua", "", False), ("Falta de agua potable afecta a agricultores de Piura", "", True),
+    ("Restablecen el tránsito mientras evacúan el agua de lluvia", "", False),
+    ("ANA recupera canal ante la falta de agua en Piura", "", True),
     ("No se restablece el servicio de agua en Piura", "Sigue la falta de agua.", True),
     ("Plan para prevenir la falta de agua", "Hoy la falta de agua afecta a miles.", True)])
 def test_que_nota_habla_de_una_falta_de_agua(titulo, texto, es):
