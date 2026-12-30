@@ -32,6 +32,9 @@ su sí para esa PR. No hay un sí general ni un plazo de silencio que lo reempla
 4. Con el sí, lo anota en la PR con el commit, fusiona y comprueba (secciones 4 y 5).
 5. Cuando pillb1 vuelve, lo dice en la PR 234 y recupera la aprobación. Lo ya aprobado no se deshace; pillb1 lo lee.
 
+**Las PR de Mirloct son la excepción** (decisión del propietario, 30 de diciembre de 2026): mientras pillb1 no está, las fusiona Mirloct sin
+ese sí, con `test` en verde y la aprobación de pillb2 en ese commit. Lo que siempre pide el sí del propietario lo sigue pidiendo.
+
 Un sí para fusionar no cubre lo que se pide aparte: cuentas y roles, base de datos, secretos, ajustes de producción, datos reales o internos,
 encender `TABLERO_HECHOS` o pasar `TABLERO_MODO` a `real`, correos y mensajes a gente de fuera, borrar datos, y las PR marcadas en espera.
 
