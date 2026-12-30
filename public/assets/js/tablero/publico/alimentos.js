@@ -32,16 +32,20 @@ const PARTES = {
 
 /** Escribe solo lo que cambió, y devuelve el foco al mismo botón: quien usa el teclado no pierde su lugar. */
 function pinta(e, ...cuales) {
-  const activo = document.activeElement, [marca, valor] = (e.caja.contains(activo) && Object.entries(activo.dataset)[0]) || [];
-  for (const cual of cuales.length ? cuales : Object.keys(PARTES)) {
-    const donde = $(cual, e.caja), nuevo = String(PARTES[cual](e));
-    if (e.puesto[cual] === nuevo) continue;
-    const corre = $('.ali-corre', donde)?.scrollTop ?? 0;
-    donde.innerHTML = e.puesto[cual] = nuevo;
-    if (corre) $('.ali-corre', donde).scrollTop = corre;
-  }
-  if (marca && !activo.isConnected) $$(`[data-${marca}]`, e.caja).find((x) => x.dataset[marca] === valor)?.focus({ preventScroll: true });
+  const activo = document.activeElement, enfocado = e.caja.contains(activo) ? Object.entries(activo.dataset)[0] : null;
+  for (const cual of cuales.length ? cuales : Object.keys(PARTES)) escribe(e, cual);
+  if (enfocado && !activo.isConnected) reenfoca(e.caja, enfocado);
 }
+
+function escribe(e, cual) {
+  const donde = $(cual, e.caja), nuevo = String(PARTES[cual](e));
+  if (e.puesto[cual] === nuevo) return;
+  const corre = $('.ali-corre', donde)?.scrollTop;
+  donde.innerHTML = e.puesto[cual] = nuevo;
+  if (corre) $('.ali-corre', donde).scrollTop = corre; // la lista sigue donde estaba
+}
+
+const reenfoca = (caja, [marca, valor]) => $$(`[data-${marca}]`, caja).find((x) => x.dataset[marca] === valor)?.focus({ preventScroll: true });
 
 function elige(e, codigo, lleva) {
   e.depto = codigo;

@@ -109,7 +109,7 @@ const mapa = mapaVivo({ raiz: () => $('#pantallas [data-aparte="mapa"]'), limite
 /** Qué capa y qué días muestra el mapa de «Lo que viene». */
 let previsto = { capa: 'lluvia-viene', dia: JUNTOS };
 const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
-const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
+const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS, pantallas: () => (c.estado().sesion ? lasQueVe(acceso()) : [1, 2]) });
 const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const APILADAS = '(max-width: 1099px), (max-height: 539px)';

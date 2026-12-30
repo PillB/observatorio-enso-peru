@@ -3,10 +3,9 @@ import { DEP_NAMES } from '../../lib/departamentos.js';
 import { html } from '../../lib/dom.js';
 import { fmtMonth, fmtNumber } from '../../lib/format.js';
 import { mapaPais, MARCA } from '../mapa.js';
-import { quinto } from '../capas.js';
 import { anchoDe, chip, enlace, luz } from '../piezas.js';
-import { fechaCorta } from '../tiempo.js';
-import { capa, cuantos, pct, TEMAS } from './alimentos-modelo.js';
+import { fechaConAno, fechaCorta } from '../tiempo.js';
+import { capa, cuantos, dichaSuma, pct, TEMAS } from './alimentos-modelo.js';
 
 /** Lo que dice cada nivel de este tablero. No son avisos oficiales: por eso van en contorno y con otra palabra que «Naranja» o «Rojo». */
 export const NIVEL = ['Sin señal', 'Vigilar', 'Alto', 'Aislado'];
@@ -33,29 +32,25 @@ export const temas = (p, elegido) => html`<header><h2>Cinco temas</h2><span clas
 
 const muestra = (clase, texto) => html`<li><span><i class="${clase}"></i>${texto}</span></li>`;
 const deNiveles = () => [3, 2, 1, 0].map((n) => muestra(`tb-m-${n}`, `${MARCA[n]} ${NIVEL[n]}`));
-function deSumas(maximo) {
-  const tonos = new Map();
-  for (let n = maximo; n >= 0; n -= 1) tonos.set(quinto(n, maximo), [...(tonos.get(quinto(n, maximo)) || []), n]);
-  return [...tonos].map(([t, l]) => muestra(`tb-m-t${t}`, l.length > 1 ? `${l.at(-1)} a ${l[0]}` : l[0]));
-}
+const deSumas = () => [5, 4, 3, 2, 1].map((t) => muestra(`tb-m-t${t}`, `hasta ${20 * t}\u00a0%`)).concat(muestra('tb-m-t0', '0'));
 
 export function mapa(p, elegido, geo) {
   const c = capa(p, elegido), t = p.temas.find((x) => x.id === elegido), viejos = p.temas.filter((x) => x.atrasado).map((x) => x.nombre);
-  const nota = t ? t.regla : html`Suma de los temas al día, de 0 a ${p.maximo}. ${viejos.length ? html`<b>No se suma por atrasado: ${viejos.join(', ')}.</b> ` : ''}Borde grueso: aislado.`;
+  const nota = t ? t.regla : html`El número es la suma de los temas al día, de 0 a ${p.maximo}; el tono, qué parte es del máximo posible con lo que se sabe. Con asterisco, falta algún tema. ${viejos.length ? html`<b>No se suma por atrasado: ${viejos.join(', ')}.</b> ` : ''}Borde grueso: aislado.`;
   return html`<header><h2>${c.titulo}</h2>${t ? html`<button type="button" class="tb-btn" data-tema="">Ver los temas juntos</button>` : html`<span class="tb-nota">toque un departamento</span>`}</header>
     <div class="tb-mapa-caja">${geo.pais ? mapaPais(c, geo.pais) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). La lista está completa.` : 'Cargando el mapa…'}</p>`}</div>
-    <ul class="tb-leyenda-m" aria-label="Leyenda del mapa">${t ? deNiveles() : deSumas(p.maximo)}${muestra('tb-m-sd', 'Sin dato')}</ul>
+    <ul class="tb-leyenda-m" aria-label="Leyenda del mapa">${t ? deNiveles() : deSumas()}${muestra('tb-m-sd', 'Sin dato')}</ul>
     <p class="tb-nota">${nota} Criterio del equipo, no un nivel oficial.</p>`;
 }
 
 // --- Dónde está peor --------------------------------------------------------------------------------------------------------
 
 const renglon = (p, depto) => (f) => html`<tr class="${f.codigo === depto ? 'ali-elegido' : ''}"><th scope="row"><button type="button" class="tb-link" data-ver="${f.codigo}" aria-pressed="${f.codigo === depto}">${f.nombre}</button></th>
-  ${p.temas.map((t) => html`<td class="${t.atrasado ? 'ali-viejo' : ''}">${luzDe(f.temas[t.id].nivel)}</td>`)}<td class="ali-suma"><b>${f.suma}</b></td></tr>`;
+  ${p.temas.map((t) => html`<td class="${t.atrasado ? 'ali-viejo' : ''}">${luzDe(f.temas[t.id].nivel)}</td>`)}<td class="ali-suma"><b>${f.suma}</b>${f.faltan.length ? html`<small> de ${f.de}*</small>` : ''}</td></tr>`;
 
 export const ranking = (p, depto) => html`<header><h2>Dónde está peor</h2><span class="tb-nota">de 25 departamentos</span></header>
   <div class="ali-corre" role="region" tabindex="0" aria-label="Los 25 departamentos, del peor al mejor"><table class="tb-tabla ali-tabla"><thead><tr><th scope="col">Departamento</th>${p.temas.map((t) => html`<th scope="col"><abbr title="${t.nombre}">${t.corto}</abbr></th>`)}<th scope="col">Suma</th></tr></thead><tbody>${p.filas.map(renglon(p, depto))}</tbody></table></div>
-  <p class="tb-nota ali-clave">${[3, 2, 1, 0, null].map((n) => html`<span>${luzDe(n)} <span aria-hidden="true">${n === null ? 'Sin dato' : NIVEL[n]}</span></span>`)}</p>`;
+  <p class="tb-nota ali-clave">${[3, 2, 1, 0, null].map((n) => html`<span>${luzDe(n)} <span aria-hidden="true">${n === null ? 'Sin dato' : NIVEL[n]}</span></span>`)}${p.filas.some((f) => f.faltan.length) ? html`<span>* le falta un tema: la suma es sobre lo que se sabe</span>` : ''}</p>`;
 
 // --- Un departamento --------------------------------------------------------------------------------------------------------
 
@@ -94,11 +89,11 @@ const ficha = (p, f) => (t) => html`<section class="tb-panel ali-ficha"><h3>${lu
 export function departamento(p, depto) {
   const f = p.filas.find((x) => x.codigo === depto), lugar = p.filas.indexOf(f) + 1, orden = [...p.filas].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   return html`<header class="ali-cab"><h2 tabindex="-1">${f.nombre}</h2><label>Departamento <select name="depto">${orden.map((x) => html`<option value="${x.codigo}" ${x === f ? html`selected` : ''}>${x.nombre}</option>`)}</select></label>
-    <span class="tb-nota">puesto ${lugar} de ${p.filas.length}; suma ${f.suma} de ${p.maximo}</span></header>${hechos(p.doc, depto)}<div class="ali-fichas">${p.temas.map(ficha(p, f))}</div>`;
+    <span class="tb-nota">puesto ${lugar} de ${p.filas.length}; suma ${dichaSuma(f)}</span></header>${hechos(p.doc, depto)}<div class="ali-fichas">${p.temas.map(ficha(p, f))}</div>`;
 }
 
 // --- Cómo se calcula ----------------------------------------------------------------------------------------------------------
 
-export const metodo = (p) => html`<details class="ali-metodo"><summary>Cómo se calcula cada nivel y de dónde sale</summary><dl>${TEMAS.map((t) => html`<dt>${t.nombre}</dt><dd>${t.regla} ${p.doc.fuentes.filter((x) => t.fuentes.includes(x.id)).map((x) => html`${enlace(x.url, x.institucion)} (al ${fechaCorta(x.datosHasta)} de ${x.datosHasta.slice(0, 4)}). `)}</dd>`)}</dl>
+export const metodo = (p) => html`<details class="ali-metodo"><summary>Cómo se calcula cada nivel y de dónde sale</summary><dl>${TEMAS.map((t) => html`<dt>${t.nombre}</dt><dd>${t.regla} ${p.doc.fuentes.filter((x) => t.fuentes.includes(x.id)).map((x) => html`${enlace(x.url, x.institucion)} (al ${fechaConAno(x.datosHasta, Date.now())}). `)}</dd>`)}</dl>
   <p>Las entradas se cuentan sobre el mapa de vías de Overture Maps, con datos de ${enlace('https://www.openstreetmap.org/copyright', '© colaboradores de OpenStreetMap')}. Solo rutas nacionales: una trocha o una vía departamental puede seguir abierta.</p>
   <p>Faltan aquí medicinas y precios de combustible: ${cuantos(2, 'tema', 'temas')} con página propia, <a href="#/publico/medicinas">Medicinas</a> y <a href="#/publico/combustible">Combustible</a>.</p></details>`;
