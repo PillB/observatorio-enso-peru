@@ -179,6 +179,28 @@ describe('escribir sin pisar a otro', () => {
     const { revisiones } = await (await pedir(env, 'historial?id=continuidad:DEMO-01', { cookie: c })).json();
     assert.deepEqual(revisiones.map((x) => [x.rev, x.nota, x.autor]), [[2, 'dos', 'canales'], [1, 'uno', 'canales']]);
   });
+
+  for (const [total, partes] of [[200, [200]], [201, [200, 1]], [401, [200, 200, 1]]]) {
+    it(`un historial de ${total} cambios llega entero, sin saltar ni repetir, y dice si falta algo`, async () => {
+      env.TABLERO_DB.sqlite.exec(`WITH RECURSIVE k(i) AS (SELECT 3 UNION ALL SELECT i + 1 FROM k WHERE i < ${total})
+        INSERT INTO registros (demo, tipo, id, rev, corte, autor, confirmaciones, cuerpo, guardado_en)
+        SELECT demo, tipo, id, i, corte, autor, 0, cuerpo, guardado_en FROM registros, k WHERE id = 'continuidad:DEMO-01' AND rev = 2`);
+      const revs = [], tamanos = [];
+      for (let antes = 0; antes !== null;) {
+        const { revisiones, anterior, sigue } = await (await pedir(env, `historial?id=continuidad:DEMO-01${antes ? `&antes=${antes}` : ''}`, { cookie: c })).json();
+        revs.push(...revisiones.map((x) => x.rev));
+        tamanos.push(revisiones.length);
+        assert.equal(anterior?.rev ?? 0, revs.at(-1) - 1, 'la que viene después');
+        antes = sigue;
+      }
+      assert.deepEqual(tamanos, partes);
+      assert.deepEqual(revs, Array.from({ length: total }, (_, i) => total - i));
+    });
+  }
+
+  it('un «antes» que no es una revisión se rechaza', async () => {
+    for (const antes of ['x', '-1', '1.5']) assert.equal((await pedir(env, `historial?id=continuidad:DEMO-01&antes=${antes}`, { cookie: c })).status, 400, antes);
+  });
 });
 
 describe('modo demostración', () => {

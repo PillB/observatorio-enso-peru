@@ -101,6 +101,17 @@ def _espera_que(pg, js: str, arg=None) -> None:
         pg.wait_for_timeout(50)
 
 
+def _que_habia(pg, errores):
+    """Lo que hacía falta para diagnosticar una espera vencida y no quedaba: la dirección (¿la reescribió la vista
+    anterior?), lo pintado y los errores de la página (una falla al cambiar de vista se perdía tras el TimeoutError)."""
+    # Primero lo que no le pide nada a la página: si quedó colgada, lo de abajo no contesta.
+    print(f"dirección: {pg.url}\nerrores de la página: {errores}", flush=True)
+    try:
+        print(f"pintado: {pg.locator('main h1').all_inner_texts()}")
+    except Exception as e:  # que no tape la falla original
+        print(f"no se pudo leer lo pintado: {e}")
+
+
 @contextmanager
 def abre(browser, base, dia, noticias, tam=COMPUTADORA, ruta="#/noticias", version="A", vista="resumen", ahora=AHORA, espera=".amap", **ctx_kw):  # noqa: F811
     """Una visita con ese día. Al salir, la consola no puede tener errores."""
@@ -118,7 +129,11 @@ def abre(browser, base, dia, noticias, tam=COMPUTADORA, ruta="#/noticias", versi
     try:
         pg.goto(f"{base}{ruta}")
         pg.wait_for_selector(espera, timeout=20000)
-        yield pg
+        try:
+            yield pg
+        except BaseException:
+            _que_habia(pg, errores)
+            raise
         assert not errores, errores
     finally:
         ctx.close()

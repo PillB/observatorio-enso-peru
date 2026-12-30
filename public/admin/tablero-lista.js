@@ -67,8 +67,37 @@ function revision(tipo, x, anterior) {
 }
 
 export async function abreHistorial(cx, tipo, f) {
-  const { revisiones } = await api(`historial?id=${encodeURIComponent(f.id)}`);
-  cx.dialogo(`Historial: ${f.titulo}`, h('ol', { class: 'gc-list' }, revisiones.map((x, i) => revision(tipo, x, revisiones[i + 1]))));
+  const pide = (antes) => api(`historial?id=${encodeURIComponent(f.id)}${antes ? `&antes=${antes}` : ''}`);
+  const lista = h('ol', { class: 'gc-list' }), cuantas = h('p', { class: 'muted', role: 'status' }), alerta = h('p', { class: 'gc-error', role: 'alert' });
+  const mas = h('button', { type: 'button', class: 'btn', onclick: verMas }, 'Ver cambios anteriores');
+  let desde = null, pidiendo = false;
+
+  function agrega({ revisiones, anterior, sigue }) {
+    const nuevas = revisiones.map((x, i) => revision(tipo, x, revisiones[i + 1] ?? anterior));
+    lista.append(...nuevas);
+    desde = sigue;
+    mas.hidden = !sigue;
+    const van = lista.children.length;
+    if (sigue) pon(cuantas, `Se ven los ${van} cambios más nuevos. Hay más.`);
+    else if (van > revisiones.length) pon(cuantas, `Se ven los ${van} cambios, hasta el primero que su cuenta puede ver.`);
+    return nuevas[0];
+  }
+  async function verMas() {
+    if (pidiendo) return;
+    pidiendo = true;
+    pon(alerta);
+    try {
+      const foco = agrega(await pide(desde)) || cuantas; // una parte puede no traer nada que esta cuenta vea
+      foco.setAttribute('tabindex', '-1');
+      foco.focus(); // se sigue leyendo donde se estaba, aunque el botón ya no esté
+    } catch (e) {
+      cx.falla(e, (texto) => pon(alerta, texto));
+    } finally {
+      pidiendo = false;
+    }
+  }
+  agrega(await pide());
+  cx.dialogo(`Historial: ${f.titulo}`, h('div', {}, cuantas, lista, alerta, mas));
 }
 
 // --- «Sin cambios desde la última carga» -----------------------------------------------------------------------------
