@@ -52,7 +52,7 @@ const dePrecios = (doc, ahora) => html`<li>${chip(...(viejo(doc, ahora) ? ['atra
 export function pagina(id, doc, ahora, vista = {}) {
   const { tema, fuentes, nota } = TEMAS[id];
   const suyas = doc?.fuentes.filter((f) => fuentes.test(f.id)) ?? [];
-  if (!suyas.length) return html`<p>Sin dato: todavía no llegó la lectura de este tema.</p>${susPrecios(tema, ahora, vista)}`;
+  if (!suyas.length) return html`<h2 class="te-dice">Sin dato: todavía no llegó la lectura de este tema.</h2>${susPrecios(tema, ahora, vista)}`;
   const f = afuera({ externo: doc, interno: null, prospectiva: null }, ahora).find((x) => x.id === tema);
   return html`${doc.demo ? html`<p class="tb-demo">Datos de ejemplo: no describen la situación real.</p>` : ''}
     <h2 class="te-dice">${chip(f.chip, f.palabra)} ${f.texto}</h2>${f.propio ? html`<p class="tb-nota">El color es criterio del tablero, no un nivel oficial.</p>` : ''}

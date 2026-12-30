@@ -13,7 +13,7 @@ El lugar se propuso con dos imágenes y lo aceptaron los dos equipos en el canal
 | R5 | `combustibles.js`, el contrato, un paso en `observatory.yml` y su fila en «Indicadores» | `test_lo_que_no_cumple_su_contrato_no_se_publica_y_queda_dicho` |
 | R6 | 11 errores puestos a mano en la pantalla, con la copia intacta en verde primero. Tres no se vieron: uno sobraba y se quitó del código, y dos llevan ahora su prueba. Otros 10 daños en el documento, cada uno por su regla | `tablero-combustibles.test.mjs` |
 | R7 | Sin rama, archivo cortado, un campo de más, otra unidad, media lista, sin MINEM y la fuente que deja de cambiar | `test_lo_que_no_cumple_su_contrato_no_se_publica_y_queda_dicho`, `test_si_no_llega_el_archivo_las_emergencias_siguen_y_el_cuadro_dice_sin_dato` |
-| R8 | La prueba de teclado halló una falla antes de publicar: al dibujar otra vez las listas, escribir «Tumbes» dejaba a la persona en Tacna. Falta ver la primera lectura real, porque la rama todavía no existe | Sin prueba: es un informe |
+| R8 | La prueba de teclado halló una falla antes de publicar: al dibujar otra vez las listas, escribir «Tumbes» dejaba a la persona en Tacna. `test_cada_subpestana_registrada_cumple_la_vara` halló otra: sin la lectura del MINEM, el título del cuadro saltaba un nivel; ahora «Sin dato» es el titular. Falta ver la primera lectura real, porque la rama todavía no existe | Sin prueba: es un informe |
 
 ## Decision red team
 
