@@ -318,6 +318,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-mapa-svg .tb-cauces .tb-orilla { stroke: var(--bg-elev); stroke-linejoin: round; } .tb-mapa-svg .tb-cauces .tb-orilla-f { stroke-width: 2.3px; } .tb-mapa-svg .tb-cauces .tb-orilla-g { stroke-width: 3px; }
 .tb-mapa-svg .tb-cauces .tb-qda { stroke-width: 0.8px; } .tb-mapa-svg .tb-cauces .tb-toca { stroke: transparent; stroke-width: 6px; } /* una línea tan delgada no se alcanza con el puntero */
 .tb-cauces :is(.tb-toca, .tb-rio, .tb-rio-a) { pointer-events: auto; } .tb-mapa-svg:has([data-depto]) .tb-cauces * { pointer-events: none; }
+.tb-sobre { pointer-events: none; } .tb-mapa-svg .tb-sobre path { fill: none; stroke-width: 1.5px; stroke-linejoin: round; } .tb-mapa-svg .tb-sobre .tb-sobre-2 { stroke: var(--amap-r2); } .tb-mapa-svg .tb-sobre .tb-sobre-3 { stroke: var(--amap-r3); }
 .tb-pie-cauces { margin: 0; font-size: 0.78rem; line-height: 1.25; } .tb-pie-cauces i { display: inline-block; vertical-align: middle; margin: 0 0.25em 0 0.4em; width: 1.2em; border-top: 2px solid var(--tb-agua); } .tb-pie-cauces i:first-child { margin-left: 0; }
 .tb-pie-cauces .tb-m-qda { border-top-width: 1px; }
 .tb-m-pin { background: var(--pin); color: var(--pin-ink); } .tb-leyenda-m i.tb-m-pin { border-radius: 50%; width: 0.9em; }

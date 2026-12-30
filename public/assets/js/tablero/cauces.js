@@ -3,7 +3,16 @@
 import { html } from '../lib/dom.js';
 import { pideJson } from './cortes-geo.js';
 
-/** ``datos``: {pais, '01': …}. Lo que falla se vuelve a pedir la próxima vez. */
+const DEL_PAIS = ['anchos', 'rios'], DE_UNO = [...DEL_PAIS, 'chicos', 'quebradas'];
+const sonTrazos = (l) => Array.isArray(l) && l.every((x) => Array.isArray(x) && typeof x[1] === 'string');
+/** El archivo tal como lo dibuja el mapa, o una falla: con otra forma detenía el mapa entero, y sin ningún trazo diría que ahí no hay ríos. */
+function revisa(doc, clave) {
+  const listas = (clave === 'pais' ? DEL_PAIS : DE_UNO).map((k) => doc?.[k]);
+  if (!listas.every(sonTrazos) || !listas.some((l) => l.length)) throw new Error(`el archivo de ríos «${clave}» llegó con otra forma`);
+  return doc;
+}
+
+/** ``datos``: {pais, '01': …}. Lo que falla, o llega con otra forma, se vuelve a pedir la próxima vez. */
 export function cauces({ avisa, pide = pideJson }) {
   const datos = {}, pedidos = new Set(), fallaron = new Set();
   return {
@@ -12,7 +21,7 @@ export function cauces({ avisa, pide = pideJson }) {
     async trae(clave) {
       if (pedidos.has(clave)) return;
       pedidos.add(clave);
-      try { datos[clave] = await pide(`assets/capas/rios/${clave}.json`); fallaron.delete(clave); } catch { pedidos.delete(clave); fallaron.add(clave); }
+      try { datos[clave] = revisa(await pide(`assets/capas/rios/${clave}.json`), clave); fallaron.delete(clave); } catch { pedidos.delete(clave); fallaron.add(clave); }
       avisa();
     },
   };

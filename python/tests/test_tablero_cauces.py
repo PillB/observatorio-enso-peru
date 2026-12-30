@@ -160,6 +160,85 @@ def test_en_el_callao_el_rimac_y_el_chillon_llegan_al_mar():
         assert min(lon) < boca + 0.02 and (max(lon) - min(lon)) * 108.9 > 4, (rio, min(lon), max(lon))  # km de este a oeste
 
 
+def _puntos(d: str) -> list[list[tuple[float, float]]]:
+    """Los trazos «M x y l dx dy … z», en coordenadas del mapa."""
+    out: list = []
+    x = y = 0.0
+    for orden, resto in re.findall(r"([MLl])([^MLlZz]*)", d):
+        n = [float(v) for v in re.findall(r"-?\d*\.?\d+", resto)]
+        if orden == "M":
+            out.append([])
+        for dx, dy in zip(n[::2], n[1::2]):
+            x, y = (x + dx, y + dy) if orden == "l" else (dx, dy)
+            out[-1].append((x, y))
+    return out
+
+
+def _grosor(clase: str) -> float:
+    css = (RAIZ / "public/assets/css/tablero.css").read_text(encoding="utf-8")
+    return float(re.search(rf"\.tb-mapa-svg {re.escape(clase)} {{[^}}]*stroke-width: ([\d.]+)px", css)[1])
+
+
+MUESTRAS = 4  # por lado de píxel
+
+
+def _agua(mapa: dict, k: float):
+    """Lo que cubren los ríos del país: su borde claro y el ancho del cauce. ``k``: muestras por unidad del mapa."""
+    imagen, dibujo = pytest.importorskip("PIL.Image"), pytest.importorskip("PIL.ImageDraw")
+    agua = imagen.new("L", (int(mapa["width"] * k) + 9, int(mapa["height"] * k) + 9))
+    pincel, doc = dibujo.Draw(agua), _doc("pais")
+    for grupo, orilla in (("anchos", ".tb-cauces .tb-orilla-f"), ("rios", ".tb-cauces .tb-orilla-g")):
+        for son in ([(x * k, y * k) for x, y in linea] for _, d in doc[grupo] for linea in _puntos(d)):
+            pincel.line(son, fill=1, width=round(_grosor(orilla) * MUESTRAS), joint="curve")
+            if grupo == "anchos":
+                pincel.polygon(son, fill=1)
+    return agua
+
+
+def _tinta(formas: list, tam: list[int], contorno: float = 0) -> bytes:
+    """Lo que pinta un distrito: su relleno o, con ``contorno``, solo su borde de ese grosor."""
+    from PIL import Image, ImageDraw
+
+    hoja = Image.new("L", tam)
+    for son in formas:
+        if contorno:
+            ImageDraw.Draw(hoja).line([*son, son[0]], fill=1, width=round(contorno * MUESTRAS))
+        else:
+            ImageDraw.Draw(hoja).polygon(son, fill=1)
+    return hoja.tobytes()
+
+
+def _de_uno(trazo: str, agua, k: float, contorno: float) -> tuple[float, float]:
+    """(los píxeles de un distrito, los que se ven), si está en rojo."""
+    formas = [[(x * k, y * k) for x, y in t] for t in _puntos(trazo)]
+    xs, ys = zip(*sum(formas, []))
+    x0, y0 = int(min(xs)), int(min(ys))
+    tam = [int(max(xs)) - x0 + 2, int(max(ys)) - y0 + 2]
+    formas = [[(x - x0, y - y0) for x, y in t] for t in formas]
+    suyo, rio = _tinta(formas, tam), agua.crop((x0, y0, x0 + tam[0], y0 + tam[1])).tobytes()
+    borde = _tinta(formas, tam, contorno) if contorno else bytes(len(suyo))
+    return sum(suyo) / MUESTRAS ** 2, sum(s and (b or not r) for s, r, b in zip(suyo, rio, borde)) / MUESTRAS ** 2
+
+
+def _a_la_vista(ancho_px: int, contorno: float) -> dict[str, tuple[float, float]]:
+    publico = RAIZ / "public/assets"
+    mapa = json.loads((publico / "peru-map.json").read_text(encoding="utf-8"))
+    k = ancho_px * MUESTRAS / mapa["width"]
+    agua = _agua(mapa, k)
+    distritos = (json.loads((publico / f"distritos/{d}.json").read_text(encoding="utf-8"))["districts"] for d in DEPTOS)
+    return {codigo: _de_uno(trazo, agua, k, contorno) for suyos in distritos for codigo, trazo in suyos.items()}
+
+
+def test_un_rio_no_esconde_un_distrito_en_rojo():
+    """Corrales (Tumbes), a 400 px de ancho, se quedaba con menos de la mitad de su rojo; a 180 px, el ancho de un teléfono, con nada."""
+    grosor = _grosor(".tb-sobre path")
+    sin, con = _a_la_vista(400, 0), _a_la_vista(400, grosor)
+    assert sin["240102"][1] < sin["240102"][0] / 2, "si ya no lo tapan, esta prueba no mide nada"
+    assert len(con) == 1891 and [c for c, (son, ve) in con.items() if ve < son / 2] == []
+    son, ve = _a_la_vista(180, grosor)["240102"]
+    assert ve > son / 2
+
+
 class _Ign:
     """Un servicio que dice tener ``total`` y da páginas más cortas que las pedidas."""
 
@@ -342,9 +421,10 @@ def test_si_los_distritos_no_llegan_el_pie_habla_del_pais_que_se_ve(abre, dia_re
 
 
 @pytest.mark.browser
-def test_si_los_rios_no_cargan_lo_dice_y_el_mapa_sigue(abre, dia_real):  # noqa: F811
+@pytest.mark.parametrize(("estado", "cuerpo"), [(503, ""), (200, "{}")], ids=["no-responde", "con-otra-forma"])
+def test_si_los_rios_no_cargan_lo_dice_y_el_mapa_sigue(abre, dia_real, estado, cuerpo):  # noqa: F811
     page, _ = abre(dia_real)
-    page.route("**/capas/rios/*.json", lambda r: r.fulfill(status=503, body=""))
+    page.route("**/capas/rios/*.json", lambda r: r.fulfill(status=estado, body=cuerpo, content_type="application/json"))
     page.locator(BOTON).click()
     page.wait_for_selector(".tb-pie-cauces:has-text('no cargaron')")
     assert page.locator("[data-aparte='mapa'] path[data-depto]").count() == 25
