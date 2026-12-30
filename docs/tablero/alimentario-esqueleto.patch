@@ -1,0 +1,196 @@
+diff --git a/public/assets/js/tablero/acceso.js b/public/assets/js/tablero/acceso.js
+index 32574db3a..a889dead9 100644
+--- a/public/assets/js/tablero/acceso.js
++++ b/public/assets/js/tablero/acceso.js
+@@ -6,13 +6,14 @@ export const PANTALLAS = {
+   2: { id: 'viene', href: '#/viene', nombre: 'Lo que viene' },
+   3: { id: 'detalle', href: '#/detalle', nombre: 'Detalle' },
+   4: { id: 'indicadores', href: '#/indicadores', nombre: 'Indicadores' },
++  5: { id: 'alimentario', orden: 1.5, permiso: 'amanecio', href: '#/alimentario', nombre: 'Alimentario' },
+ };
+ const NUMEROS = Object.keys(PANTALLAS).map(Number);
+ 
+ /** Un servidor que no dice qué incluye la cuenta es el de antes: ahí quien entra ve todo. */
+-export const TODO = { pantallas: NUMEROS.map((n) => PANTALLAS[n].id), interno: true };
++export const TODO = { pantallas: NUMEROS.filter((n) => !PANTALLAS[n].permiso).map((n) => PANTALLAS[n].id), interno: true };
+ 
+-export const incluye = (acceso, n) => acceso.pantallas.includes(PANTALLAS[n].id);
++export const incluye = (acceso, n) => acceso.pantallas.includes(PANTALLAS[n].permiso || PANTALLAS[n].id);
+ export const lasQueVe = (acceso) => NUMEROS.filter((n) => incluye(acceso, n));
+ 
+ /** La pantalla que se muestra: la que pide la dirección o, si la cuenta no la incluye, la primera que sí. */
+@@ -34,8 +35,8 @@ export const seQuita = (antes, ahora) => (antes.interno && !ahora.interno) || an
+ const DE_VIENE = ['continuidad', 'infraestructura'];
+ export const susBloques = (bloques, acceso) => (bloques && lasQueVe(acceso).join() === '2' ? bloques.filter((b) => DE_VIENE.includes(b.id)) : bloques);
+ 
+-const ENLACE = /<a\b[^>]*\bhref="#\/(viene|detalle|indicadores|)(?:\/[^"]*)?"[^>]*>(.*?)<\/a>/gs;
+-const NUMERO = { '': 1, viene: 2, detalle: 3, indicadores: 4 };
++const ENLACE = /<a\b[^>]*\bhref="#\/(viene|detalle|indicadores|alimentario|)(?:\/[^"]*)?"[^>]*>(.*?)<\/a>/gs;
++const NUMERO = { '': 1, viene: 2, detalle: 3, indicadores: 4, alimentario: 5 };
+ /** Un enlace a una pantalla que la cuenta no incluye queda como texto. */
+ export const sinEnlaces = (texto, acceso) => texto.replace(ENLACE, (todo, a, adentro) => (incluye(acceso, NUMERO[a]) ? todo : `<span>${adentro}</span>`));
+ 
+diff --git a/public/assets/js/tablero/app.js b/public/assets/js/tablero/app.js
+index fb1a4d5f5..d4c0ee433 100644
+--- a/public/assets/js/tablero/app.js
++++ b/public/assets/js/tablero/app.js
+@@ -33,6 +33,7 @@ import { detalleElegido } from './elegir.js';
+ import { explicador } from './explica.js';
+ import { fueraDeVista } from './fuera-de-vista.js';
+ import { lectura } from './lectura.js';
++import { pantallaAlimentario } from './pantalla-alimentario.js';
+ import { mapaVivo } from './mapa-vivo.js';
+ import { menu } from './menu.js';
+ import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
+@@ -62,7 +63,7 @@ import { diaLima, fechaCorta, reloj } from './tiempo.js';
+ import { conLoUltimo } from './ultimo.js';
+ 
+ const API = '/api/tablero/';
+-const RUTAS = { '#/viene': 2, '#/indicadores': 4 };
++const RUTAS = { '#/viene': 2, '#/indicadores': 4, '#/alimentario': 5 };
+ /** Cuánto se espera a saber si hay sesión antes de mostrar el ingreso: sin eso, un servidor colgado deja la página en blanco. */
+ const LENTO = 2e3;
+ let vista = null; // lo último dibujado: de aquí sale el detalle
+@@ -186,6 +187,7 @@ const FRASE = {
+   2: (v) => (v.proximo ? v.proximo.titular : 'Sin proyección de lluvia vigente'),
+   3: queAbre,
+   4: queAbre,
++  5: queAbre,
+ };
+ 
+ /** Quién informa lo del titular y a qué hora. Va a su lado; en el televisor no cabe ahí y va primero en la franja. */
+@@ -203,7 +205,7 @@ const elSelector = (va) => (va ? propia.periodos() : '');
+ function cabecera(v, e, enPanel) {
+   const frase = FRASE[pantallaActual()](v);
+   return html`<header class="tb-cab"><div class="tb-cab-1"><h1${String(frase).length > LARGA ? html` class="tb-larga"` : ''}>${frase}</h1>${alLado(v)}${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
+-    <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul>${menu(lasQueVe(e.acceso), SUBPESTANAS, pantallaActual())}
++    <div class="tb-cab-2">${elSelector([1, 4, 5].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul>${menu(lasQueVe(e.acceso), SUBPESTANAS, pantallaActual())}
+     <div class="tb-botones">${modo.activo() ? '' : propia.boton()}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${deSala()}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
+     <div class="tb-avisos" role="status">${[...porQueOtra(e.acceso, pedida(), location.hash), ...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : propia.avisos())].map((a) => html`<p>${a}</p>`)}</div></header>`;
+ }
+@@ -217,6 +219,8 @@ function hojaDetalle(e) {
+ /** «Indicadores» también se arma solo si se mira. */
+ const hojaIndicadores = (e) => (pantallaActual() === 4 ? hoja(4, pantalla4(indicadores(), vista.t), e) : '');
+ 
++const hojaAlimentario = (e, v) => (pantallaActual() === 5 ? hoja(5, pantallaAlimentario(v, v.t), e) : '');
++
+ /** Nada que mostrar todavía: solo el ingreso, con lo que falló si algo falló. */
+ function dibujaIngreso(e) {
+   pantallas.borra();
+@@ -286,7 +290,7 @@ function dibuja(e) {
+   const siempre = { 1: () => pantalla1({ ...v, selector: elPeriodo(enPanel), novedades }, v.t), 2: () => pantalla2(v, v.t) };
+   pantallas.pinta(sinEnlaces(html`${cabecera(vista, e, enPanel)}
+     ${[1, 2].filter((n) => lasQueVe(e.acceso).includes(n)).map((n) => hoja(n, siempre[n](), e))}
+-    ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString(), e.acceso));
++    ${hojaDetalle(e)}${hojaIndicadores(e)}${hojaAlimentario(e, v)}`.toString(), e.acceso));
+   temasLejos.mira(); // antes que nadie mida la página: recién dibujado, el renglón nombra todos
+   mapa.pinta();
+   atencion.pinta(vista, e.ultima);
+diff --git a/public/assets/js/tablero/disposicion.js b/public/assets/js/tablero/disposicion.js
+index 9220f3558..8e76c0a1f 100644
+--- a/public/assets/js/tablero/disposicion.js
++++ b/public/assets/js/tablero/disposicion.js
+@@ -92,6 +92,6 @@ export function personaliza(v, pref, { altos, ids }) {
+   const { plegadas } = pref;
+   return {
+     ...v, temas: temas.quedan, bloques: v.bloques && bloques.quedan, quitado: { temas, bloques },
+-    disposicion: { amanecio: renglones(pref, 'amanecio'), viene: renglones(pref, 'viene'), plegadas, anchos: pref.anchos, pliega: true },
++    disposicion: { amanecio: renglones(pref, 'amanecio'), viene: renglones(pref, 'viene'), alimentario: renglones(pref, 'alimentario'), plegadas, anchos: pref.anchos, pliega: true },
+   };
+ }
+diff --git a/public/assets/js/tablero/menu.js b/public/assets/js/tablero/menu.js
+index 1c5c7a180..f51165714 100644
+--- a/public/assets/js/tablero/menu.js
++++ b/public/assets/js/tablero/menu.js
+@@ -5,7 +5,7 @@ import { PANTALLAS } from './acceso.js';
+ 
+ /** Los renglones del menú en su orden. ``antesDe``: el número de la pantalla a cuya izquierda va, la vea o no la cuenta. */
+ export function renglones(ve, lista) {
+-  const pantallas = ve.map((n) => ({ orden: n, id: n, href: PANTALLAS[n].href, nombre: PANTALLAS[n].nombre }));
++  const pantallas = ve.map((n) => ({ orden: PANTALLAS[n].orden || n, id: n, href: PANTALLAS[n].href, nombre: PANTALLAS[n].nombre }));
+   const entre = lista.filter((s) => s.antesDe).map((s) => ({ orden: s.antesDe - 0.5, id: s.id, href: `#/publico/${s.id}`, nombre: s.nombre }));
+   const resto = lista.length ? [{ orden: Infinity, id: 'publico', href: '#/publico', nombre: 'Datos públicos' }] : [];
+   return [...pantallas, ...entre, ...resto].sort((a, b) => a.orden - b.orden || 0);
+diff --git a/public/assets/js/tablero/paneles.js b/public/assets/js/tablero/paneles.js
+index bd8185bb1..fd1c94b22 100644
+--- a/public/assets/js/tablero/paneles.js
++++ b/public/assets/js/tablero/paneles.js
+@@ -8,7 +8,7 @@ import { DE_SIEMPRE, esLaUltima, renglones, SE_PLIEGAN, SECCION } from './prefer
+ 
+ /** Las secciones como van en papel y en la sala, que no siguen la vista de nadie: ahí un título que pliega no haría nada a la vista
+  * y le cambiaría la suya a quien mire después. ``pliega``: si se puede plegar. */
+-export const DISPOSICION = { amanecio: renglones(DE_SIEMPRE, 'amanecio'), viene: renglones(DE_SIEMPRE, 'viene'), plegadas: [], anchos: {}, pliega: false };
++export const DISPOSICION = { amanecio: renglones(DE_SIEMPRE, 'amanecio'), viene: renglones(DE_SIEMPRE, 'viene'), alimentario: renglones(DE_SIEMPRE, 'alimentario'), plegadas: [], anchos: {}, pliega: false };
+ 
+ /** El título es el botón que pliega: su nombre no cambia y el lector de pantalla dice si está abierto. */
+ const titulo = (id, abierta, pliega = true) => html`<h2 id="t-${id}">${pliega && SE_PLIEGAN.includes(id) ? html`<button type="button" class="tb-pliega" data-pliega="${id}" aria-expanded="${String(abierta)}" title="${abierta ? 'Plegar a un lado' : 'Abrir'}">${SECCION[id]}</button>` : SECCION[id]}</h2>`;
+diff --git a/public/assets/js/tablero/pantalla-alimentario.js b/public/assets/js/tablero/pantalla-alimentario.js
+new file mode 100644
+index 000000000..fc80994c8
+--- /dev/null
++++ b/public/assets/js/tablero/pantalla-alimentario.js
+@@ -0,0 +1,6 @@
++import { html } from '../lib/dom.js';
++import { DISPOSICION, paneles } from './paneles.js';
++export function pantallaAlimentario({ temas, demo, disposicion = DISPOSICION }) {
++  const d = { externo: demo.externo }, x = (t) => ({ junto: '', demo: d, cuerpo: html`<p>${t}</p>`, resumen: () => [['1', t]] });
++  return html`<div class="tb-p1 tb-p5">${paneles({ 'comida-temas': x('uno ' + temas.length), 'mapa-comida': x('dos'), 'comida-donde': x('tres') }, disposicion, 'alimentario')}</div>`;
++}
+diff --git a/public/assets/js/tablero/personalizar.js b/public/assets/js/tablero/personalizar.js
+index 805b6673c..3762cc909 100644
+--- a/public/assets/js/tablero/personalizar.js
++++ b/public/assets/js/tablero/personalizar.js
+@@ -20,15 +20,15 @@ import { chip } from './piezas.js';
+ import { periodoDe, PERIODOS } from './periodo.js';
+ import { pintor } from './redibujo.js';
+ 
+-const PANTALLA = { 1: 'amanecio', 2: 'viene' };
+-const NOMBRE = { amanecio: 'Cómo amaneció', viene: 'Lo que viene' };
++const PANTALLA = { 1: 'amanecio', 2: 'viene', 5: 'alimentario' };
++const NOMBRE = { amanecio: 'Cómo amaneció', viene: 'Lo que viene', alimentario: 'Alimentario' };
+ /** Lo que se espera antes de decir un cambio: antes, la voz que lee el botón lo tapa, y cinco toques seguidos serían cinco avisos. */
+ const CALLA = 500;
+ /** Con tantos elementos o más, llevar el último al principio pide un botón propio. */
+ const LARGA = 6;
+ 
+ /** Las listas que se ordenan en cada pantalla. */
+-const DE_CADA = { amanecio: ['amanecio', 'tarjetas', 'bloques'], viene: ['viene'] };
++const DE_CADA = { amanecio: ['amanecio', 'tarjetas', 'bloques'], viene: ['viene'], alimentario: ['alimentario'] };
+ 
+ // --- La ventana ----------------------------------------------------------------------------------------------------
+ 
+diff --git a/public/assets/js/tablero/preferencias.js b/public/assets/js/tablero/preferencias.js
+index b3bb0e5fd..830922895 100644
+--- a/public/assets/js/tablero/preferencias.js
++++ b/public/assets/js/tablero/preferencias.js
+@@ -19,15 +19,15 @@ export const NO_SE_LEE = 'No se pudo leer la vista que tenía guardada: se muest
+ export const EN_PARTE = 'Una parte de la vista que tenía guardada no se pudo leer o no cupo, y quedó como la original: revise en «Personalizar» los indicadores, el cálculo del color y el ancho de las secciones.';
+ 
+ /** Las secciones de cada pantalla, en el orden de siempre, y su nombre. */
+-export const SECCIONES = { amanecio: ['afuera', 'mapa', 'adentro'], viene: ['previstos', 'mapa-viene', 'medidas'] };
+-export const SECCION = { afuera: 'Frente externo', mapa: 'Mapa', adentro: 'Frente interno', previstos: 'Frente externo', 'mapa-viene': 'Mapa', medidas: 'Medidas y señales' };
++export const SECCIONES = { amanecio: ['afuera', 'mapa', 'adentro'], viene: ['previstos', 'mapa-viene', 'medidas'], alimentario: ['comida-temas', 'mapa-comida', 'comida-donde'] };
++export const SECCION = { afuera: 'Frente externo', mapa: 'Mapa', adentro: 'Frente interno', previstos: 'Frente externo', 'mapa-viene': 'Mapa', 'comida-temas': 'Abastecimiento y precios', 'mapa-comida': 'Mapa', 'comida-donde': 'Dónde falta', medidas: 'Medidas y señales' };
+ /** Las que se pliegan a un lado. En «Cómo amaneció» queda siempre una abierta. */
+-export const SE_PLIEGAN = ['afuera', 'mapa', 'adentro', 'mapa-viene', 'medidas'];
++export const SE_PLIEGAN = ['afuera', 'mapa', 'adentro', 'mapa-viene', 'medidas', 'mapa-comida', 'comida-donde'];
+ /** ¿Es la única abierta de «Cómo amaneció»? Plegarla dejaría la pantalla sin nada. */
+ export const esLaUltima = (plegadas, id) => SECCIONES.amanecio.includes(id) && SECCIONES.amanecio.every((x) => x === id || plegadas.includes(x));
+ 
+ /** ``temas`` es de la vista anterior, con doce filas: se acepta al leer y no se usa. Los cinco temas de hoy son ``tarjetas``. */
+-const CON_ORDEN = ['amanecio', 'viene', 'tarjetas', 'bloques', 'temas'];
++const CON_ORDEN = ['amanecio', 'viene', 'alimentario', 'tarjetas', 'bloques', 'temas'];
+ const SE_OCULTAN = ['tarjetas', 'bloques', 'temas'];
+ /** ``ocultos``: qué quitó la persona y cuánto pesaba al quitarlo (``gravedad``, en disposicion.js): si empeora, vuelve. */
+ /** ``marcas``: si quiere ver las marcas de color junto a los números. De siempre no se ven. */
+diff --git a/public/assets/js/tablero/subpestanas.js b/public/assets/js/tablero/subpestanas.js
+index 7b995f7ba..14c8bedb8 100644
+--- a/public/assets/js/tablero/subpestanas.js
++++ b/public/assets/js/tablero/subpestanas.js
+@@ -15,5 +15,5 @@ export const SUBPESTANAS = [
+   { id: 'medicinas', nombre: 'Medicinas', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
+   { id: 'precios', nombre: 'Precios', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
+   { id: 'protestas', nombre: 'Protestas', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
+-  { id: 'alimentos', nombre: 'Alimentos y combustibles', carga: () => import('./publico/alimentos.js'), estilo: 'alimentos.css', antesDe: 2 },
++  { id: 'alimentos', nombre: 'Alimentos y combustibles', carga: () => import('./publico/alimentos.js'), estilo: 'alimentos.css' },
+ ];
