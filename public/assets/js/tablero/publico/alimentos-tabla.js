@@ -42,7 +42,7 @@ export const COLUMNAS = {
   semana: { titulo: () => 'Semana', bajo: () => 'frente a la anterior (promedio)', celda: (x) => semana(x.semana, x) },
   mes: { titulo: (doc) => dice(doc).columna, bajo: (doc) => `al ${diaDe(doc, 'precio')}, ${dice(doc).contra}${dice(doc).promedia ? ' (promedio)' : ''}`, celda: (x, doc) => html`${nota(x, 'precio', html`<b>${cambio(x.mes, 1, dice(doc).promedia ? 1 : 0)}</b>`)}${ast(x)}` },
   anual: { titulo: () => 'Año', bajo: () => 'frente a dic anterior', celda: (x) => cambio(x.anual) },
-  precio: { titulo: () => 'Precio', bajo: () => 'S/ por kg', celda: (x) => (x.precio === null ? SIN : precio(x.precio)) },
+  precio: { titulo: () => 'Precio', bajo: () => 'S/ por kg o envase', celda: (x) => (x.precio === null ? SIN : precio(x.precio)) },
   lima: { titulo: () => 'Llega a Lima', bajo: (doc) => `al ${diaDe(doc, 'lima')}, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : dice(doc).contra}`, celda: (x) => nota(x, 'lima', cambio(x.lima?.mes, -1)) },
   mayor: { titulo: () => 'Al por mayor, Lima', bajo: (doc) => `${alPorMayor(doc)}, ${esDelMes(doc) ? 'frente a 4 sem. antes' : dice(doc).contra}`, celda: (x) => nota(x, 'mayor', cambio(x.mayor?.cambio)) },
   'mayor-precio': { titulo: () => 'Precio al por mayor', bajo: (doc) => `S/ por kg en Lima, ${alPorMayor(doc)}`, celda: (x) => (x.mayor ? precio(x.mayor.precio) : SIN) },

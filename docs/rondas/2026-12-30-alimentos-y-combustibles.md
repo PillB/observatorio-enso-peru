@@ -50,5 +50,5 @@ Propuesta en borrador. Reglas y fuentes: `docs/tablero/alimentos.md`. La primera
 | T863 | Sin fuente, «Motivo sin confirmar» | Escribir como causa el alimento que empuja o el lugar que envía menos | Hoy todas las tarjetas lo dicen |
 | T864 | El pescado entra con precio de Lima y Callao | Esperar a tener más ciudades | Bonito y jurel no tienen mapa |
 | T865 | Pollo en la lista pasa a +6,4 %, la mediana de 18 ciudades. Reemplaza el +7,3 % de T857 | Contar Ayacucho, que tiene un solo día de precio en noviembre | Ayacucho queda sin cambio del mes para el pollo |
-| T866 | La leche es solo la lata de 395 g del SISAP. El tablero la promediaba con la leche fresca y la página la llamaba lata | Un precio por cada tipo de leche | Ayacucho queda sin leche y no hay cambio de un año |
+| T866 | La leche es solo la lata de 395 g del SISAP. El tablero la promediaba con la leche fresca y la página la llamaba lata | Un precio por cada tipo de leche | El costo de Ayacucho y el de Junín van sin leche (Junín pasa de +15,4 % a +16,5 %) y no hay cambio de un año |
 | T867 | El aceite se dice por botella de 900 ml y se convierte a kilos en el costo | Seguir llamándolo kilo | El costo supone 0,92 kg por litro |

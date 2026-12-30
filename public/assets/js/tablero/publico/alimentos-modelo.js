@@ -101,7 +101,7 @@ export const laVista = (doc, id) => { const l = vistas(doc); return l.find((v) =
 export const CORTES = { precio: [0.5, 10, 20, 30, 50], envio: [0, 500, 1000, 2000], soles: [0, 5, 10, 25, 50], cosecha: [0, 10, 25, 50, 75] };
 const tramo = (cortes, v) => cortes.filter((c) => v > c).length;
 
-/** La fuente da la leche por lata: decir «el kilo» la haría ver a menos de la mitad de lo que cuesta. */
+/** La fuente da la leche por lata y el aceite por botella: decir «el kilo» los haría ver más baratos de lo que son. */
 export const porUnidad = (n) => ENVASE[n]?.dice ?? 'el kilo';
 const precioDe = (d, n) => d.alimentos.find((x) => x.n === n);
 function pintaPrecio(d, { alimento: n }, doc) {
