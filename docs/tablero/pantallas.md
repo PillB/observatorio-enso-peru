@@ -94,6 +94,9 @@ casos con lo que hay que hacer. Sigue en «Detalle», y el titular no lo mezcla 
 * **Vías: tres colores.** Rojo, sin paso (el reporte dice «interrumpido»). Con «restringido», naranja si el reporte dice que se pasa por
   un carril, por horas o de manera limitada, o si el daño es de un puente; amarillo, las demás. Solo el rojo es crisis y entra en la
   cinta. Los colores son del equipo (`COLOR` en `reciente.js`); la SUTRAN usa rojo y naranja, sin amarillo.
+* **Vías: dos cifras que cuadran.** Al lado del mapa de vías van el tránsito interrumpido y el tránsito restringido, las dos palabras del MTC; debajo, cada vía cerrada,
+  sin tocar nada, y la cuenta por departamento o por provincia, que termina en su total. Todas las cuentas salen de los conteos del reporte y no de la lista
+  (`capa-vias.js`). Si algo no suma se dice: «Provincia sin precisar» o «El reporte cuenta 15 y la lista trae 14».
 * **Lugar.** Un distrito o una provincia siempre va con su departamento: «Ocoña (Arequipa)». Cada vía dice además su kilómetro.
 * **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes de agua en rojo, vías cortadas y emergencias de suministro. Cada rojo lleva escrito de dónde sale
   y quién lo emite: «Oficial», «Modelo», «Registro manual» o «Criterio operativo del tablero» (cortes, vías y suministro). Si un tema tiene rojos de varios orígenes, van por separado. Cada alerta abre
