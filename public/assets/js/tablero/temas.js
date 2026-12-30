@@ -167,7 +167,7 @@ const TARDE = 'las empresas registran tarde: puede haber más';
 /** Una copia se llama copia; un dato que solo venció dice su motivo. */
 const porQueNoEsDeHoy = (motivo) => (/^Copia/.test(motivo) ? 'es una copia' : corto(motivo || 'Dato atrasado'));
 /** Cuenta también los de días anteriores que siguen sin volver: con cero cortes nuevos, igual se dicen. */
-const sinRetorno = (abiertos) => (abiertos?.valor ? `en total, ${fmtNumber(abiertos.valor)} sin retorno confirmado` : '');
+const sinRetorno = (abiertos) => (abiertos?.valor ? `en total, ${fmtNumber(abiertos.valor)} aún sin retorno` : '');
 /** Las empresas registran tarde: cero es «ninguno registrado», y no que no hubo. Los de una copia van como atrasados, con su hora. */
 function enLuz({ lista }) {
   const i = dePais(lista, 'luz-cortes'), abiertos = dePais(lista, 'luz-abiertos');

@@ -132,11 +132,11 @@ test('el máximo de «Lo más crítico» es el de los temas que se cuentan, y no
 const cortesLuz = (codigo, valor, mas) => ind('luz-cortes', codigo, 'transporte', { valor, unidad: 'cortes', ...mas }), sinRetorno = (valor) => ind('luz-abiertos', 'PE', 'transporte', { valor });
 test('la electricidad entra como un número más de «Servicios esenciales», con su lista y su capa', () => {
   const l = [cortesLuz('PE', 8), sinRetorno(2), cortesLuz('14', 5), cortesLuz('20', 3)], x = tema('servicios', ...l).numeros.find((n) => n.id === 'luz');
-  assert.deepEqual([x.grande, x.que, x.extra, x.linea], ['8', 'cortes de luz en 24 horas', 'en total, 2 sin retorno confirmado', undefined]);
+  assert.deepEqual([x.grande, x.que, x.extra, x.linea], ['8', 'cortes de luz en 24 horas', 'en total, 2 aún sin retorno', undefined]);
   const [t] = cincoTemas(filas(...l)).filter((y) => y.id === 'servicios');
-  assert.match(texto(tarjeta(t, AHORA)), /8 cortes de luz en 24 h, al menos.*en total, 2 sin retorno confirmado/, 'es una cifra grande, como la de agua, y no dice que esté completa');
+  assert.match(texto(tarjeta(t, AHORA)), /8 cortes de luz en 24 h, al menos.*en total, 2 aún sin retorno/, 'es una cifra grande, como la de agua, y no dice que esté completa');
   const cero = tema('servicios', cortesLuz('PE', 0), sinRetorno(2)).numeros.find((n) => n.id === 'luz');
-  assert.deepEqual([cero.grande, cero.corto, cero.extra], ['0', 'cortes de luz registrados en 24 h', 'en total, 2 sin retorno confirmado'], 'sin cortes nuevos, los de antes que no vuelven se siguen diciendo');
+  assert.deepEqual([cero.grande, cero.corto, cero.extra], ['0', 'cortes de luz registrados en 24 h', 'en total, 2 aún sin retorno'], 'sin cortes nuevos, los de antes que no vuelven se siguen diciendo');
   assert.match(x.largo, /las empresas registran tarde/, 'el porqué del «al menos» va en su ventana');
   assert.deepEqual(dondeDe({ id: 'luz' }, filas(...l)).lugares.map((d) => [d.codigo, d.valor]), [['14', 5], ['20', 3]]);
   assert.equal(dondeDe({ id: 'luz' }, filas(cortesLuz('PE', 1), cortesLuz('14', 1))).lugares[0].que, '1 corte registrado en 24 horas');

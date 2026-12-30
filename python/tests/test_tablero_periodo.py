@@ -343,3 +343,12 @@ def test_al_abrir_el_tema_el_cambio_de_la_luz_sale_una_vez(abre, dia_29):  # noq
     page.locator("[data-tema=servicios]").first.click()
     texto = page.locator("#detalle .tb-kpi", has=page.locator("[data-kpi=luz]")).inner_text().replace("\xa0", " ")
     assert texto.count("sem. antes") == 1 and "26 dic" in texto and "sin 65 de una falla" not in texto, texto
+
+
+def test_lo_que_sigue_sin_retorno_va_en_un_renglon_con_la_letra_ancha(abre, dia_29, browser_letras_anchas):  # noqa: F811
+    """«sin retorno confirmado» partía en dos: a 1366 × 768 la pantalla crecía 7 px, y solo lo vio la CI."""
+    page, _ = abre(dia_29, nav=browser_letras_anchas, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    dice = page.locator(".tb-kpi [data-kpi=luz] small").first
+    assert "en total, 2" in dice.inner_text().replace("\xa0", " ")
+    renglones = dice.evaluate("(e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size; }")
+    assert renglones == 1, dice.inner_text()
