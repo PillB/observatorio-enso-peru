@@ -17,12 +17,12 @@ estaban. Faltaba Piura: la EPS Grau no anota en el registro de SUNASS desde el 1
 
 ## Decision red team
 
-1. El agua ya volvió y la nota sigue. Trade-off T616: se ve hasta 7 días, con su fecha.
+1. El agua ya volvió y la nota sigue. Trade-off T680: se ve hasta 7 días, con su fecha.
 2. La nota habla de otro lugar y nombra al departamento de paso. Fixed: solo cuentan el título y las primeras 520 letras.
 3. «Obras para evitar la falta de agua» cuenta como una falta. Fixed: `test_que_nota_habla_de_una_falta_de_agua`.
 4. Dos entidades publican la misma nota. Fixed: va una vez.
 5. La empresa vuelve a anotar. Fixed: manda el registro y las notas no se piden.
-6. La regla se midió con las mismas notas con que se escribió. Trade-off T617.
+6. La regla se midió con las mismas notas con que se escribió. Trade-off T681.
 
 ## Segunda vuelta: la revisión automática y la EPS Grau
 
@@ -46,7 +46,7 @@ riego contaba como potable. Los dos casos están en `test_que_nota_habla_de_una_
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T616 | 2026-12-30 | Una nota se muestra 7 días o hasta que la empresa vuelva a anotar | Si el agua vuelve y nadie lo publica, la nota sigue hasta una semana. Si la falta dura y nadie publica, desaparece | El Tablero no sabe cuándo vuelve el agua. La nota lleva su día y su enlace | Si se ve una nota de algo ya resuelto |
-| T617 | 2026-12-30 | La regla busca frases, y se ajustó con las 125 notas de una noche | Puede perder una nota escrita de otra forma, y no se midió con otras | Lo que sale es el título de la entidad, no un dato que se deduzca | Tras una semana de corridas |
-| T618 | 2026-12-30 | No va en rojo ni entra en la cinta, el mapa o los conteos | Piura no se ve como crisis de agua aunque lo sea | El rojo es por horas seguidas, y la nota no las dice | Si el equipo acuerda un color para esto |
-| T619 | 2026-12-30 | No sale en «Datos públicos» | Sin cuenta no se ve | Lo que se agrega ahí se aprueba aparte | Cuando el equipo lo decida |
+| T680 | 2026-12-30 | Una nota se muestra 7 días o hasta que la empresa vuelva a anotar | Si el agua vuelve y nadie lo publica, la nota sigue hasta una semana. Si la falta dura y nadie publica, desaparece | El Tablero no sabe cuándo vuelve el agua. La nota lleva su día y su enlace | Si se ve una nota de algo ya resuelto |
+| T681 | 2026-12-30 | La regla busca frases, y se ajustó con las 125 notas de una noche | Puede perder una nota escrita de otra forma, y no se midió con otras | Lo que sale es el título de la entidad, no un dato que se deduzca | Tras una semana de corridas |
+| T682 | 2026-12-30 | No va en rojo ni entra en la cinta, el mapa o los conteos | Piura no se ve como crisis de agua aunque lo sea | El rojo es por horas seguidas, y la nota no las dice | Si el equipo acuerda un color para esto |
+| T683 | 2026-12-30 | No sale en «Datos públicos» | Sin cuenta no se ve | Lo que se agrega ahí se aprueba aparte | Cuando el equipo lo decida |

@@ -33,17 +33,18 @@ POR_DEPARTAMENTO = 3
 COMIENZO = 520
 _SERVICIO = r"(?:servicio|abastecimiento|suministro|conduccion|distribucion)s?"
 _VOLVIO = r"(?:restablec(?:e|en|io|ieron|ido|ida)|restituy(?:e|en|o|eron)|restituid[oa]|recuper(?:a|an|o|aron|ado|ada))"
+#: «Cisterna», sola y en singular, es el depósito de la casa o de la planta: la que reparte es el camión, o son varias.
 _FALTA = re.compile(
     r"\b(?:falta de agua|sin agua potable|(?:siguen?|continuan?|llevan?|dias?|semanas?|mes|meses) sin agua|desabastecimiento de agua|dificultades para disponer de agua"
     rf"|(?:normalizar|restablecer|restablecimiento|restituir|restitucion|recuperar|recuperacion)\b[^.;]{{0,60}}\b{_SERVICIO}\b[^.;]{{0,20}}\bagua"
     r"|(?:normalizar|restablecer|recuperar) el agua potable"
     rf"|emergencia que afecta[^.;]{{0,30}}\b{_SERVICIO} de agua"
-    r"|cisternas? (?:de|con) agua(?! (?:de lluvia|tratada))|cisternas?\b[^.;]{0,70}\b(?:abastecer de agua|agua potable)"
+    r"|(?:camion(?:es)? cisternas?|cisternas) (?:de|con) agua(?! (?:de lluvia|tratada))|(?:camion(?:es)? cisternas?|cisternas)\b[^.;]{0,70}\b(?:abastecer de agua|agua potable)"
     rf"|(?:mientras|no)(?: \w+){{0,2}} {_VOLVIO} (?:el agua|(?:el|la) {_SERVICIO} de agua)"
     r"|(?:repart|distribu|llev|entreg)\w+ agua\b[^.;]{0,20}\bcisternas?|agua potable[^.;]{0,20}\bcisternas?|(?:reparto|distribucion|despacho)[^.;]{0,20}\bpor (?:camiones )?cisternas?"
     r"|(?:ptap|planta de tratamiento de agua potable)\b[^.;]{0,30}\bparaliz\w+|paraliz\w+[^.;]{0,60}\b(?:ptap|planta de tratamiento de agua potable))\b")
 #: «Para evitar la falta de agua» y «no hay falta de agua» hablan de lo que no ha pasado; «se logró recuperar el servicio», de lo que ya pasó.
-_NO_ES = re.compile(r"\b(?:evit\w*|prev[ei]n\w*|previen\w*|descart\w*|desmient\w*|nieg\w*|riesgo de|(?<!tiempo )(?<!pronto )(?<!antes )(?<!brevedad )posible|eventual|simulacro\w*|(?:limpi|desinfec|lav)\w*|(?<!\bno )(?:logro|lograron|culmino|culminaron|concluyo|concluyeron)|no (?:hay|hubo|habra|existe))\b[^.;]{0,30}$")
+_NO_ES = re.compile(r"\b(?:evit\w*|prev[ei]n\w*|previen\w*|descart\w*|desmient\w*|nieg\w*|riesgo de|(?<!tiempo )(?<!pronto )(?<!antes )(?<!brevedad )posible|eventual|simulacro\w*|(?<!\bno )(?:logro|lograron|culmino|culminaron|concluyo|concluyeron)|no (?:hay|hubo|habra|existe))\b[^.;]{0,30}$")
 #: El título dice que el agua ya volvió: la nota no cuenta una falta, aunque después recuerde la que hubo.
 _YA = re.compile(rf"\b{_VOLVIO}\b")
 #: El título que además dice que en otra parte sigue faltando, o que volvió a medias.
