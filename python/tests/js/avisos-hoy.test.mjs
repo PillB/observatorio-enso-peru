@@ -502,3 +502,15 @@ it('si no se pudo leer, o ninguna fuente contestó, no dice que no hay rojo', ()
   assert.match(texto(franjaHoy(feed([A522], 0, 15), NOCHE)), /^Avisos oficiales en rojo ahora, .*Piura y Tumbes\. Puede haber cambiado: no se pudieron leer los avisos oficiales\. .*15 de 15 fuentes de avisos no respondieron/);
   assert.match(texto(franjaHoy(undefined, NOCHE)), /Leyendo/);
 });
+
+it('con dos rojos de incendios en un departamento, dice el más alto, en cualquier orden', () => {
+  // El 30-12-2026 el SENAMHI tenía a Ica, Lima y Callao en «muy alto» y a Lima y Callao también en «extremo»: la portada ponía a los tres en «muy alto».
+  const lugares = (...codes) => ({ geo: { places: codes.map((code) => ({ code })) } });
+  const alto = { ...INCENDIO, id: 'alto', title: 'SENAMHI · peligro muy alto de incendios forestales (índice FWI 90 - 97): Ica, Lima y Callao', severity: { scale: 'senamhi-fwi', rank: 3, label: 'Peligro muy alto' }, ...lugares('11', '15', '07') };
+  const extremo = { ...INCENDIO, ...lugares('15', '07') };
+  for (const dos of [[alto, extremo], [extremo, alto]]) {
+    const t = texto(franjaHoy(feed(dos), NOCHE));
+    assert.match(t, /SENAMHI \(Peligro extremo\): Callao y Lima/);
+    assert.match(t, /SENAMHI \(Peligro muy alto\): Ica\b/);
+  }
+});

@@ -276,3 +276,33 @@ test('en el horario, «conexiones» acompaña solo a una cifra', () => {
   for (const [clase, texto] of celdas) assert.equal(clase === 'tb-con', texto !== 'sin dato', texto);
   assert.ok(celdas.some(([, b]) => b === 'sin dato'));
 });
+
+// EPS GRAU dejó de anotar el 11 de diciembre de 2026 y EMAPICA, el 15. El 30, la página pública pintaba Piura e Ica como los que no tienen cortes.
+const calla = (codigo, nombre, motivo) => ({ ...cuenta(codigo, null, nombre), estado: 'sin_dato', motivo, datosHasta: null });
+const GRAU = calla('20', 'Piura', 'EPS GRAU no anota cortes desde el 11/12: no se sabe si hay'), EMAPICA = calla('11', 'Ica', 'EMAPICA no anota cortes desde el 15/12: no se sabe si hay');
+const PAIS = { width: 100, height: 100, departments: [['11', 0], ['15', 20], ['20', 40], ['23', 60]].map(([code, x]) => ({ code, d: `M${x} 0l10 0 0 10 -10 0z`, label: [x, 5] })) };
+
+test('donde la empresa dejó de anotar, las dos pestañas dicen que no se sabe', () => {
+  const lista = agua(cuenta('PE', 1), cuenta('15', 1, 'Lima'), cuenta('23', 0, 'Tacna'), ATE, EMAPICA, GRAU);
+  for (const pestana of ['resumen', 'mapa']) {
+    const dice = detalleDimension(lista, AHORA, { pestana, geo: { pais: PAIS, distritos: {} } }).toString(), arriba = dice.slice(0, dice.indexOf('SUNASS'));
+    assert.match(arriba, /Sin dato de Ica y Piura: puede haber cortes que aquí no salen/);
+    for (const { motivo } of [GRAU, EMAPICA]) assert.ok(arriba.includes(motivo), motivo);
+    assert.match(plegado(dice), /Tacna/);
+    assert.doesNotMatch(plegado(dice), /Piura|Ica/);
+  }
+});
+
+test('en el mapa de cortes, lo que no se sabe lleva la trama y su nombre, y no el fondo de los que no tienen', () => {
+  const dice = detalleDimension(agua(cuenta('PE', 1), cuenta('15', 1, 'Lima'), cuenta('23', 0, 'Tacna'), ATE, EMAPICA, GRAU), AHORA, { pestana: 'mapa', geo: { pais: PAIS, distritos: {} } }).toString();
+  const de = (x) => new RegExp(`<path d="M${x} 0l[^>]*>`).exec(dice)[0];
+  assert.deepEqual([0, 20, 40, 60].map((x) => /class="([^"]+)"/.exec(de(x))[1]), ['tb-zsd', 'tb-z3', 'tb-zsd', 'tb-z']);
+  assert.match(dice, />Piura: sin dato</);
+  assert.match(dice, /<li><i class="tb-cuadro tb-m-sd"><\/i> Sin dato/);
+  assert.doesNotMatch(detalleDimension(agua(...TODOS), AHORA, { pestana: 'mapa', geo: { pais: PAIS, distritos: {} } }).toString(), /tb-m-sd|Sin dato de/);
+});
+
+test('un departamento sin registro y con un corte leído lleva el color del corte', () => {
+  const [pais] = mapas({ pais: PAIS, distritos: {} }, [{ codigo: '200101', rango: 2 }], [{ codigo: '20' }]);
+  assert.deepEqual(pais.zonas.map((z) => [z.rango, z.calla]), [[undefined, false], [undefined, false], [2, false], [undefined, false]]);
+});

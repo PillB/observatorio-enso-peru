@@ -309,6 +309,10 @@ LANDMARKS = {
 }
 
 
+#: El SENAMHI corta los nombres largos («SANTA CRUZ DE TOLED»). Uno más corto que esto se da por completo.
+CUT_NAME = 12
+
+
 def fold(s: str) -> str:
     """Quita tildes conservando la longitud del texto (para ubicar las coincidencias)."""
     out = []
@@ -925,16 +929,22 @@ class Gazetteer:
             hits = [c for c in self.names.get(k, ()) if len(c) == n and (not within or c.startswith(within))]
         return hits
 
+    def district_in(self, dist: str, within: Optional[str] = None) -> Optional[str]:
+        """El distrito de una provincia (``within``) por su nombre, como lo escriben las capas del SENAMHI: «ANCO_HUALLO», «QUISQUI
+        (KICHKI)» y, cortado, «SANTA CRUZ DE TOLED», que vale si en esa provincia solo uno empieza así."""
+        name = key(re.sub(r"[_()]", " ", dist))
+        hits = self.find(name, "distrito", within)
+        if not hits and within and len(within) == 4 and len(name) >= CUT_NAME:
+            hits = [c for c, d in self.dists.items() if c.startswith(within) and key(d["name"]).startswith(name)]
+        return hits[0] if len(hits) == 1 else None
+
     def from_admin(self, dist: str = "", prov: str = "", dep: str = "") -> Optional[str]:
         """El código más fino que se puede afirmar a partir de nombres de distrito, provincia y departamento."""
         d = self.find(dep, "departamento") if dep else []
         d = d[0] if len(d) == 1 else None
         p = self.find(prov, "provincia", d) if prov else []
         p = p[0] if len(p) == 1 else None
-        x = self.find(dist, "distrito", p or d) if dist else []
-        if len(x) == 1:
-            return x[0]
-        return p or d
+        return (self.district_in(dist, p or d) if dist else None) or p or d
 
     _ADMIN_RE = re.compile(
         r"(?:distrito\s+de\s+(?P<dist>[^,;()]+?)\s*,\s*)?(?:provincia\s+de\s+(?P<prov>[^,;()]+?)\s*,\s*)?"

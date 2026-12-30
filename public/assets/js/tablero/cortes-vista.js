@@ -2,6 +2,7 @@
 // cortes.js y el mapa lo calcula cortes-geo.js.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
+import { joinEs } from '../lib/lista.js';
 import { COLORES, SIN_COLOR, momento } from './cortes.js';
 import { mapas } from './cortes-geo.js';
 import { chip, hora } from './piezas.js';
@@ -46,9 +47,11 @@ function resumen(v, ahora) {
 
 // --- Mapa y horario -----------------------------------------------------------------------------------------------
 
+/** Como en los demás mapas, lo que no se sabe va con la trama de tablero/index.html. */
+const TRAMA = html`class="tb-zsd" fill="url(#tb-trama-m) #c3ccd6"`;
 const mapa = (m) => html`<figure class="${m.titulo ? 'tb-recuadro' : 'tb-pais'}">${m.titulo ? html`<figcaption>${m.titulo}</figcaption>` : ''}
   <svg viewBox="${m.marco.x} ${m.marco.y} ${m.marco.ancho} ${m.marco.alto}" role="img" aria-label="${m.titulo || 'Departamentos'}: ${m.nombres.map((x) => x.texto).join(', ')}">
-  ${m.zonas.map((z) => html`<path d="${z.d}" class="${z.rango === undefined ? 'tb-z' : relleno(z.rango)}"/>`)}
+  ${m.zonas.map((z) => html`<path d="${z.d}" ${z.calla ? TRAMA : html`class="${z.rango === undefined ? 'tb-z' : relleno(z.rango)}"`}/>`)}
   ${m.nombres.map((x) => html`<text x="${x.x}" y="${x.y}" font-size="${m.letra}" stroke-width="${m.letra / 5}">${x.texto}</text>`)}</svg></figure>`;
 
 const LEYENDA = [[3, 'más de 8 horas, o imprevisto sin horas conocidas'], [2, '6 a 8 horas, distrito denso'], [1, '6 a 8 horas, o 4 a 6 en uno denso'], [0, 'menos que eso'], [SIN_COLOR, 'hay corte, pero falta un dato para el color']];
@@ -73,9 +76,9 @@ function horario(v, ahora) {
 }
 
 function conMapa(v, geo, ahora) {
-  const hechos = mapas(geo, v.curso);
+  const hechos = mapas(geo, v.curso, v.callan);
   return html`<div class="tb-mapa-hora"><div class="tb-mapas">${hechos.length ? hechos.map(mapa) : html`<p>${geo.falla ? 'El mapa no llegó. Se vuelve a pedir en un minuto; el horario no depende de él.' : 'Cargando el mapa…'}</p>`}
-    <ul class="tb-leyenda">${LEYENDA.map(([r, texto]) => html`<li>${color(r)} ${texto}</li>`)}</ul></div>${horario(v, ahora)}</div>`;
+    <ul class="tb-leyenda">${LEYENDA.map(([r, texto]) => html`<li>${color(r)} ${texto}</li>`)}${v.callan.length ? html`<li><i class="tb-cuadro tb-m-sd"></i> Sin dato: la empresa no anota sus cortes</li>` : ''}</ul></div>${horario(v, ahora)}</div>`;
 }
 
 // --- Las dos pestañas ---------------------------------------------------------------------------------------------
@@ -95,9 +98,12 @@ function notas(v) {
   return [v.curso.length ? cuantosImprevistos(v) : '', sin ? `${n(sin, 'todavía no tiene', 'todavía no tienen')} su distrito` : '', v.sinCifra ? `${n(v.sinCifra, 'no tiene', 'no tienen')} una cifra de conexiones confiable` : ''].filter(Boolean).join('; ');
 }
 
+/** «Sin dato de Ica y Piura»: va arriba, porque lo que no sale en la lista ni en el mapa se lee como que no hay. */
+const noSeSabe = ({ callan }) => (callan.length ? html`<p class="tb-nota"><strong>Sin dato de ${joinEs(callan.map((x) => x.nombre))}: puede haber cortes que aquí no salen.</strong> ${callan.map((x) => html`<span class="tb-linea">${x.nombre}: ${x.motivo}.</span>`)}</p>` : '');
+
 export function vistaCortes(v, ahora, { pestana = 'resumen', geo = {} } = {}) {
   return html`<div class="tb-agua"><div class="tb-agua-cab"><p><strong>${frase(v)}</strong>${notas(v) ? html` <span class="tb-linea">${notas(v)}.</span>` : ''}</p>
     <div class="tb-pestanas" role="group" aria-label="Vista de los cortes">${PESTANAS.map(([id, texto]) => html`<button type="button" class="tb-btn" data-agua="${id}" aria-pressed="${String(id === pestana)}">${texto}</button>`)}</div></div>
-    ${pestana === 'mapa' ? conMapa(v, geo, ahora) : resumen(v, ahora)}
+    ${noSeSabe(v)}${pestana === 'mapa' ? conMapa(v, geo, ahora) : resumen(v, ahora)}
     <p class="tb-nota">Fuente: registro de interrupciones de la SUNASS, ${hora(v.hora, ahora)}. El retorno es el que anuncia la empresa: no confirma que el agua volvió. Una conexión no es una persona. El color es un acuerdo del equipo, no un nivel oficial. El registro junta al Callao con Lima; aquí se cuentan aparte cuando ya se conoce el distrito del corte.</p></div>`;
 }

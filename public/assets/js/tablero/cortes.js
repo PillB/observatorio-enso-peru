@@ -73,6 +73,10 @@ const lineas = (cortes) => agrupa(cortes, (c) => `${c.codigo}:${c.distrito}`).ma
 /** Lo más grave primero y, en un mismo color, lo más reciente. */
 const porGravedad = (a, b) => b.rango - a.rango || b.inicio - a.inicio;
 
+/** Un departamento cuya empresa dejó de anotar: no se sabe si tiene cortes, y en blanco se lee como que no hay. */
+const calla = (i) => i.familia === 'agua-cortes' && i.estado === 'sin_dato' && i.ambito.nivel !== 'nacional';
+const callados = (lista) => lista.filter(calla).map(({ ambito, motivo }) => ({ codigo: ambito.codigo, nombre: ambito.nombre, motivo: motivo || 'No llegó su registro' }));
+
 /** Todo lo que muestra la vista, o ``null`` si hoy no se puede armar: faltó el registro o el detalle de sus cortes. */
 export function cortesDeAgua(lista, ahora) {
   const vivos = lista.filter((i) => i.estado === 'vigente'), total = vivos.find((i) => i.familia === 'agua-cortes' && i.ambito.codigo === 'PE');
@@ -81,7 +85,7 @@ export function cortesDeAgua(lista, ahora) {
   const curso = leidos.filter((c) => c.fin > ahora).sort(porGravedad);
   const anunciados = vivos.filter((i) => i.familia === 'corte-anunciado').map(corteDe).filter((c) => c && c.inicio > ahora).sort((a, b) => b.conexiones - a.conexiones);
   return {
-    curso, anunciados, cuantosAnunciados: vivos.find((i) => i.familia === 'cortes-anunciados')?.valor ?? null, hora: total.datosHasta,
+    curso, callan: callados(lista), anunciados, cuantosAnunciados: vivos.find((i) => i.familia === 'cortes-anunciados')?.valor ?? null, hora: total.datosHasta,
     rojos: curso.filter((c) => c.rango === 3).length, sinHoras: curso.filter((c) => c.rango === 3 && !c.horas).length, ...suma(curso), sinCifra: curso.filter((c) => c.conexiones === null).length,
     imprevistos: curso.filter((c) => c.tipo === 'imprevista').length, mayor: primero(curso, 'conexiones'), largo: primero(curso, 'seguidas'),
     zonas: agrupa(curso, zonaDe).map(([nombre, l]) => ({ nombre, cortes: l.length, ...suma(l), lineas: lineas(l) })).sort((a, b) => b.conexiones - a.conexiones || b.cortes - a.cortes),
@@ -91,8 +95,8 @@ export function cortesDeAgua(lista, ahora) {
 /** El total no se llama «Perú»: ya se sabe de qué país es. */
 export const sinPeru = (lista) => lista.map((i) => (i.ambito.nivel === 'nacional' ? { ...i, ambito: { ...i.ambito, nombre: 'Todo el país' } } : i));
 
-/** Lo que la vista de cortes no resume: lo anotado a mano, por ejemplo, y los departamentos sin ningún corte. */
-export const ademas = (lista) => sinPeru(lista.filter((i) => !RESUMIDOS.has(i.familia) || (i.familia === 'agua-cortes' && i.valor === 0 && i.ambito.nivel !== 'nacional')));
+/** Lo que la vista de cortes no resume: lo anotado a mano, por ejemplo, los departamentos sin ningún corte y los que no se sabe. */
+export const ademas = (lista) => sinPeru(lista.filter((i) => !RESUMIDOS.has(i.familia) || calla(i) || (i.familia === 'agua-cortes' && i.valor === 0 && i.ambito.nivel !== 'nacional')));
 
 /** «hoy 22:00», «mañana 15:00», «mié 30 18:00» o «11 ene 18:00». */
 export function momento(t, ahora) {

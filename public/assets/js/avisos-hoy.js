@@ -113,19 +113,24 @@ function quien(a) {
   return a.sev && a.sev.label !== 'Rojo' && a.sev.rank === ROJO ? `${inst} (${a.sev.label})` : inst;
 }
 
+/** El SENAMHI da dos niveles rojos a los incendios, «muy alto» y «extremo» (``severity.SCALES``). El 30-12-2026 Lima tenía los dos a la
+ * vez, y la portada decía el menor. */
+const masAlto = (a) => (/\bextremo\b/i.test(a.sev?.label || '') ? 1 : 0);
+const gana = (f, y, mejor) => (f.alto === y.alto ? mejor(f, y) : f.alto > y.alto);
+
 /** Apunta los avisos rojos de un departamento (o de ninguno: ``d`` = '') en cada peligro: quién lo dio, cuándo, y desde
  * o hasta cuándo (``cuando``). Dos instituciones no se juntan: cada una dio su plazo. Si una dio dos del mismo peligro
- * para el mismo lugar, queda la primera, salvo que otra cubra más (``mejor``). */
+ * para el mismo lugar, queda la de peligro más alto y, si es el mismo, la primera, salvo que otra cubra más (``mejor``). */
 function apunta(motivos, d, rojos, cuando, mejor = () => false) {
   for (const a of rojos) {
     const m = motivoDe(a);
     if (!motivos.has(m)) motivos.set(m, { deps: [], sinLugar: false, filas: [] });
-    const x = motivos.get(m), f = { d, inst: a.inst, quien: quien(a), date: a.date, plazo: cuando(a), sigue: '' };
+    const x = motivos.get(m), f = { d, inst: a.inst, alto: masAlto(a), quien: quien(a), date: a.date, plazo: cuando(a), sigue: '' };
     if (!d) x.sinLugar = true;
     else if (!x.deps.includes(d)) x.deps.push(d);
     const i = x.filas.findIndex((y) => y.d === d && y.inst === a.inst);
     if (i < 0) x.filas.push(f);
-    else if (mejor(f, x.filas[i])) x.filas[i] = f;
+    else if (gana(f, x.filas[i], mejor)) x.filas[i] = f;
   }
 }
 const masTarde = (a, b) => b.plazo && (!a.plazo || a.plazo > b.plazo);
