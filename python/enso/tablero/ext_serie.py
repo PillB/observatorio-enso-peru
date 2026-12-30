@@ -8,7 +8,8 @@ salas del CDC solo muestran el año en curso y en enero perderían diciembre::
 * ``dias`` es lo que dura cada valor: 7 (la semana epidemiológica, desde su domingo) o 1. ``null`` es «no se sabe», nunca cero.
 * ``incompletos``: cuántos valores del final todavía pueden subir. En dengue y leptospirosis, las semanas cerradas hace menos de 14
   días; en diarreas y respiratorias, la última.
-* ``haceUnAno``: la misma semana epidemiológica del año anterior, o el día de hace 364 días, que cae en el mismo día de la semana.
+* ``haceUnAno``: la semana o el día de 364 días antes, que cae en el mismo día de la semana. No la del mismo número: 2025 tuvo 53 semanas, y
+  la 49 de un año y la del otro quedan a 371 días. En diciembre eso compara una semana con otra más lejos de las fiestas.
 * ``totales``: en las camas libres, cuántas camas había cada día, para promediar qué parte estaba ocupada.
 * En una fila de muertes, los valores son las muertes de cada semana, aunque la fila dé el acumulado del año.
 * Por departamento, de 1 a 4 personas va como ``null``, igual que en su fila, y también el que dejaría saberlo restando (``ext_ocultos``).
@@ -154,13 +155,6 @@ def _serie(desde: date, dias: int, valores: list, incompletos: int, hace: list) 
     return {**out, "haceUnAno": hace} if any(v is not None for v in hace) else out
 
 
-def _hace_un_anio(domingo: date) -> str:
-    """El domingo de la misma semana epidemiológica del año anterior. La 53, si ese año no la tuvo, no tiene con qué compararse."""
-    anio = next(a for a in (domingo.year + 1, domingo.year, domingo.year - 1) if _domingo(a, 1) <= domingo)
-    antes = _domingo(anio - 1, 1) + (domingo - _domingo(anio, 1))
-    return antes.isoformat() if antes < _domingo(anio, 1) else ""
-
-
 def _incompletas(id_: str, ultima: date, hasta: date) -> int:
     if not id_.startswith(ext_diaria.ENFERMEDADES):
         return 1
@@ -181,7 +175,7 @@ def semanal(id_: str, vistas: dict, hasta: date) -> Optional[dict]:
     semanas = [DESDE + timedelta(weeks=n) for n in range((ultima - DESDE).days // 7 + 1)]
     todas = {**antes, **vistas}
     return _serie(DESDE, 7, [todas.get(s.isoformat()) for s in semanas], min(_incompletas(id_, ultima, hasta), len(semanas)),
-                  [todas.get(_hace_un_anio(s)) for s in semanas])
+                  [todas.get((s - UN_ANIO).isoformat()) for s in semanas])
 
 
 def _dia(id_: str, dias: dict, dia: date) -> Optional[float]:

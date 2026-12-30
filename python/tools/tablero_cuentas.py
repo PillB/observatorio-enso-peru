@@ -24,7 +24,7 @@ from pathlib import Path
 
 from tools.geo_users import hash_password, new_password
 
-ROLES = ("lectura", "canales", "mantenimiento", "personas", "seguridad", "gestion_riesgo", "seguimiento", "admin")
+ROLES = ("lectura", "canales", "mantenimiento", "personas", "seguridad", "gestion_riesgo", "seguimiento", "externo", "admin")
 MAX_SECRETO = 5 * 1024
 REPO = Path(__file__).resolve().parents[2]
 
