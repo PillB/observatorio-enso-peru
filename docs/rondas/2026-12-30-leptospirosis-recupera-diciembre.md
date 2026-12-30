@@ -14,6 +14,7 @@ que nadie volvía a leer: era honesto, pero sin ellas no hay total.
 | R6 | Once cambios a mano, uno por regla: cada uno hizo fallar una prueba | `test_tablero_lepto_cierre.py` |
 | R6 | Contra el CDC, los 25 libros: solo 7 departamentos pasaban, porque una semana sin casos viene igual que una que no se publica. Con la hoja de Tacna se corrigió. Los 25 suman 22 274 casos, lo mismo que el libro del país | `test_una_semana_sin_casos_es_un_cero_y_no_un_hueco` |
 | R6 | La revisión automática del PR halló dos fallas. Una edición de fines de enero sin las últimas semanas daba el año por completo y no se pedía otra: ahora se cuentan las semanas. Y una lectura que no cuadra solo quedaba en el registro: ahora es un evento con código, que abre una incidencia | `test_solo_se_baja_una_edicion_que_haga_falta`, `test_un_observatorio_que_no_cuadra_con_lo_leido_no_se_usa_y_se_avisa` |
+| R6 | Al unir la cifra «del 1 de noviembre a hoy» de `ext_a_hoy`: también vuelve, pero sin cuántos están confirmados, que el Observatorio no da | `test_el_total_hasta_hoy_vuelve_pero_no_cuantos_estan_confirmados` |
 | R7 | Si el Observatorio no se actualiza en enero, la semana sigue como «no se sabe» hasta que lo haga | `test_sin_el_observatorio_esa_semana_no_se_sabe` |
 | R8 | Se actualizó `docs/tablero/externo.md` | Sin prueba: es documentación |
 

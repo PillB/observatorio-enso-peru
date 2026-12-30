@@ -24,7 +24,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_acumulado, ext_alimentos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
+from . import (ext_a_hoy, ext_acumulado, ext_alimentos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
                ext_inundado, ext_lagunas, ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_ocultos, ext_pechp, ext_precios, ext_protestas, ext_publico, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
@@ -146,6 +146,7 @@ def _con_historia(ctx: Contexto, filas: list[dict]) -> list[dict]:
     """Les pone su serie a las filas. La historia es un agregado: si falla, el documento sale sin ella, con sus valores de hoy."""
     try:
         ext_serie.agrega(ctx.estado, filas, ctx.ahora)
+        ext_a_hoy.agrega(ctx, filas)
         return [_evento("serie", "tablero-historia-no-cuadra", dicho) for dicho in ext_serie.rechazos(ctx.estado)]
     except Exception as exc:  # noqa: BLE001 — como un lector: su error se dice y no toca a los demás
         return [_evento("serie", "tablero-lector-roto", f"la historia no se pudo armar [{type(exc).__name__}: {str(exc)[:120]}]")]

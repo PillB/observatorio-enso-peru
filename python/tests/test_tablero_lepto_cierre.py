@@ -114,8 +114,8 @@ def test_al_observatorio_se_le_pide_leptospirosis_y_dengue_sigue_igual():
 
 # --- En la historia ------------------------------------------------------------------------------------------------------
 
-def _enero(factor: float = 1.0) -> tuple[dict, list[dict]]:
-    """La serie del país el 25 de enero, y los eventos de esa corrida: la diaria de 2026 se leyó hasta el 31 de diciembre y el Observatorio es del 20."""
+def _enero(factor: float = 1.0) -> tuple[dict, list[dict], dict]:
+    """La serie del país el 25 de enero, los eventos de esa corrida y las cifras hasta hoy: la diaria de 2026 se leyó hasta el 31 de diciembre y el Observatorio es del 20."""
     estado = {}
     lee(ext_boletines.leptospirosis, diaria("leptospirosis", "2026-12-31", 52), "2026-12-31T23:00:00Z", estado)
     ext_serie.anota(estado, [], desde_iso("2026-12-31T23:00:00Z"))
@@ -123,8 +123,8 @@ def _enero(factor: float = 1.0) -> tuple[dict, list[dict]]:
     if factor:
         estado["lepto-observatorio"] = {"anio": 2026, "corte": "2027-01-20", "casos": casos}
     ids, _, _ = lee(ext_boletines.leptospirosis, diaria("leptospirosis", "2027-01-25", 4, 2027), "2027-01-25T23:00:00Z", estado)
-    eventos = externo._con_historia(Contexto(desde_iso("2027-01-25T23:00:00Z"), None, estado), list(ids.values()))
-    return ids["leptospirosis-se:PE"]["serie"], eventos
+    eventos = externo._con_historia(Contexto(desde_iso("2027-01-25T23:00:00Z"), None, estado), filas := list(ids.values()))
+    return ids["leptospirosis-se:PE"]["serie"], eventos, {f["id"]: f["valor"] for f in filas if "a-hoy" in f["id"]}
 
 
 def _semanas(serie: dict, *domingos: str) -> list:
@@ -135,10 +135,18 @@ DICIEMBRE = ("2026-12-13", "2026-12-20", "2026-12-27")
 
 
 def test_en_enero_leptospirosis_recupera_diciembre_y_su_total():
-    serie, eventos = _enero()
+    serie, eventos, _ = _enero()
     assert not eventos and _semanas(serie, *DICIEMBRE) == [1500, 1500, 1500] and None not in serie["valores"]
     primera = date.fromisoformat(serie["desde"]) + timedelta(weeks=len(serie["valores"]) - serie["incompletos"])
     assert primera == date(2027, 1, 10), "solo pueden subir las de enero"
+
+
+def test_el_total_hasta_hoy_vuelve_pero_no_cuantos_estan_confirmados():
+    """El Observatorio da casos y no cuáles tienen laboratorio: con los de otra lectura, los confirmados saldrían cortos."""
+    serie, _, hoy = _enero()
+    assert date.fromisoformat(serie["desde"]) + timedelta(weeks=3) == date(2026, 11, 1)
+    assert hoy == {"leptospirosis-a-hoy:PE": sum(serie["valores"][3:]) + 99}, "99, los de la semana en curso"
+    assert _enero(0)[2] == {}, "sin diciembre no hay total"
 
 
 def test_sin_el_observatorio_esa_semana_no_se_sabe():
@@ -147,7 +155,7 @@ def test_sin_el_observatorio_esa_semana_no_se_sabe():
 
 def test_un_observatorio_que_no_cuadra_con_lo_leido_no_se_usa_y_se_avisa():
     """Con su código: así abre una incidencia. Si solo se escribiera en el registro, diciembre faltaría sin que nadie lo viera."""
-    serie, eventos = _enero(0.5)
+    serie, eventos, _ = _enero(0.5)
     assert _semanas(serie, "2026-12-13") == [None]
     assert [(e["code"], e["severity"]) for e in eventos] == [("tablero-historia-no-cuadra", "warning")] and "del 2027-01-20" in eventos[0]["message"]
 
