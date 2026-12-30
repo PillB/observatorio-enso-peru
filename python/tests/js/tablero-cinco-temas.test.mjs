@@ -871,6 +871,12 @@ test('si una nota oficial habla de una falta de agua donde la empresa calla, la 
   assert.equal(x(nota(1, { estado: 'sin_dato' })).aparte.corto, 'sin dato de Piura');
 });
 
+test('la hora de una nota de agua se lee «Publicada»; la de un corte, «Desde»', async () => {
+  const { detalleDimension } = await import(new URL('pantalla1.js', JS));
+  const antes = (familia) => String(detalleDimension(filas(ind(familia, '20', 'agua', { nombre: 'x' })).find((f) => f.id === 'agua'), AHORA)).match(/visually-hidden">(Desde|Publicada) </)?.[1];
+  assert.deepEqual([antes('agua-nota'), antes('corte-programado')], ['Publicada', 'Desde']);
+});
+
 test('camas con dengue: cuántas están fuera de sus unidades, solo si las dos cifras son del mismo corte', () => {
   const x = (mas) => numeroDe('sanitario', 'camas-dengue', ind('camas-dengue-ocupadas', 'PE', 'salud', { valor: 1919 }), ind('camas-uviclin-libres', 'PE', 'salud', { valor: 198, denominador: 820, ...mas })).largo;
   assert.equal(x({}), '622 en las unidades solo para dengue y 1297 en otros servicios');

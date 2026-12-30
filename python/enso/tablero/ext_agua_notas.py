@@ -34,17 +34,21 @@ COMIENZO = 520
 _SERVICIO = r"(?:servicio|abastecimiento|suministro|conduccion|distribucion)s?"
 _VOLVIO = r"(?:restablec(?:e|en|io|ieron|ido|ida)|restituy(?:e|en|o|eron)|restituid[oa]|recuper(?:a|an|o|aron|ado|ada))"
 _FALTA = re.compile(
-    r"\b(?:falta de agua|sin agua potable|desabastecimiento de agua|dificultades para disponer de agua"
+    r"\b(?:falta de agua|sin agua potable|(?:siguen?|continuan?|llevan?|dias?|semanas?|mes|meses) sin agua|desabastecimiento de agua|dificultades para disponer de agua"
     rf"|(?:normalizar|restablecer|restablecimiento|restituir|restitucion|recuperar|recuperacion)\b[^.;]{{0,60}}\b{_SERVICIO}\b[^.;]{{0,20}}\bagua"
+    r"|(?:normalizar|restablecer|recuperar) el agua potable"
     rf"|emergencia que afecta[^.;]{{0,30}}\b{_SERVICIO} de agua"
     r"|cisternas? (?:de|con) agua(?! (?:de lluvia|tratada))|cisternas?\b[^.;]{0,70}\b(?:abastecer de agua|agua potable)"
     rf"|(?:mientras|no)(?: \w+){{0,2}} {_VOLVIO} (?:el agua|(?:el|la) {_SERVICIO} de agua)"
     r"|(?:repart|distribu|llev|entreg)\w+ agua\b[^.;]{0,20}\bcisternas?|agua potable[^.;]{0,20}\bcisternas?|(?:reparto|distribucion|despacho)[^.;]{0,20}\bpor (?:camiones )?cisternas?"
     r"|(?:ptap|planta de tratamiento de agua potable)\b[^.;]{0,30}\bparaliz\w+|paraliz\w+[^.;]{0,60}\b(?:ptap|planta de tratamiento de agua potable))\b")
 #: «Para evitar la falta de agua» y «no hay falta de agua» hablan de lo que no ha pasado; «se logró recuperar el servicio», de lo que ya pasó.
-_NO_ES = re.compile(r"\b(?:evit\w*|prev[ei]n\w*|previen\w*|descart\w*|desmient\w*|nieg\w*|riesgo de|(?<!tiempo )(?<!pronto )(?<!antes )(?<!brevedad )posible|eventual|simulacro\w*|logro|lograron|culmino|culminaron|concluyo|concluyeron|no (?:hay|hubo|habra|existe))\b[^.;]{0,30}$")
+_NO_ES = re.compile(r"\b(?:evit\w*|prev[ei]n\w*|previen\w*|descart\w*|desmient\w*|nieg\w*|riesgo de|(?<!tiempo )(?<!pronto )(?<!antes )(?<!brevedad )posible|eventual|simulacro\w*|(?<!\bno )(?:logro|lograron|culmino|culminaron|concluyo|concluyeron)|no (?:hay|hubo|habra|existe))\b[^.;]{0,30}$")
 #: El título dice que el agua ya volvió: la nota no cuenta una falta, aunque después recuerde la que hubo.
 _YA = re.compile(rf"\b{_VOLVIO}\b")
+#: El título que además dice que en otra parte sigue faltando, o que volvió a medias.
+_SIGUE = re.compile(r"\b(?:(?:siguen?|continuan?|aun) sin agua|parcial\w*|progresiv\w*|[1-9]?\d ?%)")
+_A_MEDIAS = re.compile(rf"\b{_VOLVIO}\b[^.;]{{0,15}}\b(?:parcial\w*|progresiv\w*|[1-9]?\d ?%)[^.;]{{0,30}}\b(?:{_SERVICIO} de agua|el agua)\b")
 #: Lo que vuelve es el agua o su servicio, no un canal.
 _LO_QUE_VUELVE = re.compile(rf"\bel agua\b|\b{_SERVICIO} de agua\b")
 #: «Mientras se restablece», «aún no se ha restablecido»: todavía no volvió.
@@ -66,7 +70,7 @@ def _frase(t: str, m: re.Match) -> str:
 
 
 def _ya_volvio(titulo: str) -> bool:
-    return any(_LO_QUE_VUELVE.search(_frase(titulo, m)) and not _AUN_FALTA.search(titulo[:m.start()]) for m in _YA.finditer(titulo))
+    return not _SIGUE.search(titulo) and any(_LO_QUE_VUELVE.search(_frase(titulo, m)) and not _AUN_FALTA.search(titulo[:m.start()]) for m in _YA.finditer(titulo))
 
 
 def _de_riego(t: str, m: re.Match) -> bool:
@@ -79,6 +83,8 @@ def falta_agua(titulo: str, texto: str) -> bool:
     """¿La nota cuenta que en algún lugar falta el agua potable o que se trabaja para que vuelva?"""
     if _ya_volvio(fold(titulo).lower()):
         return False
+    if _A_MEDIAS.search(fold(titulo).lower()):
+        return True
     t = _MINISTERIO.sub(" ", _comienzo(titulo, texto))
     return any(not _NO_ES.search(t[:m.start()]) and not _de_riego(t, m) for m in _FALTA.finditer(t))
 

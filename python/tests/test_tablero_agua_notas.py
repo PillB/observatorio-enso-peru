@@ -99,6 +99,11 @@ DE_LA_EMPRESA = {"1490105", "1489700", "1489283", "1485512", "1487911", "1484722
     ("Agricultores de Piura denuncian falta de agua", "", False), ("Falta de agua potable afecta a agricultores de Piura", "", True),
     ("Restablecen el tránsito mientras evacúan el agua de lluvia", "", False),
     ("Vivienda descarta desabastecimiento de agua en Piura", "", False), ("Reservorio evitará la falta de agua en Piura", "", False),
+    ("Restablecen al 50 % el servicio de agua potable en Piura", "", True), ("Restablecen parcialmente el servicio de agua en Piura", "", True),
+    ("Piura sigue sin agua potable pese a que se restableció el servicio de agua en Sullana", "", True),
+    ("EPS Grau aún no logró restablecer el servicio de agua potable", "", True), ("Vecinos de Piura llevan dos semanas sin agua", "", True),
+    ("Trabajan para restablecer el agua potable", "", True),
+    ("Tras 20 días sin agua, restablecen el servicio de agua potable en Piura", "", False),
     ("ANA recupera canal ante la falta de agua en Piura", "", True),
     ("No se restablece el servicio de agua en Piura", "Sigue la falta de agua.", True),
     ("Plan para prevenir la falta de agua", "Hoy la falta de agua afecta a miles.", True)])
