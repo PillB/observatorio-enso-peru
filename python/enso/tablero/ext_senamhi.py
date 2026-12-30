@@ -277,7 +277,10 @@ def avisos(ctx: Contexto) -> Lectura:
 
 UMBRALES_URL = _capa("g_umbrales:umbrales_precipitacion",
                      "nombre,pp,umbral,pp_acum,umb_acum,hora,fecha,departamento,provincia,distrito,control")
-UMBRALES = _fuente("senamhi-umbrales", "Umbrales de precipitación por estación", UMBRALES_URL, "observado", 2, "lluvia")
+#: 3 h: la lectura viene por hora cerrada (hasta 1 h) y el tablero la vuelve a leer cada hora y media, más lo que tarda la corrida. Con 2 h
+#: vencía en cada vuelta sin que nada fallara. Cuándo una estación cuenta como muda es otra cosa, y sigue en ``HORAS_ESTACION``.
+UMBRALES = _fuente("senamhi-umbrales", "Umbrales de precipitación por estación", UMBRALES_URL, "observado", 3, "lluvia")
+HORAS_ESTACION = 2
 #: Una lluvia horaria o acumulada fuera de este rango es una falla del sensor (récord mundial en 24 h: 1825 mm, OMM).
 MM_POSIBLES = (0, 1825)
 
@@ -316,7 +319,7 @@ def superada(p: dict) -> Optional[bool]:
 
 def _estacion_umbral(p: dict, ahora: datetime) -> dict:
     hora, pasa = no_futura(_hora_umbral(p), ahora), superada(p)
-    al_dia = pasa is not None and horas(ahora, hora) <= UMBRALES.max_horas
+    al_dia = pasa is not None and horas(ahora, hora) <= HORAS_ESTACION
     return {"p": p, "hora": hora, "pasa": bool(pasa), "al_dia": al_dia, "dep": codigo_dep(campo(p, "departamento"))}
 
 
