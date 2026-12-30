@@ -113,7 +113,7 @@ def test_comparar_no_guarda_nada_hasta_quedarse_con_uno(abre):  # noqa: F811
     expect(barra).to_contain_text("Diseño 1 de 6")
     expect(page.locator("[data-prueba='1']")).to_be_focused()
     page.keyboard.press("Enter")
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-desglose tb-con-desglose")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-desglose tb-cabe tb-con-desglose")
     expect(page.locator("[data-prueba='1']")).to_be_focused()
     assert _guardada(page) is None
     page.get_by_role("button", name="Volver al mío").click()
@@ -123,7 +123,7 @@ def test_comparar_no_guarda_nada_hasta_quedarse_con_uno(abre):  # noqa: F811
     page.get_by_role("button", name="Quedarme con este").click()
     expect(barra).to_have_count(0)
     page.reload()
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-cabe")
     expect(page.locator(".tb-personal")).to_contain_text("diseño «Tabla por departamento»")
 
 
@@ -252,7 +252,7 @@ def test_la_sala_y_el_papel_no_siguen_ni_el_diseno_ni_los_numeros_propios(abre):
     expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-temas")
     assert page.evaluate(NUMEROS) == de_siempre
     page.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-con-propios")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-cabe tb-con-propios")
     _en_sala(page)
     expect(page.locator(".tb-mia")).to_have_count(0)
 

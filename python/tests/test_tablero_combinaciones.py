@@ -1,0 +1,160 @@
+"""Las opciones de «Personalizar» juntas: cada una se probaba sola, y las fallas salían al cruzarlas (T690, T691).
+
+El 30 de diciembre de 2026 se corrieron una vez las 8.064 combinaciones de diseño, estilo, plegadas, marcas y periodo en cuatro
+pantallas, y 404 mezclas con lo demás. Aquí queda un recorrido corto: cada diseño con cada estilo, y lo que falló.
+"""
+import itertools
+from datetime import datetime, timezone
+
+import pytest
+from test_tablero_maqueta import ENCIMADOS
+from test_tablero_pantallas import abre, sitio  # noqa: F401 — fixtures
+from test_tablero_periodo import dia_29  # noqa: F401 — fixture
+from test_tablero_personal import _vista, dia_con_modelos, dia_real  # noqa: F401 — fixtures
+from tools import tablero_legible as legible
+
+pytestmark = pytest.mark.browser
+
+EL_29 = datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc)
+DISENOS = ["temas", "desglose", "certeza", "tira", "columnas", "matriz"]
+ESTILOS = ["actual", "informe", "prensa", "control", "senal", "fichas"]
+PERIODOS = ["temporada", "mes", "semana", "hoy"]
+PLEGADAS = [[], ["afuera"], ["mapa"], ["adentro"], ["afuera", "mapa"], ["afuera", "adentro"], ["mapa", "adentro"]]
+TEMAS = ["enfermedades", "inundacion", "huaicos", "servicios", "sanitario"]
+#: Cambios de sobra para que «Vista personal» no entre junto al titular.
+MUCHOS = {"marcas": True, "orden": {"tarjetas": TEMAS[::-1]}, "anchos": {"afuera": 57, "mapa": 28, "adentro": 15},
+          "niveles": {t: {"metodo": "promedio", "pesos": {}} for t in TEMAS}}
+
+#: Cambia la vista como si la cambiara otra pestaña, sin recargar, y espera a que quede dibujada.
+_PON = """async (p) => {
+  localStorage.setItem('enso-tablero-preferencias-v1', JSON.stringify(p));
+  dispatchEvent(new StorageEvent('storage', { key: 'enso-tablero-preferencias-v1' }));
+  for (let i = 0; i < 2; i++) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); await document.fonts.ready; }
+}"""
+_ESTADO = """() => {
+  const son = (s) => [...document.querySelectorAll(`.tb-hoja:not([hidden]) ${s}`)], pantalla = son('.tb-p1')[0], raiz = document.documentElement;
+  return {
+    clases: [...pantalla.classList], estilo: raiz.dataset.estilo || 'actual', modo: raiz.dataset.theme,
+    plegadas: son('.tb-panel.tb-plegada').map((e) => e.dataset.seccion).sort(), marcas: son('.tb-tema .tb-luz svg').some((e) => e.checkVisibility()),
+    periodo: [...document.querySelectorAll('[data-periodo][aria-pressed=true]')].map((e) => e.dataset.periodo)[0],
+    alto: raiz.scrollHeight - innerHeight, lado: raiz.scrollWidth - innerWidth,
+  };
+}"""
+#: En la cabecera de cada tema, un texto a la vista que pisa a otro o se sale del tema; en cada sección, una pieza de su cabecera que se sale.
+_SALIDOS = """() => {
+  const mal = [], ve = (e) => e.checkVisibility();
+  for (const tema of document.querySelectorAll('.tb-hoja:not([hidden]) .tb-tema')) {
+    const nodos = document.createTreeWalker(tema.querySelector('.tb-tema-cab'), NodeFilter.SHOW_TEXT), son = [];
+    while (nodos.nextNode()) {
+      const n = nodos.currentNode, r = document.createRange(); r.selectNodeContents(n);
+      if (n.data.trim() && ve(n.parentElement) && !n.parentElement.closest('.visually-hidden, title')) for (const c of r.getClientRects()) if (c.width > 2) son.push({ c, t: n.data.trim().slice(0, 30), n });
+    }
+    for (const { c, t } of son) if (c.right > tema.getBoundingClientRect().right + 1) mal.push(`«${t}» se sale de su tema`);
+    for (const a of son) for (const b of son) if (a.n !== b.n && a.c.left <= b.c.left && a.c.right > b.c.left + 1.5 && Math.min(a.c.bottom, b.c.bottom) - Math.max(a.c.top, b.c.top) > 8) mal.push(`«${a.t}» pisa «${b.t}»`);
+  }
+  for (const p of document.querySelectorAll('.tb-hoja:not([hidden]) .tb-cols > .tb-panel')) {
+    const suyo = p.getBoundingClientRect();
+    for (const e of p.querySelectorAll(':scope > header, :scope > header > *')) { const r = e.getBoundingClientRect(); if (ve(e) && r.width && (r.right > suyo.right + 1 || r.left < suyo.left - 1)) mal.push(`${p.dataset.seccion}: ${e.className || e.tagName} se sale ${Math.round(Math.max(r.right - suyo.right, suyo.left - r.left))} px`); }
+  }
+  return mal;
+}"""
+
+
+def _abre(abre, dia, request, ancho, alto, letra="browser", ahora=EL_29):  # noqa: F811
+    return abre(dia, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), **({"ahora": ahora} if ahora else {}))[0]
+
+
+def _no_se_aplico(p: dict, e: dict) -> list[str]:
+    """Qué opción elegida no llegó a la pantalla."""
+    pares = {"diseno": (f"tb-d-{p['diseno']}" in e["clases"], True), "estilo": (e["estilo"], p["estilo"]), "modo": (e["modo"], p["modo"]),
+             "plegadas": (e["plegadas"], sorted(p["plegadas"])), "periodo": (e["periodo"], p["periodo"]),
+             "marcas": (e["marcas"], p["marcas"] and "afuera" not in p["plegadas"])}
+    return [f"{que}: se ve {ve}, se eligió {pide}" for que, (ve, pide) in pares.items() if ve != pide]
+
+
+def _fallas(page, p: dict, ancho: int) -> list[str]:
+    page.evaluate(_PON, p)
+    e = page.evaluate(_ESTADO)
+    mal = _no_se_aplico(p, e) + page.evaluate(_SALIDOS) + [f"encimados: {x}" for x in page.evaluate(ENCIMADOS)]
+    if e["lado"] > 0:
+        mal.append(f"se corre de lado {e['lado']} px")
+    if ancho >= 1100 and e["alto"] > 0:
+        mal.append(f"no entra: le faltan {e['alto']} px")
+    return mal
+
+
+def _revisa(page, vistas: list[dict], ancho: int) -> None:
+    mal = {f"{p['diseno']}, {p['estilo']}, {p['modo']}, plegadas {p['plegadas']}, marcas {p['marcas']}, {p['periodo']}": f for p in vistas if (f := _fallas(page, p, ancho))}
+    assert mal == {}, "\n" + "\n".join(f"{k}: {v}" for k, v in mal.items())
+
+
+@pytest.mark.parametrize("ancho, alto", [(1100, 768), (1366, 768), (1920, 1080), (390, 844)])
+def test_cada_diseno_con_cada_estilo_se_aplica_entra_y_no_pisa_nada(abre, request, dia_29, ancho, alto):  # noqa: F811
+    """Son 36 vistas: las plegadas, las marcas, el periodo y el modo van rotando entre ellas."""
+    page = _abre(abre, dia_29, request, ancho, alto)
+    cruce = list(enumerate(itertools.product(DISENOS, ESTILOS)))
+    _revisa(page, [_vista(diseno=d, estilo=e, marcas=(i + i // 6) % 2 == 0, plegadas=PLEGADAS[i % 7], periodo=PERIODOS[(i + i // 6) % 4], modo="dark" if (i // 2) % 2 else "light") for i, (d, e) in cruce], ancho)
+
+
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1100, 768), (1366, 768), (1920, 1080)])
+def test_con_muchos_cambios_y_dos_plegadas_la_pagina_no_crece(abre, request, dia_29, ancho, alto, letra):  # noqa: F811
+    """La lista de cambios llegaba a doce renglones junto al titular, y el texto de costado de una tira, en un solo renglón, alargaba la página hasta 347 px."""
+    page = _abre(abre, dia_29, request, ancho, alto, letra)
+    _revisa(page, [_vista(**{**MUCHOS, "diseno": d, "estilo": e, "plegadas": pl, "periodo": "semana", "modo": "light"}) for d in ("desglose", "certeza") for e in ("prensa", "control", "senal") for pl in PLEGADAS[4:]], ancho)
+    boton = page.locator(".tb-personal")
+    assert boton.inner_text().split() == ["Vista", "personal:", "6", "cambios"]
+    assert boton.get_attribute("title").count(",") == 5, "cuáles son, al pasar por encima"
+
+
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_en_la_sala_entra_con_cada_estilo_marcas_y_periodo(abre, request, dia_29, ancho, alto, letra):  # noqa: F811
+    """En la pared nadie corre la página: lo que no entra no se ve. Con marcas y «Desde el 1 nov» se pasaba hasta 63 px."""
+    page = _abre(abre, dia_29, request, ancho, alto, letra)
+    page.click("[data-sala]")
+    mal = {}
+    for estilo, marcas, periodo in itertools.product(ESTILOS, [False, True], PERIODOS):
+        page.evaluate(_PON, _vista(estilo=estilo, marcas=marcas, periodo=periodo))
+        e = page.evaluate(_ESTADO)
+        if max(e["alto"], e["lado"]) > 0:
+            mal[estilo, marcas, periodo] = e["alto"], e["lado"]
+    assert mal == {}
+
+
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_con_los_temas_arriba_y_marcas_entra_el_dia_de_hoy(abre, request, dia_29, ancho, alto, letra):  # noqa: F811
+    page = _abre(abre, dia_29, request, ancho, alto, letra)
+    _revisa(page, [_vista(diseno=d, estilo="fichas", marcas=True, periodo="hoy", modo="light", plegadas=pl) for d in ("tira", "matriz") for pl in PLEGADAS[:4]], ancho)
+
+
+def test_el_texto_de_una_tira_de_pie_sigue_en_otro_renglon(abre, request, dia_29):  # noqa: F811
+    """En un solo renglón, la tira crecía y con ella la página: 137 px en una ventana baja."""
+    page = _abre(abre, dia_29, request, 1366, 600)
+    _revisa(page, [_vista(diseno="columnas", estilo=e, modo="light", periodo="semana", niveles=MUCHOS["niveles"], plegadas=["afuera", "adentro"]) for e in ESTILOS], 1366)
+    sobra = page.locator("[data-seccion='afuera'] .tb-peor").evaluate("(e) => e.getBoundingClientRect().bottom - e.closest('.tb-panel').getBoundingClientRect().bottom")
+    assert sobra <= 0, "el texto tampoco se sale de su tira"
+
+
+def test_falta_otro_dato_no_pisa_el_promedio(abre, request, dia_con_modelos):  # noqa: F811
+    page = _abre(abre, dia_con_modelos, request, 1100, 768, "browser_letras_anchas", ahora=None)
+    _revisa(page, [_vista(diseno="certeza", estilo="fichas", modo="dark", periodo="temporada", niveles=MUCHOS["niveles"], anchos={"afuera": 34, "mapa": 51, "adentro": 15}, plegadas=["adentro"], orden={"amanecio": ["mapa", "adentro", "afuera"]})], 1100)
+    assert page.locator(".tb-parcial >> visible=true").count() > 0, "si no está a la vista, no se probó nada"
+
+
+def test_el_ambar_de_fichas_se_distingue_sobre_el_gris_de_la_pagina(abre, request, dia_29):  # noqa: F811
+    page = _abre(abre, dia_29, request, 1366, 768)
+    page.evaluate(_PON, _vista(diseno="certeza", estilo="fichas", modo="light", marcas=True, plegadas=["afuera"], periodo="semana"))
+    assert page.locator(".tb-luz-2 >> visible=true").count() > 0, "si no está a la vista, no se probó nada"
+    assert [f for f in legible.no_se_leen(page) if "tb-luz-2" in f] == []
+
+
+@pytest.mark.parametrize("modo", ["light", "dark"])
+def test_en_senal_una_seccion_plegada_dice_cuantos_vencidos_y_se_lee(abre, request, dia_29, modo):  # noqa: F811
+    """Salía negro sobre negro. ``no_se_leen`` no mira aquí: el botón que abre la sección la cubre entera."""
+    page = _abre(abre, dia_29, request, 1366, 768)
+    page.evaluate(_PON, _vista(estilo="senal", modo=modo, plegadas=["adentro"]))
+    letra, fondo = page.locator(".tb-plegada > header .tb-vencido").evaluate("(e) => [getComputedStyle(e).color, getComputedStyle(e.closest('header')).backgroundColor].map((c) => c.match(/\\d+/g).map(Number))")
+    oscuro, claro = sorted(map(legible.luminancia, (letra, fondo)))
+    assert (claro + 0.05) / (oscuro + 0.05) >= legible.TEXTO

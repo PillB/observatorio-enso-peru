@@ -105,6 +105,13 @@ function ventana({ v, pref, guardada, faltan, altos, ids, pantalla, apilada, des
     <footer class="tb-dialogo-pie"><button type="button" class="tb-btn" data-deshacer ${mismaVista(guardada, deshecho) ? html`aria-disabled="true"` : ''}>Deshacer estos cambios</button><button type="button" class="tb-btn" data-siempre ${seVeDeSiempre(guardada) && !aviso ? html`aria-disabled="true"` : ''}>Volver a la vista original</button></footer>`;
 }
 
+/** Hasta aquí la lista entra junto al titular en un renglón o dos; más larga, ahí se dice cuántos cambios son (tablero.css). */
+const ENTRA = 34;
+function botonVista(que) {
+  const lista = que.join(', '), larga = que.length > 1 && lista.length > ENTRA;
+  return html`<button type="button" class="tb-link tb-personal" data-personalizar="vista" ${larga ? html`title="${lista}"` : ''}>Vista personal: ${larga ? html`<span class="tb-personal-n">${que.length} cambios</span>` : ''}<span class="tb-personal-l">${lista}</span></button>`;
+}
+
 /** Qué diseño y cuántos temas con números propios lleva la vista de «Cómo amaneció». */
 function suyos({ diseno, numeros, niveles, anchos }) {
   const n = Object.keys(numeros).length, c = Object.keys(niveles).length;
@@ -404,13 +411,13 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       if (raiz && !raiz.classList.contains('tb-arrastra')) ponAnchos(raiz, Object.assign({}, ...deVecinas(enUso(), diseno.id).map((ids) => partesDe(pref, ids, diseno.id)))); // a medio arrastrar no se mueve
       return {
         ...suya, temas: conNiveles(conNumeros(suya.temas, v.filas, pref), pref), diseno, compara: prueba, desglose: diseno.desglose ? v.filas : null,
-        disposicion: { ...disposicion, amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, quieta: Boolean(prueba), ...(diseno.fijo && { anchos: null }) },
+        disposicion: { ...disposicion, propia: !seVeDeSiempre(pref), amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, quieta: Boolean(prueba), ...(diseno.fijo && { anchos: null }) },
       };
     },
     /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. El estilo no va: no cambia qué se ve ni qué dice. */
     marca() {
       const cual = PANTALLA[pantalla()], que = [...(cual === 'amanecio' ? suyos(pref) : []), pref.marcas && 'marcas de color', ...deSecciones(cual)].filter(Boolean);
-      return que.length ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que.join(', ')}</button>` : '';
+      return que.length ? botonVista(que) : '';
     },
     efectos: () => pref.efectos,
     /** Qué periodo se mira. */
