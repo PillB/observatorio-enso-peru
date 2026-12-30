@@ -27,6 +27,7 @@ avisa y no se pide; entre todos, una cada media hora; y si la de siempre está p
 | Insistir con «en cola» para gastar los pedidos a GitHub | Fixed: esa respuesta se guarda hasta su hora y no se vuelve a preguntar |
 | Se publica el Worker con una dirección abierta | Fixed: `preview_urls = false`, además de `workers_dev = false` |
 | En otra pestaña entró otra cuenta y se gasta su turno | Fixed: el pedido lleva la cuenta que se muestra, y el servidor lo rechaza si no es esa |
+| Se anota el pedido con la IP y nadie lo dice | Fixed: lo encontró `geo_console.test.mjs` en GitHub. Las dos páginas de ingreso del Tablero nombran ahora el «pedido de datos» |
 
 ## Lo que se cede
 
