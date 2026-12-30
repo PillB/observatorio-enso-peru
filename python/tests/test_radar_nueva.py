@@ -83,7 +83,7 @@ def test_la_cuenta_hecha_a_mano():
 def test_de_las_imagenes_guardadas_a_la_cuenta(tmp_path, capsys):
     archivo, radar = radar_archivo.Archivo(tmp_path / "radar"), plan.RADARES["PIU"]
     seca, mojada = (png("PIU", lluvia("PIU", manchas, 0)) for manchas in ([], NACE))
-    for m in [*range(-58 * 60, -60, 120), *range(-60, 240, 10)]:
+    for m in [*range(-66 * 60, -60, 120), *range(-60, 240, 10)]:
         archivo.pone("PIU", HORA + m * MINUTO, mojada if m >= 50 else seca, HORA + (m + 9) * MINUTO, radar.escala, radar.ancho_mapa)
     archivo.cierra()
     donde = moja()
