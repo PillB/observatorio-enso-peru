@@ -40,6 +40,8 @@ Los dos fallecidos que faltaban son de Huarmaca (4/12) y Vichayal (11/12), en Pi
    de San Antonio (Apurímac), del 24/12. Una «lluvia con tormenta» sigue contando.
 4. El derrumbe de Quiruvilca (17/12) dice «personas fallecidas» sin número. Fixed: no se supone ninguno, y se dice.
 5. No hubo reporte el 3, el 8 ni el 9 de diciembre. El siguiente trae lo de esos días, pero algo pudo faltar: el total sigue siendo «al menos».
+6. ¿Y si se pierde la memoria del robot en febrero? Los reportes que ya salieron de la rama no vuelven y el total baja. Fixed: la fuente dice qué días
+   faltan y la corrida lo avisa (`test_el_hueco_sale_con_las_cifras_y_en_el_registro`).
 
 | N.º | Decisión | Lo que se paga |
 |---|---|---|

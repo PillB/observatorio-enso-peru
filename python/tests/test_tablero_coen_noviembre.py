@@ -101,6 +101,26 @@ def test_lo_que_se_agrega_de_antes_no_parece_ocurrido_desde_ayer():
     assert estado["cortes"]["2026-12-28"] == {"fallecidos-lluvias:PE": [5, "x"]}, "desde la segunda vez ya es la misma cuenta"
 
 
+@pytest.mark.parametrize("primero, dice", [("2026-12-24", None), ("2026-12-25", None), ("2026-12-26", "Sin los reportes del 25/12 al 25/12, que se perdieron"),
+                                          ("2027-01-30", "Sin los reportes del 25/12 al 29/01, que se perdieron")])
+def test_si_se_pierden_los_reportes_de_la_temporada_se_dice_que_dias_faltan(primero, dice):
+    assert noviembre.sin_reportes(primero) == dice
+
+
+def test_el_hueco_sale_con_las_cifras_y_en_el_registro(monkeypatch):
+    assert "tablero-coen-incompleto" not in [c for c, _ in _lee()[1].avisos]
+    monkeypatch.setattr(noviembre, "datos", lambda: {**DATOS, "hasta": "2026-12-01"})
+    lectura = _lee()[1]
+    assert "tablero-coen-incompleto" in [c for c, _ in lectura.avisos] and lectura.detalle.startswith("Sin los reportes del 02/12 al ")
+
+
+def test_mientras_quedan_reportes_por_leer_no_se_dice_que_se_perdieron():
+    """Se leen 40 por corrida, del más nuevo al más viejo: los de diciembre llegan al final."""
+    tarde = "2027-01-30T12:00:00Z"
+    assert ext_coen._perdidos({"a": "", "b": ""}, {"a": {}}, tarde) is None
+    assert ext_coen._perdidos({"a": ""}, {"a": {}}, tarde).startswith("Sin los reportes")
+
+
 FILAS = DATOS["hechos"] + DATOS["aparte"]
 
 

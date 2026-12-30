@@ -335,6 +335,13 @@ def _olvida_ayer(ctx: Contexto) -> None:
         ctx.estado[DESDE] = noviembre.desde()
 
 
+def _perdidos(publicados: dict[str, str], memoria: dict, primero: str) -> Optional[str]:
+    """Los días de la temporada sin ningún reporte. Mientras quede alguno por leer no se sabe: se leen del más nuevo al más viejo."""
+    if publicados.keys() - memoria.keys():
+        return None
+    return noviembre.sin_reportes(desde_iso(primero).astimezone(LIMA).date().isoformat())
+
+
 def lee(ctx: Contexto) -> Lectura:
     publicados = _publicados(_json(ctx.pedir("coen-indice", f"{RAMA}index.json"), "el índice del equipo en el Perú"))
     memoria = ctx.estado.setdefault(COEN.id, {})
@@ -352,8 +359,9 @@ def lee(ctx: Contexto) -> Lectura:
     censo = (len(todas), len(vigentes))
     vigentes, rayos = _con_noviembre(todas, vigentes)
     _olvida_ayer(ctx)
-    return Lectura(_filas(vigentes, desde, no_futura(hasta, ctx.ahora), _al_menos(*_sin_leer(ctx, memoria, publicados))), hasta, censo, noviembre.aclara(rayos),
-                   [*dichos, *_avisos(todas, memoria)])
+    hueco = _perdidos(publicados, memoria, min(horas))
+    return Lectura(_filas(vigentes, desde, no_futura(hasta, ctx.ahora), _al_menos(*_sin_leer(ctx, memoria, publicados))), hasta, censo, ". ".join(filter(None, (hueco, noviembre.aclara(rayos)))) or None,
+                   [*dichos, *_avisos(todas, memoria), *([("tablero-coen-incompleto", hueco)] if hueco else [])])
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(COEN, lee)]

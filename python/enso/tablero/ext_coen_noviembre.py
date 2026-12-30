@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Callable, Optional
@@ -57,6 +58,15 @@ def faltan(leidas: list[list[dict]], distrito: Callable, cerca: Callable) -> lis
 
 def desde() -> Optional[str]:
     return f"{datos()['desde']}T05:00:00Z" if datos()["hechos"] else None
+
+
+def sin_reportes(primero: str) -> Optional[str]:
+    """Los días que nadie cubre, si el primer reporte del COEN guardado (su día) es posterior al último del Congreso. Pasa cuando se pierde
+    la memoria y los de entonces ya salieron de la rama: el total baja, y hay que decirlo."""
+    if not datos()["hechos"]:
+        return None
+    desde, hasta = date.fromisoformat(datos()["hasta"]) + timedelta(days=1), date.fromisoformat(primero) - timedelta(days=1)
+    return f"Sin los reportes del {_dia(desde.isoformat())} al {_dia(hasta.isoformat())}, que se perdieron" if desde <= hasta else None
 
 
 def _aparte(rayos: list[dict]) -> str:
