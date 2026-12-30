@@ -109,6 +109,9 @@ html:not(.tb-sala) .tb-main :is(.tb-kpi-t, .tb-kpi-h) .tb-num > span:last-child 
 #publica { flex: 1; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
 .tb-nav-pub { margin-left: 0; flex-wrap: wrap; }
 .tb-publica { flex: 1; min-width: 0; }
+/* Una que declara sus secciones (pantalla-suya.js) ocupa el alto que queda, como las pantallas con cuenta. */
+.tb-publica:has(.tb-suya), .tb-publica :has(> .tb-suya) { display: flex; flex-direction: column; flex: 1; } .tb-suya { flex: 1; } .tb-suya .tb-otros { margin: 0; padding: 0.3rem 0.2rem 0; color: var(--fg-2); font-size: 0.86rem; }
+[data-vista-suya] { display: inline-flex; align-items: center; gap: 0.6rem; }
 #ingreso-publico { margin-top: 14px; }
 
 /* Paneles */

@@ -90,8 +90,9 @@ código:
 | `/api/uso/*` | Medición anónima del uso por versión del sitio; tablero en `/admin/analitica.html` | `uso_daily` | `GEO_USERS` (para leer) |
 | `/api/boletin/*` | Suscripción al boletín por correo | `boletin_subs`, `boletin_limits`, `boletin_flujo` | `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET`, `RESEND_API_KEY`, `BOLETIN_FROM`, `BOLETIN_DAILY_CAP`, `SITE_URL` |
 | `/api/tablero/*` | Tablero estratégico: carga de datos de cada área (`/admin/tablero.html`) y el documento que leen sus pantallas. Sin cuenta solo se leen `tormentas`, `radar` ([tormentas](tormentas.md)) y `salud`. Ver [interno](tablero/interno.md) | En su propia base, `TABLERO_DB`: `registros`, `registros_salud`, `vigentes`, `publicaciones`, `configuracion`, `sesiones`, `intentos`, `auditoria`, `vistos`, `cuentas`, `cuentas_historia`, `cuentas_guardia`, `invitaciones`, `actualizaciones` | `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN`, `TABLERO_MODO`, `TABLERO_ACCESS_EQUIPO`, `TABLERO_ACCESS_AUD` |
+| `/api/qa/*` | Reportes de problemas del sitio y su consola (`/admin/reportes.html`). Apagada hasta que se configure. Ver [qa-reportes](qa-reportes.md#encenderlo) | En su propia base, `QA_DB`: `reportes`, `reporte_imagenes`, `reporte_hechos`, `avisos`, `topes` | `QA_SECRETO`, `QA_AVISOS`, `QA_PUBLICO` |
 
-Todas menos `/api/tablero/*` usan el vínculo `GEO_DB` (la base D1); todas, `ASSETS` (los archivos del sitio, lo pone Pages). Sin `GEO_DB`, las
+Todas menos `/api/tablero/*` y `/api/qa/*` usan el vínculo `GEO_DB` (la base D1); todas, `ASSETS` (los archivos del sitio, lo pone Pages). Sin `GEO_DB`, las
 rutas de analítica responden sin hacer nada y las consolas no inician sesión.
 
 ## Dónde está cada secreto (solo los nombres)
