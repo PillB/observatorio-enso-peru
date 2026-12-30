@@ -30,13 +30,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from enso.tablero import ext_alimentos, ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_inundado, ext_lagunas, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
+from enso.tablero import ext_agua_notas, ext_alimentos, ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_inundado, ext_lagunas, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/tablero/externo"
 AHORA = desde_iso("2026-12-24T15:19:00Z")
 #: Las salas del CDC y las camas se archivaron cuatro días después: sus lectores corren a esa hora.
 SALAS, AHORA_SALAS = ROOT / "tests/fixtures/tablero/externo-salas", desde_iso("2026-12-28T23:40:00Z")
+AHORA_AGUA = desde_iso("2026-12-30T04:03:00Z")
 COEN = ROOT / "tests/fixtures/tablero/externo-coen"
 LAGUNAS, AHORA_LAGUNAS = ROOT / "tests/fixtures/tablero/lagunas", desde_iso("2026-12-29T04:30:00Z")
 AYUDA, INUNDADO, DEL_29 = ROOT / "tests/fixtures/tablero/ayuda", ROOT / "tests/fixtures/tablero/inundado", desde_iso("2026-12-29T15:03:00Z")
@@ -158,6 +159,12 @@ def _notas_del_mtc(ctx: Contexto):
     return ext_mtc_notas.notas(ctx)
 
 
+def _notas_de_agua(ctx: Contexto):
+    """Las notas solo se piden donde una empresa calla: aquí, la de Piura, como el 29 de diciembre."""
+    ctx.capas.update({"sunass": ({}, AHORA_AGUA, {}), "sunass-calladas": {"20": ("EPS GRAU", desde_iso("2026-12-11T17:00:00Z"))}})
+    return ext_agua_notas.notas_de_agua(ctx)
+
+
 def _ayuda_por_lugar(ctx: Contexto):
     return _con_su_conteo(ext_alimentos.ayuda, ext_alimentos.lugar_por_lugar)(ctx)
 
@@ -174,6 +181,7 @@ _JUNTOS = {ext_boletines.LEPTO_PDF.id: _lepto_entera,
            **{lista[0].id: _con_su_conteo(cuenta[1], lista[1])
               for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass, ext_minem, ext_contraloria, ext_luz))},
            ext_mtc_notas.NOTAS.id: _notas_del_mtc,
+           ext_agua_notas.NOTAS.id: _notas_de_agua,
            ext_alimentos.UNA.id: _ayuda_por_lugar,
            ext_sitio.DICHOS.id: _con_su_conteo(ext_sitio.titulares, ext_sitio.dicho_por_autoridades)}
 #: Los boletines en PDF son el respaldo de dos salas: se prueban aparte, porque con la sala en pie nadie los pide.
@@ -194,6 +202,8 @@ def _hora(lectores: list):
     """La hora en que se archivó lo que leen: con una anterior sus datos se rechazan como futuros y ningún cambio se prueba."""
     if any(lee is ext_lagunas.lagunas for _, lee in lectores):
         return AHORA_LAGUNAS
+    if any(lee is _notas_de_agua for _, lee in lectores):
+        return AHORA_AGUA
     if any(lee in (*DE_SALAS, _notas_del_mtc) for _, lee in lectores):
         return AHORA_SALAS
     return DEL_29 if any(lee in (_ayuda_por_lugar, ext_alimentos.ayuda, ext_inundado.inundado) for _, lee in lectores) else AHORA

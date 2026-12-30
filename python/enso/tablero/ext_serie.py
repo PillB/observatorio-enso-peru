@@ -44,6 +44,10 @@ GUARDA = DESDE - UN_ANIO - timedelta(weeks=1)
 MADURA = 14
 #: Hasta qué edad se espera otra lectura de una semana que quedó a medias. Pasada, no se sabe cuántos fueron.
 ESPERA = 28
+#: Dónde deja ``tools.lepto_cierre`` las semanas del año anterior.
+OBSERVATORIO = "lepto-observatorio"
+#: Cuánto pueden diferir dos salas del CDC en las semanas que las dos dan por completas. El 30-12-2026 fue 0,3 % entre la SE 39 y la 46.
+DIFIERE = 0.1
 MEDIODIA = 12
 DIARIOS = ("agua-cortes:PE", "agua-imprevistos:PE", "camas-disponibles:PE", "camas-uci-disponibles:PE", "camas-uviclin-libres:PE")
 #: Los que son parte de un total que también cambia de un día a otro: las camas libres y todas las camas.
@@ -133,6 +137,34 @@ def _por_semana(anios: dict, corte: date) -> dict[str, float]:
     return {d.isoformat(): n for d, n in casos.items() if d >= DESDE and n is not None and n >= 0}
 
 
+def _del_observatorio(estado: dict) -> Optional[_Leida]:
+    """Las semanas de leptospirosis del año anterior, que la sala diaria deja de mostrar en enero."""
+    guardada = estado.get(OBSERVATORIO) if "cdc-diaria-leptospirosis" in estado else None
+    if not guardada:
+        return None
+    anio, casos = guardada["anio"], guardada["casos"]
+    lugares = {"PE": [sum(c) for c in zip(*casos.values())], **casos}
+    return _Leida(guardada["corte"], "leptospirosis-se", [
+        (f"leptospirosis-se:{c}", {_domingo(anio, s).isoformat(): n for s, n in enumerate(valores, 1)}) for c, valores in lugares.items()])
+
+
+def rechazos(estado: dict) -> list[str]:
+    """Lo guardado que no se usó en la historia, para decirlo. Uno que sí se usó cuadra consigo mismo."""
+    leida = _del_observatorio(estado)
+    if leida is None or _cuadra(leida, estado["series"]):
+        return []
+    return [f"el Observatorio del {leida.corte} no cuadra con la sala diaria de leptospirosis: no se usa, y pueden faltar semanas del año anterior"]
+
+
+def _cuadra(leida: _Leida, memoria: dict) -> bool:
+    """Suma lo mismo que lo que ya se sabía del país, en las semanas que se leyeron completas."""
+    id_, nuevas = leida.lugares[0]
+    antes, cortes = memoria["semanas"].get(id_, {}), memoria.get("cortes", {})
+    comunes = [d for d in nuevas if antes.get(d) and not _a_medias(id_, date.fromisoformat(d), date.max, cortes)]
+    sabido = sum(antes[d] for d in comunes)
+    return bool(comunes) and abs(sum(nuevas[d] for d in comunes) - sabido) <= DIFIERE * sabido
+
+
 def _por_domingo(serie: dict[str, int]) -> dict[str, int]:
     return {_domingo(*map(int, semana.split("-"))).isoformat(): n for semana, n in serie.items()}
 
@@ -182,6 +214,8 @@ def anota(estado: dict, indicadores: list[dict], ahora: datetime) -> dict[str, d
     """Suma a la memoria lo leído en esta corrida. Una semana corregida reemplaza a la de antes."""
     memoria = estado.setdefault("series", {"semanas": {}, "dias": {}})
     _anota_leidas(memoria, [*_de_diarias(estado), *_de_la_semanal(estado)])
+    otra = _del_observatorio(estado)
+    _anota_leidas(memoria, [otra] if otra and _cuadra(otra, memoria) else [])
     _anota_semanas(memoria, _de_salas(estado))
     for i in filter(_del_dia, indicadores):
         hora = desde_iso(i["datosHasta"]).astimezone(LIMA)
