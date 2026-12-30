@@ -2,6 +2,9 @@
 // publico/: nada más cambia. Cómo se escribe el módulo, en docs/tablero/subpestanas.md.
 //
 //   { id: 'ejemplo', nombre: 'Ejemplo', carga: () => import('./publico/ejemplo.js'), estilo: 'ejemplo.css' },
+//
+// Con ``pantalla`` además tiene «Personalizar», con lo suyo guardado aparte: secciones de izquierda a derecha, con su ancho normal y su mínimo en partes de 100.
+//   pantalla: { secciones: [{ id: 'ej-temas', nombre: 'Temas', normal: 45, minimo: 30 }, …], listas: [{ id: 'temas', nombre: 'Los temas' }] },
 
 // ``antesDe``: además va en el menú de pantallas, a la izquierda de la que lleva ese número (acceso.js); se usa si su tema
 // se mira todos los días. Ese menú cabe en una línea a 1366 px con uno más; otro pide cambiarlo.

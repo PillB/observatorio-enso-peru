@@ -42,7 +42,7 @@ const marco = ({ width, height }, capa, que, cuerpo) => html`<svg class="tb-mapa
 /** El que tiene más va al final: su borde grueso queda encima del de sus vecinos. */
 const liderAlFinal = (capa, l) => [...l].sort((a, b) => Boolean(capa.deptos.get(a.code)?.lider) - Boolean(capa.deptos.get(b.code)?.lider));
 const claseDe = (v) => `${tinta(v)}${v?.lider ? ' tb-lider' : ''}`;
-export const mapaPais = (capa, pais, pines = '') => marco(pais, capa, 'departamento', html`${liderAlFinal(capa, pais.departments).map((x) => tocable(x, capa.deptos.get(x.code), claseDe(capa.deptos.get(x.code))))}
+export const mapaPais = (capa, pais, pines = '', agua = '') => marco(pais, capa, 'departamento', html`${liderAlFinal(capa, pais.departments).map((x) => tocable(x, capa.deptos.get(x.code), claseDe(capa.deptos.get(x.code))))}${agua}
   ${pines || pais.departments.filter((x) => llevaMarca(capa, capa.deptos.get(x.code))).map((x) => marca(x.label, capa.deptos.get(x.code), 22))}`);
 
 /** Con el departamento leído, un distrito que no figura está sin aviso; si no se leyó, no se sabe. */
@@ -53,26 +53,26 @@ const enMapa = (capa, codigo) => enDistrito(capa, codigo) || sinNombrar(capa, co
 const porRio = (capa) => (x) => capa.id === 'grave' && capa.deptos.get(x.code)?.rango >= 2 && capa.deptos.get(x.code).por.includes('rios');
 
 /** El país por provincia o distrito. Los trazos del mismo color van en uno solo: son 1 891 distritos, y un televisor los redibuja. */
-export function mapaDetalle(capa, pais, distritos, pines = '') {
+export function mapaDetalle(capa, pais, distritos, pines = '', agua = '') {
   const juntos = new Map();
   for (const suyos of Object.values(distritos)) for (const [codigo, d] of Object.entries(suyos)) {
     const v = enMapa(capa, codigo), t = tinta(v);
     juntos.set(t, { v, d: [...(juntos.get(t)?.d || []), d] });
   }
-  return marco(pais, capa, capa.corte, html`${[...juntos.values()].map(({ v, d }) => trazo(d.join(''), v, ' tb-junto-z'))}${pais.departments.map((x) => tocable(x, capa.deptos.get(x.code), 'tb-borde'))}
+  return marco(pais, capa, capa.corte, html`${[...juntos.values()].map(({ v, d }) => trazo(d.join(''), v, ' tb-junto-z'))}${pais.departments.map((x) => tocable(x, capa.deptos.get(x.code), 'tb-borde'))}${agua}
     ${pines || pais.departments.filter(porRio(capa)).map((x) => marca(x.label, capa.deptos.get(x.code), 22))}`);
 }
 
 /** Un departamento de cerca. ``distritos``: {ubigeo: trazo}. */
-export function mapaDepto(capa, depto, distritos, pines = '') {
+export function mapaDepto(capa, depto, distritos, pines = '', agua = '') {
   const c = caja(Object.values(distritos)), borde = 0.06 * Math.max(c.ancho, c.alto), visto = { x: c.x - borde, y: c.y - borde, ancho: c.ancho + 2 * borde, alto: c.alto + 2 * borde };
   const letra = 0.036 * Math.max(visto.ancho, visto.alto), porProvincia = new Map();
   for (const [k, d] of Object.entries(distritos)) porProvincia.set(k.slice(0, 4), [...(porProvincia.get(k.slice(0, 4)) || []), [k, d]]);
   const fino = capa.finos.size ? enMapa : () => capa.deptos.get(depto) || null;
   const nombres = separa([...porProvincia].map(([p, l]) => { const z = caja(l.map(([, d]) => d)); return { texto: PROVINCIA[p] || p, x: z.x + z.ancho / 2, y: z.y + z.alto / 2 }; }), letra, visto);
   return html`<svg class="tb-mapa-svg" viewBox="${visto.x} ${visto.y} ${visto.ancho} ${visto.alto}" role="img" aria-label="Mapa de ${DEP_NAMES[depto]} por ${capa.corte}. ${capa.titulo}. La lista de al lado dice lo mismo.">
-    ${[...porProvincia.values()].flat().map(([k, d]) => trazo(d, fino(capa, k)))}
-    ${nombres.map((n) => html`<text x="${n.x}" y="${n.y}" font-size="${letra}">${n.texto}</text>`)}${pines}</svg>`;
+    ${[...porProvincia.values()].flat().map(([k, d]) => trazo(d, fino(capa, k)))}${agua}
+    ${nombres.map((n) => html`<text x="${n.x}" y="${n.y}" font-size="${letra}" class="tb-prov">${n.texto}</text>`)}${pines}</svg>`;
 }
 
 // --- Los pines de un número ---------------------------------------------------------------------------------------------
