@@ -1,0 +1,112 @@
+# Vigilancia de fuentes (docs/vigilancia-fuentes.md): dos semanas de una ronda por hora a las capas y mapas oficiales que podrían
+# mejorar el sitio, junto a las fuentes que hoy usa.
+#
+# Empieza sola al llegar a main: la primera ronda pone la fecha de inicio y, 14 días después, las corridas dejan de pedir
+# nada. No publica en el sitio: deja las mediciones y su resumen en la rama data-vigilancia. En un PR solo corren las pruebas,
+# sin pedir nada a ninguna fuente.
+#
+# El horario de GitHub no alcanza para una ronda por hora: de los cuatro turnos por hora de tablero.yml solo corrieron de 4 a 8 al
+# día. Por eso la mueve el final de cada corrida de tablero.yml, que Cloudflare pide cada hora y media como mucho, y cada corrida
+# hace dos turnos: el de esta hora y, tras esperar, el de la siguiente. Con las corridas del 29 y el 30 de diciembre, eso cubre
+# las 24 horas. Una hora ya medida no se vuelve a pedir.
+name: vigilancia-fuentes
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [tablero]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '26 * * * *'
+  pull_request:
+    paths:
+      - 'data/vigilancia/**'
+      - 'docs/vigilancia-fuentes.md'
+      - 'python/enso/fetch.py'
+      - 'python/enso/reach.py'
+      - 'python/enso/registry.py'
+      - 'python/enso/senamhi_idesep.py'
+      - 'python/enso/tablero/ext_base.py'
+      - 'python/enso/vigilancia.py'
+      - 'python/tools/vigila_fuentes.py'
+      - 'python/tests/test_vigilancia*.py'
+      - 'python/requirements.txt'
+      - '.github/workflows/vigilancia-fuentes.yml'
+
+permissions:
+  contents: read
+
+# En un PR, un commit nuevo cancela la corrida del anterior. Una ronda no se cancela: es su propio grupo.
+concurrency:
+  group: vigilancia-fuentes-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements-dev.txt
+      - working-directory: python
+        run: python -m pytest -q -n auto tests/test_vigilancia.py tests/test_vigilancia_flujo.py
+
+  ronda:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    permissions:
+      contents: write
+    concurrency:
+      group: vigilancia-fuentes
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements.txt
+      - name: Abrir el archivo
+        run: |
+          git config user.name "observatorio-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          # La primera vez la rama no existe. Un error de red no es eso: se pregunta antes, para no empezar de cero.
+          hay=$(git ls-remote --heads origin data-vigilancia)
+          if [ -n "$hay" ]; then
+            git fetch --no-tags --depth=1 origin data-vigilancia
+            git worktree add -B data-vigilancia "$RUNNER_TEMP/vigilancia" FETCH_HEAD
+          else
+            git worktree add --orphan -b data-vigilancia "$RUNNER_TEMP/vigilancia"
+          fi
+      - name: Dos rondas
+        working-directory: python
+        run: python -m tools.vigila_fuentes ronda --turnos 2 --archivo "$RUNNER_TEMP/vigilancia"
+      # La llave de escritura solo existe en este paso: el código que lee las fuentes no la tiene a mano.
+      - name: Guardar el archivo
+        working-directory: ${{ runner.temp }}/vigilancia
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "data(vigilancia): rondas a las fuentes en prueba"
+          for i in 1 2 3; do
+            git -c credential.helper='!f() { echo username=x-access-token; echo "password=$TOKEN"; }; f' \
+              push origin data-vigilancia && exit 0
+            sleep $((i * 15))
+          done
+          echo "::error::No se pudo subir a data-vigilancia tras tres intentos."
+          exit 1

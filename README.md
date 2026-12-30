@@ -121,6 +121,7 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 - [Lugares de los PDF del COEN: prueba hacia atrás](docs/documentos-backtest.md): qué tan bien se leen los lugares de los avisos y reportes del COEN, y qué se corrigió
 - [Estaciones que marcan cero y ríos que se desbordan](docs/estaciones-y-rios.md): qué pluviómetros marcan cero mientras
   llueve a su lado, y con cuánta agua se desbordó cada río frente al umbral rojo del SENAMHI
+- [Vigilancia de fuentes nuevas](docs/vigilancia-fuentes.md): qué capas y mapas oficiales se prueban dos semanas antes de usarlos, y con qué criterio
 - [Mapa de alertas](docs/mapa-alertas.md): nivel y vigencia de cada aviso según su institución, zonas por distrito, versiones A–D y su analítica anónima
 - [Memoria de desastres](docs/memoria-desastres.md): catálogo de desastres de origen climático por distrito, desde 1970 y con registros de archivo desde 1559, con fuentes, indicadores de recurrencia y la evidencia sobre la prevención desde los años 90
 - [Boletín de eventos El Niño](docs/boletin.md): una hoja en tres formas (mapa, mosaico y ficha de impacto) con el mapa por nivel, qué se viene y los diez departamentos más críticos; la suscripción por correo con doble confirmación, el correo por n8n y Gmail, sus reglas de aviso, el canal Atom y la decisión sobre WhatsApp

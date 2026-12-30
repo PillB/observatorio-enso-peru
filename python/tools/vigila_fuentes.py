@@ -1,0 +1,166 @@
+"""Una ronda de la vigilancia de fuentes (docs/vigilancia-fuentes.md), y su resumen.
+
+    python -m tools.vigila_fuentes ronda --archivo CARPETA     # pide cada fuente una vez, si esta hora no se midió
+                                         --turnos 2            # y otra vez al empezar la hora siguiente
+    python -m tools.vigila_fuentes resumen --archivo CARPETA   # rehace el resumen con lo ya medido, sin red
+
+``CARPETA`` es la rama ``data-vigilancia``: ``estado.json``, ``rondas/AAAA-MM-DD.jsonl``, ``resumen.json``, ``resumen.md`` y
+``muestras/``. La primera ronda empieza a contar los 14 días; después del último, ``ronda`` no pide nada.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Callable, Optional
+
+import httpx
+
+from enso.fetch import UA, ssl_context
+from enso.reach import Robots, get_checked
+from enso.registry import ROOT
+from enso.tablero.ext_base import UTC, desde_iso
+from enso.vigilancia import Respuesta, en_tabla, le_toca, nuevo_estado, resumen, ronda
+
+CONFIG = ROOT / "data/vigilancia/fuentes.json"
+#: Una fuente que de pronto manda más que esto no se termina de bajar. La muestra que se guarda en la rama es menor.
+MAX_BYTES, MAX_MUESTRA = 8_000_000, 1_000_000
+PLAZO_S, PROHIBIDO, SIN_ROBOTS = 60, "su robots.txt lo prohíbe", "su robots.txt no respondió: no se pide"
+
+
+class Pesado(httpx.HTTPError):
+    """La respuesta pasa de ``MAX_BYTES``."""
+
+
+class ConTope(httpx.BaseTransport):
+    """Corta la descarga al pasar de ``MAX_BYTES``, contados ya descomprimidos."""
+
+    def __init__(self, dentro: httpx.BaseTransport):
+        self.dentro = dentro
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        r = self.dentro.handle_request(request)
+        trozos, total = [], 0
+        try:
+            for trozo in r.iter_bytes():
+                trozos.append(trozo)
+                total += len(trozo)
+                if total > MAX_BYTES:
+                    raise Pesado(f"pesa más de {MAX_BYTES} bytes")
+        finally:
+            r.close()
+        cabeceras = [(k, v) for k, v in r.headers.items() if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")]
+        return httpx.Response(r.status_code, headers=cabeceras, content=b"".join(trozos), request=request)
+
+
+def pide(client: httpx.Client, robots: Robots, url: str, cabeceras: dict) -> Respuesta:
+    """Un GET, sin reintentos: un fallo también es un dato. Las pausas y el robots.txt son los de todo el proyecto."""
+    permiso = robots.allowed(url)
+    if permiso is None and robots.failure(url) == "challenge":
+        return Respuesta(negada="verificación antirobots en lugar de su robots.txt")
+    if permiso is not True:
+        return Respuesta(negada=PROHIBIDO) if permiso is False else Respuesta(error=SIN_ROBOTS)
+    t0 = time.monotonic()
+    try:
+        r, salto, veredicto = get_checked(client, url, robots, headers=cabeceras)
+    except httpx.HTTPError as exc:
+        return Respuesta(error=f"{type(exc).__name__}: {exc}", ms=round((time.monotonic() - t0) * 1000))
+    ms = round((time.monotonic() - t0) * 1000)
+    if salto:
+        return Respuesta(r.status_code, ms=ms, negada=PROHIBIDO) if veredicto is False else Respuesta(error=SIN_ROBOTS, ms=ms)
+    return Respuesta(r.status_code, r.content, dict(r.headers), ms=ms)
+
+
+# --- La carpeta -----------------------------------------------------------------------------------------------------------
+
+def _escribe(ruta: Path, texto: str) -> None:
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    # «\ud800» es un texto JSON válido que UTF-8 no puede escribir: queda como su código, y la ronda no se pierde.
+    ruta.write_text(texto, encoding="utf-8", errors="backslashreplace")
+
+
+def _json(d: object) -> str:
+    return json.dumps(d, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+
+
+def lee_filas(archivo: Path) -> list[dict]:
+    return [json.loads(x) for a in sorted((archivo / "rondas").glob("*.jsonl")) for x in a.read_text(encoding="utf-8").splitlines()]
+
+
+def guarda_resumen(archivo: Path, config: dict, estado: dict) -> list[dict]:
+    fuentes = resumen(config, estado, lee_filas(archivo))
+    _escribe(archivo / "resumen.json", _json({"esquema": "vigilancia-resumen/1", "inicio": estado["inicio"], "fin": estado["fin"],
+                                              "ultima_ronda": estado["ronda"], "detenidas": estado["detenidas"], "fuentes": fuentes}))
+    _escribe(archivo / "resumen.md", en_tabla(estado, fuentes))
+    return fuentes
+
+
+def corre_ronda(archivo: Path, config: dict, ahora: datetime, pedir: Callable[[str, dict], Respuesta]) -> Optional[list[dict]]:
+    """Las filas de la ronda, o ``None`` si esta hora ya se midió o los 14 días terminaron."""
+    guardado = archivo / "estado.json"
+    estado = json.loads(guardado.read_text(encoding="utf-8")) if guardado.exists() else nuevo_estado(config, ahora)
+    if not le_toca(estado, ahora):
+        return None
+    filas, muestras = ronda(config, estado, ahora, pedir)
+    dia = archivo / "rondas" / f"{ahora:%Y-%m-%d}.jsonl"
+    antes = dia.read_text(encoding="utf-8") if dia.exists() else ""
+    _escribe(dia, antes + "".join(json.dumps(f, ensure_ascii=False, sort_keys=True) + "\n" for f in filas))
+    for nombre, cuerpo in muestras.items():
+        if len(cuerpo) <= MAX_MUESTRA:
+            _escribe(archivo / "muestras" / f"{nombre}.json", cuerpo.decode("utf-8", errors="replace"))
+    _escribe(guardado, _json(estado))
+    guarda_resumen(archivo, config, estado)
+    return filas
+
+
+def terminada(archivo: Path, ahora: datetime) -> bool:
+    guardado = archivo / "estado.json"
+    return guardado.exists() and ahora >= desde_iso(json.loads(guardado.read_text(encoding="utf-8"))["fin"])
+
+
+def una_ronda(archivo: Path, config: dict, ahora: datetime) -> Optional[list[dict]]:
+    with httpx.Client(transport=ConTope(httpx.HTTPTransport(verify=ssl_context())), timeout=PLAZO_S, headers={"User-Agent": UA}) as client:
+        robots = Robots(client)
+        return corre_ronda(archivo, config, ahora, lambda url, cabeceras: pide(client, robots, url, cabeceras))
+
+
+def turnos(cuantos: int, archivo: Path, ronda_de: Callable[[datetime], Optional[list[dict]]], reloj: Callable[[], datetime],
+           espera: Callable[[float], None]) -> None:
+    """El turno de esta hora y los de las siguientes, un minuto después de cada hora en punto. Si la vigilancia terminó, no espera."""
+    for n in range(cuantos):
+        if n:
+            ahora = reloj()
+            espera((ahora.replace(minute=1, second=0, microsecond=0) + timedelta(hours=1) - ahora).total_seconds())
+        ahora = reloj()
+        filas = ronda_de(ahora)
+        print("\n".join(map(en_linea, filas)) if filas is not None else "Esta hora ya se midió, o los 14 días terminaron.", flush=True)
+        if terminada(archivo, ahora):
+            return
+
+
+def en_linea(f: dict) -> str:
+    """Una fila de la ronda para el registro de la corrida. Lo que mandó la fuente va escapado: una línea suya que empiece con
+    «::» sería una orden para GitHub."""
+    return f"{f['id']}: {'contesta' if f['contesta'] else 'NO'} {f['estado']} {f['clase']} {f['bytes']} B, filas {f['filas']}, " \
+           f"fecha {f['fecha']}, {ascii(f['motivo'])}"
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    p = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    p.add_argument("que", choices=("ronda", "resumen"))
+    p.add_argument("--archivo", type=Path, required=True)
+    p.add_argument("--turnos", type=int, default=1)
+    a = p.parse_args(argv)
+    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    if a.que == "resumen":
+        guarda_resumen(a.archivo, config, json.loads((a.archivo / "estado.json").read_text(encoding="utf-8")))
+        return 0
+    turnos(a.turnos, a.archivo, lambda ahora: una_ronda(a.archivo, config, ahora), lambda: datetime.now(UTC), time.sleep)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

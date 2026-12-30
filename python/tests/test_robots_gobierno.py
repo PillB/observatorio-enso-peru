@@ -34,7 +34,8 @@ from enso.fetch import Fetcher
 from enso.reach import Robots
 from enso.tablero import externo
 from tools import (build_aguas, build_capas_mapa, build_escenario_distritos, build_historico, build_limites, build_lugares,
-                   build_rios_tablero, capture_sources, collector_check, peru_collector, probe_feeds, probe_sources, scrape_ladder)
+                   build_rios_tablero, capture_sources, collector_check, peru_collector, probe_feeds, probe_sources, scrape_ladder,
+                   vigila_fuentes)
 
 REPO = ROOT.parent
 GOB = "https://files.minsa.gob.pe/s/abc/download"
@@ -116,6 +117,7 @@ PUERTAS = {
     "sonda de feeds": lambda c, url, tmp: probe_feeds.Probe().get(url),
     "captura de respuestas": lambda c, url, tmp: _captura(c, url, tmp),
     "escalera de extracción": lambda c, url, tmp: scrape_ladder.run([{"id": "x", "url": url, "expect": "z"}], tmp, False, c),
+    "vigilancia de fuentes": lambda c, url, tmp: vigila_fuentes.pide(c, Robots(c), url, {}),
 }
 #: Las que solo le piden a una dirección fija del Estado, y cuántos pedidos distintos hacen.
 PUERTAS_FIJAS = {
@@ -457,6 +459,7 @@ LEEN_ROBOTS = {
     "tools/senamhi_clave.py": "-:1 prueba:1",
     "tools/scrape_ladder.py": "-:3 _ShortTimeout.get:1 browser_step:14 browser_step.allowed:9 "
                               "browser_step.paced:3 http_step:7 run:24",
+    "tools/vigila_fuentes.py": "-:2 pide:7 una_ronda:3",
 }
 #: Fuera de ``python/enso`` y ``python/tools``: cuántas líneas lo nombran. n8n sigue la misma regla (la prueba
 #: ``n8n/test/lib.test.mjs``); lo demás son avisos y mensajes.

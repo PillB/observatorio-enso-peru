@@ -1,0 +1,253 @@
+{
+  "esquema": "vigilancia-fuentes/1",
+  "dias": 14,
+  "rondas_min": 250,
+  "aviso_conocido": [
+    544,
+    2026
+  ],
+  "fuentes": [
+    {
+      "id": "quebradas-via-nacional",
+      "rol": "base",
+      "nombre": "Vía nacional expuesta al aviso de quebradas (la de hoy)",
+      "lector": "capa",
+      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_acti_quebrada:vial_nacional_filter&maxFeatures=1"
+    },
+    {
+      "id": "rios-estaciones",
+      "rol": "base",
+      "nombre": "Estaciones de río (la de hoy)",
+      "lector": "capa",
+      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_dbphisis:estaciones_monitoreo&maxFeatures=1000"
+    },
+    {
+      "id": "aviso-lluvia",
+      "rol": "base",
+      "nombre": "Aviso meteorológico (el de hoy)",
+      "lector": "capa",
+      "aviso": "siguiente"
+    },
+    {
+      "id": "fuego-noaa20",
+      "rol": "base",
+      "nombre": "Focos de calor, satélite NOAA-20 (los de hoy)",
+      "lector": "focos",
+      "url": "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_24h.csv"
+    },
+    {
+      "id": "sismos-consulta",
+      "rol": "base",
+      "nombre": "Sismos, consulta del USGS (la de hoy)",
+      "lector": "sismos",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=-20&maxlatitude=1&minlongitude=-84&maxlongitude=-68&minmagnitude=4&orderby=time&limit=100"
+    },
+    {
+      "id": "vias-departamentales",
+      "rol": "candidata",
+      "nombre": "Caminos departamentales expuestos al aviso de quebradas",
+      "lector": "capa",
+      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_acti_quebrada:vial_departamental_filter&maxFeatures=20",
+      "base": "quebradas-via-nacional",
+      "cobertura": "ubicadas",
+      "criterio": {
+        "contesta_min": 0.95,
+        "contesta_frente_base_min": -0.02,
+        "atraso_base_p90_max_h": 0,
+        "fechas_frente_base_min": 0.9,
+        "cobertura_min": 0.98
+      },
+      "porque": "Es el mismo aviso de quebradas que hoy se lee para la vía nacional: tiene que traer el mismo día, renovarse a la vez y ubicar cada elemento dentro del Perú."
+    },
+    {
+      "id": "vias-vecinales",
+      "rol": "candidata",
+      "nombre": "Caminos vecinales expuestos al aviso de quebradas",
+      "lector": "capa",
+      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_acti_quebrada:vial_vecinal_filter&maxFeatures=20",
+      "base": "quebradas-via-nacional",
+      "cobertura": "ubicadas",
+      "criterio": {
+        "contesta_min": 0.95,
+        "contesta_frente_base_min": -0.02,
+        "atraso_base_p90_max_h": 0,
+        "fechas_frente_base_min": 0.9,
+        "cobertura_min": 0.98
+      },
+      "porque": "Es el mismo aviso de quebradas que hoy se lee para la vía nacional: tiene que traer el mismo día, renovarse a la vez y ubicar cada elemento dentro del Perú."
+    },
+    {
+      "id": "pueblos-expuestos",
+      "rol": "candidata",
+      "nombre": "Lugar de cada centro poblado expuesto al aviso de quebradas",
+      "lector": "capa",
+      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_acti_quebrada:ccpp_filter&maxFeatures=100",
+      "base": "quebradas-via-nacional",
+      "cobertura": "ubicadas",
+      "criterio": {
+        "contesta_min": 0.95,
+        "contesta_frente_base_min": -0.02,
+        "atraso_base_p90_max_h": 0,
+        "fechas_frente_base_min": 0.9,
+        "cobertura_min": 0.98
+      },
+      "porque": "Es el mismo aviso de quebradas que hoy se lee para la vía nacional: tiene que traer el mismo día, renovarse a la vez y ubicar cada elemento dentro del Perú. El tablero ya lee de esta capa el total nacional; lo nuevo sería el punto en el mapa."
+    },
+    {
+      "id": "colegios-expuestos",
+      "rol": "candidata",
+      "nombre": "Lugar de cada colegio expuesto al aviso de quebradas",
+      "lector": "capa",
+      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_acti_quebrada:iiee_filter&maxFeatures=100",
+      "base": "quebradas-via-nacional",
+      "cobertura": "ubicadas",
+      "criterio": {
+        "contesta_min": 0.95,
+        "contesta_frente_base_min": -0.02,
+        "atraso_base_p90_max_h": 0,
+        "fechas_frente_base_min": 0.9,
+        "cobertura_min": 0.98
+      },
+      "porque": "Es el mismo aviso de quebradas que hoy se lee para la vía nacional: tiene que traer el mismo día, renovarse a la vez y ubicar cada elemento dentro del Perú. El tablero ya lee de esta capa el total nacional; lo nuevo sería el punto en el mapa."
+    },
+    {
+      "id": "rios-pronostico",
+      "rol": "candidata",
+      "nombre": "Pronóstico de ríos",
+      "lector": "capa",
+      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_dbphisis:pronostico&maxFeatures=2000",
+      "base": "rios-estaciones",
+      "cobertura": "claves",
+      "criterio": {
+        "contesta_min": 0.95,
+        "contesta_frente_base_min": -0.02,
+        "edad_p90_max_h": 0,
+        "fechas_min": 10,
+        "cobertura_min": 0.8
+      },
+      "porque": "Un pronóstico sirve si su última hora todavía no llega, si se renueva casi cada día (10 veces en 14 días) y si cubre al menos ocho de cada diez estaciones que hoy se leen."
+    },
+    {
+      "id": "rayos-observados",
+      "rol": "candidata",
+      "nombre": "Descargas eléctricas observadas",
+      "lector": "capa",
+      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_nowcasting:descargas_electricas&maxFeatures=200",
+      "cobertura": "ubicadas",
+      "criterio": {
+        "contesta_min": 0.95,
+        "edad_p90_max_h": 1,
+        "fechas_min": 100,
+        "cobertura_min": 0.5
+      },
+      "porque": "Hoy no hay una fuente de rayos: se mide sola. Un aviso de tormenta con más de una hora ya no avisa, y en dos semanas de temporada de lluvias tiene que cambiar al menos 100 veces. El satélite ve también a los países vecinos: basta que la mitad de la muestra caiga en el Perú."
+    },
+    {
+      "id": "rayos-30-minutos",
+      "rol": "candidata",
+      "nombre": "Pronóstico de rayos a 30 minutos",
+      "lector": "capa",
+      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_nowcasting_desc_electrica:forecast1&maxFeatures=20",
+      "cobertura": "ubicadas",
+      "criterio": {
+        "contesta_min": 0.95,
+        "edad_p90_max_h": 1,
+        "fechas_min": 100,
+        "cobertura_min": 0.5
+      },
+      "porque": "Como las descargas observadas: se mide sola, con el mismo plazo. El satélite ve también a los países vecinos: basta que la mitad de la muestra caiga en el Perú."
+    },
+    {
+      "id": "rayos-60-minutos",
+      "rol": "candidata",
+      "nombre": "Pronóstico de rayos a 60 minutos",
+      "lector": "capa",
+      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_nowcasting_desc_electrica:forecast2&maxFeatures=20",
+      "cobertura": "ubicadas",
+      "criterio": {
+        "contesta_min": 0.95,
+        "edad_p90_max_h": 1,
+        "fechas_min": 100,
+        "cobertura_min": 0.5
+      },
+      "porque": "Como las descargas observadas: se mide sola, con el mismo plazo. El satélite ve también a los países vecinos: basta que la mitad de la muestra caiga en el Perú."
+    },
+    {
+      "id": "aviso-lluvia-v2",
+      "rol": "candidata",
+      "nombre": "Aviso meteorológico, versión 2",
+      "lector": "capa",
+      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_aviso:AVISO%20METEOROL%C3%93GICO%20NACIONAL%20-%20V2&maxFeatures=1",
+      "aviso": "conocido",
+      "sin_geometria": true,
+      "base": "aviso-lluvia",
+      "cobertura": "aviso",
+      "criterio": {
+        "contesta_min": 0.95,
+        "contesta_frente_base_min": -0.02,
+        "atraso_base_p90_max_h": 0,
+        "fechas_frente_base_min": 0.9,
+        "cobertura_min": 0.95
+      },
+      "porque": "Tiene que traer cada aviso que trae la capa de hoy, con la misma fecha de fin."
+    },
+    {
+      "id": "fuego-noaa21",
+      "rol": "candidata",
+      "nombre": "Focos de calor, satélite NOAA-21",
+      "lector": "focos",
+      "url": "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_America_24h.csv",
+      "base": "fuego-noaa20",
+      "cobertura": "focos",
+      "criterio": {
+        "contesta_min": 0.95,
+        "contesta_frente_base_min": -0.02,
+        "edad_p90_max_h": 12,
+        "atraso_base_p90_max_h": 3,
+        "fechas_frente_base_min": 0.8,
+        "cobertura_min": 0.5
+      },
+      "porque": "Los dos satélites pasan a horas distintas, así que no ven los mismos focos: se pide que no llegue más de 3 horas después y que cuente al menos la mitad. En 136 copias de NOAA-20, nueve de cada diez tenían menos de 9,8 horas."
+    },
+    {
+      "id": "sismos-resumen",
+      "rol": "candidata",
+      "nombre": "Sismos, resumen semanal del USGS",
+      "lector": "sismos",
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson",
+      "base": "sismos-consulta",
+      "cobertura": "claves",
+      "criterio": {
+        "contesta_min": 0.95,
+        "contesta_frente_base_min": -0.02,
+        "edad_p90_max_h": 0.5,
+        "cobertura_min": 0.99
+      },
+      "porque": "Es el mismo catálogo: tiene que traer los mismos sismos desde magnitud 4,5 y estar recién armado. Los de 4 a 4,4 no los trae nunca: solo puede ser un respaldo."
+    },
+    {
+      "id": "vias-mtc-mapa",
+      "rol": "candidata",
+      "nombre": "Mapa de vías del MTC",
+      "lector": "pagina",
+      "url": "https://saecoe.mtc.gob.pe/visor",
+      "solo_alcance": true,
+      "criterio": {
+        "contesta_min": 0.95
+      },
+      "porque": "Es una página, sin un archivo de datos conocido. Aquí solo se sabe si contesta; sus datos y sus condiciones se buscan después."
+    },
+    {
+      "id": "vias-provias-mapa",
+      "rol": "candidata",
+      "nombre": "Mapa de Provías Nacional",
+      "lector": "pagina",
+      "url": "https://wsgcv.proviasnac.gob.pe/",
+      "solo_alcance": true,
+      "criterio": {
+        "contesta_min": 0.95
+      },
+      "porque": "Es una página, sin un archivo de datos conocido. Aquí solo se sabe si contesta; sus datos y sus condiciones se buscan después."
+    }
+  ]
+}
