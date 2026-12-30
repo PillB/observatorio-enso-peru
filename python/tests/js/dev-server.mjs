@@ -11,7 +11,6 @@ import { handle as handleUso } from '../../../functions/_lib/uso.js';
 import { handle as handleBol } from '../../../functions/_lib/boletin-subs.js';
 import { handle as handleTab } from '../../../functions/_lib/tablero.js';
 import { crearTablas } from '../../../functions/_lib/tablero-base.js';
-import reloj from '../../../cloudflare/reloj-tablero/worker.js';
 import { FakeD1 } from './fake-d1.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []));
@@ -47,8 +46,10 @@ if (process.env.BOLETIN_MAIL_WEBHOOK === 'local') {
 
 /** TABLERO_RELOJ=local: el reloj de Cloudflare de verdad, contra un GitHub de mentira. Lo pedido se lee en GET /__pedidos. */
 const PEDIDOS = [];
-function conReloj() {
+async function conReloj() {
   if (process.env.TABLERO_RELOJ !== 'local') return {};
+  // Solo si se pide: hay pruebas que copian public/, functions/ y esta carpeta, sin cloudflare/.
+  const { default: reloj } = await import('../../../cloudflare/reloj-tablero/worker.js');
   const real = globalThis.fetch;
   globalThis.fetch = async (url, init = {}) => {
     if (!String(url).startsWith('https://api.github.com/')) return real(url, init);
@@ -72,7 +73,7 @@ async function rellena(db, cuantos) {
   for (let i = 0; i < cuantos; i++) pone.run(new Date().toISOString());
 }
 
-const env = { GEO_DB: new FakeD1(), GEO_USERS: process.env.GEO_USERS || '{}', BOLETIN_SECRET: process.env.BOLETIN_SECRET, BOLETIN_LIST_TOKEN: process.env.BOLETIN_LIST_TOKEN, BOLETIN_MAIL_WEBHOOK: process.env.BOLETIN_MAIL_WEBHOOK, BOLETIN_MAIL_WEBHOOK_SECRET: process.env.BOLETIN_MAIL_WEBHOOK_SECRET, SITE_URL: process.env.SITE_URL, ...tablero(), ...conReloj(), ASSETS: { fetch: (u) => asset(new URL(u).pathname) } };
+const env = { GEO_DB: new FakeD1(), GEO_USERS: process.env.GEO_USERS || '{}', BOLETIN_SECRET: process.env.BOLETIN_SECRET, BOLETIN_LIST_TOKEN: process.env.BOLETIN_LIST_TOKEN, BOLETIN_MAIL_WEBHOOK: process.env.BOLETIN_MAIL_WEBHOOK, BOLETIN_MAIL_WEBHOOK_SECRET: process.env.BOLETIN_MAIL_WEBHOOK_SECRET, SITE_URL: process.env.SITE_URL, ...tablero(), ...await conReloj(), ASSETS: { fetch: (u) => asset(new URL(u).pathname) } };
 
 if (process.env.TABLERO_RELLENO) await rellena(env.TABLERO_DB, Number(process.env.TABLERO_RELLENO));
 
