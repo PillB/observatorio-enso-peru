@@ -45,6 +45,7 @@ def test_al_actualizarse_la_lista_de_vias_no_se_mueve(abre, monkeypatch):  # noq
     lista = page.locator(".tb-vias-corre")
     lista.evaluate("(e) => { e.scrollTop = 200; }")
     antes = len(api.pedidos)
-    page.clock.run_for(130_000)
-    page.wait_for_function("() => document.querySelector('.tb-vias-corre')")
+    with page.expect_response("**/api/tablero/**"):
+        page.clock.run_for(130_000)
+    page.clock.run_for(1_000)
     assert len(api.pedidos) > antes and lista.evaluate("(e) => e.scrollTop") == 200
