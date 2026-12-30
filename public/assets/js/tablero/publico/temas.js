@@ -26,12 +26,15 @@ export const TEMAS = {
 };
 const PESTANAS = ['resumen', 'mapa'];
 const ESTADO = { ok: ['conteo', 'Al día'], atrasado: ['atrasado', 'Atrasado'], sin_dato: ['sin_dato', 'Sin dato'], error: ['sin_dato', 'No respondió'] };
+/** A estas no se les pide nada: su lista la entrega el equipo, y si sale mal la falla no es de la institución. */
+const DEL_EQUIPO = /^sutran-/;
 
 /** El documento trae el estado de cuando se armó: si el robot se detiene, una fuente vence y ahí sigue «ok». Se mira otra vez con la hora de
  * quien lee. Las que listan hechos pueden venir sin ``datosHasta``: de esas cuenta cuándo se leyeron. Su plazo es de 400 días, el de los
  * hechos; por eso ninguna está al día si el documento entero es viejo. */
 function estadoDe(f, ahora, generadoEn) {
   const desde = f.datosHasta ?? f.leidoEn;
+  if (f.estado === 'error' && DEL_EQUIPO.test(f.id)) return ['sin_dato', 'No se pudo leer la entrega del equipo'];
   if (f.estado !== 'ok') return ESTADO[f.estado];
   if (!desde) return ['sin_dato', 'Sin fecha'];
   return ESTADO[horasDesde(desde, ahora) <= f.maxAtrasoHoras && horasDesde(generadoEn, ahora) <= HORAS_SIN_ROBOT ? 'ok' : 'atrasado'];

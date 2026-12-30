@@ -36,7 +36,11 @@ export const lugaresSutran = (s) => {
 
 /** La clave del rombo. Interrumpida lleva trazo entero y restringida, cortado: no se distinguen solo por el color. */
 const clave = (rango) => html`<svg class="tb-rombo-leyenda" viewBox="-12 -12 24 24" aria-hidden="true"><path class="tb-rombo tb-rombo-${rango}" d="M0-9 9 0 0 9-9 0Z"/></svg>`;
-export const leyendaSutran = (s, ahora) => (s?.alertas.length ? html`<li>Alertas de la SUTRAN: ${clave(3)} interrumpida, ${clave(2)} restringida. ${atraso(s, ahora)}</li>` : s?.sinLeer ? html`<li>Alertas de la SUTRAN: sin dato</li>` : '');
+export function leyendaSutran(s, ahora) {
+  if (s?.vencida) return html`<li>Alertas de la SUTRAN: sin dato vigente, la última lista es de ${hace(horasDesde(s.corte, ahora))}</li>`;
+  if (s?.sinLeer) return html`<li>Alertas de la SUTRAN: sin dato</li>`;
+  return s?.alertas.length ? html`<li>Alertas de la SUTRAN: ${clave(3)} interrumpida, ${clave(2)} restringida. ${atraso(s, ahora)}</li>` : '';
+}
 
 /** Junto al mapa va toda plegada: la lista de al lado es la del MTC. */
 export const tablaSutran = (s, ahora) => (s?.alertas.length ? html`<details class="tb-resto"><summary>Ver las alertas de la SUTRAN: ${cuentas(s.alertas)}</summary>${nota(s, ahora)}${tabla(s.alertas, ahora)}</details>` : '');

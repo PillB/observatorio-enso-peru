@@ -4,6 +4,7 @@ import test from 'node:test';
 import { estadoFuentes } from '../../../public/assets/js/tablero/fuentes.js';
 import { afuera, alertasRojas, sinRojos } from '../../../public/assets/js/tablero/modelo1.js';
 import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
+import { pagina } from '../../../public/assets/js/tablero/publico/temas.js';
 import { sutranDe } from '../../../public/assets/js/tablero/sutran.js';
 
 // Tres alertas de la entrega del 29 de diciembre de 2026, 23:40, y un tramo del MTC del mismo distrito.
@@ -93,9 +94,19 @@ test('con el robot detenido la entrega también vence: a los tres días no se li
   const tarde = detalle(docs(TODAS), 'resumen', Date.parse(CORTE) + 72 * H + 1);
   assert.ok(tarde.includes('Sus alertas ya no se listan') && !tarde.includes('SIGEA-251226-01'));
   assert.ok(detalle(docs(TODAS), 'resumen', Date.parse(CORTE) + 72 * H).includes('SIGEA-251226-01'));
+  const mapa = (h) => detalle(docs(TODAS), 'mapa', Date.parse(CORTE) + h * H + 1);
+  assert.ok(mapa(72).includes('Alertas de la SUTRAN: sin dato vigente, la última lista es de hace') && !mapa(72).includes('class="tb-rombo') && !mapa(71).includes('sin dato vigente'));
 });
 
 test('el texto que escribe el robot es el que se lee aquí', () => {
   const py = readFileSync(new URL('../../enso/tablero/ext_sutran.py', import.meta.url), 'utf8');
   assert.ok(py.includes(`f"{f['estado']}\\n{via}\\n{f['causa']}\\n{f['fecha_evento'] or 'sin fecha'}"`) && py.includes('HORAS_AL_DIA, HORAS_LISTA = 24, 72'));
+});
+
+test('en la página pública una entrega mal hecha es falla del equipo, no de la SUTRAN; la del MTC sigue siendo suya', () => {
+  const rota = docs(MTC, { ...SUTRAN, estado: 'error', datosHasta: null, detalle: 'no cuadra' });
+  const suya = String(pagina('vias', rota.externo, AHORA));
+  assert.ok(suya.includes('No se pudo leer la entrega del equipo') && !suya.includes('No respondió'));
+  const mtc = { ...docs(MTC).externo, fuentes: [fuente('mtc-vias', { estado: 'error' })] };
+  assert.ok(String(pagina('vias', mtc, AHORA)).includes('No respondió'));
 });
