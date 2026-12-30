@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from enso.tablero import ext_boletines, ext_serie
-from enso.tablero.ext_base import FuenteCaida, desde_iso
+from enso.tablero import ext_boletines, ext_serie, externo
+from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso
 from tests.test_tablero_externo_salas import RESPUESTAS, diaria, lee
 from tests.test_tablero_robot import _flujo, _paso
 from tools import dengue_fuentes, lepto_cierre
@@ -67,17 +67,18 @@ def baja(monkeypatch):
     return _baja
 
 
-@pytest.mark.parametrize("hoy, fecha, guardado, pide", [
-    (date(2026, 12, 31), "2026-12-30", None, 0),            # el año no terminó
-    (date(2027, 1, 5), "2026-12-30", None, 0),              # esa edición no trae la última semana
-    (date(2027, 1, 12), "2027-01-10", None, 1),             # ya completa las del 13 y del 20 de diciembre
-    (date(2027, 1, 21), "2027-01-20", "2027-01-10", 1),
-    (date(2027, 1, 21), "2027-01-10", "2027-01-10", 0),     # la misma edición no se baja dos veces
-    (date(2027, 2, 1), "2027-01-30", "2027-01-16", 0),      # ya estaba completo: ni se mira la página
-    (date(2027, 7, 5), "2027-07-01", None, 0)])
-def test_solo_se_baja_una_edicion_que_haga_falta(baja, hoy, fecha, guardado, pide):
+@pytest.mark.parametrize("hoy, fecha, guardado, semanas, pide", [
+    (date(2026, 12, 31), "2026-12-30", None, 0, 0),            # el año no terminó
+    (date(2027, 1, 5), "2026-12-30", None, 0, 0),              # esa edición no trae la última semana
+    (date(2027, 1, 12), "2027-01-10", None, 0, 1),             # ya completa las del 13 y del 20 de diciembre
+    (date(2027, 1, 21), "2027-01-20", "2027-01-10", 52, 1),
+    (date(2027, 1, 21), "2027-01-10", "2027-01-10", 52, 0),     # la misma edición no se baja dos veces
+    (date(2027, 2, 1), "2027-01-30", "2027-01-16", 52, 0),      # ya estaba completo: ni se mira la página
+    (date(2027, 2, 1), "2027-01-30", "2027-01-20", 49, 1),      # salió tarde, pero sin las últimas semanas
+    (date(2027, 7, 5), "2027-07-01", None, 0, 0)])
+def test_solo_se_baja_una_edicion_que_haga_falta(baja, hoy, fecha, guardado, semanas, pide):
     baja.fecha = fecha
-    memoria = {"lepto-observatorio": {"anio": 2026, "corte": guardado, "casos": {}}, "lepto-observatorio-visto": guardado} if guardado else {}
+    memoria = {"lepto-observatorio": {"anio": 2026, "corte": guardado, "casos": {"16": [1] * semanas}}, "lepto-observatorio-visto": guardado} if guardado else {}
     lepto_cierre.cierra(memoria, hoy, baja)
     assert len(baja.pedidos) == pide
     assert not pide or memoria["lepto-observatorio"]["corte"] == fecha
@@ -113,8 +114,8 @@ def test_al_observatorio_se_le_pide_leptospirosis_y_dengue_sigue_igual():
 
 # --- En la historia ------------------------------------------------------------------------------------------------------
 
-def _enero(factor: float = 1.0) -> dict:
-    """La serie del país el 25 de enero: la diaria de 2026 se leyó hasta el 31 de diciembre y el Observatorio es del 20."""
+def _enero(factor: float = 1.0) -> tuple[dict, list[dict]]:
+    """La serie del país el 25 de enero, y los eventos de esa corrida: la diaria de 2026 se leyó hasta el 31 de diciembre y el Observatorio es del 20."""
     estado = {}
     lee(ext_boletines.leptospirosis, diaria("leptospirosis", "2026-12-31", 52), "2026-12-31T23:00:00Z", estado)
     ext_serie.anota(estado, [], desde_iso("2026-12-31T23:00:00Z"))
@@ -122,8 +123,8 @@ def _enero(factor: float = 1.0) -> dict:
     if factor:
         estado["lepto-observatorio"] = {"anio": 2026, "corte": "2027-01-20", "casos": casos}
     ids, _, _ = lee(ext_boletines.leptospirosis, diaria("leptospirosis", "2027-01-25", 4, 2027), "2027-01-25T23:00:00Z", estado)
-    ext_serie.agrega(estado, list(ids.values()), desde_iso("2027-01-25T23:00:00Z"))
-    return ids["leptospirosis-se:PE"]["serie"]
+    eventos = externo._con_historia(Contexto(desde_iso("2027-01-25T23:00:00Z"), None, estado), list(ids.values()))
+    return ids["leptospirosis-se:PE"]["serie"], eventos
 
 
 def _semanas(serie: dict, *domingos: str) -> list:
@@ -134,19 +135,21 @@ DICIEMBRE = ("2026-12-13", "2026-12-20", "2026-12-27")
 
 
 def test_en_enero_leptospirosis_recupera_diciembre_y_su_total():
-    serie = _enero()
-    assert _semanas(serie, *DICIEMBRE) == [1500, 1500, 1500] and None not in serie["valores"]
+    serie, eventos = _enero()
+    assert not eventos and _semanas(serie, *DICIEMBRE) == [1500, 1500, 1500] and None not in serie["valores"]
     primera = date.fromisoformat(serie["desde"]) + timedelta(weeks=len(serie["valores"]) - serie["incompletos"])
     assert primera == date(2027, 1, 10), "solo pueden subir las de enero"
 
 
 def test_sin_el_observatorio_esa_semana_no_se_sabe():
-    assert _semanas(_enero(0), "2026-12-13") == [None]
+    assert _semanas(_enero(0)[0], "2026-12-13") == [None] and not _enero(0)[1]
 
 
-def test_un_observatorio_que_no_cuadra_con_lo_leido_no_se_usa(capsys):
-    assert _semanas(_enero(0.5), "2026-12-13") == [None]
-    assert "no cuadra" in capsys.readouterr().err
+def test_un_observatorio_que_no_cuadra_con_lo_leido_no_se_usa_y_se_avisa():
+    """Con su código: así abre una incidencia. Si solo se escribiera en el registro, diciembre faltaría sin que nadie lo viera."""
+    serie, eventos = _enero(0.5)
+    assert _semanas(serie, "2026-12-13") == [None]
+    assert [(e["code"], e["severity"]) for e in eventos] == [("tablero-historia-no-cuadra", "warning")] and "del 2027-01-20" in eventos[0]["message"]
 
 
 def test_el_flujo_guarda_aunque_uno_de_los_dos_falle():

@@ -57,10 +57,15 @@ def _termina(anio: int) -> date:
     return fechas_se(anio, semanas_del(anio))[1]
 
 
+def _completa(guardada: dict, anio: int) -> bool:
+    """Si trae todas las semanas del año y salió cuando ya casi no llegaban casos. Una edición puede ser nueva y todavía no traer la última semana."""
+    return (guardada.get("anio") == anio and date.fromisoformat(guardada["corte"]) >= _termina(anio) + timedelta(days=CIERRE_DIAS)
+            and all(len(v) == semanas_del(anio) for v in guardada["casos"].values()))
+
+
 def _al_dia(guardada: dict, anio: int, hoy: date) -> bool:
     """Si ya no hace falta mirar: el año se leyó completo, o quedó muy atrás."""
-    completo = guardada.get("anio") == anio and date.fromisoformat(guardada["corte"]) >= _termina(anio) + timedelta(days=CIERRE_DIAS)
-    return completo or se_de(hoy)[1] > HASTA_SEMANA
+    return _completa(guardada, anio) or se_de(hoy)[1] > HASTA_SEMANA
 
 
 def _baja_leptospirosis(carpeta: Path, anio: int, sirve):

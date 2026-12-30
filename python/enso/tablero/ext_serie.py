@@ -23,7 +23,6 @@ salas del CDC solo muestran el año en curso y en enero perderían diciembre::
 from __future__ import annotations
 
 import json
-import sys
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from functools import lru_cache
@@ -138,19 +137,23 @@ def _por_semana(anios: dict, corte: date) -> dict[str, float]:
     return {d.isoformat(): n for d, n in casos.items() if d >= DESDE and n is not None and n >= 0}
 
 
-def _del_observatorio(estado: dict, memoria: dict) -> Iterator[_Leida]:
-    """Las semanas de leptospirosis del año anterior, que la sala diaria deja de mostrar en enero. Si no cuadran con lo ya leído, no se usan."""
+def _del_observatorio(estado: dict) -> Optional[_Leida]:
+    """Las semanas de leptospirosis del año anterior, que la sala diaria deja de mostrar en enero."""
     guardada = estado.get(OBSERVATORIO) if "cdc-diaria-leptospirosis" in estado else None
     if not guardada:
-        return
+        return None
     anio, casos = guardada["anio"], guardada["casos"]
     lugares = {"PE": [sum(c) for c in zip(*casos.values())], **casos}
-    leida = _Leida(guardada["corte"], "leptospirosis-se", [
+    return _Leida(guardada["corte"], "leptospirosis-se", [
         (f"leptospirosis-se:{c}", {_domingo(anio, s).isoformat(): n for s, n in enumerate(valores, 1)}) for c, valores in lugares.items()])
-    if _cuadra(leida, memoria):
-        yield leida
-    else:
-        print(f"aviso: el Observatorio del {leida.corte} no cuadra con la sala diaria de leptospirosis: no se usa", file=sys.stderr)
+
+
+def rechazos(estado: dict) -> list[str]:
+    """Lo guardado que no se usó en la historia, para decirlo. Uno que sí se usó cuadra consigo mismo."""
+    leida = _del_observatorio(estado)
+    if leida is None or _cuadra(leida, estado["series"]):
+        return []
+    return [f"el Observatorio del {leida.corte} no cuadra con la sala diaria de leptospirosis: no se usa, y pueden faltar semanas del año anterior"]
 
 
 def _cuadra(leida: _Leida, memoria: dict) -> bool:
@@ -211,7 +214,8 @@ def anota(estado: dict, indicadores: list[dict], ahora: datetime) -> dict[str, d
     """Suma a la memoria lo leído en esta corrida. Una semana corregida reemplaza a la de antes."""
     memoria = estado.setdefault("series", {"semanas": {}, "dias": {}})
     _anota_leidas(memoria, [*_de_diarias(estado), *_de_la_semanal(estado)])
-    _anota_leidas(memoria, _del_observatorio(estado, memoria))
+    otra = _del_observatorio(estado)
+    _anota_leidas(memoria, [otra] if otra and _cuadra(otra, memoria) else [])
     _anota_semanas(memoria, _de_salas(estado))
     for i in filter(_del_dia, indicadores):
         hora = desde_iso(i["datosHasta"]).astimezone(LIMA)
