@@ -9,7 +9,7 @@ import { publica } from './tablero-publica.js';
  * y que el robot use la misma lista. */
 export const FUENTES = new Set([
   'sunass-cortes', 'sunass-detalle',
-  'mtc-vias', 'mtc-tramos', 'mtc-notas',
+  'mtc-vias', 'mtc-tramos', 'mtc-notas', 'sutran-alertas',
   'minem-emergencias', 'minem-emergencia',
   'contraloria-medicinas', 'contraloria-faltantes',
   'midagri-mercado', 'inei-precios',

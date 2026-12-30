@@ -6,6 +6,7 @@ import { separa } from './cortes-geo.js';
 import { notasDeTramos } from './notas-mtc.js';
 import { chip, enlace } from './piezas.js';
 import { DIA, diaLima, fechaCorta, ms, sumaDias } from './tiempo.js';
+import { leyendaSutran, lugaresSutran, resumenSutran, rombos, tablaSutran } from './sutran-vista.js';
 import { PASO, puntos } from './vias.js';
 
 const paso = (rango) => chip(`r${rango}`, PASO[rango]);
@@ -45,7 +46,7 @@ const notas = (l, v, ahora) => (l.length ? html`<div class="tb-notas-mtc"><p><st
 const ruta = (v, ahora) => (g) => html`<section class="tb-zona"><h3>${g.nombre} <span class="tb-nota">${cuentas(g)}</span></h3>${g.une ? html`<p class="tb-nota">${g.une}</p>` : ''}${notas(notasDeTramos(v.notas || [], g.tramos), v, ahora)}<ul>${g.tramos.map(linea(ahora, !g.une))}</ul></section>`;
 
 const resumen = (v, ahora) => html`${datos(v)}<div class="tb-zonas-agua">${v.rutas.map(ruta(v, ahora))}
-  ${v.otros.cuantos ? html`<section class="tb-zona"><h3>Otras vías con límite <span class="tb-nota">${fmtNumber(v.otros.cuantos)}</span></h3><p>${v.otros.donde.map(([d, k]) => `${d} ${fmtNumber(k)}`).join(', ')}. <span class="tb-nota">Una por una, en el mapa.</span></p></section>` : ''}</div>`;
+  ${v.otros.cuantos ? html`<section class="tb-zona"><h3>Otras vías con límite <span class="tb-nota">${fmtNumber(v.otros.cuantos)}</span></h3><p>${v.otros.donde.map(([d, k]) => `${d} ${fmtNumber(k)}`).join(', ')}. <span class="tb-nota">Una por una, en el mapa.</span></p></section>` : ''}</div>${resumenSutran(v.sutran, ahora)}`;
 
 // --- Mapa ---------------------------------------------------------------------------------------------------------
 
@@ -58,9 +59,10 @@ function mapa(pais, v) {
   const marco = { x: -MARGEN, y: 0, ancho: pais.width + MARGEN, alto: pais.height }, todos = puntos(pais, v.tramos), rojos = todos.filter((p) => p.rango === 3);
   const nombres = separa(rojos.map((p) => ({ texto: p.cuantos > 1 ? `${p.lugar} (${p.cuantos})` : p.lugar, x: p.x, y: p.y })).map((t) => ({ ...t, x: t.x - RADIO[3] - 4 - t.texto.length * LETRA * 0.29 })), LETRA, marco);
   const con = new Set(v.cerrados.map((x) => x.codigo.slice(0, 2)));
-  return html`<figure class="tb-pais"><svg viewBox="${marco.x} 0 ${marco.ancho} ${marco.alto}" role="img" aria-label="Vías cerradas en ${rojos.map((p) => p.lugar).join(', ') || 'ningún distrito'}">
+  return html`<figure class="tb-pais"><svg viewBox="${marco.x} 0 ${marco.ancho} ${marco.alto}" role="img" aria-label="Vías cerradas según el MTC en ${rojos.map((p) => p.lugar).join(', ') || 'ningún distrito'}${lugaresSutran(v.sutran)}">
     ${pais.departments.map((d) => html`<path d="${d.d}" class="${con.has(d.code) ? 'tb-z tb-con-cierre' : 'tb-z'}"/>`)}
     ${todos.map((p) => html`<circle class="tb-z${p.rango}" cx="${p.x}" cy="${p.y}" r="${RADIO[p.rango]}"/>`)}
+    ${rombos(pais, v.sutran)}
     ${nombres.map((x) => html`<text x="${x.x}" y="${x.y}" font-size="${LETRA}" stroke-width="${LETRA / 5}">${x.texto}</text>`)}</svg></figure>`;
 }
 
@@ -76,14 +78,15 @@ function cuantosMas(l) {
 }
 
 const conMapa = (v, geo, ahora) => html`<div class="tb-mapa-hora"><div class="tb-mapas tb-uno">${geo.pais ? mapa(geo.pais, v) : html`<p>${geo.falla ? 'El mapa no llegó. Se vuelve a pedir en un minuto; la lista no depende de él.' : 'Cargando el mapa…'}</p>`}
-  <ul class="tb-leyenda"><li>${paso(3)} no hay paso; su departamento va sombreado</li><li>${paso(2)} un carril, por horas o puente dañado</li><li>${paso(1)} restringida en los últimos 7 días</li></ul></div>
-  <div>${tabla(v.tramos.slice(0, PRIMEROS), ahora)}${v.tramos.length > PRIMEROS ? html`<details class="tb-resto"><summary>${cuantosMas(v.tramos.slice(PRIMEROS))}</summary>${tabla(v.tramos.slice(PRIMEROS), ahora)}</details>` : ''}</div></div>`;
+  <ul class="tb-leyenda"><li>${paso(3)} no hay paso; su departamento va sombreado</li><li>${paso(2)} un carril, por horas o puente dañado</li><li>${paso(1)} restringida en los últimos 7 días</li>${leyendaSutran(v.sutran, ahora)}</ul></div>
+  <div>${tabla(v.tramos.slice(0, PRIMEROS), ahora)}${v.tramos.length > PRIMEROS ? html`<details class="tb-resto"><summary>${cuantosMas(v.tramos.slice(PRIMEROS))}</summary>${tabla(v.tramos.slice(PRIMEROS), ahora)}</details>` : ''}${tablaSutran(v.sutran, ahora)}</div></div>`;
 
 // --- Las dos pestañas ---------------------------------------------------------------------------------------------
 
 const PESTANAS = [['resumen', 'Resumen'], ['mapa', 'Mapa']];
 
-const frase = (v) => `${v.cerrados.length ? n(v.cerrados.length, 'tramo cerrado', 'tramos cerrados') : 'Ningún tramo cerrado'}${v.limitados.length ? ` y ${fmtNumber(v.limitados.length)} con límite` : ''} en las vías nacionales`;
+/** Con las alertas de la SUTRAN debajo, la cifra dice de quién es: «Ningún tramo cerrado» no puede leerse como que hay paso. */
+const frase = (v) => `${v.cerrados.length ? n(v.cerrados.length, 'tramo cerrado', 'tramos cerrados') : 'Ningún tramo cerrado'}${v.limitados.length ? ` y ${fmtNumber(v.limitados.length)} con límite` : ''} en las vías nacionales${v.sutran ? ', según el MTC' : ''}`;
 
 /** También para las notas que no nombran el tramo y para el día en que no se pudo leer la lista. */
 const pieDeNotas = (v) => (v.cerrados.length ? html` El plazo y la ruta alterna suelen salir en las ${enlace('https://www.gob.pe/institucion/mtc/noticias', 'notas del MTC')}${v.notas?.length ? '; las de estos cierres están en «Resumen»' : ''}.` : '');

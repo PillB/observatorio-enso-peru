@@ -24,6 +24,7 @@ import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
 import { claveSemaforo, panelMapa, resumenMapa, tarjeta, tiraMapa } from './temas-vista.js';
 import { sinCierres, sinVias, viasDe } from './vias.js';
 import { vistaVias } from './vias-vista.js';
+import { soloSutran } from './sutran-vista.js';
 
 export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.map((e) => html`<div><dt>${e.lado}</dt><dd>${e.texto} <span class="tb-fuente">${e.fuente}${e.hora ? html`, ${hora(e.hora, ahora)}` : ''}</span></dd></div>`)}</dl>`;
 
@@ -189,9 +190,9 @@ function detalleAgua(fila, ahora, vista) {
 /** «Transporte» se lee por ruta. Una vía limitada hace meses es un agravante en «Lo que viene», pero hoy sigue limitada: aquí va. */
 function detalleVias(fila, ahora, vista) {
   const antes = fila.antiguos || [], vias = viasDe([...fila.lista, ...antes], ahora);
-  if (!vias) return comun({ ...fila, lista: sinPeru(fila.lista) }, ahora);
+  if (!vias) return html`${soloSutran(fila.sutran, ahora)}${comun({ ...fila, lista: sinPeru(fila.lista) }, ahora)}`;
   const lista = sinPeru([...sinVias(fila.lista), ...sinCierres(fila.lista)]);
-  return html`${vistaVias({ ...vias, notas: fila.notas }, ahora, vista)}${comun({ ...fila, lista, antiguos: sinVias(antes) }, ahora, true)}`;
+  return html`${vistaVias({ ...vias, notas: fila.notas, sutran: fila.sutran }, ahora, vista)}${comun({ ...fila, lista, antiguos: sinVias(antes) }, ahora, true)}`;
 }
 
 /** Cada corte de luz ya se lista con su lugar: las cuentas por departamento lo repetirían. Quedan si la lista no llegó. */
@@ -224,6 +225,9 @@ export function detalleDimension(fila, ahora, vista = {}) {
 const enCalma = (i) => i.familia === 'luz-otro' || i.estado === 'vigente' && i.ambito.nivel !== 'nacional' && i.clase !== 'manual' && !colorPropio(i)
   && (i.rango === 0 || (i.rango === null && i.valor === 0 && !i.unidad.includes('%')));
 const CALMA = { agua: 'sin cortes ni alertas', transporte: 'sin vías cerradas ni alertas' };
+/** Las alertas de la SUTRAN no están en la lista que se pliega: con ellas a la vista, la calma es solo la del MTC. */
+const calmaDe = (fila) => (fila.sutran ? 'sin vías cerradas según el MTC' : CALMA[fila.id] || 'sin alertas ni casos');
+const nadaDe = (fila) => (fila.sutran ? 'Ningún lugar con vías cerradas según el MTC' : 'Ningún lugar con alertas ni casos');
 
 const pliegue = (dice, lista, ahora) => html`<details class="tb-resto tb-calma"><summary>${dice}</summary>${tablaLugares(ordena(lista, enElDia), ahora)}</details>`;
 
@@ -231,13 +235,14 @@ const pliegue = (dice, lista, ahora) => html`<details class="tb-resto tb-calma">
 const enVerde = (l) => { const sin = l.filter(sinMedida).length; return `${fmtNumber(l.length)} en verde: ${[l.length - sin && `${fmtNumber(l.length - sin)} con su nivel`, sin && `${fmtNumber(sin)} sin nivel publicado`].filter(Boolean).join(' y ')}`; };
 
 /** Los que están en calma, plegados en una línea que dice cuántos son. */
-function calmados(id, lista, visibles, ahora) {
+function calmados(fila, lista, visibles, ahora) {
+  const { id } = fila;
   if (!lista.length) return '';
   const cortes = new Set(lista.map((i) => i.id.replace(/-\d+$/, ''))).size; // uno va una vez por departamento
   if (id === 'luz') return pliegue(`${fmtNumber(cortes)} ${cortes === 1 ? 'corte' : 'cortes'} con retorno anotado, programados o de hace más de un día`, lista, ahora);
   if (id === 'lagunas') return pliegue(enVerde(lista), lista, ahora);
   const arriba = new Set(visibles.map((i) => i.ambito.codigo)), n = new Set(lista.map((i) => i.ambito.codigo).filter((c) => !arriba.has(c))).size;
-  const dice = n ? `${fmtNumber(n)} ${n === 1 ? 'lugar' : 'lugares'} ${CALMA[id] || 'sin alertas ni casos'}` : `${fmtNumber(lista.length)} ${lista.length === 1 ? 'dato' : 'datos'} en cero o sin aviso`;
+  const dice = n ? `${fmtNumber(n)} ${n === 1 ? 'lugar' : 'lugares'} ${calmaDe(fila)}` : `${fmtNumber(lista.length)} ${lista.length === 1 ? 'dato' : 'datos'} en cero o sin aviso`;
   return pliegue(dice, lista, ahora);
 }
 
@@ -252,7 +257,7 @@ function comun(fila, ahora, debajo = false) {
   const suyos = (l = []) => l.filter((i) => !enCalma(i));
   if (!todos.length && !debajo) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
   return html`${debajo && visibles.length ? html`<h3>Además</h3>` : ''}${parciales(todos)}${visibles.length ? lugares({ ...fila, lista: suyos(fila.lista), antiguos: suyos(fila.antiguos) }, ahora) : ''}
-    ${visibles.length || debajo ? '' : html`<p>Ningún lugar con alertas ni casos.</p>`}${calmados(fila.id, calma, visibles, ahora)}${mirar(fila.id)}`;
+    ${visibles.length || debajo ? '' : html`<p>${nadaDe(fila)}.</p>`}${calmados(fila, calma, visibles, ahora)}${mirar(fila.id)}`;
 }
 
 function lugares(fila, ahora) {

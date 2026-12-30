@@ -7,6 +7,7 @@ import { todaviaSube } from './cifras.js';
 import { queEntran } from './entrada.js';
 import { esNotaMtc } from './notas-mtc.js';
 import { esEvento } from './reciente.js';
+import { esViaSutran } from './sutran.js';
 import { horasDesde, ms } from './tiempo.js';
 
 /** Dimensiones cuyo nivel puede cerrar una agencia o su acceso. ENFEN es un estado del clima del país, no del lugar. */
@@ -80,11 +81,12 @@ function sinCompletar(lista) {
 }
 
 /** Todos los indicadores, del robot y a mano, con su vigencia a la hora ``ahora``. Lo que dijo una autoridad no es un indicador: sale por
- * ``declaracionesDe`` y, si es una nota del MTC sobre un tramo cerrado, por ``notasMtcDe``. */
+ * ``declaracionesDe`` y, si es una nota del MTC sobre un tramo cerrado, por ``notasMtcDe``. Las alertas de
+ * la SUTRAN, por ``sutranDe``. */
 export function indicadores(docs, ahora) {
   const { externo } = docs;
   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
-  return sinCompletar([...(externo ? queEntran(externo) : []).filter((i) => !esDeclaracion(i) && !esNotaMtc(i)).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...anotados(docs).map((r) => aMano(r, ahora))]);
+  return sinCompletar([...(externo ? queEntran(externo) : []).filter((i) => !esDeclaracion(i) && !esNotaMtc(i) && !esViaSutran(i)).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...anotados(docs).map((r) => aMano(r, ahora))]);
 }
 
 // --- Qué toca a una sede ------------------------------------------------------------------------------------------

@@ -7,6 +7,7 @@ import { CAUSA, porLugar, sedesActivas } from './contraste.js';
 import { notasMtcDe } from './notas-mtc.js';
 import { colorPropio, esAntiguo, esCorte, esEvento, esRojoPropio, eventosDe, temaDe, ligada } from './reciente.js';
 import { esSuprimido } from './reglas.js';
+import { cierresSutran, sutranDe } from './sutran.js';
 import { cuando, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
 
 export { cifra, nombreDe, PALABRA };
@@ -569,7 +570,7 @@ export function afuera(docs, ahora) {
     const dicho = filaDe(id, { lista, antiguos, sueltos: completa }, ahora);
     const antes = cambioNivel(dicho.peores || [], ahora, (l) => lugares(l, lista));
     const { da, ...num } = numero(dicho, lista, ahora);
-    const fila = { id, titulo, lista: completa, antiguos, faltan: completa.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), nuevo: antes.nuevo, nivelAntes: antes.texto, ...dicho, ...num, dichos: dicho.dichos || (da ? [da] : []), ...(id === 'transporte' ? { notas: notasMtcDe(docs) } : {}) };
+    const fila = { id, titulo, lista: completa, antiguos, faltan: completa.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), nuevo: antes.nuevo, nivelAntes: antes.texto, ...dicho, ...num, dichos: dicho.dichos || (da ? [da] : []), ...(id === 'transporte' ? { notas: notasMtcDe(docs), sutran: sutranDe(docs, ahora) } : {}) };
     return { ...fila, grupo: grupoDe(fila) };
   });
 }
@@ -632,13 +633,13 @@ function resumenPropio(f) {
 
 const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, ...propioDe(i), texto: f.id === 'agua' ? `${i.ambito.nombre}: ${i.nombre.replace(/^Tipo: imprevista\. /, '').replace(/\. Dirección: .*$/, '')}` : `${i.ambito.nombre}: ${i.nombre.replace(/\. (?:Tramo|Ruta alterna): .*$/, '')}`, hora: i.datosHasta });
 
-/** Solo lo rojo y vigente: los avisos y umbrales oficiales, los cortes de agua imprevistos o de más de 8 horas, las vías nacionales cortadas y las
+/** Solo lo rojo y vigente: los avisos y umbrales oficiales, los cortes de agua imprevistos o de más de 8 horas, las vías nacionales cortadas, según el MTC y, aparte, según la SUTRAN, y las
  * emergencias de suministro de combustible o gas. */
 export function alertasRojas(filas) {
   const avisos = filas.flatMap(avisosDe);
   const resumen = filas.flatMap(resumenPropio);
   const sueltos = filas.flatMap((f) => porRegistro(eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'corte-programado', 'luz-sin-retorno', 'tramo')).slice(0, EN_CINTA).map(suceso(f)));
-  return [...avisos, ...resumen, ...sueltos];
+  return [...avisos, ...resumen, ...sueltos, ...filas.flatMap(cierresSutran)];
 }
 
 /** ¿Lo último que se supo de un tema era un rojo, y dejó de llegar? */
@@ -668,7 +669,7 @@ const TEMAS = ['tema', 'temas'];
 export function sinRojos(filas, externo, ahora) {
   if (!externo) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'No llegaron los indicadores de las instituciones.' };
   if (!externo.indicadores.length) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'El documento de las instituciones llegó vacío.' };
-  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), respuesta = sinRespuesta(externo, ahora), muda = sinAviso(externo), caidos = filas.filter((f) => respuesta(f) || muda(f)).map((f) => f.titulo);
+  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), respuesta = sinRespuesta(externo, ahora), muda = sinAviso(externo), caidos = filas.filter((f) => respuesta(f) || muda(f) || f.sutran?.tarde).map((f) => f.titulo);
   const falta = [...new Set([...callados, ...caidos])];
   if (callados.length) return { falta, rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados, NOMBRADOS, TEMAS)}: su hora va en cada fila.` };
   if (caidos.length) return { falta, rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos, NOMBRADOS, TEMAS)}: no respondió o está atrasada una fuente que puede darlos.` };

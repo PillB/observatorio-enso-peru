@@ -18,7 +18,7 @@ CONTINUAS = {"senamhi-avisos", "senamhi-umbrales", "senamhi-rios", "senamhi-emba
              "enfen", "titulares", "declaraciones", "inaigem-lagunas",
              # Se consultan en cada corrida: un día sin hechos nuevos no es un atraso. Si dejan de llegar lo dice su plazo.
              "minem-emergencias", "minem-emergencia", "contraloria-medicinas", "contraloria-faltantes", "ayuda-alimentaria", "ayuda-alimentaria-lugares", "defensoria-notas",
-             "defensoria-protestas", "sunass-detalle", "agua-notas", "mtc-tramos", "mtc-notas", "osinergmin-luz", "osinergmin-cortes"}
+             "defensoria-protestas", "sunass-detalle", "agua-notas", "mtc-tramos", "mtc-notas", "sutran-alertas", "osinergmin-luz", "osinergmin-cortes"}
 
 
 def atraso(id_: str, hasta: str, ahora: str, avisos=()):
@@ -189,10 +189,11 @@ def test_lo_manual_no_se_avisa_y_lo_nuestro_dice_que_es_nuestro():
 
 
 def test_la_corrida_guarda_desde_cuando_falla_cada_una(tmp_path):
+    """Todas menos la lista de la SUTRAN: antes de la primera entrega del equipo no hay nada que avisar."""
     vacia = tmp_path / "vacia"
     vacia.mkdir()
     a = ["--fixtures", str(vacia), "--out", str(tmp_path / "d.json"), "--estado", str(tmp_path / "e.json"), "--reporte", str(tmp_path / "r.json")]
-    for hora, avisadas in (("12", 0), ("15", sum(f.clase != "manual" for f in FUENTES.values()))):
+    for hora, avisadas in (("12", 0), ("15", sum(f.clase != "manual" and f.id != "sutran-alertas" for f in FUENTES.values()))):
         assert externo.main([*a, "--ahora", f"2026-12-28T{hora}:00:00Z"]) == 1
         assert len(json.loads((tmp_path / "r.json").read_text())["atrasos"]) == avisadas
 

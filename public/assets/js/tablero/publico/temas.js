@@ -18,7 +18,7 @@ const CADA = 5 * 60e3;
 /** Id en la dirección → tema del tablero y de qué instituciones sale. */
 export const TEMAS = {
   agua: { tema: 'agua', fuentes: /^sunass/, nota: 'El retorno es el que anuncia la empresa: no confirma que el agua ya volvió.' },
-  vias: { tema: 'transporte', fuentes: /^mtc/, nota: 'Solo la red vial nacional. Antes de viajar, confirme con el MTC o la SUTRAN.' },
+  vias: { tema: 'transporte', fuentes: /^(?:mtc|sutran)-/, nota: 'Solo la red vial nacional. Antes de viajar, confirme con el MTC o la SUTRAN.' },
   combustible: { tema: 'combustible', fuentes: /^minem/, nota: 'Solo las emergencias que declara el MINEM. Un grifo sin combustible no figura aquí.' },
   medicinas: { tema: 'medicinas', fuentes: /^contraloria/, nota: 'Son los hospitales que visitó la Contraloría, no todos los que tienen faltantes. Cada nota lleva su enlace.' },
   precios: { tema: 'alimentos', fuentes: /^(?:inei|midagri)/, nota: 'El alza por ciudad es de todos los precios, no solo de los alimentos. El ingreso es el del Gran Mercado Mayorista de Lima.' },
@@ -26,12 +26,17 @@ export const TEMAS = {
 };
 const PESTANAS = ['resumen', 'mapa'];
 const ESTADO = { ok: ['conteo', 'Al día'], atrasado: ['atrasado', 'Atrasado'], sin_dato: ['sin_dato', 'Sin dato'], error: ['sin_dato', 'No respondió'] };
+/** A estas no se les pide nada: su lista la entrega el equipo, y si sale mal la falla no es de la institución. */
+const DEL_EQUIPO = /^sutran-/;
+/** Antes de su primera lista no sale la ficha, como tampoco su recuadro: «Sin dato» parecería una falla de la institución. */
+const sinEntregas = (f) => DEL_EQUIPO.test(f.id) && f.estado !== 'error' && !f.datosHasta;
 
 /** El documento trae el estado de cuando se armó: si el robot se detiene, una fuente vence y ahí sigue «ok». Se mira otra vez con la hora de
  * quien lee. Las que listan hechos pueden venir sin ``datosHasta``: de esas cuenta cuándo se leyeron. Su plazo es de 400 días, el de los
  * hechos; por eso ninguna está al día si el documento entero es viejo. */
 function estadoDe(f, ahora, generadoEn) {
   const desde = f.datosHasta ?? f.leidoEn;
+  if (f.estado === 'error' && DEL_EQUIPO.test(f.id)) return ['sin_dato', 'No se pudo leer la entrega del equipo'];
   if (f.estado !== 'ok') return ESTADO[f.estado];
   if (!desde) return ['sin_dato', 'Sin fecha'];
   return ESTADO[horasDesde(desde, ahora) <= f.maxAtrasoHoras && horasDesde(generadoEn, ahora) <= HORAS_SIN_ROBOT ? 'ok' : 'atrasado'];
@@ -44,14 +49,17 @@ function deCuando(f, ahora) {
 
 const fuente = (ahora, generadoEn) => (f) => html`<li>${chip(...estadoDe(f, ahora, generadoEn))} ${enlace(f.url, f.institucion)}: ${f.producto}. ${deCuando(f, ahora)}</li>`;
 
+/** Con las alertas de la SUTRAN debajo, el titular de vías dice que solo cuenta las del MTC. */
+const titular = (f) => (f.sutran && f.chip !== 'sin_dato' ? `${f.texto}, según el MTC` : f.texto);
+
 /** Una página entera. ``vista``: la pestaña abierta y los límites del mapa, si el tema los usa. */
 export function pagina(id, doc, ahora, vista = {}) {
   const { tema, fuentes, nota } = TEMAS[id];
-  const suyas = doc?.fuentes.filter((f) => fuentes.test(f.id)) ?? [];
+  const suyas = doc?.fuentes.filter((f) => fuentes.test(f.id) && !sinEntregas(f)) ?? [];
   if (!suyas.length) return html`<p>Sin dato: todavía no llegó la lectura de este tema.</p>`;
   const f = afuera({ externo: doc, interno: null, prospectiva: null }, ahora).find((x) => x.id === tema);
   return html`${doc.demo ? html`<p class="tb-demo">Datos de ejemplo: no describen la situación real.</p>` : ''}
-    <h2 class="te-dice">${chip(f.chip, f.palabra)} ${f.texto}</h2>${f.propio ? html`<p class="tb-nota">El color es criterio del tablero, no un nivel oficial.</p>` : ''}
+    <h2 class="te-dice">${chip(f.chip, f.palabra)} ${titular(f)}</h2>${f.propio ? html`<p class="tb-nota">El color es criterio del tablero, no un nivel oficial.</p>` : ''}
     <p class="tb-nota">${nota}</p>
     <div class="te-detalle">${detalleDimension(f, ahora, vista)}</div>
     <section class="te-fuentes" aria-labelledby="te-h-fuentes"><h3 id="te-h-fuentes">De cuándo son los datos</h3><ul>${suyas.map(fuente(ahora, doc.generadoEn))}</ul></section>`;

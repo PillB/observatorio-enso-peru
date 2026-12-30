@@ -52,6 +52,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `osinergmin-luz`, `osinergmin-cortes` | reporte | 24 h sin un corte nuevo; cada uno, 72 h | Un pedido a OSINERGMIN en cada corrida, con los últimos 30 días (`ext_luz_directo.py`). Si no responde o cambia de forma, `cortes_luz.csv` de la rama `data-cortes-luz`, que escribe el flujo `n8n/cortes-luz` (PR 319): las cuentas cuentan las 24 horas que terminan con ella y salen atrasadas («Copia de las 24 horas hasta…»), la ficha dice «Copia con datos hasta…», y el reporte de la corrida, `tablero-luz-por-copia` |
 | `mtc-tramos` | reporte | mientras el tramo siga afectado | Del mismo libro: un hecho por vía nacional cerrada (`tramo`), con paso limitado (`via-limitada`) o restringida sin más detalle (`via-demora`, solo las de los últimos 7 días). De las dos primeras, también el tramo y la ruta alterna que escribe. Si el reporte se atrasa, la lista sigue hasta 72 h con su fecha |
 | `mtc-notas` | reporte | mientras el reporte dé el tramo por cerrado | Las nueve últimas notas de prensa del MTC, en `noticias.json` de gob.pe: las que nombran juntos los dos extremos de un tramo cerrado (`via-nota`) |
+| `sutran-alertas` | reporte | 24 h desde su corte; a las 72 h ya no se lista | `vias_sutran.csv` y `vias_sutran_corte.json` de la rama `data-vias-sutran`, que deja alguien del equipo. A la SUTRAN no se le pide nada: un hecho por alerta interrumpida o restringida (`via-sutran`), aparte de los tramos del MTC |
 | `defensoria-notas`, `defensoria-protestas` | reporte | 96 h sin una nota nueva | Notas diarias de la Defensoría, por la API pública de su WordPress |
 | `midagri-mercado` | reporte | 6 días | Boletín en PDF de cada día hábil, en la página del mes de gob.pe |
 | `midagri-precios` | reporte | 6 días | Dos boletines en PDF de cada día hábil: el del Gran Mercado Mayorista y el de aves |
@@ -92,7 +93,7 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Lluvia | Radar de la UDEP (`ecrmm.udep.edu.pe`) | Una imagen nueva cada minuto y medio, sin los números detrás | Solo como enlace |
 | Impacto humano | SIREED, panel de Power BI del MINSA enlazado en gob.pe | Abierto. Se comparó el 29 de diciembre con los reportes del COEN. En los desastres grandes repite lo mismo, y más tarde: en San Gabán, 61 fallecidos y ningún desaparecido, contra 64 y 44. De 187 hechos de lluvia y suelo de diciembre, uno trae un establecimiento de salud inoperativo; 152 traen uno que sigue atendiendo. Entre el 1 y el 23, antes del primer reporte del COEN que leemos, tiene 10 fallecidos que ahí no están. Tiene una columna con el nombre de quien registra, que no se pidió | No: sumarlo contaría dos veces a los mismos fallecidos |
 | Dengue | CSV de la plataforma de Datos Abiertos | La ficha abre; el archivo responde 418, página de bloqueo. No se rodea | No |
-| Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa, y no se rodea | No |
+| Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa, y no se rodea | No. Se lee lo que deja el equipo en `data-vias-sutran` |
 | Vías | Reporte diario del MTC | 2,8 MB en 2 s; 126 tramos, 7 interrumpidos el 24; los cinco últimos se leen y cuadran con su resumen (uno, con un tramo de diferencia) | **Sí**, una vez por reporte |
 | Agua | SEDAPAL | Solo Lima y Callao, y sin datos | No |
 | Agua | Registro de la SUNASS | 31 días: 12 MB en 23 s, 1 397 cortes; 3 días: 1,5 MB en 9 s | **Sí**: el mes una vez al día y 3 días cada hora |
@@ -447,6 +448,20 @@ decía que Atico-Ocoña «estará cerrada unos 15 días» y daba la ruta por Naz
 
 Una nota sale si nombra el tramo («Atico-Ocoña» o «entre Atico y Ocoña»), si no es de antes del cierre y mientras el reporte lo dé por cerrado (T315). Gob.pe la quita de su lista en unos dos
 días, así que el robot la guarda hasta 30 (T317). No lleva valor ni nivel y no entra en ningún conteo ni color: la pantalla la pide aparte con `notasMtcDe` (`notas-mtc.js`).
+
+## Alertas viales de la SUTRAN
+
+La SUTRAN publica un mapa con vías interrumpidas y restringidas, pero su página rechaza a los programas y el robot del Tablero no le pide nada. Alguien del equipo guarda la lista en
+su computadora y, con un comando que no abre la página, deja dos archivos en la rama `data-vias-sutran`: la tabla y su corte, con la hora, cuántas alertas trae y cómo se leyó
+(`metodo`). `playwright-navegador-visible` quiere decir que un programa abrió la página con una ventana; `manual-json`, que la bajó una persona. La pantalla lo dice junto a las alertas (T650).
+
+* **No se suman al MTC.** Las dos listas pueden traer el mismo cierre con otro kilómetro. La familia `via-sutran` va sin valor ni nivel, y no cambia la cifra, el color ni el orden de «Transporte» (T651).
+* **Dónde se ven.** En «Resumen», en su propio recuadro; en «Mapa», con un rombo sin relleno por distrito y su tabla plegada; en la cinta, una línea con las interrumpidas, si el corte tiene menos de un día.
+* **Cuándo vencen.** A las 24 horas del corte la entrega dice que está atrasada, y a las 72 no se lista ninguna. Una alerta deja de salir al terminar el día de su `vigente_hasta`, y se dice cuántas salieron así. Si ese día ya había pasado en el corte, se queda: la SUTRAN la seguía mostrando.
+* **Si vence o no se puede leer.** El recuadro dice «sin dato» o que está atrasada, y la cinta dice que en «Transporte» puede faltar un rojo.
+* **También en público.** La página de vías de «Datos públicos» usa la misma vista.
+* **Qué la detiene.** Si llega sin ninguna alerta, si la tabla y el corte no cuentan lo mismo, si un campo trae otra forma, si sobra una columna o si no dice cómo se leyó, no sale ninguna. No lleva textos libres, porque los de la SUTRAN traen nombres y teléfonos.
+* **Antes de la primera entrega** la rama no existe y la ficha dice «Sin entregas todavía», sin avisar de una falla.
 
 ## Lo dicho por autoridades
 
