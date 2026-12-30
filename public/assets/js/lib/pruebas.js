@@ -15,10 +15,4 @@ export function leePruebas(search, guarda = storage) {
 /** Se decide una vez por carga: apagarlo a mitad de la visita no hace contar lo que se hizo probando. */
 export const enPruebas = typeof location === 'undefined' ? false : leePruebas(location.search);
 
-/** Lo quita también de la dirección: si quedara «?pruebas=1», recargar lo volvería a encender. */
-export function apagaPruebas() {
-  storage(CLAVE, null);
-  const u = new URL(location.href);
-  u.searchParams.delete('pruebas');
-  history.replaceState(history.state, '', u.href);
-}
+export const apagaPruebas = () => storage(CLAVE, null);
