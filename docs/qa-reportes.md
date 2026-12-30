@@ -2,7 +2,8 @@
 
 Quien prueba el Observatorio debería poder reportar un problema donde lo ve; el reporte llega a un panel, otra persona
 vuelve a probarlo y alguien lo cierra. PyArcana ya lo hace. **Etapa 1**: este análisis. **Etapa 2**: la ventana en el navegador,
-que ya está construida y no envía nada; ver [Cómo se usa hoy](#cómo-se-usa-hoy-etapa-2). Las etapas 3 y 4 no están hechas.
+en uso con el enlace de pruebas. **Etapa 3**: el servidor y la consola, construidos y apagados; ver [Cómo se usa](#cómo-se-usa) y
+[Encenderlo](#encenderlo). La etapa 4 no está hecha.
 
 Se leyó PyArcana en [`b2e518ff`](https://github.com/PillB/pyarcana/tree/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad). También se corrieron sus pruebas de reportes (42, todas en verde) y seis
 pruebas nuestras contra su servidor. No se entró a pyarcana.dev con una cuenta.
@@ -15,7 +16,7 @@ pruebas nuestras contra su servidor. No se entró a pyarcana.dev con una cuenta.
   alguien los dé. Sin ingreso con Google ni pagos.
 - **Base propia, `QA_DB`.** Un exceso de reportes o de capturas no debe dejar sin espacio al Tablero.
 - **Se corrigen seis cosas de PyArcana**, la principal: allá se puede cerrar un reporte sin que nadie lo haya vuelto a probar.
-- **Hay cuatro decisiones del propietario**, al final. Las etapas 3 y 4 las esperan.
+- **El propietario tomó cuatro decisiones**, abajo. Encender el servidor necesita además su permiso.
 
 ## Qué hay en PyArcana y qué hacemos
 
@@ -134,7 +135,7 @@ prueba, la otra arregla y cierra. Si no hay nadie más, quien administra puede c
 | Ver los reportes del sitio público | No | Sí, sin saber de quién. Los del público, desde que alguien los acepta | Sí | Sí |
 | Ver los reportes del Tablero interno | No | Solo si su cuenta ve esa pantalla y lo interno | Igual | Igual: ser `admin` no basta |
 | Ver capturas | No | Las suyas | Sí | Sí |
-| Borrar una captura | No | La suya | Sí | Sí |
+| Borrar el texto y las capturas | No | No; lo pide | Sí | Sí |
 | Anotar una prueba | No | Sí | Sí | Sí |
 | Cambiar el estado, cerrar, nota interna | No | No | Sí | Sí |
 | Ver el usuario de quien reportó | No | No | Sí | Sí |
@@ -174,7 +175,7 @@ uno solo, con la cantidad y el enlace. Sin alguien que los lea cada día, esto n
 **«Puede hacer daño», del público.** También pide correo, pero juntos: uno por hora y seis al día como máximo, aparte de los de las cuentas.
 Así un bromista no llena el correo ni tapa el aviso de quien prueba. T648.
 
-**Dónde va.** Cuando el servidor funcione, un enlace al pie de cada página, «¿Vio un error? Avísenos». El botón flotante sigue solo con
+**Dónde va.** Cuando el servidor funcione, un enlace al pie de cada página, bajo «¿Vio un error?». El botón flotante sigue solo con
 `?pruebas=1`. Con el enlace también se ve el aviso de que esto no es para emergencias. Mientras no haya servidor, el público no ve nada.
 
 **Datos personales.** Alguien puede escribir los suyos aunque se le pida que no. Quien clasifica puede borrar el texto en el momento, y
@@ -225,7 +226,8 @@ Un aviso oficial con otro nivel no puede esperar a que alguien abra la consola. 
 
 1. Al recibir un reporte con esa gravedad, el servidor pide un correo a quienes administran. Usa el camino que ya manda los correos
    del boletín (`BOLETIN_MAIL_WEBHOOK`, con n8n y Gmail).
-2. El correo dice solo el número, la pestaña, la hora y el enlace a la consola. Nunca el texto ni la captura.
+2. El correo dice que hay un reporte así y trae el enlace a la consola. Nada más: ni el texto, ni la captura, ni quién reportó. Las frases están
+   fijas en el flujo de n8n, y así nadie puede hacer que el Observatorio mande un correo con palabras suyas.
 3. El pedido se anota junto con el reporte. Si el correo falla, queda pendiente y lo reintenta el robot de cada hora. Quien reportó
    ve si el aviso salió o si debe avisar por otra vía.
 4. Si en 4 horas nadie lo mueve de `nuevo`, sale otra vez, y así hasta tres veces. Un tope por día evita que una cuenta llene el correo.
@@ -244,8 +246,9 @@ A quién se envía y activar el envío necesitan el permiso del propietario. Las
 El plan gratuito da [10 bases, 500 MB cada una](https://developers.cloudflare.com/d1/platform/limits/) y [100 000 filas escritas al día](https://developers.cloudflare.com/d1/platform/pricing/). Un reporte con su historia escribe unas 10
 filas contando índices: 60 al día serían 600, menos del 1 % del cupo.
 
-Tres tablas: `reportes`, `reporte_imagenes` y `reporte_hechos` (cada cambio, prueba, descarga y borrado; solo crece). El
-cambio y su hecho se escriben juntos o no se escriben. Las cuentas se leen de `TABLERO_DB` en cada solicitud.
+Tres tablas para los reportes: `reportes`, `reporte_imagenes` y `reporte_hechos` (cada cambio, nota y borrado). Un hecho no se puede cambiar, y se
+borra solo junto con su reporte al vencer el plazo. El cambio y su hecho se escriben juntos o no se escriben. Dos más, de servicio: `avisos` (los
+correos pedidos) y `topes` (los códigos del día). Las cuentas se leen de `TABLERO_DB` en cada solicitud.
 
 **Topes de una cuenta:** 20 reportes por hora y 60 por día por cuenta; 200 MB de imágenes y 50 MB de texto en total. Al llegar al tope de
 imágenes se guarda el texto y se dice. Con 300 KB por captura caben unas 680.
@@ -293,27 +296,55 @@ Las tomó el propietario el 30 de diciembre de 2026.
 | Cuánto se guarda | Desde el cierre: capturas 7 días, texto 90 días | 30 días y un año |
 
 **Si nadie lo cierra** también hay un final, porque un reporte abierto no puede guardar datos para siempre: la captura se borra a los
-30 días de llegar y el texto a los 180. Es una propuesta nuestra; la decisión solo cuenta desde el cierre. A los 150 días la consola avisa.
+30 días de llegar y el texto a los 180. Es una propuesta nuestra; la decisión solo cuenta desde el cierre. Avisar en la consola a los 150 días queda para la etapa 4.
 Con 90 días de texto se pierde la historia de un problema que vuelve más tarde: T649.
 
-## Cómo se usa hoy (etapa 2)
+## Cómo se usa
 
-1. Abrir el sitio con `?pruebas=1`. Aparece el botón «Reportar un problema», también con Ctrl + Alt + Q (en Mac, Ctrl + ⌥ + Q). Se recuerda en ese
-   navegador; se quita desde la ventana o con `?pruebas=0`. Mientras está, esas visitas no se cuentan en la medición de uso.
-2. Escribir el reporte. Abajo se ve todo lo que se guarda con él, y se puede desmarcar. El periodo y el indicador entran si están en la
+1. Quien prueba abre el sitio con `?pruebas=1`. Aparece el botón «Reportar un problema», también con Ctrl + Alt + Q (en Mac, Ctrl + ⌥ + Q). Se recuerda
+   en ese navegador; se quita desde la ventana o con `?pruebas=0`. Mientras está, esas visitas no se cuentan en la medición de uso.
+2. Se escribe el reporte. Abajo se ve todo lo que va con él, y se puede desmarcar. El periodo y el indicador entran si están en la
    dirección (por ejemplo `serie`, `desde`, `hasta`); lo que se elige en la página y no cambia la dirección hay que contarlo.
-3. «Guardar» lo deja en ese navegador. **No le llega a nadie:** en «Mis reportes» se exporta un archivo, y la persona lo manda. Si pasan de 200 reportes o de 30 MB, sale en partes.
-4. Otra persona lo importa en su navegador. Lo repetido no entra dos veces y nada se pisa.
+3. Primero se guarda en ese navegador. **Con el servidor apagado, que es como está hoy, ahí termina:** en «Mis reportes» se exporta un archivo y la
+   persona lo manda. Si pasan de 200 reportes o de 30 MB, sale en partes. Otra persona lo importa; lo repetido no entra dos veces.
+4. **Con el servidor encendido,** el botón dice «Enviar el reporte». Con una cuenta van también las imágenes; sin ella, solo el texto. La
+   ventana dice el número que le tocó y, si puede hacer daño, si el correo de alerta salió. Si el envío falla, el reporte
+   queda como «Sin enviar» y se reintenta con un botón: no hay reintento solo.
+5. Quien supervisa entra a `/admin/reportes.html`. Ve cuántos del público esperan y desde cuándo, busca, abre, cambia el estado, anota, borra
+   el texto y descarga. Quien prueba entra a la misma página y ve los suyos y los aceptados, sin botones para cambiarlos.
+6. El público llega por el enlace del pie, «Avísenos de un error en esta página». Solo se ve si el servidor dice que recibe sin cuenta, y eso se
+   pregunta cuando la persona llega al pie, no en cada visita.
 
-| Parte | Archivo en `public/assets/js/` |
+| Parte | Archivo |
 |---|---|
-| El modo de pruebas | `lib/pruebas.js` |
-| Botón y atajo | `reportar/boton.js` |
-| Ventana | `reportar/ventana.js` |
-| Qué puede llevar un reporte, y el archivo | `reportar/reporte.js` |
-| Guardar en el navegador | `reportar/guarda.js` |
-| Señalar | `reportar/senalar.js` |
-| Capturar y achicar | `reportar/captura.js` |
+| El modo de pruebas | `public/assets/js/lib/pruebas.js` |
+| Botón, atajo y enlace del pie | `public/assets/js/reportar/boton.js` |
+| Ventana | `public/assets/js/reportar/ventana.js` |
+| Enviar, y qué se le dice a la persona | `public/assets/js/reportar/envio.js` |
+| Qué puede llevar un reporte, y el archivo | `public/assets/js/reportar/reporte.js` |
+| Guardar en el navegador | `public/assets/js/reportar/guarda.js` |
+| Señalar; capturar y achicar | `public/assets/js/reportar/senalar.js`, `captura.js` |
+| Rutas del servidor | `functions/_lib/qa.js` |
+| Tablas, quién ve qué, topes y borrado | `functions/_lib/qa-base.js` |
+| Recibir; listar y descargar; cambiar | `functions/_lib/qa-recibe.js`, `qa-lista.js`, `qa-cambios.js` |
+| Correos | `functions/_lib/qa-avisos.js` |
+| Consola | `public/admin/reportes.html`, `reportes.js`, `reportes-ficha.js` |
+| Estados y motivos, los mismos en el servidor y la consola | `public/admin/reportes-estados.js` |
+
+## Encenderlo
+
+Nada de esto se hace sin el permiso del propietario. Mientras falte el paso 1 o el 2, el servidor responde que está apagado y el sitio no cambia.
+
+1. Crear una base D1 nueva y ponerla en el proyecto con el vínculo `QA_DB`. Las tablas se crean solas la primera vez.
+2. Poner el secreto `QA_SECRETO`: 32 caracteres o más, al azar. Con él se calcula el código diario que cuenta los reportes por conexión.
+3. En «Cuentas» del Tablero, dar `probador` a quienes prueban y `supervisor` a la persona elegida. Quienes administran ya pueden.
+4. Para los correos: poner `QA_AVISOS` (secreto, direcciones separadas por comas) e importar otra vez en n8n
+   `n8n/dist/enso-n8n-boletin-confirmar.json`. El flujo anterior no conoce estos dos correos. Probar con un reporte que «puede hacer daño».
+5. Volver a publicar el sitio: Cloudflare toma los vínculos nuevos al publicar.
+6. **Aparte y al final, el público:** `QA_PUBLICO` = `si`. Antes, alguien tiene que comprometerse a leerlos cada día y un abogado tiene que
+   ver el texto de privacidad de la ventana (`privacidad` en `envio.js`).
+
+**Para apagarlo:** quitar `QA_PUBLICO` cierra al público y esconde el enlace. Quitar `QA_DB` apaga todo; los reportes quedan en la base.
 
 ## Etapas
 
@@ -321,12 +352,14 @@ Con 90 días de texto se pierde la historia de un problema que vuelve más tarde
 |---|---|---|---|
 | 1. Análisis | Este documento | Pruebas de documentos | La revisión de pillb1 |
 | 2. En el navegador | Ventana, contexto, señalar, captura, borrador, exportar e importar | Recargar no pierde lo escrito. Importar no pisa. Un parámetro fuera de la lista no aparece en el archivo exportado. Recorrido con teclado y en teléfono, con letra grande y alto contraste, y `axe`. Una visita normal no descarga la ventana | Puede avanzar en borrador |
-| 3. Servidor y panel | `QA_DB`, envío, topes, lista, estados, notas, conteos, descargas, aviso por correo | Un `admin` sin lo interno no recibe un reporte interno en la lista, el detalle, la búsqueda, los conteos, el CSV, el JSON ni un duplicado. Un reporte grave pide el correo una sola vez y, si falla, se reintenta. Reenviar no duplica. Un reporte del público no llega a `probador` antes de aceptarse, no admite imagen y no gasta el tope de las cuentas. No queda ninguna IP en la base. Un archivo que no es imagen se rechaza. Quien prueba no recibe identidades en la respuesta. El texto no se ejecuta ni en el panel ni en el CSV. Dos personas a la vez no se pisan | El permiso del propietario para la base, los papeles y el correo |
+| 3. Servidor y panel | `QA_DB`, envío, topes, lista, estados, notas, conteos, descargas, aviso por correo | Un `admin` sin lo interno no recibe un reporte interno en la lista, el detalle, la búsqueda, los conteos, el CSV, el JSON ni un duplicado. Un reporte grave pide el correo una sola vez y, si falla, se reintenta. Reenviar no duplica. Un reporte del público no llega a `probador` antes de aceptarse, no admite imagen y no gasta el tope de las cuentas. No queda ninguna IP en la base. Un archivo que no es imagen se rechaza. Quien prueba no recibe identidades en la respuesta. El texto no se ejecuta ni en el panel ni en el CSV. Dos personas a la vez no se pisan (`qa_api.test.mjs`, `test_reportes_consola.py`) | Para encenderla, el permiso del propietario: la base, los papeles y el correo |
 | 4. Panel de QA | Volver a probar, cola, cierre, historia, borrado | `probador` no puede cerrar. Una prueba vieja no permite cerrar. Dos publicaciones con el mismo código se ordenan por hora. Un arreglo del dato se cierra sin código nuevo. Volver a guardar no alarga el plazo. Recorrido completo, de reportar a cerrar, con dos cuentas | La etapa 3 |
 
 ## Qué no se comprobó
 
 - La captura se probó en Chromium. Falta en Safari, Firefox y teléfonos reales.
 - Los 12 ms se midieron en Node, no en Workers.
+- El servidor se probó con una base de mentira (SQLite) y las Functions reales. Falta en Cloudflare, con su D1 y su plan gratuito.
+- El correo se probó hasta el pedido a n8n. Falta que salga uno de verdad.
 - Las dos páginas de límites de D1 no dicen si el cupo de escrituras es por cuenta o por base. Seguimos contándolo por cuenta, como el resto del repositorio.
 - Los plazos de borrado son una propuesta; ningún abogado los revisó.

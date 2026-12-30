@@ -35,6 +35,7 @@ import { invitacion } from './tablero-invitaciones.js';
 import { puede, tiposEnPantallas, tiposQuePuede, veProyeccion } from './tablero-permisos.js';
 import { exportar, guardarLote, guardarRegistro, listarRegistros, verHistorial } from './tablero-registros.js';
 import { publico } from './tablero-publico.js';
+import { alaHora } from './qa-avisos.js';
 import { radar, tormentas } from './tablero-tormentas.js';
 import {
   checkWrite, clientIp, createConsole, fail, json, noTable, readJson, sha256,
@@ -181,6 +182,7 @@ async function ingesta(request, env, tipo) {
   if (!env.TABLERO_DB) return sinBase();
   const r = await conTablas(env.TABLERO_DB, () => guardarDocumento(env.TABLERO_DB, env, envio));
   await consola.purge(env); // el robot de cada hora es el reloj de la limpieza del registro
+  await alaHora(env); // y el de los reportes de problemas: sus plazos y los correos que no salieron
   return r;
 }
 
@@ -209,11 +211,14 @@ const SIN_SESION = { login: ingreso, invitacion: invitado };
  * La página dice qué cuenta muestra. En una computadora compartida, otra pestaña puede haber cambiado la sesión: sin esto,
  * lo que escribió una persona quedaría firmado por otra.
  */
-function otraCuenta(request, session) {
+export function otraCuenta(request, session) {
   const muestra = request.headers.get('X-Tablero-Usuario');
   return muestra === null || muestra === session.username ? null
     : json({ error: 'En este navegador entró otra cuenta. Entre otra vez con la suya: no se guardó nada.', otraCuenta: true }, 409);
 }
+
+/** La sesión del tablero, para lo que la comparte sin ser del tablero (los reportes, qa.js). null si no entró nadie o falta la base. */
+export const sesionDelTablero = async (request, env) => (env.TABLERO_DB ? conTablas(env.TABLERO_DB, () => consola.currentSession(request, env)) : null);
 
 /** El orden importa: primero la sesión, así una ruta inventada tampoco dice nada a quien no entró. */
 async function conSesion(request, env, url, ruta) {
@@ -241,7 +246,7 @@ const PUBLICAS = { salud, publico, tormentas, radar };
 
 /** Cloudflare deja abierto cada despliegue anterior en su propia dirección, y un secreto que cambia vale desde el siguiente: en los de antes, una
  *  clave ya anulada seguiría entrando y guardando en la misma base. Ahí solo responde lo público. */
-const esDeOtroDespliegue = (url) => /^[^.]+\.[^.]+\.pages\.dev$/.test(url.hostname);
+export const esDeOtroDespliegue = (url) => /^[^.]+\.[^.]+\.pages\.dev$/.test(url.hostname);
 
 async function atender(request, env, url, ruta) {
   if (request.method === 'GET' && Object.hasOwn(PUBLICAS, ruta)) {
