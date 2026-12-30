@@ -11,6 +11,9 @@ const { revisa } = await import(new URL('alimentos-documento.js', JS));
 const { estaSemana, fichaDeAlimento, titular } = await import(new URL('alimentos-ficha.js', JS));
 const { nota } = await import(new URL('alimentos-notas.js', JS));
 const { departamento, metodo, secciones } = await import(new URL('alimentos-vistas.js', JS));
+const { VACIA } = await import(new URL('../pantallas-suyas.js', JS));
+/** Lo que la vista de la persona le pasa a la página si no eligió nada, sin los dos archivos que la completan. */
+const DEL_MES = { suya: { ...VACIA, periodo: 'mes' }, per: { es: null, falla: '' }, extra: { es: null, falla: '' } };
 const lee = (ruta) => JSON.parse(readFileSync(new URL(ruta, PUBLICO), 'utf8'));
 const CRUDO = lee('assets/tablero/alimentos/precios.json'), PAIS = lee('assets/peru-map.json'), DOC = revisa(structuredClone(CRUDO));
 const AHORA = Date.parse('2026-12-30T15:00:00Z');
@@ -45,7 +48,7 @@ function cifra(t) {
   const m = /([−+-]?)\s*(\d[\d.]*(?:,\d+)?)/.exec(t);
   return m && (/[−-]/.test(m[1]) ? -1 : 1) * Number(m[2].replace(/\.(?=\d{3})/g, '').replace(',', '.'));
 }
-const pinta = (elegida, orden = 'precio') => secciones({ doc: DOC, elegida, orden, marcado: '', ahora: AHORA, geo: { pais: PAIS, falla: '' } }, (lista, todas) => ({ son: todas, pie: '' }));
+const pinta = (elegida, orden = 'precio') => secciones({ doc: DOC, elegida, orden, marcado: '', ahora: AHORA, geo: { pais: PAIS, falla: '' }, ...DEL_MES }, (lista, todas) => ({ son: todas, pie: '' }));
 const mapaDe = (elegida) => {
   const h = String(pinta(elegida)['ali-mapa'].cuerpo), marcas = [...h.matchAll(/<text[^>]*tb-marca[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
   const zonas = [...h.matchAll(/<path d="[^"]*" class="tb-z(t(\d)|sd)[^"]*"[^>]*data-depto="(\d\d)"[^>]*><title>([^<]*)<\/title>/g)].map((m) => ({ tono: m[2] === undefined ? null : Number(m[2]), codigo: m[3], dice: plano(m[4]) }));
@@ -90,7 +93,7 @@ test('el costo publicado de cada departamento sale de sus kilos y sus precios, c
 
 test('el titular, la tarjeta, la tira plegada y la nota dicen los mismos departamentos y las mismas cifras', () => {
   const c = cotejo('titular, tarjeta, tira y nota del costo'), criticos = CRITICOS.map(([k]) => NOMBRE[k]), [codigo, x] = ORDEN[0], juntos = ORDEN.filter(([, y]) => Math.round(y.cambio) === Math.round(x.cambio)), vista = pinta('')['ali-criticas'];
-  const frase = plano(titular({ doc: DOC, ahora: AHORA })), tarjeta = plano(/<li class="tb-tema ali-critica">([^]*?)<\/li>/.exec(vista.cuerpo)[1]);
+  const frase = plano(titular({ doc: DOC, ahora: AHORA, ...DEL_MES })), tarjeta = plano(/<li class="tb-tema ali-critica">([^]*?)<\/li>/.exec(vista.cuerpo)[1]);
   c.igual('titular, sin dato', listaDe(/Sin dato: ([^.]*)\./.exec(frase)[1]).join(), MUDOS.join());
   c.cerca('tarjeta, cuántos', cifra(/persona: (\d+) departamentos/.exec(tarjeta)[1]), criticos.length);
   c.igual('tarjeta, el mayor', /Mayor variación mensual: (.*?) i ▲/.exec(tarjeta)[1], juntos.map(([k]) => NOMBRE[k]).join(' y '));
@@ -241,7 +244,7 @@ function cotejaFicha(c, x) {
   if (x.produccion) { c.cerca(`${x.n}, producción`, cifra(cosecha.split('frente')[0]), x.produccion.cambio); c.igual(`${x.n}, quién produce`, parejas(cosecha.split('más producen:')[1]), deben(x.produccion.principales)); }
 }
 test('la ficha de cada alimento y lo de esta semana dicen lo del archivo', () => {
-  const c = cotejo('fichas y semana'), t = plano(estaSemana({ doc: DOC })), sem = CRUDO.alimentos.filter((x) => x.semana).map((x) => [x.n, x.semana.cambio]);
+  const c = cotejo('fichas y semana'), t = plano(estaSemana({ base: DOC })), sem = CRUDO.alimentos.filter((x) => x.semana).map((x) => [x.n, x.semana.cambio]);
   CRUDO.alimentos.forEach((x) => cotejaFicha(c, x));
   for (const [que, l] of [['subió', sem.filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1])], ['bajó', sem.filter(([, v]) => v <= -0.5).sort((a, b) => a[1] - b[1])]]) {
     const ven = t.split(`Lo que más ${que}`)[1].split('.')[0].split(': ')[1].split(';').map((y) => /^ ?(.*?) [▲▼] (.*)$/.exec(y).slice(1));
@@ -331,7 +334,7 @@ test('la fecha de cada fuente es la misma en todas partes, y la página no la ca
   const c = cotejo('fechas'), dia = (id) => `${Number(CRUDO.fuentes.find((f) => f.id === id).datosHasta.slice(8))} dic`, s = pinta('');
   c.igual('tarjetas', plano(s['ali-criticas'].cuerpo).match(/al (\d+ dic)$/)[1], dia('precio'));
   c.igual('lista', plano(s['ali-alimentos'].cuerpo).match(/hasta el (\d+ dic)/)[1], dia('precio'));
-  c.igual('titular, lo primero', plano(titular({ doc: DOC, ahora: AHORA })).startsWith(`Precios al ${dia('precio')}; hoy pueden ser otros.`), true);
+  c.igual('titular, lo primero', plano(titular({ doc: DOC, ahora: AHORA, ...DEL_MES })).startsWith(`Precios al ${dia('precio')}; hoy pueden ser otros.`), true);
   for (const [vista, fuente] of [['', 'precio'], ['costo', 'precio'], ['limon', 'precio'], ['arroz-a-lima', 'lima']]) c.igual(`mapa ${vista}`, /<p class="tb-nota">([^<]*)</.exec(pinta(vista)['ali-mapa'].cuerpo)[1].includes(`al ${dia(fuente)}`), true);
   for (const [donde, h] of [['lista', s['ali-alimentos'].cuerpo], ['detalle', departamento({ doc: DOC, depto: '15', ahora: AHORA })]]) c.igual(`columna del mes, ${donde}`, plano(h).includes(`Mes al ${dia('precio')}, frente a nov`), true);
   c.igual('arroz', plano(s['ali-criticas'].cuerpo).match(/t del 1 al (\d+ dic)/)[1], dia('lima'));

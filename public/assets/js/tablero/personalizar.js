@@ -319,6 +319,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (checked) muestraEfecto(dialogo, dataset.efecto === 'fuerte' ? pref.efectos : [dataset.efecto, ...pref.efectos.filter((x) => x === 'fuerte')]);
   }
 
+  const tocaCampo = (el) => (otra ? otra.mando('campo', el) : campo(el));
   /** Qué hace cada control de la ventana al cambiar, por su atributo. */
   const AL_CAMBIAR = {
     casilla,
@@ -326,14 +327,14 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     estilo: ({ dataset }) => cambia((p) => conEstilo(p, dataset.estilo), `Estilo: ${estiloDe(dataset.estilo).nombre}.`),
     modo: ({ dataset }) => cambia((p) => conModo(p, dataset.modo), `${MODOS.find((m) => m.id === dataset.modo).nombre}.`),
     efecto,
-    numero: eligeNumero,
+    numero: (el) => (otra ? otra.mando('numero', el) : eligeNumero(el)),
     lectura: lee1,
-    campo,
-    metodo,
+    campo: tocaCampo,
+    metodo: (el) => (otra ? otra.mando('metodo', el) : metodo(el)),
     peso,
     reparto: ({ dataset }) => { if (otra) { otra.reparto(dataset.reparto); return; } const r = REPARTOS.find((x) => x.id === dataset.reparto); cambia((p) => conReparto(p, { ...r, plegadas: [...r.plegadas.filter((id) => !faltan().includes(id)), ...faltan().filter((id) => p.plegadas.includes(id))] }), `${r.nombre}.`); },
     diseno: ({ dataset }) => cambia((p) => conDiseno(p, dataset.diseno), `Diseño: ${disenoDe(dataset.diseno).nombre}.`),
-    donde: ({ dataset, checked }) => { borrador = conLugar(borrador, dataset.donde, checked); alArmar(); },
+    donde: (el) => { if (otra) { otra.mando('donde', el); return; } const { dataset, checked } = el; borrador = conLugar(borrador, dataset.donde, checked); alArmar(); },
   };
 
   /** El botón que la persona acaba de usar ya no está: el teclado sigue desde «Personalizar» y no desde el principio. */
@@ -378,9 +379,9 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     dialogo.querySelector('h2').focus();
   }
 
-  dialogo.addEventListener('close', () => { if (!dialogo.open) { cuerpo.borra(); conFoco(); } }); // nombra temas y bloques con su nivel: cerrada no queda nada
+  dialogo.addEventListener('close', () => { if (!dialogo.open) { otra?.cierra(); cuerpo.borra(); conFoco(); } }); // nombra temas y bloques con su nivel: cerrada no queda nada
   dialogo.addEventListener('change', (ev) => { const [que] = Object.keys(ev.target.dataset); AL_CAMBIAR[que]?.(ev.target); });
-  dialogo.addEventListener('input', (ev) => { if (ev.target.dataset.campo === 'limite') campo(ev.target); }); // el resultado sigue lo que se escribe
+  dialogo.addEventListener('input', (ev) => { if (ev.target.type === 'number' && ev.target.dataset.campo) tocaCampo(ev.target); }); // el resultado sigue lo que se escribe
   ventanaDe.addEventListener('storage', (ev) => { if (esMia(ev)) { relee(); vieja = llegada; redibuja(); alOtra(); } }); // lo cambió otra pestaña
 
   /** Qué tienen de propio las secciones de una pantalla. */
@@ -399,7 +400,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   }
   /** Empieza la pantalla aparte ``sub`` en ``caja``. Devuelve lo que su módulo usa para dibujar (docs/tablero/subpestanas.md). */
   function empiezaOtra(sub, caja) {
-    otra = pantallaSuya({ sub, caja, papel, apilada, pref: () => pref, aviso: () => aviso, cambia, anota, dice, abre, alDia: pinta });
+    otra = pantallaSuya({ sub, caja, papel, apilada, pref: () => pref, aviso: () => aviso, cambia, anota, dice, abre, alDia: pinta, dialogo });
     return otra.vista;
   }
   function terminaOtra() {
@@ -478,9 +479,9 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       ejemplo: () => muestraEfecto(dialogo, pref.efectos),
       ensancha: (x) => (otra ? otra.ensancha(x) : ensancha(x)),
       agranda,
-      arma,
-      agrega,
-      borra,
+      arma: (x) => (otra ? otra.mando('arma', x) : arma(x)),
+      agrega: (x) => (otra ? otra.mando('agrega', x) : agrega(x)),
+      borra: (x) => (otra ? otra.mando('borra', x) : borra(x)),
       desglose: () => { const id = pref.diseno === 'desglose' ? DE_BASE : 'desglose'; cambia((p) => conDiseno(p, id)); },
       compara() {
         dialogo.close(); compara(pref.diseno);

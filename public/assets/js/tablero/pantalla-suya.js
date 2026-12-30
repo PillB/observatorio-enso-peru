@@ -9,6 +9,8 @@ import { conSuya, declara, plegadasDe, porQueQueda, recuerdaRojas, repartosDe, r
 import { enOrden, movido, sinAspecto } from './preferencias.js';
 import { pintor } from './redibujo.js';
 import { cajaAnchos, grupo } from './ventana-piezas.js';
+import { mandosSuyos } from './mandos-suyos.js';
+import { PERIODOS } from './periodo.js';
 
 export const ARRASTRE = 'Elija una vista, o arrastre en la pantalla el borde entre dos secciones. Doble clic en el borde vuelve al ancho normal.';
 const NO_CABE = 'No se cambió: esa lista es demasiado larga para guardar su orden.';
@@ -23,13 +25,15 @@ function enAngosta({ rango, resumen }) {
  * ``sub``: su línea de subpestanas.js. ``caja``: donde dibuja su módulo. ``papel()``: se está imprimiendo, y sale la de siempre. ``cambia(como, dicho)``: guarda la vista
  * nueva y vuelve a dibujar; ``anota(como)``: solo la guarda; ``dice``: lo lee el lector de pantalla; ``abre``: la ventana; ``alDia``: la dibuja otra vez si está abierta.
  */
-export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, anota, dice, abre, alDia }) {
+export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, anota, dice, abre, alDia, dialogo }) {
   const de = declara(sub.pantalla), listas = sub.pantalla.listas || [], cosas = new Map(), rojas = new Map();
   const fuera = caja.closest('#publica'), oye = new AbortController();
-  let donde = null, arma = null, pinta = null;
+  let donde = null, arma = null, pinta = null, mandos = null;
 
   const suya = (p = pref()) => suyaDe(p, sub.id);
-  const deHoy = () => (papel() ? VACIA : suya());
+  const periodo = () => suya().periodo || sub.pantalla.periodo;
+  /** En papel sale la vista de siempre, con el periodo que se está mirando: la hoja dice cuál. */
+  const deHoy = () => (papel() ? { ...VACIA, periodo: suya().periodo } : suya());
   const conCambio = (hace) => (p) => conSuya(p, sub.id, { ...suya(p), ...hace(suya(p)) });
   /** Guarda un cambio. Si al recargar no se entendería, no lo guarda y lo dice. ``dicho()``: qué decir después. */
   function pon(hace, dicho = () => '') {
@@ -66,16 +70,25 @@ export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, a
   /** Qué tiene de propio, para que una captura enviada a otro lleve el aviso. */
   function propio(s) {
     const n = plegadasDe(de, s).length, q = [...cosas].reduce((t, [lista, todas]) => t + todas.filter(quitada(s.ocultos[lista])).length, 0);
-    return [n && `${n} ${n === 1 ? 'plegada' : 'plegadas'}`, q && `${q} ${q === 1 ? 'quitado' : 'quitados'}`, Object.keys(anchosDe(s)).length && 'anchos propios', Object.values(s.orden).some((l) => l.length) && 'orden propio'].filter(Boolean).join(', ');
+    return [n && `${n} ${n === 1 ? 'plegada' : 'plegadas'}`, q && `${q} ${q === 1 ? 'quitado' : 'quitados'}`, Object.keys(anchosDe(s)).length && 'anchos propios', Object.values(s.orden).some((l) => l.length) && 'orden propio', Object.keys(s.numeros).length && 'indicadores propios', Object.keys(s.opciones).length && 'otra forma de comparar'].filter(Boolean).join(', ');
   }
   function ponMarca(s) {
     const lugar = fuera.querySelector('[data-vista-suya]'), que = propio(s);
     if (lugar) lugar.innerHTML = String(html`${aviso() ? html`<span class="tb-aviso">${aviso()}</span> ` : ''}${que ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que}</button>` : ''}`);
   }
 
+  /** Los cuatro periodos, como los de «Cómo amaneció». Se escriben una vez y después solo cambia cuál está puesto: así el foco no se pierde. */
+  function ponPeriodos() {
+    const lugar = fuera.querySelector('[data-periodos]');
+    if (!lugar) return;
+    if (!lugar.children.length) lugar.innerHTML = String(html`${PERIODOS.map((p) => html`<button type="button" data-periodo="${p.id}">${p.nombre}</button>`)}`);
+    for (const b of lugar.children) b.setAttribute('aria-pressed', String(b.dataset.periodo === periodo()));
+  }
+
   function dibuja() {
+    ponPeriodos();
     if (!pinta || !caja.isConnected) return;
-    const s = deHoy(), plegadas = plegadasDe(de, s), son = arma({ visibles, plegadas });
+    const s = deHoy(), plegadas = plegadasDe(de, s), son = arma({ visibles, plegadas, numeros: s.numeros, formulas: s.formulas, opciones: s.opciones, periodo: periodo() });
     const conTira = Object.fromEntries(Object.entries(son).map(([id, x]) => [id, { demo: {}, resumen: () => [], ...x, peor: enAngosta({ resumen: () => [], ...x }) }]));
     pinta.pinta(String(html`<div class="tb-p1 tb-anchos tb-cabe tb-suya">${paneles(conTira, { suya: [secciones(s)], plegadas, pliega: !papel(), anchos: anchosDe(s), normal: de.normal }, 'suya', de)}</div>`));
     // El ancho de cada una sale de su variable: arrastrar solo cambia la variable, y la página no admite estilos en el HTML.
@@ -144,7 +157,8 @@ export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, a
     const van = abiertas(s), son = van.length > 1 ? Object.entries(partesDe(s)) : [], propios = Object.keys(anchosDe(s)).length > 0;
     return cajaAnchos({ nota: ARRASTRE, repartos: repartosDe(de), va: propios ? '' : repartosDe(de).find((r) => mismas(r.plegadas, plegadasDe(de, s)))?.id, son, nombre: de.nombre });
   }
-  const original = (p) => sinAspecto(conSuya(p, sub.id, VACIA));
+  /** Las fórmulas que armó no se borran, y el periodo no es parte de la vista: igual que en «Cómo amaneció». */
+  const original = (p) => { const { formulas, periodo: cual } = suya(p); return sinAspecto(conSuya(p, sub.id, { ...VACIA, formulas, periodo: cual })); };
   /** ``aspecto``: los grupos que valen para todo el Tablero; ``nada``: no hay cambios que deshacer. */
   function ventana({ aspecto, nada, aviso: dicho }) {
     const s = suya(), p = pref(), deSiempre = JSON.stringify(original(p)) === JSON.stringify(p);
@@ -153,6 +167,7 @@ export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, a
       <p>Cada cambio se ve al momento y se guarda solo en este navegador: quien lo use después encontrará esta vista. Las secciones, sus anchos y sus listas son solo de esta pantalla; el aspecto y la lectura, de todo el Tablero. La hoja impresa no la sigue.</p>
       ${dicho ? html`<p class="tb-aviso">${dicho}</p>` : ''}
       ${aspecto}
+      ${mandos ? mandos.html(s) : ''}
       ${anchos(s)}
       ${grupo('Secciones', apilada() ? 'De arriba abajo.' : 'De izquierda a derecha. Una sección plegada deja su ancho a las demás.', secciones(s).map(plegar(s)))}
       ${listas.map(deLista(s))}
@@ -162,9 +177,10 @@ export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, a
 
   // --- Lo que se toca en la página. app.js no oye lo público: varios botones de adentro se llaman igual ---
 
-  const TOCA = { pliega: (id) => pliega(id, !plegadasDe(de, suya()).includes(id)), personalizar: abre, muestra };
+  const ponPeriodo = (id) => pon(() => ({ periodo: id === sub.pantalla.periodo ? '' : id }), () => `Se mira: ${PERIODOS.find((p) => p.id === id).nombre.toLowerCase()}.`);
+  const TOCA = { pliega: (id) => pliega(id, !plegadasDe(de, suya()).includes(id)), personalizar: abre, muestra, periodo: ponPeriodo };
   fuera.addEventListener('click', (ev) => {
-    const el = ev.target.closest('[data-pliega], [data-personalizar], [data-muestra]'), [que, valor] = el ? Object.entries(el.dataset)[0] : [];
+    const el = ev.target.closest('[data-pliega], [data-personalizar], [data-muestra], button[data-periodo]'), [que, valor] = el ? Object.entries(el.dataset)[0] : [];
     if (Object.hasOwn(TOCA, que ?? '')) TOCA[que](valor);
   }, { signal: oye.signal });
   bordes({ raiz: fuera, senal: oye.signal, lee: (van) => partesDe(suya(), van), guarda: guardaAnchos, pliega: (id) => { pliega(id, true); fuera.querySelector(`[data-pliega="${id}"]`)?.focus(); }, // el borde que tenía el foco ya no está
@@ -173,8 +189,14 @@ export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, a
 
   return {
     /** Lo que usa su módulo. ``dibuja(lugar, arma)``: ``arma({visibles, plegadas})`` devuelve {id de sección: {junto, cuerpo, resumen, rango}}, y se llama otra vez con cada
-     * cambio de la vista. ``otraVez()``: cambiaron los datos del módulo. */
-    vista: { dibuja: (lugar, como) => { donde = lugar; arma = como; pinta = pintor(lugar); otraVez(); }, otraVez },
+     * cambio de la vista; también recibe {numeros, formulas, opciones, periodo}. ``ofrece``: los indicadores y fórmulas que se pueden elegir (mandos-suyos.js). ``otraVez()``: cambiaron los datos del módulo. */
+    vista: {
+      dibuja: (lugar, como, ofrece = null) => { donde = lugar; arma = como; pinta = pintor(lugar); mandos = ofrece && mandosSuyos({ mandos: ofrece, suya, pon, dice, alDia, dialogo }); otraVez(); },
+      otraVez, periodo, suya: deHoy,
+    },
+    /** Lo que se toca en su ventana, por el nombre de su atributo; sin indicadores propios, nada. */
+    mando: (cual, x) => mandos?.[cual](x),
+    cierra: () => mandos?.cierra(),
     dibuja,
     ventana,
     original,

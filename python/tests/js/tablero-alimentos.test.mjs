@@ -12,15 +12,17 @@ const { estaSemana, fichaDeAlimento, sello: elTitulo, titular } = await import(n
 const { nota } = await import(new URL('publico/alimentos-notas.js', JS));
 const { departamento, secciones } = await import(new URL('publico/alimentos-vistas.js', JS));
 const { renglones } = await import(new URL('menu.js', JS));
-const { porQueQueda } = await import(new URL('pantallas-suyas.js', JS));
+const { porQueQueda, VACIA } = await import(new URL('pantallas-suyas.js', JS));
+/** Lo que la vista de la persona le pasa a la página si no eligió nada, sin los dos archivos que la completan. */
+const DEL_MES = { suya: { ...VACIA, periodo: 'mes' }, per: { es: null, falla: '' }, extra: { es: null, falla: '' } };
 const leeJson = (ruta) => JSON.parse(readFileSync(new URL(ruta, PUBLICO), 'utf8'));
 const CRUDO = leeJson('assets/tablero/alimentos/precios.json'), DOC = revisa(structuredClone(CRUDO)), PAIS = leeJson('assets/peru-map.json');
 const HOY = Date.parse('2026-12-30T15:00:00Z');
 const plano = (x) => String(x).replace(/<[^>]+>/g, ' ').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 /** Las tres secciones; ``quita``: tarjetas que la persona quitó. */
-const vista = (doc, { elegida = '', marcado = '', orden = 'precio', quita = [], ahora = HOY } = {}) => secciones({ doc, elegida, marcado, orden, ahora, geo: { pais: PAIS, falla: '' } }, (lista, todas) => ({ son: todas.filter((x) => !quita.includes(x.id)), pie: '' }));
+const vista = (doc, { elegida = '', marcado = '', orden = 'precio', quita = [], ahora = HOY } = {}) => secciones({ doc, elegida, marcado, orden, ahora, geo: { pais: PAIS, falla: '' }, ...DEL_MES }, (lista, todas) => ({ son: todas.filter((x) => !quita.includes(x.id)), pie: '' }));
 /** Un documento ya revisado con otras cifras, para probar qué se dibuja. */
-const sello = (doc, ahora = HOY) => plano(titular({ doc, ahora }));
+const sello = (doc, ahora = HOY) => plano(titular({ doc, ahora, ...DEL_MES }));
 const copia = (cambia) => { const d = structuredClone(DOC); cambia(d); return d; };
 /** El archivo como llega, con un cambio, por la misma revisión que la página. */
 const llega = (cambia) => { const d = structuredClone(CRUDO); cambia(d); return revisa(d); };
@@ -265,7 +267,7 @@ test('se dice cuánto depende el nivel crítico de un solo alimento, con una cue
 });
 
 test('con un departamento en nivel crítico su tarjeta no se puede quitar, y «Personalizar» dice por qué; sin ninguno, sí', () => {
-  const fijas = (doc) => { let van; secciones({ doc, elegida: '', marcado: '', ahora: HOY, geo: { pais: PAIS, falla: '' } }, (lista, todas) => { van = todas; return { son: todas, pie: '' }; }); return van.filter((x) => porQueQueda(x, 1)).map((x) => `${x.id}: ${porQueQueda(x, 1)}`); };
+  const fijas = (doc) => { let van; secciones({ doc, elegida: '', marcado: '', ahora: HOY, geo: { pais: PAIS, falla: '' }, ...DEL_MES }, (lista, todas) => { van = todas; return { son: todas, pie: '' }; }); return van.filter((x) => porQueQueda(x, 1)).map((x) => `${x.id}: ${porQueQueda(x, 1)}`); };
   assert.deepEqual(fijas(DOC), ['conjunto: hay departamentos en nivel crítico']);
   assert.deepEqual([fijas(conConjunto({ '20': 9.99 })), fijas(conConjunto({ '20': 10 })).length], [[], 1]);
 });
@@ -301,7 +303,7 @@ test('a una tarjeta no le puede faltar una de las cifras que escribe', () => {
 
 test('el título es la fecha de los precios y no la de quien mira; pasado el plazo, dice que no se actualizó', () => {
   assert.equal(elTitulo(DOC), 'Alimentos: reporte al 28 dic 2026');
-  assert.match(sello(DOC), /^Precios al 28 dic; hoy pueden ser otros\. Ingreso a Lima al 29 dic\./);
+  assert.match(sello(DOC), /^Precios al 28 dic; hoy pueden ser otros\. Último mes: promedio de diciembre frente al de noviembre\. Ingreso a Lima al 29 dic\./);
   assert.match(sello(DOC, Date.parse('2027-01-20T15:00:00Z')), /^Precios al 28 dic, sin actualizar desde entonces\./);
 });
 
@@ -318,7 +320,7 @@ test('la lista se ordena por alza o por lo que menos llega a Lima; el que no tie
 
 test('la ficha de un alimento junta precio, volumen, origen y producción, y dice el motivo solo si tiene fuente', () => {
   const doc = copia((d) => { d.alimentos = TRES; }), t = (n, d = doc) => plano(String(fichaDeAlimento({ doc: d, elegida: '', ficha: n, ahora: HOY })).replace(/<option[^]*?<\/option>/g, ''));
-  assert.match(t('Papa'), /S\/ 5,00 el kilo En el mes: ▲ \+30 % \. En un año: ▲ \+10 %.*1000 t en diciembre Frente a noviembre: ▼ −8 %.*Huánuco \(41 %\) y Junín \(31 %\) de lo que llega a Lima.*▼ −4 % frente al año anterior.*Puno \(17 %\)/);
+  assert.match(t('Papa'), /S\/ 5,00 el kilo En el mes: ▲ \+30 % \. En un año: ▲ \+10 %.*1000 t en diciembre Frente a noviembre: ▼ −8 %.*Huánuco \(41 %\) y Junín \(31 %\) de lo que llegó a Lima en diciembre.*▼ −4 % frente al año anterior.*Puno \(17 %\)/);
   assert.match(t('Papa'), /Motivo sin confirmar/);
   assert.match(t('Pollo'), /no publica cuánto llega de este alimento.*Sin origen publicado/);
   const con = llega((d) => { d.alimentos[0].motivo = { texto: 'Lluvias en Huánuco', fuente: 'Senamhi', url: 'https://www.senamhi.gob.pe/x', fecha: '2026-12-20' }; });
@@ -329,7 +331,7 @@ test('la ficha de un alimento junta precio, volumen, origen y producción, y dic
 });
 
 test('esta semana va aparte, con sus fechas: lo que más se movió, y los hechos solo con fuente', () => {
-  const con = (l, hechos = []) => plano(estaSemana({ doc: copia((d) => { d.alimentos = l.map(([n, cambio]) => ({ ...TRES[0], n, semana: { cambio, suben: 1, bajan: 1, de: 3 } })); d.hechos = hechos; }) }));
+  const con = (l, hechos = []) => plano(estaSemana({ base: copia((d) => { d.alimentos = l.map(([n, cambio]) => ({ ...TRES[0], n, semana: { cambio, suben: 1, bajan: 1, de: 3 } })); d.hechos = hechos; }) }));
   const t = con([['Papa', 0.4], ['Ajo', 7.2], ['Yuca', 2], ['Kion', 3], ['Choclo', 1], ['Limón', -2.2], ['Huevos', -6.3]]);
   assert.match(t, /^Esta semana, del 22 dic al 28 dic Lo que más subió \(3 de 4\): Ajo ▲ \+7,2 % ; Kion ▲ \+3,0 % ; Yuca ▲ \+2,0 % \. Lo que más bajó \(2 de 2\): Huevos ▼ −6,3 % ; Limón ▼ −2,2 %/);
   assert.match(t, /ninguno registrado todavía con fuente oficial/);
