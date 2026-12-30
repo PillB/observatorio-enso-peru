@@ -391,6 +391,17 @@ def test_de_reportar_a_cerrar_con_dos_cuentas(base, persona):
     expect(s.locator(".r-ficha")).to_contain_text("Cerrado")
 
 
+def test_la_pantalla_del_reporte_se_abre_en_su_lugar_si_lo_compartio(base, persona):
+    p = persona(base)
+    p.goto(f"{base}admin/reportes.html")
+    casos = [("zona", {}, "200101"), ("memoria", {"nivel": "distrito"}, "200101"), ("noticias", {"tab": "peru"}, "20"), ("mapa", {}, "")]
+    rutas = p.evaluate("async (l) => { const m = await import('./reportes-prueba.js'); return l.map(([vista, filtros, lugar]) => m.pantallaDe({ vista, filtros, lugar }).split('#')[1]); }", casos)
+    assert rutas == ["/zona?area=200101", "/memoria?nivel=distrito&area=200101", "/noticias?tab=peru&dep=20", "/mapa"]
+    p.goto(f"{base}#{rutas[0]}")
+    expect(p.locator("#main")).to_contain_text("PIURA", ignore_case=True)
+    assert p.url.endswith("#/zona?area=200101")
+
+
 def test_probar_con_teclado_en_un_telefono_y_si_vio_algo_anterior_se_le_dice(base, persona):
     p, s = persona(base, "prueba1", tam=(320, 700)), persona(base, "supervisa1", tam=(320, 700))
     en_el_sitio(p, base)

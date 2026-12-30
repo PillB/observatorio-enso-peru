@@ -4,9 +4,10 @@ import { aUtc, cuando, h } from './tablero-piezas.js';
 
 const SITIO = new URL('../', import.meta.url);
 
-/** La pantalla del reporte, con sus filtros. Los dos salen de listas cerradas (reportar/reporte.js). */
-export const pantallaDe = ({ vista, filtros }) => {
-  const u = new URL(SITIO), q = new URLSearchParams(filtros).toString();
+const CON_AREA = ['zona', 'memoria']; // las demás llaman «dep» al lugar
+/** La pantalla del reporte, con sus filtros y, si la persona lo compartió, su lugar. Todo sale de listas cerradas (reportar/reporte.js). */
+export const pantallaDe = ({ vista, filtros, lugar }) => {
+  const u = new URL(SITIO), q = new URLSearchParams({ ...filtros, ...(lugar ? { [CON_AREA.includes(vista) ? 'area' : 'dep']: lugar } : {}) }).toString();
   u.hash = `#/${vista || ''}${q && `?${q}`}`;
   return u.href;
 };
@@ -39,7 +40,7 @@ export function volverAProbar(r, envia) {
   const f = h('form', { class: 'r-paso', onsubmit: (ev) => {
     ev.preventDefault();
     const x = f.elements;
-    envia('prueba', { resultado: x.resultado.value, publicada, dato: x.dato?.value ? aUtc(x.dato.value) : '', nota: x.nota.value }, f);
+    envia('prueba', { vuelta: r.arreglo.vuelta, resultado: x.resultado.value, publicada, dato: x.dato?.value ? aUtc(x.dato.value) : '', nota: x.nota.value }, f);
   } },
   h('p', {}, PIDE[r.arreglo.tipo](r.arreglo)),
   h('p', {}, h('a', { class: 'btn', href: pantallaDe(r.contexto), target: '_blank', rel: 'noopener', onclick: abre }, 'Abrir la pantalla del reporte')), visto,

@@ -345,7 +345,8 @@ describe('volver a probar', () => {
     assert.equal((await paso('jefa', n, 'por_probar', { arreglo })).status, 200);
     return n;
   }
-  const prueba = (quien, n, mas = {}) => qa(`reportes/${n}/prueba`, { quien, body: { resultado: 'arreglado', publicada: DESPUES, ...mas } });
+  const vueltaDe = (n) => JSON.parse(base("SELECT detalle FROM reporte_hechos WHERE reporte = ? AND json_extract(detalle, '$.arreglo') IS NOT NULL ORDER BY h DESC LIMIT 1", n)[0]?.detalle ?? '{"arreglo":{}}').arreglo.vuelta;
+  const prueba = (quien, n, mas = {}) => qa(`reportes/${n}/prueba`, { quien, body: { vuelta: vueltaDe(n), resultado: 'arreglado', publicada: DESPUES, ...mas } });
   const cierra = async (quien, n, mas = {}) => (await paso(quien, n, 'cerrado', { motivo: 'arreglado', ...mas })).status;
 
   it('de reportar a cerrar con dos personas: una reporta y prueba, la otra arregla y cierra', async () => {
@@ -412,6 +413,19 @@ describe('volver a probar', () => {
     await paso('jefa', n, 'aceptado', { porque: 'Volvió' });
     await paso('jefa', n, 'por_probar', { arreglo: { tipo: 'sitio', hora: ARREGLO } });
     assert.equal(await cierra('supervisa', n), 400);
+  });
+
+  it('lo que se probó antes de un arreglo nuevo no entra en su vuelta; una nota de otra persona no estorba', async () => {
+    const n = await porProbar();
+    const { arreglo: { vuelta } } = await lee('prueba', `reportes/${n}`);
+    await paso('jefa', n, 'en_curso');
+    await paso('jefa', n, 'por_probar', { arreglo: { tipo: 'sitio', hora: ARREGLO } });
+    assert.equal((await prueba('prueba', n, { vuelta })).status, 409);
+    assert.equal((await prueba('prueba', n, { vuelta: undefined })).status, 409);
+    assert.equal(await cierra('supervisa', n), 400);
+    const { arreglo, rev } = await lee('prueba', `reportes/${n}`);
+    assert.equal((await qa(`reportes/${n}/nota`, { quien: 'jefa', body: { rev, nota: 'x' } })).status, 200);
+    assert.equal((await prueba('prueba', n, { vuelta: arreglo.vuelta })).status, 201);
   });
 
   it('un «todavía pasa» que llega mientras alguien cierra lo impide', async () => {

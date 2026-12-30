@@ -25,7 +25,7 @@ quien prueba, descartada porque una pestaña vieja muestra el error ya corregido
 2. Se arregló un dato sin código nuevo. Fixed: se mide con la hora del dato (`qa_api.test.mjs`).
 3. Quien prueba abre la pantalla con el botón y mira otra pestaña. Trade-off T780.
 4. Quien supervisa pone la hora del reloj y ninguna prueba vale. Fixed: la página propone la hora de la publicación (`test_de_reportar_a_cerrar_con_dos_cuentas`).
-5. El arreglo falla y se arregla otra vez. Fixed: las pruebas de la vuelta anterior no valen (`qa_api.test.mjs`).
+5. El arreglo falla y se arregla otra vez. Fixed: las pruebas de la vuelta anterior no valen, tampoco la que llega tarde: lo halló la revisión automática (`qa_api.test.mjs`).
 
 ### D2 — No cierra quien reportó ni quien hizo la única prueba
 

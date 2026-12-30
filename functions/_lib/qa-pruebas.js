@@ -12,7 +12,7 @@ import { IDS_RESULTADOS } from '../../public/admin/reportes-estados.js';
 const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const visto = (h) => (horaValida(h) && Date.parse(h) <= Date.now() + 3600e3 ? h : null);
 
-/** La vuelta en que se prueba. En un reporte que cerraron mientras probaba, la última: la prueba queda en su historia. */
+/** La vuelta de ahora. En un reporte que cerraron mientras probaba, la última: la prueba queda en su historia. */
 async function vuelta(db, f) {
   if (f.arreglo) return JSON.parse(f.arreglo);
   if (f.estado !== 'cerrado') return null;
@@ -20,20 +20,28 @@ async function vuelta(db, f) {
   return x ? JSON.parse(x.detalle).arreglo : null;
 }
 
-/** POST reportes/<n>/prueba {resultado, publicada, dato, nota}. Sin revisión: no cambia el reporte, se suma a su historia. */
+const SIN_HORA = { dato: 'Escriba la hora que dice el dato en la pantalla.', sitio: 'Abra la pantalla con el botón antes de responder: así se sabe qué publicación vio.' };
+/** Qué pasó al probar y qué horas se veían; `hora`, la que cuenta para este arreglo. O { falta }, lo que hay que decirle. */
+function queVio(arreglo, { resultado, publicada, dato }) {
+  if (!IDS_RESULTADOS.includes(resultado)) return { falta: 'Elija qué pasó al probar.' };
+  const v = { resultado, publicada: visto(publicada), dato: visto(dato) }, hora = arreglo.tipo === 'dato' ? v.dato : v.publicada;
+  return hora ? { ...v, hora } : { falta: SIN_HORA[arreglo.tipo] };
+}
+
+/** POST reportes/<n>/prueba {vuelta, resultado, publicada, dato, nota}. Sin revisión: no cambia el reporte, se suma a su historia. `vuelta`, la que
+ * se veía: si alguien volvió a arreglarlo mientras tanto, lo visto no es de este arreglo. */
 export async function probar({ db, body, session }, n) {
   const f = await elReporte(db, session, n);
   if (!f) return noExiste();
   const arreglo = await vuelta(db, f);
   if (!arreglo) return fail(409, 'Este reporte ya no espera una prueba. Vuelva a abrirlo para ver cómo quedó.');
-  const { resultado } = body;
-  if (!IDS_RESULTADOS.includes(resultado)) return fail(400, 'Elija qué pasó al probar.');
-  const publicada = visto(body.publicada), dato = visto(body.dato), hora = arreglo.tipo === 'dato' ? dato : publicada;
-  if (!hora) return fail(400, arreglo.tipo === 'dato' ? 'Escriba la hora que dice el dato en la pantalla.' : 'Abra la pantalla con el botón antes de responder: así se sabe qué publicación vio.');
+  if (body.vuelta !== arreglo.vuelta) return json({ error: 'El arreglo cambió mientras probaba y no se guardó nada. Mire desde cuándo se ve el nuevo y pruebe otra vez.', reporte: aReporte(f, session) }, 409);
+  const v = queVio(arreglo, body);
+  if (v.falta) return fail(400, v.falta);
   const no = await lugarParaProbar(db, session.username);
   if (no) return fail(429, no);
-  const vale = Date.parse(hora) >= Date.parse(arreglo.hora);
-  await hecho(db, { reporte: n, quien: session.username, que: 'prueba', detalle: { vuelta: arreglo.vuelta, resultado, vale: vale ? 1 : 0, publicada, dato, nota: texto(body.nota, 1000) } }).run();
+  const vale = Date.parse(v.hora) >= Date.parse(arreglo.hora);
+  await hecho(db, { reporte: n, quien: session.username, que: 'prueba', detalle: { vuelta: arreglo.vuelta, resultado: v.resultado, vale: vale ? 1 : 0, publicada: v.publicada, dato: v.dato, nota: texto(body.nota, 1000) } }).run();
   return json({ ...aReporte(await elReporte(db, session, n) ?? f, session), vale }, 201);
 }
 
