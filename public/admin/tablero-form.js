@@ -109,7 +109,14 @@ const EN_GRUPO = new Set(['opcion', 'varias', 'booleano', 'objeto']);
 
 // --- Dibujar --------------------------------------------------------------------------------------------------------
 
-function dibujaCampo(c, r, ctx, prefijo) {
+/** El campo con las opciones que admite este sitio. */
+function enEsteSitio(c, ctx) {
+  const menos = ctx.me && c.quita?.(ctx.me);
+  return menos ? { ...c, ayuda: menos.ayuda, opciones: c.opciones.filter((o) => !menos.opciones.includes(o.id)) } : c;
+}
+
+function dibujaCampo(campo, r, ctx, prefijo) {
+  const c = enEsteSitio(campo, ctx);
   const id = prefijo + c.id;
   const control = (CONTROLES[c.control ?? c.tipo] || deTexto)(c, r[c.id], id, r, ctx);
   const describe = `${c.ayuda ? `${id}-a ` : ''}${id}-e`;

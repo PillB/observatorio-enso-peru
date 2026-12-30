@@ -97,6 +97,9 @@ def test_un_hecho_va_de_la_consola_al_detalle_del_tema_enlazado_a_lo_oficial(pag
     page, corte = pagina(), _corte(de_hoy)
     expect(page.locator("#t-demo")).to_contain_text("Aquí se escribe lo real")
     _abre_nuevo(page)
+    clase = page.locator("[data-campo='fuenteClase']")
+    assert clase.locator("input").evaluate_all("e => e.map((x) => x.value)") == ["institucion", "medio", "otra"], "lo que vio el equipo espera a los datos reales"
+    expect(clase).to_contain_text("Lo que vio el equipo espera")
     _llena(page, _nombre(page, corte["ambito"]["codigo"]))
     assert page.locator("[id='ambito.codigo']").input_value() == corte["ambito"]["codigo"]
     page.locator("[id='detalle']").fill("Reparten agua en camiones.")

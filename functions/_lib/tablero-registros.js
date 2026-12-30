@@ -5,9 +5,9 @@
 // responde lo guardado, sin otra fila. Todo va en una transacción: entra el lote completo o no entra nada.
 
 import {
-  alDia, camposEditables, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, TIPOS,
+  alDia, camposEditables, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, sinLoVisto, TIPOS,
 } from '../../public/admin/tablero-campos.js';
-import { aRegistro, esDemo, hechosDeVerdad, horaValida, leerVigentes, parteDe, tablaDe } from './tablero-base.js';
+import { aRegistro, esDemo, hechosDeVerdad, horaValida, leerVigentes, modo, parteDe, tablaDe } from './tablero-base.js';
 import { leerConfig } from './tablero-config.js';
 import { calcularFaltantes } from './tablero-documento.js';
 import { loQueVe, loVe, sinReservado } from './tablero-hechos.js';
@@ -91,6 +91,10 @@ function fallasDeInterno(tipo, r, { sedes, session }) {
   return textos.filter(([, s]) => comoSeLee(s).split(FIN_DE_ORACION).some((o) => nombraSede(o, catalogo))).map(([campo]) => falla(campo, 'Parece nombrar una agencia por su código. Quítelo: aquí no van datos internos.'));
 }
 
+/** Un ejemplo sí puede decir que lo vio el equipo: es inventado. */
+const fallasDeLoVisto = (tipo, r, { demo, sitio }) => (tipo === 'registro_externo' && r.fuenteClase === 'campo' && !demo && sinLoVisto(sitio)
+  ? [falla('fuenteClase', 'Lo que vio el equipo puede ser interno, y lo interno sigue en demostración: todavía no se guarda. Anote solo lo que ya publicó una fuente.')] : []);
+
 /** Un corte unos minutos adelantado se guarda con la hora del servidor; más adelantado es un error. */
 function ajustarCorte(r) {
   const ahora = nowIso();
@@ -102,7 +106,7 @@ function fallasDeFila(tipo, r, ctx) {
   if (!r || typeof r !== 'object' || Array.isArray(r)) return [falla('', 'Falta el registro.')];
   const estructura = fallasDeCampos(camposEditables(tipo), r);
   if (estructura.length) return estructura;
-  const fallas = [...reglasDeRegistro(tipo, r), ...fallasDeReferencia(tipo, r, ctx.sedes), ...fallasDeLugar(tipo, r, ctx), ...fallasDeInterno(tipo, r, ctx)];
+  const fallas = [...reglasDeRegistro(tipo, r), ...fallasDeReferencia(tipo, r, ctx.sedes), ...fallasDeLugar(tipo, r, ctx), ...fallasDeInterno(tipo, r, ctx), ...fallasDeLoVisto(tipo, r, ctx)];
   return r.corte > nowIso() ? [...fallas, falla('corte', 'La hora del dato no puede ser futura.')] : fallas;
 }
 
@@ -226,7 +230,7 @@ async function contexto({ db, env, url, session, ip, consola, body }, tipo, fila
   const codigos = new Set(sedes.map((s) => s.id.slice('sede:'.length)));
   // Dos sedes nuevas pueden respaldarse entre sí: valen también las del mismo envío.
   if (tipo === 'sede') filas.forEach((f) => codigos.add(f?.registro?.sede));
-  return { demo: parteDe(env, tipo, body.demo === true), consola, ip, session, autor: session.username, sedes: codigos, maxHoras: conf.config.maxHoras, lugares, usadas: cuenta ? cuenta.count : 0 };
+  return { demo: parteDe(env, tipo, body.demo === true), sitio: { modo: modo(env), hechos: hechosDeVerdad(env) ? 'real' : 'demo' }, consola, ip, session, autor: session.username, sedes: codigos, maxHoras: conf.config.maxHoras, lugares, usadas: cuenta ? cuenta.count : 0 };
 }
 
 let lugaresCache = null;

@@ -37,6 +37,9 @@ const DANOS = [
   dano('viviendasDestruidas', 'Viviendas destruidas'), dano('viviendasAfectadas', 'Viviendas afectadas'),
 ];
 
+/** Lo que vio el equipo puede ser interno: mientras lo interno siga en demostración, tampoco se anota de verdad como hecho externo. */
+export const sinLoVisto = ({ modo, hechos }) => modo === 'demo' && hechos === 'real';
+
 /** Los totales de personas de un registro de salud. Un `null` es «menos de 5» si está en `suprimidos`; si no, «no se sabe». */
 export const CONTEOS = ['enfermos', 'internados', 'criticos', 'ausentes', 'viviendasAfectadas'];
 
@@ -166,7 +169,8 @@ export const TIPOS = {
       { id: 'danos', etiqueta: 'Daños', tipo: 'objeto', nulo: true, soloDados: true, ayuda: 'Si una institución o un medio los da. Vacío es «no se sabe»; 0, que no hubo.', campos: DANOS },
       { id: 'rango', etiqueta: 'Nivel que dio la fuente', tipo: 'rango', nulo: true, opciones: op([0, 'Sin peligro'], [1, 'Amarillo'], [2, 'Naranja'], [3, 'Rojo']), ayuda: 'El de la institución, no el suyo. Vacío si no dio nivel.' },
       { id: 'fuente', etiqueta: 'Fuente', tipo: 'texto', min: 1, max: 200, ayuda: 'La institución o el medio, no una persona.' },
-      { id: 'fuenteClase', etiqueta: 'Clase de fuente', tipo: 'opcion', opciones: op(['institucion', 'Institución oficial'], ['medio', 'Medio de prensa'], ['campo', 'Lo vio el equipo'], ['otra', 'Otra']), ayuda: 'Lo que vio el equipo solo lo ve quien tiene acceso a lo interno.' },
+      { id: 'fuenteClase', etiqueta: 'Clase de fuente', tipo: 'opcion', opciones: op(['institucion', 'Institución oficial'], ['medio', 'Medio de prensa'], ['campo', 'Lo vio el equipo'], ['otra', 'Otra']), ayuda: 'Lo que vio el equipo solo lo ve quien tiene acceso a lo interno.',
+        quita: (sitio) => (sinLoVisto(sitio) ? { opciones: ['campo'], ayuda: 'Anote solo lo que ya publicó una fuente. Lo que vio el equipo espera a que el tablero trabaje con datos reales.' } : null) },
       { id: 'confirmacion', etiqueta: 'Confirmación', tipo: 'opcion', opciones: op(['confirmado', 'Confirmado'], ['por_confirmar', 'Por confirmar']), ayuda: 'Confirmado: lo dijo la institución a cargo, o dos fuentes que no se copian.' },
       { id: 'enlace', etiqueta: 'Enlace', tipo: 'enlace', nulo: true, ayuda: 'Debe empezar con https://' },
       { id: 'referencia', etiqueta: 'Dato oficial que detalla', tipo: 'referencia', nulo: true, ayuda: 'Al guardar, el tablero busca parecidos y puede llenarlo por usted. Vacío si es un hecho aparte.' },

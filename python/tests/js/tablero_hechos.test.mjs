@@ -12,6 +12,8 @@ const hecho = (x = {}) => ({ ...editable(deTipo(TIPO)[0]), inicio: hace(3), vige
 const anota = (env, cookie, r, clave = 'h1', { rev = 0, demo = false } = {}) => guardar(env, cookie, TIPO, r, rev, { clave, demo });
 const lee = async (env, ruta, cookie) => { const r = await pedir(env, ruta, { cookie }); return { status: r.status, etag: r.headers.get('ETag'), data: r.status === 304 ? null : await r.json() }; };
 
+const VISTO = { hecho: 'Se vio agua en la calle', fuenteClase: 'campo', danos: null, rango: null };
+
 /** Entra con una cuenta de la consola que ve una pantalla y nada interno. */
 async function soloAfuera(env) {
   const cuenta = { nombre: 'Persona de Prueba', correo: 'afuera@prueba.example', roles: [], pantallas: ['amanecio'], interno: false, desde: null, vence: null };
@@ -141,9 +143,24 @@ describe('hechos externos de verdad en un sitio que sigue en demostración', () 
     });
   });
 
+  it('lo que vio el equipo no se guarda de verdad mientras lo interno siga en demostración; un ejemplo sí', async () => {
+    for (const ruta of ['registros', 'registros/lote']) {
+      const fila = { expectedRev: 0, clave: 'h1', registro: hecho(VISTO) };
+      const r = await pedir(env, ruta, { method: 'POST', cookie: quien, body: { tipo: TIPO, demo: false, ...(ruta === 'registros' ? fila : { filas: [fila] }) } });
+      const { fallas } = await r.json();
+      assert.deepEqual([r.status, fallas.map((f) => f.campo)], [400, ['fuenteClase']], ruta);
+      assert.match(fallas[0].mensaje, /sigue en demostración/);
+    }
+    assert.deepEqual(filas(env, 'SELECT id FROM registros'), []);
+    assert.equal((await anota(env, quien, hecho(VISTO), 'h1', { demo: true })).status, 201);
+    const conDanos = await anota(env, quien, hecho({ ...VISTO, danos: hecho().danos }), 'h2', { demo: true });
+    assert.deepEqual((await conDanos.json()).fallas.map((f) => f.campo), ['danos']);
+  });
+
   it('lo que vio el equipo va solo a quien ve lo interno y a quien lo escribió', async () => {
     const [propio, otro, afuera] = [await entrar(env, 'externo'), await entrar(env, 'gestion_riesgo'), await soloAfuera(env)];
-    const visto = hecho({ hecho: 'Se vio agua en la calle', fuenteClase: 'campo', danos: null, rango: null });
+    env.TABLERO_MODO = 'real';
+    const visto = hecho(VISTO);
     assert.equal((await anota(env, propio, visto)).status, 201);
     const total = async (c) => (await lee(env, 'estado', c)).data.hechos;
     assert.deepEqual([(await total(jefa)).total, (await total(afuera)).total, (await total(afuera)).hechos], [1, 0, []]);
@@ -250,7 +267,7 @@ describe('hechos externos de verdad en un sitio que sigue en demostración', () 
 
   it('lo que no cuadra dice en qué campo y no se guarda', async () => {
     const casos = [
-      [{ valor: 3, unidad: null }, 'unidad'], [{ fuenteClase: 'campo', rango: null }, 'danos'], [{ fuenteClase: 'otra', rango: null }, 'danos'], [{ fuente: 'x'.repeat(201) }, 'fuente'], [{ valor: 1, unidad: 'x'.repeat(41) }, 'unidad'], [{ inicio: hace(-1) }, 'inicio'], [{ danos: Object.fromEntries(Object.keys(hecho().danos).map((k) => [k, null])) }, 'danos'],
+      [{ valor: 3, unidad: null }, 'unidad'], [{ fuenteClase: 'otra', rango: null }, 'danos'], [{ fuente: 'x'.repeat(201) }, 'fuente'], [{ valor: 1, unidad: 'x'.repeat(41) }, 'unidad'], [{ inicio: hace(-1) }, 'inicio'], [{ danos: Object.fromEntries(Object.keys(hecho().danos).map((k) => [k, null])) }, 'danos'],
       [{ rango: 3, fuenteClase: 'medio' }, 'rango'], [{ rango: 3, confirmacion: 'por_confirmar' }, 'rango'], [{ referencia: '45678912' }, 'referencia'],
       [{ detalle: 'Llamar al 987 654 321' }, 'detalle'], [{ dimension: 'otra' }, 'dimension'], [{ danos: { ...hecho().danos, fallecidos: -1 } }, 'danos.fallecidos'],
     ];

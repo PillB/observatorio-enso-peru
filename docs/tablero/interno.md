@@ -157,13 +157,20 @@ el rechazo le diría qué códigos existen.
 **`TABLERO_HECHOS`.** En modo `demo` todo lo que se carga es inventado y las pantallas no lo muestran junto a datos oficiales
 de verdad. Con `TABLERO_HECHOS` = `real`, los hechos externos se guardan como reales aunque `TABLERO_MODO` siga en `demo`; las
 agencias, las personas y lo demás siguen siendo inventados. Sin la variable, o con otro valor, todo queda como antes. Quitarla
-los esconde sin borrarlos. Con ella, cada envío dice `demo: false` o `demo: true`; si falta, 409. `GET me` dice en `hechos` cuál rige, y la consola lo muestra en la franja de arriba.
+los esconde sin borrarlos. Con ella y `TABLERO_MODO` = `demo`, un hecho de verdad con
+`fuenteClase` `campo` se rechaza y el formulario no lo ofrece: puede ser interno. Con ella, cada envío dice `demo: false` o `demo: true`; si falta, 409. `GET me` dice en `hechos` cuál rige, y la consola lo muestra en la franja de arriba.
 
 **Posibles repetidos.** Antes de guardar, el navegador compara el hecho con lo oficial y con lo ya anotado: mismo tema, lugares que se
 contienen y no más de 3 días de diferencia. Solo avisa: no une, no borra y no impide guardar. Si no pudo comparar, dice por qué.
 
 **Los registros de antes** se leen con el formulario nuevo: siguen en curso, sin detalle ni daños, y «por confirmar» salvo que
 trajeran un nivel de la institución. Uno con cifra y sin unidad se lee, pero para volver a guardarlo hay que escribir la unidad.
+
+**Volver a la versión anterior** con hechos ya guardados (probado contra la de `cb0f9b89`, con un hecho en cada tema nuevo): nada falla ni se
+borra. Con `TABLERO_MODO` = `demo` esa versión no los muestra ni deja editarlos, y al volver a publicar esta reaparecen. Con `real` los muestra
+como los de antes, también en los temas nuevos, pero no entiende `situacion` ni `confirmacion`: los anulados vuelven a verse y los que están por
+confirmar no lo dicen. Lo que se edite ahí pierde los campos nuevos, que quedan en el historial. Antes de volver atrás en `real`, conviene poner a los
+anulados una fecha de `vigenteHasta` que ya pasó.
 
 **Lo que el esquema no dice.** Un nivel «por confirmar», una cifra sin unidad y daños con otra clase de fuente cumplen el esquema; los rechazan
 el formulario y el servidor.
