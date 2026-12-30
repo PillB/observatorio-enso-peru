@@ -10,8 +10,8 @@ probables, y dejar la neumonía y la diarrea fuera de los números grandes.
 | Libres solo para dengue, ese día | 177 de 840: 21 % |
 | Camas libres sumadas hospital por hospital, panel del MINSA del 29 | 4043 de 14 884: 27 % |
 
-El panel del MINSA no se pudo abrir desde donde se hizo este cambio: las cifras del 30 son las que mostró el Tablero, y su lector ya exige que
-libres y ocupadas sumen el total y que los hospitales sumen el país.
+Las cifras del 30 se releyeron del panel del MINSA, con su corte de las 09:05, y son las mismas que mostró el Tablero. Los 25 departamentos suman esas
+3781 y 13 873.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
