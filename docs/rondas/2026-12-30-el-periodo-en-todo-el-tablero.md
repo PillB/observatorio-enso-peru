@@ -35,6 +35,8 @@
 8. Los avisos de huaico de noviembre no se pueden recuperar. Gap: habría que empezar a guardarlos hoy.
 9. Una fila con un departamento que no se reconoce quita el total del país, o hace rechazar el documento entero. Fixed: lo vio la revisión del #508; esa fila cuenta en el país y no se ubica
    (`test_un_huaico_en_un_departamento_que_no_se_reconoce_cuenta_en_el_pais`, `test_un_corte_de_agua_con_un_distrito_que_no_existe_no_va_a_ningun_departamento`). Las dos fallan con el código de antes.
+10. En la sala, con la letra de GitHub, «Hoy libres para dengue» pasa a otro renglón y la pantalla se sale 7 px. Fixed: ahí dice «Hoy para dengue», al lado de «camas libres»
+   (`test_en_la_sala_el_panel_dice_el_periodo_y_un_boton_pasa_al_siguiente`, que falló en GitHub y no aquí, donde la letra es más angosta).
 
 ## Mutaciones
 
