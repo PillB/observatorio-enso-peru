@@ -79,10 +79,10 @@ function deAfuera({ externo, t, oficiales, filas = [], demo = {} }, enPapel) {
 
 /** Los datos de la franja: qué son, cuánto y qué botón los abre (vacío si no hay qué abrir). */
 export function franja(vista, enPapel = false) {
-  const { docs: { externo }, bloques, t } = vista, f = fuentesAlDia(externo, t), venc = vencidos(bloques);
+  const { docs: { externo }, bloques, t, sinInterno } = vista, f = fuentesAlDia(externo, t), venc = vencidos(bloques);
   return [
     ...deAfuera({ ...vista, externo }, enPapel),
     { que: 'Fuentes al día', cuanto: f ? `${f.bien} de ${f.total}` : 'sin dato', abre: f ? 'fuentes' : '' },
-    { que: 'Datos internos vencidos', cuanto: venc === null ? 'sin dato' : fmtNumber(venc), abre: venc ? 'vencidos' : '' },
+    ...(sinInterno ? [] : [{ que: 'Datos internos vencidos', cuanto: venc === null ? 'sin dato' : fmtNumber(venc), abre: venc ? 'vencidos' : '' }]),
   ];
 }

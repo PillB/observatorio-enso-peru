@@ -15,6 +15,14 @@ const REVISIONES = `(n INTEGER PRIMARY KEY AUTOINCREMENT, demo INTEGER NOT NULL,
   id TEXT NOT NULL, rev INTEGER NOT NULL, corte TEXT NOT NULL, autor TEXT NOT NULL, confirmaciones INTEGER NOT NULL,
   cuerpo TEXT NOT NULL, guardado_en TEXT NOT NULL, UNIQUE (demo, id, rev))`;
 
+/** Un despliegue anterior del sitio sigue abierto en su propia dirección, con el secreto de su día y esta misma base. Ahí una cuenta que ya se
+ * maneja desde la consola no puede abrir sesión: solo el código nuevo escribe de dónde es la cuenta delante de sus roles. Las de rescate
+ * también lo llevan: pueden tener una fila en `cuentas` de antes de que se les diera `admin`. Lo repone también la limpieza de cada hora,
+ * por si alguien lo quitó para volver atrás. */
+export const SOLO_DEL_PANEL = `CREATE TRIGGER IF NOT EXISTS sesiones_solo_del_panel BEFORE INSERT ON sesiones
+     WHEN NEW.role NOT LIKE 'panel:%' AND NEW.role NOT LIKE 'rescate:%' AND EXISTS (SELECT 1 FROM cuentas WHERE usuario = NEW.username)
+     BEGIN SELECT RAISE(ABORT, 'la cuenta se maneja desde la consola'); END`;
+
 const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS registros ${REVISIONES}`,
   `CREATE TABLE IF NOT EXISTS registros_salud ${REVISIONES}`,
@@ -35,6 +43,26 @@ const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS intentos (key TEXT PRIMARY KEY, count INTEGER NOT NULL, window_start INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS auditoria (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, username TEXT,
      event TEXT NOT NULL, item_id TEXT, detail TEXT, ip TEXT)`,
+  // Las cuentas que se manejan desde la consola (tablero-cuentas.js). `cuentas` es lo de ahora; `cuentas_historia` solo se
+  // agrega, y su clave (usuario, rev) hace que de dos cambios a la vez entre uno.
+  `CREATE TABLE IF NOT EXISTS cuentas (usuario TEXT PRIMARY KEY, rev INTEGER NOT NULL, nombre TEXT, correo TEXT, hash TEXT,
+     permisos TEXT NOT NULL, desde TEXT, vence TEXT, estado TEXT NOT NULL CHECK (estado IN ('activa', 'suspendida', 'baja')),
+     creada_en TEXT NOT NULL, creada_por TEXT NOT NULL, cambiada_en TEXT NOT NULL, cambiada_por TEXT NOT NULL, clave_en TEXT,
+     revisada_en TEXT, revisada_por TEXT)`,
+  "CREATE UNIQUE INDEX IF NOT EXISTS cuentas_correo ON cuentas (correo) WHERE correo IS NOT NULL AND estado <> 'baja'",
+  `CREATE TABLE IF NOT EXISTS cuentas_historia (usuario TEXT NOT NULL, rev INTEGER NOT NULL, en TEXT NOT NULL, por TEXT NOT NULL,
+     accion TEXT NOT NULL, permisos TEXT NOT NULL, desde TEXT, vence TEXT, estado TEXT NOT NULL, PRIMARY KEY (usuario, rev))`,
+  `CREATE TRIGGER IF NOT EXISTS cuentas_historia_sin_cambios BEFORE UPDATE ON cuentas_historia
+     BEGIN SELECT RAISE(ABORT, 'cuentas_historia solo se agrega'); END`,
+  `CREATE TRIGGER IF NOT EXISTS cuentas_historia_sin_borrado BEFORE DELETE ON cuentas_historia
+     BEGIN SELECT RAISE(ABORT, 'cuentas_historia solo se agrega'); END`,
+  'CREATE TABLE IF NOT EXISTS cuentas_guardia (uno INTEGER PRIMARY KEY, administran INTEGER NOT NULL CHECK (administran > 0))',
+  'CREATE TABLE IF NOT EXISTS invitaciones (usuario TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, vence_en TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS vistos (token_hash TEXT NOT NULL, que TEXT NOT NULL, PRIMARY KEY (token_hash, que)) WITHOUT ROWID',
+  'CREATE INDEX IF NOT EXISTS auditoria_evento ON auditoria (event, username, at)',
+  'CREATE INDEX IF NOT EXISTS auditoria_usuario ON auditoria (username, id)',
+  'CREATE INDEX IF NOT EXISTS auditoria_sobre ON auditoria (item_id, id)',
+  SOLO_DEL_PANEL,
 ];
 
 export const crearTablas = (db) => db.batch(ESQUEMA.map((s) => db.prepare(s)));

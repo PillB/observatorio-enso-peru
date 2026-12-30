@@ -23,7 +23,7 @@ export const paraSala = (v) => ({ ...v, caben: ENTRAN });
 
 // --- El modo -------------------------------------------------------------------------------------------------------
 
-export function sala({ redibuja, expira, pantalla, hora = Date.now, almacen = () => localStorage, loc = location, doc = document, reloj = globalThis }) {
+export function sala({ redibuja, expira, pantalla, siguiente = () => (pantalla() === 1 ? '#/viene' : '#/'), hora = Date.now, almacen = () => localStorage, loc = location, doc = document, reloj = globalThis }) {
   let activo = false, pausa = null, uso = 0, turno = null, quieto = null, completa = false, donde = ''; // `pausa`: desde qué hora
   let seVe = true, recordo = false; // `seVe`: si están las pantallas, y no el ingreso o una página pública
   const raiz = doc.documentElement;
@@ -41,7 +41,8 @@ export function sala({ redibuja, expira, pantalla, hora = Date.now, almacen = ()
     if (!seVe) return;
     if (hora() - uso >= ABANDONO) suelta();
     if (pausa !== null || doc.querySelector('dialog[open]')) return;
-    loc.hash = pantalla() === 1 ? '#/viene' : '#/';
+    const va = siguiente(); // null: la cuenta ve una sola pantalla
+    if (va) loc.hash = va;
   }
 
   /** Alguien está ahí: los controles vuelven y se guardan solos. */
