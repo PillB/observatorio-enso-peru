@@ -148,6 +148,17 @@ def _cuenta(suyas: list[dict]) -> dict[str, list[int]]:
     return out
 
 
+def vigentes_comprobados(cuerpo: bytes, reportes: bytes, tolera: int) -> tuple[str, list[dict]]:
+    """(día del último reporte, sus filas), si sus totales se apartan a lo más en ``tolera`` del resumen del MTC que copia el manifiesto."""
+    leido = _ultimo_leido(reportes)
+    ultimo, _, suyas = _segun_manifiesto(_filas(cuerpo, _COLUMNAS), leido)
+    cerrados = sum(f["estado"] == "interrumpido" for f in suyas)
+    dichos = int(leido["interrumpidos"]), int(leido["restringidos"])
+    if abs(cerrados - dichos[0]) + abs(len(suyas) - cerrados - dichos[1]) > tolera:
+        raise FuenteCaida(f"la tabla de vías trae {cerrados} cerrados y {len(suyas) - cerrados} restringidos, y el resumen del MTC dice {dichos}")
+    return ultimo[:10], suyas
+
+
 def lee(cuerpo: bytes, reportes: Optional[bytes], clasifica: Callable, limpia: Callable, del_texto: Callable) -> dict:
     """El reporte más nuevo de la tabla: ``{dia, turno, url, tramos, hechos}``. ``reportes``: el manifiesto, si existe."""
     filas = _filas(cuerpo, _COLUMNAS)

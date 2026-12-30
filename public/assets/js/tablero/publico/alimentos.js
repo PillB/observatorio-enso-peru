@@ -1,5 +1,5 @@
 // Alimentos y combustibles (#/publico/alimentos): cinco temas, el mapa y dónde está peor; debajo, un departamento.
-// El documento es una foto con fecha: cómo se arma y quién lo renueva, en docs/tablero/alimentos.md.
+// Las vías del documento se renuevan al publicar el sitio; lo demás es una foto con fecha. Cómo se arma: docs/tablero/alimentos.md.
 import { $, $$, html } from '../../lib/dom.js';
 import { HORA } from '../tiempo.js';
 import { revisa, revisaMapa } from './alimentos-documento.js';

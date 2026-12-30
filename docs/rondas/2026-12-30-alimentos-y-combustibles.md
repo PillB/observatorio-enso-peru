@@ -14,8 +14,9 @@ Propuesta en borrador. Reglas y fuentes: `docs/tablero/alimentos.md`.
 | R6, segunda revisión | Al vencer las vías, Tumbes bajaba del puesto 1 al 13 y al 18; tres entradas restringidas salían en verde; sin Tumbes en el archivo, la lista de 24 parecía completa; una dirección mal escrita rompía la página; en papel la lista salía cortada | `que las vías venzan no baja…`, `todas las entradas restringidas…` y `si falta un departamento…`, en `tablero-alimentos.test.mjs`; `test_una_direccion_mal_escrita_no_rompe_la_pagina`; `test_en_papel_sale_la_lista_entera_y_como_se_calcula` |
 | R6, cierres | Se preguntó de dónde salía el cierre de la PE-4B. Al cotejar cada cierre con el libro del MTC del 30, la PE-4B ya figuraba restringida y la PE-1S entre Nazca y Caravelí estaba cerrada sin respaldo del MTC. Se corrigió: son 5 | `test_solo_figura_cerrada_la_entrada_que_el_mtc_da_por_interrumpida` |
 | R6, canasta | La ficha de los expertos daba S/ 2370 en Lima y esta página, S/ 2420: la página usaba solo la capital. Ahora junta la capital y sus provincias | `la foto publicada cuadra…`, en `tablero-alimentos.test.mjs` |
-| R7 | T760 a T767 | Las de arriba |
-| R8 | Faltan un lector que la renueve, «Personalizar» en esta página y que los expertos revisen los umbrales | Sin prueba: es trabajo siguiente |
+| R6, vías | Las vías eran una foto que nadie renovaba. Ahora se leen de la tabla del MTC al publicar. Al hacerlo se vio que el camino más corto de Talara a Tumbes salía por una vía departamental y no por la Panamericana: el puente Pariñas quedaba a 6 km. El camino ahora sigue las rutas nacionales, y aparecieron tres entradas restringidas que faltaban | `test_con_el_reporte_del_30_salen_cerradas_las_cinco_que_dice_el_libro` |
+| R7 | T760 a T768 | Las de arriba |
+| R8 | Falta que los otros cuatro temas se renueven solos, «Personalizar» en esta página y que los expertos revisen los umbrales | Sin prueba: es trabajo siguiente |
 
 ## Qué puede fallar
 
@@ -38,3 +39,4 @@ Propuesta en borrador. Reglas y fuentes: `docs/tablero/alimentos.md`.
 | T765 | Una vía cerrada sigue contando aunque el reporte venza | Sacarla de la suma, como los demás temas | Puede quedar una alerta de más hasta el próximo reporte |
 | T766 | Con una vía menor en el mapa se dice «muy alta probabilidad de aislamiento» | «Aislado» | Es menos corto que lo que declaró el Gobierno, y se citan los dos |
 | T767 | Si falta un departamento, la página falla y dice cuál | Mostrarlo como «sin dato» | Un documento incompleto deja la página sin lista |
+| T768 | Las vías se leen al publicar el sitio, y cada tramo se ubica por sus coordenadas | Un indicador nuevo en el documento del Tablero, que obliga a cambiar su contrato y las pantallas que listan vías; o ubicarlo por distrito y ruta, que da cierres falsos | Se renueva dos veces al día y no cada hora |

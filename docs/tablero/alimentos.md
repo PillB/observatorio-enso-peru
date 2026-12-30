@@ -64,8 +64,17 @@ Va de 0 a 11: 3 de las vías y 2 de cada uno de los otros. Los temas pesan casi 
 
 ## Los datos
 
-`public/assets/tablero/alimentos/panorama.json` (`tablero-alimentos/1`) es **una foto del 30 de diciembre de 2026**. Se preparó fuera de este
-repositorio, y todavía no hay un programa que la renueve.
+`public/assets/tablero/alimentos/panorama.json` (`tablero-alimentos/1`) se armó el 30 de diciembre de 2026.
+
+* **Las vías se renuevan solas.** Cada vez que se publica el sitio (23:37, 12:17 y al fusionar), `python/tools/alimentos_vias.py` lee la rama
+  `data-vias-mtc` y pone el estado de cada entrada y la fecha del reporte. Si la tabla no llega, quedó a medias, es más vieja o sus totales
+  no son los del resumen del MTC, la página sale con las vías que traía y su fecha.
+* **Los otros temas y «Lo último» siguen siendo una foto,** preparada fuera de este repositorio. Todavía no hay un programa que los renueve.
+
+Un tramo del MTC cuenta en una entrada si sus coordenadas caen sobre el camino por rutas nacionales entre las dos capitales
+(`python/enso/tablero/datos/entradas_trazos.json`): a 500 m si la ruta coincide y a 100 m si no, porque el reporte a veces la escribe mal
+(dio Chala en la PE-1N y es la PE-1S). Entre 300 m y 1 km el resultado del 30 de diciembre es el mismo. Donde una ruta cambia de número antes de llegar a la capital, el
+camino sigue por la otra. Entre Mariscal Nieto y El Collao el mapa no une las dos capitales, y ahí cuenta toda la PE-36A de las dos provincias.
 
 `alimentos-documento.js` la revisa antes de calcular. Si falta un departamento, una fecha o un estado conocido, la página dice cuál y no
 muestra una lista incompleta. Un número que falta se lee «sin dato», nunca 0.
@@ -90,7 +99,9 @@ por provincia tienen su lugar en el detalle de Combustible, y esta página enlaz
 | `publico/alimentos-modelo.js` | Niveles, suma, vigencia y textos. Sin HTML |
 | `publico/alimentos-vistas.js` | Dibuja |
 | `publico/alimentos.js` | Pide el documento, atiende los toques y revisa cada hora qué se atrasó |
+| `python/enso/tablero/entradas.py` | Ubica cada tramo del MTC en las entradas |
+| `python/tools/alimentos_vias.py` | Pone al día las vías al publicar |
 | `menu.js` | El menú de pantallas de las dos cabeceras |
 
     node --test python/tests/js/tablero-alimentos.test.mjs
-    cd python && python -m pytest tests/test_tablero_publico_alimentos.py
+    cd python && python -m pytest tests/test_tablero_publico_alimentos.py tests/test_tablero_alimentos_vias.py
