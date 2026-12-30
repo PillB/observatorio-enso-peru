@@ -118,6 +118,9 @@ def test_abre_en_el_alimento_que_mas_subio_y_tocar_otro_trae_su_ficha(pagina):
     page.locator("select[name=alimento]").select_option("Pescado bonito")  # sin mapa: solo hay precio en Lima y Callao
     expect(page.locator(".ali-alimento h2")).to_have_text("Pescado bonito")
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Cebolla: precio al consumidor, por departamento")
+    assert page.evaluate("location.hash").endswith("/pescado-bonito")
+    page.reload()  # el enlace que se comparte abre la misma ficha
+    expect(page.locator(".ali-alimento h2")).to_have_text("Pescado bonito")
 
 
 @pytest.mark.browser
@@ -292,3 +295,16 @@ def test_un_archivo_que_ya_no_cuadra_se_dice_y_no_se_dibuja(abre):  # noqa: F811
     page.reload()
     expect(page.locator("#publica")).to_contain_text("en Piura falta el precio o el cambio del mes de Papa")
     assert page.locator("[data-seccion=ali-alimentos]").count() == 0
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 600), (1366, 768), (1920, 1080)])
+def test_cada_seccion_empieza_en_un_renglon_y_ninguna_tapa_a_la_que_sigue(pagina, ancho, alto):
+    """A 1366 × 600, «Esta semana» tapaba el pie de las tres secciones: ahí van la fuente y los departamentos sin dato."""
+    page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
+    abajo = page.locator(".ali-arriba [data-seccion]").evaluate_all("(l) => Math.max(...l.map((x) => x.getBoundingClientRect().bottom))")
+    assert abajo <= page.locator(".ali-semana").bounding_box()["y"]
+    for titulo in page.locator(".ali-arriba [data-seccion] > header h2").all():
+        renglones = titulo.evaluate("(h) => h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)")
+        assert renglones < 1.5, titulo.inner_text()
+    assert page.locator(".ali-arriba [data-seccion] > header").evaluate_all("(l) => l.filter((h) => h.scrollWidth > h.clientWidth + 1).length") == 0

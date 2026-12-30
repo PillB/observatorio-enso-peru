@@ -49,6 +49,10 @@ export function losDelLimite(doc) {
 export const primeros = (doc) => { const l = enConjunto(doc); return l.filter(([, x]) => pct(x.cambio) === pct(l[0][1].cambio)); };
 export const conjuntoDe = (doc, codigo) => doc.departamentos.find((d) => d.codigo === codigo)?.conjunto ?? null;
 
+/** De cuántas ciudades sale el cambio del mes de un alimento: no todas lo venden ni lo reportan. */
+export const enCiudades = (doc, n) => doc.departamentos.filter((d) => (precioDe(d, n)?.mes ?? null) !== null).reduce((t, d) => t + (doc.porCiudad[d.codigo]?.[n]?.length ?? 1), 0);
+/** Un básico que se quedó fuera de la suma de su departamento: sin decirlo, la cifra parece completa. */
+export const sinContar = ({ sin = [] }) => (sin.length ? `No incluye ${lista(sin.map((n) => n.toLowerCase()))}, por tener pocos días de precio.` : '');
 /** Los que no tienen costo: hay que nombrarlos junto a los críticos, o callar se lee como estar bien. */
 export const sinCosto = (doc) => doc.departamentos.filter((d) => !d.conjunto).map((d) => DEP_NAMES[d.codigo]).sort((a, b) => a.localeCompare(b, 'es'));
 /** «Sin el alza en papa, solo Piura seguiría en nivel crítico.» Sin críticos no dice nada. */
@@ -141,6 +145,7 @@ export function titulo(doc, v) {
 const sinCifra = { envio: () => false, conjunto: (d) => d.falta || !d.conjunto };
 /** Hay precios, pero no de este alimento: si vino por cortes, se dicen. */
 function sinEste(d, n) {
+  if (precioDe(d, n)?.nota === 'pocos') return 'tiene pocos días de precio en uno de los dos meses';
   const cortes = d.alimentos.filter((x) => x.n.startsWith(`${n}, `) && x.mes !== null);
   return cortes.length ? `lo reporta por cortes: ${lista(cortes.map((x) => `${x.n.slice(n.length + 2)} ${pct(x.mes)}`))}` : 'sin precio de este alimento en los dos meses';
 }
@@ -166,7 +171,8 @@ export const vistaDe = (c) => clave(c.alimento) + (c.tipo === 'envio' ? '-a-lima
 /** «06», «06/papa» o «papa». Lo que no se entiende se ignora. */
 export function pedido(resto, doc) {
   const van = resto.split('/');
-  return { depto: van.find((x) => Object.hasOwn(DEP_NAMES, x)) || '', vista: van.find((x) => x && vistas(doc).some((v) => v.id === x)) || '' };
+  const sinMapa = doc.alimentos.find(({ n }) => van.includes(clave(n)) && !vistas(doc).some((v) => v.id === clave(n))); // el pescado: tiene ficha y no mapa
+  return { depto: van.find((x) => Object.hasOwn(DEP_NAMES, x)) || '', vista: van.find((x) => x && vistas(doc).some((v) => v.id === x)) || '', ficha: sinMapa?.n ?? '' };
 }
 export const direccion = (depto, vista) => [depto, vista].filter(Boolean).join('/');
 /** El que abre la página si la dirección no pide otro: donde más subió el costo de lo básico. */

@@ -4,7 +4,7 @@ import { html } from '../../lib/dom.js';
 import { fmtNumber } from '../../lib/format.js';
 import { chip, enlace } from '../piezas.js';
 import { fechaCorta, sumaDias } from '../tiempo.js';
-import { diaDe, enLata, laVista, lista, pct, sinCosto, soles, toneladas, vigente } from './alimentos-modelo.js';
+import { diaDe, enCiudades, enLata, laVista, lista, pct, sinCosto, soles, toneladas, vigente } from './alimentos-modelo.js';
 
 export const fuente = (doc, id) => doc.fuentes.find((f) => f.id === id);
 export const deCuando = (doc, id, ahora) => { const f = fuente(doc, id); return html`${vigente(f, ahora) ? '' : chip('atrasado', 'Atrasado')} ${enlace(f.url, f.institucion)}, al ${fechaCorta(f.datosHasta)}`; };
@@ -39,13 +39,13 @@ const MUEVEN = 3, QUIETO = 0.5;
 const deSemana = (x) => html`${x.n} ${cambio(x.semana.cambio, 1, 1)}`;
 const conComas = (l) => l.map((x, k) => html`${k ? '; ' : ''}${deSemana(x)}`);
 /** Lo del mes son series oficiales; esto es lo último, y va aparte con sus propias fechas. */
-export function estaSemana({ doc }) {
+export function estaSemana({ doc, ahora }) {
   const hasta = fuente(doc, 'precio').datosHasta, con = doc.alimentos.filter((x) => x.semana), orden = [...con].sort((a, b) => b.semana.cambio - a.semana.cambio);
   const suben = orden.filter((x) => x.semana.cambio >= QUIETO), bajan = orden.filter((x) => x.semana.cambio <= -QUIETO).reverse();
-  const linea = (que, l) => (l.length ? html`<p><b>${que}</b> (${Math.min(MUEVEN, l.length)} de ${l.length}): ${conComas(l.slice(0, MUEVEN))}.</p>` : html`<p><b>${que}:</b> ninguno.</p>`);
+  const linea = (que, l) => (l.length ? html`<p><b>${que}</b> (${l.length > MUEVEN ? `${MUEVEN} de los ${l.length} que cambiaron 0,5\u00a0% o más` : 'desde 0,5\u00a0%'}): ${conComas(l.slice(0, MUEVEN))}.</p>` : html`<p><b>${que}:</b> ninguno.</p>`);
   const hechos = doc.hechos.length ? html`<ul class="ali-lista">${doc.hechos.map((h) => html`<li>${h.texto} (${enlace(h.url, h.fuente)}, ${fechaCorta(h.fecha)})</li>`)}</ul>` : html`<p>Hechos de la semana: ninguno registrado todavía con fuente oficial.</p>`;
   return html`<h3>Esta semana, del ${fechaCorta(sumaDias(hasta, -6))} al ${fechaCorta(hasta)}</h3><div class="ali-dos">${linea('Lo que más subió', suben)}${linea('Lo que más bajó', bajan)}${hechos}</div>
-    <p class="tb-nota">Precio al consumidor frente a los siete días anteriores. Lo demás de la página compara diciembre con noviembre.</p>`;
+    <p class="tb-nota">Precio al consumidor frente a los siete días anteriores. ${deCuando(doc, 'precio', ahora)}.</p>`;
 }
 
 // --- La ficha de un alimento ----------------------------------------------------------------------------------------------------
@@ -54,9 +54,9 @@ const partes = (l) => lista(l.map(([c, v]) => `${DEP_NAMES[c]} (${fmtNumber(Math
 const unidad = (n) => (enLata(n) ? 'la lata de 395 g' : 'el kilo');
 /** El pescado solo tiene precio publicado en dos sitios, y se comparan los mismos mercados. */
 export const enMercados = (x) => x.nota === 'mercados';
-const donde = (doc, x) => (enMercados(x) ? 'Mercados de Lima y Callao; el año, solo Lima' : `La ciudad que queda en la mitad de las ${doc.ciudades} con precio`);
+const donde = (doc, x) => (enMercados(x) ? 'Mercados de Lima y Callao; el año, solo Lima' : `La ciudad que queda en la mitad. El cambio del mes sale de ${enCiudades(doc, x.n)} ciudades`);
 function dePrecio(doc, x) {
-  return html`<p class="ali-grande">${x.precio === null ? SIN : html`<b>${soles(x.precio)}</b> ${unidad(x.n)}`}</p><p>En el mes: ${cambio(x.mes)}. En un año: ${cambio(x.anual)}.</p><p class="tb-nota">${donde(doc, x)}.</p>`;
+  return html`<p class="ali-grande">${x.precio === null ? SIN : html`<b>${soles(x.precio)}</b> ${unidad(x.n)}, promedio de diciembre`}</p><p>En el mes: ${cambio(x.mes)}. En un año: ${cambio(x.anual)}.</p><p class="tb-nota">${donde(doc, x)}.</p>`;
 }
 const deVolumen = ({ lima: l }) => (l ? html`<p class="ali-grande"><b>${toneladas(l.toneladas)}</b> en diciembre</p><p>Frente a noviembre: ${cambio(l.mes, -1)}. En un año: ${cambio(l.anual, -1)}.</p><p class="tb-nota">Llegar menos a Lima no prueba que falte: puede venderse en otro lugar.</p>` : html`<p>La fuente no publica cuánto llega de este alimento.</p>`);
 const deOrigen = ({ lima: l }) => (l?.origen.length ? html`<p>${partes(l.origen)} de lo que llega a Lima.</p><p class="tb-nota">La fuente trae los seis alimentos principales de cada departamento: puede faltar alguno.</p>` : html`<p>Sin origen publicado.</p>`);

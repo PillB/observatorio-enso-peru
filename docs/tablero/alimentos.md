@@ -90,7 +90,7 @@ Son elecciones para no dejar la página a medias, no acuerdos. Cada una se cambi
 |---|---|---|---|
 | ¿Qué alimentos? | Los 26 que trae el archivo, con bonito y jurel | El pescado solo tiene precio en Lima y Callao | `alimentos` en `precios.json` |
 | ¿Qué precio ordena la lista? | El que paga la gente en el mercado | El mayorista suele moverse antes: aquí se ve solo en las tarjetas de alzas | El orden de `alimentos` en `precios.json` |
-| ¿Lista corta o todos? | Todos los que trae el archivo, ordenados por alza o por lo que menos llega a Lima | Es más larga | `alimentos()` en `alimentos-vistas.js` |
+| ¿Lista corta o todos? | Todos los que trae el archivo, ordenados por alza o por la caída de su ingreso a Lima, en % | Es más larga | `alimentos()` en `alimentos-vistas.js` |
 | ¿Quién es crítico si las fuentes no coinciden? | Manda la que está completa (SIEA) y se avisa «en el límite» | Dos de los ocho pueden no serlo | `CRITICO` en `alimentos-modelo.js` y `otraFuente` en `precios.json` |
 
 ## Cómo se lee la lista
@@ -100,6 +100,7 @@ Son elecciones para no dejar la página a medias, no acuerdos. Cada una se cambi
 * **Mes y año:** el cambio de cada ciudad; se muestra el que queda en la mitad. No es la resta entre dos precios de la tabla.
 * **Semana:** el promedio simple de los departamentos, los últimos 7 días frente a los 7 anteriores, con las mismas variedades y solo donde hay dato en
   las dos semanas. No es la mediana, porque en una semana la mayoría de precios no varía y daría 0. En cuántos sube y baja sale al pasar el puntero.
+* **Cuántas ciudades:** cada ficha y cada mapa dicen de cuántas sale el cambio del mes; no todas reportan todos los alimentos.
 * **Llega a Lima:** cambio de las toneladas frente a los mismos días de noviembre. Si un alimento sube 10 % o más y llega 5 % menos o peor, lo dice al lado.
 * **Pescado (†):** se comparan los mismos mercados de Lima y Callao en las dos fechas; el año, solo Lima. El jurel no tiene mercados suficientes para dar un cambio.
 * **Asterisco:** pollo, res, cerdo y oveja se comparan con el 18 al 30 de noviembre, porque su serie empieza ahí. No tienen dato de hace un año.
