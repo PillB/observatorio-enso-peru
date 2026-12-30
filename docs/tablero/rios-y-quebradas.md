@@ -36,3 +36,9 @@ A mano: los cauces no cambian cada día.
 cd python
 python -m tools.build_rios_tablero --paginas CARPETA   # baja el IGN y escribe public/assets/capas/rios/
 ```
+
+## Concesión: los nombres de provincia en modo sala
+
+En un televisor de 1920 × 1080, los nombres de provincia del mapa de un departamento miden entre 14,5 px (Tacna) y 22,5 px (Cajamarca),
+menos que los 24 px que pide la sala. A 24 px, «Mariscal Ramón Castilla» ocuparía dos tercios del ancho del mapa y taparía los cauces.
+Antes medían 24 unidades de un dibujo de unas 100, y tapaban el departamento. La lista de al lado sí va a 24 px.
