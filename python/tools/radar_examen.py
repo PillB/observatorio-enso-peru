@@ -345,11 +345,11 @@ def _primera(s: Serie, i: int, umbral: float) -> Optional[np.ndarray]:
     return sale
 
 
-def llegadas(s: Serie, umbral: float) -> dict:
-    """Donde no llovía: cuántas veces dijo que llegaba y llegó, por cuántos minutos se equivocó, y cuántas llegadas había dicho."""
+def llegadas(s: Serie, umbral: float, desde: Optional[datetime] = None) -> dict:
+    """Donde no llovía: cuántas veces dijo que llegaba y llegó, por cuántos minutos se equivocó, y cuántas llegadas había dicho. ``desde``: la primera emisión."""
     lugares, filas = _lugares(s), []
     for i in emisiones(s):
-        vio = _primera(s, i, umbral)
+        vio = _primera(s, i, umbral) if desde is None or s.horas[i] >= desde else None
         if vio is None:
             continue
         a = pr.arrastra(s.clave, _cuadros(s, i))
