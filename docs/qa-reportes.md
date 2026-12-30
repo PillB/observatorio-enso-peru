@@ -26,7 +26,7 @@ pruebas nuestras contra su servidor. No se entró a pyarcana.dev con una cuenta.
 | Función | Archivo | Qué hacemos | Por qué |
 |---|---|---|---|
 | Ventana con tres pestañas: reportar, sesión, revisar | [QAHarness.tsx](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/components/course/QAHarness.tsx) | Adaptar | Acá, dos: «Reportar» y «Mis reportes». Revisar va en la consola, que ya tiene sesión |
-| Botón en todas las páginas y Ctrl/⌘ + Alt + Q | [QAHarness.tsx](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/components/course/QAHarness.tsx), [hotkeys.ts](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/lib/hotkeys.ts) | Adaptar | El botón y el atajo existen solo en el navegador que activó las pruebas. La regla del teclado se copia: distingue AltGr y la tecla Option |
+| Botón en todas las páginas y Ctrl/⌘ + Alt + Q | [QAHarness.tsx](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/components/course/QAHarness.tsx), [hotkeys.ts](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/lib/hotkeys.ts) | Adaptar | El botón y el atajo existen solo en el navegador que activó las pruebas. La regla del teclado se copia, porque distingue AltGr y la tecla Option, pero sin ⌘: en Mac, ⌘ + ⌥ + Q [cierra el navegador](https://support.apple.com/en-au/guide/mac-help/quit-apps-mchl834d18c2/mac) |
 | Formulario: categoría, causa, gravedad, título, descripción, esperado, obtenido, pasos, mejora | [qa-session.ts](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/lib/qa-session.ts) | Adaptar | Categorías nuestras. La causa se deja: quien prueba no la puede saber. Obligatorio: título y qué pasó |
 | Foto del contexto al abrir | [QAHarness.tsx](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/components/course/QAHarness.tsx) | Adaptar | Se congela al abrir, como allá. Lista cerrada de campos; ver «Contexto» |
 | Lectura de la sección desde la página | [QAFooterBridge.tsx](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/components/course/QAFooterBridge.tsx) | Adaptar | Se copia la lección de su [#72](https://github.com/PillB/pyarcana/pull/72): la ventana hacía bajar 6,1 MB en cada página. Acá se lee la ruta al abrir, sin un observador permanente |
@@ -268,11 +268,11 @@ Las toma el propietario. Aquí va lo que recomendamos.
 
 ## Cómo se usa hoy (etapa 2)
 
-1. Abrir el sitio con `?pruebas=1`. Aparece el botón «Reportar un problema», también con Ctrl/⌘ + Alt + Q. Se recuerda en ese
+1. Abrir el sitio con `?pruebas=1`. Aparece el botón «Reportar un problema», también con Ctrl + Alt + Q (en Mac, Ctrl + ⌥ + Q). Se recuerda en ese
    navegador; se quita desde la ventana o con `?pruebas=0`. Mientras está, esas visitas no se cuentan en la medición de uso.
 2. Escribir el reporte. Abajo se ve todo lo que se guarda con él, y se puede desmarcar. El periodo y el indicador entran si están en la
    dirección (por ejemplo `serie`, `desde`, `hasta`); lo que se elige en la página y no cambia la dirección hay que contarlo.
-3. «Guardar» lo deja en ese navegador. **No le llega a nadie:** en «Mis reportes» se exporta un archivo, y la persona lo manda.
+3. «Guardar» lo deja en ese navegador. **No le llega a nadie:** en «Mis reportes» se exporta un archivo, y la persona lo manda. Si pasan de 200 reportes o de 30 MB, sale en partes.
 4. Otra persona lo importa en su navegador. Lo repetido no entra dos veces y nada se pisa.
 
 | Parte | Archivo en `public/assets/js/` |

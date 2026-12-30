@@ -1743,7 +1743,7 @@ async function boot() {
 
 /** «Reportar un problema» (docs/qa-reportes.md): solo en el navegador que abrió el enlace de pruebas. Los demás no bajan nada. */
 function reportar() {
-  const lee = () => ({ sitio: siteVersion(), publicada: S.dash.generatedAt, codigo: S.dash.pipeline?.gitSha });
+  const lee = () => ({ sitio: siteVersion(), publicada: S.dash.generatedAt, codigo: S.dash.pipeline?.gitSha?.slice(0, 8) });
   import('./reportar/boton.js').then((m) => m.ponBoton(lee)).catch((e) => console.warn('Reportar un problema: no cargó', e));
 }
 

@@ -4,7 +4,8 @@
 .rep-pruebas { padding-bottom: 5rem; }
 #rep-dialogo .dlg-head { z-index: 1; gap: 8px 12px; flex-wrap: wrap; }
 #rep-dialogo .dlg-head .icon-btn { width: auto; flex: none; }
-#rep-dialogo .dlg-body { overflow-wrap: anywhere; hyphens: auto; }
+#rep-dialogo .dlg-body { overflow-wrap: anywhere; }
+@media (max-width: 400px) { #rep-dialogo .dlg-body { hyphens: auto; } }
 #rep-dialogo p { margin: 0 0 10px; }
 .rep-urg { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--bg-sunk); }
 .rep-aviso, .rep-dano:not(:empty) { padding: 10px 12px; border-radius: var(--radius-s); background: var(--watch-bg); color: var(--watch); border: 1px solid currentcolor; }

@@ -29,13 +29,28 @@ class EnBase {
   agrega(reportes, quitaBorrador = false) {
     return this.tx(['reportes', 'borrador'], 'readwrite', (tx) => {
       reportes.forEach((r) => tx.objectStore('reportes').add(r));
-      if (quitaBorrador) tx.objectStore('borrador').delete('actual');
+      if (quitaBorrador) tx.objectStore('borrador').clear();
     });
   }
 
   borra(id) { return this.tx('reportes', 'readwrite', (tx) => tx.objectStore('reportes').delete(id)); }
-  async borrador() { return (await pedido(this.db.transaction('borrador').objectStore('borrador').get('actual'))) || null; }
-  ponBorrador(b) { return this.tx('borrador', 'readwrite', (tx) => (b ? tx.objectStore('borrador').put(b, 'actual') : tx.objectStore('borrador').delete('actual'))); }
+
+  async borrador() {
+    const t = this.db.transaction('borrador').objectStore('borrador');
+    const [b, imagenes] = await Promise.all([pedido(t.get('actual')), pedido(t.get('imagenes'))]);
+    return b ? { ...b, imagenes: imagenes || [] } : null;
+  }
+
+  /** Las imágenes van aparte y solo cuando cambian: cada tecla guarda el texto, no 800 KB. */
+  ponBorrador(b, conImagenes = true) {
+    return this.tx('borrador', 'readwrite', (tx) => {
+      const t = tx.objectStore('borrador');
+      if (!b) { t.clear(); return; }
+      const { imagenes, ...resto } = b;
+      t.put(resto, 'actual');
+      if (conImagenes) t.put(imagenes, 'imagenes');
+    });
+  }
 }
 
 /** Lo mismo, solo mientras la página esté abierta. */

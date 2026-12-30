@@ -8,9 +8,9 @@ function estilo() {
   document.head.append(l);
 }
 
-/** Ctrl/⌘ + Alt + Q. En Windows, Ctrl + Alt es AltGr: si la tecla escribió otra letra («@» en un teclado alemán), no se toma. */
+/** Ctrl + Alt + Q, también en Mac: ahí ⌘ + ⌥ + Q cierra el navegador. En Windows, Ctrl + Alt es AltGr: si la tecla escribió otra letra («@» en un teclado alemán), no se toma. */
 export function esAtajo(e, mac) {
-  if (!(e.ctrlKey || e.metaKey) || !e.altKey || e.repeat || e.isComposing) return false;
+  if (!e.ctrlKey || e.metaKey || !e.altKey || e.repeat || e.isComposing) return false;
   if (e.key.toLowerCase() === 'q') return true;
   return e.code === 'KeyQ' && (mac || [...e.key].length !== 1);
 }

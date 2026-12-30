@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { leePruebas } from '../../../public/assets/js/lib/pruebas.js';
 import { esAtajo } from '../../../public/assets/js/reportar/boton.js';
-import { deDireccion, equipoDe, esImagen, esSelector, faltas, importa, limpia, MAX_IMAGEN, paquete } from '../../../public/assets/js/reportar/reporte.js';
+import { deDireccion, equipoDe, esImagen, esSelector, faltas, importa, limpia, MAX_IMAGEN, paquete, partes } from '../../../public/assets/js/reportar/reporte.js';
 
 const b64 = (...bytes) => Buffer.from(bytes).toString('base64');
 const JPEG = `data:image/jpeg;base64,${b64(0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1)}`;
@@ -100,7 +100,26 @@ test('el atajo no le quita la «@» a un teclado alemán', () => {
   const e = (mas) => ({ key: 'q', code: 'KeyQ', ctrlKey: true, altKey: true, metaKey: false, ...mas });
   assert.ok(esAtajo(e({}), false));
   assert.ok(!esAtajo(e({ key: '@' }), false));
-  assert.ok(esAtajo(e({ key: 'œ', ctrlKey: false, metaKey: true }), true));
+  assert.ok(esAtajo(e({ key: 'œ' }), true));
+  assert.ok(!esAtajo(e({ key: 'œ', ctrlKey: false, metaKey: true }), true), 'en Mac cierra el navegador');
+  assert.ok(!esAtajo(e({ metaKey: true }), true));
   assert.ok(!esAtajo(e({ altKey: false }), false));
   assert.ok(!esAtajo(e({ repeat: true }), false));
+});
+
+test('todo archivo que se exporta se puede importar: ni 201 reportes ni más de 30 MB en uno', () => {
+  const ids = (n) => Array.from({ length: n }, (_, i) => `${String(i).padStart(8, '0')}-0000-4000-8000-000000000000`);
+  const grande = Buffer.alloc(307200); grande.set([0xff, 0xd8, 0xff]);
+  const url = `data:image/jpeg;base64,${grande.toString('base64')}`; // 409 623 letras: dos por reporte, unos 38 en 30 MB
+  for (const [l, minimo] of [[ids(201).map((id) => reporte({ id, titulo: `ñ ${id}` })), 2], [ids(80).map((id) => reporte({ id, titulo: id, imagenes: [url, url] })), 3], [ids(200).map((id) => reporte({ id })), 1]]) {
+    const p = partes(l);
+    assert.equal(p.length, minimo);
+    assert.deepEqual(p.flat().map((r) => r.id), l.map((r) => r.id));
+    for (const x of p) {
+      const archivo = paquete(x, '2026-12-30T04:00:00.000Z');
+      assert.ok(Buffer.byteLength(archivo) <= 31457280);
+      assert.equal(importa(archivo, []).malos, 0);
+    }
+  }
+  assert.deepEqual(partes([]), []);
 });

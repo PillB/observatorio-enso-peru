@@ -12,7 +12,7 @@ from contextlib import contextmanager
 import pytest
 from conftest import ROOT
 from test_accesibilidad_axe import _assert_axe, _axe_source, _violations
-from test_browser import browser, engine, site  # noqa: F401
+from test_browser import browser, engine, expect, site  # noqa: F401
 from test_geo_console import _need_node
 
 NOTICIAS = "#/noticias?tab=peru&dep=20&q=secreto"
@@ -72,7 +72,7 @@ def test_las_reglas_con_node():
 @pytest.mark.browser
 def test_una_visita_normal_no_baja_nada_de_esto(site, browser):  # noqa: F811
     with visita(browser, site[0], busca="") as pg:
-        pg.wait_for_function("document.querySelector('#pub-info').textContent.includes('Publicación')")
+        expect(pg.locator("#pub-info")).to_contain_text("Publicación")
         pg.wait_for_timeout(500)
         assert pg.locator("#rep-boton").count() == 0
         assert not [u for _, u in pg.pedidos if "reportar" in u]
@@ -123,6 +123,56 @@ def test_el_archivo_lleva_lo_mostrado_y_nada_mas(site, browser):  # noqa: F811
         assert c["publicada"] == json.loads((site[1] / "data/dashboard.json").read_text(encoding="utf-8"))["generatedAt"]
         assert "secreto" not in crudo and "Mozilla" not in crudo
         assert not [x for x in pg.pedidos if x[0] != "GET"], "algo se envió"
+
+
+# Cada dato del contexto y el rótulo con el que se muestra. Uno nuevo sin rótulo hace fallar la prueba.
+ROTULOS = {"vista": "Pestaña", "filtros": "Filtros", "lugar": "Lugar elegido", "sitio": "Versión del sitio", "publicada": "Datos publicados",
+           "codigo": "Versión del código", "equipo": "Navegador", "ventana": "Tamaño de la ventana", "elemento": "Elemento señalado"}
+
+
+@pytest.mark.browser
+def test_todo_lo_que_se_guarda_se_muestra(site, browser):  # noqa: F811
+    with visita(browser, site[0], NOTICIAS) as pg:
+        abre(pg)
+        llena(pg)
+        pg.locator("[data-lugar]").check()
+        pg.locator("[data-haz=senala]").click()
+        pg.locator("#theme-btn").click()
+        pg.wait_for_selector("#rep-adj code")
+        visto = pg.locator("#rep-form").inner_text()
+        guarda(pg)
+        c = exporta(pg)[1]["reportes"][0]["contexto"]
+        assert set(c) == set(ROTULOS) and all(c.values()), c
+        assert [r for r in ROTULOS.values() if r not in visto] == []
+        for clave in ("sitio", "codigo", "equipo", "lugar", "elemento"):
+            assert c[clave] in visto, clave
+
+
+@pytest.mark.browser
+def test_un_doble_clic_guarda_un_solo_reporte(site, browser):  # noqa: F811
+    with visita(browser, site[0]) as pg:
+        abre(pg)
+        llena(pg)
+        pg.get_by_role("button", name="Guardar el reporte").dblclick()
+        pg.wait_for_selector(".rep-lista > li")
+        pg.wait_for_timeout(300)
+        pg.reload()
+        abre(pg)
+        assert pg.locator("[data-parte=lista]").inner_text() == "Mis reportes (1)"
+
+
+@pytest.mark.browser
+def test_el_borrador_recupera_tambien_su_imagen(site, browser):  # noqa: F811
+    with visita(browser, site[0]) as pg:
+        abre(pg)
+        pg.locator("#rep-imagen").set_input_files({"name": "f.png", "mimeType": "image/png", "buffer": PNG})
+        pg.wait_for_selector(".rep-imgs img")
+        llena(pg)
+        pg.wait_for_timeout(200)
+        pg.reload()
+        abre(pg)
+        assert pg.locator(".rep-imgs img").count() == 1
+        assert pg.locator("#rep-titulo").input_value() == "El aviso dice naranja"
 
 
 @pytest.mark.browser

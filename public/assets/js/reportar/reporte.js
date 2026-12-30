@@ -126,7 +126,23 @@ export function limpia(r) {
 
 // --- El archivo ---------------------------------------------------------------------------------------------------------
 
-export const paquete = (reportes, ahora) => JSON.stringify({ schema: ESQUEMA, exportado: ahora, reportes }, null, 1);
+export const paquete = (reportes, ahora) => JSON.stringify({ schema: ESQUEMA, exportado: ahora, reportes });
+
+const pesa = (r) => new TextEncoder().encode(JSON.stringify(r)).length + 1; // y su coma
+const SOBRE = 200; // lo que rodea a los reportes en el archivo
+
+/** Los reportes repartidos en archivos que `importa` sí acepta: ninguno pasa los dos topes. */
+export function partes(reportes, tope = MAX_ARCHIVO, cuantos = MAX_REPORTES) {
+  const out = [];
+  let peso = Infinity;
+  for (const r of reportes) {
+    const p = pesa(r);
+    if (peso + p > tope || out.at(-1).length >= cuantos) { out.push([]); peso = SOBRE; }
+    out.at(-1).push(r);
+    peso += p;
+  }
+  return out;
+}
 
 /** El contenido sin su número: dos copias del mismo reporte son el mismo aunque el número haya cambiado al importar. */
 const huella = ({ id, ...resto }) => JSON.stringify(resto);

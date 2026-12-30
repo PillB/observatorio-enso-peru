@@ -4,7 +4,7 @@ import { $, html, raw } from '../lib/dom.js';
 import { fmtDateTime } from '../lib/format.js';
 import { deArchivo, deLaPantalla, sePuedeCapturar } from './captura.js';
 import { abreGuarda } from './guarda.js';
-import { CATEGORIAS, GRAVEDADES, MAX_ARCHIVO, MAX_IMAGENES, TEXTOS, deDireccion, equipoDe, faltas, importa, limpia, limpiaContexto, paquete } from './reporte.js';
+import { CATEGORIAS, GRAVEDADES, MAX_ARCHIVO, MAX_IMAGENES, TEXTOS, deDireccion, equipoDe, faltas, importa, limpia, limpiaContexto, paquete, partes } from './reporte.js';
 import { senala } from './senalar.js';
 
 const NOMBRE_VISTA = { '': 'Resumen', costero: 'El Niño Costero', pacifico: 'Pacífico', oceano: 'Océano y atmósfera', mapa: 'Mapa', historia: 'Historia', memoria: 'Memoria de desastres', noticias: 'Noticias', datos: 'Datos', metodologia: 'Metodología', asistente: 'Asistente', boletin: 'Boletín', zona: 'Mi zona' };
@@ -26,7 +26,7 @@ function filas({ contexto: c }) {
   const f = Object.entries(c.filtros).map(([k, v]) => `${k}: ${v}`).join(' · ');
   return [
     ['', 'Pestaña', NOMBRE_VISTA[c.vista]], ['filtros', 'Filtros', f], ['', 'Versión del sitio', c.sitio],
-    ['', 'Datos publicados', c.publicada && fmtDateTime(c.publicada)], ['equipo', 'Navegador', c.equipo],
+    ['', 'Datos publicados', c.publicada && fmtDateTime(c.publicada)], ['', 'Versión del código', c.codigo], ['equipo', 'Navegador', c.equipo],
     ['ventana', 'Tamaño de la ventana', c.ventana.ancho ? `${c.ventana.ancho} × ${c.ventana.alto}` : ''],
   ].filter(([, , t]) => t);
 }
@@ -72,7 +72,12 @@ const reporte = (r) => html`<li><details><summary><strong>${r.titulo}</strong> <
   <ul class="small">${filas(r).map(([, n, t]) => html`<li>${n}: ${t}</li>`)}${r.contexto.lugar ? html`<li>Lugar: código ${r.contexto.lugar}</li>` : ''}${r.contexto.elemento ? html`<li>Elemento: <code>${r.contexto.elemento}</code></li>` : ''}</ul>
   ${imagenes(r.imagenes)}<button type="button" class="btn ghost" data-borra="${r.id}">Borrar este reporte</button></details></li>`;
 
-const misReportes = (l) => html`<div class="rep-fila"><button type="button" class="btn" data-haz="exporta" ${l.length ? '' : raw('disabled')}>Exportar ${l.length === 1 ? 'el reporte' : `los ${l.length} reportes`}</button>
+/** Un botón por archivo: los que no caben en uno salen en varios, y todos se pueden importar. */
+const exportar = (l, p = partes(l)) => (p.length < 2
+  ? html`<button type="button" class="btn" data-haz="exporta" data-i="0" ${l.length ? '' : raw('disabled')}>Exportar ${l.length === 1 ? 'el reporte' : `los ${l.length} reportes`}</button>`
+  : p.map((x, i) => html`<button type="button" class="btn" data-haz="exporta" data-i="${i}">Exportar la parte ${i + 1} de ${p.length} (${x.length === 1 ? '1 reporte' : `${x.length} reportes`})</button>`));
+
+const misReportes = (l) => html`<div class="rep-fila">${exportar(l)}
   <label class="btn ghost rep-archivo">Importar un archivo<input type="file" id="rep-importa" accept=".json,application/json"></label></div>
   <p class="small muted">Los reportes están solo en este navegador. Para que alguien los vea, exporte el archivo y mándelo usted. El archivo lleva las imágenes.</p>
   ${l.length ? html`<ul class="rep-lista">${l.map(reporte)}</ul>` : html`<p>Todavía no hay reportes guardados.</p>`}`;
@@ -102,7 +107,7 @@ function arma(b, id, ahora) {
 
 class Ventana {
   constructor(op, guarda, borrador, reportes) {
-    Object.assign(this, op, { guarda, reportes, parte: 'escribe', b: borrador || nuevo(op.lee), cola: Promise.resolve(), ocupada: false });
+    Object.assign(this, op, { guarda, reportes, guardando: false, parte: 'escribe', b: borrador || nuevo(op.lee), cola: Promise.resolve(), ocupada: false });
     this.d = document.createElement('dialog');
     this.d.id = 'rep-dialogo';
     this.d.setAttribute('aria-labelledby', 'rep-h');
@@ -141,12 +146,19 @@ class Ventana {
     return p;
   }
 
-  guardaBorrador() {
+  guardaBorrador(conImagenes = true) {
     const b = vacio(this.b) ? null : structuredClone(this.b);
-    return this.enCola(() => this.guarda.ponBorrador(b)).catch((e) => { console.warn(e); this.$('#rep-sin-guardar').hidden = false; });
+    return this.enCola(() => this.guarda.ponBorrador(b, conImagenes)).catch((e) => { console.warn(e); this.$('#rep-sin-guardar').hidden = false; });
   }
 
+  /** Un doble clic, o Enter dos veces, es un solo reporte: el segundo pedido llega antes de que el primero termine. */
   async guardaReporte() {
+    if (this.guardando) return;
+    this.guardando = true;
+    try { await this.guardaUno(); } finally { this.guardando = false; }
+  }
+
+  async guardaUno() {
     const r = arma(this.b, crypto.randomUUID(), new Date().toISOString());
     if (this.marcaFaltas(faltas(r))) return;
     const listo = limpia(r);
@@ -230,11 +242,11 @@ class Ventana {
   }
 
   // --- el archivo -------------------------------------------------------------------------------------------------------
-  exporta() {
+  exporta(i) {
     const ahora = new Date().toISOString();
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([paquete(this.reportes, ahora)], { type: 'application/json' }));
-    a.download = `reportes-observatorio-${ahora.slice(0, 16).replace(/[:T]/g, '-')}.json`;
+    a.href = URL.createObjectURL(new Blob([paquete(partes(this.reportes)[i], ahora)], { type: 'application/json' }));
+    a.download = `reportes-observatorio-${ahora.slice(0, 16).replace(/[:T]/g, '-')}${i ? `-parte-${i + 1}` : ''}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     this.dice('Se descargó el archivo con los reportes.');
@@ -261,9 +273,9 @@ class Ventana {
   }
 
   // --- los controles ----------------------------------------------------------------------------------------------------
-  haz(que) {
+  haz(que, i) {
     const HACE = {
-      cierra: () => this.d.close(), senala: () => this.senala(), captura: () => this.captura(), exporta: () => this.exporta(),
+      cierra: () => this.d.close(), senala: () => this.senala(), captura: () => this.captura(), exporta: () => this.exporta(i),
       sinElemento: () => { this.b.contexto.elemento = ''; this.guardaBorrador(); this.pintaAdjuntos(); this.$('[data-haz="senala"]').focus(); },
       aqui: () => { Object.assign(this.b, contextoDe(this.lee), { conLugar: false, sin: [] }); this.guardaBorrador(); this.pinta(); this.$('[data-haz="aqui"]').focus(); this.dice('Se tomó la pantalla que se ve ahora.'); },
       descarta: () => this.descarta(),
@@ -287,7 +299,7 @@ class Ventana {
     const x = e.target.closest('button');
     if (!x) return;
     if (x.dataset.parte) { this.parte = x.dataset.parte; this.dice(''); this.pinta(); } else if (x.dataset.borra) this.borra(x.dataset.borra);
-    else if (x.dataset.quita) { this.b.imagenes = this.b.imagenes.filter((_, i) => i !== Number(x.dataset.quita)); this.guardaBorrador(); this.pintaAdjuntos(); this.dice('Imagen quitada.'); this.$('#rep-imagen').focus(); } else this.haz(x.dataset.haz);
+    else if (x.dataset.quita) { this.b.imagenes = this.b.imagenes.filter((_, i) => i !== Number(x.dataset.quita)); this.guardaBorrador(); this.pintaAdjuntos(); this.dice('Imagen quitada.'); this.$('#rep-imagen').focus(); } else this.haz(x.dataset.haz, Number(x.dataset.i));
   }
 
   cambia({ target: t }) {
@@ -295,7 +307,7 @@ class Ventana {
     if (t.dataset.con) this.b.sin = t.checked ? this.b.sin.filter((k) => k !== t.dataset.con) : [...this.b.sin, t.dataset.con];
     else if ('lugar' in t.dataset) this.b.conLugar = t.checked;
     else if (CAMPOS.includes(t.name)) { this.b.campos[t.name] = t.value; this.ayudas(); }
-    this.guardaBorrador();
+    this.guardaBorrador(false);
   }
 
   archivo(t) {
