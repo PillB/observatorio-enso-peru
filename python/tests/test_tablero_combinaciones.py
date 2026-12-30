@@ -179,9 +179,10 @@ def test_con_lectura_agrandada_las_pestanas_no_se_cortan_ni_la_pagina_se_corre_d
 _LISTA = """() => {
   const l = document.querySelector('.tb-hoja:not([hidden]) .tb-temas'), falta = () => l.scrollHeight - l.clientHeight, ve = falta(), aire = parseFloat(getComputedStyle(l).paddingRight);
   const renglon = l.parentElement.querySelector('.tb-saltos'), avisa = renglon.checkVisibility({ visibilityProperty: true });
+  const pie = l.getBoundingClientRect().bottom + 2, tapado = [...l.querySelectorAll('.tb-tema')].some((e) => (e.querySelector('.tb-kpi') || e).getBoundingClientRect().bottom > pie); // sin su primer número a la vista, no se sabe cómo va
   l.style.cssText = 'padding-right: 0; scrollbar-gutter: auto'; renglon.style.display = 'none';
   const sin = falta(); l.style.cssText = ''; renglon.style.display = '';
-  return { ve, sin, aire, avisa };
+  return { ve, sin, aire, avisa, tapado };
 }"""
 
 
@@ -195,7 +196,9 @@ def _mal_reservada(v: dict) -> str:
         return ""
     if v["sin"] <= 2:
         return "entraba entero y se esconde"
-    return "" if v["aire"] and v["avisa"] else "se corre, y la barra toca el texto o ningún renglón dice qué falta"
+    if not v["aire"]:
+        return "se corre, y la barra toca el texto"
+    return "" if v["avisa"] == v["tapado"] else "el renglón calla un tema tapado, o nombra uno que se ve"
 
 
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
