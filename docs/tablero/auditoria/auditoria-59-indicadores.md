@@ -61,7 +61,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_diaria.py`
 - **Fuente:** CDC Perú (MINSA), https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
 - **Unidad y escala:** casos. Personas enfermas en 7 días, de domingo a sábado. No es acumulado. Todo el país
-- **Datos:** por semana; 469 valores, del 2017-12-31 al 2026-12-20. El último es 7510; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 469 valores, del 2017-12-31 al 2026-12-20. El último es 11592; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** casos por 100 000 en 2 semanas ≥ 150 **o** casos por 100 000 en 2 semanas ≥ 50 y crecimiento en 2 semanas, % ≥ 25 **o** casos por 100 000 en 2 semanas ≥ 10 y crecimiento en 2 semanas, % ≥ 100
 - **Ámbar:** casos por 100 000 en 2 semanas ≥ 50 **o** casos por 100 000 en 2 semanas ≥ 10 y crecimiento en 2 semanas, % ≥ 25 **o** crecimiento en 2 semanas, % ≥ 100
@@ -84,7 +84,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_diaria.py`
 - **Fuente:** CDC Perú (MINSA), https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
 - **Unidad y escala:** personas. Personas hospitalizadas en 7 días. No es acumulado. Todo el país
-- **Datos:** por semana; 51 valores, del 2026-01-04 al 2026-12-20. El último es 578; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 51 valores, del 2026-01-04 al 2026-12-20. El último es 1055; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** casos por 100 000 en 2 semanas ≥ 10 **o** casos por 100 000 en 2 semanas ≥ 3 y crecimiento en 2 semanas, % ≥ 50
 - **Ámbar:** casos por 100 000 en 2 semanas ≥ 3 **o** casos por 100 000 en 2 semanas ≥ 1 y crecimiento en 2 semanas, % ≥ 25
@@ -105,7 +105,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_diaria.py`
 - **Fuente:** CDC Perú (MINSA), https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
 - **Unidad y escala:** personas. Muertes en 7 días. No es acumulado. Todo el país
-- **Datos:** por semana; 51 valores, del 2026-01-04 al 2026-12-20. El último es 64; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 51 valores, del 2026-01-04 al 2026-12-20. El último es 83; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** casos por 100 000 en 2 semanas ≥ 0,2 **o** casos por 100 000 en 2 semanas ≥ 0,05 y crecimiento en 4 semanas, % ≥ 100
 - **Ámbar:** casos por 100 000 en 2 semanas ≥ 0,05
@@ -143,7 +143,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** CDC Perú (MINSA), cálculo propio, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
 - **Unidad y escala:** %. De cada 100 casos de las últimas 4 semanas, cuántos se hospitalizaron. Todo el país
-- **Datos:** por semana; 48 valores, del 2026-01-25 al 2026-12-20. El último es 9,11; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 48 valores, del 2026-01-25 al 2026-12-20. El último es 9,32; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** sin regla
 - **Ámbar:** sin regla
@@ -159,14 +159,14 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página (`mias.py`), con `casos/2026.json` de la rama `data-dengue`
 - **Fuente:** CDC Perú, sala diaria por distrito, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
 - **Unidad y escala:** distritos. Cuenta de distritos, de 1891 en el país. Todo el país
-- **Datos:** por semana; 47 valores, del 2026-01-25 al 2026-12-13. El último es 260; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 48 valores, del 2026-01-25 al 2026-12-20. El último es 264; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 189 **o** crecimiento en 4 semanas, % ≥ 50
 - **Ámbar:** valor ≥ 95 **o** crecimiento en 4 semanas, % ≥ 25
 - **Mejora:** crecimiento en 4 semanas, % ≤ -15
 - **Por qué ese corte** (sustento nuestro): 189 distritos son 1 de cada 10 del país; 95, 1 de cada 20.
 - **Contraste con daños pasados** (contrastado): En este brote las muertes por dengue pasaron de 6 por semana desde la semana del 11 de octubre y llegaron a 93. El ámbar salió tres semanas antes, el 20 de setiembre. El rojo salió el 22 de noviembre, con 32 muertes por semana. Los datos se completan con unas dos semanas de atraso, así que en la práctica cada color se ve más tarde. Es un solo brote, así que orienta y no prueba. ¿Actuamos desde el ámbar? También hubo 7 semanas en ámbar antes, sin que subieran las muertes.
-- **Límites que ya declara:** Indicador calculado con el corte del 24 de diciembre. Los conteos de 1 a 4 casos no se publican por distrito y se tratan como tales. La regla de 5 casos en 3 de 4 semanas es juicio nuestro.
+- **Límites que ya declara:** Indicador calculado con el corte del 29 de diciembre. Los conteos de 1 a 4 casos no se publican por distrito y se tratan como tales. La regla de 5 casos en 3 de 4 semanas es juicio nuestro.
 
 ### Distritos con casos sueltos de dengue · `dengue-distritos-esporadico`
 
@@ -175,14 +175,14 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página (`mias.py`), con `casos/2026.json` de la rama `data-dengue`
 - **Fuente:** CDC Perú, sala diaria por distrito, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
 - **Unidad y escala:** distritos. Cuenta de distritos, de 1891 en el país. Todo el país
-- **Datos:** por semana; 47 valores, del 2026-01-25 al 2026-12-13. El último es 251; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 48 valores, del 2026-01-25 al 2026-12-20. El último es 253; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** sin regla
 - **Ámbar:** sin regla
 - **Mejora:** sin regla
 - **Por qué ese corte** (sustento nuestro): Sin color a propósito: que baje puede ser malo, porque un distrito también sale de aquí cuando ya tiene contagio local. ¿Le ponen corte?
 - **Contraste con daños pasados** (sin): No tiene corte, así que no hay nada que contrastar.
-- **Límites que ya declara:** Indicador calculado con el corte del 24 de diciembre. Los conteos de 1 a 4 casos no se publican por distrito y se tratan como tales. Que baje puede ser malo: un distrito sale de aquí también cuando pasa a tener contagio local.
+- **Límites que ya declara:** Indicador calculado con el corte del 29 de diciembre. Los conteos de 1 a 4 casos no se publican por distrito y se tratan como tales. Que baje puede ser malo: un distrito sale de aquí también cuando pasa a tener contagio local.
 
 ### Departamentos donde el dengue crece 50 % o más en una semana · `dengue-dep-acelera`
 
@@ -191,7 +191,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** CDC Perú (MINSA), cálculo propio, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
 - **Unidad y escala:** departamentos. Cuenta de departamentos, de 0 a 25. Todo el país
-- **Datos:** por semana; 50 valores, del 2026-01-11 al 2026-12-20. El último es 0; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 50 valores, del 2026-01-11 al 2026-12-20. El último es 1; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 5
 - **Ámbar:** valor ≥ 3
@@ -207,7 +207,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_diaria.py`
 - **Fuente:** CDC Perú (MINSA), https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis
 - **Unidad y escala:** casos. Personas enfermas en 7 días, de domingo a sábado. No es acumulado. Todo el país
-- **Datos:** por semana; 51 valores, del 2026-01-04 al 2026-12-20. El último es 372; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 51 valores, del 2026-01-04 al 2026-12-20. El último es 603; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** casos por 100 000 en 2 semanas ≥ 5 **o** casos por 100 000 en 2 semanas ≥ 1 y crecimiento en 2 semanas, % ≥ 50
 - **Ámbar:** casos por 100 000 en 2 semanas ≥ 1
@@ -229,7 +229,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_diaria.py`
 - **Fuente:** CDC Perú (MINSA), https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis
 - **Unidad y escala:** personas. Personas hospitalizadas en 7 días. No es acumulado. Todo el país
-- **Datos:** por semana; 51 valores, del 2026-01-04 al 2026-12-20. El último es 31; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 51 valores, del 2026-01-04 al 2026-12-20. El último es 80; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** casos por 100 000 en 2 semanas ≥ 1 **o** casos por 100 000 en 2 semanas ≥ 0,3 y crecimiento en 2 semanas, % ≥ 50
 - **Ámbar:** casos por 100 000 en 2 semanas ≥ 0,3
@@ -250,7 +250,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_diaria.py`
 - **Fuente:** CDC Perú (MINSA), https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis
 - **Unidad y escala:** personas. Muertes en 7 días. No es acumulado. Todo el país
-- **Datos:** por semana; 51 valores, del 2026-01-04 al 2026-12-20. El último es 1; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 51 valores, del 2026-01-04 al 2026-12-20. El último es 2; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 7
 - **Ámbar:** valor ≥ 3
@@ -266,7 +266,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** CDC Perú (MINSA), cálculo propio, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis
 - **Unidad y escala:** %. De cada 100 casos de las últimas 4 semanas, cuántos murieron. Todo el país
-- **Datos:** por semana; 48 valores, del 2026-01-25 al 2026-12-20. El último es 0,31; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 48 valores, del 2026-01-25 al 2026-12-20. El último es 0,28; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 1
 - **Ámbar:** valor ≥ 0,5
@@ -282,7 +282,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** CDC Perú (MINSA), cálculo propio, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis
 - **Unidad y escala:** %. De cada 100 casos de las últimas 4 semanas, cuántos se hospitalizaron. Todo el país
-- **Datos:** por semana; 48 valores, del 2026-01-25 al 2026-12-20. El último es 11,77; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 48 valores, del 2026-01-25 al 2026-12-20. El último es 12,07; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** sin regla
 - **Ámbar:** sin regla
@@ -298,7 +298,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** CDC Perú (MINSA), cálculo propio, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis
 - **Unidad y escala:** departamentos. Cuenta de departamentos, de 0 a 25. Todo el país
-- **Datos:** por semana; 50 valores, del 2026-01-11 al 2026-12-20. El último es 0; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por semana; 50 valores, del 2026-01-11 al 2026-12-20. El último es 1; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 4
 - **Ámbar:** valor ≥ 2
@@ -733,7 +733,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página (`lluvia.py`), con la rama `data-archive`
 - **Fuente:** SENAMHI, aviso de lluvia de 24 horas, https://www.senamhi.gob.pe/?p=aviso-24h
 - **Unidad y escala:** distritos. Cuenta de distritos, de 1891 en el país. Es pronóstico, no lluvia medida. Todo el país
-- **Datos:** por día; 57 valores, del 2026-10-21 al 2026-12-28. El último es 336.
+- **Datos:** por día; 58 valores, del 2026-10-21 al 2026-12-29. El último es 323.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 378
 - **Ámbar:** valor ≥ 189
@@ -749,7 +749,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página (`lluvia.py`), con la rama `data-archive`
 - **Fuente:** SENAMHI, aviso de lluvia de 24 horas, https://www.senamhi.gob.pe/?p=aviso-24h
 - **Unidad y escala:** distritos. Cuenta de distritos, de 1891 en el país. Es pronóstico, no lluvia medida. Todo el país
-- **Datos:** por día; 57 valores, del 2026-10-21 al 2026-12-28. El último es 149.
+- **Datos:** por día; 58 valores, del 2026-10-21 al 2026-12-29. El último es 174.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 95
 - **Ámbar:** valor ≥ 19
@@ -1392,7 +1392,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_midagri.py`
 - **Fuente:** MIDAGRI, boletín diario, https://www.gob.pe/institucion/midagri/informes-publicaciones/8885736
 - **Unidad y escala:** %. Porcentaje frente a los últimos cuatro días iguales. Negativo es menos comida. Un solo mercado, en Lima.
-- **Datos:** por día; 194 valores, del 2025-10-14 al 2026-12-28. El último es -25.
+- **Datos:** por día; 195 valores, del 2025-10-14 al 2026-12-29. El último es 8.
 - **Lo malo es que:** baja
 - **Rojo:** valor ≤ -25
 - **Ámbar:** valor ≤ -13
@@ -1412,7 +1412,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_midagri.py`
 - **Fuente:** MIDAGRI, boletín diario, https://www.gob.pe/institucion/midagri/informes-publicaciones/8885736
 - **Unidad y escala:** toneladas. Toneladas que entraron en una madrugada. Un solo mercado, en Lima.
-- **Datos:** por día; 269 valores, del 2025-10-01 al 2026-12-28. El último es 4494.
+- **Datos:** por día; 270 valores, del 2025-10-01 al 2026-12-29. El último es 7984.
 - **Lo malo es que:** baja
 - **Rojo:** sin regla
 - **Ámbar:** sin regla
@@ -1428,7 +1428,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_midagri.py`
 - **Fuente:** MIDAGRI, boletín diario, https://www.gob.pe/institucion/midagri/informes-publicaciones/8885736
 - **Unidad y escala:** toneladas. Toneladas que entraron en una madrugada. Un solo mercado, en Lima.
-- **Datos:** por día; 269 valores, del 2025-10-01 al 2026-12-28. El último es 779.
+- **Datos:** por día; 270 valores, del 2025-10-01 al 2026-12-29. El último es 2093.
 - **Lo malo es que:** baja
 - **Rojo:** sin regla
 - **Ámbar:** sin regla
@@ -1444,14 +1444,14 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_precios.py`
 - **Fuente:** MIDAGRI, reporte diario del Gran Mercado Mayorista de Lima, https://www.gob.pe/institucion/midagri/colecciones/335-reporte-de-ingreso-y-precios-en-el-gran-mercado-mayorista-de-lima
 - **Unidad y escala:** soles por kilo. Soles por kilo al por mayor, promedio de la semana. No es lo que paga la familia en su mercado. Solo Lima. No dice el precio en Piura ni en Arequipa.
-- **Datos:** por semana; 108 valores, del 2024-12-01 al 2026-12-27. El último es 4,25; el último período todavía puede cambiar.
+- **Datos:** por semana; 108 valores, del 2024-12-01 al 2026-12-27. El último es 4,29; el último período todavía puede cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** crecimiento en 4 semanas, % ≥ 50 y cambio frente al año pasado, % ≥ 50
 - **Ámbar:** crecimiento en 4 semanas, % ≥ 25 y cambio frente al año pasado, % ≥ 25 **o** cambio frente al año pasado, % ≥ 100
 - **Mejora:** crecimiento en 4 semanas, % ≤ -25
 - **Por qué ese corte** (sustento nuestro): Rojo es subir la mitad o más en 4 semanas y estar también 50 % por encima del año pasado. Se piden las dos cosas porque estos precios saltan mucho de una semana a otra y también con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Son dos años de historia.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
-- **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
+- **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre tiene hasta ahora los reportes del 28, el 29 y el 30. Son precios de Lima, no de las zonas afectadas.
 - **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
   - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,5; +259,9 % frente al año pasado.
   - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale rojo: promedio 3,3; +79,6 % frente al anterior; +370,8 % frente al año pasado.
@@ -1464,14 +1464,14 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_precios.py`
 - **Fuente:** MIDAGRI, reporte diario del Gran Mercado Mayorista de Lima, https://www.gob.pe/institucion/midagri/colecciones/335-reporte-de-ingreso-y-precios-en-el-gran-mercado-mayorista-de-lima
 - **Unidad y escala:** soles por kilo. Soles por kilo al por mayor, promedio de la semana. No es lo que paga la familia en su mercado. Solo Lima. No dice el precio en Piura ni en Arequipa.
-- **Datos:** por semana; 108 valores, del 2024-12-01 al 2026-12-27. El último es 2,68; el último período todavía puede cambiar.
+- **Datos:** por semana; 108 valores, del 2024-12-01 al 2026-12-27. El último es 2,99; el último período todavía puede cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** crecimiento en 4 semanas, % ≥ 50 y cambio frente al año pasado, % ≥ 50
 - **Ámbar:** crecimiento en 4 semanas, % ≥ 25 y cambio frente al año pasado, % ≥ 25 **o** cambio frente al año pasado, % ≥ 100
 - **Mejora:** crecimiento en 4 semanas, % ≤ -25
 - **Por qué ese corte** (sustento nuestro): Rojo es subir la mitad o más en 4 semanas y estar también 50 % por encima del año pasado. Se piden las dos cosas porque estos precios saltan mucho de una semana a otra y también con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Son dos años de historia.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
-- **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
+- **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre tiene hasta ahora los reportes del 28, el 29 y el 30. Son precios de Lima, no de las zonas afectadas.
 - **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
   - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,8; +121,1 % frente al año pasado.
   - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 3,1; +33,1 % frente al anterior; +144,2 % frente al año pasado.
@@ -1484,14 +1484,14 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_precios.py`
 - **Fuente:** MIDAGRI, reporte diario del Gran Mercado Mayorista de Lima, https://www.gob.pe/institucion/midagri/colecciones/335-reporte-de-ingreso-y-precios-en-el-gran-mercado-mayorista-de-lima
 - **Unidad y escala:** soles por kilo. Soles por kilo al por mayor, promedio de la semana. No es lo que paga la familia en su mercado. Solo Lima. No dice el precio en Piura ni en Arequipa.
-- **Datos:** por semana; 108 valores, del 2024-12-01 al 2026-12-27. El último es 1,72; el último período todavía puede cambiar.
+- **Datos:** por semana; 108 valores, del 2024-12-01 al 2026-12-27. El último es 3,05; el último período todavía puede cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** crecimiento en 4 semanas, % ≥ 50 y cambio frente al año pasado, % ≥ 50
 - **Ámbar:** crecimiento en 4 semanas, % ≥ 25 y cambio frente al año pasado, % ≥ 25 **o** cambio frente al año pasado, % ≥ 100
 - **Mejora:** crecimiento en 4 semanas, % ≤ -25
 - **Por qué ese corte** (sustento nuestro): Rojo es subir la mitad o más en 4 semanas y estar también 50 % por encima del año pasado. Se piden las dos cosas porque estos precios saltan mucho de una semana a otra y también con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Son dos años de historia.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
-- **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
+- **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre tiene hasta ahora los reportes del 28, el 29 y el 30. Son precios de Lima, no de las zonas afectadas.
 - **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
   - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 1,3; −16,9 % frente al año pasado.
   - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale verde: promedio 1,4; +18,2 % frente al anterior; +3,8 % frente al año pasado.
@@ -1504,14 +1504,14 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_precios.py`
 - **Fuente:** MIDAGRI, reporte diario del Gran Mercado Mayorista de Lima, https://www.gob.pe/institucion/midagri/colecciones/335-reporte-de-ingreso-y-precios-en-el-gran-mercado-mayorista-de-lima
 - **Unidad y escala:** soles por kilo. Soles por kilo al por mayor, promedio de la semana. No es lo que paga la familia en su mercado. Solo Lima. No dice el precio en Piura ni en Arequipa.
-- **Datos:** por semana; 108 valores, del 2024-12-01 al 2026-12-27. El último es 3,89; el último período todavía puede cambiar.
+- **Datos:** por semana; 108 valores, del 2024-12-01 al 2026-12-27. El último es 4,03; el último período todavía puede cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** crecimiento en 4 semanas, % ≥ 50 y cambio frente al año pasado, % ≥ 50
 - **Ámbar:** crecimiento en 4 semanas, % ≥ 25 y cambio frente al año pasado, % ≥ 25 **o** cambio frente al año pasado, % ≥ 100
 - **Mejora:** crecimiento en 4 semanas, % ≤ -25
 - **Por qué ese corte** (sustento nuestro): Rojo es subir la mitad o más en 4 semanas y estar también 50 % por encima del año pasado. Se piden las dos cosas porque estos precios saltan mucho de una semana a otra y también con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Son dos años de historia.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
-- **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
+- **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre tiene hasta ahora los reportes del 28, el 29 y el 30. Son precios de Lima, no de las zonas afectadas.
 - **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
   - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 3,3; +46,2 % frente al año pasado.
   - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale verde: promedio 3,4; +6,8 % frente al anterior; +72,5 % frente al año pasado.
@@ -1524,14 +1524,14 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_precios.py`
 - **Fuente:** MIDAGRI, reporte diario del Gran Mercado Mayorista de Lima, https://www.gob.pe/institucion/midagri/colecciones/335-reporte-de-ingreso-y-precios-en-el-gran-mercado-mayorista-de-lima
 - **Unidad y escala:** soles por kilo. Soles por kilo al por mayor, promedio de la semana. No es lo que paga la familia en su mercado. Solo Lima. No dice el precio en Piura ni en Arequipa.
-- **Datos:** por semana; 108 valores, del 2024-12-01 al 2026-12-27. El último es 2,23; el último período todavía puede cambiar.
+- **Datos:** por semana; 108 valores, del 2024-12-01 al 2026-12-27. El último es 2,24; el último período todavía puede cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** crecimiento en 4 semanas, % ≥ 50 y cambio frente al año pasado, % ≥ 50
 - **Ámbar:** crecimiento en 4 semanas, % ≥ 25 y cambio frente al año pasado, % ≥ 25 **o** cambio frente al año pasado, % ≥ 100
 - **Mejora:** crecimiento en 4 semanas, % ≤ -25
 - **Por qué ese corte** (sustento nuestro): Rojo es subir la mitad o más en 4 semanas y estar también 50 % por encima del año pasado. Se piden las dos cosas porque estos precios saltan mucho de una semana a otra y también con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Son dos años de historia.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
-- **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
+- **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre tiene hasta ahora los reportes del 28, el 29 y el 30. Son precios de Lima, no de las zonas afectadas.
 - **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
   - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 100 % frente a las mismas fechas del año pasado. Ámbar: sube 50 % frente a las mismas fechas del año pasado. Sale rojo: promedio 2,8; +107,1 % frente al año pasado.
   - Último mes (del 29 nov al 26 dic). Rojo: sube 50 % frente a las 4 semanas anteriores y sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado o sube 100 % frente a las mismas fechas del año pasado. Sale verde: promedio 2,4; −26,3 % frente al anterior; +95,1 % frente al año pasado.
@@ -1544,14 +1544,14 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_precios.py`
 - **Fuente:** MIDAGRI, boletín diario de aves, https://www.gob.pe/institucion/midagri/colecciones/4-boletin-diario-de-comercializacion-y-precio-de-aves
 - **Unidad y escala:** soles por kilo. Soles por kilo al por mayor, promedio de la semana. No es lo que paga la familia en su mercado. Solo Lima. No dice el precio en Piura ni en Arequipa.
-- **Datos:** por semana; 107 valores, del 2024-12-01 al 2026-12-27. El último es 7,4; el último período todavía puede cambiar.
+- **Datos:** por semana; 107 valores, del 2024-12-01 al 2026-12-27. El último es 7,35; el último período todavía puede cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** crecimiento en 4 semanas, % ≥ 25 y cambio frente al año pasado, % ≥ 25
 - **Ámbar:** crecimiento en 4 semanas, % ≥ 15 y cambio frente al año pasado, % ≥ 15 **o** cambio frente al año pasado, % ≥ 50
 - **Mejora:** crecimiento en 4 semanas, % ≤ -15
 - **Por qué ese corte** (sustento nuestro): El pollo varía menos que las verduras, así que los cortes son la mitad. Se pide que suba en 4 semanas y que esté también por encima del año pasado. Son dos años de historia.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
-- **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre solo tiene el lunes 28. Son precios de Lima, no de las zonas afectadas.
+- **Límites que ya declara:** Antes de octubre de 2026 hay una sola lectura por semana; desde entonces, el promedio de los días con boletín. La semana del 27 de diciembre tiene hasta ahora los boletines del 28 y el 29. Son precios de Lima, no de las zonas afectadas.
 - **Cortes por periodo (propuesta):** Precio promedio del periodo. En la semana y el mes se piden las dos cosas: que suba y que esté por encima del año pasado. Desde noviembre, solo contra las mismas fechas del año pasado. Juicio nuestro, con dos años de historia.
   - Desde el 1 de noviembre (del 1 nov al 26 dic). Rojo: sube 50 % frente a las mismas fechas del año pasado. Ámbar: sube 25 % frente a las mismas fechas del año pasado. Sale verde: promedio 6,6; +5,2 % frente al año pasado.
   - Último mes (del 29 nov al 26 dic). Rojo: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado. Ámbar: sube 15 % frente a las 4 semanas anteriores y sube 15 % frente a las mismas fechas del año pasado o sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 7,2; +19,5 % frente al anterior; +3 % frente al año pasado.
@@ -1722,7 +1722,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_sunass.py`
 - **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
 - **Unidad y escala:** cortes. Cortes activos en el día. Uno de varios días cuenta en cada día. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
-- **Datos:** por día; 446 valores, del 2025-10-08 al 2026-12-27. El último es 36.
+- **Datos:** por día; 448 valores, del 2025-10-08 al 2026-12-29. El último es 60.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 79 **o** cambio frente al año pasado, % ≥ 40
 - **Ámbar:** valor ≥ 57 **o** cambio frente al año pasado, % ≥ 20
@@ -1742,7 +1742,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_sunass.py`
 - **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
 - **Unidad y escala:** cortes. Cortes activos en el día. Uno de varios días cuenta en cada día. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
-- **Datos:** por día; 446 valores, del 2025-10-08 al 2026-12-27. El último es 36.
+- **Datos:** por día; 448 valores, del 2025-10-08 al 2026-12-29. El último es 41.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 55 **o** cambio frente al año pasado, % ≥ 40
 - **Ámbar:** valor ≥ 42 **o** cambio frente al año pasado, % ≥ 20
@@ -1762,7 +1762,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
 - **Unidad y escala:** cortes. Cortes activos en el día. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
-- **Datos:** por día; 446 valores, del 2025-10-08 al 2026-12-27. El último es 0.
+- **Datos:** por día; 448 valores, del 2025-10-08 al 2026-12-29. El último es 0.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 4
 - **Ámbar:** valor ≥ 2
@@ -1778,7 +1778,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** SUNASS, registro de interrupciones, cálculo propio, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
 - **Unidad y escala:** empresas. Cuenta de empresas de agua. Empresas que anotan en el registro de la SUNASS.
-- **Datos:** por día; 347 valores, del 2026-01-15 al 2026-12-27. El último es 2.
+- **Datos:** por día; 349 valores, del 2026-01-15 al 2026-12-29. El último es 2.
 - **Lo malo es que:** sube
 - **Rojo:** sin regla
 - **Ámbar:** sin regla
@@ -1794,7 +1794,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_luz_directo.py`
 - **Fuente:** Osinergmin, https://gisem.osinergmin.gob.pe/InterrupcionesxSE/
 - **Unidad y escala:** cortes. Cortes del día, por todas las causas, no solo por El Niño. Todo el país
-- **Datos:** por día; 29 valores, del 2026-11-29 al 2026-12-27. El último es 22; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por día; 31 valores, del 2026-11-29 al 2026-12-29. El último es 13; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 41
 - **Ámbar:** valor ≥ 24
@@ -1810,7 +1810,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** Osinergmin, https://gisem.osinergmin.gob.pe/InterrupcionesxSE/
 - **Unidad y escala:** usuarios. Usuarios sumados corte por corte. Uno con dos cortes cuenta dos veces. Todo el país
-- **Datos:** por día; 29 valores, del 2026-11-29 al 2026-12-27. El último es 330159; los 2 últimos períodos todavía pueden cambiar.
+- **Datos:** por día; 31 valores, del 2026-11-29 al 2026-12-29. El último es 168527; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 450000
 - **Ámbar:** valor ≥ 300000
@@ -1826,7 +1826,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** COES, cálculo propio, https://www.coes.org.pe/Portal/portalinformacion/demanda
 - **Unidad y escala:** %. Porcentaje de más o de menos que hace 52 semanas. Usa la demanda promedio de cada día, no la máxima. El 24 de diciembre se compara con la Navidad de 2025 y sale inflado. Sistema eléctrico nacional interconectado.
-- **Datos:** por día; 721 valores, del 2025-01-06 al 2026-12-27. El último es 7,5.
+- **Datos:** por día; 723 valores, del 2025-01-06 al 2026-12-29. El último es 8,2.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 9
 - **Ámbar:** valor ≥ 6
@@ -1842,7 +1842,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** COES, https://www.coes.org.pe/Portal/portalinformacion/demanda
 - **Unidad y escala:** MW. Megavatios en el momento de mayor consumo del día. Sistema eléctrico nacional interconectado.
-- **Datos:** por día; 1091 valores, del 2024-01-02 al 2026-12-27. El último es 8394.
+- **Datos:** por día; 1093 valores, del 2024-01-02 al 2026-12-29. El último es 8553.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 8700
 - **Ámbar:** valor ≥ 8400
@@ -1858,7 +1858,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** SUNASS, registro de interrupciones, cálculo propio, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
 - **Unidad y escala:** cortes. Cortes activos en el día que ya pasaban de 18 horas. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
-- **Datos:** por día; 446 valores, del 2025-10-08 al 2026-12-27. El último es 7.
+- **Datos:** por día; 448 valores, del 2025-10-08 al 2026-12-29. El último es 10.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 16
 - **Ámbar:** valor ≥ 10
@@ -1875,7 +1875,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página, con la rama `data-cortes-agua`
 - **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
 - **Unidad y escala:** conexiones. Conexiones: una casa o un edificio cuenta como una. Una con dos cortes cuenta dos veces. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
-- **Datos:** por día; 27 valores, del 2026-12-01 al 2026-12-27. El último es 274479.
+- **Datos:** por día; 29 valores, del 2026-12-01 al 2026-12-29. El último es 226421.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 450000
 - **Ámbar:** valor ≥ 400000
@@ -1891,7 +1891,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página, con la rama `data-cortes-agua`
 - **Fuente:** SUNASS, registro de interrupciones, cálculo propio, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
 - **Unidad y escala:** conexiones. Conexiones: una casa o un edificio cuenta como una. Una con dos cortes cuenta dos veces. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
-- **Datos:** por día; 27 valores, del 2026-12-01 al 2026-12-27. El último es 10623.
+- **Datos:** por día; 29 valores, del 2026-12-01 al 2026-12-29. El último es 11634.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 75000
 - **Ámbar:** valor ≥ 25000
@@ -1989,7 +1989,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_camas.py`, medida `camas-ocupacion`, que usa 100 × (1 − libres ÷ todas)
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** %. De cada 100 camas en uso, cuántas están ocupadas. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 670 valores, del 2025-02-01 al 2026-12-28. El último es 70,1.
+- **Datos:** por día; 671 valores, del 2025-02-01 al 2026-12-29. El último es 71,8.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 90
 - **Ámbar:** valor ≥ 85
@@ -2010,7 +2010,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_camas.py`, medida `camas-uci-ocupacion`
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** %. De cada 100 camas UCI en uso, cuántas están ocupadas. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 682 valores, del 2025-02-01 al 2026-12-28. El último es 84,9.
+- **Datos:** por día; 683 valores, del 2025-02-01 al 2026-12-29. El último es 85,3.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 90
 - **Ámbar:** valor ≥ 85
@@ -2031,7 +2031,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_camas.py`
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** camas. Camas libres en el día. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 670 valores, del 2025-02-01 al 2026-12-28. El último es 4826.
+- **Datos:** por día; 671 valores, del 2025-02-01 al 2026-12-29. El último es 4550.
 - **Lo malo es que:** baja
 - **Rojo:** cambio frente al año pasado, % ≤ -15
 - **Ámbar:** cambio frente al año pasado, % ≤ -5
@@ -2051,7 +2051,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_camas.py`, medida `camas-uci-disponibles`
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** camas. Camas UCI libres en el día. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 682 valores, del 2025-02-01 al 2026-12-28. El último es 179.
+- **Datos:** por día; 683 valores, del 2025-02-01 al 2026-12-29. El último es 171.
 - **Lo malo es que:** baja
 - **Rojo:** cambio frente al año pasado, % ≤ -20
 - **Ámbar:** cambio frente al año pasado, % ≤ -10
@@ -2071,7 +2071,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** camas por hospital. Promedio por hospital. Un 8 quiere decir 8 camas con dengue en cada hospital que informó. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 1058 valores, del 2024-01-01 al 2026-12-28. El último es 7,24.
+- **Datos:** por día; 1059 valores, del 2024-01-01 al 2026-12-29. El último es 7,62.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 4 y crecimiento en 2 semanas, % ≥ 20 **o** valor ≥ 2 y crecimiento en 2 semanas, % ≥ 50
 - **Ámbar:** valor ≥ 3 **o** valor ≥ 1,5 y crecimiento en 2 semanas, % ≥ 20
@@ -2087,7 +2087,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_camas.py`
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** camas. Camas ocupadas en el día. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 1058 valores, del 2024-01-01 al 2026-12-28. El último es 2209.
+- **Datos:** por día; 1059 valores, del 2024-01-01 al 2026-12-29. El último es 2308.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 800 y crecimiento en 2 semanas, % ≥ 20 **o** valor ≥ 200 y crecimiento en 2 semanas, % ≥ 75
 - **Ámbar:** valor ≥ 450 **o** valor ≥ 200 y crecimiento en 2 semanas, % ≥ 20
@@ -2107,7 +2107,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_camas.py`, medida `camas-uviclin-ocupacion`
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** %. De cada 100 camas de vigilancia por dengue, cuántas están ocupadas. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 1080 valores, del 2024-01-01 al 2026-12-28. El último es 75,1.
+- **Datos:** por día; 1081 valores, del 2024-01-01 al 2026-12-29. El último es 73,9.
 - **Lo malo es que:** sube
 - **Rojo:** valor ≥ 80
 - **Ámbar:** valor ≥ 60
@@ -2127,7 +2127,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** solo en la página
 - **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
 - **Unidad y escala:** camas. Camas habilitadas en el día. Hospitales del MINSA y de los gobiernos regionales. No incluye EsSalud ni clínicas.
-- **Datos:** por día; 1080 valores, del 2024-01-01 al 2026-12-28. El último es 1029.
+- **Datos:** por día; 1081 valores, del 2024-01-01 al 2026-12-29. El último es 1087.
 - **Lo malo es que:** sube
 - **Rojo:** crecimiento en 2 semanas, % ≥ 75
 - **Ámbar:** crecimiento en 2 semanas, % ≥ 25
