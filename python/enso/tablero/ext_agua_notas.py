@@ -48,7 +48,7 @@ _NO_ES = re.compile(r"\b(?:evit\w*|prev[ei]n\w*|previen\w*|descart\w*|desmient\w
 _YA = re.compile(rf"\b{_VOLVIO}\b")
 #: El título que además dice que en otra parte sigue faltando, o que volvió a medias.
 _SIGUE = re.compile(r"\b(?:(?:siguen?|continuan?|aun) sin agua|parcial\w*|progresiv\w*|[1-9]?\d ?%)")
-_A_MEDIAS = re.compile(rf"\b{_VOLVIO}\b[^.;]{{0,15}}\b(?:parcial\w*|progresiv\w*|[1-9]?\d ?%)[^.;]{{0,30}}\b(?:{_SERVICIO} de agua|el agua)\b")
+_A_MEDIAS = re.compile(rf"\b{_VOLVIO}\b(?=[^.;]*\b(?:parcial\w*|progresiv\w*|[1-9]?\d ?%))[^.;]{{0,60}}\b(?:{_SERVICIO} de agua|el agua)\b")
 #: Lo que vuelve es el agua o su servicio, no un canal.
 _LO_QUE_VUELVE = re.compile(rf"\bel agua\b|\b{_SERVICIO} de agua\b")
 #: «Mientras se restablece», «aún no se ha restablecido»: todavía no volvió.
