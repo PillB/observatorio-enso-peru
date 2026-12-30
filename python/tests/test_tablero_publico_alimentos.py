@@ -99,7 +99,7 @@ def test_el_departamento_critico_en_conjunto_abre_su_mapa_y_el_selector_guarda_e
     page = pagina(ahora=EL_30)
     page.locator(f"{TARJETAS} li").first.locator("button", has_text="Piura").click()
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Costo mensual de alimentos básicos por persona, por departamento")
-    expect(page.locator(f"{MAPA} path[data-depto='20'] title")).to_contain_text("crítico; S/\u00a0137 en diciembre, S/\u00a020 más que en noviembre")
+    expect(page.locator(f"{MAPA} path[data-depto='20'] title")).to_contain_text("crítico; S/\u00a0138 en diciembre, S/\u00a020 más que en noviembre")
     page.locator(f"{MAPA} select[name=vista]").select_option("arroz-a-lima")
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Arroz que cada departamento envía a Lima")
     assert page.evaluate("document.activeElement.name") == "vista"

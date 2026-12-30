@@ -33,17 +33,17 @@ Un alimento que se dispara no vuelve crítico a un departamento si ahí se come 
   departamento con menos muestra, Madre de Dios, tiene 603). Son entre 12 y 18 alimentos por departamento. El pan también es básico, pero ningún
   tablero publica su precio y no entra.
 * **La cuenta:** kilos por persona al mes de cada básico, por su precio de diciembre; lo mismo con el de noviembre; se comparan las dos sumas. Los
-  kilos no cambian. La leche se vende por lata de 395 g y se convierte. Hace falta el precio de 4 de cada 5 básicos.
+  kilos no cambian. La leche va por lata de 395 g y el aceite por botella de 900 ml (0,83 kg): se convierten. Hace falta el precio de 4 de cada 5 básicos.
 * **Los cortes:** crítico desde 10 %; en vigilancia desde 5 %. El Programa Mundial de Alimentos llama «alto» a un alza de 10 % o más de un mes a
   otro en el costo de una canasta ([Global Market Monitor](https://docs.humdata.org/about/hdx-signals/datasets/market-monitoring.md)). El 5 % es
   criterio del equipo.
-* **Al 28 de diciembre de 2026** hay ocho críticos: Apurímac (+17,3 %), Piura (+16,8 %), Huancavelica, Junín, La Libertad, Pasco, Lambayeque y Tacna.
-* **La papa decide casi todo.** Sin ella solo Piura seguiría crítico (+14,7 %) y Apurímac bajaría a +3,4 %. El precio de la papa junta variedades baratas
-  y caras: si la que se come costara 40 % menos que ese promedio, Tacna quedaría en vigilancia (+9,3 %) y los otros siete seguirían críticos.
+* **Al 28 de diciembre de 2026** hay ocho críticos: Apurímac (+17,0 %), Piura (+16,7 %), Junín, Huancavelica, La Libertad, Pasco, Lambayeque y Tacna.
+* **La papa decide casi todo.** Con su precio quieto, solo Piura seguiría crítico. El precio de la papa junta variedades baratas
+  y caras: si la que se come costara 40 % menos que ese promedio, Tacna quedaría en vigilancia (+9,4 %) y los otros siete seguirían críticos.
 * **La pantalla dice cuánto depende de un alimento.** Es la incidencia de los índices de precios: se deja quieto el precio del que más empuja y se vuelve a
-  sumar. Sin el alza en papa, Apurímac pasa de +17,3 % a +2,5 % y solo Piura (+13,2 %) seguiría en nivel crítico. `alimentos-costo.js` hace la cuenta.
+  sumar. Sin el alza en papa, Apurímac pasa de +17,0 % a +2,5 % y solo Piura (+13,1 %) seguiría en nivel crítico. `alimentos-costo.js` hace la cuenta.
 * **Un mes contra el anterior no quita la estación.** El PMA (ALPS) y la FAO (IFPA) comparan con lo usual de ese mes en 3 a 5 años, y esa historia no está
-  en el archivo. Como contraste, con los mismos kilos, comer lo básico cuesta entre 24 % y 39 % más que hace un año en los ocho críticos (sin contar las carnes, que no tienen dato de hace un año): no es solo la estación.
+  en el archivo. Como contraste, con los mismos kilos, comer lo básico cuesta entre 26 % y 43 % más que hace un año en los ocho críticos (sin contar las carnes ni la leche, que no tienen dato de hace un año): no es solo la estación.
 * **No es la canasta básica del INEI** ni dice cuánto gasta un hogar: los soles suponen que se come en casa lo mismo que en 2025.
 
 **Básico sin reporte:** tuvo precio en noviembre y ninguno en diciembre, en una ciudad que sí reporta otros alimentos. Avisa para verificar y no prueba
@@ -102,7 +102,10 @@ Son elecciones para no dejar la página a medias, no acuerdos. Cada una se cambi
   las dos semanas. No es la mediana, porque en una semana la mayoría de precios no varía y daría 0. En cuántos sube y baja sale al pasar el puntero.
 * **Llega a Lima:** cambio de las toneladas frente a los mismos días de noviembre. Si un alimento sube 10 % o más y llega 5 % menos o peor, lo dice al lado.
 * **Pescado (†):** se comparan los mismos mercados de Lima y Callao en las dos fechas; el año, solo Lima. El jurel no tiene mercados suficientes para dar un cambio.
-* **Asterisco:** pollo, res, cerdo y oveja se comparan con el 18 al 30 de noviembre, porque su serie empieza ahí. No tienen dato de hace un año.
+* **Asterisco:** pollo, res, cerdo, oveja y leche se comparan con el 18 al 30 de noviembre, porque su serie empieza ahí. No tienen dato de hace un año.
+* **Qué variedades entran.** Leche: solo la lata de 395 g; la leche fresca se vende por litro y cuesta menos, y promediarlas daba un precio que nadie paga. En
+  Ayacucho solo hay precio de leche fresca: queda sin leche. Las demás juntan todas sus variedades, que sí van por kilo: papa (siete), plátano (bellaco, isla,
+  seda y palillo), fideos (tallarín y a granel). El aceite es la botella de 900 ml. Un cambio en qué variedades se reportan puede mover el promedio.
 
 ## Los datos
 
@@ -113,7 +116,7 @@ este repositorio: aquí entran solo cifras ya agregadas. Todavía no hay un prog
 |---|---|---|---|
 | SIEA, abastecimiento y precios | Precio al consumidor y al por mayor | 28 de diciembre | 10 días |
 | SIEA, mercados de Lima y Callao | Pescado | 28 de diciembre | 10 días |
-| SISAP Ciudades | Carnes y la semana | 28 de diciembre | 10 días |
+| SISAP Ciudades | Carnes, lata de leche y la semana | 28 de diciembre | 10 días |
 | SIEA, ingreso a los mercados mayoristas de Lima | Toneladas por alimento y por departamento | 29 de diciembre | 10 días |
 | SIEA, valor de la producción | Cultivos para comer, a precios constantes; preliminar | octubre | 100 días |
 

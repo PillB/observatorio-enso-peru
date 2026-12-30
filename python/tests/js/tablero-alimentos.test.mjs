@@ -6,7 +6,7 @@ import test from 'node:test';
 
 const PUBLICO = new URL('../../../public/', import.meta.url), JS = new URL('assets/js/tablero/', PUBLICO);
 const { capa, cuesta, enConjunto, laVista, motivo, nivelConjunto, pct, pedido, precio, sinColor, vigente, vistas } = await import(new URL('publico/alimentos-modelo.js', JS));
-const { decisivo, sinSuAlza } = await import(new URL('publico/alimentos-costo.js', JS));
+const { decisivo, partidas, sinSuAlza } = await import(new URL('publico/alimentos-costo.js', JS));
 const { revisa, revisaMapa } = await import(new URL('publico/alimentos-documento.js', JS));
 const { estaSemana, fichaDeAlimento, sello: elTitulo, titular } = await import(new URL('publico/alimentos-ficha.js', JS));
 const { nota } = await import(new URL('publico/alimentos-notas.js', JS));
@@ -44,7 +44,7 @@ test('la primera tarjeta nombra a los críticos y a los que están en vigilancia
 
 test('que un alimento se dispare no vuelve crítico al departamento: la tarjeta dice las dos cosas', () => {
   const t = plano(vista(DOC)['ali-criticas'].cuerpo);
-  assert.match(t, /Papa en Jaén \( Cajamarca \): precio al consumidor.*\+99 %.*Costo de alimentos básicos en Cajamarca: \+8 %, en vigilancia/);
+  assert.match(t, /Papa en Jaén \( Cajamarca \): precio al consumidor.*\+99 %.*Costo de alimentos básicos en Cajamarca: \+7 %, en vigilancia/);
   assert.match(t, /Tomate en Piura.*Costo de alimentos básicos en Piura: \+17 %, crítico/);
 });
 
@@ -189,7 +189,7 @@ test('la foto publicada cuadra: el ejemplo es de la tabla y los niveles salen de
   for (const [codigo, x] of enConjunto(DOC)) {
     let hoy = 0, antes = 0;
     for (const [n, kilos] of Object.entries(x.kilos)) {
-      const a = de(DOC, codigo).alimentos.find((y) => y.n === n), soles = (kilos / 12) * (n === 'Leche' ? a.precio / 0.395 : a.precio);  // la leche se vende por lata de 395 g
+      const a = de(DOC, codigo).alimentos.find((y) => y.n === n), soles = (kilos / 12) * (a.precio / ({ Leche: 0.395, Aceite: 0.83 }[n] ?? 1));  // la fuente da la lata de 395 g y la botella de 900 ml
       hoy += soles; antes += soles / (1 + a.mes / 100);
     }
     assert.ok(Math.abs(100 * (hoy / antes - 1) - x.cambio) < 0.02 && Math.abs(hoy - x.costo) < 0.06, `${codigo}: ${x.cambio}`);
@@ -223,7 +223,7 @@ test('un archivo que cambió por dentro no se dibuja: la página dice qué cambi
     [/en Piura falta el precio o el cambio del mes de Papa/, (d) => { papa(piura(d).alimentos).n = 'Papa blanca'; }],
     [/la lista nombra Papa blanca, que no está en ningún departamento/, (d) => { papa(d.alimentos).n = 'Papa blanca'; }],
     [/el costo de Piura no sale de sus precios/, (d) => { for (const x of piura(d).alimentos) x.precio *= 1000; }],
-    [/el costo de Apurímac no sale de sus precios: dice 0\.1728 %/, (d) => { for (const x of conCosto(d)) x.conjunto.cambio /= 100; }],
+    [/el costo de Apurímac no sale de sus precios: dice 0\.1701/, (d) => { for (const x of conCosto(d)) x.conjunto.cambio /= 100; }],
     [/falta el precio o el cambio del mes de Papa/, (d) => { papa(piura(d).alimentos).mes = null; }],
     [/falta el precio o el cambio del mes de Papa/, (d) => { papa(piura(d).alimentos).precio = 0; }],
     [/Piura repite un alimento/, (d) => { piura(d).alimentos.push({ ...piura(d).alimentos[0], precio: 1 }); }],
@@ -341,4 +341,12 @@ test('el pescado está en la lista con su lugar, y su nota dice que son los mism
   const t = plano(vista(DOC)['ali-alimentos'].cuerpo);
   assert.match(t, /Pescado bonito Lima y Callao/);
   assert.match(t, /† Pescado: solo Lima y Callao publican precio; el año, solo Lima/);
+});
+
+test('la leche es solo la lata y el aceite la botella: se dicen por envase y no se mezclan con la leche fresca', () => {
+  const con = DOC.departamentos.filter((d) => d.alimentos.some((x) => x.n === 'Leche')).map((d) => [d.codigo, de(DOC, d.codigo).alimentos.find((x) => x.n === 'Leche').precio]);
+  assert.ok(con.length >= 18 && con.every(([, precio]) => precio >= 3.8), `la leche fresca va de S/ 2,75 a S/ 4 y bajaría el promedio: ${JSON.stringify(con)}`);
+  assert.ok(!con.some(([codigo]) => codigo === '05') && !('Leche' in de(DOC, '05').conjunto.kilos), 'en Ayacucho solo hay leche fresca: la lata queda sin precio y fuera de su costo');
+  const [lata, botella, papa] = ['Leche', 'Aceite', 'Papa'].map((n) => partidas({ conjunto: { kilos: { [n]: 12 } }, alimentos: [{ n, precio: 4, mes: 0 }] })[0].hoy);
+  assert.deepEqual([lata, botella, papa].map((v) => +v.toFixed(2)), [10.13, 4.82, 4]);
 });

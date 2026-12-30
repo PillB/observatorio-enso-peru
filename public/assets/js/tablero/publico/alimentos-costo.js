@@ -1,13 +1,14 @@
 // El costo mensual de los alimentos básicos, partido por alimento: con esto se comprueba que la cifra publicada salga de sus propios precios
 // y se dice cuánto depende de un solo alimento. Funciones puras, sin HTML. Reglas y fuentes: docs/tablero/alimentos.md.
 
-const LATA = 0.395; // la leche se vende por lata de 395 g
+/** Lo que la fuente da por envase y no por kilo: cómo se dice y cuántos kilos trae. El aceite pesa 0,92 kg por litro. */
+export const ENVASE = { Leche: { dice: 'la lata de 395 g', corto: 'lata', kilos: 0.395 }, Aceite: { dice: 'la botella de 900 ml', corto: 'botella', kilos: 0.83 } };
 const suma = (l, k) => l.reduce((s, x) => s + x[k], 0);
 
 /** Lo que cuesta cada alimento en el mes y lo que costaba con el precio del mes anterior, con los mismos kilos: [{ n, hoy, antes }]. */
 export function partidas({ conjunto, alimentos }) {
   return Object.entries(conjunto.kilos).map(([n, kilos]) => {
-    const { precio, mes } = alimentos.find((x) => x.n === n), hoy = (kilos / 12) * (n === 'Leche' ? precio / LATA : precio);
+    const { precio, mes } = alimentos.find((x) => x.n === n), hoy = (kilos / 12) * (precio / (ENVASE[n]?.kilos ?? 1));
     return { n, hoy, antes: hoy / (1 + mes / 100) };
   });
 }

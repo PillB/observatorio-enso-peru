@@ -3,7 +3,7 @@
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { fmtNumber } from '../../lib/format.js';
 import { DIA, fechaCorta, finDelDia } from '../tiempo.js';
-import { decisivo } from './alimentos-costo.js';
+import { decisivo, ENVASE } from './alimentos-costo.js';
 
 const NBSP = '\u00a0';
 const signo = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
@@ -92,8 +92,7 @@ export const CORTES = { precio: [0.5, 10, 20, 30, 50], envio: [0, 500, 1000, 200
 const tramo = (cortes, v) => cortes.filter((c) => v > c).length;
 
 /** La fuente da la leche por lata: decir «el kilo» la haría ver a menos de la mitad de lo que cuesta. */
-export const enLata = (n) => n === 'Leche';
-const porUnidad = (n) => (enLata(n) ? 'la lata de 395 g' : 'el kilo');
+export const porUnidad = (n) => ENVASE[n]?.dice ?? 'el kilo';
 const precioDe = (d, n) => d.alimentos.find((x) => x.n === n);
 function pintaPrecio(d, n) {
   const x = precioDe(d, n);

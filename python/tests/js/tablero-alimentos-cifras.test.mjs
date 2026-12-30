@@ -18,12 +18,13 @@ const NOMBRE = { '01': 'Amazonas', '02': 'Áncash', '03': 'Apurímac', '04': 'Ar
 
 // --- Lo que se espera: la cuenta aparte --------------------------------------------------------------------------------------
 
-const LATA = 0.395; // kilos de una lata de leche: la fuente da el precio de la lata
+const PESA = { Leche: 0.395, Aceite: 0.83 }; // kilos de una lata de leche y de una botella de aceite: la fuente da el precio del envase
+const DICE = { Leche: 'la lata de 395 g', Aceite: 'la botella de 900 ml' }, CORTO = { Leche: 'lata', Aceite: 'botella' };
 const suma = (l) => l.reduce((a, b) => a + b, 0);
 const mediana = (l) => { const o = [...l].sort((a, b) => a - b), m = o.length / 2; return o.length % 2 ? o[Math.floor(m)] : (o[m - 1] + o[m]) / 2; };
 function cuentaDe(d) {
   const partes = Object.entries(d.conjunto.kilos).map(([n, anio]) => {
-    const { precio, mes } = d.alimentos.find((x) => x.n === n), hoy = (anio / 12) * precio * (n === 'Leche' ? 1 / LATA : 1);
+    const { precio, mes } = d.alimentos.find((x) => x.n === n), hoy = (anio / 12) * (precio / (PESA[n] ?? 1));
     return { n, mes, hoy, sube: hoy - hoy / (1 + mes / 100) };
   });
   const hoy = suma(partes.map((x) => x.hoy)), sube = suma(partes.map((x) => x.sube));
@@ -176,9 +177,9 @@ test('cada mapa de un alimento pinta su cambio del mes y el puntero dice su prec
   for (const n of son) {
     const de = (k) => crudo(k).alimentos.find((x) => x.n === n);
     for (const z of cotejaMapa(c, clave(n), 'precio', (k) => de(k)?.mes ?? null).filter((y) => y.tono !== null)) {
-      const [, soles, unidad] = /; S\/ ([\d,]+) (el kilo|la lata de 395 g)/.exec(z.dice) ?? [];
+      const [, soles, unidad] = /; S\/ ([\d,]+) (el kilo|la lata de 395 g|la botella de 900 ml)/.exec(z.dice) ?? [];
       c.cerca(`${n}, ${NOMBRE[z.codigo]}, precio`, cifra(soles ?? 'sin dato'), de(z.codigo).precio, 2);
-      c.igual(`${n}, ${NOMBRE[z.codigo]}, unidad`, unidad, n === 'Leche' ? 'la lata de 395 g' : 'el kilo');
+      c.igual(`${n}, ${NOMBRE[z.codigo]}, unidad`, unidad, DICE[n] ?? 'el kilo');
     }
   }
   c.cierra();
@@ -198,7 +199,7 @@ test('el mapa y la tarjeta de lo que llega a Lima cuentan las mismas toneladas y
   c.cierra();
 });
 
-const SIN_ROTULO = / \(lata\)| Lima y Callao| sube y llega menos/g, alFinal = (v, signo) => (Number.isFinite(v) ? signo * v : Infinity);
+const SIN_ROTULO = / \((?:lata|botella)\)| Lima y Callao| sube y llega menos/g, alFinal = (v, signo) => (Number.isFinite(v) ? signo * v : Infinity);
 function cotejaIngreso(c, x, rotulo, llega) {
   c.cerca(`${x.n}, llega a Lima`, cifra(llega), x.lima?.mes ?? null);
   c.igual(`${x.n}, sube y llega menos`, /sube y llega menos/.test(rotulo), x.mes >= 10 && x.lima?.mes <= -5);
@@ -216,7 +217,7 @@ test('la lista va del que más subió al que menos, o del que menos llega a Lima
     c.cerca(`${n}, año`, cifra(anio), x.anual ?? null);
     c.cerca(`${n}, precio`, cifra(soles), x.precio, 2);
     cotejaIngreso(c, x, rotulo, llega);
-    c.igual(`${n}, unidad`, / \(lata\)/.test(rotulo), n === 'Leche');
+    c.igual(`${n}, unidad`, / \((lata|botella)\)/.exec(rotulo)?.[1], CORTO[n]);
     if (x.nota === 'mercados') continue; // el pescado sale de mercados y no de ciudades
     const ciudades = CRUDO.departamentos.flatMap((d) => CRUDO.porCiudad[d.codigo]?.[n]?.map(([, v]) => v) ?? d.alimentos.filter((y) => y.n === n && Number.isFinite(y.mes)).map((y) => y.mes));
     c.cerca(`${n}, mediana de ${ciudades.length} ciudades`, x.mes, mediana(ciudades), 1);
@@ -259,10 +260,10 @@ function cotejaResumen(c, en, t, x) {
   c.cerca(`${en}, alza`, cifra(mas), x.sube);
 }
 function cotejaPrecios(c, en, l, d) {
-  c.igual(`${en}, alimentos`, l.map(([n]) => n.replace(/ \(lata\)$/, '')).join(), d.alimentos.map((y) => y.n).join());
+  c.igual(`${en}, alimentos`, l.map(([n]) => n.replace(/ \((lata|botella)\)$/, '')).join(), d.alimentos.map((y) => y.n).join());
   for (const [rotulo, mes, anio, soles] of l) {
-    const n = rotulo.replace(/ \(lata\)$/, ''), y = { mes: null, anual: null, precio: null, ...d.alimentos.find((k) => k.n === n) };
-    c.igual(`${en}, ${n}, unidad`, rotulo.endsWith('(lata)'), n === 'Leche');
+    const n = rotulo.replace(/ \((lata|botella)\)$/, ''), y = { mes: null, anual: null, precio: null, ...d.alimentos.find((k) => k.n === n) };
+    c.igual(`${en}, ${n}, unidad`, / \((lata|botella)\)$/.exec(rotulo)?.[1], CORTO[n]);
     if (!/pocos días/.test(mes)) c.cerca(`${en}, ${n}, mes`, cifra(mes), y.mes);
     c.cerca(`${en}, ${n}, año`, cifra(anio), y.anual);
     c.cerca(`${en}, ${n}, precio`, cifra(soles), y.precio, 2);

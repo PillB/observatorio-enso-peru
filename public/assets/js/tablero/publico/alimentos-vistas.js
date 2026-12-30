@@ -5,8 +5,9 @@ import { fmtNumber } from '../../lib/format.js';
 import { mapaPais } from '../mapa.js';
 import { enlace } from '../piezas.js';
 import { fechaConAno, fechaCorta } from '../tiempo.js';
+import { ENVASE } from './alimentos-costo.js';
 import { cambio, comparar, deCuando, enMercados, fuente, motivoDe, SIN } from './alimentos-ficha.js';
-import { capa, conjuntoDe, conRango, COSTO, CRITICO, cuesta, deCuanto, deQuienDepende, diaDe, DICHO, enConjunto, enCuantos, enLata, enLimite, laVista, lista, losDelLimite, lugar, motivo, nivelConjunto, NOMBRE_COSTO, pct, porCiudad, precio, primeros, sinColor, sinCosto, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
+import { capa, conjuntoDe, conRango, COSTO, CRITICO, cuesta, deCuanto, deQuienDepende, diaDe, DICHO, enConjunto, enCuantos, enLimite, laVista, lista, losDelLimite, lugar, motivo, nivelConjunto, NOMBRE_COSTO, pct, porCiudad, precio, primeros, sinColor, sinCosto, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
 
 // --- Variaciones críticas -------------------------------------------------------------------------------------------------
 
@@ -118,7 +119,7 @@ function comoLeer({ ejemplo: j, alimentos: l }) {
     <p><b>Mes y año:</b> se calcula la variación de cada ciudad y se muestra la mediana, el valor que queda en la mitad: ${lista([x.mes, x.anual].filter((v) => v !== null).map((v) => pct(v)))}. No es la resta entre dos precios de esta tabla.</p>
     ${x.semana ? html`<p><b>Semana:</b> promedio simple de la variación de los ${x.semana.de} departamentos con precio en las dos semanas: ${pct(x.semana.cambio, 1)}. Sube en ${x.semana.suben} y baja en ${x.semana.bajan}.</p>` : ''}</details>`;
 }
-const lata = (x) => (enLata(x.n) ? html` <small>(lata)</small>` : '');
+const envase = (x) => (ENVASE[x.n] ? html` <small>(${ENVASE[x.n].corto})</small>` : '');
 const AST = { nov18: ['*', 'Frente al 18 al 30 de noviembre'], mercados: ['†', 'Los mismos mercados de Lima y Callao en las dos fechas; el año, solo Lima'] };
 const ast = (x) => (AST[x.nota] && x.mes !== null ? html`<span title="${AST[x.nota][1]}">${AST[x.nota][0]}</span>` : '');
 /** Dos rankings de la misma lista: lo que más subió de precio y lo que menos está llegando. Lo que no tiene dato va al final, y no como un cero. */
@@ -131,7 +132,7 @@ const aprieta = (x) => x.mes >= SUBE && x.lima?.mes <= CAE;
 const elOrden = (por) => html`<label class="ali-elige">Ordenar por <select name="orden">${Object.entries(ORDENES).map(([id, [dice]]) => html`<option value="${id}" ${id === por ? html`selected` : ''}>${dice}</option>`)}</select></label>`;
 function alimentos({ doc, ahora, orden = 'precio' }) {
   const van = new Set(vistas(doc).map((v) => v.alimento)), nombre = (x) => (van.has(x.n) ? comparar(vistaDe({ alimento: x.n }), '', x.n) : x.n), l = ordena(doc.alimentos, orden);
-  const fila = (x) => html`<tr><th scope="row">${nombre(x)}${lata(x)}${enMercados(x) ? html` <small>Lima y Callao</small>` : ''}${aprieta(x) ? html` <small class="ali-aprieta">sube y llega menos</small>` : ''}</th><td>${semana(x.semana, x)}</td><td><b>${cambio(x.mes)}</b>${ast(x)}</td><td>${cambio(x.anual)}</td><td>${x.precio === null ? SIN : precio(x.precio)}</td><td>${cambio(x.lima?.mes, -1)}</td></tr>`;
+  const fila = (x) => html`<tr><th scope="row">${nombre(x)}${envase(x)}${enMercados(x) ? html` <small>Lima y Callao</small>` : ''}${aprieta(x) ? html` <small class="ali-aprieta">sube y llega menos</small>` : ''}</th><td>${semana(x.semana, x)}</td><td><b>${cambio(x.mes)}</b>${ast(x)}</td><td>${cambio(x.anual)}</td><td>${x.precio === null ? SIN : precio(x.precio)}</td><td>${cambio(x.lima?.mes, -1)}</td></tr>`;
   const deLinea = { precio: (x) => (x.mes === null ? 'sin dato' : `${pct(x.mes)} en el mes`), lima: (x) => `${pct(x.lima.mes)} de ingreso a Lima` }[orden];
   return {
     junto: elOrden(orden), resumen: () => l.slice(0, 3).map((x) => [x.n, deLinea(x)]),
@@ -148,7 +149,7 @@ export const secciones = (e, visibles) => ({ 'ali-criticas': criticas(e, visible
 
 const NOTAS = { pocos: 'pocos días' };
 const delMes = (x) => (NOTAS[x.nota] ? html`<small>${NOTAS[x.nota]}</small>` : html`${cambio(x.mes)}${ast(x)}`);
-const filaDe = (x) => html`<tr><th scope="row">${x.n}${lata(x)}</th><td>${delMes(x)}</td><td>${cambio(x.anual)}</td><td>${x.precio === null ? SIN : precio(x.precio)}</td></tr>`;
+const filaDe = (x) => html`<tr><th scope="row">${x.n}${envase(x)}</th><td>${delMes(x)}</td><td>${cambio(x.anual)}</td><td>${x.precio === null ? SIN : precio(x.precio)}</td></tr>`;
 const precios = (doc, d) => (d.alimentos.length ? html`<div class="ali-corre" role="region" tabindex="0" aria-label="Precios de ${DEP_NAMES[d.codigo]}"><table class="tb-tabla ali-tabla"><thead><tr><th scope="col">Alimento</th><th scope="col">Mes<small>al ${diaDe(doc, 'precio')}, frente a nov</small></th><th scope="col">Año<small>frente a dic anterior</small></th><th scope="col">Precio<small>S/ por kg</small></th></tr></thead><tbody>${d.alimentos.map(filaDe)}</tbody></table></div>` : html`<p>${motivo(d)[0].toUpperCase()}${motivo(d).slice(1)}.</p>`);
 /** Condimentos que no son la comida de todos los días: se decidió que no salgan en esta pantalla. */
 const CONDIMENTO = /^(aj[ií]|rocoto|pimiento|p[aá]prika)(\s|$)/i;
@@ -163,7 +164,7 @@ export function departamento({ doc, depto, ahora }) {
   const d = doc.departamentos.find((x) => x.codigo === depto), orden = [...doc.departamentos].sort((a, b) => DEP_NAMES[a.codigo].localeCompare(DEP_NAMES[b.codigo], 'es'));
   return html`<header class="ali-cab"><h2 tabindex="-1">${DEP_NAMES[depto]}</h2><label>Departamento <select name="depto">${orden.map((x) => html`<option value="${x.codigo}" ${x === d ? html`selected` : ''}>${DEP_NAMES[x.codigo]}</option>`)}</select></label>
     <span class="tb-nota">${resumenDe(d)}</span></header>
-    <div class="ali-fichas"><section class="tb-panel ali-ficha"><h3>Precio al consumidor de los alimentos</h3>${precios(doc, d)}<p class="tb-pie">${deCuando(doc, 'precio', ahora)}. Carnes: ${deCuando(doc, 'carnes', ahora)}${d.hasta ? html`. <b>En ${DEP_NAMES[depto]}, ${ultimoPrecio(d)}</b>` : ''}</p></section>
+    <div class="ali-fichas"><section class="tb-panel ali-ficha"><h3>Precio al consumidor de los alimentos</h3>${precios(doc, d)}<p class="tb-pie">${deCuando(doc, 'precio', ahora)}. Carnes y leche: ${deCuando(doc, 'carnes', ahora)}${d.hasta ? html`. <b>En ${DEP_NAMES[depto]}, ${ultimoPrecio(d)}</b>` : ''}</p></section>
     <section class="tb-panel ali-ficha"><h3>Producción agrícola de alimentos</h3>${produccion(d.produccion)}<p class="tb-pie">${deCuando(doc, 'produccion', ahora)}</p></section></div>`;
 }
 
@@ -171,7 +172,7 @@ export function departamento({ doc, depto, ahora }) {
 
 export const metodo = (doc) => html`<details class="ali-metodo"><summary>Cómo se elige y se calcula, y de dónde sale</summary><dl>
   <dt>Variaciones críticas</dt><dd>Precio: las dos mayores alzas del mes, de ciudades y alimentos distintos, desde 30\u00a0%, con 5 registros o más en cada mes y confirmadas al por mayor con 20\u00a0% o más. Carne: la mayor alza del mes, desde 20\u00a0% y con 5 días o más en cada mes. Lima: el alimento de 10 000 toneladas o más que más cayó en un año, desde 15\u00a0%. Si ninguno alcanza el umbral, la tarjeta no se muestra.</dd>
-  <dt>${NOMBRE_COSTO}</dt><dd>Cuánto cuesta comprar en diciembre los mismos kilos de alimentos básicos que en noviembre. Son los que la mayoría de familias compra de forma habitual, como papa, arroz, cebolla, huevos y pollo; la lista cambia en cada departamento. Se siguen porque su alza llega a muchos hogares, que dejan de comprarlos poco y gastan más. Crítico desde ${CRITICO}\u00a0% en un mes, el corte que el Programa Mundial de Alimentos llama «alto»; en vigilancia desde ${VIGILA}\u00a0%. Entra a la lista lo que consumió al menos la mitad de los hogares en los 15 días que registra la encuesta, y se exige el precio de 4 de cada 5: suman ${conRango(doc)} alimentos según el departamento (INEI, Enaho 2025), sin pan ni comidas fuera del hogar. Los precios son del SIEA y, para las carnes, del SISAP. Si se usan solo los precios diarios del SISAP, Apurímac, Huancavelica, Junín y Piura también son críticos, con un alza algo menor, de 13 a 14\u00a0%; de La Libertad y Tacna falta ese contraste. No es la canasta básica del INEI.</dd>
+  <dt>${NOMBRE_COSTO}</dt><dd>Cuánto cuesta comprar en diciembre los mismos kilos de alimentos básicos que en noviembre. Son los que la mayoría de familias compra de forma habitual, como papa, arroz, cebolla, huevos y pollo; la lista cambia en cada departamento. Se siguen porque su alza llega a muchos hogares, que dejan de comprarlos poco y gastan más. Crítico desde ${CRITICO}\u00a0% en un mes, el corte que el Programa Mundial de Alimentos llama «alto»; en vigilancia desde ${VIGILA}\u00a0%. Entra a la lista lo que consumió al menos la mitad de los hogares en los 15 días que registra la encuesta, y se exige el precio de 4 de cada 5: suman ${conRango(doc)} alimentos según el departamento (INEI, Enaho 2025), sin pan ni comidas fuera del hogar. Los precios son del SIEA y, para las carnes y la lata de leche, del SISAP. Si se usan solo los precios diarios del SISAP, Apurímac, Huancavelica, Junín y Piura también son críticos, con un alza algo menor, de 13 a 14\u00a0%; de La Libertad y Tacna falta ese contraste. No es la canasta básica del INEI.</dd>
   <dt>Alimento básico en riesgo y sin reporte</dt><dd>En riesgo: alimento de consumo habitual que se encarece y a la vez llega menos a Lima, señal de una posible menor oferta. Aparece si el precio sube 10\u00a0% o más en el mes y el ingreso cae 5\u00a0% o más. Sin reporte: dejó de tener precio en una ciudad que sí reporta otros alimentos; hay que verificar si falta el producto o solo el dato.</dd>
   <dt>Mapa de un alimento</dt><dd>El cambio del mes en cada departamento; si tiene varias ciudades con precio, la que queda en la mitad. Entran los alimentos con ese dato en cinco departamentos o más.</dd>
   <dt>Producción</dt><dd>Cultivos que se comen: sin aceituna, arándano, café, cacao, espárrago, algodón, pastos ni crianza. Sí cuentan otros que también se exportan o van a la industria, como uva, palta, mango y caña de azúcar.</dd>

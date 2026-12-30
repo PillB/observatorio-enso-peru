@@ -4,7 +4,7 @@ import { html } from '../../lib/dom.js';
 import { fmtNumber } from '../../lib/format.js';
 import { chip, enlace } from '../piezas.js';
 import { fechaCorta, sumaDias } from '../tiempo.js';
-import { diaDe, enLata, laVista, lista, pct, sinCosto, soles, toneladas, vigente } from './alimentos-modelo.js';
+import { diaDe, laVista, lista, pct, porUnidad, sinCosto, soles, toneladas, vigente } from './alimentos-modelo.js';
 
 export const fuente = (doc, id) => doc.fuentes.find((f) => f.id === id);
 export const deCuando = (doc, id, ahora) => { const f = fuente(doc, id); return html`${vigente(f, ahora) ? '' : chip('atrasado', 'Atrasado')} ${enlace(f.url, f.institucion)}, al ${fechaCorta(f.datosHasta)}`; };
@@ -51,12 +51,11 @@ export function estaSemana({ doc }) {
 // --- La ficha de un alimento ----------------------------------------------------------------------------------------------------
 
 const partes = (l) => lista(l.map(([c, v]) => `${DEP_NAMES[c]} (${fmtNumber(Math.round(v))}\u00a0%)`));
-const unidad = (n) => (enLata(n) ? 'la lata de 395 g' : 'el kilo');
 /** El pescado solo tiene precio publicado en dos sitios, y se comparan los mismos mercados. */
 export const enMercados = (x) => x.nota === 'mercados';
 const donde = (doc, x) => (enMercados(x) ? 'Mercados de Lima y Callao; el año, solo Lima' : `La ciudad que queda en la mitad de las ${doc.ciudades} con precio`);
 function dePrecio(doc, x) {
-  return html`<p class="ali-grande">${x.precio === null ? SIN : html`<b>${soles(x.precio)}</b> ${unidad(x.n)}`}</p><p>En el mes: ${cambio(x.mes)}. En un año: ${cambio(x.anual)}.</p><p class="tb-nota">${donde(doc, x)}.</p>`;
+  return html`<p class="ali-grande">${x.precio === null ? SIN : html`<b>${soles(x.precio)}</b> ${porUnidad(x.n)}`}</p><p>En el mes: ${cambio(x.mes)}. En un año: ${cambio(x.anual)}.</p><p class="tb-nota">${donde(doc, x)}.</p>`;
 }
 const deVolumen = ({ lima: l }) => (l ? html`<p class="ali-grande"><b>${toneladas(l.toneladas)}</b> en diciembre</p><p>Frente a noviembre: ${cambio(l.mes, -1)}. En un año: ${cambio(l.anual, -1)}.</p><p class="tb-nota">Llegar menos a Lima no prueba que falte: puede venderse en otro lugar.</p>` : html`<p>La fuente no publica cuánto llega de este alimento.</p>`);
 const deOrigen = ({ lima: l }) => (l?.origen.length ? html`<p>${partes(l.origen)} de lo que llega a Lima.</p><p class="tb-nota">La fuente trae los seis alimentos principales de cada departamento: puede faltar alguno.</p>` : html`<p>Sin origen publicado.</p>`);
