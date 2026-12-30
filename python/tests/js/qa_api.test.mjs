@@ -411,6 +411,38 @@ describe('correos', () => {
     assert.equal(claves().filter((c) => c.startsWith(`dano:${movido}:`)).length, 1);
   });
 
+  it('cincuenta graves del público más viejos no tapan el segundo aviso de una cuenta', async () => {
+    const { n } = await manda('prueba');
+    envejece(n, 5);
+    for (let i = 0; i < 50; i++) pone("INSERT INTO reportes (n, id, rev, recibido, abierto_en, estado, dudoso, categoria, gravedad, cuerpo, huella) VALUES (?, ?, 1, ?, ?, 'nuevo', 0, 'dato', 'dano', '{}', ?)", -1 - i, uuid(9000 + i), hace(6), hace(6), `h${i}`);
+    await alaHora(env);
+    assert.ok(claves().includes(`dano:${n}:1`));
+  });
+
+  it('un reporte olvidado no vuelve a pedir correo cuando sus avisos ya se borraron', async () => {
+    const { n } = await manda('prueba');
+    pone('DELETE FROM avisos');
+    envejece(n, 24 * 31);
+    await alaHora(env);
+    assert.deepEqual(claves(), []);
+  });
+
+  it('los correos pendientes salen a la vez: uno lento no hace esperar a los demás', async () => {
+    env.QA_AVISOS = 'uno@prueba.example';
+    falla = true;
+    for (let i = 0; i < 3; i++) await manda('prueba');
+    pone('UPDATE avisos SET tomado = NULL');
+    let abiertos = 0, suelta;
+    const todos = new Promise((ok) => { suelta = ok; });
+    globalThis.fetch = async () => {
+      if (++abiertos === 3) suelta();
+      const juntos = await Promise.race([todos.then(() => true), new Promise((ok) => { setTimeout(ok, 500, false); })]);
+      return new Response(juntos ? '{"ok":true}' : 'no', { status: juntos ? 202 : 500 });
+    };
+    await alaHora(env);
+    assert.equal(base('SELECT COUNT(*) AS c FROM avisos WHERE enviado IS NOT NULL')[0].c, 3);
+  });
+
   it('los del público: uno por hora y seis al día, y no gastan los de las cuentas', async () => {
     assert.equal((await manda(null, { ip: '10.0.0.1' })).aviso, true);
     assert.equal((await manda(null, { ip: '10.0.0.2' })).aviso, true);

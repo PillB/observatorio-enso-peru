@@ -63,13 +63,13 @@ export async function pideAviso(env, f) {
   }
 }
 
-/** Los que siguen en «nuevo» y ya les toca otro correo. */
+/** Los de cuentas que siguen en «nuevo» y ya les toca otro correo. A los 7 días se deja: los avisos se borran a los 30 y volvería a pedirlos. */
 async function vuelveAPedir(db) {
-  const { results } = await db.prepare("SELECT n, cuenta, recibido FROM reportes WHERE estado = 'nuevo' AND gravedad = 'dano' AND recibido <= ? ORDER BY n LIMIT 50").bind(hace(REPITE[1] * HORA)).all();
+  const { results } = await db.prepare(`SELECT n, cuenta, recibido FROM reportes WHERE estado = 'nuevo' AND gravedad = 'dano' AND cuenta IS NOT NULL
+    AND recibido <= ? AND recibido > ? ORDER BY n LIMIT 50`).bind(hace(REPITE[1] * HORA), hace(7 * 24 * HORA)).all();
   const edad = (f) => (Date.now() - Date.parse(f.recibido)) / HORA;
-  const veces = results.flatMap((f) => REPITE.map((h, vez) => [f, h, vez]).filter(([, h, vez]) => vez > 0 && edad(f) >= h));
-  const deCuentas = veces.filter(([f]) => f.cuenta !== null).map(([f, , vez]) => pideDano(db, f, vez));
-  if (deCuentas.length) await db.batch(deCuentas);
+  const faltan = results.flatMap((f) => REPITE.map((h, vez) => [h, vez]).filter(([h, vez]) => vez > 0 && edad(f) >= h).map(([, vez]) => pideDano(db, f, vez)));
+  if (faltan.length) await db.batch(faltan);
 }
 
 /** Los graves del público que llegaron después del último correo: no los nombró ninguno. */
@@ -84,9 +84,10 @@ async function losQueEsperan(db) {
   if (f) await pide(db, 'espera', nowIso().slice(0, 10), 'reporte-espera', 1).run();
 }
 
+/** A la vez: de uno en uno, tres correos lentos tardan lo que el robot espera por su carga, y creería que no se guardó. */
 async function reintenta(env, db) {
   const { results } = await db.prepare(`SELECT clave FROM avisos WHERE enviado IS NULL AND intentos < ${MAX_INTENTOS} ORDER BY tipo, pedido LIMIT ${POR_VUELTA}`).all();
-  for (const { clave } of results) await manda(env, db, clave);
+  await Promise.all(results.map(({ clave }) => manda(env, db, clave)));
 }
 
 /** Cada hora, movido por el robot del tablero: Pages no tiene reloj. Que falle no toca lo que ese robot vino a guardar. */
