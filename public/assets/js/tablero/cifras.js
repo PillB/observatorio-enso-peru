@@ -118,9 +118,13 @@ export function giro(c, ahora) {
   if (!frente) return null;
   const contra = `frente a ${frente}`.replace(/^frente a el /, 'frente al ');
   if (c.delta === 0) return { signo: '–', tono: 'igual', dice: `Sin cambio ${contra}` };
-  const sube = c.delta > 0, peor = sube === c.subirEsPeor;
-  if (frente.includes('otra hora')) return { signo: sube ? '▲' : '▼', tono: 'igual', dice: `${sube ? 'Subió' : 'Bajó'} ${fmtNumber(Math.abs(c.delta), 1)} ${contra}` };
-  return { signo: sube ? '▲' : '▼', tono: peor ? 'peor' : 'mejor', dice: `${sube ? 'Subió' : 'Bajó'} ${fmtNumber(Math.abs(c.delta), 1)}${c.unidad || ''} ${contra}: ${peor ? 'empeoró' : 'mejoró'}` };
+  const sube = c.delta > 0, dice = `${sube ? 'Subió' : 'Bajó'} ${fmtNumber(Math.abs(c.delta), 1)}${c.unidad || ''} ${contra}`;
+  return { signo: sube ? '▲' : '▼', ...conVeredicto(dice, sube === c.subirEsPeor, frente) };
+}
+/** Si es peor o mejor. Contra otra hora del día no se dice. */
+function conVeredicto(dice, peor, frente) {
+  if (frente.includes('otra hora')) return { tono: 'igual', dice };
+  return peor ? { tono: 'peor', dice: `${dice}: empeoró` } : { tono: 'mejor', dice: `${dice}: mejoró` };
 }
 
 /** Lo que sale de un modelo lo dice, salvo que la frase ya lo diga. */
