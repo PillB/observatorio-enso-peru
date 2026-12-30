@@ -118,6 +118,9 @@ def test_abre_en_el_alimento_que_mas_subio_y_tocar_otro_trae_su_ficha(pagina):
     page.locator("select[name=alimento]").select_option("Pescado bonito")  # sin mapa: solo hay precio en Lima y Callao
     expect(page.locator(".ali-alimento h2")).to_have_text("Pescado bonito")
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Cebolla: precio al consumidor, por departamento")
+    assert page.evaluate("location.hash").endswith("/pescado-bonito")
+    page.reload()  # el enlace que se comparte abre la misma ficha
+    expect(page.locator(".ali-alimento h2")).to_have_text("Pescado bonito")
 
 
 @pytest.mark.browser

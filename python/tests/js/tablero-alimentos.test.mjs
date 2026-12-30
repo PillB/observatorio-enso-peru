@@ -198,7 +198,7 @@ test('la foto publicada cuadra: el ejemplo es de la tabla y los niveles salen de
 });
 
 test('la dirección lleva departamento y vista en cualquier orden, y lo que no existe se ignora', () => {
-  assert.deepEqual(['06/papa', 'papa', '06', '99/nada', '', 'constructor', '20/costo', '20/presion'].map((r) => Object.values(pedido(r, DOC))), [['06', 'papa'], ['', 'papa'], ['06', ''], ['', ''], ['', ''], ['', ''], ['20', 'costo'], ['20', '']]);
+  assert.deepEqual(['06/papa', 'papa', '06', '99/nada', '', 'constructor', '20/costo', '20/presion', '15/pescado-bonito'].map((r) => Object.values(pedido(r, DOC))), [['06', 'papa', ''], ['', 'papa', ''], ['06', '', ''], ['', '', ''], ['', '', ''], ['', '', ''], ['20', 'costo', ''], ['20', '', ''], ['15', '', 'Pescado bonito']]);
 });
 
 test('en el menú va entre «Cómo amaneció» y «Lo que viene», también si la cuenta no ve una de las dos', () => {
@@ -318,7 +318,7 @@ test('la lista se ordena por alza o por lo que menos llega a Lima; el que no tie
 
 test('la ficha de un alimento junta precio, volumen, origen y producción, y dice el motivo solo si tiene fuente', () => {
   const doc = copia((d) => { d.alimentos = TRES; }), t = (n, d = doc) => plano(String(fichaDeAlimento({ doc: d, elegida: '', ficha: n, ahora: HOY })).replace(/<option[^]*?<\/option>/g, ''));
-  assert.match(t('Papa'), /S\/ 5,00 el kilo En el mes: ▲ \+30 % \. En un año: ▲ \+10 %.*1000 t en diciembre Frente a noviembre: ▼ −8 %.*Huánuco \(41 %\) y Junín \(31 %\) de lo que llega a Lima.*▼ −4 % frente al año anterior.*Puno \(17 %\)/);
+  assert.match(t('Papa'), /S\/ 5,00 el kilo, promedio de diciembre En el mes: ▲ \+30 % \. En un año: ▲ \+10 %.*1000 t en diciembre Frente a noviembre: ▼ −8 %.*Huánuco \(41 %\) y Junín \(31 %\) de lo que llega a Lima.*▼ −4 % frente al año anterior.*Puno \(17 %\)/);
   assert.match(t('Papa'), /Motivo sin confirmar/);
   assert.match(t('Pollo'), /no publica cuánto llega de este alimento.*Sin origen publicado/);
   const con = llega((d) => { d.alimentos[0].motivo = { texto: 'Lluvias en Huánuco', fuente: 'Senamhi', url: 'https://www.senamhi.gob.pe/x', fecha: '2026-12-20' }; });
@@ -329,9 +329,9 @@ test('la ficha de un alimento junta precio, volumen, origen y producción, y dic
 });
 
 test('esta semana va aparte, con sus fechas: lo que más se movió, y los hechos solo con fuente', () => {
-  const con = (l, hechos = []) => plano(estaSemana({ doc: copia((d) => { d.alimentos = l.map(([n, cambio]) => ({ ...TRES[0], n, semana: { cambio, suben: 1, bajan: 1, de: 3 } })); d.hechos = hechos; }) }));
+  const con = (l, hechos = []) => plano(estaSemana({ doc: copia((d) => { d.alimentos = l.map(([n, cambio]) => ({ ...TRES[0], n, semana: { cambio, suben: 1, bajan: 1, de: 3 } })); d.hechos = hechos; }), ahora: HOY }));
   const t = con([['Papa', 0.4], ['Ajo', 7.2], ['Yuca', 2], ['Kion', 3], ['Choclo', 1], ['Limón', -2.2], ['Huevos', -6.3]]);
-  assert.match(t, /^Esta semana, del 22 dic al 28 dic Lo que más subió \(3 de 4\): Ajo ▲ \+7,2 % ; Kion ▲ \+3,0 % ; Yuca ▲ \+2,0 % \. Lo que más bajó \(2 de 2\): Huevos ▼ −6,3 % ; Limón ▼ −2,2 %/);
+  assert.match(t, /^Esta semana, del 22 dic al 28 dic Lo que más subió \(3 de los 4 que cambiaron 0,5 % o más\): Ajo ▲ \+7,2 % ; Kion ▲ \+3,0 % ; Yuca ▲ \+2,0 % \. Lo que más bajó \(desde 0,5 %\): Huevos ▼ −6,3 % ; Limón ▼ −2,2 %/);
   assert.match(t, /ninguno registrado todavía con fuente oficial/);
   assert.match(con([['Papa', 0.4]]), /Lo que más subió: ninguno\. Lo que más bajó: ninguno\./);
   assert.match(con([['Papa', 0]], [{ texto: 'Vía cerrada', fuente: 'MTC', url: 'https://www.gob.pe/mtc', fecha: '2026-12-27' }]), /Vía cerrada \( MTC.*, 27 dic\)/);
@@ -341,4 +341,20 @@ test('el pescado está en la lista con su lugar, y su nota dice que son los mism
   const t = plano(vista(DOC)['ali-alimentos'].cuerpo);
   assert.match(t, /Pescado bonito Lima y Callao/);
   assert.match(t, /† Pescado: solo Lima y Callao publican precio; el año, solo Lima/);
+});
+
+test('cada alimento dice de cuántas ciudades sale su cambio, contadas aparte, y no las 21 de la fuente', () => {
+  const ficha = (n) => plano(fichaDeAlimento({ doc: DOC, elegida: '', ficha: n, ahora: HOY })), mapaDe = (id) => plano(vista(DOC, { elegida: id })['ali-mapa'].cuerpo);
+  for (const [n, cuantas] of [['Papa', 21], ['Pollo', 18], ['Carne de res', 16], ['Carne de oveja', 11]]) assert.match(ficha(n), new RegExp(`El cambio del mes sale de ${cuantas} ciudades`), n);
+  assert.match(mapaDe('pollo'), /Mercados minoristas de 18 ciudades con precio en los dos meses/);
+});
+
+test('Ayacucho dice que su costo no incluye pollo, y su pollo no dice que no tiene precio', () => {
+  const t = (depto) => plano(departamento({ doc: DOC, depto, ahora: HOY }));
+  assert.match(t('05'), /No incluye pollo, por tener pocos días de precio\./);
+  assert.doesNotMatch(t('03'), /No incluye/);
+  const motivos = Object.fromEntries(sinColor(DOC, vistas(DOC).find((v) => v.id === 'pollo')));
+  assert.equal(motivos.Ayacucho, 'tiene pocos días de precio en uno de los dos meses');
+  const pesa = de(DOC, '05').conjunto;
+  assert.deepEqual(DOC.departamentos.filter((d) => d.conjunto && !Object.hasOwn(d.conjunto.kilos, 'Pollo')).map((d) => [d.codigo, d.conjunto.sin]), [['05', pesa.sin]]);
 });

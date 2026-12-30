@@ -54,6 +54,7 @@ function muestra(e, n) {
   e.ficha = n;
   const id = vistaDe({ alimento: n });
   if (pedido(id, e.doc).vista) { compara(e, id, '', false); return; }
+  e.anota(direccion(e.depto, id));
   pinta(e);
 }
 const CAMBIA = { depto: (e, v) => elige(e, v, false), vista: (e, v) => compara(e, v, ''), alimento: muestra, orden: (e, v) => { e.orden = v; pinta(e); } };
@@ -90,7 +91,7 @@ function vigila(e) {
 export async function montar(caja, { resto, anota, vista }) {
   const geo = { pais: null, falla: '' }, llegaElMapa = pideMapa(geo), doc = revisa(await pide('assets/tablero/alimentos/precios.json'));
   if (!caja.isConnected) return;
-  const { depto, vista: elegida } = pedido(resto, doc), e = { caja, doc, geo, anota, vista, elegida, marcado: elegida && depto, depto: depto || primero(doc), ficha: '', orden: 'precio', ahora: Date.now(), puesto: {} };
+  const { depto, vista: elegida, ficha } = pedido(resto, doc), e = { caja, doc, geo, anota, vista, elegida, marcado: elegida && depto, depto: depto || primero(doc), ficha, orden: 'precio', ahora: Date.now(), puesto: {} };
   caja.innerHTML = String(html`<header class="ali-titulo"></header><div class="ali-arriba"></div><section class="ali-semana tb-panel"></section><section class="ali-alimento"></section><section class="ali-depto"></section>${metodo(doc)}`);
   $('.tb-cab h1', caja.parentElement).textContent = sello(doc);
   vista.dibuja($('.ali-arriba', caja), ({ visibles }) => secciones(e, visibles));
