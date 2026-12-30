@@ -10,9 +10,9 @@ movimientos en masa, separar lo que proyectan las entidades técnico-científica
 | R2 | Definiciones del CENEPRED: pluvial es la lluvia que se acumula donde cae; fluvial, el agua que sale del río; el huaico es un movimiento en masa | Sin prueba: es la fuente, enlazada en `docs/tablero/pantallas.md` |
 | R3 | Otra ruta: un sexto tema. Cambia la escala de «Dónde coinciden» (de 15 a 18), le da a la lluvia doble peso y mueve lo que cada persona guardó. Se eligió partir la tarjeta en bloques | Sin prueba: es la comparación que decide |
 | R4 | Equipo rojo: un número que se pierde o sale dos veces; un río en rojo que pinta la lluvia; un número que eligió la persona; el COEN callado, que parecería «sin daños» | `cada número de la tarjeta se dibuja una sola vez…`, `cada bloque lleva su color…`, `un número que eligió la persona va en el bloque de su medida…`, `si del COEN o del INAIGEM no llegó nada…` |
-| R5 | `partes.js` reparte lo que ya trae el tema. No cuenta nada nuevo: los números, «Dónde coinciden» y los colores del tema no cambian | las de arriba |
+| R5 | `partes.js` reparte lo que ya trae el tema. No cuenta nada nuevo: los números, «Dónde coinciden» y los colores del tema no cambian | las de arriba, en `tablero-partes.test.mjs` |
 | R6 | Los mismos bloques en el mapa, en la ventana del tema, en la del departamento, en la tabla por departamento y en «Lo que viene» | `cada capa de los dos mapas está en un solo bloque`, `la ventana del tema, la del departamento y la tabla dicen de cuál de las dos es` |
-| R7 | Con los datos del 24 de diciembre y con víctimas del COEN, «Cómo amaneció» sigue entrando en 1366 × 768 y en 1920 × 1080, también con la letra ancha | Las pruebas de alto que ya había |
+| R7 | Con los datos del 24 de diciembre y con víctimas del COEN, «Cómo amaneció» sigue entrando en 1366 × 768 y en 1920 × 1080, también con la letra ancha | `test_con_el_aviso_de_que_el_robot_callo_la_pantalla_entra`, `test_con_los_temas_arriba_la_pagina_no_crece_ni_deja_un_hueco_al_plegar` |
 | R8 | `docs/tablero/pantallas.md` y la copia del mapa del Tablero | Sin prueba: es documentación |
 
 **Después, el mismo día.** A pedido, los fallecidos por lluvias y por huaicos salieron de las dos tarjetas (se ven al abrir el tema) y las lagunas glaciares
