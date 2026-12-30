@@ -139,10 +139,10 @@ def test_cada_tarjeta_abre_su_nota_dentro_de_la_ventana_y_escape_la_cierra(pagin
 def test_con_la_pestana_abierta_pasa_a_atrasado_sin_recargar(pagina):
     page = pagina(ahora=EL_30)
     expect(page.locator(".tb-cab:visible h1")).to_have_text("Alimentos: reporte al 28 dic 2026")
-    expect(page.locator(".ali-frase")).not_to_contain_text("Sin actualizar")
+    expect(page.locator(".ali-frase")).not_to_contain_text("sin actualizar")
     page.clock.set_fixed_time(datetime(2027, 1, 9, 15, tzinfo=timezone.utc))
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
-    expect(page.locator(".ali-frase")).to_contain_text("Sin actualizar desde entonces. Precio al 28 dic.")
+    expect(page.locator(".ali-frase")).to_contain_text("Precios al 28 dic, sin actualizar desde entonces.")
     expect(page.locator(TARJETAS)).to_contain_text("Atrasado")
 
 
@@ -238,6 +238,7 @@ def test_los_departamentos_sin_dato_se_leen_al_abrir_sin_desplazarse(pagina, anc
     page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
     frase = page.locator(".ali-titulo")
     expect(frase).to_contain_text(FALTAN)
+    expect(frase).to_contain_text("Precios al 28 dic; hoy pueden ser otros.")
     caja = frase.bounding_box()
     assert caja["y"] >= 0 and caja["y"] + caja["height"] <= alto
 

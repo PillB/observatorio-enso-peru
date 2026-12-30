@@ -4,7 +4,7 @@ import { html } from '../../lib/dom.js';
 import { fmtNumber } from '../../lib/format.js';
 import { chip, enlace } from '../piezas.js';
 import { fechaCorta, sumaDias } from '../tiempo.js';
-import { enLata, laVista, lista, pct, sinCosto, soles, toneladas, vigente } from './alimentos-modelo.js';
+import { diaDe, enLata, laVista, lista, pct, sinCosto, soles, toneladas, vigente } from './alimentos-modelo.js';
 
 export const fuente = (doc, id) => doc.fuentes.find((f) => f.id === id);
 export const deCuando = (doc, id, ahora) => { const f = fuente(doc, id); return html`${vigente(f, ahora) ? '' : chip('atrasado', 'Atrasado')} ${enlace(f.url, f.institucion)}, al ${fechaCorta(f.datosHasta)}`; };
@@ -29,8 +29,8 @@ export const motivoDe = ({ motivo: m } = {}) => (m ? html`<small class="ali-moti
 export const sello = (doc) => { const dia = fuente(doc, 'precio').datosHasta; return `Alimentos: reporte al ${fechaCorta(dia)} ${dia.slice(0, 4)}`; };
 /** Debajo, hasta dónde llega cada fuente y quién no tiene dato. */
 export function titular({ doc, ahora }) {
-  const callados = sinCosto(doc), al = (id) => fechaCorta(fuente(doc, id).datosHasta);
-  return html`<p class="tb-nota ali-frase">${vigente(fuente(doc, 'precio'), ahora) ? '' : html`<b class="ali-viejo">Sin actualizar desde entonces.</b> `}Precio al ${al('precio')}. Ingreso a Lima al ${al('lima')}. Producción al ${al('produccion')}, preliminar.${callados.length ? html` <b>Sin dato: ${lista(callados)}.</b>` : ''}</p>`;
+  const callados = sinCosto(doc), al = (id) => diaDe(doc, id);
+  return html`<p class="tb-nota ali-frase">${vigente(fuente(doc, 'precio'), ahora) ? html`<b>Precios al ${al('precio')}; hoy pueden ser otros.</b>` : html`<b class="ali-viejo">Precios al ${al('precio')}, sin actualizar desde entonces.</b>`} Ingreso a Lima al ${al('lima')}. Producción al ${al('produccion')}, preliminar.${callados.length ? html` <b>Sin dato: ${lista(callados)}.</b>` : ''}</p>`;
 }
 
 // --- Esta semana ----------------------------------------------------------------------------------------------------------------

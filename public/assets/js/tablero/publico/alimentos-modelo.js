@@ -124,14 +124,17 @@ const PINTA = { conjunto: (d) => pintaConjunto(d), precio: (d, v) => pintaPrecio
 /** Una capa con la forma que dibuja mapa.js, con la cifra de cada departamento encima. ``marcado``: el que se tocó, con borde grueso. */
 export function capa(doc, v, marcado) {
   const deptos = new Map(doc.departamentos.map((d) => [d.codigo, PINTA[v.tipo](d, v)]).filter(([, x]) => x).map(([c, x]) => [c, { ...x, temas: [1], lider: c === marcado }]));
-  return { id: `alimentos-${v.id || 'conjunto'}`, titulo: titulo(v)[0], niveles: 'temas', maximo: 100, deptos, finos: new Map() };
+  return { id: `alimentos-${v.id || 'conjunto'}`, titulo: titulo(doc, v)[0], niveles: 'temas', maximo: 100, deptos, finos: new Map() };
 }
-/** Título y unidad del mapa: qué se mide, dónde y contra qué. */
-export function titulo(v) {
+/** «28 dic»: hasta qué día llega una fuente. Va junto a cada cifra del mes, o el promedio se lee como el precio de hoy. */
+export const diaDe = (doc, id) => fechaCorta(doc.fuentes.find((f) => f.id === id).datosHasta);
+/** Título y unidad del mapa: qué se mide, dónde, contra qué y hasta qué día. */
+export function titulo(doc, v) {
+  const dia = diaDe(doc, v.tipo === 'envio' ? 'lima' : 'precio');
   return {
-    conjunto: [`${NOMBRE_COSTO}, por departamento`, 'Variación en %, diciembre frente a noviembre'],
-    precio: [`${v.alimento}: precio al consumidor, por departamento`, 'Cambio en %, promedio de diciembre frente a noviembre'],
-    envio: [`${v.alimento} que cada departamento envía a Lima`, 'Diferencia en miles de toneladas, frente a los mismos días del año anterior'],
+    conjunto: [`${NOMBRE_COSTO}, por departamento`, `Variación en %, del 1 al ${dia} frente a noviembre`],
+    precio: [`${v.alimento}: precio al consumidor, por departamento`, `Cambio en %, promedio del 1 al ${dia} frente a noviembre`],
+    envio: [`${v.alimento} que cada departamento envía a Lima`, `Diferencia en miles de toneladas, del 1 al ${dia} frente a los mismos días del año anterior`],
   }[v.tipo];
 }
 /** Los departamentos sin color de esta vista, con su motivo. */

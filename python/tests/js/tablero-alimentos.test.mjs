@@ -301,8 +301,8 @@ test('a una tarjeta no le puede faltar una de las cifras que escribe', () => {
 
 test('el título es la fecha de los precios y no la de quien mira; pasado el plazo, dice que no se actualizó', () => {
   assert.equal(elTitulo(DOC), 'Alimentos: reporte al 28 dic 2026');
-  assert.match(sello(DOC), /^Precio al 28 dic\. Ingreso a Lima al 29 dic\./);
-  assert.match(sello(DOC, Date.parse('2027-01-20T15:00:00Z')), /^Sin actualizar desde entonces\. Precio al 28 dic\./);
+  assert.match(sello(DOC), /^Precios al 28 dic; hoy pueden ser otros\. Ingreso a Lima al 29 dic\./);
+  assert.match(sello(DOC, Date.parse('2027-01-20T15:00:00Z')), /^Precios al 28 dic, sin actualizar desde entonces\./);
 });
 
 /** Tres alimentos con lo justo: uno sube y llega menos, otro llega mucho menos sin subir, y otro sin dato de ingreso. */

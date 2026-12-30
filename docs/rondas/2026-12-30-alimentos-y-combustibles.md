@@ -19,7 +19,7 @@ Propuesta en borrador. Reglas y fuentes: `docs/tablero/alimentos.md`. La primera
 | R6, pruebas | Hallaron que la tira plegada no nombraba al departamento crítico y que «Mapa general» salía blanco sobre blanco en el estilo Señal | `una tarjeta que se quita sale de la lista…`, en `tablero-alimentos.test.mjs`; `test_se_lee_en_cada_estilo` |
 | R6, enfoque en el alimento | La revisión del PR pidió que la página trate del alimento: título con la fecha del dato, mapa por alimento, escasez junto al precio, ficha, motivo y semana. Se quitó el puntaje de costo y producción: casi todo era precio | `el mapa abre con el alimento que más subió…`, `la lista se ordena por alza o por lo que menos llega…`, `la ficha de un alimento junta…` y `esta semana va aparte…`, en `tablero-alimentos.test.mjs`; `test_abre_en_el_alimento_que_mas_subio_y_tocar_otro_trae_su_ficha` |
 | R6, empate | Apurímac (17,3) y Piura (16,8) se leen «+17 %» en el mapa y la tarjeta nombraba solo a Apurímac | `dos departamentos que se leen con la misma cifra…`, en `tablero-alimentos.test.mjs` |
-| R7 | T760 a T769 y T860 a T863 | Las de arriba |
+| R7 | T760 a T769 y T861 a T865 | Las de arriba |
 | R8 | Falta un programa que renueve la foto y que los expertos revisen los umbrales | Sin prueba: es trabajo siguiente |
 
 ## Qué puede fallar
@@ -45,7 +45,8 @@ Propuesta en borrador. Reglas y fuentes: `docs/tablero/alimentos.md`. La primera
 | T767 | Si falta un departamento en el documento, la página falla y dice cuál | Mostrarlo como «sin dato» | Un documento incompleto deja la página sin lista |
 | T768 | El mapa usa la ciudad que queda en la mitad y dice las otras | La que más subió | Cajamarca sale en +23 % aunque Jaén subió 99 % |
 | T769 | Las secciones no declaran `rango` | Pintar de rojo la tira plegada | Plegada, la alerta se lee en el texto y no en un color |
-| T860 | El mapa abre con el alimento que más subió; el costo queda como dato general | Abrir con el costo por departamento | Los ocho críticos se leen en la tarjeta y no en el mapa |
-| T861 | Sale el puntaje de costo y producción | Dejarlo como una vista más | Ya no hay un mapa que junte precio y cosecha |
-| T862 | Sin fuente, «Motivo sin confirmar» | Escribir como causa el alimento que empuja o el lugar que envía menos | Hoy todas las tarjetas lo dicen |
-| T863 | El pescado entra con precio de Lima y Callao, y el pollo del país usa para Lima la misma fuente que su departamento | Esperar a tener más ciudades | Bonito y jurel no tienen mapa; el pollo pasa de +6,1 % a +6,4 % |
+| T861 | El mapa abre con el alimento que más subió; el costo queda como dato general | Abrir con el costo por departamento | Los ocho críticos se leen en la tarjeta y no en el mapa |
+| T862 | Sale el puntaje de costo y producción | Dejarlo como una vista más | Ya no hay un mapa que junte precio y cosecha |
+| T863 | Sin fuente, «Motivo sin confirmar» | Escribir como causa el alimento que empuja o el lugar que envía menos | Hoy todas las tarjetas lo dicen |
+| T864 | El pescado entra con precio de Lima y Callao | Esperar a tener más ciudades | Bonito y jurel no tienen mapa |
+| T865 | Pollo en la lista pasa a +6,4 %, la mediana de 18 ciudades. Reemplaza el +7,3 % de T857 | Contar Ayacucho, que tiene un solo día de precio en noviembre | Ayacucho queda sin cambio del mes para el pollo |
