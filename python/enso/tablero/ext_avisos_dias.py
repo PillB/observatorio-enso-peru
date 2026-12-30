@@ -9,6 +9,8 @@ aviso se anota una vez, con el día en que empieza y sus días en rojo, y con es
 
 Un día que el SENAMHI canceló o reemplazó no cuenta; un aviso con todos sus días así, tampoco. Los que empezaron antes de que el Tablero los
 guardara están en ``avisos-lluvia-referencia.json``, leídos una vez de la misma capa y con esta misma regla. Lo que se lee cada hora los reemplaza.
+
+Un número que no se leyó no es un cero: mientras falte alguno (``pendientes``) no se arma ninguna cuenta nueva.
 """
 
 from __future__ import annotations
@@ -28,6 +30,10 @@ INICIO = date(2026, 11, 1)
 ROJO = 3
 
 
+#: Hasta qué número de ``INICIO.year`` llega el archivo de referencia. Los anteriores que no trae no son de lluvia o quedaron cerrados.
+REFERENCIA_HASTA = 544
+
+
 @lru_cache(maxsize=1)
 def referencia() -> dict[str, dict]:
     return json.loads(DATOS.read_text(encoding="utf-8"))["avisos"]
@@ -40,7 +46,7 @@ def _dias(m: dict) -> list[date]:
 
 
 def resumen(maps: list[dict]) -> Optional[dict]:
-    """El día en que empieza y sus días en rojo; nada si el SENAMHI lo cerró entero."""
+    """El día en que empieza y sus días en rojo; nada si no hay mapas de lluvia o el SENAMHI los cerró todos."""
     rigen = [m for m in maps if not m["closed"]]
     if not rigen:
         return None
@@ -49,7 +55,18 @@ def resumen(maps: list[dict]) -> Optional[dict]:
 
 
 def anota(estado: dict, anio: int, num: int, maps: list[dict]) -> None:
+    """También el que no cuenta, que queda vacío: así se sabe que se leyó."""
     estado.setdefault(MEMORIA, {})[f"{anio}-{num}"] = resumen(maps)
+
+
+def anotado(estado: dict, anio: int, num: int) -> bool:
+    return f"{anio}-{num}" in estado.get(MEMORIA, {})
+
+
+def pendientes(estado: dict, anio: int, ultimo: int) -> list[int]:
+    """Los números de la temporada que no se leyeron: con la memoria perdida, los que van de la referencia a los últimos."""
+    primero = REFERENCIA_HASTA + 1 if anio == INICIO.year else 1
+    return [n for n in range(primero, ultimo + 1) if not anotado(estado, anio, n) and f"{anio}-{n}" not in referencia()]
 
 
 def _serie(van: Counter, hoy: date) -> dict:

@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 from enso.tablero import ext_acumulado, ext_avisos_dias as dias, ext_senamhi as s
-from enso.tablero.ext_base import desde_iso
+from enso.tablero.ext_base import FuenteCaida, desde_iso
 from tests.test_tablero_externo import contexto
-from tests.test_tablero_externo_senamhi import AHORA, HOY, _mapa
+from tests.test_tablero_externo_senamhi import AHORA, HOY, Servidor, _mapa
 
 ESQUEMA = Path(__file__).resolve().parents[2] / "docs" / "tablero" / "contrato" / "externo.schema.json"
 LUNES = desde_iso("2026-12-07T05:00:00Z")
@@ -102,4 +102,58 @@ def test_un_friaje_no_es_un_aviso_de_lluvia(fen, es_lluvia):
     ctx.pedir = lambda clave, _url: _mapa(460, 1, HOY, fen=fen) if clave.startswith("avisos/2026-460-1") else vacio
     lluvia, otros, _ = s._separa(ctx)
     assert (len(lluvia), len(otros)) == ((1, 0) if es_lluvia else (0, 1))
-    assert ("2026-460" in ctx.estado.get(dias.MEMORIA, {})) is es_lluvia
+    assert bool(ctx.estado[dias.MEMORIA]["2026-460"]) is es_lluvia
+
+
+def _con(servidor, ahora: str, estado: dict):
+    ctx = contexto(ahora, estado=estado)
+    ctx.pedir = servidor
+    return ctx
+
+
+def _falla_en(num: int, avisos: dict):
+    """El servidor de siempre, que se cae al pedirle ese número."""
+    servidor = Servidor(avisos)
+
+    def pedir(clave: str, url: str) -> bytes:
+        if f"-{num}-" in clave:
+            raise FuenteCaida("se cayó")
+        return servidor(clave, url)
+    return pedir
+
+
+def test_un_aviso_leido_antes_de_una_falla_no_se_pierde_de_la_cuenta():
+    """Se guardaba como terminado y su resumen no: a la siguiente corrida nadie lo volvía a pedir, y contaba cero."""
+    avisos = {(2026, n): HOY for n in range(545, 556)}
+    estado = {"avisos": {"2026": {"ultimo": 555, "fin": {}}}}
+    with pytest.raises(FuenteCaida):
+        s.avisos(_con(_falla_en(551, avisos), "2026-12-26T15:00:00Z", estado))
+    s.avisos(_con(Servidor(avisos), "2026-12-26T15:00:00Z", estado))
+    antes, ahora = (_dia(_cuentas(e, "2026-12-26T15:00:00Z")["nuevos"], HOY) for e in ({}, estado))
+    assert ahora - antes == 11
+
+
+def test_uno_ya_terminado_que_nadie_anoto_se_vuelve_a_pedir():
+    """Lo que dejó en la memoria la versión anterior, que no llevaba esta cuenta."""
+    estado = {"avisos": {"2026": {"ultimo": 555, "fin": {"547": "2026-12-25T04:59:59Z"}}}}
+    s.avisos(_con(Servidor({(2026, n): HOY for n in range(545, 556)}), "2026-12-26T15:00:00Z", estado))
+    assert estado[dias.MEMORIA]["2026-547"]["desde"] == HOY
+
+
+def test_sin_memoria_en_enero_no_hay_cuenta_hasta_leer_los_que_faltan():
+    """Con la memoria perdida solo se leen los 15 últimos del año: los demás no son días sin avisos."""
+    avisos = {**{(2026, n): "2026-12-30" for n in range(1, 571) if n != 560}, **{(2027, n): "2027-01-19" for n in range(1, 31)}}
+    estado: dict = {}
+    corridas = [s.avisos(_con(Servidor(avisos), "2027-01-20T15:00:00Z", estado)) for _ in range(4)]
+    dichos = [[c for c, _ in r.avisos] for r in corridas]
+    assert dichos == [["tablero-avisos-sin-contar"]] * 2 + [[]] * 2
+    van = _cuentas(estado, "2027-01-21T15:00:00Z")["nuevos"]
+    assert (_dia(van, "2026-12-30"), _dia(van, "2027-01-19")) == (25, 30), "del 545 al 570 sin el 560, que no existe"
+
+
+def test_mientras_falta_uno_la_cuenta_no_sale_y_los_avisos_de_hoy_si():
+    avisos = {(2026, n): "2026-12-23" for n in range(545, 581)}
+    estado = {"avisos": {"2026": {"ultimo": 580, "fin": {}}}}
+    lectura = s.avisos(_con(_falla_en(550, avisos), AHORA, estado))
+    assert [c for c, _ in lectura.avisos] == ["tablero-avisos-sin-contar"] and "acumulado" not in estado
+    assert next(i["valor"] for i in lectura.indicadores if i["id"] == dias.FILA) == 0
