@@ -135,7 +135,7 @@ El mismo PR 496, en borrador y al día con main, con: capturas a 1366 × 768, 13
 | El color y su razón | [`cortes-gravedad.js`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/public/assets/js/tablero/cortes-gravedad.js#L20), [`cortes-periodo.js`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/public/assets/js/tablero/cortes-periodo.js#L94) | El corte de hoy y el de cada periodo |
 | «Hoy», semana, mes y desde el 1 de noviembre | [`periodo.js`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/public/assets/js/tablero/periodo.js), [`periodo-temas.js`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/public/assets/js/tablero/periodo-temas.js) | El total y su cambio en cantidad y en %. Un precio no se suma: se promedia |
 | El mapa | [`mapa.js`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/public/assets/js/tablero/mapa.js), [`capas.js`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/public/assets/js/tablero/capas.js) | Su `mapa()` ya usa `mapaPais`: sigan así, y vean la trampa del mapa |
-| Los lectores | [`ext_midagri.py`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/python/enso/tablero/ext_midagri.py), [`ext_precios.py`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/python/enso/tablero/ext_precios.py), [`ext_alimentos.py`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/python/enso/tablero/ext_alimentos.py), [`ext_inei.py`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/python/enso/tablero/ext_inei.py) | El molde para una fuente nueva |
+| Los lectores | [`ext_mtc.py`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/python/enso/tablero/ext_mtc.py) (vías), [`ext_minem.py`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/python/enso/tablero/ext_minem.py) (emergencias), [`ext_midagri.py`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/python/enso/tablero/ext_midagri.py), [`ext_precios.py`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/python/enso/tablero/ext_precios.py), [`ext_alimentos.py`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/python/enso/tablero/ext_alimentos.py), [`ext_inei.py`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/python/enso/tablero/ext_inei.py) | El molde para una fuente nueva |
 | El contrato | [`externo.schema.json`](https://github.com/PillB/observatorio-enso-peru/blob/6ce26e346c1bc118c01b00303c33012ae485e55d/docs/tablero/contrato/externo.schema.json) | La `dimension` ya existe: `alimentos` |
 
 ### Trampas que ya nos costaron tiempo
@@ -174,7 +174,7 @@ Si una de esas pruebas supone algo que su página no tiene, escriban un caso pro
 
 ```bash
 node --test tests/js/tablero*.test.mjs
-python -m pytest -q -n 4 -m browser tests/test_tablero_alimentario.py tests/test_tablero_anchos.py tests/test_tablero_personal.py tests/test_tablero_publico.py
+python -m pytest -q -n 4 -m browser tests/test_tablero_alimentario.py tests/test_tablero_anchos.py tests/test_tablero_personal.py tests/test_tablero_publico.py tests/test_tablero_acceso.py
 python -m pytest -q -n 4 -m browser tests/test_tablero_estilos.py tests/test_tablero_lectura.py
 python -m pytest -q tests/test_ci_gate.py tests/test_rondas_registradas.py tests/test_review_roles.py
 python -m tools.complexity --report 10
@@ -189,7 +189,7 @@ python -m tools.architecture --check
 - [ ] «Deshacer estos cambios» y «Volver a la vista original» funcionan, y todo queda al recargar.
 - [ ] Donde haya serie: «Hoy», última semana, último mes y desde el 1 de noviembre, con el cambio en cantidad y en %. Donde no, dice desde cuándo hay datos.
 - [ ] Cada número abre su explicación, con fuente y fecha.
-- [ ] La lista dice a quién primero, por qué y por dónde se llega; con un dato vencido, el orden no mejora a nadie.
+- [ ] La lista dice a quién primero, por qué y por dónde se llega; que un dato venza no quita una alerta sin resolver.
 - [ ] «Cómo amaneció» se ve igual que antes.
 - [ ] Las pruebas de arriba pasan, también en GitHub.
 
