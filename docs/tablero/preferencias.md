@@ -11,6 +11,7 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | «Cómo amaneció» | Cambiar el ancho de cada sección, o dar casi toda la pantalla a una o a dos ([ronda](../rondas/2026-12-29-ancho-de-las-secciones.md)) | Se arrastra el borde entre dos; o «Personalizar», «Ancho de las secciones» |
 | «Cómo amaneció», «Indicadores» y la sala | Mirar lo que suma desde el 1 de noviembre, el último mes, la última semana o solo hoy ([ronda](../rondas/2026-12-29-totales-por-periodo.md)) | Los botones de «Frente externo»; en la sala, el de abajo |
 | Las dos pantallas y la sala | Ver una marca de color junto a cada número; de siempre no se ven ([ronda](../rondas/2026-12-29-sin-marcas-de-color.md)) | «Personalizar», «Marcas de color» |
+| Todo el Tablero, también la sala | Elegir uno de seis estilos y el modo claro, oscuro o según el equipo; de siempre, el del sitio ([ronda](../rondas/2026-12-30-estilos-a-elegir.md)) | «Personalizar», «Aspecto» |
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
 | «Cómo amaneció» | Ordenar y quitar temas de «Frente externo» y bloques de «Frente interno» | «Personalizar» |
 | «Cómo amaneció» | Cambiar entre seis diseños, y compararlos sobre la pantalla con los datos del día | «Personalizar», «Diseño» |
@@ -35,7 +36,7 @@ nivel; el que solo trae un conteo, no (T180). Al pie de la sección
 se lee cada día qué está fuera, con su cifra de hoy, y «Mostrar todo». La cabecera dice «Vista personal».
 
 **Lo que no cambia nunca.** El titular, las comparaciones, los detalles, la hoja impresa y el Modo sala salen de la vista
-completa. La sala solo sigue si se ven las marcas de color; en papel salen siempre. Ningún dato se pide, se borra ni se envía.
+completa. La sala sigue el aspecto y si se ven las marcas de color; en papel sale siempre el estilo de siempre, en claro, con las marcas. Ningún dato se pide, se borra ni se envía.
 
 ## Los números de cada tema
 
@@ -123,6 +124,8 @@ De siempre, el peor de sus indicadores. Cada persona puede elegir otra cuenta y 
 Lo que pone una institución no se puede bajar. Lo que falta no cuenta como verde. Lo que quede tapado se dice: «1 en rojo no se refleja».
 
 ## Cómo está hecho
+
+Para unir ramas, agregar un estilo o una opción y saber qué comprobar: [Integrar cambios en «Personalizar»](personalizar-integrar.md).
 
 | Archivo | Qué decide |
 |---|---|

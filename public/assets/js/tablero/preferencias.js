@@ -1,8 +1,9 @@
 // Lo que cada persona elige ver y en qué orden. Solo presentación: nunca los datos, los permisos ni las reglas de gravedad.
-// Se guarda en este navegador: identificadores de secciones, temas, diseño e indicadores, si quiere ver las marcas de color, un peso de 0 a 2 de lo que se quitó, cómo se calcula el color de cada tema, y de cada
+// Se guarda en este navegador: identificadores de secciones, temas, diseño e indicadores, si quiere ver las marcas de color, su estilo y su modo claro u oscuro, un peso de 0 a 2 de lo que se quitó, cómo se calcula el color de cada tema, y de cada
 // fórmula, su límite y los departamentos que elige. Nunca un dato, un resultado ni un nombre (docs/tablero/preferencias.md).
 import { revisaAnchos } from './anchos.js';
 import { DE_BASE, disenoDe } from './disenos.js';
+import { ESTILO_BASE, esModo, estiloDe, MODO_BASE } from './estilos.js';
 import { CUANTAS, revisaFormula } from './formulas.js';
 import { DE_BASE_NIVEL, METODOS, PESOS } from './nivel-tema.js';
 import { DE_BASE_PERIODO, esPeriodo } from './periodo.js';
@@ -28,11 +29,12 @@ const CON_ORDEN = ['amanecio', 'viene', 'tarjetas', 'bloques', 'temas'];
 const SE_OCULTAN = ['tarjetas', 'bloques', 'temas'];
 /** ``ocultos``: qué quitó la persona y cuánto pesaba al quitarlo (``gravedad``, en disposicion.js): si empeora, vuelve. */
 /** ``marcas``: si quiere ver las marcas de color junto a los números. De siempre no se ven. */
+/** ``estilo`` y ``modo``: el aspecto (estilos.js). */
 /** ``anchos``: las partes de cada sección de «Cómo amaneció» (anchos.js); vacío, los de siempre. */
 /** ``niveles``: de cada tema, cómo se calcula su color y los pesos que no son 1; solo si no es lo de siempre. */
 /** ``numeros``: los elegidos de cada tema, solo si no son los de siempre. ``formulas``: las que armó, se vean o no. */
 /** ``periodo``: qué periodo se mira (periodo.js). No es parte de la vista: elegirlo no la vuelve personal, y «Volver a la vista original» no lo cambia. */
-export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: DE_BASE, numeros: {}, formulas: [], niveles: {}, anchos: {}, marcas: false, periodo: DE_BASE_PERIODO });
+export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: DE_BASE, numeros: {}, formulas: [], niveles: {}, anchos: {}, marcas: false, estilo: ESTILO_BASE, modo: MODO_BASE, periodo: DE_BASE_PERIODO });
 
 // --- El orden ------------------------------------------------------------------------------------------------------
 
@@ -64,6 +66,8 @@ export function conPliegue(pref, id, plegada) {
   return { ...pref, plegadas: plegada && SE_PLIEGAN.includes(id) && !esLaUltima(demas, id) ? [...demas, id] : demas };
 }
 export const conMarcas = (pref, marcas) => ({ ...pref, marcas });
+export const conEstilo = (pref, id) => ({ ...pref, estilo: estiloDe(id).id });
+export const conModo = (pref, modo) => ({ ...pref, ...aspectoDe(pref.estilo, modo) });
 export const conPeriodoDe = (pref, periodo) => ({ ...pref, periodo });
 export const conAnchos = (pref, anchos) => ({ ...pref, anchos });
 /** Una vista ya hecha (anchos.js, REPARTOS). Lo plegado en «Lo que viene» no cambia. */
@@ -106,7 +110,8 @@ export function sinFormula(pref, id) {
 }
 
 /** ¿Se ve como siempre? Sus fórmulas guardadas no cambian lo que se ve. */
-export const seVeDeSiempre = (pref) => pref.diseno === DE_BASE && !pref.marcas && !Object.keys(pref.numeros).length && !Object.keys(pref.niveles).length && !Object.keys(pref.anchos).length && pref.plegadas.join() === DE_SIEMPRE.plegadas.join() && Object.values(pref.orden).every((l) => !l.length) && Object.values(pref.ocultos).every((o) => !Object.keys(o).length);
+const conSuAspecto = (pref) => pref.marcas || pref.estilo !== ESTILO_BASE || pref.modo !== MODO_BASE;
+export const seVeDeSiempre = (pref) => pref.diseno === DE_BASE && !conSuAspecto(pref) && !Object.keys(pref.numeros).length && !Object.keys(pref.niveles).length && !Object.keys(pref.anchos).length && pref.plegadas.join() === DE_SIEMPRE.plegadas.join() && Object.values(pref.orden).every((l) => !l.length) && Object.values(pref.ocultos).every((o) => !Object.keys(o).length);
 
 export const esDeSiempre = (pref) => seVeDeSiempre(pref) && !pref.formulas.length && pref.periodo === DE_BASE_PERIODO;
 /** «Volver a la vista original» no borra las fórmulas: armarlas costó, y sin elegirlas no se ven. */
@@ -134,11 +139,13 @@ const sinHuerfanos = (pesos, formulas) => Object.fromEntries(Object.entries(peso
 export const numerosDe = (numeros, formulas) => Object.fromEntries(Object.entries(numeros).map(([t, ids]) => [t, TEMAS.some((x) => x.id === t) ? ids.filter(quedaEn(formulas)) : []]).filter(([, ids]) => ids.length));
 const nivelesDe = (x, formulas) => (esObjeto(x) ? Object.fromEntries(Object.entries(x).filter(esNivel).map(([t, { metodo, pesos }]) => [t, { metodo, pesos: sinHuerfanos(pesos, formulas) }]).filter(([, x]) => x.metodo !== DE_BASE_NIVEL || Object.keys(x.pesos).length)) : {});
 
+const aspectoDe = (estilo, modo) => ({ estilo: estiloDe(estilo).id, modo: esModo(modo) ? modo : MODO_BASE });
+
 /** Lo que se agregó después: una vista guardada antes no lo trae. Una fórmula que ya no se entiende se salta y no se lleva la vista entera. */
-function agregado({ diseno, numeros = {}, formulas = [], niveles = {}, anchos = {}, marcas = false, periodo }) {
+function agregado({ diseno, numeros = {}, formulas = [], niveles = {}, anchos = {}, marcas = false, estilo, modo, periodo }) {
   if (!esObjeto(numeros) || !Object.entries(numeros).every(([t, ids]) => esId(t) && esLista(ids)) || !Array.isArray(formulas)) return null;
   const validas = formulas.map(revisaFormula).filter(Boolean), son = validas.filter((f, k) => validas.findIndex((g) => g.id === f.id) === k).slice(0, CUANTAS);
-  return { diseno: disenoDe(diseno).id, numeros: numerosDe(numeros, son), formulas: son, niveles: nivelesDe(niveles, son), anchos: revisaAnchos(anchos), marcas: marcas === true, periodo: esPeriodo(periodo) ? periodo : DE_BASE_PERIODO };
+  return { diseno: disenoDe(diseno).id, numeros: numerosDe(numeros, son), formulas: son, niveles: nivelesDe(niveles, son), anchos: revisaAnchos(anchos), marcas: marcas === true, ...aspectoDe(estilo, modo), periodo: esPeriodo(periodo) ? periodo : DE_BASE_PERIODO };
 }
 
 /** Si lo guardado las pliega todas, «Frente externo» se abre: lleva los avisos. */
