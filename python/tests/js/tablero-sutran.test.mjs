@@ -118,3 +118,12 @@ test('con la SUTRAN debajo el titular dice que su cifra es del MTC, también con
     assert.match(detalle(docs(sinCierres, { ...SUTRAN, datosHasta: null }), pestana), /<strong>Ningún tramo cerrado[^<]* en las vías nacionales<\/strong>/, pestana);
   }
 });
+
+test('un departamento sin cierres del MTC no sale «sin alertas» si la SUTRAN las tiene', () => {
+  const cero = { ...MTC[0], id: 'vias:04', valor: 0, ambito: { nivel: 'departamento', codigo: '04', nombre: 'Arequipa' } };
+  for (const l of [[cero, OCONA], [...MTC, cero, OCONA]]) {
+    const t = detalle(docs(l));
+    assert.ok(t.includes('1 lugar sin vías cerradas según el MTC<') && !/sin vías cerradas ni alertas|Ningún lugar con alertas/.test(t), t);
+  }
+  assert.ok(detalle(docs([...MTC, cero], { ...SUTRAN, datosHasta: null })).includes('sin vías cerradas ni alertas'));
+});
