@@ -95,6 +95,49 @@ def test_el_boton_se_recuerda_y_se_quita_y_la_ventana_se_baja_al_abrirla(site, b
 
 
 @pytest.mark.browser
+def test_quitar_el_boton_vale_aunque_la_direccion_lo_encendiera(site, browser):  # noqa: F811
+    with visita(browser, site[0], NOTICIAS, busca="?sitio=A&pruebas=1") as pg:
+        abre(pg)
+        pg.get_by_role("button", name="Quitar el botón de este navegador").click()
+        assert "pruebas" not in pg.url and f"/?sitio=A{NOTICIAS}" in pg.url
+        pg.reload()
+        pg.wait_for_selector("#main h1")
+        pg.wait_for_timeout(500)
+        assert pg.locator("#rep-boton").count() == 0
+
+
+# El navegador tarda en guardar: la escritura que agrega el reporte espera a que la prueba la suelte.
+LENTO = """() => {
+  const add = IDBObjectStore.prototype.add;
+  IDBObjectStore.prototype.add = function (r) {
+    const t = this;
+    const gira = () => { if (window.sigue) add.call(t, r); else t.count().onsuccess = gira; };
+    window.guardando = true;
+    gira();
+  };
+}"""
+
+
+@pytest.mark.browser
+def test_lo_que_se_escribe_mientras_guarda_no_vuelve_como_borrador(site, browser):  # noqa: F811
+    with visita(browser, site[0]) as pg:
+        abre(pg)
+        llena(pg)
+        pg.evaluate(LENTO)
+        titulo = pg.locator("#rep-titulo")
+        pg.get_by_role("button", name="Guardar el reporte").click()
+        titulo.focus()
+        pg.keyboard.type(" y algo más")
+        pg.evaluate("window.sigue = window.guardando === true")
+        pg.wait_for_selector(".rep-lista > li")
+        pg.wait_for_timeout(200)
+        pg.reload()
+        abre(pg)
+        assert pg.locator("#rep-titulo").input_value() == ""
+        assert pg.locator("[data-parte=lista]").inner_text() == "Mis reportes (1)"
+
+
+@pytest.mark.browser
 def test_recargar_no_pierde_lo_escrito_ni_la_pantalla_de_ese_momento(site, browser):  # noqa: F811
     with visita(browser, site[0], NOTICIAS) as pg:
         abre(pg)
