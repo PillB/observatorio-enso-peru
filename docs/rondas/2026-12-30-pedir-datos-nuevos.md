@@ -21,7 +21,7 @@ avisa y no se pide; entre todos, una cada media hora; y si la de siempre está p
 | Cómo podría fallar | Qué pasa |
 |---|---|
 | Dos personas aprietan a la vez | Fixed: entra una reserva; la otra lee «en curso» |
-| Se corta el servidor entre la reserva y la respuesta | Fixed: la reserva vence en un minuto para «en curso», cuenta para la media hora porque pudo haber salido, y no gasta el turno de la persona |
+| Se corta el servidor entre la reserva y la respuesta | Fixed: la reserva vence en un minuto para «en curso», cuenta para la media hora porque pudo haber salido. Desde los [arreglos](2026-12-30-pedir-datos-arreglos.md) también gasta el turno de la persona (T730) |
 | Se promete la lectura de siempre y el reloj está detenido: el pedido quedaría en cola para siempre | Fixed: un turno que pasó sin traer nada no se vuelve a prometer |
 | Una corrida que va a terminar sin leer nada se toma por una lectura en curso | Fixed: el reloj aplica la misma regla de 45 minutos que `tablero-turno.cjs` |
 | Insistir con «en cola» para gastar los pedidos a GitHub | Fixed: esa respuesta se guarda hasta su hora y no se vuelve a preguntar |

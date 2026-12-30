@@ -12,7 +12,7 @@
 import { rolesConVista, rolesDelSecreto, ROLES, vistaDeRoles } from './tablero-permisos.js';
 import { fail, noTable, nowIso, readUsers } from './sesion.js';
 import { leeSalud } from '../../public/admin/tablero-accesos.js';
-import { crearTablas, horaZ, modo, SOLO_DEL_PANEL } from './tablero-base.js';
+import { ACTUALIZACIONES, crearTablas, horaZ, modo, SOLO_DEL_PANEL } from './tablero-base.js';
 import { limpiezaDeIngresos } from './tablero-ingresos.js';
 
 export const DEL_PANEL = 'panel:';
@@ -101,6 +101,8 @@ export const limpiezaDeCuentas = ({ TABLERO_DB: db }) => [
   db.prepare('DELETE FROM invitaciones WHERE vence_en <= ?').bind(nowIso()),
   db.prepare(SOLO_DEL_PANEL),
   limpiezaDeIngresos(db),
+  db.prepare(ACTUALIZACIONES),
+  db.prepare('DELETE FROM actualizaciones WHERE en < ?').bind(Date.now() - 864e5), // quién pidió datos y cuándo: un día (tablero-actualizacion.js)
   db.prepare('DELETE FROM vistos WHERE token_hash NOT IN (SELECT token_hash FROM sesiones)'),
   db.prepare("UPDATE cuentas SET nombre = NULL, correo = NULL WHERE estado = 'baja' AND (nombre IS NOT NULL OR correo IS NOT NULL) AND cambiada_en < ?")
     .bind(horaZ(Date.now() - DATOS_DE_BAJA_DIAS * 864e5)),

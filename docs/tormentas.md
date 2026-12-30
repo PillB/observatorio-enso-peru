@@ -152,6 +152,9 @@ Escrito el 28 de diciembre de 2026, antes de pasar por esta cuenta una sola imag
 aviso de 3 a 6 horas; esta, cuánto vale un pronóstico propio del radar para la próxima hora o dos. Lo calcula `python/enso/radar/`, lo examina
 `python/tools/radar_examen.py`, y las críticas están en D11.
 
+`python/tools/radar_dia.py` cuenta cómo le fue en un rato dado (un día de prueba, una tormenta), en las capitales de distrito: qué anunció, qué vio después el
+radar, y qué habría acertado dejar la lluvia donde estaba. No da porcentajes: un día no alcanza. Lo que es cerro lo decide con las imágenes de antes, hasta 7 días. `radar_nueva.py` cuenta, donde no llovía, quién avisó la lluvia que llegó: moverla o el pronóstico por satélite.
+
 - **La sección sale siempre, en Piura y en Lima.** Muestra la hora de la imagen, lo que llueve ahora, hacia dónde va cada mancha, a qué velocidad, si crece, y a
   qué hora llegaría. Lo que deciden las pruebas es si además se dice un porcentaje, y hasta cuántos minutos.
 - **De Lima, por ahora, solo se dice que no se le puede creer al radar.** Marca lluvia donde el satélite no ve ninguna (abajo, «El satélite hace de árbitro»). Su

@@ -34,7 +34,7 @@ from enso.fetch import Fetcher
 from enso.reach import Robots
 from enso.tablero import externo
 from tools import (build_aguas, build_capas_mapa, build_escenario_distritos, build_historico, build_limites, build_lugares,
-                   capture_sources, collector_check, peru_collector, probe_feeds, probe_sources, scrape_ladder)
+                   build_rios_tablero, capture_sources, collector_check, peru_collector, probe_feeds, probe_sources, scrape_ladder)
 
 REPO = ROOT.parent
 GOB = "https://files.minsa.gob.pe/s/abc/download"
@@ -124,6 +124,7 @@ PUERTAS_FIJAS = {
     "escenario por distrito (CENEPRED)": (lambda c, tmp: build_escenario_distritos.download(c, tmp, "102"), 2),
     "límites (INDECI)": (lambda c, tmp: build_limites._download_indeci(c), len(build_limites.INDECI_LAYERS)),
     "lugares (IDEP)": (lambda c, tmp: build_lugares.download(c, pause=0), 2 * len(build_lugares.LAYERS)),
+    "ríos del Tablero (IDEP)": (lambda c, tmp: build_rios_tablero.descarga(c, tmp), 2 * len(build_rios_tablero.CAPAS)),  # la cuenta y la página
     "API con clave (SENAMHI)": (lambda c, tmp: senamhi_copia.copia(c, Robots(c), "inventada1", espera=lambda s: None),
                                 len(senamhi_copia.RUTAS)),
 }
@@ -438,6 +439,7 @@ LEEN_ROBOTS = {
     "tools/build_historico.py": "-:1 fetch:2 robots_check:7",
     "tools/build_limites.py": "-:1 _download:2 _download.get:2 _download_indeci:4",
     "tools/build_lugares.py": "-:1 download:5",
+    "tools/build_rios_tablero.py": "-:1 _pide:3 _baja_capa:4 descarga:4",
     "tools/build_registry.py": "main:5",
     "tools/build_ubigeo.py": "-:1 _download:5",
     "tools/capture_sources.py": "-:1 _archive:6 _get:5 capture_current:10 capture_history:7 main:4",

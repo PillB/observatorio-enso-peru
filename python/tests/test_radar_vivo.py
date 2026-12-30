@@ -2,7 +2,11 @@
 from __future__ import annotations
 
 import json
+import os
+import plistlib
 import subprocess
+import sys
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -302,13 +306,145 @@ def mac(tmp_path, monkeypatch):
 
 
 def test_al_instalar_avisa_al_que_baja_y_corre_dos_minutos_despues_que_el(mac):
-    import plistlib
-
     rv.instala(mac.raiz / "radar_vivo")
     tarea = plistlib.loads((mac.raiz / "LaunchAgents" / f"{rv.ETIQUETA}.plist").read_bytes())
     assert [x["Minute"] for x in tarea["StartCalendarInterval"]] == list(range(2, 60, 5))
     assert equipo.lee_estado(mac.raiz / "radar")["vivo"] is True
     assert mac.tareas and all(hay for _, hay in mac.tareas), "la carpeta de launchd.log tiene que estar antes de cargar la tarea"
+
+
+def _ahora(monkeypatch, cuando: datetime) -> None:
+    class Reloj(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cuando.astimezone(tz)
+    monkeypatch.setattr(rv, "datetime", Reloj)
+
+
+@pytest.fixture
+def por_dos_semanas(mac, monkeypatch):
+    """Instalada hasta dos semanas después. ``por_dos_semanas(minutos después de esa hora)`` → lo que se envió en esa vuelta."""
+    mac.fin, tablero = HORA + timedelta(days=14), Tablero()
+    monkeypatch.setattr(rv, "una_vuelta", lambda raiz, imagenes, vuelta=rv.una_vuelta: vuelta(raiz, imagenes, tablero, lambda: rv.datetime.now(rv.UTC)))
+    _ahora(monkeypatch, HORA)
+    assert rv.main(["--instalar", "--hasta", mac.fin.astimezone().strftime("%Y-%m-%dT%H:%M")]) == 0
+
+    def _corre(minutos: float) -> list:
+        """Como la corre macOS: con lo que dice el archivo de la tarea."""
+        for nombre, valor in plistlib.loads(_corre.archivo.read_bytes())["EnvironmentVariables"].items():
+            monkeypatch.setenv(nombre, valor)
+        antes, cuando = len(tablero), mac.fin + timedelta(minutes=minutos)
+        _ahora(monkeypatch, cuando)
+        deja(mac.raiz / "radar", "PIU", PIURA, hora=cuando.replace(minute=0) - timedelta(minutes=0 if cuando.minute else 60))
+        assert rv.main([]) == 0
+        return tablero[antes:]
+    _corre.mac, _corre.archivo = mac, mac.raiz / "LaunchAgents" / f"{rv.ETIQUETA}.plist"
+    return _corre
+
+
+@pytest.fixture
+def en_mac(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "darwin")
+
+
+def test_hasta_la_hora_pedida_envia_y_sigue_instalada(en_mac, por_dos_semanas, capsys):
+    assert len(por_dos_semanas(-5)) == 1 and por_dos_semanas.archivo.exists()
+    rv.main(["--estado"])
+    assert f"se quita sola el {por_dos_semanas.mac.fin.astimezone():%Y-%m-%d a las %H:%M}" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("tarde", [0, 4, 9 * 60, 3 * 24 * 60])
+def test_pasada_la_hora_no_envia_nada_mas_y_se_quita_aunque_haya_estado_apagada(en_mac, por_dos_semanas, capsys, tarde):
+    mac = por_dos_semanas.mac
+    mac.tareas.clear()
+    assert por_dos_semanas(tarde) == []
+    assert not por_dos_semanas.archivo.exists(), "al iniciar sesión macOS carga lo que haya en esa carpeta"
+    assert equipo.lee_estado(mac.raiz / "radar")["vivo"] is False
+    assert [a for a, _ in mac.tareas] == [("bootout", f"gui/{os.getuid()}/{rv.ETIQUETA}")], "solo la suya, y al final"
+    assert rv.main(["--estado"]) == 0 and "terminó, como se pidió" in capsys.readouterr().out
+
+
+def test_si_macos_la_corta_al_quitarse_ya_no_queda_nada_por_hacer(en_mac, por_dos_semanas, monkeypatch):
+    """macOS termina al programa que pide sacar su propia tarea: todo lo demás tiene que estar hecho antes."""
+    mac = por_dos_semanas.mac
+
+    def corta(*a):
+        assert not por_dos_semanas.archivo.exists() and equipo.lee_estado(mac.raiz / "radar")["vivo"] is False
+        raise SystemExit(-15)
+    monkeypatch.setattr(equipo, "_launchctl", corta)
+    with pytest.raises(SystemExit):
+        por_dos_semanas(1)
+
+
+DE_VERDAD = """
+import sys
+from pathlib import Path
+from tools import equipo
+aqui = Path(sys.argv[1])
+equipo.ruta_plist = lambda _: aqui / "tarea.plist"
+with (aqui / "vueltas").open("a") as f:
+    f.write("una ")
+if (aqui / "ya es la hora").exists():
+    equipo.se_quita_sola(sys.argv[2])
+"""
+
+
+def _espera(que, segundos: int = 60) -> bool:
+    limite = time.monotonic() + segundos
+    while not (paso := que()) and time.monotonic() < limite:
+        time.sleep(0.5)
+    return bool(paso)
+
+
+@pytest.mark.skipif(sys.platform != "darwin" or not os.environ.get("GITHUB_ACTIONS"), reason="carga una tarea de verdad en macOS: solo en las máquinas de GitHub")
+def test_en_macos_de_verdad_vuelve_al_iniciar_sesion_y_despues_de_quitarse_no(tmp_path, monkeypatch):
+    """Iniciar sesión es cargar los archivos de LaunchAgents: se saca la tarea sin tocar su archivo, como al apagar, y se carga otra vez."""
+    etiqueta, archivo = f"io.github.pillb.observatorio-enso.prueba-{os.getpid()}", tmp_path / "tarea.plist"
+    lugar, vueltas = f"gui/{os.getuid()}/{etiqueta}", tmp_path / "vueltas"
+    monkeypatch.setattr(equipo, "ruta_plist", lambda _: archivo)
+    orden = [sys.executable, "-c", DE_VERDAD, str(tmp_path), etiqueta]
+    equipo.programa_tarea(etiqueta, equipo.plist(etiqueta, orden, 300, tmp_path / "raiz", {"PYTHONPATH": str(rv.AQUI)}))
+    try:
+        assert _espera(lambda: vueltas.exists() and vueltas.read_text() == "una ")
+        assert equipo._launchctl("bootout", lugar).returncode == 0 and equipo._launchctl("print", lugar).returncode
+        assert _espera(lambda: equipo._launchctl("bootstrap", f"gui/{os.getuid()}", str(archivo)).returncode == 0)
+        assert _espera(lambda: vueltas.read_text() == "una una "), "al volver a iniciar sesión corre sola"
+        (tmp_path / "ya es la hora").touch()
+        equipo._launchctl("kickstart", lugar)
+        assert _espera(lambda: equipo._launchctl("print", lugar).returncode), "la tarea ya no está cargada"
+        assert not archivo.exists() and vueltas.read_text() == "una una una "
+    finally:
+        equipo._launchctl("bootout", lugar)
+
+
+def test_con_el_estado_danado_la_fecha_no_se_olvida(en_mac, por_dos_semanas):
+    (por_dos_semanas.mac.raiz / "radar_vivo/estado.json").write_text("{")
+    assert por_dos_semanas(1) == [] and not por_dos_semanas.archivo.exists()
+
+
+def test_despues_de_terminar_se_puede_instalar_otra_vez_sin_fecha(en_mac, por_dos_semanas, monkeypatch, capsys):
+    por_dos_semanas(1)
+    monkeypatch.delenv(rv.HASTA)
+    rv.instala(por_dos_semanas.mac.raiz / "radar_vivo")
+    assert len(por_dos_semanas(60)) == 1 and por_dos_semanas.archivo.exists()
+    rv.main(["--estado"])
+    assert "terminó" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("orden", [["--instalar", "--hasta", "2020-01-01T10:00"], ["--estado", "--hasta", "2099-01-01T10:00"], ["--instalar", "--hasta", "enero"]])
+def test_una_fecha_que_no_sirve_no_toca_nada(en_mac, mac, orden):
+    with pytest.raises(SystemExit):
+        rv.main(orden)
+    assert mac.tareas == [] and not (mac.raiz / "radar_vivo").exists()
+
+
+def test_cada_envio_queda_anotado_con_su_hora(corre, tmp_path):
+    """Para contar después qué se vio en la página y desde cuándo, sin suponer que salió apenas llegó la imagen."""
+    deja(corre.raiz, "PIU", PIURA)
+    corre(9)
+    corre(14)
+    [linea] = [json.loads(x) for p in (tmp_path / "vivo/registro").glob("*.jsonl") for x in p.read_text().splitlines()]
+    assert linea == {"cuando": f"{HORA + timedelta(minutes=9):%Y-%m-%dT%H:%M:%SZ}", "envio": {"PIU": f"{HORA:%Y-%m-%dT%H:%M:%SZ}"}}
 
 
 @pytest.mark.parametrize("vieja, cual", [("radar/programa/tools/radar_senamhi.py", "radar_senamhi.py"), ("radar/programa/enso/disco.py", "radar_senamhi.py"),
