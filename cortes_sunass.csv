@@ -61,7 +61,7 @@ codigo,ubigeo,departamento,provincia,distrito,direccion,inicio,retorno_previsto,
 079337,150130,Lima,Lima,San Borja,AV. GUARDIA CIVIL N 475,2026-12-30 12:00,2026-12-30 23:00,programada,Ejecución de empalme,Ejecución de empalme,670,no,no,SEDAPAL,completo,ficha,11,11,13141,rojo
 079283,150125,Lima,Lima,Puente Piedra,CA 8 MZA N2 LOTE 62,2026-12-30 12:00,2026-12-30 20:00,programada,Limpieza y desinfección de reservorio/cisterna,Limpieza y desinfección de reservorio/cisterna,1680,no,no,SEDAPAL,completo,ficha,8,8,5661,naranja
 079769,150101,Lima,Lima,Lima,URB. SAN AGUSTIN,2026-12-30 11:55,2026-12-30 17:55,imprevista,Cambio de válvula,Otros,18697,no,no,SEDAPAL,completo,modelo,6,6,12142,naranja
-079776,180301,Moquegua,Ilo,Ilo,R-1,2026-12-30 11:30,2026-12-30 16:00,imprevista,Bajo nivel de reservorio o baja presión,Otros,3307,no,no,EPS ILO,completo,regla,4.5,4.5,243,verde
+079776,180301,Moquegua,Ilo,Ilo,R-1,2026-12-30 11:30,2026-12-30 16:00,imprevista,Bajo nivel de reservorio o baja presión,Otros,3307,no,no,EPS ILO,completo,regla,4.5,14.83,243,rojo
 079772,150103,Lima,Lima,Ate,CA PRINCIPAL 2 0 M-1,2026-12-30 11:30,2026-12-30 19:30,imprevista,Rotura de tubería de agua potable,Rotura de tubería de agua potable,2156,no,no,SEDAPAL,completo,ficha,8,8,9043,naranja
 079770,150133,Lima,Lima,San Juan de Miraflores,CA LOS LIRIOS MZ K2 LT 9,2026-12-30 11:30,2026-12-30 19:00,imprevista,Fuga en conexión,Fuga en conexión,548,no,no,SEDAPAL,completo,ficha,7.5,7.5,18380,naranja
 079768,040122,Arequipa,Arequipa,Socabaya,Esquina calles Sandino con Delia Riva Pozo 2,2026-12-30 11:30,2026-12-30 14:45,imprevista,Falla de bomba o pozo,Otros,1149,no,no,SEDAPAR,completo,regla,3.25,3.25,4593,verde
@@ -90,6 +90,7 @@ codigo,ubigeo,departamento,provincia,distrito,direccion,inicio,retorno_previsto,
 079751,150118,Lima,Lima,Lurigancho,AV SAN ANTONIO 0 D-5,2026-12-30 06:30,2026-12-30 18:20,imprevista,Rotura de tubería por tercero,Rotura de tubería por tercero,3947,no,no,SEDAPAL,completo,ficha,11.83,11.83,1280,rojo
 079758,180301,Moquegua,Ilo,Ilo,concha acustica,2026-12-30 06:20,2026-12-30 11:30,imprevista,Fuga en conexión,Otros,3000,no,no,EPS ILO,completo,modelo,5.17,5.17,243,verde
 079750,150111,Lima,Lima,El Agustino,JR RIO CHEPEN 0 U-12,2026-12-30 06:00,2026-12-30 14:00,imprevista,Fuga en conexión,Fuga en conexión,1723,no,no,SEDAPAL,completo,ficha,8,8,18296,naranja
+079790,180301,Moquegua,Ilo,Ilo,R-1,2026-12-30 05:10,2026-12-30 20:00,imprevista,Bajo nivel de reservorio o baja presión,Otros,3307,no,no,EPS ILO,completo,modelo,14.83,14.83,243,rojo
 079331,150140,Lima,Lima,Santiago de Surco,AV. LOS INGENIEROS,2026-12-30 05:00,2026-12-30 21:00,programada,Limpieza y desinfección de reservorio/cisterna,Limpieza y desinfección de reservorio/cisterna,99,no,no,SEDAPAL,completo,ficha,16,16,11703,rojo
 079323,150141,Lima,Lima,Surquillo,Conjunto Habitacional Dammert Muelle,2026-12-30 05:00,2026-12-30 21:00,programada,Limpieza y desinfección de reservorio/cisterna,Limpieza y desinfección de reservorio/cisterna,115,no,no,SEDAPAL,completo,ficha,16,16,29605,rojo
 079746,150108,Lima,Lima,Chorrillos,"AL CANELO, PABLO O Q1- 01-",2026-12-29 23:15,2026-12-30 03:00,imprevista,Rotura de tubería de agua potable,Rotura de tubería de agua potable,3837,no,no,SEDAPAL,completo,ficha,3.75,3.75,9427,verde
