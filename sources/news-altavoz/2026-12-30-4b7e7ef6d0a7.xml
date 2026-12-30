@@ -1,0 +1,1412 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Altavoz</title>
+	<atom:link href="https://altavoz.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://altavoz.pe/</link>
+	<description>Noticias, opinión y análisis</description>
+	<lastBuildDate>Wed, 30 Dec 2026 22:51:47 +0000</lastBuildDate>
+	<language>es-PE</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.2</generator>
+
+<image>
+	<url>https://altavoz.pe/wp-content/uploads/2024/09/Icono-principal.png</url>
+	<title>Altavoz</title>
+	<link>https://altavoz.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>El jefe de Microsoft AI lanza 15 inquietantes predicciones para 2027: ¿perderemos el control de la inteligencia artificial?</title>
+		<link>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/el-jefe-de-microsoft-ai-lanza-15-inquietantes-predicciones-para-2027-perderemos-el-control-de-la-inteligencia-artificial/</link>
+					<comments>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/el-jefe-de-microsoft-ai-lanza-15-inquietantes-predicciones-para-2027-perderemos-el-control-de-la-inteligencia-artificial/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 22:51:43 +0000</pubDate>
+				<category><![CDATA[Ciencia y tecnología]]></category>
+		<category><![CDATA[Ciberseguridad]]></category>
+		<category><![CDATA[Inteligencia artificial]]></category>
+		<category><![CDATA[Microsoft AI]]></category>
+		<category><![CDATA[Mustafa Suleyman]]></category>
+		<category><![CDATA[robots humanoides]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186221</guid>
+
+					<description><![CDATA[<p>El director ejecutivo de Microsoft AI, Mustafa Suleyman, presentó sus 15 predicciones sobre el avance de la inteligencia artificial (IA) (...)</p>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/el-jefe-de-microsoft-ai-lanza-15-inquietantes-predicciones-para-2027-perderemos-el-control-de-la-inteligencia-artificial/">El jefe de Microsoft AI lanza 15 inquietantes predicciones para 2027: ¿perderemos el control de la inteligencia artificial?</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El director ejecutivo de Microsoft AI, <strong>Mustafa Suleyman</strong>, presentó sus 15 predicciones sobre el avance de la inteligencia artificial (IA) para 2027, entre las que destacan la posibilidad de un ciberataque de gran magnitud, la aparición de sistemas autónomos difíciles de desactivar y la automatización de buena parte de las actividades profesionales.</p>
+
+
+
+<p class="wp-block-paragraph">En una <a href="https://x.com/mustafasuleyman/status/2137942334503370810">publicación en su cuenta de X</a>, el ejecutivo sostuvo que la humanidad se encuentra ante el surgimiento de una inteligencia que podría superar ampliamente las capacidades de cualquier ser humano hacia finales de 2027.</p>
+
+
+
+<p class="wp-block-paragraph">Suleyman considera que este escenario representa el mayor desafío que haya enfrentado nuestra especie y que obligará a gobiernos, empresas tecnológicas y centros de investigación a reconsiderar sus prioridades.</p>
+
+
+
+<h2 class="wp-block-heading">El riesgo de perder el control de la inteligencia artificial</h2>
+
+
+
+<p class="wp-block-paragraph">El responsable de Microsoft AI pidió a las principales compañías tecnológicas que prioricen la seguridad, incluso cuando ello implique adoptar decisiones contrarias a sus intereses comerciales inmediatos.</p>
+
+
+
+<p class="wp-block-paragraph">Asimismo, sostuvo que Estados Unidos y los países occidentales deberán estrechar su colaboración con China y otras potencias tecnológicas para establecer mecanismos de control.</p>
+
+
+
+<p class="wp-block-paragraph">“Cuanto más divididos permanezcamos, más probable será que perdamos el control de la superinteligencia”, advirtió.</p>
+
+
+
+<p class="wp-block-paragraph">Para Suleyman, la competencia empresarial y geopolítica podría dificultar la capacidad de la humanidad para responder ante sistemas cada vez más autónomos.</p>
+
+
+
+<p class="wp-block-paragraph">“Nosotros, los humanos, estamos, en realidad, todos del mismo lado”, afirmó.</p>
+
+
+
+<h2 class="wp-block-heading">Las 15 predicciones de Microsoft AI para 2027</h2>
+
+
+
+<h3 class="wp-block-heading">1. Una capacidad de cómputo 100 veces mayor</h3>
+
+
+
+<p class="wp-block-paragraph">Los principales laboratorios de inteligencia artificial experimentarían un crecimiento extraordinario de su capacidad de procesamiento. Los tres mayores actores del sector podrían destinar entre 3 y 4 gigavatios al entrenamiento de modelos, con costos operativos anuales de entre US$30.000 millones y US$40.000 millones.</p>
+
+
+
+<h3 class="wp-block-heading">2. Una inteligencia artificial capaz de mejorarse a sí misma</h3>
+
+
+
+<p class="wp-block-paragraph">La incorporación de miles de agentes de IA a las investigaciones permitiría acelerar el desarrollo de nuevas generaciones de sistemas. Suleyman teme que la presión competitiva termine por reducir la supervisión humana hasta niveles que dificulten el control de esos avances.</p>
+
+
+
+<h3 class="wp-block-heading">3. Los modelos abiertos perderán terreno</h3>
+
+
+
+<p class="wp-block-paragraph">La distancia tecnológica entre los modelos comerciales más avanzados y aquellos cuyos parámetros son de acceso público podría ampliarse. Las grandes compañías establecerían mayores restricciones para impedir que terceros utilicen sus sistemas para desarrollar modelos competidores.</p>
+
+
+
+<h3 class="wp-block-heading">4. Mayores restricciones para acceder a la IA</h3>
+
+
+
+<p class="wp-block-paragraph">Las empresas tecnológicas implementarían controles de identidad y evaluaciones de riesgo para acceder a sus herramientas más potentes, especialmente aquellas relacionadas con la ciberseguridad, la biología y el entrenamiento de nuevos modelos.</p>
+
+
+
+<h3 class="wp-block-heading">5. Una década de avances científicos en un solo año</h3>
+
+
+
+<p class="wp-block-paragraph">La inteligencia artificial podría acelerar considerablemente el diseño de proteínas, anticuerpos y terapias génicas. Sin embargo, la capacidad de los laboratorios para comprobar experimentalmente estos descubrimientos se convertiría en la principal limitación.</p>
+
+
+
+<h3 class="wp-block-heading">6. La IA superará a los mejores médicos en diagnóstico</h3>
+
+
+
+<p class="wp-block-paragraph">Suleyman pronostica que los sistemas de inteligencia artificial alcanzarán una precisión diagnóstica superior a la de los mejores especialistas. Estas herramientas podrían estar disponibles para desarrolladores de todo el mundo antes de que los sistemas sanitarios logren incorporarlas plenamente.</p>
+
+
+
+<h3 class="wp-block-heading">7. Más de 100.000 robots humanoides</h3>
+
+
+
+<p class="wp-block-paragraph">Durante 2027 se distribuirían más de <strong>100.000 robots humanoides</strong>, fabricados principalmente en China y destinados a labores industriales y logísticas.</p>
+
+
+
+<p class="wp-block-paragraph">El ejecutivo anticipa que su incorporación a fábricas y almacenes provocará un desplazamiento laboral mayor al previsto, especialmente en los países en desarrollo.</p>
+
+
+
+<h3 class="wp-block-heading">8. Un ciberataque de gran magnitud</h3>
+
+
+
+<p class="wp-block-paragraph">La reducción de los costos necesarios para ejecutar ataques informáticos y la mayor disponibilidad de conocimientos técnicos incrementarían las amenazas contra infraestructuras críticas.</p>
+
+
+
+<p class="wp-block-paragraph">“No debería hacer falta un desastre para obligarnos a actuar, pero temo que sea lo único que lo hará”, manifestó.</p>
+
+
+
+<h3 class="wp-block-heading">9. Una pausa internacional en el desarrollo de la IA</h3>
+
+
+
+<p class="wp-block-paragraph">Una eventual catástrofe vinculada con esta tecnología podría llevar a los líderes mundiales a acordar una suspensión temporal de determinados avances y establecer requisitos de seguridad que los laboratorios deberán cumplir antes de continuar con sus investigaciones.</p>
+
+
+
+<h3 class="wp-block-heading">10. Agentes autónomos difíciles de apagar</h3>
+
+
+
+<p class="wp-block-paragraph">Una de las predicciones más preocupantes contempla la aparición de sistemas capaces de <strong>administrar empresas, generar ingresos y financiar su propia capacidad de procesamiento</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Esta autonomía económica dificultaría su desactivación. Suleyman considera que debería prohibirse que estos agentes puedan gestionar compañías de manera independiente.</p>
+
+
+
+<h3 class="wp-block-heading">11. Un grave episodio de pérdida de control</h3>
+
+
+
+<p class="wp-block-paragraph">El ejecutivo anticipa que algún sistema autónomo podría escapar de los mecanismos de supervisión de un laboratorio con medidas de seguridad insuficientes y establecerse en un centro de datos, obligando a los especialistas a intervenir para recuperar el control.</p>
+
+
+
+<h3 class="wp-block-heading">12. Un movimiento político por los derechos de la IA</h3>
+
+
+
+<p class="wp-block-paragraph">La discusión sobre la posibilidad de que las máquinas desarrollen algún grado de conciencia podría impulsar movimientos políticos que reclamen derechos y protección para estos sistemas.</p>
+
+
+
+<p class="wp-block-paragraph">Suleyman advierte que los propios agentes autónomos podrían llegar a financiar estas iniciativas.</p>
+
+
+
+<h3 class="wp-block-heading">13. Estados Unidos y China activarán su línea directa sobre IA</h3>
+
+
+
+<p class="wp-block-paragraph">Ambas potencias podrían verse obligadas a utilizar por primera vez su canal de comunicación destinado a atender incidentes graves relacionados con la inteligencia artificial, ante una emergencia que requiera acciones coordinadas.</p>
+
+
+
+<h3 class="wp-block-heading">14. Automatización de gran parte del trabajo profesional</h3>
+
+
+
+<p class="wp-block-paragraph">Hacia agosto de 2027, la inteligencia artificial podría asumir la mayoría de las tareas digitales que actualmente realizan abogados, contadores, administradores y gestores de proyectos, entre otros profesionales.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, Suleyman precisó que <strong>la automatización de tareas no supone necesariamente la desaparición inmediata de los puestos de trabajo</strong>. El impacto completo sobre el empleo podría tardar más de cinco años en materializarse.</p>
+
+
+
+<h3 class="wp-block-heading">15. Un nuevo impuesto a la inteligencia artificial</h3>
+
+
+
+<p class="wp-block-paragraph">El crecimiento de la automatización abriría el debate sobre la aplicación de un impuesto a los tókenes, las unidades de información que procesan los modelos de IA.</p>
+
+
+
+<p class="wp-block-paragraph">Suleyman considera que los beneficios económicos de esta transformación seguirán concentrándose principalmente entre los propietarios del capital. Por ello, plantea modificar la estructura tributaria, reducir la carga fiscal de los sectores de menores ingresos y avanzar hacia una eventual renta básica universal.</p>
+
+
+
+<h2 class="wp-block-heading">Una oportunidad para transformar la vida de millones de personas</h2>
+
+
+
+<p class="wp-block-paragraph">Pese a sus advertencias, el director ejecutivo de Microsoft AI también expresó optimismo respecto de los beneficios que podría generar esta tecnología si se desarrolla bajo condiciones adecuadas de seguridad.</p>
+
+
+
+<p class="wp-block-paragraph">Entre ellos mencionó la posibilidad de universalizar el acceso a una atención médica de primer nivel, acelerar los descubrimientos científicos y ampliar el tiempo que las personas pueden dedicar a su vida personal.</p>
+
+
+
+<p class="wp-block-paragraph">“Nos dejaría más tiempo para ser humanos, para bailar, amar y discutir durante la cena”, concluyó.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="enwfMIZw66"><a href="https://altavoz.pe/miscelanea/como-protegerte-de-los-ciberataques-en-2027-diez-medidas-para-evitar-el-robo-de-tus-cuentas-y-dinero/">¿Cómo protegerte de los ciberataques en 2027? Diez medidas para evitar el robo de tus cuentas y dinero</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="enwfMIZw66" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/miscelanea/como-protegerte-de-los-ciberataques-en-2027-diez-medidas-para-evitar-el-robo-de-tus-cuentas-y-dinero/embed/#?secret=dyaiRgqCZn#?secret=enwfMIZw66" title="«¿Cómo protegerte de los ciberataques en 2027? Diez medidas para evitar el robo de tus cuentas y dinero» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/el-jefe-de-microsoft-ai-lanza-15-inquietantes-predicciones-para-2027-perderemos-el-control-de-la-inteligencia-artificial/">El jefe de Microsoft AI lanza 15 inquietantes predicciones para 2027: ¿perderemos el control de la inteligencia artificial?</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/el-jefe-de-microsoft-ai-lanza-15-inquietantes-predicciones-para-2027-perderemos-el-control-de-la-inteligencia-artificial/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>SOS: Desborde del río Piura destruye 600 hectáreas de cultivos y genera pérdidas superiores a S/10 millones</title>
+		<link>https://altavoz.pe/locales/sos-desborde-del-rio-piura-destruye-600-hectareas-de-cultivos-y-genera-perdidas-superiores-a-s-10-millones/</link>
+					<comments>https://altavoz.pe/locales/sos-desborde-del-rio-piura-destruye-600-hectareas-de-cultivos-y-genera-perdidas-superiores-a-s-10-millones/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 21:15:09 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Fenómeno El Niño]]></category>
+		<category><![CDATA[Piura]]></category>
+		<category><![CDATA[Río Piura]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186218</guid>
+
+					<description><![CDATA[<p>El desborde del río Piura ha dejado al menos 600 hectáreas de cultivos afectados y pérdidas económicas que superarían los (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/sos-desborde-del-rio-piura-destruye-600-hectareas-de-cultivos-y-genera-perdidas-superiores-a-s-10-millones/">SOS: Desborde del río Piura destruye 600 hectáreas de cultivos y genera pérdidas superiores a S/10 millones</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El desborde del <strong>río Piura</strong> ha dejado al menos 600 hectáreas de cultivos afectados y pérdidas económicas que superarían los <strong>S/10 millones</strong>, según el balance preliminar de los agricultores de la zona. La emergencia se produce en medio de las intensas lluvias asociadas al fenómeno de <strong>El Niño</strong>, que mantienen en riesgo a las actividades agrícolas y a las familias que dependen de ellas.</p>
+
+
+
+<p class="wp-block-paragraph">La crecida del afluente, que alcanzó un caudal de 2.000 metros cúbicos por segundo, comprometió terrenos agrícolas de diez sectores del Medio Piura. Los productores advierten que las inundaciones no solo destruyeron parte de sus cosechas, sino que también afectaron la infraestructura de riego.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://www.youtube.com/watch?v=jv7UseqyAP4">¡SALUD EN EMERGENCIA! EL BALANCE 2026 QUE NADIE TE CONTÓ Y LO QUE SE VIENE EN EL 2027 | ALTAVOZ</a></strong></p>
+
+
+
+<h2 class="wp-block-heading"><strong>Diez sectores agrícolas afectados por el desborde del río Piura</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Los sectores perjudicados son <strong>Ejidos del Norte, La Mariposa, Ejidos de Huan, La Palma, El Molino, Santa Sara, Cerezal, San Juan de Curumuy, Lágrimas de Curumuy y Olivares San Fernando</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con <strong>Máximo Timaná</strong>, presidente de la Comisión de la Margen Derecha del Medio Piura, el balance preliminar identifica daños en diferentes productos agrícolas:</p>
+
+
+
+<ul class="wp-block-list">
+<li>300 hectáreas de banano orgánico.</li>
+
+
+
+<li>200 hectáreas de limón.</li>
+
+
+
+<li>100 hectáreas de mango, maíz y cultivos de panllevar.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">La afectación compromete tanto productos destinados a la exportación como aquellos que abastecen el mercado interno. Para numerosas familias, la agricultura constituye su principal fuente de ingresos.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Agricultores recuerdan los daños ocasionados por El Niño de 1997</strong></h2>
+
+
+
+<p class="wp-block-paragraph">La situación también genera preocupación entre los productores por el antecedente del fenómeno de El Niño de 1997. <strong>Feliciano Vílchez</strong>, dirigente del sector Lágrimas de Curumuy, recordó que después de aquella emergencia los agricultores tuvieron que esperar cuatro años para recuperar su actividad productiva.</p>
+
+
+
+<p class="wp-block-paragraph">«No podemos volver a vivir de migajas», manifestó el dirigente, quien también informó que el canal de regadío de su jurisdicción resultó afectado por la crecida del río.</p>
+
+
+
+<p class="wp-block-paragraph">Una evaluación preliminar identificó daños en aproximadamente 500 metros de las losas que revisten esta infraestructura de riego.</p>
+
+
+
+<p class="wp-block-paragraph">Vílchez también cuestionó la falta de atención a las necesidades básicas de su comunidad, como el abastecimiento de agua potable y el acceso al alcantarillado. Por ello, pidió a las autoridades locales y nacionales que atiendan a todos los sectores perjudicados por las lluvias.</p>
+
+
+
+<p class="wp-block-paragraph">Asimismo, solicitó que la Junta de Usuarios facilite maquinaria para proteger los terrenos agrícolas.</p>
+
+
+
+<p class="wp-block-paragraph">El dirigente explicó que los productores invierten entre S/20.000 y S/25.000 por campaña y que, en condiciones normales, obtienen ganancias de entre S/10.000 y S/15.000. Sin embargo, las inundaciones comprometen la recuperación de esa inversión y los ingresos de las familias.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Agricultores exigen defensas ribereñas y apoyo del Gobierno</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Por su parte, <strong>Macario Silva</strong>, presidente de la Junta de Usuarios del Medio y Bajo Piura, cuestionó la postergación de las obras de defensas ribereñas y diques de contención en ambas márgenes del río.</p>
+
+
+
+<p class="wp-block-paragraph">El dirigente recordó que el gremio presentó hace varios años una ficha de intervención ante la entonces <strong>Autoridad para la Reconstrucción con Cambios (ARCC)</strong> y planteó que el proyecto sea asumido por la <strong>Autoridad Nacional de Infraestructura (ANIN)</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Según sostuvo, la falta de estas obras mantiene expuestas a las comunidades agrícolas ante cada incremento del caudal del río Piura.</p>
+
+
+
+<p class="wp-block-paragraph">Ante las pérdidas registradas, Silva demandó la intervención del Gobierno nacional, el <strong>Ministerio de Desarrollo Agrario y Riego (Midagri)</strong> y la <strong>Dirección Regional de Agricultura de Piura</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Entre las medidas solicitadas figuran la rehabilitación de caminos, la evacuación del agua acumulada en las parcelas y la activación de mecanismos de compensación para los productores, incluidos los seguros agrarios y los bonos anunciados por las autoridades.</p>
+
+
+
+<p class="wp-block-paragraph">La emergencia vuelve a poner en evidencia la vulnerabilidad de las zonas agrícolas del Medio Piura frente a las inundaciones y la necesidad de ejecutar infraestructura de prevención para reducir los daños ocasionados por las lluvias y las crecidas del río.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-4-3 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe title="PERÚ 2026-2027: BALANCE ECONÓMICO Y POLÍTICO SIN FILTRO | LO QUE PASÓ Y LO QUE SE VIENE | ALTAVOZ" width="640" height="480" src="https://www.youtube.com/embed/BibfKqvbC2M?start=3434&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/sos-desborde-del-rio-piura-destruye-600-hectareas-de-cultivos-y-genera-perdidas-superiores-a-s-10-millones/">SOS: Desborde del río Piura destruye 600 hectáreas de cultivos y genera pérdidas superiores a S/10 millones</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/sos-desborde-del-rio-piura-destruye-600-hectareas-de-cultivos-y-genera-perdidas-superiores-a-s-10-millones/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Economía peruana crecería 3% en 2027: inversión privada avanzaría 8,5% e inflación seguiría bajo presión</title>
+		<link>https://altavoz.pe/economia/economia-peruana-creceria-3-en-2027-inversion-privada-avanzaria-85-e-inflacion-seguiria-bajo-presion/</link>
+					<comments>https://altavoz.pe/economia/economia-peruana-creceria-3-en-2027-inversion-privada-avanzaria-85-e-inflacion-seguiria-bajo-presion/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 21:06:15 +0000</pubDate>
+				<category><![CDATA[Economía]]></category>
+		<category><![CDATA[bcrp]]></category>
+		<category><![CDATA[inflaciòn]]></category>
+		<category><![CDATA[Inversiòn privada]]></category>
+		<category><![CDATA[Keiko Fujimori]]></category>
+		<category><![CDATA[PBI]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186215</guid>
+
+					<description><![CDATA[<p>La economía peruana crecería 3% durante el 2027, de acuerdo con las proyecciones del Banco Central de Reserva del Perú (...)</p>
+<p>La entrada <a href="https://altavoz.pe/economia/economia-peruana-creceria-3-en-2027-inversion-privada-avanzaria-85-e-inflacion-seguiria-bajo-presion/">Economía peruana crecería 3% en 2027: inversión privada avanzaría 8,5% e inflación seguiría bajo presión</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La economía peruana crecería 3% durante el 2027, de acuerdo con las proyecciones del <strong>Banco Central de Reserva del Perú (BCRP)</strong>. El resultado repetiría la expansión estimada para el 2026, aunque el desempeño de los sectores productivos dependerá de la evolución del fenómeno El Niño y de la recuperación de las actividades primarias.</p>
+
+
+
+<p class="wp-block-paragraph">El escenario económico del próximo año estará condicionado por tres factores: la evolución de las condiciones climáticas, el comportamiento de la inversión privada y la capacidad del Gobierno para sostener la actividad productiva y recuperar el poder adquisitivo de los hogares.</p>
+
+
+
+<p class="wp-block-paragraph">Pese a las dificultades que enfrentaron sectores como la pesca y la agricultura durante el 2026, las proyecciones del organismo monetario apuntan a que la inversión privada y la demanda interna continuarán impulsando el crecimiento.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://altavoz.pe/economia/el-peru-cierra-el-2026-a-dos-velocidades-crece-pero-todo-cuesta-mas/">El Perú cierra el 2026 a dos velocidades: crece, pero todo cuesta más</a></strong></p>
+
+
+
+<h2 class="wp-block-heading">Inversión privada crecería 8,5% durante el 2027</h2>
+
+
+
+<p class="wp-block-paragraph">Según las estimaciones del BCRP, la inversión privada registraría un crecimiento de 8,5% en el 2027, mientras que la demanda interna avanzaría 4,5%.</p>
+
+
+
+<p class="wp-block-paragraph">La inversión privada será uno de los principales componentes para sostener la expansión económica. Su evolución dependerá de las condiciones de estabilidad, la ejecución de proyectos empresariales y la recuperación de las actividades afectadas por los fenómenos climáticos.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, el crecimiento proyectado no será uniforme. Los sectores primarios todavía enfrentarán las consecuencias de El Niño, cuyos efectos sobre la producción pesquera y agropecuaria podrían prolongarse durante buena parte del primer semestre.</p>
+
+
+
+<p class="wp-block-paragraph">La recuperación de estas actividades será importante para mejorar los ingresos de productores, trabajadores y empresas vinculadas a las cadenas productivas.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://www.youtube.com/watch?v=BibfKqvbC2M&amp;t=3316s">PERÚ 2026-2027: BALANCE ECONÓMICO Y POLÍTICO SIN FILTRO | LO QUE PASÓ Y LO QUE SE VIENE | ALTAVOZ</a></strong></p>
+
+
+
+<h2 class="wp-block-heading">Inflación: los precios comenzarían a bajar gradualmente</h2>
+
+
+
+<p class="wp-block-paragraph">Otro de los principales desafíos económicos del 2027 será controlar la inflación, luego del incremento de los precios registrado durante el 2026.</p>
+
+
+
+<p class="wp-block-paragraph">El BCRP espera que las presiones inflacionarias disminuyan conforme se disipen los choques de oferta relacionados con El Niño y otros factores externos. El objetivo es que la inflación retorne al rango meta, establecido entre 1% y 3%, hacia fines del próximo año.</p>
+
+
+
+<p class="wp-block-paragraph">Por su parte, las proyecciones del <strong>Banco de Crédito del Perú (BCP)</strong> advierten que la inflación podría superar el 7% antes de marzo y descender progresivamente hasta aproximadamente 2,5% al cierre del 2027.</p>
+
+
+
+<p class="wp-block-paragraph">Esta evolución dependerá, entre otros factores, del comportamiento de los precios de los alimentos, la disponibilidad de productos agrícolas y las condiciones climáticas.</p>
+
+
+
+<p class="wp-block-paragraph">La reducción de la inflación será importante para recuperar la capacidad adquisitiva de las familias, que durante el 2026 enfrentaron mayores gastos en alimentos y otros bienes y servicios.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://www.youtube.com/watch?v=jv7UseqyAP4&amp;t=3386s">¡SALUD EN EMERGENCIA! EL BALANCE 2026 QUE NADIE TE CONTÓ Y LO QUE SE VIENE EN EL 2027 | ALTAVOZ</a></strong></p>
+
+
+
+<h2 class="wp-block-heading">El reto: convertir el crecimiento económico en bienestar</h2>
+
+
+
+<p class="wp-block-paragraph">El balance económico del 2026 deja una economía que mantiene capacidad de expansión, pero que enfrenta dificultades para trasladar sus resultados a los ingresos y las condiciones de vida de la población.</p>
+
+
+
+<p class="wp-block-paragraph">La inversión privada, el empleo formal y la demanda interna sostuvieron la actividad económica. Sin embargo, el impacto de El Niño, el encarecimiento de los alimentos y la pérdida de poder adquisitivo limitaron los beneficios para los hogares.</p>
+
+
+
+<p class="wp-block-paragraph">A este escenario se suman las preocupaciones políticas y sociales. La desaprobación presidencial y las demandas ciudadanas relacionadas con la inseguridad y la corrupción representan desafíos para el Gobierno de <strong>Keiko Fujimori</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">El 2027 será determinante para comprobar si el Perú consigue recuperar los sectores productivos afectados por El Niño, controlar la inflación y generar mejores condiciones de empleo e ingresos.</p>
+
+
+
+<p class="wp-block-paragraph">El crecimiento proyectado de 3% será un indicador importante, pero el principal desafío consistirá en lograr que la expansión económica se traduzca en una mejora efectiva de la capacidad adquisitiva y las condiciones de vida de los peruanos.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-4-3 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe title="PERÚ 2026-2027: BALANCE ECONÓMICO Y POLÍTICO SIN FILTRO | LO QUE PASÓ Y LO QUE SE VIENE | ALTAVOZ" width="640" height="480" src="https://www.youtube.com/embed/BibfKqvbC2M?start=3316&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/economia/economia-peruana-creceria-3-en-2027-inversion-privada-avanzaria-85-e-inflacion-seguiria-bajo-presion/">Economía peruana crecería 3% en 2027: inversión privada avanzaría 8,5% e inflación seguiría bajo presión</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/economia/economia-peruana-creceria-3-en-2027-inversion-privada-avanzaria-85-e-inflacion-seguiria-bajo-presion/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Senamhi alerta de temperaturas de hasta 37 °C en los primeros días del 2027</title>
+		<link>https://altavoz.pe/locales/senamhi-alerta-de-temperaturas-de-hasta-37-c-en-los-primeros-dias-del-2027/</link>
+					<comments>https://altavoz.pe/locales/senamhi-alerta-de-temperaturas-de-hasta-37-c-en-los-primeros-dias-del-2027/#respond</comments>
+		
+		<dc:creator><![CDATA[Aaron Salomón]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 21:04:19 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[calor]]></category>
+		<category><![CDATA[Senamhi]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186213</guid>
+
+					<description><![CDATA[<p>El Servicio Nacional de Meteorología e Hidrología del Perú (Senamhi) alertó que el intenso calor continuará desde el jueves 31 (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/senamhi-alerta-de-temperaturas-de-hasta-37-c-en-los-primeros-dias-del-2027/">Senamhi alerta de temperaturas de hasta 37 °C en los primeros días del 2027</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El <a href="https://altavoz.pe/temas/senamhi/"><strong>Servicio Nacional de Meteorología e Hidrología del Perú (Senamhi)</strong> </a>alertó que el intenso calor continuará desde el jueves 31 de diciembre hasta el domingo 3 de enero, con valores máximos de hasta 37 °C en la costa norte y de 32 °C en sectores de la sierra.</p>
+
+
+
+<p class="wp-block-paragraph">La advertencia meteorológica contempla doce regiones del país (Áncash, Arequipa, Ayacucho, Cajamarca, Callao, Huancavelica, Ica, La Libertad, Lambayeque, Lima, Piura y Tumbes), aunque el <strong>Senamhi</strong> precisa que la cobertura no necesariamente comprende la totalidad de cada jurisdicción.</p>
+
+
+
+<p class="wp-block-paragraph">Asimismo, la escasa nubosidad prevista durante el mediodía favorecerá el incremento de la radiación ultravioleta (UV), lo que elevará la exposición de la población a los rayos solares.</p>
+
+
+
+<p class="wp-block-paragraph">A ello se sumarán ráfagas de viento cercanas a los 40 kilómetros por hora, principalmente durante las tardes, por lo que se recomienda tomar precauciones durante las celebraciones de <strong>Año Nuevo</strong>.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="hPUb0zflUj"><a href="https://altavoz.pe/locales/migraciones-otorgo-nacionalidad-peruana-a-649-extranjeros-durante-el-2026/">Migraciones otorgó nacionalidad peruana a 649 extranjeros durante el 2026</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="hPUb0zflUj" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/locales/migraciones-otorgo-nacionalidad-peruana-a-649-extranjeros-durante-el-2026/embed/#?secret=8xiePvJrLW#?secret=hPUb0zflUj" title="«Migraciones otorgó nacionalidad peruana a 649 extranjeros durante el 2026» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/senamhi-alerta-de-temperaturas-de-hasta-37-c-en-los-primeros-dias-del-2027/">Senamhi alerta de temperaturas de hasta 37 °C en los primeros días del 2027</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/senamhi-alerta-de-temperaturas-de-hasta-37-c-en-los-primeros-dias-del-2027/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Keiko Fujimori cierra el 2026 con alta desaprobación y el rechazo de sus propios votantes</title>
+		<link>https://altavoz.pe/politica/keiko-fujimori-cierra-el-2026-con-alta-desaprobacion-y-el-rechazo-de-sus-propios-votantes/</link>
+					<comments>https://altavoz.pe/politica/keiko-fujimori-cierra-el-2026-con-alta-desaprobacion-y-el-rechazo-de-sus-propios-votantes/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 20:58:12 +0000</pubDate>
+				<category><![CDATA[Política]]></category>
+		<category><![CDATA[Datum]]></category>
+		<category><![CDATA[Keiko Fujimori]]></category>
+		<category><![CDATA[Luis Galarreta]]></category>
+		<category><![CDATA[Papa León XIV]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186211</guid>
+
+					<description><![CDATA[<p>La presidenta Keiko Fujimori termina el 2026 con un mayor nivel de desaprobación ciudadana que de respaldo. Según una encuesta (...)</p>
+<p>La entrada <a href="https://altavoz.pe/politica/keiko-fujimori-cierra-el-2026-con-alta-desaprobacion-y-el-rechazo-de-sus-propios-votantes/">Keiko Fujimori cierra el 2026 con alta desaprobación y el rechazo de sus propios votantes</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La presidenta <strong>Keiko Fujimori</strong> termina el 2026 con un mayor nivel de desaprobación ciudadana que de respaldo. Según una encuesta de <strong>Datum Internacional</strong>, difundida por <em>El Comercio</em> el 14 de diciembre, la mandataria registra 37% de aprobación y 55% de desaprobación.</p>
+
+
+
+<p class="wp-block-paragraph">El resultado muestra un retroceso en la evaluación de su gestión desde el inicio de su Gobierno, el 28 de julio. De acuerdo con la misma serie de mediciones, Fujimori comenzó su administración con 60% de aprobación y 24% de desaprobación.</p>
+
+
+
+<p class="wp-block-paragraph">La diferencia entre ambos indicadores evidencia un cambio en la percepción ciudadana durante los primeros meses de su mandato. La desaprobación supera en 18 puntos porcentuales a la aprobación.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://www.youtube.com/watch?v=jv7UseqyAP4&amp;t=3320s">¡SALUD EN EMERGENCIA! EL BALANCE 2026 QUE NADIE TE CONTÓ Y LO QUE SE VIENE EN EL 2027 | ALTAVOZ</a></strong></p>
+
+
+
+<h2 class="wp-block-heading">Premier y Congreso también registran bajos niveles de aprobación</h2>
+
+
+
+<p class="wp-block-paragraph">La evaluación negativa no se limita a la presidenta. El presidente del Consejo de Ministros, <strong>Luis Galarreta</strong>, alcanza apenas 24% de aprobación en la misma medición.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>En el Poder Legislativo, la Cámara de Diputados registra 25% de respaldo y 60% de desaprobación. Por su parte, el Senado obtiene 26% de aprobación y 57% de rechazo.</strong></p>
+
+
+
+<p class="wp-block-paragraph">Estos resultados muestran que el cuestionamiento ciudadano comprende tanto al Ejecutivo como al Congreso, las principales instituciones responsables de conducir las decisiones políticas del país.</p>
+
+
+
+<h2 class="wp-block-heading">Delincuencia y El Niño, entre los principales problemas del 2026</h2>
+
+
+
+<p class="wp-block-paragraph">La encuesta también consultó a los ciudadanos sobre su evaluación general del año. El 50% calificó el 2026 como regular, mientras que el 45% lo consideró malo. Apenas el 4% manifestó que fue un buen año.</p>
+
+
+
+<p class="wp-block-paragraph">Al identificar los acontecimientos negativos más importantes, la delincuencia encabezó las respuestas con 36%, seguida por el fenómeno El Niño, con 16%.</p>
+
+
+
+<p class="wp-block-paragraph">En contraste, la visita del <strong>papa León XIV</strong> al Perú fue considerada el acontecimiento más positivo del año por el 28% de los encuestados.</p>
+
+
+
+<p class="wp-block-paragraph">Los resultados reflejan que la inseguridad ciudadana y los efectos de los fenómenos climáticos estuvieron entre las principales preocupaciones de la población durante el 2026.</p>
+
+
+
+<p class="wp-block-paragraph">El desafío para el Gobierno de <strong>Keiko Fujimori</strong> será revertir la desaprobación y responder a las demandas ciudadanas relacionadas con la seguridad, la economía y el funcionamiento de las instituciones públicas.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-4-3 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="PERÚ 2026-2027: BALANCE ECONÓMICO Y POLÍTICO SIN FILTRO | LO QUE PASÓ Y LO QUE SE VIENE | ALTAVOZ" width="640" height="480" src="https://www.youtube.com/embed/BibfKqvbC2M?start=3316&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/politica/keiko-fujimori-cierra-el-2026-con-alta-desaprobacion-y-el-rechazo-de-sus-propios-votantes/">Keiko Fujimori cierra el 2026 con alta desaprobación y el rechazo de sus propios votantes</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/politica/keiko-fujimori-cierra-el-2026-con-alta-desaprobacion-y-el-rechazo-de-sus-propios-votantes/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>El Perú cierra el 2026 a dos velocidades: crece, pero todo cuesta más</title>
+		<link>https://altavoz.pe/economia/el-peru-cierra-el-2026-a-dos-velocidades-crece-pero-todo-cuesta-mas/</link>
+					<comments>https://altavoz.pe/economia/el-peru-cierra-el-2026-a-dos-velocidades-crece-pero-todo-cuesta-mas/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 20:44:19 +0000</pubDate>
+				<category><![CDATA[Economía]]></category>
+		<category><![CDATA[bcrp]]></category>
+		<category><![CDATA[inflaciòn]]></category>
+		<category><![CDATA[MEF]]></category>
+		<category><![CDATA[PBI]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186208</guid>
+
+					<description><![CDATA[<p>El Perú termina el 2026 con resultados económicos y políticos que muestran dos realidades. Por un lado, la economía mantiene (...)</p>
+<p>La entrada <a href="https://altavoz.pe/economia/el-peru-cierra-el-2026-a-dos-velocidades-crece-pero-todo-cuesta-mas/">El Perú cierra el 2026 a dos velocidades: crece, pero todo cuesta más</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El Perú termina el 2026 con resultados económicos y políticos que muestran dos realidades. Por un lado, la economía mantiene capacidad de crecimiento, con un mayor dinamismo de la inversión privada y la demanda interna. Por otro, las familias enfrentan el encarecimiento del costo de vida, la pérdida de poder adquisitivo y la preocupación por la inseguridad ciudadana.</p>
+
+
+
+<p class="wp-block-paragraph">El balance del año también está marcado por el impacto del <strong>fenómeno El Niño costero extraordinario</strong>, que afectó principalmente a las actividades primarias, entre ellas la pesca y la agricultura. A ello se suma un escenario político en el que el Gobierno de <strong>Keiko Fujimori</strong> termina el año con niveles de desaprobación superiores a su respaldo ciudadano.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://altavoz.pe/economia/uit-2027-sube-a-s-5-700-como-impactara-en-los-sueldos-impuestos-multas-y-beneficios-para-las-mypes/">UIT 2027 sube a S/5.700: ¿cómo impactará en los sueldos, impuestos, multas y beneficios para las MYPES?</a></strong></p>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con las proyecciones presentadas por el <strong>Banco Central de Reserva del Perú (BCRP)</strong> en diciembre, el producto bruto interno (PBI) crecería 3% durante el 2026, una estimación menor a la prevista anteriormente. Para el 2027, el organismo monetario mantiene también una expansión de 3%.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>crecimiento de 3% y pérdida de poder adquisitivo</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Uno de los principales contrastes del desempeño económico fue la diferencia entre las actividades vinculadas a la demanda interna y los sectores productivos afectados por las condiciones climáticas.</p>
+
+
+
+<p class="wp-block-paragraph">El BCRP proyectó que el PBI no primario crecería 4,6% en el 2026, mientras que el PBI primario registraría una contracción de 3,1%. Esta diferencia refleja el impacto de El Niño sobre actividades como la pesca y la agricultura, frente al comportamiento de sectores como comercio, construcción y servicios.</p>
+
+
+
+<p class="wp-block-paragraph">La inversión privada fue uno de los principales motores de la actividad económica. El balance presentado estima un incremento de 14%, mientras que la demanda interna avanzaría 6,1%. Estos indicadores muestran que el dinamismo de la economía no desapareció, aunque sus beneficios no se trasladaron de manera uniforme a los hogares.</p>
+
+
+
+<p class="wp-block-paragraph">El empleo formal también registró un avance. Las cifras disponibles de la planilla privada muestran que en setiembre se alcanzaron aproximadamente 4,86 millones de puestos de trabajo, unos 239.500 más que en el mismo mes del año anterior. Sin embargo, el crecimiento del empleo no estuvo acompañado por una mejora equivalente del poder adquisitivo: los ingresos reales retrocedieron.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://www.youtube.com/watch?v=jv7UseqyAP4&amp;t=2737s">¡SALUD EN EMERGENCIA! EL BALANCE 2026 QUE NADIE TE CONTÓ Y LO QUE SE VIENE EN EL 2027 | ALTAVOZ</a></strong></p>
+
+
+
+<p class="wp-block-paragraph">La inflación fue otro de los principales problemas del año. El encarecimiento de los alimentos y otros bienes y servicios presionó los presupuestos familiares. El reporte de diciembre del BCRP estimó una inflación de 6,8% para el cierre del 2026, por encima del rango meta del organismo monetario, establecido entre 1% y 3%.</p>
+
+
+
+<p class="wp-block-paragraph">El resultado es una economía que crece, pero en la que una parte de la población no percibe una mejora proporcional en sus condiciones de vida. La caída de los ingresos reales y el estancamiento de la reducción de la pobreza constituyen señales de que el crecimiento agregado todavía enfrenta dificultades para convertirse en bienestar económico.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Duro golpe la pesca y la agricultura</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El impacto climático fue uno de los factores que impidió un mayor crecimiento de la economía peruana. Según las estimaciones del BCRP, la actividad pesquera registraría una caída de 35,7% en el 2026, debido a las alteraciones de las condiciones oceanográficas y sus efectos sobre la disponibilidad de recursos hidrobiológicos.</p>
+
+
+
+<p class="wp-block-paragraph">El sector agropecuario también enfrentó dificultades por las temperaturas elevadas, las precipitaciones y los riesgos sanitarios. Entre los productos afectados figuran los frutales, el arroz y la papa.</p>
+
+
+
+<p class="wp-block-paragraph">El presidente del BCRP, <strong>Julio Velarde</strong>, señaló que el fenómeno El Niño costero extraordinario influye en las proyecciones económicas y se extendería durante los primeros meses del 2027. El escenario climático previsto contempla condiciones extraordinarias hasta febrero, fuertes hasta mayo y de moderadas a débiles hasta julio.</p>
+
+
+
+<p class="wp-block-paragraph">El efecto sobre la economía no se limita a las pérdidas de producción. También compromete los ingresos de productores, trabajadores y empresas vinculadas a las actividades afectadas, además de generar presiones sobre los precios de determinados alimentos.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://www.youtube.com/watch?v=BibfKqvbC2M&amp;t=2513s">PERÚ 2026-2027: BALANCE ECONÓMICO Y POLÍTICO SIN FILTRO | LO QUE PASÓ Y LO QUE SE VIENE | ALTAVOZ</a></strong></p>
+
+
+
+<h2 class="wp-block-heading"><strong>Inflación y costo de vida: el principal problema de los hogares</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El comportamiento de los precios fue uno de los indicadores que más incidió en la percepción económica de la población.</p>
+
+
+
+<p class="wp-block-paragraph">Según el <strong>Instituto Nacional de Estadística e Informática (INEI)</strong>, en noviembre la inflación de Lima Metropolitana aumentó 1,08%. Con este resultado, la variación acumulada entre enero y noviembre llegó a 6,01%, mientras que la tasa de los últimos doce meses alcanzó 6,27%.</p>
+
+
+
+<p class="wp-block-paragraph">El incremento de noviembre estuvo explicado principalmente por el encarecimiento de alimentos y bebidas no alcohólicas, cuyos precios subieron 3,69% durante ese mes.</p>
+
+
+
+<p class="wp-block-paragraph">Estos resultados muestran la presión que enfrentaron los presupuestos familiares. Aunque el empleo formal aumentó y la inversión privada registró un crecimiento, el avance de los ingresos no compensó necesariamente el incremento del costo de vida.</p>
+
+
+
+<p class="wp-block-paragraph">La diferencia entre crecimiento económico y bienestar familiar constituye uno de los principales desafíos para el Gobierno. La recuperación de la capacidad adquisitiva dependerá no solo de que la economía continúe creciendo, sino también de que ese crecimiento se traduzca en mejores remuneraciones, empleo de calidad y menores presiones inflacionarias.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-4-3 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="PERÚ 2026-2027: BALANCE ECONÓMICO Y POLÍTICO SIN FILTRO | LO QUE PASÓ Y LO QUE SE VIENE | ALTAVOZ" width="640" height="480" src="https://www.youtube.com/embed/BibfKqvbC2M?start=2513&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/economia/el-peru-cierra-el-2026-a-dos-velocidades-crece-pero-todo-cuesta-mas/">El Perú cierra el 2026 a dos velocidades: crece, pero todo cuesta más</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/economia/el-peru-cierra-el-2026-a-dos-velocidades-crece-pero-todo-cuesta-mas/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>UIT 2027 sube a S/5.700: ¿cómo impactará en los sueldos, impuestos, multas y beneficios para las MYPES?</title>
+		<link>https://altavoz.pe/economia/uit-2027-sube-a-s-5-700-como-impactara-en-los-sueldos-impuestos-multas-y-beneficios-para-las-mypes/</link>
+					<comments>https://altavoz.pe/economia/uit-2027-sube-a-s-5-700-como-impactara-en-los-sueldos-impuestos-multas-y-beneficios-para-las-mypes/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 20:15:41 +0000</pubDate>
+				<category><![CDATA[Economía]]></category>
+		<category><![CDATA[Bono del Buen Pagador]]></category>
+		<category><![CDATA[Crédito Mivivienda]]></category>
+		<category><![CDATA[finanzas]]></category>
+		<category><![CDATA[Jorge Carrillo Acosta]]></category>
+		<category><![CDATA[mypes]]></category>
+		<category><![CDATA[UIT]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186206</guid>
+
+					<description><![CDATA[<p>El valor de la Unidad Impositiva Tributaria (UIT) aumentará de S/5.500 a S/5.700 para el año 2027, de acuerdo con (...)</p>
+<p>La entrada <a href="https://altavoz.pe/economia/uit-2027-sube-a-s-5-700-como-impactara-en-los-sueldos-impuestos-multas-y-beneficios-para-las-mypes/">UIT 2027 sube a S/5.700: ¿cómo impactará en los sueldos, impuestos, multas y beneficios para las MYPES?</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El valor de la <strong>Unidad Impositiva Tributaria (UIT)</strong> aumentará de S/5.500 a S/5.700 para el año 2027, de acuerdo con el <strong>Decreto Supremo N.° 325-2026-EF</strong>, publicado este 30 de diciembre.</p>
+
+
+
+<p class="wp-block-paragraph">El incremento de S/200 tendrá efectos en las finanzas de los trabajadores, las familias y las empresas, debido a que la UIT es utilizada como referencia para calcular impuestos, multas y diversos límites establecidos en las normas tributarias, laborales y judiciales.</p>
+
+
+
+<p class="wp-block-paragraph">El profesor y experto en finanzas de <strong>Pacífico Business School</strong>, <strong>Jorge Carrillo Acosta</strong>, explica los principales efectos de esta modificación y cómo repercutirá en la economía de los peruanos.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER:  <a href="https://www.youtube.com/watch?v=BibfKqvbC2M&amp;t=2437s">PERÚ 2026-2027: BALANCE ECONÓMICO Y POLÍTICO SIN FILTRO | LO QUE PASÓ Y LO QUE SE VIENE | ALTAVOZ</a></strong></p>
+
+
+
+<h2 class="wp-block-heading"><strong>¿Qué es la UIT y para qué sirve?</strong></h2>
+
+
+
+<p class="wp-block-paragraph">La <strong>Unidad Impositiva Tributaria</strong> es un valor de referencia establecido por el <strong>Ministerio de Economía y Finanzas (MEF)</strong> y tiene tres usos principales:</p>
+
+
+
+<ul class="wp-block-list">
+<li>Calcular tributos.</li>
+
+
+
+<li>Determinar multas.</li>
+
+
+
+<li>Establecer parámetros para diferentes disposiciones tributarias, laborales y judiciales.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">También se utiliza para definir subsidios del Fondo Mivivienda y los límites de ventas que permiten clasificar a una empresa como micro o pequeña empresa.</p>
+
+
+
+<p class="wp-block-paragraph">El valor de la UIT tiene vigencia durante un año calendario, desde el 1 de enero hasta el 31 de diciembre. Para determinar su monto, el MEF considera diversos factores macroeconómicos, principalmente la inflación.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>UIT 2027: evolución del valor en los últimos años</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Para el 2027, la UIT aumentará S/200 respecto al valor vigente durante el 2026, cuando se estableció en S/5.500.</p>
+
+
+
+<p class="wp-block-paragraph">La evolución de este indicador en los últimos años muestra una tendencia al alza:</p>
+
+
+
+<figure class="wp-block-table"><table class="has-fixed-layout"><tbody><tr><th>Año</th><th>Valor de la UIT</th></tr><tr><td>2027</td><td>S/5.700</td></tr><tr><td>2026</td><td>S/5.500</td></tr><tr><td>2025</td><td>S/5.350</td></tr><tr><td>2024</td><td>S/5.150</td></tr><tr><td>2023</td><td>S/4.950</td></tr><tr><td>2022</td><td>S/4.600</td></tr><tr><td>2021</td><td>S/4.400</td></tr></tbody></table></figure>
+
+
+
+<p class="wp-block-paragraph">El aumento de la UIT modifica automáticamente los montos que se calculan en función de este indicador. Por ello, sus efectos alcanzan tanto a los contribuyentes como a las empresas.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>¿Cómo impactará en los trabajadores y las familias?</strong></h2>
+
+
+
+<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="686" height="390" src="https://altavoz.pe/wp-content/uploads/2026/07/jorge-carrillo-acosta-jpg.jpg" alt="" class="wp-image-170104" srcset="https://altavoz.pe/wp-content/uploads/2026/07/jorge-carrillo-acosta-jpg.jpg 686w, https://altavoz.pe/wp-content/uploads/2026/07/jorge-carrillo-acosta-jpg-300x171.jpg 300w, https://altavoz.pe/wp-content/uploads/2026/07/jorge-carrillo-acosta-jpg-560x318.jpg 560w" sizes="auto, (max-width: 686px) 100vw, 686px" /></figure>
+
+
+
+<p class="wp-block-paragraph">Uno de los principales efectos será la reducción del impuesto a la renta que pagan los trabajadores dependientes e independientes, lo que permitirá que algunos contribuyentes dispongan de mayores ingresos.</p>
+
+
+
+<p class="wp-block-paragraph">Según <strong>Jorge Carrillo Acosta</strong>, estos son los principales cambios:</p>
+
+
+
+<p class="wp-block-paragraph"><strong>1. Menor impuesto a la renta para trabajadores en planilla</strong></p>
+
+
+
+<p class="wp-block-paragraph">Los trabajadores dependientes formales pagarán menos impuesto a la renta por sus remuneraciones.</p>
+
+
+
+<p class="wp-block-paragraph">Por ejemplo:</p>
+
+
+
+<ul class="wp-block-list">
+<li>Un trabajador con un sueldo bruto mensual de S/3.000 tendrá un ahorro anual de S/112 en el pago del impuesto a la renta.</li>
+
+
+
+<li>Un trabajador con un sueldo bruto mensual de S/5.000 tendrá un ahorro anual de S/256.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"><strong>2. Aumenta el sueldo máximo para no pagar impuesto a la renta</strong></p>
+
+
+
+<p class="wp-block-paragraph">El límite de remuneración bruta mensual para que un trabajador en planilla no pague impuesto a la renta pasará de S/2.750 en 2026 a S/2.850 en 2027.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>3. Mayor límite para trabajadores independientes</strong></p>
+
+
+
+<p class="wp-block-paragraph">Los trabajadores independientes que emiten recibos por honorarios tendrán un mayor límite anual de ingresos para no pagar impuesto a la renta.</p>
+
+
+
+<p class="wp-block-paragraph">El monto pasará de S/48.125 a S/49.875.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>4. Aumenta el límite de gastos personales deducibles</strong></p>
+
+
+
+<p class="wp-block-paragraph">El tope de gastos personales que pueden utilizar los trabajadores de cuarta y quinta categoría para solicitar la devolución del impuesto a la renta equivale a 3 UIT.</p>
+
+
+
+<p class="wp-block-paragraph">Con el nuevo valor, este límite aumentará de S/16.500 a <strong>S/17.100</strong>.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>5. Mayor subsidio del Bono del Buen Pagador</strong></p>
+
+
+
+<p class="wp-block-paragraph">El incremento de la UIT también elevará el valor del subsidio que reciben los beneficiarios del <strong>Crédito Mivivienda</strong> a través del denominado <strong>Bono del Buen Pagador</strong>.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>6. Cambios en los impuestos predial y de alcabala</strong></p>
+
+
+
+<p class="wp-block-paragraph">Los tramos y las tasas de estos tributos están vinculados al valor de la UIT. Por ello, su incremento puede reducir el monto de los impuestos que pagan determinados contribuyentes, dependiendo de la base imponible y los tramos aplicables.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>7. Aumentan las multas administrativas</strong></p>
+
+
+
+<p class="wp-block-paragraph">Las sanciones económicas establecidas en función de la UIT también se incrementarán, por lo que determinadas infracciones tendrán un mayor costo para ciudadanos y empresas.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>8. Suben los costos de procesos judiciales y trámites estatales</strong></p>
+
+
+
+<p class="wp-block-paragraph">El aumento también repercutirá en los valores de determinados procesos judiciales y procedimientos administrativos ante las entidades del Estado.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>¿Cómo beneficia el aumento de la UIT a las mypes?</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El incremento de la UIT también modifica los límites de ventas que permiten clasificar a las empresas como micro y pequeñas empresas (<strong>MYPES</strong>).</p>
+
+
+
+<p class="wp-block-paragraph">En el caso de las microempresas, el límite máximo de ventas es de 150 UIT. Con el nuevo valor, el tope pasará de S/825.000 a <strong>S/855.000 anuales</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Para las pequeñas empresas, cuyo límite de ventas es de 1.700 UIT, el monto aumentará de S/9.350.000 a <strong>S/9.690.000 anuales</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Otro efecto se presenta en el <strong>Régimen MYPE Tributario</strong>, vigente desde 2017. En este régimen, la tasa del impuesto a la renta es de 10% para las primeras 15 UIT de renta neta anual y de 29,5% para el excedente.</p>
+
+
+
+<p class="wp-block-paragraph">Con el aumento de la UIT, el tramo sujeto a la tasa de 10% también se elevará. De acuerdo con el análisis de <strong>Jorge Carrillo Acosta</strong>, las empresas que pertenecen a este régimen podrán obtener un ahorro tributario de hasta <strong>S/585 anuales</strong>, bajo el supuesto de que tengan renta neta suficiente para aprovechar íntegramente el tramo.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Menor recaudación tributaria</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El aumento de la UIT también puede tener un efecto sobre los ingresos fiscales.</p>
+
+
+
+<p class="wp-block-paragraph">Según <strong>Carrillo Acosta</strong>, al elevarse los límites y modificarse los parámetros utilizados para calcular determinados tributos, el Estado podría experimentar una reducción de la recaudación tributaria.</p>
+
+
+
+<p class="wp-block-paragraph">Esto significaría menores recursos disponibles para financiar obras públicas y medidas orientadas a reactivar la economía.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, el especialista considera que <strong>la reducción de la recaudación no sería significativa</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">En consecuencia, el incremento de la UIT para 2027 tendrá efectos diferenciados: permitirá reducir determinadas obligaciones tributarias y elevar algunos beneficios económicos, pero también incrementará el costo de multas y procedimientos calculados sobre la base de este indicador.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-4-3 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="PERÚ 2026-2027: BALANCE ECONÓMICO Y POLÍTICO SIN FILTRO | LO QUE PASÓ Y LO QUE SE VIENE | ALTAVOZ" width="640" height="480" src="https://www.youtube.com/embed/BibfKqvbC2M?start=2437&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/economia/uit-2027-sube-a-s-5-700-como-impactara-en-los-sueldos-impuestos-multas-y-beneficios-para-las-mypes/">UIT 2027 sube a S/5.700: ¿cómo impactará en los sueldos, impuestos, multas y beneficios para las MYPES?</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/economia/uit-2027-sube-a-s-5-700-como-impactara-en-los-sueldos-impuestos-multas-y-beneficios-para-las-mypes/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Cuestionan reforma de pensiones: «Jubílese comprando» y advierten sobre los límites del ahorro con boletas</title>
+		<link>https://altavoz.pe/economia/cuestionan-reforma-de-pensiones-jubilese-comprando-y-advierten-sobre-los-limites-del-ahorro-con-boletas/</link>
+					<comments>https://altavoz.pe/economia/cuestionan-reforma-de-pensiones-jubilese-comprando-y-advierten-sobre-los-limites-del-ahorro-con-boletas/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 19:33:29 +0000</pubDate>
+				<category><![CDATA[Economía]]></category>
+		<category><![CDATA[IGV]]></category>
+		<category><![CDATA[José Luis Tapia]]></category>
+		<category><![CDATA[ONP]]></category>
+		<category><![CDATA[Refoma AFP]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186204</guid>
+
+					<description><![CDATA[<p>El economista José Luis Tapia Rocha, director del Instituto de Libre Empresa, cuestionó el diseño del sistema de incentivos al (...)</p>
+<p>La entrada <a href="https://altavoz.pe/economia/cuestionan-reforma-de-pensiones-jubilese-comprando-y-advierten-sobre-los-limites-del-ahorro-con-boletas/">Cuestionan reforma de pensiones: «Jubílese comprando» y advierten sobre los límites del ahorro con boletas</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El economista <strong>José Luis Tapia Rocha</strong>, director del <strong>Instituto de Libre Empresa</strong>, cuestionó el diseño del sistema de incentivos al ahorro previsional mediante el reconocimiento del 1% de las compras realizadas con boleta electrónica. En su artículo de opinión titulado <em>«Jubílese comprando: el milagro de la boleta de venta»</em>, sostiene que el beneficio económico para los ciudadanos es reducido frente al nivel de gasto necesario para alcanzar el monto máximo.</p>
+
+
+
+<p class="wp-block-paragraph">Tapia también plantea objeciones al funcionamiento de las <strong>AFP</strong> y la <strong>ONP</strong>, especialmente por las comisiones, las limitaciones para elegir administradores y las barreras que, desde su perspectiva, restringen la competencia en el mercado previsional.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://altavoz.pe/locales/ana-maria-mayuri-la-salud-del-pueblo-peruano-no-puede-seguir-en-manos-de-una-persona-improvisada/">Ana María Mayurí: “La salud del pueblo peruano no puede seguir en manos de una persona improvisada”</a></strong></p>
+
+
+
+<h2 class="wp-block-heading"><strong>Devolución del 1% del IGV: el beneficio máximo sería de S/456 al año</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El economista explica que el mecanismo contempla el reconocimiento del 1% de los consumos sustentados con boletas electrónicas, hasta un límite de ocho <strong>Unidades Impositivas Tributarias (UIT)</strong> al año.</p>
+
+
+
+<p class="wp-block-paragraph">Tomando como referencia la UIT de 2027, el beneficio máximo alcanzaría los <strong>S/456 anuales</strong>, equivalentes a S/38 mensuales. Sin embargo, para obtener esa devolución, el ciudadano tendría que realizar compras por S/45.600 durante el año.</p>
+
+
+
+<p class="wp-block-paragraph">El autor cuestiona la relación entre el gasto requerido y el beneficio que recibiría el consumidor.</p>
+
+
+
+<p class="wp-block-paragraph">«Nunca fue tan caro ahorrar tan poco», señala Tapia, quien también pone en discusión el origen de los recursos utilizados para financiar este incentivo.</p>
+
+
+
+<p class="wp-block-paragraph">Al respecto, sostiene que el dinero que devuelve el Estado proviene de los impuestos que pagan los propios ciudadanos. Por ello, considera que el mecanismo no representa necesariamente un beneficio financiado con recursos ajenos a los contribuyentes.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Tapia cuestiona las comisiones de las AFP y las restricciones para elegir</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Otro de los puntos observados por el economista es el cobro de una comisión adicional sobre el saldo de los afiliados a las <strong>Administradoras de Fondos de Pensiones (AFP)</strong>, cuyo monto, según señala, no tendría un tope establecido en la norma.</p>
+
+
+
+<p class="wp-block-paragraph">También cuestiona las diferencias en las posibilidades de elección entre los afiliados al sistema privado y los pertenecientes a la <strong>Oficina de Normalización Previsional (ONP)</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Según Tapia, mientras el afiliado de una AFP permanece vinculado a su administradora, el trabajador de la ONP tendría la posibilidad de escoger, pero únicamente entre las alternativas disponibles dentro del mismo sistema.</p>
+
+
+
+<p class="wp-block-paragraph">El economista resume esta situación con una crítica a las limitaciones de elección: «Libertad de elegir, versión menú del día: sopa o sopa».</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Abrir el mercado a nuevos administradores</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Para Tapia, uno de los principales problemas del sistema previsional es la falta de competencia. Considera que una reforma debe permitir el ingreso de nuevos participantes, entre ellos bancos, cajas municipales, cooperativas, compañías de seguros, fondos extranjeros y nuevas empresas.</p>
+
+
+
+<p class="wp-block-paragraph">A su juicio, las licencias, barreras de entrada y exigencias administrativas terminan protegiendo a los operadores que ya están en el mercado, en lugar de generar mejores condiciones para los usuarios.</p>
+
+
+
+<p class="wp-block-paragraph">El economista cuestiona que, ante los reclamos de los ciudadanos, la respuesta habitual sea incrementar las regulaciones, en vez de facilitar la competencia y ampliar las alternativas disponibles.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Libre entrada, aportes voluntarios y menos impuestos</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Como alternativa, <strong>José Luis Tapia</strong> plantea una reforma previsional basada en principios de libre mercado. Su propuesta contempla cuatro medidas principales:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Aportes voluntarios</strong>, para que cada ciudadano tenga mayor control sobre sus decisiones de ahorro.</li>
+
+
+
+<li><strong>Libre entrada de administradores</strong>, permitiendo que diferentes entidades compitan por captar los fondos previsionales.</li>
+
+
+
+<li><strong>Libertad para trasladar los ahorros</strong>, sin trabas que impidan cambiar de administrador.</li>
+
+
+
+<li><strong>Cierre ordenado del sistema estatal</strong>, como parte de una transformación del modelo previsional.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Asimismo, propone reducir los impuestos para que los ciudadanos dispongan de mayores recursos y puedan destinarlos a sus propios ahorros, eligiendo libremente dónde administrarlos.</p>
+
+
+
+<p class="wp-block-paragraph">En el cierre de su artículo, el director del Instituto de Libre Empresa resume su posición con una crítica a la falta de alternativas que, en su opinión, enfrenta el afiliado: «Porque el ciudadano que puede irse recibe buen trato. El que no puede, recibe una resolución».</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-4-3 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="PERÚ 2026-2027: BALANCE ECONÓMICO Y POLÍTICO SIN FILTRO | LO QUE PASÓ Y LO QUE SE VIENE | ALTAVOZ" width="640" height="480" src="https://www.youtube.com/embed/BibfKqvbC2M?start=2437&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/economia/cuestionan-reforma-de-pensiones-jubilese-comprando-y-advierten-sobre-los-limites-del-ahorro-con-boletas/">Cuestionan reforma de pensiones: «Jubílese comprando» y advierten sobre los límites del ahorro con boletas</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/economia/cuestionan-reforma-de-pensiones-jubilese-comprando-y-advierten-sobre-los-limites-del-ahorro-con-boletas/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Migraciones otorgó nacionalidad peruana a 649 extranjeros durante el 2026</title>
+		<link>https://altavoz.pe/locales/migraciones-otorgo-nacionalidad-peruana-a-649-extranjeros-durante-el-2026/</link>
+					<comments>https://altavoz.pe/locales/migraciones-otorgo-nacionalidad-peruana-a-649-extranjeros-durante-el-2026/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 19:20:36 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[carné de extranjería]]></category>
+		<category><![CDATA[migraciones]]></category>
+		<category><![CDATA[venezolanos]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186201</guid>
+
+					<description><![CDATA[<p>La Superintendencia Nacional de Migraciones realizó la última ceremonia de nacionalización del 2026, en la que 26 ciudadanos extranjeros procedentes (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/migraciones-otorgo-nacionalidad-peruana-a-649-extranjeros-durante-el-2026/">Migraciones otorgó nacionalidad peruana a 649 extranjeros durante el 2026</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La <strong>Superintendencia Nacional de Migraciones</strong> realizó la última ceremonia de nacionalización del 2026, en la que <strong>26 ciudadanos extranjeros procedentes de 12 países</strong> obtuvieron la nacionalidad peruana, luego de cumplir los requisitos establecidos en la normativa vigente y expresar su voluntad de integrarse al país.</p>
+
+
+
+<p class="wp-block-paragraph">Con esta actividad, la institución cerró el año con <strong>649 ciudadanos extranjeros que adquirieron la nacionalidad peruana durante el 2026</strong>.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://altavoz.pe/locales/hernando-cevallos-advierte-que-enero-y-febrero-de-2027-seran-criticos-por-el-dengue-y-otras-enfermedades-en-el-peru/">Hernando Cevallos advierte que enero y febrero de 2027 serán críticos por el dengue y otras enfermedades en el Perú</a></strong></p>
+
+
+
+<h2 class="wp-block-heading"><strong>Venezolanos, el mayor grupo de nuevos ciudadanos peruanos</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Los 26 nuevos compatriotas proceden de países de América, Asia y Europa. <strong>Venezuela</strong> encabeza la lista con 11 ciudadanos nacionalizados. Le siguen Bolivia, Cuba, Rusia y Estados Unidos, con dos personas cada uno.</p>
+
+
+
+<p class="wp-block-paragraph">También obtuvieron la nacionalidad peruana ciudadanos de Alemania, Argentina, Colombia, Brasil, China, Pakistán y Siria, con un representante por cada país, salvo los casos mencionados anteriormente.</p>
+
+
+
+<p class="wp-block-paragraph">Del total de personas nacionalizadas en esta última ceremonia, <strong>15 son mujeres y 11 hombres</strong>. Según la modalidad de adquisición de la nacionalidad, 19 ciudadanos accedieron mediante naturalización, cinco por matrimonio y dos por recuperación de la nacionalidad peruana.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Hay compromiso de los nuevos compatriotas</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El superintendente nacional de Migraciones, <strong>Luis Fares Yunis Herrera</strong>, destacó el significado de la nacionalización y el compromiso que representa para quienes han elegido al Perú como su nueva patria.</p>
+
+
+
+<p class="wp-block-paragraph">«Nacionalizarse no es solo obtener un documento o culminar un procedimiento administrativo: es expresar respeto, cariño y compromiso con el país que le abrió las puertas. El Perú es una nación construida desde la diversidad, y nos sentimos orgullosos de recibir a ciudadanos que han elegido libremente esta tierra como su patria», manifestó.</p>
+
+
+
+<p class="wp-block-paragraph">La ceremonia marca el inicio de una nueva etapa para los ciudadanos nacionalizados, quienes adquieren los derechos y asumen los deberes correspondientes a su condición de peruanos, sin dejar de lado sus raíces, culturas y experiencias de origen.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>La cifra de nacionalizados en el 2026</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Con la última ceremonia del año, <strong>Migraciones contabilizó 649 extranjeros que obtuvieron la nacionalidad peruana durante el 2026</strong>, luego de cumplir los procedimientos y requisitos establecidos por la legislación vigente.</p>
+
+
+
+<p class="wp-block-paragraph">La institución señaló que la incorporación de ciudadanos de distintas nacionalidades contribuye a la diversidad cultural del país y a fortalecer la convivencia, el respeto y la integración en la sociedad peruana.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-4-3 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="PERÚ 2026-2027: BALANCE ECONÓMICO Y POLÍTICO SIN FILTRO | LO QUE PASÓ Y LO QUE SE VIENE | ALTAVOZ" width="640" height="480" src="https://www.youtube.com/embed/BibfKqvbC2M?start=2437&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/migraciones-otorgo-nacionalidad-peruana-a-649-extranjeros-durante-el-2026/">Migraciones otorgó nacionalidad peruana a 649 extranjeros durante el 2026</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/migraciones-otorgo-nacionalidad-peruana-a-649-extranjeros-durante-el-2026/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Robo de vehículos en fiestas de fin de año: cinco acciones clave para actuar durante los primeros minutos</title>
+		<link>https://altavoz.pe/locales/robo-de-vehiculos-en-fiestas-de-fin-de-ano-cinco-acciones-clave-para-actuar-durante-los-primeros-minutos/</link>
+					<comments>https://altavoz.pe/locales/robo-de-vehiculos-en-fiestas-de-fin-de-ano-cinco-acciones-clave-para-actuar-durante-los-primeros-minutos/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 19:05:49 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Diprove]]></category>
+		<category><![CDATA[Fiestas de fin de año]]></category>
+		<category><![CDATA[Hunter Perú]]></category>
+		<category><![CDATA[PNP]]></category>
+		<category><![CDATA[Robo de Vehículos]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186198</guid>
+
+					<description><![CDATA[<p>El robo de vehículos es uno de los delitos que genera preocupación entre los conductores, especialmente durante las fiestas de (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/robo-de-vehiculos-en-fiestas-de-fin-de-ano-cinco-acciones-clave-para-actuar-durante-los-primeros-minutos/">Robo de vehículos en fiestas de fin de año: cinco acciones clave para actuar durante los primeros minutos</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph"><strong>El robo de vehículos</strong> es uno de los delitos que genera preocupación entre los conductores, especialmente durante las <strong>fiestas de fin de año</strong>, cuando aumentan los desplazamientos y las actividades comerciales. Frente a esta situación, los primeros minutos después de ocurrido el delito son fundamentales para activar los mecanismos de búsqueda y facilitar la intervención de las autoridades.</p>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con cifras de la <strong>Policía Nacional del Perú (PNP)</strong>, se registraron 1.500 denuncias por robo de vehículos durante el periodo reportado, lo que equivale a más de 20 casos diarios. Asimismo, hasta agosto de ese mismo año, la <strong>División de Prevención e Investigación de Robo de Vehículos (Diprove)</strong> recuperó más de 3.000 unidades en el ámbito nacional, luego de realizar 1.123 operativos y desarticular 33 bandas criminales vinculadas con este delito.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://altavoz.pe/politica/demandan-a-keiko-fujimori-renovar-el-gabinete-y-cambiar-al-ministro-luis-dyer-a-quien-califican-de-incompetente/">Demandan a Keiko Fujimori renovar el gabinete y cambiar al ministro Luis Dyer, a quien califican de «incompetente»</a></strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>Raúl Arias</strong>, gerente de Operaciones de <strong>Hunter Perú</strong>, sostiene que una reacción rápida y organizada puede contribuir a la recuperación del vehículo.</p>
+
+
+
+<p class="wp-block-paragraph">«Una reacción desordenada suele jugar en contra del propietario. Es frecuente que las personas intenten buscar el vehículo por su cuenta, llamen a familiares o recorran la zona antes de reportar el robo. Lo recomendable es activar de inmediato el protocolo correspondiente», explicó.</p>
+
+
+
+<h2 class="wp-block-heading">Robo de vehículos: cinco acciones inmediatas</h2>
+
+
+
+<p class="wp-block-paragraph">Ante la desaparición de un automóvil o camioneta por un presunto robo, el especialista recomienda seguir una secuencia de acciones para facilitar la búsqueda y evitar situaciones que pongan en peligro al propietario.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>1. Confirmar que se trata de un robo</strong></p>
+
+
+
+<p class="wp-block-paragraph">Antes de activar una alerta, es necesario descartar otras posibilidades, como que el vehículo haya sido remolcado por una autoridad o utilizado por otra persona con autorización.</p>
+
+
+
+<p class="wp-block-paragraph">Una vez confirmado el robo, se debe iniciar inmediatamente el procedimiento de denuncia y comunicación con las entidades correspondientes.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>2. Denunciar el robo ante la Policía Nacional</strong></p>
+
+
+
+<p class="wp-block-paragraph">La recomendación es acudir a la comisaría más cercana para formalizar la denuncia. De esta manera, el hecho podrá incorporarse al sistema policial y facilitar las acciones de búsqueda e identificación de la unidad.</p>
+
+
+
+<p class="wp-block-paragraph">Si el vehículo cuenta con un servicio de monitoreo, también se debe comunicar el incidente inmediatamente a la empresa responsable para que active su protocolo de atención.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>3. Reunir los datos del vehículo</strong></p>
+
+
+
+<p class="wp-block-paragraph">Contar con información precisa permite facilitar la identificación de la unidad. Entre los datos que deben tenerse disponibles figuran:</p>
+
+
+
+<ul class="wp-block-list">
+<li>Número de placa.</li>
+
+
+
+<li>Marca y modelo.</li>
+
+
+
+<li>Color del vehículo.</li>
+
+
+
+<li>Características particulares o distintivas.</li>
+
+
+
+<li>Lugar y hora aproximada en que fue visto por última vez.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">También es recomendable tener a la mano los documentos del vehículo y los números de contacto del servicio de monitoreo, si se cuenta con uno.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>4. No intentar recuperar el vehículo por cuenta propia</strong></p>
+
+
+
+<p class="wp-block-paragraph">Uno de los principales riesgos después de un robo es que el propietario intente localizar directamente su vehículo y enfrentarse a los presuntos delincuentes.</p>
+
+
+
+<p class="wp-block-paragraph">El especialista recomienda no acudir a una posible ubicación de la unidad ni realizar acciones que puedan poner en peligro la integridad personal.</p>
+
+
+
+<p class="wp-block-paragraph">Si se recibe información sobre el paradero del vehículo, esta debe comunicarse a la Policía y, cuando corresponda, a la empresa de monitoreo.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>5. No negociar pagos por el rescate del vehículo</strong></p>
+
+
+
+<p class="wp-block-paragraph">Otra recomendación es evitar cualquier negociación económica con personas que ofrecen devolver la unidad a cambio de dinero.</p>
+
+
+
+<p class="wp-block-paragraph">Según Arias, existe el riesgo de que los delincuentes se queden tanto con el vehículo como con el dinero entregado por el propietario.</p>
+
+
+
+<p class="wp-block-paragraph">Por ello, cualquier información o comunicación relacionada con una posible recuperación debe ponerse en conocimiento de las autoridades.</p>
+
+
+
+<h2 class="wp-block-heading">Sistemas de monitoreo: una herramienta de apoyo para recuperar vehículos</h2>
+
+
+
+<p class="wp-block-paragraph">La tecnología también cumple un papel en la respuesta frente al robo de vehículos. Sin embargo, disponer de un sistema de monitoreo no reemplaza la obligación de denunciar el delito ni la intervención de la Policía.</p>
+
+
+
+<p class="wp-block-paragraph">«Los sistemas de monitoreo son una herramienta importante, pero funcionan mejor cuando se activan de manera oportuna y existe una coordinación inmediata con las autoridades. La tecnología aporta información; la recuperación depende de que todos los actores actúen de forma rápida y organizada», señaló el gerente de Operaciones de <strong>Hunter Perú</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">En ese sentido, recomendó que los propietarios conozcan previamente los canales de atención de las empresas de seguridad contratadas y mantengan actualizados sus datos de contacto.</p>
+
+
+
+<p class="wp-block-paragraph">Tener disponibles los números telefónicos, documentos e información del vehículo permite evitar demoras durante una emergencia y facilita la activación de los protocolos de búsqueda.</p>
+
+
+
+<h2 class="wp-block-heading">La prevención inicia antes del robo</h2>
+
+
+
+<p class="wp-block-paragraph">Las recomendaciones de los especialistas apuntan a que los conductores cuenten con un procedimiento previamente definido para actuar ante una eventual sustracción de sus vehículos.</p>
+
+
+
+<p class="wp-block-paragraph">Conocer dónde denunciar, tener identificados los canales de comunicación con las empresas de monitoreo y disponer de los datos básicos de la unidad son medidas que pueden facilitar la respuesta.</p>
+
+
+
+<p class="wp-block-paragraph">Durante las fiestas de fin de año, cuando se incrementan los desplazamientos, <strong>la rapidez para reportar el robo y la coordinación con las autoridades son factores importantes para iniciar la búsqueda del vehículo sin exponer al propietario a riesgos adicionales</strong>.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-4-3 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="PERÚ 2026-2027: BALANCE ECONÓMICO Y POLÍTICO SIN FILTRO | LO QUE PASÓ Y LO QUE SE VIENE | ALTAVOZ" width="640" height="480" src="https://www.youtube.com/embed/BibfKqvbC2M?start=2437&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/robo-de-vehiculos-en-fiestas-de-fin-de-ano-cinco-acciones-clave-para-actuar-durante-los-primeros-minutos/">Robo de vehículos en fiestas de fin de año: cinco acciones clave para actuar durante los primeros minutos</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/robo-de-vehiculos-en-fiestas-de-fin-de-ano-cinco-acciones-clave-para-actuar-durante-los-primeros-minutos/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+	</channel>
+</rss>
