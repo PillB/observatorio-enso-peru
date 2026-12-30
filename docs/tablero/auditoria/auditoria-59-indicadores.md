@@ -1,12 +1,12 @@
-# Auditoría de la página «Umbrales del semáforo»: 59 indicadores
+# Auditoría de la página «Umbrales del semáforo»: 112 indicadores
 
-_Segunda parte del pedido del PR 234. Preparado el 29 de diciembre de 2026, con datos leídos el 28._
+_Segunda parte del pedido del PR 234. Preparado el 29 de diciembre de 2026 con 59 indicadores; el 30 se sumaron 53 nuevos, con datos leídos ese día._
 
 La página es una propuesta de trabajo de este observatorio. No es un aviso oficial, y ningún corte está decidido.
 
 ## Qué se pide
 
-El mismo método de la primera parte: las cuatro comprobaciones de cada cifra, las 12 vueltas de cada indicador y el mismo formato de informe, en el PR 234. Se revisan los 59 indicadores, uno por uno, y también:
+El mismo método de la primera parte: las cuatro comprobaciones de cada cifra, las 12 vueltas de cada indicador y el mismo formato de informe, en el PR 234. Se revisan los 112 indicadores, uno por uno, y también:
 
 - los colores: `motor.js`, dentro de la página, aplica los cortes. Compararlo con `gravedad.js` del repositorio;
 - los cambios que muestra cada ficha: día, semana, mes, trimestre, semestre y año;
@@ -52,7 +52,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - «Solo en la página»: el sitio no muestra ese indicador, y su cálculo no está en el repositorio.
 - Todos los cortes están en estado «propuesta». Nadie ha guardado una decisión todavía.
 
-## Enfermedades (18)
+## Enfermedades (27)
 
 ### Casos de dengue por semana · `dengue-se`
 
@@ -72,7 +72,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (contrastado): En este brote las muertes por dengue pasaron de 6 por semana desde la semana del 11 de octubre y llegaron a 93. El ámbar salió dos semanas antes, el 27 de setiembre. El rojo salió el 1 de noviembre, cuando ya morían 19 personas por semana. Los datos se completan con unas dos semanas de atraso, así que en la práctica cada color se ve más tarde. Es un solo brote, así que orienta y no prueba. ¿Actuamos desde el ámbar, o adelantamos el rojo? Abajo hay un corte más temprano para comparar.
 - **Límites que ya declara:** De 2018 a 2025, del Observatorio de Clima y Salud del CDC; 2026, de la sala diaria. Las dos últimas semanas todavía suben. En departamentos, los conteos de 1 a 4 casos no se publican.
 - **Corte alterno en la página:** {"titulo": "Para comparar: un rojo más temprano", "texto": "Agrega una regla al rojo: 15 casos por 100 mil en dos semanas y, además, 25 % más que en las dos anteriores. Las reglas de ahora se quedan.", "regla": [{"mira": "tasa", "desde": 15}, {"mira": "crece-2", "desde": 25}], "cab": ["Primera semana en rojo, Perú", "Corte de ahora", "Más temprano"], "filas": [["2023", "30 abr", "19 mar"], ["2024", "18 feb", "28 ene"], ["2026", "1 nov", "27 set"], ["Muertes esa semana de 2026", "19", "5"], ["Semanas en rojo desde 2018", "15", "29"], ["Departamentos en rojo hoy", "12", "13"]], "pie": "Con los dos cortes, los años sin brote nacional no tienen ninguna semana en rojo en el país. En los departamentos sí hay más avisos: por ejemplo, 88 semanas en rojo contra 43 en 2020, sumando todos. Lo elegimos mirando esos mismos brotes, así que falta probarlo en uno nuevo."}
-- **Cortes por periodo (propuesta):** El ritmo es el de los cortes de dos semanas que ya se propusieron, partido entre dos: el total cambia con las semanas, el color no. El crecimiento que se pide en cada periodo es el que en la historia del país pasa más o menos tan pocas veces como el corte de dos semanas.
+- **Cortes por periodo (propuesta):** El ritmo es el de los cortes de dos semanas que ya se propusieron, partido entre dos: el total cambia con las semanas, el color no. El crecimiento que se pide en cada periodo es el que en la historia del país pasa más o menos tan pocas veces como el corte de dos semanas. Para decidir: con esta propuesta, la última semana cerrada sale en ámbar aunque es la más alta de la temporada (62,3 por 100 mil), porque creció 11,4 % y el rojo pide 15 %. El último mes y desde noviembre salen en rojo. ¿Es lo que quieren que se lea, o una semana tan alta debe ir en rojo aunque crezca poco?
   - Desde el 1 de noviembre (del 1 nov al 12 dic). Rojo: 75 por 100 mil a la semana o 25 por 100 mil a la semana y sube 100 % frente a las mismas fechas del año pasado. Ámbar: 25 por 100 mil a la semana o 5 por 100 mil a la semana y sube 100 % frente a las mismas fechas del año pasado. Sale rojo: 44,1 por 100 mil a la semana; +4 722 % frente al año pasado.
   - Último mes (del 15 nov al 12 dic). Rojo: 75 por 100 mil a la semana o 25 por 100 mil a la semana y sube 45 % frente a las 4 semanas anteriores o 5 por 100 mil a la semana y sube 250 % frente a las 4 semanas anteriores. Ámbar: 25 por 100 mil a la semana o 5 por 100 mil a la semana y sube 45 % frente a las 4 semanas anteriores o sube 250 % frente a las 4 semanas anteriores. Sale rojo: 50,8 por 100 mil a la semana; +97,8 % frente al anterior.
   - Última semana (del 6 dic al 12 dic). Rojo: 75 por 100 mil a la semana o 25 por 100 mil a la semana y sube 15 % frente a la semana anterior o 5 por 100 mil a la semana y sube 70 % frente a la semana anterior. Ámbar: 25 por 100 mil a la semana o 5 por 100 mil a la semana y sube 15 % frente a la semana anterior o sube 70 % frente a la semana anterior. Sale ámbar: 62,3 por 100 mil a la semana; +11,4 % frente al anterior.
@@ -387,8 +387,148 @@ Es para no partir de cero. No reemplaza la revisión.
   - Último mes (del 8 nov al 5 dic). Rojo: sube 30 % frente a las mismas fechas del año pasado o sube 30 % frente a las 4 semanas anteriores. Ámbar: sube 15 % frente a las mismas fechas del año pasado o sube 15 % frente a las 4 semanas anteriores. Sale verde: +10,2 % frente al anterior; −4,6 % frente al año pasado.
   - Última semana (del 29 nov al 5 dic). Rojo: sube 30 % frente a las mismas fechas del año pasado o sube 20 % frente a la semana anterior. Ámbar: sube 15 % frente a las mismas fechas del año pasado o sube 10 % frente a la semana anterior. Sale verde: −5,9 % frente al anterior; −2,9 % frente al año pasado.
 
+### Casos confirmados de dengue por semana · `dengue-confirmados-se`
 
-## Inundación pluvial (4)
+- **Qué dice:** Solo los casos que un laboratorio o un médico confirmó, sin los probables.
+- **Cálculo:** Semana 50, del 13 al 19 de diciembre: 7533 confirmados, de 22 231 casos, en el corte del 29 de diciembre. La captura es del día anterior y dice 6820: un día después ya había 713 más.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, sala diaria, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
+- **Unidad y escala:** casos. Casos por semana. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 19; los 3 últimos períodos todavía pueden cambiar.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: el corte va en «Casos de dengue por semana», que suma los probables. Los confirmados llegan tarde y darían falsa calma.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+- **Límites que ya declara:** Las últimas semanas todavía suben.
+
+### Muertes confirmadas por dengue en el año · `dengue-muertes-confirmadas`
+
+- **Qué dice:** Muertes de 2026 que el CDC ya confirmó como dengue.
+- **Cálculo:** Son 335 confirmadas de 499 notificadas. Las otras 164 están en investigación.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, sala diaria, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
+- **Unidad y escala:** personas. Personas, de enero al 29 de diciembre. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-29 al 2026-12-29. El último es 335.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: es un total del año y nunca baja. El corte va en las muertes por semana.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo.
+
+### Hospitalizados por diarrea frente al año pasado · `diarreas-hospital-cambio`
+
+- **Qué dice:** Hospitalizados por diarrea en lo que va del año, frente al mismo periodo de 2025.
+- **Cálculo:** En 2026 van 13 578, hasta la semana 50.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_eda_web/
+- **Unidad y escala:** %. Porcentaje frente al mismo periodo de 2025. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es 10,6.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 30
+- **Ámbar:** valor ≥ 15
+- **Mejora:** valor ≤ -15
+- **Por qué ese corte** (sustento nuestro): Los mismos cortes que las otras enfermedades frente al año pasado: 15 % y 30 %. Son juicio nuestro.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Conviene mirar solo desde noviembre?
+- **Límites que ya declara:** Mira todo el año: un alza de las últimas semanas casi no la mueve.
+
+### Hospitalizados por neumonía frente al año pasado · `neumonias-hospital-cambio`
+
+- **Qué dice:** Hospitalizados por neumonía, de todas las edades, en lo que va del año frente al mismo periodo de 2025.
+- **Cálculo:** En 2026 van 33 806, hasta la semana 50.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_ira_web/
+- **Unidad y escala:** %. Porcentaje frente al mismo periodo de 2025. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es -9,6.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 30
+- **Ámbar:** valor ≥ 15
+- **Mejora:** valor ≤ -15
+- **Por qué ese corte** (sustento nuestro): Los mismos cortes que las otras enfermedades frente al año pasado: 15 % y 30 %. Son juicio nuestro.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Conviene mirar solo desde noviembre?
+- **Límites que ya declara:** Mira todo el año: un alza de las últimas semanas casi no la mueve.
+
+### Neumonías en menores de 5 años frente al año pasado · `neumonias-5-cambio`
+
+- **Qué dice:** Episodios de neumonía en menores de 5 años en lo que va del año, frente al mismo periodo de 2025.
+- **Cálculo:** En 2026 van 25 820 episodios, hasta la semana 50.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_ira_web/
+- **Unidad y escala:** %. Porcentaje frente al mismo periodo de 2025. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es -12,4.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 30
+- **Ámbar:** valor ≥ 15
+- **Mejora:** valor ≤ -15
+- **Por qué ese corte** (sustento nuestro): Los mismos cortes que las otras enfermedades frente al año pasado: 15 % y 30 %. Son juicio nuestro.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Conviene mirar solo desde noviembre?
+- **Límites que ya declara:** Mira todo el año: un alza de las últimas semanas casi no la mueve.
+
+### Menores de 5 años hospitalizados por neumonía frente al año pasado · `neumonias-5-hospital-cambio`
+
+- **Qué dice:** Hospitalizados menores de 5 años en lo que va del año, frente al mismo periodo de 2025.
+- **Cálculo:** En 2026 van 9050, hasta la semana 50.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_ira_web/
+- **Unidad y escala:** %. Porcentaje frente al mismo periodo de 2025. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es -14,4.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 30
+- **Ámbar:** valor ≥ 15
+- **Mejora:** valor ≤ -15
+- **Por qué ese corte** (sustento nuestro): Los mismos cortes que las otras enfermedades frente al año pasado: 15 % y 30 %. Son juicio nuestro.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Conviene mirar solo desde noviembre?
+- **Límites que ya declara:** Mira todo el año: un alza de las últimas semanas casi no la mueve.
+
+### Muertes por diarrea en el año · `diarreas-muertes`
+
+- **Qué dice:** Muertes por diarrea en 2026, hasta la semana 50.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_eda_web/
+- **Unidad y escala:** personas. Personas, de enero al 19 de diciembre. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es 32.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: es un total del año y nunca baja. Falta el número por semana para ponerle un corte.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo.
+
+### Muertes por neumonía en el año · `neumonias-muertes`
+
+- **Qué dice:** Muertes por neumonía en 2026, de todas las edades, hasta la semana 50.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_ira_web/
+- **Unidad y escala:** personas. Personas, de enero al 19 de diciembre. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es 3218.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: es un total del año y nunca baja. Falta el número por semana para ponerle un corte.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo.
+
+### Muertes de menores de 5 años por neumonía en el año · `neumonias-5-muertes`
+
+- **Qué dice:** Muertes por neumonía en menores de 5 años en 2026, hasta la semana 50.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_ira_web/
+- **Unidad y escala:** personas. Personas, de enero al 19 de diciembre. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es 134.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: es un total del año y nunca baja. Falta el número por semana para ponerle un corte.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo.
+
+
+## Inundación pluvial (19)
 
 ### Distritos con aviso naranja o rojo de lluvia · `lluvia-distritos-naranja`
 
@@ -445,23 +585,262 @@ Es para no partir de cero. No reemplaza la revisión.
 
 ### Fallecidos por lluvias e inundaciones · `fallecidos-lluvias`
 
-- **Qué dice:** Mínimo de la temporada: lo que dicen los reportes del COEN que se pudieron leer.
-- **Cálculo:** Suma de una lectura por emergencia, con el último reporte entendido. Sin historia ni cifra en la página.
+- **Qué dice:** Fallecidos en emergencias por lluvias e inundaciones, por semana.
+- **Cálculo:** Suma de una lectura por emergencia, con el último reporte entendido, en la semana en que ocurrió. Antes del 24 de diciembre, los reportes del Congreso que citan al INDECI.
 - **Código:** `ext_coen.py`
-- **Fuente:** INDECI, COEN, https://www.gob.pe/indeci
-- **Unidad y escala:** personas. Personas en toda la temporada. Es acumulado y es un mínimo. Todo el país
-- **Datos:** por día; sin historia guardada.
+- **Fuente:** INDECI, COEN, https://portal.indeci.gob.pe/emergencias/
+- **Unidad y escala:** personas. Personas por semana, de domingo a sábado. Es un mínimo. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 0; el último período todavía puede cambiar.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 5
+- **Ámbar:** valor ≥ 1
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Con la historia desde 2016, 1 nuevo por semana para ámbar y 5 para rojo separan lo grave. Se mira la semana y no el total, porque un total nunca baja.
+- **Contraste con daños pasados** (contrastado): Desde 2016 hubo al menos un fallecido registrado por lluvias o inundaciones en 107 de 565 semanas, y 5 o más en 16. La peor fue la del 12 de marzo de 2017, con 45. Con esa historia, 1 nuevo por semana para ámbar y 5 para rojo separan bien lo grave. Es un registro incompleto: pudo haber más.
+- **Límites que ya declara:** La última semana recién empieza.
+- **Banda «rango habitual»:** no tiene, porque no hay historia.
+
+### Heridos por lluvias e inundaciones · `heridos-lluvias`
+
+- **Qué dice:** Personas heridas en emergencias por lluvias e inundaciones, por semana.
+- **Cálculo:** Se leyeron 107 reportes del COEN, del 24 al 29 de diciembre. De cada emergencia vale el último. Lo anterior sale de los reportes de emergencias del Congreso, que citan al INDECI, del 1 de noviembre al 24 de diciembre. Cada daño va en la semana en que ocurrió la emergencia, no en la que se reportó. Una emergencia larga queda toda en su primera semana. Desde el 1 de noviembre suman al menos 2.
+- **Código:** `nuevos.py`
+- **Fuente:** INDECI, COEN, https://portal.indeci.gob.pe/emergencias/
+- **Unidad y escala:** personas. Personas por semana, de domingo a sábado. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 0; el último período todavía puede cambiar.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 20
+- **Ámbar:** valor ≥ 5
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Punto de partida, con ocho semanas de historia. El corte es juicio nuestro.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con ocho semanas de historia. ¿El corte va por semana, o sobre lo acumulado desde noviembre?
+- **Límites que ya declara:** La última semana recién empieza.
+
+### Damnificados por lluvias e inundaciones · `damnificados-lluvias`
+
+- **Qué dice:** Personas que perdieron su casa o quedó inhabitable en emergencias por lluvias e inundaciones, por semana.
+- **Cálculo:** Se leyeron 107 reportes del COEN, del 24 al 29 de diciembre. De cada emergencia vale el último. Lo anterior sale de los reportes de emergencias del Congreso, que citan al INDECI, del 1 de noviembre al 24 de diciembre. Cada daño va en la semana en que ocurrió la emergencia, no en la que se reportó. Una emergencia larga queda toda en su primera semana. Desde el 1 de noviembre suman al menos 1951.
+- **Código:** `nuevos.py`
+- **Fuente:** INDECI, COEN, https://portal.indeci.gob.pe/emergencias/
+- **Unidad y escala:** personas. Personas por semana, de domingo a sábado. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 7; el último período todavía puede cambiar.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 500
+- **Ámbar:** valor ≥ 100
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Punto de partida, con ocho semanas de historia. El corte es juicio nuestro.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con ocho semanas de historia. ¿El corte va por semana, o sobre lo acumulado desde noviembre?
+- **Límites que ya declara:** La última semana recién empieza.
+
+### Afectados por lluvias e inundaciones · `afectados-lluvias`
+
+- **Qué dice:** Personas con daños menores en su casa o en sus medios de vida en emergencias por lluvias e inundaciones, por semana.
+- **Cálculo:** Se leyeron 107 reportes del COEN, del 24 al 29 de diciembre. De cada emergencia vale el último. Lo anterior sale de los reportes de emergencias del Congreso, que citan al INDECI, del 1 de noviembre al 24 de diciembre. Cada daño va en la semana en que ocurrió la emergencia, no en la que se reportó. Una emergencia larga queda toda en su primera semana. Desde el 1 de noviembre suman al menos 19 448.
+- **Código:** `nuevos.py`
+- **Fuente:** INDECI, COEN, https://portal.indeci.gob.pe/emergencias/
+- **Unidad y escala:** personas. Personas por semana, de domingo a sábado. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 282; el último período todavía puede cambiar.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 5000
+- **Ámbar:** valor ≥ 1000
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Punto de partida, con ocho semanas de historia. El corte es juicio nuestro.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con ocho semanas de historia. ¿El corte va por semana, o sobre lo acumulado desde noviembre?
+- **Límites que ya declara:** La última semana recién empieza.
+
+### Desaparecidos por lluvias e inundaciones · `desaparecidos-lluvias`
+
+- **Qué dice:** Personas desaparecidas en emergencias por lluvias e inundaciones, por semana.
+- **Cálculo:** Se leyeron 107 reportes del COEN, del 24 al 29 de diciembre. De cada emergencia vale el último. Lo anterior sale de los reportes de emergencias del Congreso, que citan al INDECI, del 1 de noviembre al 24 de diciembre. Cada daño va en la semana en que ocurrió la emergencia, no en la que se reportó. Una emergencia larga queda toda en su primera semana. Desde el 1 de noviembre suman al menos 1.
+- **Código:** `nuevos.py`
+- **Fuente:** INDECI, COEN, https://portal.indeci.gob.pe/emergencias/
+- **Unidad y escala:** personas. Personas por semana, de domingo a sábado. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 0; el último período todavía puede cambiar.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 5
+- **Ámbar:** valor ≥ 1
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Punto de partida, con ocho semanas de historia. El corte es juicio nuestro.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con ocho semanas de historia. ¿El corte va por semana, o sobre lo acumulado desde noviembre?
+- **Límites que ya declara:** La última semana recién empieza.
+
+### Viviendas destruidas por lluvias e inundaciones · `viviendas-destruidas-lluvias`
+
+- **Qué dice:** Viviendas destruidas en emergencias por lluvias e inundaciones, por semana.
+- **Cálculo:** Se leyeron 107 reportes del COEN, del 24 al 29 de diciembre. De cada emergencia vale el último. Lo anterior sale de los reportes de emergencias del Congreso, que citan al INDECI, del 1 de noviembre al 24 de diciembre. Cada daño va en la semana en que ocurrió la emergencia, no en la que se reportó. Una emergencia larga queda toda en su primera semana. Desde el 1 de noviembre suman al menos 31.
+- **Código:** `nuevos.py`
+- **Fuente:** INDECI, COEN, https://portal.indeci.gob.pe/emergencias/
+- **Unidad y escala:** viviendas. Viviendas por semana, de domingo a sábado. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 0; el último período todavía puede cambiar.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 50
+- **Ámbar:** valor ≥ 10
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Punto de partida, con ocho semanas de historia. El corte es juicio nuestro.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con ocho semanas de historia. ¿El corte va por semana, o sobre lo acumulado desde noviembre?
+- **Límites que ya declara:** La última semana recién empieza.
+
+### Río Piura en la ciudad de Piura · `caudal-piura-ciudad`
+
+- **Qué dice:** Lo más alto que llegó el río en 24 horas, en el puente Sánchez Cerro.
+- **Cálculo:** Se lee el reporte diario de las 7 a. m. El 30 de diciembre decía 2094. Lo más alto desde el 1 de noviembre fue 2094, el 30 de diciembre.
+- **Código:** `nuevos.py`
+- **Fuente:** Proyecto Especial Chira Piura, https://servicios.regionpiura.gob.pe/datosh
+- **Unidad y escala:** m³/s. Metros cúbicos por segundo. Puente Sánchez Cerro, Piura
+- **Datos:** por día; 60 valores, del 2026-11-01 al 2026-12-30. El último es 2094,0.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 1900
+- **Ámbar:** valor ≥ 1300
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento oficial): Son los umbrales naranja y rojo que publicó el SENAMHI el 2 de noviembre de 2026 para este punto.
+- **Citas del corte:** SENAMHI, umbrales del río Piura, https://www.gob.pe/institucion/senamhi/noticias/1467344-senamhi-da-a-conocer-umbrales-de-inundacion-en-la-cuenca-del-rio-piura
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Conviene avisar antes? El equipo de ríos propuso 1710, el 90 % del rojo.
+- **Límites que ya declara:** La historia empieza el 1 de noviembre.
+
+### Río Piura en Tambogrande · `caudal-tambogrande`
+
+- **Qué dice:** Lo más alto que llegó el río en 24 horas, antes de la ciudad de Piura.
+- **Cálculo:** Se lee el reporte diario de las 7 a. m. El 30 de diciembre decía 1593. Lo más alto desde el 1 de noviembre fue 1670, el 29 de diciembre.
+- **Código:** `nuevos.py`
+- **Fuente:** Proyecto Especial Chira Piura, https://servicios.regionpiura.gob.pe/datosh
+- **Unidad y escala:** m³/s. Metros cúbicos por segundo. Tambogrande, Piura
+- **Datos:** por día; 37 valores, del 2026-11-24 al 2026-12-30. El último es 1593,0.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 1200
+- **Ámbar:** valor ≥ 700
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento oficial): Son los umbrales naranja y rojo que publicó el SENAMHI el 2 de noviembre de 2026 para este punto.
+- **Citas del corte:** SENAMHI, umbrales del río Piura, https://www.gob.pe/institucion/senamhi/noticias/1467344-senamhi-da-a-conocer-umbrales-de-inundacion-en-la-cuenca-del-rio-piura
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. El 9 de diciembre Andina citó 1600 como rojo del SENAMHI para este punto, y la nota oficial dice 1200. ¿Cuál vale?
+- **Límites que ya declara:** La historia empieza el 1 de noviembre.
+
+### Río Chira en Sullana · `caudal-sullana`
+
+- **Qué dice:** Lo más alto que llegó el río en 24 horas.
+- **Cálculo:** Se lee el reporte diario de las 7 a. m. El 30 de diciembre decía 3060. Lo más alto desde el 1 de noviembre fue 3150, el 12 de diciembre.
+- **Código:** `nuevos.py`
+- **Fuente:** Proyecto Especial Chira Piura, https://servicios.regionpiura.gob.pe/datosh
+- **Unidad y escala:** m³/s. Metros cúbicos por segundo. Sullana, Piura
+- **Datos:** por día; 60 valores, del 2026-11-01 al 2026-12-30. El último es 3060,0.
 - **Lo malo es que:** sube
 - **Rojo:** sin regla
 - **Ámbar:** sin regla
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): El 28 de diciembre iban al menos 3. Un acumulado nunca baja, así que un corte sobre el total quedaría en rojo para siempre. Sugerimos mirar los nuevos por semana: ámbar desde 1 y rojo desde 5, cuando haya historia.
-- **Contraste con daños pasados** (contrastado): Desde 2016 hubo al menos un fallecido registrado por lluvias o inundaciones en 107 de 565 semanas, y 5 o más en 16. La peor fue la del 12 de marzo de 2017, con 45. Con esa historia, 1 nuevo por semana para ámbar y 5 para rojo separan bien lo grave. Es un registro incompleto: pudo haber más.
-- **Límites que ya declara:** La lectura empezó el 24 de diciembre.
-- **Banda «rango habitual»:** no tiene, porque no hay historia.
+- **Por qué ese corte** (sustento nuestro): Sin color: no hallamos un umbral oficial para este punto. Aguas abajo, en el puente Simón Rodríguez, la prensa cita 1300 como rojo del SENAMHI. ¿Qué corte le ponen?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Desde qué caudal se inunda Sullana?
+- **Límites que ya declara:** La historia empieza el 1 de noviembre.
+
+### Agua que suelta la represa Poechos · `poechos-descarga`
+
+- **Qué dice:** Lo más alto que soltó la represa hacia el río Chira en 24 horas.
+- **Cálculo:** Se lee el reporte diario de las 7 a. m. El 30 de diciembre decía 2300. Lo más alto desde el 1 de noviembre fue 2300, el 30 de diciembre.
+- **Código:** `nuevos.py`
+- **Fuente:** Proyecto Especial Chira Piura, https://servicios.regionpiura.gob.pe/datosh
+- **Unidad y escala:** m³/s. Metros cúbicos por segundo. Represa Poechos, Piura
+- **Datos:** por día; 60 valores, del 2026-11-01 al 2026-12-30. El último es 2300,0.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: lo que suelta es una decisión del operador, y no hallamos un límite publicado. ¿Desde cuánto hay que avisar aguas abajo?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+- **Límites que ya declara:** La historia empieza el 1 de noviembre.
+
+### Agua guardada en la represa Poechos · `poechos-volumen`
+
+- **Qué dice:** Volumen de agua en la represa.
+- **Cálculo:** Se lee el reporte diario de las 7 a. m. El 30 de diciembre decía 143,7. Lo más alto desde el 1 de noviembre fue 245,6, el 8 de noviembre.
+- **Código:** `nuevos.py`
+- **Fuente:** Proyecto Especial Chira Piura, https://servicios.regionpiura.gob.pe/datosh
+- **Unidad y escala:** millones de m³. Millones de metros cúbicos. Represa Poechos, Piura
+- **Datos:** por día; 60 valores, del 2026-11-01 al 2026-12-30. El último es 143,7.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: si la represa se llena ya no frena la crecida, pero si está vacía falta agua para regar. ¿Le ponen corte por arriba?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+- **Límites que ya declara:** La historia empieza el 1 de noviembre.
+
+### Días con aviso rojo de lluvia · `avisos-lluvia-rojo-dias`
+
+- **Qué dice:** Días de la semana con al menos un aviso de lluvia del SENAMHI en rojo, en cualquier parte del país.
+- **Cálculo:** Se toma cada aviso de lluvia desde el 1 de noviembre y los días que tuvo alguna zona en rojo. Hasta el 29 de diciembre fueron 45 de 59 días.
+- **Código:** `nuevos.py`
+- **Fuente:** SENAMHI, avisos meteorológicos, https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos
+- **Unidad y escala:** días. De 0 a 7 días. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 3; el último período todavía puede cambiar.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 5
+- **Ámbar:** valor ≥ 1
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Juicio nuestro. Desde el 21 de noviembre hubo rojo casi todos los días, así que este corte estaría en rojo la mayor parte de la temporada.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Sirve un número para todo el país, o hay que mirar cuánta gente vive en la zona roja?
+- **Límites que ya declara:** La última semana tiene tres días.
+
+### Avisos de lluvia nuevos · `avisos-lluvia-nuevos`
+
+- **Qué dice:** Avisos de lluvia que empezaron cada semana, de cualquier nivel.
+- **Cálculo:** Desde el 1 de noviembre empezaron 43. El 30 de diciembre había 3 vigentes.
+- **Código:** `nuevos.py`
+- **Fuente:** SENAMHI, avisos meteorológicos, https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos
+- **Unidad y escala:** avisos. Avisos por semana. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 4; el último período todavía puede cambiar.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: un aviso largo en rojo es peor que tres cortos en amarillo. ¿Le ponen corte?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+- **Límites que ya declara:** La última semana tiene tres días.
+
+### Estaciones sobre su umbral de lluvia · `umbral-lluvia`
+
+- **Qué dice:** Estaciones que llegaron a la lluvia que el SENAMHI fijó como umbral, en una hora o acumulada.
+- **Cálculo:** A las 11 a. m. del 30 de diciembre, 7 de 194 estaciones con dato reciente.
+- **Código:** `nuevos.py`
+- **Fuente:** SENAMHI, umbrales de precipitación, https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_umbrales:umbrales_precipitacion
+- **Unidad y escala:** estaciones. Estaciones. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 7.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 20
+- **Ámbar:** valor ≥ 10
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Había 194 estaciones con dato. 10 es 1 de cada 20 y 20, 1 de cada 10. Hay una sola lectura.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Hectáreas inundadas en Piura · `inundado-ha`
+
+- **Qué dice:** Terreno cubierto de agua que alcanza a ver el satélite, sin contar ríos ni lagos de siempre.
+- **Cálculo:** Pasada del 29 de diciembre a las 6:01 a. m. Se suman las hectáreas de los distritos de Piura que cubrió esa pasada.
+- **Código:** `nuevos.py`
+- **Fuente:** Copernicus, monitoreo mundial de inundaciones, https://global-flood.emergency.copernicus.eu/
+- **Unidad y escala:** hectáreas. Hectáreas. Solo Piura.
+- **Datos:** por día; 1 valores, del 2026-12-29 al 2026-12-29. El último es 17702.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: hay una sola pasada del satélite. ¿Qué superficie en Piura sería grave?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Vía nacional junto a ríos con crecida prevista · `vias-crecida`
+
+- **Qué dice:** Kilómetros de carretera nacional en zonas donde el modelo prevé una crecida de nivel rojo.
+- **Cálculo:** Se suman los tramos que el modelo marca en rojo para hoy.
+- **Código:** `nuevos.py`
+- **Fuente:** SENAMHI, modelo SONICS, https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=dhi-seh-sonics:SONICS-VIAL-NACIONAL-PRONOSTICO-01
+- **Unidad y escala:** kilómetros. Kilómetros. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 2025,7.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: hay una sola lectura y el modelo puede avisar de más. ¿Desde cuántos kilómetros importa?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
 
 
-## Huaicos (5)
+## Huaicos (15)
 
 ### Tramos de vías nacionales cerrados · `vias-cerradas`
 
@@ -520,176 +899,199 @@ Es para no partir de cero. No reemplaza la revisión.
 
 ### Fallecidos por huaicos · `fallecidos-huaicos`
 
-- **Qué dice:** Mínimo de la temporada: lo que dicen los reportes del COEN que se pudieron leer.
-- **Cálculo:** Suma de una lectura por emergencia, con el último reporte entendido. Sin historia ni cifra en la página.
+- **Qué dice:** Fallecidos en huaicos y deslizamientos, por semana.
+- **Cálculo:** Suma de una lectura por emergencia, con el último reporte entendido, en la semana en que ocurrió. Antes del 24 de diciembre, los reportes del Congreso que citan al INDECI.
 - **Código:** `ext_coen.py`
-- **Fuente:** INDECI, COEN, https://www.gob.pe/indeci
-- **Unidad y escala:** personas. Personas en toda la temporada. Es acumulado y es un mínimo. Todo el país
-- **Datos:** por día; sin historia guardada.
+- **Fuente:** INDECI, COEN, https://portal.indeci.gob.pe/emergencias/
+- **Unidad y escala:** personas. Personas por semana, de domingo a sábado. Es un mínimo. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 0; el último período todavía puede cambiar.
 - **Lo malo es que:** sube
-- **Rojo:** sin regla
-- **Ámbar:** sin regla
+- **Rojo:** valor ≥ 5
+- **Ámbar:** valor ≥ 1
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): El 28 de diciembre iban al menos 90. Un acumulado nunca baja, así que un corte sobre el total quedaría en rojo para siempre. Sugerimos mirar los nuevos por semana: ámbar desde 1 y rojo desde 5, cuando haya historia.
+- **Por qué ese corte** (sustento nuestro): Con la historia desde 2016, 1 nuevo por semana para ámbar y 5 para rojo separan lo grave. Se mira la semana y no el total, porque un total nunca baja.
 - **Contraste con daños pasados** (contrastado): Desde 2016 hubo al menos un fallecido registrado por huaicos o deslizamientos en 106 de 565 semanas, y 5 o más en 20. Las peores fueron las del 5 y el 12 de marzo de 2017, con 21 cada una. Con esa historia, 1 nuevo por semana para ámbar y 5 para rojo separan bien lo grave. Es un registro incompleto: pudo haber más.
-- **Límites que ya declara:** La lectura empezó el 24 de diciembre.
+- **Límites que ya declara:** La última semana recién empieza.
 - **Banda «rango habitual»:** no tiene, porque no hay historia.
 
 ### Desaparecidos por huaicos · `desaparecidos-huaicos`
 
-- **Qué dice:** Mínimo de la temporada: lo que dicen los reportes del COEN que se pudieron leer.
-- **Cálculo:** Suma de una lectura por emergencia, con el último reporte entendido. Sin historia ni cifra en la página.
+- **Qué dice:** Personas desaparecidas en huaicos y deslizamientos, por semana.
+- **Cálculo:** Suma de una lectura por emergencia, con el último reporte entendido, en la semana en que ocurrió. Antes del 24 de diciembre, los reportes del Congreso que citan al INDECI.
 - **Código:** `ext_coen.py`
-- **Fuente:** INDECI, COEN, https://www.gob.pe/indeci
-- **Unidad y escala:** personas. Personas en toda la temporada. Es acumulado y es un mínimo. Todo el país
-- **Datos:** por día; sin historia guardada.
+- **Fuente:** INDECI, COEN, https://portal.indeci.gob.pe/emergencias/
+- **Unidad y escala:** personas. Personas por semana, de domingo a sábado. Es un mínimo. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 0; el último período todavía puede cambiar.
 - **Lo malo es que:** sube
-- **Rojo:** sin regla
-- **Ámbar:** sin regla
+- **Rojo:** valor ≥ 5
+- **Ámbar:** valor ≥ 1
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): El 28 de diciembre iban al menos 44. Un acumulado nunca baja, así que un corte sobre el total quedaría en rojo para siempre. Sugerimos mirar los nuevos por semana: ámbar desde 1 y rojo desde 5, cuando haya historia.
+- **Por qué ese corte** (sustento nuestro): Los mismos cortes que las muertes: un desaparecido se trata igual hasta que aparece. Es juicio nuestro.
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo. Falta su historia por semana para saber qué cantidad es rara.
-- **Límites que ya declara:** La lectura empezó el 24 de diciembre.
+- **Límites que ya declara:** La última semana recién empieza.
 - **Banda «rango habitual»:** no tiene, porque no hay historia.
 
+### Heridos por huaicos y deslizamientos · `heridos-huaicos`
 
-## Servicios esenciales (22)
-
-### Cortes de agua del día · `agua-cortes`
-
-- **Qué dice:** Cortes de agua potable con alguna hora de ese día, programados e imprevistos.
-- **Cálculo:** Un corte cuenta en cada día entre su inicio y su retorno previsto, hasta 60 días. Sin los anulados. Servicio que incluye agua. El Tablero cuenta otra cosa: los que están en curso en el momento.
-- **Código:** `ext_sunass.py`
-- **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
-- **Unidad y escala:** cortes. Cortes activos en el día. Uno de varios días cuenta en cada día. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
-- **Datos:** por día; 446 valores, del 2025-10-08 al 2026-12-27. El último es 37.
+- **Qué dice:** Personas heridas en emergencias por huaicos y deslizamientos, por semana.
+- **Cálculo:** Se leyeron 107 reportes del COEN, del 24 al 29 de diciembre. De cada emergencia vale el último. Lo anterior sale de los reportes de emergencias del Congreso, que citan al INDECI, del 1 de noviembre al 24 de diciembre. Cada daño va en la semana en que ocurrió la emergencia, no en la que se reportó. Una emergencia larga queda toda en su primera semana. Desde el 1 de noviembre suman al menos 67.
+- **Código:** `nuevos.py`
+- **Fuente:** INDECI, COEN, https://portal.indeci.gob.pe/emergencias/
+- **Unidad y escala:** personas. Personas por semana, de domingo a sábado. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 0; el último período todavía puede cambiar.
 - **Lo malo es que:** sube
-- **Rojo:** valor ≥ 79 **o** cambio frente al año pasado, % ≥ 40
-- **Ámbar:** valor ≥ 57 **o** cambio frente al año pasado, % ≥ 20
+- **Rojo:** valor ≥ 20
+- **Ámbar:** valor ≥ 5
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): 57 y 79 se pasaron 1 de cada 4 días y 3 de cada 100 días de los últimos 15 meses. Valen para los cortes de todo el día, que es lo que cuenta esta página. El Tablero cuenta los que están abiertos a la vez, y ahí el máximo fue 51: con esa cuenta, la misma frecuencia da 32 y 43. ¿Con cuál se quedan?
-- **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
-- **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre. Cuenta el día entero; el Tablero cuenta los que están en curso en el momento.
-- **Cortes por periodo (propuesta):** Promedio de los cortes abiertos a la vez. El ámbar se pasó 1 de cada 4 veces y el rojo, 3 de cada 100, en los últimos 15 meses. En periodos largos el promedio se mueve menos, por eso el corte baja un poco. Ojo: el gráfico de arriba cuenta los cortes de todo el día, que son más.
-  - Desde el 1 de noviembre (del 1 nov al 27 dic). Rojo: promedio desde 32 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 28 o sube 20 % frente a las mismas fechas del año pasado. Sale rojo: promedio 32,1; +19,4 % frente al año pasado.
-  - Último mes (del 30 nov al 27 dic). Rojo: promedio desde 34 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 29 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 30,8; +27,7 % frente al año pasado.
-  - Última semana (del 21 dic al 27 dic). Rojo: promedio desde 37 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 30 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 27,9; +22,6 % frente al año pasado.
+- **Por qué ese corte** (sustento nuestro): Punto de partida, con ocho semanas de historia. El corte es juicio nuestro.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con ocho semanas de historia. ¿El corte va por semana, o sobre lo acumulado desde noviembre?
+- **Límites que ya declara:** La última semana recién empieza.
 
-### Cortes de agua imprevistos del día · `agua-imprevistos`
+### Damnificados por huaicos y deslizamientos · `damnificados-huaicos`
 
-- **Qué dice:** Cortes de agua potable no avisados, con alguna hora de ese día.
-- **Cálculo:** Un corte cuenta en cada día entre su inicio y su retorno previsto, hasta 60 días. Sin los anulados. Solo los imprevistos.
-- **Código:** `ext_sunass.py`
-- **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
-- **Unidad y escala:** cortes. Cortes activos en el día. Uno de varios días cuenta en cada día. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
-- **Datos:** por día; 446 valores, del 2025-10-08 al 2026-12-27. El último es 37.
+- **Qué dice:** Personas que perdieron su casa o quedó inhabitable en emergencias por huaicos y deslizamientos, por semana.
+- **Cálculo:** Se leyeron 107 reportes del COEN, del 24 al 29 de diciembre. De cada emergencia vale el último. Lo anterior sale de los reportes de emergencias del Congreso, que citan al INDECI, del 1 de noviembre al 24 de diciembre. Cada daño va en la semana en que ocurrió la emergencia, no en la que se reportó. Una emergencia larga queda toda en su primera semana. Desde el 1 de noviembre suman al menos 506.
+- **Código:** `nuevos.py`
+- **Fuente:** INDECI, COEN, https://portal.indeci.gob.pe/emergencias/
+- **Unidad y escala:** personas. Personas por semana, de domingo a sábado. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 0; el último período todavía puede cambiar.
 - **Lo malo es que:** sube
-- **Rojo:** valor ≥ 55 **o** cambio frente al año pasado, % ≥ 40
-- **Ámbar:** valor ≥ 42 **o** cambio frente al año pasado, % ≥ 20
+- **Rojo:** valor ≥ 500
+- **Ámbar:** valor ≥ 100
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): 42 y 55 se pasaron 1 de cada 4 días y 3 de cada 100 días de los últimos 15 meses. Valen para los cortes de todo el día, que es lo que cuenta esta página. El Tablero cuenta los que están abiertos a la vez, y ahí el máximo fue 40: con esa cuenta, la misma frecuencia da 22 y 30. ¿Con cuál se quedan?
-- **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
-- **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre. Cuenta el día entero; el Tablero cuenta los que están en curso en el momento.
-- **Cortes por periodo (propuesta):** Promedio de los cortes abiertos a la vez. El ámbar se pasó 1 de cada 4 veces y el rojo, 3 de cada 100, en los últimos 15 meses. En periodos largos el promedio se mueve menos, por eso el corte baja un poco. Ojo: el gráfico de arriba cuenta los cortes de todo el día, que son más.
-  - Desde el 1 de noviembre (del 1 nov al 27 dic). Rojo: promedio desde 23 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 19 o sube 20 % frente a las mismas fechas del año pasado. Sale rojo: promedio 23,1; +27,5 % frente al año pasado.
-  - Último mes (del 30 nov al 27 dic). Rojo: promedio desde 24 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 20 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 22,3; +25,6 % frente al año pasado.
-  - Última semana (del 21 dic al 27 dic). Rojo: promedio desde 25 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 21 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 23; +30,9 % frente al año pasado.
+- **Por qué ese corte** (sustento nuestro): Punto de partida, con ocho semanas de historia. El corte es juicio nuestro.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con ocho semanas de historia. ¿El corte va por semana, o sobre lo acumulado desde noviembre?
+- **Límites que ya declara:** La última semana recién empieza.
 
-### Fallas de desagüe del día · `desague-cortes`
+### Afectados por huaicos y deslizamientos · `afectados-huaicos`
 
-- **Qué dice:** Interrupciones del alcantarillado con alguna hora de ese día.
-- **Cálculo:** Un corte cuenta en cada día entre su inicio y su retorno previsto, hasta 60 días. Sin los anulados. Servicio que incluye alcantarillado.
-- **Código:** solo en la página
-- **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
-- **Unidad y escala:** cortes. Cortes activos en el día. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
-- **Datos:** por día; 446 valores, del 2025-10-08 al 2026-12-27. El último es 0.
+- **Qué dice:** Personas con daños menores en su casa o en sus medios de vida en emergencias por huaicos y deslizamientos, por semana.
+- **Cálculo:** Se leyeron 107 reportes del COEN, del 24 al 29 de diciembre. De cada emergencia vale el último. Lo anterior sale de los reportes de emergencias del Congreso, que citan al INDECI, del 1 de noviembre al 24 de diciembre. Cada daño va en la semana en que ocurrió la emergencia, no en la que se reportó. Una emergencia larga queda toda en su primera semana. Desde el 1 de noviembre suman al menos 1039.
+- **Código:** `nuevos.py`
+- **Fuente:** INDECI, COEN, https://portal.indeci.gob.pe/emergencias/
+- **Unidad y escala:** personas. Personas por semana, de domingo a sábado. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 0; el último período todavía puede cambiar.
 - **Lo malo es que:** sube
-- **Rojo:** valor ≥ 4
-- **Ámbar:** valor ≥ 2
+- **Rojo:** valor ≥ 5000
+- **Ámbar:** valor ≥ 1000
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): Es raro que haya más de uno. Salen de los últimos 15 meses.
-- **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
-- **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre.
+- **Por qué ese corte** (sustento nuestro): Punto de partida, con ocho semanas de historia. El corte es juicio nuestro.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con ocho semanas de historia. ¿El corte va por semana, o sobre lo acumulado desde noviembre?
+- **Límites que ya declara:** La última semana recién empieza.
 
-### Empresas de agua que dejaron de anotar cortes · `agua-empresas-calladas`
+### Viviendas destruidas por huaicos y deslizamientos · `viviendas-destruidas-huaicos`
 
-- **Qué dice:** Empresas que anotaban cortes cada mes y llevan 14 días o más sin anotar ninguno.
-- **Cálculo:** Empresas sin anotar en 14 días que en los 90 anteriores anotaron 12 veces o más, en 3 meses distintos.
-- **Código:** solo en la página
-- **Fuente:** SUNASS, registro de interrupciones, cálculo propio, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
-- **Unidad y escala:** empresas. Cuenta de empresas de agua. Empresas que anotan en el registro de la SUNASS.
-- **Datos:** por día; 347 valores, del 2026-01-15 al 2026-12-27. El último es 3.
+- **Qué dice:** Viviendas destruidas en emergencias por huaicos y deslizamientos, por semana.
+- **Cálculo:** Se leyeron 107 reportes del COEN, del 24 al 29 de diciembre. De cada emergencia vale el último. Lo anterior sale de los reportes de emergencias del Congreso, que citan al INDECI, del 1 de noviembre al 24 de diciembre. Cada daño va en la semana en que ocurrió la emergencia, no en la que se reportó. Una emergencia larga queda toda en su primera semana. Desde el 1 de noviembre suman al menos 112.
+- **Código:** `nuevos.py`
+- **Fuente:** INDECI, COEN, https://portal.indeci.gob.pe/emergencias/
+- **Unidad y escala:** viviendas. Viviendas por semana, de domingo a sábado. Todo el país
+- **Datos:** por semana; 9 valores, del 2026-11-01 al 2026-12-27. El último es 0; el último período todavía puede cambiar.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 50
+- **Ámbar:** valor ≥ 10
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Punto de partida, con ocho semanas de historia. El corte es juicio nuestro.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con ocho semanas de historia. ¿El corte va por semana, o sobre lo acumulado desde noviembre?
+- **Límites que ya declara:** La última semana recién empieza.
+
+### Distritos con aviso de quebradas · `quebradas-distritos`
+
+- **Qué dice:** Distritos dentro del aviso del SENAMHI por posible activación de quebradas, en amarillo, naranja o rojo.
+- **Cálculo:** 835 distritos: 108 en rojo, 443 en naranja y 284 en amarillo. El SENAMHI reemplaza el mapa con cada aviso. La captura es del 30 de diciembre.
+- **Código:** `nuevos.py`
+- **Fuente:** SENAMHI, aviso de activación de quebradas, https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:view_av_activ_qdra
+- **Unidad y escala:** distritos. De unos 1890 distritos. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-29 al 2026-12-29. El último es 835.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 378
+- **Ámbar:** valor ≥ 189
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): La misma idea que los distritos con lluvia naranja: 1 de cada 10 distritos y 1 de cada 5. Aquí también entra el amarillo, que aquel no cuenta.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Contamos solo naranja y rojo? Serían 551.
+- **Límites que ya declara:** Aviso vigente del 29 de diciembre hasta la 1 p. m. del 30.
+
+### Centros poblados en zona de aviso de quebradas · `expuestos-ccpp`
+
+- **Qué dice:** Centros poblados dentro de la zona naranja o roja del aviso de activación de quebradas.
+- **Cálculo:** 14 546 en naranja o rojo, de 30 957 dentro del aviso. La captura muestra la zona del aviso, no cada punto.
+- **Código:** `nuevos.py`
+- **Fuente:** SENAMHI, elementos expuestos, https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:ccpp_filter
+- **Unidad y escala:** centros poblados. Centros poblados. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-29 al 2026-12-29. El último es 14546.
 - **Lo malo es que:** sube
 - **Rojo:** sin regla
 - **Ámbar:** sin regla
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): Mide si las empresas avisan, no si falta agua. Más que un semáforo, dice cuánto creerle a los otros. ¿Le ponen corte?
-- **Contraste con daños pasados** (sin): Mide si las empresas avisan, no un daño.
-- **Límites que ya declara:** Indicador calculado. Es una alerta sobre el dato: cuando sube, un cero de cortes no es confiable.
+- **Por qué ese corte** (sustento nuestro): Sin color: sube y baja con el tamaño del aviso, que ya tiene su propio color. ¿Le ponen corte?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+- **Límites que ya declara:** Aviso vigente del 29 de diciembre hasta la 1 p. m. del 30.
 
-### Cortes de luz que empezaron ese día · `luz-cortes`
+### Locales educativos en zona de aviso de quebradas · `expuestos-escuelas`
 
-- **Qué dice:** Interrupciones que reportan las empresas eléctricas, todas las causas.
-- **Cálculo:** Cortes según el día en que empezaron. El Tablero cuenta las últimas 24 horas.
-- **Código:** `ext_luz_directo.py`
-- **Fuente:** Osinergmin, https://gisem.osinergmin.gob.pe/InterrupcionesxSE/
-- **Unidad y escala:** cortes. Cortes del día, por todas las causas, no solo por El Niño. Todo el país
-- **Datos:** por día; 29 valores, del 2026-11-29 al 2026-12-27. El último es 22; los 2 últimos períodos todavía pueden cambiar.
+- **Qué dice:** Locales educativos dentro de la zona naranja o roja del aviso de activación de quebradas.
+- **Cálculo:** 8435 en naranja o rojo, de 15 493 dentro del aviso. La captura muestra la zona del aviso, no cada punto.
+- **Código:** `nuevos.py`
+- **Fuente:** SENAMHI, elementos expuestos, https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:iiee_filter
+- **Unidad y escala:** servicios educativos. Servicios educativos. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-29 al 2026-12-29. El último es 8435.
 - **Lo malo es que:** sube
-- **Rojo:** valor ≥ 41
-- **Ámbar:** valor ≥ 24
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): Solo hay un mes de historia: tómenlo como punto de partida.
-- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con un mes de historia. No permite probar qué cantidad causa un daño mayor.
-- **Límites que ya declara:** Osinergmin solo da los últimos 30 días. Las empresas anotan tarde: los últimos días suben.
+- **Por qué ese corte** (sustento nuestro): Sin color: sube y baja con el tamaño del aviso, que ya tiene su propio color. ¿Le ponen corte?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+- **Límites que ya declara:** Aviso vigente del 29 de diciembre hasta la 1 p. m. del 30.
 
-### Usuarios afectados por cortes de luz que empezaron ese día · `luz-usuarios`
+### Establecimientos de salud en zona de aviso de quebradas · `expuestos-salud`
 
-- **Qué dice:** Suma de usuarios de cada corte.
-- **Cálculo:** Suma de usuarios de esos cortes.
-- **Código:** solo en la página
-- **Fuente:** Osinergmin, https://gisem.osinergmin.gob.pe/InterrupcionesxSE/
-- **Unidad y escala:** usuarios. Usuarios sumados corte por corte. Uno con dos cortes cuenta dos veces. Todo el país
-- **Datos:** por día; 29 valores, del 2026-11-29 al 2026-12-27. El último es 330159; los 2 últimos períodos todavía pueden cambiar.
+- **Qué dice:** Establecimientos de salud dentro de la zona naranja o roja del aviso de activación de quebradas.
+- **Cálculo:** 1593 en naranja o rojo, de 2863 dentro del aviso. La captura muestra la zona del aviso, no cada punto.
+- **Código:** `nuevos.py`
+- **Fuente:** SENAMHI, elementos expuestos, https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:eess_filter
+- **Unidad y escala:** establecimientos. Establecimientos. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-29 al 2026-12-29. El último es 1593.
 - **Lo malo es que:** sube
-- **Rojo:** valor ≥ 450000
-- **Ámbar:** valor ≥ 300000
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): Solo hay un mes de historia: tómenlo como punto de partida.
-- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con un mes de historia. No permite probar qué cantidad causa un daño mayor.
-- **Límites que ya declara:** Osinergmin solo da los últimos 30 días. Las empresas anotan tarde: los últimos días suben. Un usuario con dos cortes cuenta dos veces.
+- **Por qué ese corte** (sustento nuestro): Sin color: sube y baja con el tamaño del aviso, que ya tiene su propio color. ¿Le ponen corte?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+- **Límites que ya declara:** Aviso vigente del 29 de diciembre hasta la 1 p. m. del 30.
 
-### Demanda eléctrica frente al año pasado · `demanda-electrica-cambio`
+### Kilómetros de vía nacional en zona de aviso de quebradas · `expuestos-vias`
 
-- **Qué dice:** Demanda promedio de 7 días comparada con la de los mismos 7 días de hace 52 semanas. No usa la máxima del día.
-- **Cálculo:** 100 × (promedio de 7 días ÷ promedio de los mismos 7 días de hace 364 días − 1). Promedia la demanda media diaria.
-- **Código:** solo en la página
-- **Fuente:** COES, cálculo propio, https://www.coes.org.pe/Portal/portalinformacion/demanda
-- **Unidad y escala:** %. Porcentaje de más o de menos que hace 52 semanas. Usa la demanda promedio de cada día, no la máxima. El 24 de diciembre se compara con la Navidad de 2025 y sale inflado. Sistema eléctrico nacional interconectado.
-- **Datos:** por día; 721 valores, del 2025-01-06 al 2026-12-27. El último es 7,5.
+- **Qué dice:** Kilómetros de vía nacional dentro de la zona naranja o roja del aviso de activación de quebradas.
+- **Cálculo:** 3830,6 en naranja o rojo, de 7649,4 dentro del aviso. La captura muestra la zona del aviso, no cada punto.
+- **Código:** `nuevos.py`
+- **Fuente:** SENAMHI, elementos expuestos, https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:vial_nacional_filter
+- **Unidad y escala:** kilómetros. Kilómetros. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-29 al 2026-12-29. El último es 3830,6.
 - **Lo malo es que:** sube
-- **Rojo:** valor ≥ 9
-- **Ámbar:** valor ≥ 6
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): En dos años se pasó de 6 % cerca de 3 de cada 10 días y de 9 % pocos días. Un corte de verdad necesita la reserva del sistema, que todavía no tenemos.
-- **Contraste con daños pasados** (sin): No tenemos los apagones por falta de energía ni la reserva del sistema para comparar.
-- **Límites que ya declara:** Indicador calculado. El 24 de diciembre está inflado: hace 52 semanas cayó en Navidad.
+- **Por qué ese corte** (sustento nuestro): Sin color: sube y baja con el tamaño del aviso, que ya tiene su propio color. ¿Le ponen corte?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+- **Límites que ya declara:** Aviso vigente del 29 de diciembre hasta la 1 p. m. del 30.
 
-### Demanda eléctrica máxima del día · `demanda-electrica-max`
+### Lagunas glaciares en alerta · `lagunas-alerta`
 
-- **Qué dice:** La mayor demanda del sistema nacional en ese día.
-- **Cálculo:** Máximo de la demanda ejecutada del día; solo días con 48 lecturas.
-- **Código:** solo en la página
-- **Fuente:** COES, https://www.coes.org.pe/Portal/portalinformacion/demanda
-- **Unidad y escala:** MW. Megavatios en el momento de mayor consumo del día. Sistema eléctrico nacional interconectado.
-- **Datos:** por día; 1091 valores, del 2024-01-02 al 2026-12-27. El último es 8394.
+- **Qué dice:** Lagunas que el INAIGEM vigila y están en amarillo, naranja o rojo.
+- **Cálculo:** Se cuentan las lagunas que no están en verde.
+- **Código:** `nuevos.py`
+- **Fuente:** INAIGEM, monitoreo en tiempo real, https://cenmgem.inaigem.gob.pe/monitoreo-tiempo-real
+- **Unidad y escala:** lagunas. De 5 lagunas vigiladas. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 2.
 - **Lo malo es que:** sube
-- **Rojo:** valor ≥ 8700
-- **Ámbar:** valor ≥ 8400
+- **Rojo:** valor ≥ 2
+- **Ámbar:** valor ≥ 1
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): Cerca del récord de los tres últimos años (9 090 MW). Falta la capacidad disponible para decir cuánto margen queda.
-- **Contraste con daños pasados** (sin): No tenemos los apagones por falta de energía ni la reserva del sistema para comparar.
-- **Límites que ya declara:** Baja los domingos y feriados: compare con el mismo día de la semana.
+- **Por qué ese corte** (sustento nuestro): Una sola laguna que se desborda puede causar un desastre. Por eso ámbar es una y rojo, dos.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Basta con una laguna en naranja para el rojo?
+
+
+## Alimentario (21)
 
 ### Alza de los alimentos en un año, Lima · `precio-alimentos-anual`
 
@@ -723,56 +1125,6 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): En tres años, uno de cada diez meses pasó de 1,2 %.
 - **Contraste con daños pasados** (sin): No tenemos un dato por semana de familias que dejaron de comer o de comprar. El corte mira qué tan raro es el cambio, no qué daño causó. ¿Hay una encuesta de hambre o de ollas comunes que se pueda usar?
 - **Límites que ya declara:** Solo Lima Metropolitana.
-
-### Cortes de agua de más de 18 horas · `agua-mas-18h`
-
-- **Qué dice:** Cortes de agua potable que ese día ya pasaban de 18 horas, según la hora prevista de reposición.
-- **Cálculo:** Cortes con retorno previsto 18 horas o más después del inicio, contados desde que cumplen 18 horas.
-- **Código:** solo en la página
-- **Fuente:** SUNASS, registro de interrupciones, cálculo propio, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
-- **Unidad y escala:** cortes. Cortes activos en el día que ya pasaban de 18 horas. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
-- **Datos:** por día; 446 valores, del 2025-10-08 al 2026-12-27. El último es 8.
-- **Lo malo es que:** sube
-- **Rojo:** valor ≥ 16
-- **Ámbar:** valor ≥ 10
-- **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): Desde las 18 horas, el reglamento de la SUNASS (artículo 76) pide a la empresa dar agua por otro medio; donde el servicio ya dura menos de 18 horas al día, el plazo es de 24. Cuántos cortes hacen un ámbar o un rojo es juicio nuestro: 10 y 16 se pasaron 1 de cada 5 y 1 de cada 20 días desde octubre de 2025.
-- **Citas del corte:** Resolución 095-2022-SUNASS-CD, https://busquedas.elperuano.pe/dispositivo/NL/2115294-1; Infobae, marzo de 2026, https://www.infobae.com/peru/2026/03/16/corte-de-agua-en-lima-y-callao-empresas-deben-informar-48-horas-antes-de-suspension-en-que-casos-se-envia-una-cisterna/
-- **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
-- **Límites que ya declara:** Indicador calculado. Desde las 18 horas la empresa debe dar agua por cisterna (artículo 76 del Reglamento de Calidad, https://busquedas.elperuano.pe/dispositivo/NL/2115294-1); donde el servicio diario ya es menor a 18 horas, el plazo es 24. La empresa anota la hora en que prevé reponer: el corte real puede durar más. Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre.
-
-### Conexiones sin agua en el día · `agua-conexiones`
-
-- **Qué dice:** Suma de conexiones de los cortes con alguna hora de ese día.
-- **Cálculo:** Suma de conexiones de los cortes con alguna hora del día, sin los de cifra dudosa. La tabla no trae el tipo de servicio, así que no se puede separar un corte de solo alcantarillado.
-- **Código:** solo en la página, con la rama `data-cortes-agua`
-- **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
-- **Unidad y escala:** conexiones. Conexiones: una casa o un edificio cuenta como una. Una con dos cortes cuenta dos veces. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
-- **Datos:** por día; 27 valores, del 2026-12-01 al 2026-12-27. El último es 361065.
-- **Lo malo es que:** sube
-- **Rojo:** valor ≥ 450000
-- **Ámbar:** valor ≥ 400000
-- **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): Solo hay un mes de historia: tómenlo como punto de partida.
-- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con un mes de historia. No permite probar qué cantidad causa un daño mayor.
-- **Límites que ya declara:** Solo desde diciembre: las conexiones se guardan desde hace un mes. Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre.
-
-### Conexiones con más de 18 horas sin agua · `agua-conexiones-18h`
-
-- **Qué dice:** Suma de conexiones de los cortes que ese día ya pasaban de 18 horas.
-- **Cálculo:** Lo mismo, desde que el corte cumple 18 horas. Los que duran menos no entran.
-- **Código:** solo en la página, con la rama `data-cortes-agua`
-- **Fuente:** SUNASS, registro de interrupciones, cálculo propio, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
-- **Unidad y escala:** conexiones. Conexiones: una casa o un edificio cuenta como una. Una con dos cortes cuenta dos veces. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
-- **Datos:** por día; 27 valores, del 2026-12-01 al 2026-12-27. El último es 97209.
-- **Lo malo es que:** sube
-- **Rojo:** valor ≥ 75000
-- **Ámbar:** valor ≥ 25000
-- **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): Las 18 horas vienen del reglamento de la SUNASS (artículo 76); la cantidad de conexiones es juicio nuestro, con solo un mes de historia.
-- **Citas del corte:** Resolución 095-2022-SUNASS-CD, https://busquedas.elperuano.pe/dispositivo/NL/2115294-1; Infobae, marzo de 2026, https://www.infobae.com/peru/2026/03/16/corte-de-agua-en-lima-y-callao-empresas-deben-informar-48-horas-antes-de-suspension-en-que-casos-se-envia-una-cisterna/
-- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con un mes de historia. No permite probar qué cantidad causa un daño mayor.
-- **Límites que ya declara:** Indicador calculado. Solo desde diciembre. Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre.
 
 ### Alimentos en Lima frente a lo usual · `mercado-total-cambio`
 
@@ -946,8 +1298,382 @@ Es para no partir de cero. No reemplaza la revisión.
   - Último mes (del 29 nov al 26 dic). Rojo: sube 25 % frente a las 4 semanas anteriores y sube 25 % frente a las mismas fechas del año pasado. Ámbar: sube 15 % frente a las 4 semanas anteriores y sube 15 % frente a las mismas fechas del año pasado o sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 7,2; +19,5 % frente al anterior; +3 % frente al año pasado.
   - Última semana (del 20 dic al 26 dic). Rojo: sube 12 % frente a la semana anterior y sube 25 % frente a las mismas fechas del año pasado. Ámbar: sube 6 % frente a la semana anterior y sube 15 % frente a las mismas fechas del año pasado o sube 50 % frente a las mismas fechas del año pasado. Sale verde: promedio 7,4; 0 % frente al anterior; 0 % frente al año pasado.
 
+### Carreteras entre departamentos cerradas · `vias-entre-departamentos`
 
-## Sistema sanitario (8)
+- **Qué dice:** Carreteras nacionales que unen dos departamentos y están cerradas. Cada carretera cuenta una vez.
+- **Cálculo:** El 29 de diciembre eran 7 carreteras. El 30 en la mañana el MTC pasó a restringidas dos: Olmos a Piura (PE-1NJ) y Hualapampa a Sondor (PE-3N). Quedan 5. Una, la PE-4B, no la encontramos en los reportes del MTC. Si no estuviera cerrada, serían 4.
+- **Código:** `nuevos.py`
+- **Fuente:** MTC, reporte diario de vías; cuenta del equipo, https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos
+- **Unidad y escala:** carreteras. Carreteras, no tramos. Todo el país
+- **Datos:** por día; 2 valores, del 2026-12-29 al 2026-12-30. El último es 5.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 6
+- **Ámbar:** valor ≥ 3
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Punto de partida, con dos días de historia. Por estas carreteras llegan los alimentos a los mercados.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Debe pesar más una carretera sin ruta alterna?
+- **Límites que ya declara:** El borrador de Mirloct decía 14 entradas cerradas: eran 7 carreteras contadas desde sus dos lados. El 30 de diciembre dos pasaron a paso restringido.
+
+### Departamentos sin carretera nacional abierta · `departamentos-aislados`
+
+- **Qué dice:** Departamentos a los que hoy no se puede entrar por ninguna carretera nacional.
+- **Cálculo:** Tumbes tiene una sola entrada por carretera nacional, la Panamericana Norte desde Talara. Está cerrada desde el 29 de diciembre por el colapso del puente Pariñas. Los demás departamentos conservan al menos una entrada abierta o restringida. Arequipa tiene cerrada la Panamericana desde Nazca, pero entra por Moquegua, Puno, Cusco y Ayacucho.
+- **Código:** `nuevos.py`
+- **Fuente:** MTC, reporte diario de vías; cuenta del equipo, https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos
+- **Unidad y escala:** departamentos. De 25 departamentos. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 1.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 1
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Un solo departamento aislado ya corta el abastecimiento de su población.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Ámbar cuando le queda una sola entrada?
+
+### Alza de todos los precios en un año · `precios-anual`
+
+- **Qué dice:** Cuánto subió lo que consume una familia frente al mismo mes del año anterior. No es solo alimentos.
+- **Cálculo:** Se lee la cifra que publica el INEI cada mes: 5,86 % en noviembre de 2026. Se leyeron los 38 informes, de octubre de 2023 a noviembre de 2026. El borrador de Mirloct lo presentaba como alza de los alimentos. Es de todo el consumo.
+- **Código:** `nuevos.py`
+- **Fuente:** INEI, informe de precios, https://www.gob.pe/institucion/inei/colecciones/6033-informes-de-precios-ipc
+- **Unidad y escala:** %. Porcentaje de alza frente al mismo mes del año anterior. 26 ciudades. Áncash y San Martín son el promedio simple de sus dos ciudades. Callao lleva la cifra de Lima Metropolitana.
+- **Datos:** por mes; 38 valores, del 2023-10-01 al 2026-11-01. El último es 5,86.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 6
+- **Ámbar:** valor ≥ 3
+- **Mejora:** valor ≤ 2
+- **Por qué ese corte** (sustento publicado): 3 % es el techo del rango meta de inflación del Banco Central. El doble, para el rojo, es juicio nuestro: los mismos cortes que el alza de los alimentos en Lima.
+- **Citas del corte:** Banco Central, folleto institucional, https://www.bcrp.gob.pe/docs/sobre-el-bcrp/folleto/folleto-institucional-2.pdf
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. El alza de solo los alimentos la tenemos para Lima. ¿Conviene pedir la de las otras ciudades?
+- **Límites que ya declara:** El del informe es de todo el consumo; el de los alimentos en Lima fue 7,37 % en noviembre.
+
+### Canasta de una familia de cuatro · `canasta-familia`
+
+- **Qué dice:** Cuánto cuesta al mes lo básico para cuatro personas: alimentos y otros gastos, no solo comida.
+- **Cálculo:** S/ 1944 al mes para cuatro personas, en noviembre de 2026. Sale de la línea de pobreza de 2025, cerca de S/ 462 por persona, por cuatro, ajustada con el alza de precios.
+- **Código:** `nuevos.py`
+- **Fuente:** INEI, línea de pobreza de 2025 y precios por ciudad; cálculo de Mirloct, https://www.gob.pe/institucion/inei/informes-publicaciones/8088591-peru-evolucion-de-la-pobreza-monetaria-2016-2025
+- **Unidad y escala:** soles por mes. Soles al mes, para cuatro personas. Por departamento, con los precios de su ciudad principal.
+- **Datos:** por mes; 1 valores, del 2026-11-01 al 2026-11-01. El último es 1944.
+- **Lo malo es que:** sube
+- **Rojo:** cambio frente al año pasado, % ≥ 6
+- **Ámbar:** cambio frente al año pasado, % ≥ 3
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Los mismos cortes que el alza de precios, porque se mueve con ella. Para el país hay un solo mes; por departamento hay 25.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Sirve para decidir, o basta con el alza de precios?
+
+### Personas con inseguridad alimentaria · `inseguridad-alimentaria`
+
+- **Qué dice:** De cada 100 personas, cuántas tuvieron dificultad para comer lo suficiente en 2025, de forma moderada o severa.
+- **Cálculo:** 30,5 % en todo el país; 3,4 % de forma severa. La nota del INEI trae siete departamentos y coinciden con los de esta ficha. Los otros vienen del trabajo de Mirloct.
+- **Código:** `nuevos.py`
+- **Fuente:** INEI, encuesta de hogares 2025, https://www.gob.pe/institucion/inei/noticias/1405139-inseguridad-alimentaria-afecto-al-30-5-de-la-poblacion-en-el-ano-2025
+- **Unidad y escala:** %. Porcentaje de la población. Dato de todo el año 2025. País y departamentos.
+- **Datos:** por mes; 1 valores, del 2025-12-01 al 2025-12-01. El último es 30,5.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un dato de todo 2025 y no cambia con la emergencia. Sirve para saber dónde golpea más un alza o un corte de vías.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, medido en 2025, antes de esta emergencia. ¿Se usa para subir la prioridad de un departamento? ¿Desde qué porcentaje?
+- **Límites que ya declara:** Se anota en diciembre de 2025, pero es de todo ese año.
+
+### Productos con caída grave de producción · `produccion-caidas`
+
+- **Qué dice:** Productos que bajaron 10 % o más, y 500 toneladas o más, entre enero y setiembre frente al año anterior. Un mismo producto cuenta en cada departamento.
+- **Cálculo:** Los cambios de producción total por departamento coinciden con el boletín del MIDAGRI. La lista de casos es de Mirloct.
+- **Código:** `nuevos.py`
+- **Fuente:** MIDAGRI, El Agro en Cifras; selección de Mirloct, https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026
+- **Unidad y escala:** productos. Casos: un producto en un departamento. 9 departamentos con al menos un caso.
+- **Datos:** por mes; 1 valores, del 2026-09-01 al 2026-09-01. El último es 12.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Por departamento, Mirloct propone ámbar con 1 y rojo con 3. Para todo el país no hay con qué comparar, y va sin color.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Cuentan la palma o el maíz para pollos igual que la papa o el arroz?
+- **Límites que ya declara:** El boletín llega hasta setiembre: no muestra lo que hicieron las lluvias de noviembre y diciembre.
+
+### Departamentos con un cultivo en riesgo muy alto · `cultivos-riesgo-muy-alto`
+
+- **Qué dice:** Departamentos donde al menos 30 % del área de algún cultivo está en riesgo muy alto por el clima previsto.
+- **Cálculo:** Se suma el área de cada cultivo por nivel de riesgo, en cada departamento. Rehicimos la cuenta con los datos del SENAMHI: 138 combinaciones de cultivo y departamento, todas iguales. El maíz no se comparó. La capa de frijol trae justo 50 000 zonas, el tope del servicio: puede estar cortada.
+- **Código:** `nuevos.py`
+- **Fuente:** SENAMHI, riesgo agroclimático; cuenta del equipo, https://idesep.senamhi.gob.pe/geoserver/ows
+- **Unidad y escala:** departamentos. De 25 departamentos. Todo el país
+- **Datos:** por mes; 1 valores, del 2026-12-01 al 2026-12-01. El último es 13.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 10
+- **Ámbar:** valor ≥ 5
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): De 25 departamentos: 5 es 1 de cada 5 y 10 son 2 de cada 5. Hay un solo mes leído.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Qué cultivos importan para la mesa de la gente y cuáles son de exportación?
+
+### Emergencias de suministro abiertas · `combustible`
+
+- **Qué dice:** Declaratorias vigentes del MINEM por falta de combustibles, gas o electricidad.
+- **Cálculo:** Combustibles en todo el país: Resolución 490-2026-MINEM/DM, del 19 de noviembre de 2026 al 18 de julio de 2027. Gas natural en el sur oeste: Resolución 040-2026-MINEM-VMH, desde el 25 de diciembre. La del sistema eléctrico, 034-2026-EM, rige desde el 1 de enero y todavía no se cuenta.
+- **Código:** `nuevos.py`
+- **Fuente:** MINEM, normas legales, https://www.gob.pe/institucion/minem/normas-legales
+- **Unidad y escala:** declaratorias. Declaratorias vigentes. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 2.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 2
+- **Ámbar:** valor ≥ 1
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Una declaratoria ya es una alerta oficial. Dos a la vez, el rojo, es juicio nuestro.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. La de combustibles dura ocho meses: con este corte habría ámbar todo ese tiempo. ¿Conviene mirar solo las nuevas?
+
+### Departamentos con el gas natural en emergencia · `gas-departamentos`
+
+- **Qué dice:** Departamentos donde el MINEM declaró en emergencia el suministro de gas natural.
+- **Cálculo:** La norma nombra la Concesión Sur Oeste: Arequipa, Moquegua y Tacna. Rige desde el 25 de diciembre, hasta que puedan pasar los camiones con gas.
+- **Código:** `nuevos.py`
+- **Fuente:** MINEM, normas legales, https://www.gob.pe/institucion/minem/normas-legales/8975513-040-2026-minem-vmh
+- **Unidad y escala:** departamentos. De 25 departamentos. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 3.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 3
+- **Ámbar:** valor ≥ 1
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Punto de partida: uno para ámbar y tres para rojo.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Lugares con ayuda alimentaria · `ayuda-alimentos`
+
+- **Qué dice:** Distritos donde el Estado entregó o anunció alimentos para afectados, en los últimos 30 días.
+- **Cálculo:** En 30 días, 15 lugares. En la última semana, 6. Desde el 1 de noviembre, 17. Se leen los títulos y textos de las notas del PAE y del INDECI, y cada lugar cuenta una vez.
+- **Código:** `nuevos.py`
+- **Fuente:** INDECI y PAE, notas de prensa, https://www.gob.pe/institucion/pae/noticias
+- **Unidad y escala:** lugares. Lugares, no familias ni toneladas. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 15.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: que suba puede ser bueno, porque llega ayuda, o malo, porque hay más necesidad. ¿Le ponen corte?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+
+## Servicios esenciales (13)
+
+### Cortes de agua del día · `agua-cortes`
+
+- **Qué dice:** Cortes de agua potable con alguna hora de ese día, programados e imprevistos.
+- **Cálculo:** Un corte cuenta en cada día entre su inicio y su retorno previsto, hasta 60 días. Sin los anulados. Servicio que incluye agua. El Tablero cuenta otra cosa: los que están en curso en el momento.
+- **Código:** `ext_sunass.py`
+- **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
+- **Unidad y escala:** cortes. Cortes activos en el día. Uno de varios días cuenta en cada día. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
+- **Datos:** por día; 446 valores, del 2025-10-08 al 2026-12-27. El último es 36.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 79 **o** cambio frente al año pasado, % ≥ 40
+- **Ámbar:** valor ≥ 57 **o** cambio frente al año pasado, % ≥ 20
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): 57 y 79 se pasaron 1 de cada 4 días y 3 de cada 100 días de los últimos 15 meses. Valen para los cortes de todo el día, que es lo que cuenta esta página. El Tablero cuenta los que están abiertos a la vez, y ahí el máximo fue 51: con esa cuenta, la misma frecuencia da 32 y 43. ¿Con cuál se quedan?
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
+- **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre. Cuenta el día entero; el Tablero cuenta los que están en curso en el momento.
+- **Cortes por periodo (propuesta):** Promedio de los cortes abiertos a la vez. El ámbar se pasó 1 de cada 4 veces y el rojo, 3 de cada 100, en los últimos 15 meses. En periodos largos el promedio se mueve menos, por eso el corte baja un poco. Ojo: el gráfico de arriba cuenta los cortes de todo el día, que son más.
+  - Desde el 1 de noviembre (del 1 nov al 27 dic). Rojo: promedio desde 32 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 28 o sube 20 % frente a las mismas fechas del año pasado. Sale rojo: promedio 32,1; +19,4 % frente al año pasado.
+  - Último mes (del 30 nov al 27 dic). Rojo: promedio desde 34 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 29 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 30,8; +27,7 % frente al año pasado.
+  - Última semana (del 21 dic al 27 dic). Rojo: promedio desde 37 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 30 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 27,9; +22,6 % frente al año pasado.
+
+### Cortes de agua imprevistos del día · `agua-imprevistos`
+
+- **Qué dice:** Cortes de agua potable no avisados, con alguna hora de ese día.
+- **Cálculo:** Un corte cuenta en cada día entre su inicio y su retorno previsto, hasta 60 días. Sin los anulados. Solo los imprevistos.
+- **Código:** `ext_sunass.py`
+- **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
+- **Unidad y escala:** cortes. Cortes activos en el día. Uno de varios días cuenta en cada día. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
+- **Datos:** por día; 446 valores, del 2025-10-08 al 2026-12-27. El último es 36.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 55 **o** cambio frente al año pasado, % ≥ 40
+- **Ámbar:** valor ≥ 42 **o** cambio frente al año pasado, % ≥ 20
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): 42 y 55 se pasaron 1 de cada 4 días y 3 de cada 100 días de los últimos 15 meses. Valen para los cortes de todo el día, que es lo que cuenta esta página. El Tablero cuenta los que están abiertos a la vez, y ahí el máximo fue 40: con esa cuenta, la misma frecuencia da 22 y 30. ¿Con cuál se quedan?
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
+- **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre. Cuenta el día entero; el Tablero cuenta los que están en curso en el momento.
+- **Cortes por periodo (propuesta):** Promedio de los cortes abiertos a la vez. El ámbar se pasó 1 de cada 4 veces y el rojo, 3 de cada 100, en los últimos 15 meses. En periodos largos el promedio se mueve menos, por eso el corte baja un poco. Ojo: el gráfico de arriba cuenta los cortes de todo el día, que son más.
+  - Desde el 1 de noviembre (del 1 nov al 27 dic). Rojo: promedio desde 23 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 19 o sube 20 % frente a las mismas fechas del año pasado. Sale rojo: promedio 23,1; +27,5 % frente al año pasado.
+  - Último mes (del 30 nov al 27 dic). Rojo: promedio desde 24 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 20 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 22,3; +25,6 % frente al año pasado.
+  - Última semana (del 21 dic al 27 dic). Rojo: promedio desde 25 o sube 40 % frente a las mismas fechas del año pasado. Ámbar: promedio desde 21 o sube 20 % frente a las mismas fechas del año pasado. Sale ámbar: promedio 23; +30,9 % frente al año pasado.
+
+### Fallas de desagüe del día · `desague-cortes`
+
+- **Qué dice:** Interrupciones del alcantarillado con alguna hora de ese día.
+- **Cálculo:** Un corte cuenta en cada día entre su inicio y su retorno previsto, hasta 60 días. Sin los anulados. Servicio que incluye alcantarillado.
+- **Código:** solo en la página
+- **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
+- **Unidad y escala:** cortes. Cortes activos en el día. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
+- **Datos:** por día; 446 valores, del 2025-10-08 al 2026-12-27. El último es 0.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 4
+- **Ámbar:** valor ≥ 2
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Es raro que haya más de uno. Salen de los últimos 15 meses.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
+- **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre.
+
+### Empresas de agua que dejaron de anotar cortes · `agua-empresas-calladas`
+
+- **Qué dice:** Empresas que anotaron 8 cortes o más en los 30 días antes de callar y llevan 14 días o más sin anotar ninguno.
+- **Cálculo:** Empresas sin anotar en 14 días o más (hasta 365) que en los 30 días antes de callar anotaron 8 cortes o más. Es la regla del Tablero. Antes: 12 cortes en 90 días, en 3 meses distintos.
+- **Código:** solo en la página
+- **Fuente:** SUNASS, registro de interrupciones, cálculo propio, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
+- **Unidad y escala:** empresas. Cuenta de empresas de agua. Empresas que anotan en el registro de la SUNASS.
+- **Datos:** por día; 347 valores, del 2026-01-15 al 2026-12-27. El último es 2.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Mide si las empresas avisan, no si falta agua. Más que un semáforo, dice cuánto creerle a los otros. ¿Le ponen corte?
+- **Contraste con daños pasados** (sin): Mide si las empresas avisan, no un daño.
+- **Límites que ya declara:** Indicador calculado. Es una alerta sobre el dato: cuando sube, un cero de cortes no es confiable.
+
+### Cortes de luz que empezaron ese día · `luz-cortes`
+
+- **Qué dice:** Interrupciones que reportan las empresas eléctricas, todas las causas.
+- **Cálculo:** Cortes según el día en que empezaron. El Tablero cuenta las últimas 24 horas.
+- **Código:** `ext_luz_directo.py`
+- **Fuente:** Osinergmin, https://gisem.osinergmin.gob.pe/InterrupcionesxSE/
+- **Unidad y escala:** cortes. Cortes del día, por todas las causas, no solo por El Niño. Todo el país
+- **Datos:** por día; 29 valores, del 2026-11-29 al 2026-12-27. El último es 22; los 2 últimos períodos todavía pueden cambiar.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 41
+- **Ámbar:** valor ≥ 24
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Solo hay un mes de historia: tómenlo como punto de partida.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con un mes de historia. No permite probar qué cantidad causa un daño mayor.
+- **Límites que ya declara:** Osinergmin solo da los últimos 30 días. Las empresas anotan tarde: los últimos días suben.
+
+### Usuarios afectados por cortes de luz que empezaron ese día · `luz-usuarios`
+
+- **Qué dice:** Suma de usuarios de cada corte.
+- **Cálculo:** Suma de usuarios de esos cortes.
+- **Código:** solo en la página
+- **Fuente:** Osinergmin, https://gisem.osinergmin.gob.pe/InterrupcionesxSE/
+- **Unidad y escala:** usuarios. Usuarios sumados corte por corte. Uno con dos cortes cuenta dos veces. Todo el país
+- **Datos:** por día; 29 valores, del 2026-11-29 al 2026-12-27. El último es 330159; los 2 últimos períodos todavía pueden cambiar.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 450000
+- **Ámbar:** valor ≥ 300000
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Solo hay un mes de historia: tómenlo como punto de partida.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con un mes de historia. No permite probar qué cantidad causa un daño mayor.
+- **Límites que ya declara:** Osinergmin solo da los últimos 30 días. Las empresas anotan tarde: los últimos días suben. Un usuario con dos cortes cuenta dos veces.
+
+### Demanda eléctrica frente al año pasado · `demanda-electrica-cambio`
+
+- **Qué dice:** Demanda promedio de 7 días comparada con la de los mismos 7 días de hace 52 semanas. No usa la máxima del día.
+- **Cálculo:** 100 × (promedio de 7 días ÷ promedio de los mismos 7 días de hace 364 días − 1). Promedia la demanda media diaria.
+- **Código:** solo en la página
+- **Fuente:** COES, cálculo propio, https://www.coes.org.pe/Portal/portalinformacion/demanda
+- **Unidad y escala:** %. Porcentaje de más o de menos que hace 52 semanas. Usa la demanda promedio de cada día, no la máxima. El 24 de diciembre se compara con la Navidad de 2025 y sale inflado. Sistema eléctrico nacional interconectado.
+- **Datos:** por día; 721 valores, del 2025-01-06 al 2026-12-27. El último es 7,5.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 9
+- **Ámbar:** valor ≥ 6
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): En dos años se pasó de 6 % cerca de 3 de cada 10 días y de 9 % pocos días. Un corte de verdad necesita la reserva del sistema, que todavía no tenemos.
+- **Contraste con daños pasados** (sin): No tenemos los apagones por falta de energía ni la reserva del sistema para comparar.
+- **Límites que ya declara:** Indicador calculado. El 24 de diciembre está inflado: hace 52 semanas cayó en Navidad.
+
+### Demanda eléctrica máxima del día · `demanda-electrica-max`
+
+- **Qué dice:** La mayor demanda del sistema nacional en ese día.
+- **Cálculo:** Máximo de la demanda ejecutada del día; solo días con 48 lecturas.
+- **Código:** solo en la página
+- **Fuente:** COES, https://www.coes.org.pe/Portal/portalinformacion/demanda
+- **Unidad y escala:** MW. Megavatios en el momento de mayor consumo del día. Sistema eléctrico nacional interconectado.
+- **Datos:** por día; 1091 valores, del 2024-01-02 al 2026-12-27. El último es 8394.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 8700
+- **Ámbar:** valor ≥ 8400
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Cerca del récord de los tres últimos años (9 090 MW). Falta la capacidad disponible para decir cuánto margen queda.
+- **Contraste con daños pasados** (sin): No tenemos los apagones por falta de energía ni la reserva del sistema para comparar.
+- **Límites que ya declara:** Baja los domingos y feriados: compare con el mismo día de la semana.
+
+### Cortes de agua de más de 18 horas · `agua-mas-18h`
+
+- **Qué dice:** Cortes de agua potable que ese día ya pasaban de 18 horas, según la hora prevista de reposición.
+- **Cálculo:** Cortes con retorno previsto 18 horas o más después del inicio, contados desde que cumplen 18 horas.
+- **Código:** solo en la página
+- **Fuente:** SUNASS, registro de interrupciones, cálculo propio, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
+- **Unidad y escala:** cortes. Cortes activos en el día que ya pasaban de 18 horas. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
+- **Datos:** por día; 446 valores, del 2025-10-08 al 2026-12-27. El último es 7.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 16
+- **Ámbar:** valor ≥ 10
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Desde las 18 horas, el reglamento de la SUNASS (artículo 76) pide a la empresa dar agua por otro medio; donde el servicio ya dura menos de 18 horas al día, el plazo es de 24. Cuántos cortes hacen un ámbar o un rojo es juicio nuestro: 10 y 16 se pasaron 1 de cada 5 y 1 de cada 20 días desde octubre de 2025.
+- **Citas del corte:** Resolución 095-2022-SUNASS-CD, https://busquedas.elperuano.pe/dispositivo/NL/2115294-1; Infobae, marzo de 2026, https://www.infobae.com/peru/2026/03/16/corte-de-agua-en-lima-y-callao-empresas-deben-informar-48-horas-antes-de-suspension-en-que-casos-se-envia-una-cisterna/
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
+- **Límites que ya declara:** Indicador calculado. Desde las 18 horas la empresa debe dar agua por cisterna (artículo 76 del Reglamento de Calidad, https://busquedas.elperuano.pe/dispositivo/NL/2115294-1); donde el servicio diario ya es menor a 18 horas, el plazo es 24. La empresa anota la hora en que prevé reponer: el corte real puede durar más. Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre.
+
+### Conexiones sin agua en el día · `agua-conexiones`
+
+- **Qué dice:** Suma de conexiones de los cortes con alguna hora de ese día.
+- **Cálculo:** Suma de conexiones de los cortes con alguna hora del día, sin los de cifra dudosa. La tabla no trae el tipo de servicio, así que no se puede separar un corte de solo alcantarillado.
+- **Código:** solo en la página, con la rama `data-cortes-agua`
+- **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
+- **Unidad y escala:** conexiones. Conexiones: una casa o un edificio cuenta como una. Una con dos cortes cuenta dos veces. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
+- **Datos:** por día; 27 valores, del 2026-12-01 al 2026-12-27. El último es 274479.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 450000
+- **Ámbar:** valor ≥ 400000
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Solo hay un mes de historia: tómenlo como punto de partida.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con un mes de historia. No permite probar qué cantidad causa un daño mayor.
+- **Límites que ya declara:** Solo desde diciembre: las conexiones se guardan desde hace un mes. Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre.
+
+### Conexiones con más de 18 horas sin agua · `agua-conexiones-18h`
+
+- **Qué dice:** Suma de conexiones de los cortes que ese día ya pasaban de 18 horas.
+- **Cálculo:** Lo mismo, desde que el corte cumple 18 horas. Los que duran menos no entran.
+- **Código:** solo en la página, con la rama `data-cortes-agua`
+- **Fuente:** SUNASS, registro de interrupciones, cálculo propio, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
+- **Unidad y escala:** conexiones. Conexiones: una casa o un edificio cuenta como una. Una con dos cortes cuenta dos veces. Solo lo que anotan las empresas de agua; si una deja de anotar, parece que no hay cortes.
+- **Datos:** por día; 27 valores, del 2026-12-01 al 2026-12-27. El último es 10623.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 75000
+- **Ámbar:** valor ≥ 25000
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Las 18 horas vienen del reglamento de la SUNASS (artículo 76); la cantidad de conexiones es juicio nuestro, con solo un mes de historia.
+- **Citas del corte:** Resolución 095-2022-SUNASS-CD, https://busquedas.elperuano.pe/dispositivo/NL/2115294-1; Infobae, marzo de 2026, https://www.infobae.com/peru/2026/03/16/corte-de-agua-en-lima-y-callao-empresas-deben-informar-48-horas-antes-de-suspension-en-que-casos-se-envia-una-cisterna/
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, con un mes de historia. No permite probar qué cantidad causa un daño mayor.
+- **Límites que ya declara:** Indicador calculado. Solo desde diciembre. Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre.
+
+### Cortes de agua anunciados · `cortes-anunciados`
+
+- **Qué dice:** Cortes programados para los próximos 4 días.
+- **Cálculo:** Se cuentan los cortes con inicio en los próximos 4 días. Leído a las 10:57 a. m. del 30 de diciembre.
+- **Código:** `nuevos.py`
+- **Fuente:** SUNASS, registro de interrupciones, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
+- **Unidad y escala:** cortes. Cortes. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 8.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: un corte anunciado deja prepararse, y no es una falla. ¿Le ponen corte?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Cortes de luz sin retorno · `luz-abiertos`
+
+- **Qué dice:** Cortes de luz imprevistos que todavía no tienen hora de retorno.
+- **Cálculo:** Se cuentan los cortes imprevistos sin fecha de retorno. Leído a las 8:57 a. m. del 30 de diciembre.
+- **Código:** `nuevos.py`
+- **Fuente:** OSINERGMIN, interrupciones, https://gisem.osinergmin.gob.pe/InterrupcionesxSE/
+- **Unidad y escala:** cortes. Cortes. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 0.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 20
+- **Ámbar:** valor ≥ 5
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Punto de partida: hay una sola lectura.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+
+## Sistema sanitario (12)
 
 ### Ocupación de camas de hospital · `hospitalizacion-ocupacion`
 
@@ -1103,6 +1829,118 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (sin): No tenemos cuántos pacientes se quedaron sin cama. El corte mira qué tan raro es, no qué daño causó. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
 
+### Camas de UCI con pacientes de dengue · `camas-dengue-uci`
+
+- **Qué dice:** Camas de cuidados intensivos ocupadas por dengue.
+- **Cálculo:** Se lee en el panel del MINSA el 30 de diciembre a las 9:05 a. m.
+- **Código:** `nuevos.py`
+- **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
+- **Unidad y escala:** camas. Camas. Hospitales del MINSA y de las regiones.
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 70.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: hay una sola lectura. ¿Desde cuántas camas se resiente la UCI?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Alertas por falta de medicinas · `medicinas`
+
+- **Qué dice:** Notas de la Contraloría sobre faltantes de medicinas en los últimos 30 días.
+- **Cálculo:** Se leen las notas y se cuentan las que hablan de medicinas que faltan.
+- **Código:** `nuevos.py`
+- **Fuente:** Contraloría, notas de prensa, https://www.gob.pe/institucion/contraloria/noticias
+- **Unidad y escala:** notas. Notas de prensa, no hospitales. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 3.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 5
+- **Ámbar:** valor ≥ 2
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Punto de partida: hay una sola lectura.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Muertes por toda causa frente al año pasado · `defunciones-cambio`
+
+- **Qué dice:** Cuánto subieron las muertes de noviembre, por cualquier causa, frente a noviembre de 2025.
+- **Cálculo:** Noviembre de 2026: 16 306. Noviembre de 2025: 13 536. Diciembre, hasta el 28, ya suma 18 935; todo diciembre de 2025 fueron 14 336.
+- **Código:** `nuevos.py`
+- **Fuente:** MINSA, SINADEF, https://www.datosabiertos.gob.pe/dataset/informaci%C3%B3n-de-fallecidos-del-sistema-inform%C3%A1tico-nacional-de-defunciones-sinadef-ministerio
+- **Unidad y escala:** %. Porcentaje frente al mismo mes del año anterior. Todo el país
+- **Datos:** por mes; 1 valores, del 2026-11-01 al 2026-11-01. El último es 20,5.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 14
+- **Ámbar:** valor ≥ 7,1
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): En los 12 meses anteriores el cambio fue de -5 % a 7 %. Ámbar es pasar de lo más alto de ese rango; rojo, el doble.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero de todas las causas. ¿Quién puede revisar las causas de muerte de noviembre y diciembre?
+- **Límites que ya declara:** No sabemos la causa del alza.
+
+### Departamentos con alza inusual de muertes · `defunciones-suben`
+
+- **Qué dice:** Departamentos donde las muertes de noviembre subieron más que en cualquiera de sus 12 meses anteriores.
+- **Cálculo:** Lambayeque (72 %), La Libertad (46 %), Ucayali (36 %), Piura (36 %), Áncash (34 %), Callao (28 %), Lima (20 %), Cusco (15 %) y Puno (10 %).
+- **Código:** `nuevos.py`
+- **Fuente:** MINSA, SINADEF, https://www.datosabiertos.gob.pe/dataset/informaci%C3%B3n-de-fallecidos-del-sistema-inform%C3%A1tico-nacional-de-defunciones-sinadef-ministerio
+- **Unidad y escala:** departamentos. De 25 departamentos. Todo el país
+- **Datos:** por mes; 1 valores, del 2026-11-01 al 2026-11-01. El último es 9.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 13
+- **Ámbar:** valor ≥ 6
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): En los 6 meses anteriores fueron de 0 a 5. Ámbar es pasar de eso; rojo, la mitad de los departamentos.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero de todas las causas.
+- **Límites que ya declara:** No sabemos la causa del alza.
+
+
+## Conflictos (3)
+
+### Conflictos sociales activos · `conflictos-activos`
+
+- **Qué dice:** Conflictos que la Defensoría registra como activos en el mes.
+- **Cálculo:** 183 conflictos registrados: 155 activos y 28 latentes.
+- **Código:** `nuevos.py`
+- **Fuente:** Defensoría del Pueblo, reporte mensual, https://www.defensoria.gob.pe/wp-content/uploads/2026/12/RCS_273_noviembre_2026.html
+- **Unidad y escala:** conflictos. Conflictos. Todo el país
+- **Datos:** por mes; 1 valores, del 2026-11-01 al 2026-11-01. El último es 155.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: hay un solo mes leído. Hay reportes de todos los meses anteriores y se pueden leer para proponer un corte.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Cuáles tienen que ver con la emergencia? El reporte no lo separa.
+- **Límites que ya declara:** La cifra sale una vez al mes.
+
+### Protestas en el mes · `protestas-mes`
+
+- **Qué dice:** Acciones colectivas de protesta que registró la Defensoría.
+- **Cálculo:** 207 en noviembre de 2026.
+- **Código:** `nuevos.py`
+- **Fuente:** Defensoría del Pueblo, reporte mensual, https://www.defensoria.gob.pe/wp-content/uploads/2026/12/RCS_273_noviembre_2026.html
+- **Unidad y escala:** protestas. Acciones de protesta. Todo el país
+- **Datos:** por mes; 1 valores, del 2026-11-01 al 2026-11-01. El último es 207.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: hay un solo mes leído.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+- **Límites que ya declara:** La cifra sale una vez al mes.
+
+### Notas sobre protestas o bloqueos · `protestas`
+
+- **Qué dice:** Notas de la Defensoría de los últimos 7 días que hablan de una protesta o un bloqueo.
+- **Cálculo:** Una nota: protesta de docentes por falta de pago en Loreto, del 23 de diciembre.
+- **Código:** `nuevos.py`
+- **Fuente:** Defensoría del Pueblo, noticias, https://www.defensoria.gob.pe/noticias/
+- **Unidad y escala:** notas. Notas de prensa, no protestas. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 1.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 5
+- **Ámbar:** valor ≥ 2
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Punto de partida: hay una sola lectura.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
 
 ## El Niño (2)
 
@@ -1111,7 +1949,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Qué dice:** Cuánto más caliente que lo normal está el mar frente a la costa norte, en promedio de tres meses.
 - **Cálculo:** Valor publicado por el IGP. La fecha es la del mes central.
 - **Código:** solo en la página (`mias.py`)
-- **Fuente:** IGP, ICEN, http://met.igp.gob.pe/datos/icen.txt
+- **Fuente:** IGP, ICEN, http://met.igp.gob.pe/datos/ICEN.txt
 - **Unidad y escala:** °C. Grados por encima o por debajo de lo normal; 0 es normal. Es el promedio de tres meses: octubre junta setiembre, octubre y noviembre. Mar frente a la costa norte.
 - **Datos:** por mes; 154 valores, del 2014-01-01 al 2026-10-01. El último es 5,08.
 - **Lo malo es que:** sube
