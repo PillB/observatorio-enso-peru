@@ -53,7 +53,7 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from enso import sinadef, zip_corrido  # noqa: E402
+from enso import senamhi_api, senamhi_copia, sinadef, zip_corrido  # noqa: E402
 from enso.feeds import FormatChanged, peru  # noqa: E402
 from enso.fetch import UA, Relay, ssl_context  # noqa: E402
 from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_wpdm,  # noqa: E402
@@ -1062,6 +1062,13 @@ def probe_registry(registry: dict, skip: set[str], session: Session) -> dict[str
     return got
 
 
+def senamhi_con_clave(session: Session, keep: Callable[[str, list[dict]], object]) -> None:
+    """La copia de la API del SENAMHI (``enso.senamhi_copia``). Sin clave en este equipo no hay grupo: el resumen no cuenta una
+    fuente que nadie pidió."""
+    if copia := senamhi_copia.copia(session.client, os.environ.get(senamhi_api.ENV), session.left):
+        keep(senamhi_copia.GRUPO, copia)
+
+
 def collect(out: Path, *, budget_min: float | None = None) -> dict:
     """Descarga todo en ``out`` (index.json + files/). Devuelve el índice."""
     files = out / "files"
@@ -1129,6 +1136,7 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
             _log_fetch(r)
         if linked:
             results["enlaces"] = linked
+        senamhi_con_clave(session, keep)
         keep("minsa-defunciones", sinadef_totals(session, sinadef_held(published, token)))
         probes = probe_registry(registry, seen, session)
     for group, rs in results.items():
