@@ -465,7 +465,7 @@
      "serie": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Opcional: la historia corta del indicador. ``valores`` va del más viejo al más nuevo; null = no se sabe. ``incompletos``: cuántos del final todavía pueden subir. ``haceUnAno``: la misma semana epidemiológica, o el mismo día de la semana, un año antes, alineada con ``valores``. En una fila de muertes son las de cada semana, no el acumulado",
+      "description": "Opcional: la historia corta del indicador. ``valores`` va del más viejo al más nuevo; null = no se sabe. ``incompletos``: cuántos del final todavía pueden subir. ``haceUnAno``: la semana o el día de 364 días antes, que cae en el mismo día de la semana, alineada con ``valores``. En una fila de muertes son las de cada semana, no el acumulado",
       "required": [
        "desde",
        "dias",
