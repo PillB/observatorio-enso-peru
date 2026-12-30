@@ -26,6 +26,9 @@ export const reloj = (iso) => new Date(ms(iso) + LIMA).toISOString().slice(11, 1
 
 /** «6 ene». */
 export const fechaCorta = (dia) => `${Number(dia.slice(8, 10))} ${MES_CORTO[Number(dia.slice(5, 7)) - 1]}`;
+/** «13–19 dic» o «1 nov–19 dic». */
+const variosDias = ({ desde, hasta }) => (desde.slice(0, 7) === hasta.slice(0, 7) ? `${Number(desde.slice(8))}–${fechaCorta(hasta)}` : `${fechaCorta(desde)}–${fechaCorta(hasta)}`);
+export const rangoDeDias = (t) => (t.desde === t.hasta ? fechaCorta(t.hasta) : variosDias(t));
 
 /** Con su año si no es el de hoy: a fin de año «5 ene» podía ser la semana que viene o hace un año. */
 export const fechaConAno = (dia, ahora) => `${fechaCorta(dia)}${dia.slice(0, 4) === diaLima(ahora).slice(0, 4) ? '' : ` ${dia.slice(0, 4)}`}`;

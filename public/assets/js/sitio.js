@@ -500,6 +500,7 @@ function panelHtml() {
 const optOutState = () => ({
   navegador: 'Su navegador ya pide no rastrear: no se manda nada.',
   'sin-memoria': `Este navegador no deja guardar su elección. Mientras siga así, no se manda nada.${choseOut() ? ' Si en otra visita ve la casilla vacía, márquela otra vez.' : ''}`,
+  pruebas: 'Este navegador está en modo de pruebas: su visita no se cuenta. Se quita desde «Reportar un problema».',
   recargar: 'Se vuelve a medir la próxima vez que abra o recargue el sitio. Lo que hizo mientras la casilla estaba marcada no se manda.',
 })[whyNotMeasured()] || '';
 

@@ -107,6 +107,19 @@ jobs:
           path: ${{ runner.temp }}/tablero-estado.json
           key: enso-tablero-estado-${{ github.run_id }}-${{ github.run_attempt }}
 
+      # Lo que verá quien abra el tablero, con el código de la página: una fuente que llega bien puede dejar su número en «s/d».
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        continue-on-error: true
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check that every headline number has a value
+        if: always() && steps.externo.outputs.salida != ''
+        continue-on-error: true
+        shell: bash  # con «pipefail»: si el guion falla, tee no lo tapa
+        run: |
+          node .github/scripts/tablero-numeros.mjs "$RUNNER_TEMP/externo.json" "$RUNNER_TEMP/tablero-reporte.json" | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Las respuestas de afuera viajan como datos: el guion las limpia antes de escribir la incidencia.
       - name: Open, update or close the late-sources incident
         if: always() && github.ref == 'refs/heads/main' && steps.externo.outputs.salida != ''

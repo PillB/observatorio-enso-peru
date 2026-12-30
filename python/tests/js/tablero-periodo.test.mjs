@@ -34,7 +34,7 @@ test('el dengue suma sus semanas desde el 1 de noviembre, y cambia solo con las 
   const { temporada, mes, semana } = enCada('dengue', dengue());
   assert.equal(temporada.grande, '120.850'); // 9784+11491+13415+16062+19378+21590 completas, y 21620+7510 que pueden subir
   assert.match(temporada.velocidad, /^\+89\.989 \(\+5199 %\) vs\. 2025, al 12 dic$/); // 91720 contra 1731: lo que puede subir no entra
-  assert.equal(temporada.acumulado, '1 nov–26 dic');
+  assert.equal(temporada.acumulado, '1 nov–26 dic; parcial');
   assert.equal(mes.grande, '70.445'); // 13415+16062+19378+21590
   assert.equal(mes.velocidad, '+34.838 (+98 %) vs. 4 sem. antes'); // antes, 6679+7653+9784+11491 = 35607
   assert.equal(semana.grande, '21.590');

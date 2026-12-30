@@ -73,11 +73,23 @@ descartada porque quien prueba no lo sabe o no lo escribe.
 4. Sin alias, se adivina quién reportó. Trade-off T615.
 5. Un reporte grave espera sin que nadie lo vea. Fixed: correo a quienes administran, con reintentos; sin eso la etapa 3 no se publica (etapa 3).
 
+### D6 — El público reporta solo con texto, y nadie más lo ve hasta que se acepta
+
+Responde a la decisión del propietario de abrir los reportes. Alternativas: aceptar también sus capturas, descartada porque alguien
+tendría que mirar imágenes de desconocidos; confirmar un correo antes de recibir, descartada porque obliga a guardar datos personales y
+quita a la mayoría.
+
+1. Un error de dibujo no se entiende sin imagen. Trade-off T645.
+2. Nadie puede preguntarle más a quien reportó. Trade-off T646.
+3. Una avalancha gasta el tope del público. Trade-off T647.
+4. Alguien usa esto para pedir auxilio, o abusa de «puede hacer daño». Trade-off T648.
+5. Nadie revisa y el público cree que avisó. Fixed: correo a las 24 horas; sin alguien que revise cada día no se publica (etapa 3).
+
 ## Compensaciones
 
 - **T610.** Las cuentas viven en `TABLERO_DB` y los reportes en `QA_DB`. La historia de cada reporte se escribe junto con su cambio;
   un acceso rechazado se anota en la otra base y puede faltar si esa falla.
-- **T611.** El público no puede reportar desde el sitio de Cloudflare. Hoy tampoco puede: ese enlace solo sale en la copia de GitHub Pages.
+- **T611.** Ya no vale: el propietario decidió que el público también reporte. Ver D6.
 - **T612.** Quien adjunta una imagen puede mostrar algo que no debía. Lo limitan la vista previa, el borrado inmediato y el plazo, no una revisión previa.
 - **T613.** El servidor no redibuja las imágenes. Quien envíe por fuera de la ventana, con una cuenta, puede dejar datos ocultos en la foto; no se ejecutan.
 - **T614.** Si hay una sola persona, quien administra puede cerrar sin segunda prueba, con el motivo escrito y a la vista.
@@ -86,3 +98,8 @@ descartada porque quien prueba no lo sabe o no lo escribe.
 - **T617.** Un parámetro nuevo de una dirección no llega al reporte hasta que alguien lo agrega a la lista.
 - **T618.** Sin medir el tiempo de prueba, no se sabe qué partes del sitio nadie probó.
 - **T619.** Quien vuelve a probar no ve la captura de otra persona: trabaja con el texto y el elemento señalado. Si no alcanza, pregunta a un supervisor.
+- **T645.** El público no manda capturas. Lo que se ve mal se cuenta con palabras; el contexto dice la pestaña, el equipo y el tamaño de la ventana.
+- **T646.** Sin correo no se le puede responder a quien reportó desde fuera, ni avisarle que ya se arregló.
+- **T647.** Alguien con muchas conexiones puede llenar los 150 reportes de un día. Ese día otros no pueden avisar; quienes tienen cuenta, sí.
+- **T648.** El correo de «puede hacer daño» del público puede tardar hasta una hora y se detiene al sexto del día. En la consola se ven todos.
+- **T649.** El texto se borra a los 90 días del cierre. Un problema de temporada que vuelve al año siguiente no encuentra su reporte anterior.

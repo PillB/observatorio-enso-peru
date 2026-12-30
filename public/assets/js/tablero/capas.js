@@ -2,7 +2,7 @@
 // provincia o distrito. Funciones puras, sin HTML. Un lugar sin dato no lleva color: no es lo mismo que «sin aviso».
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { PALABRA, sinSubir } from './cifras.js';
+import { PALABRA, sinSubir, sonPocos } from './cifras.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { camasOcupadas } from './medidas.js';
 import { GENTE, VIVIENDAS } from './poblacion-distritos.js';
@@ -12,8 +12,6 @@ import { diaLima, fechaCorta } from './tiempo.js';
 import { sinMedida } from './modelo1.js';
 
 const vivo = (i) => i.estado === 'vigente';
-/** Con menos de 5 personas el número se reserva. Se pinta como si fuera una: es lo menos que puede ser, y no es «sin dato». */
-export const sonPocos = (i) => i.valor === null && /^Menos de 5 personas/.test(i.motivo || '');
 /** «, del 13/12 al 19/12», del nombre del indicador: el mapa por casos cuenta la última completa, que puede ser otra. */
 export const semanaDe = (i) => /, del \d+\/\d+ al \d+\/\d+$/.exec(i.nombre || '')?.[0] || '';
 const seSabe = (i) => i.valor !== null || sonPocos(i);

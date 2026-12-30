@@ -19,6 +19,7 @@
 // vuelve no entran: no son una muestra al azar ni independiente (docs/mapa-alertas.md, «Analítica anónima»).
 
 import { storage } from './lib/dom.js';
+import { enPruebas } from './lib/pruebas.js';
 
 export const EXPERIMENTS = {
   mapa: {
@@ -102,6 +103,7 @@ const asksNotToTrack = () => Boolean(navigator.globalPrivacyControl || navigator
 /**
  * Por qué no se mide, o '' si se mide:
  *   navegador    pide no rastrear
+ *   pruebas      está probando el sitio (lib/pruebas.js): sus visitas no son las de quien lo usa
  *   persona      marcó la casilla, y quedó guardado
  *   sin-memoria  no puede guardar la elección: quien diga que no tendría que repetirlo en cada visita, así que ahí no se
  *                mide a nadie. Además, sin memoria cada visita contaría como la primera de otra persona.
@@ -109,6 +111,7 @@ const asksNotToTrack = () => Boolean(navigator.globalPrivacyControl || navigator
  */
 export function whyNotMeasured() {
   if (asksNotToTrack()) return 'navegador';
+  if (enPruebas) return 'pruebas';
   if (choseOut()) return unsaved ? 'sin-memoria' : 'persona';
   if (!remembers()) return 'sin-memoria';
   return refused ? 'recargar' : '';

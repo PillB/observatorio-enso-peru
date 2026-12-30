@@ -45,6 +45,7 @@ import { abrirDetalle, cierraDetalle, dichoEjemplo, ejemplo } from './piezas.js'
 import { anfitrion } from './publico.js';
 import { agravantes } from './reciente.js';
 import { pintor } from './redibujo.js';
+import { regreso } from './regreso.js';
 import { paraSala, sala } from './sala.js';
 import { periodoDe } from './periodo.js';
 import { conColorEn, conPeriodo } from './periodo-temas.js';
@@ -54,8 +55,10 @@ import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
 import { detalleLugar, detalleSemaforo, detalleTema, explicaCapaDe, explicaNumero, explicaSemaforo, explicaTema, listaDe, tablaLugares } from './temas-vista.js';
+import { detalleTipos } from './a-hoy.js';
 import { detalleVariacion } from './variacion-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
+import { conLoUltimo } from './ultimo.js';
 
 const API = '/api/tablero/';
 const RUTAS = { '#/viene': 2, '#/indicadores': 4 };
@@ -77,7 +80,7 @@ const c = consultor({
   pide: (etag, signal) => fetch(`${API}estado`, { signal, headers: etag ? { 'If-None-Match': etag } : {}, credentials: 'same-origin', cache: 'no-store' }),
   visible: () => !document.hidden,
   expira: () => expira,
-  avisa: (e) => { dibuja(e); pideMapa(); if (vista) mapa.pide(); },
+  avisa: (e) => { vigia.sigue(e); dibuja(e); pideMapa(); if (vista) mapa.pide(); },
 });
 const ayer = deAyer({
   pide: (signal) => fetch(`${API}ayer`, { signal, credentials: 'same-origin' }),
@@ -129,6 +132,9 @@ const ahora = () => Date.now() + c.estado().desfase;
 /** Las partes que se rotulan. Lo que anotó el equipo no es una: de verdad no se dibuja junto a lo de ejemplo, y lo de ejemplo viene con lo interno. */
 const esDemo = ({ externo, interno, prospectiva }) => Object.fromEntries(Object.entries({ externo, interno, prospectiva }).map(([k, d]) => [k, Boolean(d && d.demo)]));
 
+/** Los cinco temas; al número que venció, lo último que dijo. */
+const losTemas = (docs, filas) => conLoUltimo(cincoTemas(filas), () => cincoTemas(afuera(docs, Date.parse(docs.externo?.generadoEn) || ahora())));
+
 function calcula(e) {
   const t = ahora(), { docs } = e;
   const contraste = contrastar(docs, t, { estaciones: estaciones || {} });
@@ -138,7 +144,7 @@ function calcula(e) {
   const delMapa = mapa.sigue(filas);
   return {
     viene: loQueViene(docs, filas, delMapa.capas, t), geo: bordes.datos,
-    t, docs, contraste, filas, periodo: propia.periodo(), temas: conPeriodo(conSemaforo(cincoTemas(filas), filas), filas, propia.periodo()), sueltas: contexto(filas), mapa: delMapa, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
+    t, docs, contraste, filas, periodo: propia.periodo(), temas: conPeriodo(conSemaforo(losTemas(docs, filas), filas), filas, propia.periodo()), sueltas: contexto(filas), mapa: delMapa, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
     graves: hechosGraves(filas, t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), dichos: declaracionesDe(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), sinInterno: !e.acceso.interno, sinProyeccion: !lasQueVe(e.acceso).includes(2), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
@@ -358,7 +364,7 @@ function deLaLista(id, depto) {
 /** «agua» o «agua:15»: la lista de un número, entera o de un departamento; con uno elegido, sin las tablas del país, que lo dejaban fuera de la vista. */
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
-  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${x.tramo ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : detalleVariacion(x, vista.filas)}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}`, partes('externo'));
+  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${x.tramo || x.desdeNov || x.sinTotal ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}`, partes('externo'));
 }
 /** El número elegido va al mapa. Si no tiene lugares, o la persona quitó o plegó el mapa, se abre su lista. */
 function llevaAlMapa(id) {
@@ -431,6 +437,7 @@ const cierre = salida({
 function salir() {
   const { sesion, porque } = c.estado();
   c.olvida(); // primero se oculta; el servidor puede tardar
+  vigia.sigue(c.estado()); // quien sale no quiere que la página vuelva sola
   expira = null;
   dibuja(c.estado());
   $('#ingreso-error').textContent = '';
@@ -537,7 +544,7 @@ async function ingresar(ev) {
     cierre.entro();
     motivo(ACCESO);
     $('#clave').value = '';
-    await entra(cuerpo);
+    await vigia.vuelve(cuerpo);
   } catch (x) {
     error.textContent = x instanceof Tarda ? 'El servidor no responde. Vuelva a intentar en un minuto.' : 'Sin conexión con el servidor. Vuelva a intentar.';
   } finally {
@@ -577,7 +584,7 @@ function escucha() {
   document.addEventListener('click', alTocar);
   $('#detalle').addEventListener('close', () => $('#detalle').replaceChildren());
   $('#ingreso-form').addEventListener('submit', ingresar);
-  document.addEventListener('visibilitychange', () => c.vuelve());
+  document.addEventListener('visibilitychange', () => { c.vuelve(); vigia.pregunta(); });
   window.addEventListener('hashchange', alNavegar);
   window.addEventListener('resize', () => { if (leer.cumple(APILADAS) !== apilada) alDia(); });
 }
@@ -588,9 +595,12 @@ const pideCuenta = () => conPlazo(async (signal) => {
   return r.ok ? r.json() : null;
 });
 
+/** Alguien ingresó o salió mientras se preguntaba. */
+const sobra = () => ingresando || c.estado().sesion || cierre.pendiente();
+const vigia = regreso({ pide: pideCuenta, sobra, entra, recarga: () => location.reload(), visible: () => !document.hidden, conserva: () => Boolean(document.fullscreenElement) });
+
 /** Si ya hay sesión, va directo a los datos. Si no, el ingreso: antes de eso no se pide ni se dibuja nada. */
 async function retoma() {
-  const sobra = () => ingresando || c.estado().sesion || cierre.pendiente(); // alguien ingresó o salió mientras tanto
   if (sobra()) return;
   try {
     const perfil = await pideCuenta();
