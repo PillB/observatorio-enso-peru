@@ -34,7 +34,7 @@ def test_la_foto_no_lleva_lo_que_no_es_publico():
     """Nada de personas, establecimientos ni medicinas; y cada enlace es de un sitio que se nombra aquí."""
     texto = json.dumps(DOC, ensure_ascii=False)
     assert not re.search(r"\bRUC\b|raz[oó]n social|@|digemid|\b(?:10|20)\d{9}\b", texto, re.IGNORECASE)
-    assert set(re.findall(r"https?://([^/\"]+)", texto)) == {"app.powerbi.com", "sistemas.midagri.gob.pe"}
+    assert set(re.findall(r"https?://([^/\"]+)", texto)) == {"app.powerbi.com", "proyectos.inei.gob.pe", "sistemas.midagri.gob.pe"}
 
 
 @pytest.fixture
@@ -98,8 +98,8 @@ def test_tocar_el_departamento_de_una_tarjeta_compara_ese_alimento_en_el_mapa(pa
 def test_el_departamento_critico_en_conjunto_abre_su_mapa_y_el_selector_guarda_el_foco(pagina):
     page = pagina(ahora=EL_30)
     page.locator(f"{TARJETAS} li").first.locator("button", has_text="Piura").click()
-    expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Precio de los alimentos en conjunto, por departamento")
-    expect(page.locator(f"{MAPA} path[data-depto='20'] title")).to_contain_text("crítico; 10 de 23 alimentos suben")
+    expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Costo de comer lo básico, por departamento")
+    expect(page.locator(f"{MAPA} path[data-depto='20'] title")).to_contain_text("crítico; S/\u00a0137 por persona al mes, S/\u00a020 más que en noviembre")
     page.locator(f"{MAPA} select[name=vista]").select_option("arroz-a-lima")
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Arroz que cada departamento envía a Lima")
     assert page.evaluate("document.activeElement.name") == "vista"
@@ -193,6 +193,6 @@ def test_personalizar_pliega_quita_y_se_guarda_solo_para_esta_pantalla(pagina):
     expect(page.locator(TARJETAS)).to_contain_text("Fuera de su vista: Lo que más deja de llegar a Lima")
     page.reload()
     page.locator(f"{LISTA}.tb-plegada").wait_for()
-    assert page.locator(f"{TARJETAS} li.ali-critica").count() == len(DOC["criticas"])  # la de «en conjunto» ocupa el sitio de la que se quitó
+    assert page.locator(f"{TARJETAS} li.ali-critica").count() == len(DOC["criticas"]) + 1  # las de costo y básico en riesgo, menos la que se quitó
     guardado = json.loads(page.evaluate("localStorage.getItem('enso-tablero-preferencias-v1')"))
     assert list(guardado["pantallas"]) == ["alimentos"] and guardado["plegadas"] == []

@@ -9,7 +9,8 @@ Son tres secciones, una al lado de otra: variaciones críticas, mapa y alimentos
 
 | Tarjeta | Qué muestra | Desde cuándo sale |
 |---|---|---|
-| Departamento en conjunto | El promedio de lo que cambió en el mes el precio de sus alimentos | Siempre: si ninguno llega a crítico, lo dice y nombra al que más se acerca |
+| Costo de comer lo básico | Cuánto subió en el mes lo que cuestan los alimentos que más se comen, por departamento | Siempre: si ninguno llega a crítico, lo dice y nombra el mayor cambio |
+| Básico en riesgo | Un alimento que come la mitad de los hogares del Perú o más, que sube y del que llega menos a Lima | 10 % de alza en el mes y 5 % menos de ingreso a Lima |
 | Dos alzas de precio | Las dos mayores del mes, de ciudades y alimentos distintos | 30 %, con 5 registros o más en cada mes y confirmada al por mayor con 20 % o más |
 | Carne | La mayor alza del mes | 20 %, con 5 días o más en cada mes |
 | Ingreso a Lima | El alimento de 10 000 toneladas o más que más cayó en un año | 15 % |
@@ -18,22 +19,30 @@ Al tocar un departamento de una tarjeta, el mapa compara ese alimento entre depa
 
 ### ¿Está crítico el departamento entero?
 
-Un alimento que se dispara no vuelve crítico a un departamento. La papa subió 99 % en Jaén y los alimentos de Cajamarca, en promedio, 4 %.
+Un alimento que se dispara no vuelve crítico a un departamento si ahí se come poco. Por eso la cuenta pesa cada alimento por lo que se come.
 
-* **La cuenta:** promedio del cambio del mes de todos sus alimentos, con el mismo peso y **sin el que más subió**, para que uno solo no decida.
-  Hacen falta 15 alimentos o más. «Todas las carnes» y la res para sancochado no entran, porque cada carne ya cuenta.
+* **Básico:** lo que comió en 15 días al menos la mitad de los hogares del departamento, según la Enaho 2025 del INEI (33 702 hogares; el
+  departamento con menos muestra, Madre de Dios, tiene 603). Son entre 12 y 18 alimentos por departamento. El pan también es básico, pero ningún
+  tablero publica su precio y no entra.
+* **La cuenta:** kilos por persona al mes de cada básico, por su precio de diciembre; lo mismo con el de noviembre; se comparan las dos sumas. Los
+  kilos no cambian. La leche se vende por lata de 395 g y se convierte. Hace falta el precio de 4 de cada 5 básicos.
 * **Los cortes:** crítico desde 10 %; en vigilancia desde 5 %. El Programa Mundial de Alimentos llama «alto» a un alza de 10 % o más de un mes a
-  otro en el costo de una canasta ([Global Market Monitor](https://docs.humdata.org/about/hdx-signals/datasets/market-monitoring.md)). Aquí
-  no hay pesos de consumo: el corte es una guía y no la misma medida. El 5 % es criterio del equipo.
-* **Al 28 de diciembre de 2026** solo Piura está crítico (+13,9 %; 10 de 23 alimentos suben 10 % o más). En vigilancia: Tacna, Lambayeque, Loreto y Junín.
-  Con cualquier corte entre 8 y 13 % el resultado es el mismo.
+  otro en el costo de una canasta ([Global Market Monitor](https://docs.humdata.org/about/hdx-signals/datasets/market-monitoring.md)). El 5 % es
+  criterio del equipo.
+* **Al 28 de diciembre de 2026** hay ocho críticos: Apurímac (+17,3 %), Piura (+16,8 %), Huancavelica, Junín, La Libertad, Pasco, Lambayeque y Tacna.
+* **La papa decide casi todo.** Sin ella solo Piura seguiría crítico (+14,7 %) y Apurímac bajaría a +3,4 %. El precio de la papa junta variedades baratas
+  y caras: si la que se come costara 40 % menos que ese promedio, Tacna quedaría en vigilancia (+9,3 %) y los otros siete seguirían críticos.
+* **No es la canasta básica del INEI** ni dice cuánto gasta un hogar: los soles suponen que se come en casa lo mismo que en 2025.
+
+**Básico sin reporte:** tuvo precio en noviembre y ninguno en diciembre, en una ciudad que sí reporta otros alimentos. Avisa para verificar y no prueba
+que falte. En esta foto no hay ninguno, y la tarjeta lo dice.
 
 ## El mapa
 
 | Vista | Qué pinta |
 |---|---|
 | Presión sobre los alimentos (la primera) | 0 a 100 puntos: alza del precio más baja de la producción, en un año. Cada 1 % vale 2,5 puntos, hasta 50 por lado. Lo que mejora suma 0 |
-| Todos los alimentos | El cambio en conjunto de arriba, con cuatro tonos |
+| Costo de comer lo básico | El cambio de arriba, con cuatro tonos |
 | Un alimento | Su cambio del mes. Entran los que tienen dato en cinco departamentos o más |
 | Un alimento, envío a Lima | Toneladas de más o de menos frente a los mismos días del año anterior |
 
@@ -60,6 +69,9 @@ este repositorio: aquí entran solo cifras ya agregadas. Todavía no hay un prog
 | SISAP Ciudades | Carnes y la semana | 28 de diciembre | 10 días |
 | SIEA, ingreso a los mercados mayoristas de Lima | Toneladas por alimento y por departamento | 29 de diciembre | 10 días |
 | SIEA, valor de la producción | Cultivos para comer, a precios constantes; preliminar | octubre | 100 días |
+
+El consumo sale de la encuesta de hogares del INEI (Enaho 2025, módulos 601 y Sumaria) y vence a los 600 días de cerrar su año. Aquí entran solo los
+kilos por persona de cada departamento; los datos de los hogares no se copian.
 
 * Una fuente vencida sigue a la vista con «Atrasado» y su fecha, y el titular lo dice.
 * De la producción se sacaron los cultivos de exportación o industria, los pastos y la crianza.

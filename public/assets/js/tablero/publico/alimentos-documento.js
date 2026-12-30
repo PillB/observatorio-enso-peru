@@ -3,7 +3,7 @@
 import { DEP_NAMES } from '../../lib/departamentos.js';
 
 export const ESQUEMA = 'tablero-alimentos/2';
-export const FUENTES = ['precio', 'carnes', 'lima', 'produccion'];
+export const FUENTES = ['precio', 'carnes', 'lima', 'produccion', 'consumo'];
 const TIPOS = ['precio', 'carne', 'envio'], FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 const exige = (bien, que) => { if (!bien) throw new Error(`precios.json no se puede usar: ${que}`); };
@@ -20,7 +20,7 @@ function codigos(l) {
 
 function departamento(d) {
   exige(Array.isArray(d.alimentos) && d.alimentos.every((x) => x.n), `los alimentos de ${DEP_NAMES[d.codigo]} vienen de otra forma`);
-  exige(!d.conjunto || (Number.isFinite(d.conjunto.cambio) && Array.isArray(d.conjunto.suben)), `el conjunto de ${DEP_NAMES[d.codigo]} vino incompleto`);
+  exige(!d.conjunto || (['cambio', 'costo', 'mas'].every((k) => Number.isFinite(d.conjunto[k])) && Array.isArray(d.conjunto.empuja)), `el conjunto de ${DEP_NAMES[d.codigo]} vino incompleto`);
   return { ...conCifras(d, ['anual']), conjunto: d.conjunto ?? null, produccion: d.produccion ?? null, alimentos: d.alimentos.map((x) => conCifras(x, ['precio', 'mes', 'anual'])) };
 }
 
@@ -38,6 +38,13 @@ function critica(c) {
   exige(lugares.every((x) => esDepto(x.departamento)), `«${c.alimento}» nombra un departamento que no existe`);
 }
 
+/** Básicos en riesgo y básicos que una ciudad dejó de reportar: una lista vacía dice «ninguno»; que no llegue la lista es otra cosa y se avisa. */
+function riesgo(r) {
+  exige(Array.isArray(r?.alimentos) && Array.isArray(r.callan), 'no trae los básicos en riesgo');
+  exige(r.alimentos.every((x) => x.alimento && ['mes', 'ingreso', 'hogares'].every((k) => Number.isFinite(x[k]))), 'un básico en riesgo vino incompleto');
+  exige(r.callan.every((x) => esDepto(x.departamento) && x.alimentos.length), 'un básico sin reporte no dice de dónde es');
+}
+
 const conFecha = (f, id) => exige(f && esFecha(f.datosHasta) && f.maxDias > 0, `la fuente «${id}» no trae hasta qué día llega`);
 
 /** Devuelve el documento listo para dibujar, o falla diciendo qué le falta. */
@@ -47,6 +54,7 @@ export function revisa(doc) {
   codigos(doc.departamentos);
   FUENTES.forEach((id) => conFecha(doc.fuentes.find((x) => x.id === id), id));
   doc.criticas.forEach(critica);
+  riesgo(doc.riesgo);
   return { ...doc, porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos: doc.departamentos.map(departamento) };
 }
 

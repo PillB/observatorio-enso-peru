@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const PUBLICO = new URL('../../../public/', import.meta.url), JS = new URL('assets/js/tablero/', PUBLICO);
-const { capa, enConjunto, frase, motivo, nivelConjunto, pct, pedido, precio, puntos, semanaDicha, sinColor, vigente, vistas } = await import(new URL('publico/alimentos-modelo.js', JS));
+const { capa, cuesta, enConjunto, frase, motivo, nivelConjunto, pct, pedido, precio, puntos, semanaDicha, sinColor, vigente, vistas } = await import(new URL('publico/alimentos-modelo.js', JS));
 const { revisa, revisaMapa } = await import(new URL('publico/alimentos-documento.js', JS));
 const { departamento, secciones } = await import(new URL('publico/alimentos-vistas.js', JS));
 const { renglones } = await import(new URL('menu.js', JS));
@@ -17,27 +17,41 @@ const plano = (x) => String(x).replace(/<[^>]+>/g, ' ').replace(/\u00a0/g, ' ').
 const vista = (doc, { elegida = '', marcado = '', quita = [], ahora = HOY } = {}) => secciones({ doc, elegida, marcado, ahora, geo: { pais: PAIS, falla: '' } }, (lista, todas) => ({ son: todas.filter((x) => !quita.includes(x.id)), pie: '' }));
 const copia = (cambia) => { const d = structuredClone(CRUDO); cambia(d); return revisa(d); };
 const de = (d, codigo) => d.departamentos.find((x) => x.codigo === codigo);
-/** Todos los departamentos con el mismo conjunto, salvo los que se piden. */
-const conConjunto = (valores) => copia((d) => { for (const x of d.departamentos) x.conjunto = { cambio: valores[x.codigo] ?? 1, alimentos: 20, suben: [], mayor: 'Papa' }; });
+/** Todos los departamentos con el mismo costo de lo básico, salvo los que se piden. */
+const conConjunto = (valores) => copia((d) => { for (const x of d.departamentos) x.conjunto = { cambio: valores[x.codigo] ?? 1, costo: 100.4, mas: 14.6, empuja: [['Papa', 58], ['Ajo', 9], ['Yuca', 8]], kilos: {} }; });
 
-test('un departamento es crítico en conjunto desde 10 % y queda en vigilancia desde 5 %', () => {
+test('un departamento es crítico por lo que subió comer lo básico desde 10 % y queda en vigilancia desde 5 %', () => {
   assert.deepEqual([4.99, 5, 9.99, 10, -3].map((cambio) => nivelConjunto({ cambio })), [0, 1, 1, 2, 0]);
 });
 
 test('la primera tarjeta nombra a los críticos y a los que están en vigilancia; si no hay ninguno, lo dice', () => {
   const dos = plano(vista(conConjunto({ '20': 14, '24': 11, '14': 7 }))['ali-criticas'].cuerpo);
-  assert.match(dos, /^Piura \(\+14 %\) y Tumbes \(\+11 %\): críticos en conjunto/);
+  assert.match(dos, /^Comer lo básico: 2 departamentos críticos\. El mayor cambio en un mes, en Piura ▲ \+14 % Cuesta S\/ 100 por persona al mes, S\/ 15 más que en noviembre\. Lo que más lo encarece: papa \(\+58 %\) y ajo \(\+9 %\)\. También críticos, desde 10 %: Tumbes \(\+11 %\)/);
   assert.match(dos, /En vigilancia, desde 5 %: Lambayeque \(\+7 %\)/);
-  assert.match(plano(vista(conConjunto({ '20': 14 }))['ali-criticas'].cuerpo), /^Piura : crítico en conjunto/);
+  assert.match(plano(vista(conConjunto({ '20': 14 }))['ali-criticas'].cuerpo), /^Comer lo básico: un departamento crítico\. El mayor cambio en un mes, en Piura/);
   const nadie = conConjunto({ '14': 7 });
-  assert.match(plano(vista(nadie)['ali-criticas'].cuerpo), /^Ningún departamento está crítico en conjunto\. El que más se acerca: Lambayeque/);
+  assert.match(plano(vista(nadie)['ali-criticas'].cuerpo), /^Comer lo básico: ningún departamento crítico\. El mayor cambio en un mes, en Lambayeque/);
   assert.doesNotMatch(frase(nadie), /crítico/);
 });
 
 test('que un alimento se dispare no vuelve crítico al departamento: la tarjeta dice las dos cosas', () => {
   const t = plano(vista(DOC)['ali-criticas'].cuerpo);
-  assert.match(t, /Papa en Jaén \( Cajamarca \): precio al consumidor.*\+99 %.*Cajamarca en conjunto: sin alerta \(\+4 %\)/);
-  assert.match(t, /Tomate en Piura.*Piura en conjunto: crítico \(\+14 %\)/);
+  assert.match(t, /Papa en Jaén \( Cajamarca \): precio al consumidor.*\+99 %.*Comer lo básico en Cajamarca: \+8 %, en vigilancia/);
+  assert.match(t, /Tomate en Piura.*Comer lo básico en Piura: \+17 %, crítico/);
+});
+
+test('con más de cuatro en vigilancia la tarjeta los cuenta, y si comer cuesta menos lo dice', () => {
+  const t = plano(vista(conConjunto({ '20': 14, '14': 7, '15': 7, '16': 7, '17': 7, '18': 7 }))['ali-criticas'].cuerpo);
+  assert.match(t, /En vigilancia, desde 5 %: otros 5, en el mapa/);
+  assert.equal(plano(cuesta({ costo: 90, mas: -3.2 })), 'S/ 90 por persona al mes, S/ 3 menos que en noviembre');
+});
+
+test('la tarjeta de básico en riesgo sale solo si hay uno, y lo que una ciudad dejó de reportar se avisa sin decir que falta', () => {
+  const con = (alimentos, callan) => plano(vista(copia((d) => { d.riesgo = { alimentos, callan }; }))['ali-criticas'].cuerpo);
+  const papa = { alimento: 'Papa', mes: 30, ingreso: -8, hogares: 90.4 }, ajo = { alimento: 'Ajo', mes: 12, ingreso: -6, hogares: 67 };
+  assert.match(con([papa, ajo], []), /Básico en riesgo: Papa \. Precio al consumidor, cambio en un mes ▲ \+30 % Lo come el 90 % de los hogares del Perú y a Lima llegó 8 % menos que en noviembre\. También ajo \(precio \+12 %, llegada a Lima −6 %\)\. Ninguna ciudad/);
+  assert.match(con([papa], [{ departamento: '06', ciudad: 'Jaén', alimentos: ['Arroz', 'Ajo'] }]), /Básicos sin precio en diciembre, por verificar: arroz y ajo en Jaén\./);
+  assert.doesNotMatch(con([], []), /Básico en riesgo/);
 });
 
 test('una semana en 0 no se lee «sin cambio» si más de la mitad se movió', () => {
@@ -107,17 +121,23 @@ test('si falta un departamento, una fecha o una cifra, la página lo dice y no d
   assert.throws(() => copia((d) => { d.criticas[0].departamento = '99'; }), /nombra un departamento que no existe/);
   assert.throws(() => copia((d) => { de(d, '20').conjunto.cambio = null; }), /el conjunto de Piura vino incompleto/);
   assert.throws(() => copia((d) => { delete d.alimentos[0].semana.bajan; }), /sin cuántos suben y bajan/);
+  assert.throws(() => copia((d) => { delete d.riesgo; }), /no trae los básicos en riesgo/);
+  assert.throws(() => copia((d) => { d.riesgo.alimentos[0].ingreso = null; }), /básico en riesgo vino incompleto/);
   assert.throws(() => revisa({}), /otro formato/);
   for (const malo of [{}, null, { ...PAIS, departments: PAIS.departments.slice(1) }]) assert.throws(() => revisaMapa(malo), /otra forma/);
 });
 
 test('la foto publicada cuadra: el ejemplo es de la tabla y los niveles salen de sus alimentos', () => {
-  const REPITEN = ['Todas las carnes', 'Carne de res, sancochado'], { ejemplo: j } = DOC, fila = DOC.alimentos.find((x) => x.n === j.alimento);
+  const { ejemplo: j } = DOC, fila = DOC.alimentos.find((x) => x.n === j.alimento);
   assert.equal(j.extremos[1][1], fila.precio, 'la ciudad de la mitad es la del precio que se muestra');
   assert.ok(j.extremos[0][1] < fila.precio && fila.precio < j.extremos[2][1]);
   for (const [codigo, x] of enConjunto(DOC)) {
-    const l = de(DOC, codigo).alimentos.filter((a) => a.mes !== null && !REPITEN.includes(a.n)).map((a) => a.mes).sort((a, b) => b - a).slice(1);
-    assert.ok(Math.abs(l.reduce((a, b) => a + b) / l.length - x.cambio) < 0.02, `${codigo}: ${x.cambio}`);
+    let hoy = 0, antes = 0;
+    for (const [n, kilos] of Object.entries(x.kilos)) {
+      const a = de(DOC, codigo).alimentos.find((y) => y.n === n), soles = (kilos / 12) * (n === 'Leche' ? a.precio / 0.395 : a.precio);  // la leche se vende por lata de 395 g
+      hoy += soles; antes += soles / (1 + a.mes / 100);
+    }
+    assert.ok(Math.abs(100 * (hoy / antes - 1) - x.cambio) < 0.02 && Math.abs(hoy - x.costo) < 0.06, `${codigo}: ${x.cambio}`);
   }
   for (const f of DOC.fuentes) assert.match(f.url, /^https?:\/\/[\w.]+(\.gob\.pe|powerbi\.com)\//);
 });
@@ -136,5 +156,6 @@ test('una tarjeta que se quita sale de la lista, y plegada la tira sigue nombran
   const sin = vista(DOC, { quita: ['alza-1'] })['ali-criticas'];
   assert.doesNotMatch(plano(sin.cuerpo), /Papa en Jaén/);
   assert.match(sin.resumen().map(([, que]) => que).join(), /papa en Jaén/);
-  assert.match(sin.resumen()[0].join(' '), /Piura/);
+  assert.match(sin.resumen()[0].join(' '), /\+17.% comer lo básico en Apurímac\. Críticos: Apurímac, Piura.* y Tacna/);
+  assert.match(sin.resumen()[1].join(' '), /papa, básico en riesgo/);
 });

@@ -12,6 +12,7 @@ Propuesta en borrador. Reglas y fuentes: `docs/tablero/alimentos.md`. La primera
 | R4 | Qué podía fallar: abajo | `una fuente vence al terminar su plazo…`, en `tablero-alimentos.test.mjs` |
 | R5 | Documento, modelo, dibujo y módulo en archivos separados | `en el menú va entre…`, en `tablero-alimentos.test.mjs` |
 | R6, en conjunto | Una alerta de un alimento se leía como si todo el departamento estuviera crítico. Cada tarjeta dice ahora las dos cosas | `que un alimento se dispare no vuelve crítico…`, en `tablero-alimentos.test.mjs`; `test_el_departamento_critico_en_conjunto_abre_su_mapa_y_el_selector_guarda_el_foco` |
+| R6, lo que se come | El promedio daba el mismo peso a la papa y al ajo. Ahora pesa el consumo de cada departamento (Enaho 2025). Se probó sin papa: solo Piura seguiría crítico, y la documentación lo dice | `la foto publicada cuadra…` y `la tarjeta de básico en riesgo…`, en `tablero-alimentos.test.mjs` |
 | R6, semana | «Sin cambio» escondía movimientos: la zanahoria subía en 6 departamentos y bajaba en 5. Se cuenta por departamento y se dice en cuántos | `una semana en 0 no se lee «sin cambio»…`, en `tablero-alimentos.test.mjs` |
 | R6, pruebas | Hallaron que la tira plegada no nombraba al departamento crítico y que «Mapa general» salía blanco sobre blanco en el estilo Señal | `una tarjeta que se quita sale de la lista…`, en `tablero-alimentos.test.mjs`; `test_se_lee_en_cada_estilo` |
 | R7 | T760 a T769 | Las de arriba |
@@ -23,13 +24,14 @@ Propuesta en borrador. Reglas y fuentes: `docs/tablero/alimentos.md`. La primera
 2. Un departamento sin dato parece estar bien. Lleva trama y su motivo.
 3. «Crítico» se toma por un aviso oficial. La página dice que es criterio del equipo y no usa los colores de los avisos.
 4. Se toma la cifra por un promedio de todo el Perú. La lista dice cuántas ciudades son y explica la cuenta con un ejemplo.
-5. Que entre menos arroz a Lima se lee como escasez. La tarjeta dice que no la prueba.
+5. Se toma el costo de lo básico por la canasta del INEI. La página dice que no lo es y qué deja fuera: el pan y la comida fuera de casa.
+6. Que entre menos arroz a Lima se lee como escasez. La tarjeta dice que no la prueba.
 
 ## Decisiones
 
 | Nº | Se decidió | En vez de | Costo |
 |---|---|---|---|
-| T760 | Crítico en conjunto: promedio sin el alimento que más subió, desde 10 % | Contar cuántos alimentos tienen alerta, o pesar por consumo (no hay pesos por departamento) | Un alimento básico pesa igual que uno que se compra poco |
+| T760 | Crítico por el costo de comer lo básico, pesado con los kilos por persona de cada departamento, desde 10 % | Promedio con el mismo peso, sin el que más subió | La papa decide casi todo, y su precio junta variedades baratas y caras |
 | T761 | La primera tarjeta sale aunque nadie llegue a crítico | Esconderla | Ocupa sitio en un mes tranquilo |
 | T762 | La página de cinco temas se reemplaza entera | Dejar las dos | Se pierde la suma de vías, combustible y clima en un solo lugar; vías y combustible tienen su propia subpestaña |
 | T763 | Sin sesión, el menú ofrece las dos pantallas vecinas | Esconderlas | Llevan al ingreso |

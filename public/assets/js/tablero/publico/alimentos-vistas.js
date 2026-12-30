@@ -5,7 +5,7 @@ import { fmtNumber } from '../../lib/format.js';
 import { mapaPais } from '../mapa.js';
 import { chip, enlace } from '../piezas.js';
 import { fechaConAno, fechaCorta } from '../tiempo.js';
-import { capa, conjuntoDe, CRITICO, DICHO, enConjunto, frase, lista, lugar, motivo, nivelConjunto, partes, pct, porCiudad, precio, primero, puntos, semanaDicha, sinColor, soles, titulo, TONO_CONJUNTO, VIGILA, vigente, vistaDe, vistas } from './alimentos-modelo.js';
+import { capa, conjuntoDe, CRITICO, cuesta, DICHO, enConjunto, frase, lista, lugar, motivo, nivelConjunto, partes, pct, porCiudad, precio, primero, puntos, semanaDicha, sinColor, soles, titulo, TONO_CONJUNTO, VIGILA, vigente, vistaDe, vistas } from './alimentos-modelo.js';
 
 const fuente = (doc, id) => doc.fuentes.find((f) => f.id === id);
 const deCuando = (doc, id, ahora) => { const f = fuente(doc, id); return html`${vigente(f, ahora) ? '' : chip('atrasado', 'Atrasado')} ${enlace(f.url, f.institucion)}, al ${fechaCorta(f.datosHasta)}`; };
@@ -26,40 +26,55 @@ const otros = (c) => nombres(vistaDe(c), c.otros);
 /** Un alimento que se dispara no vuelve crítico a todo el departamento: cada tarjeta dice las dos cosas. */
 function juicio(doc, codigo) {
   const x = conjuntoDe(doc, codigo);
-  return x ? html` <b>${DEP_NAMES[codigo]} en conjunto: ${DICHO[nivelConjunto(x)]} (${pct(x.cambio)}).</b>` : '';
+  return x ? html` <b>Comer lo básico en ${DEP_NAMES[codigo]}: ${pct(x.cambio)}, ${DICHO[nivelConjunto(x)]}.</b>` : '';
 }
 function enLugar(c) {
   const [antes, depto, luego] = lugar(c);
   return html`${c.alimento} en ${antes}${comparar(vistaDe(c), depto, DEP_NAMES[depto])}${luego}: precio al consumidor, cambio en un mes`;
 }
 const paso = (c) => html`De ${soles(c.de)} a ${soles(c.a)} el kilo, promedio de lo reportado en diciembre frente a noviembre`;
+const encarece = (x) => (x.empuja.length ? ` Lo que más lo encarece: ${lista(x.empuja.slice(0, 2).map(([n, v]) => `${n.toLowerCase()} (${pct(v)})`))}.` : '');
 /** Si ninguno llega, se dice, con el que más se acerca. */
 function enTotal(l) {
   const de = (n) => l.filter(([, x]) => nivelConjunto(x) === n).map(([departamento, x]) => ({ departamento, cambio: x.cambio })), criticos = de(2), vigilancia = de(1), [codigo, x] = l[0];
-  const quien = criticos.length ? html`${nombres('conjunto', criticos, criticos.length > 1)}: ${criticos.length > 1 ? 'críticos' : 'crítico'} en conjunto` : html`Ningún departamento está crítico en conjunto. El que más se acerca: ${comparar('conjunto', codigo, DEP_NAMES[codigo])}`;
-  return [html`${quien}. Precio de sus alimentos, cambio promedio en un mes`, html`En ${DEP_NAMES[codigo]}, ${x.suben.length} de ${x.alimentos} alimentos suben ${CRITICO}\u00a0% o más. El promedio no cuenta el que más subió (${x.mayor.toLowerCase()}). Crítico: desde ${CRITICO}\u00a0%.${vigilancia.length ? html` En vigilancia, desde ${VIGILA}\u00a0%: ${nombres('conjunto', vigilancia)}.` : ''}`];
+  const cuantos = ['ningún departamento crítico', 'un departamento crítico'][criticos.length] ?? `${criticos.length} departamentos críticos`;
+  const tambien = criticos.length > 1 ? html` También críticos, desde ${CRITICO}\u00a0%: ${nombres('conjunto', criticos.slice(1))}.` : ` Crítico: desde ${CRITICO}\u00a0%.`;
+  const vigila = vigilancia.length > 4 ? `otros ${vigilancia.length}, en el mapa` : nombres('conjunto', vigilancia);
+  return [html`Comer lo básico: ${cuantos}. El mayor cambio en un mes, en ${comparar('conjunto', codigo, DEP_NAMES[codigo])}`, html`Cuesta ${cuesta(x)}.${encarece(x)}${tambien}${vigilancia.length ? html` En vigilancia, desde ${VIGILA}\u00a0%: ${vigila}.` : ''}`];
+}
+/** Lo que casi todos comen, sube y además llega menos a Lima; y lo básico que una ciudad dejó de reportar. */
+const callan = (l) => (l.length ? `Básicos sin precio en diciembre, por verificar: ${lista(l.map((x) => `${lista(x.alimentos.map((n) => n.toLowerCase()))} en ${x.ciudad || DEP_NAMES[x.departamento]}`))}.` : 'Ninguna ciudad con precios de diciembre dejó de reportar un alimento básico.');
+function enRiesgo({ alimentos: [a, ...mas], callan: l }) {
+  const tambien = mas.length ? ` También ${lista(mas.map((x) => `${x.alimento.toLowerCase()} (precio ${pct(x.mes)}, llegada a Lima ${pct(x.ingreso)})`))}.` : '';
+  return [html`Básico en riesgo: ${comparar(vistaDe(a), '', a.alimento)}. Precio al consumidor, cambio en un mes`, `Lo come el ${Math.round(a.hogares)}\u00a0% de los hogares del Perú y a Lima llegó ${pct(-a.ingreso).slice(1)} menos que en noviembre.${tambien} ${callan(l)}`];
 }
 const DICE = {
   conjunto: (c, doc) => enTotal(enConjunto(doc)),
+  riesgo: (c, doc) => enRiesgo(doc.riesgo),
   precio: (c, doc) => [enLugar(c), html`${paso(c)}. Al por mayor subió ${pct(c.mayorista).slice(1)}.${juicio(doc, c.departamento)}`],
   carne: (c, doc) => [enLugar(c), html`Pasó de ${soles(c.desde[1])} el ${fechaCorta(c.desde[0])} a ${soles(c.hasta[1])} el ${fechaCorta(c.hasta[0])}. El cambio compara promedios de diciembre y del 18 al 30 de noviembre.${c.otros.length ? html` También sube en ${otros(c)}.` : ''}${juicio(doc, c.departamento)}`],
   envio: (c, doc) => [html`${c.alimento} que entra a los mercados mayoristas de Lima, cambio en un año`, html`${fmtNumber(c.toneladas)}\u00a0t del 1 al ${fechaCorta(fuente(doc, 'lima').datosHasta)}: ${fmtNumber(c.menos)} menos que en los mismos días del año anterior.${c.otros.length ? html` Envían menos ${otros(c)}.` : ''} Entrar menos a Lima no prueba que falte.`],
 };
 /** El sitio de cada una lo da su regla y no el alimento: así lo que la persona ordenó sigue valiendo cuando cambia el alimento. */
-const LUGAR = { conjunto: 'Departamentos críticos en conjunto', 'alza-1': 'La mayor alza de precio', 'alza-2': 'La segunda mayor alza', carne: 'La carne que más sube', lima: 'Lo que más deja de llegar a Lima' };
+const LUGAR = { conjunto: 'Costo de comer lo básico', riesgo: 'Alimento básico en riesgo', 'alza-1': 'La mayor alza de precio', 'alza-2': 'La segunda mayor alza', carne: 'La carne que más sube', lima: 'Lo que más deja de llegar a Lima' };
 
 function critica(c, doc) {
   const [que, nota] = DICE[c.tipo](c, doc);
   return html`<li class="tb-tema ali-critica"><h3>${que}</h3><b class="ali-cifra">${cambio(c.cambio, c.tipo === 'envio' ? -1 : 1)}</b><p>${nota}</p></li>`;
 }
-const tarjetas = (doc) => [...enConjunto(doc).slice(0, 1).map(([, x]) => ({ id: 'conjunto', tipo: 'conjunto', cambio: x.cambio })), ...doc.criticas];
+/** Plegada, la tira dice en una sola línea quién está crítico: con ocho departamentos no cabría uno por línea. */
+function loCritico(doc) {
+  const l = enConjunto(doc).filter(([, x]) => nivelConjunto(x) === 2);
+  return l.length ? [[pct(l[0][1].cambio), `comer lo básico en ${DEP_NAMES[l[0][0]]}. Críticos: ${lista(l.map(([k]) => DEP_NAMES[k]))}`, true]] : [];
+}
+const tarjetas = (doc) => [...enConjunto(doc).slice(0, 1).map(([, x]) => ({ id: 'conjunto', tipo: 'conjunto', cambio: x.cambio })), ...doc.riesgo.alimentos.slice(0, 1).map((x) => ({ id: 'riesgo', tipo: 'riesgo', cambio: x.mes })), ...doc.criticas];
 function criticas(e, visibles) {
   const { doc } = e, { son, pie } = visibles('criticas', tarjetas(doc).map((c) => ({ ...c, titulo: LUGAR[c.id] ?? c.id, gravedad: 1 })));
   const vacio = doc.criticas.length ? '' : html`<p class="tb-vacio">Ningún alimento pasó los umbrales.</p>`;
   return {
     junto: html`<span class="tb-nota">toque un departamento para comparar ese alimento en el mapa</span>`,
     cuerpo: html`${vacio}<ul class="tb-temas">${son.map((c) => critica(c, doc))}</ul>${pie}<p class="tb-nota">${deCuando(doc, 'precio', e.ahora)}</p>`,
-    resumen: () => [...enConjunto(doc).filter(([, x]) => nivelConjunto(x) === 2).map(([k, x]) => [pct(x.cambio), `${DEP_NAMES[k]}, crítico en conjunto`, true]), ...doc.criticas.map((c) => [pct(c.cambio), `${c.alimento.toLowerCase()}${c.tipo === 'envio' ? ' que entra a Lima' : ` en ${c.ciudad || DEP_NAMES[c.departamento]}`}`, true])],
+    resumen: () => [...loCritico(doc), ...doc.riesgo.alimentos.map((x) => [pct(x.mes), `${x.alimento.toLowerCase()}, básico en riesgo`, true]), ...doc.criticas.map((c) => [pct(c.cambio), `${c.alimento.toLowerCase()}${c.tipo === 'envio' ? ' que entra a Lima' : ` en ${c.ciudad || DEP_NAMES[c.departamento]}`}`, true])],
   };
 }
 
@@ -81,7 +96,7 @@ function regla(doc) {
 }
 const NOTA = {
   presion: (doc) => regla(doc),
-  conjunto: () => 'Promedio del cambio de cada alimento, todos con el mismo peso y sin el que más subió, para que uno solo no decida. Entran los departamentos con 15 alimentos o más. Criterio del equipo, no un nivel oficial.',
+  conjunto: () => 'Suma lo que cuestan los alimentos que come al menos la mitad de los hogares del departamento, con los kilos por persona que ahí se comen (INEI, Enaho 2025): lo que más se come pesa más. No incluye pan, porque no hay precio publicado, ni comida fuera de casa. Criterio del equipo, no un nivel oficial.',
   precio: (doc, v) => [`Mercados minoristas de ${doc.ciudades} ciudades. La cifra es el cambio en %.`, ...porCiudad(doc, v), hayNoviembreCorto(doc, v) ? 'Noviembre se cuenta desde el 18; en Lima, completo.' : ''].filter(Boolean).join(' '),
   envio: (doc, v) => `Mercados mayoristas de Lima, del 1 al ${fechaCorta(fuente(doc, 'lima').datosHasta)}. Sin color: no figura ${v.alimento.toLowerCase()} entre lo que más envía a Lima. No es toda su producción ni lo que se vende en otros lugares.`,
 };
@@ -155,7 +170,8 @@ export function departamento({ doc, depto, ahora }) {
 
 export const metodo = (doc) => html`<details class="ali-metodo"><summary>Cómo se elige y se calcula, y de dónde sale</summary><dl>
   <dt>Variaciones críticas</dt><dd>Precio: las dos mayores alzas del mes, de ciudades y alimentos distintos, desde 30\u00a0%, con 5 registros o más en cada mes y confirmadas al por mayor con 20\u00a0% o más. Carne: la mayor alza del mes, desde 20\u00a0% y con 5 días o más en cada mes. Lima: el alimento de 10 000 toneladas o más que más cayó en un año, desde 15\u00a0%. Si nada llega, la tarjeta no sale.</dd>
-  <dt>Departamento crítico en conjunto</dt><dd>El promedio de lo que cambió en el mes el precio de todos sus alimentos (15 o más), con el mismo peso y sin el que más subió. Crítico desde ${CRITICO}\u00a0%, en vigilancia desde ${VIGILA}\u00a0%. El Programa Mundial de Alimentos llama «alto» a un alza de 10\u00a0% o más de un mes a otro en el costo de una canasta; aquí no hay pesos de consumo, así que es una guía.</dd>
+  <dt>Costo de comer lo básico</dt><dd>Básico es lo que comió en 15 días al menos la mitad de los hogares del departamento. Los kilos por persona al mes de cada uno, por su precio, se suman y se comparan con noviembre usando los mismos kilos. Hace falta el precio de al menos 4 de cada 5. Crítico desde ${CRITICO}\u00a0%, en vigilancia desde ${VIGILA}\u00a0%. El Programa Mundial de Alimentos llama «alto» a un alza de 10\u00a0% o más de un mes a otro en el costo de una canasta. Los soles suponen que se come en casa lo mismo que en 2025. No es la canasta básica del INEI.</dd>
+  <dt>Básico en riesgo y básico sin reporte</dt><dd>En riesgo: lo come la mitad de los hogares del Perú o más, sube 10\u00a0% o más en el mes y a Lima llega 5\u00a0% menos o peor. Sin reporte: tuvo precio en noviembre y ninguno en diciembre, en una ciudad que sí reporta otros alimentos; avisa para verificar y no prueba que falte.</dd>
   <dt>Mapa general</dt><dd>${regla(doc)}</dd>
   <dt>Mapa de un alimento</dt><dd>El cambio del mes en cada departamento; si tiene varias ciudades con precio, la que queda en la mitad. Entran los alimentos con ese dato en cinco departamentos o más.</dd>
   <dt>Producción</dt><dd>Solo cultivos para comer: sin los de exportación o industria (aceituna, arándano, café, cacao, espárrago, algodón), sin pastos y sin crianza.</dd>

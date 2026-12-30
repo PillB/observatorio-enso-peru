@@ -74,7 +74,7 @@ function alimentosComparables(doc) {
 /** ``id``: lo que va en la dirección. El primero, sin id, es el mapa general. */
 export function vistas(doc) {
   const envios = doc.criticas.filter((c) => c.tipo === 'envio');
-  return [{ id: '', tipo: 'presion', nombre: 'Presión sobre los alimentos' }, { id: 'conjunto', tipo: 'conjunto', nombre: 'Todos los alimentos: precio en el mes' }, ...alimentosComparables(doc).map((n) => ({ id: clave(n), tipo: 'precio', nombre: `${n}: precio en el mes`, alimento: n })),
+  return [{ id: '', tipo: 'presion', nombre: 'Presión sobre los alimentos' }, { id: 'conjunto', tipo: 'conjunto', nombre: 'Costo de comer lo básico' }, ...alimentosComparables(doc).map((n) => ({ id: clave(n), tipo: 'precio', nombre: `${n}: precio en el mes`, alimento: n })),
     ...envios.map((c) => ({ id: `${clave(c.alimento)}-a-lima`, tipo: 'envio', nombre: `${c.alimento}: envío a Lima`, alimento: c.alimento, envios: c.envios }))];
 }
 
@@ -102,10 +102,12 @@ function pintaPresion(d) {
 }
 /** Los tonos de «en conjunto» saltan de dos en dos: son cuatro y se tienen que distinguir. */
 export const TONO_CONJUNTO = [0, 1, 3, 5];
+/** Lo que cuesta comer lo básico, en soles redondos: «S/ 101 por persona al mes, S/ 15 más que en noviembre». */
+export const cuesta = (x) => `S/${NBSP}${Math.round(x.costo)} por persona al mes, S/${NBSP}${Math.abs(Math.round(x.mas))} ${x.mas < 0 ? 'menos' : 'más'} que en noviembre`;
 function pintaConjunto({ conjunto: x }) {
   if (!x) return null;
   const n = nivelConjunto(x);
-  return { tramo: TONO_CONJUNTO[x.cambio < 0.5 ? 0 : n + 1], valor: pct(x.cambio).replace(`${NBSP}%`, ''), dice: `${pct(x.cambio, 1)} en el mes, ${DICHO[n]}; ${x.suben.length} de ${x.alimentos} alimentos suben ${CRITICO}${NBSP}% o más` };
+  return { tramo: TONO_CONJUNTO[x.cambio < 0.5 ? 0 : n + 1], valor: pct(x.cambio).replace(`${NBSP}%`, ''), dice: `${pct(x.cambio, 1)} en el mes, ${DICHO[n]}; ${cuesta(x)}` };
 }
 const PINTA = { conjunto: (d) => pintaConjunto(d), presion: (d) => pintaPresion(d), precio: (d, v) => pintaPrecio(d, v.alimento), envio: (d, v) => pintaEnvio(d, v.envios) };
 
@@ -118,7 +120,7 @@ export function capa(doc, v, marcado) {
 export function titulo(v) {
   return {
     presion: ['Presión sobre los alimentos, por departamento', 'Puntos de 0 a 100: alza del precio y baja de la producción en un año'],
-    conjunto: ['Precio de los alimentos en conjunto, por departamento', 'Cambio promedio en %, diciembre frente a noviembre'],
+    conjunto: ['Costo de comer lo básico, por departamento', 'Cambio en %, diciembre frente a noviembre'],
     precio: [`${v.alimento}: precio al consumidor, por departamento`, 'Cambio en %, promedio de diciembre frente a noviembre'],
     envio: [`${v.alimento} que cada departamento envía a Lima`, 'Diferencia en miles de toneladas, frente a los mismos días del año anterior'],
   }[v.tipo];
@@ -142,7 +144,7 @@ export const vistaDe = (c) => clave(c.alimento) + (c.tipo === 'envio' ? '-a-lima
 export function frase(doc) {
   const alzas = doc.criticas.filter((c) => c.tipo !== 'envio').map((c) => `${c.alimento.toLowerCase()} en ${c.ciudad || DEP_NAMES[c.departamento]} ${pct(c.cambio)}`);
   const envio = doc.criticas.find((c) => c.tipo === 'envio'), criticos = enConjunto(doc).filter(([, x]) => nivelConjunto(x) === 2).map(([c]) => DEP_NAMES[c]);
-  const dicho = [criticos.length && `${lista(criticos)}: ${criticos.length > 1 ? 'críticos' : 'crítico'} en conjunto por el alza de sus alimentos`, alzas.length && `Precio al consumidor en un mes: ${lista(alzas)}`, envio && `${envio.alimento} que entra a Lima, ${pct(envio.cambio)} en un año`].filter(Boolean);
+  const dicho = [criticos.length && `${lista(criticos)}: ${criticos.length > 1 ? 'críticos' : 'crítico'} por lo que subió comer lo básico`, alzas.length && `Precio al consumidor en un mes: ${lista(alzas)}`, envio && `${envio.alimento} que entra a Lima, ${pct(envio.cambio)} en un año`].filter(Boolean);
   return dicho.length ? `${dicho.join('. ')}.` : 'Ningún alimento pasó los umbrales de esta página.';
 }
 
