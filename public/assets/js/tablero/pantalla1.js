@@ -78,7 +78,7 @@ const alPie = (sueltas, viejos, dichos, fuera) => html`<div class="tb-contexto">
 const salvedad = ({ rango, palabra, ...c }) => [rango === null && palabra.toLowerCase(), loTapado(c), c.parcial && 'falta otro dato'].filter(Boolean).join('; ');
 
 /** Los temas que quedaron fuera de la lista, el peor primero. Salen todos: enseguida, fuera-de-vista.js esconde los que sí se ven. Al revés, cada dato nuevo le quitaba el foco al botón. */
-const saltos = (temas) => html`<p class="tb-saltos">Fuera de la vista: ${peorPrimero(temas).map((t) => html`<button type="button" data-salta="${t.id}">${t.color.rango === null ? '' : html`${luz(t.color.rango, `${t.color.palabra}:`, t.color.equipo)} `}<span>${[t.titulo, salvedad(t.color)].filter(Boolean).join(': ')}</span> <span class="tb-hacia" aria-hidden="true"></span></button> `)}<span class="tb-resto" hidden>el final de ${temas.at(-1)?.titulo} ↓</span></p>`;
+const saltos = (temas) => html`<p class="tb-saltos">Fuera de la vista: ${peorPrimero(temas).map((t) => html`<button type="button" data-salta="${t.id}">${t.color.rango === null ? '' : html`${luz(t.color.rango, `${t.color.palabra}:`, t.color.equipo)} `}<span>${[t.titulo, salvedad(t.color)].filter(Boolean).join(': ')}</span> <span class="tb-hacia" aria-hidden="true"></span></button> `)}<span class="tb-sobra-abajo" hidden>el final de ${temas.at(-1)?.titulo} ↓</span></p>`;
 
 /** El doble control entre lo de afuera y lo de adentro: no ocupa la pantalla, pero está a un clic. */
 function porVerificar(contraste) {

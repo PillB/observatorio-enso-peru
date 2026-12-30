@@ -247,7 +247,7 @@ def test_si_solo_se_tapa_el_final_del_ultimo_tema_el_renglon_lo_dice(abre, reque
     page.evaluate(_PON, _vista(diseno="columnas", estilo="control", periodo="hoy"))
     page.evaluate("() => document.querySelector('.tb-hoja:not([hidden]) .tb-tema:last-child').style.setProperty('padding-bottom', '45px', 'important')")
     page.set_viewport_size({"width": 1920, "height": 1079})
-    resto, lista = page.locator(".tb-saltos .tb-resto"), page.locator("[data-seccion='afuera'] .tb-temas")
+    resto, lista = page.locator(".tb-saltos .tb-sobra-abajo"), page.locator("[data-seccion='afuera'] .tb-temas")
     expect(resto).to_be_visible()
     assert resto.inner_text() == "el final de Sistema sanitario ↓"
     assert page.locator(".tb-saltos [data-salta]:visible").count() == 0, "si un título está tapado, no se probó nada"

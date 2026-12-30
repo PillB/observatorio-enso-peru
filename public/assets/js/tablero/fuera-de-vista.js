@@ -46,7 +46,7 @@ export function fueraDeVista({ raiz, Observador = globalThis.ResizeObserver }) {
     }
     // Todos los títulos a la vista y el final del último tapado: se callaba, y ahí puede haber un rojo.
     const nada = !Object.keys(hacia).length, falta = l.scrollHeight - l.clientHeight - l.scrollTop > ROCE;
-    renglon.querySelector('.tb-resto').hidden = !nada || !falta;
+    renglon.querySelector('.tb-sobra-abajo').hidden = !nada || !falta;
     renglon.classList.toggle('tb-saltos-nada', nada && !falta);
   }
   /** Con otro alto, otro ancho u otro dibujo: si la lista no entra entera, el renglón toma de una vez el alto de todos los nombres. Se mide con el
@@ -59,7 +59,7 @@ export function fueraDeVista({ raiz, Observador = globalThis.ResizeObserver }) {
     l.classList.remove('tb-con-barra'); // se mide sin el lugar de la barra: reservado siempre, un rótulo partía en dos y escondía lo que entraba (T710)
     renglon.style.minHeight = '';
     renglon.hidden = false;
-    renglon.querySelector('.tb-resto').hidden = true;
+    renglon.querySelector('.tb-sobra-abajo').hidden = true;
     for (const b of renglon.querySelectorAll('[data-salta]')) b.hidden = false;
     const suyo = renglon.offsetHeight;
     if (l.scrollHeight <= l.clientHeight + suyo + ROCE || !seCorre(l)) renglon.hidden = true;

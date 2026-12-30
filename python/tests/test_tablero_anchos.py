@@ -593,7 +593,7 @@ def test_el_renglon_no_sale_si_todo_se_ve_y_se_va_cuando_vuelve_a_entrar(abre, d
     # Más ventana, sin dibujar de nuevo: solo cambió el alto de la lista.
     # A 1500 px de alto quedaban 138 tapados, sin que nada lo dijera: con todos los títulos a la vista, nombra el final del último.
     page.set_viewport_size({"width": 1879, "height": 1500})
-    expect(renglon.locator(".tb-resto")).to_be_visible()
+    expect(renglon.locator(".tb-sobra-abajo")).to_be_visible()
     page.set_viewport_size({"width": 1879, "height": 1600})
     expect(renglon).to_be_hidden()
     assert page.locator("[data-seccion='afuera'] .tb-temas").evaluate("(e) => e.scrollHeight - e.clientHeight") == 0
