@@ -1,8 +1,8 @@
 # Reportar problemas desde la pantalla: análisis del módulo de QA de PyArcana y diseño para el Observatorio
 
 Quien prueba el Observatorio debería poder reportar un problema donde lo ve; el reporte llega a un panel, otra persona
-vuelve a probarlo y alguien lo cierra. PyArcana ya lo hace. Esta es la **etapa 1**: solo análisis. No cambia el sitio,
-las cuentas, los papeles, la base ni los secretos.
+vuelve a probarlo y alguien lo cierra. PyArcana ya lo hace. **Etapa 1**: este análisis. **Etapa 2**: la ventana en el navegador,
+que ya está construida y no envía nada; ver [Cómo se usa hoy](#cómo-se-usa-hoy-etapa-2). Las etapas 3 y 4 no están hechas.
 
 Se leyó PyArcana en [`b2e518ff`](https://github.com/PillB/pyarcana/tree/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad). También se corrieron sus pruebas de reportes (42, todas en verde) y seis
 pruebas nuestras contra su servidor. No se entró a pyarcana.dev con una cuenta.
@@ -26,12 +26,12 @@ pruebas nuestras contra su servidor. No se entró a pyarcana.dev con una cuenta.
 | Función | Archivo | Qué hacemos | Por qué |
 |---|---|---|---|
 | Ventana con tres pestañas: reportar, sesión, revisar | [QAHarness.tsx](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/components/course/QAHarness.tsx) | Adaptar | Acá, dos: «Reportar» y «Mis reportes». Revisar va en la consola, que ya tiene sesión |
-| Botón en todas las páginas y Ctrl/⌘ + Alt + Q | [QAHarness.tsx](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/components/course/QAHarness.tsx), [hotkeys.ts](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/lib/hotkeys.ts) | Adaptar | El botón y el atajo existen solo en el navegador que activó las pruebas. La regla del teclado se copia: distingue AltGr y la tecla Option |
+| Botón en todas las páginas y Ctrl/⌘ + Alt + Q | [QAHarness.tsx](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/components/course/QAHarness.tsx), [hotkeys.ts](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/lib/hotkeys.ts) | Adaptar | El botón y el atajo existen solo en el navegador que activó las pruebas. La regla del teclado se copia, porque distingue AltGr y la tecla Option, pero sin ⌘: en Mac, ⌘ + ⌥ + Q [cierra el navegador](https://support.apple.com/en-au/guide/mac-help/quit-apps-mchl834d18c2/mac) |
 | Formulario: categoría, causa, gravedad, título, descripción, esperado, obtenido, pasos, mejora | [qa-session.ts](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/lib/qa-session.ts) | Adaptar | Categorías nuestras. La causa se deja: quien prueba no la puede saber. Obligatorio: título y qué pasó |
 | Foto del contexto al abrir | [QAHarness.tsx](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/components/course/QAHarness.tsx) | Adaptar | Se congela al abrir, como allá. Lista cerrada de campos; ver «Contexto» |
 | Lectura de la sección desde la página | [QAFooterBridge.tsx](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/components/course/QAFooterBridge.tsx) | Adaptar | Se copia la lección de su [#72](https://github.com/PillB/pyarcana/pull/72): la ventana hacía bajar 6,1 MB en cada página. Acá se lee la ruta al abrir, sin un observador permanente |
 | Señalar un elemento | [ElementPicker.tsx](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/components/course/ElementPicker.tsx) | Adaptar | Solo funciona con el puntero. Falta la ruta con teclado: Tab para moverse, Enter para elegir, Escape para salir |
-| Selector del elemento | [element-selector.ts](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/lib/element-selector.ts) | Adaptar | Se copia el orden (id, `aria-label`, ruta) y comprobar que apunta a uno solo. Se deja copiar hasta 90 caracteres del texto de la pantalla: en el Tablero puede ser interno |
+| Selector del elemento | [element-selector.ts](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/lib/element-selector.ts) | Adaptar | Se copia comprobar que apunta a uno solo, con el id o la ruta. Se dejan el `aria-label` (puede nombrar un distrito), los id con cifras y copiar hasta 90 caracteres del texto de la pantalla: en el Tablero puede ser interno |
 | Capturar la pantalla | [QAHarness.tsx](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/components/course/QAHarness.tsx) | Adaptar | Funciona con nuestras reglas de seguridad. En la mayoría de los teléfonos no existe: ahí se adjunta una imagen |
 | Recomprimir la imagen | [qa-report.ts](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/lib/cloud/qa-report.ts) | Adaptar | Se copia volver a dibujarla, que quita el lugar y los datos de la foto. Tope de 300 KB en vez de 1 MB |
 | Guardar antes de enviar | [qa-session.ts](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/src/lib/qa-session.ts) | Copiar | Guarda en IndexedDB, con respaldo, y aparta lo dañado sin perder lo demás |
@@ -60,7 +60,7 @@ pruebas nuestras contra su servidor. No se entró a pyarcana.dev con una cuenta.
 
 | Función | Archivo | Qué hacemos | Por qué |
 |---|---|---|---|
-| Recibir reportes, con topes | [reports.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/reports.mjs) | Adaptar | Se copia la idea: topes por cuenta, por día y en total, y guardar el texto aunque la imagen no entre. Sin envíos anónimos no hacen falta los topes por red |
+| Recibir reportes, con topes | [reports.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/reports.mjs) | Adaptar | Se copia la idea: topes por cuenta, por día y en total, y guardar el texto aunque la imagen no entre. También sus topes por red, porque se reporta sin cuenta; se hacen como en el boletín |
 | Validar lo recibido | [report-input.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/report-input.mjs) | Adaptar | Se copian las listas cerradas y mirar los primeros bytes de la imagen. La imagen va aparte y sin base64; ver «Capturas» |
 | Clasificar, nota, duplicados | [report-triage.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/report-triage.mjs) | Adaptar | Faltan una tabla de pasos permitidos y evitar que dos personas se pisen |
 | Volver a probar | [report-verify.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/report-verify.mjs) | Adaptar | Se copia: una prueba por cuenta y no cambia el estado. Acá, además, es obligatoria para cerrar |
@@ -68,7 +68,7 @@ pruebas nuestras contra su servidor. No se entró a pyarcana.dev con una cuenta.
 | Tiempo de prueba | [qa-sessions.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/qa-sessions.mjs) | Dejar | Igual que en el navegador |
 | Permisos y papeles | [gate.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/gate.mjs), [roles.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/roles.mjs) | Dejar | Se usan `tablero-permisos.js` y `tablero-cuentas.js`. Se copia que un papel pueda vencer, que ya existe |
 | Registro de cambios | [audit.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/audit.mjs) | Adaptar | Una tabla de hechos que solo crece, escrita junto con el cambio |
-| Borrado por antigüedad | [retention.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/retention.mjs) | Adaptar | Plazos más cortos, contados desde el cierre y no desde el último cambio |
+| Borrado por antigüedad | [retention.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/retention.mjs) | Adaptar | Plazos más cortos: desde el cierre y, si nadie lo cierra, desde que llegó. Nunca desde el último cambio |
 | Rutas y tablas | [router.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/router.mjs), [schema.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/src/schema.mjs) | Adaptar | Rutas `/api/qa/*` y tres tablas en `QA_DB` |
 | Pruebas | [reports.test.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/tests/reports.test.mjs), [report-verify.test.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/tests/report-verify.test.mjs), [qa.test.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/tests/qa.test.mjs), [qa.e2e.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/e2e/qa.e2e.mjs), [team.e2e.mjs](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/e2e/team.e2e.mjs) | Adaptar | Sirven como lista de casos; se escriben de nuevo con nuestras herramientas |
 | Guía de rutas y límites | [README.md](https://github.com/PillB/pyarcana/blob/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad/workers/billing/README.md) | Adaptar | Una guía propia en la etapa 3. La de allá dice en una parte que los reportes nunca se borran, y el código sí los borra |
@@ -130,8 +130,8 @@ prueba, la otra arregla y cierra. Si no hay nadie más, quien administra puede c
 | Acción | Sin cuenta | `probador` | `supervisor` | `admin` |
 |---|---|---|---|---|
 | Escribir un reporte y exportarlo (etapa 2) | Sí, con el enlace de pruebas | Sí | Sí | Sí |
-| Enviarlo | No | Sí | Sí | Sí |
-| Ver los reportes del sitio público | No | Sí, sin saber de quién | Sí | Sí |
+| Enviarlo | Sí, solo texto | Sí, con capturas | Sí | Sí |
+| Ver los reportes del sitio público | No | Sí, sin saber de quién. Los del público, desde que alguien los acepta | Sí | Sí |
 | Ver los reportes del Tablero interno | No | Solo si su cuenta ve esa pantalla y lo interno | Igual | Igual: ser `admin` no basta |
 | Ver capturas | No | Las suyas | Sí | Sí |
 | Borrar una captura | No | La suya | Sí | Sí |
@@ -151,6 +151,34 @@ prueba, la otra arregla y cierra. Si no hay nadie más, quien administra puede c
   cambia después: así un texto interno no pasa a la lista pública.
 - Rigen las reglas de la consola: mismo origen, sesión de 12 horas, `X-Tablero-Usuario`, Access si está puesto, y nada de sesión en
   la dirección de un despliegue.
+
+## Reportes del público
+
+El propietario decidió que **cualquiera que visita el sitio puede reportar**, sin cuenta. Los papeles siguen para lo demás: volver a
+probar, clasificar y cerrar.
+
+| Regla | Por qué |
+|---|---|
+| Solo texto y contexto. Las capturas, solo con cuenta | Una imagen de un desconocido puede traer datos de otra persona o algo ilegal, y alguien tendría que verla. T645 |
+| No se pide nombre, correo ni teléfono, y la ventana dice que no los escriban | Lo que no se recibe no se cuida. Por eso tampoco se puede responder: T646 |
+| Llega como `nuevo` y solo lo ven `supervisor` y `admin` hasta que alguien lo acepta | Nada escrito por un desconocido sale antes de que una persona lo lea. Nunca se publica en el sitio |
+| Topes por conexión: 5 al día. Por red: 30 al día | Como en el boletín: un hash con sal del día, que se borra al día siguiente. No se guarda la IP |
+| Tope del público: 150 al día. Las cuentas tienen el suyo aparte | Una avalancha del público no deja sin sitio a quien prueba. T647 |
+| Con dos enlaces o más, o repetido, va al final de la lista con una marca | No se rechaza solo: puede ser verdad |
+| Sin prueba de «no soy un robot» de otra empresa | Pediría abrir las reglas de seguridad del sitio a su código |
+| Un campo que una persona no ve; si llega lleno, no se guarda | Frena a los robots simples, sin molestar a nadie |
+
+**La revisión diaria.** La consola muestra cuántos esperan y desde cuándo. Si uno del público pasa 24 horas en `nuevo`, sale un correo al día,
+uno solo, con la cantidad y el enlace. Sin alguien que los lea cada día, esto no se publica.
+
+**«Puede hacer daño», del público.** También pide correo, pero juntos: uno por hora y seis al día como máximo, aparte de los de las cuentas.
+Así un bromista no llena el correo ni tapa el aviso de quien prueba. T648.
+
+**Dónde va.** Cuando el servidor funcione, un enlace al pie de cada página, «¿Vio un error? Avísenos». El botón flotante sigue solo con
+`?pruebas=1`. Con el enlace también se ve el aviso de que esto no es para emergencias. Mientras no haya servidor, el público no ve nada.
+
+**Datos personales.** Alguien puede escribir los suyos aunque se le pida que no. Quien clasifica puede borrar el texto en el momento, y
+el pie de la ventana dice qué se guarda, para qué y cuánto tiempo. Ese texto lo tiene que ver un abogado, como el del boletín.
 
 ## Diseño
 
@@ -219,7 +247,7 @@ filas contando índices: 60 al día serían 600, menos del 1 % del cupo.
 Tres tablas: `reportes`, `reporte_imagenes` y `reporte_hechos` (cada cambio, prueba, descarga y borrado; solo crece). El
 cambio y su hecho se escriben juntos o no se escriben. Las cuentas se leen de `TABLERO_DB` en cada solicitud.
 
-**Topes:** 20 reportes por hora y 60 por día por cuenta; 200 MB de imágenes y 50 MB de texto en total. Al llegar al tope de
+**Topes de una cuenta:** 20 reportes por hora y 60 por día por cuenta; 200 MB de imágenes y 50 MB de texto en total. Al llegar al tope de
 imágenes se guarda el texto y se dice. Con 300 KB por captura caben unas 680.
 
 **Reenviar no duplica:** el par cuenta y número de reporte es único. Lo mismo otra vez recibe la misma respuesta; el mismo número
@@ -244,9 +272,10 @@ con otro contenido se rechaza y no pisa nada.
 | Una captura muestra datos internos o personales | Sin captura en el Tablero interno, vista previa, borrado inmediato, plazo corto | Quien adjunta una foto puede mostrar cualquier cosa. T612 |
 | Texto con código o fórmulas | Entra como texto; el CSV desarma fórmulas ([OWASP](https://community.owasp.org/attacks/CSV_Injection)) | Probar con los dos |
 | Un archivo disfrazado de imagen | Se redibuja, se miran los bytes y se sirve sin poder ejecutarse | |
-| Alguien inunda de reportes | Solo cuentas, con topes, en base aparte | Una cuenta tomada gasta su tope |
+| Alguien inunda de reportes | Topes por conexión, por red y para todo el público, aparte de los de las cuentas, en base aparte | Quien cambie de red puede gastar el tope del público de ese día. T647 |
 | Un reporte falso hace cambiar un aviso | Un reporte nunca cambia un dato. Quien arregla va a la fuente oficial | |
-| Alguien cree que reportar es pedir ayuda | El texto de arriba, y solo con el enlace de pruebas | |
+| Alguien cree que reportar es pedir ayuda | El texto con los teléfonos, arriba y otra vez al enviar | Pesa más ahora que reporta el público: alguien puede escribir una emergencia igual. T648 |
+| Un desconocido escribe insultos o datos de otra persona | Nadie más lo ve hasta que se acepta; se puede borrar al leerlo | Quien clasifica sí lo lee |
 | Un problema que puede hacer daño espera días | Correo inmediato a quienes administran, con reintentos, y primero en la consola | Si n8n está caído, sale con hasta una hora de atraso. Alguien tiene que leer el correo |
 | Se identifica a quien prueba | Sin alias, sin correo y sin tiempo de prueba | En un equipo de dos o tres se adivina. T615 |
 | Copias después de borrar | D1 permite volver atrás [7 días](https://developers.cloudflare.com/d1/reference/time-travel/) en el plan gratuito | El borrado es definitivo a los 7 días. T616 |
@@ -254,17 +283,37 @@ con otro contenido se rechaza y no pisa nada.
 
 ## Las cuatro decisiones
 
-Las toma el propietario. Aquí va lo que recomendamos.
+Las tomó el propietario el 30 de diciembre de 2026.
 
-1. **Quién puede reportar.** Solo cuentas con `probador`. Un formulario abierto pide filtros contra abuso, revisión diaria y
-   recibir datos de cualquiera. Lo que se pierde: en la publicación de Cloudflare, el público hoy no tiene cómo avisar de
-   un error (el enlace a GitHub solo sale en la copia de GitHub Pages), y esto no lo resuelve.
-2. **Si también va en el Tablero interno.** Sí, después de que funcione en el sitio público: solo texto, sin capturas ni
-   texto copiado de la pantalla. Antes se pregunta en el PR 234 dónde va el botón, como pide `AGENT.md`.
-3. **Quién es supervisor.** Quienes administran, para empezar, más una persona que no sea quien arregla. El nombre no se
-   escribe en el repositorio.
-4. **Cuánto se guarda.** Capturas: 30 días después del cierre y 90 como máximo. Texto: un año después del cierre y dos como máximo.
-   Un reporte abierto que llega a 90 días pierde la captura, no el texto.
+| Pregunta | Decisión | Lo que recomendábamos |
+|---|---|---|
+| Quién puede reportar | Cualquiera que visita el sitio. Ver «Reportes del público» | Solo cuentas con `probador` |
+| Si va en el Tablero interno | Sí, después del sitio público, solo texto. Antes se pregunta en el PR 234 dónde va el botón | Lo mismo |
+| Quién es supervisor | Quienes administran, más una persona que no sea quien arregla. Su nombre no se escribe en el repositorio | Lo mismo |
+| Cuánto se guarda | Desde el cierre: capturas 7 días, texto 90 días | 30 días y un año |
+
+**Si nadie lo cierra** también hay un final, porque un reporte abierto no puede guardar datos para siempre: la captura se borra a los
+30 días de llegar y el texto a los 180. Es una propuesta nuestra; la decisión solo cuenta desde el cierre. A los 150 días la consola avisa.
+Con 90 días de texto se pierde la historia de un problema que vuelve más tarde: T649.
+
+## Cómo se usa hoy (etapa 2)
+
+1. Abrir el sitio con `?pruebas=1`. Aparece el botón «Reportar un problema», también con Ctrl + Alt + Q (en Mac, Ctrl + ⌥ + Q). Se recuerda en ese
+   navegador; se quita desde la ventana o con `?pruebas=0`. Mientras está, esas visitas no se cuentan en la medición de uso.
+2. Escribir el reporte. Abajo se ve todo lo que se guarda con él, y se puede desmarcar. El periodo y el indicador entran si están en la
+   dirección (por ejemplo `serie`, `desde`, `hasta`); lo que se elige en la página y no cambia la dirección hay que contarlo.
+3. «Guardar» lo deja en ese navegador. **No le llega a nadie:** en «Mis reportes» se exporta un archivo, y la persona lo manda. Si pasan de 200 reportes o de 30 MB, sale en partes.
+4. Otra persona lo importa en su navegador. Lo repetido no entra dos veces y nada se pisa.
+
+| Parte | Archivo en `public/assets/js/` |
+|---|---|
+| El modo de pruebas | `lib/pruebas.js` |
+| Botón y atajo | `reportar/boton.js` |
+| Ventana | `reportar/ventana.js` |
+| Qué puede llevar un reporte, y el archivo | `reportar/reporte.js` |
+| Guardar en el navegador | `reportar/guarda.js` |
+| Señalar | `reportar/senalar.js` |
+| Capturar y achicar | `reportar/captura.js` |
 
 ## Etapas
 
@@ -272,7 +321,7 @@ Las toma el propietario. Aquí va lo que recomendamos.
 |---|---|---|---|
 | 1. Análisis | Este documento | Pruebas de documentos | La revisión de pillb1 |
 | 2. En el navegador | Ventana, contexto, señalar, captura, borrador, exportar e importar | Recargar no pierde lo escrito. Importar no pisa. Un parámetro fuera de la lista no aparece en el archivo exportado. Recorrido con teclado y en teléfono, con letra grande y alto contraste, y `axe`. Una visita normal no descarga la ventana | Puede avanzar en borrador |
-| 3. Servidor y panel | `QA_DB`, envío, topes, lista, estados, notas, conteos, descargas, aviso por correo | Un `admin` sin lo interno no recibe un reporte interno en la lista, el detalle, la búsqueda, los conteos, el CSV, el JSON ni un duplicado. Un reporte grave pide el correo una sola vez y, si falla, se reintenta. Reenviar no duplica. Un archivo que no es imagen se rechaza. Quien prueba no recibe identidades en la respuesta. El texto no se ejecuta ni en el panel ni en el CSV. Dos personas a la vez no se pisan | Las cuatro decisiones y el permiso del propietario para la base, los papeles y el correo |
+| 3. Servidor y panel | `QA_DB`, envío, topes, lista, estados, notas, conteos, descargas, aviso por correo | Un `admin` sin lo interno no recibe un reporte interno en la lista, el detalle, la búsqueda, los conteos, el CSV, el JSON ni un duplicado. Un reporte grave pide el correo una sola vez y, si falla, se reintenta. Reenviar no duplica. Un reporte del público no llega a `probador` antes de aceptarse, no admite imagen y no gasta el tope de las cuentas. No queda ninguna IP en la base. Un archivo que no es imagen se rechaza. Quien prueba no recibe identidades en la respuesta. El texto no se ejecuta ni en el panel ni en el CSV. Dos personas a la vez no se pisan | El permiso del propietario para la base, los papeles y el correo |
 | 4. Panel de QA | Volver a probar, cola, cierre, historia, borrado | `probador` no puede cerrar. Una prueba vieja no permite cerrar. Dos publicaciones con el mismo código se ordenan por hora. Un arreglo del dato se cierra sin código nuevo. Volver a guardar no alarga el plazo. Recorrido completo, de reportar a cerrar, con dos cuentas | La etapa 3 |
 
 ## Qué no se comprobó

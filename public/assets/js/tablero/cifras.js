@@ -163,3 +163,6 @@ export function sinSubir(v, decimales = v < 10 ? 1 : 0) {
 
 /** Un boletín por semana o por mes: su hora no es la de lo que cuenta, sino hasta dónde llega la edición. */
 export const deBoletin = (i) => i.clase === 'reporte' && ['salud', 'social'].includes(i.dimension);
+
+/** Con menos de 5 personas el número se reserva. Se pinta como si fuera una: es lo menos que puede ser, y no es «sin dato». */
+export const sonPocos = (i) => i.valor === null && /^Menos de 5 personas/.test(i.motivo || '');

@@ -298,3 +298,101 @@ def test_el_documento_cumple_el_contrato():
     ahora = desde_iso(AHORA)
     doc = externo.documento(Contexto(ahora, pedir_de(COEN), {}), ahora, ext_coen.LECTORES)[0]
     assert validar.validar("externo", doc) == [] and {i["estado"] for i in doc["indicadores"]} == {"vigente"}
+
+
+# --- La cabecera y el título como los escribe una persona --------------------------------------------------------------------
+
+#: Dos reportes reales del 29 de diciembre de 2026 que se perdían, hasta su cuadro: al 17955 le falta una barra en la cabecera; al 17977, el «EN».
+PASCO = """       REPORTE COMPLEMENTARIO N.º 17955 - 29/12/2026 COEN - INDECI / 07:30 HORAS
+                               (Reporte N.º 1)
+
+
+  INUNDACIÓN POR DESBORDE DE RÍO EN
+  EL DISTRITO DE HUANCABAMBA - PASCO
+1. HECHOS:
+
+            28/12/2026              materiales (viviendas) y daños a sectores diversos
+           07:00 horas
+
+2. UBICACIÓN:
+
+      DEPARTAMENTO                  PROVINCIA                   DISTRITO                    SECTOR
+            PASCO                   OXAPAMPA                HUANCABAMBA                PAVOPAMPA
+
+
+3. EVALUACIÓN DE DAÑOS:
+
+   3.1 Reporte de daños
+
+                                                                     DAÑOS A
+                                                       DAÑOS
+                                        VIDA Y                      SECTORES
+                                                     MATERIALES
+                                        SALUD                       DIVERSOS
+                                      (PERSONA)                    PRODUCCIÓN
+                                                      VIVIENDA
+                  UBICACIÓN                                         AGRÍCOLA
+
+                                                                    CULTIVO
+                                      AFECTADA       AFECTADA      AFECTADO
+                                                                      (ha)
+
+          DPTO. PASCO
+            PROV. OXAPAMPA
+             DIST. HUANCABAMBA           24               6             30
+         Nota: emergencia en proceso de actualización en el SINPAD
+
+   3.2 Información contextual
+"""
+TACNA = """ REPORTE COMPLEMENTARIO N.º 17977 - 29/12/2026 / COEN-INDECI / 14:50 HORAS
+                            (Reporte N.° 1)
+
+
+         LLUVIAS INTENSAS EL DISTRITO DE
+                LOCUMBA - TACNA
+1. HECHOS:
+
+           26/12/2026
+          19:03 horas
+
+2. UBICACIÓN:
+
+      DEPARTAMENTO                     PROVINCIA                   DISTRITO
+             TACNA                 JORGE BASADRE                   LOCUMBA
+
+
+3. EVALUACIÓN DE DAÑOS:
+
+   3.1 Evaluación preliminar
+
+         • Vivienda
+"""
+
+
+def test_los_dos_que_se_perdian_se_leen_con_sus_cifras_su_hora_y_su_lugar():
+    pasco, tacna = ext_coen.lee_reporte(PASCO), ext_coen.lee_reporte(TACNA)
+    assert (pasco["grupo"], pasco["hora"], pasco["dep"], pasco["total"]) == ("lluvias", "2026-12-29T12:30:00Z", "19", {"afectados": 24})
+    assert pasco["lugares"] == {"190303": {"afectados": 24}}
+    assert (tacna["grupo"], tacna["hora"], tacna["dep"], tacna["titulo"]) == ("lluvias", "2026-12-29T19:50:00Z", "23", "lluvias intensas el distrito de locumba - tacna")
+
+
+#: Cómo puede cambiar mañana la misma cabecera, y lo que nunca debe pasar por una.
+CABECERAS = ["29/12/2026 / COEN - INDECI / 07:30", "29/12/2026 COEN-INDECI 07:30", "29 / 12 / 2026 - COEN – INDECI - 07:30", "29/12/2026/COEN/INDECI/07:30"]
+
+
+@pytest.mark.parametrize("cabeza", CABECERAS)
+def test_la_cabecera_se_lee_con_cualquier_separador(cabeza):
+    otro = PASCO.replace("29/12/2026 COEN - INDECI / 07:30", cabeza)
+    assert ext_coen.lee_reporte(otro) == ext_coen.lee_reporte(PASCO)
+
+
+@pytest.mark.parametrize("quita, pone", [("29/12/2026 COEN", "COEN"), ("07:30 HORAS", "HORAS"), ("COEN - INDECI", "COER - PASCO"), ("1. HECHOS:", "HECHOS:")])
+def test_sin_fecha_sin_hora_de_otra_institucion_o_sin_secciones_se_dice_que_no_se_entiende(quita, pone):
+    """Con la cabecera más tolerante, lo que no es de un reporte del COEN sigue sin contarse, y el aviso de la corrida lo nombra."""
+    raro = PASCO.replace("EN\n  EL DISTRITO", "\n  EL DISTRITO").replace(quita, pone)
+    assert ext_coen.lee_reporte(raro) == {"grupo": None, "ilegible": True}
+
+
+def test_un_titulo_por_su_sitio_no_se_lleva_la_cabecera_ni_los_hechos():
+    titulo = ext_coen.lee_reporte(PASCO.replace("DESBORDE DE RÍO EN", "DESBORDE DE RÍO"))["titulo"]
+    assert titulo == "inundacion por desborde de rio el distrito de huancabamba - pasco"

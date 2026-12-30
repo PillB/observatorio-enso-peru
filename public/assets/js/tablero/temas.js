@@ -4,10 +4,11 @@
 // Cada dato va en un solo tema. «Enfermedades» abre con dengue, leptospirosis, respiratorias y diarreas, cada una con sus casos de
 // la semana y sus fallecidos del año, como lo pidió el dueño. En «Sistema sanitario» va lo que dice si alcanza la atención.
 import { fmtNumber } from '../lib/format.js';
+import { aHoyDe, deSalud, loQueVa, porQueNoSuma, semanaCorta } from './a-hoy.js';
 import { cifra, deCamas, frenteA, leFaltan, mismoDia, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
 import { colorDe } from './color-tema.js';
 import { deptosSinLluvia, rangoDe } from './modelo1.js';
-import { diaLima, fechaCorta } from './tiempo.js';
+import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
 
 /** ``filas``: los temas de detalle que lleva cada uno; ``capas``: las suyas en el mapa; ``corto``: su nombre donde no cabe el
  * entero. */
@@ -220,16 +221,25 @@ const SUBE = 'puede subir';
 const cambioDeSemana = (lista, id, i) => (i.serie?.incompletos > 0 || (CASO_POR_CASO.includes(id) && todaviaSube(i.nombre, i.datosHasta)) ? SUBE : cambioDe(lista, id));
 /** «al 14 nov»: hasta qué día llega un número atrasado. La sala lo dice al pie del tema, porque ahí el renglón con la semana no se ve. */
 const hastaCuando = (semana, i) => /\bal .+$/.exec(semana)?.[0] || `al ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}`;
-/** Los infectados de la última semana cerrada y los fallecidos del año. */
+/** El número pasa de la suma a una sola semana: sin decirlo, parecería que los casos cayeron. */
+const sinElTotal = (x, falta) => (falta ? { ...x, sinTotal: true, extra: juntos(x.extra, 'sin total desde nov'), largo: juntos(x.largo, `no se da el total desde noviembre. ${falta}`) } : x);
+/** Lo que va hasta hoy en grande y la última semana completa debajo: con la semana sola, la tarjeta iba siempre una atrás. Sin flecha: junto a una suma, que solo sube, la de la semana diría que baja. */
+function conLoDeHoy(x, id, i, lista) {
+  const hoy = x.deSemana && aHoyDe(id, lista);
+  if (!hoy) return sinElTotal(x, x.deSemana && porQueNoSuma(id, lista));
+  const van = `${x.largo.includes(SUBE) ? 'van ' : ''}${fmtNumber(i.valor)}`;
+  return { ...x, grande: fmtNumber(hoy.valor), extra: '', cambio: null, suma: hoy, desdeNov: loQueVa(hoy, hoy.sube), hora: hoy.hora, enSemana: `${semanaCorta(i.nombre)}: ${van}`, largo: juntos(rangoDeDias(hoy), hoy.sube && SUBE, `${van} ${x.largo}`) };
+}
+/** Los infectados desde noviembre, los de la última semana cerrada y los fallecidos del año. */
 const semanal = (id) => (_, filas) => {
-  const lista = filas.filter((f) => ['salud', 'enfermedades'].includes(f.id)).flatMap((f) => f.lista);
-  const i = dePais(lista, `${id}-se`), base = { id, que: CASOS[id], certeza: 'ocurre', boletin: true, fallecidos: fallecidosDe(lista, id) };
+  const lista = deSalud(filas), i = dePais(lista, `${id}-se`), base = { id, que: CASOS[id], certeza: 'ocurre', boletin: true, fallecidos: fallecidosDe(lista, id) };
   if (!i || i.valor === null) return delAnio(base, id, lista) || falta(base, i || lista.find((x) => x.fuente === `cdc-${id}`));
   // El boletín llega hasta una semana que todavía se completa, y los casos son de la anterior: sus días van en vez de la fecha del boletín.
   const semana = semanaDe(i.nombre), deSemana = Boolean(semana);
   if (!vivo(i)) return { ...viejo(base, fmtNumber(i.valor), i), extra: juntos(semana, i.motivo), deSemana, hasta: hastaCuando(semana, i) };
   const v = cambioDeSemana(lista, id, i), hubo = typeof v === 'number', pico = frenteAlPico(i.valor, dePais(lista, `${id}-pico`), v === SUBE);
-  return dado(base, fmtNumber(i.valor), juntos(semana, hubo ? frenteALaAnterior(v) : CASO_POR_CASO.includes(id) ? v : ''), i, { deSemana, cambio: hubo ? { delta: v, unidad: ' %', frente: 'la semana anterior', subirEsPeor: true } : null, largo: juntos(semana, hubo ? frenteA(v, 'la semana anterior') : v, pico) });
+  const x = dado(base, fmtNumber(i.valor), juntos(semana, hubo ? frenteALaAnterior(v) : CASO_POR_CASO.includes(id) ? v : ''), i, { deSemana, cambio: hubo ? { delta: v, unidad: ' %', frente: 'la semana anterior', subirEsPeor: true } : null, largo: juntos(semana, hubo ? frenteA(v, 'la semana anterior') : v, pico) });
+  return conLoDeHoy(x, id, i, lista);
 };
 
 /** ``aparte``: {corto, largo}, lo que hay que saber de un número en cualquier periodo: quién no informó, o lo que pasa ahora. Lo corto va en la tarjeta si la pantalla no es baja. */

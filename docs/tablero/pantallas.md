@@ -124,6 +124,8 @@ casos con lo que hay que hacer. Sigue en «Detalle», y el titular no lo mezcla 
 * **En el teléfono** cada casilla de la tabla de lluvia lleva su día, cuatro por renglón: arriba, hoy a día 3; abajo, días 4 a 7. Los cinco temas van primero, después el mapa. En «Detalle», los temas van en tres renglones que se desplazan a los lados y, al elegir uno, la página baja hasta su título.
 * **Agencias en zona naranja o roja.** Cuenta agencias activas, no almacenes ni oficinas, con el nivel más fino que haya para su distrito.
 * **Si algo falla.** Queda lo último que llegó, con su hora, y un aviso arriba. Al vencer la sesión se oculta lo interno, aunque no haya red. También avisa si lo externo tiene más de 3 horas o la proyección, más de 36.
+* **Sesión vencida.** La página deja de recibir datos: un solo aviso lo dice y pide ingresar, sin culpar a las fuentes. Mientras se mira, pregunta cada 5 minutos si hay sesión (`regreso.js`), y también al volver a la pestaña. Si la hay, sigue sola; si se abrió hace más de una hora, se carga de nuevo y trae el programa publicado, salvo en pantalla completa. Tras «Salir» o sin permiso no pregunta.
+* **Un número que venció** queda en «s/d», sin color, y dice «decía 55; no llegó otro» con la hora de esa cifra (`ultimo.js`). Un cero no se repite: se leería como calma.
 * **Modo sala.** Para un televisor: cambia entre las dos pantallas cada 30 segundos, se puede pausar y avisa 15 minutos antes de que venza la sesión.
 
 ## Indicadores

@@ -40,6 +40,9 @@ const LEPTO = { por: 'departamento', habitantes: 'cdc', capa: 'leptospirosis', .
  * cada uno va a su tema: los de huaicos no se cuentan con las lluvias. */
 const COEN = { por: 'departamento', alMenos: true, algunos: 'Ahí no los nombra ningún reporte leído', ninguno: 'Ningún reporte leído los nombra', nota: 'Es un mínimo: cuenta los reportes de emergencia del COEN que se pudieron leer desde el 24/12, no toda la temporada. No se suma con el acumulado del INDECI.' };
 const POR_LLUVIAS = { ...COEN, tema: 'inundacion', capa: 'lluvia' }, POR_HUAICOS = { ...COEN, tema: 'huaicos', capa: 'quebradas' };
+/** El acumulado del INDECI, que nadie deja leer: lo que anota el equipo sale como un hecho suyo, no aquí. No se ofrecen, porque nunca tendrían un
+ * dato; siguen descritas para quien ya eligió una. Las cifras que sí llegan son las del COEN. */
+const A_MANO = { sinLector: true };
 /** Las camas llegan en la fila de salud y son del tema sanitario. */
 const CAMAS = { tema: 'sanitario', por: 'departamento', nota: 'Son hospitales del MINSA y de los gobiernos regionales; EsSalud y las clínicas no informan aquí.' };
 const ALGUNOS = { algunos: 'Ahí ningún hospital informa estas camas' };
@@ -133,13 +136,14 @@ export const MEDIDAS = [
   medida('impacto', 'damnificados-huaicos', 'damnificados por huaicos y deslizamientos, como mínimo', POR_HUAICOS),
   medida('impacto', 'afectados-huaicos', 'afectados por huaicos y deslizamientos, como mínimo', POR_HUAICOS),
 
-  medida('impacto', 'impacto-fallecidos', 'fallecidos por las lluvias'),
-  medida('impacto', 'impacto-desaparecidos', 'desaparecidos por las lluvias'),
-  medida('impacto', 'impacto-heridos', 'heridos por las lluvias'),
-  medida('impacto', 'impacto-damnificados', 'damnificados por las lluvias'),
-  medida('impacto', 'impacto-afectados', 'afectados por las lluvias'),
+  medida('impacto', 'impacto-fallecidos', 'fallecidos por las lluvias', A_MANO),
+  medida('impacto', 'impacto-desaparecidos', 'desaparecidos por las lluvias', A_MANO),
+  medida('impacto', 'impacto-heridos', 'heridos por las lluvias', A_MANO),
+  medida('impacto', 'impacto-damnificados', 'damnificados por las lluvias', A_MANO),
+  medida('impacto', 'impacto-afectados', 'afectados por las lluvias', A_MANO),
 ];
 
 const POR_ID = new Map(MEDIDAS.map((m) => [m.id, m]));
 export const medidaDe = (id) => POR_ID.get(id) || null;
-export const medidasDe = (tema) => MEDIDAS.filter((m) => m.tema === tema);
+/** Las que se pueden ofrecer en un tema: las que alguna fuente llena. */
+export const medidasDe = (tema) => MEDIDAS.filter((m) => m.tema === tema && !m.sinLector);

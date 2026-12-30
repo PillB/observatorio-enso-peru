@@ -56,7 +56,7 @@ test('cada enfermedad dice cuántos casos, cuánto creció, cuánto suma desde n
   const sale = seVe(tarjeta(temasDe(...DIA)[0], AHORA));
   for (const x of temasDe(...DIA)[0].numeros) {
     assert.match(x.velocidad, /^subió 50 % en 2 sem al 19 dic$/, x.id);
-    assert.match(x.acumulado, /^8\d\d desde nov$/, x.id);
+    assert.deepEqual([x.grande, x.acumulado, x.enSemana], ['800', '1 nov–19 dic', '13–19 dic: 150'], x.id);
     assert.ok(sale.includes(x.velocidad.replace('subió ', '+')) && sale.replaceAll('\u00a0', ' ').includes(x.acumulado), x.id);
   }
   assert.equal(sale.match(/7 fallecidos en 2026/g)?.length, 4);
@@ -95,7 +95,7 @@ test('se dice qué se cuenta: «lugares con falta de medicinas», y no «notas»
 
 test('un número avisa que es un mínimo o que todavía puede subir', () => {
   const dengue = { ...semanal('dengue'), serie: { ...DIAS, valores: SEMANAS, incompletos: 1 } };
-  assert.match(seVe(tarjeta(temasDe(...DIA.filter((i) => i.id !== 'dengue-se:PE'), { ...dengue, nombre: 'Casos de dengue de la SE 52, del 27/12 al 02/01' })[0], AHORA)), /puede subir/);
+  assert.match(seVe(tarjeta(temasDe(...DIA.filter((i) => i.id !== 'dengue-se:PE'), dengue)[0], AHORA)), /800 1 nov–19 dic; parcial casos de dengue/);
   assert.match(seVe(tarjeta(temasDe(...DIA)[1], AHORA)), /al menos/);
 });
 

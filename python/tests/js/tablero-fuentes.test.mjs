@@ -18,7 +18,7 @@ function mundo(issues = []) {
   } } };
   const corre = async (atrasos) => {
     hechos.length = 0;
-    await run({ github, context, core: { info() {} }, env: { RUNNER_TEMP: '/t' }, lee: () => JSON.stringify({ atrasos }) });
+    await run({ github, context, core: { info() {}, warning() {} }, env: { RUNNER_TEMP: '/t' }, lee: () => JSON.stringify({ atrasos }) });
     return [...hechos];
   };
   return { corre, dichos, issues };

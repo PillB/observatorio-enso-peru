@@ -132,10 +132,13 @@ function deFamilia(lista, grupo, { demo, t, filas, periodo }) {
   };
 }
 
+/** Lo que ninguna fuente llena (``ext_manual``): existe para que la consola lo ofrezca, y lo que ahí se anota sale como un hecho aparte. En la lista eran cinco
+ * «Sin dato» fijos, junto a las mismas cifras del COEN con su número. */
+const sinLector = (i) => i.clase === 'manual' && !i.anotado && i.valor === null;
 /** Una métrica por cada cosa que mide un lector: la de un lector nuevo aparece sola, sin tocar este archivo. */
 function familias({ docs, filas, demo, t, periodo = 'hoy' }) {
   const por = new Map();
-  for (const i of indicadores(docs, t)) por.set(`${temaDe(i)}:${i.familia}`, [...(por.get(`${temaDe(i)}:${i.familia}`) || []), i]);
+  for (const i of indicadores(docs, t).filter((x) => !sinLector(x))) por.set(`${temaDe(i)}:${i.familia}`, [...(por.get(`${temaDe(i)}:${i.familia}`) || []), i]);
   const orden = new Map(filas.map((f, k) => [f.id, [k, f.titulo]]));
   const lugar = (l) => orden.get(temaDe(l[0])) || [orden.size, 'Otros temas'];
   return [...por.values()].sort((a, b) => lugar(a)[0] - lugar(b)[0]).map((l) => deFamilia(l, lugar(l)[1], { demo, t, filas, periodo }));
