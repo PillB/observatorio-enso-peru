@@ -750,22 +750,26 @@ VIAS_CAPA = "dhi-seh-sonics:SONICS-VIAL-NACIONAL-PRONOSTICO-0{}"
 VIAS_DIA = "dhi-seh-sonics:SONICS-PRONOSTICO-0{}"
 VIAS = _fuente("senamhi-sonics-vias", "SONICS, vía nacional en ríos con crecida prevista hoy (modelo)",
                _capa(VIAS_CAPA.format(1), ""), "modelo", 24, "transporte")
-#: Hasta qué capa se busca el día de hoy: con la tercera, el modelo llevaría dos días sin renovarse.
-VIAS_CAPAS = 3
+#: El modelo trae siete días, uno por capa. Si hoy ya no está en ninguna, no hay dato.
+VIAS_CAPAS = 7
+#: Días que puede llevar sin renovarse. Desde ahí se da igual, y se dice de cuándo es: la misma regla de «Lo que viene» (``pro_senamhi.sonics``).
+VIAS_ATRASO = 1
 
 
-def _capa_de_hoy(ctx: Contexto) -> int:
+def _capa_de_hoy(ctx: Contexto) -> tuple[int, Optional[str]]:
+    """(la capa que trae el día de hoy, por qué el modelo está atrasado)."""
     hoy, vistos = ctx.ahora.astimezone(LIMA).date().isoformat(), []
     for k in range(1, VIAS_CAPAS + 1):
         dias = {str(campo(p, "fecha"))[:10] for p in ctx.elementos(f"sonics-dia-{k}", _capa(VIAS_DIA.format(k), "fecha"))}
         if dias == {hoy}:
-            return k
+            empieza = ctx.ahora.astimezone(LIMA).date() - timedelta(days=k - 1)
+            return k, f"Modelo atrasado, del {empieza:%d/%m}" if k - 1 > VIAS_ATRASO else None
         vistos += sorted(dias)
     raise FuenteCaida(f"el modelo SONICS no trae el día de hoy: sus capas son del {', '.join(vistos) or 'ningún día'}")
 
 
 def vias(ctx: Contexto) -> Lectura:
-    k = _capa_de_hoy(ctx)
+    k, tarde = _capa_de_hoy(ctx)
     filas = ctx.elementos(f"sonics-vial-{k}", _capa(VIAS_CAPA.format(k), "longitud,coddep,departamen,nivel"))
     if not filas:
         raise FuenteCaida("la capa SONICS de vías llegó vacía: lista todos los tramos, también los de nivel 1")
@@ -776,7 +780,7 @@ def vias(ctx: Contexto) -> Lectura:
             km[c] += largo if nivel("sonics", campo(p, "nivel"))["rango"] == 3 else 0
     hoy = dia_lima(ctx.ahora.astimezone(LIMA).date())
     salida = [indicador(f"vias-crecida:{c}", "transporte", "Vía nacional en ríos con crecida prevista de nivel rojo (modelo)",
-                        "km", VIAS, ambito(c), round(km.get(c, 0), 1), hoy) for c in ["PE", *departamentos()]]
+                        "km", VIAS, ambito(c), round(km.get(c, 0), 1), hoy, atrasado=tarde) for c in ["PE", *departamentos()]]
     return Lectura(salida, hoy, detalle="Modelo SONICS del SENAMHI para hoy, no una observación")
 
 

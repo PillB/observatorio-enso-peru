@@ -252,6 +252,11 @@ export function corridaDe(doc, fuente, ahora) {
   return c ? { ...c, horas: horasDesde(c.corrida, ahora), vieja: c.estado !== 'ok' || horasDesde(c.corrida, ahora) > 36 || detenida(doc, ahora) } : null;
 }
 
+/** La de más de 50 mm va como la da el modelo. Desde 40 % suele dar de más: del 13 al 27 de diciembre de 2026 dijo 51 % en promedio y pasó 23 de
+ * cada 100 veces (docs/tablero/prueba-lluvia.json). Con menos de 40 % no está medido, y no se dice. */
+const DE_MAS = 0.4;
+const deMas = (p, mm) => (mm === 50 && p >= DE_MAS ? '; el modelo suele dar de más' : '');
+
 /** Lo más importante de los próximos tres días, para el titular y para la banda de la pantalla 1. */
 export function proximo(docs, ahora) {
   const candidatos = lluvia(docs, ahora).flatMap((z) => z.dias.slice(0, 4).filter(Boolean).map((c) => ({ zona: z.nombre, c })));
@@ -261,7 +266,7 @@ export function proximo(docs, ahora) {
   const usa = extrema && extrema.c.extrema >= 0.05 ? [extrema, 'extrema', 50] : fuerte ? [fuerte, 'fuerte', 20] : null;
   if (!usa) return null;
   const [x, campo, mm] = usa;
-  return { zona: x.zona, dia: x.c.x.dia, p: x.c[campo], mm, titular: `${porciento(x.c[campo])} de probabilidad de más de ${mm} mm de lluvia en ${x.zona} ${elDia(x.c.x.dia, ahora)}`, texto: `${x.c.x.dia === diaLima(ahora) ? 'hoy' : diaSemana(x.c.x.dia)}: ${porciento(x.c[campo])} de pasar de ${mm} mm en ${x.zona}` };
+  return { zona: x.zona, dia: x.c.x.dia, p: x.c[campo], mm, titular: `${porciento(x.c[campo])} de probabilidad de más de ${mm} mm de lluvia en ${x.zona} ${elDia(x.c.x.dia, ahora)}${deMas(x.c[campo], mm)}`, texto: `${x.c.x.dia === diaLima(ahora) ? 'hoy' : diaSemana(x.c.x.dia)}: ${porciento(x.c[campo])} de pasar de ${mm} mm en ${x.zona}${deMas(x.c[campo], mm)}` };
 }
 
 /** ¿Ya hay casos para decir cuánto acierta una fila de la verificación? El panel y su detalle usan la misma regla. */

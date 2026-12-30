@@ -76,6 +76,7 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
     assert [e["code"] for e in json.loads(reporte.read_text())["events"]] == [
         "tablero-fuente-caida",  # lo sumado desde noviembre: el 24 no existían las tablas de luz ni de vías
         "tablero-fuente-caida",  # quebradas: el 24 de diciembre regía un aviso más nuevo que el que traía su capa
+        "tablero-edicion-pendiente",  # el PECHP: sus informes viejos no están en las capturas
         "tablero-fuente-caida",  # vías: su tabla empezó el 27 de diciembre; el 24 solo estaba el libro
         "tablero-fuente-caida",  # vías: la página de los reportes de la noche se lee desde el 29
         "tablero-fuente-caida",  # los precios diarios tienen sus propias respuestas archivadas, del 28

@@ -4,8 +4,8 @@ El INEI da el alza de precios una vez al mes y de todo el consumo junto (``ext_i
 del Gran Mercado Mayorista, con una fila por producto, y el de aves. Se lee el precio de hoy y se lleva a soles por kilo con la
 equivalencia que da la misma fila: el limón va por bolsa de 45 kilos y el tomate por cajón de 27.
 
-El cambio compara con cuatro semanas antes: de un día a otro un producto salta 10 % sin que falte nada. Lo de antes sale de la memoria
-de las corridas o de ``series-referencia.json``, leído de los mismos boletines desde diciembre de 2024. Son precios de Lima: no
+El cambio compara el promedio de los últimos 7 días con el de los mismos 7 días de cuatro semanas antes. Un día contra otro engaña: el 1 de
+diciembre de 2026 el limón saltó de 1,06 a 1,39 en un día, y según cuál se tome sube 40 u 83 %. Lo de antes sale de la memoria de las corridas o de ``series-referencia.json``, leído de los mismos boletines desde diciembre de 2024. Son precios de Lima: no
 dicen cuánto cuesta en una zona aislada.
 """
 
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, time, timedelta
+from statistics import fmean
 from typing import Callable, NamedTuple, Optional
 
 from . import ext_midagri
@@ -45,8 +46,8 @@ PRODUCTOS = {"papa": Producto("papa blanca", "Papa Blanca"), "cebolla": Producto
 DICE = {**{k: p.dice for k, p in PRODUCTOS.items()}, "pollo": "pollo vivo"}
 #: S/ por kilo. En dos años el más barato fue 0,48 (zanahoria) y el más caro 8,10 (pollo): fuera de aquí se leyó otra columna.
 CREIBLE = (0.1, 60)
-#: Contra qué se compara: cuatro semanas antes, o el día con boletín más cercano a tres días de ahí.
-ANTES, HOLGURA = 28, 3
+#: Qué se compara: los últimos 7 días con los de cuatro semanas antes. No hay boletín los fines de semana ni los feriados: bastan tres.
+ANTES, VENTANA, BASTAN = 28, 7, 3
 _POLLO = re.compile(r"S/\.?\s*(\d+\.\d+)[^\n]*\n(?:[^\n]*\n){0,2}?\s*Precio promedio")
 
 
@@ -100,12 +101,18 @@ def _lee(ctx: Contexto, edicion: ext_midagri.Edicion, lector: Callable[[str, dat
     return guardado, None
 
 
-def _antes(id_: str, vistos: dict, dia: date) -> Optional[float]:
-    """El precio de cuatro semanas antes, o el del día con boletín más cercano."""
-    conocidos = {**referencia().get(id_, {}), **{d: v[0] for d, v in vistos.items()}}
-    cerca = sorted(range(-HOLGURA, HOLGURA + 1), key=abs)
-    dias = ((dia - timedelta(days=ANTES + n)).isoformat() for n in cerca)
-    return next((conocidos[d] for d in dias if d in conocidos), None)
+def _ventana(dias: dict[str, float], hasta: date) -> list[float]:
+    return [dias[d] for n in range(VENTANA) if (d := (hasta - timedelta(days=n)).isoformat()) in dias]
+
+
+def _cambio(id_: str, vistos: dict, dia: date, soles: float) -> Optional[tuple[float, int, int]]:
+    """(cuánto cambió en %, de cuántos boletines sale el promedio de ahora, y el de antes). ``soles`` es el precio de ``dia``, que todavía
+    no está en la memoria."""
+    conocidos = {**referencia().get(id_, {}), **{d: v[0] for d, v in vistos.items()}, dia.isoformat(): soles}
+    ahora, antes = _ventana(conocidos, dia), _ventana(conocidos, dia - timedelta(days=ANTES))
+    if min(len(ahora), len(antes)) < BASTAN:
+        return None
+    return round(100 * (fmean(ahora) / fmean(antes) - 1), 1), len(ahora), len(antes)
 
 
 def _filas(ctx: Contexto, b: dict) -> list[dict]:
@@ -117,9 +124,9 @@ def _filas(ctx: Contexto, b: dict) -> list[dict]:
         id_ = f"precio-{que}:15"
         out.append(indicador(id_, "alimentos", f"Precio de {DICE[que]} al por mayor en Lima, por kilo, el {dia:%d/%m}", "S/", PRECIOS,
                              donde, soles, hasta, enlace=b["url"], atrasado=tarde))
-        if antes := _antes(id_, vistos.get(id_, {}), dia):
-            out.append(indicador(f"precio-{que}-cambio:15", "alimentos", f"Precio de {DICE[que]} al por mayor en Lima frente a cuatro semanas antes",
-                                 "%", PRECIOS, donde, round(100 * (soles / antes - 1), 1), hasta, enlace=b["url"], atrasado=tarde))
+        if (cambio := _cambio(id_, vistos.get(id_, {}), dia, soles)) is not None:
+            out.append(indicador(f"precio-{que}-cambio:15", "alimentos", f"Precio de {DICE[que]} al por mayor en Lima: promedio de 7 días ({cambio[1]} boletines) frente al de cuatro semanas antes ({cambio[2]})",
+                                 "%", PRECIOS, donde, cambio[0], hasta, enlace=b["url"], atrasado=tarde))
     return out
 
 

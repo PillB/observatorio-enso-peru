@@ -194,6 +194,14 @@ def test_lo_que_dice_la_pantalla_es_lo_que_dio_el_estudio():
     assert (ESTUDIO["curva"]["ajuste"]["desde"], ESTUDIO["curva"]["ajuste"]["hasta"]) == ("2026-12-13", "2026-12-27")
 
 
+def test_el_aviso_de_que_el_modelo_da_de_mas_empieza_donde_se_midio():
+    """El titular dice «el modelo suele dar de más» desde el mismo corte que midió el estudio, y con sus mismas cifras."""
+    js = (RAIZ / "public/assets/js/tablero/modelo2.js").read_text(encoding="utf-8")
+    altas = ESTUDIO["peru"]["otrosUmbrales"]["50 mm"]["altasModelo"]
+    assert float(re.search(r"const DE_MAS = ([\d.]+);", js)[1]) == altas["desde"] and altas["ocurrio"] < altas["dicho"] / 2
+    assert f"dijo {round(altas['dicho'] * 100)} % en promedio y pasó {round(altas['ocurrio'] * 100)} de\n * cada 100 veces" in js
+
+
 @pytest.mark.parametrize("dia, desde", [((2025, 10, 20), "2025-10-20T12:00:00"), ((2026, 7, 22), "2026-07-22T12:00:00"),
                                         ((2026, 8, 12), "2026-08-12T07:00:00"), ((2026, 12, 19), "2026-12-19T07:00:00")])
 def test_el_dia_del_ideam_se_pide_en_la_hora_de_su_epoca(dia, desde):

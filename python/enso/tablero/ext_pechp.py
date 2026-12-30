@@ -21,6 +21,7 @@ import io
 from datetime import date, datetime, timedelta
 from typing import NamedTuple, Optional
 
+from . import ext_pechp_dias as dias
 from .ext_base import LIMA, UTC, Contexto, Fuente, FuenteCaida, Lectura, hueco, indicador, no_futura
 
 PAGINA = "https://servicios.regionpiura.gob.pe/datosh"
@@ -69,6 +70,7 @@ DESCUADRE = 1.0
 HM3_POR_M3S = 0.0864
 #: Puntos con una cifra que no puede ser en un mismo informe: con más, lo que cambió es el formato. En los 59 de noviembre y diciembre de 2026 no hubo ninguna.
 MAX_DUDOSAS = 2
+LLUVIA_24 = "Lluvia en 24 horas, hasta las 07:00"
 VACIO, DUDOSO = "El informe de hoy no trae este dato", "La cifra que trae el informe no puede ser"
 #: Se pide el informe de hoy y, si no está, el de ayer.
 DIAS = 2
@@ -214,7 +216,7 @@ def _poechos(inf: Informe) -> tuple[list[dict], list[tuple[str, str]]]:
 def _lluvias(inf: Informe) -> list[dict]:
     """La de cada punto que la trae. Una casilla vacía no sale; una cifra que no puede ser sale sin dato."""
     medidas = [(clave, p, inf.lluvia(clave)) for clave, p in LLUVIA.items()]
-    return [_sale(inf, (f"lluvia-dia:{p.codigo}", "lluvia", "Lluvia en 24 horas, hasta las 07:00", "mm", PECHP, _donde(p)), mm, DUDOSO)
+    return [_sale(inf, (f"lluvia-dia:{p.codigo}", "lluvia", LLUVIA_24, "mm", PECHP, _donde(p)), mm, DUDOSO)
             for clave, p, mm in medidas if mm is not None or inf.duda(clave, que="lluvia")]
 
 
@@ -226,10 +228,19 @@ def _al_dia(filas: list[dict], hora: datetime, ahora: datetime) -> list[dict]:
     return filas
 
 
-def lee(ctx: Contexto) -> Lectura:
-    filas = _filas(ctx.pedir(CLAVE, PAGINA))
+class Leido(NamedTuple):
+    dia: date
+    hora: datetime
+    rios: list[dict]
+    poechos: list[dict]
+    lluvias: list[dict]
+    avisos: list[tuple[str, str]]
+
+
+def _lee_informe(cuerpo: bytes, ahora: datetime) -> Leido:
+    filas = _filas(cuerpo)
     dia = _fecha(filas)
-    hora = no_futura(datetime(dia.year, dia.month, dia.day, HORA, tzinfo=LIMA).astimezone(UTC), ctx.ahora)
+    hora = no_futura(datetime(dia.year, dia.month, dia.day, HORA, tzinfo=LIMA).astimezone(UTC), ahora)
     inf = Informe(filas, hora)
     rios = [i for clave, p in RIOS.items() for i in _caudales(inf, clave, p, "Caudal")]
     poechos, avisos = _poechos(inf)
@@ -237,9 +248,33 @@ def lee(ctx: Contexto) -> Lectura:
     avisos = [*inf.avisos(), *avisos]
     if all(i["valor"] is None for i in rios):
         raise FuenteCaida("su informe no trae el caudal de ningún río")
-    leidos = sum(i["valor"] is not None for i in rios if i["id"].startswith("caudal:"))
-    detalle = f"Informe del {dia:%d/%m} a las 07:00: caudal en {leidos} de {len(RIOS)} puntos y lluvia en {sum(i['valor'] is not None for i in lluvias)} de {len(LLUVIA)}. Donde no hay lluvia anotada no se sabe si no llovió o no se midió"
-    return Lectura(_al_dia([*rios, *poechos, *lluvias], hora, ctx.ahora), hora, (len(RIOS), leidos), detalle, avisos)
+    return Leido(dia, hora, rios, poechos, lluvias, avisos)
+
+
+def _de_un_dia(ctx: Contexto, dia: date) -> dias.Valores:
+    """Lo que dijo el informe de un día pasado. Si trae otra fecha, no es ese."""
+    r = _lee_informe(ctx.pedir(f"pechp/{dia}.csv", f"{PAGINA}/csv/{dia}"), ctx.ahora)
+    if r.dia != dia:
+        raise FuenteCaida("dio el informe de otro día", f"{r.dia} en vez de {dia}")
+    return dias.valores([*r.rios, *r.poechos, *r.lluvias])
+
+
+def _sin_anotar(lluvias: list[dict], leidos: dict[str, dias.Valores]) -> list[dict]:
+    """El punto que hoy no anota lluvia y antes sí: su fila sale sin dato, para que no se pierda lo que sumó."""
+    antes, hoy = {k for v in leidos.values() for k in v}, {i["id"] for i in lluvias}
+    return [hueco(id_, "lluvia", LLUVIA_24, "mm", PECHP, _donde(p), "El informe de hoy no anota lluvia aquí: no se sabe si no llovió o no se midió")
+            for p in LLUVIA.values() if (id_ := f"lluvia-dia:{p.codigo}") in antes - hoy]
+
+
+def lee(ctx: Contexto) -> Lectura:
+    r = _lee_informe(ctx.pedir(CLAVE, PAGINA), ctx.ahora)
+    filas = [*r.rios, *r.poechos, *r.lluvias]
+    historia, faltan = dias.recuerda(ctx, PECHP.id, r.dia, dias.valores(filas), lambda d: _de_un_dia(ctx, d))
+    filas = dias.con_historia([*filas, *_sin_anotar(r.lluvias, historia.leidos)], historia, r.dia)
+    con_caudal = sum(i["valor"] is not None for i in r.rios if i["id"].startswith("caudal:"))
+    con_lluvia = sum(i["valor"] is not None for i in r.lluvias)
+    detalle = f"Informe del {r.dia:%d/%m} a las 07:00: caudal en {con_caudal} de {len(RIOS)} puntos y lluvia en {con_lluvia} de {len(LLUVIA)}. Donde no hay lluvia anotada no se sabe si no llovió o no se midió"
+    return Lectura(_al_dia(filas, r.hora, ctx.ahora), r.hora, (len(RIOS), con_caudal), detalle, [*r.avisos, *faltan])
 
 
 LECTORES = [(PECHP, lee)]
