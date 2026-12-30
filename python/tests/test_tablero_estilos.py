@@ -122,6 +122,19 @@ def test_el_renglon_de_lo_que_no_se_ve_se_lee_en_cada_estilo(abre, dia_29, estil
     assert legible.no_se_leen(page) == []
 
 
+@pytest.mark.parametrize("modo", MODOS)
+@pytest.mark.parametrize("estilo", ["", *ESTILOS])
+def test_la_sombra_del_pie_no_tapa_ningun_renglon_entero(abre, dia_29, estilo, modo):  # noqa: F811
+    """Qué renglón queda al pie de la lista depende de las letras de cada equipo: se desliza de a poco para que pasen varios."""
+    page, _ = abre(dia_29, ahora=EL_29)
+    _con(page, estilo or None, modo, anchos={"afuera": 34, "mapa": 46, "adentro": 20})
+    lista = page.locator("[data-seccion='afuera'] .tb-temas")
+    for baja in range(0, 40, 4):
+        assert abs(lista.evaluate("(l, y) => { l.scrollTop = y; return l.scrollTop; }", baja) - baja) < 1, "queda lista por deslizar"
+        assert legible.mide(page, solo=".tb-temas"), "se midió algo"
+        assert legible.no_se_leen(page) == [], baja
+
+
 @pytest.mark.parametrize("ruta", ["", "#/viene"])
 @pytest.mark.parametrize("estilo", ESTILOS)
 def test_en_la_sala_entra_y_se_lee_de_lejos_en_cada_estilo(abre, dia_con_modelos, estilo, ruta):  # noqa: F811

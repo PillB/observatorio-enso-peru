@@ -45,7 +45,7 @@
   .tb-tema-cab h3 { font-weight: 800; } .tb-main .tb-kpi .tb-num > b, .tb-bloque-num b { font-stretch: 88%; font-weight: 850; letter-spacing: -0.03em; } .tb-tema { border-bottom: 1px solid #0a0a0a; } .tb-tema::before { width: 6px; top: 0; bottom: 0; border-radius: 0; } .tb-cols { gap: 3px; } .tb-main { gap: 3px; }
   .tb-btn, .tb-nav, .tb-chip, .tb-capa, .tb-banda, .tb-verificar, .tb-ejemplo, .tb-main > .tb-cinta, .tb-cinta-rotulo, .tb-cuenta { border-radius: 0; } .tb-banda, .tb-verificar { border: 0; }
 }
-:root[data-theme='dark']:where([data-estilo='senal']) { --tb-sombra-pie: rgba(255, 255, 255, 0.24); --tb-linde: #b4c2d1; --bg: #000000; --bg-elev: #15181a; --bg-sunk: #23282b; --fg: #ffffff; --fg-2: #cbd2d5; --fg-3: #a2acb1; --line: #434b50; --line-2: #333a3e; --brand: #ffffff; --brand-2: #cbd2d5; --brand-ink: #0a0a0a; --focus: #7fb8ff;
+:root[data-theme='dark']:where([data-estilo='senal']) { --tb-linde: #b4c2d1; --bg: #000000; --bg-elev: #15181a; --bg-sunk: #23282b; --fg: #ffffff; --fg-2: #cbd2d5; --fg-3: #a2acb1; --line: #434b50; --line-2: #333a3e; --brand: #ffffff; --brand-2: #cbd2d5; --brand-ink: #0a0a0a; --focus: #7fb8ff;
   --tb-b0: #23282b; --tb-b1: #394146; --tb-b2: #556067; --tb-b3: #8a979e; --tb-b4: #b9c3c8; --tb-b5: #f1f5f6; --tb-b2-tinta: #ffffff; --tb-b3-tinta: #0a0a0a; --tb-ejemplo: #cbb8ff;
   .tb-panel > header { background: #ffffff; color: #0a0a0a; --brand: #0a0a0a; --brand-ink: #ffffff; --bg-elev: #ffffff; --fg: #0a0a0a; --fg-2: #3d4245; --fg-3: #565d61; --tb-ejemplo: #4d3b8f; --tb-luz-3: #ad140b; --tb-luz-2: #cb7600; --tb-luz-0: #098f69; --tb-luz-1: #f2c200; --tb-luz-1-borde: #6b5200; } .tb-panel > header .tb-pliega { color: #0a0a0a; }
   .tb-tema { border-bottom-color: #6b757a; } }
