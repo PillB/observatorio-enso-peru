@@ -21,7 +21,7 @@ function codigos(l) {
 function departamento(d) {
   exige(Array.isArray(d.alimentos) && d.alimentos.every((x) => x.n), `los alimentos de ${DEP_NAMES[d.codigo]} vienen de otra forma`);
   exige(!d.conjunto || (['cambio', 'costo', 'mas'].every((k) => Number.isFinite(d.conjunto[k])) && Array.isArray(d.conjunto.empuja)), `el conjunto de ${DEP_NAMES[d.codigo]} vino incompleto`);
-  return { ...conCifras(d, ['anual']), conjunto: d.conjunto ?? null, produccion: d.produccion ?? null, alimentos: d.alimentos.map((x) => conCifras(x, ['precio', 'mes', 'anual'])) };
+  return { ...d, conjunto: d.conjunto ?? null, produccion: d.produccion ?? null, alimentos: d.alimentos.map((x) => conCifras(x, ['precio', 'mes', 'anual'])) };
 }
 
 /** La semana trae cuántos suben y cuántos bajan: un 0 a secas puede esconder a varios que suben y varios que bajan. */

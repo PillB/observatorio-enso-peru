@@ -15,8 +15,9 @@ Son tres secciones, una al lado de otra: variaciones críticas, mapa y alimentos
 | Carne | La mayor alza del mes | 20 %, con 5 días o más en cada mes |
 | Ingreso a Lima | El alimento de 10 000 toneladas o más que más cayó en un año | 15 % |
 
-Cada tarjeta tiene una «i» que abre su nota técnica: qué mide, cómo se calcula, umbrales, fuente, corte y límites. Es el mismo globo de los
-números de «Cómo amaneció»; los textos están en `publico/alimentos-notas.js`.
+Cada tarjeta tiene una «i» que abre su nota. Empieza por cómo leer la cifra, sigue con qué la explica y qué conviene revisar, y termina con el
+sustento. Una línea que no ayuda a leer o a decidir no va. Es el mismo globo de los números de «Cómo amaneció»; los textos están en
+`publico/alimentos-notas.js`.
 
 Al tocar un departamento de una tarjeta, el mapa compara ese alimento entre departamentos, con el que se tocó en borde grueso.
 
@@ -38,16 +39,20 @@ Un alimento que se dispara no vuelve crítico a un departamento si ahí se come 
 * **No es la canasta básica del INEI** ni dice cuánto gasta un hogar: los soles suponen que se come en casa lo mismo que en 2025.
 
 **Básico sin reporte:** tuvo precio en noviembre y ninguno en diciembre, en una ciudad que sí reporta otros alimentos. Avisa para verificar y no prueba
-que falte. En esta foto no hay ninguno, y la tarjeta lo dice.
+que falte. Si no hay ninguno, como en esta foto, la tarjeta no dice nada.
 
 ## El mapa
 
 | Vista | Qué pinta |
 |---|---|
-| Presión sobre los alimentos (la primera) | 0 a 100 puntos: alza del precio más baja de la producción, en un año. Cada 1 % vale 2,5 puntos, hasta 50 por lado. Lo que mejora suma 0 |
-| Costo de alimentos básicos | La variación de arriba, con cuatro tonos |
+| Costo de alimentos básicos (la primera) | La variación de arriba, con cuatro tonos: no subió, sin alerta, en vigilancia y crítico |
+| Costo y producción | 0 a 100 puntos: alza de ese costo en el mes más baja de la producción en un año. Cada 1 % vale 2,5 puntos, hasta 50 por lado. Lo que mejora suma 0 |
 | Un alimento | Su cambio del mes. Entran los que tienen dato en cinco departamentos o más |
 | Un alimento, envío a Lima | Toneladas de más o de menos frente a los mismos días del año anterior |
+
+**Por qué no se usa la mediana de los alimentos.** En un mes la mayoría de precios casi no cambia. Con la mediana, Apurímac salía en 0 aunque la papa subió
+58 % y comer lo básico costaba 17 % más. Se comprobó con los precios diarios del SISAP, que dan la misma lectura: de +13 % a +14 % en Apurímac,
+Huancavelica, Junín y Piura. Pasco y Lambayeque dan +9,5 %, justo debajo del corte de 10 %.
 
 Un departamento sin dato lleva trama, nunca cero, y la página dice el motivo de cada uno: Amazonas, Cusco, San Martín y Tumbes no tienen precio
 en diciembre; Áncash y Puno tienen uno o dos días. Si un departamento tiene varias ciudades, el mapa usa la que queda en la mitad y dice las otras.
@@ -96,7 +101,7 @@ esos colores son de los niveles oficiales y aquí no hay ninguno.
 | `publico/alimentos-documento.js` | Revisa el documento y el mapa antes de usarlos |
 | `publico/alimentos-modelo.js` | Tonos, puntos, vigencia y textos. Sin HTML |
 | `publico/alimentos-vistas.js` | Dibuja |
-| `publico/alimentos-notas.js` | La nota técnica de cada tarjeta. Solo textos |
+| `publico/alimentos-notas.js` | La nota de cada tarjeta. Solo textos |
 | `publico/alimentos.js` | Pide el documento, atiende los toques y revisa cada hora qué se atrasó |
 | `menu.js` | El menú de pantallas de las dos cabeceras |
 

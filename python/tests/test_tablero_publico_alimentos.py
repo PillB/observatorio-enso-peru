@@ -80,7 +80,7 @@ MAPA, TARJETAS, LISTA = (f"[data-seccion=ali-{x}]" for x in ("mapa", "criticas",
 @pytest.mark.browser
 def test_tocar_el_departamento_de_una_tarjeta_compara_ese_alimento_en_el_mapa(pagina):
     page = pagina(ahora=EL_30)
-    expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Presión sobre los alimentos, por departamento")
+    expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Costo mensual de alimentos básicos por persona, por departamento")
     page.locator(f"{TARJETAS} li", has_text="Papa en Jaén").locator("button", has_text="Cajamarca").click()
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Papa: precio al consumidor, por departamento")
     expect(page.locator(f"{MAPA} path.tb-lider")).to_have_attribute("data-depto", "06")
@@ -91,7 +91,7 @@ def test_tocar_el_departamento_de_una_tarjeta_compara_ese_alimento_en_el_mapa(pa
     page.locator(f"{MAPA} path[data-depto='20']").click()
     expect(page.locator(".ali-depto h2")).to_have_text("Piura")
     page.locator(f"{MAPA} button", has_text="Mapa general").click()
-    expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Presión sobre los alimentos, por departamento")
+    expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Costo mensual de alimentos básicos por persona, por departamento")
 
 
 @pytest.mark.browser
@@ -111,7 +111,7 @@ def test_cada_tarjeta_abre_su_nota_dentro_de_la_ventana_y_escape_la_cierra(pagin
     page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
     botones, globo = page.locator(f"{TARJETAS} .tb-i"), page.locator("#explica")
     assert botones.count() == page.locator(f"{TARJETAS} li.ali-critica").count() == 6
-    for i, titulo in enumerate(["Costo mensual de alimentos básicos por persona", "Alimento básico en riesgo", *["Mayor alza de precio al consumidor"] * 2, "Mayor alza de precio en carnes", "Menor ingreso a los mercados mayoristas de Lima"]):
+    for i, titulo in enumerate(["Costo mensual de alimentos básicos por persona, Apurímac", "Alimento básico en riesgo: papa", "Papa en Jaén", "Tomate en Piura", "Pollo en Lambayeque", "Arroz: ingreso a Lima"]):
         botones.nth(i).click()
         expect(globo.locator("> b")).to_have_text(titulo)
         caja = globo.bounding_box()
@@ -144,7 +144,7 @@ def test_lo_de_arriba_entra_en_la_pantalla_y_nada_se_sale(pagina, ancho, alto):
 @pytest.mark.parametrize("modo", MODOS)
 @pytest.mark.parametrize("estilo", [None, *ESTILOS])
 def test_se_lee_en_cada_estilo(pagina, estilo, modo):
-    for resto in ("", "/20/conjunto", "/06/papa"):
+    for resto in ("", "/20/presion", "/06/papa"):
         page = pagina(resto, estilo={"estilo": estilo, "modo": modo}, alto=1500)  # la lista entera a la vista: lo que un cuadro recorta no se puede medir
         page.evaluate("async () => { await document.fonts.ready; }")
         page.locator(".ali-metodo summary").click()
@@ -155,7 +155,7 @@ def test_se_lee_en_cada_estilo(pagina, estilo, modo):
 @pytest.mark.browser
 @pytest.mark.parametrize("resto", ["/constructor", "/99/nada", "/toString/yuyo"])
 def test_una_direccion_mal_escrita_no_rompe_la_pagina(pagina, resto):
-    expect(pagina(resto, ahora=EL_30).locator(".ali-depto h2")).to_have_text("Lima")
+    expect(pagina(resto, ahora=EL_30).locator(".ali-depto h2")).to_have_text("Apurímac")
 
 
 @pytest.mark.browser
