@@ -46,7 +46,7 @@ function departamento(d) {
   exige(!d.conjunto || (['cambio', 'costo', 'mas'].every((k) => Number.isFinite(d.conjunto[k])) && Array.isArray(d.conjunto.empuja)), `el conjunto de ${DEP_NAMES[d.codigo]} vino incompleto`);
   exige(d.hasta === undefined || esFecha(d.hasta), `${DEP_NAMES[d.codigo]} no dice bien hasta qué día llegan sus precios`);
   costo(d);
-  return { ...conCifras(d, ['anual']), conjunto: d.conjunto ?? null, produccion: produccion(d.produccion, DEP_NAMES[d.codigo]), alimentos: d.alimentos.map((x) => conCifras(x, ['precio', 'mes', 'anual'])) };
+  return { ...d, conjunto: d.conjunto ?? null, produccion: produccion(d.produccion, DEP_NAMES[d.codigo]), alimentos: d.alimentos.map((x) => conCifras(x, ['precio', 'mes', 'anual'])) };
 }
 
 /** La semana trae cuántos suben y cuántos bajan: un 0 a secas puede esconder a varios que suben y varios que bajan. */
@@ -69,6 +69,10 @@ function riesgo(r) {
   exige(r.alimentos.every((x) => x.alimento && ['mes', 'ingreso', 'hogares'].every((k) => Number.isFinite(x[k]))), 'un básico en riesgo vino incompleto');
   exige(r.callan.every((x) => esDepto(x.departamento) && x.alimentos.length), 'un básico sin reporte no dice de dónde es');
 }
+
+/** Quiénes enviaron menos, del que más toneladas quitó al que menos: sale de los envíos, y así no se queda fuera uno que pasó a cero. */
+const menosEnvian = (envios) => envios.filter((e) => e.hoy < e.antes).sort((a, b) => a.hoy - a.antes - (b.hoy - b.antes)).slice(0, 3).map((e) => ({ departamento: e.departamento, cambio: 100 * (e.hoy / e.antes - 1) }));
+const conSusEnvios = (c) => (c.tipo === 'envio' ? { ...c, otros: menosEnvian(c.envios) } : c);
 
 const conFecha = (f, id) => exige(f && esFecha(f.datosHasta) && f.maxDias > 0, `la fuente «${id}» no trae hasta qué día llega`);
 
@@ -99,7 +103,7 @@ export function revisa(doc) {
   conContenido(doc);
   doc.criticas.forEach(critica);
   riesgo(doc.riesgo);
-  return { ...doc, porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos: doc.departamentos.map(departamento) };
+  return { ...doc, criticas: doc.criticas.map(conSusEnvios), porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos: doc.departamentos.map(departamento) };
 }
 
 /** El mapa del país, o un error: con otra forma, el dibujo fallaría más tarde y nadie lo atraparía. */

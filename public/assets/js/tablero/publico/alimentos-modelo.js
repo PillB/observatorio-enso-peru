@@ -2,7 +2,6 @@
 // Los tonos y los puntos son criterio del equipo, no avisos de una institución. Reglas y fuentes: docs/tablero/alimentos.md.
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { fmtNumber } from '../../lib/format.js';
-import { quinto } from '../capas.js';
 import { DIA, fechaCorta, finDelDia } from '../tiempo.js';
 import { decisivo } from './alimentos-costo.js';
 
@@ -17,8 +16,8 @@ export function pct(v, dec = 0) {
 export const precio = (v) => v.toFixed(2).replace('.', ',');
 export const soles = (v) => `S/${NBSP}${precio(v)}`;
 const toneladas = (v) => `${fmtNumber(v)}${NBSP}t`;
-/** «Piura, Lambayeque y Tumbes». */
-export const lista = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l.at(-1)}`);
+/** «Piura, Lambayeque y Tumbes»; «Lima e Ica». */
+export const lista = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ${/^h?i(?![aeo])/i.test(l.at(-1)) ? 'e' : 'y'} ${l.at(-1)}`);
 /** «Carne de res» → «carne-de-res»: va en la dirección. */
 export const clave = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -27,12 +26,12 @@ export const clave = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 /** Una foto no se vuelve cierta por seguir publicada: pasado su plazo, la fuente está atrasada. */
 export const vigente = (f, ahora) => ahora <= finDelDia(f.datosHasta) + f.maxDias * DIA;
 
-// --- La presión: precio que sube y producción que baja -----------------------------------------------------------------------
+// --- Costo y producción: lo básico que sube en el mes y la cosecha que baja en el año -------------------------------------------
 
-/** Cada 1 % vale 2,5 puntos, hasta 50 por lado. */
+/** Cada 1 % vale 2,5 puntos, hasta 50 por lado. No se usa la mediana de los alimentos: la mayoría no se mueve, y daba 0 donde la papa subió 58 %. */
 export const POR_PUNTO = 2.5;
 const lado = (v) => Math.min(50, Math.max(0, POR_PUNTO * v));
-export const partes = (d) => (d.anual === null || !d.produccion ? null : [lado(d.anual), lado(-d.produccion.cambio)]);
+export const partes = (d) => (!d.conjunto || !d.produccion ? null : [lado(d.conjunto.cambio), lado(-d.produccion.cambio)]);
 export function puntos(d) {
   const p = partes(d);
   return p && Math.round(p[0] + p[1]);
@@ -65,8 +64,8 @@ export function deQuienDepende(doc) {
 export const ultimoPrecio = ({ hasta }) => (hasta ? `último precio, ${fechaCorta(hasta)}` : '');
 
 /** Por qué un departamento no tiene cambio de precio: no es lo mismo no reportar que reportar un solo día. */
-export function motivo({ falta }) {
-  if (!falta) return 'sin precio suficiente';
+export function motivo({ falta, conjunto }) {
+  if (!falta) return conjunto ? 'sin producción agrícola registrada' : 'sin precio suficiente';
   if (falta.dias) return `solo ${falta.dias} ${falta.dias === 1 ? 'día' : 'días'} de precio en diciembre`;
   return falta.ultimo ? `sin precio en diciembre; el último es del ${fechaCorta(falta.ultimo)}` : 'no figura en los precios del MIDAGRI';
 }
@@ -83,20 +82,23 @@ function alimentosComparables(doc) {
 /** ``id``: lo que va en la dirección. El primero, sin id, es el mapa general. */
 export function vistas(doc) {
   const envios = doc.criticas.filter((c) => c.tipo === 'envio');
-  return [{ id: '', tipo: 'presion', nombre: 'Presión sobre los alimentos' }, { id: 'conjunto', tipo: 'conjunto', nombre: 'Costo de alimentos básicos' }, ...alimentosComparables(doc).map((n) => ({ id: clave(n), tipo: 'precio', nombre: `${n}: precio en el mes`, alimento: n })),
+  return [{ id: '', tipo: 'conjunto', nombre: 'Costo de alimentos básicos' }, { id: 'presion', tipo: 'presion', nombre: 'Costo y producción' }, ...alimentosComparables(doc).map((n) => ({ id: clave(n), tipo: 'precio', nombre: `${n}: precio en el mes`, alimento: n })),
     ...envios.map((c) => ({ id: `${clave(c.alimento)}-a-lima`, tipo: 'envio', nombre: `${c.alimento}: envío a Lima`, alimento: c.alimento, envios: c.envios }))];
 }
 
 /** Hasta dónde llega cada tono. El 0 es «no subió» o «no envió menos». */
-export const CORTES = { precio: [0.5, 10, 20, 30, 50], envio: [0, 500, 1000, 2000] };
+export const CORTES = { precio: [0.5, 10, 20, 30, 50], envio: [0, 500, 1000, 2000], presion: [0, 10, 20, 30, 40] };
 const tramo = (cortes, v) => cortes.filter((c) => v > c).length;
 
+/** La fuente da la leche por lata: decir «el kilo» la haría ver a menos de la mitad de lo que cuesta. */
+export const enLata = (n) => n === 'Leche';
+const porUnidad = (n) => (enLata(n) ? 'la lata de 395 g' : 'el kilo');
 const precioDe = (d, n) => d.alimentos.find((x) => x.n === n);
 function pintaPrecio(d, n) {
   const x = precioDe(d, n);
   if (!x || x.mes === null) return null;
   const anio = x.anual === null ? '' : `; ${pct(x.anual)} en un año`;
-  return { tramo: tramo(CORTES.precio, x.mes), valor: pct(x.mes).replace(`${NBSP}%`, ''), dice: conDia(d, `${pct(x.mes)} en el mes; ${soles(x.precio)} el kilo${anio}`) };
+  return { tramo: tramo(CORTES.precio, x.mes), valor: pct(x.mes).replace(`${NBSP}%`, ''), dice: conDia(d, `${pct(x.mes)} en el mes; ${soles(x.precio)} ${porUnidad(n)}${anio}`) };
 }
 const registro = (t) => (t ? toneladas(t) : 'sin registro');
 function pintaEnvio(d, envios) {
@@ -107,7 +109,7 @@ function pintaEnvio(d, envios) {
 }
 function pintaPresion(d) {
   const p = puntos(d);
-  return p === null ? null : { tramo: quinto(p, 100), valor: String(p), dice: `${p} puntos de 100: precio ${pct(d.anual, 1)} y producción ${pct(d.produccion.cambio, 1)} en un año` };
+  return p === null ? null : { tramo: tramo(CORTES.presion, p), valor: String(p), dice: `${p} puntos de 100: costo de alimentos básicos ${pct(d.conjunto.cambio, 1)} en el mes y producción ${pct(d.produccion.cambio, 1)} en un año` };
 }
 /** Los tonos de «en conjunto» saltan de dos en dos: son cuatro y se tienen que distinguir. */
 export const TONO_CONJUNTO = [0, 1, 3, 5];
@@ -125,20 +127,27 @@ const PINTA = { conjunto: (d) => pintaConjunto(d), presion: (d) => pintaPresion(
 /** Una capa con la forma que dibuja mapa.js, con la cifra de cada departamento encima. ``marcado``: el que se tocó, con borde grueso. */
 export function capa(doc, v, marcado) {
   const deptos = new Map(doc.departamentos.map((d) => [d.codigo, PINTA[v.tipo](d, v)]).filter(([, x]) => x).map(([c, x]) => [c, { ...x, temas: [1], lider: v.tipo !== 'presion' && c === marcado }]));
-  return { id: `alimentos-${v.id || 'presion'}`, titulo: titulo(v)[0], niveles: 'temas', maximo: 100, deptos, finos: new Map() };
+  return { id: `alimentos-${v.id || 'conjunto'}`, titulo: titulo(v)[0], niveles: 'temas', maximo: 100, deptos, finos: new Map() };
 }
 /** Título y unidad del mapa: qué se mide, dónde y contra qué. */
 export function titulo(v) {
   return {
-    presion: ['Presión sobre los alimentos, por departamento', 'Puntos de 0 a 100: alza del precio y baja de la producción en un año'],
+    presion: ['Presión sobre los alimentos, por departamento', 'Puntos de 0 a 100: alza del costo de alimentos básicos en el mes y baja de la producción en un año'],
     conjunto: [`${NOMBRE_COSTO}, por departamento`, 'Variación en %, diciembre frente a noviembre'],
     precio: [`${v.alimento}: precio al consumidor, por departamento`, 'Cambio en %, promedio de diciembre frente a noviembre'],
     envio: [`${v.alimento} que cada departamento envía a Lima`, 'Diferencia en miles de toneladas, frente a los mismos días del año anterior'],
   }[v.tipo];
 }
 /** Los departamentos sin color de esta vista, con su motivo. */
-const sinCifra = { envio: () => false, conjunto: (d) => d.falta || !d.conjunto };
-export const sinColor = (doc, v) => doc.departamentos.filter(sinCifra[v.tipo] ?? ((d) => d.falta)).map((d) => [DEP_NAMES[d.codigo], motivo(d)]);
+const sinCifra = { envio: () => false, conjunto: (d) => d.falta || !d.conjunto, presion: (d) => d.falta || !partes(d) };
+/** Hay precios, pero no de este alimento: si vino por cortes, se dicen. */
+function sinEste(d, n) {
+  const cortes = d.alimentos.filter((x) => x.n.startsWith(`${n}, `) && x.mes !== null);
+  return cortes.length ? `lo reporta por cortes: ${lista(cortes.map((x) => `${x.n.slice(n.length + 2)} ${pct(x.mes)}`))}` : 'sin precio de este alimento en los dos meses';
+}
+const faltaEnMapa = { precio: (d, v) => (precioDe(d, v.alimento)?.mes ?? null) === null };
+const porQueFalta = (d, v) => (v.tipo === 'precio' && !d.falta ? sinEste(d, v.alimento) : motivo(d));
+export const sinColor = (doc, v) => doc.departamentos.filter((d) => (sinCifra[v.tipo] ?? faltaEnMapa[v.tipo])(d, v)).map((d) => [DEP_NAMES[d.codigo], porQueFalta(d, v)]);
 
 /** Un departamento con varias ciudades se pinta con la mediana: se dice cuánto cambió cada una, o «+99 %» en Jaén parecería un error frente al «+23» de Cajamarca. */
 export function porCiudad(doc, v) {
@@ -167,5 +176,5 @@ export function pedido(resto, doc) {
   return { depto: van.find((x) => Object.hasOwn(DEP_NAMES, x)) || '', vista: van.find((x) => x && vistas(doc).some((v) => v.id === x)) || '' };
 }
 export const direccion = (depto, vista) => [depto, vista].filter(Boolean).join('/');
-/** El que abre la página si la dirección no pide otro: el de más puntos. */
-export const primero = (doc) => [...doc.departamentos].sort((a, b) => (puntos(b) ?? -1) - (puntos(a) ?? -1))[0].codigo;
+/** El que abre la página si la dirección no pide otro: donde más subió el costo de lo básico. */
+export const primero = (doc) => (enConjunto(doc)[0] ?? [doc.departamentos[0].codigo])[0];
