@@ -30,13 +30,14 @@ INICIO = date(2026, 11, 1)
 ROJO = 3
 
 
-#: Hasta qué número de ``INICIO.year`` llega el archivo de referencia. Los anteriores que no trae no son de lluvia o quedaron cerrados.
-REFERENCIA_HASTA = 544
-
-
 @lru_cache(maxsize=1)
 def referencia() -> dict[str, dict]:
     return json.loads(DATOS.read_text(encoding="utf-8"))["avisos"]
+
+
+def _referencia_hasta() -> int:
+    """El último número que trae el archivo. Los anteriores que no trae no son de lluvia o quedaron cerrados; los siguientes hay que leerlos."""
+    return max((int(k.partition("-")[2]) for k in referencia()), default=0)
 
 
 def _dias(m: dict) -> list[date]:
@@ -65,7 +66,7 @@ def anotado(estado: dict, anio: int, num: int) -> bool:
 
 def pendientes(estado: dict, anio: int, ultimo: int) -> list[int]:
     """Los números de la temporada que no se leyeron: con la memoria perdida, los que van de la referencia a los últimos."""
-    primero = REFERENCIA_HASTA + 1 if anio == INICIO.year else 1
+    primero = _referencia_hasta() + 1 if anio == INICIO.year else 1
     return [n for n in range(primero, ultimo + 1) if not anotado(estado, anio, n) and f"{anio}-{n}" not in referencia()]
 
 
