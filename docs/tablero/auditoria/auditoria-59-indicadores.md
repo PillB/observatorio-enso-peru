@@ -44,7 +44,7 @@ Es para no partir de cero. No reemplaza la revisión.
 
 - En la página: el gráfico pasó arriba, con su banda, y el texto se revisó en español del Perú. Se corrigieron tres textos: cuántos días usa la banda, «60 años o más» en neumonías (decía «mayores de 60») y la fecha de las 15 estaciones de río.
 - En la página, después de la revisión de las 10 dudas: diarreas, neumonías y respiratorias dejan fuera de los cambios sus dos últimas semanas, como el Tablero; se corrigieron los motivos de dengue, leptospirosis, camas con dengue y UVICLIN, y se nombra a EMAPICA en los cortes de agua. Ninguna regla de color cambió.
-- En el sitio: #399 (lluvia de más de 20 mm corregida), #408 (electricidad, lagunas y radar) y #414 (viviendas destruidas y revisión de estaciones). **No cambian las series de esta página**, que se leyeron el 28 de diciembre.
+- En el sitio: #399 (lluvia de más de 20 mm corregida), #408 (electricidad, lagunas y radar) y #414 (viviendas destruidas y revisión de estaciones). **No cambian las series de esta página**. Las 59 fichas de antes se volvieron a leer el 30 de diciembre.
 
 ## Cómo leer las fichas
 
