@@ -66,6 +66,8 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
     if (Number.isFinite(hora)) e.desfase = Math.abs(hora - ahora()) > 5000 ? hora - ahora() : 0;
     if (r.status === 401) return sinSesion('vencida');
     if (r.status === 403) return sinSesion('permiso');
+    // En otra pestaña entró otra cuenta: lo de la anterior se borra, y quien vuelve a preguntar quién hay (regreso.js) sigue con la de ahora.
+    if (r.status === 409) return sinSesion('vencida');
     if (r.status === 304) return cambia({ fallo: null, sesion: true, ultima: ahora(), vista: ahora() + e.desfase });
     if (!r.ok) return cambia({ fallo: `El servidor respondió ${r.status}` });
     return conDatos(r, mia);

@@ -45,3 +45,12 @@ test('«nada queda en este equipo» lo dice solo la consola que vacía la págin
     assert.equal(p.guardado.size, 0);
   }
 });
+
+test('si en el navegador ya entró otra cuenta, no se dice «cerrada» a secas: esa sigue abierta', async () => {
+  for (const [data, dice] of [[{ otraCuenta: true }, /sigue abierta la de otra cuenta/], [{}, /^Sesión cerrada\./]]) {
+    const p = pagina({ pide: async () => { throw Object.assign(new Error('x'), { status: 401, data }); } });
+    await p.s.sale();
+    assert.match(p.dichos.at(-1), dice);
+    assert.equal(p.guardado.size, 0, 'la suya ya no está: no hay nada que volver a intentar');
+  }
+});

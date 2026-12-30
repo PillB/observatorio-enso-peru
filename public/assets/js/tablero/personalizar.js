@@ -379,6 +379,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   const ponMarcas = () => { raiz?.classList.toggle('tb-marcas', pref.marcas); aspecto(pref); };
 
   function abre() {
+    if (prueba) compara(null); // la ventana marca y cambia lo guardado: con otro diseño a la vista, elegir uno no se veía
     hechos = [];
     borrador = null;
     voz.textContent = '';

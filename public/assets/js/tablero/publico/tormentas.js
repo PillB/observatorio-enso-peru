@@ -203,6 +203,15 @@ class Pagina {
     this.pon('.to-pasos', this.vale ? PASO.map((k) => html`<button type="button" class="tb-btn" data-k="${k}" aria-pressed="${String(k === this.k)}">${nombre(k)}</button>`) : '');
   }
 
+  /** Cómo quedaría el recuadro con un botón: «0.6» acerca y «-1,0» corre. */
+  otraVista(cuanto) {
+    const son = String(cuanto).split(',').map(Number);
+    return son.length > 1 ? mueve(this.vista, son, this.base) : acerca(this.vista, son[0], this.base);
+  }
+
+  /** Un botón que no cambiaría nada, como las flechas con todo el Perú a la vista, se ve apagado. Sigue recibiendo el foco: apagarlo de verdad lo soltaría. */
+  quieto(cuanto) { return this.otraVista(cuanto).every((v, i) => Math.abs(v - this.vista[i]) < 0.01) ? html` aria-disabled="true"` : ''; }
+
   dibujaMapa() {
     if (!this.vale) { this.pon('.to-mapa', html`<p class="tb-vacio">Sin proyección para mostrar.</p>`); this.pon('.to-pie', ''); return; }
     const { doc } = this, { umbral } = this.propio, datos = { hora: doc.imagen.hora, lluvia: doc.lluvia, celdas: this.lluvia, ventanas: this.vs, tormentas: doc.tormentas };
@@ -210,8 +219,8 @@ class Pagina {
     const hueco = (this.k < 0 ? this.lluvia : this.vs[this.k].celdas).includes(SIN_DATO);
     this.pon('.to-pie', html`${leyenda(this.k, doc.lluvia.clases, hueco, umbral)}
       <div class="to-zoom"><label>Ver <select id="to-dep"><option value="">Todo el Perú</option>${departamentos(this.dep)}</select></label>
-        <button type="button" class="tb-btn" data-zoom="0.6" aria-label="Acercar">+</button><button type="button" class="tb-btn" data-zoom="1.67" aria-label="Alejar">−</button>
-        ${FLECHAS.map(([hacia, flecha, cuanto]) => html`<button type="button" class="tb-btn" data-mueve="${cuanto}" aria-label="Mover al ${hacia.toLowerCase()}">${flecha}</button>`)}</div>
+        <button type="button" class="tb-btn" data-zoom="0.6" aria-label="Acercar"${this.quieto(0.6)}>+</button><button type="button" class="tb-btn" data-zoom="1.67" aria-label="Alejar"${this.quieto(1.67)}>−</button>
+        ${FLECHAS.map(([hacia, flecha, cuanto]) => html`<button type="button" class="tb-btn" data-mueve="${cuanto}" aria-label="Mover al ${hacia.toLowerCase()}"${this.quieto(cuanto)}>${flecha}</button>`)}</div>
       <p class="to-punto">${this.elegido ? this.textoElegido() : 'Toque el mapa para ver la probabilidad de un punto.'}</p>${this.k < 0 ? this.textoTormentas() : ''}`);
   }
 
@@ -311,8 +320,8 @@ class Pagina {
     const b = e.target.closest('button'), { dataset } = b || { dataset: {} };
     const acciones = {
       k: () => { this.k = Number(dataset.k); this.dibujaPasos(); this.dibujaMapa(); this.dibujaDistritos(); },
-      zoom: () => { this.vista = acerca(this.vista, Number(dataset.zoom), this.base); this.dibujaMapa(); },
-      mueve: () => { this.vista = mueve(this.vista, dataset.mueve.split(',').map(Number), this.base); this.dibujaMapa(); },
+      zoom: () => { this.vista = this.otraVista(dataset.zoom); this.dibujaMapa(); },
+      mueve: () => { this.vista = this.otraVista(dataset.mueve); this.dibujaMapa(); },
       quita: () => { const l = this.propio.lugares.find((x) => L.id(x) === dataset.quita); this.quita([l], `Se quitó ${l.nombre}.`); },
       agrega: () => { const l = this.hallados[Number(dataset.agrega)]; this.suma([L.lugar({ ...l, nombre: `${l.nombre} (${l.distrito})` })]); },
       todos: () => { this.todos = !this.todos; this.dibujaDistritos(); },

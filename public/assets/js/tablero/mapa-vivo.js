@@ -96,6 +96,8 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     pide,
     /** Quita del mapa el número que ya no está en la pantalla: sus pines quedarían sin nadie que diga qué son. */
     deja(ids) { if (estado.kpi && !ids.includes(estado.kpi)) { estado = { ...estado, kpi: '' }; donde = null; } },
+    /** Entró otra persona: empieza con el mapa de siempre. */
+    olvida() { estado = INICIAL; donde = null; },
     /** Pone el dibujo en su lugar, si está a la vista y cambió. */
     pinta() {
       const sitio = raiz();

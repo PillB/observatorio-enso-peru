@@ -24,6 +24,13 @@ export function porQueOtra(acceso, pedida, hash) {
   return [`Su cuenta no incluye «${PANTALLAS[pedida].nombre}»: se muestra «${PANTALLAS[laQueToca(acceso, pedida)].nombre}». Si la necesita, pídala a quien administra el tablero.`];
 }
 
+/** Una dirección mal copiada o de una pantalla que ya no está: se dice, porque abre otra. ``temas``: los de «Detalle». */
+export function noExiste(hash, temas, cual) {
+  const [, id, tema] = /^#\/([^/]*)(?:\/(.*))?$/.exec(hash) || (['', '#'].includes(hash) ? ['', '', undefined] : ['', null]);
+  const hay = Object.values(PANTALLAS).some((p) => p.href === `#/${id}`) && (tema === undefined || (id === 'detalle' && temas.has(tema)));
+  return hay ? [] : [`Esa dirección no existe en el tablero: se muestra «${PANTALLAS[cual].nombre}».`];
+}
+
 /** Los documentos que le tocan. Lo que ya no le toca se borra de la memoria en el momento, aunque el anterior siguiera vigente. */
 export const suyos = (docs, acceso) => ({ ...docs, interno: acceso.interno ? docs.interno : null, prospectiva: incluye(acceso, 2) ? docs.prospectiva : null });
 

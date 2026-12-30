@@ -39,6 +39,16 @@ Los diagramas son Mermaid (GitHub los dibuja). Las rutas de archivo son del repo
 | 20 | [Envío del boletín (n8n)](#20-envío-del-boletín-n8n) | `n8n/lib/boletin.js` `decide`/`nextState`/`settle`, nodos `boletin*.js` | por vía (principal, diaria, semanal, bienvenida): puntero de edición y período revisado; bandeja de salida (enviados, intentos, perdidos) | datos estáticos del flujo de n8n | el reloj de Lima, las ediciones del boletín, Gmail, la lista |
 | 21 | [Página abierta y publicación nueva](#21-página-abierta-y-publicación-nueva) | `app.js` `checkPublication`, `renderBanner`, `freshnessPanel` | al día → vieja (más de 36 h); misma publicación → hay una más reciente | memoria (`S.newer`, `S.checkedAt`) | el reloj, la visibilidad de la pestaña, el pipeline |
 | 23 | [Tormentas: cálculo y lugares propios](#23-tormentas-cálculo-y-lugares-propios) | `public/assets/js/tablero/tormentas/lectura.js` `vigencia`, `decide`, `espera`; `lugares.js`; `publico/tormentas.js` | cálculo: sin → normal → con demora → vencido; lugar: fuera · sin dato · tranquilo · a tiempo · ya | `localStorage` `tormentas-lugares/1`; el documento, en memoria | el reloj (cada minuto), la llegada de un cálculo, la persona |
+| 24 | [Tablero: ingreso y sesión](#24-tablero-ingreso-y-sesión) | `public/assets/js/tablero/app.js` `retoma`, `entra`; `consulta.js`; `regreso.js`; `salida.js` | sin saber → ingreso · con sesión → vencida · sin permiso · otra cuenta → con sesión; saliendo → cerrada · la de otra sigue abierta · pendiente | cookie `HttpOnly`, memoria (`cuenta`, `expira`), `localStorage` `salida-pendiente-tablero` | la persona, el servidor, la hora de vencimiento, otra pestaña |
+| 25 | [Tablero: consulta de cada minuto](#25-tablero-consulta-de-cada-minuto) | `tablero/consulta.js` `consultor`; `lecturas.js`, `avances.js`, `ayer.js` | quieto → pidiendo → al día · falló (queda lo anterior); por archivo: sin pedir → pidiendo → leído · falló | memoria | el reloj, la visibilidad, la red |
+| 26 | [Tablero: qué pantalla se ve](#26-tablero-qué-pantalla-se-ve) | `app.js` `reparte`, `pantallaActual`; `acceso.js`; `publico.js` | ingreso · una de cuatro pantallas · una página pública; la pedida · otra porque no le toca · otra porque no existe | el enlace (`#/…`), el permiso | la persona, quien administra |
+| 27 | [Tablero: modo sala](#27-tablero-modo-sala) | `tablero/sala.js` | fuera · girando · en pausa · esperando detrás del ingreso; controles a la vista · guardados | `localStorage` `tablero-sala`, clases `tb-sala` y `tb-quieta` | la persona, 30 s, 15 min sin uso, la pantalla completa |
+| 28 | [Tablero: vista de cada persona](#28-tablero-vista-de-cada-persona) | `tablero/personalizar.js`, `preferencias.js`, `disposicion.js`, `pantalla-suya.js` | original · propia (guardada · sin poder guardar); comparando diseños; tema a la vista · quitado · quitado que vuelve porque empeoró | `localStorage` `enso-tablero-preferencias-v1` | la persona, otra pestaña, el dato |
+| 29 | [Tablero: mapas](#29-tablero-mapas) | `tablero/mapa-vivo.js`; `app.js` `previsto`; `publico/tormentas.js` | capa · número elegido · departamento; dibujo: sin dato · espera · falló · país · detalle · departamento | memoria | la persona, los límites que llegan |
+| 30 | [Tablero: «Pedir datos»](#30-tablero-pedir-datos) | `tablero/pedido.js`; `functions/_lib/tablero-actualizacion.js`; `cloudflare/reloj-tablero` | lista → reservada → pedida · programada · en curso · falló · incierta · apagado; en espera (persona, todos, fallo) | D1 (`actualizaciones`) | la persona, el reloj de Cloudflare, GitHub |
+| 31 | [Tablero: cuentas e invitaciones](#31-tablero-cuentas-e-invitaciones) | `functions/_lib/tablero-cuentas.js`, `tablero-cuentas-admin.js`, `tablero-invitaciones.js` | pendiente · futura · activa · vencida · suspendida · de baja; invitación: vigente → usada · vencida · reemplazada | D1 (`cuentas`, `invitaciones`, `cuentas_historia`) | quien administra, la persona, el reloj |
+| 32 | [Tablero: un registro cargado](#32-tablero-un-registro-cargado) | `functions/_lib/tablero-registros.js` `clasificar`; `public/admin/tablero*.js` | nueva · repetida · igual · por revisar · conflicto · oculta · de una página anterior | D1 (revisiones, sin borrar) | cada área, otra persona, otra pestaña |
+| 33 | [Reportes de problemas](#33-reportes-de-problemas) | `public/assets/js/reportar/ventana.js`; `functions/_lib/qa-cambios.js`; `public/admin/reportes-estados.js` | borrador → guardado aquí → enviado · faltan imágenes; en el servidor: nuevo → aceptado → en curso → por probar → cerrado | IndexedDB del navegador, D1 (`reportes`) | quien prueba, quien clasifica, el plazo de borrado |
 
 ## Cómo se tocan entre sí
 
@@ -74,6 +84,27 @@ flowchart LR
   zona[14 · Mi zona] -->|guarda el último lugar, salvo con el tutorial| zona
   formulario[19 · suscripción] -->|lista cada hora| envio[20 · envío n8n]
   envio -->|enlaces de baja y preferencias| formulario
+```
+
+El Tablero no comparte `#main`, la ruta ni las sesiones de `ab.js`. Ahí se tocan la sesión, que es una sola para todas las pestañas del
+navegador, y la vista de cada persona, que comparten la pantalla, la sala y el papel:
+
+```mermaid
+flowchart LR
+  otra[otra pestaña] -->|cambia la cookie| sesion[24 · sesión]
+  otra -->|evento storage| vista[28 · vista de cada persona]
+  consola[32 · consola de carga] -->|misma marca de salida| sesion
+  sesion -->|401, 403, 409| consulta[25 · consulta]
+  consulta -->|acceso| pantalla[26 · qué pantalla]
+  enlace((enlace #/…)) --> pantalla
+  sala[27 · sala] -->|cambia el enlace cada 30 s| enlace
+  sala -->|tapa la vista propia| vista
+  papel[imprimir] -->|tapa la vista propia| vista
+  vista -->|qué números hay| mapas[29 · mapas]
+  pantalla --> mapas
+  consulta -->|llegó un documento| pedir[30 · Pedir datos]
+  sesion -->|de quién es el turno| pedir
+  cuentas[31 · cuentas] -->|permiso, plazo, baja| sesion
 ```
 
 ## Diagramas
@@ -632,6 +663,16 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 | E24 | 14 Mi zona | Quien mira su lugar cada día lo elige de nuevo cada vez (tres listas) | El lugar solo vivía en el enlace | Tres pasos por visita para la tarea más repetida | El último lugar se guarda en el navegador y «Volver a…» lo abre en un clic; no se abre solo («Elija…» lleva a propósito a la página sin lugar) y el tutorial no lo cambia | `test_the_daily_visitor_returns_to_their_place_in_one_click` |
 | E25 | 12 Memoria, 2 Ruta | Con el catálogo lento, quien pasaba de Memoria a Mi zona veía la barra volver a «#/memoria?area=20»; al recargar o copiar el enlace, Memoria. En CI, Mi zona llegó a mostrar el texto de Memoria | `mount` seguía tras `loadAll` y `abReady` aunque la vista ya no estuviera en pantalla, y `writeState` escribe la dirección sin mirar qué pestaña se ve | Dos dueños de la dirección: la vista que se fue y la que llegó | `after`, `mount` y `draw` se detienen si su raíz ya no está en el documento (`root.isConnected`) | `test_leaving_memoria_before_its_catalog_arrives_keeps_the_new_tab`: retiene `eventos.json`, pasa a Mi zona, lo suelta; falla con el código anterior. Noticias y Boletín escriben la dirección solo tras un clic de la persona en su propia vista: no se tocaron |
 | E26 | 12 Memoria, 2 Ruta | Las publicaciones del 11 y 14 dic 2026 no salieron: en `#/zona?area=20` se veía Memoria filtrada por Piura. Igual con Atrás, con otro enlace a la Memoria (tutorial, mapa de alertas) y al confirmar en el Boletín | Entre el cambio de dirección y el `hashchange` (que la norma encola como tarea aparte), la vista vieja seguía en el documento (la guarda de E25 la dejaba pasar): leía los filtros de la dirección nueva y la reescribía; el enrutador pintaba lo reescrito | La guarda miraba el DOM, no la dirección | `routeOwner` (lib/dom.js): cada vista que escribe su dirección recuerda la que vio y escribe solo si sigue siendo esa o la que ella escribió; `here()` en Memoria exige DOM y dueño; Boletín y Noticias también | `test_a_view_finishing_late_never_rewrites_another_tabs_address`, `test_going_back_while_memoria_loads_returns_to_the_previous_tab`, `test_a_new_memoria_link_wins_over_the_memoria_that_was_loading`, `test_confirming_and_leaving_the_bulletin_before_the_server_answers_keeps_the_new_tab`, `dom-route.test.mjs`, guarda estática. Ver `docs/rca-carrera-direccion-memoria.md` |
+| E27 | 24 Ingreso, 25 Consulta | El ingreso dice «El servidor del tablero no responde. Se vuelve a intentar cada minuto.» con el servidor funcionando y sin que nadie vuelva a intentar | El texto se escribía al fallar y nada lo quitaba al contestar: era un recuerdo del fallo, no el estado | Quien llega después de un corte cree que no puede entrar | El texto sale del estado (`caido`, `fallo`) y se quita cuando el servidor contesta, sin tocar lo que respondió a quien ingresa | `test_tablero_estados.py::test_volver_a_intentar_se_dice_solo_mientras_sea_cierto` |
+| E28 | 24 Sesión, 17 Consola | Beto entra en otra pestaña y la de Ana pasa a mostrar lo de Beto sin decirlo. «Salir» ahí decía «Sesión cerrada» y la de Beto seguía abierta | La cookie es de todo el navegador y la página recordaba su propia `cuenta`: solo la usaban «Salir» y «Pedir datos», no la consulta. El 409 de «otra cuenta» se tomaba por cerrado | En una computadora compartida, la persona siguiente entra con la cuenta de otra después de leer «Sesión cerrada» | La consulta dice de quién es lo que muestra; con otra cuenta borra lo anterior, vuelve a preguntar quién hay y sigue con ella. Si el cierre encuentra otra cuenta, lo dice, también en las consolas | `test_tablero_estados.py::test_lo_que_se_ve_es_de_quien_dice_ser_y_salir_cierra_esa_sesion`, `js/salida-consolas.test.mjs`, `js/tablero-vivo.test.mjs`, `js/tablero_recorridos.test.mjs` |
+| E29 | 24 Sesión, 29 Mapas | Quien entra después de otra persona encuentra el número, la capa y el día que esta miraba | Lo mismo que E6, en el Tablero: lo elegido vive en la memoria de la página y salir no lo reinicia | La segunda persona lee un mapa que no eligió | Al cambiar de cuenta se empieza de cero; la misma persona sigue donde estaba | `test_tablero_estados.py::test_otra_persona_empieza_con_el_mapa_de_siempre` |
+| E30 | 28 Vista, 29 Mapas | Con el mapa plegado, tocar un número no hace nada | Se buscaba cualquier `.tb-mapa-caja`: la de «Lo que viene» está siempre en la página, escondida para el papel | El botón principal de cada tarjeta parece roto | Se busca el mapa de la pantalla que se ve; si no está, abre la lista | `test_tablero_estados.py::test_con_el_mapa_plegado_un_numero_abre_su_lista` |
+| E31 | 27 Sala, 28 Vista, 29 Mapas | Imprimir, o pasar por la sala, quita del mapa el número que la persona eligió | El papel y la sala llevan los números de siempre, y `mapa.deja` limpiaba el estado con lo que se dibujaba en ese momento: mostrar cambiaba lo elegido | La hoja sale sin círculos y al volver el mapa es otro | Solo la vista de la persona puede quitar su número | `test_tablero_estados.py::test_imprimir_o_pasar_por_la_sala_no_cambia_lo_que_se_mira` |
+| E32 | 28 Vista | Mientras se comparan diseños, «Personalizar» marca uno y se ve otro; elegir no cambia nada | Dos estados para lo mismo (`prueba` y `pref.diseno`), y al dibujar gana el primero | «Cada cambio se ve al momento» no era cierto | Abrir «Personalizar» termina la comparación | `test_tablero_estados.py::test_al_abrir_personalizar_se_ve_el_diseno_que_esta_marcado` |
+| E33 | 26 Pantalla | Un enlace mal copiado abre «Cómo amaneció», o el primer tema de «Detalle», como si fuera lo pedido | Lo desconocido se convertía en lo primero, sin distinguir «no pidió nada» de «pidió algo que no hay» | Se lee una pantalla creyendo que es otra | Se dice que la dirección no existe y cuál se muestra | `test_tablero_estados.py::test_una_direccion_que_no_existe_se_dice` |
+| E34 | 29 Mapas | En el mapa de tormentas, con todo el Perú a la vista, las cuatro flechas y «Alejar» parecen encendidas y no hacen nada | El límite se aplicaba al calcular el recuadro y el botón no lo sabía | Cinco botones que parecen rotos al entrar | Cada botón calcula a dónde llevaría; si es a lo mismo, se ve apagado y conserva el foco | `test_tablero_estados.py::test_en_el_mapa_de_tormentas_cada_boton_hace_algo_o_se_ve_apagado` |
+| E35 | 33 Reportes | Guardar un reporte mientras se lee la imagen elegida lo guarda sin ella, y la imagen aparece en el borrador siguiente | Leer la imagen tarda y guardar no lo espera | Un reporte sin su captura | **Abierto**: el arreglo y su prueba van en un PR aparte después del #509, que cambia esa función | llega con ese PR |
+| E36 | 30 Pedir datos | El botón queda en «Pidiendo…» sin haber pedido nada | La pregunta que dejó programada la ventana anterior ocupa el turno; el pedido se descarta y la respuesta, igual a la que había, no se vuelve a escribir | Hay que cerrar la ventana para pedir | **Abierto en esta rama**: lo arregla el #514 | llega con el #514 |
 
 ## Lo que se revisó y se deja así
 
@@ -643,6 +684,13 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 - **El tema no sigue al sistema después de elegirlo.** Es a propósito: la elección de la persona manda.
 - **Al cambiar de versión, el orden de la vista puede cambiar.** Desde el 28 de diciembre de 2026 la página ya no sube
   al principio: la persona sigue delante del mismo título, aunque la versión B lo ponga a otra altura (T268).
+
+- **Tablero: hasta 2 segundos en blanco al cargar.** Mientras no se sabe si hay sesión no se muestra ni el ingreso ni un dato. Pasado ese
+  tiempo sale el ingreso y dice que el servidor tarda. También pasa cuando una página de más de una hora se vuelve a cargar sola.
+- **Tablero: al cambiar de pantalla el foco del teclado empieza arriba**, como al abrir otra página.
+- **Tablero: la marca de la sala es del navegador y no de la persona**: es el televisor el que vuelve a la sala.
+- **Tablero: la vista personal es del navegador y no de la cuenta.** Dos personas en la misma computadora comparten orden y diseño, nunca
+  datos ni permisos.
 
 ## Cuatro revisiones adversarias
 
@@ -741,8 +789,8 @@ estático de n8n, ubíquelo en el inventario y pregunte: ¿qué pasa si la vista
 ruta? ¿Si llega un enlace con otro valor? ¿Si la red falla una vez? ¿Si el tutorial lo pulsa? ¿Si la persona vuelve
 mañana, en una semana o en un mes, o deja la pestaña abierta? ¿Si dos pedidos llegan a la vez, o el segundo repite
 el primero? ¿Qué pasa en un período (día, semana) en que no hay nada nuevo? Las pruebas de
-`python/tests/test_maquinas_estado.py` y `python/tests/test_flujos_usuario.py` reproducen esos casos y sirven de
-modelo.
+`python/tests/test_maquinas_estado.py`, `python/tests/test_flujos_usuario.py` y, para el Tablero,
+`python/tests/test_tablero_estados.py` reproducen esos casos y sirven de modelo.
 
 
 ## 22. Publicación candidata y puerta de accesibilidad (RCA 48372173832)
@@ -778,3 +826,234 @@ del navegador. «Borrar todos» quita los lugares (con «Deshacer» mientras la 
 minutos; al borrar los datos del sitio se va todo. Si el navegador no deja escribir ni borrar, la página lo dice en vez de darlo
 por hecho. Con dos pestañas, cada cambio se suma a lo que haya guardado la otra, también lo que esta no pudo guardar
 (`junta`, `lugares.js`). Un valor que no se puede leer se toma como una lista vacía. Pruebas: `test_tormentas_pagina.py` y `tormentas-pagina.test.mjs`.
+
+## 24. Tablero: ingreso y sesión
+
+La cookie es del navegador y la comparten todas las pestañas. Cada página recuerda de quién es lo que muestra y lo manda en
+`X-Tablero-Usuario`: con otra cuenta el servidor responde 409 y no mezcla nada.
+
+```mermaid
+stateDiagram-v2
+    [*] --> SinSaber
+    SinSaber --> ConSesion: me responde un perfil
+    SinSaber --> Ingreso: 401, o pasan 2 s
+    SinSaber --> NoResponde: red o 5xx
+    NoResponde --> SinSaber: cada minuto
+    Ingreso --> ConSesion: usuario y contraseña
+    ConSesion --> Vencida: 401, su hora o 12 h sin respuesta
+    ConSesion --> OtraCuenta: 409, entró otra en otra pestaña
+    ConSesion --> SinPermiso: 403
+    OtraCuenta --> ConSesion: pregunta quién hay y empieza de cero
+    Vencida --> ConSesion: alguien ingresó, se mira cada 5 min
+    ConSesion --> Saliendo: Salir
+    Saliendo --> Cerrada: 200 o 401
+    Saliendo --> SigueOtra: 409
+    Saliendo --> Pendiente: sin respuesta
+    Pendiente --> Saliendo: cada minuto y al recargar
+    Cerrada --> Ingreso
+    SigueOtra --> Ingreso
+```
+
+Invariantes: sin sesión no hay un dato interno en la página ni en su memoria; «Sesión cerrada» se dice solo si en ese navegador no queda ninguna;
+«se vuelve a intentar» se dice solo mientras haya un intento por venir. Vencida, lo público sigue a la vista con su hora.
+
+## 25. Tablero: consulta de cada minuto
+
+```mermaid
+stateDiagram-v2
+    [*] --> Quieto
+    Quieto --> Pidiendo: ingresa, pasa un minuto o vuelve a mirar
+    Pidiendo --> AlDia: 200 o 304
+    Pidiendo --> Fallo: red, 5xx o vence el plazo
+    Pidiendo --> Quieto: 401, 403 o 409
+    AlDia --> Pidiendo: un minuto, si alguien mira
+    Fallo --> Pidiendo: un minuto
+```
+
+Con un fallo queda a la vista lo último, con su hora. Una respuesta que llega después de salir, o de vencido su plazo, no se usa (`quien`). Los archivos aparte
+(`lecturas.js`, `avances.js`, `ayer.js`) distinguen «sin pedir», «pidiendo», «leído» y «falló», que era la causa de E8.
+
+## 26. Tablero: qué pantalla se ve
+
+```mermaid
+flowchart TD
+  hash((dirección)) --> publica{¿#/publico…?}
+  publica -->|sí| pagina[Página pública, con o sin sesión]
+  publica -->|no| datos{¿hay sesión o datos de afuera?}
+  datos -->|no| ingreso[Ingreso]
+  datos -->|sí| existe{¿existe?}
+  existe -->|no| avisa[La primera que le toca, y se dice que no existe]
+  existe -->|sí| toca{¿su cuenta la incluye?}
+  toca -->|no| otra[La primera que sí, y se dice por qué]
+  toca -->|sí| pedida[La pedida]
+```
+
+Invariante: después de cargar se ve exactamente uno de los tres (ingreso, pantallas, página pública) y, en las pantallas, una sola hoja. «Cómo amaneció» y «Lo que viene» están siempre
+en la página, escondidas, para que el papel las lleve: quien busque algo por su clase tiene que decir en qué hoja (E30).
+
+## 27. Tablero: modo sala
+
+```mermaid
+stateDiagram-v2
+    [*] --> Fuera
+    Fuera --> Girando: Modo sala, o recargar con la marca
+    Girando --> Girando: 30 s, otra pantalla
+    Girando --> EnPausa: Pausar
+    EnPausa --> Girando: Seguir, o 15 min sin uso
+    Girando --> Detenida: ventana abierta
+    Detenida --> Girando: se cierra, o 15 min sin uso
+    Girando --> Esperando: sale el ingreso o una página pública
+    Esperando --> Girando: vuelven las pantallas
+    Girando --> Fuera: Salir de sala o Escape en pantalla completa
+    EnPausa --> Fuera: Salir de sala
+```
+
+En la sala se ven los números de siempre, con el mismo periodo. La vista de la persona espera sin cambiar (E31).
+
+## 28. Tablero: vista de cada persona
+
+```mermaid
+stateDiagram-v2
+    [*] --> Original
+    Original --> Propia: cualquier cambio
+    Propia --> Propia: otro cambio, u otra pestaña
+    Propia --> SinGuardar: el navegador no deja escribir
+    SinGuardar --> Propia: el siguiente cambio sí entra
+    Propia --> Original: Volver a la vista original
+    Original --> Comparando: Compararlos en la pantalla
+    Propia --> Comparando: Compararlos en la pantalla
+    Comparando --> Propia: Quedarme con este
+    Comparando --> [*]: Volver, Personalizar o salir, queda la que tenía
+```
+
+Un tema quitado guarda cuánto pesaba ese día:
+
+```mermaid
+stateDiagram-v2
+    [*] --> ALaVista
+    ALaVista --> Quitado: la persona lo quita
+    ALaVista --> SigueIgual: lo quita y está en alerta
+    SigueIgual --> Quitado: deja de estarlo
+    Quitado --> ALaVista: empeora, o la persona lo devuelve
+```
+
+Manda el permiso de la cuenta: ninguna preferencia guardada devuelve una sección que no le toca.
+
+## 29. Tablero: mapas
+
+```mermaid
+stateDiagram-v2
+    state "Todo el Perú" as Pais
+    [*] --> Pais: Dónde coinciden
+    Pais --> Pais: otra capa
+    Pais --> Numero: toca un número con lugares
+    Numero --> Pais: otra vez, otra capa, o su vista ya no lo lleva
+    Pais --> Departamento: toca un departamento
+    Departamento --> Pais: volver
+```
+
+Lo que se dibuja sale aparte de lo elegido (`queDibuja`): «sin dato», «cargando», «no cargó», el país, el detalle por provincia o un departamento. Un número
+sin lugares, o con el mapa plegado o quitado, abre su lista. «Lo que viene» guarda su capa y su día; un día que ya pasó vuelve a los más cercanos.
+
+## 30. Tablero: «Pedir datos»
+
+```mermaid
+stateDiagram-v2
+    [*] --> Lista
+    Lista --> Reservada: alguien pide, entra uno solo
+    Reservada --> Pedida: el reloj la mandó
+    Reservada --> Programada: la de siempre ya viene
+    Reservada --> EnCurso: ya había una
+    Reservada --> Fallo: no llegó a pedir
+    Reservada --> Incierta: no se sabe si salió
+    Pedida --> Espera: llega el documento o pasan 15 min
+    Incierta --> Espera: pasa 1 min
+    Fallo --> Lista: 2 min
+    Programada --> Lista: llega o pasa su hora
+    EnCurso --> Lista: llega o pasa su hora
+    Espera --> Lista: 30 min entre todos, 12 h por persona
+```
+
+Lo incierto gasta el turno a propósito: si no, cortar la conexión a tiempo daría pedidos sin tope. Reglas en `situacion` y en
+[pedir-datos.md](tablero/pedir-datos.md).
+
+## 31. Tablero: cuentas e invitaciones
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pendiente: crear, con invitación
+    Pendiente --> Activa: abre la invitación y recibe su contraseña
+    Pendiente --> Futura: la abre antes de su fecha
+    Futura --> Activa: llega la fecha
+    Activa --> Vencida: pasa su plazo
+    Vencida --> Activa: se amplía
+    Activa --> Suspendida: suspender
+    Suspendida --> Activa: reactivar
+    Activa --> Pendiente: invitar de nuevo
+    Activa --> Baja: dar de baja
+    Suspendida --> Baja
+    Baja --> Pendiente: reactivar, con otra invitación
+```
+
+«Vencida», «futura» y «pendiente» no se guardan: se calculan en cada solicitud (`situacion`), así que no hace falta que nadie las mueva. Suspender, dar de baja
+e invitar cierran las sesiones abiertas. Siempre queda alguien que administra (`cuentas_guardia`). Una invitación sirve una vez, dura 72 horas y la nueva anula la anterior.
+
+## 32. Tablero: un registro cargado
+
+Cada guardado es una revisión y dice sobre cuál se escribió (`expectedRev`):
+
+```mermaid
+flowchart TD
+  envio[Llega una fila] --> ve{¿Su cuenta ve lo guardado?}
+  ve -->|no| oculta[oculta: no se escribe encima]
+  ve -->|sí| rev{¿Misma revisión?}
+  rev -->|es la anterior y dice lo mismo| repetida[repetida: ya entró, se responde igual]
+  rev -->|no| conflicto[conflicto: 409 con lo vigente]
+  rev -->|sí| cambia{¿Cambió algo?}
+  cambia -->|sí| nueva[nueva revisión]
+  cambia -->|no, y no vence| igual[igual: no se agrega nada]
+  cambia -->|no, y vence| veces{¿Tres veces seguidas sin leerlo?}
+  veces -->|no| confirmada[nueva: se confirma]
+  veces -->|sí| revisar[por revisar campo por campo]
+```
+
+El lote entra entero o no entra. En la página, un formulario con cambios pregunta antes de irse (`tablero-guardia.js`), y repetir un envío cuya respuesta se
+perdió usa la misma hora, para que el servidor lo reconozca (`tablero-envio.js`).
+
+## 33. Reportes de problemas
+
+```mermaid
+stateDiagram-v2
+    state "En el navegador" as Aqui {
+        [*] --> Borrador
+        Borrador --> GuardadoAqui: Guardar
+        GuardadoAqui --> Enviado: el servidor da su número
+        GuardadoAqui --> FaltanImagenes: entró el texto y no todas
+        FaltanImagenes --> Enviado: Enviar lo que falta
+    }
+    state "En el servidor" as Alla {
+        [*] --> Nuevo
+        Nuevo --> Aceptado
+        Nuevo --> Cerrado: con motivo
+        Aceptado --> EnCurso
+        Aceptado --> PorProbar
+        EnCurso --> PorProbar
+        PorProbar --> EnCurso: sigue mal
+        Aceptado --> Cerrado
+        EnCurso --> Cerrado
+        PorProbar --> Cerrado
+        Cerrado --> Aceptado: se reabre, con motivo
+    }
+    Enviado --> Nuevo
+```
+
+El texto se guarda antes de enviarlo: un fallo no pierde nada y repetir no duplica. En el servidor cada paso lleva la revisión que la persona veía; de dos a la vez
+entra una. Los pasos permitidos están en una sola lista, `reportes-estados.js`, para el servidor y la consola.
+
+## Recorrido del 30 de diciembre de 2026 por el Tablero
+
+- **Cada control.** En siete pantallas, con un día real, se apretó hasta tres veces cada clase de control y se miró que algo cambiara, que lo marcado fuera lo que
+  se ve y que no saliera «undefined» ni un ancho de más. De ahí salió E30.
+- **Al azar.** 24 recorridos de 200 pasos: clics, enlaces, atrás, papel, sala, ventanas, sesión que vence, servidor caído y otros tamaños. Con la versión corregida no apareció
+  ningún estado contradictorio.
+- **En el sitio publicado**, solo leyendo y sin cuenta: quince páginas públicas. De ahí salió E34. Las pantallas con sesión se probaron con el servidor de prueba.

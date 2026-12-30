@@ -236,11 +236,11 @@ for (const [caso, responde] of [['503', da(503)], ['sin red', async () => { thro
   });
 }
 
-for (const [caso, responde] of [['200', da(200)], ['401', da(401)], ['409 de otra cuenta', da(409, { otraCuenta: true })]]) {
+for (const [caso, responde, como] of [['200', da(200), 'cerrada'], ['401', da(401), 'cerrada'], ['409 de otra cuenta', da(409, { otraCuenta: true }), 'otra']]) {
   test(`salir queda cerrado a la primera con ${caso}`, async () => {
     const { s, p } = puerta(responde);
     await p.sale();
-    assert.deepEqual([s.dicho, s.pedidos, p.pendiente()], [['cerrando', 'cerrada'], 1, false]);
+    assert.deepEqual([s.dicho, s.pedidos, p.pendiente()], [['cerrando', como], 1, false]);
   });
 }
 
