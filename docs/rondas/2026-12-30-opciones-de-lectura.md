@@ -12,6 +12,7 @@ friendly fonts and increase and decrease font point size». Los estilos y los ef
 | R4 | Abajo | Las que se nombran |
 | R5 | `lectura.js` decide y pone atributos en `<html>`; `tablero-lectura.css` los viste y va última; la elección queda en `preferencias.js`, en `lectura` | `tablero-lectura.test.mjs` |
 | R6 | Cuatro pantallas, tres ventanas y siete opciones: nada cortado, ninguna palabra partida y nada de lado. Los otros cinco diseños, con las dos letras. El contraste lo mide axe, con su regla AAA, en claro y oscuro | `test_tablero_lectura.py` |
+| R6b | Una revisión independiente halló nueve faltas que las pruebas no veían. Las ocho páginas públicas y el detalle de un tema no se miraban en el teléfono: «Agua», al doble, medía 51 613 px de alto con una letra por renglón, y una cifra salía partida en dos. La letra no volvía al salir de la sala, el papel sin cuenta salía agrandado, y la prueba de la sala pasaba con todo apagado. Con las pruebas nuevas aparecieron dos más: los estilos y los selectores se salían de «Personalizar» | `test_las_paginas_publicas…`, `test_el_detalle_agrandado…`, `test_al_salir_de_la_sala…`, `test_sin_ingresar_el_papel…`, `test_agrandar_y_despues_maximizar…` |
 | R7 | Una hoja de estilo nueva se ajusta sola, también si llega después. Un valor guardado que no se entiende se deja y lo demás queda | `lo que no se entiende se deja…`, `test_vale_en_el_ingreso…` |
 | R8 | Falta probarlo con personas con baja visión o dislexia, y con un lector de pantalla | Ninguna |
 
@@ -37,6 +38,8 @@ friendly fonts and increase and decrease font point size». Los estilos y los ef
 - **T604.** Los números dibujados sobre el mapa no crecen: chocarían entre sí. La lista de al lado dice lo mismo y sí crece.
 - **T605.** Con la letra al doble en un teléfono, las tablas anchas se corren de lado dentro de su región, y un selector cerrado puede cortar su texto; abierto se lee entero.
 
+- **T629.** La letra no baja de 13 px, que es lo que todavía se lee: en un portátil, 90 % se ve casi igual que 100 %. La ventana lo dice.
+
 ## Decision red team
 
 1. Correr las reglas `@media` a mano deja un ancho que no es de nadie entre 1099 y 1100. Fixed: el máximo termina donde empieza el mínimo (`una consulta de ancho se mueve…`).
@@ -44,3 +47,4 @@ friendly fonts and increase and decrease font point size». Los estilos y los ef
 3. En un teléfono al doble cabe todo, pero con dos letras por renglón. Fixed: se cuentan las palabras partidas, y el número va arriba de su texto (`test_agrandada_no_se_corta…`).
 4. El equipo ya pide menos movimiento o más contraste y la ventana dice que no. Fixed: la casilla sale marcada y dice que lo pide el equipo (`test_sin_movimiento…`).
 5. Alguien deja la letra al doble en el televisor de la sala. Fixed: la sala no la sigue (`test_el_modo_sala_y_el_papel…`).
+6. Las reglas se aplican solo donde hay una vista dibujada, y en el ingreso y en las páginas públicas no la hay. Fixed: una sola función decide según lo que se ve (`test_al_salir_de_la_sala…`, `test_sin_ingresar_el_papel…`).

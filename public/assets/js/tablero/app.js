@@ -235,6 +235,13 @@ function reparte(nadie) {
   modo.sigue(!abierta && !nadie);
 }
 
+let apilada = false; // cómo se dibujó la última vez: con las secciones una debajo de otra o en columnas
+/** Las opciones de lectura, en lo que se ve ahora: también en el ingreso y en una página pública, que no tienen vista, y aunque la sala espere detrás. */
+function seLee() {
+  leer.aplica(propia.lectura(), !enPapel && !(modo.activo() && !$('#pantallas').hidden));
+  apilada = leer.cumple(APILADAS);
+}
+
 /** En papel va todo, en su orden de siempre; en la sala, lo que decide sala.js; y si no, la vista de cada persona. */
 function paraDibujar() {
   if (enPapel) return vista;
@@ -254,12 +261,12 @@ function dibuja(e) {
   sitio.sigue(e.sesion);
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   reparte(nadie);
+  seLee();
   cierraLoQuitado(e);
   if (nadie) { dibujaIngreso(e); banda.pone(null); return; }
   vista = calcula(e);
   banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
   propia.sigue(vista, e.ultima);
-  leer.aplica(propia.lectura(), !enPapel && !modo.activo());
   const v = paraDibujar(), enPanel = enSuPanel(v); // el detalle siempre sale de la vista entera
   mapa.deja(v.temas.flatMap((x) => [...x.numeros, ...x.despues].map((y) => y.id)));
   // Las dos primeras van siempre, para el papel; solo las que la cuenta incluye.
@@ -508,7 +515,7 @@ async function ingresar(ev) {
 
 const modo = sala({ redibuja: () => alDia(), expira: () => expira, pantalla: pantallaActual, siguiente: () => siguiente(acceso(), pantallaActual()), hora: ahora });
 
-const alDia = () => { if (vista) dibuja(c.estado()); };
+const alDia = () => { if (vista) dibuja(c.estado()); else seLee(); };
 
 /** En papel siempre va el estilo de siempre en claro: con el oscuro saldrían letras blancas sobre blanco. Y con la hora de ahora: una
  * pantalla sin señal desde anoche no puede salir impresa como de hoy. */
@@ -540,8 +547,7 @@ function escucha() {
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => c.vuelve());
   window.addEventListener('hashchange', alNavegar);
-  let era = leer.cumple(APILADAS);
-  window.addEventListener('resize', () => { const va = leer.cumple(APILADAS); if (va !== era) { era = va; alDia(); } });
+  window.addEventListener('resize', () => { if (leer.cumple(APILADAS) !== apilada) alDia(); });
 }
 
 const pideCuenta = () => conPlazo(async (signal) => {
@@ -601,7 +607,7 @@ function siTarda() {
 
 async function empieza() {
   explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t) } });
-  leer.aplica(propia.lectura());
+  seLee();
   noche.addEventListener('change', () => propia.aspecto());
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;

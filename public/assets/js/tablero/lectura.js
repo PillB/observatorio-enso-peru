@@ -128,5 +128,5 @@ export function grupoLectura(lec, pide) {
     <div class="tb-tamano"><span>Tamaño de la letra: <b>${tamano} %</b></span><span class="tb-mueven">${boton(-1, 'A−', 'Letra más chica', !va)}${boton(1, 'A+', 'Letra más grande', va === TAMANOS.length - 1)}</span></div>
     <p class="tb-nota">Si lo agrandado no entra, la página se desliza y las secciones van una debajo de otra.</p>
     ${Object.keys(NOMBRE_LECTURA).map((que) => casilla(que, lec, pide))}
-    <p class="tb-nota">«Volver a la vista original» no cambia estas opciones. En el Modo sala valen el contraste y el movimiento. En papel, ninguna.</p></section>`;
+    <p class="tb-nota">La letra nunca baja del tamaño que todavía se lee: en una pantalla chica, 90 % puede verse casi igual. «Volver a la vista original» no cambia estas opciones. En el Modo sala valen el contraste y el movimiento. En papel, ninguna.</p></section>`;
 }

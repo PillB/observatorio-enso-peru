@@ -11,6 +11,8 @@ const color = (rango) => (rango === SIN_COLOR ? chip('conteo', 'Sin nivel') : ch
 const relleno = (rango) => (rango === SIN_COLOR ? 'tb-zn' : `tb-z${rango}`);
 const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
 const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+/** «mejoramiento/rehabilitación» puede seguir en otro renglón después de la barra: con la letra grande se partía por la mitad de una palabra. */
+const conBarras = (x) => x.split('/').map((p, i) => (i ? html`/<wbr>${p}` : p));
 /** «4515 conexiones», «4515 conexiones o más» si a algún corte le falta la cifra, o que no hay ninguna. */
 const conexiones = ({ conexiones: k, parcial }) => (k === null ? 'conexiones sin dato' : `${n(k, 'conexión', 'conexiones')}${parcial ? ' o más' : ''}`);
 const cifra = (v) => (v === null ? 'sin dato' : fmtNumber(v));
@@ -30,11 +32,11 @@ const datos = (v, ahora) => html`<ul class="tb-datos">
 
 const barra = (valor, mayor, rango) => html`<svg class="tb-barra" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="${relleno(rango)}" width="${valor ? Math.max(2, Math.round(100 * valor / mayor)) : 0}" height="8"/></svg>`;
 
-const linea = (mayor, ahora) => (l) => html`<li>${color(l.rango)}<span><strong>${l.distrito}</strong>${l.cuantos > 1 ? ` (${l.cuantos} cortes)` : ''}<span class="tb-linea">${mayuscula(l.causas.join('; '))}. <span class="tb-junto">Vuelve ${momento(l.fin, ahora)}</span></span></span>${barra(l.conexiones, mayor, l.rango)}<b>${cifra(l.conexiones)}${l.parcial ? ' o más' : ''}</b></li>`;
+const linea = (mayor, ahora) => (l) => html`<li>${color(l.rango)}<span><strong>${l.distrito}</strong>${l.cuantos > 1 ? ` (${l.cuantos} cortes)` : ''}<span class="tb-linea">${conBarras(mayuscula(l.causas.join('; ')))}. <span class="tb-junto">Vuelve ${momento(l.fin, ahora)}</span></span></span>${barra(l.conexiones, mayor, l.rango)}<b>${cifra(l.conexiones)}${l.parcial ? ' o más' : ''}</b></li>`;
 
 const zona = (mayor, ahora) => (z) => html`<section class="tb-zona"><h3>${z.nombre} <span class="tb-nota">${n(z.cortes, 'corte', 'cortes')} · ${conexiones(z)}</span></h3><ul>${z.lineas.map(linea(mayor, ahora))}</ul></section>`;
 
-const anunciado = (ahora) => (c) => html`<li>${color(c.rango)}<span><strong>${c.distrito}</strong>${c.dentro && c.dentro !== c.distrito ? html` <span class="tb-fuente">${c.dentro}</span>` : ''}<span class="tb-linea">${mayuscula(momento(c.inicio, ahora))} a ${momento(c.fin, ahora)}. ${mayuscula(c.causa)}</span></span><b>${cifra(c.conexiones)}</b></li>`;
+const anunciado = (ahora) => (c) => html`<li>${color(c.rango)}<span><strong>${c.distrito}</strong>${c.dentro && c.dentro !== c.distrito ? html` <span class="tb-fuente">${c.dentro}</span>` : ''}<span class="tb-linea">${mayuscula(momento(c.inicio, ahora))} a ${momento(c.fin, ahora)}. ${conBarras(mayuscula(c.causa))}</span></span><b>${cifra(c.conexiones)}</b></li>`;
 
 function resumen(v, ahora) {
   const mayor = Math.max(1, ...v.zonas.flatMap((z) => z.lineas.map((l) => l.conexiones ?? 0)));

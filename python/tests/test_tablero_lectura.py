@@ -21,12 +21,14 @@ TODO = {"tamano": 200, "contraste": "mas", "letra": "legible", "espacio": "mas",
 ESTILOS = ["informe", "prensa", "control", "senal", "fichas"]
 PANTALLAS = ["", "#/viene", "#/detalle", "#/indicadores"]
 RAIZ = "() => parseFloat(getComputedStyle(document.documentElement).fontSize)"
+#: Los atributos que «Lectura» deja en la página.
+PUESTO = "() => ({ ...document.documentElement.dataset })"
 #: Lo que se corta sin poder correrse, lo que se sale de su sección, las palabras partidas en dos renglones y si la página se corre de lado.
 FALTAS = """() => {
   const se = (e) => e.checkVisibility() && !e.closest('svg, .visually-hidden, .tb-cinta-via, .tb-detalle, .tb-mapa-t, .tb-sub');
   const nombre = (e) => e.className || e.tagName, van = [], raiz = document.querySelector('dialog[open]') || document.querySelector('.tb-main');
   for (const e of raiz.querySelectorAll('*')) {
-    if (!se(e) || !e.clientWidth || e.matches('select')) continue; // un «select» cerrado corta su texto en todo navegador; abierto se lee entero
+    if (!se(e) || e.clientWidth < 2 || e.matches('select')) continue; // un «select» cerrado corta su texto en todo navegador; abierto se lee entero
     const c = getComputedStyle(e);
     for (const [eje, sobra] of [['overflowX', e.scrollWidth - e.clientWidth], ['overflowY', e.scrollHeight - e.clientHeight]]) if (/hidden|clip/.test(c[eje]) && sobra > 2) van.push(`cortado: ${nombre(e)}`);
     const p = e.closest('.tb-panel');
@@ -42,6 +44,7 @@ FALTAS = """() => {
     }
   }
   if (document.documentElement.scrollWidth > innerWidth) van.push(`de lado: ${document.documentElement.scrollWidth - innerWidth} px`);
+  if (raiz.open && raiz.scrollWidth > raiz.clientWidth) van.push(`de lado: la ventana, ${raiz.scrollWidth - raiz.clientWidth} px`);
   return [...new Set(van)];
 }"""
 
@@ -190,7 +193,9 @@ def test_el_modo_sala_y_el_papel_no_cambian_de_medidas(abre, dia_real):  # noqa:
         papel = page.evaluate(MEDIDAS)
         page.evaluate("dispatchEvent(new Event('afterprint'))")
         page.emulate_media(media="screen")
+        assert page.evaluate(PUESTO) == ({} if not lectura else {"tamano": "200", "contraste": "mas", "letra": "legible", "espacio": "mas", "quieto": "si", "amplia": "si"})
         _en_sala(page)
+        assert page.evaluate(PUESTO) == ({} if not lectura else {"contraste": "mas", "quieto": "si"})  # en la sala valen esos dos
         dice[len(lectura)] = papel, page.evaluate(MEDIDAS)
     assert dice[0] == dice[len(TODO)]
 
@@ -205,3 +210,94 @@ def test_vale_en_el_ingreso_y_un_guardado_roto_no_impide_entrar(abre, dia_real):
         expect(page.locator("#ingreso")).to_be_visible()
         assert page.evaluate(RAIZ) >= antes * veces - 0.1
         assert page.evaluate(FALTAS) == []
+
+
+#: Las páginas sin cuenta y lo que muestra cada una cuando terminó de llegar.
+PUBLICAS = {"agua": ".te-detalle", "vias": ".te-detalle", "combustible": ".te-detalle", "medicinas": ".te-detalle", "precios": ".te-detalle", "protestas": ".te-detalle",
+            "dengue": ".den-lista", "tormentas": "[data-clase]"}
+
+
+def _publica(page, cual: str) -> None:
+    page.evaluate("(c) => { location.hash = `#/publico/${c}`; }", cual)
+    page.locator(f"#publica {PUBLICAS[cual]}").first.wait_for()
+    page.wait_for_load_state("networkidle")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("cual", PUBLICAS)
+def test_las_paginas_publicas_tambien_se_agrandan_en_un_telefono(abre, dia_real, cual):  # noqa: F811
+    """Al doble, «Agua» medía 51 613 px de alto, con una letra por renglón: la prueba de las pantallas con cuenta no la miraba."""
+    page, _ = abre(dia_real, ancho=390, alto=844)
+    faltas = {}
+    for lectura in ({}, {"tamano": 150}, {"tamano": 200}, {"espacio": "mas"}):
+        page.evaluate("location.hash = ''")
+        _lee(page, **lectura)
+        _publica(page, cual)
+        faltas[json.dumps(lectura)] = page.evaluate(FALTAS)
+    assert faltas == dict.fromkeys(faltas, [])
+
+
+@pytest.mark.browser
+def test_el_detalle_agrandado_no_parte_una_cifra_ni_esconde_el_boton_de_cerrar(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real, ancho=390, alto=844)
+    faltas = {}
+    for lectura in ({}, {"tamano": 200}, {"espacio": "mas"}):
+        _lee(page, **lectura)
+        temas = page.locator("[data-seccion='afuera'] .tb-tema-cab [data-tema]")
+        assert temas.count() == 5
+        for boton in temas.all():
+            boton.click()
+            expect(page.locator("#detalle").get_by_role("button", name="Cerrar")).to_be_in_viewport(ratio=1)
+            faltas[f"{lectura} {boton.inner_text()}"] = page.evaluate(FALTAS)
+            page.locator("#detalle").get_by_role("button", name="Cerrar").click()
+    assert faltas == dict.fromkeys(faltas, [])
+
+
+@pytest.mark.browser
+def test_al_salir_de_la_sala_vuelve_la_letra_elegida_en_el_ingreso_y_en_una_pagina_publica(abre, dia_real):  # noqa: F811
+    page, api = abre(dia_real, ancho=1920, alto=1080)
+    _lee(page, tamano=150)
+    grande = page.evaluate(RAIZ)
+    _en_sala(page)
+    assert page.evaluate(RAIZ) < grande
+    _publica(page, "agua")
+    assert page.evaluate(RAIZ) == grande  # la sala espera detrás: aquí lee una persona
+    page.evaluate("location.hash = ''")
+    expect(page.locator("html.tb-sala")).to_have_count(1)
+    assert "tamano" not in page.evaluate(PUESTO)
+    api.sesion = False
+    page.locator("[data-salir]").click()
+    expect(page.locator("#ingreso")).to_be_visible()
+    assert page.evaluate(RAIZ) == grande
+
+
+@pytest.mark.browser
+def test_sin_ingresar_el_papel_sale_igual_y_llega_lo_que_se_elige_en_otra_pestana(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real, sesion=False)
+    antes = page.evaluate(RAIZ)
+    otra = page.context.new_page()
+    otra.goto(page.url.split("/tablero/")[0] + "/tablero/tablero.css")
+    otra.evaluate("(l) => localStorage.setItem('enso-tablero-preferencias-v1', JSON.stringify({ v: 1, orden: {}, plegadas: [], ocultos: {}, lectura: l }))", {"tamano": 200, "contraste": "mas"})
+    expect(page.locator("html[data-tamano='200'][data-contraste='mas']")).to_have_count(1)
+    assert page.evaluate(RAIZ) >= antes * 2 - 0.1
+    _publica(page, "dengue")
+    reglas = "() => [...document.styleSheets].flatMap((h) => [...h.cssRules]).filter((r) => r.media).map((r) => r.media.mediaText)"
+    en_pantalla = page.evaluate(reglas)
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    assert not {"tamano", "amplia"} & set(page.evaluate(PUESTO))
+    en_papel = page.evaluate(reglas)
+    page.evaluate("dispatchEvent(new Event('afterprint'))")
+    assert page.evaluate(PUESTO)["tamano"] == "200" and page.evaluate(reglas) == en_pantalla
+    assert "(max-width: 1099px)" in en_papel and "(max-width: 1099px)" not in en_pantalla
+
+
+@pytest.mark.browser
+def test_agrandar_y_despues_maximizar_la_ventana_deja_al_dia_lo_que_dice(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real, ancho=1366, alto=768)
+    ventana = _abre_ventana(page)
+    expect(ventana.get_by_text("De izquierda a derecha").first).to_be_visible()
+    for _ in range(3):
+        ventana.get_by_role("button", name="Letra más grande").click()
+    expect(ventana.get_by_text("De arriba abajo").first).to_be_visible()
+    page.set_viewport_size({"width": 1920, "height": 1080})
+    expect(ventana.get_by_text("De izquierda a derecha").first).to_be_visible()

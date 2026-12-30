@@ -54,6 +54,15 @@
   /* Una tabla conserva sus columnas y sus palabras enteras: se corre de lado dentro de su región, que ya se alcanza con el teclado. */
   [data-amplia] body.tb .tb-tabla :is(th, td, th *, td *) { overflow-wrap: normal; } [data-amplia] .tb-detalle { overflow-x: auto; }
   [data-amplia] .tb-cinta-rotulo { flex: 1 1 100%; }
+  /* La ventana de un detalle es más angosta que la página: el número, a todo el ancho y sin partirse, y su «i» y su flecha debajo; «Cerrar», debajo del título. */
+  [data-amplia] body.tb .tb-kpi .tb-num > b { white-space: nowrap !important; }
+  [data-amplia] body.tb .tb-dialogo :is(.tb-kpi, .tb-dialogo-cab) { flex-wrap: wrap; } [data-amplia] body.tb .tb-dialogo .tb-kpi .tb-num { flex: 1 1 100%; } [data-amplia] body.tb .tb-dialogo-cuerpo { padding-inline: 0.5rem; }
+  [data-amplia] body.tb .tb-dialogo :is(li, label):has(> select) { flex-wrap: wrap; } [data-amplia] body.tb .tb-dialogo select { max-width: 100%; }
+  /* Las páginas públicas y las tablas que en el teléfono son fichas: cada ficha en una sola columna, y ninguna caja más ancha que la pantalla. */
+  [data-amplia] body.tb .te-detalle .tb-tabla:not(.tb-horario, .tb-vias-tabla) tr { grid-template-columns: minmax(0, 1fr); }
+  [data-amplia] body.tb :is(.tb-agua, .tb-vias) .tb-zona li, [data-amplia] body.tb .tb-tabla tr { grid-template-columns: minmax(0, 1fr); }
+  [data-amplia] body.tb :is(.te-detalle, .tb-zona) { padding-inline: 0.4rem; } [data-amplia] body.tb :is(.tb-datos, .tb-disenos) { grid-template-columns: minmax(0, 1fr); }
+  [data-amplia] body.tb [data-subpestana='tormentas'] :is(label, input, select) { min-width: 0; max-width: 100%; } [data-amplia] body.tb [data-subpestana='tormentas'] input { width: 100%; }
 }
 @media screen and (max-height: 760px) {
   /* Con la letra grande, la cabecera y el pie de la ventana se comían la pantalla: se corren con lo demás. */
@@ -72,7 +81,7 @@
   :root[data-espacio='mas'] body.tb p:not(:last-child) { margin-bottom: 2em; }
 
   /* --- Sin movimiento, como con «reducir movimiento» en el equipo --- */
-  :root[data-quieto='si'] :is(*, ::before, ::after) { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  :root[data-quieto='si'], :root[data-quieto='si'] *, :root[data-quieto='si'] *::before, :root[data-quieto='si'] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
 .tb-tamano { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; }
