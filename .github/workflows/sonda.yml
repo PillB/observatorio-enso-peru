@@ -1,4 +1,4 @@
-# Sonda temporal: captura respuestas públicas para pruebas. No se une y se borra al terminar. No usa secretos ni envía nada.
+# Sonda temporal: lee memorias guardadas del robot (datos públicos) para repasar semanas pasadas. No se une. No usa secretos.
 name: sonda-frescura
 on:
   push:
@@ -8,10 +8,485 @@ permissions:
 jobs:
   sonda:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: sonda
-      - run: python3 sonda/captura.py
+      - run: mkdir -p "$RUNNER_TEMP/m"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52838913483-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T210011Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52821306492-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T191511Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52808204902-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T180017Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52805563548-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T174511Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52791093090-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T162423Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52781081011-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T152925Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52773043050-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T144456Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52757646065-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T131510Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52743139409-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T114510Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52731818352-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T103350Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52726358719-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T100010Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52712210811-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T083010Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52699948323-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T070520Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52693091950-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T061510Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52681343151-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T044510Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52670344578-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T032207Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52667025567-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T025754Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52665356673-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T024510Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52652922331-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T011519Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52650878966-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T010121Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52649502587-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-30T005152Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52640451274-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T235140Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52627503718-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T222802Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52624968674-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T221222Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52610580737-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T204739Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52609911346-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T204350Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52605192801-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T201704Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52597827311-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T193509Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52596214520-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T192601Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52583280885-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T181359Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52572286070-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T171339Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52566233229-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T164057Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52565694675-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T163800Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52552916219-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T153011Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52536291777-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T140011Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52520903629-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T123010Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52506210469-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T110010Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52491562258-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T093010Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52479357466-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T081215Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52477535850-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T080011Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52464847748-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T063010Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52452312695-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T045447Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52447743345-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T041908Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52445051749-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T035816Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52443381006-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T034510Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52432383421-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T022116Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52430465061-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T020639Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52423949619-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T011755Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52421484775-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T010022Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52420831970-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-29T005527Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52408983581-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-28T233135Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52395022831-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-28T220256Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52371942276-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-28T194647Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52369804687-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-28T193422Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52359171318-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-28T183340Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52356911064-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-28T182051Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52342138414-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-28T165727Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52338071666-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-28T163431Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52311412403-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-28T140637Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52310918638-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-28T140348Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52236924941-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-28T060804Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52191887353-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-28T000141Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52165031477-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-27T201215Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52132196749-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-27T154404Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52082882897-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-27T084108Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52040660922-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-27T015235Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-52017434019-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-26T222147Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-51988781069-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-26T181910Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-51954473451-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-26T132850Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-51907978858-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-26T061604Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-51869393182-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-26T001446Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-51840728518-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-25T200423Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-51798914906-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-25T142140Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-51797292051-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-25T140839Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-51790097642-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-25T130938Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-51736082621-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-25T060045Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-51713383673-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-25T025909Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-51692052480-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-25T001241Z.json"'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-51685413292-1
+      - run: '[ ! -f "$RUNNER_TEMP/tablero-estado.json" ] || mv "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/m/2026-12-24T232056Z.json"'
+      - run: python3 sonda/memorias.py "$RUNNER_TEMP/m"
