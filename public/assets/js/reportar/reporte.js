@@ -20,7 +20,9 @@ export const GRAVEDADES = [
   ['molesta', 'Molesta', 'Se puede seguir, con más trabajo.'],
   ['detalle', 'Detalle', 'Conviene arreglarlo y no estorba.'],
 ];
-export const VISTAS = ['', 'costero', 'pacifico', 'oceano', 'mapa', 'historia', 'memoria', 'noticias', 'datos', 'metodologia', 'asistente', 'boletin', 'zona'];
+/** Las pestañas del sitio, como las nombra el menú. */
+export const NOMBRE_VISTA = { '': 'Resumen', costero: 'El Niño Costero', pacifico: 'Pacífico', oceano: 'Océano y atmósfera', mapa: 'Mapa', historia: 'Historia', memoria: 'Memoria de desastres', noticias: 'Noticias', datos: 'Datos', metodologia: 'Metodología', asistente: 'Asistente', boletin: 'Boletín', zona: 'Mi zona' };
+export const VISTAS = Object.keys(NOMBRE_VISTA);
 /** Los textos que escribe la persona y su largo máximo. */
 export const TEXTOS = { titulo: 120, paso: 4000, esperado: 2000, pasos: 2000 };
 export const MAX_IMAGENES = 2;

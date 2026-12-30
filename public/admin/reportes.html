@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reportes de problemas</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/app.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="tablero.css">
+  <link rel="stylesheet" href="reportes.css">
+  <script type="module" src="consola.js"></script>
+  <script type="module" src="reportes.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../" title="Volver al sitio público"><img src="../favicon.svg" width="32" height="32" alt=""><span><span class="brand-name">Reportes de problemas</span><span class="brand-tag">Observatorio ENSO Perú · lo que encontró quien usa el sitio</span></span></a>
+      <div class="header-actions" id="t-sesion" hidden>
+        <nav class="gc-nav" aria-label="Consolas"><a href="./">Lugares</a><a href="documentos.html">Documentos</a><a href="analitica.html">Analítica</a><a href="tablero.html">Tablero</a><a href="reportes.html" aria-current="page">Reportes</a></nav>
+        <span class="muted small" id="t-quien"></span>
+        <button type="button" class="btn" id="t-salir">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="gc-main">
+    <p id="t-estado" class="gc-status" role="status" aria-live="polite"></p>
+
+    <section id="t-ingreso" class="gc-card gc-login" hidden>
+      <h1>Ingresar</h1>
+      <p class="muted" id="t-motivo" role="status">La misma cuenta del tablero, si le dieron el permiso de probar el sitio o de supervisar los reportes. Cada cambio queda con su usuario y la hora.</p>
+      <p class="muted small">Con cada ingreso, intento, consulta, cambio, subida, descarga o salida se guardan la hora y la dirección IP en Cloudflare, una empresa de Estados Unidos, para detectar un uso ajeno; la IP se borra al mes de ese registro y, después, de sus copias de seguridad. De cada ingreso se guardan también, ese mismo mes, la ciudad aproximada, la red y el tipo de navegador. Quien administra ve esos datos, y el nombre y el correo de cada cuenta.</p>
+      <form id="t-ingreso-form" autocomplete="on" novalidate>
+        <label for="t-usuario">Usuario</label>
+        <input id="t-usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40">
+        <label for="t-clave">Contraseña</label>
+        <input id="t-clave" name="password" type="password" autocomplete="current-password" required maxlength="200">
+        <p id="t-ingreso-error" class="gc-error" role="alert"></p>
+        <button type="submit" class="btn btn-primary">Ingresar</button>
+      </form>
+      <p class="muted small gc-back"><a href="../">Volver al sitio público</a>, que no necesita usuario.</p>
+    </section>
+
+    <div id="t-app" hidden>
+      <h1 id="r-titulo" class="r-titulo" tabindex="-1">Reportes de problemas</h1>
+      <p id="r-espera" class="tc-aviso" hidden></p>
+      <nav id="r-estados" class="gc-tabs" aria-label="Estado de los reportes"></nav>
+      <form id="r-buscar" class="gc-filters" role="search">
+        <div class="gc-search"><label for="r-q">Buscar en los reportes</label><input id="r-q" type="search" maxlength="80" autocomplete="off"></div>
+        <button type="submit" class="btn">Buscar</button>
+        <span id="r-bajar" class="gc-actions" hidden><button type="button" class="btn" data-forma="csv">Descargar CSV</button><button type="button" class="btn" data-forma="json">Descargar JSON</button></span>
+      </form>
+      <div id="r-vista"></div>
+    </div>
+  </main>
+  <noscript><p>La consola necesita JavaScript.</p></noscript>
+</body>
+</html>

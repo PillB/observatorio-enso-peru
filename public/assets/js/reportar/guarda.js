@@ -1,4 +1,4 @@
-// Los reportes y el borrador, en este navegador (IndexedDB: las imágenes no caben en localStorage). Nada sale de aquí solo.
+// Los reportes y el borrador, en este navegador (IndexedDB: las imágenes no caben en localStorage), y qué se envió de cada uno.
 // Si el navegador no deja guardar, se usa la memoria de la página y `seguro` queda en falso: la ventana lo avisa antes de escribir.
 
 const pedido = (r) => new Promise((ok, mal) => { r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); });
@@ -6,8 +6,11 @@ const hecho = (tx) => new Promise((ok, mal) => { tx.oncomplete = () => ok(); tx.
 
 function abreBase() {
   return new Promise((ok, mal) => {
-    const r = indexedDB.open('enso-reportes', 1);
-    r.onupgradeneeded = () => { r.result.createObjectStore('reportes', { keyPath: 'id' }); r.result.createObjectStore('borrador'); };
+    const r = indexedDB.open('enso-reportes', 2);
+    r.onupgradeneeded = ({ oldVersion }) => {
+      if (oldVersion < 1) { r.result.createObjectStore('reportes', { keyPath: 'id' }); r.result.createObjectStore('borrador'); }
+      r.result.createObjectStore('envios', { keyPath: 'id' }); // versión 2: qué se envió, con qué número y qué falta
+    };
     r.onsuccess = () => ok(r.result);
     r.onerror = () => mal(r.error);
     r.onblocked = () => mal(new Error('otra pestaña tiene abierta una versión anterior'));
@@ -33,7 +36,10 @@ class EnBase {
     });
   }
 
-  borra(id) { return this.tx('reportes', 'readwrite', (tx) => tx.objectStore('reportes').delete(id)); }
+  borra(id) { return this.tx(['reportes', 'envios'], 'readwrite', (tx) => { tx.objectStore('reportes').delete(id); tx.objectStore('envios').delete(id); }); }
+
+  async envios() { return pedido(this.db.transaction('envios').objectStore('envios').getAll()); }
+  anotaEnvio(e) { return this.tx('envios', 'readwrite', (tx) => tx.objectStore('envios').put(e)); }
 
   async borrador() {
     const t = this.db.transaction('borrador').objectStore('borrador');
@@ -55,10 +61,12 @@ class EnBase {
 
 /** Lo mismo, solo mientras la página esté abierta. */
 export class EnMemoria {
-  constructor() { Object.assign(this, { seguro: false, m: new Map(), b: null }); }
+  constructor() { Object.assign(this, { seguro: false, m: new Map(), e: new Map(), b: null }); }
   async lista() { return [...this.m.values()]; }
   async agrega(reportes, quitaBorrador = false) { reportes.forEach((r) => this.m.set(r.id, r)); if (quitaBorrador) this.b = null; }
-  async borra(id) { this.m.delete(id); }
+  async borra(id) { this.m.delete(id); this.e.delete(id); }
+  async envios() { return [...this.e.values()]; }
+  async anotaEnvio(e) { this.e.set(e.id, e); }
   async borrador() { return this.b; }
   async ponBorrador(b) { this.b = b; }
 }

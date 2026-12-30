@@ -15,7 +15,7 @@ export function pedida(hash, lista) {
 const enlace = (actual) => (s) => html`<a href="#/publico/${s.id}" ${s.id === actual ? html`aria-current="page"` : ''}>${s.nombre}</a>`;
 
 const marco = (p, lista) => html`<header class="tb-cab"><div class="tb-cab-1"><h1>${p.sub ? p.sub.nombre : 'Datos públicos'}</h1></div>
-  <div class="tb-cab-2"><nav class="tb-nav tb-nav-pub" aria-label="Datos públicos">${lista.map(enlace(p.id))}<a href="#/">Pantallas (con cuenta)</a></nav></div></header>
+  <div class="tb-cab-2"><nav class="tb-nav tb-nav-pub" aria-label="Datos públicos">${lista.map(enlace(p.id))}<a href="#/">Pantallas (con cuenta)</a></nav>${p.sub?.pantalla ? html`<div class="tb-botones"><span data-vista-suya></span><button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button></div>` : ''}</div></header>
   <div class="tb-avisos" role="status"></div><div class="tb-publica" data-subpestana="${p.id}"></div>`;
 
 /** Un paso con nombre: si falla, el error dice cuál fue. */
@@ -38,15 +38,16 @@ function pideEstilo(doc, archivo) {
   });
 }
 
-async function monta({ sub, resto }, caja, anota) {
+async function monta({ sub, resto }, caja, anota, empieza) {
   if (sub.estilo) await paso('no cargó su hoja de estilo', () => pideEstilo(caja.ownerDocument, sub.estilo));
   const modulo = await paso('no cargó su módulo', sub.carga);
   if (typeof modulo.montar !== 'function') throw new Error('su módulo no exporta «montar(caja, { resto, anota })»');
-  if (caja.isConnected) await paso('falló al dibujarse', () => modulo.montar(caja, { resto, anota }));
+  if (caja.isConnected) await paso('falló al dibujarse', () => modulo.montar(caja, { resto, anota, ...(sub.pantalla && { vista: empieza(sub, caja) }) }));
 }
 
-/** abre(hash) dibuja la subpestaña que pide la dirección y dice si pedía alguna. Repetir la misma dirección no la rehace. */
-export function anfitrion({ raiz, lista, reloj = globalThis, direccion = globalThis.location, historia = globalThis.history, registra = console.error }) {
+/** abre(hash) dibuja la subpestaña que pide la dirección y dice si pedía alguna. Repetir la misma dirección no la rehace.
+ * ``empieza(sub, caja)`` y ``termina()``: la vista personal de una que declara sus secciones (pantalla-suya.js). */
+export function anfitrion({ raiz, lista, reloj = globalThis, direccion = globalThis.location, historia = globalThis.history, registra = console.error, empieza = () => null, termina = () => {} }) {
   let abierta = null;
 
   /** Para la subpestaña que cambia lo que muestra sin rehacerse: deja ``resto`` en la dirección, y así se guarda o se envía.
@@ -59,6 +60,7 @@ export function anfitrion({ raiz, lista, reloj = globalThis, direccion = globalT
   };
 
   function cierra() {
+    if (abierta) termina();
     abierta = null;
     raiz.replaceChildren();
     return false;
@@ -71,7 +73,7 @@ export function anfitrion({ raiz, lista, reloj = globalThis, direccion = globalT
     dice(`Cargando «${p.sub.nombre}»…`);
     const lento = reloj.setTimeout(() => dice(`«${p.sub.nombre}» sigue cargando después de ${TARDA / 1e3} segundos. Revise la conexión o recargue la página.`), TARDA);
     try {
-      await monta(p, caja, anotador(p, caja));
+      await monta(p, caja, anotador(p, caja), empieza);
       dice('');
     } catch (e) {
       registra(`Tablero, subpestaña «${p.id}»:`, e);
@@ -86,6 +88,7 @@ export function anfitrion({ raiz, lista, reloj = globalThis, direccion = globalT
     const p = pedida(hash, lista);
     if (!p) return cierra();
     if (abierta === hash) return true;
+    termina();
     abierta = hash;
     raiz.innerHTML = String(marco(p, lista));
     llena(p);

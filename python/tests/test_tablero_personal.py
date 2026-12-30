@@ -26,6 +26,7 @@ from test_tablero_pantallas import (  # noqa: F401
     _callan,
     _lleno,
     abre,
+    asentada,
     firefox,
     sitio,
     webkit,
@@ -38,7 +39,7 @@ expect = pytest.importorskip("playwright.sync_api").expect
 
 CLAVE = "enso-tablero-preferencias-v1"
 WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
-BASE = {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "diseno": "temas", "numeros": {}, "formulas": [], "niveles": {}, "anchos": {}, "marcas": False, "estilo": "actual", "modo": "", "efectos": [], "periodo": "hoy", "lectura": {}}
+BASE = {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "diseno": "temas", "numeros": {}, "formulas": [], "niveles": {}, "anchos": {}, "marcas": False, "estilo": "actual", "modo": "", "efectos": [], "periodo": "hoy", "lectura": {}, "pantallas": {}}
 #: Las secciones de la página por su lugar en la pantalla: arriba antes que abajo, izquierda antes que derecha.
 A_LA_VISTA = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) [data-seccion]')].map((e) => ({ id: e.dataset.seccion, r: e.getBoundingClientRect() }))
   .sort((a, b) => Math.abs(a.r.top - b.r.top) > 4 ? a.r.top - b.r.top : a.r.left - b.r.left).map((x) => x.id)"""
@@ -117,7 +118,7 @@ def _pon(page, pref) -> None:
     page.reload()
     page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)")
     page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")
-    page.wait_for_load_state("networkidle")  # como en ``abre``: adelantar el reloj vence lo que todavía se está leyendo
+    asentada(page)
 
 
 def _abre_ventana(page):
