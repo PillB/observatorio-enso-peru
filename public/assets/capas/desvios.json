@@ -1,0 +1,2240 @@
+{
+ "revisado": "2026-12-30",
+ "mapaOficial": "https://alertasviales.sutran.gob.pe/",
+ "cobertura": {
+  "01": "2026-12-30",
+  "02": "2026-12-30",
+  "03": "2026-12-30",
+  "04": "2026-12-30",
+  "05": "2026-12-30",
+  "06": "2026-12-30",
+  "07": "2026-12-30",
+  "08": "2026-12-30",
+  "09": "2026-12-30",
+  "10": "2026-12-30",
+  "11": "2026-12-30",
+  "12": "2026-12-30",
+  "13": "2026-12-30",
+  "14": "2026-12-30",
+  "15": "2026-12-30",
+  "16": "2026-12-30",
+  "17": "2026-12-30",
+  "18": "2026-12-30",
+  "19": "2026-12-30",
+  "20": "2026-12-30",
+  "21": "2026-12-30",
+  "22": "2026-12-30",
+  "23": "2026-12-30",
+  "24": "2026-12-30",
+  "25": "2026-12-30"
+ },
+ "faltan": {
+  "02": "El mapa de Sutran tiene además un grupo de rutas llamado «Áncash», que no se pudo leer.",
+  "06": "El mapa de Sutran tiene además un grupo de rutas llamado «Cajamarca», que no se pudo leer.",
+  "09": "El mapa de Sutran tiene además un grupo de rutas llamado «Huancavelica», que no se pudo leer.",
+  "10": "El mapa de Sutran tiene además un grupo de rutas llamado «Huánuco», que no se pudo leer.",
+  "12": "El mapa de Sutran tiene además un grupo de rutas llamado «Dv. Las Vegas - Tarma - La Merced - Satipo», que no se pudo leer.",
+  "13": "El mapa de Sutran tiene además un grupo de rutas llamado «La Libertad», que no se pudo leer.",
+  "14": "El mapa de Sutran tiene además un grupo de rutas llamado «Lambayeque (Puente Reque)», que no se pudo leer.",
+  "15": "La ATU anunció 21 puntos para los buses; las notas que se pudieron leer describen 18.",
+  "20": "El mapa de Sutran tiene además un grupo de rutas llamado «Tumbes - Piura», que no se pudo leer.",
+  "22": "El mapa de Sutran tiene además un grupo de rutas llamado «San Martín», que no se pudo leer.",
+  "24": "El mapa de Sutran tiene además un grupo de rutas llamado «Tumbes - Piura», que no se pudo leer."
+ },
+ "rutas": [
+  {
+   "id": "atu-castilla-dos-de-mayo",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Bypass de las plazas Castilla y Dos de Mayo",
+   "codigo": "150101",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Parte superior de la av. Alfonso Ugarte"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-tingo-maria",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Parte baja del puente Tingo María",
+   "codigo": "150105",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Parte superior, sin bajar al paso a desnivel"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ],
+   "nota": "Las notas que resumen el plan no dejan claro el nombre de la avenida."
+  },
+  {
+   "id": "atu-la-marina-brasil",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Puente de la av. La Marina con la av. Brasil",
+   "codigo": "150121",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Hacia Magdalena",
+     "por": [
+      "Av. Vivanco",
+      "Av. Sucre",
+      "Jr. Junín"
+     ]
+    },
+    {
+     "hacia": "Hacia el centro",
+     "por": [
+      "Av. Javier Prado Oeste",
+      "Av. Juan de Aliaga",
+      "Av. Gregorio Escobedo",
+      "Av. San Felipe"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-angamos",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Bypass de Angamos",
+   "codigo": "1501",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Parte alta de la av. Primavera",
+      "Av. Angamos"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-benavides",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Puente Benavides",
+   "codigo": "1501",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      "Vía elevada de la Panamericana Sur"
+     ]
+    },
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      "Av. Circunvalación",
+      "Av. Agustín La Rosa Lozano"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-higuereta",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Óvalo Higuereta",
+   "codigo": "1501",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Parte superior de la av. Benavides",
+      "Av. Tomás Marsano",
+      "Av. Santiago de Surco"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-san-juan",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Paso a desnivel de la av. San Juan",
+   "codigo": "150133",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Parte superior de la av. Los Héroes"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-pachacutec",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Bypass de la av. Pachacútec",
+   "codigo": "150143",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Av. Nicolás de Piérola",
+      "Av. La Unión",
+      "Parte superior de la av. Pachacútec"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-separadora-el-sol",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Av. Separadora Industrial con la av. El Sol",
+   "codigo": "1501",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Av. Central",
+      "Av. Solidaridad",
+      "Vía auxiliar de la av. Separadora Industrial"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-separadora-velasco",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Av. Separadora Industrial con la av. Juan Velasco Alvarado",
+   "codigo": "1501",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Av. Central",
+      "Av. Solidaridad",
+      "Vía auxiliar de la av. Separadora Industrial"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-huachipa",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Bypass de Huachipa",
+   "codigo": "1501",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Hacia Ate",
+     "por": [
+      "Av. Pedro Ruiz Gallo",
+      "Calle Guadalupe",
+      "Av. Las Torres"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-javier-prado-central",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Bypass de la Carretera Central con la av. Javier Prado",
+   "codigo": "1501",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Vía auxiliar de la av. Nicolás Ayllón"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-puente-piedra",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Óvalo Puente Piedra",
+   "codigo": "1501",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Vía auxiliar de la Panamericana Norte"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-infantas",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Óvalo Infantas",
+   "codigo": "1501",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Vía auxiliar de la Panamericana Norte"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-naranjal",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Óvalo Naranjal",
+   "codigo": "1501",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Vía auxiliar de la Panamericana Norte"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-universitaria",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Óvalo de la av. Universitaria",
+   "codigo": "1501",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      "Av. Alfredo Mendiola",
+      "Parte superior del óvalo Infantas"
+     ]
+    },
+    {
+     "hacia": "Sentido contrario",
+     "por": [
+      "Panamericana Norte",
+      "Óvalo Naranjal",
+      "Retorno a la av. Universitaria"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-tunel-gambetta",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Túnel de la av. Néstor Gambetta",
+   "codigo": "0701",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Av. Argentina",
+      "Av. Faucett"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "atu-gambetta-panamericana",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Bypass de la av. Gambetta con la Panamericana Norte",
+   "codigo": "1501",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "Hacia Ancón",
+     "por": [
+      "Calle Copacabana",
+      "Calle Playa Hermosa"
+     ]
+    },
+    {
+     "hacia": "Hacia el Callao",
+     "por": [
+      "Vía auxiliar de la Panamericana Norte"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-24",
+   "fuentes": [
+    "atu-andina",
+    "atu-infobae"
+   ]
+  },
+  {
+   "id": "corredor-morado-ricardo-palma",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Puente Ricardo Palma",
+   "codigo": "1501",
+   "porque": "Si se inunda la av. 9 de Octubre, en Acho, o el malecón Checa",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Túneles Santa Rosa y San Martín",
+      "Alcázar",
+      "Tacna",
+      "Caquetá",
+      "Alfonso Ugarte",
+      "9 de Diciembre",
+      "Grau"
+     ],
+     "parcial": true
+    }
+   ],
+   "vehiculos": "Buses del corredor Morado",
+   "emisor": "ATU",
+   "fecha": "2026-12-20",
+   "fuentes": [
+    "corredores-peruano",
+    "corredores-comercio"
+   ]
+  },
+  {
+   "id": "corredor-azul-santa-rosa",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Puente Santa Rosa",
+   "codigo": "1501",
+   "porque": "Si la lluvia inunda este punto",
+   "sentidos": [
+    {
+     "hacia": "Hacia el Rímac",
+     "por": [
+      "Nicolás de Piérola",
+      "Alfonso Ugarte",
+      "Morro de Arica",
+      "Alcázar",
+      "Prolongación Tacna"
+     ],
+     "parcial": true
+    },
+    {
+     "hacia": "Hacia el centro",
+     "por": [
+      "Morro de Arica",
+      "Caquetá",
+      "Alfonso Ugarte",
+      "Nicolás de Piérola"
+     ],
+     "parcial": true
+    }
+   ],
+   "vehiculos": "Buses del corredor Azul",
+   "emisor": "ATU",
+   "fecha": "2026-12-20",
+   "fuentes": [
+    "corredores-peruano",
+    "corredores-comercio"
+   ]
+  },
+  {
+   "id": "corredor-azul-28-de-julio",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Bypass 28 de Julio",
+   "codigo": "1501",
+   "porque": "Si la lluvia inunda este punto",
+   "sentidos": [
+    {
+     "hacia": "Hacia el Rímac",
+     "por": [
+      "Jr. Talara",
+      "Av. Brasil",
+      "Av. 9 de Diciembre"
+     ],
+     "parcial": true
+    },
+    {
+     "hacia": "Hacia Miraflores y Barranco",
+     "por": [
+      "9 de Diciembre",
+      "Guzmán Blanco",
+      "Salaverry",
+      "Cuba",
+      "Av. Arequipa"
+     ],
+     "parcial": true
+    }
+   ],
+   "vehiculos": "Buses del corredor Azul",
+   "emisor": "ATU",
+   "fecha": "2026-12-20",
+   "fuentes": [
+    "corredores-peruano",
+    "corredores-comercio"
+   ]
+  },
+  {
+   "id": "corredor-azul-arequipa",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Puente de la av. Arequipa con la av. Javier Prado",
+   "codigo": "1501",
+   "porque": "Si la lluvia inunda este punto",
+   "sentidos": [
+    {
+     "hacia": "Hacia el Rímac",
+     "por": [
+      "Petit Thouars"
+     ],
+     "parcial": true
+    },
+    {
+     "hacia": "Sentido contrario",
+     "por": [
+      "Arenales",
+      "Manuel Bañón"
+     ],
+     "parcial": true
+    }
+   ],
+   "vehiculos": "Buses del corredor Azul",
+   "emisor": "ATU",
+   "fecha": "2026-12-20",
+   "fuentes": [
+    "corredores-peruano",
+    "corredores-comercio"
+   ]
+  },
+  {
+   "id": "corredor-rojo-209",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Paso a desnivel de la av. Nicolás Ayllón (ruta 209)",
+   "codigo": "1501",
+   "porque": "Si la lluvia inunda este punto",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Av. Huarochirí",
+      "Av. Javier Prado",
+      "Calle Marsella"
+     ],
+     "parcial": true
+    }
+   ],
+   "vehiculos": "Buses del corredor Rojo",
+   "emisor": "ATU",
+   "fecha": "2026-12-20",
+   "fuentes": [
+    "corredores-peruano",
+    "corredores-comercio"
+   ]
+  },
+  {
+   "id": "corredor-rojo-201",
+   "tipo": "contingencia",
+   "estado": "previsto",
+   "lugar": "Paso a desnivel de la av. Nicolás Ayllón (ruta 201)",
+   "codigo": "1501",
+   "porque": "Si la lluvia inunda este punto",
+   "sentidos": [
+    {
+     "hacia": "Servicio recortado",
+     "por": [
+      "Llega solo hasta Prolongación Javier Prado con la calle Marsella, en Ate"
+     ]
+    }
+   ],
+   "vehiculos": "Buses del corredor Rojo",
+   "emisor": "ATU",
+   "fecha": "2026-12-20",
+   "fuentes": [
+    "corredores-peruano",
+    "corredores-comercio"
+   ]
+  },
+  {
+   "id": "metropolitano-puente-mexico",
+   "tipo": "contingencia",
+   "estado": "previsto",
+   "lugar": "Vía Expresa, puente México",
+   "codigo": "1501",
+   "porque": "Si el agua impide pasar por este punto",
+   "sentidos": [
+    {
+     "hacia": "Tramo norte",
+     "por": [
+      "De Chimpu Ocllo a la estación España"
+     ]
+    },
+    {
+     "hacia": "Tramo sur",
+     "por": [
+      "De Matellini a la estación Aramburú"
+     ]
+    }
+   ],
+   "vehiculos": "Buses del Metropolitano",
+   "emisor": "ATU",
+   "fecha": "2026-12-22",
+   "fuentes": [
+    "metro-republica",
+    "metro-caretas",
+    "metro-infobae"
+   ]
+  },
+  {
+   "id": "metropolitano-javier-prado",
+   "tipo": "contingencia",
+   "estado": "previsto",
+   "lugar": "Vía Expresa, av. Javier Prado",
+   "codigo": "1501",
+   "porque": "Si el agua impide pasar por este punto",
+   "sentidos": [
+    {
+     "hacia": "Tramo norte",
+     "por": [
+      "Hasta la estación Estadio Nacional"
+     ]
+    },
+    {
+     "hacia": "Tramo sur",
+     "por": [
+      "Hasta la estación Aramburú"
+     ]
+    }
+   ],
+   "vehiculos": "Buses del Metropolitano",
+   "emisor": "ATU",
+   "fecha": "2026-12-22",
+   "fuentes": [
+    "metro-republica",
+    "metro-caretas",
+    "metro-infobae"
+   ]
+  },
+  {
+   "id": "metropolitano-estacion-central",
+   "tipo": "contingencia",
+   "estado": "previsto",
+   "lugar": "Bypass Castilla y Dos de Mayo, o Estación Central",
+   "codigo": "1501",
+   "porque": "Si el agua impide pasar por este punto",
+   "sentidos": [
+    {
+     "hacia": "Desde el sur",
+     "por": [
+      "Hasta la estación Quilca, sin entrar a la Estación Central"
+     ]
+    },
+    {
+     "hacia": "Desde el norte",
+     "por": [
+      "Hasta la estación España, por la parte alta de las dos plazas"
+     ]
+    }
+   ],
+   "vehiculos": "Buses del Metropolitano",
+   "emisor": "ATU",
+   "fecha": "2026-12-22",
+   "fuentes": [
+    "metro-republica",
+    "metro-caretas",
+    "metro-infobae"
+   ]
+  },
+  {
+   "id": "metropolitano-via-expresa",
+   "tipo": "contingencia",
+   "estado": "previsto",
+   "lugar": "Toda la Vía Expresa",
+   "codigo": "1501",
+   "porque": "Si el agua impide pasar por este punto",
+   "sentidos": [
+    {
+     "hacia": "Tramo sur",
+     "por": [
+      "De Matellini a la estación Plaza de Flores"
+     ]
+    },
+    {
+     "hacia": "Tramo norte",
+     "por": [
+      "De Chimpu Ocllo a la estación España"
+     ]
+    }
+   ],
+   "vehiculos": "Buses del Metropolitano",
+   "emisor": "ATU",
+   "fecha": "2026-12-22",
+   "fuentes": [
+    "metro-republica",
+    "metro-caretas",
+    "metro-infobae"
+   ]
+  },
+  {
+   "id": "alimentador-puente-piedra",
+   "tipo": "contingencia",
+   "estado": "previsto",
+   "lugar": "Panamericana Norte con el malecón Chillón, en el río Chillón",
+   "codigo": "1501",
+   "porque": "Si el agua impide pasar por este punto",
+   "sentidos": [
+    {
+     "hacia": "Servicio recortado",
+     "por": [
+      "Llega solo hasta la av. Alfredo Mendiola con la calle D"
+     ]
+    }
+   ],
+   "vehiculos": "Alimentadores del Metropolitano, ruta Puente Piedra",
+   "emisor": "ATU",
+   "fecha": "2026-12-22",
+   "fuentes": [
+    "metro-republica",
+    "metro-caretas",
+    "metro-infobae"
+   ]
+  },
+  {
+   "id": "alimentador-ensenada-puente",
+   "tipo": "contingencia",
+   "estado": "previsto",
+   "lugar": "Puente de La Ensenada",
+   "codigo": "1501",
+   "porque": "Si el agua impide pasar por este punto",
+   "sentidos": [
+    {
+     "hacia": "Servicio recortado",
+     "por": [
+      "Llega solo hasta la av. Honradez con la av. Cordialidad"
+     ]
+    }
+   ],
+   "vehiculos": "Alimentadores del Metropolitano, ruta La Ensenada",
+   "emisor": "ATU",
+   "fecha": "2026-12-22",
+   "fuentes": [
+    "metro-republica",
+    "metro-caretas",
+    "metro-infobae"
+   ]
+  },
+  {
+   "id": "alimentador-ensenada-trebol",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Trébol de la av. Universitaria",
+   "codigo": "1501",
+   "porque": "Si el agua impide pasar por este punto",
+   "sentidos": [
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      "Naranjal",
+      "Universitaria"
+     ],
+     "parcial": true
+    },
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      "Calle Santa Elvira"
+     ],
+     "parcial": true
+    }
+   ],
+   "vehiculos": "Alimentadores del Metropolitano, ruta La Ensenada",
+   "emisor": "ATU",
+   "fecha": "2026-12-22",
+   "fuentes": [
+    "metro-republica",
+    "metro-caretas",
+    "metro-infobae"
+   ]
+  },
+  {
+   "id": "alimentador-alisos",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Puente Los Alisos",
+   "codigo": "1501",
+   "porque": "Si el agua impide pasar por este punto",
+   "sentidos": [
+    {
+     "hacia": "Hacia Túpac Amaru",
+     "por": [
+      "Los Alisos",
+      "Alfredo Mendiola",
+      "Izaguirre"
+     ]
+    },
+    {
+     "hacia": "Hacia Canta Callao",
+     "por": [
+      "Los Alisos",
+      "Alfredo Mendiola",
+      "Óvalo Naranjal"
+     ]
+    }
+   ],
+   "vehiculos": "Alimentadores del Metropolitano, rutas Izaguirre, Los Olivos, Los Alisos y Antúnez de Mayolo",
+   "emisor": "ATU",
+   "fecha": "2026-12-22",
+   "fuentes": [
+    "metro-republica",
+    "metro-caretas",
+    "metro-infobae"
+   ]
+  },
+  {
+   "id": "aqp-01",
+   "tipo": "alterna",
+   "estado": "indicada",
+   "lugar": "Panamericana Sur, entre Atico y Ocoña",
+   "codigo": "040303",
+   "pasa": [
+    "11",
+    "05",
+    "03",
+    "08",
+    "15"
+   ],
+   "porque": "Huaicos, derrumbes y pista destruida entre los km 722 y 782",
+   "sentidos": [
+    {
+     "hacia": "De Lima a Arequipa",
+     "por": [
+      "Lima",
+      "Ica",
+      "Nasca",
+      "Puquio",
+      "Chalhuanca",
+      "Abancay",
+      "Cusco",
+      "Urcos",
+      "Sicuani",
+      "Espinar",
+      "Negromayo",
+      "Imata",
+      "Patahuasi",
+      "Yura",
+      "Arequipa"
+     ]
+    }
+   ],
+   "vehiculos": "Carga y buses interprovinciales. No se publicó un límite de peso ni de altura",
+   "emisor": "MTC y Sutran",
+   "fecha": "2026-12-27",
+   "confirmada": "2026-12-30",
+   "fuentes": [
+    "elperuano-1227",
+    "elperuano-1230",
+    "gestion-1229",
+    "infobae-1229",
+    "exitosanoticias-1230",
+    "elbuho-1228",
+    "diariocorreo-1228",
+    "elbuho-1227"
+   ],
+   "aviso": "Tuvo restricciones en Toraya y Lucanas hasta el 28/12",
+   "ojo": "Dentro de esta misma ruta, las listas de Sutran del 22 al 28 de diciembre tenían dos tramos con restricción: Nasca a Abancay, km 373 (Toraya) y km 96 (Lucanas, por nieve). Los viajes de más de 20 horas llevan tres conductores. Un transportista dice que no sirve para la mayor parte de la carga pesada.",
+   "nota": "El viaje dura entre 25 y 35 horas, según la fuente. En Patahuasi se puede seguir a Moquegua y Tacna. Puquio, Chalhuanca, Sicuani e Imata no están en el texto escrito del MTC: los nombró el ministro."
+  },
+  {
+   "id": "aqp-02",
+   "tipo": "contingencia",
+   "estado": "abriendo",
+   "lugar": "Antigua Panamericana Sur, Quebrada Honda",
+   "codigo": "040303",
+   "porque": "Se prepara por el cierre de la Panamericana Sur",
+   "sentidos": [
+    {
+     "hacia": "Primer frente",
+     "por": [
+      "La Bodega",
+      "Empalme con la AR-527"
+     ]
+    },
+    {
+     "hacia": "Segundo frente",
+     "por": [
+      "Calaveritas",
+      "Empalme con la AR-527"
+     ]
+    }
+   ],
+   "vehiculos": "Solo vehículos menores, cuando se abra",
+   "emisor": "MTC",
+   "fecha": "2026-12-28",
+   "fuentes": [
+    "diariocorreo-1202",
+    "exitosanoticias-1228",
+    "ahora-1229"
+   ],
+   "aviso": "No se puede usar todavía",
+   "ojo": "No se puede usar: al 29 de diciembre tenía barro y no había fecha de apertura."
+  },
+  {
+   "id": "tac-01",
+   "tipo": "alterna",
+   "estado": "indicada",
+   "lugar": "Costanera Sur, km 99, entre Ilo y Tacna",
+   "codigo": "230303",
+   "pasa": [
+    "18",
+    "04"
+   ],
+   "porque": "La pista colapsó el 28 de diciembre",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Ilo",
+      "El Fiscal",
+      "Moquegua",
+      "Panamericana Sur",
+      "Tacna"
+     ]
+    }
+   ],
+   "vehiculos": "La fuente no pone límites",
+   "emisor": "Recomendación recogida por la prensa regional",
+   "oficial": false,
+   "fecha": "2026-12-28",
+   "confirmada": "2026-12-30",
+   "fuentes": [
+    "prensaregional-1228",
+    "radiouno-1228",
+    "elbuho-1229",
+    "elperuano-1229",
+    "radiouno-1230"
+   ],
+   "nota": "El MTC confirma el cierre, que calcula en un mes o mes y medio; la ruta la recomienda la prensa."
+  },
+  {
+   "id": "tac-02",
+   "tipo": "desvio",
+   "estado": "limitada",
+   "lugar": "Costanera Sur, km 99, paso junto al colapso",
+   "codigo": "230303",
+   "pasa": [
+    "18"
+   ],
+   "porque": "La pista colapsó el 28 de diciembre",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Paso acondicionado de 1,2 km en el mismo sector"
+     ]
+    }
+   ],
+   "vehiculos": "Vehículos menores desde el 30 de diciembre. Para los pesados se esperaba entre el 30 y el 31",
+   "emisor": "Provías Nacional",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "radiouno-1230"
+   ],
+   "aviso": "Solo vehículos menores",
+   "ojo": "El 30 de diciembre solo pasaban vehículos menores.",
+   "nota": "Lo dice una sola fuente. Dos días antes otra nota decía que ahí no se podía hacer un desvío."
+  },
+  {
+   "id": "moq-01",
+   "tipo": "alterna",
+   "estado": "indicada",
+   "lugar": "Costanera Norte, entre Ilo y Punta de Bombón",
+   "codigo": "180303",
+   "pasa": [
+    "04"
+   ],
+   "porque": "Deslizamientos y una quebrada que se activó el 29 de diciembre",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Moquegua",
+      "El Fiscal",
+      "Arequipa"
+     ]
+    }
+   ],
+   "vehiculos": "Autos particulares y carga pesada",
+   "emisor": "Policía Nacional",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "prensaregional-1230",
+    "ahora-1228",
+    "infobae-1227"
+   ],
+   "aviso": "Caída de rocas en Cocachacra, km 1032",
+   "ojo": "Sutran daba la Panamericana Sur con restricción por caída de rocas en el km 1032, en Cocachacra, el 26 de diciembre. Que ese punto está en esta ruta es una deducción nuestra por el kilómetro. No se encontró un aviso de que se haya levantado."
+  },
+  {
+   "id": "cen-01",
+   "tipo": "alterna",
+   "estado": "previsto",
+   "lugar": "Carretera Central, km 95 y 96, San Mateo",
+   "codigo": "150722",
+   "pasa": [
+    "19",
+    "12"
+   ],
+   "porque": "Huaico del 24 de diciembre. El ministro dijo que la Carretera Central reabrió en sus dos carriles el 26: estas rutas sirven si se vuelve a cerrar",
+   "sentidos": [
+    {
+     "hacia": "Entre Lima y el centro",
+     "por": [
+      "Lima",
+      "Canta",
+      "Huayllay",
+      "Desvío a Cochamarca",
+      "Desvío a Cerro de Pasco"
+     ]
+    }
+   ],
+   "vehiculos": "Livianos y pesados de hasta 3 ejes. Es la regla de Semana Santa de 2026; en diciembre no se volvió a publicar.",
+   "emisor": "MTC",
+   "fecha": "2026-12-25",
+   "fuentes": [
+    "rpp-1225",
+    "rpp-1227",
+    "larepublica-1225",
+    "elperuano-0326",
+    "gestion-1229_2"
+   ],
+   "aviso": "En Huayllay se pasa 1 hora de cada 12",
+   "ojo": "En Huayllay (PE-20A, km 190) solo se pasa una hora de cada doce, por obras, según las listas de Sutran del 22 al 29 de diciembre."
+  },
+  {
+   "id": "cen-02",
+   "tipo": "alterna",
+   "estado": "previsto",
+   "lugar": "Carretera Central, km 95 y 96, San Mateo",
+   "codigo": "150722",
+   "pasa": [
+    "19"
+   ],
+   "porque": "Huaico del 24 de diciembre. El ministro dijo que la Carretera Central reabrió en sus dos carriles el 26: estas rutas sirven si se vuelve a cerrar",
+   "sentidos": [
+    {
+     "hacia": "Entre Lima y el centro",
+     "por": [
+      "Desvío a Pasamayo",
+      "Huaral",
+      "Acos",
+      "Huayllay",
+      "Colquijirca",
+      "Cerro de Pasco"
+     ]
+    }
+   ],
+   "vehiculos": "Solo livianos. Es la regla de Semana Santa de 2026; en diciembre no se volvió a publicar.",
+   "emisor": "MTC",
+   "fecha": "2026-12-25",
+   "fuentes": [
+    "rpp-1225",
+    "rpp-1227",
+    "larepublica-1225",
+    "elperuano-0326",
+    "gestion-1229_2"
+   ],
+   "aviso": "En Huayllay se pasa 1 hora de cada 12",
+   "ojo": "En Huayllay (PE-20A, km 190) solo se pasa una hora de cada doce, por obras, según las listas de Sutran del 22 al 29 de diciembre.",
+   "nota": "En otro texto del MTC, el de Semana Santa, el final es otro: desvío a Cochamarca y desvío a Cerro de Pasco. Aquí va el de diciembre."
+  },
+  {
+   "id": "cen-03",
+   "tipo": "alterna",
+   "estado": "previsto",
+   "lugar": "Carretera Central, km 95 y 96, San Mateo",
+   "codigo": "150722",
+   "pasa": [
+    "12"
+   ],
+   "porque": "Huaico del 24 de diciembre. El ministro dijo que la Carretera Central reabrió en sus dos carriles el 26: estas rutas sirven si se vuelve a cerrar",
+   "sentidos": [
+    {
+     "hacia": "Entre Lima y el centro",
+     "por": [
+      "Cañete",
+      "Lunahuaná",
+      "Zúñiga",
+      "Desvío a Yauyos",
+      "Ronchas",
+      "Chupaca",
+      "Pilcomayo",
+      "Huancayo"
+     ]
+    }
+   ],
+   "vehiculos": "Livianos y pesados de hasta 3 ejes, menos los buses de dos pisos. Es la regla de Semana Santa de 2026; en diciembre no se volvió a publicar.",
+   "emisor": "MTC",
+   "fecha": "2026-12-25",
+   "fuentes": [
+    "rpp-1225",
+    "rpp-1227",
+    "larepublica-1225",
+    "elperuano-0326"
+   ]
+  },
+  {
+   "id": "cen-04",
+   "tipo": "alterna",
+   "estado": "previsto",
+   "lugar": "Carretera Central, km 95 y 96, San Mateo",
+   "codigo": "150722",
+   "pasa": [
+    "19",
+    "10"
+   ],
+   "porque": "Huaico del 24 de diciembre. El ministro dijo que la Carretera Central reabrió en sus dos carriles el 26: estas rutas sirven si se vuelve a cerrar",
+   "sentidos": [
+    {
+     "hacia": "Entre Lima y el centro",
+     "por": [
+      "Óvalo Río Seco",
+      "Sayán",
+      "Churín",
+      "Oyón",
+      "Ambo",
+      "Huánuco"
+     ]
+    }
+   ],
+   "vehiculos": "Livianos y pesados de hasta 3 ejes. Es la regla de Semana Santa de 2026; en diciembre no se volvió a publicar.",
+   "emisor": "MTC",
+   "fecha": "2026-12-25",
+   "fuentes": [
+    "rpp-1225",
+    "rpp-1227",
+    "larepublica-1225",
+    "elperuano-0326"
+   ]
+  },
+  {
+   "id": "cen-05",
+   "tipo": "alterna",
+   "estado": "previsto",
+   "lugar": "Carretera Central, km 95 y 96, San Mateo",
+   "codigo": "150722",
+   "pasa": [
+    "11",
+    "09",
+    "12"
+   ],
+   "porque": "Huaico del 24 de diciembre. El ministro dijo que la Carretera Central reabrió en sus dos carriles el 26: estas rutas sirven si se vuelve a cerrar",
+   "sentidos": [
+    {
+     "hacia": "Entre Lima y el centro",
+     "por": [
+      "Pisco",
+      "Pámpano",
+      "Rumichaca",
+      "Plazapata",
+      "Huancavelica",
+      "Izcuchaca",
+      "Huancayo"
+     ]
+    }
+   ],
+   "vehiculos": "Livianos y pesados de hasta 2 ejes. Es la regla de Semana Santa de 2026; en diciembre no se volvió a publicar.",
+   "emisor": "MTC",
+   "fecha": "2026-12-25",
+   "fuentes": [
+    "rpp-1225",
+    "rpp-1227",
+    "larepublica-1225",
+    "elperuano-0326"
+   ],
+   "nota": "La vía Los Libertadores entra en emergencia vial por 180 días desde el 31 de diciembre. No se anunció un cierre."
+  },
+  {
+   "id": "pun-01",
+   "tipo": "contingencia",
+   "estado": "limitada",
+   "lugar": "Interoceánica Sur, San Gabán, km 251 a 258",
+   "codigo": "210309",
+   "porque": "Huaico del 21 de diciembre",
+   "sentidos": [
+    {
+     "hacia": "Pase por horas",
+     "por": [
+      "8:00 a 8:30",
+      "10:00 a 10:30",
+      "12:00 a 13:00",
+      "15:00 a 15:30",
+      "17:00 a 17:30"
+     ],
+     "lista": true
+    }
+   ],
+   "vehiculos": "Solo livianos. Los pesados no pasan",
+   "emisor": "InterSur Concesiones",
+   "fecha": "2026-12-27",
+   "confirmada": "2026-12-29",
+   "fuentes": [
+    "andina-1229",
+    "larepublica-1229",
+    "pachamamaradio-1227"
+   ],
+   "aviso": "Solo livianos y solo en ciertas horas",
+   "ojo": "Fuera de esas horas está cerrado. En la misma vía, las listas de Sutran también daban interrumpido el km 250, en Ollachea.",
+   "nota": "Otros medios dieron horarios distintos; este es el más reciente."
+  },
+  {
+   "id": "pun-02",
+   "tipo": "alterna",
+   "estado": "limitada",
+   "lugar": "Interoceánica Sur, San Gabán, para camiones",
+   "codigo": "210309",
+   "pasa": [
+    "17",
+    "08"
+   ],
+   "porque": "Huaico del 21 de diciembre; los pesados no pasan",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Puerto Maldonado",
+      "Mazuko",
+      "Cusco",
+      "Sicuani",
+      "Puno o Juliaca"
+     ]
+    }
+   ],
+   "vehiculos": "No lo dice; la usan transportistas",
+   "emisor": "Gremio de transportistas Cotrap-Apoip",
+   "oficial": false,
+   "fecha": "2026-12-28",
+   "fuentes": [
+    "elcomercio-1228",
+    "ahora-1228_2",
+    "gestion-1229_2",
+    "infobae-1129"
+   ],
+   "aviso": "Cortada en Santa Rosa, km 1175, hasta el 31/12",
+   "ojo": "Sutran la da por interrumpida en el km 1175 de la PE-3S, en Santa Rosa (Melgar), por obras hasta el 31 de diciembre. El paso se corta en horas de trabajo y no se publicó el horario. Que ese punto está entre Sicuani y Juliaca es una deducción nuestra por el lugar. Según el gremio, la ruta suma de 4 a 5 horas y no está en buen estado. En Marcapata (Urcos a Mazuko, km 145) se pasaba por un solo carril desde el 25 de noviembre."
+  },
+  {
+   "id": "caj-01",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "Chiclayo a Santa Cruz, quebrada La Chorrera",
+   "codigo": "061303",
+   "pasa": [
+    "14"
+   ],
+   "porque": "La quebrada se activó el 28 de diciembre",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Santa Cruz",
+      "Huambos",
+      "Chiclayo"
+     ],
+     "parcial": true
+    }
+   ],
+   "vehiculos": "No lo dice; la usan transportistas",
+   "emisor": "Transportistas, según El Comercio",
+   "oficial": false,
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "elcomercio-1230",
+    "rpp-1228"
+   ],
+   "nota": "La fuente no dice qué carretera une Huambos con Chiclayo."
+  },
+  {
+   "id": "caj-02",
+   "tipo": "desvio",
+   "estado": "duda",
+   "lugar": "Chiple a Chamaya, km 163, sector Infiernillo",
+   "codigo": "060603",
+   "porque": "Huaico del 27 de noviembre",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Vía Chipuluc"
+     ],
+     "parcial": true
+    }
+   ],
+   "vehiculos": "La fuente no dice qué vehículos",
+   "emisor": "Policía Nacional, según Sutran",
+   "fecha": "2026-11-29",
+   "fuentes": [
+    "ahora-1129",
+    "infobae-1129"
+   ],
+   "nota": "No aparece en las noticias de fines de diciembre."
+  },
+  {
+   "id": "huc-01",
+   "tipo": "desvio",
+   "estado": "duda",
+   "lugar": "Federico Basadre, San Isidro, entre Tingo María y Pucallpa",
+   "codigo": "1006",
+   "pasa": [
+    "25"
+   ],
+   "porque": "Huaico del 20 de diciembre",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Vía vecinal HU-603"
+     ],
+     "parcial": true
+    }
+   ],
+   "vehiculos": "Sin límite formal; se pide cuidado a los pesados y de noche",
+   "emisor": "Autoridades que la fuente no precisa",
+   "fecha": "2026-12-23",
+   "fuentes": [
+    "larepublica-1221",
+    "tudiariohuanuco-1222",
+    "andina-1223"
+   ]
+  },
+  {
+   "id": "uca-01",
+   "tipo": "contingencia",
+   "estado": "pasada",
+   "lugar": "Federico Basadre, Santa Rosa y Boquerón",
+   "codigo": "2503",
+   "pasa": [
+    "19",
+    "12"
+   ],
+   "porque": "Un cierre anterior, de noviembre",
+   "sentidos": [
+    {
+     "hacia": "Hacia la costa",
+     "por": [
+      "Puerto Bermúdez",
+      "Villa Rica",
+      "Tarma"
+     ],
+     "parcial": true
+    }
+   ],
+   "vehiculos": "Carga",
+   "emisor": "MTC",
+   "fecha": "2026-12-09",
+   "fuentes": [
+    "ahora-1209"
+   ],
+   "nota": "Fue la medida de aquel cierre. Sirve como referencia: no se encontró que siga indicada."
+  },
+  {
+   "id": "sma-01",
+   "tipo": "desvio",
+   "estado": "duda",
+   "lugar": "Puente Crisnejas, Huacrachuco a Uchiza, km 305",
+   "codigo": "221005",
+   "pasa": [
+    "10"
+   ],
+   "porque": "El puente colapsó el 5 de diciembre",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Paso controlado por el cauce, junto al puente caído"
+     ]
+    }
+   ],
+   "vehiculos": "Camionetas",
+   "emisor": "MTC, Provías Nacional",
+   "fecha": "2026-12-16",
+   "fuentes": [
+    "elperuano-1219",
+    "ahora-1216",
+    "tudiariohuanuco-1216"
+   ],
+   "aviso": "Seguía como interrumpido el 22/12",
+   "ojo": "La lista de Sutran del 22 de diciembre todavía daba este sector como interrumpido."
+  },
+  {
+   "id": "lam-01",
+   "tipo": "desvio",
+   "estado": "limitada",
+   "lugar": "Olmos a Piura, km 130, sector Querpón",
+   "codigo": "140308",
+   "pasa": [
+    "20"
+   ],
+   "porque": "Las lluvias dañaron 70 m de pista",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Paso provisional junto a la vía"
+     ]
+    }
+   ],
+   "vehiculos": "Todos",
+   "emisor": "MTC",
+   "fecha": "2026-12-29",
+   "confirmada": "2026-12-30",
+   "fuentes": [
+    "elperuano-1229_2",
+    "andina-1229_2",
+    "soltvperu-1230"
+   ],
+   "aviso": "Se pasa por turnos",
+   "ojo": "Se pasa por turnos: habrá espera."
+  },
+  {
+   "id": "lam-02",
+   "tipo": "alterna",
+   "estado": "duda",
+   "lugar": "Cruce del río Zaña",
+   "codigo": "140115",
+   "porque": "El río se llevó el puente provisional el 23 de noviembre",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Puente Fierro"
+     ],
+     "parcial": true
+    }
+   ],
+   "vehiculos": "La fuente no dice qué vehículos",
+   "emisor": "Prensa y vecinos",
+   "oficial": false,
+   "fecha": "2026-11-23",
+   "fuentes": [
+    "larepublica-1123"
+   ]
+  },
+  {
+   "id": "lib-01",
+   "tipo": "desvio",
+   "estado": "duda",
+   "lugar": "Costanera, entre Santiago de Cao y Huanchaco",
+   "codigo": "130207",
+   "porque": "El oleaje destruyó 350 m de pista",
+   "sentidos": [
+    {
+     "hacia": "Ambos sentidos",
+     "por": [
+      "Vía que une Santiago de Cao y Huanchaco"
+     ],
+     "parcial": true
+    }
+   ],
+   "vehiculos": "Colectivos y autos; se preparó para tránsito ligero",
+   "emisor": "Gerencia Regional de Transportes de La Libertad",
+   "fecha": "2026-11-24",
+   "fuentes": [
+    "andina-1124",
+    "macronorte-1125",
+    "soltvperu-1129"
+   ]
+  },
+  {
+   "id": "piu-01",
+   "tipo": "desvio",
+   "estado": "duda",
+   "lugar": "Puentes Sánchez Cerro y Cáceres, Piura",
+   "codigo": "200101",
+   "porque": "Crecida del río Piura",
+   "sentidos": [
+    {
+     "hacia": "Lo que se indicó el 29 de diciembre",
+     "por": [
+      "Puente Bolognesi (puede estar cerrado)",
+      "Puente Eguiguren"
+     ],
+     "lista": true
+    }
+   ],
+   "vehiculos": "Vehículos y peatones",
+   "emisor": "Autoridades locales que la fuente no precisa",
+   "fecha": "2026-12-30",
+   "confirmada": "2026-12-30",
+   "fuentes": [
+    "gestion-1229_3",
+    "9rnoticias-1230",
+    "larepublica-1229_2",
+    "peru21-1230",
+    "andina-1230"
+   ],
+   "aviso": "El puente Bolognesi puede estar cerrado",
+   "ojo": "La última nota que da abierto el puente Bolognesi es del 30 de diciembre a las 7:05. El plan de la ciudad lo cierra desde 1900 m³/s, y el río pasó de 2000 esa mañana. No se encontró una noticia posterior que diga si se cerró. Confirme antes de ir."
+  },
+  {
+   "id": "piu-02",
+   "tipo": "contingencia",
+   "estado": "previsto",
+   "lugar": "Puentes sobre el río Piura",
+   "codigo": "200101",
+   "porque": "Desde 1900 m³/s en el puente Sánchez Cerro",
+   "sentidos": [
+    {
+     "hacia": "Se cierran",
+     "por": [
+      "Puente Cáceres",
+      "Puente Sánchez Cerro",
+      "Puente Bolognesi",
+      "Puente San Miguel"
+     ],
+     "lista": true
+    }
+   ],
+   "vehiculos": "Todos",
+   "emisor": "Autoridades regionales y locales",
+   "fecha": "2026-08-26",
+   "confirmada": "2026-12-30",
+   "fuentes": [
+    "piuravirtual-1226",
+    "larepublica-1229_2",
+    "9rnoticias-1230",
+    "andina-1230"
+   ],
+   "aviso": "El plan no nombra una ruta alterna",
+   "ojo": "El plan no nombra una ruta alterna. El río pasó ese nivel el 30 de diciembre; no se encontró si se cerraron los cuatro."
+  }
+ ],
+ "cierres": [
+  {
+   "codigo": "200701",
+   "lugar": "Puente Pariñas, Talara",
+   "via": "Panamericana Norte, km 1097",
+   "estado": "cerrado",
+   "dice": "Colapsó el 29 de diciembre y Tumbes quedó sin paso por tierra hacia el sur. El MTC busca un paso temporal y no ha dicho por dónde irá.",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "apnoticias-1229",
+    "eldiario-1229",
+    "andina-1229_3",
+    "nortesostenible-1230",
+    "peru21-1230"
+   ],
+   "pasa": [
+    "24"
+   ]
+  },
+  {
+   "codigo": "200114",
+   "lugar": "Sullana a Tambogrande",
+   "via": "PE-1NL, km 1054",
+   "estado": "cerrado",
+   "dice": "Destruido el 26 de diciembre.",
+   "fecha": "2026-12-29",
+   "fuentes": [
+    "piuravirtual-1229"
+   ]
+  },
+  {
+   "codigo": "200114",
+   "lugar": "Tambogrande a Chulucanas, Sullana y Piura",
+   "via": "",
+   "estado": "cerrado",
+   "dice": "Sin paso.",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "elcomercio-1230"
+   ]
+  },
+  {
+   "codigo": "200210",
+   "lugar": "Puente Quiroz, Suyo",
+   "via": "Tambogrande a Macará",
+   "estado": "cerrado",
+   "dice": "Colapsó el 8 de diciembre; va un puente modular.",
+   "fecha": "2026-12-29",
+   "fuentes": [
+    "piuravirtual-1229"
+   ]
+  },
+  {
+   "codigo": "2004",
+   "lugar": "Salitral, La Matanza a Huancabamba",
+   "via": "PE-02A, km 53",
+   "estado": "cerrado",
+   "dice": "También hay restricción en los km 29 y 85.",
+   "fecha": "2026-12-29",
+   "fuentes": [
+    "piuravirtual-1229"
+   ]
+  },
+  {
+   "codigo": "200401",
+   "lugar": "Chulucanas a Morropón",
+   "via": "PE-1NR, km 16 y 27 a 30",
+   "estado": "restringido",
+   "dice": "Paso con restricción.",
+   "fecha": "2026-12-29",
+   "fuentes": [
+    "piuravirtual-1229"
+   ]
+  },
+  {
+   "codigo": "2007",
+   "lugar": "Santa Lucía, Talara",
+   "via": "PE-1N, km 1082 a 1085",
+   "estado": "restringido",
+   "dice": "Un carril provisional.",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "elcomercio-1230"
+   ]
+  },
+  {
+   "codigo": "1302",
+   "lugar": "Quebrada Mal Alma, Sausal",
+   "via": "Trujillo a Gran Chimú",
+   "estado": "cerrado",
+   "dice": "Sin paso.",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "elcomercio-1230"
+   ]
+  },
+  {
+   "codigo": "021101",
+   "lugar": "Las Zorras, Huarmey",
+   "via": "PE-1N, km 266",
+   "estado": "restringido",
+   "dice": "Paso parcial.",
+   "fecha": "2026-12-28",
+   "fuentes": [
+    "elcomercio-1228_2"
+   ]
+  },
+  {
+   "codigo": "021603",
+   "lugar": "Parobamba, Pomabamba",
+   "via": "PE-12A, km 129 a 132",
+   "estado": "restringido",
+   "dice": "Cerrado de 17:00 a 8:00.",
+   "fecha": "2026-12-25",
+   "fuentes": [
+    "infobae-1225"
+   ]
+  },
+  {
+   "codigo": "190305",
+   "lugar": "Pozuzo a Codo del Pozuzo, sector Andaluz",
+   "via": "PE-5NA, km 167",
+   "estado": "cerrado",
+   "dice": "Solo a pie, por unos diez días. La fuente dice que no hay vías alternas.",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "elperuano-1230_2"
+   ],
+   "pasa": [
+    "10"
+   ]
+  },
+  {
+   "codigo": "120305",
+   "lugar": "Túnel Yanango, San Ramón",
+   "via": "PE-22B, km 77 a 80",
+   "estado": "restringido",
+   "dice": "Un carril desde el 26 de diciembre.",
+   "fecha": "2026-12-26",
+   "fuentes": [
+    "elcomercio-1226"
+   ]
+  },
+  {
+   "codigo": "140102",
+   "lugar": "Quebrada Juana Ríos, Chongoyape",
+   "via": "Chiclayo a Cochabamba, km 63",
+   "estado": "duda",
+   "dice": "No se sabe si sigue cerrado.",
+   "fecha": "2026-12-11",
+   "fuentes": [
+    "larepublica-1211"
+   ]
+  },
+  {
+   "codigo": "060508",
+   "lugar": "Yonán",
+   "via": "PE-08, km 74 a 77",
+   "estado": "duda",
+   "dice": "No se sabe si sigue afectado.",
+   "fecha": "2026-12-25",
+   "fuentes": [
+    "infobae-1225"
+   ]
+  },
+  {
+   "codigo": "010202",
+   "lugar": "El Reposo a Saramiriza, Aramango",
+   "via": "km 670 a 680",
+   "estado": "restringido",
+   "dice": "Paso con restricción.",
+   "fecha": "2026-12-29",
+   "fuentes": [
+    "gestion-1229_2"
+   ]
+  },
+  {
+   "codigo": "030714",
+   "lugar": "Curasco, Grau",
+   "via": "Abancay a Chalhuahuacho, km 485 a 510",
+   "estado": "restringido",
+   "dice": "Paso con restricción.",
+   "fecha": "2026-12-29",
+   "fuentes": [
+    "gestion-1229_2"
+   ]
+  },
+  {
+   "codigo": "210308",
+   "lugar": "Ollachea, Carabaya",
+   "via": "PE-34B, km 250",
+   "estado": "cerrado",
+   "dice": "Sin paso.",
+   "fecha": "2026-12-29",
+   "fuentes": [
+    "gestion-1229_2"
+   ]
+  },
+  {
+   "codigo": "2108",
+   "lugar": "Santa Rosa, Melgar",
+   "via": "PE-3S, km 1175",
+   "estado": "cerrado",
+   "dice": "Obras hasta el 31 de diciembre; no se publicó el horario del corte.",
+   "fecha": "2026-12-29",
+   "fuentes": [
+    "gestion-1229_2"
+   ]
+  },
+  {
+   "codigo": "06",
+   "lugar": "Cruz Blanca",
+   "via": "PE-08, km 175",
+   "estado": "cerrado",
+   "dice": "Accidente múltiple, según la lista de Sutran.",
+   "fecha": "2026-12-29",
+   "fuentes": [
+    "gestion-1229_2"
+   ]
+  },
+  {
+   "codigo": "130401",
+   "lugar": "Chepén",
+   "via": "PE-08, km 25",
+   "estado": "cerrado",
+   "dice": "Derrumbes. La lista lo pone en Lambayeque.",
+   "fecha": "2026-12-29",
+   "fuentes": [
+    "gestion-1229_2"
+   ]
+  },
+  {
+   "codigo": "021505",
+   "lugar": "Huandoval, Pallasca",
+   "via": "PE-3N, km 863",
+   "estado": "duda",
+   "dice": "Huaico del 9 de diciembre. No se sabe si sigue cerrado.",
+   "fecha": "2026-12-11",
+   "fuentes": [
+    "larepublica-1211"
+   ]
+  }
+ ],
+ "fuentes": {
+  "atu-andina": {
+   "medio": "Andina",
+   "fecha": "2026-12-24",
+   "url": "https://andina.pe/agencia/noticia-cuales-seran-los-desvios-del-transporte-publico-ante-posibles-lluvias-lima-y-callao-1104869.aspx"
+  },
+  "atu-infobae": {
+   "medio": "Infobae",
+   "fecha": "2026-12-23",
+   "url": "https://www.infobae.com/peru/2026/12/23/lima-y-callao-se-preparan-para-las-lluvias-conoce-las-rutas-alternas-que-utilizara-el-transporte-publico-ante-posibles-aniegos/"
+  },
+  "corredores-peruano": {
+   "medio": "El Peruano",
+   "fecha": "2026-12-20",
+   "url": "https://www.elperuano.pe/noticia/311503-corredores-complementarios-establecen-desvios-ante-posibles-lluvias-intensas"
+  },
+  "corredores-comercio": {
+   "medio": "El Comercio",
+   "fecha": "2026-12-20",
+   "url": "https://elcomercio.pe/lima/transporte/el-nino-atu-prepara-desvios-para-los-corredores-morado-azul-y-rojo-ante-posibles-lluvias-intensas-ultimas-noticia/"
+  },
+  "metro-republica": {
+   "medio": "La República",
+   "fecha": "2026-12-22",
+   "url": "https://larepublica.pe/sociedad/2026/12/22/metropolitano-anuncia-desvios-y-recortes-de-rutas-por-lluvias-en-lima-conoce-que-estaciones-dejarian-de-operar-752070"
+  },
+  "metro-caretas": {
+   "medio": "Caretas",
+   "fecha": "2026-12-22",
+   "url": "https://caretas.pe/sociedad/metropolitano-atu-anuncia-rutas-alternas-ante-posibles-inundaciones-en-lima-por-el-fenomeno-el-nino"
+  },
+  "metro-infobae": {
+   "medio": "Infobae",
+   "fecha": "2026-12-29",
+   "url": "https://www.infobae.com/peru/2026/12/29/metropolitano-podria-operar-por-tramos-ante-inundaciones-en-lima-atu-explica-que-pasara-si-se-bloquean-sus-vias/"
+  },
+  "elperuano-1227": {
+   "medio": "El Peruano",
+   "fecha": "2026-12-27",
+   "url": "https://elperuano.pe/noticia/311994-mtc-anuncia-ruta-alterna-que-conecta-lima-y-arequipa-tras-huaicos-que-han-afectado-la-panamericana-sur"
+  },
+  "elperuano-1230": {
+   "medio": "El Peruano",
+   "fecha": "2026-12-30",
+   "url": "https://elperuano.pe/noticia/312263-viajas-de-lima-a-arequipa-consulta-la-ruta-alterna-en-el-mapa-interactivo-de-la-sutran"
+  },
+  "gestion-1229": {
+   "medio": "Gestión",
+   "fecha": "2026-12-29",
+   "url": "https://gestion.pe/peru/politica/viajar-a-arequipa-demorara-hasta-35-horas-conoce-la-ruta-alterna-noticia/"
+  },
+  "infobae-1229": {
+   "medio": "Infobae",
+   "fecha": "2026-12-29",
+   "url": "https://www.infobae.com/peru/2026/12/29/sutran-refuerza-controles-en-la-ruta-alterna-a-arequipa-y-pide-revisar-el-estado-de-las-carreteras-antes-de-viajar/"
+  },
+  "exitosanoticias-1230": {
+   "medio": "Exitosa",
+   "fecha": "2026-12-30",
+   "url": "https://www.exitosanoticias.pe/actualidad/sutran-exhorta-empresas-transporte-incluir-tres-conductores-nueva-ruta-arequipa-n191530"
+  },
+  "elbuho-1228": {
+   "medio": "El Búho",
+   "fecha": "2026-12-28",
+   "url": "https://elbuho.pe/2026/12/panamericana-sur-cerrada-viaje-arequipa-lima-por-ruta-alterna-ahora-duraria-casi-dia-y-medio/"
+  },
+  "diariocorreo-1228": {
+   "medio": "Correo",
+   "fecha": "2026-12-28",
+   "url": "https://diariocorreo.pe/edicion/arequipa/esta-es-la-ruta-alterna-de-arequipa-a-lima-y-a-las-regiones-de-moquegua-y-tacna-noticia/"
+  },
+  "elbuho-1227": {
+   "medio": "El Búho",
+   "fecha": "2026-12-27",
+   "url": "https://elbuho.pe/2026/12/keiko-fujimori-cerrara-tramos-colapsados-de-panamericana-sur-en-arequipa-cual-es-la-ruta-alterna-y-cuanto-durara-el-cierre/"
+  },
+  "diariocorreo-1202": {
+   "medio": "Correo",
+   "fecha": "2026-12-02",
+   "url": "https://diariocorreo.pe/edicion/arequipa/arequipa-antigua-via-alterna-a-la-panamericana-sur-registra-avance-del-40-noticia/"
+  },
+  "exitosanoticias-1228": {
+   "medio": "Exitosa",
+   "fecha": "2026-12-28",
+   "url": "https://www.exitosanoticias.pe/exitosa-peru/mtc-evalua-habilitar-antigua-panamericana-sur-arequipa-como-ruta-alterna-para-vehiculos-menores-n191309"
+  },
+  "ahora-1229": {
+   "medio": "Diario Ahora",
+   "fecha": "2026-12-29",
+   "url": "https://ahora.com.pe/nacional/mtc-ruta-alterna-panamericana-sur-arequipa-huaicos"
+  },
+  "prensaregional-1228": {
+   "medio": "Prensa Regional",
+   "fecha": "2026-12-28",
+   "url": "https://prensaregional.pe/forado-en-la-costanera-sur-interrumpe-el-transito-entre-ilo-y-tacna/"
+  },
+  "radiouno-1228": {
+   "medio": "Radio Uno",
+   "fecha": "2026-12-28",
+   "url": "https://radiouno.pe/noticias/291530/costanera-colapsa-entre-tacna-e-ilo"
+  },
+  "elbuho-1229": {
+   "medio": "El Búho",
+   "fecha": "2026-12-29",
+   "url": "https://elbuho.pe/2026/12/tacna-lluvias-record-inundan-calles-y-destruyen-pista-nueva/"
+  },
+  "elperuano-1229": {
+   "medio": "El Peruano",
+   "fecha": "2026-12-29",
+   "url": "https://elperuano.pe/noticia/312147-mtc-instalara-puente-modular-para-recuperar-la-conectividad-vial-entre-ilo-y-tacna"
+  },
+  "radiouno-1230": {
+   "medio": "Radio Uno",
+   "fecha": "2026-12-30",
+   "url": "https://radiouno.pe/noticias/291715/mtc-instalara-puente-modular-entre-tacna-e-ilo-con-via-cerrada-por-mes-y-medio/"
+  },
+  "prensaregional-1230": {
+   "medio": "Prensa Regional",
+   "fecha": "2026-12-30",
+   "url": "https://prensaregional.pe/recomiendan-evitar-viajes-por-la-costanera-norte-ante-deslizamientos-y-activacion-de-quebradas/"
+  },
+  "ahora-1228": {
+   "medio": "Diario Ahora",
+   "fecha": "2026-12-28",
+   "url": "https://ahora.com.pe/nacional/lluvias-huaicos-moquegua-tacna-cusco"
+  },
+  "infobae-1227": {
+   "medio": "Infobae",
+   "fecha": "2026-12-27",
+   "url": "https://www.infobae.com/peru/2026/12/27/mapa-y-puntos-de-vias-bloqueadas-y-restringidas-en-peru-debido-a-lluvias-y-huaicos-por-el-fenomeno-el-nino/"
+  },
+  "rpp-1225": {
+   "medio": "RPP",
+   "fecha": "2026-12-25",
+   "url": "https://rpp.pe/peru/lima/huarochiri-mtc-habilita-cinco-rutas-alternas-ante-bloqueo-de-la-carretera-central-en-san-mateo-noticia-1724388"
+  },
+  "rpp-1227": {
+   "medio": "RPP",
+   "fecha": "2026-12-27",
+   "url": "https://rpp.pe/peru/actualidad/carretera-central-ministro-de-transportes-anuncio-que-ya-se-restablecio-el-transito-vehicular-en-ambos-carriles-noticia-1724539"
+  },
+  "larepublica-1225": {
+   "medio": "La República",
+   "fecha": "2026-12-25",
+   "url": "https://larepublica.pe/sociedad/2026/12/25/carretera-central-sigue-bloqueada-desde-nochebuena-huaico-en-san-mateo-mantiene-varados-a-cientos-de-vehiculos-y-viajeros-1431900"
+  },
+  "elperuano-0326": {
+   "medio": "El Peruano",
+   "fecha": "2026-03-26",
+   "url": "https://elperuano.pe/noticia/292143-semana-santa-2026-mtc-dispone-la-habilitacion-de-cinco-rutas-alternas-a-la-carretera-central"
+  },
+  "gestion-1229_2": {
+   "medio": "Gestión",
+   "fecha": "2026-12-29",
+   "url": "https://gestion.pe/peru/sutran-reporta-10-vias-interrumpidas-y-17-con-restricciones-en-el-pais-noticia/"
+  },
+  "andina-1229": {
+   "medio": "Andina",
+   "fecha": "2026-12-29",
+   "url": "https://andina.pe/agencia/noticia-transito-interoceanica-es-restringido-y-continua-busqueda-desaparecidos-san-gaban-1105398.aspx"
+  },
+  "larepublica-1229": {
+   "medio": "La República",
+   "fecha": "2026-12-29",
+   "url": "https://larepublica.pe/sociedad/2026/12/29/interoceanica-sur-conoce-los-5-horarios-habilitados-para-circular-por-el-tramo-afectado-por-el-huaico-que-dejo-79-muertos-en-puno-1626320"
+  },
+  "pachamamaradio-1227": {
+   "medio": "Pachamama Radio",
+   "fecha": "2026-12-27",
+   "url": "https://pachamamaradio.org/san-gaban-habilitan-paso-restringido-en-la-interoceanica-mientras-huaico-deja-78-fallecidos/"
+  },
+  "elcomercio-1228": {
+   "medio": "El Comercio",
+   "fecha": "2026-12-28",
+   "url": "https://elcomercio.pe/peru/huaicos-en-el-sur-transportistas-advierten-sobre-vias-alternas-mayores-costos-y-piden-suspender-cobro-de-peajes-en-vias-destruidas-noticia/"
+  },
+  "ahora-1228_2": {
+   "medio": "Diario Ahora",
+   "fecha": "2026-12-28",
+   "url": "https://ahora.com.pe/nacional/transportistas-vias-alternas-huaicos-peajes"
+  },
+  "infobae-1129": {
+   "medio": "Infobae",
+   "fecha": "2026-11-29",
+   "url": "https://www.infobae.com/peru/2026/11/29/mapa-de-vias-con-transito-interrumpido-y-restringido-por-el-fenomeno-el-nino-deslizamientos-y-otros-factores/"
+  },
+  "elcomercio-1230": {
+   "medio": "El Comercio",
+   "fecha": "2026-12-30",
+   "url": "https://elcomercio.pe/lima/sucesos/el-pais-en-riesgo-de-conexion-22-puntos-interrumpidos-en-la-red-vial-nacional-y-tumbes-quedo-aislado-noticia/?outputType=amp"
+  },
+  "rpp-1228": {
+   "medio": "RPP",
+   "fecha": "2026-12-28",
+   "url": "https://rpp.pe/peru/cajamarca/quebrada-la-chorrera-bloquea-la-via-santa-cruz-chiclayo-noticia-1724746"
+  },
+  "ahora-1129": {
+   "medio": "Diario Ahora",
+   "fecha": "2026-11-29",
+   "url": "https://ahora.com.pe/nacional/sutran-vias-interrumpidas-restringidas-red-nacional"
+  },
+  "larepublica-1221": {
+   "medio": "La República",
+   "fecha": "2026-12-21",
+   "url": "https://larepublica.pe/sociedad/2026/12/21/huaico-restringe-transito-en-la-carretera-federico-basadre-entre-tingo-maria-y-pucallpa-1319451"
+  },
+  "tudiariohuanuco-1222": {
+   "medio": "Tu Diario",
+   "fecha": "2026-12-22",
+   "url": "https://tudiariohuanuco.pe/actualidad/huaico-federico-basadre-san-isidro-tingo-maria-pucallpa-ruta-alterna/"
+  },
+  "andina-1223": {
+   "medio": "Andina",
+   "fecha": "2026-12-23",
+   "url": "https://andina.pe/agencia/noticia-huanuco-huaico-restringe-transito-carretera-federico-basadre-hacia-pucallpa-1104887.aspx"
+  },
+  "ahora-1209": {
+   "medio": "Diario Ahora",
+   "fecha": "2026-12-09",
+   "url": "https://ahora.com.pe/policiales/huaico-restringe-transito-carretera-federico-basadre-ucayali"
+  },
+  "elperuano-1219": {
+   "medio": "El Peruano",
+   "fecha": "2026-12-19",
+   "url": "https://elperuano.pe/noticia/311457--comando-fen-mtc-inicia-montaje-del-puente-modular-crisnejas-en-region-san-martin"
+  },
+  "ahora-1216": {
+   "medio": "Diario Ahora",
+   "fecha": "2026-12-16",
+   "url": "https://ahora.com.pe/regional/habilitan-pase-de-camionetas-entre-uchiza-y-huacrachuco"
+  },
+  "tudiariohuanuco-1216": {
+   "medio": "Tu Diario",
+   "fecha": "2026-12-16",
+   "url": "https://tudiariohuanuco.pe/actualidad/habilitan-transito-controlado-sector-puente-crisnejas/"
+  },
+  "elperuano-1229_2": {
+   "medio": "El Peruano",
+   "fecha": "2026-12-29",
+   "url": "https://elperuano.pe/noticia/312154-lambayeque-mtc-habilita-pase-alternado-en-el-km-130-de-la-carretera-olmos-piura"
+  },
+  "andina-1229_2": {
+   "medio": "Andina",
+   "fecha": "2026-12-29",
+   "url": "https://andina.pe/agencia/noticia-restablecen-transito-entre-olmos-y-piura-tras-rehabilitar-tramo-afectado-lluvias-1105507.aspx"
+  },
+  "soltvperu-1230": {
+   "medio": "Sol TV",
+   "fecha": "2026-12-30",
+   "url": "https://soltvperu.com/lambayeque-desvio-provisional-tramo-olmos-piura/"
+  },
+  "larepublica-1123": {
+   "medio": "La República",
+   "fecha": "2026-11-23",
+   "url": "https://larepublica.pe/sociedad/2026/11/23/fenomeno-el-nino-mas-de-5000-pobladores-quedan-aislados-en-lambayeque-tras-colapso-de-puente-por-crecida-del-rio-zana-1438995"
+  },
+  "andina-1124": {
+   "medio": "Andina",
+   "fecha": "2026-11-24",
+   "url": "https://andina.pe/agencia/noticia-la-libertad-habilitan-via-alterna-tras-destruccion-via-costanera-oleaje-anomalo-1101318.aspx"
+  },
+  "macronorte-1125": {
+   "medio": "Macronorte",
+   "fecha": "2026-11-25",
+   "url": "https://macronorte.pe/2026/11/25/la-libertad-restablecen-transito-entre-santiago-de-cao-y-huanchaco-tras-danos-en-la-costanera/"
+  },
+  "soltvperu-1129": {
+   "medio": "Sol TV",
+   "fecha": "2026-11-29",
+   "url": "https://soltvperu.com/erosion-costera-carretera-costanera-trujillo/"
+  },
+  "gestion-1229_3": {
+   "medio": "Gestión",
+   "fecha": "2026-12-29",
+   "url": "https://gestion.pe/peru/alerta-en-piura-cierran-puentes-ante-llegada-de-una-nueva-crecida-del-rio-piura-noticia/"
+  },
+  "9rnoticias-1230": {
+   "medio": "9R Noticias",
+   "fecha": "2026-12-30",
+   "url": "https://9rnoticias.com/rio-piura-caudal-29-diciembre/"
+  },
+  "larepublica-1229_2": {
+   "medio": "La República",
+   "fecha": "2026-12-29",
+   "url": "https://larepublica.pe/sociedad/2026/12/29/piura-afronta-crecida-del-rio-y-lluvias-cierran-dos-puentes-y-colapsa-tramo-de-panamericana-norte-395299"
+  },
+  "peru21-1230": {
+   "medio": "Perú21",
+   "fecha": "2026-12-30",
+   "url": "https://peru21.pe/peru/intensas-lluvias-aislan-piura-de-tumbes-y-golpean-sus-principales-vias/"
+  },
+  "andina-1230": {
+   "medio": "Andina",
+   "fecha": "2026-12-30",
+   "url": "https://andina.pe/agencia/noticia-rio-piura-supera-los-2000-m%C2%B3s-y-se-mantiene-umbral-rojo-mas-lluvias-la-cuenca-1105588.aspx"
+  },
+  "piuravirtual-1226": {
+   "medio": "Piura Virtual",
+   "fecha": "2026-12-26",
+   "url": "https://piuravirtual.com/puentes-rio-piura-cierre-preventivo-esta-noche-nivel-naranja-26-diciembre-2026/"
+  },
+  "apnoticias-1229": {
+   "medio": "AP Noticias",
+   "fecha": "2026-12-29",
+   "url": "https://www.apnoticias.pe/colapso-el-puente-parinas-en-piura-mtc-instalara-estructura-modular-en-tres-semanas-y-habilitara-rutas-alternas-1530847"
+  },
+  "eldiario-1229": {
+   "medio": "El Diario",
+   "fecha": "2026-12-29",
+   "url": "https://www.eldiario.net/portal/2026/12/29/buscan-una-ruta-alterna-por-el-colapso-del-puente-parinas-peru-1925/"
+  },
+  "andina-1229_3": {
+   "medio": "Andina",
+   "fecha": "2026-12-29",
+   "url": "https://andina.pe/agencia/noticia-tumbes-aislada-y-sin-transporte-interprovincial-tras-colapso-puente-parinas-piura-1105550.aspx"
+  },
+  "nortesostenible-1230": {
+   "medio": "Norte Sostenible",
+   "fecha": "2026-12-30",
+   "url": "https://nortesostenible.com/puente-parinas-destruido-viaje-piura-tumbes/"
+  },
+  "piuravirtual-1229": {
+   "medio": "Piura Virtual",
+   "fecha": "2026-12-29",
+   "url": "https://piuravirtual.com/carreteras-cortadas-piura-hoy-martes-29-diciembre-2026-lista-sutran-donde-no-hay-paso/"
+  },
+  "elcomercio-1228_2": {
+   "medio": "El Comercio",
+   "fecha": "2026-12-28",
+   "url": "https://elcomercio.pe/peru/ancash/ancash-lluvias-intensas-provocan-activacion-de-quebrada-y-restringen-el-transito-en-la-panamericana-norte-huarmey-fenomeno-el-nino-ultimas-noticia/"
+  },
+  "infobae-1225": {
+   "medio": "Infobae",
+   "fecha": "2026-12-25",
+   "url": "https://www.infobae.com/peru/2026/12/25/mapa-de-las-carreteras-en-peru-estas-son-las-vias-que-se-encuentran-interrumpidas-debido-a-deslizamientos-o-huaicos/"
+  },
+  "elperuano-1230_2": {
+   "medio": "El Peruano",
+   "fecha": "2026-12-30",
+   "url": "https://elperuano.pe/noticia/312268-comando-fen-mtc-restablece-el-transito-en-la-carretera-oxapampa-pozuzo"
+  },
+  "elcomercio-1226": {
+   "medio": "El Comercio",
+   "fecha": "2026-12-26",
+   "url": "https://elcomercio.pe/peru/junin/nuevo-huaico-interrumpe-carretera-en-san-ramon-junin-y-deja-danos-materiales-un-dia-despues-de-navidad-ultimas-noticia/"
+  },
+  "larepublica-1211": {
+   "medio": "La República",
+   "fecha": "2026-12-11",
+   "url": "https://larepublica.pe/sociedad/2026/12/11/17-carreteras-estan-bloqueadas-por-fuertes-lluvias-colapsos-en-puentes-y-protestas-de-mineros-963908"
+  }
+ }
+}

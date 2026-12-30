@@ -320,6 +320,13 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-cauces :is(.tb-toca, .tb-rio, .tb-rio-a) { pointer-events: auto; } .tb-mapa-svg:has([data-depto]) .tb-cauces * { pointer-events: none; }
 .tb-pie-cauces { margin: 0; font-size: 0.78rem; line-height: 1.25; } .tb-pie-cauces i { display: inline-block; vertical-align: middle; margin: 0 0.25em 0 0.4em; width: 1.2em; border-top: 2px solid var(--tb-agua); } .tb-pie-cauces i:first-child { margin-left: 0; }
 .tb-pie-cauces .tb-m-qda { border-top-width: 1px; }
+/* Los desvíos: rombos en la tinta del texto. No son un nivel ni un número elegido, y se distinguen de los pines por su forma. */
+.tb-desvios g { cursor: pointer; } .tb-mapa-svg .tb-desvios path { fill: var(--fg); stroke: var(--bg-elev); stroke-width: 1.5px; }
+.tb-mapa-svg .tb-desvios text { fill: var(--bg-elev); stroke: none; } .tb-desvios g:hover path { stroke: var(--focus); stroke-width: 3px; }
+.tb-cuenta.tb-m-ruta { background: var(--fg); color: var(--bg-elev); }
+.tb-pie-rutas { margin: 0; font-size: 0.78rem; line-height: 1.25; } .tb-pie-rutas i { display: inline-block; width: 0.6em; height: 0.6em; margin: 0 0.45em 0 0.2em; background: var(--fg); transform: rotate(45deg); forced-color-adjust: none; }
+.tb-tipos-ruta { padding-top: 0; } .tb-ruta-corto { display: block; font-style: normal; font-weight: 600; padding-left: 0.5rem; border-left: 3px solid var(--fg); } .tb-ruta-ojo { margin: 0.5rem 0; padding-left: 0.7rem; border-left: 4px solid var(--fg); } .tb-ruta { margin: 0.6rem 0; display: grid; gap: 0.45rem; } .tb-ruta div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 0.8rem; } .tb-ruta dt { color: var(--fg-2); } .tb-ruta dd { margin: 0; } .tb-sentidos { margin: 0; padding-left: 1.1rem; }
+@media screen and (max-width: 719px) { .tb-ruta div { grid-template-columns: minmax(0, 1fr); } }
 .tb-m-pin { background: var(--pin); color: var(--pin-ink); } .tb-leyenda-m i.tb-m-pin { border-radius: 50%; width: 0.9em; }
 .tb-donde th[scope='row'] { white-space: nowrap; }
 .tb-corre-x { overflow-x: auto; }
@@ -764,6 +771,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-panel > header { flex-wrap: wrap; }
   .tb-fila { min-height: 56px; gap: 0.6rem; }
   .tb-tema { padding-block: 0.6rem; }
+  .tb-mapa-l > .tb-link { min-height: 44px; }
   .tb-capa, .tb-sub-capas .tb-capa, .tb-mapa-pie .tb-btn, .tb-lugares button, .tb-tema-cab h3 button, .tb-leyenda-m button { min-height: 44px; }
   .tb-mapa-y { grid-template-columns: minmax(0, 1fr); }
   .tb-mapa-caja { flex: none; height: min(118vw, 34rem); }

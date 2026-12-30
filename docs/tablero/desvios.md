@@ -1,0 +1,63 @@
+# Desvíos, rutas alternas y planes de contingencia en el mapa de «Cómo amaneció»
+
+El botón «Desvíos», debajo del mapa, muestra por dónde ir cuando una vía se cierra. Viene apagado. En el país sale cuántas rutas tiene cada departamento; al tocar uno, sus rutas, con una marca donde está el cierre.
+
+**No son avisos.** Una marca no dice que hoy haya un cierre: la mayoría son planes para cuando lo haya. Por eso no usan los colores de los niveles y no cambian ninguna cifra, titular ni color del mapa.
+
+## Los tres tipos
+
+Se separan por lo que son y no por cómo los llame cada institución, porque cada una usa la misma palabra para cosas distintas.
+
+| Tipo | Qué es |
+|---|---|
+| Desvío | Rodear un punto cerrado sin dejar la zona |
+| Ruta alterna | Llegar al mismo lugar por otra carretera |
+| Contingencia | Un servicio que se corta o cambia, un pase por horas o un cierre previsto |
+
+## De dónde sale cada ruta
+
+1. **La lista revisada a mano**, `public/assets/capas/desvios.json`. La página la pide recién al encender la capa.
+2. **El reporte diario del MTC**, que ya lee el robot: cuando la fila de una vía cerrada trae «Ruta alterna», sale sola, con la fecha del reporte.
+
+## Qué se leyó el 30 de diciembre de 2026
+
+Hasta las 17:41. Las notas se leyeron en la web; ninguna trae coordenadas.
+
+| Dónde | Qué hay | Qué falta |
+|---|---|---|
+| Lima y Callao, buses | La ATU anunció 21 puntos el 23 y 24 de diciembre | Las notas que se pudieron leer describen 18 |
+| Lima, corredores y Metropolitano | Desvíos y recortes anunciados del 20 al 22 de diciembre | En los corredores la nota nombra algunas calles y termina en «entre otras»: la página lo dice |
+| Los otros 23 departamentos | Se buscó en los 23. 19 tienen al menos una ruta o la ven pasar | Amazonas, Áncash, Loreto y Tumbes no tienen ninguna; en Áncash y Tumbes, Sutran tiene grupos de rutas que no se pudieron leer |
+| Cierres sin desvío | 21, con su fuente | Uno más, Tarapoto a Yurimaguas, no se publica: no quedó una dirección que se pueda abrir |
+
+El [mapa de Sutran](https://alertasviales.sutran.gob.pe/) dibuja 20 grupos de rutas alternas. Su servicio de datos contesta que no hay acceso autorizado, así que no se copia: la página enlaza el mapa. Para usar sus líneas hay que pedírselas a Sutran.
+
+## Por qué no se dibuja el recorrido
+
+La página dice las calles y los pueblos por donde se va, y marca dónde está el cierre: el centro del distrito o de la provincia, no el punto exacto. No dibuja la línea. Ninguna fuente publica sus coordenadas, y las calles de OpenStreetMap, con las que se podría trazar, no respondieron el 30 de diciembre. Una línea hecha a ojo podría mandar a alguien por la calle que no es.
+
+Cuando se tracen, cada línea dirá «trazado nuestro» y «© colaboradores de OpenStreetMap», y la ruta cuya descripción no aclare una calle se quedará sin línea.
+
+## Cómo se dice qué tan al día está
+
+| Dice | Cuándo |
+|---|---|
+| Solo si se cierra | Un plan. Vale 45 días desde su fecha |
+| Indicada | Alguien mandó usarla por un cierre. Vale tres días desde la última nota que lo confirma (`confirmada`, o `fecha`) |
+| Con restricción | Se usa, pero no es un paso libre: por horas, por turnos, solo livianos o con un corte en la misma ruta. Vale tres días |
+| Sin confirmar | Hay motivos para dudar de que hoy se pueda pasar. No cambia con los días: hay que volver a mirar |
+| Todavía no se abre | Se anunció y no está lista |
+| De un cierre anterior | Fue la medida de otro cierre. Queda como referencia, no como indicación |
+| Puede haber cambiado | Pasó su plazo |
+
+- **Lo que no viene de una autoridad dice «no oficial».** Es el caso de las rutas que dan gremios, vecinos o la prensa.
+- **Toda restricción va junto a la ruta.** `aviso` la dice en 60 letras o menos y sale en la lista, al lado del nombre, y al pasar por la marca. `ojo` la explica y sale antes que el recorrido, en la ventana y en la tabla. Una ruta con uno lleva el otro. Ejemplo: en Piura se mandó a la gente al puente Bolognesi, pero el plan de la ciudad lo cierra desde 1900 m³/s y el río pasó esa medida. La página no lo presenta como paso seguro.
+- **Lo que dedujimos se dice.** Que las rocas de Cocachacra o las obras de Santa Rosa estén en una ruta sale de su kilómetro, no de una nota.
+- **Una ruta del reporte del MTC va como la escribió el MTC.** La ventana dice que no se revisó si en ella hay otro cierre.
+- **Un departamento sin rutas dice cuándo se buscó.** Que no salga ninguna no prueba que no exista.
+
+## Cómo se actualiza
+
+A mano, en `desvios.json`. Cada ruta lleva: `id`, `tipo`, `estado` (`previsto`, `indicada`, `limitada`, `duda`, `abriendo`, `pasada`), `lugar`, `codigo` (distrito o provincia del cierre), `pasa` (otros departamentos que atraviesa), `porque`, `sentidos`, `vehiculos`, `emisor`, `oficial` (`false` si no lo es), `fecha`, `confirmada`, `fuentes`, `aviso`, `ojo` y `nota`. Un sentido con `parcial` nombra solo algunas calles; con `lista`, sus piezas no son un orden de paso.
+
+`tablero-desvios.test.mjs` revisa que cada una esté completa, con una fuente que se pueda abrir y un lugar que el mapa conozca. No puede revisar que sea verdad: eso lo hace quien lee la fuente.
