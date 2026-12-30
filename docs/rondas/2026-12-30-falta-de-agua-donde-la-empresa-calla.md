@@ -42,6 +42,10 @@ Una segunda revisión halló dos cosas más. «No hay desabastecimiento de agua�
 Una tercera vuelta de la revisión automática: «mientras se restablece» y «aún no se ha restablecido» se leían como agua repuesta, y el agua de
 riego contaba como potable. Los dos casos están en `test_que_nota_habla_de_una_falta_de_agua`.
 
+Siguieron más titulares de ejemplo (cortes por deuda, obras, clases suspendidas, Lima como origen, «vuelve el agua»). Cada uno es un caso de la misma
+prueba, pero una lista de frases nunca los cubre todos. Por eso el Tablero dejó de afirmar que falta agua: dice «notas oficiales sobre el agua en
+Piura», y el título de cada nota cuenta lo demás («si una nota oficial habla de una falta de agua donde la empresa calla, la tarjeta lo dice sin sumarla a los cortes»).
+
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |

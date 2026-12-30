@@ -19,7 +19,7 @@ from .ext_base import HORAS_HECHO, Contexto, Fuente, FuenteCaida, Lectura, ambit
 from .ext_gobpe import BASE, busqueda, entradas, identificador
 from .ext_sunass import SUNASS
 
-NOTAS = Fuente("agua-notas", "Vivienda, OTASS, ANA, Defensa y EPS Grau", "Notas oficiales de falta de agua donde la empresa no anota sus cortes", f"{BASE}/busquedas?contenido[]=noticias&term=agua+potable",
+NOTAS = Fuente("agua-notas", "Vivienda, OTASS, ANA, Defensa y EPS Grau", "Notas oficiales sobre el agua donde la empresa no anota sus cortes", f"{BASE}/busquedas?contenido[]=noticias&term=agua+potable",
                SUNASS.licencia, "reporte", HORAS_HECHO, "agua")
 #: Las que atienden una falta de agua: quien rige el sector, quien asiste a las empresas, quien maneja los ríos y quien reparte.
 ENTIDADES = {"vivienda": "Ministerio de Vivienda", "otass": "OTASS", "ana": "ANA", "mindef": "Ministerio de Defensa"}
@@ -32,7 +32,7 @@ POR_DEPARTAMENTO = 3
 #: El primer párrafo dice de qué trata; los siguientes, lo que la entidad hizo en otros lugares.
 COMIENZO = 520
 _SERVICIO = r"(?:servicio|abastecimiento|suministro|conduccion|distribucion)s?"
-_VOLVIO = r"(?:restablec(?:e|en|io|ieron|ido|ida)|restituy(?:e|en|o|eron)|restituid[oa]|recuper(?:a|an|o|aron|ado|ada))"
+_VOLVIO = r"(?:restablec(?:e|en|io|ieron|ido|ida)|restituy(?:e|en|o|eron)|restituid[oa]|recuper(?:a|an|o|aron|ado|ada)|(?:vuelve|volvio|regresa|regreso)(?! a )|repon(?:e|en)|repuso|repusieron|repuest[oa])"
 #: «Cisterna», sola y en singular, es el depósito de la casa o de la planta: la que reparte es el camión, o son varias.
 _FALTA = re.compile(
     r"\b(?:cortes? (?:\w+ )?(?:de|del) (?:servicio de )?agua|dej\w+ sin (?:servicio de )?agua|sin servicio de agua"

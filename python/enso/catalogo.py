@@ -164,7 +164,7 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("sunass-cortes", "alertas", "Registro de interrupciones del servicio de agua potable", "SUNASS",
      "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
      "Cortes de agua en curso por departamento, en el tablero estratégico", _TABLERO, PUBLICA),
-    ("agua-notas", "alertas", "Notas oficiales de falta de agua donde la empresa no anota sus cortes", "Vivienda, OTASS, ANA, Defensa y EPS Grau",
+    ("agua-notas", "alertas", "Notas oficiales sobre el agua donde la empresa no anota sus cortes", "Vivienda, OTASS, ANA, Defensa y EPS Grau",
      "https://www.gob.pe/institucion/vivienda/noticias", "Agua, en el tablero estratégico. No dicen cuántos cortes ni cuántas horas", _TABLERO, PUBLICA),
     ("osinergmin-cortes", "alertas", "Interrupciones del servicio eléctrico que registran las empresas", "OSINERGMIN",
      "https://gisem.osinergmin.gob.pe/InterrupcionesxSE/",
