@@ -77,7 +77,7 @@ const victimas = (peligro) => (lista) => {
   const conDistrito = new Set([...lugares.keys()].filter((c) => c.length > 2).map((c) => c.slice(0, 2)));
   return [...lugares].filter(([c]) => c.length > 2 || !conDistrito.has(c)).map(([, { dichos, ...x }]) => ({ ...x, que: dichos.join('; ') })).sort((a, b) => b.valor - a.valor);
 };
-const DEL_COEN = 'Es un mínimo: suma los reportes del COEN que se leyeron desde la fecha que dice, y no toda la temporada. Son cifras preliminares: un reporte nuevo puede corregirlas.';
+const DEL_COEN = 'Es un mínimo: suma los reportes del COEN que se pudieron leer; una emergencia sin reporte no está. Son cifras preliminares: un reporte nuevo puede corregirlas.';
 
 /** El MTC anota cada daño, y varios caen dentro de otro: se dice en cuántos lugares son, si son menos que los registros. */
 function seSuperponen(cierres) {
