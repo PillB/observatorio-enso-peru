@@ -173,6 +173,11 @@ opera la represa. El 29 de diciembre de 2026, a las 07:00: 2 350 m³/s en el Chi
 - **No tiene color.** Se buscó un caudal de desborde para el Chira y no hay uno que se sostenga: en `data/rios/casos.json` hay desbordes de 2023 en
   el puente Simón Rodríguez con unos 1 325 a 1 495 m³/s. Una sede sí puede usar el caudal: si alguien confirma su umbral con el código del punto
   (por ejemplo `PECHP-SULLANA`), la ficha lo compara y lo rotula «cálculo propio».
+- **Desde noviembre.** El lector pide los informes viejos de a 20 por corrida, del más nuevo al más viejo, y los recuerda. El caudal de las 07:00 y lo que entró
+  a Poechos llevan `serie`, un valor por día y `null` donde el informe no lo trae. El máximo de 24 horas y la lluvia llevan `periodos`: el mayor y la suma. La
+  lluvia es siempre un mínimo, porque el informe deja en blanco igual el día seco y el que no se leyó. Un periodo al que le falta un informe por leer no sale.
+  El que no se pudo leer en tres corridas, de dos días distintos por lo menos, cuenta como un día sin dato: su periodo sale con «al menos», el registro lo nombra y se sigue pidiendo.
+  Los 4200 m³/s de La Ardilla del 28 de diciembre van con la nota «sin confirmar».
 - **Su lluvia no es la del SENAMHI.** El informe del 23 de diciembre trae 155 mm en Los Ejidos; la estación del SENAMHI en Piura dio 130. Son sitios distintos:
   van las dos, cada una con su fuente.
 - **Una casilla de lluvia vacía no sale como cero.** El informe deja en blanco igual el día seco y el pluviómetro que nadie leyó.
@@ -554,6 +559,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-lista-atrasada` | La fuente respondió, pero su último reporte es viejo: sus hechos no se listan | Nada; si dura varios días, mirar si la fuente dejó de publicar |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
 | `tablero-reemplazo-sin-ver` | El SENAMHI reemplazó el mapa de hoy de un aviso de lluvia y el aviso nuevo no se ve; el viejo sigue contando | Mirar en la página de avisos del SENAMHI cuál lo reemplazó y por qué no se leyó. Puede haber un nivel de más |
+| `tablero-avisos-sin-contar` | Falta leer algún aviso de lluvia de la temporada, y la cuenta desde noviembre no se actualiza. Los avisos de hoy no cambian | Nada, si baja en cada corrida: lee 10 por vez. Si nombra siempre el mismo aviso, su mapa no se lee: agregarlo a mano en `avisos-lluvia-referencia.json` |
 | `tablero-distrito-desconocido` | Un distrito de la capa no tiene código del INEI con ese nombre | Agregar el nombre a la tabla de lugares |
 | `tablero-primera-lectura` | Las muertes se publicaron sin una lectura anterior con que compararlas: es la primera, se perdió la memoria o subió `VERSION` | Mirar que los dos meses que se comparan sean creíbles. Si la siguiente se rechaza porque trae «muchas más muertes», a esta le faltaban: subir `VERSION`. Si se repite, la memoria no se está guardando |
 | `tablero-recortado` | El documento pasaba de 1450 kB y algunas provincias quedaron sin el detalle por distrito | Nada, si fue un día con avisos en todo el país |

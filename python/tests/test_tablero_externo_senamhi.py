@@ -494,6 +494,7 @@ def test_un_inventario_vacio_es_una_capa_rota(tmp_path, archivo, lector):
 def test_cero_avisos_con_la_capa_respondiendo_es_normal(tmp_path):
     # El 27 a las 06:00 de Lima ya terminaron el 532 y el 533: la capa sigue contestando y no hay aviso de lluvia.
     filas = leido(s.avisos, "2026-12-27T11:00:00Z")
+    assert filas.pop("avisos-lluvia:PE")["valor"] == 0
     assert {(i["estado"], i["nivel"]["rango"]) for i in filas.values()} == {("vigente", 0)}
     ctx = con_filas(tmp_path, "quebradas", [])
     ctx.capas["expuestos-vias"] = []

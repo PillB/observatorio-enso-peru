@@ -76,6 +76,7 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
     assert [e["code"] for e in json.loads(reporte.read_text())["events"]] == [
         "tablero-fuente-caida",  # lo sumado desde noviembre: el 24 no existían las tablas de luz ni de vías
         "tablero-fuente-caida",  # quebradas: el 24 de diciembre regía un aviso más nuevo que el que traía su capa
+        "tablero-edicion-pendiente",  # el PECHP: sus informes viejos no están en las capturas
         "tablero-fuente-caida",  # vías: su tabla empezó el 27 de diciembre; el 24 solo estaba el libro
         "tablero-fuente-caida",  # vías: la página de los reportes de la noche se lee desde el 29
         "tablero-fuente-caida",  # los precios diarios tienen sus propias respuestas archivadas, del 28
@@ -120,7 +121,8 @@ def test_solo_se_quitan_las_provincias_que_hagan_falta_y_las_de_aviso_mas_bajo(t
     assert perdidas and quedan and all(antes[p] == v for p, v in quedan.items()), "una provincia se quita entera o no se toca"
     assert max(perdidas.values()) <= min(quedan.values())
     ultima = max(perdidas, key=lambda p: (perdidas[p], p))
-    assert externo._pesa(doc) + _pesan_sus_distritos(lleno, ultima) > externo.TOPE_BYTES, "se quita lo justo: con la última provincia ya no cabía"
+    justo = externo.TOPE_BYTES - 400  # ``recorta`` guarda 400 para decir lo que quitó
+    assert externo._pesa(doc) + _pesan_sus_distritos(lleno, ultima) > justo, "se quita lo justo: con la última provincia ya no cabía"
 
 
 def test_con_quebradas_en_todo_el_pais_ninguna_sede_se_queda_sin_aviso(tmp_path, monkeypatch):
