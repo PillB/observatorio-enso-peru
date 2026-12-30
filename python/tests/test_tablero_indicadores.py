@@ -127,10 +127,23 @@ def test_comparar_no_guarda_nada_hasta_quedarse_con_uno(abre):  # noqa: F811
     expect(page.locator(".tb-personal")).to_contain_text("diseño «Tabla por departamento»")
 
 
+# Hasta dónde puede bajar ``e``: el borde de su sección o, dentro de una caja que se corre y cabe en ella, el final de lo que esa caja recorre.
+BAJA_HASTA = """(e, p) => {
+  let c = e.parentElement;
+  while (c && !c.matches('.tb-panel') && !/auto|scroll/.test(getComputedStyle(c).overflowY)) c = c.parentElement;
+  if (!c || c.matches('.tb-panel')) return p.bottom;
+  const k = c.getBoundingClientRect();
+  return k.bottom > p.bottom + 1 ? p.bottom : k.top - c.scrollTop + c.scrollHeight;
+}"""
+
+
 def _sobresale(page, ancho: int) -> list:
-    """Lo que no cabe en su sección o en el ancho. La página puede ser más alta que la ventana, y la tabla se corre dentro de su cuadro."""
-    sin_tabla = DESBORDES.replace("'*:not(.visually-hidden)'", "'*:not(.visually-hidden, .tb-mapa-t, .tb-mapa-t *)'")
-    return [x for x in page.evaluate(sin_tabla) if x[0] != "ventana" or x[1] > ancho]
+    """Lo que no cabe en su sección o en el ancho, o no se alcanza corriendo su caja (T591). La página puede ser más alta que la ventana, y la tabla se corre dentro de su cuadro."""
+    mide = DESBORDES
+    for antes, ahora in (("'*:not(.visually-hidden)'", "'*:not(.visually-hidden, .tb-mapa-t, .tb-mapa-t *)'"), ("r.bottom > p.bottom + 1", f"r.bottom > ({BAJA_HASTA})(e, p) + 1")):
+        assert antes in mide
+        mide = mide.replace(antes, ahora)
+    return [x for x in page.evaluate(mide) if x[0] != "ventana" or x[1] > ancho]
 
 
 def _distintos_de(uno: str, todos: dict) -> dict:
