@@ -315,6 +315,17 @@ test('un dato atrasado lleva su etiqueta y su fecha, sin repetir el motivo; uno 
   assert.match(de('hueco').texto, /Sin cifra al día/);
 });
 
+test('lo que solo se anota a mano no ocupa cinco filas «Sin dato» fijas; lo anotado sí sale', () => {
+  const externo = ejemplo('externo'), [base] = externo.indicadores;
+  externo.fuentes.push({ ...externo.fuentes[0], id: 'a-mano', clase: 'manual', estado: 'sin_dato' });
+  externo.indicadores.push({ ...base, id: 'impacto-heridos:PE', fuente: 'a-mano', dimension: 'impacto', valor: null, nivel: null, estado: 'sin_dato', motivo: 'Sin cifra al día' });
+  externo.indicadores.push({ ...base, id: 'hueco-de-un-robot:PE', dimension: 'impacto', valor: null, nivel: null, estado: 'sin_dato', motivo: 'No respondió' });
+  const interno = ejemplo('interno'), hecho = interno.registros.find((r) => r.tipo === 'registro_externo'), ids = (docs) => reune(vista(docs), NADA).map((f) => f.id);
+  assert.ok(!ids({ externo }).includes('familia-impacto-heridos'));
+  assert.ok(ids({ externo }).includes('familia-hueco-de-un-robot'), 'lo que un robot debía traer sí sale, y dice por qué falta');
+  assert.ok(ids({ externo, interno: { ...interno, registros: [{ ...hecho, id: 'anotado-1', valor: null }] } }).includes('familia-anotado-1'), 'un hecho anotado sin número se ve');
+});
+
 test('el acierto de la lluvia es una cifra con sus días; con pocos días o sin lluvia medida no se inventa', () => {
   const fila = (mas) => ({ evento: 'lluvia24h>20mm', tramo: '1-3', casos: 900, brier: 0.09, brierClimatologia: 0.08, desde: '2026-12-22', hasta: '2026-12-27', ...mas });
   const altas = { desde: 0.6, casos: 300, dias: 6, dicho: 0.76, ocurrio: 0.35 };
