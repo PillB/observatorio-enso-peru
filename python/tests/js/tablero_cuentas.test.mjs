@@ -426,6 +426,39 @@ describe('cambios que se cruzan', () => {
     assert.ok(clave && await entrar(env, 'nueva', clave));
   });
 
+  it('el nombre y el correo son opcionales: cuatro cuentas con uno, otro, los dos o ninguno conviven', async () => {
+    const casos = { ninguna: ['', ''], tampoco: [null, undefined], 'solo-nombre': ['Solo Nombre', '  '], 'solo-correo': [' ', 'solo@prueba.example'] };
+    for (const [usuario, [nombre, correo]] of Object.entries(casos)) {
+      const { cookie, enlace } = await alta(usuario, { nombre, correo });
+      assert.equal((await estado(cookie)).status, 200, `${usuario} entra con su invitación`);
+      assert.match(enlace, /#/);
+    }
+    assert.deepEqual(filas(env, 'SELECT usuario, nombre, correo FROM cuentas ORDER BY usuario').map((f) => [f.usuario, f.nombre, f.correo]),
+      [['ninguna', null, null], ['solo-correo', null, 'solo@prueba.example'], ['solo-nombre', 'Solo Nombre', null], ['tampoco', null, null]]);
+    assert.doesNotMatch(await (await pedir(env, 'cuentas/exportar?que=cuentas', { cookie: jefa })).text(), /null/);
+  });
+
+  it('quitarle el nombre y el correo a quien los tenía queda en el registro sin repetirlos', async () => {
+    await alta('una-cuenta');
+    assert.equal((await accion(jefa, 'cambiar', 'una-cuenta', 1, persona({ nombre: '', correo: '' }))).status, 200);
+    const c = await una('una-cuenta');
+    assert.deepEqual([c.nombre, c.correo], [null, null]);
+    const { eventos } = await (await pedir(env, 'cuentas/registro?evento=cuenta', { cookie: jefa })).json();
+    assert.deepEqual(eventos[0].detalle.cambio, ['nombre', 'correo']);
+    assert.doesNotMatch(JSON.stringify(eventos), /Persona de Prueba|una-cuenta@/);
+    assert.equal((await accion(jefa, 'crear', 'otra-cuenta', 0, persona({ correo: 'una-cuenta@prueba.example' }))).status, 201, 'el correo quitado queda libre');
+  });
+
+  it('de una baja con nombre y sin correo, o al revés, también se borra a los dos años', async (t) => {
+    const ahora = Date.now();
+    await alta('con-nombre', { correo: '' });
+    await alta('con-correo', { nombre: '' });
+    for (const u of ['con-nombre', 'con-correo']) assert.equal((await accion(jefa, 'baja', u, 1)).status, 200);
+    t.mock.timers.enable({ apis: ['Date'], now: ahora + 733 * DIA });
+    await entrar(env, 'jefa');
+    assert.deepEqual(filas(env, 'SELECT nombre, correo FROM cuentas').map((f) => [f.nombre, f.correo]), [[null, null], [null, null]]);
+  });
+
   it('un correo repetido y un usuario que ya existió se rechazan sin guardar nada', async () => {
     await alta('primera');
     const r = await accion(jefa, 'crear', 'segunda', 0, persona({ correo: ' Primera@Prueba.example ' }));

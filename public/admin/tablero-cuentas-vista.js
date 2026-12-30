@@ -186,7 +186,7 @@ export async function vistaCuentas(raiz, cx, mensaje = '', foco = null) {
   }
 
   function dibuja() {
-    const van = cuentas.filter((c) => FILTROS[filtro][1](c) && llana(`${c.usuario} ${c.nombre} ${c.correo}`).includes(llana(busca)));
+    const van = cuentas.filter((c) => FILTROS[filtro][1](c) && llana([c.usuario, c.nombre, c.correo].filter(Boolean).join(' ')).includes(llana(busca)));
     pon(lista, van.map((c) => ficha(c, cx.me.usuario, hace)));
     cuantas.textContent = van.length ? `Se ven ${van.length} de ${cuentas.length}.` : 'Ninguna cuenta con ese filtro.';
   }
