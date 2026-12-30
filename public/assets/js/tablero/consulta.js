@@ -3,6 +3,7 @@
 // Los documentos viven solo en la memoria de la página: nada interno se guarda en el navegador. Si la sesión vence, lo
 // interno se borra también de la memoria; lo externo y la proyección, que salen de fuentes públicas, siguen a la vista
 // con su hora.
+import { suyos, TODO } from './acceso.js';
 import { completo } from './completo.js';
 import { conPlazo, ESPERA, Tarda } from './espera.js';
 
@@ -27,13 +28,13 @@ export function aceptar(antes, llego) {
 /**
  * Un consultor con todo lo del navegador inyectado, para probarlo con reloj simulado.
  *   pide(etag, signal) → Response; visible() → bool; expira() → hora en que vence la sesión, o null
- *   avisa(estado) recibe {docs, raros, fallo, sesion, porque, desfase, ultima, vista}; ``porque``: «vencida» o «permiso»
+ *   avisa(estado) recibe {docs, acceso, raros, fallo, sesion, porque, desfase, ultima, vista}; ``porque``: «vencida» o «permiso»
  *   También corre cada minuto aunque no haya llegado nada: la edad de lo que se ve cambia sola.
  * ``vista``: hora del servidor de lo último que llegó bien. ``ultima``, la del equipo, solo mide cuánto pasó.
  * ``desfase``: cuánto se adelanta el reloj del servidor al del equipo; el televisor de una sala puede tener mal la hora.
  */
 export function consultor({ pide, visible, avisa, expira = () => null, ahora = Date.now, cada = CADA, espera = ESPERA, reloj = globalThis }) {
-  let e = { docs: vacio(), raros: [], fallo: null, sesion: false, porque: null, desfase: 0, ultima: null, vista: null };
+  let e = { docs: vacio(), acceso: TODO, raros: [], fallo: null, sesion: false, porque: null, desfase: 0, ultima: null, vista: null };
   let quien = 0; // cambia al salir y al vencer el plazo: una respuesta que llega después ya no vale
   let etag = null, turno = null, enCurso = false, activo = false, ultimoPedido = -Infinity;
 
@@ -54,9 +55,9 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
   async function conDatos(r, mia) {
     const llego = await r.json();
     if (mia !== quien) return;
-    const { docs, raros } = aceptar(e.docs, llego);
+    const { docs, raros } = aceptar(e.docs, llego), acceso = llego.acceso || TODO;
     etag = r.headers.get('ETag');
-    cambia({ docs, raros, fallo: null, sesion: true, ultima: ahora(), vista: ahora() + e.desfase });
+    cambia({ docs: suyos(docs, acceso), acceso, raros, fallo: null, sesion: true, ultima: ahora(), vista: ahora() + e.desfase });
   }
 
   async function atiende(r, mia) {
@@ -101,7 +102,7 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
     vuelve() { repasa(); return toca() ? consulta() : undefined; },
     empieza() { if (!turno) arma(); },
     para() { reloj.clearInterval(turno); turno = null; },
-    olvida() { quien += 1; enCurso = false; activo = false; etag = null; e = { ...e, docs: vacio(), sesion: false, porque: null, fallo: null, ultima: null, vista: null }; },
+    olvida() { quien += 1; enCurso = false; activo = false; etag = null; e = { ...e, docs: vacio(), acceso: TODO, sesion: false, porque: null, fallo: null, ultima: null, vista: null }; },
     estado: () => e,
   };
 }

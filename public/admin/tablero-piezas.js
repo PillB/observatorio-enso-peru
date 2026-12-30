@@ -29,7 +29,7 @@ function cabeceras(ruta, body) {
 
 const SIN_RED = 'Sin conexión. Revise la red y vuelva a intentar.';
 const SIN_RED_AL_GUARDAR = 'Sin conexión. Lo que escribió sigue aquí: vuelva a intentar.';
-const guarda = (ruta, body) => body !== undefined && /^(registros|config)/.test(ruta);
+const guarda = (ruta, body) => body !== undefined && /^(registros|config|cuentas)/.test(ruta);
 
 /** La respuesta en JSON; si no es 2xx, un error con `status` y `data`. Sin red, `status` queda en 0. */
 export async function api(ruta, body, signal) {

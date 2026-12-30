@@ -44,6 +44,7 @@
 .tc-aviso h2 { margin: 0 0 6px; font-size: 1.05rem; }
 .tc-pegar { width: 100%; min-height: 150px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
 .tc-dialogo { width: min(720px, calc(100vw - 24px)); max-height: 85vh; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-elev); color: var(--fg); padding: 16px; }
+.tc-dialogo h2 { overflow-wrap: anywhere; }
 .tc-dialogo::backdrop { background: rgba(0, 0, 0, 0.45); }
 .tc-num input { max-width: 120px; }
 @media (max-width: 560px) { .tc-fila { grid-template-columns: 1fr; } .tc-pie .btn { flex: 1 1 auto; min-height: 48px; } }
@@ -60,3 +61,14 @@
 .gc-summary { display: block; overflow: visible; }
 .tc-cambio { margin: 4px 0; padding: 4px 8px; border-left: 3px solid var(--focus); overflow-wrap: anywhere; }
 #t-vista[inert] { opacity: 0.6; }
+/* Cuentas */
+.tu-datos { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; margin: 6px 0; font-size: 0.92rem; }
+.tu-datos dt { color: var(--fg-2); }
+.tu-datos dd { margin: 0; overflow-wrap: anywhere; }
+.tu-plantillas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 18px 0 12px; }
+.tu-opcion { padding-block: 8px; }
+.tu-opcion small { display: block; font-weight: 400; color: var(--fg-2); }
+.tc-para .tu-areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); max-height: none; }
+.tu-form summary { padding: 11px 0; cursor: pointer; }
+.tu-clave { font-family: ui-monospace, monospace; font-size: 1.15rem; letter-spacing: 0.04em; }
+.tc-dialogo label.tc-campo { display: block; }
