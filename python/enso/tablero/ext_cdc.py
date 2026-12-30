@@ -45,6 +45,8 @@ TOPE_S = 150
 PAUSA_S = 0.5
 #: Cada cuántas horas se mira si una sala semanal trae una edición nueva.
 MIRA_H = 3
+#: Con qué empieza el error que manda en lugar de una tabla sin filas: «No se presentan casos», «defunciones»…
+VACIA = "No se presentan "
 _ANIO = re.compile(r'id="ten-fyear"[^>]*>\s*<option value="(\d{4})" selected')
 
 
@@ -69,6 +71,11 @@ def _mensajes(cuerpo: str) -> Iterator[dict]:
             yield json.loads(resto)
     elif not cuerpo.startswith("h"):
         raise FuenteCaida(f"su aplicación cerró la sesión: {cuerpo[:80]!r}")
+
+
+def _vacias(mensaje: dict) -> dict:
+    """Las tablas sin ninguna fila llegan como un error que lo dice, y no como valor: ``None``."""
+    return {k: None for k, e in (mensaje.get("errors") or {}).items() if VACIA in str(e)}
 
 
 class Sesion:
@@ -105,11 +112,11 @@ class Sesion:
         self._envia("0|m|" + json.dumps({"method": metodo, "data": datos}))
 
     def espera(self, salidas: set[str], segundos: float, sirve: Callable[[dict], bool] = lambda v: True) -> dict:
-        """Los valores de ``salidas``, cuando llegaron todos y ``sirve`` los acepta."""
+        """Los valores de ``salidas``, cuando llegaron todos y ``sirve`` los acepta. Una tabla sin filas vale ``None``."""
         fin, vistos = min(self.tope, self.reloj() + segundos), {}
         while self.reloj() < fin:
             for m in _mensajes(self._llega()):
-                vistos.update({k: v for k, v in (m.get("values") or {}).items() if k in salidas})
+                vistos.update({k: v for k, v in {**_vacias(m), **(m.get("values") or {})}.items() if k in salidas})
             if salidas <= set(vistos) and sirve(vistos):
                 return vistos
         raise FuenteCaida("su aplicación no terminó de responder a tiempo")
