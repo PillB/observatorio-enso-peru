@@ -4,6 +4,9 @@
 // no hacen dos lecturas. Los pasos y el permiso están en docs/tablero/reloj-respaldo.md. Con ACTIVO distinto de «si» mira y anota lo
 // que haría, sin pedir nada.
 //
+// También atiende un pedido de la página («Pedir datos», docs/tablero/pedir-datos.md): el sitio lo llama por un vínculo de servicio,
+// así el permiso de GitHub no sale de aquí. No tiene dirección en internet. Quién puede pedir y cada cuánto lo decide el sitio.
+//
 // Las pruebas (python/tests/js/tablero-respaldo.test.mjs) le pasan un `fetch` de mentira.
 
 const REPO = 'PillB/observatorio-enso-peru';
@@ -20,9 +23,25 @@ const PAUSA_HORAS = 1;
 /** Una corrida sin terminar cuenta como en camino hasta aquí; con más, quedó atascada. */
 const ATASCO_HORAS = 3;
 const LIMITE_MS = 20_000;
+/** Con una persona esperando se corta antes: son dos pedidos a GitHub, y la página espera 20 segundos. */
+const LIMITE_PERSONA_MS = 8_000;
 
-async function pide(fetch, url, opciones = {}) {
-  const r = await fetch(url, { ...opciones, signal: AbortSignal.timeout(LIMITE_MS) });
+const HORA_MS = 3_600_000;
+const PASO_MS = 15 * 60_000; // cada cuánto despierta este reloj (wrangler.toml)
+/** Si la lectura de siempre empieza dentro de este plazo, no se pide otra. */
+const PRONTO_MS = 15 * 60_000;
+/** Lo que tarda una lectura en llegar al tablero. Medido en 42 corridas del 28 al 30 de diciembre de 2026: la mitad, menos de 4 minutos; 8 de cada 10, unos 10. */
+const TARDA_MS = 5 * 60_000;
+/** Lo que un turno puede atrasarse sin darlo por perdido: Cloudflare y n8n tardan unos segundos en pedir, y GitHub en mostrar la corrida. */
+const GRACIA_MS = 90_000;
+/** Con un documento más nuevo que esto, una corrida que no sea a pedido termina sin leer nada (.github/scripts/tablero-turno.cjs). */
+const TURNO_HORAS = 0.75;
+/** n8n pide en el minuto 7 (n8n/build.mjs). Solo se cuenta con él si pidió algo en las últimas dos horas. */
+const MINUTO_N8N = 7;
+const N8N_VIVO_HORAS = 2;
+
+async function pide(fetch, url, { limite = LIMITE_MS, ...opciones } = {}) {
+  const r = await fetch(url, { ...opciones, signal: AbortSignal.timeout(limite) });
   if (!r.ok) throw new Error(`${new URL(url).hostname} respondió HTTP ${r.status}`);
   return r;
 }
@@ -74,7 +93,63 @@ export async function revisa(env, fetch = globalThis.fetch, ahora = Date.now()) 
   return Object.fromEntries(PEDIDOS.map((p, i) => [p.flujo, hechos[i].value]));
 }
 
+// --- Un pedido de la página ---------------------------------------------------------------------------------------------
+
+const creada = (c) => Date.parse(c.created_at);
+/** ¿Esa corrida va a leer las fuentes, o termina enseguida porque ya había un documento reciente? */
+const lee = (c, leido) => c.event === 'workflow_dispatch' || creada(c) - leido >= TURNO_HORAS * HORA_MS;
+const viva = (c, leido, ahora) => c.status !== 'completed' && ahora - creada(c) < ATASCO_HORAS * HORA_MS && lee(c, leido);
+
+/** El primer despertar en que este reloj pedirá solo: con el documento vencido y una hora desde la última corrida. */
+function turnoPropio(leido, corridas) {
+  const desde = Math.max(leido + MAX_HORAS * HORA_MS, corridas.length ? creada(corridas[0]) + PAUSA_HORAS * HORA_MS - 1 : 0);
+  return (Math.floor(desde / PASO_MS) + 1) * PASO_MS;
+}
+
+function turnoN8n(leido, corridas, ahora) {
+  if (!corridas.some((c) => c.event === 'repository_dispatch' && ahora - creada(c) < N8N_VIVO_HORAS * HORA_MS)) return -Infinity;
+  const minuto = MINUTO_N8N * 60_000;
+  return Math.ceil((leido + TURNO_HORAS * HORA_MS - minuto) / HORA_MS) * HORA_MS + minuto;
+}
+
+/** Cuándo empieza la próxima lectura de siempre, o Infinity. Un turno que ya pasó y no trajo nada no se vuelve a prometer. */
+export function proximoTurno(leido, corridas, ahora) {
+  return Math.min(...[turnoPropio(leido, corridas), turnoN8n(leido, corridas, ahora)].map((t) => (t > ahora - GRACIA_MS ? t : Infinity)));
+}
+
+/**
+ * Lo que se hace con un pedido: {estado, hacia}, con la hora en que deberían llegar los datos.
+ *   en-curso    ya hay una lectura en camino      programada  la de siempre está por empezar: no se pide nada
+ *   pedida      se pidió una corrida              apagado     ACTIVO distinto de «si»
+ * ``leido``: hora del último documento, 0 si nunca llegó uno.
+ */
+export async function actualiza(env, leido, fetch = globalThis.fetch, ahora = Date.now()) {
+  if (env.ACTIVO !== 'si') return { estado: 'apagado', hacia: null };
+  const con = { headers: github(env), limite: LIMITE_PERSONA_MS }, flujo = `${FLUJOS}/tablero.yml`;
+  const { workflow_runs: corridas } = await (await pide(fetch, `${flujo}/runs?branch=main&per_page=20`, con)).json();
+  const ya = corridas.find((c) => viva(c, leido, ahora));
+  if (ya) return { estado: 'en-curso', hacia: creada(ya) + TARDA_MS };
+  const turno = proximoTurno(leido, corridas, ahora);
+  if (turno - ahora <= PRONTO_MS) return { estado: 'programada', hacia: turno + TARDA_MS };
+  await pide(fetch, `${flujo}/dispatches`, { ...con, method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+  return { estado: 'pedida', hacia: ahora + TARDA_MS };
+}
+
+/** Lo único que se le puede pedir desde el sitio. Un error dice que falló, sin el porqué: eso queda en el registro de Cloudflare. */
+async function atiende(request, env) {
+  if (request.method !== 'POST' || new URL(request.url).pathname !== '/actualiza') return new Response(null, { status: 404 });
+  const { leido } = await request.json().catch(() => ({}));
+  if (!Number.isFinite(leido)) return new Response(null, { status: 400 });
+  try {
+    return Response.json(await actualiza(env, leido));
+  } catch (e) {
+    console.error(JSON.stringify({ pedido: String(e?.message) }));
+    return Response.json({ estado: 'fallo', hacia: null }, { status: 502 });
+  }
+}
+
 export default {
+  fetch: atiende,
   async scheduled(_evento, env) {
     console.log(JSON.stringify(await revisa(env)));
   },

@@ -3,6 +3,8 @@ name = "enso-reloj-tablero"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
+# Tiene un permiso de GitHub y atiende pedidos del sitio: ninguna versión puede quedar con dirección en internet.
+preview_urls = false
 
 [triggers]
 crons = ["*/15 * * * *"]

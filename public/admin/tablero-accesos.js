@@ -19,6 +19,7 @@ export const PERMISOS = [
   { id: 'gestion_riesgo', nombre: 'Gestión del riesgo', ayuda: 'Carga el catálogo de sedes, la continuidad, el entorno y las inspecciones.' },
   { id: 'seguimiento', nombre: 'Seguimiento', ayuda: 'Carga las medidas, y lee todo lo interno en la consola.' },
   { id: 'externo', nombre: 'Frente externo', ayuda: 'Anota hechos y conteos de afuera. No lee nada interno.' },
+  { id: 'pedir_datos', nombre: 'Pedir datos nuevos', ayuda: 'Pide desde las pantallas una lectura de las fuentes de afuera, una vez cada 12 horas. No carga ni cambia nada.' },
   { id: 'admin', nombre: 'Administra', ayuda: 'Maneja las cuentas, la configuración, el catálogo de sedes y las medidas.' },
 ];
 export const IDS_PERMISOS = PERMISOS.map((p) => p.id);
@@ -75,7 +76,9 @@ function fallasDePermisos(c) {
   const formas = subconjunto(c.roles, IDS_PERMISOS) && subconjunto(c.pantallas, IDS_PANTALLAS) && typeof c.interno === 'boolean';
   if (!formas) return [falla('permisos', 'Hay un permiso o una pantalla que no existe. Recargue la página.')];
   if (!c.roles.length && !c.pantallas.length) return [falla('permisos', 'Marque al menos una pantalla o un área que carga. Para lo público no hace falta cuenta.')];
-  return [c.interno && !c.pantallas.length ? falla('interno', 'El frente interno se ve en las pantallas: marque al menos una.') : null];
+  if (c.pantallas.length) return [];
+  return [c.interno ? falla('interno', 'El frente interno se ve en las pantallas: marque al menos una.') : null,
+    c.roles.includes('pedir_datos') ? falla('roles', 'Los datos nuevos se piden desde las pantallas: marque al menos una.') : null];
 }
 
 function fallasDePlazo(c, ahora) {
@@ -101,7 +104,8 @@ export function dichoVe({ pantallas, interno }) {
   return `${cuales}, ${interno ? 'con lo interno' : 'sin lo interno'}`;
 }
 
-/** «Canales y Seguridad». */
+/** «Canales y Seguridad», con «; pide datos nuevos» si puede: eso no es cargar. */
 export function dichoCarga({ roles }) {
-  return enumera(nombres(roles, PERMISOS)) || 'No carga nada';
+  const carga = enumera(nombres(roles.filter((r) => r !== 'pedir_datos'), PERMISOS)) || 'No carga nada';
+  return `${carga}${roles.includes('pedir_datos') ? '; pide datos nuevos' : ''}`;
 }
