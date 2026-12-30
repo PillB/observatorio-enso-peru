@@ -32,7 +32,7 @@ from datetime import date, datetime, timedelta
 from typing import Callable, Iterable, NamedTuple
 
 from . import ext_luz, ext_mtc_tabla, ext_sunass_detalle
-from .ext_base import LIMA, Contexto, FuenteCaida, codigo_dep
+from .ext_base import LIMA, Contexto, FuenteCaida, codigo_dep, departamentos
 from .ext_serie import referencia
 
 INICIO = date(2026, 11, 1)
@@ -119,8 +119,11 @@ def vias(cuerpo: bytes, _hoy: date) -> Cuenta:
 
 
 def _del_depto(f: dict) -> tuple[str, ...]:
-    """El código del departamento de una fila de vías, o nada si no lo dice: el tramo cuenta igual en el país."""
-    return (codigo_dep(f["departamento"]),) if f.get("departamento") else ()
+    """El código del departamento de una fila de vías, o nada si no lo dice o no se reconoce: el tramo cuenta igual en el país."""
+    try:
+        return (codigo_dep(f["departamento"]),) if f.get("departamento") else ()
+    except FuenteCaida:
+        return ()
 
 
 def _donde_las_vias(historico: bytes, tabla: bytes) -> list[Iterable[str]]:
@@ -162,7 +165,8 @@ def _hace_un_anio(cual: str, dias: list[date]) -> dict:
 
 def _por_depto(cuenta: Cuenta, fin: date) -> dict:
     """``{"deptos": {"desde", "son": {código: [los de cada día]}}}``, o nada si no se sabe dónde fue ninguno."""
-    suyos = [(d, dep) for d, deps in zip(cuenta.dias, cuenta.donde) if INICIO <= d < fin for dep in deps]
+    valen = set(departamentos())  # un código que no existe haría rechazar el documento entero
+    suyos = [(d, dep) for d, deps in zip(cuenta.dias, cuenta.donde) if INICIO <= d < fin for dep in deps if dep in valen]
     if not suyos:
         return {}
     van, desde = Counter(suyos), min(d for d, _ in suyos)

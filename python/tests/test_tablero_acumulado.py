@@ -185,3 +185,19 @@ def test_el_contrato_acepta_el_reparto_por_departamento(deptos, vale):
     raiz = json.loads((Path(__file__).resolve().parents[2] / "docs/tablero/contrato/externo.schema.json").read_text())
     dia = {"desde": "2026-12-01", "dias": 1, "valores": [1, 0], "deptos": deptos}
     assert Draft202012Validator({"$ref": "#/$defs/porDia", "$defs": raiz["$defs"]}).is_valid(dia) is vale
+
+
+def test_un_huaico_en_un_departamento_que_no_se_reconoce_cuenta_en_el_pais():
+    tabla = "codigo,evento,fecha_evento,ocurrencia,ultimo_reporte,departamento\n" + "".join(
+        f"{c},HUAICO,2026-12-0{n},x,2026-12-29 dia,{dep}\n" for n, (c, dep) in enumerate((("A", "PIURA - TUMBES"), ("B", "PIURA"), ("C", "")), 1))
+    serie = _suma("vias:PE/huaicos", ext_acumulado.huaicos, tabla)
+    assert sum(serie["valores"]) == 3
+    assert {d: sum(v) for d, v in serie["deptos"]["son"].items()} == {"20": 1}
+
+
+@pytest.mark.parametrize("ubigeo", ["", "990101", "1"])
+def test_un_corte_de_agua_con_un_distrito_que_no_existe_no_va_a_ningun_departamento(ubigeo):
+    """Con un código fuera del contrato, el sitio rechazaría el documento entero."""
+    cabeza = "codigo,inicio,tipo,empresa,ubigeo,retorno_previsto,motivo,estado_registro\n"
+    serie = _suma("agua-cortes:PE/nuevos", ext_acumulado.agua, f"{cabeza}1,2026-12-26 11:00,imprevista,E,{ubigeo},x,m,completo\n2,2026-12-29 11:00,imprevista,E,150101,y,m,completo\n3,2026-12-27 11:00,imprevista,F,150101,z,m,completo\n")
+    assert serie["valores"][-3:] == [1, 1, 0] and serie["deptos"] == {"desde": "2026-12-27", "son": {"15": [1, 0]}}

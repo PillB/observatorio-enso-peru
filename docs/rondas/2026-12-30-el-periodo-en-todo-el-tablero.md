@@ -8,7 +8,7 @@
 | R3 | 1: rotular todo «hoy» (cierto, y pobre). 2: esconder el mapa en un periodo. 3: guardar historia nueva de cada fuente. Elegida 4: contar lo que las tablas ya traen con fecha, y rotular solo lo que no | `test_cada_periodo_cuenta_las_emergencias_por_el_dia_en_que_ocurrieron` |
 | R4 | Abajo | Las pruebas que se nombran |
 | R5 | COEN y medicinas mandan `periodos`; agua, luz, vías y huaicos, `deptos`; `ext_dias.py` lleva los periodos en días para los dos lectores de notas. `capa-casos.js` y `mapa-vivo.js` reciben el periodo; `periodo-temas.js` arma los lugares y rotula | `test_por_departamento_cuenta_los_mismos_hechos_y_lo_que_solo_se_sabe_del_pais_no_se_reparte` |
-| R6 | Con las tablas de verdad del 30 de diciembre: agua 2528, 1169, 247; fallecidos por huaicos 89, 89, 64; medicinas 4, 3, 0. Un departamento con cero mostraba la lista de hoy, y «como mínimo, al menos» se repetía: corregidos | `un departamento que tuvo cero en el periodo no trae la lista de hoy` |
+| R6 | Con las tablas de verdad del 30 de diciembre: agua 2528, 1169, 247; fallecidos por huaicos 89, 89, 64 (con la memoria vacía falta el reporte 17814, que el robot sí recuerda: 90); medicinas 4, 3, 0. Un departamento con cero mostraba la lista de hoy, y «como mínimo, al menos» se repetía: corregidos | `un departamento que tuvo cero en el periodo no trae la lista de hoy` |
 | R7 | T790 a T797 | Ver abajo |
 | R8 | Falta guardar cada día el nivel de los ríos y los avisos de huaico, para poder contarlos | `test_el_mapa_y_su_lista_siguen_al_periodo_y_lo_que_no_cambia_dice_hoy` |
 
@@ -33,6 +33,8 @@
 6. El documento pasa del máximo. Does not apply: con las tablas de verdad subió unos 45 kB y quedó en 1,37 MB de 1,45.
 7. Ocho semanas pintan de rojo oscuro a todo el país. Fixed: los tonos se multiplican (`por habitante, los tonos de varias semanas…`).
 8. Los avisos de huaico de noviembre no se pueden recuperar. Gap: habría que empezar a guardarlos hoy.
+9. Una fila con un departamento que no se reconoce quita el total del país, o hace rechazar el documento entero. Fixed: lo vio la revisión del #508; esa fila cuenta en el país y no se ubica
+   (`test_un_huaico_en_un_departamento_que_no_se_reconoce_cuenta_en_el_pais`, `test_un_corte_de_agua_con_un_distrito_que_no_existe_no_va_a_ningun_departamento`). Las dos fallan con el código de antes.
 
 ## Mutaciones
 
