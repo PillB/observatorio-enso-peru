@@ -51,7 +51,7 @@ function contraElPais(mediana, pais) {
   return d === 0 ? 'Igual' : `${enSoles(Math.abs(d))} ${d > 0 ? 'más' : 'menos'}`;
 }
 
-const fila = (pais, rango) => (f) => html`<tr><th scope="row">${nombre(f.ubigeo)}<span class="tb-fuente">, ${suDepto(f.ubigeo)}</span></th><td><b>${enSoles(f.mediana)}</b></td><td>${contraElPais(f.mediana, pais)}<span class="tb-que-el"> que el país</span></td>${rango ? html`<td>${enSoles(f.desde)} a ${enSoles(f.hasta)}</td>` : ''}<td>${fmtNumber(f.grifos)}<span class="tb-grifos"> grifos</span></td></tr>`;
+const fila = (pais, rango) => (f) => html`<tr><th scope="row">${nombre(f.ubigeo)}<span class="tb-fuente">, ${suDepto(f.ubigeo)}</span></th><td><b>${enSoles(f.mediana)}</b></td><td>${contraElPais(f.mediana, pais)}<span class="tb-que-el"> que el país</span></td>${rango ? html`<td>${f.desde === undefined ? 'Sin rango' : `${enSoles(f.desde)} a ${enSoles(f.hasta)}`}</td>` : ''}<td>${fmtNumber(f.grifos)}<span class="tb-grifos"> grifos</span></td></tr>`;
 
 const tabla = (filas, pais, unidad, rango = true) => html`<table class="tb-tabla tb-precios-t${rango ? ' tb-con-rango' : ''}"><thead><tr><th scope="col">Provincia</th><th scope="col">Mediana, por ${unidad}</th><th scope="col">Frente al país</th>${rango ? html`<th scope="col">La mayoría cobra</th>` : ''}<th scope="col">Grifos</th></tr></thead><tbody>${filas.map(fila(pais, rango))}</tbody></table>`;
 
@@ -77,7 +77,7 @@ function cuerpo(doc, elegido) {
   const { producto, depto } = elegido, [texto, unidad] = PRODUCTOS[producto], [pais, grifos] = doc.pais[producto], g = grupos(doc, elegido);
   return html`<p>Mediana del país: <b>${enSoles(pais)}</b> por ${unidad}, en ${fmtNumber(grifos)} grifos. Hay registro de ${cuantas(g.todas)}${depto ? ` de ${DEP_NAMES[depto]}` : ''}.</p>
     ${g.todas ? html`${lasFirmes(g.firmes, pais, unidad, depto)}${lasDePocos(g.pocos, pais, unidad)}${lasDeUno(g.solos)}` : html`<p>Ningún grifo registró un precio de ${texto} que se pueda usar en los últimos ${doc.ventanaDias} días. No quiere decir que no haya.</p>`}
-    <p class="tb-nota">Cuenta un precio por grifo, de los registrados en los ${doc.ventanaDias} días anteriores al último. La mediana es el precio del medio. «La mayoría cobra» deja fuera al 10 % más barato y al 10 % más caro.</p>`;
+    <p class="tb-nota">Cuenta un precio por grifo, de los registrados en los ${doc.ventanaDias} días anteriores al último. La mediana es el precio del medio. «La mayoría cobra» deja fuera al 10 % más barato y al 10 % más caro. «Sin rango»: hay menos de 11 grifos, y un extremo sería el precio de uno.</p>`;
 }
 
 /** ``doc``: undefined mientras se lee por primera vez, null si no llegó. */

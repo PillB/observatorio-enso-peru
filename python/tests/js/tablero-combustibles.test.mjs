@@ -21,7 +21,7 @@ test('las ocho más caras a la vista, con coma decimal, y la diferencia contra l
   const h = vista(), alaVista = h.slice(0, h.indexOf('<details'));
   assert.deepEqual(filas(alaVista).slice(0, 3), ['Angaraes', 'Chumbivilcas', 'Tumbes']);
   assert.equal(filas(alaVista).length, 8);
-  assert.match(texto(alaVista), /Angaraes , Huancavelica S\/ 25,05 S\/ 3,70 más que el país S\/ 23,50 a S\/ 25,20 8 grifos/); // 25,05 − 21,35
+  assert.match(texto(alaVista), /Angaraes , Huancavelica S\/ 25,05 S\/ 3,70 más que el país Sin rango 8 grifos/); // 25,05 − 21,35
   assert.doesNotMatch(texto(h), /S\/ \d+\.\d/);
 });
 
@@ -33,17 +33,24 @@ test('las cuentas de provincias salen del documento', () => {
 });
 
 test('una provincia con un solo grifo no da su precio ni con su lugar en la lista, aunque el documento lo traiga', () => {
-  const h = vista(chico([[27.77, 1], [21, 6, 20, 22], [28.88, 1]]));
+  const h = vista(chico([[27.77, 1], [21, 6], [28.88, 1]]));
   assert.doesNotMatch(h, /27,77|28,88|6,42|7,53/);
   assert.deepEqual(filas(h), ['Contralmirante Villar']);
   assert.match(texto(h), /2 provincias con un solo grifo: no se muestra su precio Tumbes \(Tumbes\), Zarumilla \(Tumbes\)/, 'por su nombre, no por su precio');
 });
 
-test('con cuatro grifos va aparte y sin el rango, que sería el precio de uno; con cinco, en la lista', () => {
-  const h = vista(chico([[20, 4], [21, 5, 20, 22]])), corte = h.indexOf('<details');
+test('con cuatro grifos va aparte; con cinco, en la lista', () => {
+  const h = vista(chico([[20, 4], [21, 5]])), corte = h.indexOf('<details');
   assert.deepEqual(filas(h.slice(0, corte)), ['Contralmirante Villar']);
   assert.match(texto(h.slice(corte)), /1 provincia con 2 a 4 grifos/);
   assert.doesNotMatch(h.slice(corte), /La mayoría cobra<\/th>|undefined|NaN/);
+});
+
+test('con diez grifos no hay rango, que sería el precio del más barato; con once, sí', () => {
+  const h = texto(vista(chico([[20, 10], [21, 11, 20.5, 22.5]])));
+  assert.match(h, /Contralmirante Villar , Tumbes S\/ 21,00 .*? S\/ 20,50 a S\/ 22,50 11 grifos/);
+  assert.match(h, /Tumbes , Tumbes S\/ 20,00 .*? Sin rango 10 grifos/);
+  for (const p of DOC.provincias) for (const [, n, ...rango] of Object.values(p.precios)) assert.equal(rango.length, n > 10 ? 2 : 0);
 });
 
 test('dice las dos horas, y se atrasa a las 48 horas de la más vieja', () => {

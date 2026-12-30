@@ -7,11 +7,11 @@
   "producto": {"enum": ["regular", "premium", "diesel", "glp", "gnv"]},
   "soles": {"type": "number", "exclusiveMinimum": 0, "description": "Soles por galón; el GNV, por metro cúbico"},
   "cifras": {
-   "description": "Un solo grifo: [null, 1], sin precio. De 2 a 4: [mediana, grifos]. Con 5 o más: [mediana, grifos, percentil 10, percentil 90]",
+   "description": "Un solo grifo: [null, 1], sin precio. De 2 a 10: [mediana, grifos]; con tan pocos, un percentil tomado de la lista es el precio exacto del más barato o del más caro. Con 11 o más: [mediana, grifos, percentil 10, percentil 90]",
    "oneOf": [
     {"type": "array", "prefixItems": [{"type": "null"}, {"const": 1}], "items": false, "minItems": 2},
-    {"type": "array", "prefixItems": [{"$ref": "#/$defs/soles"}, {"type": "integer", "minimum": 2, "maximum": 4}], "items": false, "minItems": 2},
-    {"type": "array", "prefixItems": [{"$ref": "#/$defs/soles"}, {"type": "integer", "minimum": 5}, {"$ref": "#/$defs/soles"}, {"$ref": "#/$defs/soles"}], "items": false, "minItems": 4}
+    {"type": "array", "prefixItems": [{"$ref": "#/$defs/soles"}, {"type": "integer", "minimum": 2, "maximum": 10}], "items": false, "minItems": 2},
+    {"type": "array", "prefixItems": [{"$ref": "#/$defs/soles"}, {"type": "integer", "minimum": 11}, {"$ref": "#/$defs/soles"}, {"$ref": "#/$defs/soles"}], "items": false, "minItems": 4}
    ]
   }
  },

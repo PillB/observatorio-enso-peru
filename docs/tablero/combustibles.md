@@ -15,7 +15,9 @@ Un flujo de n8n, en la computadora de un colega, lo baja, calcula las medianas y
 ([esquema](contrato/combustibles-precios.schema.json), [ejemplo](contrato/ejemplos/combustibles-precios.json) y `reglas_combustibles` en `contrato/validar.py`).
 
 * **Frecuencia:** dos lecturas al día. Es un archivo de últimos precios, y más lecturas solo cargan el servicio.
-* **Si OSINERGMIN responde 403, el flujo se detiene.** No reintenta ni busca otra ruta. En la rama queda la última tabla, con sus fechas.
+* **Qué pide.** Dos pedidos GET seguidos con el nodo HTTP Request de n8n, sin navegador, sin cookies propias ni claves: esa página y el Excel que ella enlaza.
+  El único encabezado que se le pone es `User-Agent: Mozilla/5.0 (compatible; lector-datos-publicos)`.
+* **Si OSINERGMIN responde 403, el flujo se detiene.** No reintenta ni busca otra ruta; solo repite una vez si se corta la conexión y no hay respuesta. En la rama queda la última tabla, con sus fechas.
 * **Dos fechas a la vista:** hasta cuándo hay registros y cuándo se leyó el archivo. A las 48 horas de la más vieja, el cuadro dice «Atrasado».
 
 ## Qué se cuenta
@@ -28,9 +30,13 @@ Un flujo de n8n, en la computadora de un colega, lo baja, calcula las medianas y
 
 | Grifos en la provincia | Qué se publica |
 |---|---|
-| 5 o más | Mediana, percentiles 10 y 90 y cuántos grifos |
-| 2 a 4 | Mediana y cuántos grifos. Sin percentiles: serían el precio exacto de uno |
+| 11 o más | Mediana, percentiles 10 y 90 y cuántos grifos |
+| 5 a 10 | Mediana y cuántos grifos. En la tabla dice «Sin rango» |
+| 2 a 4 | Lo mismo, en una lista aparte |
 | 1 | Que hay uno, **sin precio**. El archivo público tampoco lo trae, y la lista va por orden alfabético para que su lugar no lo insinúe |
+
+**Cómo se saca cada percentil.** Se toma un precio de la lista ordenada, sin interpolar: con n grifos y contando desde 0, el del lugar
+⌊0,1·(n−1)⌋ y el del lugar ⌊0,9·(n−1)+0,5⌋. Hasta con 10 grifos, el primero es el más barato. Por eso el mínimo es 11.
 
 El archivo no lleva RUC, razón social, dirección ni código de ningún grifo: el esquema rechaza cualquier campo que no conoce.
 

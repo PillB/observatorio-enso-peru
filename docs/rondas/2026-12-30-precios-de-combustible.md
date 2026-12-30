@@ -27,7 +27,7 @@ El lugar se propuso con dos imágenes y lo aceptaron los dos equipos en el canal
 
 1. Un precio alto se leería como alerta. Fixed: ningún color de nivel (`tablero-combustibles.test.mjs`).
 2. Con un solo grifo, la mediana es su precio. Fixed: el esquema rechaza ese precio, la pantalla tampoco lo mostraría y su lugar en la lista es alfabético.
-3. Con 2 a 4 grifos, los percentiles son precios exactos. Fixed: no se publican. La mediana de 3 sigue siendo el precio de uno, sin decir de cuál. Trade-off T730.
+3. Con pocos grifos, los percentiles son el precio del más barato o del más caro. El mínimo era 5; pillb1 pidió 10 y, con la fórmula del flujo, tiene que ser 11. Fixed: con 10 o menos no se publican, y el contrato rechaza uno con 10. La mediana de 3 sigue siendo el precio de uno, sin decir de cuál. Trade-off T730.
 4. El archivo podría llegar cortado y mostrar menos provincias. Fixed: los grifos del país tienen que ser la suma de sus provincias, y hacen falta 150 con diésel (regla C6).
 5. El flujo corre, pero OSINERGMIN no actualiza. Fixed: el atraso cuenta desde la más vieja de las dos fechas.
 6. El contrato rechaza cada lectura y nadie se entera, porque la publicación sale en verde (lo halló la revisión automática). Fixed: una incidencia a las 30 horas (`combustibles-vigila.test.mjs`).

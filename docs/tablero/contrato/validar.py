@@ -499,7 +499,7 @@ DANOS = [
     ("combustibles-precios", lambda d: _de(d, "0101", "diesel").__setitem__(1, 13), "C5"),
     ("combustibles-precios", _corta, "C6"),
     ("combustibles-precios", lambda d: _buscar(d, "provincias", ubigeo="0101")["precios"].update(diesel=[22.91, 1]), "ESQUEMA"),  # un solo grifo
-    ("combustibles-precios", lambda d: _buscar(d, "provincias", ubigeo="0101")["precios"].update(diesel=[22.91, 4, 22.7, 24.5]), "ESQUEMA"),
+    ("combustibles-precios", lambda d: _buscar(d, "provincias", ubigeo="0101")["precios"].update(diesel=[22.91, 10, 22.7, 24.5]), "ESQUEMA"),  # el más barato de diez
     ("combustibles-precios", lambda d: d["provincias"][0].update(ruc="20100000000"), "ESQUEMA"),
 ]
 
