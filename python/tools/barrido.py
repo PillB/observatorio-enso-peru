@@ -231,12 +231,16 @@ def _abrir(page, base: str, pag: "Pagina") -> None:
         _esperar(page)
 
 
-def _esperar(page) -> None:
-    page.locator("main h1").first.wait_for(timeout=30000)
+def _que_termine_de_cargar(page) -> None:
     try:
         page.wait_for_load_state("networkidle", timeout=15000)
     except Exception:  # noqa: BLE001 — un sitio con sondeos largos nunca queda «idle»: se sigue igual
         pass
+
+
+def _esperar(page) -> None:
+    page.locator("main h1").first.wait_for(timeout=30000)
+    _que_termine_de_cargar(page)
     # Un toque que bajó por la página (un enlace «al final») deja la posición, que el navegador repone al recargar: lo
     # que quedara arriba, fuera de la pantalla, no se marcaría.
     page.evaluate("() => scrollTo(0, 0)")
@@ -317,6 +321,8 @@ def _uno(page, pag: Pagina, base: str, it: dict) -> bool:
     pag.tocados += 1
     if falla:
         pag.fallas.append(falla)
+    if page.url.split("#")[0] != antes.split("#")[0]:
+        _que_termine_de_cargar(page)  # el enlace llevó a otra página: sin esto se la dejaba a medio cargar y lo que falla ahí no se veía
     _cerrar_tutorial(page)
     page.evaluate(CERRAR, it["i"])
     # Los menús de navegación B son divs, no details: no dejar su capa encima del siguiente control.
