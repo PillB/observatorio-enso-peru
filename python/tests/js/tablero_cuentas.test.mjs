@@ -6,7 +6,7 @@ import { beforeEach, describe, it } from 'node:test';
 import { sha256 } from '../../../functions/_lib/sesion.js';
 import { COOKIE, handle } from '../../../functions/_lib/tablero.js';
 import { puede, rolesConVista, tiposEnPantallas } from '../../../functions/_lib/tablero-permisos.js';
-import { leeSalud, PANTALLAS as CADA_PANTALLA, PERMISOS, PLANTILLAS } from '../../../public/admin/tablero-accesos.js';
+import { dichoCarga, leeSalud, PANTALLAS as CADA_PANTALLA, PERMISOS, PLANTILLAS } from '../../../public/admin/tablero-accesos.js';
 import { conSedes, ejemplo, entorno, entrar, filas, guardar, hace, ingestar, ORIGEN, pedir } from './tablero_ayuda.mjs';
 
 const HORA = 3600e3, DIA = 24 * HORA;
@@ -696,6 +696,17 @@ it('una base de antes, sin las tablas de cuentas, las crea en el primer ingreso 
   assert.equal((await pedir(env, 'cuentas', { cookie })).status, 200);
   assert.equal(filas(env, 'SELECT COUNT(*) AS n FROM registros')[0].n, 3);
   assert.equal((await handle(new Request(`${ORIGEN}/api/tablero/salud`), env)).status, 200);
+});
+
+it('pedir datos nuevos se da con al menos una pantalla, y se dice aparte de lo que carga', async () => {
+  const sin = await accion(jefa, 'crear', 'pide', 0, persona({ roles: ['canales', 'pedir_datos'], pantallas: [], interno: false }));
+  assert.deepEqual([sin.status, (await sin.json()).fallas.map((f) => f.campo)], [400, ['roles']]);
+  const { cookie } = await alta('pide', { roles: ['pedir_datos'], pantallas: ['amanecio'], interno: false });
+  const { roles, leer, escribir } = await (await pedir(env, 'me', { cookie })).json();
+  assert.deepEqual({ roles, leer, escribir }, { roles: ['pedir_datos'], leer: [], escribir: [] });
+  assert.equal(dichoCarga({ roles: ['pedir_datos'] }), 'No carga nada; pide datos nuevos');
+  assert.equal(dichoCarga({ roles: ['canales', 'pedir_datos'] }), 'Canales; pide datos nuevos');
+  assert.equal(dichoCarga({ roles: ['canales'] }), 'Canales');
 });
 
 describe('la salud del personal', () => {

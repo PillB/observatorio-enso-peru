@@ -4,10 +4,10 @@
 
 import { IDS_PANTALLAS } from '../../public/admin/tablero-accesos.js';
 
-export const ROLES = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'externo', 'probador', 'supervisor', 'admin'];
+export const ROLES = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'externo', 'pedir_datos', 'probador', 'supervisor', 'admin'];
 
 /** Quienes trabajan con lo interno. Escritos uno por uno: un rol nuevo no lee nada hasta que alguien lo ponga aquí. `externo` no
- * está: quien solo anota hechos de afuera no lee el catálogo de sedes ni las medidas. `probador` y `supervisor` tampoco: son de los
+ * está: quien solo anota hechos de afuera no lee el catálogo de sedes ni las medidas. `pedir_datos` tampoco: no da a leer nada. `probador` y `supervisor` son de los
  * reportes de problemas (qa.js) y en el tablero no dan nada. */
 const TODOS = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'admin'];
 
@@ -66,6 +66,9 @@ export function tiposEnPantallas({ pantallas, interno }) {
 
 /** Quien ve los nueve tipos en sus pantallas también lee sus listas en la consola, como `lectura`: son los mismos datos. */
 export const rolesConVista = ({ roles, pantallas, interno }) => (TIPOS.length === tiposEnPantallas({ pantallas, interno }).length ? ROLES.filter((r) => r === 'lectura' || roles.includes(r)) : roles);
+
+/** ¿Puede pedir una lectura de las fuentes? Se pide desde las pantallas: sin ninguna, el permiso no sirve. */
+export const pideDatos = ({ roles, pantallas }) => roles.includes('pedir_datos') && pantallas.length > 0;
 
 /** La proyección es de «Lo que viene». Lo externo va entero a toda pantalla: son datos oficiales ya publicados, y todas llevan
  * arriba la cinta de alertas, que no se le puede esconder a nadie. */

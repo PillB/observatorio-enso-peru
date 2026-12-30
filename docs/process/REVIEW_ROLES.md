@@ -106,7 +106,9 @@ Assumptions:
 3. **Owner approval.** A message from the owner naming a pull request, or a class of them, is the owner's decision at G7
    and G8. It need not be one message per pull request. It counts when the owner writes it in a working session or
    answers a question there, not as a comment on GitHub, because agents post from the same account. Anyone else who
-   merges needs the owner's word first.
+   merges needs the owner's word first. If pillb1, the team that reviews and merges, is not available, its
+   power to approve goes to pillb2 (the owner's rule, 29 December 2026), which asks the owner for a yes each time:
+   [INTEGRAR.md](INTEGRAR.md), section 1.
 4. **Existing automation.** The weekly source probe writes its measured registry to `main` after its own tests
    (`.github/workflows/probe-sources.yml`). It is taken as already approved by the owner; changing that workflow is G3b.
 5. **Start.** These gates apply to work that starts after this file reaches `main`. Pull requests already open or in
@@ -351,7 +353,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `python/enso/fetch.py`, `python/enso/feedparse.py`, `python/enso/reach.py`, `python/enso/catalogo.py`, `python/tools/probe_*.py`, `python/tools/registry_restrict.py`, `python/tools/capture_sources.py`, `python/tools/scrape_ladder.py`, `python/tools/*_candidates.json` | SEC, DOM |
 | `public/assets/js/lib/dom.js`, `public/assets/js/reportar/*`, and any new place where text from outside the project reaches HTML, SQL, a shell or a workflow command | SEC, ADV |
 | `python/enso/historico/*.py`, `python/enso/geo.py`, `python/enso/geopoly.py`, `python/enso/lugares.py`, `python/enso/aguas.py`, `python/enso/limites.py`, `python/enso/data/*`, `python/tools/build_*.py`, `python/tools/ab_report.py`, `python/tools/cosecha_historico.py`, `python/tools/merge_history.py`, `python/tools/godas_d20_climatology.py`, `python/tools/geo_eval.py`, `python/tools/documentos_backtest.py`, `python/tools/estres_lectura.py`, `python/tests/geo/*`, `data/historico/**/*`, `public/assets/historico/**/*`, `public/assets/capas/*`, `public/assets/distritos/*`, `public/assets/*.json`, `data/tablero/**/*`, `python/tools/tablero_*.py`, `python/tools/dengue_*.py` | DSV, DOM |
-| `python/enso/tablero/**/*`, `python/enso/sinadef.py`, `python/tools/deriva_tablero.py`, `python/tools/deriva_dengue.py`, `public/assets/**/tablero/**/*`, `public/tablero/*`, `python/enso/tormentas/**/*`, `python/enso/radar/**/*`, `python/tools/tormentas_*.py`, `python/tools/tormentas_dias.json`, `python/tools/lugares_osm.py` | DOM, DSV |
+| `python/enso/tablero/**/*`, `python/enso/sinadef.py`, `python/tools/deriva_tablero.py`, `python/tools/deriva_dengue.py`, `python/tools/lepto_cierre.py`, `public/assets/**/tablero/**/*`, `public/tablero/*`, `python/enso/tormentas/**/*`, `python/enso/radar/**/*`, `python/tools/tormentas_*.py`, `python/tools/tormentas_dias.json`, `python/tools/lugares_osm.py` | DOM, DSV |
 | `python/enso/estaciones/**/*`, `python/tools/ajusta_estaciones.py`, `python/tools/prueba_estaciones.py`, `python/tools/backtest_rios.py`, `python/tools/umbrales_rios.py`, `data/rios/*` | DOM, DSV |
 | `python/enso/estaciones/revisa.py`, `python/enso/estaciones/satelite.py`, `python/enso/estaciones/lluvia.py`, `python/enso/estaciones/registro.py`, `python/enso/estaciones/salida.py` | SEC |
 | `docs/estaciones/*` | ARC, SEC |

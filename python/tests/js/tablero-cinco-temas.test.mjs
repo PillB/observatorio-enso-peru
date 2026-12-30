@@ -853,6 +853,36 @@ test('el agua nombra a quien dejó de anotar, y no a una fuente que falló por o
   assert.doesNotMatch(x(mudo('20', 'Piura', 'No respondió')).aparte?.corto ?? '', /sin dato/);
 });
 
+test('si una nota oficial habla de una falta de agua donde la empresa calla, la tarjeta lo dice sin sumarla a los cortes', () => {
+  const ambito = { nivel: 'departamento', codigo: '20', nombre: 'Piura' };
+  const mudo = { ...ind('agua-cortes', '20', 'agua', { estado: 'sin_dato', motivo: 'EPS UNA no anota cortes desde el 11/12: no se sabe si hay' }), ambito };
+  const nota = (n, mas = {}) => ({ ...ind('agua-nota', `20-${n}`, 'agua', { valor: null, unidad: 'nota', nombre: '«Falta agua»', ...mas }), ambito });
+  const x = (...l) => numeroDe('servicios', 'agua', ind('agua-cortes', 'PE', 'agua', { valor: 12 }), mudo, ...l);
+  const con = x(nota(1), nota(2));
+  assert.deepEqual([con.grande, con.aparte.corto], ['12', 'sin dato de Piura (hay notas oficiales)']);
+  assert.match(con.largo, /Piura: EPS UNA no anota cortes desde el 11\/12; notas oficiales sobre el agua en Piura$/);
+  assert.equal(x().aparte.corto, 'sin dato de Piura');
+  const enIca = (i) => ({ ...i, ambito: { nivel: 'departamento', codigo: '11', nombre: 'Ica' } });
+  const dos = x(enIca({ ...mudo, id: 'agua-cortes:11' }), nota(1), enIca(nota(3)));
+  assert.match(dos.aparte.corto, /^sin dato de (?:Piura e Ica|Ica y Piura) \(hay notas oficiales\)$/, 'con notas de dos departamentos la tarjeta no se alarga');
+  const soloIca = numeroDe('servicios', 'agua', ind('agua-cortes', 'PE', 'agua', { valor: 12 }), enIca({ ...mudo, id: 'agua-cortes:11' }), nota(1));
+  assert.equal(soloIca.aparte.corto, 'sin dato de Ica', 'la nota es de Piura');
+  assert.match(dos.largo, /notas oficiales sobre el agua en (?:Piura e Ica|Ica y Piura)$/);
+  assert.equal(x(nota(1, { estado: 'sin_dato' })).aparte.corto, 'sin dato de Piura');
+});
+
+test('una nota de agua atrasada no oculta que lo último que se supo de los cortes era un rojo', () => {
+  const viejo = { valor: 3, estado: 'atrasado', motivo: 'viejo' }, cuenta = ind('agua-imprevistos', 'PE', 'agua', viejo), nota = ind('agua-nota', '20', 'agua', { ...viejo, valor: null });
+  const rotulo = (...l) => sinRojos(filas(...l), docs(...l).externo, AHORA).rotulo;
+  assert.deepEqual([rotulo(cuenta), rotulo(cuenta, nota)], Array(2).fill('Sin dato nuevo de lo que estaba en rojo'));
+});
+
+test('la hora de una nota de agua se lee «Publicada»; la de un corte, «Desde»', async () => {
+  const { detalleDimension } = await import(new URL('pantalla1.js', JS));
+  const antes = (familia) => String(detalleDimension(filas(ind(familia, '20', 'agua', { nombre: 'x' })).find((f) => f.id === 'agua'), AHORA)).match(/visually-hidden">(Desde|Publicada) </)?.[1];
+  assert.deepEqual([antes('agua-nota'), antes('corte-programado')], ['Publicada', 'Desde']);
+});
+
 test('camas con dengue: cuántas están fuera de sus unidades, solo si las dos cifras son del mismo corte', () => {
   const x = (mas) => numeroDe('sanitario', 'camas-dengue', ind('camas-dengue-ocupadas', 'PE', 'salud', { valor: 1919 }), ind('camas-uviclin-libres', 'PE', 'salud', { valor: 198, denominador: 820, ...mas })).largo;
   assert.equal(x({}), '622 en las unidades solo para dengue y 1297 en otros servicios');
