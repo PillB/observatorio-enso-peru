@@ -60,9 +60,13 @@ GRUPOS = {"huaicos": ("huaicos y deslizamientos", re.compile(r"huaico|desli[sz]a
 ELECTRICAS = "electricas"
 _PELIGROS = {**{g: peligro for g, (_, peligro) in GRUPOS.items()}, ELECTRICAS: re.compile(r"tormentas? electrica")}
 _EMERGENCIA = re.compile(r"/(?:reporte-comple|reporte-preliminar|informe-de-emergencia)")
-_CABEZA = re.compile(r"(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(20\d\d)\s*/\s*COEN\s*-\s*INDECI\s*/\s*(\d{1,2}):(\d{2})", re.I)
+#: Fecha, institución y hora, en ese orden. Lo que las separa lo escribe una persona: el 17955 vino sin una de las barras y no se contaba.
+_SEPARA = r"[\s/–—-]*"
+_CABEZA = re.compile(rf"(\d{{1,2}})\s*/\s*(\d{{1,2}})\s*/\s*(20\d\d){_SEPARA}COEN{_SEPARA}INDECI{_SEPARA}(\d{{1,2}}):(\d{{2}})", re.I)
 #: El título entero, aunque ocupe tres renglones: el peligro suele ir en el primero, y el lugar en el segundo.
 _TITULO = re.compile(r"\n((?:(?![^\n]*(?:COEN|\(Reporte))[^\n]*\S[^\n]*\n){0,3}[^\n]*\bEN\s+(?:EL|LOS|LA)\s+(?:DISTRITOS?|PROVINCIAS?|DEPARTAMENTOS?)\b.*?)\n\s*\d\s*\.", re.S)
+#: El título por su sitio, entre la cabecera y la primera sección, cuando no dice «EN EL DISTRITO DE»: al 17977 le faltaba el «EN».
+_TITULO_POR_SITIO = re.compile(r"INDECI[^\n]*\n(?:[^\n]*\(Reporte[^\n]*\n)?((?:\s*\n)*(?:[^\n]*\S[^\n]*\n){1,5}?)\s*\d\s*\.\s*HECHOS", re.I)
 #: Dónde termina el cuadro y empieza la lista de víctimas o el resto del reporte. Leerla rompía el cuadro, y no hace falta.
 _FIN = re.compile(r"\n[^\n]*(?:Personas? (?:Fallecida|Lesionada|Herida|Desaparecida|Damnificada)s?[ \t]*$|Detalle de|Apellidos|\s[34]\.\s*2|"
                   r"Informaci[oó]n contextual|ACCIONES)", re.I | re.M)
@@ -152,7 +156,7 @@ def _hechos(t: str, titulo: str) -> dict:
 def lee_reporte(t: str, url: str = "") -> Optional[dict]:
     """Lo que se guarda de un reporte, o nada si no es de estos peligros. ``total`` es ``None`` si el cuadro no se entiende. Si el título no
     dice el peligro («erosión en…», «lluvas intensas en…»), vale el de su dirección."""
-    cabeza, titulo = _CABEZA.search(t), _TITULO.search(t)
+    cabeza, titulo = _CABEZA.search(t), _TITULO.search(t) or _TITULO_POR_SITIO.search(t)
     if not cabeza or not titulo:
         return {"grupo": None, "ilegible": True}
     titulo = fold(re.sub(r"\s+", " ", titulo[1]).strip())
