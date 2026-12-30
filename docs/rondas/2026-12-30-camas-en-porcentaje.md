@@ -17,7 +17,9 @@ Las cifras del 30 se releyeron del panel del MINSA, con su corte de las 09:05, y
 |---|---|---|
 | R0 | Se releyó la sala del CDC y se sumaron las camas por hospital | Las cifras de arriba |
 | R1 | Meta: que el porcentaje se lea sin abrir nada, y que nada en rojo cuente sin estar a la vista. Roles: DOM, QRE | Las de R5 y R6 |
+| R2 | La tarjeta ya recibía las camas libres y el total: faltaba dividir. En un periodo, la historia trae cuántas camas había cada día. Cada número con corte cuenta en el color aunque no se vea | `en un periodo, las camas dicen qué parte estuvo libre en promedio` |
 | R3 | Neumonía y diarrea: quitar solo el número, o también su parte en «En rojo» y en el color. **Elegida:** todo junto | Abajo |
+| R4 | Seis objeciones, abajo | Abajo |
 | R5 | «27 % de 13.873» en las dos tarjetas de camas. En un periodo, «28 %, prom.»: el promedio de cada día | `camas: cuántas quedan y de cuántas`, `en un periodo, las camas dicen qué parte estuvo libre en promedio` |
 | R5 | Neumonía y diarrea pasan a lo que se ve al abrir el tema. Se pueden elegir en «Personalizar» | `la neumonía y la diarrea van solo en el detalle` |
 | R6 | El mapa «Dónde coinciden» tampoco cuenta la diarrea: mide cada tema igual que su tarjeta | `coinciden: lo que no tiene nivel oficial suma lo que dice su bandera` |
