@@ -133,3 +133,10 @@ test('en la página pública la SUTRAN no figura entre las fuentes hasta la prim
   assert.ok(fuentesDe(SUTRAN).includes('SUTRAN, alertas viales'));
   for (const estado of ['ok', 'sin_dato']) assert.ok(!fuentesDe({ ...SUTRAN, estado, datosHasta: null }).includes('SUTRAN'), estado);
 });
+
+test('el titular de la página pública dice que solo cuenta las vías del MTC cuando debajo están las de la SUTRAN', () => {
+  const h2 = (l, sutran) => /<h2 class="te-dice">([^]*?)<\/h2>/.exec(String(pagina('vias', docs(l, sutran).externo, AHORA)))[1].replace(/<[^>]+>/g, '');
+  assert.match(h2(TODAS), /Ocoña.*, según el MTC$/);
+  assert.doesNotMatch(h2(MTC, { ...SUTRAN, datosHasta: null }), /según el MTC/);
+  assert.doesNotMatch(h2([OCONA]), /según el MTC/, 'sin el reporte del MTC no se le atribuye nada');
+});

@@ -49,6 +49,9 @@ function deCuando(f, ahora) {
 
 const fuente = (ahora, generadoEn) => (f) => html`<li>${chip(...estadoDe(f, ahora, generadoEn))} ${enlace(f.url, f.institucion)}: ${f.producto}. ${deCuando(f, ahora)}</li>`;
 
+/** Con las alertas de la SUTRAN debajo, el titular de vías dice que solo cuenta las del MTC. */
+const titular = (f) => (f.sutran && f.chip !== 'sin_dato' ? `${f.texto}, según el MTC` : f.texto);
+
 /** Una página entera. ``vista``: la pestaña abierta y los límites del mapa, si el tema los usa. */
 export function pagina(id, doc, ahora, vista = {}) {
   const { tema, fuentes, nota } = TEMAS[id];
@@ -56,7 +59,7 @@ export function pagina(id, doc, ahora, vista = {}) {
   if (!suyas.length) return html`<p>Sin dato: todavía no llegó la lectura de este tema.</p>`;
   const f = afuera({ externo: doc, interno: null, prospectiva: null }, ahora).find((x) => x.id === tema);
   return html`${doc.demo ? html`<p class="tb-demo">Datos de ejemplo: no describen la situación real.</p>` : ''}
-    <h2 class="te-dice">${chip(f.chip, f.palabra)} ${f.texto}</h2>${f.propio ? html`<p class="tb-nota">El color es criterio del tablero, no un nivel oficial.</p>` : ''}
+    <h2 class="te-dice">${chip(f.chip, f.palabra)} ${titular(f)}</h2>${f.propio ? html`<p class="tb-nota">El color es criterio del tablero, no un nivel oficial.</p>` : ''}
     <p class="tb-nota">${nota}</p>
     <div class="te-detalle">${detalleDimension(f, ahora, vista)}</div>
     <section class="te-fuentes" aria-labelledby="te-h-fuentes"><h3 id="te-h-fuentes">De cuándo son los datos</h3><ul>${suyas.map(fuente(ahora, doc.generadoEn))}</ul></section>`;
