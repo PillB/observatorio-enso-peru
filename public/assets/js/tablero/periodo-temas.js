@@ -129,7 +129,7 @@ const flechaDe = (x, m, { variacion, cambio, pct, frente }) => (variacion ? { de
 function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
-    ...x, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
+    ...x, desdeNov: '', enSemana: '', ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
     largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, m, filas, p), fallecidos: fallecidosEn(x, filas, p),
     cambio: flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };

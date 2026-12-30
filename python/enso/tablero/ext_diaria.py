@@ -113,7 +113,7 @@ def lector(enfermedad: str, sesion: Callable[..., ext_cdc.Sesion] = ext_cdc.Sesi
         v = s.espera({DETALLE} | {x for tabla, titulo, _ in SALIDAS.values() for x in (tabla, titulo)}, ESPERA_S)
         tablas = {k: {"titulo": v[titulo], "datos": _o_vacia(v[tabla])} for k, (tabla, titulo, _) in SALIDAS.items()}
         detalle = {k: den_sala._datos(v[DETALLE]).get(k) for k in (CONFIRMADAS, FALLECIDOS)}
-        return json.dumps({"corte": corte, "tablas": tablas, "detalle": detalle, "tipos": _pide_tipos(s, int(m[3]))}, ensure_ascii=False, separators=(",", ":")).encode()
+        return json.dumps({"corte": corte, "tablas": tablas, "detalle": detalle, "tipos": _pide_tipos(s, _anio_de(v[SALIDAS["casos"][1]], date.fromisoformat(corte)))}, ensure_ascii=False, separators=(",", ":")).encode()
     return lee
 
 
@@ -214,21 +214,30 @@ def _pide(ctx: Contexto, clave: str, enfermedad: str) -> Diaria:
     guardada = ctx.estado.get(clave)
     tengo = guardada["corte"] if reciente(guardada, "leido", ctx.ahora, RELEE_H) else ""
     crudo = ctx.pedir(clave, pagina(enfermedad) + (f"#{tengo}" if tengo else ""))
-    if json.loads(crudo) == {"corte": tengo, "igual": True}:
+    dice = json.loads(crudo)
+    if dice == {"corte": tengo, "igual": True}:
         return _de(guardada)
     leida = convierte(crudo, enfermedad)
     if leida.corte > ctx.ahora.astimezone(LIMA).date():
         raise FuenteCaida("dice un corte que todavía no llega")
     ctx.estado[clave] = {"corte": leida.corte.isoformat(), "anio": leida.anio, "leido": iso(ctx.ahora), "tablas": leida.tablas,
-                         "confirmadas": leida.confirmadas, "confirmados": leida.confirmados, **_antes(guardada, leida.anio)}
+                         "confirmadas": leida.confirmadas, "confirmados": leida.confirmados,
+                         "sin_separar": "tipos" in dice and leida.confirmados is None, **_antes(guardada, leida.anio)}
     return leida
+
+
+def _sin_separar(guardada: dict) -> list[tuple[str, str]]:
+    """Sin esto, el cuadro de confirmados y probables se iría sin que nadie lo sepa."""
+    if not guardada.get("sin_separar"):
+        return []
+    return [("tablero-fuente-caida", f"el corte del {guardada['corte']} no se pudo separar en confirmados y probables: ¿cambió la figura {FIGURA}?")]
 
 
 def lee(ctx: Contexto, enfermedad: str) -> tuple[Diaria, list[tuple[str, str]]]:
     """(lectura, avisos). Si hoy no responde o no se entiende, vale la última, con su fecha: vence sola."""
     clave = f"cdc-diaria-{enfermedad}"
     try:
-        return _pide(ctx, clave, enfermedad), []
+        return _pide(ctx, clave, enfermedad), _sin_separar(ctx.estado[clave])
     except (FuenteCaida, LookupError, TypeError, ValueError) as exc:
         guardada = ctx.estado.get(clave)
         if not guardada:

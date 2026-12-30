@@ -33,9 +33,9 @@ antes más lo nuevo. Como los últimos días aún se completan, la tarjeta dice 
 | Dengue y leptospirosis | El día del corte del CDC, de lunes a viernes. El 29 de diciembre: 125 296 y 9 497 | `*-a-hoy:PE` ([código](../../python/enso/tablero/ext_a_hoy.py)) |
 | Diarreas, neumonía y respiratorias | El último sábado que publicó la sala, que sale una vez por semana | La historia por semana más `*-avance:PE` |
 
-Los porcentajes no usan ese total: comparan solo semanas completas. Debajo del total va la última semana cerrada, con sus fechas.
+Los porcentajes no usan ese total: comparan solo semanas completas. Debajo del total va la última semana publicada, con sus fechas.
 
-Al abrir el número, el dengue y la leptospirosis dicen cuántos casos son confirmados y cuántos probables, hasta hoy y en la última semana cerrada.
+Al abrir el número, el dengue y la leptospirosis dicen cuántos casos son confirmados y cuántos probables, hasta hoy y en la última semana publicada.
 «Probable» es la palabra del CDC para el caso que muchos llaman sospechoso. Sale de la figura de tendencia de la misma sala, y solo se usa si los dos
 suman, semana por semana, lo mismo que su tabla. Con 1 a 4 personas de un tipo no se dan los números.
 

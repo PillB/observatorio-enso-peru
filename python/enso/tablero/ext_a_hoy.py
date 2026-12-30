@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from typing import Optional
 
 from . import ext_diaria
-from .ext_base import Contexto, Fuente
+from .ext_base import Contexto, Fuente, desde_iso
 from .ext_boletines import LEPTO
 from .ext_salud import DENGUE, _dia, de_diaria
 from .ext_serie import TEMPORADA, UN_ANIO, _cuantas, _domingo, _perdidas
@@ -75,10 +75,10 @@ def _filas(b, hasta: date, total: Optional[int], firmes: Optional[int]) -> list[
         return []
     rango = f"del {_dia(TEMPORADA)} al {_dia(hasta)}"
     filas = [b.personas(f"{b.que}-a-hoy:PE", f"Casos de {b.que} {rango}, confirmados y probables: puede subir", "PE", total)]
-    if firmes is not None and firmes <= total:
+    if firmes is not None and firmes <= total and not 0 < total - firmes < 5:  # restando se sabrían los probables
         filas.append(b.personas(f"{b.que}-a-hoy-confirmados:PE", f"Casos confirmados de {b.que} {rango}", "PE", firmes, denominador=total))
     return [{**f, "enlace": ext_diaria.pagina(b.que)} for f in filas]
 
 
 def agrega(ctx: Contexto, filas: list[dict]) -> None:
-    filas += [f for e in FUENTES for f in _de(ctx, e, ctx.estado["series"])]
+    filas += [f for e in FUENTES for f in _de(ctx, e, ctx.estado["series"]) if desde_iso(f["datosHasta"]) <= ctx.ahora]  # una hora futura frena todo el envío

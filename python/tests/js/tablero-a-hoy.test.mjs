@@ -5,7 +5,7 @@ import test from 'node:test';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url), trae = (f) => import(new URL(f, JS));
 const { afuera } = await trae('modelo1.js'), { cincoTemas } = await trae('temas.js'), { conSemaforo } = await trae('semaforo.js'), { conPeriodo } = await trae('periodo-temas.js');
-const { aHoyDe, detalleTipos } = await trae('a-hoy.js');
+const { aHoyDe, detalleTipos } = await trae('a-hoy.js'), { deQueFecha } = await trae('temas-vista.js');
 
 const AHORA = Date.parse('2026-12-29T17:00:00Z'), CORTE = '2026-12-29T13:00:00Z';
 const VALORES = [5585, 6679, 7653, 9743, 11309, 13319, 15973, 19292, 21586, 22231, 11592], NOV = 125045;
@@ -20,8 +20,8 @@ const seVe = (h) => String(h).replace(/<[^>]+>/g, ' ').replace(/[\s\u00a0]+/g, '
 
 test('en grande va todo lo sumado hasta el corte, y la última semana cerrada debajo; confirmados y probables no se nombran', () => {
   const [x] = dengue([SE(), TOTAL(), FIRMES]);
-  assert.deepEqual([x.grande, x.acumulado, x.enSemana], ['125.296', '1 nov–29 dic; parcial', '13–19 dic: 22.231']);
-  assert.match(x.largo, /^1 nov–29 dic; puede subir; última semana cerrada, 22\.231 del 13 al 19 dic/);
+  assert.deepEqual([x.grande, x.acumulado, x.enSemana], ['125.296', '1 nov–29 dic; parcial', '13–19 dic: van 22.231']);
+  assert.match(x.largo, /^1 nov–29 dic; puede subir; van 22\.231 del 13 al 19 dic; puede subir/);
   assert.doesNotMatch(JSON.stringify([x.grande, x.que, x.corto, x.extra, x.acumulado, x.enSemana, x.velocidad, x.largo]), /confirmad|probable/i);
 });
 
@@ -32,7 +32,10 @@ test('el cambio sigue siendo entre semanas completas, aunque la suma llegue hast
   const [a, b] = [dengue([SE(), TOTAL()], 'temporada')[0], dengue([SE()], 'temporada')[0]];
   assert.deepEqual([a.grande, a.acumulado, b.grande, b.acumulado], ['125.296', '1 nov–29 dic; parcial', '125.045', '1 nov–26 dic']);
   assert.deepEqual([a.velocidad, a.variacion, a.cambio], [b.velocidad, b.variacion, b.cambio]);
-  for (const p of ['mes', 'semana']) assert.equal(dengue([SE(), TOTAL()], p)[0].grande, dengue([SE()], p)[0].grande, p);
+  for (const p of ['mes', 'semana']) {
+    const x = dengue([SE(), TOTAL()], p)[0];
+    assert.deepEqual([x.grande, x.desdeNov, x.enSemana], [dengue([SE()], p)[0].grande, '', ''], `${p}: lo de «Hoy» no se queda`);
+  }
 });
 
 test('sin el total de hoy, o si se quedó atrás, suma las semanas de su historia; sin historia, queda la semana', () => {
@@ -41,6 +44,20 @@ test('sin el total de hoy, o si se quedó atrás, suma las semanas de su histori
   assert.deepEqual([x.grande, x.extra, x.enSemana], ['22.231', 'del 13 al 19 dic; puede subir', undefined]);
   const viejo = dengue([SE({ estado: 'atrasado', motivo: 'La sala llega hasta el 20/12' }), TOTAL()])[0];
   assert.deepEqual([viejo.viejo, viejo.grande], [true, '22.231']);
+});
+
+test('en la sala, la que no tiene su total se nombra aparte: su número es de una semana', () => {
+  const lepto = SE({ id: 'leptospirosis-se:PE', nombre: 'Casos de leptospirosis de la SE 50, del 13/12 al 19/12', serie: undefined });
+  const dice = (...l) => { const f = filasDe(l); return seVe(deQueFecha(conSemaforo(cincoTemas(f), f)[0].numeros)); };
+  assert.match(dice(SE(), TOTAL(), lepto), /^Casos desde el 1 nov; leptospirosis, solo la última semana$/);
+  assert.match(dice(SE(), TOTAL()), /^Casos desde el 1 nov$/);
+  assert.match(dice(lepto), /^Casos de la última semana$/);
+});
+
+test('cuando el total deja de darse, la tarjeta lo dice y la ventana da el motivo', () => {
+  const [x] = dengue([SE({ serie: { desde: '2026-10-11', dias: 7, valores: VALORES.with(9, null), incompletos: 2 } })]);
+  assert.deepEqual([x.grande, x.extra, x.desdeNov], ['22.231', 'del 13 al 19 dic; puede subir; sin total desde nov', undefined]);
+  assert.match(x.largo, /no se da el total desde noviembre\. Falta una semana/);
 });
 
 test('las de cada semana suman lo que va de la última, solo si es la que sigue', () => {
@@ -58,13 +75,13 @@ test('en enero, la cuenta que llega a diciembre no salta de año', () => {
 test('la ventana dice cuántos aporta cada tipo, hasta hoy y en la última semana cerrada', () => {
   const [x, f] = dengue([SE(), TOTAL(), FIRMES, FIRMES_SE()]), dice = seVe(detalleTipos(x, f));
   assert.match(dice, /Hasta hoy, 1 nov–29 dic 57\.852 \(46 %\) 67\.444 \(54 %\) 125\.296/);
-  assert.match(dice, /Última semana cerrada, 13–19 dic 7533 \(3\d %\) 14\.698 \(6\d %\) 22\.231/);
+  assert.match(dice, /Semana 13–19 dic, puede subir 7533 \(3\d %\) 14\.698 \(6\d %\) 22\.231/);
   assert.match(dice, /sospechoso/);
 });
 
 test('con 1 a 4 de un tipo no se dan los números: se sabrían restando; sin separar, no hay cuadro', () => {
   const [x, f] = dengue([SE(), TOTAL(), FIRMES, FIRMES_SE(22228)]);
-  assert.doesNotMatch(seVe(detalleTipos(x, f)), /22\.228|Última semana cerrada/);
+  assert.doesNotMatch(seVe(detalleTipos(x, f)), /22\.228|Semana 13/);
   const [y, g] = dengue([SE(), TOTAL(), fila('dengue-a-hoy-confirmados', 3, { denominador: 125296 })]);
   assert.equal(seVe(detalleTipos(y, g)), '');
   const [z, h] = dengue([SE(), TOTAL()]);

@@ -4,7 +4,7 @@
 // Cada dato va en un solo tema. «Enfermedades» abre con dengue, leptospirosis, respiratorias y diarreas, cada una con sus casos de
 // la semana y sus fallecidos del año, como lo pidió el dueño. En «Sistema sanitario» va lo que dice si alcanza la atención.
 import { fmtNumber } from '../lib/format.js';
-import { aHoyDe, deSalud, loQueVa, semanaCorta } from './a-hoy.js';
+import { aHoyDe, deSalud, loQueVa, porQueNoSuma, semanaCorta } from './a-hoy.js';
 import { cifra, deCamas, frenteA, leFaltan, mismoDia, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
 import { colorDe } from './color-tema.js';
 import { deptosSinLluvia, rangoDe } from './modelo1.js';
@@ -215,11 +215,14 @@ const SUBE = 'puede subir';
 const cambioDeSemana = (lista, id, i) => (i.serie?.incompletos > 0 || (CASO_POR_CASO.includes(id) && todaviaSube(i.nombre, i.datosHasta)) ? SUBE : cambioDe(lista, id));
 /** «al 14 nov»: hasta qué día llega un número atrasado. La sala lo dice al pie del tema, porque ahí el renglón con la semana no se ve. */
 const hastaCuando = (semana, i) => /\bal .+$/.exec(semana)?.[0] || `al ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}`;
+/** El número pasa de la suma a una sola semana: sin decirlo, parecería que los casos cayeron. */
+const sinElTotal = (x, falta) => (falta ? { ...x, sinTotal: true, extra: juntos(x.extra, 'sin total desde nov'), largo: juntos(x.largo, `no se da el total desde noviembre. ${falta}`) } : x);
 /** Lo que va hasta hoy en grande y la última semana completa debajo: con la semana sola, la tarjeta iba siempre una atrás. Sin flecha: junto a una suma, que solo sube, la de la semana diría que baja. */
 function conLoDeHoy(x, id, i, lista) {
   const hoy = x.deSemana && aHoyDe(id, lista);
-  if (!hoy) return x;
-  return { ...x, grande: fmtNumber(hoy.valor), extra: '', cambio: null, desdeNov: loQueVa(hoy, hoy.sube), hora: hoy.hora, enSemana: `${semanaCorta(i.nombre)}: ${fmtNumber(i.valor)}`, largo: juntos(rangoDeDias(hoy), hoy.sube && SUBE, `última semana cerrada, ${fmtNumber(i.valor)} ${x.largo}`) };
+  if (!hoy) return sinElTotal(x, x.deSemana && porQueNoSuma(id, lista));
+  const van = `${x.largo.includes(SUBE) ? 'van ' : ''}${fmtNumber(i.valor)}`;
+  return { ...x, grande: fmtNumber(hoy.valor), extra: '', cambio: null, desdeNov: loQueVa(hoy, hoy.sube), hora: hoy.hora, enSemana: `${semanaCorta(i.nombre)}: ${van}`, largo: juntos(rangoDeDias(hoy), hoy.sube && SUBE, `${van} ${x.largo}`) };
 }
 /** Los infectados desde noviembre, los de la última semana cerrada y los fallecidos del año. */
 const semanal = (id) => (_, filas) => {

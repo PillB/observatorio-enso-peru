@@ -181,12 +181,18 @@ const tapado = (c) => (loTapado(c) ? html`<p class="tb-tema-mas tb-tapado">${luz
 /** En un periodo, también cuánto cambió: en una pantalla alta no se decía. */
 const enEntero = (x) => (x.tramo ? [(x.corto || '').replace(/,$/, ''), x.extra, conSigno(x.velocidad).replace(/, sin la falla del .*/, ', sin contarla')].filter(Boolean).join('; ') : `${x.hay ? `${x.corto || x.que.replace(/^alimentos que llegan /, '')} ` : ''}${x.extra}`);
 const enLinea = (ahora) => (x) => html`<button type="button" data-lista="${x.id}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}>${luzDe(x)}<strong>${x.linea}</strong><span class="tb-mas-texto">: <b>${x.grande}</b><span class="tb-entero"> ${sinPartir(enEntero(x))}${deCuando(x, ahora)}</span><span class="tb-breve" aria-hidden="true">${x.hay ? ` ${x.breve}` : ''}</span></span></button>`;
+/** Si a una enfermedad le falta su total, en grande va su última semana: se nombra aparte, porque en la sala no se ve nada más que lo diga. */
+function queSuman(alDiaVan) {
+  const sueltas = alDiaVan.filter((x) => !x.desdeNov).map(deLejos);
+  if (sueltas.length === alDiaVan.length) return 'casos de la última semana';
+  return ['casos desde el 1 nov', sueltas.length && `${sueltas.join(' y ')}, solo la última semana`].filter(Boolean).join('; ');
+}
 /** De cuándo son los casos: «casos de la última semana; dengue, al 14 nov». Con todos atrasados al mismo día, «casos al 14 nov». */
 function casosDe(numeros) {
   const viejos = new Map(), hoy = numeros.some((x) => x.deSemana && !x.viejo);
   for (const x of numeros.filter((y) => y.hasta)) viejos.set(x.hasta, [...(viejos.get(x.hasta) || []), deLejos(x)]);
   if (!hoy && viejos.size === 1) return [`casos ${[...viejos.keys()][0]}`];
-  return [hoy && (numeros.some((x) => x.desdeNov) ? 'casos desde el 1 nov' : 'casos de la última semana'), ...[...viejos].map(([hasta, l]) => `${l.join(' y ')}, ${hasta}`)];
+  return [hoy && queSuman(numeros.filter((x) => x.deSemana && !x.viejo)), ...[...viejos].map(([hasta, l]) => `${l.join(' y ')}, ${hasta}`)];
 }
 /** En la sala no caben la semana ni el año en cada número: van una vez. Con dos años distintos no se dice ninguno, y si una enfermedad va con lo del
  * año, ya lo dice ella. */

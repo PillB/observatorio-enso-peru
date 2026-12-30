@@ -35,7 +35,12 @@ semana que ya se había completado. Nuestro equipo pidió ver lo último: lo que
 6. ¿Y si una semana de diciembre quedó a medio leer? Fixed: con la regla del cambio de año (#482), a los 28 días ya no se cuenta y no hay total. Si la
    sala semanal corrigió los casos de una semana, los confirmados leídos antes tampoco salen: faltarían
    (`test_diciembre_a_medio_leer_deja_de_contar_a_los_28_dias`, `test_si_otra_sala_corrigio_los_casos_de_una_semana_los_confirmados_de_antes_no_salen`).
-7. El mapa sigue por la última semana completa, que es la que permite comparar departamentos. Accepted.
+7. ¿Y cuando el total deja de darse? Simulado: con la última lectura de 2026 el 31 de diciembre, leptospirosis tiene total el 12 de enero y ya no desde el
+   19, porque ninguna otra sala completa sus semanas. Al dengue lo completa la semanal. Fixed: la tarjeta pasa a la última semana y dice «sin total desde
+   nov»; la ventana da el motivo, y la sala la nombra aparte. Lo que se paga: ese número baja de golpe, con su explicación al lado.
+8. ¿La semana de abajo está completa? No siempre: ya tuvo siete días, pero puede subir. Fixed: dice «13–19 dic: van 22.231».
+9. ¿Y si el CDC cambia la figura? El cuadro se va y el robot lo avisa (`test_si_no_suma_lo_de_la_tabla_no_se_separa`).
+10. El mapa sigue por la última semana completa, que es la que permite comparar departamentos. Accepted.
 
 | N.º | Decisión | Lo que se paga |
 |---|---|---|

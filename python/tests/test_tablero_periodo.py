@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 import test_tablero_pantallas
-from test_tablero_maqueta import ENCIMADOS, _con_rojos_adentro, _se_salen
+from test_tablero_maqueta import ENCIMADOS, MARCAS_ENCIMA, TAMANOS, _con_rojos_adentro, _se_salen
 from test_tablero_pantallas import abre, sitio  # noqa: F401
 from test_tablero_personal import dia_con_modelos, dia_real  # noqa: F401
 from test_tablero_vivo import _en_sala
@@ -103,7 +103,7 @@ def test_hoy_suma_hasta_el_ultimo_dato_y_la_ventana_separa_confirmados_y_probabl
     page, _ = abre(_con_lo_de_hoy(dia_29), periodo="hoy", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     dengue = _numero(page, "dengue")
     expect(dengue.locator("> b")).to_have_text("125.296")
-    expect(dengue).to_contain_text(re.compile(r"13–19\sdic: 21\.620"))
+    expect(dengue).to_contain_text(re.compile(r"13–19\sdic: van 21\.620"))
     expect(dengue).to_contain_text(re.compile(r"1\snov–29\sdic; parcial"))
     expect(dengue).not_to_contain_text(re.compile("confirmad|probable"))
     page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()
@@ -127,6 +127,15 @@ def test_con_lo_que_va_hasta_hoy_la_pantalla_entra(abre, request, dia_29, ancho,
     expect(_numero(page, "dengue").locator("> b")).to_have_text("125.296")
     assert page.evaluate(ENCIMADOS) == [] and [x for x in _se_salen(page, ancho, sala) if x[0] != "ventana"] == []
     assert ancho < 640 or page.evaluate("document.documentElement.scrollHeight - innerHeight") <= SE_PASABA.get((ancho, alto, letra, periodo), 0)
+
+
+@pytest.mark.parametrize("ancho, alto, sala", [x for x in TAMANOS if x[1] != 600])  # a 600 px ya se tocaban en main: camas con su «i»
+def test_en_hoy_las_marcas_de_los_demas_temas_no_tapan_nada(abre, dia_29, ancho, alto, sala):  # noqa: F811
+    page, _ = abre(dia_29, ancho=ancho, alto=alto, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    if sala:
+        _en_sala(page)
+    visto = page.evaluate(MARCAS_ENCIMA)
+    assert visto["marcas"] and visto["encima"] == []
 
 
 def test_hoy_deja_las_enfermedades_en_cantidad(abre, dia_29):  # noqa: F811

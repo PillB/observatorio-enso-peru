@@ -28,6 +28,11 @@ export function aHoyDe(id, lista) {
   return Number.isFinite(suma.valor) ? masElAvance({ valor: suma.valor, desde: TEMPORADA, hasta: hastaDe(serie), hora: semana.datosHasta, sube: serie.incompletos > 0 }, delPais(lista, `${id}-avance`)) : null;
 }
 
+/** Por qué no hay total, si su historia llegó; vacío si nunca la trajo. */
+export function porQueNoSuma(id, lista) {
+  const semana = delPais(lista, `${id}-se`);
+  return semana?.serie ? desdeInicio(serieDe({}, semana)).falta : '';
+}
 /** Hasta qué día llega la suma. Con días que aún se completan, «parcial»: qué puede subir lo dice su ventana. */
 export const loQueVa = (suma, sube) => `${rangoDeDias(suma)}${sube ? '; parcial' : ''}`;
 const parte = (n, pct) => `${fmtNumber(n)} (${pct} %)`;
@@ -41,13 +46,13 @@ function renglon(cuando, total, firmes) {
   return html`<tr><th scope="row">${cuando}</th><td>${parte(firmes, pct)}</td><td>${parte(resto, 100 - pct)}</td><td>${fmtNumber(total)}</td></tr>`;
 }
 const NOTA = '«Probable» es como el CDC llama al caso que todavía no está confirmado; muchos le dicen sospechoso. El número grande suma los dos. En los días más recientes hay más probables, porque el laboratorio tarda.';
-/** «Hasta hoy» y la última semana cerrada, si las dos lecturas son del mismo corte. */
+/** «Hasta hoy» y la semana que va en la tarjeta, si las dos lecturas son del mismo corte. */
 function renglones(x, lista) {
   const [firmes, total, semana, suyos] = ['a-hoy-confirmados', 'a-hoy', 'se', 'confirmados-se'].map((f) => delPais(lista, `${x.id}-${f}`));
   const hoy = firmes && total && renglon(`Hasta hoy, ${rangoDeDias(aHoyDe(x.id, lista))}`, total.valor, firmes.valor);
   if (!hoy) return null;
   const deLaMisma = semana && suyos && semana.datosHasta === suyos.datosHasta;
-  return [hoy, deLaMisma && renglon(`Última semana cerrada, ${semanaCorta(semana.nombre)}`, semana.valor, suyos.valor)].filter(Boolean);
+  return [hoy, deLaMisma && renglon(`Semana ${semanaCorta(semana.nombre)}${semana.serie?.incompletos > 0 ? ', puede subir' : ''}`, semana.valor, suyos.valor)].filter(Boolean);
 }
 /** Confirmados y probables, al abrir el número; vacío si su fuente no los separa. */
 export function detalleTipos(x, filas) {

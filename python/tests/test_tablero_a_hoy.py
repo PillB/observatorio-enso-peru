@@ -9,7 +9,7 @@ import pytest
 
 from enso.tablero import ext_a_hoy, ext_diaria, ext_salud, ext_serie
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso
-from tests.test_tablero_externo_salas import RESPUESTAS, alterada, lee
+from tests.test_tablero_externo_salas import RESPUESTAS, _Sesion, _Pagina, alterada, lee
 
 #: Semana 44 (1 de noviembre) a la 52, leídas en la sala el 29 de diciembre: todos los casos y, de ellos, los confirmados.
 CASOS = [9743, 11309, 13319, 15973, 19292, 21586, 22231, 11592, 251]
@@ -102,7 +102,22 @@ def test_los_confirmados_de_la_semana_cerrada():
 @pytest.mark.parametrize("cambia", [lambda c, p: c.append(5), lambda c, p: c.__setitem__(3, c[3] + 1), lambda c, p: (c.clear(), p.clear())])
 def test_si_no_suma_lo_de_la_tabla_no_se_separa(cambia):
     ids, lectura, _ = lee(ext_salud.dengue, _con_tipos(cambia))
-    assert "dengue-confirmados-se:PE" not in ids and ids["dengue-se:PE"]["valor"] == 21620 and not lectura.avisos
+    assert "dengue-confirmados-se:PE" not in ids and ids["dengue-se:PE"]["valor"] == 21620
+    assert [c for c, _ in lectura.avisos] == ["tablero-fuente-caida"] and "confirmados y probables" in lectura.avisos[0][1]
+
+
+def test_con_1_a_4_probables_no_salen_los_confirmados():
+    def casi_todos(conf, prob):
+        conf[49], prob[49] = conf[49] + prob[49] - 3, 3
+    assert "dengue-confirmados-se:PE" not in lee(ext_salud.dengue, _con_tipos(casi_todos))[0]
+    ids = _corre({"cdc-diaria-dengue": _guardada("2026-12-29", CASOS, [*CASOS[:8], CASOS[8] - 3])}, "2026-12-29T20:00:00Z")
+    assert set(ids) == {"dengue-a-hoy:PE"}
+
+
+def test_antes_de_la_hora_del_corte_no_sale_ninguna_hora_futura():
+    """El corte es de las 08:00. Una sola hora futura haría rechazar el documento entero."""
+    estado = {"cdc-diaria-dengue": _guardada("2026-12-29", CASOS, CONFIRMADOS)}
+    assert _corre(estado, "2026-12-29T12:30:00Z") == {} and "dengue-a-hoy:PE" in _corre(estado, "2026-12-29T13:00:00Z")
 
 
 def _figura(**barras) -> dict:
@@ -124,6 +139,15 @@ def test_si_la_figura_falla_la_lectura_sigue(responde):
                 raise responde
             return {ext_diaria.FIGURA: responde}
     assert ext_diaria._pide_tipos(Sesion(), 2026) == {}
+
+
+def test_en_enero_busca_las_barras_del_anio_de_la_tabla():
+    """El 4 de enero la página puede seguir con las tablas de 2026."""
+    class Sesion(_Sesion):
+        def espera(self, cuales, *_):
+            return {ext_diaria.FIGURA: _figura(Conf=["2"], Prob=["5"])} if cuales == {ext_diaria.FIGURA} else super().espera()
+    crudo = ext_diaria.lector("dengue", Sesion)(_Pagina("04-01-2027"), "x")
+    assert json.loads(crudo)["tipos"] == {"Conf.": [2], "Prob.": [5]}
 
 
 def test_lo_guardado_antes_de_este_cambio_todavia_se_lee():
