@@ -74,10 +74,12 @@ function porDepartamento(rutas) {
 export const esDe = (ruta, codigo) => (codigo.length > 2 ? ruta.codigo === codigo : !codigo || deptosDe(ruta).includes(codigo));
 /** Si ya se buscó en ese lugar, cuándo, y qué quedó sin leer. */
 const loBuscado = (doc, donde) => ({ buscado: doc?.cobertura[donde] || '', falta: doc?.faltan?.[donde] || '' });
+/** Las rutas que se ven y tienen su carretera trazada, con su línea en las unidades del mapa. ``trazos``: assets/capas/desvios/trazos.json. */
+const lineasDe = (vistas, trazos) => vistas.filter((r) => trazos?.carretera[r.id]).map((ruta) => ({ ruta, d: trazos.carretera[ruta.id].d }));
 /** Lo que muestra la capa. ``donde``: el departamento que se mira o '' si es el país. ``doc`` null: la lista todavía no llega o falló. */
-export function rutasDe({ doc, falla }, filas, tipos, donde = '') {
+export function rutasDe({ doc, falla }, filas, tipos, donde = '', trazos = null) {
   const todas = [...delMtc(filas), ...(doc?.rutas || [])], aqui = todas.filter((r) => esDe(r, donde)), vistas = aqui.filter((r) => tipos.includes(r.tipo));
-  return { doc, falla, tipos, donde, todas, cuantas: cuenta(aqui), vistas, cierres: (doc?.cierres || []).filter((c) => esDe(c, donde)), deptos: porDepartamento(vistas), ...loBuscado(doc, donde) };
+  return { doc, falla, tipos, donde, todas, cuantas: cuenta(aqui), vistas, lineas: lineasDe(vistas, trazos), cierres: (doc?.cierres || []).filter((c) => esDe(c, donde)), deptos: porDepartamento(vistas), ...loBuscado(doc, donde) };
 }
 
 /** Los puntos del mapa. En el país, uno por departamento; de cerca, uno por distrito o provincia con el cierre. Una ruta que solo pasa por el departamento va en la lista y no lleva marca. */

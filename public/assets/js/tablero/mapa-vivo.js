@@ -7,6 +7,7 @@ import { html } from '../lib/dom.js';
 import { dibujaCauces } from './cauces.js';
 import { conTipo, puntosDe, rutasDe, TODOS } from './desvios.js';
 import { dibujaDesvios } from './desvios-vista.js';
+import { INDICE } from './planos.js';
 import { caja } from './cortes-geo.js';
 import { capaDe, dondeDe, pinesDe } from './donde.js';
 import { gravedadDe } from './gravedad.js';
@@ -68,7 +69,7 @@ function anchoVisto(depto, { pais, distritos }) {
 function marcasDeRutas(estado, rutas, datos) {
   if (!rutas || !datos.pais) return '';
   const donde = datos.distritos[estado.depto] ? estado.depto : '', ve = donde === rutas.donde ? rutas : { ...rutas, donde };
-  return dibujaDesvios(puntosDe(ve, datos.pais), donde, anchoVisto(donde, datos));
+  return dibujaDesvios(puntosDe(ve, datos.pais), donde, anchoVisto(donde, datos), rutas.lineas);
 }
 
 /** Los pines del número elegido, del tamaño de lo que se ve: el país o un departamento. */
@@ -84,7 +85,7 @@ function conNumero(estado, id, capa) {
   return { ...estado, kpi: id, desvios: false, capa: capa || estado.capa, porDepto: !capa && estado.porDepto, depto: '' };
 }
 
-export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero = (id) => ({ id }), rios = { datos: {}, falla: () => false, trae() {} }, rutas = { doc: null, falla: false, trae() {} } }) {
+export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero = (id) => ({ id }), rios = { datos: {}, falla: () => false, trae() {} }, rutas = { doc: null, falla: false, trae() {} }, planos = { datos: {}, trae() {} } }) {
   let estado = INICIAL, antes = '', periodoDe = 'semana', filasDe = null, capas = null, leidas = null, activosDe = null, donde = null, suyas = null;
   const pone = (nuevo) => { estado = nuevo; pide(); avisa(); };
   const suya = () => (estado.capa === 'coinciden' ? deCoinciden(capas, estado.activos) : capas[estado.capa]);
@@ -100,10 +101,10 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
   function pide() {
     if (!capas) return;
     limites.trae(estado.depto ? [estado.depto] : !estado.porDepto && capa().finos.size ? DEPTOS : []);
-    if (estado.desvios) rutas.trae();
+    if (estado.desvios) { rutas.trae(); planos.trae(INDICE); }
     if (estado.cauces) for (const c of new Set([estado.depto || 'pais', dondeCauces() || 'pais'])) rios.trae(c);
   }
-  const susRutas = (filas) => (estado.desvios ? rutasDe(rutas, filas, estado.tiposRuta, estado.depto) : null);
+  const susRutas = (filas) => (estado.desvios ? rutasDe(rutas, filas, estado.tiposRuta, estado.depto, planos.datos[INDICE]) : null);
   /** El departamento cuyos cauces se dibujan; vacío mientras sus distritos no llegan, porque se sigue viendo el país. */
   const dondeCauces = () => (queDibuja(estado, capa(), limites.datos) === 'depto' ? estado.depto : '');
   const susCauces = () => (estado.cauces ? { depto: dondeCauces(), doc: rios.datos[dondeCauces() || 'pais'], falla: rios.falla(dondeCauces() || 'pais') } : null);
@@ -124,7 +125,7 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     pinta() {
       const sitio = raiz();
       if (!sitio || !capas) return;
-      const c = capa(), clave = [estado.capa, Boolean(c.porCasos), estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones()), Boolean(susCauces()?.doc), suyas?.vistas.map((r) => r.id).join()].join('|');
+      const c = capa(), clave = [estado.capa, Boolean(c.porCasos), estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones()), Boolean(susCauces()?.doc), suyas?.vistas.map((r) => r.id).join(), suyas?.lineas.length].join('|');
       if (clave === antes && sitio.childElementCount) return;
       antes = clave;
       sitio.innerHTML = dibujoDe(estado, c, limites.datos, marcasDeRutas(estado, suyas, limites.datos) || pinesDelNumero(estado, donde, limites.datos, estaciones()), caucesDelMapa(estado, c, limites.datos, rios.datos)).toString();

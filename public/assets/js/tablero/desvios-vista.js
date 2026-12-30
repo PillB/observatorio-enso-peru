@@ -29,6 +29,8 @@ function sinRutas({ doc, falla, donde, buscado, falta }, ahora) {
   return buscado ? `No se encontró ninguna de los tipos elegidos. Última búsqueda: ${fechaConAno(buscado, ahora)}. ${falta}`.trim() : 'Todavía no se revisan los planes de este departamento. Puede haber desvíos que no salen aquí.';
 }
 
+/** Lima y el Callao tienen además un plano con todos sus desvíos. */
+const botonLima = (codigo) => (['15', '07'].includes(codigo) ? html`<button type="button" class="tb-link" data-planolima>Ver los desvíos de Lima y Callao en un plano</button>` : '');
 const cierresSin = (n) => `${fmtNumber(n)} ${n === 1 ? 'cierre' : 'cierres'} sin desvío publicado`;
 /** Lo que va al lado del mapa con la capa encendida: en el país, los departamentos; de cerca, cada ruta. */
 export function listaDesvios({ desvios: d }, ahora) {
@@ -36,23 +38,25 @@ export function listaDesvios({ desvios: d }, ahora) {
   const aviso = !l.length || !d.doc ? html`<p class="tb-vacio" role="status">${sinRutas(d, ahora)}</p>` : '';
   return html`<h3>Desvíos <small>${d.donde ? DEP_NAMES[d.donde] : 'por departamento'}</small></h3>${eligeTipos(d)}
     ${l.length ? html`<ol class="tb-lugares tb-corre tb-rutas" tabindex="0" aria-label="${d.donde ? `Rutas de ${DEP_NAMES[d.donde]}` : 'Departamentos con rutas'}">${l}</ol>` : ''}${aviso}
-    ${d.vistas.length ? html`<button type="button" class="tb-link" data-rutas="${d.donde}">Ver ${cuantas(d.vistas.length)} con su recorrido</button>` : ''}
+    ${d.vistas.length ? html`<button type="button" class="tb-link" data-rutas="${d.donde}">Ver ${cuantas(d.vistas.length)} con su recorrido</button>` : ''}${botonLima(d.donde)}
     ${d.cierres.length ? html`<button type="button" class="tb-link" data-cierres="${d.donde}">${cierresSin(d.cierres.length)}</button>` : ''}`;
 }
 
 /** Debajo del mapa: qué es cada marca y qué no dice. */
 export function pieDesvios({ desvios: d }) {
   if (!d) return '';
-  return html`<p class="tb-nota tb-clave tb-pie-rutas"><i class="tb-m-ruta"></i>${d.donde ? 'Lugar del cierre, en el centro de su distrito o provincia. Las rutas que solo pasan por aquí están en la lista.' : 'Cuántas rutas hay en cada departamento.'} No indican que hoy haya un cierre.</p>`;
+  return html`<p class="tb-nota tb-clave tb-pie-rutas"><i class="tb-m-ruta"></i>${d.donde ? 'Lugar del cierre, en el centro de su distrito o provincia. Las rutas que solo pasan por aquí están en la lista.' : 'Cuántas rutas hay en cada departamento.'}${d.lineas.length ? html` <i class="tb-m-carretera"></i>Carretera de una ruta alterna; a rayas, no está en uso hoy.` : ''} No indican que hoy haya un cierre.</p>`;
 }
 
 const rombo = ([x, y], r) => `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`;
 const dondeEsta = (p) => p.rutas.map((r) => `${r.lugar}${r.aviso ? ` (${r.aviso})` : ''}`).slice(0, 4).join('; ') + (p.rutas.length > 4 ? '…' : '');
+/** Las carreteras de las rutas entre departamentos. Al tocar una, su ventana. Van debajo de las marcas. */
+const carretera = (ahora) => ({ ruta, d }) => html`<g class="tb-carretera${['previsto', 'vieja', 'pasada'].includes(comoEsta(ruta, ahora).clave) ? ' tb-plan' : ''}" data-ruta="${ruta.id}"><title>${ruta.lugar}${ruta.aviso ? ` (${ruta.aviso})` : ''}</title><path class="tb-toca" d="${d}"/><path class="tb-orla" d="${d}"/><path class="tb-via" d="${d}"/></g>`;
 /** Las marcas. En el país llevan al departamento; de cerca, a la ruta o a la lista de las que comparten el punto. ``ancho``: lo que mide el dibujo que se ve. */
-export function dibujaDesvios(puntos, donde, ancho) {
+export function dibujaDesvios(puntos, donde, ancho, lineas = [], ahora = Date.now()) {
   const r = ancho * 0.028;
   const lleva = (p) => (!donde ? html`data-depto="${p.codigo}"` : p.rutas.length > 1 ? html`data-rutas="${p.codigo}"` : html`data-ruta="${p.rutas[0].id}"`);
-  return html`<g class="tb-desvios">${puntos.map((p) => html`<g ${lleva(p)}><title>${donde ? dondeEsta(p) : `${DEP_NAMES[p.codigo]}: ${cuantas(p.rutas.length)}`}</title><path d="${rombo(p.xy, r)}"/><text x="${p.xy[0]}" y="${p.xy[1]}" font-size="${r * 0.95}">${fmtNumber(p.rutas.length)}</text></g>`)}</g>`;
+  return html`<g class="tb-desvios">${lineas.map(carretera(ahora))}${puntos.map((p) => html`<g ${lleva(p)}><title>${donde ? dondeEsta(p) : `${DEP_NAMES[p.codigo]}: ${cuantas(p.rutas.length)}`}</title><path d="${rombo(p.xy, r)}"/><text x="${p.xy[0]}" y="${p.xy[1]}" font-size="${r * 0.95}">${fmtNumber(p.rutas.length)}</text></g>`)}</g>`;
 }
 
 // --- Las ventanas -------------------------------------------------------------------------------------------------------
@@ -62,14 +66,17 @@ const por = (s) => html`${s.por.join(s.lista ? ', ' : ' → ')}${s.parcial ? htm
 const sentidos = (r) => html`<ul class="tb-sentidos">${r.sentidos.map((s) => html`<li><strong>${s.hacia}:</strong> ${por(s)}</li>`)}</ul>`;
 const notas = (ids, fuentes) => ids.map((id) => fuentes[id]).map((f, i) => html`${i ? ' · ' : ''}${enlace(f.url, `${f.medio}, ${f.fecha.split('-').reverse().join('/')}`)}`);
 const leidoEn = (r, fuentes) => (r.delDia ? enlace(r.enlace, 'Reporte del MTC') || 'Reporte del MTC' : notas(r.fuentes, fuentes));
-const sinTrazo = (doc) => html`<p class="tb-nota">Aquí no se dibuja su recorrido. Siga la señalización y a la Policía de Tránsito.${doc?.mapaOficial ? html` ${enlace(doc.mapaOficial, 'Mapa oficial de Sutran')}` : ''}</p>`;
+const oficial = (doc) => (doc?.mapaOficial ? html` ${enlace(doc.mapaOficial, 'Mapa oficial de Sutran')}` : '');
+const sinTrazo = (doc) => html`<p class="tb-nota">Aquí no se dibuja su recorrido. Siga la señalización y a la Policía de Tránsito.${oficial(doc)}</p>`;
+/** Donde entra el plano (planos.js). Las que no tienen línea lo dicen. */
+const suPlano = (r, doc, trazo) => (trazo ? html`<div class="tb-plano" data-plano="${r.id}"></div>${doc?.mapaOficial ? html`<p class="tb-nota">${oficial(doc)}</p>` : ''}` : sinTrazo(doc));
 
-/** Una ruta con todo lo que se sabe de ella, y lo que no. */
-export function detalleRuta(r, doc, ahora) {
+/** Una ruta con todo lo que se sabe de ella, y lo que no. ``trazo``: si tiene plano. */
+export function detalleRuta(r, doc, ahora, trazo = '') {
   const datos = [['Qué se cierra', r.lugar], ['Cuándo se usa', r.porque], [r.tipo === 'contingencia' ? 'Qué cambia' : 'Por dónde ir', sentidos(r)], ['Para quién', r.vehiculos || 'La fuente no dice qué vehículos'],
     ['Quién la indica', quien(r)], [r.delDia ? 'Reporte' : 'Publicada', fechaConAno(r.fecha, ahora)], ...(r.confirmada ? [['Vista por última vez', fechaConAno(r.confirmada, ahora)]] : []), ['Leído en', leidoEn(r, doc?.fuentes || {})]];
-  return html`<p>${chip('conteo', NOMBRE[r.tipo])} ${estado(r, ahora)}</p>${ojo(r)}<dl class="tb-ruta">${datos.map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>
-    ${r.nota ? html`<p>${r.nota}</p>` : ''}${sinTrazo(doc)}
+  return html`<p>${chip('conteo', NOMBRE[r.tipo])} ${estado(r, ahora)}</p>${ojo(r)}${trazo ? suPlano(r, doc, trazo) : ''}<dl class="tb-ruta">${datos.map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>
+    ${r.nota ? html`<p>${r.nota}</p>` : ''}${trazo ? '' : sinTrazo(doc)}
     <button type="button" class="tb-link" data-rutas="${r.codigo.slice(0, 2)}">Ver las rutas de ${DEP_NAMES[r.codigo.slice(0, 2)]}</button>`;
 }
 
@@ -78,7 +85,7 @@ const filaRuta = (ahora) => (r) => html`<tr><th scope="row"><button type="button
 /** Las rutas de un lugar con sus calles. ``codigo``: un departamento, una marca del mapa o, vacío, todas. */
 export function tablaRutas(d, codigo, ahora) {
   const van = d.todas.filter((r) => d.tipos.includes(r.tipo) && esDe(r, codigo)), falta = d.doc?.faltan?.[codigo.slice(0, 2)];
-  return html`${falta ? html`<p class="tb-falta">${falta}</p>` : ''}${sinTrazo(d.doc)}
+  return html`${falta ? html`<p class="tb-falta">${falta}</p>` : ''}${botonLima(codigo.slice(0, 2))}<p class="tb-nota">El recorrido de cada una se ve al abrirla. Siga la señalización y a la Policía de Tránsito.${oficial(d.doc)}</p>
     <div class="tb-corre-x"><table class="tb-tabla tb-donde"><thead><tr><th scope="col">Qué se cierra</th><th scope="col">Tipo</th><th scope="col">Por dónde ir</th><th scope="col">Para quién</th><th scope="col">Estado</th><th scope="col">Quién y cuándo</th></tr></thead><tbody>${van.map(filaRuta(ahora))}</tbody></table></div>`;
 }
 
