@@ -333,16 +333,23 @@ def habla(ventanas: dict[int, dict]) -> int:
 
 # --- Las llegadas: lo que la página dice con palabras ---------------------------------------------------------------
 
-def _lugares(s: Serie) -> list[tuple[int, int]]:
-    """Las capitales de distrito que el radar alcanza a ver, haya llovido ahí alguna vez o no."""
+def capitales_del_radar(clave: str) -> dict[str, tuple[int, int]]:
+    """El ubigeo y la celda de cada capital de distrito que el radar alcanza a ver, haya llovido ahí alguna vez o no."""
     from enso.tormentas.documento import capitales
 
-    r, sale = rj.REJILLAS[s.clave], []
-    for _, _, lat, lon in capitales():
-        celda = r.celda(lat, lon)
-        if celda and rj.alcanza(s.clave)[celda]:
-            sale.append(celda)
-    return sale
+    r = rj.REJILLAS[clave]
+    return {ubigeo: celda for ubigeo, _, lat, lon in capitales() if (celda := r.celda(lat, lon)) and rj.alcanza(clave)[celda]}
+
+
+def _lugares(s: Serie) -> list[tuple[int, int]]:
+    return list(capitales_del_radar(s.clave).values())
+
+
+def donde_no_llovia(s: Serie, i: int, a: pr.Arrastre, umbral: float) -> list[tuple[int, int, int]]:
+    """De una emisión, por cada capital donde no llovía: cuál es, en cuántos minutos dijo que llegaba y en cuántos llegó (−1: nunca)."""
+    vio = _primera(s, i, umbral)
+    dijo = ((n, lugar, pr.llegada(a, lugar, umbral)) for n, lugar in enumerate(_lugares(s) if vio is not None else []))
+    return [(n, ll.minutos if ll else -1, int(vio[lugar])) for n, lugar, ll in dijo if ll is None or ll.minutos > 0]
 
 
 def _primera(s: Serie, i: int, umbral: float) -> Optional[np.ndarray]:
@@ -357,10 +364,8 @@ def _primera(s: Serie, i: int, umbral: float) -> Optional[np.ndarray]:
 
 
 def anunciadas(s: Serie, i: int, a: pr.Arrastre, umbral: float) -> list[tuple[int, int, int]]:
-    """De una emisión, por cada capital donde no llovía: el día, en cuántos minutos dijo que llegaba y en cuántos llegó (−1: nunca)."""
-    vio = _primera(s, i, umbral)
-    dijo = ((lugar, pr.llegada(a, lugar, umbral)) for lugar in (_lugares(s) if vio is not None else []))
-    return [(_dia(s.horas[i]), ll.minutos if ll else -1, int(vio[lugar])) for lugar, ll in dijo if ll is None or ll.minutos > 0]
+    """Lo mismo, con el día en vez del lugar."""
+    return [(_dia(s.horas[i]), dijo, llego) for _, dijo, llego in donde_no_llovia(s, i, a, umbral)]
 
 
 def llegadas(s: Serie, umbral: float) -> dict:

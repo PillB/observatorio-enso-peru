@@ -1,0 +1,36 @@
+# 2026-12-30 · Anunciar la lluvia nueva en Piura
+
+El primer día del radar mostró su punto débil: de 555 veces que llegó lluvia a un lugar seco, moverla había anunciado 71. El propietario eligió dos semanas más mientras se trabaja en eso.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Mover la lluvia no puede anunciar la que todavía no existe. En el radar no hay nada que mirar antes: el satélite ve crecer la nube antes de que llueva, y su pronóstico ya se publica con un porcentaje comprobado | Sin prueba: razonamiento |
+| R1 | Primero, si el pronóstico por satélite avisa lo que el radar no, contado con el propio satélite, en cinco días que el modelo no había visto (25 al 29 de diciembre) y en los 71 lugares que alcanza el radar de Piura. Abajo | Sin prueba: medición |
+| R2 | Contarlo solo con el satélite le da ventaja al satélite. Lo que decide es la cuenta contra el radar, que es otro instrumento, con la regla de abajo escrita antes de correrla | Abajo |
+| R3 | Otras rutas: ajustar un porcentaje propio con el radar, que con pocos días de lluvia aprendería esos días, y un modelo de imágenes entrenado, que necesita años de radar que no hay. Quedan fuera por ahora | Sin prueba: razonamiento |
+| R4 | Cada pronóstico se compara con el que ya había salido a esa hora: el del satélite tarda 10 minutos más. Los días que el modelo ya vio se rechazan, y los lugares sin dato no cuentan como «no llueve» | `test_solo_se_usa_el_pronostico_que_ya_habia_salido`, `test_un_dia_que_el_modelo_ya_vio_no_se_usa`, `test_ni_lo_que_llega_enseguida_ni_los_lugares_sin_dato_entran` |
+| R5 y R6 | `radar_nueva.py`, en dos partes: el pronóstico por satélite se rehace en cualquier computadora y pesa 11 KB; la cuenta corre donde están las imágenes del SENAMHI, que no salen de ahí | `test_radar_nueva.py` |
+
+## Contado con el satélite, cinco días nuevos (R1)
+
+Lluvia fuerte (5 mm/h o más) que llega a un lugar seco entre 30 minutos y 2 horas y cuarto después: 594 veces en 7 344 lugares y horas.
+
+| Forma de avisar | Avisos | Acierta | De las llegadas, avisó |
+|---|---|---|---|
+| Mover la lluvia | 230 | 44 % | 17 % |
+| Satélite, con la misma cantidad de avisos | 230 | 67 % | 26 % |
+| Satélite, 30 % o más | 592 | 48 % | 48 % |
+| Satélite, 20 % o más | 965 | 39 % | 64 % |
+
+Con toda la lluvia (1 mm/h o más), que no es lo que el modelo aprendió a anunciar, la ventaja es menor: con 297 avisos cada uno, 22 % contra 17 %.
+
+## La regla, escrita antes de contar contra el radar (R2)
+
+Se cuenta la lluvia fuerte en Piura con 8 días de lluvia o más. El pronóstico por satélite se agrega a la sección del radar, dicho como lo que es, si:
+
+1. con el corte de 30 %, avisa más llegadas que mover la lluvia, y con 9 de cada 10 sorteos de días también;
+2. de lo que avisa con ese corte, llueve al menos en 1 de cada 3.
+
+Si falla la primera, no hay forma mejor de avisar lluvia nueva y la página lo sigue diciendo. Si falla solo la segunda, se busca otro corte con otros días, no con los mismos.
+
+Ninguna compensación nueva.
