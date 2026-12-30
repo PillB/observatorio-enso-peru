@@ -36,7 +36,7 @@ const conSigno = (dice = '') => dice.replace(/\bsubió (?=\d)/, '+').replace(/\b
 /** Debajo de la semana de una enfermedad: qué tan rápido va y cuántos murieron. Lo que suma va debajo de su cifra. */
 /** Los dos cambios de una enfermedad en un periodo: su última semana completa contra la anterior y contra la primera de noviembre. En la sala va solo el primero. */
 const cambios = ({ variacion: v }) => html`<small class="tb-corre-v"><b>${enPorciento(v.semana)}</b> <span class="tb-en">en </span>${sinPartir(`1 sem al ${fechaCorta(v.hasta)}`)}${v.noviembre === null ? '' : html`; <b>${enPorciento(v.noviembre)}</b> vs. 1.ª sem. nov`}</small><span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
-const corre = (x) => (x.boletin && (x.velocidad || x.tramo) ? html`<small class="tb-corre-v">${conSigno(x.velocidad)}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : '');
+const corre = (x) => (x.boletin && (x.velocidad || x.tramo || x.enSemana) ? html`<small class="tb-corre-v">${sinPartir([x.enSemana, conSigno(x.velocidad)].filter(Boolean).join('; '))}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : '');
 function segundo(x) {
   return html`${x.variacion ? cambios(x) : corre(x)}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
 }
@@ -62,7 +62,9 @@ function marca(x, ahora) {
   const g = x.hay && giro(x.cambio, ahora);
   return g ? html`<span class="tb-giro tb-giro-${g.tono}" role="img" aria-label="${g.dice}" title="${g.dice}">${g.signo}</span>` : '';
 }
-const claseKpi = (x) => ['tb-kpi', x.fallecidos && 'tb-kpi-f', x.renglon && 'tb-kpi-r', x.boletin && 'tb-kpi-b', x.boletin && x.tramo && 'tb-kpi-t', x.variacion && 'tb-kpi-pct', x.victimas && 'tb-kpi-v'].filter(Boolean).join(' ');
+/** Una enfermedad que ya lleva la semana y su cambio en un renglón: cuántos departamentos están en rojo va al pie del tema y en su ventana. */
+const sinSitio = (x) => Boolean(x.variacion || x.enSemana);
+const claseKpi = (x) => ['tb-kpi', x.fallecidos && 'tb-kpi-f', x.renglon && 'tb-kpi-r', x.boletin && 'tb-kpi-b', x.boletin && x.tramo && 'tb-kpi-t', x.desdeNov && 'tb-kpi-h', x.variacion && 'tb-kpi-pct', x.victimas && 'tb-kpi-v'].filter(Boolean).join(' ');
 /** «Proy.» delante de lo que todavía no pasa; entero y con quién lo dice, al pasar el puntero, en su ventana y para un lector de pantalla. */
 const PROYECTA = { lluvia: 'aviso del SENAMHI', quebradas: 'aviso del SENAMHI' };
 const proyeccion = (x) => (x.certeza === 'ocurre' ? '' : `Proyección: ${PROYECTA[x.id] || { aviso: 'un aviso, todavía no pasa', modelo: 'la calcula un modelo' }[x.certeza]}`);
@@ -72,7 +74,7 @@ const une = (a, b) => [a, b].filter(Boolean).join(/\.$/.test(a || '') ? ' ' : ';
 /** El renglón de abajo. En las enfermedades, cuántos departamentos van en rojo cabe ahí; en los demás va junto a qué se cuenta. */
 /** Lo que falta o pasa ahora: en una pantalla baja no cabe, y queda en su «i». */
 const loAparte = (x) => (x.aparte?.corto ? html`<span class="tb-aparte">; ${sinPartir(x.aparte.corto)}</span>` : '');
-const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCorto(x.extra)))}${deCuando(x, ahora)} ${x.tramo ? '' : peores(x.semaforo)}</small>`
+const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCorto(x.extra)))}${deCuando(x, ahora)} ${x.tramo || x.enSemana ? '' : peores(x.semaforo)}</small>`
   : html`${peores(x.semaforo)}<small>${sinPartir(une(x.extra, conSigno(x.velocidad)))}${loAparte(x)}${deCuando(x, ahora)}</small>`);
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
 const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
@@ -163,7 +165,7 @@ function rojosDeSala({ numeros, despues }) {
 }
 const DICE_ROJO = enPalabras('En rojo:');
 /** Una enfermedad con sus dos cambios ya no tiene sitio para decir cuántos departamentos están en rojo: van al pie del tema. */
-const enSusDeptos = (numeros) => numeros.filter((x) => x.variacion && x.semaforo && peorAdentro(x.semaforo)).map((x) => `${deLejos(x)}, ${peorAdentro(x.semaforo)} dep.`);
+const enSusDeptos = (numeros) => numeros.filter((x) => sinSitio(x) && x.semaforo && peorAdentro(x.semaforo)).map((x) => `${deLejos(x)}, ${peorAdentro(x.semaforo)} dep.`);
 const rojosAparte = (t) => {
   const l = [...enSusDeptos(t.numeros), ...enRojo(t.despues)], sala = rojosDeSala(t);
   return html`${l.length ? html`<p class="tb-tema-mas tb-de-cerca">${luz(3, 'En rojo:', true)}${DICE_ROJO} ${l.slice(0, NOMBRADOS).join('; ')}${l.length > NOMBRADOS ? ` y ${l.length - NOMBRADOS} más` : ''}</p>` : ''}${sala ? html`<p class="tb-solo-sala tb-cuando">${luz(3, 'En rojo:', true)}${DICE_ROJO} ${sala}</p>` : ''}`;
@@ -180,12 +182,24 @@ const tapado = (c) => (loTapado(c) ? html`<p class="tb-tema-mas tb-tapado">${luz
 /** En un periodo, también cuánto cambió: en una pantalla alta no se decía. */
 const enEntero = (x) => (x.tramo ? [(x.corto || '').replace(/,$/, ''), x.extra, conSigno(x.velocidad).replace(/, sin la falla del .*/, ', sin contarla')].filter(Boolean).join('; ') : `${x.hay ? `${x.corto || x.que.replace(/^alimentos que llegan /, '')} ` : ''}${x.extra}`);
 const enLinea = (ahora) => (x) => html`<button type="button" data-lista="${x.id}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}>${luzDe(x)}<strong>${x.linea}</strong><span class="tb-mas-texto">: <b>${x.grande}</b><span class="tb-entero"> ${sinPartir(enEntero(x))}${deCuando(x, ahora)}</span><span class="tb-breve" aria-hidden="true">${x.hay ? ` ${x.breve}` : ''}</span></span></button>`;
+/** Hasta qué día suma cada una: en la sala no se ve otra cosa que lo diga, y una puede ir diez días detrás de otra. */
+function hastaDonde(numeros) {
+  const sumas = numeros.filter((x) => x.suma), dias = [...new Set(sumas.map((x) => x.suma.hasta))].sort().reverse();
+  const [primero, ...otros] = dias, suyas = (dia) => sumas.filter((x) => x.suma.hasta === dia).map(deLejos).join(' y ');
+  return primero ? [`casos ${sumas.some((x) => x.suma.sube) ? 'parciales ' : ''}desde el 1 nov, al ${fechaCorta(primero)}`, ...otros.map((dia) => `${suyas(dia)}, al ${fechaCorta(dia)}`)] : [];
+}
+/** Si a una enfermedad le falta su total, en grande va su última semana: también se nombra aparte. */
+const soloSuSemana = (numeros) => numeros.filter((x) => x.deSemana && !x.tramo && !x.suma).map((x) => `${deLejos(x)}, ${x.viejo ? x.hasta : 'solo la última semana'}`);
+function queSuman(alDiaVan) {
+  const sumas = hastaDonde(alDiaVan);
+  return sumas.length ? [...sumas, ...soloSuSemana(alDiaVan)].join('; ') : 'casos de la última semana';
+}
 /** De cuándo son los casos: «casos de la última semana; dengue, al 14 nov». Con todos atrasados al mismo día, «casos al 14 nov». */
 function casosDe(numeros) {
   const viejos = new Map(), hoy = numeros.some((x) => x.deSemana && !x.viejo);
   for (const x of numeros.filter((y) => y.hasta)) viejos.set(x.hasta, [...(viejos.get(x.hasta) || []), deLejos(x)]);
   if (!hoy && viejos.size === 1) return [`casos ${[...viejos.keys()][0]}`];
-  return [hoy && 'casos de la última semana', ...[...viejos].map(([hasta, l]) => `${l.join(' y ')}, ${hasta}`)];
+  return [hoy && queSuman(numeros.filter((x) => x.deSemana && !x.viejo)), ...[...viejos].map(([hasta, l]) => `${l.join(' y ')}, ${hasta}`)];
 }
 /** En la sala no caben la semana ni el año en cada número: van una vez. Con dos años distintos no se dice ninguno, y si una enfermedad va con lo del
  * año, ya lo dice ella. */
@@ -199,17 +213,17 @@ const comparado = (numeros) => alDia(numeros).slice(0, 1).map(([dia]) => html` <
 const parrafoSala = (dice) => (dice ? html`<p class="tb-solo-sala tb-cuando">${dice[0].toUpperCase()}${dice.slice(1)}</p>` : '');
 /** Lo que sigue siendo del año aunque se mire un periodo: su fuente no lo da por semana. Y los cambios que llegan a otro día que el del título. */
 function deTodoElAnio(numeros) {
-  const casos = numeros.filter((x) => x.boletin && !x.tramo).map(deLejos), muertes = numeros.filter((x) => /^en \d{4}/.test(x.fallecidos?.anio || '')).map(deLejos);
+  const casos = numeros.filter((x) => x.boletin && !x.tramo && !x.deSemana).map(deLejos), sueltas = soloSuSemana(numeros), muertes = numeros.filter((x) => /^en \d{4}/.test(x.fallecidos?.anio || '')).map(deLejos);
   const dice = [...casos, muertes.length && `muertes por ${muertes.join(' y ')}`].filter(Boolean).join('; ');
   const otros = alDia(numeros).slice(1), [[dia, suyos] = []] = otros;
-  if (otros.length === 1 && !casos.length && suyos.join() === muertes.join()) return parrafoSala(`${suyos.join(' y ')}: % al ${dia}; muertes, en el año`);
-  return parrafoSala([dice && `${dice}: en el año`, ...otros.map(([d, l]) => `${l.join(' y ')}: % al ${d}`)].filter(Boolean).join('; '));
+  if (otros.length === 1 && !casos.length && !sueltas.length && suyos.join() === muertes.join()) return parrafoSala(`${suyos.join(' y ')}: % al ${dia}; muertes, en el año`);
+  return parrafoSala([...sueltas, dice && `${dice}: en el año`, ...otros.map(([d, l]) => `${l.join(' y ')}: % al ${d}`)].filter(Boolean).join('; '));
 }
 export function deQueFecha(numeros) {
   const suyo = numeros.find((x) => x.tramo && x.boletin);
   if (!suyo && numeros.some((x) => x.tramo?.promedio)) return html`<p class="tb-solo-sala tb-cuando">Camas: promedio del periodo</p>`;
   if (suyo) return deTodoElAnio(numeros);
-  if (numeros.some((x) => x.extra === 'acumulado')) return '';
+  if (numeros.some((x) => x.extra === 'acumulado')) return parrafoSala(hastaDonde(numeros).join('; ').replace(/^casos/, (c) => `${numeros.filter((x) => x.suma).map(deLejos).join(' y ')}: ${c}`));
   const anios = [...new Set(numeros.filter((x) => x.fallecidos?.hora).map((x) => x.fallecidos.anio.replace(/^por neumonía /, '')))];
   const dice = [...casosDe(numeros), anios.length === 1 && `muertes ${anios[0]}`].filter(Boolean).join('; ');
   return dice ? html`<p class="tb-solo-sala tb-cuando">${dice[0].toUpperCase()}${dice.slice(1)}</p>` : '';
@@ -358,19 +372,24 @@ function deCapa(capa) {
 
 const celdaLugar = (texto) => (texto ? html`<td class="tb-lugar">${texto}</td>` : html`<td class="tb-lugar tb-nada">—</td>`);
 const filaLugar = (x, ahora, boletin) => html`<tr><th scope="row">${DEP_NAMES[x.depto] || 'Sin precisar'}</th>${celdaLugar(x.provincia)}${celdaLugar(x.lugar)}<td>${x.rango ? html`${chip(`r${x.rango}`, PALABRA[x.rango])} ` : ''}${x.que}${x.nivel && !x.rango ? `. ${x.nivel}` : ''}</td><td>${hora(x.hora, ahora, boletin)}</td><td>${enlace(x.enlace, x.quien) || x.quien}</td></tr>`;
+/** Con un total desde noviembre arriba, de cuándo son las cifras de los departamentos. */
+function deCuandoSon(numero, filas) {
+  const que = numero.suma && desglosa(numero, filas).que;
+  return que ? html`<span class="tb-nota">${que}:</span>` : '';
+}
 /** Todo lo que cuenta un número y dónde está. ``solo``: el código de un departamento, si se pidió desde su renglón o su pin. */
 export function listaDe(numero, filas, ahora, solo = '') {
   const donde = dondeDe(numero, filas), deptos = porDepartamento(donde.lugares), van = donde.lugares.filter((x) => !solo || x.depto === solo);
   if (!donde.lugares.length) return html`<p class="tb-vacio">${numero.hay || !numero.motivo ? donde.vacio : `Sin dato: ${numero.motivo}.`}</p>`;
   const elige = (codigo, texto) => html`<button type="button" class="tb-capa" data-lista="${numero.id}${codigo ? `:${codigo}` : ''}" aria-pressed="${String(codigo === solo)}">${texto}</button>`;
-  return html`<div class="tb-capas" role="group" aria-label="Qué departamento">${elige('', 'Todos')}${deptos.map((x) => elige(x.codigo, `${x.nombre} ${x.dice}`))}</div>
+  return html`<div class="tb-capas" role="group" aria-label="Qué departamento">${deCuandoSon(numero, filas)}${elige('', 'Todos')}${deptos.map((x) => elige(x.codigo, `${x.nombre} ${x.dice}`))}</div>
     <p class="tb-nota">${[proyeccion(numero) && `${proyeccion(numero)}.`, giro(numero.cambio, ahora)?.dice.concat('.'), noSuma(numero, donde), donde.nota, numero.fallecidos?.hora ? `Fallecidos: lo que va del año, corte ${esDe(numero.fallecidos.hora, ahora)}.` : ''].filter(Boolean).join(' ')}</p>
     <div class="tb-corre-x"><table class="tb-tabla tb-donde"><thead><tr><th scope="col">Departamento</th><th scope="col">Provincia</th><th scope="col">Distrito o lugar</th><th scope="col">Qué dice la fuente</th><th scope="col">Desde o corte</th><th scope="col">Fuente</th></tr></thead><tbody>${van.map((x) => filaLugar(x, ahora, Boolean(numero.boletin)))}</tbody></table></div>`;
 }
 /** Un número dentro de su tema: cuánto es, en cuántos departamentos está en rojo, si su tarjeta no lo dice, y en cuáles hay. */
 function enDeptos(x, ahora, filas) {
   const { que, lugares } = desglosa(x, filas);
-  return html`<section class="tb-en-deptos">${numero(x.largo ? { ...x, corto: '', extra: x.largo, fallecidos: { ...x.fallecidos, largo: true } } : x, ahora)}${x.variacion ? peores(x.semaforo) : ''}${lugares.length ? html`<div class="tb-capas">${que ? html`<span class="tb-nota">${que}:</span>` : ''}${lugares.map((d) => html`<button type="button" class="tb-capa" data-lista="${x.id}:${d.codigo}">${d.nombre} <b>${d.dice}</b></button>`)}</div>` : html`<p class="tb-falta">${x.hay || !x.motivo ? dondeDe(x, filas).vacio : `Sin dato: ${x.motivo}.`}</p>`}</section>`;
+  return html`<section class="tb-en-deptos">${numero(x.largo ? { ...x, corto: '', extra: x.largo, fallecidos: { ...x.fallecidos, largo: true } } : x, ahora)}${sinSitio(x) ? peores(x.semaforo) : ''}${lugares.length ? html`<div class="tb-capas">${que ? html`<span class="tb-nota">${que}:</span>` : ''}${lugares.map((d) => html`<button type="button" class="tb-capa" data-lista="${x.id}:${d.codigo}">${d.nombre} <b>${d.dice}</b></button>`)}</div>` : html`<p class="tb-falta">${x.hay || !x.motivo ? dondeDe(x, filas).vacio : `Sin dato: ${x.motivo}.`}</p>`}</section>`;
 }
 
 /** Un tema: en qué departamentos está cada número, qué significa, de qué se compone y sus capas. */

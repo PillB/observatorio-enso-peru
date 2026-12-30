@@ -1,5 +1,6 @@
 // El botón «Reportar un problema» del modo de pruebas. La ventana se descarga recién al tocarlo.
 import { apagaPruebas } from '../lib/pruebas.js';
+import { dropPreviewParams } from '../sitio.js';
 
 function estilo() {
   const l = document.createElement('link');
@@ -27,7 +28,8 @@ export function ponBoton(lee) {
   document.body.append(b);
   document.body.classList.add('rep-pruebas');
   const ctl = new AbortController();
-  const apaga = () => { apagaPruebas(); ctl.abort(); b.remove(); document.body.classList.remove('rep-pruebas'); };
+  // También de la dirección: si quedara «?pruebas=1», recargar lo volvería a encender.
+  const apaga = () => { apagaPruebas(); dropPreviewParams(['pruebas']); ctl.abort(); b.remove(); document.body.classList.remove('rep-pruebas'); };
   let abriendo = false;
   const abre = async () => {
     if (abriendo || document.querySelector('dialog[open], .rep-barra')) return;

@@ -5,7 +5,7 @@
 // ``incompletos`` son los últimos períodos que todavía pueden subir, porque faltan notificaciones. Lo dice el lector de la fuente. El
 // crecimiento los deja fuera: el 28 de diciembre de 2026, contar la semana del 13 al 19 daba +21,9 % de dengue en 2 semanas, y sin ella era
 // +39 %. ``haceUnAno``, si viene, son los valores de las mismas semanas epidemiológicas del año anterior. Si la fuente no dice cuántos son, no hay crecimiento: suponer que ninguno sería volver a ese error.
-import { sonPocos } from './capas.js';
+import { sonPocos } from './cifras.js';
 import { DIA, fechaCorta, ms, sumaDias } from './tiempo.js';
 
 /** Desde cuándo se cuenta la temporada: el primer día de la semana epidemiológica 44. */
