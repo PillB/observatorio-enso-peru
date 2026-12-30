@@ -282,3 +282,8 @@ test('en el límite: solo si es crítico aquí y con la otra fuente queda debajo
   assert.deepEqual([dice(17, 9.9), dice(17, 10), dice(9.9, 8), dice(17, undefined)], [true, false, false, false]);
   assert.throws(() => llega((d) => { de(d, '14').conjunto.otraFuente = '9,5'; }), /la cifra de Lambayeque con la otra fuente no es un número/);
 });
+
+test('a una tarjeta no le puede faltar una de las cifras que escribe', () => {
+  const sin = { precio: ['de', 'a', 'mayorista', 'registros'], carne: ['de', 'a', 'hasta', 'registros'], envio: ['toneladas', 'menos', 'mes', 'precio', 'envios'] };
+  for (const [tipo, campos] of Object.entries(sin)) for (const campo of campos) assert.throws(() => llega((d) => { delete d.criticas.find((c) => c.tipo === tipo)[campo]; }), /precios\.json no se puede usar: .*(le falta una de sus cifras|vino incompleta)/, `${tipo}, ${campo}`);
+});

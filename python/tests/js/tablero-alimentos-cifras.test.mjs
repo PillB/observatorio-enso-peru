@@ -199,9 +199,12 @@ test('el mapa y la tarjeta de lo que llega a Lima cuentan las mismas toneladas y
   cotejaMapa(c, `${clave(x.alimento)}-a-lima`, 'envio', (k) => (de(k) ? de(k).hoy - de(k).antes : null), { escrita: (v) => v / 1000, dec: 1 });
   const t = plano([...String(pinta('')['ali-criticas'].cuerpo).matchAll(/<li class="tb-tema ali-critica">([^]*?)<\/li>/g)].at(-1)[1]);
   c.cerca('tarjeta, %', cifra(/[▲▼] (\S+ %)/.exec(t)[1]), (-100 * x.menos) / (x.toneladas + x.menos));
-  const bajan = x.envios.filter((e) => e.hoy < e.antes).sort((a, b) => a.hoy - a.antes - (b.hoy - b.antes)), nombra = [...t.split('Menor envío desde')[1].matchAll(/([A-ZÁ][^,(]*?) \((\S+ %)\)/g)];
-  c.igual('tarjeta, quiénes', nombra.map((m) => m[1].replace(/^y /, '')).join(), bajan.slice(0, nombra.length).map((e) => NOMBRE[e.departamento]).join());
-  nombra.forEach((m, k) => { const e = bajan[k]; c.cerca(`tarjeta, ${m[1]}`, cifra(m[2]), 100 * (e.hoy / e.antes - 1)); });
+  const bajan = x.envios.filter((e) => e.hoy < e.antes).sort((a, b) => a.hoy - a.antes - (b.hoy - b.antes)), nombra = [...t.split('Menor envío desde')[1].matchAll(/([A-ZÁ][^,(]*?) \((\S+ %|sin registro este año)\)/g)];
+  c.igual('tarjeta, quiénes', nombra.map((m) => m[1].replace(/^y /, '')).join(), bajan.map((e) => NOMBRE[e.departamento]).join());
+  nombra.forEach((m, k) => { const e = bajan[k]; if (e.hoy) c.cerca(`tarjeta, ${m[1]}`, cifra(m[2]), 100 * (e.hoy / e.antes - 1)); else c.igual(`tarjeta, ${m[1]}`, m[2], 'sin registro este año'); });
+  const leer = plano(nota(DOC, x.id).lineas[0][1]);
+  c.cerca('nota, un año', cifra(/llegó (\S+) %/.exec(leer)[1]), Math.abs(x.cambio));
+  c.cerca('nota, frente a noviembre', cifra(/noviembre, el ingreso varió (\S+) %/.exec(leer)[1]), x.mes);
   c.cierra();
 });
 
@@ -244,6 +247,16 @@ function cotejaCiudades(c, en, d) {
   for (const y of d.alimentos.filter((k) => Number.isFinite(k.mes) && CRUDO.porCiudad[d.codigo]?.[k.n])) c.cerca(`${en}, ${y.n}, mediana de sus ciudades`, y.mes, mediana(CRUDO.porCiudad[d.codigo][y.n].map(([, v]) => v)), 1);
 }
 
+const CONDIMENTOS = ['Ají', 'Rocoto'];
+/** Cada lista, bajo su título: los que restan y los que suman no se pueden cruzar. */
+function cotejaCultivos(c, en, h, p) {
+  for (const [titulo, van] of [['restaron', p.baja], ['sumaron', p.sube]]) {
+    const ul = h.split(`Los que más ${titulo}`)[1].split('</ul>')[0], ven = [...ul.matchAll(/<li><b>([^<]*)<\/b>([^]*?)<\/li>/g)].map((m) => [m[1], cifra(plano(m[2]).split('%')[0])]), deben = van.filter(([n]) => !CONDIMENTOS.includes(n));
+    c.igual(`${en}, los que ${titulo}`, ven.map(([n]) => n).join(), deben.map(([n]) => n).join());
+    ven.forEach(([n, v], k) => c.cerca(`${en}, ${n}`, v, deben[k][1]));
+  }
+}
+
 test('el detalle de los 25 departamentos dice lo del archivo: el nivel, los precios y la producción', () => {
   const c = cotejo('detalle de los departamentos');
   for (const d of CRUDO.departamentos) {
@@ -252,17 +265,35 @@ test('el detalle de los 25 departamentos dice lo del archivo: el nivel, los prec
     cotejaPrecios(c, en, filas(h), d);
     cotejaCiudades(c, en, d);
     if (d.produccion) c.cerca(`${en}, producción`, cifra(/En conjunto, (.*?) frente/.exec(t)[1]), d.produccion.cambio);
+    if (d.produccion) cotejaCultivos(c, en, h, d.produccion);
   }
   c.cierra();
 });
 
+const sube20 = (x) => CRUDO.departamentos.filter((d) => d.codigo !== x.departamento).map((d) => [NOMBRE[d.codigo], d.alimentos.find((y) => y.n === x.alimento)?.mes ?? 0]).filter(([, v]) => v >= 20).sort((a, b) => b[1] - a[1]);
+/** Lo que cada tarjeta escribe además de su cambio. */
+const ADEMAS = {
+  precio: (c, en, x, t) => {
+    c.cerca(`${en}, mayorista en la tarjeta`, cifra(/mayorista subió (\S+) %/.exec(t)[1]), x.mayorista);
+    c.cerca(`${en}, mayorista en la nota`, cifra(/al por mayor subió (\S+) %/.exec(plano(nota(DOC, x.id).lineas[0][1]))[1]), x.mayorista);
+  },
+  carne: (c, en, x, t) => c.igual(`${en}, dónde más`, [...t.split('También sube en')[1].split('. ')[0].matchAll(/([A-ZÁ][^,(]*?) \((\+\d+) %\)/g)].map((m) => m[1].replace(/^y /, '') + m[2]).join(), sube20(x).map(([n, v]) => `${n}+${Math.round(v)}`).join()),
+};
+function cotejaTarjeta(c, en, x, t) {
+  const [, antes, ahora] = /De S\/ (\S+) a S\/ (\S+) por kilo/.exec(t);
+  c.cerca(`${en}, precio de antes`, cifra(antes), x.de, 2);
+  c.cerca(`${en}, precio de ahora`, cifra(ahora), x.a, 2);
+  ADEMAS[x.tipo](c, en, x, t);
+}
+
 test('una alza que sale en una tarjeta es la misma en la ciudad, en el detalle y en su nota', () => {
-  const c = cotejo('tarjetas de alzas');
+  const c = cotejo('tarjetas de alzas'), todas = [...String(pinta('')['ali-criticas'].cuerpo).matchAll(/<li class="tb-tema ali-critica">([^]*?)<\/li>/g)].map((m) => [m[1], plano(m[1])]);
+  const tarjeta = (x) => todas.find(([h]) => h.includes(`alimentos:${x.id}"`))[1];
   for (const x of CRUDO.criticas.filter((k) => k.tipo !== 'envio')) {
     const en = `${x.alimento} en ${x.ciudad || NOMBRE[x.departamento]}`, suyo = x.ciudad ? CRUDO.porCiudad[x.departamento][x.alimento].find(([n]) => n === x.ciudad)[1] : crudo(x.departamento).alimentos.find((y) => y.n === x.alimento).mes;
     c.cerca(`${en}, contra su precio`, x.cambio, 100 * (x.a / x.de - 1), 0);
     c.cerca(`${en}, contra el departamento`, x.cambio, suyo, 2);
-    for (const o of x.otros ?? []) c.cerca(`${x.alimento}, ${NOMBRE[o.departamento]}`, o.cambio, crudo(o.departamento).alimentos.find((y) => y.n === x.alimento).mes, 2);
+    cotejaTarjeta(c, en, x, tarjeta(x));
   }
   for (const x of CRUDO.riesgo.alimentos) c.cerca(`${x.alimento}, en riesgo y en la lista`, x.mes, delPais(x.alimento).mes, 2);
   const envio = CRUDO.criticas.find((k) => k.tipo === 'envio');

@@ -100,7 +100,8 @@ El consumo sale de la encuesta de hogares del INEI (Enaho 2025, módulos 601 y S
 kilos por persona de cada departamento; los datos de los hogares no se copian.
 
 * Una fuente vencida sigue a la vista con «Atrasado» y su fecha, y el titular lo dice.
-* De la producción se sacaron los cultivos de exportación o industria, los pastos y la crianza.
+* De la producción se sacaron aceituna, arándano, café, cacao, espárrago, algodón, los pastos y la crianza. Uva, palta, mango y caña de azúcar sí cuentan, aunque
+  también se exporten o vayan a la industria.
 * **Entrar menos a Lima no prueba que falte:** puede haberse vendido en otro lugar.
 * Algunas ciudades no reportan todos los días. Piura llega al 23 de diciembre: lleva `hasta` en su departamento y la página lo dice junto a su cifra.
 

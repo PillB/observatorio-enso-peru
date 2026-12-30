@@ -3,7 +3,7 @@
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { fmtNumber } from '../../lib/format.js';
 import { fechaConAno } from '../tiempo.js';
-import { conjuntoDe, CRITICO, DICHO, enConjunto, lista, nivelConjunto, NOMBRE_COSTO, pct, soles, VIGILA } from './alimentos-modelo.js';
+import { conjuntoDe, CRITICO, deCuanto, DICHO, enConjunto, lista, nivelConjunto, NOMBRE_COSTO, pct, soles, VIGILA } from './alimentos-modelo.js';
 
 const PROPIO = 'Criterio del equipo, no un nivel oficial.';
 const POCOS = 10; // con menos registros de precio en uno de los dos meses, la nota pide confirmarlo
@@ -71,7 +71,7 @@ const carne = (doc, c) => ({ titulo: `${c.alimento} en ${DEP_NAMES[c.departament
   ['Sustento', `${c.registros[0]} días de precio en noviembre y ${c.registros[1]} en diciembre. Mercados minoristas, SISAP (MIDAGRI).`]] });
 const lima = (doc, c) => ({ titulo: `${c.alimento}: ingreso a Lima`, lineas: [
   ['Cómo leerlo', `A Lima llegó ${sinSigno(c.cambio)} menos que hace un año. Frente a noviembre, el ingreso varió ${pct(c.mes)}; el precio al consumidor, ${pct(c.precio)} en un año. Conviene vigilar los dos datos.`],
-  ...si(c.otros.length, 'De dónde falta', () => `${lista(c.otros.map((o) => `${DEP_NAMES[o.departamento]} (${pct(o.cambio)})`))}. Son los primeros lugares donde verificar cosecha, vías y otros destinos de venta.`),
+  ...si(c.otros.length, 'De dónde falta', () => `${lista(c.otros.map((o) => `${DEP_NAMES[o.departamento]} (${deCuanto(o)})`))}. Son los primeros lugares donde verificar cosecha, vías y otros destinos de venta.`),
   ['Por qué aparece', `Es la mayor caída anual entre los alimentos que más llegan a Lima, de 10 000 toneladas o más. ${PROPIO}`],
   ['Con qué cuidado usarlo', 'No demuestra escasez: el producto pudo venderse en otra ciudad o directamente a supermercados y molinos.'],
   ['Sustento', `Mercados mayoristas de Lima, SIEA (MIDAGRI), al ${hasta(doc, 'lima')}, frente a los mismos días del año anterior.`]] });
