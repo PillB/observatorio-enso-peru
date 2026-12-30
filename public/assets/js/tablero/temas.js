@@ -14,7 +14,7 @@ import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
  * entero. */
 export const TEMAS = [
   { id: 'enfermedades', titulo: 'Enfermedades', corto: 'Enfermedades', filas: ['enfermedades', 'salud'], capas: ['dengue', 'dengue-pico', 'leptospirosis', 'muertes', 'respiratorias', 'diarreas'] },
-  { id: 'inundacion', titulo: 'Inundación pluvial', corto: 'Inundación', filas: ['lluvia', 'rios', 'impacto'], capas: ['lluvia-gente', 'lluvia', 'lluvia-medida', 'rios'] },
+  { id: 'inundacion', titulo: 'Inundación', corto: 'Inundación', filas: ['lluvia', 'rios', 'impacto'], capas: ['lluvia-gente', 'lluvia', 'lluvia-medida', 'rios'] },
   { id: 'huaicos', titulo: 'Movimiento en masa (huaicos)', corto: 'Huaicos', filas: ['quebradas', 'lagunas'], capas: ['quebradas-gente', 'quebradas', 'lagunas'] },
   { id: 'servicios', titulo: 'Servicios esenciales', corto: 'Servicios', filas: ['agua', 'luz', 'transporte', 'combustible', 'alimentos', 'social'], capas: ['agua-gente', 'agua', 'luz', 'transporte', 'combustible'] },
   { id: 'sanitario', titulo: 'Sistema sanitario', corto: 'Sanitario', filas: ['medicinas'], capas: ['camas', 'uviclin', 'uci', 'medicinas'] },
@@ -357,6 +357,9 @@ function sinNivel(filas, numeros) {
   return { rango: null, chip: 'conteo', palabra: 'Sin escala' };
 }
 
+/** El nivel de unas filas: el peor o, si ninguna está alta, qué se sabe de ellas. */
+export const nivelDe = (filas, numeros) => peorDe(filas) || sinNivel(filas, numeros);
+
 /** Los fallecidos por huaicos tienen su número en Huaicos: no se repiten en Inundación, donde están las filas del impacto humano. */
 const deOtroTema = (f, tema, todas) => tema === 'inundacion' && f.id === 'impacto' && f.lista.length > 0 && f.lista.every((i) => i.familia?.endsWith('-huaicos')) && Boolean(enVictimas('huaicos')(f, todas));
 /** El impacto humano lo anota una persona, y casi nunca hay: que falte no deja incompleta a la lluvia, que sí se leyó. Y un documento de antes
@@ -369,7 +372,7 @@ export function cincoTemas(todas, numerosDe = NUMEROS) {
   return TEMAS.map(({ id, titulo, filas, capas }) => {
     const suyas = todas.filter((f) => filas.includes(f.id)), leidas = suyas.filter(seEspera);
     const numeros = cuentan(numerosDe[id], todas);
-    const nivel = peorDe(leidas) || sinNivel(leidas, numeros);
+    const nivel = nivelDe(leidas, numeros);
     const t = {
       id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(suyas.filter((f) => !deOtroTema(f, id, todas)), numeros), despues: cuentan(DESPUES[id], todas),
       chip: nivel.chip, palabra: nivel.palabra, lista: suyas.flatMap((f) => f.lista), grupo: suyas.length && suyas.every((f) => f.grupo === 'calma') ? 'calma' : CHIP[suyas.some((f) => f.grupo === 'crisis')],

@@ -1,0 +1,21 @@
+# 2026-12-30 · Lluvia y ríos, y proyección y daños, cada uno en su bloque
+
+**Pedido.** «En pluvial solo debes considerar lo que es alertas de lluvia y un separador de fluvial para hablar de las alertas de desbordes de ríos». Y en
+movimientos en masa, separar lo que proyectan las entidades técnico-científicas de los daños que reportan el COEN, los COER y el INDECI.
+
+| Paso | Qué se hizo | Prueba |
+|---|---|---|
+| R0 | El tema se llamaba «Inundación pluvial» y su primer número era de ríos. En «Movimiento en masa» un aviso y un daño iban uno al lado del otro sin decir cuál era cuál | Sin prueba: es lectura del código |
+| R1 | Meta: en Pluvial solo lluvia, en Fluvial solo ríos, y ningún número compartido entre proyección y daños | `en Pluvial solo sale la lluvia y en Fluvial solo los ríos…`, `en Movimiento en masa la proyección y los daños no comparten ningún número` |
+| R2 | Definiciones del CENEPRED: pluvial es la lluvia que se acumula donde cae; fluvial, el agua que sale del río; el huaico es un movimiento en masa | Sin prueba: es la fuente, enlazada en `docs/tablero/pantallas.md` |
+| R3 | Otra ruta: un sexto tema. Cambia la escala de «Dónde coinciden» (de 15 a 18), le da a la lluvia doble peso y mueve lo que cada persona guardó. Se eligió partir la tarjeta en bloques | Sin prueba: es la comparación que decide |
+| R4 | Equipo rojo: un número que se pierde o sale dos veces; un río en rojo que pinta la lluvia; un número que eligió la persona; el COEN callado, que parecería «sin daños» | `cada número de la tarjeta se dibuja una sola vez…`, `cada bloque lleva su color…`, `un número que eligió la persona va en el bloque de su medida…`, `si del COEN o del INAIGEM no llegó nada…` |
+| R5 | `partes.js` reparte lo que ya trae el tema. No cuenta nada nuevo: los números, «Dónde coinciden» y los colores del tema no cambian | las de arriba |
+| R6 | Los mismos bloques en el mapa, en la ventana del tema, en la del departamento, en la tabla por departamento y en «Lo que viene» | `cada capa de los dos mapas está en un solo bloque`, `la ventana del tema, la del departamento y la tabla dicen de cuál de las dos es` |
+| R7 | Con los datos del 24 de diciembre y con víctimas del COEN, «Cómo amaneció» sigue entrando en 1366 × 768 y en 1920 × 1080, también con la letra ancha | Las pruebas de alto que ya había |
+| R8 | `docs/tablero/pantallas.md` y la copia del mapa del Tablero | Sin prueba: es documentación |
+
+**Lo que se resigna (T860).** Los fallecidos por «lluvias e inundaciones» del COEN quedan debajo de los dos bloques, sin repartir: el Tablero los cuenta juntos.
+Repartirlos pide leer de nuevo el peligro de cada reporte. Se vuelve a mirar si alguien pide la cifra de cada uno.
+
+**Queda.** Los COER, el INGEMMET y el IGP no se leen todavía para este tema.
