@@ -64,8 +64,13 @@ def test_diciembre_a_medio_leer_deja_de_contar_a_los_28_dias():
 def test_si_otra_sala_corrigio_los_casos_de_una_semana_los_confirmados_de_antes_no_salen():
     estado = {"cdc-diaria-dengue": _guardada("2026-12-29", CASOS, CONFIRMADOS)}
     _corre(estado, "2026-12-29T20:00:00Z")
+    estado["cdc-diaria-dengue"] = _guardada("2027-01-05", [400], [30], primera=1)
+    # La edición nueva de la sala semanal trae otro corte. Con los mismos casos, los confirmados siguen siendo de esos casos.
     estado["series"]["cortes"]["dengue-se"]["2026-12-20"] = "2027-01-02"
-    assert "dengue-a-hoy-confirmados:PE" not in _corre(estado, "2026-12-29T20:00:00Z")
+    assert _corre(estado, "2027-01-05T20:00:00Z")["dengue-a-hoy-confirmados:PE"]["valor"] == 57852 + 30
+    estado["series"]["semanas"]["dengue-se:PE"]["2026-12-20"] += 700
+    ids = _corre(estado, "2027-01-05T20:00:00Z")
+    assert ids["dengue-a-hoy:PE"]["valor"] == 125296 + 400 + 700 and "dengue-a-hoy-confirmados:PE" not in ids
 
 
 def test_si_falta_una_semana_no_hay_total():

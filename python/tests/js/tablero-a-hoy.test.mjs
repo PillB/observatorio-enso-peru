@@ -84,6 +84,12 @@ test('al abrir el tema, los departamentos dicen que son de una semana y no parte
   const [x, f] = dengue([SE(), TOTAL(), lima]), [y, g] = dengue([SE({ serie: undefined }), lima]);
   assert.match(seVe(listaDe(x, f, AHORA)), /^Semana 13–19 dic: Todos Lima 7218/);
   assert.match(seVe(listaDe(y, g, AHORA)), /^Todos Lima 7218/);
+  const ira = (id, mas) => SE({ id, nombre: 'Episodios de infección respiratoria de la SE 50, del 13/12 al 19/12', ...mas });
+  const h = filasDe([ira('respiratorias-se:PE'), ira('respiratorias-razon:15', { valor: 4200, serie: undefined, ambito: { nivel: 'departamento', codigo: '15', nombre: 'Lima' } })]);
+  const r = conSemaforo(cincoTemas(h), h).flatMap((t) => [...t.numeros, ...t.despues]).find((n) => n.id === 'respiratorias');
+  assert.ok(r.suma, 'va desde noviembre');
+  assert.match(seVe(listaDe(r, h, AHORA)), /Lima 42/);
+  assert.doesNotMatch(seVe(listaDe(r, h, AHORA)), /^Semana/, 'esas cifras son del año');
   assert.doesNotMatch(abierto(SE({ serie: undefined }), lima), /Semana 13–19 dic:/, 'sin total, el número grande ya es de esa semana');
 });
 
@@ -121,6 +127,8 @@ test('con 1 a 4 de un tipo no se dan los números: se sabrían restando; sin sep
   assert.doesNotMatch(seVe(detalleTipos(x, f)), /22\.228|Semana 13/);
   const [y, g] = dengue([SE(), TOTAL(), fila('dengue-a-hoy-confirmados', 3, { denominador: 125296 })]);
   assert.equal(seVe(detalleTipos(y, g)), '');
+  const [w, k] = dengue([SE(), TOTAL(), FIRMES_SE()]);
+  assert.match(seVe(detalleTipos(w, k)), /Total Semana 13–19 dic, puede subir 7533/, 'sin los de todo el periodo, queda la semana');
   const [z, h] = dengue([SE(), TOTAL()]);
   assert.equal(String(detalleTipos(z, h)), '');
 });

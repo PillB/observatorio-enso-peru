@@ -39,16 +39,17 @@ def _suma(semanas: dict, hasta: date) -> Optional[int]:
     return None if not valores or None in valores else sum(valores)
 
 
-def _confirmados(estado: dict, enfermedad: str, leida: ext_diaria.Diaria, cortes: dict[str, str]) -> dict[str, int]:
-    """Los de cada semana, guardados aparte porque en enero la sala ya no da los de diciembre. Con el corte en que se leyeron: si los casos de esa
-    semana son de otro, no salen, porque faltarían confirmados. No se publican semana por semana: solo su suma."""
+def _confirmados(estado: dict, enfermedad: str, leida: ext_diaria.Diaria, casos: dict) -> dict[str, int]:
+    """Los de cada semana, guardados aparte porque en enero la sala ya no da los de diciembre. Con los casos de esa semana en
+    la misma lectura: si otra sala los corrigió después, no salen, porque faltarían confirmados. No se publican semana por semana: solo su suma."""
     memoria = estado.setdefault("confirmados", {}).setdefault(enfermedad, {})
-    memoria.update({d: [n, leida.corte.isoformat()] for d, n in _por_domingo(leida).items() if d >= TEMPORADA.isoformat()})
-    return {d: n for d, (n, corte) in memoria.items() if cortes.get(d) == corte}
+    todos = _por_domingo(leida, leida.pais("casos"))
+    memoria.update({d: [n, todos[d]] for d, n in _por_domingo(leida, leida.confirmados or []).items() if d >= TEMPORADA.isoformat()})
+    return {d: n for d, (n, suyos) in memoria.items() if casos.get(d) == suyos}
 
 
-def _por_domingo(leida: ext_diaria.Diaria) -> dict[str, int]:
-    return {_domingo(leida.anio, s).isoformat(): n for s, n in enumerate(leida.confirmados or [], 1) if s <= _cuantas(leida.anio)}
+def _por_domingo(leida: ext_diaria.Diaria, valores: list[int]) -> dict[str, int]:
+    return {_domingo(leida.anio, s).isoformat(): n for s, n in enumerate(valores, 1) if s <= _cuantas(leida.anio)}
 
 
 def _sin_perdidas(id_: str, semanas: dict, hasta: date, cortes: dict) -> dict:
@@ -62,7 +63,7 @@ def _de(ctx: Contexto, enfermedad: str, series: dict) -> list[dict]:
     if not guardada:
         return []
     leida, id_, cortes = ext_diaria._de(guardada), f"{enfermedad}-se:PE", series.get("cortes", {})
-    firmes = _confirmados(ctx.estado, enfermedad, leida, cortes.get(f"{enfermedad}-se", {}))
+    firmes = _confirmados(ctx.estado, enfermedad, leida, series["semanas"].get(id_, {}))
     if not TEMPORADA <= leida.corte < TEMPORADA + UN_ANIO:
         return []
     semanas = _sin_perdidas(id_, series["semanas"].get(id_, {}), leida.corte, cortes)
