@@ -3,10 +3,12 @@
 import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
 import { conHecho, conPendiente, deshace, mismaVista } from './deshacer.js';
-import { conAnchos, conDiseno, conFormula, conMarcas, conMetodo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
+import { conAnchos, conDiseno, conEfecto, conFormula, conMarcas, conMetodo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
 import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
+import { EFECTOS } from './efectos.js';
+import { grupoEfectos, muestra as muestraEfecto, sinMovimiento } from './efectos-vista.js';
 import { grupoNivel } from './elegir-nivel.js';
 import { loTapado, METODOS } from './nivel-tema.js';
 import { cabenEn, conNiveles, conNumeros, enSuLugar, idsDe, numeroPor, opciones } from './elegidos.js';
@@ -83,10 +85,11 @@ function ventana({ v, pref, altos, ids, pantalla, apilada, deshecho, aviso, borr
   const amanecio = pantalla === 'amanecio';
   return html`<header class="tb-dialogo-cab"><h2 id="personalizar-titulo" tabindex="-1">Personalizar «${NOMBRE[pantalla]}»</h2><button type="button" class="tb-btn" data-listo>Listo</button></header>
     <div class="tb-dialogo-cuerpo">
-      <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen, salvo las marcas de color.</p>
+      <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen, salvo las marcas de color y, en la sala, los efectos.</p>
       ${aviso ? html`<p class="tb-aviso">${aviso}</p>` : ''}
       ${amanecio ? html`${grupoDiseno(pref)}${grupoNumeros(v.temas, { filas: v.filas, ahora: v.t, pref, borrador })}${grupoNivel(conNumeros(v.temas, v.filas, pref), pref)}` : ''}
       ${grupoMarcas(pref)}
+      ${amanecio ? grupoEfectos(pref, sinMovimiento()) : ''}
       ${amanecio ? grupoAnchos(pref, apilada) : ''}
       ${grupo('Secciones', apilada ? 'De arriba abajo.' : 'De izquierda a derecha y de arriba abajo. Una sección plegada deja su ancho a las demás.', seccionesDe(pref, pantalla))}
       ${amanecio ? listas(v, pref, altos, ids) : ''}
@@ -288,10 +291,18 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   }
   const alBoton = () => { redibuja(); conFoco(); };
 
+  /** Prender uno lo muestra en el ejemplo: en la pantalla puede no cambiar nada en horas. */
+  function efecto({ dataset, checked }) {
+    const { nombre } = EFECTOS.find((x) => x.id === dataset.efecto);
+    cambia((p) => conEfecto(p, dataset.efecto, checked), `${nombre}: ${checked ? 'prendido' : 'apagado'}.`);
+    if (checked) muestraEfecto(dialogo, dataset.efecto === 'fuerte' ? pref.efectos : [dataset.efecto, ...pref.efectos.filter((x) => x === 'fuerte')]);
+  }
+
   /** Qué hace cada control de la ventana al cambiar, por su atributo. */
   const AL_CAMBIAR = {
     casilla,
     marcas: ({ checked }) => cambia((p) => conMarcas(p, checked), checked ? 'Se ven las marcas de color.' : 'Ya no se ven las marcas de color.'),
+    efecto,
     numero: eligeNumero,
     campo,
     metodo,
@@ -383,6 +394,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       const cual = PANTALLA[pantalla()], que = [...(cual === 'amanecio' ? suyos(pref) : []), pref.marcas && 'marcas de color', ...deSecciones(cual)].filter(Boolean);
       return que.length ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que.join(', ')}</button>` : '';
     },
+    efectos: () => pref.efectos,
     /** Qué periodo se mira. */
     periodo: () => pref.periodo,
     /** Los cuatro periodos, para la cabecera. */
@@ -411,6 +423,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       deshacer: () => { const son = hechos; cambia((p) => deshace(p, son), 'Deshecho: se quitó lo que cambió en esta ventana.'); hechos = []; pinta(); },
       siempre: () => cambia(original, 'Volvió la vista original.'),
       periodo: (id) => cambia((p) => conPeriodoDe(p, id), `Se mira: ${PERIODOS.find((p) => p.id === id).nombre.toLowerCase()}.`),
+      ejemplo: () => muestraEfecto(dialogo, pref.efectos),
       ensancha,
       arma,
       agrega,

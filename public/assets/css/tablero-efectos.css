@@ -1,0 +1,28 @@
+/* Los efectos de «Personalizar» (docs/tablero/efectos.md). Aquí van las marcas quietas; lo que se mueve lo hace efectos-vista.js, que antes pregunta
+   si se pidió «sin movimiento». El color no es de ningún nivel, ni del mapa, ni el morado de lo elegido. */
+:root { --tb-ef: #0e7490; --tb-ef-halo: #ffffff; }
+:root[data-theme='dark'] { --tb-ef: #67e8f9; --tb-ef-halo: #08121d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --tb-ef: #67e8f9; --tb-ef-halo: #08121d; } }
+
+/* Un borde no mueve nada de sitio. Punteado, cambió; entero, es un rojo nuevo o lo que nombra la barra. */
+@media screen {
+  .tb-ef-cambio { outline: 2px dashed var(--tb-ef); outline-offset: 1px; border-radius: 6px; }
+  .tb-ef-rojo { outline: 3px solid var(--tb-ef); outline-offset: 1px; border-radius: 6px; }
+  .tb-ef-puesta { outline: 3px double var(--tb-ef); outline-offset: 1px; border-radius: 6px; }
+  .tb-ef-fuerte { outline-width: 4px; }
+}
+/* Con «.tb-mapa-svg», porque tablero.css le da su borde a todo trazo del mapa. */
+.tb-mapa-svg :is(.tb-onda-halo, .tb-onda) { fill: none; pointer-events: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.tb-mapa-svg .tb-onda-halo { stroke: var(--tb-ef-halo); stroke-width: 6; }
+.tb-mapa-svg .tb-onda { stroke: var(--tb-ef); stroke-width: 3; }
+.tb-mapa-svg .tb-ef-fuerte .tb-onda-halo { stroke-width: 9; } .tb-mapa-svg .tb-ef-fuerte .tb-onda { stroke-width: 5; }
+
+/* El latido de cada lectura: una línea que se enciende un segundo, sin correr. */
+.tb-latido { position: fixed; z-index: 7; inset: 0 0 auto; height: 4px; background: var(--tb-ef); opacity: 0; pointer-events: none; }
+
+.tb-novedades { border-color: var(--tb-ef); } .tb-novedades small { color: var(--fg-2); }
+.tb-ef-prueba { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.6rem; }
+.tb-ef-muestra { padding: 0.15rem 0.5rem; font-size: 0.85rem; } .tb-ef-muestra b { font-size: 1.5rem; }
+
+@media print { .tb-latido, .tb-ondas { display: none; } }
+@media (forced-colors: active) { .tb-mapa-svg .tb-onda { stroke: Highlight; } .tb-latido { forced-color-adjust: none; background: Highlight; } }

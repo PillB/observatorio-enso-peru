@@ -14,6 +14,7 @@ import { declaracionesDe } from './declaraciones.js';
 import { detalleDichos } from './declaraciones-vista.js';
 import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
 import { dondeDe } from './donde.js';
+import { efectos } from './efectos-vista.js';
 import { conPlazo, Tarda } from './espera.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { hechosGraves } from './hechos.js';
@@ -100,6 +101,7 @@ const pantallas = pintor($('#pantallas'));
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const apiladas = window.matchMedia('(max-width: 1099px), (max-height: 539px)');
 const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
+const atencion = efectos({ raiz: $('#pantallas'), voz: $('#anuncio'), puestos: () => propia.efectos() });
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -191,6 +193,7 @@ const hojaIndicadores = (e) => (pantallaActual() === 4 ? hoja(4, pantalla4(indic
 /** Nada que mostrar todavía: solo el ingreso, con lo que falló si algo falló. */
 function dibujaIngreso(e) {
   pantallas.borra();
+  atencion.borra();
   propia.cierra(); // sus listas también son datos
   vista = null;
   if (e.fallo) $('#ingreso-error').textContent = `${e.fallo}. Se vuelve a intentar cada minuto.`;
@@ -236,11 +239,14 @@ function dibuja(e) {
   banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
   propia.sigue(vista, e.ultima);
   const v = paraDibujar(), enPanel = enSuPanel(v); // el detalle siempre sale de la vista entera
+  atencion.sigue({ ...vista, bloques: estaciones && vista.bloques }, v.temas); // sin saber dónde queda cada agencia, sus cuentas todavía cambian solas
+  const novedades = enPapel ? '' : atencion.barra(vista, modo.activo());
   mapa.deja(v.temas.flatMap((x) => [...x.numeros, ...x.despues].map((y) => y.id)));
   pantallas.pinta(html`${cabecera(vista, e, enPanel)}
-    ${hoja(1, pantalla1({ ...v, selector: elPeriodo(enPanel) }, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
+    ${hoja(1, pantalla1({ ...v, selector: elPeriodo(enPanel), novedades }, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
     ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString());
   mapa.pinta();
+  atencion.pinta(vista, e.ultima);
 }
 
 // --- Detalle, sesión y botones ------------------------------------------------------------------------------------
@@ -420,11 +426,27 @@ const ACCIONES = {
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),
   detiene: () => banda.pausa(),
+  novedad: pasaNovedad,
+  visto: () => { atencion.visto(); alDia(); $('#pantallas .tb-banda')?.focus({ preventScroll: true }); },
+  abre: abreNovedad,
   imprimir: () => window.print(),
   ...propia.acciones,
   salir,
   cerrar: () => cierraDetalle($('#detalle')),
 };
+
+/** Lo que hay detrás de una novedad: «numero:agua», «tema:servicios» o «bloque:continuidad». */
+function abreNovedad(clave) {
+  const [tipo, id] = clave.split(':');
+  ({ numero: abreLista, tema: abreUnTema, bloque: abreTema })[tipo](id);
+}
+/** Pasa a otra novedad y, si su lugar no está a la vista, como en un teléfono, lleva la página hasta él. */
+function pasaNovedad(paso) {
+  const el = atencion.pasa(paso);
+  alDia();
+  const { top, bottom } = el?.getBoundingClientRect() || { top: 0, bottom: 0 };
+  if (top < 0 || bottom > window.innerHeight) el.scrollIntoView({ block: 'center' });
+}
 
 const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 
