@@ -148,7 +148,7 @@ def test_sin_memoria_en_enero_no_hay_cuenta_hasta_leer_los_que_faltan():
     dichos = [[c for c, _ in r.avisos] for r in corridas]
     assert dichos == [["tablero-avisos-sin-contar"]] * 2 + [[]] * 2
     van = _cuentas(estado, "2027-01-21T15:00:00Z")["nuevos"]
-    assert (_dia(van, "2026-12-30"), _dia(van, "2027-01-19")) == (25, 30), "del 545 al 570 sin el 560, que no existe"
+    assert (_dia(van, "2026-12-30"), _dia(van, "2027-01-19")) == (28, 30), "del 542 al 570 sin el 560, que no existe"
 
 
 def test_mientras_falta_uno_la_cuenta_no_sale_y_los_avisos_de_hoy_si():
@@ -157,3 +157,10 @@ def test_mientras_falta_uno_la_cuenta_no_sale_y_los_avisos_de_hoy_si():
     lectura = s.avisos(_con(_falla_en(550, avisos), AHORA, estado))
     assert [c for c, _ in lectura.avisos] == ["tablero-avisos-sin-contar"] and "acumulado" not in estado
     assert next(i["valor"] for i in lectura.indicadores if i["id"] == dias.FILA) == 0
+
+
+def test_lo_que_el_archivo_no_trae_despues_de_su_ultimo_numero_queda_pendiente():
+    """El límite estaba escrito aparte, en 544, y el archivo termina en el 541: el 542 y el 543, de lluvia, habrían contado cero."""
+    ultimo = max(int(k[5:]) for k in dias.referencia())
+    assert dias.pendientes({}, 2026, ultimo + 3) == [ultimo + 1, ultimo + 2, ultimo + 3]
+    assert dias.pendientes({}, 2026, ultimo) == []

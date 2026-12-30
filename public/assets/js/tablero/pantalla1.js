@@ -7,6 +7,7 @@ import { botonDichos } from './declaraciones-vista.js';
 import { DISENOS } from './disenos.js';
 import { loDelMapa } from './donde.js';
 import { barraCompara } from './elegir.js';
+import { esAnotado, seccionAnotados } from './anotados.js';
 import { cambioNivel, cifra, deBoletin, deModelo, nombreDe, PALABRA } from './cifras.js';
 import { n } from './capas.js';
 import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
@@ -206,7 +207,14 @@ function detalleLagunas(fila, ahora) {
 
 const PROPIOS = { agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz };
 /** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
-export const detalleDimension = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
+const deSuVista = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
+/** Lo que anotó el equipo va arriba y aparte; el resto, como si no estuviera. ``deAfuera``: todo lo oficial, para decir si algo ya está ahí. */
+export function detalleDimension(fila, ahora, vista = {}) {
+  const mios = fila.lista.filter(esAnotado), lista = fila.lista.filter((i) => !esAnotado(i));
+  if (!mios.length) return deSuVista(fila, ahora, vista);
+  const nada = !lista.length && !fila.antiguos?.length;
+  return html`${seccionAnotados(mios, ahora, vista.deAfuera || lista, vista.faltan)}<h3>Lo oficial</h3>${nada ? html`<p>No llegó nada oficial de este tema.</p>${mirar(fila.id)}` : deSuVista({ ...fila, lista }, ahora, vista)}`;
+}
 
 /** Un lugar en cero o sin aviso: no pide nada, y su fila tapa a los que sí. Lo que falta, el total del país y lo escrito a mano se
  * ven siempre; un cambio de 0 % no es un cero. Tampoco un corte de luz sin color: ya tiene su retorno anotado, era programado o es de hace más de un día. */

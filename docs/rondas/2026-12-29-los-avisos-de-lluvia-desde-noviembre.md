@@ -19,6 +19,7 @@ y qué días hubo alguno en rojo.
 | R6 | El código 7 es friaje y se contaba como lluvia. El [8 de noviembre](https://ahora.com.pe/nacional/senamhi-decimoquinto-friaje-selva-noviembre) llegó uno a la selva: son los avisos 459 y 460 | `test_un_friaje_no_es_un_aviso_de_lluvia` |
 | R7 | La cuenta se hizo de dos maneras, por los niveles de cada mapa y por los distritos que pintaba cada hora, y da lo mismo | `test_desde_noviembre_hubo_41_avisos_y_44_dias_en_rojo` |
 | R7 | Revisión automática del PR: una falla a mitad de la lectura perdía avisos, y con la memoria perdida los no leídos salían como cero. Las dos eran ciertas | `test_un_aviso_leido_antes_de_una_falla_no_se_pierde_de_la_cuenta`, `test_sin_memoria_en_enero_no_hay_cuenta_hasta_leer_los_que_faltan` |
+| R7 | Lo halló pillb1: el límite de la referencia decía 544 y el archivo termina en el 541. Ahora sale del archivo | `test_lo_que_el_archivo_no_trae_despues_de_su_ultimo_numero_queda_pendiente` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
 ## Decision red team

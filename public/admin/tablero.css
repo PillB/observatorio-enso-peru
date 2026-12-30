@@ -61,6 +61,7 @@
 .gc-summary { display: block; overflow: visible; }
 .tc-cambio { margin: 4px 0; padding: 4px 8px; border-left: 3px solid var(--focus); overflow-wrap: anywhere; }
 #t-vista[inert] { opacity: 0.6; }
+.tc-aviso li .btn { margin-top: 4px; }
 /* Cuentas */
 .tu-datos { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; margin: 6px 0; font-size: 0.92rem; }
 .tu-datos dt { color: var(--fg-2); }
