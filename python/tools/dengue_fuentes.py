@@ -49,7 +49,7 @@ INTENTOS = 12
 
 # --- Casos: Observatorio de Clima y Salud --------------------------------------------------------------------------------
 
-def controles(desde: int, hasta: int) -> dict:
+def controles(desde: int, hasta: int, enfermedad: str = "dengue") -> dict:
     """Lo que la página declara al abrir. Sin todos sus controles, la aplicación termina la sesión."""
     botones = ("main-boton_tendencias", "main-boton_mapa", "main-boton_clima", "main-boton_nino", "tendencias-btn_zona",
                "mapa-btn_mapa", "clima-act_prev", "clima-act_next", "clima-btn_clima")
@@ -61,7 +61,7 @@ def controles(desde: int, hasta: int) -> dict:
         **{f"{b}:shiny.action": 0 for b in botones}, **{v: "" for v in vacios},
         "main-page": "tendencias", "clima-clima_carousel_nav": "slide_1",
         "tendencias-sel_criterio_tend": "lpi", "mapa-sel_criterio_mapa": "lpi",
-        "tendencias-sel_enfermedad": "dengue", "mapa-sel_enfer_mapa": "dengue", "tendencias-sel_tipodx": "CONFIRMADO",
+        "tendencias-sel_enfermedad": enfermedad, "mapa-sel_enfer_mapa": enfermedad, "tendencias-sel_tipodx": "CONFIRMADO",
         "tendencias-sel_depa": "NACIONAL", "mapa-sel_depa_mapa": "Nacional", "clima-sel_depa_clima": "NACIONAL",
         "tendencias-sel_depa_notif": "LIMA METROPOLITANA", "mapa-sel_depa_notif": "AMAZONAS",
         "clima-sel_ano_principal": str(hasta), "clima-sel_ano_compa": "Promedio total",
@@ -71,10 +71,10 @@ def controles(desde: int, hasta: int) -> dict:
 
 
 class Observatorio(ext_cdc.Sesion):
-    def __init__(self, fetcher, desde: int, hasta: int):
+    def __init__(self, fetcher, desde: int, hasta: int, enfermedad: str = "dengue"):
         super().__init__(fetcher, pagina=OBSERVATORIO, tope_s=1500)
         self.anios = [desde, hasta]
-        self.manda("init", controles(desde, hasta))
+        self.manda("init", controles(desde, hasta, enfermedad))
         self.id = self._mensaje(60, lambda m: "config" in m)["config"]["sessionId"]
         self._mensaje(60, _quieto)
 
@@ -141,7 +141,7 @@ def fecha_de(pagina: str) -> date:
     return date(int(m[3]), int(m[2]), int(m[1]))
 
 
-def observatorio(carpeta: Path, desde: int, hasta: int, sirve=lambda _: True) -> date | None:
+def observatorio(carpeta: Path, desde: int, hasta: int, sirve=lambda _: True, enfermedad: str = "dengue") -> date | None:
     """Baja los 25 libros y devuelve la fecha del Observatorio; ``None`` si ``sirve(fecha)`` dice que todavía no."""
     fetcher = Fetcher(timeout=60, retries=1, polite_delay=0.25, allow_archive=False, max_seconds=120, robots=True)
     # La página primero: ahí se aplican robots.txt y las páginas de bloqueo.
@@ -152,7 +152,7 @@ def observatorio(carpeta: Path, desde: int, hasta: int, sirve=lambda _: True) ->
     sesion, fallas = None, 0
     while faltan:
         try:
-            sesion = sesion or Observatorio(fetcher, desde, hasta)
+            sesion = sesion or Observatorio(fetcher, desde, hasta, enfermedad)
             (carpeta / f"{faltan[0]}_TOTAL.xlsx").write_bytes(sesion.libro(faltan[0]))
             print(faltan.pop(0), "listo", flush=True)
         except (FuenteCaida, httpx.HTTPError) as exc:
@@ -164,15 +164,15 @@ def observatorio(carpeta: Path, desde: int, hasta: int, sirve=lambda _: True) ->
     return fecha
 
 
-def libro(ruta: Path, columnas: tuple[str, ...]) -> list[tuple]:
-    """Esas columnas de la hoja ``Distrito`` de un libro."""
+def libro(ruta: Path, columnas: tuple[str, ...], hoja_de: str = "Distrito") -> list[tuple]:
+    """Esas columnas de una hoja de un libro."""
     import openpyxl
 
-    hoja = openpyxl.load_workbook(ruta, read_only=True)["Distrito"].iter_rows(values_only=True)
+    hoja = openpyxl.load_workbook(ruta, read_only=True)[hoja_de].iter_rows(values_only=True)
     col = {str(n).strip(): i for i, n in enumerate(next(hoja, ()))}
     faltan = [n for n in columnas if n not in col]
     if faltan:
-        raise FuenteCaida(f"{ruta.name}: la hoja Distrito ya no trae {', '.join(faltan)}")
+        raise FuenteCaida(f"{ruta.name}: la hoja {hoja_de} ya no trae {', '.join(faltan)}")
     return [tuple(r[col[n]] for n in columnas) for r in hoja]
 
 
