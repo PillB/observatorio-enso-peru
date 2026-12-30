@@ -110,6 +110,18 @@ def test_con_un_dia_de_verdad_entra_entero_en_cada_estilo(abre, dia_29, estilo, 
     assert [x for x in _se_salen(page, ancho, False) if alto != 600 or x[0] != "ventana"] == [] and page.evaluate(ENCIMADOS) == []
 
 
+@pytest.mark.parametrize("modo", MODOS)
+@pytest.mark.parametrize("estilo", ESTILOS)
+def test_el_renglon_de_lo_que_no_se_ve_se_lee_en_cada_estilo(abre, dia_29, estilo, modo):  # noqa: F811
+    """Con «Frente externo» angosto, un renglón nombra los temas que quedaron abajo, con su color."""
+    page, _ = abre(dia_29, ahora=EL_29)
+    _con(page, estilo, modo, anchos={"afuera": 34, "mapa": 46, "adentro": 20})
+    page.locator(".tb-saltos button:visible").first.wait_for()
+    assert max(page.evaluate(SOBRA)) <= 0
+    assert page.locator(".tb-saltos button:visible").evaluate_all("(l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).length") == 0
+    assert legible.no_se_leen(page) == []
+
+
 @pytest.mark.parametrize("ruta", ["", "#/viene"])
 @pytest.mark.parametrize("estilo", ESTILOS)
 def test_en_la_sala_entra_y_se_lee_de_lejos_en_cada_estilo(abre, dia_con_modelos, estilo, ruta):  # noqa: F811
