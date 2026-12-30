@@ -368,8 +368,8 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-partes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.2rem 0.9rem; } .tb-partes + .tb-nums { margin-top: 0.2rem; }
 .tb-partes:has([data-parte='danos'] .tb-kpi-r) { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); }
 .tb-partes h4 { color: var(--fg); line-height: 1.2; } .tb-partes h4 small { color: var(--fg-2); font-size: inherit; } .tb-partes .tb-tema-mas { margin: 0; }
-.tb-sala .tb-partes, .tb-sala .tb-partes:has([data-parte='danos'] .tb-kpi-r) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 0 0.6rem; } .tb-sala .tb-partes .tb-lado-n { gap: 0; } .tb-sala .tb-partes .tb-lado-n + .tb-lado-n { padding-left: 0.6rem; }
-.tb-sala .tb-partes h4 { line-height: 1; } .tb-sala .tb-partes h4 small, .tb-sala [data-parte='proyeccion'] .tb-certeza { display: none; } /* de quién es, en su ventana */
+.tb-sala .tb-partes { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 0 0.6rem; } .tb-sala .tb-partes:has([data-parte='danos']) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tb-sala .tb-partes .tb-lado-n { gap: 0; } .tb-sala .tb-partes .tb-lado-n + .tb-lado-n { padding-left: 0.6rem; }
+.tb-sala .tb-partes h4 { line-height: 1; } .tb-sala .tb-partes h4 small, .tb-sala [data-parte='proyeccion'] .tb-certeza, .tb-sala .tb-marcas .tb-partes .tb-certeza { display: none; } /* de quién es, en su ventana; con las marcas no cabe «Proy.», y «con aviso» ya lo dice */
 .tb-parte > h3 { margin: 0.7rem 0 0; } .tb-parte > h3 small { font-weight: 400; color: var(--fg-2); } .tb-parte + .tb-parte { border-top: 2px solid var(--line); margin-top: 0.6rem; }
 .tb-de-parte { font-weight: 600; color: var(--fg); } .tb-de-parte:not(:nth-child(2)) { border-left: 1px solid var(--line); padding-left: 0.5rem; }
 .tb-mapa-t { position: relative; }

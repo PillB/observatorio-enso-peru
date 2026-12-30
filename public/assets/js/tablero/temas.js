@@ -132,7 +132,7 @@ function huaicosOcurridos({ lista }, filas) {
   if (!pais || !vivo(pais)) return falta(base, pais);
   const son = vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length, parte = faltanTramos(vias, pais);
   if (parte && !son) return falta(base, { ...pais, motivo: 'No llegó la lista de tramos' });
-  if (parte) Object.assign(base, { que: 'tramos dañados por huaico, al menos', lejos: 'vías dañadas, al menos' });
+  if (parte) Object.assign(base, { que: 'tramos dañados por huaico, al menos', lejos: 'o más vías' });
   const [corto, repetidos] = yaCerrados(vias), mano = aMano > 0 && `${n(aMano, 'registrado', 'registrados')} a mano`;
   return dado(base, fmtNumber(son), juntos(corto, mano), pais, { turno: true, largo: juntos('de esta semana o aún cerrados', repetidos, mano) });
 }
