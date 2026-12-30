@@ -26,7 +26,7 @@ Un flujo de n8n, en la computadora de un colega, lo baja, calcula las medianas y
 * Un precio por grifo y combustible, de los registrados en los 30 días anteriores al último registro. Quedan fuera los que OSINERGMIN marca con
   `ULT_PRECIO_DIF_CERO` = NO y los precios que no son creíbles, por error de digitación o de unidad: diésel y gasolinas, menos de S/ 10 o más de 60; GLP, menos de 3 o
   más de 40; gas natural, menos de 0,80 o más de 10. Son los límites de `SOLES`, en `validar.py`: así, un solo precio mal escrito no hace rechazar todo el archivo. Cada lectura anota cuántos
-  descarta.
+  descarta. Si de un producto son 10 o más, y más del 5 %, la lectura falla y queda la tabla anterior; el vigilante lo avisa a las 48 horas.
 * **Mediana**, para que un precio mal escrito no la mueva. «La mayoría cobra» va del percentil 10 al 90.
 * Gasolina regular y premium juntan gasolina y gasohol. Diésel, gasolinas y GLP van por galón; el gas natural vehicular, por metro cúbico.
 * La gasolina 84 no va: solo siete provincias la registran.
