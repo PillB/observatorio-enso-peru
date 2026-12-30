@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from conftest import _carpeta_dejavu
 from test_accesibilidad_axe import _axe_source
 from test_geo_console import _need_node
 from test_tablero_estilos import _con
@@ -239,10 +240,11 @@ def test_las_paginas_publicas_tambien_se_agrandan_en_un_telefono(abre, dia_real,
 
 
 @pytest.fixture
-def con_barras(playwright):
-    """Chromium con sus barras de desplazamiento, que ocupan ancho en una computadora: las pruebas las esconden."""
-    exe = os.environ.get("PW_CHROMIUM")
-    b = playwright.chromium.launch(ignore_default_args=["--hide-scrollbars"], **({"executable_path": exe} if exe else {}))
+def con_barras(playwright, browser_letras_anchas, tmp_path):
+    """Chromium con sus barras de desplazamiento, que ocupan ancho en una computadora (las pruebas las esconden), y con la letra ancha."""
+    exe, letras = os.environ.get("PW_CHROMIUM"), tmp_path / "fonts.conf"
+    letras.write_text(f'<?xml version="1.0"?>\n<fontconfig><include ignore_missing="yes">/etc/fonts/conf.d</include><dir>{_carpeta_dejavu()}</dir><cachedir>{tmp_path}</cachedir></fontconfig>\n', encoding="utf-8")
+    b = playwright.chromium.launch(ignore_default_args=["--hide-scrollbars"], env={**os.environ, "FONTCONFIG_FILE": str(letras)}, **({"executable_path": exe} if exe else {}))
     yield b
     b.close()
 
