@@ -39,17 +39,14 @@ jobs:
           cache: pip
           cache-dependency-path: python/requirements*.txt
       - run: pip install -r python/requirements-dev.txt
-      - run: python -m playwright install --with-deps chromium webkit firefox
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: '22'
       - name: Build the site from captured sources
         working-directory: python
         run: python -m enso.observatory --out ../public/data --previous '' --fixtures tests/fixtures/sources --fail-on critical
-      - name: Capture and check every device
-        working-directory: python
-        run: |
-          rc=0
-          python -m tools.screenshots --site-dir ../public --out ../docs/capturas/noticias-peru --route "noticias?tab=peru" || rc=1
-          python -m tools.screenshots --site-dir ../public --out ../docs/capturas/noticias-oficial --route "noticias?tab=oficial" || rc=1
-          exit $rc
+      - name: Mide
+        run: scripts/ci/browser-checks.sh -m browser --site-dir=../public tests/test_medir_alimentos.py
       - name: Commit screenshots
         if: always()
         env:
