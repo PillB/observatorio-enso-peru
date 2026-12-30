@@ -40,6 +40,8 @@ const GRACIA_MS = 90_000;
 const TURNO_HORAS = 0.75;
 /** Esa pregunta la hace la corrida cuando arranca, no cuando se crea: una sin terminar todavía puede cumplir los 45 minutos. */
 const ARRANQUE_MS = 60_000;
+/** De una en cola no se sabe cuándo arranca. Se cuenta como lectura si puede cumplir los 45 minutos dentro de este plazo (T732). */
+const COLA_MS = 15 * 60_000;
 /** La API da las horas del último documento en centésimas: 1,254 llega como 1,25, y con eso este reloj todavía no pide. */
 const REDONDEO_HORAS = 0.005;
 /** n8n pide en el minuto 7 (n8n/build.mjs). Solo se cuenta con él si pidió algo en las últimas dos horas. */
@@ -103,7 +105,7 @@ export async function revisa(env, fetch = globalThis.fetch, ahora = Date.now()) 
 
 const creada = (c) => Date.parse(c.created_at);
 /** ¿Esa corrida va a leer las fuentes, o termina enseguida porque ya había un documento reciente? */
-const lee = (c, leido, ahora) => c.event === 'workflow_dispatch' || ahora + ARRANQUE_MS - leido >= TURNO_HORAS * HORA_MS;
+const lee = (c, leido, ahora) => c.event === 'workflow_dispatch' || ahora + (c.status === 'in_progress' ? ARRANQUE_MS : COLA_MS) - leido >= TURNO_HORAS * HORA_MS;
 const viva = (c, leido, ahora) => c.status !== 'completed' && ahora - creada(c) < ATASCO_HORAS * HORA_MS && lee(c, leido, ahora);
 /** Cuándo debería llegar lo que ya va: una en cola todavía tiene la lectura entera por delante. Nunca una hora que ya pasó. */
 const llega = (c, ahora) => Math.max(creada(c) + TARDA_MS, ahora + (c.status === 'in_progress' ? 2 * 60_000 : TARDA_MS));
