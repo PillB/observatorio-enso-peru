@@ -82,7 +82,7 @@ function cuerpo(doc, elegido) {
 
 /** ``doc``: undefined mientras se lee por primera vez, null si no llegó. */
 export function vistaPrecios(doc, ahora, elegido = eleccion) {
-  const sin = doc === undefined ? 'Leyendo los precios…' : 'Sin dato de precios: no llegó el archivo de OSINERGMIN, o llegó incompleto.';
+  const sin = doc === undefined ? 'Leyendo los precios…' : 'Sin dato de precios: esta publicación no los trae, o no se pudieron leer.';
   return html`<section class="tb-precios" aria-labelledby="tb-h-precios"><h3 id="tb-h-precios">Precios en los grifos, por provincia</h3>${doc ? html`${deCuando(doc, ahora)}${mandos(elegido)}<div class="tb-precios-c">${cuerpo(doc, elegido)}</div>` : html`<p>${sin}</p>`}</section>`;
 }
 

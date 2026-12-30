@@ -36,6 +36,9 @@ El archivo no lleva RUC, razón social, dirección ni código de ningún grifo: 
 
 ## Si algo falla
 
+El vigilante (`watchdog.yml`, cada 6 horas) abre «Los precios de combustible no se renuevan» si los de la rama pasan de 48 horas o si el sitio lleva
+más de 30 sin recogerlos, que es lo que pasa cuando el contrato los rechaza. Se cierra solo.
+
 | Qué pasa | Qué se ve | Qué hacer |
 |---|---|---|
 | No existe la rama, o no se pudo bajar | «Sin dato de precios», nunca un cero | Ver el aviso del paso `Fetch the fuel prices` |

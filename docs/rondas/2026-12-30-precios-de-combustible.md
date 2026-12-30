@@ -30,6 +30,7 @@ El lugar se propuso con dos imágenes y lo aceptaron los dos equipos en el canal
 3. Con 2 a 4 grifos, los percentiles son precios exactos. Fixed: no se publican. La mediana de 3 sigue siendo el precio de uno, sin decir de cuál. Trade-off T730.
 4. El archivo podría llegar cortado y mostrar menos provincias. Fixed: los grifos del país tienen que ser la suma de sus provincias, y hacen falta 150 con diésel (regla C6).
 5. El flujo corre, pero OSINERGMIN no actualiza. Fixed: el atraso cuenta desde la más vieja de las dos fechas.
+6. El contrato rechaza cada lectura y nadie se entera, porque la publicación sale en verde (lo halló la revisión automática). Fixed: una incidencia a las 30 horas (`combustibles-vigila.test.mjs`).
 
 ### Medidas
 

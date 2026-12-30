@@ -102,6 +102,13 @@ def _abre(browser, sitio, precios, **contexto):  # noqa: F811
     return ctx, page
 
 
+def test_el_vigilante_de_cada_seis_horas_los_mira_aunque_lo_demas_falle():
+    pasos = yaml.safe_load((ROOT / ".github/workflows/watchdog.yml").read_text(encoding="utf-8"))["jobs"]["check"]["steps"]
+    p = next(p for p in pasos if "combustibles-vigila" in p.get("with", {}).get("script", ""))
+    assert p["if"] == "always()" and p["env"]["SITE_URL"].startswith("${{ vars.SITE_URL || 'https://")
+    assert "sitio: process.env.SITE_URL" in p["with"]["script"]
+
+
 @pytest.mark.browser
 def test_se_elige_con_el_teclado_y_el_foco_no_se_pierde(browser, sitio):  # noqa: F811
     ctx, page = _abre(browser, sitio, lambda r: r.fulfill(json=DOC))
