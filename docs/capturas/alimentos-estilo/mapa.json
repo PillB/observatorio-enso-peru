@@ -1,0 +1,130 @@
+{
+ "asi": {
+  "alto": 770,
+  "partes": [
+   [
+    "cab",
+    "Mapa del Tablero\nMapa\nPa",
+    0,
+    57
+   ],
+   [
+    "lamina",
+    "Toca una parte para verl",
+    57,
+    714
+   ],
+   [
+    "pasos",
+    "Toca una parte para verl",
+    65,
+    21
+   ],
+   [
+    "zona cuenta",
+    "Tablero, con cuenta · un",
+    94,
+    575
+   ],
+   [
+    "pan p-amanecio",
+    "Cómo amaneció\n#/\nFrente ",
+    188,
+    215
+   ],
+   [
+    "pan p-viene",
+    "Lo que viene\n#/viene\nFre",
+    188,
+    215
+   ],
+   [
+    "pan det",
+    "Detalle\n#/detalle/<tema>",
+    489,
+    169
+   ],
+   [
+    "zona",
+    "Sin cuenta\nIngreso\nTorme",
+    94,
+    255
+   ],
+   [
+    "fichas publicas",
+    "Tormentas\nDengue por dis",
+    170,
+    168
+   ],
+   [
+    "Tormentas",
+    "Tormentas",
+    170,
+    24
+   ],
+   [
+    "Dengue por distrito",
+    "Dengue por distrito",
+    198,
+    24
+   ],
+   [
+    "Agua",
+    "Agua",
+    227,
+    24
+   ],
+   [
+    "Vías",
+    "Vías",
+    227,
+    24
+   ],
+   [
+    "Combustible",
+    "Combustible",
+    256,
+    24
+   ],
+   [
+    "Medicinas",
+    "Medicinas",
+    256,
+    24
+   ],
+   [
+    "Precios",
+    "Precios",
+    285,
+    24
+   ],
+   [
+    "Protestas",
+    "Protestas",
+    285,
+    24
+   ],
+   [
+    "Alimentos",
+    "Alimentos",
+    314,
+    24
+   ],
+   [
+    "zona por-hacer",
+    "Un lugar nuevo\n\nSi ningu",
+    362,
+    308
+   ],
+   [
+    "bandeja",
+    "Bloques del PR 231\n\nToca",
+    677,
+    82
+   ]
+  ]
+ },
+ "14.5rem": 768,
+ "15.5rem": 768,
+ "16.5rem": 768
+}
