@@ -289,6 +289,15 @@ def test_las_medicinas_de_cada_periodo_cuentan_lugares_y_no_notas():
     assert ext_contraloria.periodos(ctx.estado[ext_contraloria.CGR.id], ext_contraloria.dia_de(ctx.ahora))["temporada"]["valor"] == 4, "dos notas del mismo hospital son un lugar"
 
 
+def test_dos_notas_del_mismo_hospital_son_un_lugar_y_sin_hospital_cada_una_es_el_suyo():
+    def sitio(titulo, numero, donde="Tumbes"):
+        return ext_contraloria._sitio({"titulo": titulo, "texto": f"{donde}.- La Contraloría informó.", "enlace": f"https://www.gob.pe/institucion/contraloria/noticias/{numero}-x"})
+    uno = sitio("Hospital Regional: faltan medicinas", 111)
+    assert uno == sitio("HOSPITAL REGIONAL: siguen sin antibióticos", 222)
+    assert uno != sitio("Hospital Regional: faltan medicinas", 333, "Piura"), "el mismo nombre en otro departamento es otro"
+    assert sitio("Faltan medicinas en la región", 444) != sitio("Faltan medicinas en la región", 555)
+
+
 def test_el_robot_y_la_pantalla_reconocen_el_establecimiento_con_la_misma_regla():
     js = (Path(__file__).resolve().parents[2] / "public/assets/js/tablero/temas.js").read_text(encoding="utf-8")
     assert re.search(r"ESTABLECIMIENTO = /(.+)/i;", js)[1] == ext_contraloria._ESTABLECIMIENTO.pattern

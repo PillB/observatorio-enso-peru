@@ -53,6 +53,8 @@ Cada una se hizo a mano en una copia, y se comprobó qué prueba falla.
 | La leyenda no dice «hoy» | `debajo de los pines de un periodo…` |
 | COEN por el día del reporte, o la semana con un día menos | `test_cada_periodo_cuenta_las_emergencias…`, `test_los_bordes_del_periodo_y_un_reporte_que_no_dice_que_dia_fue` |
 | El robot reconoce el hospital con otra regla | `test_el_robot_y_la_pantalla_reconocen_el_establecimiento_con_la_misma_regla` |
+| Cada nota de medicinas es un lugar | Ninguna al comienzo: por eso se agregó `test_dos_notas_del_mismo_hospital_son_un_lugar_y_sin_hospital_cada_una_es_el_suyo` |
+| El mapa vivo no se vuelve a leer al cambiar de periodo | `el mapa vivo se vuelve a leer al cambiar de periodo…` |
 | El robot no manda `deptos` | `test_por_departamento_cuenta_los_mismos_hechos…` |
 | Un corte de luz cuenta en un solo departamento | `test_un_corte_de_luz_que_toca_dos_departamentos_cuenta_en_los_dos` |
 | Sin la tabla de vías, se cae el total | `test_el_departamento_de_una_via_sale_de_la_otra_tabla…` |
