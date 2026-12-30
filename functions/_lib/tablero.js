@@ -5,6 +5,7 @@
 //   GET  estado                               {externo, interno, hechos, prospectiva, acceso} con ETag; solo quien tiene pantallas, y solo lo que ellas usan
 //   GET  externo                              el documento externo solo, para comparar un hecho antes de anotarlo: quien escribe hechos externos
 //   GET  ayer                                 el documento interno de hace 24 horas, para decir «ayer operaban 93»
+//   GET  actualizacion     POST actualizacion  pedir una lectura de las fuentes, o por qué no se puede (tablero-actualizacion.js)
 //   GET  registros?tipo=   POST registros     lo vigente de un tipo; una revisión nueva con expectedRev
 //   POST registros/lote                       hasta 500 filas, todo o nada
 //   GET  historial?id=     GET exportar?tipo= para el área que escribe ese tipo
@@ -20,6 +21,7 @@
 // Ninguna respuesta sin sesión lleva un dato interno, y ningún error repite lo que se envió. Lo que se escribe en los
 // registros de Cloudflare es la ruta y la clase del error, nunca su texto.
 
+import { pedirActualizacion, seOfrece, verActualizacion } from './tablero-actualizacion.js';
 import { exigirAccess } from './tablero-access.js';
 import { crearTablas, esDemo, hechosDeVerdad, horaZ, leerAlCorte, leerVigentes, aRegistro, modo, ultimoDocumento } from './tablero-base.js';
 import { guardarConfig, leerConfig, verConfig } from './tablero-config.js';
@@ -42,10 +44,11 @@ export const COOKIE = '__Host-tablero_session';
 const MAX_CUERPO = 32 * 1024;
 const MAX_LOTE = 768 * 1024;
 
-const accesoDe = ({ pantallas, interno }) => ({ pantallas, interno });
+/** `pideDatos` va solo si la cuenta puede pedirlos y el sitio está conectado al reloj: si no, la página no muestra el botón. */
+const accesoDe = (u, env) => ({ pantallas: u.pantallas, interno: u.interno, ...(seOfrece(u, env) ? { pideDatos: true } : {}) });
 
 const perfil = (usuario, u, env) => ({
-  usuario, nombre: u.nombre ?? null, roles: u.roles, modo: modo(env), veTablero: u.pantallas.length > 0, ...accesoDe(u),
+  usuario, nombre: u.nombre ?? null, roles: u.roles, modo: modo(env), veTablero: u.pantallas.length > 0, ...accesoDe(u, env),
   leer: tiposQuePuede(u.roles, 'leer'), escribir: tiposQuePuede(u.roles, 'escribir'), hechos: hechosDeVerdad(env) ? 'real' : 'demo',
 });
 
@@ -94,7 +97,7 @@ async function ayer({ db, env, request, session }) {
   const catalogo = sedes.map((s) => ({ ...s, corte: s.corte > hora ? hora : s.corte }));
   const registros = [...catalogo, ...pasadas.filter((f) => f.tipo !== 'sede')].map(aRegistro);
   const doc = recorta(documentoInterno({ registros, config, demo, ahora }), session);
-  return conEtiqueta(request, JSON.stringify(doc), `"${await sha256(JSON.stringify([accesoDe(session), registros.map((r) => [r.id, r.rev]), doc.registros.length, config, doc.faltantes]))}"`);
+  return conEtiqueta(request, JSON.stringify(doc), `"${await sha256(JSON.stringify([accesoDe(session, env), registros.map((r) => [r.id, r.rev]), doc.registros.length, config, doc.faltantes]))}"`);
 }
 
 async function internoDe(db, demo, session, ahora) {
@@ -107,7 +110,7 @@ async function internoDe(db, demo, session, ahora) {
 
 async function estado(c) {
   const { db, env, request, session } = c;
-  const acceso = accesoDe(session), ahora = Date.now();
+  const acceso = accesoDe(session, env), ahora = Date.now();
   const [externo, prospectiva, interno, anotados] = await Promise.all([
     ultimoDocumento(db, env, 'externo'), veProyeccion(session) ? ultimoDocumento(db, env, 'prospectiva') : null, internoDe(db, esDemo(env), session, ahora),
     hechos(db, env, ahora, session), anotaUnaVez(c, 'vio', session.interno ? 'tablero-interno' : 'tablero-externo'),
@@ -150,6 +153,7 @@ const CON_SESION = {
   estado: { GET: conPantallas(estado) },
   ayer: { GET: conInterno(ayer) },
   externo: { GET: oficial },
+  actualizacion: { GET: verActualizacion, POST: pedirActualizacion },
   registros: { GET: anotado('registros', listarRegistros), POST: guardarRegistro },
   'registros/lote': { POST: guardarLote },
   historial: { GET: anotado('historial', verHistorial) },
