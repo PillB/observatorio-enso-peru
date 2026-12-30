@@ -1,6 +1,7 @@
 // Quien aloja las subpestañas públicas (#/publico/<id>[/<resto>]): datos públicos, sin cuenta. Cada una vive en su propio
 // contenedor, que la consulta de cada minuto no toca, y se pide al abrirla: si una falla, lo dice y lo demás sigue.
 import { html } from '../lib/dom.js';
+import { menu } from './menu.js';
 
 export const TARDA = 15e3;
 
@@ -14,8 +15,11 @@ export function pedida(hash, lista) {
 
 const enlace = (actual) => (s) => html`<a href="#/publico/${s.id}" ${s.id === actual ? html`aria-current="page"` : ''}>${s.nombre}</a>`;
 
+/** Una subpestaña con lugar en el menú de pantallas lleva ese menú, y no el de los datos públicos: se llega desde ahí y se vuelve ahí. */
+const navega = (p, lista) => (p.sub?.antesDe ? menu([1, 2], lista, p.id) : html`<nav class="tb-nav tb-nav-pub" aria-label="Datos públicos">${lista.map(enlace(p.id))}<a href="#/">Pantallas (con cuenta)</a></nav>`);
+
 const marco = (p, lista) => html`<header class="tb-cab"><div class="tb-cab-1"><h1>${p.sub ? p.sub.nombre : 'Datos públicos'}</h1></div>
-  <div class="tb-cab-2"><nav class="tb-nav tb-nav-pub" aria-label="Datos públicos">${lista.map(enlace(p.id))}<a href="#/">Pantallas (con cuenta)</a></nav></div></header>
+  <div class="tb-cab-2">${navega(p, lista)}</div></header>
   <div class="tb-avisos" role="status"></div><div class="tb-publica" data-subpestana="${p.id}"></div>`;
 
 /** Un paso con nombre: si falla, el error dice cuál fue. */

@@ -3,6 +3,9 @@
 //
 //   { id: 'ejemplo', nombre: 'Ejemplo', carga: () => import('./publico/ejemplo.js'), estilo: 'ejemplo.css' },
 
+// ``antesDe``: además va en el menú de pantallas, a la izquierda de la que lleva ese número (acceso.js); se usa si su tema
+// se mira todos los días. Ese menú cabe en una línea a 1366 px con uno más; otro pide cambiarlo.
+
 export const SUBPESTANAS = [
   { id: 'tormentas', nombre: 'Tormentas', carga: () => import('./publico/tormentas.js'), estilo: 'tormentas.css' },
   { id: 'dengue', nombre: 'Dengue por distrito', carga: () => import('./publico/dengue.js'), estilo: 'dengue.css' },
@@ -12,4 +15,5 @@ export const SUBPESTANAS = [
   { id: 'medicinas', nombre: 'Medicinas', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
   { id: 'precios', nombre: 'Precios', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
   { id: 'protestas', nombre: 'Protestas', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
+  { id: 'alimentos', nombre: 'Alimentos y combustibles', carga: () => import('./publico/alimentos.js'), estilo: 'alimentos.css', antesDe: 2 },
 ];

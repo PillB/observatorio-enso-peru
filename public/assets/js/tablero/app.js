@@ -34,6 +34,7 @@ import { explicador } from './explica.js';
 import { fueraDeVista } from './fuera-de-vista.js';
 import { lectura } from './lectura.js';
 import { mapaVivo } from './mapa-vivo.js';
+import { menu } from './menu.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
@@ -191,7 +192,6 @@ const FRASE = {
 const segun = (v) => (v.graves && pantallaActual() !== 2 ? v.graves.fuentes : []);
 const alLado = (v) => (segun(v).length && !modo.activo() ? html`<p class="tb-segun">${segun(v).map((x) => html`<span>${x}</span>`)}</p>` : '');
 const conSegun = (v) => [...(segun(v).length && modo.activo() ? [{ que: 'Según', cuanto: segun(v).join(' · ') }] : []), ...franja(v)];
-const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
 
 /** Desde cuántas letras el titular va algo más chico, para que siga en un renglón y no empuje los temas fuera de la pantalla. */
 const LARGA = 62;
@@ -203,7 +203,7 @@ const elSelector = (va) => (va ? propia.periodos() : '');
 function cabecera(v, e, enPanel) {
   const frase = FRASE[pantallaActual()](v);
   return html`<header class="tb-cab"><div class="tb-cab-1"><h1${String(frase).length > LARGA ? html` class="tb-larga"` : ''}>${frase}</h1>${alLado(v)}${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
-    <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${lasQueVe(e.acceso).map((n) => pestana(n, PANTALLAS[n].href, PANTALLAS[n].nombre))}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
+    <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul>${menu(lasQueVe(e.acceso), SUBPESTANAS, pantallaActual())}
     <div class="tb-botones">${modo.activo() ? '' : propia.boton()}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${deSala()}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...porQueOtra(e.acceso, pedida(), location.hash), ...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : propia.avisos())].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }

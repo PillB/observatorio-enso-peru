@@ -1,0 +1,104 @@
+// Las piezas de «Alimentos y combustibles»: solo dibujan. Qué nivel tiene cada tema lo decide alimentos-modelo.js.
+import { DEP_NAMES } from '../../lib/departamentos.js';
+import { html } from '../../lib/dom.js';
+import { fmtMonth, fmtNumber } from '../../lib/format.js';
+import { mapaPais, MARCA } from '../mapa.js';
+import { quinto } from '../capas.js';
+import { anchoDe, chip, enlace, luz } from '../piezas.js';
+import { fechaCorta } from '../tiempo.js';
+import { capa, cuantos, pct, TEMAS } from './alimentos-modelo.js';
+
+/** Lo que dice cada nivel de este tablero. No son avisos oficiales: por eso van en contorno y con otra palabra que «Naranja» o «Rojo». */
+export const NIVEL = ['Sin señal', 'Vigilar', 'Alto', 'Aislado'];
+const luzDe = (nivel) => luz(nivel, nivel === null ? 'Sin dato' : NIVEL[nivel], true);
+const deCuando = (t) => html`${t.atrasado ? chip('atrasado', 'Atrasado') : ''} ${enlace(t.url, t.institucion)}, al ${fechaCorta(t.hasta)}`;
+
+// --- Los temas ----------------------------------------------------------------------------------------------------------
+
+/** «1 aislado · 2 alto · 8 vigilar»: cuántos departamentos hay en cada nivel. */
+function reparto(filas, id) {
+  const van = [3, 2, 1].map((n) => [n, filas.filter((f) => f.temas[id].nivel === n).length]).filter(([, k]) => k);
+  return van.length ? html`<span class="ali-reparto">${van.map(([n, k]) => html`<span>${luzDe(n)} ${k} ${NIVEL[n].toLowerCase()}</span>`)}</span>` : '';
+}
+
+const peorDe = (filas, id) => Math.max(...filas.map((f) => f.temas[id].nivel ?? 0));
+
+const tema = (p, elegido) => (t) => html`<li class="tb-tema" data-nivel="${peorDe(p.filas, t.id)}"><div class="tb-tema-cab"><h3>${t.nombre}</h3>${reparto(p.filas, t.id)}</div>
+  <div class="tb-kpi ${anchoDe([t])}"><button type="button" class="tb-num" data-tema="${t.id}" aria-pressed="${t.id === elegido}"><b>${t.grande}</b><span>${t.que}<small>${t.nota}</small></span></button></div>
+  <p class="tb-nota">${deCuando(t)}</p></li>`;
+
+export const temas = (p, elegido) => html`<header><h2>Cinco temas</h2><span class="tb-nota">toque uno para verlo en el mapa</span></header><ul class="tb-temas">${p.temas.map(tema(p, elegido))}</ul>`;
+
+// --- El mapa --------------------------------------------------------------------------------------------------------------
+
+const muestra = (clase, texto) => html`<li><span><i class="${clase}"></i>${texto}</span></li>`;
+const deNiveles = () => [3, 2, 1, 0].map((n) => muestra(`tb-m-${n}`, `${MARCA[n]} ${NIVEL[n]}`));
+function deSumas(maximo) {
+  const tonos = new Map();
+  for (let n = maximo; n >= 0; n -= 1) tonos.set(quinto(n, maximo), [...(tonos.get(quinto(n, maximo)) || []), n]);
+  return [...tonos].map(([t, l]) => muestra(`tb-m-t${t}`, l.length > 1 ? `${l.at(-1)} a ${l[0]}` : l[0]));
+}
+
+export function mapa(p, elegido, geo) {
+  const c = capa(p, elegido), t = p.temas.find((x) => x.id === elegido), viejos = p.temas.filter((x) => x.atrasado).map((x) => x.nombre);
+  const nota = t ? t.regla : html`Suma de los temas al día, de 0 a ${p.maximo}. ${viejos.length ? html`<b>No se suma por atrasado: ${viejos.join(', ')}.</b> ` : ''}Borde grueso: aislado.`;
+  return html`<header><h2>${c.titulo}</h2>${t ? html`<button type="button" class="tb-btn" data-tema="">Ver los temas juntos</button>` : html`<span class="tb-nota">toque un departamento</span>`}</header>
+    <div class="tb-mapa-caja">${geo.pais ? mapaPais(c, geo.pais) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). La lista está completa.` : 'Cargando el mapa…'}</p>`}</div>
+    <ul class="tb-leyenda-m" aria-label="Leyenda del mapa">${t ? deNiveles() : deSumas(p.maximo)}${muestra('tb-m-sd', 'Sin dato')}</ul>
+    <p class="tb-nota">${nota} Criterio del equipo, no un nivel oficial.</p>`;
+}
+
+// --- Dónde está peor --------------------------------------------------------------------------------------------------------
+
+const renglon = (p, depto) => (f) => html`<tr class="${f.codigo === depto ? 'ali-elegido' : ''}"><th scope="row"><button type="button" class="tb-link" data-ver="${f.codigo}" aria-pressed="${f.codigo === depto}">${f.nombre}</button></th>
+  ${p.temas.map((t) => html`<td class="${t.atrasado ? 'ali-viejo' : ''}">${luzDe(f.temas[t.id].nivel)}</td>`)}<td class="ali-suma"><b>${f.suma}</b></td></tr>`;
+
+export const ranking = (p, depto) => html`<header><h2>Dónde está peor</h2><span class="tb-nota">de 25 departamentos</span></header>
+  <div class="ali-corre" role="region" tabindex="0" aria-label="Los 25 departamentos, del peor al mejor"><table class="tb-tabla ali-tabla"><thead><tr><th scope="col">Departamento</th>${p.temas.map((t) => html`<th scope="col"><abbr title="${t.nombre}">${t.corto}</abbr></th>`)}<th scope="col">Suma</th></tr></thead><tbody>${p.filas.map(renglon(p, depto))}</tbody></table></div>
+  <p class="tb-nota ali-clave">${[3, 2, 1, 0, null].map((n) => html`<span>${luzDe(n)} <span aria-hidden="true">${n === null ? 'Sin dato' : NIVEL[n]}</span></span>`)}</p>`;
+
+// --- Un departamento --------------------------------------------------------------------------------------------------------
+
+const ESTADO = { cerrada: ['Cerrada', 3], restringida: ['Restringida', 1], abierta: ['Sin cierre', 0] };
+const entrada = (e) => html`<li>${luz(ESTADO[e.estado][1], '', false)} <b>${ESTADO[e.estado][0]}</b> desde ${DEP_NAMES[e.desde]} por ${e.ruta} <small>(${e.tramo.join(' a ')})</small></li>`;
+
+function hechos(doc, depto) {
+  const suyos = doc.hechos.filter((h) => h.departamentos.includes(depto));
+  return suyos.length ? html`<section class="ali-hechos"><h3>Lo último</h3><ul>${suyos.map((h) => html`<li><b>${fechaCorta(h.fecha)}</b> ${h.texto} ${h.fuentes.map(([n, u], k) => html`${k ? ', ' : ''}${enlace(u, n)}`)}</li>`)}</ul></section>` : '';
+}
+
+/** La canasta en 25 meses, en una línea. Los números de los extremos van escritos: la línea sola no se lee. */
+function serie({ serie: s, ciudad }, meses) {
+  const min = Math.min(...s), max = Math.max(...s), alto = max - min || 1, xy = s.map((v, i) => `${(i / (s.length - 1)) * 300},${46 - ((v - min) / alto) * 40}`);
+  return html`<svg class="ali-serie" viewBox="0 0 300 50" preserveAspectRatio="none" role="img" aria-label="Canasta de ${fmtMonth(meses[0])} a ${fmtMonth(meses.at(-1))}: de S/ ${fmtNumber(s[0])} a S/ ${fmtNumber(s.at(-1))}"><polyline points="${xy.join(' ')}"/></svg>
+    <p class="tb-nota">De S/ ${fmtNumber(s[0])} en ${fmtMonth(meses[0])} a S/ ${fmtNumber(s.at(-1))} en ${fmtMonth(meses.at(-1))}. Con los precios de ${ciudad}.</p>`;
+}
+
+const PARTES = [['muyAlto', 'muy alto'], ['alto', 'alto'], ['medio', 'medio'], ['bajo', 'bajo']];
+function cultivo(c) {
+  let x = 0;
+  const barras = PARTES.map(([k]) => { const r = html`<rect class="ali-r-${k}" x="${x}" y="0" width="${c[k]}" height="10"/>`; x += c[k]; return r; });
+  return html`<li><span>${c.cultivo}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="${c.cultivo}: ${PARTES.map(([k, n]) => `${fmtNumber(c[k], 1)} % ${n}`).join(', ')}">${barras}</svg><b>${fmtNumber(c.alto + c.muyAlto)}\u00a0%</b></li>`;
+}
+
+const PANELES = {
+  acceso: (d) => (d.acceso.entradas.length ? html`<ul class="ali-lista">${d.acceso.entradas.map(entrada)}</ul>` : ''),
+  alimentos: (d, doc) => html`<p><b>S/ ${fmtNumber(d.canasta.familia)}</b> al mes para cuatro personas; en el país, S/ ${fmtNumber(doc.nacional.canasta.familia)}.</p>${serie(d.canasta, doc.nacional.meses)}`,
+  combustible: (d, doc) => html`<ul class="ali-lista">${[...d.emergencia, ...doc.nacional.emergencia].map((e) => html`<li><b>${fechaCorta(e.fecha)}</b> ${enlace(e.url, e.texto)}</li>`)}</ul><p class="tb-nota">No hay un dato público de cuánto combustible queda por provincia. <a href="#/publico/combustible">Ver el detalle de Combustible</a></p>`,
+  produccion: (d) => (d.produccion ? html`<p>Valor de enero a setiembre: <b>${pct(d.produccion.valor)}</b> frente al año anterior.</p>${d.produccion.caidas.length ? html`<ul class="ali-lista">${d.produccion.caidas.map((c) => html`<li><b>${c.producto}</b> ${pct(c.variacion)}: ${fmtNumber(c.menosToneladas)} toneladas menos</li>`)}</ul>` : ''}` : ''),
+  cultivos: (d) => (d.cultivos ? html`<ul class="ali-cultivos">${d.cultivos.map(cultivo)}</ul><p class="tb-nota ali-clave">${PARTES.map(([k, n]) => html`<span><i class="ali-r-${k}"></i>${n}</span>`)}<span>La cifra junta alto y muy alto.</span></p>` : html`<p>Los mapas del SENAMHI cubren arroz, cacao, café, frijol, maíz, palta, papa, pastos y quinua. En ${DEP_NAMES[d.codigo]} no trazan ninguno.</p>`),
+};
+
+const ficha = (p, f) => (t) => html`<section class="tb-panel ali-ficha"><h3>${luzDe(f.temas[t.id].nivel)} ${t.nombre}</h3><p>${f.temas[t.id].dice[0].toUpperCase()}${f.temas[t.id].dice.slice(1)}.</p>${PANELES[t.id](f.d, p.doc)}<p class="tb-pie">${deCuando(t)}</p></section>`;
+
+export function departamento(p, depto) {
+  const f = p.filas.find((x) => x.codigo === depto), lugar = p.filas.indexOf(f) + 1, orden = [...p.filas].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  return html`<header class="ali-cab"><h2 tabindex="-1">${f.nombre}</h2><label>Departamento <select name="depto">${orden.map((x) => html`<option value="${x.codigo}" ${x === f ? html`selected` : ''}>${x.nombre}</option>`)}</select></label>
+    <span class="tb-nota">puesto ${lugar} de ${p.filas.length}; suma ${f.suma} de ${p.maximo}</span></header>${hechos(p.doc, depto)}<div class="ali-fichas">${p.temas.map(ficha(p, f))}</div>`;
+}
+
+// --- Cómo se calcula ----------------------------------------------------------------------------------------------------------
+
+export const metodo = (p) => html`<details class="ali-metodo"><summary>Cómo se calcula cada nivel y de dónde sale</summary><dl>${TEMAS.map((t) => html`<dt>${t.nombre}</dt><dd>${t.regla} ${p.doc.fuentes.filter((x) => t.fuentes.includes(x.id)).map((x) => html`${enlace(x.url, x.institucion)} (al ${fechaCorta(x.datosHasta)} de ${x.datosHasta.slice(0, 4)}). `)}</dd>`)}</dl>
+  <p>Las entradas se cuentan sobre el mapa de vías de Overture Maps, con datos de ${enlace('https://www.openstreetmap.org/copyright', '© colaboradores de OpenStreetMap')}. Solo rutas nacionales: una trocha o una vía departamental puede seguir abierta.</p>
+  <p>Faltan aquí medicinas y precios de combustible: ${cuantos(2, 'tema', 'temas')} con página propia, <a href="#/publico/medicinas">Medicinas</a> y <a href="#/publico/combustible">Combustible</a>.</p></details>`;
