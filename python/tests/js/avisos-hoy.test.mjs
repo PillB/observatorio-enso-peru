@@ -514,3 +514,19 @@ it('con dos rojos de incendios en un departamento, dice el más alto, en cualqui
     assert.match(t, /SENAMHI \(Peligro muy alto\): Ica\b/);
   }
 });
+
+it('el nivel más alto no se lleva los días en que solo rige el otro rojo: ni los de antes ni los de después', () => {
+  const de = (id, label, from, until) => ({ ...INCENDIO, id, title: `SENAMHI · ${label.toLowerCase()} de incendios forestales: Lima`, severity: { scale: 'senamhi-fwi', rank: 3, label }, geo: { places: [{ code: '15' }] }, valid: { from, until } });
+  const dice = (...l) => texto(franjaHoy(feed(l), NOCHE));
+  const EXTREMO = 'Peligro extremo', ALTO = 'Peligro muy alto', H = 3600e3, a = (h) => new Date(NOCHE + h * H).toISOString();
+  for (const orden of [(l) => l, (l) => [...l].reverse()]) {
+    const ahora = dice(...orden([de('x', EXTREMO, a(-5), a(10)), de('y', ALTO, a(-5), a(60))]));
+    assert.ok(/Peligro extremo\)/.test(ahora) && /Peligro muy alto\)/.test(ahora), `hoy extremo y después sigue muy alto: ${ahora}`);
+    const viene = dice(...orden([de('x', EXTREMO, a(60), a(90)), de('y', ALTO, a(12), a(90))]));
+    assert.ok(/Peligro extremo\)/.test(viene) && /Peligro muy alto\)/.test(viene), `viene primero muy alto: ${viene}`);
+    const sube = dice(...orden([de('x', EXTREMO, a(12), a(24)), de('y', ALTO, a(-5), a(60))]));
+    assert.match(sube, /Peligro extremo\)/, `rige muy alto y viene extremo dentro de su plazo: ${sube}`);
+    const cubre = dice(...orden([de('x', EXTREMO, a(-5), a(60)), de('y', ALTO, a(-5), a(10))]));
+    assert.ok(/Peligro extremo\)/.test(cubre) && !/muy alto/.test(cubre), `el extremo cubre todo: ${cubre}`);
+  }
+});

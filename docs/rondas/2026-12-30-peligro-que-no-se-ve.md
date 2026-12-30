@@ -20,7 +20,7 @@ El Tablero tenía el mismo fallo de nombres: Quisqui (Kichki), en Huánuco, con 
 | R3 | Texto del aviso: bajar el 3 % a otro número (siempre habrá un departamento chico fuera), usar solo la regla del mapa (quitaba a Ica y a Tacna de un aviso de incendios hecho de trozos sueltos) o las dos juntas, que solo suman. Elegida la última | `test_a_named_department_never_drops_out_of_a_drawn_warning` y `test_rain_warning_polygons_are_split_among_departments` |
 | R4 | Abajo | Las pruebas que se nombran |
 | R5 | Un solo lector de nombres (`Gazetteer.district_in`) para el sitio y el Tablero; los distritos de un aviso van sin tope; la vista de Agua dice de quién no se sabe, arriba, en la lista y con la trama del mapa; la portada se queda con el peligro más alto | `test_cada_grafia_oficial_de_un_distrito_llega_a_su_codigo` y «en el mapa de cortes, lo que no se sabe lleva la trama y su nombre, y no el fondo de los que no tienen» |
-| R6 | Las nueve pruebas nuevas fallan con el código anterior. Los departamentos esperados se midieron con otro programa, punto por punto sobre los límites del INEI, sin usar el del sitio: 5 en el nivel 4 de ese día y 20 en el nivel 2 archivado | `test_un_aviso_que_alcanza_a_todos_los_distritos_se_publica_entero` |
+| R6 | Las diez pruebas nuevas fallan con el código anterior. Los departamentos esperados se midieron con otro programa, punto por punto sobre los límites del INEI, sin usar el del sitio: 5 en el nivel 4 de ese día y 20 en el nivel 2 archivado | `test_un_aviso_que_alcanza_a_todos_los_distritos_se_publica_entero` |
 | R7 | Deriva: las 1891 grafías del INDECI pasan por los dos lectores. Se simuló que cada serie por departamento dejara de llegar para Piura, y se miró si «Detalle» lo decía: Agua, vías y luz callaban, y de las tres hoy solo Agua puede faltar en un departamento. Vías y luz llegan enteras o no llegan | `test_cada_grafia_oficial_de_un_distrito_llega_a_su_codigo` |
 | R8 | Este documento. Volver atrás: revertir el commit | `test_cada_ronda_de_docs_rondas_dice_con_que_se_probo` |
 
@@ -30,6 +30,8 @@ El Tablero tenía el mismo fallo de nombres: Quisqui (Kichki), en Huánuco, con 
 2. Un nombre cortado sirve para dos distritos. Fixed: solo vale si en su provincia es el único (`test_un_nombre_cortado_que_sirve_para_dos_no_se_adivina`).
 3. La empresa calla y a la vez hay un corte leído ahí. Fixed: gana el color del corte («un departamento sin registro y con un corte leído lleva el color del corte»).
 4. Los dos niveles de incendios llegan en otro orden. Fixed: «con dos rojos de incendios en un departamento, dice el más alto, en cualquier orden».
+   Un segundo revisor vio que así se perdía el plazo del otro: con «muy alto» desde el lunes y «extremo» desde el miércoles, decía solo el miércoles.
+   Fixed: van los dos donde el menor empieza antes o termina después («el nivel más alto no se lleva los días en que solo rige el otro rojo»).
 5. Cambia el título de un aviso vigente, y su clave sale del título. Trade-off T831.
 
 ## Compensaciones
