@@ -32,7 +32,10 @@ semana que ya se había completado. Nuestro equipo pidió ver lo último: lo que
    (`test_sin_la_semana_en_curso_o_con_menos_de_5_llega_al_sabado`). Los confirmados no se publican semana por semana, salvo la cerrada.
 4. ¿Y si falta una semana? Fixed: no hay total del día, porque uno incompleto se leería como la cuenta entera (`test_si_falta_una_semana_no_hay_total`).
 5. ¿Y si el CDC cambia la figura? Fixed: si los dos tipos no suman lo de la tabla, no se separan. El total no depende de la figura.
-6. El mapa sigue por la última semana completa, que es la que permite comparar departamentos. Accepted.
+6. ¿Y si una semana de diciembre quedó a medio leer? Fixed: con la regla del cambio de año (#482), a los 28 días ya no se cuenta y no hay total. Si la
+   sala semanal corrigió los casos de una semana, los confirmados leídos antes tampoco salen: faltarían
+   (`test_diciembre_a_medio_leer_deja_de_contar_a_los_28_dias`, `test_si_otra_sala_corrigio_los_casos_de_una_semana_los_confirmados_de_antes_no_salen`).
+7. El mapa sigue por la última semana completa, que es la que permite comparar departamentos. Accepted.
 
 | N.º | Decisión | Lo que se paga |
 |---|---|---|

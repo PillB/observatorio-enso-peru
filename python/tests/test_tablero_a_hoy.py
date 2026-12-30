@@ -53,6 +53,21 @@ def test_en_enero_sigue_sumando_diciembre():
     assert "al 05/01" in ids["dengue-a-hoy:PE"]["nombre"]
 
 
+def test_diciembre_a_medio_leer_deja_de_contar_a_los_28_dias():
+    """La del 20 al 26 se leyó por última vez el 31, sin completarse: en febrero el total saldría bajo y no se da."""
+    estado = {"cdc-diaria-dengue": _guardada("2026-12-31", CASOS, CONFIRMADOS)}
+    _corre(estado, "2026-12-31T20:00:00Z")
+    estado["cdc-diaria-dengue"] = _guardada("2027-02-02", [400] * 5, [30] * 5, primera=1)
+    assert "dengue-a-hoy:PE" not in _corre(estado, "2027-02-02T20:00:00Z")
+
+
+def test_si_otra_sala_corrigio_los_casos_de_una_semana_los_confirmados_de_antes_no_salen():
+    estado = {"cdc-diaria-dengue": _guardada("2026-12-29", CASOS, CONFIRMADOS)}
+    _corre(estado, "2026-12-29T20:00:00Z")
+    estado["series"]["cortes"]["dengue-se"]["2026-12-20"] = "2027-01-02"
+    assert "dengue-a-hoy-confirmados:PE" not in _corre(estado, "2026-12-29T20:00:00Z")
+
+
 def test_si_falta_una_semana_no_hay_total():
     estado = {"cdc-diaria-dengue": _guardada("2027-01-05", [400], [30], primera=1)}
     assert "dengue-a-hoy:PE" not in _corre(estado, "2027-01-05T20:00:00Z")
@@ -113,4 +128,4 @@ def test_si_la_figura_falla_la_lectura_sigue(responde):
 
 def test_lo_guardado_antes_de_este_cambio_todavia_se_lee():
     vieja = {k: v for k, v in _guardada("2026-12-29", CASOS, None).items() if k != "confirmados"}
-    assert ext_diaria._de(json.loads(json.dumps(vieja))) == ext_diaria.Diaria(date(2026, 12, 29), vieja["tablas"], 0, None)
+    assert ext_diaria._de(json.loads(json.dumps(vieja))) == ext_diaria.Diaria(date(2026, 12, 29), 2026, vieja["tablas"], 0, None)

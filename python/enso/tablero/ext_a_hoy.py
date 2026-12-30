@@ -16,7 +16,7 @@ from . import ext_diaria
 from .ext_base import Contexto, Fuente
 from .ext_boletines import LEPTO
 from .ext_salud import DENGUE, _dia, de_diaria
-from .ext_serie import TEMPORADA, UN_ANIO, _domingo
+from .ext_serie import TEMPORADA, UN_ANIO, _cuantas, _domingo, _perdidas
 
 FUENTES: dict[str, Fuente] = {"dengue": DENGUE, "leptospirosis": LEPTO}
 
@@ -39,21 +39,33 @@ def _suma(semanas: dict, hasta: date) -> Optional[int]:
     return None if not valores or None in valores else sum(valores)
 
 
-def _confirmados(estado: dict, enfermedad: str, leida: ext_diaria.Diaria) -> dict[str, int]:
-    """Los de cada semana, guardados aparte porque en enero la sala ya no da los de diciembre. No salen semana por semana: solo su suma."""
+def _confirmados(estado: dict, enfermedad: str, leida: ext_diaria.Diaria, cortes: dict[str, str]) -> dict[str, int]:
+    """Los de cada semana, guardados aparte porque en enero la sala ya no da los de diciembre. Con el corte en que se leyeron: si los casos de esa
+    semana son de otro, no salen, porque faltarían confirmados. No se publican semana por semana: solo su suma."""
     memoria = estado.setdefault("confirmados", {}).setdefault(enfermedad, {})
-    memoria.update({_domingo(leida.corte.year, s).isoformat(): n for s, n in enumerate(leida.confirmados or [], 1) if _domingo(leida.corte.year, s) >= TEMPORADA})
-    return memoria
+    memoria.update({d: [n, leida.corte.isoformat()] for d, n in _por_domingo(leida).items() if d >= TEMPORADA.isoformat()})
+    return {d: n for d, (n, corte) in memoria.items() if cortes.get(d) == corte}
 
 
-def _de(ctx: Contexto, enfermedad: str, semanas: dict) -> list[dict]:
+def _por_domingo(leida: ext_diaria.Diaria) -> dict[str, int]:
+    return {_domingo(leida.anio, s).isoformat(): n for s, n in enumerate(leida.confirmados or [], 1) if s <= _cuantas(leida.anio)}
+
+
+def _sin_perdidas(id_: str, semanas: dict, hasta: date, cortes: dict) -> dict:
+    """Las que quedaron a medio leer y ya nadie completó no cuentan (``ext_serie``): el total saldría bajo."""
+    perdidas = _perdidas(id_, [date.fromisoformat(d) for d in semanas], hasta, cortes)
+    return {d: n for d, n in semanas.items() if date.fromisoformat(d) not in perdidas}
+
+
+def _de(ctx: Contexto, enfermedad: str, series: dict) -> list[dict]:
     guardada = ctx.estado.get(f"cdc-diaria-{enfermedad}")
     if not guardada:
         return []
-    leida = ext_diaria._de(guardada)
-    firmes = _confirmados(ctx.estado, enfermedad, leida)
+    leida, id_, cortes = ext_diaria._de(guardada), f"{enfermedad}-se:PE", series.get("cortes", {})
+    firmes = _confirmados(ctx.estado, enfermedad, leida, cortes.get(f"{enfermedad}-se", {}))
     if not TEMPORADA <= leida.corte < TEMPORADA + UN_ANIO:
         return []
+    semanas = _sin_perdidas(id_, series["semanas"].get(id_, {}), leida.corte, cortes)
     hasta = _hasta(semanas, leida.corte)
     return _filas(de_diaria(ctx, FUENTES[enfermedad], enfermedad, leida), hasta, _suma(semanas, hasta), _suma(firmes, hasta))
 
@@ -69,5 +81,4 @@ def _filas(b, hasta: date, total: Optional[int], firmes: Optional[int]) -> list[
 
 
 def agrega(ctx: Contexto, filas: list[dict]) -> None:
-    semanas = ctx.estado["series"]["semanas"]
-    filas += [f for e in FUENTES for f in _de(ctx, e, semanas.get(f"{e}-se:PE", {}))]
+    filas += [f for e in FUENTES for f in _de(ctx, e, ctx.estado["series"])]
