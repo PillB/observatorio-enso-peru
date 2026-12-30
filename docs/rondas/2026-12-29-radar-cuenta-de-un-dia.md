@@ -10,6 +10,24 @@ El propietario prendió el pronóstico de Piura por un día y pidió ver cómo l
 | R4 | Con la Mac dormida no se sabe qué pasó: esos ratos no cuentan ni como acierto ni como error, y se dice cuánto duraron. Una imagen que llega 70 minutos tarde no acierta lo que ya pasó. Lo que se anunció antes de prenderlo tampoco entra | `test_con_la_computadora_dormida_no_se_inventa_lo_que_paso`, `test_una_imagen_que_llega_tarde_no_acierta_lo_que_ya_paso`, `test_lo_que_llego_antes_que_la_imagen_no_cuenta_como_llegada`, `test_solo_cuenta_lo_de_ese_rato` |
 | R5 y R6 | `radar_dia.py`, con las reglas de `radar_examen.py` para saber qué se vio. Se cuenta en las capitales de distrito, que es lo que lista la página | `test_radar_dia.py` |
 | R7 | Lluvias inventadas de las que se sabe la respuesta: si cruzan, moverlas acierta más; si no se mueven, igual; si se apagan, lo anunciado es error. Con diez cambios a propósito en el código falla al menos una prueba, y sin cambiar nada pasan todas. Tres de los diez pasaban al principio, y se corrigieron las pruebas | `test_radar_dia.py` |
-| R8 | Ensayo en la Mac del propietario con las primeras 10 horas: 105 segundos con dos procesos, sin atrasar a los otros programas. Falta correrlo con el día entero y la versión corregida | Pendiente |
+| R8 | Corrido en la Mac del propietario con las 22 horas del 29 y 30 de diciembre: 149 segundos con dos procesos, sin atrasar a los otros programas. Abajo | Sin prueba: medición |
+
+## El primer día, Piura (R8)
+
+99 pronósticos rehechos; en la página se vieron 100, porque los dos primeros se juntan. Nunca faltó uno vigente. El 13 % del tiempo la imagen tenía más de 45 minutos. Ocho ratos de más de 20 minutos sin uno nuevo: dos
+por la tapa cerrada, y seis entre la 1 y las 8 de la mañana en que el SENAMHI no tenía ninguna imagen más nueva.
+
+| Lluvia de 1 mm/h o más | 30 minutos | 1 hora | 1 hora y media | 2 horas |
+|---|---|---|---|---|
+| De lo que marcó, llovió | 88 % | 84 % | 83 % | 83 % |
+| Lo mismo, dejándola quieta | 88 % | 84 % | 82 % | 79 % |
+| De lo que llovió, lo había marcado | 61 % | 54 % | 52 % | 47 % |
+| Lo mismo, dejándola quieta | 59 % | 52 % | 46 % | 40 % |
+
+- Mover la lluvia ayuda, y más cuanto más lejos. Con lluvia de 5 mm/h o más no ayudó: dejarla quieta marcó un poco más de lo que llovió en las cuatro ventanas.
+- **Lo que no hace es anunciar lluvia nueva.** Llegó a un lugar seco 555 veces y lo había dicho 71. De las 90 que anunció llegaron 71, con 35 minutos de error en la mitad de los casos. Es lo esperable de un
+  método que solo mueve lo que ya ve, y es lo que hay que mejorar.
+- Dos pronósticos cuentan como puestos al llegar la imagen y salieron más tarde, el de las 18:00 y el de las 8:50: la cuenta no conoce la hora del envío.
+- Es un día, y una misma lluvia entra en muchos pronósticos. No es una nota.
 
 Ninguna compensación nueva.
