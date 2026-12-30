@@ -83,6 +83,27 @@ def test_un_rio_con_y_sin_tilde_es_uno():
     assert "Río Rímac" in lima and "Río Rimac" not in lima
 
 
+def _norte_sur(km: float) -> list:
+    return [(-78.0, -5.0), (-78.0, -5.0 - km / 110.57)]
+
+
+def test_los_minimos_de_largo_deciden_en_que_lista_queda_cada_cauce():
+    suyo = {"quebradas": {"Quebrada Corta": [_norte_sur(4.9)], "Quebrada Larga": [_norte_sur(5.1)]},
+            "rios": {"Río Corto": [_norte_sur(29.9)], "Río Largo": [_norte_sur(30.1)]}}
+    doc = brt.departamento(suyo, {})
+    assert {k: [n for n, _ in v] for k, v in doc.items()} == {
+        "anchos": [], "rios": ["Río Largo"], "chicos": ["Río Corto"], "quebradas": ["Quebrada Larga"]}
+
+
+def test_en_el_pais_solo_van_los_rios_anchos_de_50_km2():
+    def cuadro(area):  # junto al ecuador, un grado mide 111,32 por 110,57 km
+        lado = (area / (111.32 * 110.57)) ** 0.5
+        return [(-75.0, 0.0), (-75.0 + lado, 0.0), (-75.0 + lado, -lado), (-75.0, -lado), (-75.0, 0.0)]
+
+    doc = brt.pais([], [("Río Chico", "Rio", cuadro(49)), ("Río Grande", "Rio", cuadro(51))])
+    assert [n for n, _ in doc["anchos"]] == ["Río Grande"]
+
+
 def test_un_rio_que_cruza_dos_departamentos_se_corta_sin_dejar_hueco():
     class Grid:
         def district(self, x, _y):
