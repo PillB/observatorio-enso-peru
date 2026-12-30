@@ -13,7 +13,7 @@ Estado del 30 de diciembre de 2026, 12:05 PM de Lima. Es una foto: antes de cada
 ## Reglas que valen para toda la cola
 
 1. **Orden: el primero que esté listo entra.** Listo es: commit final dicho en la PR, `test` en verde en ese commit, revisión de alguien que no lo escribió y ningún hallazgo grave sin atender. Si dos están listos a la vez, primero el que arregla algo que se ve mal en el sitio.
-2. **Quién aprueba:** `docs/process/INTEGRAR.md`, sección 1. Con pillb1 ausente, pillb2 lleva cada PR al propietario y fusiona con su sí para esa PR.
+2. **Quién aprueba:** `docs/process/INTEGRAR.md`, sección 1. Con pillb1 ausente, pillb2 lleva las de pillb1 y pillb2 al propietario y fusiona con su sí para esa PR. Las de Mirloct las fusiona Mirloct, con `test` en verde y la aprobación de pillb2 en ese commit.
 3. **Codex:** el propietario pidió que lea todas las PR abiertas. Leyó 486, 490 y 499 y se le acabó el cupo; podía seguir desde las 2:05 PM de Lima. Las demás no tienen esa lectura completa.
 4. **Quien entra segundo une `main` en su rama.** No una `main` sin choque: cada unión repite unos 45 minutos de pruebas.
 5. **Pocas subidas.** GitHub da unas 20 máquinas a la vez, compartidas con los otros repositorios de la cuenta. Cada subida nueva a una rama cancela sus pruebas y empieza de cero.
