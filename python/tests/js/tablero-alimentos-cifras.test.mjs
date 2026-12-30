@@ -126,22 +126,24 @@ const TRAMO = {
   presion: (v) => ['0', '1 a 10', '11 a 20', '21 a 30', '31 a 40', 'Más de 40'][[0, 10, 20, 30, 40].filter((k) => v > k).length],
   envio: (v) => ['No envió menos', 'Hasta 500 t menos', '500 a 1 000', '1 000 a 2 000', 'Más de 2 000 t menos'][[0, 500, 1000, 2000].filter((k) => -v > k).length],
 };
+/** En el de los envíos no se nombran: su nota dice qué significa no tener color. */
+function cotejaMudos(c, cual, h, zonas) {
+  const nombrados = /Sin dato en \d+ departamentos: (.*?)\. Ver por qué/.exec(plano(h))?.[1] ?? '';
+  c.igual(`${cual}: quiénes no tienen color`, listaDe(nombrados).sort().join(), zonas.filter((z) => z.tono === null).map((z) => NOMBRE[z.codigo]).sort().join());
+}
+const COMO_ES = { escrita: (v) => v, dec: 0 };
 /** Cada departamento del mapa: su cifra escrita, el tramo de su color y lo que dice al pasar el puntero. ``espera(codigo)``: el valor, o null sin dato. */
-function cotejaMapa(c, elegida, tipo, espera, { escrita = (v) => v, dec = 0 } = {}) {
-  const { h, zonas, marcas, leyenda } = mapaDe(elegida), conDato = zonas.filter((z) => z.tono !== null);
-  c.igual(`${elegida || 'costo'}: departamentos dibujados`, zonas.length, 25);
-  c.igual(`${elegida || 'costo'}: cifras escritas`, marcas.length, conDato.length);
-  for (const z of zonas) {
-    const v = espera(z.codigo), que = `${elegida || 'costo'}, ${NOMBRE[z.codigo]}`;
-    c.igual(`${que}, con dato`, z.tono !== null, v !== null);
-    if (z.tono === null || v === null) continue;
-    c.cerca(`${que}, cifra del mapa`, cifra(marcas[conDato.indexOf(z)]), escrita(v), dec);
-    c.igual(`${que}, color`, leyenda.get(z.tono), TRAMO[tipo](v));
-  }
-  if (tipo !== 'envio') { // en el de los envíos, la nota dice qué significa no tener color
-    const nombrados = /Sin dato en (\d+) departamentos: (.*?)\. Ver por qué/.exec(plano(h)) ?? [];
-    c.igual(`${elegida || 'costo'}: quiénes no tienen color`, listaDe(nombrados[2] ?? '').sort().join(), zonas.filter((z) => z.tono === null).map((z) => NOMBRE[z.codigo]).sort().join());
-  }
+function cotejaMapa(c, elegida, tipo, espera, { escrita, dec } = COMO_ES) {
+  const { h, zonas, marcas, leyenda } = mapaDe(elegida), cual = elegida || 'costo', conDato = zonas.filter((z) => z.tono !== null);
+  c.igual(`${cual}: departamentos dibujados`, zonas.length, 25);
+  for (const z of zonas) c.igual(`${cual}, ${NOMBRE[z.codigo]}, con dato`, z.tono !== null, espera(z.codigo) !== null);
+  c.igual(`${cual}: cifras escritas`, marcas.length, conDato.length);
+  conDato.filter((z) => espera(z.codigo) !== null).forEach((z) => {
+    const v = espera(z.codigo);
+    c.cerca(`${cual}, ${NOMBRE[z.codigo]}, cifra del mapa`, cifra(marcas[conDato.indexOf(z)]), escrita(v), dec);
+    c.igual(`${cual}, ${NOMBRE[z.codigo]}, color`, leyenda.get(z.tono), TRAMO[tipo](v));
+  });
+  if (tipo !== 'envio') cotejaMudos(c, cual, h, zonas);
   return zonas;
 }
 
@@ -150,7 +152,7 @@ test('el mapa del costo pinta y escribe la cuenta de cada departamento, y el pun
   for (const z of zonas.filter((y) => CUENTA.has(y.codigo))) {
     const x = CUENTA.get(z.codigo), [, pct, nivel, hoy, mas] = /: (\S+) % en el mes, (.*?); S\/ (\d+) en diciembre, S\/ (\d+) más/.exec(z.dice);
     c.cerca(`${z.dice.slice(0, 14)}, %`, cifra(pct), x.cambio, 1);
-    c.igual(`${z.dice.slice(0, 14)}, nivel`, nivel, x.cambio >= 10 ? 'crítico' : x.cambio >= 5 ? 'en vigilancia' : 'sin alerta');
+    c.igual(`${z.dice.slice(0, 14)}, nivel`, nivel, NIVEL(x.cambio));
     c.cerca(`${z.dice.slice(0, 14)}, soles`, cifra(hoy), x.hoy);
     c.cerca(`${z.dice.slice(0, 14)}, alza`, cifra(mas), x.sube);
   }
@@ -215,30 +217,37 @@ test('la lista del país va del que más subió al que menos, con las cifras del
   c.cierra();
 });
 
+const NIVEL = (v) => (v >= 10 ? 'crítico' : v >= 5 ? 'en vigilancia' : 'sin alerta');
+function cotejaResumen(c, en, t, x) {
+  if (!x) { c.igual(`${en}, sin nivel`, /Sin nivel: .*No significa que esté estable/.test(t), true); return; }
+  const [, pct, nivel, hoy, mas] = /básicos: (\S+) % en el mes, (.*?)\. S\/ (\d+) en diciembre, S\/ (\d+) más/.exec(t);
+  c.cerca(`${en}, costo`, cifra(pct), x.cambio);
+  c.igual(`${en}, nivel`, nivel, NIVEL(x.cambio));
+  c.cerca(`${en}, soles`, cifra(hoy), x.hoy);
+  c.cerca(`${en}, alza`, cifra(mas), x.sube);
+}
+function cotejaPrecios(c, en, l, d) {
+  c.igual(`${en}, alimentos`, l.map(([n]) => n.replace(/ \(lata\)$/, '')).join(), d.alimentos.map((y) => y.n).join());
+  for (const [rotulo, mes, anio, soles] of l) {
+    const n = rotulo.replace(/ \(lata\)$/, ''), y = { mes: null, anual: null, precio: null, ...d.alimentos.find((k) => k.n === n) };
+    c.igual(`${en}, ${n}, unidad`, rotulo.endsWith('(lata)'), n === 'Leche');
+    if (!/pocos días/.test(mes)) c.cerca(`${en}, ${n}, mes`, cifra(mes), y.mes);
+    c.cerca(`${en}, ${n}, año`, cifra(anio), y.anual);
+    c.cerca(`${en}, ${n}, precio`, cifra(soles), y.precio, 2);
+  }
+}
+function cotejaCiudades(c, en, d) {
+  for (const y of d.alimentos.filter((k) => Number.isFinite(k.mes) && CRUDO.porCiudad[d.codigo]?.[k.n])) c.cerca(`${en}, ${y.n}, mediana de sus ciudades`, y.mes, mediana(CRUDO.porCiudad[d.codigo][y.n].map(([, v]) => v)), 1);
+}
+
 test('el detalle de los 25 departamentos dice lo del archivo: el nivel, los precios y la producción', () => {
   const c = cotejo('detalle de los departamentos');
   for (const d of CRUDO.departamentos) {
-    const h = String(departamento({ doc: DOC, depto: d.codigo, ahora: AHORA })), t = plano(h), x = CUENTA.get(d.codigo), en = NOMBRE[d.codigo], l = filas(h);
-    if (x) {
-      const [, pct, nivel, hoy, mas] = /básicos: (\S+) % en el mes, (.*?)\. S\/ (\d+) en diciembre, S\/ (\d+) más/.exec(t);
-      c.cerca(`${en}, costo`, cifra(pct), x.cambio);
-      c.igual(`${en}, nivel`, nivel, x.cambio >= 10 ? 'crítico' : x.cambio >= 5 ? 'en vigilancia' : 'sin alerta');
-      c.cerca(`${en}, soles`, cifra(hoy), x.hoy);
-      c.cerca(`${en}, alza`, cifra(mas), x.sube);
-    } else c.igual(`${en}, sin nivel`, /Sin nivel: .*No significa que esté estable/.test(t), true);
-    c.igual(`${en}, alimentos`, l.map(([n]) => n.replace(/ \(lata\)$/, '')).join(), d.alimentos.map((y) => y.n).join());
-    for (const [rotulo, mes, anio, soles] of l) {
-      const n = rotulo.replace(/ \(lata\)$/, ''), y = d.alimentos.find((k) => k.n === n);
-      c.igual(`${en}, ${n}, unidad`, rotulo.endsWith('(lata)'), n === 'Leche');
-      if (!/pocos días/.test(mes)) c.cerca(`${en}, ${n}, mes`, cifra(mes), y.mes ?? null);
-      c.cerca(`${en}, ${n}, año`, cifra(anio), y.anual ?? null);
-      c.cerca(`${en}, ${n}, precio`, cifra(soles), y.precio ?? null, 2);
-    }
+    const h = String(departamento({ doc: DOC, depto: d.codigo, ahora: AHORA })), t = plano(h), en = NOMBRE[d.codigo];
+    cotejaResumen(c, en, t, CUENTA.get(d.codigo));
+    cotejaPrecios(c, en, filas(h), d);
+    cotejaCiudades(c, en, d);
     if (d.produccion) c.cerca(`${en}, producción`, cifra(/En conjunto, (.*?) frente/.exec(t)[1]), d.produccion.cambio);
-    for (const [n, meses] of Object.entries(CRUDO.porCiudad[d.codigo] ?? {})) {
-      const y = d.alimentos.find((k) => k.n === n);
-      if (y && Number.isFinite(y.mes)) c.cerca(`${en}, ${n}, mediana de sus ciudades`, y.mes, mediana(meses.map(([, v]) => v)), 1);
-    }
   }
   c.cierra();
 });
