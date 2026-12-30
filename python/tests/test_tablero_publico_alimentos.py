@@ -37,6 +37,20 @@ def test_la_foto_no_lleva_lo_que_no_es_publico():
     assert set(re.findall(r"https?://([^/\"]+)", texto)) == {"www.gob.pe", "idesep.senamhi.gob.pe", "andina.pe", "canaln.pe", "gestion.pe"}
 
 
+#: Leído del libro del MTC del 30 de diciembre, mañana: lo que ahí dice «tránsito interrumpido» entre las capitales de las dos provincias.
+CIERRES_DEL_MTC = {
+    ("PE-1N", "Talara", "Contralmirante Villar"): "VIALES-007168", ("PE-1NI", "Chiclayo", "Santa Cruz"): "VIALES-007152",
+    ("PE-1SD", "Ilo", "Jorge Basadre"): "VIALES-007158", ("PE-12A", "Marañón", "Tocache"): "VIALES-007017",
+    ("PE-5NA", "Oxapampa", "Puerto Inca"): "VIALES-007171 y 007172",
+}
+
+
+def test_solo_figura_cerrada_la_entrada_que_el_mtc_da_por_interrumpida():
+    """La Panamericana entre Nazca y Caravelí salió cerrada por una nota de prensa del 27, con el MTC citado como fuente: el del 30 la da por restringida."""
+    cerradas = [(e["ruta"], *sorted(e["tramo"])) for d in DOC["departamentos"] for e in d["acceso"]["entradas"] if e["estado"] == "cerrada"]
+    assert sorted(cerradas) == sorted((r, *sorted(t)) for r, *t in CIERRES_DEL_MTC for _ in range(2)), "cada una, desde sus dos lados"
+
+
 @pytest.fixture
 def pagina(abre):  # noqa: F811
     def _pagina(resto="", ahora=None, estilo=None, **opciones):

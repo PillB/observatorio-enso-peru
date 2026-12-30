@@ -172,6 +172,8 @@ test('la foto publicada cuadra: 25 departamentos, áreas que suman 100 y la seri
   }
   for (const f of DOC.fuentes) assert.match(f.url, /^https:\/\/[\w.]+\.gob\.pe\//);
   assert.deepEqual(TEMAS.flatMap((t) => t.fuentes).sort(), DOC.fuentes.map((f) => f.id).sort());
+  const canasta = (c) => DOC.departamentos.find((d) => d.codigo === c).canasta.familia;
+  assert.ok(canasta('15') < canasta('07'), 'Lima lleva sus provincias, más baratas que la capital; Callao, no');
 });
 
 test('la dirección lleva departamento y tema en cualquier orden, y lo que no existe se ignora', () => {

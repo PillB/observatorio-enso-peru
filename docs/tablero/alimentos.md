@@ -20,7 +20,8 @@ Página pública `#/publico/alimentos`. Junta cinco temas por departamento y dic
   página lo deduce de sus entradas, dice que es un cálculo del equipo y nombra la vía que queda. La declaración del Gobierno sobre Tumbes va
   aparte, con su fecha y su enlace. De Arequipa solo se cuentan las entradas.
 * **Precio:** es el alza de precios de todo el consumo en la ciudad que le toca, la misma que lee `ext_inei.py`. Se agrega 1 si la inseguridad alimentaria pasa de 28,6 %, sin pasar de 2. La canasta es una estimación: la línea de pobreza de
-  2025, por el alza de precios de la ciudad que le toca, para cuatro personas.
+  2025, por el alza de precios de la ciudad que le toca, para cuatro personas. Lima junta la capital y sus provincias según su población: S/ 2370;
+  la capital sola da S/ 2420. La inseguridad alimentaria de cada departamento se leyó de un gráfico del INEI, y su nota de prensa confirma siete.
 * **Caída grave:** un alimento básico que cae 10 % o más de enero a setiembre frente al año anterior, pierde 2 000 toneladas o más, pesa en el
   país o en su departamento y suma 5 puntos o más.
 
@@ -31,6 +32,24 @@ Página pública `#/publico/alimentos`. Junta cinco temas por departamento y dic
   | 3 | 35 % | 50 000 | |
 
   El nivel mira cada producto y no el valor total: en Tacna el valor cae 54,5 % y ningún alimento básico cumple la regla.
+
+## Las entradas cerradas al 30 de diciembre
+
+Son 5 carreteras, contadas una vez, según el reporte del MTC de la mañana del 30 de diciembre de 2026. Cada una cierra una entrada en los dos
+departamentos que une.
+
+| Ruta | Une | Dónde está el corte | Emergencia del MTC |
+|---|---|---|---|
+| PE-1N | Piura y Tumbes | Puente Pariñas, Sullana a Máncora | VIALES-007168 |
+| PE-1NI | Lambayeque y Cajamarca | Oyotún a La Florida | VIALES-007152 |
+| PE-1SD | Tacna y Moquegua | Ite a Tacahuay | VIALES-007158 |
+| PE-12A | Huánuco y San Martín | San Pedro de Chonta a Uchiza | VIALES-007017 |
+| PE-5NA | Pasco y Huánuco | Pozuzo y Codo del Pozuzo | VIALES-007171 y 007172 |
+
+* **PE-4B, Lambayeque y Piura: restringida.** El camino de Lambayeque a la ciudad de Huancabamba sigue por la PE-4B y termina en la PE-3N. El
+  corte era en la PE-3N, de Hualapampa a Sondor (VIALES-007160): interrumpido el 29 y con un carril habilitado el 30.
+* **PE-1S, Nazca y Caravelí: restringida.** El MTC da paso restringido en Chala (VIALES-007170). La primera versión la daba por cerrada con notas
+  de prensa del 27 de diciembre. El corte de Atico a Ocoña (VIALES-006971) sigue, pero está dentro de Arequipa: va en «Lo último».
 
 ## La suma
 
