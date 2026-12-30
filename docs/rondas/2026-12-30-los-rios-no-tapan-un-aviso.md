@@ -1,7 +1,7 @@
 # 2026-12-30 · Los ríos del mapa no tapan un aviso
 
-**Pedido.** Dos fallas que halló la lectura de Codex en la PR 459, ya publicada: con «Ríos y quebradas» encendido, un río podía tapar un distrito chico en rojo, y un archivo de
-ríos con otra forma detenía el mapa. Los ríos empiezan apagados.
+**Pedido.** Tres fallas que quedaron de la PR 459, ya publicada. Codex halló dos: con «Ríos y quebradas» encendido, un río podía tapar un distrito chico en rojo, y un archivo de
+ríos con otra forma detenía el mapa. La revisión automática halló la tercera: sin un mapa a la vista, el pie igual describía los ríos. Los ríos empiezan apagados.
 
 | Paso | Qué se hizo | Prueba |
 |---|---|---|
@@ -13,6 +13,7 @@ ríos con otra forma detenía el mapa. Los ríos empiezan apagados.
 | R5 | El contorno de lo que está en naranja o en rojo se vuelve a dibujar encima de los ríos, de 1,5 px y con su color; el rojo va al final | `con los ríos encendidos, el contorno de lo que está en naranja o en rojo va encima, y el rojo al final` en `tablero-cauces.test.mjs` |
 | R6 | Con el arreglo, ningún distrito pierde más de la mitad a 400 px. A 180 px son 1 y no 736; Corrales se ve entero | `test_un_rio_no_esconde_un_distrito_en_rojo` |
 | R7 | Un archivo que no trae sus listas de trazos cuenta como falla: el pie lo dice, el mapa sigue y se vuelve a pedir | `test_si_los_rios_no_cargan_lo_dice_y_el_mapa_sigue`, y las siete formas raras de `tablero-cauces.test.mjs` |
+| R7b | Sin un mapa a la vista (capa sin dato, o el del país no llegó) el pie calla y el botón sigue encendido | `el pie habla de los ríos solo si hay un mapa debajo, y el botón sigue encendido` |
 | R8 | Queda sin mirar en un teléfono de verdad | Sin prueba: pide una cuenta |
 
 ## Decision red team

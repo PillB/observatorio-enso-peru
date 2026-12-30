@@ -5,8 +5,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url), CAPAS = new URL('../../../public/assets/', import.meta.url);
-const { cauces, dibujaCauces, pieCauces } = await import(new URL('cauces.js', JS));
+const { botonCauces, cauces, dibujaCauces, pieCauces } = await import(new URL('cauces.js', JS));
 const { mapaDepto, mapaDetalle, mapaPais } = await import(new URL('mapa.js', JS));
+const { afuera } = await import(new URL('modelo1.js', JS));
+const { mapaVivo } = await import(new URL('mapa-vivo.js', JS));
 const lee = (ruta) => JSON.parse(readFileSync(new URL(ruta, CAPAS), 'utf8'));
 
 const PAIS = lee('peru-map.json'), TUMBES = lee('distritos/24.json').districts, RIOS = { pais: lee('capas/rios/pais.json'), 24: lee('capas/rios/24.json') };
@@ -51,4 +53,21 @@ test('los 26 archivos del sitio pasan esa revisión', async () => {
   await Promise.all(claves.map((k) => red.trae(k)));
   assert.deepEqual(claves.filter((k) => red.falla(k) || !red.datos[k]), []);
   assert.equal(claves.length, 26);
+});
+
+const EXTERNO = lee('../../docs/tablero/contrato/ejemplos/externo.json');
+const FILAS = afuera({ externo: { ...EXTERNO, indicadores: EXTERNO.indicadores.filter((i) => !i.id.startsWith('dengue')) }, interno: null, prospectiva: null }, Date.parse(EXTERNO.generadoEn));
+test('el pie habla de los ríos solo si hay un mapa debajo, y el botón sigue encendido', () => {
+  const con = (pais, falla = false) => {
+    const m = mapaVivo({ raiz: () => null, limites: { trae() {}, datos: { pais, distritos: {}, falla } }, avisa() {}, rios: { datos: RIOS, falla: () => false, trae() {} } });
+    m.sigue(FILAS);
+    m.acciones.cauces();
+    return m;
+  };
+  const dicen = (m) => { const v = m.sigue(FILAS); return [v.capa.falta, String(pieCauces(v)) !== '', /aria-pressed="true"/.test(botonCauces(v))]; };
+  const visto = con(PAIS);
+  assert.deepEqual(dicen(visto), [false, true, true]);
+  visto.acciones.capa('dengue');
+  assert.deepEqual(dicen(visto), [true, false, true], 'una capa sin dato');
+  assert.deepEqual([dicen(con(null)), dicen(con(null, true))], [[false, false, true], [false, false, true]], 'el mapa del país no llegó');
 });

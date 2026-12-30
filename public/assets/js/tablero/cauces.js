@@ -38,9 +38,9 @@ export function dibujaCauces(doc) {
 }
 
 const FUENTE_RED = 'Trazo: cartografía del IGN, sin fecha de edición publicada. No indican que hoy haya un aviso.';
-/** Lo que va debajo del mapa con los cauces encendidos: la leyenda y qué falta. ``cauces``: {depto, doc, falla}. */
+/** Lo que va debajo del mapa con los cauces encendidos: la leyenda y qué falta. ``cauces``: {sinMapa, depto, doc, falla}. */
 export function pieCauces({ cauces: c }) {
-  if (!c) return '';
+  if (!c || c.sinMapa) return '';
   if (!c.doc) return html`<p class="tb-nota tb-clave tb-pie-cauces" role="status">${c.falla ? 'Los ríos no cargaron; se vuelven a pedir cada minuto.' : 'Cargando los ríos…'}</p>`;
   if (!c.depto) return html`<p class="tb-nota tb-clave tb-pie-cauces"><i class="tb-m-rio"></i>Ríos principales. ${FUENTE_RED} Toque un departamento para ver sus ríos y quebradas más largos.</p>`;
   const marcas = [['rio', 'Río'], c.doc.quebradas.length + c.doc.chicos.length > 0 && ['qda', 'Río corto o quebrada']].filter(Boolean);

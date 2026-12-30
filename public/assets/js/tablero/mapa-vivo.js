@@ -49,10 +49,12 @@ export function faltaDe(estado, capa, { pais, distritos, falla }) {
  * dentro de su tramo se quedaba vieja en el mapa mientras la lista ya decía la nueva. */
 const huella = (m) => JSON.stringify([...m]);
 
+/** ¿Hay un mapa a la vista, o una frase en su lugar? */
+const hayMapa = (que) => ['depto', 'detalle', 'pais'].includes(que);
 /** Los cauces de lo que se ve. Un departamento que todavía va dentro del país no lleva los suyos: se verían como una mancha. */
 function caucesDelMapa(estado, capa, datos, rios) {
   const que = queDibuja(estado, capa, datos);
-  if (!estado.cauces || !['depto', 'detalle', 'pais'].includes(que)) return '';
+  if (!estado.cauces || !hayMapa(que)) return '';
   return dibujaCauces(rios[que === 'depto' ? estado.depto : 'pais']);
 }
 
@@ -83,7 +85,8 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
   }
   /** El departamento cuyos cauces se dibujan; vacío mientras sus distritos no llegan, porque se sigue viendo el país. */
   const dondeCauces = () => (queDibuja(estado, capa(), limites.datos) === 'depto' ? estado.depto : '');
-  const susCauces = () => (estado.cauces ? { depto: dondeCauces(), doc: rios.datos[dondeCauces() || 'pais'], falla: rios.falla(dondeCauces() || 'pais') } : null);
+  /** ``sinMapa``: el botón sigue encendido, pero debajo no hay ríos que explicar. */
+  const susCauces = () => (estado.cauces ? { sinMapa: !hayMapa(queDibuja(estado, capa(), limites.datos)), depto: dondeCauces(), doc: rios.datos[dondeCauces() || 'pais'], falla: rios.falla(dondeCauces() || 'pais') } : null);
   return {
     /** Lo que dibuja la pantalla: el estado, las capas y qué falta. */
     sigue(filas) {
