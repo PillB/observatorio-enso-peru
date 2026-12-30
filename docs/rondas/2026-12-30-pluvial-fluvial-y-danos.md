@@ -22,4 +22,8 @@ ni por huaicos…`, `en su tarjeta dice cuántas no están en verde…` y `sin l
 **Lo que se resigna (T870).** Las víctimas del COEN por «lluvias e inundaciones» no se reparten entre pluvial y fluvial: el Tablero las cuenta juntas. Repartirlas
 pide leer de nuevo el peligro de cada reporte. Se vuelve a mirar si alguien pide la cifra de cada uno.
 
+**Lo que encontraron las pruebas de alto.** Con los nombres de los bloques, la pantalla se pasaba en modo sala (hasta 83 px) y con «Números arriba» en 1280 × 600
+(17 px). En sala, de quién es cada bloque queda en su ventana. Con la sección angosta la lista mide más que antes: la prueba del renglón «Fuera de la vista» pasa de
+1500 a 1800 px de alto para que todo entre; lo que comprueba, que el renglón se va y vuelve, es lo mismo.
+
 **Queda.** Los COER, el INGEMMET y el IGP no se leen todavía para este tema.

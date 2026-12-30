@@ -392,6 +392,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
   .tb-d-tira .tb-tema:has(.tb-nums-4), .tb-d-matriz .tb-tema:has(.tb-nums-4) { flex-grow: 1.7; } /* cuatro números van de a dos: en una columna serían cuatro renglones */
   .tb-d-tira .tb-tema, .tb-d-matriz .tb-tema { border-bottom: 0; justify-content: flex-start; }
   .tb-d-tira :is(.tb-nums:not(.tb-nums-4), .tb-partes), .tb-d-matriz :is(.tb-nums:not(.tb-nums-4), .tb-partes) { grid-template-columns: minmax(0, 1fr); }
+  :is(.tb-d-tira, .tb-d-matriz) .tb-partes { row-gap: 0; } :is(.tb-d-tira, .tb-d-matriz) .tb-partes .tb-lado-n { gap: 0; } :is(.tb-d-tira, .tb-d-matriz) .tb-partes .tb-lado-n + .tb-lado-n { border-left: 0; padding-left: 0; } /* uno debajo del otro */
   .tb-d-tira .tb-num, .tb-d-matriz .tb-num { display: block; } /* el texto va debajo de la cifra: al lado le quedarían tres palabras por renglón */
   .tb-d-tira, .tb-d-matriz { --tb-n: 1.35rem; --tb-t: 0.8rem; --tb-s: 0.78rem; } .tb-d-tira .tb-kpi .tb-num > b, .tb-d-matriz .tb-kpi .tb-num > b { display: block; text-align: left; }
   .tb-d-tira .tb-num .tb-lejos, .tb-d-matriz .tb-num .tb-lejos { display: none; } .tb-d-tira .tb-muertes, .tb-d-matriz .tb-muertes { display: inline; }
@@ -779,7 +780,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 }
 @media screen and (max-width: 719px) {
   .tb-mapa-t { overflow-x: auto; max-width: 100%; } .tb-mapa-y > * { min-width: 0; }
-  .tb-nums, .tb-partes, .tb-un-lado .tb-lado-n { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .tb-nums, .tb-partes, .tb-un-lado .tb-lado-n { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; } .tb-partes .tb-lado-n + .tb-lado-n { border-left: 0; padding-left: 0; }
   .tb-tema-cab { flex-wrap: wrap; row-gap: 0.2rem; }
   .tb-panel h2 { white-space: normal; }
   .tb-zonas-agua { columns: auto; }
@@ -964,7 +965,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-p1 [data-seccion='adentro'] { --ancho: var(--ancho-adentro, 20); }
   .tb-p1 > .tb-cols:not(:has(> :not(.tb-plegada, [data-borde]) ~ :not(.tb-plegada, [data-borde]))) > .tb-panel:not(.tb-plegada) { flex: 1 1 0; }
   .tb-p1.tb-anchos [data-seccion='afuera']:not(.tb-plegada) { container: afuera / inline-size; }
-  @container afuera (max-width: 36rem) { .tb-p1 .tb-nums, .tb-p1 .tb-partido { grid-template-columns: minmax(0, 1fr); } }
+  @container afuera (max-width: 36rem) { .tb-p1 .tb-nums, .tb-p1 .tb-partido { grid-template-columns: minmax(0, 1fr); } .tb-p1 .tb-partes .tb-lado-n + .tb-lado-n { border-left: 0; padding-left: 0; } }
   /* Con anchos propios la pantalla no crece: cada sección se corre por dentro (T540). Antes, angostar «Frente externo» alargaba toda la página y dejaba el mapa y lo interno estirados.
      «Con departamentos» se corre así siempre (T592): sus temas no entran en una ventana de 600 px. */
   /* Lo que se corre no empuja la página; una tira plegada, que no se corre, sí: en una ventana baja su estado de El Niño caía sobre «Lo próximo». */

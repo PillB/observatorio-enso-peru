@@ -591,7 +591,7 @@ def test_el_renglon_no_sale_si_todo_se_ve_y_se_va_cuando_vuelve_a_entrar(abre, d
     _pon(page, _vista(**ANGOSTA))
     assert _cuadra(page, "angosta") and renglon.is_visible()
     # Más ventana, sin dibujar de nuevo: solo cambió el alto de la lista.
-    page.set_viewport_size({"width": 1879, "height": 1500})
+    page.set_viewport_size({"width": 1879, "height": 1800})
     expect(renglon).to_be_hidden()
     assert _cuadra(page, "con más alto") == {}
     page.set_viewport_size({"width": 1879, "height": 996})

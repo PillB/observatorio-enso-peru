@@ -320,7 +320,7 @@ const enVictimas = (peligro) => (_, filas) => {
 const enDanos = (peligro) => (_, filas) => {
   const lista = filas.flatMap((f) => f.lista), son = TAMBIEN.slice(1).map(([familia, uno, varios]) => [dePais(lista, `${familia}-${peligro}`), uno, varios]).filter(([i]) => i?.valor);
   if (!son.length) return null;
-  const [[i, uno, varios], ...otros] = son, base = { id: `danos-${peligro}`, que: `${i.valor === 1 ? uno : varios}, al menos`, lejos: `${(i.valor === 1 ? uno : varios).replace('vivienda', 'casa')}, al menos`, certeza: 'ocurre' };
+  const [[i, uno, varios], ...otros] = son, base = { id: `danos-${peligro}`, que: `${i.valor === 1 ? uno : varios}, al menos`, lejos: `o más ${varios.replace('vivienda', 'casa')}`, certeza: 'ocurre' };
   const dice = otros.filter(([x]) => x.datosHasta === i.datosHasta && x.estado === i.estado).map(([x, u, v]) => n(x.valor, u, v)), desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
   const mas = { extra: dice[0] || '', largo: juntos(dice.join(', '), desde && `COEN, desde el ${desde}`, leFaltan(i)) };
   return vivo(i) ? dado(base, fmtNumber(i.valor), mas.extra, i, { largo: mas.largo, cambio: desdeAntes(i) }) : { ...viejo(base, fmtNumber(i.valor), i), ...mas };
@@ -332,7 +332,7 @@ function enLagunas({ lista }) {
   const suyas = lista.filter((i) => i.familia === 'laguna'), sabidas = suyas.filter((i) => i.rango !== null), leidas = suyas.filter(vivo).length;
   const base = { id: 'lagunas', que: 'lagunas glaciares en alerta', lejos: 'lagunas en alerta', certeza: 'ocurre' };
   if (!lista.length) return null; // un documento de antes de esta fuente no la nombra
-  if (!sabidas.length) return falta(base, suyas[0] || lista[0]);
+  if (!sabidas.length) return { ...falta(base, suyas[0] || lista[0]), extra: 'No llegó su fuente' }; // el motivo entero, en su «i»
   const altas = sabidas.filter((i) => i.rango > 0).sort((a, b) => b.rango - a.rango), nombra = (i) => `${i.ambito.nombre.replace(/ \(.*$/, '')}, ${COLOR[i.rango]}`;
   const sinLeer = suyas.length - sabidas.length, extra = altas.length ? nombra(altas[0]) : `${n(sabidas.length, 'laguna leída', 'lagunas leídas')}, en verde`;
   const mas = { rango: altas[0]?.rango ?? 0, extra, largo: juntos(...sabidas.map(nombra), sinLeer > 0 && `${n(sinLeer, 'laguna', 'lagunas')} sin leer`), cambio: null };
