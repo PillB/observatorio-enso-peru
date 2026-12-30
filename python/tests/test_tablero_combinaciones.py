@@ -158,3 +158,16 @@ def test_en_senal_una_seccion_plegada_dice_cuantos_vencidos_y_se_lee(abre, reque
     letra, fondo = page.locator(".tb-plegada > header .tb-vencido").evaluate("(e) => [getComputedStyle(e).color, getComputedStyle(e.closest('header')).backgroundColor].map((c) => c.match(/\\d+/g).map(Number))")
     oscuro, claro = sorted(map(legible.luminancia, (letra, fondo)))
     assert (claro + 0.05) / (oscuro + 0.05) >= legible.TEXTO
+
+
+@pytest.mark.parametrize("ancho, alto", [(1920, 1080), (390, 844)])
+def test_con_lectura_agrandada_las_pestanas_no_se_cortan_ni_la_pagina_se_corre_de_lado(abre, request, dia_29, ancho, alto):  # noqa: F811
+    """Con «Frente externo» plegado, los periodos van junto a las pestañas y las dejaban en 70 px; en un teléfono, el rótulo de ejemplo y el titular se salían (T692)."""
+    page, mal = _abre(abre, dia_29, request, ancho, alto), {}
+    for tamano, estilo in itertools.product([115, 200], ["actual", "control", "senal"]):
+        page.evaluate(_PON, _vista(diseno="desglose", estilo=estilo, modo="light", plegadas=["afuera", "mapa"], periodo="mes", lectura={"tamano": tamano, "espacio": "mas", "letra": "legible"} if estilo == "actual" else {"tamano": tamano, "espacio": "mas"}))
+        lado = page.evaluate(_ESTADO)["lado"]
+        cortadas = page.evaluate("() => { const n = document.querySelector('.tb-nav'); return Math.max(n.scrollWidth - n.clientWidth, n.scrollHeight - n.clientHeight); }")
+        if lado > 0 or cortadas > 1:
+            mal[tamano, estilo] = lado, cortadas
+    assert mal == {}

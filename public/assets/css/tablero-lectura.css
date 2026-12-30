@@ -16,6 +16,9 @@
   html[data-amplia][data-tamano] .tb-kpi.tb-kpi:not(.tb-kpi-r):has(> .tb-giro) { min-height: calc(26px * var(--tb-escala) + 1.1rem); }
   /* Agrandado (o con más espacio), lo que no entra pasa a otro renglón en vez de cortarse. */
   [data-amplia] .tb-nav { flex-wrap: wrap; }
+  [data-amplia]:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) { flex-wrap: wrap; } [data-amplia]:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) > .tb-nav { flex: none; } /* con «Frente externo» plegado los periodos van aquí, y las pestañas quedaban en una columna de 70 px, cortadas (T692) */
+  [data-amplia] .tb-personal + .tb-ejemplo-g { min-width: min(12rem, 100%); }
+  [data-tamano='200'][data-espacio] .tb-cab h1 { font-size: min(1.62rem, 9.5vw); } /* en un teléfono, «Panamericana» no entraba y corría la página de lado */
 
   /* --- El contraste: 7 a 1 o más en el texto (WCAG 1.4.6) y 3 a 1 en líneas y bordes. --- */
   :root:root:root:root[data-contraste='mas'] { /* tres veces de más: le gana a los colores de cualquier estilo, que nombran la raíz con dos atributos */

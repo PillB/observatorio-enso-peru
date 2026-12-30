@@ -12,8 +12,8 @@ y que nada se desborde, se pise ni choque con otro estilo.
 | R4 | Qué podía fallar: que la prueba diera por bueno lo que no mira, que el arreglo tocara la vista de siempre, que el teléfono se corriera de lado | `test_cada_diseno_con_cada_estilo_se_aplica_entra_y_no_pisa_nada` a 390 px, y las `test_tablero_*` que ya había |
 | R5 | `tablero.css`, `tablero-estilos.css`, `pantalla1.js` y `personalizar.js` | `test_tablero_combinaciones.py` |
 | R6 | La primera clase nueva se llamaba igual que otra y corría el teléfono de lado 1.190 px: se renombró a `tb-cabe`. El detector de encimados contaba texto recortado y dio una falla falsa: se corrigió. Con los temas más anchos en la sala, la flecha de «neumonía» caía sobre el renglón de abajo | `test_cada_diseno_con_cada_estilo_se_aplica_entra_y_no_pisa_nada`, `test_la_marca_de_subio_o_bajo_no_tapa_nada` |
-| R7 | T690 y T691 | Las de arriba |
-| R8 | Falta medir en Safari y Firefox. «Datos públicos» sale cortado a 1920 px en «Prensa» con «Frente externo» plegado: lo arregla la PR 474, que ya cambia ese renglón | Sin prueba: esos navegadores no están en este equipo, y el renglón es de la otra PR |
+| R7 | T690 a T692 | Las de arriba |
+| R8 | Falta medir en Safari y Firefox. «Lectura» llegó a main mientras se hacía esta ronda, y se cruzó con lo demás en 342 mezclas por pantalla | `test_con_lectura_agrandada_las_pestanas_no_se_cortan_ni_la_pagina_se_corre_de_lado`; Safari y Firefox, sin prueba: no están en este equipo |
 
 ## Qué fallaba
 
@@ -27,11 +27,13 @@ y que nada se desborde, se pise ni choque con otro estilo.
 | En la sala se cortaba el último renglón, hasta 63 px | «Desde el 1 nov» y «Último mes», con marcas o en «Prensa» y «Señal». Con letra ancha, también sin elegir nada | El mapa cede ancho a los temas |
 | «1 vencido» salía negro sobre negro, y la franja negra se salía 4 px | «Señal», con una sección plegada | Se lee, y la franja mide lo que su sección |
 | El ámbar tenía 2,93 de contraste, y el mínimo es 3 | «Fichas», en claro | 3,2 |
+| Las pestañas quedaban en una columna de 70 px, cortadas | «Lectura» agrandada y con más espacio, con «Frente externo» plegado | Bajan a su propio renglón |
+| La página se corría de lado hasta 55 px en un teléfono | «Lectura» al doble, con vista personal | El rótulo y el titular entran en el ancho |
 
 ## Cómo se comprueba
 
-`python/tests/test_tablero_combinaciones.py`, con los datos del 29 de diciembre. Se quitó cada arreglo por separado, 12 en total, y además se hizo que las marcas no llegaran
-a la pantalla: en las 13 veces falla al menos una prueba.
+`python/tests/test_tablero_combinaciones.py`, con los datos del 29 de diciembre. Se quitó cada arreglo por separado, 15 en total, y además se hizo que las marcas no llegaran
+a la pantalla: en las 16 veces falla al menos una prueba.
 
 También se corrieron una vez, sin dejar prueba propia porque no hallaron fallas: «Lo que viene» (288 combinaciones de estilo, orden, plegadas y marcas en
 cinco tamaños); cada control de la ventana, tocado, deshecho, recargado y devuelto a la vista original; pasar de una vista a otra contra abrir
@@ -43,10 +45,12 @@ la página con la segunda; y papel y sala contra la vista de siempre.
 |---|---|---|---|
 | T690 | Toda vista propia se corre dentro de cada sección | Que la página crezca | Un tema puede quedar fuera de la vista; el renglón «Fuera de la vista» dice cuál y lo lleva ahí. La vista de siempre no cambia |
 | T691 | En la sala, el mapa de «Cómo amaneció» pasa de 38 a 30 partes de 100 | Achicar la letra, que allí no baja de 24 px | El mapa se ve algo más chico, también sin personalizar nada |
+| T692 | Al doble y con más espacio, el titular se limita al ancho de un teléfono | Partir «Panamericana» en dos renglones | Ese titular crece algo menos que el resto del texto |
 
 ## Qué puede fallar
 
 * En «Números arriba» y «Tabla por departamento» los temas van siempre enteros (T591). Con cuatro números por tema y fórmulas propias, la página
-  todavía crece hasta 34 px a 1100×768, y hasta 70 px en una ventana de 600 px de alto. No se corta ni se pisa nada: se baja.
+  todavía crece hasta 43 px a 1100×768, y hasta 70 px en una ventana de 600 px de alto. No se corta ni se pisa nada: se baja.
 * En esos dos diseños, en una ventana baja, los números dentro del mapa quedan muy chicos. La lista de al lado los repite.
+* En «Prensa», con «Lectura» al doble y más espacio, la página todavía se corre 2 px de lado.
 * Se midió con los datos del 29 de diciembre y con los del día de prueba. Un texto oficial más largo puede ocupar más.
