@@ -2,7 +2,7 @@
 // El número y su lista salen de las mismas filas; si no suman igual, se dice. Funciones puras, sin HTML.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { deptoDe, n, sonPocos } from './capas.js';
+import { deptoDe, n, semanaDe, sonPocos } from './capas.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { eventosDe } from './reciente.js';
 import { danadaPorHuaico, distritosDe } from './temas.js';
@@ -20,11 +20,12 @@ const sueltos = (lista, sirve) => lista.filter(sirve).map(suelto).sort((a, b) =>
 const cuantos = (i) => (i.valor === null ? sonPocos(i) && 'menos de 5' : fmtNumber(i.valor));
 /** El conteo de un departamento, escrito. Un lugar de la lista nunca vale cero: cero aquí es «menos de 5, sin número». */
 export const enCuenta = (v) => (v ? fmtNumber(v) : '<5');
+const deSemana = (i, unidad) => (/en la semana$/.test(unidad) ? semanaDe(i) : '');
 /** Un conteo por departamento: ahí el valor es cuántos, y no hay nada más fino. ``mas``: otra familia que se dice al lado. */
 function porDepto(lista, familia, unidad, mas) {
   const otra = new Map(mas ? lista.filter((i) => i.familia === mas[0]).map((i) => [i.ambito.codigo, cuantos(i)]) : []);
   return lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento' && i.valor !== 0 && cuantos(i))
-    .map((i) => ({ ...suelto(i), valor: i.valor ?? 0, que: [`${cuantos(i)} ${unidad}`, otra.get(i.ambito.codigo) && `${otra.get(i.ambito.codigo)} ${mas[1]}`].filter(Boolean).join('; ') }))
+    .map((i) => ({ ...suelto(i), valor: i.valor ?? 0, que: [`${cuantos(i)} ${unidad}${deSemana(i, unidad)}`, otra.get(i.ambito.codigo) && `${otra.get(i.ambito.codigo)} ${mas[1]}`].filter(Boolean).join('; ') }))
     .sort((a, b) => b.valor - a.valor);
 }
 /** Si no llegó el detalle, al menos cuántos hay en cada departamento. */
