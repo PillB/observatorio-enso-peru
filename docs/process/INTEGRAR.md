@@ -12,7 +12,7 @@ Los estilos, la lectura y los efectos de «Personalizar» tienen su propia guía
 |---|---|
 | Fusionar una PR revisada y probada | El propietario, o quien fusiona con su sí, para esa PR o para esa clase de PR. El sí se da en una sesión de trabajo: un comentario de GitHub no cuenta, porque los agentes escriben con la misma cuenta |
 | Revisar y aprobar el trabajo de otro equipo | **pillb1**, con un comentario en la PR que nombra el commit exacto |
-| Lo mismo, si pillb1 no está disponible | **pillb2**, como dice abajo |
+| Lo mismo, si pillb1 no está disponible | **pillb2**, con el sí del propietario para cada PR, como dice abajo |
 | Dónde va lo de Mirloct | Mirloct. Se pregunta en la [PR 234](https://github.com/PillB/observatorio-enso-peru/pull/234); no se elige por esa persona |
 
 ### Si pillb1 no está disponible
@@ -20,24 +20,20 @@ Los estilos, la lectura y los efectos de «Personalizar» tienen su propia guía
 Regla del propietario, del 29 de diciembre de 2026: «if pillb1 is not available approval power goes to pillb2» (si pillb1 no
 está disponible, el poder de aprobar pasa a pillb2).
 
-**Cómo la leemos.** Pasa el poder que tiene pillb1: revisar, aprobar y fusionar, con las mismas comprobaciones de esta guía.
-**No pasa** lo que hoy espera el sí del propietario: cuentas y roles, base de datos, secretos, ajustes de producción, datos
-reales o internos, encender `TABLERO_HECHOS` o pasar `TABLERO_MODO` a `real`, correos y mensajes a gente de fuera, borrar
-datos, y las PR marcadas en espera.
+**Cómo se aplica.** pillb2 le pregunta al propietario **cada vez**: le lleva la PR con el resultado de sus pruebas y la fusiona solo con
+su sí para esa PR. No hay un sí general ni un plazo de silencio que lo reemplace. Lo aclaró el propietario el 30 de diciembre de 2026, según
+[avisó pillb2](https://github.com/PillB/observatorio-enso-peru/pull/234#issuecomment-8211004456).
 
-**Cuándo se considera no disponible.** El propietario no fijó un plazo. Mientras no diga otro, se usa este, que es propuesta nuestra:
-
-1. pillb1 lo avisa en la PR 234; o
-2. pillb2 pide la revisión en la PR 234, con el número de la PR y el commit, y **pasan 2 horas sin respuesta de pillb1**.
-   Cuenta cualquier respuesta firmada pillb1, también «lo miro más tarde». Todos escriben con la misma cuenta: se mira la firma del texto.
-
-**Cómo se hace.**
-
-1. pillb2 escribe en la PR 234: «pillb1 no responde desde las HH:MM; pillb2 toma la aprobación de #N en `<commit>`».
+1. pillb2 pide la revisión en la PR 234, con el número de la PR y el commit. Si pillb1 avisó que no está, o no responde, pillb2 lo escribe ahí
+   y sigue con los pasos de abajo.
 2. Nadie aprueba lo que escribió: si la PR es de pillb2, la revisa otra sesión que no la escribió, con el texto de la
    sección 8 de [REVIEW_ROLES.md](REVIEW_ROLES.md).
-3. La aprobación queda en la PR con el commit, qué se leyó y qué se probó. Después se fusiona y se comprueba (secciones 4 y 5).
-4. Cuando pillb1 vuelve, lo dice en la PR 234 y recupera la aprobación. Lo ya aprobado no se deshace; pillb1 lo lee.
+3. pillb2 le lleva al propietario la PR, el commit, qué se leyó y qué se probó, y espera su sí.
+4. Con el sí, lo anota en la PR con el commit, fusiona y comprueba (secciones 4 y 5).
+5. Cuando pillb1 vuelve, lo dice en la PR 234 y recupera la aprobación. Lo ya aprobado no se deshace; pillb1 lo lee.
+
+Un sí para fusionar no cubre lo que se pide aparte: cuentas y roles, base de datos, secretos, ajustes de producción, datos reales o internos,
+encender `TABLERO_HECHOS` o pasar `TABLERO_MODO` a `real`, correos y mensajes a gente de fuera, borrar datos, y las PR marcadas en espera.
 
 Si los dos equipos se cruzan, vale la aprobación del commit que está en la PR; con dos opiniones distintas, no se fusiona.
 

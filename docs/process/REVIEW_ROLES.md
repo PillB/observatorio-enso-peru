@@ -107,7 +107,7 @@ Assumptions:
    and G8. It need not be one message per pull request. It counts when the owner writes it in a working session or
    answers a question there, not as a comment on GitHub, because agents post from the same account. Anyone else who
    merges needs the owner's word first. If pillb1, the team that reviews and merges, is not available, its
-   power to approve goes to pillb2 (the owner's rule, 29 December 2026). What needs the owner's own yes still does:
+   power to approve goes to pillb2 (the owner's rule, 29 December 2026), which asks the owner for a yes each time:
    [INTEGRAR.md](INTEGRAR.md), section 1.
 4. **Existing automation.** The weekly source probe writes its measured registry to `main` after its own tests
    (`.github/workflows/probe-sources.yml`). It is taken as already approved by the owner; changing that workflow is G3b.

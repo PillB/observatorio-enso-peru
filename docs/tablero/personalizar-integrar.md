@@ -15,7 +15,7 @@ Estado al 29 de diciembre de 2026, 10:30 PM de Lima. Antes de actuar, mirar en G
 
 El orden importa: 474 usa los atributos de los estilos, y 470 tiene que respetar «Sin movimiento». Un estilo nunca le gana a una opción de lectura.
 
-**Quién aprueba.** pillb1. Si pillb1 no está disponible, aprueba pillb2 (decisión del propietario, 29 de diciembre de 2026). Nadie empuja a `main`
+**Quién aprueba.** pillb1. Si pillb1 no está disponible, aprueba pillb2, con el sí del propietario para cada PR ([cómo](../process/INTEGRAR.md)). Nadie empuja a `main`
 directamente, y una prueba en rojo no se une.
 
 **Decidido por el propietario.** Los estilos se quedan en el menú; la reunión de diseño de la semana siguiente puede ajustarlos, no quitarlos. El
