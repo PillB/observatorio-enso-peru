@@ -97,14 +97,18 @@ export function leeLoQueViene(docs, dengue, ahora) {
     niveles: { 'rios-viene': nivelesDe(doc, 'inundacion_fluvial', hoy), 'masa-viene': nivelesDe(doc, 'movimiento_masa', hoy) } };
 }
 
-/** Los días 8 a 14 del pronóstico, con su fecha: «Días 8 a 14» junto a «mié 6» se leía como del 8 al 14 de enero, y eran del 7 al 13. */
-export const laSemana = (hoy) => rangoDeDias({ desde: sumaDias(hoy, 8), hasta: sumaDias(hoy, 14) });
+/** Los días 8 a 14 del pronóstico, con su fecha: «Días 8 a 14» junto a «mié 6» se leía como del 8 al 14 de enero, y eran del 7 al 13. Sale de
+ * los días que llegaron: con la corrida de ayer, el último no está. */
+export function laSemana(zonas, hoy) {
+  const hay = zonas.flatMap((z) => (z.lejos || []).map((x) => x.dia)).sort();
+  return rangoDeDias({ desde: hay[0] || sumaDias(hoy, 8), hasta: hay.at(-1) || sumaDias(hoy, 14) });
+}
 const rotulo = (dia, hoy) => (dia === hoy ? 'Hoy' : diaSemana(dia));
-/** Los botones de día. Con un solo día no hay qué elegir. */
+/** Los botones de día. Con un solo día no hay qué elegir. ``semana``: su rótulo, si la capa la trae. */
 function botones(dias, semana, hoy) {
   if (dias.length < 2) return [];
   const hasta = dias.findLast((d) => enPlazo(d, JUNTOS, hoy));
-  return [...(hasta ? [[JUNTOS, `Hasta el ${diaSemana(hasta)}`]] : []), ...dias.map((d) => [d, rotulo(d, hoy)]), ...(semana ? [[SEMANA, laSemana(hoy)]] : [])];
+  return [...(hasta ? [[JUNTOS, `Hasta el ${diaSemana(hasta)}`]] : []), ...dias.map((d) => [d, rotulo(d, hoy)]), ...(semana ? [[SEMANA, semana]] : [])];
 }
 const plazoDengue = ({ dengue }) => (dengue ? `Del ${fechaCorta(dengue.periodo.desde)} al ${fechaCorta(dengue.periodo.hasta)}` : '');
 /** El día que se muestra y, si de los cercanos no llegó ninguno, el primero que sí. */
@@ -112,9 +116,9 @@ function queDia(pedido, dias, semana, hoy) {
   const lejano = dias.length && !dias.some((d) => enPlazo(d, JUNTOS, hoy)) ? dias[0] : '', vale = dias.includes(pedido) || (pedido === SEMANA && semana);
   return { lejano, vale: vale ? pedido : lejano || JUNTOS };
 }
-const delDia = (pedido, hoy) => (pedido === SEMANA ? `del ${laSemana(hoy)}` : pedido === hoy ? 'de hoy' : `del ${diaSemana(pedido)}`);
+const delDia = (pedido, hoy, semana) => (pedido === SEMANA ? `del ${semana}` : pedido === hoy ? 'de hoy' : `del ${diaSemana(pedido)}`);
 /** El día que se pidió y esta capa no trae: «sin dato del dom 10». Se muestran los cercanos, pero callarlo haría creer que son los de ese día. */
-const sinEse = (pedido, vale, dias, hoy) => (!dias.length || [vale, JUNTOS].includes(pedido) ? '' : `sin dato ${delDia(pedido, hoy)}`);
+const sinEse = (pedido, vale, dias, hoy, semana) => (!dias.length || [vale, JUNTOS].includes(pedido) ? '' : `sin dato ${delDia(pedido, hoy, semana)}`);
 const plazoDe = (id, leido, dias) => (id === 'dengue-viene' ? plazoDengue(leido) : dias.length === 1 ? `Solo ${elDia(dias[0], leido.hoy)}` : '');
 /** Los días que un modelo debió traer para lo que se pide. Vacío si no hay ficha de su corrida o si llegó atrasada o con error: no se sabe qué falta. */
 function esperados({ doc, hoy, ahora }, { fuente, publica }, pedido) {
@@ -135,10 +139,10 @@ function conReparo(deptos, capa, leido, pedido) {
 /** Una capa en un plazo. Si se pide un día que esa capa no trae, da los días cercanos: cambiar de capa no puede dejar el mapa vacío. Si lo
  * primero que trae ya es del quinto día en adelante, muestra ese día y lo dice (``lejano``): no es que el pronóstico no llegó. */
 export function capaPrevista(id, pedido, leido) {
-  const { hoy, doc, ahora } = leido, capa = { id, ...PREVISTAS[id] }, dias = diasDe(id, leido), semana = id === 'lluvia-viene' && leido.tabla.some((z) => z.semana);
+  const { hoy, doc, ahora } = leido, capa = { id, ...PREVISTAS[id] }, dias = diasDe(id, leido), rotuloSemana = laSemana(leido.tabla, hoy), semana = id === 'lluvia-viene' && leido.tabla.some((z) => z.semana) && rotuloSemana;
   const { lejano, vale } = queDia(pedido, dias, semana, hoy), reparo = tarde(doc, capa.fuente, ahora), deptos = conReparo(LEE[id](leido, vale), capa, leido, vale);
   return { ...capa, deptos, finos: new Map(), corte: 'departamento', falta: !deptos.size, pedido: vale, cifras: capa.niveles !== 'oficial', tarde: reparo,
-    lejano: lejano && elDia(lejano, hoy), sinEse: sinEse(pedido, vale, dias, hoy), seVe: vale === JUNTOS ? cubre(dias, hoy) : elDia(vale, hoy), dias: botones(dias, semana, hoy), periodo: plazoDe(id, leido, dias) };
+    lejano: lejano && elDia(lejano, hoy), sinEse: sinEse(pedido, vale, dias, hoy, rotuloSemana), seVe: vale === JUNTOS ? cubre(dias, hoy) : elDia(vale, hoy), dias: botones(dias, semana, hoy), periodo: plazoDe(id, leido, dias) };
 }
 /** Los departamentos de una capa, del peor al menor, sin los que están en cero. */
 export const enOrdenDe = (capa) => [...capa.deptos].map(([codigo, v]) => ({ codigo, nombre: DEP_NAMES[codigo], ...v }))

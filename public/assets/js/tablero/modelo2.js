@@ -256,9 +256,9 @@ export function senales(docs, ahora) {
 
 // --- Titular y corridas -------------------------------------------------------------------------------------------
 
-/** Horas de una corrida para confiar en los días 1 a 3. Los modelos del SENAMHI no dicen su hora, van con las 00:00, y lo normal es que empiecen ayer
- * (``pro_senamhi._estado``): con 36, cada mediodía la corrida de siempre pasaba a vieja, y el mapa de ríos quitaba el verde de departamentos leídos. */
-const HORAS_CORRIDA = { 'senamhi-sonics': 48, 'senamhi-silvia': 48 }, HORAS_COMUN = 36;
+/** Horas de una corrida para confiar en los días 1 a 3. El de ríos del SENAMHI no dice su hora, va con las 00:00, y lo normal es que empiece ayer
+ * (``pro_senamhi.sonics``; el de deslizamientos empieza hoy): con 36, cada mediodía la corrida de siempre pasaba a vieja, y el mapa de ríos quitaba el verde de departamentos leídos. */
+const HORAS_CORRIDA = { 'senamhi-sonics': 48 }, HORAS_COMUN = 36;
 /** Horas desde que empezó la corrida más nueva de lluvia y si ya es vieja. */
 export function corridaDe(doc, fuente, ahora) {
   const c = (doc?.corridas || []).filter((x) => !fuente || x.fuente === fuente).sort((a, b) => b.corrida.localeCompare(a.corrida))[0];

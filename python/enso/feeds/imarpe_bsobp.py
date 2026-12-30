@@ -159,25 +159,30 @@ def _assign(sent: str) -> dict[str, tuple[float, re.Match, str]]:
     return out
 
 
-_FIGURE = re.compile(r"Figuras?\s+(\d+)", re.I)
+_FIGURE = re.compile(r"Figuras?\s+(\d+\w?(?:\s*(?:,|y|-)\s*\d+\w?)*)", re.I)
+
+
+def _figures(sent: str) -> set[str]:
+    return set(re.findall(r"\d+", " ".join(_FIGURE.findall(sent))))
 
 
 def _platform_near(sents: list[str], i: int) -> Optional[str]:
     """La plataforma de la frase; si no la dice, la de la frase anterior más cercana del mismo párrafo. No, si cada una remite a su propia
     figura: el 27 de diciembre de 2026 lo medido lejos de la costa de Paita (Figura 8a) salía como de la estación fija (Figura 7)."""
-    suya = set(_FIGURE.findall(sents[i]))
+    suya = _figures(sents[i])
     for j in range(i, -1, -1):
         p = _platform(sents[j])
         if p:
-            otra = set(_FIGURE.findall(sents[j]))
+            otra = _figures(sents[j])
             return None if suya and otra and not suya & otra else p
     return None
 
 
 def _layer_of(site: str, sent: str, clause: str, end: int) -> Optional[re.Match]:
-    """La capa que dice la cláusula del valor; si no dice ninguna, la de la primera que nombra al lugar. Nunca la que solo es del otro."""
+    """La capa que dice la cláusula del valor; si no dice ninguna, la primera de la frase que no esté en una cláusula solo de otro lugar."""
     own = _LAYER.search(clause, end) or _LAYER.search(clause)
-    return own or next(filter(None, (_LAYER.search(c) for c in _clauses(sent) if site in _SITE.findall(c))), None)
+    ajenas = [c for c in _clauses(sent) if _SITE.search(c) and site not in _SITE.findall(c)]
+    return own or next((m for m in _LAYER.finditer(sent) if not any(m.group(0) in c for c in ajenas)), None)
 
 
 def parse(pages: list[str]) -> dict:

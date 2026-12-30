@@ -9,9 +9,9 @@ export const UMBRAL = 20;
 const ALGUNA = `Lluvia fuerte, ${UMBRAL} % de probabilidad o más`;
 
 const nada = (texto) => ({ texto, hay: false, enlace: ENLACE });
-/** De la primera ventana en que llega alguno al final de lo que se miró: la cuenta es de todas juntas. Con «ahora», 919 distritos de seis horas se leían
+/** De la primera ventana en que llega alguno al final de la última en que llega: la cuenta es de todas juntas. Con «ahora», 919 distritos de seis horas se leían
  * como los de este momento, y eran 672. */
-const cuando = (vs, ahora) => `${ms(vs[0].desde) <= ahora ? 'de ahora' : `de ${reloj(vs[0].desde)}`} a ${reloj(vs.at(-1).hasta)}`;
+const cuando = (vs, ahora) => `de ${ms(vs[0].desde) <= ahora ? 'ahora a las' : `${reloj(vs[0].desde)} a`} ${reloj(vs.at(-1).hasta)}`;
 const sinVer = (n) => (n ? `; ${n} sin dato` : '');
 
 /** «Ninguna» solo cuenta las que se vieron. */
@@ -23,19 +23,20 @@ function ninguna(total, ciegas, [nadie, cuales], vs) {
 /** Las sedes que llegan al umbral. Una sin coordenadas o que el satélite no vio cuenta como «sin dato», no como tranquila. */
 function deSedes(doc, sedes, ahora) {
   const vs = ventanas(doc);
-  const todas = sedes.map((s) => (Number.isFinite(s.lat) && Number.isFinite(s.lon) ? decide(vs, enPunto(vs, s.lat, s.lon), { umbral: UMBRAL, minutos: 0 }, ahora) : { estado: 'sin' }));
+  const puntos = sedes.map((s) => (Number.isFinite(s.lat) && Number.isFinite(s.lon) ? enPunto(vs, s.lat, s.lon) : null));
+  const todas = puntos.map((p) => (p ? decide(vs, p, { umbral: UMBRAL, minutos: 0 }, ahora) : { estado: 'sin' }));
   const llegan = todas.filter((d) => d.ventana !== undefined), ciegas = todas.filter((d) => ['sin', 'fuera'].includes(d.estado)).length;
   if (!llegan.length) return nada(ninguna(sedes.length, ciegas, ['ninguna', 'sedes'], vs));
-  const desde = vs.slice(Math.min(...llegan.map((d) => d.ventana)));
-  return { texto: `${ALGUNA}: ${llegan.length} de ${sedes.length} sedes, ${cuando(desde, ahora)}${sinVer(ciegas)}`, hay: true, enlace: ENLACE };
+  const cuales = vs.filter((_, k) => puntos.some((p) => p?.[k] >= UMBRAL));
+  return { texto: `${ALGUNA}: ${llegan.length} de ${sedes.length} sedes, ${cuando(cuales, ahora)}${sinVer(ciegas)}`, hay: true, enlace: ENLACE };
 }
 
 function deDistritos(doc, ahora) {
   const ks = doc.ventanas.map((_, k) => k), { total, sin } = capitales(doc, ks);
   const n = distritosDe(doc, ks, UMBRAL).length;
   if (!n) return nada(ninguna(total, sin, ['ninguno', 'distritos'], doc.ventanas));
-  const desde = doc.ventanas.slice(ks.find((k) => distritosDe(doc, [k], UMBRAL).length));
-  return { texto: `${ALGUNA}: ${n} ${n === 1 ? 'distrito' : 'distritos'}, ${cuando(desde, ahora)}${sinVer(sin)}`, hay: true, enlace: ENLACE };
+  const cuales = doc.ventanas.filter((_, k) => distritosDe(doc, [k], UMBRAL).length);
+  return { texto: `${ALGUNA}: ${n} ${n === 1 ? 'distrito' : 'distritos'}, ${cuando(cuales, ahora)}${sinVer(sin)}`, hay: true, enlace: ENLACE };
 }
 
 export function tarjeta(doc, sedes, ahora) {

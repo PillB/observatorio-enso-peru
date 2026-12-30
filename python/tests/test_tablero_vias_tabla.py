@@ -383,6 +383,8 @@ def test_un_reporte_de_la_noche_mal_fechado_no_borra_el_ultimo_bueno():
     ("Se realizó el relleno, habiéndose restablecido temporalmente un (01) carril, lo que permite el paso vehicular de manera restringida.", "un solo carril"),
     ("La concesionaria habilitó el pase restringido, se mantiene el paso vehicular de manera controlada y por turnos, por lo que se recomienda precaución.", "no pasa todo el tránsito"),
     ("El personal de mantenimiento trabaja por turnos en la limpieza. Se dio tránsito vehicular restringido.", ""),
+    ("Se restableció el pase en un carril.", "un solo carril"), ("Se restablecerá un carril en las próximas horas.", ""),
+    ("Paso vehicular restablecido con normalidad y el personal labora por turnos.", ""),
     ("Se produjo erosión del carril derecho de la vía.", ""), ("Se habilitó ambos carriles.", "")])
 def test_un_carril_o_por_turnos_es_paso_limitado_y_no_solo_demora(relato, dicho):
     """La Brea (Piura, km 1082+830) y Olmos (Lambayeque, km 103) salían entre las que solo demoran, el 30 de diciembre de 2026."""

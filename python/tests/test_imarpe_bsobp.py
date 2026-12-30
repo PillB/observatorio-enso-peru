@@ -225,3 +225,17 @@ def test_each_site_keeps_its_own_layer_and_instrument():
     d = bs.parse([f"Año 11, N° 52 Semana 52: 21 - 27 de diciembre de 2026\n{DICIEMBRE}\nFigura 1"])["sites"]
     assert (d["Chicama"]["anomaly"], d["Chicama"]["layer"], d["Chicama"]["depth"], d["Chicama"]["platform"]) == (12.0, "entre los 30-100 m", 100.0, "estacion_fija")
     assert (d["Paita"]["anomaly"], d["Paita"]["layer"], d["Paita"]["platform"]) == (11.5, "hasta los 350 m", None)
+
+
+@pytest.mark.parametrize("frase, espera", [
+    ("la anomalía subsuperficial alcanzó +3 °C frente a Paita por debajo de los 50 m.", {"Paita": 50.0}),
+    ("en los primeros 40 m de profundidad, en Paita la anomalía subsuperficial alcanzó +7 °C, y en Chicama, +5 °C.", {"Paita": 40.0, "Chicama": 40.0}),
+    ("la anomalía subsuperficial alcanzó +7 °C sobre los 30 m en Paita, mientras que en Chicama llegó a +5 °C.", {"Paita": 30.0, "Chicama": None})])
+def test_a_shared_layer_reaches_both_sites_and_the_other_ones_does_not(frase, espera):
+    d = bs.parse([f"Año 11, N° 52 Semana 52: 21 - 27 de diciembre de 2026\n» {frase}\nFigura 1"])["sites"]
+    assert {s: v["depth"] for s, v in d.items()} == espera
+
+
+def test_a_sentence_of_the_second_of_two_figures_keeps_the_instrument():
+    uno, dos = "la estación fija registró calor (Figuras 7 y 8).", "La anomalía subsuperficial alcanzó +3 °C frente a Paita sobre los 50 m (Figura 8)."
+    assert bs.parse([f"Año 11, N° 52 Semana 52: 21 - 27 de diciembre de 2026\n» {uno} {dos}\nFigura 1"])["sites"]["Paita"]["platform"] == "estacion_fija"

@@ -265,7 +265,7 @@ describe('resumen y tarjeta', () => {
     const sedes = [{ nombre: 'A', lat: PIURA[0], lon: PIURA[1] }, { nombre: 'B', lat: -6.5, lon: -79.5 }, { nombre: 'C' }];
     assert.deepEqual(tarjeta(doc([0, 0, 20, 40]), sedes, A('20:22')), {
       texto: 'Lluvia fuerte, 20 % de probabilidad o más: 1 de 3 sedes, de 17:30 a 21:30; 1 sin dato', hay: true, enlace: '#/publico/tormentas' });
-    assert.match(tarjeta(doc([90, 0, 0, 0]), sedes, A('20:31')).texto, /1 de 3 sedes, de ahora a 21:30; 1 sin dato$/);
+    assert.match(tarjeta(doc([90, 0, 0, 0]), sedes, A('20:31')).texto, /1 de 3 sedes, de ahora a las 16:30; 1 sin dato$/);
     const no = tarjeta(doc([0, 0, 0, 19]), sedes, A('20:22'));
     assert.deepEqual([no.hay, no.texto], [false, 'Lluvia fuerte: ninguna de 2 sedes con dato llega a 20 % hasta las 21:30; 1 sin dato']);
     const ciegos = [SIN_DATO, SIN_DATO, SIN_DATO, SIN_DATO];

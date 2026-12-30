@@ -9,6 +9,8 @@ const trae = (f) => import(new URL(f, JS));
 const { leeCapas } = await trae('capas.js');
 const { dicho, leyendaMapa, mapaDetalle } = await trae('mapa.js');
 const { corridaDe, senales, zonas } = await trae('modelo2.js');
+const { giro, mismoDia } = await trae('cifras.js');
+const { desdeAntes } = await trae('temas.js');
 const { leeLoQueViene, temasPrevistos } = await trae('porvenir.js');
 const { detalleTabla, detalleVerificacion, detalleZona } = await trae('pantalla2.js');
 const { tablaLugares } = await trae('temas-vista.js');
@@ -40,6 +42,7 @@ test('la corrida que el SENAMHI empieza ayer, como siempre, no es vieja a la tar
   assert.deepEqual([vieja('2026-12-30T12:00:00Z'), vieja('2026-12-30T21:30:00Z'), vieja('2026-12-31T04:59:00Z'), vieja('2026-12-31T05:01:00Z')], [false, false, false, true]);
   const lluvia = { ...CORRIDA, fuente: 'ecmwf-ens' };
   assert.equal(corridaDe(doc({ corridas: [lluvia] }), 'ecmwf-ens', AHORA).vieja, true, 'el ECMWF sale cada doce horas: 40 horas ya son muchas');
+  assert.equal(corridaDe(doc({ corridas: [{ ...CORRIDA, fuente: 'senamhi-silvia' }] }), 'senamhi-silvia', AHORA).vieja, true, 'el de deslizamientos empieza hoy, no ayer');
   assert.equal(corridaDe(doc({ corridas: [{ ...CORRIDA, estado: 'atrasado' }] }), 'senamhi-sonics', AHORA).vieja, true, 'si el robot la da por atrasada, lo es');
 });
 
@@ -61,6 +64,8 @@ test('«el peor día» es el peor de todos los que trae el modelo; si es más le
 test('los días 8 a 14 del pronóstico van con su fecha, que no es del 8 al 14 de enero', () => {
   const dias = [{ dia: '2026-12-30', en: 0 }], z = { nombre: 'Piura', dias: [], semana: { rango: '5 a 20 %', palabra: 'Poco probable' } };
   for (const t of [detalleTabla([], dias), detalleZona(z, dias)].map(limpio)) assert.ok(/7–13 ene/.test(t) && !/8 al 14|Días 8 a 14/.test(t), t);
+  const deAyer = { ...z, lejos: [{ dia: '2027-01-12' }, { dia: '2027-01-07' }] };
+  assert.match(limpio(detalleZona(deAyer, dias)), /7–12 ene/, 'con la corrida de ayer el último día no está, y no se nombra');
 });
 
 test('la explicación del color separa los ríos de los deslizamientos: solo en estos cuenta una de cada diez cuencas', () => {
@@ -105,11 +110,13 @@ test('en la tabla de lugares, las camas de un departamento no quedan tapadas por
 
 test('si el total de quebradas pasa de los distritos que llegaron con nombre, los demás van como «sin dato» y no en calma', () => {
   const total = (valor) => ind('quebradas-distritos', '10', 'quebradas', { valor, rango: 3, denominador: 84 }), uno = ind('aviso-quebradas', '100101', 'quebradas', { rango: 3 });
+  const origen = ind('aviso-quebradas-origen', '100199', 'quebradas', { rango: 3 }); // no está en el total: con él, a Huánuco no parecía faltarle ninguno
   const lluvia = Object.keys(DEP_NAMES).map((c) => ind('aviso-lluvia', c, 'lluvia', { rango: 0 })), rios = Object.keys(DEP_NAMES).map((c) => ind('rio-umbral', c, 'rios', { rango: 0, valor: 0 }));
-  const capas = (valor) => leeCapas([fila('quebradas', [total(valor), uno]), fila('lluvia', lluvia), fila('rios', rios)]), pais = { width: 1, height: 1, departments: [] };
+  const capas = (valor) => leeCapas([fila('quebradas', [total(valor), uno, origen]), fila('lluvia', lluvia), fila('rios', rios)]), pais = { width: 1, height: 1, departments: [] };
   const clase = (capa) => /<path d="OTRO" class="([\w-]+)/.exec(String(mapaDetalle(capa, pais, { 10: { 100101: 'ROJO', 100108: 'OTRO' } })))[1];
   assert.deepEqual([clase(capas(1).quebradas), clase(capas(2).quebradas), clase(capas(2).grave)], ['tb-z0', 'tb-zsd', 'tb-zsd']);
-  assert.equal(capas(2)['quebradas-gente'].deptos.has('10'), false, 'tampoco se sabe a cuánta gente alcanza');
+  const gente = (k) => capas(k)['quebradas-gente'].deptos.get('10').dice;
+  assert.deepEqual([/^al menos \d+ % de su gente/.test(gente(2)), /^\d+ % de su gente/.test(gente(1))], [true, true], 'la gente que alcanza es un mínimo');
 });
 
 test('lo plegado cuenta datos y no lugares: un lugar puede traer varios', () => {
@@ -117,4 +124,21 @@ test('lo plegado cuenta datos y no lugares: un lugar puede traer varios', () => 
   const t = limpio(detalleDimension({ id: 'salud', lista, texto: '' }, AHORA));
   assert.match(t, /Ver los otros \d+ datos:/);
   assert.doesNotMatch(t, /otros \d+ lugares/);
+});
+
+test('las camas libres se comparan por su parte del total: con menos hospitales informando, la cuenta baja sola', () => {
+  // Miércoles 30: 3781 de 13873. Miércoles 23: 4469 de 15884. A mano: 27,25 % y 28,14 %.
+  const camas = (valor, totales) => ({ familia: 'camas-disponibles', ambito: lugar('PE'), unidad: 'camas', valor, denominador: 13873, datosHasta: '2026-12-30T14:05:38Z', serie: { desde: '2026-12-22', dias: 1, valores: [4419, 4469], ...totales } });
+  const g = giro(mismoDia(camas(3781, { totales: [16183, 15884] }), false), AHORA);
+  assert.deepEqual([g.signo, g.dice], ['▼', 'Bajó 0,8 puntos, de 28,1 % a 27,3 %, frente al mismo día de la semana anterior: empeoró']);
+  const sube = giro(mismoDia(camas(3955, { totales: [16183, 15884] }), false), AHORA);
+  assert.deepEqual([sube.signo, sube.tono], ['▲', 'mejor'], '514 camas menos, y una parte mayor de las que hay');
+  assert.match(giro(mismoDia(camas(3781, {}), false), AHORA).dice, /^Bajó 688 frente/, 'sin el total de ese día no hay parte que comparar');
+});
+
+test('los cortes de agua de la tarde no «empeoran» frente a los de la madrugada de ayer: dice a qué hora era lo otro', () => {
+  const cortes = (hasta, antes) => ({ familia: 'agua-cortes', ambito: lugar('PE'), unidad: 'cortes', valor: 25, datosHasta: hasta, anterior: { valor: 13, datosHasta: antes } });
+  const g = (i) => { const x = giro(desdeAntes(i), AHORA); return [x.tono, x.dice]; };
+  assert.deepEqual(g(cortes('2026-12-30T21:08:00Z', '2026-12-29T11:18:00Z')), ['igual', 'Subió 12 frente a ayer a las 06:18, a otra hora del día']);
+  assert.deepEqual(g(cortes('2026-12-30T12:00:00Z', '2026-12-29T11:18:00Z')), ['peor', 'Subió 12 frente a ayer: empeoró'], 'a la misma hora sí se compara');
 });

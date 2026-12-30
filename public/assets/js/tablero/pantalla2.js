@@ -88,7 +88,7 @@ export function pantalla2(v, ahora) {
 // --- Detalle ------------------------------------------------------------------------------------------------------
 
 export const detalleTabla = (tabla, dias) => tablaTodas(tabla, dias);
-const tablaTodas = (tabla, dias) => html`<table class="tb-lluvia"><thead><tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${nombreDia(d)}</th>`)}<th scope="col">Cada día, ${laSemana(dias[0].dia)}</th></tr></thead><tbody>${tabla.map((z) => filaLluvia(z, dias))}</tbody></table>`;
+const tablaTodas = (tabla, dias) => html`<table class="tb-lluvia"><thead><tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${nombreDia(d)}</th>`)}<th scope="col">Cada día, ${laSemana(tabla, dias[0].dia)}</th></tr></thead><tbody>${tabla.map((z) => filaLluvia(z, dias))}</tbody></table>`;
 
 const sinCorregir = (q) => (typeof q.pModelo === 'number' ? `el modelo dio ${porciento(q.pModelo)}` : '');
 const entreParentesis = (partes) => (partes.some(Boolean) ? ` (${partes.filter(Boolean).join('; ')})` : '');
@@ -100,7 +100,7 @@ export function detalleZona(z, dias) {
   return html`<p>El modelo mira una celda de unos 28 km de lado. «Hasta» es el valor más alto de las celdas vecinas: la lluvia puede caer unos kilómetros más allá. No es la probabilidad de toda la provincia.</p>
     <table class="tb-tabla"><thead><tr><th scope="col">Día</th><th scope="col">Probabilidad en 24 h</th><th scope="col">Lectura</th></tr></thead><tbody>
     ${dias.filter((d) => z.dias[d.en]).map((d) => html`<tr><th scope="row">${diaSemana(d.dia)}, 07:00 a 07:00</th><td>${z.dias[d.en].x.probabilidades.map((q) => html`<div>${porciento(q.p)} de ${evento(q.evento)}${cerca(q)}</div>`)}</td><td>${z.dias[d.en].x.lectura}</td></tr>`)}
-    ${z.semana ? html`<tr><th scope="row">${laSemana(dias[0].dia)}</th><td>Más de 20 mm: ${z.semana.rango} cada día</td><td>${z.semana.palabra}. Es una tendencia, no un día exacto</td></tr>` : ''}</tbody></table>`;
+    ${z.semana ? html`<tr><th scope="row">${laSemana([z], dias[0].dia)}</th><td>Más de 20 mm: ${z.semana.rango} cada día</td><td>${z.semana.palabra}. Es una tendencia, no un día exacto</td></tr>` : ''}</tbody></table>`;
 }
 
 const filaVerif = (v) => html`<tr><th scope="row">${evento(v.evento)}, días ${v.tramo.replace('-', ' a ')}</th><td>${v.casos}</td><td>${!comprobada(v) ? 'Aún sin comprobar' : `${v.brier.toFixed(3).replace('.', ',')} (sin modelo: ${v.brierClimatologia === null ? 's/d' : v.brierClimatologia.toFixed(3).replace('.', ',')})`}</td></tr>`;
