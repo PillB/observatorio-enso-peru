@@ -58,7 +58,7 @@ export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, a
     if (!pinta || !caja.isConnected) return;
     const s = deHoy(), plegadas = plegadasDe(de, s), son = arma({ visibles, plegadas });
     const conTira = Object.fromEntries(Object.entries(son).map(([id, x]) => [id, { demo: {}, resumen: () => [], ...x }]));
-    pinta.pinta(String(html`<div class="tb-p1 tb-anchos tb-suya">${paneles(conTira, { suya: [secciones(s)], plegadas, pliega: !papel(), anchos: anchosDe(s), normal: de.normal }, 'suya', de)}</div>`));
+    pinta.pinta(String(html`<div class="tb-p1 tb-anchos tb-cabe tb-suya">${paneles(conTira, { suya: [secciones(s)], plegadas, pliega: !papel(), anchos: anchosDe(s), normal: de.normal }, 'suya', de)}</div>`));
     // El ancho de cada una sale de su variable: arrastrar solo cambia la variable, y la página no admite estilos en el HTML.
     for (const el of donde.querySelectorAll('.tb-cols > [data-seccion]')) el.style.setProperty('--ancho', `var(--ancho-${el.dataset.seccion}, ${de.normal[el.dataset.seccion]})`);
     ponAnchos(fuera, partesDe(s), de.minimo);

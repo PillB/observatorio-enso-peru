@@ -22,15 +22,16 @@ NORMAL = pytest.approx({"pr-temas": 45, "pr-mapa": 30, "pr-orden": 25}, abs=1)
 MODULO = """import { html } from '../../lib/dom.js';
 const TEMAS = [{ id: 'vias', titulo: 'Vías', gravedad: 2 }, { id: 'precio', titulo: 'Precio', gravedad: 1 }, { id: 'clima', titulo: 'Clima', gravedad: 0 }, { id: 'gas', titulo: 'Gas', gravedad: null }];
 export function montar(caja, { vista }) {
-  let precio = 1;
+  let precio = 1, mas = [];
   vista.dibuja(caja, ({ visibles }) => {
-    const { son, pie } = visibles('temas', TEMAS.map((t) => (t.id === 'precio' ? { ...t, gravedad: precio } : t)));
+    const { son, pie } = visibles('temas', [...TEMAS, ...mas].map((t) => (t.id === 'precio' ? { ...t, gravedad: precio } : t)));
     return {
       'pr-temas': { cuerpo: html`<ul class="tb-temas">${son.map((t) => html`<li class="tb-tema" data-prueba="${t.id}">${t.titulo}</li>`)}</ul>${pie}`, resumen: () => [['1', 'en rojo', true]] },
       'pr-mapa': { cuerpo: html`<div class="tb-mapa-y">mapa</div>`, resumen: () => [['24', 'departamentos']] },
       'pr-orden': { cuerpo: html`<div class="tb-bloques">orden</div>`, resumen: () => [['Loreto', 'el peor']] },
     };
   });
+  globalThis.muchos = () => { mas = Array.from({ length: 60 }, (_, k) => ({ id: `t${k}`, titulo: `Tema ${k}`, gravedad: 0 })); vista.otraVez(); };
   globalThis.pon = (n) => { precio = n; vista.otraVez(); };
 }"""
 
@@ -234,6 +235,15 @@ def test_el_estilo_cambia_al_momento_aunque_no_haya_datos_de_las_pantallas_con_c
     assert page.evaluate("document.documentElement.dataset.estilo") == "prensa"
     page.evaluate(f"localStorage.removeItem('{CLAVE}'); dispatchEvent(new StorageEvent('storage', {{ key: '{CLAVE}' }}))")
     assert page.evaluate("document.documentElement.dataset.estilo") != "prensa", "también si lo cambió otra pestaña"
+
+
+@pytest.mark.browser
+def test_una_lista_larga_se_corre_dentro_de_su_seccion_y_la_pagina_no_crece(abre):
+    page, _ = abre()
+    page.locator("#publica .tb-cols").wait_for()
+    page.evaluate("muchos()")
+    pagina, lista = page.evaluate("() => { const l = document.querySelector('#publica .tb-temas'); return [document.documentElement.scrollHeight - innerHeight, l.scrollHeight - l.clientHeight]; }")
+    assert pagina <= 0 < lista
 
 
 @pytest.mark.browser
