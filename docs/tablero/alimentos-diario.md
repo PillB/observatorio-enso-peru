@@ -100,7 +100,9 @@ Reglas para la pantalla: el periodo va al lado de cada número; el orden, el map
 
 Va por especie y nunca como un solo «pescado». PRODUCE lo da al por mayor (el 28 de diciembre, bonito S/ 14,50 en Lima y Callao, S/ 8,50 una semana
 antes). Al consumidor el SIEA solo trae bonito en Lima y Callao (S/ 16,76 en Lima el 28) y jurel en Lima (hasta el 18). #496 ya los muestra así,
-desde otro tablero del SIEA que separa cada mercado; conviene leer uno solo de los dos. El precio de PRODUCE es mayorista y no se mezcla con ese. **Toneladas por especie: no se halló ninguna fuente diaria.**
+desde otro tablero del SIEA que separa cada mercado; conviene leer uno solo de los dos. El precio de PRODUCE es mayorista y no se mezcla con ese. **Toneladas por especie: no se halló ninguna fuente diaria.** La más frecuente es
+el [boletín mensual de pesca de PRODUCE](https://www.producempresarial.pe/octubre-2026-boletin-estadistico-de-pesca/), que sale unos dos meses después: el de octubre se publicó el 30 de diciembre. Da las toneladas de
+seis especies en Villa María del Triunfo y seis en Ventanilla (bonito, 1711 y 2415 en octubre).
 
 ## La revisión de cada día
 

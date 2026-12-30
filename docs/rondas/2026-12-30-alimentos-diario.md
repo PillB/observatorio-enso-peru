@@ -25,6 +25,7 @@ nada.
 | Un mes entero de ciudades | Cortado en 30 000 filas. De a dos semanas llega completo en menos de un segundo |
 | SISAP Ciudades | No conecta desde GitHub. Ya no hace falta |
 | PRODUCE | Primero fallaba el certificado; con sus dos intermedios se lee |
+| Toneladas por especie de pescado | Ni PRODUCE ni el boletín de aves las dan por día en números; el boletín mensual de PRODUCE sí, por mes |
 | EMMSA y la agencia agraria de Puno | La primera responde y no se analizó; la segunda publica de forma irregular |
 
 ## Cinco maneras de equivocarse
