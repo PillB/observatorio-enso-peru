@@ -4,6 +4,7 @@ vea bien: nada cortado, ninguna palabra partida, el contraste medido por axe y q
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -237,9 +238,26 @@ def test_las_paginas_publicas_tambien_se_agrandan_en_un_telefono(abre, dia_real,
     assert faltas == dict.fromkeys(faltas, [])
 
 
+@pytest.fixture
+def con_barras(playwright):
+    """Chromium con sus barras de desplazamiento, que ocupan ancho en una computadora: las pruebas las esconden."""
+    exe = os.environ.get("PW_CHROMIUM")
+    b = playwright.chromium.launch(ignore_default_args=["--hide-scrollbars"], **({"executable_path": exe} if exe else {}))
+    yield b
+    b.close()
+
+
 @pytest.mark.browser
-def test_el_detalle_agrandado_no_parte_una_cifra_ni_esconde_el_boton_de_cerrar(abre, dia_real):  # noqa: F811
-    page, _ = abre(dia_real, ancho=390, alto=844)
+def test_con_la_letra_ancha_y_el_periodo_en_la_cabecera_no_se_corta_ninguna_pestana(abre, dia_real, browser_letras_anchas):  # noqa: F811
+    for ancho, alto in ((1366, 768), (1440, 900), (1920, 1080)):
+        page, _ = abre(dia_real, "#/indicadores", ancho=ancho, alto=alto, nav=browser_letras_anchas)
+        assert page.evaluate(FALTAS) == [], ancho
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("nav", ["browser", "browser_letras_anchas", "con_barras"])
+def test_el_detalle_agrandado_no_parte_una_cifra_ni_esconde_el_boton_de_cerrar(abre, request, dia_real, nav):  # noqa: F811
+    page, _ = abre(dia_real, ancho=390, alto=844, nav=request.getfixturevalue(nav))
     faltas = {}
     for lectura in ({}, {"tamano": 200}, {"espacio": "mas"}):
         _lee(page, **lectura)
