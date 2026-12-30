@@ -109,7 +109,8 @@ const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
 
-const esDemo = (docs) => Object.fromEntries(Object.entries(docs).map(([k, d]) => [k, Boolean(d && d.demo)]));
+/** Las partes que se rotulan. Lo que anotó el equipo no es una: de verdad no se dibuja junto a lo de ejemplo, y lo de ejemplo viene con lo interno. */
+const esDemo = ({ externo, interno, prospectiva }) => Object.fromEntries(Object.entries({ externo, interno, prospectiva }).map(([k, d]) => [k, Boolean(d && d.demo)]));
 
 function calcula(e) {
   const t = ahora(), { docs } = e;
