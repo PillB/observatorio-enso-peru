@@ -55,9 +55,9 @@ def _metros(v: float, decimales: int = 2) -> str:
     return f"{v:.{decimales}f}".replace(".", ",")
 
 
-def _hasta_el_critico(valor: float, umbrales: dict) -> str:
-    """Cuánto falta para el umbral crítico, o cuánto lo pasa."""
-    critico = umbrales.get("umbral_crit")
+def _hasta_el_critico(valor: float, umbrales: Optional[dict]) -> str:
+    """Cuánto falta para el umbral crítico, o cuánto lo pasa. Sin umbrales publicados no dice nada; si vienen sin el crítico, la fuente cambió."""
+    critico = campo(umbrales, "umbral_crit") if umbrales is not None else None
     if critico is None:
         return ""
     cm = round((numero(critico, "umbral crítico") - valor) * 100)
@@ -73,8 +73,8 @@ def _medida(cuerpo: bytes, clave: str, ahora: datetime) -> Optional[tuple[dateti
     valor = campo(m, "value")
     if valor is None:
         return None
-    umbrales = campo(m, "thresholds") or {}
-    if not isinstance(umbrales, dict):
+    umbrales = campo(m, "thresholds")
+    if not isinstance(umbrales, (dict, type(None))):
         raise FuenteCaida("los umbrales de una laguna cambiaron de forma")
     valor = numero(valor, "nivel de la laguna")
     return no_futura(desde_iso(campo(m, "measured_at")), ahora), f"{_metros(valor)} m s. n. m.{_hasta_el_critico(valor, umbrales)}"
