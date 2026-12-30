@@ -121,7 +121,8 @@ def test_solo_se_quitan_las_provincias_que_hagan_falta_y_las_de_aviso_mas_bajo(t
     assert perdidas and quedan and all(antes[p] == v for p, v in quedan.items()), "una provincia se quita entera o no se toca"
     assert max(perdidas.values()) <= min(quedan.values())
     ultima = max(perdidas, key=lambda p: (perdidas[p], p))
-    assert externo._pesa(doc) + _pesan_sus_distritos(lleno, ultima) > externo.TOPE_BYTES, "se quita lo justo: con la última provincia ya no cabía"
+    justo = externo.TOPE_BYTES - 400  # ``recorta`` guarda 400 para decir lo que quitó
+    assert externo._pesa(doc) + _pesan_sus_distritos(lleno, ultima) > justo, "se quita lo justo: con la última provincia ya no cabía"
 
 
 def test_con_quebradas_en_todo_el_pais_ninguna_sede_se_queda_sin_aviso(tmp_path, monkeypatch):
