@@ -58,6 +58,7 @@ import { TARJETAS } from './tarjetas.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
 import { detalleLugar, detalleSemaforo, detalleTema, explicaCapaDe, explicaNumero, explicaSemaforo, explicaTema, listaDe, tablaLugares } from './temas-vista.js';
 import { detalleTipos } from './a-hoy.js';
+import { detalleUmbrales, traeSustento } from './umbrales-vista.js';
 import { detalleVariacion } from './variacion-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 import { conLoUltimo } from './ultimo.js';
@@ -372,7 +373,9 @@ function deLaLista(id, depto) {
 /** «agua» o «agua:15»: la lista de un número, entera o de un departamento; con uno elegido, sin las tablas del país, que lo dejaban fuera de la vista. */
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
-  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${x.tramo || x.desdeNov || x.sinTotal ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}`, partes('externo'));
+  if (!x) return;
+  abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${x.tramo || x.desdeNov || x.sinTotal ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${detalleUmbrales(x, vista.filas)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}`, partes('externo'));
+  traeSustento($('#detalle'));
 }
 /** El número elegido va al mapa. Si no tiene lugares, o la persona quitó o plegó el mapa, se abre su lista. */
 function llevaAlMapa(id) {

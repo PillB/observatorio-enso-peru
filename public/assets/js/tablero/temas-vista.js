@@ -15,6 +15,7 @@ import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
 import { cuandoFue, diaLima, esDe, fechaCorta, sumaDias, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, seEspera, TEMAS } from './temas.js';
+import { gradoDe, gradoDelTema } from './umbrales.js';
 import { conSigno as enPorciento } from './variacion-vista.js';
 
 const CORTO = Object.fromEntries(TEMAS.map((t) => [t.id, t.corto]));
@@ -56,11 +57,13 @@ function luzDe({ id, semaforo: s, rango }) {
 const enPalabras = (texto) => html`<span class="tb-dice" aria-hidden="true">${texto}</span>`;
 const EN_ROJO = enPalabras(' en rojo');
 const peores = (s) => { const k = s ? peorAdentro(s) : 0; return k ? html`<strong class="tb-sem-dep">${luz(3, 'En rojo:', true)} ${k} dep.${EN_ROJO}</strong> ` : ''; };
-/** Subió o bajó desde la lectura anterior. La flecha dice hacia dónde va el número y el color, si eso es peor o mejor. Va fuera del flujo:
+/** Subió o bajó desde la lectura anterior. La flecha dice hacia dónde va el número y el color, qué tan grande es lo que empeora: gris, ámbar o rojo (umbrales.js). Va fuera del flujo:
  * con marca o sin ella, nada cambia de sitio. */
 function marca(x, ahora) {
   const g = x.hay && giro(x.cambio, ahora);
-  return g ? html`<span class="tb-giro tb-giro-${g.tono}" role="img" aria-label="${g.dice}" title="${g.dice}">${g.signo}</span>` : '';
+  if (!g) return '';
+  const { grado, dice } = gradoDe(x, g.tono), todo = [g.dice, dice].filter(Boolean).join('; ');
+  return html`<span class="tb-giro tb-giro-${g.tono} tb-giro-${grado}" role="img" aria-label="${todo}" title="${todo}">${g.signo}</span>`;
 }
 /** Una enfermedad que ya lleva la semana y su cambio en un renglón: cuántos departamentos están en rojo va al pie del tema y en su ventana. */
 const sinSitio = (x) => Boolean(x.variacion || x.enSemana);
@@ -121,8 +124,8 @@ const RUMBO = { peor: ['▲', 'empeora'], mejor: ['▼', 'mejora'] };
 /** Qué manda y hacia dónde va: con cinco temas en rojo, es lo que dice por dónde empezar. */
 function porQue(c, ahora) {
   if (!c.mandan.length) return '';
-  const rumbo = rumboDelTema(c, ahora), [signo, dice] = RUMBO[rumbo] || [];
-  return html`<small class="tb-manda"><span class="tb-manda-que">${c.mandan[0].corto}</span>${signo ? html` <b class="tb-rumbo-${rumbo}" title="${c.mandan[0].corto}: ${dice}"><span aria-hidden="true">${signo}</span><span class="visually-hidden"> ${dice}</span></b>` : ''}${c.parcial ? html` · <span class="tb-parcial">falta otro dato</span>` : ''}</small>`;
+  const rumbo = rumboDelTema(c, ahora), [signo, dice] = RUMBO[rumbo] || [], grado = rumbo === 'peor' ? gradoDelTema(c) : 'gris';
+  return html`<small class="tb-manda"><span class="tb-manda-que">${c.mandan[0].corto}</span>${signo ? html` <b class="tb-rumbo-${rumbo} tb-giro-${grado}" title="${c.mandan[0].corto}: ${dice}"><span aria-hidden="true">${signo}</span><span class="visually-hidden"> ${dice}</span></b>` : ''}${c.parcial ? html` · <span class="tb-parcial">falta otro dato</span>` : ''}</small>`;
 }
 /** Donde solo iba la marca, sin ella el botón quedaba vacío: «1 de 1», «0 de 5» o, si nada tiene un color propio, la palabra. */
 const sinMarca = (c) => (c.cuentan.length ? cuantosMandan({ ...c, uso: 'peor' }).cuantos : c.palabra.toLowerCase());

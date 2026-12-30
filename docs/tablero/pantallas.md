@@ -36,8 +36,8 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
   no la da: no se pone un porcentaje propio.
 * **Un rojo o un naranja nunca queda solo en el detalle.** Si ninguno de los dos números lo explica, o si ese número hoy falta, la
   tarjeta lo nombra debajo (`otrosAltos`). Una laguna glaciar se nombra desde amarillo, a pedido del equipo; las verdes van plegadas en su detalle, con su estado.
-* **Subió, bajó o sigue igual.** Al lado del número, ▲ rojo si empeoró, ▼ verde si mejoró y – ámbar si no cambió. El color dice si es
-  peor o mejor y la flecha hacia dónde fue: menos camas libres es ▼ rojo. Sin una lectura anterior comparable no hay marca (`giro`).
+* **Subió, bajó o sigue igual.** Al lado del número, ▲, ▼ o – si no cambió. La flecha dice hacia dónde fue y el color, qué tan grande es lo
+  que empeora: gris si mejora o es poco, ámbar si es medio y rojo si es alto, según los [umbrales propuestos](umbrales/README.md) (`gradoDe`). Sin una lectura anterior comparable no hay marca (`giro`).
 * **Lo que nadie publica no lleva renglón.** El propietario pidió quitar los avisos de electricidad y de fallecidos por lluvias: cuando haya cifra, entra como un número más. La de electricidad ya llega de OSINERGMIN; si un día no responde, se dice. No cuenta en «Dónde coinciden».
 * **Al tocar un tema** se abren sus números con su explicación, sus filas y dónde pasa: departamento y, al abrirlo, provincias. Al tocar una
   fila, sus lugares, su hora y su fuente.
