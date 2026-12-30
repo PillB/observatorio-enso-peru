@@ -22,7 +22,7 @@ from tools import tablero_legible as legible
 DOC = json.loads((ROOT / "public/assets/tablero/alimentos/panorama.json").read_text(encoding="utf-8"))
 EL_30 = datetime(2026, 12, 30, 15, tzinfo=timezone.utc)
 RUTA = "#/publico/alimentos"
-MENU = ["Cómo amaneció", "Alimentos y combustibles", "Lo que viene", "Datos públicos"]
+MENU = ["Cómo amaneció", "Alimentos", "Lo que viene", "Datos públicos"]
 
 
 def test_los_calculos_con_node():
@@ -65,8 +65,8 @@ def test_sale_entre_las_dos_pantallas_y_se_va_y_se_vuelve_por_el_mismo_menu(pagi
     page.locator(".tb-cab:visible nav a", has_text="Lo que viene").click()
     page.locator(".tb-cab:visible nav a[aria-current=page]", has_text="Lo que viene").wait_for()
     assert menu(page) == completo
-    page.locator(".tb-cab:visible nav a", has_text="Alimentos y combustibles").click()
-    expect(page.locator(".tb-cab:visible nav a[aria-current=page]")).to_have_text("Alimentos y combustibles")
+    page.locator(".tb-cab:visible nav a", has_text="Alimentos").click()
+    expect(page.locator(".tb-cab:visible nav a[aria-current=page]")).to_have_text("Alimentos")
 
 
 @pytest.mark.browser
@@ -89,24 +89,25 @@ def test_un_tema_cambia_el_mapa_un_departamento_su_detalle_y_la_direccion_guarda
     expect(page.locator(".ali-mapa h2")).to_have_text("Riesgo de cultivos por clima")
     page.locator(".ali-mapa path[data-depto='20']").click()
     expect(page.locator(".ali-depto h2")).to_have_text("Piura")
-    expect(page.locator(".ali-ficha", has_text="Vías de acceso")).to_contain_text("4 de 6 entradas cerradas")
+    expect(page.locator(".ali-ficha", has_text="Vías de acceso")).to_contain_text("1 de 6 entradas cerradas")
 
 
 @pytest.mark.browser
-def test_el_dia_que_vencen_las_vias_se_dice_y_salen_de_la_suma(pagina):
+def test_el_dia_que_vencen_las_vias_se_dice_y_tumbes_sigue_primero(pagina):
     page = pagina()  # 4 de enero
-    expect(page.locator(".ali-frase")).to_contain_text("Al 29 dic, y sin dato más nuevo")
+    expect(page.locator(".ali-frase")).to_contain_text("al 30 dic y sin confirmar desde entonces: Tumbes")
     expect(page.locator(".ali-temas .tb-tema", has_text="Vías de acceso")).to_contain_text("Atrasado")
-    expect(page.locator(".ali-mapa")).to_contain_text("No se suma por atrasado: Vías de acceso")
+    expect(page.locator(".ali-ranking tbody tr").first).to_contain_text("Tumbes")
+    expect(page.locator(".ali-ranking thead")).to_contain_text("al 30 dic")
 
 
 @pytest.mark.browser
 def test_con_la_pestana_abierta_pasa_a_atrasado_sin_recargar(pagina):
     page = pagina(ahora=EL_30)
-    expect(page.locator(".ali-frase")).to_contain_text("Tumbes está aislado")
-    page.clock.set_fixed_time(datetime(2027, 1, 2, 15, tzinfo=timezone.utc))
+    expect(page.locator(".ali-frase")).to_contain_text("Según nuestro cálculo: Tumbes tiene muy alta probabilidad de aislamiento")
+    page.clock.set_fixed_time(datetime(2027, 1, 3, 15, tzinfo=timezone.utc))
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
-    expect(page.locator(".ali-frase")).to_contain_text("sin dato más nuevo")
+    expect(page.locator(".ali-frase")).to_contain_text("sin confirmar desde entonces")
 
 
 @pytest.mark.browser
@@ -129,3 +130,48 @@ def test_se_lee_en_cada_estilo(pagina, estilo, modo):
         page.locator(".ali-metodo summary").click()
         assert page.evaluate("[document.documentElement.dataset.estilo ?? null, document.documentElement.dataset.theme]") == [estilo, modo]
         assert len(legible.mide(page, "body")) >= 3 and legible.no_se_leen(page, "body") == []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("resto", ["/constructor", "/99/nada", "/toString/cultivos"])
+def test_una_direccion_mal_escrita_no_rompe_la_pagina(pagina, resto):
+    expect(pagina(resto, ahora=EL_30).locator(".ali-depto h2")).to_have_text("Tumbes")
+
+
+@pytest.mark.browser
+def test_si_el_mapa_llega_con_otra_forma_se_dice_y_la_lista_sigue(abre):  # noqa: F811
+    page, _, _ = abre("#/publico/dengue", ids=None)
+    page.route("**/assets/peru-map.json*", lambda r: r.fulfill(json={}))
+    page.goto(page.url.split("#")[0] + RUTA)
+    page.reload()
+    expect(page.locator(".ali-mapa")).to_contain_text("No llegó el mapa (llegó con otra forma). La lista está completa.")
+    assert page.locator(".ali-ranking tbody tr").count() == 25
+
+
+@pytest.mark.browser
+def test_si_falta_un_departamento_la_pagina_lo_dice_y_no_muestra_una_lista_incompleta(abre):  # noqa: F811
+    page, _, _ = abre("#/publico/dengue", ids=None)
+    sin_tumbes = {**DOC, "departamentos": [d for d in DOC["departamentos"] if d["codigo"] != "24"]}
+    page.route("**/alimentos/panorama.json*", lambda r: r.fulfill(json=sin_tumbes))
+    page.goto(page.url.split("#")[0] + RUTA)
+    page.reload()
+    expect(page.locator("#publica")).to_contain_text("no trae Tumbes")
+    assert page.locator(".ali-ranking").count() == 0
+
+
+@pytest.mark.browser
+def test_en_un_telefono_angosto_y_con_la_letra_al_doble_nada_se_sale(pagina):
+    page = pagina(ahora=EL_30, ancho=320, alto=640)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 320
+    page = pagina(ahora=EL_30, ancho=1366, alto=768)
+    page.evaluate("document.documentElement.style.fontSize = '200%'")
+    assert page.evaluate("document.documentElement.scrollWidth") <= 1366
+
+
+@pytest.mark.browser
+def test_en_papel_sale_la_lista_entera_y_como_se_calcula(pagina):
+    page = pagina(ahora=EL_30)
+    page.emulate_media(media="print")
+    page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    assert page.locator(".ali-corre").evaluate("(x) => x.scrollHeight <= x.clientHeight + 1")
+    assert page.locator(".ali-metodo dl").is_visible()

@@ -5,19 +5,32 @@ Página pública `#/publico/alimentos`. Junta cinco temas por departamento y dic
 
 ## Los niveles
 
-| Tema | 1, Vigilar | 2, Alto | 3, Aislado |
+| Tema | 1, Vigilar | 2, Alto | 3, Muy alto |
 |---|---|---|---|
-| Vías de acceso | Alguna entrada propia cerrada | La mitad o más | Ninguna carretera lo une a otro departamento |
-| Precio de los alimentos | La canasta sube en un año 2 puntos más que la del país | 4 puntos más | |
+| Vías de acceso | Alguna entrada propia cerrada, o todas restringidas | Cerrada la mitad o más | Cerradas todas |
+| Precio de los alimentos | Los precios de todo el consumo suben en un año 2 puntos más que en el país | 4 puntos más | |
 | Combustible | Rige la emergencia nacional | Además hay una para ese departamento | |
 | Producción agrícola | Una o dos caídas graves de un alimento básico | Tres o más | |
 | Cultivos por clima | Algún cultivo con 30 % de su área en riesgo alto o muy alto | 30 % en muy alto | |
 
 * **Entrada:** una ruta nacional que cruza el límite del departamento. No se mira si se llega a Lima. Cuenta como cerrada si hay un corte
-  entre las capitales de las dos provincias que une. Una vía departamental o una trocha puede seguir abierta.
-* **Precio:** se agrega 1 si la inseguridad alimentaria pasa de 28,6 %, sin pasar de 2. La canasta es una estimación: la línea de pobreza de
+  entre las capitales de las dos provincias que une. Una vía departamental o una trocha puede seguir abierta. El MTC cuenta tramos y esta
+  página, entradas: son cifras distintas.
+* **«Aislado» no se dice.** Si queda una vía, por menor que sea, el lugar no está aislado: tiene «muy alta probabilidad de aislamiento». La
+  página lo deduce de sus entradas, dice que es un cálculo del equipo y nombra la vía que queda. La declaración del Gobierno sobre Tumbes va
+  aparte, con su fecha y su enlace. De Arequipa solo se cuentan las entradas.
+* **Precio:** es el alza de precios de todo el consumo en la ciudad que le toca, la misma que lee `ext_inei.py`. Se agrega 1 si la inseguridad alimentaria pasa de 28,6 %, sin pasar de 2. La canasta es una estimación: la línea de pobreza de
   2025, por el alza de precios de la ciudad que le toca, para cuatro personas.
-* **Caída grave:** 10 % y 500 toneladas o más frente al año anterior, con puntos por la caída, las toneladas y su peso en el país.
+* **Caída grave:** un alimento básico que cae 10 % o más de enero a setiembre frente al año anterior, pierde 2 000 toneladas o más, pesa en el
+  país o en su departamento y suma 5 puntos o más.
+
+  | Puntos | Caída | Toneladas perdidas | Peso antes de la caída |
+  |---|---|---|---|
+  | 1 | 10 % | 2 000 | 3 % del país o 5 % de los básicos del departamento |
+  | 2 | 20 % | 10 000 | 10 % del país o 15 % del departamento |
+  | 3 | 35 % | 50 000 | |
+
+  El nivel mira cada producto y no el valor total: en Tacna el valor cae 54,5 % y ningún alimento básico cumple la regla.
 
 ## La suma
 
@@ -25,20 +38,25 @@ Va de 0 a 11: 3 de las vías y 2 de cada uno de los otros. Los temas pesan casi 
 
 * **Un tema sin dato no vale cero.** Sale de la suma y del máximo, y el lugar lleva un asterisco: Loreto, sin carretera al resto del país, se
   mide sobre 8. El orden y el tono del mapa usan la parte alcanzada, no la suma a secas.
-* **Un tema atrasado tampoco se suma.** Sigue a la vista, con «Atrasado» y su fecha.
-* Lo que ya está aislado va siempre primero.
+* **Un tema atrasado tampoco se suma,** salvo las vías. Sigue a la vista, con «Atrasado» y su fecha.
+* **Que un dato venza no quita una alerta de vías.** Un cierre sigue contando con su fecha y «sin confirmar» hasta que un reporte más nuevo diga
+  otra cosa. Lo que figuraba sin cierre, en cambio, pasa a «sin dato».
+* Lo que no tiene ninguna entrada nacional abierta va siempre primero.
 
 ## Los datos
 
 `public/assets/tablero/alimentos/panorama.json` (`tablero-alimentos/1`) es **una foto del 30 de diciembre de 2026**. Se preparó fuera de este
 repositorio, y todavía no hay un programa que la renueve.
 
+`alimentos-documento.js` la revisa antes de calcular. Si falta un departamento, una fecha o un estado conocido, la página dice cuál y no
+muestra una lista incompleta. Un número que falta se lee «sin dato», nunca 0.
+
 | Fuente | Vence a los |
 |---|---|
 | MTC, vías interrumpidas | 2 días |
 | MINEM, normas de emergencia | 7 días |
 | SENAMHI, riesgo agroclimático del mes | 10 días |
-| INEI, precios de 26 ciudades | 75 días |
+| INEI, precios de 26 ciudades | 36 días, como `ext_inei.py` |
 | MIDAGRI, El Agro en Cifras | 125 días |
 | INEI, línea de pobreza e inseguridad alimentaria de 2025 | 550 días |
 
@@ -49,6 +67,7 @@ por provincia tienen su lugar en el detalle de Combustible, y esta página enlaz
 
 | Archivo | Qué hace |
 |---|---|
+| `publico/alimentos-documento.js` | Revisa el documento y el mapa antes de usarlos |
 | `publico/alimentos-modelo.js` | Niveles, suma, vigencia y textos. Sin HTML |
 | `publico/alimentos-vistas.js` | Dibuja |
 | `publico/alimentos.js` | Pide el documento, atiende los toques y revisa cada hora qué se atrasó |

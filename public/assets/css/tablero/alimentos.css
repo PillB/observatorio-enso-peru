@@ -26,7 +26,7 @@
 [data-subpestana=alimentos] .ali-tabla th:first-child { text-align: left; }
 [data-subpestana=alimentos] .ali-tabla abbr { text-decoration: none; }
 [data-subpestana=alimentos] .ali-tabla .ali-suma { font-variant-numeric: tabular-nums; }
-[data-subpestana=alimentos] .ali-tabla .ali-viejo { opacity: 0.55; }
+[data-subpestana=alimentos] .ali-tabla thead small { display: block; font-weight: 400; }
 /* Con el fondo gris, el naranja de un nivel no llegaba a 3 a 1: la fila elegida se marca con su raya. */
 [data-subpestana=alimentos] .ali-tabla .ali-elegido th { box-shadow: inset 0.25rem 0 var(--brand); }
 [data-subpestana=alimentos] .ali-tabla .ali-elegido :is(th, td) { border-block: 2px solid var(--brand); }
@@ -62,4 +62,6 @@
 @media screen and (min-width: 1100px) { [data-subpestana=alimentos] .ali-arriba { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) minmax(0, 1fr); } }
 /* En una pantalla de escritorio lo de arriba entra sin desplazarse: la lista se recorre dentro de su cuadro. */
 @media screen and (min-width: 1100px) and (min-height: 600px) { [data-subpestana=alimentos] .ali-arriba { height: clamp(34rem, 100dvh - 9.2rem, 56rem); } [data-subpestana=alimentos] :is(.ali-corre, .tb-mapa-caja) { min-height: 0; max-height: none; } [data-subpestana=alimentos] .ali-arriba .tb-panel { overflow: auto; } }
-@media print { [data-subpestana=alimentos] .ali-corre { max-height: none; overflow: visible; } }
+/* El menú va en el renglón del título, como en «Cómo amaneció»: deja más alto para el mapa y la lista. */
+@media screen and (min-width: 1100px) { .tb-cab:has(~ [data-subpestana=alimentos]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; } .tb-cab:has(~ [data-subpestana=alimentos]) .tb-cab-2 { flex: 1 1 auto; margin: 0; } }
+@media print { [data-subpestana=alimentos] .ali-arriba { display: block; height: auto; } [data-subpestana=alimentos] :is(.tb-panel, .ali-corre) { flex: none; height: auto; max-height: none; min-height: 0; overflow: visible; } [data-subpestana=alimentos] .tb-mapa-caja { height: 28rem; } }

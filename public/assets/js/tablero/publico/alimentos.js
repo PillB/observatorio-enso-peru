@@ -2,21 +2,18 @@
 // El documento es una foto con fecha: cómo se arma y quién lo renueva, en docs/tablero/alimentos.md.
 import { $, $$, html } from '../../lib/dom.js';
 import { HORA } from '../tiempo.js';
-import { direccion, panorama, pedido } from './alimentos-modelo.js';
+import { revisa, revisaMapa } from './alimentos-documento.js';
+import { direccion, panorama, pedido, TEMAS } from './alimentos-modelo.js';
 import { departamento, mapa, metodo, ranking, temas } from './alimentos-vistas.js';
 import { pide } from './dengue-geo.js';
 
-const ESQUEMA = 'tablero-alimentos/1';
-
 async function documento() {
-  const doc = await pide('assets/tablero/alimentos/panorama.json');
-  if (doc.schema !== ESQUEMA) throw new Error(`panorama.json vino con otro formato (${doc.schema})`);
-  return doc;
+  return revisa(await pide('assets/tablero/alimentos/panorama.json'), TEMAS.flatMap((t) => t.fuentes));
 }
 
 async function pideMapa(geo) {
   try {
-    geo.pais = await pide('assets/peru-map.json');
+    geo.pais = revisaMapa(await pide('assets/peru-map.json'));
   } catch (e) {
     geo.falla = e.message;
   }
@@ -82,6 +79,8 @@ function vigila(e) {
     e.p = panorama(e.p.doc, Date.now());
     pinta(e);
   };
+  const abreMetodo = () => { if (e.caja.isConnected) $('.ali-metodo', e.caja).open = true; else globalThis.removeEventListener('beforeprint', abreMetodo); };
+  globalThis.addEventListener('beforeprint', abreMetodo); // en papel no se puede tocar para abrirlo
   const cada = setInterval(mira, HORA);
   document.addEventListener('visibilitychange', mira);
 }

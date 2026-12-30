@@ -15,5 +15,5 @@ export const SUBPESTANAS = [
   { id: 'medicinas', nombre: 'Medicinas', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
   { id: 'precios', nombre: 'Precios', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
   { id: 'protestas', nombre: 'Protestas', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
-  { id: 'alimentos', nombre: 'Alimentos y combustibles', carga: () => import('./publico/alimentos.js'), estilo: 'alimentos.css', antesDe: 2 },
+  { id: 'alimentos', nombre: 'Alimentos y combustibles', enMenu: 'Alimentos', carga: () => import('./publico/alimentos.js'), estilo: 'alimentos.css', antesDe: 2 },
 ];

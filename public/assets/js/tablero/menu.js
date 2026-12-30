@@ -3,10 +3,11 @@
 import { html } from '../lib/dom.js';
 import { PANTALLAS } from './acceso.js';
 
-/** Los renglones del menú en su orden. ``antesDe``: el número de la pantalla a cuya izquierda va, la vea o no la cuenta. */
+/** Los renglones del menú en su orden. ``antesDe``: el número de la pantalla a cuya izquierda va, la vea o no la cuenta. ``enMenu``: su nombre
+ * corto, porque el menú de pantallas comparte renglón con la franja y los botones. */
 export function renglones(ve, lista) {
   const pantallas = ve.map((n) => ({ orden: n, id: n, href: PANTALLAS[n].href, nombre: PANTALLAS[n].nombre }));
-  const entre = lista.filter((s) => s.antesDe).map((s) => ({ orden: s.antesDe - 0.5, id: s.id, href: `#/publico/${s.id}`, nombre: s.nombre }));
+  const entre = lista.filter((s) => s.antesDe).map((s) => ({ orden: s.antesDe - 0.5, id: s.id, href: `#/publico/${s.id}`, nombre: s.enMenu ?? s.nombre }));
   const resto = lista.length ? [{ orden: Infinity, id: 'publico', href: '#/publico', nombre: 'Datos públicos' }] : [];
   return [...pantallas, ...entre, ...resto].sort((a, b) => a.orden - b.orden || 0);
 }

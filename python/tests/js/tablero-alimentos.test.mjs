@@ -6,6 +6,7 @@ import test from 'node:test';
 
 const PUBLICO = new URL('../../../public/', import.meta.url), JS = new URL('assets/js/tablero/', PUBLICO);
 const { capa, panorama, pedido, TEMAS, vigente } = await import(new URL('publico/alimentos-modelo.js', JS));
+const { revisa, revisaMapa } = await import(new URL('publico/alimentos-documento.js', JS));
 const { departamento, mapa, ranking, temas } = await import(new URL('publico/alimentos-vistas.js', JS));
 const { renglones } = await import(new URL('menu.js', JS));
 const DOC = JSON.parse(readFileSync(new URL('assets/tablero/alimentos/panorama.json', PUBLICO), 'utf8'));
@@ -20,10 +21,10 @@ const doc = (departamentos, mas = {}) => ({ schema: 'tablero-alimentos/1', fuent
 const nivel = (tema, mas, docMas) => panorama(doc([sano('15', mas)], docMas), HOY).filas[0].temas[tema].nivel;
 const caida = { producto: 'Papa', variacion: -20, menosToneladas: 900 };
 
-test('las vías se miden por las entradas propias: ninguna, alguna, la mitad, aislado o sin carretera', () => {
+test('las vías se miden por las entradas propias: ninguna, alguna, la mitad, todas o sin carretera', () => {
   const con = (...e) => nivel('acceso', { acceso: { red: 'conectado', entradas: e.map(via) } });
   assert.deepEqual([con('abierta', 'restringida', 'abierta'), con('cerrada', 'abierta', 'abierta'), con('cerrada', 'abierta'), con('cerrada', 'cerrada', 'abierta')], [0, 1, 2, 2]);
-  assert.equal(nivel('acceso', { acceso: { red: 'aislado', entradas: [via('cerrada')] } }), 3);
+  assert.equal(con('cerrada'), 3);
   assert.equal(nivel('acceso', { acceso: { red: 'sin_via', entradas: [] } }), null);
 });
 
@@ -57,13 +58,13 @@ test('un tema sin dato no vale cero: ordena y pinta la parte de lo que se sabe, 
 
 test('el peor caso posible llega al tono más oscuro, y solo ese', () => {
   const ley = [{ texto: 'x', fecha: '2026-11-13', url: 'https://a.pe' }];
-  const todo = { acceso: { red: 'aislado', entradas: [via('cerrada')] }, canasta: { familia: 1, anual: 20, ciudad: 'X', serie: [1, 1] }, emergencia: ley, produccion: { valor: 0, caidas: [caida, caida, caida] }, cultivos: [AREA(0, 90)] };
+  const todo = { acceso: { red: 'conectado', entradas: [via('cerrada')] }, canasta: { familia: 1, anual: 20, ciudad: 'X', serie: [1, 1] }, emergencia: ley, produccion: { valor: 0, caidas: [caida, caida, caida] }, cultivos: [AREA(0, 90)] };
   const p = panorama(doc([sano('15'), sano('24', todo)]), HOY), c = capa(p, '');
   assert.deepEqual([p.maximo, p.filas[0].suma, c.deptos.get('24').tramo, c.deptos.get('15').tramo], [11, 11, 5, 0]);
 });
 
 test('lo aislado va primero aunque otro sume más', () => {
-  const p = panorama(doc([sano('15', { produccion: { valor: 0, caidas: [caida, caida, caida] }, cultivos: [AREA(0, 50)] }), sano('24', { acceso: { red: 'aislado', entradas: [via('cerrada')] } })]), HOY);
+  const p = panorama(doc([sano('15', { produccion: { valor: 0, caidas: [caida, caida, caida] }, cultivos: [AREA(0, 50)] }), sano('24', { acceso: { red: 'conectado', entradas: [via('cerrada')] } })]), HOY);
   assert.deepEqual(p.filas.map((f) => [f.codigo, f.suma]), [['24', 3], ['15', 4]]);
 });
 
@@ -72,19 +73,94 @@ test('una fuente vence al terminar su plazo, contado en Lima', () => {
   assert.deepEqual([vigente(f, Date.parse('2027-01-01T04:59:00Z')), vigente(f, Date.parse('2027-01-01T05:01:00Z'))], [true, false]);
 });
 
-test('con las vías atrasadas el tema se ve, dice «Atrasado», no se suma y el titular no lo afirma de hoy', () => {
-  const p = panorama(DOC, HOY + 4 * DIA), t = p.temas.find((x) => x.id === 'acceso'), tumbes = p.filas.find((f) => f.codigo === '24');
-  assert.equal(t.atrasado, true);
-  assert.deepEqual([p.maximo, tumbes.aislado, tumbes.de], [8, false, 8]);
-  assert.match(p.frase, /^Al 29 dic, y sin dato más nuevo: Tumbes/);
+const puesto = (p, codigo) => p.filas.findIndex((f) => f.codigo === codigo) + 1;
+test('que las vías venzan no baja a quien se quedó sin entrada: sigue primero, con su fecha y «sin confirmar»', () => {
+  for (const dias of [0, 2, 4, 12, 400]) assert.equal(puesto(panorama(DOC, HOY + dias * DIA), '24'), 1, `a los ${dias} días`);
+  const p = panorama(DOC, Date.parse('2027-01-03T15:00:00Z')), tumbes = p.filas[0];
+  assert.deepEqual([p.temas[0].atrasado, tumbes.aislado, tumbes.temas.acceso.nivel, p.maximo], [true, true, 3, 11]);
+  assert.match(p.frase, /al 30 dic y sin confirmar desde entonces: Tumbes tiene muy alta probabilidad/);
+  assert.match(plano(departamento(p, '24')), /única entrada nacional está cerrada; al 30 dic, sin confirmar/);
   assert.match(plano(temas(p, '')), /Atrasado MTC/);
-  assert.match(plano(mapa(p, '', { pais: null, falla: '' })), /No se suma por atrasado: Vías de acceso/);
+  assert.match(plano(ranking(p, '24')), /Vías al 30 dic/);
+});
+
+test('un «sin cierre» vencido ya no se afirma: queda sin dato, no en verde', () => {
+  const con = (fecha) => panorama(doc([sano('15')], { fuentes: DOC.fuentes.map((f) => ({ ...f, datosHasta: f.id === 'acceso' ? fecha : '2026-12-30' })) }), HOY).filas[0];
+  assert.deepEqual([con('2026-12-30').temas.acceso.nivel, con('2026-12-20').temas.acceso.nivel, con('2026-12-20').faltan], [0, null, ['Vías de acceso']]);
+});
+
+test('solo un reporte más nuevo quita la alerta de las vías', () => {
+  const con = (estado, fecha) => panorama(doc([sano('24', { acceso: { red: 'conectado', entradas: [via(estado)] } })], { fuentes: DOC.fuentes.map((f) => ({ ...f, datosHasta: f.id === 'acceso' ? fecha : '2027-01-05' })) }), Date.parse('2027-01-05T15:00:00Z')).filas[0].temas.acceso.nivel;
+  assert.deepEqual([con('cerrada', '2026-12-30'), con('abierta', '2027-01-05')], [3, 0]);
+});
+
+test('todas las entradas restringidas no es verde, y se dice cuántas', () => {
+  const con = (...e) => panorama(doc([sano('17', { acceso: { red: 'conectado', entradas: e.map(via) } })]), HOY).filas[0].temas.acceso;
+  assert.deepEqual(con('restringida', 'restringida', 'restringida'), { nivel: 1, dice: 'sus 3 entradas, restringidas' });
+  assert.deepEqual(con('restringida', 'abierta', 'abierta'), { nivel: 0, dice: '1 de 3 entradas restringidas; ninguna cerrada' });
+  assert.deepEqual(con('cerrada', 'restringida', 'restringida', 'abierta').dice, '1 de 4 entradas cerradas; 2 restringidas');
+  const real = panorama(DOC, HOY).filas.find((f) => f.codigo === '17').temas.acceso; // con el reporte del MTC del 30 de diciembre
+  assert.deepEqual([real.nivel, real.dice], [1, 'sus 3 entradas, restringidas']);
+});
+
+const IDS = TEMAS.flatMap((t) => t.fuentes), copia = (cambia) => { const d = structuredClone(DOC); cambia(d); return revisa(d, IDS); };
+const de = (d, codigo) => d.departamentos.find((x) => x.codigo === codigo);
+test('si falta un departamento, un estado o una fecha, la página lo dice y no calcula', () => {
+  assert.throws(() => copia((d) => d.departamentos.splice(d.departamentos.findIndex((x) => x.codigo === '24'), 1)), /no trae Tumbes/);
+  assert.throws(() => copia((d) => d.departamentos.push(d.departamentos[0])), /repite un departamento/);
+  assert.throws(() => copia((d) => { de(d, '20').acceso.entradas[0].estado = 'quizá'; }), /Piura trae un estado desconocido/);
+  assert.throws(() => copia((d) => { de(d, '24').acceso.entradas = []; }), /Tumbes no trae sus entradas/);
+  assert.throws(() => copia((d) => { d.fuentes[0].datosHasta = '30/12/2026'; }), /«acceso» no trae hasta qué día/);
+  assert.throws(() => revisa({}, IDS), /otro formato/);
+});
+
+test('un número vacío se lee «sin dato», no «0 %», y una lista de cultivos vacía no detiene la página', () => {
+  const p = panorama(copia((d) => { de(d, '17').canasta.anual = null; de(d, '17').cultivos = []; de(d, '20').inseguridad = null; }), HOY), t = p.filas.find((f) => f.codigo === '17');
+  assert.deepEqual([t.temas.alimentos.nivel, t.temas.alimentos.dice, t.temas.cultivos.nivel], [null, 'sin dato del alza de precios', null]);
+  assert.match(plano(departamento(p, '17')), /Sin dato del alza de precios/);
+  assert.match(plano(departamento(p, '20')), /sin dato de inseguridad alimentaria/);
+});
+
+test('el mapa que llega con otra forma se rechaza al pedirlo', () => {
+  const bueno = JSON.parse(readFileSync(new URL('assets/peru-map.json', PUBLICO), 'utf8'));
+  assert.equal(revisaMapa(bueno), bueno);
+  for (const malo of [{}, null, { ...bueno, departments: bueno.departments.slice(1) }]) assert.throws(() => revisaMapa(malo), /otra forma/);
+});
+
+test('se nombra lo que dio el nivel: el cultivo, su categoría y la inseguridad alimentaria', () => {
+  const temasDe = (codigo) => panorama(DOC, HOY).filas.find((f) => f.codigo === codigo).temas;
+  assert.match(temasDe('21').cultivos.dice.replace(/\u00a0/g, ' '), /^quinua, 82 % de su área en riesgo muy alto$/);
+  assert.match(temasDe('20').alimentos.dice, /alza de precios de todo el consumo.*que sube un nivel$/);
+  assert.doesNotMatch(temasDe('24').alimentos.dice, /sube un nivel/); // 28,6 % no pasa del corte
+  assert.match(plano(departamento(panorama(DOC, HOY), '23')), /Ningún alimento básico con una caída grave.*El nivel no mira ese total/);
+});
+
+test('nada dice «aislado», y de Arequipa ni siquiera la probabilidad', () => {
+  const cerrado = { acceso: { red: 'conectado', entradas: [via('cerrada'), via('cerrada')] } }, p = panorama(doc([sano('04', cerrado), sano('24', cerrado)]), HOY);
+  const [aqp, tum] = ['04', '24'].map((c) => p.filas.find((f) => f.codigo === c).temas.acceso.dice);
+  assert.equal(aqp, 'sus 2 entradas nacionales están cerradas');
+  assert.equal(tum, 'muy alta probabilidad de aislamiento: sus 2 entradas nacionales están cerradas');
+  assert.match(p.frase, /^Según nuestro cálculo: Tumbes tiene muy alta probabilidad de aislamiento por carretera; Arequipa tiene cerradas/);
+  for (const c of ['04', '24']) assert.doesNotMatch(plano(departamento(p, c)) + plano(ranking(p, c)) + plano(mapa(p, '', { pais: null, falla: '' })), /aislad[oa]/i);
+});
+
+test('el mapa usa las palabras de su leyenda y marca también «Vigilar»', () => {
+  const geo = { pais: JSON.parse(readFileSync(new URL('assets/peru-map.json', PUBLICO), 'utf8')), falla: '' }, dibujo = String(mapa(panorama(DOC, HOY), 'acceso', geo));
+  assert.match(dibujo, /<title>Tumbes: muy alto, /);
+  assert.doesNotMatch(dibujo, /: (rojo|naranja|amarillo|sin aviso)/);
+  assert.match(dibujo, /class="tb-marca tb-en-1">●/);
+});
+
+test('un botón sin elegir dice «false», no vacío', () => {
+  const p = panorama(DOC, HOY), t = String(temas(p, 'acceso')) + ranking(p, '24');
+  assert.doesNotMatch(t, /aria-pressed=""/);
+  assert.deepEqual([(t.match(/aria-pressed="true"/g) || []).length, (t.match(/aria-pressed="false"/g) || []).length], [2, 28]);
 });
 
 test('con todo atrasado no queda ningún departamento en verde', () => {
   const p = panorama(DOC, HOY + 900 * DIA);
-  assert.equal(p.maximo, 0);
-  assert.ok([...capa(p, '').deptos.values()].every((v) => v === null));
+  assert.equal(p.maximo, 3); // solo persisten las vías cerradas
+  assert.ok([...capa(p, '').deptos.values()].every((v) => v === null || v.tramo > 0));
 });
 
 test('la foto publicada cuadra: 25 departamentos, áreas que suman 100 y la serie que termina en la canasta', () => {
@@ -93,14 +169,13 @@ test('la foto publicada cuadra: 25 departamentos, áreas que suman 100 y la seri
     assert.equal(d.canasta.serie.length, DOC.nacional.meses.length, d.codigo);
     assert.equal(d.canasta.serie.at(-1), d.canasta.familia, d.codigo);
     for (const c of d.cultivos || []) assert.ok(Math.abs(c.bajo + c.medio + c.alto + c.muyAlto - 100) < 0.5, `${d.codigo} ${c.cultivo}`);
-    assert.equal(d.acceso.red === 'aislado', d.acceso.entradas.length > 0 && d.acceso.entradas.every((e) => e.estado === 'cerrada'), d.codigo);
   }
   for (const f of DOC.fuentes) assert.match(f.url, /^https:\/\/[\w.]+\.gob\.pe\//);
   assert.deepEqual(TEMAS.flatMap((t) => t.fuentes).sort(), DOC.fuentes.map((f) => f.id).sort());
 });
 
 test('la dirección lleva departamento y tema en cualquier orden, y lo que no existe se ignora', () => {
-  assert.deepEqual(['20/cultivos', 'cultivos', '20', '99/nada', ''].map((r) => Object.values(pedido(r))), [['20', 'cultivos'], ['', 'cultivos'], ['20', ''], ['', ''], ['', '']]);
+  assert.deepEqual(['20/cultivos', 'cultivos', '20', '99/nada', '', 'constructor'].map((r) => Object.values(pedido(r))), [['20', 'cultivos'], ['', 'cultivos'], ['20', ''], ['', ''], ['', ''], ['', '']]);
 });
 
 test('en el menú va entre «Cómo amaneció» y «Lo que viene», también si la cuenta no ve una de las dos', () => {

@@ -5,16 +5,14 @@ import { fmtMonth, fmtNumber } from '../../lib/format.js';
 import { mapaPais, MARCA } from '../mapa.js';
 import { anchoDe, chip, enlace, luz } from '../piezas.js';
 import { fechaConAno, fechaCorta } from '../tiempo.js';
-import { capa, cuantos, dichaSuma, pct, TEMAS } from './alimentos-modelo.js';
+import { capa, cuantos, dichaSuma, NIVEL, pct, TEMAS } from './alimentos-modelo.js';
 
-/** Lo que dice cada nivel de este tablero. No son avisos oficiales: por eso van en contorno y con otra palabra que «Naranja» o «Rojo». */
-export const NIVEL = ['Sin señal', 'Vigilar', 'Alto', 'Aislado'];
 const luzDe = (nivel) => luz(nivel, nivel === null ? 'Sin dato' : NIVEL[nivel], true);
 const deCuando = (t) => html`${t.atrasado ? chip('atrasado', 'Atrasado') : ''} ${enlace(t.url, t.institucion)}, al ${fechaCorta(t.hasta)}`;
 
 // --- Los temas ----------------------------------------------------------------------------------------------------------
 
-/** «1 aislado · 2 alto · 8 vigilar»: cuántos departamentos hay en cada nivel. */
+/** «1 muy alto · 2 alto · 8 vigilar»: cuántos departamentos hay en cada nivel. */
 function reparto(filas, id) {
   const van = [3, 2, 1].map((n) => [n, filas.filter((f) => f.temas[id].nivel === n).length]).filter(([, k]) => k);
   return van.length ? html`<span class="ali-reparto">${van.map(([n, k]) => html`<span>${luzDe(n)} ${k} ${NIVEL[n].toLowerCase()}</span>`)}</span>` : '';
@@ -23,7 +21,7 @@ function reparto(filas, id) {
 const peorDe = (filas, id) => Math.max(...filas.map((f) => f.temas[id].nivel ?? 0));
 
 const tema = (p, elegido) => (t) => html`<li class="tb-tema" data-nivel="${peorDe(p.filas, t.id)}"><div class="tb-tema-cab"><h3>${t.nombre}</h3>${reparto(p.filas, t.id)}</div>
-  <div class="tb-kpi ${anchoDe([t])}"><button type="button" class="tb-num" data-tema="${t.id}" aria-pressed="${t.id === elegido}"><b>${t.grande}</b><span>${t.que}<small>${t.nota}</small></span></button></div>
+  <div class="tb-kpi ${anchoDe([t])}"><button type="button" class="tb-num" data-tema="${t.id}" aria-pressed="${String(t.id === elegido)}"><b>${t.grande}</b><span>${t.que}<small>${t.nota}</small></span></button></div>
   <p class="tb-nota">${deCuando(t)}</p></li>`;
 
 export const temas = (p, elegido) => html`<header><h2>Cinco temas</h2><span class="tb-nota">toque uno para verlo en el mapa</span></header><ul class="tb-temas">${p.temas.map(tema(p, elegido))}</ul>`;
@@ -35,8 +33,8 @@ const deNiveles = () => [3, 2, 1, 0].map((n) => muestra(`tb-m-${n}`, `${MARCA[n]
 const deSumas = () => [5, 4, 3, 2, 1].map((t) => muestra(`tb-m-t${t}`, `hasta ${20 * t}\u00a0%`)).concat(muestra('tb-m-t0', '0'));
 
 export function mapa(p, elegido, geo) {
-  const c = capa(p, elegido), t = p.temas.find((x) => x.id === elegido), viejos = p.temas.filter((x) => x.atrasado).map((x) => x.nombre);
-  const nota = t ? t.regla : html`El número es la suma de los temas al día, de 0 a ${p.maximo}; el tono, qué parte es del máximo posible con lo que se sabe. Con asterisco, falta algún tema. ${viejos.length ? html`<b>No se suma por atrasado: ${viejos.join(', ')}.</b> ` : ''}Borde grueso: aislado.`;
+  const c = capa(p, elegido), t = p.temas.find((x) => x.id === elegido), viejos = p.temas.filter((x) => !x.suma).map((x) => x.nombre);
+  const nota = t ? t.regla : html`El número es la suma de los temas al día, de 0 a ${p.maximo}; el tono, qué parte es del máximo posible con lo que se sabe. Con asterisco, falta algún tema. ${viejos.length ? html`<b>No se suma por atrasado: ${viejos.join(', ')}.</b> ` : ''}Borde grueso: sin ninguna entrada nacional abierta.`;
   return html`<header><h2>${c.titulo}</h2>${t ? html`<button type="button" class="tb-btn" data-tema="">Ver los temas juntos</button>` : html`<span class="tb-nota">toque un departamento</span>`}</header>
     <div class="tb-mapa-caja">${geo.pais ? mapaPais(c, geo.pais) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). La lista está completa.` : 'Cargando el mapa…'}</p>`}</div>
     <ul class="tb-leyenda-m" aria-label="Leyenda del mapa">${t ? deNiveles() : deSumas()}${muestra('tb-m-sd', 'Sin dato')}</ul>
@@ -45,21 +43,23 @@ export function mapa(p, elegido, geo) {
 
 // --- Dónde está peor --------------------------------------------------------------------------------------------------------
 
-const renglon = (p, depto) => (f) => html`<tr class="${f.codigo === depto ? 'ali-elegido' : ''}"><th scope="row"><button type="button" class="tb-link" data-ver="${f.codigo}" aria-pressed="${f.codigo === depto}">${f.nombre}</button></th>
-  ${p.temas.map((t) => html`<td class="${t.atrasado ? 'ali-viejo' : ''}">${luzDe(f.temas[t.id].nivel)}</td>`)}<td class="ali-suma"><b>${f.suma}</b>${f.faltan.length ? html`<small> de ${f.de}*</small>` : ''}</td></tr>`;
+const renglon = (p, depto) => (f) => html`<tr class="${f.codigo === depto ? 'ali-elegido' : ''}"><th scope="row"><button type="button" class="tb-link" data-ver="${f.codigo}" aria-pressed="${String(f.codigo === depto)}">${f.nombre}</button></th>
+  ${p.temas.map((t) => html`<td>${luzDe(f.temas[t.id].nivel)}</td>`)}<td class="ali-suma"><b>${f.suma}</b>${f.faltan.length ? html`<small> de ${f.de}*</small>` : ''}</td></tr>`;
 
-export const ranking = (p, depto) => html`<header><h2>Dónde está peor</h2><span class="tb-nota">de 25 departamentos</span></header>
-  <div class="ali-corre" role="region" tabindex="0" aria-label="Los 25 departamentos, del peor al mejor"><table class="tb-tabla ali-tabla"><thead><tr><th scope="col">Departamento</th>${p.temas.map((t) => html`<th scope="col"><abbr title="${t.nombre}">${t.corto}</abbr></th>`)}<th scope="col">Suma</th></tr></thead><tbody>${p.filas.map(renglon(p, depto))}</tbody></table></div>
+export const ranking = (p, depto) => html`<header><h2>Dónde está peor</h2><span class="tb-nota">primero, lo que no tiene ninguna entrada nacional abierta; después, la parte alcanzada de lo que se sabe</span></header>
+  <div class="ali-corre" role="region" tabindex="0" aria-label="Los 25 departamentos, del peor al mejor"><table class="tb-tabla ali-tabla"><thead><tr><th scope="col">Departamento</th>${p.temas.map((t) => html`<th scope="col"><abbr title="${t.nombre}">${t.corto}</abbr>${t.atrasado ? html`<small>al ${fechaCorta(t.hasta)}</small>` : ''}</th>`)}<th scope="col">Suma</th></tr></thead><tbody>${p.filas.map(renglon(p, depto))}</tbody></table></div>
   <p class="tb-nota ali-clave">${[3, 2, 1, 0, null].map((n) => html`<span>${luzDe(n)} <span aria-hidden="true">${n === null ? 'Sin dato' : NIVEL[n]}</span></span>`)}${p.filas.some((f) => f.faltan.length) ? html`<span>* le falta un tema: la suma es sobre lo que se sabe</span>` : ''}</p>`;
 
 // --- Un departamento --------------------------------------------------------------------------------------------------------
 
 const ESTADO = { cerrada: ['Cerrada', 3], restringida: ['Restringida', 1], abierta: ['Sin cierre', 0] };
+const enlaces = (l) => l.map(([n, u], k) => html`${k ? ', ' : ''}${enlace(u, n)}`);
+const viaMenor = (d) => (d.acceso.menor && d.acceso.entradas.every((e) => e.estado === 'cerrada') ? html`<p><b>Vía que queda:</b> ${d.acceso.menor.nombre}. ${d.acceso.menor.dice}</p>` : '');
 const entrada = (e) => html`<li>${luz(ESTADO[e.estado][1], '', false)} <b>${ESTADO[e.estado][0]}</b> desde ${DEP_NAMES[e.desde]} por ${e.ruta} <small>(${e.tramo.join(' a ')})</small></li>`;
 
 function hechos(doc, depto) {
   const suyos = doc.hechos.filter((h) => h.departamentos.includes(depto));
-  return suyos.length ? html`<section class="ali-hechos"><h3>Lo último</h3><ul>${suyos.map((h) => html`<li><b>${fechaCorta(h.fecha)}</b> ${h.texto} ${h.fuentes.map(([n, u], k) => html`${k ? ', ' : ''}${enlace(u, n)}`)}</li>`)}</ul></section>` : '';
+  return suyos.length ? html`<section class="ali-hechos"><h3>Lo último</h3><ul>${suyos.map((h) => html`<li><b>${fechaCorta(h.fecha)}</b> ${h.texto} ${enlaces(h.fuentes)}</li>`)}</ul></section>` : '';
 }
 
 /** La canasta en 25 meses, en una línea. Los números de los extremos van escritos: la línea sola no se lee. */
@@ -77,10 +77,10 @@ function cultivo(c) {
 }
 
 const PANELES = {
-  acceso: (d) => (d.acceso.entradas.length ? html`<ul class="ali-lista">${d.acceso.entradas.map(entrada)}</ul>` : ''),
-  alimentos: (d, doc) => html`<p><b>S/ ${fmtNumber(d.canasta.familia)}</b> al mes para cuatro personas; en el país, S/ ${fmtNumber(doc.nacional.canasta.familia)}.</p>${serie(d.canasta, doc.nacional.meses)}`,
+  acceso: (d) => (d.acceso.entradas.length ? html`<ul class="ali-lista">${d.acceso.entradas.map(entrada)}</ul>${viaMenor(d)}` : ''),
+  alimentos: (d, doc) => (d.canasta.familia === null || d.canasta.serie.length !== doc.nacional.meses.length ? '' : html`<p>Canasta estimada con esa alza: <b>S/ ${fmtNumber(d.canasta.familia)}</b> al mes para cuatro personas; en el país, S/ ${fmtNumber(doc.nacional.canasta.familia)}.</p>${serie(d.canasta, doc.nacional.meses)}`),
   combustible: (d, doc) => html`<ul class="ali-lista">${[...d.emergencia, ...doc.nacional.emergencia].map((e) => html`<li><b>${fechaCorta(e.fecha)}</b> ${enlace(e.url, e.texto)}</li>`)}</ul><p class="tb-nota">No hay un dato público de cuánto combustible queda por provincia. <a href="#/publico/combustible">Ver el detalle de Combustible</a></p>`,
-  produccion: (d) => (d.produccion ? html`<p>Valor de enero a setiembre: <b>${pct(d.produccion.valor)}</b> frente al año anterior.</p>${d.produccion.caidas.length ? html`<ul class="ali-lista">${d.produccion.caidas.map((c) => html`<li><b>${c.producto}</b> ${pct(c.variacion)}: ${fmtNumber(c.menosToneladas)} toneladas menos</li>`)}</ul>` : ''}` : ''),
+  produccion: (d) => (d.produccion ? html`<p>Valor de toda la producción agrícola, de enero a setiembre: <b>${pct(d.produccion.valor)}</b> frente al año anterior. El nivel no mira ese total, sino cada alimento básico.</p>${d.produccion.caidas.length ? html`<ul class="ali-lista">${d.produccion.caidas.map((c) => html`<li><b>${c.producto}</b> ${pct(c.variacion)}: ${fmtNumber(c.menosToneladas)} toneladas menos</li>`)}</ul>` : ''}` : ''),
   cultivos: (d) => (d.cultivos ? html`<ul class="ali-cultivos">${d.cultivos.map(cultivo)}</ul><p class="tb-nota ali-clave">${PARTES.map(([k, n]) => html`<span><i class="ali-r-${k}"></i>${n}</span>`)}<span>La cifra junta alto y muy alto.</span></p>` : html`<p>Los mapas del SENAMHI cubren arroz, cacao, café, frijol, maíz, palta, papa, pastos y quinua. En ${DEP_NAMES[d.codigo]} no trazan ninguno.</p>`),
 };
 
