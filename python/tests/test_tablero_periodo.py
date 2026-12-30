@@ -281,10 +281,23 @@ def test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo(abre, request, d
     assert _se_salen(page, ancho, False) == [] and page.evaluate(ENCIMADOS) == []
 
 
+@pytest.mark.parametrize("periodo", ["hoy", "temporada"])
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_la_luz_en_grande_entra_en_la_sala_con_un_dia_de_verdad(abre, request, dia_29, letra, periodo):  # noqa: F811
+    page, _ = abre(dia_29, ancho=1920, alto=1080, nav=request.getfixturevalue(letra), periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    _en_sala(page)
+    tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
+    assert re.search(r"(9|710)\s+cortes de luz", tarjeta.locator(".tb-kpi [data-kpi=luz]").inner_text())
+    for nombre in ("Alimentos", "Papa", "Energía"):
+        assert tarjeta.get_by_text(nombre, exact=True).last.is_visible(), nombre
+    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+
+
 def test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio(abre, dia_29):  # noqa: F811
     """Allí se decía «7302 t al día, en promedio; · al 26 dic», sin el cambio."""
     page, _ = abre(dia_29, ancho=1920, alto=1080, periodo="semana", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
-    luz, alimentos, papa = (t.replace("\xa0", " ").strip() for t in page.locator(".tb-en-linea .tb-entero").all_inner_texts())
-    assert luz == "registros de cortes; 65 son de una sola falla, 26 dic; −7 (−4 %) vs. sem. antes, sin contarla"
+    alimentos, papa = (t.replace("\xa0", " ").strip() for t in page.locator(".tb-en-linea .tb-entero").all_inner_texts())
+    luz = page.locator(".tb-kpi [data-kpi=luz]").inner_text().replace("\xa0", " ")
+    assert re.search(r"registros de cortes de luz\s+−4 % sin contar 65 de una falla", luz), luz
     assert alimentos == "al día, en promedio; +354 (+5 %) vs. sem. antes · al 26 dic"
     assert papa == "el kilo, en promedio; +S/ 1,45 (+55 %) vs. sem. antes · al 26 dic"

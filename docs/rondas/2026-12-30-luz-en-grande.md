@@ -1,0 +1,46 @@
+# 2026-12-30 · Los cortes de luz, en grande como los de agua
+
+El equipo pidió que los cortes de luz se lean como los de agua, porque también son un servicio esencial. Antes iban en un renglón, junto a Alimentos y Papa.
+
+## Medidas
+
+Documento real del 29 de diciembre (`externo-20261229.json.gz`). Píxeles que se pasa la pantalla, en Chromium:
+
+| Pantalla | Antes | Dos renglones (elegida) | Los tres números en uno |
+|---|---|---|---|
+| 1366 × 768, «Hoy», letra ancha | 31 | 11 | 19 |
+| 1366 × 768, «Desde el 1 nov», letra ancha | 0 | 0 | 7 |
+| 1366 × 600, «Hoy» | 0 | 0 | 19 |
+| 1366 × 600, «Desde el 1 nov» | 0 | 0 | 8; con letra ancha, 11 |
+| Sala, los dos periodos, las dos letras | 0 | 0 | 0 |
+
+«Panel de control» y «Prensa» entran en las mismas pantallas con la elegida.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | La luz fue un renglón para que la pantalla no creciera; eso sigue mandando | `test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo` |
+| R1 | Meta: luz con cifra, nombre, retorno y hora, sin que ninguna pantalla se pase más que antes. Roles: UX, DOM y QRE | `test_la_luz_en_grande_entra_en_la_sala_con_un_dia_de_verdad` |
+| R2 | Una de cada cuatro fallas nunca recibe hora de retorno: se dice «sin hora de retorno» | `tablero-cinco-temas.test.mjs` |
+| R3 | Dos distribuciones dibujadas y medidas; arriba | Las medidas |
+| R4 | Abajo | Las pruebas que se nombran |
+| R5 | `temas.js`, `temas-vista.js`, `periodo-temas.js`, `tablero.css` | `tablero-cinco-temas.test.mjs`, `tablero-periodo.test.mjs` |
+| R6 | La primera versión se pasaba 15 px a 1366 × 600 y 24 en la sala; solo se vio con el documento real y la letra ancha | Las dos pruebas de pantalla de arriba |
+| R7 | Con 0, sin dato y con copia: ningún caso se pasa más que hoy | `tablero-cinco-temas.test.mjs` |
+
+## Decision red team
+
+### D1 — Dos renglones, con Alimentos y Papa en la media fila vacía
+
+Alternativas: los tres números en un renglón, descartada porque a 1366 × 600 se pasa 19 px; dejar luz en un renglón en ventanas bajas, descartada porque muchas portátiles quedan en ese alto y ahí no cambiaría nada.
+
+1. La tarjeta crece. Fixed: a 1366 × 768 crece 4 px como mucho, y con letra ancha baja 20; a 1366 × 600 y en la sala mide menos que antes.
+2. Se pierde Alimentos, Papa o Energía. Fixed: siguen a la vista en todos los tamaños. En ventanas bajas van en su versión corta: compensación T710.
+3. Con dos o cuatro cifras no hay media fila. Fixed: van debajo, como siempre (prueba de la media fila).
+4. «0, al menos» o «s/d, al menos» no dicen nada. Fixed: 0 dice «registrados», y sin dato va sin esa frase.
+5. Sin color parece que está bien. Trade-off T711.
+
+## Compensaciones
+
+- **T710.** Hasta 680 px de alto, «el kilo, +76 % en 4 sem» queda en su ventana y no en la tarjeta. «Energía: Suministro de gas natural en emergencia» dice «Gas en emergencia».
+- **T711.** Luz no tiene semáforo: el equipo no ha acordado un corte, y uno inventado diría más de lo que se sabe. Su ventana lo dice.
+- **T712.** Una falla que dejó muchos registros se dice sin su día («65 de una falla»); el día está en la ventana.

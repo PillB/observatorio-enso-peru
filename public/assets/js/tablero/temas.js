@@ -163,14 +163,18 @@ function enAgua({ lista }) {
   return dado(base, fmtNumber(i.valor), que, i, { largo: aparte.largo && juntos(que, aparte.largo), cambio: desdeAntes(i), aparte });
 }
 
+const TARDE = 'las empresas registran tarde: puede haber más';
 /** Las empresas registran tarde: cero es «ninguno registrado», y no que no hubo. Los de una copia van como atrasados, con su hora. */
 function enLuz({ lista }) {
   const i = dePais(lista, 'luz-cortes'), abiertos = dePais(lista, 'luz-abiertos');
-  const base = { id: 'luz', que: 'cortes de luz en 24 horas', lejos: 'cortes de luz', linea: 'Cortes de luz', breve: 'en 24 h, al menos', corto: 'en 24 horas, al menos: las empresas registran tarde;', certeza: 'ocurre' };
+  const base = { id: 'luz', que: 'cortes de luz en 24 horas', lejos: 'cortes de luz', corto: 'cortes de luz en 24 h', certeza: 'ocurre' };
   if (!lista.length) return null; // un documento de antes de esta fuente no la nombra
   if (!i || i.valor === null) return falta(base, i || lista[0]);
-  if (!vivo(i)) return viejo(base, fmtNumber(i.valor), i);
-  return dado(base, fmtNumber(i.valor), abiertos?.valor ? `en total, ${fmtNumber(abiertos.valor)} aún sin retorno` : '', i, { cambio: desdeAntes(i) });
+  const cifra = fmtNumber(i.valor);
+  if (!vivo(i)) return { ...viejo(base, cifra, i), extra: 'es una copia', largo: i.motivo };
+  if (!i.valor) return dado({ ...base, corto: 'cortes de luz registrados en 24 h' }, cifra, 'las empresas registran tarde', i, { largo: TARDE, cambio: desdeAntes(i) });
+  const abiertosDice = abiertos?.valor ? `en total, ${fmtNumber(abiertos.valor)} sin hora de retorno` : '';
+  return dado({ ...base, corto: `${base.corto}, al menos` }, cifra, abiertosDice, i, { largo: [abiertosDice, TARDE].filter(Boolean).join('; '), cambio: desdeAntes(i) });
 }
 
 function enVias({ lista }) {

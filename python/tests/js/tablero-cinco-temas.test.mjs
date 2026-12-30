@@ -132,9 +132,10 @@ test('el máximo de «Lo más crítico» es el de los temas que se cuentan, y no
 const cortesLuz = (codigo, valor, mas) => ind('luz-cortes', codigo, 'transporte', { valor, unidad: 'cortes', ...mas }), sinRetorno = (valor) => ind('luz-abiertos', 'PE', 'transporte', { valor });
 test('la electricidad entra como un número más de «Servicios esenciales», con su lista y su capa', () => {
   const l = [cortesLuz('PE', 8), sinRetorno(2), cortesLuz('14', 5), cortesLuz('20', 3)], x = tema('servicios', ...l).numeros.find((n) => n.id === 'luz');
-  assert.deepEqual([x.grande, x.que, x.extra], ['8', 'cortes de luz en 24 horas', 'en total, 2 aún sin retorno']);
+  assert.deepEqual([x.grande, x.que, x.extra, x.linea], ['8', 'cortes de luz en 24 horas', 'en total, 2 sin hora de retorno', undefined]);
   const [t] = cincoTemas(filas(...l)).filter((y) => y.id === 'servicios');
-  assert.match(texto(tarjeta(t, AHORA)).replace(/ :/g, ':'), /Cortes de luz: 8 en 24 horas, al menos: las empresas registran tarde; en total, 2 aún sin retorno/, 'va en su renglón, junto a Alimentos y Papa');
+  assert.match(texto(tarjeta(t, AHORA)), /8 cortes de luz en 24 h, al menos.*en total, 2 sin hora de retorno/, 'es una cifra grande, como la de agua, y no dice que esté completa');
+  assert.match(x.largo, /las empresas registran tarde/, 'el porqué del «al menos» va en su ventana');
   assert.deepEqual(dondeDe({ id: 'luz' }, filas(...l)).lugares.map((d) => [d.codigo, d.valor]), [['14', 5], ['20', 3]]);
   assert.equal(dondeDe({ id: 'luz' }, filas(cortesLuz('PE', 1), cortesLuz('14', 1))).lugares[0].que, '1 corte registrado en 24 horas');
   const doble = [cortesLuz('PE', 1), cortesLuz('12', 1), cortesLuz('19', 1)], uno = tema('servicios', ...doble).numeros.find((n) => n.id === 'luz');
@@ -143,12 +144,36 @@ test('la electricidad entra como un número más de «Servicios esenciales», co
   assert.deepEqual([deptos.size, deptos.get('01').dice, deptos.get('14').dice], [25, 'ningún corte registrado en 24 horas', '5 cortes registrados en 24 horas']);
 });
 
+test('la media fila que deja una cifra sola lleva los datos de un renglón; sin media fila, van debajo', () => {
+  const de = (...l) => String(tarjeta(cincoTemas(filas(...l)).find((y) => y.id === 'servicios'), AHORA));
+  const agua = ind('agua-cortes', 'PE', 'agua', { valor: 20 }), vias = ind('vias-cerradas', 'PE', 'transporte', { valor: 15 });
+  const canasta = ind('canasta', '15', 'alimentos', { valor: 8 });
+  const cifras = (h) => (h.match(/data-kpi="/g) || []).length;
+  const con = de(agua, vias, cortesLuz('PE', 8), canasta), sin = de(agua, vias, canasta);
+  assert.deepEqual([cifras(con), cifras(sin)], [3, 2]);
+  assert.ok(con.includes('tb-al-lado') && con.indexOf('tb-al-lado') < con.indexOf('tb-renglones'));
+  assert.ok(!sin.includes('tb-al-lado') && sin.indexOf('tb-en-linea') > sin.indexOf('tb-renglones'));
+  assert.equal(con.match(/data-lista="canasta"/g)?.length, sin.match(/data-lista="canasta"/g)?.length, 'no se pierde ni se repite');
+});
+
+test('si toda la lectura de luz falla, la emergencia de gas conserva sus lugares', () => {
+  const gas = { rango: 3, clase: 'evento', nombre: 'Suministro de gas natural en emergencia, 040-2026-MINEM-VMH' };
+  const caida = { estado: 'sin_dato', motivo: 'OSINERGMIN: no respondió', datosHasta: null };
+  const t = cincoTemas(filas(cortesLuz('PE', null, caida), ind('emergencia-suministro', '04', 'transporte', gas), ind('emergencia-suministro', '18', 'transporte', gas))).find((y) => y.id === 'servicios');
+  assert.deepEqual(t.mas.map((x) => x.titulo), ['Energía'], '«Electricidad» no se repite: ya lo dice su «s/d»');
+  const h = String(tarjeta(t, AHORA)), sin = (clase) => texto(h.replace(new RegExp(`<span class="${clase}">[^<]*</span>`, 'g'), ''));
+  assert.match(sin('tb-mas-breve'), /Energía : Suministro de gas natural en emergencia: 04 y 18$/);
+  assert.match(sin('tb-mas-largo'), /Gas en emergencia : 04 y 18$/, 'corta también dice que es una emergencia');
+});
+
 test('si OSINERGMIN no respondió se dice «s/d»; con una copia, su cifra va con el motivo, y los demás departamentos no quedan en cero', () => {
   const de = (...l) => tema('servicios', ...l).numeros.find((n) => n.id === 'luz');
   const caida = de(cortesLuz('PE', null, { estado: 'sin_dato', motivo: 'OSINERGMIN: no respondió', datosHasta: null }));
   assert.deepEqual([caida.grande, caida.extra, caida.hay], ['s/d', 'OSINERGMIN: no respondió', false]);
   const vieja = { estado: 'atrasado', motivo: 'Copia con datos hasta el 28/12 a las 05:52: OSINERGMIN no se pudo leer' }, x = de(cortesLuz('PE', 8, vieja));
-  assert.deepEqual([x.grande, x.viejo, x.extra], ['8', true, vieja.motivo]);
+  assert.deepEqual([x.grande, x.viejo, x.extra, x.largo], ['8', true, 'es una copia', vieja.motivo], 'en la tarjeta va corto; el motivo entero, en su ventana');
+  assert.ok(![caida, x, de(cortesLuz('PE', 0))].some((n) => /al menos/.test(n.corto)), '«0, al menos» o «s/d, al menos» no dicen nada');
+  assert.deepEqual([de(cortesLuz('PE', 0)).corto, de(cortesLuz('PE', 0)).extra], ['cortes de luz registrados en 24 h', 'las empresas registran tarde']);
   assert.equal(leeCapas(filas(cortesLuz('PE', 8, vieja), cortesLuz('14', 5, vieja))).luz.deptos.has('01'), false);
 });
 

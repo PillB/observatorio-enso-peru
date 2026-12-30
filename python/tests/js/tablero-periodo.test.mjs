@@ -106,7 +106,8 @@ test('65 registros de una sola falla cuentan en el total, y el cambio se mide si
   const { semana } = enCada('luz', luz({ ...SEMANA_DE_LUZ, juntos: [{ dia: '2026-12-26', cuantos: 65 }] }));
   assert.equal(semana.grande, '205'); // 6 × 20 + 85
   assert.equal(semana.velocidad, '0 (0 %) vs. sem. antes, sin la falla del 26 dic'); // 140 contra 140
-  assert.match(semana.extra, /65 son de una sola falla, 26 dic/);
+  assert.match(semana.extra, /65 de una falla/);
+  assert.match(semana.largo, /65 son de una sola falla, 26 dic/, 'qué día fue lo dice su ventana');
   assert.match(semana.que, /registros/);
   const sinDecirlo = enCada('luz', luz(SEMANA_DE_LUZ)).semana;
   assert.equal(sinDecirlo.velocidad, '+65 (+46 %) vs. sem. antes');
@@ -116,7 +117,7 @@ test('una falla de la semana de antes tampoco hace parecer que ahora mejora', ()
   const { semana } = enCada('luz', luz({ ...SEMANA_DE_LUZ, valores: dias(31, (k) => (k === 20 ? 85 : 20)), juntos: [{ dia: '2026-12-18', cuantos: 65 }] }));
   assert.equal(semana.grande, '140');
   assert.equal(semana.velocidad, '0 (0 %) vs. sem. antes, sin la falla del 18 dic');
-  assert.doesNotMatch(semana.extra, /una sola falla/);
+  assert.doesNotMatch(`${semana.extra} ${semana.largo}`, /una( sola)? falla/);
 });
 
 test('una tabla que se quedó atrás dice hasta qué día cuenta, y con un mes de atraso ya no da un total', () => {
@@ -228,10 +229,11 @@ test('lo que hay que saber de un número no se pierde al mirar un periodo: qué 
 test('una falla que empezó antes de medianoche es una sola, y dos fallas seguidas siguen siendo dos', () => {
   const con = (juntos) => enCada('luz', luz({ desde: '2026-11-28', dias: 1, valores: dias(31, (k) => 20 + (juntos.find((j) => j.dia === `2026-12-${String(k - 2).padStart(2, '0')}`)?.cuantos || 0)), juntos })).semana;
   const una = con([{ dia: '2026-12-25', cuantos: 1 }, { dia: '2026-12-26', cuantos: 65 }]);
-  assert.match(una.extra, /^66 son de una sola falla, 26 dic$/);
+  assert.match(una.extra, /^66 de una falla$/);
+  assert.match(una.largo, /66 son de una sola falla, 26 dic/);
   assert.equal(una.breve, '0 % sin contar 66 de una falla', 'la resta sigue siendo por día: quedan 140 contra 140');
   assert.match(una.velocidad, /, sin la falla del 26 dic$/);
-  assert.match(con([{ dia: '2026-12-25', cuantos: 12 }, { dia: '2026-12-26', cuantos: 11 }]).extra, /^23 son de una sola falla, 25 dic$/);
+  assert.match(con([{ dia: '2026-12-25', cuantos: 12 }, { dia: '2026-12-26', cuantos: 11 }]).largo, /23 son de una sola falla, 25 dic/);
   assert.match(con([{ dia: '2026-12-25', cuantos: 30 }, { dia: '2026-12-26', cuantos: 65 }]).breve, /95 de 2 fallas/);
   assert.match(con([{ dia: '2026-12-23', cuantos: 40 }, { dia: '2026-12-26', cuantos: 65 }]).breve, /105 de 2 fallas/);
 });
