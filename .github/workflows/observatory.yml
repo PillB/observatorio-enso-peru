@@ -254,7 +254,9 @@ jobs:
           ENSO_LLM_EXTRACT_URL: ${{ secrets.ENSO_LLM_EXTRACT_URL }}
           ENSO_LLM_EXTRACT_TOKEN: ${{ secrets.ENSO_LLM_EXTRACT_TOKEN }}
           # Clave de la API de interoperabilidad del SENAMHI (avisos meteorológicos; enso/senamhi_api.py). Opcional:
-          # sin ella, el nivel de los avisos sale de la copia del Perú de su página y de su GeoServer.
+          # sin ella, el nivel de los avisos sale de la copia del Perú de su página y de su GeoServer. La clave solo vale
+          # desde las IP registradas en la cuenta, y las de Actions cambian: va en el equipo del recolector del Perú
+          # (docs/servidor-peru.md, «Clave de la API del SENAMHI»), no aquí.
           SENAMHI_API_KEY: ${{ secrets.SENAMHI_API_KEY }}
           # Clave de config/noticias-retiradas.json (docs/operaciones.md, «Retirar una nota»). Sin notas en la lista no
           # hace falta; con notas y sin ella, la corrida publica los avisos oficiales y ninguna nota de prensa.

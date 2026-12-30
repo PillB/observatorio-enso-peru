@@ -286,7 +286,9 @@ function noDiceSiLlega(a, code) {
   return n ? `nombra ${n} sin decir qué partes` : 'no se pudo leer toda su lista de lugares';
 }
 
-const sinLeer = (n) => (n ? ` ${n === 1 ? 'Uno tiene' : `${n} tienen`} un nivel que no se pudo leer: puede ser más alto.` : '');
+/** Si el nivel de hoy ya es rojo, lo que no se pudo leer no puede ser más alto: el rojo es el máximo. */
+const masAlto = (yaRojo) => (yaRojo ? '' : ': puede ser más alto');
+const sinLeer = (n, yaRojo) => (n ? ` ${n === 1 ? 'Uno tiene' : `${n} tienen`} un nivel que no se pudo leer${masAlto(yaRojo)}.` : '');
 /** Lo que no entra en la cuenta y puede importar: un aviso que no dice en qué lugares y lo que ven los satélites. */
 function ademas({ sinLugar, detecciones }) {
   const d = detecciones.length, s = sinLugar.length;
@@ -301,7 +303,7 @@ export function lineaHoy(s, falta, code, now) {
   const hoy = s.hoy ? html` Nivel más alto hoy: ${nivelDe(s.hoy, code, now)}.` : '';
   const luego = s.luego ? html` ${s.hoy ? 'En' : 'Nivel más alto en'} los próximos días: ${nivelDe(s.luego, code, now, true)}.` : '';
   const quiza = s.quiza ? html` ${s.hoy || s.luego ? 'Otro' : 'El más alto'} ${noDiceSiLlega(s.quiza, code)}: ${nivelDe(s.quiza, code, now)}.` : '';
-  return html`${s.text}${hoy}${luego}${quiza}${sinLeer(s.unread)}${ademas(s)}`;
+  return html`${s.text}${hoy}${luego}${quiza}${sinLeer(s.unread, nivelEn(s.hoy, code, now)?.rank === ROJO)}${ademas(s)}`;
 }
 
 const itemsDe = (feed) => feed?.groups?.find((g) => g.id === 'alertas')?.items;
@@ -998,7 +1000,7 @@ function fraseLuego(a, hoy, luego, code, now) {
 }
 
 /** Lo que queda sin saber: un nivel que no se leyó o un aviso que no dice lugares. */
-const porSaber = ({ unread, sinLugar }) => [unread ? 'Hay avisos con un nivel que no se pudo leer: puede ser más alto.' : '',
+const porSaber = ({ unread, sinLugar }, yaRojo) => [unread ? `Hay avisos con un nivel que no se pudo leer${masAlto(yaRojo)}.` : '',
   sinLugar.length ? 'Hay avisos que no dicen en qué lugares.' : ''];
 
 /** El color del borde: el del nivel más alto. Si queda algo sin saber, solo el rojo, que ya no puede subir. */
@@ -1015,7 +1017,7 @@ function enBreveCon(s, duda, code, now) {
   const luego = nivelEn(s.luego, code, now, true);
   const sube = luego && luego.rank > (hoy?.rank ?? 0) ? luego : null;
   const quiza = nivelEn(s.quiza, code, now);
-  const dudas = porSaber(s);
+  const dudas = porSaber(s, hoy?.rank === ROJO);
   const partes = [s.text, hoy && `Nivel más alto hoy: ${hoy.label}.`, fraseLuego(s.luego, hoy, sube, code, now),
     quiza && `${hoy || luego ? 'Otro' : 'El más alto'}, que no dice si llega aquí: ${quiza.label}.`, ...dudas];
   return { texto: `${partes.filter(Boolean).join(' ')}${duda}`, rank: colorDe(dudas, [hoy, sube, quiza]) };

@@ -528,6 +528,31 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
 - Si la computadora se pierde o se comparte, revocar el token en GitHub
   (Settings → Developer settings → Fine-grained tokens).
 
+## Clave de la API del SENAMHI (opcional)
+
+El SENAMHI entrega una clave para su [API de interoperabilidad](https://observatorio.senamhi.gob.pe/investigadores/interoperabilidad/apis).
+Solo la acepta desde las direcciones de internet (IP) registradas en la cuenta. Las de GitHub Actions cambian en cada
+corrida y el n8n es de otra persona: el lugar de la clave es este equipo. Para probarla y guardarla, en la Terminal de la Mac:
+
+```bash
+cd ~/"Library/Application Support/ObservatorioENSO/recolector" && .venv/bin/python python/tools/senamhi_clave.py
+```
+
+La pide sin mostrarla y hace una sola consulta. Si el SENAMHI la acepta, la guarda en el `.env` de la instalación con el
+nombre `SENAMHI_API_KEY`; `ACTUALIZAR` la conserva. Con `--quitar` se borra.
+
+| Qué dice | Qué hacer |
+|---|---|
+| «El SENAMHI aceptó la clave» | Nada más: se usa desde esa noche |
+| «no está registrada en la cuenta» (403) | Escribir a atencionsistemas@senamhi.gob.pe y pedir que registren la dirección de este equipo. Si el proveedor de internet la cambia, pasará otra vez: conviene pedirle una IP fija |
+| «mal copiada o no existe» (401) | Copiarla otra vez del correo del SENAMHI |
+
+Cada noche el recolector pide ocho listas (avisos meteorológicos vigentes y emitidos, avisos de ríos vigentes y de los
+últimos dos días, avisos de lluvia a corto plazo vigentes y emitidos, última lluvia por estación y periodos del pronóstico
+climático) y el detalle de cada aviso de río vigente: 48 consultas como mucho, de las 1.000 del día. Las respuestas quedan en
+`data-peru`, en el grupo `senamhi-api`. **El sitio todavía no las usa:** primero se comparan con las fuentes de hoy. La clave
+no se sube ni aparece en los registros (`enso/senamhi_copia.py`). Al usar estos datos se cita «SENAMHI».
+
 ## Otras formas de correrlo
 
 | Opción | Costo | A favor | En contra |
