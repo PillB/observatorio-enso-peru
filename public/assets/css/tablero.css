@@ -920,6 +920,12 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 
 /* --- El ancho de cada sección (anchos.js) ------------------------------------------------------------------------------ */
 [data-borde] { display: none; }
+.tb-saltos-nada { visibility: hidden; }
+.tb-saltos .tb-hacia { display: inline-block; width: 1em; }
+.tb-saltos { margin: 0; padding-top: 0.2rem; border-top: 1px solid var(--line); font-size: 0.86rem; line-height: 1.3; }
+@media print { .tb-saltos { display: none; } } /* en el papel la lista sale entera */
+.tb-saltos button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0 0.3rem; min-height: 24px; cursor: pointer; }
+.tb-saltos button span:not(.tb-luz, .visually-hidden, .tb-hacia) { text-decoration: underline; text-underline-offset: 3px; }
 @media screen and (min-width: 1100px) and (min-height: 540px) {
   /* Empieza debajo de los títulos: encima, tapaba la flecha que pliega la sección de su derecha. */
   [data-borde] { display: grid; place-items: center; flex: 0 0 24px; margin-top: 2.6rem; margin-inline: calc((-24px - 0.6rem) / 2); z-index: 2; cursor: col-resize; touch-action: none; }
@@ -934,14 +940,17 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-p1.tb-anchos [data-seccion='afuera']:not(.tb-plegada) { container: afuera / inline-size; }
   @container afuera (max-width: 36rem) { .tb-p1 .tb-nums, .tb-p1 .tb-partido { grid-template-columns: minmax(0, 1fr); } }
   /* Con anchos propios la pantalla no crece: cada sección se corre por dentro (T540). Antes, angostar «Frente externo» alargaba toda la página y dejaba el mapa y lo interno estirados.
-     «Números arriba» queda como estaba: sus temas van en un renglón y no en una columna. */
+     «Con departamentos» se corre así siempre (T592): sus temas no entran en una ventana de 600 px. */
   /* Lo que se corre no empuja la página; una tira plegada, que no se corre, sí: en una ventana baja su estado de El Niño caía sobre «Lo próximo». */
-  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) > .tb-cols > .tb-panel { min-height: 20rem; }
-  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) { position: relative; /* sin ella, lo que solo lee un lector de pantalla se sale de la caja y alarga la página */ flex: 1 1 0px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; /* la sombra de abajo dice que hay más, también donde la barra se esconde */
-    background: linear-gradient(transparent, var(--bg-elev) 70%) bottom / 100% 2.4rem no-repeat local, linear-gradient(transparent, color-mix(in srgb, var(--fg) 38%, transparent)) left 0 bottom 1px / calc(100% - var(--tb-canal, 0rem)) 0.7rem no-repeat scroll; }
-  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-temas { padding-right: 0.5rem; scrollbar-gutter: stable; --tb-canal: 1.4rem; }
-  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-tema { flex-shrink: 0; }
-  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) :focus-visible { outline-offset: -3px; } /* por fuera, la caja recorta el marco */
+  :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) > .tb-cols > .tb-panel { min-height: 20rem; }
+  :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) { position: relative; /* sin ella, lo que solo lee un lector de pantalla se sale de la caja y alarga la página */ flex: 1 1 0px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  /* La sombra de abajo dice que hay más, también donde la barra se esconde. Qué temas son y de qué color, en su renglón (fuera-de-vista.js).
+     Va 2 px adentro: una caja mide 574,33 px, y al ras quedaba una raya de un píxel donde no falta nada (T593). */
+  :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques), :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) {
+    background: linear-gradient(transparent, var(--bg-elev) 70%) bottom / 100% 2.4rem no-repeat local, linear-gradient(transparent, color-mix(in srgb, var(--fg) 38%, transparent)) left 2px bottom 1px / calc(100% - var(--tb-canal, 0rem) - 4px) 0.7rem no-repeat scroll; }
+  :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-temas { padding-right: 0.5rem; scrollbar-gutter: stable; --tb-canal: 1.4rem; }
+  :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-tema { flex-shrink: 0; }
+  :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) :focus-visible, :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) :focus-visible { outline-offset: -3px; } /* por fuera, la caja recorta el marco */
   .tb-arrastra .tb-p1 [data-seccion='afuera']:not(.tb-plegada) { container: afuera / inline-size; }
   /* Más angosta que la de siempre ya no tiene que entrar entera: los renglones se separan. ``#pantallas``: gana a los que los juntan en una ventana baja. */
   @container afuera (max-width: calc(45.5vw - 3.06rem - 10px)) { /* menos de 46 partes de 100: la mitad entre 45 y 46, sin rellenos ni bordes. Solo en rem, el ancho de siempre también caía adentro */
@@ -950,6 +959,19 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
     #pantallas .tb-p1:not(.tb-d-tira, .tb-d-matriz) .tb-kpi .tb-num { line-height: 1.3; }
     #pantallas .tb-p1:not(.tb-d-tira, .tb-d-matriz) .tb-tema .tb-tema-mas { margin-top: 0.3rem; line-height: 1.35; }
   }
+  /* Con los temas arriba (T591): la tira de temas va entera, y es el mapa y lo interno lo que se corre por dentro. Antes la página crecía hasta 181 px, y sin cambiar ningún ancho. */
+  :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:has(.tb-mapa-y, .tb-bloques) > .tb-panel { min-height: 15rem; }
+  :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) { position: relative; flex: 1 1 0px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  /* Un renglón sin nada abierto queda en barras acostadas, y su alto les sirve a los demás: de pie, dejaba un hueco de 500 px a su derecha. */
+  #pantallas :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:not(:has(> .tb-panel:not(.tb-plegada))) { flex: none; min-height: 0; }
+  #pantallas :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:not(:has(> .tb-panel:not(.tb-plegada))) > .tb-plegada { flex: 1 1 auto; flex-flow: row wrap; align-items: center; gap: 0.2rem 1.2rem; padding-inline: 0.7rem; }
+  #pantallas :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:not(:has(> .tb-panel:not(.tb-plegada))) > .tb-plegada > header { flex: none; flex-flow: row nowrap; margin: 0; padding: 0; border: 0; }
+  #pantallas :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:not(:has(> .tb-panel:not(.tb-plegada))) > .tb-plegada h2 { writing-mode: horizontal-tb; }
+  #pantallas :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:not(:has(> .tb-panel:not(.tb-plegada))) > .tb-plegada .tb-peor { display: none; } /* la lista de al lado ya lo dice */
+  #pantallas :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:not(:has(> .tb-panel:not(.tb-plegada))) > .tb-plegada .tb-resumen { flex: 1 1 20rem; display: flex; flex-flow: row wrap; align-items: center; gap: 0.2rem 1.2rem; padding: 0; overflow: visible; }
+  #pantallas :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:not(:has(> .tb-panel:not(.tb-plegada))) > .tb-plegada .tb-resumen li { display: flex; align-items: center; gap: 0.35rem; }
+  #pantallas :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:not(:has(> .tb-panel:not(.tb-plegada))) > .tb-plegada .tb-resumen b { font-size: 0.95rem; }
+  #pantallas :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:not(:has(> .tb-panel:not(.tb-plegada))) > .tb-plegada > .tb-ejemplo { display: inline-block; margin: 0; align-self: center; }
   /* Con dos plegadas, cada tira deja casi todo el ancho a la que queda: su nombre de costado y su peor color. */
   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-panel.tb-plegada { flex-basis: 3.4rem; padding-inline: 0.3rem; align-items: center; }
   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada > header { flex-direction: column; align-items: center; border: 0; }
