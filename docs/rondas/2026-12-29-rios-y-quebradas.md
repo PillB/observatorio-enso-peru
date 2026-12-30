@@ -33,6 +33,7 @@ Pedido: buscar ríos y quebradas en fuentes oficiales, comprobar que estén vige
 7. El Callao queda sin ríos visibles. Fixed: el río del límite va en los dos lados, y el Rímac y el Chillón salen de la cartografía 1:500 000 (`test_en_el_callao…`).
 8. El borde del nombre tapaba medio Callao, también sin los ríos. Fixed: se limita al tamaño de la letra (`test_en_el_callao_el_nombre…`).
 9. En modo sala se veían los cauces sin leyenda ni advertencia, y los nombres de provincia tapaban el departamento. Fixed (`test_en_modo_sala…`).
+10. Al tocar un departamento, los cauces tapaban el color: 70 % en Lima y más de 40 % en casi todos. Fixed (`test_los_cauces_dejan_ver_el_color…`): mínimo por departamento y bordes más finos.
 
 ## Compensaciones
 

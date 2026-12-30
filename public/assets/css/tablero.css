@@ -306,8 +306,8 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-mapa-svg .tb-pines .tb-pin-n { fill: var(--pin-ink); stroke: none; }
 .tb-cauces { pointer-events: none; }
 .tb-mapa-svg .tb-cauces path { fill: none; stroke: var(--tb-agua); stroke-width: 1.4px; }
-.tb-mapa-svg .tb-cauces .tb-rio-a { fill: var(--tb-agua); fill-rule: evenodd; stroke-width: 1px; }
-.tb-mapa-svg .tb-cauces .tb-orilla { stroke: var(--bg-elev); stroke-linejoin: round; } .tb-mapa-svg .tb-cauces .tb-orilla-f { stroke-width: 2.4px; } .tb-mapa-svg .tb-cauces .tb-orilla-g { stroke-width: 4.4px; }
+.tb-mapa-svg .tb-cauces .tb-rio-a { fill: var(--tb-agua); fill-rule: evenodd; stroke-width: 0.8px; }
+.tb-mapa-svg .tb-cauces .tb-orilla { stroke: var(--bg-elev); stroke-linejoin: round; } .tb-mapa-svg .tb-cauces .tb-orilla-f { stroke-width: 2.3px; } .tb-mapa-svg .tb-cauces .tb-orilla-g { stroke-width: 3px; }
 .tb-mapa-svg .tb-cauces .tb-qda { stroke-width: 0.8px; } .tb-mapa-svg .tb-cauces .tb-toca { stroke: transparent; stroke-width: 6px; } /* una línea tan delgada no se alcanza con el puntero */
 .tb-cauces :is(.tb-toca, .tb-rio, .tb-rio-a) { pointer-events: auto; } .tb-mapa-svg:has([data-depto]) .tb-cauces * { pointer-events: none; }
 .tb-pie-cauces { margin: 0; font-size: 0.78rem; line-height: 1.25; } .tb-pie-cauces i { display: inline-block; vertical-align: middle; margin: 0 0.25em 0 0.4em; width: 1.2em; border-top: 2px solid var(--tb-agua); } .tb-pie-cauces i:first-child { margin-left: 0; }

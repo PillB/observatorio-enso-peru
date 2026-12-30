@@ -25,7 +25,7 @@ const juntos = (clase, ...listas) => { const d = listas.flat().map(([, t]) => t)
 export function dibujaCauces(doc) {
   if (!doc) return '';
   const { rios, anchos = [], chicos = [], quebradas = [] } = doc;
-  return html`<g class="tb-cauces">${juntos('tb-orilla tb-orilla-f', quebradas, chicos)}${juntos('tb-orilla tb-orilla-g', anchos, rios)}${juntos('tb-qda', quebradas, chicos)}${[...quebradas, ...chicos].map(linea('tb-toca', 'Cauce sin nombre en la Carta'))}${anchos.map(linea('tb-rio-a', 'Río'))}${rios.map(linea('tb-rio', 'Río'))}</g>`;
+  return html`<g class="tb-cauces">${juntos('tb-orilla tb-orilla-f', quebradas, chicos, anchos)}${juntos('tb-orilla tb-orilla-g', rios)}${juntos('tb-qda', quebradas, chicos)}${[...quebradas, ...chicos].map(linea('tb-toca', 'Cauce sin nombre en la Carta'))}${anchos.map(linea('tb-rio-a', 'Río'))}${rios.map(linea('tb-rio', 'Río'))}</g>`;
 }
 
 const FUENTE_RED = 'Trazo: cartografía del IGN, sin fecha de edición publicada. No indican que hoy haya un aviso.';
@@ -33,9 +33,9 @@ const FUENTE_RED = 'Trazo: cartografía del IGN, sin fecha de edición publicada
 export function pieCauces({ cauces: c }) {
   if (!c) return '';
   if (!c.doc) return html`<p class="tb-nota tb-clave tb-pie-cauces" role="status">${c.falla ? 'Los ríos no cargaron; se vuelven a pedir cada minuto.' : 'Cargando los ríos…'}</p>`;
-  if (!c.depto) return html`<p class="tb-nota tb-clave tb-pie-cauces"><i class="tb-m-rio"></i>Ríos principales. ${FUENTE_RED} Toque un departamento para ver sus quebradas más largas.</p>`;
-  const marcas = [['rio', 'Río'], ['qda', 'Río corto o quebrada']];
-  return html`<p class="tb-nota tb-clave tb-pie-cauces">${marcas.map(([k, que]) => html`<span class="tb-junto"><i class="tb-m-${k}"></i>${que}</span> `)}<br>Solo quebradas con nombre y de 5 km o más: faltan algunas conocidas. ${FUENTE_RED}</p>`;
+  if (!c.depto) return html`<p class="tb-nota tb-clave tb-pie-cauces"><i class="tb-m-rio"></i>Ríos principales. ${FUENTE_RED} Toque un departamento para ver sus ríos y quebradas más largos.</p>`;
+  const marcas = [['rio', 'Río'], c.doc.quebradas.length + c.doc.chicos.length > 0 && ['qda', 'Río corto o quebrada']].filter(Boolean);
+  return html`<p class="tb-nota tb-clave tb-pie-cauces">${marcas.map(([k, que]) => html`<span class="tb-junto"><i class="tb-m-${k}"></i>${que}</span> `)}<br>Solo cauces con nombre y de ${c.doc.desde} km o más: faltan quebradas conocidas. ${FUENTE_RED}</p>`;
 }
 /** El botón que los enciende. */
 export const botonCauces = (m) => html`<button type="button" class="tb-btn" data-cauces aria-pressed="${String(Boolean(m.cauces))}">Ríos y quebradas</button>`;

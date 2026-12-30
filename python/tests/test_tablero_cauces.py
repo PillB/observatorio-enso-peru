@@ -93,9 +93,11 @@ def _norte_sur(km: float) -> list:
 def test_los_minimos_de_largo_deciden_en_que_lista_queda_cada_cauce():
     suyo = {"quebradas": {"Quebrada Corta": [_norte_sur(4.9)], "Quebrada Larga": [_norte_sur(5.1)]},
             "rios": {"Río Corto": [_norte_sur(29.9)], "Río Largo": [_norte_sur(30.1)]}}
-    doc = brt.departamento(suyo, {})
+    doc = brt.departamento(suyo, {}, 5)
+    assert doc.pop("desde") == 5
     assert {k: [n for n, _ in v] for k, v in doc.items()} == {
         "anchos": [], "rios": ["Río Largo"], "chicos": ["Río Corto"], "quebradas": ["Quebrada Larga"]}
+    assert [n for k in ("rios", "chicos", "quebradas") for n, _ in brt.departamento(suyo, {}, 30)[k]] == ["Río Largo"]  # el mínimo también vale para los ríos
 
 
 def test_en_el_pais_solo_van_los_rios_anchos_de_50_km2():
@@ -194,7 +196,7 @@ def test_el_boton_dibuja_los_rios_y_al_acercar_salen_las_quebradas_y_no_pinta_un
     page.wait_for_selector(".tb-cauces .tb-qda", state="attached")
     pie = page.locator(".tb-pie-cauces").inner_text()
     assert "No indican que hoy haya un aviso" in pie and "Río corto o quebrada" in pie
-    assert "Solo quebradas con nombre y de 5 km o más: faltan algunas conocidas" in pie
+    assert f"Solo cauces con nombre y de {_doc('20')['desde']} km o más: faltan quebradas conocidas" in pie
     page.locator(BOTON).click()
     assert page.locator(".tb-cauces, .tb-pie-cauces").count() == 0
 
@@ -210,6 +212,29 @@ def test_los_rios_siguen_al_pasar_el_dengue_de_casos_a_por_habitante(abre, dia_2
     page.locator("[data-gente]").click()
     page.wait_for_selector("[data-gente][aria-pressed='true']")
     assert page.locator(".tb-cauces .tb-rio").count() > 0 and page.locator(BOTON).get_attribute("aria-pressed") == "true"
+
+
+TAPADO = """() => { const svg = document.querySelector("[data-aparte='mapa'] svg"), r = svg.getBoundingClientRect(), m = svg.getScreenCTM().inverse();
+  const orillas = [...svg.querySelectorAll('.tb-orilla')], suelo = [...svg.querySelectorAll('path')].filter((p) => !p.closest('.tb-cauces'));
+  let son = 0, tapa = 0;
+  for (let x = r.left; x < r.right; x += 2.5) for (let y = r.top; y < r.bottom; y += 2.5) {
+    const p = new DOMPoint(x, y).matrixTransform(m);
+    if (!suelo.some((e) => e.isPointInFill(p))) continue;
+    son += 1; tapa += orillas.some((e) => e.isPointInStroke(p)); }
+  return tapa / son; }"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("depto", ["15", "01", "08", "16", "17", "21"])  # Lima, y los que más se tapaban
+def test_los_cauces_dejan_ver_el_color_del_departamento(abre, dia_29, depto):  # noqa: F811
+    # El 29 de diciembre, a 1366 × 768, los cauces y su borde tapaban el 70 % de Lima.
+    page, _ = abre(dia_29, periodo="temporada", ancho=1366, alto=768, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    page.locator("[data-capa='enfermedades'], [data-capa='dengue']").first.click()
+    page.locator(BOTON).click()
+    page.locator(f"[data-aparte='mapa'] path[data-depto='{depto}']").dispatch_event("click")
+    page.wait_for_selector(".tb-cauces .tb-orilla-f", state="attached")
+    page.wait_for_selector("[data-aparte='mapa'] svg:not(:has([data-depto])) .tb-cauces", state="attached")
+    assert page.evaluate(TAPADO) <= 0.42
 
 
 TRAZOS = """() => Object.fromEntries(['orilla-f', 'orilla-g', 'qda', 'rio', 'rio-a'].map((k) => {
@@ -228,7 +253,7 @@ def test_cada_cauce_lleva_debajo_un_borde_que_lo_separa_de_cualquier_color(abre,
     page.locator("[data-aparte='mapa'] path[data-depto='20']").click()
     page.wait_for_selector(".tb-cauces .tb-qda", state="attached")
     v = page.evaluate(TRAZOS)
-    for linea, orilla in (("qda", "orilla-f"), ("rio", "orilla-g"), ("rio-a", "orilla-g")):
+    for linea, orilla in (("qda", "orilla-f"), ("rio", "orilla-g"), ("rio-a", "orilla-f")):
         colores = [_rgb("rgba(" + ",".join([*re.findall(r"[\d.]+", v[k]["color"])[:3], "1)"])) for k in (linea, orilla)]
         assert _contrast(*colores) >= 3, (linea, v[linea], v[orilla])
         assert v[linea]["opaco"] == "1" and v[orilla]["orden"] < v[linea]["orden"]
@@ -261,7 +286,7 @@ def test_en_modo_sala_se_ve_que_no_son_avisos_y_entra_en_el_televisor(abre, dia_
     page.locator("[data-sala]").click()
     pie = page.locator(".tb-pie-cauces")
     assert pie.is_visible() and "No indican que hoy haya un aviso" in pie.inner_text() and "IGN" in pie.inner_text()
-    assert not depto or "faltan algunas conocidas" in pie.inner_text()
+    assert not depto or "faltan quebradas conocidas" in pie.inner_text()
     # nada lo recorta: su final está dentro de la tarjeta del mapa y de la pantalla
     abajo, tarjeta = pie.evaluate("e => [e.getBoundingClientRect().bottom, e.closest('.tb-panel').getBoundingClientRect().bottom]")
     assert abajo <= min(tarjeta, 1080)

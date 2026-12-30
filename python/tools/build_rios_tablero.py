@@ -2,8 +2,8 @@
 (``01.json`` … ``25.json``) y ``pais.json``. Fuentes y límites: ``docs/tablero/rios-y-quebradas.md``.
 
 - **País**: los ríos que el IGN llama «Río Principal» en su cartografía 1:500 000 (``PERÚ_500K/23``).
-- **Departamento**: de la Carta Nacional 1:100 000 del IGN (``PERU_100K/13``), los ríos con nombre y las
-  quebradas con nombre de ``QUEBRADA_KM`` o más.
+- **Departamento**: de la Carta Nacional 1:100 000 del IGN (``PERU_100K/13``), los ríos y las
+  quebradas con nombre de ``MINIMO_KM`` o más.
 - **Ríos anchos**: el Amazonas, el Ucayali o el Marañón no están en la capa de líneas; van como áreas (``PERU_100K/15``).
   En el país, los de ``ANCHO_KM2`` o más.
 
@@ -45,7 +45,12 @@ CAPAS = {
 }
 PAGINA = 1000
 PAUSA_S = 0.5
-QUEBRADA_KM = 5.0
+#: Desde qué largo se dibuja un cauce. Donde hay muchos o el departamento es grande, sube: con 5 km en todas partes, los cauces y su
+#: borde tapaban el 70 % de Lima y ya no se veía el color, que es el dato. Es el menor de 5, 10, 15, 20, 30, 50, 80, 100 o 150 km con
+#: el que tapan un 35 % o menos del departamento en una pantalla de 1366 × 768; Loreto queda en 41 %.
+MINIMO_KM = {"01": 30, "04": 30, "05": 15, "06": 20, "07": 5, "08": 30, "12": 15, "14": 5, "15": 15, "16": 150, "17": 20, "21": 20,
+             "24": 5, "25": 50}
+MINIMO_DE_LOS_DEMAS = 10
 #: Con menos que esto dentro del departamento, un río va en línea delgada.
 RIO_KM = 30.0
 ANCHO_KM2 = 50.0
@@ -223,11 +228,11 @@ def completa(suyas: dict, principales, grid) -> None:
             suyas[d]["rios"][n] = [t for m, _, l in principales if m == n for x, t in por_departamento(l, grid) if x == d]
 
 
-def departamento(suyo: dict, anchos: dict) -> dict:
-    quebradas = {n: l for n, l in suyo["quebradas"].items() if largo(l) >= QUEBRADA_KM}
-    grandes = {n: l for n, l in suyo["rios"].items() if largo(l) >= RIO_KM}
-    chicos = {n: l for n, l in suyo["rios"].items() if n not in grandes}
-    return {"anchos": _areas(anchos, TOL_DEPTO), "rios": _junta(grandes, TOL_DEPTO), "chicos": _junta(chicos, TOL_DEPTO),
+def departamento(suyo: dict, anchos: dict, desde: float) -> dict:
+    quebradas, rios = ({n: l for n, l in suyo[k].items() if largo(l) >= desde} for k in ("quebradas", "rios"))
+    grandes = {n: l for n, l in rios.items() if largo(l) >= RIO_KM}
+    chicos = {n: l for n, l in rios.items() if n not in grandes}
+    return {"desde": desde, "anchos": _areas(anchos, TOL_DEPTO), "rios": _junta(grandes, TOL_DEPTO), "chicos": _junta(chicos, TOL_DEPTO),
             "quebradas": _junta(quebradas, TOL_DEPTO)}
 
 
@@ -235,7 +240,7 @@ def departamentos(lineas, principales, anillos, grid) -> dict[str, dict]:
     suyas = reparte(lineas, grid)
     completa(suyas, principales, grid)
     anchos = anchos_por_departamento(anillos, grid)
-    return {d: departamento(suyas[d], anchos[d]) for d in (f"{k:02d}" for k in range(1, 26))}
+    return {d: departamento(suyas[d], anchos[d], MINIMO_KM.get(d, MINIMO_DE_LOS_DEMAS)) for d in (f"{k:02d}" for k in range(1, 26))}
 
 
 def pais(lineas, anillos) -> dict:
@@ -269,7 +274,7 @@ def main(argv=None) -> int:
     for nombre, doc in docs.items():
         ruta = a.out / f"{nombre}.json"
         ruta.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        print(f"{ruta.name}: {ruta.stat().st_size // 1024} KB, " + ", ".join(f"{len(v)} {k}" for k, v in doc.items()))
+        print(f"{ruta.name}: {ruta.stat().st_size // 1024} KB, " + ", ".join(f"{len(v)} {k}" for k, v in doc.items() if k != "desde"))
     return 0
 
 
