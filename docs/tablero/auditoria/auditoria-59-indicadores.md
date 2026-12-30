@@ -1,12 +1,12 @@
-# Auditoría de la página «Umbrales del semáforo»: 112 indicadores
+# Auditoría de la página «Umbrales del semáforo»: 134 indicadores
 
-_Segunda parte del pedido del PR 234. Preparado el 29 de diciembre de 2026 con 59 indicadores; el 30 se sumaron 53 nuevos, con datos leídos ese día._
+_Segunda parte del pedido del PR 234. Preparado el 29 de diciembre de 2026 con 59 indicadores; el 30 se sumaron 75 nuevos, con datos leídos ese día._
 
 La página es una propuesta de trabajo de este observatorio. No es un aviso oficial, y ningún corte está decidido.
 
 ## Qué se pide
 
-El mismo método de la primera parte: las cuatro comprobaciones de cada cifra, las 12 vueltas de cada indicador y el mismo formato de informe, en el PR 234. Se revisan los 112 indicadores, uno por uno, y también:
+El mismo método de la primera parte: las cuatro comprobaciones de cada cifra, las 12 vueltas de cada indicador y el mismo formato de informe, en el PR 234. Se revisan los 134 indicadores, uno por uno, y también:
 
 - los colores: `motor.js`, dentro de la página, aplica los cortes. Compararlo con `gravedad.js` del repositorio;
 - los cambios que muestra cada ficha: día, semana, mes, trimestre, semestre y año;
@@ -52,7 +52,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - «Solo en la página»: el sitio no muestra ese indicador, y su cálculo no está en el repositorio.
 - Todos los cortes están en estado «propuesta». Nadie ha guardado una decisión todavía.
 
-## Enfermedades (27)
+## Enfermedades (40)
 
 ### Casos de dengue por semana · `dengue-se`
 
@@ -527,8 +527,204 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Sin color: es un total del año y nunca baja. Falta el número por semana para ponerle un corte.
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo.
 
+### Casos de dengue en el año · `dengue-casos`
 
-## Inundación pluvial (19)
+- **Qué dice:** Total de 2026, de enero al 29 de diciembre.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
+- **Unidad y escala:** casos. Casos, de enero al 29 de diciembre. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-29 al 2026-12-29. El último es 211492.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un total del año y nunca baja, así que un corte se quedaría en rojo. El corte va en lo nuevo de cada semana.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Muertes por dengue en el año, con las que se investigan · `dengue-muertes`
+
+- **Qué dice:** Total de 2026, de enero al 29 de diciembre.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
+- **Unidad y escala:** personas. Personas, de enero al 29 de diciembre. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-29 al 2026-12-29. El último es 499.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un total del año y nunca baja, así que un corte se quedaría en rojo. El corte va en lo nuevo de cada semana.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo.
+
+### Casos de dengue por cada 100 mil personas en el año · `dengue-incidencia`
+
+- **Qué dice:** Total de 2026, de enero al 29 de diciembre.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
+- **Unidad y escala:** casos por 100 mil. Casos por 100 mil, de enero al 29 de diciembre. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-29 al 2026-12-29. El último es 610,47.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un total del año y nunca baja, así que un corte se quedaría en rojo. El corte va en lo nuevo de cada semana.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Casos de leptospirosis en el año · `leptospirosis-casos`
+
+- **Qué dice:** Total de 2026, de enero al 29 de diciembre, con los probables.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis
+- **Unidad y escala:** casos. Casos, de enero al 29 de diciembre, con los probables. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-29 al 2026-12-29. El último es 25264.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un total del año y nunca baja, así que un corte se quedaría en rojo. El corte va en lo nuevo de cada semana.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Muertes por leptospirosis en el año · `leptospirosis-muertes`
+
+- **Qué dice:** Total de 2026, de enero al 29 de diciembre, con las probables.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis
+- **Unidad y escala:** personas. Personas, de enero al 29 de diciembre, con las probables. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-29 al 2026-12-29. El último es 107.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un total del año y nunca baja, así que un corte se quedaría en rojo. El corte va en lo nuevo de cada semana.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo.
+
+### Episodios de diarrea en el año · `diarreas-casos`
+
+- **Qué dice:** Total de 2026, de enero al 19 de diciembre.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_eda_web/
+- **Unidad y escala:** episodios. Episodios, de enero al 19 de diciembre. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es 1496224.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un total del año y nunca baja, así que un corte se quedaría en rojo. El corte va en lo nuevo de cada semana.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Hospitalizados por diarrea en el año · `diarreas-hospital`
+
+- **Qué dice:** Total de 2026, de enero al 19 de diciembre.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_eda_web/
+- **Unidad y escala:** personas. Personas, de enero al 19 de diciembre. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es 13578.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un total del año y nunca baja, así que un corte se quedaría en rojo. El corte va en lo nuevo de cada semana.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Episodios de neumonía en el año · `neumonias-casos`
+
+- **Qué dice:** Total de 2026, de enero al 19 de diciembre.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_ira_web/
+- **Unidad y escala:** episodios. Episodios, de enero al 19 de diciembre. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es 110945.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un total del año y nunca baja, así que un corte se quedaría en rojo. El corte va en lo nuevo de cada semana.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Hospitalizados por neumonía en el año · `neumonias-hospital`
+
+- **Qué dice:** Total de 2026, de enero al 19 de diciembre.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_ira_web/
+- **Unidad y escala:** personas. Personas, de enero al 19 de diciembre. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es 33806.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un total del año y nunca baja, así que un corte se quedaría en rojo. El corte va en lo nuevo de cada semana.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Muertes por neumonía en personas de 60 años o más en el año · `neumonias-60-muertes`
+
+- **Qué dice:** Total de 2026, de enero al 19 de diciembre.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_ira_web/
+- **Unidad y escala:** personas. Personas, de enero al 19 de diciembre. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es 2617.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un total del año y nunca baja, así que un corte se quedaría en rojo. El corte va en lo nuevo de cada semana.
+- **Contraste con daños pasados** (directo): Cuenta el daño mismo.
+
+### Infecciones respiratorias en menores de 5 años en el año · `respiratorias-casos`
+
+- **Qué dice:** Total de 2026, de enero al 19 de diciembre.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_ira_web/
+- **Unidad y escala:** episodios. Episodios, de enero al 19 de diciembre. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es 1740291.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un total del año y nunca baja, así que un corte se quedaría en rojo. El corte va en lo nuevo de cada semana.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Infecciones respiratorias por cada 10 mil menores de 5 años en el año · `respiratorias-razon`
+
+- **Qué dice:** Total de 2026, de enero al 19 de diciembre.
+- **Cálculo:** Es el total del año que da la sala del CDC.
+- **Código:** `nuevos.py`
+- **Fuente:** CDC MINSA, https://app7.dge.gob.pe/maps2/shiny_ira_web/
+- **Unidad y escala:** episodios por 10 mil. Episodios por 10 mil, de enero al 19 de diciembre. Todo el país
+- **Datos:** por semana; 1 valores, del 2026-12-13 al 2026-12-13. El último es 7790,28.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: es un total del año y nunca baja, así que un corte se quedaría en rojo. El corte va en lo nuevo de cada semana.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Regla: mínimo de casos para decir que el dengue sube · `regla-dengue-minimo`
+
+- **Qué dice:** Cuántos casos por semana debe tener un departamento para que el Tablero diga que ahí sube más.
+- **Cálculo:** Con menos de 100 casos en la semana, un departamento no se nombra aunque suba mucho.
+- **Código:** `nuevos.py`
+- **Fuente:** Regla del Tablero, https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue
+- **Unidad y escala:** casos. Casos por semana en un departamento. Todo el país
+- **Datos:** por día; sin historia guardada.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** valor ≥ 100
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Es la regla que usa hoy el Tablero. Solo decide a quién se nombra; no pone color rojo.
+- **Contraste con daños pasados** (sin): No la hemos comparado con daños pasados. ¿100 es mucho para un departamento chico? ¿Mejor por habitante?
+- **Límites que ya declara:** Es una regla que el Tablero ya usa para cada lugar, no una cifra del país.
+
+
+## Inundación pluvial (23)
 
 ### Distritos con aviso naranja o rojo de lluvia · `lluvia-distritos-naranja`
 
@@ -838,6 +1034,69 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Mejora:** sin regla
 - **Por qué ese corte** (sustento nuestro): Sin color: hay una sola lectura y el modelo puede avisar de más. ¿Desde cuántos kilómetros importa?
 - **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Avisos de lluvia vigentes · `avisos-lluvia`
+
+- **Qué dice:** Avisos de lluvia del SENAMHI que rigen hoy, de cualquier nivel.
+- **Cálculo:** Se cuentan los avisos que rigen el 30 de diciembre a las 11 a. m.
+- **Código:** `nuevos.py`
+- **Fuente:** SENAMHI, avisos meteorológicos, https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos
+- **Unidad y escala:** avisos. Avisos. Todo el país
+- **Datos:** por día; 1 valores, del 2026-12-30 al 2026-12-30. El último es 3.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color a propósito: el nivel de cada aviso ya tiene su color, y tres avisos amarillos no son peores que uno rojo.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Agua que entra a la represa Poechos · `poechos-entrada`
+
+- **Qué dice:** Promedio de lo que entró en 24 horas.
+- **Cálculo:** Se lee el reporte diario de las 7 a. m. El 30 de diciembre decía 2522,89. Lo más alto desde el 1 de noviembre fue 2522,89, el 30 de diciembre.
+- **Código:** `nuevos.py`
+- **Fuente:** Proyecto Especial Chira Piura, https://servicios.regionpiura.gob.pe/datosh
+- **Unidad y escala:** m³/s. Metros cúbicos por segundo. Represa Poechos, Piura
+- **Datos:** por día; 59 valores, del 2026-11-01 al 2026-12-30. El último es 2522,89.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: no hallamos un límite publicado. ¿Desde cuánto conviene avisar aguas abajo?
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+- **Límites que ya declara:** La historia empieza el 1 de noviembre.
+
+### Regla: probabilidad de lluvia fuerte · `regla-lluvia-probable`
+
+- **Qué dice:** Desde qué probabilidad de lluvia fuerte una ciudad entra en «Lo que viene».
+- **Cálculo:** Lluvia fuerte es más de 20 mm en un día. Con el pronóstico ya corregido, el tema deja el verde desde 20 % y una ciudad se cuenta desde 40 %. Sin corregir, las dos cosas pasan desde 60 %.
+- **Código:** `nuevos.py`
+- **Fuente:** Regla del Tablero, con el pronóstico del ECMWF, https://enso-peru.pages.dev/
+- **Unidad y escala:** %. Probabilidad, de 0 a 100 %. Todo el país
+- **Datos:** por día; sin historia guardada.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 40
+- **Ámbar:** valor ≥ 20
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Es la regla que usa hoy el Tablero. El ámbar es donde el tema deja el verde; el rojo es donde una ciudad se cuenta.
+- **Contraste con daños pasados** (sin): No la hemos comparado con daños pasados. ¿Desde qué probabilidad moverían gente o equipos?
+- **Límites que ya declara:** Es una regla que el Tablero ya usa para cada lugar, no una cifra del país.
+
+### Regla: probabilidad de tormenta · `regla-tormentas`
+
+- **Qué dice:** Desde qué probabilidad de lluvia fuerte se marca un distrito en el mapa de tormentas.
+- **Cálculo:** Un distrito se marca desde 20 %.
+- **Código:** `nuevos.py`
+- **Fuente:** Regla del Tablero, https://enso-peru.pages.dev/
+- **Unidad y escala:** %. Probabilidad, de 0 a 100 %. Todo el país
+- **Datos:** por día; sin historia guardada.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** valor ≥ 20
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Es la regla que usa hoy el Tablero. No tiene rojo: solo marca o no marca.
+- **Contraste con daños pasados** (sin): No la hemos comparado con daños pasados. ¿20 % da demasiadas alarmas?
+- **Límites que ya declara:** Es una regla que el Tablero ya usa para cada lugar, no una cifra del país.
 
 
 ## Huaicos (15)
@@ -1454,7 +1713,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
 
 
-## Servicios esenciales (13)
+## Servicios esenciales (16)
 
 ### Cortes de agua del día · `agua-cortes`
 
@@ -1672,8 +1931,56 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Punto de partida: hay una sola lectura.
 - **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
 
+### Regla: horas seguidas sin agua · `regla-agua-horas`
 
-## Sistema sanitario (12)
+- **Qué dice:** Desde cuántas horas un corte de agua se pinta de rojo en su distrito.
+- **Cálculo:** Rojo si pasa de 8 horas seguidas. De 6 a 8 horas: naranja en un distrito denso, amarillo en los demás. De 4 a 6 horas: amarillo solo en un distrito denso. Denso es desde 1500 habitantes por kilómetro cuadrado.
+- **Código:** `nuevos.py`
+- **Fuente:** Regla del Tablero, https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html
+- **Unidad y escala:** horas. Horas seguidas de un corte. Todo el país
+- **Datos:** por día; sin historia guardada.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 8
+- **Ámbar:** valor ≥ 6
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Es la regla que usa hoy el Tablero. No sale de una norma.
+- **Contraste con daños pasados** (sin): No la hemos comparado con daños pasados. ¿Son esas las horas? El reglamento de la SUNASS pide agua por otro medio desde las 18 horas.
+- **Límites que ya declara:** Es una regla que el Tablero ya usa para cada lugar, no una cifra del país.
+
+### Regla: horas sin luz · `regla-luz-horas`
+
+- **Qué dice:** Desde cuántas horas un corte de luz sin retorno se pinta de rojo.
+- **Cálculo:** Rojo si pasa de 8 horas y el retorno anunciado no llega. Si no, un corte sin retorno sale en naranja desde el primer momento.
+- **Código:** `nuevos.py`
+- **Fuente:** Regla del Tablero, https://gisem.osinergmin.gob.pe/InterrupcionesxSE/
+- **Unidad y escala:** horas. Horas desde que empezó el corte. Todo el país
+- **Datos:** por día; sin historia guardada.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 8
+- **Ámbar:** valor ≥ 0
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Es la regla que usa hoy el Tablero. No sale de una norma.
+- **Contraste con daños pasados** (sin): No la hemos comparado con daños pasados. ¿8 horas es mucho si hay un hospital en la zona?
+- **Límites que ya declara:** Es una regla que el Tablero ya usa para cada lugar, no una cifra del país.
+
+### Regla: usuarios sin luz en un solo corte · `regla-luz-usuarios`
+
+- **Qué dice:** Desde cuántos usuarios un corte de luz sin retorno se pinta de rojo, dure lo que dure.
+- **Cálculo:** Rojo desde 50 000 usuarios. Con menos, sale en naranja.
+- **Código:** `nuevos.py`
+- **Fuente:** Regla del Tablero, https://gisem.osinergmin.gob.pe/InterrupcionesxSE/
+- **Unidad y escala:** usuarios. Usuarios de un solo corte. Todo el país
+- **Datos:** por día; sin historia guardada.
+- **Lo malo es que:** sube
+- **Rojo:** valor ≥ 50000
+- **Ámbar:** valor ≥ 1
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Es la regla que usa hoy el Tablero. No sale de una norma.
+- **Contraste con daños pasados** (sin): No la hemos comparado con daños pasados. ¿El mismo número para Lima que para Tumbes?
+- **Límites que ya declara:** Es una regla que el Tablero ya usa para cada lugar, no una cifra del país.
+
+
+## Sistema sanitario (13)
 
 ### Ocupación de camas de hospital · `hospitalizacion-ocupacion`
 
@@ -1891,8 +2198,23 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero de todas las causas.
 - **Límites que ya declara:** No sabemos la causa del alza.
 
+### Camas libres solo para dengue · `camas-uviclin-libres`
 
-## Conflictos (3)
+- **Qué dice:** Camas sin paciente en las unidades solo para dengue (UVICLIN).
+- **Cálculo:** Es «camas habilitadas» menos «camas ocupadas» de cada día. La captura es del 29 de diciembre.
+- **Código:** `nuevos.py`
+- **Fuente:** MINSA, panel de camas, https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9
+- **Unidad y escala:** camas. Camas. Hospitales del MINSA y de las regiones.
+- **Datos:** por día; 380 valores, del 2025-09-07 al 2026-12-28. El último es 256.
+- **Lo malo es que:** baja
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: el número depende de cuántas camas se habilitaron, y baja también cuando se cierran unidades. El corte va en la ocupación.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+
+## Conflictos (4)
 
 ### Conflictos sociales activos · `conflictos-activos`
 
@@ -1940,6 +2262,22 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Mejora:** sin regla
 - **Por qué ese corte** (sustento nuestro): Punto de partida: hay una sola lectura.
 - **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+
+### Conflictos sociales registrados · `conflictos`
+
+- **Qué dice:** Conflictos activos y latentes que la Defensoría registra en el mes.
+- **Cálculo:** 183 registrados: 155 activos y 28 latentes.
+- **Código:** `nuevos.py`
+- **Fuente:** Defensoría del Pueblo, reporte mensual, https://www.defensoria.gob.pe/wp-content/uploads/2026/12/RCS_273_noviembre_2026.html
+- **Unidad y escala:** conflictos. Conflictos. Todo el país
+- **Datos:** por mes; 1 valores, del 2026-11-01 al 2026-11-01. El último es 183.
+- **Lo malo es que:** sube
+- **Rojo:** sin regla
+- **Ámbar:** sin regla
+- **Mejora:** sin regla
+- **Por qué ese corte** (sustento nuestro): Sin color: los latentes no están ocurriendo. Si hay un corte, conviene ponerlo en los activos.
+- **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor.
+- **Límites que ya declara:** La cifra sale una vez al mes.
 
 
 ## El Niño (2)
