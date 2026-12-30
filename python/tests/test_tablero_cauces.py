@@ -196,7 +196,7 @@ def test_el_boton_dibuja_los_rios_y_al_acercar_salen_las_quebradas_y_no_pinta_un
     page.wait_for_selector(".tb-cauces .tb-qda", state="attached")
     pie = page.locator(".tb-pie-cauces").inner_text()
     assert "No indican que hoy haya un aviso" in pie and "Río corto o quebrada" in pie
-    assert f"Solo ríos anchos, y cauces con nombre de {_doc('20')['desde']} km o más: faltan quebradas conocidas" in pie
+    assert f"Solo cauces anchos, y otros con nombre de {_doc('20')['desde']} km o más: faltan quebradas conocidas" in pie
     page.locator(BOTON).click()
     assert page.locator(".tb-cauces, .tb-pie-cauces").count() == 0
 
