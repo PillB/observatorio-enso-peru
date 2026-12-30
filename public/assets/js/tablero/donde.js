@@ -138,12 +138,14 @@ export function porDepartamento(lugares) {
 
 /** «7 departamentos con…» y «1 departamento con…»: ya los cuenta. */
 const CUENTA_DEPTOS = /^departamentos? /;
+/** Una enfermedad va en grande desde noviembre y sus departamentos, por la última semana: sin decirlo, parecerían partes de ese total. */
+const deSuSemana = ({ suma, enSemana }) => (suma && enSemana ? `Semana ${enSemana.split(':')[0]}` : '');
 /** Lo que va debajo de un número en la versión con departamentos: {hay, que, lugares}. ``hay`` es falso si nadie lo publica por lugar. Un
  * número que ya cuenta departamentos no se reparte entre ellos, y una fórmula que no cuenta ni suma, tampoco: ``callado``. */
 export function desglosa(numero, filas) {
   if ((numero.donde && !numero.donde.reparte) || CUENTA_DEPTOS.test(numero.que)) return { hay: false, que: '', lugares: [], callado: true };
   const hay = Boolean(numero.donde || capaDe(numero));
-  return { hay, que: DE[numero.id]?.prefijo || '', lugares: hay ? porDepartamento(dondeDe(numero, filas).lugares) : [] };
+  return { hay, que: DE[numero.id]?.prefijo || deSuSemana(numero), lugares: hay ? porDepartamento(dondeDe(numero, filas).lugares) : [] };
 }
 
 /** «La lista trae 22 de los 24»: si el número y su lista no suman igual, quien lee tiene que saberlo. */

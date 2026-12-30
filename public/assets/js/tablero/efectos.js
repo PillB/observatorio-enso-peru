@@ -30,8 +30,8 @@ export const TOPE = 5;
 
 const mayuscula = (s) => s[0].toUpperCase() + s.slice(1);
 const rangoDe = (x) => (x.semaforo ? RANGO[x.semaforo.color] : x.rango) ?? null;
-/** En qué se cuenta. De provincias a departamentos, o de una semana a lo que va del año, son dos cifras distintas y no un cambio. */
-const unidadDe = (x) => [Boolean(x.deSemana), x.extra === 'acumulado', /^millones/.test(x.que), !x.tramo && ['lluvia', 'quebradas'].includes(x.id) && x.que.split(' ')[0]].join();
+/** En qué se cuenta. De provincias a departamentos, o de una semana a lo que va del año o desde noviembre, son cifras distintas y no un cambio. */
+const unidadDe = (x) => [Boolean(x.deSemana), Boolean(x.boletin && (x.suma || x.tramo)), x.extra === 'acumulado', /^millones/.test(x.que), !x.tramo && ['lluvia', 'quebradas'].includes(x.id) && x.que.split(' ')[0]].join();
 const CORTO = Object.fromEntries(TEMAS.map((t) => [t.id, t.corto]));
 /** Solo, fuera de su tarjeta: «departamentos con aviso» no dice de qué, ni «libres para dengue» qué está libre. */
 const SUELTO = { lluvia: (x) => `Lluvia: ${deLejos(x)}`, quebradas: (x) => `Huaicos: ${deLejos(x)}`, uviclin: () => 'Camas libres para dengue' };

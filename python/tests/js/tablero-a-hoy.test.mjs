@@ -5,7 +5,8 @@ import test from 'node:test';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url), trae = (f) => import(new URL(f, JS));
 const { afuera } = await trae('modelo1.js'), { cincoTemas } = await trae('temas.js'), { conSemaforo } = await trae('semaforo.js'), { conPeriodo } = await trae('periodo-temas.js');
-const { aHoyDe, detalleTipos } = await trae('a-hoy.js'), { deQueFecha } = await trae('temas-vista.js');
+const { aHoyDe, detalleTipos } = await trae('a-hoy.js'), { deQueFecha, detalleTema } = await trae('temas-vista.js'), E = await trae('efectos.js');
+const { leeCapas } = await trae('capas.js');
 
 const AHORA = Date.parse('2026-12-29T17:00:00Z'), CORTE = '2026-12-29T13:00:00Z';
 const VALORES = [5585, 6679, 7653, 9743, 11309, 13319, 15973, 19292, 21586, 22231, 11592], NOV = 125045;
@@ -68,6 +69,23 @@ test('cuando el total deja de darse, la tarjeta lo dice y la ventana da el motiv
   const [x] = dengue([SE({ serie: { desde: '2026-10-11', dias: 7, valores: VALORES.with(9, null), incompletos: 2 } })]);
   assert.deepEqual([x.grande, x.extra, x.desdeNov], ['22.231', 'del 13 al 19 dic; puede subir; sin total desde nov', undefined]);
   assert.match(x.largo, /no se da el total desde noviembre\. Falta una semana/);
+});
+
+test('al abrir el tema, los departamentos dicen que son de una semana y no partes del total', () => {
+  const lima = SE({ id: 'dengue-se:15', valor: 7218, serie: undefined, ambito: { nivel: 'departamento', codigo: '15', nombre: 'Lima' } });
+  const abierto = (...l) => { const f = filasDe(l); return seVe(detalleTema(conSemaforo(cincoTemas(f), f)[0], leeCapas(f), AHORA, f)); };
+  assert.match(abierto(SE(), TOTAL(), lima), /Semana 13–19 dic: Lima 7218/);
+  assert.doesNotMatch(abierto(SE({ serie: undefined }), lima), /Semana 13–19 dic:/, 'sin total, el número grande ya es de esa semana');
+});
+
+test('pasar del total a una semana, o al revés, no es un cambio de la cifra', () => {
+  const suma = [SE(), TOTAL()], sola = [SE({ serie: undefined })];
+  for (const p of ['hoy', 'temporada']) {
+    const foto = (l) => { const f = filasDe(l); return E.foto(conPeriodo(conSemaforo(cincoTemas(f), f), f, p)); };
+    const cambia = (a, b) => E.compara(foto(a), foto(b), AHORA).filter((x) => x.tipo === 'numero' && x.id === 'dengue').map(E.diceCambio).join();
+    assert.doesNotMatch(cambia(suma, sola) + cambia(sola, suma), /antes decía/, p);
+    assert.equal(cambia(suma, [SE(), TOTAL({ valor: 125300 })]), '125.300, antes decía 125.296');
+  }
 });
 
 test('las de cada semana suman lo que va de la última, solo si es la que sigue', () => {

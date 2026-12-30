@@ -125,6 +125,12 @@ def test_una_semana_de_1_a_4_casos_sin_confirmados_no_tumba_la_lectura():
     assert ext_salud.semana_confirmados(boletin, leida) == []
 
 
+def test_un_numero_tapado_de_una_enfermedad_no_quita_las_demas():
+    """De 1 a 4 confirmados la fila va sin número ni hora: no debe frenar a las otras."""
+    ids = _corre({"cdc-diaria-dengue": _guardada("2026-12-29", CASOS, [0] * 8 + [3]), "cdc-diaria-leptospirosis": _guardada("2026-12-29", CASOS, CONFIRMADOS)}, "2026-12-29T20:00:00Z")
+    assert ids["dengue-a-hoy:PE"]["valor"] == ids["leptospirosis-a-hoy:PE"]["valor"] == 125296 and ids["dengue-a-hoy-confirmados:PE"]["valor"] is None
+
+
 def test_antes_de_la_hora_del_corte_no_sale_ninguna_hora_futura():
     """El corte es de las 08:00. Una sola hora futura haría rechazar el documento entero."""
     estado = {"cdc-diaria-dengue": _guardada("2026-12-29", CASOS, CONFIRMADOS)}

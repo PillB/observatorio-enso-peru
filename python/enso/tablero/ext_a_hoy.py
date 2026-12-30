@@ -81,4 +81,4 @@ def _filas(b, hasta: date, total: Optional[int], firmes: Optional[int]) -> list[
 
 
 def agrega(ctx: Contexto, filas: list[dict]) -> None:
-    filas += [f for e in FUENTES for f in _de(ctx, e, ctx.estado["series"]) if desde_iso(f["datosHasta"]) <= ctx.ahora]  # una hora futura frena todo el envío
+    filas += [f for e in FUENTES for f in _de(ctx, e, ctx.estado["series"]) if not f["datosHasta"] or desde_iso(f["datosHasta"]) <= ctx.ahora]  # una hora futura frena todo el envío
