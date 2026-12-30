@@ -30,13 +30,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from enso.tablero import ext_alimentos, ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_inundado, ext_lagunas, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, ext_sutran, externo  # noqa: E402
+from enso.tablero import ext_agua_notas, ext_alimentos, ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_inundado, ext_lagunas, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, ext_sutran, externo  # noqa: E402
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/tablero/externo"
 AHORA = desde_iso("2026-12-24T15:19:00Z")
 #: Las salas del CDC y las camas se archivaron cuatro días después: sus lectores corren a esa hora.
 SALAS, AHORA_SALAS = ROOT / "tests/fixtures/tablero/externo-salas", desde_iso("2026-12-28T23:40:00Z")
+AHORA_AGUA = desde_iso("2026-12-30T04:03:00Z")
 COEN = ROOT / "tests/fixtures/tablero/externo-coen"
 LAGUNAS, AHORA_LAGUNAS = ROOT / "tests/fixtures/tablero/lagunas", desde_iso("2026-12-29T04:30:00Z")
 SUTRAN, AHORA_SUTRAN = ROOT / "tests/fixtures/tablero/sutran", desde_iso("2026-12-30T06:00:00Z")
@@ -47,9 +48,7 @@ DE_SALAS = (ext_coen.lee, ext_boletines.diarreas, ext_boletines.respiratorias, e
 DE_PRECIOS = ("gmml", "aves", "lista-gmml", "lista-aves", "mes-gmml", "mes-aves")
 LOUD, BENIGN, SILENT = "LOUD", "BENIGN", "SILENT-WRONG"
 #: (respuesta, cambio) → por qué se acepta.
-ALLOWLIST: dict[tuple[str, str], str] = {
-    (f"laguna-{laguna}.json", cambio): "El texto pierde la distancia al umbral crítico; el color y el nivel no cambian. El arreglo es del lector (ext_lagunas)."
-    for laguna in ("gangrajanca", "lazohuntay", "upiscocha") for cambio in ("renombra:umbral_crit", "vacia")}
+ALLOWLIST: dict[tuple[str, str], str] = {}
 _NIVEL = re.compile(r"^(Nivel )?([1-4])$")
 _HORA = re.compile(r"^(\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d)?(?:\.\d+)?)(?:Z|[+-]\d\d:?\d\d)$")
 
@@ -159,6 +158,12 @@ def _notas_del_mtc(ctx: Contexto):
     return ext_mtc_notas.notas(ctx)
 
 
+def _notas_de_agua(ctx: Contexto):
+    """Las notas solo se piden donde una empresa calla: aquí, la de Piura, como el 29 de diciembre."""
+    ctx.capas.update({"sunass": ({}, AHORA_AGUA, {}), "sunass-calladas": {"20": ("EPS GRAU", desde_iso("2026-12-11T17:00:00Z"))}})
+    return ext_agua_notas.notas_de_agua(ctx)
+
+
 def _ayuda_por_lugar(ctx: Contexto):
     return _con_su_conteo(ext_alimentos.ayuda, ext_alimentos.lugar_por_lugar)(ctx)
 
@@ -175,6 +180,7 @@ _JUNTOS = {ext_boletines.LEPTO_PDF.id: _lepto_entera,
            **{lista[0].id: _con_su_conteo(cuenta[1], lista[1])
               for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass, ext_minem, ext_contraloria, ext_luz))},
            ext_mtc_notas.NOTAS.id: _notas_del_mtc,
+           ext_agua_notas.NOTAS.id: _notas_de_agua,
            ext_alimentos.UNA.id: _ayuda_por_lugar,
            ext_sitio.DICHOS.id: _con_su_conteo(ext_sitio.titulares, ext_sitio.dicho_por_autoridades)}
 #: Los boletines en PDF son el respaldo de dos salas: se prueban aparte, porque con la sala en pie nadie los pide.
@@ -193,13 +199,9 @@ def _archivada(clave: str, url: str) -> bytes:
 
 def _hora(lectores: list):
     """La hora en que se archivó lo que leen: con una anterior sus datos se rechazan como futuros y ningún cambio se prueba."""
-    if any(lee is ext_lagunas.lagunas for _, lee in lectores):
-        return AHORA_LAGUNAS
-    if any(lee is ext_sutran.alertas for _, lee in lectores):
-        return AHORA_SUTRAN
-    if any(lee in (*DE_SALAS, _notas_del_mtc) for _, lee in lectores):
-        return AHORA_SALAS
-    return DEL_29 if any(lee in (_ayuda_por_lugar, ext_alimentos.ayuda, ext_inundado.inundado) for _, lee in lectores) else AHORA
+    horas = (((ext_lagunas.lagunas,), AHORA_LAGUNAS), ((ext_sutran.alertas,), AHORA_SUTRAN), ((_notas_de_agua,), AHORA_AGUA), ((*DE_SALAS, _notas_del_mtc), AHORA_SALAS),
+             ((_ayuda_por_lugar, ext_alimentos.ayuda, ext_inundado.inundado), DEL_29))
+    return next((hora for suyos, hora in horas if any(lee in suyos for _, lee in lectores)), AHORA)
 
 
 def _corre(lectores: list, familia: str = "", cambia: Optional[Callable] = None) -> tuple[dict, list[dict], set[str]]:

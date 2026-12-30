@@ -1,6 +1,7 @@
 """Lluvia de radar inventada: manchas redondas que se mueven derecho, para saber de antemano qué tiene que decir el pronóstico."""
 from __future__ import annotations
 
+import zlib
 from datetime import datetime, timedelta, timezone
 from typing import NamedTuple
 
@@ -59,6 +60,17 @@ def png(clave: str, campo: np.ndarray, cerros: tuple = ()) -> bytes:
         casillas[filas, columnas] = len(colores) - 2
     rgb[dibujo.PANEL[0]:dibujo.PANEL[0] + casillas.shape[0], :casillas.shape[1]] = paleta[casillas]
     return cv2.imencode(".png", cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))[1].tobytes()
+
+
+def dibujos(mojadas: range, horas: range, desde: datetime = HORA) -> dict[datetime, bytes]:
+    """Las casillas de Piura ya leídas, una imagen por hora. En las mojadas llueve siempre en el mismo sitio."""
+    from tools import radar_dibujo as dibujo, radar_plan as plan
+
+    radar, alto = plan.RADARES["PIU"], dibujo.PANEL[1] - dibujo.PANEL[0]
+    seca = np.zeros((alto, radar.ancho_mapa), np.uint8)
+    mojada = seca.copy()
+    mojada[400:460, 500:560] = radar.escala.desde + 2
+    return {desde + timedelta(hours=h): zlib.compress((mojada if h in mojadas else seca).tobytes(), 1) for h in horas}
 
 
 def ejemplo() -> dict:

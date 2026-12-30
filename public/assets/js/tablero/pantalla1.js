@@ -123,7 +123,7 @@ const ESTADO = { atrasado: 'Atrasado', sin_dato: 'Sin dato' };
 /** Lambayeque es un departamento y una provincia: la fila dice cuál. */
 const CLASE = { provincia: 'provincia', distrito: 'distrito' };
 
-const HECHO = { protesta: 'Protesta', 'corte-programado': 'Programado', 'corte-desague': 'Desagüe', 'medicina-falta': 'Faltante', 'ayuda-alimento': 'Ayuda', 'luz-otro': 'Sin nivel' };
+const HECHO = { protesta: 'Protesta', 'agua-nota': 'Nota oficial', 'corte-programado': 'Programado', 'corte-desague': 'Desagüe', 'medicina-falta': 'Faltante', 'ayuda-alimento': 'Ayuda', 'luz-otro': 'Sin nivel' };
 
 function etiqueta(i) {
   if (i.estado !== 'vigente') return chip(i.estado, ESTADO[i.estado]);
@@ -137,11 +137,14 @@ function conDepartamento({ nombre, nivel, codigo }) {
   return depto && !nombre.endsWith(')') ? `${nombre} (${depto})` : nombre;
 }
 
+/** Lo que el lector de pantalla oye antes de la hora: un hecho empezó ahí; una nota solo se publicó. */
+const desde = (i) => (esEvento(i) ? html`<span class="visually-hidden">${i.familia === 'agua-nota' ? 'Publicada' : 'Desde'} </span>` : '');
+
 function lugar(i, ahora) {
   const nivel = etiqueta(i);
   const nivelDicho = i.nivel ? `${i.estado === 'atrasado' ? 'Lo último: ' : ''}${i.nivel.texto}` : '';
   const texto = [nivelDicho, cambioNivel([i], ahora).texto, cifra(i), i.motivo].filter(Boolean).join('. ');
-  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${deModelo(nombreDe(i), i.clase === 'modelo')}. ${texto}</td><td>${esEvento(i) ? html`<span class="visually-hidden">Desde </span>` : ''}${hora(i.datosHasta, ahora, deBoletin(i) && !esEvento(i) && i.familia !== 'medicinas')}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
+  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${deModelo(nombreDe(i), i.clase === 'modelo')}. ${texto}</td><td>${desde(i)}${hora(i.datosHasta, ahora, deBoletin(i) && !esEvento(i) && i.familia !== 'medicinas')}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
 /** Cuántas filas se ven de entrada: un aviso de lluvia nacional trae más de setecientos lugares. */

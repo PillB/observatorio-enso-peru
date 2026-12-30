@@ -644,7 +644,7 @@ export function alertasRojas(filas) {
 
 /** ¿Lo último que se supo de un tema era un rojo, y dejó de llegar? */
 const rojoCallado = (ahora) => (f) => {
-  const callados = f.lista.filter((i) => i.estado === 'atrasado'), hechos = callados.filter(esEvento);
+  const callados = f.lista.filter((i) => i.estado === 'atrasado'), hechos = callados.filter((i) => esEvento(i) && i.familia !== 'agua-nota'); // una nota no lleva color: no dice si había un rojo
   const cuenta = (i) => i.familia === PROPIO[f.id]?.[0] && i.valor > 0 && horasDesde(i.datosHasta, ahora) <= HORAS_MUDA;
   return f.antes?.rango === 3 || (hechos.length ? hechos.some(esRojoPropio) : callados.some(cuenta));
 };

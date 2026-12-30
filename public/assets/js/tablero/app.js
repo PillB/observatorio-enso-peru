@@ -31,6 +31,7 @@ import { agencias, peligros } from './modelo3.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
 import { explicador } from './explica.js';
+import { cauces } from './cauces.js';
 import { fueraDeVista } from './fuera-de-vista.js';
 import { lectura } from './lectura.js';
 import { mapaVivo } from './mapa-vivo.js';
@@ -45,6 +46,7 @@ import { abrirDetalle, cierraDetalle, dichoEjemplo, ejemplo } from './piezas.js'
 import { anfitrion } from './publico.js';
 import { agravantes } from './reciente.js';
 import { pintor } from './redibujo.js';
+import { pedido } from './pedido.js';
 import { regreso } from './regreso.js';
 import { paraSala, sala } from './sala.js';
 import { periodoDe } from './periodo.js';
@@ -95,6 +97,11 @@ const sitio = lecturas({
   pide: (documento, signal) => fetch(new URL(documento, new URL('../../../tablero/', import.meta.url)), { signal, cache: 'no-cache' }),
   avisa: () => dibuja(c.estado()),
 });
+/** «Pedir datos»: solo sale si la cuenta lo tiene. La cuenta va con el pedido, para no gastar el turno de otra que entró en otra pestaña. */
+const datos = pedido({
+  pide: (method, signal) => fetch(`${API}actualizacion`, { method, signal, cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(cuenta ? { 'X-Tablero-Usuario': cuenta } : {}) }, ...(method === 'POST' ? { body: '{}' } : {}) }),
+  dialogo: $('#detalle'), abre: (titulo, cuerpo) => abre(titulo, cuerpo, {}), hora: () => ahora(), avisa: () => alDia(), enPantalla: () => c.estado().docs.externo?.generadoEn,
+});
 let lector = null; // avisos-oficiales.js, que llega aparte: trae consigo el mapa de alertas del sitio
 /** Tamaño, contraste, letra, espacio y movimiento, como los eligió cada persona. */
 const leer = lectura({ alCambiar: () => alDia() });
@@ -104,11 +111,12 @@ const pestanas = { agua: 'resumen', transporte: 'resumen' };
 const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
 /** El mapa de «Cómo amaneció». Sus límites van aparte de los de las ventanas: aquí se piden al entrar y son los de todo el país. */
 const bordes = geografia({ avisa: () => alDia() });
-const mapa = mapaVivo({ raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
+const rios = cauces({ avisa: () => alDia() });
+const mapa = mapaVivo({ rios, raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
 /** Qué capa y qué días muestra el mapa de «Lo que viene». */
 let previsto = { capa: 'lluvia-viene', dia: JUNTOS };
 const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
-const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
+const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS, empieza: (sub, caja) => propia.empiezaOtra(sub, caja), termina: () => propia.terminaOtra() });
 const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const APILADAS = '(max-width: 1099px), (max-height: 539px)';
@@ -123,7 +131,7 @@ function aspecto(pref) {
   if (clave !== conAspecto) pon(document.documentElement, son);
   conAspecto = clave;
 }
-const propia = personal({ aspecto, sitio: delSitio, dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => leer.cumple(APILADAS), pide: leer.pide, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
+const propia = personal({ aspecto, sitio: delSitio, dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => leer.cumple(APILADAS), pide: leer.pide, papel: () => enPapel, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
 const atencion = efectos({ raiz: $('#pantallas'), voz: $('#anuncio'), puestos: () => (lasQueVe(c.estado().acceso).includes(1) ? propia.efectos() : []) }); // quien no abre «Cómo amaneció» tampoco oye sus cambios
 const ahora = () => Date.now() + c.estado().desfase;
 
@@ -204,8 +212,8 @@ function cabecera(v, e, enPanel) {
   const frase = FRASE[pantallaActual()](v);
   return html`<header class="tb-cab"><div class="tb-cab-1"><h1${String(frase).length > LARGA ? html` class="tb-larga"` : ''}>${frase}</h1>${alLado(v)}${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
     <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${lasQueVe(e.acceso).map((n) => pestana(n, PANTALLAS[n].href, PANTALLAS[n].nombre))}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
-    <div class="tb-botones">${modo.activo() ? '' : propia.boton()}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${deSala()}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
-    <div class="tb-avisos" role="status">${[...porQueOtra(e.acceso, pedida(), location.hash), ...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : propia.avisos())].map((a) => html`<p>${a}</p>`)}</div></header>`;
+    <div class="tb-botones">${modo.activo() ? '' : html`${propia.boton()}${datos.boton(e)}`}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${deSala()}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
+    <div class="tb-avisos" role="status">${[...porQueOtra(e.acceso, pedida(), location.hash), ...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : [...propia.avisos(), ...datos.avisos(e)])].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
 
 /** La subpestaña de detalle que pide la dirección. Se arma solo si se mira. */
@@ -437,6 +445,7 @@ const cierre = salida({
 function salir() {
   const { sesion, porque } = c.estado();
   c.olvida(); // primero se oculta; el servidor puede tardar
+  datos.olvida();
   vigia.sigue(c.estado()); // quien sale no quiere que la página vuelva sola
   expira = null;
   dibuja(c.estado());
@@ -482,6 +491,7 @@ const ACCIONES = {
   visto: () => { atencion.visto(); alDia(); $('#pantallas .tb-banda')?.focus({ preventScroll: true }); },
   abre: abreNovedad,
   imprimir: () => window.print(),
+  ...datos.acciones,
   ...propia.acciones,
   salir,
   cerrar: () => cierraDetalle($('#detalle')),
@@ -505,7 +515,7 @@ const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 function alTocar(ev) {
   const el = ev.target.closest('button, path[data-depto], g[data-lista]');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
-  if (el?.closest('#publica')) return; // lo público escucha lo suyo, y varios se llaman igual: «Borrar» de Tormentas, o un departamento del mapa del dengue
+  if (ev.composedPath().some((x) => x.id === 'publica')) return; // por dónde pasó y no dónde está: al redibujar, el botón ya salió de la página. Lo público escucha lo suyo, y varios se llaman igual: «Borrar» de Tormentas, o un departamento del mapa del dengue
   if (ACCIONES[accion]) ACCIONES[accion](valor);
 }
 

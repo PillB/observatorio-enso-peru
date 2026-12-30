@@ -43,3 +43,5 @@
 .rep-barra .btn { pointer-events: auto; }
 @media (forced-colors: active) { .rep-marco { border-color: Highlight; } .rep-barra { border-color: CanvasText; } }
 @media print { #rep-boton, .rep-barra, .rep-marco { display: none; } }
+.rep-privado { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--bg-sunk); margin-bottom: 12px; }
+#rep-dialogo .rep-privado p { margin: 0 0 6px; }

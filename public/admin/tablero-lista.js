@@ -73,13 +73,14 @@ export async function abreHistorial(cx, tipo, f) {
   let desde = null, pidiendo = false;
 
   function agrega({ revisiones, anterior, sigue }) {
+    const primera = desde === null; // no por cuántas se ven: una parte puede venir vacía para esta cuenta
     const nuevas = revisiones.map((x, i) => revision(tipo, x, revisiones[i + 1] ?? anterior));
     lista.append(...nuevas);
     desde = sigue;
     mas.hidden = !sigue;
     const van = lista.children.length;
-    if (sigue) pon(cuantas, `Se ven los ${van} cambios más nuevos. Hay más.`);
-    else if (van > revisiones.length) pon(cuantas, `Se ven los ${van} cambios, hasta el primero que su cuenta puede ver.`);
+    if (sigue) pon(cuantas, `Cambios a la vista: ${van}. Hay más, anteriores.`);
+    else if (!primera) pon(cuantas, `Cambios a la vista: ${van}. No hay más que su cuenta pueda ver.`);
     return nuevas[0];
   }
   async function verMas() {

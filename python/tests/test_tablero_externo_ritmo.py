@@ -18,7 +18,7 @@ CONTINUAS = {"senamhi-avisos", "senamhi-umbrales", "senamhi-rios", "senamhi-emba
              "enfen", "titulares", "declaraciones", "inaigem-lagunas",
              # Se consultan en cada corrida: un día sin hechos nuevos no es un atraso. Si dejan de llegar lo dice su plazo.
              "minem-emergencias", "minem-emergencia", "contraloria-medicinas", "contraloria-faltantes", "ayuda-alimentaria", "ayuda-alimentaria-lugares", "defensoria-notas",
-             "defensoria-protestas", "sunass-detalle", "mtc-tramos", "mtc-notas", "sutran-alertas", "osinergmin-luz", "osinergmin-cortes"}
+             "defensoria-protestas", "sunass-detalle", "agua-notas", "mtc-tramos", "mtc-notas", "sutran-alertas", "osinergmin-luz", "osinergmin-cortes"}
 
 
 def atraso(id_: str, hasta: str, ahora: str, avisos=()):

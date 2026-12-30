@@ -17,7 +17,7 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterable, Iterator, NamedTuple, Optional
+from typing import Callable, Iterable, Iterator, NamedTuple, Optional
 
 import cv2
 import numpy as np
@@ -32,6 +32,7 @@ SEGUIDO = 15 * MINUTO  # con más entre dos imágenes no se sabe si llovió en e
 SECO = re_.HUECO  # …salvo que las dos estén secas: mientras no llueve se guarda una por media hora, y de los días recuperados, una por hora
 VIEJA, VIEJA_SECA = 12 * MINUTO, 35 * MINUTO  # cuánto antes de la emisión puede ser la última imagen
 MINIMO_DIAS = 8  # días de lluvia con los que se da un porcentaje; con menos, solo la cuenta
+HORAS_PARA_LO_FIJO = 24  # con menos, una lluvia de la tarde pasaría por cerro
 DIA = timedelta(hours=15)  # el día empieza a las 10 de la mañana: las lluvias de tarde y noche no se parten en dos
 SALTO, SALTO_SATELITE = 5, 10  # una de cada tantas celdas en cada dirección; las del satélite son más gruesas
 APARTA = 0.5  # cuánto se espera que cada peso se aparte del de partida
@@ -86,18 +87,59 @@ def detras_del_cerro(clave: str, marca: np.ndarray) -> list[dict]:
     return sale
 
 
-def arma(clave: str, dibujos: dict[datetime, bytes]) -> Serie:
-    """De los dibujos comprimidos a mm/h por celda, sin lo que está siempre en el mismo sitio. Todavía con los ecos sueltos."""
-    radar, puntos, horas = plan.RADARES[clave], rm.Puntos(), sorted(dibujos)
+#: Qué puntos del mapa son cerros para la imagen de una hora.
+Cerros = Callable[[datetime], np.ndarray]
+
+
+def _puntos(clave: str, dibujos: dict[datetime, bytes], horas: list[datetime]) -> rm.Puntos:
+    puntos = rm.Puntos()
     for h in rm.horas_en_punto(horas):
-        puntos.suma(zlib.decompress(dibujos[h]), radar.escala.desde)
-    fijos, mm = puntos.fijos(re_.FIJO).reshape(-1, radar.ancho_mapa), (rm.DE_DBZ if clave == "LIM" else rm.MM_H).astype(np.float32)
-    lluvia, seca = [], []
+        puntos.suma(zlib.decompress(dibujos[h]), plan.RADARES[clave].escala.desde)
+    return puntos
+
+
+def _alcanzan(puntos: rm.Puntos, cuales: str) -> np.ndarray:
+    if puntos.imagenes < HORAS_PARA_LO_FIJO:
+        raise SystemExit(f"{cuales} hay imágenes de {puntos.imagenes} horas, y para saber qué ecos son cerros hacen falta {HORAS_PARA_LO_FIJO}")
+    return puntos.fijos(re_.FIJO)
+
+
+def de_todas(clave: str, dibujos: dict[datetime, bytes]) -> Cerros:
+    """Con todas las imágenes. Para un mes: ahí una lluvia tendría que durar 12 días para pasar por cerro."""
+    fijos = _puntos(clave, dibujos, list(dibujos)).fijos(re_.FIJO)
+    return lambda _: fijos
+
+
+def de_antes(hasta: datetime) -> Callable[[str, dict[datetime, bytes]], Cerros]:
+    """Solo con las de antes de esa hora."""
+    def _de_antes(clave: str, dibujos: dict[datetime, bytes]) -> Cerros:
+        fijos = _alcanzan(_puntos(clave, dibujos, [h for h in dibujos if h < hasta]), f"antes de las {hasta:%Y-%m-%d %H:%M} UTC")
+        return lambda _: fijos
+    return _de_antes
+
+
+def de_los_otros_dias(clave: str, dibujos: dict[datetime, bytes]) -> Cerros:
+    """Para cada día, con los demás: un cerro está todos los días, y una lluvia larga de uno solo no se borra a sí misma. Para contar pocos días, sin otros antes."""
+    dias = {d: _puntos(clave, dibujos, [h for h in dibujos if _dia(h) == d]) for d in {_dia(h) for h in dibujos}}
+    veces, imagenes = sum(x.veces for x in dias.values()), sum(x.imagenes for x in dias.values())
+    fijos = {}
+    for d, x in dias.items():
+        otros = rm.Puntos()
+        otros.veces, otros.imagenes = veces - x.veces, imagenes - x.imagenes
+        fijos[d] = _alcanzan(otros, f"sin contar el {date.fromordinal(d)}")
+    return lambda h: fijos[_dia(h)]
+
+
+def arma(clave: str, dibujos: dict[datetime, bytes], cerros: Callable[[str, dict[datetime, bytes]], Cerros] = de_todas) -> Serie:
+    """De los dibujos comprimidos a mm/h por celda, sin lo que está siempre en el mismo sitio. Todavía con los ecos sueltos."""
+    radar, horas, fijos_a = plan.RADARES[clave], sorted(dibujos), cerros(clave, dibujos)
+    mm, lluvia, seca = (rm.DE_DBZ if clave == "LIM" else rm.MM_H).astype(np.float32), [], []
     for h in horas:
-        c = np.frombuffer(zlib.decompress(dibujos[h]), np.uint8).reshape(fijos.shape)
+        c = np.frombuffer(zlib.decompress(dibujos[h]), np.uint8).reshape(-1, radar.ancho_mapa)
+        fijos = fijos_a(h).reshape(c.shape)
         lluvia.append(rj.en_celdas(clave, mm[c], fijos))
         seca.append(bool(((c >= radar.escala.desde) & ~fijos).sum() < radar.moja))
-    return Serie(clave, horas, lluvia, seca, _marca(clave, puntos.alguna))
+    return Serie(clave, horas, lluvia, seca, _marca(clave, _puntos(clave, dibujos, horas).alguna))
 
 
 def sin_sueltos(s: Serie, km2: Optional[float] = None) -> Serie:
@@ -107,14 +149,14 @@ def sin_sueltos(s: Serie, km2: Optional[float] = None) -> Serie:
     return s._replace(lluvia=[pr.sin_sueltos(x, celdas) for x in s.lluvia])
 
 
-def lee(raiz: Path, clave: str, dias: list[date], procesos: int) -> tuple[Serie, int]:
+def lee(raiz: Path, clave: str, dias: list[date], procesos: int, cerros: Callable[[str, dict[datetime, bytes]], Cerros] = de_todas) -> tuple[Serie, int]:
     """Como salen de las imágenes, con los ecos sueltos."""
     with ProcessPoolExecutor(procesos) as grupo:
         leidos = list(grupo.map(_un_dia, [(raiz, clave, str(d)) for d in dias]))
     dibujos = {h: c for d, _ in leidos for h, c in d.items()}
     if not dibujos:
         raise SystemExit(f"no hay ninguna imagen de {plan.RADARES[clave].nombre} en esos días")
-    return arma(clave, dibujos), sum(m for _, m in leidos)
+    return arma(clave, dibujos, cerros), sum(m for _, m in leidos)
 
 
 # --- Los casos ------------------------------------------------------------------------------------------------------
@@ -322,16 +364,23 @@ def habla(ventanas: dict[int, dict]) -> int:
 
 # --- Las llegadas: lo que la página dice con palabras ---------------------------------------------------------------
 
-def _lugares(s: Serie) -> list[tuple[int, int]]:
-    """Las capitales de distrito que el radar alcanza a ver, haya llovido ahí alguna vez o no."""
+def capitales_del_radar(clave: str) -> dict[str, tuple[int, int]]:
+    """El ubigeo y la celda de cada capital de distrito que el radar alcanza a ver, haya llovido ahí alguna vez o no."""
     from enso.tormentas.documento import capitales
 
-    r, sale = rj.REJILLAS[s.clave], []
-    for _, _, lat, lon in capitales():
-        celda = r.celda(lat, lon)
-        if celda and rj.alcanza(s.clave)[celda]:
-            sale.append(celda)
-    return sale
+    r = rj.REJILLAS[clave]
+    return {ubigeo: celda for ubigeo, _, lat, lon in capitales() if (celda := r.celda(lat, lon)) and rj.alcanza(clave)[celda]}
+
+
+def _lugares(s: Serie) -> list[tuple[int, int]]:
+    return list(capitales_del_radar(s.clave).values())
+
+
+def donde_no_llovia(s: Serie, i: int, a: pr.Arrastre, umbral: float) -> list[tuple[int, int, int]]:
+    """De una emisión, por cada capital donde no llovía: cuál es, en cuántos minutos dijo que llegaba y en cuántos llegó (−1: nunca)."""
+    vio = _primera(s, i, umbral)
+    dijo = ((n, lugar, pr.llegada(a, lugar, umbral)) for n, lugar in enumerate(_lugares(s) if vio is not None else []))
+    return [(n, ll.minutos if ll else -1, int(vio[lugar])) for n, lugar, ll in dijo if ll is None or ll.minutos > 0]
 
 
 def _primera(s: Serie, i: int, umbral: float) -> Optional[np.ndarray]:
@@ -345,18 +394,14 @@ def _primera(s: Serie, i: int, umbral: float) -> Optional[np.ndarray]:
     return sale
 
 
+def anunciadas(s: Serie, i: int, a: pr.Arrastre, umbral: float) -> list[tuple[int, int, int]]:
+    """Lo mismo, con el día en vez del lugar."""
+    return [(_dia(s.horas[i]), dijo, llego) for _, dijo, llego in donde_no_llovia(s, i, a, umbral)]
+
+
 def llegadas(s: Serie, umbral: float) -> dict:
     """Donde no llovía: cuántas veces dijo que llegaba y llegó, por cuántos minutos se equivocó, y cuántas llegadas había dicho."""
-    lugares, filas = _lugares(s), []
-    for i in emisiones(s):
-        vio = _primera(s, i, umbral)
-        if vio is None:
-            continue
-        a = pr.arrastra(s.clave, _cuadros(s, i))
-        for lugar in lugares:
-            dijo = pr.llegada(a, lugar, umbral)
-            if dijo is None or dijo.minutos > 0:
-                filas.append((_dia(s.horas[i]), dijo.minutos if dijo else -1, int(vio[lugar])))
+    filas = [f for i in emisiones(s) for f in anunciadas(s, i, pr.arrastra(s.clave, _cuadros(s, i)), umbral)]
     return cuenta_llegadas(np.array(filas, int).reshape(-1, 3), pr.DEMORA_MIN[s.clave])
 
 
