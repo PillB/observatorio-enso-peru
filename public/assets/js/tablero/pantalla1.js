@@ -74,8 +74,11 @@ const sinComunicado = (texto) => { const [, dice, cual, sigue] = /^(.*?)( \(comu
 const alPie = (sueltas, viejos, dichos, fuera) => html`<div class="tb-contexto">${sueltas.map((f) => html`<button type="button" class="tb-corta" data-dimension="${f.id}">${/^r[1-3]$/.test(f.chip) ? chip(f.chip, f.palabra) : ''} <strong>${f.titulo}</strong> ${sinComunicado(f.texto)}</button>`)}${botonDichos(dichos)}
   ${viejos.length ? html`<span class="tb-agravan"><strong>Agravantes</strong> <span class="tb-nota">de antes</span> <a href="#/viene" title="${viejos.map(agravante).join('. ')}">${[...new Set(viejos.map((v) => v.titulo))].join(', ')}</a></span>` : ''}${fuera ? html`<ul class="tb-filas tb-fuera">${fuera}</ul>` : ''}</div>`;
 
+/** Lo que el color de un tema no dice solo: que no lo tiene, que hay algo peor que no cuenta o que falta un dato. Sin esto, un tema escondido salía en verde con un rojo adentro. */
+const salvedad = ({ rango, palabra, ...c }) => [rango === null && palabra.toLowerCase(), loTapado(c), c.parcial && 'falta otro dato'].filter(Boolean).join('; ');
+
 /** Los temas que quedaron fuera de la lista, el peor primero. Salen todos: enseguida, fuera-de-vista.js esconde los que sí se ven. Al revés, cada dato nuevo le quitaba el foco al botón. */
-const saltos = (temas) => html`<p class="tb-saltos">Fuera de la vista: ${peorPrimero(temas).map((t) => html`<button type="button" data-salta="${t.id}">${t.color.rango === null ? '' : html`${luz(t.color.rango, `${t.color.palabra}:`, t.color.equipo)} `}<span>${t.titulo}</span> <span class="tb-hacia" aria-hidden="true"></span></button> `)}</p>`;
+const saltos = (temas) => html`<p class="tb-saltos">Fuera de la vista: ${peorPrimero(temas).map((t) => html`<button type="button" data-salta="${t.id}">${t.color.rango === null ? '' : html`${luz(t.color.rango, `${t.color.palabra}:`, t.color.equipo)} `}<span>${[t.titulo, salvedad(t.color)].filter(Boolean).join(': ')}</span> <span class="tb-hacia" aria-hidden="true"></span></button> `)}<span class="tb-sobra-abajo" hidden>el final de ${temas.at(-1)?.titulo} ↓</span></p>`;
 
 /** El doble control entre lo de afuera y lo de adentro: no ocupa la pantalla, pero está a un clic. */
 function porVerificar(contraste) {
@@ -93,10 +96,12 @@ const deCuandoEs = ({ capa, periodo = 'hoy' }) => (periodo === 'hoy' || CON_SU_F
 const queMira = ({ capa, depto, numero, periodo }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : `${capa.titulo}${deCuandoEs({ capa, periodo })}`}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
 const deAdentro = (bloques, fuera, ahora) => (bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`);
 
+/** En una vista propia, lo que no entra se corre dentro de su sección y la página no crece (T710). La sala y el papel no llevan ninguna. */
+const seCorre = (diseno, { pliega, propia }) => pliega && (propia || diseno.id !== DISENOS[0].id);
 /** Las clases de la pantalla: de ellas dependen los tamaños (tablero.css). */
 function clasesDe(temas, diseno, disposicion, desglose) {
   const alguno = (que) => temas.some((t) => t.numeros.some((x) => x[que])), conAnchos = !diseno.fijo && (Object.keys(disposicion.anchos || {}).length > 0 || disposicion.plegadas.includes('afuera'));
-  return ['tb-p1', `tb-d-${diseno.id}`, conAnchos && 'tb-anchos', desglose && 'tb-con-desglose', alguno('elegido') && 'tb-con-propios', alguno('semaforo') && 'tb-con-sem'].filter(Boolean).join(' ');
+  return ['tb-p1', `tb-d-${diseno.id}`, conAnchos && 'tb-anchos', seCorre(diseno, disposicion) && 'tb-cabe', desglose && 'tb-con-desglose', alguno('elegido') && 'tb-con-propios', alguno('semaforo') && 'tb-con-sem'].filter(Boolean).join(' ');
 }
 /** ``diseno``: uno de disenos.js. ``compara``: el que se está probando, si la persona los compara. Sin vista de nadie, el de siempre. */
 const DE_NADIE = { sueltas: [], agravantes: [], dichos: [], desglose: null, diseno: DISENOS[0], compara: null, caben: {}, quitado: {}, disposicion: DISPOSICION, selector: '', sinInterno: false, sinProyeccion: false, novedades: '' };
@@ -106,7 +111,7 @@ export function pantalla1(vista, ahora) {
   const deAfuera = [...temas, ...(fuera.temas?.fuera || [])]; // plegada, lo que la persona quitó no se vería en ninguna parte
   const son = {
     afuera: { resumen: () => tiraAfuera(deAfuera, sueltas), peor: peorDe(deAfuera, sueltas), junto: html`${claveSemaforo(temas)}${botonDesglose(desglose, disposicion, diseno, compara)}${selector}`, demo: { externo: demo.externo },
-      cuerpo: html`<ul class="tb-temas">${temas.map((t) => tarjeta(t, ahora, { filas: desglose, partido: diseno.partido, puesto: mapa.kpi }))}</ul>${saltos(temas)}${alPie(sueltas, agravantes, dichos, quitado(fuera.temas, 'tarjetas'))}` },
+      cuerpo: html`<ul class="tb-temas tb-con-barra">${temas.map((t) => tarjeta(t, ahora, { filas: desglose, partido: diseno.partido, puesto: mapa.kpi }))}</ul>${saltos(temas)}${alPie(sueltas, agravantes, dichos, quitado(fuera.temas, 'tarjetas'))}` },
     mapa: { junto: queMira(mapa), demo: { externo: demo.externo }, peor: peorDelMapa(mapa), resumen: () => tiraMapa(mapa),
       cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, mapa.numero, Boolean(deCuandoEs(mapa))), ahora, { caben: diseno.caben || caben.lugares, lista: diseno.lista }) },
     ...(sinInterno ? {} : { adentro: { junto: '', demo: { interno: demo.interno }, peor: conVencidos(bloques), resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]), cuerpo: deAdentro(bloques, fuera.bloques, ahora) } }),

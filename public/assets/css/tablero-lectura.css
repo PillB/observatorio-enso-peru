@@ -16,6 +16,8 @@
   html[data-amplia][data-tamano] .tb-kpi.tb-kpi:not(.tb-kpi-r):has(> .tb-giro) { min-height: calc(26px * var(--tb-escala) + 1.1rem); }
   /* Agrandado (o con más espacio), lo que no entra pasa a otro renglón en vez de cortarse. */
   [data-amplia] .tb-nav { flex-wrap: wrap; }
+  [data-amplia]:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) { flex-wrap: wrap; } [data-amplia]:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) > .tb-nav { flex: none; } /* con «Frente externo» plegado los periodos van aquí, y las pestañas quedaban en una columna de 70 px, cortadas (T712) */
+  [data-amplia] .tb-personal + .tb-ejemplo-g { min-width: min(12rem, 100%); }
 
   /* --- El contraste: 7 a 1 o más en el texto (WCAG 1.4.6) y 3 a 1 en líneas y bordes. --- */
   :root:root:root:root[data-contraste='mas'] { /* tres veces de más: le gana a los colores de cualquier estilo, que nombran la raíz con dos atributos */
@@ -47,6 +49,10 @@
   :is([data-tamano='150'], [data-tamano='200']) .tb-p1 .tb-nums { grid-template-columns: minmax(0, 1fr); }
 }
 /* lectura.js corre estas medidas igual que las de las otras hojas: en un teléfono, con la letra al doble, quedan unas ocho palabras cortas por renglón. */
+@media screen and (max-width: 640px) {
+  /* Con más espacio, al doble, «Panamericana» no entraba en un teléfono y corría la página de lado. El límite vale en todos los tamaños: solo en el mayor, pasar de 150 a 200 % achicaba el titular (T712). */
+  :root:root[data-espacio] .tb-cab h1 { font-size: min(1.35rem, 9.5vw); }
+}
 @media screen and (max-width: 560px) {
   [data-amplia] body.tb :not(svg, svg *, .tb-cinta-tren, .tb-cinta-tren *, .visually-hidden) { white-space: normal !important; overflow-wrap: break-word; }
   /* El número arriba y su texto abajo, a todo el ancho: al lado quedaban dos letras por renglón. */
