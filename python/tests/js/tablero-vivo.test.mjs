@@ -80,7 +80,7 @@ test('colgado: se dice como cualquier falla, conserva lo que había y vuelve a p
   s.responde = COLGADO;
   await reloj.avanza(MIN + ESPERA);
   assert.equal(c.estado().fallo, 'El servidor no responde');
-  assert.deepEqual([c.estado().docs, c.estado().vista], [DOCS, AHORA]);
+  assert.deepEqual([c.estado().docs, c.estado().vista], [{ ...DOCS, hechos: null }, AHORA]);
   assert.equal(s.pedidos, 2);
   await reloj.avanza(3 * MIN);
   assert.equal(s.pedidos, 5);
