@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 from test_geo_console import _need_node
-from test_tablero_pantallas import abre, sitio  # noqa: F401
+from test_tablero_pantallas import abre, firefox, sitio, webkit  # noqa: F401
 from test_tablero_personal import _abre_ventana, _guardada, _llega, _pon, _vista, dia_real  # noqa: F401
 from test_tablero_vivo import _en_sala
 
@@ -624,6 +624,30 @@ def test_el_renglon_sigue_al_borde_que_se_arrastra_y_un_dato_nuevo_no_lo_borra(a
     expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > b")).to_have_text("88.888")
     assert lista.evaluate("(e) => e.scrollTop") == pytest.approx(donde, abs=1)
     expect(arriba).to_be_focused()
+
+
+#: Anota cada vez que un aviso de cambio de alto cambia, ahí mismo, el alto de la lista que se observa: eso es lo que Safari informa como error.
+VIGILA_AVISOS = """window.vueltas = []; window.avisos = 0; window.ResizeObserver = class extends ResizeObserver {
+  constructor(f) { super((...a) => { const alto = () => document.querySelector('.tb-hoja:not([hidden]) .tb-temas')?.clientHeight, antes = alto(); f(...a); window.avisos += 1; if (alto() !== antes) window.vueltas.push([antes, alto()]); }); }
+};"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("motor", ["browser", "firefox", "webkit"])
+def test_medir_el_renglon_no_vuelve_a_llamar_al_que_avisa_del_alto(abre, request, dia_real, motor):  # noqa: F811
+    """Al arrastrar el borde y al cambiar el tamaño de la ventana. En Safari el error salía solo; ``abre`` falla también con él."""
+    page, _ = abre(dia_real, nav=request.getfixturevalue(motor))
+    page.context.add_init_script(VIGILA_AVISOS)
+    page.reload()
+    expect(page.locator("[data-borde='afuera:mapa']")).to_be_visible()
+    _arrastra(page, "afuera:mapa", -170)
+    expect(page.locator(".tb-saltos")).to_be_visible()
+    for ancho, alto in ((1500, 820), (1366, 768), (1920, 1080), (1280, 640), (1366, 768)):
+        page.set_viewport_size({"width": ancho, "height": alto})
+        page.wait_for_timeout(120)
+    _cuadra(page, "después de cambiar la ventana")
+    assert page.evaluate("window.avisos") >= 3
+    assert page.evaluate("window.vueltas") == []
 
 
 #: Con los temas arriba: lo que crece la página, si alguna plegada se corta y cuánto ancho queda sin nada a la derecha de la última caja.

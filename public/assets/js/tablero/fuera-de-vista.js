@@ -29,8 +29,9 @@ function mide(lista) {
 /** ``raiz``: el contenedor de las pantallas, que no se redibuja. ``mira()`` va después de cada dibujo; lo demás lo oye solo. */
 export function fueraDeVista({ raiz, Observador = globalThis.ResizeObserver }) {
   const lista = () => raiz.querySelector('.tb-hoja:not([hidden]) .tb-temas');
-  let vista = null;
-  const alto = new Observador(() => mira());
+  let vista = null, turno = 0;
+  // En el cuadro siguiente: ``mira`` cambia el alto del renglón, y con él el de la lista que se observa. Hecho aquí mismo, Safari da un error en la página.
+  const alto = new Observador(() => { cancelAnimationFrame(turno); turno = requestAnimationFrame(mira); });
   const partes = () => { const l = lista(); return { l, renglon: l?.parentElement.querySelector('.tb-saltos') }; };
   /** Qué nombra el renglón. No cambia su alto: si lo cambiara al correr la lista, el final de la lista se movería justo al llegar. */
   function nombra({ l, renglon }) {

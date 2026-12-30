@@ -20,6 +20,9 @@ combinaciones de diseño, ventana, letra, anchos y secciones plegadas. Quedaban 
 T461 aceptó que la página creciera «un poco». Se midió con un día más liviano que el del 29 de diciembre y solo en algunos diseños. La
 persona que lo usó encontró 392 px. Desde ahora estas pruebas recorren los diseños con el día de verdad y con la letra ancha.
 
+El PR se envió con cinco archivos de pruebas de navegador y no con los demás del tablero: la prueba de los seis diseños, que cuenta como salido
+lo que queda bajo el borde, falló en GitHub media hora después. Un cambio de estilo del tablero corre todos los `test_tablero_*` antes de enviarse.
+
 ## Compensaciones
 
 - **T590.** Mientras la lista no entre entera, el renglón ocupa el alto de los cinco nombres, dos líneas en 1366 × 768, aunque en ese momento nombre uno. A cambio, la lista no se mueve al correrla.
@@ -34,3 +37,5 @@ persona que lo usó encontró 392 px. Desde ahora estas pruebas recorren los dis
 3. Al tocarlo se corre la página y se pierde el titular. Fixed: se corre solo la lista (`test_el_renglon_muestra_el_rojo…`).
 4. Al plegar, un renglón vacío o un nombre cortado. Fixed: sin nada abierto queda una barra acostada, y su alto pasa al mapa (`test_con_los_temas_arriba…`).
 5. Donde no falta nada queda una raya que parece un error. Fixed: la sombra va 2 px adentro; se vio en el motor de Safari (`test_donde_no_falta_nada_no_queda_una_raya…`).
+6. El aviso del cambio de alto cambia el alto que observa, y Safari da un error en la página. Fixed: se mide en el cuadro siguiente (`test_medir_el_renglon_no_vuelve_a_llamar…`). Salió al probar en el motor de Safari; Chromium y Firefox no lo informan.
+7. Al correrse por dentro, un texto que de verdad no se alcanza pasa por uno que se alcanza. Fixed: la medida de los seis diseños acepta solo lo que su caja recorre (`test_todos_los_disenos_dicen_lo_mismo…`).
