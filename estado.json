@@ -1,6 +1,6 @@
 {
   "formato": "cortes-luz-estado/1",
-  "corrida": "2026-12-30T15:10:02.782Z",
+  "corrida": "2026-12-30T16:10:03.446Z",
   "resultado": "sin_novedades",
   "csv_cambio": false,
   "en_fuente": 659,
@@ -12,7 +12,7 @@
   "ultimo_inicio": "2026-12-30 06:42:24",
   "ultimo_registrado": "2026-12-30 08:57:47",
   "ultimas_24_horas": {
-    "cortes": 8,
+    "cortes": 7,
     "por_fenomenos_naturales": 2,
     "sin_hora_de_fin": []
   }
