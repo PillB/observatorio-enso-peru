@@ -323,16 +323,24 @@ export async function listarRegistros({ db, env, url, session }) {
   });
 }
 
+const POR_PARTE = 200;
+
+/** Las revisiones, de la más nueva a la más vieja, de a 200. `sigue` es el `antes=` de la parte siguiente, o nulo si no hay más:
+ * sale de lo guardado y no de lo que ve la cuenta, porque una parte puede traer menos de 200, o ninguna, y no ser la última.
+ * `anterior` es la que viene después de la última, para decir qué cambió en ella. */
 export async function verHistorial({ db, env, url, session }) {
   const id = url.searchParams.get('id') || '';
   const tipo = id.split(':')[0];
   if (!tipoValido(tipo)) return fail(400, 'Indique el identificador del registro.');
+  const antes = Number(url.searchParams.get('antes') || 0);
+  if (!Number.isSafeInteger(antes) || antes < 0) return fail(400, '«antes» es el número de una revisión.');
   // El historial muestra quién dijo qué: es para el área que lo escribe, no para quien solo mira el tablero.
   if (!puede(session.roles, 'escribir', tipo)) return sinPermiso();
   const { results } = await db.prepare(`SELECT tipo, id, rev, corte, autor, confirmaciones, cuerpo, guardado_en FROM ${tablaDe(tipo)}
-    WHERE demo = ? AND id = ? ORDER BY rev DESC LIMIT 200`).bind(parteDe(env, tipo), id).all();
-  const revisiones = results.map((f) => ({ ...aRegistro(f), confirmaciones: f.confirmaciones, guardadoEn: f.guardado_en }));
-  return json({ id, revisiones: loQueVe(revisiones, session) });
+    WHERE demo = ?1 AND id = ?2 AND (?3 = 0 OR rev < ?3) ORDER BY rev DESC LIMIT ${POR_PARTE + 1}`).bind(parteDe(env, tipo), id, antes).all();
+  const aRevision = (f) => ({ ...aRegistro(f), confirmaciones: f.confirmaciones, guardadoEn: f.guardado_en });
+  const [revisiones, [anterior = null]] = [results.slice(0, POR_PARTE), results.slice(POR_PARTE)].map((x) => loQueVe(x.map(aRevision), session));
+  return json({ id, revisiones, anterior, sigue: results.length > POR_PARTE ? results[POR_PARTE - 1].rev : null });
 }
 
 // --- CSV ---------------------------------------------------------------------------------------------------------------
