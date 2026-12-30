@@ -69,10 +69,10 @@ test('lo que el sitio todavía no tuvo tiempo de recoger no avisa', async () => 
   assert.deepEqual((await corre({ rama: doc(1), enSitio: doc(37.2), subidas: [1, 37] })).hechos, [], 'la computadora estuvo apagada un día');
 });
 
-test('el mismo problema no se repite, uno distinto cambia el texto, y se cierra solo si el sitio responde', async () => {
+test('el mismo problema no se repite, uno distinto cambia el texto, y se cierra solo cuando el sitio ya muestra una lectura reciente', async () => {
   const issues = [{ number: 1, body: '<!-- enso-fp:estaciones -->', labels: ['incidente-datos'] }];
   const pasos = [];
-  for (const o of [{ rama: doc(50) }, { rama: doc(50) }, { rama: doc(60) }, { rama: doc(1), enSitio: new Error('red') }, { rama: doc(1) }, { rama: doc(1) }]) pasos.push((await corre({ ...o, issues })).hechos);
-  assert.deepEqual(pasos, [['abre'], [], ['actualiza'], [], ['comenta', 'closed'], []]);
+  for (const o of [{ rama: doc(50) }, { rama: doc(50) }, { rama: doc(60) }, { rama: doc(1), enSitio: new Error('red') }, { rama: doc(1), enSitio: doc(72), subidas: [1] }, { rama: doc(1), enSitio: 404, subidas: [1] }, { rama: doc(1) }, { rama: doc(1) }]) pasos.push((await corre({ ...o, issues })).hechos);
+  assert.deepEqual(pasos, [['abre'], [], ['actualiza'], [], [], [], ['comenta', 'closed'], []]);
   assert.deepEqual(issues.map((i) => i.state), [undefined, 'closed'], 'el de otra vigilancia no se toca');
 });

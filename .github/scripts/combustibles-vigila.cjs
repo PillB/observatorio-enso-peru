@@ -3,8 +3,8 @@
 // El archivo sale de una computadora que puede estar apagada, y observatory.yml no lo publica si no cumple su contrato: en los
 // dos casos la corrida sale en verde. Abre el issue enso-fp:combustibles si la más vieja de las dos fechas de la rama pasa de
 // MAX_HORAS, que es cuando la pantalla dice «Atrasado», o si el sitio lleva más de MAX_HORAS_SITIO sin recoger lo que hay en
-// la rama. Lo segundo cubre también un archivo rechazado. Lo cierra cuando las dos cosas están bien; si el sitio no responde
-// no lo sabe, y no cierra. Antes de que exista la rama, calla.
+// la rama. Lo segundo cubre también un archivo rechazado. Lo cierra cuando las dos cosas están bien y el sitio ya muestra una
+// lectura reciente; si el sitio no responde no lo sabe, y no cierra. Antes de que exista la rama, calla.
 //
 // Las pruebas (python/tests/js/combustibles-vigila.test.mjs) le pasan un `github` y un `fetch` de mentira.
 'use strict';
@@ -83,7 +83,7 @@ async function run({ github, context, core, sitio, fetch = globalThis.fetch, aho
   core.info(`combustibles: ${porque || 'sin novedad'}`);
   const previo = await abierto(github, context);
   if (porque) await avisa(github, context, previo, porque);
-  else if (previo && visto !== undefined) await cierra(github, context, previo);
+  else if (previo && ahora - visto <= MAX_HORAS_SITIO * 36e5) await cierra(github, context, previo);
 }
 
 module.exports = { run };

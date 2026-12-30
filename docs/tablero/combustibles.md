@@ -19,6 +19,8 @@ Un flujo de n8n, en la computadora de un colega, lo baja, calcula las medianas y
   El único encabezado que se le pone es `User-Agent: Mozilla/5.0 (compatible; lector-datos-publicos)`. No nombra ningún navegador, pero empieza como ellos, y no dice
   de qué proyecto es ni da un contacto. `Accept`, `Accept-Encoding`, `Connection` y `Host` son los del programa; no van `Referer`, `Origin` ni `Accept-Language`.
 * **Si OSINERGMIN responde 403, el flujo se detiene.** No reintenta ni busca otra ruta; solo repite una vez si se corta la conexión y no hay respuesta. En la rama queda la última tabla, con sus fechas.
+* **La rama guarda su historial.** Cada lectura es un commit con padre, sin forzar la rama: con un solo commit, el vigilante no sabría desde cuándo
+  el sitio no recoge los precios.
 * **Dos fechas a la vista:** hasta cuándo hay registros y cuándo se leyó el archivo. A las 48 horas de la más vieja, el cuadro dice «Atrasado».
 
 ## Qué se cuenta
