@@ -115,8 +115,8 @@ def _cuantas(anio: int) -> int:
 
 def _de_la_semanal(estado: dict) -> Iterator[_Leida]:
     """Los casos de dengue de la temporada en la sala semanal, que también trae los años anteriores. Solo si llegaron todos los
-    departamentos."""
-    guardada = estado.get("dengue")
+    departamentos, y para completar la historia de la diaria: sin ella no empieza una."""
+    guardada = estado.get("dengue") if "cdc-diaria-dengue" in estado else None
     if not guardada or ext_salud._faltan(guardada["sala"]):
         return
     series = ext_salud._series(guardada["sala"]["series"])
