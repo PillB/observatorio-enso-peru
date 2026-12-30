@@ -11,7 +11,7 @@ que nadie volvía a leer: era honesto, pero sin ellas no hay total.
 | R3 | Otras rutas: un total «al menos» (el CDC también corrige hacia abajo) o un total que termina el 12 de diciembre (en febrero ya no dice nada). Se eligió completar el dato | Sin prueba: es la comparación que decide |
 | R4 | Equipo rojo: libro sin un departamento, sin una semana o sin un número; edición que no cuadra con lo leído; Observatorio caído | `test_un_hueco_no_es_un_cero`, `test_un_observatorio_que_no_cuadra_con_lo_leido_no_se_usa`, `test_si_no_responde_se_dice_y_la_memoria_del_boletin_queda` |
 | R5 | `tools.lepto_cierre`, en la corrida lenta de cada día. Una edición se baja una vez, y con el año completo ni se mira la página | `test_solo_se_baja_una_edicion_que_haga_falta`, `test_una_edicion_rota_no_borra_la_anterior_ni_se_baja_dos_veces` |
-| R6 | Doce cambios a mano, uno por regla: cada uno hizo fallar una prueba | `test_tablero_lepto_cierre.py` |
+| R6 | Once cambios a mano, uno por regla: cada uno hizo fallar una prueba | `test_tablero_lepto_cierre.py` |
 | R6 | Contra el CDC, los 25 libros: solo 7 departamentos pasaban, porque una semana sin casos viene igual que una que no se publica. Con la hoja de Tacna se corrigió. Los 25 suman 22 274 casos, lo mismo que el libro del país | `test_una_semana_sin_casos_es_un_cero_y_no_un_hueco` |
 | R7 | Si el Observatorio no se actualiza en enero, la semana sigue como «no se sabe» hasta que lo haga | `test_sin_el_observatorio_esa_semana_no_se_sabe` |
 | R8 | Se actualizó `docs/tablero/externo.md` | Sin prueba: es documentación |
