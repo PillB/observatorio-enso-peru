@@ -23,6 +23,7 @@ import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { hechosGraves } from './hechos.js';
 import { SIN_LEER as RADAR_SIN_LEER } from './ciudades.js';
 import { reune } from './indicadores.js';
+import { alElegir } from './combustibles.js';
 import { lecturas } from './lecturas.js';
 import { adentro, afuera, alertasRojas, conAyer, sinRojos, titular } from './modelo1.js';
 import { corregida } from './acierto.js';
@@ -168,7 +169,7 @@ function leeOficiales(t) {
 }
 
 /** Las filas de «Indicadores». */
-const indicadores = () => reune(vista, { boletin: sitio.doc('boletin'), series: sitio.doc('series'), memoria: sitio.doc('memoria'), pluviometros: sitio.doc('pluviometros'), desbordes: sitio.doc('desbordes'), radar: sitio.fallo('radar') ? RADAR_SIN_LEER : sitio.doc('radar') });
+const indicadores = () => reune(vista, { boletin: sitio.doc('boletin'), series: sitio.doc('series'), memoria: sitio.doc('memoria'), pluviometros: sitio.doc('pluviometros'), desbordes: sitio.doc('desbordes'), precios: sitio.doc('precios'), radar: sitio.fallo('radar') ? RADAR_SIN_LEER : sitio.doc('radar') });
 
 function nombreZona(docs, codigo) {
   const lugares = [...(docs.externo?.indicadores || []), ...(docs.prospectiva?.pronosticos || [])].map((x) => x.ambito);
@@ -321,7 +322,7 @@ const contraLoOficial = () => ({ deAfuera: vista.filas.flatMap((f) => [...f.list
 
 function cuerpoDe(id) {
   const f = vista.filas.find((x) => x.id === id);
-  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, ...contraLoOficial() }) };
+  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, precios: sitio.doc('precios'), ...contraLoOficial() }) };
   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>${vista.sinInterno ? 'Su cuenta no incluye la información interna. Si la necesita, pídala a quien administra el tablero.' : 'Ingrese para verlos.'}</p>` };
   if (LISTAS[id]) return LISTAS[id]();
   const b = vista.bloques.find((x) => x.id === id);
@@ -581,6 +582,7 @@ function alNavegar() {
 function escucha() {
   alImprimir();
   document.addEventListener('click', alTocar);
+  document.addEventListener('change', (ev) => { if (!ev.target.closest('#publica')) alElegir(ev, sitio.doc('precios')); });
   $('#detalle').addEventListener('close', () => $('#detalle').replaceChildren());
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => { c.vuelve(); vigia.pregunta(); });

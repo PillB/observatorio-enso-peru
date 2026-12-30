@@ -7,6 +7,7 @@ import { acierto } from './acierto.js';
 import { indicadores } from './afuera.js';
 import { filasDeCiudades, filasDeRadar, SIN_LEER } from './ciudades.js';
 import { cifra, deBoletin, nombreDe, PALABRA } from './cifras.js';
+import { dePrecios } from './combustibles.js';
 import { deDesbordes, dePluviometros } from './indicadores-estaciones.js';
 import { deMemoria, delBoletin, deSeries } from './indicadores-sitio.js';
 import { fuentesAlDia, vencidos } from './modelo1.js';
@@ -203,10 +204,10 @@ function seguro(filasDe, doc, t, enSuLugar = null) {
   }
 }
 
-/** Todas las filas, en el orden en que salen. ``sitio``: {boletin, series, memoria, radar, pluviometros, desbordes}, los documentos públicos leídos. */
+/** Todas las filas, en el orden en que salen. ``sitio``: {boletin, series, memoria, radar, pluviometros, desbordes, precios}, los documentos públicos leídos. */
 export function reune(v, sitio) {
   const filas = [
-    ...seguro(filasDeRadar, sitio.radar, v.t, SIN_LEER), ...seguro(filasDeCiudades, v.tormentas, v.t), ...peligros(v), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
+    ...seguro(filasDeRadar, sitio.radar, v.t, SIN_LEER), ...seguro(filasDeCiudades, v.tormentas, v.t), ...peligros(v), ...familias(v), ...seguro(dePrecios, sitio.precios, v.t), ...seguro(deSeries, sitio.series, v.t),
     ...(v.sinProyeccion ? [] : [deLluvia(v)]), ...v.avances.map(deAvance), ...seguro(delBoletin, sitio.boletin, v.t), ...seguro(deDesbordes, sitio.desbordes), ...(v.sinInterno ? [] : [deContraste(v)]),
     ...interno(v), ...deCalidad(v), ...deAcierto(v), ...seguro(dePluviometros, sitio.pluviometros, v.t), ...seguro(deMemoria, sitio.memoria),
   ];

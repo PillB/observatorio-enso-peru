@@ -1,0 +1,43 @@
+# Precios de combustible por provincia
+
+Un cuadro en el detalle de «Energía», entre la tabla de emergencias y «Para mirar». Se ve igual en `#/detalle/combustible`, en su ventana y, sin
+cuenta, en `#/publico/combustible`. **Son precios: no dicen si hay combustible.** No conocemos una fuente pública de existencias por provincia.
+
+![El cuadro en una computadora de 1366 px, con la lectura del 29 de diciembre](img/combustibles-computadora.webp)
+
+En teléfono, cada provincia es una ficha: [captura](img/combustibles-telefono.webp).
+
+## De dónde sale
+
+OSINERGMIN publica [un Excel con el último precio que registró cada grifo](https://www.osinergmin.gob.pe/empresas/hidrocarburos/scop/documentos-scop).
+Un flujo de n8n, en la computadora de un colega, lo baja, calcula las medianas y deja **un solo archivo**, `precios.json`, en la rama
+`data-combustibles`. `observatory.yml` lo copia al sitio en cada publicación si cumple su contrato
+([esquema](contrato/combustibles-precios.schema.json), [ejemplo](contrato/ejemplos/combustibles-precios.json) y `reglas_combustibles` en `contrato/validar.py`).
+
+* **Frecuencia:** dos lecturas al día. Es un archivo de últimos precios, y más lecturas solo cargan el servicio.
+* **Si OSINERGMIN responde 403, el flujo se detiene.** No reintenta ni busca otra ruta. En la rama queda la última tabla, con sus fechas.
+* **Dos fechas a la vista:** hasta cuándo hay registros y cuándo se leyó el archivo. A las 48 horas de la más vieja, el cuadro dice «Atrasado».
+
+## Qué se cuenta
+
+* Un precio por grifo y combustible, de los registrados en los 30 días anteriores al último registro. Quedan fuera los que OSINERGMIN marca con
+  `ULT_PRECIO_DIF_CERO` = NO y los líquidos de menos de S/ 10 por galón, que son errores de digitación o de unidad.
+* **Mediana**, para que un precio mal escrito no la mueva. «La mayoría cobra» va del percentil 10 al 90.
+* Gasolina regular y premium juntan gasolina y gasohol. Diésel, gasolinas y GLP van por galón; el gas natural vehicular, por metro cúbico.
+* La gasolina 84 no va: solo siete provincias la registran.
+
+| Grifos en la provincia | Qué se publica |
+|---|---|
+| 5 o más | Mediana, percentiles 10 y 90 y cuántos grifos |
+| 2 a 4 | Mediana y cuántos grifos. Sin percentiles: serían el precio exacto de uno |
+| 1 | Que hay uno, **sin precio**. El archivo público tampoco lo trae, y la lista va por orden alfabético para que su lugar no lo insinúe |
+
+El archivo no lleva RUC, razón social, dirección ni código de ningún grifo: el esquema rechaza cualquier campo que no conoce.
+
+## Si algo falla
+
+| Qué pasa | Qué se ve | Qué hacer |
+|---|---|---|
+| No existe la rama, o no se pudo bajar | «Sin dato de precios», nunca un cero | Ver el aviso del paso `Fetch the fuel prices` |
+| `precios.json` no cumple su contrato | Lo mismo. La corrida dice qué regla falló | Corregir el flujo. No se afloja la regla sin ver el Excel |
+| El flujo no corre, o la fuente no cambia | «Atrasado», con las dos fechas y los últimos precios | Encender la computadora o revisar el flujo |

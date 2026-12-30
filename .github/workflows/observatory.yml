@@ -191,6 +191,20 @@ jobs:
             else echo "::warning::$d.json de data-estaciones no se puede leer: no se publica."; fi
           done
 
+      # Los precios de combustible por provincia que un flujo del equipo deja en data-combustibles (docs/tablero/combustibles.md).
+      # Solo se publican si cumplen su contrato: una provincia con un solo grifo no lleva precio. Sin ellos la pantalla dice «Sin dato».
+      - name: Fetch the fuel prices
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          rc=0; scripts/ci/trae-rama.sh data-combustibles "$RUNNER_TEMP/combustibles" || rc=$?
+          if [ "$rc" = 2 ]; then echo "::notice::La rama data-combustibles no existe todavía."; exit 0; fi
+          if [ "$rc" != 0 ]; then echo "::warning::No se pudo bajar data-combustibles: la publicación sale sin los precios de combustible."; exit 0; fi
+          if fallas=$(python docs/tablero/contrato/validar.py combustibles-precios "$RUNNER_TEMP/combustibles/precios.json" 2>&1); then
+            mkdir -p public/tablero/combustibles
+            cp "$RUNNER_TEMP/combustibles/precios.json" public/tablero/combustibles/
+          else echo "::warning::Los precios de combustible no cumplen su contrato y no se publican: $(tail -n 1 <<< "$fallas")"; fi
+
       # Copia del histórico de noticias que el job «archive» guarda en la rama
       # data-archive (sources/news/items.jsonl.gz, unión de todo lo publicado).
       # Se baja siempre (un solo archivo, por la API): el pipeline le suma al

@@ -642,6 +642,16 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-vias-tabla td:last-child { white-space: nowrap; }
 .tb-vias-tabla th, .tb-vias-tabla td { padding-block: 0.2rem; }
 .tb-tarde { color: var(--fg); }
+/* Los precios de los grifos (combustibles.js). Ningún color de nivel: un precio alto no es una alerta. */
+.tb-precios { margin-block: 1rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+.tb-precios > h3 { margin-top: 0; }
+.tb-precios-e { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; margin-block: 0.6rem; }
+.tb-precios-e label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.4rem; max-width: 100%; }
+.tb-precios-e select { font: inherit; min-height: 2.75rem; max-width: 100%; padding: 0.1rem 0.4rem; border: 1px solid var(--fg-3); border-radius: 6px; background: var(--bg-elev); color: var(--fg); }
+.tb-precios-t :is(th, td) { font-variant-numeric: tabular-nums; }
+.tb-precios-t tr > :not(:first-child) { text-align: right; }
+.tb-precios-t tbody th { font-weight: 600; }
+.tb-grifos, .tb-que-el { display: none; }
 .tb-agua + h3 { margin-top: 0.8rem; }
 .tb-uno { grid-template-columns: 1fr; }
 .tb-mapas path.tb-con-cierre { fill: color-mix(in srgb, var(--amap-r3) 30%, var(--amap-base)); }
@@ -775,6 +785,11 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-lugares-t tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
   .tb-lugares-t th, .tb-lugares-t td { display: block; border: 0; padding: 0; overflow-wrap: anywhere; }
   .tb-lugares-t :is(td:nth-child(3), td:last-child) { grid-column: 1 / -1; order: 1; }
+  .tb-precios-t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .tb-precios-t, .tb-precios-t tbody { display: block; }
+  .tb-precios-t tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+  .tb-precios-t tbody :is(th, td) { display: block; border: 0; padding: 0; } .tb-precios-t tbody td:nth-child(n + 4) { text-align: left; color: var(--fg-2); }
+  .tb-precios-t tbody td:last-child { grid-area: 2 / 1; } .tb-precios-t tbody td:nth-child(3) { grid-area: 2 / 2; } .tb-con-rango tbody td:nth-child(4) { grid-area: 3 / 1 / 4 / -1; }
+  .tb-con-rango td:nth-child(4)::before { content: 'La mayoría: '; } .tb-grifos, .tb-que-el { display: inline; }
   .tb-vias-tabla thead { display: none; }
   .tb-vias-tabla tr { display: grid; grid-template-columns: auto 1fr auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
   .tb-vias-tabla th, .tb-vias-tabla td { display: block; border: 0; padding: 0; }
