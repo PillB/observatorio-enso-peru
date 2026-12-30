@@ -29,7 +29,7 @@ PEDIDA = {**LISTA, "estado": "pedida", "hacia": "2027-01-04T12:15:00Z"}
 
 @pytest.mark.parametrize("archivo", ["tablero_actualizacion.test.mjs", "tablero-pedido.test.mjs", "tablero-respaldo.test.mjs"])
 def test_la_logica_con_node(archivo):
-    r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
+    r = subprocess.run([_need_node(), "--test", "--test-reporter=tap", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
     assert "# fail 0" in r.stdout and "# skipped 0" in r.stdout
 
@@ -77,7 +77,22 @@ def test_pedir_avisa_hasta_que_llegan_los_datos(abre):  # noqa: F811
     expect(page.locator(".tb-avisos")).to_contain_text("Actualización en camino. Los datos nuevos deberían llegar hacia las 07:15")
     api.docs["externo"]["generadoEn"] = "2027-01-04T12:10:30Z"
     page.clock.run_for(61_000)
-    expect(page.locator(".tb-avisos")).to_contain_text("Llegaron los datos nuevos")
+    expect(page.locator(".tb-avisos")).to_contain_text("Llegó la lectura de las 07:10, con 3 de 5 fuentes al día")
+
+
+@pytest.mark.browser
+def test_quien_pierde_por_un_instante_se_entera_si_el_otro_pedido_fallo(abre):  # noqa: F811
+    page, _ = abre(_con_permiso())
+    ver = dict(LISTA)
+    posts = _responde(page, ver, {**LISTA, "estado": "en-curso"})
+    page.locator("[data-datos]").click()
+    caja = page.locator("[data-pedido-caja]")
+    caja.locator("[data-pide]").click()
+    expect(caja).to_contain_text("Comprobando si salió")
+    ver.update(estado="espera", motivo="fallo", desde="2027-01-04T12:13:00Z")
+    page.clock.run_for(3_500)
+    expect(caja).to_contain_text("no salió. Se puede volver a pedir desde las 07:13")
+    assert len(posts) == 1, "mirar otra vez no es pedir otra vez"
 
 
 @pytest.mark.browser

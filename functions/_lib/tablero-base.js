@@ -23,6 +23,11 @@ export const SOLO_DEL_PANEL = `CREATE TRIGGER IF NOT EXISTS sesiones_solo_del_pa
      WHEN NEW.role NOT LIKE 'panel:%' AND NEW.role NOT LIKE 'rescate:%' AND EXISTS (SELECT 1 FROM cuentas WHERE usuario = NEW.username)
      BEGIN SELECT RAISE(ABORT, 'la cuenta se maneja desde la consola'); END`;
 
+/** Los pedidos de datos del último día (tablero-actualizacion.js). Las horas van en milisegundos. Va aparte porque también la crea la
+ * limpieza: en una base de antes, borrar de una tabla que no existe haría fallar la limpieza entera. */
+export const ACTUALIZACIONES = `CREATE TABLE IF NOT EXISTS actualizaciones (n INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL, en INTEGER NOT NULL,
+     estado TEXT NOT NULL, hacia INTEGER, hasta INTEGER NOT NULL, antes INTEGER NOT NULL)`;
+
 const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS registros ${REVISIONES}`,
   `CREATE TABLE IF NOT EXISTS registros_salud ${REVISIONES}`,
@@ -59,9 +64,7 @@ const ESQUEMA = [
   'CREATE TABLE IF NOT EXISTS cuentas_guardia (uno INTEGER PRIMARY KEY, administran INTEGER NOT NULL CHECK (administran > 0))',
   'CREATE TABLE IF NOT EXISTS invitaciones (usuario TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, vence_en TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS vistos (token_hash TEXT NOT NULL, que TEXT NOT NULL, PRIMARY KEY (token_hash, que)) WITHOUT ROWID',
-  // Los pedidos de datos del último día (tablero-actualizacion.js). Las horas van en milisegundos.
-  `CREATE TABLE IF NOT EXISTS actualizaciones (n INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL, en INTEGER NOT NULL,
-     estado TEXT NOT NULL, hacia INTEGER, hasta INTEGER NOT NULL, antes INTEGER NOT NULL)`,
+  ACTUALIZACIONES,
   'CREATE INDEX IF NOT EXISTS auditoria_evento ON auditoria (event, username, at)',
   'CREATE INDEX IF NOT EXISTS auditoria_usuario ON auditoria (username, id)',
   'CREATE INDEX IF NOT EXISTS auditoria_sobre ON auditoria (item_id, id)',
