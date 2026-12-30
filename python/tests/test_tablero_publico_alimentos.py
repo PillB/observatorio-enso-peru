@@ -211,3 +211,64 @@ def test_personalizar_pliega_quita_y_se_guarda_solo_para_esta_pantalla(pagina):
     assert page.locator(f"{TARJETAS} li.ali-critica").count() == len(DOC["criticas"]) + 1  # las de costo y básico en riesgo, menos la que se quitó
     guardado = json.loads(page.evaluate("localStorage.getItem('enso-tablero-preferencias-v1')"))
     assert list(guardado["pantallas"]) == ["alimentos"] and guardado["plegadas"] == []
+
+
+FALTAN = "Sin dato: Amazonas, Áncash, Cusco, Puno, San Martín y Tumbes."
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (1366, 600), (390, 844)])
+def test_los_departamentos_sin_dato_se_leen_al_abrir_sin_desplazarse(pagina, ancho, alto):
+    page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
+    frase = page.locator(".ali-frase")
+    expect(frase).to_contain_text(FALTAN)
+    caja = frase.bounding_box()
+    assert caja["y"] >= 0 and caja["y"] + caja["height"] <= alto
+
+
+@pytest.mark.browser
+def test_la_tarjeta_de_los_criticos_no_se_puede_quitar_y_dice_por_que(pagina):
+    page = pagina(ahora=EL_30)
+    page.locator(".tb-cab:visible [data-personalizar=boton]").click()
+    page.locator("[data-casilla='criticas:conjunto']").uncheck()
+    expect(page.locator("dialog[open]")).to_contain_text("se ve igual: hay departamentos en nivel crítico")
+    page.locator("[data-listo]").click()
+    expect(page.locator(f"{TARJETAS} li").first).to_contain_text("8 departamentos en nivel crítico")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (390, 844)])
+def test_cada_boton_y_cada_vista_hace_lo_que_dice(pagina, ancho, alto):
+    """Todos los botones de comparar, todas las vistas del selector y todos los departamentos: ninguno falla ni se sale de la pantalla."""
+    page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
+    fallas = []
+    page.on("pageerror", lambda e: fallas.append(str(e)))
+    vista, depto = page.locator("select[name=vista]"), page.locator("select[name=depto]")
+    botones = page.locator(f"{TARJETAS} button[data-vista], {LISTA} button[data-vista]")
+    for i in range(botones.count()):
+        boton = botones.nth(i)
+        pide, lugar, dice = boton.get_attribute("data-vista"), boton.get_attribute("data-de"), boton.inner_text()
+        boton.click()
+        expect(vista).to_have_value(pide)
+        if lugar:
+            expect(page.locator(".ali-depto h2")).to_have_text(dice)
+    for v in vista.locator("option").evaluate_all("l => l.map((o) => o.value)"):
+        vista.select_option(v)
+        expect(page.locator(f"{MAPA} path[data-depto]")).to_have_count(25)
+    for d in depto.locator("option").all_inner_texts():
+        depto.select_option(label=d)
+        expect(page.locator(".ali-depto h2")).to_have_text(d)
+        assert not re.search(r"undefined|NaN|\[object", page.locator(CAJA).inner_text()), d
+    assert fallas == [] and page.evaluate("document.documentElement.scrollWidth") <= ancho
+
+
+@pytest.mark.browser
+def test_un_archivo_que_ya_no_cuadra_se_dice_y_no_se_dibuja(abre):  # noqa: F811
+    page, _, _ = abre("#/publico/dengue", ids=None)
+    otro = json.loads(json.dumps(DOC))
+    next(x for x in next(d for d in otro["departamentos"] if d["codigo"] == "20")["alimentos"] if x["n"] == "Papa")["n"] = "Papa blanca"
+    page.route("**/alimentos/precios.json*", lambda r: r.fulfill(json=otro))
+    page.goto(page.url.split("#")[0] + RUTA)
+    page.reload()
+    expect(page.locator("#publica")).to_contain_text("en Piura falta el precio o el cambio del mes de Papa")
+    assert page.locator("[data-seccion=ali-alimentos]").count() == 0

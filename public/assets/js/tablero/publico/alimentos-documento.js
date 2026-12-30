@@ -1,6 +1,7 @@
 // Revisa el documento de «Alimentos y cosechas» antes de dibujar nada. Lo que falta tiene que notarse: si no llega un departamento, la página
 // lo dice y no muestra un mapa de 24 como si fuera completo. Un número que no llega queda en null, que se lee «sin dato», y nunca en 0.
 import { DEP_NAMES } from '../../lib/departamentos.js';
+import { partidas, total, variacion } from './alimentos-costo.js';
 
 export const ESQUEMA = 'tablero-alimentos/2';
 export const FUENTES = ['precio', 'carnes', 'lima', 'produccion', 'consumo'];
@@ -18,10 +19,35 @@ function codigos(l) {
   exige(van.length === new Set(van).size && van.length === Object.keys(DEP_NAMES).length, 'repite un departamento o trae uno que no existe');
 }
 
+/** Un alimento renombrado, repetido o sin precio dejaría una cifra que ya no sale de lo que se ve al lado. */
+function costoQueCuadra(d) {
+  const donde = DEP_NAMES[d.codigo], { kilos, cambio, costo } = d.conjunto, basicos = Object.keys(kilos ?? {});
+  exige(basicos.length, `el costo de ${donde} vino sin las cantidades`);
+  const sinPrecio = basicos.filter((n) => { const x = d.alimentos.find((y) => y.n === n); return !(x?.precio > 0 && Number.isFinite(x.mes) && x.mes > -100); });
+  exige(!sinPrecio.length, `en ${donde} falta el precio o el cambio del mes de ${sinPrecio.join(', ')}`);
+  const l = partidas(d), da = variacion(l);
+  exige(Math.abs(da - cambio) < 0.1 && Math.abs(total(l) - costo) < 0.6, `el costo de ${donde} no sale de sus precios: dice ${cambio} % y S/ ${costo}, y da ${da.toFixed(2)} % y S/ ${total(l).toFixed(0)}`);
+}
+
+/** Sin costo tiene que venir el porqué: un departamento que se calla no es un departamento tranquilo. */
+function costo(d) {
+  if (d.conjunto) costoQueCuadra(d);
+  else exige(d.falta, `${DEP_NAMES[d.codigo]} vino sin su costo y sin decir por qué`);
+}
+
+function produccion(p, donde) {
+  exige(!p || (Number.isFinite(p.cambio) && Array.isArray(p.baja) && Array.isArray(p.sube)), `la producción de ${donde} vino incompleta`);
+  return p ?? null;
+}
+
 function departamento(d) {
   exige(Array.isArray(d.alimentos) && d.alimentos.every((x) => x.n), `los alimentos de ${DEP_NAMES[d.codigo]} vienen de otra forma`);
+  exige(new Set(d.alimentos.map((x) => x.n)).size === d.alimentos.length, `${DEP_NAMES[d.codigo]} repite un alimento`);
   exige(!d.conjunto || (['cambio', 'costo', 'mas'].every((k) => Number.isFinite(d.conjunto[k])) && Array.isArray(d.conjunto.empuja)), `el conjunto de ${DEP_NAMES[d.codigo]} vino incompleto`);
-  return { ...d, conjunto: d.conjunto ?? null, produccion: d.produccion ?? null, alimentos: d.alimentos.map((x) => conCifras(x, ['precio', 'mes', 'anual'])) };
+  exige(d.hasta === undefined || esFecha(d.hasta), `${DEP_NAMES[d.codigo]} no dice bien hasta qué día llegan sus precios`);
+  exige(d.conjunto?.otraFuente === undefined || Number.isFinite(d.conjunto.otraFuente), `la cifra de ${DEP_NAMES[d.codigo]} con la otra fuente no es un número`);
+  costo(d);
+  return { ...d, conjunto: d.conjunto ?? null, produccion: produccion(d.produccion, DEP_NAMES[d.codigo]), alimentos: d.alimentos.map((x) => conCifras(x, ['precio', 'mes', 'anual'])) };
 }
 
 /** La semana trae cuántos suben y cuántos bajan: un 0 a secas puede esconder a varios que suben y varios que bajan. */
@@ -45,17 +71,40 @@ function riesgo(r) {
   exige(r.callan.every((x) => esDepto(x.departamento) && x.alimentos.length), 'un básico sin reporte no dice de dónde es');
 }
 
+/** Quiénes enviaron menos, del que más toneladas quitó al que menos: sale de los envíos, y así no se queda fuera uno que pasó a cero. */
+const menosEnvian = (envios) => envios.filter((e) => e.hoy < e.antes).sort((a, b) => a.hoy - a.antes - (b.hoy - b.antes)).slice(0, 3).map((e) => ({ departamento: e.departamento, cambio: 100 * (e.hoy / e.antes - 1) }));
+const conSusEnvios = (c) => (c.tipo === 'envio' ? { ...c, otros: menosEnvian(c.envios) } : c);
+
 const conFecha = (f, id) => exige(f && esFecha(f.datosHasta) && f.maxDias > 0, `la fuente «${id}» no trae hasta qué día llega`);
+
+/** Los textos de la página dicen «diciembre» y «noviembre». Con precios de otro mes mentirían: mejor que falle y se cambien los dos juntos. */
+const MES = '2026-12', DEL_MES = ['precio', 'carnes', 'lima'];
+function fechas({ extraido, fuentes }) {
+  FUENTES.forEach((id) => conFecha(fuentes.find((x) => x.id === id), id));
+  exige(esFecha(extraido), 'no trae qué día se extrajo');
+  const despues = fuentes.find((f) => f.datosHasta > extraido), deOtroMes = fuentes.find((f) => DEL_MES.includes(f.id) && !f.datosHasta.startsWith(MES));
+  exige(!despues, `la fuente «${despues?.id}» llega a un día posterior al de la extracción (${extraido})`);
+  exige(!deOtroMes, `la fuente «${deOtroMes?.id}» llega al ${deOtroMes?.datosHasta} y los textos de la página comparan diciembre con noviembre de 2026`);
+}
+
+/** Una lista vacía bien formada se leería como «no subió nada». */
+function conContenido({ alimentos, departamentos }) {
+  const nombres = new Set(departamentos.flatMap((d) => (d.alimentos ?? []).map((x) => x.n))), ajenos = alimentos.filter((x) => !nombres.has(x.n)).map((x) => x.n);
+  exige(alimentos.length, 'la lista de alimentos vino vacía');
+  exige(departamentos.some((d) => d.conjunto), 'ningún departamento trae el costo de sus alimentos básicos');
+  exige(!ajenos.length, `la lista nombra ${ajenos.join(', ')}, que no está en ningún departamento`);
+}
 
 /** Devuelve el documento listo para dibujar, o falla diciendo qué le falta. */
 export function revisa(doc) {
   exige(doc?.schema === ESQUEMA, `vino con otro formato (${doc?.schema})`);
   exige(['departamentos', 'fuentes', 'criticas', 'alimentos'].every((k) => Array.isArray(doc[k])), 'le faltan listas');
   codigos(doc.departamentos);
-  FUENTES.forEach((id) => conFecha(doc.fuentes.find((x) => x.id === id), id));
+  fechas(doc);
+  conContenido(doc);
   doc.criticas.forEach(critica);
   riesgo(doc.riesgo);
-  return { ...doc, porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos: doc.departamentos.map(departamento) };
+  return { ...doc, criticas: doc.criticas.map(conSusEnvios), porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos: doc.departamentos.map(departamento) };
 }
 
 /** El mapa del país, o un error: con otra forma, el dibujo fallaría más tarde y nadie lo atraparía. */

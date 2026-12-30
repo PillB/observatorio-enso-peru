@@ -5,7 +5,7 @@ import { fmtNumber } from '../../lib/format.js';
 import { mapaPais } from '../mapa.js';
 import { chip, enlace } from '../piezas.js';
 import { fechaConAno, fechaCorta } from '../tiempo.js';
-import { capa, conRango, conjuntoDe, CRITICO, cuesta, DICHO, enConjunto, frase, lista, lugar, motivo, nivelConjunto, NOMBRE_COSTO, partes, pct, porCiudad, precio, primero, puntos, sinColor, soles, titulo, TONO_CONJUNTO, VIGILA, vigente, vistaDe, vistas } from './alimentos-modelo.js';
+import { capa, conjuntoDe, conRango, CRITICO, cuesta, deQuienDepende, DICHO, enConjunto, enCuantos, enLata, enLimite, frase, lista, losDelLimite, lugar, motivo, nivelConjunto, NOMBRE_COSTO, partes, pct, porCiudad, precio, primero, puntos, sinColor, sinCosto, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
 
 const fuente = (doc, id) => doc.fuentes.find((f) => f.id === id);
 const deCuando = (doc, id, ahora) => { const f = fuente(doc, id); return html`${vigente(f, ahora) ? '' : chip('atrasado', 'Atrasado')} ${enlace(f.url, f.institucion)}, al ${fechaCorta(f.datosHasta)}`; };
@@ -34,15 +34,16 @@ function enLugar(c) {
   const [antes, depto, luego] = lugar(c);
   return html`${c.alimento} en ${antes}${comparar(vistaDe(c), depto, DEP_NAMES[depto])}${luego}: precio al consumidor, variación mensual`;
 }
+const delDia = (doc, codigo) => { const dia = ultimoPrecio(doc.departamentos.find((x) => x.codigo === codigo)); return dia && ` En ${DEP_NAMES[codigo]}, ${dia}.`; };
 const paso = (c) => html`De ${soles(c.de)} a ${soles(c.a)} por kilo, promedio de lo reportado en diciembre frente a noviembre`;
 const encarece = (x) => (x.empuja.length ? ` Mayor incidencia en el alza: ${lista(x.empuja.slice(0, 2).map(([n, v]) => `${n.toLowerCase()} (${pct(v)})`))}.` : '');
 /** Si ninguno llega, se dice, con el que más se acerca. */
-function enTotal(l) {
-  const de = (n) => l.filter(([, x]) => nivelConjunto(x) === n).map(([departamento, x]) => ({ departamento, cambio: x.cambio })), criticos = de(2), vigilancia = de(1), [codigo, x] = l[0];
-  const cuantos = ['ningún departamento', 'un departamento'][criticos.length] ?? `${criticos.length} departamentos`;
+function enTotal(doc) {
+  const l = enConjunto(doc), de = (n) => l.filter(([, x]) => nivelConjunto(x) === n).map(([departamento, x]) => ({ departamento, cambio: x.cambio })), criticos = de(2), vigilancia = de(1), [codigo, x] = l[0];
+  const cuantos = ['ningún departamento', 'un departamento'][criticos.length] ?? `${criticos.length} departamentos`, callados = sinCosto(doc);
   const tambien = criticos.length > 1 ? html` También en nivel crítico, desde ${CRITICO}\u00a0%: ${nombres('', criticos.slice(1))}.` : ` Nivel crítico: desde ${CRITICO}\u00a0%.`;
   const vigila = vigilancia.length > 4 ? `otros ${vigilancia.length}, en el mapa` : nombres('', vigilancia);
-  return [html`${NOMBRE_COSTO}: ${cuantos} en nivel crítico. Mayor variación mensual: ${comparar('', codigo, DEP_NAMES[codigo])}`, html`${cuesta(x)}.${encarece(x)}${tambien}${vigilancia.length ? html` En vigilancia, desde ${VIGILA}\u00a0%: ${vigila}.` : ''}`];
+  return [html`${NOMBRE_COSTO}: ${cuantos} en nivel crítico. Mayor variación mensual: ${comparar('', codigo, DEP_NAMES[codigo])}`, html`${cuesta(x)}.${encarece(x)}${tambien} ${deQuienDepende(doc)} ${losDelLimite(doc)}${vigilancia.length ? html` En vigilancia, desde ${VIGILA}\u00a0%: ${vigila}.` : ''}${callados.length ? html` <b>Son ${enCuantos(doc)} departamentos con dato. Sin precio suficiente: ${lista(callados)}.</b>` : ''}`];
 }
 /** Lo que casi todos comen, sube y además llega menos a Lima; y lo básico que una ciudad dejó de reportar. */
 const callan = (l) => (l.length ? `Alimentos básicos sin precio reportado en diciembre, por verificar: ${lista(l.map((x) => `${lista(x.alimentos.map((n) => n.toLowerCase()))} en ${x.ciudad || DEP_NAMES[x.departamento]}`))}.` : '');
@@ -51,12 +52,14 @@ function enRiesgo({ alimentos: [a, ...mas], callan: l }) {
   return [html`Alimento básico en riesgo: ${comparar(vistaDe(a), '', a.alimento)}. Precio al consumidor, variación mensual`, `Lo consume el ${Math.round(a.hogares)}\u00a0% de los hogares del Perú y su ingreso a los mercados mayoristas de Lima fue ${pct(-a.ingreso).slice(1)} menor que en noviembre.${tambien} ${callan(l)}`];
 }
 const DICE = {
-  conjunto: (c, doc) => enTotal(enConjunto(doc)),
+  conjunto: (c, doc) => enTotal(doc),
   riesgo: (c, doc) => enRiesgo(doc.riesgo),
-  precio: (c, doc) => [enLugar(c), html`${paso(c)}. El precio mayorista subió ${pct(c.mayorista).slice(1)}.${juicio(doc, c.departamento)}`],
+  precio: (c, doc) => [enLugar(c), html`${paso(c)}. El precio mayorista subió ${pct(c.mayorista).slice(1)}.${delDia(doc, c.departamento)}${juicio(doc, c.departamento)}`],
   carne: (c, doc) => [enLugar(c), html`De ${soles(c.de)} a ${soles(c.a)} por kilo, promedio de diciembre frente al 18 al 30 de noviembre. El ${fechaCorta(c.hasta[0])} costaba ${soles(c.hasta[1])}.${c.otros.length ? html` También sube en ${otros(c)}.` : ''}${juicio(doc, c.departamento)}`],
   envio: (c, doc) => [html`${c.alimento}: ingreso a los mercados mayoristas de Lima, variación anual`, html`${fmtNumber(c.toneladas)}\u00a0t del 1 al ${fechaCorta(fuente(doc, 'lima').datosHasta)}: ${fmtNumber(c.menos)} menos que en los mismos días del año anterior.${c.otros.length ? html` Menor envío desde ${otros(c)}.` : ''} Un menor ingreso no demuestra escasez.`],
 };
+/** Con un departamento en nivel crítico, su tarjeta no se quita. Va con su motivo y no con ``gravedad: 2``, que en «Personalizar» diría «está en rojo». */
+const fijo = (c, doc) => (c.tipo === 'conjunto' && enConjunto(doc).some(([, x]) => nivelConjunto(x) === 2) ? 'hay departamentos en nivel crítico' : '');
 /** El sitio de cada una lo da su regla y no el alimento: así lo que la persona ordenó sigue valiendo cuando cambia el alimento. */
 const LUGAR = { conjunto: 'Costo de alimentos básicos', riesgo: 'Alimento básico en riesgo', 'alza-1': 'La mayor alza de precio', 'alza-2': 'La segunda mayor alza', carne: 'La carne que más sube', lima: 'Lo que más deja de llegar a Lima' };
 
@@ -71,7 +74,7 @@ function loCritico(doc) {
 }
 const tarjetas = (doc) => [...enConjunto(doc).slice(0, 1).map(([, x]) => ({ id: 'conjunto', tipo: 'conjunto', cambio: x.cambio })), ...doc.riesgo.alimentos.slice(0, 1).map((x) => ({ id: 'riesgo', tipo: 'riesgo', cambio: x.mes })), ...doc.criticas];
 function criticas(e, visibles) {
-  const { doc } = e, { son, pie } = visibles('criticas', tarjetas(doc).map((c) => ({ ...c, titulo: LUGAR[c.id] ?? c.id, gravedad: 1 })));
+  const { doc } = e, { son, pie } = visibles('criticas', tarjetas(doc).map((c) => ({ ...c, titulo: LUGAR[c.id] ?? c.id, gravedad: 1, fijo: fijo(c, doc) })));
   const vacio = doc.criticas.length ? '' : html`<p class="tb-vacio">Ningún alimento pasó los umbrales.</p>`;
   return {
     junto: html`<span class="tb-nota">seleccione un departamento para compararlo en el mapa; «i» explica cómo leer la cifra</span>`,
@@ -103,7 +106,7 @@ const NOTA = {
   envio: (doc, v) => `Mercados mayoristas de Lima, del 1 al ${fechaCorta(fuente(doc, 'lima').datosHasta)}. Sin color: no figura ${v.alimento.toLowerCase()} entre lo que más envía a Lima. No es toda su producción ni lo que se vende en otros lugares.`,
 };
 const hayNoviembreCorto = (doc, v) => doc.departamentos.some((d) => d.alimentos.some((x) => x.n === v.alimento && x.nota === 'nov18'));
-const porque = (l) => (l.length ? html`<details class="ali-porque"><summary>Por qué ${l.length} departamentos no tienen color</summary><ul>${l.map(([n, m]) => html`<li><b>${n}:</b> ${m}</li>`)}</ul><p>No se estiman: con menos de 3 días de precio, el promedio del mes no es confiable.</p></details>` : '');
+const porque = (l) => (l.length ? html`<details class="ali-porque"><summary>Sin dato en ${l.length} departamentos: ${lista(l.map(([n]) => n))}. Ver por qué</summary><ul>${l.map(([n, m]) => html`<li><b>${n}:</b> ${m}</li>`)}</ul><p>No se estiman: con menos de 3 días de precio, el promedio del mes no es confiable.</p></details>` : '');
 const selector = (doc, v) => html`<label class="ali-elige">Ver en el mapa <select name="vista">${vistas(doc).map((x) => html`<option value="${x.id}" ${x.id === v.id ? html`selected` : ''}>${x.nombre}</option>`)}</select></label>`;
 
 function mapa(e) {
@@ -135,10 +138,11 @@ function comoLeer({ ejemplo: j, alimentos: l }) {
     <p><b>Mes y año:</b> se calcula la variación de cada ciudad y se muestra la mediana, el valor que queda en la mitad: ${lista([x.mes, x.anual].filter((v) => v !== null).map((v) => pct(v)))}. No es la resta entre dos precios de esta tabla.</p>
     ${x.semana ? html`<p><b>Semana:</b> promedio simple de la variación de los ${x.semana.de} departamentos con precio en las dos semanas: ${pct(x.semana.cambio, 1)}. Sube en ${x.semana.suben} y baja en ${x.semana.bajan}.</p>` : ''}</details>`;
 }
+const lata = (x) => (enLata(x.n) ? html` <small>(lata)</small>` : '');
 const ast = (x) => (x.nota === 'nov18' ? html`<span title="Frente al 18 al 30 de noviembre">*</span>` : '');
 function alimentos({ doc, ahora }) {
   const van = new Set(vistas(doc).map((v) => v.alimento)), nombre = (x) => (van.has(x.n) ? comparar(vistaDe({ alimento: x.n }), '', x.n) : x.n);
-  const fila = (x) => html`<tr><th scope="row">${nombre(x)}</th><td>${semana(x.semana)}</td><td><b>${cambio(x.mes)}</b>${ast(x)}</td><td>${cambio(x.anual)}</td><td>${x.precio === null ? SIN : precio(x.precio)}</td></tr>`;
+  const fila = (x) => html`<tr><th scope="row">${nombre(x)}${lata(x)}</th><td>${semana(x.semana)}</td><td><b>${cambio(x.mes)}</b>${ast(x)}</td><td>${cambio(x.anual)}</td><td>${x.precio === null ? SIN : precio(x.precio)}</td></tr>`;
   return {
     junto: '', resumen: () => doc.alimentos.slice(0, 3).map((x) => [x.n, x.mes === null ? 'sin dato' : `${pct(x.mes)} en el mes`]),
     cuerpo: html`<p class="tb-nota">Mercados minoristas de ${doc.ciudades} ciudades, hasta el ${fechaCorta(fuente(doc, 'precio').datosHasta)}. No es un promedio de todo el Perú. Del mayor al menor aumento del mes.</p>${comoLeer(doc)}
@@ -155,18 +159,22 @@ export const titular = ({ doc, ahora }) => { const f = fuente(doc, 'precio'); re
 
 const NOTAS = { pocos: 'pocos días' };
 const delMes = (x) => (NOTAS[x.nota] ? html`<small>${NOTAS[x.nota]}</small>` : html`${cambio(x.mes)}${ast(x)}`);
-const filaDe = (x) => html`<tr><th scope="row">${x.n}</th><td>${delMes(x)}</td><td>${cambio(x.anual)}</td><td>${x.precio === null ? SIN : precio(x.precio)}</td></tr>`;
+const filaDe = (x) => html`<tr><th scope="row">${x.n}${lata(x)}</th><td>${delMes(x)}</td><td>${cambio(x.anual)}</td><td>${x.precio === null ? SIN : precio(x.precio)}</td></tr>`;
 const precios = (d) => (d.alimentos.length ? html`<div class="ali-corre" role="region" tabindex="0" aria-label="Precios de ${DEP_NAMES[d.codigo]}"><table class="tb-tabla ali-tabla"><thead><tr><th scope="col">Alimento</th><th scope="col">Mes<small>dic frente a nov</small></th><th scope="col">Año<small>frente a dic anterior</small></th><th scope="col">Precio<small>S/ por kg</small></th></tr></thead><tbody>${d.alimentos.map(filaDe)}</tbody></table></div>` : html`<p>${motivo(d)[0].toUpperCase()}${motivo(d).slice(1)}.</p>`);
-const cultivos = (l) => html`<ul class="ali-lista">${l.map(([n, v]) => html`<li><b>${n}</b> ${cambio(v, -1)}</li>`)}</ul>`;
+/** Condimentos que no son la comida de todos los días: se decidió que no salgan en esta pantalla. */
+const CONDIMENTO = /^(aj[ií]|rocoto|pimiento|p[aá]prika)(\s|$)/i;
+/** Un cultivo que se triplica en un año casi siempre parte de muy poco o de un registro cambiado: se muestra y se dice que falta verificarlo. */
+const SALTO = 200;
+const cultivos = (l) => html`<ul class="ali-lista">${l.filter(([n]) => !CONDIMENTO.test(n)).map(([n, v]) => html`<li><b>${n}</b> ${cambio(v, -1)}${Math.round(v) >= SALTO ? html` <small>salto atípico, por verificar</small>` : ''}</li>`)}</ul>`;
 const produccion = (p) => (p ? html`<p>En conjunto, <b>${cambio(p.cambio, -1)}</b> frente a los mismos meses del año anterior, a precios constantes. Preliminar.</p><div class="ali-dos"><div><h4>Los que más restaron</h4>${cultivos(p.baja)}</div><div><h4>Los que más sumaron</h4>${cultivos(p.sube)}</div></div>` : html`<p>El MIDAGRI no trae su producción.</p>`);
 
 /** Lo primero que se lee de un departamento: si comer lo básico cuesta más, y en qué nivel está. */
-const resumenDe = (d) => (d.conjunto ? `Costo de alimentos básicos: ${pct(d.conjunto.cambio)} en el mes, ${DICHO[nivelConjunto(d.conjunto)]}. ${cuesta(d.conjunto)}.` : `Sin nivel: ${motivo(d)}. No significa que esté estable.`);
+const resumenDe = (d) => (d.conjunto ? `Costo de alimentos básicos: ${pct(d.conjunto.cambio)} en el mes, ${DICHO[nivelConjunto(d.conjunto)]}${enLimite(d.conjunto) ? `, en el límite: ${pct(d.conjunto.otraFuente, 1)} con los precios diarios del SISAP` : ''}. ${cuesta(d.conjunto)}.` : `Sin nivel: ${motivo(d)}. No significa que esté estable.`);
 export function departamento({ doc, depto, ahora }) {
   const d = doc.departamentos.find((x) => x.codigo === depto), orden = [...doc.departamentos].sort((a, b) => DEP_NAMES[a.codigo].localeCompare(DEP_NAMES[b.codigo], 'es'));
   return html`<header class="ali-cab"><h2 tabindex="-1">${DEP_NAMES[depto]}</h2><label>Departamento <select name="depto">${orden.map((x) => html`<option value="${x.codigo}" ${x === d ? html`selected` : ''}>${DEP_NAMES[x.codigo]}</option>`)}</select></label>
     <span class="tb-nota">${resumenDe(d)}</span></header>
-    <div class="ali-fichas"><section class="tb-panel ali-ficha"><h3>Precio al consumidor de los alimentos</h3>${precios(d)}<p class="tb-pie">${deCuando(doc, 'precio', ahora)}</p></section>
+    <div class="ali-fichas"><section class="tb-panel ali-ficha"><h3>Precio al consumidor de los alimentos</h3>${precios(d)}<p class="tb-pie">${deCuando(doc, 'precio', ahora)}${d.hasta ? html`. <b>En ${DEP_NAMES[depto]}, ${ultimoPrecio(d)}</b>` : ''}</p></section>
     <section class="tb-panel ali-ficha"><h3>Producción agrícola de alimentos</h3>${produccion(d.produccion)}<p class="tb-pie">${deCuando(doc, 'produccion', ahora)}</p></section></div>`;
 }
 

@@ -36,6 +36,10 @@ Un alimento que se dispara no vuelve crítico a un departamento si ahí se come 
 * **Al 28 de diciembre de 2026** hay ocho críticos: Apurímac (+17,3 %), Piura (+16,8 %), Huancavelica, Junín, La Libertad, Pasco, Lambayeque y Tacna.
 * **La papa decide casi todo.** Sin ella solo Piura seguiría crítico (+14,7 %) y Apurímac bajaría a +3,4 %. El precio de la papa junta variedades baratas
   y caras: si la que se come costara 40 % menos que ese promedio, Tacna quedaría en vigilancia (+9,3 %) y los otros siete seguirían críticos.
+* **La pantalla dice cuánto depende de un alimento.** Es la incidencia de los índices de precios: se deja quieto el precio del que más empuja y se vuelve a
+  sumar. Sin el alza en papa, Apurímac pasa de +17,3 % a +2,5 % y solo Piura (+13,2 %) seguiría en nivel crítico. `alimentos-costo.js` hace la cuenta.
+* **Un mes contra el anterior no quita la estación.** El PMA (ALPS) y la FAO (IFPA) comparan con lo usual de ese mes en 3 a 5 años, y esa historia no está
+  en el archivo. Como contraste, con los mismos kilos, comer lo básico cuesta entre 24 % y 39 % más que hace un año en los ocho críticos (sin contar las carnes, que no tienen dato de hace un año): no es solo la estación.
 * **No es la canasta básica del INEI** ni dice cuánto gasta un hogar: los soles suponen que se come en casa lo mismo que en 2025.
 
 **Básico sin reporte:** tuvo precio en noviembre y ninguno en diciembre, en una ciudad que sí reporta otros alimentos. Avisa para verificar y no prueba
@@ -56,6 +60,20 @@ Huancavelica, Junín y Piura. Pasco y Lambayeque dan +9,5 %, justo debajo del co
 
 Un departamento sin dato lleva trama, nunca cero, y la página dice el motivo de cada uno: Amazonas, Cusco, San Martín y Tumbes no tienen precio
 en diciembre; Áncash y Puno tienen uno o dos días. Si un departamento tiene varias ciudades, el mapa usa la que queda en la mitad y dice las otras.
+
+Cuando un departamento es crítico con una fuente y no con la otra, la página dice «en el límite» en su tarjeta, en el mapa y en su detalle. Sale de `otraFuente`,
+en su `conjunto`: hoy lo traen Lambayeque y Pasco.
+
+## Lo que se eligió mientras no lo decidan los expertos
+
+Son elecciones para no dejar la página a medias, no acuerdos. Cada una se cambia en un solo sitio.
+
+| Pregunta | Por ahora | Qué se pierde | Dónde se cambia |
+|---|---|---|---|
+| ¿Qué alimentos? | Los 25 que trae el archivo | Falta el pescado, y «Todas las carnes» es un grupo y no un alimento | `alimentos` en `precios.json` |
+| ¿Qué precio ordena la lista? | El que paga la gente en el mercado | El mayorista suele moverse antes: aquí se ve solo en las tarjetas de alzas | El orden de `alimentos` en `precios.json` |
+| ¿Lista corta o todos? | Todos los que trae el archivo, del que más subió al que menos | Es más larga | `alimentos()` en `alimentos-vistas.js` |
+| ¿Quién es crítico si las fuentes no coinciden? | Manda la que está completa (SIEA) y se avisa «en el límite» | Dos de los ocho pueden no serlo | `CRITICO` en `alimentos-modelo.js` y `otraFuente` en `precios.json` |
 
 ## Cómo se lee la lista
 
@@ -84,9 +102,12 @@ kilos por persona de cada departamento; los datos de los hogares no se copian.
 * Una fuente vencida sigue a la vista con «Atrasado» y su fecha, y el titular lo dice.
 * De la producción se sacaron los cultivos de exportación o industria, los pastos y la crianza.
 * **Entrar menos a Lima no prueba que falte:** puede haberse vendido en otro lugar.
-* Algunas ciudades no reportan todos los días. Piura llega al 23 de diciembre.
+* Algunas ciudades no reportan todos los días. Piura llega al 23 de diciembre: lleva `hasta` en su departamento y la página lo dice junto a su cifra.
 
 `alimentos-documento.js` revisa el documento antes de dibujar. Si falta un departamento, una fecha o una cifra que hace falta, la página dice cuál.
+También rehace el costo de cada departamento con sus kilos y precios: un alimento renombrado, otra unidad o una cifra que ya no cuadra detienen el
+dibujo, y se dice dónde. **Los textos comparan diciembre con noviembre de 2026:** con precios de otro mes la página falla a propósito, para que quien
+escriba el lector cambie los dos juntos (`MES`).
 
 ## «Personalizar»
 
@@ -100,10 +121,12 @@ esos colores son de los niveles oficiales y aquí no hay ninguno.
 |---|---|
 | `publico/alimentos-documento.js` | Revisa el documento y el mapa antes de usarlos |
 | `publico/alimentos-modelo.js` | Tonos, puntos, vigencia y textos. Sin HTML |
+| `publico/alimentos-costo.js` | El costo por alimento: comprueba la cifra y dice de cuál depende |
 | `publico/alimentos-vistas.js` | Dibuja |
 | `publico/alimentos-notas.js` | La nota de cada tarjeta. Solo textos |
 | `publico/alimentos.js` | Pide el documento, atiende los toques y revisa cada hora qué se atrasó |
 | `menu.js` | El menú de pantallas de las dos cabeceras |
 
     node --test python/tests/js/tablero-alimentos.test.mjs
+    AUDITA=1 node --test python/tests/js/tablero-alimentos-cifras.test.mjs   # cada cifra que se ve, contra el archivo
     cd python && python -m pytest tests/test_tablero_publico_alimentos.py
