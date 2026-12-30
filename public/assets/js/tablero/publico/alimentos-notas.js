@@ -3,7 +3,7 @@
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { fmtNumber } from '../../lib/format.js';
 import { fechaConAno } from '../tiempo.js';
-import { conjuntoDe, CRITICO, DICHO, enConjunto, lista, nivelConjunto, NOMBRE_COSTO, pct, soles, VIGILA } from './alimentos-modelo.js';
+import { conjuntoDe, CRITICO, deCuanto, DICHO, enConjunto, lista, nivelConjunto, NOMBRE_COSTO, pct, soles, VIGILA } from './alimentos-modelo.js';
 
 const PROPIO = 'Criterio del equipo, no un nivel oficial.';
 const POCOS = 10; // con menos registros de precio en uno de los dos meses, la nota pide confirmarlo
@@ -29,7 +29,7 @@ function costo(doc) {
     ['Cómo leerlo', `Comprar los mismos alimentos costó ${enteros(antes)} por persona en noviembre y ${enteros(x.costo)} en diciembre. Para un hogar de cuatro personas, la diferencia es de ${enteros(4 * x.mas)} ${x.mas < 0 ? 'menos' : 'más'} al mes.`],
     ...si(x.mas > 0 && x.empuja.length, 'Qué lo explica', () => explica(x, antes)),
     ['Qué alimentos incluye', `Los de consumo habitual en ${DEP_NAMES[codigo]}, con sus kilos por persona al mes: ${lista(kilos.map(([n, k]) => `${n.toLowerCase()} ${fmtNumber(k / 12, 1)}`))}.`],
-    ['Por qué importa', 'Las familias dejan de comprar poco de estos alimentos aunque suban, así que gastan más. Referencia: en Lima, si la papa sube 10 %, su consumo baja solo 2,4 % (MIDAGRI, 2018).'],
+    ['Por qué importa', 'Las familias dejan de comprar poco de estos alimentos aunque suban, así que gastan más. Referencia: en Lima, si la papa sube 10 %, su consumo baja cerca de 2 % (Ministerio de Agricultura, Nota Técnica 2 de 2018).'],
     ['Qué hacer según el nivel', `Crítico, ${CRITICO} % o más en un mes: revisar qué alimento explica el alza y su abastecimiento. En vigilancia, de ${VIGILA} a ${CRITICO} %: seguir la evolución. El Programa Mundial de Alimentos llama «alta» a un alza de 10 % en una canasta; el corte de ${VIGILA} % es del equipo.`],
     ['Con qué cuidado usarlo', 'Sirve para comparar departamentos. No indica cuánto dinero necesita una familia: faltan el pan, sin precio publicado, y las comidas fuera del hogar. No es la canasta básica del INEI.'],
     ['Sustento', `Alimentos y kilos: INEI, Enaho 2025. Precios: mercados minoristas, SIEA y SISAP (MIDAGRI), al ${hasta(doc, 'precio')}, frente a noviembre.`]] };
@@ -71,7 +71,7 @@ const carne = (doc, c) => ({ titulo: `${c.alimento} en ${DEP_NAMES[c.departament
   ['Sustento', `${c.registros[0]} días de precio en noviembre y ${c.registros[1]} en diciembre. Mercados minoristas, SISAP (MIDAGRI).`]] });
 const lima = (doc, c) => ({ titulo: `${c.alimento}: ingreso a Lima`, lineas: [
   ['Cómo leerlo', `A Lima llegó ${sinSigno(c.cambio)} menos que hace un año. Frente a noviembre, el ingreso varió ${pct(c.mes)}; el precio al consumidor, ${pct(c.precio)} en un año. Conviene vigilar los dos datos.`],
-  ...si(c.otros.length, 'De dónde falta', () => `${lista(c.otros.map((o) => `${DEP_NAMES[o.departamento]} (${pct(o.cambio)})`))}. Son los primeros lugares donde verificar cosecha, vías y otros destinos de venta.`),
+  ...si(c.otros.length, 'De dónde falta', () => `${lista(c.otros.map((o) => `${DEP_NAMES[o.departamento]} (${deCuanto(o)})`))}. Son los primeros lugares donde verificar cosecha, vías y otros destinos de venta.`),
   ['Por qué aparece', `Es la mayor caída anual entre los alimentos que más llegan a Lima, de 10 000 toneladas o más. ${PROPIO}`],
   ['Con qué cuidado usarlo', 'No demuestra escasez: el producto pudo venderse en otra ciudad o directamente a supermercados y molinos.'],
   ['Sustento', `Mercados mayoristas de Lima, SIEA (MIDAGRI), al ${hasta(doc, 'lima')}, frente a los mismos días del año anterior.`]] });
