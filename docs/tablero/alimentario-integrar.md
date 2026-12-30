@@ -62,7 +62,16 @@ Su trabajo tiene casi la forma que hace falta, porque separa el cálculo ([`pano
 3. **¿Los umbrales y que los cinco temas pesen igual?** Lo deciden los expertos, con las fichas de la parte A. Hasta entonces van como propuesta.
 4. **¿Ocultar y ordenar los temas?** Sí, va en nuestro PR. Un tema en rojo o sin dato no se podrá esconder.
 
-**Antes de enseñarla a otros**, corrijan los tres errores que ustedes mismos encontraron: un tema sin dato no suma 0, sino que la suma dice «incompleta»; la escala llega al máximo posible, 11 y no 15; y combustible no sale en verde donde rige la emergencia nacional.
+### Qué corregir antes de enseñarla
+
+Sale de la [revisión en #496](https://github.com/PillB/observatorio-enso-peru/pull/496#issuecomment-8225138998), donde está el detalle de cada punto:
+
+1. **Una fuente vencida no quita a nadie de la lista.** Hoy, el 1 de enero, Tumbes pasaría del puesto 1 al 14 sin que su vía se haya abierto.
+2. **Las vías salen del lector del Tablero**, no de una foto: el reporte del 30 ya cambió dos de los cortes.
+3. **Dos columnas en vez de una suma:** «Qué pasa hoy» (vías, combustible) ordena; «Qué tan frágil ya era» (precio, inseguridad, cosecha, cultivos) desempata.
+4. **Sin dato no es cero**, y combustible no sale en verde donde rige la emergencia nacional.
+5. **Loreto, Piura y Puno:** qué parte de Loreto tiene carretera, qué provincias de Piura quedaron cortadas por dentro, y la explicación de Puno con el cultivo que da el nivel.
+6. **Cada corte cita el reporte que lo dice**, y cada vía se cuenta una sola vez.
 
 ### Instrucción para su agente
 
@@ -98,7 +107,7 @@ Prepara la página de alimentos y combustibles del PR 496 (#/publico/alimentos) 
 <pasos>
 Trabaja en orden. No pases al siguiente si el control del anterior falla.
 1. PLAN. Las siete preguntas ya están en el PR 496. Agrega qué indicadores mandarás a los expertos. Control: tu persona a cargo lo aprobó. No programes antes.
-2. DATOS. Corrige primero los tres errores conocidos (sin dato que suma 0, escala de 15, combustible en verde), cada uno con su prueba. Después, un lector ext_*.py por fuente nueva, dentro del contrato. Control: sus pruebas pasan, también con la fuente caída, vacía y atrasada.
+2. DATOS. Corrige primero los seis puntos de «Qué corregir antes de enseñarla», cada uno con una prueba que falle antes del arreglo. Incluye una con la fecha del 1 de enero de 2027 y otra con el reporte del MTC del 30 de diciembre. Después, un lector ext_*.py por fuente nueva, dentro del contrato. Control: sus pruebas pasan, también con la fuente caída, vacía y atrasada.
 3. SECCIONES. Pasa las tres a .tb-cols y .tb-panel, con data-seccion ali-temas, ali-mapa y ali-ranking. Control: entran enteras a 1366 × 768 y 1366 × 600, y se ven bien en los seis estilos.
 4. ESTILOS Y LECTURA. Ya llegan a las páginas públicas. Control: letra grande, más contraste, letra ancha y sin movimiento funcionan sin cortar nada.
 5. «PERSONALIZAR». Espera el aviso de pillb1 y declara lo que pida su PR: id, nombre y anchos de cada sección, y la lista de temas. Control: arrastrar, flechas, Escape, Enter, doble clic, plegar, ordenar y esconder hacen lo mismo que en «Cómo amaneció», y no mueven nada allá.
@@ -154,7 +163,8 @@ Si una de esas pruebas supone algo que su página no tiene, escriban un caso pro
 
 **Casos propios**, en `test_tablero_alimentario.py`, y las cuentas del modelo en `tests/js/tablero-alimentos.test.mjs`:
 
-- Un tema sin dato no baja la suma: la marca como incompleta.
+- Un tema sin dato no mejora el puesto: sale como incompleto.
+- Con la fuente de vías vencida, un departamento aislado sigue primero, con la fecha de lo último que se supo.
 - Después de nuestro PR: plegar, ordenar y mover un borde aquí no cambia «Cómo amaneció», y al revés.
 - Fuente caída, atrasada y vacía: cada una se dice distinto, y ninguna sale como cero ni en verde.
 - Una cifra que también está en el Tablero, como las vías cerradas o el alza de precios, no se contradice con la de allá.
@@ -179,6 +189,7 @@ python -m tools.architecture --check
 - [ ] «Deshacer estos cambios» y «Volver a la vista original» funcionan, y todo queda al recargar.
 - [ ] Donde haya serie: «Hoy», última semana, último mes y desde el 1 de noviembre, con el cambio en cantidad y en %. Donde no, dice desde cuándo hay datos.
 - [ ] Cada número abre su explicación, con fuente y fecha.
+- [ ] La lista dice a quién primero, por qué y por dónde se llega; con un dato vencido, el orden no mejora a nadie.
 - [ ] «Cómo amaneció» se ve igual que antes.
 - [ ] Las pruebas de arriba pasan, también en GitHub.
 
