@@ -222,7 +222,7 @@ export function deQueFecha(numeros) {
   const suyo = numeros.find((x) => x.tramo && x.boletin);
   if (!suyo && numeros.some((x) => x.tramo?.promedio)) return html`<p class="tb-solo-sala tb-cuando">Camas: promedio del periodo</p>`;
   if (suyo) return deTodoElAnio(numeros);
-  if (numeros.some((x) => x.extra === 'acumulado')) return '';
+  if (numeros.some((x) => x.extra === 'acumulado')) return parrafoSala(hastaDonde(numeros).join('; ').replace(/^casos/, (c) => `${numeros.filter((x) => x.suma).map(deLejos).join(' y ')}: ${c}`));
   const anios = [...new Set(numeros.filter((x) => x.fallecidos?.hora).map((x) => x.fallecidos.anio.replace(/^por neumonía /, '')))];
   const dice = [...casosDe(numeros), anios.length === 1 && `muertes ${anios[0]}`].filter(Boolean).join('; ');
   return dice ? html`<p class="tb-solo-sala tb-cuando">${dice[0].toUpperCase()}${dice.slice(1)}</p>` : '';

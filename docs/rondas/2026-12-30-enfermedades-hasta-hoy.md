@@ -48,7 +48,7 @@ semana que ya se había completado. Nuestro equipo pidió ver lo último: lo que
 
 | N.º | Decisión | Lo que se paga |
 |---|---|---|
-| T660 | «Hoy» muestra en grande lo sumado desde noviembre, y la semana cerrada va debajo | El ritmo de la semana se ve más chico |
-| T661 | Confirmados y probables van solo en la ventana del número | Hay que abrirla para verlos |
-| T662 | Una consulta más al CDC por enfermedad y por corte, en la misma sesión | Unos segundos más de lectura una vez al día |
-| T663 | Los departamentos en rojo de una enfermedad van al pie del tema en «Hoy», como en los periodos | Ya no están junto a su cifra |
+| T700 | «Hoy» muestra en grande lo sumado desde noviembre, y la semana cerrada va debajo | El ritmo de la semana se ve más chico |
+| T701 | Confirmados y probables van solo en la ventana del número | Hay que abrirla para verlos |
+| T702 | Una consulta más al CDC por enfermedad y por corte, en la misma sesión | Unos segundos más de lectura una vez al día |
+| T703 | Los departamentos en rojo de una enfermedad van al pie del tema en «Hoy», como en los periodos | Ya no están junto a su cifra |

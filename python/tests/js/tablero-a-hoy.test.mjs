@@ -71,6 +71,12 @@ test('cuando el total deja de darse, la tarjeta lo dice y la ventana da el motiv
   assert.match(x.largo, /no se da el total desde noviembre\. Falta una semana/);
 });
 
+test('en la sala, junto a una cifra del año, la suma dice que es desde noviembre', () => {
+  const anual = { id: 'leptospirosis', que: 'casos de leptospirosis en 2026', boletin: true, hay: true, extra: 'acumulado' }, [con] = dengue([SE(), TOTAL()]);
+  assert.equal(seVe(deQueFecha([con, anual])), 'Dengue: casos parciales desde el 1 nov, al 29 dic');
+  assert.equal(String(deQueFecha([anual])), '');
+});
+
 test('al abrir el tema, los departamentos dicen que son de una semana y no partes del total', () => {
   const lima = SE({ id: 'dengue-se:15', valor: 7218, serie: undefined, ambito: { nivel: 'departamento', codigo: '15', nombre: 'Lima' } });
   const abierto = (...l) => { const f = filasDe(l); return seVe(detalleTema(conSemaforo(cincoTemas(f), f)[0], leeCapas(f), AHORA, f)); };
