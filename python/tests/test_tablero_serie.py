@@ -89,6 +89,15 @@ def test_la_sala_semanal_completa_diciembre_y_no_toca_lo_que_leyo_antes_que_la_d
     assert _pais(memoria, "2027-01-19", "dengue-hospital-se:PE")["incompletos"] == 4, "de hospitalizados no hay otra fuente"
 
 
+def test_una_semana_que_nadie_va_a_completar_se_nombra_para_que_el_total_la_descuente():
+    """El 26 de enero la del 13 y la del 20 de diciembre ya no son «puede subir»: su número salió bajo para siempre."""
+    memoria = _enero("2027-01-26", semanal="2027-01-23")
+    hospital = _pais(memoria, "2027-01-26", "dengue-hospital-se:PE")
+    assert hospital["perdidas"] == ["2026-12-13", "2026-12-20"] and [_en(hospital, d) for d in hospital["perdidas"]] == [None, None]
+    assert "perdidas" not in _pais(memoria, "2027-01-26"), "los casos los completó la semanal"
+    assert "perdidas" not in _pais(_enero("2027-01-09", semanal="2026-12-19"), "2027-01-09"), "todavía pueden subir"
+
+
 def test_en_enero_una_semanal_atrasada_no_reemplaza_la_ultima_diaria_de_2026():
     assert _en(_pais(_enero("2027-01-09", semanal="2026-12-19"), "2027-01-09"), "2026-12-06") == 250, "la semanal del 19 decía 750"
 

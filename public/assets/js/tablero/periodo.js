@@ -1,8 +1,8 @@
 // Qué periodo se mira en el Tablero: desde el 1 de noviembre, el último mes, la última semana o solo lo de hoy. Aquí está la cuenta de un indicador en un
 // periodo: cuánto suma, o cuánto promedia, y cuánto cambió. Funciones puras. Qué se escribe en cada número lo decide periodo-temas.js.
 import { serieEn } from './formulas.js';
-import { cerrada, contraElAno, crecimiento, hastaDe, reciente, serieDe, TEMPORADA } from './serie.js';
-import { DIA, ms, sumaDias } from './tiempo.js';
+import { cerrada, contraElAno, crecimiento, hastaDe, reciente, serieDe, sinPerdidas, TEMPORADA } from './serie.js';
+import { DIA, ms, rangoDeDias, sumaDias } from './tiempo.js';
 
 /** ``breve``: lo mismo en la tarjeta; vacío, el año con que se compara. ``semanas``: cuántas completas entran; ``null``, todas desde noviembre. ``contra``: con qué se compara. Un total desde noviembre se compara con las mismas
  * fechas del año pasado, porque antes de noviembre no hay otro tramo igual. */
@@ -37,26 +37,34 @@ function desdeNoviembre(serie) {
 /** Lo de las semanas que todavía pueden subir: ya son casos y entran en el total desde noviembre, pero no en su cambio ni en su color. */
 const porCompletar = (serie) => serie.valores.slice(serie.valores.length - serie.incompletos).reduce((a, v) => a + (v ?? 0), 0);
 
+/** «sin contar 13–26 dic»: las semanas que la fuente dejó de mostrar a medio completar. Las seguidas van en un solo tramo. */
+function sinContar(fuera, dias) {
+  const tramos = fuera.reduce((l, d) => (l.at(-1)?.sigue === d ? [...l.slice(0, -1), { desde: l.at(-1).desde, sigue: sumaDias(d, dias) }] : [...l, { desde: d, sigue: sumaDias(d, dias) }]), []);
+  return `sin contar ${tramos.map(({ desde, sigue }) => rangoDeDias({ desde, hasta: sumaDias(sigue, -1) })).join(' ni ')}`;
+}
+
 /** Una serie en un periodo: {valor, completas, semanas, desde, hasta, completo, sube, parcial, previo, fechas}, o {falta}. ``completas``: lo mismo sin lo que todavía
- * puede subir, hasta el día ``completo``. ``parcial``: la historia empieza después que el periodo. ``previo`` y ``fechas``: {ahora, antes, valor}, con el cambio en
+ * puede subir, hasta el día ``completo``. Desde noviembre, sin las semanas perdidas: ``nota`` dice cuáles, y
+ * ``semanas`` cuenta las demás. Un mes o una semana no se dan sin ellas. ``parcial``: la historia empieza después que el periodo. ``previo`` y ``fechas``: {ahora, antes, valor}, con el cambio en
  * %, o {falta}. */
 export function tramoDe(serie, periodo) {
   if (serie.falta) return serie;
   if (!Number.isInteger(serie.incompletos)) return { falta: 'Su fuente no dice qué semanas todavía pueden subir' };
   const { semanas: pide } = periodoDe(periodo), hay = cerrada(serie).valores.length * serie.dias / 7, semanas = Math.min(pide ?? desdeNoviembre(serie), hay);
-  const falta = noAlcanza(semanas) || reciente(serie, semanas).falta;
-  return falta ? { falta } : conCambio(serie, semanas, pide);
+  if (noAlcanza(semanas)) return { falta: noAlcanza(semanas) };
+  const desde = sumaDias(hastaDe(cerrada(serie)), 1 - Math.round(semanas * 7)), { corta, fuera } = pide ? { corta: serie, fuera: [] } : sinPerdidas(serie, desde);
+  const cuentan = semanas - fuera.length * serie.dias / 7, falta = noAlcanza(cuentan) || reciente(corta, cuentan).falta;
+  return falta ? { falta } : { ...conCambio(serie, { corta, desde, semanas, cuentan }, pide), ...(fuera.length && { nota: sinContar(fuera, serie.dias) }) };
 }
 function noAlcanza(semanas) {
   if (semanas <= 0) return 'Todavía no hay ninguna semana completa en este periodo';
   return semanas > SIN_UN_ANO ? 'Ya empezó otra temporada y no se actualizó desde cuándo sumar' : '';
 }
-function conCambio(serie, semanas, pide) {
-  const { valor } = reciente(serie, semanas);
-  const completo = hastaDe(cerrada(serie)), desde = sumaDias(completo, 1 - Math.round(semanas * 7)), sube = !pide && !serie.promedio && serie.incompletos > 0;
+function conCambio(serie, { corta, desde, semanas, cuentan }, pide) {
+  const { valor } = reciente(corta, cuentan), completo = hastaDe(cerrada(serie)), sube = !pide && !serie.promedio && serie.incompletos > 0;
   return {
-    valor: sube ? valor + porCompletar(serie) : valor, completas: valor, semanas, desde, completo, hasta: sube ? hastaDe(serie) : completo, sube,
-    parcial: pide ? semanas < pide : desde > TEMPORADA, promedio: serie.promedio, previo: crecimiento(serie, semanas), fechas: contraElAno(serie, semanas),
+    valor: sube ? valor + porCompletar(serie) : valor, completas: valor, semanas: cuentan, desde, completo, hasta: sube ? hastaDe(serie) : completo, sube,
+    parcial: pide ? semanas < pide : desde > TEMPORADA, promedio: serie.promedio, previo: crecimiento(corta, cuentan), fechas: contraElAno(corta, cuentan),
   };
 }
 
