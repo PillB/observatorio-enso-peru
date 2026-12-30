@@ -31,6 +31,7 @@ El lugar se propuso con dos imágenes y lo aceptaron los dos equipos en el canal
 4. El archivo podría llegar cortado y mostrar menos provincias. Fixed: los grifos del país tienen que ser la suma de sus provincias, y hacen falta 150 con diésel (regla C6).
 5. El flujo corre, pero OSINERGMIN no actualiza. Fixed: el atraso cuenta desde la más vieja de las dos fechas.
 6. El contrato rechaza cada lectura y nadie se entera, porque la publicación sale en verde (lo halló la revisión automática). Fixed: una incidencia a las 30 horas (`combustibles-vigila.test.mjs`).
+7. El flujo se presentaba con «Mozilla/5.0» y no nombraba el proyecto. Fixed: usa el `User-Agent` de `fetch.py`, acordado con pillb1. La primera lectura así, el 30 de diciembre a las 12:22, respondió 200.
 
 ### Medidas
 
