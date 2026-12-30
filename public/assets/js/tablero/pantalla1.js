@@ -89,7 +89,7 @@ const botonDesglose = (desglose, { pliega }, diseno, compara) => (pliega && !com
 const queMira = ({ capa, depto, numero }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : capa.titulo}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
 const deAdentro = (bloques, fuera, ahora) => (bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`);
 
-/** En una vista propia, lo que no entra se corre dentro de su sección y la página no crece (T690). La sala y el papel no llevan ninguna. */
+/** En una vista propia, lo que no entra se corre dentro de su sección y la página no crece (T710). La sala y el papel no llevan ninguna. */
 const seCorre = (diseno, { pliega, propia }) => pliega && (propia || diseno.id !== DISENOS[0].id);
 /** Las clases de la pantalla: de ellas dependen los tamaños (tablero.css). */
 function clasesDe(temas, diseno, disposicion, desglose) {
@@ -104,7 +104,7 @@ export function pantalla1(vista, ahora) {
   const deAfuera = [...temas, ...(fuera.temas?.fuera || [])]; // plegada, lo que la persona quitó no se vería en ninguna parte
   const son = {
     afuera: { resumen: () => tiraAfuera(deAfuera, sueltas), peor: peorDe(deAfuera, sueltas), junto: html`${claveSemaforo(temas)}${botonDesglose(desglose, disposicion, diseno, compara)}${selector}`, demo: { externo: demo.externo },
-      cuerpo: html`<ul class="tb-temas">${temas.map((t) => tarjeta(t, ahora, { filas: desglose, partido: diseno.partido, puesto: mapa.kpi }))}</ul>${saltos(temas)}${alPie(sueltas, agravantes, dichos, quitado(fuera.temas, 'tarjetas'))}` },
+      cuerpo: html`<ul class="tb-temas tb-con-barra">${temas.map((t) => tarjeta(t, ahora, { filas: desglose, partido: diseno.partido, puesto: mapa.kpi }))}</ul>${saltos(temas)}${alPie(sueltas, agravantes, dichos, quitado(fuera.temas, 'tarjetas'))}` },
     mapa: { junto: queMira(mapa), demo: { externo: demo.externo }, peor: peorDelMapa(mapa), resumen: () => tiraMapa(mapa),
       cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, mapa.numero), ahora, { caben: diseno.caben || caben.lugares, lista: diseno.lista }) },
     ...(sinInterno ? {} : { adentro: { junto: '', demo: { interno: demo.interno }, peor: conVencidos(bloques), resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]), cuerpo: deAdentro(bloques, fuera.bloques, ahora) } }),

@@ -52,6 +52,8 @@ export function fueraDeVista({ raiz, Observador = globalThis.ResizeObserver }) {
     const ahora = partes(), { l, renglon } = ahora;
     if (l !== vista) { alto.disconnect(); if (l) alto.observe(l); vista = l; }
     if (!renglon) return;
+    const estaba = l.scrollTop;
+    l.classList.remove('tb-con-barra'); // se mide sin el lugar de la barra: reservado siempre, un rótulo partía en dos y escondía lo que entraba (T710)
     renglon.style.minHeight = '';
     renglon.hidden = false;
     for (const b of renglon.querySelectorAll('[data-salta]')) b.hidden = false;
@@ -59,6 +61,8 @@ export function fueraDeVista({ raiz, Observador = globalThis.ResizeObserver }) {
     if (l.scrollHeight <= l.clientHeight + suyo + ROCE || !seCorre(l)) renglon.hidden = true;
     if (seCorre(l)) renglon.hidden = false; // sin él tampoco entraba
     renglon.style.minHeight = `${suyo}px`;
+    l.classList.toggle('tb-con-barra', !renglon.hidden);
+    l.scrollTop = estaba; // sin la barra la lista es más corta, y al final perdía su lugar
     nombra(ahora);
   }
   /** Lleva la lista, y no la página, hasta el tema; el foco va a su título, para seguir desde ahí con el teclado. */

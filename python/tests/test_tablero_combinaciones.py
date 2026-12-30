@@ -1,4 +1,4 @@
-"""Las opciones de «Personalizar» juntas: cada una se probaba sola, y las fallas salían al cruzarlas (T690, T691).
+"""Las opciones de «Personalizar» juntas: cada una se probaba sola, y las fallas salían al cruzarlas (T710, T711).
 
 El 30 de diciembre de 2026 se corrieron una vez las 8.064 combinaciones de diseño, estilo, plegadas, marcas y periodo en cuatro
 pantallas, y 404 mezclas con lo demás. Aquí queda un recorrido corto: cada diseño con cada estilo, y lo que falló.
@@ -162,7 +162,7 @@ def test_en_senal_una_seccion_plegada_dice_cuantos_vencidos_y_se_lee(abre, reque
 
 @pytest.mark.parametrize("ancho, alto", [(1920, 1080), (390, 844)])
 def test_con_lectura_agrandada_las_pestanas_no_se_cortan_ni_la_pagina_se_corre_de_lado(abre, request, dia_29, ancho, alto):  # noqa: F811
-    """Con «Frente externo» plegado, los periodos van junto a las pestañas y las dejaban en 70 px; en un teléfono, el rótulo de ejemplo y el titular se salían (T692)."""
+    """Con «Frente externo» plegado, los periodos van junto a las pestañas y las dejaban en 70 px; en un teléfono, el rótulo de ejemplo y el titular se salían (T712)."""
     page, mal = _abre(abre, dia_29, request, ancho, alto), {}
     for tamano, estilo in itertools.product([115, 200], ["actual", "control", "senal"]):
         page.evaluate(_PON, _vista(diseno="desglose", estilo=estilo, modo="light", plegadas=["afuera", "mapa"], periodo="mes", lectura={"tamano": tamano, "espacio": "mas", "letra": "legible"} if estilo == "actual" else {"tamano": tamano, "espacio": "mas"}))
@@ -171,3 +171,38 @@ def test_con_lectura_agrandada_las_pestanas_no_se_cortan_ni_la_pagina_se_corre_d
         if lado > 0 or cortadas > 1:
             mal[tamano, estilo] = lado, cortadas
     assert mal == {}
+
+
+#: Lo que falta de alto en «Frente externo», y lo que faltaría sin reservar el lugar de la barra.
+_LISTA = """() => {
+  const l = document.querySelector('.tb-hoja:not([hidden]) .tb-temas'), falta = () => l.scrollHeight - l.clientHeight, ve = falta(), aire = parseFloat(getComputedStyle(l).paddingRight);
+  const renglon = l.parentElement.querySelector('.tb-saltos'), avisa = renglon.checkVisibility();
+  l.style.cssText = 'padding-right: 0; scrollbar-gutter: auto'; renglon.style.display = 'none';
+  const sin = falta(); l.style.cssText = ''; renglon.style.display = '';
+  return { ve, sin, aire, avisa };
+}"""
+
+
+def _se_corre(v: dict) -> bool:
+    return v["ve"] > 2
+
+
+def _mal_reservada(v: dict) -> str:
+    """Qué falla con el lugar de la barra en una vista, o nada."""
+    if not _se_corre(v):
+        return ""
+    if v["sin"] <= 2:
+        return "entraba entero y se esconde"
+    return "" if v["aire"] and v["avisa"] else "se corre, y la barra toca el texto o ningún renglón dice qué falta"
+
+
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_lo_que_entra_sin_el_lugar_de_la_barra_se_ve_entero(abre, request, dia_29, ancho, alto):  # noqa: F811
+    """Con ese lugar reservado siempre, en «Prensa» y «Hoy» un rótulo partía en dos y escondía los últimos 61 px sin decirlo (T710)."""
+    page, vistas = _abre(abre, dia_29, request, ancho, alto), {}
+    for diseno, estilo, periodo in itertools.product(["temas", "certeza", "columnas"], ESTILOS, PERIODOS):
+        page.evaluate(_PON, _vista(diseno=diseno, estilo=estilo, periodo=periodo))
+        vistas[diseno, estilo, periodo] = page.evaluate(_LISTA)
+    assert {k: (mal, v) for k, v in vistas.items() if (mal := _mal_reservada(v))} == {}
+    assert set(map(_se_corre, vistas.values())) == {True, False}, "sin las dos clases de vista no se probó nada"
+    assert ancho != 1920 or not _se_corre(vistas["temas", "prensa", "hoy"])
