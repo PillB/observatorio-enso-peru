@@ -43,14 +43,17 @@ function delRobot(i, fuentes, ahora, generadoEn) {
   };
 }
 
-/** Un hecho registrado a mano (``registro_externo``) con la misma forma que un indicador del robot. */
+/** Lo que solo tiene un hecho anotado por el equipo: lo dibuja anotados.js. */
+const DE_ANOTADO = ['dimension', 'ambito', 'detalle', 'inicio', 'danos', 'fuenteClase', 'referencia', 'vigenteHasta'];
+/** Un hecho registrado a mano (``registro_externo``) con la misma forma que un indicador del robot. Lo que ya terminó no tiene color: lo tuvo. */
 function aMano(r, ahora) {
-  const vivo = ms(r.vigenteHasta) >= ahora;
+  const vivo = ms(r.vigenteHasta) >= ahora, terminado = r.situacion === 'termino', rango = terminado ? null : r.rango;
   return {
     id: r.id, familia: r.id, dimension: r.dimension, nombre: r.hecho, unidad: r.unidad || '', ambito: r.ambito,
-    valor: r.valor, denominador: null, anterior: null, rango: r.rango, datosHasta: r.corte, enlace: r.enlace,
-    nivel: r.rango === null ? null : { rango: r.rango, texto: 'Nivel registrado a mano' }, institucion: r.fuente,
+    valor: r.valor, denominador: null, anterior: null, rango, datosHasta: r.corte, enlace: r.enlace,
+    nivel: rango === null ? null : { rango, texto: 'Nivel registrado a mano' }, institucion: r.fuente,
     producto: 'Registro manual', clase: 'manual', estado: vivo ? 'vigente' : 'atrasado', motivo: vivo ? null : 'Venció el registro manual',
+    terminado, porConfirmar: r.confirmacion === 'por_confirmar', temaElegido: r.situacion !== undefined, anotado: Object.fromEntries(DE_ANOTADO.map((k) => [k, r[k] ?? null])),
   };
 }
 
@@ -59,6 +62,13 @@ export const soloInternoDeEjemplo = ({ externo, interno }) => Boolean(interno?.d
 
 /** Lo interno que puede entrar, ordenar o contar entre lo de afuera: lo inventado, no. */
 export const internoQueCuenta = (docs) => (soloInternoDeEjemplo(docs) ? null : docs.interno);
+
+/** Lo que anotó el equipo: lo de verdad (``hechos``) y lo de ejemplo, que viene con lo interno. Nunca los dos: entre avisos de ejemplo no va un hecho de
+ * verdad, ni al revés. Si lo oficial no llegó, lo anotado de verdad queda: es cuando más falta hace. */
+export function anotados(docs) {
+  const verdad = docs.externo?.demo ? [] : docs.hechos?.hechos || [];
+  return [...(internoQueCuenta(docs)?.registros || []).filter((r) => r.tipo === 'registro_externo'), ...verdad];
+}
 
 /** El cambio de una semana a otra, y la semana que mira. Mientras a esa semana le lleguen casos, el cambio dice que bajó lo que todavía sube: el 29 de
  * diciembre de 2026, leptospirosis salía −23 % junto a un rojo. La fila queda y dice por qué no da la cifra (``cifra``, en cifras.js). */
@@ -74,8 +84,7 @@ function sinCompletar(lista) {
 export function indicadores(docs, ahora) {
   const { externo } = docs;
   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
-  const manuales = (internoQueCuenta(docs)?.registros || []).filter((r) => r.tipo === 'registro_externo');
-  return sinCompletar([...(externo ? queEntran(externo) : []).filter((i) => !esDeclaracion(i) && !esNotaMtc(i)).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...manuales.map((r) => aMano(r, ahora))]);
+  return sinCompletar([...(externo ? queEntran(externo) : []).filter((i) => !esDeclaracion(i) && !esNotaMtc(i)).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...anotados(docs).map((r) => aMano(r, ahora))]);
 }
 
 // --- Qué toca a una sede ------------------------------------------------------------------------------------------

@@ -34,8 +34,8 @@ export function pieCauces({ cauces: c }) {
   if (!c) return '';
   if (!c.doc) return html`<p class="tb-nota tb-clave tb-pie-cauces" role="status">${c.falla ? 'Los ríos no cargaron; se vuelven a pedir cada minuto.' : 'Cargando los ríos…'}</p>`;
   if (!c.depto) return html`<p class="tb-nota tb-clave tb-pie-cauces"><i class="tb-m-rio"></i>Ríos principales. ${FUENTE_RED} Toque un departamento para ver sus ríos y quebradas más largos.</p>`;
-  const marcas = [['rio', 'Río o cauce ancho'], c.doc.quebradas.length + c.doc.chicos.length > 0 && ['qda', 'Río corto o quebrada']].filter(Boolean);
-  return html`<p class="tb-nota tb-clave tb-pie-cauces">${marcas.map(([k, que]) => html`<span class="tb-junto"><i class="tb-m-${k}"></i>${que}</span> `)}<br>Solo cauces anchos, y otros con nombre de ${c.doc.desde} km o más: faltan quebradas conocidas. ${FUENTE_RED}</p>`;
+  const marcas = [['rio', 'Río'], c.doc.quebradas.length + c.doc.chicos.length > 0 && ['qda', 'Río corto o quebrada']].filter(Boolean);
+  return html`<p class="tb-nota tb-clave tb-pie-cauces">${marcas.map(([k, que]) => html`<span class="tb-junto"><i class="tb-m-${k}"></i>${que}</span> `)}<br>Solo cauces con nombre y de ${c.doc.desde} km o más: faltan quebradas conocidas. ${FUENTE_RED}</p>`;
 }
 /** El botón que los enciende. */
 export const botonCauces = (m) => html`<button type="button" class="tb-btn" data-cauces aria-pressed="${String(Boolean(m.cauces))}">Ríos y quebradas</button>`;

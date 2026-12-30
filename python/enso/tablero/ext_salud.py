@@ -294,20 +294,20 @@ DIAS_DIARIA = 7
 
 def de_diaria(ctx: Contexto, fuente: Fuente, que: str, leida: ext_diaria.Diaria) -> _Boletin:
     tarde = horas(ctx.ahora, leida.hasta) > DIAS_DIARIA * 24
-    return _Boletin(fuente, que, leida.corte, leida.hasta, f"{leida.corte.year}, hasta el {_dia(leida.corte)}",
+    return _Boletin(fuente, que, leida.corte, leida.hasta, f"{leida.anio}, hasta el {_dia(leida.corte)}",
                     f"La sala diaria llega hasta el {_dia(leida.corte)}" if tarde else None)
 
 
 def sirve(leida: ext_diaria.Diaria) -> bool:
-    """La sala diaria solo trae el año en curso: en las primeras semanas de enero no están las dos que se comparan."""
+    """La sala diaria solo trae un año: en las primeras semanas de enero no está la última cerrada. La 1 ya se dice, sin compararla."""
     anio, semana = cerrada(leida.corte)
-    return anio == leida.corte.year and 2 <= semana <= len(leida.pais("casos"))
+    return anio == leida.anio and semana <= len(leida.pais("casos"))
 
 
 def series_de(leida: ext_diaria.Diaria, tabla: str) -> dict[str, dict]:
     """Código → la serie acumulada del año, como la da la sala semanal."""
     def acumula(valores):
-        return {str(leida.corte.year): [[n, a] for n, a in enumerate(accumulate(valores), 1)]}
+        return {str(leida.anio): [[n, a] for n, a in enumerate(accumulate(valores), 1)]}
     return {"PE": acumula(leida.pais(tabla)), **{c: acumula(v) for c, v in leida.tablas[tabla].items()}}
 
 
@@ -320,7 +320,11 @@ def diaria_de(ctx: Contexto, enfermedad: str) -> tuple[Optional[ext_diaria.Diari
         leida, dichos = ext_diaria.lee(ctx, enfermedad)
     except FuenteCaida as exc:
         return None, [("tablero-fuente-caida", f"sala diaria de {enfermedad}: {exc}")]
-    return (leida, dichos) if sirve(leida) else (None, dichos)
+    if sirve(leida):
+        return leida, dichos
+    # En enero, la última del año que terminó, con su corte: a los siete días sale como atrasada.
+    antes = ext_diaria.del_anio_anterior(ctx, enfermedad)
+    return (antes if antes and sirve(antes) else None), dichos
 
 
 @dataclass

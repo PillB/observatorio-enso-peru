@@ -97,6 +97,9 @@ ONE).
 
 El código se publica bajo licencia MIT (ver `LICENSE`).
 
+Las letras de los estilos del Tablero (Source Serif 4, Source Sans 3, IBM Plex Sans, Newsreader, Libre Franklin, Archivo y Figtree) van con la SIL Open
+Font License 1.1: `public/assets/fuentes/estilos/OFL.txt`.
+
 ## Uso aceptable
 
 Se pueden reutilizar los datos y el código con atribución. No se debe

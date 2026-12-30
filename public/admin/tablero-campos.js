@@ -6,6 +6,7 @@
 // que los dos validadores den el mismo veredicto sobre miles de registros dañados.
 //
 // Este archivo es público, como todo el sitio: aquí no va ningún dato interno, solo los nombres de las preguntas.
+import { temaEscrito } from '../assets/js/tablero/tema-escrito.js';
 
 const op = (...pares) => pares.map(([id, etiqueta]) => ({ id, etiqueta }));
 
@@ -27,6 +28,18 @@ export const COMUNES = [
   { id: 'corte', etiqueta: 'Hora del dato', tipo: 'utc', ayuda: 'Cuándo se supo, no cuándo se escribe. En hora de Lima.' },
   { id: 'nota', etiqueta: 'Nota', tipo: 'texto', max: 500, opcional: true, ayuda: 'Una o dos frases. Sin nombres ni documentos de personas.' },
 ];
+
+/** Los daños de un hecho externo, con los nombres del EDAN del INDECI. Son cifras de una fuente pública sobre un lugar, no sobre el personal. */
+const dano = (id, etiqueta, ayuda) => ({ id, etiqueta, tipo: 'entero', min: 0, nulo: true, ayuda });
+const DANOS = [
+  dano('fallecidos', 'Fallecidos'), dano('desaparecidos', 'Desaparecidos'), dano('heridos', 'Heridos'),
+  dano('damnificados', 'Damnificados', 'Perdieron su vivienda o quedó inhabitable, y necesitan ayuda para lo básico.'),
+  dano('afectados', 'Afectados', 'Sufrieron daños menores y pueden seguir en su vivienda.'),
+  dano('viviendasDestruidas', 'Viviendas destruidas'), dano('viviendasAfectadas', 'Viviendas afectadas'),
+];
+
+/** Lo que vio el equipo puede ser interno: mientras lo interno siga en demostración, tampoco se anota de verdad como hecho externo. */
+export const sinLoVisto = ({ modo, hechos }) => modo === 'demo' && hechos === 'real';
 
 /** Los totales de personas de un registro de salud. Un `null` es «menos de 5» si está en `suprimidos`; si no, «no se sabe». */
 export const CONTEOS = ['enfermos', 'internados', 'criticos', 'ausentes', 'viviendasAfectadas'];
@@ -138,21 +151,30 @@ export const TIPOS = {
   registro_externo: {
     titulo: 'Hechos externos a mano', libre: true,
     campos: [
-      { id: 'dimension', etiqueta: 'Tema', tipo: 'opcion', opciones: op(['agua', 'Agua'], ['transporte', 'Transporte'], ['salud', 'Salud'], ['social', 'Problemas sociales'], ['alimentos', 'Alimentos'], ['impacto', 'Impacto humano'], ['lluvia', 'Lluvia'], ['rios', 'Ríos']) },
+      { id: 'dimension', etiqueta: 'Tema', tipo: 'opcion', opciones: op(['agua', 'Agua'], ['transporte', 'Transporte'], ['salud', 'Salud'], ['social', 'Problemas sociales'], ['alimentos', 'Alimentos'], ['impacto', 'Impacto humano'], ['lluvia', 'Lluvia'], ['rios', 'Ríos'],
+        ['quebradas', 'Huaicos y quebradas'], ['luz', 'Electricidad'], ['combustible', 'Combustible'], ['medicinas', 'Medicinas'], ['enfermedades', 'Enfermedades']) },
       {
-        id: 'ambito', etiqueta: 'Lugar', tipo: 'objeto',
+        id: 'ambito', etiqueta: 'Lugar', tipo: 'objeto', control: 'lugar',
         campos: [
           { id: 'nivel', etiqueta: 'Alcance', tipo: 'opcion', opciones: op(['nacional', 'Nacional'], ['departamento', 'Departamento'], ['provincia', 'Provincia'], ['distrito', 'Distrito'], ['cuenca', 'Cuenca'], ['estacion', 'Estación'], ['punto', 'Punto']) },
           { id: 'codigo', etiqueta: 'Código', tipo: 'texto', ayuda: 'UBIGEO de 2, 4 o 6 dígitos; «PE» si es nacional.' },
-          { id: 'nombre', etiqueta: 'Nombre del lugar', tipo: 'texto', min: 1 },
+          { id: 'nombre', etiqueta: 'Nombre del lugar', tipo: 'texto', min: 1, max: 120 },
         ],
       },
-      { id: 'hecho', etiqueta: 'Qué pasó', tipo: 'texto', min: 5, max: 280 },
-      { id: 'valor', etiqueta: 'Cifra', tipo: 'numero', nulo: true, ayuda: 'Vacío si la fuente no da una cifra.' },
-      { id: 'unidad', etiqueta: 'Unidad', tipo: 'texto', min: 1, nulo: true },
+      { id: 'hecho', etiqueta: 'Qué pasó', tipo: 'texto', min: 5, max: 280, ayuda: 'Una frase que se entienda sola. Sin nombres de personas ni datos internos: lo lee todo el que entra al tablero.' },
+      { id: 'detalle', etiqueta: 'Detalle', tipo: 'texto', min: 1, max: 1000, nulo: true, ayuda: 'Lo que ayuda a entenderlo: causa, a cuántos afecta, qué se hizo. Se ve en el tablero; la nota de abajo, no.' },
+      { id: 'inicio', etiqueta: 'Cuándo empezó', tipo: 'utc', nulo: true, ayuda: 'Cuándo ocurrió, según la fuente. Vacío si no lo dice.' },
+      { id: 'situacion', etiqueta: 'Cómo está', tipo: 'opcion', opciones: op(['en_curso', 'Sigue'], ['termino', 'Ya terminó'], ['anulado', 'Era falso o se anotó por error']), ayuda: 'Lo anulado sale del tablero y queda en el historial. Diga por qué en la nota.' },
+      { id: 'valor', etiqueta: 'Cifra', tipo: 'numero', nulo: true, ayuda: 'Para un conteo. Vacío si la fuente no da una cifra. No se suma a las cifras oficiales.' },
+      { id: 'unidad', etiqueta: 'Unidad', tipo: 'texto', min: 1, max: 40, nulo: true, ayuda: 'Qué se cuenta: «locales cerrados», «tramos».' },
+      { id: 'danos', etiqueta: 'Daños', tipo: 'objeto', nulo: true, soloDados: true, ayuda: 'Si una institución o un medio los da. Vacío es «no se sabe»; 0, que no hubo.', campos: DANOS },
       { id: 'rango', etiqueta: 'Nivel que dio la fuente', tipo: 'rango', nulo: true, opciones: op([0, 'Sin peligro'], [1, 'Amarillo'], [2, 'Naranja'], [3, 'Rojo']), ayuda: 'El de la institución, no el suyo. Vacío si no dio nivel.' },
-      { id: 'fuente', etiqueta: 'Fuente', tipo: 'texto', min: 1 },
+      { id: 'fuente', etiqueta: 'Fuente', tipo: 'texto', min: 1, max: 200, ayuda: 'La institución o el medio, no una persona.' },
+      { id: 'fuenteClase', etiqueta: 'Clase de fuente', tipo: 'opcion', opciones: op(['institucion', 'Institución oficial'], ['medio', 'Medio de prensa'], ['campo', 'Lo vio el equipo'], ['otra', 'Otra']), ayuda: 'Lo que vio el equipo solo lo ve quien tiene acceso a lo interno.',
+        quita: (sitio) => (sinLoVisto(sitio) ? { opciones: ['campo'], ayuda: 'Anote solo lo que ya publicó una fuente. Lo que vio el equipo espera a que el tablero trabaje con datos reales.' } : null) },
+      { id: 'confirmacion', etiqueta: 'Confirmación', tipo: 'opcion', opciones: op(['confirmado', 'Confirmado'], ['por_confirmar', 'Por confirmar']), ayuda: 'Confirmado: lo dijo la institución a cargo, o dos fuentes que no se copian.' },
       { id: 'enlace', etiqueta: 'Enlace', tipo: 'enlace', nulo: true, ayuda: 'Debe empezar con https://' },
+      { id: 'referencia', etiqueta: 'Dato oficial que detalla', tipo: 'referencia', nulo: true, ayuda: 'Al guardar, el tablero busca parecidos y puede llenarlo por usted. Vacío si es un hecho aparte.' },
       { id: 'vigenteHasta', etiqueta: 'Vale hasta', tipo: 'utc' },
     ],
   },
@@ -187,6 +209,8 @@ const CLASES = {
   departamento: [(v) => esTexto(v) && /^\d{2}$/.test(v), () => 'Elija un departamento.'],
   utc: [(v) => esTexto(v) && UTC_RE.test(v), () => 'Elija la fecha y la hora.'],
   dia: [(v) => esTexto(v) && DIA_RE.test(v), () => 'Elija la fecha.'],
+  // El identificador del dato en el documento externo. Pide la familia delante: un número suelto de 8 cifras sería un DNI.
+  referencia: [(v) => esTexto(v) && /^[a-z][a-z0-9-]{0,40}:[A-Za-z0-9:._-]{1,80}$/.test(v), () => 'Use «Es este» en la lista de parecidos, o déjelo vacío.'],
   enlace: [(v) => esTexto(v) && v.startsWith('https://'), () => 'Pegue un enlace que empiece con https://'],
   entero: [(v, c) => Number.isInteger(v) && entre(v, c), (c) => `Escriba un número entero${rangoTexto(c)}.`],
   numero: [(v, c) => esNumero(v) && entre(v, c), (c) => `Escriba un número${rangoTexto(c)}, sin separar los miles.`],
@@ -273,9 +297,23 @@ function reglasSede(r) {
 
 const LARGO_UBIGEO = { departamento: 2, provincia: 4, distrito: 6 };
 
+/** Lo que un hecho dice de sí mismo tiene que cuadrar: una cifra con su unidad, un color con quién lo puso, una anulación con su motivo. */
+function reglasHecho(r) {
+  const fallas = [];
+  const si = (mal, campo, mensaje) => { if (mal) fallas.push(falla(campo, mensaje)); };
+  si(r.valor !== null && r.unidad === null, 'unidad', 'Diga qué cuenta la cifra: «locales cerrados», «personas».');
+  si(r.inicio !== null && r.inicio > r.corte, 'inicio', 'No puede empezar después de la hora del dato.');
+  si(r.danos !== null && Object.values(r.danos).every((v) => v === null), 'danos', 'Escriba al menos un daño, o quite la marca de «Agregar».');
+  si(r.danos !== null && !['institucion', 'medio'].includes(r.fuenteClase), 'danos', 'Los daños salen de una institución o de un medio. Con otra fuente, quite la marca de «Agregar».');
+  si(r.rango !== null && r.fuenteClase !== 'institucion', 'rango', 'El color lo pone una institución oficial. Con otra fuente, déjelo vacío.');
+  si(r.rango !== null && r.confirmacion !== 'confirmado', 'rango', 'Lo que está por confirmar no lleva color. Confírmelo o deje el nivel vacío.');
+  si(r.situacion === 'anulado' && r.nota.trim() === '', 'nota', 'Diga por qué se anula: queda en el historial.');
+  return fallas;
+}
+
 function reglasExterno(r) {
   const n = LARGO_UBIGEO[r.ambito.nivel];
-  const fallas = r.vigenteHasta <= r.corte ? [falla('vigenteHasta', 'Debe ser después de la hora del dato.')] : [];
+  const fallas = [...(r.vigenteHasta <= r.corte ? [falla('vigenteHasta', 'Debe ser después de la hora del dato.')] : []), ...reglasHecho(r)];
   if (n && !new RegExp(`^\\d{${n}}$`).test(r.ambito.codigo)) fallas.push(falla('ambito.codigo', `Escriba el UBIGEO de ${n} dígitos.`));
   if (r.ambito.nivel === 'nacional' && r.ambito.codigo !== 'PE') fallas.push(falla('ambito.codigo', 'Si es nacional, escriba PE.'));
   return fallas;
@@ -334,6 +372,24 @@ export function conSuprimidos(r) {
   if (!esObjeto(r) || r.suprimidos !== undefined || typeof r.suprimido !== 'boolean') return r;
   return { ...r, suprimidos: r.suprimido ? CONTEOS.filter((k) => r[k] === null) : [] };
 }
+
+const HECHO_NUEVO = ['detalle', 'inicio', 'situacion', 'danos', 'fuenteClase', 'confirmacion', 'referencia'];
+
+/**
+ * Un hecho externo anotado antes del 29 dic 2026, o enviado por una pestaña abierta desde entonces, no trae los campos nuevos.
+ * El formulario de entonces pedía el nivel «que dio la institución»: con nivel se lee como oficial; sin él, por confirmar. Su tema, que tenía menos
+ * opciones, es el que ya mostraban las pantallas.
+ */
+export function conHecho(r) {
+  if (!esObjeto(r) || HECHO_NUEVO.some((k) => r[k] !== undefined)) return r; // a medias no es de antes: que se vea lo que falta
+  const oficial = Number.isInteger(r.rango);
+  const dimension = typeof r.hecho === 'string' ? temaEscrito(r.dimension, r.hecho) : r.dimension;
+  return { ...r, dimension, detalle: null, inicio: null, situacion: 'en_curso', danos: null, fuenteClase: oficial ? 'institucion' : 'otra', confirmacion: oficial ? 'confirmado' : 'por_confirmar', referencia: null };
+}
+
+/** Cómo se lee un registro guardado antes de un cambio de su tabla de campos. */
+const AL_DIA = { salud_personal: conSuprimidos, registro_externo: conHecho };
+export const alDia = (tipo, r) => (AL_DIA[tipo] ? AL_DIA[tipo](r) : r);
 
 /** Nivel de un río según el umbral de una sede. Sin confirmar es una referencia: nunca enciende nada. */
 export function nivelDeRio(umbral, caudal) {

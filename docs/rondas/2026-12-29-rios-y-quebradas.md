@@ -34,6 +34,8 @@ Pedido: buscar ríos y quebradas en fuentes oficiales, comprobar que estén vige
 8. El borde del nombre tapaba medio Callao, también sin los ríos. Fixed: se limita al tamaño de la letra (`test_en_el_callao_el_nombre…`).
 9. En modo sala se veían los cauces sin leyenda ni advertencia, y los nombres de provincia tapaban el departamento. Fixed (`test_en_modo_sala…`).
 10. Al tocar un departamento, los cauces tapaban el color: 70 % en Lima y más de 40 % en casi todos. Fixed (`test_los_cauces_dejan_ver_el_color…`): mínimo por departamento y bordes más finos.
+11. Con la letra de GitHub, más ancha, el mapa queda más bajo y en Loreto se tapaba el 47 %. Fixed (la misma prueba, con las dos letras): mínimos más altos y sin áreas sin nombre.
+12. Había quebradas dibujadas como ríos. Fixed (`test_una_quebrada_no_se_dibuja_como_rio…`).
 
 ## Compensaciones
 

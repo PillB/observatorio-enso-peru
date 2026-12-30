@@ -46,10 +46,10 @@ CAPAS = {
 PAGINA = 1000
 PAUSA_S = 0.5
 #: Desde qué largo se dibuja un cauce. Donde hay muchos o el departamento es grande, sube: con 5 km en todas partes, los cauces y su
-#: borde tapaban el 70 % de Lima y ya no se veía el color, que es el dato. Es el menor de 5, 10, 15, 20, 30, 50, 80, 100 o 150 km con
-#: el que tapan un 35 % o menos del departamento en una pantalla de 1366 × 768; Loreto queda en 41 %.
-MINIMO_KM = {"01": 30, "04": 30, "05": 15, "06": 20, "07": 5, "08": 30, "12": 15, "14": 5, "15": 15, "16": 150, "17": 20, "21": 20,
-             "24": 5, "25": 50}
+#: borde tapaban el 70 % de Lima y ya no se veía el color, que es el dato. Es el menor de 5, 10, 15, 20, 30, 50… km con el que tapan un
+#: 38 % o menos del departamento a 1366 × 768 con la letra ancha de Linux, que deja el mapa más bajo. Loreto y Madre de Dios van más arriba.
+MINIMO_KM = {"01": 50, "04": 30, "05": 15, "06": 20, "07": 5, "08": 30, "12": 15, "14": 5, "15": 15, "16": 200, "17": 30, "21": 20,
+             "22": 15, "23": 15, "24": 5, "25": 50}
 MINIMO_DE_LOS_DEMAS = 10
 #: Con menos que esto dentro del departamento, un río va en línea delgada.
 RIO_KM = 30.0
@@ -190,9 +190,11 @@ def _areas(grupos: dict[str, list], tol: float) -> list[list[str]]:
 
 
 def anchos_por_departamento(anillos, grid) -> dict[str, dict[str, list]]:
-    """Un río ancho va entero en cada departamento que toca: es también el límite entre dos."""
+    """Un río ancho va entero en cada departamento que toca: es también el límite entre dos. Sin nombre, no va."""
     out = defaultdict(lambda: defaultdict(list))
     for nombre, _rasgo, anillo in anillos:
+        if not nombre:
+            continue
         for d in {grid.district(round(x * SCALE), round(y * SCALE))[:2] for x, y in anillo} - {""}:
             out[d][nombre].append(anillo)
     return out
@@ -208,7 +210,7 @@ def clase_de(nombre: str, rasgo: str) -> str:
     """En qué lista va una línea; vacío si no se dibuja."""
     if not nombre:
         return ""
-    return "quebradas" if rasgo == "Quebrada" else "rios"
+    return "quebradas" if rasgo == "Quebrada" or nombre.startswith("Quebrada") else "rios"
 
 
 def reparte(lineas, grid) -> dict[str, dict[str, dict[str, list]]]:
@@ -228,12 +230,31 @@ def completa(suyas: dict, principales, grid) -> None:
             suyas[d]["rios"][n] = [t for m, _, l in principales if m == n for x, t in por_departamento(l, grid) if x == d]
 
 
+def _mitades(anillo) -> list[list]:
+    """Un anillo cerrado, en dos líneas: de punta a punta no se podría simplificar, porque el primero y el último son el mismo punto."""
+    medio = len(anillo) // 2
+    return [anillo[:medio + 1], anillo[medio:]]
+
+
+def _bastante_largos(lineas: dict, areas: dict, desde: float) -> tuple[dict, dict]:
+    """(líneas, áreas) de los cauces de ``desde`` km o más. Uno ancho mide lo de sus líneas más media vuelta de sus áreas."""
+    si = {n for n in {*lineas, *areas} if largo(lineas.get(n, [])) + largo(areas.get(n, [])) / 2 >= desde}
+    return {n: l for n, l in lineas.items() if n in si}, {n: a for n, a in areas.items() if n in si}
+
+
 def departamento(suyo: dict, anchos: dict, desde: float) -> dict:
-    quebradas, rios = ({n: l for n, l in suyo[k].items() if largo(l) >= desde} for k in ("quebradas", "rios"))
+    """De una quebrada ancha va solo el borde, con las quebradas."""
+    areas = {"quebradas": {}, "rios": {}}
+    for n, a in anchos.items():
+        areas[clase_de(n, "")][n] = a
+    quebradas, bordes = _bastante_largos(suyo["quebradas"], areas["quebradas"], desde)
+    for n, a in bordes.items():
+        quebradas[n] = quebradas.get(n, []) + [mitad for anillo in a for mitad in _mitades(anillo)]
+    rios, anchos = _bastante_largos(suyo["rios"], areas["rios"], desde)
     grandes = {n: l for n, l in rios.items() if largo(l) >= RIO_KM}
     chicos = {n: l for n, l in rios.items() if n not in grandes}
-    return {"desde": desde, "anchos": _areas(anchos, TOL_DEPTO), "rios": _junta(grandes, TOL_DEPTO), "chicos": _junta(chicos, TOL_DEPTO),
-            "quebradas": _junta(quebradas, TOL_DEPTO)}
+    return {"desde": desde, "anchos": _areas(anchos, TOL_DEPTO), "rios": _junta(grandes, TOL_DEPTO),
+            "chicos": _junta(chicos, TOL_DEPTO), "quebradas": _junta(quebradas, TOL_DEPTO)}
 
 
 def departamentos(lineas, principales, anillos, grid) -> dict[str, dict]:

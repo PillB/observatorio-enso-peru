@@ -51,6 +51,7 @@ SE_CUENTAN = {
 }
 #: archivo -> {corte: por qué no esconde nada}
 NO_SON_LISTA = {
+    "app.js": {"gitSha?.slice(0, 8)": "el código de una versión, abreviado como lo hace git"},
     "alertmap.js": {"s.slice(0, max - 1)": "texto con «…»", "district?.slice(0, 2)": "código UBIGEO"},
     "avisos-hoy.js": {"PHONES.slice(0, 2)": "Defensa Civil y Bomberos, en una frase; los cuatro teléfonos están en el Asistente"},
     "historico-detalle.js": {"1]).slice(0, n)": "topEntries: quien la llama elige n y titula «los más»",

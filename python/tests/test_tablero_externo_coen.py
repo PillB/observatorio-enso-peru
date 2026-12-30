@@ -10,13 +10,19 @@ from pathlib import Path
 
 import pytest
 
-from enso.tablero import ext_coen, ext_corte, externo
+from enso.tablero import ext_coen, ext_coen_noviembre, ext_corte, externo
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de
 from tests.test_tablero_externo import validar
 
 COEN = Path(__file__).resolve().parent / "fixtures/tablero/externo-coen"
 AHORA = "2026-12-29T00:30:00Z"
 INDICE = json.loads((COEN / "coen-indice.json").read_text())
+
+
+@pytest.fixture(autouse=True)
+def _solo_el_coen(monkeypatch):
+    """Aquí se prueba el lector de los reportes; lo anterior a ellos, en ``test_tablero_coen_noviembre``."""
+    monkeypatch.setattr(ext_coen_noviembre, "datos", lambda: {"hechos": [], "aparte": []})
 
 
 NUMEROS = [re.search(r"(1[78]\d{3})", e["url"])[1] for e in INDICE["entries"] if re.search(r"(1[78]\d{3})", e["url"])]
@@ -235,16 +241,17 @@ def test_el_codigo_de_otra_emergencia_no_separa_ni_se_toma_como_propio():
     assert (antes["sinpad"], antes["ocurrio"]) == ("277587", "2026-12-16"), "con antecedentes, sus secciones van corridas en uno"
 
 
-def test_a_los_treinta_dias_del_ultimo_reporte_deja_de_contar():
+def test_una_emergencia_cuenta_toda_la_temporada_y_de_la_vieja_queda_un_reporte():
+    """Con el límite de 30 días, los 25 de Ascensión desaparecían el 24 de enero, y el nombre seguía diciendo «desde»."""
     estado: dict = {}
     lee(estado=estado)
-    vacio = {"coen-indice": json.dumps({"entries": []}).encode()}
-    assert lee(vacio, "2027-01-20T00:00:00Z", estado)[0]["fallecidos-huaicos:PE"] == 90
-    assert lee(vacio, "2027-01-26T00:00:00Z", estado)[0]["fallecidos-huaicos:PE"] == 64
+    vacio, gaban = {"coen-indice": json.dumps({"entries": []}).encode()}, lambda: [r["hora"] for r in estado["coen-reportes"].values() if r["dep"] == "21"]
+    assert lee(vacio, "2027-01-20T00:00:00Z", estado)[0]["fallecidos-huaicos:PE"] == 90 and len(gaban()) == 2
+    _, lectura, _ = lee(vacio, "2027-03-20T00:00:00Z", estado)
+    assert {i["id"]: i["valor"] for i in lectura.indicadores}["fallecidos-huaicos:PE"] == 90 and gaban() == ["2026-12-28T19:14:00Z"], "queda el último"
+    assert lectura.datos_hasta == desde_iso("2026-12-28T20:10:00Z"), "y su fecha dice que es viejo"
     with pytest.raises(FuenteCaida, match="ningún reporte"):
-        lee(vacio, "2027-02-20T00:00:00Z", estado)
-    with pytest.raises(FuenteCaida, match="ningún reporte"):
-        lee(None, "2027-02-20T00:00:00Z")
+        lee(vacio, "2027-02-20T00:00:00Z")
 
 
 def test_sin_el_programa_de_los_pdf_lo_dice(monkeypatch):
@@ -291,3 +298,101 @@ def test_el_documento_cumple_el_contrato():
     ahora = desde_iso(AHORA)
     doc = externo.documento(Contexto(ahora, pedir_de(COEN), {}), ahora, ext_coen.LECTORES)[0]
     assert validar.validar("externo", doc) == [] and {i["estado"] for i in doc["indicadores"]} == {"vigente"}
+
+
+# --- La cabecera y el título como los escribe una persona --------------------------------------------------------------------
+
+#: Dos reportes reales del 29 de diciembre de 2026 que se perdían, hasta su cuadro: al 17955 le falta una barra en la cabecera; al 17977, el «EN».
+PASCO = """       REPORTE COMPLEMENTARIO N.º 17955 - 29/12/2026 COEN - INDECI / 07:30 HORAS
+                               (Reporte N.º 1)
+
+
+  INUNDACIÓN POR DESBORDE DE RÍO EN
+  EL DISTRITO DE HUANCABAMBA - PASCO
+1. HECHOS:
+
+            28/12/2026              materiales (viviendas) y daños a sectores diversos
+           07:00 horas
+
+2. UBICACIÓN:
+
+      DEPARTAMENTO                  PROVINCIA                   DISTRITO                    SECTOR
+            PASCO                   OXAPAMPA                HUANCABAMBA                PAVOPAMPA
+
+
+3. EVALUACIÓN DE DAÑOS:
+
+   3.1 Reporte de daños
+
+                                                                     DAÑOS A
+                                                       DAÑOS
+                                        VIDA Y                      SECTORES
+                                                     MATERIALES
+                                        SALUD                       DIVERSOS
+                                      (PERSONA)                    PRODUCCIÓN
+                                                      VIVIENDA
+                  UBICACIÓN                                         AGRÍCOLA
+
+                                                                    CULTIVO
+                                      AFECTADA       AFECTADA      AFECTADO
+                                                                      (ha)
+
+          DPTO. PASCO
+            PROV. OXAPAMPA
+             DIST. HUANCABAMBA           24               6             30
+         Nota: emergencia en proceso de actualización en el SINPAD
+
+   3.2 Información contextual
+"""
+TACNA = """ REPORTE COMPLEMENTARIO N.º 17977 - 29/12/2026 / COEN-INDECI / 14:50 HORAS
+                            (Reporte N.° 1)
+
+
+         LLUVIAS INTENSAS EL DISTRITO DE
+                LOCUMBA - TACNA
+1. HECHOS:
+
+           26/12/2026
+          19:03 horas
+
+2. UBICACIÓN:
+
+      DEPARTAMENTO                     PROVINCIA                   DISTRITO
+             TACNA                 JORGE BASADRE                   LOCUMBA
+
+
+3. EVALUACIÓN DE DAÑOS:
+
+   3.1 Evaluación preliminar
+
+         • Vivienda
+"""
+
+
+def test_los_dos_que_se_perdian_se_leen_con_sus_cifras_su_hora_y_su_lugar():
+    pasco, tacna = ext_coen.lee_reporte(PASCO), ext_coen.lee_reporte(TACNA)
+    assert (pasco["grupo"], pasco["hora"], pasco["dep"], pasco["total"]) == ("lluvias", "2026-12-29T12:30:00Z", "19", {"afectados": 24})
+    assert pasco["lugares"] == {"190303": {"afectados": 24}}
+    assert (tacna["grupo"], tacna["hora"], tacna["dep"], tacna["titulo"]) == ("lluvias", "2026-12-29T19:50:00Z", "23", "lluvias intensas el distrito de locumba - tacna")
+
+
+#: Cómo puede cambiar mañana la misma cabecera, y lo que nunca debe pasar por una.
+CABECERAS = ["29/12/2026 / COEN - INDECI / 07:30", "29/12/2026 COEN-INDECI 07:30", "29 / 12 / 2026 - COEN – INDECI - 07:30", "29/12/2026/COEN/INDECI/07:30"]
+
+
+@pytest.mark.parametrize("cabeza", CABECERAS)
+def test_la_cabecera_se_lee_con_cualquier_separador(cabeza):
+    otro = PASCO.replace("29/12/2026 COEN - INDECI / 07:30", cabeza)
+    assert ext_coen.lee_reporte(otro) == ext_coen.lee_reporte(PASCO)
+
+
+@pytest.mark.parametrize("quita, pone", [("29/12/2026 COEN", "COEN"), ("07:30 HORAS", "HORAS"), ("COEN - INDECI", "COER - PASCO"), ("1. HECHOS:", "HECHOS:")])
+def test_sin_fecha_sin_hora_de_otra_institucion_o_sin_secciones_se_dice_que_no_se_entiende(quita, pone):
+    """Con la cabecera más tolerante, lo que no es de un reporte del COEN sigue sin contarse, y el aviso de la corrida lo nombra."""
+    raro = PASCO.replace("EN\n  EL DISTRITO", "\n  EL DISTRITO").replace(quita, pone)
+    assert ext_coen.lee_reporte(raro) == {"grupo": None, "ilegible": True}
+
+
+def test_un_titulo_por_su_sitio_no_se_lleva_la_cabecera_ni_los_hechos():
+    titulo = ext_coen.lee_reporte(PASCO.replace("DESBORDE DE RÍO EN", "DESBORDE DE RÍO"))["titulo"]
+    assert titulo == "inundacion por desborde de rio el distrito de huancabamba - pasco"

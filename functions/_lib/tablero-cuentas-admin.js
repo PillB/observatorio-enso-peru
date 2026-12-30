@@ -253,27 +253,32 @@ async function verRegistro({ db, url }) {
 const EXPORTA = {
   cuentas: {
     columnas: ['usuario', 'nombre', 'correo', 'situacion', 'origen', 'pantallas', 'interno', 'roles', 'desde', 'vence', 'ultimoIngreso', 'ingresosMes', 'fallidosMes', 'revisadaEn', 'creadaEn', 'creadaPor'],
-    filas: todas,
+    filas: async (c) => ({ lista: await todas(c) }),
   },
   registro: {
     columnas: ['id', 'en', 'usuario', 'evento', 'sobre', 'detalle', 'ip'],
     filas: async ({ db, url }) => {
       const { donde, con } = filtro(url);
-      const { results } = await db.prepare(`SELECT * FROM auditoria ${donde} ORDER BY id DESC LIMIT ${EXPORTA_MAX}`).bind(...con).all();
-      return results.map((f) => ({ ...evento(f), detalle: f.detail }));
+      const { results } = await db.prepare(`SELECT * FROM auditoria ${donde} ORDER BY id DESC LIMIT ${EXPORTA_MAX + 1}`).bind(...con).all();
+      const lista = results.slice(0, EXPORTA_MAX).map((f) => ({ ...evento(f), detalle: f.detail }));
+      return { lista, sigue: results.length > EXPORTA_MAX ? lista.at(-1).id : null };
     },
   },
 };
+
+// Última línea de un archivo al que le faltan filas, para quien lo pide por su dirección. La consola pide `partes=1` y las junta todas.
+const FALTAN = `Faltan filas: aquí están las ${EXPORTA_MAX} más recientes. El registro completo se descarga desde la consola, en Cuentas, «Registro de uso».`;
 
 async function descargar(c) {
   const que = c.url.searchParams.get('que');
   if (!Object.hasOwn(EXPORTA, que)) return fail(400, 'Indique qué descargar: cuentas o registro.');
   const { columnas, filas } = EXPORTA[que];
-  const lista = await filas(c);
+  const { lista, sigue } = await filas(c);
   await c.consola.auditStmt(c.db, c.session.username, 'exportar', c.ip, null, { que, filas: lista.length }).run();
-  const csv = `\ufeff${[columnas.join(','), ...lista.map((f) => columnas.map((x) => celda(f[x])).join(','))].join('\r\n')}\r\n`;
+  const avisa = sigue && !c.url.searchParams.has('partes');
+  const csv = `\ufeff${[columnas.join(','), ...lista.map((f) => columnas.map((x) => celda(f[x])).join(',')), ...(avisa ? [celda(FALTAN)] : [])].join('\r\n')}\r\n`;
   return new Response(csv, { headers: { ...Object.fromEntries(json({}).headers), 'Content-Type': 'text/csv; charset=utf-8',
-    'Content-Disposition': `attachment; filename="tablero-${que}.csv"`, ...(lista.length === EXPORTA_MAX ? { 'X-Tablero-Cortado': String(EXPORTA_MAX) } : {}) } });
+    'Content-Disposition': `attachment; filename="tablero-${que}.csv"`, 'X-Tablero-Filas': String(lista.length), ...(sigue ? { 'X-Tablero-Sigue': String(sigue) } : {}) } });
 }
 
 const soloAdmin = (f) => (c) => (c.session.roles.includes('admin') ? f(c) : sinPermisoDeAdmin());

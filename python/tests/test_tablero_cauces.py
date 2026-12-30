@@ -100,6 +100,25 @@ def test_los_minimos_de_largo_deciden_en_que_lista_queda_cada_cauce():
     assert [n for k in ("rios", "chicos", "quebradas") for n, _ in brt.departamento(suyo, {}, 30)[k]] == ["Río Largo"]  # el mínimo también vale para los ríos
 
 
+def test_una_quebrada_no_se_dibuja_como_rio_y_un_area_sin_nombre_no_se_dibuja():
+    assert brt.clase_de("Quebrada Baco", "Rio") == "quebradas"  # la Carta clasifica así algunas
+    cuadro = [(-78.0, -5.0), (-77.9, -5.0), (-77.9, -5.1), (-78.0, -5.1), (-78.0, -5.0)]  # media vuelta: 22 km
+    grid = type("G", (), {"district": lambda self, x, y: "200101"})()
+    anchos = brt.anchos_por_departamento([("", "Rio", cuadro), ("Quebrada Ancha", "Rio", cuadro), ("Río Ancho", "Rio", cuadro)], grid)["20"]
+    suyo = {"quebradas": {}, "rios": {}}
+    doc = brt.departamento(suyo, anchos, 21)
+    assert [n for n, _ in doc["anchos"]] == ["Río Ancho"] and [n for n, _ in doc["quebradas"]] == ["Quebrada Ancha"]
+    doc = brt.departamento(suyo, anchos, 23)  # el mínimo también vale para los anchos
+    assert doc["anchos"] == doc["quebradas"] == []
+
+
+def test_ningun_archivo_trae_un_cauce_sin_nombre_ni_una_quebrada_entre_los_rios():
+    for d in DEPTOS:
+        doc = _doc(d)
+        assert [n for k in ("anchos", "rios", "chicos") for n, _ in doc[k] if not n or n.startswith("Quebrada")] == [], d
+        assert [n for n, _ in doc["quebradas"] if not n] == [], d
+
+
 def test_en_el_pais_solo_van_los_rios_anchos_de_50_km2():
     def cuadro(area):  # junto al ecuador, un grado mide 111,32 por 110,57 km
         lado = (area / (111.32 * 110.57)) ** 0.5
@@ -196,7 +215,7 @@ def test_el_boton_dibuja_los_rios_y_al_acercar_salen_las_quebradas_y_no_pinta_un
     page.wait_for_selector(".tb-cauces .tb-qda", state="attached")
     pie = page.locator(".tb-pie-cauces").inner_text()
     assert "No indican que hoy haya un aviso" in pie and "Río corto o quebrada" in pie
-    assert f"Solo cauces anchos, y otros con nombre de {_doc('20')['desde']} km o más: faltan quebradas conocidas" in pie
+    assert f"Solo cauces con nombre y de {_doc('20')['desde']} km o más: faltan quebradas conocidas" in pie
     page.locator(BOTON).click()
     assert page.locator(".tb-cauces, .tb-pie-cauces").count() == 0
 
@@ -217,7 +236,7 @@ def test_los_rios_siguen_al_pasar_el_dengue_de_casos_a_por_habitante(abre, dia_2
 TAPADO = """() => { const svg = document.querySelector("[data-aparte='mapa'] svg"), r = svg.getBoundingClientRect(), m = svg.getScreenCTM().inverse();
   const orillas = [...svg.querySelectorAll('.tb-orilla')], suelo = [...svg.querySelectorAll('path')].filter((p) => !p.closest('.tb-cauces'));
   let son = 0, tapa = 0;
-  for (let x = r.left; x < r.right; x += 2.5) for (let y = r.top; y < r.bottom; y += 2.5) {
+  for (let x = r.left; x < r.right; x += 3.5) for (let y = r.top; y < r.bottom; y += 3.5) {
     const p = new DOMPoint(x, y).matrixTransform(m);
     if (!suelo.some((e) => e.isPointInFill(p))) continue;
     son += 1; tapa += orillas.some((e) => e.isPointInStroke(p)); }
@@ -225,16 +244,22 @@ TAPADO = """() => { const svg = document.querySelector("[data-aparte='mapa'] svg
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("depto", ["15", "01", "08", "16", "17", "21"])  # Lima, y los que más se tapaban
-def test_los_cauces_dejan_ver_el_color_del_departamento(abre, dia_29, depto):  # noqa: F811
-    # El 29 de diciembre, a 1366 × 768, los cauces y su borde tapaban el 70 % de Lima.
-    page, _ = abre(dia_29, periodo="temporada", ancho=1366, alto=768, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_los_cauces_dejan_ver_el_color_del_departamento(abre, request, dia_29, letra):  # noqa: F811
+    # El 29 de diciembre, a 1366 × 768, los cauces y su borde tapaban el 70 % de Lima. Con la letra ancha el mapa queda más bajo y se tapa más:
+    # en GitHub, Loreto pasó de 41 a 47 %.
+    page, _ = abre(dia_29, periodo="temporada", nav=request.getfixturevalue(letra), ancho=1366, alto=768,
+                   ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     page.locator("[data-capa='enfermedades'], [data-capa='dengue']").first.click()
     page.locator(BOTON).click()
-    page.locator(f"[data-aparte='mapa'] path[data-depto='{depto}']").dispatch_event("click")
-    page.wait_for_selector(".tb-cauces .tb-orilla-f", state="attached")
-    page.wait_for_selector("[data-aparte='mapa'] svg:not(:has([data-depto])) .tb-cauces", state="attached")
-    assert page.evaluate(TAPADO) <= 0.42
+    tapado = {}
+    for depto in ("15", "01", "08", "16", "17", "21"):  # Lima, y los que más se tapaban
+        page.locator(f"[data-aparte='mapa'] path[data-depto='{depto}']").dispatch_event("click")
+        page.wait_for_selector("[data-aparte='mapa'] svg:not(:has([data-depto])) .tb-cauces", state="attached")
+        tapado[depto] = page.evaluate(TAPADO)
+        page.locator("[data-pais]").click()
+    assert {d: v for d, v in tapado.items() if v > 0.42} == {}
+    assert max(tapado["16"], tapado["17"]) <= 0.38  # con margen: la letra de GitHub no es la de aquí
 
 
 TRAZOS = """() => Object.fromEntries(['orilla-f', 'orilla-g', 'qda', 'rio', 'rio-a'].map((k) => {

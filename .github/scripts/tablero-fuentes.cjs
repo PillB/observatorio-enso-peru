@@ -36,19 +36,24 @@ function grupos(atrasos) {
 const linea = (g) => `- **${limpio(g[0].institucion)}**: ${g.map((a) => `${limpio(a.producto)} (\`${limpio(a.fuente)}\`)`).join('; ')}. ${limpio(g[0].dice)}. `
   + `Falta desde el ${lima(g[0].desde)}; último dato: ${g[0].ultimo ? lima(g[0].ultimo) : 'ninguno'}. ${g[0].url}`;
 
-function cuerpo(atrasos) {
+/** Lo que ve quien abre el tablero. Va primero: un número en «s/d» con su fuente al día es una falla que ninguna otra lista muestra. */
+const deNumero = (x) => `- **${limpio(x.tema)}**: ${limpio(x.que)} (\`${limpio(x.id)}\`). ${limpio(x.motivo)}`;
+const seccion = (numeros) => (numeros.length ? [`### Números grandes que salen «s/d»\n\nSi su fuente no está en las listas de abajo, llegó y la página no la entiende: revisar temas.js contra el documento.\n\n${numeros.map(deNumero).join('\n')}`] : []);
+
+function cuerpo(atrasos, numeros = []) {
   const partes = CAUSAS.map(([causa, titulo, hacer]) => [titulo, hacer, grupos(atrasos.filter((a) => a.causa === causa))])
     .filter(([, , g]) => g.length).map(([titulo, hacer, g]) => `### ${titulo}\n\n${hacer}\n\n${g.map(linea).join('\n')}`);
-  const ids = atrasos.map((a) => a.fuente).sort().join(',');
-  return `${partes.join('\n\n')}\n\nHoras de Lima. Esta lista se reescribe sola y la incidencia se cierra cuando no falta ninguna.\n\n<!-- fuentes:${ids} -->\n${MARCA}`;
+  const ids = [...atrasos.map((a) => a.fuente), ...numeros.map((x) => `numero:${limpio(x.id)}`)].sort().join(',');
+  return `${[...seccion(numeros), ...partes].join('\n\n')}\n\nHoras de Lima. Esta lista se reescribe sola y la incidencia se cierra cuando no falta ninguna.\n\n<!-- fuentes:${ids} -->\n${MARCA}`;
 }
 
 const anotadas = (texto) => new Set((/<!-- fuentes:(\S*) -->/.exec(texto ?? '')?.[1] ?? '').split(',').filter(Boolean));
 
-async function actualiza(github, cual, previo, atrasos) {
-  const body = cuerpo(atrasos), antes = anotadas(previo.body), nuevas = atrasos.filter((a) => !antes.has(a.fuente));
+async function actualiza(github, cual, previo, atrasos, numeros) {
+  const body = cuerpo(atrasos, numeros), antes = anotadas(previo.body), nuevas = atrasos.filter((a) => !antes.has(a.fuente));
+  const lineas = [...numeros.filter((x) => !antes.has(`numero:${limpio(x.id)}`)).map(deNumero), ...grupos(nuevas).map(linea)];
   if (body !== previo.body) await github.rest.issues.update({ ...cual, body });
-  if (nuevas.length) await github.rest.issues.createComment({ ...cual, body: `Se suman:\n\n${grupos(nuevas).map(linea).join('\n')}` });
+  if (lineas.length) await github.rest.issues.createComment({ ...cual, body: `Se suman:\n\n${lineas.join('\n')}` });
 }
 
 async function cierra(github, cual) {
@@ -56,16 +61,31 @@ async function cierra(github, cual) {
   await github.rest.issues.update({ ...cual, state: 'closed', state_reason: 'completed' });
 }
 
+/** Los números sin dato que dejó tablero-numeros.mjs. Si esa revisión no corrió, se dice, y siguen los que ya estaban
+ * anotados: con una lista vacía la incidencia se cerraría diciendo que volvieron, sin que nadie los mirara. */
+const sinRevisar = (previo) => [...anotadas(previo?.body)].filter((x) => x.startsWith('numero:')).map((x) => x.slice('numero:'.length))
+  .map((id) => ({ id, tema: 'Sin revisar', que: 'faltaba en la última revisión', motivo: 'Esta corrida no lo pudo comprobar' }));
+function numerosDe({ numeros }, previo, core) {
+  if (!Array.isArray(numeros)) {
+    core.warning('tablero-numeros.mjs no dejó su lista: no se sabe si algún número grande sale «s/d»');
+    return sinRevisar(previo);
+  }
+  if (numeros.length) core.warning(`números grandes sin dato: ${numeros.map((x) => `${limpio(x.id)} (${limpio(x.motivo)})`).join('; ')}`);
+  return numeros;
+}
+
+const abre = (github, context, atrasos, numeros) => github.rest.issues.create({ ...context.repo, title: TITULO, body: cuerpo(atrasos, numeros), labels: [LABEL] });
+
 async function run({ github, context, core, env = process.env, lee = (ruta) => readFileSync(ruta, 'utf8') }) {
   // Sin reporte no se sabe nada: no se abre ni se cierra, y el paso falla a la vista.
-  const { atrasos } = JSON.parse(lee(`${env.RUNNER_TEMP}/tablero-reporte.json`));
+  const reporte = JSON.parse(lee(`${env.RUNNER_TEMP}/tablero-reporte.json`)), { atrasos } = reporte;
   if (!Array.isArray(atrasos)) throw new Error('el reporte del lector no trae la lista de atrasos');
   core.info(`fuentes atrasadas: ${atrasos.map((a) => a.fuente).join(', ') || 'ninguna'}`);
   const { data } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: LABEL, per_page: 100 });
   const previo = data.find((i) => (i.body || '').includes(MARCA)), cual = { ...context.repo, issue_number: previo?.number };
-  if (atrasos.length && !previo) await github.rest.issues.create({ ...context.repo, title: TITULO, body: cuerpo(atrasos), labels: [LABEL] });
-  else if (atrasos.length) await actualiza(github, cual, previo, atrasos);
-  else if (previo) await cierra(github, cual);
+  const numeros = numerosDe(reporte, previo, core), hay = atrasos.length + numeros.length > 0;
+  if (!previo) return hay && abre(github, context, atrasos, numeros);
+  return hay ? actualiza(github, cual, previo, atrasos, numeros) : cierra(github, cual);
 }
 
 module.exports = { run, cuerpo, MARCA };

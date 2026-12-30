@@ -61,14 +61,43 @@ export function resumen(tipo, r) {
 function revision(tipo, x, anterior) {
   const cambios = anterior ? cambiosEntre(tipo, anterior, x) : [];
   return h('li', { class: 'gc-item' },
-    h('p', {}, h('strong', {}, `Dato de ${cuando(x.corte)}`), ` · guardado ${cuando(x.guardadoEn)} · ${x.autor}${x.confirmaciones ? ' · confirmado sin cambios' : ''}`),
+    h('p', {}, h('strong', {}, `Dato de ${cuando(x.corte)}`), ` · guardado ${cuando(x.guardadoEn)} · ${x.autor ?? 'otra cuenta'}${x.confirmaciones ? ' · confirmado sin cambios' : ''}`),
     cambios.length > 0 && h('p', { class: 'tc-cambio' }, h('strong', {}, 'Cambió: '), cambios.map((c) => `${c.etiqueta}: ${c.antes} → ${c.despues}`).join(' · ')),
     h('p', { class: 'gc-summary' }, resumen(tipo, x)));
 }
 
 export async function abreHistorial(cx, tipo, f) {
-  const { revisiones } = await api(`historial?id=${encodeURIComponent(f.id)}`);
-  cx.dialogo(`Historial: ${f.titulo}`, h('ol', { class: 'gc-list' }, revisiones.map((x, i) => revision(tipo, x, revisiones[i + 1]))));
+  const pide = (antes) => api(`historial?id=${encodeURIComponent(f.id)}${antes ? `&antes=${antes}` : ''}`);
+  const lista = h('ol', { class: 'gc-list' }), cuantas = h('p', { class: 'muted', role: 'status' }), alerta = h('p', { class: 'gc-error', role: 'alert' });
+  const mas = h('button', { type: 'button', class: 'btn', onclick: verMas }, 'Ver cambios anteriores');
+  let desde = null, pidiendo = false;
+
+  function agrega({ revisiones, anterior, sigue }) {
+    const nuevas = revisiones.map((x, i) => revision(tipo, x, revisiones[i + 1] ?? anterior));
+    lista.append(...nuevas);
+    desde = sigue;
+    mas.hidden = !sigue;
+    const van = lista.children.length;
+    if (sigue) pon(cuantas, `Se ven los ${van} cambios más nuevos. Hay más.`);
+    else if (van > revisiones.length) pon(cuantas, `Se ven los ${van} cambios, hasta el primero que su cuenta puede ver.`);
+    return nuevas[0];
+  }
+  async function verMas() {
+    if (pidiendo) return;
+    pidiendo = true;
+    pon(alerta);
+    try {
+      const foco = agrega(await pide(desde)) || cuantas; // una parte puede no traer nada que esta cuenta vea
+      foco.setAttribute('tabindex', '-1');
+      foco.focus(); // se sigue leyendo donde se estaba, aunque el botón ya no esté
+    } catch (e) {
+      cx.falla(e, (texto) => pon(alerta, texto));
+    } finally {
+      pidiendo = false;
+    }
+  }
+  agrega(await pide());
+  cx.dialogo(`Historial: ${f.titulo}`, h('div', {}, cuantas, lista, alerta, mas));
 }
 
 // --- «Sin cambios desde la última carga» -----------------------------------------------------------------------------
@@ -147,13 +176,19 @@ const boton = (texto, onclick, clase = '') => h('button', { type: 'button', clas
 function filaLista(f, tipo, acciones) {
   return h('li', { class: 'gc-item tc-fila', 'data-id': f.id },
     h('div', {}, h('h2', {}, f.titulo, ' ', h('span', { class: `tc-chip tc-chip-${f.estado}` }, PALABRA[f.estado])), f.r ? h('p', { class: 'gc-summary' }, resumen(tipo, f.r)) : null,
-      f.r ? h('p', { class: 'gc-meta' }, `Dato de ${cuando(f.r.corte)} · ${f.r.autor}`) : null),
+      f.r ? h('p', { class: 'gc-meta' }, `Dato de ${cuando(f.r.corte)} · ${f.r.autor ?? 'otra cuenta'}`) : null),
     h('div', { class: 'gc-actions' }, acciones(f)));
 }
 
 /** Los tipos que no salen de la lista de sedes: se agregan con «Nuevo». */
 const seAgrega = (tipo) => TIPOS[tipo].clave?.join() !== 'sede' || tipo === 'sede';
 const NUEVO = { sede: 'Agregar una sede', medida: 'Agregar una medida', registro_externo: 'Agregar un hecho' };
+
+/** Con qué empieza un registro nuevo. Un hecho externo empieza por confirmar y vale un día: lo que nadie renueva deja la pantalla. */
+const enUnDia = () => new Date(Date.now() + 24 * 3600e3).toISOString().replace(/\.\d{3}Z$/, 'Z');
+const EMPIEZA = {
+  registro_externo: () => ({ ambito: { nivel: 'distrito' }, situacion: 'en_curso', confirmacion: 'por_confirmar', vigenteHasta: enUnDia() }),
+};
 
 export async function vistaTipo(raiz, cx, tipo, mensaje = '') {
   const data = await api(`registros?tipo=${tipo}`);
@@ -173,7 +208,7 @@ export async function vistaTipo(raiz, cx, tipo, mensaje = '') {
     existente: (r) => { const f = filaDe(cx, tipo, r); return { titulo: f.titulo, abre: () => llena([f], { ...r, corte: undefined }) }; },
   };
   const llena = (destinos, r) => abreFormulario(raiz, cx, tipo, destinos, r ? editable(r) : {}, fin);
-  const nuevo = () => abreFormulario(raiz, cx, tipo, [{ ambito: '', id: null, titulo: '', rev: 0, clave: TIPOS[tipo].libre ? claveNueva() : null }], {}, fin);
+  const nuevo = () => abreFormulario(raiz, cx, tipo, [{ ambito: '', id: null, titulo: '', rev: 0, clave: TIPOS[tipo].libre ? claveNueva() : null }], EMPIEZA[tipo]?.() ?? {}, fin);
   const acciones = (f) => [
     boton(f.r ? 'Editar' : 'Llenar', () => llena([f], f.r && { ...f.r, corte: undefined }), 'btn-small'),
     f.r && boton('Historial', () => abreHistorial(cx, tipo, f).catch(cx.falla), 'btn-small'),

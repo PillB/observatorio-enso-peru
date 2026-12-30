@@ -28,6 +28,7 @@ from ..geo import key
 from ..historico import coen_cuadro, cosecha
 from ..historico.cosecha import coen_pdf
 from ..textnorm import fold
+from . import ext_coen_noviembre as noviembre
 from .ext_base import (LIMA, Contexto, Fuente, FuenteCaida, Lectura, _gaz, _json, ambito, campo, codigo_dep, codigo_distrito,
                        desde_iso, indicador, iso, no_futura)
 from .ext_corte import A_MEDIAS
@@ -35,13 +36,15 @@ from .ext_defunciones import RAMA
 
 COEN = Fuente("coen-reportes", "INDECI, COEN", "Reportes de emergencia", "https://portal.indeci.gob.pe/emergencias/",
               "Información pública (Ley N° 27806)", "reporte", 48, "impacto")
-#: Una emergencia deja de contarse a los tantos días de su último reporte.
-DIAS = 30
+#: Se cuenta toda la temporada: desde aquí, y no solo lo de los últimos días. Pasados ``DIAS``, de cada emergencia se guarda solo el
+#: reporte que vale.
+TEMPORADA, DIAS = "2026-11-01T05:00:00Z", 30
 #: Reportes que se bajan por corrida (de 0,3 a 3 MB): los demás, en la siguiente, y mientras tanto se dice.
 POR_CORRIDA = 40
 #: Días pidiendo un reporte que no llega. Después se da por perdido: si no, un solo PDF roto quitaría la comparación con ayer 30 días.
 INSISTE_DIAS = 2
 NO_LLEGAN = "coen-no-llegan"
+DESDE = "coen-desde"
 #: Días que pueden separar las fechas de dos reportes del mismo hecho cuando a uno le falta su código.
 MISMO_HECHO = 3
 CIFRAS = {"Fallecidos": "fallecidos", "Desaparecidos": "desaparecidos", "Heridos": "heridos", "Damnificados": "damnificados", "Afectados": "afectados",
@@ -52,11 +55,18 @@ POR_DISTRITO = {"fallecidos", "desaparecidos", "viviendas-destruidas"}
 VIVIENDAS = "viviendas-destruidas"
 #: Grupo → (cómo se dice, qué peligros del título entran). Un incendio o un viento fuerte no entra en ninguno.
 GRUPOS = {"huaicos": ("huaicos y deslizamientos", re.compile(r"huaico|desli[sz]amiento|derrumbe|alud|aluvion|flujo de detritos")),
-          "lluvias": ("lluvias e inundaciones", re.compile(r"lluvias|inundacion|tormenta"))}
+          "lluvias": ("lluvias e inundaciones", re.compile(r"lluvias|inundacion|tormenta(?!s? electrica)"))}
+#: Un rayo no es una lluvia mientras los expertos no digan otra cosa: se lee y se dice aparte, y no entra en ningún total.
+ELECTRICAS = "electricas"
+_PELIGROS = {**{g: peligro for g, (_, peligro) in GRUPOS.items()}, ELECTRICAS: re.compile(r"tormentas? electrica")}
 _EMERGENCIA = re.compile(r"/(?:reporte-comple|reporte-preliminar|informe-de-emergencia)")
-_CABEZA = re.compile(r"(\d{1,2})\s*/\s*(\d{1,2})\s*/\s*(20\d\d)\s*/\s*COEN\s*-\s*INDECI\s*/\s*(\d{1,2}):(\d{2})", re.I)
+#: Fecha, institución y hora, en ese orden. Lo que las separa lo escribe una persona: el 17955 vino sin una de las barras y no se contaba.
+_SEPARA = r"[\s/–—-]*"
+_CABEZA = re.compile(rf"(\d{{1,2}})\s*/\s*(\d{{1,2}})\s*/\s*(20\d\d){_SEPARA}COEN{_SEPARA}INDECI{_SEPARA}(\d{{1,2}}):(\d{{2}})", re.I)
 #: El título entero, aunque ocupe tres renglones: el peligro suele ir en el primero, y el lugar en el segundo.
 _TITULO = re.compile(r"\n((?:(?![^\n]*(?:COEN|\(Reporte))[^\n]*\S[^\n]*\n){0,3}[^\n]*\bEN\s+(?:EL|LOS|LA)\s+(?:DISTRITOS?|PROVINCIAS?|DEPARTAMENTOS?)\b.*?)\n\s*\d\s*\.", re.S)
+#: El título por su sitio, entre la cabecera y la primera sección, cuando no dice «EN EL DISTRITO DE»: al 17977 le faltaba el «EN».
+_TITULO_POR_SITIO = re.compile(r"INDECI[^\n]*\n(?:[^\n]*\(Reporte[^\n]*\n)?((?:\s*\n)*(?:[^\n]*\S[^\n]*\n){1,5}?)\s*\d\s*\.\s*HECHOS", re.I)
 #: Dónde termina el cuadro y empieza la lista de víctimas o el resto del reporte. Leerla rompía el cuadro, y no hace falta.
 _FIN = re.compile(r"\n[^\n]*(?:Personas? (?:Fallecida|Lesionada|Herida|Desaparecida|Damnificada)s?[ \t]*$|Detalle de|Apellidos|\s[34]\.\s*2|"
                   r"Informaci[oó]n contextual|ACCIONES)", re.I | re.M)
@@ -100,7 +110,7 @@ def _codigo(t: str) -> Optional[str]:
 
 
 def _grupo(titulo: str) -> Optional[str]:
-    return next((g for g, (_, peligro) in GRUPOS.items() if peligro.search(titulo)), None)
+    return next((g for g, peligro in _PELIGROS.items() if peligro.search(titulo)), None)
 
 
 def _de_la_direccion(url: str) -> str:
@@ -146,7 +156,7 @@ def _hechos(t: str, titulo: str) -> dict:
 def lee_reporte(t: str, url: str = "") -> Optional[dict]:
     """Lo que se guarda de un reporte, o nada si no es de estos peligros. ``total`` es ``None`` si el cuadro no se entiende. Si el título no
     dice el peligro («erosión en…», «lluvas intensas en…»), vale el de su dirección."""
-    cabeza, titulo = _CABEZA.search(t), _TITULO.search(t)
+    cabeza, titulo = _CABEZA.search(t), _TITULO.search(t) or _TITULO_POR_SITIO.search(t)
     if not cabeza or not titulo:
         return {"grupo": None, "ilegible": True}
     titulo = fold(re.sub(r"\s+", " ", titulo[1]).strip())
@@ -234,9 +244,11 @@ def _baja(ctx: Contexto, memoria: dict, publicados: dict[str, str]) -> list[tupl
 
 
 def _poda(memoria: dict, publicados: dict[str, str], ahora: datetime) -> dict:
-    """Lo viejo se olvida, y lo que no sirvió, cuando sale de la rama. Lo que sigue en la rama no se vuelve a bajar."""
+    """De lo viejo queda el reporte que vale de cada emergencia. Lo que no sirvió se olvida cuando sale de la rama. Lo que sigue en la
+    rama no se vuelve a bajar."""
     desde = iso(ahora - timedelta(days=DIAS))
-    return {u: r for u, r in memoria.items() if u in publicados or (r and r.get("hora", "") >= desde)}
+    valen = {id(_vale(e)) for e in emergencias(_de_la_temporada(memoria))}
+    return {u: r for u, r in memoria.items() if u in publicados or (r and r.get("hora", "") >= desde) or id(r) in valen - {id(None)}}
 
 
 def _sumas(vigentes: list[dict]) -> dict[tuple[str, str, str], int]:
@@ -306,9 +318,32 @@ def _filas(vigentes: list[dict], desde: datetime, hasta: datetime, minimo: str) 
                       "viviendas" if k == VIVIENDAS else "personas", COEN, ambito(c), n, hasta) for (k, g, c), n in sorted(_sumas(vigentes).items())]
 
 
-def _recientes(memoria: dict, ahora: datetime) -> list[dict]:
-    desde = iso(ahora - timedelta(days=DIAS))
-    return [r for r in memoria.values() if r and r["grupo"] and r["hora"] >= desde]
+def _de_la_temporada(memoria: dict) -> list[dict]:
+    return [r for r in memoria.values() if r and r["grupo"] and r["hora"] >= TEMPORADA]
+
+
+def _con_noviembre(todas: list[list[dict]], vigentes: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(lo que se suma, con lo de antes del primer reporte guardado; las tormentas eléctricas, que se dicen aparte)."""
+    van = vigentes + noviembre.faltan([e for e in todas if _vale(e)], _distrito, _cerca)
+    return [v for v in van if v["grupo"] in GRUPOS], [v for v in van if v["grupo"] == ELECTRICAS]
+
+
+def _olvida_ayer(ctx: Contexto) -> None:
+    """La primera vez que se suma lo de noviembre, lo de ayer era otra cuenta: sin esto, dos fallecidos de principios de diciembre saldrían
+    como muertos «desde ayer»."""
+    if noviembre.desde() and ctx.estado.get(DESDE) != noviembre.desde():
+        suyas = tuple(f"{k}-{g}:" for k in CIFRAS.values() for g in GRUPOS)
+        for corte in ctx.estado.get("cortes", {}).values():
+            for i in [i for i in corte if i.startswith(suyas)]:
+                del corte[i]
+        ctx.estado[DESDE] = noviembre.desde()
+
+
+def _perdidos(publicados: dict[str, str], memoria: dict, primero: str) -> Optional[str]:
+    """Los días de la temporada sin ningún reporte. Mientras quede alguno por leer no se sabe: se leen del más nuevo al más viejo."""
+    if publicados.keys() - memoria.keys():
+        return None
+    return noviembre.sin_reportes(desde_iso(primero).astimezone(LIMA).date().isoformat())
 
 
 def lee(ctx: Contexto) -> Lectura:
@@ -316,16 +351,21 @@ def lee(ctx: Contexto) -> Lectura:
     memoria = ctx.estado.setdefault(COEN.id, {})
     dichos = _baja(ctx, memoria, publicados)
     ctx.estado[COEN.id] = memoria = _poda(memoria, publicados, ctx.ahora)
-    reportes = _recientes(memoria, ctx.ahora)
+    reportes = _de_la_temporada(memoria)
     if not reportes:
         raise FuenteCaida("no llegó ningún reporte de emergencia", dichos[0][1] if dichos else "")
     todas = emergencias(reportes)
     vigentes = [v for v in map(_vale, todas) if v]
     if not vigentes:  # sin ningún cuadro leído, cero fallecidos sería falso
         raise FuenteCaida("no se entendió el cuadro de daños de ningún reporte", _avisos(todas, memoria)[0][1])
-    desde, hasta = (desde_iso(f(r["hora"] for r in reportes)) for f in (min, max))
-    return Lectura(_filas(vigentes, desde, no_futura(hasta, ctx.ahora), _al_menos(*_sin_leer(ctx, memoria, publicados))), hasta, (len(todas), len(vigentes)), None,
-                   [*dichos, *_avisos(todas, memoria)])
+    horas = [r["hora"] for r in reportes]
+    desde, hasta = desde_iso(min([*horas, noviembre.desde() or horas[0]])), desde_iso(max(horas))
+    censo = (len(todas), len(vigentes))
+    vigentes, rayos = _con_noviembre(todas, vigentes)
+    _olvida_ayer(ctx)
+    hueco = _perdidos(publicados, memoria, min(horas))
+    return Lectura(_filas(vigentes, desde, no_futura(hasta, ctx.ahora), _al_menos(*_sin_leer(ctx, memoria, publicados))), hasta, censo, ". ".join(filter(None, (hueco, noviembre.aclara(rayos)))) or None,
+                   [*dichos, *_avisos(todas, memoria), *([("tablero-coen-incompleto", hueco)] if hueco else [])])
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(COEN, lee)]
