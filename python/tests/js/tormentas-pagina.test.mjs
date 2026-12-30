@@ -180,6 +180,15 @@ describe('resumen y tarjeta', () => {
     assert.equal(faltantes(doc()), '');
   });
 
+  it('si ninguna copia dio la corrida que tocaba, dice cuál se usa y no la muestra como la de ahora', () => {
+    const con = (...ambiente) => faltantes(doc([0, 0, 0, 0], { ambiente }));
+    const gfs = { fuente: 'NOAA, GFS', corrida: T('12:00'), copia: 'Google' }, sin = { fuente: 'ECMWF, IFS', corrida: null, tocaba: T('06:00') };
+    assert.equal(con({ ...gfs, tocaba: T('18:00') }), 'De NOAA, GFS se usa un pronóstico más viejo, el de las 07:00 del jue 24: el de las 13:00 del jue 24 no llegó de ninguna copia.');
+    assert.equal(con(gfs, sin), 'No llegó ECMWF, IFS de ninguna copia: a 3 horas o más acierta menos que lo que dice la tabla.');
+    assert.match(con({ ...gfs, tocaba: T('18:00') }, sin), /^No llegó ECMWF, IFS de ninguna copia: .* De NOAA, GFS se usa un pronóstico más viejo/);
+    assert.equal(con(gfs), '', 'la segunda copia de la misma corrida es la misma corrida: no hay nada que avisar');
+  });
+
   it('pide otra vez cuando toca el cálculo siguiente, y cada vez menos si no llega nada', () => {
     const minutos = (hora, seguidas) => espera(doc(), A(hora), seguidas) / 60e3; // el documento es de las 20:20
     assert.deepEqual([minutos('20:21', 0), minutos('20:33', 0)], [13, 2]);

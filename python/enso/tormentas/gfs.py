@@ -30,6 +30,10 @@ CAMPOS = {
     "cape": ("CAPE:surface", False, (0, 9000)), "agua": ("PWAT:entire atmosphere", False, (0, 90)),
     "humedad": ("RH:700 mb", False, (0, 100.01)), "lluvia": ("PRATE:surface", True, (0, 0.1)),
 }
+#: Lo que cada mensaje dice de sí mismo, con los números de la OMM: campo (disciplina, categoría, número), superficie, nivel y si es promedio.
+#: Leído de los archivos de la NOAA el 30 de diciembre de 2026.
+IDENTIDAD = {"cape": (0, 7, 6, 1, 0, "instant"), "agua": (0, 1, 3, 200, 0, "instant"), "humedad": (0, 1, 1, 100, 700, "instant"),
+             "lluvia": (0, 1, 7, 1, 0, "avg")}
 GRILLA, NORTE, OESTE, FILAS, COLUMNAS = 0.25, 3.0, -86.0, 97, 85
 
 TraeRango = Callable[[str, Optional[tuple[int, int]]], bytes]
@@ -41,6 +45,7 @@ class Ambiente:
 
     corrida: datetime
     campos: dict[str, np.ndarray]
+    copia: Optional[str] = None  # de qué servidor se bajó (``ambiente.py``)
 
     def en(self, desde: datetime, hasta: datetime) -> dict[str, np.ndarray]:
         """Los campos en la malla del cálculo a la mitad de la ventana, interpolados entre las horas guardadas."""
@@ -72,8 +77,9 @@ def tramo(indice: str, nombre: str) -> tuple[int, int]:
     raise FuenteError(f"GFS: el índice no trae «{busca}» ({len(lineas)} líneas)")
 
 
-def leer(contenido: bytes, nombre: str, corrida: datetime) -> np.ndarray:
-    """Un campo recortado al Perú con margen. Comprueba corrida, grilla y límites físicos."""
+def leer(contenido: bytes, nombre: str, corrida: datetime, hora: int) -> np.ndarray:
+    """Un campo recortado al Perú con margen. Comprueba corrida, grilla, que sea ese campo a esa hora, y los límites físicos: la copia de otro
+    servidor puede traer un mensaje entero y bien hecho que no es el que se pidió."""
     import eccodes as ec
 
     g = ec.codes_new_from_message(contenido)
@@ -83,6 +89,10 @@ def leer(contenido: bytes, nombre: str, corrida: datetime) -> np.ndarray:
         pedido = (int(f"{corrida:%Y%m%d}"), corrida.hour * 100, 1440, 721, 90.0, 0.0, 0)
         if dicho != pedido:
             raise FuenteError(f"GFS, {nombre}: corrida o grilla distinta: llegó {dicho}, se esperaba {pedido}")
+        es = (*(ec.codes_get(g, k, int) for k in ("discipline", "parameterCategory", "parameterNumber", "typeOfFirstFixedSurface", "level")),
+              ec.codes_get(g, "stepType"), ec.codes_get(g, "endStep", int))
+        if es != (*IDENTIDAD[nombre], hora):
+            raise FuenteError(f"GFS, {nombre}: campo u hora distinta: llegó {es}, se esperaba {(*IDENTIDAD[nombre], hora)}")
         valores = ec.codes_get_values(g).reshape(721, 1440)
     finally:
         ec.codes_release(g)
@@ -100,7 +110,7 @@ def bajar(corrida: datetime, trae: TraeRango, hilos: int = 6) -> Ambiente:
 
     def uno(pedido: tuple[str, int]) -> np.ndarray:
         nombre, hora = pedido
-        return leer(trae(direccion(corrida, hora), tramo(indices[hora], nombre)), nombre, corrida)
+        return leer(trae(direccion(corrida, hora), tramo(indices[hora], nombre)), nombre, corrida, hora)
 
     with ThreadPoolExecutor(hilos) as grupo:
         salen = list(grupo.map(uno, [(n, h) for n in CAMPOS for h in HORAS]))

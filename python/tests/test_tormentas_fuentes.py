@@ -201,7 +201,13 @@ def test_la_corrida_es_la_ultima_que_ya_estaba_publicada(fuente, emision, corrid
     assert ambiente.FUENTES[fuente].corrida_para(datetime.fromisoformat(emision).replace(tzinfo=UTC)) == datetime.fromisoformat(f"{corrida}:00").replace(tzinfo=UTC)
 
 
-def grib(corrida: datetime, valor: float) -> bytes:
+#: Lo que dicen de sí mismos los mensajes de la NOAA (sección 4 de los archivos del 30 de diciembre de 2026, corrida de las 12 UTC): disciplina,
+#: categoría, número, superficie y nivel.
+SON = {"cape": (0, 7, 6, 1, 0), "agua": (0, 1, 3, 200, 0), "humedad": (0, 1, 1, 100, 700), "lluvia": (0, 1, 7, 1, 0)}
+
+
+def grib(corrida: datetime, valor: float, nombre: str = "agua", hora: int = 6, pico: float = 7, promedio=None, **cambia) -> bytes:
+    """``promedio``: si es el de las 6 horas que terminan en ``hora``; si no se dice, lo es la lluvia. ``cambia``: claves con otro valor."""
     ec = pytest.importorskip("eccodes")
     g = ec.codes_grib_new_from_samples("regular_ll_sfc_grib2")
     try:
@@ -210,8 +216,13 @@ def grib(corrida: datetime, valor: float) -> bytes:
                      "iDirectionIncrementInDegrees": 0.25, "jDirectionIncrementInDegrees": 0.25,
                      "dataDate": int(f"{corrida:%Y%m%d}"), "dataTime": corrida.hour * 100}.items():
             ec.codes_set(g, k, v)
+        es_promedio = nombre == "lluvia" if promedio is None else promedio
+        de_que = dict(zip(("discipline", "parameterCategory", "parameterNumber", "typeOfFirstFixedSurface", "level"), SON[nombre]))
+        for k, v in (({"productDefinitionTemplateNumber": 8, "typeOfStatisticalProcessing": 0} if es_promedio else {}) | de_que
+                     | {"stepRange": f"{hora - 6}-{hora}" if es_promedio else f"{hora}"} | cambia).items():
+            ec.codes_set(g, k, v)
         valores = np.full((721, 1440), valor)
-        valores[round((90 + 5) / 0.25), round((360 - 80) / 0.25)] = valor + 7  # 5 S, 80 O
+        valores[round((90 + 5) / 0.25), round((360 - 80) / 0.25)] = valor + pico  # 5 S, 80 O
         ec.codes_set_values(g, valores.ravel())
         return ec.codes_get_message(g)
     finally:
@@ -222,7 +233,7 @@ CORRIDA = datetime(2026, 12, 24, 18, tzinfo=UTC)
 
 
 def test_el_campo_del_modelo_queda_en_su_lugar():
-    campo = gfs.a_malla(gfs.leer(grib(CORRIDA, 40), "agua", CORRIDA))
+    campo = gfs.a_malla(gfs.leer(grib(CORRIDA, 40), "agua", CORRIDA, 6))
     f, c = np.unravel_index(np.argmax(campo), campo.shape)
     assert abs(malla.latitudes()[f] + 5) <= malla.PASO and abs(malla.longitudes()[c] + 80) <= malla.PASO
     assert campo.min() == pytest.approx(40, abs=0.01)
@@ -230,9 +241,27 @@ def test_el_campo_del_modelo_queda_en_su_lugar():
 
 def test_una_corrida_distinta_o_un_valor_imposible_se_dicen():
     with pytest.raises(FuenteError, match="corrida o grilla distinta"):
-        gfs.leer(grib(CORRIDA - timedelta(hours=6), 40), "agua", CORRIDA)
+        gfs.leer(grib(CORRIDA - timedelta(hours=6), 40), "agua", CORRIDA, 6)
     with pytest.raises(FuenteError, match="fuera de 0 a 90"):
-        gfs.leer(grib(CORRIDA, 84), "agua", CORRIDA)  # 84 + 7
+        gfs.leer(grib(CORRIDA, 84), "agua", CORRIDA, 6)  # 84 + 7
+
+
+@pytest.mark.parametrize("nombre", gfs.CAMPOS)
+def test_cada_campo_del_gfs_se_reconoce_por_lo_que_dice_de_si_mismo(nombre):
+    assert gfs.leer(grib(CORRIDA, 0.05, nombre, 12, pico=0), nombre, CORRIDA, 12).max() == pytest.approx(0.05, abs=1e-3)
+
+
+@pytest.mark.parametrize("cambia", [
+    {"parameterNumber": 1}, {"parameterCategory": 7}, {"discipline": 2}, {"typeOfFirstFixedSurface": 1}, {"hora": 12}, {"promedio": True}])
+def test_un_mensaje_entero_del_gfs_que_no_es_el_pedido_se_dice(cambia):
+    """Los valores caben en los límites físicos: sin mirar qué es, se usaría la humedad de otra hora o de otra altura."""
+    with pytest.raises(FuenteError, match="agua: campo u hora distinta"):
+        gfs.leer(grib(CORRIDA, 40, **cambia), "agua", CORRIDA, 6)
+
+
+def test_la_humedad_de_otro_nivel_no_es_la_de_700():
+    with pytest.raises(FuenteError, match="humedad: campo u hora distinta: llegó .* 850,"):
+        gfs.leer(grib(CORRIDA, 40, "humedad", level=850), "humedad", CORRIDA, 6)
 
 
 def test_si_la_corrida_que_toca_falla_se_usa_la_anterior_y_si_no_ninguna():
@@ -313,7 +342,7 @@ def grib_europeo(valor: float, **cambia) -> bytes:
 
 def test_el_europeo_queda_en_el_mismo_lugar_que_el_gfs_aunque_su_grilla_empiece_en_otro_meridiano():
     europeo = ecmwf.leer(grib_europeo(40), "agua", CORRIDA, 12)
-    assert np.argmax(europeo) == np.argmax(gfs.leer(grib(CORRIDA, 40), "agua", CORRIDA))
+    assert np.argmax(europeo) == np.argmax(gfs.leer(grib(CORRIDA, 40), "agua", CORRIDA, 6))
 
 
 @pytest.mark.parametrize("cambia, dice", [
