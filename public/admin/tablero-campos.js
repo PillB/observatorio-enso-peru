@@ -6,6 +6,7 @@
 // que los dos validadores den el mismo veredicto sobre miles de registros dañados.
 //
 // Este archivo es público, como todo el sitio: aquí no va ningún dato interno, solo los nombres de las preguntas.
+import { temaEscrito } from '../assets/js/tablero/tema-escrito.js';
 
 const op = (...pares) => pares.map(([id, etiqueta]) => ({ id, etiqueta }));
 
@@ -376,12 +377,14 @@ const HECHO_NUEVO = ['detalle', 'inicio', 'situacion', 'danos', 'fuenteClase', '
 
 /**
  * Un hecho externo anotado antes del 29 dic 2026, o enviado por una pestaña abierta desde entonces, no trae los campos nuevos.
- * El formulario de entonces pedía el nivel «que dio la institución»: con nivel se lee como oficial; sin él, por confirmar.
+ * El formulario de entonces pedía el nivel «que dio la institución»: con nivel se lee como oficial; sin él, por confirmar. Su tema, que tenía menos
+ * opciones, es el que ya mostraban las pantallas.
  */
 export function conHecho(r) {
   if (!esObjeto(r) || HECHO_NUEVO.some((k) => r[k] !== undefined)) return r; // a medias no es de antes: que se vea lo que falta
   const oficial = Number.isInteger(r.rango);
-  return { ...r, detalle: null, inicio: null, situacion: 'en_curso', danos: null, fuenteClase: oficial ? 'institucion' : 'otra', confirmacion: oficial ? 'confirmado' : 'por_confirmar', referencia: null };
+  const dimension = typeof r.hecho === 'string' ? temaEscrito(r.dimension, r.hecho) : r.dimension;
+  return { ...r, dimension, detalle: null, inicio: null, situacion: 'en_curso', danos: null, fuenteClase: oficial ? 'institucion' : 'otra', confirmacion: oficial ? 'confirmado' : 'por_confirmar', referencia: null };
 }
 
 /** Cómo se lee un registro guardado antes de un cambio de su tabla de campos. */
