@@ -104,7 +104,8 @@ Son elecciones para no dejar la página a medias, no acuerdos. Cada una se cambi
 * **Pescado (†):** se comparan los mismos mercados de Lima y Callao en las dos fechas; el año, solo Lima. El jurel no tiene mercados suficientes para dar un cambio.
 * **Asterisco:** pollo, res, cerdo, oveja y leche se comparan con el 18 al 30 de noviembre, porque su serie empieza ahí. No tienen dato de hace un año.
 * **Qué variedades entran.** Leche: solo la lata de 395 g; la leche fresca se vende por litro y cuesta menos, y promediarlas daba un precio que nadie paga. En
-  Ayacucho solo hay precio de leche fresca: queda sin leche. Las demás juntan todas sus variedades, que sí van por kilo: papa (siete), plátano (bellaco, isla,
+  Ayacucho solo hay precio de leche fresca, y en Junín la lata tiene precio (S/ 4,50) pero solo dos días en diciembre, sin cambio del mes: los dos costos van
+  sin leche. Las demás juntan todas sus variedades, que sí van por kilo: papa (siete), plátano (bellaco, isla,
   seda y palillo), fideos (tallarín y a granel). El aceite es la botella de 900 ml. Un cambio en qué variedades se reportan puede mover el promedio.
 
 ## Los datos
