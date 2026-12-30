@@ -16,7 +16,8 @@ Un flujo de n8n, en la computadora de un colega, lo baja, calcula las medianas y
 
 * **Frecuencia:** dos lecturas al día. Es un archivo de últimos precios, y más lecturas solo cargan el servicio.
 * **Qué pide.** Dos pedidos GET seguidos con el nodo HTTP Request de n8n, sin navegador, sin cookies propias ni claves: esa página y el Excel que ella enlaza.
-  El único encabezado que se le pone es `User-Agent: Mozilla/5.0 (compatible; lector-datos-publicos)`.
+  El único encabezado que se le pone es `User-Agent: Mozilla/5.0 (compatible; lector-datos-publicos)`. No nombra ningún navegador, pero empieza como ellos, y no dice
+  de qué proyecto es ni da un contacto. `Accept`, `Accept-Encoding`, `Connection` y `Host` son los del programa; no van `Referer`, `Origin` ni `Accept-Language`.
 * **Si OSINERGMIN responde 403, el flujo se detiene.** No reintenta ni busca otra ruta; solo repite una vez si se corta la conexión y no hay respuesta. En la rama queda la última tabla, con sus fechas.
 * **Dos fechas a la vista:** hasta cuándo hay registros y cuándo se leyó el archivo. A las 48 horas de la más vieja, el cuadro dice «Atrasado».
 
