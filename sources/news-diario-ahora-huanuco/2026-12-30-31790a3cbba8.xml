@@ -1,0 +1,909 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Wed, 30 Dec 2026 02:53:28 GMT</lastBuildDate>
+    <pubDate>Tue, 29 Dec 2026 22:40:05 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Rescatan a ocho personas aisladas cinco días por huaicos en Arequipa</title>
+    <link>https://ahora.com.pe/nacional/rescatan-ocho-personas-aisladas-huaicos-arequipa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/rescatan-ocho-personas-aisladas-huaicos-arequipa</guid>
+    <pubDate>Tue, 29 Dec 2026 22:40:05 GMT</pubDate>
+    <description><![CDATA[Ocho personas, entre ellas dos menores y una madre boliviana, fueron rescatadas tras cinco días aisladas por huaicos en Quebrada Honda, Arequipa. El ministro Mauricio Arnillas estimó que 700 personas y 400 vehículos permanecen varados en la zona.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[huaicos Arequipa]]></category>
+    <category><![CDATA[Quebrada Honda]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[Fuerzas Armadas]]></category>
+    <category><![CDATA[evacuación]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7806a9c03654.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7806a9c03654.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7806a9c03654.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Collina, Iniesta, Gündogan, Schmeichel y Del Piero debaten sobre el VAR y el futuro del fútbol</title>
+    <link>https://ahora.com.pe/deportes/world-sports-summit-debate-futbol-dubai</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/world-sports-summit-debate-futbol-dubai</guid>
+    <pubDate>Wed, 30 Dec 2026 02:00:08 GMT</pubDate>
+    <description><![CDATA[El World Sports Summit en Dubái reunió a Pierluigi Collina, Andrés Iniesta, Ilkay Gündogan, Peter Schmeichel y Alessandro Del Piero para debatir sobre el VAR y el futuro del fútbol.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[World Sports Summit]]></category>
+    <category><![CDATA[VAR]]></category>
+    <category><![CDATA[Pierluigi Collina]]></category>
+    <category><![CDATA[Andrés Iniesta]]></category>
+    <category><![CDATA[fútbol]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d9bcb972910c.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d9bcb972910c.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d9bcb972910c.webp"/>
+    <media:description type="plain"><![CDATA[Uno de los platos fuertes del <a href="https://www.mundodeportivo.com/futbol/20261229/1004267940/futbol-protagonista-nuevo-dubai.html"><b>World Sports Summit</b>&nbsp;que se ha celebrado este lunes y martes en Dubai</a> fue la mesa redonda que reunió, nada más y nada menos, que a <b>Pierluigi Collin — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Mateo Antoni deja Alianza Lima como campeón y sueña con volver a Nacional</title>
+    <link>https://ahora.com.pe/deportes/mateo-antoni-alianza-lima-campeon-sueno-nacional</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/mateo-antoni-alianza-lima-campeon-sueno-nacional</guid>
+    <pubDate>Wed, 30 Dec 2026 01:20:05 GMT</pubDate>
+    <description><![CDATA[Mateo Antoni se despidió de Alianza Lima tras ganar el campeonato nacional y disputar 32 partidos oficiales. El defensor uruguayo destacó el impacto de la hinchada y su sueño de volver a Nacional.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Mateo Antoni]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <category><![CDATA[Paolo Guerrero]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/76f107c56284.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/76f107c56284.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/76f107c56284.jpg"/>
+    <media:description type="plain"><![CDATA[El zaguero uruguayo contó lo sorprendido que lo dejó la hinchada ‘blanquiazul’, asegurando también que se va con mucha experiencia ganada en el club. — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Universitario despide a Aldo Corzo tras diez años y el tricampeonato</title>
+    <link>https://ahora.com.pe/deportes/aldo-corzo-retiro-universitario-deportes</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/aldo-corzo-retiro-universitario-deportes</guid>
+    <pubDate>Wed, 30 Dec 2026 00:30:09 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes oficializó la salida de Aldo Corzo con un video homenaje. El zaguero se retira tras diez temporadas en el club, en las que ganó el tricampeonato de la Liga 1 entre 2023 y 2025.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Aldo Corzo]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <category><![CDATA[tricampeonato]]></category>
+    <category><![CDATA[retiro]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b409a509ff99.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b409a509ff99.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b409a509ff99.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Selección Peruana Sub 20: convocatoria para el Sudamericano se anunciaría el 6 de enero</title>
+    <link>https://ahora.com.pe/deportes/seleccion-peruana-sub-20-convocatoria-sudamericano-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/seleccion-peruana-sub-20-convocatoria-sudamericano-2027</guid>
+    <pubDate>Tue, 29 Dec 2026 23:50:05 GMT</pubDate>
+    <description><![CDATA[La Selección Peruana Sub 20 anunciaría su lista de convocados el 6 de enero de 2027 para el Sudamericano de Colombia, donde debutará ante Chile el 22 de enero.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Selección Peruana Sub 20]]></category>
+    <category><![CDATA[Sudamericano Sub 20 2027]]></category>
+    <category><![CDATA[Tiago Kosloski]]></category>
+    <category><![CDATA[convocatoria]]></category>
+    <category><![CDATA[Colombia]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6cb30401e59b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6cb30401e59b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6cb30401e59b.jpg"/>
+    <media:description type="plain"><![CDATA[Pareja de recién casados ​​contemplando Cusco, Perú, con la frase "Viva el Perú" de fondo. — Foto: Dulce Panebra (pexels-free)]]></media:description>
+  </item>
+  <item>
+    <title>Trump convoca a 14 países de América Latina al &apos;Escudo de las Américas&apos; en Miami</title>
+    <link>https://ahora.com.pe/mundo/trump-escudo-americas-reunion-miami</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/trump-escudo-americas-reunion-miami</guid>
+    <pubDate>Tue, 29 Dec 2026 22:20:05 GMT</pubDate>
+    <description><![CDATA[El presidente de Estados Unidos, Donald Trump, convocó a representantes de 14 países de América Latina y el Caribe a una reunión del &apos;Escudo de las Américas&apos; en Mar-a-Lago, Florida, tras el ataque estadounidense contra objetivos militares en Cuba.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Trump]]></category>
+    <category><![CDATA[Escudo de las Américas]]></category>
+    <category><![CDATA[Cuba]]></category>
+    <category><![CDATA[América Latina]]></category>
+    <category><![CDATA[Mar-a-Lago]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a0b2dd783ace.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a0b2dd783ace.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a0b2dd783ace.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Condenan a 10 años de prisión al instigador de las amenazas a la familia de Di María</title>
+    <link>https://ahora.com.pe/policiales/condenan-10-anos-instigador-amenazas-di-maria</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/condenan-10-anos-instigador-amenazas-di-maria</guid>
+    <pubDate>Tue, 29 Dec 2026 22:10:06 GMT</pubDate>
+    <description><![CDATA[Alejandro &quot;Rengo&quot; Ficcadenti fue condenado a 10 años de prisión por instigar las amenazas contra la familia de Ángel Di María en Rosario en marzo de 2024. La sentencia se dictó en un juicio abreviado homologado por la jueza Paula Álvarez.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Ángel Di María]]></category>
+    <category><![CDATA[Rosario Central]]></category>
+    <category><![CDATA[Newell's Old Boys]]></category>
+    <category><![CDATA[barrabrava]]></category>
+    <category><![CDATA[condena]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a815f47692a4.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a815f47692a4.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a815f47692a4.webp"/>
+    <media:description type="plain"><![CDATA[La justicia argentina condenó a 10 años de prisión a un exjefe de la barrabrava del club Newell's Old Boys como instigador de dos atentados contra la familia del futbolista Ángel Di María en 2024. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Organizaciones de México rechazan nueva ley ambiental y piden a Sheinbaum revisar el texto</title>
+    <link>https://ahora.com.pe/mundo/organizaciones-rechazan-ley-ambiental-mexico-sheinbaum</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/organizaciones-rechazan-ley-ambiental-mexico-sheinbaum</guid>
+    <pubDate>Tue, 29 Dec 2026 21:10:05 GMT</pubDate>
+    <description><![CDATA[Diez organizaciones mexicanas, entre ellas Greenpeace México y CEMDA, rechazan la nueva Ley General de Protección Ecológica y Justicia Ambiental por su rápida aprobación y por omisiones en la evaluación de impacto ambiental. Piden a la presidenta Claudia Sheinbaum revisar el texto antes de su promulgación.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[LGPEJA]]></category>
+    <category><![CDATA[ley ambiental México]]></category>
+    <category><![CDATA[Claudia Sheinbaum]]></category>
+    <category><![CDATA[evaluación de impacto ambiental]]></category>
+    <category><![CDATA[CEMDA]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e30a438ed1d7.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e30a438ed1d7.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e30a438ed1d7.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Senamhi emite alerta roja por lluvias en distritos de siete provincias de Arequipa</title>
+    <link>https://ahora.com.pe/regional/senamhi-alerta-roja-lluvias-arequipa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/senamhi-alerta-roja-lluvias-arequipa</guid>
+    <pubDate>Tue, 29 Dec 2026 21:10:04 GMT</pubDate>
+    <description><![CDATA[El Senamhi emitió alerta roja por lluvias para el domingo 27 de diciembre en distritos de siete provincias de Arequipa, con posible activación de quebradas. El director zonal Guillermo Gutiérrez advirtió que las precipitaciones seguirán hasta el 30 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[alerta roja]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <category><![CDATA[Arequipa]]></category>
+    <category><![CDATA[quebradas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d5a9a5dfe9b2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d5a9a5dfe9b2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d5a9a5dfe9b2.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Universitario evalúa a Javier Burrai para el arco 2027 y planea prestar a Diego Romero</title>
+    <link>https://ahora.com.pe/deportes/universitario-burrai-arco-2027-diego-romero-prestamo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-burrai-arco-2027-diego-romero-prestamo</guid>
+    <pubDate>Tue, 29 Dec 2026 20:30:08 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes analiza incorporar al arquero Javier Burrai para la temporada 2027 y evalúa ceder a préstamo a Diego Romero, mientras Miguel Vargas continuaría tras renovar.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Javier Burrai]]></category>
+    <category><![CDATA[Diego Romero]]></category>
+    <category><![CDATA[Fabián Bustos]]></category>
+    <category><![CDATA[Millonarios]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f124dfd0ab09.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f124dfd0ab09.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f124dfd0ab09.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>PlayStation actualiza su política de privacidad para entrenar IA con datos de usuarios</title>
+    <link>https://ahora.com.pe/tecnologia/playstation-politica-privacidad-entrenar-ia-datos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/playstation-politica-privacidad-entrenar-ia-datos</guid>
+    <pubDate>Tue, 29 Dec 2026 20:10:05 GMT</pubDate>
+    <description><![CDATA[Sony actualizó la política de privacidad de PlayStation para permitir el entrenamiento de modelos de inteligencia artificial con datos de usuarios. La consola no ofrece un botón para excluirse y la empresa no se ha pronunciado sobre si ya inició el entrenamiento.]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[PlayStation]]></category>
+    <category><![CDATA[Sony]]></category>
+    <category><![CDATA[inteligencia artificial]]></category>
+    <category><![CDATA[privacidad]]></category>
+    <category><![CDATA[datos personales]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bfa72fd6fa1f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bfa72fd6fa1f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bfa72fd6fa1f.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Aranda cuestiona respuesta tardía del Estado ante huaicos en Arequipa y alerta por dengue</title>
+    <link>https://ahora.com.pe/politica/aranda-cuestiona-respuesta-huaicos-dengue</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/aranda-cuestiona-respuesta-huaicos-dengue</guid>
+    <pubDate>Tue, 29 Dec 2026 20:10:04 GMT</pubDate>
+    <description><![CDATA[Christian Aranda cuestionó la respuesta del Estado ante los huaicos en el sur de Arequipa y el escenario sanitario por lluvias. Reportó 17 puntos críticos, trabas logísticas y alertó por falta de medicamentos en Chala y el avance del dengue en Piura.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Christian Aranda]]></category>
+    <category><![CDATA[huaicos Arequipa]]></category>
+    <category><![CDATA[dengue Piura]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[emergencia nivel 5]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4d480d39af7c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4d480d39af7c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4d480d39af7c.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Minedu confirma pago único de hasta S/20.000 a más de 38.000 docentes y administrativos</title>
+    <link>https://ahora.com.pe/educacion/minedu-pago-unico-docentes-deuda-social-diciembre-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/educacion/minedu-pago-unico-docentes-deuda-social-diciembre-2026</guid>
+    <pubDate>Tue, 29 Dec 2026 19:50:05 GMT</pubDate>
+    <description><![CDATA[El Minedu confirmó un pago único por deuda social de hasta S/20.000 para más de 38.000 docentes y personal administrativo con sentencias judiciales firmes. Los beneficiarios pueden verificar su inclusión en el padrón oficial con su DNI.]]></description>
+    <dc:creator><![CDATA[Ahora Educacion]]></dc:creator>
+    <category><![CDATA[Educación]]></category>
+    <category><![CDATA[Minedu]]></category>
+    <category><![CDATA[pago único docentes]]></category>
+    <category><![CDATA[deuda social]]></category>
+    <category><![CDATA[padrón beneficiarios]]></category>
+    <category><![CDATA[UGEL]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e327817e5ba9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e327817e5ba9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e327817e5ba9.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Rodri se estrena en el Barça y ya lidera el entrenamiento de puertas abiertas</title>
+    <link>https://ahora.com.pe/deportes/rodri-entrenamiento-puertas-abiertas-barca</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/rodri-entrenamiento-puertas-abiertas-barca</guid>
+    <pubDate>Tue, 29 Dec 2026 19:30:08 GMT</pubDate>
+    <description><![CDATA[Rodri Hernández participó este martes en su primer entrenamiento de puertas abiertas con el FC Barcelona, donde fue uno de los futbolistas más vitoreados y activos de la sesión.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Rodri Hernández]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[entrenamiento de puertas abiertas]]></category>
+    <category><![CDATA[Johan Cruyff]]></category>
+    <category><![CDATA[Champions League]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e896da305a6a.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e896da305a6a.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e896da305a6a.webp"/>
+    <media:description type="plain"><![CDATA[Parece difícil caer más de pie como lo ha hecho R<b>odrigo Hernández </b>(30 años) en el<b> FC Barcelona</b>. Por caracterísiticas y por la forma de entender el juego, ya se esperaba que el madrileño se pudiera adaptar bien a la capital catalana, pero lo cierto es que su encaje no puede estar siendo — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Ugel Huánuco investiga dos casos de presunta agresión sexual de docentes a escolares</title>
+    <link>https://ahora.com.pe/regional/ugel-huanuco-investiga-dos-casos-agresion-sexual-docentes</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/ugel-huanuco-investiga-dos-casos-agresion-sexual-docentes</guid>
+    <pubDate>Tue, 29 Dec 2026 19:20:05 GMT</pubDate>
+    <description><![CDATA[La Ugel Huánuco investiga dos denuncias por presunta agresión sexual de docentes a escolares en instituciones educativas de Pillco Marca y Huánuco. Una alumna de 15 años habría acusado a su profesor de ultrajarla en Las Moras; el segundo caso es por tocamientos indebidos.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Ugel Huánuco]]></category>
+    <category><![CDATA[agresión sexual]]></category>
+    <category><![CDATA[Pillco Marca]]></category>
+    <category><![CDATA[docentes]]></category>
+    <category><![CDATA[escolares]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c2d1de1d16d1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c2d1de1d16d1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c2d1de1d16d1.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Brasil abrirá 2027 con amistosos ante Polonia y Suecia en la fecha FIFA de marzo</title>
+    <link>https://ahora.com.pe/deportes/brasil-amistosos-polonia-suecia-marzo-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/brasil-amistosos-polonia-suecia-marzo-2027</guid>
+    <pubDate>Tue, 29 Dec 2026 18:50:07 GMT</pubDate>
+    <description><![CDATA[La selección brasileña abrirá la temporada 2027 con dos amistosos en Europa durante la fecha FIFA de marzo: Polonia en Inglaterra y Suecia. La CBF informó que los duelos integran la planificación de Carlo Ancelotti.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[selección brasileña]]></category>
+    <category><![CDATA[Carlo Ancelotti]]></category>
+    <category><![CDATA[amistosos internacionales]]></category>
+    <category><![CDATA[Polonia]]></category>
+    <category><![CDATA[Suecia]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2a6a6a38a677.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2a6a6a38a677.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2a6a6a38a677.webp"/>
+    <media:description type="plain"><![CDATA[Brasil abrirá la temporada de 2027 con dos amistosos en Europa frente a Polonia y Suecia durante la fecha FIFA de marzo, según informó este martes la Confederación Brasileña de Fútbol (CBF). — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Senamhi: lluvias seguirán en Puno hasta el 3 de enero y alertan por huaicos en Carabaya y Sandia</title>
+    <link>https://ahora.com.pe/policiales/senamhi-lluvias-puno-3-enero-huaicos-carabaya-sandia</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/senamhi-lluvias-puno-3-enero-huaicos-carabaya-sandia</guid>
+    <pubDate>Tue, 29 Dec 2026 18:50:05 GMT</pubDate>
+    <description><![CDATA[El Senamhi Puno pronosticó lluvias de moderada a fuerte intensidad hasta el 3 de enero, con un 90 % de probabilidad de continuidad. Carabaya y Sandia presentan sectores susceptibles a derrumbes y huaicos.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Senamhi Puno]]></category>
+    <category><![CDATA[lluvias Puno]]></category>
+    <category><![CDATA[huaicos Carabaya]]></category>
+    <category><![CDATA[huaicos Sandia]]></category>
+    <category><![CDATA[Sixto Flores Sancho]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3d11e1a4c4dd.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3d11e1a4c4dd.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3d11e1a4c4dd.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Ada Hegerberg, leyenda del Lyon, podría negociar libre desde enero de 2027</title>
+    <link>https://ahora.com.pe/deportes/ada-hegerberg-lyon-contrato-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/ada-hegerberg-lyon-contrato-2027</guid>
+    <pubDate>Tue, 29 Dec 2026 17:50:04 GMT</pubDate>
+    <description><![CDATA[Ada Hegerberg, máxima goleadora histórica de la Champions femenina con 69 goles, acaba contrato con el Lyon en junio de 2027 y podría quedar libre para negociar con otros clubes desde el 1 de enero.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Ada Hegerberg]]></category>
+    <category><![CDATA[OL Lyonnes]]></category>
+    <category><![CDATA[fútbol femenino]]></category>
+    <category><![CDATA[mercado de fichajes]]></category>
+    <category><![CDATA[Champions League femenina]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ac8b86a87340.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ac8b86a87340.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ac8b86a87340.webp"/>
+    <media:description type="plain"><![CDATA[<b>Ada Hegerberg </b>podría convertirse en uno de los nombres propios del mercado de fichajes del fútbol femenino este próximo verano<b>.</b> La delantera noruega, una auténtica leyenda mundial, acaba contrato con el OL Lyonnes en junio de 2027 y si no renueva podría quedar libre para negociar su fu — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Advíncula despide a Archimbaud tras el título de Alianza Lima y su pase a Melgar</title>
+    <link>https://ahora.com.pe/deportes/advincula-despide-archimbaud-alianza-melgar</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/advincula-despide-archimbaud-alianza-melgar</guid>
+    <pubDate>Tue, 29 Dec 2026 17:20:07 GMT</pubDate>
+    <description><![CDATA[Luis Advíncula se despidió de Jean Pierre Archimbaud, con quien ganó la Liga 1 2026 con Alianza Lima. Archimbaud fue anunciado como refuerzo de Melgar para 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Luis Advíncula]]></category>
+    <category><![CDATA[Jean Pierre Archimbaud]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Melgar]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d8455dc4f763.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d8455dc4f763.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d8455dc4f763.jpg"/>
+    <media:description type="plain"><![CDATA[El defensor sorprendió con emotivas palabras para despedirse de su compañero, con quien se consagró campeón de la Liga 1 2026. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Miguel Sierra regresa al Sevilla para el duelo ante el Villarreal</title>
+    <link>https://ahora.com.pe/deportes/miguel-sierra-regreso-sevilla-villarreal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/miguel-sierra-regreso-sevilla-villarreal</guid>
+    <pubDate>Tue, 29 Dec 2026 17:20:06 GMT</pubDate>
+    <description><![CDATA[Miguel Sierra vuelve a la dinámica del Sevilla tras superar una luxación de hombro y apunta a la convocatoria ante el Villarreal. El equipo es el cuarto más goleador de LaLiga con 32 tantos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Miguel Sierra]]></category>
+    <category><![CDATA[Sevilla]]></category>
+    <category><![CDATA[Villarreal]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <category><![CDATA[Luis García Plaza]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f124e051946a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f124e051946a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f124e051946a.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Municipal de Chacos exige revisar arbitraje en partido de la Tradición Copera</title>
+    <link>https://ahora.com.pe/deportes/chacos-reclamo-arbitraje-tradicion-copera</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/chacos-reclamo-arbitraje-tradicion-copera</guid>
+    <pubDate>Tue, 29 Dec 2026 17:10:05 GMT</pubDate>
+    <description><![CDATA[Club Deportivo Municipal de Chacos pidió a la CONAR, la LINFA y la FPF revisar el arbitraje del partido frente a Deportivo Municipal por la Tradición Copera 2026, en el que dos de sus futbolistas fueron expulsados.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Municipal de Chacos]]></category>
+    <category><![CDATA[Tradición Copera]]></category>
+    <category><![CDATA[arbitraje]]></category>
+    <category><![CDATA[CONAR]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0dd1d3cc0d7d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0dd1d3cc0d7d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0dd1d3cc0d7d.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Condenan a cadena perpetua a sujeto por violación a su sobrina en Leoncio Prado</title>
+    <link>https://ahora.com.pe/regional/cadena-perpetua-pimentel-grandez-violacion-sobrina-leoncio-prado</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/cadena-perpetua-pimentel-grandez-violacion-sobrina-leoncio-prado</guid>
+    <pubDate>Tue, 29 Dec 2026 16:20:10 GMT</pubDate>
+    <description><![CDATA[Danforte Pimentel Grandez fue condenado a cadena perpetua por violación sexual y violación con agravantes en agravio de su sobrina en Leoncio Prado. Según la acusación fiscal, los hechos habrían comenzado cuando la menor tenía 7 u 8 años.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[cadena perpetua]]></category>
+    <category><![CDATA[violación sexual]]></category>
+    <category><![CDATA[Leoncio Prado]]></category>
+    <category><![CDATA[Danforte Pimentel Grandez]]></category>
+    <category><![CDATA[Fiscalía Provincial Penal Corporativa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/dcb06ee1accf.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/dcb06ee1accf.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/dcb06ee1accf.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Jarman Impey, figura de Hawthorn, muere a los 31 años en accidente náutico en el río Murray</title>
+    <link>https://ahora.com.pe/policiales/jarman-impey-muere-accidente-nautico-rio-murray</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/jarman-impey-muere-accidente-nautico-rio-murray</guid>
+    <pubDate>Tue, 29 Dec 2026 16:20:09 GMT</pubDate>
+    <description><![CDATA[Jarman Impey, jugador de Hawthorn en la AFL, falleció a los 31 años tras el vuelco de una embarcación en el río Murray. Su club confirmó la noticia y la AFL lamentó la pérdida.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Jarman Impey]]></category>
+    <category><![CDATA[Hawthorn]]></category>
+    <category><![CDATA[AFL]]></category>
+    <category><![CDATA[accidente náutico]]></category>
+    <category><![CDATA[río Murray]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f70fb65d8125.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f70fb65d8125.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f70fb65d8125.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Álvaro Morata, padrino de la VII Subasta Solidaria de la Fundación AFE</title>
+    <link>https://ahora.com.pe/deportes/alvaro-morata-padrino-subasta-solidaria-afe</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alvaro-morata-padrino-subasta-solidaria-afe</guid>
+    <pubDate>Tue, 29 Dec 2026 16:20:08 GMT</pubDate>
+    <description><![CDATA[La Fundación AFE celebró este martes la VII edición de su Subasta Solidaria con Álvaro Morata como padrino. Los fondos se destinarán a &apos;La Sonrisa de María&apos; para investigar el sarcoma de Ewing y apoyar a familias afectadas.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Fundación AFE]]></category>
+    <category><![CDATA[Subasta Solidaria]]></category>
+    <category><![CDATA[Álvaro Morata]]></category>
+    <category><![CDATA[La Sonrisa de María]]></category>
+    <category><![CDATA[sarcoma de Ewing]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9448cfc1212b.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9448cfc1212b.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9448cfc1212b.webp"/>
+    <media:description type="plain"><![CDATA[La<b> Fundación AFE</b> acaba de anunciar este martes 29 de diciembre que vuelve a poner en marcha su compromiso con las causas sociales con la celebración de la VII edición de su Subasta Solidaria  beneficio de la asociación <b>'La Sonrisa de María'</b>. Una subasta que sirve para unir al mundo del — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Lodo y piedras bloquean la carretera Federico Basadre en el sector Previsto</title>
+    <link>https://ahora.com.pe/policiales/lodo-piedras-bloquean-carretera-federico-basadre-previsto</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/lodo-piedras-bloquean-carretera-federico-basadre-previsto</guid>
+    <pubDate>Tue, 29 Dec 2026 16:20:07 GMT</pubDate>
+    <description><![CDATA[Las lluvias volvieron a bloquear la carretera Federico Basadre en el sector Previsto, tramo Tingo María-Aguaytía, desde la noche del domingo 27 de diciembre. El tránsito sigue restringido y se recomienda evitar la ruta.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[carretera Federico Basadre]]></category>
+    <category><![CDATA[sector Previsto]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <category><![CDATA[Aguaytía]]></category>
+    <category><![CDATA[deslizamientos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0733ba8072ba.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0733ba8072ba.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0733ba8072ba.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos y lluvias bloquean vías en Arequipa, Tacna, Lima y La Libertad; Senamhi alerta hasta el 31</title>
+    <link>https://ahora.com.pe/nacional/huaicos-lluvias-arequipa-tacna-lima-la-libertad-senamhi</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/huaicos-lluvias-arequipa-tacna-lima-la-libertad-senamhi</guid>
+    <pubDate>Tue, 29 Dec 2026 16:20:06 GMT</pubDate>
+    <description><![CDATA[Huaicos y lluvias intensas afectaron Arequipa, Tacna, Lima y La Libertad con carreteras bloqueadas, viviendas destruidas y pasajeros varados. El Senamhi alertó precipitaciones hasta el 31 de diciembre en la costa sur.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[lluvias intensas]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5ad9a1095abb.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5ad9a1095abb.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5ad9a1095abb.jpg"/>
+    <media:description type="plain"><![CDATA[Somawhere between Nazca and Arequipa, Peru — Foto: JP Desvigne (unsplash-free)]]></media:description>
+  </item>
+  <item>
+    <title>Huánuco registra 2775 casos de dengue y Diresa advierte que supera en más de 300% al 2025</title>
+    <link>https://ahora.com.pe/regional/huanuco-2775-casos-dengue-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huanuco-2775-casos-dengue-2026</guid>
+    <pubDate>Tue, 29 Dec 2026 16:10:06 GMT</pubDate>
+    <description><![CDATA[La Diresa Huánuco reportó 2775 casos de dengue hasta la Semana Epidemiológica 51 de 2026, un aumento superior al 300% frente a 2025. Leoncio Prado y Puerto Inca concentran el 91.6% de los contagios.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[dengue Huánuco]]></category>
+    <category><![CDATA[Diresa Huánuco]]></category>
+    <category><![CDATA[casos de dengue 2026]]></category>
+    <category><![CDATA[Leoncio Prado]]></category>
+    <category><![CDATA[Puerto Inca]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3e79183099a3.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3e79183099a3.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3e79183099a3.webp"/>
+    <media:description type="plain"><![CDATA[Los casos de dengue en la región Cajamarca aumentaron de 1,400 registrados durante la primera semana de diciembre a 2,206 hasta el 28 de diciembre. Las provincias más afectadas son Jaén, San Ignacio y Contumazá, informó la Oficina de Epidemiología de la Dirección Regional de Salud (Diresa) de Cajama — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Préstamos de criptomonedas con WhiteBIT: cómo funcionan la garantía y el LTV</title>
+    <link>https://ahora.com.pe/tecnologia/prestamos-de-criptomonedas-con-whitebit-como-funcionan-la-garantia-y-el-ltv</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/prestamos-de-criptomonedas-con-whitebit-como-funcionan-la-garantia-y-el-ltv</guid>
+    <pubDate>Tue, 29 Dec 2026 16:00:36 GMT</pubDate>
+    <description><![CDATA[Los préstamos con garantía en criptomonedas permiten obtener fondos sin venderlas, pero implican riesgos de liquidación debido a la volatilidad de estos activos]]></description>
+    <dc:creator><![CDATA[Diario Ahora]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/83de826e3a37.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/83de826e3a37.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/83de826e3a37.png"/>
+  </item>
+  <item>
+    <title>Camaná: habilitan dos refugios temporales ante el riesgo de nuevos huaicos</title>
+    <link>https://ahora.com.pe/policiales/camana-refugios-temporales-huaicos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/camana-refugios-temporales-huaicos</guid>
+    <pubDate>Tue, 29 Dec 2026 15:50:07 GMT</pubDate>
+    <description><![CDATA[Ante el riesgo de nuevos huaicos por lluvias intensas, la Municipalidad de Samuel Pastor, en Camaná (Arequipa), habilitó dos refugios temporales: los coliseos de La Pampa y El Carmen. La medida rige para los Conos Norte y Sur, tras el huaico que dañó viviendas en Navidad.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Camaná]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[refugios temporales]]></category>
+    <category><![CDATA[Samuel Pastor]]></category>
+    <category><![CDATA[Arequipa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c0c002f3e673.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c0c002f3e673.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c0c002f3e673.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Fulham recibe al Arsenal por la fecha 18 de la Premier League</title>
+    <link>https://ahora.com.pe/deportes/fulham-arsenal-fecha-18-premier-league</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/fulham-arsenal-fecha-18-premier-league</guid>
+    <pubDate>Tue, 29 Dec 2026 15:40:06 GMT</pubDate>
+    <description><![CDATA[Fulham recibe al Arsenal por la fecha 18 de la Premier League. El visitante busca seguir en la punta con 38 puntos, mientras el local, en el puesto 18, intenta recuperarse de la derrota ante Brighton.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Arsenal]]></category>
+    <category><![CDATA[Fulham]]></category>
+    <category><![CDATA[fecha 18]]></category>
+    <category><![CDATA[Craig Pawson]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/62c2c115a9d0.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/62c2c115a9d0.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/62c2c115a9d0.jpg"/>
+    <media:description type="plain"><![CDATA[Palpitamos la previa del choque entre Fulham y Arsenal. Cuándo, dónde y a qué hora juegan, con el arbitraje de Craig Pawson. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Admisión COAR 2027: resultados de primera fase y plazo de reclamos hasta hoy</title>
+    <link>https://ahora.com.pe/educacion/admision-coar-2027-resultados-primera-fase-reclamos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/educacion/admision-coar-2027-resultados-primera-fase-reclamos</guid>
+    <pubDate>Tue, 29 Dec 2026 15:20:09 GMT</pubDate>
+    <description><![CDATA[El Minedu publicó los resultados de la primera fase de admisión COAR 2027, rendida por más de 18 000 estudiantes. Los reclamos se reciben hasta el 29 de diciembre y la segunda fase se informará el 15 de enero de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Educacion]]></dc:creator>
+    <category><![CDATA[Educación]]></category>
+    <category><![CDATA[COAR 2027]]></category>
+    <category><![CDATA[admisión COAR]]></category>
+    <category><![CDATA[Minedu]]></category>
+    <category><![CDATA[resultados primera fase]]></category>
+    <category><![CDATA[reclamos COAR]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/eafbf252d3c5.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/eafbf252d3c5.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/eafbf252d3c5.webp"/>
+    <media:description type="plain"><![CDATA[El Ministerio de Educación (Minedu) publicó los resultados de la primera fase de evaluación del Proceso Único de Admisión 2027 para obtener una de las 2698 vacantes que ofrecen los Colegios de Alto Rendimiento (COAR). — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>El Niño Costero azota la costa peruana: ríos desbordados, huaicos y 15 alertas viales</title>
+    <link>https://ahora.com.pe/nacional/el-nino-costero-lluvias-huaicos-alertas-viales-huanuco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/el-nino-costero-lluvias-huaicos-alertas-viales-huanuco</guid>
+    <pubDate>Tue, 29 Dec 2026 15:20:06 GMT</pubDate>
+    <description><![CDATA[Las intensas lluvias asociadas al Fenómeno El Niño Costero causaron inundaciones, huaicos y desbordes de ríos en varias regiones del país. En Huánuco, la vía PE-5NA en Codo del Pozuzo sigue bloqueada por derrumbes, según Sutran.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Fenómeno El Niño Costero]]></category>
+    <category><![CDATA[lluvias intensas]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[desborde de ríos]]></category>
+    <category><![CDATA[Sutran]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1b87d6532bd2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1b87d6532bd2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1b87d6532bd2.jpg"/>
+    <media:description type="plain"><![CDATA[Un río vibrante fluye vigorosamente a través de montañas exuberantes en Aguas Calientes, Perú. — Foto: Max Parada Valdivia (pexels-free)]]></media:description>
+  </item>
+  <item>
+    <title>80 futbolistas de LaLiga quedan libres para negociar desde el 1 de enero</title>
+    <link>https://ahora.com.pe/deportes/laliga-80-futbolistas-libres-1-enero</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/laliga-80-futbolistas-libres-1-enero</guid>
+    <pubDate>Tue, 29 Dec 2026 14:40:05 GMT</pubDate>
+    <description><![CDATA[LaLiga afronta el mercado invernal con 80 futbolistas que terminan contrato en junio de 2027 y podrán negociar libremente con otros clubes desde el 1 de enero. El guardameta Álex Remiro, Marcos Llorente, Antonio Rüdiger y Koke Resurrección encabezan la lista de casos pendientes.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <category><![CDATA[mercado de fichajes]]></category>
+    <category><![CDATA[Álex Remiro]]></category>
+    <category><![CDATA[Marcos Llorente]]></category>
+    <category><![CDATA[Koke Resurrección]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4dcb235255cb.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4dcb235255cb.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4dcb235255cb.webp"/>
+    <media:description type="plain"><![CDATA[Quedan tan solo <b>cuatro días</b> para que dé comienzo el mercado de fichajes de invierno y, aunque varios movimientos llevan semanas cocinándose, nada será oficial hasta el <b>sábado 2 de enero</b>, fecha en la que abrirá una ventana que se prolongará hasta el <b>1 de febrero</b>. — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Dengue: Casos en Lima casi se cuadruplicaron en un mes y su cobertura de vacunación apenas alcanza el 6% tras su ampliación</title>
+    <link>https://ahora.com.pe/opinion/dengue-casos-en-lima-casi-se-cuadruplicaron-en-un-mes-y-su-cobertura-de</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/dengue-casos-en-lima-casi-se-cuadruplicaron-en-un-mes-y-su-cobertura-de</guid>
+    <pubDate>Tue, 29 Dec 2026 14:05:52 GMT</pubDate>
+    <description><![CDATA[El IPE advierte que el brote avanza hacia Lima y la costa centro mientras la vacunación en la capital llega apenas al 6% de su población objetivo.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[IPE]]></category>
+    <category><![CDATA[dengue]]></category>
+    <category><![CDATA[Minsa]]></category>
+    <category><![CDATA[vacunación]]></category>
+    <category><![CDATA[Lima]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2e44e0347ba5.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2e44e0347ba5.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2e44e0347ba5.png"/>
+    <media:title type="plain"><![CDATA[Análisis del IPE sobre el dengue]]></media:title>
+    <media:description type="plain"><![CDATA[Análisis del Instituto Peruano de Economía (IPE)]]></media:description>
+  </item>
+  <item>
+    <title>Noche Crema 2027: Universitario presentará su plantel ante Barcelona de Guayaquil</title>
+    <link>https://ahora.com.pe/deportes/noche-crema-2027-universitario-barcelona-guayaquil</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/noche-crema-2027-universitario-barcelona-guayaquil</guid>
+    <pubDate>Tue, 29 Dec 2026 14:00:13 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes celebrará la Noche Crema 2027 el sábado 16 de enero en el Estadio Monumental, con Barcelona de Guayaquil como rival y la presentación oficial de su plantel. Las entradas van desde S/ 40 y la tribuna Norte ya se agotó.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Noche Crema 2027]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Barcelona de Guayaquil]]></category>
+    <category><![CDATA[Estadio Monumental]]></category>
+    <category><![CDATA[FestiSocios Fan Zone]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9c2a778d15de.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9c2a778d15de.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9c2a778d15de.webp"/>
+    <media:description type="plain"><![CDATA[El Estadio Monumental volverá a vibrar y vestirse de crema, el sábado 16 de enero (20:00 horas), para recibir una nueva edición de la Noche Crema, la gran celebración donde Universitario presentará oficialmente a su plantel 2027, que tendrá como rival a Barcelona de Guayaquil. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>LA INSEGURIDAD ALIMENTARIA SE INCREMENTARÁ EN EL PERÚ</title>
+    <link>https://ahora.com.pe/opinion/la-inseguridad-alimentaria-se-incrementara-en-el-peru</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/la-inseguridad-alimentaria-se-incrementara-en-el-peru</guid>
+    <pubDate>Tue, 29 Dec 2026 13:55:15 GMT</pubDate>
+    <description><![CDATA[El FEN golpea los cuatro pilares de la seguridad alimentaria y el autor pide agua segura, caminos y políticas anticíclicas bien focalizadas.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Bahuer López Tucto]]></category>
+    <category><![CDATA[seguridad alimentaria]]></category>
+    <category><![CDATA[Fenómeno del Niño]]></category>
+    <category><![CDATA[anemia]]></category>
+    <category><![CDATA[MIDAGRI]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b8b5ada5a026.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b8b5ada5a026.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b8b5ada5a026.png"/>
+    <media:title type="plain"><![CDATA[Columna de opinión de Bahuer López Tucto]]></media:title>
+    <media:description type="plain"><![CDATA[Columna de Bahuer López Tucto]]></media:description>
+  </item>
+  <item>
+    <title>ARMANDO ROBLES GODOY EN TINGO MARÍA</title>
+    <link>https://ahora.com.pe/opinion/armando-robles-godoy-en-tingo-maria</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/armando-robles-godoy-en-tingo-maria</guid>
+    <pubDate>Tue, 29 Dec 2026 13:48:21 GMT</pubDate>
+    <description><![CDATA[El cineasta y escritor fue colono cafetalero en Tingo María entre 1949 y 1957: allí empezó a escribir y nació La muralla verde.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Eliseo Talancha Crespo]]></category>
+    <category><![CDATA[Armando Robles Godoy]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <category><![CDATA[La muralla verde]]></category>
+    <category><![CDATA[Daniel Alomía Robles]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/86e8b63440b2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/86e8b63440b2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/86e8b63440b2.jpg"/>
+    <media:title type="plain"><![CDATA[Eliseo Talancha Crespo, autor de la columna]]></media:title>
+    <media:description type="plain"><![CDATA[Columna de Eliseo Talancha Crespo]]></media:description>
+  </item>
+  <item>
+    <title>Recordando Rosa Cuchillo de Oscar Colchado Lucio y el análisis del discurso</title>
+    <link>https://ahora.com.pe/opinion/recordando-rosa-cuchillo-de-oscar-colchado-lucio-y-el-analisis-del-discurso</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/recordando-rosa-cuchillo-de-oscar-colchado-lucio-y-el-analisis-del-discurso</guid>
+    <pubDate>Tue, 29 Dec 2026 13:41:43 GMT</pubDate>
+    <description><![CDATA[Una relectura de la novela de Oscar Colchado Lucio: dioses andinos, violencia política y la ideología que asoma en su discurso.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[J. Miguel Vargas Rosas]]></category>
+    <category><![CDATA[Oscar Colchado Lucio]]></category>
+    <category><![CDATA[Rosa Cuchillo]]></category>
+    <category><![CDATA[literatura peruana]]></category>
+    <category><![CDATA[Sendero Luminoso]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b306a0776844.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b306a0776844.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b306a0776844.jpg"/>
+    <media:title type="plain"><![CDATA[Rosa Cuchillo de Oscar Colchado Lucio, escrita en un lenguaje sencillo donde confluyen el quechua y el español, intercala constantemente tres tipos de narradores. Durante el relato se alternan recíprocamente el protagonista, testigo y omnisciente.]]></media:title>
+    <media:description type="plain"><![CDATA[Columna de J. Miguel Vargas Rosas]]></media:description>
+  </item>
+  <item>
+    <title>Exportaciones de frutas y hortalizas peruanas crecen 11,2 % y superan US$ 6 579 millones</title>
+    <link>https://ahora.com.pe/regional/exportaciones-frutas-hortalizas-crecen-11-2-octubre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/exportaciones-frutas-hortalizas-crecen-11-2-octubre</guid>
+    <pubDate>Tue, 29 Dec 2026 13:40:07 GMT</pubDate>
+    <description><![CDATA[Midagri informó que las exportaciones de frutas y hortalizas peruanas sumaron más de US$ 6 579 millones entre enero y octubre de 2026, un alza de 11,2 % interanual. El sector enfrenta la incógnita climática de El Niño para el cierre del año.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[exportaciones]]></category>
+    <category><![CDATA[frutas y hortalizas]]></category>
+    <category><![CDATA[Midagri]]></category>
+    <category><![CDATA[agroexportación]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/01747b02e692.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/01747b02e692.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/01747b02e692.jpg"/>
+    <media:description type="plain"><![CDATA[Primer plano de frutas frescas de physalis con cáscaras en el mercado de Cajamarca, Perú. — Foto: Gilmer Diaz Estela (pexels-free)]]></media:description>
+  </item>
+  <item>
+    <title>HÚANUCO NECESITA LUZ Y RESPUESTAS</title>
+    <link>https://ahora.com.pe/opinion/huanuco-necesita-luz-y-respuestas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/huanuco-necesita-luz-y-respuestas</guid>
+    <pubDate>Tue, 29 Dec 2026 13:38:25 GMT</pubDate>
+    <description><![CDATA[Los cortes y las variaciones de tensión en Huánuco exigen explicaciones claras de Electrocentro y una supervisión efectiva de Osinergmin.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Editorial]]></category>
+    <category><![CDATA[Electrocentro]]></category>
+    <category><![CDATA[Osinergmin]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Defensoría del Pueblo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fae1abcf4d8e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fae1abcf4d8e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fae1abcf4d8e.jpg"/>
+    <media:title type="plain"><![CDATA[Editorial: Huánuco necesita luz y respuestas]]></media:title>
+    <media:description type="plain"><![CDATA[Editorial de Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Umaña, DT de Real Potosí: &quot;Queremos hacer historia&quot; ante FBC Melgar en la Libertadores</title>
+    <link>https://ahora.com.pe/deportes/umana-real-potosi-melgar-copa-libertadores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/umana-real-potosi-melgar-copa-libertadores</guid>
+    <pubDate>Tue, 29 Dec 2026 12:20:05 GMT</pubDate>
+    <description><![CDATA[Giancarlo Umaña, entrenador de Real Potosí, habló sobre la llave ante FBC Melgar por la Fase 1 de la Copa Libertadores y destacó la jerarquía reciente del club peruano.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Real Potosí]]></category>
+    <category><![CDATA[FBC Melgar]]></category>
+    <category><![CDATA[Copa Libertadores]]></category>
+    <category><![CDATA[Giancarlo Umaña]]></category>
+    <category><![CDATA[Fase 1]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/44fe7c36e521.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/44fe7c36e521.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/44fe7c36e521.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Paul Cominges dirigirá al Domingo Dianderas FC en la Copa Perú 2027</title>
+    <link>https://ahora.com.pe/deportes/paul-cominges-dirigira-domingo-dianderas-fc-copa-peru</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/paul-cominges-dirigira-domingo-dianderas-fc-copa-peru</guid>
+    <pubDate>Tue, 29 Dec 2026 10:50:05 GMT</pubDate>
+    <description><![CDATA[Paul Cominges fue anunciado como nuevo director técnico del Domingo Dianderas FC, equipo que apunta a ser protagonista de la Copa Perú 2027 tras su buena campaña en 2026.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Paul Cominges]]></category>
+    <category><![CDATA[Domingo Dianderas FC]]></category>
+    <category><![CDATA[Copa Perú 2027]]></category>
+    <category><![CDATA[Alianza Universidad de Huánuco]]></category>
+    <category><![CDATA[Liga 2]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8cdd1538bd9e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8cdd1538bd9e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8cdd1538bd9e.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>La UE pide moderación tras el ataque de EE. UU. a Cuba y evita condenarlo</title>
+    <link>https://ahora.com.pe/mundo/ue-moderacion-ataque-eeuu-cuba</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/ue-moderacion-ataque-eeuu-cuba</guid>
+    <pubDate>Tue, 29 Dec 2026 10:50:04 GMT</pubDate>
+    <description><![CDATA[La Unión Europea expresó preocupación por el ataque militar de Estados Unidos contra Cuba y pidió máxima moderación, sin condenarlo expresamente. La declaración de Kaja Kallas tuvo el respaldo de 26 de los 27 Estados miembros; Eslovaquia no la respaldó.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Unión Europea]]></category>
+    <category><![CDATA[Cuba]]></category>
+    <category><![CDATA[Estados Unidos]]></category>
+    <category><![CDATA[Kaja Kallas]]></category>
+    <category><![CDATA[Eslovaquia]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b8bdfe96a873.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b8bdfe96a873.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b8bdfe96a873.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima anunció la salida de Jean Pierre Archimbaud para 2027</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-salida-jean-pierre-archimbaud-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-salida-jean-pierre-archimbaud-2027</guid>
+    <pubDate>Tue, 29 Dec 2026 10:40:06 GMT</pubDate>
+    <description><![CDATA[Alianza Lima confirmó que Jean Pierre Archimbaud no seguirá en el club para 2027. El volante, formado en las divisiones menores, jugó 19 partidos en su regreso y no marcó goles.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Jean Pierre Archimbaud]]></category>
+    <category><![CDATA[salida]]></category>
+    <category><![CDATA[temporada 2027]]></category>
+    <category><![CDATA[fútbol peruano]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/66691b62241c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/66691b62241c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/66691b62241c.jpg"/>
+    <media:description type="plain"><![CDATA[El volante nacional cierra su ciclo de 2 temporadas en La Victoria tras conquistar el título de la Liga 1 2026 y ya analiza propuestas concretas para continuar su carrera en Primera División. — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Sedapal programa corte de agua este martes 29 en varios distritos de Lima</title>
+    <link>https://ahora.com.pe/sociedad/sedapal-corte-agua-lima-29-diciembre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/sedapal-corte-agua-lima-29-diciembre</guid>
+    <pubDate>Tue, 29 Dec 2026 10:20:05 GMT</pubDate>
+    <description><![CDATA[Sedapal ejecuta este martes 29 de diciembre cortes de agua programados en diversos distritos de Lima por mantenimiento del sistema de almacenamiento e instalación de grifos contra incendio. La entidad recomienda a los vecinos abastecerse con anticipación y consultar el cronograma oficial.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[Sedapal]]></category>
+    <category><![CDATA[corte de agua]]></category>
+    <category><![CDATA[Lima]]></category>
+    <category><![CDATA[mantenimiento]]></category>
+    <category><![CDATA[grifos contra incendio]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2ad3aebff088.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2ad3aebff088.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2ad3aebff088.jpg"/>
+    <media:description type="plain"><![CDATA[Miraflores - Lima, Perú — Foto: Aarom Ore (unsplash-free)]]></media:description>
+  </item>
+  <item>
+    <title>Atlético de Madrid cae en penaltis ante la Juventus y se despide de LaLiga FC Futures</title>
+    <link>https://ahora.com.pe/deportes/atletico-madrid-juventus-penaltis-laliga-fc-futures</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/atletico-madrid-juventus-penaltis-laliga-fc-futures</guid>
+    <pubDate>Tue, 29 Dec 2026 09:40:05 GMT</pubDate>
+    <description><![CDATA[El Atlético de Madrid quedó eliminado en cuartos de final de LaLiga FC Futures tras perder en penaltis ante la Juventus (0(1)-0(2)). El Real Madrid venció al Villarreal y se medirá a los italianos en semifinales.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[LaLiga FC Futures]]></category>
+    <category><![CDATA[Atlético de Madrid]]></category>
+    <category><![CDATA[Juventus]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[penaltis]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/aa6edf5f8ca5.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/aa6edf5f8ca5.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/aa6edf5f8ca5.webp"/>
+    <media:description type="plain"><![CDATA[El <b>Atlético de Madrid </b>se despidió de <b>LaLiga FC Futures</b> en los cuartos de final después de caer ante la Juventus en la tanda de penaltis. Los rojiblancos, que defendían el título conquistado en la anterior edición, no pudieron superar a un conjunto italiano que encontró en su guardameta — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Tradición Copera define sus clasificados</title>
+    <link>https://ahora.com.pe/deportes/tradicion-copera-define-sus-clasificados</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/tradicion-copera-define-sus-clasificados</guid>
+    <pubDate>Tue, 29 Dec 2026 09:02:01 GMT</pubDate>
+    <description><![CDATA[El torneo Tradición Copera ingresará esta semana a la última jornada de la fase de grupos, en la que se completará la nómina de ocho equipos clasificados a los cuartos de final.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Tradición Copera]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a7541415d570.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a7541415d570.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a7541415d570.jpg"/>
+    <media:description type="plain"><![CDATA[Tradición Copera define sus clasificados — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Gianfranco Chávez podría dejar Alianza Lima</title>
+    <link>https://ahora.com.pe/deportes/gianfranco-chavez-podria-dejar-alianza-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/gianfranco-chavez-podria-dejar-alianza-lima</guid>
+    <pubDate>Tue, 29 Dec 2026 09:01:51 GMT</pubDate>
+    <description><![CDATA[Alianza Lima continúa evaluando la composición de su plantel para la temporada 2027 y uno de los jugadores cuyo futuro permanece incierto es el defensor Gianfranco Chávez, quien mantiene contrato]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Gianfranco Chávez]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/145626fc93c2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/145626fc93c2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/145626fc93c2.jpg"/>
+    <media:description type="plain"><![CDATA[Gianfranco Chávez podría dejar Alianza Lima — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Deportivo Cali muestra interés en Jairo Concha</title>
+    <link>https://ahora.com.pe/deportes/deportivo-cali-muestra-interes-en-jairo-concha</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/deportivo-cali-muestra-interes-en-jairo-concha</guid>
+    <pubDate>Tue, 29 Dec 2026 09:01:48 GMT</pubDate>
+    <description><![CDATA[El futuro del mediocampista peruano Jairo Concha permanece sin definirse a pocos días del vencimiento de su contrato con Universitario de Deportes.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Deportivo Cali]]></category>
+    <category><![CDATA[Jairo Concha]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e74b084c4880.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e74b084c4880.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e74b084c4880.jpg"/>
+    <media:description type="plain"><![CDATA[Deportivo Cali muestra interés en Jairo Concha — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Municipal de Chacos presenta reclamo por actuación arbitral</title>
+    <link>https://ahora.com.pe/deportes/municipal-de-chacos-presenta-reclamo-por-actuacion-arbitral</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/municipal-de-chacos-presenta-reclamo-por-actuacion-arbitral</guid>
+    <pubDate>Tue, 29 Dec 2026 09:01:45 GMT</pubDate>
+    <description><![CDATA[Municipal de Chacos presentó un reclamo ante la Comisión Disciplinaria del torneo Tradición Copera por la actuación arbitral y las condiciones de seguridad del encuentro disputado el domingo frente a]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Municipal de Chacos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a42df168fa51.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a42df168fa51.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a42df168fa51.jpg"/>
+    <media:description type="plain"><![CDATA[Municipal de Chacos presenta reclamo por actuación arbitral — Licencia: propia]]></media:description>
+  </item>
+  </channel>
+</rss>
