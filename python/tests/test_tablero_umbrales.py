@@ -14,4 +14,4 @@ def test_la_pagina_de_umbrales_se_compara_con_la_cifra_del_tablero():
                        capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout + r.stderr
     ran = re.search(r"^# pass (\d+)$", r.stdout, re.M)
-    assert ran and int(ran[1]) >= 3, r.stdout
+    assert ran and int(ran[1]) >= 5, r.stdout

@@ -1,0 +1,861 @@
+{
+ "revisado": "30 dic 2026",
+ "instituciones": {
+  "cdc": {
+   "nombre": "CDC Perú, MINSA",
+   "logo": "minsa",
+   "entera": "Centro Nacional de Epidemiología, Prevención y Control de Enfermedades, del Ministerio de Salud"
+  },
+  "minsa": {
+   "nombre": "MINSA",
+   "logo": "minsa",
+   "entera": "Ministerio de Salud"
+  },
+  "senamhi": {
+   "nombre": "SENAMHI",
+   "logo": "senamhi",
+   "entera": "Servicio Nacional de Meteorología e Hidrología del Perú"
+  },
+  "indeci": {
+   "nombre": "INDECI, COEN",
+   "logo": "estado",
+   "entera": "Instituto Nacional de Defensa Civil, Centro de Operaciones de Emergencia Nacional"
+  },
+  "pechp": {
+   "nombre": "PECHP, Piura",
+   "logo": "pechp",
+   "entera": "Proyecto Especial Chira Piura, del Gobierno Regional de Piura"
+  },
+  "copernicus": {
+   "nombre": "Copernicus",
+   "logo": "copernicus",
+   "entera": "Servicio de emergencias Copernicus, de la Unión Europea"
+  },
+  "mtc": {
+   "nombre": "MTC, COE",
+   "logo": "estado",
+   "entera": "Ministerio de Transportes y Comunicaciones, Centro de Operaciones de Emergencia"
+  },
+  "inaigem": {
+   "nombre": "INAIGEM",
+   "logo": "estado",
+   "entera": "Instituto Nacional de Investigación en Glaciares y Ecosistemas de Montaña"
+  },
+  "inei": {
+   "nombre": "INEI",
+   "logo": "estado",
+   "entera": "Instituto Nacional de Estadística e Informática"
+  },
+  "bcrp": {
+   "nombre": "BCRP",
+   "logo": "bcrp",
+   "entera": "Banco Central de Reserva del Perú"
+  },
+  "midagri": {
+   "nombre": "MIDAGRI",
+   "logo": "estado",
+   "entera": "Ministerio de Desarrollo Agrario y Riego"
+  },
+  "minem": {
+   "nombre": "MINEM",
+   "logo": "estado",
+   "entera": "Ministerio de Energía y Minas"
+  },
+  "pae": {
+   "nombre": "PAE",
+   "logo": "estado",
+   "entera": "Programa de Alimentación Escolar"
+  },
+  "sunass": {
+   "nombre": "SUNASS",
+   "logo": "estado",
+   "entera": "Superintendencia Nacional de Servicios de Saneamiento"
+  },
+  "osinergmin": {
+   "nombre": "OSINERGMIN",
+   "logo": "estado",
+   "entera": "Organismo Supervisor de la Inversión en Energía y Minería"
+  },
+  "coes": {
+   "nombre": "COES",
+   "logo": "coes",
+   "entera": "Comité de Operación Económica del Sistema Interconectado Nacional"
+  },
+  "contraloria": {
+   "nombre": "Contraloría",
+   "logo": "estado",
+   "entera": "Contraloría General de la República"
+  },
+  "defensoria": {
+   "nombre": "Defensoría del Pueblo",
+   "logo": "defensoria",
+   "entera": "Defensoría del Pueblo"
+  },
+  "igp": {
+   "nombre": "IGP",
+   "logo": "estado",
+   "entera": "Instituto Geofísico del Perú"
+  },
+  "noaa": {
+   "nombre": "NOAA",
+   "logo": "noaa",
+   "entera": "Centro de Predicción Climática de la NOAA, Estados Unidos"
+  },
+  "ecmwf": {
+   "nombre": "ECMWF",
+   "logo": "ecmwf",
+   "entera": "Centro Europeo de Previsiones Meteorológicas a Plazo Medio"
+  },
+  "equipo": {
+   "nombre": "Regla del equipo",
+   "logo": "equipo",
+   "entera": "La puso el equipo del Observatorio: no es de una institución"
+  }
+ },
+ "enlaces": {
+  "dengue": {
+   "institucion": "cdc",
+   "que": "Sala diaria de dengue",
+   "url": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "lepto": {
+   "institucion": "cdc",
+   "que": "Sala diaria de leptospirosis",
+   "url": "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "eda": {
+   "institucion": "cdc",
+   "que": "Sala de diarreas",
+   "url": "https://app7.dge.gob.pe/maps2/shiny_eda_web/",
+   "dato": "semana del 13 dic 2026",
+   "nota": ""
+  },
+  "ira": {
+   "institucion": "cdc",
+   "que": "Sala de infecciones respiratorias",
+   "url": "https://app7.dge.gob.pe/maps2/shiny_ira_web/",
+   "dato": "semana del 13 dic 2026",
+   "nota": ""
+  },
+  "aviso24": {
+   "institucion": "senamhi",
+   "que": "Aviso de lluvia de 24 horas",
+   "url": "https://www.senamhi.gob.pe/?p=aviso-24h",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "aviso24m": {
+   "institucion": "senamhi",
+   "que": "El mismo aviso, en mapa",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_prono_pp_24h:view_aviso24h",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "avisos": {
+   "institucion": "senamhi",
+   "que": "Avisos meteorológicos",
+   "url": "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos",
+   "dato": "30 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "rios": {
+   "institucion": "senamhi",
+   "que": "Mapa de estaciones de río",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_dbphisis:estaciones_monitoreo",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "umbrales": {
+   "institucion": "senamhi",
+   "que": "Mapa de umbrales de lluvia",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_umbrales:umbrales_precipitacion",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "sonics": {
+   "institucion": "senamhi",
+   "que": "Mapa del modelo SONICS",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=dhi-seh-sonics:SONICS-VIAL-NACIONAL-PRONOSTICO-01",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "quebradas": {
+   "institucion": "senamhi",
+   "que": "Mapa del aviso de quebradas",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:view_av_activ_qdra",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "ccpp": {
+   "institucion": "senamhi",
+   "que": "Mapa de centros poblados expuestos",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:ccpp_filter",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "iiee": {
+   "institucion": "senamhi",
+   "que": "Mapa de escuelas expuestas",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:iiee_filter",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "eess": {
+   "institucion": "senamhi",
+   "que": "Mapa de establecimientos de salud expuestos",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:eess_filter",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "vial": {
+   "institucion": "senamhi",
+   "que": "Mapa de vías expuestas",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_acti_quebrada:vial_nacional_filter",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "agro": {
+   "institucion": "senamhi",
+   "que": "Riesgo agroclimático: mapa de la papa",
+   "url": "https://idesep.senamhi.gob.pe/geoserver/wms/reflect?format=application/openlayers&layers=g_11_03:11_03_001_03_001_531_0000_00_00",
+   "dato": "dic 2026",
+   "nota": "Es uno de diez mapas, uno por cultivo."
+  },
+  "agrop": {
+   "institucion": "senamhi",
+   "que": "Portal con los demás cultivos",
+   "url": "https://idesep.senamhi.gob.pe/portalidesep/",
+   "dato": "dic 2026",
+   "nota": ""
+  },
+  "coen": {
+   "institucion": "indeci",
+   "que": "Reportes de emergencias",
+   "url": "https://portal.indeci.gob.pe/emergencias/",
+   "dato": "29 dic 2026",
+   "nota": "No abre desde fuera del Perú."
+  },
+  "pechp": {
+   "institucion": "pechp",
+   "que": "Informe diario de los ríos Chira y Piura",
+   "url": "https://servicios.regionpiura.gob.pe/datosh",
+   "dato": "30 dic 2026",
+   "nota": "Su certificado está incompleto: el navegador puede dar un aviso."
+  },
+  "copernicus": {
+   "institucion": "copernicus",
+   "que": "Monitoreo mundial de inundaciones",
+   "url": "https://global-flood.emergency.copernicus.eu/",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "mtcd": {
+   "institucion": "mtc",
+   "que": "Reportes de la mañana",
+   "url": "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "mtcn": {
+   "institucion": "mtc",
+   "que": "Reportes de la noche",
+   "url": "https://www.gob.pe/institucion/mtc/informes-publicaciones/3449434-reportes-diarios-nocturnos",
+   "dato": "28 dic 2026",
+   "nota": "El de la noche del 29 no estaba publicado al mediodía del 30."
+  },
+  "lagunas": {
+   "institucion": "inaigem",
+   "que": "Monitoreo en tiempo real",
+   "url": "https://cenmgem.inaigem.gob.pe/monitoreo-tiempo-real",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "bcrp": {
+   "institucion": "bcrp",
+   "que": "Serie del índice de alimentos",
+   "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN39445PM/html",
+   "dato": "nov 2026",
+   "nota": "El índice lo calcula el INEI."
+  },
+  "gmml": {
+   "institucion": "midagri",
+   "que": "Boletín diario del Gran Mercado Mayorista",
+   "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/8885736",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "precios": {
+   "institucion": "midagri",
+   "que": "Reporte diario de precios",
+   "url": "https://www.gob.pe/institucion/midagri/colecciones/335-reporte-de-ingreso-y-precios-en-el-gran-mercado-mayorista-de-lima",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "aves": {
+   "institucion": "midagri",
+   "que": "Boletín diario de aves",
+   "url": "https://www.gob.pe/institucion/midagri/colecciones/4-boletin-diario-de-comercializacion-y-precio-de-aves",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "agrocifras": {
+   "institucion": "midagri",
+   "que": "El Agro en Cifras",
+   "url": "https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026",
+   "dato": "set 2026",
+   "nota": "Se publicó el 27 de noviembre."
+  },
+  "ipc": {
+   "institucion": "inei",
+   "que": "Informes de precios",
+   "url": "https://www.gob.pe/institucion/inei/colecciones/6033-informes-de-precios-ipc",
+   "dato": "nov 2026",
+   "nota": ""
+  },
+  "pobreza": {
+   "institucion": "inei",
+   "que": "Pobreza monetaria 2016-2025",
+   "url": "https://www.gob.pe/institucion/inei/informes-publicaciones/8088591-peru-evolucion-de-la-pobreza-monetaria-2016-2025",
+   "dato": "2025",
+   "nota": "Se publicó el 5 de mayo de 2026."
+  },
+  "inseguridad": {
+   "institucion": "inei",
+   "que": "Inseguridad alimentaria en 2025",
+   "url": "https://www.gob.pe/institucion/inei/noticias/1405139-inseguridad-alimentaria-afecto-al-30-5-de-la-poblacion-en-el-ano-2025",
+   "dato": "2025",
+   "nota": "Se publicó el 11 de junio de 2026."
+  },
+  "minem": {
+   "institucion": "minem",
+   "que": "Normas legales",
+   "url": "https://www.gob.pe/institucion/minem/normas-legales",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "gas": {
+   "institucion": "minem",
+   "que": "Resolución 040-2026-MINEM-VMH",
+   "url": "https://www.gob.pe/institucion/minem/normas-legales/8975513-040-2026-minem-vmh",
+   "dato": "24 dic 2026",
+   "nota": ""
+  },
+  "pae": {
+   "institucion": "pae",
+   "que": "Notas de prensa",
+   "url": "https://www.gob.pe/institucion/pae/noticias",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "indecin": {
+   "institucion": "indeci",
+   "que": "Notas de prensa del INDECI",
+   "url": "https://www.gob.pe/institucion/indeci/noticias",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "sunass": {
+   "institucion": "sunass",
+   "que": "Registro de interrupciones",
+   "url": "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "osinergmin": {
+   "institucion": "osinergmin",
+   "que": "Interrupciones del servicio",
+   "url": "https://gisem.osinergmin.gob.pe/InterrupcionesxSE/",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "coes": {
+   "institucion": "coes",
+   "que": "Demanda del sistema",
+   "url": "https://www.coes.org.pe/Portal/portalinformacion/demanda",
+   "dato": "29 dic 2026",
+   "nota": ""
+  },
+  "camas": {
+   "institucion": "minsa",
+   "que": "Panel de camas",
+   "url": "https://app.powerbi.com/view?r=eyJrIjoiODhjODhjN2ItMTFlYy00M2VjLWE2ZDAtNjAzODc1MzMwMmE1IiwidCI6Ijc5MDVjMWZjLTkzM2MtNDUyYS04YjgzLWIyZTU2NDU1ZDE2YSIsImMiOjR9",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "contraloria": {
+   "institucion": "contraloria",
+   "que": "Notas de prensa",
+   "url": "https://www.gob.pe/institucion/contraloria/noticias",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "sinadef": {
+   "institucion": "minsa",
+   "que": "Archivo de defunciones, SINADEF",
+   "url": "https://www.datosabiertos.gob.pe/dataset/informaci%C3%B3n-de-fallecidos-del-sistema-inform%C3%A1tico-nacional-de-defunciones-sinadef-ministerio",
+   "dato": "28 dic 2026",
+   "nota": "El portal dice que el archivo se cambió el 24 de diciembre."
+  },
+  "conflictos": {
+   "institucion": "defensoria",
+   "que": "Reporte de conflictos 273",
+   "url": "https://www.defensoria.gob.pe/wp-content/uploads/2026/12/RCS_273_noviembre_2026.html",
+   "dato": "nov 2026",
+   "nota": ""
+  },
+  "defensorian": {
+   "institucion": "defensoria",
+   "que": "Noticias",
+   "url": "https://www.defensoria.gob.pe/noticias/",
+   "dato": "30 dic 2026",
+   "nota": ""
+  },
+  "icen": {
+   "institucion": "igp",
+   "que": "Índice Costero El Niño",
+   "url": "http://met.igp.gob.pe/datos/ICEN.txt",
+   "dato": "oct 2026",
+   "nota": "Cada mes necesita el siguiente para cerrarse."
+  },
+  "noaa": {
+   "institucion": "noaa",
+   "que": "Temperatura semanal del mar",
+   "url": "https://www.cpc.ncep.noaa.gov/data/indices/wksst9120.for",
+   "dato": "semana del 23 dic 2026",
+   "nota": ""
+  },
+  "ecmwf": {
+   "institucion": "ecmwf",
+   "que": "Pronóstico abierto del ECMWF",
+   "url": "https://www.ecmwf.int/en/forecasts/datasets/open-data",
+   "dato": "",
+   "nota": ""
+  },
+  "regla": {
+   "institucion": "equipo",
+   "que": "Se aplica en el Tablero",
+   "url": "https://enso-peru.pages.dev/",
+   "dato": "",
+   "nota": ""
+  }
+ },
+ "fichas": {
+  "dengue-se": [
+   "dengue"
+  ],
+  "dengue-hospital-se": [
+   "dengue"
+  ],
+  "dengue-muertes-se": [
+   "dengue"
+  ],
+  "dengue-letalidad": [
+   "dengue"
+  ],
+  "dengue-graves": [
+   "dengue"
+  ],
+  "dengue-distritos-local": [
+   "dengue"
+  ],
+  "dengue-distritos-esporadico": [
+   "dengue"
+  ],
+  "dengue-dep-acelera": [
+   "dengue"
+  ],
+  "leptospirosis-se": [
+   "lepto"
+  ],
+  "leptospirosis-hospital-se": [
+   "lepto"
+  ],
+  "leptospirosis-muertes-se": [
+   "lepto"
+  ],
+  "leptospirosis-letalidad": [
+   "lepto"
+  ],
+  "leptospirosis-graves": [
+   "lepto"
+  ],
+  "leptospirosis-dep-acelera": [
+   "lepto"
+  ],
+  "diarreas-se": [
+   "eda"
+  ],
+  "neumonias-se": [
+   "ira"
+  ],
+  "neumonias-60-se": [
+   "ira"
+  ],
+  "respiratorias-se": [
+   "ira"
+  ],
+  "dengue-confirmados-se": [
+   "dengue"
+  ],
+  "dengue-muertes-confirmadas": [
+   "dengue"
+  ],
+  "diarreas-hospital-cambio": [
+   "eda"
+  ],
+  "neumonias-hospital-cambio": [
+   "ira"
+  ],
+  "neumonias-5-cambio": [
+   "ira"
+  ],
+  "neumonias-5-hospital-cambio": [
+   "ira"
+  ],
+  "diarreas-muertes": [
+   "eda"
+  ],
+  "neumonias-muertes": [
+   "ira"
+  ],
+  "neumonias-5-muertes": [
+   "ira"
+  ],
+  "dengue-casos": [
+   "dengue"
+  ],
+  "dengue-muertes": [
+   "dengue"
+  ],
+  "dengue-incidencia": [
+   "dengue"
+  ],
+  "leptospirosis-casos": [
+   "lepto"
+  ],
+  "leptospirosis-muertes": [
+   "lepto"
+  ],
+  "diarreas-casos": [
+   "eda"
+  ],
+  "diarreas-hospital": [
+   "eda"
+  ],
+  "neumonias-casos": [
+   "ira"
+  ],
+  "neumonias-hospital": [
+   "ira"
+  ],
+  "neumonias-60-muertes": [
+   "ira"
+  ],
+  "respiratorias-casos": [
+   "ira"
+  ],
+  "respiratorias-razon": [
+   "ira"
+  ],
+  "regla-dengue-minimo": [
+   "regla",
+   "dengue"
+  ],
+  "lluvia-distritos-naranja": [
+   "aviso24",
+   "aviso24m"
+  ],
+  "lluvia-distritos-rojo": [
+   "aviso24",
+   "aviso24m"
+  ],
+  "rio-umbral": [
+   "rios"
+  ],
+  "fallecidos-lluvias": [
+   "coen"
+  ],
+  "heridos-lluvias": [
+   "coen"
+  ],
+  "damnificados-lluvias": [
+   "coen"
+  ],
+  "afectados-lluvias": [
+   "coen"
+  ],
+  "desaparecidos-lluvias": [
+   "coen"
+  ],
+  "viviendas-destruidas-lluvias": [
+   "coen"
+  ],
+  "caudal-piura-ciudad": [
+   "pechp"
+  ],
+  "caudal-tambogrande": [
+   "pechp"
+  ],
+  "caudal-sullana": [
+   "pechp"
+  ],
+  "poechos-descarga": [
+   "pechp"
+  ],
+  "poechos-volumen": [
+   "pechp"
+  ],
+  "avisos-lluvia-rojo-dias": [
+   "avisos"
+  ],
+  "avisos-lluvia-nuevos": [
+   "avisos"
+  ],
+  "umbral-lluvia": [
+   "umbrales"
+  ],
+  "inundado-ha": [
+   "copernicus"
+  ],
+  "vias-crecida": [
+   "sonics"
+  ],
+  "avisos-lluvia": [
+   "avisos"
+  ],
+  "poechos-entrada": [
+   "pechp"
+  ],
+  "regla-lluvia-probable": [
+   "regla",
+   "ecmwf"
+  ],
+  "regla-tormentas": [
+   "regla"
+  ],
+  "vias-cerradas": [
+   "mtcd",
+   "mtcn"
+  ],
+  "vias-departamentos-cerradas": [
+   "mtcn"
+  ],
+  "vias-restringidas": [
+   "mtcn"
+  ],
+  "fallecidos-huaicos": [
+   "coen"
+  ],
+  "desaparecidos-huaicos": [
+   "coen"
+  ],
+  "heridos-huaicos": [
+   "coen"
+  ],
+  "damnificados-huaicos": [
+   "coen"
+  ],
+  "afectados-huaicos": [
+   "coen"
+  ],
+  "viviendas-destruidas-huaicos": [
+   "coen"
+  ],
+  "quebradas-distritos": [
+   "quebradas"
+  ],
+  "expuestos-ccpp": [
+   "ccpp"
+  ],
+  "expuestos-escuelas": [
+   "iiee"
+  ],
+  "expuestos-salud": [
+   "eess"
+  ],
+  "expuestos-vias": [
+   "vial"
+  ],
+  "lagunas-alerta": [
+   "lagunas"
+  ],
+  "precio-alimentos-anual": [
+   "bcrp"
+  ],
+  "precio-alimentos-mes": [
+   "bcrp"
+  ],
+  "mercado-total-cambio": [
+   "gmml"
+  ],
+  "mercado-total": [
+   "gmml"
+  ],
+  "mercado-papa": [
+   "gmml"
+  ],
+  "precio-papa": [
+   "precios"
+  ],
+  "precio-cebolla": [
+   "precios"
+  ],
+  "precio-limon": [
+   "precios"
+  ],
+  "precio-tomate": [
+   "precios"
+  ],
+  "precio-zanahoria": [
+   "precios"
+  ],
+  "precio-pollo": [
+   "aves"
+  ],
+  "vias-entre-departamentos": [
+   "mtcd"
+  ],
+  "departamentos-aislados": [
+   "mtcd"
+  ],
+  "precios-anual": [
+   "ipc"
+  ],
+  "canasta-familia": [
+   "pobreza",
+   "ipc"
+  ],
+  "inseguridad-alimentaria": [
+   "inseguridad"
+  ],
+  "produccion-caidas": [
+   "agrocifras"
+  ],
+  "cultivos-riesgo-muy-alto": [
+   "agro",
+   "agrop"
+  ],
+  "combustible": [
+   "minem"
+  ],
+  "gas-departamentos": [
+   "gas"
+  ],
+  "ayuda-alimentos": [
+   "pae",
+   "indecin"
+  ],
+  "agua-cortes": [
+   "sunass"
+  ],
+  "agua-imprevistos": [
+   "sunass"
+  ],
+  "desague-cortes": [
+   "sunass"
+  ],
+  "agua-empresas-calladas": [
+   "sunass"
+  ],
+  "luz-cortes": [
+   "osinergmin"
+  ],
+  "luz-usuarios": [
+   "osinergmin"
+  ],
+  "demanda-electrica-cambio": [
+   "coes"
+  ],
+  "demanda-electrica-max": [
+   "coes"
+  ],
+  "agua-mas-18h": [
+   "sunass"
+  ],
+  "agua-conexiones": [
+   "sunass"
+  ],
+  "agua-conexiones-18h": [
+   "sunass"
+  ],
+  "cortes-anunciados": [
+   "sunass"
+  ],
+  "luz-abiertos": [
+   "osinergmin"
+  ],
+  "regla-agua-horas": [
+   "regla",
+   "sunass"
+  ],
+  "regla-luz-horas": [
+   "regla",
+   "osinergmin"
+  ],
+  "regla-luz-usuarios": [
+   "regla",
+   "osinergmin"
+  ],
+  "hospitalizacion-ocupacion": [
+   "camas"
+  ],
+  "uci-ocupacion": [
+   "camas"
+  ],
+  "camas-disponibles": [
+   "camas"
+  ],
+  "uci-disponibles": [
+   "camas"
+  ],
+  "camas-dengue-por-hospital": [
+   "camas"
+  ],
+  "camas-dengue-ocupadas": [
+   "camas"
+  ],
+  "uviclin-ocupacion": [
+   "camas"
+  ],
+  "uviclin-camas": [
+   "camas"
+  ],
+  "camas-dengue-uci": [
+   "camas"
+  ],
+  "medicinas": [
+   "contraloria"
+  ],
+  "defunciones-cambio": [
+   "sinadef"
+  ],
+  "defunciones-suben": [
+   "sinadef"
+  ],
+  "camas-uviclin-libres": [
+   "camas"
+  ],
+  "conflictos-activos": [
+   "conflictos"
+  ],
+  "protestas-mes": [
+   "conflictos"
+  ],
+  "protestas": [
+   "defensorian"
+  ],
+  "conflictos": [
+   "conflictos"
+  ],
+  "icen": [
+   "icen"
+  ],
+  "nino12-semana": [
+   "noaa"
+  ]
+ }
+}

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compara, iguales } from '../../../docs/tablero/auditoria/umbrales/valida.mjs';
 import { visorDe } from '../../../docs/tablero/auditoria/umbrales/visor.mjs';
+import { conFuentes, fuentes } from '../../../docs/tablero/auditoria/umbrales/pon-fuentes.mjs';
 
 const DIA = 864e5, dia = (s, mas = 0) => new Date(Date.parse(`${s}T00:00:00Z`) + mas * DIA).toISOString().slice(0, 10);
 /** El documento de ejemplo con el dengue de una temporada inventada: siete semanas cerradas de 1000, 2000… 7000 casos y la que va, con 500. */
@@ -37,4 +38,21 @@ test('la página que abre con una semana no coincide con el Tablero; con el tota
 test('dos cifras son iguales con los decimales de la que muestra menos, sin mirar moneda ni separador', () => {
   assert.ok(iguales('125.296', '125 296') && iguales('S/ 2,54', '2,54') && iguales('60 %', '60,04') && iguales('+8 %', '8'));
   assert.ok(!iguales('125 296', '21 586') && !iguales('73,9 %', '71,8') && !iguales('−8 %', '8') && !iguales('', '0') && !iguales('s/d', '5'));
+});
+
+const FICHAS = (ids) => `<style></style><script>window.DATOS={"kpis":${JSON.stringify(ids.map((id) => ({ id })))}}</script><script>x=\`<div class="cab"><div><h2>\${esc(nom(k))}</h2>\`</script>`;
+test('cada ficha queda con su institución y su enlace al lado del nombre, y sin ellos no se escribe la página', () => {
+  const sale = conFuentes(FICHAS(['dengue-se']));
+  assert.match(sale, /<div class="tit"><h2>\$\{esc\(nom\(k\)\)\}<\/h2>\$\{window\.fuentesV\(k\.id\)\}<\/div>/);
+  assert.throws(() => conFuentes(FICHAS(['dengue-se', 'una-nueva'])), /una-nueva/);
+  assert.throws(() => conFuentes(FICHAS(['dengue-se']).replace('class="cab"', 'class="otra"')), /La página cambió/);
+  assert.throws(() => conFuentes(sale), /La página cambió/, 'no se pone dos veces');
+});
+
+test('las fuentes apuntan a una institución que existe y a una página, no a la dirección de un servicio de datos', () => {
+  const { enlaces, instituciones, fichas } = fuentes();
+  for (const [id, son] of Object.entries(fichas)) for (const e of son) assert.ok(instituciones[enlaces[e]?.institucion], `${id}: ${e}`);
+  for (const { url } of Object.values(enlaces)) assert.ok(/^https:\/\//.test(url) || url === 'http://met.igp.gob.pe/datos/ICEN.txt', url);
+  for (const { url } of Object.values(enlaces)) assert.ok(!/\/ows$|senamhi\.gob\.pe\/$/.test(url), `${url} no muestra el dato`);
+  assert.match(enlaces[fichas['rio-umbral'][0]].url, /estaciones_monitoreo/);
 });
