@@ -53,8 +53,10 @@ def _corte(cuerpo: bytes) -> dict:
         raise FuenteCaida("el corte de la entrega tiene otra forma")
     if c.get("metodo") not in METODOS:
         raise FuenteCaida("la entrega no dice cómo se leyó la página")
-    if not all(type(c.get(k)) is int and c[k] >= 0 for k in ("interrumpidas", "restringidas")):
+    if not all(type(c.get(k)) is int and c[k] >= 0 for k in ("visibles", "interrumpidas", "restringidas", "normales")):
         raise FuenteCaida("el corte de la entrega no dice cuántas alertas trae")
+    if not c["visibles"] or c["visibles"] != c["interrumpidas"] + c["restringidas"] + c["normales"]:  # una página que no cargó muestra 0, 0 y 0
+        raise FuenteCaida("la entrega de la SUTRAN llegó sin alertas o sus cuentas no suman: no quiere decir que no haya vías afectadas")
     return c
 
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { estadoFuentes } from '../../../public/assets/js/tablero/fuentes.js';
-import { afuera, alertasRojas } from '../../../public/assets/js/tablero/modelo1.js';
+import { afuera, alertasRojas, sinRojos } from '../../../public/assets/js/tablero/modelo1.js';
 import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
 import { sutranDe } from '../../../public/assets/js/tablero/sutran.js';
 
@@ -49,9 +49,33 @@ test('en el resumen va aparte, con su corte, cómo se leyó, y que no se suma', 
 test('en el mapa lleva un rombo por distrito, también donde el MTC ya tiene su punto, y su leyenda', () => {
   const t = detalle(docs(TODAS), 'mapa');
   assert.ok(t.includes('M300 889l11 11') && t.includes('M50 189l11 11') && t.includes('SUTRAN: Ocoña (Arequipa), 1 interrumpida'), t);
-  assert.ok(t.includes('<circle') && t.includes('rombo: alerta de la SUTRAN') && t.includes('Ver las alertas de la SUTRAN: 2 interrumpidas'));
+  assert.ok(t.includes('<circle') && t.includes('Alertas de la SUTRAN: <svg') && t.includes('Ver las alertas de la SUTRAN: 2 interrumpidas'));
   const sin = detalle(docs(MTC), 'mapa');
-  assert.ok(!sin.includes('class="tb-rombo') && !sin.includes('rombo: alerta'));
+  assert.ok(!sin.includes('class="tb-rombo') && !sin.includes('Alertas de la SUTRAN'));
+});
+
+test('el mapa dice a quien no lo ve qué vías son de la SUTRAN, y restringida no se distingue solo por el color', () => {
+  assert.ok(detalle(docs(TODAS), 'mapa').includes('según el MTC en Ocoña. Vías interrumpidas según la SUTRAN en Pariñas (Piura), Ocoña (Arequipa). Vías restringidas según la SUTRAN en Sechura (Piura)"'));
+  assert.match(readFileSync(new URL('../../../public/assets/css/tablero.css', import.meta.url), 'utf8'), /tb-rombo-2 \{[^}]*stroke-dasharray/);
+});
+
+test('una entrega que no se pudo leer lo dice en el resumen, en el mapa y en la cinta; antes de la primera no dice nada', () => {
+  const rota = docs([...MTC, HUECO], { ...SUTRAN, estado: 'error', datosHasta: null, detalle: 'la tabla y su corte no cuentan lo mismo' });
+  const t = detalle(rota);
+  assert.ok(t.includes('Alertas de la SUTRAN: sin dato') && t.includes('la tabla y su corte no cuentan lo mismo') && t.includes('No quiere decir que las vías estén libres'));
+  assert.ok(detalle(rota, 'mapa').includes('Alertas de la SUTRAN: sin dato'));
+  const falta = (d, ahora = AHORA) => sinRojos(afuera(d, ahora), d.externo, ahora).falta ?? [];
+  const titulo = fila(docs(MTC)).titulo, sin = docs(MTC, { ...SUTRAN, datosHasta: null });
+  assert.ok(falta(rota).includes(titulo) && falta(docs(TODAS), Date.parse(CORTE) + 24 * H + 1).includes(titulo));
+  assert.ok(!falta(sin).includes(titulo) && !falta(docs(TODAS)).includes(titulo) && !detalle(sin).includes('Alertas de la SUTRAN'));
+});
+
+test('con el robot detenido el atraso se dice igual, también junto al mapa', () => {
+  for (const pestana of ['resumen', 'mapa']) {
+    const t = (h) => detalle(docs(TODAS), pestana, Date.parse(CORTE) + h * H + 1);
+    assert.ok(t(24).includes('Lista atrasada, tomada hace 24 h') && !t(23).includes('Lista atrasada'), pestana);
+  }
+  assert.ok(detalle(docs(TODAS), 'mapa', Date.parse(CORTE) + 25 * H).split('Lista atrasada').length > 2, 'en la leyenda y en la tabla plegada');
 });
 
 test('sale aunque no haya llegado el reporte del MTC', () => {

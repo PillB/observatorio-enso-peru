@@ -4,6 +4,7 @@ interrumpidas y 25 restringidas, contadas también en la página."""
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -78,7 +79,20 @@ def test_pasado_un_dia_sale_atrasada_y_pasados_tres_no_se_lista(ahora, estado, c
     assert (ficha["estado"], len(filas)) == (estado, cuantas)
     if estado == "atrasado":
         assert "29/12 a las 23:40" in ficha["detalle"]
-        assert [a["causa"] for a in ext_ritmo.por_avisar(ctx, [ficha | {"estado": "atrasado"}], {})] in ([], ["nuestro"])
+
+
+def test_si_nadie_deja_otra_lista_se_avisa_a_quien_la_baja_y_no_a_la_sutran():
+    _, ficha, _, ctx = corre(ahora="2026-12-31T04:41:00Z")
+    assert ext_ritmo.por_avisar(ctx, [ficha], {}) == []
+    ctx.ahora += timedelta(hours=ext_ritmo.MARGEN_MINIMO)
+    assert [a["causa"] for a in ext_ritmo.por_avisar(ctx, [ficha], {})] == ["nuestro"]
+
+
+def test_una_lista_vacia_es_una_falla_y_una_sin_vias_afectadas_no():
+    cabecera, ceros = TABLA.split("\n")[0] + "\n", {"interrumpidas": 0, "restringidas": 0}
+    assert corre(cabecera, {**CORTE, **ceros, "visibles": 0, "normales": 0})[1]["estado"] == "error"
+    filas, ficha, _, _ = corre(cabecera, {**CORTE, **ceros, "visibles": 36})
+    assert (filas, ficha["estado"], ficha["datosHasta"]) == ({}, "ok", "2026-12-30T04:40:20Z")
 
 
 def test_una_alerta_deja_de_salir_al_terminar_su_ultimo_dia():
@@ -100,6 +114,6 @@ def test_una_entrega_a_medias_o_con_texto_libre_no_publica_ninguna_alerta(de, a)
     assert "Fulano" not in json.dumps([ficha, eventos, filas])
 
 
-@pytest.mark.parametrize("cambio", [{"esquema": "x"}, {"interrumpidas": 21}, {"restringidas": None}, {"corte": "2026-12-29T23:40:20"}, {"corte": "2026-12-31T00:00:00Z"}])
+@pytest.mark.parametrize("cambio", [{"esquema": "x"}, {"interrumpidas": 21}, {"interrumpidas": 21, "visibles": 82}, {"normales": 35}, {"restringidas": None}, {"corte": "2026-12-29T23:40:20"}, {"corte": "2026-12-31T00:00:00Z"}])
 def test_un_corte_que_no_cuadra_detiene_la_entrega(cambio):
     assert corre(corte={**CORTE, **cambio})[1]["estado"] == "error"

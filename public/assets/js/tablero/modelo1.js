@@ -669,7 +669,7 @@ const TEMAS = ['tema', 'temas'];
 export function sinRojos(filas, externo, ahora) {
   if (!externo) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'No llegaron los indicadores de las instituciones.' };
   if (!externo.indicadores.length) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'El documento de las instituciones llegó vacío.' };
-  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), respuesta = sinRespuesta(externo, ahora), muda = sinAviso(externo), caidos = filas.filter((f) => respuesta(f) || muda(f)).map((f) => f.titulo);
+  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), respuesta = sinRespuesta(externo, ahora), muda = sinAviso(externo), caidos = filas.filter((f) => respuesta(f) || muda(f) || f.sutran?.tarde).map((f) => f.titulo);
   const falta = [...new Set([...callados, ...caidos])];
   if (callados.length) return { falta, rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados, NOMBRADOS, TEMAS)}: su hora va en cada fila.` };
   if (caidos.length) return { falta, rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos, NOMBRADOS, TEMAS)}: no respondió o está atrasada una fuente que puede darlos.` };

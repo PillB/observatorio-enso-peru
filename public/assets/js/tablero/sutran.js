@@ -21,13 +21,15 @@ function deUna(i) {
 
 const orden = (a, b) => b.rango - a.rango || (b.desde ?? '').localeCompare(a.desde ?? '') || a.id.localeCompare(b.id);
 
-/** ``{ alertas, corte, detalle, tarde, enlace }``, las interrumpidas primero, o ``null`` si no hay ninguna entrega que mostrar. */
+/** ``{ alertas, corte, detalle, tarde, vencida, sinLeer, enlace }``, las interrumpidas primero, o ``null`` antes de la primera entrega. Una
+ * que no se pudo leer sale sin alertas y con su motivo: callarla haría creer que las vías se despejaron. */
 export function sutranDe({ externo }, ahora) {
   const f = externo?.fuentes.find((x) => x.id === FUENTE);
+  if (f?.estado === 'error') return { alertas: [], corte: null, detalle: f.detalle ?? '', tarde: true, vencida: false, sinLeer: true, enlace: f.url };
   if (!f?.datosHasta) return null;
   const edad = horasDesde(f.datosHasta, ahora);
   const alertas = edad > LISTA ? [] : externo.indicadores.filter(esViaSutran).map(deUna).filter(Boolean).sort(orden);
-  return { alertas, corte: f.datosHasta, detalle: f.detalle ?? '', tarde: edad > AL_DIA, vencida: edad > LISTA, enlace: f.url };
+  return { alertas, corte: f.datosHasta, detalle: f.detalle ?? '', tarde: edad > AL_DIA, vencida: edad > LISTA, sinLeer: false, enlace: f.url };
 }
 
 const porDepartamento = (l, nombre) => {
