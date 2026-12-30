@@ -1,6 +1,7 @@
 registro,inicio,fin,horas,departamentos,provincias,lugares,ubigeos,empresa,motivo,causa,detalle,origen,usuarios,registrado,repetido_de,retirado
 20266339,2026-12-30 06:42:24,2026-12-30 06:54:25,0.2,Pasco,Oxapampa,CONSTITUCIÓN; POZUZO RURAL; PUERTO BERMUDEZ,190304; 190306,Electro Centro,Falla,Internas,"Desconexión automática del Interruptor de 33 kV de SE Puerto Bermúdez, ocasionado por maniobras de cierre del Alimentador A4897.",Distribución,16474,2026-12-30 07:37:51,,no
 20266338,2026-12-30 04:00:46,2026-12-30 04:54:21,0.89,Loreto,Maynas,IQUITOS,160101,Electro Oriente,Programado,Internas,"TRABAJO PROGRAMADO POR CLIENTES MAYORES, INSTALACION DE EQUIPOS DE MEDICION EN SUBESTACIONES",Distribución,7075,2026-12-30 06:29:21,,no
+20266343,2026-12-30 04:00:00,2026-12-30 04:25:00,0.42,San Martín,Lamas,TARAPOTO RURAL,220509,Electro Oriente,Falla,Internas,Interrupción con causal en investigación,Distribución,5149,2026-12-30 11:33:44,,no
 20266342,2026-12-29 22:13:57,2026-12-29 22:19:42,0.1,Puno,El Collao,ILAVE,210501,Electro Puno,Falla,Fenómenos naturales,DESCARGAS ATMOSFERICAS POR LA ZONA,Distribución,2376,2026-12-30 08:57:47,,no
 20266337,2026-12-29 21:27:00,2026-12-29 21:44:00,0.28,Piura,Morropón,CHULUCANAS URBANO RURAL,200401,Electro Nor Oeste,Falla,Internas,Interrupción del A1933 de la SET Chulucanas,Distribución,14444,2026-12-30 03:32:26,,no
 20266335,2026-12-29 18:29:59,2026-12-29 21:20:44,2.85,Lima,Barranca,SUPE-BARRANCA,150204,Pluz Energía Perú S.A.A.,Falla,Internas,EN INVESTIGACION,Distribución,10225,2026-12-29 23:43:36,,no
