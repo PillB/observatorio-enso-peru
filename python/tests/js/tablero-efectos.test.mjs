@@ -69,6 +69,16 @@ test('lo pendiente guarda la primera cifra; lo que vuelve a como estaba se olvid
   assert.deepEqual(E.junta(rojo, [], foto([])), [], 'lo que ya no se lee no queda en memoria');
 });
 
+test('si lo pendiente contaba otra cosa, su cifra vieja no se compara, aunque entre medio faltara el dato; su color sí', () => {
+  const de = (n, que, rango = 0) => foto([num('lluvia', n, { que: `${que} con aviso de lluvia`, rango })]);
+  const sin = foto([num('lluvia', '', { hay: false })]);
+  const sigue = (...fotos) => fotos.reduce(([pend, a], b) => [E.junta(pend, a ? cambios(a, b) : [], b), b], [[], null])[0];
+  assert.deepEqual(sigue(de('78', 'provincias'), de('79', 'provincias'), de('8', 'departamentos')), []);
+  assert.deepEqual(sigue(de('78', 'provincias'), de('79', 'provincias'), de('8', 'departamentos'), de('9', 'departamentos')).map(E.diceCambio), ['9, antes decía 8']);
+  assert.ok(!sigue(de('78', 'provincias'), sin, de('8', 'departamentos')).map(E.diceCambio).join().includes('78'));
+  assert.deepEqual(sigue(de('78', 'provincias', 2), de('79', 'provincias', 3), de('8', 'departamentos', 3)).map((x) => [E.diceCambio(x), x.rojo]), [['8; pasó de naranja a rojo', true]]);
+});
+
 test('se mueven pocos, primero el rojo, y nunca una cuenta de muertes', () => {
   const muchos = (n, mas) => foto(Array.from({ length: 9 }, (_, k) => num(`n${k}`, String(k + n), k === 7 ? mas : {})));
   const son = E.seMueven(cambios(muchos(0, { rango: 2 }), muchos(1, { rango: 3 })));
@@ -100,6 +110,16 @@ test('en el mapa cuenta lo que se ve: el tono y, al juntar temas, la intensidad 
   const tasa = (valor, tramo) => E.tonos(capa({ 16: { tramo, valor } }, { niveles: undefined }));
   assert.deepEqual(E.otroTono(tasa(1.1, 1), tasa(1.2, 1)), [], 'una tasa que se mueve dentro de su tramo no se ve distinta');
   assert.deepEqual(E.otroTono(tasa(1.1, 1), tasa(9, 2)), ['16']);
+});
+test('un departamento que se queda sin dato, o que vuelve, se ve distinto; el primer dato de una capa no es una novedad', () => {
+  const dos = E.tonos(capa({ 16: { tramo: 1, valor: 1 }, 20: { tramo: 2, valor: 6 } })), uno = E.tonos(capa({ 20: { tramo: 2, valor: 6 } }));
+  assert.deepEqual(E.otroTono(dos, uno), ['16']);
+  assert.deepEqual(E.otroTono(uno, dos), ['16']);
+  assert.deepEqual(E.otroTono(E.tonos(capa({})), dos), []);
+});
+test('pasar una enfermedad a «Por habitante» pinta distinto con los mismos datos, y no es una novedad', () => {
+  const de = (tramo, porCasos) => E.tonos(capa({ 15: { tramo, valor: 9 } }, { id: 'dengue', niveles: [], porCasos }));
+  assert.deepEqual(E.otroTono(de(4, true), de(1, undefined)), []);
 });
 test('cambiar de capa, o de temas que contar, no es una novedad del mapa', () => {
   const una = capa({ 16: { tramo: 1, valor: 1 } }), otra = capa({ 16: { tramo: 3, valor: 7 } });

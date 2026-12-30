@@ -32,7 +32,9 @@ mapa, con investigación previa, en «Personalizar» y apagados de siempre. El d
 5. En el mapa el borde salía blanco, porque `tablero.css` le ganaba, y tapaba la cifra de Tumbes. Lo mostró la captura. Fixed: con su prueba.
 6. Al vencer la sesión, el color de «Servicios» perdía lo que venía de adentro y salía como novedad. Fixed: al llegar o irse lo interno se
    empieza de nuevo (`test_al_vencer_la_sesion_no_queda_nada_de_adentro_en_la_barra_ni_en_la_voz`).
-7. Nadie probó con usuarios si ayudan. Gap: preguntarlo en la reunión de diseños.
+7. «Por habitante» pintaba distinto con los mismos datos y salía como novedad; una cifra de provincias se comparaba con una de departamentos si
+   nadie la había visto; y un departamento que se quedaba sin dato no se marcaba. Los halló la revisión automática del PR. Fixed: con sus pruebas.
+8. Nadie probó con usuarios si ayudan. Gap: preguntarlo en la reunión de diseños.
 
 | N.º | Decisión | Lo que se paga |
 |---|---|---|

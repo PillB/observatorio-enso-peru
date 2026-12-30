@@ -2,6 +2,7 @@
 // cada minuto. Funciones puras, sin HTML; lo que se mueve está en efectos-vista.js. Todo vive en la memoria de la página: nada se guarda.
 //
 // No dice «subió» ni «bajó»: una cifra también cambia porque su fuente la corrigió o empezó otra semana. Dice qué se leía antes.
+import { DEP_NAMES } from '../lib/departamentos.js';
 import { giro, PALABRA } from './cifras.js';
 import { tinta } from './mapa.js';
 import { RANGO } from './semaforo.js';
@@ -55,19 +56,21 @@ export const foto = (temas, suyos = [], bloques = []) => new Map([...suyos.flatM
 const otraCifra = (a, b) => a.dice !== b.dice && (a.unidad === b.unidad || !a.unidad || !b.unidad);
 function cambioDe(clave, a, b, hora) {
   const cifra = otraCifra(a, b), color = a.rango !== b.rango;
-  return cifra || color ? { ...b, clave, antes: cifra ? a.dice : '', rangoAntes: a.rango, rojo: b.rango === 3 && a.rango !== 3, hora } : null;
+  return cifra || color ? { ...b, clave, antes: cifra ? a.dice : '', unidadAntes: a.unidad, rangoAntes: a.rango, rojo: b.rango === 3 && a.rango !== 3, hora } : null;
 }
 /** El color de un tema sale de sus números: si uno de ellos ya lo explica, el tema no se repite. */
 const sinRepetir = (son) => son.filter((x) => x.tipo !== 'tema' || !son.some((y) => y.tipo === 'numero' && y.tema === x.tema && y.rango !== y.rangoAntes));
 /** Lo que cambió entre dos fotos. Lo que no estaba en la primera no es un cambio: no se sabe cómo estaba. */
 export const compara = (antes, ahora, hora) => sinRepetir([...ahora].map(([clave, b]) => antes.has(clave) && cambioDe(clave, antes.get(clave), b, hora)).filter(Boolean));
 
+/** Si ahora se cuenta otra cosa (departamentos y no provincias), lo que decía antes ya no se compara; su cambio de color, sí. */
+const siCuentaLoMismo = (x, b) => (x.antes && x.unidadAntes && b?.unidad && x.unidadAntes !== b.unidad ? { ...x, dice: b.dice, unidad: b.unidad, antes: '' } : x);
 /** Suma lo de esta vuelta a lo que nadie vio todavía. Lo que ya no se lee se olvida; lo que volvió a como estaba, también; y un rojo que dejó de serlo ya no es un rojo nuevo. */
 export function junta(pendientes, nuevas, ahora) {
-  const son = new Map(pendientes.map((x) => [x.clave, x]));
+  const son = new Map(pendientes.map((x) => [x.clave, siCuentaLoMismo(x, ahora.get(x.clave))]));
   for (const x of nuevas) {
     const era = son.get(x.clave);
-    son.set(x.clave, era ? { ...x, antes: era.antes || x.antes, rangoAntes: era.rangoAntes, rojo: x.rojo || era.rojo } : x);
+    son.set(x.clave, era ? { ...x, antes: era.antes || x.antes, unidadAntes: era.antes ? era.unidadAntes : x.unidadAntes, rangoAntes: era.rangoAntes, rojo: x.rojo || era.rojo } : x);
   }
   return [...son.values()].filter((x) => ahora.has(x.clave)).map((x) => ({ ...x, rojo: x.rojo && ahora.get(x.clave).rango === 3 }))
     .filter((x) => x.antes !== '' && x.antes !== x.dice || x.rango !== x.rangoAntes);
@@ -97,10 +100,11 @@ export function repaso(temas, ahora) {
 
 /** Lo que se ve de un departamento: su tono y, al juntar temas, también la intensidad escrita encima. Una tasa que se mueve un poco dentro de su tramo no es una novedad. */
 const seVe = (capa, v) => ({ tono: `${tinta(v)}${capa.niveles === 'temas' && v ? ` ${v.valor}` : ''}`, alto: v?.valor ?? v?.rango ?? -1 });
-/** Lo que se ve de cada departamento en la capa que se mira. ``clave`` cambia con la capa y con lo que se cuenta: entonces no hay con qué comparar. */
-export const tonos = ({ capa, activos }) => ({ clave: `${capa.id}:${capa.falta ? 'falta' : ''}:${activos.join()}`, son: new Map([...capa.deptos].map(([codigo, v]) => [codigo, seVe(capa, v)])) });
+/** Lo que se ve de cada departamento en la capa que se mira. ``clave`` cambia con la capa, con lo que se cuenta, con «Por habitante»
+ * y cuando llega su primer dato: entonces no hay con qué comparar. Uno que la capa no trae se dibuja con la trama, y que se quede sin dato, o que vuelva, también se ve. */
+export const tonos = ({ capa, activos }) => ({ clave: `${capa.id}:${capa.porCasos ? 'casos' : ''}:${capa.falta || !capa.deptos.size ? 'falta' : ''}:${activos.join()}`, son: new Map(Object.keys(DEP_NAMES).map((codigo) => [codigo, seVe(capa, capa.deptos.get(codigo))])) });
 /** Los departamentos que se ven distintos, los más altos primero. */
 export function otroTono(antes, ahora) {
   if (!antes || antes.clave !== ahora.clave) return [];
-  return [...ahora.son].filter(([codigo, t]) => antes.son.has(codigo) && antes.son.get(codigo).tono !== t.tono).sort(([, a], [, b]) => b.alto - a.alto).map(([codigo]) => codigo);
+  return [...ahora.son].filter(([codigo, t]) => antes.son.get(codigo).tono !== t.tono).sort(([, a], [, b]) => b.alto - a.alto).map(([codigo]) => codigo);
 }
