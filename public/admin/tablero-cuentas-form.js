@@ -82,8 +82,8 @@ export function formulario({ cuenta, real, envia, toca, vuelve }) {
 
   const form = h('form', { novalidate: true, class: 'tu-form', onsubmit: guarda, oninput: () => { toca(); actualiza(); } },
     h('div', { class: 'tc-campos' },
-      campo('nombre', 'Nombre y apellido', 'Para saber de quién es cada acción en el registro.', pone.nombre),
-      campo('correo', 'Correo', 'El sitio no le escribe: usted le envía la invitación.', pone.correo),
+      campo('nombre', 'Nombre y apellido (opcional)', 'Sin él, la lista y el registro solo muestran el usuario.', pone.nombre),
+      campo('correo', 'Correo (opcional)', 'El sitio no le escribe: usted le envía la invitación. Sin él, el usuario se escribe a mano.', pone.correo),
       !cuenta && campo('usuario', 'Usuario', 'Con él entra. No se puede cambiar después.', pone.usuario)),
     h('div', { class: 'tu-plantillas', role: 'group', 'aria-label': 'Empezar con' }, h('span', { class: 'gc-label' }, 'Empezar con'), PLANTILLAS.map((p) => h('button', { type: 'button', class: 'btn btn-small', onclick: () => usa(p) }, p.nombre))),
     grupo('permisos', 'Qué pantallas ve', 'Lo público se ve sin cuenta. Los datos oficiales de afuera salen en todas.',

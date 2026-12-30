@@ -44,11 +44,14 @@ const limpia = (s) => (typeof s === 'string' ? s.normalize('NFC').replace(/\s+/g
 
 const ordena = (lista, de) => (subconjunto(lista, de) ? de.filter((x) => lista.includes(x)) : lista);
 
+/** Un dato opcional sin escribir es null, nunca '': el índice que impide repetir un correo solo deja fuera los nulos. */
+const opcional = (s) => limpia(s) || null;
+
 /** Lo escrito, como se guarda: sin espacios de más, el correo en minúsculas y las listas en su orden de siempre. */
 export function normaliza(cuenta) {
-  const c = cuenta || {}, correo = limpia(c.correo);
+  const c = cuenta || {}, correo = opcional(c.correo);
   return {
-    nombre: limpia(c.nombre), correo: typeof correo === 'string' ? correo.toLowerCase() : correo,
+    nombre: opcional(c.nombre), correo: typeof correo === 'string' ? correo.toLowerCase() : correo,
     roles: ordena(c.roles, IDS_PERMISOS), pantallas: ordena(c.pantallas, IDS_PANTALLAS), interno: c.interno,
     desde: c.desde || null, vence: c.vence || null,
   };
@@ -57,12 +60,14 @@ export function normaliza(cuenta) {
 // Ni caracteres de control ni los que cambian el sentido de lectura: con ellos un nombre se puede disfrazar de otro.
 // eslint-disable-next-line no-control-regex -- es justo lo que se busca
 const RARO_RE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/;
+const correoBien = (c) => typeof c === 'string' && c.length <= 254 && CORREO_RE.test(c);
 const nombreBien = (n) => typeof n === 'string' && n.length >= 2 && n.length <= 80 && !RARO_RE.test(n);
 
+/** El nombre y el correo son opcionales, cada uno por separado (compensación T581). Lo que se escribe se revisa. */
 function fallasDePersona(c) {
   return [
-    nombreBien(c.nombre) ? null : falla('nombre', 'Escriba el nombre, de 2 a 80 letras.'),
-    typeof c.correo === 'string' && c.correo.length <= 254 && CORREO_RE.test(c.correo) ? null : falla('correo', 'Escriba un correo como nombre@organizacion.pe.'),
+    c.nombre === null || nombreBien(c.nombre) ? null : falla('nombre', 'Escriba el nombre, de 2 a 80 letras, o deje el campo vacío.'),
+    c.correo === null || correoBien(c.correo) ? null : falla('correo', 'Escriba un correo como nombre@organizacion.pe, o deje el campo vacío.'),
   ];
 }
 

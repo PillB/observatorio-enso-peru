@@ -210,7 +210,7 @@ Hay dos orígenes, y conviven:
 Si un usuario está en los dos, vale la consola, salvo que sea de rescate. Cambiar desde la consola una cuenta del secreto la
 pasa a la tabla con la misma contraseña.
 
-**Qué lleva una cuenta:** usuario, nombre, correo, `permisos` `{roles, pantallas, interno}`, desde cuándo y hasta cuándo
+**Qué lleva una cuenta:** usuario, nombre y correo (opcionales, cada uno por separado), `permisos` `{roles, pantallas, interno}`, desde cuándo y hasta cuándo
 (`desde`, `vence`) y estado (`activa`, `suspendida`, `baja`). Las pantallas son `amanecio`, `viene`, `detalle` e `indicadores`;
 lo público no pide cuenta. Sin pantallas no se ve ninguna. Lo externo va entero a cualquier pantalla, porque son datos
 oficiales ya publicados y la cinta de alertas no se le puede esconder a nadie. La proyección va solo con `viene`, y lo interno, solo con `interno` y
@@ -218,7 +218,7 @@ solo los tipos que usan esas pantallas.
 
 | Tabla | Una fila por | Para qué |
 |---|---|---|
-| `cuentas` | usuario | Lo de ahora. El correo no se repite entre las que no son baja |
+| `cuentas` | usuario | Lo de ahora. El correo, si lo hay, no se repite entre las que no son baja. Sin nombre o sin correo se guarda nulo |
 | `cuentas_historia` | (usuario, `rev`) | Cada cambio de permisos. Solo se agrega: dos disparadores rechazan cambiar o borrar. No lleva nombre ni correo |
 | `cuentas_guardia` | una sola | Su `CHECK` anula el cambio que dejaría a nadie administrando sin plazo |
 | `invitaciones` | usuario | La huella del enlace y hasta cuándo sirve: 72 horas, una vez |

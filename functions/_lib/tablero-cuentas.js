@@ -102,7 +102,7 @@ export const limpiezaDeCuentas = ({ TABLERO_DB: db }) => [
   db.prepare(SOLO_DEL_PANEL),
   limpiezaDeIngresos(db),
   db.prepare('DELETE FROM vistos WHERE token_hash NOT IN (SELECT token_hash FROM sesiones)'),
-  db.prepare("UPDATE cuentas SET nombre = NULL, correo = NULL WHERE estado = 'baja' AND correo IS NOT NULL AND cambiada_en < ?")
+  db.prepare("UPDATE cuentas SET nombre = NULL, correo = NULL WHERE estado = 'baja' AND (nombre IS NOT NULL OR correo IS NOT NULL) AND cambiada_en < ?")
     .bind(horaZ(Date.now() - DATOS_DE_BAJA_DIAS * 864e5)),
 ];
 

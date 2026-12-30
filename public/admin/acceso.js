@@ -43,7 +43,7 @@ async function abre() {
     const { usuario, nombre, venceEn, desde, vence } = await api('invitacion', { token });
     muestra(`Hola, ${nombre || usuario}`, h('p', {}, 'Con el botón se crea su contraseña del tablero y se muestra una sola vez. Tenga a mano dónde guardarla.'),
       desde && Date.parse(desde) > Date.now() && h('p', {}, `Su acceso empieza ${cuando(desde)}.`), vence && h('p', {}, `Su acceso vence ${cuando(vence)}.`),
-      h('p', { class: 'muted small' }, `El enlace sirve una vez, hasta ${cuando(venceEn)} (hora de Lima). Su nombre, su correo y lo que haga en el tablero se guardan en Cloudflare, una empresa de Estados Unidos, para saber quién hizo cada cambio. Los ve quien administra. A los dos años de darse de baja la cuenta se borran el nombre y el correo.`),
+      h('p', { class: 'muted small' }, `El enlace sirve una vez, hasta ${cuando(venceEn)} (hora de Lima). Su usuario, lo que haga en el tablero y, si los dieron, su nombre y su correo se guardan en Cloudflare, una empresa de Estados Unidos, para saber quién hizo cada cambio. Los ve quien administra. A los dos años de darse de baja la cuenta se borran el nombre y el correo.`),
       h('button', { type: 'button', class: 'btn btn-primary', onclick: crea }, 'Crear mi contraseña'));
   } catch (e) {
     falla(e, abre);
