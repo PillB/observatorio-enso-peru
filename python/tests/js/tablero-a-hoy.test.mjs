@@ -1,0 +1,72 @@
+// Lo que va hasta hoy de cada enfermedad: el número grande, y en su ventana, cuántos son confirmados y cuántos probables.
+// Sin navegador: node --test python/tests/js/tablero-a-hoy.test.mjs
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+const JS = new URL('../../../public/assets/js/tablero/', import.meta.url), trae = (f) => import(new URL(f, JS));
+const { afuera } = await trae('modelo1.js'), { cincoTemas } = await trae('temas.js'), { conSemaforo } = await trae('semaforo.js'), { conPeriodo } = await trae('periodo-temas.js');
+const { aHoyDe, detalleTipos } = await trae('a-hoy.js');
+
+const AHORA = Date.parse('2026-12-29T17:00:00Z'), CORTE = '2026-12-29T13:00:00Z';
+const VALORES = [5585, 6679, 7653, 9743, 11309, 13319, 15973, 19292, 21586, 22231, 11592], NOV = 125045;
+const fila = (id, valor, mas = {}) => ({ id: `${id}:PE`, dimension: 'salud', nombre: '', unidad: 'personas', fuente: 'f', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor, denominador: null, anterior: null, nivel: null, datosHasta: CORTE, estado: 'vigente', motivo: null, enlace: null, ...mas });
+const SE = (mas = {}) => fila('dengue-se', 22231, { nombre: 'Casos de dengue de la SE 50, del 13/12 al 19/12', serie: { desde: '2026-10-11', dias: 7, valores: VALORES, incompletos: 2 }, ...mas });
+const TOTAL = (mas = {}) => fila('dengue-a-hoy', 125296, { nombre: 'Casos de dengue del 01/11 al 29/12, confirmados y probables: puede subir', ...mas });
+const FIRMES = fila('dengue-a-hoy-confirmados', 57852, { denominador: 125296 }), FIRMES_SE = (n = 7533) => fila('dengue-confirmados-se', n, { denominador: 22231 });
+const filasDe = (l, ahora = AHORA) => afuera({ interno: null, prospectiva: null, externo: { generadoEn: new Date(ahora - 3e5).toISOString(), fuentes: [{ id: 'f', clase: 'reporte', institucion: 'CDC', producto: 'x', url: 'https://x.pe/', maxAtrasoHoras: 9600 }], indicadores: l } }, ahora);
+const dengue = (l, periodo) => { const f = filasDe(l), t = conSemaforo(cincoTemas(f), f); return [(periodo ? conPeriodo(t, f, periodo) : t)[0].numeros.find((x) => x.id === 'dengue'), f]; };
+const conFamilia = (i) => ({ ...i, familia: i.id.split(':')[0] });
+const seVe = (h) => String(h).replace(/<[^>]+>/g, ' ').replace(/[\s\u00a0]+/g, ' ').trim();
+
+test('en grande va todo lo sumado hasta el corte, y la última semana cerrada debajo; confirmados y probables no se nombran', () => {
+  const [x] = dengue([SE(), TOTAL(), FIRMES]);
+  assert.deepEqual([x.grande, x.acumulado, x.enSemana], ['125.296', '1 nov–29 dic; parcial', '13–19 dic: 22.231']);
+  assert.match(x.largo, /^1 nov–29 dic; puede subir; última semana cerrada, 22\.231 del 13 al 19 dic/);
+  assert.doesNotMatch(JSON.stringify([x.grande, x.que, x.corto, x.extra, x.acumulado, x.enSemana, x.velocidad, x.largo]), /confirmad|probable/i);
+});
+
+test('el cambio sigue siendo entre semanas completas, aunque la suma llegue hasta hoy', () => {
+  const con = dengue([SE(), TOTAL()])[0], sin = dengue([SE()])[0];
+  assert.match(con.velocidad, /en 2 sem al 12 dic$/);
+  assert.equal(con.velocidad, sin.velocidad);
+  const [a, b] = [dengue([SE(), TOTAL()], 'temporada')[0], dengue([SE()], 'temporada')[0]];
+  assert.deepEqual([a.grande, a.acumulado, b.grande, b.acumulado], ['125.296', '1 nov–29 dic; parcial', '125.045', '1 nov–26 dic']);
+  assert.deepEqual([a.velocidad, a.variacion, a.cambio], [b.velocidad, b.variacion, b.cambio]);
+  for (const p of ['mes', 'semana']) assert.equal(dengue([SE(), TOTAL()], p)[0].grande, dengue([SE()], p)[0].grande, p);
+});
+
+test('sin el total de hoy, o si se quedó atrás, suma las semanas de su historia; sin historia, queda la semana', () => {
+  for (const l of [[SE()], [SE(), TOTAL({ estado: 'atrasado', motivo: 'La sala llega hasta el 20/12' })]]) assert.deepEqual([dengue(l)[0].grande, dengue(l)[0].acumulado], ['125.045', '1 nov–26 dic; parcial']);
+  const [x] = dengue([SE({ serie: undefined })]);
+  assert.deepEqual([x.grande, x.extra, x.enSemana], ['22.231', 'del 13 al 19 dic; puede subir', undefined]);
+  const viejo = dengue([SE({ estado: 'atrasado', motivo: 'La sala llega hasta el 20/12' }), TOTAL()])[0];
+  assert.deepEqual([viejo.viejo, viejo.grande], [true, '22.231']);
+});
+
+test('las de cada semana suman lo que va de la última, solo si es la que sigue', () => {
+  const serie = { desde: '2026-11-01', dias: 7, valores: [100, 100, 100, 100, 100, 90], incompletos: 1 };
+  const con = (dias) => aHoyDe('diarreas', [fila('diarreas-se', 90, { serie }), fila('diarreas-avance', 40, { nombre: `Episodios de diarrea hasta ahora de la SE 50, ${dias}: puede subir` })].map(conFamilia));
+  assert.deepEqual([con('del 13/12 al 19/12').valor, con('del 13/12 al 19/12').hasta], [630, '2026-12-19']);
+  assert.deepEqual([con('del 20/12 al 26/12').valor, con('del 06/12 al 12/12').valor], [590, 590], 'ni saltar una semana ni contarla dos veces');
+});
+
+test('en enero, la cuenta que llega a diciembre no salta de año', () => {
+  const de = (al, datosHasta) => aHoyDe('dengue', [TOTAL({ nombre: `Casos de dengue del 01/11 al ${al}, confirmados y probables: puede subir`, datosHasta })].map(conFamilia)).hasta;
+  assert.deepEqual([de('02/01', '2027-01-04T13:00:00Z'), de('31/12', '2027-01-04T13:00:00Z')], ['2027-01-02', '2026-12-31']);
+});
+
+test('la ventana dice cuántos aporta cada tipo, hasta hoy y en la última semana cerrada', () => {
+  const [x, f] = dengue([SE(), TOTAL(), FIRMES, FIRMES_SE()]), dice = seVe(detalleTipos(x, f));
+  assert.match(dice, /Hasta hoy, 1 nov–29 dic 57\.852 \(46 %\) 67\.444 \(54 %\) 125\.296/);
+  assert.match(dice, /Última semana cerrada, 13–19 dic 7533 \(3\d %\) 14\.698 \(6\d %\) 22\.231/);
+  assert.match(dice, /sospechoso/);
+});
+
+test('con 1 a 4 de un tipo no se dan los números: se sabrían restando; sin separar, no hay cuadro', () => {
+  const [x, f] = dengue([SE(), TOTAL(), FIRMES, FIRMES_SE(22228)]);
+  assert.doesNotMatch(seVe(detalleTipos(x, f)), /22\.228|Última semana cerrada/);
+  const [y, g] = dengue([SE(), TOTAL(), fila('dengue-a-hoy-confirmados', 3, { denominador: 125296 })]);
+  assert.equal(seVe(detalleTipos(y, g)), '');
+  const [z, h] = dengue([SE(), TOTAL()]);
+  assert.equal(String(detalleTipos(z, h)), '');
+});

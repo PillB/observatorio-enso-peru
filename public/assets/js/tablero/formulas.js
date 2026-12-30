@@ -5,8 +5,7 @@
 // falta se cuenta y se dice; y el resultado no lleva color, porque un nivel solo lo pone una institución.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { sonPocos } from './capas.js';
-import { enSoles, semanaDe } from './cifras.js';
+import { enSoles, semanaDe, sonPocos } from './cifras.js';
 import { suelto } from './donde.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { medidaDe, SACA } from './medidas.js';

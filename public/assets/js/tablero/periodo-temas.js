@@ -1,6 +1,7 @@
 // Los números de los cinco temas en el periodo que se mira: cuánto suma o promedia cada uno, cuánto cambió y su color. Con «Hoy» no toca nada. Lo que hoy
 // decía cada número queda en ``deHoy``: con eso se calcula otro periodo, y nada de lo anterior se pierde.
 import { fmtNumber } from '../lib/format.js';
+import { aHoyDe, deSalud, loQueVa } from './a-hoy.js';
 import { colorDe } from './color-tema.js';
 import { cortesDe } from './cortes-periodo.js';
 import { capaDe, FALLECIDOS_DE } from './donde.js';
@@ -9,7 +10,7 @@ import { medidaDe } from './medidas.js';
 import { enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
 import { conSemaforo, medidaDelNumero, semaforoDe } from './semaforo.js';
 import { deLejos } from './temas.js';
-import { fechaCorta } from './tiempo.js';
+import { fechaCorta, rangoDeDias } from './tiempo.js';
 import { variacionPais } from './variacion.js';
 
 /** Los números que cuentan hechos: se suman los que empezaron, y no los que siguen abiertos cada día. ``alLado``: lo de hoy también va en la tarjeta. */
@@ -34,9 +35,6 @@ const nombreDe = (x) => NOMBRE[x.id] || { que: x.que.replace(/ en una semana$| e
 const conMinimo = (nombre, { minimo }) => (minimo ? { ...nombre, que: `${nombre.que}, al menos` } : nombre);
 
 const signo = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
-/** «13–19 dic» o «1 nov–19 dic». */
-const variosDias = ({ desde, hasta }) => (desde.slice(0, 7) === hasta.slice(0, 7) ? `${Number(desde.slice(8))}–${fechaCorta(hasta)}` : `${fechaCorta(desde)}–${fechaCorta(hasta)}`);
-export const rangoDeDias = (t) => (t.desde === t.hasta ? fechaCorta(t.hasta) : variosDias(t));
 const FALTA_PREVIO = { temporada: 'sin 2025 para comparar', mes: 'sin 4 semanas antes para comparar', semana: 'sin semana anterior para comparar' };
 const puntos = (dicho) => (dicho === '1' ? ' punto' : ' puntos');
 /** La cantidad que cambió, sin su signo. Un porcentaje cambia en puntos. */
@@ -81,11 +79,16 @@ function deHechos(h, m, i, p) {
   const tramo = hechosEn(i, h.cual, p.id);
   return { m: { ...m, tipo: 'conteo' }, tramo, h, nombre: comoSeLlama(h, tramo.valor) };
 }
+/** Desde noviembre, una enfermedad suma también la semana en curso, que su historia no trae. Su cambio sigue siendo entre semanas completas. */
+function hastaHoy(x, tramo, filas, p) {
+  const hoy = p.id === 'temporada' && x.boletin && !tramo.falta ? aHoyDe(x.id, deSalud(filas)) : null;
+  return hoy && hoy.hasta > tramo.hasta ? { ...tramo, valor: hoy.valor, hasta: hoy.hasta, sube: true, enCurso: true } : tramo;
+}
 /** {medida, su cuenta en el periodo, sus nombres}, o ``null`` si el número no se suma ni se promedia. */
 function cuentaDe(x, filas, p) {
   const h = hechoDe(x), m = medidaDe(h?.medida || OTRA_MEDIDA[x.id] || medidaDelNumero(x)), i = m && indicadorDe(m, m.sitio || 'PE', filas);
   if (!i || x.formula) return null;
-  const cuenta = h ? deHechos(h, m, i, p) : { m: enPeriodo(m), tramo: tramoEn(m, i, filas, p.id), nombre: conMinimo(nombreDe(x), tramoEn(m, i, filas, p.id)) };
+  const cuenta = h ? deHechos(h, m, i, p) : { m: enPeriodo(m), tramo: hastaHoy(x, tramoEn(m, i, filas, p.id), filas, p), nombre: conMinimo(nombreDe(x), tramoEn(m, i, filas, p.id)) };
   return cuenta.tramo.falta ? null : cuenta;
 }
 /** Lo de hoy, al lado de un total de hechos o de un promedio. Una semana ya no es «hoy», y no se repite. */
@@ -111,7 +114,7 @@ const enPorcentaje = ({ pct, unidad }) => {
   return `${signo(Math.round(pct))}${dicho}${unidad === ' puntos' ? puntos(dicho) : unidad}`;
 };
 /** Lo que cambia entre una enfermedad, que lleva debajo hasta qué día suma, y los demás. */
-const susFechas = (x, cuenta, hoy) => (x.boletin ? { extra: '', acumulado: rangoDeDias(cuenta.tramo), deSemana: true } : { extra: enTarjeta(cuenta, hoy), acumulado: '', deSemana: false });
+const susFechas = (x, cuenta, hoy) => (x.boletin ? { extra: '', acumulado: loQueVa(cuenta.tramo, cuenta.tramo.enCurso), deSemana: true } : { extra: enTarjeta(cuenta, hoy), acumulado: '', deSemana: false });
 /** «65 de una falla»: en un renglón, qué día fue lo dice su ventana. */
 const cuantosDeFalla = ({ juntos: son = [] }) => (son.length ? `${fmtNumber(son.reduce((a, j) => a + j.cuantos, 0))} de ${son.length === 1 ? 'una falla' : `${son.length} fallas`}` : '');
 /** En un renglón, el cambio dice al lado que no cuenta la falla: «−4 % sin contar 65 de una falla». Solo, «220 −4 %» parecía salir de los 220. */

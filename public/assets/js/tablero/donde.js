@@ -2,7 +2,8 @@
 // El número y su lista salen de las mismas filas; si no suman igual, se dice. Funciones puras, sin HTML.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { deptoDe, n, semanaDe, sonPocos } from './capas.js';
+import { deptoDe, n, semanaDe } from './capas.js';
+import { sonPocos } from './cifras.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { eventosDe } from './reciente.js';
 import { danadaPorHuaico, distritosDe } from './temas.js';

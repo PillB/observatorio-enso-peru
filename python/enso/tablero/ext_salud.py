@@ -359,6 +359,14 @@ def confirmadas(boletin: _Boletin, leida: ext_diaria.Diaria) -> dict:
                             leida.confirmadas, denominador=sum(leida.pais("muertes")))
 
 
+def semana_confirmados(boletin: _Boletin, leida: ext_diaria.Diaria) -> list[dict]:
+    """Los confirmados de la última semana cerrada: del resto de sus casos, los probables."""
+    if not leida.confirmados:
+        return []
+    anios = {str(leida.corte.year): [[n, a] for n, a in enumerate(accumulate(leida.confirmados), 1)]}
+    return [boletin.semana("PE", anios, familia="-confirmados", nombre="Casos confirmados de")]
+
+
 def hospital(boletin: _Boletin, leida: ext_diaria.Diaria, codigos: list[str]) -> list[dict]:
     series = series_de(leida, "hospital")
     return [*(boletin.semana(c, series[c], familia="-hospital", nombre="Hospitalizados por") for c in codigos),
@@ -398,7 +406,7 @@ def dengue(ctx: Contexto) -> Lectura:
     out += _enlaza(e.picos, PAGINA, e.pagina)
     if leida:
         diaria = de_diaria(ctx, DENGUE, "dengue", leida)
-        out += _enlaza([confirmadas(diaria, leida), *hospital(diaria, leida, ["PE", *departamentos()])], PAGINA_DIARIA, e.pagina)
+        out += _enlaza([confirmadas(diaria, leida), *semana_confirmados(diaria, leida), *hospital(diaria, leida, ["PE", *departamentos()])], PAGINA_DIARIA, e.pagina)
     return Lectura(out, b.hasta, (len(departamentos()), len(e.filas)), b.atrasado, e.dichos, pagina=e.pagina)
 
 

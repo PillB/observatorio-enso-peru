@@ -86,9 +86,52 @@ def test_en_una_portatil_los_departamentos_en_rojo_estan_en_la_ventana_del_tema(
     expect(diarrea.locator(".tb-sem-dep")).to_contain_text("5 dep.")
 
 
+def _con_lo_de_hoy(dia: dict) -> dict:
+    """Las filas de la sala diaria del 29 de diciembre: lo que va hasta ese día, y cuántos confirmados."""
+    todos = {i["id"]: i for i in dia["externo"]["indicadores"]}
+    for e, total, firmes, semana in (("dengue", 125296, 57852, 7410), ("leptospirosis", 9497, 1330, 210)):
+        base = {k: v for k, v in todos[f"{e}-se:PE"].items() if k != "serie"}
+        nuevas = {"a-hoy": (f"Casos de {e} del 01/11 al 29/12, confirmados y probables: puede subir", total, None),
+                  "a-hoy-confirmados": (f"Casos confirmados de {e} del 01/11 al 29/12", firmes, total),
+                  "confirmados-se": (f"Casos confirmados de {e} de la SE 50, del 13/12 al 19/12", semana, base["valor"])}
+        todos |= {f"{e}-{f}:PE": base | {"id": f"{e}-{f}:PE", "nombre": n, "valor": v, "denominador": d} for f, (n, v, d) in nuevas.items()}
+    dia["externo"]["indicadores"] = list(todos.values())
+    return dia
+
+
+def test_hoy_suma_hasta_el_ultimo_dato_y_la_ventana_separa_confirmados_y_probables(abre, dia_29):  # noqa: F811
+    page, _ = abre(_con_lo_de_hoy(dia_29), periodo="hoy", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    dengue = _numero(page, "dengue")
+    expect(dengue.locator("> b")).to_have_text("125.296")
+    expect(dengue).to_contain_text(re.compile(r"13–19\sdic: 21\.620"))
+    expect(dengue).to_contain_text(re.compile(r"1\snov–29\sdic; parcial"))
+    expect(dengue).not_to_contain_text(re.compile("confirmad|probable"))
+    page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()
+    tipos = page.locator("dialog[open] table").first
+    expect(tipos.locator("tbody tr").first).to_contain_text("57.852 (46 %)67.444 (54 %)125.296")
+    expect(tipos.locator("tbody tr")).to_have_count(2)
+
+
+#: Con la letra ancha de la CI, los datos del 29 de diciembre ya se pasaban antes de este cambio (38, 43 y 31 px). Ahora se pasan menos, y no debe volver a crecer.
+SE_PASABA = {(1366, 768, "browser_letras_anchas", "hoy"): 34, (1920, 1080, "browser_letras_anchas", "hoy"): 18, (1920, 1080, "browser_letras_anchas", "temporada"): 8}
+
+
+@pytest.mark.parametrize("periodo", ["hoy", "temporada"])
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize(("ancho", "alto", "sala"), [(1366, 768, False), (1366, 600, False), (1536, 730, False), (1920, 1080, False), (1920, 1080, True), (390, 844, False)])
+def test_con_lo_que_va_hasta_hoy_la_pantalla_entra(abre, request, dia_29, ancho, alto, sala, letra, periodo):  # noqa: F811
+    page, _ = abre(_con_lo_de_hoy(dia_29), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    if sala:
+        _en_sala(page)
+        expect(page.locator(".tb-tema").first).to_contain_text("Casos desde el 1 nov" if periodo == "hoy" else "en el año")
+    expect(_numero(page, "dengue").locator("> b")).to_have_text("125.296")
+    assert page.evaluate(ENCIMADOS) == [] and [x for x in _se_salen(page, ancho, sala) if x[0] != "ventana"] == []
+    assert ancho < 640 or page.evaluate("document.documentElement.scrollHeight - innerHeight") <= SE_PASABA.get((ancho, alto, letra, periodo), 0)
+
+
 def test_hoy_deja_las_enfermedades_en_cantidad(abre, dia_29):  # noqa: F811
     page, _ = abre(dia_29, periodo="hoy", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
-    expect(_numero(page, "dengue").locator("> b")).to_have_text("21.620")
+    expect(_numero(page, "dengue").locator("> b")).to_have_text("120.850")  # sin el total de hoy, la suma de sus semanas
     expect(page.locator(".tb-kpi-pct")).to_have_count(0)
     # Tocar la tarjeta abre el mapa por casos: una sola cifra de Lima, con su semana en la leyenda. La ventana dice la suya, que es otra.
     _numero(page, "dengue").click()

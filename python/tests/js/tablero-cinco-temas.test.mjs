@@ -826,11 +826,11 @@ test('el kilo de papa sale en soles, con lo que cambió en 4 semanas y su color;
 
 const numeroDe = (id, x, ...l) => tema(id, ...l).numeros.find((y) => y.id === x);
 
-test('una semana que todavía recibe casos no lleva flecha ni dice que mejoró; completa, sí', () => {
+test('una semana que todavía recibe casos no dice que mejoró; completa, lo dice de la semana y no de la suma', () => {
   const de = (id, incompletos) => numeroDe('enfermedades', id, ind(`${id}-se`, 'PE', 'enfermedades', { valor: 31205, nombre: 'Episodios de la SE 49, del 06/12 al 12/12', serie: { desde: '2026-10-18', dias: 7, valores: [1, 1, 1, 1, 1, 1, 33525, 31205], incompletos } }), ind(`${id}-se-cambio`, 'PE', 'enfermedades', { valor: -7, unidad: '%' }));
   for (const id of ['diarreas', 'neumonias']) {
     assert.deepEqual([de(id, 1).cambio, /bajó/.test(de(id, 1).extra), /puede subir/.test(de(id, 1).largo)], [null, false, true], id);
-    assert.deepEqual([de(id, 0).cambio.delta, /bajó 7 %/.test(de(id, 0).extra)], [-7, true], id);
+    assert.deepEqual([de(id, 0).cambio, /bajó/.test(de(id, 0).extra), /última semana cerrada, 31\.205 del 6 al 12 dic; 7 % menos que la semana anterior/.test(de(id, 0).largo)], [null, false, true], id);
   }
 });
 
