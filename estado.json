@@ -1,19 +1,19 @@
 {
   "formato": "cortes-luz-estado/1",
-  "corrida": "2026-12-30T04:10:02.497Z",
-  "resultado": "sin_novedades",
-  "csv_cambio": false,
-  "en_fuente": 657,
-  "total": 726,
-  "nuevos": 0,
+  "corrida": "2026-12-30T13:58:05.151Z",
+  "resultado": "completo",
+  "csv_cambio": true,
+  "en_fuente": 658,
+  "total": 733,
+  "nuevos": 7,
   "actualizados": 0,
   "repetidos": 8,
   "retirados": 0,
-  "ultimo_inicio": "2026-12-29 15:14:06",
-  "ultimo_registrado": "2026-12-29 21:16:52",
+  "ultimo_inicio": "2026-12-30 06:42:24",
+  "ultimo_registrado": "2026-12-30 08:49:26",
   "ultimas_24_horas": {
-    "cortes": 7,
-    "por_fenomenos_naturales": 2,
+    "cortes": 10,
+    "por_fenomenos_naturales": 1,
     "sin_hora_de_fin": []
   }
 }
