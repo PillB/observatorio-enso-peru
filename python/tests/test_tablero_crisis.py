@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
+from pathlib import Path
 
 import pytest
 from enso.tablero import ext_contraloria, ext_inei, ext_minem
@@ -274,3 +276,19 @@ def test_el_informe_de_precios_se_baja_una_vez_y_vencido_lo_dice():
     ext_inei.precios(ctx)
     assert pedidas.count("inei-informe.pdf") == 1
     assert {i["estado"] for i in ext_inei.precios(_ctx(ahora="2027-01-10T00:00:00Z")).indicadores} == {"atrasado"}
+
+
+def test_las_medicinas_de_cada_periodo_cuentan_lugares_y_no_notas():
+    """Leídas a mano: Hualmay (16/12), Barranca y Trujillo (17/12), y Tumbes (16/11), que ya salió de los 30 días. Hualmay viene en las dos búsquedas."""
+    ctx = _ctx()
+    (pais,) = ext_contraloria.medicinas(ctx).indicadores
+    assert {p: x["valor"] for p, x in pais["periodos"].items()} == {"temporada": 4, "mes": 3, "semana": 0}
+    assert "minimo" not in pais["periodos"]["temporada"], "las dos búsquedas llegan a antes de noviembre"
+    otra = {**next(iter(ctx.estado[ext_contraloria.CGR.id]["notas"].values()))}
+    ctx.estado[ext_contraloria.CGR.id]["notas"] = {**ctx.estado[ext_contraloria.CGR.id]["notas"], "999": otra}
+    assert ext_contraloria.periodos(ctx.estado[ext_contraloria.CGR.id], ext_contraloria.dia_de(ctx.ahora))["temporada"]["valor"] == 4, "dos notas del mismo hospital son un lugar"
+
+
+def test_el_robot_y_la_pantalla_reconocen_el_establecimiento_con_la_misma_regla():
+    js = (Path(__file__).resolve().parents[2] / "public/assets/js/tablero/temas.js").read_text(encoding="utf-8")
+    assert re.search(r"ESTABLECIMIENTO = /(.+)/i;", js)[1] == ext_contraloria._ESTABLECIMIENTO.pattern

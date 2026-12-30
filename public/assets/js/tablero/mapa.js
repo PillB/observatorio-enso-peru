@@ -100,10 +100,11 @@ const FILAS = {
   temas: enSumas,
   nota: () => [muestra('tb-m-t3', 'Con nota')],
 };
+/** El número puesto en el mapa y, debajo, de qué es el color. ``hoy``: se mira un periodo y el color es el de ahora. */
+const delNumero = (capa, numero, hoy) => numero && html`<li><span><i class="tb-m-pin"></i>${loDelMapa(numero)}</span></li><li class="tb-unidad">Color, ${capa.titulo.toLowerCase()}${hoy ? ' hoy' : ''}:</li>`;
 /** Lo que de verdad puede salir en esa capa, del peor al menor, y siempre «sin dato». */
-export function leyendaMapa(capa, numero = null) {
+export function leyendaMapa(capa, numero = null, hoy = false) {
   const { niveles } = capa, unidad = niveles === 'temas' ? `Intensidad, de ${capa.maximo}:` : capa.unidad;
   const filas = Array.isArray(niveles) ? enTramos(niveles, capa.primero) : (FILAS[niveles] || enNiveles)(capa);
-  const pin = numero ? html`<li><span><i class="tb-m-pin"></i>${loDelMapa(numero)}</span></li>` : '';
-  return html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa"><li class="tb-unidad"><strong>Leyenda</strong></li>${pin}${numero ? html`<li class="tb-unidad">Color, ${capa.titulo.toLowerCase()}:</li>` : ''}${unidad ? html`<li class="tb-unidad">${unidad}</li>` : ''}${filas}${muestra('tb-m-sd', 'Sin dato', `${capa.solo || capa.id}:sd`)}</ul>`;
+  return html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa"><li class="tb-unidad"><strong>Leyenda</strong></li>${delNumero(capa, numero, hoy) || ''}${unidad ? html`<li class="tb-unidad">${unidad}</li>` : ''}${filas}${muestra('tb-m-sd', 'Sin dato', `${capa.solo || capa.id}:sd`)}</ul>`;
 }

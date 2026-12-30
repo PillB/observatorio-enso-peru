@@ -18,6 +18,8 @@ la fila del país que ya existe, sin agregar otra::
   también los que ya estaban cerrados.
 * **Huaicos.** Tramos con un huaico, por la fecha del hecho. Es un mínimo: lo que se reparó antes del 20 de diciembre no está en la tabla. Un tramo cerrado
   por un huaico está en las dos cuentas, y por eso no se suman entre sí.
+* **Por departamento.** ``deptos`` trae la misma cuenta en cada departamento, para el mapa y la lista del periodo. Sale solo de la tabla: la referencia de noviembre
+  es un total del país, y por eso ``deptos`` puede empezar después que ``desde``. Un corte de luz que toca dos departamentos cuenta en los dos.
 """
 
 from __future__ import annotations
@@ -30,7 +32,7 @@ from datetime import date, datetime, timedelta
 from typing import Callable, Iterable, NamedTuple
 
 from . import ext_luz, ext_mtc_tabla, ext_sunass_detalle
-from .ext_base import LIMA, Contexto, FuenteCaida
+from .ext_base import LIMA, Contexto, FuenteCaida, codigo_dep
 from .ext_serie import referencia
 
 INICIO = date(2026, 11, 1)
@@ -45,11 +47,13 @@ MINUTOS_JUNTOS, SON_JUNTOS = timedelta(minutes=10), 20
 
 
 class Cuenta(NamedTuple):
-    """El día en que empezó cada hecho, el último día que la tabla llegó a ver, que puede estar a medias, y los hechos anotados muchas veces."""
+    """El día en que empezó cada hecho, el último día que la tabla llegó a ver, que puede estar a medias, los hechos anotados muchas veces y, de cada
+    hecho, sus departamentos. Sin ``donde`` no se sabe el de ninguno."""
 
     dias: list[date]
     ultimo: date
     juntos: dict[date, int] = {}
+    donde: list[Iterable[str]] = []
 
 
 def _filas(cuerpo: bytes, columnas: set[str], que: str) -> list[dict]:
@@ -77,7 +81,7 @@ def agua(cuerpo: bytes, hoy: date) -> Cuenta:
     if not vistos:
         raise FuenteCaida("la tabla de cortes de agua no trae ninguno imprevisto y no se sabe hasta qué día llega")
     unicos = ext_sunass_detalle.sin_repetidos({f["codigo"]: f for f in filas})
-    return Cuenta([_hora(f["inicio"]).date() for f in unicos.values()], max(vistos))
+    return Cuenta([_hora(f["inicio"]).date() for f in unicos.values()], max(vistos), donde=[(f["ubigeo"][:2],) for f in unicos.values()])
 
 
 def _juntos(inicios: list[datetime]) -> dict[date, int]:
@@ -95,17 +99,34 @@ def _juntos(inicios: list[datetime]) -> dict[date, int]:
 def luz(cuerpo: bytes, _hoy: date) -> Cuenta:
     cortes, registrado = ext_luz.tabla(cuerpo)
     inicios = [c["inicio"] for c in cortes]
-    return Cuenta([t.astimezone(LIMA).date() for t in inicios], registrado.astimezone(LIMA).date(), _juntos([c["inicio"] for c in cortes if c["motivo"] != "Programado"]))
+    return Cuenta([t.astimezone(LIMA).date() for t in inicios], registrado.astimezone(LIMA).date(), _juntos([c["inicio"] for c in cortes if c["motivo"] != "Programado"]),
+                  [c["zonas"] for c in cortes])
 
 
-def vias(cuerpo: bytes, _hoy: date) -> Cuenta:
-    """El primer reporte en que cada tramo figura interrumpido."""
+def _primer_cierre(cuerpo: bytes) -> tuple[dict[str, date], date]:
+    """(tramo → el primer reporte que lo da por interrumpido, el último reporte)."""
     primero: dict[str, date] = {}
     filas = [(_hora(f["reporte"][:10]).date(), f) for f in _filas(cuerpo, {"reporte", "codigo", "estado"}, "reportes de vías")]
     for dia, f in filas:
         if f["estado"] == "interrumpido":
             primero[f["codigo"]] = min(dia, primero.get(f["codigo"], dia))
-    return Cuenta(list(primero.values()), max(dia for dia, _ in filas))
+    return primero, max(dia for dia, _ in filas)
+
+
+def vias(cuerpo: bytes, _hoy: date) -> Cuenta:
+    primero, ultimo = _primer_cierre(cuerpo)
+    return Cuenta(list(primero.values()), ultimo)
+
+
+def _del_depto(f: dict) -> tuple[str, ...]:
+    """El código del departamento de una fila de vías, o nada si no lo dice: el tramo cuenta igual en el país."""
+    return (codigo_dep(f["departamento"]),) if f.get("departamento") else ()
+
+
+def _donde_las_vias(historico: bytes, tabla: bytes) -> list[Iterable[str]]:
+    """El departamento de cada tramo: el histórico solo trae su código, y la tabla dice dónde está. Uno que no figura en ella no se ubica."""
+    suyos = {f["codigo"]: _del_depto(f) for f in _filas(tabla, {"codigo", "departamento"}, "vías")}
+    return [suyos.get(codigo, ()) for codigo in _primer_cierre(historico)[0]]
 
 
 _HUAICO = "huaico"
@@ -114,7 +135,8 @@ _HUAICO = "huaico"
 def huaicos(cuerpo: bytes, _hoy: date) -> Cuenta:
     filas = _filas(cuerpo, {"codigo", "evento", "fecha_evento", "ocurrencia", "ultimo_reporte"}, "vías")
     suyas = {f["codigo"]: f for f in filas if f["fecha_evento"] and _HUAICO in ext_mtc_tabla.con_huaicos(f["evento"], f["ocurrencia"]).lower()}
-    return Cuenta([_hora(f["fecha_evento"]).date() for f in suyas.values()], max(_hora(f["ultimo_reporte"][:10]).date() for f in filas))
+    return Cuenta([_hora(f["fecha_evento"]).date() for f in suyas.values()], max(_hora(f["ultimo_reporte"][:10]).date() for f in filas),
+                  donde=[_del_depto(f) for f in suyas.values()])
 
 
 #: Fila del país → (nombre de la cuenta, clave, dirección, lector).
@@ -138,6 +160,16 @@ def _hace_un_anio(cual: str, dias: list[date]) -> dict:
     return {"haceUnAno": hace} if any(n is not None for n in hace) else {}
 
 
+def _por_depto(cuenta: Cuenta, fin: date) -> dict:
+    """``{"deptos": {"desde", "son": {código: [los de cada día]}}}``, o nada si no se sabe dónde fue ninguno."""
+    suyos = [(d, dep) for d, deps in zip(cuenta.dias, cuenta.donde) if INICIO <= d < fin for dep in deps]
+    if not suyos:
+        return {}
+    van, desde = Counter(suyos), min(d for d, _ in suyos)
+    son = [desde + timedelta(n) for n in range((fin - desde).days)]
+    return {"deptos": {"desde": desde.isoformat(), "son": {dep: [van[d, dep] for d in son] for dep in sorted({dep for _, dep in suyos})}}}
+
+
 def por_dia(cual: str, cuenta: Cuenta, hoy: date) -> dict | None:
     """Los de cada día, del primero con datos desde noviembre hasta el último completo. Un día sin ninguno, entre medio, es un cero."""
     fin = min(hoy, cuenta.ultimo)
@@ -148,7 +180,20 @@ def por_dia(cual: str, cuenta: Cuenta, hoy: date) -> dict | None:
     desde = min(van)
     son = [desde + timedelta(n) for n in range((fin - desde).days)]
     juntos = [{"dia": d.isoformat(), "cuantos": n} for d, n in cuenta.juntos.items() if desde <= d < fin]
-    return {"desde": desde.isoformat(), "dias": 1, "valores": [van[d] for d in son], **_hace_un_anio(cual, son), **({"juntos": juntos} if juntos else {})}
+    return {"desde": desde.isoformat(), "dias": 1, "valores": [van[d] for d in son], **_hace_un_anio(cual, son), **({"juntos": juntos} if juntos else {}),
+            **_por_depto(cuenta, fin)}
+
+
+def _cuenta(ctx: Contexto, cual: tuple[str, str], clave: str, url: str, lee_: Callable, hoy: date) -> Cuenta:
+    """La cuenta de una tabla. La de las vías saca de otra tabla el departamento; si esa no llega, queda el total del país, sin repartir."""
+    cuerpo = ctx.pedir(clave, url)
+    cuenta = lee_(cuerpo, hoy)
+    if cual != ("vias:PE", "nuevos"):
+        return cuenta
+    try:
+        return cuenta._replace(donde=_donde_las_vias(cuerpo, ctx.pedir(ext_mtc_tabla.CLAVE, ext_mtc_tabla.CSV)))
+    except FuenteCaida:
+        return cuenta
 
 
 def lee(ctx: Contexto) -> list[str]:
@@ -158,7 +203,7 @@ def lee(ctx: Contexto) -> list[str]:
     hoy = ctx.ahora.astimezone(LIMA).date()
     for id_, que, clave, url, cuenta in CUENTAS:
         try:
-            memoria[f"{id_}/{que}"] = por_dia(f"{id_}/{que}", cuenta(ctx.pedir(clave, url), hoy), hoy)
+            memoria[f"{id_}/{que}"] = por_dia(f"{id_}/{que}", _cuenta(ctx, (id_, que), clave, url, cuenta, hoy), hoy)
         except FuenteCaida as exc:
             fallas.append(f"{id_} ({que}): {exc}")
     return fallas

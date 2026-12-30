@@ -1,0 +1,39 @@
+# 2026-12-30 · El periodo elegido cambia todo lo que puede cambiar, y lo demás lo dice
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El propietario vio que «Desde el 1 nov», «Último mes», «Última semana» y «Hoy» no cambian todos los indicadores. Pidió probar todas las combinaciones, con capturas, y arreglarlo | `tablero-periodo-lugares.test.mjs` |
+| R1 | Que un número, su mapa y su lista hablen siempre de los mismos días. Papeles: UX, QRE, epidemiología y datos | `el mapa de los cortes de agua reparte los del periodo…` |
+| R2 | Se tocaron, en los cuatro periodos, las tarjetas, las capas del mapa, cada número puesto en el mapa, cada «i», los temas, «Indicadores», la sala, el teléfono y las 83 medidas de «Personalizar». Lo peor: ningún mapa cambiaba. «2491 cortes de agua nuevos» encima de los 21 de hoy | `el número elegido lleva al mapa sus lugares del periodo` |
+| R3 | 1: rotular todo «hoy» (cierto, y pobre). 2: esconder el mapa en un periodo. 3: guardar historia nueva de cada fuente. Elegida 4: contar lo que las tablas ya traen con fecha, y rotular solo lo que no | `test_cada_periodo_cuenta_las_emergencias_por_el_dia_en_que_ocurrieron` |
+| R4 | Abajo | Las pruebas que se nombran |
+| R5 | COEN y medicinas mandan `periodos`; agua, luz, vías y huaicos, `deptos`; `ext_dias.py` lleva los periodos en días para los dos lectores de notas. `capa-casos.js` y `mapa-vivo.js` reciben el periodo; `periodo-temas.js` arma los lugares y rotula | `test_por_departamento_cuenta_los_mismos_hechos_y_lo_que_solo_se_sabe_del_pais_no_se_reparte` |
+| R6 | Con las tablas de verdad del 30 de diciembre: agua 2528, 1169, 247; fallecidos por huaicos 89, 89, 64; medicinas 4, 3, 0. Un departamento con cero mostraba la lista de hoy, y «como mínimo, al menos» se repetía: corregidos | `un departamento que tuvo cero en el periodo no trae la lista de hoy` |
+| R7 | T790 a T797 | Ver abajo |
+| R8 | Falta guardar cada día el nivel de los ríos y los avisos de huaico, para poder contarlos | `test_el_mapa_y_su_lista_siguen_al_periodo_y_lo_que_no_cambia_dice_hoy` |
+
+## Compensaciones
+
+- **T790.** Ríos, avisos de huaico y lagunas siguen iguales en los cuatro periodos: el robot solo lee lo vigente y nadie guardó lo de antes. Llevan «Hoy» delante.
+- **T791.** Por departamento, los cortes de agua se saben desde el 1 de diciembre; el total del país, desde el 1 de noviembre. No suman igual, y la lista lo dice.
+- **T792.** Lo del COEN va al día en que ocurrió la emergencia. Un herido que se contó una semana después entra en la semana de la emergencia, y no en la que se supo.
+- **T793.** Un departamento con alguna semana de menos de 5 casos queda sin número en el mapa del periodo. Una suma sin esa semana saldría más baja de lo que fue.
+- **T794.** Por habitante, los tonos de varias semanas son los de una multiplicados por cuántas son. Así el color dice cómo fue el promedio, y no que ocho semanas suman más que una.
+- **T795.** De las camas se sabe el promedio del país en el periodo, y por departamento solo lo de hoy. Se ve lo de hoy, rotulado.
+- **T796.** Las muertes por neumonía y por diarrea son las del año en todos los periodos: su fuente solo da ese total, y la tarjeta ya decía «en 2026».
+- **T797.** El titular, la cinta de avisos y «Frente interno» no siguen al periodo: dicen qué pasa ahora. El titular lleva su fecha.
+
+## Decision red team
+
+1. El mapa y la lista no suman lo que dice el número y nadie lo nota. Fixed: se dice desde cuándo se sabe por departamento (`el mapa de los cortes de agua…`).
+2. El documento viejo, sin `periodos`, deja la tarjeta del COEN vacía. Fixed: queda su total con su fecha (`si el documento todavía no trae los periodos del COEN…`).
+3. Un hospital con dos notas cuenta dos veces, o el robot y la pantalla lo reconocen distinto. Fixed: es la misma regla, y una prueba las compara (`test_el_robot_y_la_pantalla_reconocen_el_establecimiento_con_la_misma_regla`).
+4. «Hoy» delante de algo que no es de hoy, como lo del año o lo de 30 días. Fixed: no se rotula lo que ya dice su plazo (`si el documento todavía no trae…`).
+5. Al cambiar de periodo sin datos nuevos, el mapa no se vuelve a dibujar. Fixed: el periodo cuenta como un cambio (`el mapa vivo se vuelve a leer al cambiar de periodo…`).
+6. El documento pasa del máximo. Does not apply: con las tablas de verdad subió unos 45 kB y quedó en 1,37 MB de 1,45.
+7. Ocho semanas pintan de rojo oscuro a todo el país. Fixed: los tonos se multiplican (`por habitante, los tonos de varias semanas…`).
+8. Los avisos de huaico de noviembre no se pueden recuperar. Gap: habría que empezar a guardarlos hoy.
+
+## Mutaciones
+
+MUTACIONES
