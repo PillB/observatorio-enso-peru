@@ -114,6 +114,13 @@ def test_una_entrega_a_medias_o_con_texto_libre_no_publica_ninguna_alerta(de, a)
     assert "Fulano" not in json.dumps([ficha, eventos, filas])
 
 
+@pytest.mark.parametrize("cabecera, celda", [(",descripcion", ",Fulano 999999999"), ("", ",Fulano 999999999")])
+def test_una_columna_de_mas_detiene_la_entrega_porque_la_rama_es_publica(cabecera, celda):
+    titulos, primera, resto = TABLA.split("\n", 2)
+    filas, ficha, eventos, _ = corre(tabla="\n".join([titulos.rstrip("\r") + cabecera, primera.rstrip("\r") + celda, resto]))
+    assert list(filas) == ["sutran-alertas:PE"] and "columna de más" in ficha["detalle"] and "Fulano" not in json.dumps([ficha, eventos, filas])
+
+
 @pytest.mark.parametrize("cambio", [{"esquema": "x"}, {"interrumpidas": 21}, {"interrumpidas": 21, "visibles": 82}, {"normales": 35}, {"restringidas": None}, {"corte": "2026-12-29T23:40:20"}, {"corte": "2026-12-31T00:00:00Z"}])
 def test_un_corte_que_no_cuadra_detiene_la_entrega(cambio):
     assert corre(corte={**CORTE, **cambio})[1]["estado"] == "error"

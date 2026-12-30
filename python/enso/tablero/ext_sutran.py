@@ -42,6 +42,8 @@ _FORMAS = {"codigo": r"SIGEA-\d{6}-\d{2,3}", "estado": r"interrumpido|restringid
            "km": r"(?:km \d{1,4}(?:\+\d{3})?(?: a \d{1,4}(?:\+\d{3})?)?)?", "fecha_evento": r"(?:\d{4}-\d\d-\d\d)?", "vigente_hasta": r"(?:\d{4}-\d\d-\d\d)?",
            "enlace": re.escape(PAGINA) + r"alerta/[A-Za-z0-9-]+"}
 _COLUMNAS = {*_FORMAS, "motivo", "submotivo", "ubigeo"}
+#: Estas no se usan aquí, pero la entrega las trae. Cualquier otra puede ser texto libre, y la rama es pública.
+_ADEMAS = {"departamento", "provincia", "distrito", "lat", "lng", "ultima_accion"}
 
 
 def _corte(cuerpo: bytes) -> dict:
@@ -80,10 +82,13 @@ def _alerta(f: dict) -> dict:
 
 def _tabla(cuerpo: bytes) -> list[dict]:
     lector = csv.DictReader(io.StringIO(cuerpo.decode("utf-8-sig", errors="replace")))
+    filas = list(lector)
     faltan = _COLUMNAS - set(lector.fieldnames or [])
     if faltan:
         raise FuenteCaida(f"la tabla de la SUTRAN ya no trae {sorted(faltan)[:3]}")
-    return [_alerta({k: (f[k] or "").strip() for k in _COLUMNAS}) for f in lector]
+    if set(lector.fieldnames or []) - _COLUMNAS - _ADEMAS or any(None in f for f in filas):  # sin nombrarla: podría ser el dato personal
+        raise FuenteCaida("la tabla de la SUTRAN trae una columna de más: revisar que no sea texto libre y retirarla de la rama")
+    return [_alerta({k: (f[k] or "").strip() for k in _COLUMNAS}) for f in filas]
 
 
 def lee(tabla: bytes, corte: bytes) -> tuple[dict, list[dict]]:
