@@ -1,0 +1,1620 @@
+{
+  "id" : null,
+  "scope" : null,
+  "query" : "\"Boletín Semanal Oceanográfico y Biológico\"",
+  "appliedFilters" : null,
+  "sort" : {
+    "by" : "dc.date.issued",
+    "order" : "DESC"
+  },
+  "configuration" : null,
+  "type" : "discover",
+  "_links" : {
+    "self" : {
+      "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Bolet%25C3%25ADn%2520Semanal%2520Oceanogr%25C3%25A1fico%2520y%2520Biol%25C3%25B3gico%2522&dsoType=ITEM"
+    }
+  },
+  "_embedded" : {
+    "searchResult" : {
+      "_embedded" : {
+        "objects" : [ {
+          "hitHighlights" : {
+            "dc.title" : [ "<em>Boletín</em> <em>Semanal</em> <em>Oceanográfico</em> <em>y</em> <em>Biológico</em> - Pesquero vol. 11, N°52, 2026" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/fd75860d-099b-4711-a973-7f7b7002e03d"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "fd75860d-099b-4711-a973-7f7b7002e03d",
+              "uuid" : "fd75860d-099b-4711-a973-7f7b7002e03d",
+              "name" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°52, 2026",
+              "handle" : "20.500.12958/11524",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Instituto del Mar del Perú. Dirección General de Investigaciones Oceanográficas y Cambio Climático",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-12-29T20:03:11Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2026-12-29T20:03:11Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-12-27",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "» En la región Niño 1+2, la anomalía de la temperatura superficial del mar (TSM) registró +5,77 °C, mientras que, en la región Niño 3.4 aumentó levemente a +3,55 °C, según el producto OSTIA (Figura 1). Frente a la costa peruana, la velocidad del viento (VV) presentó una dirección predominante del sudeste y magnitudes de moderadas (4,1 a 6,8 m/s) a fuertes (6,8 a 10,4 m/s). Se presentaron anomalías positivas de VV predominantes al sur de Paita, mientras que al norte de Tumbes predominaron anomalías negativas, del norte (Figura 2). Dentro de las 60 mn adyacentes a la costa, las anomalías positivas del nivel del mar (ANM) se incrementaron al norte de Huacho a inicios de la semana, sugiriendo el arribo de una onda Kelvin cálida de baja intensdad. Las anomalías de la TSM, tendieron a incrementarse de forma puntual frente a la costa norte y centro, manteniendo anomalías promedio de +8 °C entre Paita y Huarmey, aún a pesar de la prevalencia de vientos con anomalías positivas (Figura 6).\n» La TSM esta semana en general se mantuvo, con incrementos mínimos dispersos frente a la costa peruana y que alcanzaron 1,5 °C sólo frente a Ilo. Esto estuvo asociado al desplazamiento de las aguas de 28 °C hacia Huacho y la ampliación en cobertura de las aguas de 26 °C al sur de Matarani (Figuras 4b y 3a). En promedio, las anomalías de TSM (Figura 10b) mostraron una mayor área con anomalías de +9 °C entre Paita y Chimbote, mientras que la extensión de las anomalías de +8 °C prevaleció principalmente desde Punta Sal hasta Callao. De acuerdo con el modelo Mercator Ocean, las Aguas Tropicales Superficiales (ATS; S < 33,8) y las Aguas Ecuatoriales Superficiales (AES; 33,8 < S < 34,8) se desplazaron nuevamente hacia el sur, ubicándose frente a Bayóvar y en el sector oceánico frente a Chimbote, respectivamente. Las Aguas Subtropicales Superficiales (ASS; SSM > 35,1) fueron desplazadas hacia el sur, manteniendo su acercamiento con salinidades de hasta 35,6 en la franja costera (Figura 3b). Al 26 de diciembre, el área bajo condiciones de ola de calor marina (OCM) ocupó toda la costa en las primeras 150 mn, completando 247 días de presencia, y el 91,4% de esta presentó anomalías >+4 °C (de Puerto Grau (18° S) hacia el norte; Figura 5).\n» En cuanto a la capa sub-superficial, en la última semana, las estaciones fijas de IMARPE a 7 mn frente a Paita y 15 mn frente a Chicama (Figura 7) indicaron la presencia de ATS con temperaturas de 28 a 29 °C sobre los 30 m y anomalías de +11 °C en Paita, mientras que en Chicama se detectó la influencia de las AES y la presencia de anomalías de +12 °C entre los 30-100 m de profundidad. A mayores distancias de la costa (< 100 mn), frente a Paita (Figura 8a) el calentamiento anómalo alcanzó +11,5 °C y se profundizó hasta los 350 m con anomalías de hasta +0,5 °C. Frente a Callao (Figura 8b), se alcanzaron anomalías de +12 °C, disminuyendo a +0,5 °C hasta una profundidad máxima de 400 m; la capa de máximas anomalías térmicas estuvo asociada a una fuerte intromisión de las ASS hasta al menos los 200 m. Los perfiladores Argo (Figura 9) ubicados entre las 42 y 124 mn de la costa desde San José hasta Callao, indicaron la permanencia de anomalías de hasta +10 °C por encima de los 150 m y la intromisión de las AES hasta Huanchaco. Otro perfilador a 38 mn de Chala, indicó el ascenso de las aguas >20 °C hacia los 50 m, favoreciendo a un leve descenso del calentamiento. \n» Las regiones Norte-Centro (hasta 16°S) y sur, continuaron sin registrar actividad extractiva industrial de anchoveta tras la finalización de la Primera Temporada de Pesca 2026 y pese a mantenerse vigente la temporada en el sur (Figura 10a).",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/11524",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Instituto del Mar del Perú",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : " https://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°52, 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "https://purl.org/coar/resource_type/c_93fc",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-12-29T20:04:17.226+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/fd75860d-099b-4711-a973-7f7b7002e03d/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/fd75860d-099b-4711-a973-7f7b7002e03d/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/fd75860d-099b-4711-a973-7f7b7002e03d/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/fd75860d-099b-4711-a973-7f7b7002e03d/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/fd75860d-099b-4711-a973-7f7b7002e03d/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/fd75860d-099b-4711-a973-7f7b7002e03d/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/fd75860d-099b-4711-a973-7f7b7002e03d/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/fd75860d-099b-4711-a973-7f7b7002e03d/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/fd75860d-099b-4711-a973-7f7b7002e03d/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/fd75860d-099b-4711-a973-7f7b7002e03d"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
+            "dc.title" : [ "<em>Boletín</em> <em>Semanal</em> <em>Oceanográfico</em> <em>y</em> <em>Biológico</em> - Pesquero vol. 11, N°51, 2026" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/80a3d684-b5c3-4842-a663-da762dafede0"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "80a3d684-b5c3-4842-a663-da762dafede0",
+              "uuid" : "80a3d684-b5c3-4842-a663-da762dafede0",
+              "name" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°51, 2026",
+              "handle" : "20.500.12958/11493",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Instituto del Mar del Perú. Dirección General de Investigaciones Oceanográficas y Cambio Climático",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-12-22T17:15:59Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2026-12-22T17:15:59Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-12-20",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "» En la región Niño 1+2, la anomalía de la temperatura superficial del mar (TSM) disminuyó a +5,82 °C, mientras que, en la región Niño 3.4 aumentó levemente a +3,51 °C, según el producto OSTIA (Figura 1). Frente a la costa peruana, la velocidad del viento (VV) presentó una dirección predominante del sudeste y magnitudes de moderadas (4,1 a 6,8 m/s) a fuertes (6,8 a 10,4 m/s). Se presentaron anomalías positivas de VV predominantes al sur de Paita, mientras que al norte de Tumbes predominaron anomalías negativas, del norte (Figura 2). Dentro de las 60 mn adyacentes a la costa, las anomalías positivas del nivel del mar (ANM) y de la TSM disminuyeron, debido principalmente a la ausencia de nuevas ondas Kelvin cálidas y la prevalencia de vientos con anomalías positivas (Figura 6). \n» La TSM frente a la costa peruana en general se mantuvo, con cambios mínimos cercanos a cero durante la última semana. Esto generó la prevalencia de la ubicación de las isotermas de 28, 27 y 26 °C frente a Chimbote, Callao y San Juan, respectivamente, mientras que al sur de San Juan prevaleció la amplia cobertura de las aguas de 25 °C hasta la costa norte de Chile (Figuras 4b y 3a). En promedio, las anomalías de TSM (Figura 12b) mostraron la disminución en cobertura de las anomalías entre +7 a +9 °C, alcanzando un máximo de +9,9 °C frente a Chicama. De acuerdo con el modelo Mercator Ocean, las Aguas Tropicales Superficiales (ATS; S < 33,8) y las Aguas Ecuatoriales Superficiales (AES; 33,8 < S < 34,8) se replegaron levemente hacia el norte, ubicándose frente a Talara y Punta Falsa, respectivamente. Hacia el sur, las Aguas Subtropicales Superficiales (ASS; SSM > 35,1) se mantuvieron presentes con valores de salinidad de hasta 35,6 en la franja costera (Figura 3b). Al 19 de diciembre, el área bajo condiciones de ola de calor marina (OCM) ocupó toda la costa en las primeras 150 mn, y el 94,7% de esta presentó anomalías >+4 °C (de Ilo hacia el norte; Figura 5). Dentro de las 50 mn entre Chimbote y Chicama (Figura 8), la evaluación que realizó el “Crucero de seguimiento larval de la anchoveta y otros recursos pesqueros” a nivel superficial indicó anomalías entre +8 y +10 °C asociadas a ASS con temperaturas entre 27 y 28 °C y salinidades de hasta 35,3.\n» En cuanto a la capa sub-superficial, en la última semana, las estaciones fijas de IMARPE frente a Paita y Chicama (Figura 7) indicaron un leve descenso del calentamiento en Paita, mientras que en Chicama las anomalías positivas se intensificaron alcanzado incluso +12 °C entre los 30-100 m de profundidad. Hacia el sur, entre Chicama y Chimbote, sobre los 140 m en general predominaron anomalías con valores entre +10 y +12 °C. Asimismo la presencia de las AES ocurrió sobre los 50 m hasta Chicama y con una mayor intensidad por fuera de las 50 mn (Figura 9). Frente a Callao, el monitoreo del glider Mochica indicó el predominio de anomalías de +10 °C sobre los 100 m y dentro de las 40 mn, asociadas a ASS con temperaturas de 24 a 26 °C y una salinidad de 35,4 (Figura 10). Los perfiladores Argo (Figura 11) ubicados entre las 74 y 124 mn de la costa desde San José hasta Huacho, indicaron la permanencia de anomalías de hasta +10 °C por encima de los 150 m y la intromisión de las AES hasta Huanchaco. Dentro de las 75 mn se detectó la reducción del espesor de la capa de anomalías cálidas (> + 0,5 °C), alcanzando ahora una profundidad máxima de 280 m al norte de Huacho; a unos 330 m frente a Callao y a unos 450 m frente a Chala (Figuras 10 y 11). \n» Las regiones Norte-Centro (hasta 16°S) y sur, continuaron sin registrar actividad extractiva industrial de anchoveta tras la finalización de la Primera Temporada de Pesca 2026 y pese a mantenerse vigente la temporada en el sur (Figura 12a).",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/11493",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Instituto del Mar del Perú",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "https://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°51, 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "https://purl.org/coar/resource_type/c_93fc",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-12-23T03:01:34.946+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/80a3d684-b5c3-4842-a663-da762dafede0/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/80a3d684-b5c3-4842-a663-da762dafede0/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/80a3d684-b5c3-4842-a663-da762dafede0/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/80a3d684-b5c3-4842-a663-da762dafede0/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/80a3d684-b5c3-4842-a663-da762dafede0/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/80a3d684-b5c3-4842-a663-da762dafede0/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/80a3d684-b5c3-4842-a663-da762dafede0/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/80a3d684-b5c3-4842-a663-da762dafede0/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/80a3d684-b5c3-4842-a663-da762dafede0/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/80a3d684-b5c3-4842-a663-da762dafede0"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
+            "dc.title" : [ "<em>Boletín</em> <em>Semanal</em> <em>Oceanográfico</em> <em>y</em> <em>Biológico</em> - Pesquero vol. 11, N°50, 2026" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/55d3cc0d-1000-453a-99ec-4bf65051d921"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "55d3cc0d-1000-453a-99ec-4bf65051d921",
+              "uuid" : "55d3cc0d-1000-453a-99ec-4bf65051d921",
+              "name" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°50, 2026",
+              "handle" : "20.500.12958/11473",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Instituto del Mar del Perú. Dirección General de Investigaciones Oceanográficas y Cambio Climático",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-12-18T14:01:35Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2026-12-18T14:01:35Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-12-13",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "» En la región Niño 1+2, las anomalías de la temperatura superficial del mar (TSM) aumentaron levemente a +6,21 °C, mientras que, en la región Niño 3.4 se mantuvo en +3,46 °C, según el producto OSTIA (Figura 1). Frente a la costa peruana, la velocidad del viento (VV) presentó una dirección predominante del sudeste y magnitudes moderadas (4,1 a 6,8 m/s). Se presentaron anomalías positivas de VV restringidas al sector costero, entre Paita e Ilo, mientras que, predominaron anomalías negativas al norte de Tumbes y en el sector oceánico central y sur (Figura 2). Dentro de las 60 mn adyacentes a la costa, las anomalías positivas del nivel del mar (ANM) continuaron disminuyendo, debido principalmente a la ausencia de nuevas ondas Kelvin cálidas y la prevalencia de vientos con anomalías positivas. Entre tanto, las anomalías de TSM mantuvieron en general una fuerte intensidad, con valores entre +6 y +9 °C entre Talara y San Juan y máximos frente a Pimentel (Figura 6). \n» La TSM frente a la costa peruana se incrementó levemente al sur de Paita, presentando sus mayores aumentos frente a Pimentel (1,9 °C) y Quilca (1,6 °C) durante la última semana. Este incremento estuvo asociado al desplazamiento de la isoterma de 28 °C hasta el sector oceánico frente a Chimbote y una mayor expansión de la cobertura de las aguas de 25 °C desde San Juan hacia la costa norte de Chile (Figura 4b y 3a). En promedio, las anomalías de TSM se incrementaron en la banda costera entre Talara y Chimbote, alcanzando anomalías de hasta +10,4 °C frente a Pimentel. En el sector sur las anomalías superiores a +4 °C se extendieron hasta Ilo (Figura 11b). De acuerdo con el modelo Mercator Ocean (Figura 3b), las Aguas Tropicales Superficiales (ATS; S < 33,8) se aproximaron hasta Paita, mientras que, las Aguas Ecuatoriales Superficiales (AES; 33,8 < S < 34,8) extendieron su influencia hacia el norte de la Libertad. Hacia el sur, las Aguas Subtropicales Superficiales (ASS; SSM > 35,1) se mantuvieron presentes con valores de salinidad de hasta 35,7 en la franja costera. Al 12 de diciembre, el área bajo condiciones de ola de calor marina (OCM) ocupó toda la costa en las primeras 150 mn, y el 91.6% de esta presentó anomalías >+4 °C (de 17,2°S hacia el norte; Figura 5). Dentro de las 50 mn entre Casma y Callao (Figura 8), la evaluación que viene realizando el “Crucero de primeros estadios de vida y el seguimiento larval de la anchoveta y otros recursos pesqueros” a nivel superficial indica anomalías entre +7 y +9 °C asociadas a ASS con temperaturas entre 26 y 28 °C y salinidades de 35,2. \n» En cuanto a la capa sub-superficial, en la última semana, las estaciones fijas de IMARPE frente a Paita y Chicama (Figura 7) evidenciaron la aproximación de las aguas de 29 y 27 °C, respectivamente, generando la prevalencia de anomalías térmicas positivas de hasta +11 °C sobre los 100 m de profundidad; así como la intromisión de las ATS frente a Paita (hasta 20 m) y la prevalencia de las ASS sobre los 100 m frente a Chicama (Figura 7). Frente a Callao, a nivel sub-superficial el monitoreo del glider Mochica indicó anomalías entre +7 y +9 °C sobre los 120 m y dentro de las 82-71 mn, asociadas a temperaturas de 22 a 27 °C (Figura 9). Los perfiladores Argo (Figura 10) ubicados entre las 73 y 121 mn de la costa desde San José hasta Pucusana, indicaron la permanencia de anomalías de hasta +10 °C por encima de los 150 m debido a la presencia de temperaturas de 26 a 28 °C sobre los 50 m.\n» Las regiones Norte-Centro (hasta 16°S) y sur, continuaron sin registrar actividad extractiva industrial de anchoveta tras la finalización de la Primera Temporada de Pesca 2026 y pese a mantenerse vigente la temporada en el sur (Figura 11a).",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/11473",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Instituto del Mar del Perú",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "https://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°50, 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "https://purl.org/coar/resource_type/c_93fc",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-12-19T03:01:02.708+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/55d3cc0d-1000-453a-99ec-4bf65051d921/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/55d3cc0d-1000-453a-99ec-4bf65051d921/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/55d3cc0d-1000-453a-99ec-4bf65051d921/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/55d3cc0d-1000-453a-99ec-4bf65051d921/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/55d3cc0d-1000-453a-99ec-4bf65051d921/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/55d3cc0d-1000-453a-99ec-4bf65051d921/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/55d3cc0d-1000-453a-99ec-4bf65051d921/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/55d3cc0d-1000-453a-99ec-4bf65051d921/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/55d3cc0d-1000-453a-99ec-4bf65051d921/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/55d3cc0d-1000-453a-99ec-4bf65051d921"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
+            "dc.title" : [ "<em>Boletín</em> <em>Semanal</em> <em>Oceanográfico</em> <em>y</em> <em>Biológico</em> - Pesquero vol. 11, N°49, 2026" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "53834ceb-3995-4edc-a8f4-527ee00028bc",
+              "uuid" : "53834ceb-3995-4edc-a8f4-527ee00028bc",
+              "name" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°49, 2026",
+              "handle" : "20.500.12958/11461",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Instituto del Mar del Perú. Dirección General de Investigaciones Oceanográficas y Cambio Climático",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-12-11T18:34:51Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2026-12-11T18:34:51Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-12-06",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "» En la región Niño 1+2, las anomalías de la temperatura superficial del mar (TSM) disminuyeron levemente a +6,19 °C, mientras que, en la región Niño 3.4 aumentó a +3,46 °C, según el producto OSTIA (Figura 1). Frente a la costa peruana, la velocidad del viento (VV) presentó una dirección predominante del sudeste y magnitudes moderadas (4,1 a 6,8 m/s). Las anomalías fueron predominantemente positivas en el sector costero, desde Paita hasta Ilo, mientras que, predominaron anomalías negativas, del norte y del oeste, al norte de Talara y en el sector oceánico central y sur (Figura 2). Dentro de las 60 mn adyacentes a la costa, las anomalías positivas del nivel del mar (ANM) continuaron registrando altos valores, aunque mantuvieron una tendencia decreciente, debido principalmente a la ausencia de nuevas ondas Kelvin cálidas (Figura 6). \n» La TSM frente a la costa peruana se incrementó levemente al sur de Chimbote, presentando sus mayores diferencias en el sector oceánico sur (1,4 °C frente a San Juan). Este incremento estuvo asociado al desplazamiento hacia el sur de las isotermas de 25, 26 y 27 °C; alcanzando la zona de Ilo, Pisco y Callao, respectivamente (Figura 4b y 3a). En promedio, las anomalías de TSM disminuyeron levemente respecto a la semana anterior; los valores entre +8 y +9 °C se extendieron desde Punta Sal hasta Bahía Independencia, mientras que, hacia el sur se detectaron anomalías de +3 a +7 °C (Figura 11b). De acuerdo con el modelo Mercator Ocean (Figura 3b), las Aguas Ecuatoriales Superficiales (AES; 33,8 < S < 34,8) disminuyeron su influencia frente a Lambayeque, mientras que las Aguas Subtropicales Superficiales (ASS; SSM > 35,1), con salinidades de hasta 35,5 y 35,6, se mantuvieron próximas al litoral centro y sur, respectivamente. Al 04 de diciembre, el área bajo condiciones de ola de calor marina (OCM) en las primeras 150 mn ocupó toda la costa, y casi el 90% de esta presentó anomalías >+4 °C (de Mollendo al norte; Figura 5). \n» En cuanto a la capa sub-superficial, en la última semana, la estación fija de IMARPE frente a Paita dentro de los 100 m de profundidad evidenció aguas de 26 a 28 °C con anomalías térmicas positivas de hasta +11 °C y una mayor intromisión de las AES hasta los 75 m (Figura 7). Frente a Callao, la sección oceanográfica desarrollada por el “Crucero de primeros estadios de vida y el seguimiento larval de la anchoveta y otros recursos pesqueros” y el monitoreo del glider Mochica registraron anomalías entre +9 y +10 °C sobre los 120 m y dentro de las 75 mn, asociadas a temperaturas de 22 a 27 °C. La isoterma de 15 °C se ubicó a 220 m de profundidad, mientras que las anomalías cálidas se extendieron hasta los 400 m (Figura 8 y 9). Los perfiladores Argo (Figura 10) ubicados entre las 51 y 73 mn de la costa entre Huanchaco y Pucusana, indicaron la permanencia de anomalías de hasta +10 °C por encima de los 150 m debido a la presencia de temperaturas de 26 a 27 °C sobre los 60 m, así como aguas de mezcla (AES+ASS) hasta Huanchaco. Otro perfilador, a 44 mn de Atico, indicó la intensificación paulatina del calentamiento en el sector sur, alcanzando anomalías de +9 °C alrededor de los 75 m. \n» Las regiones Norte-Centro (hasta 16°S) y sur, continuaron sin registrar actividad extractiva industrial de anchoveta tras la finalización de la Primera Temporada de Pesca 2026 y pese a mantenerse vigente la temporada en el sur (Figura 11a).",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/11461",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Instituto del Mar del Perú",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "https://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°49, 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "https://purl.org/coar/resource_type/c_93fc",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-12-12T03:00:40.374+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/53834ceb-3995-4edc-a8f4-527ee00028bc"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
+            "dc.title" : [ "<em>Boletín</em> <em>Semanal</em> <em>Oceanográfico</em> <em>y</em> <em>Biológico</em> - Pesquero vol. 11, N°48, 2026" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/98ab2e2d-df02-46ca-980c-43bf15f11155"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "98ab2e2d-df02-46ca-980c-43bf15f11155",
+              "uuid" : "98ab2e2d-df02-46ca-980c-43bf15f11155",
+              "name" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°48, 2026",
+              "handle" : "20.500.12958/11452",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Instituto del Mar del Perú. Dirección General de Investigaciones Oceanográficas y Cambio Climático",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-12-07T18:45:50Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2026-12-07T18:45:50Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-11-29",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "» En la región Niño 1+2, las anomalías de la temperatura superficial del mar (TSM) continuaron incrementándose a valores de +6,23 °C, mientras que, en la región Niño 3.4 disminuyó levemente a +3,33 °C, según el producto OSTIA (Figura 1). Frente a la costa peruana, en promedio, la velocidad del viento (VV), con dirección sudeste presentó magnitudes en el rango moderado (4,1 a 6,8 m/s) a fuerte (6,8 a 10,4 m/s) con anomalías predominantemente positivas desde Paita a Ilo (Figura 2). Dentro de las 60 mn adyacentes a la costa, las anomalías positivas del nivel del mar (ANM) y de la TSM presentaron altos valores, aunque con una leve tendencia al descenso, debido a la prevalencia de vientos fuertes y la finalización del paso de la Onda Kelvin cálida (Figura 6). \n» La TSM frente a la costa peruana se mantuvo constante, en promedio, con algunos núcleos de incremento (> 0,9 °C) concentrados entre Callao y Pisco. Este incremento estuvo asociado al desplazamiento de la isoterma de 25 °C hasta San Juan y de la de 26 °C hasta Callao, así como del leve aumento de la cobertura de las aguas de 24 °C desde San Juan hasta el norte de Chile (Figura 4b y 3a). En promedio, las anomalías de TSM con valores entre +8 y +9 °C prevalecieron desde Callao hacia el norte, mientras que, hacia el sur se detectaron anomalías de +7 a +8 °C hasta San Juan y de +3 °C al sur de Ilo (Figura 10b). De acuerdo con el modelo Mercator Ocean (Figura 3b), las Aguas Ecuatoriales Superficiales (AES; 33,8 < S < 34,8) extendieron su influencia hasta Chicama, mientras que las Aguas Subtropicales Superficiales (ASS; SSM > 35,1), con salinidades de hasta 35,5, continuaron ubicadas hacia el sur, próximas al litoral, en concordancia con los registros in situ (Figura 8). Al 28 de noviembre, el área bajo condiciones de ola de calor marina (OCM) en las primeras 150 mn ocupó toda la costa, y más del 88% de esta presentó anomalías > +4 °C (de Camaná al norte; Figura 5).\n» En cuanto a la capa sub-superficial, en la última semana, las estaciones fijas de IMARPE frente a Paita y Chicama evidenciaron la presencia de aguas de 26 a 28 °C y de 25 a 26 °C, respectivamente, con anomalías térmicas positivas de hasta +11 °C que se presentaron dentro de los 100 m de profundidad. En cuanto a la salinidad, se observó la intromisión de las AES frente a Paita y la predominancia de las ASS con valores superiores a 35,3 frente a Chicama (Figura 7). Hacia el sur, el “Crucero de Evaluación del Calamar Gigante (Pota)” y el “Crucero de primeros estadios de vida y el seguimiento larval de la anchoveta y otros recursos pesqueros” registraron temperaturas superficiales de 25 a 26 °C por fuera de las 10 mn entre Callao y San Juan, asociadas a anomalías positivas de +8 a +9 °C en el sector costero. Asimismo, destacó la predominancia de las ASS con un particular acercamiento frente a Cerro Azul (Figura 8). Los perfiladores Argo (Figura 9) ubicados entre las 69 y 121 mn de la costa entre San José y Huarmey, indicaron anomalías de hasta +10 °C por encima de los 150 m, asociadas a la presencia de aguas de 26 a 27 °C sobre los 60 m, así como aguas de mezcla (AES+ASS) hasta Chicama. Otro perfilador, a 47 mn de Atico, indicó la intensificación paulatina del calentamiento en el sector sur, alcanzando anomalías de +8 °C sobre los 50 m. \n» Las regiones Norte-Centro (hasta 16°S) y sur, continuaron sin registrar actividad extractiva industrial de anchoveta tras la finalización de la Primera Temporada de Pesca 2026 y pese a mantenerse vigente la temporada en el sur (Figura 10a).",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/11452",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Instituto del Mar del Perú",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "https://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°48, 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "https://purl.org/coar/resource_type/c_93fc",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-12-08T03:01:28.167+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/98ab2e2d-df02-46ca-980c-43bf15f11155/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/98ab2e2d-df02-46ca-980c-43bf15f11155/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/98ab2e2d-df02-46ca-980c-43bf15f11155/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/98ab2e2d-df02-46ca-980c-43bf15f11155/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/98ab2e2d-df02-46ca-980c-43bf15f11155/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/98ab2e2d-df02-46ca-980c-43bf15f11155/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/98ab2e2d-df02-46ca-980c-43bf15f11155/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/98ab2e2d-df02-46ca-980c-43bf15f11155/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/98ab2e2d-df02-46ca-980c-43bf15f11155/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/98ab2e2d-df02-46ca-980c-43bf15f11155"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
+            "dc.title" : [ "<em>Boletín</em> <em>Semanal</em> <em>Oceanográfico</em> <em>y</em> <em>Biológico</em> - Pesquero vol. 11, N°47, 2026" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dde08a92-c832-4158-9562-68281c6a04f8"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "dde08a92-c832-4158-9562-68281c6a04f8",
+              "uuid" : "dde08a92-c832-4158-9562-68281c6a04f8",
+              "name" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°47, 2026",
+              "handle" : "20.500.12958/11438",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Instituto del Mar del Perú. Dirección General de Investigaciones Oceanográficas y Cambio Climático",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-11-30T20:42:58Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2026-11-30T20:42:58Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-11-22",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "» En las regiones Niño 1+2 y Niño 3.4, las anomalías de la temperatura superficial del mar (TSM) aumentaron a +6,19 °C y +3,36 °C, respectivamente, según el producto OSTIA (Figura 1). Frente a la costa peruana, en promedio, la velocidad del viento (VV), con dirección sudeste presentó magnitudes en el rango moderado (4,1 a 6,8 m/s) a fuerte (6,8 a 10,4 m/s) con anomalías predominantemente positivas desde Paita a Ilo (Figura 2). Dentro de las 60 mn adyacentes a la costa, las anomalías positivas del nivel del mar (ANM) y de la TSM se incrementaron a inicios de la semana, favorecidas por la propagación de la onda Kelvin cálida. Posteriormente, ambas anomalías tendieron a disminuir frente a la costa centro y sur, asociado al fortalecimiento de los vientos costeros (Figura 6). \n» La TSM continuó incrementándose frente a la costa peruana, con su mayor diferencia frente a Chancay (1,9 °C) y a San Juan (1,6 °C). Este incremento estuvo asociado al desplazamiento de la isoterma de 25 y 26 °C hasta la zona costera frente a Bahía Independencia y Chancay, respectivamente, así como a la expansión de las aguas de 24 °C desde San Juan hacia el extremo norte de Chile (Figura 4b y 3a). En promedio, las anomalías de TSM con valores entre +8 y +9 °C extendieron su cobertura desde Callao hacia el norte, mientras que, hacia el sur se detectaron anomalías de hasta + 8°C hasta San Juan y desde +3 °C al sur de Ilo (Figura 11b). De acuerdo al modelo Mercator Ocean (Figura 3b), las Aguas Ecuatoriales Superficiales (AES; 33,8<S35,1) con salinidades de hasta 35,5 continuaron predominando hacia el sur muy cerca del litoral, según la información in situ (Figura 8). Al 18 de noviembre, el área bajo condiciones de ola de calor marina (OCM) en las primeras 150 mn ocupó toda la costa, y más del 95% de esta presentó anomalías > +4 °C (de Mollendo al norte; Figura 5). \n» En cuanto a la capa sub-superficial, en la última semana, las estaciones fijas y las secciones oceanográficas de IMARPE frente a Paita y Chicama indicaron la profundización de las isotermas de 28 a 25 °C cerca de la costa, dando lugar a anomalías de +11 °C (Paita) y 10 °C (Chicama) sobre los 100 m de profundidad (Figuras 7, 9 a y b). Hacia el sur, el “Crucero de primeros estadios de vida y el seguimiento larval de la anchoveta y otros recursos pesqueros”, en subsuperficie (Figura 9 c y d) registró ASS con salinidades superiores a 35,3 sobre los 100 m, acompañadas de anomalías térmicas de hasta +9 °C por fuera de las 15 mn frente a Pisco y San Juan. Los perfiladores Argo ubicados entre 44 y 120 mn de la costa frente a la zona entre Pimentel y Callao, indicaron la presencia de anomalías de hasta +10 °C por encima de los 150 m, asociadas a la presencia de aguas con temperaturas de 26 a 27 °C sobre los 60 m de profundidad. Las anomalías cálidas (> +0,5 °C) alcanzaron los 450 m frente a la costa norte y al menos los 500 m frente a la costa centro y sur, mientras que, la zona de mínima de oxígeno (OD < 0,5 mL.L -1 ) estuvo a más de 200 m en todas las secciones evaluadas (Figuras 9 y 10). \n» La región Norte-Centro (hasta 16°S) continuó sin registrar actividad extractiva industrial de anchoveta tras la finalización de la Primera Temporada de Pesca 2026, del mismo modo, en la región sur, pese a mantenerse vigente la temporada. El factor de condición presentó anomalías negativas de efecto fuerte, con una intensidad mayor a octubre (Figura 11 a y c).",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/11438",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Instituto del Mar del Perú",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "https://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°47, 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "https://purl.org/coar/resource_type/c_93fc",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-12-01T03:02:21.409+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dde08a92-c832-4158-9562-68281c6a04f8/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dde08a92-c832-4158-9562-68281c6a04f8/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dde08a92-c832-4158-9562-68281c6a04f8/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dde08a92-c832-4158-9562-68281c6a04f8/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dde08a92-c832-4158-9562-68281c6a04f8/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dde08a92-c832-4158-9562-68281c6a04f8/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dde08a92-c832-4158-9562-68281c6a04f8/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dde08a92-c832-4158-9562-68281c6a04f8/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dde08a92-c832-4158-9562-68281c6a04f8/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dde08a92-c832-4158-9562-68281c6a04f8"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
+            "dc.title" : [ "<em>Boletín</em> <em>Semanal</em> <em>Oceanográfico</em> <em>y</em> <em>Biológico</em> - Pesquero vol. 11, N°46, 2026" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/795b6ba9-62b4-4653-8fd1-922714fd72cd"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "795b6ba9-62b4-4653-8fd1-922714fd72cd",
+              "uuid" : "795b6ba9-62b4-4653-8fd1-922714fd72cd",
+              "name" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°46, 2026",
+              "handle" : "20.500.12958/11419",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Instituto del Mar del Perú. Dirección General de Investigaciones Oceanográficas y Cambio Climático",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-11-17T22:02:04Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2026-11-17T22:02:04Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-11-15",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "» En la región Niño 1+2, las anomalías de la temperatura superficial del mar (TSM) continuaron incrementándose a valores de +6,02 °C, mientras que, en la región Niño 3.4 se mantuvo en +3,27 °C, según el producto OSTIA (Figura 1). Frente a la costa peruana, la velocidad del viento (VV), con dirección sudeste mantuvo magnitudes en el rango moderado (4,1 a 6,8 m/s) con anomalías positivas desde Paita a Chimbote y frente a Pisco-San Juan (Figura 2). Dentro de las 60 mn adyacentes a la costa, las anomalías positivas del nivel del mar (ANM) y de la TSM se incrementaron frente a la costa norte y centro, asociadas al arribo de una onda Kelvin cálida y al debilitamiento paulatino de los vientos costeros al sur de Chicama (Figura 6). \n» La TSM continuó incrementándose frente a la costa peruana, con su mayor diferencia frente a Chicama (1,8 °C). Este incremento estuvo asociado al desplazamiento de la isoterma de 25 y 26 °C hasta la zona oceánica frente a Pisco y Huacho, respectivamente, así como la expansión de las aguas de 23 °C desde San Juan hacia la costa norte de Chile (Figura 4b). En promedio, las anomalías de TSM se incrementaron, alcanzando valores entre +8 y +9 °C desde Huarmey hacia el norte y de +5 a +8 °C frente a la costa sur (Figura 12b). De acuerdo al modelo Mercator Ocean, las Aguas Ecuatoriales Superficiales (AES; 33,8<S35,1) continuaron predominando hacia el sur (Figuras 3), alcanzando valores de 35,5 cerca de la costa según la información in situ (Figura 9). Al 14 de noviembre, el área bajo condiciones de ola de calor marina (OCM) en las primeras 150 mn ocupó toda la costa, presentando anomalías superiores a +4 °C desde el extremo norte hasta Camaná (Figura 5).\n » La información recolectada por el IMARPE indicó también la intensificación de las anomalías cálidas a nivel subsuperficial. En la última semana, a 15 mn de Chicama se registró la profundización de las ASS con temperaturas entre 24 y 25 °C sobre los 100 m, generando anomalías entre +9 a +10 °C (Figura 7). En el mismo periodo, la información recolectada por el glider Mochica (Figura 8) dentro de las 60 mn frente a Callao mostró una expansión del núcleo de +8 °C sobre los 100 m, asociado a fuertes flujos al sureste y temperaturas entre 22 y 24 °C. Hacia el sur, el “Crucero de Evaluación del Calamar Gigante (Pota)” y el “Crucero de primeros estadios de vida y el seguimiento larval de la anchoveta y otros recursos pesqueros”, en subsuperficie (Figura 10) registró anomalías de + 9 °C y +7 °C sobre los 100 m dentro de las 40 mn frente a Atico e Ilo, respectivamente. Por su parte, la dominancia de las ASS se profundizó hacia la costa desde los 100 m hasta al menos los 200 m. Los perfiladores Argo ubicados entre 46 y 113 mn de la costa frente a la zona entre Pimentel y Callao, indicaron una expansión de las anomalías de +8 a +10 °C por encima de los 150 m. \n» La región Norte-Centro (hasta 16°S) continuó sin registrar actividad extractiva industrial de anchoveta tras la finalización de la Primera Temporada de Pesca 2026, del mismo modo, en la región sur, pese a mantenerse vigente la temporada (Figura 12a).",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/11419",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Instituto del Mar del Perú",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : " https://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°46, 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "https://purl.org/coar/resource_type/c_93fc",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-11-18T03:01:30.709+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/795b6ba9-62b4-4653-8fd1-922714fd72cd/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/795b6ba9-62b4-4653-8fd1-922714fd72cd/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/795b6ba9-62b4-4653-8fd1-922714fd72cd/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/795b6ba9-62b4-4653-8fd1-922714fd72cd/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/795b6ba9-62b4-4653-8fd1-922714fd72cd/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/795b6ba9-62b4-4653-8fd1-922714fd72cd/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/795b6ba9-62b4-4653-8fd1-922714fd72cd/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/795b6ba9-62b4-4653-8fd1-922714fd72cd/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/795b6ba9-62b4-4653-8fd1-922714fd72cd/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/795b6ba9-62b4-4653-8fd1-922714fd72cd"
+                }
+              }
+            }
+          }
+        }, {
+          "hitHighlights" : {
+            "dc.title" : [ "<em>Boletín</em> <em>Semanal</em> <em>Oceanográfico</em> <em>y</em> <em>Biológico</em> - Pesquero vol. 11, N°45, 2026" ]
+          },
+          "type" : "discover",
+          "_links" : {
+            "indexableObject" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dc6e3c6f-98e2-45c6-a568-c4531b54949d"
+            }
+          },
+          "_embedded" : {
+            "indexableObject" : {
+              "id" : "dc6e3c6f-98e2-45c6-a568-c4531b54949d",
+              "uuid" : "dc6e3c6f-98e2-45c6-a568-c4531b54949d",
+              "name" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°45, 2026",
+              "handle" : "20.500.12958/11385",
+              "metadata" : {
+                "dc.contributor.author" : [ {
+                  "value" : "Instituto del Mar del Perú. Dirección General de Investigaciones Oceanográficas y Cambio Climático",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.accessioned" : [ {
+                  "value" : "2026-11-10T13:41:43Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.available" : [ {
+                  "value" : "2026-11-10T13:41:43Z",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.date.issued" : [ {
+                  "value" : "2026-11-08",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.description.abstract" : [ {
+                  "value" : "» En la región Niño 1+2, las anomalías de la temperatura superficial del mar (TSM) continuaron incrementándose a valores de +5,92 °C, mientras que, en la región Niño 3.4 disminuyeron levemente a +3,27 °C, según el producto OSTIA (Figura 1). Frente a la costa peruana, la velocidad del viento (VV), con dirección sudeste mantuvo magnitudes en el rango moderado (4,1 a 6,8 m/s) a fuerte (6,8 a 10,4 m/s) con anomalías predominantemente positivas desde Paita a San Juan (Figura 2). Dentro de las 60 mn adyacentes a la costa, las anomalías positivas del nivel del mar (ANM) disminuyeron a lo largo del litoral evidenciando la finalización del paso de una de las ondas del tren de ondas Kelvin (OK) cálidas. Las anomalías de TSM superiores a +8 °C entre Punta Falsa y Huanchaco tendieron a disminuir, favorecidas por la intensificación del viento costero (Figura 6). \n» La TSM continuó incrementándose frente a la costa peruana, principalmente al sur de Huanchaco. Los mayores aumentos se registraron en el sector oceánico central y frente a Quilca, respecto a la semana anterior. Estos incrementos estuvieron asociados al desplazamiento de la isoterma de 26 °C hasta la zona oceánica frente a Chimbote y la expansión de las aguas de 22 a 23 °C desde San Juan hacia la costa norte de Chile (Figura 4b). En promedio, las anomalías de TSM superiores a +8 °C prevalecieron frente a Piura y Chimbote, con un máximo de +8,9 °C (Bayóvar). De acuerdo al modelo Mercator Ocean, las Aguas Ecuatoriales Superficiales (AES; 33,8<S35,1) hasta Punta Falsa. Hacia el sur, las ASS mantuvieron su proximidad a la costa con valores de salinidad de hasta 35,5 (Figuras 3 y 11b). Al 07 de noviembre, el área bajo condiciones de ola de calor marina (OCM) en las primeras 150 mn entre 4°S y 18°30′S abarcó 438 625 km² (100 %), con anomalías superiores a +4 °C que abarcaron desde el extremo norte hasta Atico (Figura 5). \n» La información recolectada por el IMARPE los días 4 y 5 de noviembre en los puntos fijos de Chicama (15 mn) y Paita (7 mn), respectivamente, evidenció el ascenso de las isotermas de 25 a 27 °C hacia las capas superficiales en Paita, luego de su aparición en la semana anterior. En Chicama, destacaron el ascenso de las isotermas de 23 a 24 °C y una ligera disminución de la influencia de las ASS. Pese a estos cambios, persistieron anomalías térmicas de +9,4 °C en Paita y anomalías de +7,5 °C en Chicama, por encima de los 100 m de profundidad en ambas localidades (Figura 7). Durante la última semana, la información recolectada por el glider Mochica (Figura 8) dentro de las 50-75 mn frente a Callao indicaron anomalías de hasta +8 °C sobre los 100 m, asociado a la presencia inusual de las ASS y temperaturas entre 22 y 24 °C. Hacia el sur, el “Crucero de Evaluación del Calamar Gigante (Pota)” (Figura 9) a nivel superficial y dentro de las 20 mn de Callao a Ilo, indicó ASS con TSM y anomalías térmicas que disminuyeron hacia el sur de 24 a 22 °C y de +7 a +2 °C, respectivamente. Asimismo, entre el 6 y 9 de noviembre evaluó el perfil Ilo dentro de las 170 mn y reportó ASS con anomalías entre +4 a +5 °C (~30 mn) sobre los 100 m. Los perfiladores Argo (Figura 10) dentro de las 105 mn entre Punta Falsa y Chimbote registraron anomalías de +4 a +10 °C sobre los 170 m, mientras que la boya frente a Atico reportó anomalías de hasta +6 °C y temperaturas de hasta 23 °C sobre los 100 m. \n» La región Norte-Centro (hasta 16°S) continuó sin registrar actividad extractiva industrial de anchoveta tras la finalización de la Primera Temporada de Pesca 2026, del mismo modo, en la región sur, pese a mantenerse vigente la temporada (Figura 11a)",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.format" : [ {
+                  "value" : "application/pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.identifier.uri" : [ {
+                  "value" : "https://hdl.handle.net/20.500.12958/11385",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.language.iso" : [ {
+                  "value" : "spa",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher" : [ {
+                  "value" : "Instituto del Mar del Perú",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.publisher.country" : [ {
+                  "value" : "PE",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights" : [ {
+                  "value" : "https://purl.org/coar/access_right/c_abf2",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.rights.uri" : [ {
+                  "value" : "https://creativecommons.org/licenses/by/4.0/",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.subject" : [ {
+                  "value" : "Oceanografía",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                }, {
+                  "value" : "Temperatura del mar",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 1
+                } ],
+                "dc.subject.ocde" : [ {
+                  "value" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Boletín Semanal Oceanográfico y Biológico - Pesquero vol. 11, N°45, 2026",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.type" : [ {
+                  "value" : "https://purl.org/coar/resource_type/c_93fc",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "inArchive" : true,
+              "discoverable" : true,
+              "withdrawn" : false,
+              "lastModified" : "2026-11-11T03:01:52.410+00:00",
+              "entityType" : null,
+              "type" : "item",
+              "_links" : {
+                "accessStatus" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dc6e3c6f-98e2-45c6-a568-c4531b54949d/accessStatus"
+                },
+                "bundles" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dc6e3c6f-98e2-45c6-a568-c4531b54949d/bundles"
+                },
+                "identifiers" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dc6e3c6f-98e2-45c6-a568-c4531b54949d/identifiers"
+                },
+                "mappedCollections" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dc6e3c6f-98e2-45c6-a568-c4531b54949d/mappedCollections"
+                },
+                "owningCollection" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dc6e3c6f-98e2-45c6-a568-c4531b54949d/owningCollection"
+                },
+                "relationships" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dc6e3c6f-98e2-45c6-a568-c4531b54949d/relationships"
+                },
+                "version" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dc6e3c6f-98e2-45c6-a568-c4531b54949d/version"
+                },
+                "templateItemOf" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dc6e3c6f-98e2-45c6-a568-c4531b54949d/templateItemOf"
+                },
+                "thumbnail" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dc6e3c6f-98e2-45c6-a568-c4531b54949d/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://repositorio.imarpe.gob.pe/server/api/core/items/dc6e3c6f-98e2-45c6-a568-c4531b54949d"
+                }
+              }
+            }
+          }
+        } ]
+      },
+      "page" : {
+        "number" : 0,
+        "size" : 8,
+        "totalPages" : 83,
+        "totalElements" : 657
+      },
+      "_links" : {
+        "next" : {
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Bolet%C3%ADn%20Semanal%20Oceanogr%C3%A1fico%20y%20Biol%C3%B3gico%22&dsoType=ITEM&sort=dc.date.issued,DESC&page=1&size=8"
+        },
+        "last" : {
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Bolet%C3%ADn%20Semanal%20Oceanogr%C3%A1fico%20y%20Biol%C3%B3gico%22&dsoType=ITEM&sort=dc.date.issued,DESC&page=82&size=8"
+        },
+        "self" : {
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%22Bolet%C3%ADn%20Semanal%20Oceanogr%C3%A1fico%20y%20Biol%C3%B3gico%22&dsoType=ITEM&sort=dc.date.issued,DESC&size=8"
+        }
+      }
+    },
+    "facets" : [ {
+      "name" : "author",
+      "facetType" : "text",
+      "facetLimit" : 5,
+      "minValue" : "Aarestrup, Kim",
+      "maxValue" : "Zuzunaga, Jorge",
+      "page" : {
+        "number" : 0,
+        "size" : 5
+      },
+      "_links" : {
+        "self" : {
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/author?query=%22Bolet%C3%ADn%20Semanal%20Oceanogr%C3%A1fico%20y%20Biol%C3%B3gico%22&dsoType=ITEM&size=5"
+        }
+      },
+      "_embedded" : {
+        "values" : [ {
+          "label" : "Instituto del Mar del Perú",
+          "count" : 391,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Bolet%25C3%25ADn%2520Semanal%2520Oceanogr%25C3%25A1fico%2520y%2520Biol%25C3%25B3gico%2522&dsoType=ITEM&f.author=Instituto%20del%20Mar%20del%20Per%C3%BA,equals"
+            }
+          }
+        }, {
+          "label" : "Instituto del Mar del Perú. Dirección General de Investigaciones Oceanográficas y Cambio Climático",
+          "count" : 266,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Bolet%25C3%25ADn%2520Semanal%2520Oceanogr%25C3%25A1fico%2520y%2520Biol%25C3%25B3gico%2522&dsoType=ITEM&f.author=Instituto%20del%20Mar%20del%20Per%C3%BA.%20Direcci%C3%B3n%20General%20de%20Investigaciones%20Oceanogr%C3%A1ficas%20y%20Cambio%20Clim%C3%A1tico,equals"
+            }
+          }
+        } ]
+      }
+    }, {
+      "name" : "subject",
+      "facetType" : "hierarchical",
+      "facetLimit" : 5,
+      "page" : {
+        "number" : 0,
+        "size" : 5
+      },
+      "_links" : {
+        "self" : {
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/subject?query=%22Bolet%C3%ADn%20Semanal%20Oceanogr%C3%A1fico%20y%20Biol%C3%B3gico%22&dsoType=ITEM&size=5"
+        }
+      },
+      "_embedded" : {
+        "values" : [ {
+          "label" : "http://purl.org/pe-repo/ocde/ford#1.05.11",
+          "count" : 657,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Bolet%25C3%25ADn%2520Semanal%2520Oceanogr%25C3%25A1fico%2520y%2520Biol%25C3%25B3gico%2522&dsoType=ITEM&f.subject=http://purl.org/pe-repo/ocde/ford%231.05.11,equals"
+            }
+          }
+        }, {
+          "label" : "Oceanografía",
+          "count" : 656,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Bolet%25C3%25ADn%2520Semanal%2520Oceanogr%25C3%25A1fico%2520y%2520Biol%25C3%25B3gico%2522&dsoType=ITEM&f.subject=Oceanograf%C3%ADa,equals"
+            }
+          }
+        }, {
+          "label" : "Temperatura del mar",
+          "count" : 656,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Bolet%25C3%25ADn%2520Semanal%2520Oceanogr%25C3%25A1fico%2520y%2520Biol%25C3%25B3gico%2522&dsoType=ITEM&f.subject=Temperatura%20del%20mar,equals"
+            }
+          }
+        }, {
+          "label" : "Ooceanografía",
+          "count" : 1,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Bolet%25C3%25ADn%2520Semanal%2520Oceanogr%25C3%25A1fico%2520y%2520Biol%25C3%25B3gico%2522&dsoType=ITEM&f.subject=Ooceanograf%C3%ADa,equals"
+            }
+          }
+        }, {
+          "label" : "Temperatura de mar",
+          "count" : 1,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Bolet%25C3%25ADn%2520Semanal%2520Oceanogr%25C3%25A1fico%2520y%2520Biol%25C3%25B3gico%2522&dsoType=ITEM&f.subject=Temperatura%20de%20mar,equals"
+            }
+          }
+        } ]
+      }
+    }, {
+      "name" : "dateIssued",
+      "facetType" : "date",
+      "facetLimit" : 5,
+      "minValue" : "07-01-2016",
+      "maxValue" : "ene-2012",
+      "page" : {
+        "number" : 0,
+        "size" : 5
+      },
+      "_links" : {
+        "self" : {
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/dateIssued?query=%22Bolet%C3%ADn%20Semanal%20Oceanogr%C3%A1fico%20y%20Biol%C3%B3gico%22&dsoType=ITEM&size=5"
+        }
+      },
+      "_embedded" : {
+        "values" : [ {
+          "label" : "2010 - 2027",
+          "count" : 657,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Bolet%25C3%25ADn%2520Semanal%2520Oceanogr%25C3%25A1fico%2520y%2520Biol%25C3%25B3gico%2522&dsoType=ITEM&f.dateIssued=%5B2010%20TO%202027%5D,equals"
+            }
+          }
+        } ]
+      }
+    }, {
+      "name" : "has_content_in_original_bundle",
+      "facetType" : "standard",
+      "facetLimit" : 2,
+      "page" : {
+        "number" : 0,
+        "size" : 2
+      },
+      "_links" : {
+        "self" : {
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/has_content_in_original_bundle?query=%22Bolet%C3%ADn%20Semanal%20Oceanogr%C3%A1fico%20y%20Biol%C3%B3gico%22&dsoType=ITEM&size=2"
+        }
+      },
+      "_embedded" : {
+        "values" : [ {
+          "label" : "true",
+          "count" : 657,
+          "authorityKey" : null,
+          "type" : "discover",
+          "_links" : {
+            "search" : {
+              "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/search/objects?query=%2522Bolet%25C3%25ADn%2520Semanal%2520Oceanogr%25C3%25A1fico%2520y%2520Biol%25C3%25B3gico%2522&dsoType=ITEM&f.has_content_in_original_bundle=true,equals"
+            }
+          }
+        } ]
+      }
+    }, {
+      "name" : "entityType",
+      "facetType" : "text",
+      "facetLimit" : 5,
+      "_links" : {
+        "self" : {
+          "href" : "https://repositorio.imarpe.gob.pe/server/api/discover/facets/entityType?query=%22Bolet%C3%ADn%20Semanal%20Oceanogr%C3%A1fico%20y%20Biol%C3%B3gico%22&dsoType=ITEM"
+        }
+      },
+      "_embedded" : {
+        "values" : [ ]
+      }
+    } ]
+  }
+}
