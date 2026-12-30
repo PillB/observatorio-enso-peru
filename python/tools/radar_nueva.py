@@ -146,8 +146,8 @@ def _orden_satelite(a: argparse.Namespace) -> int:
 def _orden_cuenta(a: argparse.Namespace) -> int:
     x = abre(a.satelite)
     desde, hasta = x.horas[0], x.horas[-1] + timedelta(minutes=pr.HASTA)
-    dias = ex.dias_hasta(hasta.date(), (hasta.date() - desde.date()).days + radar_dia.PARA_LO_FIJO)
-    serie, malas = ex.lee(a.archivo, x.radar, dias, a.procesos, fijo_hasta=desde)
+    dias = ex.dias_hasta(hasta.date(), (hasta - desde).days + radar_dia.PARA_LO_FIJO)
+    serie, malas = ex.lee(a.archivo, x.radar, dias, a.procesos, ex.de_los_otros_dias)
     s = radar_dia.corta(ex.sin_sueltos(serie), desde, hasta + ex.SECO)
     print(json.dumps({"radar": x.radar, "ilegibles": malas, **{nombre: cuenta(filas(s, x, umbral)) for nombre, umbral in pr.UMBRALES.items()}}, ensure_ascii=False))
     return 0

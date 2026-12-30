@@ -9,7 +9,7 @@ import pytest
 np = pytest.importorskip("numpy", reason="necesita requirements-tormentas.txt")
 pytest.importorskip("cv2", reason="necesita requirements-tormentas.txt")
 
-from tests.radar_de_mentira import Mancha, lluvia, png  # noqa: E402
+from tests.radar_de_mentira import Mancha, dibujos, lluvia, png  # noqa: E402
 from tools import radar_archivo, radar_examen as ex, radar_nueva as rn, radar_plan as plan, tormentas_ajuste as ajuste  # noqa: E402
 
 HORA = datetime(2026, 12, 29, 18, 0, tzinfo=timezone.utc)
@@ -80,7 +80,7 @@ def test_la_cuenta_hecha_a_mano():
 def test_de_las_imagenes_guardadas_a_la_cuenta(tmp_path, capsys):
     archivo, radar = radar_archivo.Archivo(tmp_path / "radar"), plan.RADARES["PIU"]
     seca = png("PIU", lluvia("PIU", [], 0))
-    for m in [*range(-30 * 60, -60, 60), *range(-60, 360, 10)]:
+    for m in [*range(-54 * 60, -60, 60), *range(-60, 360, 10)]:
         cuerpo = png("PIU", lluvia("PIU", NACE, m)) if m >= 60 else seca
         archivo.pone("PIU", HORA + m * MINUTO, cuerpo, HORA + (m + 9) * MINUTO, radar.escala, radar.ancho_mapa)
     archivo.cierra()
@@ -90,6 +90,30 @@ def test_de_las_imagenes_guardadas_a_la_cuenta(tmp_path, capsys):
     r = json.loads(capsys.readouterr().out)
     assert r["ilegibles"] == 0 and r["lluvia"]["llegaron"] > 0 and r["lluvia"]["avisos"]["movida"]["dijoYLlego"] == 0
     assert r["lluvia"]["avisos"]["satelite30"]["dijoYLlego"] == r["lluvia"]["llegaron"] and r["lluvia"]["dias"] == ["2026-12-29"]
+
+
+def test_una_lluvia_de_un_dia_entero_no_pasa_por_cerro_ese_dia_y_un_cerro_si():
+    """Dos días de 15 a 15 UTC. En el primero llueve sin parar en un sitio: es la mitad de las horas, y mirando todo junto sería un cerro."""
+    horas = range(-3, 45)
+    junto, aparte = (ex.arma("PIU", dibujos(range(-3, 21), horas, HORA), como) for como in (ex.de_todas, ex.de_los_otros_dias))
+    assert np.nanmax(junto.lluvia[10]) == 0 and np.nanmax(aparte.lluvia[10]) > 1
+    cerro = ex.arma("PIU", dibujos(horas, horas, HORA), ex.de_los_otros_dias)
+    assert max(float(np.nanmax(x)) for x in cerro.lluvia) == 0
+
+
+def test_con_un_solo_dia_no_se_sabe_que_es_cerro_y_lo_dice():
+    with pytest.raises(SystemExit, match="sin contar el 2026-12-29 hay imágenes de 0 horas"):
+        ex.arma("PIU", dibujos(range(0), range(0, 20), HORA), ex.de_los_otros_dias)
+
+
+def test_la_cuenta_con_imagenes_de_un_solo_dia_se_niega(tmp_path):
+    archivo, radar, seca = radar_archivo.Archivo(tmp_path / "radar"), plan.RADARES["PIU"], png("PIU", lluvia("PIU", [], 0))
+    for h in (0, 1):
+        archivo.pone("PIU", HORA + timedelta(hours=h), seca, HORA + timedelta(hours=h, minutes=9), radar.escala, radar.ancho_mapa)
+    archivo.cierra()
+    rn.guarda(satelite(lambda m: 40, range(0, 60, 30)), tmp_path / "p.npz")
+    with pytest.raises(SystemExit, match="sin contar el 2026-12-29"):
+        rn.main(["cuenta", "--archivo", str(tmp_path / "radar"), "--satelite", str(tmp_path / "p.npz"), "--procesos", "1"])
 
 
 def test_un_pronostico_hecho_con_otra_lista_de_lugares_no_se_usa(tmp_path):

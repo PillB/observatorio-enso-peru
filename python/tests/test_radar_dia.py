@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import zlib
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -11,8 +10,8 @@ np = pytest.importorskip("numpy", reason="necesita requirements-tormentas.txt")
 pytest.importorskip("cv2", reason="necesita requirements-tormentas.txt")
 
 from enso.radar import pronostico as pr  # noqa: E402
-from tests.radar_de_mentira import Mancha, lluvia, png  # noqa: E402
-from tools import radar_archivo, radar_dia as rd, radar_dibujo as dibujo, radar_examen as ex, radar_plan as plan  # noqa: E402
+from tests.radar_de_mentira import Mancha, dibujos, lluvia, png  # noqa: E402
+from tools import radar_archivo, radar_dia as rd, radar_examen as ex, radar_plan as plan  # noqa: E402
 
 HORA = datetime(2026, 12, 29, 18, 0, tzinfo=timezone.utc)
 MINUTO = timedelta(minutes=1)
@@ -161,24 +160,15 @@ def test_lo_que_es_cerro_se_sabe_solo_con_lo_de_antes_del_rato(guardadas):
         corre(guardadas, "2026-12-29T10:00")
 
 
-def _dibujos(mojadas: range, horas: range) -> dict[datetime, bytes]:
-    """Una imagen por hora; en las mojadas llueve siempre en el mismo sitio."""
-    radar, alto = plan.RADARES["PIU"], dibujo.PANEL[1] - dibujo.PANEL[0]
-    seca = np.zeros((alto, radar.ancho_mapa), np.uint8)
-    mojada = seca.copy()
-    mojada[400:460, 500:560] = radar.escala.desde + 2
-    return {HORA + timedelta(hours=h): zlib.compress((mojada if h in mojadas else seca).tobytes(), 1) for h in horas}
-
-
 def test_una_lluvia_que_dura_no_pasa_por_cerro_en_el_dia_que_se_cuenta():
     """30 horas lloviendo en el mismo sitio, después de 24 secas. Mirando todo junto sería un cerro; el programa en vivo todavía la veía."""
-    dibujos = _dibujos(range(0, 30), range(-24, 30))
-    junto, aparte = ex.arma("PIU", dibujos), ex.arma("PIU", dibujos, fijo_hasta=HORA)
+    hay = dibujos(range(0, 30), range(-24, 30), HORA)
+    junto, aparte = ex.arma("PIU", hay), ex.arma("PIU", hay, ex.de_antes(HORA))
     assert np.nanmax(junto.lluvia[-1]) == 0 and np.nanmax(aparte.lluvia[-1]) > 1
 
 
 def test_un_cerro_de_antes_no_cuenta_como_lluvia():
-    s = ex.arma("PIU", _dibujos(range(-24, 5), range(-24, 5)), fijo_hasta=HORA)
+    s = ex.arma("PIU", dibujos(range(-24, 5), range(-24, 5), HORA), ex.de_antes(HORA))
     assert np.nanmax(s.lluvia[-1]) == 0
 
 

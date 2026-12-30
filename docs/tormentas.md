@@ -153,7 +153,7 @@ aviso de 3 a 6 horas; esta, cuánto vale un pronóstico propio del radar para la
 `python/tools/radar_examen.py`, y las críticas están en D11.
 
 `python/tools/radar_dia.py` cuenta cómo le fue en un rato dado (un día de prueba, una tormenta), en las capitales de distrito: qué anunció, qué vio después el
-radar, y qué habría acertado dejar la lluvia donde estaba. No da porcentajes: un día no alcanza. Lo que es cerro lo decide con los 7 días de antes.
+radar, y qué habría acertado dejar la lluvia donde estaba. No da porcentajes: un día no alcanza. Lo que es cerro lo decide con las imágenes de antes, hasta 7 días. `radar_nueva.py` cuenta, donde no llovía, quién avisó la lluvia que llegó: moverla o el pronóstico por satélite.
 
 - **La sección sale siempre, en Piura y en Lima.** Muestra la hora de la imagen, lo que llueve ahora, hacia dónde va cada mancha, a qué velocidad, si crece, y a
   qué hora llegaría. Lo que deciden las pruebas es si además se dice un porcentaje, y hasta cuántos minutos.

@@ -9,6 +9,7 @@ El primer día del radar mostró su punto débil: de 555 veces que llegó lluvia
 | R2 | Contarlo solo con el satélite le da ventaja al satélite. Lo que decide es la cuenta contra el radar, que es otro instrumento, con la regla de abajo escrita antes de correrla | Abajo |
 | R3 | Otras rutas: ajustar un porcentaje propio con el radar, que con pocos días de lluvia aprendería esos días, y un modelo de imágenes entrenado, que necesita años de radar que no hay. Quedan fuera por ahora | Sin prueba: razonamiento |
 | R4 | Cada pronóstico se compara con el que ya había salido a esa hora: el del satélite tarda 10 minutos más. Los días que el modelo ya vio se rechazan, y los lugares sin dato no cuentan como «no llueve» | `test_solo_se_usa_el_pronostico_que_ya_habia_salido`, `test_un_dia_que_el_modelo_ya_vio_no_se_usa`, `test_ni_lo_que_llega_enseguida_ni_los_lugares_sin_dato_entran` |
+| R4, en la Mac | La primera versión decidía qué es cerro con los días de antes, y la Mac guarda imágenes desde el 25 de diciembre: no hay días de antes. Se decide para cada día con los demás. Un cerro está todos los días; una lluvia larga de uno solo no se borra a sí misma | `test_una_lluvia_de_un_dia_entero_no_pasa_por_cerro_ese_dia_y_un_cerro_si`, `test_la_cuenta_con_imagenes_de_un_solo_dia_se_niega` |
 | R5 y R6 | `radar_nueva.py`, en dos partes: el pronóstico por satélite se rehace en cualquier computadora y pesa 11 KB; la cuenta corre donde están las imágenes del SENAMHI, que no salen de ahí | `test_radar_nueva.py` |
 
 ## Contado con el satélite, cinco días nuevos (R1)
