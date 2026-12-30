@@ -33,11 +33,12 @@ const cuenta = (titulo, filas, c) => html`<table class="tb-tabla tb-vias-cuenta"
 const deptosDe = ({ deptos }) => [...deptos].filter(([, v]) => totalDe(v)).map(([codigo, v]) => ({ codigo, nombre: DEP_NAMES[codigo], boton: true, ...v }))
   .sort((a, b) => b.cerrados - a.cerrados || b.restringidos - a.restringidos || a.nombre.localeCompare(b.nombre, 'es'));
 
-/** ``depto``: vacío, todo el país. ``pie``: los botones de siempre. */
+/** ``depto``: vacío, todo el país. ``pie``: los botones de siempre. ``data-vias`` distingue la lista de cada lugar: al cambiar de lugar es otra y
+ * empieza desde arriba; al actualizarse es la misma y no se mueve (redibujo.js). */
 export function panelVias({ capa, depto }, ahora, pie) {
   if (capa.falta) return html`<h3>Vías nacionales</h3><p class="tb-vacio">Sin dato: ${capa.motivo}</p>${pie}`;
   const donde = depto ? DEP_NAMES[depto] : 'Todo el Perú', c = depto ? capa.deptos.get(depto) || NADA : capa.pais, suyas = capa.cerradas.filter((x) => !depto || x.depto === depto);
   return html`<h3>${donde} <small>vías nacionales</small></h3>${cifras(c)}
-    <div class="tb-corre tb-vias-corre" tabindex="0" role="region" aria-label="Vías cerradas y cuenta por lugar, ${donde}">${cerradas(suyas, c, ahora, Boolean(depto))}
+    <div class="tb-corre tb-vias-corre" data-vias="${depto || 'PE'}" tabindex="0" role="region" aria-label="Vías cerradas y cuenta por lugar, ${donde}">${cerradas(suyas, c, ahora, Boolean(depto))}
     ${depto ? cuenta('Provincia', capa.provincias(depto), c) : cuenta('Departamento', deptosDe(capa), c)}</div>${pie}`;
 }

@@ -41,6 +41,8 @@ tránsito restringido, y validar las sumas, «porque no están cuadrando».
 | Sin reporte de hoy, un 0 se lee como «todo abierto» | Fixed: dice «Sin dato», `sin reporte de hoy no se pone un cero` |
 | Los conteos por provincia se repiten en el detalle común | Fixed: `los conteos por provincia no repiten filas en el detalle común` |
 | Un número armado por la persona sobre la capa de vías pierde su lista | Fixed: conserva la suya, `otro número sobre la misma capa conserva su lista` |
+| Al tocar un departamento desde el final de la lista, la suya queda a media altura | Fixed: lo halló la revisión de otra sesión. `test_el_panel_de_vias_muestra_todo_sin_salirse_de_lado` |
+| Al actualizarse, la lista salta mientras alguien la lee | Fixed: `test_al_actualizarse_la_lista_de_vias_no_se_mueve` |
 
 ## Lo que se cede
 
