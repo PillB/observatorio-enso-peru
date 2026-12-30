@@ -112,7 +112,7 @@ FONTCONFIG_FILE=/ruta/a/fonts.conf python -m pytest -q -n 4 -m browser tests/tes
 
 ## Una pantalla nueva
 
-Por ejemplo la de alimentos, que todavía no está en GitHub. Para que sirva en todos los estilos:
+Si es una subpestaña con sus propias secciones, se declaran y «Personalizar» funciona ahí: [cómo](subpestanas.md#una-subpestaña-con-personalizar). Para que sirva en todos los estilos:
 
 - Usar las variables de color de la página, sin colores escritos a mano, y las piezas que ya existen: `.tb-panel`, `.tb-tema`, `.tb-kpi`, `.tb-num`, `.tb-btn`.
 - Tamaños en `rem` y letra heredada.

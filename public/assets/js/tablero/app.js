@@ -108,7 +108,7 @@ const mapa = mapaVivo({ raiz: () => $('#pantallas [data-aparte="mapa"]'), limite
 /** Qué capa y qué días muestra el mapa de «Lo que viene». */
 let previsto = { capa: 'lluvia-viene', dia: JUNTOS };
 const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
-const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
+const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS, empieza: (sub, caja) => propia.empiezaOtra(sub, caja), termina: () => propia.terminaOtra() });
 const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const APILADAS = '(max-width: 1099px), (max-height: 539px)';
@@ -123,7 +123,7 @@ function aspecto(pref) {
   if (clave !== conAspecto) pon(document.documentElement, son);
   conAspecto = clave;
 }
-const propia = personal({ aspecto, sitio: delSitio, dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => leer.cumple(APILADAS), pide: leer.pide, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
+const propia = personal({ aspecto, sitio: delSitio, dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => leer.cumple(APILADAS), pide: leer.pide, papel: () => enPapel, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
 const atencion = efectos({ raiz: $('#pantallas'), voz: $('#anuncio'), puestos: () => (lasQueVe(c.estado().acceso).includes(1) ? propia.efectos() : []) }); // quien no abre «Cómo amaneció» tampoco oye sus cambios
 const ahora = () => Date.now() + c.estado().desfase;
 

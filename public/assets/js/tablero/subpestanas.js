@@ -2,6 +2,9 @@
 // publico/: nada más cambia. Cómo se escribe el módulo, en docs/tablero/subpestanas.md.
 //
 //   { id: 'ejemplo', nombre: 'Ejemplo', carga: () => import('./publico/ejemplo.js'), estilo: 'ejemplo.css' },
+//
+// Con ``pantalla`` además tiene «Personalizar», con lo suyo guardado aparte: secciones de izquierda a derecha, con su ancho normal y su mínimo en partes de 100.
+//   pantalla: { secciones: [{ id: 'ej-temas', nombre: 'Temas', normal: 45, minimo: 30 }, …], listas: [{ id: 'temas', nombre: 'Los temas' }] },
 
 export const SUBPESTANAS = [
   { id: 'tormentas', nombre: 'Tormentas', carga: () => import('./publico/tormentas.js'), estilo: 'tormentas.css' },
