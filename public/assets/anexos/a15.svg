@@ -187,9 +187,9 @@
   </g>
   <g class="ar-edge" id="a15-e-8" data-edge="8" data-from="cdc" data-to="lento" tabindex="0">
     <title>8. CDC Perú (MINSA): boletines → Boletín lento (tablero-lento.yml): boletín de leptospirosis.</title>
-    <path class="ar-e ar-e-data" d="M326 1476 L354 1476 Q360 1476 360 1470 L360 720 Q360 714 366 714 L402 714" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="360" cy="1095" r="9"/>
-    <text class="ar-t" x="360" y="1098.8" font-size="10.5" text-anchor="middle">8</text>
+    <path class="ar-e ar-e-data" d="M326 1476 L354 1476 Q360 1476 360 1470 L360 744 Q360 738 366 738 L402 738" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="360" cy="1107" r="9"/>
+    <text class="ar-t" x="360" y="1110.8" font-size="10.5" text-anchor="middle">8</text>
   </g>
   <g class="ar-edge" id="a15-e-9" data-edge="9" data-from="lento" data-to="externo" tabindex="0">
     <title>9. Boletín lento (tablero-lento.yml) → Datos externos (tablero.yml): sus cifras, por la caché.</title>
@@ -205,31 +205,31 @@
   </g>
   <g class="ar-edge" id="a15-e-11" data-edge="11" data-from="modelos" data-to="prospectiva" tabindex="0">
     <title>11. ECMWF, SONICS y SILVIA → Lo que viene (tablero-prospectiva.yml): corridas y capas nuevas.</title>
-    <path class="ar-e ar-e-data" d="M326 1632 L366 1632 Q372 1632 372 1626 L372 942 Q372 936 378 936 L402 936" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="372" cy="1284" r="9"/>
-    <text class="ar-t" x="372" y="1287.8" font-size="10.5" text-anchor="middle">11</text>
+    <path class="ar-e ar-e-data" d="M326 1632 L366 1632 Q372 1632 372 1626 L372 990 Q372 984 378 984 L402 984" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="372" cy="1308" r="9"/>
+    <text class="ar-t" x="372" y="1311.8" font-size="10.5" text-anchor="middle">11</text>
   </g>
   <g class="ar-edge" id="a15-e-12" data-edge="12" data-from="prospectiva" data-to="ecmwf-b" tabindex="0">
     <title>12. Lo que viene (tablero-prospectiva.yml) → Rama data-ecmwf: corrida recortada al Perú. Se guarda aunque el documento no salga. Si la corrida nueva no llegó, de aquí sale la anterior.</title>
-    <path class="ar-e ar-e-data" d="M682 984 L720 984 Q726 984 726 978 L726 498 Q726 492 732 492 L758 492" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="726" cy="738" r="9"/>
-    <text class="ar-t" x="726" y="741.8" font-size="10.5" text-anchor="middle">12</text>
+    <path class="ar-e ar-e-data" d="M682 1032 L720 1032 Q726 1032 726 1026 L726 498 Q726 492 732 492 L758 492" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="726" cy="762" r="9"/>
+    <text class="ar-t" x="726" y="765.8" font-size="10.5" text-anchor="middle">12</text>
   </g>
   <g class="ar-edge" id="a15-e-13" data-edge="13" data-from="prospectiva" data-to="contratos" tabindex="0">
     <title>13. Lo que viene (tablero-prospectiva.yml) → Contrato de cada documento: tablero-prospectiva/1.</title>
-    <path class="ar-e ar-e-data" d="M682 888 L714 888 Q720 888 720 882 L720 300 Q720 294 726 294 L758 294" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="720" cy="591" r="9"/>
-    <text class="ar-t" x="720" y="594.8" font-size="10.5" text-anchor="middle">13</text>
+    <path class="ar-e ar-e-data" d="M682 936 L714 936 Q720 936 720 930 L720 300 Q720 294 726 294 L758 294" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="720" cy="615" r="9"/>
+    <text class="ar-t" x="720" y="618.8" font-size="10.5" text-anchor="middle">13</text>
   </g>
   <g class="ar-edge" id="a15-e-14" data-edge="14" data-from="sala" data-to="dengue" tabindex="0">
     <title>14. CDC Perú: dengue por distrito → Dengue (tablero-dengue.yml): casos por distrito y semana.</title>
-    <path class="ar-e ar-e-data" d="M326 1812 L372 1812 Q378 1812 378 1806 L378 1170 Q378 1164 384 1164 L402 1164" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="1488" r="9"/>
-    <text class="ar-t" x="378" y="1491.8" font-size="10.5" text-anchor="middle">14</text>
+    <path class="ar-e ar-e-data" d="M326 1812 L372 1812 Q378 1812 378 1806 L378 1212 Q378 1206 384 1206 L402 1206" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="1509" r="9"/>
+    <text class="ar-t" x="378" y="1512.8" font-size="10.5" text-anchor="middle">14</text>
   </g>
   <g class="ar-edge" id="a15-e-15" data-edge="15" data-from="dengue" data-to="contratos" tabindex="0">
     <title>15. Dengue (tablero-dengue.yml) → Contrato de cada documento: listas nuevas y su resumen.</title>
-    <path class="ar-e ar-e-data" d="M682 1164 L708 1164 Q714 1164 714 1158 L714 342 Q714 336 720 336 L758 336" marker-end="url(#a15-m-data)"/>
+    <path class="ar-e ar-e-data" d="M682 1206 L708 1206 Q714 1206 714 1200 L714 342 Q714 336 720 336 L758 336" marker-end="url(#a15-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="736" cy="336" r="9"/>
     <text class="ar-t" x="736" y="339.8" font-size="10.5" text-anchor="middle">15</text>
   </g>
@@ -464,9 +464,9 @@
     <text class="ar-chip-t" x="491.2" y="579.5" font-size="10">actions/cache</text>
   </g>
   <g class="ar-node-g" id="a15-n-lento" data-node="lento">
-    <title>Boletín lento (tablero-lento.yml). Una vez al día busca una edición nueva del boletín de leptospirosis, que tarda más de 7 minutos en bajar, y deja sus cifras en la caché. Si no hay edición nueva, termina en menos de un minuto. No envía nada. programado a las 04:34 de Lima. Tecnología: ext_lento.py.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="625.5" width="280" height="178.4" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="633.5" width="4" height="162.4" rx="2"/>
+    <title>Boletín lento (tablero-lento.yml). Una vez al día busca una edición nueva del boletín de leptospirosis, que tarda más de 7 minutos en bajar, y deja sus cifras en la caché. Si no hay edición nueva, termina en menos de un minuto. En enero también completa, con el Observatorio del CDC, las semanas de leptospirosis del año anterior. No envía nada. programado a las 04:34 de Lima. Tecnología: ext_lento.py.</title>
+    <rect class="ar-node ar-g-pipeline" x="402" y="625.5" width="280" height="223.9" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="633.5" width="4" height="207.9" rx="2"/>
     <rect class="ar-tile ar-f-pipeline" x="414" y="635.5" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-pipeline" transform="translate(417 638.5)"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></g>
     <text class="ar-t" x="452" y="650" font-size="12.5">Boletín lento</text>
@@ -475,48 +475,51 @@
     <text class="ar-s" x="414" y="702.1" font-size="11">boletín de leptospirosis, que tarda más de 7</text>
     <text class="ar-s" x="414" y="717.3" font-size="11">minutos en bajar, y deja sus cifras en la</text>
     <text class="ar-s" x="414" y="732.4" font-size="11">caché. Si no hay edición nueva, termina en</text>
-    <text class="ar-s" x="414" y="747.6" font-size="11">menos de un minuto. No envía nada.</text>
-    <text class="ar-m" x="414" y="766.8" font-size="10.5">programado a las 04:34 de Lima</text>
-    <rect class="ar-chip" x="414" y="775.9" width="73.8" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="787.9" font-size="10">ext_lento.py</text>
+    <text class="ar-s" x="414" y="747.6" font-size="11">menos de un minuto. En enero también</text>
+    <text class="ar-s" x="414" y="762.8" font-size="11">completa, con el Observatorio del CDC, las</text>
+    <text class="ar-s" x="414" y="778" font-size="11">semanas de leptospirosis del año anterior. No</text>
+    <text class="ar-s" x="414" y="793.2" font-size="11">envía nada.</text>
+    <text class="ar-m" x="414" y="812.3" font-size="10.5">programado a las 04:34 de Lima</text>
+    <rect class="ar-chip" x="414" y="821.4" width="73.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="833.4" font-size="10">ext_lento.py</text>
   </g>
   <g class="ar-node-g" id="a15-n-prospectiva" data-node="prospectiva">
     <title>Lo que viene (tablero-prospectiva.yml). Baja las corridas del ECMWF que falten, lee los dos modelos del SENAMHI y arma los próximos 14 días. La probabilidad de más de 20 mm sale corregida con lo que midieron los pluviómetros. Compara la lluvia dicha con la medida; con pocos días, lo dice. 04:40, 06:25, 16:40 y 18:25 de Lima, por GitHub y por el reloj de n8n. Tecnología: prospectiva.py.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="833.9" width="280" height="208.1" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="841.9" width="4" height="192.1" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="843.9" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 846.9)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
-    <text class="ar-t" x="452" y="858.4" font-size="12.5">Lo que viene</text>
-    <text class="ar-t" x="452" y="874.6" font-size="12.5">(tablero-prospectiva.yml)</text>
-    <text class="ar-s" x="414" y="895.3" font-size="11">Baja las corridas del ECMWF que falten, lee</text>
-    <text class="ar-s" x="414" y="910.5" font-size="11">los dos modelos del SENAMHI y arma los</text>
-    <text class="ar-s" x="414" y="925.6" font-size="11">próximos 14 días. La probabilidad de más de</text>
-    <text class="ar-s" x="414" y="940.8" font-size="11">20 mm sale corregida con lo que midieron los</text>
-    <text class="ar-s" x="414" y="956" font-size="11">pluviómetros. Compara la lluvia dicha con la</text>
-    <text class="ar-s" x="414" y="971.2" font-size="11">medida; con pocos días, lo dice.</text>
-    <text class="ar-m" x="414" y="990.4" font-size="10.5">04:40, 06:25, 16:40 y 18:25 de Lima, por</text>
-    <text class="ar-m" x="414" y="1004.9" font-size="10.5">GitHub y por el reloj de n8n</text>
-    <rect class="ar-chip" x="414" y="1013.9" width="86" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="1025.9" font-size="10">prospectiva.py</text>
-    <a class="ar-annex" href="a3.svg" data-annex="a3"><title>Anexo A3: n8n en la nube (AWS): segunda copia y flujos auxiliares</title><rect class="ar-tag" x="646.6" y="840.9" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="660.3" y="853.4" font-size="10.5" text-anchor="middle">A3</text></a>
+    <rect class="ar-node ar-g-pipeline" x="402" y="879.4" width="280" height="208.1" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="887.4" width="4" height="192.1" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="889.4" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 892.4)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
+    <text class="ar-t" x="452" y="903.9" font-size="12.5">Lo que viene</text>
+    <text class="ar-t" x="452" y="920.2" font-size="12.5">(tablero-prospectiva.yml)</text>
+    <text class="ar-s" x="414" y="940.8" font-size="11">Baja las corridas del ECMWF que falten, lee</text>
+    <text class="ar-s" x="414" y="956" font-size="11">los dos modelos del SENAMHI y arma los</text>
+    <text class="ar-s" x="414" y="971.2" font-size="11">próximos 14 días. La probabilidad de más de</text>
+    <text class="ar-s" x="414" y="986.4" font-size="11">20 mm sale corregida con lo que midieron los</text>
+    <text class="ar-s" x="414" y="1001.5" font-size="11">pluviómetros. Compara la lluvia dicha con la</text>
+    <text class="ar-s" x="414" y="1016.7" font-size="11">medida; con pocos días, lo dice.</text>
+    <text class="ar-m" x="414" y="1035.9" font-size="10.5">04:40, 06:25, 16:40 y 18:25 de Lima, por</text>
+    <text class="ar-m" x="414" y="1050.4" font-size="10.5">GitHub y por el reloj de n8n</text>
+    <rect class="ar-chip" x="414" y="1059.5" width="86" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="1071.5" font-size="10">prospectiva.py</text>
+    <a class="ar-annex" href="a3.svg" data-annex="a3"><title>Anexo A3: n8n en la nube (AWS): segunda copia y flujos auxiliares</title><rect class="ar-tag" x="646.6" y="886.4" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="660.3" y="898.9" font-size="10.5" text-anchor="middle">A3</text></a>
   </g>
   <g class="ar-node-g" id="a15-n-dengue" data-node="dengue">
     <title>Dengue (tablero-dengue.yml). Comprueba que los distritos sumen el total nacional y calcula dos listas para cuatro semanas: dónde se esperan más casos y dónde puede empezar un brote. Es un pronóstico propio, no una lista oficial. programado a las 14:20 y 20:40 de Lima. Tecnología: dengue.py, den_modelo.py.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="1071.9" width="280" height="178.4" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="1079.9" width="4" height="162.4" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="1081.9" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 1084.9)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
-    <text class="ar-t" x="452" y="1101.4" font-size="12.5">Dengue (tablero-dengue.yml)</text>
-    <text class="ar-s" x="414" y="1133.4" font-size="11">Comprueba que los distritos sumen el total</text>
-    <text class="ar-s" x="414" y="1148.5" font-size="11">nacional y calcula dos listas para cuatro</text>
-    <text class="ar-s" x="414" y="1163.7" font-size="11">semanas: dónde se esperan más casos y</text>
-    <text class="ar-s" x="414" y="1178.9" font-size="11">dónde puede empezar un brote. Es un</text>
-    <text class="ar-s" x="414" y="1194.1" font-size="11">pronóstico propio, no una lista oficial.</text>
-    <text class="ar-m" x="414" y="1213.3" font-size="10.5">programado a las 14:20 y 20:40 de Lima</text>
-    <rect class="ar-chip" x="414" y="1222.3" width="65.1" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="1234.3" font-size="10">dengue.py</text>
-    <rect class="ar-chip" x="484.1" y="1222.3" width="88.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="490.1" y="1234.3" font-size="10">den_modelo.py</text>
+    <rect class="ar-node ar-g-pipeline" x="402" y="1117.5" width="280" height="178.4" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="1125.5" width="4" height="162.4" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="1127.5" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 1130.5)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
+    <text class="ar-t" x="452" y="1147" font-size="12.5">Dengue (tablero-dengue.yml)</text>
+    <text class="ar-s" x="414" y="1178.9" font-size="11">Comprueba que los distritos sumen el total</text>
+    <text class="ar-s" x="414" y="1194.1" font-size="11">nacional y calcula dos listas para cuatro</text>
+    <text class="ar-s" x="414" y="1209.3" font-size="11">semanas: dónde se esperan más casos y</text>
+    <text class="ar-s" x="414" y="1224.4" font-size="11">dónde puede empezar un brote. Es un</text>
+    <text class="ar-s" x="414" y="1239.6" font-size="11">pronóstico propio, no una lista oficial.</text>
+    <text class="ar-m" x="414" y="1258.8" font-size="10.5">programado a las 14:20 y 20:40 de Lima</text>
+    <rect class="ar-chip" x="414" y="1267.9" width="65.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="1279.9" font-size="10">dengue.py</text>
+    <rect class="ar-chip" x="484.1" y="1267.9" width="88.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="490.1" y="1279.9" font-size="10">den_modelo.py</text>
   </g>
   <g class="ar-node-g" id="a15-n-contratos" data-node="contratos">
     <title>Contrato de cada documento. Un esquema JSON y reglas de sentido: un hueco dice su motivo y no lleva número, ninguna hora es futura, nada «vigente» con datos viejos. Lo que no cumple no se envía ni se guarda. Tecnología: validar.py, JSON Schema.</title>
