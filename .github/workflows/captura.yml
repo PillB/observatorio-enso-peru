@@ -1,0 +1,72 @@
+# Captura de una vez para comparar lo que muestra el Tablero con sus datos. Rama temporal: no se une y se borra al terminar.
+# No usa secretos, no envía nada al sitio y lo que imprime va cifrado.
+name: captura-auditoria
+on:
+  push:
+    branches: [tmp-auditoria-captura]
+permissions:
+  contents: read
+jobs:
+  captura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -q --no-cache-dir -r python/requirements-tablero.txt playwright==1.66.1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Memoria de la corrida anterior
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-${{ github.run_id }}-x
+          restore-keys: enso-tablero-estado-
+      - name: Boletines lentos
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/tablero-lento.json
+          key: enso-tablero-lento-${{ github.run_id }}-x
+          restore-keys: enso-tablero-lento-
+      - name: Lo externo, con lo que respondió cada fuente
+        timeout-minutes: 8
+        working-directory: python
+        run: |
+          mkdir -p "$RUNNER_TEMP/t"
+          PYTHONPATH=. python ../captura/externo_grabado.py "$RUNNER_TEMP/t/crudo" --out "$RUNNER_TEMP/t/externo.json" --estado "$RUNNER_TEMP/tablero-estado.json" --lento "$RUNNER_TEMP/tablero-lento.json" --reporte "$RUNNER_TEMP/t/reporte.json" --modo real || true
+          cp "$RUNNER_TEMP/tablero-estado.json" "$RUNNER_TEMP/tablero-lento.json" "$RUNNER_TEMP/t/" || true
+      - name: Lo que viene
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          R="https://github.com/${GITHUB_REPOSITORY}"
+          git clone -q --depth 1 --branch data-ecmwf "$R" "$RUNNER_TEMP/ecmwf"
+          git clone -q --depth 1 --branch data-estaciones "$R" "$RUNNER_TEMP/estaciones"
+          cd python && python -m enso.tablero.prospectiva --corridas "$RUNNER_TEMP/ecmwf" --estaciones "$RUNNER_TEMP/estaciones" --salida "$RUNNER_TEMP/t/prospectiva.json" || true
+      - name: Lo publicado
+        run: |
+          mkdir -p "$RUNNER_TEMP/t/vivo" && cd "$RUNNER_TEMP/t/vivo"
+          S=https://enso-peru.pages.dev
+          for u in api/tablero/publico api/tablero/tormentas api/tablero/radar api/tablero/salud tablero/dengue/lista.json tablero/dengue/resumen.json tablero/estaciones/pluviometros.json tablero/estaciones/desbordes.json data/feed.json data/boletin.json data/dashboard.json data/sources.json data/run-report.json data/boletin-correo.html data/boletin.xml data/csv/boletin-avisos.csv data/csv/boletin-departamentos.csv data/csv/escenario-distritos.csv data/escenario-distritos.json; do
+            curl -sS --max-time 40 -o "$(echo $u | tr / _)" -w "%{http_code} $u\n" "$S/$u" || true
+          done
+      - name: Lo que se ve
+        timeout-minutes: 20
+        run: |
+          python -m playwright install --with-deps chromium > /dev/null
+          python captura/mira.py "$RUNNER_TEMP/t"
+      - name: Cifrar e imprimir
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP" && du -sh t/* && find t/crudo -size +6M -printf '%s %f\n' -delete || true
+          tar cf - t/vistas t/vistas.json t/externo.json t/prospectiva.json t/reporte.json t/vivo t/sitio 2>/dev/null | xz -T0 -6 > a.txz
+          tar cf - t/crudo t/tablero-estado.json t/tablero-lento.json 2>/dev/null | xz -T0 -6 > b.txz
+          for x in a b; do
+            openssl cms -encrypt -binary -aes256 -outform DER -in $x.txz -out $x.cms "$GITHUB_WORKSPACE/captura/cert.pem"
+            ls -l $x.cms; echo "INICIO-$x $(sha256sum < $x.cms)"; base64 -w 4000 $x.cms | sed "s/^/$x:/"; echo "FIN-$x"
+          done
