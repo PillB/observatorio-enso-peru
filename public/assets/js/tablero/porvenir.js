@@ -259,9 +259,12 @@ function emergencias(filas, hoy) {
   return [...new Map(son.map((x) => [x.titulo, x])).values()];
 }
 
+/** Un departamento cuenta por un solo lugar, y un deslizamiento pide una de cada diez cuencas: sin decirlo, los dos números parecen lo mismo. */
+const RIOS_EN_ROJO = 'departamentos con al menos un centro de salud o una vía junto a un río en rojo';
+
 const NUMEROS = {
   enfermedades: (l) => [brotes(l), concentra(l)],
-  inundacion: (l) => [ciudades(l), departamentos(l, 'rios-rojo', 'rios-viene', 'departamentos con ríos en rojo', 3)],
+  inundacion: (l) => [ciudades(l), { ...departamentos(l, 'rios-rojo', 'rios-viene', RIOS_EN_ROJO, 3), lejos: 'departamentos con ríos en rojo' }],
   huaicos: (l) => [departamentos(l, 'deslizamientos', 'masa-viene', 'departamentos con deslizamientos en naranja o rojo', 2)],
   servicios: (l) => [expuesto(l, 'km-vias', 'km_vias', 'km de vía nacional junto a ríos en rojo')],
   sanitario: (l, camas) => [expuesto(l, 'centros-salud', 'establecimientos_salud', 'centros de salud junto a ríos en rojo'), sinHolgura(l, camas)],
@@ -269,7 +272,8 @@ const NUMEROS = {
 
 const SOLO = { ciudades: 'ciudad', departamentos: 'departamento', distritos: 'distrito', centros: 'centro' };
 /** «1 departamento con ríos en rojo», y no «1 departamentos». */
-const enUno = (x) => (x.grande === '1' ? { ...x, que: x.que.replace(/^(ciudades|departamentos|distritos|centros)\b/, (y) => SOLO[y]).replace(' están en ', ' está en ') } : x);
+const deUno = (que) => que.replace(/^(ciudades|departamentos|distritos|centros)\b/, (y) => SOLO[y]).replace(' están en ', ' está en ');
+const enUno = (x) => (x.grande === '1' ? { ...x, que: deUno(x.que), ...(x.lejos && { lejos: deUno(x.lejos) }) } : x);
 
 /** La luz del tema: el peor nivel de su modelo oficial. En verde pero con lluvia fuerte probable no lleva ninguna: diría «Sin peligro» junto a un 49 %. */
 function luzPrevista(numeros) {
