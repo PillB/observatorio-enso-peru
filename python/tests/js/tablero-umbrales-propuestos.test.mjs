@@ -7,7 +7,9 @@ import { alcanzan, cambios, deHistoria, par, percentil, porAzar } from '../../..
 import { completa, conHuecos, hastaLaFecha, todo, umbralesDe } from '../../../docs/tablero/umbrales/genera.mjs';
 import { conUmbrales, fichasDe } from '../../../docs/tablero/umbrales/pon-umbrales.mjs';
 import { datosDe, loQuePide } from '../../../docs/tablero/umbrales/saca-datos.mjs';
+import { afuera } from '../../../public/assets/js/tablero/modelo1.js';
 import { MEDIDAS } from '../../../public/assets/js/tablero/medidas.js';
+import { cincoTemas } from '../../../public/assets/js/tablero/temas.js';
 import { UMBRALES } from '../../../public/assets/js/tablero/umbrales-datos.js';
 import { SUSTENTO } from '../../../public/assets/js/tablero/umbrales-sustento.js';
 import { cuantoCambio, gradoDe, gradoDelTema, nivelDeHoy, plazoDe } from '../../../public/assets/js/tablero/umbrales.js';
@@ -200,4 +202,32 @@ test('si la página cambió de forma o trae un indicador nuevo, no se escribe na
   const html = (id) => `<script>window.DATOS={"kpis":[{"id":"${id}"}]};</script></style>`;
   assert.throws(() => conUmbrales(html('nuevo'), { otro: {} }), /Fichas sin umbral en umbrales.json: nuevo/);
   assert.throws(() => conUmbrales(html('a'), { a: {} }), /La página cambió/);
+});
+
+// --- Los números que cuentan lugares, desde el documento que llega y no con el cambio armado a mano
+const EXTERNO = JSON.parse(readFileSync(new URL('../../../docs/tablero/contrato/ejemplos/externo.json', import.meta.url), 'utf8')), AHORA = Date.parse('2027-01-04T12:10:00Z');
+/** `eran` lugares siguen en naranja, `mas` pasaron de amarillo a naranja y `quietos` siguen en amarillo. En un aviso, el nivel del dato anterior viene en su escala, que empieza en 1. */
+function lugares(familia, dimension, clase, { eran, mas, quietos = 0, valor = 2 }) {
+  const uno = (k, hoy, antes) => { const codigo = `20${String(k).padStart(4, '0')}`; return { id: `${familia}:${codigo}`, familia, dimension, nombre: familia, unidad: 'nivel', fuente: 'f', ambito: { nivel: 'distrito', codigo, nombre: codigo }, valor, denominador: null, enlace: null, motivo: null, nivel: { rango: hoy, texto: 'x', escala: 'x', original: hoy }, datosHasta: '2027-01-04T12:00:00Z', estado: 'vigente', anterior: { valor: antes + (clase === 'aviso' ? 1 : 0), datosHasta: '2027-01-03T12:00:00Z' } }; };
+  return Array.from({ length: eran + mas + quietos }, (_, k) => uno(k + 1, k < eran + mas ? 2 : 1, k < eran ? 2 : 1));
+}
+const numeroCon = (id, clase, indicadores) => cincoTemas(afuera({ externo: { ...EXTERNO, indicadores, fuentes: [{ ...EXTERNO.fuentes[0], id: 'f', institucion: 'Una', clase, estado: 'ok' }] }, interno: null, prospectiva: null }, AHORA)).flatMap((t) => t.numeros).find((x) => x.id === id);
+const flecha = (x) => [x.cambio.delta, gradoDe(x, 'peor').grado];
+
+test('la flecha de ríos compara las estaciones de más con las que ya estaban altas, y no con la lectura de una', () => {
+  const con = (valor, eran, mas) => flecha(numeroCon('rios', 'medicion', lugares('rio-estacion', 'rios', 'medicion', { eran, mas, quietos: 20, valor })));
+  for (const valor of [0.4, 2730]) assert.deepEqual([con(valor, 4, 3), con(valor, 20, 3), con(valor, 5, 5)], [[3, 'ambar'], [3, 'gris'], [5, 'roja']], `lectura ${valor}`);
+});
+
+test('la de quebradas, con los distritos que ya estaban en naranja o rojo, y no con todos los que tienen aviso', () => {
+  const con = (eran, mas, quietos) => { const l = lugares('aviso-quebradas', 'quebradas', 'aviso', { eran, mas, quietos }), n = l.length;
+    return flecha(numeroCon('quebradas', 'aviso', [{ ...l[0], id: 'quebradas-distritos:PE', familia: 'quebradas-distritos', unidad: 'distritos', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor: n, anterior: { ...l[0].anterior, valor: n } }, ...l])); };
+  assert.deepEqual([con(10, 12, 200), con(100, 12, 0), con(0, 2, 5)], [[12, 'roja'], [12, 'gris'], [2, 'gris']], 'de 0 a 2 no es duplicarse: se compara con 5');
+});
+
+test('la de lluvia cuenta lugares y no puntos de nivel, y la ventana dice con qué cortes', () => {
+  const x = (eran, mas) => { const l = lugares('aviso-lluvia', 'lluvia', 'aviso', { eran, mas }).map((i, k) => { const codigo = `20${String(k + 1).padStart(2, '0')}`; return { ...i, id: `aviso-lluvia:${codigo}`, ambito: { nivel: 'provincia', codigo, nombre: codigo } }; }); return numeroCon('lluvia', 'aviso', l); };
+  assert.deepEqual([flecha(x(20, 2)), flecha(x(6, 3)), flecha(x(6, 6))], [[2, 'gris'], [3, 'ambar'], [6, 'roja']]);
+  assert.match(gradoDe(x(6, 3), 'peor').dice, /medio desde 50 %, alto desde 100 %/);
+  assert.match(texto(detalleUmbrales(x(6, 3), [])), /cuántos lugares más hay en naranja o rojo: medio desde 50 %, alto desde 100 %/);
 });

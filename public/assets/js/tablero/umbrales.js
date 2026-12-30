@@ -8,7 +8,7 @@ import { UMBRALES } from './umbrales-datos.js';
 
 export const PLAZOS = ['dia', 'semana', 'mes', 'ano'];
 /** Los números que resumen una lista usan los de su total. */
-const DE_OTRO = { rios: 'rio-umbral', quebradas: 'quebradas-distritos', 'huaicos-vias': 'vias', 'victimas-huaicos': 'fallecidos-huaicos', 'victimas-lluvias': 'fallecidos-lluvias' };
+const DE_OTRO = { lluvia: 'lluvia-provincias', rios: 'rio-umbral', quebradas: 'quebradas-distritos', 'huaicos-vias': 'vias', 'victimas-huaicos': 'fallecidos-huaicos', 'victimas-lluvias': 'fallecidos-lluvias' };
 /** Un número sin umbral propio: subir la mitad es medio y duplicarse, alto, con al menos 5 antes. Es el tope de todos los demás. */
 const GENERAL = { cambio: PLAZOS.map(() => [50, 100]), puntos: false, minimo: 5, general: true };
 const GRADOS = ['gris', 'ambar', 'roja'], DICE = { gris: 'cambio bajo', ambar: 'cambio medio', roja: 'cambio alto' };
@@ -25,15 +25,17 @@ export function plazoDe({ cambio: c, variacion, tramo }) {
   return c.i?.anterior ? porDias(diaDe(c.i.datosHasta) - diaDe(c.i.anterior.datosHasta)) : 'dia';
 }
 /** Cuánto cambió, en lo que mide su umbral: puntos o %. Con menos que el mínimo antes, se compara contra el mínimo: de 1 a 2 no es «el doble». */
-export function cuantoCambio({ delta, unidad, i }, u) {
+export function cuantoCambio({ delta, unidad, i, antes: lugares }, u) {
   if (unidad || u.puntos) return Math.abs(delta);
-  const antes = Math.max(Math.abs(i.valor - delta), u.minimo);
+  const antes = lugares === undefined ? Math.max(Math.abs(i.valor - delta), u.minimo) : Math.max(lugares, GENERAL.minimo);
   return antes > 0 ? (Math.abs(delta) / antes) * 100 : Infinity;
 }
+/** El número cuenta lugares en naranja o rojo y su umbral mide el nivel de un lugar: uno y dos puntos no dicen nada de cuántos lugares más hay, así que va el general. */
+export const cuentaLugares = (x) => x.cambio?.antes !== undefined && Boolean(umbralDe(x)?.puntos);
 /** De qué color va la flecha: solo se marca lo que empeora, y según qué tan grande es para su plazo. {grado, dice}. */
 export function gradoDe(x, tono) {
   if (tono !== 'peor') return { grado: 'gris', dice: '' };
-  const u = umbralDe(x) || GENERAL, corte = (u.cambio || GENERAL.cambio)[PLAZOS.indexOf(plazoDe(x))] || GENERAL.cambio[0];
+  const u = (cuentaLugares(x) ? null : umbralDe(x)) || GENERAL, corte = (u.cambio || GENERAL.cambio)[PLAZOS.indexOf(plazoDe(x))] || GENERAL.cambio[0];
   const grado = GRADOS[corte.filter((c) => cuantoCambio(x.cambio, u) >= c).length];
   return { grado, dice: `${DICE[grado]} (medio desde ${enCifra(corte[0], u)}, alto desde ${enCifra(corte[1], u)})` };
 }
@@ -42,6 +44,7 @@ export function gradoDelTema({ mandan }) {
   const son = mandan.filter((x) => x.cambio && (x.cambio.delta > 0) === Boolean(x.cambio.subirEsPeor)).map((x) => GRADOS.indexOf(gradoDe(x, 'peor').grado));
   return GRADOS[son.length ? Math.max(...son) : 1];
 }
+export const cortesDeLugares = () => parDicho(GENERAL.cambio[0], GENERAL);
 const enCifra = (v, { puntos }) => `${String(v).replace('.', ',')}${puntos ? (v === 1 ? ' punto' : ' puntos') : ' %'}`;
 export const parDicho = ([medio, alto], u) => `medio desde ${enCifra(medio, u)}, alto desde ${enCifra(alto, u)}`;
 

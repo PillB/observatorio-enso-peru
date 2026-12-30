@@ -1,6 +1,6 @@
 # 2026-12-30 · Umbrales de nivel y de cambio para cada indicador
 
-Pedido del propietario, a partir de uno de José: umbrales de bajo, medio y alto para cada indicador, y de cuánto cambio es medio o alto, para pintar la
+Pedido del equipo: umbrales de bajo, medio y alto para cada indicador, y de cuánto cambio es medio o alto, para pintar la
 flecha en gris, ámbar o rojo; con la misma investigación del Chira (historia, fuentes expertas y estadística si no hay más), en el Tablero y como
 sugerencia en gris en la página de los expertos, con el sustento al pie. El método, en [umbrales](../tablero/umbrales/README.md).
 
@@ -31,7 +31,9 @@ sugerencia en gris en la página de los expertos, con el sustento al pie. El mé
 4. Con pocos casos, de 1 a 2 sería rojo. Fixed: se compara contra un mínimo.
 5. El texto podría quedarse con números viejos. Fixed: se escribe con los de la cuenta, y una prueba compara lo escrito con lo que sale.
 6. El COEN del Tablero trae menos reportes que el catálogo con que se calcularon los daños. Trade-off T813.
-7. Nadie del equipo los revisó. Gap: para eso va la página a los expertos.
+7. En ríos, quebradas y lluvia la flecha comparaba los lugares de más contra otra cosa: la lectura de una estación o el total de avisos. Lo vio la revisión de otro
+   agente. Fixed: se comparan con los lugares que ya estaban en naranja o rojo (`tablero-umbrales-propuestos.test.mjs`).
+8. Nadie del equipo los revisó. Gap: para eso va la página a los expertos.
 
 | N.º | Decisión | Lo que se paga |
 |---|---|---|

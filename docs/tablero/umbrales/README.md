@@ -1,6 +1,6 @@
 # Umbrales propuestos: bajo, medio y alto, y qué cambio es grande
 
-Pedido de José y del propietario (30 de diciembre de 2026): que cada indicador diga desde cuánto su nivel es bajo, medio o alto, y desde cuánto un
+Pedido del equipo (30 de diciembre de 2026): que cada indicador diga desde cuánto su nivel es bajo, medio o alto, y desde cuánto un
 cambio merece una flecha ámbar o roja, con el sustento a la vista. **Son propuestas: el equipo todavía no las aprueba.** El semáforo no cambia:
 sigue con sus reglas (`cortes-gravedad.js`), que juntan cantidad y crecimiento.
 

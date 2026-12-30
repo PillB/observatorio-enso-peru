@@ -3,7 +3,7 @@
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { medidaDelNumero } from './semaforo.js';
-import { nivelDeHoy, parDicho, PLAZOS, umbralDe } from './umbrales.js';
+import { cortesDeLugares, cuentaLugares, nivelDeHoy, parDicho, PLAZOS, umbralDe } from './umbrales.js';
 import { UMBRALES } from './umbrales-datos.js';
 
 const NOMBRE = { dia: 'En un día', semana: 'En una semana', mes: 'En un mes', ano: 'Frente al año pasado' };
@@ -31,7 +31,7 @@ export function detalleUmbrales(x, filas) {
     <p>Los calculamos nosotros y el equipo todavía no los aprueba.${otro} El semáforo tiene su propia regla, que además puede mirar qué tan rápido crece.</p>
     <h4>Nivel, ${u.periodo}</h4><dl class="tb-de-donde">${fila('Bajo', bajo)}${fila('Medio', medio)}${fila('Alto', alto)}${hoy ? fila('Ahora', `${cifra(hoy.valor, u)}: nivel ${hoy.nivel}`) : ''}</dl><p class="tb-pie" data-pie="0"></p>
     <h4>Cambio, si ${u.peor === 'sube' ? 'sube' : 'baja'}</h4><dl class="tb-de-donde tb-plazos">${porPlazo(u).map(([que, dice]) => fila(que, dice))}</dl><p class="tb-pie" data-pie="1"></p>
-    <p class="tb-pie">La flecha del número va en gris si mejora o si el cambio es bajo; en ámbar, si es medio, y en rojo, si es alto.</p></section>`;
+    <p class="tb-pie">La flecha del número va en gris si mejora o si el cambio es bajo; en ámbar, si es medio, y en rojo, si es alto.${cuentaLugares(x) ? ` Aquí mira cuántos lugares más hay en naranja o rojo: ${cortesDeLugares()}.` : ''}</p></section>`;
 }
 
 /** «[nombre](https://…)» como enlace. Todo lo demás se escapa. */

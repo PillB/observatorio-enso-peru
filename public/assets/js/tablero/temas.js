@@ -60,7 +60,8 @@ function cuentaAntes(lista) {
   const con = lista.map((i) => ({ i, antes: rangoAntes(i) })).filter((x) => x.antes !== null);
   if (!con.length || con.length < CASI * lista.length) return null;
   const altos = (de) => con.filter((x) => de(x) >= 2).length;
-  return { delta: altos((x) => x.i.rango) - altos((x) => x.antes), i: con[0].i, subirEsPeor: true };
+  const antes = altos((x) => x.antes);
+  return { delta: altos((x) => x.i.rango) - antes, antes, i: con[0].i, subirEsPeor: true };
 }
 
 /** Lo mismo en pocas palabras, para el televisor. */
@@ -102,7 +103,8 @@ export function distritosDe(lista) {
 /** Un distrito que ayer tenía aviso y hoy no, ya no llega: no se sabe si estaba en naranja. Solo se compara si no falta ninguno. */
 function quebradasAntes(pais, son) {
   if (!pais.anterior || son.some((i) => i.familia !== 'aviso-quebradas') || son.filter((i) => i.anterior).length !== pais.anterior.valor) return null;
-  return { delta: porNivel(son).altos - son.filter((i) => rangoAntes(i) >= 2).length, i: pais, subirEsPeor: true };
+  const antes = son.filter((i) => rangoAntes(i) >= 2).length;
+  return { delta: porNivel(son).altos - antes, antes, i: pais, subirEsPeor: true };
 }
 function enQuebradas({ lista }) {
   const { son, que } = distritosDe(lista), pais = dePais(lista, 'quebradas-distritos');
