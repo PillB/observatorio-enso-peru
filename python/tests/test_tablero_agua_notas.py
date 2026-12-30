@@ -111,6 +111,8 @@ DE_LA_EMPRESA = {"1490105", "1489700", "1489283", "1485512", "1487911", "1484722
     ("Suspenden el servicio de agua potable en Piura", "", True), ("Culminó el corte de agua potable en Sullana", "", False),
     ("Tras corte, restablecen el servicio de agua potable en Piura", "", False), ("EPS Grau ejecuta cortes de agua potable en conexiones inactivas", "", False),
     ("Recuperan parcialmente el agua de riego en el valle del Chira", "", False), ("Regantes de Piura denuncian falta de agua", "", False),
+    ("Suspenden clases por el agua acumulada en Piura", "", False), ("Interrumpen el tránsito por el agua de lluvia en Piura", "", False),
+    ("Restringen el agua potable en Piura", "", True), ("Planta de Curumuy inactiva deja sin agua potable a Castilla", "", True),
     ("ANA recupera canal ante la falta de agua en Piura", "", True),
     ("No se restablece el servicio de agua en Piura", "Sigue la falta de agua.", True),
     ("Plan para prevenir la falta de agua", "Hoy la falta de agua afecta a miles.", True)])
@@ -119,6 +121,8 @@ def test_que_nota_habla_de_una_falta_de_agua(titulo, texto, es):
 
 
 @pytest.mark.parametrize("nombre, texto, es", [("Ica", "Ica: sin agua", True), ("Ica", "América sin agua", False), ("Áncash", "En Ancash", True),
+    ("Lima", "Envían desde Lima camiones cisterna: Piura sigue sin agua potable", False), ("Lima", "Lima, 26 de diciembre. Falta agua en Piura", False),
+    ("Lima", "Lima. - Falta agua en Piura", False), ("Lima", "Falta agua en Lima", True),
     ("San Martín", "Falta de agua en San Martín de Porres", False), ("San Martín", "San Martín: falta de agua", True)])
 def test_el_departamento_es_una_palabra_entera(nombre, texto, es):
     assert ext_agua_notas.nombra(nombre, texto, "") is es

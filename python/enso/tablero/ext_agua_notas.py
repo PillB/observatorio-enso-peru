@@ -36,7 +36,7 @@ _VOLVIO = r"(?:restablec(?:e|en|io|ieron|ido|ida)|restituy(?:e|en|o|eron)|restit
 #: «Cisterna», sola y en singular, es el depósito de la casa o de la planta: la que reparte es el camión, o son varias.
 _FALTA = re.compile(
     r"\b(?:cortes? (?:\w+ )?(?:de|del) (?:servicio de )?agua|dej\w+ sin (?:servicio de )?agua|sin servicio de agua"
-    rf"|(?:suspen|interr|restring|restric)\w+[^.;]{{0,30}}\b(?:el agua|{_SERVICIO} de agua)"
+    rf"|(?:suspen|interr|restring|restric)\w+[^.;]{{0,30}}\b(?:el agua potable|{_SERVICIO} de agua)"
     r"|falta de agua|sin agua potable|(?:siguen?|continuan?|llevan?|dias?|semanas?|mes|meses) sin agua|desabastecimiento de agua|dificultades para disponer de agua"
     rf"|(?:normalizar|restablecer|restablecimiento|restituir|restitucion|recuperar|recuperacion)\b[^.;]{{0,60}}\b{_SERVICIO}\b[^.;]{{0,20}}\bagua"
     r"|(?:normalizar|restablecer|recuperar) el agua potable"
@@ -60,9 +60,9 @@ _AUN_FALTA = re.compile(r"\b(?:mientras|no|cuando|hasta que)(?: \w+){0,2} $")
 _RIEGO = re.compile(r"\b(?:riego|regantes?|regar|cultivos?|agricol\w*|agricultor\w*|sembrios?)\b")
 _MINISTERIO = re.compile(r"desarrollo agrario y riego")
 #: El corte a quien no paga no es una falta de agua.
-_POR_DEUDA = re.compile(r"\b(?:moros\w*|deud\w*|inactiv\w*|clandestin\w*)\b")
-#: Lugares que llevan el nombre de un departamento y quedan en otro.
-_OTRO_LUGAR = re.compile(r"\b(?:san martin de (?:porres|pangoa)|nueva cajamarca|puerto callao|rio amazonas)\b")
+_POR_DEUDA = re.compile(r"\b(?:moros\w*|deud\w*|(?:conexiones|usuarios) inactiv\w*|clandestin\w*)\b")
+#: Lugares que llevan el nombre de un departamento y quedan en otro; y Lima como sitio desde donde se escribe o se envía.
+_OTRO_LUGAR = re.compile(r"\b(?:san martin de (?:porres|pangoa)|nueva cajamarca|puerto callao|rio amazonas|(?:desde|viajo a) lima)\b|\blima(?=[,.:]* ?(?:\d|[-–—]))")
 
 
 def _comienzo(titulo: str, texto: str) -> str:
