@@ -213,6 +213,8 @@ class Ventana {
     try { await this.enCola(() => this.guarda.agrega([listo], true)); } catch (e) {
       console.warn(e);
       this.$('#rep-cuerpo').inert = false;
+      this.parte = 'escribe'; // pudo pasar a «Mis reportes» mientras tanto
+      this.pinta();
       this.$('#rep-form [type="submit"]').focus();
       this.dice('No se pudo guardar en este navegador. Lo escrito sigue aquí: libere espacio o quite una imagen, y vuelva a intentar.');
       return;
