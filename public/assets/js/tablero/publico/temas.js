@@ -18,7 +18,7 @@ const CADA = 5 * 60e3;
 /** Id en la dirección → tema del tablero y de qué instituciones sale. */
 export const TEMAS = {
   agua: { tema: 'agua', fuentes: /^sunass/, nota: 'El retorno es el que anuncia la empresa: no confirma que el agua ya volvió.' },
-  vias: { tema: 'transporte', fuentes: /^mtc/, nota: 'Solo la red vial nacional. Antes de viajar, confirme con el MTC o la SUTRAN.' },
+  vias: { tema: 'transporte', fuentes: /^(?:mtc|sutran)-/, nota: 'Solo la red vial nacional. Antes de viajar, confirme con el MTC o la SUTRAN.' },
   combustible: { tema: 'combustible', fuentes: /^minem/, nota: 'Solo las emergencias que declara el MINEM. Un grifo sin combustible no figura aquí.' },
   medicinas: { tema: 'medicinas', fuentes: /^contraloria/, nota: 'Son los hospitales que visitó la Contraloría, no todos los que tienen faltantes. Cada nota lleva su enlace.' },
   precios: { tema: 'alimentos', fuentes: /^(?:inei|midagri)/, nota: 'El alza por ciudad es de todos los precios, no solo de los alimentos. El ingreso es el del Gran Mercado Mayorista de Lima.' },

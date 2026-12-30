@@ -1,0 +1,12 @@
+{
+  "esquema": "vias-sutran/1",
+  "id_extraccion": "2026-12-30T04-40-14Z",
+  "corte": "2026-12-29T23:40:20.211-05:00",
+  "metodo": "playwright-navegador-visible",
+  "total": 238,
+  "visibles": 83,
+  "interrumpidas": 22,
+  "restringidas": 25,
+  "normales": 36,
+  "sin_distrito": 0
+}

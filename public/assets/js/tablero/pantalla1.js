@@ -24,6 +24,7 @@ import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
 import { claveSemaforo, panelMapa, resumenMapa, tarjeta, tiraMapa } from './temas-vista.js';
 import { sinCierres, sinVias, viasDe } from './vias.js';
 import { vistaVias } from './vias-vista.js';
+import { soloSutran } from './sutran-vista.js';
 
 export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.map((e) => html`<div><dt>${e.lado}</dt><dd>${e.texto} <span class="tb-fuente">${e.fuente}${e.hora ? html`, ${hora(e.hora, ahora)}` : ''}</span></dd></div>`)}</dl>`;
 
@@ -186,9 +187,9 @@ function detalleAgua(fila, ahora, vista) {
 /** «Transporte» se lee por ruta. Una vía limitada hace meses es un agravante en «Lo que viene», pero hoy sigue limitada: aquí va. */
 function detalleVias(fila, ahora, vista) {
   const antes = fila.antiguos || [], vias = viasDe([...fila.lista, ...antes], ahora);
-  if (!vias) return comun({ ...fila, lista: sinPeru(fila.lista) }, ahora);
+  if (!vias) return html`${soloSutran(fila.sutran, ahora)}${comun({ ...fila, lista: sinPeru(fila.lista) }, ahora)}`;
   const lista = sinPeru([...sinVias(fila.lista), ...sinCierres(fila.lista)]);
-  return html`${vistaVias({ ...vias, notas: fila.notas }, ahora, vista)}${comun({ ...fila, lista, antiguos: sinVias(antes) }, ahora, true)}`;
+  return html`${vistaVias({ ...vias, notas: fila.notas, sutran: fila.sutran }, ahora, vista)}${comun({ ...fila, lista, antiguos: sinVias(antes) }, ahora, true)}`;
 }
 
 /** Cada corte de luz ya se lista con su lugar: las cuentas por departamento lo repetirían. Quedan si la lista no llegó. */

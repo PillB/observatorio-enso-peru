@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from enso.tablero import ext_alimentos, ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_inundado, ext_lagunas, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
+from enso.tablero import ext_alimentos, ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_inundado, ext_lagunas, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, ext_sutran, externo  # noqa: E402
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/tablero/externo"
@@ -39,6 +39,7 @@ AHORA = desde_iso("2026-12-24T15:19:00Z")
 SALAS, AHORA_SALAS = ROOT / "tests/fixtures/tablero/externo-salas", desde_iso("2026-12-28T23:40:00Z")
 COEN = ROOT / "tests/fixtures/tablero/externo-coen"
 LAGUNAS, AHORA_LAGUNAS = ROOT / "tests/fixtures/tablero/lagunas", desde_iso("2026-12-29T04:30:00Z")
+SUTRAN, AHORA_SUTRAN = ROOT / "tests/fixtures/tablero/sutran", desde_iso("2026-12-30T06:00:00Z")
 AYUDA, INUNDADO, DEL_29 = ROOT / "tests/fixtures/tablero/ayuda", ROOT / "tests/fixtures/tablero/inundado", desde_iso("2026-12-29T15:03:00Z")
 PRECIOS = ROOT / "tests/fixtures/tablero/externo-precios"
 DE_SALAS = (ext_coen.lee, ext_boletines.diarreas, ext_boletines.respiratorias, ext_boletines.leptospirosis, ext_salud.dengue, ext_camas.lee, ext_precios.precios)
@@ -182,7 +183,7 @@ LECTORES = [(f, _JUNTOS.get(f.id, lee)) for f, lee in externo.LECTORES] + RESPAL
 
 
 def _archivada(clave: str, url: str) -> bytes:
-    if carpeta := next((c for empieza, c in (("coen", COEN), ("laguna", LAGUNAS), ("alimentos-", AYUDA), ("inundado", INUNDADO), *((f"midagri-{q}", PRECIOS) for q in DE_PRECIOS)) if clave.startswith(empieza)), None):
+    if carpeta := next((c for empieza, c in (("coen", COEN), ("vias-sutran", SUTRAN), ("laguna", LAGUNAS), ("alimentos-", AYUDA), ("inundado", INUNDADO), *((f"midagri-{q}", PRECIOS) for q in DE_PRECIOS)) if clave.startswith(empieza)), None):
         return pedir_de(carpeta)(clave, url)
     try:
         return pedir_de(SALAS)(clave, url)
@@ -194,6 +195,8 @@ def _hora(lectores: list):
     """La hora en que se archivó lo que leen: con una anterior sus datos se rechazan como futuros y ningún cambio se prueba."""
     if any(lee is ext_lagunas.lagunas for _, lee in lectores):
         return AHORA_LAGUNAS
+    if any(lee is ext_sutran.alertas for _, lee in lectores):
+        return AHORA_SUTRAN
     if any(lee in (*DE_SALAS, _notas_del_mtc) for _, lee in lectores):
         return AHORA_SALAS
     return DEL_29 if any(lee in (_ayuda_por_lugar, ext_alimentos.ayuda, ext_inundado.inundado) for _, lee in lectores) else AHORA

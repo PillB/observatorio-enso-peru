@@ -25,7 +25,6 @@ JS = REPO / "public" / "assets" / "js"
 NOT_SOURCES = {
     "creativecommons.org": "la licencia que se cita junto a un conjunto de datos",
     "github.com": "código propio y descargas de herramientas",
-    "alertasviales.sutran.gob.pe": "enlace para anotar a mano en el tablero: no se le pide nada (su API responde 403)",
     "enso-peru.pages.dev": "el propio sitio", "pillb.github.io": "el propio sitio",
     "developers.cloudflare.com": "documentación del hosting",
     "www.w3.org": "espacio de nombres XML", "purl.org": "espacio de nombres XML", "search.yahoo.com": "espacio de nombres XML",

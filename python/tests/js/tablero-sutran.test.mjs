@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { estadoFuentes } from '../../../public/assets/js/tablero/fuentes.js';
+import { afuera, alertasRojas } from '../../../public/assets/js/tablero/modelo1.js';
+import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
+import { sutranDe } from '../../../public/assets/js/tablero/sutran.js';
+
+// Tres alertas de la entrega del 29 de diciembre de 2026, 23:40, y un tramo del MTC del mismo distrito.
+const CORTE = '2026-12-30T04:40:20Z', AHORA = Date.parse('2026-12-30T06:00:00Z'), H = 3600e3;
+const base = { dimension: 'transporte', denominador: null, valor: null, nivel: null, estado: 'vigente', motivo: null, anterior: null };
+const lugar = (codigo, nombre) => ({ nivel: 'distrito', codigo, nombre });
+const alerta = (id, donde, ...lineas) => ({ ...base, id: `via-sutran:${id}`, fuente: 'sutran-alertas', unidad: 'alerta', ambito: donde, datosHasta: CORTE, nombre: lineas.join('\n'), enlace: `https://alertasviales.sutran.gob.pe/alerta/${id}` });
+const OCONA = alerta('SIGEA-251226-01', lugar('040206', 'Ocoña (Arequipa)'), 'interrumpido', 'PE-1S, km 763 a 771', 'movimiento en masa', '2026-12-25');
+const PARINAS = alerta('SIGEA-291226-02', lugar('200701', 'Pariñas (Piura)'), 'interrumpido', 'PE-1N, km 1097+530', 'Fenómeno El Niño', '2026-12-29');
+const SECHURA = alerta('SIGEA-291226-10', lugar('200801', 'Sechura (Piura)'), 'restringido', 'PE-04, km 36', 'mejoramiento de la vía', 'sin fecha');
+const HUECO = { ...OCONA, id: 'sutran-alertas:PE', nombre: 'Alertas de vías interrumpidas y restringidas', estado: 'sin_dato', motivo: 'no llegó', datosHasta: null };
+const MTC = [{ ...base, id: 'vias:PE', fuente: 'mtc-vias', nombre: 'Vías nacionales interrumpidas', unidad: 'tramos afectados', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor: 1, denominador: 124, datosHasta: '2026-12-29T17:00:00Z', enlace: 'https://x.pe/r' },
+  { ...base, id: 'tramo:1', fuente: 'mtc-tramos', unidad: 'tramo', ambito: lugar('040206', 'Ocoña (Arequipa)'), datosHasta: '2026-12-26T05:00:00Z', enlace: null, nombre: 'Panamericana Sur, km 764+000 a 764+100, cerrada por erosión de plataforma. Tramo: Atico - Ocoña' }];
+const fuente = (id, mas = {}) => ({ id, clase: 'reporte', institucion: 'MTC', producto: id, url: 'https://x.pe/', maxAtrasoHoras: 9600, estado: 'ok', datosHasta: '2026-12-29T17:00:00Z', detalle: null, ...mas });
+const SUTRAN = fuente('sutran-alertas', { institucion: 'SUTRAN, alertas viales', url: 'https://alertasviales.sutran.gob.pe/', maxAtrasoHoras: 24, datosHasta: CORTE, detalle: 'Un programa del equipo la leyó de una página que rechaza a los programas' });
+const docs = (indicadores, sutran = SUTRAN) => ({ interno: null, prospectiva: null, externo: { generadoEn: CORTE, fuentes: [fuente('mtc-vias'), fuente('mtc-tramos'), sutran], indicadores } });
+const TODAS = [...MTC, SECHURA, OCONA, PARINAS];
+const fila = (d, ahora = AHORA) => afuera(d, ahora).find((f) => f.id === 'transporte');
+const PAIS = { width: 800, height: 1200, departments: [{ code: '04', d: 'M0 0', label: [1, 1] }, { code: '20', d: 'M0 0', label: [2, 2] }], points: { '040206': [300, 900], '200701': [50, 200] } };
+const detalle = (d, pestana = 'resumen', ahora = AHORA) => String(detalleDimension(fila(d, ahora), ahora, { pestana, geo: { pais: PAIS } }));
+
+test('de cada alerta se leen el estado, la vía, la causa, el lugar y el día; las interrumpidas van antes', () => {
+  const s = sutranDe(docs([...TODAS, HUECO]), AHORA);
+  assert.deepEqual(s.alertas.map((x) => [x.rango, x.via, x.causa, x.lugar, x.desde]), [
+    [3, 'PE-1N, km 1097+530', 'Fenómeno El Niño', 'Pariñas (Piura)', '2026-12-29'], [3, 'PE-1S, km 763 a 771', 'movimiento en masa', 'Ocoña (Arequipa)', '2026-12-25'],
+    [2, 'PE-04, km 36', 'mejoramiento de la vía', 'Sechura (Piura)', null]]);
+  assert.equal(s.alertas[1].enlace, 'https://alertasviales.sutran.gob.pe/alerta/SIGEA-251226-01');
+  assert.equal(sutranDe(docs(MTC, { ...SUTRAN, datosHasta: null }), AHORA), null, 'antes de la primera entrega');
+  assert.equal(sutranDe({ externo: null }, AHORA), null);
+});
+
+test('no cambia la cifra, el color ni los huecos de «Transporte»: el mismo cierre no se cuenta dos veces', () => {
+  const sin = { ...fila(docs(MTC)), sutran: null };
+  for (const d of [docs(TODAS), docs([...MTC, HUECO])]) assert.deepEqual({ ...fila(d), sutran: null }, sin);
+  assert.deepEqual(estadoFuentes(docs(TODAS).externo, AHORA).find((f) => f.id === 'sutran-alertas').afecta, []);
+});
+
+test('en el resumen va aparte, con su corte, cómo se leyó, y que no se suma', () => {
+  const t = detalle(docs(TODAS)), suya = t.slice(t.indexOf('Alertas de la SUTRAN'));
+  for (const trozo of ['2 interrumpidas · 1 restringida<', 'Corte: ayer 23:40', 'rechaza a los programas', 'No se suman a los tramos del MTC', 'Ver 1 restringida<', '25 dic']) assert.ok(suya.includes(trozo), `${trozo}\n${suya}`);
+});
+
+test('en el mapa lleva un rombo por distrito, también donde el MTC ya tiene su punto, y su leyenda', () => {
+  const t = detalle(docs(TODAS), 'mapa');
+  assert.ok(t.includes('M300 889l11 11') && t.includes('M50 189l11 11') && t.includes('SUTRAN: Ocoña (Arequipa), 1 interrumpida'), t);
+  assert.ok(t.includes('<circle') && t.includes('rombo: alerta de la SUTRAN') && t.includes('Ver las alertas de la SUTRAN: 2 interrumpidas'));
+  const sin = detalle(docs(MTC), 'mapa');
+  assert.ok(!sin.includes('class="tb-rombo') && !sin.includes('rombo: alerta'));
+});
+
+test('sale aunque no haya llegado el reporte del MTC', () => {
+  assert.ok(detalle(docs([OCONA, PARINAS])).includes('Alertas de la SUTRAN'));
+});
+
+test('en la cinta va una sola línea, aparte de la del MTC, y solo con una entrega de menos de un día', () => {
+  const suyas = (l, ahora = AHORA) => alertasRojas(afuera(docs(l), ahora)).filter((a) => a.emisor === 'SUTRAN');
+  assert.deepEqual(suyas(TODAS), [{ tema: 'transporte', titulo: fila(docs(MTC)).titulo, tipoOrigen: 'propio', emisor: 'SUTRAN', texto: '2 alertas de vía interrumpida: Arequipa 1, Piura 1', hora: CORTE }]);
+  assert.deepEqual(suyas([...MTC, SECHURA]), []);
+  assert.deepEqual(suyas(TODAS, Date.parse(CORTE) + 24 * H + 1), []);
+});
+
+test('con el robot detenido la entrega también vence: a los tres días no se lista ninguna', () => {
+  const tarde = detalle(docs(TODAS), 'resumen', Date.parse(CORTE) + 72 * H + 1);
+  assert.ok(tarde.includes('Sus alertas ya no se listan') && !tarde.includes('SIGEA-251226-01'));
+  assert.ok(detalle(docs(TODAS), 'resumen', Date.parse(CORTE) + 72 * H).includes('SIGEA-251226-01'));
+});
+
+test('el texto que escribe el robot es el que se lee aquí', () => {
+  const py = readFileSync(new URL('../../enso/tablero/ext_sutran.py', import.meta.url), 'utf8');
+  assert.ok(py.includes(`f"{f['estado']}\\n{via}\\n{f['causa']}\\n{f['fecha_evento'] or 'sin fecha'}"`) && py.includes('HORAS_AL_DIA, HORAS_LISTA = 24, 72'));
+});

@@ -646,6 +646,14 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-uno { grid-template-columns: 1fr; }
 .tb-mapas path.tb-con-cierre { fill: color-mix(in srgb, var(--amap-r3) 30%, var(--amap-base)); }
 .tb-mapas circle { stroke: var(--bg-elev); stroke-width: 2px; }
+.tb-mapas path.tb-rombo, .tb-rombo-leyenda path { fill: none; stroke-width: 2.5px; }
+.tb-mapas path.tb-rombo-2, .tb-rombo-leyenda .tb-rombo-2 { stroke: var(--amap-r2); }
+.tb-mapas path.tb-rombo-3, .tb-rombo-leyenda .tb-rombo-3 { stroke: var(--amap-r3); }
+.tb-leyenda svg.tb-rombo-leyenda { display: inline-block; width: 1.2rem; height: 1.2rem; vertical-align: middle; }
+.tb-sutran { margin-top: 0.6rem; padding: 0.4rem 0.8rem; background: var(--bg-sunk); border: 1px solid var(--line-2); border-radius: 8px; }
+.tb-sutran h3 { margin: 0; font-size: 1rem; }
+.tb-sutran > p { margin: 0.2rem 0; }
+.tb-sutran .tb-chip { min-width: 6.5em; }
 
 /* Detalle */
 .tb-dialogo { width: min(60rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elev); color: var(--fg); }

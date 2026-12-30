@@ -563,6 +563,38 @@ def test_el_detalle_de_vias_tiene_resumen_por_ruta_y_mapa(abre, ancho, alto):
     assert page.evaluate(CORTADO) == [] and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def _con_sutran(docs: dict) -> dict:
+    """La entrega del 29 de diciembre de 2026, 23:40, con el corte una hora antes de la del documento."""
+    from enso.tablero import ext_sutran
+    from enso.tablero.ext_base import desde_iso, iso
+
+    carpeta = Path(__file__).parent / "fixtures" / "tablero" / "sutran"
+    corte, filas = ext_sutran.lee((carpeta / "vias-sutran.csv").read_bytes(), (carpeta / "vias-sutran-corte.json").read_bytes())
+    hasta = desde_iso(docs["externo"]["generadoEn"]) - timedelta(hours=1)
+    docs["externo"]["indicadores"] += [ext_sutran._fila(f, hasta, None) for f in filas]
+    f = ext_sutran.SUTRAN
+    docs["externo"]["fuentes"].append({"id": f.id, "institucion": f.institucion, "producto": f.producto, "url": f.url, "licencia": f.licencia, "clase": f.clase,
+                                       "estado": "ok", "leidoEn": iso(hasta), "datosHasta": iso(hasta), "maxAtrasoHoras": f.max_horas, "censo": None,
+                                       "detalle": ext_sutran.METODOS[corte["metodo"]]})
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_las_alertas_de_la_sutran_van_aparte_en_el_resumen_en_el_mapa_y_en_la_cinta(abre, ancho, alto):
+    page, _ = abre(_con_sutran(_vias()), "#/detalle/transporte", ancho=ancho, alto=alto)
+    suyo = page.locator(".tb-sutran")
+    assert "22 interrumpidas · 25 restringidas" in suyo.inner_text() and "No se suman a los tramos del MTC" in suyo.inner_text()
+    assert suyo.locator("tr[data-id] a").first.get_attribute("href").startswith("https://alertasviales.sutran.gob.pe/alerta/")
+    assert "3 tramos cerrados" in page.locator(".tb-agua-cab").inner_text() and page.evaluate(CORTADO) == []
+    assert "22 alertas de vía interrumpida: Arequipa 7, Piura 7" in page.locator("#cinta").inner_text()
+    page.click("[data-transporte=mapa]")
+    page.wait_for_selector(".tb-vias .tb-pais")
+    assert page.locator(".tb-pais .tb-rombo").count() == 33, "un rombo por distrito: las 47 alertas son de 33"
+    assert page.locator(".tb-vias circle.tb-z3").count() == 3
+    assert page.evaluate(CORTADO) == [] and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 @pytest.mark.browser
 def test_en_la_ventana_de_agua_tambien_se_cambia_de_pestana(abre):
     page, _ = abre(_cortes())

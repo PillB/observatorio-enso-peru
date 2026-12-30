@@ -422,7 +422,7 @@ reporte de vías del MTC, el registro de cortes de agua de la SUNASS, el boletí
 el reporte de conflictos y las notas diarias de la Defensoría, las emergencias de suministro de combustible y gas del MINEM, las
 notas de la Contraloría sobre medicinas, el informe mensual de precios del INEI y las muertes por toda causa del SINADEF (Minsa), que
 llegan por el recolector del Perú. El detalle de cada corte de agua y el reporte de vías de la noche salen de dos tablas que el equipo
-deja en las ramas `data-cortes-agua` y `data-vias-mtc`.
+deja en las ramas `data-cortes-agua` y `data-vias-mtc`. Las alertas viales de la SUTRAN, de la rama `data-vias-sutran`: a su página no se le pide nada.
 Su lista, con clase, vencimiento y las rutas que se compararon, está en [tablero/externo](tablero/externo.md#fuentes).
 
 ## Memoria de desastres (catálogo histórico)
