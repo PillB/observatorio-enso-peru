@@ -178,6 +178,24 @@ describe('hechos externos de verdad en un sitio que sigue en demostración', () 
     }
   });
 
+  it('con más de 200 cambios, los que una cuenta no puede ver no salen ni cortan su historial', async () => {
+    const otro = await entrar(env, 'gestion_riesgo');
+    env.TABLERO_MODO = 'real';
+    assert.equal((await anota(env, quien, hecho({ hecho: 'Llovió' }))).status, 201);
+    const pone = (de, a, cuerpo) => env.TABLERO_DB.sqlite.prepare(`WITH RECURSIVE k(i) AS (SELECT ${de} UNION ALL SELECT i + 1 FROM k WHERE i < ${a})
+      INSERT INTO registros (demo, tipo, id, rev, corte, autor, confirmaciones, cuerpo, guardado_en)
+      SELECT demo, tipo, id, i, corte, autor, 0, json_patch(cuerpo, ?), guardado_en FROM registros, k WHERE rev = 1`).run(JSON.stringify(cuerpo));
+    pone(2, 201, VISTO); // la 201 a la 2: una parte entera reservada, con otra detrás
+    const parte = async (antes) => (await lee(env, `historial?id=${TIPO}:h1&antes=${antes}`, otro)).data;
+    const [una, dos] = [await parte(0), await parte(2)];
+    assert.deepEqual([una.revisiones, una.anterior.rev, una.sigue], [[], 1, 2]);
+    assert.deepEqual([dos.revisiones.map((x) => x.rev), dos.anterior, dos.sigue], [[1], null, null]);
+    pone(202, 202, { hecho: 'Sigue la lluvia' }); // ahora la que viene después de la última es una reservada
+    const tres = await parte(0);
+    assert.deepEqual([tres.revisiones.map((x) => x.rev), tres.anterior, tres.sigue], [[202], null, 3]);
+    assert.doesNotMatch(JSON.stringify([una, dos, tres]), /agua en la calle/);
+  });
+
   describe('un código de agencia no entra en ningún texto que lean las pantallas', () => {
     const { sede } = deTipo('sede')[0]; // con letras, guion y cifras
     let interna, externa;

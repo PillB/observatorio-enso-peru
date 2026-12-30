@@ -10,6 +10,7 @@ import { afuera } from '../../../public/assets/js/tablero/modelo1.js';
 import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
 import { anotadosIguales, comparten, oficiales } from '../../../public/assets/js/tablero/parecidos.js';
 import { cincoTemas } from '../../../public/assets/js/tablero/temas.js';
+import { alDia } from '../../../public/admin/tablero-campos.js';
 import { comparador } from '../../../public/admin/tablero-parecidos.js';
 
 globalThis.document ??= { baseURI: 'https://ejemplo.pe/tablero/' }; // los enlaces se resuelven contra la página
@@ -40,6 +41,22 @@ test('un hecho de verdad no entra entre avisos de ejemplo, ni uno de ejemplo ent
   const ids = (docs) => indicadores(docs, AHORA).filter((i) => i.anotado).map((i) => i.id);
   const d = con([hecho()]);
   assert.deepEqual([ids(d), ids({ ...d, externo: null }), ids({ ...d, externo: { ...d.externo, demo: true } })], [['registro_externo:a'], ['registro_externo:a'], ['registro_externo:1']]);
+});
+
+test('una víctima por confirmar, o de un hecho que ya terminó, no pone «Impacto humano» en crisis; confirmada, sí', () => {
+  const grupo = (x) => { const d = con([hecho({ dimension: 'impacto', ambito: PERU, hecho: 'Fallecidos según la radio', valor: 2, unidad: 'personas', ...x })]); return fila({ ...d, externo: { ...d.externo, indicadores: [] } }, 'impacto').grupo; };
+  assert.equal(grupo({ confirmacion: 'confirmado' }), 'crisis');
+  assert.notEqual(grupo({}), 'crisis');
+  assert.notEqual(grupo({ confirmacion: 'confirmado', situacion: 'termino' }), 'crisis');
+});
+
+test('un hecho de antes de los campos nuevos sigue en el tema que decía su texto; en uno nuevo manda el tema elegido', () => {
+  const { detalle: _d, inicio, situacion, danos, fuenteClase, confirmacion, referencia, ...viejo } = hecho();
+  const donde = (h) => afuera(con([h]), AHORA).filter((f) => f.lista.some((i) => i.id === h.id)).map((f) => f.id);
+  for (const [dimension, dice, tema] of [['transporte', 'Grifos sin gasolina', 'combustible'], ['transporte', 'Matucana sin luz', 'luz'], ['salud', 'Faltan vacunas', 'medicinas'], ['salud', 'Casos de diarrea', 'enfermedades'], ['agua', 'Sin agua', 'agua']]) {
+    assert.deepEqual(donde(alDia('registro_externo', { ...viejo, dimension, hecho: dice })), [tema], dice);
+    assert.deepEqual(donde(hecho({ dimension, hecho: dice })), [dimension], dice);
+  }
 });
 
 test('lo que escribe una persona no se ejecuta como código', () => {
