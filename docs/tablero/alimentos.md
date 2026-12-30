@@ -62,6 +62,16 @@ Va de 0 a 11: 3 de las vías y 2 de cada uno de los otros. Los temas pesan casi 
   otra cosa. Lo que figuraba sin cierre, en cambio, pasa a «sin dato».
 * Lo que no tiene ninguna entrada nacional abierta va siempre primero.
 
+## «Personalizar»
+
+Declara tres secciones y la lista de temas, como pide [subpestanas.md](subpestanas.md): se ensanchan, se pliegan, se ordenan y se guardan solo
+para esta página.
+
+* **Quitar un tema lo saca de la lista, no del cálculo.** Sigue en el mapa, en la suma y en «Dónde está peor».
+* **Solo «Muy alto» cuenta como rojo.** Un tema en ese nivel se ve aunque lo quiten, y uno que empeoró vuelve.
+* **Plegada, cada sección dice lo suyo:** la cifra de cada tema, cuántos departamentos no tienen entrada nacional abierta o los tres peores. El
+  color de la tira es el peor nivel de lo que mostraba.
+
 ## Los datos
 
 `public/assets/tablero/alimentos/panorama.json` (`tablero-alimentos/1`) se armó el 30 de diciembre de 2026.

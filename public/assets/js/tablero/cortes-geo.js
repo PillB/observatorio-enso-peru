@@ -78,7 +78,7 @@ export function mapas({ pais, distritos }, cortes) {
   return [nacional(pais, cortes), ...cerca];
 }
 
-async function pideJson(ruta) {
+export async function pideJson(ruta) {
   const r = await fetch(new URL(ruta, SITIO));
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();

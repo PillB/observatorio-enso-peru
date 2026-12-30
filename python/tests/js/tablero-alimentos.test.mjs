@@ -7,7 +7,12 @@ import test from 'node:test';
 const PUBLICO = new URL('../../../public/', import.meta.url), JS = new URL('assets/js/tablero/', PUBLICO);
 const { capa, panorama, pedido, TEMAS, vigente } = await import(new URL('publico/alimentos-modelo.js', JS));
 const { revisa, revisaMapa } = await import(new URL('publico/alimentos-documento.js', JS));
-const { departamento, mapa, ranking, temas } = await import(new URL('publico/alimentos-vistas.js', JS));
+const { departamento, secciones } = await import(new URL('publico/alimentos-vistas.js', JS));
+/** Las tres secciones con la vista de siempre: nada quitado. ``quita``: temas que la persona quitó. */
+const vista = (p, { tema = '', depto = '24', geo = { pais: null, falla: '' }, quita = [] } = {}) => secciones({ p, tema, depto, geo }, (lista, todas) => ({ son: todas.filter((x) => !quita.includes(x.id)), pie: '' }));
+const temas = (p, tema) => vista(p, { tema })['ali-temas'].cuerpo;
+const mapa = (p, tema, geo) => vista(p, { tema, geo })['ali-mapa'].cuerpo;
+const ranking = (p, depto) => vista(p, { depto })['ali-orden'].cuerpo;
 const { renglones } = await import(new URL('menu.js', JS));
 const DOC = JSON.parse(readFileSync(new URL('assets/tablero/alimentos/panorama.json', PUBLICO), 'utf8'));
 const plano = (x) => String(x).replace(/<[^>]+>/g, ' ').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
@@ -184,4 +189,27 @@ test('en el menú va entre «Cómo amaneció» y «Lo que viene», también si l
   const lista = [{ id: 'dengue', nombre: 'Dengue' }, { id: 'ali', nombre: 'Ali', antesDe: 2 }], de = (ve) => renglones(ve, lista).map((r) => r.nombre);
   assert.deepEqual(de([1, 2, 3, 4]), ['Cómo amaneció', 'Ali', 'Lo que viene', 'Detalle', 'Indicadores', 'Datos públicos']);
   assert.deepEqual([de([2]), de([1, 4]), renglones([1], [])].map((x) => x.map((y) => y.nombre ?? y)), [['Ali', 'Lo que viene', 'Datos públicos'], ['Cómo amaneció', 'Ali', 'Indicadores', 'Datos públicos'], ['Cómo amaneció']]);
+});
+
+test('plegada, cada sección dice lo que no se puede dejar de saber, y su color es el peor', () => {
+  const p = panorama(DOC, HOY), son = vista(p), solos = p.filas.filter((f) => f.temas.acceso.nivel === 3).map((f) => f.nombre);
+  assert.deepEqual(solos, ['Tumbes']);
+  assert.deepEqual(son['ali-mapa'].resumen(), [['1', 'departamento sin entrada nacional abierta', true]]);
+  assert.deepEqual([son['ali-temas'].rango, son['ali-mapa'].rango, son['ali-orden'].rango], [3, 3, 3]);
+  assert.deepEqual(son['ali-temas'].resumen().filter(([, , alerta]) => alerta).map(([, que]) => que), ['entradas a departamentos cerradas']);
+  assert.deepEqual(son['ali-orden'].resumen().map(([quien, , alerta]) => [quien, alerta])[0], ['Tumbes', true]);
+  const cultivos = vista(p, { tema: 'cultivos' })['ali-mapa'];
+  assert.equal(cultivos.rango, 2, 'el color es el del tema que se mira, no el de la suma');
+  assert.deepEqual(cultivos.resumen(), [['Alto', 'lo peor en riesgo de cultivos por clima']]);
+});
+
+test('un tema que se quita sale de la lista y sigue en el mapa y en la suma; el que está en rojo se declara rojo', () => {
+  const p = panorama(DOC, HOY), pesos = {};
+  secciones({ p, tema: '', depto: '24', geo: { pais: null, falla: '' } }, (lista, todas) => { for (const x of todas) pesos[x.id] = x.gravedad; return { son: todas, pie: '' }; });
+  assert.deepEqual(pesos, { acceso: 2, alimentos: 1, combustible: 1, produccion: 0, cultivos: 1 });
+  const con = vista(p), sin = vista(p, { quita: ['cultivos'] });
+  assert.match(plano(con['ali-temas'].cuerpo), /Riesgo de cultivos por clima/);
+  assert.doesNotMatch(plano(sin['ali-temas'].cuerpo), /Riesgo de cultivos por clima/);
+  assert.equal(String(sin['ali-orden'].cuerpo), String(con['ali-orden'].cuerpo));
+  assert.match(plano(sin['ali-temas'].resumen().map(([, que]) => que).join()), /cultivo en riesgo muy alto/, 'plegada, la tira no calla lo que se quitó');
 });

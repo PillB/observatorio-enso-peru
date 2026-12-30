@@ -144,6 +144,9 @@ Para unir ramas, agregar un estilo o una opción y saber qué comprobar: [Integr
 | `deshacer.js` | Juntar dos vistas: deshacer lo de una ventana sin borrar lo que otra pestaña cambió, y volver a poner lo que no se pudo guardar |
 | `disenos.js` | Los seis diseños |
 | `anchos.js` | Cuánto ancho lleva cada sección, sus mínimos, las vistas listas y el borde |
+| `pantallas-suyas.js` | Lo propio de una subpestaña que declara sus secciones: qué se guarda, cómo se revisa y qué no se puede quitar |
+| `pantalla-suya.js` | Esa vista en la página: la ordena, la pliega, la ensancha, y su ventana |
+| `ventana-piezas.js` | Las piezas que comparten las dos ventanas |
 | `fuera-de-vista.js` | Qué temas de «Frente externo» no se ven con la sección angosta, hacia dónde están y cómo se llega ([ronda](../rondas/2026-12-29-temas-fuera-de-la-vista.md)) |
 
 En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2. De cada fórmula, además, su límite y los códigos de los departamentos elegidos. Nunca un dato, un resultado ni un nombre:

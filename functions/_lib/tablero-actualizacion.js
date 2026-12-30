@@ -22,13 +22,13 @@ const TRAS_FALLO = 2 * MINUTO;
 const RESERVA = MINUTO;
 /** Con más que esto, una lectura ya no va a llegar: el trabajo de tablero.yml se corta a los 10 minutos, y 3 de su turno. */
 const LECTURA = 15 * MINUTO;
-const GUARDA = 24 * HORA;
 
 const conectado = (env) => typeof env.RELOJ?.fetch === 'function';
 export const seOfrece = (u, env) => pideDatos(u) && conectado(env);
 
 const hora = (ms) => (ms ? horaZ(ms) : null);
-/** Las que ocuparon una corrida, o pudieron ocuparla. */
+/** Las que ocuparon una corrida, o pudieron ocuparla. Una reserva gasta el turno, y solo se devuelve si se sabe que el pedido no salió: si no,
+ * cortar la conexión a tiempo, o una respuesta perdida, darían pedidos sin tope. */
 const CORRIO = ['pedida', 'reservada'];
 
 /** Lo que espera un documento que todavía no llegó: {estado, hacia}, o null. */
@@ -41,7 +41,7 @@ function enCamino(filas, leido, ahora) {
 function pausas(filas, usuario, ahora) {
   const de = (motivo, cumple, dura) => { const f = filas.find(cumple); return [motivo, f ? f.en + dura : 0]; };
   return [
-    de('persona', (f) => f.estado === 'pedida' && f.usuario === usuario, POR_PERSONA),
+    de('persona', (f) => CORRIO.includes(f.estado) && f.usuario === usuario, POR_PERSONA),
     de('todos', (f) => CORRIO.includes(f.estado), ENTRE_TODOS),
     de('fallo', (f) => f.estado === 'fallo', TRAS_FALLO),
   ].filter(([, desde]) => desde > ahora).sort((a, b) => b[1] - a[1]);
@@ -69,26 +69,26 @@ const dice = ({ estado, motivo, hacia, desde, leido }) => json({ estado, ...(mot
 
 /** El número de la reserva, o null si otro pedido entró primero. */
 async function reserva({ db, session }, { visto, ahora, leido }) {
-  const [, { meta }] = await db.batch([
-    db.prepare('DELETE FROM actualizaciones WHERE en < ? AND n < ?').bind(ahora - GUARDA, visto), // la última queda: de ella sale `visto`
-    db.prepare(`INSERT INTO actualizaciones (usuario, en, estado, hasta, antes) SELECT ?1, ?2, 'reservada', ?3, ?4
-      WHERE COALESCE((SELECT MAX(n) FROM actualizaciones), 0) = ?5`).bind(session.username, ahora, ahora + RESERVA, leido, visto),
-  ]);
+  const { meta } = await db.prepare(`INSERT INTO actualizaciones (usuario, en, estado, hasta, antes) SELECT ?1, ?2, 'reservada', ?3, ?4
+    WHERE COALESCE((SELECT MAX(n) FROM actualizaciones), 0) = ?5`).bind(session.username, ahora, ahora + RESERVA, leido, visto).run();
   return meta.changes ? meta.last_row_id : null;
 }
 
 const FALLO = { estado: 'fallo', hacia: null };
-const seEntiende = (x) => x?.estado === 'apagado' || (['pedida', 'programada', 'en-curso'].includes(x?.estado) && Number.isFinite(x.hacia));
+/** Pudo haber salido: la reserva queda como está, y cuenta para los dos topes. */
+const INCIERTA = { estado: 'incierta', hacia: null };
+const seEntiende = (x) => ['apagado', 'fallo', 'incierta'].includes(x?.estado) || (['pedida', 'programada', 'en-curso'].includes(x?.estado) && Number.isFinite(x.hacia));
 
-/** Lo que hizo el reloj. Todo lo que no se entienda cuenta como que no salió. */
+/** Lo que hizo el reloj. Un 4xx suyo es que no llegó a pedir; lo que no se entienda, que no se sabe. */
 async function alReloj(env, leido) {
   try {
     const r = await env.RELOJ.fetch('https://reloj/actualiza', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leido }) });
-    const x = r.ok ? await r.json() : FALLO;
-    return seEntiende(x) ? x : FALLO;
+    if (r.status >= 400 && r.status < 500) return FALLO;
+    const x = await r.json();
+    return seEntiende(x) ? x : INCIERTA;
   } catch (e) {
     console.error('tablero', 'reloj', String(e?.name || 'Error'));
-    return FALLO;
+    return INCIERTA;
   }
 }
 
@@ -115,9 +115,7 @@ export const pedirActualizacion = conPermiso(async (c) => {
   const r = await alReloj(env, antes.leido), ahora = Date.now();
   // «Apagado» se guarda como un fallo: tampoco gastó el turno de nadie.
   const estado = HASTA[r.estado] ? r.estado : 'fallo';
-  await db.batch([
-    db.prepare('UPDATE actualizaciones SET estado = ?, hacia = ?, hasta = ? WHERE n = ?').bind(estado, r.hacia, HASTA[r.estado]?.(ahora, r.hacia) ?? ahora, n),
-    consola.auditStmt(db, session.username, 'pide-datos', ip, r.estado),
-  ]);
+  const resuelve = db.prepare('UPDATE actualizaciones SET estado = ?, hacia = ?, hasta = ? WHERE n = ?').bind(estado, r.hacia ?? null, HASTA[r.estado]?.(ahora, r.hacia) ?? ahora, n);
+  await db.batch([...(r.estado === 'incierta' ? [] : [resuelve]), consola.auditStmt(db, session.username, 'pide-datos', ip, r.estado)]);
   return dice({ ...r, leido: antes.leido });
 });

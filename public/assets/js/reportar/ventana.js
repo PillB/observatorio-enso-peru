@@ -1,13 +1,13 @@
-// La ventana de reportes: escribir uno, y ver, exportar o importar los de este navegador. Etapa 2 de docs/qa-reportes.md: no
-// envía nada. El contexto se toma al abrir y se muestra entero; lo escrito se guarda solo, y recargar no lo pierde.
+// La ventana de reportes: escribir uno, enviarlo si el servidor recibe (envio.js), y ver, exportar o importar los de este navegador.
+// El contexto se toma al abrir y se muestra entero; lo escrito se guarda solo, y recargar no lo pierde. Ver docs/qa-reportes.md.
 import { $, html, raw } from '../lib/dom.js';
 import { fmtDateTime } from '../lib/format.js';
 import { deArchivo, deLaPantalla, sePuedeCapturar } from './captura.js';
+import { comoEnviar, dichoEnviado, dichoFallo, envia, porEnviar, privacidad } from './envio.js';
 import { abreGuarda } from './guarda.js';
-import { CATEGORIAS, GRAVEDADES, MAX_ARCHIVO, MAX_IMAGENES, TEXTOS, deDireccion, equipoDe, faltas, importa, limpia, limpiaContexto, paquete, partes } from './reporte.js';
+import { CATEGORIAS, GRAVEDADES, MAX_ARCHIVO, MAX_IMAGENES, NOMBRE_VISTA, TEXTOS, deDireccion, equipoDe, faltas, importa, limpia, limpiaContexto, paquete, partes } from './reporte.js';
 import { senala } from './senalar.js';
 
-const NOMBRE_VISTA = { '': 'Resumen', costero: 'El Niño Costero', pacifico: 'Pacífico', oceano: 'Océano y atmósfera', mapa: 'Mapa', historia: 'Historia', memoria: 'Memoria de desastres', noticias: 'Noticias', datos: 'Datos', metodologia: 'Metodología', asistente: 'Asistente', boletin: 'Boletín', zona: 'Mi zona' };
 const CAMPOS = ['categoria', 'gravedad', ...Object.keys(TEXTOS)];
 const nombreDe = (lista, v) => lista.find(([k]) => k === v)?.[1] || '';
 
@@ -50,44 +50,66 @@ const area = (id, rotulo, v, req) => html`<div class="rep-campo"><label for="rep
 const imagen = (url, i, quita) => html`<li><img src="${url}" alt="Imagen ${i + 1} del reporte">${quita ? html`<button type="button" class="btn ghost" data-quita="${i}">Quitar la imagen ${i + 1}</button>` : ''}</li>`;
 const imagenes = (l, quita = false) => (l.length ? html`<ul class="rep-imgs">${l.map((u, i) => imagen(u, i, quita))}</ul>` : '');
 
-const adjuntos = (b) => html`<fieldset class="rep-adj"><legend>Dónde está y cómo se ve (opcional)</legend>
+const elemento = (b) => (b.contexto.elemento ? html`<p class="small">Elemento señalado: <code>${b.contexto.elemento}</code> <button type="button" class="linkish" data-haz="sinElemento">Quitar</button></p>` : '');
+
+/** Del público no se reciben imágenes: no se ofrecen. Las de un borrador de antes se quedan aquí, y se dice. */
+const adjuntosPublico = (b) => html`<fieldset class="rep-adj"><legend>Dónde está (opcional)</legend>
+  <div class="rep-fila"><button type="button" class="btn ghost" data-haz="senala">Señalar el elemento</button></div>
+  ${elemento(b)}${b.imagenes.length ? html`<p class="small muted">Sin una cuenta solo se envía el texto. Estas imágenes se quedan en este navegador.</p>${imagenes(b.imagenes, true)}` : ''}</fieldset>`;
+
+const adjuntosTodo = (b) => html`<fieldset class="rep-adj"><legend>Dónde está y cómo se ve (opcional)</legend>
   <div class="rep-fila"><button type="button" class="btn ghost" data-haz="senala">Señalar el elemento</button>
   ${sePuedeCapturar() ? html`<button type="button" class="btn ghost" data-haz="captura">Capturar la pantalla</button>` : ''}
   <label class="btn ghost rep-archivo">Adjuntar una imagen<input type="file" id="rep-imagen" accept="image/png,image/jpeg,image/webp"></label></div>
-  ${b.contexto.elemento ? html`<p class="small">Elemento señalado: <code>${b.contexto.elemento}</code> <button type="button" class="linkish" data-haz="sinElemento">Quitar</button></p>` : ''}
+  ${elemento(b)}
   <p class="small muted">Revise la imagen antes de guardar: no debe mostrar datos de otras personas ni de otras páginas.</p>
   ${imagenes(b.imagenes, true)}</fieldset>`;
 
-const formulario = (b) => html`<form id="rep-form" novalidate>
+const adjuntos = (b, como) => (como?.publico ? adjuntosPublico(b) : adjuntosTodo(b));
+
+/** Qué pasa con lo que se escribe, y para el público un campo que nadie ve: si llega lleno, lo llenó un programa. */
+const privado = (como) => (como ? html`<div class="rep-privado small">${privacidad(como).map((t) => html`<p>${t}</p>`)}</div>` : '');
+const trampa = (como) => (como?.publico ? html`<div class="visually-hidden" aria-hidden="true"><label>No llene este campo<input id="rep-sitio" name="sitio_web" tabindex="-1" autocomplete="off"></label></div>` : '');
+const rotuloGuardar = (como) => (como ? 'Enviar el reporte' : 'Guardar el reporte');
+
+const formulario = (b, como) => html`<form id="rep-form" novalidate>
   <div class="rep-campo"><label for="rep-titulo">Título</label><input class="input" id="rep-titulo" name="titulo" maxlength="${TEXTOS.titulo}" required autocomplete="off" value="${b.campos.titulo || ''}" aria-describedby="rep-titulo-falta"><p class="rep-falta" id="rep-titulo-falta"></p></div>
   ${area('paso', 'Qué pasó', b.campos.paso, true)}
   <div class="rep-dos">${opciones('categoria', 'Tipo de problema', CATEGORIAS, b.campos.categoria)}${opciones('gravedad', 'Qué tan grave es', GRAVEDADES, b.campos.gravedad)}</div>
   <p class="rep-dano" id="rep-dano" role="status"></p>
   ${area('esperado', 'Qué esperaba ver (opcional)', b.campos.esperado)}${area('pasos', 'Cómo repetirlo (opcional)', b.campos.pasos)}
-  <div id="rep-adj">${adjuntos(b)}</div><div id="rep-ctx">${contexto(b)}</div>
-  <div class="rep-fila"><button type="submit" class="btn">Guardar el reporte</button><button type="button" class="linkish" data-haz="descarta">Borrar lo escrito</button></div></form>`;
+  <div id="rep-adj">${adjuntos(b, como)}</div><div id="rep-ctx">${contexto(b)}</div><div id="rep-privado">${privado(como)}${trampa(como)}</div>
+  <div class="rep-fila"><button type="submit" class="btn">${rotuloGuardar(como)}</button><button type="button" class="linkish" data-haz="descarta">Borrar lo escrito</button></div></form>`;
 
-const reporte = (r) => html`<li><details><summary><strong>${r.titulo}</strong> <span class="small muted">${nombreDe(CATEGORIAS, r.categoria)} · ${nombreDe(GRAVEDADES, r.gravedad)} · ${fmtDateTime(r.creado)}</span></summary>
+const situacion = (e) => (!e ? 'Sin enviar' : e.faltan.length ? `Enviado con el N.º ${e.n}, faltan imágenes` : `Enviado, N.º ${e.n}`);
+
+const reporte = (r, e, como) => html`<li><details><summary><strong>${r.titulo}</strong> <span class="small muted">${situacion(e)} · ${nombreDe(CATEGORIAS, r.categoria)} · ${nombreDe(GRAVEDADES, r.gravedad)} · ${fmtDateTime(r.creado)}</span></summary>
   ${[['', r.paso], ['Esperaba: ', r.esperado], ['Cómo repetirlo: ', r.pasos]].filter(([, t]) => t).map(([n, t]) => html`<p class="rep-texto">${n}${t}</p>`)}
   <ul class="small">${filas(r).map(([, n, t]) => html`<li>${n}: ${t}</li>`)}${r.contexto.lugar ? html`<li>Lugar: código ${r.contexto.lugar}</li>` : ''}${r.contexto.elemento ? html`<li>Elemento: <code>${r.contexto.elemento}</code></li>` : ''}</ul>
-  ${imagenes(r.imagenes)}<button type="button" class="btn ghost" data-borra="${r.id}">Borrar este reporte</button></details></li>`;
+  ${imagenes(r.imagenes)}<div class="rep-fila">${porEnviar(e, como) ? html`<button type="button" class="btn" data-envia="${r.id}">${e ? 'Enviar lo que falta' : 'Enviar este reporte'}</button>` : ''}
+  <button type="button" class="btn ghost" data-borra="${r.id}">Borrar de este navegador</button></div></details></li>`;
 
 /** Un botón por archivo: los que no caben en uno salen en varios, y todos se pueden importar. */
 const exportar = (l, p = partes(l)) => (p.length < 2
   ? html`<button type="button" class="btn" data-haz="exporta" data-i="0" ${l.length ? '' : raw('disabled')}>Exportar ${l.length === 1 ? 'el reporte' : `los ${l.length} reportes`}</button>`
   : p.map((x, i) => html`<button type="button" class="btn" data-haz="exporta" data-i="${i}">Exportar la parte ${i + 1} de ${p.length} (${x.length === 1 ? '1 reporte' : `${x.length} reportes`})</button>`));
 
-const misReportes = (l) => html`<div class="rep-fila">${exportar(l)}
+const DONDE = {
+  no: 'Los reportes están solo en este navegador. Para que alguien los vea, exporte el archivo y mándelo usted. El archivo lleva las imágenes.',
+  si: 'Esta lista es la copia de este navegador: borrar aquí no borra lo que ya se envió. El archivo exportado lleva las imágenes.',
+};
+
+const misReportes = (l, envios, como) => html`<div class="rep-fila">${exportar(l)}
   <label class="btn ghost rep-archivo">Importar un archivo<input type="file" id="rep-importa" accept=".json,application/json"></label></div>
-  <p class="small muted">Los reportes están solo en este navegador. Para que alguien los vea, exporte el archivo y mándelo usted. El archivo lleva las imágenes.</p>
-  ${l.length ? html`<ul class="rep-lista">${l.map(reporte)}</ul>` : html`<p>Todavía no hay reportes guardados.</p>`}`;
+  <p class="small muted">${DONDE[como || envios.size ? 'si' : 'no']}</p>
+  ${l.length ? html`<ul class="rep-lista">${l.map((r) => reporte(r, envios.get(r.id), como))}</ul>` : html`<p>Todavía no hay reportes guardados.</p>`}`;
 
 const marco = html`<div class="dlg-head"><h2 id="rep-h">Reportar un problema</h2><button type="button" class="icon-btn" data-haz="cierra">Cerrar</button></div>
   <div class="dlg-body"><p class="rep-urg"><strong>Esto no es para emergencias.</strong> Si está en peligro, llame al 116 (Bomberos) o al 115 (Defensa Civil).</p>
   <p class="rep-aviso" id="rep-sin-guardar" hidden>Este navegador no deja guardar. Si cierra o recarga la página, se pierde lo escrito: exporte el archivo antes de salir.</p>
   <div class="seg rep-seg" role="group" aria-label="Qué ver"><button type="button" data-parte="escribe">Escribir un reporte</button><button type="button" data-parte="lista">Mis reportes</button></div>
   <p id="rep-dice" role="status" tabindex="-1"></p><div id="rep-cuerpo"></div>
-  <p class="small"><button type="button" class="linkish" data-haz="apaga">Quitar el botón de este navegador</button></p></div>`;
+  <p class="small" id="rep-apaga"><button type="button" class="linkish" data-haz="apaga">Quitar el botón de este navegador</button></p></div>`;
 
 // --- La ventana ---------------------------------------------------------------------------------------------------------
 
@@ -98,6 +120,11 @@ function recupera(b) {
 }
 const vacio = (b) => !Object.values(b.campos).some(Boolean) && !b.imagenes.length && !b.contexto.elemento;
 
+const DANO = {
+  no: 'Este reporte no avisa a nadie por sí solo. Escríbale ahora a quien administra el sitio.',
+  si: 'Al enviarlo se pide un correo de alerta para quienes revisan los reportes. Después le diremos si salió.',
+};
+
 /** Del borrador al reporte: sin lo que la persona desmarcó. */
 function arma(b, id, ahora) {
   const c = { ...b.contexto, lugar: b.conLugar ? b.lugar : '' };
@@ -106,8 +133,8 @@ function arma(b, id, ahora) {
 }
 
 class Ventana {
-  constructor(op, guarda, borrador, reportes) {
-    Object.assign(this, op, { guarda, reportes, guardando: false, parte: 'escribe', b: borrador || nuevo(op.lee), cola: Promise.resolve(), ocupada: false });
+  constructor(op, guarda, borrador, reportes, envios) {
+    Object.assign(this, op, { guarda, reportes, envios, como: null, guardando: false, parte: 'escribe', b: borrador || nuevo(op.lee), cola: Promise.resolve(), ocupada: false });
     this.d = document.createElement('dialog');
     this.d.id = 'rep-dialogo';
     this.d.setAttribute('aria-labelledby', 'rep-h');
@@ -115,27 +142,44 @@ class Ventana {
     document.body.append(this.d);
     this.$ = (s) => $(s, this.d);
     this.$('#rep-sin-guardar').hidden = guarda.seguro;
+    this.$('#rep-apaga').hidden = !op.apaga;
     this.escucha();
     this.pinta();
     if (borrador) this.dice('Se recuperó lo que había escrito antes, con la pantalla de ese momento.');
   }
 
-  abre() { this.d.showModal(); }
+  abre() {
+    this.d.showModal();
+    this.preguntaComo();
+  }
+
+  /** La ventana no espera al servidor para abrir. Cuando contesta, cambia solo lo que depende de eso: lo escrito y el foco quedan. */
+  async preguntaComo() {
+    this.como = await comoEnviar();
+    if (this.guardando) return; // lo que se guarda en este momento termina como empezó, y después se pinta entero
+    if (this.parte === 'lista') { this.pinta(); return; }
+    const foco = document.activeElement?.dataset?.haz;
+    this.pintaAdjuntos();
+    this.$('#rep-privado').innerHTML = String(html`${privado(this.como)}${trampa(this.como)}`);
+    this.$('#rep-form [type="submit"]').textContent = rotuloGuardar(this.como);
+    this.ayudas();
+    if (foco) this.$(`[data-haz="${foco}"]`)?.focus();
+  }
   dice(t) { this.$('#rep-dice').textContent = t; }
 
   pinta() {
-    this.$('#rep-cuerpo').innerHTML = String(this.parte === 'escribe' ? formulario(this.b) : misReportes(this.reportes));
+    this.$('#rep-cuerpo').innerHTML = String(this.parte === 'escribe' ? formulario(this.b, this.como) : misReportes(this.reportes, this.envios, this.como));
     this.d.querySelectorAll('[data-parte]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.parte === this.parte)));
     this.$('[data-parte="lista"]').textContent = `Mis reportes (${this.reportes.length})`;
     if (this.parte === 'escribe') this.ayudas();
   }
 
   /** Solo la parte que cambió: volver a pintar todo sacaría el foco de donde la persona escribe. */
-  pintaAdjuntos() { this.$('#rep-adj').innerHTML = String(adjuntos(this.b)); }
+  pintaAdjuntos() { this.$('#rep-adj').innerHTML = String(adjuntos(this.b, this.como)); }
 
   ayudas() {
     for (const [k, lista] of [['categoria', CATEGORIAS], ['gravedad', GRAVEDADES]]) this.$(`#rep-${k}-ayuda`).textContent = lista.find(([v]) => v === this.b.campos[k])?.[2] || '';
-    this.$('#rep-dano').textContent = this.b.campos.gravedad === 'dano' ? 'Este reporte no avisa a nadie por sí solo. Escríbale ahora a quien administra el sitio.' : '';
+    this.$('#rep-dano').textContent = this.b.campos.gravedad === 'dano' ? DANO[this.como ? 'si' : 'no'] : '';
   }
 
   // --- guardar ----------------------------------------------------------------------------------------------------------
@@ -165,9 +209,12 @@ class Ventana {
     if (!listo) { this.dice('No se pudo guardar: una imagen no es válida. Quítela y vuelva a intentar.'); return; }
     // Mientras se guarda no se puede escribir: lo escrito entonces no iría en el reporte y volvería después como borrador.
     this.$('#rep-cuerpo').inert = true;
+    const relleno = this.$('#rep-sitio')?.value || '';
     try { await this.enCola(() => this.guarda.agrega([listo], true)); } catch (e) {
       console.warn(e);
       this.$('#rep-cuerpo').inert = false;
+      this.parte = 'escribe'; // pudo pasar a «Mis reportes» mientras tanto
+      this.pinta();
       this.$('#rep-form [type="submit"]').focus();
       this.dice('No se pudo guardar en este navegador. Lo escrito sigue aquí: libere espacio o quite una imagen, y vuelva a intentar.');
       return;
@@ -175,9 +222,37 @@ class Ventana {
     this.reportes = [...this.reportes, listo];
     this.b = nuevo(this.lee);
     this.parte = 'lista';
+    const dicho = await this.manda(listo, relleno);
     this.$('#rep-cuerpo').inert = false;
     this.pinta();
-    this.dice('Guardado en este navegador. Todavía no lo ve nadie más: exporte el archivo para compartirlo.');
+    this.dice(dicho || 'Guardado en este navegador. Todavía no lo ve nadie más: exporte el archivo para compartirlo.');
+    this.$('#rep-dice').focus();
+  }
+
+  /** Envía lo que falte de un reporte ya guardado aquí. → qué decir, o '' si ahora no se puede enviar. */
+  async manda(r, relleno = '') {
+    const { como } = this;
+    if (!como) return '';
+    this.dice('Enviando…');
+    const anota = async (e) => {
+      this.envios.set(e.id, e);
+      await this.enCola(() => this.guarda.anotaEnvio(structuredClone(e))).catch((x) => console.warn(x)); // sin la nota solo se podría enviar otra vez, y eso no duplica
+    };
+    try { return dichoEnviado(await envia(r, como, { antes: this.envios.get(r.id), trampa: relleno, anota }), como); } catch (e) {
+      if (e.status === 401) this.como = await comoEnviar(); // la sesión venció: lo que se ofrece ahora puede ser otra cosa
+      return dichoFallo(e, this.envios.get(r.id));
+    }
+  }
+
+  async reintenta(id) {
+    if (this.guardando) return;
+    this.guardando = true;
+    this.$('#rep-cuerpo').inert = true;
+    const dicho = await this.manda(this.reportes.find((r) => r.id === id));
+    this.$('#rep-cuerpo').inert = false;
+    this.guardando = false;
+    this.pinta();
+    this.dice(dicho);
     this.$('#rep-dice').focus();
   }
 
@@ -272,8 +347,9 @@ class Ventana {
   async borra(id) {
     try { await this.enCola(() => this.guarda.borra(id)); } catch (e) { console.warn(e); this.dice('No se pudo borrar.'); return; }
     this.reportes = this.reportes.filter((r) => r.id !== id);
+    const enviado = this.envios.delete(id);
     this.pinta();
-    this.dice('Reporte borrado de este navegador.');
+    this.dice(`Reporte borrado de este navegador.${enviado ? ' Lo que ya se envió sigue en el servidor.' : ''}`);
     this.$('#rep-dice').focus();
   }
 
@@ -303,7 +379,8 @@ class Ventana {
   toca(e) {
     const x = e.target.closest('button');
     if (!x) return;
-    if (x.dataset.parte) { this.parte = x.dataset.parte; this.dice(''); this.pinta(); } else if (x.dataset.borra) this.borra(x.dataset.borra);
+    if (x.dataset.parte) { this.parte = x.dataset.parte; this.dice(''); this.pinta(); } else if (x.dataset.envia) this.reintenta(x.dataset.envia);
+    else if (x.dataset.borra) this.borra(x.dataset.borra);
     else if (x.dataset.quita) { this.b.imagenes = this.b.imagenes.filter((_, i) => i !== Number(x.dataset.quita)); this.guardaBorrador(); this.pintaAdjuntos(); this.dice('Imagen quitada.'); this.$('#rep-imagen').focus(); } else this.haz(x.dataset.haz, Number(x.dataset.i));
   }
 
@@ -336,6 +413,6 @@ let guardada = null; // una sola por página: la de memoria no se puede volver a
 export async function abreVentana(op) {
   guardada ||= abreGuarda();
   const guarda = await guardada;
-  const [borrador, reportes] = await Promise.all([guarda.borrador(), guarda.lista()]);
-  new Ventana(op, guarda, recupera(borrador), reportes.map(limpia).filter(Boolean)).abre();
+  const [borrador, reportes, envios] = await Promise.all([guarda.borrador(), guarda.lista(), guarda.envios()]);
+  new Ventana(op, guarda, recupera(borrador), reportes.map(limpia).filter(Boolean), new Map(envios.map((e) => [e.id, e]))).abre();
 }

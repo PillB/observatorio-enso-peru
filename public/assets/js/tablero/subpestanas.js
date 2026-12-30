@@ -2,6 +2,9 @@
 // publico/: nada más cambia. Cómo se escribe el módulo, en docs/tablero/subpestanas.md.
 //
 //   { id: 'ejemplo', nombre: 'Ejemplo', carga: () => import('./publico/ejemplo.js'), estilo: 'ejemplo.css' },
+//
+// Con ``pantalla`` además tiene «Personalizar», con lo suyo guardado aparte: secciones de izquierda a derecha, con su ancho normal y su mínimo en partes de 100.
+//   pantalla: { secciones: [{ id: 'ej-temas', nombre: 'Temas', normal: 45, minimo: 30 }, …], listas: [{ id: 'temas', nombre: 'Los temas' }] },
 
 // ``antesDe``: además va en el menú de pantallas, a la izquierda de la que lleva ese número (acceso.js); se usa si su tema
 // se mira todos los días. Ese menú cabe en una línea a 1366 px con uno más; otro pide cambiarlo.
@@ -15,5 +18,7 @@ export const SUBPESTANAS = [
   { id: 'medicinas', nombre: 'Medicinas', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
   { id: 'precios', nombre: 'Precios', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
   { id: 'protestas', nombre: 'Protestas', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
-  { id: 'alimentos', nombre: 'Alimentos y combustibles', enMenu: 'Alimentos', carga: () => import('./publico/alimentos.js'), estilo: 'alimentos.css', antesDe: 2 },
+  { id: 'alimentos', nombre: 'Alimentos y combustibles', enMenu: 'Alimentos', carga: () => import('./publico/alimentos.js'), estilo: 'alimentos.css', antesDe: 2, pantalla: {
+    secciones: [{ id: 'ali-temas', nombre: 'Cinco temas', normal: 35, minimo: 26 }, { id: 'ali-mapa', nombre: 'Mapa', normal: 32, minimo: 24 }, { id: 'ali-orden', nombre: 'Dónde está peor', normal: 33, minimo: 26 }],
+    listas: [{ id: 'temas', nombre: 'Los temas' }] } },
 ];

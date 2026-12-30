@@ -395,6 +395,10 @@ def test_si_no_se_pudo_guardar_lo_escrito_sigue(site, browser):  # noqa: F811
         pg.get_by_role("button", name="Guardar el reporte").click()
         pg.wait_for_selector("text=No se pudo guardar en este navegador.")
         assert pg.locator("#rep-titulo").input_value() == "El aviso dice naranja"
+        # Pasó a «Mis reportes» antes de que fallara: vuelve a lo escrito y lo dice.
+        pg.evaluate("document.querySelector('#rep-dice').textContent = ''; document.querySelector('#rep-form [type=submit]').click(); document.querySelector('[data-parte=lista]').click()")
+        pg.wait_for_selector("text=No se pudo guardar en este navegador.")
+        assert pg.locator("#rep-titulo").input_value() == "El aviso dice naranja"
         pg.evaluate("window.lleno = false")
         guarda(pg)
 

@@ -15,8 +15,9 @@ Propuesta en borrador. Reglas y fuentes: `docs/tablero/alimentos.md`.
 | R6, cierres | Se preguntó de dónde salía el cierre de la PE-4B. Al cotejar cada cierre con el libro del MTC del 30, la PE-4B ya figuraba restringida y la PE-1S entre Nazca y Caravelí estaba cerrada sin respaldo del MTC. Se corrigió: son 5 | `test_solo_figura_cerrada_la_entrada_que_el_mtc_da_por_interrumpida` |
 | R6, canasta | La ficha de los expertos daba S/ 2370 en Lima y esta página, S/ 2420: la página usaba solo la capital. Ahora junta la capital y sus provincias | `la foto publicada cuadra…`, en `tablero-alimentos.test.mjs` |
 | R6, vías | Las vías eran una foto que nadie renovaba. Ahora se leen de la tabla del MTC al publicar. Al hacerlo se vio que el camino más corto de Talara a Tumbes salía por una vía departamental y no por la Panamericana: el puente Pariñas quedaba a 6 km. El camino ahora sigue las rutas nacionales, y aparecieron tres entradas restringidas que faltaban | `test_con_el_reporte_del_30_salen_cerradas_las_cinco_que_dice_el_libro` |
-| R7 | T760 a T768 | Las de arriba |
-| R8 | Falta que los otros cuatro temas se renueven solos, «Personalizar» en esta página y que los expertos revisen los umbrales | Sin prueba: es trabajo siguiente |
+| R6, «Personalizar» | La página declara sus secciones y usa las piezas de «Cómo amaneció». Al agregarla, su nombre largo sumaba un renglón a la lista de vistas del mapa interactivo, y el diagrama ya no entraba en 1366 × 768: ahí va el nombre corto del menú | `test_personalizar_pliega_quita_y_se_guarda_solo_para_esta_pantalla`, `test_las_vias_en_rojo_se_ven_aunque_las_quiten`; `plegada, cada sección dice…`, en `tablero-alimentos.test.mjs`; `test_accesible_y_sin_desbordar` |
+| R7 | T760 a T769 | Las de arriba |
+| R8 | Falta que los otros cuatro temas se renueven solos y que los expertos revisen los umbrales | Sin prueba: es trabajo siguiente |
 
 ## Qué puede fallar
 
@@ -40,3 +41,4 @@ Propuesta en borrador. Reglas y fuentes: `docs/tablero/alimentos.md`.
 | T766 | Con una vía menor en el mapa se dice «muy alta probabilidad de aislamiento» | «Aislado» | Es menos corto que lo que declaró el Gobierno, y se citan los dos |
 | T767 | Si falta un departamento, la página falla y dice cuál | Mostrarlo como «sin dato» | Un documento incompleto deja la página sin lista |
 | T768 | Las vías se leen al publicar el sitio, y cada tramo se ubica por sus coordenadas | Un indicador nuevo en el documento del Tablero, que obliga a cambiar su contrato y las pantallas que listan vías; o ubicarlo por distrito y ruta, que da cierres falsos | Se renueva dos veces al día y no cada hora |
+| T769 | Quitar un tema lo saca de la lista y no de la suma | Que también saliera de la suma | Dos personas ven el mismo orden de departamentos, pero alguien puede no entender por qué suma algo que no ve |

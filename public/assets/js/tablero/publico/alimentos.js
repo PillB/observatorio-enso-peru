@@ -1,10 +1,10 @@
 // Alimentos y combustibles (#/publico/alimentos): cinco temas, el mapa y dónde está peor; debajo, un departamento.
 // Las vías del documento se renuevan al publicar el sitio; lo demás es una foto con fecha. Cómo se arma: docs/tablero/alimentos.md.
-import { $, $$, html } from '../../lib/dom.js';
+import { $, html } from '../../lib/dom.js';
 import { HORA } from '../tiempo.js';
 import { revisa, revisaMapa } from './alimentos-documento.js';
 import { direccion, panorama, pedido, TEMAS } from './alimentos-modelo.js';
-import { departamento, mapa, metodo, ranking, temas } from './alimentos-vistas.js';
+import { departamento, metodo, secciones } from './alimentos-vistas.js';
 import { pide } from './dengue-geo.js';
 
 async function documento() {
@@ -21,40 +21,32 @@ async function pideMapa(geo) {
 
 const PARTES = {
   '.ali-frase': (e) => html`${e.p.frase}`,
-  '.ali-temas': (e) => temas(e.p, e.tema),
-  '.ali-mapa': (e) => mapa(e.p, e.tema, e.geo),
-  '.ali-ranking': (e) => ranking(e.p, e.depto),
   '.ali-depto': (e) => departamento(e.p, e.depto),
 };
 
-/** Escribe solo lo que cambió, y devuelve el foco al mismo botón: quien usa el teclado no pierde su lugar. */
-function pinta(e, ...cuales) {
-  const activo = document.activeElement, enfocado = e.caja.contains(activo) ? Object.entries(activo.dataset)[0] : null;
-  for (const cual of cuales.length ? cuales : Object.keys(PARTES)) escribe(e, cual);
-  if (enfocado && !activo.isConnected) reenfoca(e.caja, enfocado);
+/** Las secciones las dibuja la vista de la persona, que guarda el foco y el desplazamiento; lo demás se escribe solo si cambió. */
+function pinta(e) {
+  e.vista.otraVez();
+  for (const cual of Object.keys(PARTES)) escribe(e, cual);
 }
 
 function escribe(e, cual) {
   const donde = $(cual, e.caja), nuevo = String(PARTES[cual](e));
   if (e.puesto[cual] === nuevo) return;
-  const corre = $('.ali-corre', donde)?.scrollTop;
   donde.innerHTML = e.puesto[cual] = nuevo;
-  if (corre) $('.ali-corre', donde).scrollTop = corre; // la lista sigue donde estaba
 }
-
-const reenfoca = (caja, [marca, valor]) => $$(`[data-${marca}]`, caja).find((x) => x.dataset[marca] === valor)?.focus({ preventScroll: true });
 
 function elige(e, codigo, lleva) {
   e.depto = codigo;
   e.anota(direccion(codigo, e.tema));
-  pinta(e, '.ali-ranking', '.ali-depto');
+  pinta(e);
   if (lleva) { const h = $('.ali-depto h2', e.caja); h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }
 }
 
 function eligeTema(e, id) {
   e.tema = id === e.tema ? '' : id;
   e.anota(direccion(e.depto, e.tema));
-  pinta(e, '.ali-temas', '.ali-mapa');
+  pinta(e);
 }
 
 function escucha(e) {
@@ -85,13 +77,14 @@ function vigila(e) {
   document.addEventListener('visibilitychange', mira);
 }
 
-export async function montar(caja, { resto, anota }) {
+export async function montar(caja, { resto, anota, vista }) {
   const geo = { pais: null, falla: '' }, llegaElMapa = pideMapa(geo), p = panorama(await documento(), Date.now());
   if (!caja.isConnected) return;
-  const { depto, tema } = pedido(resto), e = { caja, p, geo, anota, tema, depto: depto || p.filas[0].codigo, puesto: {} };
-  caja.innerHTML = String(html`<p class="ali-frase"></p><div class="ali-arriba"><section class="tb-panel ali-temas"></section><section class="tb-panel ali-mapa"></section><section class="tb-panel ali-ranking"></section></div><section class="ali-depto"></section>${metodo(p)}`);
+  const { depto, tema } = pedido(resto), e = { caja, p, geo, anota, vista, tema, depto: depto || p.filas[0].codigo, puesto: {} };
+  caja.innerHTML = String(html`<p class="ali-frase"></p><div class="ali-arriba"></div><section class="ali-depto"></section>${metodo(p)}`);
+  vista.dibuja($('.ali-arriba', caja), ({ visibles }) => secciones(e, visibles));
   pinta(e);
   escucha(e);
   vigila(e);
-  llegaElMapa.then(() => { if (caja.isConnected) pinta(e, '.ali-mapa'); }); // la lista no espera al mapa
+  llegaElMapa.then(() => { if (caja.isConnected) vista.otraVez(); }); // la lista no espera al mapa
 }

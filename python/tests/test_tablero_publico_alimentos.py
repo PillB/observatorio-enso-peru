@@ -60,7 +60,7 @@ def pagina(abre):  # noqa: F811
         if ahora or estilo:
             page.clock.set_fixed_time(ahora or EL_30)
             page.reload()
-        page.locator(f"{CAJA} .ali-mapa path[data-depto]").first.wait_for()
+        page.locator(f"{CAJA} [data-seccion=ali-mapa] path[data-depto]").first.wait_for()
         assert [f for f in fallas if "/data/" not in f and "Failed to load resource" not in f] == [], "los del sitio construido no están en una copia limpia"
         return page
     return _pagina
@@ -92,16 +92,16 @@ def test_sin_cuenta_se_ofrecen_las_dos_vecinas(pagina):
 def test_un_tema_cambia_el_mapa_un_departamento_su_detalle_y_la_direccion_guarda_los_dos(pagina):
     page = pagina(ahora=EL_30)
     expect(page.locator(".ali-depto h2")).to_have_text("Tumbes")
-    page.locator(".ali-temas [data-tema=cultivos]").click()
-    expect(page.locator(".ali-mapa h2")).to_have_text("Riesgo de cultivos por clima")
+    page.locator("[data-seccion=ali-temas] [data-tema=cultivos]").click()
+    expect(page.locator("[data-seccion=ali-mapa] .ali-capa")).to_have_text("Riesgo de cultivos por clima")
     assert page.evaluate("document.activeElement.dataset.tema") == "cultivos", "el foco sigue en lo que se tocó"
-    page.locator(".ali-ranking [data-ver='16']").click()
+    page.locator("[data-seccion=ali-orden] [data-ver='16']").click()
     expect(page.locator(".ali-depto h2")).to_have_text("Loreto")
     assert page.evaluate("location.hash") == f"{RUTA}/16/cultivos"
     page.reload()
     expect(page.locator(".ali-depto h2")).to_have_text("Loreto")
-    expect(page.locator(".ali-mapa h2")).to_have_text("Riesgo de cultivos por clima")
-    page.locator(".ali-mapa path[data-depto='20']").click()
+    expect(page.locator("[data-seccion=ali-mapa] .ali-capa")).to_have_text("Riesgo de cultivos por clima")
+    page.locator("[data-seccion=ali-mapa] path[data-depto='20']").click()
     expect(page.locator(".ali-depto h2")).to_have_text("Piura")
     expect(page.locator(".ali-ficha", has_text="Vías de acceso")).to_contain_text("1 de 6 entradas cerradas")
 
@@ -110,9 +110,9 @@ def test_un_tema_cambia_el_mapa_un_departamento_su_detalle_y_la_direccion_guarda
 def test_el_dia_que_vencen_las_vias_se_dice_y_tumbes_sigue_primero(pagina):
     page = pagina()  # 4 de enero
     expect(page.locator(".ali-frase")).to_contain_text("al 30 dic y sin confirmar desde entonces: Tumbes")
-    expect(page.locator(".ali-temas .tb-tema", has_text="Vías de acceso")).to_contain_text("Atrasado")
-    expect(page.locator(".ali-ranking tbody tr").first).to_contain_text("Tumbes")
-    expect(page.locator(".ali-ranking thead")).to_contain_text("al 30 dic")
+    expect(page.locator("[data-seccion=ali-temas] .tb-tema", has_text="Vías de acceso")).to_contain_text("Atrasado")
+    expect(page.locator("[data-seccion=ali-orden] tbody tr").first).to_contain_text("Tumbes")
+    expect(page.locator("[data-seccion=ali-orden] thead")).to_contain_text("al 30 dic")
 
 
 @pytest.mark.browser
@@ -130,7 +130,7 @@ def test_lo_de_arriba_entra_en_la_pantalla_y_nada_se_sale(pagina, ancho, alto):
     page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
     assert page.evaluate("document.documentElement.scrollWidth") <= ancho
     if ancho >= 1100:
-        abajo = page.evaluate("Math.max(...[...document.querySelectorAll('.ali-arriba > *')].map((x) => x.getBoundingClientRect().bottom))")
+        abajo = page.evaluate("Math.max(...[...document.querySelectorAll('.ali-arriba [data-seccion]')].map((x) => x.getBoundingClientRect().bottom))")
         assert abajo <= alto, "las tres secciones se ven sin desplazarse"
 
 
@@ -158,8 +158,8 @@ def test_si_el_mapa_llega_con_otra_forma_se_dice_y_la_lista_sigue(abre):  # noqa
     page.route("**/assets/peru-map.json*", lambda r: r.fulfill(json={}))
     page.goto(page.url.split("#")[0] + RUTA)
     page.reload()
-    expect(page.locator(".ali-mapa")).to_contain_text("No llegó el mapa (llegó con otra forma). La lista está completa.")
-    assert page.locator(".ali-ranking tbody tr").count() == 25
+    expect(page.locator("[data-seccion=ali-mapa]")).to_contain_text("No llegó el mapa (llegó con otra forma). La lista está completa.")
+    assert page.locator("[data-seccion=ali-orden] tbody tr").count() == 25
 
 
 @pytest.mark.browser
@@ -170,7 +170,7 @@ def test_si_falta_un_departamento_la_pagina_lo_dice_y_no_muestra_una_lista_incom
     page.goto(page.url.split("#")[0] + RUTA)
     page.reload()
     expect(page.locator("#publica")).to_contain_text("no trae Tumbes")
-    assert page.locator(".ali-ranking").count() == 0
+    assert page.locator("[data-seccion=ali-orden]").count() == 0
 
 
 @pytest.mark.browser
@@ -189,3 +189,28 @@ def test_en_papel_sale_la_lista_entera_y_como_se_calcula(pagina):
     page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
     assert page.locator(".ali-corre").evaluate("(x) => x.scrollHeight <= x.clientHeight + 1")
     assert page.locator(".ali-metodo dl").is_visible()
+
+
+@pytest.mark.browser
+def test_personalizar_pliega_quita_y_se_guarda_solo_para_esta_pantalla(pagina):
+    page = pagina(ahora=EL_30)
+    page.locator("[data-pliega=ali-orden]").click()
+    expect(page.locator("[data-seccion=ali-orden].tb-plegada")).to_contain_text("Tumbes")
+    page.locator(".tb-cab:visible [data-personalizar=boton]").click()
+    page.locator("[data-casilla='temas:cultivos']").uncheck()
+    page.locator("[data-listo]").click()
+    expect(page.locator("[data-seccion=ali-temas]")).to_contain_text("Fuera de su vista: Riesgo de cultivos por clima")
+    page.reload()
+    page.locator("[data-seccion=ali-orden].tb-plegada").wait_for()
+    assert page.locator("[data-seccion=ali-temas] .tb-tema").count() == 4
+    guardado = json.loads(page.evaluate("localStorage.getItem('enso-tablero-preferencias-v1')"))
+    assert list(guardado["pantallas"]) == ["alimentos"] and guardado["plegadas"] == []
+
+
+@pytest.mark.browser
+def test_las_vias_en_rojo_se_ven_aunque_las_quiten(pagina):
+    page = pagina(ahora=EL_30)
+    page.locator(".tb-cab:visible [data-personalizar=boton]").click()
+    page.locator("[data-casilla='temas:acceso']").uncheck()
+    page.locator("[data-listo]").click()
+    expect(page.locator("[data-seccion=ali-temas] .tb-tema", has_text="Vías de acceso")).to_be_visible()

@@ -23,8 +23,10 @@ const PAUSA_HORAS = 1;
 /** Una corrida sin terminar cuenta como en camino hasta aquí; con más, quedó atascada. */
 const ATASCO_HORAS = 3;
 const LIMITE_MS = 20_000;
-/** Con una persona esperando se corta antes: son dos pedidos a GitHub, y la página espera 20 segundos. */
-const LIMITE_PERSONA_MS = 8_000;
+/** Con una persona esperando se corta antes: la página espera 20 segundos. Lo peor son 6 + 6 y, si se perdió la respuesta, 2 + 4 más. */
+const LIMITE_PERSONA_MS = 6_000;
+const PAUSA_COMPROBAR_MS = 2_000;
+const LIMITE_COMPROBAR_MS = 4_000;
 
 const HORA_MS = 3_600_000;
 const PASO_MS = 15 * 60_000; // cada cuánto despierta este reloj (wrangler.toml)
@@ -36,13 +38,17 @@ const TARDA_MS = 5 * 60_000;
 const GRACIA_MS = 90_000;
 /** Con un documento más nuevo que esto, una corrida que no sea a pedido termina sin leer nada (.github/scripts/tablero-turno.cjs). */
 const TURNO_HORAS = 0.75;
+/** Esa pregunta la hace la corrida cuando arranca, no cuando se crea: una sin terminar todavía puede cumplir los 45 minutos. */
+const ARRANQUE_MS = 60_000;
+/** La API da las horas del último documento en centésimas: 1,254 llega como 1,25, y con eso este reloj todavía no pide. */
+const REDONDEO_HORAS = 0.005;
 /** n8n pide en el minuto 7 (n8n/build.mjs). Solo se cuenta con él si pidió algo en las últimas dos horas. */
 const MINUTO_N8N = 7;
 const N8N_VIVO_HORAS = 2;
 
 async function pide(fetch, url, { limite = LIMITE_MS, ...opciones } = {}) {
   const r = await fetch(url, { ...opciones, signal: AbortSignal.timeout(limite) });
-  if (!r.ok) throw new Error(`${new URL(url).hostname} respondió HTTP ${r.status}`);
+  if (!r.ok) throw Object.assign(new Error(`${new URL(url).hostname} respondió HTTP ${r.status}`), { status: r.status });
   return r;
 }
 
@@ -97,12 +103,14 @@ export async function revisa(env, fetch = globalThis.fetch, ahora = Date.now()) 
 
 const creada = (c) => Date.parse(c.created_at);
 /** ¿Esa corrida va a leer las fuentes, o termina enseguida porque ya había un documento reciente? */
-const lee = (c, leido) => c.event === 'workflow_dispatch' || creada(c) - leido >= TURNO_HORAS * HORA_MS;
-const viva = (c, leido, ahora) => c.status !== 'completed' && ahora - creada(c) < ATASCO_HORAS * HORA_MS && lee(c, leido);
+const lee = (c, leido, ahora) => c.event === 'workflow_dispatch' || ahora + ARRANQUE_MS - leido >= TURNO_HORAS * HORA_MS;
+const viva = (c, leido, ahora) => c.status !== 'completed' && ahora - creada(c) < ATASCO_HORAS * HORA_MS && lee(c, leido, ahora);
+/** Cuándo debería llegar lo que ya va: una en cola todavía tiene la lectura entera por delante. Nunca una hora que ya pasó. */
+const llega = (c, ahora) => Math.max(creada(c) + TARDA_MS, ahora + (c.status === 'in_progress' ? 2 * 60_000 : TARDA_MS));
 
 /** El primer despertar en que este reloj pedirá solo: con el documento vencido y una hora desde la última corrida. */
 function turnoPropio(leido, corridas) {
-  const desde = Math.max(leido + MAX_HORAS * HORA_MS, corridas.length ? creada(corridas[0]) + PAUSA_HORAS * HORA_MS - 1 : 0);
+  const desde = Math.max(leido + (MAX_HORAS + REDONDEO_HORAS) * HORA_MS, corridas.length ? creada(corridas[0]) + PAUSA_HORAS * HORA_MS : 0) - 1;
   return (Math.floor(desde / PASO_MS) + 1) * PASO_MS;
 }
 
@@ -117,22 +125,43 @@ export function proximoTurno(leido, corridas, ahora) {
   return Math.min(...[turnoPropio(leido, corridas), turnoN8n(leido, corridas, ahora)].map((t) => (t > ahora - GRACIA_MS ? t : Infinity)));
 }
 
+const pausa = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+
+/** Pide la corrida y dice si salió. Un 4xx es un no. Con la respuesta perdida o un 5xx pudo salir: se busca una que antes no estaba. */
+async function salio(fetch, flujo, con, corridas, espera) {
+  try {
+    await pide(fetch, `${flujo}/dispatches`, { ...con, method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+    return true;
+  } catch (e) {
+    if (e.status < 500) throw e;
+    console.error(JSON.stringify({ incierta: String(e.message) }));
+  }
+  await espera(PAUSA_COMPROBAR_MS);
+  const estaban = new Set(corridas.map((c) => c.id));
+  try {
+    const { workflow_runs: ahora } = await (await pide(fetch, `${flujo}/runs?branch=main&per_page=20`, { ...con, limite: LIMITE_COMPROBAR_MS })).json();
+    return ahora.some((c) => c.event === 'workflow_dispatch' && !estaban.has(c.id));
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Lo que se hace con un pedido: {estado, hacia}, con la hora en que deberían llegar los datos.
  *   en-curso    ya hay una lectura en camino      programada  la de siempre está por empezar: no se pide nada
  *   pedida      se pidió una corrida              apagado     ACTIVO distinto de «si»
+ *   incierta    se pidió, y no se sabe si GitHub la aceptó
  * ``leido``: hora del último documento, 0 si nunca llegó uno.
  */
-export async function actualiza(env, leido, fetch = globalThis.fetch, ahora = Date.now()) {
+export async function actualiza(env, leido, fetch = globalThis.fetch, ahora = Date.now(), espera = pausa) {
   if (env.ACTIVO !== 'si') return { estado: 'apagado', hacia: null };
   const con = { headers: github(env), limite: LIMITE_PERSONA_MS }, flujo = `${FLUJOS}/tablero.yml`;
   const { workflow_runs: corridas } = await (await pide(fetch, `${flujo}/runs?branch=main&per_page=20`, con)).json();
   const ya = corridas.find((c) => viva(c, leido, ahora));
-  if (ya) return { estado: 'en-curso', hacia: creada(ya) + TARDA_MS };
+  if (ya) return { estado: 'en-curso', hacia: llega(ya, ahora) };
   const turno = proximoTurno(leido, corridas, ahora);
   if (turno - ahora <= PRONTO_MS) return { estado: 'programada', hacia: turno + TARDA_MS };
-  await pide(fetch, `${flujo}/dispatches`, { ...con, method: 'POST', body: JSON.stringify({ ref: 'main' }) });
-  return { estado: 'pedida', hacia: ahora + TARDA_MS };
+  return await salio(fetch, flujo, con, corridas, espera) ? { estado: 'pedida', hacia: ahora + TARDA_MS } : { estado: 'incierta', hacia: null };
 }
 
 /** Lo único que se le puede pedir desde el sitio. Un error dice que falló, sin el porqué: eso queda en el registro de Cloudflare. */

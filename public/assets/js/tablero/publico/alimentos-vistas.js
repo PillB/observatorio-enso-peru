@@ -18,13 +18,30 @@ function reparto(filas, id) {
   return van.length ? html`<span class="ali-reparto">${van.map(([n, k]) => html`<span>${luzDe(n)} ${k} ${NIVEL[n].toLowerCase()}</span>`)}</span>` : '';
 }
 
-const peorDe = (filas, id) => Math.max(...filas.map((f) => f.temas[id].nivel ?? 0));
+/** Lo más alto de una lista de niveles; null si no hay ningún dato. */
+function masAlto(niveles) {
+  const son = niveles.filter((n) => n !== null);
+  return son.length ? Math.max(...son) : null;
+}
+const peorDe = (filas, id) => masAlto(filas.map((f) => f.temas[id].nivel));
+/** Lo peor de todos los temas. */
+const delPais = (p) => masAlto(p.temas.map((t) => peorDe(p.filas, t.id)));
+const deptos = (n) => (n === 1 ? 'departamento' : 'departamentos');
 
-const tema = (p, elegido) => (t) => html`<li class="tb-tema" data-nivel="${peorDe(p.filas, t.id)}"><div class="tb-tema-cab"><h3>${t.nombre}</h3>${reparto(p.filas, t.id)}</div>
+const tema = (p, elegido) => (t) => html`<li class="tb-tema" data-nivel="${peorDe(p.filas, t.id) ?? 0}"><div class="tb-tema-cab"><h3>${t.nombre}</h3>${reparto(p.filas, t.id)}</div>
   <div class="tb-kpi ${anchoDe([t])}"><button type="button" class="tb-num" data-tema="${t.id}" aria-pressed="${String(t.id === elegido)}"><b>${t.grande}</b><span>${t.que}<small>${t.nota}</small></span></button></div>
   <p class="tb-nota">${deCuando(t)}</p></li>`;
 
-export const temas = (p, elegido) => html`<header><h2>Cinco temas</h2><span class="tb-nota">toque uno para verlo en el mapa</span></header><ul class="tb-temas">${p.temas.map(tema(p, elegido))}</ul>`;
+/** Para la vista de la persona solo es rojo el nivel más alto: ese tema no se puede quitar. */
+const pesa = (nivel) => (nivel === null ? null : Math.max(0, nivel - 1));
+
+function temas(p, elegido, visibles) {
+  const { son, pie } = visibles('temas', p.temas.map((t) => ({ ...t, titulo: t.nombre, gravedad: pesa(peorDe(p.filas, t.id)) })));
+  return {
+    junto: html`<span class="tb-nota">toque uno para verlo en el mapa</span>`, cuerpo: html`<ul class="tb-temas">${son.map(tema(p, elegido))}</ul>${pie}`,
+    rango: delPais(p), resumen: () => p.temas.map((t) => [t.grande, t.que, peorDe(p.filas, t.id) === 3]),
+  };
+}
 
 // --- El mapa --------------------------------------------------------------------------------------------------------------
 
@@ -32,13 +49,24 @@ const muestra = (clase, texto) => html`<li><span><i class="${clase}"></i>${texto
 const deNiveles = () => [3, 2, 1, 0].map((n) => muestra(`tb-m-${n}`, `${MARCA[n]} ${NIVEL[n]}`));
 const deSumas = () => [5, 4, 3, 2, 1].map((t) => muestra(`tb-m-t${t}`, `hasta ${20 * t}\u00a0%`)).concat(muestra('tb-m-t0', '0'));
 
-export function mapa(p, elegido, geo) {
+function mapa(p, elegido, geo) {
   const c = capa(p, elegido), t = p.temas.find((x) => x.id === elegido), viejos = p.temas.filter((x) => !x.suma).map((x) => x.nombre);
   const nota = t ? t.regla : html`El número es la suma de los temas al día, de 0 a ${p.maximo}; el tono, qué parte es del máximo posible con lo que se sabe. Con asterisco, falta algún tema. ${viejos.length ? html`<b>No se suma por atrasado: ${viejos.join(', ')}.</b> ` : ''}Borde grueso: sin ninguna entrada nacional abierta.`;
-  return html`<header><h2>${c.titulo}</h2>${t ? html`<button type="button" class="tb-btn" data-tema="">Ver los temas juntos</button>` : html`<span class="tb-nota">toque un departamento</span>`}</header>
-    <div class="tb-mapa-caja">${geo.pais ? mapaPais(c, geo.pais) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). La lista está completa.` : 'Cargando el mapa…'}</p>`}</div>
+  const junto = html`<b class="ali-capa">${c.titulo}</b>${t ? html`<button type="button" class="tb-btn" data-tema="">Ver los temas juntos</button>` : html`<span class="tb-nota">toque un departamento</span>`}`;
+  const cuerpo = html`<div class="tb-mapa-caja">${geo.pais ? mapaPais(c, geo.pais) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). La lista está completa.` : 'Cargando el mapa…'}</p>`}</div>
     <ul class="tb-leyenda-m" aria-label="Leyenda del mapa">${t ? deNiveles() : deSumas()}${muestra('tb-m-sd', 'Sin dato')}</ul>
     <p class="tb-nota">${nota} Criterio del equipo, no un nivel oficial.</p>`;
+  return { junto, cuerpo, ...(t ? dichoDeTema(p, t) : dichoDeSuma(p)) };
+}
+
+/** Lo que dice el mapa plegado, según lo que mostraba. */
+function dichoDeTema(p, t) {
+  const n = p.filas.filter((f) => f.temas[t.id].nivel === 3).length, rango = peorDe(p.filas, t.id), de = t.nombre.toLowerCase();
+  return { rango, resumen: () => [n ? [String(n), `${deptos(n)} en muy alto: ${de}`, true] : [rango === null ? 'Sin dato' : NIVEL[rango], `lo peor en ${de}`]] };
+}
+function dichoDeSuma(p) {
+  const n = p.filas.filter((f) => f.aislado).length;
+  return { rango: n ? 3 : delPais(p), resumen: () => [[String(n), `${deptos(n)} sin entrada nacional abierta`, n > 0]] };
 }
 
 // --- Dónde está peor --------------------------------------------------------------------------------------------------------
@@ -46,9 +74,14 @@ export function mapa(p, elegido, geo) {
 const renglon = (p, depto) => (f) => html`<tr class="${f.codigo === depto ? 'ali-elegido' : ''}"><th scope="row"><button type="button" class="tb-link" data-ver="${f.codigo}" aria-pressed="${String(f.codigo === depto)}">${f.nombre}</button></th>
   ${p.temas.map((t) => html`<td>${luzDe(f.temas[t.id].nivel)}</td>`)}<td class="ali-suma"><b>${f.suma}</b>${f.faltan.length ? html`<small> de ${f.de}*</small>` : ''}</td></tr>`;
 
-export const ranking = (p, depto) => html`<header><h2>Dónde está peor</h2><span class="tb-nota">primero, lo que no tiene ninguna entrada nacional abierta; después, la parte alcanzada de lo que se sabe</span></header>
+const ranking = (p, depto) => html`<p class="tb-nota">Primero, lo que no tiene ninguna entrada nacional abierta; después, la parte alcanzada de lo que se sabe.</p>
   <div class="ali-corre" role="region" tabindex="0" aria-label="Los 25 departamentos, del peor al mejor"><table class="tb-tabla ali-tabla"><thead><tr><th scope="col">Departamento</th>${p.temas.map((t) => html`<th scope="col"><abbr title="${t.nombre}">${t.corto}</abbr>${t.atrasado ? html`<small>al ${fechaCorta(t.hasta)}</small>` : ''}</th>`)}<th scope="col">Suma</th></tr></thead><tbody>${p.filas.map(renglon(p, depto))}</tbody></table></div>
   <p class="tb-nota ali-clave">${[3, 2, 1, 0, null].map((n) => html`<span>${luzDe(n)} <span aria-hidden="true">${n === null ? 'Sin dato' : NIVEL[n]}</span></span>`)}${p.filas.some((f) => f.faltan.length) ? html`<span>* le falta un tema: la suma es sobre lo que se sabe</span>` : ''}</p>`;
+
+const orden = (p, depto) => ({ junto: '', cuerpo: ranking(p, depto), rango: delPais(p), resumen: () => p.filas.slice(0, 3).map((f) => [f.nombre, `suma ${dichaSuma(f)}`, f.aislado]) });
+
+/** Las tres secciones de arriba, como las pide la vista de la persona (docs/tablero/subpestanas.md). */
+export const secciones = ({ p, tema: elegido, geo, depto }, visibles) => ({ 'ali-temas': temas(p, elegido, visibles), 'ali-mapa': mapa(p, elegido, geo), 'ali-orden': orden(p, depto) });
 
 // --- Un departamento --------------------------------------------------------------------------------------------------------
 
