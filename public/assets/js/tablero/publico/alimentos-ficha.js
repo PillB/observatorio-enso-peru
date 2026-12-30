@@ -45,7 +45,7 @@ export function estaSemana({ doc, ahora }) {
   const linea = (que, l) => (l.length ? html`<p><b>${que}</b> (${l.length > MUEVEN ? `${MUEVEN} de los ${l.length} que cambiaron 0,5\u00a0% o más` : 'desde 0,5\u00a0%'}): ${conComas(l.slice(0, MUEVEN))}.</p>` : html`<p><b>${que}:</b> ninguno.</p>`);
   const hechos = doc.hechos.length ? html`<ul class="ali-lista">${doc.hechos.map((h) => html`<li>${h.texto} (${enlace(h.url, h.fuente)}, ${fechaCorta(h.fecha)})</li>`)}</ul>` : html`<p>Hechos de la semana: ninguno registrado todavía con fuente oficial.</p>`;
   return html`<h3>Esta semana, del ${fechaCorta(sumaDias(hasta, -6))} al ${fechaCorta(hasta)}</h3><div class="ali-dos">${linea('Lo que más subió', suben)}${linea('Lo que más bajó', bajan)}${hechos}</div>
-    <p class="tb-nota">Precio al consumidor frente a los siete días anteriores. ${deCuando(doc, 'precio', ahora)}. En el resto de la página, cada cifra dice contra qué compara.</p>`;
+    <p class="tb-nota">Precio al consumidor frente a los siete días anteriores. ${deCuando(doc, 'precio', ahora)}.</p>`;
 }
 
 // --- La ficha de un alimento ----------------------------------------------------------------------------------------------------

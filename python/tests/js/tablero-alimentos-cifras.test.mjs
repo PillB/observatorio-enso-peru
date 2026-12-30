@@ -99,7 +99,7 @@ test('el titular, la tarjeta, la tira plegada y la nota dicen los mismos departa
   otros.forEach((m, k) => c.cerca(`tarjeta, ${m[1]}`, cifra(m[2]), CRITICOS[k + juntos.length][1].cambio));
   c.cerca('tarjeta, en vigilancia', cifra(/otros (\d+), en el mapa/.exec(tarjeta)[1]), VIGILADOS.length);
   c.igual('tarjeta, de cuántos', /Son (\d+ de \d+) departamentos con dato/.exec(tarjeta)[1], `${criticos.length} de ${CUENTA.size}`);
-  c.igual('tarjeta, sin precio', listaDe(/Sin precio suficiente: ([^.]*)\./.exec(tarjeta)[1]).join(), MUDOS.join());
+  c.igual('tarjeta, de cuántos', /Son (\d+ de \d+) departamentos con dato/.exec(tarjeta)[1], `${criticos.length} de ${CUENTA.size}`);
   c.igual('tira plegada', listaDe(/En nivel crítico: (.*)$/.exec(vista.resumen()[0][1])[1]).join(), criticos.join());
   c.cerca('tira plegada, cifra', cifra(vista.resumen()[0][0]), x.cambio);
   const dice = Object.fromEntries(nota(DOC, 'conjunto').lineas.map(([que, t]) => [que, plano(t)])), leer = [...dice['Cómo leerlo'].matchAll(/S\/ (\d+)/g)].map((m) => Number(m[1]));

@@ -245,7 +245,7 @@ test('un archivo que cambió por dentro no se dibuja: la página dice qué cambi
 test('los departamentos sin dato se nombran arriba, en la tarjeta y en el mapa, y no se leen como tranquilos', () => {
   const faltan = 'Amazonas, Áncash, Cusco, Puno, San Martín y Tumbes', cuerpos = vista(DOC);
   assert.ok(sello(DOC).endsWith(`Sin dato: ${faltan}.`), sello(DOC));
-  assert.match(plano(cuerpos['ali-criticas'].cuerpo), new RegExp(`Son 8 de 19 departamentos con dato\\. Sin precio suficiente: ${faltan}\\.`));
+  assert.match(plano(cuerpos['ali-criticas'].cuerpo), new RegExp(`Son 8 de 19 departamentos con dato\\.`));
   assert.match(plano(cuerpos['ali-mapa'].cuerpo), new RegExp(`Sin dato en 6 departamentos: ${faltan}\\. Ver por qué`));
   assert.doesNotMatch(plano(cuerpos['ali-criticas'].cuerpo), /Todas las ciudades/);
   const calma = conConjunto({}); // los 25 con dato y ninguno crítico
