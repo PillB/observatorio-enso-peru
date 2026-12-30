@@ -15,4 +15,8 @@ registro de uso (PR 472), que tenía la misma falla.
 | R7 | Complejidad: ninguna función nueva pasa de 10 | `test_complexity.py` |
 | R8 | Se corrigió la guía de la consola | `test_cada_ronda_de_docs_rondas_dice_con_que_se_probo` |
 
+**Después de publicar.** Codex halló en la PR 477 que, si la primera parte venía vacía para la cuenta, el cuadro terminaba diciendo «0. Hay más» con
+un cambio a la vista. El texto dependía de cuántos se veían; ahora depende de si se pidió otra parte. Lo prueba
+`test_si_la_primera_parte_del_historial_viene_vacia_lo_dicho_se_corrige_al_seguir`.
+
 **Lo que se cede.** Para llegar al primer cambio de un dato con miles hay que tocar el botón varias veces.
