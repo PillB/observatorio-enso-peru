@@ -26,7 +26,7 @@ def test_suma_los_dos_fallecidos_por_lluvias_que_faltaban_y_no_repite_los_que_ya
     son = {"fallecidos-lluvias:PE": 5, "fallecidos-lluvias:200304": 1, "fallecidos-lluvias:200507": 1, "fallecidos-lluvias:200110": 2,
            "desaparecidos-lluvias:061102": 1, "fallecidos-huaicos:PE": 90, "fallecidos-huaicos:090118": 25, "fallecidos-huaicos:210309": 64}
     assert {k: v[k]["valor"] for k in son} == son
-    assert v["fallecidos-lluvias:PE"]["nombre"].endswith("desde el 02/11")
+    assert v["fallecidos-lluvias:PE"]["nombre"].endswith("desde el 01/11")
 
 
 def test_las_tormentas_electricas_y_lo_que_no_tiene_numero_se_dicen_y_no_se_suman():

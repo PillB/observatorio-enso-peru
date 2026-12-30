@@ -1,8 +1,9 @@
-"""Lo que pasó antes del primer reporte del COEN que se guardó: del 2 de noviembre al 24 de diciembre de 2026.
+"""Lo que pasó antes del primer reporte del COEN que se guardó: del 1 de noviembre al 24 de diciembre de 2026.
 
 El INDECI no guarda en un lugar alcanzable sus reportes viejos. El Congreso sí publica uno casi cada día hábil, con los datos del INDECI:
 fecha, distrito, peligro y daños de cada emergencia. ``emergencias-noviembre.json`` trae las de lluvias y huaicos con alguna cifra, del
-último reporte que las nombra. Se leyeron una vez, de 36 reportes; ``sinReporte`` son los días hábiles sin ninguno.
+último reporte que las nombra. Se leyeron una vez, de 36 reportes, cuyas
+frases están en ``tests/fixtures/sources/congreso-emergencias-2026.json``; ``sinReporte`` son los días hábiles sin ninguno.
 
 * **Una emergencia, una vez.** Si el COEN ya la cuenta, vale el COEN. Se reconoce por su código SINPAD o por el lugar y la fecha, con el
   peligro que sea: ante la duda no se suma, porque la cuenta es un mínimo.
