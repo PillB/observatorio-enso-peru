@@ -4,9 +4,10 @@ import { $, html } from '../../lib/dom.js';
 import { suma } from '../explica.js';
 import { HORA } from '../tiempo.js';
 import { revisa, revisaMapa } from './alimentos-documento.js';
-import { direccion, pedido, primero } from './alimentos-modelo.js';
+import { direccion, pedido, primero, vistaDe } from './alimentos-modelo.js';
+import { estaSemana, fichaDeAlimento, titular } from './alimentos-ficha.js';
 import { nota } from './alimentos-notas.js';
-import { departamento, metodo, secciones, titular } from './alimentos-vistas.js';
+import { departamento, metodo, secciones } from './alimentos-vistas.js';
 import { pide } from './dengue-geo.js';
 
 async function pideMapa(geo) {
@@ -17,7 +18,7 @@ async function pideMapa(geo) {
   }
 }
 
-const PARTES = { '.ali-frase': titular, '.ali-depto': departamento };
+const PARTES = { '.ali-titulo': titular, '.ali-semana': estaSemana, '.ali-alimento': fichaDeAlimento, '.ali-depto': departamento };
 
 /** Las secciones las dibuja la vista de la persona, que guarda el foco y el desplazamiento; lo demás se escribe solo si cambió. */
 function pinta(e) {
@@ -39,13 +40,23 @@ function elige(e, codigo, lleva) {
 }
 
 /** Cambia lo que pinta el mapa. ``de``: el departamento que se tocó en una tarjeta, que queda marcado y con su detalle abajo. */
-function compara(e, id, de) {
-  Object.assign(e, { elegida: id, marcado: de || '', depto: de || e.depto });
+function compara(e, id, de, lleva = true) {
+  Object.assign(e, { ficha: '', elegida: id, marcado: de || '', depto: de || e.depto });
   e.anota(direccion(e.depto, id));
   pinta(e);
+  if (!lleva) return;
   const caja = $('[data-seccion=ali-mapa]', e.caja), r = caja.getBoundingClientRect();
   if (r.top < 0 || r.top > innerHeight / 2) caja.scrollIntoView({ block: 'start' }); // en un teléfono el mapa está más abajo
 }
+
+/** Un alimento sin mapa (el pescado) cambia la ficha y deja el mapa como está. */
+function muestra(e, n) {
+  e.ficha = n;
+  const id = vistaDe({ alimento: n });
+  if (pedido(id, e.doc).vista) { compara(e, id, '', false); return; }
+  pinta(e);
+}
+const CAMBIA = { depto: (e, v) => elige(e, v, false), vista: (e, v) => compara(e, v, ''), alimento: muestra, orden: (e, v) => { e.orden = v; pinta(e); } };
 
 function escucha(e) {
   e.caja.addEventListener('click', (ev) => {
@@ -57,9 +68,8 @@ function escucha(e) {
   });
   e.caja.addEventListener('change', (ev) => {
     const { name, value } = ev.target;
-    if (name === 'depto') elige(e, value, false);
-    else if (name === 'vista') compara(e, value, '');
-    else return;
+    if (!Object.hasOwn(CAMBIA, name)) return;
+    CAMBIA[name](e, value);
     $(`[name=${name}]`, e.caja).focus({ preventScroll: true });
   });
 }
@@ -80,8 +90,8 @@ function vigila(e) {
 export async function montar(caja, { resto, anota, vista }) {
   const geo = { pais: null, falla: '' }, llegaElMapa = pideMapa(geo), doc = revisa(await pide('assets/tablero/alimentos/precios.json'));
   if (!caja.isConnected) return;
-  const { depto, vista: elegida } = pedido(resto, doc), e = { caja, doc, geo, anota, vista, elegida, marcado: elegida && depto, depto: depto || primero(doc), ahora: Date.now(), puesto: {} };
-  caja.innerHTML = String(html`<p class="ali-frase"></p><div class="ali-arriba"></div><section class="ali-depto"></section>${metodo(doc)}`);
+  const { depto, vista: elegida } = pedido(resto, doc), e = { caja, doc, geo, anota, vista, elegida, marcado: elegida && depto, depto: depto || primero(doc), ficha: '', orden: 'precio', ahora: Date.now(), puesto: {} };
+  caja.innerHTML = String(html`<header class="ali-titulo"></header><section class="ali-semana tb-panel"></section><div class="ali-arriba"></div><section class="ali-alimento"></section><section class="ali-depto"></section>${metodo(doc)}`);
   vista.dibuja($('.ali-arriba', caja), ({ visibles }) => secciones(e, visibles));
   suma('alimentos', (tipo) => nota(doc, tipo));
   pinta(e);

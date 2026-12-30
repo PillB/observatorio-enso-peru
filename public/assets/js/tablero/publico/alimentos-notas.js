@@ -3,7 +3,7 @@
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { fmtNumber } from '../../lib/format.js';
 import { fechaConAno } from '../tiempo.js';
-import { conjuntoDe, CRITICO, DICHO, enConjunto, lista, nivelConjunto, NOMBRE_COSTO, pct, soles, VIGILA } from './alimentos-modelo.js';
+import { conjuntoDe, CRITICO, DICHO, lista, nivelConjunto, NOMBRE_COSTO, pct, primeros, soles, VIGILA } from './alimentos-modelo.js';
 
 const PROPIO = 'Criterio del equipo, no un nivel oficial.';
 const POCOS = 10; // con menos registros de precio en uno de los dos meses, la nota pide confirmarlo
@@ -24,7 +24,7 @@ function explica(x, antes) {
   return `${n}: ${conDecimo(s)} de los ${conDecimo(x.mas)} de aumento. Sin esa alza, el costo habría variado ${pct(100 * (x.mas - s) / antes)} en lugar de ${pct(x.cambio)}.`;
 }
 function costo(doc) {
-  const [codigo, x] = enConjunto(doc)[0], kilos = Object.entries(x.kilos).sort((a, b) => b[1] - a[1]), antes = x.costo - x.mas;
+  const [[codigo, x]] = primeros(doc), kilos = Object.entries(x.kilos).sort((a, b) => b[1] - a[1]), antes = x.costo - x.mas;
   return { titulo: `${NOMBRE_COSTO}, ${DEP_NAMES[codigo]}`, lineas: [
     ['Cómo leerlo', `Comprar los mismos alimentos costó ${enteros(antes)} por persona en noviembre y ${enteros(x.costo)} en diciembre. Para un hogar de cuatro personas, la diferencia es de ${enteros(4 * x.mas)} ${x.mas < 0 ? 'menos' : 'más'} al mes.`],
     ...si(x.mas > 0 && x.empuja.length, 'Qué lo explica', () => explica(x, antes)),

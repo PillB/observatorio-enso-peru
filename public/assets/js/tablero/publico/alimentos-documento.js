@@ -3,8 +3,8 @@
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { partidas, total, variacion } from './alimentos-costo.js';
 
-export const ESQUEMA = 'tablero-alimentos/2';
-export const FUENTES = ['precio', 'carnes', 'lima', 'produccion', 'consumo'];
+export const ESQUEMA = 'tablero-alimentos/3';
+export const FUENTES = ['precio', 'carnes', 'pescado', 'lima', 'produccion', 'consumo'];
 const TIPOS = ['precio', 'carne', 'envio'], FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 const exige = (bien, que) => { if (!bien) throw new Error(`precios.json no se puede usar: ${que}`); };
@@ -57,6 +57,20 @@ function semana(s) {
   return s;
 }
 
+/** Lo que llega a Lima y lo que se produce: null si la fuente no lo da; a medias, falla. */
+function ficha({ n, lima, produccion: p }) {
+  const partes = (l) => Array.isArray(l) && l.every(([c, v]) => esDepto(c) && Number.isFinite(v));
+  exige(lima !== undefined && p !== undefined, `${n} vino sin su ingreso a Lima o sin su producción`);
+  exige(!lima || (['toneladas', 'mes', 'anual'].every((k) => Number.isFinite(lima[k])) && partes(lima.origen)), `el ingreso a Lima de ${n} vino incompleto`);
+  exige(!p || (Number.isFinite(p.cambio) && partes(p.principales)), `la producción de ${n} vino incompleta`);
+}
+/** El porqué de un cambio necesita quién lo dice y cuándo. Sin eso la página pone «motivo sin confirmar». */
+const conFuente = (m) => m === undefined || (Boolean(m.texto) && /^https:\/\//.test(m.url) && Boolean(m.fuente) && esFecha(m.fecha));
+function motivos(doc) {
+  exige([...doc.criticas, ...doc.alimentos].every((x) => conFuente(x.motivo)), 'un motivo vino sin fuente o sin fecha');
+  exige((doc.hechos ?? []).every(conFuente), 'un hecho de la semana vino sin fuente o sin fecha');
+}
+
 /** Una variación sin su cifra o de un lugar que no existe no se dibuja a medias. */
 function critica(c) {
   exige(TIPOS.includes(c.tipo) && c.id && c.alimento && Number.isFinite(c.cambio), 'una variación crítica vino incompleta');
@@ -78,7 +92,7 @@ const conSusEnvios = (c) => (c.tipo === 'envio' ? { ...c, otros: menosEnvian(c.e
 const conFecha = (f, id) => exige(f && esFecha(f.datosHasta) && f.maxDias > 0, `la fuente «${id}» no trae hasta qué día llega`);
 
 /** Los textos de la página dicen «diciembre» y «noviembre». Con precios de otro mes mentirían: mejor que falle y se cambien los dos juntos. */
-const MES = '2026-12', DEL_MES = ['precio', 'carnes', 'lima'];
+const MES = '2026-12', DEL_MES = ['precio', 'carnes', 'pescado', 'lima'];
 function fechas({ extraido, fuentes }) {
   FUENTES.forEach((id) => conFecha(fuentes.find((x) => x.id === id), id));
   exige(esFecha(extraido), 'no trae qué día se extrajo');
@@ -104,7 +118,9 @@ export function revisa(doc) {
   conContenido(doc);
   doc.criticas.forEach(critica);
   riesgo(doc.riesgo);
-  return { ...doc, criticas: doc.criticas.map(conSusEnvios), porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos: doc.departamentos.map(departamento) };
+  doc.alimentos.forEach(ficha);
+  motivos(doc);
+  return { ...doc, hechos: doc.hechos ?? [], criticas: doc.criticas.map(conSusEnvios), porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos: doc.departamentos.map(departamento) };
 }
 
 /** El mapa del país, o un error: con otra forma, el dibujo fallaría más tarde y nadie lo atraparía. */
