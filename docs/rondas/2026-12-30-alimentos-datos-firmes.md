@@ -15,6 +15,7 @@ Arreglos sobre `dc23b842`, unidos después con `3433bb36`, para la rama de «Ali
 | R6, cifras | Se rehicieron aparte 5569 cifras, colores, unidades y nombres de los mapas, las tarjetas, las listas, los detalles y las notas. Lo que no cuadraba, abajo | `tablero-alimentos-cifras.test.mjs` |
 | R7 | 18 cambios simulados en el archivo. Antes: 1 avisaba bien, 5 rompían la página con un error de programación y 12 pasaban callados. Ahora avisan los 18 y dicen dónde | `un archivo que cambió por dentro no se dibuja…`, en `tablero-alimentos.test.mjs`; `test_un_archivo_que_ya_no_cuadra_se_dice_y_no_se_dibuja` |
 | R7, otra lectura | Una sesión que no lo escribió rehízo las cuentas y probó 20 mutaciones: 9 pasaban. Se cerraron las del texto visible: precios de antes y de ahora, mayorista, frente a noviembre y las listas de cultivos | `tablero-alimentos-cifras.test.mjs`, en `una alza que sale en una tarjeta…` |
+| R7, tercera lectura | Otra sesión leyó `64fa04cd`: el texto del método decía que todo sale del SIEA, y las carnes son del SISAP. Corregido, y se cerraron cuatro huecos de la revisión del archivo | `a una tarjeta no le puede faltar una de las cifras que escribe`, en `tablero-alimentos.test.mjs` |
 | R8 | Falta el lector, la historia de 3 a 5 años y decidir con qué vista abre el mapa | Sin prueba: es trabajo siguiente |
 
 ## Tres rutas para decir si es firme
@@ -67,5 +68,5 @@ salían críticos sin ese aviso. Fixed: siguen críticos y dicen «en el límite
 | T856 | Con dos fuentes que no coinciden manda la completa y se avisa «en el límite» | Bajar a esos dos a vigilancia, o esperar | Dos de los ocho críticos pueden no serlo; quien lee solo el titular no ve el aviso |
 | T857 | Pollo en la lista del país pasa de +6,08 % a +7,30 % | Dejar una cifra que no sale de sus ciudades | Se corrige sin saber de dónde salió la otra |
 | T858 | La nota de la papa dice «cerca de 2 %» y nombra el documento | «2,4 % (MIDAGRI, 2018)», sin enlace | Se pierde un decimal: es lo que se pudo confirmar en la Nota Técnica 2, de mayo de 2018, y no se leyó en el sitio del ministerio |
-| T855 | El arroz nombra a todos los que enviaron menos, del que más toneladas dejó de enviar al que menos | Solo los tres primeros | Con muchos departamentos la línea sería larga; hoy son cuatro |
+| T855 | El arroz nombra a todos los del archivo que enviaron menos, del que más toneladas dejó de enviar al que menos | Solo los tres primeros | Con muchos departamentos la línea sería larga; hoy son cuatro |
 | T859 | Un departamento que pasó a cero toneladas dice «sin registro este año» | «−100 %» | No se lee cuánto enviaba: está en el mapa |

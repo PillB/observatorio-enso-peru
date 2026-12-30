@@ -277,7 +277,7 @@ const ADEMAS = {
     c.cerca(`${en}, mayorista en la tarjeta`, cifra(/mayorista subió (\S+) %/.exec(t)[1]), x.mayorista);
     c.cerca(`${en}, mayorista en la nota`, cifra(/al por mayor subió (\S+) %/.exec(plano(nota(DOC, x.id).lineas[0][1]))[1]), x.mayorista);
   },
-  carne: (c, en, x, t) => c.igual(`${en}, dónde más`, [...t.split('También sube en')[1].split('. ')[0].matchAll(/([A-ZÁ][^,(]*?) \((\+\d+) %\)/g)].map((m) => m[1].replace(/^y /, '') + m[2]).join(), sube20(x).map(([n, v]) => `${n}+${Math.round(v)}`).join()),
+  carne: (c, en, x, t) => c.igual(`${en}, dónde más`, [...t.split('También sube 20 % o más en')[1].split('. ')[0].matchAll(/([A-ZÁ][^,(]*?) \((\+\d+) %\)/g)].map((m) => m[1].replace(/^y /, '') + m[2]).join(), sube20(x).map(([n, v]) => `${n}+${Math.round(v)}`).join()),
 };
 function cotejaTarjeta(c, en, x, t) {
   const [, antes, ahora] = /De S\/ (\S+) a S\/ (\S+) por kilo/.exec(t);

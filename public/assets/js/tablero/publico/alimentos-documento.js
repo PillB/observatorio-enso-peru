@@ -58,7 +58,7 @@ function semana(s) {
 }
 
 /** Las cifras que cada tarjeta escribe además de su cambio. */
-const ESCRIBE = { precio: ({ de, a, mayorista, registros }) => [de, a, mayorista, ...(registros ?? [null])], carne: ({ de, a, hasta, registros }) => [de, a, hasta?.[1], ...(registros ?? [null])], envio: ({ toneladas, menos, mes, precio, envios }) => [toneladas, menos, mes, precio, ...(envios ?? [null]).flatMap((e) => [e?.hoy, e?.antes])] };
+const ESCRIBE = { precio: ({ de, a, mayorista, registros }) => [de, a, mayorista, registros?.[0], registros?.[1]], carne: ({ de, a, hasta, registros }) => [de, a, Date.parse(hasta?.[0]), hasta?.[1], registros?.[0], registros?.[1]], envio: ({ toneladas, menos, mes, precio, envios }) => [toneladas, menos, mes, precio, ...(envios ?? [null]).flatMap((e) => [e?.hoy, e?.antes])] };
 /** Una variación sin su cifra o de un lugar que no existe no se dibuja a medias. */
 function critica(c) {
   exige(TIPOS.includes(c.tipo) && c.id && c.alimento && Number.isFinite(c.cambio), 'una variación crítica vino incompleta');
@@ -78,7 +78,7 @@ function riesgo(r) {
 const menosEnvian = (envios) => envios.filter((e) => e.hoy < e.antes).sort((a, b) => a.hoy - a.antes - (b.hoy - b.antes)).map((e) => ({ departamento: e.departamento, cambio: 100 * (e.hoy / e.antes - 1), sinRegistro: !e.hoy }));
 /** Los demás donde esa carne sube tanto como la tarjeta dice: salen de sus precios, y así no falta uno. */
 const DESDE = 20;
-const tambienSube = (c, deptos) => deptos.filter((d) => d.codigo !== c.departamento).map((d) => ({ departamento: d.codigo, cambio: d.alimentos.find((x) => x.n === c.alimento)?.mes ?? 0 })).filter((x) => x.cambio >= DESDE).sort((a, b) => b.cambio - a.cambio);
+const tambienSube = (c, deptos) => deptos.filter((d) => d.codigo !== c.departamento).map((d) => ({ departamento: d.codigo, cambio: numero(d.alimentos.find((x) => x.n === c.alimento)?.mes) ?? 0 })).filter((x) => x.cambio >= DESDE).sort((a, b) => b.cambio - a.cambio);
 const OTROS = { precio: () => undefined, carne: tambienSube, envio: (c) => menosEnvian(c.envios) };
 const conLosDemas = (c, deptos) => ({ ...c, otros: OTROS[c.tipo](c, deptos) });
 
@@ -111,7 +111,8 @@ export function revisa(doc) {
   conContenido(doc);
   doc.criticas.forEach(critica);
   riesgo(doc.riesgo);
-  return { ...doc, criticas: doc.criticas.map((c) => conLosDemas(c, doc.departamentos)), porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos: doc.departamentos.map(departamento) };
+  const departamentos = doc.departamentos.map(departamento);
+  return { ...doc, criticas: doc.criticas.map((c) => conLosDemas(c, departamentos)), porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos };
 }
 
 /** El mapa del país, o un error: con otra forma, el dibujo fallaría más tarde y nadie lo atraparía. */

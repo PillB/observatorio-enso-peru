@@ -70,7 +70,7 @@ Son elecciones para no dejar la página a medias, no acuerdos. Cada una se cambi
 
 | Pregunta | Por ahora | Qué se pierde | Dónde se cambia |
 |---|---|---|---|
-| ¿Qué alimentos? | Los 25 que trae el archivo | Falta el pescado, y «Todas las carnes» es un grupo y no un alimento | `alimentos` en `precios.json` |
+| ¿Qué alimentos? | Los 25 que trae el archivo | Falta el pescado (la lista lo dice), y «Todas las carnes» es un grupo y no un alimento | `alimentos` en `precios.json` |
 | ¿Qué precio ordena la lista? | El que paga la gente en el mercado | El mayorista suele moverse antes: aquí se ve solo en las tarjetas de alzas | El orden de `alimentos` en `precios.json` |
 | ¿Lista corta o todos? | Todos los que trae el archivo, del que más subió al que menos | Es más larga | `alimentos()` en `alimentos-vistas.js` |
 | ¿Quién es crítico si las fuentes no coinciden? | Manda la que está completa (SIEA) y se avisa «en el límite» | Dos de los ocho pueden no serlo | `CRITICO` en `alimentos-modelo.js` y `otraFuente` en `precios.json` |

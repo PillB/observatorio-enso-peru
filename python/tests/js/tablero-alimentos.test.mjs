@@ -286,4 +286,12 @@ test('en el límite: solo si es crítico aquí y con la otra fuente queda debajo
 test('a una tarjeta no le puede faltar una de las cifras que escribe', () => {
   const sin = { precio: ['de', 'a', 'mayorista', 'registros'], carne: ['de', 'a', 'hasta', 'registros'], envio: ['toneladas', 'menos', 'mes', 'precio', 'envios'] };
   for (const [tipo, campos] of Object.entries(sin)) for (const campo of campos) assert.throws(() => llega((d) => { delete d.criticas.find((c) => c.tipo === tipo)[campo]; }), /precios\.json no se puede usar: .*(le falta una de sus cifras|vino incompleta)/, `${tipo}, ${campo}`);
+  const con = (cambia) => () => llega((d) => cambia(d.criticas.find((c) => c.tipo === 'carne')));
+  for (const cambia of [(c) => { c.registros = [21]; }, (c) => { c.hasta = [null, 12]; }]) assert.throws(con(cambia), /a la variación de «Pollo» le falta una de sus cifras/);
+  assert.throws(() => llega((d) => { delete de(d, '15').alimentos; }), /los alimentos de Lima vienen de otra forma/);
+});
+
+test('la lista dice que el pescado todavía no está, mientras no esté', () => {
+  const t = plano(vista(DOC)['ali-alimentos'].cuerpo);
+  assert.equal(/Falta el pescado: todavía no está en esta página/.test(t), !CRUDO.alimentos.some((x) => /pesca|bonito|jurel|caballa/i.test(x.n)));
 });
