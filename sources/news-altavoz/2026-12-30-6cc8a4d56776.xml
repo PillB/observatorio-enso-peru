@@ -1,0 +1,853 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Altavoz</title>
+	<atom:link href="https://altavoz.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://altavoz.pe/</link>
+	<description>Noticias, opinión y análisis</description>
+	<lastBuildDate>Wed, 30 Dec 2026 16:19:39 +0000</lastBuildDate>
+	<language>es-PE</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.2</generator>
+
+<image>
+	<url>https://altavoz.pe/wp-content/uploads/2024/09/Icono-principal.png</url>
+	<title>Altavoz</title>
+	<link>https://altavoz.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Google confirma el robo de código de Gemini 4 tras un ciberataque en Navidad</title>
+		<link>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/google-confirma-el-robo-de-codigo-de-gemini-4-tras-un-ciberataque-en-navidad/</link>
+					<comments>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/google-confirma-el-robo-de-codigo-de-gemini-4-tras-un-ciberataque-en-navidad/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 16:19:35 +0000</pubDate>
+				<category><![CDATA[Ciencia y tecnología]]></category>
+		<category><![CDATA[ciberataque]]></category>
+		<category><![CDATA[Ciberseguridad]]></category>
+		<category><![CDATA[Gemini 4]]></category>
+		<category><![CDATA[Google]]></category>
+		<category><![CDATA[Inteligencia artificial]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186190</guid>
+
+					<description><![CDATA[<p>Google confirmó este martes 29 de diciembre que sufrió un ciberataque durante las celebraciones de Navidad que permitió a un (...)</p>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/google-confirma-el-robo-de-codigo-de-gemini-4-tras-un-ciberataque-en-navidad/">Google confirma el robo de código de Gemini 4 tras un ciberataque en Navidad</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Google confirmó este martes 29 de diciembre que sufrió un ciberataque durante las celebraciones de Navidad que permitió a un atacante sustraer parte del código de <strong>Gemini 4</strong>, una de las principales herramientas de inteligencia artificial del gigante tecnológico estadounidense.</p>
+
+
+
+<p class="wp-block-paragraph">La intrusión ocurrió entre el 24 y el 25 de diciembre de 2026 y afectó a un entorno independiente de pruebas alojado en la nube, donde la compañía realizaba evaluaciones de sus modelos de inteligencia artificial.</p>
+
+
+
+<p class="wp-block-paragraph">Los modelos comprometidos fueron <strong>Gemini 4 Hydrogen y Gemini 4 Carbon</strong>, ambos disponibles comercialmente. Este último es uno de los desarrollos más avanzados de la compañía. <a href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/?utm_source=chatgpt.com">blog.google</a></p>
+
+
+
+<h2 class="wp-block-heading">¿Cómo consiguieron acceder a Gemini?</h2>
+
+
+
+<p class="wp-block-paragraph">Según explicó Google en un <a href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/?utm_source=chatgpt.com">comunicado oficial</a>, el atacante aprovechó una vulnerabilidad relacionada con las credenciales de un trabajador para ingresar al entorno de pruebas y obtener copias del código de ambos modelos.</p>
+
+
+
+<p class="wp-block-paragraph">Alphabet, empresa matriz de Google, también informó sobre el incidente a la Comisión de Bolsa y Valores de Estados Unidos (SEC).</p>
+
+
+
+<p class="wp-block-paragraph">La compañía todavía no ha revelado la cantidad de código sustraído ni los detalles técnicos de la vulnerabilidad que permitió el acceso. <a href="https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach/?utm_source=chatgpt.com">www.bleepingcomputer.com</a></p>
+
+
+
+<h2 class="wp-block-heading">¿Qué consecuencias podría tener el robo?</h2>
+
+
+
+<p class="wp-block-paragraph">Una de las principales interrogantes es si el atacante consiguió acceder a los denominados <strong>pesos de los modelos de inteligencia artificial</strong>, los parámetros numéricos que permiten a estos sistemas generar respuestas a partir del aprendizaje adquirido durante su entrenamiento.</p>
+
+
+
+<p class="wp-block-paragraph">La eventual sustracción de estos componentes podría facilitar la reproducción de capacidades tecnológicas cuyo desarrollo requiere importantes inversiones económicas y recursos computacionales.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, Google todavía no ha confirmado que estos parámetros hayan sido comprometidos ni que el atacante haya conseguido sustraer la totalidad del código fuente. <a href="https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi?utm_source=chatgpt.com">www.theverge.com</a></p>
+
+
+
+<h2 class="wp-block-heading">¿Están en riesgo los datos de los usuarios?</h2>
+
+
+
+<p class="wp-block-paragraph">La compañía aseguró que, hasta el momento, <strong>no ha encontrado indicios de acceso no autorizado a información de usuarios, clientes o datos utilizados para el entrenamiento de sus sistemas</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Tampoco ha detectado modificaciones en los modelos afectados, participación de personal interno ni accesos a otros desarrollos de inteligencia artificial, incluidas las versiones de próxima generación que aún no han sido presentadas al público. <a href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/?utm_source=chatgpt.com">blog.google</a></p>
+
+
+
+<h2 class="wp-block-heading">El FBI investiga el ciberataque</h2>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con información publicada por el Financial Times, que cita a una persona familiarizada con el caso, el Buró Federal de Investigaciones de Estados Unidos (FBI) participa en las investigaciones para esclarecer lo ocurrido.</p>
+
+
+
+<p class="wp-block-paragraph">Google confirmó que trabaja con las autoridades para identificar al responsable de la intrusión y que ha reforzado sus mecanismos de seguridad.</p>
+
+
+
+<p class="wp-block-paragraph">Hasta el momento, se desconoce la identidad del atacante, su procedencia y las motivaciones detrás del robo.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="XjjU9iFXHL"><a href="https://altavoz.pe/miscelanea/una-ia-recurrio-al-chantaje-y-otras-organizaron-una-boda-virtual-estan-desarrollando-emociones/">Una IA recurrió al chantaje y otras organizaron una boda virtual: ¿están desarrollando emociones?</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="XjjU9iFXHL" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/miscelanea/una-ia-recurrio-al-chantaje-y-otras-organizaron-una-boda-virtual-estan-desarrollando-emociones/embed/#?secret=DLdfHWgOvy#?secret=XjjU9iFXHL" title="«Una IA recurrió al chantaje y otras organizaron una boda virtual: ¿están desarrollando emociones?» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/google-confirma-el-robo-de-codigo-de-gemini-4-tras-un-ciberataque-en-navidad/">Google confirma el robo de código de Gemini 4 tras un ciberataque en Navidad</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/google-confirma-el-robo-de-codigo-de-gemini-4-tras-un-ciberataque-en-navidad/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Sismo de magnitud 6,0 sacude la frontera entre Argentina y Chile</title>
+		<link>https://altavoz.pe/internacional/sismo-de-magnitud-60-sacude-la-frontera-entre-argentina-y-chile/</link>
+					<comments>https://altavoz.pe/internacional/sismo-de-magnitud-60-sacude-la-frontera-entre-argentina-y-chile/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 16:01:30 +0000</pubDate>
+				<category><![CDATA[América Latina]]></category>
+		<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[actividad sísmica]]></category>
+		<category><![CDATA[Argentina]]></category>
+		<category><![CDATA[Chile]]></category>
+		<category><![CDATA[San Antonio de los Cobres]]></category>
+		<category><![CDATA[sismo de magnitud 6.0]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186187</guid>
+
+					<description><![CDATA[<p>Un sismo de magnitud 6,0 se registró este miércoles 30 de diciembre en la zona fronteriza entre Argentina y Chile, (...)</p>
+<p>La entrada <a href="https://altavoz.pe/internacional/sismo-de-magnitud-60-sacude-la-frontera-entre-argentina-y-chile/">Sismo de magnitud 6,0 sacude la frontera entre Argentina y Chile</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Un <strong>sismo de magnitud 6,0</strong> se registró este miércoles 30 de diciembre en la zona fronteriza entre Argentina y Chile, en el norte de ambos países, informó el Centro Sismológico Nacional de Chile (CSN).</p>
+
+
+
+<p class="wp-block-paragraph">El movimiento telúrico ocurrió a las 10:08 a. m. (8:08 a. m. en Perú), con epicentro a <strong>61 kilómetros al oeste de San Antonio de los Cobres</strong>, en la provincia argentina de Salta.</p>
+
+
+
+<p class="wp-block-paragraph">Según el último informe del organismo chileno, el sismo se originó a una profundidad de 225 kilómetros. </p>
+
+
+
+<p class="wp-block-paragraph">Por su parte, el Servicio Geológico de Estados Unidos (USGS) situó inicialmente el epicentro a 50 kilómetros al oeste-noroeste de la misma localidad argentina y estimó una profundidad de 186,9 kilómetros.</p>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con los primeros reportes, las autoridades locales no habían informado de víctimas ni daños materiales como consecuencia del movimiento telúrico.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="xJMK3FxBNU"><a href="https://altavoz.pe/internacional/leon-xiv-acepta-la-renuncia-del-cardenal-cristobal-lopez-romero-tras-denuncias-de-agresion-sexual/">León XIV acepta la renuncia del cardenal Cristóbal López Romero tras denuncias de agresión sexual</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="xJMK3FxBNU" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/internacional/leon-xiv-acepta-la-renuncia-del-cardenal-cristobal-lopez-romero-tras-denuncias-de-agresion-sexual/embed/#?secret=nKlYHJjh3W#?secret=xJMK3FxBNU" title="«León XIV acepta la renuncia del cardenal Cristóbal López Romero tras denuncias de agresión sexual» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/internacional/sismo-de-magnitud-60-sacude-la-frontera-entre-argentina-y-chile/">Sismo de magnitud 6,0 sacude la frontera entre Argentina y Chile</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/internacional/sismo-de-magnitud-60-sacude-la-frontera-entre-argentina-y-chile/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>León XIV acepta la renuncia del cardenal Cristóbal López Romero tras denuncias de agresión sexual</title>
+		<link>https://altavoz.pe/internacional/leon-xiv-acepta-la-renuncia-del-cardenal-cristobal-lopez-romero-tras-denuncias-de-agresion-sexual/</link>
+					<comments>https://altavoz.pe/internacional/leon-xiv-acepta-la-renuncia-del-cardenal-cristobal-lopez-romero-tras-denuncias-de-agresion-sexual/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 15:50:05 +0000</pubDate>
+				<category><![CDATA[Europa]]></category>
+		<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[agresión sexual]]></category>
+		<category><![CDATA[Cristóbal López Romero]]></category>
+		<category><![CDATA[Iglesia Católica]]></category>
+		<category><![CDATA[León XIV]]></category>
+		<category><![CDATA[Vaticano]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186184</guid>
+
+					<description><![CDATA[<p>El papa León XIV aceptó este miércoles 30 de diciembre la renuncia del cardenal español Cristóbal López Romero al cargo (...)</p>
+<p>La entrada <a href="https://altavoz.pe/internacional/leon-xiv-acepta-la-renuncia-del-cardenal-cristobal-lopez-romero-tras-denuncias-de-agresion-sexual/">León XIV acepta la renuncia del cardenal Cristóbal López Romero tras denuncias de agresión sexual</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El papa León XIV aceptó este miércoles 30 de diciembre la renuncia del cardenal español <strong>Cristóbal López Romero</strong> al cargo de arzobispo de Rabat, en Marruecos, cinco meses después de que se apartara de sus funciones tras conocerse una serie de denuncias por presuntas agresiones sexuales.</p>
+
+
+
+<p class="wp-block-paragraph">La Santa Sede oficializó la decisión mediante un comunicado en el que no precisó los motivos de la dimisión del religioso de 74 años.</p>
+
+
+
+<p class="wp-block-paragraph">En su reemplazo asumió <strong>Mario León Dorado</strong>, religioso de nacionalidad marroquí que hasta entonces se desempeñaba como arzobispo coadjutor y administrador apostólico de la misma arquidiócesis.</p>
+
+
+
+<h2 class="wp-block-heading">¿De qué acusan al cardenal español?</h2>
+
+
+
+<p class="wp-block-paragraph">Las denuncias salieron a la luz en julio pasado y corresponden a presuntos hechos ocurridos <strong>entre 2009 y 2024</strong>, tanto en Marruecos como en otros países donde López Romero desarrolló su labor pastoral.</p>
+
+
+
+<p class="wp-block-paragraph">Entre las denunciantes figura una mujer jubilada vinculada a la Iglesia católica, quien aseguró haber sufrido reiteradas agresiones sexuales por parte del cardenal.</p>
+
+
+
+<p class="wp-block-paragraph">Otra mujer presentó un testimonio escrito ante la Nunciatura Apostólica en Rabat, en el que describió comportamientos físicos que consideró inapropiados, entre ellos abrazos «particularmente intensos y prolongados», así como un intento de besarla.</p>
+
+
+
+<p class="wp-block-paragraph">Otras tres mujeres denunciaron experiencias similares con el religioso español.</p>
+
+
+
+<h2 class="wp-block-heading">El cardenal niega las acusaciones</h2>
+
+
+
+<p class="wp-block-paragraph">En julio, López Romero reconoció que existían denuncias en su contra y confirmó que la Iglesia había iniciado una investigación. Sin embargo, <strong>negó haber cometido actos de agresión, violencia o acoso sexual</strong>, según informó Reuters.</p>
+
+
+
+<p class="wp-block-paragraph">Hasta el momento, el Vaticano no ha comunicado públicamente las conclusiones de las investigaciones. <a href="https://www.reuters.com/world/pope-accepts-resignation-spanish-cardinal-accused-sexual-misconduct-2026-12-30/?utm_source=chatgpt.com">Reuters</a></p>
+
+
+
+<h2 class="wp-block-heading">Fue considerado un posible sucesor de Francisco</h2>
+
+
+
+<p class="wp-block-paragraph">López Romero asumió el arzobispado de Rabat en 2018 y fue elevado a cardenal por el papa Francisco en 2019.</p>
+
+
+
+<p class="wp-block-paragraph">Su trayectoria en el diálogo interreligioso y su defensa de los migrantes lo convirtieron en una figura destacada dentro de la Iglesia católica.</p>
+
+
+
+<p class="wp-block-paragraph">Durante el cónclave de 2025, que terminó con la elección de León XIV, su nombre figuró entre los posibles candidatos a suceder a Francisco.</p>
+
+
+
+<p class="wp-block-paragraph">Su renuncia se produce cinco meses antes de cumplir los 75 años, edad habitual de jubilación de los obispos católicos.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="cIHQBDEk7I"><a href="https://altavoz.pe/internacional/que-busca-donald-trump-con-su-ataque-a-cuba/">¿Qué busca Donald Trump con su ataque a Cuba?</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="cIHQBDEk7I" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/internacional/que-busca-donald-trump-con-su-ataque-a-cuba/embed/#?secret=nebm4jWs5H#?secret=cIHQBDEk7I" title="«¿Qué busca Donald Trump con su ataque a Cuba?» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/internacional/leon-xiv-acepta-la-renuncia-del-cardenal-cristobal-lopez-romero-tras-denuncias-de-agresion-sexual/">León XIV acepta la renuncia del cardenal Cristóbal López Romero tras denuncias de agresión sexual</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/internacional/leon-xiv-acepta-la-renuncia-del-cardenal-cristobal-lopez-romero-tras-denuncias-de-agresion-sexual/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Muere Diógenes Vinícius, arquero del Santos, tras naufragio en Brasil</title>
+		<link>https://altavoz.pe/deportes/muere-diogenes-vinicius-arquero-del-santos-tras-naufragio-en-brasil/</link>
+					<comments>https://altavoz.pe/deportes/muere-diogenes-vinicius-arquero-del-santos-tras-naufragio-en-brasil/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 14:57:27 +0000</pubDate>
+				<category><![CDATA[Deportes]]></category>
+		<category><![CDATA[accidente marítimo]]></category>
+		<category><![CDATA[Búzios]]></category>
+		<category><![CDATA[Diógenes Vinícius]]></category>
+		<category><![CDATA[fútbol brasileño]]></category>
+		<category><![CDATA[Santos FC]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186181</guid>
+
+					<description><![CDATA[<p>El fútbol brasileño está de luto. El Cuerpo de Bomberos encontró este miércoles 30 de diciembre el cuerpo de Diógenes (...)</p>
+<p>La entrada <a href="https://altavoz.pe/deportes/muere-diogenes-vinicius-arquero-del-santos-tras-naufragio-en-brasil/">Muere Diógenes Vinícius, arquero del Santos, tras naufragio en Brasil</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El fútbol brasileño está de luto. El Cuerpo de Bomberos encontró este miércoles 30 de diciembre el cuerpo de <strong>Diógenes Vinícius da Silva, arquero del Santos</strong>, quien desapareció en el mar tras el vuelco de una lancha en Armação dos Búzios, en el estado de Río de Janeiro.</p>
+
+
+
+<p class="wp-block-paragraph">El hallazgo se produjo alrededor de las 9:00 a. m. (hora de Brasilia), después de varias horas de búsqueda, según informó el medio deportivo brasileño <em>Globo Esporte</em>.</p>
+
+
+
+<p class="wp-block-paragraph">El accidente dejó otras tres víctimas mortales. Se trata de <strong>Miguel Vinicius, hijo del futbolista de apenas 11 meses</strong>, su madre, Vilma Maria Silva, y la niñera del menor, Kátia Regina Nunes. <a href="https://ge.globo.com/sp/santos-e-regiao/futebol/times/santos/noticia/2026/12/30/morre-diogenes-vinicius-goleiro-do-santos-apos-acidente-com-lancha-em-buzios-no-rio-de-janeiro.ghtml?utm_source=chatgpt.com">Ge</a></p>
+
+
+
+<h2 class="wp-block-heading">Un paseo familiar que terminó en tragedia</h2>
+
+
+
+<p class="wp-block-paragraph">La familia del guardameta había alquilado dos lanchas para disfrutar de un paseo por el litoral brasileño. Sin embargo, una de las embarcaciones volcó entre las playas de João Fernandes y dos Ossos.</p>
+
+
+
+<p class="wp-block-paragraph">El comisario Lauro Coelho Ferreira Neto, responsable de la dependencia policial de Búzios, descartó que se hubiera producido una colisión entre ambas embarcaciones.</p>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con información preliminar de las autoridades municipales, <strong>el fuerte oleaje y las ráfagas de viento habrían provocado que la lancha se inclinara</strong>, haciendo que sus ocupantes cayeran al mar.</p>
+
+
+
+<p class="wp-block-paragraph">Los bomberos recibieron la alerta a las 6:15 p. m. del martes y contabilizaron 25 personas afectadas, la mayoría con lesiones leves. Entre los familiares que participaban del paseo se encontraba Maria Clara Coutinho, esposa del futbolista.</p>
+
+
+
+<h2 class="wp-block-heading">Detienen al conductor de la embarcación</h2>
+
+
+
+<p class="wp-block-paragraph">Según testimonios recogidos por las autoridades, el conductor de la lancha habría abandonado el lugar sin auxiliar a los pasajeros. Horas después, fue detenido.</p>
+
+
+
+<p class="wp-block-paragraph">La Policía investiga si la embarcación transportaba más pasajeros de los permitidos, si contaba con la documentación correspondiente y si disponía de chalecos salvavidas. <a href="https://ge.globo.com/sp/santos-e-regiao/futebol/times/santos/noticia/2026/12/30/morre-diogenes-vinicius-goleiro-do-santos-apos-acidente-com-lancha-em-buzios-no-rio-de-janeiro.ghtml?utm_source=chatgpt.com">Ge</a></p>
+
+
+
+<h2 class="wp-block-heading">Diógenes atravesaba el mejor momento de su carrera</h2>
+
+
+
+<p class="wp-block-paragraph">Nacido en Itapecerica da Serra, en el estado de São Paulo, Diógenes inició su formación deportiva en las divisiones menores del Taboão da Serra y posteriormente integró la categoría sub-17 del Internacional de Porto Alegre.</p>
+
+
+
+<p class="wp-block-paragraph">En 2020 llegó a la categoría sub-20 del Santos, donde continuó su desarrollo profesional hasta alcanzar el primer equipo.</p>
+
+
+
+<p class="wp-block-paragraph">Durante la temporada 2026, <strong>el guardameta consiguió consolidarse como titular y disputó 15 partidos</strong>. El próximo 6 de enero habría cumplido 26 años.</p>
+
+
+
+<h2 class="wp-block-heading">Santos decreta tres días de luto oficial</h2>
+
+
+
+<p class="wp-block-paragraph">La muerte del futbolista generó numerosas muestras de solidaridad en el fútbol brasileño.</p>
+
+
+
+<p class="wp-block-paragraph">El presidente de la Confederación Brasileña de Fútbol (CBF), Samir Xaud, expresó sus condolencias a los familiares y amigos de las víctimas, así como a los jugadores, cuerpo técnico e hinchas del Santos.</p>
+
+
+
+<p class="wp-block-paragraph">Por su parte, el Palmeiras informó que Isaac, hermano del fallecido arquero, no sufrió lesiones de gravedad y anunció que le brindará el apoyo necesario.</p>
+
+
+
+<p class="wp-block-paragraph">Corinthians y Flamengo también expresaron sus condolencias. Este último destacó que el guardameta atravesaba el mejor momento de su trayectoria profesional.</p>
+
+
+
+<p class="wp-block-paragraph">El <strong>Santos decretó tres días de luto oficial</strong> y puso sus instalaciones a disposición de la familia para la realización del velorio.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="JdMWqb5Xie"><a href="https://altavoz.pe/deportes/alianza-lima-anuncio-la-renovacion-de-pablo-guede-para-el-2027/">Alianza Lima anunció la renovación de Pablo Guede para el 2027</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="JdMWqb5Xie" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/deportes/alianza-lima-anuncio-la-renovacion-de-pablo-guede-para-el-2027/embed/#?secret=ayLDaZBGyM#?secret=JdMWqb5Xie" title="«Alianza Lima anunció la renovación de Pablo Guede para el 2027» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/deportes/muere-diogenes-vinicius-arquero-del-santos-tras-naufragio-en-brasil/">Muere Diógenes Vinícius, arquero del Santos, tras naufragio en Brasil</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/deportes/muere-diogenes-vinicius-arquero-del-santos-tras-naufragio-en-brasil/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Las cinco de Altavoz (30/12/2026)</title>
+		<link>https://altavoz.pe/locales/las-cinco-de-altavoz-30-12-2026/</link>
+					<comments>https://altavoz.pe/locales/las-cinco-de-altavoz-30-12-2026/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 05:20:12 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Las cinco de ALTAVOZ]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186179</guid>
+
+					<description><![CDATA[<p>Emergencia eléctrica: CONUC exige al Minem sustentar el posible impacto en los recibos de luz. El Consejo Nacional de Usuarios (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/las-cinco-de-altavoz-30-12-2026/">Las cinco de Altavoz (30/12/2026)</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph"><strong><a href="https://altavoz.pe/economia/emergencia-electrica-conuc-exige-al-minem-sustentar-el-posible-impacto-en-los-recibos-de-luz/">Emergencia eléctrica: CONUC exige al Minem sustentar el posible impacto en los recibos de luz.</a></strong> El Consejo Nacional de Usuarios de Comunicación (CONUC) solicitó al Ministerio de Energía y Minas (Minem) presentar los estudios técnicos y económicos que sustenten sus afirmaciones sobre el reducido impacto que tendría la declaratoria de <strong>emergencia eléctrica en las tarifas de los consumidores peruanos</strong>.</p>
+
+
+
+<p class="wp-block-paragraph"><strong><a href="https://altavoz.pe/politica/keiko-fujimori-descarta-aumento-de-tarifas-por-declaratoria-de-emergencia-del-sistema-electrico/">Keiko Fujimori descarta aumento de tarifas por declaratoria de emergencia del sistema eléctrico.</a></strong> La presidenta Keiko Fujimori aseguró que la declaratoria de emergencia del sistema eléctrico nacional no implicará un incremento en las tarifas de electricidad. Precisó que un eventual aumento en los recibos de luz respondería al mayor consumo de energía por el uso de ventiladores y equipos de aire acondicionado ante las altas temperaturas.</p>
+
+
+
+<p class="wp-block-paragraph"><strong><a href="https://altavoz.pe/politica/fallecio-luis-alva-castro-historico-dirigente-del-apra-y-ex-primer-ministro-del-peru/">Falleció Luis Alva Castro, histórico dirigente del APRA y ex primer ministro del Perú.</a></strong> A los 84 años falleció Luis Alva Castro, histórico dirigente del Partido Aprista Peruano, expresidente del Consejo de Ministros, exministro de Economía y excandidato presidencial en 1990. El exministro Hernán Garrido-Lecca lamentó su partida, destacó su trayectoria política y lo recordó como un verdadero discípulo de Víctor Raúl Haya de la Torre.</p>
+
+
+
+<p class="wp-block-paragraph"><strong><a href="https://altavoz.pe/politica/ya-se-mueve-prueba-tecnica-de-tren-lima-chosica-inicio-este-martes/">¡Ya se mueve! Prueba técnica de tren Lima-Chosica inició este martes.</a></strong> El tren Lima-Chosica inició este martes sus pruebas técnicas de confiabilidad con el desplazamiento de una locomotora y cuatro coches de pasajeros hacia Monserrate. El alcalde de Lima, Renzo Reggiardo, calificó este avance como un regalo de fin de año para la capital y el país.</p>
+
+
+
+<p class="wp-block-paragraph"><strong><a href="https://altavoz.pe/locales/mtc-habilitara-aerodromo-de-punta-sal-para-vuelos-humanitarios-ante-intensas-lluvias-en-el-norte/">MTC habilitará aeródromo de Punta Sal para vuelos humanitarios ante intensas lluvias en el norte.</a></strong> El Ministerio de Transportes y Comunicaciones anunció que habilitará el aeródromo de Punta Sal, en Tumbes, para realizar vuelos humanitarios y atender las emergencias ocasionadas por las intensas lluvias en el norte del país. La medida permitirá trasladar personas, medicamentos y ayuda humanitaria a las localidades afectadas.</p>
+<p>La entrada <a href="https://altavoz.pe/locales/las-cinco-de-altavoz-30-12-2026/">Las cinco de Altavoz (30/12/2026)</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/las-cinco-de-altavoz-30-12-2026/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Emergencia eléctrica: CONUC exige al Minem sustentar el posible impacto en los recibos de luz</title>
+		<link>https://altavoz.pe/economia/emergencia-electrica-conuc-exige-al-minem-sustentar-el-posible-impacto-en-los-recibos-de-luz/</link>
+					<comments>https://altavoz.pe/economia/emergencia-electrica-conuc-exige-al-minem-sustentar-el-posible-impacto-en-los-recibos-de-luz/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 05:12:30 +0000</pubDate>
+				<category><![CDATA[Economía]]></category>
+		<category><![CDATA[CONUC]]></category>
+		<category><![CDATA[emergencia eléctrica]]></category>
+		<category><![CDATA[Fenómeno de el Niño]]></category>
+		<category><![CDATA[Minem]]></category>
+		<category><![CDATA[Tarifas eléctricas]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186176</guid>
+
+					<description><![CDATA[<p>El Consejo Nacional de Usuarios de Comunicación (CONUC) solicitó al Ministerio de Energía y Minas (Minem) presentar los estudios técnicos (...)</p>
+<p>La entrada <a href="https://altavoz.pe/economia/emergencia-electrica-conuc-exige-al-minem-sustentar-el-posible-impacto-en-los-recibos-de-luz/">Emergencia eléctrica: CONUC exige al Minem sustentar el posible impacto en los recibos de luz</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El Consejo Nacional de Usuarios de Comunicación (CONUC) solicitó al Ministerio de Energía y Minas (Minem) presentar los estudios técnicos y económicos que sustenten sus afirmaciones sobre el reducido impacto que tendría la declaratoria de <strong>emergencia eléctrica en las tarifas de los consumidores peruanos</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Mediante un comunicado difundido el 29 de diciembre, la organización cuestionó las declaraciones del viceministro de Electricidad, Osterman Bravo Valdivia, al considerar que no se corresponden plenamente con los alcances del Decreto Supremo N.º 034-2026-EM, aprobado ante el fenómeno de El Niño.</p>
+
+
+
+<p class="wp-block-paragraph">El funcionario había descartado que los costos operativos de las empresas eléctricas sean trasladados a los consumidores y estimó que el eventual uso de grupos electrógenos tendría un impacto de entre 0,32 % y 0,69 % para la mayoría de los usuarios. <a href="https://elperuano.pe/noticia/312159--minem-costos-operativos-de-empresas-electricas-no-seran-trasladados-a-usuarios?utm_source=chatgpt.com">Diario Oficial El Peruano</a></p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, el CONUC sostiene que la normativa contempla un mecanismo de recuperación de gastos cuyo alcance sería mayor al señalado por el representante del Ejecutivo.</p>
+
+
+
+<h2 class="wp-block-heading">¿Qué costos podrían trasladarse a los usuarios?</h2>
+
+
+
+<p class="wp-block-paragraph">El artículo 5 del decreto supremo establece medidas temporales para afrontar situaciones de insuficiente capacidad de generación, transmisión y distribución de electricidad.</p>
+
+
+
+<p class="wp-block-paragraph">La disposición permite reconocer, de manera excepcional y por única vez, <strong>la totalidad de los costos de implementación, incluidos los financieros</strong>, mediante el denominado cargo de confiabilidad de la cadena de suministro, que será asumido por toda la demanda del sistema eléctrico.</p>
+
+
+
+<p class="wp-block-paragraph">La norma precisa que únicamente podrán reconocerse los gastos correspondientes a medidas temporales efectivamente implementadas y operadas para atender la emergencia. <a href="https://busquedas.elperuano.pe/dispositivo/EX/2587017-1?utm_source=chatgpt.com">DECRETO SUPREMO &#8211;</a></p>
+
+
+
+<p class="wp-block-paragraph">Para el CONUC, esta disposición deja abierta la posibilidad de que los consumidores asuman gastos adicionales al alquiler de grupos electrógenos y sus costos asociados.</p>
+
+
+
+<p class="wp-block-paragraph">En ese sentido, considera que cualquier limitación debería quedar expresamente establecida en la normativa y no depender exclusivamente de las declaraciones de los funcionarios.</p>
+
+
+
+<h2 class="wp-block-heading">Cuestionan estimaciones sobre el impacto tarifario</h2>
+
+
+
+<p class="wp-block-paragraph">Otro de los cuestionamientos apunta a la falta de información pública suficiente para determinar cuánto terminarían pagando los consumidores por las medidas extraordinarias.</p>
+
+
+
+<p class="wp-block-paragraph">El organismo recordó que corresponde al Organismo Supervisor de la Inversión en Energía y Minería (Osinergmin) establecer el procedimiento para reconocer los costos, determinar el cargo correspondiente y definir el periodo durante el cual se recuperarán los recursos.</p>
+
+
+
+<p class="wp-block-paragraph">Por ello, advirtió que <strong>el mayor consumo de electricidad durante el verano podría no ser el único factor que incremente los recibos de luz</strong>, debido a la existencia de este mecanismo adicional de financiamiento.</p>
+
+
+
+<h2 class="wp-block-heading">Suspensión de compensaciones por cortes de luz</h2>
+
+
+
+<p class="wp-block-paragraph">El CONUC también cuestionó que las explicaciones del viceministro hayan omitido otras disposiciones que afectan directamente los derechos de los consumidores.</p>
+
+
+
+<p class="wp-block-paragraph">Entre ellas figura la suspensión de determinadas compensaciones económicas por interrupciones no programadas del suministro eléctrico originadas por las altas temperaturas.</p>
+
+
+
+<p class="wp-block-paragraph">Asimismo, el decreto suspende determinados controles sobre la calidad del servicio comercial, incluidos indicadores relacionados con los plazos de atención de reclamos y solicitudes de nuevos suministros. </p>
+
+
+
+<p class="wp-block-paragraph">«Los consumidores tienen derecho a recibir información veraz, suficiente y precisa sobre las decisiones gubernamentales que puedan afectar su economía y las condiciones de prestación de los servicios públicos», manifestó la organización.</p>
+
+
+
+<p class="wp-block-paragraph">Finalmente, el CONUC reiteró su pedido de <strong>revisar el Decreto Supremo N.º 034-2026-EM</strong> y adoptar medidas que impidan que las consecuencias económicas del fenómeno de El Niño recaigan de manera desproporcionada sobre las familias peruanas.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="on1XbkWAks"><a href="https://altavoz.pe/economia/mayor-demanda-electrica-los-riesgos-economicos-que-enfrenta-el-sector-empresarial-peruano/">Mayor demanda eléctrica: los riesgos económicos que enfrenta el sector empresarial peruano</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="on1XbkWAks" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/economia/mayor-demanda-electrica-los-riesgos-economicos-que-enfrenta-el-sector-empresarial-peruano/embed/#?secret=7SO8t4byeb#?secret=on1XbkWAks" title="«Mayor demanda eléctrica: los riesgos económicos que enfrenta el sector empresarial peruano» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/economia/emergencia-electrica-conuc-exige-al-minem-sustentar-el-posible-impacto-en-los-recibos-de-luz/">Emergencia eléctrica: CONUC exige al Minem sustentar el posible impacto en los recibos de luz</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/economia/emergencia-electrica-conuc-exige-al-minem-sustentar-el-posible-impacto-en-los-recibos-de-luz/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>MTC habilitará aeródromo de Punta Sal para vuelos humanitarios ante intensas lluvias en el norte</title>
+		<link>https://altavoz.pe/locales/mtc-habilitara-aerodromo-de-punta-sal-para-vuelos-humanitarios-ante-intensas-lluvias-en-el-norte/</link>
+					<comments>https://altavoz.pe/locales/mtc-habilitara-aerodromo-de-punta-sal-para-vuelos-humanitarios-ante-intensas-lluvias-en-el-norte/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 04:57:11 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Fenómeno de el Niño]]></category>
+		<category><![CDATA[MTC]]></category>
+		<category><![CDATA[Punta Sal]]></category>
+		<category><![CDATA[Tumbes]]></category>
+		<category><![CDATA[vuelos humanitarios]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186171</guid>
+
+					<description><![CDATA[<p>El Ministerio de Transportes y Comunicaciones (MTC) anunció que habilitará el aeródromo de Punta Sal, en Tumbes, para realizar vuelos (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/mtc-habilitara-aerodromo-de-punta-sal-para-vuelos-humanitarios-ante-intensas-lluvias-en-el-norte/">MTC habilitará aeródromo de Punta Sal para vuelos humanitarios ante intensas lluvias en el norte</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El Ministerio de Transportes y Comunicaciones (MTC) anunció que habilitará el <strong>aeródromo de Punta Sal, en Tumbes</strong>, para realizar vuelos de emergencia y operaciones humanitarias ante las intensas lluvias que afectan al norte del país.</p>
+
+
+
+<p class="wp-block-paragraph">El titular del sector, Angello Tangherlini Casal, informó que la Dirección General de Aeronáutica Civil (DGAC) coordina con el operador de esta infraestructura privada los procedimientos necesarios para su reapertura.</p>
+
+
+
+<p class="wp-block-paragraph">La medida busca facilitar el traslado aéreo de los ciudadanos que requieran asistencia y agilizar la distribución de suministros a las localidades afectadas.</p>
+
+
+
+<p class="wp-block-paragraph">“Estamos trabajando para habilitar esta infraestructura y permitir la realización de vuelos humanitarios desde Punta Sal”, señaló el ministro.</p>
+
+
+
+<h2 class="wp-block-heading">¿Qué capacidad tiene el aeródromo de Punta Sal?</h2>
+
+
+
+<p class="wp-block-paragraph">La infraestructura dispone de una pista de aterrizaje y un terminal operativo, con capacidad para recibir <strong>aeronaves de hasta el tipo Dash 8 Q400</strong>, según informó el MTC.</p>
+
+
+
+<p class="wp-block-paragraph">Su reapertura permitirá contar con una alternativa adicional de transporte aéreo para atender las emergencias en el norte peruano.</p>
+
+
+
+<p class="wp-block-paragraph">En una primera etapa, las operaciones estarán destinadas exclusivamente a <strong>vuelos de emergencia y asistencia humanitaria</strong>. El ministerio aún no ha precisado la fecha de inicio de estas operaciones.</p>
+
+
+
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" width="829" height="1024" src="https://altavoz.pe/wp-content/uploads/2026/12/aerodromo-punta-sal-flyer-829x1024.jpg" alt="" class="wp-image-186174" srcset="https://altavoz.pe/wp-content/uploads/2026/12/aerodromo-punta-sal-flyer-829x1024.jpg 829w, https://altavoz.pe/wp-content/uploads/2026/12/aerodromo-punta-sal-flyer-243x300.jpg 243w, https://altavoz.pe/wp-content/uploads/2026/12/aerodromo-punta-sal-flyer-767x948.jpg 767w, https://altavoz.pe/wp-content/uploads/2026/12/aerodromo-punta-sal-flyer-559x691.jpg 559w, https://altavoz.pe/wp-content/uploads/2026/12/aerodromo-punta-sal-flyer.jpg 1088w" sizes="auto, (max-width: 829px) 100vw, 829px" /></figure>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="Pic6Kf06ox"><a href="https://altavoz.pe/locales/plantean-adelantar-2-horas-el-horario-oficial-para-reducir-consumo-de-luz-en-el-pais/">Especialista plantea adelantar 2 horas el horario oficial ante la emergencia eléctrica</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="Pic6Kf06ox" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/locales/plantean-adelantar-2-horas-el-horario-oficial-para-reducir-consumo-de-luz-en-el-pais/embed/#?secret=F79BHdI3lE#?secret=Pic6Kf06ox" title="«Especialista plantea adelantar 2 horas el horario oficial ante la emergencia eléctrica» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/mtc-habilitara-aerodromo-de-punta-sal-para-vuelos-humanitarios-ante-intensas-lluvias-en-el-norte/">MTC habilitará aeródromo de Punta Sal para vuelos humanitarios ante intensas lluvias en el norte</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/mtc-habilitara-aerodromo-de-punta-sal-para-vuelos-humanitarios-ante-intensas-lluvias-en-el-norte/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Cofopri supera los 45 mil títulos de propiedad en cinco meses y beneficia a más de 180 mil peruanos</title>
+		<link>https://altavoz.pe/locales/cofopri-supera-los-45-mil-titulos-de-propiedad-en-cinco-meses-y-beneficia-a-mas-de-180-mil-peruanos/</link>
+					<comments>https://altavoz.pe/locales/cofopri-supera-los-45-mil-titulos-de-propiedad-en-cinco-meses-y-beneficia-a-mas-de-180-mil-peruanos/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Wed, 30 Dec 2026 00:23:02 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Arequipa]]></category>
+		<category><![CDATA[Cofopri]]></category>
+		<category><![CDATA[formalización predial]]></category>
+		<category><![CDATA[Keiko Fujimori]]></category>
+		<category><![CDATA[títulos de propiedad]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186168</guid>
+
+					<description><![CDATA[<p>El Organismo de Formalización de la Propiedad Informal (Cofopri) informó que durante los primeros cinco meses del Gobierno de Keiko (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/cofopri-supera-los-45-mil-titulos-de-propiedad-en-cinco-meses-y-beneficia-a-mas-de-180-mil-peruanos/">Cofopri supera los 45 mil títulos de propiedad en cinco meses y beneficia a más de 180 mil peruanos</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El Organismo de Formalización de la Propiedad Informal (Cofopri) informó que durante los primeros cinco meses del Gobierno de Keiko Fujimori se inscribieron <strong>45 092 títulos de propiedad a nivel nacional</strong>, lo que permitió brindar seguridad jurídica a más de 180 mil peruanos.</p>
+
+
+
+<p class="wp-block-paragraph">La entrega del título número 45 mil se realizó en el asentamiento humano Asociación de Microempresarios El Chaparal, ubicado en el distrito de Yura, en Arequipa. La beneficiaria fue una madre de familia que aguardó 16 años para formalizar su vivienda.</p>
+
+
+
+<p class="wp-block-paragraph">La ceremonia formó parte de una jornada regional en la que se entregaron <strong>1168 títulos de propiedad a familias arequipeñas</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">La directora ejecutiva de Cofopri, Cecilia Castro, señaló que una de las prioridades de la actual gestión es descentralizar los servicios de la institución para evitar que los ciudadanos tengan que trasladarse hasta Lima para realizar sus trámites.</p>
+
+
+
+<p class="wp-block-paragraph">«Para el 2027 tenemos el desafío de acelerar aún más el trabajo, fortalecer nuestras oficinas zonales y continuar articulando esfuerzos con las autoridades y SUNARP», manifestó.</p>
+
+
+
+<h2 class="wp-block-heading">Más de 42 mil títulos corresponden a viviendas</h2>
+
+
+
+<p class="wp-block-paragraph">Del total de títulos inscritos, <strong>42 544 corresponden a lotes destinados a viviendas</strong>, mientras que otros 2548 pertenecen a terrenos de equipamiento urbano y otros usos.</p>
+
+
+
+<p class="wp-block-paragraph">La formalización también alcanzó a predios destinados a la prestación de servicios públicos de educación, salud y seguridad ciudadana.</p>
+
+
+
+<p class="wp-block-paragraph">Entre las instituciones beneficiadas figuran:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>304 colegios e instituciones educativas.</strong></li>
+
+
+
+<li><strong>112 establecimientos de salud</strong>, entre postas y centros médicos.</li>
+
+
+
+<li><strong>24 comisarías, puestos de vigilancia policial y prefecturas.</strong></li>
+</ul>
+
+
+
+<h2 class="wp-block-heading">¿Qué regiones registraron más títulos de propiedad?</h2>
+
+
+
+<p class="wp-block-paragraph">Los resultados forman parte de la campaña nacional «El Perú Responde en Titulación», mediante la cual Cofopri desarrolló más de 40 jornadas de formalización en distintas regiones del país.</p>
+
+
+
+<p class="wp-block-paragraph">Ica encabeza la lista de departamentos con mayor número de títulos inscritos y entregados, seguida de Ayacucho y Arequipa.</p>
+
+
+
+<p class="wp-block-paragraph">Las cinco regiones con mayores cifras son:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Ica:</strong> 4875 títulos.</li>
+
+
+
+<li><strong>Ayacucho:</strong> 3555 títulos.</li>
+
+
+
+<li><strong>Arequipa:</strong> 3474 títulos.</li>
+
+
+
+<li><strong>Lambayeque:</strong> 3215 títulos.</li>
+
+
+
+<li><strong>Lima:</strong> 3175 títulos.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Para 2027, Cofopri prevé reforzar sus oficinas zonales y agilizar los procedimientos de formalización en coordinación con las autoridades regionales, locales y la Superintendencia Nacional de los Registros Públicos (Sunarp).</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="Y5Wp0igdtm"><a href="https://altavoz.pe/locales/plantean-adelantar-2-horas-el-horario-oficial-para-reducir-consumo-de-luz-en-el-pais/">Especialista plantea adelantar 2 horas el horario oficial ante la emergencia eléctrica</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="Y5Wp0igdtm" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/locales/plantean-adelantar-2-horas-el-horario-oficial-para-reducir-consumo-de-luz-en-el-pais/embed/#?secret=CUKWjeYctC#?secret=Y5Wp0igdtm" title="«Especialista plantea adelantar 2 horas el horario oficial ante la emergencia eléctrica» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/cofopri-supera-los-45-mil-titulos-de-propiedad-en-cinco-meses-y-beneficia-a-mas-de-180-mil-peruanos/">Cofopri supera los 45 mil títulos de propiedad en cinco meses y beneficia a más de 180 mil peruanos</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/cofopri-supera-los-45-mil-titulos-de-propiedad-en-cinco-meses-y-beneficia-a-mas-de-180-mil-peruanos/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Keiko Fujimori descarta aumento de tarifas por declaratoria de emergencia del sistema eléctrico</title>
+		<link>https://altavoz.pe/politica/keiko-fujimori-descarta-aumento-de-tarifas-por-declaratoria-de-emergencia-del-sistema-electrico/</link>
+					<comments>https://altavoz.pe/politica/keiko-fujimori-descarta-aumento-de-tarifas-por-declaratoria-de-emergencia-del-sistema-electrico/#respond</comments>
+		
+		<dc:creator><![CDATA[Aaron Salomón]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 23:28:38 +0000</pubDate>
+				<category><![CDATA[Política]]></category>
+		<category><![CDATA[Keiko Fujimori]]></category>
+		<category><![CDATA[sistema eléctrico]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186165</guid>
+
+					<description><![CDATA[<p>La presidente Keiko Fujimori dijo este martes que la declaratoria de emergencia del sistema eléctrico a nivel nacional no implica (...)</p>
+<p>La entrada <a href="https://altavoz.pe/politica/keiko-fujimori-descarta-aumento-de-tarifas-por-declaratoria-de-emergencia-del-sistema-electrico/">Keiko Fujimori descarta aumento de tarifas por declaratoria de emergencia del sistema eléctrico</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La presidente <a href="https://altavoz.pe/temas/keiko-fujimori/"><strong>Keiko Fujimori</strong> </a>dijo este martes que la declaratoria de emergencia del sistema eléctrico a nivel nacional no implica un incremento en las tarifas de electricidad y aseguró que estas se mantendrán.</p>
+
+
+
+<p class="wp-block-paragraph">«La declaratoria de emergencia del sistema eléctrico no significa que la electricidad vaya a subir. La tarifa se mantiene», señaló la mandataria durante una rueda de prensa en el <strong>Centro de Operaciones de Emergencia Nacional (COEN)</strong>, donde informó sobre las acciones del Gobierno frente al fenómeno El Niño en diversas partes del país.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Fujimori Higuchi</strong> anotó que un probable incremento en los recibos de electricidad podría estar relacionado con un mayor consumo de energía en los hogares, a causa del uso de ventiladores o equipos de aire acondicionado.</p>
+
+
+
+<p class="wp-block-paragraph">«Lo que probablemente va a aumentar es en aquellas casas donde el consumo, debido a los ventiladores o un aire acondicionado, ha aumentado; ese consumo, obviamente, se va a cobrar, pero las tarifas se van a mantener», expresó la dignataria.</p>
+
+
+
+<figure class="wp-block-embed is-type-rich is-provider-x wp-block-embed-x"><div class="wp-block-embed__wrapper">
+<blockquote class="twitter-tweet" data-width="550" data-dnt="true"><p lang="es" dir="ltr">La presidenta de la república, Keiko Fujimori Higuchi, aclaró desde el Centro de Operaciones de Emergencia Nacional (COEN) que la declaratoria de emergencia del sistema eléctrico no implica un aumento de las tarifas de electricidad. Precisó que estas se mantendrán, aunque los… <a href="https://t.co/ZQtWFeghX7">pic.twitter.com/ZQtWFeghX7</a></p>&mdash; Diario El Peruano (@DiarioElPeruano) <a href="https://x.com/DiarioElPeruano/status/2138016901745774841?ref_src=twsrc%5Etfw">December 29, 2026</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+</div></figure>
+
+
+
+<p class="wp-block-paragraph">En otro momento, la jefa de Estado confirmó que el ministro de Energía y Minas<strong>, Guillermo Shinno</strong>, solicitó una licencia sin goce de haber y apuntó que se mantiene en constante comunicación.</p>
+
+
+
+<p class="wp-block-paragraph">«Él está en constante comunicación y, de ser necesario, él estaría volviendo», puntualizó.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="9Kk1ZocTaf"><a href="https://altavoz.pe/politica/senado-invita-al-ministro-luis-dyer-a-explicar-crisis-hospitalaria-avance-del-dengue-y-reorganizacion-del-minsa/">Senado invita al ministro Luis Dyer a explicar crisis hospitalaria, avance del dengue y reorganización del Minsa</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="9Kk1ZocTaf" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/politica/senado-invita-al-ministro-luis-dyer-a-explicar-crisis-hospitalaria-avance-del-dengue-y-reorganizacion-del-minsa/embed/#?secret=qD0Ft1A7Tt#?secret=9Kk1ZocTaf" title="«Senado invita al ministro Luis Dyer a explicar crisis hospitalaria, avance del dengue y reorganización del Minsa» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/politica/keiko-fujimori-descarta-aumento-de-tarifas-por-declaratoria-de-emergencia-del-sistema-electrico/">Keiko Fujimori descarta aumento de tarifas por declaratoria de emergencia del sistema eléctrico</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/politica/keiko-fujimori-descarta-aumento-de-tarifas-por-declaratoria-de-emergencia-del-sistema-electrico/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Especialista plantea adelantar 2 horas el horario oficial ante la emergencia eléctrica</title>
+		<link>https://altavoz.pe/locales/plantean-adelantar-2-horas-el-horario-oficial-para-reducir-consumo-de-luz-en-el-pais/</link>
+					<comments>https://altavoz.pe/locales/plantean-adelantar-2-horas-el-horario-oficial-para-reducir-consumo-de-luz-en-el-pais/#respond</comments>
+		
+		<dc:creator><![CDATA[Lucia Calderón]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 22:17:55 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Carlo de los Santos]]></category>
+		<category><![CDATA[EL Niño]]></category>
+		<category><![CDATA[horario laboral]]></category>
+		<category><![CDATA[Poder Ejecutivo]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186161</guid>
+
+					<description><![CDATA[<p>Ante el pronóstico de un Niño Costero de magnitud extraordinaria y la emergencia eléctrica declarada por el Poder Ejecutivo, el (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/plantean-adelantar-2-horas-el-horario-oficial-para-reducir-consumo-de-luz-en-el-pais/">Especialista plantea adelantar 2 horas el horario oficial ante la emergencia eléctrica</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Ante el <a href="https://altavoz.pe/locales/intensa-llovizna-sorprende-a-lima-cercado-jesus-maria-y-brena-registran-empozamientos/">pronóstico de un <strong>Niño Costero</strong> de magnitud extraordinaria </a>y la <a href="https://altavoz.pe/locales/emergencia-electrica-hasta-mayo-de-2027-como-impactaria-en-tu-proximo-recibo-de-luz/">emergencia eléctrica declarada por el<strong> Poder Ejecutivo</strong></a>, el ex viceministro de Comunicaciones <strong>Carlo De Los Santo</strong>s propuso adelantar 2 horas el horario oficial del país a partir del 1 de enero de 2027. De aplicarse la medida durante el verano, las 6:00 a. m. pasarían a ser las 8:00 a. m. en todo el territorio nacional.</p>
+
+
+
+<p class="wp-block-paragraph">El también experto internacional en<strong> Política Energética e Hidrocarburos por el Departamento de Estado</strong> de los Estados Unidos explicó que la iniciativa busca reducir la presión sobre las redes en los momentos críticos. <em>«Luego que el último domingo, el gobierno central ha tomado una serie de medidas ante la emergencia eléctrica, es necesario conocer el riesgo para el suministro, reducir la presión en las horas críticas y reforzar la capacidad de gestión en los territorios»</em>, señaló.</p>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con datos del<strong> COES</strong> citados por el especialista, en 2026 la máxima demanda mensual del sistema interconectado se registró a las 20:00 horas en enero, a las 19:30 en marzo y a las 18:45 en noviembre. Con el adelanto, el ocaso en Lima pasaría de las 18:40 a las 20:40 aproximadamente, lo que separaría esos picos del encendido de luces, aunque <strong>obligaría a ajustar horarios escolares, de transporte y laborales bajo un monitoreo diario</strong>. El país aplicó por última vez un horario de verano a inicios de <strong>1994</strong>.</p>
+
+
+
+<h2 class="wp-block-heading">Turno nocturno para la industria</h2>
+
+
+
+<p class="wp-block-paragraph">Como complemento o alternativa al cambio de reloj, De Los Santos planteó incentivar a las empresas de alto consumo a trasladar parte de sus procesos fuera de la hora punta, comprendida entre las 18:00 y las 23:00 horas. La propuesta apunta a un piloto voluntario entre las 23:00 y las 8:00 horas para compañías con medición horaria y operaciones reprogramables.</p>
+
+
+
+<p class="wp-block-paragraph">Para ilustrar el impacto económico, citó el recibo de un suministro industrial en media tensión (tarifa MT2, Lima) de noviembre de 2026. De los 21.126 kWh consumidos, solo 3.960 kWh (18,7 %) correspondieron a la hora punta, pero los conceptos vinculados a ese bloque representaron cerca de la mitad de los cargos eléctricos.</p>
+
+
+
+<h2 class="wp-block-heading">Convocatoria de asesores estatales</h2>
+
+
+
+<p class="wp-block-paragraph">Por último, el ex viceministro solicitó al Ejecutivo convocar, en calidad de servicio al país, a exautoridades de Alta Dirección del Estado para respaldar a los distritos y provincias más expuestos. El mecanismo incluiría un registro nacional voluntario, verificación de antecedentes y conflictos de interés, así como cobertura de viáticos, alojamiento y seguro.</p>
+
+
+
+<p class="wp-block-paragraph">“Su función sería asesorar en planes de contingencia, identificación de puntos críticos, compras de emergencia, sustento de pedidos de recursos y coordinación entre niveles de gobierno, sin reemplazar a las autoridades elegidas”, concluyó el especialista.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="U4AFqMJk4C"><a href="https://altavoz.pe/locales/hernando-cevallos-advierte-que-enero-y-febrero-de-2027-seran-criticos-por-el-dengue-y-otras-enfermedades-en-el-peru/">Hernando Cevallos advierte que enero y febrero de 2027 serán críticos por el dengue y otras enfermedades en el Perú</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="U4AFqMJk4C" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/locales/hernando-cevallos-advierte-que-enero-y-febrero-de-2027-seran-criticos-por-el-dengue-y-otras-enfermedades-en-el-peru/embed/#?secret=mLN2kEPhq0#?secret=U4AFqMJk4C" title="«Hernando Cevallos advierte que enero y febrero de 2027 serán críticos por el dengue y otras enfermedades en el Perú» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/plantean-adelantar-2-horas-el-horario-oficial-para-reducir-consumo-de-luz-en-el-pais/">Especialista plantea adelantar 2 horas el horario oficial ante la emergencia eléctrica</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/plantean-adelantar-2-horas-el-horario-oficial-para-reducir-consumo-de-luz-en-el-pais/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+	</channel>
+</rss>
