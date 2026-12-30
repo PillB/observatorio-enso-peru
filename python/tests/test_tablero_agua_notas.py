@@ -1,5 +1,5 @@
 """Las notas oficiales de falta de agua donde la empresa no anota sus cortes (enso/tablero/ext_agua_notas.py). Las listas son las que dio
-gob.pe el 29 de diciembre de 2026 a las 23:03 de Lima, con cada texto cortado a 620 letras. Qué notas hablan de una falta de agua se leyó a mano."""
+gob.pe el 29 de diciembre de 2026 a las 23:03 de Lima (la EPS Grau, a las 23:26), con cada texto cortado a 620 letras. Qué notas hablan de una falta de agua se leyó a mano."""
 
 from __future__ import annotations
 
@@ -51,8 +51,8 @@ def test_la_misma_nota_de_dos_entidades_va_una_vez(ahora, sale):
     """Vivienda (10:49) y el OTASS (10:23) publicaron el 24 de diciembre «Aumenta a 38 la flota de camiones cisterna…»."""
     con_titulo = [k for k, f in corre(ahora=ahora)[0].items() if "Aumenta a 38" in f["nombre"]]
     assert con_titulo == ([sale] if ahora < "2026-12-25" else [])
-    notas = [{"titulo": "Falta de agua en Piura", "texto": "", "hora": h, "enlace": h} for h in (2, 1)]
-    assert [n["hora"] for n in ext_agua_notas._suyas(notas, "Piura")] == [2]
+    notas = [{"titulo": "Falta de agua en Piura", "texto": "", "hora": h, "enlace": h, "de": None} for h in (2, 1)]
+    assert [n["hora"] for n in ext_agua_notas._suyas(notas, "20", "Piura")] == [2]
 
 
 def test_pasada_una_semana_la_nota_no_se_muestra():
@@ -61,22 +61,46 @@ def test_pasada_una_semana_la_nota_no_se_muestra():
     assert corre(ahora="2027-01-03T22:09:00Z")[0] == {}
 
 
-#: De las 100 notas archivadas, las que hablan de una falta de agua o de que vuelva: nueve de Piura y dos de Tumbes.
+def test_las_notas_de_la_empresa_salen_aunque_no_nombren_al_departamento():
+    """El 18 de diciembre por la tarde la EPS Grau contaba el reparto por cisternas en Talara. La reposición en Sullana, de ese día, no sale."""
+    filas = corre(ahora="2026-12-19T04:00:00Z")[0]
+    assert "agua-nota:20-1490105" in filas and "agua-nota:20-1490045" not in filas
+    assert filas["agua-nota:20-1490105"]["nombre"] == "«EPS Grau refuerza despacho por cisternas en Talara»"
+
+
+def test_las_notas_de_la_empresa_solo_se_piden_si_es_ella_la_que_calla():
+    assert "agua-notas-epssgrau.xml" in [c for c, _ in corre()[3]]
+    assert [c for c, _ in corre(calladas={"11": EMAPICA})[3]] == [f"agua-notas-{e}.xml" for e in ext_agua_notas.ENTIDADES]
+
+
+#: De las 100 notas archivadas de las cuatro entidades, las que hablan de una falta de agua o de que vuelva: nueve de Piura y dos de Tumbes.
 DE_FALTA = {"1492248", "1491997", "1491984", "1487420", "1492173", "1489950", "1492289", "1491988", "1491357", "1487201", "1486531"}
 #: Una capacitación para «el restablecimiento oportuno de los servicios de agua». Coincide y no lo es: no sale porque no nombra un departamento.
 CAPACITACION = "1462430"
+#: De las 25 de la EPS Grau: cisternas en Talara (tres), las plantas de Sullana y Curumuy, y un reservorio de Sullana.
+#: Se le escapan cinco que cuentan la causa sin decir que falte: tres de las líneas de Talara y Los Órganos, la planta de Lancones y el canal Escobar.
+DE_LA_EMPRESA = {"1490105", "1489700", "1489283", "1485512", "1487911", "1484722"}
 
 
 @pytest.mark.parametrize("titulo, texto, es", [
     ("Camiones cisterna de agua llegan a Castilla", "", True), ("Vecinos de Piura siguen sin agua potable", "", True),
     ("Obras para evitar la falta de agua en Piura", "", False), ("Simulacro de desabastecimiento de agua en Piura", "", False),
     ("Piura: recupera la transitabilidad tras evacuar el agua de lluvia", "", False), ("Nueva obra", "x" * 520 + " falta de agua", False),
+    ("Vivienda invierte en obra para dotar de agua potable a 500 familias de Piura", "", False),
+    ("Limpian la cisterna de agua tratada", "", False), 
+    ("Cisternas succionan el agua de lluvia acumulada en Piura", "", False), ("Restablecen el tránsito cortado por el agua en Piura", "", False),
+    ("Restablecen al 100 % el servicio de agua potable en Piura", "Tras días de falta de agua.", False),
+    ("Piura: se recuperó el abastecimiento de agua", "Hubo cisternas de agua potable.", False),
+    ("Servicio de agua potable quedó restablecido en Piura", "Tras la falta de agua.", False),
+    ("Piura", "Se logró restablecer el servicio de agua potable.", False), ("Trabajan para restablecer el servicio de agua potable", "", True),
+    ("No se restablece el servicio de agua en Piura", "Sigue la falta de agua.", True),
     ("Plan para prevenir la falta de agua", "Hoy la falta de agua afecta a miles.", True)])
 def test_que_nota_habla_de_una_falta_de_agua(titulo, texto, es):
     assert ext_agua_notas.falta_agua(titulo, texto) is es
 
 
-@pytest.mark.parametrize("nombre, texto, es", [("Ica", "Ica: sin agua", True), ("Ica", "América sin agua", False), ("Áncash", "En Ancash", True)])
+@pytest.mark.parametrize("nombre, texto, es", [("Ica", "Ica: sin agua", True), ("Ica", "América sin agua", False), ("Áncash", "En Ancash", True),
+    ("San Martín", "Falta de agua en San Martín de Porres", False), ("San Martín", "San Martín: falta de agua", True)])
 def test_el_departamento_es_una_palabra_entera(nombre, texto, es):
     assert ext_agua_notas.nombra(nombre, texto, "") is es
 
@@ -89,7 +113,7 @@ def test_si_una_entidad_no_responde_salen_las_demas_y_se_dice():
 
 
 def test_si_no_responde_ninguna_o_no_hay_registro_la_fuente_lo_dice():
-    todas = [f"agua-notas-{e}.xml" for e in ext_agua_notas.ENTIDADES]
+    todas = [f"agua-notas-{e}.xml" for e in [*ext_agua_notas.ENTIDADES, "epssgrau"]]
     assert corre(caidas=todas)[1]["estado"] == "error"
     assert corre(capa=ListaAtrasada(desde_iso("2026-12-28T17:00:00Z"), "viejo"))[1]["estado"] != "ok"
 
@@ -102,9 +126,9 @@ def test_va_despues_del_registro_que_dice_quien_calla():
 def test_las_notas_archivadas_que_hablan_de_una_falta_de_agua():
     halladas, todas = set(), 0
     ctx = Contexto(desde_iso(AHORA), pedir_de(FIXTURES), {})
-    for clave in ext_agua_notas.ENTIDADES:
+    for clave in [*ext_agua_notas.ENTIDADES, "epssgrau"]:
         for n in ext_agua_notas.entradas(ctx, f"agua-notas-{clave}.xml", "", clave):
             todas += 1
             if ext_agua_notas.falta_agua(n["titulo"], n["texto"]):
                 halladas.add(ext_agua_notas.identificador(n["enlace"]))
-    assert todas == 100 and halladas == DE_FALTA | {CAPACITACION}
+    assert todas == 125 and halladas == DE_FALTA | {CAPACITACION} | DE_LA_EMPRESA

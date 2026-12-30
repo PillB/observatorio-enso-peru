@@ -24,11 +24,22 @@ estaban. Faltaba Piura: la EPS Grau no anota en el registro de SUNASS desde el 1
 5. La empresa vuelve a anotar. Fixed: manda el registro y las notas no se piden.
 6. La regla se midió con las mismas notas con que se escribió. Trade-off T617.
 
+## Segunda vuelta: la revisión automática y la EPS Grau
+
+La [revisión](https://github.com/PillB/observatorio-enso-peru/pull/481) halló que la regla tomaba por falta de agua una obra, la lluvia empozada y
+un servicio ya repuesto, y que «San Martín de Porres» pasaba por San Martín. Los cuatro casos eran ciertos y ahora son pruebas:
+`test_que_nota_habla_de_una_falta_de_agua` y `test_el_departamento_es_una_palabra_entera`.
+
+Marc pidió buscar dónde se publican los cortes de Piura. La EPS Grau escribe en gob.pe (`epssgrau`, con doble ese) y se agregó:
+`test_las_notas_de_la_empresa_salen_aunque_no_nombren_al_departamento`. El 29 de diciembre su última nota sobre la falta de agua era del
+18, así que ese día no suma ninguna. El horario por zona está en su consulta de cisternas, que aquí no se lee. Mutaciones de esta vuelta: no mirar si
+el agua volvió, no quitar los lugares con nombre de departamento, pedir a la EPS Grau siempre y no aceptar sus notas. Cada una falla.
+
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
 | T616 | 2026-12-30 | Una nota se muestra 7 días o hasta que la empresa vuelva a anotar | Si el agua vuelve y nadie lo publica, la nota sigue hasta una semana. Si la falta dura y nadie publica, desaparece | El Tablero no sabe cuándo vuelve el agua. La nota lleva su día y su enlace | Si se ve una nota de algo ya resuelto |
-| T617 | 2026-12-30 | La regla busca frases, y se ajustó con las 100 notas de una noche | Puede perder una nota escrita de otra forma, y no se midió con otras | Lo que sale es el título de la entidad, no un dato que se deduzca | Tras una semana de corridas |
+| T617 | 2026-12-30 | La regla busca frases, y se ajustó con las 125 notas de una noche | Puede perder una nota escrita de otra forma, y no se midió con otras | Lo que sale es el título de la entidad, no un dato que se deduzca | Tras una semana de corridas |
 | T618 | 2026-12-30 | No va en rojo ni entra en la cinta, el mapa o los conteos | Piura no se ve como crisis de agua aunque lo sea | El rojo es por horas seguidas, y la nota no las dice | Si el equipo acuerda un color para esto |
 | T619 | 2026-12-30 | No sale en «Datos públicos» | Sin cuenta no se ve | Lo que se agrega ahí se aprueba aparte | Cuando el equipo lo decida |
