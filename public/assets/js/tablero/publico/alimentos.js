@@ -1,15 +1,11 @@
-// Alimentos y combustibles (#/publico/alimentos): cinco temas, el mapa y dónde está peor; debajo, un departamento.
-// Las vías del documento se renuevan al publicar el sitio; lo demás es una foto con fecha. Cómo se arma: docs/tablero/alimentos.md.
+// Alimentos y cosechas (#/publico/alimentos): variaciones críticas, el mapa y qué subió más; debajo, un departamento.
+// El documento es una foto con fecha. Cómo se arma y qué falta para que se renueve solo: docs/tablero/alimentos.md.
 import { $, html } from '../../lib/dom.js';
 import { HORA } from '../tiempo.js';
 import { revisa, revisaMapa } from './alimentos-documento.js';
-import { direccion, panorama, pedido, TEMAS } from './alimentos-modelo.js';
-import { departamento, metodo, secciones } from './alimentos-vistas.js';
+import { direccion, pedido, primero } from './alimentos-modelo.js';
+import { departamento, metodo, secciones, titular } from './alimentos-vistas.js';
 import { pide } from './dengue-geo.js';
-
-async function documento() {
-  return revisa(await pide('assets/tablero/alimentos/panorama.json'), TEMAS.flatMap((t) => t.fuentes));
-}
 
 async function pideMapa(geo) {
   try {
@@ -19,10 +15,7 @@ async function pideMapa(geo) {
   }
 }
 
-const PARTES = {
-  '.ali-frase': (e) => html`${e.p.frase}`,
-  '.ali-depto': (e) => departamento(e.p, e.depto),
-};
+const PARTES = { '.ali-frase': titular, '.ali-depto': departamento };
 
 /** Las secciones las dibuja la vista de la persona, que guarda el foco y el desplazamiento; lo demás se escribe solo si cambió. */
 function pinta(e) {
@@ -38,29 +31,34 @@ function escribe(e, cual) {
 
 function elige(e, codigo, lleva) {
   e.depto = codigo;
-  e.anota(direccion(codigo, e.tema));
+  e.anota(direccion(codigo, e.elegida));
   pinta(e);
   if (lleva) { const h = $('.ali-depto h2', e.caja); h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }
 }
 
-function eligeTema(e, id) {
-  e.tema = id === e.tema ? '' : id;
-  e.anota(direccion(e.depto, e.tema));
+/** Cambia lo que pinta el mapa. ``de``: el departamento que se tocó en una tarjeta, que queda marcado y con su detalle abajo. */
+function compara(e, id, de) {
+  Object.assign(e, { elegida: id, marcado: de || '', depto: de || e.depto });
+  e.anota(direccion(e.depto, id));
   pinta(e);
+  const caja = $('[data-seccion=ali-mapa]', e.caja), r = caja.getBoundingClientRect();
+  if (r.top < 0 || r.top > innerHeight / 2) caja.scrollIntoView({ block: 'start' }); // en un teléfono el mapa está más abajo
 }
 
 function escucha(e) {
   e.caja.addEventListener('click', (ev) => {
-    const boton = ev.target.closest('[data-tema], [data-ver], path[data-depto]');
+    const boton = ev.target.closest('button[data-vista], path[data-depto]');
     if (!boton) return;
     ev.stopPropagation(); // las pantallas con cuenta usan las mismas marcas y no deben moverse
-    if (boton.dataset.tema !== undefined) eligeTema(e, boton.dataset.tema);
-    else elige(e, boton.dataset.ver || boton.dataset.depto, true);
+    if (boton.dataset.vista !== undefined) compara(e, boton.dataset.vista, boton.dataset.de);
+    else elige(e, boton.dataset.depto, true);
   });
   e.caja.addEventListener('change', (ev) => {
-    if (ev.target.name !== 'depto') return;
-    elige(e, ev.target.value, false);
-    $('[name=depto]', e.caja).focus({ preventScroll: true });
+    const { name, value } = ev.target;
+    if (name === 'depto') elige(e, value, false);
+    else if (name === 'vista') compara(e, value, '');
+    else return;
+    $(`[name=${name}]`, e.caja).focus({ preventScroll: true });
   });
 }
 
@@ -68,7 +66,7 @@ function escucha(e) {
 function vigila(e) {
   const mira = () => {
     if (!e.caja.isConnected) { clearInterval(cada); document.removeEventListener('visibilitychange', mira); return; }
-    e.p = panorama(e.p.doc, Date.now());
+    e.ahora = Date.now();
     pinta(e);
   };
   const abreMetodo = () => { if (e.caja.isConnected) $('.ali-metodo', e.caja).open = true; else globalThis.removeEventListener('beforeprint', abreMetodo); };
@@ -78,13 +76,13 @@ function vigila(e) {
 }
 
 export async function montar(caja, { resto, anota, vista }) {
-  const geo = { pais: null, falla: '' }, llegaElMapa = pideMapa(geo), p = panorama(await documento(), Date.now());
+  const geo = { pais: null, falla: '' }, llegaElMapa = pideMapa(geo), doc = revisa(await pide('assets/tablero/alimentos/precios.json'));
   if (!caja.isConnected) return;
-  const { depto, tema } = pedido(resto), e = { caja, p, geo, anota, vista, tema, depto: depto || p.filas[0].codigo, puesto: {} };
-  caja.innerHTML = String(html`<p class="ali-frase"></p><div class="ali-arriba"></div><section class="ali-depto"></section>${metodo(p)}`);
+  const { depto, vista: elegida } = pedido(resto, doc), e = { caja, doc, geo, anota, vista, elegida, marcado: elegida && depto, depto: depto || primero(doc), ahora: Date.now(), puesto: {} };
+  caja.innerHTML = String(html`<p class="ali-frase"></p><div class="ali-arriba"></div><section class="ali-depto"></section>${metodo(doc)}`);
   vista.dibuja($('.ali-arriba', caja), ({ visibles }) => secciones(e, visibles));
   pinta(e);
   escucha(e);
   vigila(e);
-  llegaElMapa.then(() => { if (caja.isConnected) vista.otraVez(); }); // la lista no espera al mapa
+  llegaElMapa.then(() => { if (caja.isConnected) vista.otraVez(); }); // las tablas no esperan al mapa
 }

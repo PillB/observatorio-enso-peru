@@ -18,7 +18,7 @@ export const SUBPESTANAS = [
   { id: 'medicinas', nombre: 'Medicinas', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
   { id: 'precios', nombre: 'Precios', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
   { id: 'protestas', nombre: 'Protestas', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
-  { id: 'alimentos', nombre: 'Alimentos y combustibles', enMenu: 'Alimentos', carga: () => import('./publico/alimentos.js'), estilo: 'alimentos.css', antesDe: 2, pantalla: {
-    secciones: [{ id: 'ali-temas', nombre: 'Cinco temas', normal: 35, minimo: 26 }, { id: 'ali-mapa', nombre: 'Mapa', normal: 32, minimo: 24 }, { id: 'ali-orden', nombre: 'Dónde está peor', normal: 33, minimo: 26 }],
-    listas: [{ id: 'temas', nombre: 'Los temas' }] } },
+  { id: 'alimentos', nombre: 'Alimentos y cosechas', enMenu: 'Alimentos', carga: () => import('./publico/alimentos.js'), estilo: 'alimentos.css', antesDe: 2, pantalla: {
+    secciones: [{ id: 'ali-criticas', nombre: 'Variaciones críticas', normal: 33, minimo: 24 }, { id: 'ali-mapa', nombre: 'Mapa', normal: 34, minimo: 26 }, { id: 'ali-alimentos', nombre: 'Alimentos que más subieron de precio en el mes', normal: 33, minimo: 26 }],
+    listas: [{ id: 'criticas', nombre: 'Las variaciones críticas' }] } },
 ];

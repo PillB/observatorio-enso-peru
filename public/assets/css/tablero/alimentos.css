@@ -1,7 +1,5 @@
-/* Alimentos y combustibles (#/publico/alimentos). Las piezas y los colores son los del tablero: aquí solo va el orden en la página. */
+/* Alimentos y cosechas (#/publico/alimentos). Las piezas y los colores son los del tablero: aquí solo va el orden en la página. */
 [data-subpestana=alimentos] { --tb-n: 1.65rem; --tb-t: 0.92rem; --tb-s: 0.82rem; display: flex; flex-direction: column; gap: 0.6rem; }
-/* Estos niveles los pone el equipo: solo el contorno, sin el relleno tenue, que le quitaba contraste. */
-[data-subpestana=alimentos] .tb-luz-equipo path { fill-opacity: 0; }
 [data-subpestana=alimentos] h2 { font-size: 1.15rem; white-space: normal; }
 [data-subpestana=alimentos] h3 { font-size: 1rem; }
 [data-subpestana=alimentos] ul { list-style: none; margin: 0; padding: 0; }
@@ -9,12 +7,6 @@
 
 [data-subpestana=alimentos] .ali-arriba { flex: none; }
 [data-subpestana=alimentos] .ali-capa { font-size: 1rem; }
-[data-subpestana=alimentos] [data-seccion=ali-temas] .tb-tema { padding-block: 0.35rem; }
-[data-subpestana=alimentos] [data-seccion=ali-temas] .tb-tema-cab { flex-wrap: wrap; row-gap: 0; }
-[data-subpestana=alimentos] [data-seccion=ali-temas] .tb-tema-cab h3 { flex: 1 1 auto; }
-[data-subpestana=alimentos] .ali-reparto { display: flex; flex-wrap: wrap; gap: 0 0.6rem; color: var(--fg-2); font-size: 0.82rem; }
-[data-subpestana=alimentos] [data-seccion=ali-temas] .tb-num { min-height: 2.4rem; }
-[data-subpestana=alimentos] [data-seccion=ali-temas] .tb-nota { padding-top: 0.25rem; } /* fuera del borde del tema elegido */
 
 [data-subpestana=alimentos] [data-seccion=ali-mapa] > header { flex-wrap: wrap; }
 [data-subpestana=alimentos] [data-seccion=ali-mapa] > header .tb-btn { margin-left: auto; }
@@ -25,39 +17,43 @@
 [data-subpestana=alimentos] .ali-tabla :is(th, td) { padding: 0.12rem 0.25rem; border-bottom: 1px solid var(--line-2); text-align: center; vertical-align: middle; }
 [data-subpestana=alimentos] .ali-tabla thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-elev); color: var(--fg-2); font-size: 0.78rem; }
 [data-subpestana=alimentos] .ali-tabla th:first-child { text-align: left; }
-[data-subpestana=alimentos] .ali-tabla abbr { text-decoration: none; }
-[data-subpestana=alimentos] .ali-tabla .ali-suma { font-variant-numeric: tabular-nums; }
-[data-subpestana=alimentos] .ali-tabla thead small { display: block; font-weight: 400; }
-/* Con el fondo gris, el naranja de un nivel no llegaba a 3 a 1: la fila elegida se marca con su raya. */
-[data-subpestana=alimentos] .ali-tabla .ali-elegido th { box-shadow: inset 0.25rem 0 var(--brand); }
-[data-subpestana=alimentos] .ali-tabla .ali-elegido :is(th, td) { border-block: 2px solid var(--brand); }
+[data-subpestana=alimentos] .ali-tabla thead small { display: block; font-weight: 400; font-size: 0.74rem; }
+[data-subpestana=alimentos] .ali-tabla td small { display: block; color: var(--fg-2); font-size: 0.74rem; }
 [data-subpestana=alimentos] .ali-tabla tbody th { padding-left: 0.5rem; }
-[data-subpestana=alimentos] .ali-clave { display: flex; flex-wrap: wrap; gap: 0.1rem 0.8rem; padding-top: 0.3rem; }
+
+[data-subpestana=alimentos] .ali-critica { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.8rem; align-content: center; padding: 0.4rem 0 0.4rem 0.2rem; }
+[data-subpestana=alimentos] .ali-critica::before { display: none; } /* esa raya es de los niveles oficiales */
+[data-subpestana=alimentos] .ali-critica h3 { line-height: 1.25; }
+[data-subpestana=alimentos] .ali-critica p { grid-column: 1 / -1; margin: 0; color: var(--fg-2); font-size: 0.85rem; }
+[data-subpestana=alimentos] .ali-critica .tb-link { display: inline; }
+[data-subpestana=alimentos] .ali-cifra { align-self: center; font-size: 1.9rem; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+[data-subpestana=alimentos] .ali-aprieta { color: var(--fg); font-weight: 700; }
+[data-subpestana=alimentos] .ali-alivia { color: var(--fg-2); }
+[data-subpestana=alimentos] .ali-mandos { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; align-items: center; min-width: 0; }
+[data-subpestana=alimentos] .ali-elige { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; min-width: 0; }
+/* Hay estilos con la cabecera de otro color: lo que va ahí toma el suyo. */
+[data-subpestana=alimentos] .tb-panel > header .ali-mandos :is(.tb-btn, select) { color: inherit; background: none; border-color: currentColor; }
+[data-subpestana=alimentos] .ali-elige option { color: #0a0a0a; background: #ffffff; }
+[data-subpestana=alimentos] .ali-porque summary { min-height: 24px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+[data-subpestana=alimentos] .ali-porque p { margin: 0.2rem 0; font-size: 0.85rem; }
+[data-subpestana=alimentos] .ali-porque ul { padding-left: 0.2rem; font-size: 0.85rem; }
+[data-subpestana=alimentos] .ali-dos { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+[data-subpestana=alimentos] .ali-viejo { font-weight: 400; }
 
 [data-subpestana=alimentos] .ali-depto { display: flex; flex-direction: column; gap: 0.6rem; }
 [data-subpestana=alimentos] .ali-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; }
 [data-subpestana=alimentos] .ali-cab h2 { font-size: 1.4rem; }
-[data-subpestana=alimentos] .ali-cab select { font: inherit; color: var(--fg); background: var(--bg-elev); border: 1px solid var(--fg-3); border-radius: 8px; min-height: 2.2rem; padding: 0 0.5rem; max-width: 100%; }
-[data-subpestana=alimentos] .ali-hechos { padding: 0.45rem 0.8rem; border: 1px solid var(--line); border-left: 5px solid var(--tb-luz-3); border-radius: 8px; background: var(--bg-elev); }
-[data-subpestana=alimentos] .ali-hechos li { padding: 0.15rem 0; }
+[data-subpestana=alimentos] :is(.ali-cab, .ali-elige) select { font: inherit; color: var(--fg); background: var(--bg-elev); border: 1px solid var(--fg-3); border-radius: 8px; min-height: 2.2rem; padding: 0 0.5rem; max-width: 100%; }
 [data-subpestana=alimentos] .ali-fichas { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
 [data-subpestana=alimentos] .ali-ficha { gap: 0.35rem; margin: 0; }
 [data-subpestana=alimentos] .ali-lista li { padding: 0.18rem 0; border-top: 1px solid var(--line-2); }
 [data-subpestana=alimentos] .ali-lista small { color: var(--fg-2); }
-[data-subpestana=alimentos] .ali-serie { display: block; width: 100%; height: 3.2rem; }
-[data-subpestana=alimentos] .ali-serie polyline { fill: none; stroke: var(--brand); stroke-width: 2.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-[data-subpestana=alimentos] .ali-cultivos li { display: grid; grid-template-columns: minmax(4.5rem, 0.8fr) minmax(0, 2fr) 3.2rem; gap: 0.5rem; align-items: center; padding: 0.12rem 0; }
-[data-subpestana=alimentos] .ali-cultivos svg { width: 100%; height: 0.8rem; }
-[data-subpestana=alimentos] .ali-cultivos b { text-align: right; }
-[data-subpestana=alimentos] .ali-r-muyAlto { fill: var(--tb-b5); background: var(--tb-b5); }
-[data-subpestana=alimentos] .ali-r-alto { fill: var(--tb-b3); background: var(--tb-b3); }
-[data-subpestana=alimentos] .ali-r-medio { fill: var(--tb-b2); background: var(--tb-b2); }
-[data-subpestana=alimentos] .ali-r-bajo { fill: var(--tb-b0); background: var(--tb-b0); }
-[data-subpestana=alimentos] .ali-clave i { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 0.3em; border: 1px solid var(--line); vertical-align: -0.1em; }
 [data-subpestana=alimentos] .ali-metodo { padding: 0.45rem 0.8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-elev); }
 [data-subpestana=alimentos] .ali-metodo summary { min-height: 24px; font-weight: 600; cursor: pointer; }
 [data-subpestana=alimentos] .ali-metodo dt { margin-top: 0.4rem; font-weight: 600; }
 [data-subpestana=alimentos] .ali-metodo dd { margin: 0; max-width: 110ch; }
+
+@media (min-width: 500px) { [data-subpestana=alimentos] .ali-tabla td small { white-space: nowrap; } }
 
 /* En una pantalla de escritorio lo de arriba entra sin desplazarse: la lista se recorre dentro de su cuadro. */
 @media screen and (min-width: 1100px) and (min-height: 600px) { [data-subpestana=alimentos] .ali-arriba { height: clamp(34rem, 100dvh - 9.2rem, 62rem); } [data-subpestana=alimentos] :is(.ali-corre, .tb-mapa-caja) { min-height: 0; max-height: none; } [data-subpestana=alimentos] .ali-arriba .tb-panel:not(.tb-plegada) { overflow: auto; } }
