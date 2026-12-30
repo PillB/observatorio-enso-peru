@@ -11,7 +11,7 @@ mapa, con investigación previa, en «Personalizar» y apagados de siempre. El d
 | R3 | Rutas, abajo | Abajo |
 | R4 | Objeciones, abajo | Abajo |
 | R5 | `efectos.js`, `efectos-vista.js` y `tablero-efectos.css`; un campo `efectos` en `preferencias.js` que «Volver a la vista original» y «Deshacer» conocen | `tablero-efectos.test.mjs` |
-| R6 | 18 mutaciones escritas a mano: con todas falla una prueba. Al principio cuatro pasaban; se arreglaron las pruebas, una línea sobraba y una mostró el fallo 6 de abajo | `test_tablero_efectos.py` |
+| R6 | 22 mutaciones escritas a mano: con todas falla una prueba. Al principio cuatro pasaban; se arreglaron las pruebas, una línea sobraba y una mostró el fallo 6 de abajo | `test_tablero_efectos.py` |
 | R7 | Si falla la lectura, la línea no late. Si se va la sesión, se olvida todo lo pendiente | `test_la_linea_late_una_vez_por_lectura_y_no_si_falla` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
