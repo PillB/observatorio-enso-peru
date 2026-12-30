@@ -163,14 +163,19 @@ class Ventana {
     if (this.marcaFaltas(faltas(r))) return;
     const listo = limpia(r);
     if (!listo) { this.dice('No se pudo guardar: una imagen no es válida. Quítela y vuelva a intentar.'); return; }
+    // Mientras se guarda no se puede escribir: lo escrito entonces no iría en el reporte y volvería después como borrador.
+    this.$('#rep-cuerpo').inert = true;
     try { await this.enCola(() => this.guarda.agrega([listo], true)); } catch (e) {
       console.warn(e);
+      this.$('#rep-cuerpo').inert = false;
+      this.$('#rep-form [type="submit"]').focus();
       this.dice('No se pudo guardar en este navegador. Lo escrito sigue aquí: libere espacio o quite una imagen, y vuelva a intentar.');
       return;
     }
     this.reportes = [...this.reportes, listo];
     this.b = nuevo(this.lee);
     this.parte = 'lista';
+    this.$('#rep-cuerpo').inert = false;
     this.pinta();
     this.dice('Guardado en este navegador. Todavía no lo ve nadie más: exporte el archivo para compartirlo.');
     this.$('#rep-dice').focus();
