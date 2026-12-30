@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 
 import pytest
 
@@ -15,15 +16,17 @@ from tools import radar_archivo, radar_examen as ex, radar_nueva as rn, radar_pl
 HORA = datetime(2026, 12, 29, 18, 0, tzinfo=timezone.utc)
 MINUTO = timedelta(minutes=1)
 LUGARES = list(ex.capitales_del_radar("PIU"))
-#: Nace a los 60 minutos, quieta, sobre la costa de Piura.
+#: Nace a los 50 minutos, quieta, sobre la costa de Piura.
 NACE = [Mancha(10, 0, 0, 0, 20, 6)]
 
 
+@lru_cache(maxsize=None)
 def serie(hasta: int = 360) -> ex.Serie:
-    campos = [lluvia("PIU", NACE, m) * (m >= 60) for m in range(-120, hasta, 10)]
+    campos = [lluvia("PIU", NACE, m) * (m >= 50) for m in range(-120, hasta, 10)]
     return ex.Serie("PIU", [HORA + m * MINUTO for m in range(-120, hasta, 10)], campos, [float(np.nanmax(c)) < 0.1 for c in campos])
 
 
+@lru_cache(maxsize=None)
 def moja() -> np.ndarray:
     """En cuáles lugares llueve cuando nace."""
     s = serie()
@@ -62,7 +65,7 @@ def test_solo_se_usa_el_pronostico_que_ya_habia_salido(minuto, toca):
 def test_ni_lo_que_llega_enseguida_ni_los_lugares_sin_dato_entran():
     s, donde = serie(), moja()
     todas = rn.filas(s, satelite(lambda m: 50), 1.0)
-    assert set(todas.llego[todas.llego >= 0]) == {30, 60, 90, 120}
+    assert set(todas.llego[todas.llego >= 0]) == {50, 80, 110}, "a los 20 minutos de la emisión de las 18:30 ninguno la podía avisar"
     sin = rn.filas(s, satelite(lambda m: np.where(donde, rn.SIN_DATO, 50)), 1.0)
     assert (sin.llego < 0).all() and 0 < sin.dia.size < todas.dia.size
 
@@ -79,13 +82,12 @@ def test_la_cuenta_hecha_a_mano():
 
 def test_de_las_imagenes_guardadas_a_la_cuenta(tmp_path, capsys):
     archivo, radar = radar_archivo.Archivo(tmp_path / "radar"), plan.RADARES["PIU"]
-    seca = png("PIU", lluvia("PIU", [], 0))
-    for m in [*range(-54 * 60, -60, 60), *range(-60, 360, 10)]:
-        cuerpo = png("PIU", lluvia("PIU", NACE, m)) if m >= 60 else seca
-        archivo.pone("PIU", HORA + m * MINUTO, cuerpo, HORA + (m + 9) * MINUTO, radar.escala, radar.ancho_mapa)
+    seca, mojada = (png("PIU", lluvia("PIU", manchas, 0)) for manchas in ([], NACE))
+    for m in [*range(-58 * 60, -60, 120), *range(-60, 240, 10)]:
+        archivo.pone("PIU", HORA + m * MINUTO, mojada if m >= 50 else seca, HORA + (m + 9) * MINUTO, radar.escala, radar.ancho_mapa)
     archivo.cierra()
     donde = moja()
-    rn.guarda(satelite(lambda m: np.where(donde, 80, 5), range(0, 180, 30)), tmp_path / "p.npz")
+    rn.guarda(satelite(lambda m: np.where(donde, 80, 5), range(-60, 180, 30)), tmp_path / "p.npz")
     assert rn.main(["cuenta", "--archivo", str(tmp_path / "radar"), "--satelite", str(tmp_path / "p.npz"), "--procesos", "1"]) == 0
     r = json.loads(capsys.readouterr().out)
     assert r["ilegibles"] == 0 and r["lluvia"]["llegaron"] > 0 and r["lluvia"]["avisos"]["movida"]["dijoYLlego"] == 0
@@ -128,11 +130,13 @@ def test_un_pronostico_hecho_con_otra_lista_de_lugares_no_se_usa(tmp_path):
 
 @pytest.fixture
 def un_dia(tmp_path, monkeypatch):
-    """Un día de satélite con una tormenta quieta en Piura, sin modelos del tiempo. ``despues``: lo que se ve desde las 12:00 UTC."""
-    f, c = (int(x[LUGARES.index("200101")]) for x in rn._celdas_del_satelite("PIU"))
+    """Un día de satélite con una tormenta quieta en Piura, sin modelos del tiempo, y un pronóstico cada cinco horas. ``despues``: por cuánto se multiplica la lluvia
+    desde las 12:00 UTC."""
+    f, c = ajuste.malla.celda(-5.194, -80.633)  # la Plaza de Armas de Piura
     y, x = np.mgrid[0:ajuste.malla.FILAS, 0:ajuste.malla.COLUMNAS]
     tormenta = (30 * np.exp(-((y - f) ** 2 + (x - c) ** 2) / 18)).astype(np.float32)
     monkeypatch.setattr(ajuste.ambiente, "FUENTES", {})
+    monkeypatch.setattr(rn, "CADA", 30)
 
     def _un_dia(despues: float) -> dict[datetime, np.ndarray]:
         todo = np.stack([tormenta] * ajuste.IMAGENES)
@@ -144,9 +148,9 @@ def un_dia(tmp_path, monkeypatch):
 
 def test_el_pronostico_por_satelite_sale_en_su_lugar_y_sin_mirar_lo_que_vino_despues(un_dia):
     sigue, para = un_dia(1), un_dia(0)
-    antes = datetime(2026, 12, 29, 11, 30, tzinfo=timezone.utc)
-    assert len(sigue) == 48 and LUGARES[int(np.argmax(sigue[antes]))] == "200101" and sigue[antes].max() > 50
-    assert (sigue[antes] == para[antes]).all() and para[antes + timedelta(hours=3)].max() < 10
+    antes = datetime(2026, 12, 29, 10, tzinfo=timezone.utc)
+    assert [h.hour for h in sigue] == [0, 5, 10, 15, 20] and LUGARES[int(np.argmax(sigue[antes]))] == "200101" and sigue[antes].max() > 50
+    assert (sigue[antes] == para[antes]).all() and para[antes + timedelta(hours=5)].max() < 10
 
 
 def test_un_dia_que_el_modelo_ya_vio_no_se_usa(tmp_path):

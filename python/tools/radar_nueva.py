@@ -48,9 +48,9 @@ def _celdas_del_satelite(clave: str) -> tuple[np.ndarray, np.ndarray]:
     from enso.tormentas import malla
     from enso.tormentas.documento import capitales
 
-    puntos = {ubigeo: (lat, lon) for ubigeo, _, lat, lon in capitales()}
-    lat, lon = np.array([puntos[u] for u in ex.capitales_del_radar(clave)]).T
-    return ((malla.NORTE - lat) / malla.PASO).astype(int), ((lon - malla.OESTE) / malla.PASO).astype(int)
+    celdas = {ubigeo: malla.celda(lat, lon) for ubigeo, _, lat, lon in capitales()}
+    filas_, columnas = np.array([celdas[u] for u in ex.capitales_del_radar(clave)]).T
+    return filas_, columnas
 
 
 def _de_un_dia(cosas: tuple[Path, str]) -> list[tuple[datetime, np.ndarray]]:
