@@ -608,7 +608,7 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
   la había listado.
 - **Cuánto guarda el SENAMHI.** Una vez al día y por radar lo averigua preguntando si están unas pocas imágenes viejas, sin bajarlas, y
   lo anota. Mientras no lo sepa, recupera hasta 7 días.
-  `--estado` dice desde qué día hay imágenes y si se vio borrar alguna. El 30 de diciembre de 2026 había desde el 1 de noviembre en Piura e Ica,
+  `--estado` dice desde qué día hay imágenes y si antes las había de más atrás. El 30 de diciembre de 2026 había desde el 1 de noviembre en Piura e Ica,
   y desde el 22 de diciembre en Lima, igual que el día anterior. Son fechas de inicio y no un límite de días: todavía no se vio que el
   SENAMHI borre nada, y no se sabe cuánto guarda.
 - **Cómo se guarda.** Los primeros dos días, el archivo del SENAMHI tal cual. Después, seis horas juntas en un paquete `.xz`, que ocupa

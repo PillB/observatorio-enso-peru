@@ -261,9 +261,10 @@ def test_mira_una_vez_al_dia_sin_bajar_nada_y_aprende_si_cambia(tmp_path, monkey
 
 @pytest.mark.parametrize("medido, dice", [
     ([("2026-12-29", 7)], "el SENAMHI tiene imágenes desde el 2026-12-22"),
-    ([("2026-12-29", 7), ("2026-12-30", 8)], "el SENAMHI tiene imágenes desde el 2026-12-22; en 2 días de mirar no se vio que borre"),
-    ([("2026-12-28", 3), ("2026-12-29", 58), ("2026-12-30", 59)], "el SENAMHI tiene imágenes desde el 2026-11-01; en 3 días de mirar no se vio que borre"),
-    ([("2026-12-29", 7), ("2026-12-30", 7)], "el SENAMHI tiene imágenes desde el 2026-12-23; antes tenía desde el 2026-12-22")])
+    ([("2026-12-29", 7), ("2026-12-30", 8)], "el SENAMHI tiene imágenes desde el 2026-12-22; es lo más viejo que se vio en 2 días de mirar"),
+    ([("2026-12-28", 3), ("2026-12-29", 58), ("2026-12-30", 59)], "el SENAMHI tiene imágenes desde el 2026-11-01; es lo más viejo que se vio en 3 días de mirar"),
+    ([("2026-12-29", 7), ("2026-12-30", 7)], "el SENAMHI tiene imágenes desde el 2026-12-23; antes tenía desde el 2026-12-22"),
+    ([("2026-12-29", 7), ("2026-12-30", 7), ("2026-12-31", 10)], "el SENAMHI tiene imágenes desde el 2026-12-21; es lo más viejo que se vio en 3 días de mirar")])
 def test_guardar_un_dia_mas_cada_dia_es_no_borrar_y_no_un_limite(medido, dice):
     """El 29 de diciembre de 2026 decía «guarda 7 días» de Lima, y al día siguiente «8»: las más viejas eran las mismas, del 22."""
     assert plan.dias_de_mirar(medido) == dice

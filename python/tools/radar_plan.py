@@ -145,5 +145,5 @@ def dias_de_mirar(serie: Iterable[tuple[str, int]]) -> str:
     desde = [f"{datetime.fromisoformat(dia) - timedelta(days=n):%Y-%m-%d}" for dia, n in serie]
     if not desde:
         return "todavía no se midió cuánto guarda el SENAMHI"
-    cambio = f"antes tenía desde el {min(desde)}" if min(desde) < desde[-1] else f"en {len(desde)} días de mirar no se vio que borre"
+    cambio = f"antes tenía desde el {min(desde)}" if min(desde) < desde[-1] else f"es lo más viejo que se vio en {len(desde)} días de mirar"
     return f"el SENAMHI tiene imágenes desde el {desde[-1]}" + (f"; {cambio}" if len(desde) > 1 else "")
