@@ -66,7 +66,8 @@ const DEL_CORREO = {
   true: ' Salió un correo a quienes revisan los reportes.',
   false: ' El correo de alerta no salió: avise también por otra vía a quien administra el sitio.',
 };
-const DEL_CORREO_PUBLICO = { true: DEL_CORREO.true, false: ' El correo de alerta no salió: lo verán cuando abran la lista de reportes.' };
+const DEL_CORREO_PUBLICO = { true: DEL_CORREO.true, false: ' El correo de alerta no salió: lo verán cuando abran la lista de reportes.',
+  despues: ' Hace poco salió un correo por otro reporte. El que avisa del suyo sale en una hora, más o menos.', manana: ' Hoy ya salieron varios correos. El que avisa del suyo sale mañana.' };
 
 export function dichoEnviado(e, como) {
   const correo = (como.publico ? DEL_CORREO_PUBLICO : DEL_CORREO)[e.aviso] || '';

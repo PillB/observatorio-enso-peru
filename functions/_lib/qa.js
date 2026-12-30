@@ -4,7 +4,8 @@
 //   GET  estado                          pública: si recibe reportes, y con qué cuenta entró quien pregunta
 //   POST reportes                        un reporte, sin imágenes. Con cuenta que prueba o clasifica; sin ella, si está abierto al público
 //   POST reportes/<n>/imagenes/<i>       una captura en crudo, de quien envió el reporte con su cuenta
-//   GET  reportes?estado=&q=&desde=      GET reportes/<n>, GET reportes/<n>/imagenes/<i>: lo que esa cuenta puede ver
+//   GET  reportes?estado=&q=&desde=&cola=     GET reportes/<n>, GET reportes/<n>/imagenes/<i>: lo que esa cuenta puede ver
+//   POST reportes/<n>/prueba             volver a probar uno que está «por probar»
 //   GET  conteos, GET descargar?forma=   descargar, solo quien clasifica
 //   POST reportes/<n>/estado, /nota, /borra   solo quien clasifica
 //
@@ -15,6 +16,7 @@
 import { anotar, borrarTexto, cambiarEstado } from './qa-cambios.js';
 import { abiertoAlPublico, configurado, crearTablas, esSupervisor, puedeEntrar } from './qa-base.js';
 import { conteos, descargar, listar, ver, verImagen } from './qa-lista.js';
+import { probar } from './qa-pruebas.js';
 import { recibir, recibirImagen } from './qa-recibe.js';
 import { checkWrite, clientIp, fail, json, noTable, otherOrigin, readJson } from './sesion.js';
 import { exigirAccess } from './tablero-access.js';
@@ -26,7 +28,7 @@ const apagado = () => fail(503, 'Los reportes todavía no están activos en este
 
 /** Pública y sin parámetros. La cuenta sale solo si sirve para esto: a otra cuenta del tablero no se le ofrece nada. */
 async function estado({ env, session }) {
-  const s = session && puedeEntrar(session) ? { usuario: session.username, clasifica: esSupervisor(session), capturas: true } : null;
+  const s = session && puedeEntrar(session) ? { usuario: session.username, clasifica: esSupervisor(session), administra: session.roles.includes('admin'), capturas: true } : null;
   return json({ activo: configurado(env), publico: abiertoAlPublico(env), cuenta: s });
 }
 
@@ -51,6 +53,7 @@ const RUTAS = [
   [/^reportes$/, { GET: conCuenta(listar), POST: enviar }],
   [/^reportes\/(\d{1,9})$/, { GET: conCuenta(ver) }],
   [/^reportes\/(\d{1,9})\/imagenes\/(\d)$/, { GET: conCuenta(verImagen), POST: conCuenta(recibirImagen), crudo: true }],
+  [/^reportes\/(\d{1,9})\/prueba$/, { POST: conCuenta(probar) }],
   [/^reportes\/(\d{1,9})\/estado$/, { POST: clasifica(cambiarEstado) }],
   [/^reportes\/(\d{1,9})\/nota$/, { POST: clasifica(anotar) }],
   [/^reportes\/(\d{1,9})\/borra$/, { POST: clasifica(borrarTexto) }],

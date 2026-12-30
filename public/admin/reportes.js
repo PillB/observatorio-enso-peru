@@ -6,8 +6,8 @@ import { salida } from './salida.js';
 import { api, cuando, guardaArchivo, h, muestraCuenta, pon, urlDe } from './tablero-piezas.js';
 
 const $ = (id) => document.getElementById(id);
-let cuenta = null; // { usuario, clasifica }
-const viendo = { estado: '', q: '' };
+let cuenta = null; // { usuario, clasifica, administra }
+const viendo = { estado: '', cola: '', q: '' };
 
 const di = (t) => { $('t-estado').textContent = t || ''; };
 
@@ -24,7 +24,7 @@ const consulta = (mas = {}) => new URLSearchParams(Object.entries({ ...viendo, .
 const fila = (r) => h('li', { class: `gc-item${r.gravedad === 'dano' && r.estado === 'nuevo' ? ' r-dano' : ''}` },
   h('h2', {}, h('button', { type: 'button', class: 'r-abre', 'data-n': r.n, onclick: () => abre(r.n) }, r.titulo)), h('p', { class: 'gc-meta' }, resumen(r)), h('p', {}, marcas(r).filter(Boolean).flatMap((x) => [x, ' '])));
 
-const NADA = { '': 'Todavía no hay reportes.', con: 'Ningún reporte coincide.' };
+const NADA = { '': 'Todavía no hay reportes.', con: 'Ningún reporte coincide.', cola: 'No hay nada que le toque probar.' };
 
 /** Una parte más de la lista. El botón se reemplaza por lo que sigue, y el foco pasa al primero nuevo. */
 function parte({ reportes, sigue }, ul, mas) {
@@ -34,16 +34,23 @@ function parte({ reportes, sigue }, ul, mas) {
   if (nuevas[0] && nuevas[0] !== ul.firstChild) nuevas[0].querySelector('button').focus();
 }
 
-function estados({ estados: n }) {
+function estados({ estados: n, cola }) {
   const total = Object.values(n).reduce((a, b) => a + b, 0);
-  const boton = (id, texto, cuantos) => h('button', { type: 'button', 'aria-current': id === viendo.estado ? 'true' : null, onclick: () => { viendo.estado = id; lista(); } }, texto, ' ', h('span', { class: 'gc-count' }, `(${cuantos})`));
-  pon($('r-estados'), boton('', 'Todos', total), IDS_ESTADOS.map((id) => boton(id, nombreEstado(id), n[id])));
+  const boton = (id, texto, cuantos, enCola = '') => h('button', { type: 'button', 'aria-current': id === viendo.estado && enCola === viendo.cola ? 'true' : null, onclick: () => { viendo.estado = id; viendo.cola = enCola; lista(); } }, texto, ' ', h('span', { class: 'gc-count' }, `(${cuantos})`));
+  pon($('r-estados'), boton('', 'Todos', total), boton('', 'Me toca probar', cola, '1'), IDS_ESTADOS.map((id) => boton(id, nombreEstado(id), n[id])));
 }
 
-function espera(p) {
-  $('r-espera').hidden = !p?.n;
-  if (p?.n) $('r-espera').textContent = `Del público ${p.n === 1 ? 'espera 1 reporte' : `esperan ${p.n} reportes`}. El más antiguo llegó ${cuando(p.desde)}.`;
+const AVISOS = [
+  ({ delPublico: p }) => p?.n && `Del público ${p.n === 1 ? 'espera 1 reporte' : `esperan ${p.n} reportes`}. El más antiguo llegó ${cuando(p.desde)}.`,
+  ({ porVencer: n }) => n && `${n === 1 ? 'Un reporte sin cerrar se borrará' : `${n} reportes sin cerrar se borrarán`} en menos de 30 días.`,
+];
+function espera(n) {
+  const l = AVISOS.map((f) => f(n)).filter(Boolean);
+  $('r-espera').hidden = !l.length;
+  $('r-espera').textContent = l.join(' ');
 }
+
+function cuentas(n) { estados(n); espera(n); }
 
 let pedido = 0; // si se toca otra pestaña antes de que llegue una, vale la última
 const lista = intenta(async () => {
@@ -51,10 +58,9 @@ const lista = intenta(async () => {
   di('Cargando…');
   const [l, n] = await Promise.all([qa(`reportes?${consulta()}`), qa('conteos')]);
   if (este !== pedido || !cuenta) return;
-  estados(n);
-  espera(n.delPublico);
+  cuentas(n);
   const ul = h('ul', { class: 'gc-list' }), mas = h('p');
-  pon($('r-vista'), l.reportes.length ? ul : h('p', {}, NADA[viendo.estado || viendo.q ? 'con' : '']), mas);
+  pon($('r-vista'), l.reportes.length ? ul : h('p', {}, NADA[viendo.cola ? 'cola' : viendo.estado || viendo.q ? 'con' : '']), mas);
   parte(l, ul, mas);
   di('');
 });
@@ -67,7 +73,7 @@ async function vuelve(n) {
 }
 
 function pinta(r, dice = '') {
-  const caja = ficha(r, { clasifica: cuenta.clasifica, vuelve: () => vuelve(r.n), envia: (ruta, datos, control) => envia(r, ruta, datos, control) });
+  const caja = ficha(r, { clasifica: cuenta.clasifica, administra: cuenta.administra, vuelve: () => vuelve(r.n), envia: (ruta, datos, control) => envia(r, ruta, datos, control) });
   pon($('r-vista'), caja);
   caja.querySelector('h2').focus();
   di(dice);
@@ -75,13 +81,16 @@ function pinta(r, dice = '') {
 
 const abre = intenta(async (n) => { const este = ++pedido; const r = await qa(`reportes/${n}`); if (este === pedido && cuenta) pinta(r); });
 
+const NO_VALE = 'Se guardó, pero no cuenta para cerrar: lo que vio es anterior al arreglo. Recargue la pantalla y pruebe otra vez.';
+
 /** Guarda y vuelve a pedirlo entero. Si otra persona lo cambió, se muestra cómo quedó: lo escrito no se guardó. */
 async function envia(r, ruta, datos, control) {
   const alerta = $('r-vista').querySelector('.gc-error');
   control.inert = true;
   try {
-    await qa(`reportes/${r.n}/${ruta}`, { rev: r.rev, ...datos });
-    pinta(await qa(`reportes/${r.n}`), 'Guardado.');
+    const { vale } = await qa(`reportes/${r.n}/${ruta}`, { rev: r.rev, ...datos });
+    pinta(await qa(`reportes/${r.n}`), vale === false ? NO_VALE : 'Guardado.');
+    qa('conteos').then((n) => { if (cuenta) cuentas(n); }, () => {}); // lo guardado ya está: si esto falla, los números se corrigen al volver a la lista
   } catch (e) {
     control.inert = false;
     if (e.status === 409 && e.data.reporte) { pinta(await qa(`reportes/${r.n}`), e.message); return; }
@@ -105,7 +114,7 @@ function verIngreso(motivo) {
   muestraCuenta(null);
   pon($('r-vista'));
   pon($('r-estados'));
-  espera(null);
+  espera({});
   $('t-app').hidden = $('t-sesion').hidden = true;
   $('t-ingreso').hidden = false;
   if (motivo) $('t-motivo').textContent = motivo;

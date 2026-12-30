@@ -338,6 +338,84 @@ def test_anotar_buscar_descargar_y_borrar_lo_escrito(base, persona):
     assert "Pedí más datos" not in p.locator("body").inner_text()
 
 
+def acepta_y_pasa_a_probar(s, base, titulo):
+    """Quien supervisa lo acepta y dice que el arreglo ya se ve, con la hora que propone la página."""
+    consola(s, base)
+    abre_reporte(s, titulo)
+    s.get_by_role("button", name="Aceptar", exact=True).click()
+    s.locator("summary", has_text="Pasar a").click()
+    s.get_by_label("De qué es el arreglo").select_option("sitio")
+    expect(s.locator("[name=hora]")).not_to_have_value("")
+    s.get_by_role("button", name="Pasar a «Por probar»").click()
+    expect(s.get_by_role("heading", name="Volver a probar")).to_be_visible()
+
+
+def cierra_como_arreglado(s):
+    s.locator("summary", has_text="Cerrar").click()
+    s.get_by_label("Motivo").select_option("arreglado")
+    s.locator("details[open]").get_by_role("button", name="Cerrar").click()
+
+
+def test_de_reportar_a_cerrar_con_dos_cuentas(base, persona):
+    p, s = persona(base, "prueba1"), persona(base, "supervisa1")
+    en_el_sitio(p, base)
+    abre_boton(p)
+    llena(p, "De punta a punta")
+    envia(p, "Enviado")
+    acepta_y_pasa_a_probar(s, base, "De punta a punta")
+    cierra_como_arreglado(s)
+    expect(s.locator(".r-ficha .gc-error")).to_contain_text("nadie lo volvió a probar")
+
+    consola(p, base)
+    p.get_by_role("button", name="Me toca probar (1)").click()
+    abre_reporte(p, "De punta a punta")
+    p.get_by_label("Ya está arreglado").check()
+    p.get_by_role("button", name="Guardar la prueba").click()
+    expect(p.locator(".r-ficha .gc-error")).to_contain_text("Abra la pantalla con el botón")
+    with p.context.expect_page() as otra:
+        p.get_by_role("link", name="Abrir la pantalla del reporte").click()
+    otra.value.wait_for_selector("#main h1", timeout=20000)
+    assert "#/noticias?tab=peru" in otra.value.url
+    expect(p.locator(".r-ficha [role=status]")).to_contain_text("Va a ver la publicación de")
+    p.get_by_role("button", name="Guardar la prueba").click()
+    expect(p.locator("#t-estado")).to_have_text("Guardado.")
+    expect(p.locator(".r-hechos")).to_contain_text("Su prueba: Ya está arreglado.")
+    expect(p.get_by_role("button", name="Me toca probar (0)")).to_be_visible()
+    p.get_by_role("button", name="Volver a la lista").click()
+    expect(p.locator("#r-vista")).to_contain_text("No hay nada que le toque probar")
+
+    consola(s, base)
+    abre_reporte(s, "De punta a punta")
+    cierra_como_arreglado(s)
+    expect(s.locator("#t-estado")).to_have_text("Guardado.")
+    expect(s.locator(".r-ficha")).to_contain_text("Cerrado")
+
+
+def test_probar_con_teclado_en_un_telefono_y_si_vio_algo_anterior_se_le_dice(base, persona):
+    p, s = persona(base, "prueba1", tam=(320, 700)), persona(base, "supervisa1", tam=(320, 700))
+    en_el_sitio(p, base)
+    abre_boton(p)
+    llena(p, "Visto antes")
+    envia(p, "Enviado")
+    acepta_y_pasa_a_probar(s, base, "Visto antes")
+    consola(p, base)
+    abre_reporte(p, "Visto antes")
+    cabe = "document.documentElement.scrollWidth <= innerWidth"
+    for x in (p, s):
+        x.locator("details").evaluate_all("(l) => l.forEach((d) => { d.open = true; })")
+        assert x.evaluate(cabe)
+        assert not _violations(x, _axe_source())
+    # El sitio que ve quien prueba todavía es una publicación anterior a la del arreglo.
+    p.route("**/data/dashboard.json", lambda r: r.fulfill(json={"generatedAt": "2020-06-01T00:00:00+00:00"}))
+    with p.context.expect_page():
+        p.get_by_role("link", name="Abrir la pantalla del reporte").press("Enter")
+    expect(p.locator(".r-ficha [role=status]")).to_contain_text("2020")
+    p.get_by_label("Ya está arreglado").press("Space")
+    p.get_by_role("button", name="Guardar la prueba").press("Enter")
+    expect(p.locator("#t-estado")).to_contain_text("no cuenta para cerrar")
+    expect(p.locator(".r-hechos")).to_contain_text("viendo algo anterior al arreglo")
+
+
 def test_otra_cuenta_del_tablero_no_entra_y_se_le_dice(base, persona):
     x = persona(base, "salud1")
     x.goto(f"{base}admin/reportes.html")
