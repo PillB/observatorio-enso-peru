@@ -126,7 +126,7 @@ function yaCerrados(vias) {
   return k ? [n(k, 'cerrado', 'cerrados'), `${fmtNumber(k)} también ${k === 1 ? 'cuenta' : 'cuentan'} en «tramos de vía cerrados»`] : ['', ''];
 }
 function huaicosOcurridos({ lista }, filas) {
-  const vias = filas.find((f) => f.id === 'transporte')?.lista || [], pais = dePais(vias, 'vias'), aMano = lista.filter((i) => i.clase === 'manual' && vivo(i) && i.rango !== 0).length;
+  const vias = filas.find((f) => f.id === 'transporte')?.lista || [], pais = dePais(vias, 'vias'), aMano = lista.filter((i) => i.clase === 'manual' && vivo(i) && !i.porConfirmar && i.rango !== 0).length;
   const base = { id: 'huaicos-vias', que: 'tramos dañados por huaico', certeza: 'ocurre' };
   if (!pais || !vivo(pais)) return falta(base, pais);
   const son = vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length, parte = faltanTramos(vias, pais);

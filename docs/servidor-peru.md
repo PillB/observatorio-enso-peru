@@ -613,7 +613,7 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
 | Para | Escribir (macOS, desde `python/tools`) |
 |---|---|
 | Instalarlo o actualizarlo | `python3 radar_senamhi.py --instalar` |
-| Ver si anda, cuánto ocupa y cuántos días guarda el SENAMHI | `python3 radar_senamhi.py --estado` |
+| Ver si anda, cuánto ocupa y desde qué día tiene imágenes el SENAMHI | `python3 radar_senamhi.py --estado` |
 | Pasar las imágenes a un disco externo cada vez que se conecte | `python3 radar_senamhi.py --disco "/Volumes/NOMBRE"` |
 | Sacar las imágenes de un día, como PNG | `python3 radar_senamhi.py --sacar PIU 2026-12-22` |
 | Volver a pedir después de una pausa | `python3 radar_senamhi.py --reanudar` |
@@ -633,8 +633,9 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
   la había listado.
 - **Cuánto guarda el SENAMHI.** Una vez al día y por radar lo averigua preguntando si están unas pocas imágenes viejas, sin bajarlas, y
   lo anota. Mientras no lo sepa, recupera hasta 7 días.
-  `--estado` dice cuántos días son y entre cuánto y cuánto varió. El 25 de diciembre de 2026: 30 días o más en Piura e Ica, y menos de 90 en
-  Piura.
+  `--estado` dice desde qué día hay imágenes y si antes las había de más atrás. El 30 de diciembre de 2026 había desde el 1 de noviembre en Piura e Ica,
+  y desde el 22 de diciembre en Lima, igual que el día anterior. Son fechas de inicio y no un límite de días: todavía no se vio que el
+  SENAMHI borre nada, y no se sabe cuánto guarda.
 - **Cómo se guarda.** Los primeros dos días, el archivo del SENAMHI tal cual. Después, seis horas juntas en un paquete `.xz`, que ocupa
   la cuarta parte: el dibujo queda igual punto por punto, pero el PNG original no se puede rehacer byte por byte (su huella SHA-256 queda
   anotada). Un original se borra recién cuando el paquete se volvió a abrir y todo coincide. Un día seco queda en unos 17 MB, calculado con seis imágenes seguidas de cada radar.

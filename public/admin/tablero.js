@@ -3,6 +3,7 @@
 // ingreso, y se puede enviar al volver a entrar con la misma cuenta.
 import { TIPOS } from './tablero-campos.js';
 import { vistaConfig } from './tablero-config.js';
+import { esInventado } from './tablero-guardar.js';
 import { vistaCuentas } from './tablero-cuentas-vista.js';
 import { lugarDe, veces } from './tablero-cuentas-dichos.js';
 import { vistaTipo } from './tablero-lista.js';
@@ -24,6 +25,16 @@ const cx = {
     di('');
   },
 };
+
+const DE_VERDAD = [h('strong', {}, 'Aquí se escribe lo real.'), ' Los hechos externos salen de fuentes públicas y se ven en el tablero. No ponga nada interno. Lo demás sigue en demostración.'];
+const CUENTAS = [h('strong', {}, 'Modo demostración.'), ' Son inventados los datos que se cargan. Las cuentas son de verdad: si escribe un nombre o un correo, son datos personales reales.'];
+const INVENTADO = [h('strong', {}, 'Modo demostración.'), ' Solo datos inventados: no escriba nada real.'];
+/** Qué se puede escribir en lo que está abierto: depende del tipo, no solo del modo. */
+function banda(tipo) {
+  const inventado = tipo ? esInventado(cx, tipo) : cx.me.modo === 'demo';
+  $('t-demo').hidden = cx.me.modo !== 'demo';
+  pon($('t-demo'), tipo === 'cuentas' ? CUENTAS : inventado ? INVENTADO : DE_VERDAD);
+}
 
 function di(texto) {
   $('t-estado').textContent = texto || '';
@@ -126,7 +137,7 @@ async function entra(me) {
   $('t-app').hidden = false;
   $('t-sesion').hidden = false;
   $('t-quien').textContent = me.usuario;
-  $('t-demo').hidden = me.modo !== 'demo';
+  banda(null);
   if (vuelve) { di(abierto.cambiado() ? 'Sesión abierta. Lo que escribió sigue aquí: vuelva a guardar.' : 'Sesión abierta.'); return; }
   // El ingreso no lo trae, y sin él la consola sirve igual.
   (me.ingresoAnterior === undefined ? api('me') : Promise.resolve(me)).then(diceAnterior).catch(() => {});
@@ -164,10 +175,6 @@ const preferido = (tipos) => tipos.find((t) => !['sede', 'cuentas', 'config'].in
 const PROPIAS = { cuentas: ['Cuentas', vistaCuentas], config: ['Configuración', vistaConfig] };
 const nombreDe = (tipo) => (PROPIAS[tipo] ? PROPIAS[tipo][0] : TIPOS[tipo].titulo);
 
-const FRANJA = { cuentas: 'Son inventados los datos que se cargan. Las cuentas son de verdad: si escribe un nombre o un correo, son datos personales reales.' };
-/** La franja de «Modo demostración» dice qué es inventado en cada pestaña. */
-const ponFranja = (tipo) => pon($('t-demo'), h('strong', {}, 'Modo demostración.'), ` ${FRANJA[tipo] || 'Solo datos inventados: no escriba nada real.'}`);
-
 /** Cambia de pestaña. La anterior sigue a la vista, y marcada, hasta que la nueva se dibuja. */
 async function abre(tipo) {
   if (!(await abierto.deja())) return;
@@ -175,7 +182,7 @@ async function abre(tipo) {
     if (PROPIAS[tipo]) await PROPIAS[tipo][1]($('t-vista'), cx);
     else await vistaTipo($('t-vista'), cx, tipo);
     actual = tipo;
-    ponFranja(tipo);
+    banda(tipo);
     history.replaceState(history.state, '', `#${tipo}`);
     for (const b of $('t-tipos').children) b.toggleAttribute('aria-current', false);
     $('t-tipos').querySelector(`[data-tipo="${tipo}"]`).setAttribute('aria-current', 'true');

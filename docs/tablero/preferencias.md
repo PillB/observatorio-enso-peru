@@ -126,6 +126,8 @@ Lo que pone una institución no se puede bajar. Lo que falta no cuenta como verd
 
 ## Cómo está hecho
 
+Para unir ramas, agregar un estilo o una opción y saber qué comprobar: [Integrar cambios en «Personalizar»](personalizar-integrar.md).
+
 | Archivo | Qué decide |
 |---|---|
 | `preferencias.js` | Qué se guarda, cómo se revisa al leerlo y cómo se mueve algo de lugar |

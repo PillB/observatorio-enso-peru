@@ -546,6 +546,40 @@ describe('el registro', () => {
     assert.equal(new Set(ids).size, 120);
   });
 
+  const rellena = (n) => { env.TABLERO_DB.sqlite.exec(`WITH RECURSIVE k(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM k WHERE i < ${n}) INSERT INTO auditoria (at, username, event) SELECT '2026-12-30T00:00:00Z', 'relleno', 'prueba' FROM k`); };
+  const baja = async (mas = '') => {
+    const r = await pedir(env, `cuentas/exportar?que=registro&evento=prueba${mas}`, { cookie: jefa });
+    const lineas = (await r.text()).trimEnd().split('\r\n').slice(1);
+    return { sigue: r.headers.get('X-Tablero-Sigue'), filas: Number(r.headers.get('X-Tablero-Filas')), lineas };
+  };
+
+  for (const [n, partes] of [[5000, [5000]], [5001, [5000, 1]], [10001, [5000, 5000, 1]]]) {
+    it(`con ${n} eventos, las partes suman ${n} sin repetir ninguno`, async () => {
+      rellena(n);
+      const ids = [], tamanos = [];
+      for (let sigue = ''; sigue !== null;) {
+        const p = await baja(`&partes=1${sigue && `&antes=${sigue}`}`);
+        assert.equal(p.filas, p.lineas.length);
+        ids.push(...p.lineas.map((l) => l.split(',')[0]));
+        tamanos.push(p.lineas.length);
+        sigue = p.sigue;
+      }
+      assert.deepEqual(tamanos, partes);
+      assert.equal(new Set(ids).size, n);
+    });
+  }
+
+  it('pedido por su dirección, el archivo dice en la última línea que faltan filas, y solo si faltan', async () => {
+    rellena(5000);
+    const justo = await baja();
+    assert.equal(justo.lineas.length, 5000);
+    assert.doesNotMatch(justo.lineas.at(-1), /Faltan/);
+    rellena(1);
+    const cortado = await baja();
+    assert.equal(cortado.lineas.length, 5001);
+    assert.match(cortado.lineas.at(-1), /^"Faltan filas: aquí están las 5000 más recientes/);
+  });
+
   it('el CSV no deja que un nombre se vuelva una fórmula, y la descarga queda anotada', async () => {
     await alta('nueva', { nombre: '=HYPERLINK("http://malo.example")' });
     const texto = await (await pedir(env, 'cuentas/exportar?que=cuentas', { cookie: jefa })).text();
