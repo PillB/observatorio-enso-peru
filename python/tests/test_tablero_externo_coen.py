@@ -10,13 +10,19 @@ from pathlib import Path
 
 import pytest
 
-from enso.tablero import ext_coen, ext_corte, externo
+from enso.tablero import ext_coen, ext_coen_noviembre, ext_corte, externo
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de
 from tests.test_tablero_externo import validar
 
 COEN = Path(__file__).resolve().parent / "fixtures/tablero/externo-coen"
 AHORA = "2026-12-29T00:30:00Z"
 INDICE = json.loads((COEN / "coen-indice.json").read_text())
+
+
+@pytest.fixture(autouse=True)
+def _solo_el_coen(monkeypatch):
+    """Aquí se prueba el lector de los reportes; lo anterior a ellos, en ``test_tablero_coen_noviembre``."""
+    monkeypatch.setattr(ext_coen_noviembre, "datos", lambda: {"hechos": [], "aparte": []})
 
 
 NUMEROS = [re.search(r"(1[78]\d{3})", e["url"])[1] for e in INDICE["entries"] if re.search(r"(1[78]\d{3})", e["url"])]
@@ -235,16 +241,17 @@ def test_el_codigo_de_otra_emergencia_no_separa_ni_se_toma_como_propio():
     assert (antes["sinpad"], antes["ocurrio"]) == ("277587", "2026-12-16"), "con antecedentes, sus secciones van corridas en uno"
 
 
-def test_a_los_treinta_dias_del_ultimo_reporte_deja_de_contar():
+def test_una_emergencia_cuenta_toda_la_temporada_y_de_la_vieja_queda_un_reporte():
+    """Con el límite de 30 días, los 25 de Ascensión desaparecían el 24 de enero, y el nombre seguía diciendo «desde»."""
     estado: dict = {}
     lee(estado=estado)
-    vacio = {"coen-indice": json.dumps({"entries": []}).encode()}
-    assert lee(vacio, "2027-01-20T00:00:00Z", estado)[0]["fallecidos-huaicos:PE"] == 90
-    assert lee(vacio, "2027-01-26T00:00:00Z", estado)[0]["fallecidos-huaicos:PE"] == 64
+    vacio, gaban = {"coen-indice": json.dumps({"entries": []}).encode()}, lambda: [r["hora"] for r in estado["coen-reportes"].values() if r["dep"] == "21"]
+    assert lee(vacio, "2027-01-20T00:00:00Z", estado)[0]["fallecidos-huaicos:PE"] == 90 and len(gaban()) == 2
+    _, lectura, _ = lee(vacio, "2027-03-20T00:00:00Z", estado)
+    assert {i["id"]: i["valor"] for i in lectura.indicadores}["fallecidos-huaicos:PE"] == 90 and gaban() == ["2026-12-28T19:14:00Z"], "queda el último"
+    assert lectura.datos_hasta == desde_iso("2026-12-28T20:10:00Z"), "y su fecha dice que es viejo"
     with pytest.raises(FuenteCaida, match="ningún reporte"):
-        lee(vacio, "2027-02-20T00:00:00Z", estado)
-    with pytest.raises(FuenteCaida, match="ningún reporte"):
-        lee(None, "2027-02-20T00:00:00Z")
+        lee(vacio, "2027-02-20T00:00:00Z")
 
 
 def test_sin_el_programa_de_los_pdf_lo_dice(monkeypatch):
