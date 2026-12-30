@@ -110,3 +110,11 @@ test('en la página pública una entrega mal hecha es falla del equipo, no de la
   const mtc = { ...docs(MTC).externo, fuentes: [fuente('mtc-vias', { estado: 'error' })] };
   assert.ok(String(pagina('vias', mtc, AHORA)).includes('No respondió'));
 });
+
+test('con la SUTRAN debajo el titular dice que su cifra es del MTC, también con cero cierres', () => {
+  const sinCierres = [{ ...MTC[0], valor: 0 }, { ...MTC[1], id: 'via-limitada:1', nombre: MTC[1].nombre.replace('cerrada por', 'paso restringido por') }];
+  for (const pestana of ['resumen', 'mapa']) {
+    assert.match(detalle(docs([...sinCierres, OCONA]), pestana), /<strong>Ningún tramo cerrado[^<]* en las vías nacionales, según el MTC<\/strong>/, pestana);
+    assert.match(detalle(docs(sinCierres, { ...SUTRAN, datosHasta: null }), pestana), /<strong>Ningún tramo cerrado[^<]* en las vías nacionales<\/strong>/, pestana);
+  }
+});

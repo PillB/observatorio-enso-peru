@@ -85,7 +85,8 @@ const conMapa = (v, geo, ahora) => html`<div class="tb-mapa-hora"><div class="tb
 
 const PESTANAS = [['resumen', 'Resumen'], ['mapa', 'Mapa']];
 
-const frase = (v) => `${v.cerrados.length ? n(v.cerrados.length, 'tramo cerrado', 'tramos cerrados') : 'Ningún tramo cerrado'}${v.limitados.length ? ` y ${fmtNumber(v.limitados.length)} con límite` : ''} en las vías nacionales`;
+/** Con las alertas de la SUTRAN debajo, la cifra dice de quién es: «Ningún tramo cerrado» no puede leerse como que hay paso. */
+const frase = (v) => `${v.cerrados.length ? n(v.cerrados.length, 'tramo cerrado', 'tramos cerrados') : 'Ningún tramo cerrado'}${v.limitados.length ? ` y ${fmtNumber(v.limitados.length)} con límite` : ''} en las vías nacionales${v.sutran ? ', según el MTC' : ''}`;
 
 /** También para las notas que no nombran el tramo y para el día en que no se pudo leer la lista. */
 const pieDeNotas = (v) => (v.cerrados.length ? html` El plazo y la ruta alterna suelen salir en las ${enlace('https://www.gob.pe/institucion/mtc/noticias', 'notas del MTC')}${v.notas?.length ? '; las de estos cierres están en «Resumen»' : ''}.` : '');
