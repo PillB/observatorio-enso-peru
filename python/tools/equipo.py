@@ -173,6 +173,13 @@ def quita_tarea(etiqueta: str) -> None:
         raise RuntimeError(f"la tarea sigue cargada: {r.stderr.strip()}")
 
 
+def se_quita_sola(etiqueta: str) -> None:
+    """Para la tarea que termina en una fecha. Primero el archivo, que es lo que macOS vuelve a cargar al iniciar sesión, y al final la tarea: macOS corta
+    ahí mismo al programa que lo pide, así que nada de lo que venga después corre."""
+    ruta_plist(etiqueta).unlink(missing_ok=True)
+    _launchctl("bootout", f"gui/{os.getuid()}/{etiqueta}")
+
+
 def avisa_en_pantalla(texto: str) -> None:
     """Una notificación de macOS. El texto va como argumento y no dentro del guion. Si no se puede mostrar no pasa nada: lo mismo
     lo dice ``--estado``."""
