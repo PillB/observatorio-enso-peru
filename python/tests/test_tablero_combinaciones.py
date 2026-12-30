@@ -14,6 +14,7 @@ from test_tablero_personal import _vista, dia_con_modelos, dia_real  # noqa: F40
 from tools import tablero_legible as legible
 
 pytestmark = pytest.mark.browser
+expect = pytest.importorskip("playwright.sync_api").expect
 
 EL_29 = datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc)
 DISENOS = ["temas", "desglose", "certeza", "tira", "columnas", "matriz"]
@@ -179,10 +180,9 @@ def test_con_lectura_agrandada_las_pestanas_no_se_cortan_ni_la_pagina_se_corre_d
 _LISTA = """() => {
   const l = document.querySelector('.tb-hoja:not([hidden]) .tb-temas'), falta = () => l.scrollHeight - l.clientHeight, ve = falta(), aire = parseFloat(getComputedStyle(l).paddingRight);
   const renglon = l.parentElement.querySelector('.tb-saltos'), avisa = renglon.checkVisibility({ visibilityProperty: true });
-  const pie = l.getBoundingClientRect().bottom + 2, tapado = [...l.querySelectorAll('.tb-tema')].some((e) => (e.querySelector('.tb-kpi') || e).getBoundingClientRect().bottom > pie); // sin su primer número a la vista, no se sabe cómo va
   l.style.cssText = 'padding-right: 0; scrollbar-gutter: auto'; renglon.style.display = 'none';
   const sin = falta(); l.style.cssText = ''; renglon.style.display = '';
-  return { ve, sin, aire, avisa, tapado };
+  return { ve, sin, aire, avisa };
 }"""
 
 
@@ -196,9 +196,7 @@ def _mal_reservada(v: dict) -> str:
         return ""
     if v["sin"] <= 2:
         return "entraba entero y se esconde"
-    if not v["aire"]:
-        return "se corre, y la barra toca el texto"
-    return "" if v["avisa"] == v["tapado"] else "el renglón calla un tema tapado, o nombra uno que se ve"
+    return "" if v["aire"] and v["avisa"] else "se corre, y la barra toca el texto o ningún renglón dice qué falta"
 
 
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
@@ -241,3 +239,18 @@ def test_agrandar_la_letra_nunca_achica_el_titular(abre, request, dia_29, ancho)
             page.evaluate(_PON, _vista(estilo=estilo, lectura={"espacio": "mas", **({"tamano": tamano} if tamano != 100 else {})}))
             medidas.append(page.locator(".tb-cab h1").evaluate("(e) => parseFloat(getComputedStyle(e).fontSize)"))
         assert medidas == sorted(medidas) and medidas[0] < medidas[-1], (estilo, medidas)
+
+
+def test_si_solo_se_tapa_el_final_del_ultimo_tema_el_renglon_lo_dice(abre, request, dia_29):  # noqa: F811
+    """Con todos los títulos a la vista el renglón callaba, y al final de un tema puede haber un rojo. En GitHub pasaba con «Control» y «Hoy»."""
+    page = _abre(abre, dia_29, request, 1920, 1080)
+    page.evaluate(_PON, _vista(diseno="columnas", estilo="control", periodo="hoy"))
+    page.evaluate("() => document.querySelector('.tb-hoja:not([hidden]) .tb-tema:last-child').style.setProperty('padding-bottom', '45px', 'important')")
+    page.set_viewport_size({"width": 1920, "height": 1079})
+    resto, lista = page.locator(".tb-saltos .tb-resto"), page.locator("[data-seccion='afuera'] .tb-temas")
+    expect(resto).to_be_visible()
+    assert resto.inner_text() == "el final de Sistema sanitario ↓"
+    assert page.locator(".tb-saltos [data-salta]:visible").count() == 0, "si un título está tapado, no se probó nada"
+    alto = lista.evaluate("(e) => { e.scrollTop = e.scrollHeight; return e.clientHeight; }")
+    expect(resto).to_be_hidden()
+    assert lista.evaluate("(e) => e.clientHeight") == alto, "si cambia de alto, el final se mueve justo al llegar"

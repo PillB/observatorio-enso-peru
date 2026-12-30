@@ -58,6 +58,6 @@ la página con la segunda; y papel y sala contra la vista de siempre.
   todavía crece hasta 43 px a 1100×768, y hasta 70 px en una ventana de 600 px de alto. No se corta ni se pisa nada: se baja.
 * En esos dos diseños, en una ventana baja, los números dentro del mapa quedan muy chicos. La lista de al lado los repite.
 * En «Prensa», con «Lectura» al doble y más espacio, la página todavía se corre 2 px de lado.
-* Si a «Frente externo» le faltan pocos píxeles, al reservar la barra y el renglón de avisos se esconden entre 56 y 125 px del último tema.
-  Si su título y su primer número se ven, «Fuera de la vista» no lo nombra: lo dicen la raya del pie y la barra.
+* Si a «Frente externo» le faltan pocos píxeles, al reservar la barra y el renglón de avisos se tapan entre 56 y 125 px del último tema.
+  Antes el renglón callaba si se veían todos los títulos; ahora dice «el final de Sistema sanitario ↓».
 * Se midió con los datos del 29 de diciembre y con los del día de prueba. Un texto oficial más largo puede ocupar más.
