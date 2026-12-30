@@ -53,7 +53,9 @@ async function sinRecoger(github, context, visto, ahora) {
   const until = new Date(ahora - MAX_HORAS_SITIO * 36e5).toISOString();
   const { data } = await github.rest.repos.listCommits({ ...context.repo, sha: RAMA, path: ARCHIVO, ...desde, until, per_page: 1 });
   if (!data.length) return '';
-  return `El sitio lleva más de ${MAX_HORAS_SITIO} horas sin recoger los precios de la rama ${RAMA}. Lo más probable es que no cumplan su contrato: el paso «Fetch the fuel prices» de observatory.yml dice qué regla falló.`;
+  // Si el sitio no los tiene, no se sabe desde cuándo: pudo fallar solo la última publicación.
+  const que = visto ? `El sitio lleva más de ${MAX_HORAS_SITIO} horas sin recoger los precios de la rama ${RAMA}.` : `La última publicación del sitio no trae los precios, aunque la rama ${RAMA} los tiene.`;
+  return `${que} No se pudieron bajar o no cumplen su contrato: el paso «Fetch the fuel prices» de observatory.yml dice cuál de las dos y qué regla falló.`;
 }
 
 async function abierto(github, context) {

@@ -58,10 +58,10 @@ test('si el contrato rechaza cada lectura, avisa aunque la rama siga renovándos
   const subidas = [1, 13, 25, 37];
   const nunca = await corre({ rama: doc(1), enSitio: 404, subidas });
   const seQuedo = await corre({ rama: doc(1), enSitio: doc(49.2), subidas: [...subidas, 49] });
-  for (const m of [nunca, seQuedo]) {
-    assert.deepEqual(m.hechos, ['abre']);
-    assert.match(m.issues[0].body, /30 horas sin recoger/);
-  }
+  for (const m of [nunca, seQuedo]) assert.deepEqual(m.hechos, ['abre']);
+  assert.match(seQuedo.issues[0].body, /30 horas sin recoger/);
+  assert.match(nunca.issues[0].body, /^La última publicación del sitio no trae los precios/);
+  assert.doesNotMatch(nunca.issues[0].body, /30 horas/, 'no se sabe desde cuándo faltan');
 });
 
 test('lo que el sitio todavía no tuvo tiempo de recoger no avisa', async () => {
