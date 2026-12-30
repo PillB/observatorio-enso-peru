@@ -6,11 +6,24 @@ una persona pueda hacerlo: con teclado, en el teléfono y sin perder lo escrito.
 
 from __future__ import annotations
 
+import csv
+import io
 import json
+from pathlib import Path
 
 import pytest
 from test_accesibilidad_axe import _axe_source, _violations
-from test_tablero_carga import CLAVE, ROOT, abre, api, base, cuentas, entra, servidor, sitio  # noqa: F401  (fixtures)
+from test_tablero_carga import (  # noqa: F401  (fixtures)
+    CLAVE,
+    ROOT,
+    abre,
+    api,
+    base,
+    cuentas,
+    entra,
+    servidor,
+    sitio,
+)
 
 pytestmark = pytest.mark.browser
 expect = pytest.importorskip("playwright.sync_api").expect
@@ -183,6 +196,51 @@ def test_el_registro_se_filtra(abre):  # noqa: F811
     expect(page.locator(".tc-tabla tbody tr")).to_have_count(1)
     expect(page.locator(".tc-tabla")).to_contain_text("persona: Creó la cuenta. Todas las pantallas, con lo interno")
     expect(page.locator(".tc-tabla")).not_to_contain_text("Persona Nueva")
+
+
+def test_el_registro_se_descarga_entero_o_no_se_descarga(sitio, cuentas, browser, monkeypatch):  # noqa: F811
+    """5001 eventos son uno más de los que el servidor da de una vez."""
+    monkeypatch.setenv("TABLERO_RELLENO", "5001")
+    with servidor(ROOT, sitio, cuentas) as url:
+        ctx = browser.new_context(locale="es-PE", accept_downloads=True)
+        page = ctx.new_page()
+        bajadas = []
+        page.on("download", bajadas.append)
+        page.goto(url)
+        entra(page, "admin1")
+        a_cuentas(page)
+        page.get_by_role("button", name="Registro de uso").click()
+        expect(page.locator(".tc-tabla tbody tr")).to_have_count(50)
+        boton = page.get_by_role("button", name="Descargar CSV")
+
+        # La segunda parte falla: se dice, y no queda un archivo a medias que parezca completo.
+        page.route("**/cuentas/exportar*antes=*", lambda r: r.abort())
+        boton.click()
+        expect(page.get_by_role("alert").filter(has_text="No se descargó nada")).to_contain_text("Sin conexión")
+        assert bajadas == []
+
+        page.unroute("**/cuentas/exportar*antes=*")
+        with page.expect_download() as espera:
+            boton.click()
+        texto = Path(espera.value.path()).read_text(encoding="utf-8")
+        dicho = page.get_by_text("Se descargó tablero-registro.csv, completo")
+        dicho.wait_for()
+        filas = list(csv.DictReader(io.StringIO(texto.removeprefix("\ufeff"))))
+        assert texto.startswith("\ufeffid,"), "sin la marca, Excel lee mal las tildes"
+        assert sum(f["evento"] == "prueba" for f in filas) == 5001
+        assert len({f["id"] for f in filas}) == len(filas), "ninguna repetida"
+        assert int(filas[-1]["id"]) == 1, "llega hasta la primera"
+        expect(dicho).to_contain_text(f"{len(filas)} filas")
+        expect(page.get_by_role("alert").filter(has_text="No se descargó")).to_have_count(0)
+
+        page.locator("#t-vista select").nth(1).select_option("login")
+        expect(page.locator(".tc-tabla tbody tr")).to_have_count(1)
+        expect(dicho).to_have_count(0)
+        with page.expect_download() as espera:
+            boton.click()
+        assert espera.value.suggested_filename == "tablero-registro-login.csv"
+        page.get_by_text("completo: 1 fila.").wait_for()
+        ctx.close()
 
 
 @pytest.mark.parametrize("ancho", [390, 1366])

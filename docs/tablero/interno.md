@@ -14,14 +14,15 @@ Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`, salv
 
 | Ruta | Quién | Responde |
 |---|---|---|
-| `POST login` `{username, password}` | Cualquiera con cuenta | `{usuario, roles, modo, veTablero, leer, escribir, expiresAt}` y la cookie de 12 horas |
+| `POST login` `{username, password}` | Cualquiera con cuenta | `{usuario, roles, modo, hechos, veTablero, leer, escribir, expiresAt}` y la cookie de 12 horas |
 | `GET me`, `POST logout` | Con sesión | Lo mismo que el ingreso; cierra la sesión |
-| `GET estado` | Quien tiene alguna pantalla | `{externo, interno, prospectiva, acceso}` y `ETag`, solo con lo que usan sus pantallas ([cuentas](#las-cuentas)); `null` si nunca llegó o no le toca. Con `If-None-Match` igual, 304 |
+| `GET estado` | Quien tiene alguna pantalla | `{externo, interno, hechos, prospectiva, acceso}` y `ETag`, solo con lo que usan sus pantallas ([cuentas](#las-cuentas)); `null` si nunca llegó o no le toca. Con `If-None-Match` igual, 304 |
 | `GET ayer` | Quien además ve lo interno | El documento interno como era hace 24 horas, con `ETag`: de cada registro, la última revisión cuya hora del dato ya había llegado. El catálogo y la configuración son los de hoy. Lo que nadie reportó ese día va en `faltantes` |
-| `GET registros?tipo=` | Quien lee ese tipo | `{registros, faltantes, confirmaciones, maxHoras, puedeEscribir}` |
+| `GET externo` | Quien escribe `registro_externo` | El documento oficial tal cual, con `ETag`, para que la consola compare antes de guardar. Pide *escribir* y no *leer*: nadie más lo necesita |
+| `GET registros?tipo=` | Quien lee ese tipo | `{registros, faltantes, confirmaciones, maxHoras, puedeEscribir}`. Con `&demo=1`, los ejemplos de un tipo que ya se carga de verdad |
 | `POST registros` `{tipo, demo, expectedRev, registro, clave?, revisado?}` | Quien escribe ese tipo | 201 `{registro}`; 200 si repite un envío ya guardado |
 | `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
-| `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV, con las horas en UTC y el título de esas columnas que lo dice |
+| `GET historial?id=&antes=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora, de a 200: si `sigue` no es nulo hay más, y se piden con `antes=` y ese número; un CSV, con las horas en UTC y el título de esas columnas que lo dice |
 | `GET cuentas`, `POST cuentas` `{accion, usuario, expectedRev, cuenta?}`, `GET cuentas/ingresos?usuario=`, `GET cuentas/registro`, `GET cuentas/exportar?que=` | `admin` | Las cuentas, sus cambios, desde dónde entra cada una, el registro de uso y su CSV ([cuentas](#las-cuentas)) |
 | `POST invitacion` `{token, crear?}` | Quien tiene el enlace | De quién es la invitación; con `crear: true`, la contraseña, una sola vez |
 | `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
@@ -85,7 +86,7 @@ documento entero siempre sale con la lista; una copia guardada antes de ese día
 
 `node python/tests/js/dev-server.mjs --site public --port 8788` atiende también `/api/tablero/*`, con una base en
 memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN` y `TABLERO_TORMENTAS_TOKEN` (32 caracteres o más cada uno) y
-`TABLERO_MODO`.
+`TABLERO_MODO` y `TABLERO_HECHOS`.
 
 ## La consola
 
@@ -118,6 +119,61 @@ de falsas alarmas por la simplificación.
 
 En un campo con decimales, un número con dos lecturas posibles, como «3,800», se devuelve para que la persona lo escriba sin
 separar los miles. En un campo entero se lee 3800.
+
+## Los hechos externos a mano
+
+Lo que dijo una fuente pública y el tablero no lee solo, o los detalles que le faltan a un dato oficial. Los campos están en
+`public/admin/tablero-campos.js` y en [el esquema](contrato/interno.schema.json).
+
+| Campo | Regla |
+|---|---|
+| `fuenteClase` | `campo`, lo que vio el equipo, puede ser interno: solo lo ve quien ve lo interno y quien lo escribió, en las pantallas y en la consola |
+| `fuente`, `vigenteHasta` | Siempre. Un hecho sin fuente no entra, y ninguno queda para siempre |
+| `ambito` | El lugar se busca por su nombre y la consola pone el código. El servidor rechaza un código que el INEI no tiene |
+| `confirmacion` | `confirmado` o `por_confirmar`. Lo que está por confirmar se ve, pero no sube el color de un tema: por eso no admite `rango` |
+| `valor` y `unidad` | Un conteo. Va con su unidad y **nunca se suma** a una cifra oficial |
+| `danos` | Solo con fuente `institucion` o `medio`. Siete cifras, con las definiciones del [EDAN Perú](https://faolex.fao.org/docs/pdf/per182784anx.pdf): vacío es «no se sabe» y 0, que no hubo |
+| `detalle` | Lo leen las pantallas. La `nota`, no: queda en la consola |
+| `situacion` | `en_curso`, `termino` o `anulado`. Lo anulado sale de las pantallas y sigue en el historial |
+| `referencia` | El `id` del dato oficial que detalla. La consola lo sugiere; decide la persona |
+| `enlace` | Solo `https://`. No se suben archivos |
+
+**Dónde se ven.** En el detalle de cada tema, arriba, en «Anotado por el equipo»: quién lo dijo, si está confirmado, desde
+cuándo, hasta cuándo vale, los daños y el dato oficial al que se refiere. Lo oficial va debajo, aparte.
+
+**Cómo viajan.** En `estado.hechos` (`tablero-hechos/1`: `{schema, generadoEn, total, hechos}`), aparte de `interno` y sin
+autor, revisión ni nota: los campos que salen están nombrados uno por uno en `functions/_lib/tablero-hechos.js`. Así los recibe también
+quien no puede ver lo interno. Van los 300 más nuevos y `total` dice cuántos hay de los que esa cuenta puede ver.
+
+**La nota y el autor.** En `registros`, `historial`, `exportar` y el choque entre dos personas, solo los recibe quien ve lo interno o quien
+escribió esa revisión; los demás reciben `autor: null` y la nota vacía. Si otra cuenta edita el hecho, la nota de antes queda en el historial.
+
+**Códigos de agencia.** `hecho`, `detalle`, `fuente`, `unidad` y el nombre del lugar se rechazan si, después de «agencia», «sede», «cajero»,
+«almacén» u «oficina», viene una palabra con cifras, exista o no. A quien ve lo interno se le compara además con el catálogo. A quien no lo ve, nunca:
+el rechazo le diría qué códigos existen.
+
+**Una página de antes de estos campos** recibe 409 si va a escribir sobre un hecho que ya los tiene: los borraría.
+
+**`TABLERO_HECHOS`.** En modo `demo` todo lo que se carga es inventado y las pantallas no lo muestran junto a datos oficiales
+de verdad. Con `TABLERO_HECHOS` = `real`, los hechos externos se guardan como reales aunque `TABLERO_MODO` siga en `demo`; las
+agencias, las personas y lo demás siguen siendo inventados. Sin la variable, o con otro valor, todo queda como antes. Quitarla
+los esconde sin borrarlos. Con ella y `TABLERO_MODO` = `demo`, un hecho de verdad con
+`fuenteClase` `campo` se rechaza y el formulario no lo ofrece: puede ser interno. Con ella, cada envío dice `demo: false` o `demo: true`; si falta, 409. `GET me` dice en `hechos` cuál rige, y la consola lo muestra en la franja de arriba.
+
+**Posibles repetidos.** Antes de guardar, el navegador compara el hecho con lo oficial y con lo ya anotado: mismo tema, lugares que se
+contienen y no más de 3 días de diferencia. Solo avisa: no une, no borra y no impide guardar. Si no pudo comparar, dice por qué.
+
+**Los registros de antes** se leen con el formulario nuevo: siguen en curso, sin detalle ni daños, y «por confirmar» salvo que
+trajeran un nivel de la institución. Uno con cifra y sin unidad se lee, pero para volver a guardarlo hay que escribir la unidad.
+
+**Volver a la versión anterior** con hechos ya guardados (probado contra la de `cb0f9b89`, con un hecho en cada tema nuevo): nada falla ni se
+borra. Con `TABLERO_MODO` = `demo` esa versión no los muestra ni deja editarlos, y al volver a publicar esta reaparecen. Con `real` los muestra
+como los de antes, también en los temas nuevos, pero no entiende `situacion` ni `confirmacion`: los anulados vuelven a verse y los que están por
+confirmar no lo dicen. Lo que se edite ahí pierde los campos nuevos, que quedan en el historial. Antes de volver atrás en `real`, conviene poner a los
+anulados una fecha de `vigenteHasta` que ya pasó.
+
+**Lo que el esquema no dice.** Un nivel «por confirmar», una cifra sin unidad y daños con otra clase de fuente cumplen el esquema; los rechazan
+el formulario y el servidor.
 
 ## Quién lee y quién escribe
 
@@ -227,6 +283,10 @@ Contra robots ya están el bloqueo de 15 minutos tras los intentos fallidos y la
 La tabla `auditoria` anota ingresos, intentos fallidos, salidas, descargas y cambios: cuenta, hora, registro e IP, nunca los
 valores guardados. La excepción es la configuración, que queda con lo anterior y lo nuevo. La IP se borra a los 30 días.
 
+«Descargar CSV» baja el registro entero con el filtro puesto. El servidor lo da en partes de 5000 filas y la consola las junta; cada parte
+queda anotada como una descarga. Si una parte falla, no se guarda ningún archivo y la pantalla lo dice. Quien pide `cuentas/exportar?que=registro` por
+su dirección recibe una parte: si faltan filas, la última línea del archivo lo dice y `X-Tablero-Sigue` trae el `antes=` de la siguiente.
+
 ## Decisiones y lo que se cede
 
 | Decisión | Por qué | Qué se cede |
@@ -277,7 +337,8 @@ La hace quien administra la cuenta de Cloudflare. Hasta tener la aprobación de 
    secreto `TABLERO_USERS`.
 4. **Token del robot.** Un valor al azar de 32 caracteres o más (`openssl rand -hex 32`), el mismo en dos lugares:
    secreto `TABLERO_INGESTA_TOKEN` en Cloudflare y secreto `TABLERO_INGESTA_TOKEN` en GitHub Actions.
-5. **Modo.** Variable `TABLERO_MODO` = `demo`. Rige lo que cargan las áreas; lo de afuera es de verdad en los dos modos.
+5. **Modo.** Variable `TABLERO_MODO` = `demo`. Rige lo que cargan las áreas; lo de afuera es de verdad en los dos modos. Para que
+   los [hechos externos a mano](#los-hechos-externos-a-mano) también lo sean, variable `TABLERO_HECHOS` = `real`.
 6. Volver a desplegar y abrir `/api/tablero/salud`: debe decir `"configurado":true`.
 7. **Tormentas** (opcional). Se calculan en una Mac, con su propio secreto, `TABLERO_TORMENTAS_TOKEN`: cómo se instala y dónde
    se pega, en [tormentas](../tormentas.md#el-reloj). Mientras no llegue un cálculo, su página dice que no hay ninguno.

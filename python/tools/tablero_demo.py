@@ -140,7 +140,8 @@ def _sueltos(ahora: datetime) -> dict[str, list[dict]]:
     for k, (tema, (nivel, codigo, nombre), hecho, valor, unidad, rango, horas) in HECHOS.items():
         corte = cierre_de_ayer if horas is None else ahora - timedelta(hours=horas)
         hechos.append({"clave": k, "corte": _z(corte), "dimension": tema, "ambito": {"nivel": nivel, "codigo": codigo, "nombre": nombre}, "hecho": hecho,
-                       "valor": valor, "unidad": unidad, "rango": rango, "fuente": INVENTADO, "enlace": None, "vigenteHasta": _z(ahora + timedelta(hours=36))})
+                       "valor": valor, "unidad": unidad, "rango": rango, "fuente": INVENTADO, "fuenteClase": "otra", "confirmacion": "por_confirmar",
+                       "detalle": None, "inicio": None, "situacion": "en_curso", "danos": None, "referencia": None, "enlace": None, "vigenteHasta": _z(ahora + timedelta(hours=36))})
     return {"medida": medidas, "registro_externo": hechos}
 
 
@@ -216,7 +217,7 @@ def cargar(api: Api, cargas: list[tuple[str, list[dict]]]) -> int:
     """Envía cada carga como un lote sobre la revisión vigente. Devuelve cuántas filas entraron."""
     total = 0
     for tipo, filas in cargas:
-        vigentes = {r["id"]: r["rev"] for r in api.pide(f"registros?tipo={tipo}")["registros"]}
+        vigentes = {r["id"]: r["rev"] for r in api.pide(f"registros?tipo={tipo}&demo=1")["registros"]}
         lote = []
         for f in filas:
             registro = {k: v for k, v in f.items() if k != "clave"}

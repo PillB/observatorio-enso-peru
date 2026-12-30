@@ -32,7 +32,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | Fuente (`id`) | Clase | Vence a las | De dónde sale |
 |---|---|---|---|
 | `senamhi-avisos` | aviso | 3 h | GeoServer, capa `g_aviso:view_aviso`, por número y día |
-| `senamhi-umbrales` | observado | 2 h | GeoServer, `g_umbrales:umbrales_precipitacion` |
+| `senamhi-umbrales` | observado | 3 h; cada estación, 2 h | GeoServer, `g_umbrales:umbrales_precipitacion`. La lectura viene por hora cerrada y se vuelve a leer cada hora y media: con 2 h vencía en cada vuelta |
 | `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
 | `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios`. Los ocho de la fila siguiente salen de ahí solo si su dato es más nuevo que el de la AUTODEMA o si esta no responde |
 | `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
@@ -262,6 +262,8 @@ sin los repetidos ni los que la fuente retiró, y se listan uno por uno, una vez
 
 **La historia corta (`serie`).** Algunos indicadores traen sus semanas desde octubre, o sus días desde el 1 de noviembre, y los mismos de un año antes:
 dengue, leptospirosis, diarreas, respiratorias, neumonías, camas y agua. La forma está en el contrato y las reglas en `ext_serie`.
+En enero la sala diaria deja de mostrar el año anterior: la última lectura de 2026 se guarda aparte y vale, con su corte, hasta que 2027 tenga una semana
+cerrada. Una semana leída antes de cumplir 14 días de cerrada no pasa por completa, y a los 28 días va como `null`; las de casos de dengue las completa la sala semanal.
 
 **Los hechos desde noviembre (`acumula`).** El agua, la luz y las vías traen cuántos hechos empezaron cada día desde el 1 de noviembre, sin repetir: un corte que dura cuatro días cuenta
 uno. Salen de las tablas públicas de cada recolector (`ext_acumulado`), y lo anterior a ellas, de `data/tablero/series-referencia.json`. `totales`, en la `serie` de las camas, es cuántas
@@ -541,6 +543,12 @@ año no están en el calendario, así que en ellos el aviso puede adelantarse un
 `.github/scripts/tablero-fuentes.cjs` mantiene **una** incidencia con todas las que faltan, por causa. Entra una fuente cuando pasa
 su hora más un cuarto de su periodo (3 horas como mínimo), cuando falla 3 horas seguidas, o a las 30 horas si espera la bajada
 diaria de `tablero-lento.yml`. Solo comenta cuando se suma una, y se cierra cuando no queda ninguna.
+
+La misma incidencia nombra primero los **números grandes que salen «s/d»**. Los calcula `.github/scripts/tablero-numeros.mjs` en cada corrida,
+con el código de la página: una fuente puede llegar bien y su número quedar vacío porque cambió un nombre.
+
+Un plazo tampoco puede ser menor que nuestra vuelta: lo que ya tiene de viejo el dato al publicarse, más el reloj y la corrida.
+`test_tablero_plazos.py` lo compara con el reloj para todas las fuentes.
 
 ## Eventos
 

@@ -28,7 +28,8 @@ import { catalogueSection, paintCatalogue, fold } from './fuentes.js';
 import { enlaces, esDato, nombra, nombrePagina, titulo, tituloYDatos } from './lib/enlaces.js';
 import { ponerLista, enfoca } from './lib/lista-larga.js';
 import { redibuja } from './lib/foco.js';
-import { initSite, enterView, viewReady, markTab } from './sitio.js';
+import { initSite, enterView, viewReady, markTab, version as siteVersion } from './sitio.js';
+import { enPruebas } from './lib/pruebas.js';
 import { holdBelow } from './lib/redibujo.js';
 
 const DATA = 'data/';
@@ -1737,6 +1738,13 @@ async function boot() {
   $('#help-btn').addEventListener('click', () => tour.openMenu());
   tour.maybeResume();
   tour.decorate();
+  if (enPruebas) reportar();
+}
+
+/** «Reportar un problema» (docs/qa-reportes.md): solo en el navegador que abrió el enlace de pruebas. Los demás no bajan nada. */
+function reportar() {
+  const lee = () => ({ sitio: siteVersion(), publicada: S.dash.generatedAt, codigo: S.dash.pipeline?.gitSha?.slice(0, 8) });
+  import('./reportar/boton.js').then((m) => m.ponBoton(lee)).catch((e) => console.warn('Reportar un problema: no cargó', e));
 }
 
 boot();

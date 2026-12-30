@@ -54,6 +54,6 @@ export function departamentosDe(m, filas) {
     const i = indicadorDe(m, codigo, filas), serie = i ? serieEn(m, i, filas) : { falta: 'no llegó' };
     if (!seCompara(serie)) return { codigo, nombre, ahora: null, semana: null, noviembre: null };
     const van = cerrada(serie).valores, ahora = van.at(-1) ?? null, k = primeraDe(serie);
-    return { codigo, nombre, ahora, semana: enPorciento(ahora, van.at(-2), minimo), noviembre: k < 0 || k >= van.length - 1 ? null : enPorciento(ahora, van[k], minimo) };
+    return { codigo, nombre, ahora, semana: enPorciento(ahora, van.at(-2), minimo), noviembre: k < 0 || k >= van.length - 1 || van.length - k > UN_ANO ? null : enPorciento(ahora, van[k], minimo) };
   }).sort((a, b) => (b.ahora ?? -1) - (a.ahora ?? -1) || a.nombre.localeCompare(b.nombre, 'es'));
 }

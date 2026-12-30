@@ -633,6 +633,61 @@ def test_confirmar_ensena_los_valores_y_a_la_cuarta_pide_revisar(abre):
     expect(page.locator("#t-dialogo")).to_be_empty()
 
 
+@pytest.mark.parametrize("ancho", [390, 1280])
+def test_el_historial_de_mas_de_200_cambios_se_ve_entero(abre, ancho):
+    page = abre("riesgo1", ancho)
+    estado = page.evaluate("""async ([s, n, u, lat, lon]) => {
+      const corte = new Date(Date.now() - 60e3).toISOString().replace(/\\.\\d{3}Z$/, 'Z');
+      for (let i = 1; i <= 203; i++) {
+        const registro = {sede: s, nombre: n, clase: 'agencia', ubigeo: u, lat, lon, clientesDia: 1000 + i, respaldo: null, activa: true, umbralRio: null, nota: '', corte};
+        const r = await fetch('/api/tablero/registros', {method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({tipo: 'sede', demo: true, expectedRev: i - 1, registro})});
+        if (r.status !== 201) return [i, r.status, await r.text()];
+      }
+      return 'listo';
+    }""", list(SEDES[0]))
+    assert estado == "listo"
+    page.locator("#t-tipos").get_by_role("button", name="Catálogo de sedes").click()
+    page.get_by_role("button", name="Historial").click()
+    cuadro = page.get_by_role("dialog")
+    items = cuadro.get_by_role("listitem")
+    expect(items).to_have_count(200)
+    expect(cuadro.get_by_role("status")).to_have_text("Cambios a la vista: 200. Hay más, anteriores.")
+    # La última de la parte también dice qué cambió, aunque la anterior no se ve todavía.
+    expect(items.nth(199)).to_contain_text("Cambió:")
+    mas = cuadro.get_by_role("button", name="Ver cambios anteriores")
+
+    page.route("**/historial*antes=*", lambda r: r.abort())
+    mas.click()
+    expect(cuadro.get_by_role("alert")).to_contain_text("Sin conexión")
+    expect(items).to_have_count(200)
+    page.unroute("**/historial*antes=*")
+    mas.click()
+    expect(items).to_have_count(203)
+    expect(items.nth(200)).to_be_focused()
+    expect(cuadro.get_by_role("alert")).to_be_empty()
+    expect(items.nth(202)).not_to_contain_text("Cambió:")
+    expect(cuadro.get_by_role("status")).to_have_text("Cambios a la vista: 203. No hay más que su cuenta pueda ver.")
+    expect(mas).to_be_hidden()
+    assert _violations(page, _axe_source()) == []
+
+
+def test_si_la_primera_parte_del_historial_viene_vacia_lo_dicho_se_corrige_al_seguir(abre):
+    """Los 200 cambios más nuevos pueden ser reservados para esta cuenta. Lo halló Codex en la PR 477: quedaba «0. Hay más»."""
+    con_sedes(abre)
+    page = abre("riesgo1")
+    una = api(page, "historial?id=sede:DEMO-01")["data"]["revisiones"]
+    partes = {False: {"revisiones": [], "anterior": None, "sigue": 2}, True: {"revisiones": una, "anterior": None, "sigue": None}}
+    page.route("**/historial?*", lambda r: r.fulfill(json=partes["antes=" in r.request.url]))
+    page.locator("#t-tipos").get_by_role("button", name="Catálogo de sedes").click()
+    page.get_by_role("button", name="Historial").first.click()
+    cuadro = page.get_by_role("dialog")
+    expect(cuadro.get_by_role("status")).to_have_text("Cambios a la vista: 0. Hay más, anteriores.")
+    cuadro.get_by_role("button", name="Ver cambios anteriores").click()
+    expect(cuadro.get_by_role("listitem")).to_have_count(1)
+    expect(cuadro.get_by_role("status")).to_have_text("Cambios a la vista: 1. No hay más que su cuenta pueda ver.")
+
+
 def _pega(page, texto: str) -> None:
     page.get_by_role("button", name="Catálogo de sedes").click()
     page.get_by_role("button", name="Pegar desde Excel").click()

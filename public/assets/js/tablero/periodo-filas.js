@@ -2,8 +2,9 @@
 import { cifra } from './cifras.js';
 import { indicadorDe } from './formulas.js';
 import { MEDIDAS } from './medidas.js';
-import { cambioDe, cifraEn, comoSeLlama, HECHOS, rangoDeDias } from './periodo-temas.js';
+import { cambioDe, cifraEn, comoSeLlama, HECHOS } from './periodo-temas.js';
 import { enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
+import { rangoDeDias } from './tiempo.js';
 
 const juntos = (...son) => son.filter(Boolean).join('; ');
 const dice = (que, m, tramo, p, minimo) => (tramo.falta ? '' : juntos(`${minimo || tramo.minimo ? 'al menos ' : ''}${cifraEn(m, tramo)} ${que}, ${rangoDeDias(tramo)}`, tramo.nota, cambioDe(m, tramo, p, minimo).texto));

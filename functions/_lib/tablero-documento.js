@@ -11,7 +11,7 @@ import { horaValida, horaZ } from './tablero-base.js';
 const HORA = 3600e3;
 const DIA = 24 * HORA;
 /** Un hecho externo que venció se conserva dos días a la vista, para preguntar si sigue. Provisional. */
-const EXTERNO_VENCIDO = 2 * DIA;
+export const EXTERNO_VENCIDO = 2 * DIA;
 /** Una medida cerrada deja la pantalla a los 30 días. Provisional. */
 const MEDIDA_CERRADA = 30 * DIA;
 /** Un cajero no reporta por su cuenta: sus fallas van en `cajerosSinServicio` de la agencia. Provisional. */
@@ -22,7 +22,7 @@ const vencido = (corte, maxHoras, ahora) => ahora - Date.parse(corte) > maxHoras
 const ambitoDe = (r) => r.id.slice(r.tipo.length + 1);
 
 const ALCANCES = {
-  registro_externo: (r, ahora) => ahora - Date.parse(r.vigenteHasta) <= EXTERNO_VENCIDO,
+  registro_externo: (r, ahora) => r.situacion !== 'anulado' && ahora - Date.parse(r.vigenteHasta) <= EXTERNO_VENCIDO,
   medida: (r, ahora) => !['terminada', 'descartada'].includes(r.estado) || ahora - Date.parse(r.corte) <= MEDIDA_CERRADA,
 };
 

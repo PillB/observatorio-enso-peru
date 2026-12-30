@@ -42,13 +42,14 @@ def _distrito(texto: str) -> str:
 
 
 def _del_congreso() -> dict[tuple, Counter]:
-    """(grupo, distrito, fecha) → lo que dice el último reporte que la nombra con alguna cifra."""
+    """(grupo, distrito, fecha, si es una inundación) → lo que dice el último reporte que la nombra con alguna cifra. Una inundación y unas lluvias
+    del mismo día y distrito son dos: en Tambo Grande, el 22 de noviembre, fueron dos asentamientos humanos distintos."""
     ultimo: dict[tuple, tuple[str, Counter]] = {}
     for r in REPORTES:
         for fecha, peligro, distrito, frase in r["filas"]:
             grupo, cifras = _grupo(peligro), _lee(frase)
             if grupo and cifras and fecha >= "2026-11-01":
-                quien = (grupo, _distrito(distrito), fecha)
+                quien = (grupo, _distrito(distrito), fecha, "inunda" in peligro.lower())
                 antes = ultimo.get(quien)
                 ultimo[quien] = (r["reporte"], cifras + antes[1] if antes and antes[0] == r["reporte"] else cifras)
     return {k: c for k, (_, c) in ultimo.items()}
@@ -56,7 +57,7 @@ def _del_congreso() -> dict[tuple, Counter]:
 
 def _del_archivo() -> dict[tuple, Counter]:
     nombre = {h["distrito"]: key(_gaz().dists[h["distrito"]]["name"]) for h in HECHOS if h["distrito"]}
-    return {(h["grupo"], nombre.get(h["distrito"], "carhua"), h["ocurrio"]): Counter(h["cifras"]) for h in HECHOS if h["cifras"]}
+    return {(h["grupo"], nombre.get(h["distrito"], "carhua"), h["ocurrio"], "inunda" in h["peligro"]): Counter(h["cifras"]) for h in HECHOS if h["cifras"]}
 
 
 def test_los_fallecidos_de_cada_reporte_suman_los_de_su_portada():
