@@ -19,7 +19,7 @@ movimientos en masa, separar lo que proyectan las entidades técnico-científica
 pasaron a número grande. En «Daños» quedan las viviendas destruidas del COEN y los tramos de vía del MTC. Pruebas: `las tarjetas no llevan fallecidos por lluvias
 ni por huaicos…`, `en su tarjeta dice cuántas no están en verde…` y `sin lectura de hoy va lo último que se supo…`.
 
-**Lo que se resigna (T860).** Las víctimas del COEN por «lluvias e inundaciones» no se reparten entre pluvial y fluvial: el Tablero las cuenta juntas. Repartirlas
+**Lo que se resigna (T870).** Las víctimas del COEN por «lluvias e inundaciones» no se reparten entre pluvial y fluvial: el Tablero las cuenta juntas. Repartirlas
 pide leer de nuevo el peligro de cada reporte. Se vuelve a mirar si alguien pide la cifra de cada uno.
 
 **Queda.** Los COER, el INGEMMET y el IGP no se leen todavía para este tema.
