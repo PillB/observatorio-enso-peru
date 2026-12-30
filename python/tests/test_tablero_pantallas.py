@@ -584,7 +584,7 @@ def _con_sutran(docs: dict) -> dict:
 def test_las_alertas_de_la_sutran_van_aparte_en_el_resumen_en_el_mapa_y_en_la_cinta(abre, ancho, alto):
     page, _ = abre(_con_sutran(_vias()), "#/detalle/transporte", ancho=ancho, alto=alto)
     suyo = page.locator(".tb-sutran")
-    assert "22 interrumpidas · 25 restringidas" in suyo.inner_text() and "No se suman a los tramos del MTC" in suyo.inner_text()
+    assert re.search("22 interrumpidas · 25 restringidas.*No se suman a los tramos del MTC", suyo.inner_text(), re.S)
     assert suyo.locator("tr[data-id] a").first.get_attribute("href").startswith("https://alertasviales.sutran.gob.pe/alerta/")
     assert "3 tramos cerrados" in page.locator(".tb-agua-cab").inner_text() and page.evaluate(CORTADO) == []
     assert "22 alertas de vía interrumpida: Arequipa 7, Piura 7" in page.locator("#cinta").inner_text()
