@@ -10,6 +10,7 @@ import { handle as handleAb } from '../../../functions/_lib/ab.js';
 import { handle as handleUso } from '../../../functions/_lib/uso.js';
 import { handle as handleBol } from '../../../functions/_lib/boletin-subs.js';
 import { handle as handleTab } from '../../../functions/_lib/tablero.js';
+import { crearTablas } from '../../../functions/_lib/tablero-base.js';
 import { FakeD1 } from './fake-d1.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []));
@@ -49,7 +50,16 @@ function tablero() {
   return { TABLERO_DB: new FakeD1(), ...Object.fromEntries(nombres.map((n) => [n, process.env[n]])) };
 }
 
+/** TABLERO_RELLENO=5001: el registro de uso empieza con esos eventos inventados. Pedirlos uno por uno tardaría demasiado. */
+async function rellena(db, cuantos) {
+  await crearTablas(db);
+  const pone = db.sqlite.prepare("INSERT INTO auditoria (at, username, event) VALUES (?, 'relleno', 'prueba')");
+  for (let i = 0; i < cuantos; i++) pone.run(new Date().toISOString());
+}
+
 const env = { GEO_DB: new FakeD1(), GEO_USERS: process.env.GEO_USERS || '{}', BOLETIN_SECRET: process.env.BOLETIN_SECRET, BOLETIN_LIST_TOKEN: process.env.BOLETIN_LIST_TOKEN, BOLETIN_MAIL_WEBHOOK: process.env.BOLETIN_MAIL_WEBHOOK, BOLETIN_MAIL_WEBHOOK_SECRET: process.env.BOLETIN_MAIL_WEBHOOK_SECRET, SITE_URL: process.env.SITE_URL, ...tablero(), ASSETS: { fetch: (u) => asset(new URL(u).pathname) } };
+
+if (process.env.TABLERO_RELLENO) await rellena(env.TABLERO_DB, Number(process.env.TABLERO_RELLENO));
 
 /** Qué atiende cada ruta: las Functions, el buzón de prueba o (null) los archivos del sitio. */
 function apiFor(pathname) {

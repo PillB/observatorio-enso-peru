@@ -31,20 +31,51 @@ const SIN_RED = 'Sin conexión. Revise la red y vuelva a intentar.';
 const SIN_RED_AL_GUARDAR = 'Sin conexión. Lo que escribió sigue aquí: vuelva a intentar.';
 const guarda = (ruta, body) => body !== undefined && /^(registros|config|cuentas)/.test(ruta);
 
-/** La respuesta en JSON; si no es 2xx, un error con `status` y `data`. Sin red, `status` queda en 0. */
-export async function api(ruta, body, signal) {
-  let r;
+async function pedido(ruta, body, signal) {
   try {
-    r = await fetch(new URL(ruta, API), {
+    return await fetch(new URL(ruta, API), {
       method: body === undefined ? 'GET' : 'POST', signal, credentials: 'same-origin', cache: 'no-store',
       headers: cabeceras(ruta, body), body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw Object.assign(new Error(guarda(ruta, body) ? SIN_RED_AL_GUARDAR : SIN_RED), { status: 0, data: {} });
   }
+}
+
+// Con otra cuenta también hay que volver a entrar.
+const falla = (r, data) => Object.assign(new Error(data.error || `El servidor respondió ${r.status}. Vuelva a intentar.`), { status: data.otraCuenta ? 401 : r.status, data });
+
+/** La respuesta en JSON; si no es 2xx, un error con `status` y `data`. Sin red, `status` queda en 0. */
+export async function api(ruta, body, signal) {
+  const r = await pedido(ruta, body, signal);
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(data.error || `El servidor respondió ${r.status}. Vuelva a intentar.`), { status: data.otraCuenta ? 401 : r.status, data }); // con otra cuenta también hay que volver a entrar
+  if (!r.ok) throw falla(r, data);
   return data;
+}
+
+const sinRed = () => { throw Object.assign(new Error(SIN_RED), { status: 0, data: {} }); };
+
+/** Un CSV que el servidor entrega por partes, entero en un solo texto. Si una parte falla, falla todo: nunca queda uno a medias. */
+export async function csvEntero(ruta, avance) {
+  const partes = [];
+  let filas = 0;
+  for (let sigue = ''; sigue !== null;) {
+    const r = await pedido(`${ruta}&partes=1${sigue && `&antes=${sigue}`}`);
+    if (!r.ok) throw falla(r, await r.json().catch(() => ({})));
+    const texto = await r.text().catch(sinRed); // text() ya le quita la marca de UTF-8
+    partes.push(partes.length ? texto.slice(texto.indexOf('\r\n') + 2) : texto); // los títulos, una sola vez
+    filas += Number(r.headers.get('X-Tablero-Filas'));
+    sigue = r.headers.get('X-Tablero-Sigue');
+    if (sigue) avance(filas);
+  }
+  return { csv: `\ufeff${partes.join('')}`, filas };
+}
+
+/** Guarda un texto como archivo, igual que un enlace de descarga. */
+export function guardaArchivo(nombre, texto, type) {
+  const href = URL.createObjectURL(new Blob([texto], { type }));
+  h('a', { href, download: nombre }).click();
+  setTimeout(() => URL.revokeObjectURL(href), 30e3);
 }
 
 export const urlDe = (ruta) => new URL(ruta, API).href;
