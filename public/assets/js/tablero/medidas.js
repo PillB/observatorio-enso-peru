@@ -121,7 +121,7 @@ export const MEDIDAS = [
   medida('social', 'conflictos-activos', 'conflictos sociales activos', { por: 'departamento', parte: 'de los conflictos sociales', asi: 'está activo', ...SEMANAL }),
   medida('social', 'conflictos', 'conflictos sociales, activos y latentes', { por: 'departamento', ...SEMANAL }),
 
-  medida('medicinas', 'medicinas', 'lugares con falta de medicinas, según la Contraloría, en 30 días', { ya: 'medicinas' }),
+  medida('medicinas', 'medicinas', 'lugares con falta de medicinas, según la Contraloría, en 30 días', { ya: 'medicinas', junta: ['lugar distinto', 'lugares distintos'] }),
 
   medida('impacto', 'fallecidos-lluvias', 'fallecidos por lluvias, como mínimo', POR_LLUVIAS),
   medida('impacto', 'desaparecidos-lluvias', 'desaparecidos por lluvias, como mínimo', POR_LLUVIAS),
