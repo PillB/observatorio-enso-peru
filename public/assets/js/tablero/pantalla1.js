@@ -96,9 +96,9 @@ function clasesDe(temas, diseno, disposicion, desglose) {
   return ['tb-p1', `tb-d-${diseno.id}`, conAnchos && 'tb-anchos', desglose && 'tb-con-desglose', alguno('elegido') && 'tb-con-propios', alguno('semaforo') && 'tb-con-sem'].filter(Boolean).join(' ');
 }
 /** ``diseno``: uno de disenos.js. ``compara``: el que se está probando, si la persona los compara. Sin vista de nadie, el de siempre. */
-const DE_NADIE = { sueltas: [], agravantes: [], dichos: [], desglose: null, diseno: DISENOS[0], compara: null, caben: {}, quitado: {}, disposicion: DISPOSICION, selector: '', sinInterno: false, sinProyeccion: false };
+const DE_NADIE = { sueltas: [], agravantes: [], dichos: [], desglose: null, diseno: DISENOS[0], compara: null, caben: {}, quitado: {}, disposicion: DISPOSICION, selector: '', sinInterno: false, sinProyeccion: false, novedades: '' };
 export function pantalla1(vista, ahora) {
-  const { temas, sueltas, agravantes, dichos, mapa: del, bloques, contraste, proximo, demo, desglose, diseno, compara, caben, quitado: fuera, disposicion, selector, sinInterno, sinProyeccion } = { ...DE_NADIE, ...vista };
+  const { temas, sueltas, agravantes, dichos, mapa: del, bloques, contraste, proximo, demo, desglose, diseno, compara, caben, quitado: fuera, disposicion, selector, sinInterno, sinProyeccion, novedades } = { ...DE_NADIE, ...vista };
   const mapa = { ...del, numero: (del.donde && temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === del.kpi)) || null };
   const deAfuera = [...temas, ...(fuera.temas?.fuera || [])]; // plegada, lo que la persona quitó no se vería en ninguna parte
   const son = {
@@ -110,7 +110,7 @@ export function pantalla1(vista, ahora) {
   };
   const clases = clasesDe(temas, diseno, disposicion, desglose);
   return html`<div class="${clases}">${paneles(son, disposicion, 'amanecio')}
-    ${compara ? barraCompara(compara) : alPieDe(proximo, contraste, sinProyeccion)}
+    ${compara ? barraCompara(compara) : novedades || alPieDe(proximo, contraste, sinProyeccion)}
   </div>`;
 }
 const alPieDe = (proximo, contraste, sinProyeccion) => html`<div class="tb-abajo">${sinProyeccion ? '' : loProximo(proximo)}${porVerificar(contraste)}</div>`;

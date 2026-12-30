@@ -121,9 +121,11 @@ def colores(page, nombres: Iterable[str]) -> dict[str, tuple]:
 
 
 def _fondo(foto: Image.Image, caja: list[float]) -> list[tuple[int, tuple]]:
-    """Cuántos píxeles de cada color hay a la altura de las letras: la caja de un renglón sobresale arriba y abajo de lo que se escribe."""
+    """Cuántos píxeles de cada color hay a la altura de las letras: la caja de un renglón sobresale arriba y abajo de lo que se escribe.
+    Solo filas enteras de píxeles: redondeando entraba la raya del pie de la lista, que está más abajo que las letras."""
     margen = 0.2 * (caja[3] - caja[1])
-    x0, y0, x1, y1 = (max(0, round(v)) for v in (caja[0], caja[1] + margen, caja[2], caja[3] - margen))
+    x0, x1 = max(0, round(caja[0])), max(0, round(caja[2]))
+    y0, y1 = max(0, math.ceil(caja[1] + margen)), max(0, math.floor(caja[3] - margen))
     trozo = foto.crop((x0, y0, min(foto.width, max(x0 + 1, x1)), min(foto.height, max(y0 + 1, y1))))
     return trozo.getcolors(trozo.width * trozo.height)
 

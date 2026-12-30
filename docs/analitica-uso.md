@@ -82,6 +82,8 @@ El Tablero estratégico (`/tablero/`) es otra página y no manda esta medición.
   también en otra pestaña abierta, no se manda, y esas visitas no entran en la
   cuenta de cuántas van. La versión que se eligió entonces sí se cuenta
   después, como la de cualquiera que la usa.
+- Con el modo de pruebas (`?pruebas=1`, ver [qa-reportes.md](qa-reportes.md)) tampoco se manda nada: son visitas de quien
+  prueba el sitio, no de quien lo usa.
 - Un navegador que no deja guardar (los datos de sitios bloqueados, o sin
   espacio) tampoco se mide: quien dijera que no tendría que repetirlo en cada
   visita, y cada visita contaría como la primera de otra persona. Por eso los

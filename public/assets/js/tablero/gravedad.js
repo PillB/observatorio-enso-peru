@@ -1,7 +1,7 @@
 // El semáforo de un indicador, con los cortes que acordó el equipo (cortes-gravedad.js). Funciones puras. No es un nivel oficial: no cambia el
 // de su tema, no entra en la franja de avisos y siempre dice de quién es el corte.
 import { fmtNumber } from '../lib/format.js';
-import { sonPocos } from './capas.js';
+import { sonPocos } from './cifras.js';
 import { CORTES } from './cortes-gravedad.js';
 import { cifraDe, comoSeVe, gente, indicadorDe, porcientoConSigno, puedeSubir, serieEn, valorDe } from './formulas.js';
 import { medidaDe } from './medidas.js';
