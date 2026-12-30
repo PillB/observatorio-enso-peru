@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import zlib
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -11,7 +12,7 @@ pytest.importorskip("cv2", reason="necesita requirements-tormentas.txt")
 
 from enso.radar import pronostico as pr  # noqa: E402
 from tests.radar_de_mentira import Mancha, lluvia, png  # noqa: E402
-from tools import radar_archivo, radar_dia as rd, radar_examen as ex, radar_plan as plan  # noqa: E402
+from tools import radar_archivo, radar_dia as rd, radar_dibujo as dibujo, radar_examen as ex, radar_plan as plan  # noqa: E402
 
 HORA = datetime(2026, 12, 29, 18, 0, tzinfo=timezone.utc)
 MINUTO = timedelta(minutes=1)
@@ -129,13 +130,66 @@ def test_sin_ninguna_imagen_en_ese_rato_lo_dice_y_no_falla():
     assert r["llegadas"]["lluvia"]["dijo"] == 0
 
 
-def test_de_las_imagenes_guardadas_a_la_cuenta(tmp_path, capsys):
+@pytest.fixture
+def guardadas(tmp_path):
+    """Un archivo con 26 horas secas, una imagen por hora, y después cuatro horas de lluvias que cruzan."""
     archivo, radar = radar_archivo.Archivo(tmp_path), plan.RADARES["PIU"]
+    seca = png("PIU", lluvia("PIU", [], 0))
+    for h in range(2, 28):
+        archivo.pone("PIU", HORA - timedelta(hours=h), seca, HORA - timedelta(hours=h - 1), radar.escala, radar.ancho_mapa)
     for m in range(-60, 181, 10):
         archivo.pone("PIU", HORA + m * MINUTO, png("PIU", lluvia("PIU", CRUZAN, m)), HORA + (m + 12) * MINUTO, radar.escala, radar.ancho_mapa)
     archivo.cierra()
-    assert rd.main(["--archivo", str(tmp_path), "--desde", "2026-12-29T18:00", "--hasta", "2026-12-29T21:00", "--procesos", "1"]) == 0
+    return tmp_path
+
+
+def corre(carpeta, desde: str) -> int:
+    return rd.main(["--archivo", str(carpeta), "--desde", desde, "--hasta", "2026-12-29T21:00", "--procesos", "1"])
+
+
+def test_de_las_imagenes_guardadas_a_la_cuenta(guardadas, capsys):
+    assert corre(guardadas, "2026-12-29T18:00") == 0
     r = json.loads(capsys.readouterr().out)
     assert (r["ilegibles"], r["radar"], r["pronosticos"], r["minutosDeDemora"]) == (0, "PIU", 18, [12, 12, 12])
     v = r["ventanas"]["lluvia"]["2"]
     assert aciertos(v, "movida") > aciertos(v, "quieta") + 0.2, v
+
+
+def test_lo_que_es_cerro_se_sabe_solo_con_lo_de_antes_del_rato(guardadas):
+    """Antes de las 10:00 UTC hay 19 horas de imágenes, y después 7 secas más y las de lluvia: esas no se pueden usar para completar."""
+    with pytest.raises(SystemExit, match="antes de las 2026-12-29 10:00 UTC hay imágenes de 19 horas, y para saber qué ecos son cerros hacen falta 24"):
+        corre(guardadas, "2026-12-29T10:00")
+
+
+def _dibujos(mojadas: range, horas: range) -> dict[datetime, bytes]:
+    """Una imagen por hora; en las mojadas llueve siempre en el mismo sitio."""
+    radar, alto = plan.RADARES["PIU"], dibujo.PANEL[1] - dibujo.PANEL[0]
+    seca = np.zeros((alto, radar.ancho_mapa), np.uint8)
+    mojada = seca.copy()
+    mojada[400:460, 500:560] = radar.escala.desde + 2
+    return {HORA + timedelta(hours=h): zlib.compress((mojada if h in mojadas else seca).tobytes(), 1) for h in horas}
+
+
+def test_una_lluvia_que_dura_no_pasa_por_cerro_en_el_dia_que_se_cuenta():
+    """30 horas lloviendo en el mismo sitio, después de 24 secas. Mirando todo junto sería un cerro; el programa en vivo todavía la veía."""
+    dibujos = _dibujos(range(0, 30), range(-24, 30))
+    junto, aparte = ex.arma("PIU", dibujos), ex.arma("PIU", dibujos, fijo_hasta=HORA)
+    assert np.nanmax(junto.lluvia[-1]) == 0 and np.nanmax(aparte.lluvia[-1]) > 1
+
+
+def test_un_cerro_de_antes_no_cuenta_como_lluvia():
+    s = ex.arma("PIU", _dibujos(range(-24, 5), range(-24, 5)), fijo_hasta=HORA)
+    assert np.nanmax(s.lluvia[-1]) == 0
+
+
+def _con(s: ex.Serie, horas) -> ex.Serie:
+    toma = [k for k, h in enumerate(s.horas) if h in horas]
+    return s._replace(horas=[s.horas[k] for k in toma], lluvia=[s.lluvia[k] for k in toma], seca=[s.seca[k] for k in toma])
+
+
+def test_de_una_sin_hora_de_llegada_no_sale_pronostico_pero_dice_que_paso():
+    s = serie(CRUZAN, CADA_10)
+    cuando = {h: b for h, b in llegan(s).items() if not HORA + 100 * MINUTO <= h < HORA + 160 * MINUTO}
+    estan, faltan = (rd.del_rato(x, cuando, HORA, HORA + 240 * MINUTO) for x in (s, _con(s, cuando)))
+    assert [(r["sinHoraDeLlegada"], r["pronosticos"]) for r in (estan, faltan, dia(s))] == [(6, 19), (0, 19), (0, 25)]
+    assert estan["ventanas"]["lluvia"][2]["casos"] > faltan["ventanas"]["lluvia"][2]["casos"] > 0
