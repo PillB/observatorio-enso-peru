@@ -76,12 +76,15 @@ export function vistas(doc) {
 export const CORTES = { precio: [0.5, 10, 20, 30, 50], envio: [0, 500, 1000, 2000], presion: [0, 10, 20, 30, 40] };
 const tramo = (cortes, v) => cortes.filter((c) => v > c).length;
 
+/** La fuente da la leche por lata: decir «el kilo» la haría ver a menos de la mitad de lo que cuesta. */
+export const enLata = (n) => n === 'Leche';
+const porUnidad = (n) => (enLata(n) ? 'la lata de 395 g' : 'el kilo');
 const precioDe = (d, n) => d.alimentos.find((x) => x.n === n);
 function pintaPrecio(d, n) {
   const x = precioDe(d, n);
   if (!x || x.mes === null) return null;
   const anio = x.anual === null ? '' : `; ${pct(x.anual)} en un año`;
-  return { tramo: tramo(CORTES.precio, x.mes), valor: pct(x.mes).replace(`${NBSP}%`, ''), dice: `${pct(x.mes)} en el mes; ${soles(x.precio)} el kilo${anio}` };
+  return { tramo: tramo(CORTES.precio, x.mes), valor: pct(x.mes).replace(`${NBSP}%`, ''), dice: `${pct(x.mes)} en el mes; ${soles(x.precio)} ${porUnidad(n)}${anio}` };
 }
 const registro = (t) => (t ? toneladas(t) : 'sin registro');
 function pintaEnvio(d, envios) {

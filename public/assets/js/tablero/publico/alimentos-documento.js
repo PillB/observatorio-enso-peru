@@ -45,6 +45,10 @@ function riesgo(r) {
   exige(r.callan.every((x) => esDepto(x.departamento) && x.alimentos.length), 'un básico sin reporte no dice de dónde es');
 }
 
+/** Quiénes enviaron menos, del que más toneladas quitó al que menos: sale de los envíos, y así no se queda fuera uno que pasó a cero. */
+const menosEnvian = (envios) => envios.filter((e) => e.hoy < e.antes).sort((a, b) => a.hoy - a.antes - (b.hoy - b.antes)).slice(0, 3).map((e) => ({ departamento: e.departamento, cambio: 100 * (e.hoy / e.antes - 1) }));
+const conSusEnvios = (c) => (c.tipo === 'envio' ? { ...c, otros: menosEnvian(c.envios) } : c);
+
 const conFecha = (f, id) => exige(f && esFecha(f.datosHasta) && f.maxDias > 0, `la fuente «${id}» no trae hasta qué día llega`);
 
 /** Devuelve el documento listo para dibujar, o falla diciendo qué le falta. */
@@ -55,7 +59,7 @@ export function revisa(doc) {
   FUENTES.forEach((id) => conFecha(doc.fuentes.find((x) => x.id === id), id));
   doc.criticas.forEach(critica);
   riesgo(doc.riesgo);
-  return { ...doc, porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos: doc.departamentos.map(departamento) };
+  return { ...doc, criticas: doc.criticas.map(conSusEnvios), porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos: doc.departamentos.map(departamento) };
 }
 
 /** El mapa del país, o un error: con otra forma, el dibujo fallaría más tarde y nadie lo atraparía. */

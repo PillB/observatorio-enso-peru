@@ -201,3 +201,18 @@ test('una tarjeta que se quita sale de la lista, y plegada la tira sigue nombran
   assert.match(sin.resumen()[0].join(' '), /\+17.% costo de alimentos básicos en Apurímac\. En nivel crítico: Apurímac, Piura.* y Tacna/);
   assert.match(sin.resumen()[1].join(' '), /papa, básico en riesgo/);
 });
+
+test('la leche dice que su precio es de la lata, en el mapa y en las dos tablas; lo demás sigue por kilo', () => {
+  const dice = (id) => plano(capa(DOC, vistas(DOC).find((v) => v.id === id), '').deptos.get('20').dice);
+  assert.match(dice('leche'), /S\/ \d,\d\d la lata de 395 g/);
+  assert.match(dice('papa'), /S\/ \d,\d\d el kilo/);
+  for (const t of [vista(DOC)['ali-alimentos'].cuerpo, departamento({ doc: DOC, depto: '20', ahora: HOY })]) assert.deepEqual(plano(t).match(/\S+ \(lata\)/g), ['Leche (lata)']);
+});
+
+test('el arroz nombra a los que más toneladas dejaron de enviar, también al que pasó a cero', () => {
+  // San Martín 3690 − 1224 = 2466 t menos; Loreto 1985 − 0 = 1985; La Libertad 2793 − 896 = 1897; Cajamarca, 105. Lambayeque y Ucayali enviaron más.
+  const lima = DOC.criticas.find((c) => c.tipo === 'envio');
+  assert.deepEqual(lima.otros.map((o) => [o.departamento, Math.round(o.cambio)]), [['22', -67], ['16', -100], ['13', -68]]);
+  assert.match(plano(vista(DOC)['ali-criticas'].cuerpo), /Menor envío desde San Martín \(−67 %\), Loreto \(−100 %\) y La Libertad \(−68 %\)/);
+  assert.match(plano(Object.fromEntries(nota(DOC, 'lima').lineas)['De dónde falta']), /San Martín \(−67 %\), Loreto \(−100 %\) y La Libertad/);
+});
