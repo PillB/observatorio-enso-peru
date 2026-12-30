@@ -59,7 +59,7 @@ test('cada enfermedad dice cuántos casos, cuánto creció, cuánto suma desde n
     assert.deepEqual([x.grande, x.acumulado, x.enSemana], ['800', '1 nov–19 dic', '13–19 dic: 150'], x.id);
     assert.ok(sale.includes(x.velocidad.replace('subió ', '+')) && sale.replaceAll('\u00a0', ' ').includes(x.acumulado), x.id);
   }
-  assert.equal(sale.match(/7 fallecidos en 2026/g)?.length, 4);
+  assert.equal(sale.match(/7 fallecidos en 2026/g)?.length, 2);
 });
 
 test('la afectación va junto a los fallecidos: damnificados y afectados, por lluvias y por huaicos', () => {

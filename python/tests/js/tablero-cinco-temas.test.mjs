@@ -38,6 +38,8 @@ const ind = (familia, codigo, dimension, { rango = null, valor = null, ...mas } 
 const docs = (...indicadores) => ({ externo: { ...DOCS.externo, indicadores, fuentes: [{ ...DOCS.externo.fuentes[0], id: 'f', institucion: 'Una', clase: 'aviso', estado: 'ok' }] }, interno: null, prospectiva: null });
 const filas = (...l) => afuera(docs(...l), AHORA);
 const tema = (id, ...l) => cincoTemas(filas(...l)).find((t) => t.id === id);
+/** Un número que solo sale al abrir su tema. */
+const alAbrir = (t, id) => t.despues.find((x) => x.id === id);
 const lluvia = (codigo, rango) => ind('aviso-lluvia', codigo, 'lluvia', { rango });
 const huaico = (codigo, rango, valor = 1) => ind('quebradas-distritos', codigo, 'quebradas', { rango, valor });
 const dengue = (codigo, porCien) => ind('dengue-se', codigo, 'salud', { valor: codigo === 'PE' ? porCien : Math.ceil(porCien * POBLACION[codigo] / 1e5) });
@@ -89,8 +91,8 @@ test('sin dato no es cero: «s/d», su motivo y ninguna palabra que diga que ya 
 
 test('una cifra semanal que se atrasó se sigue viendo con su fecha, y el tema dice «Atrasado»; un aviso viejo, no', () => {
   const viejo = { estado: 'atrasado', motivo: 'El último boletín llega hasta el 05/12' };
-  const t = tema('enfermedades', ind('diarreas-se', 'PE', 'salud', { valor: 31205, ...viejo }));
-  assert.deepEqual([t.numeros[3].grande, t.numeros[3].viejo, t.palabra], ['31.205', true, 'Atrasado']);
+  const t = tema('enfermedades', ind('leptospirosis-se', 'PE', 'salud', { valor: 31205, ...viejo }));
+  assert.deepEqual([t.numeros[1].grande, t.numeros[1].viejo, t.palabra], ['31.205', true, 'Atrasado']);
   assert.equal(tema('inundacion', { ...lluvia('2001', 3), ...viejo }).numeros[1].grande, 's/d', 'un aviso de hace días no dice nada de hoy');
   assert.equal(tema('inundacion', { ...lluvia('2001', 3), ...viejo }).palabra, 'Atrasado', 'llegó y es de antes: no es lo mismo que no haber llegado nunca');
 });
@@ -153,12 +155,12 @@ test('si OSINERGMIN no respondió se dice «s/d»; con una copia, su cifra va co
 });
 
 test('más de un millón se dice en millones, con su palabra', () => {
-  const [, , , x] = tema('enfermedades', ind('diarreas-casos', 'PE', 'salud', { valor: 1435435, nombre: 'Episodios de diarrea de 2026, hasta la SE 52' })).numeros;
+  const x = alAbrir(tema('enfermedades', ind('diarreas-casos', 'PE', 'salud', { valor: 1435435, nombre: 'Episodios de diarrea de 2026, hasta la SE 52' })), 'diarreas');
   assert.deepEqual([x.grande, x.que], ['1,4', 'millones de episodios de diarrea en 2026']);
 });
 
 test('el año es el del boletín: la semana 52 de 2026 termina en enero de 2027 y no pasa a sus fallecidos a 2027', () => {
-  const con = (nombre) => tema('enfermedades', ind('diarreas-muertes', 'PE', 'enfermedades', { valor: 10, nombre, datosHasta: '2027-01-03T04:59:59Z' })).numeros.find((x) => x.id === 'diarreas').fallecidos.anio;
+  const con = (nombre) => alAbrir(tema('enfermedades', ind('diarreas-muertes', 'PE', 'enfermedades', { valor: 10, nombre, datosHasta: '2027-01-03T04:59:59Z' })), 'diarreas').fallecidos.anio;
   assert.equal(con('Muertes por diarrea de 2026, hasta la SE 52'), 'en 2026');
   assert.equal(con('Muertes por diarrea de 2027, hasta el 02/01, con las que se investigan'), 'en 2027');
   assert.equal(con('Muertes por diarrea'), 'hasta el 2 ene', 'sin año publicado va el corte, y no un año supuesto');
@@ -183,20 +185,24 @@ test('una capa que falta dice su motivo, y no el de otro dato de su misma fila',
 });
 
 test('un número se nombra aunque no haya llegado nada de su tema, y ninguno sale dos veces', () => {
-  const vacios = cincoTemas(filas(lluvia('20', 1))).flatMap((t) => t.numeros);
+  const vacios = cincoTemas(filas(lluvia('20', 1))).flatMap((t) => [...t.numeros, ...t.despues]);
   assert.equal(new Set(vacios.map((x) => x.id)).size, vacios.length);
   assert.deepEqual(vacios.filter((x) => x.id === 'neumonias').map((x) => [x.que, x.grande]), [['casos de neumonía', 's/d']]);
 });
 
-test('las cuatro enfermedades llevan casos de la semana y fallecidos del año, y dicen cuántos faltan confirmar', () => {
+test('dengue y leptospirosis llevan casos de la semana y fallecidos del año, y dicen cuántos faltan confirmar', () => {
   const t = tema('enfermedades', dengue('PE', 21620), ind('dengue-muertes', 'PE', 'salud', { valor: 470 }), ind('dengue-muertes-confirmadas', 'PE', 'salud', { valor: 331 }));
   const { fallecidos: f } = t.numeros[0];
-  assert.deepEqual([t.numeros.map((x) => x.id), f.grande, f.resto, t.numeros[3].fallecidos.grande], [['dengue', 'leptospirosis', 'neumonias', 'diarreas'], '470', '139 por confirmar', 's/d']);
+  assert.deepEqual([t.numeros.map((x) => x.id), f.grande, f.resto, t.numeros[1].fallecidos.grande], [['dengue', 'leptospirosis'], '470', '139 por confirmar', 's/d']);
 });
 
 test('camas: cuántas quedan y de cuántas; sin el panel, sin dato y no cero', () => {
   const camas = (...l) => { const x = tema('sanitario', ...l).numeros[0]; return [x.grande, x.extra]; };
-  assert.deepEqual([camas(lluvia('20', 1))[0], camas(ind('camas-disponibles', 'PE', 'salud', { valor: 40, denominador: 90 }))], ['s/d', ['40', 'de 90']]);
+  assert.deepEqual([camas(lluvia('20', 1))[0], camas(ind('camas-disponibles', 'PE', 'salud', { valor: 40, denominador: 90 }))], ['s/d', ['40', '44 % de 90']]);
+  const uviclin = tema('sanitario', ind('camas-uviclin-libres', 'PE', 'salud', { valor: 177, denominador: 840 })).numeros[1];
+  assert.deepEqual([uviclin.grande, uviclin.extra, uviclin.largo], ['177', '21 % de 840', '21 % libre, de 840']);
+  const con = (valor, denominador) => camas(ind('camas-disponibles', 'PE', 'salud', { valor, denominador }))[1];
+  assert.deepEqual([con(3781, 13873), con(4, 13873), con(0, 90)], ['27 % de 13.873', 'menos de 0,1 % de 13.873', '0 % de 90'], 'nunca más de lo que hay');
 });
 
 // --- Subió o bajó --------------------------------------------------------------------------------------------------------
@@ -251,8 +257,8 @@ test('una enfermedad lleva la marca de su semana, la misma que dice su texto', (
 
 test('sin el cambio de la semana no se usa el del año pasado; en el dengue, «dengue-cambio» es el de la semana', () => {
   const t = tema('enfermedades', ind('diarreas-se', 'PE', 'salud', { valor: 100 }), ind('diarreas-cambio', 'PE', 'salud', { valor: 14, unidad: '%' }), ind('dengue-se', 'PE', 'salud', { valor: 100 }), ind('dengue-cambio', 'PE', 'salud', { valor: 5, unidad: '%' }));
-  assert.deepEqual([marcaDe(t, 'diarreas'), marcaDe(t, 'dengue')?.[1]], [null, '▲']);
-  assert.doesNotMatch(t.numeros.find((x) => x.id === 'diarreas').extra, /14/);
+  assert.deepEqual([alAbrir(t, 'diarreas').cambio, marcaDe(t, 'dengue')?.[1]], [null, '▲']);
+  assert.doesNotMatch(alAbrir(t, 'diarreas').extra, /14/);
 });
 
 test('los fallecidos por confirmar solo se restan si los dos totales son del mismo corte', () => {
@@ -302,7 +308,7 @@ test('coinciden: lo que no tiene nivel oficial suma lo que dice su bandera: 3 en
   const suma = (color) => { const v = conBanderas({ 'dengue-se': { 24: color } }, ...tranquilo(dengue('24', 60))).coinciden.deptos.get('24'); return [v.valor, v.faltan.includes('enfermedades')]; };
   assert.deepEqual(['rojo', 'ambar', 'verde'].map(suma), [[3, false], [2, false], [0, false]]);
   const v = conBanderas({ 'diarreas-se': { 24: 'rojo' }, 'dengue-se': { 24: 'verde' } }, ...tranquilo()).coinciden.deptos.get('24');
-  assert.equal(v.valor, 3, 'las diarreas cuentan como en su tema: manda el peor');
+  assert.equal(v.valor, 0, 'las diarreas no cuentan, como en la tarjeta de su tema');
   assert.deepEqual([null, 'nada'].map(suma), [[0, true], [0, true]], 'sin color no es verde: se dice que falta');
 });
 
@@ -414,7 +420,7 @@ test('los tres departamentos más altos van debajo de su indicador; sin reparto,
   const f = filas(...[['15', 5836], ['13', 3469], ['20', 3021], ['24', 588]].map(([c, valor]) => ind('dengue-se', c, 'salud', { valor })), ind('dengue-se', 'PE', 'salud', { valor: 20849 }));
   const t = cincoTemas(f).find((x) => x.id === 'enfermedades'), con = texto(tarjeta(t, AHORA, { filas: f }));
   assert.match(con, /Lima 5836 La Libertad 3469 Piura 3021 y 1 más/);
-  assert.match(con, /Por departamento: sin dato/);
+  assert.match(texto(tarjeta({ ...t, numeros: t.despues }, AHORA, { filas: f })), /Por departamento: sin dato/);
   assert.doesNotMatch(texto(tarjeta(t, AHORA)), /3469/, 'el diseño 1 queda como estaba');
 });
 
@@ -743,6 +749,22 @@ test('quitar un número de la vista no baja el color, y el que se quitó se nomb
   assert.match(texto(tarjeta(b, AHORA)), /esenciales vías cerradas 1 de 1 Rojo[^]*En rojo: tramos de vía cerrados/);
 });
 
+test('la neumonía y la diarrea van solo en el detalle: ni en la tarjeta, ni en su «En rojo», ni en la cuenta del color', () => {
+  const casos = (id, valor, codigo = 'PE') => ind(`${id}-se`, codigo, id === 'dengue' ? 'salud' : 'enfermedades', { valor }), cortesDe = ['dengue', 'neumonias', 'diarreas', 'respiratorias'].map((id) => soloValor(`${id}-se`, 50, 100));
+  const con = (numeros, ...l) => { const f = filas(...l), t = conSemaforo(cincoTemas(f), f, cortesDe); return (numeros ? conNumeros(t, f, { numeros: { enfermedades: numeros }, formulas: [] }) : t).find((x) => x.id === 'enfermedades'); };
+  const altas = [casos('dengue', 10), casos('neumonias', 500), casos('diarreas', 500)], t = con(null, ...altas), sale = texto(tarjeta(t, AHORA));
+  assert.deepEqual([t.numeros.map((x) => x.id), t.color.palabra, t.color.cuentan.map((x) => x.id)], [['dengue', 'leptospirosis'], 'Incompleto', ['dengue']]);
+  assert.doesNotMatch(sale, /neumon|diarrea/i);
+  assert.match(dice(t), /No cuentan: van solo en el detalle: casos de neumonía \(rojo\); episodios de diarrea \(rojo\)\./, 'quien pregunta por el color se entera');
+  const abierto = texto(detalleTema(t, leeCapas(filas(...altas)), AHORA, filas(...altas)));
+  assert.match(abierto, /500 casos de neumonía/); assert.match(abierto, /500 episodios de diarrea/);
+  const otra = con(null, casos('dengue', 10), casos('respiratorias', 500));
+  assert.deepEqual([otra.color.palabra, /En rojo: infecciones respiratorias/.test(texto(tarjeta(otra, AHORA)))], ['Rojo', true], 'las demás siguen contando');
+  const elegida = con(['dengue', 'neumonias-se'], ...altas);
+  assert.deepEqual([elegida.numeros.map((x) => x.id), elegida.color.cuentan.some((x) => /neumon/.test(x.id))], [['dengue', 'neumonias-se'], false], 'se puede elegir, y elegirla no cambia el color');
+  assert.deepEqual(con(['neumonias', 'diarreas'], ...altas).numeros.map((x) => x.id), ['dengue', 'leptospirosis'], 'quien las tenía guardadas vuelve a los de siempre');
+});
+
 test('un rojo que no es un número grande cuenta y siempre se ve en su tema', () => {
   const t = temaCon('servicios', vias(1), cortes(1), ind('emergencia-suministro', 'PE', 'combustible', { rango: 3, valor: 1 }));
   assert.equal(t.color.palabra, 'Rojo');
@@ -824,7 +846,7 @@ test('el kilo de papa sale en soles, con lo que cambió en 4 semanas y su color;
 
 // --- Lo que halló la auditoría de los indicadores del 29 de diciembre ---------------------------------------------------------
 
-const numeroDe = (id, x, ...l) => tema(id, ...l).numeros.find((y) => y.id === x);
+const numeroDe = (id, x, ...l) => { const t = tema(id, ...l); return [...t.numeros, ...t.despues].find((y) => y.id === x); };
 
 test('una semana que todavía recibe casos no dice que mejoró; completa, lo dice de la semana y no de la suma', () => {
   const de = (id, incompletos) => numeroDe('enfermedades', id, ind(`${id}-se`, 'PE', 'enfermedades', { valor: 31205, nombre: 'Episodios de la SE 49, del 06/12 al 12/12', serie: { desde: '2026-10-18', dias: 7, valores: [1, 1, 1, 1, 1, 1, 33525, 31205], incompletos } }), ind(`${id}-se-cambio`, 'PE', 'enfermedades', { valor: -7, unidad: '%' }));

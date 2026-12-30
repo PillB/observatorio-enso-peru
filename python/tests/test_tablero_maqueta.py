@@ -109,14 +109,13 @@ def _con_semanas(dia: dict) -> dict:
 @pytest.mark.browser
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
 def test_las_enfermedades_guardan_su_forma(abre, dia_con_modelos, ancho, alto):  # noqa: F811
-    """La forma que eligió el equipo: cuatro tarjetas, dos por renglón, con lo que suman debajo de la cifra. Si cambia, que sea a propósito."""
+    """La forma que eligió el equipo: dos tarjetas en un renglón, con lo que suman debajo de la cifra. Si cambia, que sea a propósito."""
     page, _ = abre(_con_semanas(_con_cifras(dia_con_modelos, 5)), ancho=ancho, alto=alto)
     son = page.evaluate(ENFERMEDADES)
-    assert [x["id"] for x in son] == ["dengue", "leptospirosis", "neumonias", "diarreas"]
-    a, b, c, d = [(x["x"], x["y"]) for x in son]
-    assert (a[1], c[1]) == pytest.approx((b[1], d[1]), abs=1), "de a dos por renglón"
-    assert (a[0], b[0]) == pytest.approx((c[0], d[0]), abs=1), "en dos columnas"
-    assert min((c[1] - a[1]) / 30, (b[0] - a[0]) / 200) > 1, "separadas"
+    assert [x["id"] for x in son] == ["dengue", "leptospirosis"]
+    a, b = [(x["x"], x["y"]) for x in son]
+    assert a[1] == pytest.approx(b[1], abs=1), "en un renglón"
+    assert b[0] - a[0] > 200, "separadas"
     assert [malo for x in son for malo in _fuera_de_sitio(x)] == []
 
 
@@ -209,18 +208,18 @@ def _con_cambio(dia: dict, cambio: int) -> dict:
 @pytest.mark.parametrize("ancho, alto, sala", TAMANOS)
 @pytest.mark.parametrize("cambio", [39, 0, -23])
 def test_la_marca_de_subio_o_bajo_no_tapa_nada(abre, dia_con_modelos, ancho, alto, sala, cambio):  # noqa: F811
-    """Las cuatro enfermedades con marca a la vez: en la sala, la de la derecha caía sobre «leptospirosis». «Hoy» no lleva marca: su número es una suma."""
+    """Las dos enfermedades con marca a la vez: en la sala, la de la derecha caía sobre «leptospirosis». «Hoy» no lleva marca: su número es una suma."""
     page, _ = abre(_con_cambio(dia_con_modelos, cambio), ancho=ancho, alto=alto, periodo="temporada")
     if sala:
         _en_sala(page)
     visto = page.evaluate(MARCAS_ENCIMA)
-    son = ("dengue", "leptospirosis", "neumonias", "diarreas")
+    son = ("dengue", "leptospirosis")
     assert set(son) <= set(visto["marcas"])
     assert [x for x in visto["encima"] if x.startswith(son)] == []
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("atrasadas", [1, 2, 4])
+@pytest.mark.parametrize("atrasadas", [1, 2])
 def test_en_la_sala_lo_atrasado_dice_su_dia_y_la_pantalla_entra(abre, dia_con_modelos, atrasadas):  # noqa: F811
     dia = _con_semanas(_con_rojos_adentro(dia_con_modelos))
     for n, i in enumerate(i for i in dia["externo"]["indicadores"] if i["id"].endswith("-se:PE")):
@@ -229,6 +228,6 @@ def test_en_la_sala_lo_atrasado_dice_su_dia_y_la_pantalla_entra(abre, dia_con_mo
     page, _ = abre(dia, ancho=1920, alto=1080)
     _en_sala(page)
     tema = page.locator(".tb-tema:has([data-tema='enfermedades'])").inner_text()
-    assert "al 14 nov" in tema and ("desde el 1 nov" in tema) == (atrasadas < 4)
+    assert "al 14 nov" in tema and ("desde el 1 nov" in tema) == (atrasadas < 2)
     assert _se_salen(page, 1920, True) == [] and page.evaluate(ENCIMADOS) == []
     assert page.evaluate("() => document.documentElement.scrollHeight - innerHeight") <= 0

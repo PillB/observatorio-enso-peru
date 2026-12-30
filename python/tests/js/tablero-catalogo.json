@@ -4,11 +4,11 @@
    "titulo": "Enfermedades",
    "numeros": [
     "dengue",
-    "leptospirosis",
-    "neumonias",
-    "diarreas"
+    "leptospirosis"
    ],
    "alAbrir": [
+    "neumonias",
+    "diarreas",
     "respiratorias"
    ]
   },

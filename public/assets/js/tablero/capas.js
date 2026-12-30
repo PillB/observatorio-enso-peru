@@ -272,11 +272,11 @@ const nivelado = (v) => v.rango, BANDERA = { rojo: 3, ambar: 2, verde: 0 };
 export const MAXIMO = 3;
 const ALERTA = 2;
 /** Con qué capas se mide un tema en un lugar y cómo pasa cada una a intensidad. Desde 2, el tema está en alerta. ``provincia``: si su
- * dato sirve por provincia. La neumonía solo se sabe del país. Ríos, combustible y dengue solo se saben por departamento, y no se reparten a sus provincias: la
+ * dato sirve por provincia. La neumonía y la diarrea no cuentan, como en la tarjeta de su tema. Ríos, combustible y dengue solo se saben por departamento, y no se reparten a sus provincias: la
  * tasa de Piura no es la de Ayabaca. «Sanitario» cuenta con 85 % de camas ocupadas, en
  * general, o 60 % en las unidades de dengue; una nota de faltantes de medicinas es de un establecimiento, y no cuenta. */
 const CUENTAN = [
-  ['enfermedades', [['dengue', 'dengue-se', false], ['leptospirosis', 'leptospirosis-se', false], ['diarreas', 'diarreas-se', false]]], ['inundacion', [['lluvia', nivelado, true], ['rios', nivelado, false]]], ['huaicos', [['quebradas', nivelado, true]]],
+  ['enfermedades', [['dengue', 'dengue-se', false], ['leptospirosis', 'leptospirosis-se', false]]], ['inundacion', [['lluvia', nivelado, true], ['rios', nivelado, false]]], ['huaicos', [['quebradas', nivelado, true]]],
   ['servicios', [['agua', nivelado, true], ['transporte', nivelado, true], ['combustible', nivelado, false]]], ['sanitario', [['camas', 'camas-ocupacion', false], ['uviclin', 'camas-uviclin-ocupacion', false]]],
 ];
 

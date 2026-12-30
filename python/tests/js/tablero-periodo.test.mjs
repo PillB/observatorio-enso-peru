@@ -265,6 +265,12 @@ test('lo que hay que saber de un número no se pierde al mirar un periodo: qué 
   assert.match(dengues.largo, /ahora, 20 en las unidades solo para dengue y 30 en otros servicios/);
 });
 
+test('en un periodo, las camas dicen qué parte estuvo libre en promedio; sin cuántas había cada día, no', () => {
+  const con = (mas) => { const f = filasDe(...['camas-disponibles', 'camas-uviclin-libres'].map((id) => fila(id, 'salud', 'camas', 30, { denominador: 100, serie: { desde: '2026-11-01', dias: 1, valores: dias(59, (k) => (k % 2 ? 20 : 40)), incompletos: 0, ...mas } }))); return conPeriodo(cincoTemas(f), f, 'semana').find((t) => t.id === 'sanitario').numeros.slice(0, 2).map((x) => x.extra); };
+  assert.deepEqual(con({ totales: dias(59, 200) }), ['15 %, prom.', '15 %, prom.'], 'cuatro días de 20 % y tres de 10 %: 15,7 %');
+  assert.deepEqual(con({}), ['prom.', 'prom.']);
+});
+
 test('una falla que empezó antes de medianoche es una sola, y dos fallas seguidas siguen siendo dos', () => {
   const con = (juntos) => enCada('luz', luz({ desde: '2026-11-28', dias: 1, valores: dias(31, (k) => 20 + (juntos.find((j) => j.dia === `2026-12-${String(k - 2).padStart(2, '0')}`)?.cuantos || 0)), juntos })).semana;
   const una = con([{ dia: '2026-12-25', cuantos: 1 }, { dia: '2026-12-26', cuantos: 65 }]);

@@ -2,6 +2,7 @@
 // decía cada número queda en ``deHoy``: con eso se calcula otro periodo, y nada de lo anterior se pierde.
 import { fmtNumber } from '../lib/format.js';
 import { aHoyDe, deSalud, loQueVa } from './a-hoy.js';
+import { sinSubir } from './cifras.js';
 import { colorDe } from './color-tema.js';
 import { cortesDe } from './cortes-periodo.js';
 import { capaDe, FALLECIDOS_DE } from './donde.js';
@@ -30,6 +31,12 @@ const NOMBRE = {
   alimentos: { que: 'de alimentos al día en el mercado mayorista de Lima, en promedio', corto: 'al día, en promedio', lejos: 'de alimentos al día', unidad: ' t' },
   papa: { que: 'el kilo de papa al por mayor en Lima, en promedio', corto: 'el kilo, en promedio' },
 };
+/** «28 %, prom.»: qué parte de las camas estuvo libre, en promedio. Sin cuántas había cada día, no se sabe y no se dice. */
+const OCUPADAS = { camas: 'camas-ocupacion', uviclin: 'camas-uviclin-ocupacion' };
+function conLibres(nombre, x, filas, p) {
+  const m = medidaDe(OCUPADAS[x.id]), t = m ? tramoEn(m, indicadorDe(m, 'PE', filas), filas, p.id) : { falta: true };
+  return t.falta ? nombre : { ...nombre, nota: `${sinSubir(100 - t.valor)} %, ${nombre.nota}` };
+}
 const nombreDe = (x) => NOMBRE[x.id] || { que: x.que.replace(/ en una semana$| en el año$| en 30 días$/, '') };
 
 const conMinimo = (nombre, { minimo }) => (minimo ? { ...nombre, que: `${nombre.que}, al menos` } : nombre);
@@ -88,7 +95,7 @@ function hastaHoy(x, tramo, filas, p) {
 function cuentaDe(x, filas, p) {
   const h = hechoDe(x), m = medidaDe(h?.medida || OTRA_MEDIDA[x.id] || medidaDelNumero(x)), i = m && indicadorDe(m, m.sitio || 'PE', filas);
   if (!i || x.formula) return null;
-  const cuenta = h ? deHechos(h, m, i, p) : { m: enPeriodo(m), tramo: hastaHoy(x, tramoEn(m, i, filas, p.id), filas, p), nombre: conMinimo(nombreDe(x), tramoEn(m, i, filas, p.id)) };
+  const cuenta = h ? deHechos(h, m, i, p) : { m: enPeriodo(m), tramo: hastaHoy(x, tramoEn(m, i, filas, p.id), filas, p), nombre: conMinimo(conLibres(nombreDe(x), x, filas, p), tramoEn(m, i, filas, p.id)) };
   return cuenta.tramo.falta ? null : cuenta;
 }
 /** Lo de hoy, al lado de un total de hechos o de un promedio. Una semana ya no es «hoy», y no se repite. */

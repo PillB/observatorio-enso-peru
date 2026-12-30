@@ -74,7 +74,7 @@ def test_la_primera_vez_abre_con_lo_que_suma_desde_noviembre_y_cada_boton_cambia
 
 def test_al_pie_del_tema_se_dice_en_cuantos_departamentos_esta_en_rojo(abre, dia_29):  # noqa: F811
     page, _ = abre(dia_29, ancho=1920, alto=1080, periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
-    expect(page.locator(".tb-tema").first.locator(".tb-de-cerca")).to_contain_text("diarrea, 5 dep.; hospitalizados por dengue")
+    expect(page.locator(".tb-tema").first.locator(".tb-de-cerca")).to_contain_text("En rojo: hospitalizados por dengue, 8 dep.")
 
 
 def test_en_una_portatil_los_departamentos_en_rojo_estan_en_la_ventana_del_tema(abre, dia_29):  # noqa: F811
@@ -123,7 +123,7 @@ def test_con_lo_que_va_hasta_hoy_la_pantalla_entra(abre, request, dia_29, ancho,
     page, _ = abre(_con_lo_de_hoy(dia_29), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     if sala:
         _en_sala(page)
-        expect(page.locator(".tb-tema").first).to_contain_text("Casos parciales desde el 1 nov, al 29 dic" if periodo == "hoy" else "en el año")
+        expect(page.locator(".tb-tema").first).to_contain_text("Casos parciales desde el 1 nov, al 29 dic" if periodo == "hoy" else "1 sem al 12 dic")
     expect(_numero(page, "dengue").locator("> b")).to_have_text("125.296")
     assert page.evaluate(ENCIMADOS) == [] and [x for x in _se_salen(page, ancho, sala) if x[0] != "ventana"] == []
     assert ancho < 640 or page.evaluate("document.documentElement.scrollHeight - innerHeight") <= (0 if sala else SE_PASABA.get((ancho, alto, letra, periodo), 0))
@@ -210,7 +210,7 @@ def test_en_la_sala_va_el_cambio_de_la_semana_y_no_alarga_la_pantalla(abre, requ
     _en_sala(page)
     expect(_numero(page, "dengue").locator(".tb-en-sala")).to_have_text("+11 %")
     expect(page.locator(".tb-comparado")).to_have_text("1 sem al 12 dic")
-    expect(page.locator(".tb-solo-sala.tb-cuando").first).to_have_text("Neumonía y diarrea: % al 5 dic; muertes, en el año")
+    expect(page.locator(".tb-tema").first).not_to_contain_text(re.compile("neumon|diarrea", re.I))
     sobra, antes = "document.documentElement.scrollHeight - innerHeight", page.evaluate("document.documentElement.scrollHeight - innerHeight")
     assert page.evaluate(ENCIMADOS) == []
     page.evaluate("document.querySelectorAll('.tb-kpi-pct').forEach(e => e.classList.remove('tb-kpi-pct'))")

@@ -1,7 +1,7 @@
 // Los cinco temas de «Frente externo» y sus números grandes. Agrupa las filas de modelo1.js, que siguen siendo el modelo: aquí no se
 // calcula ningún nivel. Funciones puras, sin HTML.
 //
-// Cada dato va en un solo tema. «Enfermedades» abre con dengue, leptospirosis, respiratorias y diarreas, cada una con sus casos de
+// Cada dato va en un solo tema. «Enfermedades» abre con dengue y leptospirosis, cada una con sus casos de
 // la semana y sus fallecidos del año, como lo pidió el dueño. En «Sistema sanitario» va lo que dice si alcanza la atención.
 import { fmtNumber } from '../lib/format.js';
 import { aHoyDe, deSalud, loQueVa, porQueNoSuma, semanaCorta } from './a-hoy.js';
@@ -243,11 +243,18 @@ const semanal = (id) => (_, filas) => {
 };
 
 /** ``aparte``: {corto, largo}, lo que hay que saber de un número en cualquier periodo: quién no informó, o lo que pasa ahora. Lo corto va en la tarjeta si la pantalla no es baja. */
+/** «27 % de 13.873»: 3781 camas libres son muchas o pocas según cuántas hay. Sin redondear hacia arriba: nunca promete una cama de más. */
+function deCuantas({ valor, denominador }) {
+  if (!denominador) return { corto: '', largo: '' };
+  const parte = sinSubir(valor / denominador * 100), de = `de ${fmtNumber(denominador)}`;
+  return { corto: `${parte} % ${de}`, largo: `${parte} % libre, ${de}` };
+}
 /** Las camas que informan los hospitales del MINSA y de las regiones: EsSalud y los privados no están, y se dice. */
 const enCamas = (id, familia, que, resto, subirEsPeor = false) => (_, filas) => {
   const i = dePais(filas.find((f) => f.id === 'salud')?.lista || [], familia), base = { id, que, certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i);
-  return dado(base, fmtNumber(i.valor), i.denominador ? `de ${fmtNumber(i.denominador)}` : '', i, { largo: juntos(i.denominador && `de ${fmtNumber(i.denominador)}`, resto), cambio: desdeAntes(i, subirEsPeor) });
+  const { corto, largo } = deCuantas(i);
+  return dado(base, fmtNumber(i.valor), corto, i, { largo: juntos(largo, resto), cambio: desdeAntes(i, subirEsPeor) });
 };
 /** Los departamentos sin una sola cama de UCI libre: el total del país puede ir en verde y esconderlos. Los que no tienen UCI (0 de 0) no cuentan. */
 const sinUci = (lista) => lista.filter((i) => i.familia === 'camas-uci-disponibles' && i.ambito.nivel === 'departamento' && vivo(i) && i.valor === 0 && i.denominador > 0).map((i) => i.ambito.nombre).sort((a, b) => a.localeCompare(b, 'es'));
@@ -316,7 +323,7 @@ const enVictimas = (peligro) => (_, filas) => {
 };
 
 export const NUMEROS = {
-  enfermedades: [['salud', semanal('dengue')], ['salud', semanal('leptospirosis')], ['enfermedades', semanal('neumonias')], ['enfermedades', semanal('diarreas')]],
+  enfermedades: [['salud', semanal('dengue')], ['salud', semanal('leptospirosis')]],
   inundacion: [['rios', enRios], ['lluvia', enLluvia], ['impacto', enVictimas('lluvias')]],
   huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['impacto', enVictimas('huaicos')]],
   servicios: [['agua', enAgua], ['transporte', enVias], ['luz', enLuz], ['alimentos', enAlimentos], ['alimentos', enPapa]],
@@ -324,9 +331,9 @@ export const NUMEROS = {
     ['salud', enCamasDengue], ['medicinas', enMedicinas]],
 };
 
-/** Lo que se ve al abrir el tema. El CDC cuenta todas las infecciones respiratorias solo en menores de 5; de toda la población, solo publica la
- * neumonía, y esa va en la primera vista, como lo pidió el dueño. */
-const DESPUES = { enfermedades: [['enfermedades', semanal('respiratorias')]] };
+/** Lo que se ve al abrir el tema. La neumonía y la diarrea estuvieron en la primera vista hasta el 30 de diciembre de 2026: el propietario pidió dejar ahí
+ * solo dengue y leptospirosis. El CDC cuenta todas las infecciones respiratorias solo en menores de 5. */
+const DESPUES = { enfermedades: ['neumonias', 'diarreas', 'respiratorias'].map((id) => ['enfermedades', semanal(id)]) };
 /** Si su fila no llegó, el número igual se nombra: «casos de dengue, sin dato» dice más que un hueco con el nombre del tema. */
 const cuentan = (lista = [], todas) => lista.map(([de, cuenta]) => { const x = cuenta(todas.find((f) => f.id === de) || { lista: [] }, todas); return x && { de, ...x }; }).filter(Boolean);
 

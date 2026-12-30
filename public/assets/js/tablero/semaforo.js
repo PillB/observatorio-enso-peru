@@ -12,7 +12,7 @@ import { deLejos } from './temas.js';
 import { diaLima, fechaCorta } from './tiempo.js';
 
 /** Los números de siempre que son una medida. Se arma con ``ya``, y así no puede decir otra cosa que el selector. */
-const DE_SIEMPRE = new Map([...MEDIDAS.filter((m) => m.ya).map((m) => [m.ya, m.id]), ['respiratorias', 'respiratorias-se']]);
+const DE_SIEMPRE = new Map([...MEDIDAS.filter((m) => m.ya).map((m) => [m.ya, m.id]), ...['neumonias', 'diarreas', 'respiratorias'].map((id) => [id, `${id}-se`])]);
 /** Una fórmula propia no lleva color: los cortes son de cada medida, y no de lo que alguien calculó con ella. Su id («f1») no es de ninguna. */
 export const medidaDelNumero = (x) => DE_SIEMPRE.get(x.id) || medidaDe(x.id)?.id || null;
 

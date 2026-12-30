@@ -49,8 +49,8 @@ test('sin el total de hoy, o si se quedó atrás, suma las semanas de su histori
 
 const pie = (l, periodo) => { const f = filasDe(l); return seVe(deQueFecha(conPeriodo(conSemaforo(cincoTemas(f), f), f, periodo)[0].numeros)); };
 test('en la sala, cada suma dice hasta qué día llega', () => {
-  const diarrea = SE({ id: 'diarreas-se:PE', nombre: 'Episodios de diarrea de la SE 49, del 06/12 al 12/12', serie: { desde: '2026-10-11', dias: 7, valores: VALORES.slice(0, 10), incompletos: 1 } });
-  assert.match(pie([SE(), TOTAL(), diarrea], 'hoy'), /^Casos parciales desde el 1 nov, al 29 dic; diarrea, al 19 dic/);
+  const lepto = SE({ id: 'leptospirosis-se:PE', nombre: 'Casos de leptospirosis de la SE 49, del 06/12 al 12/12', serie: { desde: '2026-10-11', dias: 7, valores: VALORES.slice(0, 10), incompletos: 1 } });
+  assert.match(pie([SE(), TOTAL(), lepto], 'hoy'), /^Casos parciales desde el 1 nov, al 29 dic; leptospirosis, al 19 dic/);
   const cerrada = { desde: '2026-10-11', dias: 7, valores: VALORES, incompletos: 0 };
   assert.match(pie([SE({ serie: cerrada })], 'hoy'), /^Casos desde el 1 nov, al 26 dic/);
 });
@@ -60,8 +60,7 @@ test('en la sala, la que no tiene su total se nombra aparte: su número es de un
   const dice = (...l) => pie(l, 'hoy');
   assert.equal(dice(SE(), TOTAL(), lepto), 'Casos parciales desde el 1 nov, al 29 dic; leptospirosis, solo la última semana');
   assert.equal(dice(SE(), TOTAL()), 'Casos parciales desde el 1 nov, al 29 dic');
-  assert.match(pie([SE(), TOTAL(), lepto], 'temporada'), /^Leptospirosis, solo la última semana; /, 'y no «en el año»');
-  assert.doesNotMatch(pie([SE(), TOTAL(), lepto], 'temporada'), /leptospirosis[^;]*en el año/i);
+  assert.equal(pie([SE(), TOTAL(), lepto], 'temporada'), 'Leptospirosis, solo la última semana', 'y no «en el año»');
   assert.match(dice(lepto), /^Casos de la última semana$/);
 });
 

@@ -8,6 +8,7 @@ import { CAPAS, enLugar, n, provinciasDe, ranking, TEMAS_CON_LUGAR } from './cap
 import { porZona } from './zonas-pais.js';
 import { enUno, giro, PALABRA, sinSubir } from './cifras.js';
 import { desglosa, dondeDe, loDelMapa, noSuma, porDepartamento } from './donde.js';
+import { soloEnDetalle } from './color-tema.js';
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
 import { cuantosMandan, explicaNivel, loTapado, rumboDelTema, sonVarios } from './nivel-tema.js';
@@ -133,7 +134,16 @@ function etiqueta({ id, titulo, color: c }, ahora) {
   return html`${porQue(c, ahora)}<button type="button" class="tb-tono" data-explica="tema:${id}">${c.mandan.length && sonVarios(c) ? html`<span>${cuantosMandan(c).cuantos}</span> ` : enPalabras(sinMarca(c))}${luz(c.rango, c.palabra, c.equipo)}${como}</button>`;
 }
 /** El cálculo del color de un tema, para el globo y para su ventana. */
-export const explicaTema = (t, ahora) => (t?.color ? explicaNivel(t.titulo, t.color, (x) => (x.turno ? turnoDe(x.hora) : cuandoFue(x.hora, ahora)), ahora) : null);
+export function explicaTema(t, ahora) {
+  if (!t?.color) return null;
+  const { titulo, lineas } = explicaNivel(t.titulo, t.color, (x) => (x.turno ? turnoDe(x.hora) : cuandoFue(x.hora, ahora)), ahora);
+  return { titulo, lineas: [...lineas, ...fueraDeLaCuenta(t)] };
+}
+/** Lo que no cuenta en el color también dice el suyo: si no, un rojo del detalle no se sabría sin abrirlo. */
+function fueraDeLaCuenta(t) {
+  const son = [...t.numeros, ...t.despues].filter(soloEnDetalle).map((x) => { const k = x.semaforo ? peorAdentro(x.semaforo) : 0; return `${x.que} (${x.semaforo ? nombreDe(x.semaforo).toLowerCase() : 'sin dato'}${k ? `; ${k} dep. en rojo` : ''})`; });
+  return son.length ? [['No cuentan: van solo en el detalle', `${son.join('; ')}.`]] : [];
+}
 
 /** Los números de un tema en dos columnas: lo que ya ocurre y lo que puede pasar. Si una está vacía, la otra usa su ancho. */
 const LADOS = [['Hoy', (x) => x.certeza === 'ocurre'], ['Proyección', (x) => x.certeza !== 'ocurre']];
@@ -157,17 +167,19 @@ function juntaPrecios(l) {
 }
 const enRojo = (l) => juntaPrecios(l.filter((x) => x.semaforo).map((x) => [x.que, x.semaforo.color === 'rojo', peorAdentro(x.semaforo)]).filter(([, todo, k]) => todo || k)
   .map(([que, todo, k]) => (todo ? enBreve(que) : `${enBreve(que)}, ${k} dep.`)));
+/** De lo que solo se ve al abrir el tema, lo que su tarjeta nombra si está en rojo. */
+const deLaTarjeta = ({ despues }) => despues.filter((x) => !soloEnDetalle(x));
 /** En la sala, los rojos que no se ven: los de un número a la vista que solo va en rojo en algunos departamentos, y cuántos hay sin número. */
 function rojosDeSala({ numeros, despues }) {
   const son = numeros.map((x) => [deLejos(x), x.semaforo ? peorAdentro(x.semaforo) : 0]).filter(([, k]) => k), nombrados = son.slice(0, NOMBRADOS - 1);
-  const mas = son.length - nombrados.length + enRojo(despues).filter((x) => / dep\.$/.test(x)).length; // los del país ya van en la cuenta del tema, «4 de 7»
+  const mas = son.length - nombrados.length + enRojo(deLaTarjeta({ despues })).filter((x) => / dep\.$/.test(x)).length; // los del país ya van en la cuenta del tema, «4 de 7»
   return [...nombrados.map(([que, k]) => `${que}, ${k} dep.`), mas && `${mas} más, solo en algunos dep.`].filter(Boolean).join('; ');
 }
 const DICE_ROJO = enPalabras('En rojo:');
 /** Una enfermedad con sus dos cambios ya no tiene sitio para decir cuántos departamentos están en rojo: van al pie del tema. */
 const enSusDeptos = (numeros) => numeros.filter((x) => sinSitio(x) && x.semaforo && peorAdentro(x.semaforo)).map((x) => `${deLejos(x)}, ${peorAdentro(x.semaforo)} dep.`);
 const rojosAparte = (t) => {
-  const l = [...enSusDeptos(t.numeros), ...enRojo(t.despues)], sala = rojosDeSala(t);
+  const l = [...enSusDeptos(t.numeros), ...enRojo(deLaTarjeta(t))], sala = rojosDeSala(t);
   return html`${l.length ? html`<p class="tb-tema-mas tb-de-cerca">${luz(3, 'En rojo:', true)}${DICE_ROJO} ${l.slice(0, NOMBRADOS).join('; ')}${l.length > NOMBRADOS ? ` y ${l.length - NOMBRADOS} más` : ''}</p>` : ''}${sala ? html`<p class="tb-solo-sala tb-cuando">${luz(3, 'En rojo:', true)}${DICE_ROJO} ${sala}</p>` : ''}`;
 };
 
