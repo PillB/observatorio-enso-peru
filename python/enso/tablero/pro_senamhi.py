@@ -137,6 +137,14 @@ def _expuesto(que: str, codigo: str, dia: date, cuenta: Counter, total: float) -
              "total": total, "nivelMinimo": alto, "fuente": "senamhi-sonics"}]
 
 
+def pasados(que: str, cuenta: dict[str, Counter]) -> list[str]:
+    """Departamentos donde la capa lista más de lo que hay en el padrón: en pantalla queda el total, y se dice. El 29 de diciembre de 2026
+    Loreto traía 147,7 km de vía en rojo y el MTC cuenta 129,9."""
+    totales = padrones()[que]["total"]
+    return [f"{department_names()[c]} lista {max(n.values()):.1f} y hay {totales[c]:g}" for c, n in sorted(cuenta.items())
+            if c in totales and max(n.values()) > totales[c] + 0.05]
+
+
 def dia_sonics(dia: date, hoy: date, eess: dict[str, Counter], km: dict[str, Counter]) -> tuple[list[dict], list[dict]]:
     """Los 25 departamentos de un día. Sin nada listado, el modelo no ve crecidas junto a centros de salud ni vías."""
     pronosticos, expuestos = [], []
@@ -211,6 +219,8 @@ def _estado(fallas: list[str], dias: int, primero: date | None, hoy: date, atras
 
 
 def sonics(pide: Callable[[str], bytes], hoy: date, ahora: str) -> Modelo:
+    sobran: set[tuple[str, str]] = set()
+
     def lee(capa: str, campos: str, tope: int = 0) -> list[dict]:
         return filas(pide(direccion(capa, campos, tope)), capa, campos)
 
@@ -219,9 +229,14 @@ def sonics(pide: Callable[[str], bytes], hoy: date, ahora: str) -> Modelo:
         cual = fecha(lee(rio, "fecha", 1), rio)
         a = salud(lee(f"dhi-seh-sonics:SONICS-EESS-PRONOSTICO-0{k}", "estubigeo,nivel"))
         b = vias(lee(f"dhi-seh-sonics:SONICS-VIAL-NACIONAL-PRONOSTICO-0{k}", "longitud,coddep,nivel"))
+        for que, cuenta in (("salud", a), ("vias", b)):
+            sobran.update((que, dicho) for dicho in pasados(que, cuenta))
         return cual, *(dia_sonics(cual, hoy, a, b) if cual >= hoy else ([], []))
 
-    return _junta("senamhi-sonics", "SENAMHI SONICS, crecidas de ríos", DIAS_SONICS, 1, dia, hoy, ahora)
+    modelo = _junta("senamhi-sonics", "SENAMHI SONICS, crecidas de ríos", DIAS_SONICS, 1, dia, hoy, ahora)
+    for que, dicho in sorted(sobran):
+        print(f"  senamhi-sonics: la capa pasa del padrón de {que}: {dicho}; queda el total")
+    return modelo
 
 
 def silvia(pide: Callable[[str], bytes], hoy: date, ahora: str) -> Modelo:

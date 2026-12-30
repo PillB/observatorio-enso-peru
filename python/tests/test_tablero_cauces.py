@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
 
 from test_expert_review import _contrast, _rgb
+from test_tablero_maqueta import ENCIMADOS
 from test_tablero_pantallas import abre, sitio  # noqa: F401
+from test_tablero_periodo import dia_29  # noqa: F401
 from test_tablero_personal import dia_real  # noqa: F401
 from tools import build_rios_tablero as brt
 from tools.build_rios_tablero import por_departamento, sin_relleno, tramos, una_grafia
@@ -194,6 +197,19 @@ def test_el_boton_dibuja_los_rios_y_al_acercar_salen_las_quebradas_y_no_pinta_un
     assert "Solo quebradas con nombre y de 5 km o más: faltan algunas conocidas" in pie
     page.locator(BOTON).click()
     assert page.locator(".tb-cauces, .tb-pie-cauces").count() == 0
+
+
+@pytest.mark.browser
+def test_los_rios_siguen_al_pasar_el_dengue_de_casos_a_por_habitante(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    page.locator("[data-capa='enfermedades'], [data-capa='dengue']").first.click()
+    page.locator(BOTON).click()
+    page.wait_for_selector(".tb-cauces .tb-rio", state="attached")
+    assert page.locator("path.tb-lider").get_attribute("data-depto") == "15"  # el que tiene más conserva su borde
+    assert page.evaluate(ENCIMADOS) == [] and page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+    page.locator("[data-gente]").click()
+    page.wait_for_selector("[data-gente][aria-pressed='true']")
+    assert page.locator(".tb-cauces .tb-rio").count() > 0 and page.locator(BOTON).get_attribute("aria-pressed") == "true"
 
 
 TRAZOS = """() => Object.fromEntries(['orilla-f', 'orilla-g', 'qda', 'rio', 'rio-a'].map((k) => {

@@ -466,9 +466,20 @@ def test_los_km_son_los_del_dia_de_hoy_y_no_los_de_la_capa_01():
 
 def test_un_modelo_sin_el_dia_de_hoy_es_un_hueco():
     ctx = contexto("2026-12-26T15:00:00Z")
-    ctx.capas["sonics-dia-3"] = [{"fecha": "2026-12-25Z"}]
-    with pytest.raises(FuenteCaida, match="no trae el día de hoy: sus capas son del 2026-12-23, 2026-12-24, 2026-12-25"):
+    ctx.capas.update({f"sonics-dia-{k}": [{"fecha": f"2026-12-{16 + k}Z"}] for k in range(1, 8)})
+    with pytest.raises(FuenteCaida, match="no trae el día de hoy: sus capas son del 2026-12-17, .*, 2026-12-23$"):
         s.vias(ctx)
+
+
+@pytest.mark.parametrize("empieza, motivo", [(26, None), (25, None), (24, "Modelo atrasado, del 24/12"), (23, "Modelo atrasado, del 23/12"), (20, "Modelo atrasado, del 20/12")])
+def test_un_modelo_sin_renovar_da_el_dia_de_hoy_y_dice_de_cuando_es(empieza, motivo):
+    """El 29 de diciembre la corrida era del 26: hoy estaba en la cuarta capa. Aquí salía sin dato y «Lo que viene» sí lo daba."""
+    ctx = contexto("2026-12-26T15:00:00Z")
+    ctx.capas.update({f"sonics-dia-{k}": [{"fecha": f"2026-12-{empieza + k - 1}Z"}] for k in range(1, 8)})
+    ctx.capas[f"sonics-vial-{27 - empieza}"] = [{"longitud": 1500, "coddep": "16", "departamen": "LORETO", "nivel": "Nivel 3"}]
+    pais = next(i for i in s.vias(ctx).indicadores if i["id"] == "vias-crecida:PE")
+    assert (pais["valor"], pais["motivo"], pais["estado"]) == (1.5, motivo, "atrasado" if motivo else "vigente")
+    assert (pais["datosHasta"], s.VIAS_ATRASO) == ("2026-12-26T05:00:00Z", 1)
 
 
 # --- 1.6.2: los dos ceros -------------------------------------------------------------------------------------------------------

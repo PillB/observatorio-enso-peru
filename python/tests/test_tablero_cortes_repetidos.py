@@ -72,6 +72,19 @@ def test_en_el_total_del_pais_el_repetido_no_suma_y_se_dice():
     assert (distinto, "volvió a anotar" in dice) == (antes + 1, False), "dos completos son dos cortes"
 
 
+def test_si_la_empresa_corrige_el_que_vale_el_otro_vuelve_a_contar():
+    """El repetido queda en la memoria: uno que empezó hace días ya no sale en la búsqueda corta y no se podría recuperar."""
+    ctx = _ctx({**CON_TABLA, **{k: _duplica(p, "079440", "079437", "INCOMPLETO") for k, p in AGUA.items()}}, AHORA)
+    assert "079437" not in ext_sunass._cortes(ctx)[0]
+    guardados = ctx.estado["sunass"]["cortes"]
+    assert "079437" in guardados
+    hace_dias = "2026-11-28T00:00:00Z"
+    guardados["079437"] |= {"inicio": hace_dias}
+    guardados["079440"] |= {"inicio": hace_dias, "motivo": "OTRO"}
+    ctx.pedir = lambda _clave, _url, sigue=ctx.pedir: re.sub(r"0794(37|40)", r"0693\1", sigue(_clave, _url).decode()).encode()
+    assert "079437" in ext_sunass._cortes(ctx)[0]
+
+
 def _tabla(**cambia) -> bytes:
     """La tabla de fichas con otra igual a la 079440, incompleta y con el código anterior."""
     filas = list(csv.DictReader(io.StringIO(CUERPO.decode("utf-8-sig"))))
