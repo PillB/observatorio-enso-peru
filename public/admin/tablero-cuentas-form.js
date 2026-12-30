@@ -43,7 +43,7 @@ export function formulario({ cuenta, real, envia, toca, vuelve }) {
   function actualiza() {
     const d = lee();
     form.querySelector('input[name="interno"]').disabled = !d.pantallas.length;
-    pon(resumen, h('strong', {}, 'Va a poder: '), `ver ${dichoVe(d).replace(/^./, (x) => x.toLowerCase())}. Cargar: ${d.roles.length ? dichoCarga(d) : 'nada'}.`.replace('ver no ve las pantallas', 'ninguna pantalla'),
+    pon(resumen, h('strong', {}, 'Va a poder: '), `ver ${dichoVe(d).replace(/^./, (x) => x.toLowerCase())}. Cargar: ${dichoCarga(d).replace('No carga nada', 'nada')}.`.replace('ver no ve las pantallas', 'ninguna pantalla'),
       leeSalud(d) && h('p', { class: 'tu-salud' }, h('strong', {}, 'Lee la salud del personal'), ` (totales por grupo). ${real ? 'Con datos reales, darla necesita la aprobación de una segunda persona, y la consola todavía no la tiene: el servidor no lo va a guardar.' : 'Délo solo a quien lo necesita para su trabajo: queda marcado en la lista y en el registro.'}`));
   }
 

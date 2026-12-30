@@ -43,6 +43,7 @@ import { abrirDetalle, cierraDetalle, dichoEjemplo, ejemplo } from './piezas.js'
 import { anfitrion } from './publico.js';
 import { agravantes } from './reciente.js';
 import { pintor } from './redibujo.js';
+import { pedido } from './pedido.js';
 import { paraSala, sala } from './sala.js';
 import { periodoDe } from './periodo.js';
 import { conColorEn, conPeriodo } from './periodo-temas.js';
@@ -89,6 +90,11 @@ const propios = avances({
 const sitio = lecturas({
   pide: (documento, signal) => fetch(new URL(documento, new URL('../../../tablero/', import.meta.url)), { signal, cache: 'no-cache' }),
   avisa: () => dibuja(c.estado()),
+});
+/** «Pedir datos»: solo sale si la cuenta lo tiene. La cuenta va con el pedido, para no gastar el turno de otra que entró en otra pestaña. */
+const datos = pedido({
+  pide: (method, signal) => fetch(`${API}actualizacion`, { method, signal, cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(cuenta ? { 'X-Tablero-Usuario': cuenta } : {}) }, ...(method === 'POST' ? { body: '{}' } : {}) }),
+  dialogo: $('#detalle'), abre: (titulo, cuerpo) => abre(titulo, cuerpo, {}), hora: () => ahora(), avisa: () => alDia(),
 });
 let lector = null; // avisos-oficiales.js, que llega aparte: trae consigo el mapa de alertas del sitio
 const banda = cinta({ raiz: $('#cinta') });
@@ -193,8 +199,8 @@ function cabecera(v, e, enPanel) {
   const frase = FRASE[pantallaActual()](v);
   return html`<header class="tb-cab"><div class="tb-cab-1"><h1${String(frase).length > LARGA ? html` class="tb-larga"` : ''}>${frase}</h1>${alLado(v)}${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
     <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${lasQueVe(e.acceso).map((n) => pestana(n, PANTALLAS[n].href, PANTALLAS[n].nombre))}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
-    <div class="tb-botones">${modo.activo() ? '' : propia.boton()}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${deSala()}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
-    <div class="tb-avisos" role="status">${[...porQueOtra(e.acceso, pedida(), location.hash), ...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : propia.avisos())].map((a) => html`<p>${a}</p>`)}</div></header>`;
+    <div class="tb-botones">${modo.activo() ? '' : html`${propia.boton()}${datos.boton(e)}`}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${deSala()}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
+    <div class="tb-avisos" role="status">${[...porQueOtra(e.acceso, pedida(), location.hash), ...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : [...propia.avisos(), ...datos.avisos(e)])].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
 
 /** La subpestaña de detalle que pide la dirección. Se arma solo si se mira. */
@@ -414,6 +420,7 @@ const cierre = salida({
 function salir() {
   const { sesion, porque } = c.estado();
   c.olvida(); // primero se oculta; el servidor puede tardar
+  datos.olvida();
   expira = null;
   dibuja(c.estado());
   $('#ingreso-error').textContent = '';
@@ -455,6 +462,7 @@ const ACCIONES = {
   pausa: () => modo.pausa(),
   detiene: () => banda.pausa(),
   imprimir: () => window.print(),
+  ...datos.acciones,
   ...propia.acciones,
   salir,
   cerrar: () => cierraDetalle($('#detalle')),
