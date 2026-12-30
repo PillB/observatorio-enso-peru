@@ -163,10 +163,15 @@ def _hace_un_anio(cual: str, dias: list[date]) -> dict:
     return {"haceUnAno": hace} if any(n is not None for n in hace) else {}
 
 
+def _ubicados(cuenta: Cuenta) -> list[tuple[date, str]]:
+    """(día, departamento) de cada hecho. Uno con un código que no existe no se ubica: con él, el sitio rechazaría el documento entero."""
+    valen = set(departamentos())
+    return [(d, dep) for d, deps in zip(cuenta.dias, cuenta.donde) for dep in deps if dep in valen]
+
+
 def _por_depto(cuenta: Cuenta, fin: date) -> dict:
     """``{"deptos": {"desde", "son": {código: [los de cada día]}}}``, o nada si no se sabe dónde fue ninguno."""
-    valen = set(departamentos())  # un código que no existe haría rechazar el documento entero
-    suyos = [(d, dep) for d, deps in zip(cuenta.dias, cuenta.donde) if INICIO <= d < fin for dep in deps if dep in valen]
+    suyos = [(d, dep) for d, dep in _ubicados(cuenta) if INICIO <= d < fin]
     if not suyos:
         return {}
     van, desde = Counter(suyos), min(d for d, _ in suyos)
