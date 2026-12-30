@@ -5,7 +5,7 @@ import { fmtNumber } from '../../lib/format.js';
 import { mapaPais } from '../mapa.js';
 import { chip, enlace } from '../piezas.js';
 import { fechaConAno, fechaCorta } from '../tiempo.js';
-import { capa, conjuntoDe, conRango, CRITICO, cuesta, deCuanto, deQuienDepende, DICHO, enConjunto, enCuantos, enLata, enLimite, frase, lista, losDelLimite, lugar, motivo, nivelConjunto, NOMBRE_COSTO, partes, pct, porCiudad, precio, primero, puntos, sinColor, sinCosto, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
+import { capa, conjuntoDe, conRango, CRITICO, cuesta, deCuanto, deQuienDepende, diaDe, DICHO, enConjunto, enCuantos, enLata, enLimite, frase, lista, losDelLimite, lugar, motivo, nivelConjunto, NOMBRE_COSTO, partes, pct, porCiudad, precio, primero, puntos, sinColor, sinCosto, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
 
 const fuente = (doc, id) => doc.fuentes.find((f) => f.id === id);
 const deCuando = (doc, id, ahora) => { const f = fuente(doc, id); return html`${vigente(f, ahora) ? '' : chip('atrasado', 'Atrasado')} ${enlace(f.url, f.institucion)}, al ${fechaCorta(f.datosHasta)}`; };
@@ -110,7 +110,7 @@ const porque = (l) => (l.length ? html`<details class="ali-porque"><summary>Sin 
 const selector = (doc, v) => html`<label class="ali-elige">Ver en el mapa <select name="vista">${vistas(doc).map((x) => html`<option value="${x.id}" ${x.id === v.id ? html`selected` : ''}>${x.nombre}</option>`)}</select></label>`;
 
 function mapa(e) {
-  const { doc, geo } = e, v = vistas(doc).find((x) => x.id === e.elegida) ?? vistas(doc)[0], c = capa(doc, v, e.marcado), [que, unidad] = titulo(v);
+  const { doc, geo } = e, v = vistas(doc).find((x) => x.id === e.elegida) ?? vistas(doc)[0], c = capa(doc, v, e.marcado), [que, unidad] = titulo(doc, v);
   const dibujo = geo.pais ? mapaPais(c, geo.pais) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). Las tablas están completas.` : 'Cargando el mapa…'}</p>`;
   const alto = [...c.deptos].sort((a, b) => b[1].tramo - a[1].tramo)[0];
   return {
@@ -146,21 +146,21 @@ function alimentos({ doc, ahora }) {
   return {
     junto: '', resumen: () => doc.alimentos.slice(0, 3).map((x) => [x.n, x.mes === null ? 'sin dato' : `${pct(x.mes)} en el mes`]),
     cuerpo: html`<p class="tb-nota">Mercados minoristas de ${doc.ciudades} ciudades, hasta el ${fechaCorta(fuente(doc, 'precio').datosHasta)}. No es un promedio de todo el Perú. Del mayor al menor aumento del mes. <b>Falta el pescado:</b> todavía no está en esta página, y eso no quiere decir que no haya subido.</p>${comoLeer(doc)}
-      <div class="ali-corre" role="region" tabindex="0" aria-label="Alimentos, del que más subió al que menos"><table class="tb-tabla ali-tabla"><thead><tr><th scope="col">Alimento</th><th scope="col">Semana<small>frente a la anterior (promedio)</small></th><th scope="col">Mes<small>dic frente a nov</small></th><th scope="col">Año<small>frente a dic anterior</small></th><th scope="col">Precio<small>S/ por kg</small></th></tr></thead><tbody>${doc.alimentos.map(fila)}</tbody></table></div>
+      <div class="ali-corre" role="region" tabindex="0" aria-label="Alimentos, del que más subió al que menos"><table class="tb-tabla ali-tabla"><thead><tr><th scope="col">Alimento</th><th scope="col">Semana<small>frente a la anterior (promedio)</small></th><th scope="col">Mes<small>al ${diaDe(doc, 'precio')}, frente a nov</small></th><th scope="col">Año<small>frente a dic anterior</small></th><th scope="col">Precio<small>S/ por kg</small></th></tr></thead><tbody>${doc.alimentos.map(fila)}</tbody></table></div>
       <p class="tb-nota">* Frente al 18 al 30 de noviembre: la serie empieza ahí. ${deCuando(doc, 'carnes', ahora)}</p>`,
   };
 }
 
 /** Las tres secciones, como las pide la vista de la persona (docs/tablero/subpestanas.md). */
 export const secciones = (e, visibles) => ({ 'ali-criticas': criticas(e, visibles), 'ali-mapa': mapa(e), 'ali-alimentos': alimentos(e) });
-export const titular = ({ doc, ahora }) => { const f = fuente(doc, 'precio'); return html`${frase(doc)}${vigente(f, ahora) ? '' : html` <span class="ali-viejo">Al ${fechaCorta(f.datosHasta)}, sin actualizar desde entonces.</span>`}`; };
+export const titular = ({ doc, ahora }) => { const f = fuente(doc, 'precio'); const al = fechaCorta(f.datosHasta); return html`${vigente(f, ahora) ? html`<b>Precios al ${al}; hoy pueden ser otros.</b>` : html`<span class="ali-viejo">Al ${al}, sin actualizar desde entonces.</span>`} ${frase(doc)}`; };
 
 // --- Un departamento --------------------------------------------------------------------------------------------------------
 
 const NOTAS = { pocos: 'pocos días' };
 const delMes = (x) => (NOTAS[x.nota] ? html`<small>${NOTAS[x.nota]}</small>` : html`${cambio(x.mes)}${ast(x)}`);
 const filaDe = (x) => html`<tr><th scope="row">${x.n}${lata(x)}</th><td>${delMes(x)}</td><td>${cambio(x.anual)}</td><td>${x.precio === null ? SIN : precio(x.precio)}</td></tr>`;
-const precios = (d) => (d.alimentos.length ? html`<div class="ali-corre" role="region" tabindex="0" aria-label="Precios de ${DEP_NAMES[d.codigo]}"><table class="tb-tabla ali-tabla"><thead><tr><th scope="col">Alimento</th><th scope="col">Mes<small>dic frente a nov</small></th><th scope="col">Año<small>frente a dic anterior</small></th><th scope="col">Precio<small>S/ por kg</small></th></tr></thead><tbody>${d.alimentos.map(filaDe)}</tbody></table></div>` : html`<p>${motivo(d)[0].toUpperCase()}${motivo(d).slice(1)}.</p>`);
+const precios = (doc, d) => (d.alimentos.length ? html`<div class="ali-corre" role="region" tabindex="0" aria-label="Precios de ${DEP_NAMES[d.codigo]}"><table class="tb-tabla ali-tabla"><thead><tr><th scope="col">Alimento</th><th scope="col">Mes<small>al ${diaDe(doc, 'precio')}, frente a nov</small></th><th scope="col">Año<small>frente a dic anterior</small></th><th scope="col">Precio<small>S/ por kg</small></th></tr></thead><tbody>${d.alimentos.map(filaDe)}</tbody></table></div>` : html`<p>${motivo(d)[0].toUpperCase()}${motivo(d).slice(1)}.</p>`);
 /** Condimentos que no son la comida de todos los días: se decidió que no salgan en esta pantalla. */
 const CONDIMENTO = /^(aj[ií]|rocoto|pimiento|p[aá]prika)(\s|$)/i;
 /** Un cultivo que se triplica en un año casi siempre parte de muy poco o de un registro cambiado: se muestra y se dice que falta verificarlo. */
@@ -174,7 +174,7 @@ export function departamento({ doc, depto, ahora }) {
   const d = doc.departamentos.find((x) => x.codigo === depto), orden = [...doc.departamentos].sort((a, b) => DEP_NAMES[a.codigo].localeCompare(DEP_NAMES[b.codigo], 'es'));
   return html`<header class="ali-cab"><h2 tabindex="-1">${DEP_NAMES[depto]}</h2><label>Departamento <select name="depto">${orden.map((x) => html`<option value="${x.codigo}" ${x === d ? html`selected` : ''}>${DEP_NAMES[x.codigo]}</option>`)}</select></label>
     <span class="tb-nota">${resumenDe(d)}</span></header>
-    <div class="ali-fichas"><section class="tb-panel ali-ficha"><h3>Precio al consumidor de los alimentos</h3>${precios(d)}<p class="tb-pie">${deCuando(doc, 'precio', ahora)}${d.hasta ? html`. <b>En ${DEP_NAMES[depto]}, ${ultimoPrecio(d)}</b>` : ''}</p></section>
+    <div class="ali-fichas"><section class="tb-panel ali-ficha"><h3>Precio al consumidor de los alimentos</h3>${precios(doc, d)}<p class="tb-pie">${deCuando(doc, 'precio', ahora)}. Carnes: ${deCuando(doc, 'carnes', ahora)}${d.hasta ? html`. <b>En ${DEP_NAMES[depto]}, ${ultimoPrecio(d)}</b>` : ''}</p></section>
     <section class="tb-panel ali-ficha"><h3>Producción agrícola de alimentos</h3>${produccion(d.produccion)}<p class="tb-pie">${deCuando(doc, 'produccion', ahora)}</p></section></div>`;
 }
 

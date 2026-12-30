@@ -134,15 +134,18 @@ const PINTA = { conjunto: (d) => pintaConjunto(d), presion: (d) => pintaPresion(
 /** Una capa con la forma que dibuja mapa.js, con la cifra de cada departamento encima. ``marcado``: el que se tocó, con borde grueso. */
 export function capa(doc, v, marcado) {
   const deptos = new Map(doc.departamentos.map((d) => [d.codigo, PINTA[v.tipo](d, v)]).filter(([, x]) => x).map(([c, x]) => [c, { ...x, temas: [1], lider: v.tipo !== 'presion' && c === marcado }]));
-  return { id: `alimentos-${v.id || 'conjunto'}`, titulo: titulo(v)[0], niveles: 'temas', maximo: 100, deptos, finos: new Map() };
+  return { id: `alimentos-${v.id || 'conjunto'}`, titulo: titulo(doc, v)[0], niveles: 'temas', maximo: 100, deptos, finos: new Map() };
 }
-/** Título y unidad del mapa: qué se mide, dónde y contra qué. */
-export function titulo(v) {
+/** «28 dic»: hasta qué día llega una fuente. Va junto a cada cifra del mes, o el promedio se lee como el precio de hoy. */
+export const diaDe = (doc, id) => fechaCorta(doc.fuentes.find((f) => f.id === id).datosHasta);
+/** Título y unidad del mapa: qué se mide, dónde, contra qué y hasta qué día. */
+export function titulo(doc, v) {
+  const dia = diaDe(doc, v.tipo === 'envio' ? 'lima' : 'precio');
   return {
-    presion: ['Presión sobre los alimentos, por departamento', 'Puntos de 0 a 100: alza del costo de alimentos básicos en el mes y baja de la producción en un año'],
-    conjunto: [`${NOMBRE_COSTO}, por departamento`, 'Variación en %, diciembre frente a noviembre'],
-    precio: [`${v.alimento}: precio al consumidor, por departamento`, 'Cambio en %, promedio de diciembre frente a noviembre'],
-    envio: [`${v.alimento} que cada departamento envía a Lima`, 'Diferencia en miles de toneladas, frente a los mismos días del año anterior'],
+    presion: ['Presión sobre los alimentos, por departamento', `Puntos de 0 a 100: alza del costo de alimentos básicos en el mes, al ${dia}, y baja de la producción en un año`],
+    conjunto: [`${NOMBRE_COSTO}, por departamento`, `Variación en %, del 1 al ${dia} frente a noviembre`],
+    precio: [`${v.alimento}: precio al consumidor, por departamento`, `Cambio en %, promedio del 1 al ${dia} frente a noviembre`],
+    envio: [`${v.alimento} que cada departamento envía a Lima`, `Diferencia en miles de toneladas, del 1 al ${dia} frente a los mismos días del año anterior`],
   }[v.tipo];
 }
 /** Los departamentos sin color de esta vista, con su motivo. */
@@ -173,7 +176,7 @@ export const vistaDe = (c) => clave(c.alimento) + (c.tipo === 'envio' ? '-a-lima
 export function frase(doc) {
   const alzas = doc.criticas.filter((c) => c.tipo !== 'envio').map((c) => `${c.alimento.toLowerCase()} en ${c.ciudad || DEP_NAMES[c.departamento]} ${pct(c.cambio)}`);
   const callados = sinCosto(doc), criticos = enConjunto(doc).filter(([, x]) => nivelConjunto(x) === 2).map(([c]) => DEP_NAMES[c]);
-  const dicho = [criticos.length && `Costo de alimentos básicos en nivel crítico: ${lista(criticos)}`, alzas.length && `Precio al consumidor en un mes: ${lista(alzas)}`].filter(Boolean);
+  const dicho = [criticos.length && `Costo de alimentos básicos en nivel crítico: ${lista(criticos)}`, alzas.length && `En un mes: ${lista(alzas)}`].filter(Boolean);
   return [dicho.length ? `${dicho.join('. ')}.` : 'Ningún alimento pasó los umbrales de esta página.', callados.length && `Sin dato: ${lista(callados)}.`].filter(Boolean).join(' ');
 }
 

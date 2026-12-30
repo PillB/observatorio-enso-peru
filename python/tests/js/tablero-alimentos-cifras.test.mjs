@@ -305,6 +305,9 @@ test('la fecha de cada fuente es la misma en todas partes, y la página no la ca
   const c = cotejo('fechas'), dia = (id) => `${Number(CRUDO.fuentes.find((f) => f.id === id).datosHasta.slice(8))} dic`, s = pinta('');
   c.igual('tarjetas', plano(s['ali-criticas'].cuerpo).match(/al (\d+ dic)$/)[1], dia('precio'));
   c.igual('lista', plano(s['ali-alimentos'].cuerpo).match(/hasta el (\d+ dic)/)[1], dia('precio'));
+  c.igual('titular, lo primero', plano(titular({ doc: DOC, ahora: AHORA })).startsWith(`Precios al ${dia('precio')}; hoy pueden ser otros.`), true);
+  for (const [vista, fuente] of [['', 'precio'], ['presion', 'precio'], ['limon', 'precio'], ['arroz-a-lima', 'lima']]) c.igual(`mapa ${vista}`, /<p class="tb-nota">([^<]*)</.exec(pinta(vista)['ali-mapa'].cuerpo)[1].includes(`al ${dia(fuente)}`), true);
+  for (const [donde, h] of [['lista', s['ali-alimentos'].cuerpo], ['detalle', departamento({ doc: DOC, depto: '15', ahora: AHORA })]]) c.igual(`columna del mes, ${donde}`, plano(h).includes(`Mes al ${dia('precio')}, frente a nov`), true);
   c.igual('arroz', plano(s['ali-criticas'].cuerpo).match(/t del 1 al (\d+ dic)/)[1], dia('lima'));
   c.igual('nota del costo', plano(nota(DOC, 'conjunto').lineas.at(-1)[1]).match(/al (\d+ dic)/)[1], dia('precio'));
   c.igual('método', plano(metodo(DOC)).includes(`mercados mayoristas de Lima (se abre en otra pestaña) (al ${dia('lima')}`), true);
