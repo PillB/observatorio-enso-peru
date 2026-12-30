@@ -213,8 +213,16 @@ test('lo publicado no presenta como abierto lo que nadie confirmó', () => {
   for (const id of ['pun-01', 'pun-02', 'tac-02', 'lam-01']) assert.equal(de(id).estado, 'limitada', `${id}: no es un paso libre`);
   for (const id of ['caj-01', 'caj-02', 'huc-01', 'sma-01', 'lam-02', 'lib-01']) assert.equal(de(id).estado, 'duda', `${id}: nadie lo confirmó estos días`);
   assert.match(de('pun-02').aviso, /Cortada/);
-  assert.match(de('moq-01').ojo, /deducción nuestra/);
-  for (const id of ['piu-01', 'aqp-01', 'aqp-02', 'pun-02', 'moq-01', 'cen-01', 'cen-02']) assert.ok(de(id).ojo, `${id}: sin su advertencia`);
+  for (const id of ['moq-01', 'tac-01']) assert.match(de(id).ojo, /deducción nuestra/, id);
+  for (const id of ['piu-01', 'aqp-01', 'aqp-02', 'pun-02', 'moq-01', 'tac-01', 'cen-01', 'cen-02', 'atu-gambetta-panamericana']) assert.ok(de(id).ojo, `${id}: sin su advertencia`);
   for (const id of ['cen-01', 'cen-02', 'cen-03', 'cen-04', 'cen-05']) assert.equal(de(id).estado, 'previsto', `${id}: la vía principal reabrió`);
   for (const id of ['pun-02', 'caj-01', 'tac-01', 'lam-02']) assert.equal(de(id).oficial, false, id);
+});
+
+test('lo publicado: los 20 puntos que la ATU dibujó están, cada uno con su mapa como fuente', () => {
+  const doc = publicada(), atu = doc.rutas.filter((r) => r.fuentes.includes('atu-mapas')), de = (id) => atu.find((r) => r.id === id);
+  assert.match(doc.fuentes['atu-mapas'].url, /^https:\/\/x\.com\/ATU_GobPeru\//);
+  assert.equal(atu.length, 19, 'Castilla y Dos de Mayo van juntas: 19 rutas, 20 puntos');
+  assert.deepEqual(de('atu-pesquero').sentidos, [{ hacia: 'De sur a norte', por: ['Av. Pachacútec', 'Av. Unión', 'Av. Salvador Allende'] }]);
+  assert.match(doc.faltan['15'], /21 puntos.*20/);
 });

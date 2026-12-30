@@ -25,7 +25,7 @@ Hasta las 17:41. Las notas se leyeron en la web; ninguna trae coordenadas.
 
 | Dónde | Qué hay | Qué falta |
 |---|---|---|
-| Lima y Callao, buses | La ATU anunció 21 puntos el 23 y 24 de diciembre | Las notas que se pudieron leer describen 18 |
+| Lima y Callao, buses | La ATU anunció 21 puntos el 23 y 24 de diciembre y [publicó sus mapas](https://x.com/ATU_GobPeru/status/2135749073952981391) el 23 | Los mapas muestran 20, y están los 20. El que falta no se pudo identificar |
 | Lima, corredores y Metropolitano | Desvíos y recortes anunciados del 20 al 22 de diciembre | En los corredores la nota nombra algunas calles y termina en «entre otras»: la página lo dice |
 | Los otros 23 departamentos | Se buscó en los 23. 19 tienen al menos una ruta o la ven pasar | Amazonas, Áncash, Loreto y Tumbes no tienen ninguna; en Áncash y Tumbes, Sutran tiene grupos de rutas que no se pudieron leer |
 | Cierres sin desvío | 21, con su fuente | Uno más, Tarapoto a Yurimaguas, no se publica: no quedó una dirección que se pueda abrir |
@@ -34,9 +34,9 @@ El [mapa de Sutran](https://alertasviales.sutran.gob.pe/) dibuja 20 grupos de ru
 
 ## Por qué no se dibuja el recorrido
 
-La página dice las calles y los pueblos por donde se va, y marca dónde está el cierre: el centro del distrito o de la provincia, no el punto exacto. No dibuja la línea. Ninguna fuente publica sus coordenadas, y las calles de OpenStreetMap, con las que se podría trazar, no respondieron el 30 de diciembre. Una línea hecha a ojo podría mandar a alguien por la calle que no es.
+La página dice las calles y los pueblos por donde se va, y marca dónde está el cierre: el centro del distrito o de la provincia, no el punto exacto. No dibuja la línea. Ninguna fuente publica sus coordenadas: los mapas de la ATU son dibujos, no datos. Una línea hecha a ojo podría mandar a alguien por la calle que no es.
 
-Cuando se tracen, cada línea dirá «trazado nuestro» y «© colaboradores de OpenStreetMap», y la ruta cuya descripción no aclare una calle se quedará sin línea.
+El trazado sobre las calles de OpenStreetMap se revisa aparte y entrará en otro cambio. Entonces cada línea dirá «trazado nuestro» y «© colaboradores de OpenStreetMap», y la ruta cuya descripción no aclare una calle se quedará sin línea.
 
 ## Cómo se dice qué tan al día está
 
@@ -52,7 +52,9 @@ Cuando se tracen, cada línea dirá «trazado nuestro» y «© colaboradores de 
 
 - **Lo que no viene de una autoridad dice «no oficial».** Es el caso de las rutas que dan gremios, vecinos o la prensa.
 - **Toda restricción va junto a la ruta.** `aviso` la dice en 60 letras o menos y sale en la lista, al lado del nombre, y al pasar por la marca. `ojo` la explica y sale antes que el recorrido, en la ventana y en la tabla. Una ruta con uno lleva el otro. Ejemplo: en Piura se mandó a la gente al puente Bolognesi, pero el plan de la ciudad lo cierra desde 1900 m³/s y el río pasó esa medida. La página no lo presenta como paso seguro.
-- **Lo que dedujimos se dice.** Que las rocas de Cocachacra o las obras de Santa Rosa estén en una ruta sale de su kilómetro, no de una nota.
+- **Si la misma entidad dice dos cosas, van las dos.** En el bypass de Gambetta con la Panamericana Norte, el mapa de la ATU da un sentido y el texto de su nota, el contrario. La página lo dice y pide confirmarlo.
+- **Una ruta puede pasar por donde otra pide no ir.** De Ilo a El Fiscal, el mapa solo muestra la Costanera Norte, que la Policía recomendó evitar el 30 de diciembre. La ruta de Ilo a Tacna lo advierte.
+- **Lo que dedujimos se dice.** Que las rocas de Cocachacra o las obras de Santa Rosa estén en una ruta sale de su kilómetro, no de una nota. Que la ruta de Ilo a Tacna use la Costanera Norte sale del mapa.
 - **Una ruta del reporte del MTC va como la escribió el MTC.** La ventana dice que no se revisó si en ella hay otro cierre.
 - **Un departamento sin rutas dice cuándo se buscó.** Que no salga ninguna no prueba que no exista.
 

@@ -36,7 +36,7 @@
   "12": "El mapa de Sutran tiene además un grupo de rutas llamado «Dv. Las Vegas - Tarma - La Merced - Satipo», que no se pudo leer.",
   "13": "El mapa de Sutran tiene además un grupo de rutas llamado «La Libertad», que no se pudo leer.",
   "14": "El mapa de Sutran tiene además un grupo de rutas llamado «Lambayeque (Puente Reque)», que no se pudo leer.",
-  "15": "La ATU anunció 21 puntos para los buses; las notas que se pudieron leer describen 18.",
+  "15": "La ATU anunció 21 puntos para los buses; sus mapas muestran 20, y aquí están los 20.",
   "20": "El mapa de Sutran tiene además un grupo de rutas llamado «Tumbes - Piura», que no se pudo leer.",
   "22": "El mapa de Sutran tiene además un grupo de rutas llamado «San Martín», que no se pudo leer.",
   "24": "El mapa de Sutran tiene además un grupo de rutas llamado «Tumbes - Piura», que no se pudo leer."
@@ -61,6 +61,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -76,7 +78,7 @@
     {
      "hacia": "Ambos sentidos",
      "por": [
-      "Parte superior, sin bajar al paso a desnivel"
+      "Parte superior de la av. Tingo María"
      ]
     }
    ],
@@ -84,10 +86,11 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
-   ],
-   "nota": "Las notas que resumen el plan no dejan claro el nombre de la avenida."
+   ]
   },
   {
    "id": "atu-la-marina-brasil",
@@ -119,6 +122,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -143,6 +148,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -173,6 +180,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -198,6 +207,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -221,6 +232,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -236,8 +249,6 @@
     {
      "hacia": "Ambos sentidos",
      "por": [
-      "Av. Nicolás de Piérola",
-      "Av. La Unión",
       "Parte superior de la av. Pachacútec"
      ]
     }
@@ -246,16 +257,45 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
-   ]
+   ],
+   "nota": "Así lo dibuja el mapa de la ATU. Las notas de prensa nombran además las avenidas Nicolás de Piérola y La Unión, sin decir en cuál de los pasos de esta avenida."
+  },
+  {
+   "id": "atu-pesquero",
+   "tipo": "desvio",
+   "estado": "previsto",
+   "lugar": "Pesquero, en la av. Pachacútec",
+   "codigo": "150143",
+   "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
+   "sentidos": [
+    {
+     "hacia": "De sur a norte",
+     "por": [
+      "Av. Pachacútec",
+      "Av. Unión",
+      "Av. Salvador Allende"
+     ]
+    }
+   ],
+   "vehiculos": "Buses y combis del transporte público regular",
+   "emisor": "ATU",
+   "fecha": "2026-12-23",
+   "fuentes": [
+    "atu-mapas",
+    "atu-cronica"
+   ],
+   "nota": "Sale en el mapa de la ATU y no en las notas de prensa. El mapa no dibuja un desvío de norte a sur."
   },
   {
    "id": "atu-separadora-el-sol",
    "tipo": "desvio",
    "estado": "previsto",
    "lugar": "Av. Separadora Industrial con la av. El Sol",
-   "codigo": "1501",
+   "codigo": "150142",
    "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
    "sentidos": [
     {
@@ -271,6 +311,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -280,7 +322,7 @@
    "tipo": "desvio",
    "estado": "previsto",
    "lugar": "Av. Separadora Industrial con la av. Juan Velasco Alvarado",
-   "codigo": "1501",
+   "codigo": "150142",
    "porque": "Si el agua se acumula en el paso a desnivel o en la vía",
    "sentidos": [
     {
@@ -296,6 +338,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -321,6 +365,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -344,6 +390,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -367,6 +415,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -390,6 +440,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -413,6 +465,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -445,6 +499,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -469,6 +525,8 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
    ]
@@ -499,9 +557,13 @@
    "emisor": "ATU",
    "fecha": "2026-12-24",
    "fuentes": [
+    "atu-mapas",
+    "atu-cronica",
     "atu-andina",
     "atu-infobae"
-   ]
+   ],
+   "aviso": "El mapa y el texto de la ATU no dan el mismo sentido",
+   "ojo": "Las notas mandan por las calles Copacabana y Playa Hermosa a quien va hacia Ancón. En el mapa de la ATU, ese rodeo es para quien va de norte a sur. Aquí va lo escrito: confirme el sentido antes de ir."
   },
   {
    "id": "corredor-morado-ricardo-palma",
@@ -1045,8 +1107,12 @@
     "radiouno-1228",
     "elbuho-1229",
     "elperuano-1229",
-    "radiouno-1230"
+    "radiouno-1230",
+    "prensaregional-1230",
+    "infobae-1227"
    ],
+   "aviso": "Revise antes el tramo de Ilo a El Fiscal",
+   "ojo": "El 30 de diciembre la Policía recomendó no ir por la Costanera Norte, entre Ilo y Punta de Bombón, por deslizamientos. Esa es la vía que el mapa muestra entre Ilo y El Fiscal: que esta ruta la use es una deducción nuestra, porque la fuente solo nombra los pueblos. Además, el 26 de diciembre Sutran tenía una restricción por caída de rocas en Cocachacra, km 1032, y no se encontró un aviso de que se haya levantado.",
    "nota": "El MTC confirma el cierre, que calcula en un mes o mes y medio; la ruta la recomienda la prensa."
   },
   {
@@ -1886,6 +1952,16 @@
   }
  ],
  "fuentes": {
+  "atu-mapas": {
+   "medio": "ATU, mapas del plan",
+   "fecha": "2026-12-23",
+   "url": "https://x.com/ATU_GobPeru/status/2135749073952981391"
+  },
+  "atu-cronica": {
+   "medio": "Crónica Viva, con los mapas",
+   "fecha": "2026-12-26",
+   "url": "https://www.cronicaviva.com.pe/atu-mira-los-mapas-de-desvios-ante-posible-colapso-de-los-bypass-por-caida-de-lluvias/"
+  },
   "atu-andina": {
    "medio": "Andina",
    "fecha": "2026-12-24",

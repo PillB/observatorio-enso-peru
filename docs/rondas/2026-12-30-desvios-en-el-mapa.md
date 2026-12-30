@@ -10,7 +10,7 @@ Pedido del propietario: una capa con selector en el mapa de «Cómo amaneció» 
 | R3 | Rutas, abajo | `tablero-desvios.test.mjs` |
 | R4 | Objeciones, abajo | Las que se nombran |
 | R5 | `desvios.js` decide, `desvios-vista.js` dibuja, `desvios.json` es la lista | `tablero-desvios.test.mjs` |
-| R6 | 21 cambios hechos a propósito en el código; las pruebas detienen los 21. Dos pasaban al principio y se ajustó su prueba | `tablero-desvios.test.mjs` |
+| R6 | 25 cambios hechos a propósito en el código y la lista; las pruebas detienen los 25. Dos pasaban al principio y se ajustó su prueba | `tablero-desvios.test.mjs` |
 | R7 | Una lista que no llega, o llega sin una parte, no detiene el Tablero; una indicación vieja lo dice sola | `tablero-desvios.test.mjs` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -33,12 +33,15 @@ Pedido del propietario: una capa con selector en el mapa de «Cómo amaneció» 
 7. Una ruta que cruza seis departamentos se cuenta seis veces. Fixed: sale en cada uno y suma una (prueba «una ruta que cruza departamentos»).
 8. Lo que dice un gremio pasa por oficial. Fixed: «(no oficial)» junto a quien lo dice.
 9. Una ruta del MTC pasa por otro cierre. Trade-off T882.
-10. El recorrido no se dibuja sobre las calles. Gap: las calles de OpenStreetMap no respondieron; mientras tanto va escrito, calle por calle.
+10. El recorrido no se dibuja sobre las calles. Gap: el trazado sobre OpenStreetMap se revisa aparte y entra en otro cambio; mientras tanto va escrito, calle por calle.
 11. En un teléfono los botones nuevos medían 24 px. Fixed: 44 px (`test_en_un_telefono_todo_se_puede_tocar_y_nada_se_sale`).
+12. La ruta de Ilo a Tacna pasa por la vía que la Policía pide evitar. Fixed: lo advierte junto al nombre y dice que es una deducción (prueba «lo publicado no presenta como abierto»).
+13. El mapa de la ATU y su nota dan sentidos contrarios en Gambetta con la Panamericana Norte. Fixed: van los dos y se pide confirmar (la misma prueba).
+14. Faltaban puntos del plan de la ATU, y uno iba con calles de otro. Fixed: se cotejó con sus mapas, entró Pesquero y se corrigieron Pachacútec y Tingo María (prueba «los 20 puntos que la ATU dibujó»).
 
 ## Compensaciones
 
-- **T880.** Las notas públicas describen 18 de los 21 puntos de la ATU. La lista de Lima lo dice y no completa los demás.
+- **T880.** Los mapas de la ATU muestran 20 de los 21 puntos que anunció. La lista de Lima lo dice y no inventa el otro.
 - **T881.** La lista se revisa a mano. Leer cada día las notas de prensa sin una persona arriesga a mandar a alguien por una vía cerrada.
 - **T882.** No se cruza cada ruta del MTC con los demás cierres del día: el reporte da pueblos, no la vía. La ventana lo dice.
 - **T883.** Dos marcas pueden caer en el mismo punto, porque la fuente no da coordenadas. Se juntan en una con su número, y al tocarla sale su lista.

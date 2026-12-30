@@ -73,10 +73,11 @@ const porHechos = ({ cual }, p) => (m, i) => {
   return Object.entries(deptos?.son || {}).map(([codigo, valores]) => [codigo, i, hechosEn({ ...i, acumula: { [cual]: { desde: deptos.desde, dias: 1, valores, ...(atraso && { atraso }) } } }, cual, p.id)]);
 };
 const MENOS_DE_5 = 'No está el departamento que tuvo alguna semana con menos de 5 personas: ahí no se da el número.';
-/** Lo que hay que saber de esa lista. El total del país puede empezar antes que el de sus departamentos. */
+/** Lo que hay que saber de esa lista. El total del país puede empezar antes que el de sus departamentos, o llegar a una semana más. */
 function notaDe({ m, tramo, h }, son) {
-  const desde = son.map(([, , t]) => t.desde).sort()[0], luego = h && desde > tramo.desde && `Por departamento solo se sabe desde el ${fechaCorta(desde)}: no suman el total del país.`;
-  return [`Suma lo del ${fechaCorta(desde)} al ${fechaCorta(tramo.hasta)}.`, luego, h?.medida === 'luz-cortes' && 'Uno que toca dos departamentos va en los dos.', !h && m.serie === true && MENOS_DE_5].filter(Boolean).join(' ');
+  const desde = son.map(([, , t]) => t.desde).sort()[0], hasta = son.map(([, , t]) => t.hasta).sort().at(-1), luego = h && desde > tramo.desde && `Por departamento solo se sabe desde el ${fechaCorta(desde)}: no suman el total del país.`;
+  const antes = hasta < tramo.hasta && `Por departamento solo se sabe hasta el ${fechaCorta(hasta)}: el total del país llega al ${fechaCorta(tramo.hasta)}.`;
+  return [`Suma lo del ${fechaCorta(desde)} al ${fechaCorta(hasta)}.`, luego, antes, h?.medida === 'luz-cortes' && 'Uno que toca dos departamentos va en los dos.', !h && m.serie === true && MENOS_DE_5].filter(Boolean).join(' ');
 }
 /** Cómo se reparte entre los departamentos lo que cuenta un número en el periodo, si se puede: los hechos, lo que se suma por semana y lo que ya viene calculado. */
 function deptosDe({ h, m }, i, filas, p) {
@@ -114,16 +115,17 @@ function deHechos(h, m, i, p) {
   const tramo = hechosEn(i, h.cual, p.id);
   return { m: { ...m, tipo: 'conteo' }, tramo, h, nombre: comoSeLlama(h, tramo.valor) };
 }
-/** Desde noviembre, una enfermedad suma también la semana en curso, que su historia no trae. Su cambio sigue siendo entre semanas completas. */
-function hastaHoy(x, tramo, filas, p) {
-  const hoy = p.id === 'temporada' && x.boletin && !tramo.falta ? aHoyDe(x.id, deSalud(filas)) : null;
+/** Desde noviembre, una enfermedad suma también la semana en curso, que su historia no trae. Su cambio sigue siendo entre semanas completas. Se busca por su
+ * medida: por el nombre de la tarjeta, la misma diarrea elegida en Personalizar daba 201 285 al lado de 232 904. */
+function hastaHoy(x, m, tramo, filas, p) {
+  const hoy = p.id === 'temporada' && x.boletin && !tramo.falta ? aHoyDe(m.familia.replace(/-se$/, ''), deSalud(filas)) : null;
   return hoy && hoy.hasta > tramo.hasta ? { ...tramo, valor: hoy.valor, hasta: hoy.hasta, sube: true } : tramo;
 }
 /** {medida, su cuenta en el periodo, sus nombres}, o ``null`` si el número no se suma ni se promedia. */
 function cuentaDe(x, filas, p) {
   const h = hechoDe(x), m = medidaDe(h?.medida || OTRA_MEDIDA[x.id] || medidaDelNumero(x)), i = m && indicadorDe(m, m.sitio || 'PE', filas);
   if (!i || x.formula) return null;
-  const cuenta = h ? deHechos(h, m, i, p) : { m: enPeriodo(m), tramo: hastaHoy(x, tramoEn(m, i, filas, p.id), filas, p), nombre: conMinimo(nombreDe(x), tramoEn(m, i, filas, p.id)) };
+  const cuenta = h ? deHechos(h, m, i, p) : { m: enPeriodo(m), tramo: hastaHoy(x, m, tramoEn(m, i, filas, p.id), filas, p), nombre: conMinimo(nombreDe(x), tramoEn(m, i, filas, p.id)) };
   return cuenta.tramo.falta ? null : { ...cuenta, i };
 }
 /** Lo de hoy, al lado de un total de hechos o de un promedio. Una semana ya no es «hoy», y no se repite. */
