@@ -252,6 +252,15 @@ def test_los_boletines_lentos_van_aparte_y_la_hora_lee_su_cache():
     assert trabajo["steps"][_paso(trabajo["steps"], "enso.tablero.ext_lento")]["shell"] == "bash"
 
 
+def test_la_lista_de_reportes_del_coen_va_antes_de_guardar_y_no_frena_a_los_boletines():
+    """La lee la corrida de cada hora con ``--lento``: en otro archivo, o después de guardar, no le llegaría nunca."""
+    pasos = _flujo("tablero-lento.yml")["jobs"]["boletines"]["steps"]
+    lista, guarda = _paso(pasos, "ext_coen_historia"), _paso(pasos, "cache/save")
+    assert _paso(pasos, "enso.tablero.ext_lento") < lista < guarda
+    assert f'--memoria "{pasos[guarda]["with"]["path"].replace("${{ runner.temp }}", "$RUNNER_TEMP")}"' in pasos[lista]["run"]
+    assert pasos[lista]["continue-on-error"] is True and pasos[lista]["shell"] == "bash" and "!cancelled()" in pasos[lista]["if"]
+
+
 def test_el_vigilante_de_cada_seis_horas_tambien_mira_el_tablero():
     pasos = _flujo("watchdog.yml")["jobs"]["check"]["steps"]
     p = pasos[_paso(pasos, "tablero-vigila")]

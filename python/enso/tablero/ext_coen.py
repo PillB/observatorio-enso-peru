@@ -34,6 +34,9 @@ from .ext_base import (LIMA, Contexto, Fuente, FuenteCaida, Lectura, _gaz, _json
 from .ext_corte import A_MEDIAS
 from .ext_defunciones import RAMA
 
+#: Donde vive cada versión de esa rama, por su número: ``ext_coen_historia`` dice en cuál estuvo un reporte que ya salió de la de hoy.
+VERSIONES = RAMA.removesuffix("data-peru/")
+
 COEN = Fuente("coen-reportes", "INDECI, COEN", "Reportes de emergencia", "https://portal.indeci.gob.pe/emergencias/",
               "Información pública (Ley N° 27806)", "reporte", 48, "impacto")
 #: Se cuenta toda la temporada: desde aquí, y no solo lo de los últimos días. Pasados ``DIAS``, de cada emergencia se guarda solo el
@@ -45,6 +48,9 @@ POR_CORRIDA = 40
 INSISTE_DIAS = 2
 NO_LLEGAN = "coen-no-llegan"
 DESDE = "coen-desde"
+#: Los reportes que hubo en la rama desde diciembre (``ext_coen_historia``, una vez al día), y si se empezó de cero sin esa lista.
+HISTORIA, SIN_HISTORIA = "coen-historia", "coen-sin-historia"
+SE_RECUPERAN = "Faltan reportes de días anteriores, que se están recuperando"
 #: Días que pueden separar las fechas de dos reportes del mismo hecho cuando a uno le falta su código.
 MISMO_HECHO = 3
 CIFRAS = {"Fallecidos": "fallecidos", "Desaparecidos": "desaparecidos", "Heridos": "heridos", "Damnificados": "damnificados", "Afectados": "afectados",
@@ -59,7 +65,8 @@ GRUPOS = {"huaicos": ("huaicos y deslizamientos", re.compile(r"huaico|desli[sz]a
 #: Un rayo no es una lluvia mientras los expertos no digan otra cosa: se lee y se dice aparte, y no entra en ningún total.
 ELECTRICAS = "electricas"
 _PELIGROS = {**{g: peligro for g, (_, peligro) in GRUPOS.items()}, ELECTRICAS: re.compile(r"tormentas? electrica")}
-_EMERGENCIA = re.compile(r"/(?:reporte-comple|reporte-preliminar|informe-de-emergencia)")
+#: La página de un reporte con daños. Su dirección se escribe a mano: la del 17906 empieza con «eporte», y no se contaba.
+_EMERGENCIA = re.compile(r"/(?:\w{0,3}porte-(?:comple|preliminar)|informe-de-emergencia)")
 #: Fecha, institución y hora, en ese orden. Lo que las separa lo escribe una persona: el 17955 vino sin una de las barras y no se contaba.
 _SEPARA = r"[\s/–—-]*"
 _CABEZA = re.compile(rf"(\d{{1,2}})\s*/\s*(\d{{1,2}})\s*/\s*(20\d\d){_SEPARA}COEN{_SEPARA}INDECI{_SEPARA}(\d{{1,2}}):(\d{{2}})", re.I)
@@ -226,13 +233,23 @@ def _anota_intento(ctx: Contexto, url: str, llego: bool) -> None:
         fallan.setdefault(url, iso(ctx.ahora))
 
 
-def _baja(ctx: Contexto, memoria: dict, publicados: dict[str, str]) -> list[tuple[str, str]]:
-    """Lee los que faltan y los que leyó otra versión del lector. Uno que no llega se vuelve a pedir en la corrida siguiente."""
-    faltan = [(u, f) for u, f in publicados.items() if (memoria.get(u) or {}).get("lector") != lector()]
+def _donde(ctx: Contexto, publicados: dict[str, str]) -> dict[str, str]:
+    """Dirección del PDF en el INDECI → dirección de nuestra copia: los de la rama de hoy y, detrás, los que ya salieron de ella."""
+    antes = {u: VERSIONES + f for u, f in ctx.estado.get(HISTORIA, {}).items()}
+    return {**{u: RAMA + f for u, f in publicados.items()}, **{u: d for u, d in antes.items() if u not in publicados}}
+
+
+def _por_leer(memoria: dict, publicados: dict[str, str], donde: dict[str, str]) -> list[tuple[str, str]]:
+    """Los que no se han leído y, de los que siguen en la rama, los que leyó otra versión del lector."""
+    return [(u, d) for u, d in donde.items() if u not in memoria or (u in publicados and (memoria[u] or {}).get("lector") != lector())]
+
+
+def _baja(ctx: Contexto, memoria: dict, faltan: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Lee los que faltan. Uno que no llega se vuelve a pedir en la corrida siguiente."""
     fallas = []
-    for url, archivo in faltan[:POR_CORRIDA]:
+    for url, copia in faltan[:POR_CORRIDA]:
         try:
-            leido = lee_reporte(texto(ctx.pedir(f"coen/{archivo.rpartition('/')[2]}", RAMA + archivo)), url)
+            leido = lee_reporte(texto(ctx.pedir(f"coen/{copia.rpartition('/')[2]}", copia)), url)
             memoria[url] = {**(leido or {"grupo": None}), "lector": lector()}
             _anota_intento(ctx, url, True)
         except FuenteCaida as exc:
@@ -243,12 +260,11 @@ def _baja(ctx: Contexto, memoria: dict, publicados: dict[str, str]) -> list[tupl
             *([("tablero-edicion-pendiente", f"quedan {pendientes} reportes del COEN para la corrida siguiente")] if pendientes > 0 else [])]
 
 
-def _poda(memoria: dict, publicados: dict[str, str], ahora: datetime) -> dict:
-    """De lo viejo queda el reporte que vale de cada emergencia. Lo que no sirvió se olvida cuando sale de la rama. Lo que sigue en la
-    rama no se vuelve a bajar."""
+def _poda(memoria: dict, donde: dict[str, str], ahora: datetime) -> dict:
+    """De lo viejo queda el reporte que vale de cada emergencia. Lo que se puede volver a pedir no se olvida: se bajaría en cada corrida."""
     desde = iso(ahora - timedelta(days=DIAS))
     valen = {id(_vale(e)) for e in emergencias(_de_la_temporada(memoria))}
-    return {u: r for u, r in memoria.items() if u in publicados or (r and r.get("hora", "") >= desde) or id(r) in valen - {id(None)}}
+    return {u: r for u, r in memoria.items() if u in donde or (r and r.get("hora", "") >= desde) or id(r) in valen - {id(None)}}
 
 
 def _sumas(vigentes: list[dict]) -> dict[tuple[str, str, str], int]:
@@ -278,9 +294,9 @@ def _dias_viviendas(vigentes: list[dict]) -> dict[tuple[str, str, str], str]:
     return {k: f"en reportes del COEN del {', '.join(f'{d:%d/%m}' for d in sorted(v))}" for k, v in horas.items()}
 
 
-def _sin_leer(ctx: Contexto, memoria: dict, publicados: dict[str, str]) -> tuple[int, int]:
+def _sin_leer(ctx: Contexto, memoria: dict, donde: dict[str, str]) -> tuple[int, int]:
     """(los que faltan, los que llevan ``INSISTE_DIAS`` sin llegar). Uno que leyó otra versión del lector ya cuenta, y no falta."""
-    faltan, tope = [u for u in publicados if u not in memoria], iso(ctx.ahora - timedelta(days=INSISTE_DIAS))
+    faltan, tope = [u for u in donde if u not in memoria], iso(ctx.ahora - timedelta(days=INSISTE_DIAS))
     fallan = ctx.estado[NO_LLEGAN] = {u: d for u, d in ctx.estado.get(NO_LLEGAN, {}).items() if u in faltan}
     perdidos = sum(1 for d in fallan.values() if d <= tope)
     return len(faltan) - perdidos, perdidos
@@ -302,8 +318,10 @@ def _avisos(todas: list[list[dict]], memoria: dict) -> list[tuple[str, str]]:
     return [("tablero-fuente-caida", dice) for cuantos, dice in dichos if cuantos]
 
 
-def _al_menos(faltan: int, perdidos: int) -> str:
+def _al_menos(faltan: int, perdidos: int, sin_historia: bool = False) -> str:
     """Mientras quede alguno por leer la cuenta es a medias. Uno perdido falta hoy y faltaba ayer: se dice, y se vuelve a comparar."""
+    if sin_historia:  # no se sabe cuántos
+        return f"Al menos (faltan reportes {A_MEDIAS}"
     n = faltan + perdidos
     if not n:
         return "Al menos"
@@ -339,18 +357,32 @@ def _olvida_ayer(ctx: Contexto) -> None:
         ctx.estado[DESDE] = noviembre.desde()
 
 
-def _perdidos(publicados: dict[str, str], memoria: dict, primero: str) -> Optional[str]:
+def _de_cero(ctx: Contexto, memoria: dict) -> None:
+    """Anota que se empezó sin memoria y sin la lista de lo que hubo. Vale hasta que esa lista llegue: la memoria se llena antes, con lo de hoy."""
+    if not memoria and HISTORIA not in ctx.estado:
+        ctx.estado[SIN_HISTORIA] = iso(ctx.ahora)
+    elif HISTORIA in ctx.estado:
+        ctx.estado.pop(SIN_HISTORIA, None)
+
+
+def _perdidos(donde: dict[str, str], memoria: dict, primero: str) -> Optional[str]:
     """Los días de la temporada sin ningún reporte. Mientras quede alguno por leer no se sabe: se leen del más nuevo al más viejo."""
-    if publicados.keys() - memoria.keys():
+    if donde.keys() - memoria.keys():
         return None
     return noviembre.sin_reportes(desde_iso(primero).astimezone(LIMA).date().isoformat())
+
+
+def _hueco(ctx: Contexto, donde: dict[str, str], memoria: dict, primero: str) -> Optional[str]:
+    return SE_RECUPERAN if SIN_HISTORIA in ctx.estado else _perdidos(donde, memoria, primero)
 
 
 def lee(ctx: Contexto) -> Lectura:
     publicados = _publicados(_json(ctx.pedir("coen-indice", f"{RAMA}index.json"), "el índice del equipo en el Perú"))
     memoria = ctx.estado.setdefault(COEN.id, {})
-    dichos = _baja(ctx, memoria, publicados)
-    ctx.estado[COEN.id] = memoria = _poda(memoria, publicados, ctx.ahora)
+    _de_cero(ctx, memoria)
+    donde = _donde(ctx, publicados)
+    dichos = _baja(ctx, memoria, _por_leer(memoria, publicados, donde))
+    ctx.estado[COEN.id] = memoria = _poda(memoria, donde, ctx.ahora)
     reportes = _de_la_temporada(memoria)
     if not reportes:
         raise FuenteCaida("no llegó ningún reporte de emergencia", dichos[0][1] if dichos else "")
@@ -363,8 +395,8 @@ def lee(ctx: Contexto) -> Lectura:
     censo = (len(todas), len(vigentes))
     vigentes, rayos = _con_noviembre(todas, vigentes)
     _olvida_ayer(ctx)
-    hueco = _perdidos(publicados, memoria, min(horas))
-    return Lectura(_filas(vigentes, desde, no_futura(hasta, ctx.ahora), _al_menos(*_sin_leer(ctx, memoria, publicados))), hasta, censo, ". ".join(filter(None, (hueco, noviembre.aclara(rayos)))) or None,
+    hueco = _hueco(ctx, donde, memoria, min(horas))
+    return Lectura(_filas(vigentes, desde, no_futura(hasta, ctx.ahora), _al_menos(*_sin_leer(ctx, memoria, donde), SIN_HISTORIA in ctx.estado)), hasta, censo, ". ".join(filter(None, (hueco, noviembre.aclara(rayos)))) or None,
                    [*dichos, *_avisos(todas, memoria), *([("tablero-coen-incompleto", hueco)] if hueco else [])])
 
 

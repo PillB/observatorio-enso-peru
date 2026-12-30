@@ -490,11 +490,14 @@ tope anterior, de 900, quitó de golpe los 650 distritos.
 
 `--estado` guarda el corte de las 07:00 de Lima (para «desde ayer»), el último número de aviso, el ritmo de cada estación, la
 última sala de dengue, los últimos reportes de conflictos, de vías, de salud, de muertes y del mercado y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
-tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día.
+tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día. Los reportes del COEN se vuelven a leer, 40 por corrida, y mientras tanto cada cifra dice cuántos faltan.
 
 `tablero-lento.yml` baja aparte lo que no cabe en la corrida de cada hora y lo deja en otra caché, que `externo --lento` suma a
 la memoria. Si una edición nueva no llega o no se entiende, esa corrida falla, el tablero sigue con la anterior y su fecha, y al
 día siguiente se vuelve a intentar.
+
+También deja la lista de los reportes del COEN que ha tenido la rama `data-peru` (`ext_coen_historia`), con la versión de la rama donde está cada uno: hoy la rama
+solo guarda los de los últimos días. Leídas desde cero el 30 de diciembre, sin esa lista las cifras daban 89 fallecidos por huaicos y 1726 damnificados por lluvias; con ella, los 90 y 1951 de siempre.
 
 ## Vigilancia
 
@@ -572,7 +575,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
 | `tablero-reemplazo-sin-ver` | El SENAMHI reemplazó el mapa de hoy de un aviso de lluvia y el aviso nuevo no se ve; el viejo sigue contando | Mirar en la página de avisos del SENAMHI cuál lo reemplazó y por qué no se leyó. Puede haber un nivel de más |
 | `tablero-avisos-sin-contar` | Falta leer algún aviso de lluvia de la temporada, y la cuenta desde noviembre no se actualiza. Los avisos de hoy no cambian | Nada, si baja en cada corrida: lee 10 por vez. Si nombra siempre el mismo aviso, su mapa no se lee: agregarlo a mano en `avisos-lluvia-referencia.json` |
-| `tablero-coen-incompleto` | Se perdió la memoria y faltan reportes del COEN de esta temporada que ya no están en la rama: los daños por lluvias y huaicos bajaron | Restaurar la memoria del robot, o agregar lo de esos días a `emergencias-noviembre.json` |
+| `tablero-coen-incompleto` | Se perdió la memoria y faltan reportes del COEN de esta temporada que ya no están en la rama: los daños por lluvias y huaicos bajaron | Correr `tablero-lento.yml` a mano: deja la lista de los reportes que hubo, y las tres corridas siguientes de `tablero.yml` los leen. Si aun así faltan, agregar lo de esos días a `emergencias-noviembre.json` |
 | `tablero-distrito-desconocido` | Un distrito de la capa no tiene código del INEI con ese nombre | Agregar el nombre a la tabla de lugares |
 | `tablero-primera-lectura` | Las muertes se publicaron sin una lectura anterior con que compararlas: es la primera, se perdió la memoria o subió `VERSION` | Mirar que los dos meses que se comparan sean creíbles. Si la siguiente se rechaza porque trae «muchas más muertes», a esta le faltaban: subir `VERSION`. Si se repite, la memoria no se está guardando |
 | `tablero-recortado` | El documento pasaba de 1450 kB y algunas provincias quedaron sin el detalle por distrito | Nada, si fue un día con avisos en todo el país |

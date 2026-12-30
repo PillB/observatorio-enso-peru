@@ -36,8 +36,11 @@ def crudo(numero: str) -> str:
     return pedir_de(COEN)(clave(numero), "").decode()
 
 
-def lee(cambios: dict | None = None, ahora: str = AHORA, estado: dict | None = None):
-    pedidos = []
+def lee(cambios: dict | None = None, ahora: str = AHORA, estado: dict | None = None, historia: dict | None = {}):  # noqa: B006 (no se cambia)
+    """``historia``: los reportes que hubo antes en la rama. Con ``None``, el robot todavía no tiene esa lista."""
+    pedidos, estado = [], {} if estado is None else estado
+    if historia is not None:
+        estado.setdefault(ext_coen.HISTORIA, dict(historia))
 
     def pedir(k, url):
         pedidos.append(k)
@@ -45,7 +48,7 @@ def lee(cambios: dict | None = None, ahora: str = AHORA, estado: dict | None = N
         if isinstance(r, Exception):
             raise r
         return r if r is not None else pedir_de(COEN)(k, url)
-    lectura = ext_coen.lee(Contexto(desde_iso(ahora), pedir, {} if estado is None else estado))
+    lectura = ext_coen.lee(Contexto(desde_iso(ahora), pedir, estado))
     return {i["id"]: i["valor"] for i in lectura.indicadores}, lectura, pedidos
 
 
@@ -261,6 +264,78 @@ def test_sin_el_programa_de_los_pdf_lo_dice(monkeypatch):
     with pytest.raises(FuenteCaida) as cae:
         ext_coen.texto(b"%PDF-1.7")
     assert "poppler" in cae.value.tecnico
+
+
+# --- Si el robot pierde su memoria -------------------------------------------------------------------------------------------
+
+def sin(*numeros: str) -> dict:
+    """La rama de hoy, sin esos reportes."""
+    return {"coen-indice": json.dumps({"entries": [e for e in INDICE["entries"] if not any(n in e["url"] for n in numeros)]}).encode()}
+
+
+def direccion(numero: str) -> str:
+    return next(e["url"] for e in INDICE["entries"] if numero in e["url"])
+
+
+HUBO = {direccion("17814"): f"abc123/files/{clave('17814').rpartition('/')[2]}"}
+
+
+def test_un_reporte_que_ya_salio_de_la_rama_se_pide_de_la_version_que_lo_tuvo():
+    """Sapillica (17814): el 30 de diciembre ya no estaba, y leída desde cero la cuenta daba 89 fallecidos, no 90, sin decirlo."""
+    direcciones = []
+
+    def pedir(k, url):
+        direcciones.append(url)
+        return sin("17814").get(k) or pedir_de(COEN)(k, url)
+    estado = {ext_coen.HISTORIA: HUBO}
+    lectura = ext_coen.lee(Contexto(desde_iso(AHORA), pedir, estado))
+    assert {i["id"]: i["valor"] for i in lectura.indicadores}["fallecidos-huaicos:PE"] == 90 and not lectura.avisos
+    assert direcciones[-1] == f"https://raw.githubusercontent.com/PillB/observatorio-enso-peru/{HUBO[direccion('17814')]}"
+
+
+def test_uno_viejo_que_ya_no_vale_no_se_vuelve_a_bajar_en_cada_corrida():
+    """El 17841 de San Gabán lo corrige el 17922. A los 30 días se olvidaba, y con la lista se pediría cada hora toda la temporada."""
+    estado, hubo = {}, {direccion("17841"): f"abc123/files/{clave('17841').rpartition('/')[2]}"}
+    assert clave("17841") in lee(sin("17841"), estado=estado, historia=hubo)[2]
+    for ahora in ("2027-03-20T00:00:00Z", "2027-03-20T01:00:00Z"):
+        assert lee(sin("17841"), ahora, estado, historia=hubo)[2] == ["coen-indice"]
+
+
+def test_sin_memoria_ni_lista_la_cuenta_dice_que_esta_a_medias_hasta_que_la_lista_llega():
+    """La memoria se llena con lo de hoy en la primera corrida: la segunda no puede darse por completa."""
+    estado: dict = {}
+    for ahora in (AHORA, "2026-12-29T01:30:00Z"):
+        v, lectura, _ = lee(sin("17814"), ahora, estado, historia=None)
+        assert v["fallecidos-huaicos:PE"] == 89 and ("tablero-coen-incompleto", ext_coen.SE_RECUPERAN) in lectura.avisos
+        assert lectura.detalle.startswith(ext_coen.SE_RECUPERAN) and not any(map(ext_corte._comparable, lectura.indicadores))
+    v, lectura, _ = lee(sin("17814"), "2026-12-29T02:30:00Z", estado, historia=HUBO)
+    assert v["fallecidos-huaicos:PE"] == 90 and not lectura.avisos and all(map(ext_corte._comparable, lectura.indicadores))
+
+
+@pytest.mark.parametrize("pagina, cuenta", [("reporte-complementario-n-o-1", True), ("eporte-complementario-n-o-17211", True), ("rreporte-complementario-n-o-17813", True),
+                                            ("reporte-preliminar-n-o-1", True), ("informe-de-emergencia-n-o-2744", True),
+                                            ("reporte-de-peligro-inminente-n-o-0162", False), ("boletin-informativo-de-aviso-de-corto-plazo", False)])
+def test_un_reporte_cuya_pagina_esta_mal_escrita_tambien_cuenta(pagina, cuenta):
+    """La del 17906 empieza con «eporte». Un peligro inminente todavía no trae daños, y un boletín nunca."""
+    entrada = {"url": direccion("17814"), "file": "files/a.pdf", "coen_page": f"https://portal.indeci.gob.pe/emergencias/{pagina}-lluvias/"}
+    assert bool(ext_coen._publicados({"entries": [entrada]})) is cuenta
+
+
+def test_con_la_memoria_completa_no_hace_falta_la_lista():
+    """La primera corrida con este código: la memoria trae todo, y la lista llega al día siguiente."""
+    estado: dict = {}
+    lee(estado=estado)
+    del estado[ext_coen.HISTORIA]
+    v, lectura, _ = lee(sin("17814"), estado=estado, historia=None)
+    assert v["fallecidos-huaicos:PE"] == 90 and not lectura.avisos
+
+
+def test_un_reporte_de_antes_no_se_relee_al_cambiar_el_lector(monkeypatch):
+    estado: dict = {}
+    lee(sin("17814"), estado=estado, historia=HUBO)
+    monkeypatch.setattr(ext_coen, "lector", lambda: "otra")
+    pedidos = lee(sin("17814"), estado=estado, historia=HUBO)[2]
+    assert len(pedidos) > 1 and clave("17814") not in pedidos
 
 
 @pytest.mark.parametrize("falla", [subprocess.TimeoutExpired("pdftotext", 30), subprocess.CalledProcessError(1, "pdftotext")])

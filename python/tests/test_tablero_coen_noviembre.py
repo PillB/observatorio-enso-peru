@@ -16,7 +16,7 @@ VICHAYAL = {"grupo": "lluvias", "peligro": "lluvias intensas", "ocurrio": "2026-
 
 
 def _lee(estado: dict | None = None):
-    lectura = ext_coen.lee(Contexto(desde_iso(AHORA), pedir_de(COEN), {} if estado is None else estado))
+    lectura = ext_coen.lee(Contexto(desde_iso(AHORA), pedir_de(COEN), {ext_coen.HISTORIA: {}} if estado is None else estado))
     return {i["id"]: i for i in lectura.indicadores}, lectura
 
 

@@ -6509,14 +6509,15 @@
      "group": "pipeline",
      "name_es": "Boletín lento (tablero-lento.yml)",
      "name_en": "Slow bulletin (tablero-lento.yml)",
-     "what_es": "Una vez al día busca una edición nueva del boletín de leptospirosis, que tarda más de 7 minutos en bajar, y deja sus cifras en la caché. Si no hay edición nueva, termina en menos de un minuto. En enero también completa, con el Observatorio del CDC, las semanas de leptospirosis del año anterior. No envía nada.",
-     "what_en": "Once a day it looks for a new edition of the leptospirosis bulletin, which takes over 7 minutes to download, and leaves its figures in the cache. If there is no new edition, it ends in under a minute. In January it also completes last year's leptospirosis weeks from the CDC's Observatorio. It sends nothing.",
+     "what_es": "Una vez al día busca una edición nueva del boletín de leptospirosis, que tarda más de 7 minutos en bajar, y deja sus cifras en la caché. Si no hay edición nueva, termina en menos de un minuto. En enero también completa, con el Observatorio del CDC, las semanas de leptospirosis del año anterior. También anota qué reportes del COEN ha tenido la rama data-peru, para volver a leerlos si la corrida de cada hora pierde su memoria. No envía nada.",
+     "what_en": "Once a day it looks for a new edition of the leptospirosis bulletin, which takes over 7 minutes to download, and leaves its figures in the cache. If there is no new edition, it ends in under a minute. In January it also completes last year's leptospirosis weeks from the CDC's Observatorio. It also lists which COEN reports the data-peru branch has had, so they can be read again if the hourly run loses its memory. It sends nothing.",
      "meta_es": "programado a las 04:34 de Lima",
      "meta_en": "scheduled at 04:34 in Lima",
      "tech": [
-      "ext_lento.py"
+      "ext_lento.py",
+      "ext_coen_historia.py"
      ],
-     "evidence": "python/enso/tablero/ext_lento.py#main; python/tools/lepto_cierre.py#cierra; .github/workflows/tablero-lento.yml"
+     "evidence": "python/enso/tablero/ext_lento.py#main; python/enso/tablero/ext_coen_historia.py#junta; python/tools/lepto_cierre.py#cierra; .github/workflows/tablero-lento.yml"
     },
     {
      "id": "prospectiva",

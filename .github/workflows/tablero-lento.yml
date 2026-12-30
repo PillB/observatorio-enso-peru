@@ -1,6 +1,7 @@
 # Tablero estratégico: una vez al día baja los boletines que no caben en la corrida de cada hora (el de leptospirosis tarda
 # más de 7 minutos) y deja sus cifras en la caché que lee tablero.yml. Si no hay edición nueva termina en segundos.
-# En enero también completa las semanas de leptospirosis del año anterior, que la sala diaria deja de mostrar.
+# También anota qué reportes del COEN hubo en la rama `data-peru`, por si la corrida de cada hora pierde su memoria.
+# En enero completa las semanas de leptospirosis del año anterior, que la sala diaria deja de mostrar.
 # No envía nada ni usa secretos. Ver docs/tablero/externo.md.
 name: tablero-lento
 
@@ -51,6 +52,16 @@ jobs:
         working-directory: python
         shell: bash
         run: python -m tools.lepto_cierre --memoria "$RUNNER_TEMP/tablero-lento.json" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # La rama `data-peru` solo guarda los reportes del COEN de los últimos días. Con esta lista, si la corrida de cada hora pierde
+      # su memoria, vuelve a leer los de toda la temporada y el total de fallecidos no baja.
+      - name: List every COEN report the Peru branch has had
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 5
+        working-directory: python
+        shell: bash
+        run: python -m enso.tablero.ext_coen_historia --memoria "$RUNNER_TEMP/tablero-lento.json" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Save it for the hourly run
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
