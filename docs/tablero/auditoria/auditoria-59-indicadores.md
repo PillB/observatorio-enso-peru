@@ -1560,7 +1560,7 @@ Es para no partir de cero. No reemplaza la revisión.
 ### Carreteras entre departamentos cerradas · `vias-entre-departamentos`
 
 - **Qué dice:** Carreteras nacionales que unen dos departamentos y están cerradas. Cada carretera cuenta una vez.
-- **Cálculo:** El 29 de diciembre eran 7 carreteras. El 30 en la mañana el MTC pasó a restringidas dos: Olmos a Piura (PE-1NJ) y Hualapampa a Sondor (PE-3N). Quedan 5. Una, la PE-4B, no la encontramos en los reportes del MTC. Si no estuviera cerrada, serían 4.
+- **Cálculo:** Se toman los tramos que el reporte diurno del MTC da como interrumpidos: 15 el 29 de diciembre y 14 el 30. Se dejan las carreteras que unen dos departamentos y cada una se cuenta una vez, aunque tenga dos tramos cortados. El 29 eran 4: PE-1NI, PE-1SD, PE-1NJ y PE-3N. El 30 las dos últimas ya tenían paso, y entraron PE-1N, PE-12A y PE-5NA. Quedan 5.
 - **Código:** `nuevos.py`
 - **Fuente:** MTC, reporte diario de vías; cuenta del equipo, https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos
 - **Unidad y escala:** carreteras. Carreteras, no tramos. Todo el país
@@ -1571,12 +1571,12 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Mejora:** sin regla
 - **Por qué ese corte** (sustento nuestro): Punto de partida, con dos días de historia. Por estas carreteras llegan los alimentos a los mercados.
 - **Contraste con daños pasados** (sin): No tenemos todavía con qué comparar este número: qué valor vino antes de un daño mayor. ¿Debe pesar más una carretera sin ruta alterna?
-- **Límites que ya declara:** El borrador de Mirloct decía 14 entradas cerradas: eran 7 carreteras contadas desde sus dos lados. El 30 de diciembre dos pasaron a paso restringido.
+- **Límites que ya declara:** Un primer borrador daba 7 el 29 de diciembre. Al cotejarlo con el reporte del MTC eran 4.
 
 ### Departamentos sin carretera nacional abierta · `departamentos-aislados`
 
 - **Qué dice:** Departamentos a los que hoy no se puede entrar por ninguna carretera nacional.
-- **Cálculo:** Tumbes tiene una sola entrada por carretera nacional, la Panamericana Norte desde Talara. Está cerrada desde el 29 de diciembre por el colapso del puente Pariñas. Los demás departamentos conservan al menos una entrada abierta o restringida. Arequipa tiene cerrada la Panamericana desde Nazca, pero entra por Moquegua, Puno, Cusco y Ayacucho.
+- **Cálculo:** Tumbes tiene una sola entrada por carretera nacional, la Panamericana Norte desde Talara. Está cerrada desde el 29 de diciembre por el colapso del puente Pariñas. Queda una vía departamental sin cierre reportado; no sabemos si pasan camiones. Los demás departamentos conservan al menos una entrada abierta o restringida. En Arequipa el corte es dentro del departamento, de Atico a Ocoña. Loreto va aparte: no tiene carretera al resto del país.
 - **Código:** `nuevos.py`
 - **Fuente:** MTC, reporte diario de vías; cuenta del equipo, https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos
 - **Unidad y escala:** departamentos. De 25 departamentos. Todo el país
@@ -1623,7 +1623,7 @@ Es para no partir de cero. No reemplaza la revisión.
 ### Personas con inseguridad alimentaria · `inseguridad-alimentaria`
 
 - **Qué dice:** De cada 100 personas, cuántas tuvieron dificultad para comer lo suficiente en 2025, de forma moderada o severa.
-- **Cálculo:** 30,5 % en todo el país; 3,4 % de forma severa. La nota del INEI trae siete departamentos y coinciden con los de esta ficha. Los otros vienen del trabajo de Mirloct.
+- **Cálculo:** 30,5 % en todo el país; 3,4 % de forma severa. La nota del INEI trae siete departamentos y coinciden con los de esta ficha. Los otros 18 los leyó Mirloct de un gráfico del INEI de 2025, no de una tabla: pueden tener un pequeño error de lectura.
 - **Código:** `nuevos.py`
 - **Fuente:** INEI, encuesta de hogares 2025, https://www.gob.pe/institucion/inei/noticias/1405139-inseguridad-alimentaria-afecto-al-30-5-de-la-poblacion-en-el-ano-2025
 - **Unidad y escala:** %. Porcentaje de la población. Dato de todo el año 2025. País y departamentos.
@@ -1638,8 +1638,8 @@ Es para no partir de cero. No reemplaza la revisión.
 
 ### Productos con caída grave de producción · `produccion-caidas`
 
-- **Qué dice:** Productos que bajaron 10 % o más, y 500 toneladas o más, entre enero y setiembre frente al año anterior. Un mismo producto cuenta en cada departamento.
-- **Cálculo:** Los cambios de producción total por departamento coinciden con el boletín del MIDAGRI. La lista de casos es de Mirloct.
+- **Qué dice:** Productos básicos que bajaron 10 % o más y perdieron 2000 toneladas o más, de enero a setiembre frente al año anterior, y suman 5 puntos de 8. Un mismo producto cuenta en cada departamento.
+- **Cálculo:** Los cambios de producción total por departamento coinciden con el boletín del MIDAGRI. Da de 1 a 3 puntos por la caída (10, 20 o 35 %), de 1 a 3 por las toneladas perdidas (2000, 10 000 o 50 000) y 1 o 2 por su peso (3 o 10 % de lo que produce el país, o 5 o 15 % de los básicos del departamento). Es grave desde 5 puntos. Sale del cuadro C.18 del boletín del MIDAGRI, de enero a setiembre de 2025 y 2026.
 - **Código:** `nuevos.py`
 - **Fuente:** MIDAGRI, El Agro en Cifras; selección de Mirloct, https://www.gob.pe/institucion/midagri/informes-publicaciones/7910469-boletin-estadistico-mensual-el-agro-en-cifras-2026
 - **Unidad y escala:** productos. Casos: un producto en un departamento. 9 departamentos con al menos un caso.
