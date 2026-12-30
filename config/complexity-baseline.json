@@ -217,7 +217,7 @@
   "python/enso/geopoly.py::polygon_departments": 12,
   "python/enso/hazardparse.py::parse_arcgis": 111,
   "python/enso/hazardparse.py::parse_cenvul": 19,
-  "python/enso/hazardparse.py::parse_coen": 32,
+  "python/enso/hazardparse.py::parse_coen": 29,
   "python/enso/hazardparse.py::parse_dhn": 14,
   "python/enso/hazardparse.py::parse_firms": 21,
   "python/enso/hazardparse.py::parse_geojson": 44,

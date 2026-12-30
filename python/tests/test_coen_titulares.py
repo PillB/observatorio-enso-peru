@@ -203,3 +203,39 @@ def test_other_sources_that_name_a_foreign_city_are_still_dropped():
     body = _rss("Fuertes lluvias e inundaciones en Buenos Aires dejan 3.000 evacuados")
     now = datetime(2026, 12, 25, 12, tzinfo=timezone.utc)
     assert N.collect(lambda url: (200, body, "", ""), now, feeds=[feed])[0] == []
+
+
+#: Los cinco titulares de los 527 del 20 al 29 de diciembre de 2026 que no se leían enteros, tal como llegaron. Solo dos avisaban.
+MAL_ESCRITOS = [
+    ("RREPORTE COMPLEMENTARIO N.º 17813 – 24DIC2026 – HUAICO EN EL DISTRITO DE SAN GABÁN – PUNO",
+     "Huaico en el distrito de San Gabán (Puno)", "Reporte complementario N° 17813 del COEN-INDECI, 24/12/2026"),
+    ("REPORTE COMPLEMETARIO N.º 17940 – 28DIC2026 – COLAPSO DE ESTRUCTURA POR AGENTE CLIMÁTICO EN EL DISTRITO DE CHULUCANAS – PIURA",
+     "Colapso de estructura por agente climático en el distrito de Chulucanas (Piura)", "Reporte complementario N° 17940 del COEN-INDECI, 28/12/2026"),
+    ("REPORTE DE PELIGRO INMINENTE N.º 0161 – 28 DIC2026 – POR LLUVIAS INTENSAS EN EL DISTRITO DE SAN ANTONIO DE ANTAPARCO – HUANCAVELICA",
+     "Peligro inminente por lluvias intensas en el distrito de San Antonio de Antaparco (Huancavelica)",
+     "Reporte de peligro inminente N° 0161 del COEN-INDECI, 28/12/2026"),
+    ("REPORTE COMPLEMENTARIO N.º 17977 – 29DIC2026 – LLUVIAS INTENSAS EL DISTRITO DE LOCUMBA – TACNA",
+     "Lluvias intensas en el distrito de Locumba (Tacna)", "Reporte complementario N° 17977 del COEN-INDECI, 29/12/2026"),
+    ("REPORTE COMPLEMENTARIO N.º 17900 – 27DIC2026 – VIENTOS FUERTES EN EL DISTRITO DE JUAN ESPINOZA MEDRANO -APURIMAC -",
+     "Vientos fuertes en el distrito de Juan Espinoza Medrano (Apurímac)", "Reporte complementario N° 17900 del COEN-INDECI, 27/12/2026"),
+]
+
+
+@pytest.mark.parametrize("llego, titular, rotulo", MAL_ESCRITOS)
+def test_un_error_de_tecleo_no_deja_el_titular_sin_leer(llego, titular, rotulo):
+    p = _parse(_rss(llego))
+    assert ([i["title"] for i in p.items], p.unread) == ([titular], [])
+    assert p.items[0]["summary"].startswith(rotulo)
+
+
+def test_un_incendio_urbano_con_el_rotulo_mal_escrito_tampoco_pasa_por_peligro_natural():
+    assert _parse(_rss("REPORTE COMPLEMETARIO N.º 17941 – 28 DIC 2026 – INCENDIO URBANO EN EL DISTRITO DE ATE – LIMA")).items == []
+
+
+@pytest.mark.parametrize("raro", ["RPORTE COMPLEMETARIO N.º 17942 – 28DIC2026 – HUAICO EN EL DISTRITO DE MACA – AREQUIPA",
+                                  "PARTE DIARIO N.º 12 – 28DIC2026 – HUAICO EN EL DISTRITO DE MACA – AREQUIPA",
+                                  "HUAICO EN EL DISTRITO DE MACA – AREQUIPA"])
+def test_lo_que_no_se_reconoce_se_publica_y_siempre_avisa(raro):
+    """Antes solo avisaba si empezaba con «REPORTE» o «INFORME DE EMERGENCIA»: el 17813 salió con su rótulo entero y sin aviso."""
+    p = _parse(_rss(raro))
+    assert len(p.items) == 1 and p.unread == [raro]
