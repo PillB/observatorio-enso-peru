@@ -20,7 +20,7 @@ import json
 import math
 import re
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import httpx
@@ -31,6 +31,7 @@ from tools.build_aguas import _Grid, _query, names
 from tools.build_capas_mapa import _path
 from tools.build_limites import SCALE
 from tools.build_peru_map import _dp, project
+from tools.build_ubigeo import _norm
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "public" / "assets" / "capas" / "rios"
@@ -53,6 +54,8 @@ BORDE_KM = 0.3
 #: {departamento: ríos}. La Carta 1:100 000 corta el Rímac 6 km antes del mar y trae el Chillón a pedazos: en el Callao los
 #: dos salen de la cartografía 1:500 000.
 DEL_500K = {"07": ("Río Rímac", "Río Chillón")}
+#: Ríos conocidos que no están en el 1:500 000 y que la Carta escribe casi siempre mal («Río Lurin», «Río madre de Dios»).
+BIEN_ESCRITOS = {"Río Marañón", "Río Lurín", "Río Madre de Dios"}
 #: Tolerancia del trazo en px del mapa (40 por grado): un departamento se ve unas cinco veces más grande que el país.
 TOL_DEPTO, TOL_PAIS = 0.08, 0.3
 
@@ -106,13 +109,27 @@ def _minusculas(nombre: str) -> str:
     return re.sub(r"(?<=\w)[ÁÉÍÓÚÑ]", lambda m: m[0].lower(), nombre)
 
 
+def _nombre(crudo: str | None) -> str:
+    # el relleno se mira antes que ``names``, que parte en la barra: «Quebrada S/N» quedaba como «Quebrada S»
+    return _minusculas(names(crudo)[0]) if sin_relleno(crudo or "") else ""
+
+
+def una_grafia(lineas: list[tuple[str, str, list]], manda: set[str] = frozenset()) -> list[tuple[str, str, list]]:
+    """«Río Rimac» y «Río Rímac» son el mismo río: queda la forma de ``manda``, si no la más usada y, entre iguales, la que lleva tilde."""
+    usos = Counter(n for n, _, _ in lineas)
+    mejor: dict[str, str] = {}
+    for n in sorted(usos, key=lambda n: (n in manda, usos[n], sum(ord(c) > 127 for c in n), n)):
+        mejor[_norm(n)] = n
+    return [(mejor[_norm(n)], rasgo, linea) for n, rasgo, linea in lineas]
+
+
 def tramos(carpeta: Path, capa: str) -> list[tuple[str, str, list]]:
     """[(nombre o «», rasgo, puntos)]: un elemento por línea, o por anillo si la capa es de áreas."""
     out = []
     for p in sorted(carpeta.glob(f"{capa}-*.json")):
         for f in json.loads(p.read_text(encoding="utf-8"))["features"]:
             a = {k.lower(): v for k, v in f["attributes"].items()}
-            nombre = _minusculas(sin_relleno(names(a["nombre"])[0]))
+            nombre = _nombre(a["nombre"])
             g = f.get("geometry") or {}
             out += [(nombre, a["rasgo_prin"] or "", linea) for linea in g.get("paths") or g.get("rings") or []]
     if not out:
@@ -243,10 +260,11 @@ def main(argv=None) -> int:
     if not a.sin_red:
         with httpx.Client(headers={"User-Agent": UA}) as client:
             descarga(client, a.paginas)
-    anillos = tramos(a.paginas, "anchos")
-    principales = tramos(a.paginas, "principales")
+    principales = una_grafia(tramos(a.paginas, "principales"))
+    manda = BIEN_ESCRITOS | {n for n, _, _ in principales}
+    anillos = una_grafia(tramos(a.paginas, "anchos"), manda)
     docs = {"pais": pais(principales, anillos),
-            **departamentos(tramos(a.paginas, "rios"), principales, anillos, _Grid(limits()))}
+            **departamentos(una_grafia(tramos(a.paginas, "rios"), manda), principales, anillos, _Grid(limits()))}
     a.out.mkdir(parents=True, exist_ok=True)
     for nombre, doc in docs.items():
         ruta = a.out / f"{nombre}.json"

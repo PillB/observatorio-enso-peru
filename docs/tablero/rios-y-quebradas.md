@@ -17,7 +17,8 @@ Un cauce cambia poco de un año a otro y sirve aunque la Carta sea antigua, pero
 ## Qué se dibuja
 
 - Ríos con nombre. Con menos de 30 km en el departamento, en línea delgada, como las quebradas; la leyenda lo dice.
-- Quebradas con nombre de 5 km o más.
+- Quebradas con nombre de 5 km o más. El largo, también el de los ríos, es la suma de todos los cauces con ese nombre en el departamento: dos quebradas cortas que se llaman igual cuentan juntas.
+- Un mismo río escrito con y sin tilde se junta, con la forma de la cartografía 1:500 000 o, si no está ahí, la más usada. Tres nombres muy conocidos se corrigen a mano (`BIEN_ESCRITOS`).
 - «UNK», «N/P» y «Qda.» son relleno de la Carta y no cuentan como nombre.
 - Un río a 300 m o menos de un límite departamental sale en los dos departamentos.
 - En el Callao, el Rímac y el Chillón salen de la cartografía 1:500 000, menos detallada: la Carta 1:100 000 corta el Rímac 6 km antes del mar y trae el Chillón a pedazos.

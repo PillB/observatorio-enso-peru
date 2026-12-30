@@ -12,7 +12,7 @@ from test_expert_review import _contrast, _rgb
 from test_tablero_pantallas import abre, sitio  # noqa: F401
 from test_tablero_personal import dia_real  # noqa: F401
 from tools import build_rios_tablero as brt
-from tools.build_rios_tablero import por_departamento, sin_relleno
+from tools.build_rios_tablero import por_departamento, sin_relleno, tramos, una_grafia
 
 RAIZ = Path(__file__).resolve().parents[2]
 CAPAS = RAIZ / "public" / "assets" / "capas" / "rios"
@@ -61,6 +61,26 @@ def test_en_el_pais_no_faltan_los_rios_mas_grandes():
 def test_el_relleno_de_la_carta_no_es_un_nombre():
     assert [sin_relleno(n) for n in ("UNK", "Unk", "N/P", "Quebrada", "Qda.", "Río S/N")] == [""] * 6
     assert [sin_relleno(n) for n in ("Río Unkal", "Quebrada Honda", "Río Napo")] == ["Río Unkal", "Quebrada Honda", "Río Napo"]
+
+
+def test_un_cauce_sin_nombre_no_queda_con_medio_relleno(tmp_path):
+    def pagina(nombre):
+        return {"attributes": {"NOMBRE": nombre, "RASGO_PRIN": "Quebrada"}, "geometry": {"paths": [[[-78, -5], [-78, -6]]]}}
+
+    datos = {"features": [pagina(n) for n in ("Quebrada S/N", "Río S/N", None, "Quebrada Quemadal/Gramadal")]}
+    (tmp_path / "rios-000000.json").write_text(json.dumps(datos), encoding="utf-8")
+    assert [n for n, _, _ in tramos(tmp_path, "rios")] == ["", "", "", "Quebrada Quemadal"]
+
+
+def test_un_rio_con_y_sin_tilde_es_uno():
+    def nombres(*n, manda=()):
+        return {x for x, _, _ in una_grafia([(k, "Rio", []) for k in n], set(manda))}
+
+    assert nombres("Río Rimac", "Río Rimac", "Río Rímac", manda=["Río Rímac"]) == {"Río Rímac"}
+    assert nombres("Río Amazonas", "Río Amazonas", "Río Amazónas") == {"Río Amazonas"}
+    assert nombres("Río Lurin", "Río Lurín") == {"Río Lurín"}
+    lima = [n for g in ("rios", "chicos") for n, _ in _doc("15")[g]]
+    assert "Río Rímac" in lima and "Río Rimac" not in lima
 
 
 def test_un_rio_que_cruza_dos_departamentos_se_corta_sin_dejar_hueco():
