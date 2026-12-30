@@ -391,13 +391,15 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
 
   /** Lo que baja solo, sin que nadie toque nada: se anota y no se dice. */
   function anota(como) {
+    hechos = hechos.map((par) => par.map(como)); // si no, «Deshacer» creería que lo cambió otra pestaña
+    if (mismaVista(como(pref), pref)) return;
     relee();
     pref = como(pref);
     aviso = escribe() || aviso;
   }
   /** Empieza la pantalla aparte ``sub`` en ``caja``. Devuelve lo que su módulo usa para dibujar (docs/tablero/subpestanas.md). */
   function empiezaOtra(sub, caja) {
-    otra = pantallaSuya({ sub, caja, papel, apilada, pref: () => pref, aviso: () => aviso, cambia, anota, dice, abre });
+    otra = pantallaSuya({ sub, caja, papel, apilada, pref: () => pref, aviso: () => aviso, cambia, anota, dice, abre, alDia: pinta });
     return otra.vista;
   }
   function terminaOtra() {

@@ -5,12 +5,16 @@ import { esAncho } from './anchos.js';
 /** Nada propio. ``orden``: {secciones: [ids], <lista>: [ids]}; ``ocultos``: {<lista>: {id: cuánto pesaba al quitarlo}}. */
 export const VACIA = Object.freeze({ orden: {}, plegadas: [], ocultos: {}, anchos: {} });
 const CUANTAS = 20;
+/** Lo más largo que puede ser una lista: entran todos los distritos. */
+const TOPE = 2000;
 
 const esObjeto = (x) => Boolean(x) && typeof x === 'object' && !Array.isArray(x);
 const esId = (id) => typeof id === 'string' && /^[a-z][a-z0-9_-]{0,63}$/.test(id);
-const esLista = (x) => Array.isArray(x) && x.length <= 100 && x.every(esId) && new Set(x).size === x.length;
+const esLista = (x) => Array.isArray(x) && x.length <= TOPE && x.every(esId) && new Set(x).size === x.length;
 const cada = (x, vale) => esObjeto(x) && Object.entries(x).every(([k, y]) => esId(k) && vale(y));
 const VALE = { orden: (x) => cada(x, esLista), plegadas: esLista, ocultos: (x) => cada(x, (o) => cada(o, (n) => [0, 1, 2].includes(n))), anchos: (x) => cada(x, esAncho) };
+/** ¿Se entiende? Se pregunta al leer y también antes de guardar: lo que no se podría leer se llevaría lo demás de la pantalla. */
+export const seEntiende = (y) => Object.keys(VALE).every((k) => y[k] === undefined || VALE[k](y[k]));
 
 /** Sin lo vacío; null si no queda nada propio. */
 function limpia(x) {
@@ -28,7 +32,7 @@ export function conSuya(pref, id, nueva) {
  * puede no haber llegado. */
 export function revisaPantallas(x) {
   if (!esObjeto(x)) return {};
-  const buenas = Object.entries(x).filter(([id, y]) => esId(id) && esObjeto(y) && Object.keys(VALE).every((k) => y[k] === undefined || VALE[k](y[k])));
+  const buenas = Object.entries(x).filter(([id, y]) => esId(id) && esObjeto(y) && seEntiende(y));
   return Object.fromEntries(buenas.slice(0, CUANTAS).map(([id, y]) => [id, limpia({ ...VACIA, ...y })]).filter(([, y]) => y));
 }
 
@@ -52,5 +56,11 @@ export function porQueQueda({ gravedad = null, fijo = '' }, peso) {
   if (gravedad >= 2) return 'está en rojo';
   return gravedad > peso ? 'empeoró desde que lo quitó' : '';
 }
+/** Las cosas que estuvieron en rojo en esta visita y no se sabe que hayan bajado: sin dato no es una mejora. */
+export function recuerdaRojas(cosas, antes = new Set()) {
+  return new Set(cosas.filter(({ id, gravedad = null }) => (gravedad === null ? antes.has(id) : gravedad >= 2)).map((x) => x.id));
+}
+/** ``cosas``, ya en el orden de la persona, con lo rojo primero: en un orden propio podía quedar último. */
+export const rojasPrimero = (cosas, rojas) => [...cosas].sort((a, b) => rojas.has(b.id) - rojas.has(a.id));
 /** Una sola abierta o todas: las vistas ya hechas de cualquier pantalla. */
 export const repartosDe = ({ ids, nombre }) => [{ id: 'todas', nombre: 'Todas', plegadas: [] }, ...ids.map((id) => ({ id: `solo-${id}`, nombre: `Solo ${nombre[id]}`, plegadas: ids.filter((x) => x !== id) }))];

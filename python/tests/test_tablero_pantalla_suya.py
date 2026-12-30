@@ -22,16 +22,17 @@ NORMAL = pytest.approx({"pr-temas": 45, "pr-mapa": 30, "pr-orden": 25}, abs=1)
 MODULO = """import { html } from '../../lib/dom.js';
 const TEMAS = [{ id: 'vias', titulo: 'Vías', gravedad: 2 }, { id: 'precio', titulo: 'Precio', gravedad: 1 }, { id: 'clima', titulo: 'Clima', gravedad: 0 }, { id: 'gas', titulo: 'Gas', gravedad: null }];
 export function montar(caja, { vista }) {
-  let precio = 1, mas = [];
+  let precio = 1, mas = [], sin = '';
   vista.dibuja(caja, ({ visibles }) => {
-    const { son, pie } = visibles('temas', [...TEMAS, ...mas].map((t) => (t.id === 'precio' ? { ...t, gravedad: precio } : t)));
+    const { son, pie } = visibles('temas', [...TEMAS, ...mas].filter((t) => t.id !== sin).map((t) => (t.id === 'precio' ? { ...t, gravedad: precio } : t)));
     return {
-      'pr-temas': { cuerpo: html`<ul class="tb-temas">${son.map((t) => html`<li class="tb-tema" data-prueba="${t.id}">${t.titulo}</li>`)}</ul>${pie}`, resumen: () => [['1', 'en rojo', true]] },
+      'pr-temas': { cuerpo: html`<ul class="tb-temas">${son.map((t) => html`<li class="tb-tema" data-prueba="${t.id}">${t.titulo}</li>`)}</ul>${pie}`, rango: 3, resumen: () => [['4', 'temas'], ['1', 'en rojo', true]] },
       'pr-mapa': { cuerpo: html`<div class="tb-mapa-y">mapa</div>`, resumen: () => [['24', 'departamentos']] },
       'pr-orden': { cuerpo: html`<div class="tb-bloques">orden</div>`, resumen: () => [['Loreto', 'el peor']] },
     };
   });
-  globalThis.muchos = () => { mas = Array.from({ length: 60 }, (_, k) => ({ id: `t${k}`, titulo: `Tema ${k}`, gravedad: 0 })); vista.otraVez(); };
+  globalThis.muchos = (n) => { mas = Array.from({ length: n }, (_, k) => ({ id: `t${k}`, titulo: `Tema ${k}`, gravedad: 0 })); vista.otraVez(); };
+  globalThis.sinTema = (id) => { sin = id; vista.otraVez(); };
   globalThis.pon = (n) => { precio = n; vista.otraVez(); };
 }"""
 
@@ -46,7 +47,7 @@ def abre(browser, sitio):  # noqa: F811
     """abre(ruta, …) → (página, fallas de la página)."""
     contextos = []
 
-    def _abre(ruta="#/publico/prueba", sesion=False, ancho=1366, alto=768, guardado=None):
+    def _abre(ruta="#/publico/prueba", sesion=False, ancho=1366, alto=768, guardado=None, lista="temas"):
         ctx = browser.new_context(viewport={"width": ancho, "height": alto}, locale="es-PE")
         contextos.append(ctx)
         page, fallas = ctx.new_page(), []
@@ -58,8 +59,8 @@ def abre(browser, sitio):  # noqa: F811
             page.add_init_script(f"if (!sessionStorage.ya) {{ sessionStorage.ya = 1; localStorage.setItem('{CLAVE}', {json.dumps(json.dumps(guardado))}); }}")
         page.route("**/api/tablero/**", Api(EJEMPLOS, sesion).atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
-        page.route("**/tablero/subpestanas.js", lambda r: r.fulfill(content_type="text/javascript", body=REGISTRO))
-        page.route("**/tablero/publico/prueba.js", lambda r: r.fulfill(content_type="text/javascript", body=MODULO))
+        page.route("**/tablero/subpestanas.js", lambda r: r.fulfill(content_type="text/javascript", body=REGISTRO.replace("id: 'temas'", f"id: '{lista}'")))
+        page.route("**/tablero/publico/prueba.js", lambda r: r.fulfill(content_type="text/javascript", body=MODULO.replace("visibles('temas'", f"visibles('{lista}'")))
         page.route("**/tablero/publico/simple.js", lambda r: r.fulfill(content_type="text/javascript", body="export const montar = (caja, x) => { caja.textContent = `sin vista: ${'vista' in x}`; };"))
         page.goto(f"{sitio}/tablero/{ruta}")
         return page, fallas
@@ -128,7 +129,9 @@ def test_se_pliega_dice_lo_suyo_y_siempre_queda_una_abierta(abre):
     for cual in ("pr-temas", "pr-mapa"):
         page.click(f'#publica [data-pliega="{cual}"]')
         assert page.evaluate("document.activeElement.dataset.pliega") == cual
-    assert page.locator("#publica .tb-plegada").count() == 2 and "en rojo" in page.locator('[data-seccion="pr-temas"]').text_content()
+    assert page.locator("#publica .tb-plegada").count() == 2 and page.get_by_text("1 en rojo").locator("visible=true").count() == 1, "la tira angosta también lo dice, a la vista"
+    assert page.locator('#publica [data-seccion="pr-temas"] .tb-luz-3 >> visible=true').count() == 1
+    assert page.get_by_text("24 departamentos").locator("visible=true").count() == 1, "sin alerta, su primer dato"
     assert page.locator('#publica [data-seccion="pr-orden"] [data-pliega]').count() == 0, "la última no se pliega"
     assert page.locator("[data-vista-suya]").inner_text() == "Vista personal: 2 plegadas"
     page.click('#publica [data-pliega="pr-temas"]')
@@ -241,9 +244,113 @@ def test_el_estilo_cambia_al_momento_aunque_no_haya_datos_de_las_pantallas_con_c
 def test_una_lista_larga_se_corre_dentro_de_su_seccion_y_la_pagina_no_crece(abre):
     page, _ = abre()
     page.locator("#publica .tb-cols").wait_for()
-    page.evaluate("muchos()")
+    page.evaluate("muchos(60)")
     pagina, lista = page.evaluate("() => { const l = document.querySelector('#publica .tb-temas'); return [document.documentElement.scrollHeight - innerHeight, l.scrollHeight - l.clientHeight]; }")
     assert pagina <= 0 < lista
+
+
+def _abre_ventana(page):
+    page.click("#publica [data-personalizar=boton]")
+
+
+@pytest.mark.browser
+def test_lo_que_pasa_a_rojo_va_primero_en_un_orden_propio_tambien_si_su_fuente_calla(abre):
+    page, _ = abre()
+    _abre_ventana(page)
+    page.click('[data-mueve="temas:gas:-1"]')
+    page.click('[data-mueve="temas:gas:-1"]')
+    assert _temas(page) == ["Vías", "Gas", "Precio", "Clima"]
+    page.click('[data-mueve="temas:precio:1"]')
+    page.evaluate("pon(2)")
+    assert _temas(page) == ["Vías", "Precio", "Gas", "Clima"], "estaba último"
+    page.evaluate("pon(null)")
+    assert _temas(page) == ["Vías", "Precio", "Gas", "Clima"], "estuvo en rojo y dejó de informar"
+    page.evaluate("pon(1)")
+    assert _temas(page) == ["Vías", "Gas", "Clima", "Precio"]
+
+
+@pytest.mark.browser
+def test_mostrar_todo_de_esta_pantalla_no_toca_como_amanecio(abre):
+    """El botón sale de la página al tocarlo, y así no se sabía que era de lo público."""
+    page, fallas = abre(sesion=True, guardado={"v": 1, "orden": {}, "plegadas": [], "ocultos": {"bloques": {"fuerza-laboral": 0}}, "pantallas": {"prueba": {"ocultos": {"bloques": {"clima": 0}}}}}, lista="bloques")
+    page.click("#publica [data-muestra=bloques]")
+    assert "Clima" in _temas(page)
+    assert _guardado(page)["ocultos"] == {"bloques": {"fuerza-laboral": 0}} and fallas == []
+
+
+@pytest.mark.browser
+def test_una_lista_de_mas_de_cien_se_ordena_y_queda_al_recargar(abre):
+    page, _ = abre()
+    page.locator("#publica .tb-cols").wait_for()
+    page.evaluate("muchos(150)")
+    _abre_ventana(page)
+    page.click('[data-mueve="temas:clima:-1"]')
+    page.reload()
+    page.locator("#publica .tb-cols").wait_for()
+    page.evaluate("muchos(150)")
+    assert _temas(page)[:3] == ["Vías", "Clima", "Precio"]
+    assert "No se pudo leer" not in page.locator("[data-vista-suya]").inner_text()
+
+
+@pytest.mark.browser
+def test_lo_que_al_recargar_no_se_leeria_no_se_guarda_y_se_dice(abre):
+    page, _ = abre(guardado={"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "pantallas": {"prueba": {"plegadas": ["pr-mapa"]}}})
+    page.locator("#publica .tb-cols").wait_for()
+    page.evaluate("muchos(2100)")
+    _abre_ventana(page)
+    page.click('[data-mueve="temas:clima:-1"]')
+    page.clock.run_for(1000)
+    assert "No se cambió" in page.locator("#personalizar [role=status]").inner_text()
+    assert _guardado(page)["pantallas"] == {"prueba": {"plegadas": ["pr-mapa"]}}
+
+
+@pytest.mark.browser
+def test_ensanchar_parte_de_los_anchos_que_dejo_la_otra_pestana(abre):
+    page, _ = abre()
+    _abre_ventana(page)
+    otra = {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "pantallas": {"prueba": {"anchos": {"pr-temas": 35, "pr-mapa": 25, "pr-orden": 40}}}}
+    page.evaluate("([k, x]) => localStorage.setItem(k, JSON.stringify(x))", [CLAVE, otra])  # sin su aviso: todavía viene en camino
+    page.click('[data-ensancha="pr-temas:5"]')
+    assert _anchos(page) == pytest.approx({"pr-temas": 35, "pr-mapa": 25, "pr-orden": 40}, abs=1), "Mapa ya está en su mínimo y no cede"
+
+
+@pytest.mark.browser
+def test_deshacer_devuelve_un_tema_quitado_aunque_su_nivel_haya_bajado_con_la_ventana_abierta(abre):
+    page, _ = abre()
+    _abre_ventana(page)
+    page.uncheck('[data-casilla="temas:precio"]')
+    page.evaluate("pon(0)")
+    assert "Precio" not in _temas(page)
+    page.click("[data-deshacer]")
+    assert "Precio" in _temas(page)
+
+
+@pytest.mark.browser
+def test_la_ventana_abierta_sigue_a_la_lista(abre):
+    page, fallas = abre()
+    _abre_ventana(page)
+    page.evaluate("sinTema('precio')")
+    assert page.locator('[data-casilla="temas:precio"]').count() == 0
+    page.evaluate("sinTema('')")
+    page.uncheck('[data-casilla="temas:precio"]')
+    assert "Precio" not in _temas(page) and fallas == []
+
+
+@pytest.mark.browser
+def test_el_boton_no_cuenta_como_quitado_lo_que_se_sigue_viendo(abre):
+    page, _ = abre()
+    _abre_ventana(page)
+    page.uncheck('[data-casilla="temas:vias"]')
+    assert page.locator("[data-vista-suya]").inner_text() == ""
+    page.uncheck('[data-casilla="temas:clima"]')
+    assert page.locator("[data-vista-suya]").inner_text() == "Vista personal: 1 quitado"
+
+
+@pytest.mark.browser
+def test_plegar_con_enter_desde_el_borde_deja_el_foco_en_la_que_se_plego(abre):
+    page, _ = abre()
+    page.locator('#publica [data-borde="pr-temas:pr-mapa"]').press("Enter")
+    assert page.evaluate("document.activeElement.dataset.pliega") == "pr-temas"
 
 
 @pytest.mark.browser

@@ -64,3 +64,14 @@ test('lo rojo, lo que no tiene dato y lo que empeoró se ven aunque se hayan qui
   assert.deepEqual([[{ gravedad: 0 }, 0], [{ gravedad: 1 }, 1], [{ gravedad: 1 }, 0], [{ gravedad: 2 }, 2], [{}, 0], [{ gravedad: 0, fijo: 'lo pide el equipo' }, 0]].map(([x, peso]) => S.porQueQueda(x, peso)),
     ['', '', 'empeoró desde que lo quitó', 'está en rojo', 'no tiene dato', 'lo pide el equipo']);
 });
+
+test('lo rojo va primero y lo demás queda en su orden; sin dato no es una mejora, y al bajar deja de ir primero', () => {
+  const cosas = (vias) => [{ id: 'gas', gravedad: 1 }, { id: 'clima' }, { id: 'vias', gravedad: vias }], van = (l, r) => S.rojasPrimero(l, r).map((x) => x.id);
+  const rojo = S.recuerdaRojas(cosas(2)), calla = S.recuerdaRojas(cosas(null), rojo), baja = S.recuerdaRojas(cosas(1), calla);
+  assert.deepEqual([van(cosas(2), rojo), van(cosas(null), calla), van(cosas(1), baja)], [['vias', 'gas', 'clima'], ['vias', 'gas', 'clima'], ['gas', 'clima', 'vias']]);
+});
+
+test('lo que se deja guardar es lo que después se lee', () => {
+  const lista = (n) => ({ ...S.VACIA, orden: { temas: Array.from({ length: n }, (_, k) => `t${k}`) } }), lee = (y) => S.revisaPantallas({ alimentos: y }).alimentos !== undefined;
+  for (const [y, si] of [[lista(150), true], [lista(2000), true], [lista(2001), false], [{ ...S.VACIA, orden: { temas: ['Loreto'] } }, false]]) assert.deepEqual([S.seEntiende(y), lee(y)], [si, si]);
+});
