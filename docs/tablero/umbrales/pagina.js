@@ -18,8 +18,8 @@
   window.umbralesV = (id) => {
     const u = U[id]; act = id; if (!u) return '';
     return `<section class="um" id="umbrales" aria-label="Umbrales de nivel y de cambio"><h3>Bajo, medio y alto</h3><p class="nota">En gris va nuestra sugerencia: escriba encima para cambiarla. Una casilla vacía deja la sugerencia.</p>
-      <h4>Nivel, ${seguro(u.periodo)}<sup><a href="#pie-nivel" data-pie="nivel" aria-label="Sustento del nivel">1</a></sup></h4><div class="umf"><label>Medio ${u.peor === 'sube' ? 'desde' : 'cuando baja a'}${casilla(id, 'nivel', 0, `Nivel medio, en ${unidadNivel(u)}`)}</label><label>Alto ${u.peor === 'sube' ? 'desde' : 'cuando baja a'}${casilla(id, 'nivel', 1, `Nivel alto, en ${unidadNivel(u)}`)}</label></div><p class="nota" style="margin-top:6px">En ${seguro(unidadNivel(u))}. Bajo es todo lo ${u.peor === 'sube' ? 'menor' : 'mayor'} que el medio.</p>
-      <h4>Cambio<sup><a href="#pie-cambio" data-pie="cambio" aria-label="Sustento del cambio">2</a></sup></h4>${plazos(id, u)}
+      <h4>Nivel, ${seguro(u.periodo)}<sup><a href="#pie-nivel" data-pie="nivel" aria-label="1, sustento del nivel">1</a></sup></h4><div class="umf"><label>Medio ${u.peor === 'sube' ? 'desde' : 'cuando baja a'}${casilla(id, 'nivel', 0, `Nivel medio, en ${unidadNivel(u)}`)}</label><label>Alto ${u.peor === 'sube' ? 'desde' : 'cuando baja a'}${casilla(id, 'nivel', 1, `Nivel alto, en ${unidadNivel(u)}`)}</label></div><p class="nota" style="margin-top:6px">En ${seguro(unidadNivel(u))}. Bajo es todo lo ${u.peor === 'sube' ? 'menor' : 'mayor'} que el medio.</p>
+      <h4>Cambio<sup><a href="#pie-cambio" data-pie="cambio" aria-label="2, sustento del cambio">2</a></sup></h4>${plazos(id, u)}
       <div class="acc"><button type="button" data-umacc="acepta">Aceptar las sugerencias</button><button type="button" class="plano" data-umacc="borra">Borrar lo escrito</button></div><p role="status" id="umdice">${dice(id)}</p></section>`;
   };
   /** «[nombre](https://…)» como enlace; lo demás, escapado. */
