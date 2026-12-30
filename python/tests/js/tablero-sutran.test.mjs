@@ -127,3 +127,9 @@ test('un departamento sin cierres del MTC no sale «sin alertas» si la SUTRAN l
   }
   assert.ok(detalle(docs([...MTC, cero], { ...SUTRAN, datosHasta: null })).includes('sin vías cerradas ni alertas'));
 });
+
+test('en la página pública la SUTRAN no figura entre las fuentes hasta la primera entrega', () => {
+  const fuentesDe = (sutran) => String(pagina('vias', docs(TODAS, sutran).externo, AHORA)).split('De cuándo son los datos')[1];
+  assert.ok(fuentesDe(SUTRAN).includes('SUTRAN, alertas viales'));
+  for (const estado of ['ok', 'sin_dato']) assert.ok(!fuentesDe({ ...SUTRAN, estado, datosHasta: null }).includes('SUTRAN'), estado);
+});

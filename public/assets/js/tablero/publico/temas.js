@@ -28,6 +28,8 @@ const PESTANAS = ['resumen', 'mapa'];
 const ESTADO = { ok: ['conteo', 'Al día'], atrasado: ['atrasado', 'Atrasado'], sin_dato: ['sin_dato', 'Sin dato'], error: ['sin_dato', 'No respondió'] };
 /** A estas no se les pide nada: su lista la entrega el equipo, y si sale mal la falla no es de la institución. */
 const DEL_EQUIPO = /^sutran-/;
+/** Antes de su primera lista no sale la ficha, como tampoco su recuadro: «Sin dato» parecería una falla de la institución. */
+const sinEntregas = (f) => DEL_EQUIPO.test(f.id) && f.estado !== 'error' && !f.datosHasta;
 
 /** El documento trae el estado de cuando se armó: si el robot se detiene, una fuente vence y ahí sigue «ok». Se mira otra vez con la hora de
  * quien lee. Las que listan hechos pueden venir sin ``datosHasta``: de esas cuenta cuándo se leyeron. Su plazo es de 400 días, el de los
@@ -50,7 +52,7 @@ const fuente = (ahora, generadoEn) => (f) => html`<li>${chip(...estadoDe(f, ahor
 /** Una página entera. ``vista``: la pestaña abierta y los límites del mapa, si el tema los usa. */
 export function pagina(id, doc, ahora, vista = {}) {
   const { tema, fuentes, nota } = TEMAS[id];
-  const suyas = doc?.fuentes.filter((f) => fuentes.test(f.id)) ?? [];
+  const suyas = doc?.fuentes.filter((f) => fuentes.test(f.id) && !sinEntregas(f)) ?? [];
   if (!suyas.length) return html`<p>Sin dato: todavía no llegó la lectura de este tema.</p>`;
   const f = afuera({ externo: doc, interno: null, prospectiva: null }, ahora).find((x) => x.id === tema);
   return html`${doc.demo ? html`<p class="tb-demo">Datos de ejemplo: no describen la situación real.</p>` : ''}
