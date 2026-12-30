@@ -1,5 +1,6 @@
 // Juntar dos vistas personales: deshacer lo de una ventana sin borrar lo que otra pestaña cambió, y volver a poner lo que el navegador no dejó
 // guardar. Son solo preferencias: ningún dato de adentro espera aquí. Funciones puras.
+import { revisaEfectos } from './efectos.js';
 import { DE_BASE_NIVEL } from './nivel-tema.js';
 import { abreUna, conNivel, DE_SIEMPRE, nivelDe, numerosDe, quedaEn } from './preferencias.js';
 
@@ -40,12 +41,15 @@ function formulas(p, de, a) {
   return [...p.formulas.filter((f) => esta(de.formulas, f) || !esta(a.formulas, f)), ...de.formulas.filter((f) => !esta(a.formulas, f) && !esta(p.formulas, f))];
 }
 
+/** Cada efecto por separado: uno que otra pestaña prendió al lado queda. */
+const efectos = (p, de, a) => revisaEfectos([...p.efectos.filter((x) => de.efectos.includes(x) || !a.efectos.includes(x)), ...de.efectos.filter((x) => !a.efectos.includes(x))]);
+
 function sinUno(p, [de, a]) {
   if (igual(de, a)) return p;
   if (igual(p, a)) return de;
   const son = formulas(p, de, a), numeros = porPartes(p.numeros, de.numeros, a.numeros);
   return {
-    ...DE_SIEMPRE, ...p, diseno: vuelve(p.diseno, de.diseno, a.diseno), anchos: vuelve(p.anchos, de.anchos, a.anchos), ...Object.fromEntries(['marcas', 'estilo', 'modo'].map((k) => [k, vuelve(p[k], de[k], a[k])])), lectura: porPartes(p.lectura, de.lectura, a.lectura),
+    ...DE_SIEMPRE, ...p, diseno: vuelve(p.diseno, de.diseno, a.diseno), anchos: vuelve(p.anchos, de.anchos, a.anchos), ...Object.fromEntries(['marcas', 'estilo', 'modo'].map((k) => [k, vuelve(p[k], de[k], a[k])])), efectos: efectos(p, de, a), lectura: porPartes(p.lectura, de.lectura, a.lectura),
     orden: porPartes(p.orden, de.orden, a.orden), ocultos: enCada(p.ocultos, de.ocultos, a.ocultos), plegadas: pliegues(p.plegadas, de.plegadas, a.plegadas),
     formulas: son, numeros: numerosDe(numeros, son), niveles: niveles(p, de, a, son),
   };
