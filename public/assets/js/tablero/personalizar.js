@@ -141,6 +141,14 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (aviso && aviso !== dijo) porDecir = aviso;
   }
 
+  /** La pantalla aparte se dibuja sola. El aspecto también: sin sesión o sin datos, ``redibuja`` no llega a ponerlo. */
+  function alOtra() {
+    if (!otra) return;
+    aspecto(pref);
+    otra.dibuja();
+    pinta();
+  }
+
   /** Guarda la vista y devuelve qué decir si no se pudo. */
   function escribe() {
     const falla = guarda(almacen, pref);
@@ -158,8 +166,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (dialogo.open) hechos = conHecho(hechos, de, pref);
     aviso = escribe();
     redibuja();
-    otra?.dibuja();
-    if (otra) pinta();
+    alOtra();
     if (aviso && aviso !== era) porDecir = aviso;
     if (dicho || porDecir) dice(dicho);
   }
@@ -374,7 +381,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   dialogo.addEventListener('close', () => { if (!dialogo.open) { cuerpo.borra(); conFoco(); } }); // nombra temas y bloques con su nivel: cerrada no queda nada
   dialogo.addEventListener('change', (ev) => { const [que] = Object.keys(ev.target.dataset); AL_CAMBIAR[que]?.(ev.target); });
   dialogo.addEventListener('input', (ev) => { if (ev.target.dataset.campo === 'limite') campo(ev.target); }); // el resultado sigue lo que se escribe
-  ventanaDe.addEventListener('storage', (ev) => { if (esMia(ev)) { relee(); vieja = llegada; redibuja(); otra?.dibuja(); if (otra) pinta(); } }); // lo cambió otra pestaña
+  ventanaDe.addEventListener('storage', (ev) => { if (esMia(ev)) { relee(); vieja = llegada; redibuja(); alOtra(); } }); // lo cambió otra pestaña
 
   /** Qué tienen de propio las secciones de una pantalla. */
   function deSecciones(cual) {

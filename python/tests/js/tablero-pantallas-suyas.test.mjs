@@ -48,6 +48,12 @@ test('deshacer quita lo que se cambió aquí y deja lo que otra pestaña cambió
   assert.deepEqual(D.deshace(ahora, [[de, a]]).pantallas, { alimentos: { plegadas: ['ali-mapa'], orden: { temas: ['precio'] } } });
 });
 
+test('deshacer va pliegue por pliegue y tema por tema: lo que otra pestaña plegó o quitó en la misma lista queda', () => {
+  const a = S.conSuya(P.DE_SIEMPRE, 'alimentos', { plegadas: ['ali-temas'], ocultos: { temas: { vias: 1 } } });
+  const ahora = S.conSuya(P.DE_SIEMPRE, 'alimentos', { plegadas: ['ali-temas', 'ali-mapa'], ocultos: { temas: { vias: 1, precio: 0 } } });
+  assert.deepEqual(D.deshace(ahora, [[P.DE_SIEMPRE, a]]).pantallas, { alimentos: { plegadas: ['ali-mapa'], ocultos: { temas: { precio: 0 } } } });
+});
+
 test('queda siempre una sección abierta, y una que ya no existe no estorba', () => {
   const de = S.declara({ secciones: SECCIONES });
   assert.deepEqual(S.plegadasDe(de, { plegadas: ['ali-ranking', 'ali-temas', 'ali-mapa', 'vieja'] }), ['ali-ranking', 'ali-mapa']);

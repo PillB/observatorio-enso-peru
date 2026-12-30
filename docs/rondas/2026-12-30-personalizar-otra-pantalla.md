@@ -13,6 +13,7 @@ Pedido del propietario: que la pantalla de alimentos, que prepara otro equipo, f
 | R5 | `anchos.js` y `paneles.js` reciben qué secciones hay; `pantallas-suyas.js` decide, `pantalla-suya.js` dibuja, y `publico.js` se la pasa al módulo | `tablero-pantallas-suyas.test.mjs`, `test_tablero_pantalla_suya.py` |
 | R6 | Una pantalla de prueba: ratón, teclado, ventana, papel, otra pestaña, con y sin sesión, en tres tamaños | `test_tablero_pantalla_suya.py` |
 | R6b | Diez cambios hechos a propósito en el código. Ocho hacían fallar una prueba y dos no: al salir de la pantalla, la de antes seguía oyendo los toques o dueña de la ventana. Ya tienen la suya y los diez fallan | `test_al_salir_y_volver_la_ventana_es_la_de_cada_una_y_un_toque_cuenta_una_vez` |
+| R6c | La revisión automática halló dos faltas, reproducidas antes de corregir: con dos pestañas, «Deshacer» no quitaba el pliegue propio si la otra había plegado otra sección; y sin sesión el estilo se guardaba pero no se veía hasta recargar | `deshacer va pliegue por pliegue…`, `test_el_estilo_cambia_al_momento_aunque_no_haya_datos_de_las_pantallas_con_cuenta` |
 | R7 | Una sección que deja de existir no estorba, y un valor que no se entiende devuelve solo esa pantalla a la de siempre | `queda siempre una sección abierta…` |
 | R8 | Falta probarla con la pantalla de verdad, en Safari y Firefox, y con un lector de pantalla | Ninguna |
 

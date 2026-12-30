@@ -226,6 +226,17 @@ def test_al_salir_y_volver_la_ventana_es_la_de_cada_una_y_un_toque_cuenta_una_ve
 
 
 @pytest.mark.browser
+def test_el_estilo_cambia_al_momento_aunque_no_haya_datos_de_las_pantallas_con_cuenta(abre):
+    """Sin sesión no hay vista que dibujar, y era ese dibujo el que ponía el estilo."""
+    page, _ = abre()
+    page.click("#publica [data-personalizar=boton]")
+    page.locator('[data-estilo="prensa"]').check()
+    assert page.evaluate("document.documentElement.dataset.estilo") == "prensa"
+    page.evaluate(f"localStorage.removeItem('{CLAVE}'); dispatchEvent(new StorageEvent('storage', {{ key: '{CLAVE}' }}))")
+    assert page.evaluate("document.documentElement.dataset.estilo") != "prensa", "también si lo cambió otra pestaña"
+
+
+@pytest.mark.browser
 def test_en_papel_sale_la_de_siempre_y_otra_pestana_se_entera(abre):
     page, _ = abre()
     page.click('#publica [data-pliega="pr-mapa"]')
