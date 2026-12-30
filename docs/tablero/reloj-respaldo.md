@@ -18,6 +18,8 @@ nada, así que no hay lecturas dobles. Si n8n no está, mantiene solo las lectur
 
 No arregla una fuente caída ni un error de la corrida: solo reemplaza al reloj. Los dos relojes usan GitHub Actions; si se detiene, ninguno sirve.
 
+Además atiende el botón [«Pedir datos»](pedir-datos.md) del tablero, por un vínculo interno de Cloudflare: no tiene dirección en internet.
+
 ## Permiso y costo
 
 - **GitHub:** un token de acceso detallado (*fine-grained*), solo para este repositorio, con **Actions: Read and write**. No puede leer

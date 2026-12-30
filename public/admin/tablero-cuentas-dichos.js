@@ -21,7 +21,7 @@ export function dichoPlazo({ desde, vence, situacion }) {
 
 export const EVENTOS = {
   login: 'Entró', 'login-fallido': 'Contraseña equivocada', 'login-bloqueado': 'Bloqueada 15 minutos por intentos', 'login-cuenta-cerrada': 'Quiso entrar sin acceso vigente',
-  logout: 'Salió', vio: 'Miró', 'sin-permiso': 'Pidió algo que su cuenta no permite', registro: 'Guardó un dato', exportar: 'Descargó', configuracion: 'Cambió la configuración',
+  logout: 'Salió', vio: 'Miró', 'sin-permiso': 'Pidió algo que su cuenta no permite', registro: 'Guardó un dato', exportar: 'Descargó', 'pide-datos': 'Pidió datos nuevos', configuracion: 'Cambió la configuración',
   cuenta: 'Cambió una cuenta', 'clave-creada': 'Creó su contraseña',
 };
 
