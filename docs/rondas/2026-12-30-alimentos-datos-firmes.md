@@ -36,13 +36,13 @@ las fuentes del MIDAGRI y del INEI: esto dice que la página muestra lo que trae
 | La leche decía «el kilo» y «S/ por kg» en 41 sitios. Es el precio de una lata de 395 g: el kilo sale a más del doble | La cuenta del costo convierte la lata y los textos no | Fixed: dice «la lata de 395 g» y «(lata)» |
 | «Menor envío de arroz desde San Martín y La Libertad» dejaba fuera a Loreto, que pasó de 1985 t a 0: quitó más que La Libertad | El archivo traía dos nombres escritos aparte de los envíos | Fixed: los nombres salen de los envíos |
 | En 6 mapas de alimentos había 18 departamentos sin color que nadie nombraba. El de res no decía por qué falta Lima | La lista de los que faltan era la misma para todos los alimentos | Fixed: cada mapa nombra los suyos y su motivo |
-| Pollo en la lista del país: +6,08 %. La mediana de sus 19 ciudades da +7,30 % | No se puede saber con el archivo | Gap: se pregunta en #516 |
+| Pollo en la lista del país: +6,08 %. La mediana de sus 19 ciudades da +7,30 % | Los otros 24 alimentos sí dan la mediana de sus ciudades, que es lo que la página dice mostrar. De dónde salió el 6,08 no se sabe | Fixed: 7,30, como los demás (T857). Si Mirloct tiene otra cuenta, se cambia en el archivo |
 
 **Con qué vista abre el mapa.** En `dc23b842` abría con una mediana sin peso que contradecía al titular (correlación de rangos de −0,03 en 18 departamentos).
 Mirloct lo corrigió en `3433bb36`: abre con el costo, y el titular, el mapa y el detalle dicen lo mismo.
 
 **La fuente cambia quién es crítico.** `alimentos.md` dice que con los precios diarios del SISAP Pasco y Lambayeque dan +9,5 %, debajo del corte. En la pantalla
-salen críticos sin ese aviso. Gap: falta decidir qué fuente manda, y es de los expertos.
+salían críticos sin ese aviso. Fixed: siguen críticos y dicen «en el límite», con la otra cifra (T856). Qué fuente manda lo deciden los expertos.
 
 ## Cinco maneras de equivocarse
 
@@ -61,4 +61,7 @@ salen críticos sin ese aviso. Gap: falta decidir qué fuente manda, y es de los
 | T852 | Con precios de otro mes la página falla y lo dice | Escribir el mes en los 43 sitios que hoy dicen diciembre o noviembre | Quien haga el lector tiene que cambiar los textos en la misma PR |
 | T853 | Ají, rocoto, pimiento y páprika no salen en la lista de producción | Quitarlos del archivo | El total del departamento los sigue contando, y puede quedar una lista con dos cultivos |
 | T854 | Un cultivo que sube 200 % o más lleva «salto atípico, por verificar» | Esconderlo | El corte es criterio nuestro; sin las toneladas no se sabe si la base era chica |
+| T856 | Con dos fuentes que no coinciden manda la completa y se avisa «en el límite» | Bajar a esos dos a vigilancia, o esperar | Dos de los ocho críticos pueden no serlo; quien lee solo el titular no ve el aviso |
+| T857 | Pollo en la lista del país pasa de +6,08 % a +7,30 % | Dejar una cifra que no sale de sus ciudades | Se corrige sin saber de dónde salió la otra |
+| T858 | La nota de la papa dice «cerca de 2 %» y nombra el documento | «2,4 % (MIDAGRI, 2018)», sin enlace | Se pierde un decimal: es lo que se pudo confirmar en la Nota Técnica 2, de mayo de 2018, y no se leyó en el sitio del ministerio |
 | T855 | El arroz nombra a los tres que más toneladas dejaron de enviar | Los de mayor porcentaje | Cajamarca, que pasó de 105 t a 0, queda fuera de la tarjeta y se ve en el mapa |

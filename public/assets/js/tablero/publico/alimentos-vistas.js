@@ -5,7 +5,7 @@ import { fmtNumber } from '../../lib/format.js';
 import { mapaPais } from '../mapa.js';
 import { chip, enlace } from '../piezas.js';
 import { fechaConAno, fechaCorta } from '../tiempo.js';
-import { capa, conjuntoDe, conRango, CRITICO, cuesta, deQuienDepende, DICHO, enConjunto, enCuantos, enLata, frase, lista, lugar, motivo, nivelConjunto, NOMBRE_COSTO, partes, pct, porCiudad, precio, primero, puntos, sinColor, sinCosto, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
+import { capa, conjuntoDe, conRango, CRITICO, cuesta, deQuienDepende, DICHO, enConjunto, enCuantos, enLata, enLimite, frase, lista, losDelLimite, lugar, motivo, nivelConjunto, NOMBRE_COSTO, partes, pct, porCiudad, precio, primero, puntos, sinColor, sinCosto, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
 
 const fuente = (doc, id) => doc.fuentes.find((f) => f.id === id);
 const deCuando = (doc, id, ahora) => { const f = fuente(doc, id); return html`${vigente(f, ahora) ? '' : chip('atrasado', 'Atrasado')} ${enlace(f.url, f.institucion)}, al ${fechaCorta(f.datosHasta)}`; };
@@ -43,7 +43,7 @@ function enTotal(doc) {
   const cuantos = ['ningún departamento', 'un departamento'][criticos.length] ?? `${criticos.length} departamentos`, callados = sinCosto(doc);
   const tambien = criticos.length > 1 ? html` También en nivel crítico, desde ${CRITICO}\u00a0%: ${nombres('', criticos.slice(1))}.` : ` Nivel crítico: desde ${CRITICO}\u00a0%.`;
   const vigila = vigilancia.length > 4 ? `otros ${vigilancia.length}, en el mapa` : nombres('', vigilancia);
-  return [html`${NOMBRE_COSTO}: ${cuantos} en nivel crítico. Mayor variación mensual: ${comparar('', codigo, DEP_NAMES[codigo])}`, html`${cuesta(x)}.${encarece(x)}${tambien} ${deQuienDepende(doc)}${vigilancia.length ? html` En vigilancia, desde ${VIGILA}\u00a0%: ${vigila}.` : ''}${callados.length ? html` <b>Son ${enCuantos(doc)} departamentos con dato. Sin precio suficiente: ${lista(callados)}.</b>` : ''}`];
+  return [html`${NOMBRE_COSTO}: ${cuantos} en nivel crítico. Mayor variación mensual: ${comparar('', codigo, DEP_NAMES[codigo])}`, html`${cuesta(x)}.${encarece(x)}${tambien} ${deQuienDepende(doc)} ${losDelLimite(doc)}${vigilancia.length ? html` En vigilancia, desde ${VIGILA}\u00a0%: ${vigila}.` : ''}${callados.length ? html` <b>Son ${enCuantos(doc)} departamentos con dato. Sin precio suficiente: ${lista(callados)}.</b>` : ''}`];
 }
 /** Lo que casi todos comen, sube y además llega menos a Lima; y lo básico que una ciudad dejó de reportar. */
 const callan = (l) => (l.length ? `Alimentos básicos sin precio reportado en diciembre, por verificar: ${lista(l.map((x) => `${lista(x.alimentos.map((n) => n.toLowerCase()))} en ${x.ciudad || DEP_NAMES[x.departamento]}`))}.` : '');
@@ -169,7 +169,7 @@ const cultivos = (l) => html`<ul class="ali-lista">${l.filter(([n]) => !CONDIMEN
 const produccion = (p) => (p ? html`<p>En conjunto, <b>${cambio(p.cambio, -1)}</b> frente a los mismos meses del año anterior, a precios constantes. Preliminar.</p><div class="ali-dos"><div><h4>Los que más restaron</h4>${cultivos(p.baja)}</div><div><h4>Los que más sumaron</h4>${cultivos(p.sube)}</div></div>` : html`<p>El MIDAGRI no trae su producción.</p>`);
 
 /** Lo primero que se lee de un departamento: si comer lo básico cuesta más, y en qué nivel está. */
-const resumenDe = (d) => (d.conjunto ? `Costo de alimentos básicos: ${pct(d.conjunto.cambio)} en el mes, ${DICHO[nivelConjunto(d.conjunto)]}. ${cuesta(d.conjunto)}.` : `Sin nivel: ${motivo(d)}. No significa que esté estable.`);
+const resumenDe = (d) => (d.conjunto ? `Costo de alimentos básicos: ${pct(d.conjunto.cambio)} en el mes, ${DICHO[nivelConjunto(d.conjunto)]}${enLimite(d.conjunto) ? `, en el límite: ${pct(d.conjunto.otraFuente, 1)} con los precios diarios del SISAP` : ''}. ${cuesta(d.conjunto)}.` : `Sin nivel: ${motivo(d)}. No significa que esté estable.`);
 export function departamento({ doc, depto, ahora }) {
   const d = doc.departamentos.find((x) => x.codigo === depto), orden = [...doc.departamentos].sort((a, b) => DEP_NAMES[a.codigo].localeCompare(DEP_NAMES[b.codigo], 'es'));
   return html`<header class="ali-cab"><h2 tabindex="-1">${DEP_NAMES[depto]}</h2><label>Departamento <select name="depto">${orden.map((x) => html`<option value="${x.codigo}" ${x === d ? html`selected` : ''}>${DEP_NAMES[x.codigo]}</option>`)}</select></label>

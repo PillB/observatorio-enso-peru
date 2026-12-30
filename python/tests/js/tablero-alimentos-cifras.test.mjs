@@ -119,6 +119,15 @@ test('el titular, la tarjeta, la tira plegada y la nota dicen los mismos departa
   c.cierra();
 });
 
+test('en el límite están solo los críticos que con la otra fuente no llegan a 10 %, y son los mismos en la tarjeta, el mapa y el detalle', () => {
+  const van = CRITICOS.map(([k]) => k).filter((k) => crudo(k).conjunto.otraFuente < 10), nombres = van.map((k) => NOMBRE[k]).join();
+  const tarjeta = plano(pinta('')['ali-criticas'].cuerpo), detalle = (k) => plano(departamento({ doc: DOC, depto: k, ahora: AHORA }));
+  assert.equal(nombres, 'Pasco,Lambayeque');
+  assert.equal([.../no llegan a 10 %: ([^.]*)\./.exec(tarjeta)[1].matchAll(/([A-ZÁ][^(,]*?) \(\+9,5 %\)/g)].map((m) => m[1]).join(), nombres);
+  assert.deepEqual(mapaDe('').zonas.filter((z) => /en el límite/.test(z.dice)).map((z) => z.codigo).sort(), [...van].sort());
+  assert.deepEqual(CRUDO.departamentos.map((d) => d.codigo).filter((k) => /crítico, en el límite: \+9,5 % con los precios diarios del SISAP/.test(detalle(k))).sort(), [...van].sort());
+});
+
 /** A qué tramo pertenece un valor, con los cortes escritos en la leyenda. */
 const TRAMO = {
   conjunto: (v) => [v >= 10 ? '10 % o más, crítico' : v >= 5 ? '5 a 10 %, en vigilancia' : v >= 0.5 ? 'Hasta 5 %, sin alerta' : 'No subió'][0],
@@ -152,7 +161,7 @@ test('el mapa del costo pinta y escribe la cuenta de cada departamento, y el pun
   for (const z of zonas.filter((y) => CUENTA.has(y.codigo))) {
     const x = CUENTA.get(z.codigo), [, pct, nivel, hoy, mas] = /: (\S+) % en el mes, (.*?); S\/ (\d+) en diciembre, S\/ (\d+) más/.exec(z.dice);
     c.cerca(`${z.dice.slice(0, 14)}, %`, cifra(pct), x.cambio, 1);
-    c.igual(`${z.dice.slice(0, 14)}, nivel`, nivel, NIVEL(x.cambio));
+    c.igual(`${z.dice.slice(0, 14)}, nivel`, nivel.split(', en el límite')[0], NIVEL(x.cambio));
     c.cerca(`${z.dice.slice(0, 14)}, soles`, cifra(hoy), x.hoy);
     c.cerca(`${z.dice.slice(0, 14)}, alza`, cifra(mas), x.sube);
   }
@@ -196,10 +205,6 @@ test('el mapa y la tarjeta de lo que llega a Lima cuentan las mismas toneladas y
   c.cierra();
 });
 
-/** Con lo que trae el archivo no se puede rehacer su cifra del país. Pollo: dice +6,08 % y la mediana de sus 19 ciudades da +7,30 %; se preguntó en
- * #516. Si el archivo llega a cuadrar, la prueba pide sacarlo de aquí. */
-const SIN_REHACER = new Map([['Pollo', 7.3]]);
-
 test('la lista del país va del que más subió al que menos, con las cifras del archivo, y cada mes es la mediana de sus ciudades', () => {
   const c = cotejo('lista del país'), h = pinta('')['ali-alimentos'].cuerpo, l = filas(h), orden = [...CRUDO.alimentos].sort((a, b) => b.mes - a.mes);
   c.igual('orden', l.map(([n]) => n.replace(/ \(lata\)$/, '')).join(), orden.map((x) => x.n).join());
@@ -211,8 +216,7 @@ test('la lista del país va del que más subió al que menos, con las cifras del
     c.cerca(`${n}, precio`, cifra(soles), x.precio, 2);
     c.igual(`${n}, unidad`, rotulo.endsWith('(lata)'), n === 'Leche');
     const ciudades = CRUDO.departamentos.flatMap((d) => CRUDO.porCiudad[d.codigo]?.[n]?.map(([, v]) => v) ?? d.alimentos.filter((y) => y.n === n && Number.isFinite(y.mes)).map((y) => y.mes));
-    if (!SIN_REHACER.has(n)) c.cerca(`${n}, mediana de ${ciudades.length} ciudades`, x.mes, mediana(ciudades), 1);
-    else c.igual(`${n}, todavía no cuadra`, Math.abs(x.mes - mediana(ciudades)) > 0.05 && Math.abs(mediana(ciudades) - SIN_REHACER.get(n)) < 0.01, true);
+    c.cerca(`${n}, mediana de ${ciudades.length} ciudades`, x.mes, mediana(ciudades), 1);
   }
   c.cierra();
 });
@@ -222,7 +226,7 @@ function cotejaResumen(c, en, t, x) {
   if (!x) { c.igual(`${en}, sin nivel`, /Sin nivel: .*No significa que esté estable/.test(t), true); return; }
   const [, pct, nivel, hoy, mas] = /básicos: (\S+) % en el mes, (.*?)\. S\/ (\d+) en diciembre, S\/ (\d+) más/.exec(t);
   c.cerca(`${en}, costo`, cifra(pct), x.cambio);
-  c.igual(`${en}, nivel`, nivel, NIVEL(x.cambio));
+  c.igual(`${en}, nivel`, nivel.split(', en el límite')[0], NIVEL(x.cambio));
   c.cerca(`${en}, soles`, cifra(hoy), x.hoy);
   c.cerca(`${en}, alza`, cifra(mas), x.sube);
 }

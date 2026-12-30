@@ -45,6 +45,7 @@ function departamento(d) {
   exige(new Set(d.alimentos.map((x) => x.n)).size === d.alimentos.length, `${DEP_NAMES[d.codigo]} repite un alimento`);
   exige(!d.conjunto || (['cambio', 'costo', 'mas'].every((k) => Number.isFinite(d.conjunto[k])) && Array.isArray(d.conjunto.empuja)), `el conjunto de ${DEP_NAMES[d.codigo]} vino incompleto`);
   exige(d.hasta === undefined || esFecha(d.hasta), `${DEP_NAMES[d.codigo]} no dice bien hasta qué día llegan sus precios`);
+  exige(d.conjunto?.otraFuente === undefined || Number.isFinite(d.conjunto.otraFuente), `la cifra de ${DEP_NAMES[d.codigo]} con la otra fuente no es un número`);
   costo(d);
   return { ...d, conjunto: d.conjunto ?? null, produccion: produccion(d.produccion, DEP_NAMES[d.codigo]), alimentos: d.alimentos.map((x) => conCifras(x, ['precio', 'mes', 'anual'])) };
 }

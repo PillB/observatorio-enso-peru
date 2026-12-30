@@ -61,6 +61,20 @@ Huancavelica, Junín y Piura. Pasco y Lambayeque dan +9,5 %, justo debajo del co
 Un departamento sin dato lleva trama, nunca cero, y la página dice el motivo de cada uno: Amazonas, Cusco, San Martín y Tumbes no tienen precio
 en diciembre; Áncash y Puno tienen uno o dos días. Si un departamento tiene varias ciudades, el mapa usa la que queda en la mitad y dice las otras.
 
+Cuando un departamento es crítico con una fuente y no con la otra, la página dice «en el límite» en su tarjeta, en el mapa y en su detalle. Sale de `otraFuente`,
+en su `conjunto`: hoy lo traen Lambayeque y Pasco.
+
+## Lo que se eligió mientras no lo decidan los expertos
+
+Son elecciones para no dejar la página a medias, no acuerdos. Cada una se cambia en un solo sitio.
+
+| Pregunta | Por ahora | Qué se pierde | Dónde se cambia |
+|---|---|---|---|
+| ¿Qué alimentos? | Los 25 que trae el archivo | Falta el pescado, y «Todas las carnes» es un grupo y no un alimento | `alimentos` en `precios.json` |
+| ¿Qué precio ordena la lista? | El que paga la gente en el mercado | El mayorista suele moverse antes: aquí se ve solo en las tarjetas de alzas | El orden de `alimentos` en `precios.json` |
+| ¿Lista corta o todos? | Todos los que trae el archivo, del que más subió al que menos | Es más larga | `alimentos()` en `alimentos-vistas.js` |
+| ¿Quién es crítico si las fuentes no coinciden? | Manda la que está completa (SIEA) y se avisa «en el límite» | Dos de los ocho pueden no serlo | `CRITICO` en `alimentos-modelo.js` y `otraFuente` en `precios.json` |
+
 ## Cómo se lee la lista
 
 * **No es un promedio de todo el Perú.** Son 21 ciudades de 18 departamentos y el Callao.

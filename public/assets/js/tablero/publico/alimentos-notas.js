@@ -29,7 +29,7 @@ function costo(doc) {
     ['Cómo leerlo', `Comprar los mismos alimentos costó ${enteros(antes)} por persona en noviembre y ${enteros(x.costo)} en diciembre. Para un hogar de cuatro personas, la diferencia es de ${enteros(4 * x.mas)} ${x.mas < 0 ? 'menos' : 'más'} al mes.`],
     ...si(x.mas > 0 && x.empuja.length, 'Qué lo explica', () => explica(x, antes)),
     ['Qué alimentos incluye', `Los de consumo habitual en ${DEP_NAMES[codigo]}, con sus kilos por persona al mes: ${lista(kilos.map(([n, k]) => `${n.toLowerCase()} ${fmtNumber(k / 12, 1)}`))}.`],
-    ['Por qué importa', 'Las familias dejan de comprar poco de estos alimentos aunque suban, así que gastan más. Referencia: en Lima, si la papa sube 10 %, su consumo baja solo 2,4 % (MIDAGRI, 2018).'],
+    ['Por qué importa', 'Las familias dejan de comprar poco de estos alimentos aunque suban, así que gastan más. Referencia: en Lima, si la papa sube 10 %, su consumo baja cerca de 2 % (Ministerio de Agricultura, Nota Técnica 2 de 2018).'],
     ['Qué hacer según el nivel', `Crítico, ${CRITICO} % o más en un mes: revisar qué alimento explica el alza y su abastecimiento. En vigilancia, de ${VIGILA} a ${CRITICO} %: seguir la evolución. El Programa Mundial de Alimentos llama «alta» a un alza de 10 % en una canasta; el corte de ${VIGILA} % es del equipo.`],
     ['Con qué cuidado usarlo', 'Sirve para comparar departamentos. No indica cuánto dinero necesita una familia: faltan el pan, sin precio publicado, y las comidas fuera del hogar. No es la canasta básica del INEI.'],
     ['Sustento', `Alimentos y kilos: INEI, Enaho 2025. Precios: mercados minoristas, SIEA y SISAP (MIDAGRI), al ${hasta(doc, 'precio')}, frente a noviembre.`]] };

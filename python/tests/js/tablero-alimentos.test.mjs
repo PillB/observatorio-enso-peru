@@ -276,3 +276,9 @@ test('en la producción no salen condimentos y un salto de tres veces o más se 
   assert.doesNotMatch(t, /Ají|Rocoto|Pimiento/);
   assert.match(t, /Ajo ▲ \+12 % Zapallo ▲ \+199 % Maíz morado ▲ \+200 % salto atípico, por verificar/);
 });
+
+test('en el límite: solo si es crítico aquí y con la otra fuente queda debajo del corte; sin esa cifra no se dice nada', () => {
+  const dice = (cambio, otraFuente) => plano(vista(copia((d) => { Object.assign(de(d, '03').conjunto, { cambio, otraFuente }); for (const c of ['14', '19']) delete de(d, c).conjunto.otraFuente; }))['ali-criticas'].cuerpo).includes('no llegan a 10 %: Apurímac');
+  assert.deepEqual([dice(17, 9.9), dice(17, 10), dice(9.9, 8), dice(17, undefined)], [true, false, false, false]);
+  assert.throws(() => llega((d) => { de(d, '14').conjunto.otraFuente = '9,5'; }), /la cifra de Lambayeque con la otra fuente no es un número/);
+});

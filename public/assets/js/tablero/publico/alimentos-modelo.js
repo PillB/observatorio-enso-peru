@@ -49,6 +49,13 @@ export const NOMBRE_COSTO = 'Costo mensual de alimentos básicos por persona';
 /** Cuántos alimentos suma, del departamento con menos al que tiene más: «12 a 18». */
 export const conRango = (doc) => { const l = enConjunto(doc).map(([, x]) => Object.keys(x.kilos).length); return `${Math.min(...l)} a ${Math.max(...l)}`; };
 export const enCuantos = (doc) => `${enConjunto(doc).filter(([, x]) => nivelConjunto(x) === 2).length} de ${enConjunto(doc).length}`;
+/** Llega al corte con esta fuente y no con la otra del MIDAGRI: es crítico, y se dice que está en el límite. Si el archivo no trae la otra cifra, no se dice nada. */
+export const enLimite = (x) => nivelConjunto(x) === 2 && x.otraFuente < CRITICO;
+/** «Lambayeque y Pasco están en el límite: …» */
+export function losDelLimite(doc) {
+  const l = enConjunto(doc).filter(([, x]) => enLimite(x));
+  return l.length ? `En el límite, porque con los precios diarios del SISAP no llegan a ${CRITICO}${NBSP}%: ${lista(l.map(([c, x]) => `${DEP_NAMES[c]} (${pct(x.otraFuente, 1)})`))}.` : '';
+}
 export const conjuntoDe = (doc, codigo) => doc.departamentos.find((d) => d.codigo === codigo)?.conjunto ?? null;
 
 /** Los que no tienen costo: hay que nombrarlos junto a los críticos, o callar se lee como estar bien. */
@@ -120,7 +127,7 @@ function pintaConjunto(d) {
   const x = d.conjunto;
   if (!x) return null;
   const n = nivelConjunto(x);
-  return { tramo: TONO_CONJUNTO[x.cambio < 0.5 ? 0 : n + 1], valor: pct(x.cambio).replace(`${NBSP}%`, ''), dice: conDia(d, `${pct(x.cambio, 1)} en el mes, ${DICHO[n]}; ${cuesta(x)}`) };
+  return { tramo: TONO_CONJUNTO[x.cambio < 0.5 ? 0 : n + 1], valor: pct(x.cambio).replace(`${NBSP}%`, ''), dice: conDia(d, `${pct(x.cambio, 1)} en el mes, ${DICHO[n]}${enLimite(x) ? ', en el límite' : ''}; ${cuesta(x)}`) };
 }
 const PINTA = { conjunto: (d) => pintaConjunto(d), presion: (d) => pintaPresion(d), precio: (d, v) => pintaPrecio(d, v.alimento), envio: (d, v) => pintaEnvio(d, v.envios) };
 
