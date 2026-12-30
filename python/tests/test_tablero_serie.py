@@ -50,16 +50,23 @@ def test_cuantas_semanas_de_dengue_faltan_completar(hasta, incompletas):
 def test_el_anio_pasado_sale_de_la_sala_o_de_la_referencia(filas):
     """Diarreas trae los dos años; el dengue de 2025 sale del Observatorio del CDC: 325 casos en la SE 51."""
     eda = json.loads(RESPUESTAS["sala-eda"])["series"]["PERÚ"]
-    assert _en(filas["diarreas-se:PE"]["serie"], "2026-12-06", "haceUnAno") == eda["2025-49"]
+    assert _en(filas["diarreas-se:PE"]["serie"], "2026-12-06", "haceUnAno") == eda["2025-50"], "del 7 al 13 de diciembre, no del 30 de noviembre al 6"
     assert ext_serie.referencia()["dengue-se:PE"]["2025-12-14"] == 325
-    assert _en(filas["dengue-se:PE"]["serie"], "2026-12-13", "haceUnAno") == ext_serie.referencia()["dengue-se:PE"][ext_serie._hace_un_anio(date(2026, 12, 13))]
+    assert _en(filas["dengue-se:PE"]["serie"], "2026-12-13", "haceUnAno") == 325
     assert "haceUnAno" not in filas["leptospirosis-se:PE"]["serie"], "de 2025 no hay fuente: no se inventa"
 
 
-@pytest.mark.parametrize("domingo, antes", [("2026-10-11", "2025-10-05"), ("2026-01-04", "2024-12-29"), ("2025-12-28", ""), ("2027-01-03", "2026-01-04")])
-def test_la_misma_semana_epidemiologica_un_anio_antes(domingo, antes):
-    """2025 tuvo 53 semanas: la 53 no existe en 2024."""
-    assert ext_serie._hace_un_anio(date.fromisoformat(domingo)) == antes
+@pytest.mark.parametrize("semana, antes", [
+    ("2026-10-11", "2025-10-12"),  # antes del 4 de enero, 2025 le lleva una semana de más: el mismo número queda a 371 días
+    ("2026-12-27", "2025-12-28"),  # la 52 contra la 53, que en 2024 no existe
+    ("2027-01-03", "2026-01-04"),  # pasado el cambio de año, el mismo número y los 364 días coinciden
+    ("2027-01-31", "2026-02-01")])
+def test_el_anio_pasado_es_la_semana_de_364_dias_antes(monkeypatch, semana, antes):
+    domingo, de_antes = date.fromisoformat(semana), date.fromisoformat(antes)
+    monkeypatch.setattr(ext_serie, "referencia", dict)
+    vistas = {semana: 900, **{(de_antes + timedelta(weeks=n)).isoformat(): 100 + n for n in (-1, 0, 1)}}
+    serie = ext_serie.semanal("diarreas-se:PE", vistas, domingo + timedelta(days=8))
+    assert (serie["valores"][-1], serie["haceUnAno"][-1]) == (900, 100)
 
 
 def test_de_una_a_cuatro_personas_va_como_null_y_en_el_pais_no():
