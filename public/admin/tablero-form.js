@@ -1,6 +1,7 @@
 // El único dibujante de formularios de la consola: recibe la tabla de campos de un tipo (tablero-campos.js) y devuelve
 // los controles, cómo leerlos y cómo mostrar las fallas. Un campo nuevo en la tabla aparece aquí sin tocar este archivo.
 import { COMUNES, fallasDeCampos, reglasDeRegistro, suprimir, TIPOS } from './tablero-campos.js';
+import { conBuscador } from './tablero-lugar.js';
 import { ahoraZ, aLima, aUtc, h, numeroDe } from './tablero-piezas.js';
 
 const POCAS = 6; // hasta aquí, botones de opción; con más, una lista
@@ -102,14 +103,22 @@ const CONTROLES = {
   varias: deVarias,
   booleano: deSiNo,
   objeto: deObjeto,
+  lugar: (c, v, id, r, ctx) => conBuscador(deObjeto(c, v, id, r, ctx), id),
 };
 const EN_GRUPO = new Set(['opcion', 'varias', 'booleano', 'objeto']);
 
 // --- Dibujar --------------------------------------------------------------------------------------------------------
 
-function dibujaCampo(c, r, ctx, prefijo) {
+/** El campo con las opciones que admite este sitio. */
+function enEsteSitio(c, ctx) {
+  const menos = ctx.me && c.quita?.(ctx.me);
+  return menos ? { ...c, ayuda: menos.ayuda, opciones: c.opciones.filter((o) => !menos.opciones.includes(o.id)) } : c;
+}
+
+function dibujaCampo(campo, r, ctx, prefijo) {
+  const c = enEsteSitio(campo, ctx);
   const id = prefijo + c.id;
-  const control = (CONTROLES[c.tipo] || deTexto)(c, r[c.id], id, r, ctx);
+  const control = (CONTROLES[c.control ?? c.tipo] || deTexto)(c, r[c.id], id, r, ctx);
   const describe = `${c.ayuda ? `${id}-a ` : ''}${id}-e`;
   (control.nodo.matches('input, select, textarea, [role]') ? control.nodo : control.nodo.querySelector('input'))?.setAttribute('aria-describedby', describe);
   const grupo = EN_GRUPO.has(c.tipo) && !control.nodo.matches('select');

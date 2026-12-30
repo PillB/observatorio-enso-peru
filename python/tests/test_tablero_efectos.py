@@ -217,6 +217,28 @@ def test_con_todo_prendido_la_pantalla_no_crece_y_sigue_siendo_accesible(abre, a
     assert page.evaluate(AXE, WCAG) == []
 
 
+#: Contraste de la marca con el fondo de su tarjeta, como lo pinta el navegador.
+CONTRASTE = """() => { const luz = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).map((x) => x / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const marca = getComputedStyle(document.querySelector('.tb-ef-rojo')).outlineColor, fondo = getComputedStyle(document.querySelector('[data-seccion=afuera]')).backgroundColor;
+  const [a, b] = [luz(marca), luz(fondo)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05); }"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("modo", ["light", "dark"])
+def test_con_cada_estilo_la_marca_se_distingue_y_la_barra_entra(abre, modo):  # noqa: F811
+    """WCAG 1.4.11 pide 3 a 1 para lo que no es texto."""
+    page, api = _con(abre, TODOS)
+    _sube(page, api)
+    ventana = _abre_ventana(page)
+    ventana.locator(f"input[data-modo='{modo}']").check()
+    estilos = ventana.locator("input[data-estilo]")
+    assert estilos.count() == 6
+    for k in range(6):
+        estilos.nth(k).check()
+        assert page.evaluate(CONTRASTE) >= 3, (k, modo)
+        assert page.evaluate(DESBORDES) == [], (k, modo)
+
+
 @pytest.mark.browser
 def test_en_la_sala_la_barra_no_lleva_botones_y_en_papel_no_sale_nada(abre):  # noqa: F811
     page, api = _con(abre, TODOS, ancho=1920, alto=1080)

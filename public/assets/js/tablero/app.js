@@ -5,6 +5,7 @@ import { laQueToca, lasQueVe, PANTALLAS, porQueOtra, seQuita, siguiente, sinEnla
 import { avances } from './avances.js';
 import { avisos } from './avisos.js';
 import { internoQueCuenta } from './afuera.js';
+import { anotadosDe, esAnotado, seccionAnotados } from './anotados.js';
 import { deAyer } from './ayer.js';
 import { cinta } from './cinta.js';
 import { CADA, consultor } from './consulta.js';
@@ -17,6 +18,7 @@ import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from 
 import { dondeDe } from './donde.js';
 import { efectos } from './efectos-vista.js';
 import { conPlazo, Tarda } from './espera.js';
+import { atributos, pon } from './estilos.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { hechosGraves } from './hechos.js';
 import { SIN_LEER as RADAR_SIN_LEER } from './ciudades.js';
@@ -29,6 +31,7 @@ import { agencias, peligros } from './modelo3.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
 import { explicador } from './explica.js';
+import { fueraDeVista } from './fuera-de-vista.js';
 import { mapaVivo } from './mapa-vivo.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
@@ -100,16 +103,28 @@ const mapa = mapaVivo({ raiz: () => $('#pantallas [data-aparte="mapa"]'), limite
 let previsto = { capa: 'lluvia-viene', dia: JUNTOS };
 const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
-const pantallas = pintor($('#pantallas'));
+const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const apiladas = window.matchMedia('(max-width: 1099px), (max-height: 539px)');
-const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
+/** El modo elegido en el resto del sitio; nulo si nadie eligió o el navegador no deja leerlo. */
+function delSitio() {
+  try { return localStorage.getItem('enso-theme'); } catch { return null; }
+}
+const noche = window.matchMedia('(prefers-color-scheme: dark)');
+let conAspecto = ''; // lo último que se puso: solo se escribe si cambia
+function aspecto(pref) {
+  const son = atributos(pref, { sitio: delSitio(), noche: noche.matches, papel: enPapel }), clave = JSON.stringify(son);
+  if (clave !== conAspecto) pon(document.documentElement, son);
+  conAspecto = clave;
+}
+const propia = personal({ aspecto, sitio: delSitio, dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
 const atencion = efectos({ raiz: $('#pantallas'), voz: $('#anuncio'), puestos: () => (lasQueVe(c.estado().acceso).includes(1) ? propia.efectos() : []) }); // quien no abre «Cómo amaneció» tampoco oye sus cambios
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
 
-const esDemo = (docs) => Object.fromEntries(Object.entries(docs).map(([k, d]) => [k, Boolean(d && d.demo)]));
+/** Las partes que se rotulan. Lo que anotó el equipo no es una: de verdad no se dibuja junto a lo de ejemplo, y lo de ejemplo viene con lo interno. */
+const esDemo = ({ externo, interno, prospectiva }) => Object.fromEntries(Object.entries({ externo, interno, prospectiva }).map(([k, d]) => [k, Boolean(d && d.demo)]));
 
 function calcula(e) {
   const t = ahora(), { docs } = e;
@@ -255,6 +270,7 @@ function dibuja(e) {
   pantallas.pinta(sinEnlaces(html`${cabecera(vista, e, enPanel)}
     ${[1, 2].filter((n) => lasQueVe(e.acceso).includes(n)).map((n) => hoja(n, siempre[n](), e))}
     ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString(), e.acceso));
+  temasLejos.mira(); // antes que nadie mida la página: recién dibujado, el renglón nombra todos
   mapa.pinta();
   atencion.pinta(vista, e.ultima);
 }
@@ -284,9 +300,12 @@ function tema(id) {
   return { ...cuerpoDe(id), demo: afuera ? partes('externo') : partes('externo', 'interno') };
 }
 
+/** Con qué se compara lo que anotó el equipo, y cuántos hechos no mandó el servidor. */
+const contraLoOficial = () => ({ deAfuera: vista.filas.flatMap((f) => [...f.lista, ...f.antiguos]).filter((i) => !esAnotado(i)), faltan: (vista.docs.hechos?.total ?? 0) - (vista.docs.hechos?.hechos.length ?? 0) });
+
 function cuerpoDe(id) {
   const f = vista.filas.find((x) => x.id === id);
-  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos }) };
+  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, ...contraLoOficial() }) };
   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>${vista.sinInterno ? 'Su cuenta no incluye la información interna. Si la necesita, pídala a quien administra el tablero.' : 'Ingrese para verlos.'}</p>` };
   if (LISTAS[id]) return LISTAS[id]();
   const b = vista.bloques.find((x) => x.id === id);
@@ -320,10 +339,15 @@ function explicaUno(id) {
   const x = numeroDe(id);
   return x ? explicaNumero(x, x.elegido ? propia.explica(id) : explicaCapaDe(x)) : null;
 }
+/** Lo anotado por el equipo que va con la lista de un número. */
+function deLaLista(id, depto) {
+  const { deAfuera, faltan } = contraLoOficial();
+  return seccionAnotados(anotadosDe(id, vista.filas, depto), vista.t, deAfuera, faltan);
+}
 /** «agua» o «agua:15»: la lista de un número, entera o de un departamento; con uno elegido, sin las tablas del país, que lo dejaban fuera de la vista. */
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
-  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${x.tramo ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : detalleVariacion(x, vista.filas)}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}`, partes('externo'));
+  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${x.tramo ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : detalleVariacion(x, vista.filas)}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}`, partes('externo'));
 }
 /** El número elegido va al mapa. Si no tiene lugares, o la persona quitó o plegó el mapa, se abre su lista. */
 function llevaAlMapa(id) {
@@ -512,22 +536,14 @@ async function ingresar(ev) {
 
 const modo = sala({ redibuja: () => alDia(), expira: () => expira, pantalla: pantallaActual, siguiente: () => siguiente(acceso(), pantallaActual()), hora: ahora });
 
-function usaTema() {
-  try {
-    const tema = localStorage.getItem('enso-theme');
-    if (tema === 'dark' || tema === 'light') document.documentElement.dataset.theme = tema;
-  } catch { /* almacenamiento bloqueado: queda el tema del sistema */ }
-}
-
 const alDia = () => { if (vista) dibuja(c.estado()); };
 
-/** En papel siempre va el tema claro: con el oscuro saldrían letras blancas sobre blanco. Y con la hora de ahora: una
+/** En papel siempre va el estilo de siempre en claro: con el oscuro saldrían letras blancas sobre blanco. Y con la hora de ahora: una
  * pantalla sin señal desde anoche no puede salir impresa como de hoy. */
 function alImprimir() {
-  const raiz = document.documentElement;
-  let antes;
-  window.addEventListener('beforeprint', () => { enPapel = true; alDia(); antes = raiz.dataset.theme; raiz.dataset.theme = 'light'; });
-  window.addEventListener('afterprint', () => { enPapel = false; alDia(); if (antes) raiz.dataset.theme = antes; else delete raiz.dataset.theme; });
+  const papel = (es) => () => { enPapel = es; alDia(); propia.aspecto(); };
+  window.addEventListener('beforeprint', papel(true));
+  window.addEventListener('afterprint', papel(false));
 }
 
 /** En un teléfono el tema elegido queda debajo de la cabecera y parece que no pasó nada: se baja hasta el menú de temas. */
@@ -612,7 +628,7 @@ function siTarda() {
 
 async function empieza() {
   explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t) } });
-  usaTema();
+  noche.addEventListener('change', () => propia.aspecto());
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;
   $('#publica').hidden = !publico.abre(location.hash); // lo público no espera a la sesión ni a la API

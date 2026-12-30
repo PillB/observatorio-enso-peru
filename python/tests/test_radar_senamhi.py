@@ -256,7 +256,18 @@ def test_mira_una_vez_al_dia_sin_bajar_nada_y_aprende_si_cambia(tmp_path, monkey
     a = rs.radar_archivo.Archivo(tmp_path)
     assert {r: [n for _, n in a.retencion(r, s.ahora)] for r in plan.RADARES} == {"PIU": [30, 30, 12], "ICA": [41] * 3, "LIM": [3] * 3}
     a.cierra()
-    assert "Piura" in (linea := rs.informe(tmp_path, s.ahora)[0][0]) and "guarda 12 días; entre 12 y 30 en 3 días de mirar" in linea
+    assert "Piura" in (linea := rs.informe(tmp_path, s.ahora)[0][0]) and "tiene imágenes desde el 2026-12-15; antes tenía desde el 2026-11-25" in linea
+
+
+@pytest.mark.parametrize("medido, dice", [
+    ([("2026-12-29", 7)], "el SENAMHI tiene imágenes desde el 2026-12-22"),
+    ([("2026-12-29", 7), ("2026-12-30", 8)], "el SENAMHI tiene imágenes desde el 2026-12-22; es lo más viejo que se vio en 2 días de mirar"),
+    ([("2026-12-28", 3), ("2026-12-29", 58), ("2026-12-30", 59)], "el SENAMHI tiene imágenes desde el 2026-11-01; es lo más viejo que se vio en 3 días de mirar"),
+    ([("2026-12-29", 7), ("2026-12-30", 7)], "el SENAMHI tiene imágenes desde el 2026-12-23; antes tenía desde el 2026-12-22"),
+    ([("2026-12-29", 7), ("2026-12-30", 7), ("2026-12-31", 10)], "el SENAMHI tiene imágenes desde el 2026-12-21; es lo más viejo que se vio en 3 días de mirar")])
+def test_guardar_un_dia_mas_cada_dia_es_no_borrar_y_no_un_limite(medido, dice):
+    """El 29 de diciembre de 2026 decía «guarda 7 días» de Lima, y al día siguiente «8»: las más viejas eran las mismas, del 22."""
+    assert plan.dias_de_mirar(medido) == dice
 
 
 def _hace(url: str) -> int:
@@ -820,7 +831,7 @@ def test_despues_de_corregir_un_reloj_adelantado_todo_sigue_como_antes(tmp_path,
     assert guardadas(tmp_path, "PIU")[-1] > s.ahora - timedelta(minutes=20)
     s.pasan(tmp_path, 5)
     assert cada_5(AHORA.replace(minute=30), 5) <= set(guardadas(tmp_path, "PIU"))
-    assert "el SENAMHI guarda 30 días" in rs.informe(tmp_path, s.ahora)[0][0]
+    assert "el SENAMHI tiene imágenes desde el " in rs.informe(tmp_path, s.ahora)[0][0]
     assert min(guardadas(tmp_path, "PIU")) < AHORA - timedelta(days=1), "recuperó: lo que midió con el reloj mal no cuenta"
 
 

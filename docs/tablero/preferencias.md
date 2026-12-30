@@ -11,6 +11,7 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | «Cómo amaneció» | Cambiar el ancho de cada sección, o dar casi toda la pantalla a una o a dos ([ronda](../rondas/2026-12-29-ancho-de-las-secciones.md)) | Se arrastra el borde entre dos; o «Personalizar», «Ancho de las secciones» |
 | «Cómo amaneció», «Indicadores» y la sala | Mirar lo que suma desde el 1 de noviembre, el último mes, la última semana o solo hoy ([ronda](../rondas/2026-12-29-totales-por-periodo.md)) | Los botones de «Frente externo»; en la sala, el de abajo |
 | Las dos pantallas y la sala | Ver una marca de color junto a cada número; de siempre no se ven ([ronda](../rondas/2026-12-29-sin-marcas-de-color.md)) | «Personalizar», «Marcas de color» |
+| Todo el Tablero, también la sala | Elegir uno de seis estilos y el modo claro, oscuro o según el equipo; de siempre, el del sitio ([ronda](../rondas/2026-12-30-estilos-a-elegir.md)) | «Personalizar», «Aspecto» |
 | «Cómo amaneció» y la sala | Notar lo que cambia: brillo, onda en el mapa, rojo nuevo hasta verlo, repaso de novedades y latido de cada lectura; de siempre, apagados ([efectos](efectos.md)) | «Personalizar», «Efectos» |
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
 | «Cómo amaneció» | Ordenar y quitar temas de «Frente externo» y bloques de «Frente interno» | «Personalizar» |
@@ -36,7 +37,7 @@ nivel; el que solo trae un conteo, no (T180). Al pie de la sección
 se lee cada día qué está fuera, con su cifra de hoy, y «Mostrar todo». La cabecera dice «Vista personal».
 
 **Lo que no cambia nunca.** El titular, las comparaciones, los detalles, la hoja impresa y el Modo sala salen de la vista
-completa. La sala solo sigue si se ven las marcas de color y los efectos prendidos; en papel salen siempre. Ningún dato se pide, se borra ni se envía.
+completa. La sala sigue el aspecto, los efectos y si se ven las marcas de color; en papel sale siempre el estilo de siempre, en claro, con las marcas. Ningún dato se pide, se borra ni se envía.
 
 ## Los números de cada tema
 
@@ -125,6 +126,8 @@ Lo que pone una institución no se puede bajar. Lo que falta no cuenta como verd
 
 ## Cómo está hecho
 
+Para unir ramas, agregar un estilo o una opción y saber qué comprobar: [Integrar cambios en «Personalizar»](personalizar-integrar.md).
+
 | Archivo | Qué decide |
 |---|---|
 | `preferencias.js` | Qué se guarda, cómo se revisa al leerlo y cómo se mueve algo de lugar |
@@ -140,6 +143,7 @@ Lo que pone una institución no se puede bajar. Lo que falta no cuenta como verd
 | `deshacer.js` | Juntar dos vistas: deshacer lo de una ventana sin borrar lo que otra pestaña cambió, y volver a poner lo que no se pudo guardar |
 | `disenos.js` | Los seis diseños |
 | `anchos.js` | Cuánto ancho lleva cada sección, sus mínimos, las vistas listas y el borde |
+| `fuera-de-vista.js` | Qué temas de «Frente externo» no se ven con la sección angosta, hacia dónde están y cómo se llega ([ronda](../rondas/2026-12-29-temas-fuera-de-la-vista.md)) |
 
 En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2. De cada fórmula, además, su límite y los códigos de los departamentos elegidos. Nunca un dato, un resultado ni un nombre:
 `{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}},"diseno":"temas","numeros":{"servicios":["vias","f1"]},"formulas":[{"id":"f1","formula":"contar","medida":"agua-cortes","donde":[],"op":"min","limite":1}],"niveles":{"servicios":{"metodo":"promedio","pesos":{"agua":0.5}}},"anchos":{"afuera":50,"mapa":30,"adentro":20},"marcas":true,"efectos":["brillo","mapa"]}`.

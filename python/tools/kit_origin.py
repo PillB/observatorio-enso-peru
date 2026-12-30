@@ -40,7 +40,7 @@ CONTACT = re.compile(r"https://[!-~]{1,200}")
 #: Los archivos del repositorio que van al kit, como los elige ``collector_kit.kit_files`` (``test_kit_origin.py`` las compara).
 SHIPPED = re.compile(r"python/enso/.+|python/requirements\.txt|config/.+\.yaml|docs/servidor-peru\.md|LICENSE"
                      r"|collector/lanzadores/.+|collector/(?!\.gitignore$|\.env$)[^/]+"
-                     r"|python/tools/(?:__init__|peru_collector|probe_sources|kit_origin|collector_(?:service|schedule|check))\.py")
+                     r"|python/tools/(?:__init__|peru_collector|probe_sources|kit_origin|senamhi_clave|collector_(?:service|schedule|check))\.py")
 
 
 def blob_sha(data: bytes) -> str:

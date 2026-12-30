@@ -66,7 +66,7 @@ function parte({ ambito, clase }, peores, lista) {
   const suyas = (l) => l.filter((i) => contable(i) && i.ambito.codigo.startsWith(codigo));
   const enNivel = suyas(peores), todas = suyas(lista), nombre = nombreDep(codigo, lista, ambito);
   // Un huaico escrito a mano es de su distrito. Los de un aviso no se nombran uno por uno: el 28-12-2026 eran 332.
-  if (ambito.nivel === 'distrito' && clase === 'manual' && !enNivel.length) return `${ambito.nombre} (${nombre})`;
+  if (ambito.nivel === 'distrito' && clase === 'manual' && !enNivel.length) return ambito.nombre.endsWith(`(${nombre})`) ? ambito.nombre : `${ambito.nombre} (${nombre})`;
   if (enNivel.length === 1 && enNivel[0].ambito.nombre !== nombre) return `${enNivel[0].ambito.nombre} (${nombre})`;
   if (enNivel.length === 1) return `la provincia de ${nombre}`; // «Tumbes, provincia y Chiclayo» se leía como tres lugares
   return enNivel.length && enNivel.length < todas.length ? `${nombre} (${enNivel.length} de ${todas.length} provincias)` : nombre;
@@ -275,9 +275,11 @@ function emergencias(lista) {
   return { chip: 'r3', palabra: PALABRA[3], texto, hora: abiertas[0].datosHasta, dichos: abiertas, propio: true };
 }
 
+/** Lo anotado por el equipo solo da la fila si no hay nada oficial, y se dice que es suyo. */
 function soloConteo(lista) {
-  const [i] = lista.filter((x) => vivo(x)).sort(nacionalPrimero);
+  const [i] = lista.filter((x) => vivo(x)).sort((a, b) => Boolean(a.anotado) - Boolean(b.anotado) || nacionalPrimero(a, b));
   if (!i) return null;
+  if (i.anotado) return { chip: 'conteo', palabra: 'Registrado', texto: `${i.terminado ? 'Ya terminó: ' : ''}${recorta(i.nombre)}, ${i.ambito.nombre}${dudoso(i)}`, hora: i.datosHasta, de: i, calma: i.valor === 0 || i.terminado };
   return { chip: 'conteo', palabra: i.valor === null ? 'Estado' : 'Conteo', texto: `${nombreDe(i)}${i.ambito.nivel === 'nacional' ? '' : `, ${i.ambito.nombre}`}`, hora: i.datosHasta, boletin: deBoletin(i), modelo: i.clase === 'modelo', de: i, calma: i.valor === 0 };
 }
 
@@ -446,12 +448,13 @@ function soloAntiguo(lista, antiguos) {
   return { chip: 'atrasado', palabra: 'Antiguo', texto: 'Sin dato nuevo; lo anterior está en su detalle, como agravante', hora: masNuevo(antiguos) };
 }
 
+const dudoso = (i) => (i.porConfirmar ? ', por confirmar' : '');
 /** Un hecho sin nivel que el equipo registró a mano: así entra lo que solo cuenta la prensa, como un grifo sin gasolina. Los
  * daños a las personas llevan su cifra, y el ENFEN es un estado. */
 function registrado(lista) {
-  const [i] = lista.filter((x) => x.clase === 'manual' && vivo(x) && x.rango === null && !['impacto', 'enfen'].includes(temaDe(x)))
+  const [i] = lista.filter((x) => x.clase === 'manual' && vivo(x) && !x.terminado && x.rango === null && !['impacto', 'enfen'].includes(temaDe(x)))
     .sort((a, b) => b.datosHasta.localeCompare(a.datosHasta));
-  return i ? { chip: 'conteo', palabra: 'Registrado', texto: `${recorta(i.nombre)}, ${i.ambito.nombre}`, hora: i.datosHasta, de: i } : null;
+  return i ? { chip: 'conteo', palabra: 'Registrado', texto: `${recorta(i.nombre)}, ${i.ambito.nombre}${dudoso(i)}`, hora: i.datosHasta, de: i } : null;
 }
 
 const deSuTema = (lista, sueltos) => protestas(lista) || combustible(lista, sueltos) || luz(lista, sueltos) || medicinas(lista, sueltos) || contagio(lista) || deSalud(lista) || precios(lista) || soloConteo(lista);
@@ -506,15 +509,21 @@ function deLagunas(fila, lista) {
   return { ...fila, texto: juntas(fila.texto, ...otras.map(([r, l]) => `en ${PALABRA[r].toLowerCase()}, ${enumera(l.map((i) => i.ambito.nombre))}`)) };
 }
 
+/** Las víctimas que anotó el equipo no van junto a las oficiales, porque se leerían sumadas: la fila dice que hay y el detalle las muestra. */
+function conVictimasAnotadas(id, lista, fila) {
+  const k = id === 'impacto' && !fila.de?.anotado ? lista.filter((i) => i.anotado && vivo(i)).length : 0;
+  return k ? { ...fila, texto: `${fila.texto}; y ${n(k, 'hecho anotado', 'hechos anotados')} por el equipo, en el detalle` } : fila;
+}
+
 /** La fila de un tema con lo reciente. Un hecho registrado a mano sin nivel no se pierde: si no llena la fila, suma
  * su lugar o, si la fila ya nombra ese lugar por otro motivo, el hecho entero. */
 function filaDe(id, datos, ahora) {
   if (id === 'lagunas') return deLagunas(deFuentes(datos, ahora), datos.lista);
-  const fila = conPropio(id, datos, deFuentes(datos, ahora), ahora), mano = registrado(datos.lista);
+  const fila = conVictimasAnotadas(id, datos.lista, conPropio(id, datos, deFuentes(datos, ahora), ahora)), mano = registrado(datos.lista);
   if (!mano || fila.de === mano.de) return fila;
   if (fila.chip === 'r0') return { ...mano, oficial: fila };
   if (sinNoticia(fila)) return { ...mano, texto: `${mano.texto}. ${fila.texto}` }; // falta la fuente: el hecho va entero, y se dice qué falta
-  return { ...fila, texto: `${fila.texto}; además, ${fila.texto.includes(mano.de.ambito.nombre) ? mano.texto : mano.de.ambito.nombre}` };
+  return { ...fila, texto: `${fila.texto}; además, ${fila.texto.includes(mano.de.ambito.nombre) ? mano.texto : `${mano.de.ambito.nombre}${dudoso(mano.de)}`}` };
 }
 
 // --- Crisis, riesgo o en calma ------------------------------------------------------------------------------------
@@ -523,10 +532,11 @@ function filaDe(id, datos, ahora) {
  * modelo hablan de lo que puede pasar, aunque estén en rojo. */
 const yaPaso = (f) => Boolean(f.peores?.some((i) => !['aviso', 'modelo'].includes(i.clase)));
 /** Lo que se registra a mano en estos temas ya ocurrió, con el nivel que sea o sin él: un puente cerrado, un saqueo. En salud,
- * medicinas y alimentos se registra lo que puede agravarse: ahí solo un rojo es crisis. */
+ * medicinas y alimentos se registra lo que puede agravarse: ahí solo un rojo es crisis. Lo que terminó o está por confirmar no lo es. */
 const YA_OCURRE = new Set(['agua', 'luz', 'transporte', 'combustible', 'social', 'impacto']);
-const aMano = (f) => YA_OCURRE.has(f.id) && f.lista.some((i) => i.clase === 'manual' && vivo(i) && i.rango !== 0 && i.valor !== 0);
-const conVictimas = (f) => f.id === 'impacto' && f.chip === 'conteo' && f.de?.valor > 0;
+const enPie = (i) => !i.terminado && !i.porConfirmar;
+const aMano = (f) => YA_OCURRE.has(f.id) && f.lista.some((i) => i.clase === 'manual' && vivo(i) && enPie(i) && i.rango !== 0 && i.valor !== 0);
+const conVictimas = (f) => f.id === 'impacto' && f.chip === 'conteo' && f.de?.valor > 0 && enPie(f.de);
 const sinNoticia = (f) => f.calma || ['r0', 'sin_dato'].includes(f.chip) || (f.chip === 'atrasado' && !f.estaba);
 
 /** «crisis»: ya ocurre y corta un servicio, un paso o la calma. «riesgo»: puede agravarse. «calma»: nada nuevo o sin dato. */
