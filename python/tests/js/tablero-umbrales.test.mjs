@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { compara, iguales } from '../../../docs/tablero/auditoria/umbrales/valida.mjs';
 import { visorDe } from '../../../docs/tablero/auditoria/umbrales/visor.mjs';
+import { ARREGLOS, arregla, conDice, textos } from '../../../docs/tablero/auditoria/umbrales/arreglos.mjs';
 import { conFuentes, fuentes } from '../../../docs/tablero/auditoria/umbrales/pon-fuentes.mjs';
 
 const DIA = 864e5, dia = (s, mas = 0) => new Date(Date.parse(`${s}T00:00:00Z`) + mas * DIA).toISOString().slice(0, 10);
@@ -74,4 +75,51 @@ test('desde la tercera fuente van en una lista que se abre, y ninguna se pierde'
   assert.equal(cuantos(vista) + cuantos(lista), ventana.FUENTES.fichas['afectados-lluvias'].length);
   assert.match(html, /suma varios reportes/);
   assert.match(ventana.DATOS.kpis[0].url, /REPORTE-COMPLEMENTARIO/);
+});
+
+const enDisco = (n) => readFileSync(new URL(`../../../docs/tablero/auditoria/umbrales/${n}`, import.meta.url), 'utf8');
+function union() { const w = {}; runInNewContext(enDisco('memoria.js'), { window: w }); return (...a) => JSON.parse(JSON.stringify(w.UnionTresVias(...a), (_, v) => (v?.constructor?.name === 'Set' ? [...v] : v))); }
+const caja = (borr = {}, guard = {}, base = {}) => ({ borr, guard, base });
+const corte = (minimo, guardado) => ({ minimo, guardado });
+
+test('dos pestañas: guardar en una no borra lo que se guardó en la otra', () => {
+  const sale = union()(caja(), caja({}, { lepto: corte(72, 'T2') }), caja({}, { dengue: corte(71, 'T1') }));
+  assert.deepEqual(sale.guard, { dengue: corte(71, 'T1'), lepto: corte(72, 'T2') });
+});
+test('el mismo corte guardado en las dos: queda el último, venga de donde venga', () => {
+  const u = union(), viejo = corte(1, 'T1'), nuevo = corte(2, 'T2');
+  assert.deepEqual(u(caja(), caja({}, { a: viejo }), caja({}, { a: nuevo })).guard.a, nuevo);
+  assert.deepEqual(u(caja(), caja({}, { a: nuevo }), caja({}, { a: viejo })).guard.a, nuevo);
+});
+test('un borrador que se está escribiendo no lo cambia ni lo quita otra pestaña; uno que se quitó aquí no vuelve', () => {
+  const u = union(), mio = caja({ a: corte(80) });
+  const uno = u(caja(), mio, caja());
+  assert.deepEqual(uno.mios, ['a']);
+  assert.equal(u(mio, mio, caja({ a: corte(90) }), new Set(['a'])).borr.a.minimo, 80);
+  assert.equal(u(mio, mio, caja(), new Set(['a'])).borr.a.minimo, 80);
+  assert.equal(u(mio, caja(), mio, new Set(['a'])).borr.a, undefined);
+});
+test('unir dos veces lo mismo no cambia nada: dos pestañas no se contestan sin fin', () => {
+  const u = union(), a = caja({ z: corte(3) }, { b: corte(1, 'T1'), a: corte(2, 'T2') }, { z: 'T0' }), b = caja({}, { a: corte(2, 'T2'), b: corte(1, 'T1') });
+  const { mios, ...una } = u(caja(), a, b), { mios: _, ...dos } = u(una, una, una, new Set(mios));
+  assert.equal(JSON.stringify(una), JSON.stringify(dos));
+  const { mios: m2, ...otra } = u(caja(), caja({}, b.guard), caja(a.borr, a.guard, a.base));
+  assert.equal(JSON.stringify(una.guard), JSON.stringify(otra.guard), 'las dos pestañas escriben lo mismo, letra por letra');
+});
+
+/** Una página mínima con cada sitio que los arreglos buscan, escrito a mano y no sacado de ellos salvo el texto exacto que reemplazan. */
+const PAGINA = `<style></style><script>window.DATOS={"kpis":[{"id":"precio-papa"}]}</script>\n<script>window.FUENTES={}</script><script>{\nconst M = window.Motor;\n${ARREGLOS.map((a) => a[2]).filter((x) => !/^</.test(x)).join('\n')}\n}</script><button id="cargar">`;
+test('los arreglos se ponen una vez, y si la página cambió dicen cuál no halló su sitio', () => {
+  const d = { fichas: { 'precio-papa': { dice: 'S/ 4,33 <b>' } }, comunes: {} }, una = conDice(ARREGLOS.reduce((h, a) => (h.includes(a[1]) ? h : h.replace(a[2], () => a[3](a[2]))), PAGINA), d);
+  assert.equal(conDice(una, d), una);
+  assert.match(una, /4,33 &lt;b&gt;|4,33 \\u0026lt;b/);
+  assert.throws(() => arregla(PAGINA.replace('tramoT(r)', 'tramoT(k, r)')), /fecha que no ha llegado.*0 veces.*no se escribió nada/s);
+  assert.throws(() => arregla(PAGINA), /que la página no tiene/, 'una ficha que se quitó de la página se nota');
+});
+
+test('lo que dice cada reporte tiene su texto, y un visor lo avisa', () => {
+  const d = JSON.parse(enDisco('que-dice.json')), t = textos(d);
+  for (const [id, x] of Object.entries(t)) assert.ok(x && x !== 'undefined', id);
+  assert.match(t['precio-papa'], /4,33.*30 de diciembre.*varios días/);
+  for (const [id, x] of Object.entries(d.fichas)) assert.ok(fuentes().fichas[id], id) || assert.ok(!x.enlace || fuentes().fichas[id].includes(x.enlace), id);
 });
