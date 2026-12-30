@@ -2,7 +2,8 @@
 
 Se actualiza de lunes a viernes con corte de las 08:00, y responde en un segundo. Es la misma sala que ``den_sala`` lee por distrito;
 aquí bastan sus tres tablas nacionales. Va por delante de la sala semanal de dengue y del PDF de leptospirosis, que quedan de
-respaldo. Solo trae el año en curso: las primeras semanas de enero no puede dar la semana anterior.
+respaldo. Solo trae el año en curso: al cambiar de año, la última lectura del que terminó se guarda en ``antes`` y vale, con su
+fecha, hasta que la nueva tenga una semana cerrada (``ext_salud.diaria_de``).
 
 ``lee`` entrega lo recibido, recortado, que es también lo que se archiva para las pruebas::
 
@@ -20,7 +21,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import date, datetime, time
-from typing import Callable, NamedTuple
+from typing import Callable, NamedTuple, Optional
 
 from . import den_sala, ext_cdc
 from .ext_base import LIMA, UTC, Contexto, FuenteCaida, codigo_dep, departamentos, iso, reciente
@@ -42,6 +43,8 @@ RELEE_H = 6
 
 class Diaria(NamedTuple):
     corte: date
+    #: El de las tablas, según su título. En enero puede ser el que terminó.
+    anio: int
     #: Qué cuenta → código de departamento → valores de la semana 1 a la última. Todos los departamentos, con ceros.
     tablas: dict[str, dict[str, list[int]]]
     #: Muertes confirmadas en el país. Las demás se investigan (dengue) o son probables (leptospirosis).
@@ -67,6 +70,11 @@ def _inicio(enfermedad: str) -> dict:
             f".clientdata_output_{DETALLE}_hidden": False}
 
 
+def _o_vacia(tabla) -> dict:
+    """En enero todavía no hay muertes ni hospitalizados: esa tabla no llega."""
+    return {"Departamento": [], "Total": []} if tabla is None else den_sala._datos(tabla)
+
+
 def lector(enfermedad: str, sesion: Callable[..., ext_cdc.Sesion] = ext_cdc.Sesion) -> Callable:
     def lee(fetcher, url: str) -> bytes:
         """Tras ``#`` va el corte que ya se tiene, si basta con saber que no cambió."""
@@ -79,7 +87,7 @@ def lector(enfermedad: str, sesion: Callable[..., ext_cdc.Sesion] = ext_cdc.Sesi
         s = sesion(fetcher, pagina=den_sala.APLICACION, tope_s=TOPE_S)
         s.manda("init", _inicio(enfermedad))
         v = s.espera({DETALLE} | {x for tabla, titulo, _ in SALIDAS.values() for x in (tabla, titulo)}, ESPERA_S)
-        tablas = {k: {"titulo": v[titulo], "datos": den_sala._datos(v[tabla])} for k, (tabla, titulo, _) in SALIDAS.items()}
+        tablas = {k: {"titulo": v[titulo], "datos": _o_vacia(v[tabla])} for k, (tabla, titulo, _) in SALIDAS.items()}
         detalle = {k: den_sala._datos(v[DETALLE]).get(k) for k in (CONFIRMADAS, FALLECIDOS)}
         return json.dumps({"corte": corte, "tablas": tablas, "detalle": detalle}, ensure_ascii=False, separators=(",", ":")).encode()
     return lee
@@ -113,6 +121,14 @@ def _tabla(tabla: dict, semanas: int) -> dict[str, list[int]]:
     return out
 
 
+def _anio_de(titulo: str, corte: date) -> int:
+    """El año de las tablas: el del corte o, en enero, el que terminó, si la página todavía lo muestra."""
+    m = re.search(r", (\d{4})\b", str(titulo))
+    if not m or int(m[1]) not in {corte.year, corte.year - (corte.month == 1)}:
+        raise FuenteCaida(f"la tabla de casos no es la de {corte.year}: {str(titulo)[:80]!r}")
+    return int(m[1])
+
+
 def _titulo_de(que: str, titulo: str, enfermedad: str, anio: int) -> bool:
     return bool(re.match(rf"{SALIDAS[que][2]} de {enfermedad} según semana epidemiológica - Perú, {anio}\b", str(titulo), re.I))
 
@@ -120,19 +136,46 @@ def _titulo_de(que: str, titulo: str, enfermedad: str, anio: int) -> bool:
 def convierte(crudo: bytes, enfermedad: str) -> Diaria:
     d = json.loads(crudo)
     corte, tablas = date.fromisoformat(d["corte"]), d["tablas"]
+    anio = _anio_de(tablas["casos"]["titulo"], corte)
     for que in SALIDAS:
-        if not _titulo_de(que, tablas[que]["titulo"], enfermedad, corte.year):
-            raise FuenteCaida(f"la tabla de {que} no es la de {enfermedad} de {corte.year}: {str(tablas[que]['titulo'])[:80]!r}")
+        if not _titulo_de(que, tablas[que]["titulo"], enfermedad, anio):
+            raise FuenteCaida(f"la tabla de {que} no es la de {enfermedad} de {anio}: {str(tablas[que]['titulo'])[:80]!r}")
     semanas = den_sala._ultima(tablas["casos"]["datos"], SEMANAS)  # aquí todas tienen que venir seguidas
     leidas = {que: _tabla(tablas[que], semanas) for que in SALIDAS}
-    confirmadas, muertes = sum(d["detalle"][CONFIRMADAS]), sum(d["detalle"][FALLECIDOS])
-    if muertes != sum(map(sum, leidas["muertes"].values())) or not 0 <= confirmadas <= muertes:
+    den_sala._en_fecha(anio, [sum(c) for c in zip(*leidas["casos"].values())], corte)
+    return Diaria(corte, anio, leidas, _confirmadas(d["detalle"], sum(map(sum, leidas["muertes"].values()))))
+
+
+def _confirmadas(detalle: dict, muertes: int) -> int:
+    if not muertes and not any(detalle[FALLECIDOS] or []):
+        return 0
+    confirmadas = sum(detalle[CONFIRMADAS])
+    if muertes != sum(detalle[FALLECIDOS]) or not 0 <= confirmadas <= muertes:
         raise FuenteCaida("las muertes por dirección de salud no suman las de las semanas")
-    return Diaria(corte, leidas, confirmadas)
+    return confirmadas
 
 
 def _de(guardada: dict) -> Diaria:
-    return Diaria(date.fromisoformat(guardada["corte"]), guardada["tablas"], guardada["confirmadas"])
+    return Diaria(date.fromisoformat(guardada["corte"]), anio_de(guardada), guardada["tablas"], guardada["confirmadas"])
+
+
+def anio_de(guardada: dict) -> int:
+    """El de sus tablas. Lo guardado antes de anotarlo es del año de su corte."""
+    return guardada.get("anio", int(guardada["corte"][:4]))
+
+
+def _antes(guardada: Optional[dict], anio: int) -> dict:
+    """La última lectura del año que terminó, para guardarla junto a la nueva."""
+    if not guardada:
+        return {}
+    if anio_de(guardada) < anio:
+        return {"antes": {k: v for k, v in guardada.items() if k != "antes"}}
+    return {"antes": guardada["antes"]} if "antes" in guardada else {}
+
+
+def del_anio_anterior(ctx: Contexto, enfermedad: str) -> Optional[Diaria]:
+    antes = (ctx.estado.get(f"cdc-diaria-{enfermedad}") or {}).get("antes")
+    return _de(antes) if antes else None
 
 
 def _pide(ctx: Contexto, clave: str, enfermedad: str) -> Diaria:
@@ -144,7 +187,8 @@ def _pide(ctx: Contexto, clave: str, enfermedad: str) -> Diaria:
     leida = convierte(crudo, enfermedad)
     if leida.corte > ctx.ahora.astimezone(LIMA).date():
         raise FuenteCaida("dice un corte que todavía no llega")
-    ctx.estado[clave] = {"corte": leida.corte.isoformat(), "leido": iso(ctx.ahora), "tablas": leida.tablas, "confirmadas": leida.confirmadas}
+    ctx.estado[clave] = {"corte": leida.corte.isoformat(), "anio": leida.anio, "leido": iso(ctx.ahora), "tablas": leida.tablas,
+                         "confirmadas": leida.confirmadas, **_antes(guardada, leida.anio)}
     return leida
 
 
