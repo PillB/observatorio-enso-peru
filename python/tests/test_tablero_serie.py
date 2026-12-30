@@ -6,7 +6,7 @@ from datetime import date, timedelta
 import pytest
 
 from enso.tablero import ext_boletines, ext_camas, ext_serie, externo
-from enso.tablero.ext_base import Contexto, departamentos, desde_iso
+from enso.tablero.ext_base import Contexto, FuenteCaida, departamentos, desde_iso
 from enso.tablero.ext_salud import dengue
 from tests.test_tablero_externo_salas import AHORA, RESPUESTAS, lee
 
@@ -104,11 +104,18 @@ def test_una_semanal_mas_vieja_no_reemplaza_a_la_diaria():
 def test_una_semana_que_le_falta_a_un_departamento_no_cuenta_como_leida():
     estado = {}
     lee(dengue, estado=estado)
-    del estado["cdc-diaria-dengue"]
+    estado["cdc-diaria-dengue"]["corte"] = "2026-12-01"  # más vieja que la semanal: todo lo que esta traiga completo la reemplaza
     estado["dengue"]["sala"]["series"]["PIURA"]["anios"]["2026"] = [p for p in estado["dengue"]["sala"]["series"]["PIURA"]["anios"]["2026"] if p[0] < 50]
     memoria = ext_serie.anota(estado, [], desde_iso(AHORA))
-    assert "2026-12-06" in memoria["cortes"]["dengue-se"] and "2026-12-13" not in memoria["cortes"]["dengue-se"]
-    assert "2026-12-13" not in memoria["semanas"]["dengue-se:PE"]
+    assert [memoria["cortes"]["dengue-se"][d] for d in ("2026-12-06", "2026-12-13")] == ["2026-12-19", "2026-12-01"]
+
+
+def test_la_semanal_sola_no_empieza_una_historia():
+    """Con la historia solo en dengue, su cifra queda corrida frente a las otras enfermedades."""
+    estado = {}
+    ids, _, _ = lee(dengue, {"cdc-diaria-dengue": FuenteCaida("no respondió")}, estado=estado)
+    ext_serie.agrega(estado, list(ids.values()), desde_iso(AHORA))
+    assert estado["dengue"] and "serie" not in ids["dengue-se:PE"]
 
 
 def test_el_anio_pasado_sale_de_la_sala_o_de_la_referencia(filas):
