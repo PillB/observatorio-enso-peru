@@ -1,6 +1,6 @@
 # La falta de agua donde la empresa no anota sus cortes
 
-30 de diciembre de 2026. Lo pidió Marc: que el Tablero tenga las mismas alertas que su visor. Las lagunas, las vías y los cortes de agua ya
+30 de diciembre de 2026. Lo pidió el equipo: que el Tablero tenga todas las alertas de agua, vías y lagunas. Las lagunas, las vías y los cortes de agua ya
 estaban. Faltaba Piura: la EPS Grau no anota en el registro de SUNASS desde el 11 de diciembre, y el Tablero decía «no se sabe si hay».
 
 | Paso | Qué se hizo | Prueba |
@@ -8,7 +8,7 @@ estaban. Faltaba Piura: la EPS Grau no anota en el registro de SUNASS desde el 1
 | R0 | El Tablero ya nombraba a la empresa callada, y lo dice bien: un cero no es un cero. Faltaba lo que sí se sabe. Ninguna PR abierta lo toca | Sin prueba: es una lectura del código y de las PR |
 | R1 | Decir, donde la empresa calla, qué cuentan las entidades oficiales, con sus palabras, su fecha y su enlace | `test_la_falta_de_agua_de_piura_sale_con_el_titulo_la_fecha_y_el_enlace_de_cada_entidad` |
 | R2 | [Vivienda](https://www.gob.pe/institucion/vivienda/noticias/1492248-piura-ministerio-de-vivienda-lidera-acciones-para-acelerar-el-restablecimiento-del-servicio-de-agua-potable), la [ANA](https://www.gob.pe/institucion/ana/noticias/1492173-piura-ana-interviene-canal-inoperativo-desde-1990-para-habilitar-ruta-alterna-de-agua-ante-emergencia) y [Defensa](https://www.gob.pe/institucion/mindef/noticias/1492289-ministerio-de-defensa-20-buzos-de-la-marina-de-guerra-intensifican-trabajos-para-lograr-dotar-de-agua-potable-a-distritos-de-piura) lo publicaron entre el 25 y el 27 de diciembre. Se archivó lo que gob.pe dio esa noche, con cada texto cortado a 620 letras | `test_las_notas_archivadas_que_hablan_de_una_falta_de_agua` |
-| R3 | 1: anotarlo a mano en la consola (Marc pidió que nada se actualice a mano). 2: buscar en todo gob.pe «agua potable Piura» (de 25 resultados, ninguno hablaba de la falta de agua: la búsqueda junta palabras sueltas). 3: contarlo como un corte rojo (la nota no da horas ni conexiones). Elegida 4: cuatro entidades, solo donde una empresa calla, sin color y sin sumar | `test_donde_la_empresa_anota_manda_el_registro_y_no_se_pide_nada` |
+| R3 | 1: anotarlo a mano en la consola (depende de que alguien lo haga y lo retire). 2: buscar en todo gob.pe «agua potable Piura» (de 25 resultados, ninguno hablaba de la falta de agua: la búsqueda junta palabras sueltas). 3: contarlo como un corte rojo (la nota no da horas ni conexiones). Elegida 4: cuatro entidades, solo donde una empresa calla, sin color y sin sumar | `test_donde_la_empresa_anota_manda_el_registro_y_no_se_pide_nada` |
 | R4 | Abajo | Las pruebas que se nombran |
 | R5 | `ext_agua_notas.py`; en la tarjeta de Servicios, una frase junto a «sin dato de Piura»; en el detalle de Agua, las notas debajo de los cortes | «si una nota oficial habla de una falta de agua donde la empresa calla, la tarjeta lo dice sin sumarla a los cortes» |
 | R6 | Mutaciones a mano: quitar la condición de empresa callada, ocho días en vez de siete, no quitar las repetidas, buscar el departamento como parte de otra palabra y no mirar «evitar». Cada una hace fallar una prueba | `test_pasada_una_semana_la_nota_no_se_muestra`, `test_el_departamento_es_una_palabra_entera`, `test_la_misma_nota_de_dos_entidades_va_una_vez` y `test_que_nota_habla_de_una_falta_de_agua` |
@@ -30,10 +30,14 @@ La [revisión](https://github.com/PillB/observatorio-enso-peru/pull/481) halló 
 un servicio ya repuesto, y que «San Martín de Porres» pasaba por San Martín. Los cuatro casos eran ciertos y ahora son pruebas:
 `test_que_nota_habla_de_una_falta_de_agua` y `test_el_departamento_es_una_palabra_entera`.
 
-Marc pidió buscar dónde se publican los cortes de Piura. La EPS Grau escribe en gob.pe (`epssgrau`, con doble ese) y se agregó:
+Se buscó dónde se publican los cortes de Piura. La EPS Grau escribe en gob.pe (`epssgrau`, con doble ese) y se agregó:
 `test_las_notas_de_la_empresa_salen_aunque_no_nombren_al_departamento`. El 29 de diciembre su última nota sobre la falta de agua era del
 18, así que ese día no suma ninguna. El horario por zona está en su consulta de cisternas, que aquí no se lee. Mutaciones de esta vuelta: no mirar si
 el agua volvió, no quitar los lugares con nombre de departamento, pedir a la EPS Grau siempre y no aceptar sus notas. Cada una falla.
+
+Una segunda revisión halló dos cosas más. «No hay desabastecimiento de agua» contaba como una falta: ya no
+(`test_que_nota_habla_de_una_falta_de_agua`). Y con notas de Piura y de Ica a la vez, la pantalla pasaba 6 px del alto a 1366 × 768 en su medición (aquí no se reprodujo): ahora dice
+«sin dato de Ica y Piura (hay notas oficiales)», y en cuáles va en el texto largo («con notas de dos departamentos la tarjeta no se alarga»).
 
 ## Compensaciones
 
