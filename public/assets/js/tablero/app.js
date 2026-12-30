@@ -31,6 +31,7 @@ import { agencias, peligros } from './modelo3.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
 import { explicador } from './explica.js';
+import { cauces } from './cauces.js';
 import { fueraDeVista } from './fuera-de-vista.js';
 import { lectura } from './lectura.js';
 import { mapaVivo } from './mapa-vivo.js';
@@ -110,11 +111,12 @@ const pestanas = { agua: 'resumen', transporte: 'resumen' };
 const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
 /** El mapa de «Cómo amaneció». Sus límites van aparte de los de las ventanas: aquí se piden al entrar y son los de todo el país. */
 const bordes = geografia({ avisa: () => alDia() });
-const mapa = mapaVivo({ raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
+const rios = cauces({ avisa: () => alDia() });
+const mapa = mapaVivo({ rios, raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
 /** Qué capa y qué días muestra el mapa de «Lo que viene». */
 let previsto = { capa: 'lluvia-viene', dia: JUNTOS };
 const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
-const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
+const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS, empieza: (sub, caja) => propia.empiezaOtra(sub, caja), termina: () => propia.terminaOtra() });
 const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const APILADAS = '(max-width: 1099px), (max-height: 539px)';
@@ -129,7 +131,7 @@ function aspecto(pref) {
   if (clave !== conAspecto) pon(document.documentElement, son);
   conAspecto = clave;
 }
-const propia = personal({ aspecto, sitio: delSitio, dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => leer.cumple(APILADAS), pide: leer.pide, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
+const propia = personal({ aspecto, sitio: delSitio, dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => leer.cumple(APILADAS), pide: leer.pide, papel: () => enPapel, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
 const atencion = efectos({ raiz: $('#pantallas'), voz: $('#anuncio'), puestos: () => (lasQueVe(c.estado().acceso).includes(1) ? propia.efectos() : []) }); // quien no abre «Cómo amaneció» tampoco oye sus cambios
 const ahora = () => Date.now() + c.estado().desfase;
 
@@ -516,7 +518,7 @@ const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 function alTocar(ev) {
   const el = ev.target.closest('button, path[data-depto], g[data-lista]');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
-  if (el?.closest('#publica')) return; // lo público escucha lo suyo, y varios se llaman igual: «Borrar» de Tormentas, o un departamento del mapa del dengue
+  if (ev.composedPath().some((x) => x.id === 'publica')) return; // por dónde pasó y no dónde está: al redibujar, el botón ya salió de la página. Lo público escucha lo suyo, y varios se llaman igual: «Borrar» de Tormentas, o un departamento del mapa del dengue
   if (ACCIONES[accion]) ACCIONES[accion](valor);
 }
 
