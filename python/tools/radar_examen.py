@@ -32,6 +32,7 @@ SEGUIDO = 15 * MINUTO  # con más entre dos imágenes no se sabe si llovió en e
 SECO = re_.HUECO  # …salvo que las dos estén secas: mientras no llueve se guarda una por media hora, y de los días recuperados, una por hora
 VIEJA, VIEJA_SECA = 12 * MINUTO, 35 * MINUTO  # cuánto antes de la emisión puede ser la última imagen
 MINIMO_DIAS = 8  # días de lluvia con los que se da un porcentaje; con menos, solo la cuenta
+HORAS_PARA_LO_FIJO = 24  # con menos, una lluvia de la tarde pasaría por cerro
 DIA = timedelta(hours=15)  # el día empieza a las 10 de la mañana: las lluvias de tarde y noche no se parten en dos
 SALTO, SALTO_SATELITE = 5, 10  # una de cada tantas celdas en cada dirección; las del satélite son más gruesas
 APARTA = 0.5  # cuánto se espera que cada peso se aparte del de partida
@@ -86,10 +87,20 @@ def detras_del_cerro(clave: str, marca: np.ndarray) -> list[dict]:
     return sale
 
 
-def arma(clave: str, dibujos: dict[datetime, bytes]) -> Serie:
-    """De los dibujos comprimidos a mm/h por celda, sin lo que está siempre en el mismo sitio. Todavía con los ecos sueltos."""
+def _para_lo_fijo(horas: list[datetime], hasta: Optional[datetime]) -> list[datetime]:
+    if hasta is None:
+        return rm.horas_en_punto(horas)
+    sirven = rm.horas_en_punto([h for h in horas if h < hasta])
+    if len(sirven) < HORAS_PARA_LO_FIJO:
+        raise SystemExit(f"antes de las {hasta:%Y-%m-%d %H:%M} UTC hay imágenes de {len(sirven)} horas, y para saber qué ecos son cerros hacen falta {HORAS_PARA_LO_FIJO}")
+    return sirven
+
+
+def arma(clave: str, dibujos: dict[datetime, bytes], fijo_hasta: Optional[datetime] = None) -> Serie:
+    """De los dibujos comprimidos a mm/h por celda, sin lo que está siempre en el mismo sitio. Todavía con los ecos sueltos. ``fijo_hasta``: qué está siempre se
+    decide solo con las imágenes de antes de esa hora."""
     radar, puntos, horas = plan.RADARES[clave], rm.Puntos(), sorted(dibujos)
-    for h in rm.horas_en_punto(horas):
+    for h in _para_lo_fijo(horas, fijo_hasta):
         puntos.suma(zlib.decompress(dibujos[h]), radar.escala.desde)
     fijos, mm = puntos.fijos(re_.FIJO).reshape(-1, radar.ancho_mapa), (rm.DE_DBZ if clave == "LIM" else rm.MM_H).astype(np.float32)
     lluvia, seca = [], []
@@ -107,14 +118,14 @@ def sin_sueltos(s: Serie, km2: Optional[float] = None) -> Serie:
     return s._replace(lluvia=[pr.sin_sueltos(x, celdas) for x in s.lluvia])
 
 
-def lee(raiz: Path, clave: str, dias: list[date], procesos: int) -> tuple[Serie, int]:
+def lee(raiz: Path, clave: str, dias: list[date], procesos: int, fijo_hasta: Optional[datetime] = None) -> tuple[Serie, int]:
     """Como salen de las imágenes, con los ecos sueltos."""
     with ProcessPoolExecutor(procesos) as grupo:
         leidos = list(grupo.map(_un_dia, [(raiz, clave, str(d)) for d in dias]))
     dibujos = {h: c for d, _ in leidos for h, c in d.items()}
     if not dibujos:
         raise SystemExit(f"no hay ninguna imagen de {plan.RADARES[clave].nombre} en esos días")
-    return arma(clave, dibujos), sum(m for _, m in leidos)
+    return arma(clave, dibujos, fijo_hasta), sum(m for _, m in leidos)
 
 
 # --- Los casos ------------------------------------------------------------------------------------------------------
@@ -345,18 +356,16 @@ def _primera(s: Serie, i: int, umbral: float) -> Optional[np.ndarray]:
     return sale
 
 
+def anunciadas(s: Serie, i: int, a: pr.Arrastre, umbral: float) -> list[tuple[int, int, int]]:
+    """De una emisión, por cada capital donde no llovía: el día, en cuántos minutos dijo que llegaba y en cuántos llegó (−1: nunca)."""
+    vio = _primera(s, i, umbral)
+    dijo = ((lugar, pr.llegada(a, lugar, umbral)) for lugar in (_lugares(s) if vio is not None else []))
+    return [(_dia(s.horas[i]), ll.minutos if ll else -1, int(vio[lugar])) for lugar, ll in dijo if ll is None or ll.minutos > 0]
+
+
 def llegadas(s: Serie, umbral: float) -> dict:
     """Donde no llovía: cuántas veces dijo que llegaba y llegó, por cuántos minutos se equivocó, y cuántas llegadas había dicho."""
-    lugares, filas = _lugares(s), []
-    for i in emisiones(s):
-        vio = _primera(s, i, umbral)
-        if vio is None:
-            continue
-        a = pr.arrastra(s.clave, _cuadros(s, i))
-        for lugar in lugares:
-            dijo = pr.llegada(a, lugar, umbral)
-            if dijo is None or dijo.minutos > 0:
-                filas.append((_dia(s.horas[i]), dijo.minutos if dijo else -1, int(vio[lugar])))
+    filas = [f for i in emisiones(s) for f in anunciadas(s, i, pr.arrastra(s.clave, _cuadros(s, i)), umbral)]
     return cuenta_llegadas(np.array(filas, int).reshape(-1, 3), pr.DEMORA_MIN[s.clave])
 
 
