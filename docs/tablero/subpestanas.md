@@ -91,6 +91,49 @@ Ya hay dos, en este orden: [Tormentas](../tormentas.md) y [Dengue por distrito](
 
 Para una subpestaña pública no hace falta tocar `app.js`, `publico.js`, `sitio.js`, `tablero.css` ni `index.html`. Si algo no alcanza, conviene cambiar el anfitrión (`publico.js`) para todas, no rodearlo en una.
 
+## Una subpestaña con «Personalizar»
+
+Si declara sus secciones, tiene lo mismo que «Cómo amaneció»: bordes que se arrastran o se mueven con las flechas, secciones que se pliegan y se ordenan, y listas
+de las que se quita y se ordena. Cada subpestaña guarda lo suyo aparte; el estilo y «Lectura» son de todo el Tablero.
+
+1. **En la lista**, `pantalla`. Las secciones van de izquierda a derecha. `normal` y `minimo` son partes de 100: los normales suman 100. Los identificadores no
+   se cambian después, porque con ellos se guarda la vista de cada persona.
+
+   ```js
+   { id: 'ejemplo', nombre: 'Ejemplo', carga: () => import('./publico/ejemplo.js'), estilo: 'ejemplo.css', pantalla: {
+     secciones: [{ id: 'ej-temas', nombre: 'Temas', normal: 45, minimo: 30 }, { id: 'ej-mapa', nombre: 'Mapa', normal: 30, minimo: 25 }, { id: 'ej-orden', nombre: 'Departamentos', normal: 25, minimo: 15 }],
+     listas: [{ id: 'temas', nombre: 'Los temas' }] } },
+   ```
+
+2. **En el módulo**, `montar` recibe además `vista`:
+
+   ```js
+   export async function montar(caja, { resto, anota, vista }) {
+     const doc = await documento();
+     if (!caja.isConnected) return;
+     vista.dibuja(caja, ({ visibles, plegadas }) => {
+       const { son, pie } = visibles('temas', doc.temas); // [{ id, titulo, gravedad, … }]
+       return {
+         'ej-temas': { junto: '', cuerpo: html`<ul class="tb-temas">${son.map(tema)}</ul>${pie}`, rango: 3, resumen: () => [['2', 'temas en rojo', true]] },
+         'ej-mapa': { cuerpo: html`<div class="tb-mapa-y">…</div>`, resumen: () => [['25', 'departamentos']] },
+         'ej-orden': { cuerpo: html`<div class="tb-bloques">…</div>`, resumen: () => [['Loreto', 'el peor']] },
+       };
+     });
+   }
+   ```
+
+* La función se llama otra vez con cada cambio de la vista: solo devuelve lo que se ve. Si cambian los datos del módulo, `vista.otraVez()`.
+* `gravedad` es 0, 1, 2 (rojo) o `null` (sin dato). Lo rojo, lo que no tiene dato y lo que empeoró se ven aunque la persona los haya quitado. `fijo: 'motivo'` impide quitar otra cosa.
+* `pie` nombra lo que la persona quitó y va debajo de la lista. Sin él, no sabría que falta algo.
+* `resumen` es lo que se lee con la sección plegada: `[dato, qué es, si alerta]`. Ahí va lo que no se puede dejar de saber.
+* `rango` es el peor color de la sección: 3 rojo, 2 naranja o ámbar, 1 amarillo, 0 verde, `null` sin dato. Con dos secciones plegadas, la tira angosta solo muestra ese color y
+  lo que `resumen` marca como alerta (si nada lo está, su primer dato). Sin `rango`, sale el texto sin color.
+* En un orden propio, lo que está en rojo va primero, y lo que estuvo en rojo y dejó de informar también. El módulo entrega su lista en el orden de siempre.
+* Una lista entra hasta 2.000 cosas, con identificadores en minúsculas que empiezan con una letra. Otra cosa no se puede guardar, y «Personalizar» lo dice.
+* Las clases `.tb-temas`, `.tb-mapa-y` y `.tb-bloques` hacen que lo que no entra se deslice dentro de su sección.
+* No escriba en el módulo bordes, pliegues ni nada en `localStorage`. En papel sale siempre la vista original.
+* Un mapa u otra pieza que se llena después lleva `data-aparte`: al redibujar no se vacía.
+
 ## Las páginas por tema
 
 Agua, vías, combustible, medicinas, precios y protestas comparten un módulo, `publico/temas.js`. Cada una muestra el resumen del tema, el mismo
