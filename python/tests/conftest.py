@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+import colgadas
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -58,6 +60,7 @@ def pytest_addoption(parser):
 
 
 def pytest_configure(config):
+    config.pluginmanager.register(colgadas)  # y no ``pytest_plugins``: desde la raíz del repositorio, pytest no lo admite aquí
     config.addinivalue_line("markers", "browser: recorridos de usuario en Chromium (requieren --site-dir)")
     config.addinivalue_line("markers", "proceso: documentos de trabajo del repositorio y cómo está escrito el código; corren en ci.yml y no frenan la publicación")
     config.addinivalue_line("markers", "nucleo: decide si una edición se publica (test_nucleo.py); lo demás no frena los avisos nuevos")
