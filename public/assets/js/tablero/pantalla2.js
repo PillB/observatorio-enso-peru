@@ -60,13 +60,15 @@ function cualesSenales(senales) {
 }
 
 /** Y de «Medidas y señales»: las cuentas, que sin sesión no son cero. */
-function tiraMedidas({ medidas, senales, hayInterno }) {
+function tiraMedidas({ medidas, senales, hayInterno, sinInterno }) {
   const vencidas = medidas.filter((m) => m.vencida).length, faltan = porDecidir(medidas), suyas = cualesSenales(senales);
+  if (sinInterno) return suyas;
   if (!hayInterno) return [...SIN_INTERNO, ...suyas];
   return [[...cuantas(vencidas, 'medida vencida', 'medidas vencidas'), vencidas > 0], [fmtNumber(faltan), 'por decidir', faltan > 0], cuantas(medidas.length, 'medida abierta', 'medidas abiertas'), ...suyas];
 }
 
-const cuerpoMedidas = ({ medidas, senales, hayInterno }, caben, ahora) => html`${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
+const sinMedidas = ({ hayInterno, sinInterno }) => (sinInterno ? 'Su cuenta no incluye las medidas.' : hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.');
+const cuerpoMedidas = ({ medidas, senales, ...v }, caben, ahora) => html`${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${sinMedidas(v)}</p>`}
       <dl class="tb-senales">${senales.map((s) => html`<div><dt>${s.titulo}</dt><dd class="${s.hay ? '' : 'tb-falta'}">${s.texto}${s.hay ? html` <span class="tb-fuente">(${s.quien}, ${hora(s.hora, ahora, s.boletin)})</span>` : ''}</dd></div>`)}</dl>`;
 
 export function pantalla2(v, ahora) {

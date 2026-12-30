@@ -283,7 +283,8 @@ describe('lo que guarda el ingreso', () => {
     const read = (p) => readFileSync(new URL(p, root), 'utf8');
     // Cada evento del registro y la palabra con la que lo nombra la página. Uno nuevo se agrega aquí y en la frase.
     const said = { login: 'ingreso', 'login-fallido': 'intento', 'login-bloqueado': 'intento', logout: 'salida', correccion: 'cambio',
-      'documento-subido': 'subida', registro: 'cambio', configuracion: 'cambio', exportar: 'descarga' };
+      'documento-subido': 'subida', registro: 'cambio', configuracion: 'cambio', exportar: 'descarga',
+      cuenta: 'cambio', 'clave-creada': 'cambio' };
     // Cada llamada entera, aunque ocupe varias líneas: lo que va entre el usuario y la IP.
     const calls = readdirSync(new URL('functions/_lib/', root)).filter((f) => f.endsWith('.js'))
       .flatMap((f) => [...read(`functions/_lib/${f}`).matchAll(/(?:auditStmt|\.bind)\(\s*(?:db|base|guardadoEn),[^;]*?\bip\b/g)].map((m) => m[0]));

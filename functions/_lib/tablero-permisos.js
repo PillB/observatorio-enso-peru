@@ -1,9 +1,14 @@
-// Quién lee y quién escribe cada tipo de registro del tablero. Es la única lista: la lógica solo la consulta.
-// Cambiar un permiso es cambiar una fila aquí y su copia a mano en python/tests/js/tablero_api.test.mjs.
+// Quién lee y quién escribe cada tipo de registro del tablero, y qué parte de los documentos necesita cada pantalla. Es la
+// única lista: la lógica solo la consulta. Cambiar un permiso es cambiar una fila aquí y su copia a mano en
+// python/tests/js/tablero_api.test.mjs (tipos) o python/tests/js/tablero_cuentas.test.mjs (pantallas).
 
-export const ROLES = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'admin'];
+import { IDS_PANTALLAS } from '../../public/admin/tablero-accesos.js';
 
-const TODOS = ROLES;
+export const ROLES = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'externo', 'admin'];
+
+/** Quienes trabajan con lo interno. Escritos uno por uno: un rol nuevo no lee nada hasta que alguien lo ponga aquí. `externo` no
+ * está: quien solo anota hechos de afuera no lee el catálogo de sedes ni las medidas. */
+const TODOS = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'admin'];
 
 /** tipo → [quién escribe, quién lee además]. Quien escribe también lee. */
 const MATRIZ = {
@@ -15,8 +20,13 @@ const MATRIZ = {
   entorno: [['seguridad', 'gestion_riesgo', 'canales'], ['lectura', 'seguimiento']],
   inspeccion: [['gestion_riesgo'], ['lectura', 'seguimiento', 'mantenimiento']],
   medida: [['seguimiento', 'admin'], TODOS],
-  registro_externo: [['seguimiento', 'gestion_riesgo'], TODOS],
+  registro_externo: [['externo'], TODOS],
 };
+
+/** Las cuentas del secreto de Cloudflare que anotaban hechos de afuera por su área siguen haciéndolo. En las de la consola,
+ * editar lo externo es un permiso aparte y se da por su nombre. */
+const ANOTABAN_LO_EXTERNO = ['seguimiento', 'gestion_riesgo'];
+export const rolesDelSecreto = (roles) => ROLES.filter((r) => roles.includes(r) || (r === 'externo' && ANOTABAN_LO_EXTERNO.some((x) => roles.includes(x))));
 
 /** ¿Alguno de `roles` puede `accion` («leer» o «escribir») los registros de `tipo`? */
 export function puede(roles, accion, tipo) {
@@ -28,5 +38,34 @@ export function puede(roles, accion, tipo) {
 
 export const tiposQuePuede = (roles, accion) => Object.keys(MATRIZ).filter((t) => puede(roles, accion, t));
 
-/** El documento completo trae los nueve tipos: solo lo ve quien puede leerlos todos (lectura y seguimiento). */
-export const veTodo = (roles) => Object.keys(MATRIZ).every((t) => puede(roles, 'leer', t));
+const TIPOS = Object.keys(MATRIZ);
+
+/** Las cuentas del secreto no dicen pantallas: ve todo quien puede leer los nueve tipos (lectura y seguimiento), como siempre. */
+export function vistaDeRoles(roles) {
+  const todo = TIPOS.every((t) => puede(roles, 'leer', t));
+  return { pantallas: todo ? IDS_PANTALLAS : [], interno: todo };
+}
+
+/**
+ * Qué tipos internos usa cada pantalla. «Lo que viene» pone la capacidad de las agencias y las medidas, pero no la salud del
+ * personal ni el equipo de seguridad: a quien solo tiene esa pantalla no le llegan.
+ */
+const USA = {
+  amanecio: TIPOS,
+  viene: ['sede', 'continuidad', 'infraestructura', 'medida', 'registro_externo'],
+  detalle: TIPOS,
+  indicadores: TIPOS,
+};
+
+/** Los tipos internos que se envían a quien tiene esas pantallas: ninguno sin el frente interno. */
+export function tiposEnPantallas({ pantallas, interno }) {
+  const usa = new Set(interno ? pantallas.flatMap((p) => (Object.hasOwn(USA, p) ? USA[p] : [])) : []);
+  return TIPOS.filter((t) => usa.has(t));
+}
+
+/** Quien ve los nueve tipos en sus pantallas también lee sus listas en la consola, como `lectura`: son los mismos datos. */
+export const rolesConVista = ({ roles, pantallas, interno }) => (TIPOS.length === tiposEnPantallas({ pantallas, interno }).length ? ROLES.filter((r) => r === 'lectura' || roles.includes(r)) : roles);
+
+/** La proyección es de «Lo que viene». Lo externo va entero a toda pantalla: son datos oficiales ya publicados, y todas llevan
+ * arriba la cinta de alertas, que no se le puede esconder a nadie. */
+export const veProyeccion = ({ pantallas }) => pantallas.includes('viene');

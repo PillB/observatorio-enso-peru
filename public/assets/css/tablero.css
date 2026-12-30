@@ -948,7 +948,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   /* La sombra de abajo dice que hay más, también donde la barra se esconde. Qué temas son y de qué color, en su renglón (fuera-de-vista.js).
      Va 2 px adentro: una caja mide 574,33 px, y al ras quedaba una raya de un píxel donde no falta nada (T593). */
   :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques), :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) {
-    background: linear-gradient(transparent, var(--bg-elev) 70%) bottom / 100% 2.4rem no-repeat local, linear-gradient(transparent, color-mix(in srgb, var(--fg) 38%, transparent)) left 2px bottom 1px / calc(100% - var(--tb-canal, 0rem) - 4px) 0.7rem no-repeat scroll; }
+    background: linear-gradient(transparent, var(--bg-elev) 70%) bottom / 100% 2.4rem no-repeat local, linear-gradient(transparent, var(--tb-sombra-pie, color-mix(in srgb, var(--fg) 38%, transparent))) left 2px bottom 1px / calc(100% - var(--tb-canal, 0rem) - 4px) 0.7rem no-repeat scroll; }
   :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-temas { padding-right: 0.5rem; scrollbar-gutter: stable; --tb-canal: 1.4rem; }
   :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-tema { flex-shrink: 0; }
   :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) :focus-visible, :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) :focus-visible { outline-offset: -3px; } /* por fuera, la caja recorta el marco */
