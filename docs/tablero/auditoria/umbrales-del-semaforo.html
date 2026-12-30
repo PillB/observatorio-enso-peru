@@ -147,7 +147,11 @@ figcaption{margin-top:8px;font-size:15px}figcaption small{display:block;color:va
     const aqui = guardaAqui(); if (!aqui && !db) return avisa(id, '<span class="mal">No se pudo guardar. Anote estos números antes de cerrar.</span>');
     avisa(id); if (db && !mal(id)) db.doc(`niveles/${id}`).set({ medida: id, ...suyos[id] }).then(() => avisa(id), () => avisa(id, 'Guardado solo en este navegador: use «Exportar o importar» para compartirlo.'));
   }
+  /** Otra pestaña pudo escribir: lo suyo entra antes de guardar, para no borrarlo. */
+  const deOtras = () => recibe(Object.entries(lee()));
+  window.addEventListener('storage', (e) => { if (e.key === LS) deOtras(); });
   function escribe(t) {
+    deOtras();
     const [que, k] = t.dataset.um.split(','), v = t.value.trim() === '' ? null : t.valueAsNumber; if (Number.isNaN(v)) return;
     const par = [...escrito(act, que)]; par[k] = v; const { guardado, ...x } = suyos[act] || {}; guarda(act, { ...x, [que]: par });
   }
@@ -156,7 +160,7 @@ figcaption{margin-top:8px;font-size:15px}figcaption small{display:block;color:va
   document.addEventListener('click', (e) => {
     const p = e.target.closest('[data-pie]'), b = e.target.closest('[data-umacc]');
     if (p) { e.preventDefault(); const d = document.getElementById(`pie-${p.dataset.pie}`); d.scrollIntoView({ block: 'center' }); d.focus({ preventScroll: true }); }
-    if (!b) return; const u = U[act], todo = ['nivel', ...Object.keys(u.cambio || {})];
+    if (!b) return; deOtras(); const u = U[act], todo = ['nivel', ...Object.keys(u.cambio || {})];
     guarda(act, Object.fromEntries(todo.map((q) => [q, b.dataset.umacc === 'acepta' ? [...vale(act, q)] : [null, null]]))); repinta(); const s = document.querySelector(`[data-umacc=${b.dataset.umacc}]`); if (s) s.focus();
   });
 
