@@ -53,6 +53,10 @@ def sin_token_de_github(monkeypatch):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
 
 
+#: El vigía de las pruebas que se cuelgan. Va por nombre y no importado: así registra sus dos ganchos sin tapar los de aquí.
+pytest_plugins = ("colgadas",)
+
+
 def pytest_addoption(parser):
     parser.addoption("--site-dir", default=None, help="Carpeta del sitio construido (public/) para pruebas de navegador")
 
