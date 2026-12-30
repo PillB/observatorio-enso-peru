@@ -793,6 +793,8 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-lluvia tr > :first-child, .tb-lluvia tr > :last-child { grid-column: 1 / -1; width: auto; }
 }
 .tb-resto { margin-top: 0.6rem; }
+.tb-anotados { margin: 0.4rem 0 0.8rem; padding: 0.5rem 0.7rem; border: 1px dashed var(--fg-3); border-radius: 8px; } .tb-anotados h3 { margin-top: 0; }
+.tb-anotados ul { list-style: none; margin: 0; padding: 0; } .tb-anotado { padding: 0.5rem 0; border-top: 1px solid var(--line-2); } .tb-anotado p { margin: 0.15rem 0; overflow-wrap: anywhere; } .tb-anotado-of { color: var(--fg-2); }
 .tb-resto summary { cursor: pointer; font-weight: 600; color: var(--brand); min-height: 24px; }
 
 /* Modo sala: un televisor que se mira desde lejos. A 1920 × 1080 ninguna letra baja de 24 px; para que entre, sala.js manda

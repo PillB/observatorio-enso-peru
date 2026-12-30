@@ -9,7 +9,7 @@
 // D1 admite 100 parámetros por consulta y 2 MB por valor (developers.cloudflare.com/d1/platform/limits, 24 dic 2026).
 // Por eso las filas viajan como un solo parámetro JSON que la base abre con json_each: 500 filas son 2 sentencias.
 
-import { conSuprimidos } from '../../public/admin/tablero-campos.js';
+import { alDia } from '../../public/admin/tablero-campos.js';
 
 const REVISIONES = `(n INTEGER PRIMARY KEY AUTOINCREMENT, demo INTEGER NOT NULL, tipo TEXT NOT NULL,
   id TEXT NOT NULL, rev INTEGER NOT NULL, corte TEXT NOT NULL, autor TEXT NOT NULL, confirmaciones INTEGER NOT NULL,
@@ -70,6 +70,14 @@ export const crearTablas = (db) => db.batch(ESQUEMA.map((s) => db.prepare(s)));
 /** «demo» hasta que exista la aprobación del alojamiento: solo el valor exacto «real» lo cambia. */
 export const modo = (env) => (env.TABLERO_MODO === 'real' ? 'real' : 'demo');
 export const esDemo = (env) => (modo(env) === 'demo' ? 1 : 0);
+/**
+ * ¿Los hechos externos que anota el equipo se guardan como verdaderos? Con datos reales, siempre. En demostración, solo si quien
+ * administra el sitio lo decidió con TABLERO_HECHOS = «real»: salen de fuentes públicas, pero hasta entonces nadie escribe nada real.
+ */
+export const hechosDeVerdad = (env) => modo(env) === 'real' || env.TABLERO_HECHOS === 'real';
+/** En qué parte de la base vive un tipo: 1, lo inventado; 0, lo de verdad. `ejemplo`: se piden a propósito los inventados. */
+export const parteDe = (env, tipo, ejemplo = false) => (tipo === 'registro_externo' && hechosDeVerdad(env) && !ejemplo ? 0 : esDemo(env));
+
 /** Los dos documentos de tormentas, el del satélite y el del radar: los calcula una computadora con su propio token, los lee cualquiera y solo
  * sirve el último. Son de verdad en cualquier modo: con «Datos de ejemplo» encima, nadie haría caso de una real. */
 export const ES_DE_TORMENTAS = new Set(['tormentas', 'radar']);
@@ -123,5 +131,5 @@ export async function leerAlCorte(db, demo, corte) {
 /** La fila de la base como registro del contrato. El cuerpo guarda la nota y los campos propios del tipo. */
 export function aRegistro(f) {
   const r = { tipo: f.tipo, id: f.id, rev: f.rev, corte: f.corte, autor: f.autor, ...JSON.parse(f.cuerpo) };
-  return f.tipo === 'salud_personal' ? conSuprimidos(r) : r;
+  return alDia(f.tipo, r);
 }
