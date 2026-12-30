@@ -20,7 +20,8 @@ const TRAMA = html`fill="url(#tb-trama-m) #c3ccd6"`;
 const sinSaber = (v) => !v || Boolean(v.aMedias);
 /** La clase de color de un valor: su nivel, su tramo o la trama. */
 export const tinta = (v) => (sinSaber(v) ? 'tb-zsd' : v.rango === undefined ? `tb-zt${v.tramo}` : `tb-z${v.rango}`);
-const dichoNivel = (v) => (v.rango ? PALABRA[v.rango] : 'Sin aviso');
+/** Con algo que decir y sin nivel no se dice «sin aviso»: «Cusco: sin aviso, 1 corte» se contradecía. */
+const dichoNivel = (v) => (v.rango ? PALABRA[v.rango] : v.dice ? '' : 'Sin aviso');
 /** «Piura: rojo, 39 distritos en aviso». Es también lo que oye quien no ve el mapa. */
 export function dicho(nombre, v) {
   if (!v) return `${nombre}: sin dato`;
@@ -44,8 +45,8 @@ const claseDe = (v) => `${tinta(v)}${v?.lider ? ' tb-lider' : ''}`;
 export const mapaPais = (capa, pais, pines = '', agua = '') => marco(pais, capa, 'departamento', html`${liderAlFinal(capa, pais.departments).map((x) => tocable(x, capa.deptos.get(x.code), claseDe(capa.deptos.get(x.code))))}${agua}
   ${pines || pais.departments.filter((x) => llevaMarca(capa, capa.deptos.get(x.code))).map((x) => marca(x.label, capa.deptos.get(x.code), 22))}`);
 
-/** Con el departamento leído, un distrito que no figura está sin aviso; si no se leyó, no se sabe. */
-const sinNombrar = (capa, depto) => (capa.deptos.has(depto) && capa.niveles !== 'temas' ? { rango: 0 } : null);
+/** Con el departamento leído, un distrito que no figura está sin aviso; si no se leyó o le faltan nombres, no se sabe. */
+const sinNombrar = (capa, depto) => (capa.deptos.has(depto) && !capa.incompletos?.has(depto) && capa.niveles !== 'temas' ? { rango: 0 } : null);
 const enMapa = (capa, codigo) => enDistrito(capa, codigo) || sinNombrar(capa, codigo.slice(0, 2));
 
 /** ¿Es un río lo que da el nivel del departamento? Se mide en una estación: en el detalle no pinta ningún distrito, y se marca. */
@@ -89,7 +90,7 @@ export function dibujaPines(pines, id, ancho, conValor) {
 const muestra = (clase, texto, explica) => html`<li>${explica ? html`<button type="button" data-explica="${explica}"><i class="${clase}"></i>${texto}</button>` : html`<span><i class="${clase}"></i>${texto}</span>`}</li>`;
 const corteDe = (c) => fmtNumber(c, Number.isInteger(c) ? 0 : 1);
 const enTramos = (cortes, primero) => [...cortes.map((c, k) => [k + 1, k === cortes.length - 1 ? primero || `${corteDe(c)} o más` : `${corteDe(c)} a ${corteDe(cortes[k + 1])}`]).reverse(), [0, `menos de ${corteDe(cortes[0])}`]].map(([k, t]) => muestra(`tb-m-t${k}`, t));
-const enNiveles = (capa) => [...nivelesDe(capa.id).map((r) => muestra(`tb-m-${r}`, `${MARCA[r]} ${PALABRA[r]}`, `${capa.id}:${r}`)), muestra('tb-m-0', capa.niveles === 'propio' ? 'Sin reporte' : 'Sin aviso', `${capa.id}:0`)];
+const enNiveles = (capa) => [...nivelesDe(capa.id).map((r) => muestra(`tb-m-${r}`, `${MARCA[r]} ${PALABRA[r]}`, `${capa.id}:${r}`)), muestra('tb-m-0', capa.niveles === 'propio' ? 'Sin alerta' : 'Sin aviso', `${capa.id}:0`)];
 /** «13 a 15», «10 a 12»… «0»: qué sumas llevan cada tono. */
 function enSumas(capa) {
   const son = new Map();

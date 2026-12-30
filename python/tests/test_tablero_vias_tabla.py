@@ -377,3 +377,21 @@ def test_un_reporte_de_la_noche_mal_fechado_no_borra_el_ultimo_bueno():
     assert (ids["vias:PE"]["datosHasta"], ids["vias:PE"]["valor"]) == ("2026-12-26T17:00:00Z", 7) and "futura" in lectura.avisos[-1][1]
     ids, _, _ = _vias(CAIDO, ENLACE.format("27-12-26"), "2026-12-27T13:00:00Z", estado, noche=NOCHE.format("26-12-26"))
     assert ids["vias:PE"]["datosHasta"] == "2026-12-27T05:00:00Z"
+
+
+@pytest.mark.parametrize("relato, dicho", [
+    ("Se realizó el relleno, habiéndose restablecido temporalmente un (01) carril, lo que permite el paso vehicular de manera restringida.", "un solo carril"),
+    ("La concesionaria habilitó el pase restringido, se mantiene el paso vehicular de manera controlada y por turnos, por lo que se recomienda precaución.", "no pasa todo el tránsito"),
+    ("El personal de mantenimiento trabaja por turnos en la limpieza. Se dio tránsito vehicular restringido.", ""),
+    ("Se produjo erosión del carril derecho de la vía.", ""), ("Se habilitó ambos carriles.", "")])
+def test_un_carril_o_por_turnos_es_paso_limitado_y_no_solo_demora(relato, dicho):
+    """La Brea (Piura, km 1082+830) y Olmos (Lambayeque, km 103) salían entre las que solo demoran, el 30 de diciembre de 2026."""
+    assert ext_mtc._limite(f"Pérdida de plataforma\n{relato}") == dicho
+
+
+@pytest.mark.parametrize("ruta, departamento, nombre", [
+    ("PE-1N", "20", "Panamericana Norte"), ("PE-1N", "04", "Panamericana Sur"), ("PE-1S", "04", "Panamericana Sur"), ("PE-1S", "24", "Panamericana Norte"),
+    ("PE-1N", "15", "Panamericana Norte"), ("PE-1S", "15", "Panamericana Sur"), ("PE-1NJ", "14", "PE-1NJ"), ("", "14", "Vía nacional")])
+def test_chala_no_queda_en_la_panamericana_norte(ruta, departamento, nombre):
+    """El MTC escribió PE-1N en Chala (Arequipa); la 1N va de Lima a Tumbes."""
+    assert ext_mtc_tabla._via(ruta, departamento) == nombre

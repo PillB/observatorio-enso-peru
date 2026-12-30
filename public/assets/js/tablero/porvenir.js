@@ -6,7 +6,7 @@ import { corregida } from './acierto.js';
 import { enumera, PALABRA } from './modelo1.js';
 import { banda, corridaDe, creibles, FUERTE, lluvia, porciento, queLeFalta } from './modelo2.js';
 import { TEMAS } from './temas.js';
-import { diaLima, diaSemana, fechaCorta, ms, sumaDias } from './tiempo.js';
+import { diaLima, diaSemana, fechaCorta, ms, rangoDeDias, sumaDias } from './tiempo.js';
 
 /** Desde qué probabilidad se cuenta una ciudad y desde cuál el tema no puede ir en verde. Corregida, casi nunca pasa de 50 %: con el corte de
  * 60 % el número sería siempre cero y parecería calma. Se cuenta desde 40 %, que es lo alto para verificacion.py, y el nombre lo dice. El
@@ -97,12 +97,14 @@ export function leeLoQueViene(docs, dengue, ahora) {
     niveles: { 'rios-viene': nivelesDe(doc, 'inundacion_fluvial', hoy), 'masa-viene': nivelesDe(doc, 'movimiento_masa', hoy) } };
 }
 
+/** Los días 8 a 14 del pronóstico, con su fecha: «Días 8 a 14» junto a «mié 6» se leía como del 8 al 14 de enero, y eran del 7 al 13. */
+export const laSemana = (hoy) => rangoDeDias({ desde: sumaDias(hoy, 8), hasta: sumaDias(hoy, 14) });
 const rotulo = (dia, hoy) => (dia === hoy ? 'Hoy' : diaSemana(dia));
 /** Los botones de día. Con un solo día no hay qué elegir. */
 function botones(dias, semana, hoy) {
   if (dias.length < 2) return [];
   const hasta = dias.findLast((d) => enPlazo(d, JUNTOS, hoy));
-  return [...(hasta ? [[JUNTOS, `Hasta el ${diaSemana(hasta)}`]] : []), ...dias.map((d) => [d, rotulo(d, hoy)]), ...(semana ? [[SEMANA, 'Días 8 a 14']] : [])];
+  return [...(hasta ? [[JUNTOS, `Hasta el ${diaSemana(hasta)}`]] : []), ...dias.map((d) => [d, rotulo(d, hoy)]), ...(semana ? [[SEMANA, laSemana(hoy)]] : [])];
 }
 const plazoDengue = ({ dengue }) => (dengue ? `Del ${fechaCorta(dengue.periodo.desde)} al ${fechaCorta(dengue.periodo.hasta)}` : '');
 /** El día que se muestra y, si de los cercanos no llegó ninguno, el primero que sí. */
@@ -110,9 +112,9 @@ function queDia(pedido, dias, semana, hoy) {
   const lejano = dias.length && !dias.some((d) => enPlazo(d, JUNTOS, hoy)) ? dias[0] : '', vale = dias.includes(pedido) || (pedido === SEMANA && semana);
   return { lejano, vale: vale ? pedido : lejano || JUNTOS };
 }
-const DEL_DIA = { [SEMANA]: 'de los días 8 a 14' };
+const delDia = (pedido, hoy) => (pedido === SEMANA ? `del ${laSemana(hoy)}` : pedido === hoy ? 'de hoy' : `del ${diaSemana(pedido)}`);
 /** El día que se pidió y esta capa no trae: «sin dato del dom 10». Se muestran los cercanos, pero callarlo haría creer que son los de ese día. */
-const sinEse = (pedido, vale, dias, hoy) => (!dias.length || [vale, JUNTOS].includes(pedido) ? '' : `sin dato ${DEL_DIA[pedido] || (pedido === hoy ? 'de hoy' : `del ${diaSemana(pedido)}`)}`);
+const sinEse = (pedido, vale, dias, hoy) => (!dias.length || [vale, JUNTOS].includes(pedido) ? '' : `sin dato ${delDia(pedido, hoy)}`);
 const plazoDe = (id, leido, dias) => (id === 'dengue-viene' ? plazoDengue(leido) : dias.length === 1 ? `Solo ${elDia(dias[0], leido.hoy)}` : '');
 /** Los días que un modelo debió traer para lo que se pide. Vacío si no hay ficha de su corrida o si llegó atrasada o con error: no se sabe qué falta. */
 function esperados({ doc, hoy, ahora }, { fuente, publica }, pedido) {
@@ -203,21 +205,22 @@ function sinLista({ niveles, hoy }, lista) {
   const dias = rojos.filter((x) => !con.has(x.dia)).map((x) => x.dia).sort(), deptos = rojos.filter((x) => con.has(x.dia) && !con.has(`${x.codigo} ${x.dia}`)).map((x) => DEP_NAMES[x.codigo]);
   return [...new Set([...dias.map((d) => elDia(d, hoy)), ...deptos])];
 }
-/** Cuándo es lo más alto y, si a un río en rojo le falta su lista, que es «al menos» y cuál falta. */
-function cuandoExpuesto(dia, plazo, faltan, hoy) {
-  if (!dia) return plazo;
-  return faltan.length ? `al menos, ${elDia(dia, hoy)}; falta la lista de ${enumera(faltan, 3)}`.replace('de el ', 'del ') : `${elDia(dia, hoy)}, el peor día`;
+/** Cuándo es lo más alto y, si a un río en rojo le falta su lista, que es «al menos» y cuál falta. ``luego``: [día, cuánto] de un día más lejano con más. */
+function cuandoExpuesto(dia, plazo, faltan, hoy, luego) {
+  const sube = luego && `; ${elDia(luego[0], hoy)} sube a ${fmtNumber(Math.round(luego[1]))}`;
+  if (!dia) return `${plazo}${sube || ''}`;
+  return faltan.length ? `al menos, ${elDia(dia, hoy)}; falta la lista de ${enumera(faltan, 3)}`.replace('de el ', 'del ') : `${elDia(dia, hoy)}${sube || ', el peor día'}`;
 }
 /** Lo que queda junto a ríos en rojo, el día en que más queda. Se suma por día y no entre días: es la misma posta. */
 function expuesto(leido, id, cual, que) {
   const { doc, hoy, ahora, niveles } = leido, capa = 'rios-viene';
-  const lista = (doc?.expuestos || []).filter((x) => x.dia >= hoy && enPlazo(x.dia, JUNTOS, hoy)), suyos = lista.filter((x) => x.que === cual);
+  const todos = (doc?.expuestos || []).filter((x) => x.dia >= hoy), lista = todos.filter((x) => enPlazo(x.dia, JUNTOS, hoy)), suyos = lista.filter((x) => x.que === cual);
   const plazo = cubre([...suyos, ...niveles[capa]].map((x) => x.dia), hoy);
   if (!plazo) return sinCerca(id, que, capa, leido);
-  const [dia, cuantos] = peorDia(suyos), faltan = sinLista(leido, lista), reparo = tarde(doc, 'senamhi-sonics', ahora);
+  const [dia, cuantos] = peorDia(suyos), lejos = peorDia(todos.filter((x) => x.que === cual)), luego = lejos[1] > cuantos ? lejos : null, faltan = sinLista(leido, lista), reparo = tarde(doc, 'senamhi-sonics', ahora);
   if (faltan.length && !dia) return { ...falta(id, que, capa), extra: 'No llegó la lista de lo expuesto' };
   const cuando = `${faltan.length ? 'al menos, ' : ''}${dia ? elDia(dia, hoy) : plazo}`;
-  return { id, que, capa, hay: true, grande: fmtNumber(Math.round(cuantos)), sala: deLejos(capa, cuando, reparo), extra: juntos(cuandoExpuesto(dia, plazo, faltan, hoy), reparo) };
+  return { id, que, capa, hay: true, grande: fmtNumber(Math.round(cuantos)), sala: deLejos(capa, cuando, reparo), extra: juntos(cuandoExpuesto(dia, plazo, faltan, hoy, luego), reparo) };
 }
 
 const periodoDe = ({ periodo: p }) => `del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}`;

@@ -9,7 +9,9 @@ export const UMBRAL = 20;
 const ALGUNA = `Lluvia fuerte, ${UMBRAL} % de probabilidad o más`;
 
 const nada = (texto) => ({ texto, hay: false, enlace: ENLACE });
-const cuando = (v, ahora) => (ms(v.desde) <= ahora ? 'ahora' : `desde las ${reloj(v.desde)}`);
+/** De la primera ventana en que llega alguno al final de lo que se miró: la cuenta es de todas juntas. Con «ahora», 919 distritos de seis horas se leían
+ * como los de este momento, y eran 672. */
+const cuando = (vs, ahora) => `${ms(vs[0].desde) <= ahora ? 'de ahora' : `de ${reloj(vs[0].desde)}`} a ${reloj(vs.at(-1).hasta)}`;
 const sinVer = (n) => (n ? `; ${n} sin dato` : '');
 
 /** «Ninguna» solo cuenta las que se vieron. */
@@ -24,16 +26,16 @@ function deSedes(doc, sedes, ahora) {
   const todas = sedes.map((s) => (Number.isFinite(s.lat) && Number.isFinite(s.lon) ? decide(vs, enPunto(vs, s.lat, s.lon), { umbral: UMBRAL, minutos: 0 }, ahora) : { estado: 'sin' }));
   const llegan = todas.filter((d) => d.ventana !== undefined), ciegas = todas.filter((d) => ['sin', 'fuera'].includes(d.estado)).length;
   if (!llegan.length) return nada(ninguna(sedes.length, ciegas, ['ninguna', 'sedes'], vs));
-  const primera = vs[Math.min(...llegan.map((d) => d.ventana))];
-  return { texto: `${ALGUNA}: ${llegan.length} de ${sedes.length} sedes, ${cuando(primera, ahora)}${sinVer(ciegas)}`, hay: true, enlace: ENLACE };
+  const desde = vs.slice(Math.min(...llegan.map((d) => d.ventana)));
+  return { texto: `${ALGUNA}: ${llegan.length} de ${sedes.length} sedes, ${cuando(desde, ahora)}${sinVer(ciegas)}`, hay: true, enlace: ENLACE };
 }
 
 function deDistritos(doc, ahora) {
   const ks = doc.ventanas.map((_, k) => k), { total, sin } = capitales(doc, ks);
   const n = distritosDe(doc, ks, UMBRAL).length;
   if (!n) return nada(ninguna(total, sin, ['ninguno', 'distritos'], doc.ventanas));
-  const primera = doc.ventanas[ks.find((k) => distritosDe(doc, [k], UMBRAL).length)];
-  return { texto: `${ALGUNA}: ${n} ${n === 1 ? 'distrito' : 'distritos'}, ${cuando(primera, ahora)}${sinVer(sin)}`, hay: true, enlace: ENLACE };
+  const desde = doc.ventanas.slice(ks.find((k) => distritosDe(doc, [k], UMBRAL).length));
+  return { texto: `${ALGUNA}: ${n} ${n === 1 ? 'distrito' : 'distritos'}, ${cuando(desde, ahora)}${sinVer(sin)}`, hay: true, enlace: ENLACE };
 }
 
 export function tarjeta(doc, sedes, ahora) {

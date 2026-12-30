@@ -45,7 +45,7 @@ function lluvia(lista) {
   const deptos = new Map(suyos.filter((i) => i.ambito.nivel === 'departamento').map((i) => [i.ambito.codigo, delAviso(i)]));
   const altas = junta(provincias.filter((i) => i.rango >= 2), dep, (i) => i.rango);
   for (const [c, v] of deptos) if (v.rango >= 2 && altas.has(c)) v.dice = `${n(altas.get(c).cuantos, 'provincia', 'provincias')} en naranja o rojo`;
-  return { deptos, finos: new Map([...provincias, ...distritos].map((i) => [i.ambito.codigo, delAviso(i)])), corte: 'provincia', de: suyos };
+  return { deptos, finos: new Map([...provincias, ...distritos].map((i) => [i.ambito.codigo, delAviso(i)])), corte: 'provincia', de: suyos, nota: 'Son los avisos con número del SENAMHI. Su pronóstico de lluvia de 24 horas va aparte, en el Boletín.' };
 }
 
 /** Los ríos se miden por estación, y una estación no trae su distrito: el mapa llega al departamento y el detalle, a la estación. */
@@ -58,7 +58,9 @@ function rios(lista) {
 const DISTRITO_EN_AVISO = new Set(['aviso-quebradas', 'aviso-quebradas-origen']);
 function quebradas(lista) {
   const suyos = enDeptos(lista, 'quebradas-distritos').filter(vivo), distritos = lista.filter((i) => DISTRITO_EN_AVISO.has(i.familia) && vivo(i));
-  return { deptos: new Map(suyos.map((i) => [i.ambito.codigo, { rango: i.rango, dice: i.valor ? `${n(i.valor, 'distrito', 'distritos')} en aviso` : '' }])),
+  // Si el total de un departamento pasa de los que llegaron con su nombre, de los demás no se sabe: sin esto saldrían sin aviso.
+  const llegaron = junta(distritos, dep, () => 0), incompletos = new Set(suyos.filter((i) => i.valor > (llegaron.get(i.ambito.codigo)?.cuantos ?? 0)).map((i) => i.ambito.codigo));
+  return { incompletos, deptos: new Map(suyos.map((i) => [i.ambito.codigo, { rango: i.rango, dice: i.valor ? `${n(i.valor, 'distrito', 'distritos')} en aviso` : '' }])),
     finos: new Map(distritos.map((i) => [i.ambito.codigo, delAviso(i)])), corte: 'distrito', de: suyos };
 }
 
@@ -79,7 +81,7 @@ function lagunas(lista) {
  * restringido, y no las lista: sin esto saldrían como «sin reporte». */
 function sinHechos({ valor, denominador }, uno, varios) {
   if (valor) return { rango: 3, dice: n(valor, uno, varios) };
-  return denominador ? { rango: 1, dice: `${n(denominador, uno, varios)} con paso restringido hace más de una semana` } : { rango: 0, dice: '' };
+  return denominador ? { rango: 1, dice: `${n(denominador, uno, varios)} con paso restringido hace más de una semana` } : { rango: 0, dice: `ningún ${uno} en su reporte` };
 }
 /** Lo que el Tablero pinta por acuerdo: un hecho suelto pinta su lugar, y el conteo por departamento dice dónde no hubo ninguno. */
 const deHechos = (familias, conteo, uno, varios) => (lista) => {
@@ -143,14 +145,14 @@ const conteo = (familia, cortes, uno, varios) => (lista) => {
 
 /** Qué parte de la gente vive en distritos con aviso naranja o rojo, por departamento y por provincia. ``lector``: el del aviso. */
 const enAviso = (lector, cortes) => (lista) => {
-  const { deptos, finos, de } = lector(lista), suma = new Map();
+  const { deptos, finos, de, incompletos } = lector(lista), suma = new Map();
   for (const [codigo, gente] of GENTE) {
     const en = ((finos.get(codigo) || finos.get(codigo.slice(0, 4)))?.rango ?? 0) >= 2 ? gente : 0;
     for (const k of [codigo.slice(0, 2), codigo.slice(0, 4)]) { const s = suma.get(k) || [0, 0]; suma.set(k, [s[0] + en, s[1] + gente]); }
   }
   const valor = ([en, son]) => ({ tramo: tramoDe(cortes, en / son * 100), valor: en / son * 100, personas: en, dice: en ? `${sinSubir(en / son * 100, 0)} % de su gente, ${fmtNumber(en)} personas` : 'nadie en naranja o rojo' });
-  // Con el departamento en naranja y sin el detalle de sus distritos no se sabe cuánta gente es: queda como sin dato.
-  const sabe = ([c, v]) => v.rango < 2 || suma.get(c)?.[0] > 0;
+  // Con el departamento en naranja y sin el detalle de sus distritos no se sabe cuánta gente es: queda como sin dato. Tampoco si faltan nombres.
+  const sabe = ([c, v]) => !incompletos?.has(c) && (v.rango < 2 || suma.get(c)?.[0] > 0);
   const van = new Map([...deptos].filter(sabe).map(([c]) => [c, valor(suma.get(c))]));
   return { deptos: van, finos: new Map([...suma].filter(([k]) => k.length === 4 && van.has(k.slice(0, 2))).map(([k, s]) => [k, valor(s)])), corte: 'provincia', de };
 };
@@ -188,7 +190,7 @@ function frenteAlPico(lista) {
 /** La fuente ya trae la razón, por cada 10 mil niños; por cada 100 se entiende sin hacer cuentas. */
 function porCadaNino(lista) {
   const suyos = enDeptos(lista, 'respiratorias-razon').filter((i) => i.valor !== null);
-  return { deptos: new Map(suyos.map((i) => { const v = i.valor / 100; return [i.ambito.codigo, { tramo: tramoDe(NINOS, v), valor: v, dice: `${fmtNumber(v, 0)} episodios por cada 100 niños en el año` }]; })), finos: new Map(), corte: 'departamento', de: suyos };
+  return { deptos: new Map(suyos.map((i) => { const v = i.valor / 100; return [i.ambito.codigo, { tramo: tramoDe(NINOS, v), valor: v, dice: `${sinSubir(v, 0)} episodios por cada 100 niños en el año` }]; })), finos: new Map(), corte: 'departamento', de: suyos };
 }
 
 /** Qué parte de las camas está ocupada. La fuente da las libres y, de denominador, todas. Donde no informa ningún hospital no sale nada: es
@@ -254,7 +256,7 @@ function grave(capas) {
     if (rango || con.length === suyas.length) deptos.set(c, { rango, por: por.map((x) => x.id), dice: por.map((x) => x.titulo.toLowerCase()).join(', ') });
   }
   const faltan = suyas.filter((c) => c.falta).map((c) => c.titulo.toLowerCase());
-  return { id: 'grave', titulo: 'Lo más grave', niveles: 'oficial', deptos, finos: finosDe(leidas), corte: 'provincia', falta: !deptos.size, atrasada: false,
+  return { id: 'grave', titulo: 'Lo más grave', niveles: 'oficial', deptos, incompletos: capas.quebradas.incompletos, finos: finosDe(leidas), corte: 'provincia', falta: !deptos.size, atrasada: false,
     hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: 'SENAMHI', motivo: deptos.size ? '' : 'No llegó ningún aviso', nota: faltan.length ? `Falta: ${faltan.join(' y ')}.` : '' };
 }
 

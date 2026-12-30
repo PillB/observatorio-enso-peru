@@ -52,9 +52,9 @@ _TELEFONO = re.compile(r"\d(?:[ ().-]{0,3}\d){6}")
 _KM = re.compile(r"(\d+)\+ ?(\d{3})\b")
 #: Lo que el reporte escribe cuando una vía restringida deja pasar solo a una parte del tránsito.
 _LIMITES = (
-    (re.compile(r"(?:pase a|habilit\w+|solo|circulacion por) (?:un solo |un |solo |1 |un \(0?1\) )carril|solo carril"), "un solo carril"),
+    (re.compile(r"(?:pase a|(?:habilit|restablec)\w+(?: temporalmente)?|solo|circulacion por) (?:un solo |un |solo |1 |un \(0?1\) )carril|solo carril"), "un solo carril"),
     (re.compile(r"horario (?:de|restringido)|(?:entre las|de) \d{1,2}:\d\d (?:y|a|hasta) "), "paso por horas"),
-    (re.compile(r"paso alternad|manera limitada"), "no pasa todo el tránsito"),
+    (re.compile(r"paso alternad|manera limitada|(?:paso|pase|transito) (?:vehicular )?[^.]{0,60}\bpor turnos"), "no pasa todo el tránsito"),
     (re.compile(r"(?:solo|unicamente|restringid\w+) (?:para |a |el paso de )?(?:los )?vehiculos (?:livianos|menores|ligeros|pesados)"), "no pasan todos los vehículos"),
 )
 
