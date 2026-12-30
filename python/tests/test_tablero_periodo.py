@@ -12,7 +12,13 @@ from pathlib import Path
 
 import pytest
 import test_tablero_pantallas
-from test_tablero_maqueta import ENCIMADOS, MARCAS_ENCIMA, TAMANOS, _con_rojos_adentro, _se_salen
+from test_tablero_maqueta import (
+    ENCIMADOS,
+    MARCAS_ENCIMA,
+    TAMANOS,
+    _con_rojos_adentro,
+    _se_salen,
+)
 from test_tablero_pantallas import abre, sitio  # noqa: F401
 from test_tablero_personal import dia_con_modelos, dia_real  # noqa: F401
 from test_tablero_vivo import _en_sala
