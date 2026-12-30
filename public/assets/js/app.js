@@ -19,7 +19,7 @@ import { Tour } from './tour.js';
 import { assistantView } from './assistant.js';
 import { ICON } from './icons.js';
 import * as AM from './alertmap.js';
-import { stats as abStats } from './ab.js';
+import { hasBackend, stats as abStats } from './ab.js';
 import { memoriaView } from './historico.js';
 import { zonaView, placeCard } from './zona.js';
 import { franjaHoy, faltaPorLectura } from './avisos-hoy.js';
@@ -1739,12 +1739,24 @@ async function boot() {
   tour.maybeResume();
   tour.decorate();
   if (enPruebas) reportar();
+  enlaceDelPie();
 }
 
+const paraReportar = () => ({ sitio: siteVersion(), publicada: S.dash.generatedAt, codigo: S.dash.pipeline?.gitSha?.slice(0, 8) });
+const conReportar = (haz) => import('./reportar/boton.js').then(haz).catch((e) => console.warn('Reportar un problema: no cargó', e));
+
 /** «Reportar un problema» (docs/qa-reportes.md): solo en el navegador que abrió el enlace de pruebas. Los demás no bajan nada. */
-function reportar() {
-  const lee = () => ({ sitio: siteVersion(), publicada: S.dash.generatedAt, codigo: S.dash.pipeline?.gitSha?.slice(0, 8) });
-  import('./reportar/boton.js').then((m) => m.ponBoton(lee)).catch((e) => console.warn('Reportar un problema: no cargó', e));
+const reportar = () => conReportar((m) => m.ponBoton(paraReportar));
+
+/** El enlace del pie, para el público. Se pregunta al servidor recién cuando la persona llega al pie: casi ninguna visita llega. */
+function enlaceDelPie() {
+  if (!hasBackend() || !window.IntersectionObserver) return;
+  const ojo = new IntersectionObserver((l) => {
+    if (!l.some((x) => x.isIntersecting)) return;
+    ojo.disconnect();
+    conReportar((m) => m.ponEnlace(paraReportar, $('#rep-pie')));
+  }, { rootMargin: '200px' });
+  ojo.observe($('.site-footer'));
 }
 
 boot();

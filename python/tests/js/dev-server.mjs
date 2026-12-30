@@ -1,5 +1,5 @@
-// Servidor de prueba que imita Cloudflare Pages: archivos estáticos de --site y /api/geo/*, /api/ab/*, /api/uso/*, /api/boletin/* y /api/tablero/*
-// con las Functions reales (functions/_lib/) sobre una D1 de mentira. Usuarios en GEO_USERS.
+// Servidor de prueba que imita Cloudflare Pages: archivos estáticos de --site y /api/geo/*, /api/ab/*, /api/uso/*, /api/boletin/*, /api/tablero/*
+// y /api/qa/* con las Functions reales (functions/_lib/) sobre una D1 de mentira. Usuarios en GEO_USERS.
 //   node dev-server.mjs --site ../public --port 8788
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
@@ -9,6 +9,7 @@ import { handle } from '../../../functions/_lib/geo-console.js';
 import { handle as handleAb } from '../../../functions/_lib/ab.js';
 import { handle as handleUso } from '../../../functions/_lib/uso.js';
 import { handle as handleBol } from '../../../functions/_lib/boletin-subs.js';
+import { handle as handleQa } from '../../../functions/_lib/qa.js';
 import { handle as handleTab } from '../../../functions/_lib/tablero.js';
 import { crearTablas } from '../../../functions/_lib/tablero-base.js';
 import { FakeD1 } from './fake-d1.mjs';
@@ -50,6 +51,9 @@ function tablero() {
   return { TABLERO_DB: new FakeD1(), ...Object.fromEntries(nombres.map((n) => [n, process.env[n]])) };
 }
 
+/** Los reportes de problemas: apagados mientras no haya QA_SECRETO, como en producción. */
+const reportes = () => ({ QA_DB: new FakeD1(), ...Object.fromEntries(['QA_SECRETO', 'QA_PUBLICO', 'QA_AVISOS'].map((n) => [n, process.env[n]])) });
+
 /** TABLERO_RELLENO=5001: el registro de uso empieza con esos eventos inventados. Pedirlos uno por uno tardaría demasiado. */
 async function rellena(db, cuantos) {
   await crearTablas(db);
@@ -57,7 +61,7 @@ async function rellena(db, cuantos) {
   for (let i = 0; i < cuantos; i++) pone.run(new Date().toISOString());
 }
 
-const env = { GEO_DB: new FakeD1(), GEO_USERS: process.env.GEO_USERS || '{}', BOLETIN_SECRET: process.env.BOLETIN_SECRET, BOLETIN_LIST_TOKEN: process.env.BOLETIN_LIST_TOKEN, BOLETIN_MAIL_WEBHOOK: process.env.BOLETIN_MAIL_WEBHOOK, BOLETIN_MAIL_WEBHOOK_SECRET: process.env.BOLETIN_MAIL_WEBHOOK_SECRET, SITE_URL: process.env.SITE_URL, ...tablero(), ASSETS: { fetch: (u) => asset(new URL(u).pathname) } };
+const env = { GEO_DB: new FakeD1(), GEO_USERS: process.env.GEO_USERS || '{}', BOLETIN_SECRET: process.env.BOLETIN_SECRET, BOLETIN_LIST_TOKEN: process.env.BOLETIN_LIST_TOKEN, BOLETIN_MAIL_WEBHOOK: process.env.BOLETIN_MAIL_WEBHOOK, BOLETIN_MAIL_WEBHOOK_SECRET: process.env.BOLETIN_MAIL_WEBHOOK_SECRET, SITE_URL: process.env.SITE_URL, ...tablero(), ...reportes(), ASSETS: { fetch: (u) => asset(new URL(u).pathname) } };
 
 if (process.env.TABLERO_RELLENO) await rellena(env.TABLERO_DB, Number(process.env.TABLERO_RELLENO));
 
@@ -65,7 +69,7 @@ if (process.env.TABLERO_RELLENO) await rellena(env.TABLERO_DB, Number(process.en
 function apiFor(pathname) {
   if (pathname === '/__correos') return async () => new Response(JSON.stringify(MAILS), { headers: { 'Content-Type': 'application/json' } });
   const routes = [['/api/geo/', handle], ['/api/ab/', handleAb], ['/api/uso/', handleUso], ['/api/boletin/', handleBol],
-    ['/api/tablero/', handleTab]];
+    ['/api/tablero/', handleTab], ['/api/qa/', handleQa]];
   return (routes.find(([p]) => pathname.startsWith(p)) || [])[1] || null;
 }
 

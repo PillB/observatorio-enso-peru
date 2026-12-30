@@ -12,3 +12,10 @@
 .r-paso { display: grid; gap: 10px; margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-sunk); }
 .r-paso label { display: grid; gap: 4px; max-width: 460px; }
 .r-paso [hidden] { display: none; }
+.r-ficha h2 { margin-top: 14px; scroll-margin-top: 90px; }
+.r-ficha details { margin: 12px 0; }
+.r-ficha summary { display: list-item; list-style: disclosure-closed inside; min-height: 32px; cursor: pointer; font-weight: 600; }
+.r-ficha details[open] > summary { list-style-type: disclosure-open; }
+.r-ficha details > .r-paso { margin: 6px 0 0; padding: 0; border: 0; background: none; }
+#r-buscar { align-items: end; }
+#r-buscar .btn { align-self: end; }

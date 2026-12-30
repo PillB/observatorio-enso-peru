@@ -96,7 +96,7 @@ export async function anotar(c, n) {
 
 // --- Borrar ----------------------------------------------------------------------------------------------------------------
 
-/** POST reportes/<n>/borra {rev, que: 'texto'}: lo que alguien escribió y no debe quedar (sus datos, un insulto). Se va también la captura. */
+/** POST reportes/<n>/borra {rev}: lo que alguien escribió y no debe quedar (sus datos, un insulto). Se va también la captura. */
 export async function borrarTexto(c, n) {
   const { f, res } = await elSuyo(c, n);
   if (res) return res;

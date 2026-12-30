@@ -1,7 +1,7 @@
 // Un reporte abierto en la consola: lo que dice, dónde pasó, qué se hizo y, para quien clasifica, qué sigue.
 import { ARREGLOS, ESTADOS, MOTIVOS, pasosDesde } from './reportes-estados.js';
 import { ahoraZ, aLima, api, aUtc, cuando, h, pon, urlDe } from './tablero-piezas.js';
-import { CATEGORIAS, GRAVEDADES } from '../assets/js/reportar/reporte.js';
+import { CATEGORIAS, GRAVEDADES, NOMBRE_VISTA } from '../assets/js/reportar/reporte.js';
 
 export const qa = (ruta, body) => api(`../qa/${ruta}`, body);
 const nombre = (lista, id) => lista.find(([x]) => x === id)?.[1] ?? String(id ?? '');
@@ -21,7 +21,7 @@ const parrafo = (titulo, t) => t && [h('h3', {}, titulo), h('p', { class: 'r-tex
 
 function contexto({ contexto: c }) {
   const v = c.ventana || {}, filtros = Object.entries(c.filtros || {}).map(([k, x]) => `${k}: ${x}`).join(', ');
-  const filas = [['Pestaña', c.vista || 'resumen'], ['Filtros', filtros], ['Lugar', c.lugar], ['Elemento', c.elemento], ['Versión del sitio', c.sitio], ['Datos publicados', c.publicada && cuando(c.publicada)],
+  const filas = [['Pestaña', NOMBRE_VISTA[c.vista]], ['Filtros', filtros], ['Lugar', c.lugar], ['Elemento', c.elemento], ['Versión del sitio', c.sitio], ['Datos publicados', c.publicada && cuando(c.publicada)],
     ['Versión del código', c.codigo], ['Navegador', c.equipo], ['Ventana', v.ancho && `${v.ancho} × ${v.alto}`]].filter(([, x]) => x);
   return h('dl', { class: 'tu-datos' }, filas.map(([k, x]) => [h('dt', {}, k), h('dd', {}, x)]));
 }
