@@ -536,7 +536,7 @@ const yaPaso = (f) => Boolean(f.peores?.some((i) => !['aviso', 'modelo'].include
 const YA_OCURRE = new Set(['agua', 'luz', 'transporte', 'combustible', 'social', 'impacto']);
 const enPie = (i) => !i.terminado && !i.porConfirmar;
 const aMano = (f) => YA_OCURRE.has(f.id) && f.lista.some((i) => i.clase === 'manual' && vivo(i) && enPie(i) && i.rango !== 0 && i.valor !== 0);
-const conVictimas = (f) => f.id === 'impacto' && f.chip === 'conteo' && f.de?.valor > 0;
+const conVictimas = (f) => f.id === 'impacto' && f.chip === 'conteo' && f.de?.valor > 0 && enPie(f.de);
 const sinNoticia = (f) => f.calma || ['r0', 'sin_dato'].includes(f.chip) || (f.chip === 'atrasado' && !f.estaba);
 
 /** «crisis»: ya ocurre y corta un servicio, un paso o la calma. «riesgo»: puede agravarse. «calma»: nada nuevo o sin dato. */

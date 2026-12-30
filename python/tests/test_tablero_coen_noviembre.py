@@ -121,6 +121,12 @@ def test_mientras_quedan_reportes_por_leer_no_se_dice_que_se_perdieron():
     assert ext_coen._perdidos({"a": ""}, {"a": {}}, tarde).startswith("Sin los reportes")
 
 
+def test_dos_emergencias_del_mismo_dia_y_distrito_suman_las_dos():
+    """Tambo Grande, 22/11: una inundación con 15 damnificados y unas lluvias con 50 afectados, en asentamientos humanos distintos."""
+    suyas = [r["total"] for r in noviembre.faltan([], ext_coen._distrito, ext_coen._cerca) if r["ocurrio"] == "2026-11-22" and "200114" in r["lugares"]]
+    assert suyas == [{"damnificados": 15}, {"afectados": 50}]
+
+
 FILAS = DATOS["hechos"] + DATOS["aparte"]
 
 
@@ -132,7 +138,7 @@ def test_los_datos_son_de_noviembre_en_adelante():
 def test_cada_lugar_existe_y_ninguna_emergencia_se_repite():
     codigos = {(h["dep"], h["distrito"]) for h in FILAS if h["distrito"]}
     assert all(d in _gaz().dists and d[:2] == dep for dep, d in codigos)
-    claves = [(h["grupo"], h["distrito"], h["ocurrio"]) for h in DATOS["hechos"]]
+    claves = [(h["grupo"], "inunda" in h["peligro"], h["distrito"], h["ocurrio"]) for h in DATOS["hechos"]]
     assert len(claves) == len(set(claves)) and all(ext_coen._grupo(h["peligro"]) == h["grupo"] for h in DATOS["hechos"])
 
 

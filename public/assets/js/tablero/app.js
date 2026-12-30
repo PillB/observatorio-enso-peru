@@ -16,7 +16,9 @@ import { declaracionesDe } from './declaraciones.js';
 import { detalleDichos } from './declaraciones-vista.js';
 import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
 import { dondeDe } from './donde.js';
+import { efectos } from './efectos-vista.js';
 import { conPlazo, Tarda } from './espera.js';
+import { atributos, pon } from './estilos.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { hechosGraves } from './hechos.js';
 import { SIN_LEER as RADAR_SIN_LEER } from './ciudades.js';
@@ -30,6 +32,7 @@ import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
 import { explicador } from './explica.js';
 import { fueraDeVista } from './fuera-de-vista.js';
+import { lectura } from './lectura.js';
 import { mapaVivo } from './mapa-vivo.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
@@ -90,7 +93,9 @@ const sitio = lecturas({
   avisa: () => dibuja(c.estado()),
 });
 let lector = null; // avisos-oficiales.js, que llega aparte: trae consigo el mapa de alertas del sitio
-const banda = cinta({ raiz: $('#cinta') });
+/** Tamaño, contraste, letra, espacio y movimiento, como los eligió cada persona. */
+const leer = lectura({ alCambiar: () => alDia() });
+const banda = cinta({ raiz: $('#cinta'), quieto: leer.quieto });
 /** Los temas con dos pestañas: cuál se mira en cada uno y los límites de sus mapas. */
 const pestanas = { agua: 'resumen', transporte: 'resumen' };
 const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
@@ -103,8 +108,20 @@ const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
-const apiladas = window.matchMedia('(max-width: 1099px), (max-height: 539px)');
-const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
+const APILADAS = '(max-width: 1099px), (max-height: 539px)';
+/** El modo elegido en el resto del sitio; nulo si nadie eligió o el navegador no deja leerlo. */
+function delSitio() {
+  try { return localStorage.getItem('enso-theme'); } catch { return null; }
+}
+const noche = window.matchMedia('(prefers-color-scheme: dark)');
+let conAspecto = ''; // lo último que se puso: solo se escribe si cambia
+function aspecto(pref) {
+  const son = atributos(pref, { sitio: delSitio(), noche: noche.matches, papel: enPapel }), clave = JSON.stringify(son);
+  if (clave !== conAspecto) pon(document.documentElement, son);
+  conAspecto = clave;
+}
+const propia = personal({ aspecto, sitio: delSitio, dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => leer.cumple(APILADAS), pide: leer.pide, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
+const atencion = efectos({ raiz: $('#pantallas'), voz: $('#anuncio'), puestos: () => (lasQueVe(c.estado().acceso).includes(1) ? propia.efectos() : []) }); // quien no abre «Cómo amaneció» tampoco oye sus cambios
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -197,6 +214,7 @@ const hojaIndicadores = (e) => (pantallaActual() === 4 ? hoja(4, pantalla4(indic
 /** Nada que mostrar todavía: solo el ingreso, con lo que falló si algo falló. */
 function dibujaIngreso(e) {
   pantallas.borra();
+  atencion.borra();
   propia.cierra(); // sus listas también son datos
   vista = null;
   if (e.fallo) $('#ingreso-error').textContent = `${e.fallo}. Se vuelve a intentar cada minuto.`;
@@ -222,6 +240,13 @@ function reparte(nadie) {
   modo.sigue(!abierta && !nadie);
 }
 
+let apilada = false; // cómo se dibujó la última vez: con las secciones una debajo de otra o en columnas
+/** Las opciones de lectura, en lo que se ve ahora: también en el ingreso y en una página pública, que no tienen vista, y aunque la sala espere detrás. */
+function seLee() {
+  leer.aplica(propia.lectura(), !enPapel && !(modo.activo() && !$('#pantallas').hidden));
+  apilada = leer.cumple(APILADAS);
+}
+
 /** En papel va todo, en su orden de siempre; en la sala, lo que decide sala.js; y si no, la vista de cada persona. */
 function paraDibujar() {
   if (enPapel) return vista;
@@ -241,20 +266,24 @@ function dibuja(e) {
   sitio.sigue(e.sesion);
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   reparte(nadie);
+  seLee();
   cierraLoQuitado(e);
   if (nadie) { dibujaIngreso(e); banda.pone(null); return; }
   vista = calcula(e);
   banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
   propia.sigue(vista, e.ultima);
   const v = paraDibujar(), enPanel = enSuPanel(v); // el detalle siempre sale de la vista entera
+  atencion.sigue({ ...vista, bloques: estaciones && vista.bloques }, v.temas); // sin saber dónde queda cada agencia, sus cuentas todavía cambian solas
+  const novedades = enPapel ? '' : atencion.barra(vista, modo.activo());
   mapa.deja(v.temas.flatMap((x) => [...x.numeros, ...x.despues].map((y) => y.id)));
   // Las dos primeras van siempre, para el papel; solo las que la cuenta incluye.
-  const siempre = { 1: () => pantalla1({ ...v, selector: elPeriodo(enPanel) }, v.t), 2: () => pantalla2(v, v.t) };
+  const siempre = { 1: () => pantalla1({ ...v, selector: elPeriodo(enPanel), novedades }, v.t), 2: () => pantalla2(v, v.t) };
   pantallas.pinta(sinEnlaces(html`${cabecera(vista, e, enPanel)}
     ${[1, 2].filter((n) => lasQueVe(e.acceso).includes(n)).map((n) => hoja(n, siempre[n](), e))}
     ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString(), e.acceso));
   temasLejos.mira(); // antes que nadie mida la página: recién dibujado, el renglón nombra todos
   mapa.pinta();
+  atencion.pinta(vista, e.ultima);
 }
 
 // --- Detalle, sesión y botones ------------------------------------------------------------------------------------
@@ -442,11 +471,27 @@ const ACCIONES = {
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),
   detiene: () => banda.pausa(),
+  novedad: pasaNovedad,
+  visto: () => { atencion.visto(); alDia(); $('#pantallas .tb-banda')?.focus({ preventScroll: true }); },
+  abre: abreNovedad,
   imprimir: () => window.print(),
   ...propia.acciones,
   salir,
   cerrar: () => cierraDetalle($('#detalle')),
 };
+
+/** Lo que hay detrás de una novedad: «numero:agua», «tema:servicios» o «bloque:continuidad». */
+function abreNovedad(clave) {
+  const [tipo, id] = clave.split(':');
+  ({ numero: abreLista, tema: abreUnTema, bloque: abreTema })[tipo](id);
+}
+/** Pasa a otra novedad y, si su lugar no está a la vista, como en un teléfono, lleva la página hasta él. */
+function pasaNovedad(paso) {
+  const el = atencion.pasa(paso);
+  alDia();
+  const { top, bottom } = el?.getBoundingClientRect() || { top: 0, bottom: 0 };
+  if (top < 0 || bottom > window.innerHeight) el.scrollIntoView({ block: 'center' });
+}
 
 const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 
@@ -502,22 +547,14 @@ async function ingresar(ev) {
 
 const modo = sala({ redibuja: () => alDia(), expira: () => expira, pantalla: pantallaActual, siguiente: () => siguiente(acceso(), pantallaActual()), hora: ahora });
 
-function usaTema() {
-  try {
-    const tema = localStorage.getItem('enso-theme');
-    if (tema === 'dark' || tema === 'light') document.documentElement.dataset.theme = tema;
-  } catch { /* almacenamiento bloqueado: queda el tema del sistema */ }
-}
+const alDia = () => { if (vista) dibuja(c.estado()); else seLee(); };
 
-const alDia = () => { if (vista) dibuja(c.estado()); };
-
-/** En papel siempre va el tema claro: con el oscuro saldrían letras blancas sobre blanco. Y con la hora de ahora: una
+/** En papel siempre va el estilo de siempre en claro: con el oscuro saldrían letras blancas sobre blanco. Y con la hora de ahora: una
  * pantalla sin señal desde anoche no puede salir impresa como de hoy. */
 function alImprimir() {
-  const raiz = document.documentElement;
-  let antes;
-  window.addEventListener('beforeprint', () => { enPapel = true; alDia(); antes = raiz.dataset.theme; raiz.dataset.theme = 'light'; });
-  window.addEventListener('afterprint', () => { enPapel = false; alDia(); if (antes) raiz.dataset.theme = antes; else delete raiz.dataset.theme; });
+  const papel = (es) => () => { enPapel = es; alDia(); propia.aspecto(); };
+  window.addEventListener('beforeprint', papel(true));
+  window.addEventListener('afterprint', papel(false));
 }
 
 /** En un teléfono el tema elegido queda debajo de la cabecera y parece que no pasó nada: se baja hasta el menú de temas. */
@@ -542,7 +579,7 @@ function escucha() {
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => c.vuelve());
   window.addEventListener('hashchange', alNavegar);
-  apiladas.addEventListener('change', alDia);
+  window.addEventListener('resize', () => { if (leer.cumple(APILADAS) !== apilada) alDia(); });
 }
 
 const pideCuenta = () => conPlazo(async (signal) => {
@@ -602,7 +639,8 @@ function siTarda() {
 
 async function empieza() {
   explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t) } });
-  usaTema();
+  seLee();
+  noche.addEventListener('change', () => propia.aspecto());
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;
   $('#publica').hidden = !publico.abre(location.hash); // lo público no espera a la sesión ni a la API
