@@ -24,6 +24,7 @@
 [data-subpestana=alimentos] .ali-critica { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.8rem; align-content: center; padding: 0.4rem 0 0.4rem 0.2rem; }
 [data-subpestana=alimentos] .ali-critica::before { display: none; } /* esa raya es de los niveles oficiales */
 [data-subpestana=alimentos] .ali-critica h3 { line-height: 1.25; }
+[data-subpestana=alimentos] .ali-critica .tb-i { display: inline-grid; vertical-align: middle; margin: -4px 0; }
 [data-subpestana=alimentos] .ali-critica p { grid-column: 1 / -1; margin: 0; color: var(--fg-2); font-size: 0.85rem; }
 [data-subpestana=alimentos] .ali-critica .tb-link { display: inline; }
 [data-subpestana=alimentos] .ali-cifra { align-self: center; font-size: 1.9rem; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }

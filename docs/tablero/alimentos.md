@@ -9,11 +9,14 @@ Son tres secciones, una al lado de otra: variaciones críticas, mapa y alimentos
 
 | Tarjeta | Qué muestra | Desde cuándo sale |
 |---|---|---|
-| Costo de comer lo básico | Cuánto subió en el mes lo que cuestan los alimentos que más se comen, por departamento | Siempre: si ninguno llega a crítico, lo dice y nombra el mayor cambio |
+| Costo mensual de alimentos básicos por persona | Cuánto cuestan al mes los alimentos que consume al menos la mitad de los hogares del departamento, y cuánto varió | Siempre: si ninguno llega a crítico, lo dice y nombra el mayor cambio |
 | Básico en riesgo | Un alimento que come la mitad de los hogares del Perú o más, que sube y del que llega menos a Lima | 10 % de alza en el mes y 5 % menos de ingreso a Lima |
 | Dos alzas de precio | Las dos mayores del mes, de ciudades y alimentos distintos | 30 %, con 5 registros o más en cada mes y confirmada al por mayor con 20 % o más |
 | Carne | La mayor alza del mes | 20 %, con 5 días o más en cada mes |
 | Ingreso a Lima | El alimento de 10 000 toneladas o más que más cayó en un año | 15 % |
+
+Cada tarjeta tiene una «i» que abre su nota técnica: qué mide, cómo se calcula, umbrales, fuente, corte y límites. Es el mismo globo de los
+números de «Cómo amaneció»; los textos están en `publico/alimentos-notas.js`.
 
 Al tocar un departamento de una tarjeta, el mapa compara ese alimento entre departamentos, con el que se tocó en borde grueso.
 
@@ -42,7 +45,7 @@ que falte. En esta foto no hay ninguno, y la tarjeta lo dice.
 | Vista | Qué pinta |
 |---|---|
 | Presión sobre los alimentos (la primera) | 0 a 100 puntos: alza del precio más baja de la producción, en un año. Cada 1 % vale 2,5 puntos, hasta 50 por lado. Lo que mejora suma 0 |
-| Costo de comer lo básico | El cambio de arriba, con cuatro tonos |
+| Costo de alimentos básicos | La variación de arriba, con cuatro tonos |
 | Un alimento | Su cambio del mes. Entran los que tienen dato en cinco departamentos o más |
 | Un alimento, envío a Lima | Toneladas de más o de menos frente a los mismos días del año anterior |
 
@@ -54,8 +57,8 @@ en diciembre; Áncash y Puno tienen uno o dos días. Si un departamento tiene va
 * **No es un promedio de todo el Perú.** Son 21 ciudades de 18 departamentos y el Callao.
 * **Precio:** el promedio del kilo en cada ciudad; se muestra la ciudad que queda en la mitad.
 * **Mes y año:** el cambio de cada ciudad; se muestra el que queda en la mitad. No es la resta entre dos precios de la tabla.
-* **Semana:** los últimos 7 días frente a los 7 anteriores, por departamento, con las mismas variedades y solo donde hay dato en las dos semanas. Se
-  dice en cuántos sube y en cuántos baja. Si el cambio de la mitad es 0 pero más de la mitad se movió, dice «mixto» y no «sin cambio».
+* **Semana:** el promedio simple de los departamentos, los últimos 7 días frente a los 7 anteriores, con las mismas variedades y solo donde hay dato en
+  las dos semanas. No es la mediana, porque en una semana la mayoría de precios no varía y daría 0. En cuántos sube y baja sale al pasar el puntero.
 * **Asterisco:** pollo, res, cerdo y oveja se comparan con el 18 al 30 de noviembre, porque su serie empieza ahí. No tienen dato de hace un año.
 
 ## Los datos
@@ -93,6 +96,7 @@ esos colores son de los niveles oficiales y aquí no hay ninguno.
 | `publico/alimentos-documento.js` | Revisa el documento y el mapa antes de usarlos |
 | `publico/alimentos-modelo.js` | Tonos, puntos, vigencia y textos. Sin HTML |
 | `publico/alimentos-vistas.js` | Dibuja |
+| `publico/alimentos-notas.js` | La nota técnica de cada tarjeta. Solo textos |
 | `publico/alimentos.js` | Pide el documento, atiende los toques y revisa cada hora qué se atrasó |
 | `menu.js` | El menú de pantallas de las dos cabeceras |
 

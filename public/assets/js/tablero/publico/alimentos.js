@@ -1,9 +1,11 @@
 // Alimentos y cosechas (#/publico/alimentos): variaciones críticas, el mapa y qué subió más; debajo, un departamento.
 // El documento es una foto con fecha. Cómo se arma y qué falta para que se renueve solo: docs/tablero/alimentos.md.
 import { $, html } from '../../lib/dom.js';
+import { suma } from '../explica.js';
 import { HORA } from '../tiempo.js';
 import { revisa, revisaMapa } from './alimentos-documento.js';
 import { direccion, pedido, primero } from './alimentos-modelo.js';
+import { nota } from './alimentos-notas.js';
 import { departamento, metodo, secciones, titular } from './alimentos-vistas.js';
 import { pide } from './dengue-geo.js';
 
@@ -81,6 +83,7 @@ export async function montar(caja, { resto, anota, vista }) {
   const { depto, vista: elegida } = pedido(resto, doc), e = { caja, doc, geo, anota, vista, elegida, marcado: elegida && depto, depto: depto || primero(doc), ahora: Date.now(), puesto: {} };
   caja.innerHTML = String(html`<p class="ali-frase"></p><div class="ali-arriba"></div><section class="ali-depto"></section>${metodo(doc)}`);
   vista.dibuja($('.ali-arriba', caja), ({ visibles }) => secciones(e, visibles));
+  suma('alimentos', (tipo) => nota(doc, tipo));
   pinta(e);
   escucha(e);
   vigila(e);

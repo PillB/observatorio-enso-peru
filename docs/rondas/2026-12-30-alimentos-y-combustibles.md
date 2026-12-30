@@ -13,7 +13,8 @@ Propuesta en borrador. Reglas y fuentes: `docs/tablero/alimentos.md`. La primera
 | R5 | Documento, modelo, dibujo y módulo en archivos separados | `en el menú va entre…`, en `tablero-alimentos.test.mjs` |
 | R6, en conjunto | Una alerta de un alimento se leía como si todo el departamento estuviera crítico. Cada tarjeta dice ahora las dos cosas | `que un alimento se dispare no vuelve crítico…`, en `tablero-alimentos.test.mjs`; `test_el_departamento_critico_en_conjunto_abre_su_mapa_y_el_selector_guarda_el_foco` |
 | R6, lo que se come | El promedio daba el mismo peso a la papa y al ajo. Ahora pesa el consumo de cada departamento (Enaho 2025). Se probó sin papa: solo Piura seguiría crítico, y la documentación lo dice | `la foto publicada cuadra…` y `la tarjeta de básico en riesgo…`, en `tablero-alimentos.test.mjs` |
-| R6, semana | «Sin cambio» escondía movimientos: la zanahoria subía en 6 departamentos y bajaba en 5. Se cuenta por departamento y se dice en cuántos | `una semana en 0 no se lee «sin cambio»…`, en `tablero-alimentos.test.mjs` |
+| R6, semana | «Sin cambio» escondía movimientos y «mixto» no se entendía. Se muestra el promedio de los departamentos, con un decimal | `la semana es siempre un porcentaje…`, en `tablero-alimentos.test.mjs` |
+| R6, notas | No se entendía qué era «comer lo básico». Tiene nombre técnico, y cada tarjeta abre su nota con el globo del Tablero | `cada tarjeta abre su nota técnica completa…`, en `tablero-alimentos.test.mjs`; `test_cada_tarjeta_abre_su_nota_dentro_de_la_ventana_y_escape_la_cierra` |
 | R6, pruebas | Hallaron que la tira plegada no nombraba al departamento crítico y que «Mapa general» salía blanco sobre blanco en el estilo Señal | `una tarjeta que se quita sale de la lista…`, en `tablero-alimentos.test.mjs`; `test_se_lee_en_cada_estilo` |
 | R7 | T760 a T769 | Las de arriba |
 | R8 | Falta un programa que renueve la foto y que los expertos revisen los umbrales | Sin prueba: es trabajo siguiente |
@@ -36,7 +37,7 @@ Propuesta en borrador. Reglas y fuentes: `docs/tablero/alimentos.md`. La primera
 | T762 | La página de cinco temas se reemplaza entera | Dejar las dos | Se pierde la suma de vías, combustible y clima en un solo lugar; vías y combustible tienen su propia subpestaña |
 | T763 | Sin sesión, el menú ofrece las dos pantallas vecinas | Esconderlas | Llevan al ingreso |
 | T764 | Entra como borrador con una foto | Esperar al lector | Hay que decir su fecha en todas partes |
-| T765 | «Mixto» cuando la mitad da 0 y más de la mitad se movió | «Sin cambio» | Una palabra más que aprender |
+| T765 | La semana es un promedio de departamentos | La mediana, como en mes y año, o la palabra «mixto» | Un solo departamento con un salto grande mueve la cifra; mes y año siguen con la mediana |
 | T766 | Seis departamentos quedan sin puntaje, con su motivo | Estimarlos con sus vecinos | El mapa tiene huecos |
 | T767 | Si falta un departamento en el documento, la página falla y dice cuál | Mostrarlo como «sin dato» | Un documento incompleto deja la página sin lista |
 | T768 | El mapa usa la ciudad que queda en la mitad y dice las otras | La que más subió | Cajamarca sale en +23 % aunque Jaén subió 99 % |

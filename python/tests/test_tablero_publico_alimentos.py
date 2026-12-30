@@ -98,11 +98,26 @@ def test_tocar_el_departamento_de_una_tarjeta_compara_ese_alimento_en_el_mapa(pa
 def test_el_departamento_critico_en_conjunto_abre_su_mapa_y_el_selector_guarda_el_foco(pagina):
     page = pagina(ahora=EL_30)
     page.locator(f"{TARJETAS} li").first.locator("button", has_text="Piura").click()
-    expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Costo de comer lo básico, por departamento")
-    expect(page.locator(f"{MAPA} path[data-depto='20'] title")).to_contain_text("crítico; S/\u00a0137 por persona al mes, S/\u00a020 más que en noviembre")
+    expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Costo mensual de alimentos básicos por persona, por departamento")
+    expect(page.locator(f"{MAPA} path[data-depto='20'] title")).to_contain_text("crítico; S/\u00a0137 en diciembre, S/\u00a020 más que en noviembre")
     page.locator(f"{MAPA} select[name=vista]").select_option("arroz-a-lima")
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Arroz que cada departamento envía a Lima")
     assert page.evaluate("document.activeElement.name") == "vista"
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (1366, 600), (390, 844)])
+def test_cada_tarjeta_abre_su_nota_dentro_de_la_ventana_y_escape_la_cierra(pagina, ancho, alto):
+    page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
+    botones, globo = page.locator(f"{TARJETAS} .tb-i"), page.locator("#explica")
+    assert botones.count() == page.locator(f"{TARJETAS} li.ali-critica").count() == 6
+    for i, titulo in enumerate(["Costo mensual de alimentos básicos por persona", "Alimento básico en riesgo", *["Mayor alza de precio al consumidor"] * 2, "Mayor alza de precio en carnes", "Menor ingreso a los mercados mayoristas de Lima"]):
+        botones.nth(i).click()
+        expect(globo.locator("> b")).to_have_text(titulo)
+        caja = globo.bounding_box()
+        assert caja["x"] >= 0 and caja["y"] >= 0 and caja["x"] + caja["width"] <= ancho and caja["y"] + caja["height"] <= alto
+        page.keyboard.press("Escape")
+        expect(globo).to_be_hidden()
 
 
 @pytest.mark.browser
