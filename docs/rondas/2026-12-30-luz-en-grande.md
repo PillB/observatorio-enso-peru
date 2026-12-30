@@ -26,6 +26,7 @@ Documento real del 29 de diciembre (`externo-20261229.json.gz`). Píxeles que se
 | R5 | `temas.js`, `temas-vista.js`, `periodo-temas.js`, `tablero.css` | `tablero-cinco-temas.test.mjs`, `tablero-periodo.test.mjs` |
 | R6 | La primera versión se pasaba 15 px a 1366 × 600 y 24 en la sala; solo se vio con el documento real y la letra ancha | Las dos pruebas de pantalla de arriba |
 | R7 | Con 0, sin dato y con copia: ningún caso se pasa más que hoy | `tablero-cinco-temas.test.mjs` |
+| R8 | La revisión de pillb1 pidió dos ajustes: que en ventanas bajas se lea que el gas está en emergencia, y que en la sala Alimentos y Papa vayan juntos. Hechos y medidos otra vez, sobre `main` con #481 | `test_la_luz_en_grande_entra_en_la_sala_con_un_dia_de_verdad`, `tablero-cinco-temas.test.mjs` |
 
 ## Decision red team
 
@@ -34,13 +35,13 @@ Documento real del 29 de diciembre (`externo-20261229.json.gz`). Píxeles que se
 Alternativas: los tres números en un renglón, descartada porque a 1366 × 600 se pasa 19 px; dejar luz en un renglón en ventanas bajas, descartada porque muchas portátiles quedan en ese alto y ahí no cambiaría nada.
 
 1. La tarjeta crece. Fixed: a 1366 × 768 crece 4 px como mucho, y con letra ancha baja 20; a 1366 × 600 y en la sala mide menos que antes.
-2. Se pierde Alimentos, Papa o Energía. Fixed: siguen a la vista en todos los tamaños. En ventanas bajas van en su versión corta: compensación T710.
+2. Se pierde Alimentos, Papa o Energía. Fixed: siguen a la vista en todos los tamaños. En ventanas bajas van en su versión corta: compensación T740.
 3. Con dos o cuatro cifras no hay media fila. Fixed: van debajo, como siempre (prueba de la media fila).
 4. «0, al menos» o «s/d, al menos» no dicen nada. Fixed: 0 dice «registrados», y sin dato va sin esa frase.
-5. Sin color parece que está bien. Trade-off T711.
+5. Sin color parece que está bien. Trade-off T741.
 
 ## Compensaciones
 
-- **T710.** Hasta 680 px de alto, «el kilo, +76 % en 4 sem» queda en su ventana y no en la tarjeta. «Energía: Suministro de gas natural en emergencia» dice «Gas en emergencia».
-- **T711.** Luz no tiene semáforo: el equipo no ha acordado un corte, y uno inventado diría más de lo que se sabe. Su ventana lo dice.
-- **T712.** Una falla que dejó muchos registros se dice sin su día («65 de una falla»); el día está en la ventana.
+- **T740.** Hasta 680 px de alto, «el kilo, +76 % en 4 sem» queda en su ventana y no en la tarjeta. «Energía: Suministro de gas natural en emergencia» dice «Gas en emergencia».
+- **T741.** Luz no tiene semáforo: el equipo no ha acordado un corte, y uno inventado diría más de lo que se sabe. Su ventana lo dice.
+- **T742.** Una falla que dejó muchos registros se dice sin su día («65 de una falla»); el día está en la ventana.
