@@ -29,12 +29,16 @@ y que nada se desborde, se pise ni choque con otro estilo.
 | El ámbar tenía 2,93 de contraste, y el mínimo es 3 | «Fichas», en claro | 3,2 |
 | Las pestañas quedaban en una columna de 70 px, cortadas | «Lectura» agrandada y con más espacio, con «Frente externo» plegado | Bajan a su propio renglón |
 | Los últimos 61 px de «Frente externo» quedaban escondidos sin decirlo. Lo halló la revisión de pillb1 en este mismo cambio | «Prensa» con «Hoy», a 1920×1080 | El lugar de la barra se reserva solo si la lista se corre (T710) |
+| El botón de un tema fuera de la vista decía «Ámbar», y no que un rojo de adentro no cuenta. Lo halló la revisión de Codex, como las tres filas que siguen | Con otro método o pesos | Lo dice, y también si falta otro dato |
+| Plegar algo en «Lo que viene» hacía que «Cómo amaneció» se corriera por dentro | «Medidas» o el mapa de allá, plegados | Cada pantalla mira solo lo suyo |
+| «Novedad siguiente» dejaba la novedad tapada en su lista | Con «Repaso de novedades», en una vista propia | La lista se corre hasta ella |
+| Pasar la letra de 150 a 200 % achicaba el titular de 32,4 a 30,4 px | Teléfono de 320 px, con más espacio | El límite vale en todos los tamaños (T712) |
 | La página se corría de lado hasta 55 px en un teléfono | «Lectura» al doble, con vista personal | El rótulo y el titular entran en el ancho |
 
 ## Cómo se comprueba
 
-`python/tests/test_tablero_combinaciones.py`, con los datos del 29 de diciembre. Se quitó cada arreglo por separado, 16 en total, y además se hizo que las marcas no llegaran
-a la pantalla: en las 17 veces falla al menos una prueba.
+`python/tests/test_tablero_combinaciones.py`, con los datos del 29 de diciembre. Se quitó cada arreglo por separado, 21 en total, y además se hizo que las marcas no llegaran
+a la pantalla: en las 22 veces falla al menos una prueba.
 
 También se corrieron una vez, sin dejar prueba propia porque no hallaron fallas: «Lo que viene» (288 combinaciones de estilo, orden, plegadas y marcas en
 cinco tamaños); cada control de la ventana, tocado, deshecho, recargado y devuelto a la vista original; pasar de una vista a otra contra abrir
@@ -46,7 +50,7 @@ la página con la segunda; y papel y sala contra la vista de siempre.
 |---|---|---|---|
 | T710 | Toda vista propia se corre dentro de cada sección | Que la página crezca | Un tema puede quedar fuera de la vista; el renglón «Fuera de la vista» dice cuál y lo lleva ahí. El lugar de la barra se reserva solo cuando hace falta. La vista de siempre no cambia |
 | T711 | En la sala, el mapa de «Cómo amaneció» pasa de 38 a 30 partes de 100 | Achicar la letra, que allí no baja de 24 px | El mapa se ve algo más chico, también sin personalizar nada |
-| T712 | Al doble y con más espacio, el titular se limita al ancho de un teléfono | Partir «Panamericana» en dos renglones | Ese titular crece algo menos que el resto del texto |
+| T712 | En un teléfono y con más espacio, el titular se limita al ancho de un teléfono | Partir «Panamericana» en dos renglones | Ese titular crece algo menos que el resto del texto |
 
 ## Qué puede fallar
 

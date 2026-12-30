@@ -21,6 +21,8 @@ import { periodoDe, PERIODOS } from './periodo.js';
 import { pintor } from './redibujo.js';
 
 const PANTALLA = { 1: 'amanecio', 2: 'viene' };
+/** La vista sin lo que es solo de «Lo que viene»: plegar algo allá no cambia cómo se ve «Cómo amaneció». */
+const deAmanecio = (pref) => ({ ...pref, plegadas: pref.plegadas.filter((id) => SECCIONES.amanecio.includes(id)), orden: { ...pref.orden, viene: [] } });
 const NOMBRE = { amanecio: 'Cómo amaneció', viene: 'Lo que viene' };
 /** Lo que se espera antes de decir un cambio: antes, la voz que lee el botón lo tapa, y cinco toques seguidos serían cinco avisos. */
 const CALLA = 500;
@@ -426,7 +428,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       if (raiz && !raiz.classList.contains('tb-arrastra')) ponAnchos(raiz, Object.assign({}, ...deVecinas(enUso(), diseno.id).map((ids) => partesDe(pref, ids, diseno.id)))); // a medio arrastrar no se mueve
       return {
         ...suya, temas: conNiveles(conNumeros(suya.temas, v.filas, pref), pref), diseno, compara: prueba, desglose: diseno.desglose ? v.filas : null,
-        disposicion: { ...disposicion, propia: !seVeDeSiempre(pref), amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, quieta: Boolean(prueba), ...(diseno.fijo && { anchos: null }) },
+        disposicion: { ...disposicion, propia: !seVeDeSiempre(deAmanecio(pref)), amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, quieta: Boolean(prueba), ...(diseno.fijo && { anchos: null }) },
       };
     },
     /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. El estilo no va: no cambia qué se ve ni qué dice. */

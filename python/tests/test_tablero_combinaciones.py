@@ -19,6 +19,7 @@ EL_29 = datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc)
 DISENOS = ["temas", "desglose", "certeza", "tira", "columnas", "matriz"]
 ESTILOS = ["actual", "informe", "prensa", "control", "senal", "fichas"]
 PERIODOS = ["temporada", "mes", "semana", "hoy"]
+PERIODO_DICHO = {"temporada": "Desde el 1 nov", "mes": "Último mes", "semana": "Última semana", "hoy": "Hoy"}
 PLEGADAS = [[], ["afuera"], ["mapa"], ["adentro"], ["afuera", "mapa"], ["afuera", "adentro"], ["mapa", "adentro"]]
 TEMAS = ["enfermedades", "inundacion", "huaicos", "servicios", "sanitario"]
 #: Cambios de sobra para que «Vista personal» no entre junto al titular.
@@ -117,8 +118,9 @@ def test_en_la_sala_entra_con_cada_estilo_marcas_y_periodo(abre, request, dia_29
     for estilo, marcas, periodo in itertools.product(ESTILOS, [False, True], PERIODOS):
         page.evaluate(_PON, _vista(estilo=estilo, marcas=marcas, periodo=periodo))
         e = page.evaluate(_ESTADO)
-        if max(e["alto"], e["lado"]) > 0:
-            mal[estilo, marcas, periodo] = e["alto"], e["lado"]
+        dice = page.locator("[data-seccion='afuera'] > header .tb-clave").inner_text()  # en la sala no hay botones de periodo: el panel lo dice
+        if (e["estilo"], dice) != (estilo, PERIODO_DICHO[periodo]) or max(e["alto"], e["lado"]) > 0:
+            mal[estilo, marcas, periodo] = e
     assert mal == {}
 
 
@@ -176,7 +178,7 @@ def test_con_lectura_agrandada_las_pestanas_no_se_cortan_ni_la_pagina_se_corre_d
 #: Lo que falta de alto en «Frente externo», y lo que faltaría sin reservar el lugar de la barra.
 _LISTA = """() => {
   const l = document.querySelector('.tb-hoja:not([hidden]) .tb-temas'), falta = () => l.scrollHeight - l.clientHeight, ve = falta(), aire = parseFloat(getComputedStyle(l).paddingRight);
-  const renglon = l.parentElement.querySelector('.tb-saltos'), avisa = renglon.checkVisibility();
+  const renglon = l.parentElement.querySelector('.tb-saltos'), avisa = renglon.checkVisibility({ visibilityProperty: true });
   l.style.cssText = 'padding-right: 0; scrollbar-gutter: auto'; renglon.style.display = 'none';
   const sin = falta(); l.style.cssText = ''; renglon.style.display = '';
   return { ve, sin, aire, avisa };
@@ -206,3 +208,33 @@ def test_lo_que_entra_sin_el_lugar_de_la_barra_se_ve_entero(abre, request, dia_2
     assert {k: (mal, v) for k, v in vistas.items() if (mal := _mal_reservada(v))} == {}
     assert set(map(_se_corre, vistas.values())) == {True, False}, "sin las dos clases de vista no se probó nada"
     assert ancho != 1920 or not _se_corre(vistas["temas", "prensa", "hoy"])
+
+
+def test_un_tema_fuera_de_la_vista_dice_el_rojo_que_su_color_no_cuenta(abre, dia_real):  # noqa: F811
+    """El botón decía solo «Ámbar: Servicios esenciales»; que un rojo no cuenta lo decía la tarjeta, que no se ve."""
+    page, _ = abre(dia_real, ancho=1366, alto=768)
+    page.evaluate(_PON, _vista(anchos={"afuera": 34, "mapa": 46, "adentro": 20}, niveles={"servicios": {"metodo": "promedio", "pesos": {}}}))
+    boton = page.locator(".tb-saltos [data-salta='servicios']")
+    assert boton.is_visible(), "si el tema está a la vista, no se probó nada"
+    assert "Servicios esenciales: 1 en rojo no se refleja; falta otro dato" in boton.inner_text()
+
+
+def test_plegar_en_lo_que_viene_no_cambia_como_amanecio(abre, request, dia_29):  # noqa: F811
+    page = _abre(abre, dia_29, request, 1366, 768)
+    for solo_de_alla in ({"plegadas": ["medidas"]}, {"orden": {"viene": ["mapa-viene", "previstos", "medidas"]}}):
+        page.evaluate(_PON, _vista(**solo_de_alla))
+        assert "tb-cabe" not in page.evaluate(_ESTADO)["clases"], solo_de_alla
+    page.evaluate(_PON, _vista(plegadas=["medidas", "adentro"]))
+    assert "tb-cabe" in page.evaluate(_ESTADO)["clases"]
+
+
+@pytest.mark.parametrize("ancho", [320, 390])
+def test_agrandar_la_letra_nunca_achica_el_titular(abre, request, dia_29, ancho):  # noqa: F811
+    """En 320 px, pasar de 150 a 200 % lo achicaba de 32,4 a 30,4 px (T712)."""
+    page = _abre(abre, dia_29, request, ancho, 844)
+    for estilo in ESTILOS:
+        medidas = []
+        for tamano in (90, 100, 115, 130, 150, 200):
+            page.evaluate(_PON, _vista(estilo=estilo, lectura={"espacio": "mas", **({"tamano": tamano} if tamano != 100 else {})}))
+            medidas.append(page.locator(".tb-cab h1").evaluate("(e) => parseFloat(getComputedStyle(e).fontSize)"))
+        assert medidas == sorted(medidas) and medidas[0] < medidas[-1], (estilo, medidas)
