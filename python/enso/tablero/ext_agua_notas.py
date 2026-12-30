@@ -43,7 +43,7 @@ _FALTA = re.compile(
     r"|(?:repart|distribu|llev|entreg)\w+ agua\b[^.;]{0,20}\bcisternas?|agua potable[^.;]{0,20}\bcisternas?|(?:reparto|distribucion|despacho)[^.;]{0,20}\bpor (?:camiones )?cisternas?"
     r"|(?:ptap|planta de tratamiento de agua potable)\b[^.;]{0,30}\bparaliz\w+|paraliz\w+[^.;]{0,60}\b(?:ptap|planta de tratamiento de agua potable))\b")
 #: «Para evitar la falta de agua» y «no hay falta de agua» hablan de lo que no ha pasado; «se logró recuperar el servicio», de lo que ya pasó.
-_NO_ES = re.compile(r"\b(?:evit\w*|prev[ei]n\w*|previen\w*|descart\w*|desmient\w*|nieg\w*|riesgo de|(?<!tiempo )(?<!pronto )(?<!antes )(?<!brevedad )posible|eventual|simulacro\w*|(?<!\bno )(?:logro|lograron|culmino|culminaron|concluyo|concluyeron)|no (?:hay|hubo|habra|existe))\b[^.;]{0,30}$")
+_NO_ES = re.compile(r"\b(?:evit\w*|prev[ei]n\w*|previen\w*|descart\w*|desmient\w*|nieg\w*|riesgo de|(?<!tiempo )(?<!pronto )(?<!antes )(?<!brevedad )posible|eventual|simulacro\w*|(?:limpi|desinfec|lav)\w*|(?<!\bno )(?:logro|lograron|culmino|culminaron|concluyo|concluyeron)|no (?:hay|hubo|habra|existe))\b[^.;]{0,30}$")
 #: El título dice que el agua ya volvió: la nota no cuenta una falta, aunque después recuerde la que hubo.
 _YA = re.compile(rf"\b{_VOLVIO}\b")
 #: El título que además dice que en otra parte sigue faltando, o que volvió a medias.
@@ -99,18 +99,20 @@ def _a_quien(calladas: dict) -> dict[str, tuple[str, Optional[str]]]:
 
 
 def _junta(ctx: Contexto, a_quien: dict) -> tuple[list[dict], list[str]]:
-    """(las notas de los últimos días que hablan de una falta de agua, la más nueva primero; las entidades que no respondieron)."""
-    desde, notas, faltan = ctx.ahora - timedelta(days=DIAS), [], []
+    """(las notas de los últimos días que hablan de una falta de agua, la más nueva primero; las entidades de las que faltan notas)."""
+    desde, notas, faltan, cortas = ctx.ahora - timedelta(days=DIAS), [], [], []
     for clave, (entidad, de) in a_quien.items():
         try:
             suyas = entradas(ctx, f"agua-notas-{clave}.xml", busqueda("noticias", clave, "agua potable"), clave)
         except FuenteCaida as exc:
             faltan.append(f"{entidad} ({exc})")
             continue
+        if suyas[-1]["hora"] > desde:
+            cortas.append(f"{entidad} (su lista no llega a {DIAS} días)")
         notas += [{**n, "entidad": entidad, "de": de} for n in suyas if desde <= n["hora"] <= ctx.ahora and falta_agua(n["titulo"], n["texto"])]
     if len(faltan) == len(a_quien):
         raise FuenteCaida(f"no respondió ninguna entidad: {faltan[0]}")
-    return sorted(notas, key=lambda n: n["hora"], reverse=True), faltan
+    return sorted(notas, key=lambda n: n["hora"], reverse=True), faltan + cortas
 
 
 def _suyas(notas: list[dict], codigo: str, departamento: str) -> list[dict]:
@@ -136,7 +138,7 @@ def notas_de_agua(ctx: Contexto) -> Lectura:
         return Lectura([], ctx.ahora, None, "Todas las empresas anotan sus cortes: no hizo falta buscar notas")
     notas, faltan = _junta(ctx, _a_quien(calladas))
     filas = [_fila(n, donde) for d in sorted(calladas) for donde in [ambito(d)] for n in _suyas(notas, d, donde["nombre"])]
-    aviso: Optional[str] = f"no se leyeron las notas de {'; '.join(faltan)}" if faltan else None
+    aviso: Optional[str] = f"faltan notas de {'; '.join(faltan)}" if faltan else None
     return Lectura(filas, ctx.ahora, None, f"Notas de los últimos {DIAS} días sobre {', '.join(ambito(d)['nombre'] for d in sorted(calladas))}. Que no haya una no prueba que haya agua"
                    + (f". Hoy {aviso}" if aviso else ""), [("tablero-fuente-caida", aviso)] if aviso else [])
 

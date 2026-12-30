@@ -104,6 +104,7 @@ DE_LA_EMPRESA = {"1490105", "1489700", "1489283", "1485512", "1487911", "1484722
     ("EPS Grau aún no logró restablecer el servicio de agua potable", "", True), ("Vecinos de Piura llevan dos semanas sin agua", "", True),
     ("Trabajan para restablecer el agua potable", "", True),
     ("Tras 20 días sin agua, restablecen el servicio de agua potable en Piura", "", False),
+    ("EPS Grau recomienda limpiar la cisterna de agua de su vivienda", "", False),
     ("ANA recupera canal ante la falta de agua en Piura", "", True),
     ("No se restablece el servicio de agua en Piura", "Sigue la falta de agua.", True),
     ("Plan para prevenir la falta de agua", "Hoy la falta de agua afecta a miles.", True)])
@@ -128,6 +129,15 @@ def test_si_no_responde_ninguna_o_no_hay_registro_la_fuente_lo_dice():
     todas = [f"agua-notas-{e}.xml" for e in [*ext_agua_notas.ENTIDADES, "epssgrau"]]
     assert corre(caidas=todas)[1]["estado"] == "error"
     assert corre(capa=ListaAtrasada(desde_iso("2026-12-28T17:00:00Z"), "viejo"))[1]["estado"] != "ok"
+
+
+def test_si_la_lista_de_una_entidad_no_llega_a_la_semana_se_dice(monkeypatch):
+    """gob.pe da 25 por búsqueda: si todas son de estos días, puede haber más."""
+    entero = ext_agua_notas.entradas
+    monkeypatch.setattr(ext_agua_notas, "entradas", lambda ctx, clave, *r: entero(ctx, clave, *r)[:2] if "mindef" in clave else entero(ctx, clave, *r))
+    filas, ficha, _, _ = corre()
+    assert BUZOS in filas and "Ministerio de Defensa (su lista no llega a 7 días)" in ficha["detalle"]
+    assert "no llega" not in corre(calladas={})[1]["detalle"]
 
 
 def test_va_despues_del_registro_que_dice_quien_calla():
