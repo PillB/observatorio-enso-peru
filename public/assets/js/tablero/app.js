@@ -32,6 +32,7 @@ import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
 import { explicador } from './explica.js';
 import { fueraDeVista } from './fuera-de-vista.js';
+import { lectura } from './lectura.js';
 import { mapaVivo } from './mapa-vivo.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
@@ -98,7 +99,9 @@ const datos = pedido({
   dialogo: $('#detalle'), abre: (titulo, cuerpo) => abre(titulo, cuerpo, {}), hora: () => ahora(), avisa: () => alDia(),
 });
 let lector = null; // avisos-oficiales.js, que llega aparte: trae consigo el mapa de alertas del sitio
-const banda = cinta({ raiz: $('#cinta') });
+/** Tamaño, contraste, letra, espacio y movimiento, como los eligió cada persona. */
+const leer = lectura({ alCambiar: () => alDia() });
+const banda = cinta({ raiz: $('#cinta'), quieto: leer.quieto });
 /** Los temas con dos pestañas: cuál se mira en cada uno y los límites de sus mapas. */
 const pestanas = { agua: 'resumen', transporte: 'resumen' };
 const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
@@ -111,7 +114,7 @@ const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
-const apiladas = window.matchMedia('(max-width: 1099px), (max-height: 539px)');
+const APILADAS = '(max-width: 1099px), (max-height: 539px)';
 /** El modo elegido en el resto del sitio; nulo si nadie eligió o el navegador no deja leerlo. */
 function delSitio() {
   try { return localStorage.getItem('enso-theme'); } catch { return null; }
@@ -123,7 +126,7 @@ function aspecto(pref) {
   if (clave !== conAspecto) pon(document.documentElement, son);
   conAspecto = clave;
 }
-const propia = personal({ aspecto, sitio: delSitio, dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
+const propia = personal({ aspecto, sitio: delSitio, dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => leer.cumple(APILADAS), pide: leer.pide, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
 const atencion = efectos({ raiz: $('#pantallas'), voz: $('#anuncio'), puestos: () => (lasQueVe(c.estado().acceso).includes(1) ? propia.efectos() : []) }); // quien no abre «Cómo amaneció» tampoco oye sus cambios
 const ahora = () => Date.now() + c.estado().desfase;
 
@@ -243,6 +246,13 @@ function reparte(nadie) {
   modo.sigue(!abierta && !nadie);
 }
 
+let apilada = false; // cómo se dibujó la última vez: con las secciones una debajo de otra o en columnas
+/** Las opciones de lectura, en lo que se ve ahora: también en el ingreso y en una página pública, que no tienen vista, y aunque la sala espere detrás. */
+function seLee() {
+  leer.aplica(propia.lectura(), !enPapel && !(modo.activo() && !$('#pantallas').hidden));
+  apilada = leer.cumple(APILADAS);
+}
+
 /** En papel va todo, en su orden de siempre; en la sala, lo que decide sala.js; y si no, la vista de cada persona. */
 function paraDibujar() {
   if (enPapel) return vista;
@@ -262,6 +272,7 @@ function dibuja(e) {
   sitio.sigue(e.sesion);
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   reparte(nadie);
+  seLee();
   cierraLoQuitado(e);
   if (nadie) { dibujaIngreso(e); banda.pone(null); return; }
   vista = calcula(e);
@@ -544,7 +555,7 @@ async function ingresar(ev) {
 
 const modo = sala({ redibuja: () => alDia(), expira: () => expira, pantalla: pantallaActual, siguiente: () => siguiente(acceso(), pantallaActual()), hora: ahora });
 
-const alDia = () => { if (vista) dibuja(c.estado()); };
+const alDia = () => { if (vista) dibuja(c.estado()); else seLee(); };
 
 /** En papel siempre va el estilo de siempre en claro: con el oscuro saldrían letras blancas sobre blanco. Y con la hora de ahora: una
  * pantalla sin señal desde anoche no puede salir impresa como de hoy. */
@@ -576,7 +587,7 @@ function escucha() {
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => c.vuelve());
   window.addEventListener('hashchange', alNavegar);
-  apiladas.addEventListener('change', alDia);
+  window.addEventListener('resize', () => { if (leer.cumple(APILADAS) !== apilada) alDia(); });
 }
 
 const pideCuenta = () => conPlazo(async (signal) => {
@@ -636,6 +647,7 @@ function siTarda() {
 
 async function empieza() {
   explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t) } });
+  seLee();
   noche.addEventListener('change', () => propia.aspecto());
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;
