@@ -46,7 +46,7 @@ MAX_MOTIVO = 400
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
     *ext_senamhi.LECTORES, *ext_pechp.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_mtc_notas.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
     *ext_midagri.LECTORES, *ext_precios.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_luz.LECTORES, *ext_boletines.LECTORES, *ext_camas.LECTORES, *ext_salud.LECTORES,
-    *ext_defunciones.LECTORES, *ext_coen.LECTORES, *ext_alimentos.LECTORES, *ext_inundado.LECTORES, *ext_lagunas.LECTORES, *ext_agua_notas.LECTORES, *ext_manual.LECTORES]
+    *ext_defunciones.LECTORES, *ext_coen.LECTORES, *ext_alimentos.LECTORES, *ext_inundado.LECTORES, *ext_agua_notas.LECTORES, *ext_lagunas.LECTORES, *ext_manual.LECTORES]
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
 EVENTOS = ("agua-nota", "corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "via-nota", "protesta", "emergencia-suministro", "emergencia-anunciada", "medicina-falta", "ayuda-alimento", "declaracion", "luz-sin-retorno", "luz-otro")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
