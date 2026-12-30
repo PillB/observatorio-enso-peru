@@ -5,6 +5,8 @@ import { hasBackend } from '../ab.js';
 const API = new URL('../../../api/qa/', import.meta.url);
 const ESPERA_MS = 20000;
 const SIN_RED = 'No hubo conexión con el servidor.';
+/** Quien revisa borró lo que decía ese reporte (functions/_lib/qa-recibe.js). */
+const BORRADO = 410;
 
 async function pide(ruta, op = {}) {
   let r;
@@ -43,7 +45,12 @@ const bytes = (url) => Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c
 async function mandaImagenes(r, e, como, anota) {
   for (const i of [...e.faltan]) {
     const url = r.imagenes[i];
-    await pide(`reportes/${e.n}/imagenes/${i}`, { method: 'POST', headers: { 'Content-Type': url.slice(5, url.indexOf(';')), ...quien(como) }, body: bytes(url) });
+    try {
+      await pide(`reportes/${e.n}/imagenes/${i}`, { method: 'POST', headers: { 'Content-Type': url.slice(5, url.indexOf(';')), ...quien(como) }, body: bytes(url) });
+    } catch (x) {
+      if (x.status === BORRADO) { e.faltan = []; await anota(e); } // ya no recibe ninguna: no se ofrece reintentar
+      throw x;
+    }
     e.faltan = e.faltan.filter((x) => x !== i);
     await anota(e);
   }
@@ -74,8 +81,9 @@ export function dichoEnviado(e, como) {
   return como.publico ? `Gracias. Recibimos su reporte, número ${e.n}.${correo} No podemos responderle, porque no pedimos sus datos.` : `Enviado. Es el reporte número ${e.n}.${correo}`;
 }
 
-export const dichoFallo = (error, e) => (e
-  ? `El texto llegó, con el número ${e.n}. Falta enviar ${e.faltan.length === 1 ? 'una imagen' : `${e.faltan.length} imágenes`}: ${error.message} Puede reintentar en «Mis reportes».`
+const loQueFalta = ({ status, message }, { faltan }) => (status === BORRADO ? message
+  : `Falta enviar ${faltan.length === 1 ? 'una imagen' : `${faltan.length} imágenes`}: ${message} Puede reintentar en «Mis reportes».`);
+export const dichoFallo = (error, e) => (e ? `El texto llegó, con el número ${e.n}. ${loQueFalta(error, e)}`
   : `Sin enviar: ${error.message} Quedó guardado en este navegador. Puede reintentar en «Mis reportes».`);
 
 const IMAGENES = ' Las imágenes se borran antes: 7 días después de cerrarlo, o a los 30 días.';

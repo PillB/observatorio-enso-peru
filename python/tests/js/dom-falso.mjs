@@ -94,6 +94,7 @@ class Elemento extends Nodo {
   toggleAttribute(k, si = !this.hasAttribute(k)) { if (si) this.setAttribute(k, ''); else this.removeAttribute(k); }
 
   get id() { return this.getAttribute('id') ?? ''; }
+  set id(v) { this.setAttribute('id', v); }
   get name() { return this.getAttribute('name') ?? ''; }
   get className() { return this.getAttribute('class') ?? ''; }
   set className(v) { this.setAttribute('class', v); }
@@ -109,6 +110,7 @@ class Elemento extends Nodo {
   append(...hijos) {
     for (const x of hijos) { const n = x instanceof Nodo ? x : new Texto(x); n.remove(); n.parentNode = this; this.childNodes.push(n); }
   }
+  set innerHTML(s) { this.replaceChildren(...lee(s).childNodes.slice()); }
   replaceChildren(...hijos) { for (const n of [...this.childNodes]) n.remove(); this.append(...hijos); }
   replaceWith(otro) {
     if (!this.parentNode) return;
@@ -183,8 +185,8 @@ function cambia(el, marcado) {
 
 // --- Leer el HTML de la página ------------------------------------------------------------------------------------------
 
-const ENTIDAD = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&nbsp;': '\u00a0', '&quot;': '"' };
-const suelta = (s) => s.replace(/&(amp|lt|gt|nbsp|quot);/g, (x) => ENTIDAD[x]);
+const ENTIDAD = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&nbsp;': '\u00a0', '&quot;': '"', '&#39;': "'" };
+const suelta = (s) => s.replace(/&(amp|lt|gt|nbsp|quot|#39);/g, (x) => ENTIDAD[x]);
 
 function lee(html) {
   const raiz = new Elemento('html');
@@ -244,6 +246,7 @@ export function pagina(archivo, { direccion, atiende, guardado = almacen(), modo
   ventana.history = historial;
   const doc = Object.assign(new Receptor(), {
     raiz, ventana, activeElement: null, documentElement: raiz, createElement: (t) => new Elemento(t),
+    get body() { return raiz.querySelector('body'); },
     getElementById: (id) => [...raiz.dentro()].find((el) => el.id === id) ?? null,
     querySelector: (s) => raiz.querySelector(s), querySelectorAll: (s) => raiz.querySelectorAll(s),
   });

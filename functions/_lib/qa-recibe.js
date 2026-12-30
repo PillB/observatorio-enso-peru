@@ -78,21 +78,32 @@ async function losBytes(request) {
 
 const igual = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-/** POST reportes/<n>/imagenes/<i>: una captura en crudo, de quien envió el reporte y mientras nadie lo haya cerrado. */
+const ABIERTO = "cuenta = ? AND pantalla IS NULL AND estado <> 'cerrado'";
+
+/** Por qué ese reporte no recibe capturas, o null. Sin `cuerpo`, alguien borró lo que decía y sus capturas: no vuelven. */
+async function noRecibe(db, n, cuenta) {
+  const f = await db.prepare(`SELECT cuerpo IS NULL AS borrado FROM reportes WHERE n = ? AND ${ABIERTO}`).bind(n, cuenta).first();
+  if (!f) return fail(404, 'No existe.');
+  return f.borrado ? fail(410, 'Quien revisa los reportes borró lo que decía este. Ya no recibe imágenes.') : null;
+}
+
+/** POST reportes/<n>/imagenes/<i>: una captura en crudo, de quien envió el reporte y mientras nadie lo haya cerrado ni borrado. */
 export async function recibirImagen({ db, request, session }, n, i) {
-  const f = await db.prepare("SELECT n FROM reportes WHERE n = ? AND cuenta = ? AND pantalla IS NULL AND estado <> 'cerrado'").bind(n, session.username).first();
-  if (!f || i >= MAX_IMAGENES) return fail(404, 'No existe.');
+  const no = i < MAX_IMAGENES ? await noRecibe(db, n, session.username) : fail(404, 'No existe.');
+  if (no) return no;
   const b = await losBytes(request);
   if (!b) return fail(413, 'La imagen pesa más de 300 KB.');
   const tipo = tipoDe(b);
   if (!tipo) return fail(415, 'Eso no es una imagen JPEG o WebP.');
-  const { meta } = await db.prepare(`INSERT INTO reporte_imagenes (reporte, i, tipo, peso, bytes) SELECT ?1, ?2, ?3, ?4, ?5
-    WHERE (SELECT COALESCE(SUM(peso), 0) FROM reporte_imagenes) + ?4 <= ?6 ON CONFLICT DO NOTHING`).bind(n, i, tipo, b.length, b, MAX_CAPTURAS).run();
+  // Se mira otra vez al guardar: pudieron borrarlo o cerrarlo mientras la imagen subía.
+  const { meta } = await db.prepare(`INSERT INTO reporte_imagenes (reporte, i, tipo, peso, bytes) SELECT n, ?, ?, ?, ? FROM reportes
+    WHERE n = ? AND ${ABIERTO} AND cuerpo IS NOT NULL AND (SELECT COALESCE(SUM(peso), 0) FROM reporte_imagenes) + ? <= ? ON CONFLICT DO NOTHING`)
+    .bind(i, tipo, b.length, b, n, session.username, b.length, MAX_CAPTURAS).run();
   if (meta.changes) {
     await hecho(db, { reporte: n, quien: session.username, que: 'captura', detalle: { i } }).run();
     return json({ ok: true }, 201);
   }
   const ya = await db.prepare('SELECT bytes FROM reporte_imagenes WHERE reporte = ? AND i = ?').bind(n, i).first();
-  if (!ya) return fail(507, 'No hay lugar para más capturas. El texto del reporte sí se guardó.');
+  if (!ya) return await noRecibe(db, n, session.username) || fail(507, 'No hay lugar para más capturas. El texto del reporte sí se guardó.');
   return igual(new Uint8Array(ya.bytes), b) ? json({ ok: true }) : fail(409, 'Ya hay otra captura en ese lugar.');
 }

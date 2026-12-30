@@ -195,14 +195,17 @@ class Ventana {
     return this.enCola(() => this.guarda.ponBorrador(b, conImagenes)).catch((e) => { console.warn(e); this.$('#rep-sin-guardar').hidden = false; });
   }
 
-  /** Un doble clic, o Enter dos veces, es un solo reporte: el segundo pedido llega antes de que el primero termine. */
+  /**
+   * Un doble clic, o Enter dos veces, es un solo reporte: el segundo pedido llega antes de que el primero termine.
+   * Se guarda o se envía según lo que decía el botón al tocarlo (`como`): el servidor puede contestar mientras se guarda.
+   */
   async guardaReporte() {
     if (this.guardando) return;
     this.guardando = true;
-    try { await this.guardaUno(); } finally { this.guardando = false; }
+    try { await this.guardaUno(this.como); } finally { this.guardando = false; }
   }
 
-  async guardaUno() {
+  async guardaUno(como) {
     const r = arma(this.b, crypto.randomUUID(), new Date().toISOString());
     if (this.marcaFaltas(faltas(r))) return;
     const listo = limpia(r);
@@ -222,16 +225,15 @@ class Ventana {
     this.reportes = [...this.reportes, listo];
     this.b = nuevo(this.lee);
     this.parte = 'lista';
-    const dicho = await this.manda(listo, relleno);
+    const dicho = await this.manda(listo, como, relleno);
     this.$('#rep-cuerpo').inert = false;
     this.pinta();
     this.dice(dicho || 'Guardado en este navegador. Todavía no lo ve nadie más: exporte el archivo para compartirlo.');
     this.$('#rep-dice').focus();
   }
 
-  /** Envía lo que falte de un reporte ya guardado aquí. → qué decir, o '' si ahora no se puede enviar. */
-  async manda(r, relleno = '') {
-    const { como } = this;
+  /** Envía lo que falte de un reporte ya guardado aquí. → qué decir, o '' si no se podía enviar al tocar el botón. */
+  async manda(r, como, relleno = '') {
     if (!como) return '';
     this.dice('Enviando…');
     const anota = async (e) => {
@@ -248,7 +250,7 @@ class Ventana {
     if (this.guardando) return;
     this.guardando = true;
     this.$('#rep-cuerpo').inert = true;
-    const dicho = await this.manda(this.reportes.find((r) => r.id === id));
+    const dicho = await this.manda(this.reportes.find((r) => r.id === id), this.como);
     this.$('#rep-cuerpo').inert = false;
     this.guardando = false;
     this.pinta();

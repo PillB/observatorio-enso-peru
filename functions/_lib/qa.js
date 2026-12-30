@@ -2,7 +2,7 @@
 // cuentas propias: usa la sesión del tablero y los papeles `probador` y `supervisor` (tablero-permisos.js).
 //
 //   GET  estado                          pública: si recibe reportes, y con qué cuenta entró quien pregunta
-//   POST reportes                        un reporte, sin imágenes. Con cuenta que prueba o clasifica; sin ella, si está abierto al público
+//   POST reportes                        un reporte, sin imágenes. Con la cuenta que nombra X-Tablero-Usuario, si prueba o clasifica; sin él, si está abierto al público
 //   POST reportes/<n>/imagenes/<i>       una captura en crudo, de quien envió el reporte con su cuenta
 //   GET  reportes?estado=&q=&desde=&cola=     GET reportes/<n>, GET reportes/<n>/imagenes/<i>: lo que esa cuenta puede ver
 //   POST reportes/<n>/prueba             volver a probar uno que está «por probar»
@@ -68,8 +68,11 @@ async function loEnviado(request, url, crudo) {
   return no ? { no } : { body: crudo ? null : await readJson(request, MAX_CUERPO) };
 }
 
-async function quien(request, env) {
-  const session = await sesionDelTablero(request, env);
+/** Un reporte lleva la cuenta solo si la página la nombra. Si no, la persona lo envía como del público, y alguien pudo entrar en otra pestaña. */
+const comoPublico = (request, ruta) => ruta === 'reportes' && request.method === 'POST' && !request.headers.has('X-Tablero-Usuario');
+
+async function quien(request, env, ruta) {
+  const session = comoPublico(request, ruta) ? null : await sesionDelTablero(request, env);
   return { session, cambio: session ? otraCuenta(request, session) : null };
 }
 
@@ -86,7 +89,7 @@ async function atender(request, env, url, ruta) {
   const [forma, metodos] = RUTAS.find(([re]) => re.test(ruta)) || [];
   const corta = antesDeEntrar(request, env, url, ruta, metodos);
   if (corta) return corta;
-  const { session, cambio } = await quien(request, env);
+  const { session, cambio } = await quien(request, env, ruta);
   // Con cuenta rige lo mismo que en el tablero. Lo del público no puede pasar por Access: ahí nadie entra sin pase.
   const no = cambio || (session && ruta !== 'estado' ? await exigirAccess(request, env) : null);
   if (no) return no;

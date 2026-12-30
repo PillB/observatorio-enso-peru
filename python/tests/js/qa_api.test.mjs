@@ -37,11 +37,11 @@ beforeEach(async () => {
 afterEach(() => { globalThis.fetch = real; });
 
 const COMUN = { ip: '203.0.113.9', headers: {}, origen: ORIGEN, sitio: ORIGEN };
-/** `crudo`: una imagen. `body`: un objeto, que va como JSON. Sin ninguno, es una lectura. */
+/** `crudo`: una imagen. `body`: un objeto, que va como JSON. Sin ninguno, es una lectura. `muestra`: la cuenta que la página dice tener; null, ninguna. */
 function qa(ruta, opciones = {}) {
-  const { quien, body, crudo, ip, headers, origen, sitio } = { ...COMUN, ...opciones };
+  const { quien, body, crudo, ip, headers, origen, sitio, muestra } = { ...COMUN, muestra: opciones.quien, ...opciones };
   const envio = crudo ?? (body && JSON.stringify(body));
-  const h = { 'CF-Connecting-IP': ip, Origin: origen, 'Content-Type': crudo ? 'image/jpeg' : 'application/json', ...headers };
+  const h = { 'CF-Connecting-IP': ip, Origin: origen, 'Content-Type': crudo ? 'image/jpeg' : 'application/json', ...(muestra && { 'X-Tablero-Usuario': muestra }), ...headers };
   if (quien) h.Cookie = `${COOKIE}=${galletas[quien]}`;
   return handle(new Request(`${sitio}/api/qa/${ruta}`, { method: envio ? 'POST' : 'GET', headers: h, body: envio }), env);
 }
@@ -84,7 +84,7 @@ describe('encender y apagar', () => {
   it('una cuenta del tablero sin estos papeles no lee nada, y si reporta su usuario no queda', async () => {
     galletas.lectura = await entrar(env, 'lectura');
     for (const ruta of ['reportes', 'conteos', 'descargar?forma=csv']) assert.equal((await qa(ruta, { quien: 'lectura' })).status, 403, ruta);
-    const n = await enviar('lectura');
+    const n = await enviar('lectura', {}, { muestra: null }); // a esta cuenta la página no la nombra
     assert.equal(base('SELECT cuenta FROM reportes WHERE n = ?', n)[0].cuenta, null);
   });
 
@@ -96,6 +96,26 @@ describe('encender y apagar', () => {
     assert.equal((await qa('reportes', { body: nuevo(), headers: { 'X-Tablero-Usuario': 'prueba' } })).status, 401);
     await qa('conteos', { quien: 'jefa' });
     assert.equal(base('SELECT COUNT(*) AS n FROM reportes')[0].n, 0);
+  });
+
+  it('si la página envía como del público y en otra pestaña entró una cuenta, sale como del público', async () => {
+    const r = nuevo({ gravedad: 'dano' });
+    const manda = (mas) => qa('reportes', { body: r, muestra: null, ...mas });
+    assert.equal((await manda({ quien: 'prueba' })).status, 201);
+    assert.equal((await manda()).status, 200, 'el mismo reporte, ya sin esa sesión: no hay otro');
+    const [f, ...otros] = base('SELECT * FROM reportes');
+    assert.deepEqual([f.cuenta, otros.length], [null, 0]);
+    for (const t of ['reportes', 'reporte_hechos', 'avisos', 'topes']) assert.ok(!JSON.stringify(base(`SELECT * FROM ${t}`)).includes('prueba'), t);
+    assert.deepEqual(base("SELECT clave FROM avisos WHERE clave LIKE 'dano:%'"), []);
+    assert.deepEqual(await numeros('prueba'), [], 'esa cuenta no lo recibe como suyo');
+    env.QA_PUBLICO = undefined;
+    assert.equal((await qa('reportes', { quien: 'prueba', muestra: null, body: nuevo() })).status, 401, 'cerrado al público, tampoco entra por la sesión de otro');
+  });
+
+  it('lo del público no pasa por Access aunque haya una sesión abierta; lo de la cuenta sí', async () => {
+    Object.assign(env, { TABLERO_ACCESS_EQUIPO: 'equipo', TABLERO_ACCESS_AUD: 'aud' });
+    assert.equal((await qa('reportes', { quien: 'prueba', muestra: null, body: nuevo() })).status, 201);
+    assert.equal((await qa('reportes', { quien: 'prueba', body: nuevo() })).status, 403);
   });
 });
 
@@ -323,6 +343,25 @@ describe('clasificar', () => {
     await paso('jefa', n, 'aceptado', { porque: 'Volvió' });
     const r = await lee('jefa', `reportes/${n}`);
     assert.deepEqual([r.arreglo, r.cerradoEn, r.motivo], [null, null, null]);
+  });
+
+  it('una captura borrada no vuelve, ni si el borrado llega mientras la imagen sube', async () => {
+    const borra = (n) => qa(`reportes/${n}/borra`, { quien: 'supervisa', body: { rev: 1 } });
+    const sube = (n, crudo = JPEG) => qa(`reportes/${n}/imagenes/0`, { quien: 'prueba', crudo });
+    const n = await enviar('prueba');
+    assert.equal((await sube(n)).status, 201);
+    assert.equal((await borra(n)).status, 200);
+    const r = await sube(n);
+    assert.equal(r.status, 410);
+    assert.match((await r.json()).error, /borró/);
+    const m = await enviar('prueba');
+    let borrado;
+    const lenta = new ReadableStream({ async pull(c) { borrado = await borra(m); c.enqueue(JPEG); c.close(); } }, { highWaterMark: 0 });
+    const pedido = new Request(`${ORIGEN}/api/qa/reportes/${m}/imagenes/0`, { method: 'POST', duplex: 'half', body: lenta, headers: { Origin: ORIGEN, 'Content-Type': 'image/jpeg', 'X-Tablero-Usuario': 'prueba', Cookie: `${COOKIE}=${galletas.prueba}` } });
+    assert.equal((await handle(pedido, env)).status, 410);
+    assert.equal(borrado.status, 200);
+    assert.deepEqual(base('SELECT reporte FROM reporte_imagenes'), []);
+    assert.deepEqual(base("SELECT reporte FROM reporte_hechos WHERE que = 'captura'"), [{ reporte: n }], 'solo la que entró antes de borrar');
   });
 
   it('borrar el texto se lleva también la captura; lo hecho no se puede reescribir', async () => {

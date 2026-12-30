@@ -1,17 +1,29 @@
 // Consola de los reportes de problemas (docs/qa-reportes.md): la lista, buscar, descargar y abrir uno. Usa la sesión del tablero.
 // Todo lo que escribió la persona se inserta como texto. Qué se ve lo decide el servidor: aquí solo se esconden los botones.
-import { ficha, marcas, nombreEstado, qa, resumen } from './reportes-ficha.js';
+import { ficha, marcas, nombreEstado, qa as pide, resumen } from './reportes-ficha.js';
 import { IDS_ESTADOS } from './reportes-estados.js';
 import { salida } from './salida.js';
 import { api, cuando, guardaArchivo, h, muestraCuenta, pon, urlDe } from './tablero-piezas.js';
 
 const $ = (id) => document.getElementById(id);
 let cuenta = null; // { usuario, clasifica, administra }
-const viendo = { estado: '', cola: '', q: '' };
+const TODO = { estado: '', cola: '', q: '' };
+const viendo = { ...TODO };
 
 const di = (t) => { $('t-estado').textContent = t || ''; };
 
+const TARDE = { tarde: true };
+/** Espera algo del servidor. Si mientras tanto salió quien lo pidió, no llega a nadie, tampoco su error: quien esté ahora es otra persona. */
+async function mio(promesa) {
+  const yo = cuenta;
+  const da = await promesa.then((v) => () => v, (e) => () => { throw e; });
+  if (cuenta !== yo) throw TARDE; // cada ingreso crea su `cuenta`: la misma persona que vuelve a entrar también empieza de nuevo
+  return da();
+}
+const qa = (...x) => mio(pide(...x));
+
 function falla(e) {
+  if (e === TARDE) return;
   if (e.status === 401) { verIngreso('La sesión venció. Entre otra vez.'); return; }
   di(e.status === undefined ? 'Algo falló en la página. Recárguela.' : e.message);
 }
@@ -57,7 +69,7 @@ const lista = intenta(async () => {
   const este = ++pedido;
   di('Cargando…');
   const [l, n] = await Promise.all([qa(`reportes?${consulta()}`), qa('conteos')]);
-  if (este !== pedido || !cuenta) return;
+  if (este !== pedido) return;
   cuentas(n);
   const ul = h('ul', { class: 'gc-list' }), mas = h('p');
   pon($('r-vista'), l.reportes.length ? ul : h('p', {}, NADA[viendo.cola ? 'cola' : viendo.estado || viendo.q ? 'con' : '']), mas);
@@ -79,31 +91,34 @@ function pinta(r, dice = '') {
   di(dice);
 }
 
-const abre = intenta(async (n) => { const este = ++pedido; const r = await qa(`reportes/${n}`); if (este === pedido && cuenta) pinta(r); });
+const abre = intenta(async (n) => { const este = ++pedido; const r = await qa(`reportes/${n}`); if (este === pedido) pinta(r); });
 
 const NO_VALE = 'Se guardó, pero no cuenta para cerrar: lo que vio es anterior al arreglo. Recargue la pantalla y pruebe otra vez.';
 
 /** Guarda y vuelve a pedirlo entero. Si otra persona lo cambió, se muestra cómo quedó: lo escrito no se guardó. */
-async function envia(r, ruta, datos, control) {
+const envia = intenta(async (r, ruta, datos, control) => {
   const alerta = $('r-vista').querySelector('.gc-error');
   control.inert = true;
   try {
     const { vale } = await qa(`reportes/${r.n}/${ruta}`, { rev: r.rev, ...datos });
     pinta(await qa(`reportes/${r.n}`), vale === false ? NO_VALE : 'Guardado.');
-    qa('conteos').then((n) => { if (cuenta) cuentas(n); }, () => {}); // lo guardado ya está: si esto falla, los números se corrigen al volver a la lista
+    qa('conteos').then(cuentas, () => {}); // lo guardado ya está: si esto falla, los números se corrigen al volver a la lista
   } catch (e) {
     control.inert = false;
     if (e.status === 409 && e.data.reporte) { pinta(await qa(`reportes/${r.n}`), e.message); return; }
-    if (e.status === 400) alerta.textContent = e.message;
-    else falla(e);
+    if (e.status !== 400) throw e;
+    alerta.textContent = e.message;
   }
-}
+});
 
 const TIPO = { csv: 'text/csv;charset=utf-8', json: 'application/json' };
-const descarga = intenta(async (forma) => {
+async function baja(forma) {
   const r = await fetch(urlDe(`../qa/descargar?${consulta({ forma })}`), { credentials: 'same-origin', cache: 'no-store', headers: { 'X-Tablero-Usuario': cuenta.usuario } });
   if (!r.ok) throw Object.assign(new Error((await r.json().catch(() => ({}))).error || 'No se pudo descargar.'), { status: r.status });
-  guardaArchivo(`reportes.${forma}`, await r.text(), TIPO[forma]);
+  return r.text();
+}
+const descarga = intenta(async (forma) => {
+  guardaArchivo(`reportes.${forma}`, await mio(baja(forma)), TIPO[forma]);
   di('Se descargó el archivo, sin capturas.');
 });
 
@@ -115,6 +130,8 @@ function verIngreso(motivo) {
   pon($('r-vista'));
   pon($('r-estados'));
   espera({});
+  Object.assign(viendo, TODO); // lo que buscó puede llevar un nombre
+  $('r-q').value = '';
   $('t-app').hidden = $('t-sesion').hidden = true;
   $('t-ingreso').hidden = false;
   if (motivo) $('t-motivo').textContent = motivo;

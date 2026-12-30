@@ -154,6 +154,15 @@ prueba, la otra arregla y cierra. Si no hay nadie más, quien administra puede c
 - Rigen las reglas de la consola: mismo origen, sesión de 12 horas, `X-Tablero-Usuario`, Access si está puesto, y nada de sesión en
   la dirección de un despliegue.
 
+### Cuando cambia la cuenta
+
+En un equipo compartido, o con otra pestaña abierta, la cuenta puede cambiar mientras algo va y viene.
+
+- **Un reporte sale a nombre de una cuenta solo si la ventana lo decía.** La página manda qué cuenta mostraba (`X-Tablero-Usuario`). Sin ese dato
+  se recibe como del público, con sus topes, aunque haya una sesión abierta. Si la cuenta ya no es esa o la sesión venció, se rechaza y se dice.
+- **Se guarda o se envía según lo que decía el botón al tocarlo.** «Guardar el reporte» no lo envía, aunque el servidor conteste en ese momento.
+- **En la consola, una respuesta que llega después de salir se descarta**: ni la ficha, ni los números, ni la descarga, ni un error. Al salir se borra también lo que se buscó.
+
 ## Reportes del público
 
 El propietario decidió que **cualquiera que visita el sitio puede reportar**, sin cuenta. Los papeles siguen para lo demás: volver a
@@ -220,6 +229,9 @@ Se muestra completo antes de enviar, y cada dato opcional se puede quitar.
 - **Antes de enviar** se ve la imagen y se puede quitar. En las pantallas internas del Tablero no hay captura.
 - **Teléfonos:** Chrome y Firefox en Android no ofrecen capturar, y Safari en iPhone recién desde la 27
   ([caniuse](https://caniuse.com/mdn-api_mediadevices_getdisplaymedia)). Se adjunta una imagen, con el mismo tratamiento.
+
+- **Después de «Borrar lo que escribió»** ese reporte no recibe más capturas, tampoco una que ya venía en camino. A quien la envía se le dice,
+  y no se le ofrece reintentar.
 
 ### Aviso de lo que puede hacer daño
 
@@ -366,5 +378,6 @@ Nada de esto se hace sin el permiso del propietario. Mientras falte el paso 1 o 
 - Los 12 ms se midieron en Node, no en Workers.
 - El servidor se probó con una base de mentira (SQLite) y las Functions reales. Falta en Cloudflare, con su D1 y su plan gratuito.
 - El correo se probó hasta el pedido a n8n. Falta que salga uno de verdad.
+- Los cambios de cuenta a mitad de un pedido se probaron con las páginas reales en un navegador de mentira (`reportes_recorridos.test.mjs`).
 - Las dos páginas de límites de D1 no dicen si el cupo de escrituras es por cuenta o por base. Seguimos contándolo por cuenta, como el resto del repositorio.
 - Los plazos de borrado son una propuesta; ningún abogado los revisó.
