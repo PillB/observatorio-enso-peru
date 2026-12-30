@@ -46,9 +46,7 @@ DE_SALAS = (ext_coen.lee, ext_boletines.diarreas, ext_boletines.respiratorias, e
 DE_PRECIOS = ("gmml", "aves", "lista-gmml", "lista-aves", "mes-gmml", "mes-aves")
 LOUD, BENIGN, SILENT = "LOUD", "BENIGN", "SILENT-WRONG"
 #: (respuesta, cambio) → por qué se acepta.
-ALLOWLIST: dict[tuple[str, str], str] = {
-    (f"laguna-{laguna}.json", cambio): "El texto pierde la distancia al umbral crítico; el color y el nivel no cambian. El arreglo es del lector (ext_lagunas)."
-    for laguna in ("gangrajanca", "lazohuntay", "upiscocha") for cambio in ("renombra:umbral_crit", "vacia")}
+ALLOWLIST: dict[tuple[str, str], str] = {}
 _NIVEL = re.compile(r"^(Nivel )?([1-4])$")
 _HORA = re.compile(r"^(\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d)?(?:\.\d+)?)(?:Z|[+-]\d\d:?\d\d)$")
 
