@@ -1,0 +1,125 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "num_aviso": 2064,
+    "nivel": 2,
+    "fecha_hora": "2026-12-30T17:00:00Z",
+    "nom_estacion": "PUENTE EGUIGUREN"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "num_aviso": 2066,
+    "nivel": 1,
+    "fecha_hora": "2026-12-30T19:00:00Z",
+    "nom_estacion": "CABO INGA"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "num_aviso": 2025,
+    "nivel": 3,
+    "fecha_hora": "2026-12-28T17:00:00Z",
+    "nom_estacion": "PTE. SIMÓN RODRÍGUEZ"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "num_aviso": 2031,
+    "nivel": 3,
+    "fecha_hora": "2026-12-28T22:00:00Z",
+    "nom_estacion": "TAMBOGRANDE"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "num_aviso": 2065,
+    "nivel": 2,
+    "fecha_hora": "2026-12-30T19:00:00Z",
+    "nom_estacion": "PAUCARTAMBO"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "num_aviso": 2060,
+    "nivel": 2,
+    "fecha_hora": "2026-12-30T11:00:00Z",
+    "nom_estacion": "PUENTE HIGUERAS"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "num_aviso": 2067,
+    "nivel": 2,
+    "fecha_hora": "2026-12-30T20:00:00Z",
+    "nom_estacion": "PUENTE TOCACHE"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "num_aviso": 2028,
+    "nivel": 3,
+    "fecha_hora": "2026-12-28T19:00:00Z",
+    "nom_estacion": "PUERTO INCA"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "num_aviso": 2062,
+    "nivel": 1,
+    "fecha_hora": "2026-12-30T13:00:00Z",
+    "nom_estacion": "TINGO MARÍA"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "num_aviso": 1955,
+    "nivel": 1,
+    "fecha_hora": "2026-12-24T11:00:00Z",
+    "nom_estacion": "REQUENA"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "num_aviso": 1951,
+    "nivel": 1,
+    "fecha_hora": "2026-12-23T11:00:00Z",
+    "nom_estacion": "SANTA MARÍA DE NANAY"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "num_aviso": 2058,
+    "nivel": 2,
+    "fecha_hora": "2026-12-30T11:00:00Z",
+    "nom_estacion": "PUENTE CHIRANI"
+   }
+  }
+ ]
+}
