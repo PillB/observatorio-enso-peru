@@ -97,10 +97,9 @@ def test_el_boton_se_recuerda_y_se_quita_y_la_ventana_se_baja_al_abrirla(site, b
 @pytest.mark.browser
 def test_quitar_el_boton_vale_aunque_la_direccion_lo_encendiera(site, browser):  # noqa: F811
     with visita(browser, site[0], NOTICIAS, busca="?sitio=A&pruebas=1") as pg:
-        ruta = pg.url.split("#")[1]
         abre(pg)
         pg.get_by_role("button", name="Quitar el botón de este navegador").click()
-        assert "pruebas" not in pg.url and "?sitio=A#" in pg.url and pg.url.split("#")[1] == ruta
+        assert "pruebas" not in pg.url and f"/?sitio=A{NOTICIAS}" in pg.url
         pg.reload()
         pg.wait_for_selector("#main h1")
         pg.wait_for_timeout(500)
