@@ -1,0 +1,811 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Wed, 30 Dec 2026 14:29:35 GMT</lastBuildDate>
+    <pubDate>Wed, 30 Dec 2026 09:00:25 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Pachitea inunda Yuyapichis, cuya defensa ribereña sigue sin obra, según el MEF</title>
+    <link>https://ahora.com.pe/regional/pachitea-inunda-yuyapichis-cuya-defensa-riberena-sigue-sin-obra-segun-el-mef</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/pachitea-inunda-yuyapichis-cuya-defensa-riberena-sigue-sin-obra-segun-el-mef</guid>
+    <pubDate>Wed, 30 Dec 2026 09:00:25 GMT</pubDate>
+    <description><![CDATA[Unas 400 viviendas afectadas o damnificadas, según el municipio; el proyecto de defensa figura en el Ministerio de Economía desde 2010 sin avance físico]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Pachitea]]></category>
+    <category><![CDATA[Yuyapichis]]></category>
+    <category><![CDATA[MEF]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/db5f760a7cdc.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/db5f760a7cdc.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/db5f760a7cdc.jpg"/>
+    <media:description type="plain"><![CDATA[Pachitea inunda Yuyapichis, cuya defensa ribereña sigue sin obra, según el MEF — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Rescatan a ocho personas aisladas cinco días por huaicos en Arequipa</title>
+    <link>https://ahora.com.pe/nacional/rescatan-ocho-personas-aisladas-huaicos-arequipa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/rescatan-ocho-personas-aisladas-huaicos-arequipa</guid>
+    <pubDate>Tue, 29 Dec 2026 22:40:05 GMT</pubDate>
+    <description><![CDATA[Ocho personas, entre ellas dos menores y una madre boliviana, fueron rescatadas tras cinco días aisladas por huaicos en Quebrada Honda, Arequipa. El ministro Mauricio Arnillas estimó que 700 personas y 400 vehículos permanecen varados en la zona.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[huaicos Arequipa]]></category>
+    <category><![CDATA[Quebrada Honda]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[Fuerzas Armadas]]></category>
+    <category><![CDATA[evacuación]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7806a9c03654.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7806a9c03654.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7806a9c03654.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>UNI abre el 11 de enero la matrícula de 81 cursos gratuitos y virtuales para el verano 2027</title>
+    <link>https://ahora.com.pe/regional/uni-81-cursos-gratuitos-verano-2027-matricula</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/uni-81-cursos-gratuitos-verano-2027-matricula</guid>
+    <pubDate>Wed, 30 Dec 2026 14:20:08 GMT</pubDate>
+    <description><![CDATA[La Universidad Nacional de Ingeniería abre el 11 de enero de 2027 la matrícula de su Programa de Iniciación Tecnológica, con 81 cursos gratuitos y virtuales en 13 áreas. Las clases comienzan el 25 de enero y el certificado opcional cuesta S/ 59.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[UNI]]></category>
+    <category><![CDATA[cursos gratuitos]]></category>
+    <category><![CDATA[Programa de Iniciación Tecnológica]]></category>
+    <category><![CDATA[verano 2027]]></category>
+    <category><![CDATA[matrícula]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d5498df4cba5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d5498df4cba5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d5498df4cba5.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Falleció Diógenes Vinícius, portero del Santos, tras accidente de lancha</title>
+    <link>https://ahora.com.pe/policiales/fallecio-diogenes-vinicius-portero-santos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/fallecio-diogenes-vinicius-portero-santos</guid>
+    <pubDate>Wed, 30 Dec 2026 14:20:08 GMT</pubDate>
+    <description><![CDATA[Santos FC comunicó el fallecimiento del portero Diógenes Vinícius, su hijo Miguel Vinícius, su madre Vilma Maria Silva y la niñera Kátia Regina Nunes, tras un accidente de lancha en Río de Janeiro.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Diógenes Vinícius]]></category>
+    <category><![CDATA[Santos FC]]></category>
+    <category><![CDATA[accidente de lancha]]></category>
+    <category><![CDATA[Río de Janeiro]]></category>
+    <category><![CDATA[fútbol brasileño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fe4a9a5017f4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fe4a9a5017f4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fe4a9a5017f4.jpg"/>
+    <media:description type="plain"><![CDATA[El Ayuntamiento de Búzios y la prensa de Brasil dieron cuenta del lamentable fallecimiento de Diógenes Vinicius. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Juan Pablo II ficha al uruguayo Camilo Núñez para la Liga 1 2027</title>
+    <link>https://ahora.com.pe/deportes/juan-pablo-ii-ficha-camilo-nunez-liga-1-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/juan-pablo-ii-ficha-camilo-nunez-liga-1-2027</guid>
+    <pubDate>Wed, 30 Dec 2026 14:20:06 GMT</pubDate>
+    <description><![CDATA[Juan Pablo II presentó al centrocampista uruguayo Camilo Núñez, procedente de Deportes Temuco, como refuerzo para la Liga 1 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Juan Pablo II]]></category>
+    <category><![CDATA[Camilo Núñez]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Deportes Temuco]]></category>
+    <category><![CDATA[fichaje]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2ac37142c51d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2ac37142c51d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2ac37142c51d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Tacna acumula en diciembre más lluvia que en dos años, según el Senamhi</title>
+    <link>https://ahora.com.pe/regional/tacna-lluvia-diciembre-senamhi</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/tacna-lluvia-diciembre-senamhi</guid>
+    <pubDate>Wed, 30 Dec 2026 13:50:07 GMT</pubDate>
+    <description><![CDATA[El Senamhi informó que Tacna acumuló 55 mm de lluvia en diciembre, más del doble de lo habitual en un año. El aviso meteorológico N.° 542 prevé precipitaciones hasta el 31 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Tacna]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <category><![CDATA[aviso meteorológico]]></category>
+    <category><![CDATA[calentamiento del mar]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/288b5b6bb193.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/288b5b6bb193.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/288b5b6bb193.webp"/>
+    <media:description type="plain"><![CDATA[En lo que va de diciembre la ciudad de Tacna ha acumulado 55 milímetros (mm) de lluvia, cantidad que equivale a más de dos años de precipitaciones, pues lo normal en esta localidad es de 25 mm al año, informó el Servicio Nacional de Meteorología e Hidrología del Perú (Senamhi), organismo adscrito al — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>LO QUE NOS ESPERA ESTE 2027</title>
+    <link>https://ahora.com.pe/opinion/lo-que-nos-espera-este-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/lo-que-nos-espera-este-2027</guid>
+    <pubDate>Wed, 30 Dec 2026 13:39:49 GMT</pubDate>
+    <description><![CDATA[Guerras, elecciones y relevo de autoridades en Huánuco: el balance de un año intenso y las predicciones del columnista para el que empieza.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Dustin Rubina Montoya]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Keiko Fujimori]]></category>
+    <category><![CDATA[Rosalí Leandro]]></category>
+    <category><![CDATA[Donald Trump]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2bce2c4473a5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2bce2c4473a5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2bce2c4473a5.jpg"/>
+    <media:title type="plain"><![CDATA[Lo que nos espera este 2027, por Dustin Rubina Montoya]]></media:title>
+    <media:description type="plain"><![CDATA[Columna de opinión de Dustin Rubina Montoya]]></media:description>
+  </item>
+  <item>
+    <title>El agua ya conocía el camino</title>
+    <link>https://ahora.com.pe/opinion/el-agua-ya-conocia-el-camino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/el-agua-ya-conocia-el-camino</guid>
+    <pubDate>Wed, 30 Dec 2026 13:37:58 GMT</pubDate>
+    <description><![CDATA[El río Pachitea volvió a inundar Yuyapichis. La defensa ribereña del distrito lleva 15 años registrada en el MEF y su avance físico sigue en cero.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Yuyapichis]]></category>
+    <category><![CDATA[río Pachitea]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Leoncio Prado]]></category>
+    <category><![CDATA[Contraloría]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6901219a6c47.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6901219a6c47.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6901219a6c47.jpg"/>
+    <media:title type="plain"><![CDATA[Editorial: El agua ya conocía el camino]]></media:title>
+    <media:description type="plain"><![CDATA[Editorial del Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Lamine Yamal y Fermín López, apercibidos para el derbi ante el Espanyol</title>
+    <link>https://ahora.com.pe/deportes/lamine-fermin-apercibidos-derbi-espanyol</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/lamine-fermin-apercibidos-derbi-espanyol</guid>
+    <pubDate>Wed, 30 Dec 2026 13:20:06 GMT</pubDate>
+    <description><![CDATA[El FC Barcelona visita al Espanyol este sábado en el RCDE Stadium con Lamine Yamal y Fermín López apercibidos de sanción. Gerard Martín cumple un partido de castigo y el Espanyol tiene a Javier Hernández en la misma situación.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[Espanyol]]></category>
+    <category><![CDATA[Lamine Yamal]]></category>
+    <category><![CDATA[Fermín López]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6effc14baa9d.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6effc14baa9d.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6effc14baa9d.webp"/>
+    <media:description type="plain"><![CDATA[El <b>FC Barcelona</b> visitará este sábado (21.00 horas) al&nbsp;<b>Espanyol </b>para iniciar el 2027, un derbi que siempre promete emociones fuertes. Los jugadores de ambos equipos esperan con muchas ganas el duelo en el RCDE Stadium y dos culés deberán ir con especial cuidado durante el partido p — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Johan Fano: Atlético Nacional tendrá &quot;difícil&quot; prueba ante Sport Huancayo en la Libertadores</title>
+    <link>https://ahora.com.pe/deportes/johan-fano-sport-huancayo-atletico-nacional-libertadores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/johan-fano-sport-huancayo-atletico-nacional-libertadores</guid>
+    <pubDate>Wed, 30 Dec 2026 12:40:06 GMT</pubDate>
+    <description><![CDATA[Johan Fano analizó el cruce entre Sport Huancayo y Atlético Nacional por la Fase 2 de la Copa Libertadores 2027. El exdelantero huanuqueño destacó la altura, la logística del viaje y el título del Clausura como factores en contra del cuadro colombiano.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Johan Fano]]></category>
+    <category><![CDATA[Sport Huancayo]]></category>
+    <category><![CDATA[Atlético Nacional]]></category>
+    <category><![CDATA[Copa Libertadores 2027]]></category>
+    <category><![CDATA[Fase 2]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3a63c966be1f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3a63c966be1f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3a63c966be1f.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos encarecen pasajes: viaje de Lima a Moquegua supera los S/300</title>
+    <link>https://ahora.com.pe/economia/huaicos-encarecen-pasajes-lima-moquegua</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/huaicos-encarecen-pasajes-lima-moquegua</guid>
+    <pubDate>Wed, 30 Dec 2026 12:20:07 GMT</pubDate>
+    <description><![CDATA[Los huaicos y deslizamientos en la red vial nacional obligan a los pasajeros a tomar rutas alternas más largas y costosas. Un viajero que se dirigía a Moquegua pagó S/315 en lugar de los S/130 a S/150 habituales. Sutran reporta 22 puntos interrumpidos y 24 restricciones.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Sutran]]></category>
+    <category><![CDATA[pasajes]]></category>
+    <category><![CDATA[Moquegua]]></category>
+    <category><![CDATA[Ilo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9954077ffb48.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9954077ffb48.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9954077ffb48.jpg"/>
+    <media:description type="plain"><![CDATA[Un camino rural en Huanchaco, Perú, con un triciclo rojo muy característico bajo un cielo azul despejado. — Foto: Joshuan Barboza (pexels-free)]]></media:description>
+  </item>
+  <item>
+    <title>Del Piero propone fútbol de diez contra diez: &quot;Solo estoy ofreciendo ideas, no estoy loco&quot;</title>
+    <link>https://ahora.com.pe/deportes/del-piero-propone-futbol-diez-contra-diez</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/del-piero-propone-futbol-diez-contra-diez</guid>
+    <pubDate>Wed, 30 Dec 2026 11:50:05 GMT</pubDate>
+    <description><![CDATA[Alessandro del Piero propuso en el World Sports Summit jugar partidos de diez contra diez para un fútbol &quot;más libre y divertido&quot;. Peter Schmeichel respaldó la idea y advirtió que se está &quot;a punto de perder a toda una generación de aficionados&quot;.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alessandro del Piero]]></category>
+    <category><![CDATA[reglas del fútbol]]></category>
+    <category><![CDATA[World Sports Summit]]></category>
+    <category><![CDATA[Peter Schmeichel]]></category>
+    <category><![CDATA[diez contra diez]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ecf83445f702.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ecf83445f702.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ecf83445f702.webp"/>
+    <media:description type="plain"><![CDATA[El fútbol evoluciona y hay quien cree que todavía puede evolucionar más. Pasó en su día con la propuesta de <b>Arsène Wenger </b>sobre el fuera de juego y hay otros actores que también tienen otras ideas. — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Colapso del puente Pariñas aísla Tumbes y corta la Panamericana Norte</title>
+    <link>https://ahora.com.pe/nacional/colapso-puente-parinas-aisla-tumbes-panamericana</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/colapso-puente-parinas-aisla-tumbes-panamericana</guid>
+    <pubDate>Wed, 30 Dec 2026 11:30:12 GMT</pubDate>
+    <description><![CDATA[La caída del puente Pariñas, en la Panamericana Norte, dejó aislada a Tumbes y cortó el tránsito entre Piura y esa región. El Gobierno habilitó puentes aéreos, marítimos y una ruta alterna, mientras el MTC calcula tres semanas para reponer la estructura.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[puente Pariñas]]></category>
+    <category><![CDATA[Tumbes]]></category>
+    <category><![CDATA[Panamericana Norte]]></category>
+    <category><![CDATA[fenómeno El Niño]]></category>
+    <category><![CDATA[Piura]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/285a0eed3e62.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/285a0eed3e62.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/285a0eed3e62.jpg"/>
+    <media:description type="plain"><![CDATA[A white bridge over a river in a valley between steep green mountains — Foto: Sohil Jain (unsplash-free)]]></media:description>
+  </item>
+  <item>
+    <title>Indecopi orienta a pasajeros aéreos ante cierres de carreteras y lluvias</title>
+    <link>https://ahora.com.pe/regional/indecopi-orienta-pasajeros-cierres-carreteras</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/indecopi-orienta-pasajeros-cierres-carreteras</guid>
+    <pubDate>Wed, 30 Dec 2026 11:20:07 GMT</pubDate>
+    <description><![CDATA[Indecopi recomienda verificar el vuelo, salir con anticipación, comunicarse con la aerolínea y guardar evidencias ante cierres de carreteras o lluvias que impidan llegar al aeropuerto.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Indecopi]]></category>
+    <category><![CDATA[pasajeros aéreos]]></category>
+    <category><![CDATA[cierres de carreteras]]></category>
+    <category><![CDATA[reprogramación de vuelos]]></category>
+    <category><![CDATA[derechos del consumidor]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c9ed1483f746.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c9ed1483f746.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c9ed1483f746.jpg"/>
+    <media:description type="plain"><![CDATA[Lukla Airport — Foto: Deeson Patel (unsplash-free)]]></media:description>
+  </item>
+  <item>
+    <title>Tribunal Supremo de España avala descontar de la jornada laboral las pausas para fumar</title>
+    <link>https://ahora.com.pe/mundo/tribunal-supremo-espana-descontar-pausas-fumar-jornada</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/tribunal-supremo-espana-descontar-pausas-fumar-jornada</guid>
+    <pubDate>Wed, 30 Dec 2026 11:20:06 GMT</pubDate>
+    <description><![CDATA[El Tribunal Supremo de España ratificó que las empresas pueden obligar a fichar las pausas para fumar o tomar café y descontar esos minutos de la jornada. La ley solo garantiza un descanso de 15 minutos si se trabaja más de seis horas continuadas. El fallo surgió de un pleito entre CCOO y Galp iniciado en 2019.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Tribunal Supremo de España]]></category>
+    <category><![CDATA[pausas para fumar]]></category>
+    <category><![CDATA[jornada laboral]]></category>
+    <category><![CDATA[Estatuto de los Trabajadores]]></category>
+    <category><![CDATA[derecho laboral]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0beca15ea2f2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0beca15ea2f2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0beca15ea2f2.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Diego Otoya jugará a préstamo en Cienciano durante la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/diego-otoya-prestamo-cienciano-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/diego-otoya-prestamo-cienciano-2027</guid>
+    <pubDate>Wed, 30 Dec 2026 11:00:11 GMT</pubDate>
+    <description><![CDATA[Cienciano oficializó la llegada de Diego Otoya a préstamo desde Sporting Cristal para toda la temporada 2027. El delantero de 22 años busca continuidad tras sus pasos por Sport Boys y Monterey Bay FC.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Diego Otoya]]></category>
+    <category><![CDATA[Cienciano]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[préstamo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ffd60e885a98.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ffd60e885a98.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ffd60e885a98.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Lluvias por El Niño ponen a prueba la infraestructura de Gamarra, Mesa Redonda y Jirón de la Unión</title>
+    <link>https://ahora.com.pe/politica/lluvias-el-nino-gamarra-mesa-redonda-jiron-de-la-union</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/lluvias-el-nino-gamarra-mesa-redonda-jiron-de-la-union</guid>
+    <pubDate>Wed, 30 Dec 2026 10:50:05 GMT</pubDate>
+    <description><![CDATA[Las lluvias por El Niño afectan la infraestructura y el comercio en Gamarra, Mesa Redonda y el Jirón de la Unión. En Mesa Redonda la afluencia habría caído 20% y las ventas podrían reducirse hasta 33%; en Gamarra y el Centro Histórico advierten riesgos logísticos y trabas para reparar.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[El Niño]]></category>
+    <category><![CDATA[Gamarra]]></category>
+    <category><![CDATA[Mesa Redonda]]></category>
+    <category><![CDATA[Jirón de la Unión]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2ac3cbae61d9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2ac3cbae61d9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2ac3cbae61d9.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Fulham, en crisis: nueve partidos sin ganar y presión sobre Arbeloa antes del derbi</title>
+    <link>https://ahora.com.pe/deportes/fulham-crisis-arbeloa-derbi-arsenal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/fulham-crisis-arbeloa-derbi-arsenal</guid>
+    <pubDate>Wed, 30 Dec 2026 10:10:05 GMT</pubDate>
+    <description><![CDATA[El Fulham encadena nueve partidos sin ganar y su entrenador, Álvaro Arbeloa, afronta un derbi londinense ante el Arsenal con la afición en contra y un posible relevo en el horizonte.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Fulham]]></category>
+    <category><![CDATA[Arsenal]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Álvaro Arbeloa]]></category>
+    <category><![CDATA[Craven Cottage]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0099bb60dc25.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0099bb60dc25.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0099bb60dc25.webp"/>
+    <media:description type="plain"><![CDATA[Para el Fulham es uno de los momentos más difíciles de los últimos años, pero su criticado entrenador, el salmantino <b>Álvaro Arbeloa</b>, puede mirar aún el lado bueno de la crisis. Puede refugiarse y desconectar de las preocupaciones en uno de los entornos más relajantes y bonitos que hay en la P — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Cienciano ficha al colombiano Roberto Hinojoza, su primer refuerzo internacional para 2027</title>
+    <link>https://ahora.com.pe/deportes/cienciano-ficha-roberto-hinojoza-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/cienciano-ficha-roberto-hinojoza-2027</guid>
+    <pubDate>Wed, 30 Dec 2026 09:20:05 GMT</pubDate>
+    <description><![CDATA[Cienciano anunció la incorporación de Roberto Hinojoza, mediocentro colombiano de 27 años que llega a préstamo desde el Unión Magdalena. El fichaje apunta a reforzar la zona ofensiva y creativa de cara a la Liga 1 2027 y la Copa Sudamericana.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Cienciano]]></category>
+    <category><![CDATA[Roberto Hinojoza]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Copa Sudamericana]]></category>
+    <category><![CDATA[fichaje]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3ae6212e2858.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3ae6212e2858.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3ae6212e2858.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Thalía Valdivia, referente del atletismo peruano</title>
+    <link>https://ahora.com.pe/deportes/thalia-valdivia-referente-del-atletismo-peruano</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/thalia-valdivia-referente-del-atletismo-peruano</guid>
+    <pubDate>Wed, 30 Dec 2026 09:02:13 GMT</pubDate>
+    <description><![CDATA[La atleta huanuqueña Lizaida Thalía Valdivia Magariño ha consolidado su trayectoria como una de las principales representantes del fondismo peruano.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Thalía Valdivia]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b4a428780cc2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b4a428780cc2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b4a428780cc2.jpg"/>
+    <media:description type="plain"><![CDATA[Thalía Valdivia, referente del atletismo peruano — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Premio a Cristiano Ronaldo genera controversia</title>
+    <link>https://ahora.com.pe/deportes/premio-a-cristiano-ronaldo-genera-controversia</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/premio-a-cristiano-ronaldo-genera-controversia</guid>
+    <pubDate>Wed, 30 Dec 2026 09:02:10 GMT</pubDate>
+    <description><![CDATA[La organización Globe Soccer distinguió al futbolista portugués Cristiano Ronaldo con el reconocimiento denominado «The Greatest», durante la ceremonia de premiación a los protagonistas del fútbol]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Cristiano Ronaldo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7b6dc7d58545.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7b6dc7d58545.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7b6dc7d58545.jpg"/>
+    <media:description type="plain"><![CDATA[Premio a Cristiano Ronaldo genera controversia — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Clasificado a Libertadores se refuerza con jugadores de la Liga 1</title>
+    <link>https://ahora.com.pe/deportes/clasificado-a-libertadores-se-refuerza-con-jugadores-de-la-liga-1</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/clasificado-a-libertadores-se-refuerza-con-jugadores-de-la-liga-1</guid>
+    <pubDate>Wed, 30 Dec 2026 09:02:07 GMT</pubDate>
+    <description><![CDATA[Aucas de Ecuador continúa reforzando su plantel para la temporada 2027 y ha centrado sus gestiones en futbolistas que participaron en el campeonato peruano durante la última campaña.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Libertadores]]></category>
+    <category><![CDATA[Liga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e55a42939053.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e55a42939053.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e55a42939053.jpg"/>
+    <media:description type="plain"><![CDATA[Clasificado a Libertadores se refuerza con jugadores de la Liga 1 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Universitario evalúa alternativas de Rodrigo Ureña</title>
+    <link>https://ahora.com.pe/deportes/universitario-evalua-alternativas-de-rodrigo-urena</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-evalua-alternativas-de-rodrigo-urena</guid>
+    <pubDate>Wed, 30 Dec 2026 09:02:04 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes evalúa alternativas para reforzar su mediocampo durante la temporada 2027, mientras continúa gestionando el posible retorno del volante chileno Rodrigo Ureña, actualmente]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Rodrigo Ureña]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2e0332de537a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2e0332de537a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2e0332de537a.jpg"/>
+    <media:description type="plain"><![CDATA[Universitario evalúa alternativas de Rodrigo Ureña — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Liga 1 comenzará y define posibles descensos</title>
+    <link>https://ahora.com.pe/deportes/liga-1-comenzara-y-define-posibles-descensos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/liga-1-comenzara-y-define-posibles-descensos</guid>
+    <pubDate>Wed, 30 Dec 2026 09:02:01 GMT</pubDate>
+    <description><![CDATA[El Directorio de la Federación Peruana de Fútbol (FPF) aprobó el inicio del campeonato de la Liga 1 para el viernes 29 de enero de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Liga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5d5fc036ca25.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5d5fc036ca25.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5d5fc036ca25.jpg"/>
+    <media:description type="plain"><![CDATA[Liga 1 comenzará y define posibles descensos — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Huánuco registra un crecimiento deportivo</title>
+    <link>https://ahora.com.pe/regional/huanuco-registra-un-crecimiento-deportivo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huanuco-registra-un-crecimiento-deportivo</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:58 GMT</pubDate>
+    <description><![CDATA[Diversos proyectos de infraestructura deportiva avanzan en el departamento de Huánuco, donde municipalidades y el Gobierno Regional impulsan la construcción y mejoramiento de estadios destinados a]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7e1f6e515fdf.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7e1f6e515fdf.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7e1f6e515fdf.jpg"/>
+    <media:description type="plain"><![CDATA[Huánuco registra un crecimiento deportivo — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Alianza UDH continúa reforzando su plantel</title>
+    <link>https://ahora.com.pe/deportes/alianza-udh-continua-reforzando-su-plantel</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-udh-continua-reforzando-su-plantel</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:55 GMT</pubDate>
+    <description><![CDATA[Alianza Universidad de Huánuco continúa incorporando futbolistas para afrontar el campeonato de la Liga 2 durante la temporada 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza UDH]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2eed0e0eddb1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2eed0e0eddb1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2eed0e0eddb1.jpg"/>
+    <media:description type="plain"><![CDATA[Alianza UDH continúa reforzando su plantel — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Detienen a hombre acusado de violar a joven de 19 años en Pasco</title>
+    <link>https://ahora.com.pe/policiales/detienen-a-hombre-acusado-de-violar-a-joven-de-19-anos-en-pasco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/detienen-a-hombre-acusado-de-violar-a-joven-de-19-anos-en-pasco</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:48 GMT</pubDate>
+    <description><![CDATA[La denunciante identificó al presunto agresor ante los efectivos policiales que acudieron al distrito de Yanacancha. El Ministerio Público fue informado del caso]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Pasco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9f8e86e1a10a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9f8e86e1a10a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9f8e86e1a10a.jpg"/>
+    <media:description type="plain"><![CDATA[Detienen a hombre acusado de violar a joven de 19 años en Pasco — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Juzgado condena a joven por tentativa de violación de adolescente en Yarowilca</title>
+    <link>https://ahora.com.pe/policiales/juzgado-condena-a-joven-por-tentativa-de-violacion-de-adolescente-en-yarowilca</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/juzgado-condena-a-joven-por-tentativa-de-violacion-de-adolescente-en-yarowilca</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:45 GMT</pubDate>
+    <description><![CDATA[Es una condena de primera instancia, casi cuatro años menor que la pedida por la Fiscalía; la defensa anunció que apelará]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Juzgado]]></category>
+    <category><![CDATA[Yarowilca]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e06929c4403e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e06929c4403e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e06929c4403e.jpg"/>
+    <media:description type="plain"><![CDATA[Juzgado condena a joven por tentativa de violación de adolescente en Yarowilca — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Recuperan cuerpo de hombre sin identificar del río Huallaga en Churubamba</title>
+    <link>https://ahora.com.pe/policiales/recuperan-cuerpo-de-hombre-sin-identificar-del-rio-huallaga-en-churubamba</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/recuperan-cuerpo-de-hombre-sin-identificar-del-rio-huallaga-en-churubamba</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:42 GMT</pubDate>
+    <description><![CDATA[El cadáver se encontraba en avanzado estado de descomposición y tendría entre 10 y 15 días de fallecido, según las primeras evaluaciones.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Huallaga]]></category>
+    <category><![CDATA[Churubamba]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5e674ca6a6fc.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5e674ca6a6fc.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5e674ca6a6fc.jpg"/>
+    <media:description type="plain"><![CDATA[Recuperan cuerpo de hombre sin identificar del río Huallaga en Churubamba — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Huanuqueño herido en huaico de Puno fue evacuado de gravedad a Brasil</title>
+    <link>https://ahora.com.pe/policiales/huanuqueno-herido-en-huaico-de-puno-fue-evacuado-de-gravedad-a-brasil</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/huanuqueno-herido-en-huaico-de-puno-fue-evacuado-de-gravedad-a-brasil</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:38 GMT</pubDate>
+    <description><![CDATA[El joven de 33 años, natural de Chaglla, viajaba en un ómnibus cuando ocurrió la tragedia. Sus familiares organizaron una pollada para financiar su recuperación.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Puno]]></category>
+    <category><![CDATA[Brasil]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/407d968feb20.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/407d968feb20.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/407d968feb20.jpg"/>
+    <media:description type="plain"><![CDATA[Huanuqueño herido en huaico de Puno fue evacuado de gravedad a Brasil — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Rescatan a dos universitarias huanuqueñas captadas con falsa oferta laboral en Madre de Dios</title>
+    <link>https://ahora.com.pe/policiales/rescatan-a-dos-universitarias-huanuquenas-captadas-con-falsa-oferta-laboral-en</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/rescatan-a-dos-universitarias-huanuquenas-captadas-con-falsa-oferta-laboral-en</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:35 GMT</pubDate>
+    <description><![CDATA[Las jóvenes de 19 años fueron encontradas en un bar de La Pampa, donde presuntamente permanecían retenidas con fines de explotación. La Policía detuvo a dos personas]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Madre de Dios]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/47ba2852c4e9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/47ba2852c4e9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/47ba2852c4e9.jpg"/>
+    <media:description type="plain"><![CDATA[Rescatan a dos universitarias huanuqueñas captadas con falsa oferta laboral en Madre de Dios — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Identifican a presunto implicado en robo a tienda de Tingo María</title>
+    <link>https://ahora.com.pe/policiales/identifican-a-presunto-implicado-en-robo-a-tienda-de-tingo-maria</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/identifican-a-presunto-implicado-en-robo-a-tienda-de-tingo-maria</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:32 GMT</pubDate>
+    <description><![CDATA[El sospechoso habría merodeado el establecimiento comercial en dos oportunidades antes de ingresar y sustraer dinero, mercadería y documentos personales.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a35b34d4152d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a35b34d4152d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a35b34d4152d.jpg"/>
+    <media:description type="plain"><![CDATA[Identifican a presunto implicado en robo a tienda de Tingo María — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Condenan a hombre por hurtar celular en mercado de Tingo María</title>
+    <link>https://ahora.com.pe/policiales/condenan-a-hombre-por-hurtar-celular-en-mercado-de-tingo-maria</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/condenan-a-hombre-por-hurtar-celular-en-mercado-de-tingo-maria</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:29 GMT</pubDate>
+    <description><![CDATA[Cámaras de videovigilancia permitieron identificar al responsable, quien fue intervenido cuando se encontraba en los servicios higiénicos del centro de abastos.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/20d74278e168.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/20d74278e168.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/20d74278e168.jpg"/>
+    <media:description type="plain"><![CDATA[Condenan a hombre por hurtar celular en mercado de Tingo María — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Director de Escuela Policial rechaza denuncia y asegura que entregó información a Fiscalía</title>
+    <link>https://ahora.com.pe/policiales/director-de-escuela-policial-rechaza-denuncia-y-asegura-que-entrego-informacion</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/director-de-escuela-policial-rechaza-denuncia-y-asegura-que-entrego-informacion</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:27 GMT</pubDate>
+    <description><![CDATA[Gustavo Palacios sostiene que suboficial cuestionada fue designada por su comisaria. Informe no responde sobre la presunta relación sentimental ni los pagos atribuidos]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Escuela Policial]]></category>
+    <category><![CDATA[Fiscalía]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f8a37e5cbbeb.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f8a37e5cbbeb.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f8a37e5cbbeb.jpg"/>
+    <media:description type="plain"><![CDATA[Director de Escuela Policial rechaza denuncia y asegura que entregó información a Fiscalía — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Itaipú bate récord mundial de generación eléctrica y emprende histórica modernización</title>
+    <link>https://ahora.com.pe/sociedad/itaipu-bate-record-mundial-de-generacion-electrica-y-emprende-historica</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/itaipu-bate-record-mundial-de-generacion-electrica-y-emprende-historica</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:24 GMT</pubDate>
+    <description><![CDATA[La gigantesca hidroeléctrica compartida por Brasil y Paraguay acumula más de 3200 millones de megavatios-hora de energía desde 1984.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[Itaipú]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6a5990ada10a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6a5990ada10a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6a5990ada10a.jpg"/>
+    <media:description type="plain"><![CDATA[Itaipú bate récord mundial de generación eléctrica y emprende histórica modernización — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Imágenes satelitales revelan daños en ocho edificios tras bombardeo estadounidense en Cuba</title>
+    <link>https://ahora.com.pe/mundo/imagenes-satelitales-revelan-danos-en-ocho-edificios-tras-bombardeo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/imagenes-satelitales-revelan-danos-en-ocho-edificios-tras-bombardeo</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:20 GMT</pubDate>
+    <description><![CDATA[La Habana rompió relaciones diplomáticas con Washington, mientras el secretario general de la ONU condenó la intervención militar por vulnerar el derecho internacional]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Cuba]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/82d93fd5f825.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/82d93fd5f825.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/82d93fd5f825.jpg"/>
+    <media:description type="plain"><![CDATA[Imágenes satelitales revelan daños en ocho edificios tras bombardeo estadounidense en Cuba — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Seis proyectos por US$ 1509 millones quedaron sin adjudicar en 2026</title>
+    <link>https://ahora.com.pe/economia/seis-proyectos-por-us-1509-millones-quedaron-sin-adjudicar-en-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/seis-proyectos-por-us-1509-millones-quedaron-sin-adjudicar-en-2026</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:17 GMT</pubDate>
+    <description><![CDATA[Capeco advirtió retrasos en importantes inversiones portuarias, de saneamiento y transmisión eléctrica, mientras las adjudicaciones de ProInversión registraron una caída del 10,8 %.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7e157180d728.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7e157180d728.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7e157180d728.jpg"/>
+    <media:description type="plain"><![CDATA[Seis proyectos por US$ 1509 millones quedaron sin adjudicar en 2026 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Intensa llovizna inunda ingreso a la Vía Expresa de Javier Prado en Lima</title>
+    <link>https://ahora.com.pe/nacional/intensa-llovizna-inunda-ingreso-a-la-via-expresa-de-javier-prado-en-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/intensa-llovizna-inunda-ingreso-a-la-via-expresa-de-javier-prado-en-lima</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:14 GMT</pubDate>
+    <description><![CDATA[El aniego dificultó el tránsito vehicular en San Borja. Cenepred había advertido sobre el riesgo de inundaciones en 21 pasos a desnivel de la capital.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Expresa de Javier Prado]]></category>
+    <category><![CDATA[Lima]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4417c444a2e0.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4417c444a2e0.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4417c444a2e0.jpg"/>
+    <media:description type="plain"><![CDATA[Intensa llovizna inunda ingreso a la Vía Expresa de Javier Prado en Lima — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Keiko Fujimori descarta alza de tarifas eléctricas pese a emergencia nacional</title>
+    <link>https://ahora.com.pe/politica/keiko-fujimori-descarta-alza-de-tarifas-electricas-pese-a-emergencia-nacional</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/keiko-fujimori-descarta-alza-de-tarifas-electricas-pese-a-emergencia-nacional</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:11 GMT</pubDate>
+    <description><![CDATA[Mandataria advirtió que los recibos de luz podrían aumentar en los hogares que registren un mayor consumo de energía debido a las altas temperaturas]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Keiko Fujimori]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/149fdbef59ee.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/149fdbef59ee.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/149fdbef59ee.jpg"/>
+    <media:description type="plain"><![CDATA[Keiko Fujimori descarta alza de tarifas eléctricas pese a emergencia nacional — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>El gobernador deja la colectora 2 de Amarilis con terrenos por liberar</title>
+    <link>https://ahora.com.pe/regional/el-gobernador-deja-la-colectora-2-de-amarilis-con-terrenos-por-liberar</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/el-gobernador-deja-la-colectora-2-de-amarilis-con-terrenos-por-liberar</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:08 GMT</pubDate>
+    <description><![CDATA[El supervisor de la obra dio un plazo de 240 días que vencería en octubre del próximo año, aunque el expediente técnico fija 420]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Amarilis]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d5dc87377dbb.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d5dc87377dbb.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d5dc87377dbb.jpg"/>
+    <media:description type="plain"><![CDATA[El gobernador deja la colectora 2 de Amarilis con terrenos por liberar — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Colegios de Amarilis reciben sin instalar cámaras que el municipio tuvo guardadas</title>
+    <link>https://ahora.com.pe/regional/colegios-de-amarilis-reciben-sin-instalar-camaras-que-el-municipio-tuvo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/colegios-de-amarilis-reciben-sin-instalar-camaras-que-el-municipio-tuvo</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:05 GMT</pubDate>
+    <description><![CDATA[El alcalde de Amarilis atribuye la demora a la aprobación tardía del concejo y calcula que estarán instaladas en abril, ya con otra gestión]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Amarilis]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b5a4969ba217.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b5a4969ba217.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b5a4969ba217.png"/>
+    <media:description type="plain"><![CDATA[Colegios de Amarilis reciben sin instalar cámaras que el municipio tuvo guardadas — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Padres y docentes pagan la soldadora que no llegó al colegio Industrial</title>
+    <link>https://ahora.com.pe/regional/padres-y-docentes-pagan-la-soldadora-que-no-llego-al-colegio-industrial</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/padres-y-docentes-pagan-la-soldadora-que-no-llego-al-colegio-industrial</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:02 GMT</pubDate>
+    <description><![CDATA[Al taller de electricidad le faltan equipos y sus docentes esperan capacitación; el gobernador regional lo atribuye a compras complejas y equipos devueltos]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Industrial]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2bbddc0b9404.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2bbddc0b9404.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2bbddc0b9404.png"/>
+    <media:description type="plain"><![CDATA[Padres y docentes pagan la soldadora que no llegó al colegio Industrial — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Defensoría indaga presunto maltrato a 17 internos trasladados de Huánuco a Pasco</title>
+    <link>https://ahora.com.pe/regional/defensoria-indaga-presunto-maltrato-a-17-internos-trasladados-de-huanuco-a-pasco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/defensoria-indaga-presunto-maltrato-a-17-internos-trasladados-de-huanuco-a-pasco</guid>
+    <pubDate>Wed, 30 Dec 2026 09:00:58 GMT</pubDate>
+    <description><![CDATA[Los internos llevados de Potracancha a Cochamarca no dieron detalles; la Defensoría sospecha que callaron por intimidación]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Defensoría]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Pasco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c92b258c733e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c92b258c733e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c92b258c733e.jpg"/>
+    <media:description type="plain"><![CDATA[Defensoría indaga presunto maltrato a 17 internos trasladados de Huánuco a Pasco — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Gobierno Regional de Huánuco presenta malecón de 64 millones sin expediente aprobado</title>
+    <link>https://ahora.com.pe/regional/gobierno-regional-de-huanuco-presenta-malecon-de-64-millones-sin-expediente</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/gobierno-regional-de-huanuco-presenta-malecon-de-64-millones-sin-expediente</guid>
+    <pubDate>Wed, 30 Dec 2026 09:00:54 GMT</pubDate>
+    <description><![CDATA[El Ministerio de Economía y Finanzas no registra gasto devengado y fija el inicio de la obra en enero de 2027, con otro gobierno regional]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Gobierno Regional de Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f2d5f05aca16.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f2d5f05aca16.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f2d5f05aca16.jpg"/>
+    <media:description type="plain"><![CDATA[Gobierno Regional de Huánuco presenta malecón de 64 millones sin expediente aprobado — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Dirigentes de Ambo declaran no grato a Pulgar por obra de agua que ven inconclusa</title>
+    <link>https://ahora.com.pe/regional/dirigentes-de-ambo-declaran-no-grato-a-pulgar-por-obra-de-agua-que-ven</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/dirigentes-de-ambo-declaran-no-grato-a-pulgar-por-obra-de-agua-que-ven</guid>
+    <pubDate>Wed, 30 Dec 2026 09:00:51 GMT</pubDate>
+    <description><![CDATA[La declaratoria alcanza también a tres encargados de la obra; el gobernador sostiene que está al cien por ciento]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Ambo]]></category>
+    <category><![CDATA[Pulgar]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4699ea88def3.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4699ea88def3.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4699ea88def3.jpg"/>
+    <media:description type="plain"><![CDATA[Dirigentes de Ambo declaran no grato a Pulgar por obra de agua que ven inconclusa — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Dirigente vecinal pide un lugar en la reunión técnica de Seda Huánuco</title>
+    <link>https://ahora.com.pe/regional/dirigente-vecinal-pide-un-lugar-en-la-reunion-tecnica-de-seda-huanuco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/dirigente-vecinal-pide-un-lugar-en-la-reunion-tecnica-de-seda-huanuco</guid>
+    <pubDate>Wed, 30 Dec 2026 09:00:48 GMT</pubDate>
+    <description><![CDATA[Clever Calixto quiere a la sociedad civil en la cita del miércoles 30 con las autoridades electas y dice que no busca confrontar]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Seda Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fd5b92c72433.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fd5b92c72433.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fd5b92c72433.jpg"/>
+    <media:description type="plain"><![CDATA[Dirigente vecinal pide un lugar en la reunión técnica de Seda Huánuco — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Gobernador responsabiliza a empresa por techo dañado del complejo de Paucarbamba</title>
+    <link>https://ahora.com.pe/regional/gobernador-responsabiliza-a-empresa-por-techo-danado-del-complejo-de-paucarbamba</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/gobernador-responsabiliza-a-empresa-por-techo-danado-del-complejo-de-paucarbamba</guid>
+    <pubDate>Wed, 30 Dec 2026 09:00:45 GMT</pubDate>
+    <description><![CDATA[Pulgar dice que la empresa que lo hizo tiene garantía de siete años, pero también que su gobierno lo asumió; faltan planchas por reponer]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Paucarbamba]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7bbf1234a899.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7bbf1234a899.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7bbf1234a899.png"/>
+    <media:description type="plain"><![CDATA[Gobernador responsabiliza a empresa por techo dañado del complejo de Paucarbamba — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Contraloría advierte información inexacta en la contratación de La Alameda de Huánuco</title>
+    <link>https://ahora.com.pe/regional/contraloria-advierte-informacion-inexacta-en-la-contratacion-de-la-alameda-de</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/contraloria-advierte-informacion-inexacta-en-la-contratacion-de-la-alameda-de</guid>
+    <pubDate>Wed, 30 Dec 2026 09:00:42 GMT</pubDate>
+    <description><![CDATA[El Gobierno Regional otorgó al postor la buena pro por S/ 26 672 919; la Contraloría también halla irregularidades en la contratación de la supervisión]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Contraloría]]></category>
+    <category><![CDATA[Alameda de Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/43798d69fcb7.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/43798d69fcb7.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/43798d69fcb7.jpg"/>
+    <media:description type="plain"><![CDATA[Contraloría advierte información inexacta en la contratación de La Alameda de Huánuco — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Frente de Defensa cuestiona la planilla 2027 de la Municipalidad de Ambo</title>
+    <link>https://ahora.com.pe/regional/frente-de-defensa-cuestiona-la-planilla-2027-de-la-municipalidad-de-ambo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/frente-de-defensa-cuestiona-la-planilla-2027-de-la-municipalidad-de-ambo</guid>
+    <pubDate>Wed, 30 Dec 2026 09:00:39 GMT</pubDate>
+    <description><![CDATA[Un dirigente estima la planilla en S/ 7,2 millones al año; en 2026, sueldos y aportes ya suman S/ 7,3 millones, según el Ministerio de Economía y Finanzas]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Frente de Defensa]]></category>
+    <category><![CDATA[Municipalidad de Ambo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3fba041e7dca.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3fba041e7dca.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3fba041e7dca.jpg"/>
+    <media:description type="plain"><![CDATA[Frente de Defensa cuestiona la planilla 2027 de la Municipalidad de Ambo — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Hospital Valdizán de Huánuco estrena un resonador que atendería recién en enero</title>
+    <link>https://ahora.com.pe/regional/hospital-valdizan-de-huanuco-estrena-un-resonador-que-atenderia-recien-en-enero</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/hospital-valdizan-de-huanuco-estrena-un-resonador-que-atenderia-recien-en-enero</guid>
+    <pubDate>Wed, 30 Dec 2026 09:00:32 GMT</pubDate>
+    <description><![CDATA[Sin resonancia desde 2024, el hospital estrenó un equipo; el gobernador dijo que funcionaría de inmediato y un especialista calcula la quincena de enero]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Hospital Valdizán de Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/16d511484d26.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/16d511484d26.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/16d511484d26.jpg"/>
+    <media:description type="plain"><![CDATA[Hospital Valdizán de Huánuco estrena un resonador que atendería recién en enero — Licencia: propia]]></media:description>
+  </item>
+  </channel>
+</rss>
