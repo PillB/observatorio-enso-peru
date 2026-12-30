@@ -271,7 +271,22 @@
    "rango": 2,
    "fuente": "Comunicado de la empresa de agua",
    "enlace": null,
-   "vigenteHasta": "2027-01-05T05:00:00Z"
+   "vigenteHasta": "2027-01-05T05:00:00Z",
+   "inicio": "2027-01-04T10:30:00Z",
+   "situacion": "en_curso",
+   "danos": {
+    "fallecidos": null,
+    "desaparecidos": null,
+    "heridos": null,
+    "damnificados": null,
+    "afectados": null,
+    "viviendasDestruidas": null,
+    "viviendasAfectadas": 12
+   },
+   "fuenteClase": "institucion",
+   "confirmacion": "confirmado",
+   "referencia": "agua-cortes:20",
+   "detalle": "La planta paró por turbidez y se reparte agua en camiones (ejemplo)"
   }
  ],
  "faltantes": [

@@ -3,10 +3,13 @@
 // ingreso, y se puede enviar al volver a entrar con la misma cuenta.
 import { TIPOS } from './tablero-campos.js';
 import { vistaConfig } from './tablero-config.js';
+import { esInventado } from './tablero-guardar.js';
+import { vistaCuentas } from './tablero-cuentas-vista.js';
+import { lugarDe, veces } from './tablero-cuentas-dichos.js';
 import { vistaTipo } from './tablero-lista.js';
 import { guardia } from './tablero-guardia.js';
 import { salida } from './salida.js';
-import { api, conoceLugares, h, muestraCuenta, nombresDeUbigeo, pon } from './tablero-piezas.js';
+import { api, conoceLugares, cuando, h, muestraCuenta, nombresDeUbigeo, pon } from './tablero-piezas.js';
 
 const $ = (id) => document.getElementById(id);
 const PROVISIONAL = { departments: {} };
@@ -22,6 +25,16 @@ const cx = {
     di('');
   },
 };
+
+const DE_VERDAD = [h('strong', {}, 'Aquí se escribe lo real.'), ' Los hechos externos salen de fuentes públicas y se ven en el tablero. No ponga nada interno. Lo demás sigue en demostración.'];
+const CUENTAS = [h('strong', {}, 'Modo demostración.'), ' Son inventados los datos que se cargan. Las cuentas son de verdad: si escribe un nombre o un correo, son datos personales reales.'];
+const INVENTADO = [h('strong', {}, 'Modo demostración.'), ' Solo datos inventados: no escriba nada real.'];
+/** Qué se puede escribir en lo que está abierto: depende del tipo, no solo del modo. */
+function banda(tipo) {
+  const inventado = tipo ? esInventado(cx, tipo) : cx.me.modo === 'demo';
+  $('t-demo').hidden = cx.me.modo !== 'demo';
+  pon($('t-demo'), tipo === 'cuentas' ? CUENTAS : inventado ? INVENTADO : DE_VERDAD);
+}
 
 function di(texto) {
   $('t-estado').textContent = texto || '';
@@ -106,6 +119,13 @@ function limpia() {
   pon($('t-dialogo'));
   $('t-quien').textContent = '';
   $('t-demo').hidden = true;
+  $('t-anterior').textContent = '';
+}
+
+/** Desde dónde fue el ingreso de antes: si no fue suyo, la persona es quien lo nota. */
+function diceAnterior({ usuario, ingresoAnterior: a }) {
+  if (!a || cx.me?.usuario !== usuario) return;
+  $('t-anterior').textContent = `Su ingreso anterior: ${cuando(a.en)}, ${[a.pais && lugarDe(a), a.equipo].filter(Boolean).join(', ') || 'sin más datos'}.${a.fallidos ? ` Desde entonces, ${veces(a.fallidos, 'intento fallido', 'intentos fallidos')}.` : ''} Si no fue usted, avise a quien administra.`;
 }
 
 async function entra(me) {
@@ -117,8 +137,10 @@ async function entra(me) {
   $('t-app').hidden = false;
   $('t-sesion').hidden = false;
   $('t-quien').textContent = me.usuario;
-  $('t-demo').hidden = me.modo !== 'demo';
+  banda(null);
   if (vuelve) { di(abierto.cambiado() ? 'Sesión abierta. Lo que escribió sigue aquí: vuelva a guardar.' : 'Sesión abierta.'); return; }
+  // El ingreso no lo trae, y sin él la consola sirve igual.
+  (me.ingresoAnterior === undefined ? api('me') : Promise.resolve(me)).then(diceAnterior).catch(() => {});
   await trae(prepara, (e) => sinCarga(prepara, e));
 }
 
@@ -135,7 +157,7 @@ async function prepara() {
   conoceLugares(geo);
   cx.departamentos = Object.entries(geo.departments).map(([id, etiqueta]) => ({ id, etiqueta })).sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es'));
   ponSedes(sedes.registros);
-  const tipos = [...cx.me.escribir, ...(cx.me.roles.includes('admin') ? ['config'] : [])];
+  const tipos = [...cx.me.escribir, ...(cx.me.roles.includes('admin') ? ['cuentas', 'config'] : [])];
   if (!tipos.length) {
     cx.muestra();
     pon($('t-vista'), h('h1', { tabindex: '-1' }, 'Su cuenta solo mira el tablero'), h('p', {}, 'No tiene nada que cargar aquí. ', h('a', { href: '../tablero/' }, 'Ir al tablero'), '.'));
@@ -147,17 +169,20 @@ async function prepara() {
 }
 
 /** Lo que se carga cada mañana va antes que el catálogo. */
-const preferido = (tipos) => tipos.find((t) => !['sede', 'config'].includes(t)) || tipos[0];
+const preferido = (tipos) => tipos.find((t) => !['sede', 'cuentas', 'config'].includes(t)) || tipos[0];
 
-const nombreDe = (tipo) => (tipo === 'config' ? 'Configuración' : TIPOS[tipo].titulo);
+/** Las pestañas de quien administra, que no son datos por cargar. */
+const PROPIAS = { cuentas: ['Cuentas', vistaCuentas], config: ['Configuración', vistaConfig] };
+const nombreDe = (tipo) => (PROPIAS[tipo] ? PROPIAS[tipo][0] : TIPOS[tipo].titulo);
 
 /** Cambia de pestaña. La anterior sigue a la vista, y marcada, hasta que la nueva se dibuja. */
 async function abre(tipo) {
   if (!(await abierto.deja())) return;
   const dibuja = async () => {
-    if (tipo === 'config') await vistaConfig($('t-vista'), cx);
+    if (PROPIAS[tipo]) await PROPIAS[tipo][1]($('t-vista'), cx);
     else await vistaTipo($('t-vista'), cx, tipo);
     actual = tipo;
+    banda(tipo);
     history.replaceState(history.state, '', `#${tipo}`);
     for (const b of $('t-tipos').children) b.toggleAttribute('aria-current', false);
     $('t-tipos').querySelector(`[data-tipo="${tipo}"]`).setAttribute('aria-current', 'true');

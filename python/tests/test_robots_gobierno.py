@@ -29,7 +29,7 @@ import pytest
 from conftest import ROOT
 from test_cenepred_escenario import _list as lista_cenepred
 
-from enso import cenepred_escenario, observatory, reach, registry
+from enso import cenepred_escenario, observatory, reach, registry, senamhi_copia
 from enso.fetch import Fetcher
 from enso.reach import Robots
 from enso.tablero import externo
@@ -124,6 +124,8 @@ PUERTAS_FIJAS = {
     "escenario por distrito (CENEPRED)": (lambda c, tmp: build_escenario_distritos.download(c, tmp, "102"), 2),
     "límites (INDECI)": (lambda c, tmp: build_limites._download_indeci(c), len(build_limites.INDECI_LAYERS)),
     "lugares (IDEP)": (lambda c, tmp: build_lugares.download(c, pause=0), 2 * len(build_lugares.LAYERS)),
+    "API con clave (SENAMHI)": (lambda c, tmp: senamhi_copia.copia(c, Robots(c), "inventada1", espera=lambda s: None),
+                                len(senamhi_copia.RUTAS)),
 }
 APACHE = "<h1>Forbidden</h1><p>You don't have permission to access /robots.txt on this server.</p>"
 NEGATIVAS = {
@@ -429,6 +431,7 @@ LEEN_ROBOTS = {
     "enso/registry.py": "-:3 _counted.exempt:1 _hop:1 _published.rec:1 _recent:1 build:7 channels_for:1 "
                         "geoblock:2 restrictions:6 robots_verdict:9 robots_verdict.read_before:3 url_robots:4 "
                         "validate:9",
+    "enso/senamhi_copia.py": "-:2 copia:3 pedidor:2 pedidor.pide:4",
     "tools/build_aguas.py": "-:1 download:5",
     "tools/build_capas_mapa.py": "-:1 download_blocks:4",
     "tools/build_escenario_distritos.py": "-:1 download:2 download.get:2",
@@ -443,12 +446,13 @@ LEEN_ROBOTS = {
     "tools/cosecha_historico.py": "host:1",
     "tools/godas_d20_climatology.py": "-:1 _refused:3 fetch_month:7 main:6",
     "tools/peru_collector.py": "-:1 Session.__init__:4 carry_forward:1 collect:8 fetch:12 robots_disallowed:2 "
-                               "url_info:1",
+                               "senamhi_con_clave:1 url_info:1",
     "tools/prepare_site.py": "-:1",
     "tools/probe_feeds.py": "-:1 Probe.__init__:2 Probe.get:2",
     "tools/probe_sources.py": "-:4 _not_requested:9 _put:9 from_n8n_index:5 from_n8n_report:5 from_peru_index:4 "
                               "from_vantage_file:1 probe:3 probe.one:12",
     "tools/registry_restrict.py": "_asks_more:2 _looser:6 _rank:2 _relaxed:2",
+    "tools/senamhi_clave.py": "-:1 prueba:1",
     "tools/scrape_ladder.py": "-:3 _ShortTimeout.get:1 browser_step:14 browser_step.allowed:9 "
                               "browser_step.paced:3 http_step:7 run:24",
 }
