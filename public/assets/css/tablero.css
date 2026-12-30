@@ -904,7 +904,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-ir { min-height: 44px; display: grid; place-items: center end; }
 }
 @media screen and (max-width: 719px) {
-  .tb-nav:not(.tb-nav-pub) a { flex: 1 1 auto; padding: 0.4rem 0.2rem; font-size: 0.78rem; min-width: min-content; }
+  .tb-nav:not(.tb-nav-pub) { flex-wrap: wrap; } .tb-nav:not(.tb-nav-pub) a { flex: 1 1 auto; padding: 0.4rem 0.2rem; font-size: 0.78rem; min-width: min-content; }
   .tb-p4 .tb-filas > li { flex-wrap: wrap; gap: 0; }
   .tb-ir { width: 100%; }
 }
