@@ -6,11 +6,11 @@ import { mapaPais } from '../mapa.js';
 import { enlace } from '../piezas.js';
 import { fechaConAno, fechaCorta } from '../tiempo.js';
 import { cambio, comparar, deCuando, enMercados, fuente, motivoDe, SIN } from './alimentos-ficha.js';
-import { capa, conjuntoDe, conRango, COSTO, CRITICO, cuesta, deQuienDepende, DICHO, enConjunto, enCuantos, enLata, enLimite, laVista, lista, losDelLimite, lugar, motivo, nivelConjunto, NOMBRE_COSTO, pct, porCiudad, precio, primeros, sinColor, sinCosto, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
+import { capa, conjuntoDe, conRango, COSTO, CRITICO, cuesta, deCuanto, deQuienDepende, DICHO, enConjunto, enCuantos, enLata, enLimite, laVista, lista, losDelLimite, lugar, motivo, nivelConjunto, NOMBRE_COSTO, pct, porCiudad, precio, primeros, sinColor, sinCosto, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
 
 // --- Variaciones críticas -------------------------------------------------------------------------------------------------
 
-const nombres = (vista, l, cifra = true) => l.map((o, k) => html`${k ? (k === l.length - 1 ? ' y ' : ', ') : ''}${comparar(vista, o.departamento, DEP_NAMES[o.departamento])}${cifra ? ` (${pct(o.cambio)})` : ''}`);
+const nombres = (vista, l, cifra = true) => l.map((o, k) => html`${k ? (k === l.length - 1 ? ' y ' : ', ') : ''}${comparar(vista, o.departamento, DEP_NAMES[o.departamento])}${cifra ? ` (${deCuanto(o)})` : ''}`);
 const otros = (c) => nombres(vistaDe(c), c.otros);
 /** Un alimento que se dispara no vuelve crítico a todo el departamento: cada tarjeta dice las dos cosas. */
 function juicio(doc, codigo) {
@@ -30,19 +30,19 @@ function enTotal(doc) {
   const cuantos = ['ningún departamento', 'un departamento'][criticos.length] ?? `${criticos.length} departamentos`, callados = sinCosto(doc);
   const tambien = resto.length ? html` También en nivel crítico, desde ${CRITICO}\u00a0%: ${nombres(COSTO, resto)}.` : ` Nivel crítico: desde ${CRITICO}\u00a0%.`;
   const vigila = vigilancia.length > 4 ? `otros ${vigilancia.length}, en el mapa` : nombres(COSTO, vigilancia);
-  return [html`${NOMBRE_COSTO}: ${cuantos} en nivel crítico. Mayor variación mensual: ${nombres(COSTO, juntos.map(([departamento]) => ({ departamento })), false)}`, html`${juntos.length > 1 ? lista(juntos.map(([c, y]) => `${DEP_NAMES[c]}: ${cuesta(y)}`)) : cuesta(x)}.${juntos.length > 1 ? '' : encarece(x)}${tambien} ${deQuienDepende(doc)} ${losDelLimite(doc)}${vigilancia.length ? html` En vigilancia, desde ${VIGILA}\u00a0%: ${vigila}.` : ''}${callados.length ? html` <b>Son ${enCuantos(doc)} departamentos con dato. Sin precio suficiente: ${lista(callados)}.</b>` : ''}`];
+  return [html`${NOMBRE_COSTO}: ${cuantos} en nivel crítico. Mayor variación mensual: ${nombres(COSTO, juntos.map(([departamento]) => ({ departamento })), false)}`, html`${juntos.length > 1 ? '' : `${cuesta(x)}.${encarece(x)}`}${tambien} ${deQuienDepende(doc)} ${losDelLimite(doc)}${vigilancia.length ? html` En vigilancia, desde ${VIGILA}\u00a0%: ${vigila}.` : ''}${callados.length ? html` <b>Son ${enCuantos(doc)} departamentos con dato. Sin precio suficiente: ${lista(callados)}.</b>` : ''}`];
 }
 /** Lo que casi todos comen, sube y además llega menos a Lima; y lo básico que una ciudad dejó de reportar. */
 const callan = (l) => (l.length ? `Alimentos básicos sin precio reportado en diciembre, por verificar: ${lista(l.map((x) => `${lista(x.alimentos.map((n) => n.toLowerCase()))} en ${x.ciudad || DEP_NAMES[x.departamento]}`))}.` : '');
 function enRiesgo({ alimentos: [a, ...mas], callan: l }) {
   const tambien = mas.length ? ` También ${lista(mas.map((x) => `${x.alimento.toLowerCase()} (precio ${pct(x.mes)}, ingreso a Lima ${pct(x.ingreso)})`))}.` : '';
-  return [html`Alimento básico en riesgo: ${comparar(vistaDe(a), '', a.alimento)}. Precio al consumidor, variación mensual`, `Lo consume el ${Math.round(a.hogares)}\u00a0% de los hogares del Perú y su ingreso a los mercados mayoristas de Lima fue ${pct(-a.ingreso).slice(1)} menor que en noviembre.${tambien} ${callan(l)}`];
+  return [html`Alimento básico en riesgo: ${comparar(vistaDe(a), '', a.alimento)}. Precio al consumidor, variación mensual`, `Llega a Lima ${pct(-a.ingreso).slice(1)} menos que en noviembre.${tambien} ${callan(l)}`];
 }
 const DICE = {
   conjunto: (c, doc) => enTotal(doc),
   riesgo: (c, doc) => enRiesgo(doc.riesgo),
   precio: (c, doc) => [enLugar(c), html`${paso(c)}. El precio mayorista subió ${pct(c.mayorista).slice(1)}.${delDia(doc, c.departamento)}${juicio(doc, c.departamento)}`],
-  carne: (c, doc) => [enLugar(c), html`De ${soles(c.de)} a ${soles(c.a)} por kilo, promedio de diciembre frente al 18 al 30 de noviembre. El ${fechaCorta(c.hasta[0])} costaba ${soles(c.hasta[1])}.${c.otros.length ? html` También sube en ${otros(c)}.` : ''}${juicio(doc, c.departamento)}`],
+  carne: (c, doc) => [enLugar(c), html`De ${soles(c.de)} a ${soles(c.a)} por kilo, promedio de diciembre frente al 18 al 30 de noviembre. El ${fechaCorta(c.hasta[0])} costaba ${soles(c.hasta[1])}.${c.otros.length ? html` También sube 20\u00a0% o más en ${otros(c)}.` : ''}${juicio(doc, c.departamento)}`],
   envio: (c, doc) => [html`${c.alimento}: ingreso a los mercados mayoristas de Lima, variación anual`, html`${fmtNumber(c.toneladas)}\u00a0t del 1 al ${fechaCorta(fuente(doc, 'lima').datosHasta)}: ${fmtNumber(c.menos)} menos que en los mismos días del año anterior.${c.otros.length ? html` Menor envío desde ${otros(c)}.` : ''} Un menor ingreso no demuestra escasez.`],
 };
 /** Con un departamento en nivel crítico, su tarjeta no se quita. Va con su motivo y no con ``gravedad: 2``, que en «Personalizar» diría «está en rojo». */
@@ -81,7 +81,7 @@ const muestra = (clase, texto) => html`<li><span><i class="${clase}"></i>${texto
 const leyenda = (v) => html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa">${TONOS[v.tipo].map((t, k) => muestra(`tb-m-t${v.tipo === 'conjunto' ? TONO_CONJUNTO[k] : k}`, t)).reverse()}${muestra('tb-m-sd', 'Sin dato')}</ul>`;
 
 const NOTA = {
-  conjunto: (doc) => `Color más intenso: subió más lo que gasta una persona para comer lo mismo que en noviembre. Suma los ${conRango(doc)} alimentos de consumo habitual en cada departamento, según lo que ahí se consume (INEI, Enaho 2025). No incluye pan ni comidas fuera del hogar. Criterio del equipo, no un nivel oficial.`,
+  conjunto: () => 'Criterio del equipo, no un nivel oficial.',
   precio: (doc, v) => [`Mercados minoristas de ${doc.ciudades} ciudades. La cifra es el cambio en %.`, ...porCiudad(doc, v), hayNoviembreCorto(doc, v) ? 'Noviembre se cuenta desde el 18; en Lima, completo.' : ''].filter(Boolean).join(' '),
   envio: (doc, v) => `Mercados mayoristas de Lima, del 1 al ${fechaCorta(fuente(doc, 'lima').datosHasta)}. Sin color: no figura ${v.alimento.toLowerCase()} entre lo que más envía a Lima. No es toda su producción ni lo que se vende en otros lugares.`,
 };
@@ -171,9 +171,9 @@ export function departamento({ doc, depto, ahora }) {
 
 export const metodo = (doc) => html`<details class="ali-metodo"><summary>Cómo se elige y se calcula, y de dónde sale</summary><dl>
   <dt>Variaciones críticas</dt><dd>Precio: las dos mayores alzas del mes, de ciudades y alimentos distintos, desde 30\u00a0%, con 5 registros o más en cada mes y confirmadas al por mayor con 20\u00a0% o más. Carne: la mayor alza del mes, desde 20\u00a0% y con 5 días o más en cada mes. Lima: el alimento de 10 000 toneladas o más que más cayó en un año, desde 15\u00a0%. Si ninguno alcanza el umbral, la tarjeta no se muestra.</dd>
-  <dt>${NOMBRE_COSTO}</dt><dd>Cuánto cuesta comprar en diciembre los mismos kilos de alimentos básicos que en noviembre. Son los que la mayoría de familias compra de forma habitual, como papa, arroz, cebolla, huevos y pollo; la lista cambia en cada departamento. Se siguen porque su alza llega a muchos hogares, que dejan de comprarlos poco y gastan más. Crítico desde ${CRITICO}\u00a0% en un mes, el corte que el Programa Mundial de Alimentos llama «alto»; en vigilancia desde ${VIGILA}\u00a0%. Entra a la lista lo que consumió al menos la mitad de los hogares en los 15 días que registra la encuesta, y se exige el precio de 4 de cada 5. No es la canasta básica del INEI.</dd>
+  <dt>${NOMBRE_COSTO}</dt><dd>Cuánto cuesta comprar en diciembre los mismos kilos de alimentos básicos que en noviembre. Son los que la mayoría de familias compra de forma habitual, como papa, arroz, cebolla, huevos y pollo; la lista cambia en cada departamento. Se siguen porque su alza llega a muchos hogares, que dejan de comprarlos poco y gastan más. Crítico desde ${CRITICO}\u00a0% en un mes, el corte que el Programa Mundial de Alimentos llama «alto»; en vigilancia desde ${VIGILA}\u00a0%. Entra a la lista lo que consumió al menos la mitad de los hogares en los 15 días que registra la encuesta, y se exige el precio de 4 de cada 5: suman ${conRango(doc)} alimentos según el departamento (INEI, Enaho 2025), sin pan ni comidas fuera del hogar. Los precios son del SIEA y, para las carnes, del SISAP. Si se usan solo los precios diarios del SISAP, Apurímac, Huancavelica, Junín y Piura también son críticos, con un alza algo menor, de 13 a 14\u00a0%; de La Libertad y Tacna falta ese contraste. No es la canasta básica del INEI.</dd>
   <dt>Alimento básico en riesgo y sin reporte</dt><dd>En riesgo: alimento de consumo habitual que se encarece y a la vez llega menos a Lima, señal de una posible menor oferta. Aparece si el precio sube 10\u00a0% o más en el mes y el ingreso cae 5\u00a0% o más. Sin reporte: dejó de tener precio en una ciudad que sí reporta otros alimentos; hay que verificar si falta el producto o solo el dato.</dd>
   <dt>Mapa de un alimento</dt><dd>El cambio del mes en cada departamento; si tiene varias ciudades con precio, la que queda en la mitad. Entran los alimentos con ese dato en cinco departamentos o más.</dd>
-  <dt>Producción</dt><dd>Solo cultivos de consumo alimentario: sin los de exportación o industria (aceituna, arándano, café, cacao, espárrago, algodón), sin pastos y sin crianza.</dd>
+  <dt>Producción</dt><dd>Cultivos que se comen: sin aceituna, arándano, café, cacao, espárrago, algodón, pastos ni crianza. Sí cuentan otros que también se exportan o van a la industria, como uva, palta, mango y caña de azúcar.</dd>
   <dt>Fuentes</dt><dd>${doc.fuentes.map((f) => html`${enlace(f.url, f.institucion)} (al ${fechaConAno(f.datosHasta, Date.now())}). `)}</dd></dl>
   <p>Es una foto extraída el ${fechaCorta(doc.extraido)}: diciembre sigue abierto y sus promedios pueden cambiar.</p></details>`;

@@ -79,7 +79,7 @@ MAPA, TARJETAS, LISTA = (f"[data-seccion=ali-{x}]" for x in ("mapa", "criticas",
 
 @pytest.mark.browser
 def test_tocar_el_departamento_de_una_tarjeta_compara_ese_alimento_en_el_mapa(pagina):
-    page = pagina(ahora=EL_30)
+    page = pagina("/costo", ahora=EL_30)
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Costo mensual de alimentos básicos por persona, por departamento")
     page.locator(f"{TARJETAS} li", has_text="Papa en Jaén").locator("button", has_text="Cajamarca").click()
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Papa: precio al consumidor, por departamento")
@@ -90,7 +90,7 @@ def test_tocar_el_departamento_de_una_tarjeta_compara_ese_alimento_en_el_mapa(pa
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Papa: precio al consumidor, por departamento")
     page.locator(f"{MAPA} path[data-depto='20']").click()
     expect(page.locator(".ali-depto h2")).to_have_text("Piura")
-    page.locator(f"{MAPA} button", has_text="Mapa general").click()
+    page.locator(f"{MAPA} button", has_text="Costo general").click()
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Costo mensual de alimentos básicos por persona, por departamento")
 
 
@@ -103,6 +103,21 @@ def test_el_departamento_critico_en_conjunto_abre_su_mapa_y_el_selector_guarda_e
     page.locator(f"{MAPA} select[name=vista]").select_option("arroz-a-lima")
     expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Arroz que cada departamento envía a Lima")
     assert page.evaluate("document.activeElement.name") == "vista"
+
+
+@pytest.mark.browser
+def test_abre_en_el_alimento_que_mas_subio_y_tocar_otro_trae_su_ficha(pagina):
+    page = pagina(ahora=EL_30)
+    expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Papa: precio al consumidor, por departamento")
+    page.locator(f"{LISTA} select[name=orden]").select_option("lima")
+    assert page.evaluate("document.activeElement.name") == "orden"
+    expect(page.locator(f"{LISTA} tbody tr").first).to_contain_text("Arroz")
+    page.locator(f"{LISTA} tbody button", has_text="Cebolla").click()
+    expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Cebolla: precio al consumidor, por departamento")
+    expect(page.locator(".ali-alimento h2")).to_have_text("Cebolla")
+    page.locator("select[name=alimento]").select_option("Pescado bonito")  # sin mapa: solo hay precio en Lima y Callao
+    expect(page.locator(".ali-alimento h2")).to_have_text("Pescado bonito")
+    expect(page.locator(f"{MAPA} .ali-capa")).to_have_text("Cebolla: precio al consumidor, por departamento")
 
 
 @pytest.mark.browser
@@ -123,10 +138,11 @@ def test_cada_tarjeta_abre_su_nota_dentro_de_la_ventana_y_escape_la_cierra(pagin
 @pytest.mark.browser
 def test_con_la_pestana_abierta_pasa_a_atrasado_sin_recargar(pagina):
     page = pagina(ahora=EL_30)
-    expect(page.locator(".ali-frase")).not_to_contain_text("sin actualizar")
+    expect(page.locator(".tb-cab:visible h1")).to_have_text("Alimentos: reporte al 28 dic 2026")
+    expect(page.locator(".ali-frase")).not_to_contain_text("Sin actualizar")
     page.clock.set_fixed_time(datetime(2027, 1, 9, 15, tzinfo=timezone.utc))
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
-    expect(page.locator(".ali-frase")).to_contain_text("Al 28 dic, sin actualizar desde entonces")
+    expect(page.locator(".ali-frase")).to_contain_text("Sin actualizar desde entonces. Precio al 28 dic.")
     expect(page.locator(TARJETAS)).to_contain_text("Atrasado")
 
 
@@ -144,7 +160,7 @@ def test_lo_de_arriba_entra_en_la_pantalla_y_nada_se_sale(pagina, ancho, alto):
 @pytest.mark.parametrize("modo", MODOS)
 @pytest.mark.parametrize("estilo", [None, *ESTILOS])
 def test_se_lee_en_cada_estilo(pagina, estilo, modo):
-    for resto in ("", "/20/presion", "/06/papa"):
+    for resto in ("", "/20/costo", "/06/papa"):
         page = pagina(resto, estilo={"estilo": estilo, "modo": modo}, alto=1500)  # la lista entera a la vista: lo que un cuadro recorta no se puede medir
         page.evaluate("async () => { await document.fonts.ready; }")
         page.locator(".ali-metodo summary").click()
@@ -220,7 +236,7 @@ FALTAN = "Sin dato: Amazonas, Áncash, Cusco, Puno, San Martín y Tumbes."
 @pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (1366, 600), (390, 844)])
 def test_los_departamentos_sin_dato_se_leen_al_abrir_sin_desplazarse(pagina, ancho, alto):
     page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
-    frase = page.locator(".ali-frase")
+    frase = page.locator(".ali-titulo")
     expect(frase).to_contain_text(FALTAN)
     caja = frase.bounding_box()
     assert caja["y"] >= 0 and caja["y"] + caja["height"] <= alto
@@ -243,7 +259,7 @@ def test_cada_boton_y_cada_vista_hace_lo_que_dice(pagina, ancho, alto):
     page = pagina(ahora=EL_30, ancho=ancho, alto=alto)
     fallas = []
     page.on("pageerror", lambda e: fallas.append(str(e)))
-    vista, depto = page.locator("select[name=vista]"), page.locator("select[name=depto]")
+    vista, depto, alimento = (page.locator(f"select[name={x}]") for x in ("vista", "depto", "alimento"))
     botones = page.locator(f"{TARJETAS} button[data-vista], {LISTA} button[data-vista]")
     for i in range(botones.count()):
         boton = botones.nth(i)
@@ -255,6 +271,9 @@ def test_cada_boton_y_cada_vista_hace_lo_que_dice(pagina, ancho, alto):
     for v in vista.locator("option").evaluate_all("l => l.map((o) => o.value)"):
         vista.select_option(v)
         expect(page.locator(f"{MAPA} path[data-depto]")).to_have_count(25)
+    for n in alimento.locator("option").all_inner_texts():
+        alimento.select_option(label=n)
+        expect(page.locator(".ali-alimento h2")).to_have_text(n)
     for d in depto.locator("option").all_inner_texts():
         depto.select_option(label=d)
         expect(page.locator(".ali-depto h2")).to_have_text(d)

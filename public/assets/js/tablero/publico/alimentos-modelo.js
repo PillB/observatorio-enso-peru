@@ -155,6 +155,8 @@ export function porCiudad(doc, v) {
 
 /** El lugar en palabras y el departamento que abre el mapa. «Jaén (Cajamarca)», «Piura». */
 export const lugar = (c) => (c.ciudad && c.ciudad !== DEP_NAMES[c.departamento] ? [`${c.ciudad} (`, c.departamento, ')'] : ['', c.departamento, '']);
+/** Pasar a cero en un registro no prueba que no salió nada: se dice como lo dice el mapa. */
+export const deCuanto = (o) => (o.sinRegistro ? 'sin registro este año' : pct(o.cambio));
 export const vistaDe = (c) => clave(c.alimento) + (c.tipo === 'envio' ? '-a-lima' : '');
 // --- La dirección -----------------------------------------------------------------------------------------------------------------
 

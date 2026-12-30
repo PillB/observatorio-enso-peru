@@ -5,7 +5,7 @@ import { suma } from '../explica.js';
 import { HORA } from '../tiempo.js';
 import { revisa, revisaMapa } from './alimentos-documento.js';
 import { direccion, pedido, primero, vistaDe } from './alimentos-modelo.js';
-import { estaSemana, fichaDeAlimento, titular } from './alimentos-ficha.js';
+import { estaSemana, fichaDeAlimento, sello, titular } from './alimentos-ficha.js';
 import { nota } from './alimentos-notas.js';
 import { departamento, metodo, secciones } from './alimentos-vistas.js';
 import { pide } from './dengue-geo.js';
@@ -91,7 +91,8 @@ export async function montar(caja, { resto, anota, vista }) {
   const geo = { pais: null, falla: '' }, llegaElMapa = pideMapa(geo), doc = revisa(await pide('assets/tablero/alimentos/precios.json'));
   if (!caja.isConnected) return;
   const { depto, vista: elegida } = pedido(resto, doc), e = { caja, doc, geo, anota, vista, elegida, marcado: elegida && depto, depto: depto || primero(doc), ficha: '', orden: 'precio', ahora: Date.now(), puesto: {} };
-  caja.innerHTML = String(html`<header class="ali-titulo"></header><section class="ali-semana tb-panel"></section><div class="ali-arriba"></div><section class="ali-alimento"></section><section class="ali-depto"></section>${metodo(doc)}`);
+  caja.innerHTML = String(html`<header class="ali-titulo"></header><div class="ali-arriba"></div><section class="ali-semana tb-panel"></section><section class="ali-alimento"></section><section class="ali-depto"></section>${metodo(doc)}`);
+  $('.tb-cab h1', caja.parentElement).textContent = sello(doc);
   vista.dibuja($('.ali-arriba', caja), ({ visibles }) => secciones(e, visibles));
   suma('alimentos', (tipo) => nota(doc, tipo));
   pinta(e);

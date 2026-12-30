@@ -3,7 +3,6 @@
 [data-subpestana=alimentos] h2 { font-size: 1.15rem; white-space: normal; }
 [data-subpestana=alimentos] h3 { font-size: 1rem; }
 [data-subpestana=alimentos] ul { list-style: none; margin: 0; padding: 0; }
-[data-subpestana=alimentos] .ali-frase { font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
 [data-subpestana=alimentos] .ali-titulo p { margin: 0; }
 [data-subpestana=alimentos] .ali-semana { margin: 0; gap: 0.2rem; }
 [data-subpestana=alimentos] .ali-semana p { margin: 0; font-size: 0.88rem; }
@@ -35,6 +34,8 @@
 [data-subpestana=alimentos] .ali-critica p { grid-column: 1 / -1; margin: 0; color: var(--fg-2); font-size: 0.85rem; }
 [data-subpestana=alimentos] .ali-critica .tb-link { display: inline; }
 [data-subpestana=alimentos] .ali-cifra { align-self: center; font-size: 1.9rem; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+[data-subpestana=alimentos] .ali-tabla :is(th, td) .ali-aprieta, [data-subpestana=alimentos] .ali-tabla .ali-alivia { white-space: nowrap; }
+[data-subpestana=alimentos] .ali-tabla th small { display: block; }
 [data-subpestana=alimentos] .ali-aprieta { color: var(--fg); font-weight: 700; }
 [data-subpestana=alimentos] .ali-alivia { color: var(--fg-2); }
 [data-subpestana=alimentos] .ali-mandos { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; align-items: center; min-width: 0; }
@@ -65,7 +66,7 @@
 @media (min-width: 500px) { [data-subpestana=alimentos] .ali-tabla td small { white-space: nowrap; } }
 
 /* En una pantalla de escritorio lo de arriba entra sin desplazarse: la lista se recorre dentro de su cuadro. */
-@media screen and (min-width: 1100px) and (min-height: 600px) { [data-subpestana=alimentos] .ali-arriba { height: clamp(34rem, 100dvh - 17rem, 62rem); } [data-subpestana=alimentos] :is(.ali-corre, .tb-mapa-caja) { min-height: 0; max-height: none; } [data-subpestana=alimentos] .ali-arriba .tb-panel:not(.tb-plegada) { overflow: auto; } }
+@media screen and (min-width: 1100px) and (min-height: 600px) { [data-subpestana=alimentos] .ali-arriba { height: clamp(34rem, 100dvh - 10rem, 62rem); } [data-subpestana=alimentos] :is(.ali-corre, .tb-mapa-caja) { min-height: 0; max-height: none; } [data-subpestana=alimentos] .ali-arriba .tb-panel:not(.tb-plegada) { overflow: auto; } }
 /* El menú va en el renglón del título, como en «Cómo amaneció»: deja más alto para el mapa y la lista. */
 @media screen and (min-width: 1100px) { .tb-cab:has(~ [data-subpestana=alimentos]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; } .tb-cab:has(~ [data-subpestana=alimentos]) .tb-cab-2 { flex: 1 1 auto; margin: 0; } }
 @media print { [data-subpestana=alimentos] :is(.ali-arriba, .tb-suya, .tb-cols) { display: block; height: auto; } [data-subpestana=alimentos] :is(.tb-panel, .ali-corre) { flex: none; height: auto; max-height: none; min-height: 0; overflow: visible; } [data-subpestana=alimentos] .tb-mapa-caja { height: 28rem; } }

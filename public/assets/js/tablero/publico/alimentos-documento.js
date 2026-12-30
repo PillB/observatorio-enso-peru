@@ -41,7 +41,7 @@ function produccion(p, donde) {
 }
 
 function departamento(d) {
-  exige(Array.isArray(d.alimentos) && d.alimentos.every((x) => x.n), `los alimentos de ${DEP_NAMES[d.codigo]} vienen de otra forma`);
+  exige(d.alimentos.every((x) => x.n), `los alimentos de ${DEP_NAMES[d.codigo]} vienen de otra forma`);
   exige(new Set(d.alimentos.map((x) => x.n)).size === d.alimentos.length, `${DEP_NAMES[d.codigo]} repite un alimento`);
   exige(!d.conjunto || (['cambio', 'costo', 'mas'].every((k) => Number.isFinite(d.conjunto[k])) && Array.isArray(d.conjunto.empuja)), `el conjunto de ${DEP_NAMES[d.codigo]} vino incompleto`);
   exige(d.hasta === undefined || esFecha(d.hasta), `${DEP_NAMES[d.codigo]} no dice bien hasta qué día llegan sus precios`);
@@ -71,9 +71,12 @@ function motivos(doc) {
   exige((doc.hechos ?? []).every(conFuente), 'un hecho de la semana vino sin fuente o sin fecha');
 }
 
+/** Las cifras que cada tarjeta escribe además de su cambio. */
+const ESCRIBE = { precio: ({ de, a, mayorista, registros }) => [de, a, mayorista, registros?.[0], registros?.[1]], carne: ({ de, a, hasta, registros }) => [de, a, Date.parse(hasta?.[0]), hasta?.[1], registros?.[0], registros?.[1]], envio: ({ toneladas, menos, mes, precio, envios }) => [toneladas, menos, mes, precio, ...(envios ?? [null]).flatMap((e) => [e?.hoy, e?.antes])] };
 /** Una variación sin su cifra o de un lugar que no existe no se dibuja a medias. */
 function critica(c) {
   exige(TIPOS.includes(c.tipo) && c.id && c.alimento && Number.isFinite(c.cambio), 'una variación crítica vino incompleta');
+  exige(ESCRIBE[c.tipo](c).every(Number.isFinite), `a la variación de «${c.alimento}» le falta una de sus cifras`);
   const lugares = [...(c.tipo === 'envio' ? c.envios : [c]), ...(c.otros ?? [])];
   exige(lugares.every((x) => esDepto(x.departamento)), `«${c.alimento}» nombra un departamento que no existe`);
 }
@@ -86,8 +89,12 @@ function riesgo(r) {
 }
 
 /** Quiénes enviaron menos, del que más toneladas quitó al que menos: sale de los envíos, y así no se queda fuera uno que pasó a cero. */
-const menosEnvian = (envios) => envios.filter((e) => e.hoy < e.antes).sort((a, b) => a.hoy - a.antes - (b.hoy - b.antes)).slice(0, 3).map((e) => ({ departamento: e.departamento, cambio: 100 * (e.hoy / e.antes - 1) }));
-const conSusEnvios = (c) => (c.tipo === 'envio' ? { ...c, otros: menosEnvian(c.envios) } : c);
+const menosEnvian = (envios) => envios.filter((e) => e.hoy < e.antes).sort((a, b) => a.hoy - a.antes - (b.hoy - b.antes)).map((e) => ({ departamento: e.departamento, cambio: 100 * (e.hoy / e.antes - 1), sinRegistro: !e.hoy }));
+/** Los demás donde esa carne sube tanto como la tarjeta dice: salen de sus precios, y así no falta uno. */
+const DESDE = 20;
+const tambienSube = (c, deptos) => deptos.filter((d) => d.codigo !== c.departamento).map((d) => ({ departamento: d.codigo, cambio: numero(d.alimentos.find((x) => x.n === c.alimento)?.mes) ?? 0 })).filter((x) => x.cambio >= DESDE).sort((a, b) => b.cambio - a.cambio);
+const OTROS = { precio: () => undefined, carne: tambienSube, envio: (c) => menosEnvian(c.envios) };
+const conLosDemas = (c, deptos) => ({ ...c, otros: OTROS[c.tipo](c, deptos) });
 
 const conFecha = (f, id) => exige(f && esFecha(f.datosHasta) && f.maxDias > 0, `la fuente «${id}» no trae hasta qué día llega`);
 
@@ -103,7 +110,8 @@ function fechas({ extraido, fuentes }) {
 
 /** Una lista vacía bien formada se leería como «no subió nada». */
 function conContenido({ alimentos, departamentos }) {
-  const nombres = new Set(departamentos.flatMap((d) => (d.alimentos ?? []).map((x) => x.n))), ajenos = alimentos.filter((x) => !nombres.has(x.n)).map((x) => x.n);
+  for (const d of departamentos) exige(Array.isArray(d.alimentos), `los alimentos de ${DEP_NAMES[d.codigo]} vienen de otra forma`);
+  const nombres = new Set(departamentos.flatMap((d) => d.alimentos.map((x) => x.n))), ajenos = alimentos.filter((x) => !nombres.has(x.n)).map((x) => x.n);
   exige(alimentos.length, 'la lista de alimentos vino vacía');
   exige(departamentos.some((d) => d.conjunto), 'ningún departamento trae el costo de sus alimentos básicos');
   exige(!ajenos.length, `la lista nombra ${ajenos.join(', ')}, que no está en ningún departamento`);
@@ -120,7 +128,8 @@ export function revisa(doc) {
   riesgo(doc.riesgo);
   doc.alimentos.forEach(ficha);
   motivos(doc);
-  return { ...doc, hechos: doc.hechos ?? [], criticas: doc.criticas.map(conSusEnvios), porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos: doc.departamentos.map(departamento) };
+  const departamentos = doc.departamentos.map(departamento);
+  return { ...doc, hechos: doc.hechos ?? [], criticas: doc.criticas.map((c) => conLosDemas(c, departamentos)), porCiudad: doc.porCiudad ?? {}, alimentos: doc.alimentos.map((x) => ({ ...conCifras(x, ['precio', 'mes', 'anual']), semana: semana(x.semana) })), departamentos };
 }
 
 /** El mapa del país, o un error: con otra forma, el dibujo fallaría más tarde y nadie lo atraparía. */

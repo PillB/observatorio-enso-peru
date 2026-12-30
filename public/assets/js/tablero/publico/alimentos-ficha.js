@@ -25,11 +25,12 @@ export const motivoDe = ({ motivo: m } = {}) => (m ? html`<small class="ali-moti
 
 // --- El sello ----------------------------------------------------------------------------------------------------------------
 
-/** El título sale del día del último precio y no del reloj de quien mira. La fuente da el día, no la hora. */
+/** El título de la página: el día del último precio y no el reloj de quien mira. La fuente da el día, no la hora. */
+export const sello = (doc) => { const dia = fuente(doc, 'precio').datosHasta; return `Alimentos: reporte al ${fechaCorta(dia)} ${dia.slice(0, 4)}`; };
+/** Debajo, hasta dónde llega cada fuente y quién no tiene dato. */
 export function titular({ doc, ahora }) {
-  const f = fuente(doc, 'precio'), callados = sinCosto(doc), al = (id) => fechaCorta(fuente(doc, id).datosHasta);
-  return html`<h2 class="ali-frase">Reporte al ${fechaCorta(f.datosHasta)} ${f.datosHasta.slice(0, 4)}${vigente(f, ahora) ? '' : html` <span class="ali-viejo">Sin actualizar desde entonces.</span>`}</h2>
-    <p class="tb-nota">Ingreso a Lima al ${al('lima')}. Producción al ${al('produccion')}, preliminar.${callados.length ? html` <b>Sin dato de precio suficiente: ${lista(callados)}.</b>` : ''}</p>`;
+  const callados = sinCosto(doc), al = (id) => fechaCorta(fuente(doc, id).datosHasta);
+  return html`<p class="tb-nota ali-frase">${vigente(fuente(doc, 'precio'), ahora) ? '' : html`<b class="ali-viejo">Sin actualizar desde entonces.</b> `}Precio al ${al('precio')}. Ingreso a Lima al ${al('lima')}. Producción al ${al('produccion')}, preliminar.${callados.length ? html` <b>Sin dato: ${lista(callados)}.</b>` : ''}</p>`;
 }
 
 // --- Esta semana ----------------------------------------------------------------------------------------------------------------

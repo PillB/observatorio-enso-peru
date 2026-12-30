@@ -3,7 +3,11 @@
 Página pública `#/publico/alimentos`. En el menú va entre «Cómo amaneció» y «Lo que viene». Solo trata de alimentos: precio, ingreso a
 Lima y producción. **Los umbrales y los tonos son criterio del equipo, no de una institución.**
 
-Son tres secciones, una al lado de otra: variaciones críticas, mapa y alimentos que más subieron. Debajo va el detalle de un departamento.
+**El título es el sello:** «Alimentos: reporte al 28 dic 2026». Sale de `datosHasta` de la fuente de precio y no del reloj de quien mira. La fuente da el
+día, no la hora. Debajo van la fecha de las otras series y los departamentos sin dato.
+
+Son tres secciones, una al lado de otra: variaciones críticas, mapa y precio y abastecimiento por alimento. Debajo van lo de esta semana, la ficha de un
+alimento y el detalle de un departamento.
 
 ## Variaciones críticas
 
@@ -49,9 +53,8 @@ que falte. Si no hay ninguno, como en esta foto, la tarjeta no dice nada.
 
 | Vista | Qué pinta |
 |---|---|
-| Costo de alimentos básicos (la primera) | La variación de arriba, con cuatro tonos: no subió, sin alerta, en vigilancia y crítico |
-| Costo y producción | 0 a 100 puntos: alza de ese costo en el mes más baja de la producción en un año. Cada 1 % vale 2,5 puntos, hasta 50 por lado. Lo que mejora suma 0 |
-| Un alimento | Su cambio del mes. Entran los que tienen dato en cinco departamentos o más |
+| Un alimento (la primera: el que más subió) | Su cambio del mes. Entran los que tienen dato en cinco departamentos o más |
+| Costo de alimentos básicos (`/costo`), como dato general | La variación de arriba, con cuatro tonos: no subió, sin alerta, en vigilancia y crítico |
 | Un alimento, envío a Lima | Toneladas de más o de menos frente a los mismos días del año anterior |
 
 **Por qué no se usa la mediana de los alimentos.** En un mes la mayoría de precios casi no cambia. Con la mediana, Apurímac salía en 0 aunque la papa subió
@@ -64,15 +67,30 @@ en diciembre; Áncash y Puno tienen uno o dos días. Si un departamento tiene va
 Cuando un departamento es crítico con una fuente y no con la otra, la página dice «en el límite» en su tarjeta, en el mapa y en su detalle. Sale de `otraFuente`,
 en su `conjunto`: hoy lo traen Lambayeque y Pasco.
 
+## La ficha de un alimento
+
+Al tocar un alimento cambian el mapa y su ficha: precio, cuánto llega a Lima, de dónde llega y producción, cada uno con su fuente y su fecha. El pescado no
+tiene mapa, porque solo Lima y Callao publican precio, pero sí ficha. El origen sale de los seis alimentos principales que la fuente da por departamento y
+muestra los que aportan 5 % o más: puede faltar alguno, y la ficha lo dice.
+
+**El motivo.** Cada tarjeta y cada ficha tienen una línea para la causa. Se escribe en `motivo`, dentro de la variación o del alimento, con `texto`, `fuente`,
+`url` y `fecha`; si falta uno, la página no carga. Sin `motivo` dice «Motivo sin confirmar»: que un alimento empuje el alza o que un lugar envíe menos no es la
+causa. Hoy ninguno la tiene.
+
+## Esta semana
+
+Lo del mes son series oficiales. Lo de los últimos siete días va aparte, con sus fechas: los tres alimentos que más subieron y los tres que más bajaron, desde
+0,5 %, y los hechos de `hechos` (`texto`, `fuente`, `url`, `fecha`). Sin ninguno, lo dice.
+
 ## Lo que se eligió mientras no lo decidan los expertos
 
 Son elecciones para no dejar la página a medias, no acuerdos. Cada una se cambia en un solo sitio.
 
 | Pregunta | Por ahora | Qué se pierde | Dónde se cambia |
 |---|---|---|---|
-| ¿Qué alimentos? | Los 25 que trae el archivo | Falta el pescado, y «Todas las carnes» es un grupo y no un alimento | `alimentos` en `precios.json` |
+| ¿Qué alimentos? | Los 26 que trae el archivo, con bonito y jurel | El pescado solo tiene precio en Lima y Callao | `alimentos` en `precios.json` |
 | ¿Qué precio ordena la lista? | El que paga la gente en el mercado | El mayorista suele moverse antes: aquí se ve solo en las tarjetas de alzas | El orden de `alimentos` en `precios.json` |
-| ¿Lista corta o todos? | Todos los que trae el archivo, del que más subió al que menos | Es más larga | `alimentos()` en `alimentos-vistas.js` |
+| ¿Lista corta o todos? | Todos los que trae el archivo, ordenados por alza o por lo que menos llega a Lima | Es más larga | `alimentos()` en `alimentos-vistas.js` |
 | ¿Quién es crítico si las fuentes no coinciden? | Manda la que está completa (SIEA) y se avisa «en el límite» | Dos de los ocho pueden no serlo | `CRITICO` en `alimentos-modelo.js` y `otraFuente` en `precios.json` |
 
 ## Cómo se lee la lista
@@ -82,16 +100,19 @@ Son elecciones para no dejar la página a medias, no acuerdos. Cada una se cambi
 * **Mes y año:** el cambio de cada ciudad; se muestra el que queda en la mitad. No es la resta entre dos precios de la tabla.
 * **Semana:** el promedio simple de los departamentos, los últimos 7 días frente a los 7 anteriores, con las mismas variedades y solo donde hay dato en
   las dos semanas. No es la mediana, porque en una semana la mayoría de precios no varía y daría 0. En cuántos sube y baja sale al pasar el puntero.
+* **Llega a Lima:** cambio de las toneladas frente a los mismos días de noviembre. Si un alimento sube 10 % o más y llega 5 % menos o peor, lo dice al lado.
+* **Pescado (†):** se comparan los mismos mercados de Lima y Callao en las dos fechas; el año, solo Lima. El jurel no tiene mercados suficientes para dar un cambio.
 * **Asterisco:** pollo, res, cerdo y oveja se comparan con el 18 al 30 de noviembre, porque su serie empieza ahí. No tienen dato de hace un año.
 
 ## Los datos
 
-`public/assets/tablero/alimentos/precios.json` (`tablero-alimentos/2`) es **una foto extraída el 30 de diciembre de 2026**, preparada fuera de
+`public/assets/tablero/alimentos/precios.json` (`tablero-alimentos/3`) es **una foto extraída el 30 de diciembre de 2026**, preparada fuera de
 este repositorio: aquí entran solo cifras ya agregadas. Todavía no hay un programa que la renueve.
 
 | Fuente del MIDAGRI | Qué da | Llega a | Vence a los |
 |---|---|---|---|
 | SIEA, abastecimiento y precios | Precio al consumidor y al por mayor | 28 de diciembre | 10 días |
+| SIEA, mercados de Lima y Callao | Pescado | 28 de diciembre | 10 días |
 | SISAP Ciudades | Carnes y la semana | 28 de diciembre | 10 días |
 | SIEA, ingreso a los mercados mayoristas de Lima | Toneladas por alimento y por departamento | 29 de diciembre | 10 días |
 | SIEA, valor de la producción | Cultivos para comer, a precios constantes; preliminar | octubre | 100 días |
@@ -99,8 +120,9 @@ este repositorio: aquí entran solo cifras ya agregadas. Todavía no hay un prog
 El consumo sale de la encuesta de hogares del INEI (Enaho 2025, módulos 601 y Sumaria) y vence a los 600 días de cerrar su año. Aquí entran solo los
 kilos por persona de cada departamento; los datos de los hogares no se copian.
 
-* Una fuente vencida sigue a la vista con «Atrasado» y su fecha, y el titular lo dice.
-* De la producción se sacaron los cultivos de exportación o industria, los pastos y la crianza.
+* Una fuente vencida sigue a la vista con «Atrasado» y su fecha, y la línea bajo el título lo dice.
+* De la producción se sacaron aceituna, arándano, café, cacao, espárrago, algodón, los pastos y la crianza. Uva, palta, mango y caña de azúcar sí cuentan, aunque
+  también se exporten o vayan a la industria.
 * **Entrar menos a Lima no prueba que falte:** puede haberse vendido en otro lugar.
 * Algunas ciudades no reportan todos los días. Piura llega al 23 de diciembre: lleva `hasta` en su departamento y la página lo dice junto a su cifra.
 
@@ -120,9 +142,10 @@ esos colores son de los niveles oficiales y aquí no hay ninguno.
 | Archivo | Qué hace |
 |---|---|
 | `publico/alimentos-documento.js` | Revisa el documento y el mapa antes de usarlos |
-| `publico/alimentos-modelo.js` | Tonos, puntos, vigencia y textos. Sin HTML |
+| `publico/alimentos-modelo.js` | Tonos, vigencia y textos. Sin HTML |
 | `publico/alimentos-costo.js` | El costo por alimento: comprueba la cifra y dice de cuál depende |
-| `publico/alimentos-vistas.js` | Dibuja |
+| `publico/alimentos-vistas.js` | Dibuja las tres secciones y el departamento |
+| `publico/alimentos-ficha.js` | Dibuja el título, la semana y la ficha de un alimento |
 | `publico/alimentos-notas.js` | La nota de cada tarjeta. Solo textos |
 | `publico/alimentos.js` | Pide el documento, atiende los toques y revisa cada hora qué se atrasó |
 | `menu.js` | El menú de pantallas de las dos cabeceras |
