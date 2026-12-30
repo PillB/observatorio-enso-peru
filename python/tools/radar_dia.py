@@ -157,7 +157,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--procesos", type=int, default=2)
     a = ap.parse_args(argv)
     dias = ex.dias_hasta(a.hasta.date(), (a.hasta.date() - (a.desde - timedelta(days=PARA_LO_FIJO)).date()).days)
-    serie, malas = ex.lee(a.archivo, a.radar, dias, a.procesos, fijo_hasta=a.desde)
+    serie, malas = ex.lee(a.archivo, a.radar, dias, a.procesos, ex.de_antes(a.desde))
     archivo = radar_archivo.Archivo(a.archivo)
     try:
         bajada = archivo.bajadas(a.radar)
