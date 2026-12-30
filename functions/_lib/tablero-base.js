@@ -59,6 +59,9 @@ const ESQUEMA = [
   'CREATE TABLE IF NOT EXISTS cuentas_guardia (uno INTEGER PRIMARY KEY, administran INTEGER NOT NULL CHECK (administran > 0))',
   'CREATE TABLE IF NOT EXISTS invitaciones (usuario TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, vence_en TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS vistos (token_hash TEXT NOT NULL, que TEXT NOT NULL, PRIMARY KEY (token_hash, que)) WITHOUT ROWID',
+  // Los pedidos de datos del último día (tablero-actualizacion.js). Las horas van en milisegundos.
+  `CREATE TABLE IF NOT EXISTS actualizaciones (n INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL, en INTEGER NOT NULL,
+     estado TEXT NOT NULL, hacia INTEGER, hasta INTEGER NOT NULL, antes INTEGER NOT NULL)`,
   'CREATE INDEX IF NOT EXISTS auditoria_evento ON auditoria (event, username, at)',
   'CREATE INDEX IF NOT EXISTS auditoria_usuario ON auditoria (username, id)',
   'CREATE INDEX IF NOT EXISTS auditoria_sobre ON auditoria (item_id, id)',

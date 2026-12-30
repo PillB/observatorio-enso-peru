@@ -18,6 +18,7 @@ Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`, salv
 | `GET me`, `POST logout` | Con sesión | Lo mismo que el ingreso; cierra la sesión |
 | `GET estado` | Quien tiene alguna pantalla | `{externo, interno, hechos, prospectiva, acceso}` y `ETag`, solo con lo que usan sus pantallas ([cuentas](#las-cuentas)); `null` si nunca llegó o no le toca. Con `If-None-Match` igual, 304 |
 | `GET ayer` | Quien además ve lo interno | El documento interno como era hace 24 horas, con `ETag`: de cada registro, la última revisión cuya hora del dato ya había llegado. El catálogo y la configuración son los de hoy. Lo que nadie reportó ese día va en `faltantes` |
+| `GET actualizacion`, `POST actualizacion` | Quien tiene `pedir_datos` y alguna pantalla | Pedir una lectura de las fuentes de afuera, o por qué ahora no se puede ([pedir datos](pedir-datos.md)) |
 | `GET externo` | Quien escribe `registro_externo` | El documento oficial tal cual, con `ETag`, para que la consola compare antes de guardar. Pide *escribir* y no *leer*: nadie más lo necesita |
 | `GET registros?tipo=` | Quien lee ese tipo | `{registros, faltantes, confirmaciones, maxHoras, puedeEscribir}`. Con `&demo=1`, los ejemplos de un tipo que ya se carga de verdad |
 | `POST registros` `{tipo, demo, expectedRev, registro, clave?, revisado?}` | Quien escribe ese tipo | 201 `{registro}`; 200 si repite un envío ya guardado |
@@ -191,6 +192,8 @@ La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuent
 | `medida` | seguimiento, admin | todos |
 | `registro_externo` | externo; en las cuentas del secreto, también seguimiento y gestion_riesgo | todos |
 
+`pedir_datos` no lee ni escribe ningún tipo: solo da el botón [«Pedir datos»](pedir-datos.md) en las pantallas que la cuenta ya ve.
+
 `admin` configura, pero no ve la salud del personal. La leen `personas`, `seguimiento` y toda cuenta con lo interno en «Cómo amaneció»,
 «Detalle» o «Indicadores». Al dar uno de esos permisos la consola lo avisa, la cuenta queda con la marca «Lee salud del personal» y el registro lo dice.
 Eso alcanza en `demo`. Con `TABLERO_MODO=real` haría falta que lo apruebe una segunda persona, y mientras eso no esté hecho el servidor no la da a nadie desde la consola: ni al
@@ -223,6 +226,7 @@ solo los tipos que usan esas pantallas.
 | `cuentas_guardia` | una sola | Su `CHECK` anula el cambio que dejaría a nadie administrando sin plazo |
 | `invitaciones` | usuario | La huella del enlace y hasta cuándo sirve: 72 horas, una vez |
 | `vistos` | (sesión, qué) | Para anotar una vez por sesión, y no en cada consulta, qué se miró |
+| `actualizaciones` | pedido de datos | Los del último día, para que haya uno a la vez y se respeten las pausas ([pedir datos](pedir-datos.md)) |
 
 Son tablas nuevas: ninguna de las que existían cambia. Se crean solas en el primer uso.
 
