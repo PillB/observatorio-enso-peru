@@ -181,6 +181,7 @@ test('en un renglón, el cambio dice que no cuenta la falla', () => {
   const { semana, temporada } = enCada('luz', luz({ ...SEMANA_DE_LUZ, valores: dias(31, (k) => (k === 28 ? 95 : 20)), juntos: [{ dia: '2026-12-26', cuantos: 65 }] }));
   assert.equal(semana.breve, '+7 % sin contar 65 de una falla'); // 150 contra 140
   assert.equal(temporada.breve, 'desde 28 nov · 65 de una falla');
+  assert.equal(semana.sinFalla, '+7 % vs. sem. antes sin 65 de una falla', 'en la tarjeta también dice con qué se compara');
 });
 
 test('en la sala, un periodo dice qué sigue siendo del año, y solo eso', async () => {

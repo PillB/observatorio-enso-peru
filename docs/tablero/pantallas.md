@@ -39,8 +39,8 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
 * **Subió, bajó o sigue igual.** Al lado del número, ▲ rojo si empeoró, ▼ verde si mejoró y – ámbar si no cambió. El color dice si es
   peor o mejor y la flecha hacia dónde fue: menos camas libres es ▼ rojo. Sin una lectura anterior comparable no hay marca (`giro`).
 * **Los cortes de luz van en grande, como los de agua**, a pedido del equipo (30 de diciembre de 2026). Con tres cifras queda media fila vacía: ahí van Alimentos y Papa (`tb-al-lado`), y así la tarjeta casi no crece. En una
-  ventana de hasta 680 px de alto también va ahí Energía, y todo queda en su versión corta. «En total, 2 sin hora de retorno» no dice «sin luz»: una de cada cuatro fallas nunca recibe esa hora. Con 0 dice «registrados», porque
-  las empresas registran tarde; con una copia, «es una copia». No tiene semáforo: el equipo no ha acordado un corte.
+  ventana de hasta 680 px de alto también va ahí Energía, y todo queda en su versión corta. «En total, 2 sin retorno confirmado» no dice «sin luz»: una de cada cuatro fallas nunca recibe su hora de retorno, y otras ya la anuncian y todavía no llega. Un dato atrasado de Alimentos o Papa lo dice en cualquier tamaño, con su fecha. Con 0 dice «registrados», porque
+  las empresas registran tarde; con una copia, «es una copia»; si solo se atrasó, su motivo. En un periodo se dicen «registros»: una sola falla deja muchos. No tiene semáforo: el equipo no ha acordado un corte.
 * **Lo que nadie publica no lleva renglón.** El propietario pidió quitar los avisos de electricidad y de fallecidos por lluvias: cuando haya cifra, entra como un número más. La de electricidad ya llega de OSINERGMIN; si un día no responde, se dice. No cuenta en «Dónde coinciden».
 * **Al tocar un tema** se abren sus números con su explicación, sus filas y dónde pasa: departamento y, al abrirlo, provincias. Al tocar una
   fila, sus lugares, su hora y su fuente.

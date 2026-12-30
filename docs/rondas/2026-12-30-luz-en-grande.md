@@ -8,7 +8,7 @@ Documento real del 29 de diciembre (`externo-20261229.json.gz`). Píxeles que se
 
 | Pantalla | Antes | Dos renglones (elegida) | Los tres números en uno |
 |---|---|---|---|
-| 1366 × 768, «Hoy», letra ancha | 31 | 11 | 19 |
+| 1366 × 768, «Hoy», letra ancha | 31 | 18 | 19 |
 | 1366 × 768, «Desde el 1 nov», letra ancha | 0 | 0 | 7 |
 | 1366 × 600, «Hoy» | 0 | 0 | 19 |
 | 1366 × 600, «Desde el 1 nov» | 0 | 0 | 8; con letra ancha, 11 |
@@ -20,13 +20,14 @@ Documento real del 29 de diciembre (`externo-20261229.json.gz`). Píxeles que se
 |---|---|---|
 | R0 | La luz fue un renglón para que la pantalla no creciera; eso sigue mandando | `test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo` |
 | R1 | Meta: luz con cifra, nombre, retorno y hora, sin que ninguna pantalla se pase más que antes. Roles: UX, DOM y QRE | `test_la_luz_en_grande_entra_en_la_sala_con_un_dia_de_verdad` |
-| R2 | Una de cada cuatro fallas nunca recibe hora de retorno: se dice «sin hora de retorno» | `tablero-cinco-temas.test.mjs` |
+| R2 | Una de cada cuatro fallas nunca recibe hora de retorno, y otras ya la anuncian: se dice «sin retorno confirmado», que vale para las dos | `tablero-cinco-temas.test.mjs` |
 | R3 | Dos distribuciones dibujadas y medidas; arriba | Las medidas |
 | R4 | Abajo | Las pruebas que se nombran |
 | R5 | `temas.js`, `temas-vista.js`, `periodo-temas.js`, `tablero.css` | `tablero-cinco-temas.test.mjs`, `tablero-periodo.test.mjs` |
 | R6 | La primera versión se pasaba 15 px a 1366 × 600 y 24 en la sala; solo se vio con el documento real y la letra ancha | Las dos pruebas de pantalla de arriba |
 | R7 | Con 0, sin dato y con copia: ningún caso se pasa más que hoy | `tablero-cinco-temas.test.mjs` |
 | R8 | La revisión de pillb1 pidió dos ajustes: que en ventanas bajas se lea que el gas está en emergencia, y que en la sala Alimentos y Papa vayan juntos. Hechos y medidos otra vez, sobre `main` con #481 | `test_la_luz_en_grande_entra_en_la_sala_con_un_dia_de_verdad`, `tablero-cinco-temas.test.mjs` |
+| R8, revisión automática | Diez hallazgos, todos ciertos. Con 0 cortes nuevos se callaban los de antes que siguen sin retorno; un precio atrasado pasaba por actual en ventanas bajas; «sin hora de retorno» era falso para los cortes que ya la anuncian; un dato vencido se llamaba copia; la ventana de la luz no decía por qué es un mínimo; la versión corta salía también en pantallas altas; en la sala, los registros se llamaban cortes; el cambio no decía con qué se compara; y al abrir el tema salía dos veces | `test_un_precio_atrasado_lo_dice_en_cualquier_pantalla`, `test_la_ventana_de_la_luz_dice_por_que_no_es_de_hoy`, `test_la_ventana_de_la_luz_dice_por_que_es_un_minimo`, `test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio`, `test_al_abrir_el_tema_el_cambio_de_la_luz_sale_una_vez`, `tablero-cinco-temas.test.mjs` |
 
 ## Decision red team
 
@@ -34,7 +35,7 @@ Documento real del 29 de diciembre (`externo-20261229.json.gz`). Píxeles que se
 
 Alternativas: los tres números en un renglón, descartada porque a 1366 × 600 se pasa 19 px; dejar luz en un renglón en ventanas bajas, descartada porque muchas portátiles quedan en ese alto y ahí no cambiaría nada.
 
-1. La tarjeta crece. Fixed: a 1366 × 768 crece 4 px como mucho, y con letra ancha baja 20; a 1366 × 600 y en la sala mide menos que antes.
+1. La tarjeta crece. Fixed: a 1366 × 768 crece 4 px como mucho, y con letra ancha baja 13; a 1366 × 600 y en la sala mide menos que antes.
 2. Se pierde Alimentos, Papa o Energía. Fixed: siguen a la vista en todos los tamaños. En ventanas bajas van en su versión corta: compensación T740.
 3. Con dos o cuatro cifras no hay media fila. Fixed: van debajo, como siempre (prueba de la media fila).
 4. «0, al menos» o «s/d, al menos» no dicen nada. Fixed: 0 dice «registrados», y sin dato va sin esa frase.

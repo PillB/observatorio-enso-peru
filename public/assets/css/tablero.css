@@ -215,7 +215,7 @@ button.tb-chip { cursor: help; }
 .tb-tema-cab button.tb-chip { align-items: flex-end; border: 0; background: none; padding: 0 0.1rem 1px; color: var(--fg-2); font-weight: 600; text-decoration: underline dotted 1px; text-underline-offset: 0.2em; } .tb-kpi-r .tb-num > span { text-wrap: pretty; }
 .tb-en-linea button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; min-height: 24px; position: relative; z-index: 1; } .tb-en-linea b { color: var(--fg); } .tb-en-linea { display: flex; flex-direction: column; align-items: flex-start; } .tb-breve { display: none; }
 /* Los datos de un renglón, en la media fila que deja una cifra sola. */
-.tb-mas-breve { display: none; } .tb-al-lado { display: contents; } .tb-al-lado .tb-en-linea { min-width: 0; margin: 0; align-self: start; flex-flow: column nowrap; } .tb-al-lado .tb-entero { display: none; } .tb-al-lado .tb-breve { display: inline; } .tb-al-lado > .tb-tema-mas:not(.tb-en-linea) { grid-column: 1 / -1; }
+:is(.tb-mas-breve, .tb-oido) { display: none; } .tb-al-lado { display: contents; } .tb-al-lado .tb-en-linea { min-width: 0; margin: 0; align-self: start; flex-flow: column nowrap; } .tb-al-lado > .tb-tema-mas:not(.tb-en-linea) { grid-column: 1 / -1; }
 /* En la sala, Alimentos y Papa en su renglón; el rojo que nadie explica, junto a la cifra sola si es corto. */
 .tb-sala .tb-al-lado button { order: 1; } .tb-sala .tb-al-lado button:first-child { grid-column: 1; } .tb-sala .tb-al-lado > .tb-tema-mas:not(.tb-en-linea) { order: 2; } .tb-sala .tb-al-lado > .tb-tema-mas:not(.tb-en-linea):not(:has(> :nth-child(3))) { grid-column: 2; order: 0; } .tb-sala .tb-main .tb-al-lado :is(button, .tb-tema-mas, .tb-tema-mas > span) { line-height: 1; }
 @media screen and (min-width: 1100px) { .tb-main .tb-al-lado .tb-en-linea button { margin-block: -4px; } }
@@ -506,7 +506,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
   .tb-p1 .tb-panel { padding-block: 0.25rem; }
   .tb-tema { padding-block: 0; }
   .tb-main { --tb-n: 1.5rem; --tb-t: 0.82rem; --tb-s: 0.76rem; } .tb-kpi-r { min-height: 0; } .tb-con-sem .tb-tema .tb-tema-mas { line-height: 1; } .tb-kpi-r .tb-i { margin-block: -3px; } .tb-en-linea button { margin-block: -4px; } .tb-nums-4 { row-gap: 0; } .tb-main .tb-tema-mas { line-height: 1.08; } .tb-tono, button.tb-chip { margin-block: -4px; }
-  html:not(.tb-sala) .tb-al-lado { display: block; min-width: 0; } html:not(.tb-sala) .tb-al-lado .tb-en-linea { flex-flow: row wrap; column-gap: 0.7rem; } html:not(.tb-sala) .tb-al-lado :is(.tb-breve, .tb-mas-largo) { display: none; } html:not(.tb-sala) .tb-al-lado .tb-mas-breve { display: inline; } /* todo junto a la cifra sola: la tarjeta no crece */
+  html:not(.tb-sala) .tb-al-lado { display: block; min-width: 0; } html:not(.tb-sala) .tb-al-lado .tb-en-linea { flex-flow: row wrap; column-gap: 0.7rem; } html:not(.tb-sala) .tb-al-lado :is(button:not(.tb-atrasada) .tb-breve, .tb-mas-largo) { display: none; } html:not(.tb-sala) .tb-al-lado .tb-oido { display: inline; } html:not(.tb-sala) .tb-al-lado .tb-mas-breve { display: inline; } /* todo junto a la cifra sola: la tarjeta no crece */
   .tb-contexto:has(.tb-fuera) { flex-wrap: nowrap; font-size: 0.76rem; } .tb-contexto:has(.tb-fuera) .tb-agravan { display: none; }
   .tb-p1 .tb-panel > header { padding-bottom: 0.1rem; margin-bottom: 0.15rem; }
   .tb-p1 :is([data-seccion='mapa'], [data-seccion='mapa-viene']):not(.tb-plegada) { flex-basis: calc((100% - 1.2rem) * 0.335); }
