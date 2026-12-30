@@ -85,7 +85,8 @@ def _inventadas(dias: int, manda: str) -> rn.Filas:
     """800 casos por día. La lluvia llega según lo que diga ``manda``; lo otro es azar."""
     azar, n = np.random.default_rng(7), 800 * dias
     radar, satelite = azar.normal(size=(n, 4)).astype(np.float32), azar.integers(1, 97, n)
-    p = {"radar": 1 / (1 + np.exp(1.5 - 2 * radar[:, 0])), "satelite": satelite / 300}[manda]
+    contra = (100 - satelite) / satelite
+    p = {"radar": 1 / (1 + np.exp(1.5 - 2 * radar[:, 0])), "satelite": satelite / 300, "satelite que exagera": 1 / (1 + 4.5 * contra)}[manda]
     return rn.Filas(np.repeat(740000 + 3 * np.arange(dias), 800), np.where(azar.random(n) < p, 60, -1), np.zeros(n, int), satelite, radar)
 
 
@@ -97,10 +98,18 @@ def test_el_porcentaje_con_los_dos_aprende_de_cual_fiarse(manda, otro):
     assert abs(sobre[manda][0]) < 1, "y sumarle el que no sabe no mejora ni estropea al que sabe"
 
 
-def test_un_satelite_que_exagera_tres_veces_queda_corregido():
-    """Dice 90 % y pasa el 30 %: con los pesos de otros días, lo que dice y lo que pasa se parecen."""
-    tabla = rn.porcentaje(_inventadas(8, "satelite"))["satelite"]["tabla"]
-    assert len(tabla) >= 2 and all(abs(dijo - paso) <= 5 for dijo, paso, _ in tabla), tabla
+@pytest.mark.parametrize("manda, tramos", [("satelite", 2), ("satelite que exagera", 5)])
+def test_un_satelite_que_exagera_queda_corregido_en_todos_los_tramos(manda, tramos):
+    """El primero dice 90 % y pasa el 30 %; el segundo dice 80 % y pasa el 47 %. Con los pesos de otros días, lo que dice y lo que pasa se parecen."""
+    tabla = rn.porcentaje(_inventadas(8, manda))["satelite"]["tabla"]
+    assert len(tabla) >= tramos and all(abs(dijo - paso) <= 5 for dijo, paso, _ in tabla), tabla
+
+
+def test_solo_cuentan_los_dias_en_que_llego_lluvia():
+    """La regla escrita pide ocho días con lluvia: uno seco no puede completar la cuenta."""
+    f = _inventadas(8, "radar")
+    seco = np.where(f.dia == f.dia[-1], -1, f.llego)
+    assert rn.porcentaje(f)["diasConLlegadas"] == 8 and rn.porcentaje(f._replace(llego=seco))["diasConLlegadas"] == 7
 
 
 def test_con_un_solo_grupo_de_dias_no_hay_porcentaje():
@@ -109,18 +118,24 @@ def test_con_un_solo_grupo_de_dias_no_hay_porcentaje():
     assert "falta" in rn.porcentaje(f._replace(llego=np.full(f.dia.size, -1)))
 
 
-def test_de_las_imagenes_guardadas_a_la_cuenta(tmp_path, capsys):
+def _guarda_lluvia_que_nace(tmp_path):
+    """Tres días de imágenes secas y una lluvia que nace en el minuto 50."""
     archivo, radar = radar_archivo.Archivo(tmp_path / "radar"), plan.RADARES["PIU"]
     seca, mojada = (png("PIU", lluvia("PIU", manchas, 0)) for manchas in ([], NACE))
     for m in [*range(-66 * 60, -60, 120), *range(-60, 240, 10)]:
         archivo.pone("PIU", HORA + m * MINUTO, mojada if m >= 50 else seca, HORA + (m + 9) * MINUTO, radar.escala, radar.ancho_mapa)
     archivo.cierra()
+
+
+def test_de_las_imagenes_guardadas_a_la_cuenta(tmp_path, capsys):
+    _guarda_lluvia_que_nace(tmp_path)
     donde = moja()
     rn.guarda(satelite(lambda m: np.where(donde, 80, 5), range(-60, 180, 30)), tmp_path / "p.npz")
     assert rn.main(["cuenta", "--archivo", str(tmp_path / "radar"), "--satelite", str(tmp_path / "p.npz"), "--procesos", "1"]) == 0
     r = json.loads(capsys.readouterr().out)
     assert r["ilegibles"] == 0 and r["lluvia"]["llegaron"] > 0 and r["lluvia"]["avisos"]["movida"]["dijoYLlego"] == 0
     assert r["lluvia"]["avisos"]["satelite30"]["dijoYLlego"] == r["lluvia"]["llegaron"] and r["lluvia"]["dias"] == ["2026-12-29"]
+    assert [*r["lluvia"]["porcentaje"], *r["fuerte"]["porcentaje"]] == ["falta", "falta"], "con un solo día lo dice, no lo calla"
 
 
 def test_una_lluvia_de_un_dia_entero_no_pasa_por_cerro_ese_dia_y_un_cerro_si():
