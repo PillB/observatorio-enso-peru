@@ -1,6 +1,6 @@
 # 2026-12-30 · El porcentaje de camas libres, y dos enfermedades menos en la tarjeta
 
-El propietario pidió tres cosas para «Cómo amaneció»: ver qué porcentaje de camas queda libre, confirmar que el total de dengue cuenta también los
+El equipo de Mirloct pidió tres cosas para «Cómo amaneció»: ver qué porcentaje de camas queda libre, confirmar que el total de dengue cuenta también los
 probables, y dejar la neumonía y la diarrea fuera de los números grandes.
 
 | Lo que se comprobó | Resultado |

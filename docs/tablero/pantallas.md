@@ -24,7 +24,7 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
 
 | Tema | Filas | Sus números | Capas del mapa |
 |---|---|---|---|
-| Enfermedades | Dengue y leptospirosis, y las demás enfermedades | Casos de dengue y leptospirosis desde noviembre, confirmados y probables, con sus fallecidos del año. Al abrir: neumonía de toda la población, diarreas y respiratorias en menores de 5. La neumonía y la diarrea salieron de la tarjeta el 30 de diciembre de 2026, a pedido del propietario: tampoco van en «En rojo» ni cuentan en el color del tema | Dengue frente a su peor semana, casos y fallecidos |
+| Enfermedades | Dengue y leptospirosis, y las demás enfermedades | Casos de dengue y leptospirosis desde noviembre, confirmados y probables, con sus fallecidos del año. Al abrir: neumonía de toda la población, diarreas y respiratorias en menores de 5. La neumonía y la diarrea salieron de la tarjeta el 30 de diciembre de 2026, a pedido del equipo de Mirloct: tampoco van en «En rojo» ni cuentan en el color del tema | Dengue frente a su peor semana, casos y fallecidos |
 | Inundación pluvial | Lluvia, Ríos y embalses | Estaciones de río en naranja o rojo; provincias con aviso de lluvia | Gente en aviso, Lluvia, Ríos |
 | Movimiento en masa (huaicos) | Quebradas, Lagunas glaciares | Tramos de vía dañados por huaico; distritos con aviso | Gente en aviso, Posible huaico, Lagunas glaciares |
 | Servicios esenciales | Agua, Electricidad, Transporte, Energía (emergencias de suministro), Alimentos, Problemas sociales | Cortes de agua en curso; cortes de luz en 24 horas; vías nacionales cerradas | Conexiones sin agua, Agua, Electricidad, Vías, Combustible |

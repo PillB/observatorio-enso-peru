@@ -331,7 +331,7 @@ export const NUMEROS = {
     ['salud', enCamasDengue], ['medicinas', enMedicinas]],
 };
 
-/** Lo que se ve al abrir el tema. La neumonía y la diarrea estuvieron en la primera vista hasta el 30 de diciembre de 2026: el propietario pidió dejar ahí
+/** Lo que se ve al abrir el tema. La neumonía y la diarrea estuvieron en la primera vista hasta el 30 de diciembre de 2026: el equipo de Mirloct pidió dejar ahí
  * solo dengue y leptospirosis. El CDC cuenta todas las infecciones respiratorias solo en menores de 5. */
 const DESPUES = { enfermedades: ['neumonias', 'diarreas', 'respiratorias'].map((id) => ['enfermedades', semanal(id)]) };
 /** Si su fila no llegó, el número igual se nombra: «casos de dengue, sin dato» dice más que un hueco con el nombre del tema. */
