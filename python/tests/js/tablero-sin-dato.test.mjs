@@ -231,12 +231,14 @@ test('la corrida nombra el número que se perdió aunque su fuente haya llegado 
   assert.match(issues[0].body, /^### Números grandes que salen «s\/d»[^]*cortes de agua \(`agua`\)/);
   assert.ok(issues[0].body.includes('<!-- fuentes:numero:agua -->') && issues[0].body.endsWith(MARCA));
   assert.match(dichos[0], /agua/);
-  writeFileSync(reporte, JSON.stringify({ atrasos: [], numeros: [] }));
-  await corre();
-  assert.deepEqual(hechos.slice(1), ['comenta', 'closed']);
   writeFileSync(reporte, JSON.stringify({ atrasos: [] }));
   await corre();
   assert.match(dichos.at(-1), /no se sabe si algún número/, 'si la revisión no corrió, se dice');
+  assert.deepEqual(hechos.slice(1), ['reescribe'], 'y no se cierra ni se comenta que volvió');
+  assert.match(issues[0].body, /`agua`\). Esta corrida no lo pudo comprobar[^]*fuentes:numero:agua -->/);
+  writeFileSync(reporte, JSON.stringify({ atrasos: [], numeros: [] }));
+  await corre();
+  assert.deepEqual(hechos.slice(2), ['comenta', 'closed'], 'solo una revisión hecha dice que volvió');
 });
 
 // --- Lo que nunca tendrá dato ------------------------------------------------------------------------------------------------

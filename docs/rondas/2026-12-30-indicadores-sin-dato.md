@@ -86,7 +86,7 @@ sostiene la vuelta de hora y media.
 ### La revisión de los números grandes
 
 1. Avisaría cada hora. Fixed: usa la misma incidencia y comenta solo cuando se suma uno.
-2. Si la revisión falla, nadie lo sabría. Fixed: sin su lista, la corrida lo dice.
+2. Si la revisión falla, nadie lo sabría. Fixed: sin su lista, la corrida lo dice y la incidencia conserva lo anotado; antes la cerraba como resuelta (lo halló la revisión automática del PR).
 3. Podría impedir que se envíe el documento. Fixed: va con `continue-on-error`; un dato que falta no frena los demás.
 4. Un número en «s/d» por culpa de la institución también sale. Trade-off T695.
 5. No ve lo que pasa en una página abierta. Does not apply: de eso se ocupa `regreso.js`.

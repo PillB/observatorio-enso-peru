@@ -61,11 +61,14 @@ async function cierra(github, cual) {
   await github.rest.issues.update({ ...cual, state: 'closed', state_reason: 'completed' });
 }
 
-/** Los números sin dato que dejó tablero-numeros.mjs. Si esa revisión no corrió, se dice: una lista vacía parecería que está todo. */
-function numerosDe({ numeros }, core) {
+/** Los números sin dato que dejó tablero-numeros.mjs. Si esa revisión no corrió, se dice, y siguen los que ya estaban
+ * anotados: con una lista vacía la incidencia se cerraría diciendo que volvieron, sin que nadie los mirara. */
+const sinRevisar = (previo) => [...anotadas(previo?.body)].filter((x) => x.startsWith('numero:')).map((x) => x.slice('numero:'.length))
+  .map((id) => ({ id, tema: 'Sin revisar', que: 'faltaba en la última revisión', motivo: 'Esta corrida no lo pudo comprobar' }));
+function numerosDe({ numeros }, previo, core) {
   if (!Array.isArray(numeros)) {
     core.warning('tablero-numeros.mjs no dejó su lista: no se sabe si algún número grande sale «s/d»');
-    return [];
+    return sinRevisar(previo);
   }
   if (numeros.length) core.warning(`números grandes sin dato: ${numeros.map((x) => `${limpio(x.id)} (${limpio(x.motivo)})`).join('; ')}`);
   return numeros;
@@ -78,9 +81,9 @@ async function run({ github, context, core, env = process.env, lee = (ruta) => r
   const reporte = JSON.parse(lee(`${env.RUNNER_TEMP}/tablero-reporte.json`)), { atrasos } = reporte;
   if (!Array.isArray(atrasos)) throw new Error('el reporte del lector no trae la lista de atrasos');
   core.info(`fuentes atrasadas: ${atrasos.map((a) => a.fuente).join(', ') || 'ninguna'}`);
-  const numeros = numerosDe(reporte, core), hay = atrasos.length + numeros.length > 0;
   const { data } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: LABEL, per_page: 100 });
   const previo = data.find((i) => (i.body || '').includes(MARCA)), cual = { ...context.repo, issue_number: previo?.number };
+  const numeros = numerosDe(reporte, previo, core), hay = atrasos.length + numeros.length > 0;
   if (!previo) return hay && abre(github, context, atrasos, numeros);
   return hay ? actualiza(github, cual, previo, atrasos, numeros) : cierra(github, cual);
 }
