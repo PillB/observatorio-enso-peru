@@ -15,7 +15,11 @@ movimientos en masa, separar lo que proyectan las entidades técnico-científica
 | R7 | Con los datos del 24 de diciembre y con víctimas del COEN, «Cómo amaneció» sigue entrando en 1366 × 768 y en 1920 × 1080, también con la letra ancha | Las pruebas de alto que ya había |
 | R8 | `docs/tablero/pantallas.md` y la copia del mapa del Tablero | Sin prueba: es documentación |
 
-**Lo que se resigna (T860).** Los fallecidos por «lluvias e inundaciones» del COEN quedan debajo de los dos bloques, sin repartir: el Tablero los cuenta juntos.
-Repartirlos pide leer de nuevo el peligro de cada reporte. Se vuelve a mirar si alguien pide la cifra de cada uno.
+**Después, el mismo día.** A pedido, los fallecidos por lluvias y por huaicos salieron de las dos tarjetas (se ven al abrir el tema) y las lagunas glaciares
+pasaron a número grande. En «Daños» quedan las viviendas destruidas del COEN y los tramos de vía del MTC. Pruebas: `las tarjetas no llevan fallecidos por lluvias
+ni por huaicos…`, `en su tarjeta dice cuántas no están en verde…` y `sin lectura de hoy va lo último que se supo…`.
+
+**Lo que se resigna (T860).** Las víctimas del COEN por «lluvias e inundaciones» no se reparten entre pluvial y fluvial: el Tablero las cuenta juntas. Repartirlas
+pide leer de nuevo el peligro de cada reporte. Se vuelve a mirar si alguien pide la cifra de cada uno.
 
 **Queda.** Los COER, el INGEMMET y el IGP no se leen todavía para este tema.

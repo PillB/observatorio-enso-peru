@@ -13,22 +13,25 @@
    ]
   },
   "inundacion": {
-   "titulo": "Inundación pluvial",
+   "titulo": "Inundación",
    "numeros": [
     "rios",
-    "lluvia",
-    "victimas-lluvias"
+    "lluvia"
    ],
-   "alAbrir": []
+   "alAbrir": [
+    "victimas-lluvias"
+   ]
   },
   "huaicos": {
    "titulo": "Movimiento en masa (huaicos)",
    "numeros": [
     "huaicos-vias",
     "quebradas",
-    "victimas-huaicos"
+    "danos-huaicos"
    ],
-   "alAbrir": []
+   "alAbrir": [
+    "victimas-huaicos"
+   ]
   },
   "servicios": {
    "titulo": "Servicios esenciales",

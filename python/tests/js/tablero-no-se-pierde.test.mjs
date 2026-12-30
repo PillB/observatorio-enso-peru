@@ -62,9 +62,11 @@ test('cada enfermedad dice cuántos casos, cuánto creció, cuánto suma desde n
   assert.equal(sale.match(/7 fallecidos en 2026/g)?.length, 4);
 });
 
-test('la afectación va junto a los fallecidos: damnificados y afectados, por lluvias y por huaicos', () => {
-  const [, lluvias, huaicos] = temasDe(...DIA);
-  for (const t of [lluvias, huaicos]) assert.match(seVe(tarjeta(t, AHORA)), /3 fallecidos, 672 damnificados, 7361 afectados, al menos; COEN, desde el 24\/12/);
+test('las tarjetas no llevan fallecidos por lluvias ni por huaicos; los daños del COEN siguen, y los fallecidos se ven al abrir el tema', () => {
+  const casas = ind('viviendas-destruidas-huaicos', 'PE', 'impacto', { valor: 110, nombre: 'viviendas, desde el 24/12' }), aMano = ind('impacto-anotado', 'PE', 'impacto', { estado: 'sin_dato', datosHasta: null, motivo: 'sin registro' }), temas = temasDe(aMano, ...DIA, casas), [, lluvias, huaicos] = temas;
+  for (const t of [lluvias, huaicos]) assert.doesNotMatch(seVe(tarjeta(t, AHORA)), /fallecid|Impacto humano/, t.id);
+  assert.match(seVe(tarjeta(huaicos, AHORA)), /110 viviendas destruidas, al menos 672 damnificados/);
+  for (const t of [lluvias, huaicos]) assert.deepEqual(t.despues.filter((x) => x.victimas).map((x) => [x.grande, x.extra]), [['3', `${t.id === 'huaicos' ? '110 viviendas destruidas, ' : ''}672 damnificados, 7361 afectados, al menos; COEN, desde el 24/12`]]);
 });
 
 test('servicios junta agua, vías, alimentos y energía, y un rojo de energía se nombra', () => {
@@ -96,7 +98,7 @@ test('se dice qué se cuenta: «lugares con falta de medicinas», y no «notas»
 test('un número avisa que es un mínimo o que todavía puede subir', () => {
   const dengue = { ...semanal('dengue'), serie: { ...DIAS, valores: SEMANAS, incompletos: 1 } };
   assert.match(seVe(tarjeta(temasDe(...DIA.filter((i) => i.id !== 'dengue-se:PE'), dengue)[0], AHORA)), /800 1 nov–19 dic; parcial casos de dengue/);
-  assert.match(seVe(tarjeta(temasDe(...DIA)[1], AHORA)), /al menos/);
+  assert.match(seVe(tarjeta(temasDe(...DIA)[2], AHORA)), /al menos/);
 });
 
 test('la costa norte, Lima e Ica, y Arequipa y Moquegua se siguen aparte, y una zona sin dato no sale en cero', () => {

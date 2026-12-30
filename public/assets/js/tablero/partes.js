@@ -9,6 +9,7 @@ import { medidaDe } from './medidas.js';
 import { deLejos, nivelDe } from './temas.js';
 
 const filaDe = (t, id) => (t.filas || []).some((f) => f.id === id && f.lista.length > 0);
+const DEL_COEN = ['danos-huaicos', 'victimas-huaicos'];
 /** ``numeros`` y ``filas``: lo que va en cada bloque, cada cosa en uno solo; ``capas`` y ``previstas``: las suyas en los dos mapas; ``quien``: de
  * quién sale, en la tarjeta; ``nota``: qué es y qué no, al abrir el tema. */
 export const PARTES = {
@@ -19,9 +20,9 @@ export const PARTES = {
       nota: 'Solo ríos y embalses: cuánto se acerca cada río a su nivel de desborde. Una estación en rojo no confirma que el río se haya salido.' },
   ],
   huaicos: [
-    { id: 'proyeccion', titulo: 'Proyección', quien: 'SENAMHI, INAIGEM', sin: { INAIGEM: (t) => !filaDe(t, 'lagunas') }, numeros: ['quebradas'], filas: ['quebradas', 'lagunas'], capas: ['quebradas-gente', 'quebradas', 'lagunas'], previstas: ['masa-viene'],
+    { id: 'proyeccion', titulo: 'Proyección', quien: 'SENAMHI, INAIGEM', sin: { INAIGEM: (t) => !filaDe(t, 'lagunas') }, numeros: ['quebradas', 'lagunas'], filas: ['quebradas', 'lagunas'], capas: ['quebradas-gente', 'quebradas', 'lagunas'], previstas: ['masa-viene'],
       nota: 'Lo que dicen las entidades técnico-científicas: el aviso de activación de quebradas del SENAMHI y el semáforo de lagunas glaciares del INAIGEM, que es una medición. No dice que ya haya caído un huaico. Para este tema el Tablero todavía no lee al INGEMMET, al CENEPRED ni al IGP.' },
-    { id: 'danos', titulo: 'Daños', quien: 'COEN-INDECI, MTC', sin: { 'COEN-INDECI': (t) => !t.numeros.some((x) => x.id === 'victimas-huaicos') }, numeros: ['huaicos-vias', 'victimas-huaicos'], filas: ['impacto'], capas: [], previstas: [],
+    { id: 'danos', titulo: 'Daños', quien: 'COEN-INDECI, MTC', sin: { 'COEN-INDECI': (t) => ![...t.numeros, ...(t.despues || [])].some((x) => DEL_COEN.includes(x.id)) }, numeros: ['huaicos-vias', ...DEL_COEN], filas: ['impacto'], capas: [], previstas: [],
       nota: 'Lo que ya pasó: personas y viviendas, de los reportes del COEN (INDECI), y vías nacionales, del MTC. No se suman entre sí. Cada emergencia del COEN cuenta una vez, por su código SINPAD, aunque tenga varios reportes. Los reportes de los COER no se leen aparte: solo está lo que el COEN publica.' },
   ],
 };

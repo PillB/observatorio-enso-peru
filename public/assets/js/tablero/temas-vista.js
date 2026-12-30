@@ -23,7 +23,7 @@ const CORTO = Object.fromEntries(TEMAS.map((t) => [t.id, t.corto]));
 // --- Las tarjetas ---------------------------------------------------------------------------------------------------------
 
 /** Qué capa explica cada número. */
-const EXPLICA = { 'victimas-huaicos': 'victimas', 'victimas-lluvias': 'victimas', rios: 'rios', lluvia: 'lluvia', quebradas: 'quebradas', agua: 'agua', luz: 'luz', transporte: 'transporte', 'huaicos-vias': 'transporte', dengue: 'dengue', leptospirosis: 'leptospirosis', diarreas: 'diarreas', respiratorias: 'respiratorias', neumonias: 'neumonias', medicinas: 'medicinas', camas: 'camas', uviclin: 'uviclin', 'camas-dengue': 'uviclin' };
+const EXPLICA = { lagunas: 'lagunas', 'danos-huaicos': 'danos', 'victimas-huaicos': 'victimas', 'victimas-lluvias': 'victimas', rios: 'rios', lluvia: 'lluvia', quebradas: 'quebradas', agua: 'agua', luz: 'luz', transporte: 'transporte', 'huaicos-vias': 'transporte', dengue: 'dengue', leptospirosis: 'leptospirosis', diarreas: 'diarreas', respiratorias: 'respiratorias', neumonias: 'neumonias', medicinas: 'medicinas', camas: 'camas', uviclin: 'uviclin', 'camas-dengue': 'uviclin' };
 const claveDeCapa = (x) => (x.elegido ? `mio:${x.id}` : EXPLICA[x.id] ? `${EXPLICA[x.id]}${x.rango ? `:${x.rango}` : ''}` : '');
 /** Lo que se explica al pasar por un número: con color del equipo, también cómo se calculó. */
 const claveDe = (x) => (x.semaforo ? `numero:${x.id}` : claveDeCapa(x));

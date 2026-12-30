@@ -25,16 +25,16 @@ const rio = (rango) => [ind('rio-estacion', 'estacion-1', 'rios', { rango }), in
 const huaico = (codigo, rango) => ind('quebradas-distritos', codigo, 'quebradas', { rango });
 const coen = (peligro, valor) => ind(`fallecidos-${peligro}`, 'PE', 'impacto', { valor, nombre: `Al menos: fallecidos por ${peligro}, en reportes del COEN desde el 24/12` });
 const via = [ind('vias', 'PE', 'transporte', { valor: 1 }), ind('tramo', '200101', 'transporte', { valor: null, nombre: 'Vía cerrada por huaico' })];
-const DIA = [lluvia('2001', 3), lluvia('20', 3), ...rio(2), huaico('PE', null), huaico('20', 2), ...via, coen('huaicos', 90), coen('lluvias', 12)];
+const DIA = [lluvia('2001', 3), lluvia('20', 3), ...rio(2), huaico('PE', null), huaico('20', 2), ...via, coen('huaicos', 90), coen('lluvias', 12), ind('viviendas-destruidas-huaicos', 'PE', 'impacto', { valor: 110 })];
 const tema = (id, ...l) => cincoTemas(filas(...l)).find((t) => t.id === id);
 const ids = (l) => l.map((x) => x.id), reparto = (t) => { const { partes, resto } = enPartes(t); return [...partes.map((p) => [p.id, ids(p.numeros)]), ['resto', ids(resto.numeros)]]; };
 
-test('en Pluvial solo sale la lluvia y en Fluvial solo los ríos; lo que el COEN cuenta junto queda debajo de los dos', () => {
-  assert.deepEqual(reparto(tema('inundacion', ...DIA)), [['pluvial', ['lluvia']], ['fluvial', ['rios']], ['resto', ['victimas-lluvias']]]);
+test('en Pluvial solo sale la lluvia y en Fluvial solo los ríos', () => {
+  assert.deepEqual(reparto(tema('inundacion', ...DIA)), [['pluvial', ['lluvia']], ['fluvial', ['rios']], ['resto', []]]);
 });
 
 test('en Movimiento en masa la proyección y los daños no comparten ningún número', () => {
-  assert.deepEqual(reparto(tema('huaicos', ...DIA)), [['proyeccion', ['quebradas']], ['danos', ['huaicos-vias', 'victimas-huaicos']], ['resto', []]]);
+  assert.deepEqual(reparto(tema('huaicos', ...DIA)), [['proyeccion', ['quebradas']], ['danos', ['huaicos-vias', 'danos-huaicos']], ['resto', []]]);
 });
 
 test('cada número de la tarjeta se dibuja una sola vez, con bloques o sin ellos', () => {

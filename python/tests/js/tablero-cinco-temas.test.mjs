@@ -562,7 +562,7 @@ test('huaicos: el número no se lee como que no pasa nada, y el aviso de lluvia 
 const reporte = (familia, codigo, valor) => ind(familia, codigo, 'impacto', { valor, nombre: 'Al menos: fallecidos por huaicos, en reportes del COEN desde el 24/12' });
 test('las víctimas salen con «al menos», desde cuándo y dónde; el distrito no se suma otra vez en su departamento', () => {
   const con = filas(reporte('fallecidos-huaicos', 'PE', 90), reporte('desaparecidos-huaicos', 'PE', 44), reporte('fallecidos-huaicos', '21', 64), reporte('fallecidos-huaicos', '210309', 64), reporte('desaparecidos-huaicos', '210309', 44), reporte('fallecidos-huaicos', '09', 26), reporte('fallecidos-lluvias', 'PE', 3));
-  const de = (t) => cincoTemas(con).find((x) => x.id === t).numeros.filter((x) => x.id.startsWith('victimas')).map((x) => [x.grande, x.que, x.extra]);
+  const de = (t) => cincoTemas(con).find((x) => x.id === t).despues.filter((x) => x.id.startsWith('victimas')).map((x) => [x.grande, x.que, x.extra]);
   assert.deepEqual([de('huaicos'), de('inundacion'), de('servicios')], [[['90', 'fallecidos, al menos', '44 desaparecidos, al menos; COEN, desde el 24/12']], [['3', 'fallecidos, al menos', 'COEN, desde el 24/12']], []]);
   assert.deepEqual(dondeDe({ id: 'victimas-huaicos' }, con).lugares.map((x) => [x.codigo, x.valor, x.que]), [['210309', 64, '64 fallecidos; 44 desaparecidos'], ['09', 26, '26 fallecidos']]);
 });
@@ -571,7 +571,7 @@ const casas = (peligro, codigo, valor, dia) => ind(`viviendas-destruidas-${pelig
 test('las viviendas destruidas van después de los desaparecidos, en su lugar y con el día de su reporte', () => {
   const con = filas(reporte('fallecidos-huaicos', 'PE', 90), reporte('desaparecidos-huaicos', 'PE', 44), reporte('damnificados-huaicos', 'PE', 494), casas('huaicos', 'PE', 110, 'desde el 24/12'),
     reporte('fallecidos-huaicos', '210309', 64), casas('huaicos', '21', 19, 'del 28/12'), casas('huaicos', '210309', 19, 'del 28/12'), reporte('fallecidos-lluvias', 'PE', 2), casas('lluvias', 'PE', 1, 'desde el 24/12'));
-  const extra = (t) => cincoTemas(con).find((x) => x.id === t).numeros.find((x) => x.victimas).extra;
+  const extra = (t) => cincoTemas(con).find((x) => x.id === t).despues.find((x) => x.victimas).extra;
   assert.deepEqual([extra('huaicos'), extra('inundacion')], ['44 desaparecidos, 110 viviendas destruidas, 494 damnificados, al menos; COEN, desde el 24/12', '1 vivienda destruida, al menos; COEN, desde el 24/12']);
   assert.deepEqual(dondeDe({ id: 'victimas-huaicos' }, con).lugares.map((x) => [x.codigo, x.valor, x.que]), [['210309', 64, '64 fallecidos; 19 viviendas destruidas (28/12)']]);
   assert.doesNotMatch(dondeDe({ id: 'victimas-huaicos' }, con).nota, /También hay viviendas/);
@@ -595,7 +595,7 @@ test('si los fallecidos y las casas llegan a distinto nivel, no se dice que ahí
 test('sin fallecidos ni desaparecidos en ningún lugar, al abrir el número y su tema siguen las casas con su distrito y su día', () => {
   for (const [peligro, t] of [['lluvias', 'inundacion'], ['huaicos', 'huaicos']]) {
     const con = filas(reporte(`fallecidos-${peligro}`, 'PE', 0), casas(peligro, 'PE', 5, 'desde el 24/12'), casas(peligro, '240301', 5, 'del 26/12')), suTema = cincoTemas(con).find((x) => x.id === t);
-    const abierto = texto(listaDe(suTema.numeros.find((x) => x.victimas), con, AHORA));
+    const abierto = texto(listaDe(suTema.despues.find((x) => x.victimas), con, AHORA));
     for (const dice of [abierto, texto(detalleTema(suTema, leeCapas(con), AHORA, con))]) assert.match(dice, /No hay ninguno en lo que se leyó\. También hay viviendas destruidas en: 240301 \(Tumbes\), 5 \(26\/12\)\./);
   }
 });
@@ -606,7 +606,7 @@ test('unas casas atrasadas no salen ni en la lista ni en la nota', () => {
 
 test('si el reporte se atrasa, siguen todas sus cifras; una de otro reporte no se mezcla', () => {
   const viejas = [reporte('fallecidos-huaicos', 'PE', 90), reporte('desaparecidos-huaicos', 'PE', 44), reporte('afectados-huaicos', 'PE', 900)].map((i) => ({ ...i, estado: 'atrasado' }));
-  const extra = (...l) => tema('huaicos', ...l).numeros.find((x) => x.id === 'victimas-huaicos').extra;
+  const extra = (...l) => tema('huaicos', ...l).despues.find((x) => x.id === 'victimas-huaicos').extra;
   assert.equal(extra(...viejas), '44 desaparecidos, 900 afectados, al menos; COEN, desde el 24/12');
   assert.equal(extra(...viejas.slice(0, 2), { ...viejas[2], datosHasta: '2027-01-02T12:00:00Z' }), '44 desaparecidos, al menos; COEN, desde el 24/12');
 });
@@ -621,12 +621,12 @@ test('si no llegó la lista de tramos, los dañados por huaico no son cero: s/d,
 });
 
 test('una sola persona fallecida va en singular', () => {
-  const [x] = tema('huaicos', reporte('fallecidos-huaicos', 'PE', 1)).numeros.filter((y) => y.victimas);
+  const [x] = tema('huaicos', reporte('fallecidos-huaicos', 'PE', 1)).despues.filter((y) => y.victimas);
   assert.deepEqual([x.grande, x.que, x.lejos], ['1', 'fallecido, al menos', 'fallecido, al menos']);
 });
 
 test('sin reporte de víctimas no hay renglón, ni un cero', () => {
-  for (const t of cincoTemas(filas(lluvia('20', 3), huaico('PE', 2)))) assert.ok(!t.numeros.some((x) => x.id.startsWith('victimas')), t.id);
+  for (const t of cincoTemas(filas(lluvia('20', 3), huaico('PE', 2)))) assert.ok(![...t.numeros, ...t.despues].some((x) => /^(victimas|danos)/.test(x.id)), t.id);
 });
 
 test('el reporte de vías se fecha por su turno, porque el MTC no da la hora', () => {
@@ -892,7 +892,7 @@ test('camas con dengue: cuántas están fuera de sus unidades, solo si las dos c
 
 test('con reportes del COEN sin leer, el número y el titular lo dicen: 64 después de 90 no puede leerse como que bajó', () => {
   const con = (cuales) => filas(ind('fallecidos-huaicos', 'PE', 'impacto', { valor: 64, nombre: `Al menos${cuales}: fallecidos por huaicos, en reportes del COEN desde el 24/12` }));
-  const extra = (cuales) => cincoTemas(con(cuales)).find((t) => t.id === 'huaicos').numeros.find((x) => x.victimas).extra, titular = (cuales) => JSON.stringify(hechosGraves(con(cuales), AHORA));
+  const extra = (cuales) => cincoTemas(con(cuales)).find((t) => t.id === 'huaicos').despues.find((x) => x.victimas).extra, titular = (cuales) => JSON.stringify(hechosGraves(con(cuales), AHORA));
   for (const [cuales, dice] of [[' (faltan 31 reportes por leer)', 'faltan 31 reportes'], [' (falta 1 reporte que no llegó)', 'falta 1 reporte']]) {
     assert.equal(extra(cuales), `${dice}; COEN, desde el 24/12`);
     assert.ok(titular(cuales).includes(`COEN, ${dice}; desde el 24/12`), titular(cuales));

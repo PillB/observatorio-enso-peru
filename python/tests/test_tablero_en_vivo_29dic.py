@@ -37,7 +37,7 @@ def test_la_ventana_de_un_numero_con_aviso_oficial_dice_de_quien_es_el_color(abr
 
 def test_un_numero_sin_color_de_nadie_sigue_diciendo_que_no_tiene_corte(abre, dia_con_modelos):  # noqa: F811
     page, _ = abre(_con_rojos_adentro(dia_con_modelos))
-    tarjeta = page.locator(".tb-kpi:has([data-kpi='victimas-huaicos'])")
+    tarjeta = page.locator(".tb-kpi:has([data-kpi='danos-huaicos'])")
     assert tarjeta.locator(".tb-lz .tb-luz").count() == 0
     assert "El equipo no tiene un corte" in _ventana(page, tarjeta)
 

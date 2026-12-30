@@ -28,6 +28,7 @@ export const SENTIDO = {
     que: ['', 'Es probable que se activen quebradas. Es el nivel 2 de 4.', 'Es probable que se activen quebradas. Es el nivel 3 de 4.', 'Es probable que se activen quebradas, con magnitud extrema: es el nivel 4, el más alto.'],
     pasa: 'No se sabe. Ningún nivel, ni el rojo, confirma que ya haya un huaico.', probable: 'El SENAMHI dice «probable», sin un porcentaje.',
   },
+  danos: { titulo: 'Daños por huaicos', quien: 'COEN, INDECI', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: están en los reportes de emergencia del COEN. Es un mínimo: puede haber más sin reportar todavía.' },
   victimas: { titulo: 'Fallecidos', quien: 'COEN, INDECI', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: están en los reportes de emergencia del COEN. Es un mínimo: puede haber más sin reportar todavía.' },
   lagunas: {
     titulo: 'Lagunas glaciares', quien: 'INAIGEM', certeza: 'ocurre',

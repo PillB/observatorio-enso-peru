@@ -315,18 +315,45 @@ const enVictimas = (peligro) => (_, filas) => {
   return vivo(i) ? dado(base, fmtNumber(i.valor), extra, i, { cambio: desdeAntes(i) }) : { ...viejo(base, fmtNumber(i.valor), i), extra };
 };
 
+/** Lo demás que dañaron los huaicos, de los reportes del COEN: en grande las viviendas y, si ningún reporte las da, las personas. Sin reporte no hay
+ * número, como en los fallecidos. */
+const enDanos = (peligro) => (_, filas) => {
+  const lista = filas.flatMap((f) => f.lista), son = TAMBIEN.slice(1).map(([familia, uno, varios]) => [dePais(lista, `${familia}-${peligro}`), uno, varios]).filter(([i]) => i?.valor);
+  if (!son.length) return null;
+  const [[i, uno, varios], ...otros] = son, base = { id: `danos-${peligro}`, que: `${i.valor === 1 ? uno : varios}, al menos`, certeza: 'ocurre' };
+  const dice = otros.filter(([x]) => x.datosHasta === i.datosHasta && x.estado === i.estado).map(([x, u, v]) => n(x.valor, u, v)), desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
+  const mas = { extra: dice[0] || '', largo: juntos(dice.join(', '), desde && `COEN, desde el ${desde}`, leFaltan(i)) };
+  return vivo(i) ? dado(base, fmtNumber(i.valor), mas.extra, i, { largo: mas.largo, cambio: desdeAntes(i) }) : { ...viejo(base, fmtNumber(i.valor), i), ...mas };
+};
+
+/** Las lagunas glaciares que el INAIGEM no tiene en verde. Las que hoy no se pudieron leer y estaban altas siguen contando con su último color,
+ * y si no se leyó ninguna va lo último que se supo, con su fecha: nunca un cero. */
+function enLagunas({ lista }) {
+  const suyas = lista.filter((i) => i.familia === 'laguna'), sabidas = suyas.filter((i) => i.rango !== null), leidas = suyas.filter(vivo).length;
+  const base = { id: 'lagunas', que: 'lagunas glaciares en alerta', lejos: 'lagunas en alerta', certeza: 'ocurre' };
+  if (!lista.length) return null; // un documento de antes de esta fuente no la nombra
+  if (!sabidas.length) return falta(base, suyas[0] || lista[0]);
+  const altas = sabidas.filter((i) => i.rango > 0).sort((a, b) => b.rango - a.rango), nombra = (i) => `${i.ambito.nombre.replace(/ \(.*$/, '')}, ${COLOR[i.rango]}`;
+  const sinLeer = suyas.length - sabidas.length, extra = altas.length ? nombra(altas[0]) : `${n(sabidas.length, 'laguna leída', 'lagunas leídas')}, en verde`;
+  const mas = { rango: altas[0]?.rango ?? 0, extra, largo: juntos(...sabidas.map(nombra), sinLeer > 0 && `${n(sinLeer, 'laguna', 'lagunas')} sin leer`), cambio: null };
+  const [ultima] = [...sabidas].sort((a, b) => String(b.datosHasta).localeCompare(String(a.datosHasta)));
+  return leidas ? dado(base, fmtNumber(altas.length), extra, ultima, mas) : { ...viejo(base, fmtNumber(altas.length), ultima), ...mas, motivo: ultima.motivo };
+}
+const COLOR = ['verde', 'amarillo', 'naranja', 'rojo'];
+
 export const NUMEROS = {
   enfermedades: [['salud', semanal('dengue')], ['salud', semanal('leptospirosis')], ['enfermedades', semanal('neumonias')], ['enfermedades', semanal('diarreas')]],
-  inundacion: [['rios', enRios], ['lluvia', enLluvia], ['impacto', enVictimas('lluvias')]],
-  huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['impacto', enVictimas('huaicos')]],
+  inundacion: [['rios', enRios], ['lluvia', enLluvia]],
+  huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['lagunas', enLagunas], ['impacto', enDanos('huaicos')]],
   servicios: [['agua', enAgua], ['transporte', enVias], ['luz', enLuz], ['alimentos', enAlimentos], ['alimentos', enPapa]],
   sanitario: [['salud', enCamasLibres], ['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres para dengue')],
     ['salud', enCamasDengue], ['medicinas', enMedicinas]],
 };
 
 /** Lo que se ve al abrir el tema. El CDC cuenta todas las infecciones respiratorias solo en menores de 5; de toda la población, solo publica la
- * neumonía, y esa va en la primera vista, como lo pidió el dueño. */
-const DESPUES = { enfermedades: [['enfermedades', semanal('respiratorias')]] };
+ * neumonía, y esa va en la primera vista, como lo pidió el dueño. Los fallecidos por lluvias y por huaicos
+ * salieron de sus tarjetas por pedido del 30 de diciembre de 2026: se ven al abrir el tema. */
+const DESPUES = { enfermedades: [['enfermedades', semanal('respiratorias')]], inundacion: [['impacto', enVictimas('lluvias')]], huaicos: [['impacto', enVictimas('huaicos')]] };
 /** Si su fila no llegó, el número igual se nombra: «casos de dengue, sin dato» dice más que un hueco con el nombre del tema. */
 const cuentan = (lista = [], todas) => lista.map(([de, cuenta]) => { const x = cuenta(todas.find((f) => f.id === de) || { lista: [] }, todas); return x && { de, ...x }; }).filter(Boolean);
 
@@ -360,8 +387,9 @@ function sinNivel(filas, numeros) {
 /** El nivel de unas filas: el peor o, si ninguna está alta, qué se sabe de ellas. */
 export const nivelDe = (filas, numeros) => peorDe(filas) || sinNivel(filas, numeros);
 
-/** Los fallecidos por huaicos tienen su número en Huaicos: no se repiten en Inundación, donde están las filas del impacto humano. */
-const deOtroTema = (f, tema, todas) => tema === 'inundacion' && f.id === 'impacto' && f.lista.length > 0 && f.lista.every((i) => i.familia?.endsWith('-huaicos')) && Boolean(enVictimas('huaicos')(f, todas));
+/** Lo que cuenta el COEN por lluvias o por huaicos se ve al abrir su tema y en «Impacto humano», en Detalle: la tarjeta de Inundación no lo nombra. Lo que
+ * anotó una persona, sí. */
+const deOtroTema = (f, tema) => tema === 'inundacion' && f.id === 'impacto' && f.lista.some((i) => i.valor !== null) && f.lista.filter((i) => i.valor !== null).every((i) => /-(huaicos|lluvias)$/.test(i.familia));
 /** El impacto humano lo anota una persona, y casi nunca hay: que falte no deja incompleta a la lluvia, que sí se leyó. Y un documento de antes
  * de que llegaran la electricidad y las lagunas no las nombra. */
 export const seEspera = (f) => !['impacto', 'luz', 'lagunas'].includes(f.id) || f.lista.length > 0;
@@ -374,7 +402,7 @@ export function cincoTemas(todas, numerosDe = NUMEROS) {
     const numeros = cuentan(numerosDe[id], todas);
     const nivel = nivelDe(leidas, numeros);
     const t = {
-      id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(suyas.filter((f) => !deOtroTema(f, id, todas)), numeros), despues: cuentan(DESPUES[id], todas),
+      id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(suyas.filter((f) => !deOtroTema(f, id)), numeros), despues: cuentan(DESPUES[id], todas),
       chip: nivel.chip, palabra: nivel.palabra, lista: suyas.flatMap((f) => f.lista), grupo: suyas.length && suyas.every((f) => f.grupo === 'calma') ? 'calma' : CHIP[suyas.some((f) => f.grupo === 'crisis')],
       texto: numeros.filter((x) => x.hay).map((x) => `${x.grande} ${x.que}`).join('; '),
       falta: leidas.filter((f) => sinLeer(f) || f.falta).map((f) => f.titulo).join(', '),

@@ -25,8 +25,8 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
 | Tema | Filas | Sus números | Capas del mapa |
 |---|---|---|---|
 | Enfermedades | Dengue y leptospirosis, y las demás enfermedades | Casos de la última semana cerrada de dengue, leptospirosis, neumonía de toda la población y diarreas, con sus fallecidos del año. Al abrir: respiratorias en menores de 5 | Dengue frente a su peor semana, casos y fallecidos |
-| Inundación | Lluvia, Ríos y embalses | **Pluvial:** provincias con aviso de lluvia. **Fluvial:** estaciones de río en naranja o rojo. Debajo de los dos, fallecidos por «lluvias e inundaciones» (COEN) | Pluvial: Gente en aviso, Lluvia, Lluvia ya medida. Fluvial: Ríos |
-| Movimiento en masa (huaicos) | Quebradas, Lagunas glaciares | **Proyección:** distritos con aviso del SENAMHI y lagunas del INAIGEM. **Daños:** tramos de vía dañados por huaico (MTC) y fallecidos (COEN-INDECI) | Gente en aviso, Posible huaico, Lagunas glaciares |
+| Inundación | Lluvia, Ríos y embalses | **Pluvial:** provincias con aviso de lluvia. **Fluvial:** estaciones de río en naranja o rojo. Al abrir: fallecidos por «lluvias e inundaciones» (COEN) | Pluvial: Gente en aviso, Lluvia, Lluvia ya medida. Fluvial: Ríos |
+| Movimiento en masa (huaicos) | Quebradas, Lagunas glaciares | **Proyección:** distritos con aviso del SENAMHI y lagunas en alerta del INAIGEM. **Daños:** tramos de vía dañados por huaico (MTC) y viviendas destruidas (COEN-INDECI). Al abrir: fallecidos (COEN) | Gente en aviso, Posible huaico, Lagunas glaciares |
 | Servicios esenciales | Agua, Electricidad, Transporte, Energía (emergencias de suministro), Alimentos, Problemas sociales | Cortes de agua en curso; cortes de luz en 24 horas; vías nacionales cerradas | Conexiones sin agua, Agua, Electricidad, Vías, Combustible |
 | Sistema sanitario | Camas, Medicinas, Impacto humano | Camas libres, libres solo para dengue y ocupadas por dengue; notas por falta de medicinas | Camas ocupadas, Medicinas |
 
@@ -37,6 +37,7 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
   * *Huaicos y activación de quebradas* no van en ninguna de las dos: el mismo manual pone el flujo de detritos entre los movimientos en masa.
   * *Movimiento en masa:* la **proyección** es de las entidades técnico-científicas y los **daños**, de los reportes de emergencia. No se suman ni comparten
     color. Si del COEN o del INAIGEM no llegó nada, el bloque lo dice. Los COER, el INGEMMET y el IGP todavía no se leen para este tema.
+* **Los fallecidos por lluvias y por huaicos salieron de las tarjetas** el 30 de diciembre de 2026, a pedido. Se ven al abrir el tema y en «Impacto humano», en Detalle.
 * **Lo que no es de ninguno** (hoy, el estado del ENFEN) va al pie, y ahí cae también una fila que esta página todavía no conoce.
 * **Cada número dice si ya ocurre, si es un pronóstico o si es de un modelo**, y su fecha. Al pasar el puntero, enfocarlo o tocarlo se explica qué
   quiere decir cada nivel, con las palabras de quien lo emite (`niveles.js`). Donde la institución no da una probabilidad, se dice que
