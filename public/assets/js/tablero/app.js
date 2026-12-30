@@ -15,6 +15,7 @@ import { detalleDichos } from './declaraciones-vista.js';
 import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
 import { dondeDe } from './donde.js';
 import { conPlazo, Tarda } from './espera.js';
+import { atributos, pon } from './estilos.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { hechosGraves } from './hechos.js';
 import { SIN_LEER as RADAR_SIN_LEER } from './ciudades.js';
@@ -103,7 +104,18 @@ const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const APILADAS = '(max-width: 1099px), (max-height: 539px)';
-const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => leer.cumple(APILADAS), pide: leer.pide, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
+/** El modo elegido en el resto del sitio; nulo si nadie eligió o el navegador no deja leerlo. */
+function delSitio() {
+  try { return localStorage.getItem('enso-theme'); } catch { return null; }
+}
+const noche = window.matchMedia('(prefers-color-scheme: dark)');
+let conAspecto = ''; // lo último que se puso: solo se escribe si cambia
+function aspecto(pref) {
+  const son = atributos(pref, { sitio: delSitio(), noche: noche.matches, papel: enPapel }), clave = JSON.stringify(son);
+  if (clave !== conAspecto) pon(document.documentElement, son);
+  conAspecto = clave;
+}
+const propia = personal({ aspecto, sitio: delSitio, dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => leer.cumple(APILADAS), pide: leer.pide, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -486,22 +498,14 @@ async function ingresar(ev) {
 
 const modo = sala({ redibuja: () => alDia(), expira: () => expira, pantalla: pantallaActual, hora: ahora });
 
-function usaTema() {
-  try {
-    const tema = localStorage.getItem('enso-theme');
-    if (tema === 'dark' || tema === 'light') document.documentElement.dataset.theme = tema;
-  } catch { /* almacenamiento bloqueado: queda el tema del sistema */ }
-}
-
 const alDia = () => { if (vista) dibuja(c.estado()); };
 
-/** En papel siempre va el tema claro: con el oscuro saldrían letras blancas sobre blanco. Y con la hora de ahora: una
+/** En papel siempre va el estilo de siempre en claro: con el oscuro saldrían letras blancas sobre blanco. Y con la hora de ahora: una
  * pantalla sin señal desde anoche no puede salir impresa como de hoy. */
 function alImprimir() {
-  const raiz = document.documentElement;
-  let antes;
-  window.addEventListener('beforeprint', () => { enPapel = true; alDia(); antes = raiz.dataset.theme; raiz.dataset.theme = 'light'; });
-  window.addEventListener('afterprint', () => { enPapel = false; alDia(); if (antes) raiz.dataset.theme = antes; else delete raiz.dataset.theme; });
+  const papel = (es) => () => { enPapel = es; alDia(); propia.aspecto(); };
+  window.addEventListener('beforeprint', papel(true));
+  window.addEventListener('afterprint', papel(false));
 }
 
 /** En un teléfono el tema elegido queda debajo de la cabecera y parece que no pasó nada: se baja hasta el menú de temas. */
@@ -587,8 +591,8 @@ function siTarda() {
 
 async function empieza() {
   explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t) } });
-  usaTema();
   leer.aplica(propia.lectura());
+  noche.addEventListener('change', () => propia.aspecto());
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;
   $('#publica').hidden = !publico.abre(location.hash); // lo público no espera a la sesión ni a la API

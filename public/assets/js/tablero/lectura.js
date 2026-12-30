@@ -123,7 +123,7 @@ function casilla(que, lec, pide) {
 /** El grupo de la ventana. Los botones no se apagan con ``disabled`` en el extremo: perderían el foco de quien los aprieta. */
 export function grupoLectura(lec, pide) {
   const { tamano = NORMAL } = lec, va = TAMANOS.indexOf(tamano);
-  const boton = (paso, signo, dice, borde) => html`<button type="button" class="tb-btn tb-mueve" data-agranda="${paso}" aria-label="${dice}" title="${dice}" ${borde ? html`aria-disabled="true"` : ''}><span aria-hidden="true">${signo}</span></button>`;
+  const boton = (paso, signo, dice, borde) => html`<button type="button" class="tb-btn tb-mueve" data-agranda="${paso}" aria-label="${signo}: ${dice}" title="${dice}" ${borde ? html`aria-disabled="true"` : ''}><span aria-hidden="true">${signo}</span></button>`;
   return html`<section class="tb-grupo-p tb-lectura"><h3>Lectura</h3>
     <div class="tb-tamano"><span>Tamaño de la letra: <b>${tamano} %</b></span><span class="tb-mueven">${boton(-1, 'A−', 'Letra más chica', !va)}${boton(1, 'A+', 'Letra más grande', va === TAMANOS.length - 1)}</span></div>
     <p class="tb-nota">Si lo agrandado no entra, la página se desliza y las secciones van una debajo de otra.</p>

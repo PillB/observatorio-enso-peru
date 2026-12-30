@@ -1,6 +1,6 @@
 /* Cómo se lee el tablero: lo que cada persona elige en «Personalizar», grupo «Lectura» (lectura.js pone los atributos en <html>).
    Va última: gana a los colores y a la letra del estilo elegido. Solo en pantalla: el papel tiene sus propias medidas. */
-@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('../letras/atkinson-hyperlegible-next.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('../fuentes/lectura/atkinson-hyperlegible-next.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
 
 @media screen {
   /* --- El tamaño. Apilada, la letra parte de la que ponga el navegador; en columnas, de la que crece con la ventana (tablero.css). --- */
@@ -15,13 +15,13 @@
   [data-amplia] .tb-nav { flex-wrap: wrap; }
 
   /* --- El contraste: 7 a 1 o más en el texto (WCAG 1.4.6) y 3 a 1 en líneas y bordes. --- */
-  :root[data-contraste='mas'] {
+  :root:root:root:root[data-contraste='mas'] { /* tres veces de más: le gana a los colores de cualquier estilo, que nombran la raíz con dos atributos */
     --bg: #ffffff; --bg-elev: #ffffff; --bg-sunk: #f3f5f8; --fg: #000000; --fg-2: #1c2733; --fg-3: #2b3846; --line: #5d6b7a; --line-2: #7b8896;
     --brand: #063a55; --brand-2: #07465a; --brand-ink: #ffffff; --focus: #00324a; --warm: #850e1e; --cool: #0f3d70;
     --ok: #0b4a26; --ok-bg: #eef8f1; --watch: #553700; --watch-bg: #fff8e8; --alert: #7a0c15; --alert-bg: #fdf0f0; --na: #33404d; --na-bg: #f1f4f7;
     --tb-linde: #33404d; --tb-ejemplo: #4d1d80; --tb-luz-1-borde: #4a3800;
   }
-  :root[data-contraste='mas'][data-theme='dark'] {
+  :root:root:root:root[data-contraste='mas'][data-theme='dark'] {
     --bg: #000000; --bg-elev: #05090e; --bg-sunk: #000000; --fg: #ffffff; --fg-2: #e6edf4; --fg-3: #d2dce6; --line: #8696a7; --line-2: #68788a;
     --brand: #9be1f8; --brand-2: #8ddcff; --brand-ink: #001018; --focus: #b5e8ff; --warm: #ffb3a3; --cool: #a9d3f5;
     --ok: #98ecba; --ok-bg: #071a10; --watch: #ffdb8f; --watch-bg: #1d1605; --alert: #ffbcbc; --alert-bg: #210d0d; --na: #d2dce6; --na-bg: #10171f;
@@ -29,7 +29,7 @@
   }
 }
 @media screen and (prefers-color-scheme: dark) {
-  :root[data-contraste='mas']:not([data-theme='light']) {
+  :root:root:root:root[data-contraste='mas']:not([data-theme='light']) {
     --bg: #000000; --bg-elev: #05090e; --bg-sunk: #000000; --fg: #ffffff; --fg-2: #e6edf4; --fg-3: #d2dce6; --line: #8696a7; --line-2: #68788a;
     --brand: #9be1f8; --brand-2: #8ddcff; --brand-ink: #001018; --focus: #b5e8ff; --warm: #ffb3a3; --cool: #a9d3f5;
     --ok: #98ecba; --ok-bg: #071a10; --watch: #ffdb8f; --watch-bg: #1d1605; --alert: #ffbcbc; --alert-bg: #210d0d; --na: #d2dce6; --na-bg: #10171f;
@@ -63,8 +63,9 @@
 @media screen {
   /* Letra blanca sobre rojo: 5,6 a 1 con el de siempre. Solo el rótulo: la barra del tema tiene que verse también sobre negro. */
   [data-contraste='mas'] body.tb :is(.tb-chip.tb-r3, .tb-cinta-rotulo:not(.tb-cinta-nada)) { background: #9c1a12; }
+  :root:root:root[data-contraste='mas'] .tb-panel > header :is(.tb-nota, .tb-clave) { color: inherit; } /* «Señal» pone ahí un gris propio */
   /* --- La letra --- */
-  :root[data-letra='legible'] { --font: 'Atkinson Hyperlegible Next', system-ui, sans-serif; --tb-titulo: var(--font); --tb-cifra: var(--font); }
+  :root:root:root:root[data-letra='legible'] { --font: 'Atkinson Hyperlegible Next', system-ui, sans-serif; --tb-titulo: var(--font); --tb-cifra: var(--font); }
 
   /* --- El espacio: las medidas de WCAG 1.4.12. Ensanchar solo las letras hace leer más lento: van juntas con las palabras. --- */
   :root[data-espacio='mas'] body.tb :not(svg, svg *) { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; line-height: 1.5 !important; }
@@ -75,4 +76,4 @@
 }
 
 .tb-tamano { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; }
-.tb-tamano .tb-mueve { min-width: 2.6rem; }
+.tb-tamano .tb-mueve { min-width: max(2.6rem, 44px); }

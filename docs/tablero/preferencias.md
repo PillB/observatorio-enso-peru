@@ -11,6 +11,7 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | «Cómo amaneció» | Cambiar el ancho de cada sección, o dar casi toda la pantalla a una o a dos ([ronda](../rondas/2026-12-29-ancho-de-las-secciones.md)) | Se arrastra el borde entre dos; o «Personalizar», «Ancho de las secciones» |
 | «Cómo amaneció», «Indicadores» y la sala | Mirar lo que suma desde el 1 de noviembre, el último mes, la última semana o solo hoy ([ronda](../rondas/2026-12-29-totales-por-periodo.md)) | Los botones de «Frente externo»; en la sala, el de abajo |
 | Las dos pantallas y la sala | Ver una marca de color junto a cada número; de siempre no se ven ([ronda](../rondas/2026-12-29-sin-marcas-de-color.md)) | «Personalizar», «Marcas de color» |
+| Todo el Tablero, también la sala | Elegir uno de seis estilos y el modo claro, oscuro o según el equipo; de siempre, el del sitio ([ronda](../rondas/2026-12-30-estilos-a-elegir.md)) | «Personalizar», «Aspecto» |
 | Todo el tablero, también el ingreso | Agrandar la letra hasta el doble, más contraste, una letra que distingue mejor I, l y 1, más espacio y sin movimiento ([ronda](../rondas/2026-12-30-opciones-de-lectura.md)) | «Personalizar», «Lectura» |
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
 | «Cómo amaneció» | Ordenar y quitar temas de «Frente externo» y bloques de «Frente interno» | «Personalizar» |
@@ -36,7 +37,7 @@ nivel; el que solo trae un conteo, no (T180). Al pie de la sección
 se lee cada día qué está fuera, con su cifra de hoy, y «Mostrar todo». La cabecera dice «Vista personal».
 
 **Lo que no cambia nunca.** El titular, las comparaciones, los detalles, la hoja impresa y el Modo sala salen de la vista
-completa. La sala solo sigue las marcas de color, el contraste y «Sin movimiento»; en papel las marcas salen siempre y nada de «Lectura» vale. Ningún dato se pide, se borra ni se envía.
+completa. La sala sigue el aspecto, el contraste, «Sin movimiento» y si se ven las marcas de color; en papel sale siempre el estilo de siempre, en claro, con las marcas y sin nada de «Lectura». Ningún dato se pide, se borra ni se envía.
 
 ## Los números de cada tema
 

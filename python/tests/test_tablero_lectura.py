@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from test_accesibilidad_axe import _axe_source
 from test_geo_console import _need_node
+from test_tablero_estilos import _con
 from test_tablero_indicadores import DISENOS
 from test_tablero_pantallas import abre, sitio  # noqa: F401
 from test_tablero_personal import _abre_ventana, _guardada, _pon, dia_real  # noqa: F401
@@ -17,6 +18,7 @@ from test_tablero_vivo import _en_sala
 
 expect = pytest.importorskip("playwright.sync_api").expect
 TODO = {"tamano": 200, "contraste": "mas", "letra": "legible", "espacio": "mas", "quieto": True}
+ESTILOS = ["informe", "prensa", "control", "senal", "fichas"]
 PANTALLAS = ["", "#/viene", "#/detalle", "#/indicadores"]
 RAIZ = "() => parseFloat(getComputedStyle(document.documentElement).fontSize)"
 #: Lo que se corta sin poder correrse, lo que se sale de su sección, las palabras partidas en dos renglones y si la página se corre de lado.
@@ -43,6 +45,8 @@ FALTAS = """() => {
   return [...new Set(van)];
 }"""
 
+CONTRASTE = "async () => (await axe.run('.tb-main', { runOnly: ['color-contrast-enhanced', 'color-contrast'] })).violations.flatMap((v) => v.nodes.map((n) => `${n.any[0].data.contrastRatio} ${n.any[0].data.fgColor} ${n.any[0].data.bgColor} ${n.html.slice(0, 90)}`))"
+
 
 def _lee(page, **lectura):
     """Deja guardada una vista con esas opciones y recarga, como quien vuelve al día siguiente."""
@@ -56,7 +60,7 @@ def test_la_logica_con_node():
 
 
 def test_la_letra_va_con_su_licencia_y_sale_de_este_sitio():
-    letras = Path(__file__).resolve().parents[2] / "public/assets/letras"
+    letras = Path(__file__).resolve().parents[2] / "public/assets/fuentes/lectura"
     assert "SIL OPEN FONT LICENSE Version 1.1" in (letras / "atkinson-hyperlegible-next-OFL.txt").read_text(encoding="utf-8")
     assert (letras / "atkinson-hyperlegible-next.woff2").read_bytes()[:4] == b"wOF2"
 
@@ -95,15 +99,32 @@ def test_con_mas_contraste_todo_texto_llega_a_7_a_1(abre, dia_real, tema, ruta):
     """axe mide lo que se ve, con su regla AAA (WCAG 1.4.6). Sin la opción, esa regla encuentra faltas: si no, esta prueba no diría nada."""
     page, _ = abre(dia_real, ruta)
     page.emulate_media(color_scheme=tema)
-    mide = "async () => (await axe.run('.tb-main', { runOnly: ['color-contrast-enhanced', 'color-contrast'] })).violations.flatMap((v) => v.nodes.map((n) => `${n.any[0].data.contrastRatio} ${n.any[0].data.fgColor} ${n.any[0].data.bgColor} ${n.html.slice(0, 90)}`))"
     page.evaluate(_axe_source())
-    assert page.evaluate(mide), "sin elegir nada tenía que faltar"
+    assert page.evaluate(CONTRASTE), "sin elegir nada tenía que faltar"
     _lee(page, contraste="mas")
     page.evaluate(_axe_source())
-    assert page.evaluate(mide) == []
+    assert page.evaluate(CONTRASTE) == []
     if ruta == "":
         _abre_ventana(page)
-        assert page.evaluate(mide.replace(".tb-main", "#personalizar")) == []
+        assert page.evaluate(CONTRASTE.replace(".tb-main", "#personalizar")) == []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("modo", ["light", "dark"])
+@pytest.mark.parametrize("estilo", ESTILOS)
+def test_cada_estilo_acepta_cada_opcion(abre, dia_real, estilo, modo):  # noqa: F811
+    """El estilo manda en los colores, las letras y las formas; «Lectura» le gana donde los dos hablan de lo mismo."""
+    page, _ = abre(dia_real, ancho=1920, alto=1080)
+    faltas = {}
+    for lectura in ({"tamano": 130}, {"tamano": 200}, {"espacio": "mas"}, {"letra": "legible", "contraste": "mas"}):
+        _con(page, estilo, modo, lectura=lectura)
+        faltas[json.dumps(lectura)] = page.evaluate(FALTAS)
+        if "espacio" in lectura:
+            faltas["junta"] = page.evaluate("() => [...document.querySelectorAll('.tb-main :is(h1, h2, h3, b, p, span)')].filter((e) => e.checkVisibility() && parseFloat(getComputedStyle(e).letterSpacing) < parseFloat(getComputedStyle(e).fontSize) * 0.119).map((e) => e.className || e.tagName)")
+    faltas["otra letra"] = page.evaluate("() => [...new Set([...document.querySelectorAll('.tb-main *:not(svg, svg *, .tb-i, .tb-giro)')].filter((e) => e.checkVisibility()).map((e) => getComputedStyle(e).fontFamily).filter((f) => !f.includes('Atkinson')))]")
+    page.evaluate(_axe_source())
+    faltas["contraste"] = page.evaluate(CONTRASTE)
+    assert faltas == dict.fromkeys(faltas, [])
 
 
 @pytest.mark.browser
