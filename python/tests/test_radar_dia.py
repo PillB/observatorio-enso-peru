@@ -22,14 +22,13 @@ def serie(manchas: list[Mancha], minutos, viva=lambda m: True) -> ex.Serie:
     return ex.Serie("PIU", [HORA + m * MINUTO for m in minutos], campos, [float(np.nanmax(c)) < 0.1 for c in campos])
 
 
-def a_los_10(s: ex.Serie) -> dict[datetime, datetime]:
-    """Lo normal: cada imagen llega 10 minutos después de su hora."""
-    return {h: h + 10 * MINUTO for h in s.horas}
+def llegan(s: ex.Serie, tarde: dict[int, int] = {}) -> dict[datetime, datetime]:
+    """Cada imagen llega 10 minutos después de su hora. ``tarde``: las de esos minutos llegaron recién a esos otros."""
+    return {h: h + 10 * MINUTO for h in s.horas} | {HORA + m * MINUTO: HORA + n * MINUTO for m, n in tarde.items()}
 
 
 def dia(s: ex.Serie, desde: int = 0, hasta: int = 240, tarde: dict[int, int] = {}) -> dict:
-    """``tarde``: las imágenes de esos minutos llegaron recién a esos otros."""
-    return rd.del_rato(s, a_los_10(s) | {HORA + m * MINUTO: HORA + n * MINUTO for m, n in tarde.items()}, HORA + desde * MINUTO, HORA + hasta * MINUTO)
+    return rd.del_rato(s, llegan(s, tarde), HORA + desde * MINUTO, HORA + hasta * MINUTO)
 
 
 def aciertos(v: dict, cual: str) -> float:
@@ -88,28 +87,33 @@ def test_solo_usa_lo_que_ya_habia_llegado():
 def test_el_movimiento_se_mide_solo_con_las_que_habia():
     """De la imagen de hace 10 minutos para atrás no había llegado nada: con una sola no se sabe hacia dónde va, y no se cuenta como si se hubiera sabido."""
     s = serie(CRUZAN, CADA_10)
-    bajada = a_los_10(s) | {HORA + m * MINUTO: HORA + 300 * MINUTO for m in range(-60, 60, 10)}
-    salen = rd.salidas(s, bajada, HORA, HORA + 240 * MINUTO)
+    salen = rd.salidas(s, llegan(s, {m: 300 for m in range(-60, 60, 10)}), HORA, HORA + 240 * MINUTO)
     assert [len(x.cuadros) for x in salen][:6] == [1, 2, 3, 4, 5, 5] and s.horas[salen[0].i] == HORA + 60 * MINUTO
 
 
 def test_dos_que_llegan_juntas_son_un_solo_pronostico_con_la_mas_nueva():
     s = serie(CRUZAN, CADA_10)
-    salen = rd.salidas(s, a_los_10(s) | {HORA + 50 * MINUTO: HORA + 69 * MINUTO}, HORA + 61 * MINUTO, HORA + 85 * MINUTO)
+    salen = rd.salidas(s, llegan(s, {50: 69}), HORA + 61 * MINUTO, HORA + 85 * MINUTO)
     assert [round((s.horas[x.i] - HORA) / MINUTO) for x in salen] == [60, 70]
 
 
+#: La de los 60 llegó a los 130, y nada en el medio: lo que decía para los primeros 70 minutos ya no servía a nadie.
+UNA_TARDE = {m: 300 for m in range(70, 240, 10)} | {60: 130}
+
+
 def test_una_imagen_que_llega_tarde_no_acierta_lo_que_ya_paso():
-    """La de los 60 llegó a los 130, y nada en el medio: lo que decía para los primeros 75 minutos ya no servía a nadie."""
-    s = serie(CRUZAN, CADA_10)
-    tarde = {m: 300 for m in range(70, 240, 10)} | {60: 130}
-    solo = dia(s, 125, 240, tarde)
+    solo = dia(serie(CRUZAN, CADA_10), 125, 240, UNA_TARDE)
     assert solo["pronosticos"] == 1 and solo["minutosDeDemora"] == [70, 70, 70]
     assert set(solo["ventanas"]["lluvia"]) == {3, 4}
-    [x] = rd.salidas(s, a_los_10(s) | {HORA + m * MINUTO: HORA + n * MINUTO for m, n in tarde.items()}, HORA + 125 * MINUTO, HORA + 240 * MINUTO)
+
+
+def test_lo_que_llego_antes_que_la_imagen_no_cuenta_como_llegada():
+    s = serie(CRUZAN, CADA_10)
+    [x] = rd.salidas(s, llegan(s, UNA_TARDE), HORA + 125 * MINUTO, HORA + 240 * MINUTO)
     movida = pr.arrastra("PIU", x.cuadros)
-    todas, cuentan = (sorted({m for *_, m in filas}) for filas in (ex.anunciadas(s, x.i, movida, 1.0), dict(rd._llegadas(s, x, movida))["lluvia"].tolist()))
-    assert any(0 < m < 70 for m in todas) and cuentan == [m for m in todas if m < 0 or m >= 70]
+    todas, cuentan = ex.anunciadas(s, x.i, movida, 1.0), dict(rd._llegadas(s, x, movida))["lluvia"].tolist()
+    assert any(0 < m < 70 for *_, m in todas)
+    assert cuentan == [[*f] for f in todas if not 0 <= f[2] < 70]
 
 
 def test_con_la_computadora_dormida_no_se_inventa_lo_que_paso():
