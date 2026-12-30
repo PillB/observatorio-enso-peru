@@ -191,16 +191,6 @@ jobs:
             else echo "::warning::$d.json de data-estaciones no se puede leer: no se publica."; fi
           done
 
-      # Las vías de «Alimentos y combustibles», con la tabla del MTC que el equipo deja en data-vias-mtc (docs/tablero/alimentos.md).
-      # Si no llega o no cuadra, la página sale con las que traía y su fecha, y a los 2 días ella misma las marca como atrasadas.
-      - name: Refresh the road entrances
-        timeout-minutes: 3
-        continue-on-error: true
-        run: |
-          rc=0; scripts/ci/trae-rama.sh data-vias-mtc "$RUNNER_TEMP/vias-mtc" || rc=$?
-          if [ "$rc" != 0 ]; then echo "::warning::No se pudo bajar data-vias-mtc: Alimentos y combustibles sale con las vías que traía."; exit 0; fi
-          cd python && python -m tools.alimentos_vias --tabla "$RUNNER_TEMP/vias-mtc" --panorama ../public/assets/tablero/alimentos/panorama.json
-
       # Copia del histórico de noticias que el job «archive» guarda en la rama
       # data-archive (sources/news/items.jsonl.gz, unión de todo lo publicado).
       # Se baja siempre (un solo archivo, por la API): el pipeline le suma al

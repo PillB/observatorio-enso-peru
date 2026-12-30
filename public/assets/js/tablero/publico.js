@@ -20,10 +20,9 @@ const SIN_SESION = () => [1, 2];
 
 /** Una subpestaña con lugar en el menú de pantallas lleva ese menú, y no el de los datos públicos: se llega desde ahí y se vuelve ahí. */
 const navega = (p, lista, ve) => (p.sub?.antesDe ? menu(ve, lista, p.id) : html`<nav class="tb-nav tb-nav-pub" aria-label="Datos públicos">${lista.map(enlace(p.id))}<a href="#/">Pantallas (con cuenta)</a></nav>`);
-const botones = (p) => (p.sub?.pantalla ? html`<div class="tb-botones"><span data-vista-suya></span><button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button></div>` : '');
 
 const marco = (p, lista, ve) => html`<header class="tb-cab"><div class="tb-cab-1"><h1>${p.sub ? p.sub.nombre : 'Datos públicos'}</h1></div>
-  <div class="tb-cab-2">${navega(p, lista, ve)}${botones(p)}</div></header>
+  <div class="tb-cab-2">${navega(p, lista, ve)}${p.sub?.pantalla ? html`<div class="tb-botones"><span data-vista-suya></span><button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button></div>` : ''}</div></header>
   <div class="tb-avisos" role="status"></div><div class="tb-publica" data-subpestana="${p.id}"></div>`;
 
 /** Un paso con nombre: si falla, el error dice cuál fue. */

@@ -1,6 +1,6 @@
 """Una pantalla aparte con sus secciones: se arrastra, se pliega, se ordena y se quita como «Cómo amaneció», y lo guardado es solo suyo.
 
-La pantalla es de prueba: hoy ninguna subpestaña registrada declara secciones (docs/tablero/subpestanas.md).
+La pantalla es de prueba, para que no dependa de los datos de una de verdad (docs/tablero/subpestanas.md).
 """
 from __future__ import annotations
 

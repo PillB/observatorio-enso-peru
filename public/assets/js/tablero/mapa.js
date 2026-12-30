@@ -20,8 +20,7 @@ const TRAMA = html`fill="url(#tb-trama-m) #c3ccd6"`;
 const sinSaber = (v) => !v || Boolean(v.aMedias);
 /** La clase de color de un valor: su nivel, su tramo o la trama. */
 export const tinta = (v) => (sinSaber(v) ? 'tb-zsd' : v.rango === undefined ? `tb-zt${v.tramo}` : `tb-z${v.rango}`);
-/** ``palabra``: la de una página cuyos niveles no son avisos oficiales. Tiene que ser la misma de su leyenda. */
-const dichoNivel = (v) => v.palabra ?? (v.rango ? PALABRA[v.rango] : 'Sin aviso');
+const dichoNivel = (v) => (v.rango ? PALABRA[v.rango] : 'Sin aviso');
 /** «Piura: rojo, 39 distritos en aviso». Es también lo que oye quien no ve el mapa. */
 export function dicho(nombre, v) {
   if (!v) return `${nombre}: sin dato`;
@@ -34,7 +33,7 @@ const tocable = (x, v, clase) => html`<path d="${x.d}" class="${clase}" ${sinSab
 const cifraDe = (v) => (v.casos === undefined ? v.valor : fmtNumber(v.casos));
 const marca = ([x, y], v, letra) => html`<text x="${x}" y="${y}" font-size="${v.lider ? letra * 1.35 : letra}" class="tb-marca tb-en-${v.rango ?? `t${v.tramo}`}">${v.rango === undefined ? cifraDe(v) : MARCA[v.rango]}</text>`;
 /** Con niveles, la marca del naranja y el rojo; juntando temas, la intensidad; y en un pronóstico, su cifra desde el segundo tramo. */
-const LLEVA = { casos: (v) => v.tramo >= 1, temas: (v) => v.temas.length > 0, cifras: (v) => v.tramo >= 2, nivel: (v) => v.rango >= (v.palabra ? 1 : 2) };
+const LLEVA = { casos: (v) => v.tramo >= 1, temas: (v) => v.temas.length > 0, cifras: (v) => v.tramo >= 2, nivel: (v) => v.rango >= 2 };
 const llevaMarca = (capa, v) => Boolean(v) && LLEVA[capa.porCasos ? 'casos' : capa.niveles === 'temas' ? 'temas' : capa.cifras ? 'cifras' : 'nivel'](v);
 
 const marco = ({ width, height }, capa, que, cuerpo) => html`<svg class="tb-mapa-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Mapa del Perú por ${que}. ${capa.titulo}. La lista de al lado dice lo mismo.">${cuerpo}</svg>`;
