@@ -9,9 +9,9 @@
   --tb-linde: #5a6b7d; --tb-b0: #eef3f8; --tb-b1: #d5e5f6; --tb-b2: #a9cbee; --tb-b3: #2a6fb5; --tb-b4: #0b3f7a; --tb-b5: #06244a;
   --tb-b2-tinta: #0d1b2a; --tb-b3-tinta: #ffffff; --tb-ejemplo: #6b2fa0;
 }
-:root[data-theme='dark'] { --tb-luz-3: #ef4a3e; --tb-luz-2: #ffa62e; --tb-luz-1: #fbe07a; --tb-luz-1-borde: #fbe07a; --tb-luz-0: #3fd0a4; --tb-linde: #b4c2d1; --tb-b0: #1a2b3d; --tb-b1: #1e4163; --tb-b2: #22598c; --tb-b3: #2f86cf; --tb-b4: #4fb0ff; --tb-b5: #8ff0ff; --tb-b2-tinta: #ffffff; --tb-b3-tinta: #08121d; --tb-ejemplo: #d9b8ff; }
+:root { --tb-agua: #0f5fa8; } :root[data-theme='dark'] { --tb-agua: #7cc4ff; --tb-luz-3: #ef4a3e; --tb-luz-2: #ffa62e; --tb-luz-1: #fbe07a; --tb-luz-1-borde: #fbe07a; --tb-luz-0: #3fd0a4; --tb-linde: #b4c2d1; --tb-b0: #1a2b3d; --tb-b1: #1e4163; --tb-b2: #22598c; --tb-b3: #2f86cf; --tb-b4: #4fb0ff; --tb-b5: #8ff0ff; --tb-b2-tinta: #ffffff; --tb-b3-tinta: #08121d; --tb-ejemplo: #d9b8ff; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) { --tb-luz-3: #ef4a3e; --tb-luz-2: #ffa62e; --tb-luz-1: #fbe07a; --tb-luz-1-borde: #fbe07a; --tb-luz-0: #3fd0a4; --tb-linde: #b4c2d1; --tb-b0: #1a2b3d; --tb-b1: #1e4163; --tb-b2: #22598c; --tb-b3: #2f86cf; --tb-b4: #4fb0ff; --tb-b5: #8ff0ff; --tb-b2-tinta: #ffffff; --tb-b3-tinta: #08121d; --tb-ejemplo: #d9b8ff; }
+  :root:not([data-theme='light']) { --tb-agua: #7cc4ff; --tb-luz-3: #ef4a3e; --tb-luz-2: #ffa62e; --tb-luz-1: #fbe07a; --tb-luz-1-borde: #fbe07a; --tb-luz-0: #3fd0a4; --tb-linde: #b4c2d1; --tb-b0: #1a2b3d; --tb-b1: #1e4163; --tb-b2: #22598c; --tb-b3: #2f86cf; --tb-b4: #4fb0ff; --tb-b5: #8ff0ff; --tb-b2-tinta: #ffffff; --tb-b3-tinta: #08121d; --tb-ejemplo: #d9b8ff; }
 }
 [hidden] { display: none !important; }
 .tb > .visually-hidden { top: 0; }
@@ -310,6 +310,14 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-pines circle { fill: var(--pin); fill-opacity: 0.88; stroke: var(--bg-elev); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .tb-pines g:hover circle { stroke: var(--focus); stroke-width: 3px; }
 .tb-mapa-svg .tb-pines .tb-pin-n { fill: var(--pin-ink); stroke: none; }
+.tb-cauces { pointer-events: none; }
+.tb-mapa-svg .tb-cauces path { fill: none; stroke: var(--tb-agua); stroke-width: 1.4px; }
+.tb-mapa-svg .tb-cauces .tb-rio-a { fill: var(--tb-agua); fill-rule: evenodd; stroke-width: 0.8px; }
+.tb-mapa-svg .tb-cauces .tb-orilla { stroke: var(--bg-elev); stroke-linejoin: round; } .tb-mapa-svg .tb-cauces .tb-orilla-f { stroke-width: 2.3px; } .tb-mapa-svg .tb-cauces .tb-orilla-g { stroke-width: 3px; }
+.tb-mapa-svg .tb-cauces .tb-qda { stroke-width: 0.8px; } .tb-mapa-svg .tb-cauces .tb-toca { stroke: transparent; stroke-width: 6px; } /* una línea tan delgada no se alcanza con el puntero */
+.tb-cauces :is(.tb-toca, .tb-rio, .tb-rio-a) { pointer-events: auto; } .tb-mapa-svg:has([data-depto]) .tb-cauces * { pointer-events: none; }
+.tb-pie-cauces { margin: 0; font-size: 0.78rem; line-height: 1.25; } .tb-pie-cauces i { display: inline-block; vertical-align: middle; margin: 0 0.25em 0 0.4em; width: 1.2em; border-top: 2px solid var(--tb-agua); } .tb-pie-cauces i:first-child { margin-left: 0; }
+.tb-pie-cauces .tb-m-qda { border-top-width: 1px; }
 .tb-m-pin { background: var(--pin); color: var(--pin-ink); } .tb-leyenda-m i.tb-m-pin { border-radius: 50%; width: 0.9em; }
 .tb-donde th[scope='row'] { white-space: nowrap; }
 .tb-corre-x { overflow-x: auto; }
@@ -418,7 +426,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-mapa-svg path.tb-borde { fill: transparent; stroke: var(--fg); stroke-width: 1px; }
 .tb-mapa-svg path[data-depto] { cursor: zoom-in; }
 .tb-mapa-svg path[data-depto]:hover { stroke: var(--focus); stroke-width: 3px; }
-.tb-mapa-svg text { fill: var(--fg); stroke: var(--bg-elev); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; font-weight: 700; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.tb-mapa-svg text { fill: var(--fg); stroke: var(--bg-elev); stroke-width: min(3px, 0.7em); paint-order: stroke; stroke-linejoin: round; font-weight: 700; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
 /* La marca de un departamento va en la tinta de su tono, con el borde de ese mismo tono: se lee también donde sale del dibujo. */
 .tb-mapa-svg .tb-marca { stroke-width: 5px; fill: var(--tb-b3-tinta); } .tb-mapa-svg :is(.tb-en-t0, .tb-en-t1, .tb-en-t2) { fill: var(--tb-b2-tinta); }
 .tb-mapa-svg .tb-en-t0 { stroke: var(--tb-b0); } .tb-mapa-svg .tb-en-t1 { stroke: var(--tb-b1); } .tb-mapa-svg .tb-en-t2 { stroke: var(--tb-b2); } .tb-mapa-svg .tb-en-t3 { stroke: var(--tb-b3); } .tb-mapa-svg .tb-en-t4 { stroke: var(--tb-b4); } .tb-mapa-svg .tb-en-t5 { stroke: var(--tb-b5); }
@@ -808,7 +816,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
    menos filas y aquí se guarda lo secundario. Los controles aparecen al mover el mouse. */
 @media screen and (min-width: 1100px) and (min-height: 540px) {
   html.tb-sala { font-size: clamp(16px, min(1.27vw, 2.26vh), 52px); }
-  .tb-sala .tb-main *, .tb-sala .tb-dialogo * { font-size: 1rem; }
+  .tb-sala .tb-main :not(:where(.tb-prov)), .tb-sala .tb-dialogo :not(:where(.tb-prov)) { font-size: 1rem; } /* .tb-prov: su letra va en las unidades de un dibujo ampliado */
   .tb-sala .tb-cab h1 { font-size: 1.5rem; }
   .tb-sala .tb-panel h2, .tb-sala .tb-dialogo h2 { font-size: 1.15rem; }
   .tb-sala .tb-bloque-num b { font-size: 1.5rem; }
