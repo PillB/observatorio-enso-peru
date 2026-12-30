@@ -748,6 +748,19 @@ it('la línea que se anuncia no dice menos que la tarjeta: el rojo que viene, el
   const sinLeer = breve([hoy, { ...avisoDe(4, 'no-leido'), geo: hoy.geo }]);
   assert.match(sinLeer.texto, /puede ser más alto\./);
   assert.equal(sinLeer.rank, '');
+  // Con rojo hoy, lo que no se leyó no puede ser más alto: hasta el 29-12-2026 la página decía que sí.
+  const conRojo = breve([enDep, { ...hoy, severity: { rank: 3, label: 'Rojo' } }, { ...avisoDe(4, 'no-leido'), geo: hoy.geo }]);
+  assert.match(conRojo.texto, /Nivel más alto hoy: Rojo\./);
+  assert.match(conRojo.texto, /un nivel que no se pudo leer\./);
+  assert.doesNotMatch(conRojo.texto, /no se pudo leer: puede ser más alto/);
+  // La línea de la tarjeta y del Asistente, con las mismas dos caras; y un rojo que empieza mañana no calla la duda de hoy.
+  const linea = (items) => String(alertsCard({ ...LEIDO, groups: [{ id: 'alertas', items, sources: RESPONDEN }] }, DIA18, '200101')).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  const sinNivel = { ...avisoDe(4, 'no-leido'), geo: hoy.geo };
+  const rojoHoy = { ...hoy, severity: { rank: 3, label: 'Rojo' } };
+  assert.match(linea([rojoHoy, sinNivel]), /Uno tiene un nivel que no se pudo leer\./);
+  assert.match(linea([hoy, sinNivel]), /Uno tiene un nivel que no se pudo leer: puede ser más alto\./);
+  assert.match(linea([hoy, sube, sinNivel]), /Uno tiene un nivel que no se pudo leer: puede ser más alto\./);
+  assert.match(breve([hoy, sube, sinNivel]).texto, /no se pudo leer: puede ser más alto\./);
   const tsunami = { title: 'Amenaza de tsunami para el litoral', institution: 'PTWC', kind: 'en-curso', date: '2026-12-18T19:00:00Z', url: 'https://x.pe/', severity: { rank: 3, label: 'Amenaza de tsunami' }, geo: { places: [] } };
   assert.match(breve([tsunami]).texto, /Un aviso oficial no dice en qué lugares: no sabemos si llega aquí\./);
   assert.equal(breve([tsunami]).rank, '');
