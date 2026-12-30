@@ -32,7 +32,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | Fuente (`id`) | Clase | Vence a las | De dónde sale |
 |---|---|---|---|
 | `senamhi-avisos` | aviso | 3 h | GeoServer, capa `g_aviso:view_aviso`, por número y día |
-| `senamhi-umbrales` | observado | 2 h | GeoServer, `g_umbrales:umbrales_precipitacion` |
+| `senamhi-umbrales` | observado | 3 h; cada estación, 2 h | GeoServer, `g_umbrales:umbrales_precipitacion`. La lectura viene por hora cerrada y se vuelve a leer cada hora y media: con 2 h vencía en cada vuelta |
 | `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
 | `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios`. Los ocho de la fila siguiente salen de ahí solo si su dato es más nuevo que el de la AUTODEMA o si esta no responde |
 | `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
@@ -541,6 +541,12 @@ año no están en el calendario, así que en ellos el aviso puede adelantarse un
 `.github/scripts/tablero-fuentes.cjs` mantiene **una** incidencia con todas las que faltan, por causa. Entra una fuente cuando pasa
 su hora más un cuarto de su periodo (3 horas como mínimo), cuando falla 3 horas seguidas, o a las 30 horas si espera la bajada
 diaria de `tablero-lento.yml`. Solo comenta cuando se suma una, y se cierra cuando no queda ninguna.
+
+La misma incidencia nombra primero los **números grandes que salen «s/d»**. Los calcula `.github/scripts/tablero-numeros.mjs` en cada corrida,
+con el código de la página: una fuente puede llegar bien y su número quedar vacío porque cambió un nombre.
+
+Un plazo tampoco puede ser menor que nuestra vuelta: lo que ya tiene de viejo el dato al publicarse, más el reloj y la corrida.
+`test_tablero_plazos.py` lo compara con el reloj para todas las fuentes.
 
 ## Eventos
 
