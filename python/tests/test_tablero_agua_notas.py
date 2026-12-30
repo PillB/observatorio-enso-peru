@@ -107,6 +107,10 @@ DE_LA_EMPRESA = {"1490105", "1489700", "1489283", "1485512", "1487911", "1484722
     ("EPS Grau recomienda limpiar la cisterna de agua de su vivienda", "", False),
     ("Restablecen el servicio de agua potable al 70 % en Piura", "", True),
     ("EPS Grau: limpieza de reservorios deja sin agua potable a Castilla", "", True), ("Un camión cisterna de agua llega a Castilla", "", True),
+    ("EPS Grau anuncia corte de agua potable en Sullana", "", True), ("Rotura de tubería deja sin agua a Castilla", "", True),
+    ("Suspenden el servicio de agua potable en Piura", "", True), ("Culminó el corte de agua potable en Sullana", "", False),
+    ("Tras corte, restablecen el servicio de agua potable en Piura", "", False), ("EPS Grau ejecuta cortes de agua potable en conexiones inactivas", "", False),
+    ("Recuperan parcialmente el agua de riego en el valle del Chira", "", False), ("Regantes de Piura denuncian falta de agua", "", False),
     ("ANA recupera canal ante la falta de agua en Piura", "", True),
     ("No se restablece el servicio de agua en Piura", "Sigue la falta de agua.", True),
     ("Plan para prevenir la falta de agua", "Hoy la falta de agua afecta a miles.", True)])

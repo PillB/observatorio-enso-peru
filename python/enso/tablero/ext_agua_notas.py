@@ -35,7 +35,9 @@ _SERVICIO = r"(?:servicio|abastecimiento|suministro|conduccion|distribucion)s?"
 _VOLVIO = r"(?:restablec(?:e|en|io|ieron|ido|ida)|restituy(?:e|en|o|eron)|restituid[oa]|recuper(?:a|an|o|aron|ado|ada))"
 #: «Cisterna», sola y en singular, es el depósito de la casa o de la planta: la que reparte es el camión, o son varias.
 _FALTA = re.compile(
-    r"\b(?:falta de agua|sin agua potable|(?:siguen?|continuan?|llevan?|dias?|semanas?|mes|meses) sin agua|desabastecimiento de agua|dificultades para disponer de agua"
+    r"\b(?:cortes? (?:\w+ )?(?:de|del) (?:servicio de )?agua|dej\w+ sin (?:servicio de )?agua|sin servicio de agua"
+    rf"|(?:suspen|interr|restring|restric)\w+[^.;]{{0,30}}\b(?:el agua|{_SERVICIO} de agua)"
+    r"|falta de agua|sin agua potable|(?:siguen?|continuan?|llevan?|dias?|semanas?|mes|meses) sin agua|desabastecimiento de agua|dificultades para disponer de agua"
     rf"|(?:normalizar|restablecer|restablecimiento|restituir|restitucion|recuperar|recuperacion)\b[^.;]{{0,60}}\b{_SERVICIO}\b[^.;]{{0,20}}\bagua"
     r"|(?:normalizar|restablecer|recuperar) el agua potable"
     rf"|emergencia que afecta[^.;]{{0,30}}\b{_SERVICIO} de agua"
@@ -55,8 +57,10 @@ _LO_QUE_VUELVE = re.compile(rf"\bel agua\b|\b{_SERVICIO} de agua\b")
 #: «Mientras se restablece», «aún no se ha restablecido»: todavía no volvió.
 _AUN_FALTA = re.compile(r"\b(?:mientras|no|cuando|hasta que)(?: \w+){0,2} $")
 #: El agua de los cultivos es otro tema. Se quita antes el nombre del ministerio de la ANA, que va en todas sus notas.
-_RIEGO = re.compile(r"\b(?:riego|regar|cultivos?|agricol\w*|agricultor\w*|sembrios?)\b")
+_RIEGO = re.compile(r"\b(?:riego|regantes?|regar|cultivos?|agricol\w*|agricultor\w*|sembrios?)\b")
 _MINISTERIO = re.compile(r"desarrollo agrario y riego")
+#: El corte a quien no paga no es una falta de agua.
+_POR_DEUDA = re.compile(r"\b(?:moros\w*|deud\w*|inactiv\w*|clandestin\w*)\b")
 #: Lugares que llevan el nombre de un departamento y quedan en otro.
 _OTRO_LUGAR = re.compile(r"\b(?:san martin de (?:porres|pangoa)|nueva cajamarca|puerto callao|rio amazonas)\b")
 
@@ -74,20 +78,18 @@ def _ya_volvio(titulo: str) -> bool:
     return not _SIGUE.search(titulo) and any(_LO_QUE_VUELVE.search(_frase(titulo, m)) and not _AUN_FALTA.search(titulo[:m.start()]) for m in _YA.finditer(titulo))
 
 
-def _de_riego(t: str, m: re.Match) -> bool:
-    """La frase donde aparece habla de riego o cultivos y no de agua potable."""
+def _de_otra_cosa(t: str, m: re.Match) -> bool:
+    """La frase donde aparece habla de riego o cultivos y no de agua potable, o de un corte por deuda."""
     frase = _frase(t, m)
-    return bool(_RIEGO.search(frase)) and "potable" not in frase
+    return bool(_POR_DEUDA.search(frase) or _RIEGO.search(frase) and "potable" not in frase)
 
 
 def falta_agua(titulo: str, texto: str) -> bool:
     """¿La nota cuenta que en algún lugar falta el agua potable o que se trabaja para que vuelva?"""
     if _ya_volvio(fold(titulo).lower()):
         return False
-    if _A_MEDIAS.search(fold(titulo).lower()):
-        return True
     t = _MINISTERIO.sub(" ", _comienzo(titulo, texto))
-    return any(not _NO_ES.search(t[:m.start()]) and not _de_riego(t, m) for m in _FALTA.finditer(t))
+    return any(not _NO_ES.search(t[:m.start()]) and not _de_otra_cosa(t, m) for m in [*_A_MEDIAS.finditer(fold(titulo).lower()), *_FALTA.finditer(t)])
 
 
 def nombra(departamento: str, titulo: str, texto: str) -> bool:
