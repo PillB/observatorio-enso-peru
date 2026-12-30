@@ -134,3 +134,9 @@ def test_una_columna_de_mas_detiene_la_entrega_porque_la_rama_es_publica(cabecer
 @pytest.mark.parametrize("cambio", [{"esquema": "x"}, {"interrumpidas": 21}, {"interrumpidas": 21, "visibles": 82}, {"normales": 35}, {"restringidas": None}, {"corte": "2026-12-29T23:40:20"}, {"corte": "2026-12-31T00:00:00Z"}])
 def test_un_corte_que_no_cuadra_detiene_la_entrega(cambio):
     assert corre(corte={**CORTE, **cambio})[1]["estado"] == "error"
+
+
+@pytest.mark.parametrize("cambio", [{"nota": "avisar a Fulano"}, {"id_extraccion": "Fulano"}, {"sin_distrito": "Fulano"}, {"total": "Fulano"}])
+def test_el_corte_tampoco_trae_texto_libre_y_la_pantalla_no_lo_anuncia(cambio):
+    filas, ficha, eventos, _ = corre(corte={**CORTE, **cambio})
+    assert list(filas) == ["sutran-alertas:PE"] and "Fulano" not in json.dumps([ficha, eventos, filas]) and "rama" not in ficha["detalle"]

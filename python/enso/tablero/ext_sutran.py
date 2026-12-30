@@ -49,6 +49,15 @@ _NOMBRES = {"departamento": 2, "provincia": 4, "distrito": 6}
 _COLUMNAS = {*_FORMAS, *_NOMBRES, "motivo", "ubigeo"}
 
 
+_CUENTAS = ("total", "visibles", "interrumpidas", "restringidas", "normales", "sin_distrito")
+_CLAVES = {"esquema", "id_extraccion", "corte", "metodo", *_CUENTAS}
+
+
+def _sin_texto_libre(c: dict) -> None:
+    if set(c) - _CLAVES or not re.fullmatch(r"[\dTZ-]*", str(c.get("id_extraccion", ""))):  # como en la tabla: la rama es pública
+        raise FuenteCaida("el corte de la entrega tiene otra forma", "sobra una clave o «id_extraccion» no es una hora: revisar que no sea texto libre y retirarla de la rama")
+
+
 def _corte(cuerpo: bytes) -> dict:
     try:
         c = json.loads(cuerpo)
@@ -56,9 +65,10 @@ def _corte(cuerpo: bytes) -> dict:
         raise FuenteCaida("el corte de la entrega no es JSON") from exc
     if not isinstance(c, dict) or c.get("esquema") != ESQUEMA:
         raise FuenteCaida("el corte de la entrega tiene otra forma")
+    _sin_texto_libre(c)
     if c.get("metodo") not in METODOS:
         raise FuenteCaida("la entrega no dice cómo se leyó la página")
-    if not all(type(c.get(k)) is int and c[k] >= 0 for k in ("visibles", "interrumpidas", "restringidas", "normales")):
+    if not all(type(c.get(k)) is int and c[k] >= 0 for k in _CUENTAS):
         raise FuenteCaida("el corte de la entrega no dice cuántas alertas trae")
     if not c["visibles"] or c["visibles"] != c["interrumpidas"] + c["restringidas"] + c["normales"]:  # una página que no cargó muestra 0, 0 y 0
         raise FuenteCaida("la entrega de la SUTRAN llegó sin alertas o sus cuentas no suman: no quiere decir que no haya vías afectadas")
