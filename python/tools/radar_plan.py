@@ -141,9 +141,9 @@ SALTOS = (2, 4, 8, 16)
 
 
 def dias_de_mirar(serie: Iterable[tuple[str, int]]) -> str:
-    """Lo aprendido de cuánto guarda, en palabras."""
-    dias = [n for _, n in serie]
-    if not dias:
+    """Lo aprendido de cuánto guarda, en palabras. Que hoy sean 8 días y ayer 7 no es un límite que crece: las más viejas son las mismas."""
+    desde = [f"{datetime.fromisoformat(dia) - timedelta(days=n):%Y-%m-%d}" for dia, n in serie]
+    if not desde:
         return "todavía no se midió cuánto guarda el SENAMHI"
-    rango = f"; entre {min(dias)} y {max(dias)} en {len(dias)} días de mirar" if len(dias) > 1 else ""
-    return f"el SENAMHI guarda {dias[-1]} días{rango}"
+    cambio = f"antes tenía desde el {min(desde)}" if min(desde) < desde[-1] else f"en {len(desde)} días de mirar no se vio que borre"
+    return f"el SENAMHI tiene imágenes desde el {desde[-1]}" + (f"; {cambio}" if len(desde) > 1 else "")
