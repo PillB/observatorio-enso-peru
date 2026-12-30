@@ -1,14 +1,14 @@
 {
   "formato": "cortes-agua-estado/1",
-  "corrida": "2026-12-30T03:56:16.768Z",
-  "csv_cambio": true,
-  "resultado": "completo",
-  "fichas_pedidas": 19,
+  "corrida": "2026-12-30T04:00:42.414Z",
+  "csv_cambio": false,
+  "resultado": "sin_novedades",
+  "fichas_pedidas": 4,
   "rango": "2026-12-15 a 2027-01-12",
   "en_registro": 681,
-  "fichas_leidas": 19,
-  "filas_antes": 1261,
-  "nuevas": 15,
+  "fichas_leidas": 4,
+  "filas_antes": 1276,
+  "nuevas": 0,
   "filas_total": 1276,
   "mismo_corte": [
     {
