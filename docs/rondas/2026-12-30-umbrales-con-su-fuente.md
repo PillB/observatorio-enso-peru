@@ -9,7 +9,7 @@
 | R2 | Se abrieron los 43 enlaces de la página el 30 de diciembre. Dos no mostraban el dato: los ríos iban a la portada del SENAMHI y los cultivos, a la dirección de un servicio que responde con un error | `las fuentes apuntan a una institución que existe y a una página, no a la dirección de un servicio de datos` |
 | R3 | Rutas: cambiar la página a mano, o un paso que se le aplica a cualquier versión. Se eligió el paso, porque la página se vuelve a armar en otro lado (T781: hay que correrlo tras cada versión nueva) | Sin prueba: es la decisión |
 | R4 | Equipo rojo: una ficha nueva sin fuente, una página que cambió de forma, aplicarlo dos veces. En los tres casos avisa y no escribe | la prueba de R1 |
-| R5 | `fuentes.json` tiene las instituciones, los enlaces y hasta cuándo llega cada dato; `pon-fuentes.mjs` lo pone | las dos pruebas de arriba |
+| R5 | `fuentes.json` tiene las instituciones, los enlaces y hasta cuándo llega cada dato; `pon-fuentes.mjs` lo pone | las dos pruebas de arriba, dentro de `test_la_pagina_de_umbrales_se_compara_con_la_cifra_del_tablero` |
 | R6 | En un navegador: ninguna cifra ni corte cambió, un corte guardado con la versión anterior se sigue viendo, y no se desborda en 1366 ni en 390 px | Sin prueba guardada: se revisó a mano, con las 134 fichas |
 | R7 | Las reglas nuestras dicen «Regla del equipo»: no son de la institución que da el dato | la prueba de R2 |
 | R8 | Este registro | Sin prueba: es documentación |
