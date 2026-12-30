@@ -14,6 +14,8 @@ import { sinMedida } from './modelo1.js';
 const vivo = (i) => i.estado === 'vigente';
 /** Con menos de 5 personas el número se reserva. Se pinta como si fuera una: es lo menos que puede ser, y no es «sin dato». */
 export const sonPocos = (i) => i.valor === null && /^Menos de 5 personas/.test(i.motivo || '');
+/** «, del 13/12 al 19/12», del nombre del indicador: el mapa por casos cuenta la última completa, que puede ser otra. */
+export const semanaDe = (i) => /, del \d+\/\d+ al \d+\/\d+$/.exec(i.nombre || '')?.[0] || '';
 const seSabe = (i) => i.valor !== null || sonPocos(i);
 const reservado = (tramo, que) => ({ tramo, valor: 0, pocos: true, dice: `menos de 5 ${que}` });
 export const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
@@ -114,12 +116,14 @@ function combustible(lista) {
 /** En qué tramo cae ``v``: 0 es el más bajo. */
 const tramoDe = (cortes, v) => cortes.filter((c) => v >= c).length;
 /** Casos por habitantes, en tramos fijos: con el total, Lima saldría siempre peor solo por tener más gente. ``conPoblacion``: la familia que trae
- * la población con que la fuente calcula su propia tasa. La del censo es otra: en Tumbes daba 25 % más de lo que publica el CDC. */
+ * la población con que la fuente calcula su propia tasa. La del censo es otra: en Tumbes daba 25 % más de lo que publica el CDC. ``enTasa``: la misma
+ * cuenta con los casos de otra semana (capa-casos.js). */
 const tasa = (familia, por, cortes, dice, conPoblacion) => (lista) => {
   const suya = new Map(enDeptos(lista, conPoblacion).filter((i) => i.denominador).map((i) => [i.ambito.codigo, i.denominador])), gente = (c) => suya.get(c) || POBLACION[c];
   const suyos = enDeptos(lista, familia).filter((i) => seSabe(i) && gente(i.ambito.codigo));
-  const deptos = new Map(suyos.map((i) => { if (sonPocos(i)) return [i.ambito.codigo, reservado(tramoDe(cortes, por / gente(i.ambito.codigo)), 'casos')]; const v = i.valor / gente(i.ambito.codigo) * por; return [i.ambito.codigo, { tramo: tramoDe(cortes, v), valor: v, dice: `${sinSubir(v)} ${dice} (${fmtNumber(i.valor)} en total)` }]; }));
-  return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
+  const enTasa = (codigo, casos, al = '') => { const v = casos / gente(codigo) * por; return { tramo: tramoDe(cortes, v), valor: v, dice: `${sinSubir(v)} ${dice}${al} (${fmtNumber(casos)} en total)` }; };
+  const deptos = new Map(suyos.map((i) => [i.ambito.codigo, sonPocos(i) ? reservado(tramoDe(cortes, por / gente(i.ambito.codigo)), 'casos') : enTasa(i.ambito.codigo, i.valor)]));
+  return { deptos, finos: new Map(), corte: 'departamento', de: suyos, enTasa };
 };
 
 /** Donde no hay nota de la Contraloría no se sabe: no visitó todos los establecimientos. */
@@ -166,13 +170,19 @@ function sinAgua(lista) {
 
 /** La semana frente a la peor de los tres años anteriores. «Veces lo usual» no sirve de color: en diciembre casi no hay dengue (Lima tuvo 24,
  * 6 y 0 casos en esta semana), y toda la costa saldría igual de oscura. */
+/** Si ni la semana ni la peor llegan a estos casos, no se comparan: Arequipa, con 14 contra 5, salía primera, delante de Lima con 7218. Es un criterio nuestro, no una
+ * regla oficial. Con 30 o más en una de las dos, el porcentaje sí dice algo: 40 casos donde lo peor fueron 5 es una alarma. */
+const POCOS_CASOS = 30;
+/** Va con la trama, y no con el tono más bajo: no se sabe si está bien o mal. */
+const sinComparar = (i) => ({ tramo: 0, valor: 0, pocos: true, aMedias: true, dice: `${sonPocos(i) ? 'menos de 5' : fmtNumber(i.valor)} casos: muy pocos para compararlos` });
 function frenteAlPico(lista) {
   const suyos = enDeptos(lista, 'dengue-se').filter(seSabe), pico = new Map(enDeptos(lista, 'dengue-pico').filter((i) => i.valor).map((i) => [i.ambito.codigo, i.valor]));
   const deptos = new Map(suyos.filter((i) => pico.has(i.ambito.codigo)).map((i) => {
     const era = pico.get(i.ambito.codigo);
+    if (i.valor < POCOS_CASOS && era < POCOS_CASOS) return [i.ambito.codigo, sinComparar(i)];
     if (sonPocos(i)) return [i.ambito.codigo, reservado(tramoDe(PICO, 100 / era), 'casos')];
     const v = i.valor / era * 100;
-    return [i.ambito.codigo, { tramo: tramoDe(PICO, v), valor: v, dice: `${sinSubir(v, 0)} % de su peor semana: ${fmtNumber(i.valor)} casos, y entonces ${fmtNumber(era)}` }];
+    return [i.ambito.codigo, { tramo: tramoDe(PICO, v), valor: v, dice: `${sinSubir(v, 0)} % de su peor semana: ${fmtNumber(i.valor)} casos${semanaDe(i)}, y entonces ${fmtNumber(era)}` }];
   }));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
 }

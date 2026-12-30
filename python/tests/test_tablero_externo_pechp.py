@@ -6,13 +6,14 @@ from __future__ import annotations
 import csv
 import io
 import ssl
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pytest
 
 from enso.fetch import INTERMEDIATES, FetchError
 from enso.tablero import ext_pechp as p
+from enso.tablero import ext_pechp_dias as dias
 from enso.tablero import ext_ritmo, externo
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso
 
@@ -20,8 +21,14 @@ AQUI = Path(__file__).parent / "fixtures/tablero/externo-pechp"
 HOY = (AQUI / "2026-12-29.csv").read_bytes()
 
 
+def al_dia(ahora: str) -> dict:
+    """Una memoria con todos los informes leídos y ninguna cifra: así cada prueba del informe de hoy no habla de los viejos."""
+    hoy = desde_iso(ahora).date()
+    return {p.PECHP.id: {"version": dias.VERSION, "fallas": {}, "dias": {d: {} for d in dias._dias(date(2026, 11, 1), hoy)}}}
+
+
 def lee(cuerpo: bytes = HOY, ahora: str = "2026-12-29T15:16:00Z"):
-    return p.lee(Contexto(desde_iso(ahora), lambda clave, url: cuerpo, {}))
+    return p.lee(Contexto(desde_iso(ahora), lambda clave, url: cuerpo, al_dia(ahora)))
 
 
 def del_dia(dia: str):

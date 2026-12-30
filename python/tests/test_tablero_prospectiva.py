@@ -211,6 +211,20 @@ def test_la_capa_de_ayer_se_queda_en_ayer():
     assert dias == [(HOY + timedelta(days=k)).isoformat() for k in range(6)]
 
 
+def test_si_la_capa_pasa_del_padron_queda_el_total_y_se_dice(capsys):
+    """El 29 de diciembre Loreto traía 147,7 km de vía en rojo, y el MTC cuenta 129,9. En las capas del 23 ya pasaba, con 137,4."""
+    m = pro_senamhi.sonics(senamhi(), HOY, prospectiva.iso(AHORA))
+    dicho = capsys.readouterr().out
+    assert max(e["cantidad"] for e in m.expuestos if e["ambito"]["codigo"] == "16" and e["que"] == "km_vias") == 129.9
+    assert "la capa pasa del padrón de vias: Loreto lista 137.4 y hay 129.9; queda el total" in dicho and "Piura" not in dicho
+
+
+def test_un_departamento_que_llega_justo_al_total_no_se_avisa():
+    total = pro_senamhi.padrones()["vias"]["total"]["20"]
+    de = {n: pro_senamhi.pasados("vias", {"20": pro_senamhi.Counter({3: total + n, 2: 1})}) for n in (0, 0.04, 0.1)}
+    assert [bool(v) for v in de.values()] == [False, False, True]
+
+
 def test_el_total_no_cambia_con_las_filas_que_llegan():
     def recorta(capa, k, doc):
         if "EESS" in capa and k == 3:

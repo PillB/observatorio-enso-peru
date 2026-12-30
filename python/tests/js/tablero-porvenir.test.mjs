@@ -53,7 +53,7 @@ test('ríos y deslizamientos: el peor nivel de cada departamento y el primer dí
   assert.equal(rios.deptos.has('13'), false, 'su rojo es del día 5');
   const temas = temasPrevistos(l), n = numero(l, 'rios-rojo'), d = numero(l, 'deslizamientos');
   assert.deepEqual([n.grande, d.grande], ['1', '1']);
-  assert.deepEqual([n.que, d.que], ['departamento con ríos en rojo', 'departamento con deslizamientos en naranja o rojo'], 'uno va en singular');
+  assert.deepEqual([n.que, n.lejos, d.que], ['departamento con al menos un centro de salud o una vía junto a un río en rojo', 'departamento con ríos en rojo', 'departamento con deslizamientos en naranja o rojo'], 'uno va en singular');
   assert.match(n.extra, /^de 2, /);
   assert.deepEqual(['inundacion', 'huaicos'].map((id) => temas.find((t) => t.id === id).rango), [3, 2]);
 });
