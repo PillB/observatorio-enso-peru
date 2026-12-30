@@ -30,7 +30,7 @@ from tools.kit_origin import BOM, shipped_form  # noqa: F401 — BOM lo leen las
 REPO = Path(__file__).resolve().parents[2]
 NAME = "recolector-peru"
 TOOLS = ["__init__.py", "peru_collector.py", "probe_sources.py", "collector_service.py", "collector_schedule.py",
-         "collector_check.py", "kit_origin.py"]
+         "collector_check.py", "kit_origin.py", "senamhi_clave.py"]
 #: Archivos del repositorio que van al kit (ruta en el repo -> ruta en el kit).
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 EXECUTABLE = {".sh", ".command"}

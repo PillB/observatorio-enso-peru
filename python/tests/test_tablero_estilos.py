@@ -145,7 +145,8 @@ def test_se_elige_en_personalizar_queda_al_volver_y_se_quita(abre, dia_real):  #
     page.get_by_role("radio", name=re.compile("^Prensa")).check()
     page.get_by_role("radio", name="Oscuro").check()
     assert page.evaluate(HTML) == ["prensa", "dark"]
-    page.wait_for_function("() => [...document.fonts].some((f) => f.status === 'loaded')")
+    page.evaluate("async () => { await document.fonts.ready; }")
+    assert page.evaluate("[...document.fonts].some((f) => f.status === 'loaded')")
     page.get_by_role("button", name="Listo").click()
     assert datos.inner_text() == texto, "cambia el aspecto y ningún dato"
     expect(page.locator(".tb-personal")).to_have_count(0)  # no cambia qué se ve: la cabecera no avisa nada
@@ -163,7 +164,7 @@ def test_segun_el_equipo_cambia_con_el_y_en_papel_sale_el_de_siempre(abre, dia_r
     _pon(page, _vista(estilo="fichas", modo="equipo"))
     assert page.evaluate(HTML) == ["fichas", "light"]
     page.emulate_media(color_scheme="dark")
-    page.wait_for_function("() => document.documentElement.dataset.theme === 'dark'")
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
     page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
     assert page.evaluate(HTML) == [None, "light"]
     page.evaluate("window.dispatchEvent(new Event('afterprint'))")

@@ -30,7 +30,7 @@
 /* 3 · Sala de control: cifras condensadas, el color del semáforo es la única luz. Nació de noche; de día, acero claro. */
 :root[data-estilo='control'] { --tb-ajuste: none; --font: E-Plex, sans-serif; --tb-titulo: E-Plex, sans-serif; --tb-cifra: E-Plex, sans-serif; --bg: #dfe6e9; --bg-elev: #f6f9fa; --bg-sunk: #e6ecee; --fg: #0e1a20; --fg-2: #3c4c54; --fg-3: #51626b; --line: #b9c6cc; --line-2: #cfd9dd; --brand: #0f4c5c; --brand-2: #3c4c54; --brand-ink: #ffffff; --focus: #0f4c5c;
   --tb-b0: #e6ecee; --tb-b1: #c9dce3; --tb-b2: #97c0ce; --tb-b3: #35738a; --tb-b4: #174b5e; --tb-b5: #072a37; --tb-linde: #475764; --tb-ejemplo: #5b2f97;
-  .tb-cab h1 { font-stretch: 85%; font-weight: 600; font-size: 1.65rem; line-height: 1.1; } .tb-cab-2 { margin-top: 0.15rem; } .tb-panel { border-radius: 3px; } .tb-panel h2 { font-weight: 500; color: var(--fg-2); } .tb-tema-cab h3 { font-weight: 600; } .tb-main .tb-kpi .tb-num > b, .tb-bloque-num b { font-stretch: 75%; font-weight: 500; font-size: calc(var(--tb-n) * 1.12); letter-spacing: 0; line-height: 0.86; }
+  .tb-cab h1 { font-stretch: 85%; font-weight: 600; font-size: 1.65rem; line-height: 1.1; } .tb-cab-2 { margin-top: 0.1rem; } .tb-panel { border-radius: 3px; padding-block: 0.2rem; } .tb-panel h2 { font-weight: 500; color: var(--fg-2); } .tb-tema-cab h3 { font-weight: 600; } .tb-main .tb-kpi .tb-num > b, .tb-bloque-num b { font-stretch: 75%; font-weight: 500; font-size: calc(var(--tb-n) * 1.12); letter-spacing: 0; line-height: 0.86; }
   .tb-tema::before { width: 4px; border-radius: 0; } .tb-btn, .tb-nav, .tb-chip, .tb-capa, .tb-banda, .tb-verificar, .tb-ejemplo { border-radius: 3px; } .tb-cols { gap: 0.4rem; }
 }
 :root[data-theme='dark']:where([data-estilo='control']) { --tb-linde: #b4c2d1; --bg: #0b0f12; --bg-elev: #12181c; --bg-sunk: #1a2227; --fg: #edf1f2; --fg-2: #aab6ba; --fg-3: #82919a; --line: #26323a; --line-2: #1d272d; --brand: #dfe7ea; --brand-2: #aab6ba; --brand-ink: #0b0f12; --focus: #9fd3e6;
@@ -63,3 +63,4 @@
 :root[data-estilo], :root[data-estilo] :is(*, ::before, ::after) { font-size-adjust: var(--tb-ajuste, 0.519) !important; }
 @media screen { :root[data-estilo='prensa'] #pantallas:not(.tb-marcas) .tb-kpi-b .tb-suma-n { min-width: 0; } } /* su letra es más angosta: con el mínimo, los fallecidos pasaban a dos renglones */
 @media screen and (min-width: 1100px) and (max-height: 640px) { :root[data-estilo='informe'] { .tb { font-size: 1rem; } .tb-panel h2 { font-size: 1.1rem; } .tb-tema-cab h3 { font-size: 1rem; } } }
+@media screen and (min-width: 1100px) and (max-height: 640px) { :root[data-estilo='fichas'] { .tb-temas, .tb-bloques { gap: 0.15rem; } .tb-cab-2 { margin-top: 0; } } }

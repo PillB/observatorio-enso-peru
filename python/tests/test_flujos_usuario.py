@@ -347,6 +347,9 @@ def test_a_tab_left_open_notices_a_new_publication(site, browser):
     ctx, pg = _visit_at(browser, base, gen + timedelta(hours=30))
     try:
         _open(pg, base, "costero")
+        # Nada en vuelo antes de adelantar el reloj: el plazo de cada descarga (20 s, lib/archivo.js) corre con ese
+        # reloj, y una descarga lenta se daba por fallada («No llegó una parte de los datos»).
+        pg.wait_for_load_state("networkidle")
         expect(pg.locator("#banner .notice")).to_have_count(0)
         # Pasan 8 horas sin publicación nueva: la franja ya dice la antigüedad, sin recargar.
         pg.clock.run_for(8 * 3600 * 1000)

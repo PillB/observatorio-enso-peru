@@ -275,7 +275,7 @@ def logging_to_file(root: Optional[Path] = None) -> Iterator[Optional[Path]]:
     except OSError:
         yield None  # carpeta sin permiso de escritura: solo consola
         return
-    secrets = [os.environ.get("GITHUB_TOKEN", "").strip()]
+    secrets = [os.environ.get(k, "").strip() for k in ("GITHUB_TOKEN", "SENAMHI_API_KEY")]
     out, err = sys.stdout, sys.stderr
     sys.stdout = Tee(f, out, secrets)
     sys.stderr = Tee(f, err, secrets)
