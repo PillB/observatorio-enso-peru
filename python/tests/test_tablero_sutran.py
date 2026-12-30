@@ -136,7 +136,7 @@ def test_un_corte_que_no_cuadra_detiene_la_entrega(cambio):
     assert corre(corte={**CORTE, **cambio})[1]["estado"] == "error"
 
 
-@pytest.mark.parametrize("cambio", [{"nota": "avisar a Fulano"}, {"id_extraccion": "Fulano"}, {"sin_distrito": "Fulano"}, {"total": "Fulano"}])
+@pytest.mark.parametrize("cambio", [{"nota": "avisar a Fulano"}, {"id_extraccion": "Fulano"}, {"corte": "avisar a Fulano"}, {"sin_distrito": "Fulano"}, {"total": "Fulano"}])
 def test_el_corte_tampoco_trae_texto_libre_y_la_pantalla_no_lo_anuncia(cambio):
     filas, ficha, eventos, _ = corre(corte={**CORTE, **cambio})
     assert list(filas) == ["sutran-alertas:PE"] and "Fulano" not in json.dumps([ficha, eventos, filas]) and "rama" not in ficha["detalle"]

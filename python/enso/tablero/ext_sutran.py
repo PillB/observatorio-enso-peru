@@ -51,11 +51,12 @@ _COLUMNAS = {*_FORMAS, *_NOMBRES, "motivo", "ubigeo"}
 
 _CUENTAS = ("total", "visibles", "interrumpidas", "restringidas", "normales", "sin_distrito")
 _CLAVES = {"esquema", "id_extraccion", "corte", "metodo", *_CUENTAS}
+_HORAS = {"corte": r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)", "id_extraccion": r"\d{4}-\d\d-\d\dT\d\d-\d\d-\d\dZ"}
 
 
 def _sin_texto_libre(c: dict) -> None:
-    if set(c) - _CLAVES or not re.fullmatch(r"[\dTZ-]*", str(c.get("id_extraccion", ""))):  # como en la tabla: la rama es pública
-        raise FuenteCaida("el corte de la entrega tiene otra forma", "sobra una clave o «id_extraccion» no es una hora: revisar que no sea texto libre y retirarla de la rama")
+    if set(c) - _CLAVES or not all(re.fullmatch(forma, str(c.get(k))) for k, forma in _HORAS.items()):  # como en la tabla: la rama es pública
+        raise FuenteCaida("el corte de la entrega tiene otra forma", "sobra una clave, o «corte» o «id_extraccion» no son una hora: revisar que no sea texto libre y retirarla de la rama")
 
 
 def _corte(cuerpo: bytes) -> dict:
