@@ -27,7 +27,7 @@ El lugar se propuso con dos imágenes y lo aceptaron los dos equipos en el canal
 
 1. Un precio alto se leería como alerta. Fixed: ningún color de nivel (`tablero-combustibles.test.mjs`).
 2. Con un solo grifo, la mediana es su precio. Fixed: el esquema rechaza ese precio, la pantalla tampoco lo mostraría y su lugar en la lista es alfabético.
-3. Con pocos grifos, los percentiles son el precio del más barato o del más caro. El mínimo era 5; pillb1 pidió 10 y, con la fórmula del flujo, tiene que ser 11. Fixed: con 10 o menos no se publican, y el contrato rechaza uno con 10. La mediana de 3 sigue siendo el precio de uno, sin decir de cuál. Trade-off T730.
+3. Con pocos grifos, los percentiles son el precio del más barato o del más caro. El mínimo era 5; pillb1 pidió 10 y, con la fórmula del flujo, tiene que ser 11. Fixed: con 10 o menos no se publican, y el contrato rechaza uno con 10. La mediana de 3 sigue siendo el precio de uno, sin decir de cuál. Trade-off T750.
 4. El archivo podría llegar cortado y mostrar menos provincias. Fixed: los grifos del país tienen que ser la suma de sus provincias, y hacen falta 150 con diésel (regla C6).
 5. El flujo corre, pero OSINERGMIN no actualiza. Fixed: el atraso cuenta desde la más vieja de las dos fechas.
 6. El contrato rechaza cada lectura y nadie se entera, porque la publicación sale en verde (lo halló la revisión automática). Fixed: una incidencia a las 30 horas (`combustibles-vigila.test.mjs`).
@@ -36,14 +36,14 @@ El lugar se propuso con dos imágenes y lo aceptaron los dos equipos en el canal
 
 1. El promedio es más conocido que la mediana. Does not apply: un precio mal digitado lo mueve, y en el Excel los hay.
 2. «La mayoría cobra» no es la mitad más uno. Does not apply: son ocho de cada diez, y la nota lo explica.
-3. Ordenar por precio invita a leer un puesto. Trade-off T731.
+3. Ordenar por precio invita a leer un puesto. Trade-off T751.
 4. La mediana del país pesa más a Lima. Does not apply: cuenta grifos, no provincias, y la frase dice en cuántos.
 5. Un grifo sin registro en 30 días no aparece. Fixed: donde no hay ninguno dice que no quiere decir que no haya combustible.
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T730 | 2026-12-30 | Con 2 a 4 grifos se publica la mediana, aparte y con su cuenta | En una provincia de 3, es el precio exacto de uno de ellos | No se dice de cuál, y ocultar 24 provincias quitaría las más aisladas | Si un equipo pide un mínimo mayor |
-| T731 | 2026-12-30 | A la vista van las 8 provincias más caras | Las más baratas quedan plegadas | El cuadro sirve para priorizar apoyo donde cuesta más; al elegir un departamento salen todas | Si alguien busca las más baratas |
-| T732 | 2026-12-30 | La lectura depende de la computadora de un colega | Apagada, los precios envejecen | El cuadro lo dice a las 48 horas; no es un dato que avise de un peligro | Si OSINERGMIN responde desde un servidor |
+| T750 | 2026-12-30 | Con 2 a 4 grifos se publica la mediana, aparte y con su cuenta | En una provincia de 3, es el precio exacto de uno de ellos | No se dice de cuál, y ocultar 24 provincias quitaría las más aisladas | Si un equipo pide un mínimo mayor |
+| T751 | 2026-12-30 | A la vista van las 8 provincias más caras | Las más baratas quedan plegadas | El cuadro sirve para priorizar apoyo donde cuesta más; al elegir un departamento salen todas | Si alguien busca las más baratas |
+| T752 | 2026-12-30 | La lectura depende de la computadora de un colega | Apagada, los precios envejecen | El cuadro lo dice a las 48 horas; no es un dato que avise de un peligro | Si OSINERGMIN responde desde un servidor |
 
 Not reviewed by DOM, QRE, UX or privacy: los revisa quien aprueba el PR.
