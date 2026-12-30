@@ -270,10 +270,11 @@ def test_un_pedido_que_no_contesta_no_deja_la_proyeccion_vieja_para_siempre(abre
     assert len(colgados) >= 2, "después del primer pedido colgado no volvió a pedir"
     page.unroute("**/api/tablero/tormentas")
     page.route("**/api/tablero/tormentas", lambda ruta: ruta.fulfill(json=_corrido(DOC, timedelta(minutes=95))))
+    page.evaluate("AbortSignal.timeout = () => new AbortController().signal")  # la respuesta llega a la hora de verdad: el plazo de mentira la cortaba si tardaba más de 100 ms
     for _ in range(12):
         page.clock.run_for(60_000)
-        page.wait_for_timeout(100)  # de golpe, el plazo de mentira vencería antes de que llegue la respuesta de verdad
-    assert page.locator("[data-clase]").get_attribute("data-clase") == "normal"
+        page.wait_for_timeout(100)
+    pw.expect(page.locator("[data-clase]")).to_have_attribute("data-clase", "normal")
 
 
 @pytest.mark.browser

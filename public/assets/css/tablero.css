@@ -57,7 +57,7 @@
 .tb-periodo button:first-child { border-left: 0; }
 .tb-panel > header > .tb-periodo { margin: -0.1rem 0 -0.1rem auto; align-self: center; } .tb-panel > header > .tb-periodo button { padding: 0.1rem 0.5rem; font-size: 0.78rem; }
 @media (max-width: 640px) { .tb-panel > header:has(> .tb-periodo) { flex-wrap: wrap; } .tb-periodo, .tb-panel > header > .tb-periodo { flex: 1 0 100%; box-sizing: border-box; min-width: 0; margin: 0.2rem 0; } .tb-periodo button, .tb-panel > header > .tb-periodo button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0.1rem 0.25rem; white-space: normal; line-height: 1.15; } } /* a lo ancho, para el dedo */
-.tb-cab-2 > .tb-periodo button { padding-inline: 0.3rem; font-size: 0.72rem; } @media (min-width: 1300px) { .tb-cab-2 > .tb-periodo + .tb-franja { flex-shrink: 0; } } /* con una letra ancha, la franja pasaba a dos renglones */
+.tb-cab-2 > .tb-periodo button { padding-inline: 0.3rem; font-size: 0.72rem; } @media (min-width: 1300px) { .tb-cab-2 > .tb-periodo + .tb-franja { flex-shrink: 0; } html:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) { gap: 0.6rem; } html:not(.tb-sala) .tb-cab-2 > .tb-periodo ~ .tb-nav a { padding-inline: 0.45rem; } } /* con una letra ancha, la franja pasaba a dos renglones, y con el periodo al lado «Datos públicos» salía cortado */
 @media (min-width: 1100px) and (max-height: 640px) { .tb-aparte { display: none; } .tb-panel > header:has(> .tb-periodo) { gap: 0.4rem; } .tb-panel > header > .tb-periodo button { padding: 0 0.28rem; font-size: 0.7rem; } }
 @media (min-width: 1100px) and (max-width: 1500px) and (min-height: 641px) { .tb-panel > header:has(> .tb-periodo) { gap: 0.5rem; } .tb-panel > header > .tb-periodo button { padding: 0.1rem 0.32rem; font-size: 0.72rem; } } /* con una letra ancha pasaba a otro renglón */
 /* Con los datos del 29 de diciembre, en un periodo la portátil se pasaba 50 px. Las letras de abajo se ajustan y, en una ventana baja, lo que está en rojo sin tener tarjeta queda en el botón de su tema. */
@@ -278,7 +278,7 @@ button.tb-chip { cursor: help; }
 .tb-sem-clave { display: inline-flex; flex-wrap: wrap; gap: 0 0.7rem; font-size: 0.8rem; color: var(--fg-2); }
 @media screen and (min-width: 1100px) { .tb-panel > header:has(> .tb-sem-clave):has(> .tb-periodo) { flex-wrap: wrap; row-gap: 0.2rem; } .tb-panel > header:has(> .tb-periodo) > .tb-sem-clave { flex: 1 1 8.5rem; } } /* si ni con la leyenda en dos renglones entran los periodos, bajan: se salían de la sección */ .tb-solo-sala { display: none; } .tb-sala .tb-solo-sala { display: block; }
 .tb-sem-dep { font-size: 0.8rem; white-space: nowrap; }
-.tb-i { flex: none; align-self: flex-start; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; background: radial-gradient(circle, var(--bg-elev) 5.5px, var(--fg-3) 6px 6.5px, transparent 7px); color: var(--brand); font: italic 700 9px/1 Georgia, serif; cursor: pointer; } /* 12 px a la vista; 24 para el dedo */
+.tb-i { position: relative; z-index: 1; /* la flecha de abajo le quitaba 3 px */ flex: none; align-self: flex-start; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; background: radial-gradient(circle, var(--bg-elev) 5.5px, var(--fg-3) 6px 6.5px, transparent 7px); color: var(--brand); font: italic 700 9px/1 Georgia, serif; cursor: pointer; } /* 12 px a la vista; 24 para el dedo */
 .tb-i:hover { background: radial-gradient(circle, var(--brand) 6.5px, transparent 7px); color: var(--brand-ink); }
 /* Subió o bajó: debajo de la «i» y fuera del flujo, para que ningún número se mueva. */
 .tb-giro { position: absolute; right: 0; top: 26px; width: 24px; text-align: center; font: 700 0.9rem/1 system-ui, sans-serif; cursor: help; }
@@ -476,7 +476,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
   .tb-capas { gap: 6px 0.25rem; padding-top: 7px; } .tb-fila, button[data-indicador] { min-height: 24px; } .tb-capa, .tb-sub-capas .tb-capa { min-height: 18px; line-height: 1; padding: 0 0.4rem; font-size: 0.7rem; }
   .tb-mapa-pie .tb-btn { font-size: 0.7rem; } .tb-cinta-rotulo { padding: 0.05rem 0.4rem; font-size: 0.8rem; } .tb-cinta li small { font-size: 0.68rem; padding: 0 0.25rem; }
 }
-@media screen and (min-width: 1440px) { .tb-cab-2 :is(.tb-nav a, .tb-btn) { white-space: nowrap; } .tb-main .tb-kpi .tb-num { line-height: 1.12; } .tb-main { --tb-n: 1.65rem; } }
+@media screen and (min-width: 1440px) { .tb-cab-2 :is(.tb-nav a, .tb-btn) { white-space: nowrap; } html:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) { flex-wrap: wrap; } .tb-main .tb-kpi .tb-num { line-height: 1.12; } .tb-main { --tb-n: 1.65rem; } }
 @media screen and (min-width: 1100px) and (min-height: 540px) and (max-height: 800px) {
   .tb-mapa-caja { min-height: 11rem; }
   .tb-p1 .tb-contexto { padding-top: 0; line-height: 1.2; } .tb-p1 .tb-contexto:has(.tb-fuera) .tb-agravan { display: none; } .tb-p1 .tb-contexto .tb-otros { padding-top: 0; }

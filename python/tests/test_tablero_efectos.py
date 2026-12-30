@@ -175,7 +175,9 @@ def test_sin_movimiento_nada_se_mueve_y_se_dice_igual(abre, como):  # noqa: F811
     if como == "el equipo":
         page.emulate_media(reduced_motion="reduce")
     else:
-        page.evaluate("document.documentElement.dataset.quieto = 'si'")
+        page.click("[data-personalizar='boton']")
+        page.get_by_label("Sin movimiento").check()
+        page.click("[data-listo]")
     _sube(page, api)
     expect(page.locator(".tb-ef-rojo")).to_have_count(1)
     expect(page.locator(".tb-novedades")).to_contain_text("Rojo nuevo")

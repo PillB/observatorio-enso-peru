@@ -26,7 +26,7 @@ estilo de siempre es el que ve quien no elige nada. Los efectos nacen apagados.
 | Grupo | Atributos en `<html>` | Decide | Hoja de estilo | Se guarda en |
 |---|---|---|---|---|
 | Aspecto | `data-estilo`, `data-theme` | `estilos.js` | `tablero-estilos.css` | `estilo`, `modo` |
-| Lectura (474) | `data-contraste`, `data-letra`, `data-espacio`, `data-tamano`, `data-quieto` | `lectura.js` | `tablero-lectura.css` | `lectura` |
+| Lectura (474) | `data-contraste`, `data-letra`, `data-espacio`, `data-tamano`, `data-quieto`, `data-amplia` (la letra o el espacio piden más sitio) | `lectura.js` | `tablero-lectura.css` | `lectura` |
 | Efectos (470) | Ninguno propio; obedece `data-quieto` | `efectos.js` | `tablero-efectos.css` | `efectos` |
 
 Las hojas se cargan en este orden: `app.css`, `tablero.css`, `tablero-estilos.css`, `tablero-efectos.css` y, al final, `tablero-lectura.css`. En la ventana: «Aspecto»,
