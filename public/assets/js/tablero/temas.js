@@ -151,7 +151,7 @@ const lugares = (son) => (son.length > 2 ? `${fmtNumber(son.length)} dep.` : enL
 const conNotas = (lista) => [...new Set(lista.filter((i) => i.familia === 'agua-nota' && vivo(i)).map((i) => i.ambito.nombre))];
 /** Lo que el total no cuenta: quién no anota y dónde lo dice una nota. */
 function sinContar(lista) {
-  const sin = callados(lista), notas = conNotas(lista), hay = notas.length ? ' (hay notas oficiales)' : '';
+  const sin = callados(lista), notas = conNotas(lista), hay = sin.some((x) => notas.includes(x.nombre)) ? ' (hay notas oficiales)' : '';
   return { corto: sin.length ? `sin dato de ${lugares(sin.map((x) => x.nombre))}${hay}` : '', largo: juntos(...sin.map((x) => `${x.nombre}: ${x.motivo}`), notas.length ? `notas de falta de agua en ${enLista(notas)}` : '') };
 }
 function enAgua({ lista }) {

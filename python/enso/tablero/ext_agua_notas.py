@@ -42,7 +42,7 @@ _FALTA = re.compile(
     r"|(?:repart|distribu|llev|entreg)\w+ agua\b[^.;]{0,20}\bcisternas?|agua potable[^.;]{0,20}\bcisternas?|(?:reparto|distribucion|despacho)[^.;]{0,20}\bpor (?:camiones )?cisternas?"
     r"|(?:ptap|planta de tratamiento de agua potable)\b[^.;]{0,30}\bparaliz\w+|paraliz\w+[^.;]{0,60}\b(?:ptap|planta de tratamiento de agua potable))\b")
 #: «Para evitar la falta de agua» y «no hay falta de agua» hablan de lo que no ha pasado; «se logró recuperar el servicio», de lo que ya pasó.
-_NO_ES = re.compile(r"\b(?:evitar|prevenir|riesgo de|(?<!tiempo )(?<!pronto )(?<!antes )(?<!brevedad )posible|eventual|simulacro\w*|logro|lograron|culmino|culminaron|concluyo|concluyeron|no (?:hay|hubo|habra|existe))\b[^.;]{0,30}$")
+_NO_ES = re.compile(r"\b(?:evit\w*|prev[ei]n\w*|previen\w*|descart\w*|desmient\w*|nieg\w*|riesgo de|(?<!tiempo )(?<!pronto )(?<!antes )(?<!brevedad )posible|eventual|simulacro\w*|logro|lograron|culmino|culminaron|concluyo|concluyeron|no (?:hay|hubo|habra|existe))\b[^.;]{0,30}$")
 #: El título dice que el agua ya volvió: la nota no cuenta una falta, aunque después recuerde la que hubo.
 _YA = re.compile(rf"\b{_VOLVIO}\b")
 #: Lo que vuelve es el agua o su servicio, no un canal.

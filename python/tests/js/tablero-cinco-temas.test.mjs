@@ -865,6 +865,8 @@ test('si una nota oficial habla de una falta de agua donde la empresa calla, la 
   const enIca = (i) => ({ ...i, ambito: { nivel: 'departamento', codigo: '11', nombre: 'Ica' } });
   const dos = x(enIca({ ...mudo, id: 'agua-cortes:11' }), nota(1), enIca(nota(3)));
   assert.match(dos.aparte.corto, /^sin dato de (?:Piura e Ica|Ica y Piura) \(hay notas oficiales\)$/, 'con notas de dos departamentos la tarjeta no se alarga');
+  const soloIca = numeroDe('servicios', 'agua', ind('agua-cortes', 'PE', 'agua', { valor: 12 }), enIca({ ...mudo, id: 'agua-cortes:11' }), nota(1));
+  assert.equal(soloIca.aparte.corto, 'sin dato de Ica', 'la nota es de Piura');
   assert.match(dos.largo, /notas de falta de agua en (?:Piura e Ica|Ica y Piura)$/);
   assert.equal(x(nota(1, { estado: 'sin_dato' })).aparte.corto, 'sin dato de Piura');
 });
