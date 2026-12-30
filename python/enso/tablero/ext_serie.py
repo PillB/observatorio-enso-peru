@@ -276,6 +276,11 @@ def _desde(ultima: date) -> list[date]:
     return [DESDE + timedelta(weeks=n) for n in range((ultima - DESDE).days // 7 + 1)]
 
 
+def _con_perdidas(serie: Optional[dict], perdidas: set[date]) -> Optional[dict]:
+    """Con el nombre de las que nadie va a completar: la pantalla suma las demás y dice cuáles faltan."""
+    return {**serie, "perdidas": sorted(s.isoformat() for s in perdidas)} if serie and perdidas else serie
+
+
 def semanal(id_: str, vistas: dict, hasta: date, cortes: Optional[dict[str, dict[str, str]]] = None) -> Optional[dict]:
     """De ``DESDE`` a la última semana leída que ya cerró: la que está en curso no se compara con ninguna. Una semana que falta en medio
     va como ``null``."""
@@ -286,8 +291,8 @@ def semanal(id_: str, vistas: dict, hasta: date, cortes: Optional[dict[str, dict
     semanas, cortes = _desde(max(cerradas)), cortes or {}
     todas, perdidas = {**antes, **vistas}, _perdidas(id_, semanas, hasta, cortes)
     valores = [None if s in perdidas else todas.get(s.isoformat()) for s in semanas]
-    return _serie(DESDE, 7, valores, _incompletas(id_, semanas, hasta, cortes),
-                  [todas.get((s - UN_ANIO).isoformat()) for s in semanas])
+    serie = _serie(DESDE, 7, valores, _incompletas(id_, semanas, hasta, cortes), [todas.get((s - UN_ANIO).isoformat()) for s in semanas])
+    return _con_perdidas(serie, perdidas)
 
 
 def _dia(id_: str, dias: dict, dia: date) -> Optional[float]:
