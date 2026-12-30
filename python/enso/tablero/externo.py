@@ -17,14 +17,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
+import os
 import sys
 import time
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_a_hoy, ext_acumulado, ext_agua_notas, ext_alimentos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
+from . import (ext_a_hoy, ext_acumulado, ext_agua_notas, ext_alimentos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_censo, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
                ext_inundado, ext_lagunas, ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_ocultos, ext_pechp, ext_precios, ext_protestas, ext_publico, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
@@ -54,17 +55,12 @@ DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS, **ext_autodema.DIALOGO
             **ext_camas.DIALOGOS, ext_luz.CLAVE: ext_luz_directo.dialogo}
 
 
-def _sin_cifras(nombre: str) -> str:
-    """El nombre sin lo que va desde un paréntesis con números: un hueco no repite las cifras de la lectura que ya no vale."""
-    return re.split(r" \([^)]*\d", nombre, maxsplit=1)[0]
-
-
 def _huecos(fuente: Fuente, estado: dict, motivo: str) -> list[dict]:
     """Los indicadores que la fuente dio la última vez, ahora sin dato. Si nunca respondió, uno que lo diga."""
     conocidos = estado.get("catalogo", {}).get(fuente.id) or [[f"{fuente.id}:PE", fuente.dimension, fuente.producto,
                                                                "sin unidad", dict(PERU), None]]
     # Solo las muertes llevan sus cifras en el nombre. En las demás, el paréntesis dice qué comunicado o qué umbral es.
-    corta = _sin_cifras if fuente.id == ext_defunciones.DEFUNCIONES.id else str
+    corta = ext_censo.sin_cifras if fuente.id == ext_defunciones.DEFUNCIONES.id else str
     return [hueco(id_, dim, corta(nombre), unidad, fuente, donde, motivo, enlace)
             for id_, dim, nombre, unidad, donde, enlace in conocidos]
 
@@ -173,8 +169,35 @@ def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
     return out
 
 
+def _dichos_del_censo(huecos: list[dict], retiradas: set[str]) -> list[dict]:
+    eventos = [_evento(f, "tablero-fila-perdida", f"{n} filas que venían ya no vienen") for f, n in Counter(i["fuente"] for i in huecos).items()]
+    if retiradas:
+        eventos.append(_evento("censo", "tablero-familia-retirada", f"con otro código ya no salen: {', '.join(sorted(retiradas))}", "info"))
+    return eventos
+
+
+def _con_faltantes(ctx: Contexto, antes: dict, fichas: list[dict], filas: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(``filas`` y un hueco por cada fila fija que dejó de venir, los eventos). ``antes``: el catálogo con que empezó la corrida."""
+    pedidas = {f["id"] for f in fichas}
+    try:
+        huecos, retiradas = ext_censo.huecos(ctx, antes, filas, {f.id: f for f, _ in LECTORES if f.id in pedidas}, os.environ.get("GITHUB_SHA", ""))
+    except Exception as exc:  # noqa: BLE001 — como un lector: su error se dice y no toca a los demás
+        return filas, [_evento("censo", "tablero-lector-roto", f"no se pudo comparar con la lectura anterior [{type(exc).__name__}: {str(exc)[:120]}]")]
+    return filas + huecos, _dichos_del_censo(huecos, retiradas)
+
+
+def _filas_por_avisar(ctx: Contexto, doc: dict, eventos: list[dict]) -> Optional[list[dict]]:
+    """``None`` si no se pudo revisar: la incidencia lo dice en vez de cerrarse."""
+    try:
+        return ext_censo.por_avisar(ctx, doc["fuentes"], doc["indicadores"])
+    except Exception as exc:  # noqa: BLE001 — el documento sale igual
+        eventos.append(_evento("censo", "tablero-lector-roto", f"no se pudieron revisar las filas [{type(exc).__name__}: {str(exc)[:120]}]"))
+        return None
+
+
 def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list[dict]]:
     """El documento del contrato y los eventos de la corrida. Actualiza ``ctx.estado``."""
+    antes = dict(ctx.estado.get("catalogo", {}))
     fichas, filas, eventos = [], [], [] if lectores else _lee_acumulados(ctx)  # con unos cuantos lectores, solo ellos piden
     for fuente, lector in lectores or LECTORES:
         reloj = time.monotonic()
@@ -184,7 +207,9 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
         fichas.append(ficha)
         filas += suyas
         eventos += dichos
-    filas = ext_ocultos.protege(_sin_huecos_repetidos(filas))
+    filas, dichos = _con_faltantes(ctx, antes, fichas, _sin_huecos_repetidos(filas))
+    eventos += dichos
+    filas = ext_ocultos.protege(filas)
     ext_corte.compara(ctx.estado, filas, ctx.ahora)
     ext_corte.congela(ctx.estado, filas, ctx.ahora)
     eventos += _con_historia(ctx, filas)
@@ -332,11 +357,12 @@ def corre(a: argparse.Namespace) -> int:
     doc["demo"] = a.modo == "demo"
     recorta(doc, eventos)
     atrasos = ext_ritmo.por_avisar(ctx, doc["fuentes"], ctx.atrasos)  # anota en la memoria: va antes de guardarla
+    faltas = _filas_por_avisar(ctx, doc, eventos)
     escribe(a.out, doc)
     if a.estado:
         escribe(a.estado, ctx.estado)
     if a.reporte:
-        escribe(a.reporte, {"publication": doc["generadoEn"], "events": eventos, "atrasos": atrasos})
+        escribe(a.reporte, {"publication": doc["generadoEn"], "events": eventos, "atrasos": atrasos, "filas": faltas})
     vivas = [f for f in doc["fuentes"] if f["estado"] in ("ok", "atrasado")]
     print(f"{iso(corte)}: {len(vivas)} de {len(doc['fuentes'])} fuentes, {len(doc['indicadores'])} indicadores, "
           f"{a.out.stat().st_size / 1000:.0f} kB, {time.monotonic() - reloj:.1f} s")

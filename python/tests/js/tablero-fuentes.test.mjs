@@ -16,9 +16,9 @@ function mundo(issues = []) {
     createComment: async (p) => { hechos.push('comenta'); dichos.push(p.body); },
     update: async (p) => { hechos.push(p.state ?? 'reescribe'); Object.assign(issues.find((i) => i.number === p.issue_number), p); },
   } } };
-  const corre = async (atrasos) => {
+  const corre = async (atrasos, filas = []) => {
     hechos.length = 0;
-    await run({ github, context, core: { info() {}, warning() {} }, env: { RUNNER_TEMP: '/t' }, lee: () => JSON.stringify({ atrasos }) });
+    await run({ github, context, core: { info() {}, warning() {} }, env: { RUNNER_TEMP: '/t' }, lee: () => JSON.stringify({ atrasos, filas }) });
     return [...hechos];
   };
   return { corre, dichos, issues };
@@ -59,4 +59,30 @@ test('sin un reporte legible no se abre ni se cierra nada', async () => {
   const issues = [{ number: 9, body: MARCA }], m = mundo(issues);
   await assert.rejects(m.corre(undefined), /no trae la lista/);
   assert.equal(issues[0].state, undefined);
+});
+
+const fila = (mas = {}) => ({ fuente: 'senamhi-rios', institucion: 'SENAMHI', producto: 'Estaciones', url: 'https://x.test/r', que: 'ya no viene',
+  desde: '2026-12-29T15:30:11Z', cuantas: 1, cuales: ['Umbral del río, Tocache (San Martín)'], ...mas });
+
+test('una fila perdida en una fuente al día abre la incidencia, dice cuál y qué hacer', async () => {
+  const m = mundo();
+  assert.deepEqual(await m.corre([], [fila({ cuantas: 12, cuales: ['A', 'B'] })]), ['abre']);
+  const texto = m.issues[0].body;
+  assert.match(texto, /### Filas que faltan o no cuadran/);
+  assert.match(texto, /\*\*SENAMHI\*\*, Estaciones \(`senamhi-rios`\): ya no viene\. A; B y 10 más\. Desde el 29\/12, 10:30\. Abrir el enlace .*https:\/\/x\.test\/r/);
+  assert.deepEqual(await m.corre([], [fila({ cuantas: 12, cuales: ['A', 'B'] })]), [], 'no repite');
+  assert.deepEqual(await m.corre([], [fila({ cuantas: 12, cuales: ['A', 'B'] }), fila({ que: 'no suma', cuales: ['vias: 52 y 50'] })]), ['reescribe', 'comenta']);
+  assert.match(m.dichos[0], /no suma\. vias: 52 y 50\./);
+  assert.doesNotMatch(m.dichos[0], /ya no viene/, 'solo comenta lo que se suma');
+  assert.deepEqual(await m.corre([], []), ['comenta', 'closed']);
+});
+
+test('si las filas no se pudieron revisar, la incidencia no se cierra', async () => {
+  const m = mundo();
+  await m.corre([], [fila(), fila({ que: 'volvió a una fecha anterior' })]);
+  assert.deepEqual(await m.corre([], null), ['reescribe']);
+  assert.match(m.issues[0].body, /Sin revisar\*\*, esta corrida no lo pudo comprobar \(`senamhi-rios`\): ya no viene/);
+  assert.match(m.issues[0].body, /fila:senamhi-rios:volvió-a-una-fecha-anterior/);
+  assert.deepEqual(await m.corre([], [fila(), fila({ que: 'volvió a una fecha anterior' })]), ['reescribe'], 'al volver no las cuenta como nuevas');
+  assert.deepEqual(await mundo().corre([], null), [], 'sin nada anotado tampoco inventa una');
 });

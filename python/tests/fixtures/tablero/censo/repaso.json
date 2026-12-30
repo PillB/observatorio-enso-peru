@@ -1,0 +1,525 @@
+{
+"que": "Qué filas tenía cada lectura del tablero del 29 y 30 de diciembre de 2026, de la memoria que guardó el robot. Solo las que alguna vez entraron o salieron.",
+"no_cambiaron": 1871,
+"familias": {
+"aviso-quebradas": [
+"senamhi-quebradas",
+"quebradas",
+"Aviso de quebradas",
+"nivel"
+],
+"aviso-lluvia": [
+"senamhi-avisos",
+"lluvia",
+"Aviso de lluvia vigente hoy",
+"nivel"
+],
+"umbral-estacion": [
+"senamhi-umbrales",
+"lluvia",
+"Lluvia acumulada; umbral 36 mm",
+"mm"
+],
+"camas-dengue-hospital": [
+"minsa-camas-dengue",
+"salud",
+"Camas ocupadas por dengue en el hospital",
+"camas"
+],
+"expuestos-salud": [
+"senamhi-expuestos-salud",
+"quebradas",
+"Establecimientos de salud en aviso naranja o rojo de quebradas, del to",
+"establecimientos"
+],
+"titulares-transporte": [
+"titulares",
+"transporte",
+"Notas de prensa de 24 horas sobre carreteras afectadas",
+"notas"
+],
+"rio-estacion": [
+"senamhi-rios",
+"rios",
+"Umbral del río en la estación",
+"nivel"
+],
+"expuestos-vias": [
+"senamhi-expuestos-vias",
+"quebradas",
+"Vía nacional en aviso naranja o rojo de quebradas, del total en aviso",
+"km"
+],
+"agua-imprevistos": [
+"sunass-cortes",
+"agua",
+"Cortes imprevistos de agua potable",
+"cortes en curso"
+],
+"camas-uci-disponibles": [
+"minsa-camas-dengue",
+"salud",
+"Camas de UCI disponibles",
+"camas"
+],
+"aviso-quebradas-origen": [
+"senamhi-quebradas",
+"quebradas",
+"Aviso de quebradas, a nombre del distrito del que se separó",
+"nivel"
+],
+"precio-tomate-cambio": [
+"midagri-precios",
+"alimentos",
+"Precio de tomate al por mayor en Lima: promedio de 7 días",
+"%"
+],
+"precio-papa": [
+"midagri-precios",
+"alimentos",
+"Precio de papa blanca al por mayor en Lima, por kilo, el 30/12",
+"S/"
+],
+"precio-cebolla": [
+"midagri-precios",
+"alimentos",
+"Precio de cebolla roja al por mayor en Lima, por kilo, el 30/12",
+"S/"
+],
+"precio-papa-cambio": [
+"midagri-precios",
+"alimentos",
+"Precio de papa blanca al por mayor en Lima: promedio de 7 días",
+"%"
+],
+"precio-cebolla-cambio": [
+"midagri-precios",
+"alimentos",
+"Precio de cebolla roja al por mayor en Lima: promedio de 7 días",
+"%"
+],
+"precio-pollo": [
+"midagri-precios",
+"alimentos",
+"Precio de pollo vivo al por mayor en Lima, por kilo, el 29/12",
+"S/"
+],
+"precio-pollo-cambio": [
+"midagri-precios",
+"alimentos",
+"Precio de pollo vivo al por mayor en Lima: promedio de 7 días",
+"%"
+],
+"neumonias-avance": [
+"cdc-respiratorias",
+"salud",
+"Episodios de neumonía en toda la población hasta ahora de la SE 51, de",
+"episodios"
+],
+"leptospirosis-avance": [
+"cdc-leptospirosis",
+"salud",
+"Casos de leptospirosis hasta ahora de la SE 51, del 20/12 al 26/12: pu",
+"personas"
+],
+"diarreas-avance": [
+"cdc-diarreas",
+"salud",
+"Episodios de diarrea hasta ahora de la SE 51, del 20/12 al 26/12: pued",
+"episodios"
+],
+"precio-zanahoria-cambio": [
+"midagri-precios",
+"alimentos",
+"Precio de zanahoria al por mayor en Lima: promedio de 7 días",
+"%"
+],
+"precio-limon": [
+"midagri-precios",
+"alimentos",
+"Precio de limón al por mayor en Lima, por kilo, el 30/12",
+"S/"
+],
+"respiratorias-avance": [
+"cdc-respiratorias",
+"salud",
+"Episodios de infección respiratoria en menores de 5 años hasta ahora d",
+"episodios"
+],
+"precio-limon-cambio": [
+"midagri-precios",
+"alimentos",
+"Precio de limón al por mayor en Lima: promedio de 7 días",
+"%"
+],
+"precio-zanahoria": [
+"midagri-precios",
+"alimentos",
+"Precio de zanahoria al por mayor en Lima, por kilo, el 30/12",
+"S/"
+],
+"precio-tomate": [
+"midagri-precios",
+"alimentos",
+"Precio de tomate al por mayor en Lima, por kilo, el 30/12",
+"S/"
+],
+"dengue-avance": [
+"cdc-dengue",
+"salud",
+"Casos de dengue hasta ahora de la SE 51, del 20/12 al 26/12: puede sub",
+"personas"
+],
+"camas-uviclin": [
+"minsa-camas-dengue",
+"salud",
+"Camas de las unidades solo para dengue",
+"camas"
+],
+"camas-uviclin-libres": [
+"minsa-camas-dengue",
+"salud",
+"Camas libres en las unidades solo para dengue",
+"camas"
+],
+"luz-cortes": [
+"osinergmin-luz",
+"transporte",
+"Cortes de luz que empezaron en las últimas 24 horas",
+"cortes"
+],
+"laguna": [
+"inaigem-lagunas",
+"rios",
+"Semáforo de la laguna",
+"nivel"
+],
+"luz-abiertos": [
+"osinergmin-luz",
+"transporte",
+"Cortes de luz imprevistos aún sin retorno",
+"cortes"
+],
+"viviendas-destruidas-huaicos": [
+"coen-reportes",
+"impacto",
+"Al menos: viviendas destruidas por huaicos y deslizamientos, en report",
+"viviendas"
+],
+"viviendas-destruidas-lluvias": [
+"coen-reportes",
+"impacto",
+"Al menos: viviendas destruidas por lluvias e inundaciones, en reportes",
+"viviendas"
+],
+"ayuda-alimentos": [
+"ayuda-alimentaria",
+"alimentos",
+"Lugares con alimentos para los afectados, entregados o anunciados en 3",
+"lugares"
+],
+"inundado-ha": [
+"copernicus-inundado",
+"impacto",
+"Hectáreas inundadas que alcanza a ver el satélite, como mínimo",
+"ha"
+],
+"caudal-maximo": [
+"pechp-chira-piura",
+"rios",
+"Caudal, máximo en 24 horas",
+"m3/s"
+],
+"lluvia-dia": [
+"pechp-chira-piura",
+"lluvia",
+"Lluvia en 24 horas, hasta las 07:00",
+"mm"
+],
+"caudal": [
+"pechp-chira-piura",
+"rios",
+"Caudal, a las 07:00",
+"m3/s"
+],
+"caudal-entrada": [
+"pechp-chira-piura",
+"rios",
+"Caudal medio que entró a la represa en 24 horas",
+"m3/s"
+],
+"embalse-volumen": [
+"pechp-chira-piura",
+"rios",
+"Agua guardada en la represa",
+"hm³"
+],
+"avisos-lluvia": [
+"senamhi-avisos",
+"lluvia",
+"Avisos de lluvia vigentes",
+"avisos"
+],
+"damnificados-lluvias": [
+"coen-reportes",
+"impacto",
+"Al menos: damnificados por lluvias e inundaciones, en reportes del COE",
+"personas"
+],
+"afectados-lluvias": [
+"coen-reportes",
+"impacto",
+"Al menos: afectados por lluvias e inundaciones, en reportes del COEN d",
+"personas"
+],
+"desaparecidos-lluvias": [
+"coen-reportes",
+"impacto",
+"Al menos: desaparecidos por lluvias e inundaciones, en reportes del CO",
+"personas"
+],
+"afectados-huaicos": [
+"coen-reportes",
+"impacto",
+"Al menos: afectados por huaicos y deslizamientos, en reportes del COEN",
+"personas"
+],
+"fallecidos-lluvias": [
+"coen-reportes",
+"impacto",
+"Al menos: fallecidos por lluvias e inundaciones, en reportes del COEN ",
+"personas"
+],
+"damnificados-huaicos": [
+"coen-reportes",
+"impacto",
+"Al menos: damnificados por huaicos y deslizamientos, en reportes del C",
+"personas"
+],
+"heridos-lluvias": [
+"coen-reportes",
+"impacto",
+"Al menos: heridos por lluvias e inundaciones, en reportes del COEN des",
+"personas"
+],
+"dengue-confirmados-se": [
+"cdc-dengue",
+"salud",
+"Casos confirmados de dengue de la SE 50, del 13/12 al 19/12",
+"personas"
+],
+"leptospirosis-confirmados-se": [
+"cdc-leptospirosis",
+"salud",
+"Casos confirmados de leptospirosis de la SE 50, del 13/12 al 19/12",
+"personas"
+]
+},
+"lecturas": [
+{
+"hora": "2026-12-29T02:21:16Z",
+"entran": "agua-imprevistos:04 agua-imprevistos:08 agua-imprevistos:13 agua-imprevistos:23 aviso-lluvia:010202 aviso-lluvia:020101 aviso-lluvia:020108 aviso-lluvia:020110 aviso-lluvia:020111 aviso-lluvia:020402 aviso-lluvia:021206 aviso-lluvia:021209 aviso-lluvia:021405 aviso-lluvia:021503 aviso-lluvia:021509 aviso-lluvia:022002 aviso-lluvia:030201 aviso-lluvia:030203 aviso-lluvia:030205 aviso-lluvia:030206 aviso-lluvia:030211 aviso-lluvia:030212 aviso-lluvia:030214 aviso-lluvia:030215 aviso-lluvia:030216 aviso-lluvia:030217 aviso-lluvia:030218 aviso-lluvia:030220 aviso-lluvia:030302 aviso-lluvia:030303 aviso-lluvia:030306 aviso-lluvia:030307 aviso-lluvia:030402 aviso-lluvia:030404 aviso-lluvia:030405 aviso-lluvia:030407 aviso-lluvia:030408 aviso-lluvia:030409 aviso-lluvia:030410 aviso-lluvia:030411 aviso-lluvia:030413 aviso-lluvia:030414 aviso-lluvia:030415 aviso-lluvia:030416 aviso-lluvia:030417 aviso-lluvia:040118 aviso-lluvia:040121 aviso-lluvia:040125 aviso-lluvia:040401 aviso-lluvia:040413 aviso-lluvia:040520 aviso-lluvia:040601 aviso-lluvia:050101 aviso-lluvia:050102 aviso-lluvia:050103 aviso-lluvia:050104 aviso-lluvia:050105 aviso-lluvia:050106 aviso-lluvia:050107 aviso-lluvia:050108 aviso-lluvia:050109 aviso-lluvia:050110 aviso-lluvia:050111 aviso-lluvia:050112 aviso-lluvia:050113 aviso-lluvia:050115 aviso-lluvia:050116 aviso-lluvia:050201 aviso-lluvia:050203 aviso-lluvia:050204 aviso-lluvia:050407 aviso-lluvia:050408 aviso-lluvia:050409 aviso-lluvia:050503 aviso-lluvia:050507 aviso-lluvia:050509 aviso-lluvia:050510 aviso-lluvia:050512 aviso-lluvia:050513 aviso-lluvia:050601 aviso-lluvia:050605 aviso-lluvia:050607 aviso-lluvia:050608 aviso-lluvia:050609 aviso-lluvia:050610 aviso-lluvia:050612 aviso-lluvia:050613 aviso-lluvia:050614 aviso-lluvia:050615 aviso-lluvia:050616 aviso-lluvia:050617 aviso-lluvia:050619 aviso-lluvia:050621 aviso-lluvia:050702 aviso-lluvia:050705 aviso-lluvia:050706 aviso-lluvia:050707 aviso-lluvia:050801 aviso-lluvia:050802 aviso-lluvia:050803 aviso-lluvia:050804 aviso-lluvia:050805 aviso-lluvia:050807 aviso-lluvia:050808 aviso-lluvia:050809 aviso-lluvia:050810 aviso-lluvia:050901 aviso-lluvia:050902 aviso-lluvia:050903 aviso-lluvia:050904 aviso-lluvia:050907 aviso-lluvia:050909 aviso-lluvia:050910 aviso-lluvia:051006 aviso-lluvia:051007 aviso-lluvia:060308 aviso-lluvia:060309 aviso-lluvia:060310 aviso-lluvia:061006 aviso-lluvia:0701 aviso-lluvia:070105 aviso-lluvia:080501 aviso-lluvia:080504 aviso-lluvia:080505 aviso-lluvia:080507 aviso-lluvia:080508 aviso-lluvia:080703 aviso-lluvia:080704 aviso-lluvia:080706 aviso-lluvia:080707 aviso-lluvia:080806 aviso-lluvia:080808 aviso-lluvia:090103 aviso-lluvia:090104 aviso-lluvia:090105 aviso-lluvia:090107 aviso-lluvia:090108 aviso-lluvia:090109 aviso-lluvia:090110 aviso-lluvia:090111 aviso-lluvia:090112 aviso-lluvia:090114 aviso-lluvia:090115 aviso-lluvia:090117 aviso-lluvia:090119 aviso-lluvia:090302 aviso-lluvia:090303 aviso-lluvia:090305 aviso-lluvia:090306 aviso-lluvia:090307 aviso-lluvia:090308 aviso-lluvia:090309 aviso-lluvia:090310 aviso-lluvia:090311 aviso-lluvia:090312 aviso-lluvia:100502 aviso-lluvia:100601 aviso-lluvia:100602 aviso-lluvia:100603 aviso-lluvia:100605 aviso-lluvia:100606 aviso-lluvia:100608 aviso-lluvia:100609 aviso-lluvia:100701 aviso-lluvia:100703 aviso-lluvia:1101 aviso-lluvia:110109 aviso-lluvia:110114 aviso-lluvia:1102 aviso-lluvia:110211 aviso-lluvia:1103 aviso-lluvia:1104 aviso-lluvia:1105 aviso-lluvia:110501 aviso-lluvia:110505 aviso-lluvia:110506 aviso-lluvia:120101 aviso-lluvia:120104 aviso-lluvia:120105 aviso-lluvia:120106 aviso-lluvia:120107 aviso-lluvia:120111 aviso-lluvia:120112 aviso-lluvia:120113 aviso-lluvia:120114 aviso-lluvia:120116 aviso-lluvia:120117 aviso-lluvia:120119 aviso-lluvia:120120 aviso-lluvia:120121 aviso-lluvia:120122 aviso-lluvia:120124 aviso-lluvia:120125 aviso-lluvia:120126 aviso-lluvia:120127 aviso-lluvia:120128 aviso-lluvia:120129 aviso-lluvia:120130 aviso-lluvia:120132 aviso-lluvia:120133 aviso-lluvia:120134 aviso-lluvia:120135 aviso-lluvia:120136 aviso-lluvia:120201 aviso-lluvia:120202 aviso-lluvia:120203 aviso-lluvia:120204 aviso-lluvia:120205 aviso-lluvia:120206 aviso-lluvia:120207 aviso-lluvia:120208 aviso-lluvia:120210 aviso-lluvia:120211 aviso-lluvia:120212 aviso-lluvia:120213 aviso-lluvia:120215 aviso-lluvia:120302 aviso-lluvia:120303 aviso-lluvia:120401 aviso-lluvia:120402 aviso-lluvia:120403 aviso-lluvia:120404 aviso-lluvia:120406 aviso-lluvia:120407 aviso-lluvia:120408 aviso-lluvia:120409 aviso-lluvia:120410 aviso-lluvia:120411 aviso-lluvia:120412 aviso-lluvia:120413 aviso-lluvia:120414 aviso-lluvia:120415 aviso-lluvia:120416 aviso-lluvia:120417 aviso-lluvia:120418 aviso-lluvia:120419 aviso-lluvia:120420 aviso-lluvia:120421 aviso-lluvia:120422 aviso-lluvia:120423 aviso-lluvia:120424 aviso-lluvia:120425 aviso-lluvia:120426 aviso-lluvia:120427 aviso-lluvia:120428 aviso-lluvia:120429 aviso-lluvia:120430 aviso-lluvia:120431 aviso-lluvia:120432 aviso-lluvia:120433 aviso-lluvia:120434 aviso-lluvia:120801 aviso-lluvia:120802 aviso-lluvia:120803 aviso-lluvia:120804 aviso-lluvia:120805 aviso-lluvia:120806 aviso-lluvia:120807 aviso-lluvia:120808 aviso-lluvia:120901 aviso-lluvia:120902 aviso-lluvia:120903 aviso-lluvia:120904 aviso-lluvia:120905 aviso-lluvia:120906 aviso-lluvia:120907 aviso-lluvia:120908 aviso-lluvia:130703 aviso-lluvia:130704 aviso-lluvia:131202 aviso-lluvia:140303 aviso-lluvia:140304 aviso-lluvia:140309 aviso-lluvia:150103 aviso-lluvia:150104 aviso-lluvia:150106 aviso-lluvia:150107 aviso-lluvia:150109 aviso-lluvia:150111 aviso-lluvia:150114 aviso-lluvia:150123 aviso-lluvia:150128 aviso-lluvia:150132 aviso-lluvia:150134 aviso-lluvia:150137 aviso-lluvia:150402 aviso-lluvia:150403 aviso-lluvia:150405 aviso-lluvia:150406 aviso-lluvia:150407 aviso-lluvia:150506 aviso-lluvia:150508 aviso-lluvia:150510 aviso-lluvia:150512 aviso-lluvia:150603 aviso-lluvia:150606 aviso-lluvia:150607 aviso-lluvia:150608 aviso-lluvia:150609 aviso-lluvia:150611 aviso-lluvia:150612 aviso-lluvia:150703 aviso-lluvia:150707 aviso-lluvia:150710 aviso-lluvia:150711 aviso-lluvia:150715 aviso-lluvia:150717 aviso-lluvia:150718 aviso-lluvia:150719 aviso-lluvia:150723 aviso-lluvia:150724 aviso-lluvia:150725 aviso-lluvia:150726 aviso-lluvia:150730 aviso-lluvia:150732 aviso-lluvia:151004 aviso-lluvia:151012 aviso-lluvia:151017 aviso-lluvia:151024 aviso-lluvia:151026 aviso-lluvia:160205 aviso-lluvia:160206 aviso-lluvia:160210 aviso-lluvia:160301 aviso-lluvia:160501 aviso-lluvia:160503 aviso-lluvia:160506 aviso-lluvia:160507 aviso-lluvia:160510 aviso-lluvia:160701 aviso-lluvia:160703 aviso-lluvia:160704 aviso-lluvia:160705 aviso-lluvia:160706 aviso-lluvia:180101 aviso-lluvia:180107 aviso-lluvia:180201 aviso-lluvia:180203 aviso-lluvia:180205 aviso-lluvia:180206 aviso-lluvia:180207 aviso-lluvia:180208 aviso-lluvia:180209 aviso-lluvia:180210 aviso-lluvia:180211 aviso-lluvia:190304 aviso-lluvia:190305 aviso-lluvia:190306 aviso-lluvia:190307 aviso-lluvia:200108 aviso-lluvia:200109 aviso-lluvia:200110 aviso-lluvia:210103 aviso-lluvia:210105 aviso-lluvia:210107 aviso-lluvia:210108 aviso-lluvia:210402 aviso-lluvia:210404 aviso-lluvia:210406 aviso-lluvia:210407 aviso-lluvia:210502 aviso-lluvia:210503 aviso-lluvia:210703 aviso-lluvia:210704 aviso-lluvia:210708 aviso-lluvia:210802 aviso-lluvia:210806 aviso-lluvia:210807 aviso-lluvia:210808 aviso-lluvia:211101 aviso-lluvia:211104 aviso-lluvia:211105 aviso-lluvia:211301 aviso-lluvia:211302 aviso-lluvia:211304 aviso-lluvia:211305 aviso-lluvia:211307 aviso-lluvia:220102 aviso-lluvia:220103 aviso-lluvia:220104 aviso-lluvia:220106 aviso-lluvia:220603 aviso-lluvia:220803 aviso-lluvia:230103 aviso-lluvia:230104 aviso-lluvia:230108 aviso-lluvia:230110 aviso-lluvia:240101 aviso-lluvia:240102 aviso-lluvia:240103 aviso-lluvia:240201 aviso-lluvia:240203 aviso-lluvia:240301 aviso-lluvia:250201 aviso-quebradas:010103 aviso-quebradas:010104 aviso-quebradas:010106 aviso-quebradas:010107 aviso-quebradas:010109 aviso-quebradas:010110 aviso-quebradas:010112 aviso-quebradas:010113 aviso-quebradas:010114 aviso-quebradas:010115 aviso-quebradas:010119 aviso-quebradas:010120 aviso-quebradas:010203 aviso-quebradas:010206 aviso-quebradas:010306 aviso-quebradas:010403 aviso-quebradas:010503 aviso-quebradas:010504 aviso-quebradas:010505 aviso-quebradas:010506 aviso-quebradas:010507 aviso-quebradas:010508 aviso-quebradas:010510 aviso-quebradas:010511 aviso-quebradas:010512 aviso-quebradas:010513 aviso-quebradas:010514 aviso-quebradas:010517 aviso-quebradas:010519 aviso-quebradas:010520 aviso-quebradas:010521 aviso-quebradas:010522 aviso-quebradas:010601 aviso-quebradas:010602 aviso-quebradas:010603 aviso-quebradas:010604 aviso-quebradas:010605 aviso-quebradas:010606 aviso-quebradas:010607 aviso-quebradas:010608 aviso-quebradas:010609 aviso-quebradas:010610 aviso-quebradas:010611 aviso-quebradas:010612 aviso-quebradas:021102 aviso-quebradas:021104 aviso-quebradas:021301 aviso-quebradas:021302 aviso-quebradas:021705 aviso-quebradas:021709 aviso-quebradas:022004 aviso-quebradas:030203 aviso-quebradas:030206 aviso-quebradas:030211 aviso-quebradas:030212 aviso-quebradas:030214 aviso-quebradas:030402 aviso-quebradas:040114 aviso-quebradas:040119 aviso-quebradas:040127 aviso-quebradas:040303 aviso-quebradas:040404 aviso-quebradas:040504 aviso-quebradas:040505 aviso-quebradas:040514 aviso-quebradas:040515 aviso-quebradas:040517 aviso-quebradas:040519 aviso-quebradas:040603 aviso-quebradas:040702 aviso-quebradas:040804 aviso-quebradas:040806 aviso-quebradas:050111 aviso-quebradas:050202 aviso-quebradas:050205 aviso-quebradas:050206 aviso-quebradas:050301 aviso-quebradas:050303 aviso-quebradas:050304 aviso-quebradas:050601 aviso-quebradas:050602 aviso-quebradas:050603 aviso-quebradas:050604 aviso-quebradas:050606 aviso-quebradas:050608 aviso-quebradas:050611 aviso-quebradas:050618 aviso-quebradas:050701 aviso-quebradas:050703 aviso-quebradas:050708 aviso-quebradas:050901 aviso-quebradas:050902 aviso-quebradas:050903 aviso-quebradas:050904 aviso-quebradas:050906 aviso-quebradas:050907 aviso-quebradas:050909 aviso-quebradas:050910 aviso-quebradas:050911 aviso-quebradas:051001 aviso-quebradas:051003 aviso-quebradas:051005 aviso-quebradas:051006 aviso-quebradas:051007 aviso-quebradas:051010 aviso-quebradas:051011 aviso-quebradas:051012 aviso-quebradas:051102 aviso-quebradas:051106 aviso-quebradas:060411 aviso-quebradas:060412 aviso-quebradas:060415 aviso-quebradas:060416 aviso-quebradas:060418 aviso-quebradas:060501 aviso-quebradas:060502 aviso-quebradas:060504 aviso-quebradas:060506 aviso-quebradas:060507 aviso-quebradas:060601 aviso-quebradas:060602 aviso-quebradas:060607 aviso-quebradas:060612 aviso-quebradas:060901 aviso-quebradas:061101 aviso-quebradas:061102 aviso-quebradas:061103 aviso-quebradas:061105 aviso-quebradas:061106 aviso-quebradas:061202 aviso-quebradas:061303 aviso-quebradas:080802 aviso-quebradas:080804 aviso-quebradas:080807 aviso-quebradas:080902 aviso-quebradas:080905 aviso-quebradas:080906 aviso-quebradas:080907 aviso-quebradas:080909 aviso-quebradas:080910 aviso-quebradas:080912 aviso-quebradas:081101 aviso-quebradas:081106 aviso-quebradas:081203 aviso-quebradas:090203 aviso-quebradas:090303 aviso-quebradas:090304 aviso-quebradas:090308 aviso-quebradas:090607 aviso-quebradas:090608 aviso-quebradas:100101 aviso-quebradas:100103 aviso-quebradas:100104 aviso-quebradas:100109 aviso-quebradas:100311 aviso-quebradas:100403 aviso-quebradas:100505 aviso-quebradas:100507 aviso-quebradas:100601 aviso-quebradas:100602 aviso-quebradas:100603 aviso-quebradas:100604 aviso-quebradas:100605 aviso-quebradas:100606 aviso-quebradas:100702 aviso-quebradas:100801 aviso-quebradas:100802 aviso-quebradas:100803 aviso-quebradas:100804 aviso-quebradas:100901 aviso-quebradas:100902 aviso-quebradas:100904 aviso-quebradas:100905 aviso-quebradas:101102 aviso-quebradas:120135 aviso-quebradas:120203 aviso-quebradas:120205 aviso-quebradas:120209 aviso-quebradas:120301 aviso-quebradas:120302 aviso-quebradas:120303 aviso-quebradas:120304 aviso-quebradas:120305 aviso-quebradas:120306 aviso-quebradas:120419 aviso-quebradas:120601 aviso-quebradas:120602 aviso-quebradas:120603 aviso-quebradas:120604 aviso-quebradas:120605 aviso-quebradas:120606 aviso-quebradas:120607 aviso-quebradas:120608 aviso-quebradas:130109 aviso-quebradas:130201 aviso-quebradas:130301 aviso-quebradas:130302 aviso-quebradas:130303 aviso-quebradas:130305 aviso-quebradas:130402 aviso-quebradas:130503 aviso-quebradas:130611 aviso-quebradas:130613 aviso-quebradas:130802 aviso-quebradas:130805 aviso-quebradas:130807 aviso-quebradas:130808 aviso-quebradas:130809 aviso-quebradas:130810 aviso-quebradas:131004 aviso-quebradas:131005 aviso-quebradas:131101 aviso-quebradas:131102 aviso-quebradas:131103 aviso-quebradas:131201 aviso-quebradas:140102 aviso-quebradas:140109 aviso-quebradas:140110 aviso-quebradas:140202 aviso-quebradas:140205 aviso-quebradas:150106 aviso-quebradas:150118 aviso-quebradas:150304 aviso-quebradas:150407 aviso-quebradas:150702 aviso-quebradas:150703 aviso-quebradas:150706 aviso-quebradas:150707 aviso-quebradas:150710 aviso-quebradas:150714 aviso-quebradas:150715 aviso-quebradas:150716 aviso-quebradas:150717 aviso-quebradas:150718 aviso-quebradas:150723 aviso-quebradas:150724 aviso-quebradas:150727 aviso-quebradas:150728 aviso-quebradas:150730 aviso-quebradas:150731 aviso-quebradas:150732 aviso-quebradas:160201 aviso-quebradas:160502 aviso-quebradas:160504 aviso-quebradas:160505 aviso-quebradas:160508 aviso-quebradas:160602 aviso-quebradas:160603 aviso-quebradas:160605 aviso-quebradas:160606 aviso-quebradas:160703 aviso-quebradas:160704 aviso-quebradas:170102 aviso-quebradas:170201 aviso-quebradas:170202 aviso-quebradas:170203 aviso-quebradas:170204 aviso-quebradas:180101 aviso-quebradas:180102 aviso-quebradas:180103 aviso-quebradas:180104 aviso-quebradas:180105 aviso-quebradas:180106 aviso-quebradas:180201 aviso-quebradas:180202 aviso-quebradas:180204 aviso-quebradas:180206 aviso-quebradas:180207 aviso-quebradas:180209 aviso-quebradas:180210 aviso-quebradas:180211 aviso-quebradas:180301 aviso-quebradas:180302 aviso-quebradas:190107 aviso-quebradas:190301 aviso-quebradas:190302 aviso-quebradas:190303 aviso-quebradas:190304 aviso-quebradas:190305 aviso-quebradas:190306 aviso-quebradas:190307 aviso-quebradas:190308 aviso-quebradas:210101 aviso-quebradas:210102 aviso-quebradas:210104 aviso-quebradas:210105 aviso-quebradas:210106 aviso-quebradas:210107 aviso-quebradas:210109 aviso-quebradas:210110 aviso-quebradas:210111 aviso-quebradas:210112 aviso-quebradas:210113 aviso-quebradas:210114 aviso-quebradas:210115 aviso-quebradas:210205 aviso-quebradas:210309 aviso-quebradas:210401 aviso-quebradas:210402 aviso-quebradas:210403 aviso-quebradas:210404 aviso-quebradas:210405 aviso-quebradas:210406 aviso-quebradas:210407 aviso-quebradas:210501 aviso-quebradas:210502 aviso-quebradas:210503 aviso-quebradas:210504 aviso-quebradas:210505 aviso-quebradas:210605 aviso-quebradas:210701 aviso-quebradas:210702 aviso-quebradas:210703 aviso-quebradas:210706 aviso-quebradas:210707 aviso-quebradas:210709 aviso-quebradas:211101 aviso-quebradas:211102 aviso-quebradas:211103 aviso-quebradas:211104 aviso-quebradas:211207 aviso-quebradas:211210 aviso-quebradas:211301 aviso-quebradas:211303 aviso-quebradas:211304 aviso-quebradas:211305 aviso-quebradas:211306 aviso-quebradas:211307 aviso-quebradas:220202 aviso-quebradas:220203 aviso-quebradas:220204 aviso-quebradas:220401 aviso-quebradas:220402 aviso-quebradas:220404 aviso-quebradas:220405 aviso-quebradas:220504 aviso-quebradas:220505 aviso-quebradas:220508 aviso-quebradas:220601 aviso-quebradas:220602 aviso-quebradas:220603 aviso-quebradas:220604 aviso-quebradas:220605 aviso-quebradas:220702 aviso-quebradas:220704 aviso-quebradas:220705 aviso-quebradas:220709 aviso-quebradas:220710 aviso-quebradas:220801 aviso-quebradas:220802 aviso-quebradas:220803 aviso-quebradas:220804 aviso-quebradas:220806 aviso-quebradas:220807 aviso-quebradas:220808 aviso-quebradas:220809 aviso-quebradas:220901 aviso-quebradas:220902 aviso-quebradas:220907 aviso-quebradas:220908 aviso-quebradas:220909 aviso-quebradas:220912 aviso-quebradas:220913 aviso-quebradas:220914 aviso-quebradas:221001 aviso-quebradas:221002 aviso-quebradas:221003 aviso-quebradas:221004 aviso-quebradas:221005 aviso-quebradas:230107 aviso-quebradas:230201 aviso-quebradas:230202 aviso-quebradas:230203 aviso-quebradas:230204 aviso-quebradas:230205 aviso-quebradas:230206 aviso-quebradas:230301 aviso-quebradas:230302 aviso-quebradas:230303 aviso-quebradas:230401 aviso-quebradas:230402 aviso-quebradas:230403 aviso-quebradas:230404 aviso-quebradas:230405 aviso-quebradas:230406 aviso-quebradas:230407 aviso-quebradas:230408 aviso-quebradas:250101 aviso-quebradas:250103 aviso-quebradas:250106 aviso-quebradas:250301 aviso-quebradas:250302 aviso-quebradas:250303 camas-dengue-hospital:021809:00001704 camas-dengue-hospital:100605:00000932 camas-dengue-hospital:130702:00005292 camas-dengue-hospital:140101:00004317 camas-dengue-hospital:140117:00032743 camas-dengue-hospital:150125:00005816 camas-dengue-hospital:150142:00006132 camas-dengue-hospital:150142:00006133 camas-dengue-hospital:150143:00006153 camas-dengue-hospital:190308:00001118 camas-dengue-hospital:200101:00002085 camas-dengue-hospital:200104:00002100 camas-dengue-hospital:200114:00001977 camas-dengue-hospital:200115:00002084 camas-dengue-hospital:200115:00002088 camas-dengue-hospital:200115:00002090 camas-dengue-hospital:200803:00002159 camas-dengue-hospital:220701:00006457 camas-dengue-hospital:240101:00017077 camas-dengue-hospital:240201:00001900 camas-dengue-hospital:240301:00001896 camas-uci-disponibles:08 camas-uci-disponibles:24 expuestos-salud:04 expuestos-salud:07 expuestos-salud:17 expuestos-salud:18 expuestos-salud:25 expuestos-vias:16 expuestos-vias:17 expuestos-vias:18 expuestos-vias:25 rio-estacion:111302 rio-estacion:47E1A052 titulares-transporte:02 titulares-transporte:06 titulares-transporte:08 titulares-transporte:14 titulares-transporte:17 titulares-transporte:21 umbral-estacion:ACJANACO-GORE-KOSNIPATA umbral-estacion:CERRO-BLANCO-CALANA umbral-estacion:CHALACO-CHALACO umbral-estacion:CHIPILLICO-LAS-LOMAS umbral-estacion:EL-CIRUELO-ANA-SUYO umbral-estacion:HUANCAVELICA-ASCENSION umbral-estacion:ILAVE-ILAVE umbral-estacion:ILLPA-ATUNCOLLA umbral-estacion:JULIACA-JULIACA umbral-estacion:LARAQUERI-PICHACANI umbral-estacion:MACHUPICCHU-MACHUPICCHU umbral-estacion:MALINOWSKY-INAMBARI umbral-estacion:MARCA-CUNKA-SANTO-TOMAS umbral-estacion:MORROPON-MORROPON umbral-estacion:OCONA-OCONA umbral-estacion:PICHARI-PICHARI umbral-estacion:PONGO-DE-MAINIQUE-GORE-ECHARATE umbral-estacion:PUCA-PUCA-CHAVINILLO umbral-estacion:PUENTE-MACARA-SUYO umbral-estacion:PUNO-PUNO umbral-estacion:SANTA-CRUZ-DE-HOSPICIO-PARAS umbral-estacion:SUMBAY-SAN-ANTONIO-DE-CHUCA",
+"salen": ""
+},
+{
+"hora": "2026-12-29T03:45:10Z",
+"entran": "aviso-quebradas-origen:050511 aviso-quebradas-origen:050512 aviso-quebradas-origen:050513 aviso-quebradas-origen:080914 aviso-quebradas-origen:080915 aviso-quebradas-origen:080916 aviso-quebradas-origen:080917 aviso-quebradas-origen:080918 aviso-quebradas-origen:100113 aviso-quebradas-origen:100607 aviso-quebradas-origen:100608 aviso-quebradas-origen:100609 aviso-quebradas-origen:100610 aviso-quebradas-origen:100704 aviso-quebradas-origen:100705 aviso-quebradas-origen:130112 aviso-quebradas-origen:180107 aviso-quebradas-origen:221006 aviso-quebradas-origen:250306 aviso-quebradas-origen:250307 umbral-estacion:AYAVIRI-AYAVIRI umbral-estacion:LA-ARDILLA-LANCONES umbral-estacion:MOTUPE-MOTUPE umbral-estacion:PALCA-PALCA umbral-estacion:RICA-PLAYA-PAMPAS-DE-HOSPITAL",
+"salen": "umbral-estacion:SUMBAY-SAN-ANTONIO-DE-CHUCA"
+},
+{
+"hora": "2026-12-29T03:58:16Z",
+"entran": "titulares-transporte:07 titulares-transporte:09 titulares-transporte:11 titulares-transporte:24 umbral-estacion:ALAMOR-LANCONES umbral-estacion:PAMPAHUTA-PARATIA umbral-estacion:TAMBO-GRANDE-TAMBO-GRANDE",
+"salen": ""
+},
+{
+"hora": "2026-12-29T04:19:08Z",
+"entran": "",
+"salen": "umbral-estacion:ALAMOR-LANCONES umbral-estacion:PAMPAHUTA-PARATIA umbral-estacion:TAMBO-GRANDE-TAMBO-GRANDE"
+},
+{
+"hora": "2026-12-29T04:54:47Z",
+"entran": "aviso-lluvia:020801 aviso-lluvia:020803 aviso-lluvia:021101 aviso-lluvia:021103 aviso-lluvia:021807 aviso-lluvia:030210 aviso-lluvia:040105 aviso-lluvia:040106 aviso-lluvia:040113 aviso-lluvia:040114 aviso-lluvia:040119 aviso-lluvia:040128 aviso-lluvia:040201 aviso-lluvia:040202 aviso-lluvia:040204 aviso-lluvia:040205 aviso-lluvia:040206 aviso-lluvia:040208 aviso-lluvia:040305 aviso-lluvia:040311 aviso-lluvia:040313 aviso-lluvia:040504 aviso-lluvia:040505 aviso-lluvia:040514 aviso-lluvia:040515 aviso-lluvia:040517 aviso-lluvia:040702 aviso-lluvia:050301 aviso-lluvia:050304 aviso-lluvia:050604 aviso-lluvia:050611 aviso-lluvia:050618 aviso-lluvia:050708 aviso-lluvia:050905 aviso-lluvia:050908 aviso-lluvia:050911 aviso-lluvia:051101 aviso-lluvia:051103 aviso-lluvia:051104 aviso-lluvia:051105 aviso-lluvia:051107 aviso-lluvia:051108 aviso-lluvia:060101 aviso-lluvia:060105 aviso-lluvia:060106 aviso-lluvia:060107 aviso-lluvia:060108 aviso-lluvia:060903 aviso-lluvia:061002 aviso-lluvia:061005 aviso-lluvia:061104 aviso-lluvia:061111 aviso-lluvia:061112 aviso-lluvia:061301 aviso-lluvia:061302 aviso-lluvia:061305 aviso-lluvia:061306 aviso-lluvia:061307 aviso-lluvia:061308 aviso-lluvia:061309 aviso-lluvia:061311 aviso-lluvia:080901 aviso-lluvia:080903 aviso-lluvia:080904 aviso-lluvia:080905 aviso-lluvia:080908 aviso-lluvia:080911 aviso-lluvia:080912 aviso-lluvia:080913 aviso-lluvia:130102 aviso-lluvia:130104 aviso-lluvia:130109 aviso-lluvia:130112 aviso-lluvia:130203 aviso-lluvia:130205 aviso-lluvia:130403 aviso-lluvia:131002 aviso-lluvia:131003 aviso-lluvia:131004 aviso-lluvia:131005 aviso-lluvia:131007 aviso-lluvia:140107 aviso-lluvia:140111 aviso-lluvia:140115 aviso-lluvia:140118 aviso-lluvia:140120 aviso-lluvia:140201 aviso-lluvia:140202 aviso-lluvia:140206 aviso-lluvia:150401 aviso-lluvia:150701 aviso-lluvia:150712 aviso-lluvia:150801 aviso-lluvia:150802 aviso-lluvia:150804 aviso-lluvia:150805 aviso-lluvia:150806 aviso-lluvia:150807 aviso-lluvia:150808 aviso-lluvia:150810 aviso-lluvia:150811 aviso-lluvia:150812 aviso-lluvia:150902 aviso-lluvia:150903 aviso-lluvia:150904 aviso-lluvia:150905 aviso-lluvia:150906 aviso-lluvia:151001 aviso-lluvia:151011 aviso-lluvia:160110 aviso-lluvia:160202 aviso-lluvia:160303 aviso-lluvia:160304 aviso-lluvia:160305 aviso-lluvia:160401 aviso-lluvia:160404 aviso-lluvia:160502 aviso-lluvia:160601 aviso-lluvia:160602 aviso-lluvia:160603 aviso-lluvia:160604 aviso-lluvia:160606 aviso-lluvia:180102 aviso-lluvia:190101 aviso-lluvia:190102 aviso-lluvia:190103 aviso-lluvia:190105 aviso-lluvia:190106 aviso-lluvia:190107 aviso-lluvia:190108 aviso-lluvia:190109 aviso-lluvia:190110 aviso-lluvia:190111 aviso-lluvia:190112 aviso-lluvia:190113 aviso-lluvia:220402 aviso-lluvia:220604 aviso-lluvia:220808 aviso-lluvia:230111 aviso-lluvia:250104 dengue-avance:PE diarreas-avance:PE leptospirosis-avance:PE neumonias-avance:PE precio-cebolla-cambio:15 precio-cebolla:15 precio-limon-cambio:15 precio-limon:15 precio-papa-cambio:15 precio-papa:15 precio-pollo-cambio:15 precio-pollo:15 precio-tomate-cambio:15 precio-tomate:15 precio-zanahoria-cambio:15 precio-zanahoria:15 respiratorias-avance:PE",
+"salen": "aviso-lluvia:010202 aviso-lluvia:030203 aviso-lluvia:030206 aviso-lluvia:030211 aviso-lluvia:030214 aviso-lluvia:030217 aviso-lluvia:030302 aviso-lluvia:030303 aviso-lluvia:030306 aviso-lluvia:030307 aviso-lluvia:030402 aviso-lluvia:030404 aviso-lluvia:030405 aviso-lluvia:030407 aviso-lluvia:030408 aviso-lluvia:030409 aviso-lluvia:030410 aviso-lluvia:030411 aviso-lluvia:030413 aviso-lluvia:030414 aviso-lluvia:030415 aviso-lluvia:030416 aviso-lluvia:030417 aviso-lluvia:040125 aviso-lluvia:040401 aviso-lluvia:040413 aviso-lluvia:040520 aviso-lluvia:040601 aviso-lluvia:050201 aviso-lluvia:050203 aviso-lluvia:050204 aviso-lluvia:050407 aviso-lluvia:050408 aviso-lluvia:050409 aviso-lluvia:050503 aviso-lluvia:050507 aviso-lluvia:050509 aviso-lluvia:050707 aviso-lluvia:050802 aviso-lluvia:050901 aviso-lluvia:050903 aviso-lluvia:050904 aviso-lluvia:050907 aviso-lluvia:050909 aviso-lluvia:050910 aviso-lluvia:051006 aviso-lluvia:051007 aviso-lluvia:060308 aviso-lluvia:060309 aviso-lluvia:060310 aviso-lluvia:0701 aviso-lluvia:070105 aviso-lluvia:080703 aviso-lluvia:080706 aviso-lluvia:080707 aviso-lluvia:080806 aviso-lluvia:080808 aviso-lluvia:090104 aviso-lluvia:090105 aviso-lluvia:090109 aviso-lluvia:090110 aviso-lluvia:090112 aviso-lluvia:090114 aviso-lluvia:090117 aviso-lluvia:090119 aviso-lluvia:090302 aviso-lluvia:090306 aviso-lluvia:090307 aviso-lluvia:090311 aviso-lluvia:090312 aviso-lluvia:100601 aviso-lluvia:100602 aviso-lluvia:100603 aviso-lluvia:100605 aviso-lluvia:100606 aviso-lluvia:100608 aviso-lluvia:100609 aviso-lluvia:1101 aviso-lluvia:110109 aviso-lluvia:110114 aviso-lluvia:1102 aviso-lluvia:110211 aviso-lluvia:1103 aviso-lluvia:1104 aviso-lluvia:1105 aviso-lluvia:110501 aviso-lluvia:110505 aviso-lluvia:110506 aviso-lluvia:120105 aviso-lluvia:120302 aviso-lluvia:120303 aviso-lluvia:120801 aviso-lluvia:120802 aviso-lluvia:120803 aviso-lluvia:120804 aviso-lluvia:120805 aviso-lluvia:120807 aviso-lluvia:120808 aviso-lluvia:120907 aviso-lluvia:130703 aviso-lluvia:130704 aviso-lluvia:131202 aviso-lluvia:140303 aviso-lluvia:140304 aviso-lluvia:140309 aviso-lluvia:150103 aviso-lluvia:150104 aviso-lluvia:150106 aviso-lluvia:150107 aviso-lluvia:150109 aviso-lluvia:150111 aviso-lluvia:150114 aviso-lluvia:150123 aviso-lluvia:150128 aviso-lluvia:150132 aviso-lluvia:150134 aviso-lluvia:150137 aviso-lluvia:150506 aviso-lluvia:150508 aviso-lluvia:150510 aviso-lluvia:150512 aviso-lluvia:150608 aviso-lluvia:151012 aviso-lluvia:160205 aviso-lluvia:160206 aviso-lluvia:160210 aviso-lluvia:160301 aviso-lluvia:160501 aviso-lluvia:160503 aviso-lluvia:160506 aviso-lluvia:160507 aviso-lluvia:160510 aviso-lluvia:160701 aviso-lluvia:160703 aviso-lluvia:160704 aviso-lluvia:160705 aviso-lluvia:160706 aviso-lluvia:180101 aviso-lluvia:180206 aviso-lluvia:180210 aviso-lluvia:180211 aviso-lluvia:190304 aviso-lluvia:190305 aviso-lluvia:190306 aviso-lluvia:190307 aviso-lluvia:200108 aviso-lluvia:200109 aviso-lluvia:200110 aviso-lluvia:210108 aviso-lluvia:210402 aviso-lluvia:210404 aviso-lluvia:210406 aviso-lluvia:210407 aviso-lluvia:210502 aviso-lluvia:210503 aviso-lluvia:210703 aviso-lluvia:211101 aviso-lluvia:211104 aviso-lluvia:220102 aviso-lluvia:220103 aviso-lluvia:220104 aviso-lluvia:220106 aviso-lluvia:220803 aviso-lluvia:230103 aviso-lluvia:230104 aviso-lluvia:230108 aviso-lluvia:230110 aviso-lluvia:240201 aviso-lluvia:240203 aviso-lluvia:250201 umbral-estacion:ACJANACO-GORE-KOSNIPATA umbral-estacion:AYAVIRI-AYAVIRI umbral-estacion:CERRO-BLANCO-CALANA umbral-estacion:CHALACO-CHALACO umbral-estacion:CHIPILLICO-LAS-LOMAS umbral-estacion:EL-CIRUELO-ANA-SUYO umbral-estacion:HUANCAVELICA-ASCENSION umbral-estacion:ILAVE-ILAVE umbral-estacion:ILLPA-ATUNCOLLA umbral-estacion:JULIACA-JULIACA umbral-estacion:LA-ARDILLA-LANCONES umbral-estacion:LARAQUERI-PICHACANI umbral-estacion:MACHUPICCHU-MACHUPICCHU umbral-estacion:MALINOWSKY-INAMBARI umbral-estacion:MARCA-CUNKA-SANTO-TOMAS umbral-estacion:MORROPON-MORROPON umbral-estacion:MOTUPE-MOTUPE umbral-estacion:OCONA-OCONA umbral-estacion:PALCA-PALCA umbral-estacion:PICHARI-PICHARI umbral-estacion:PONGO-DE-MAINIQUE-GORE-ECHARATE umbral-estacion:PUCA-PUCA-CHAVINILLO umbral-estacion:PUENTE-MACARA-SUYO umbral-estacion:PUNO-PUNO umbral-estacion:RICA-PLAYA-PAMPAS-DE-HOSPITAL umbral-estacion:SANTA-CRUZ-DE-HOSPICIO-PARAS"
+},
+{
+"hora": "2026-12-29T06:30:10Z",
+"entran": "umbral-estacion:CHULUCANAS-CHULUCANAS umbral-estacion:PUENTE-NACARA-CHULUCANAS",
+"salen": ""
+},
+{
+"hora": "2026-12-29T08:00:11Z",
+"entran": "umbral-estacion:CANAVERAL-CASITAS",
+"salen": "umbral-estacion:CHULUCANAS-CHULUCANAS umbral-estacion:PUENTE-NACARA-CHULUCANAS"
+},
+{
+"hora": "2026-12-29T09:30:10Z",
+"entran": "umbral-estacion:CHIPILLICO-LAS-LOMAS umbral-estacion:LA-ARDILLA-LANCONES",
+"salen": "agua-imprevistos:04"
+},
+{
+"hora": "2026-12-29T11:00:10Z",
+"entran": "agua-imprevistos:06 agua-imprevistos:14",
+"salen": "agua-imprevistos:23 umbral-estacion:LA-ARDILLA-LANCONES"
+},
+{
+"hora": "2026-12-29T12:30:10Z",
+"entran": "camas-dengue-hospital:010701:00005125 camas-dengue-hospital:021801:00001659 camas-dengue-hospital:070106:00007126 camas-dengue-hospital:130105:00005226 camas-dengue-hospital:140113:00004342 camas-dengue-hospital:140206:00004452 camas-dengue-hospital:140301:00004373 camas-dengue-hospital:150121:00006211 camas-dengue-hospital:150125:00005817 camas-dengue-hospital:200601:00001910 camas-dengue-hospital:200701:00002074 camas-dengue-hospital:200801:00002143 camas-dengue-hospital:240102:00001866 camas-dengue-hospital:250101:00005576 camas-uci-disponibles:09 camas-uviclin-libres:07 camas-uviclin-libres:08 camas-uviclin:07 camas-uviclin:08",
+"salen": "camas-dengue-hospital:150125:00005816 camas-dengue-hospital:190308:00001118"
+},
+{
+"hora": "2026-12-29T14:00:11Z",
+"entran": "agua-imprevistos:04 agua-imprevistos:12 agua-imprevistos:22 umbral-estacion:CAMPAMENTO-SEDE-TUMBES umbral-estacion:HUAYHUAHUASI-COPORAQUE umbral-estacion:PUENTE-TUMBES-TUMBES",
+"salen": "agua-imprevistos:14 titulares-transporte:09 titulares-transporte:24"
+},
+{
+"hora": "2026-12-29T15:30:11Z",
+"entran": "agua-imprevistos:02 agua-imprevistos:09 agua-imprevistos:18 laguna:HID-ANC-PALC01-2025 laguna:HID-CUS-UPIS01-2026 laguna:HID-HCO-GANG01-2024 laguna:HID-HUA-CARH01-2026 laguna:HID-HUA-LAZUN01-2026 luz-abiertos:PE luz-cortes:02 luz-cortes:10 luz-cortes:13 luz-cortes:16 luz-cortes:18 luz-cortes:20 luz-cortes:22 luz-cortes:PE umbral-estacion:AYMAA-A-CORANI umbral-estacion:CAMPO-DE-MARTE-JESUS-MARIA",
+"salen": "rio-estacion:47E1A052"
+},
+{
+"hora": "2026-12-29T16:38:00Z",
+"entran": "rio-estacion:202801 titulares-transporte:05 titulares-transporte:09 titulares-transporte:13 titulares-transporte:19 titulares-transporte:22 titulares-transporte:24 titulares-transporte:25 viviendas-destruidas-huaicos:21 viviendas-destruidas-huaicos:210309 viviendas-destruidas-huaicos:PE viviendas-destruidas-lluvias:08 viviendas-destruidas-lluvias:080606 viviendas-destruidas-lluvias:PE",
+"salen": "luz-cortes:16 rio-estacion:111302 umbral-estacion:CAMPO-DE-MARTE-JESUS-MARIA"
+},
+{
+"hora": "2026-12-29T16:40:57Z",
+"entran": "viviendas-destruidas-huaicos:09 viviendas-destruidas-huaicos:090118 viviendas-destruidas-huaicos:20 viviendas-destruidas-huaicos:200208 viviendas-destruidas-lluvias:14 viviendas-destruidas-lluvias:140201 viviendas-destruidas-lluvias:24 viviendas-destruidas-lluvias:240101 viviendas-destruidas-lluvias:240301",
+"salen": ""
+},
+{
+"hora": "2026-12-29T17:13:39Z",
+"entran": "agua-imprevistos:25 aviso-quebradas-origen:030612 aviso-quebradas-origen:050413 aviso-quebradas-origen:050514 aviso-quebradas-origen:050515 aviso-quebradas-origen:090724 aviso-quebradas:020103 aviso-quebradas:020501 aviso-quebradas:020502 aviso-quebradas:020503 aviso-quebradas:020505 aviso-quebradas:020506 aviso-quebradas:020507 aviso-quebradas:020510 aviso-quebradas:020511 aviso-quebradas:020513 aviso-quebradas:020514 aviso-quebradas:020515 aviso-quebradas:021401 aviso-quebradas:021403 aviso-quebradas:021405 aviso-quebradas:021406 aviso-quebradas:021407 aviso-quebradas:021408 aviso-quebradas:021409 aviso-quebradas:021410 aviso-quebradas:021503 aviso-quebradas:021704 aviso-quebradas:021706 aviso-quebradas:030101 aviso-quebradas:030102 aviso-quebradas:030103 aviso-quebradas:030104 aviso-quebradas:030105 aviso-quebradas:030106 aviso-quebradas:030107 aviso-quebradas:030108 aviso-quebradas:030109 aviso-quebradas:030202 aviso-quebradas:030204 aviso-quebradas:030207 aviso-quebradas:030208 aviso-quebradas:030209 aviso-quebradas:030210 aviso-quebradas:030213 aviso-quebradas:030216 aviso-quebradas:030219 aviso-quebradas:030302 aviso-quebradas:030404 aviso-quebradas:030408 aviso-quebradas:030410 aviso-quebradas:030412 aviso-quebradas:030414 aviso-quebradas:030415 aviso-quebradas:030417 aviso-quebradas:030501 aviso-quebradas:030502 aviso-quebradas:030503 aviso-quebradas:030505 aviso-quebradas:030506 aviso-quebradas:030601 aviso-quebradas:030604 aviso-quebradas:030605 aviso-quebradas:030606 aviso-quebradas:030608 aviso-quebradas:030701 aviso-quebradas:030702 aviso-quebradas:030703 aviso-quebradas:030704 aviso-quebradas:030705 aviso-quebradas:030706 aviso-quebradas:030707 aviso-quebradas:030708 aviso-quebradas:030709 aviso-quebradas:030710 aviso-quebradas:030711 aviso-quebradas:030712 aviso-quebradas:030713 aviso-quebradas:030714 aviso-quebradas:050101 aviso-quebradas:050102 aviso-quebradas:050103 aviso-quebradas:050104 aviso-quebradas:050106 aviso-quebradas:050107 aviso-quebradas:050108 aviso-quebradas:050110 aviso-quebradas:050113 aviso-quebradas:050115 aviso-quebradas:050116 aviso-quebradas:050302 aviso-quebradas:050401 aviso-quebradas:050402 aviso-quebradas:050403 aviso-quebradas:050404 aviso-quebradas:050406 aviso-quebradas:050408 aviso-quebradas:050410 aviso-quebradas:050501 aviso-quebradas:050504 aviso-quebradas:050506 aviso-quebradas:050508 aviso-quebradas:050620 aviso-quebradas:050905 aviso-quebradas:050908 aviso-quebradas:051002 aviso-quebradas:051004 aviso-quebradas:051008 aviso-quebradas:051009 aviso-quebradas:080101 aviso-quebradas:080102 aviso-quebradas:080103 aviso-quebradas:080104 aviso-quebradas:080105 aviso-quebradas:080106 aviso-quebradas:080201 aviso-quebradas:080203 aviso-quebradas:080204 aviso-quebradas:080205 aviso-quebradas:080206 aviso-quebradas:080207 aviso-quebradas:080301 aviso-quebradas:080302 aviso-quebradas:080304 aviso-quebradas:080306 aviso-quebradas:080307 aviso-quebradas:080308 aviso-quebradas:080309 aviso-quebradas:080402 aviso-quebradas:080501 aviso-quebradas:080502 aviso-quebradas:080503 aviso-quebradas:080504 aviso-quebradas:080505 aviso-quebradas:080506 aviso-quebradas:080507 aviso-quebradas:080508 aviso-quebradas:080601 aviso-quebradas:080602 aviso-quebradas:080603 aviso-quebradas:080604 aviso-quebradas:080605 aviso-quebradas:080606 aviso-quebradas:080607 aviso-quebradas:080608 aviso-quebradas:080702 aviso-quebradas:080704 aviso-quebradas:080705 aviso-quebradas:080806 aviso-quebradas:080808 aviso-quebradas:081001 aviso-quebradas:081002 aviso-quebradas:081003 aviso-quebradas:081004 aviso-quebradas:081005 aviso-quebradas:081006 aviso-quebradas:081007 aviso-quebradas:081008 aviso-quebradas:081009 aviso-quebradas:081201 aviso-quebradas:081205 aviso-quebradas:081206 aviso-quebradas:081207 aviso-quebradas:081210 aviso-quebradas:081212 aviso-quebradas:090101 aviso-quebradas:090104 aviso-quebradas:090106 aviso-quebradas:090108 aviso-quebradas:090109 aviso-quebradas:090110 aviso-quebradas:090113 aviso-quebradas:090114 aviso-quebradas:090117 aviso-quebradas:090118 aviso-quebradas:090119 aviso-quebradas:090201 aviso-quebradas:090202 aviso-quebradas:090206 aviso-quebradas:090208 aviso-quebradas:090302 aviso-quebradas:090305 aviso-quebradas:090309 aviso-quebradas:090310 aviso-quebradas:090411 aviso-quebradas:090501 aviso-quebradas:090502 aviso-quebradas:090503 aviso-quebradas:090509 aviso-quebradas:090511 aviso-quebradas:090701 aviso-quebradas:090703 aviso-quebradas:090705 aviso-quebradas:090706 aviso-quebradas:090707 aviso-quebradas:090709 aviso-quebradas:090711 aviso-quebradas:090713 aviso-quebradas:090714 aviso-quebradas:090715 aviso-quebradas:090716 aviso-quebradas:090717 aviso-quebradas:090719 aviso-quebradas:100105 aviso-quebradas:100203 aviso-quebradas:120101 aviso-quebradas:120107 aviso-quebradas:120114 aviso-quebradas:120116 aviso-quebradas:120117 aviso-quebradas:120119 aviso-quebradas:120121 aviso-quebradas:120122 aviso-quebradas:120124 aviso-quebradas:120125 aviso-quebradas:120126 aviso-quebradas:120127 aviso-quebradas:120128 aviso-quebradas:120129 aviso-quebradas:120130 aviso-quebradas:120132 aviso-quebradas:120133 aviso-quebradas:120134 aviso-quebradas:120136 aviso-quebradas:120201 aviso-quebradas:120202 aviso-quebradas:120204 aviso-quebradas:120207 aviso-quebradas:120208 aviso-quebradas:120210 aviso-quebradas:120211 aviso-quebradas:120212 aviso-quebradas:120213 aviso-quebradas:120215 aviso-quebradas:120401 aviso-quebradas:120402 aviso-quebradas:120404 aviso-quebradas:120406 aviso-quebradas:120407 aviso-quebradas:120408 aviso-quebradas:120409 aviso-quebradas:120410 aviso-quebradas:120411 aviso-quebradas:120412 aviso-quebradas:120413 aviso-quebradas:120414 aviso-quebradas:120415 aviso-quebradas:120416 aviso-quebradas:120417 aviso-quebradas:120418 aviso-quebradas:120420 aviso-quebradas:120421 aviso-quebradas:120422 aviso-quebradas:120423 aviso-quebradas:120424 aviso-quebradas:120425 aviso-quebradas:120426 aviso-quebradas:120427 aviso-quebradas:120428 aviso-quebradas:120429 aviso-quebradas:120430 aviso-quebradas:120431 aviso-quebradas:120432 aviso-quebradas:120433 aviso-quebradas:120434 aviso-quebradas:120502 aviso-quebradas:120503 aviso-quebradas:120701 aviso-quebradas:120702 aviso-quebradas:120703 aviso-quebradas:120705 aviso-quebradas:120707 aviso-quebradas:120708 aviso-quebradas:120709 aviso-quebradas:120801 aviso-quebradas:120805 aviso-quebradas:120806 aviso-quebradas:120808 aviso-quebradas:120809 aviso-quebradas:120810 aviso-quebradas:120901 aviso-quebradas:120902 aviso-quebradas:120904 aviso-quebradas:120905 aviso-quebradas:120906 aviso-quebradas:120907 aviso-quebradas:120908 aviso-quebradas:150301 aviso-quebradas:150603 aviso-quebradas:150607 aviso-quebradas:150608 aviso-quebradas:150609 aviso-quebradas:150704 aviso-quebradas:150705 aviso-quebradas:150708 aviso-quebradas:150721 aviso-quebradas:150722 aviso-quebradas:150811 aviso-quebradas:150901 aviso-quebradas:151014 aviso-quebradas:190101 aviso-quebradas:190105 aviso-quebradas:190108 aviso-quebradas:190109 aviso-quebradas:190111 aviso-quebradas:190112 aviso-quebradas:190113 aviso-quebradas:190201 aviso-quebradas:190202 aviso-quebradas:190203 aviso-quebradas:190204 aviso-quebradas:190206 aviso-quebradas:190207 aviso-quebradas:190208 aviso-quebradas:210201 aviso-quebradas:210202 aviso-quebradas:210203 aviso-quebradas:210204 aviso-quebradas:210206 aviso-quebradas:210207 aviso-quebradas:210208 aviso-quebradas:210209 aviso-quebradas:210210 aviso-quebradas:210211 aviso-quebradas:210212 aviso-quebradas:210213 aviso-quebradas:210214 aviso-quebradas:210215 aviso-quebradas:210301 aviso-quebradas:210302 aviso-quebradas:210305 aviso-quebradas:210306 aviso-quebradas:210310 aviso-quebradas:210601 aviso-quebradas:210602 aviso-quebradas:210603 aviso-quebradas:210604 aviso-quebradas:210606 aviso-quebradas:210607 aviso-quebradas:210608 aviso-quebradas:210802 aviso-quebradas:210803 aviso-quebradas:210805 aviso-quebradas:210806 aviso-quebradas:210807 aviso-quebradas:210808 aviso-quebradas:210809 aviso-quebradas:210901 aviso-quebradas:210902 aviso-quebradas:210903 aviso-quebradas:210904 aviso-quebradas:211001 aviso-quebradas:211002 aviso-quebradas:211003 aviso-quebradas:211004 aviso-quebradas:211005 aviso-quebradas:211202 aviso-quebradas:211204 aviso-quebradas:211206 aviso-quebradas:220511 aviso-quebradas:220903 aviso-quebradas:220910 expuestos-salud:11",
+"salen": "agua-imprevistos:08 agua-imprevistos:18 aviso-quebradas-origen:080914 aviso-quebradas-origen:080915 aviso-quebradas-origen:080916 aviso-quebradas-origen:080917 aviso-quebradas-origen:080918 aviso-quebradas-origen:100113 aviso-quebradas-origen:100607 aviso-quebradas-origen:100608 aviso-quebradas-origen:100609 aviso-quebradas-origen:100610 aviso-quebradas-origen:100704 aviso-quebradas-origen:100705 aviso-quebradas-origen:180107 aviso-quebradas-origen:221006 aviso-quebradas-origen:250306 aviso-quebradas-origen:250307 aviso-quebradas:010103 aviso-quebradas:010104 aviso-quebradas:010106 aviso-quebradas:010107 aviso-quebradas:010109 aviso-quebradas:010110 aviso-quebradas:010112 aviso-quebradas:010113 aviso-quebradas:010114 aviso-quebradas:010115 aviso-quebradas:010119 aviso-quebradas:010120 aviso-quebradas:010203 aviso-quebradas:010206 aviso-quebradas:010306 aviso-quebradas:010503 aviso-quebradas:010504 aviso-quebradas:010505 aviso-quebradas:010506 aviso-quebradas:010507 aviso-quebradas:010508 aviso-quebradas:010510 aviso-quebradas:010511 aviso-quebradas:010512 aviso-quebradas:010513 aviso-quebradas:010514 aviso-quebradas:010517 aviso-quebradas:010519 aviso-quebradas:010520 aviso-quebradas:010521 aviso-quebradas:010522 aviso-quebradas:010601 aviso-quebradas:010602 aviso-quebradas:010603 aviso-quebradas:010604 aviso-quebradas:010605 aviso-quebradas:010606 aviso-quebradas:010607 aviso-quebradas:010608 aviso-quebradas:010609 aviso-quebradas:010610 aviso-quebradas:010611 aviso-quebradas:010612 aviso-quebradas:021102 aviso-quebradas:021104 aviso-quebradas:021301 aviso-quebradas:021302 aviso-quebradas:021705 aviso-quebradas:021709 aviso-quebradas:022004 aviso-quebradas:040114 aviso-quebradas:040119 aviso-quebradas:040127 aviso-quebradas:040404 aviso-quebradas:040504 aviso-quebradas:040505 aviso-quebradas:040514 aviso-quebradas:040515 aviso-quebradas:040517 aviso-quebradas:040519 aviso-quebradas:040603 aviso-quebradas:040702 aviso-quebradas:040804 aviso-quebradas:040806 aviso-quebradas:050304 aviso-quebradas:050601 aviso-quebradas:050708 aviso-quebradas:050910 aviso-quebradas:060411 aviso-quebradas:060412 aviso-quebradas:060415 aviso-quebradas:060416 aviso-quebradas:060418 aviso-quebradas:060501 aviso-quebradas:060502 aviso-quebradas:060504 aviso-quebradas:060506 aviso-quebradas:060507 aviso-quebradas:060601 aviso-quebradas:060602 aviso-quebradas:060607 aviso-quebradas:060612 aviso-quebradas:060901 aviso-quebradas:061101 aviso-quebradas:061103 aviso-quebradas:061105 aviso-quebradas:061106 aviso-quebradas:061202 aviso-quebradas:061303 aviso-quebradas:080902 aviso-quebradas:080905 aviso-quebradas:080906 aviso-quebradas:080907 aviso-quebradas:080909 aviso-quebradas:080910 aviso-quebradas:080912 aviso-quebradas:081101 aviso-quebradas:081106 aviso-quebradas:081203 aviso-quebradas:090608 aviso-quebradas:100101 aviso-quebradas:100103 aviso-quebradas:100104 aviso-quebradas:100109 aviso-quebradas:100311 aviso-quebradas:100403 aviso-quebradas:100505 aviso-quebradas:100507 aviso-quebradas:100601 aviso-quebradas:100602 aviso-quebradas:100603 aviso-quebradas:100604 aviso-quebradas:100605 aviso-quebradas:100606 aviso-quebradas:100702 aviso-quebradas:100801 aviso-quebradas:100802 aviso-quebradas:100803 aviso-quebradas:100804 aviso-quebradas:100901 aviso-quebradas:100902 aviso-quebradas:100904 aviso-quebradas:100905 aviso-quebradas:101102 aviso-quebradas:120135 aviso-quebradas:120203 aviso-quebradas:120205 aviso-quebradas:120209 aviso-quebradas:120301 aviso-quebradas:120302 aviso-quebradas:120303 aviso-quebradas:120304 aviso-quebradas:120305 aviso-quebradas:120306 aviso-quebradas:120419 aviso-quebradas:120601 aviso-quebradas:120602 aviso-quebradas:120603 aviso-quebradas:120604 aviso-quebradas:120605 aviso-quebradas:120606 aviso-quebradas:120607 aviso-quebradas:120608 aviso-quebradas:130109 aviso-quebradas:130201 aviso-quebradas:130301 aviso-quebradas:130302 aviso-quebradas:130303 aviso-quebradas:130305 aviso-quebradas:130402 aviso-quebradas:130503 aviso-quebradas:130611 aviso-quebradas:130613 aviso-quebradas:130802 aviso-quebradas:130805 aviso-quebradas:130807 aviso-quebradas:130808 aviso-quebradas:130809 aviso-quebradas:130810 aviso-quebradas:131004 aviso-quebradas:131005 aviso-quebradas:131101 aviso-quebradas:131102 aviso-quebradas:131103 aviso-quebradas:131201 aviso-quebradas:140102 aviso-quebradas:140110 aviso-quebradas:140202 aviso-quebradas:140205 aviso-quebradas:150706 aviso-quebradas:150707 aviso-quebradas:150710 aviso-quebradas:150717 aviso-quebradas:150718 aviso-quebradas:150732 aviso-quebradas:160201 aviso-quebradas:160603 aviso-quebradas:170102 aviso-quebradas:170201 aviso-quebradas:170202 aviso-quebradas:170203 aviso-quebradas:170204 aviso-quebradas:180101 aviso-quebradas:180102 aviso-quebradas:180103 aviso-quebradas:180104 aviso-quebradas:180105 aviso-quebradas:180106 aviso-quebradas:180201 aviso-quebradas:180202 aviso-quebradas:180204 aviso-quebradas:180206 aviso-quebradas:180207 aviso-quebradas:180209 aviso-quebradas:180210 aviso-quebradas:180211 aviso-quebradas:190107 aviso-quebradas:190301 aviso-quebradas:190302 aviso-quebradas:190303 aviso-quebradas:190304 aviso-quebradas:190305 aviso-quebradas:190306 aviso-quebradas:190307 aviso-quebradas:190308 aviso-quebradas:210309 aviso-quebradas:211207 aviso-quebradas:211210 aviso-quebradas:220202 aviso-quebradas:220203 aviso-quebradas:220204 aviso-quebradas:220401 aviso-quebradas:220402 aviso-quebradas:220404 aviso-quebradas:220405 aviso-quebradas:220508 aviso-quebradas:220601 aviso-quebradas:220602 aviso-quebradas:220603 aviso-quebradas:220604 aviso-quebradas:220605 aviso-quebradas:220705 aviso-quebradas:220709 aviso-quebradas:220801 aviso-quebradas:220802 aviso-quebradas:220803 aviso-quebradas:220804 aviso-quebradas:220806 aviso-quebradas:220807 aviso-quebradas:220808 aviso-quebradas:220809 aviso-quebradas:220901 aviso-quebradas:220912 aviso-quebradas:221001 aviso-quebradas:221002 aviso-quebradas:221003 aviso-quebradas:221004 aviso-quebradas:221005 aviso-quebradas:230107 aviso-quebradas:230201 aviso-quebradas:230202 aviso-quebradas:230203 aviso-quebradas:230204 aviso-quebradas:230205 aviso-quebradas:230206 aviso-quebradas:230302 aviso-quebradas:230401 aviso-quebradas:230402 aviso-quebradas:230403 aviso-quebradas:230404 aviso-quebradas:230405 aviso-quebradas:230406 aviso-quebradas:230407 aviso-quebradas:230408 aviso-quebradas:250101 aviso-quebradas:250103 aviso-quebradas:250106 aviso-quebradas:250301 aviso-quebradas:250302 aviso-quebradas:250303 expuestos-salud:04 expuestos-salud:07 expuestos-salud:17 expuestos-salud:18 expuestos-salud:25 expuestos-vias:17 expuestos-vias:18 expuestos-vias:25"
+},
+{
+"hora": "2026-12-29T18:13:59Z",
+"entran": "ayuda-alimentos:PE inundado-ha:20 inundado-ha:200101 inundado-ha:200104 inundado-ha:200114 inundado-ha:200504 inundado-ha:200507 inundado-ha:200604 inundado-ha:200703 inundado-ha:200801 inundado-ha:200804",
+"salen": "agua-imprevistos:04 agua-imprevistos:12 luz-cortes:20 umbral-estacion:AYMAA-A-CORANI"
+},
+{
+"hora": "2026-12-29T19:26:01Z",
+"entran": "camas-dengue-hospital:020101:00001543 camas-dengue-hospital:130109:00005239 camas-dengue-hospital:150125:00005816 camas-dengue-hospital:150125:00007632 camas-dengue-hospital:190308:00001118 camas-dengue-hospital:220909:00006359 umbral-estacion:RIO-GRANDE-GORE-LOS-BANOS-DEL-INCA",
+"salen": "camas-dengue-hospital:021801:00001659 camas-dengue-hospital:140113:00004342 camas-dengue-hospital:140206:00004452 camas-dengue-hospital:140301:00004373 camas-dengue-hospital:150121:00006211 camas-dengue-hospital:200101:00002085 camas-dengue-hospital:200114:00001977 camas-dengue-hospital:200801:00002143 camas-dengue-hospital:200803:00002159 camas-dengue-hospital:220701:00006457 camas-dengue-hospital:240101:00017077 camas-uci-disponibles:24"
+},
+{
+"hora": "2026-12-29T19:35:09Z",
+"entran": "",
+"salen": "agua-imprevistos:02 agua-imprevistos:22"
+},
+{
+"hora": "2026-12-29T20:17:04Z",
+"entran": "aviso-quebradas:030602 caudal-entrada:PECHP-POECHOS caudal-maximo:PECHP-ARDILLA caudal-maximo:PECHP-EL-CIRUELO caudal-maximo:PECHP-MACARA caudal-maximo:PECHP-NACARA caudal-maximo:PECHP-PARAJE-GRANDE caudal-maximo:PECHP-POECHOS caudal-maximo:PECHP-SANCHEZ-CERRO caudal-maximo:PECHP-SULLANA caudal-maximo:PECHP-TAMBOGRANDE caudal:PECHP-ARDILLA caudal:PECHP-EL-CIRUELO caudal:PECHP-MACARA caudal:PECHP-NACARA caudal:PECHP-PARAJE-GRANDE caudal:PECHP-POECHOS caudal:PECHP-SANCHEZ-CERRO caudal:PECHP-SULLANA caudal:PECHP-TAMBOGRANDE embalse-volumen:PECHP-POECHOS lluvia-dia:PECHP-ARDILLA lluvia-dia:PECHP-CANAL-KM29 lluvia-dia:PECHP-CURUMUY lluvia-dia:PECHP-EJIDOS lluvia-dia:PECHP-EL-CIRUELO lluvia-dia:PECHP-MACARA lluvia-dia:PECHP-NACARA lluvia-dia:PECHP-PARAJE-GRANDE lluvia-dia:PECHP-POECHOS lluvia-dia:PECHP-SANCHEZ-CERRO lluvia-dia:PECHP-SULLANA lluvia-dia:PECHP-TAMBOGRANDE",
+"salen": ""
+},
+{
+"hora": "2026-12-29T20:43:50Z",
+"entran": "",
+"salen": ""
+},
+{
+"hora": "2026-12-29T20:47:39Z",
+"entran": "luz-cortes:19",
+"salen": ""
+},
+{
+"hora": "2026-12-29T22:12:22Z",
+"entran": "agua-imprevistos:02 titulares-transporte:01 titulares-transporte:03 titulares-transporte:12 titulares-transporte:16",
+"salen": "agua-imprevistos:25 luz-cortes:02"
+},
+{
+"hora": "2026-12-29T23:51:40Z",
+"entran": "agua-imprevistos:04 agua-imprevistos:18 luz-cortes:01 umbral-estacion:AYMAA-A-CORANI umbral-estacion:CACHICOTO-JOSE-CRESPO-Y-CASTILLO umbral-estacion:ILLPA-ATUNCOLLA umbral-estacion:SIBINACOCHA-PITUMARCA",
+"salen": "agua-imprevistos:06"
+},
+{
+"hora": "2026-12-30T00:51:52Z",
+"entran": "umbral-estacion:PUENTE-CARRETERA-TARACO umbral-estacion:PUNO-PUNO",
+"salen": "agua-imprevistos:13 titulares-transporte:01 titulares-transporte:03 titulares-transporte:05 titulares-transporte:06 titulares-transporte:08 titulares-transporte:09 titulares-transporte:12 titulares-transporte:16 titulares-transporte:17 titulares-transporte:21 titulares-transporte:22 umbral-estacion:CACHICOTO-JOSE-CRESPO-Y-CASTILLO umbral-estacion:ILLPA-ATUNCOLLA"
+},
+{
+"hora": "2026-12-30T01:01:21Z",
+"entran": "",
+"salen": "agua-imprevistos:02 agua-imprevistos:04 luz-cortes:22"
+},
+{
+"hora": "2026-12-30T01:15:19Z",
+"entran": "avisos-lluvia:PE luz-cortes:20",
+"salen": ""
+},
+{
+"hora": "2026-12-30T02:45:10Z",
+"entran": "afectados-huaicos:02 afectados-huaicos:03 afectados-huaicos:20 afectados-lluvias:01 afectados-lluvias:03 afectados-lluvias:06 afectados-lluvias:12 afectados-lluvias:15 afectados-lluvias:18 afectados-lluvias:19 afectados-lluvias:23 afectados-lluvias:25 damnificados-huaicos:02 damnificados-huaicos:15 damnificados-lluvias:02 damnificados-lluvias:05 damnificados-lluvias:06 damnificados-lluvias:12 damnificados-lluvias:19 damnificados-lluvias:21 damnificados-lluvias:25 desaparecidos-lluvias:06 desaparecidos-lluvias:061102 fallecidos-lluvias:200304 fallecidos-lluvias:200507 heridos-lluvias:01 titulares-transporte:01 titulares-transporte:03 titulares-transporte:05 titulares-transporte:06 titulares-transporte:08 titulares-transporte:09 titulares-transporte:12 titulares-transporte:16 titulares-transporte:17 titulares-transporte:21 titulares-transporte:22 umbral-estacion:CHULUCANAS-CHULUCANAS umbral-estacion:PAYAPUNKU-LANGUI umbral-estacion:SANTO-TOMAS-SANTO-TOMAS umbral-estacion:UPINA-ITUATA viviendas-destruidas-huaicos:02 viviendas-destruidas-huaicos:020601 viviendas-destruidas-huaicos:15 viviendas-destruidas-huaicos:150132 viviendas-destruidas-lluvias:06 viviendas-destruidas-lluvias:060101 viviendas-destruidas-lluvias:061102 viviendas-destruidas-lluvias:19 viviendas-destruidas-lluvias:190308 viviendas-destruidas-lluvias:20 viviendas-destruidas-lluvias:200105 viviendas-destruidas-lluvias:200605 viviendas-destruidas-lluvias:200607 viviendas-destruidas-lluvias:240102 viviendas-destruidas-lluvias:240202 viviendas-destruidas-lluvias:25 viviendas-destruidas-lluvias:250307",
+"salen": ""
+},
+{
+"hora": "2026-12-30T03:22:07Z",
+"entran": "umbral-estacion:MORROPON-MORROPON",
+"salen": "luz-cortes:13"
+},
+{
+"hora": "2026-12-30T04:45:10Z",
+"entran": "agua-imprevistos:02 camas-dengue-hospital:120101:00000753 camas-dengue-hospital:130101:00007277 camas-dengue-hospital:140113:00004342 camas-dengue-hospital:140206:00004452 camas-dengue-hospital:140301:00004373 camas-dengue-hospital:150121:00006211 camas-dengue-hospital:150143:00006164 camas-dengue-hospital:200602:00002001 camas-dengue-hospital:200801:00002143 camas-dengue-hospital:200803:00002159 luz-cortes:13 umbral-estacion:PUCA-PUCA-CHAVINILLO umbral-estacion:PUENTE-NACARA-CHULUCANAS umbral-estacion:SORAYPAMPA-MOLLEPATA",
+"salen": "agua-imprevistos:18 camas-dengue-hospital:150125:00005817 camas-dengue-hospital:150142:00006132 umbral-estacion:PAYAPUNKU-LANGUI umbral-estacion:UPINA-ITUATA"
+},
+{
+"hora": "2026-12-30T06:15:10Z",
+"entran": "aviso-lluvia:020202 aviso-lluvia:020203 aviso-lluvia:020204 aviso-lluvia:020205 aviso-lluvia:020502 aviso-lluvia:020503 aviso-lluvia:020506 aviso-lluvia:020507 aviso-lluvia:020510 aviso-lluvia:020511 aviso-lluvia:020512 aviso-lluvia:020513 aviso-lluvia:020514 aviso-lluvia:021013 aviso-lluvia:021303 aviso-lluvia:021304 aviso-lluvia:021603 aviso-lluvia:021604 aviso-lluvia:021704 aviso-lluvia:021705 aviso-lluvia:021708 aviso-lluvia:021805 aviso-lluvia:021806 aviso-lluvia:021902 aviso-lluvia:021903 aviso-lluvia:021907 aviso-lluvia:040304 aviso-lluvia:040307 aviso-lluvia:040406 aviso-lluvia:040805 aviso-lluvia:050205 aviso-lluvia:050206 aviso-lluvia:051001 aviso-lluvia:051002 aviso-lluvia:051004 aviso-lluvia:051008 aviso-lluvia:051009 aviso-lluvia:051011 aviso-lluvia:051012 aviso-lluvia:060308 aviso-lluvia:060309 aviso-lluvia:060310 aviso-lluvia:080602 aviso-lluvia:080603 aviso-lluvia:080605 aviso-lluvia:080606 aviso-lluvia:080607 aviso-lluvia:080608 aviso-lluvia:081101 aviso-lluvia:081102 aviso-lluvia:081103 aviso-lluvia:081104 aviso-lluvia:081105 aviso-lluvia:081201 aviso-lluvia:081202 aviso-lluvia:081204 aviso-lluvia:081205 aviso-lluvia:081206 aviso-lluvia:081207 aviso-lluvia:081208 aviso-lluvia:081209 aviso-lluvia:081210 aviso-lluvia:081211 aviso-lluvia:081212 aviso-lluvia:100903 aviso-lluvia:130106 aviso-lluvia:130703 aviso-lluvia:130704 aviso-lluvia:130805 aviso-lluvia:130807 aviso-lluvia:130808 aviso-lluvia:130809 aviso-lluvia:130810 aviso-lluvia:140204 aviso-lluvia:140303 aviso-lluvia:140309 aviso-lluvia:150201 aviso-lluvia:150203 aviso-lluvia:150205 aviso-lluvia:151012 aviso-lluvia:160503 aviso-lluvia:160504 aviso-lluvia:160505 aviso-lluvia:160508 aviso-lluvia:160509 aviso-lluvia:1701 aviso-lluvia:1702 aviso-lluvia:1703 aviso-lluvia:210113 aviso-lluvia:210209 aviso-lluvia:210405 aviso-lluvia:210502 aviso-lluvia:210504 aviso-lluvia:211002 aviso-lluvia:211005 aviso-lluvia:250101 aviso-lluvia:250102 aviso-lluvia:250105 aviso-lluvia:250107 luz-cortes:15 umbral-estacion:CALCA-VILCABAMBA",
+"salen": "aviso-lluvia:020101 aviso-lluvia:020108 aviso-lluvia:020110 aviso-lluvia:020111 aviso-lluvia:020402 aviso-lluvia:020801 aviso-lluvia:020803 aviso-lluvia:021101 aviso-lluvia:021103 aviso-lluvia:021206 aviso-lluvia:021209 aviso-lluvia:021405 aviso-lluvia:021503 aviso-lluvia:021509 aviso-lluvia:022002 aviso-lluvia:030201 aviso-lluvia:030205 aviso-lluvia:030210 aviso-lluvia:030212 aviso-lluvia:030215 aviso-lluvia:030216 aviso-lluvia:030218 aviso-lluvia:030220 aviso-lluvia:040118 aviso-lluvia:040121 aviso-lluvia:040201 aviso-lluvia:040202 aviso-lluvia:040204 aviso-lluvia:040205 aviso-lluvia:040206 aviso-lluvia:040208 aviso-lluvia:040504 aviso-lluvia:040505 aviso-lluvia:040515 aviso-lluvia:040517 aviso-lluvia:050101 aviso-lluvia:050102 aviso-lluvia:050103 aviso-lluvia:050104 aviso-lluvia:050105 aviso-lluvia:050106 aviso-lluvia:050107 aviso-lluvia:050108 aviso-lluvia:050109 aviso-lluvia:050110 aviso-lluvia:050111 aviso-lluvia:050112 aviso-lluvia:050113 aviso-lluvia:050115 aviso-lluvia:050116 aviso-lluvia:050301 aviso-lluvia:050304 aviso-lluvia:050510 aviso-lluvia:050512 aviso-lluvia:050513 aviso-lluvia:050601 aviso-lluvia:050604 aviso-lluvia:050605 aviso-lluvia:050607 aviso-lluvia:050608 aviso-lluvia:050609 aviso-lluvia:050610 aviso-lluvia:050611 aviso-lluvia:050612 aviso-lluvia:050613 aviso-lluvia:050614 aviso-lluvia:050615 aviso-lluvia:050616 aviso-lluvia:050617 aviso-lluvia:050618 aviso-lluvia:050619 aviso-lluvia:050621 aviso-lluvia:050702 aviso-lluvia:050705 aviso-lluvia:050706 aviso-lluvia:050708 aviso-lluvia:050801 aviso-lluvia:050803 aviso-lluvia:050804 aviso-lluvia:050805 aviso-lluvia:050807 aviso-lluvia:050808 aviso-lluvia:050809 aviso-lluvia:050810 aviso-lluvia:050902 aviso-lluvia:050908 aviso-lluvia:050911 aviso-lluvia:051101 aviso-lluvia:051103 aviso-lluvia:051104 aviso-lluvia:051105 aviso-lluvia:051107 aviso-lluvia:051108 aviso-lluvia:060101 aviso-lluvia:061002 aviso-lluvia:061005 aviso-lluvia:061006 aviso-lluvia:061111 aviso-lluvia:061307 aviso-lluvia:061309 aviso-lluvia:080501 aviso-lluvia:080504 aviso-lluvia:080505 aviso-lluvia:080507 aviso-lluvia:080508 aviso-lluvia:080704 aviso-lluvia:080913 aviso-lluvia:090103 aviso-lluvia:090107 aviso-lluvia:090108 aviso-lluvia:090111 aviso-lluvia:090115 aviso-lluvia:090303 aviso-lluvia:090305 aviso-lluvia:090308 aviso-lluvia:090309 aviso-lluvia:090310 aviso-lluvia:100502 aviso-lluvia:100701 aviso-lluvia:100703 aviso-lluvia:120101 aviso-lluvia:120104 aviso-lluvia:120106 aviso-lluvia:120107 aviso-lluvia:120111 aviso-lluvia:120112 aviso-lluvia:120113 aviso-lluvia:120114 aviso-lluvia:120116 aviso-lluvia:120117 aviso-lluvia:120119 aviso-lluvia:120120 aviso-lluvia:120121 aviso-lluvia:120122 aviso-lluvia:120124 aviso-lluvia:120125 aviso-lluvia:120126 aviso-lluvia:120127 aviso-lluvia:120128 aviso-lluvia:120129 aviso-lluvia:120130 aviso-lluvia:120132 aviso-lluvia:120133 aviso-lluvia:120134 aviso-lluvia:120135 aviso-lluvia:120136 aviso-lluvia:120201 aviso-lluvia:120202 aviso-lluvia:120203 aviso-lluvia:120204 aviso-lluvia:120205 aviso-lluvia:120206 aviso-lluvia:120207 aviso-lluvia:120208 aviso-lluvia:120210 aviso-lluvia:120211 aviso-lluvia:120212 aviso-lluvia:120213 aviso-lluvia:120215 aviso-lluvia:120401 aviso-lluvia:120402 aviso-lluvia:120403 aviso-lluvia:120404 aviso-lluvia:120406 aviso-lluvia:120407 aviso-lluvia:120408 aviso-lluvia:120409 aviso-lluvia:120410 aviso-lluvia:120411 aviso-lluvia:120412 aviso-lluvia:120413 aviso-lluvia:120414 aviso-lluvia:120415 aviso-lluvia:120416 aviso-lluvia:120417 aviso-lluvia:120418 aviso-lluvia:120419 aviso-lluvia:120420 aviso-lluvia:120421 aviso-lluvia:120422 aviso-lluvia:120423 aviso-lluvia:120424 aviso-lluvia:120425 aviso-lluvia:120426 aviso-lluvia:120427 aviso-lluvia:120428 aviso-lluvia:120429 aviso-lluvia:120430 aviso-lluvia:120431 aviso-lluvia:120432 aviso-lluvia:120433 aviso-lluvia:120434 aviso-lluvia:120806 aviso-lluvia:120901 aviso-lluvia:120902 aviso-lluvia:120903 aviso-lluvia:120904 aviso-lluvia:120905 aviso-lluvia:120906 aviso-lluvia:120908 aviso-lluvia:131003 aviso-lluvia:131007 aviso-lluvia:150401 aviso-lluvia:150402 aviso-lluvia:150403 aviso-lluvia:150405 aviso-lluvia:150406 aviso-lluvia:150407 aviso-lluvia:150603 aviso-lluvia:150606 aviso-lluvia:150607 aviso-lluvia:150609 aviso-lluvia:150611 aviso-lluvia:150612 aviso-lluvia:150701 aviso-lluvia:150703 aviso-lluvia:150707 aviso-lluvia:150710 aviso-lluvia:150711 aviso-lluvia:150712 aviso-lluvia:150715 aviso-lluvia:150717 aviso-lluvia:150718 aviso-lluvia:150719 aviso-lluvia:150723 aviso-lluvia:150724 aviso-lluvia:150725 aviso-lluvia:150726 aviso-lluvia:150730 aviso-lluvia:150732 aviso-lluvia:150802 aviso-lluvia:150804 aviso-lluvia:150806 aviso-lluvia:150807 aviso-lluvia:150808 aviso-lluvia:150811 aviso-lluvia:150902 aviso-lluvia:150903 aviso-lluvia:150904 aviso-lluvia:150905 aviso-lluvia:150906 aviso-lluvia:151004 aviso-lluvia:151011 aviso-lluvia:151017 aviso-lluvia:151024 aviso-lluvia:151026 aviso-lluvia:160110 aviso-lluvia:160202 aviso-lluvia:160303 aviso-lluvia:160304 aviso-lluvia:160305 aviso-lluvia:160401 aviso-lluvia:160404 aviso-lluvia:160601 aviso-lluvia:160602 aviso-lluvia:160603 aviso-lluvia:160604 aviso-lluvia:160606 aviso-lluvia:180107 aviso-lluvia:180201 aviso-lluvia:180203 aviso-lluvia:180205 aviso-lluvia:180207 aviso-lluvia:180208 aviso-lluvia:180209 aviso-lluvia:190101 aviso-lluvia:190102 aviso-lluvia:190103 aviso-lluvia:190105 aviso-lluvia:190106 aviso-lluvia:190107 aviso-lluvia:190108 aviso-lluvia:190109 aviso-lluvia:190110 aviso-lluvia:190111 aviso-lluvia:190112 aviso-lluvia:190113 aviso-lluvia:210103 aviso-lluvia:210105 aviso-lluvia:210107 aviso-lluvia:210704 aviso-lluvia:210708 aviso-lluvia:210802 aviso-lluvia:210806 aviso-lluvia:210807 aviso-lluvia:210808 aviso-lluvia:211105 aviso-lluvia:211301 aviso-lluvia:211302 aviso-lluvia:211304 aviso-lluvia:211305 aviso-lluvia:211307 aviso-lluvia:220402 aviso-lluvia:220603 aviso-lluvia:220604 aviso-lluvia:230111 aviso-lluvia:240101 aviso-lluvia:240102 aviso-lluvia:240103 aviso-lluvia:240301 luz-cortes:13 umbral-estacion:AYMAA-A-CORANI umbral-estacion:CAMPAMENTO-SEDE-TUMBES umbral-estacion:CANAVERAL-CASITAS umbral-estacion:CHIPILLICO-LAS-LOMAS umbral-estacion:HUAYHUAHUASI-COPORAQUE umbral-estacion:MORROPON-MORROPON umbral-estacion:PUCA-PUCA-CHAVINILLO umbral-estacion:PUENTE-CARRETERA-TARACO umbral-estacion:PUENTE-NACARA-CHULUCANAS umbral-estacion:PUENTE-TUMBES-TUMBES umbral-estacion:PUNO-PUNO umbral-estacion:RIO-GRANDE-GORE-LOS-BANOS-DEL-INCA umbral-estacion:SANTO-TOMAS-SANTO-TOMAS umbral-estacion:SIBINACOCHA-PITUMARCA umbral-estacion:SORAYPAMPA-MOLLEPATA"
+},
+{
+"hora": "2026-12-30T07:05:20Z",
+"entran": "umbral-estacion:INTIHUATANA-M-SANTA-TERESA umbral-estacion:MACHUPICCHU-MACHUPICCHU",
+"salen": ""
+},
+{
+"hora": "2026-12-30T08:30:10Z",
+"entran": "luz-cortes:04 umbral-estacion:ACJANACO-GORE-KOSNIPATA umbral-estacion:TINGO-MARIA-RUPA-RUPA",
+"salen": "umbral-estacion:CALCA-VILCABAMBA"
+},
+{
+"hora": "2026-12-30T10:00:10Z",
+"entran": "umbral-estacion:EL-VIRREY-LA-MATANZA umbral-estacion:PUENTE-NACARA-CHULUCANAS umbral-estacion:USQUIL-USQUIL",
+"salen": "agua-imprevistos:09 umbral-estacion:TINGO-MARIA-RUPA-RUPA"
+},
+{
+"hora": "2026-12-30T11:45:10Z",
+"entran": "luz-cortes:16 umbral-estacion:CALLANCAS-CHARAT",
+"salen": "umbral-estacion:EL-VIRREY-LA-MATANZA umbral-estacion:USQUIL-USQUIL"
+},
+{
+"hora": "2026-12-30T13:15:10Z",
+"entran": "agua-imprevistos:01 agua-imprevistos:08 umbral-estacion:PUENTE-BELLA-RUPA-RUPA umbral-estacion:PUENTE-PEREZ-MARIANO-DAMASO-BERAUN",
+"salen": "camas-dengue-hospital:150125:00005816 luz-cortes:01 luz-cortes:10 umbral-estacion:CALLANCAS-CHARAT"
+},
+{
+"hora": "2026-12-30T14:44:56Z",
+"entran": "agua-imprevistos:18 camas-dengue-hospital:021801:00001659 camas-dengue-hospital:120401:00000365 camas-dengue-hospital:131001:00005332 camas-dengue-hospital:150125:00005817 camas-dengue-hospital:150605:00007638 camas-dengue-hospital:200101:00002092 camas-dengue-hospital:240101:00001882 camas-dengue-hospital:240101:00017077 camas-uci-disponibles:24 luz-cortes:21 umbral-estacion:SIBINACOCHA-PITUMARCA",
+"salen": "camas-dengue-hospital:010701:00005125 camas-dengue-hospital:021809:00001704 camas-dengue-hospital:070106:00007126 camas-dengue-hospital:100605:00000932 camas-dengue-hospital:120101:00000753 camas-dengue-hospital:130702:00005292 camas-dengue-hospital:140101:00004317 camas-dengue-hospital:140117:00032743 camas-dengue-hospital:140206:00004452 camas-dengue-hospital:150121:00006211 camas-dengue-hospital:150142:00006133 camas-dengue-hospital:150143:00006153 camas-dengue-hospital:190308:00001118 camas-dengue-hospital:200104:00002100 camas-dengue-hospital:200115:00002084 camas-dengue-hospital:200115:00002088 camas-dengue-hospital:200115:00002090 camas-dengue-hospital:200601:00001910 camas-dengue-hospital:200602:00002001 camas-dengue-hospital:200801:00002143 camas-dengue-hospital:240102:00001866 camas-dengue-hospital:240201:00001900 camas-dengue-hospital:240301:00001896 camas-dengue-hospital:250101:00005576 camas-uci-disponibles:08 camas-uviclin-libres:08 camas-uviclin:08 luz-cortes:18 titulares-transporte:01 titulares-transporte:02 titulares-transporte:03 titulares-transporte:05 titulares-transporte:08 titulares-transporte:09 titulares-transporte:12 titulares-transporte:16 titulares-transporte:17 titulares-transporte:21 titulares-transporte:22 umbral-estacion:PUENTE-BELLA-RUPA-RUPA"
+},
+{
+"hora": "2026-12-30T15:29:25Z",
+"entran": "agua-imprevistos:04 agua-imprevistos:16 agua-imprevistos:23",
+"salen": ""
+},
+{
+"hora": "2026-12-30T16:24:23Z",
+"entran": "agua-imprevistos:03 agua-imprevistos:13 agua-imprevistos:22 umbral-estacion:PUENTE-SIMON-RODRIGUEZ-AMOTAPE umbral-estacion:VON-HUMBOLDT-LA-MOLINA",
+"salen": "agua-imprevistos:02 titulares-transporte:06 titulares-transporte:19 umbral-estacion:SIBINACOCHA-PITUMARCA"
+},
+{
+"hora": "2026-12-30T17:45:11Z",
+"entran": "agua-imprevistos:14 aviso-quebradas-origen:080914 aviso-quebradas-origen:080915 aviso-quebradas-origen:080916 aviso-quebradas-origen:080917 aviso-quebradas-origen:080918 aviso-quebradas-origen:100113 aviso-quebradas-origen:100607 aviso-quebradas-origen:100608 aviso-quebradas-origen:100609 aviso-quebradas-origen:100610 aviso-quebradas-origen:100704 aviso-quebradas-origen:100705 aviso-quebradas-origen:221006 aviso-quebradas-origen:250306 aviso-quebradas-origen:250307 aviso-quebradas:010101 aviso-quebradas:010103 aviso-quebradas:010104 aviso-quebradas:010106 aviso-quebradas:010107 aviso-quebradas:010109 aviso-quebradas:010110 aviso-quebradas:010111 aviso-quebradas:010112 aviso-quebradas:010113 aviso-quebradas:010114 aviso-quebradas:010115 aviso-quebradas:010118 aviso-quebradas:010119 aviso-quebradas:010120 aviso-quebradas:010201 aviso-quebradas:010203 aviso-quebradas:010206 aviso-quebradas:010306 aviso-quebradas:010502 aviso-quebradas:010503 aviso-quebradas:010504 aviso-quebradas:010505 aviso-quebradas:010506 aviso-quebradas:010507 aviso-quebradas:010508 aviso-quebradas:010509 aviso-quebradas:010510 aviso-quebradas:010511 aviso-quebradas:010512 aviso-quebradas:010513 aviso-quebradas:010514 aviso-quebradas:010515 aviso-quebradas:010517 aviso-quebradas:010519 aviso-quebradas:010520 aviso-quebradas:010521 aviso-quebradas:010522 aviso-quebradas:010601 aviso-quebradas:010602 aviso-quebradas:010603 aviso-quebradas:010604 aviso-quebradas:010605 aviso-quebradas:010606 aviso-quebradas:010607 aviso-quebradas:010608 aviso-quebradas:010609 aviso-quebradas:010610 aviso-quebradas:010611 aviso-quebradas:010612 aviso-quebradas:010701 aviso-quebradas:010706 aviso-quebradas:020802 aviso-quebradas:021006 aviso-quebradas:021010 aviso-quebradas:021013 aviso-quebradas:021102 aviso-quebradas:021104 aviso-quebradas:021301 aviso-quebradas:021302 aviso-quebradas:021303 aviso-quebradas:021304 aviso-quebradas:021502 aviso-quebradas:021504 aviso-quebradas:021505 aviso-quebradas:021506 aviso-quebradas:021507 aviso-quebradas:021508 aviso-quebradas:021509 aviso-quebradas:021510 aviso-quebradas:021511 aviso-quebradas:021603 aviso-quebradas:021604 aviso-quebradas:021709 aviso-quebradas:021801 aviso-quebradas:021805 aviso-quebradas:021901 aviso-quebradas:021902 aviso-quebradas:021904 aviso-quebradas:021905 aviso-quebradas:021906 aviso-quebradas:021907 aviso-quebradas:021908 aviso-quebradas:022004 aviso-quebradas:030409 aviso-quebradas:030411 aviso-quebradas:040201 aviso-quebradas:040202 aviso-quebradas:040204 aviso-quebradas:040205 aviso-quebradas:040207 aviso-quebradas:040208 aviso-quebradas:040520 aviso-quebradas:040601 aviso-quebradas:060101 aviso-quebradas:060102 aviso-quebradas:060103 aviso-quebradas:060104 aviso-quebradas:060105 aviso-quebradas:060106 aviso-quebradas:060108 aviso-quebradas:060109 aviso-quebradas:060112 aviso-quebradas:060201 aviso-quebradas:060202 aviso-quebradas:060203 aviso-quebradas:060204 aviso-quebradas:060301 aviso-quebradas:060302 aviso-quebradas:060303 aviso-quebradas:060304 aviso-quebradas:060305 aviso-quebradas:060306 aviso-quebradas:060307 aviso-quebradas:060308 aviso-quebradas:060309 aviso-quebradas:060310 aviso-quebradas:060312 aviso-quebradas:060401 aviso-quebradas:060403 aviso-quebradas:060404 aviso-quebradas:060405 aviso-quebradas:060406 aviso-quebradas:060408 aviso-quebradas:060413 aviso-quebradas:060414 aviso-quebradas:060417 aviso-quebradas:060419 aviso-quebradas:060501 aviso-quebradas:060502 aviso-quebradas:060504 aviso-quebradas:060506 aviso-quebradas:060507 aviso-quebradas:060602 aviso-quebradas:060603 aviso-quebradas:060606 aviso-quebradas:060607 aviso-quebradas:060611 aviso-quebradas:060701 aviso-quebradas:060702 aviso-quebradas:060703 aviso-quebradas:060801 aviso-quebradas:060802 aviso-quebradas:060805 aviso-quebradas:060806 aviso-quebradas:060812 aviso-quebradas:060901 aviso-quebradas:060902 aviso-quebradas:060903 aviso-quebradas:060904 aviso-quebradas:060906 aviso-quebradas:061001 aviso-quebradas:061002 aviso-quebradas:061003 aviso-quebradas:061004 aviso-quebradas:061005 aviso-quebradas:061006 aviso-quebradas:061007 aviso-quebradas:061101 aviso-quebradas:061103 aviso-quebradas:061104 aviso-quebradas:061105 aviso-quebradas:061107 aviso-quebradas:061111 aviso-quebradas:061201 aviso-quebradas:061202 aviso-quebradas:061203 aviso-quebradas:061204 aviso-quebradas:070101 aviso-quebradas:080107 aviso-quebradas:080108 aviso-quebradas:080202 aviso-quebradas:080303 aviso-quebradas:080305 aviso-quebradas:080401 aviso-quebradas:080403 aviso-quebradas:080404 aviso-quebradas:080405 aviso-quebradas:080406 aviso-quebradas:080407 aviso-quebradas:080408 aviso-quebradas:080901 aviso-quebradas:080902 aviso-quebradas:080903 aviso-quebradas:080904 aviso-quebradas:080905 aviso-quebradas:080906 aviso-quebradas:080907 aviso-quebradas:080908 aviso-quebradas:080909 aviso-quebradas:080910 aviso-quebradas:080912 aviso-quebradas:081101 aviso-quebradas:081102 aviso-quebradas:081103 aviso-quebradas:081104 aviso-quebradas:081105 aviso-quebradas:081106 aviso-quebradas:081202 aviso-quebradas:081203 aviso-quebradas:081204 aviso-quebradas:081208 aviso-quebradas:081211 aviso-quebradas:081301 aviso-quebradas:081302 aviso-quebradas:081303 aviso-quebradas:081304 aviso-quebradas:081305 aviso-quebradas:081306 aviso-quebradas:081307 aviso-quebradas:100101 aviso-quebradas:100102 aviso-quebradas:100103 aviso-quebradas:100104 aviso-quebradas:100107 aviso-quebradas:100108 aviso-quebradas:100109 aviso-quebradas:100110 aviso-quebradas:100111 aviso-quebradas:100112 aviso-quebradas:100201 aviso-quebradas:100202 aviso-quebradas:100204 aviso-quebradas:100205 aviso-quebradas:100206 aviso-quebradas:100207 aviso-quebradas:100208 aviso-quebradas:100307 aviso-quebradas:100311 aviso-quebradas:100316 aviso-quebradas:100323 aviso-quebradas:100401 aviso-quebradas:100402 aviso-quebradas:100403 aviso-quebradas:100404 aviso-quebradas:100502 aviso-quebradas:100503 aviso-quebradas:100504 aviso-quebradas:100505 aviso-quebradas:100507 aviso-quebradas:100511 aviso-quebradas:100601 aviso-quebradas:100602 aviso-quebradas:100603 aviso-quebradas:100604 aviso-quebradas:100605 aviso-quebradas:100606 aviso-quebradas:100701 aviso-quebradas:100702 aviso-quebradas:100703 aviso-quebradas:100801 aviso-quebradas:100802 aviso-quebradas:100803 aviso-quebradas:100804 aviso-quebradas:100901 aviso-quebradas:100902 aviso-quebradas:100904 aviso-quebradas:100905 aviso-quebradas:101101 aviso-quebradas:101102 aviso-quebradas:101103 aviso-quebradas:101104 aviso-quebradas:101105 aviso-quebradas:101108 aviso-quebradas:120135 aviso-quebradas:120203 aviso-quebradas:120205 aviso-quebradas:120209 aviso-quebradas:120301 aviso-quebradas:120302 aviso-quebradas:120303 aviso-quebradas:120304 aviso-quebradas:120305 aviso-quebradas:120306 aviso-quebradas:120419 aviso-quebradas:120601 aviso-quebradas:120602 aviso-quebradas:120603 aviso-quebradas:120604 aviso-quebradas:120605 aviso-quebradas:120606 aviso-quebradas:120607 aviso-quebradas:120608 aviso-quebradas:120706 aviso-quebradas:120803 aviso-quebradas:130109 aviso-quebradas:130201 aviso-quebradas:130301 aviso-quebradas:130302 aviso-quebradas:130303 aviso-quebradas:130304 aviso-quebradas:130305 aviso-quebradas:130306 aviso-quebradas:130402 aviso-quebradas:130501 aviso-quebradas:130502 aviso-quebradas:130503 aviso-quebradas:130504 aviso-quebradas:130601 aviso-quebradas:130602 aviso-quebradas:130604 aviso-quebradas:130605 aviso-quebradas:130606 aviso-quebradas:130608 aviso-quebradas:130610 aviso-quebradas:130611 aviso-quebradas:130613 aviso-quebradas:130614 aviso-quebradas:130801 aviso-quebradas:130802 aviso-quebradas:130803 aviso-quebradas:130804 aviso-quebradas:130805 aviso-quebradas:130806 aviso-quebradas:130807 aviso-quebradas:130808 aviso-quebradas:130809 aviso-quebradas:130810 aviso-quebradas:130811 aviso-quebradas:130812 aviso-quebradas:130813 aviso-quebradas:130901 aviso-quebradas:130902 aviso-quebradas:130903 aviso-quebradas:130904 aviso-quebradas:130905 aviso-quebradas:130906 aviso-quebradas:130907 aviso-quebradas:130908 aviso-quebradas:131001 aviso-quebradas:131003 aviso-quebradas:131004 aviso-quebradas:131005 aviso-quebradas:131006 aviso-quebradas:131008 aviso-quebradas:131101 aviso-quebradas:131102 aviso-quebradas:131103 aviso-quebradas:131104 aviso-quebradas:131201 aviso-quebradas:131202 aviso-quebradas:140202 aviso-quebradas:150135 aviso-quebradas:151002 aviso-quebradas:151004 aviso-quebradas:151007 aviso-quebradas:151016 aviso-quebradas:151018 aviso-quebradas:151021 aviso-quebradas:151028 aviso-quebradas:151033 aviso-quebradas:170101 aviso-quebradas:170102 aviso-quebradas:170201 aviso-quebradas:170202 aviso-quebradas:170203 aviso-quebradas:170204 aviso-quebradas:190102 aviso-quebradas:190103 aviso-quebradas:190106 aviso-quebradas:190107 aviso-quebradas:190110 aviso-quebradas:190301 aviso-quebradas:190302 aviso-quebradas:190303 aviso-quebradas:190304 aviso-quebradas:190305 aviso-quebradas:190306 aviso-quebradas:190307 aviso-quebradas:190308 aviso-quebradas:210309 aviso-quebradas:211207 aviso-quebradas:211210 aviso-quebradas:220102 aviso-quebradas:220103 aviso-quebradas:220104 aviso-quebradas:220105 aviso-quebradas:220106 aviso-quebradas:220202 aviso-quebradas:220203 aviso-quebradas:220401 aviso-quebradas:220402 aviso-quebradas:220404 aviso-quebradas:220405 aviso-quebradas:220506 aviso-quebradas:220601 aviso-quebradas:220602 aviso-quebradas:220603 aviso-quebradas:220604 aviso-quebradas:220801 aviso-quebradas:220802 aviso-quebradas:220803 aviso-quebradas:220804 aviso-quebradas:220806 aviso-quebradas:220807 aviso-quebradas:220808 aviso-quebradas:220809 aviso-quebradas:221001 aviso-quebradas:221002 aviso-quebradas:221003 aviso-quebradas:221004 aviso-quebradas:221005 aviso-quebradas:250103 aviso-quebradas:250106 aviso-quebradas:250201 aviso-quebradas:250202 aviso-quebradas:250203 aviso-quebradas:250301 aviso-quebradas:250302 aviso-quebradas:250303 expuestos-salud:04 expuestos-salud:07 expuestos-salud:17 expuestos-salud:25 expuestos-vias:07 expuestos-vias:17 expuestos-vias:25 luz-cortes:12 luz-cortes:22 titulares-transporte:02 umbral-estacion:PUCA-PUCA-CHAVINILLO",
+"salen": "agua-imprevistos:18 aviso-quebradas:010403 aviso-quebradas:020503 aviso-quebradas:020507 aviso-quebradas:021405 aviso-quebradas:021406 aviso-quebradas:021409 aviso-quebradas:030203 aviso-quebradas:030206 aviso-quebradas:030210 aviso-quebradas:030211 aviso-quebradas:030212 aviso-quebradas:030214 aviso-quebradas:030402 aviso-quebradas:030404 aviso-quebradas:030408 aviso-quebradas:030417 aviso-quebradas:040303 aviso-quebradas:050111 aviso-quebradas:050202 aviso-quebradas:050205 aviso-quebradas:050206 aviso-quebradas:050301 aviso-quebradas:050302 aviso-quebradas:050303 aviso-quebradas:050402 aviso-quebradas:050408 aviso-quebradas:050602 aviso-quebradas:050603 aviso-quebradas:050604 aviso-quebradas:050606 aviso-quebradas:050608 aviso-quebradas:050611 aviso-quebradas:050618 aviso-quebradas:050620 aviso-quebradas:050701 aviso-quebradas:050703 aviso-quebradas:050901 aviso-quebradas:050902 aviso-quebradas:050903 aviso-quebradas:050904 aviso-quebradas:050905 aviso-quebradas:050906 aviso-quebradas:050907 aviso-quebradas:050908 aviso-quebradas:050909 aviso-quebradas:050911 aviso-quebradas:051001 aviso-quebradas:051002 aviso-quebradas:051003 aviso-quebradas:051004 aviso-quebradas:051005 aviso-quebradas:051006 aviso-quebradas:051007 aviso-quebradas:051008 aviso-quebradas:051009 aviso-quebradas:051010 aviso-quebradas:051011 aviso-quebradas:051012 aviso-quebradas:051102 aviso-quebradas:051106 aviso-quebradas:061102 aviso-quebradas:080802 aviso-quebradas:080804 aviso-quebradas:080807 aviso-quebradas:090101 aviso-quebradas:090106 aviso-quebradas:090117 aviso-quebradas:090118 aviso-quebradas:090201 aviso-quebradas:090203 aviso-quebradas:090208 aviso-quebradas:090302 aviso-quebradas:090303 aviso-quebradas:090304 aviso-quebradas:090305 aviso-quebradas:090308 aviso-quebradas:090411 aviso-quebradas:090501 aviso-quebradas:090509 aviso-quebradas:090607 aviso-quebradas:120809 aviso-quebradas:140109 aviso-quebradas:150106 aviso-quebradas:150118 aviso-quebradas:150304 aviso-quebradas:150407 aviso-quebradas:150702 aviso-quebradas:150703 aviso-quebradas:150714 aviso-quebradas:150715 aviso-quebradas:150716 aviso-quebradas:150722 aviso-quebradas:150723 aviso-quebradas:150724 aviso-quebradas:150727 aviso-quebradas:150728 aviso-quebradas:150730 aviso-quebradas:150731 aviso-quebradas:150811 aviso-quebradas:160502 aviso-quebradas:160504 aviso-quebradas:160505 aviso-quebradas:160508 aviso-quebradas:160602 aviso-quebradas:160605 aviso-quebradas:160606 aviso-quebradas:160703 aviso-quebradas:160704 aviso-quebradas:180301 aviso-quebradas:180302 aviso-quebradas:210101 aviso-quebradas:210102 aviso-quebradas:210104 aviso-quebradas:210105 aviso-quebradas:210106 aviso-quebradas:210107 aviso-quebradas:210109 aviso-quebradas:210110 aviso-quebradas:210111 aviso-quebradas:210112 aviso-quebradas:210113 aviso-quebradas:210114 aviso-quebradas:210115 aviso-quebradas:210205 aviso-quebradas:210210 aviso-quebradas:210401 aviso-quebradas:210402 aviso-quebradas:210403 aviso-quebradas:210404 aviso-quebradas:210405 aviso-quebradas:210406 aviso-quebradas:210407 aviso-quebradas:210501 aviso-quebradas:210502 aviso-quebradas:210503 aviso-quebradas:210504 aviso-quebradas:210505 aviso-quebradas:210605 aviso-quebradas:210607 aviso-quebradas:210701 aviso-quebradas:210702 aviso-quebradas:210703 aviso-quebradas:210706 aviso-quebradas:210707 aviso-quebradas:210709 aviso-quebradas:210902 aviso-quebradas:210904 aviso-quebradas:211101 aviso-quebradas:211102 aviso-quebradas:211103 aviso-quebradas:211104 aviso-quebradas:211301 aviso-quebradas:211303 aviso-quebradas:211304 aviso-quebradas:211305 aviso-quebradas:211306 aviso-quebradas:211307 aviso-quebradas:220504 aviso-quebradas:220505 aviso-quebradas:220511 aviso-quebradas:220702 aviso-quebradas:220704 aviso-quebradas:220710 aviso-quebradas:220902 aviso-quebradas:220903 aviso-quebradas:220907 aviso-quebradas:220908 aviso-quebradas:220909 aviso-quebradas:220910 aviso-quebradas:220913 aviso-quebradas:220914 aviso-quebradas:230301 aviso-quebradas:230303 expuestos-vias:16 titulares-transporte:14 titulares-transporte:25"
+},
+{
+"hora": "2026-12-30T19:15:11Z",
+"entran": "agua-imprevistos:18 dengue-confirmados-se:PE leptospirosis-confirmados-se:PE umbral-estacion:OCONA-OCONA",
+"salen": "agua-imprevistos:01 agua-imprevistos:13"
+},
+{
+"hora": "2026-12-30T21:00:11Z",
+"entran": "luz-cortes:02",
+"salen": "agua-imprevistos:16 agua-imprevistos:18 agua-imprevistos:22 agua-imprevistos:23"
+}
+]
+}

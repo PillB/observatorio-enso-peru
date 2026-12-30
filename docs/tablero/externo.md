@@ -489,7 +489,7 @@ tope anterior, de 900, quitó de golpe los 650 distritos.
 ## Memoria entre corridas
 
 `--estado` guarda el corte de las 07:00 de Lima (para «desde ayer»), el último número de aviso, el ritmo de cada estación, la
-última sala de dengue, los últimos reportes de conflictos, de vías, de salud, de muertes y del mercado y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
+última sala de dengue, los últimos reportes de conflictos, de vías, de salud, de muertes y del mercado, los cortes de agua abiertos y qué filas traía cada fuente. En Actions vive en la caché. Si se pierde, la corrida siguiente
 tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día.
 
 `tablero-lento.yml` baja aparte lo que no cabe en la corrida de cada hora y lo deja en otra caché, que `externo --lento` suma a
@@ -550,6 +550,21 @@ diaria de `tablero-lento.yml`. Solo comenta cuando se suma una, y se cierra cuan
 La misma incidencia nombra primero los **números grandes que salen «s/d»**. Los calcula `.github/scripts/tablero-numeros.mjs` en cada corrida,
 con el código de la página: una fuente puede llegar bien y su número quedar vacío porque cambió un nombre.
 
+### Filas que se pierden
+
+Una fuente puede responder, leerse bien y traer una fila menos. `ext_censo.py` compara cada lectura con la anterior:
+
+| Qué pasa | Qué se ve | Cuándo entra a la incidencia |
+|---|---|---|
+| Falta una fila fija (una estación, un embalse, un departamento) | La fila queda «s/d»: «dejó de darla: no viene desde la lectura del…» | A las 3 horas. A los 7 días se da por retirada y sale de las dos partes |
+| Llega una copia vieja: la fecha de una fila retrocede | El valor viejo, con su fecha | A las 3 horas |
+| Los departamentos no suman el país | Las dos cifras, como llegaron | A las 3 horas |
+| Termina un hecho: un aviso, un corte, una nota (`EVENTUALES`) | La fila sale | Nunca: es lo normal |
+| Desaparece una familia entera justo con un cambio de código | La familia sale | Nunca: queda en el registro como `tablero-familia-retirada` |
+
+No se retiene una baja grande. Entre octubre y diciembre la capa de quebradas bajó hasta 86 % de un día a otro porque el aviso
+terminó. **No ve** la fila que solo entra en una cuenta: si la capa de lluvia pierde una estación, baja su denominador y nadie dice cuál.
+
 Un plazo tampoco puede ser menor que nuestra vuelta: lo que ya tiene de viejo el dato al publicarse, más el reloj y la corrida.
 `test_tablero_plazos.py` lo compara con el reloj para todas las fuentes.
 
@@ -562,8 +577,10 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 |---|---|---|
 | `tablero-fuente-caida` | La fuente no respondió, bloqueó el pedido o cambió de formato | Leer el motivo; si dura un día, abrir la fuente a mano |
 | `tablero-edicion-pendiente` | La página ya enlaza una edición que `tablero-lento.yml` todavía no bajó | Nada el primer día; si sigue, mirar esa corrida |
-| `tablero-lector-roto` | El lector falló con un error que nadie previó. Si la fuente es `serie`, falló la historia y el documento salió sin ella | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
+| `tablero-lector-roto` | El lector falló con un error que nadie previó. Si la fuente es `serie`, falló la historia y el documento salió sin ella; si es `censo`, no se pudo comparar con la lectura anterior | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
+| `tablero-fila-perdida` | Una fuente que respondió ya no trae filas que traía | Si dura 3 horas entra a la incidencia, con sus nombres |
+| `tablero-familia-retirada` | Un indicador entero dejó de salir justo cuando cambió el código | Confirmar que se quitó a propósito |
 | `tablero-luz-por-copia` | OSINERGMIN no respondió o cambió de forma, y los cortes de luz salieron de la copia del flujo `n8n/cortes-luz`. El sitio lo dice con su hora | Si se repite, leer el motivo: si cambió de forma, corregir `ext_luz_directo.py` |
 | `tablero-lagunas-por-memoria` | El INAIGEM no respondió o cambió de forma, y se muestran las lagunas que estaban altas, con su hora, hasta 72 horas. El motivo va entre corchetes | Si se repite, leer el motivo: si cambió de forma o de colores, corregir `ext_lagunas.py`; si no respondió, abrir su visor |
 | `tablero-laguna-nueva` | El INAIGEM vigila una laguna que el Tablero no conoce, y no se muestra | Agregarla en `ext_lagunas.py`, con su distrito |

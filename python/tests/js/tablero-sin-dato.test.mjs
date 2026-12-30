@@ -217,7 +217,7 @@ test('la corrida nombra el número que se perdió aunque su fuente haya llegado 
   assert.equal(d.fuentes.find((f) => f.id === 'sunass-cortes').estado, 'ok', 'para la lista de fuentes no pasa nada');
   const carpeta = mkdtempSync(join(tmpdir(), 'numeros-')), [doc, reporte] = ['externo.json', 'tablero-reporte.json'].map((f) => join(carpeta, f));
   writeFileSync(doc, JSON.stringify(d));
-  writeFileSync(reporte, JSON.stringify({ atrasos: [], otra: 1 }));
+  writeFileSync(reporte, JSON.stringify({ filas: [], atrasos: [], otra: 1 }));
   assert.match(execFileSync(process.execPath, [fileURLToPath(GUION), doc, reporte], { encoding: 'utf8' }), /sin dato: 1\n- Servicios esenciales: cortes de agua \(agua\)/);
   assert.equal(JSON.parse(readFileSync(reporte)).otra, 1, 'lo que ya decía el reporte queda');
   const hechos = [], dichos = [], issues = [];
@@ -231,12 +231,12 @@ test('la corrida nombra el número que se perdió aunque su fuente haya llegado 
   assert.match(issues[0].body, /^### Números grandes que salen «s\/d»[^]*cortes de agua \(`agua`\)/);
   assert.ok(issues[0].body.includes('<!-- fuentes:numero:agua -->') && issues[0].body.endsWith(MARCA));
   assert.match(dichos[0], /agua/);
-  writeFileSync(reporte, JSON.stringify({ atrasos: [] }));
+  writeFileSync(reporte, JSON.stringify({ filas: [], atrasos: [] }));
   await corre();
   assert.match(dichos.at(-1), /no se sabe si algún número/, 'si la revisión no corrió, se dice');
   assert.deepEqual(hechos.slice(1), ['reescribe'], 'y no se cierra ni se comenta que volvió');
   assert.match(issues[0].body, /`agua`\). Esta corrida no lo pudo comprobar[^]*fuentes:numero:agua -->/);
-  writeFileSync(reporte, JSON.stringify({ atrasos: [], numeros: [] }));
+  writeFileSync(reporte, JSON.stringify({ filas: [], atrasos: [], numeros: [] }));
   await corre();
   assert.deepEqual(hechos.slice(2), ['comenta', 'closed'], 'solo una revisión hecha dice que volvió');
 });
