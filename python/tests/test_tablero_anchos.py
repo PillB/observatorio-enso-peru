@@ -591,9 +591,13 @@ def test_el_renglon_no_sale_si_todo_se_ve_y_se_va_cuando_vuelve_a_entrar(abre, d
     _pon(page, _vista(**ANGOSTA))
     assert _cuadra(page, "angosta") and renglon.is_visible()
     # Más ventana, sin dibujar de nuevo: solo cambió el alto de la lista.
-    # El último tema va más alto de lo que es: con las tarjetas cortas, su título y su final salen de la vista casi juntos.
-    page.locator("[data-seccion='afuera'] .tb-temas > .tb-tema").last.evaluate("(e) => { e.style.minHeight = '28rem'; }")
     # A 1500 px de alto quedaban 138 tapados, sin que nada lo dijera: con todos los títulos a la vista, nombra el final del último.
+    # El último tema crece por abajo hasta que la lista no entra por poco: cuánto falta depende de la letra de cada equipo.
+    page.set_viewport_size({"width": 1879, "height": 1499})
+    page.locator("[data-seccion='afuera'] .tb-temas").evaluate("""(l) => {
+      const renglon = l.parentElement.querySelector('.tb-saltos').offsetHeight; // si entra sin él, se quita solo
+      for (let mas = 180; mas < 1500 && l.scrollHeight - l.clientHeight < renglon + 20; mas += 10) l.lastElementChild.style.setProperty('padding-bottom', `${mas}px`, 'important');
+    }""")
     page.set_viewport_size({"width": 1879, "height": 1500})
     expect(renglon.locator(".tb-sobra-abajo")).to_be_visible()
     page.set_viewport_size({"width": 1879, "height": 1700})
