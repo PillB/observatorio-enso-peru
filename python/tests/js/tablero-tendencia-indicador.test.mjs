@@ -114,7 +114,7 @@ test('una medida de siempre en tema personalizado también se habilita cuando ll
   const p = pronosticoSemanal(x.seriePronostico, fechaReal);
   assert.equal(p.valor, 15, 'promedio de fotos, no total de 105');
   assert.match(String(tarjeta(t, fechaReal)), /Próx\. sem\. ≈ 15/);
-  assert.match(String(listaDe({ ...x, personalizado: false }, filas, fechaReal)), /fue el método que menos se equivocó/);
+  assert.match(String(listaDe({ ...x, personalizado: false }, filas, fechaReal)), /Se repite el último valor: .* se equivocó en 0 en promedio/);
 });
 
 test('la ventana de detalle vuelve a calcular la misma proyección aun sin lista de lugares', () => {
@@ -185,8 +185,8 @@ test('con las semanas de antes de noviembre el pronóstico llega hoy: el tomate 
 function conHistoria(documento) {
   const larga = (i) => {
     if (i.id === 'vias:PE') return { ...i, serie: diaria(Array(56).fill(15), { desde: '2026-11-03' }) };
-    const ultimo = i.serie?.valores?.filter((v) => v !== null).at(-1);
-    return i.serie?.dias === 7 ? { ...i, serie: { ...i.serie, previos: Array(26).fill(ultimo) } } : i;
+    const primero = i.serie?.valores?.find((v) => v !== null);
+    return i.serie?.dias === 7 ? { ...i, serie: { ...i.serie, previos: Array(26).fill(primero) } } : i;
   };
   return { ...documento, indicadores: documento.indicadores.map(larga) };
 }
@@ -215,4 +215,33 @@ test('en cada periodo, el pronóstico mide lo mismo que el número de al lado, o
     const dengue = son.find((x) => x.id === 'dengue');
     assert.equal(dengue.dicho.endsWith(' más'), periodo !== 'semana', `${periodo}: ${dengue.numero} ≈ ${dengue.dicho}`);
   }
+});
+test('una serie al azar no recibe un número: el mejor método se equivoca en más de un tercio del valor', () => {
+  let x = 7; const azar = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  const salen = Array.from({ length: 400 }, () => pronosticoSemanal({ desde: '2026-05-03', dias: 7, incompletos: 0, promedio: false, valores: Array.from({ length: 34 }, () => Math.round(Math.exp(azar() * 4))) }, fechaReal));
+  assert.ok(salen.filter((p) => p.varia).length >= 380, String(salen.filter((p) => p.varia).length));
+});
+test('el tope del error, en su borde: con el mismo error, el número sale solo cuando es más del triple', () => {
+  const sube = [0, 8, 1, 1, 0, 9, 3, 6, 5, 1, 2, 9, 0, 7, 4, 2];
+  const con = (piso) => pronosticoSemanal({ desde: '2026-09-06', dias: 7, incompletos: 0, promedio: false, valores: sube.map((v) => v + piso) }, fechaReal);
+  // Subir toda la serie no cambia el error de ningún método, solo el valor.
+  const { mae, valor } = con(1000), justo = 3 * mae - (valor - 1000);
+  assert.equal(con(justo - 0.01).varia, true);
+  assert.ok(con(justo + 0.01).valor > 3 * mae);
+});
+test('el rango va a los dos lados, no baja de cero ni pasa de 100 %, y la tarjeta lo dice con una sola unidad', () => {
+  const t = conNumeros(temas, filas, { numeros: { sanitario: ['camas-uci-ocupacion'] }, formulas: [] }).find((x) => x.id === 'sanitario');
+  const p = pronosticoSemanal(t.numeros[0].seriePronostico, fechaReal), [a, b] = p.rango;
+  assert.ok(a < p.valor && p.valor < b && b <= 100);
+  assert.ok(Math.abs((p.valor - a) - 2.5 * p.mae) < 1e-9);
+  assert.match(String(tarjeta(t, fechaReal)), /Próx\. sem\. ≈ 84,4 % \(\d\d(,\d)?–\d\d(,\d)? %\)/);
+});
+test('ganar por menos de 10 % no alcanza: se repite el último valor, y la ventana dice por qué', () => {
+  // Aquí el suavizado con α=0,8 se equivoca 3 % menos que repetir el último valor.
+  const serie = { desde: '2026-09-06', dias: 7, incompletos: 0, promedio: false, valores: [107, 108, 109, 111, 112, 103, 104, 108, 104, 107, 105, 109, 109, 102, 110, 102] };
+  const p = pronosticoSemanal(serie, fechaReal);
+  assert.equal(p.valor, 102); assert.equal(p.modelo, 'Último valor');
+  const detalle = String(notaPronostico({ seriePronostico: serie, elegido: true }, fechaReal));
+  assert.match(detalle, /Se repite el último valor: .* ningún otro método lo mejoró en 10 % o más/);
+  assert.doesNotMatch(detalle, /menos se equivocó/);
 });

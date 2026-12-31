@@ -79,6 +79,24 @@ function tramo(s) {
   const v = sinHueco([...previosDe(s), ...c.valores]);
   return v.length && v.every((x) => Number.isFinite(x) && x >= 0) ? { ...c, v } : null;
 }
+/** Un método gana al último valor solo si se equivoca al menos 10 % menos. En 581 fechas pasadas de 13 series, elegir por cualquier diferencia perdía
+ * contra repetir el último precio (docs/rondas/2026-12-31-pronostico-limites.md). */
+const VENTAJA = 0.9;
+function elMejor(candidatos) {
+  const [ingenuo] = candidatos, gana = [...candidatos].sort((a, b) => a.mae - b.mae)[0];
+  return gana.mae <= VENTAJA * ingenuo.mae ? gana : ingenuo;
+}
+/** Con un error de más de un tercio del valor no se da el número: con series al azar casi siempre pasa eso. */
+const TOPE_ERROR = 1 / 3;
+/** Cuántas veces el error promedio va a cada lado: en esas 581 fechas, lo que pasó cayó dentro en 81 de cada 100. */
+const ANCHO = 2.5;
+const rangoDe = (valor, mae, tope) => [pos(valor - ANCHO * mae), Math.min(tope, valor + ANCHO * mae)];
+/** Por qué no se da el número que salió, o ``null`` si se da. */
+function noSirve(valor, mae) {
+  if (!Number.isFinite(valor) || !Number.isFinite(mae)) return { falta: 'Con esta historia ningún método dio un resultado válido.' };
+  if (mae > TOPE_ERROR * valor) return { falta: 'En las semanas ya conocidas, hasta el mejor método se equivocó en más de un tercio del valor. El número aparecerá solo cuando acierte más.', varia: true };
+  return null;
+}
 export function pronosticoSemanal(s, ahora) {
   const c = tramo(s);
   if (!c || ![1, 7].includes(c.dias) || !Number.isFinite(ahora) || !fechaValida(c.desde)) return { falta: `Todavía no hay semanas completas para pronosticar. ${SOLO}` };
@@ -88,10 +106,9 @@ export function pronosticoSemanal(s, ahora) {
   if (cortes.length < MIN_ORIGENES) return { falta: `Hay ${cortes.length} de las ${MIN_ORIGENES} semanas que pide el pronóstico. ${SOLO}` };
   const tope = c.tope ?? Infinity;
   const candidatos = modelos(t.p).map(([modelo, fn]) => ({ modelo, fn, mae: media(errores(c.v, fn, cortes, t, c.promedio, tope)) }));
-  const mejor = [...candidatos].sort((a, b) => a.mae - b.mae)[0];
+  const mejor = elMejor(candidatos);
   const valor = objetivo(acota(mejor.fn(c.v, t.h), tope), t.h, t.p, c.promedio);
-  if (!Number.isFinite(valor) || !Number.isFinite(mejor.mae)) return { falta: 'Con esta historia ningún método dio un resultado válido.' };
-  return { ...t, valor, modelo: mejor.modelo, mae: mejor.mae, maeIngenuo: candidatos[0].mae, origenes: cortes.length, promedio: c.promedio, unidad: c.unidad, nuevos: Boolean(c.nuevos), foto: c.foto };
+  return noSirve(valor, mejor.mae) || { ...t, valor, rango: rangoDe(valor, mejor.mae, tope), modelo: mejor.modelo, mae: mejor.mae, maeIngenuo: candidatos[0].mae, origenes: cortes.length, promedio: c.promedio, unidad: c.unidad, nuevos: Boolean(c.nuevos), foto: c.foto };
 }
 /** Las camas libres y el ingreso al mercado tienen historia de promedios
  * aun cuando el selector de fórmulas no la ofrezca. */
