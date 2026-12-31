@@ -15,10 +15,10 @@ const dice = (doc, prendida = true, ahora = AHORA) => texto(cuerpoProyeccion(doc
 
 test('primero el rango y sus días, después el valor central, y de quién es', () => {
   const t = dice(DOC);
-  assert.match(t, /Entre 76[.,\s]000 y 270[.,\s]000 casos del 27 dic al 23 ene\. El valor central es 140[.,\s]000\./);
-  assert.ok(t.indexOf('Entre 76') < t.indexOf('valor central'));
+  assert.match(t, /Entre 73[.,\s]000 y 260[.,\s]000 casos del 27 dic al 23 ene\. El valor central es 140[.,\s]000\./);
+  assert.ok(t.indexOf('Entre 73') < t.indexOf('valor central'));
   assert.match(t, /estimación de este sitio, no un pronóstico oficial del MINSA/);
-  assert.match(t, /En 10 temporadas anteriores, los casos cayeron dentro del rango 79 de cada 100 veces/);
+  assert.match(t, /En 10 temporadas anteriores, los casos cayeron dentro del rango 80 de cada 100 veces/);
   assert.match(t, /No se da un segundo mes: su máximo sería 10 veces su mínimo/);
 });
 
