@@ -767,7 +767,7 @@ test('la leptospirosis, la neumonía y la diarrea van solo en el detalle: ni en 
   const altas = [casos('dengue', 10), casos('leptospirosis', 500), casos('neumonias', 500), casos('diarreas', 500)], t = con(null, ...altas), sale = texto(tarjeta(t, AHORA));
   assert.deepEqual([t.numeros.map((x) => x.id), t.color.palabra, t.color.cuentan.map((x) => x.id)], [['dengue-anio', 'dengue'], 'Incompleto', ['dengue']]);
   assert.doesNotMatch(sale, /leptosp|neumon|diarrea/i);
-  assert.match(dice(t), /No cuentan: van solo en el detalle: casos de leptospirosis \(rojo\); casos de neumonía \(rojo\); episodios de diarrea \(rojo\)\./, 'quien pregunta por el color se entera');
+  assert.match(dice(t), /No cuentan en este color: van solo en el detalle: casos de leptospirosis \(rojo\); casos de neumonía \(rojo\); episodios de diarrea \(rojo\)\. En el mapa «Dónde coinciden» sí suman: casos de leptospirosis\./, 'quien pregunta por el color se entera');
   const abierto = texto(detalleTema(t, leeCapas(filas(...altas)), AHORA, filas(...altas)));
   assert.match(abierto, /500 casos de neumonía/); assert.match(abierto, /500 episodios de diarrea/);
   const otra = con(null, casos('dengue', 10), casos('respiratorias', 500));

@@ -30,8 +30,8 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 
 ## Decision red team
 
-1. ¿Un brote de leptospirosis o de diarrea después de una inundación pasaría sin verse? En la tarjeta, sí: es lo que se paga. Mitigado: la ventana del color dice «No cuentan:
-   van solo en el detalle», con el color de cada una y en cuántos departamentos está en rojo. Al abrir el tema se ven enteras.
+1. ¿Un brote de leptospirosis o de diarrea después de una inundación pasaría sin verse? En la tarjeta, sí: es lo que se paga. Mitigado: la ventana del color dice «No cuentan en
+   este color: van solo en el detalle», con el color de cada una y en cuántos departamentos está en rojo. Al abrir el tema se ven enteras.
 2. ¿Y si quedaran en la cuenta pero no en la tarjeta? Rejected: el tema podría ponerse rojo por algo que nadie ve.
 3. ¿El color de las camas puede contradecir a su cifra? Fixed: el país estaba en verde al lado de «95 % en Tacna». El color de esa tarjeta es el de Tacna, y el del país el suyo.
 4. ¿Promediar los porcentajes de los departamentos? Rejected: Tacna, con 189 camas, pesaría igual que Lima, con unas 6000. Se suman las camas y después se divide.
@@ -43,10 +43,10 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 
 | N.º | Decisión | Lo que se paga |
 |---|---|---|
-| T880 | Leptospirosis, neumonía y diarrea van solo en el detalle: ni número, ni color del tema | Un alza no se ve sin abrir el tema o su color |
-| T881 | El mapa «Dónde coinciden» deja de contarlas, igual que su tarjeta | Un departamento con solo diarrea en rojo sale más claro que antes |
+| T880 | Leptospirosis, neumonía y diarrea van solo en el detalle: ni número, ni color del tema. La leptospirosis sigue sumando en «Dónde coinciden» | Un alza no se ve sin abrir el tema o su color |
+| T881 | El mapa «Dónde coinciden» deja de contar la diarrea; la neumonía ya no contaba, porque solo se sabe del país | Un departamento con solo diarrea en rojo sale más claro que antes |
 | T882 | Las camas van como porcentaje ocupado, redondeado hacia abajo, y son siempre las de ahora | 77,6 % se lee 77 %; elegir un periodo no las cambia |
-| T883 | Las camas para dengue salen de la tarjeta y del color, y quedan al abrir el tema | La falta de camas para dengue no pone rojo el tema |
+| T883 | Las camas para dengue salen de la tarjeta y del color, y quedan al abrir el tema. Su ocupación sigue sumando en «Dónde coinciden» | La falta de camas para dengue no pone rojo el tema |
 | T884 | Cada departamento cuenta entero en la región natural de su capital | Piura cuenta en la costa aunque tenga sierra |
 | T885 | Una sola línea corta por número; «En rojo:» sale de las tarjetas | Para saber la fuente o el corte hay que tocar |
 | T886 | En una pantalla angosta, el recuadro se abre solo al tocar, y no al pasar por encima | Con la letra muy grande hace falta un toque más |

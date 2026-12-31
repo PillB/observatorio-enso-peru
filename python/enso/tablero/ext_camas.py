@@ -22,6 +22,8 @@ from datetime import datetime, timedelta
 from statistics import median
 from typing import Optional
 
+import httpx
+
 from .ext_base import (LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, _json, ambito, codigo_dep, codigo_distrito,
                        departamentos, enviar, hueco, indicador, no_futura, numero)
 
@@ -207,12 +209,21 @@ def _primera(fetcher, pide: tuple[list, list]) -> tuple[int, dict]:
         return nuevo, _pregunta(fetcher, pide, nuevo)
 
 
+def _si_responde(fetcher, pide: tuple[list, list], modelo: int) -> Optional[dict]:
+    """Un dato que solo acompaña: si no llega falta él, y no las camas del país."""
+    try:
+        return _pregunta(fetcher, pide, modelo)
+    except (FuenteCaida, httpx.HTTPError):
+        return None
+
+
 def dialogo(fetcher, _url: str) -> bytes:
     desde = (datetime.now(LIMA) - timedelta(days=DIAS)).date().isoformat()
     modelo, dias = _primera(fetcher, por_dia(desde))
     dia = f"{_de_ms(elige_dia(filas(dias))[0]):%Y-%m-%d}"
-    otras = {"hospitales": por_hospital, "pais": regulares_pais, "departamentos": regulares_dep, "diris": regulares_diris}
-    return json.dumps({"dias": dias, **{k: _pregunta(fetcher, f(dia), modelo) for k, f in otras.items()}}, ensure_ascii=False).encode()
+    otras = {"hospitales": por_hospital, "pais": regulares_pais, "departamentos": regulares_dep}
+    leidas = {k: _pregunta(fetcher, f(dia), modelo) for k, f in otras.items()}
+    return json.dumps({"dias": dias, **leidas, "diris": _si_responde(fetcher, regulares_diris(dia), modelo)}, ensure_ascii=False).encode()
 
 
 DIALOGOS = {CLAVE: dialogo}
@@ -330,6 +341,14 @@ def _diris(filas_: list[list], hasta: datetime) -> list[dict]:
     return salen
 
 
+def _diris_o_nada(cruda: Optional[dict], hasta: datetime) -> list[dict]:
+    """Si una dirección no suma o la respuesta cambió de forma, no sale ninguna; el país y los departamentos siguen."""
+    try:
+        return _diris(filas(cruda), hasta) if cruda else []
+    except FuenteCaida:
+        return []
+
+
 def _comprueba(dia: list, hospitales: list[list]) -> None:
     ocupadas, _, uviclin, uviclin_ocupadas = (_n(v) for v in dia[3:])
     if [sum(_n(f[n]) for f in hospitales) for n in (5, 6, 7)] != [ocupadas, uviclin, uviclin_ocupadas]:
@@ -343,8 +362,7 @@ def lee(ctx: Contexto) -> Lectura:
     _comprueba(dia, hospitales)
     hasta = no_futura(_de_ms(dia[2]), ctx.ahora)
     con_dengue = [h for h in (_hospital(f, hasta) for f in hospitales) if h]
-    diris = _diris(filas(crudo["diris"]), hasta) if crudo.get("diris") else []
-    return Lectura([*_pais(dia, pais[0], hasta), *_departamentos(hospitales, regulares, hasta), *diris, *con_dengue], hasta,
+    return Lectura([*_pais(dia, pais[0], hasta), *_departamentos(hospitales, regulares, hasta), *_diris_o_nada(crudo.get("diris"), hasta), *con_dengue], hasta,
                    detalle=f"{_n(dia[1])} establecimientos del MINSA y de los gobiernos regionales; sin EsSalud ni privados")
 
 

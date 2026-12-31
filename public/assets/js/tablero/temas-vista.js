@@ -4,7 +4,7 @@ import { botonCauces, pieCauces } from './cauces.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { CAPAS, enLugar, n, provinciasDe, ranking, TEMAS_CON_LUGAR } from './capas.js';
+import { CAPAS, enCoinciden, enLugar, n, provinciasDe, ranking, TEMAS_CON_LUGAR } from './capas.js';
 import { porZona } from './zonas-pais.js';
 import { enUno, giro, PALABRA, sinSubir } from './cifras.js';
 import { desglosa, dondeDe, loDelMapa, noSuma, porDepartamento } from './donde.js';
@@ -154,8 +154,9 @@ export function explicaTema(t, ahora) {
 }
 /** Lo que no cuenta en el color también dice el suyo: si no, un rojo del detalle no se sabría sin abrirlo. */
 function fueraDeLaCuenta(t) {
-  const son = [...t.numeros, ...t.despues].filter(soloEnDetalle).map((x) => { const k = x.semaforo ? peorAdentro(x.semaforo) : 0; return `${x.que} (${x.semaforo ? nombreDe(x.semaforo).toLowerCase() : 'sin dato'}${k ? `; ${k} dep. en rojo` : ''})`; });
-  return son.length ? [['No cuentan: van solo en el detalle', `${son.join('; ')}.`]] : [];
+  const fuera = [...t.numeros, ...t.despues].filter(soloEnDetalle), suman = fuera.filter((x) => enCoinciden(x.id)).map((x) => x.que);
+  const son = fuera.map((x) => { const k = x.semaforo ? peorAdentro(x.semaforo) : 0; return `${x.que} (${x.semaforo ? nombreDe(x.semaforo).toLowerCase() : 'sin dato'}${k ? `; ${k} dep. en rojo` : ''})`; });
+  return son.length ? [['No cuentan en este color: van solo en el detalle', `${son.join('; ')}.${suman.length ? ` En el mapa «Dónde coinciden» sí suman: ${suman.join('; ')}.` : ''}`]] : [];
 }
 
 /** Los números de un tema en dos columnas: lo que ya ocurre y lo que puede pasar. Si una está vacía, la otra usa su ancho. */

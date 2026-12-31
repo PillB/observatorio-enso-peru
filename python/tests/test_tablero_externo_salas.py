@@ -524,3 +524,22 @@ def test_lima_por_direccion_de_salud():
         ("camas-ocupacion-diris:lima-sur", "Lima Sur", 91.0, 581), ("camas-ocupacion-diris:lima", "Lima (región)", 65.4, 465)]
     with pytest.raises(FuenteCaida):
         ext_camas._diris([["LIMA SUR", 581, 529, 50, 0, 0]], hasta)
+
+
+@pytest.mark.parametrize("falla", [lambda: httpx.Response(500), lambda: (_ for _ in ()).throw(httpx.ReadTimeout("tarde"))])
+def test_si_no_llega_lima_por_direccion_siguen_las_demas_camas(falla):
+    panel = _Panel()
+    normal = panel.responde
+    panel.client = httpx.Client(transport=httpx.MockTransport(lambda p: falla() if b"DISA" in p.content else normal(p)))
+    respondio = json.loads(ext_camas.dialogo(panel, ""))
+    assert respondio["diris"] is None
+    ids, _, _ = lee(ext_camas.lee, {"camas-dengue.json": respondio})
+    assert ids["camas-disponibles:PE"]["valor"] == 4219 and not [k for k in ids if "diris" in k]
+
+
+def test_una_direccion_que_no_suma_no_borra_el_pais():
+    def con(libres):
+        dm0 = [{"S": [{"N": f"G{n}"} for n in range(6)], "C": ["LIMA SUR", 581, 529, libres, 0, 0]}]
+        return {i for i in lee(ext_camas.lee, alterada("camas-dengue.json", lambda d: d.update(diris={"DS": [{"PH": [{"DM0": dm0}]}]})))[0]}
+    bien, mal = con(52), con(50)
+    assert bien - mal == {"camas-ocupacion-diris:lima-sur"} and "camas-disponibles:PE" in mal

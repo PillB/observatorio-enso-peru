@@ -324,6 +324,9 @@ function coinciden(capas, activos, bandera) {
     hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: '', motivo: deptos.size ? '' : 'No hay un dato por lugar de lo que eligió contar', nota: [...viejas.map((c) => `${c.titulo}: lo último que leímos es del ${fechaCorta(diaLima(Date.parse(c.hora)))}.`), aMedias.length ? `Falta: ${aMedias.join(', ')}.` : ''].filter(Boolean).join(' ') };
 }
 
+/** Si un número suma en «Dónde coinciden», aunque no cuente en el color de su tema. */
+export const enCoinciden = (id) => CUENTAN.some(([, l]) => l.some(([capa]) => capa === id));
+
 export const TEMAS_CUENTAN = CUENTAN.map(([t]) => t);
 /** Los que tienen con qué contarse por lugar: uno sin capas no cambiaría nada al elegirlo. */
 export const TEMAS_CON_LUGAR = CUENTAN.filter(([, l]) => l.length).map(([t]) => t);
