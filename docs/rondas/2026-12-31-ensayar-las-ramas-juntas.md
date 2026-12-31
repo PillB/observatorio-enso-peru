@@ -11,7 +11,7 @@ hoy: nadie prueba las ramas abiertas entre sí. Va encima de #517, que toca las 
 | R2 | [`git merge-tree --write-tree`](https://git-scm.com/docs/git-merge-tree): une sin tocar el árbol ni el índice, sale con 0 o 1, y con otro número si no pudo | `test_un_git_que_no_sabe_ensayar_se_dice` |
 | R3 | Rutas, abajo | Abajo |
 | R4 | Cinco fallas posibles, abajo | Abajo |
-| R5 | `tools/ensayo_union.py`, la regla en la sección 11 y una fila en la sección 6 de `AGENT.md` | `test_agent_md_states_the_rules_it_is_required_to_state` |
+| R5 | `tools/ensayo_union.py`, la regla en la sección 11 y una fila en la sección 6 de `AGENT.md`. En la 3, tres reglas que salieron de #524: la suite sana antes de romper nada, el reloj que se mueve y un solo revisor para la página y su prueba | `test_agent_md_states_the_rules_it_is_required_to_state` |
 | R6 | Doce errores puestos a mano en la herramienta, uno por vez. La primera vez dos no se vieron, y tienen ahora su prueba: la fila que `main` corrige después y el número propio de una rama montada. El techo de complejidad rechazó `repetidos` (14), y se partió en tres. En las 14 PR de PillB que se unen sin choque se corrieron las pruebas de JavaScript del Tablero: 1205 pasan | `test_un_numero_repetido_se_dice_y_uno_que_ya_estaba_en_main_no` |
 | R7 | Una rama que no se bajó, un git anterior a 2.38, un nombre con tilde y una rama montada sobre otra | `test_una_rama_que_no_existe_no_pasa_por_una_que_se_une`, `test_una_rama_montada_sobre_otra_no_repite_sus_numeros` |
 | R8 | Falta: no corre sola en GitHub. La mitad de JavaScript del techo de complejidad la mide la CI de esta PR; aquí no cambió ningún archivo de JavaScript | Sin prueba: es informe |

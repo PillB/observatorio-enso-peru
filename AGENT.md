@@ -127,7 +127,12 @@ A test earns its place only if it can fail for a plausible bug.
   under test, no `assert f(x) == f(x)`, no mocks that echo the expectation).
 - **Mutation proof**: for each new test, apply a plausible mutation to the code under test (flip a comparison,
   drop a branch, change a threshold by one step, swap two columns) and confirm the test fails. Say in the PR which
-  mutation you tried. A test that survives every mutation you can think of is deleted or rewritten.
+  mutation you tried. A test that survives every mutation you can think of is deleted or rewritten. Run the untouched
+  suite first: if one test is already red, every mutation looks caught (31 Dec 2026, PR #524: eight false ones).
+- **A rule about time has a test that moves the clock** past its edge: a test that only reads today's data stays green
+  until the day the rule matters.
+- **The page and the test of the published data call the same checker.** Two copies of a rule drift apart, and the test
+  then approves what the page refuses.
 - **Thresholds are tested at their edge**: just below, exactly at (watch float rounding; thresholds compare after
   `round(…, 6)`), just above.
 - **Every bug fix ships with a test that fails on the old code.** Run it on the old code once to prove it.
