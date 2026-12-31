@@ -25,7 +25,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_a_hoy, ext_acumulado, ext_agua_notas, ext_alimentos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_censo, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
+from . import (ext_a_hoy, ext_abasto, ext_acumulado, ext_agua_notas, ext_alimentos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_censo, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
                ext_inundado, ext_lagunas, ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_ocultos, ext_pechp, ext_precios, ext_protestas, ext_publico, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
@@ -157,6 +157,14 @@ def _lee_acumulados(ctx: Contexto) -> list[dict]:
     return [_evento("acumulado", "tablero-fuente-caida", f"no se actualizó lo sumado desde noviembre: {'; '.join(fallas)}")] if fallas else []
 
 
+def _con_abasto(ctx: Contexto, filas: list[dict]) -> list[dict]:
+    """El abastecimiento por producto. Es un agregado: si algo falla, la cuenta de emergencias queda como estaba y el registro dice qué pasó."""
+    try:
+        return [_evento("abasto", c, m) for c, m in ext_abasto.agrega(ctx, filas)]
+    except Exception as exc:  # noqa: BLE001 — como un lector: su error se dice y no toca a los demás
+        return [_evento("abasto", "tablero-lector-roto", f"no se pudo armar el abastecimiento por producto [{type(exc).__name__}: {str(exc)[:120]}]")]
+
+
 def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
     """Un mismo indicador puede salir de dos fuentes, según cuál trae el dato más nuevo (los embalses de Arequipa). Si una cae, el
     hueco que deja no repite la fila que dio la otra: dos con el mismo ``id`` harían rechazar el documento entero."""
@@ -214,6 +222,7 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
     ext_corte.congela(ctx.estado, filas, ctx.ahora)
     eventos += _con_historia(ctx, filas)
     ext_acumulado.agrega(ctx.estado, filas, ctx.ahora.astimezone(LIMA).date())
+    eventos += [] if lectores else _con_abasto(ctx, filas)
     doc = {"schema": ESQUEMA, "demo": False, "generadoEn": iso(ctx.ahora), "corte": iso(corte), "fuentes": fichas,
            "indicadores": filas}
     return doc, eventos

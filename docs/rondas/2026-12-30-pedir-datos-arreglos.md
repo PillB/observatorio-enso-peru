@@ -30,6 +30,19 @@ encontró diez fallas. El botón seguía apagado: nadie las vio. Las diez eran c
 | 9 | El usuario y la hora de un pedido quedaban más de un día si nadie volvía a pedir | Fixed: los borra la limpieza de cada hora |
 | 10 | La prueba fallaba con Node 24 | Fixed: pide el formato `tap` |
 
+## Segunda lectura, ya publicado
+
+La [lectura del PR 503](https://github.com/PillB/observatorio-enso-peru/pull/503) pidió comprobar cuatro puntos más.
+
+| Qué se dijo | Qué se encontró | Qué se hizo |
+|---|---|---|
+| El botón puede quedarse en «Pidiendo…» sin haber pedido nada | Cierto: la consulta programada seguía viva al reabrir la ventana. También pasaba si la respuesta traía el mismo texto | Fixed: abrir o pedir cancela la consulta, y el botón cambia solo si el pedido sale |
+| Mensajes que se contradicen cuando una corrida se demora | Cierto: pasada la hora prometida, la ventana ofrecía pedir y la cabecera seguía en «en camino» | Fixed: al ofrecer el botón se quita el aviso, y la ventana dice cuál no llegó. «No llegó» pasa a «todavía no llegó» |
+| Corridas duplicadas | Cierto en un caso: una de siempre en cola, todavía sin 45 minutos, podía arrancar después y leer. Nunca a la vez: lo impide `concurrency` | Fixed: una en cola cuenta como lectura desde los 30 minutos (T732) |
+| Anunciar datos cuando ninguno se puede usar | No aplica: con 0 fuentes al día ya dice «ninguna de las N fuentes está al día» | Nada. Lo comprueba «llegar no es traer datos», en `tablero-pedido.test.mjs` |
+
+Pruebas: `tablero-pedido.test.mjs` y `tablero_actualizacion.test.mjs`. Ocho mutaciones a mano: cada una hace fallar una.
+
 ## Equipo rojo
 
 | Cómo podría fallar | Qué pasa |
@@ -45,3 +58,4 @@ encontró diez fallas. El botón seguía apagado: nadie las vio. Las diez eran c
 |---|---|---|---|---|---|
 | T730 | 2026-12-30 | Si no se sabe si el pedido salió, cuenta como hecho | A quien le pase puede esperar 12 horas sin haber recibido nada | Devolverlo daría pedidos sin tope a quien corte la conexión a tiempo | Si pasa más de una vez al mes |
 | T731 | 2026-12-30 | Una corrida sin terminar cuenta como lectura desde un minuto antes de los 45 | Durante unos segundos puede decir «en curso» de una que termina sin leer | A los dos minutos se vuelve a preguntar; pedir otra gastaría una corrida de más | Si cambia `tablero-turno.cjs` |
+| T732 | 2026-12-30 | Una corrida en cola cuenta como lectura 15 minutos antes de poder serlo | Con un documento de 30 a 45 minutos y una de GitHub en cola, puede decir «en curso» de una que termina sin leer. A los 5 minutos se puede volver a pedir | Sin eso podían correr dos lecturas seguidas | Si pasa seguido |

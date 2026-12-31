@@ -1,7 +1,7 @@
 // Lo que la persona eligió en el mapa y los límites que hay que pedir. El dibujo va aparte del resto de la pantalla, que se rehace
 // cada minuto: son casi dos mil distritos, y solo se vuelve a dibujar si cambió la capa, el lugar o el dato.
 import { deCoinciden, leeCapas, TEMAS_CUENTAN } from './capas.js';
-import { enSuSemana, porCasos, porHabitante, seCuentaPorCasos } from './capa-casos.js';
+import { enSuPeriodo, porCasos, porHabitante, seCuentaPorCasos } from './capa-casos.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { dibujaCauces } from './cauces.js';
@@ -71,11 +71,18 @@ function conNumero(estado, id, capa) {
 }
 
 export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero = (id) => ({ id }), rios = { datos: {}, falla: () => false, trae() {} } }) {
-  let estado = INICIAL, antes = '', filasDe = null, capas = null, leidas = null, activosDe = null, donde = null;
+  let estado = INICIAL, antes = '', periodoDe = 'semana', filasDe = null, capas = null, leidas = null, activosDe = null, donde = null;
   const pone = (nuevo) => { estado = nuevo; pide(); avisa(); };
   const suya = () => (estado.capa === 'coinciden' ? deCoinciden(capas, estado.activos) : capas[estado.capa]);
   /** Una enfermedad abre por cuántos casos hay; por habitante, si se pide. */
-  const capa = () => (estado.porGente ? porHabitante : porCasos)(suya(), filasDe);
+  const capa = () => (estado.porGente ? porHabitante : porCasos)(suya(), filasDe, periodoDe);
+  /** ¿Cambiaron los datos, los temas que se cuentan o el periodo? */
+  const cambio = (filas, periodo) => filas !== filasDe || activosDe !== estado.activos || periodo !== periodoDe;
+  function lee(filas, periodo) {
+    capas = leeCapas(filas, estado.activos, (medida, codigo) => gravedadDe(medida, codigo, filas)?.color);
+    leidas = enSuPeriodo(capas, filas, periodo);
+    filasDe = filas; activosDe = estado.activos; periodoDe = periodo;
+  }
   function pide() {
     if (!capas) return;
     limites.trae(estado.depto ? [estado.depto] : !estado.porDepto && capa().finos.size ? DEPTOS : []);
@@ -85,13 +92,13 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
   const dondeCauces = () => (queDibuja(estado, capa(), limites.datos) === 'depto' ? estado.depto : '');
   const susCauces = () => (estado.cauces ? { depto: dondeCauces(), doc: rios.datos[dondeCauces() || 'pais'], falla: rios.falla(dondeCauces() || 'pais') } : null);
   return {
-    /** Lo que dibuja la pantalla: el estado, las capas y qué falta. */
-    sigue(filas) {
-      if (filas !== filasDe || activosDe !== estado.activos) { capas = leeCapas(filas, estado.activos, (medida, codigo) => gravedadDe(medida, codigo, filas)?.color); leidas = enSuSemana(capas, filas); filasDe = filas; activosDe = estado.activos; }
+    /** Lo que dibuja la pantalla: el estado, las capas y qué falta. ``enPeriodo``: el número elegido con lo que lleva en el periodo que se mira; sus lugares son los de ese periodo. */
+    sigue(filas, periodo = 'semana', enPeriodo = numero) {
+      if (cambio(filas, periodo)) lee(filas, periodo);
       // La tarjeta de una enfermedad abre su mapa por casos, sin círculos encima: decían otra semana. Sus muertes o sus hospitalizados, si alguien los eligió, sí llevan los suyos.
-      const x = estado.kpi ? numero(estado.kpi, filas) : null, eligeForma = seCuentaPorCasos(estado.capa) && Boolean(porCasos(suya(), filas).porCasos);
+      const x = estado.kpi ? enPeriodo(estado.kpi, filas) || { id: estado.kpi } : null, eligeForma = seCuentaPorCasos(estado.capa) && Boolean(porCasos(suya(), filas, periodo).porCasos);
       donde = x && !(eligeForma && x.id === estado.capa) ? dondeDe(x, filas) : null;
-      return { ...estado, cauces: susCauces(), donde, capas: leidas, capa: capa(), eligeForma, falta: faltaDe(estado, capa(), limites.datos) };
+      return { ...estado, cauces: susCauces(), donde, periodo, capas: leidas, capa: capa(), eligeForma, falta: faltaDe(estado, capa(), limites.datos) };
     },
     pide,
     /** Quita del mapa el número que ya no está en la pantalla: sus pines quedarían sin nadie que diga qué son. */
