@@ -80,8 +80,10 @@ export function mapas({ pais, distritos }, cortes, callan = []) {
   return [nacional(pais, cortes, callan), ...cerca];
 }
 
+/** Una red que se queda muda no contesta ni falla: sin un plazo, «Cargando…» no terminaba nunca y nada se volvía a pedir. */
+const PACIENCIA = 60e3;
 export async function pideJson(ruta) {
-  const r = await fetch(new URL(ruta, SITIO));
+  const r = await fetch(new URL(ruta, SITIO), { signal: AbortSignal.timeout?.(PACIENCIA) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }

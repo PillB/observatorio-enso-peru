@@ -13,7 +13,8 @@ Va en la fila ``combustible:PE``, que ya existe, sin agregar otra::
                                "hasta": "2026-12-26T00:30:00Z", "motivo": null},
                "notas": {"lista": [{…}], "hasta": …, "motivo": …}}
 
-* ``lista`` en ``null``, con su ``motivo``, es que no se pudo leer. Una lista de notas vacía es que se leyó y no hay ninguna de dos semanas.
+* ``lista`` en ``null``, con su ``motivo``, es que no se pudo leer, o que se leyó una sola vez y no se puede comprobar que llegó entera. Una lista de notas
+  vacía es que se leyó y no hay ninguna de dos semanas.
 
 * ``dias.valores``: en cuántos departamentos había una emergencia al terminar cada día, hasta ayer. ``null`` es «no se sabe», nunca cero: la búsqueda del
   MINEM trajo la norma que termina una emergencia y no la que la empezó, como la que acabó el 21 de diciembre de 2026.
@@ -150,6 +151,8 @@ def _emergencias(ctx: Contexto) -> dict:
     leido, normas = ext_minem.recordadas(ctx)
     if not normas or _muy_viejo(ctx.ahora, leido):
         return {"lista": None, "hasta": None, "motivo": "no llegaron las normas del MINEM"}
+    if not ext_minem.confirmada(ctx):
+        return {"lista": None, "hasta": None, "motivo": ext_minem.SIN_CONFIRMAR}
     return {"lista": por_producto(normas, ctx.ahora, desde_iso(leido)), "hasta": leido, "motivo": _dice(cuenta(normas), leido != iso(ctx.ahora))}
 
 
@@ -199,3 +202,25 @@ def agrega(ctx: Contexto, indicadores: list[dict]) -> list[tuple[str, str]]:
         return [("tablero-lector-roto", f"el abastecimiento por producto no cumple su contrato y no se envía: {mal}")]
     fila["abasto"] = abasto
     return _avisos(ctx, abasto["notas"]["motivo"])
+
+
+def _resumen_de(p: dict) -> str:
+    dias = p["dias"]["valores"] if p["dias"] else []
+    rigen = sum(1 for e in p["abiertas"] if e["rige"] and not e["preventiva"])
+    return f"{p['id']} {rigen} rigen de {len(p['abiertas'])}, {dias.count(None)} de {len(dias)} días sin saber"
+
+
+def _que_falta(abasto: dict) -> str:
+    return " / ".join(abasto[parte]["motivo"] or "nada" for parte in ("emergencias", "notas"))
+
+
+def resumen(ctx: Contexto, indicadores: list[dict]) -> str:
+    """Una línea para el registro de la corrida, para comprobar lo leído sin entrar al tablero: la parte pública no lleva este bloque."""
+    abasto = next((i["abasto"] for i in indicadores if "abasto" in i), None)
+    if abasto is None:
+        return "abastecimiento: sin bloque"
+    notas, dias = abasto["notas"], sorted(dia_de(n["hora"]).isoformat() for n in ext_minem.recordadas(ctx)[1])
+    leidas = f"{len(dias)} normas, de {dias[0]} a {dias[-1]}" if dias else "ninguna norma"
+    productos = "; ".join(map(_resumen_de, abasto["emergencias"]["lista"] or [])) or "sin lista"
+    leidas_notas = "sin notas" if notas["lista"] is None else f"{len(notas['lista'])} notas y {notas['otras']} fuera"
+    return f"abastecimiento: {leidas}; {productos}; {leidas_notas}; falta: {_que_falta(abasto)}"

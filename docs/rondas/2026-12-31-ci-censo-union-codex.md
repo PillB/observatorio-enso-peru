@@ -15,3 +15,5 @@ Alcance: corregir el choque con main (PR #538, ext_abasto) y el fallo de lint de
 | R8 | Se registran resultados y límites: no se verifican nuevos datos reales, ni aprobación humana; no modificar ni desplegar hasta CI y revisiones aplicables. | Sin prueba: informe de evidencia; los controles anteriores siguen vigentes. |
 
 Sin cambio de umbral, contrato, periodicidad ni compensación de dominio. El PR conserva sus trade-offs originales. La prueba de integración no acredita que el lector de censo esté aprobado para producción.
+
+Segunda integración, con main e308bf48 (Alimentos y Desvíos): la prueba real del registro de compensaciones falló por T850–T854 duplicados. Se conservan los identificadores históricos de Alimentos y se renumeran solo los del censo como T1011–T1015, incluida la referencia a la fila que solo entra en una cuenta. No se cambia el criterio científico.

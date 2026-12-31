@@ -3,8 +3,8 @@
 import { html } from '../lib/dom.js';
 import { pideJson } from './cortes-geo.js';
 
-/** ``datos``: {pais, '01': …}. Lo que falla se vuelve a pedir la próxima vez. */
-export function cauces({ avisa, pide = pideJson }) {
+/** Archivos que se piden uno por uno. ``datos``: {pais, '01': …}. Lo que falla se vuelve a pedir la próxima vez. ``carpeta``: los ríos, o los planos de los desvíos. */
+export function cauces({ avisa, pide = pideJson, carpeta = 'rios' }) {
   const datos = {}, pedidos = new Set(), fallaron = new Set();
   return {
     datos,
@@ -12,7 +12,7 @@ export function cauces({ avisa, pide = pideJson }) {
     async trae(clave) {
       if (pedidos.has(clave)) return;
       pedidos.add(clave);
-      try { datos[clave] = await pide(`assets/capas/rios/${clave}.json`); fallaron.delete(clave); } catch { pedidos.delete(clave); fallaron.add(clave); }
+      try { datos[clave] = await pide(`assets/capas/${carpeta}/${clave}.json`); fallaron.delete(clave); } catch { pedidos.delete(clave); fallaron.add(clave); }
       avisa();
     },
   };

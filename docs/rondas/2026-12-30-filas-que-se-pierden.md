@@ -32,14 +32,14 @@
 4. Quitamos un indicador y se avisa como pérdida, como habría pasado con `vias-crecida` el 29 de diciembre. Fixed: `test_lo_que_quita_nuestro_codigo_no_se_avisa_y_lo_que_quita_la_fuente_si`.
 5. La revisión falla y la incidencia se cierra diciendo que todo volvió. Fixed: `si las filas no se pudieron revisar, la incidencia no se cierra`.
 6. El Callao cuenta las estaciones del Rímac, que son de Lima: la suma pasaría al país. Fixed: `test_el_pais_contra_la_suma_de_sus_departamentos`.
-7. Una fila que solo entra en una cuenta, como una estación de lluvia, se pierde sin nombre. Gap: T852.
+7. Una fila que solo entra en una cuenta, como una estación de lluvia, se pierde sin nombre. Gap: T1013.
 
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T850 | 2026-12-30 | Avisar a las 3 horas | Una pérdida se avisa dos o tres lecturas tarde | En pantalla se ve desde la primera, y una capa a medias suele volver en la siguiente | Con una semana de lecturas |
-| T851 | 2026-12-30 | A los 7 días la fila se da por retirada | Si nadie miró la incidencia, la pérdida deja de verse | Una estación retirada dejaría un «s/d» para siempre | Si una fila vuelve después de 7 días |
-| T852 | 2026-12-30 | No se vigila la fila que solo entra en una cuenta | Una estación de lluvia menos baja el denominador sin decir cuál | Ese denominador ya cambia solo, porque cuenta las que están al día | Si se lista cada estación de lluvia |
-| T853 | 2026-12-30 | No se retiene una baja grande | Si una capa de avisos llega casi vacía por error, el tablero lo muestra hasta la lectura siguiente | Retenerla dejaría encendidos avisos que ya no rigen. La capa vacía ya se rechaza o se vuelve a pedir en sus lectores | Si una capa de avisos vuelve a llegar a medias |
-| T854 | 2026-12-30 | Una familia entera que desaparece con un cambio de código no se avisa | Si la fuente la quita en esa misma lectura, solo queda en el registro | Pasa una vez por unión, y cada indicador grande sin dato ya se avisa aparte | Si ocurre |
+| T1011 | 2026-12-30 | Avisar a las 3 horas | Una pérdida se avisa dos o tres lecturas tarde | En pantalla se ve desde la primera, y una capa a medias suele volver en la siguiente | Con una semana de lecturas |
+| T1012 | 2026-12-30 | A los 7 días la fila se da por retirada | Si nadie miró la incidencia, la pérdida deja de verse | Una estación retirada dejaría un «s/d» para siempre | Si una fila vuelve después de 7 días |
+| T1013 | 2026-12-30 | No se vigila la fila que solo entra en una cuenta | Una estación de lluvia menos baja el denominador sin decir cuál | Ese denominador ya cambia solo, porque cuenta las que están al día | Si se lista cada estación de lluvia |
+| T1014 | 2026-12-30 | No se retiene una baja grande | Si una capa de avisos llega casi vacía por error, el tablero lo muestra hasta la lectura siguiente | Retenerla dejaría encendidos avisos que ya no rigen. La capa vacía ya se rechaza o se vuelve a pedir en sus lectores | Si una capa de avisos vuelve a llegar a medias |
+| T1015 | 2026-12-30 | Una familia entera que desaparece con un cambio de código no se avisa | Si la fuente la quita en esa misma lectura, solo queda en el registro | Pasa una vez por unión, y cada indicador grande sin dato ya se avisa aparte | Si ocurre |
