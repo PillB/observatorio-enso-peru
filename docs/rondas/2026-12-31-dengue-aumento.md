@@ -29,16 +29,16 @@ Cómo podría estar mal:
 
 1. «▲ 2,5 %» se lee como los que enfermaron en un día. Fixed: la tarjeta dice «desde el 29 dic», y la ventana, que es lo que se informó.
 2. Los lunes el aumento junta tres días y parece un salto. Fixed: la frase da las dos fechas.
-3. Un total acumulado sube siempre, así que la flecha casi nunca baja. Trade-off T940.
-4. La última semana completa termina diez días antes. Trade-off T941.
+3. Un total acumulado sube siempre, así que la flecha casi nunca baja. Trade-off T920.
+4. La última semana completa termina diez días antes. Trade-off T921.
 5. Con las fechas, la línea ocupa más y podría no entrar en la pantalla. Gap: aquí no hay navegador; lo miden las pruebas de GitHub.
 6. Una diferencia chica señala a personas. Fixed: de 1 a 4 no se da.
 7. El color rojo repite la alarma. Does not apply: es el mismo color que ya tenía la flecha cuando el dengue sube.
 
 | N.º | Qué se eligió | Qué cuesta | Por qué |
 |---|---|---|---|
-| T940 | Comparar el total del año entre dos cortes | Casi siempre sube, aunque la epidemia baje: mide lo que se informa | Es lo que se pidió ver, y la otra tarjeta sí puede bajar |
-| T941 | El aumento desde noviembre usa la última semana completa | Llega unos diez días tarde | La semana en curso se queda corta y diría que baja |
-| T942 | El reparto en confirmados y probables pierde su porcentaje en la tarjeta | Hay que abrir la tarjeta para verlo | Junto al total se leía como un aumento |
+| T920 | Comparar el total del año entre dos cortes | Casi siempre sube, aunque la epidemia baje: mide lo que se informa | Es lo que se pidió ver, y la otra tarjeta sí puede bajar |
+| T921 | El aumento desde noviembre usa la última semana completa | Llega unos diez días tarde | La semana en curso se queda corta y diría que baja |
+| T922 | El reparto en confirmados y probables pierde su porcentaje en la tarjeta | Hay que abrir la tarjeta para verlo | Junto al total se leía como un aumento |
 
 **Queda.** Ver la tarjeta en la pantalla grande y en el teléfono con las capturas de GitHub.
