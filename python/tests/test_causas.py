@@ -54,6 +54,17 @@ def test_lo_que_falla_en_github_y_abre_en_el_peru_dice_que_es_el_lugar(intento, 
 
 
 @pytest.mark.parametrize("intento, causa", [
+    ({"error": "ConnectTimeout: "}, FALLA), ({"status": 503}, FALLA), ({"status": 404}, DIRECCION),
+    ({"status": 200, "note": "contenido vacío o tipo inesperado"}, FORMATO),
+    ({"status": 403}, FUERA)])  # callar puede ser de un día; un rechazo nuevo, solo aquí, sí es por el lugar
+def test_una_que_ayer_respondia_en_github_y_hoy_calla_no_se_da_por_cerrada_fuera_del_peru(monkeypatch, intento, causa):
+    """Decir «solo responde en el Perú» de un servidor caído mandaría a mover al recolector algo que vuelve solo."""
+    en = {"at": "2026-12-28T02:00:00+00:00"}
+    monkeypatch.setattr(causas, "_medido", lambda: {PE: {"actions": {"github-actions": {**OK, **en}}, "peru": {"peru-server": {**OK, **en}}}})
+    assert f"[{causa}]" in causas.en_la_corrida([{"url": PE, **intento}])
+
+
+@pytest.mark.parametrize("intento, causa", [
     ({"status": 403}, NOMBRE), ({"status": 200, "class": "challenge"}, ROBOTS), ({"status": 404}, DIRECCION),
     ({"status": 200, "note": "contenido vacío o tipo inesperado"}, FORMATO), ({"status": 503}, FALLA),
     ({"error": "TooSlow: la respuesta no terminó de llegar a tiempo (30 s)"}, FALLA),

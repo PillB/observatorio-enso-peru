@@ -110,11 +110,16 @@ def _pedidos(intentos: list[dict]) -> list[dict]:
     return [a for a in intentos if a.get("url") and not a.get("channel") and not str(a.get("error") or "").startswith(_NO_SE_PIDIO)]
 
 
-def de_corrida(intentos: list[dict], peru: Optional[dict] = None) -> str:
-    """La causa de un pedido que falló en la corrida, que sale de GitHub: el último intento propio. ``peru``: la última medición de esa
-    dirección desde el Perú."""
+def de_corrida(intentos: list[dict], peru: Optional[dict] = None, antes: Optional[dict] = None) -> str:
+    """La causa de un pedido que falló en la corrida, que sale de GitHub: el último intento propio. ``peru`` y ``antes``: la última
+    medición de esa dirección desde el Perú y desde fuera. Si antes respondía fuera, callar hoy no es por el lugar: se cayó o cambió."""
     propios = _pedidos(intentos)
-    return diagnostica(propios[-1]["url"], de_intento(propios[-1]), peru) if propios else SIN
+    if not propios:
+        return SIN
+    hoy = de_intento(propios[-1])
+    if _responde(antes) and _de_uno(hoy) in (FALLA, FORMATO, DIRECCION):
+        return _de_uno(hoy)
+    return diagnostica(propios[-1]["url"], hoy, peru)
 
 
 @lru_cache(maxsize=1)
@@ -124,11 +129,12 @@ def _medido() -> dict:
     return registry.load_reachability()
 
 
-def del_peru(url: str) -> Optional[dict]:
-    """La última medición de esa dirección desde el Perú (``registry/reachability.json``), si la hay."""
+def _antes(url: str) -> tuple[Optional[dict], Optional[dict]]:
+    """La última medición de esa dirección desde el Perú y desde fuera (``registry/reachability.json``), si las hay."""
     from . import registry
 
-    return registry.geoblock(url, _medido())["peru"]
+    medida = registry.geoblock(url, _medido())
+    return medida["peru"], medida["us"]
 
 
 def en_la_corrida(intentos: list[dict]) -> str:
@@ -136,8 +142,8 @@ def en_la_corrida(intentos: list[dict]) -> str:
     propios = _pedidos(intentos)
     if not propios:
         return "Causa: no se alcanzó a pedir en esta corrida; se pide en la siguiente."
-    peru = del_peru(propios[-1]["url"])
-    return explica(de_corrida(intentos, peru), "" if peru else "desde el Perú")
+    peru, fuera = _antes(propios[-1]["url"])
+    return explica(de_corrida(intentos, peru, fuera), "" if peru else "desde el Perú")
 
 
 def explica(causa: str, que_falta: str = "") -> str:

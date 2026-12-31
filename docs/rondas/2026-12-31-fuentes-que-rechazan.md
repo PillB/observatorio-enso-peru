@@ -36,6 +36,7 @@ que falle con un mensaje claro, y buscar el mismo problema en lo demás.
 Alternativas: deducirla del código HTTP (un 403 puede ser el lugar, el nombre o un permiso), o que la escriba una persona (envejece, y es lo que falló).
 
 1. Una falla de un día parece un rechazo. Un plazo vencido no se lee como un «no»: `test_un_servidor_de_fuera_que_calla_es_una_falla_y_uno_que_rechaza_no_se_sabe`.
+   Una que ayer respondía en GitHub y hoy calla tampoco pasa a «solo responde en el Perú»: `test_una_que_ayer_respondia_en_github_y_hoy_calla_no_se_da_por_cerrada_fuera_del_peru`.
 2. Una dirección peruana que calla fuera del Perú parece caída. Con una sola medición queda sin diagnóstico: `test_medio_diagnostico_no_cierra_una_fuente_peruana`.
 3. Una comprobación de robots llega con un 200. La reconoce la misma clasificación que usan n8n y el recolector.
 4. El Perú se mide una vez al día y GitHub una por semana: pueden ser de días distintos. Trade-off T976.
