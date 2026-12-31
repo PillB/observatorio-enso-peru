@@ -97,10 +97,10 @@ function historia(m, i) {
     const valores = s.valores.map((x, k) => camasOcupadas(x, i.serie.totales?.[k]));
     return { ...s, valores, promedio: true, tope: 100, unidad: '%' };
   }
-  return { ...s, promedio: s.promedio || PROMEDIOS.has(m.id), unidad: i.unidad };
+  return { ...s, promedio: s.promedio || PROMEDIOS.has(m.id) || m.pronostico === 'promedio', unidad: i.unidad };
 }
 /** No se proyecta una fórmula, un total acumulado ni una alerta en vez de su medida. */
-const sirve = (m) => m && !m.alMenos && m.certeza === 'ocurre' && (m.serie || PROMEDIOS.has(m.id) || m.saca === 'ocupadas');
+const sirve = (m) => m && !m.alMenos && m.certeza === 'ocurre' && (m.serie || m.pronostico === 'promedio' || PROMEDIOS.has(m.id) || m.saca === 'ocupadas');
 export function serieParaPronostico(x, filas) {
   const m = medidaDe(medidaDelNumero(x));
   if (!x.hay || x.viejo || x.formula || !sirve(m)) return null;

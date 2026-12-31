@@ -265,3 +265,24 @@ def test_si_tampoco_hay_fecha_del_pais_no_hay_serie():
     fila = {"id": "dengue-se:24", "datosHasta": None, "estado": "sin_dato", "valor": None}
     ext_serie.agrega(estado, [fila, {**fila, "id": "dengue-se:PE"}], desde_iso(AHORA))
     assert "serie" not in fila
+
+
+@pytest.mark.parametrize("id_", ["vias:PE", "camas-dengue-uci:PE"])
+def test_fotos_pronostico_acumulan_una_lectura_por_dia_sin_imputar_faltantes(id_):
+    estado, inicio = {}, date(2027, 1, 1)
+    for n in range(56):
+        dia = inicio + timedelta(n)
+        hora = f"{dia}T17:00:00Z"
+        fila = _dia(id_, 30, hora)
+        if n == 5:
+            fila["estado"] = "atrasado"
+        if n == 6:
+            fila["valor"] = None
+        ext_serie.agrega(estado, [fila], desde_iso(hora))
+    serie = fila["serie"]
+    assert (serie["dias"], serie["incompletos"]) == (1, 0)
+    assert _en(serie, "2027-01-06") is None and _en(serie, "2027-01-07") is None
+    assert serie["valores"][-48:] == [30] * 48
+    assert _en(serie, "2027-01-01") == 30
+    # Nacional, no se amplía por defecto a provincias ni a series de acumulados.
+    assert "totales" not in serie

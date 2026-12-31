@@ -100,6 +100,21 @@ test('la elegibilidad se activa sola con nuevas semanas cerradas y vuelve a bloq
   assert.ok(pronosticoSemanal(semanal([...v.slice(0, 8), null, 21, 21, 21]), b).falta);
 });
 
+test('una medida de siempre en tema personalizado también se habilita cuando llega una historia nueva', () => {
+  const elige = (documento) => {
+    const f = afuera({ externo: documento, interno: null, prospectiva: null }, fechaReal);
+    return conNumeros(cincoTemas(f), f, { numeros: { servicios: ['transporte', 'agua-imprevistos'] }, formulas: [] }).find((x) => x.id === 'servicios');
+  };
+  assert.match(String(tarjeta(elige(real), fechaReal)), /Pronóstico: datos insuficientes/);
+  const escenario = { ...real, indicadores: real.indicadores.map((i) => i.id === 'vias:PE' ? { ...i, serie: diaria(Array(56).fill(15), { desde: '2026-11-03' }) } : i) };
+  const t = elige(escenario), x = t.numeros.find((x) => x.id === 'transporte');
+  assert.equal(x.elegido, undefined, 'no se convierte en fórmula propia ni cambia su semáforo');
+  const p = pronosticoSemanal(x.seriePronostico, fechaReal);
+  assert.equal(p.valor, 15, 'promedio de fotos, no total de 105');
+  assert.match(String(tarjeta(t, fechaReal)), /Próx\. sem\. ≈ 15/);
+  assert.match(String(listaDe({ ...x, personalizado: false }, filas, fechaReal)), /MAE de validación/);
+});
+
 test('la ventana de detalle vuelve a calcular la misma proyección aun sin lista de lugares', () => {
   const x = conColorEn(numeroPor('camas-uci-ocupacion', filas, []), filas, 'hoy');
   const p = pronosticoSemanal(x.seriePronostico, fechaReal);

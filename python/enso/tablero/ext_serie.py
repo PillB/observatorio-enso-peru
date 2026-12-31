@@ -50,6 +50,9 @@ OBSERVATORIO = "lepto-observatorio"
 DIFIERE = 0.1
 MEDIODIA = 12
 DIARIOS = ("agua-cortes:PE", "agua-imprevistos:PE", "camas-disponibles:PE", "camas-uci-disponibles:PE", "camas-uviclin-libres:PE")
+#: Fotos nacionales comparables de una ocupación y de tramos interrumpidos, no casos nuevos.
+#: Se guardan para pronosticar el promedio diario de la semana futura. No cambia el corte de sus KPI.
+FOTOS_PRONOSTICO = ("camas-dengue-uci:PE", "vias:PE")
 #: Los que son parte de un total que también cambia de un día a otro: las camas libres y todas las camas.
 CON_TOTAL = tuple(id_ for id_ in DIARIOS if id_.startswith("camas-"))
 #: Los diarios que se dan por semana, con el promedio de sus días, y cuántos días hacen falta para darlo. De precios basta uno: el
@@ -188,7 +191,7 @@ def _de_salas(estado: dict) -> Iterator[tuple[str, dict[str, int]]]:
 
 
 def _del_dia(i: dict) -> bool:
-    return (i["id"] in DIARIOS or i["id"] in PROMEDIOS) and i["estado"] == "vigente" and i["valor"] is not None
+    return (i["id"] in DIARIOS + FOTOS_PRONOSTICO or i["id"] in PROMEDIOS) and i["estado"] == "vigente" and i["valor"] is not None
 
 
 def _poda(dias: dict[str, dict], ahora: datetime) -> dict[str, dict]:
@@ -336,7 +339,7 @@ def _de(i: dict, memoria: dict, ahora: datetime, fechas: dict[str, Optional[str]
     id_, hoy = i["id"], ahora.astimezone(LIMA).date()
     if id_ in PROMEDIOS:
         return promedios(id_, memoria["dias"].get(id_, {}), hoy)
-    if id_ in DIARIOS:
+    if id_ in DIARIOS + FOTOS_PRONOSTICO:
         return _con_totales(id_, diaria(id_, memoria["dias"].get(id_, {}), hoy), memoria["dias"].get(_total(id_), {}))
     datos_hasta = i["datosHasta"] or fechas.get(id_.partition(":")[0])
     if id_ not in memoria["semanas"] or not datos_hasta:
