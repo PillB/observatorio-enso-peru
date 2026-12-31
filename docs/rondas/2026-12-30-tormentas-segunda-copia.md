@@ -12,7 +12,7 @@ cálculo seguía sin ese modelo. Las dos instituciones publican los mismos archi
 | R3 | Cuatro caminos, abajo | `test_si_la_primera_falta_o_trae_otra_cosa_se_usa_la_misma_corrida_de_la_segunda` |
 | R4 | Equipo rojo, abajo | `test_tormentas_copias.py`, en cada fila |
 | R5 | Copias y pausas en `ambiente.py`; el GFS comprueba qué campo, hora y nivel recibió; el documento y la página dicen qué corrida faltó | `test_un_mensaje_entero_del_gfs_que_no_es_el_pedido_se_dice` y `tormentas-pagina.test.mjs` |
-| R6 | 23 mutaciones a mano: cada una hace fallar una prueba. La del largo de un pedazo no la notaba ninguna, y se escribió la que faltaba | `test_un_pedazo_mas_corto_que_el_pedido_se_insiste_y_no_llega_a_abrirse` |
+| R6 | 26 mutaciones a mano: cada una hace fallar una prueba. La del largo de un pedazo no la notaba ninguna, y se escribió la que faltaba | `test_un_pedazo_mas_corto_que_el_pedido_se_insiste_y_no_llega_a_abrirse` |
 | R7 | Si Amazon cambia la pausa que pide, se obedece; si una copia desaparece, queda la otra; si desaparecen las dos, se dice | `test_si_dice_cuanto_esperar_no_se_insiste_antes` y `test_si_ninguna_copia_da_ninguna_corrida_no_hay_modelo_y_se_dice` |
 | R8 | Informe en el PR, con lo que no se probó | Sin prueba: es un informe |
 
@@ -42,6 +42,8 @@ cálculo seguía sin ese modelo. Las dos instituciones publican los mismos archi
 |---|---|
 | La segunda copia tiene otra corrida bajo la misma dirección | Fixed: el archivo dice su corrida, y si no es la pedida no se usa (`test_de_la_segunda_se_exige_lo_mismo_y_si_ninguna_sirve_se_dice_que_paso_con_cada_una`) |
 | El GFS trae un campo entero, pero otro: se confiaba en el índice | Fixed: se comprueba campo, hora y nivel (`test_la_humedad_de_otro_nivel_no_es_la_de_700`) |
+| El archivo llega con la segunda mitad en blanco. `eccodes` lo abría sin quejarse: lo encontró el CI, en una Mac, y las dos copias lo habrían aceptado | Fixed: empieza, mide y termina como dice, o no se usa (`test_un_mensaje_que_no_esta_entero_no_se_abre`) |
+| Un daño en medio del mensaje, con su largo y su final intactos | Gap: el formato no trae suma de control. Quedan los límites físicos de cada campo |
 | Las pausas se comen la vuelta, que se corta a los 480 segundos | Fixed: un solo plazo por modelo y vuelta, para todas sus corridas (`test_si_siempre_pide_esperar_se_deja_al_cumplirse_el_plazo_y_ese_plazo_es_uno_para_todas_las_corridas`) |
 | Se acaba el tiempo de la vuelta y se toma por una copia mala | Fixed: la vuelta termina ahí (`test_si_a_la_vuelta_se_le_acaba_el_tiempo_no_se_toma_por_una_copia_mala`) |
 | Lo guardado en el disco no dice de qué copia salió, o lo dice mal | Fixed: una nota al lado, que se borra con su corrida; la versión anterior del programa la ignora (`test_de_que_copia_salio_se_recuerda_y_lo_guardado_lo_lee_tambien_la_version_anterior`) |

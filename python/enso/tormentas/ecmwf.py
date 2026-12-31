@@ -76,7 +76,7 @@ def leer(contenido: bytes, nombre: str, corrida: datetime, hora: int) -> np.ndar
     """Un campo en el recorte del GFS. La grilla es la misma, pero empieza en 180° y no en 0°: se comprueba."""
     import eccodes as ec
 
-    g = ec.codes_new_from_message(contenido)
+    g = ec.codes_new_from_message(gfs.entero(contenido, f"ECMWF, {nombre}"))
     try:
         dicho = tuple(ec.codes_get(g, k) for k in ("shortName", "dataDate", "dataTime", "endStep", "Ni", "Nj", "latitudeOfFirstGridPointInDegrees",
                                                    "longitudeOfFirstGridPointInDegrees", "jScansPositively", "units"))

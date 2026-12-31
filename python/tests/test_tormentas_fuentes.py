@@ -324,6 +324,17 @@ def test_del_indice_europeo_se_toma_el_campo_la_corrida_y_la_superficie():
         ecmwf.tramo(indice_europeo(levtype="pl"), "tp", CORRIDA)
 
 
+@pytest.mark.parametrize("dana", [lambda m: m[:len(m) // 2] + bytes(len(m) - len(m) // 2), lambda m: m[:-4] + bytes(4), lambda m: m + b"7777",
+                                  lambda m: m[:-9] + b"7777", lambda m: b"<htm" + m[4:]],
+                         ids=["la segunda mitad en blanco", "sin su final", "le sobra", "le falta un pedazo del medio", "empieza con otra cosa"])
+def test_un_mensaje_que_no_esta_entero_no_se_abre(dana):
+    """El 30 de diciembre de 2026, en una Mac, ``eccodes`` abrió sin quejarse un mensaje del europeo con la segunda mitad en blanco."""
+    with pytest.raises(FuenteError, match="GFS, agua: mensaje incompleto o dañado"):
+        gfs.leer(dana(grib(CORRIDA, 40)), "agua", CORRIDA, 6)
+    with pytest.raises(FuenteError, match="ECMWF, agua: mensaje incompleto o dañado"):
+        ecmwf.leer(dana(grib_europeo(40)), "agua", CORRIDA, 12)
+
+
 def grib_europeo(valor: float, **cambia) -> bytes:
     ec = pytest.importorskip("eccodes")
     g = ec.codes_grib_new_from_samples("regular_ll_sfc_grib2")

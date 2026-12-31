@@ -77,12 +77,21 @@ def tramo(indice: str, nombre: str) -> tuple[int, int]:
     raise FuenteError(f"GFS: el índice no trae «{busca}» ({len(lineas)} líneas)")
 
 
+def entero(contenido: bytes, de: str) -> bytes:
+    """El mensaje, si está de punta a punta: empieza en «GRIB», mide lo que él mismo dice y termina en «7777». ``eccodes`` abre sin quejarse uno al que
+    le falta la segunda mitad."""
+    dice = int.from_bytes(contenido[8:16], "big")
+    if (contenido[:4], dice, contenido[-4:]) != (b"GRIB", len(contenido), b"7777"):
+        raise FuenteError(f"{de}: mensaje incompleto o dañado: {len(contenido)} bytes, dice {dice}, empieza {contenido[:4]!r} y termina {contenido[-4:]!r}")
+    return contenido
+
+
 def leer(contenido: bytes, nombre: str, corrida: datetime, hora: int) -> np.ndarray:
     """Un campo recortado al Perú con margen. Comprueba corrida, grilla, que sea ese campo a esa hora, y los límites físicos: la copia de otro
     servidor puede traer un mensaje entero y bien hecho que no es el que se pidió."""
     import eccodes as ec
 
-    g = ec.codes_new_from_message(contenido)
+    g = ec.codes_new_from_message(entero(contenido, f"GFS, {nombre}"))
     try:
         dicho = tuple(ec.codes_get(g, k) for k in ("dataDate", "dataTime", "Ni", "Nj", "latitudeOfFirstGridPointInDegrees",
                                                    "longitudeOfFirstGridPointInDegrees", "jScansPositively"))
