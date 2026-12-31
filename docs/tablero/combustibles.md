@@ -16,7 +16,7 @@ Un flujo de n8n, en la computadora de un colega, lo baja, calcula las medianas y
 
 * **Frecuencia:** dos lecturas al día. Es un archivo de últimos precios, y más lecturas solo cargan el servicio.
 * **Qué pide.** Dos pedidos GET seguidos con el nodo HTTP Request de n8n, sin navegador, sin cookies propias ni claves: esa página y el Excel que ella enlaza.
-  El único encabezado que se le pone es el `User-Agent` de los lectores de este repositorio (`UA`, en `python/enso/fetch.py`), que nombra el proyecto y da un contacto.
+  El único encabezado que se le pone es `User-Agent: proyecto-datos-abiertos/1.0 (programa automatico)`, acordado entre los dos equipos el 30 de diciembre: sin cuenta, contacto ni dirección.
   `Accept`, `Accept-Encoding`, `Connection` y `Host` son los del programa.
 * **Si OSINERGMIN responde 403, el flujo se detiene.** No reintenta ni busca otra ruta; solo repite una vez si se corta la conexión y no hay respuesta. En la rama queda la última tabla, con sus fechas.
 * **La rama guarda su historial.** Cada lectura es un commit con padre, sin forzar la rama: con un solo commit, el vigilante no sabría desde cuándo

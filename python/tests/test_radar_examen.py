@@ -112,6 +112,13 @@ def test_si_la_lluvia_no_se_mueve_la_mezcla_se_da_cuenta():
     assert v["soloMover"][0] < -50 and v["sobreQuieta"][1][0] > -ex.PEOR and ex.habla({1: v}) == 1
 
 
+def test_la_marca_de_50_contada_a_mano():
+    """Cinco casos: marca dos (50 % y 80 %), llovió en uno de ellos y en uno que decía 49 %."""
+    r = ex._marcas(np.array([0.05, 0.2, 0.49, 0.5, 0.8]), np.array([False, False, True, False, True]))
+    assert (r["marcasDe50"], r["vistasPct"], r["dijoPct"], r["acertadasPct"]) == (2, 50, 65, 50)
+    assert r["tabla"] == [[5, 0, 1], [20, 0, 1], [49, 100, 1], [50, 0, 1], [80, 100, 1]]
+
+
 @pytest.mark.parametrize("dias, habla", [(7, 0), (8, 1)])
 def test_con_menos_de_8_dias_de_lluvia_no_hay_porcentaje(dias, habla):
     v = ex.puntua(casos_de(dias, True), None)

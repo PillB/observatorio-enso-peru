@@ -55,13 +55,18 @@ function cifraDeCambio(v, id, cortes) {
   return fmtNumber(Math.abs(v), suyos.some((c) => pasa(c, entero) !== pasa(c, comoSeVe(v))) ? 1 : 0);
 }
 const enDosSemanas = (v, serie, id, cortes) => `${Math.round(Math.abs(v)) ? `${v < 0 ? 'bajó' : 'subió'} ${cifraDeCambio(v, id, cortes)} %` : 'sin cambio'} en 2 sem al ${fechaCorta(hastaDe(cerrada(serie)))}`;
+/** Debajo de la cifra: hasta cuándo llega si ya es la suma desde noviembre; si no, cuánto va sumado. */
+function loSumado(x, serie) {
+  const { valor } = x.boletin && !x.desdeNov ? desdeInicio(serie) : {};
+  return x.desdeNov || (Number.isFinite(valor) ? `${fmtNumber(valor)} desde nov` : '');
+}
 export function ritmoDe(x, filas, cortes = CORTES) {
   const m = medidaQueCorre(x);
   if (!m) return { velocidad: '', acumulado: '' };
-  const serie = serieEn(m, indicadorDe(m, m.sitio || 'PE', filas), filas), t = crecimiento(serie, 2), suma = x.boletin ? desdeInicio(serie) : {};
+  const serie = serieEn(m, indicadorDe(m, m.sitio || 'PE', filas), filas), t = crecimiento(serie, 2);
   return {
     velocidad: !x.cambio?.delta && Number.isFinite(t.valor) && t.antes >= minimoDe(m.id, cortes) ? enDosSemanas(t.valor, serie, m.id, cortes) : '',
-    acumulado: Number.isFinite(suma.valor) ? `${fmtNumber(suma.valor)} desde nov` : '',
+    acumulado: loSumado(x, serie),
   };
 }
 /** Lo que tiene corte en este tema y no está en ninguno de sus números. Va a ``despues``: da color, se ve al abrir el tema y, en rojo, se nombra en la tarjeta. Sin esto

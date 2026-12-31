@@ -7,10 +7,13 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
+from datetime import timedelta
+from pathlib import Path
 
 import pytest
 from enso.tablero import ext_contraloria, ext_inei, ext_minem
-from enso.tablero.ext_base import HORAS_HECHO, FuenteCaida, desde_iso, horas, pedir_de
+from enso.tablero.ext_base import HORAS_HECHO, FuenteCaida, desde_iso, horas, iso, pedir_de
 from tests.test_tablero_externo import FIXTURES, contexto
 
 AHORA = "2026-12-26T00:30:00Z"
@@ -21,8 +24,13 @@ def _crudo(clave: str) -> str:
     return gzip.decompress((FIXTURES / f"{clave}.gz").read_bytes()).decode()
 
 
+def leida_antes(ahora: str = AHORA, horas: int = 1) -> dict:
+    """La memoria del robot tras una lectura de las normas del MINEM hecha esas horas antes. Las que halló no importan aquí."""
+    return {ext_minem.MEMORIA: {"leido": iso(desde_iso(ahora) - timedelta(hours=horas)), "normas": {}}}
+
+
 def _ctx(cambios: dict | None = None, ahora: str = AHORA):
-    ctx, base = contexto(ahora, estado={}), pedir_de(FIXTURES)
+    ctx, base = contexto(ahora, estado=leida_antes(ahora)), pedir_de(FIXTURES)
     ctx.pedir = lambda clave, url: (cambios or {})[clave].encode() if clave in (cambios or {}) else base(clave, url)
     return ctx
 
@@ -131,7 +139,7 @@ def test_una_terminacion_sin_lugar_cierra_la_unica_abierta_o_se_avisa(lugares, q
 
 
 def test_si_la_busqueda_no_responde_la_emergencia_sigue_con_la_fecha_de_su_ultima_lectura():
-    estado: dict = {}
+    estado = leida_antes()
 
     def lee(ahora: str, cambios=None):
         ctx = _ctx(cambios, ahora)
@@ -274,3 +282,28 @@ def test_el_informe_de_precios_se_baja_una_vez_y_vencido_lo_dice():
     ext_inei.precios(ctx)
     assert pedidas.count("inei-informe.pdf") == 1
     assert {i["estado"] for i in ext_inei.precios(_ctx(ahora="2027-01-10T00:00:00Z")).indicadores} == {"atrasado"}
+
+
+def test_las_medicinas_de_cada_periodo_cuentan_lugares_y_no_notas():
+    """Leídas a mano: Hualmay (16/12), Barranca y Trujillo (17/12), y Tumbes (16/11), que ya salió de los 30 días. Hualmay viene en las dos búsquedas."""
+    ctx = _ctx()
+    (pais,) = ext_contraloria.medicinas(ctx).indicadores
+    assert {p: x["valor"] for p, x in pais["periodos"].items()} == {"temporada": 4, "mes": 3, "semana": 0}
+    assert "minimo" not in pais["periodos"]["temporada"], "las dos búsquedas llegan a antes de noviembre"
+    otra = {**next(iter(ctx.estado[ext_contraloria.CGR.id]["notas"].values()))}
+    ctx.estado[ext_contraloria.CGR.id]["notas"] = {**ctx.estado[ext_contraloria.CGR.id]["notas"], "999": otra}
+    assert ext_contraloria.periodos(ctx.estado[ext_contraloria.CGR.id], ext_contraloria.dia_de(ctx.ahora))["temporada"]["valor"] == 4, "dos notas del mismo hospital son un lugar"
+
+
+def test_dos_notas_del_mismo_hospital_son_un_lugar_y_sin_hospital_cada_una_es_el_suyo():
+    def sitio(titulo, numero, donde="Tumbes"):
+        return ext_contraloria._sitio({"titulo": titulo, "texto": f"{donde}.- La Contraloría informó.", "enlace": f"https://www.gob.pe/institucion/contraloria/noticias/{numero}-x"})
+    uno = sitio("Hospital Regional: faltan medicinas", 111)
+    assert uno == sitio("HOSPITAL REGIONAL: siguen sin antibióticos", 222)
+    assert uno != sitio("Hospital Regional: faltan medicinas", 333, "Piura"), "el mismo nombre en otro departamento es otro"
+    assert sitio("Faltan medicinas en la región", 444) != sitio("Faltan medicinas en la región", 555)
+
+
+def test_el_robot_y_la_pantalla_reconocen_el_establecimiento_con_la_misma_regla():
+    js = (Path(__file__).resolve().parents[2] / "public/assets/js/tablero/temas.js").read_text(encoding="utf-8")
+    assert re.search(r"ESTABLECIMIENTO = /(.+)/i;", js)[1] == ext_contraloria._ESTABLECIMIENTO.pattern

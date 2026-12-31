@@ -28,7 +28,7 @@ Entre a `/admin/tablero.html` con la cuenta de su área. Funciona en el teléfon
 * En un hecho externo, **Nivel que dio la fuente** es el de la institución, no el suyo. Si no dio nivel, déjelo vacío.
 * Un hecho vencido se sigue viendo dos días, marcado como vencido.
 * Quien tiene el rol `admin` ve **Configuración**: cuánto vale cada dato y el orden de los peligros. Marque **Este orden salió de la votación** solo cuando sea cierto.
-* La hora del dato es cuándo se supo, no cuándo se escribe. Si no la toca, es la de ahora.
+* La hora del dato es cuándo se supo, no cuándo se escribe. Si no la toca, es la de ahora. En el Tablero se ve el dato más nuevo por esa hora: uno de antes queda solo en el historial.
 * No escriba nombres, documentos ni teléfonos de nadie.
 
 ## Si algo sale mal

@@ -193,7 +193,7 @@ function b64(str) {
 
 /** Manda un correo. Devuelve {ok, detail, sure}: ``sure``, que hubo respuesta y no fue «enviado» (sin respuesta, quizá salió). Si falla, deja ``detail`` en el registro de la función (Cloudflare →
  * Workers y Pages → enso-peru → Registros en tiempo real), sin direcciones: la página solo dice que no se pudo. */
-async function sendMail(env, { to, kind, key, site: base }) {
+export async function sendMail(env, { to, kind, key, site: base }) {
   const how = mailer(env);
   const msg = siteMail(kind, key, base);
   let detail = '';

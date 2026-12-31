@@ -27,7 +27,7 @@ Entre a `/admin/tablero.html` con la cuenta de su área. Funciona en el teléfon
 * **Clientes sin atender** vacío quiere decir «no se sabe». Escriba 0 solo si nadie se quedó sin atención.
 * Una agencia puede estar bien por dentro y no poder abrir porque no se llega: eso va en la pestaña **Entorno de la sede**, que vale 6 horas.
 * **Mire esto antes de guardar** señala un valor raro, como una fecha que ya pasó. Corríjalo o toque **Está bien: guardar así**.
-* La hora del dato es cuándo se supo, no cuándo se escribe. Si no la toca, es la de ahora.
+* La hora del dato es cuándo se supo, no cuándo se escribe. Si no la toca, es la de ahora. En el Tablero se ve el dato más nuevo por esa hora: uno de antes queda solo en el historial.
 * No escriba nombres, documentos ni teléfonos de nadie.
 
 ## Si algo sale mal

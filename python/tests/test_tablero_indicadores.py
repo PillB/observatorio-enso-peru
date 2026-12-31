@@ -113,7 +113,7 @@ def test_comparar_no_guarda_nada_hasta_quedarse_con_uno(abre):  # noqa: F811
     expect(barra).to_contain_text("Diseño 1 de 6")
     expect(page.locator("[data-prueba='1']")).to_be_focused()
     page.keyboard.press("Enter")
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-desglose tb-con-desglose")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-desglose tb-cabe tb-con-desglose")
     expect(page.locator("[data-prueba='1']")).to_be_focused()
     assert _guardada(page) is None
     page.get_by_role("button", name="Volver al mío").click()
@@ -123,7 +123,7 @@ def test_comparar_no_guarda_nada_hasta_quedarse_con_uno(abre):  # noqa: F811
     page.get_by_role("button", name="Quedarme con este").click()
     expect(barra).to_have_count(0)
     page.reload()
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-cabe")
     expect(page.locator(".tb-personal")).to_contain_text("diseño «Tabla por departamento»")
 
 
@@ -228,13 +228,14 @@ def test_con_el_semaforo_la_pantalla_y_la_sala_siguen_cabiendo(abre, dia_real, a
 
 
 @pytest.mark.browser
-def test_en_la_sala_las_muertes_de_cada_enfermedad_van_en_un_renglon(abre, dia_real):  # noqa: F811
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_en_la_sala_las_muertes_de_cada_enfermedad_van_en_un_renglon(abre, dia_real, request, letra):  # noqa: F811
     """Partidas, «3218» y «muertes» se leen de lejos como dos datos, y con cuatro cifras apenas caben."""
     docs = _con_dengue_en_alza(dia_real)
     for i in docs["externo"]["indicadores"]:
         if i["id"] in ("dengue-muertes:PE", "leptospirosis-muertes:PE", "diarreas-muertes:PE"):
             i["valor"] = 3218
-    page, _ = abre(docs, ancho=1920, alto=1080)
+    page, _ = abre(docs, ancho=1920, alto=1080, nav=request.getfixturevalue(letra))
     _en_sala(page)
     alto = "(l) => l.filter((e) => e.offsetHeight).map((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).fontSize))"
     renglones = page.locator(".tb-kpi-b .tb-muertes").evaluate_all(alto)
@@ -252,7 +253,7 @@ def test_la_sala_y_el_papel_no_siguen_ni_el_diseno_ni_los_numeros_propios(abre):
     expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-temas")
     assert page.evaluate(NUMEROS) == de_siempre
     page.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
-    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-con-propios")
+    expect(page.locator("[data-pantalla='1'] .tb-p1")).to_have_class("tb-p1 tb-d-matriz tb-cabe tb-con-propios")
     _en_sala(page)
     expect(page.locator(".tb-mia")).to_have_count(0)
 

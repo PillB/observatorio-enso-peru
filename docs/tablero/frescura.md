@@ -23,6 +23,24 @@ El tablero intenta leer todo cada hora. Leer más seguido no trae nada más nuev
 
 Un corte de agua, un tramo cerrado o una emergencia que sigue abierta lleva la fecha en que empezó. No es un dato viejo.
 
+## Lo que va hasta hoy de cada enfermedad
+
+El número grande de una enfermedad en «Hoy» y en «Desde el 1 nov» es todo lo notificado desde el 1 de noviembre hasta el último corte de su fuente: lo de
+antes más lo nuevo. Como los últimos días aún se completan, la tarjeta dice «parcial».
+
+| Enfermedad | Hasta cuándo suma | De dónde sale |
+|---|---|---|
+| Dengue y leptospirosis | El día del corte del CDC, de lunes a viernes. El 29 de diciembre: 125 296 y 9 497 | `*-a-hoy:PE` ([código](../../python/enso/tablero/ext_a_hoy.py)) |
+| Diarreas, neumonía y respiratorias | El último sábado que publicó la sala, que sale una vez por semana | La historia por semana más `*-avance:PE` |
+
+Los porcentajes no usan ese total: comparan solo semanas completas. Debajo del total va la última semana publicada, con sus fechas.
+
+Al abrir el número, el dengue y la leptospirosis dicen cuántos casos son confirmados y cuántos probables, hasta hoy y en la última semana publicada.
+«Probable» es la palabra del CDC para el caso que muchos llaman sospechoso. Sale de la figura de tendencia de la misma sala, y solo se usa si los dos
+suman, semana por semana, lo mismo que su tabla. Con 1 a 4 personas de un tipo no se dan los números.
+
+La sala no da el dengue por día, solo por semana: el corte de cada día actualiza la semana en curso.
+
 ## Por qué una enfermedad muestra una semana más vieja que su fuente
 
 Los casos se notifican tarde: la última semana siempre sale más baja de lo que será. La pantalla da la última que ya tuvo tiempo de

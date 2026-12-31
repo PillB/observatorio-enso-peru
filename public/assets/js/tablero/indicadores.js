@@ -21,7 +21,7 @@ export const CLASES = [
   ['alerta', 'Alertas', 'Avisos y estados que dio una institución'],
   ['riesgo', 'Riesgos (KRI)', 'Lo que puede empeorar: conteos, modelos y criterios del equipo. No son avisos oficiales'],
   ['desempeno', 'Desempeño (KPI)', 'Cómo está lo propio y qué tan al día llegan los datos'],
-  ['metrica', 'Métricas', 'Cada medida que se lee, sin juzgarla'],
+  ['metrica', 'Métricas', 'Cada medida que se lee, sin juzgarla. La que no tiene historia muestra lo último, también si se elige un periodo'],
 ];
 
 // --- Avisos oficiales ---------------------------------------------------------------------------------------------
@@ -102,6 +102,7 @@ function chipDe(i) {
 
 /** Familias donde cada indicador se llama como un solo hecho o lugar: su fila lleva el nombre del conjunto. */
 const CONJUNTO = {
+  'agua-nota': 'Notas oficiales sobre el agua, una por una',
   'corte-imprevisto': 'Cortes de agua imprevistos, uno por uno', 'corte-programado': 'Cortes de agua programados, uno por uno', 'corte-anunciado': 'Cortes de agua anunciados, uno por uno', 'corte-desague': 'Cortes de desagüe, uno por uno',
   tramo: 'Vías cerradas, una por una', 'via-limitada': 'Vías con paso restringido, una por una', 'via-demora': 'Vías con demora, una por una', protesta: 'Protestas, una por una',
   'luz-sin-retorno': 'Cortes de luz sin hora de retorno, uno por uno', 'luz-otro': 'Otros cortes de luz, uno por uno',
@@ -122,12 +123,17 @@ function enSuTitulo(nombre, suyo) {
 /** De cada estación, su mayor del periodo. Lo de hoy va debajo. */
 const losPicos = (picos) => (picos.length ? html`<h3>El mayor de cada estación en el periodo</h3><ul>${picos.map((x) => html`<li><strong>${x.i.ambito.nombre}</strong>: ${dicePico(x)}</li>`)}</ul>` : '');
 
+/** Lugares, y no filas: una familia puede traer varias del mismo lugar. */
+function cuantosLugares(lista) {
+  const son = new Set(lista.map((i) => i.ambito.codigo || i.ambito.nombre)).size;
+  return son > 1 && `${fmtNumber(son)} lugares`;
+}
 function deFamilia(lista, grupo, { demo, t, filas, periodo }) {
   const vivos = hechos(lista), i = vivos[0] || [...lista].sort(mejor)[0], modelo = i.clase === 'modelo' ? ' (modelo)' : '';
   const suyo = enSuPeriodo(lista, filas, periodo), { titulo, ultimo } = enSuTitulo(CONJUNTO[i.familia] || nombreDe(i), suyo);
   return {
     id: `familia-${i.familia}`, clase: 'metrica', grupo, titulo: `${titulo}${modelo}`, chip: chipDe(i), hora: i.datosHasta, boletin: deBoletin(i), ejemplo: demo.externo && 'externo', origen: i.institucion,
-    texto: [suyo, dichoHechos(vivos) || [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.estado !== 'atrasado' && i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; ')].filter(Boolean).join(ultimo), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
+    texto: [suyo, dichoHechos(vivos) || [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.estado !== 'atrasado' && i.motivo, cuantosLugares(lista)].filter(Boolean).join('; ')].filter(Boolean).join(ultimo), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
     cuerpo: () => html`${losPicos(picosDe(lista, periodo))}${detalleDimension({ id: 'familia', lista, texto: '' }, t)}`,
   };
 }

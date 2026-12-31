@@ -40,14 +40,15 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
 | `inaigem-lagunas` | observado | 3 h | Datos públicos del visor del INAIGEM (`monitoreo-api.inaigem.gob.pe/api/public/`): el semáforo de las cinco lagunas glaciares con estación y, de cada una, su nivel y su umbral crítico |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
-| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel más nuevo de los dos que el centro de emergencias del MTC sube cada día a gob.pe, el de la mañana y el de la noche, cada uno en su página. El de la noche cuenta desde las 12:00 |
+| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel más nuevo de los dos que el centro de emergencias del MTC sube cada día a gob.pe, el de la mañana y el de la noche, cada uno en su página. El de la noche cuenta desde las 12:00. `vias:<departamento>` y `vias-provincia:<provincia>` cuentan todos los tramos del reporte, también las demoras de hace semanas que no se listan. Si el reporte escribe mal la provincia, se toma la de su distrito cuando en el departamento hay uno solo con ese nombre; si no alcanza, el tramo cuenta en su departamento como «Provincia sin precisar» |
 | `minem-emergencias`, `minem-emergencia` | reporte | 36 h; cada una, hasta que otra norma la termine o venza su plazo | Normas del MINEM en la búsqueda de gob.pe (RSS) |
 | `contraloria-medicinas`, `contraloria-faltantes` | reporte | 36 h; las notas, 30 días | Notas de la Contraloría en la misma búsqueda |
 | `ayuda-alimentaria`, `ayuda-alimentaria-lugares` | reporte | 36 h; las notas, 30 días | Notas del PAE, el INDECI y el MIDIS en la misma búsqueda: a qué lugares va la ayuda en alimentos |
 | `copernicus-inundado` | observado | 7 días | Copernicus GFM, servidor de mapas público (`geoserver.gfm.eodc.eu`): agua fuera de lo normal que ve el radar de Sentinel-1, contada por distrito en Piura |
 | `inei-precios` | reporte | 36 días | Informe mensual de precios del INEI, en PDF: alza anual en 26 ciudades |
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
-| `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura. Si el corte de la tabla anotado más tarde tiene más de 36 horas, se perdió una lectura: no se publican los anunciados y el robot avisa |
+| `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura. Si se juntan varios registros seguidos de una zona, `nivel.texto` dice también de cuándo a cuándo van y cuántos son («849 horas seguidas, del 01/12 09:00 al 05/01 18:00 en 2 registros»): la página no puede deducirlo. Si el corte de la tabla anotado más tarde tiene más de 36 horas, se perdió una lectura: no se publican los anunciados y el robot avisa |
+| `agua-notas` | reporte | 7 días cada nota | Solo si una empresa calla (la que `sunass-cortes` nombra en «No anotan»). Cuatro búsquedas en gob.pe (Vivienda, OTASS, ANA y Defensa) y, si la que calla es la EPS Grau, también las notas de ella. Salen las tres más nuevas que nombran ese departamento, o que son de su empresa, y hablan de una falta de agua o de que vuelva (`agua-nota`), con su título y su enlace. No suman a los cortes ni llevan color: una nota no dice las horas. Medida el 29 de diciembre de 2026 en las 100 notas de esa noche: halla las 11 que lo son y una de más, una capacitación que no nombra un departamento y por eso no sale. De las 25 de la EPS Grau, halla seis que hablan de una falta y se le escapan cinco que cuentan una avería sin decirlo. Si el título dice que el agua ya volvió, la nota no sale. Es la misma muestra con que se escribió la regla |
 | `osinergmin-luz`, `osinergmin-cortes` | reporte | 24 h sin un corte nuevo; cada uno, 72 h | Un pedido a OSINERGMIN en cada corrida, con los últimos 30 días (`ext_luz_directo.py`). Si no responde o cambia de forma, `cortes_luz.csv` de la rama `data-cortes-luz`, que escribe el flujo `n8n/cortes-luz` (PR 319): las cuentas cuentan las 24 horas que terminan con ella y salen atrasadas («Copia de las 24 horas hasta…»), la ficha dice «Copia con datos hasta…», y el reporte de la corrida, `tablero-luz-por-copia` |
 | `mtc-tramos` | reporte | mientras el tramo siga afectado | Del mismo libro: un hecho por vía nacional cerrada (`tramo`), con paso limitado (`via-limitada`) o restringida sin más detalle (`via-demora`, solo las de los últimos 7 días). De las dos primeras, también el tramo y la ruta alterna que escribe. Si el reporte se atrasa, la lista sigue hasta 72 h con su fecha |
 | `mtc-notas` | reporte | mientras el reporte dé el tramo por cerrado | Las nueve últimas notas de prensa del MTC, en `noticias.json` de gob.pe: las que nombran juntos los dos extremos de un tramo cerrado (`via-nota`) |
@@ -262,16 +263,25 @@ sin los repetidos ni los que la fuente retiró, y se listan uno por uno, una vez
 
 **La historia corta (`serie`).** Algunos indicadores traen sus semanas desde octubre, o sus días desde el 1 de noviembre, y los mismos de un año antes:
 dengue, leptospirosis, diarreas, respiratorias, neumonías, camas y agua. La forma está en el contrato y las reglas en `ext_serie`.
+
+La tabla de la sala diaria omite al departamento sin casos. Si falta uno que ya tenía 20 o más en el año, no se usa: sigue el corte anterior, con su fecha,
+y sale `tablero-fuente-caida` con el nombre del que falta. Sin esa regla, sus casos quedarían en cero y el país con menos.
+
 En enero la sala diaria deja de mostrar el año anterior: la última lectura de 2026 se guarda aparte y vale, con su corte, hasta que 2027 tenga una semana
-cerrada. Una semana leída antes de cumplir 14 días de cerrada no pasa por completa, y a los 28 días va como `null`; las de casos de dengue las completa la sala semanal.
+cerrada. Una semana leída antes de cumplir 14 días de cerrada no pasa por completa, y a los 28 días va como `null`; las de casos de dengue las completa la sala semanal. Las de leptospirosis, el
+Observatorio de Clima y Salud del CDC (`tools.lepto_cierre`, en `tablero-lento.yml`): 25 libros por edición, solo en enero y mientras falte una semana.
+De hospitalizados y muertes no hay otra fuente: `perdidas` dice qué semanas nadie va a completar, y el total desde noviembre se da sin ellas y las nombra («sin contar 13–26 dic»).
 
 **Los hechos desde noviembre (`acumula`).** El agua, la luz y las vías traen cuántos hechos empezaron cada día desde el 1 de noviembre, sin repetir: un corte que dura cuatro días cuenta
 uno. Salen de las tablas públicas de cada recolector (`ext_acumulado`), y lo anterior a ellas, de `data/tablero/series-referencia.json`. `totales`, en la `serie` de las camas, es cuántas
 camas había cada día. La luz empieza el 28 de noviembre y las vías cerradas el 20 de diciembre: antes no se guardaban.
 Cada cuenta termina en el último día completo que su tabla llegó a ver: los que faltan no son ceros, y `atraso` dice cuántos son. `juntos` son los registros de una sola falla del sistema eléctrico: cuentan en el total y no en el cambio.
 `avisos-lluvia:PE` trae `nuevos`, los avisos de lluvia por el día en que empezaron, y `rojos`, 1 en cada día en que algún distrito tuvo uno rojo: la suma son días y no avisos.
+`deptos` trae la misma cuenta en cada departamento, hasta el mismo día: `{"desde": "2026-12-01", "son": {"15": [22, 19, …]}}`. Sale solo de las tablas, sin la referencia: del agua se sabe por departamento desde el 1 de
+diciembre, y por eso `desde` puede ser posterior al del país. Un corte de luz que toca dos departamentos cuenta en los dos. El departamento de una vía sale de `vias_mtc.csv`; si esa tabla no llega, no va `deptos`.
 
-**La cifra ya calculada de un periodo (`periodos`).** Hay cifras que no salen de sumar ni de promediar días: el mayor caudal, o los lugares distintos que recibieron ayuda. Su lector las
+**La cifra ya calculada de un periodo (`periodos`).** Hay cifras que no salen de sumar ni de promediar días: el mayor caudal, o los lugares distintos que recibieron ayuda. También las del COEN, que
+cuentan cada emergencia por el día en que ocurrió, y los lugares con falta de medicinas, que cuentan una vez el mismo hospital. Su lector las
 manda hechas, cada una con `valor`, `desde` y `hasta`: `temporada` (desde el 1 de noviembre), `mes` (28 días) y `semana` (7). `minimo: true` se escribe «al menos», y `nota` (60 letras como
 máximo) va junto al valor: «sin confirmar». Un periodo que no se sabe no se manda, y la pantalla deja la última lectura. No llevan variación, porque no hay con qué comparar. Si una fila trae
 `periodos` y `serie`, manda `periodos`.
@@ -290,6 +300,9 @@ producto y lugar, y respeta el plazo que la norma diga. Una ampliación mueve es
 listan como atrasadas hasta 72 horas, con la fecha de la última lectura. Una norma que parece cambiar una
 emergencia y no se entiende se avisa durante siete días. Una declaratoria no dice que ya no haya gas. La escasez de un grifo o de
 una ciudad sin declaratoria no sale aquí: la cuentan la prensa y OSINERGMIN, y se registra a mano.
+
+**Cada producto por su lado (`abasto`).** La fila `combustible:PE` lleva además combustibles líquidos, GLP, gas natural y electricidad por separado, con sus
+emergencias, cómo fue cada día y las notas oficiales. Ninguna pantalla lo usa todavía. Qué mide cada cosa y qué no: [Servicios esenciales](servicios-esenciales.md).
 
 **Medicinas.** Las existencias por establecimiento (DIGEMID) rechazan la lectura automática y no se rodean. La Contraloría sí
 publica qué encontró en los pocos que visita: donde no hay nota no se sabe, y no se dice «abastecido». La regla lee el título y los
@@ -564,6 +577,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-luz-por-copia` | OSINERGMIN no respondió o cambió de forma, y los cortes de luz salieron de la copia del flujo `n8n/cortes-luz`. El sitio lo dice con su hora | Si se repite, leer el motivo: si cambió de forma, corregir `ext_luz_directo.py` |
 | `tablero-lagunas-por-memoria` | El INAIGEM no respondió o cambió de forma, y se muestran las lagunas que estaban altas, con su hora, hasta 72 horas. El motivo va entre corchetes | Si se repite, leer el motivo: si cambió de forma o de colores, corregir `ext_lagunas.py`; si no respondió, abrir su visor |
 | `tablero-laguna-nueva` | El INAIGEM vigila una laguna que el Tablero no conoce, y no se muestra | Agregarla en `ext_lagunas.py`, con su distrito |
+| `tablero-historia-no-cuadra` | Una lectura que debía completar la historia difiere más de 10 % de lo ya leído: no se usa, y pueden faltar semanas del año anterior | Comparar el libro del Observatorio con la sala diaria: si el CDC corrigió sus casos, revisar cuál vale; si cambió el formato, corregir `tools.lepto_cierre` |
 | `tablero-lista-atrasada` | La fuente respondió, pero su último reporte es viejo: sus hechos no se listan | Nada; si dura varios días, mirar si la fuente dejó de publicar |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
 | `tablero-reemplazo-sin-ver` | El SENAMHI reemplazó el mapa de hoy de un aviso de lluvia y el aviso nuevo no se ve; el viejo sigue contando | Mirar en la página de avisos del SENAMHI cuál lo reemplazó y por qué no se leyó. Puede haber un nivel de más |

@@ -377,3 +377,75 @@ def test_un_reporte_de_la_noche_mal_fechado_no_borra_el_ultimo_bueno():
     assert (ids["vias:PE"]["datosHasta"], ids["vias:PE"]["valor"]) == ("2026-12-26T17:00:00Z", 7) and "futura" in lectura.avisos[-1][1]
     ids, _, _ = _vias(CAIDO, ENLACE.format("27-12-26"), "2026-12-27T13:00:00Z", estado, noche=NOCHE.format("26-12-26"))
     assert ids["vias:PE"]["datosHasta"] == "2026-12-27T05:00:00Z"
+
+
+# --- Las sumas ------------------------------------------------------------------------------------------------------------
+
+def _conteo(lectura, familia: str) -> dict[str, tuple[int, int]]:
+    """Lugar → (interrumpidos, afectados), como los publica el robot."""
+    return {i["ambito"]["codigo"]: (i["valor"], i["denominador"]) for i in lectura.indicadores if i["id"].startswith(f"{familia}:")}
+
+
+def _suma(cuentas) -> tuple[int, int]:
+    return sum(c[0] for c in cuentas), sum(c[1] for c in cuentas)
+
+
+def _de(cuentas: dict, depto: str) -> list:
+    return [v for c, v in cuentas.items() if c.startswith(depto)]
+
+
+def _sin_provincia(unos: list, depto: str) -> list:
+    return [u for h, u in unos if h["codigo"].startswith(depto) and not h["provincia"]]
+
+
+@pytest.mark.parametrize("tabla", [CUERPO, CAIDO])
+def test_el_pais_sus_departamentos_sus_provincias_y_la_lista_dan_lo_mismo(tabla):
+    """El 30 de diciembre Piura decía 48 y sus provincias sumaban 9. Por la tabla y por el libro, la cuenta es una sola."""
+    estado: dict = {}
+    lectura = _vias(tabla, estado=estado)[1]
+    deptos, provincias = _conteo(lectura, "vias"), _conteo(lectura, "vias-provincia")
+    pais, unos = deptos.pop("PE"), [(h, (int(h["familia"] == "tramo"), 1)) for h in estado["mtc"]["hechos"]]
+    assert provincias and _suma(deptos.values()) == pais == _suma([u for _, u in unos])
+    assert {d: _suma(_de(provincias, d) + _sin_provincia(unos, d)) for d in deptos} == deptos
+
+
+@pytest.mark.parametrize(("celda", "provincia"), [
+    ("Piura\nAyabaca / Suyo", "2002"), ("Piura\nSullana / Querotillo", "2006"), ("Piura\nMorrropón / Santo Domingo", "2004"),
+    ("Piura\nMorrropón / Querotillo", ""), ("Piura", ""),
+])
+def test_con_un_nombre_mal_escrito_la_provincia_sale_del_otro_y_sin_ninguno_no_se_adivina(celda, provincia):
+    """Los tres primeros son del reporte del 30 de diciembre de 2026."""
+    assert ext_mtc._lugar(celda)[2] == provincia
+
+
+@pytest.mark.parametrize(("codigo", "nombres", "provincia"), [
+    ("2006", ("Sullana", "Querotillo"), "2006"), ("", ("Sullana", "Querotillo"), "2006"), ("1501", ("Sullana", "x"), "2006"), ("20", ("x", "y"), ""),
+])
+def test_la_provincia_de_la_tabla_sale_de_su_codigo_y_si_no_de_su_nombre(codigo, nombres, provincia):
+    fila = {"departamento": "Piura", "ubigeo": codigo, "provincia": nombres[0], "distrito": nombres[1]}
+    assert ext_mtc_tabla._provincia(fila) == provincia
+
+
+def test_un_reporte_guardado_sin_la_provincia_la_da_por_su_distrito():
+    hechos = [{"codigo": "200210", "familia": "tramo"}, {"codigo": "20", "familia": "via-demora"}]
+    assert ext_mtc.por_provincia(hechos) == {"2002": [1, 0]}
+
+
+@pytest.mark.parametrize("relato, dicho", [
+    ("Se realizó el relleno, habiéndose restablecido temporalmente un (01) carril, lo que permite el paso vehicular de manera restringida.", "un solo carril"),
+    ("La concesionaria habilitó el pase restringido, se mantiene el paso vehicular de manera controlada y por turnos, por lo que se recomienda precaución.", "no pasa todo el tránsito"),
+    ("El personal de mantenimiento trabaja por turnos en la limpieza. Se dio tránsito vehicular restringido.", ""),
+    ("Se restableció el pase en un carril.", "un solo carril"), ("Se restablecerá un carril en las próximas horas.", ""),
+    ("Paso vehicular restablecido con normalidad y el personal labora por turnos.", ""),
+    ("Se produjo erosión del carril derecho de la vía.", ""), ("Se habilitó ambos carriles.", "")])
+def test_un_carril_o_por_turnos_es_paso_limitado_y_no_solo_demora(relato, dicho):
+    """La Brea (Piura, km 1082+830) y Olmos (Lambayeque, km 103) salían entre las que solo demoran, el 30 de diciembre de 2026."""
+    assert ext_mtc._limite(f"Pérdida de plataforma\n{relato}") == dicho
+
+
+@pytest.mark.parametrize("ruta, departamento, nombre", [
+    ("PE-1N", "20", "Panamericana Norte"), ("PE-1N", "04", "Panamericana Sur"), ("PE-1S", "04", "Panamericana Sur"), ("PE-1S", "24", "Panamericana Norte"),
+    ("PE-1N", "15", "Panamericana Norte"), ("PE-1S", "15", "Panamericana Sur"), ("PE-1NJ", "14", "PE-1NJ"), ("", "14", "Vía nacional")])
+def test_chala_no_queda_en_la_panamericana_norte(ruta, departamento, nombre):
+    """El MTC escribió PE-1N en Chala (Arequipa); la 1N va de Lima a Tumbes."""
+    assert ext_mtc_tabla._via(ruta, departamento) == nombre

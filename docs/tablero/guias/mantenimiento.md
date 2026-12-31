@@ -20,7 +20,7 @@ Cada día, si nada cambió, toque **Sin cambios desde la última carga**, lea ca
 * Si la brigada todavía no fue, elija **Todavía no se evaluó**. «Sin daño» quiere decir que alguien lo revisó.
 * Si muchas agencias están sin daño, **Llenar las N que faltan** las guarda juntas. **Llenar las N que vencieron** hace lo mismo con las de ayer.
 * Lo que se confirmó tres veces seguidas sale aparte: lea todos sus campos y marque **Revisé cada campo y siguen igual**.
-* La hora del dato es cuándo se supo, no cuándo se escribe. Si no la toca, es la de ahora.
+* La hora del dato es cuándo se supo, no cuándo se escribe. Si no la toca, es la de ahora. En el Tablero se ve el dato más nuevo por esa hora: uno de antes queda solo en el historial.
 * No escriba nombres, documentos ni teléfonos de nadie.
 
 ## Si algo sale mal

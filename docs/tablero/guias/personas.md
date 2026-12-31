@@ -19,7 +19,7 @@ Entre a `/admin/tablero.html` con la cuenta de su área. Funciona en el teléfon
 * Vacío quiere decir «no se sabe». 0 quiere decir que alguien lo confirmó.
 * Si el total abarca a casi todo el departamento, el tablero no lo acepta porque señalaría a cada persona. Déjelo vacío y cuente a quienes faltan en **Ausentes**.
 * Con 1 a 4 personas en el departamento, llene solo la dotación.
-* La hora del dato es cuándo se supo, no cuándo se escribe. Si no la toca, es la de ahora.
+* La hora del dato es cuándo se supo, no cuándo se escribe. Si no la toca, es la de ahora. En el Tablero se ve el dato más nuevo por esa hora: uno de antes queda solo en el historial.
 * No escriba nombres, documentos ni teléfonos de nadie.
 
 ## Si algo sale mal
