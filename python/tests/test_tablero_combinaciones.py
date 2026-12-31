@@ -148,7 +148,7 @@ def test_falta_otro_dato_no_pisa_el_promedio(abre, request, dia_con_modelos):  #
 
 def test_el_ambar_de_fichas_se_distingue_sobre_el_gris_de_la_pagina(abre, request, dia_29):  # noqa: F811
     page = _abre(abre, dia_29, request, 1366, 768)
-    page.evaluate(_PON, _vista(diseno="certeza", estilo="fichas", modo="light", marcas=True, plegadas=["afuera"], periodo="semana"))
+    page.evaluate(_PON, _vista(diseno="certeza", estilo="fichas", modo="light", marcas=True, plegadas=["afuera"], periodo="semana", niveles={"servicios": {"metodo": "promedio", "pesos": {}}}))
     assert page.locator(".tb-luz-2 >> visible=true").count() > 0, "si no está a la vista, no se probó nada"
     assert [f for f in legible.no_se_leen(page) if "tb-luz-2" in f] == []
 
@@ -206,6 +206,10 @@ def test_lo_que_entra_sin_el_lugar_de_la_barra_se_ve_entero(abre, request, dia_2
     for diseno, estilo, periodo in itertools.product(["temas", "certeza", "columnas"], ESTILOS, PERIODOS):
         page.evaluate(_PON, _vista(diseno=diseno, estilo=estilo, periodo=periodo))
         vistas[diseno, estilo, periodo] = page.evaluate(_LISTA)
+    if ancho == 1920:  # ahí las tarjetas de una línea entran todas: con la letra más grande, unas entran y otras no
+        for estilo, periodo in itertools.product(ESTILOS, PERIODOS):
+            page.evaluate(_PON, _vista(estilo=estilo, periodo=periodo, lectura={"tamano": 115}))
+            vistas["temas, letra a 115 %", estilo, periodo] = page.evaluate(_LISTA)
     assert {k: (mal, v) for k, v in vistas.items() if (mal := _mal_reservada(v))} == {}
     assert set(map(_se_corre, vistas.values())) == {True, False}, "sin las dos clases de vista no se probó nada"
     assert ancho != 1920 or not _se_corre(vistas["temas", "prensa", "hoy"])
@@ -245,7 +249,11 @@ def test_si_solo_se_tapa_el_final_del_ultimo_tema_el_renglon_lo_dice(abre, reque
     """Con todos los títulos a la vista el renglón callaba, y al final de un tema puede haber un rojo. En GitHub pasaba con «Control» y «Hoy»."""
     page = _abre(abre, dia_29, request, 1920, 1080)
     page.evaluate(_PON, _vista(diseno="columnas", estilo="control", periodo="hoy"))
-    page.evaluate("() => document.querySelector('.tb-hoja:not([hidden]) .tb-tema:last-child').style.setProperty('padding-bottom', '45px', 'important')")
+    # Se agranda la última tarjeta hasta que la lista no entra por poco: así lo tapado es solo su final, con la letra que sea.
+    page.evaluate("""() => {
+      const ultimo = document.querySelector('.tb-hoja:not([hidden]) .tb-tema:last-child'), lista = ultimo.parentElement;
+      for (let mas = 45; mas < 800 && lista.scrollHeight - lista.clientHeight < 20; mas += 10) ultimo.style.setProperty('padding-bottom', `${mas}px`, 'important');
+    }""")
     page.set_viewport_size({"width": 1920, "height": 1079})
     resto, lista = page.locator(".tb-saltos .tb-sobra-abajo"), page.locator("[data-seccion='afuera'] .tb-temas")
     expect(resto).to_be_visible()
