@@ -12,7 +12,7 @@ para llevar más o menos texto: en el mínimo, solo el número principal, su tí
 | Completo | Lo de siempre: es el nivel de quien no toca nada, y no cambia ni un carácter |
 | Con detalle | Además, debajo de cada cifra, su nombre completo, qué cuenta y su fuente |
 
-En todos se dice lo que cambia el sentido de la cifra: «al menos», «parcial», «desde el», «prom.», «puede subir», lo que falta y por qué, lo atrasado y su fecha, «Proy.» y lo que está en rojo.
+En todos se dice lo que cambia el sentido de la cifra: «al menos», «parcial», «desde el», «prom.», «puede subir», lo que falta y por qué («sin dato de Piura», «sin UCI libre: Loreto»), lo atrasado y su fecha, «Proy.» y lo que está en rojo.
 
 | Paso | Qué se hizo | Prueba |
 |---|---|---|

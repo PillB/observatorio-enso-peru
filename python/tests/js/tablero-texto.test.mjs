@@ -15,7 +15,7 @@ const X = (mas) => ({ id: 'x', que: 'cortes de agua nuevos', certeza: 'ocurre', 
 const de = (numeros, texto) => String(tarjeta({ id: 'servicios', titulo: 'Servicios', numeros, despues: [], mas: [], color }, AHORA, { texto })).replace(/<small class="tb-comparado">.*?<\/small>|<p class="tb-solo-sala.*?<\/p>/g, '').replace(/<span class="(visually-hidden|tb-lejos)">.*?<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ');
 
 test('en lo esencial quedan la cifra, su título y su variación en %, y nada más', () => {
-  const x = X({ extra: '21 en curso hoy', velocidad: '−62 (−19 %) vs. sem. antes', aparte: { corto: 'sin dato de Piura', largo: '' } });
+  const x = X({ extra: '21 en curso hoy', velocidad: '−62 (−19 %) vs. sem. antes' });
   const ve = [1, 2, 3].map((n) => de([x], n));
   for (const h of ve) assert.match(h, /258 cortes de agua nuevos .*−19 %.*vs\. sem\. antes/);
   assert.deepEqual(ve.map((h) => [/−62/.test(h), /07:00/.test(h), /en curso/.test(h)]), [[false, false, false], [true, true, false], [true, true, true]]);
@@ -34,6 +34,7 @@ test('lo que cambia qué quiere decir la cifra se dice siempre', () => {
     [{ formula: { medida: 'camas' }, extra: 'lo más alto: Loreto' }, /Loreto/], [{ deSemana: true, extra: '6–12 dic' }, /6–12 dic/],
     [{ hay: false, grande: 's/d', extra: 'No llegó su fuente' }, /s\/d.*No llegó su fuente/], [{ viejo: true, extra: 'acumulado', hora: '2026-12-17T02:00:00Z' }, /16 dic/],
     [{ semaforo: dep(9) }, /9 dep\. en rojo/], [{ certeza: 'aviso', deAhora: true }, /Proy\. hoy/],
+    [{ aparte: { corto: 'sin dato de Piura (hay notas oficiales)', largo: '' } }, /sin dato de.*Piura/], [{ aparte: { corto: 'sin UCI libre: Loreto', largo: '' } }, /sin UCI libre: Loreto/],
   ];
   for (const n of [1, 2, 3, 4]) for (const [mas, dice] of casos) assert.match(de([X(mas)], n), dice, `en el nivel ${n}: ${JSON.stringify(mas)}`);
 });

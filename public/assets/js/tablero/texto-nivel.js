@@ -43,10 +43,10 @@ export function variacionDe(x, ahora) {
   return /\d %/.test(x.extra || '') && x.deSemana ? '' : porFlecha(x, ahora);
 }
 
-/** La cifra, su título y su variación. Sin las clases de enfermedad: sus renglones son para lo que aquí no va. */
-const esencial = (x, ahora) => ({ ...x, extra: junta(extraDe(x), x.sinFalla ? '' : variacionDe(x, ahora)), velocidad: '', aparte: null, acumulado: '', desdeNov: '', enSemana: '', variacion: null, fallecidos: null, boletin: false, tramo: x.boletin ? null : x.tramo, hora: x.viejo ? x.hora : null });
+/** La cifra, su título, su variación y lo que falta o ya no queda (``aparte``: «sin dato de Piura», «sin UCI libre: Loreto»). Sin las clases de enfermedad: sus renglones son para lo que aquí no va. */
+const esencial = (x, ahora) => ({ ...x, extra: junta(extraDe(x), x.sinFalla ? '' : variacionDe(x, ahora)), velocidad: '', acumulado: '', desdeNov: '', enSemana: '', variacion: null, fallecidos: null, boletin: false, tramo: x.boletin ? null : x.tramo, hora: x.viejo ? x.hora : null });
 /** Una enfermedad ya va en corto: solo se le quita el segundo porcentaje. */
-const breve = (x) => (x.boletin ? { ...x, ...(x.variacion && { variacion: { ...x.variacion, noviembre: null } }) } : { ...x, extra: extraDe(x), aparte: null });
+const breve = (x) => (x.boletin ? { ...x, ...(x.variacion && { variacion: { ...x.variacion, noviembre: null } }) } : { ...x, extra: extraDe(x) });
 /** En un renglón, lo breve también donde cabe lo entero. */
 const enRenglon = (x) => ({ ...x, corto: '', que: '', extra: x.breve, velocidad: '', hora: null, tramo: null, viejo: x.viejo || x.tramo?.atraso > 1 });
 /** Los pedazos de ``dice`` que ``ya`` no trae: lo mismo dos veces no es más detalle. */
