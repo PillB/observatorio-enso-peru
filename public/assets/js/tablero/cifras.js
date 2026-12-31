@@ -1,5 +1,5 @@
 // Cómo se dice un número y cómo se dice que cambió. Funciones puras, sin HTML.
-import { fmtNumber, NUM_LOCALE } from '../lib/format.js';
+import { fmtDecimales, fmtNumber } from '../lib/format.js';
 import { esFeriado } from './feriados.js';
 import { DIA, diaLima, HORA, MES, ms, reloj, sumaDias } from './tiempo.js';
 
@@ -16,7 +16,7 @@ const EN_UNO = [[/^cortes de agua imprevistos/, 'corte de agua imprevisto'], [/^
 export const enUno = ({ grande }, texto) => (grande === '1' ? EN_UNO.reduce((t, [varios, uno]) => t.replace(varios, uno), texto) : texto);
 /** Un precio va con sus céntimos y la moneda delante: «S/ 4,25», no «4,3 S/». */
 const SOLES = 'S/';
-export const enSoles = (v) => `${SOLES} ${v.toLocaleString(NUM_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const enSoles = (v) => `${SOLES} ${fmtDecimales(v, 2, 2)}`;
 function conUnidad(v, unidad) {
   if (unidad === SOLES) return enSoles(v);
   if (!unidad || unidad === 'nivel') return fmtNumber(v, 1);

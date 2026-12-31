@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import math
 
+import entre_todos
 import pytest
 from hypothesis import given, settings, strategies as st
 
@@ -28,8 +29,11 @@ def targets(tmp_path_factory):
 
 
 @pytest.fixture(scope="module")
-def results(targets):
-    return D.simulate(targets)
+def results(targets, tmp_path_factory):
+    """``D.simulate(targets)``, repartida entre los procesos que la piden."""
+    de = {t.id: t for t in targets}
+    assert len(de) == len(targets)
+    return sum(entre_todos.reparte(entre_todos.carpeta_comun(tmp_path_factory, "drift-sim-resultados"), de, lambda x: D.simulate([de[x]])), [])
 
 
 def _silent(results):

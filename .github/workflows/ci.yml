@@ -85,9 +85,15 @@ jobs:
         working-directory: python
         run: python -m pytest -q -n auto --dist worksteal -m "not browser" --durations=30
 
+  # En tres equipos: cada prueba cae en una sola parte (python/tests/partes.py) y «test» exige las tres. En uno tardaba de 43 a 64
+  # minutos el 30-12-2026. Prepararse cuesta poco más de un minuto por equipo (docs/rondas/2026-12-31-pruebas-mas-rapidas.md).
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 90  # el 30-12-2026 tardó de 43 a 64 según la máquina que tocara
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false  # si una parte falla, las otras dos igual dicen lo suyo
+      matrix:
+        parte: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
@@ -108,12 +114,12 @@ jobs:
       # accesibilidad (axe) van en el mismo equipo: aparte, el segundo gastaba casi todo en prepararse (T146).
       - name: Run browser suite with per-test diagnostics
         run: |
-          scripts/ci/browser-checks.sh -m browser --site-dir=../public -vv --durations=30 -o faulthandler_timeout=120 \
+          scripts/ci/browser-checks.sh -m browser --site-dir=../public --parte=${{ matrix.parte }}/3 -vv --durations=30 -o faulthandler_timeout=120 \
             --junitxml=test-results/browser.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: browser-results
+          name: browser-results-${{ matrix.parte }}
           path: python/test-results
           if-no-files-found: ignore
 
