@@ -21,7 +21,7 @@ La decisión: corregir el control y no el sitio. En las listas del SENAMHI de es
 
 Otras rutas:
 
-- Volver al tope de 600: Mi zona y el control coinciden otra vez, pero 251 distritos en naranja salen en rojo, 806 en amarillo salen en naranja, y el mapa pierde distritos.
+- Revertir el 545: Mi zona y el control coinciden otra vez, pero 251 distritos en naranja salen en rojo, 806 en amarillo salen en naranja, y el mapa pierde distritos. Volver solo al tope de 600 no alcanza: siguen distintos los 251.
 - Que el control acepte uno o dos niveles de diferencia: dejaría pasar un nivel de menos de verdad.
 - Que use la función de Mi zona: si esa función se equivoca, se equivocan los dos y nadie avisa.
 
