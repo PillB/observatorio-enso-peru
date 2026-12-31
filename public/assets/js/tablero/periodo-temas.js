@@ -192,13 +192,31 @@ function victimasEn(x, filas, p) {
   return { ...x, ...suyo, cambio: p.id === 'temporada' ? x.cambio : null, deHoy: x, tramo: { ...tramo, periodo: p.id }, largo: suyo.extra, donde: { ...donde, capa: capaDe(x), que: suyo.que, cuenta: false, reparte: true, nota } };
 }
 
+// --- Lo que el robot anota cada día ----------------------------------------------------------------------------------------------
+
+/** Los ríos y los avisos de huaico: su fuente solo da lo de ahora, y el robot anota cada día qué lugares están altos (ext_altos.py). */
+const ALTOS = {
+  rios: { familia: 'rio-umbral', que: 'estaciones de río que llegaron a naranja o rojo', corto: 'estaciones de río', dice: (rojos, naranjas) => `${rojos} llegaron a rojo y ${naranjas}, a naranja` },
+  quebradas: { familia: 'quebradas-distritos', que: 'distritos que tuvieron aviso de huaico naranja o rojo', corto: 'distritos con aviso', dice: (rojos, naranjas) => `${rojos} rojo, ${naranjas} naranja` },
+};
+/** Cuántos lugares distintos estuvieron altos en el periodo, o ``null`` si el documento no lo trae. */
+function altosEn(x, filas, p) {
+  const { familia, dice, ...nombre } = ALTOS[x.id] || {}, i = familia && filas.flatMap((f) => f.lista).find((y) => y.familia === familia && y.ambito.nivel === 'nacional'), suyo = i?.altos?.[p.id];
+  if (!suyo) return null;
+  const tramo = tramoEn({}, { periodos: i.altos }, filas, p.id), extra = juntos(suyo.minimo && 'al menos', dice(fmtNumber(suyo.rojos), fmtNumber(suyo.valor - suyo.rojos)), tramo.parcial && `desde ${fechaCorta(tramo.desde)}`);
+  const lugares = Object.entries(suyo.deptos).map(([codigo, valor]) => ({ codigo, depto: codigo, valor, que: `${fmtNumber(valor)} en el periodo, ${rangoDeDias(tramo)}`, hora: i.datosHasta, quien: i.institucion, enlace: i.enlace })).sort((a, b) => b.valor - a.valor);
+  const nota = `Cada lugar cuenta una vez, aunque haya estado alto varios días. El Tablero los anota desde el ${fechaCorta(i.altos.temporada.desde)}: su fuente no da los de antes.`;
+  return { ...x, ...nombre, lejos: nombre.corto, deHoy: x, certeza: 'ocurre', grande: fmtNumber(suyo.valor), hay: true, viejo: false, motivo: '', extra, breve: extra, largo: juntos(rangoDeDias(tramo), extra), cambio: null, tramo: { ...tramo, periodo: p.id },
+    donde: { capa: capaDe(x), que: nombre.que, lugares, porValor: true, cuenta: false, reparte: true, vacio: 'Ninguno en el periodo.', nota } };
+}
+
 /** ¿Es una foto de ahora? No lo son lo semanal, lo que ya dice su plazo («en 30 días»), una fórmula, que trae el suyo, ni lo del COEN, que suma desde una fecha. */
 const esDeAhora = (x) => x.hay && !(x.boletin || x.deSemana || x.formula || x.victimas) && !/\d+ (?:días|horas|h)\b|en \d{4}|en el año/.test(`${x.que} ${x.extra || ''}`);
 /** Un número en el periodo. El que no se suma ni se promedia (los avisos, los ríos) queda como hoy, y con ``deAhora`` lo dice. */
 export function numeroEn(x, filas, periodo) {
   const de = x.deHoy || x;
   if (periodo === 'hoy') return de;
-  const p = periodoDe(periodo), suyo = de.victimas ? victimasEn(de, filas, p) : null, cuenta = !suyo && cuentaDe(de, filas, p);
+  const p = periodoDe(periodo), suyo = de.victimas ? victimasEn(de, filas, p) : altosEn(de, filas, p), cuenta = !suyo && cuentaDe(de, filas, p);
   return suyo || (cuenta ? conTramo(de, cuenta, filas, p) : { ...de, soloHoy: true, deAhora: esDeAhora(de) });
 }
 /** ¿El número junta más de una semana? Entonces lo de la próxima se le suma: «120.850 · ≈ 25.833» parecía una caída. */

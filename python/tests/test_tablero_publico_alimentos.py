@@ -22,7 +22,7 @@ from tools import tablero_legible as legible
 DOC = json.loads((ROOT / "public/assets/tablero/alimentos/precios.json").read_text(encoding="utf-8"))
 EL_30 = datetime(2026, 12, 30, 15, tzinfo=timezone.utc)
 RUTA = "#/publico/alimentos"
-MENU = ["Cómo amaneció", "Alimentos", "Lo que viene", "Datos públicos"]
+MENU = ["Cómo amaneció", "Alimentos", "Combustibles", "Lo que viene", "Datos públicos"]
 
 
 def test_los_calculos_con_node():
@@ -60,7 +60,7 @@ def menu(page) -> list[str]:
 def test_sale_entre_las_dos_pantallas_y_se_va_y_se_vuelve_por_el_mismo_menu(pagina):
     page = pagina(sesion=True)
     page.locator(".tb-cab:visible nav a", has_text="Detalle").wait_for()  # la sesión llega después y completa el menú
-    completo = [*MENU[:3], "Detalle", "Indicadores", MENU[3]]
+    completo = [*MENU[:4], "Detalle", "Indicadores", MENU[4]]
     assert menu(page) == completo
     page.locator(".tb-cab:visible nav a", has_text="Lo que viene").click()
     page.locator(".tb-cab:visible nav a[aria-current=page]", has_text="Lo que viene").wait_for()

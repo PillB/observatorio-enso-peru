@@ -63,6 +63,10 @@ export const soloInternoDeEjemplo = ({ externo, interno }) => Boolean(interno?.d
 /** Lo interno que puede entrar, ordenar o contar entre lo de afuera: lo inventado, no. */
 export const internoQueCuenta = (docs) => (soloInternoDeEjemplo(docs) ? null : docs.interno);
 
+/** Los documentos sin lo interno inventado. Donde el servidor ya manda los indicadores de verdad, lo de ejemplo no se dibuja al lado: queda vacío, y cada parte
+ * dice que no tiene datos. Si lo de afuera también es de ejemplo, la página entera es una muestra y se queda como está. */
+export const sinInventado = (docs) => (docs.indicadores && soloInternoDeEjemplo(docs) ? { ...docs, interno: { ...docs.interno, demo: false, registros: [], faltantes: [] } } : docs);
+
 /** Lo que anotó el equipo: lo de verdad (``hechos``) y lo de ejemplo, que viene con lo interno. Nunca los dos: entre avisos de ejemplo no va un hecho de
  * verdad, ni al revés. Si lo oficial no llegó, lo anotado de verdad queda: es cuando más falta hace. */
 export function anotados(docs) {
