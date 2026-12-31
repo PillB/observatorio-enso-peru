@@ -3,8 +3,9 @@
 // que el MTC escribe junto a cada tramo cerrado, que llegan solas con el reporte del día.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { pideJson } from './cortes-geo.js';
+import { cerradasDe, cortesDe } from './desvios-cortes.js';
+import { vigentesDelMtc } from './desvios-mtc.js';
 import { DIA, diaLima, ms } from './tiempo.js';
-import { tramoDe } from './vias.js';
 
 /** Por lo que son, no por cómo las llame cada institución: rodear un punto dentro de la ciudad, llegar por otra carretera, o un servicio que se corta o cambia. */
 export const TIPOS = [['desvio', 'Desvíos', 'Desvío'], ['alterna', 'Rutas alternas', 'Ruta alterna'], ['contingencia', 'Contingencia', 'Contingencia']];
@@ -37,15 +38,13 @@ export function conTipo(tipos, id) {
   return quedan.length ? quedan : tipos;
 }
 
-const VIAS = new Set(['tramo', 'via-limitada', 'via-demora']);
 /** Las rutas alternas del reporte del MTC. Un tramo sin ruta alterna escrita no sale: no se propone una. */
 export function delMtc(filas) {
-  const fila = filas?.find((f) => f.id === 'transporte'), lista = [...(fila?.lista || []), ...(fila?.antiguos || [])];
-  const total = lista.find((i) => i.familia === 'vias' && i.ambito.codigo === 'PE');
-  return lista.filter((i) => VIAS.has(i.familia) && i.estado !== 'sin_dato').map((i) => ({ i, t: tramoDe(i) })).filter(({ t }) => t?.alterna).map(({ i, t }) => ({
+  const { lista, fecha, enlace } = vigentesDelMtc(filas);
+  return lista.filter(({ t }) => t.alterna).map(({ i, t }) => ({
     id: `mtc:${t.id}`, tipo: 'alterna', estado: 'indicada', lugar: `${t.via}, ${t.km}, ${t.lugar}`, codigo: t.codigo, porque: `Vía afectada por ${t.que}`,
-    sentidos: [{ hacia: t.entre ? `Tramo ${t.entre}` : 'La fuente no dice el sentido', por: t.alterna.split(/\s+-\s+/) }], vehiculos: '', emisor: 'MTC', fecha: diaLima(ms((total || i).datosHasta)),
-    tarde: i.estado === 'atrasado', enlace: total?.enlace || i.enlace || '', delDia: true,
+    sentidos: [{ hacia: t.entre ? `Tramo ${t.entre}` : 'La fuente no dice el sentido', por: t.alterna.split(/\s+-\s+/) }], vehiculos: '', emisor: 'MTC', fecha,
+    tarde: i.estado === 'atrasado', enlace, delDia: true,
     nota: 'Va como la escribió el MTC. No se revisó si en esa ruta hay otro cierre.',
   }));
 }
@@ -75,16 +74,25 @@ export const esDe = (ruta, codigo) => (codigo.length > 2 ? ruta.codigo === codig
 /** Si ya se buscó en ese lugar, cuándo, y qué quedó sin leer. */
 const loBuscado = (doc, donde) => ({ buscado: doc?.cobertura[donde] || '', falta: doc?.faltan?.[donde] || '' });
 /** Las rutas que se ven y tienen su carretera trazada, con su línea en las unidades del mapa. ``trazos``: assets/capas/desvios/trazos.json. */
-const lineasDe = (vistas, trazos) => vistas.filter((r) => trazos?.carretera[r.id]).map((ruta) => ({ ruta, d: trazos.carretera[ruta.id].d }));
+const lineasDe = (vistas, trazos) => vistas.filter((r) => trazos?.carretera[r.id]).map((ruta) => ({ ruta, d: trazos.carretera[ruta.id].d, cortes: ruta.cortes }));
 /** Lo que muestra la capa. ``donde``: el departamento que se mira o '' si es el país. ``doc`` null: la lista todavía no llega o falló. */
 export function rutasDe({ doc, falla }, filas, tipos, donde = '', trazos = null) {
-  const todas = [...delMtc(filas), ...(doc?.rutas || [])], aqui = todas.filter((r) => esDe(r, donde)), vistas = aqui.filter((r) => tipos.includes(r.tipo));
-  return { doc, falla, tipos, donde, todas, cuantas: cuenta(aqui), vistas, lineas: lineasDe(vistas, trazos), cierres: (doc?.cierres || []).filter((c) => esDe(c, donde)), deptos: porDepartamento(vistas), ...loBuscado(doc, donde) };
+  const cerradas = cerradasDe(filas, doc), todas = [...delMtc(filas), ...(doc?.rutas || [])].map((r) => ({ ...r, cortes: cortesDe(r, trazos, cerradas) }));
+  const aqui = todas.filter((r) => esDe(r, donde)), vistas = aqui.filter((r) => tipos.includes(r.tipo));
+  return { doc, falla, tipos, donde, todas, cuantas: cuenta(aqui), vistas, lineas: lineasDe(vistas, trazos), cerradas, cierres: cerradas.filter((c) => esDe(c, donde)), deptos: porDepartamento(vistas), ...loBuscado(doc, donde) };
 }
 
 /** Los puntos del mapa. En el país, uno por departamento; de cerca, uno por distrito o provincia con el cierre. Una ruta que solo pasa por el departamento va en la lista y no lleva marca. */
+const sitioDe = (codigo, pais) => pais.points[codigo] || pais.departments.find((d) => d.code === codigo.slice(0, 2))?.label;
 export function puntosDe({ vistas, donde }, pais) {
   const m = new Map(), claves = (r) => (donde ? [r.codigo].filter((c) => c.startsWith(donde)) : deptosDe(r));
   for (const r of vistas) for (const c of claves(r)) m.set(c, [...(m.get(c) || []), r]);
-  return [...m].map(([codigo, rutas]) => ({ codigo, rutas, xy: pais.points[codigo] || pais.departments.find((d) => d.code === codigo.slice(0, 2))?.label })).filter((p) => p.xy);
+  return [...m].map(([codigo, rutas]) => ({ codigo, rutas, xy: sitioDe(codigo, pais) })).filter((p) => p.xy);
+}
+
+/** Dónde va la cruz de cada vía cerrada: una por lugar, en el país también. */
+export function crucesDe({ cierres, donde }, pais) {
+  const m = new Map();
+  for (const c of cierres) if (c.codigo.startsWith(donde)) m.set(c.codigo, [...(m.get(c.codigo) || []), c]);
+  return [...m].map(([codigo, suyos]) => ({ codigo, suyos, xy: sitioDe(codigo, pais) })).filter((p) => p.xy);
 }

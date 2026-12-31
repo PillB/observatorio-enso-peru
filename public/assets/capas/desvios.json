@@ -1706,6 +1706,93 @@
    ],
    "aviso": "El plan no nombra una ruta alterna",
    "ojo": "El plan no nombra una ruta alterna. El río pasó ese nivel el 30 de diciembre; no se encontró si se cerraron los cuatro."
+  },
+  {
+   "id": "tum-01",
+   "tipo": "contingencia",
+   "estado": "limitada",
+   "lugar": "Puente Pariñas: puente aéreo entre Talara y Tumbes",
+   "codigo": "200701",
+   "pasa": [
+    "24"
+   ],
+   "porque": "El 29 de diciembre colapsó el puente Pariñas y Tumbes quedó sin paso por tierra hacia el sur",
+   "sentidos": [
+    {
+     "hacia": "Entre Talara y Tumbes",
+     "por": [
+      "Talara",
+      "Tumbes"
+     ]
+    }
+   ],
+   "vehiculos": "Personas varadas, en aeronaves de la Fuerza Aérea. Primero niños, mujeres, adultos mayores y emergencias de salud.",
+   "emisor": "Ministerio de Defensa",
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "exitosa-1230",
+    "infobae-1230_t"
+   ],
+   "aviso": "Solo para personas varadas, por prioridad",
+   "ojo": "No lleva vehículos y depende del clima. El Gobierno anunció además un traslado por mar en el buque BAP Pisco; no se encontró su horario ni si ya empezó."
+  },
+  {
+   "id": "tum-02",
+   "tipo": "contingencia",
+   "estado": "limitada",
+   "lugar": "Puente Pariñas: por mar, entre Talara y Lobitos o El Ñuro",
+   "codigo": "200701",
+   "pasa": [
+    "24"
+   ],
+   "porque": "El 29 de diciembre colapsó el puente Pariñas y Tumbes quedó sin paso por tierra hacia el sur",
+   "sentidos": [
+    {
+     "hacia": "Entre Piura y Tumbes",
+     "por": [
+      "Terminal pesquero de Talara",
+      "Lobitos o El Ñuro, por mar",
+      "Panamericana Norte"
+     ]
+    }
+   ],
+   "vehiculos": "Solo personas",
+   "emisor": "Pasajeros y prensa",
+   "oficial": false,
+   "fecha": "2026-12-30",
+   "fuentes": [
+    "larepublica-1230_t",
+    "nortesostenible-1230",
+    "infobae-1230_t"
+   ],
+   "aviso": "En botes locales; nadie confirmó que sean seguros",
+   "ojo": "Son embarcaciones de la zona, con un cobro de unos 40 soles por persona. El alcalde de Talara dijo que la Marina pondría una patrullera entre los dos puertos; no se encontró si ya opera. La ruta Costanera por tierra también está dañada.",
+   "nota": "No es una recomendación: es lo que la gente está usando."
+  },
+  {
+   "id": "cus-01",
+   "tipo": "alterna",
+   "estado": "abriendo",
+   "lugar": "Inkawasi, La Convención, sector Masuraqra",
+   "codigo": "080911",
+   "porque": "Un derrumbe en Masuraqra corta la vía de Inkawasi hacia Quillabamba y Cusco",
+   "sentidos": [
+    {
+     "hacia": "Entre Inkawasi y Quillabamba",
+     "por": [
+      "Paltaybamba",
+      "Pacupata"
+     ]
+    }
+   ],
+   "vehiculos": "La nota no lo dice",
+   "emisor": "Municipalidad Distrital de Inkawasi",
+   "fecha": "2026-12-10",
+   "fuentes": [
+    "inkawasi-1210"
+   ],
+   "aviso": "Camino vecinal en obras: pregunte antes de ir",
+   "ojo": "La municipalidad anunció el 10 de diciembre 46 días de trabajos en 12,9 km de este camino vecinal. No se encontró si ya se puede pasar en toda la ruta."
   }
  ],
  "cierres": [
@@ -1907,7 +1994,7 @@
    ]
   },
   {
-   "codigo": "2108",
+   "codigo": "210808",
    "lugar": "Santa Rosa, Melgar",
    "via": "PE-3S, km 1175",
    "estado": "cerrado",
@@ -2311,6 +2398,26 @@
    "medio": "La República",
    "fecha": "2026-12-11",
    "url": "https://larepublica.pe/sociedad/2026/12/11/17-carreteras-estan-bloqueadas-por-fuertes-lluvias-colapsos-en-puentes-y-protestas-de-mineros-963908"
+  },
+  "exitosa-1230": {
+   "medio": "Exitosa",
+   "fecha": "2026-12-30",
+   "url": "https://www.exitosanoticias.pe/exitosa-peru/mindef-activa-puente-aereo-evacuar-varados-tras-caida-puente-parinas-piura-n191533"
+  },
+  "infobae-1230_t": {
+   "medio": "Infobae",
+   "fecha": "2026-12-30",
+   "url": "https://www.infobae.com/peru/2026/12/30/alcalde-de-talara-confirma-apoyo-de-las-ffaa-con-un-puente-aereo-por-colapso-del-puente-parinas/"
+  },
+  "larepublica-1230_t": {
+   "medio": "La República",
+   "fecha": "2026-12-30",
+   "url": "https://larepublica.pe/sociedad/2026/12/30/pasajeros-viajan-en-botes-para-continuar-su-ruta-entre-piura-y-tumbes-tras-el-colapso-del-puente-parinas-415530"
+  },
+  "inkawasi-1210": {
+   "medio": "Municipalidad Distrital de Inkawasi",
+   "fecha": "2026-12-10",
+   "url": "https://www.gob.pe/institucion/muniinkawasi/noticias/1486862-inkawasi-no-se-detiene-habilitan-ruta-alterna-paltaybamba-pacupata-para-mantener-la-conectividad-vial"
   }
  }
 }

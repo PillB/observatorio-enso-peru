@@ -19,6 +19,7 @@ from test_tablero_personal import dia_real  # noqa: F401
 
 RAIZ = Path(__file__).resolve().parents[2]
 REALES = json.loads((RAIZ / "public/assets/capas/desvios.json").read_text(encoding="utf-8"))
+TRAZOS = json.loads((RAIZ / "public/assets/capas/desvios/trazos.json").read_text(encoding="utf-8"))
 LISTA = "**/assets/capas/desvios.json"
 BOTON, MAPA, DIALOGO = "[data-desvios]", "[data-aparte='mapa']", "#detalle[open]"
 
@@ -99,7 +100,7 @@ def test_los_tipos_filtran_la_lista_y_las_marcas_y_el_ultimo_no_se_apaga(con_rut
     _tipo(page, "alterna").click()
     _tipo(page, "contingencia").click()
     assert lugares.all_inner_texts() == ["Puente Inventado", "Óvalo Inventado"]
-    assert page.locator(".tb-desvios > g").count() == 2
+    assert page.locator(".tb-desvios > g:not(.tb-cierre)").count() == 2
     _tipo(page, "desvio").click()
     assert _tipo(page, "desvio").get_attribute("aria-pressed") == "true" and lugares.count() == 2
     _tipo(page, "contingencia").click()
@@ -141,7 +142,7 @@ def test_la_ventana_de_una_ruta_trae_sus_datos_y_la_advertencia_primero(con_ruta
         assert trozo in texto, trozo
     enlaces = page.locator(f"{DIALOGO} a")
     assert enlaces.evaluate_all("l => l.map(a => [a.href, a.target, a.rel])") == [
-        [u, "_blank", "noopener noreferrer"] for u in ("https://x.pe/nota", "https://x.pe/mapa")]
+        [u, "_blank", "noopener noreferrer"] for u in ("https://x.pe/mapa", "https://x.pe/nota")]
     _cierra(page)
 
 
@@ -198,7 +199,7 @@ def test_en_un_telefono_todo_se_puede_tocar_y_nada_se_sale(con_rutas):
     page = con_rutas(REALES, "15", ancho=390, alto=844)
     ancho = "document.documentElement.scrollWidth <= innerWidth"
     assert page.evaluate(ancho)
-    altos = page.locator(f"{BOTON}, [data-tiporuta], .tb-rutas button, .tb-mapa-l > .tb-link").evaluate_all("l => l.map(e => [e.textContent.trim().slice(0, 30), e.getBoundingClientRect().height])")
+    altos = page.locator(f"{BOTON}, [data-tiporuta], .tb-rutas button, .tb-mapa-l > .tb-link").evaluate_all("l => l.filter(e => e.offsetParent).map(e => [e.textContent.trim().slice(0, 30), e.getBoundingClientRect().height])")
     assert [a for a in altos if a[1] < 44] == []
     page.locator(".tb-rutas [data-ruta]").first.click()
     assert page.locator("#detalle .tb-dialogo-cuerpo").evaluate("e => e.scrollWidth <= e.clientWidth")
@@ -225,7 +226,7 @@ def test_cada_ruta_y_cada_cierre_publicados_se_abren(con_rutas, ancho, alto):
             page.locator(".tb-mapa-l > [data-rutas]").click()
     _cierra(page)
     page.locator(".tb-mapa-l > [data-cierres]").click()
-    assert page.locator(f"{DIALOGO} tbody tr").count() == len(REALES["cierres"])
+    assert page.locator(f"{DIALOGO} tbody tr").count() >= len(REALES["cierres"])
 
 
 @pytest.mark.browser
@@ -234,7 +235,7 @@ def test_las_marcas_se_leen_y_no_llevan_un_color_de_nivel(con_rutas, tema):
     page = con_rutas()
     page.evaluate("t => { document.documentElement.dataset.theme = t; }", tema)
     v = page.evaluate("""() => { const c = (s, p) => getComputedStyle(document.querySelector(s))[p], raiz = getComputedStyle(document.documentElement);
-      return { rombo: c('.tb-desvios path', 'fill'), cifra: c('.tb-desvios text', 'fill'), texto: c('.tb-mapa-l h3', 'color') }; }""")
+      return { rombo: c('.tb-desvios > g[data-depto] path', 'fill'), cifra: c('.tb-desvios text', 'fill'), texto: c('.tb-mapa-l h3', 'color') }; }""")
     a, b, c = (_rgb("rgba(" + ",".join([*re.findall(r"[\d.]+", v[k])[:3], "1)"])) for k in ("rombo", "cifra", "texto"))
     assert _contrast(a, b) >= 4.5 and a == c, v
 
@@ -247,3 +248,167 @@ def test_en_modo_sala_se_ve_que_una_marca_no_es_un_cierre_de_hoy(con_rutas):
     assert pie.is_visible() and "No indican que hoy haya un cierre" in pie.inner_text()
     abajo, tarjeta = pie.evaluate("e => [e.getBoundingClientRect().bottom, e.closest('.tb-panel').getBoundingClientRect().bottom]")
     assert abajo <= min(tarjeta, 1080)
+
+
+# --- El plano de cada desvío ---------------------------------------------------------------------------------------------
+
+VIAS = "[data-plano] .tb-plano-caja"
+
+
+def _abre_ruta(page, id_: str) -> None:
+    """Desde la lista de todo el país, como la abre una persona."""
+    page.locator(".tb-mapa-l > [data-rutas]").click()
+    page.locator(f"{DIALOGO} [data-ruta='{id_}']").first.click()
+
+
+def _zoom(page) -> int:
+    return int(re.search(r"tb-zoom-(\d)", page.locator(".tb-plano-svg").get_attribute("class"))[1])
+
+
+def _toca_cada_sentido(page, id_: str) -> None:
+    lados = page.locator(f"{DIALOGO} [data-lado]:not([data-lado='-1'])").count()
+    assert page.locator(f"{DIALOGO} .tb-l").count() == max(lados, 1), id_
+    for k in range(lados if lados > 1 else 0):
+        page.locator(f"[data-lado='{k}']").click()
+        assert page.locator(f"[data-lado='{k}']").get_attribute("aria-pressed") == "true"
+        assert [page.locator(x).count() for x in (".tb-l.tb-atras", ".tb-calles li")] == [lados - 1, 1], id_
+
+
+def _acerca_y_aleja(page, id_: str) -> None:
+    ancho = lambda: page.locator(".tb-plano-svg").evaluate("e => e.getBoundingClientRect().width")  # noqa: E731
+    antes, medida = _zoom(page), ancho()
+    page.locator("[data-acerca='1']").click()
+    assert _zoom(page) == antes + 1 and ancho() > medida * 1.4, id_
+    assert page.evaluate("document.activeElement.dataset.acerca") == "1", "el foco se pierde al volver a dibujar"
+    page.locator("[data-acerca='-1']").click()
+    assert _zoom(page) == antes
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(390, 844), (1366, 768)])
+def test_cada_plano_publicado_se_dibuja_y_todos_sus_botones_hacen_algo(con_rutas, ancho, alto):
+    page = con_rutas(REALES, ancho=ancho, alto=alto)
+    errores = []
+    page.on("pageerror", lambda e: errores.append(str(e)))
+    for id_ in [*TRAZOS["ciudad"], *TRAZOS["carretera"]]:
+        _abre_ruta(page, id_)
+        page.wait_for_selector(VIAS)
+        _toca_cada_sentido(page, id_)
+        _acerca_y_aleja(page, id_)
+        assert page.locator("#detalle .tb-dialogo-cuerpo").evaluate("e => e.scrollWidth <= e.clientWidth"), id_
+        _cierra(page)
+    assert errores == []
+
+
+@pytest.mark.browser
+def test_el_plano_de_lima_abre_cada_desvio_desde_su_punto_y_desde_su_nombre(con_rutas):
+    page = con_rutas(REALES, "15")
+    ids = list(TRAZOS["ciudad"])
+    for donde in ("[data-plano] .tb-plano-lista button", ".tb-plano-rutas > g"):
+        for id_ in ids:
+            page.locator(".tb-mapa-l > [data-planolima]").click()
+            page.wait_for_selector(".tb-plano-rutas")
+            assert page.locator(donde).count() == len(ids) == 19
+            if donde.startswith("."):
+                page.locator(f"{donde}[data-ruta='{id_}'] circle").first.dispatch_event("click")
+            else:
+                page.locator(f"{donde}[data-ruta='{id_}']").click()
+            page.wait_for_selector(f"[data-plano='{id_}'] .tb-l")
+            _cierra(page)
+    page.locator(".tb-mapa-l > [data-planolima]").click()
+    page.locator(".tb-plano-rutas > g[data-ruta='atu-higuereta'] circle").click()  # con el puntero de verdad
+    page.wait_for_selector("[data-plano='atu-higuereta'] .tb-l")
+    _cierra(page)
+    page.locator(".tb-mapa-l > [data-planolima]").click()
+    page.locator(f"{DIALOGO} [data-rutas='15']").click()
+    assert page.locator(f"{DIALOGO} table").count() == 1
+
+
+@pytest.mark.browser
+def test_la_carretera_del_mapa_se_toca_y_se_apaga_con_su_tipo(con_rutas):
+    page = con_rutas(REALES)
+    lineas = page.locator(f"{MAPA} .tb-carretera")
+    page.wait_for_selector(f"{MAPA} .tb-carretera", state="attached")
+    assert set(lineas.evaluate_all("l => l.map(e => e.dataset.ruta)")) == set(TRAZOS["carretera"])
+    punto = page.locator(f"{MAPA} .tb-carretera[data-ruta='aqp-01'] .tb-via").evaluate("""e => { const m = e.getScreenCTM();
+      for (let k = 1; k < 200; k += 1) { const p = e.getPointAtLength(e.getTotalLength() * k / 200).matrixTransform(m);
+        if (document.elementFromPoint(p.x, p.y)?.closest('.tb-carretera')?.dataset.ruta === 'aqp-01') return [p.x, p.y]; } return null; }""")
+    page.mouse.click(*punto)
+    page.wait_for_selector("[data-plano='aqp-01'] .tb-l")
+    assert "Panamericana Sur, entre Atico y Ocoña" in page.locator(DIALOGO).inner_text()
+    _cierra(page)
+    _tipo(page, "alterna").click()
+    assert lineas.count() == 0
+    _tipo(page, "alterna").click()
+    assert lineas.count() == len(TRAZOS["carretera"])
+
+
+@pytest.mark.browser
+def test_si_el_plano_no_llega_se_dice_y_el_boton_lo_vuelve_a_pedir(con_rutas):
+    page = con_rutas(REALES)
+    pedidos = []
+    plano = "**/capas/desvios/atu-angamos.json"
+    page.route(plano, lambda r: (pedidos.append(1), r.fulfill(status=503, body="")))
+    _abre_ruta(page, "atu-angamos")
+    page.wait_for_selector("[data-otravez]")
+    page.wait_for_timeout(300)
+    assert len(pedidos) == 1 and "Av. Angamos" in page.locator(DIALOGO).inner_text()  # las calles escritas siguen ahí
+    page.unroute(plano)
+    page.locator("[data-otravez]").click()
+    page.wait_for_selector(VIAS)
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("tema", ["light", "dark"])
+def test_las_lineas_del_plano_se_ven_y_se_distinguen_sin_el_color(con_rutas, tema):
+    page = con_rutas(REALES)
+    page.evaluate("t => { document.documentElement.dataset.theme = t; }", tema)
+    _abre_ruta(page, "atu-higuereta")
+    page.wait_for_selector(VIAS)
+    v = page.evaluate("""() => { const e = (s) => getComputedStyle(document.querySelector(s));
+      return { fondo: e('.tb-plano-caja').backgroundColor, lineas: [0, 1, 2, 3].map((k) => [e(`.tb-l${k} .tb-via`).stroke, e(`.tb-l${k} .tb-via`).strokeDasharray]), rotulo: [e('.tb-rotulo').fill, e('.tb-rotulo').stroke] }; }""")
+    color = lambda c: _rgb("rgba(" + ",".join([*re.findall(r"[\d.]+", c)[:3], "1)"]))  # noqa: E731
+    assert [k for k, (c, _) in enumerate(v["lineas"]) if _contrast(color(c), color(v["fondo"])) < 3] == [], v
+    assert _contrast(color(v["rotulo"][0]), color(v["rotulo"][1])) >= 4.5, v
+    assert len({c for c, _ in v["lineas"]}) == 4 and len({r for _, r in v["lineas"]}) >= 3, v
+
+
+# --- Las vías cerradas, junto a las rutas ------------------------------------------------------------------------------------
+
+
+@pytest.mark.browser
+def test_las_vias_cerradas_se_ven_con_las_rutas_y_se_prenden_y_apagan_solas(con_rutas):
+    page = con_rutas(REALES)
+    page.wait_for_selector(f"{MAPA} .tb-carretera", state="attached")
+    boton, cruces, marcas = page.locator("[data-vercierres]"), page.locator(f"{MAPA} .tb-cierre"), page.locator(f"{MAPA} .tb-desvios > g[data-depto]")
+    ve = lambda: (boton.get_attribute("aria-pressed"), cruces.count(), marcas.count())  # noqa: E731
+    _, n, antes = ve()
+    assert n >= 20 and antes >= 20
+    boton.click()
+    assert ve() == ("false", 0, antes)
+    boton.click()
+    assert ve() == ("true", n, antes)
+    for t in ("desvio", "alterna"):  # y las rutas se apagan sin llevarse las cruces
+        _tipo(page, t).click()
+    assert (cruces.count(), page.locator(f"{MAPA} .tb-carretera").count()) == (n, 0)
+
+
+@pytest.mark.browser
+def test_de_la_cruz_a_su_cierre_y_de_ahi_a_la_ruta_que_lo_rodea(con_rutas):
+    page = con_rutas(REALES, "04")
+    page.locator(f"{MAPA} .tb-cierre[data-cierres='040303'] .tb-aspa").click()
+    texto = page.locator(DIALOGO).inner_text()
+    assert "Vías cerradas y por dónde ir: Arequipa" in texto and "Ruta alterna: Lima → Ica" in texto
+    page.locator(f"{DIALOGO} [data-ruta='aqp-01']").click()
+    page.wait_for_selector("[data-plano='aqp-01'] .tb-l")
+
+
+@pytest.mark.browser
+def test_la_ruta_cortada_lo_dice_en_la_ventana_y_en_su_plano(con_rutas):
+    page = con_rutas(REALES)
+    _abre_ruta(page, "pun-02")
+    page.wait_for_selector("[data-plano='pun-02'] .tb-cierre")
+    assert "Esta ruta también tiene un cierre" in page.locator(DIALOGO).inner_text()
+    lejos = page.locator("[data-plano='pun-02']").evaluate("""e => { const v = e.querySelector('.tb-via'), c = e.querySelector('.tb-aspa').getBoundingClientRect(), m = v.getScreenCTM();
+      let d = Infinity; for (let k = 0; k <= 800; k += 1) { const p = v.getPointAtLength(v.getTotalLength() * k / 800).matrixTransform(m); d = Math.min(d, Math.hypot(p.x - c.x - c.width / 2, p.y - c.y - c.height / 2)); } return d; }""")
+    assert lejos < 30, "la cruz va en el centro del distrito, junto a la línea"

@@ -61,8 +61,8 @@ test('en el país va una marca por departamento; de cerca, una por lugar, y las 
   const pais = puntosDe(rutasDe(LISTO, [], TODOS), PAIS), lima = puntosDe(rutasDe(LISTO, [], TODOS, '15'), PAIS);
   assert.deepEqual(pais.map((p) => [p.codigo, p.rutas.length]), [['15', 3], ['07', 1]]);
   assert.deepEqual(lima.map((p) => [p.codigo, p.xy]), [['150101', PAIS.points['150101']], ['1501', PAIS.points['1501']]]);
-  assert.match(dibujaDesvios(pais, '', 500).toString(), /<g data-depto="15"><title>Lima: 3 rutas/);
-  assert.match(dibujaDesvios(lima, '15', 60).toString(), /<g data-ruta="x">[\s\S]*<g data-rutas="1501"><title>Óvalo Inventado; Línea inventada/);
+  assert.match(dibujaDesvios({ puntos: pais, donde: '', ancho: 500 }).toString(), /<g data-depto="15"><title>Lima: 3 rutas/);
+  assert.match(dibujaDesvios({ puntos: lima, donde: '15', ancho: 60 }).toString(), /<g data-ruta="x">[\s\S]*<g data-rutas="1501"><title>Óvalo Inventado; Línea inventada/);
 });
 
 test('sin rutas se dice por qué: no se buscó, se buscó y no hay, no cargó o está cargando', () => {
@@ -73,13 +73,13 @@ test('sin rutas se dice por qué: no se buscó, se buscó y no hay, no cargó o 
   assert.match(dice({ doc: null, falla: false }, ''), /Cargando las rutas/);
 });
 
-test('si se buscó y no hay, se dice qué quedó sin leer y se ofrecen los cierres que no tienen desvío', () => {
+test('si se buscó y no hay, se dice qué quedó sin leer y se ofrecen las vías cerradas', () => {
   const d = rutasDe(LISTO, [], TODOS, '20'), h = listaDesvios({ desvios: d }, AHORA);
-  assert.match(texto(h), /Última búsqueda: 29 dic\. Falta un plano inventado\. 1 cierre sin desvío publicado/);
+  assert.match(texto(h), /Última búsqueda: 29 dic\. Falta un plano inventado\. Ver 1 vía cerrada/);
   assert.match(h.toString(), /data-cierres="20"/);
   assert.deepEqual(['24', '15'].map((x) => rutasDe(LISTO, [], TODOS, x).cierres.length), [1, 0], 'el que deja aislado a otro departamento también sale ahí');
   const t = texto(tablaCierres(d, '20', AHORA));
-  for (const trozo of ['Puente Caído Inventado', 'Vía Falsa, km 1', 'Cerrado', 'No se encontró un desvío publicado', 'Eso no prueba que no exista']) assert.ok(t.includes(trozo), trozo);
+  for (const trozo of ['Puente Caído Inventado', 'Vía Falsa, km 1', 'Cerrado', 'No se encontró', 'Eso no prueba que no exista']) assert.ok(t.includes(trozo), trozo);
   assert.match(tablaCierres(d, '20', AHORA + 5 * 864e5).toString(), /tb-atrasado">Puede haber cambiado/, 'con el color de lo atrasado, no el de siempre');
 });
 
@@ -101,7 +101,7 @@ test('una advertencia sale antes que el recorrido, y lo que no viene de una auto
   const lista = texto(listaDesvios({ desvios: rutasDe({ doc: { ...DOC, rutas: [r, inventada({ id: 'y' })] }, falla: false }, [], TODOS, '15') }, AHORA));
   assert.match(lista, /Puente Inventado Desvío, Entidad de ejemplo \(no oficial\)\. Solo si se cierra Corte inventado/, 'junto a su nombre, sin abrir nada');
   assert.equal(lista.split('Corte inventado').length, 2, 'solo la que la tiene');
-  assert.match(dibujaDesvios(puntosDe({ vistas: [r], donde: '15' }, PAIS), '15', 60).toString(), /<title>Puente Inventado \(Corte inventado\)/);
+  assert.match(dibujaDesvios({ puntos: puntosDe({ vistas: [r], donde: '15' }, PAIS), donde: '15', ancho: 60 }).toString(), /<title>Puente Inventado \(Corte inventado\)/);
   assert.match(texto(detalleRuta(inventada({ tipo: 'contingencia' }), DOC, AHORA)), /Qué cambia/);
 });
 
@@ -111,9 +111,10 @@ test('si la lista no cargó, las del MTC se ven igual y se avisa que faltan las 
   assert.match(t, /no cargó/);
 });
 
-test('la ventana de una ruta dice todo lo que se sabe y lo que falta, sin prometer un trazo', () => {
+test('la ventana de una ruta dice todo lo que se sabe y lo que falta, con el sitio de su plano', () => {
   const r = inventada({ vehiculos: '', sentidos: [{ hacia: 'Al sur', por: ['Calle Falsa Uno'], parcial: true }] }), t = texto(detalleRuta(r, DOC, AHORA));
-  for (const trozo of ['Puente Inventado', 'Al sur: Calle Falsa Uno y otras que la fuente no nombra', 'La fuente no dice qué vehículos', 'Entidad de ejemplo', '28 dic', 'Diario de ejemplo, 28/12/2026', 'Solo si se cierra', 'no se dibuja su recorrido']) assert.ok(t.includes(trozo), trozo);
+  for (const trozo of ['Puente Inventado', 'Al sur: Calle Falsa Uno y otras que la fuente no nombra', 'La fuente no dice qué vehículos', 'Entidad de ejemplo', '28 dic', 'Diario de ejemplo, 28/12/2026', 'Solo si se cierra']) assert.ok(t.includes(trozo), trozo);
+  assert.match(detalleRuta(r, DOC, AHORA).toString(), /data-plano="x"/);
   assert.match(texto(detalleRuta(delMtc(filas(tramo({})))[0], null, AHORA)), /Reporte del MTC .*No se revisó si en esa ruta hay otro cierre/);
 });
 

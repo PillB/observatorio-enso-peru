@@ -1,6 +1,6 @@
 // El plano de la ventana abierta: cuál es, qué sentido se resalta y qué tan cerca se mira. Va aparte del resto de la ventana, que no se
 // rehace al tocar sus botones. Los planos los arma python/tools/build_trazos_desvios.py; cada uno se pide al abrir su ruta.
-import { PASOS, planoCarretera, planoCiudad, planoTodas, sinPlano } from './planos-vista.js';
+import { PASOS, planoCarretera, planoCiudad, planoTodas, sinLinea, sinPlano } from './planos-vista.js';
 
 export const INDICE = 'trazos', TODAS = 'lima-callao';
 /** En un teléfono el plano entero no se lee: abre un paso más cerca. */
@@ -15,18 +15,25 @@ export function tieneTrazo(indice, id) {
 
 /** ``planos``: el almacén (cauces.js) con el índice y los planos. ``limites``: los del mapa, por el contorno del país. ``sitio``: dónde va. */
 export function visor({ planos, limites, sitio }) {
-  let abierta = null, estado = { lado: -1, zoom: 0 };
+  let abierta = null, estado = { lado: -1, zoom: 0 }, pedidos = new Set();
   const indice = () => planos.datos[INDICE];
-  /** Lo que hace falta para dibujarla: su plano, o el índice y el contorno. */
-  const suClave = () => (abierta?.que === 'carretera' ? INDICE : abierta?.id);
-  const listo = () => Boolean(indice() && planos.datos[suClave()] && (abierta.que !== 'carretera' || limites.datos.pais));
-  function dibujo() {
-    if (!listo()) return sinPlano(planos.falla(suClave()) || planos.falla(INDICE));
-    const { osm, carretera } = indice();
-    if (abierta.que === 'carretera') return planoCarretera(carretera[abierta.id], limites.datos.pais, estado, osm, abierta.planeada);
-    return (abierta.id === TODAS ? planoTodas : planoCiudad)(planos.datos[abierta.id], estado, osm);
+  /** 'ciudad', 'carretera', '' si la ruta no tiene línea, o null mientras el índice no llega. */
+  const que = () => (abierta.id === TODAS ? 'ciudad' : indice() ? tieneTrazo(indice(), abierta.id) : null);
+  const DIBUJA = {
+    ciudad: () => planos.datos[abierta.id] && (abierta.id === TODAS ? planoTodas : planoCiudad)(planos.datos[abierta.id], estado, indice().osm),
+    carretera: () => limites.datos.pais && planoCarretera(indice().carretera[abierta.id], limites.datos.pais, estado, indice().osm, abierta),
+    '': sinLinea,
+  };
+  const falla = () => planos.falla(INDICE) || planos.falla(abierta.id) || (que() === 'carretera' && limites.datos.falla);
+  function dibujo() { return (indice() && DIBUJA[que()]()) || sinPlano(falla()); }
+  /** Cada archivo una vez: el que falla no se vuelve a pedir solo, porque su aviso traería aquí de nuevo. */
+  const una = (clave, trae) => { if (!pedidos.has(clave)) { pedidos.add(clave); trae(); } };
+  function pide() {
+    una(INDICE, () => planos.trae(INDICE));
+    if (que() === 'ciudad') una(abierta.id, () => planos.trae(abierta.id));
+    if (que() === 'carretera') una('pais', () => limites.trae([]));
   }
-  function pide() { planos.trae(INDICE); planos.trae(suClave()); if (abierta.que === 'carretera') limites.trae([]); }
+  const empieza = () => { pedidos = new Set(); pide(); pinta(); };
   /** Pone lo que se mira en el centro. ``donde``: 0 a 1 de ancho y de alto. */
   function centra(caja, [x, y]) {
     if (!caja) return;
@@ -46,19 +53,22 @@ export function visor({ planos, limites, sitio }) {
   }
   const cambia = (nuevo, toca) => { estado = { ...estado, ...nuevo }; pinta(toca); };
   return {
-    /** Abre el plano de una ruta en la ventana que ya se puso. ``planeada``: todavía no hay un cierre. */
-    abre(id, que, planeada = false) {
-      abierta = { id, que, planeada };
+    /** Abre el plano de una ruta en la ventana que ya se puso. ``planeada``: todavía no hay un cierre. ``cortes``: los que caen en la misma ruta. */
+    abre(id, { planeada = false, cortes = [] } = {}) {
+      abierta = { id, planeada, cortes };
       estado = { lado: -1, zoom: (sitio()?.clientWidth || ANGOSTO) < ANGOSTO ? 1 : 0 };
+      empieza();
+    },
+    /** Llegó o falló un archivo. Al llegar el índice se sabe qué más pedir. */
+    llego() {
+      if (!abierta || !sitio() || sitio().querySelector('.tb-plano-caja')) return;
       pide();
       pinta();
     },
-    /** Llegó o falló un archivo: si es del plano abierto, se dibuja. */
-    llego() { if (abierta && !sitio()?.querySelector('.tb-plano-caja')) pinta(); },
     acciones: {
       lado: (k) => cambia({ lado: Number(k) }, `[data-lado="${k}"]`),
       acerca: (paso) => cambia({ zoom: entre(estado.zoom + Number(paso), 0, PASOS - 1) }, `[data-acerca="${paso}"]`),
-      otravez: () => { pide(); pinta(); },
+      otravez: empieza,
     },
   };
 }

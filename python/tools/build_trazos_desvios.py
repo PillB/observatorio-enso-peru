@@ -20,6 +20,7 @@ import argparse
 import gzip
 import json
 import math
+import re
 from pathlib import Path
 
 from tools.build_capas_mapa import _path
@@ -29,6 +30,7 @@ from tools.trazado import Calles, bajo_tierra, largo, metros, nombres
 ROOT = Path(__file__).resolve().parents[2]
 RECORRIDOS = Path(__file__).with_name("trazos_desvios.json")
 OUT = ROOT / "public" / "assets" / "capas" / "desvios"
+DISTRITOS = ROOT / "public" / "assets" / "distritos"
 URBANAS = "lima-callao"
 NACIONALES = ("peru-autopistas", "peru-troncales-primarias-secundarias", "terciarias-centro")
 TODAS = "lima-callao"
@@ -192,19 +194,28 @@ def _por_calle(calles: Calles, camino: list) -> list[tuple[str, list]]:
 def _lado(plano: Plano, lado: dict) -> dict:
     vistas = list(dict.fromkeys(n for n, l in lado["calles"] if n and largo(l) >= 40))
     return {"hacia": lado["hacia"], "m": round(sum(map(largo, lado["lineas"])), -1), "calles": vistas,
-            "d": "".join(plano.trazo(l, 1.5) for l in lado["lineas"]), "f": [f for l in lado["lineas"] for f in flechas(plano, l)]}
+            "d": "".join(plano.trazo(l, 1.5) for l in lado["lineas"]), "f": [f for l in lado["lineas"] for f in flechas(plano, l)],
+            "va": [[round(v) for v in plano.xy(p)] for p in (lado["lineas"][0][0], lado["lineas"][-1][-1])]}
+
+
+def _del_ancho(plano: Plano) -> tuple[str, ...]:
+    """Qué calles lleva un plano de ese ancho."""
+    return ("grandes", "medias", "chicas", "tunel") if plano.ancho <= CHICAS_HASTA_M else ("grandes", "medias", "tunel")
+
+
+def _con_nota(ruta: dict) -> dict:
+    return {"nota": ruta["nota"]} if "nota" in ruta else {}
 
 
 def plano_de(ruta: dict, vias: list[dict], lados: list[dict]) -> dict:
     todas = [p for lado in lados for l in lado["lineas"] for p in l]
     plano = Plano(todas + ruta["inunda"])
     cerca = en_caja(vias, plano.caja())
-    llevan = ("grandes", "medias", "chicas", "tunel") if plano.ancho <= CHICAS_HASTA_M else ("grandes", "medias", "tunel")
     usadas = sorted((x for lado in lados for x in lado["calles"]), key=lambda x: -largo(x[1]))
-    return {"titulo": ruta["titulo"], "ancho": plano.ancho, "alto": plano.alto, "calles": calles_del_plano(cerca, plano, llevan),
+    return {"titulo": ruta["titulo"], "ancho": plano.ancho, "alto": plano.alto, "calles": calles_del_plano(cerca, plano, _del_ancho(plano)),
             "rotulos": rotulos(plano, usadas, cerca, ruta["inunda"]), "inunda": [[round(v) for v in plano.xy(p)] for p in ruta["inunda"]],
             "donde": [round(v, 5) for v in ruta["inunda"][0]], "lados": [_lado(plano, x) for x in lados],
-            **({"nota": ruta["nota"]} if "nota" in ruta else {})}
+            **_con_nota(ruta)}
 
 
 def plano_todas(rutas: dict, vias: list[dict], lados: dict[str, list[dict]]) -> dict:
@@ -218,13 +229,59 @@ def plano_todas(rutas: dict, vias: list[dict], lados: dict[str, list[dict]]) -> 
 # --- Las carreteras entre departamentos --------------------------------------------------------------------------------------
 
 
-def carretera(ruta: dict, vias: list[dict]) -> dict:
+class Distritos:
+    """Los distritos del mapa, para saber por cuáles pasa una carretera."""
+
+    def __init__(self, carpeta: Path = DISTRITOS):
+        self.son = []
+        for f in sorted(carpeta.glob("[0-9][0-9].json")):
+            for codigo, d in json.loads(f.read_text(encoding="utf-8"))["districts"].items():
+                self.son += [(codigo, caja_de(anillo, 0), anillo) for anillo in _anillos(d)]
+
+    def de(self, x: float, y: float) -> str:
+        return next((c for c, (a, b, w, z), r in self.son if a <= x <= w and b <= y <= z and _adentro(x, y, r)), "")
+
+
+def _anillos(d: str) -> list[list[tuple[float, float]]]:
+    """Los contornos de un trazo del mapa: «M x y l dx dy … Z»."""
+    anillos = []
+    for parte in filter(None, re.sub("[zZ]", "", d).split("M")):
+        n = [float(v) for v in re.findall(r"-?\d*\.?\d+", parte)]
+        x, y = n[0], n[1]
+        anillo = [(x, y)]
+        for a, b in zip(n[2::2], n[3::2]):
+            x, y = (x + a, y + b) if "l" in parte else (a, b)
+            anillo.append((x, y))
+        anillos.append(anillo)
+    return anillos
+
+
+def _adentro(x: float, y: float, anillo) -> bool:
+    cruza = False
+    for (x0, y0), (x1, y1) in zip(anillo, anillo[1:] + anillo[:1]):
+        if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
+            cruza = not cruza
+    return cruza
+
+
+def por_distrito(calles: Calles, camino: list[tuple], distritos: Distritos) -> dict[str, list[str]]:
+    """{distrito: códigos de las vías por las que la ruta lo cruza}. Con esto se sabe si un cierre cae en una ruta alterna."""
+    pasa: dict[str, set] = {}
+    for n, _, v in camino[1:]:
+        suyo = distritos.de(*project(*calles.xy[n]))
+        if suyo:
+            pasa.setdefault(suyo, set()).update(re.findall(r"[A-Z]{2}-\d+[A-Z]*", v["t"].get("ref", "")))
+    return {k: sorted(v) for k, v in pasa.items()}
+
+
+def carretera(ruta: dict, vias: list[dict], distritos: Distritos) -> dict:
     puntos = [p["xy"] for p in ruta["por"]]
     calles = Calles(en_caja(vias, caja_de(puntos, 0.5)), ruta["vias"] or "$^", paso=math.inf, tuneles=True)
-    linea = [calles.xy[n] for n, _, _ in calles.ruta(puntos, RADIO_KM, TIRA)]
-    return {"d": _path_fino(_dp([project(*p) for p in linea], TOL_PAIS)), "km": round(largo(linea) / 1000),
+    camino = calles.ruta(puntos, RADIO_KM, TIRA)
+    linea = [calles.xy[n] for n, _, _ in camino]
+    return {"d": _path_fino(_dp([project(*p) for p in linea], TOL_PAIS)), "km": round(largo(linea) / 1000), "pasa": por_distrito(calles, camino, distritos),
             "por": [[p["n"], *(round(v, 2) for v in project(*p["xy"]))] for p in ruta["por"]],
-            **({"nota": ruta["nota"]} if "nota" in ruta else {})}
+            **_con_nota(ruta)}
 
 
 def _path_fino(xy: list) -> str:
@@ -241,11 +298,11 @@ def _escribe(nombre: str, doc: dict) -> None:
 
 def construye(recorridos: dict, urbanas: list[dict], nacionales: list[dict], fecha: str) -> dict[str, dict]:
     """{archivo: contenido}."""
-    ciudad = recorridos["ciudad"]
+    ciudad, distritos = recorridos["ciudad"], Distritos()
     lados = {k: lineas_de(r, urbanas) for k, r in ciudad.items()}
     planos = {k: plano_de(r, urbanas, lados[k]) for k, r in ciudad.items()}
     indice = {"osm": fecha, "ciudad": {k: [round(v, 2) for v in project(*r["inunda"][0])] for k, r in ciudad.items()},
-              "carretera": {k: carretera(r, nacionales) for k, r in recorridos["carretera"].items()}}
+              "carretera": {k: carretera(r, nacionales, distritos) for k, r in recorridos["carretera"].items()}}
     return {**planos, TODAS: plano_todas(ciudad, urbanas, lados), "trazos": indice}
 
 

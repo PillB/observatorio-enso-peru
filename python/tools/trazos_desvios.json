@@ -1049,7 +1049,7 @@
    ],
    "lados": [
     {
-     "hacia": "Hacia Ancón",
+     "hacia": "Hacia Ancón, según el texto",
      "por": [
       [
        -77.11336,
@@ -1075,7 +1075,7 @@
      "radio": 12
     },
     {
-     "hacia": "Hacia el Callao",
+     "hacia": "Hacia el Callao, según el texto",
      "por": [
       [
        -77.10609,
@@ -1091,6 +1091,28 @@
       ]
      ],
      "radio": 16
+    },
+    {
+     "hacia": "De norte a sur, según el mapa",
+     "por": [
+      [
+       -77.1149,
+       -11.8324676
+      ],
+      [
+       -77.11398,
+       -11.83381
+      ],
+      [
+       -77.11477,
+       -11.83482
+      ],
+      [
+       -77.1122,
+       -11.8387
+      ]
+     ],
+     "radio": 12
     }
    ]
   }
@@ -1198,33 +1220,6 @@
      ]
     }
    ]
-  },
-  "tac-01": {
-   "vias": "pe-1s( |;|$)|pe-1sg|pe-36",
-   "por": [
-    {
-     "n": "Ilo",
-     "xy": [
-      -71.335,
-      -17.635
-     ]
-    },
-    {
-     "n": "Moquegua",
-     "xy": [
-      -70.93,
-      -17.21
-     ]
-    },
-    {
-     "n": "Tacna",
-     "xy": [
-      -70.27,
-      -18.0
-     ]
-    }
-   ],
-   "nota": "La prensa nombra también El Fiscal, que queda al norte de Moquegua. La línea va directo de Ilo a Moquegua por la carretera que las une."
   },
   "moq-01": {
    "vias": "pe-1s( |;|$)|pe-34a",

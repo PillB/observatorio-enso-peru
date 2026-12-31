@@ -29,7 +29,7 @@ import { corregida } from './acierto.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, modelos, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
 import { comoEsta, desvios, rutasDe, TODOS } from './desvios.js';
-import { INDICE, tieneTrazo, TODAS, visor } from './planos.js';
+import { INDICE, TODAS, visor } from './planos.js';
 import { detalleRuta, tablaCierres, tablaRutas } from './desvios-vista.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
@@ -393,20 +393,19 @@ function llevaAlMapa(id) {
   if (top < 0 || bottom > window.innerHeight) caja.scrollIntoView({ block: 'center' }); // en un teléfono el mapa queda más abajo
 }
 /** Las rutas que muestra el mapa, o las de todo el país si la ventana queda abierta y la capa se apagó. */
-const lasRutas = () => vista.mapa.desvios || rutasDe(rutas, vista.filas, TODOS);
+const lasRutas = () => vista.mapa.desvios || rutasDe(rutas, vista.filas, TODOS, '', planos.datos[INDICE]);
 function abreRuta(id) {
   const r = lasRutas().todas.find((x) => x.id === id);
   if (!r) return;
-  const trazo = tieneTrazo(planos.datos[INDICE], id);
-  abre(r.lugar, detalleRuta(r, rutas.doc, vista.t, trazo), r.delDia ? partes('externo') : {});
-  if (trazo) plano.abre(id, trazo, comoEsta(r, vista.t).clave === 'previsto');
+  abre(r.lugar, detalleRuta(r, rutas.doc, vista.t), r.delDia ? partes('externo') : {});
+  plano.abre(id, { planeada: comoEsta(r, vista.t).clave === 'previsto', cortes: r.cortes });
 }
 function abrePlanoLima() {
   abre('Desvíos de Lima y Callao', html`<div class="tb-plano" data-plano="${TODAS}"></div><button type="button" class="tb-link" data-rutas="15">Ver las rutas de Lima en una lista</button>`, {});
-  plano.abre(TODAS, 'ciudad');
+  plano.abre(TODAS);
 }
 const abreRutas = (codigo) => abre(`Desvíos y rutas alternas${codigo ? `: ${nombreDepto(codigo.slice(0, 2))}` : ''}`, tablaRutas(lasRutas(), codigo, vista.t), partes('externo'));
-const abreCierres = (codigo) => abre(`Cierres sin desvío publicado${codigo ? `: ${nombreDepto(codigo)}` : ''}`, tablaCierres(lasRutas(), codigo, vista.t), partes('externo'));
+const abreCierres = (codigo) => abre(`Vías cerradas y por dónde ir${codigo ? `: ${nombreDepto(codigo.slice(0, 2))}` : ''}`, tablaCierres(lasRutas(), codigo, vista.t), partes('externo'));
 const abreTema = (id) => { const t = tema(id); abre(t.titulo, t.cuerpo, t.demo); };
 
 function abreIndicador(id) {
