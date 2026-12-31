@@ -10,6 +10,7 @@ import { barraCompara } from './elegir.js';
 import { esAnotado, seccionAnotados } from './anotados.js';
 import { cambioNivel, cifra, deBoletin, deModelo, nombreDe, PALABRA } from './cifras.js';
 import { CAPAS, n } from './capas.js';
+import { vistaPrecios } from './combustibles.js';
 import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
 import { vistaCortes } from './cortes-vista.js';
 import { leyenda } from './leyenda.js';
@@ -217,7 +218,11 @@ function detalleLagunas(fila, ahora) {
   return html`<p class="tb-nota"><strong>${leidas ? `${fmtNumber(leidas)} de ${n(suyas.length, 'laguna leída', 'lagunas leídas')}` : 'No se leyó ninguna laguna'}.</strong> El color es el del INAIGEM. Un nivel crítico no es un desborde, y el Tablero no reemplaza a su alerta.</p>${comun(fila, ahora)}`;
 }
 
-const PROPIOS = { agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz };
+/** Los precios de los grifos van después de las emergencias y antes de «Para mirar», también cuando no hay ninguna emergencia. Quien no los pidió no los lleva. */
+export const susPrecios = (id, ahora, vista) => (id === 'combustible' && 'precios' in vista ? vistaPrecios(vista.precios, ahora) : '');
+const detalleCombustible = (fila, ahora, vista) => comun(fila, ahora, false, susPrecios(fila.id, ahora, vista));
+
+const PROPIOS = { combustible: detalleCombustible, agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz };
 /** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
 const deSuVista = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
 /** Lo que anotó el equipo va arriba y aparte; el resto, como si no estuviera. ``deAfuera``: todo lo oficial, para decir si algo ya está ahí. */
@@ -225,7 +230,7 @@ export function detalleDimension(fila, ahora, vista = {}) {
   const mios = fila.lista.filter(esAnotado), lista = fila.lista.filter((i) => !esAnotado(i));
   if (!mios.length) return deSuVista(fila, ahora, vista);
   const nada = !lista.length && !fila.antiguos?.length;
-  return html`${seccionAnotados(mios, ahora, vista.deAfuera || lista, vista.faltan)}<h3>Lo oficial</h3>${nada ? html`<p>No llegó nada oficial de este tema.</p>${mirar(fila.id)}` : deSuVista({ ...fila, lista }, ahora, vista)}`;
+  return html`${seccionAnotados(mios, ahora, vista.deAfuera || lista, vista.faltan)}<h3>Lo oficial</h3>${nada ? html`<p>No llegó nada oficial de este tema.</p>${susPrecios(fila.id, ahora, vista)}${mirar(fila.id)}` : deSuVista({ ...fila, lista }, ahora, vista)}`;
 }
 
 /** Un lugar en cero o sin aviso: no pide nada, y su fila tapa a los que sí. Lo que falta, el total del país y lo escrito a mano se
@@ -255,13 +260,13 @@ const PARCIAL = { 'inundado-ha': ['Tierra inundada', 'inundado-ha'], 'ayuda-alim
 /** Una nota por cada señal parcial de la lista, aunque sus filas estén plegadas. */
 const parciales = (lista) => [...new Map(lista.filter((i) => PARCIAL[i.familia]).map((i) => PARCIAL[i.familia]))].map(([titulo, id]) => html`<p class="tb-nota"><strong>${titulo}.</strong> ${medidaDe(id).nota}</p>`);
 
-/** La tabla de un tema. ``debajo``: va después de una vista propia, y entonces solo agrega lo que esa vista no dice. */
-function comun(fila, ahora, debajo = false) {
+/** La tabla de un tema. ``debajo``: va después de una vista propia, y entonces solo agrega lo que esa vista no dice. ``alFinal``: lo que va antes de «Para mirar». */
+function comun(fila, ahora, debajo = false, alFinal) {
   const todos = [...fila.lista, ...(fila.antiguos || [])], calma = todos.filter(enCalma), visibles = todos.filter((i) => !enCalma(i));
   const suyos = (l = []) => l.filter((i) => !enCalma(i));
-  if (!todos.length && !debajo) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
+  if (!todos.length && !debajo) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${alFinal}${mirar(fila.id)}`;
   return html`${debajo && visibles.length ? html`<h3>Además</h3>` : ''}${parciales(todos)}${visibles.length ? lugares({ ...fila, lista: suyos(fila.lista), antiguos: suyos(fila.antiguos) }, ahora) : ''}
-    ${visibles.length || debajo ? '' : html`<p>Ningún lugar con alertas ni casos.</p>`}${calmados(fila.id, calma, visibles, ahora)}${mirar(fila.id)}`;
+    ${visibles.length || debajo ? '' : html`<p>Ningún lugar con alertas ni casos.</p>`}${calmados(fila.id, calma, visibles, ahora)}${alFinal}${mirar(fila.id)}`;
 }
 
 function lugares(fila, ahora) {

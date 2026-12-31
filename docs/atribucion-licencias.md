@@ -48,6 +48,7 @@
 | Defensoría del Pueblo | Reporte mensual de conflictos sociales: total y activos por departamento (tablero) | Información pública (Ley N° 27806); se cita con el número de reporte |
 | Defensoría del Pueblo | Notas diarias de sus intervenciones: título y enlace de las que informan una protesta (tablero) | Información pública (Ley N° 27806) |
 | MINEM | Normas que declaran o terminan una emergencia de suministro de combustible o gas (tablero) | Información pública (Ley N° 27806) |
+| OSINERGMIN, [últimos precios registrados](https://www.osinergmin.gob.pe/empresas/hidrocarburos/scop/documentos-scop) | Mediana y percentiles por provincia del precio de los combustibles, sin nombrar ningún grifo (tablero, rama `data-combustibles`) | Información pública (Ley N° 27806) |
 | Contraloría General de la República | Notas de sus visitas a establecimientos de salud: medicinas que faltan (tablero) | Información pública (Ley N° 27806) |
 | INEI | Informe mensual de precios: alza anual en 26 ciudades (tablero) | Información pública (Ley N° 27806) |
 | MTC | Reporte diario del centro de emergencias: tramos de vía nacional interrumpidos y restringidos (tablero) | Información pública (Ley N° 27806); no se copian los nombres ni los teléfonos que trae |
