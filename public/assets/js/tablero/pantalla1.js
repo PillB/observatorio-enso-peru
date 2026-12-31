@@ -105,10 +105,12 @@ function clasesDe(temas, diseno, disposicion, desglose) {
   const alguno = (que) => temas.some((t) => t.numeros.some((x) => x[que])), conAnchos = !diseno.fijo && (Object.keys(disposicion.anchos || {}).length > 0 || disposicion.plegadas.includes('afuera'));
   return ['tb-p1', `tb-d-${diseno.id}`, conAnchos && 'tb-anchos', seCorre(diseno, disposicion) && 'tb-cabe', desglose && 'tb-con-desglose', alguno('elegido') && 'tb-con-propios', alguno('semaforo') && 'tb-con-sem'].filter(Boolean).join(' ');
 }
+/** Si la persona eligió números o cuánto texto. La vista de siempre no lleva ninguna. */
+const clasesSuyas = (suyos, texto) => `${suyos ? ' tb-con-suyos' : ''}${texto === DE_BASE_TEXTO ? '' : ` tb-texto-${texto}`}`;
 /** ``diseno``: uno de disenos.js. ``compara``: el que se está probando, si la persona los compara. Sin vista de nadie, el de siempre. */
-const DE_NADIE = { sueltas: [], agravantes: [], dichos: [], desglose: null, diseno: DISENOS[0], compara: null, caben: {}, quitado: {}, disposicion: DISPOSICION, selector: '', texto: DE_BASE_TEXTO, sinInterno: false, sinProyeccion: false, novedades: '' };
+const DE_NADIE = { sueltas: [], agravantes: [], dichos: [], desglose: null, diseno: DISENOS[0], compara: null, caben: {}, quitado: {}, disposicion: DISPOSICION, selector: '', texto: DE_BASE_TEXTO, suyos: false, sinInterno: false, sinProyeccion: false, novedades: '' };
 export function pantalla1(vista, ahora) {
-  const { temas, sueltas, agravantes, dichos, mapa: del, bloques, contraste, proximo, demo, desglose, diseno, compara, caben, quitado: fuera, disposicion, selector, texto, sinInterno, sinProyeccion, novedades } = { ...DE_NADIE, ...vista };
+  const { temas, sueltas, agravantes, dichos, mapa: del, bloques, contraste, proximo, demo, desglose, diseno, compara, caben, quitado: fuera, disposicion, selector, texto, suyos, sinInterno, sinProyeccion, novedades } = { ...DE_NADIE, ...vista };
   const mapa = { ...del, numero: (del.donde && temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === del.kpi)) || null };
   const deAfuera = [...temas, ...(fuera.temas?.fuera || [])]; // plegada, lo que la persona quitó no se vería en ninguna parte
   const son = {
@@ -118,8 +120,8 @@ export function pantalla1(vista, ahora) {
       cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, mapa.numero, Boolean(deCuandoEs(mapa))), ahora, { caben: diseno.caben || caben.lugares, lista: diseno.lista }) },
     ...(sinInterno ? {} : { adentro: { junto: '', demo: { interno: demo.interno }, peor: conVencidos(bloques), resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]), cuerpo: deAdentro(bloques, fuera.bloques, ahora) } }),
   };
-  const clases = clasesDe(temas, diseno, disposicion, desglose);
-  return html`<div class="${clases} tb-texto-${texto}">${paneles(son, disposicion, 'amanecio')}
+  const clases = `${clasesDe(temas, diseno, disposicion, desglose)}${clasesSuyas(suyos, texto)}`;
+  return html`<div class="${clases}">${paneles(son, disposicion, 'amanecio')}
     ${compara ? barraCompara(compara) : novedades || alPieDe(proximo, contraste, sinProyeccion)}
   </div>`;
 }

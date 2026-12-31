@@ -111,6 +111,28 @@ def test_cada_nivel_con_pocos_y_muchos_numeros_entra_y_no_pisa_nada(abre, dia_29
     assert mal == {}
 
 
+@pytest.mark.parametrize("alto", [625, 768])
+@pytest.mark.parametrize("texto", [1, 2])
+def test_con_poco_texto_lo_que_falta_se_ve_tambien_en_una_pantalla_baja(abre, dia_29, alto, texto):  # noqa: F811
+    """En una pantalla baja lo aparte se esconde y queda en la «i» (``tb-aparte``): con poco texto sobra sitio, y es lo que cambia la cifra."""
+    page, _ = abre(dia_29, ancho=1366, alto=alto, ahora=EL_29)
+    for periodo in ("temporada", "hoy"):
+        page.evaluate(_PON, _vista(texto=texto, periodo=periodo, numeros={"servicios": ["agua"], "sanitario": ["camas"], "inundacion": ["rios"]}))
+        for numero, dice in {"agua": "sin dato de Piura", "camas": "sin UCI libre: 4 dep.", "rios": "1 dejó de medir estando así"}.items():
+            expect(page.locator(f"[data-kpi='{numero}']")).to_contain_text(dice, use_inner_text=True)
+
+
+@pytest.mark.parametrize("alto", [625, 768])
+@pytest.mark.parametrize("texto", [1, 2, 3, 4])
+def test_quitar_un_numero_en_rojo_no_lo_calla_en_una_portatil(abre, dia_29, alto, texto):  # noqa: F811
+    """Con un solo número de siempre y un periodo, el renglón «En rojo» se escondía en una pantalla baja: la ventana promete que se nombra igual."""
+    page, _ = abre(dia_29, ancho=1366, alto=alto, ahora=EL_29)
+    page.evaluate(_PON, _vista(texto=texto, periodo="semana", numeros={"sanitario": ["camas"], "enfermedades": ["dengue"]}))
+    pie = page.locator(".tb-tema", has=page.locator("[data-tema='sanitario']")).locator(".tb-de-cerca")
+    expect(pie).to_be_visible()
+    expect(pie).to_contain_text("UCI ocupada, 5 dep.")
+
+
 def test_ni_la_sala_ni_el_papel_siguen_el_texto_elegido(abre, dia_29):  # noqa: F811
     page, _ = abre(dia_29, ancho=1920, alto=1080, ahora=EL_29)
     page.click("[data-sala]")

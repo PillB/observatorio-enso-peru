@@ -22,12 +22,20 @@ export const textoDe = (nivel) => TEXTOS.find((x) => x.nivel === nivel) || TEXTO
 
 const mayuscula = (s) => s[0].toUpperCase() + s.slice(1);
 const junta = (...son) => son.filter(Boolean).join('; ');
-/** Lo que cambia qué quiere decir la cifra. Sin esto, «al menos 4» se leería como 4, y una suma a medias, como el total. */
-const SALVEDAD = /al menos|parcial|sube|subir|atrasad|^sin |^prom|desde |^hasta \d|una falla|\d fallas|menos de 5/;
-const salvedades = (extra = '') => extra.split('; ').filter((x) => SALVEDAD.test(x)).join('; ');
+/** Lo que cambia qué quiere decir la cifra, aunque empiece con otro número: «1 dejó de medir», «28 desaparecidos, al menos». */
+const SALVEDAD = /al menos|parcial|sube|subir|atrasad|dej(?:ó|aron) de|falta|sin |^prom|desde |una falla|\d fallas|menos de 5/;
+/** Lo único que se quita: otro conteo («de 131», «en 7 dep.», «ahora 12»), de quién es o de qué mes. Una frase que nadie previó se queda: mejor un renglón de más que un aviso de menos. */
+const SOBRA = /^(?:(?:de|en|ahora|promedio|vs\.) )*[+−]?[\d.,]+(?:\s|$)|^acumulado$|^Contraloría|^(?:a )?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|octubre|noviembre|diciembre)\b/;
+/** En rojo o en naranja, sin el total: «6 estaciones de río» no dice cuántas están en rojo. */
+const COLORES = /^.*\ben (?:rojo|naranja)\b/;
+const queda = (x) => COLORES.exec(x)?.[0] || (SOBRA.test(x) && !SALVEDAD.test(x) ? '' : x);
+const salvedades = (extra = '') => junta(...extra.split('; ').map(queda));
 /** El renglón de una fórmula dice de qué lugar es («lo más alto: Loreto»), y el de una semana, de cuál: sin él, el título ya no es cierto. */
 const extraDe = (x) => (x.formula || x.deSemana ? x.extra : salvedades(x.extra));
+/** De qué días es la suma de una enfermedad. Con un periodo elegido ya lo dice su botón, y queda «parcial»; en «Hoy» la cifra es de noviembre a hoy, y sin los días parecería de hoy. */
+const sumaDe = (x) => (x.tramo ? junta(...(x.acumulado || '').split('; ').slice(1)) : x.desdeNov);
 
+const enSignos = (s) => s.replace(/\bsubió (?=\d)/, '+').replace(/\bbajó (?=\d)/, '−');
 const CONTRA = [[/^la semana anterior/, 'sem. antes'], [/^(?:el )?mismo día de la semana anterior/, 'mismo día, sem. antes'], [/^las mismas semanas del año pasado/, 'año pasado']];
 /** «+2 vs. ayer», de lo mismo que dice la flecha. Contra otra hora del día no se compara. */
 function porFlecha(x, ahora) {
@@ -39,14 +47,24 @@ function porFlecha(x, ahora) {
 /** Cuánto varió: en % si la cifra lo tiene, y si no, en lo que se cuenta. Vacío si no hay con qué comparar: nunca se inventa. */
 export function variacionDe(x, ahora) {
   if (x.variacion) return `${conSigno(x.variacion.semana)} en 1 sem al ${fechaCorta(x.variacion.hasta)}`;
-  if (x.velocidad) return x.velocidad.replace(/^\S+ \(([+−]?\d[\d.,]*\s?(?:%|puntos?))\)/, '$1').replace(/^subió (?=\d)/, '+').replace(/^bajó (?=\d)/, '−');
+  if (x.velocidad) return enSignos(x.velocidad.replace(/^[^(;]+ \(([+−]?\d[\d.,]*\s?(?:%|puntos?))\)/, '$1'));
   return /\d %/.test(x.extra || '') && x.deSemana ? '' : porFlecha(x, ahora);
 }
 
+/** Quién no informó o dónde no queda nada («sin dato de Piura», «sin UCI libre: Loreto») va en el mismo renglón: aparte, una pantalla baja lo esconde (tb-aparte). */
+function conAparte(x) {
+  const donde = ['sinFalla', 'velocidad'].find((k) => x[k]) || 'extra'; // al final de lo último que la tarjeta escribe
+  return { ...x, aparte: null, [donde]: junta(x[donde], x.aparte?.corto) };
+}
+/** Los fallecidos van con «al menos» y sin los desaparecidos ni las viviendas, que son otras cifras. */
+const soloFallecidos = (x) => (x.victimas ? { ...x, corto: '', extra: junta(...x.extra.split('; ').filter((p) => !p.endsWith(', al menos'))) } : x);
 /** La cifra, su título y su variación. Sin las clases de enfermedad: sus renglones son para lo que aquí no va. */
-const esencial = (x, ahora) => ({ ...x, extra: junta(extraDe(x), x.sinFalla ? '' : variacionDe(x, ahora)), velocidad: '', aparte: null, acumulado: '', desdeNov: '', enSemana: '', variacion: null, fallecidos: null, boletin: false, tramo: x.boletin ? null : x.tramo, hora: x.viejo ? x.hora : null });
+function esencial(de, ahora) {
+  const x = soloFallecidos(de), varia = x.sinFalla ? '' : variacionDe(x, ahora);
+  return { ...x, extra: junta(sumaDe(x), enSignos(extraDe(x)), varia), velocidad: '', acumulado: '', desdeNov: '', enSemana: '', variacion: null, fallecidos: null, boletin: false, tramo: x.boletin && x.variacion ? null : x.tramo, hora: x.viejo ? x.hora : null };
+}
 /** Una enfermedad ya va en corto: solo se le quita el segundo porcentaje. */
-const breve = (x) => (x.boletin ? { ...x, ...(x.variacion && { variacion: { ...x.variacion, noviembre: null } }) } : { ...x, extra: extraDe(x), aparte: null });
+const breve = (x) => (x.boletin ? { ...x, ...(x.variacion && { variacion: { ...x.variacion, noviembre: null } }) } : { ...x, extra: extraDe(x) });
 /** En un renglón, lo breve también donde cabe lo entero. */
 const enRenglon = (x) => ({ ...x, corto: '', que: '', extra: x.breve, velocidad: '', hora: null, tramo: null, viejo: x.viejo || x.tramo?.atraso > 1 });
 /** Los pedazos de ``dice`` que ``ya`` no trae: lo mismo dos veces no es más detalle. */
@@ -65,7 +83,7 @@ function deUno(x, nivel, ahora) {
   if (nivel === DETALLE) return detalle(x);
   if (!x.hay) return x; // qué falta se dice siempre
   if (x.linea) return enRenglon(x);
-  return nivel === ESENCIAL ? esencial(x, ahora) : breve(x);
+  return conAparte(nivel === ESENCIAL ? esencial(x, ahora) : breve(x));
 }
 /** Los números de un tema con ese texto. Con el de siempre, los mismos. */
 export const conTexto = (numeros, nivel, ahora) => (nivel === COMPLETO ? numeros : numeros.map((x) => deUno(x, nivel, ahora)));

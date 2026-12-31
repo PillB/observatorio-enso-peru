@@ -34,14 +34,27 @@ test('lo que cambia qué quiere decir la cifra se dice siempre', () => {
     [{ formula: { medida: 'camas' }, extra: 'lo más alto: Loreto' }, /Loreto/], [{ deSemana: true, extra: '6–12 dic' }, /6–12 dic/],
     [{ hay: false, grande: 's/d', extra: 'No llegó su fuente' }, /s\/d.*No llegó su fuente/], [{ viejo: true, extra: 'acumulado', hora: '2026-12-17T02:00:00Z' }, /16 dic/],
     [{ semaforo: dep(9) }, /9 dep\. en rojo/], [{ certeza: 'aviso', deAhora: true }, /Proy\. hoy/],
+    [{ extra: 'en 9 dep.; 13 imprevistos', aparte: { corto: 'sin dato de Piura (hay notas oficiales)' } }, /sin dato de Piura \(hay notas oficiales\)/], [{ aparte: { corto: 'sin UCI libre: Loreto' }, velocidad: '−439 (−10 %) vs. 2025' }, /−10 %\)? vs\. 2025 ?; sin UCI libre: Loreto/],
+    [{ sinFalla: '−4 % sin 65 de una falla', aparte: { corto: 'sin dato de Tacna' } }, /una falla ?; sin dato de Tacna/],
+    [{ extra: '4 en rojo, 2 en naranja, de 131; 1 dejó de medir estando así' }, /4 en rojo, 2 en naranja.*1 dejó de medir estando así/], [{ grande: '0', extra: 'ninguna de las que llegaron' }, /ninguna de las que llegaron/],
+    [{ boletin: true, tramo: { hasta: '2026-12-26' }, acumulado: '1 nov–26 dic; parcial', deSemana: true, extra: '' }, /parcial/], [{ boletin: true, desdeNov: '1 nov–26 dic; parcial', acumulado: '1 nov–26 dic; parcial', deSemana: true, extra: '' }, /1 nov–26 dic; parcial/],
+    [{ victimas: true, que: 'fallecidos, al menos', corto: 'fallecidos,', extra: '44 desaparecidos, al menos; COEN, desde el 24/12' }, /fallecidos,.*al menos.*desde el 24\/12/],
+    [{ extra: 'de 216; el SENAMHI cambió su tabla' }, /el SENAMHI cambió su tabla/], // una frase que nadie previó se queda
   ];
   for (const n of [1, 2, 3, 4]) for (const [mas, dice] of casos) assert.match(de([X(mas)], n), dice, `en el nivel ${n}: ${JSON.stringify(mas)}`);
+});
+
+test('en lo esencial y lo breve se va solo otro conteo, de quién es o de qué mes', () => {
+  const son = ['de 131', 'en 7 dep.', '22 imprevistos', '15 cerrados hoy', '79 con aviso naranja o rojo hoy', 'ahora 4826', 'promedio; ahora 3', 'Contraloría, 30 días', 'de 192; octubre de 2026', 'a noviembre', 'acumulado'];
+  for (const n of [1, 2]) assert.deepEqual(son.filter((extra) => !conTexto([X({ extra })], n, AHORA)[0].extra.replace(/^promedio$/, '')), son, `nivel ${n}`);
+  assert.deepEqual(conTexto([X({ extra: '4 en rojo, 2 en naranja, de 131' })], 2, AHORA)[0].extra, '4 en rojo, 2 en naranja');
 });
 
 test('una enfermedad: solo su % en lo esencial, los fallecidos desde lo breve y la segunda comparación en lo completo', () => {
   const x = X({ boletin: true, variacion: { semana: 11.4, noviembre: 121, hasta: '2026-12-12' }, tramo: { hasta: '2026-12-12' }, acumulado: '6–12 dic', deSemana: true, semaforo: dep(9), fallecidos: { grande: '64', texto: 'fallecidos', anio: 'en la semana', hora: HOY } });
   const ve = [1, 2, 3].map((n) => de([x], n));
   assert.match(ve[0], /\+11 % en 1 sem al 12 dic/);
+  assert.doesNotMatch(de([X({ boletin: true, acumulado: '110.000 desde nov', deSemana: true })], 1), /110\.000/, 'lo que suma es otra cifra');
   assert.equal(ve[0].match(/12 dic/g).length, 1, 'la fecha, una vez');
   assert.equal(ve[0].match(/9 dep\./g).length, 1, 'los departamentos en rojo, una vez: arriba o al pie');
   assert.deepEqual(ve.map((h) => [/64 fallecidos/.test(h), /\+121 %/.test(h)]), [[false, false], [true, false], [true, true]]);
@@ -50,6 +63,7 @@ test('una enfermedad: solo su % en lo esencial, los fallecidos desde lo breve y 
 test('la variación sale de lo que la cifra ya traía, y sin con qué comparar no se inventa', () => {
   const v = (mas) => variacionDe(X(mas), AHORA);
   assert.equal(v({ velocidad: 'subió 39 % en 2 sem al 12 dic' }), '+39 % en 2 sem al 12 dic');
+  assert.equal(v({ velocidad: '+S/ 1,55 (+121 %) vs. 2025' }), '+121 % vs. 2025');
   assert.equal(v({ velocidad: 'bajó 7 % en 2 sem' }), '−7 % en 2 sem');
   assert.equal(v({ cambio: { delta: -14.9, unidad: ' puntos, de 39,8 % a 24,9 %,', frente: 'el mismo día de la semana anterior', subirEsPeor: false } }), '−14,9 puntos vs. mismo día, sem. antes');
   assert.equal(v({ velocidad: '0 (0 %) vs. sem. antes' }), '0 % vs. sem. antes');

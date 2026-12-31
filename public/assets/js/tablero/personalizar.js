@@ -466,7 +466,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       const diseno = disenoDe(prueba || pref.diseno), { disposicion } = suya;
       if (raiz && !raiz.classList.contains('tb-arrastra')) ponAnchos(raiz, Object.assign({}, ...deVecinas(enUso(), diseno.id).map((ids) => partesDe(pref, ids, diseno.id)))); // a medio arrastrar no se mueve
       return {
-        ...suya, texto: pref.texto, temas: conNiveles(conNumeros(suya.temas, v.filas, pref), pref), diseno, compara: prueba, desglose: diseno.desglose ? v.filas : null,
+        ...suya, texto: pref.texto, suyos: Object.keys(pref.numeros).length > 0, temas: conNiveles(conNumeros(suya.temas, v.filas, pref), pref), diseno, compara: prueba, desglose: diseno.desglose ? v.filas : null,
         disposicion: { ...disposicion, propia: !seVeDeSiempre(deAmanecio(pref)), amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, quieta: Boolean(prueba), ...(diseno.fijo && { anchos: null }) },
       };
     },
