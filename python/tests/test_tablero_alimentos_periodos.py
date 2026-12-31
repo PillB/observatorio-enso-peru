@@ -181,6 +181,17 @@ def test_un_mercado_con_una_semana_de_atraso_deja_su_alimento_sin_dato():
         assert ("Arroz" in arma.a_lima(arma.toneladas(l), "hoy", LUNES, arma.ultimo_reporte(l, LUNES))) is esta
 
 
+@pytest.mark.parametrize(("parte", "atraso", "dia_esperado"), [(0.4, 2, 2), (0.05, 2, 0), (0.4, 7, 0)])
+def test_el_mercado_mas_atrasado_manda_si_pesa_y_sigue_reportando(parte, atraso, dia_esperado):
+    """El plátano entra por tres mercados. Si falta uno que trae 40 %, el total de ese día saldría 40 % más bajo sin que nadie lo dijera."""
+    platano = next(g for g, a in arma.GRUPOS.items() if a == "Plátano")
+    l = [[dia(k), "grande", platano, 100.0 * (1 - parte)] for k in range(28)] + [[dia(k), "chico", platano, 100.0 * parte] for k in range(atraso, 28)]
+    reporta = arma.ultimo_reporte(l, LUNES)
+    assert reporta == {"Plátano": dia(dia_esperado)}
+    if parte == 0.4 and atraso == 2:
+        assert arma.a_lima(arma.toneladas(l), "hoy", LUNES, reporta)["Plátano"]["cambio"] == 0.0
+
+
 def test_en_lo_publicado_ningun_alimento_deja_de_llegar_a_lima_del_todo():
     """Lo que falló de verdad: 0 toneladas en seis alimentos a la vez."""
     ceros = {cual: [a for a, x in p["ingreso"].items() if x["toneladas"] == 0] for cual, p in publicado("periodos")["periodos"].items()}

@@ -66,6 +66,11 @@ def _siea(cliente: httpx.Client, hoy: date) -> dict:
     return periodos.documento(*van, hoy)
 
 
+def _no_baja_siea(d: dict) -> dict:
+    """Una respuesta a medias trae el mismo día al por mayor y le faltan ciudades, o los últimos días de una de las tablas."""
+    return {"precios en las ciudades hasta": d["datosHasta"], "lo que llega a Lima hasta": d["limaHasta"], "departamentos con precio": len(d["hasta"])}
+
+
 def _bcrp(cliente: httpx.Client, hoy: date) -> dict:
     return bcrp.lee(refresco.revisa_respuesta(cliente.get(bcrp.direccion(hoy.year))).json())
 
@@ -104,7 +109,7 @@ def fuentes(cliente: httpx.Client, hoy: date) -> list[refresco.Fuente]:
     guarda: dict[str, dict] = {}
     return [
         refresco.Fuente("siea", "MIDAGRI, SIEA", "una vez al día; cada ciudad, tres por semana", lambda: marca_siea(cliente), lambda: _siea(cliente, hoy),
-                        lambda d: d["mayorHasta"], lambda d: len(d["periodos"]["semanas4"]["alimentos"])),
+                        lambda d: d["mayorHasta"], lambda d: len(d["periodos"]["semanas4"]["alimentos"]), _no_baja_siea),
         refresco.Fuente("bcrp", "BCRP e INEI", "una vez al mes", serie, lambda: guarda["bcrp"], _hasta_bcrp, lambda d: sum(map(len, d["series"].values()))),
         refresco.Fuente("senamhi", "SENAMHI, riesgo de cultivos", "una vez al mes", lambda: marca_senamhi(cliente), lambda: _senamhi(cliente),
                         lambda d: max(x["hasta"] for x in d["indicadores"]), lambda d: sum(map(len, d["riesgo"].values()))),

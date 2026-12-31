@@ -216,8 +216,13 @@ def toneladas(filas: Iterable[list]) -> dict[str, dict[date, float]]:
     return salen
 
 
+#: Con menos de esta parte de lo que entra de un alimento, el atraso de un mercado no cambia la cuenta.
+PESA = 0.1
+
+
 def ultimo_reporte(filas: Iterable[list], hasta: date) -> dict[str, date]:
-    """alimento → el último día en que reportó el mercado donde más entra. Cada mercado se atrasa por su cuenta: el 30 de diciembre de 2026 el de
+    """alimento → el último día en que ya habían reportado todos los mercados por donde entra, sin contar los de menos de ``PESA`` ni los que dejaron de
+    reportar. Cada mercado se atrasa por su cuenta: el 30 de diciembre de 2026 el de
     productores todavía no había mandado nada, y el arroz, el aceite y los huevos salían con 0 toneladas y −100 %. Que un mercado no reporte no es
     que no haya entrado nada."""
     dia_de: dict[str, date] = {}
@@ -228,7 +233,13 @@ def ultimo_reporte(filas: Iterable[list], hasta: date) -> dict[str, date]:
         dia_de[mercado] = max(dia_de.get(mercado, date.min), dia)
         if grupo in GRUPOS and dia > hasta - 4 * SEMANA:
             entra[GRUPOS[grupo]][mercado] += float(t)
-    return {a: dia_de[max(m, key=lambda x: (m[x], x))] for a, m in entra.items()}
+    return {a: _todos_reportaron(m, dia_de) for a, m in entra.items()}
+
+
+def _todos_reportaron(entra: dict[str, float], dia_de: dict[str, date]) -> date:
+    """El día del mercado más atrasado. Uno que lleva una semana menos que el principal dejó de reportar, y no detiene a los otros."""
+    principal, todo = dia_de[max(entra, key=lambda x: (entra[x], x))], sum(entra.values())
+    return min([principal, *(dia_de[m] for m, t in entra.items() if t >= PESA * todo and principal - dia_de[m] < SEMANA)])
 
 
 def _tramos_lima(periodo: str, dia: date) -> tuple[Tramo, Tramo]:

@@ -22,7 +22,7 @@ navegador, aparte del de «Cómo amaneció».
 * **En la semana y hoy la cifra del país es un promedio de ciudades;** en lo demás, la ciudad que queda en la mitad. En pocos días la mayoría no se mueve y la
   mediana daría 0. La cabecera de la columna lo dice.
 * **Un dato que falta no es un cero:** dice «sin dato», y el departamento dice por qué.
-* **Cada mercado de Lima se atrasa por su cuenta.** Lo que llega de un alimento se cuenta hasta el último día en que reportó el mercado donde más entra, y la nota dice cuál es. Con una semana de
+* **Cada mercado de Lima se atrasa por su cuenta.** Lo que llega de un alimento se cuenta hasta el último día en que reportaron todos los mercados por donde entra al menos la décima parte, y la nota dice cuál es. Con una semana de
   atraso queda sin dato.
 * **Un precio imposible se salta y se cuenta.** En el historial del SIEA hay seis, como un azúcar a S/ 204.
 * **«Hoy», frente al año pasado, es ese mismo día de la semana** (364 días antes), no el promedio de los días de al lado. Si ese día no se reportó, la columna dice «sin dato».
@@ -142,7 +142,7 @@ Una fuente que falla no frena a las otras ni borra lo último bueno. La página 
 | `comprobacion` | Una página contra robots, aunque venga con un 200 | El equipo: no se rodea. Pedir acceso u otra fuente oficial |
 | `direccion` | 404 | El equipo: buscar la dirección nueva en la página de la institución |
 | `forma` | Cambió una columna, un nombre o la base de un índice | El equipo: corregir el lector. Se vuelve a bajar entero cada 2 horas, no cada 15 minutos |
-| `retenida` | La fecha retrocede, o llegó menos de 80 % de lo que había | El equipo: mirar la fuente |
+| `retenida` | Alguna fecha retrocede, falta un departamento o llegó menos de 80 % de lo que había | El equipo: mirar la fuente |
 | `edicion` | Salió un PDF más nuevo | El equipo: escribir su cifra en `alimentos_generales.py` y su número en `EDICIONES` |
 
 Si la rama no responde, la función sirve la copia del sitio, y una página abierta no cambia lo que muestra por algo más viejo. Si nadie revisó en una hora, dice «Atrasado».

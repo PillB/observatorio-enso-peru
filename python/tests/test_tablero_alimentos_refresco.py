@@ -297,6 +297,30 @@ def test_si_una_fuente_cambia_solo_ella_falla_y_todo_sigue_con_lo_ultimo_bueno(c
     assert {x["id"] for x in r.estado["fuentes"] if x["revisado"] == refresco.iso(T0 + CUARTO)} == {x["id"] for x in r.estado["fuentes"]} - set(sale)
 
 
+def _sin_departamentos(d):
+    d["hasta"] = dict(list(d["hasta"].items())[:5])
+
+
+@pytest.mark.parametrize(("recorta", "dice"), [
+    (_sin_departamentos, "departamentos con precio: 5, y ya se tenía 25"),
+    (lambda d: d["hasta"].popitem(), "departamentos con precio: 24, y ya se tenía 25"),
+    (lambda d: d.update(limaHasta="2026-12-10"), "lo que llega a Lima hasta: 2026-12-10"),
+    (lambda d: d.update(datosHasta="2026-12-01"), "precios en las ciudades hasta: 2026-12-01"),
+])
+def test_una_respuesta_a_medias_del_siea_se_retiene_aunque_traiga_el_mismo_dia_al_por_mayor(corre, monkeypatch, recorta, dice):
+    """Tenía los 25 alimentos y el mismo ``mayorHasta``: con mirar solo eso, se publicaba."""
+    corre()
+    antes = (corre.carpeta / "periodos.json").read_bytes()
+    parcial = json.loads(antes)
+    recorta(parcial)
+    monkeypatch.setattr(cli, "_siea", lambda _c, _h: parcial)
+    corre.red.siea = "2026-12-31T20:10:00"
+    r = corre(T0 + CUARTO)
+    falla = next(x["falla"] for x in r.fallas)
+    assert fallas(r) == {"siea": "retenida"} and dice in falla["detalle"]
+    assert (corre.carpeta / "periodos.json").read_bytes() == antes
+
+
 def test_con_la_primera_corrida_sin_red_queda_lo_publicado_y_la_salida_es_1(corre, monkeypatch, tmp_path, capsys):
     corre.red.cambia[""] = httpx.Response(503)
     real = httpx.Client
