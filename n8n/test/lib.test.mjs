@@ -225,6 +225,30 @@ test('reutiliza archivos sin cambios y conserva la última copia válida unas ho
   assert.equal(later.index.entries[0].carried, undefined, 'pasadas las 72 h no se conserva');
 });
 
+test('un mensaje de error con HTTP 200 no tapa la copia buena, y el latido dice cuál fue', () => {
+  const lee = (body) => ({ url: 'capa', id: 'capa', group: 'g', fetched_at: '2026-12-29T03:55:00+00:00', body: enc(body),
+    cls: classify({ url: 'capa', expect: 'json', status: 200, body: enc(body) }) });
+  const capa = '{"type":"FeatureCollection","features":[{"properties":{"NIVEL":"ROJO"}}]}';
+  const arma = (body, previous, dia) => buildSnapshot({ results: [lee(body)], previous, now: new Date(dia), collector: {} });
+  const ayer = JSON.parse(JSON.stringify(arma(capa, null, '2026-12-29T03:55:00Z').index));
+  for (const [malo, dice] of [
+    ['{"error":{"code":400,"message":"Unable to complete operation."}}', /400: Unable to complete operation\./],
+    ['<ServiceExceptionReport><ServiceException>Unknown layer</ServiceException></ServiceExceptionReport>', /Unknown layer/],
+    [capa.slice(0, -9), /JSON inválido/],
+  ]) {
+    assert.equal(lee(malo).cls.transient || lee(malo).cls.verdict === 'parse_error', true);
+    const hoy = arma(malo, ayer, '2026-12-30T03:55:00Z').index;
+    assert.equal(hoy.entries[0].carried, true);
+    assert.equal(hoy.entries[0].file, ayer.entries[0].file);
+    assert.equal(hoy.entries[0].fetched_at, ayer.entries[0].fetched_at);
+    assert.match(heartbeat(hoy, new Date('2026-12-30T03:55:00Z')).failures[0].note, dice);
+  }
+  // Una capa sin avisos es un dato: reemplaza a la anterior.
+  const vacia = arma('{"type":"FeatureCollection","features":[]}', ayer, '2026-12-30T03:55:00Z').index.entries[0];
+  assert.equal(vacia.carried, undefined);
+  assert.notEqual(vacia.file, ayer.entries[0].file);
+});
+
 test('si una URL se reintentó, vale el intento que funcionó', () => {
   const r1 = res('u', false);
   const r2 = { ...res('u', true, 'ok'), pass: 2 };

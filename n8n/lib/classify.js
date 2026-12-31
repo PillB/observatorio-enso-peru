@@ -186,8 +186,55 @@ function findBlock(scanLow, headers) {
  */
 function classify(r) {
   const c = classifyRaw(r);
+  if (c.verdict === 'ok' || c.verdict === 'wrong_type' || c.verdict === 'parse_error') errorConOk(c, r);
   c.reach = reachClass(c);
   return c;
+}
+
+// Un mensaje de error que llega con HTTP 200, como python/enso/error_con_200.py: ArcGIS ({"error": {…}}) y los servidores
+// de mapas del estándar OGC (ServiceExceptionReport). Sin leerlo parece un dato y tapa la copia buena. Una capa vacía
+// no es un error: puede no haber ningún aviso.
+const RAIZ_XML = /^\ufeff?\s*(?:(?:<\?(?:(?!\?>)[\s\S])*\?>|<!--(?:(?!-->)[\s\S])*-->|<!DOCTYPE[^>]*>)\s*)*<((?:[\w.-]+:)?([\w.-]+))/;
+const ERRORES_OGC = ['ServiceExceptionReport', 'ServiceException', 'ExceptionReport'];
+
+function motivoError(v) {
+  if (Array.isArray(v)) return v.length ? motivoError(v[0]) : '';
+  if (v && typeof v === 'object') return v.message || v.text || v.details || '';
+  return v == null ? '' : v;
+}
+
+function errorEnJson(j) {
+  if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
+  const e = j.error || j.exceptions;
+  if (typeof e === 'string' ? e.trim() : Array.isArray(e) ? e.length : e && typeof e === 'object' && Object.keys(e).length) return [e.code, motivoError(e)];
+  return j.status === 'error' || j.status === false || j.success === false ? [j.code, motivoError(j.message || j.messages)] : null;
+}
+
+/** [error que dice el servidor (o null), por qué el cuerpo no está entero]. */
+function leeJson(text) {
+  try { return [errorEnJson(JSON.parse(text.replace(/^\ufeff/, ''))), '']; } catch (e) { return [null, 'JSON inválido']; }
+}
+
+function leeXml(text) {
+  const raiz = RAIZ_XML.exec(text.slice(0, 8192));
+  if (!raiz) return [null, ''];
+  if (ERRORES_OGC.includes(raiz[2])) {
+    const m = /<(?:[\w.-]+:)?(?:ServiceException|ExceptionText)\b[^>]*>([\s\S]*?)<\//.exec(text.slice(0, 8192));
+    return [[m ? m[1] : ''], ''];
+  }
+  const cierra = new RegExp(`</${raiz[1].replace(/[.]/g, '\\.')}\\s*>`).test(text.slice(-1000));
+  return [null, cierra || /^[^<>]*\/>\s*$/.test(text.slice(raiz[0].length)) ? '' : 'XML cortado: falta el final'];
+}
+
+function errorConOk(c, r) {
+  if (!['json', 'jsonfeed', 'xml'].includes(c.detected)) return;
+  const [error, roto] = (c.detected === 'xml' ? leeXml : leeJson)(utf8Decode(toBytes(r.body)));
+  if (error) {
+    const texto = error.filter(Boolean).join(': ').replace(/<!\[CDATA\[|\]\]>|<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+    Object.assign(c, { ok: false, verdict: 'error_message', transient: true, note: `el servidor respondió un error con HTTP 200: ${texto || 'sin explicar cuál'}` });
+  } else if (roto && c.ok && (c.detected === 'xml' || ['', 'any', 'json'].includes(String(r.expect || '').toLowerCase()))) {
+    Object.assign(c, { ok: false, verdict: 'parse_error', transient: true, note: roto });
+  }
 }
 
 function classifyRaw(r) {
