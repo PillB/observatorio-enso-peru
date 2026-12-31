@@ -149,13 +149,29 @@ test('la electricidad entra como un número más de «Servicios esenciales», co
 test('la media fila que deja una cifra sola lleva los datos de un renglón; sin media fila, van debajo', () => {
   const de = (...l) => String(tarjeta(cincoTemas(filas(...l)).find((y) => y.id === 'servicios'), AHORA));
   const agua = ind('agua-cortes', 'PE', 'agua', { valor: 20 }), vias = ind('vias-cerradas', 'PE', 'transporte', { valor: 15 });
-  const canasta = ind('canasta', '15', 'alimentos', { valor: 8 });
+  const papa = ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/' });
   const cifras = (h) => (h.match(/data-kpi="/g) || []).length;
-  const con = de(agua, vias, cortesLuz('PE', 8), canasta), sin = de(agua, vias, canasta);
+  const con = de(agua, vias, cortesLuz('PE', 8), papa), sin = de(agua, vias, papa);
   assert.deepEqual([cifras(con), cifras(sin)], [3, 2]);
   assert.ok(con.includes('tb-al-lado') && con.indexOf('tb-al-lado') < con.indexOf('tb-renglones'));
   assert.ok(!sin.includes('tb-al-lado') && sin.indexOf('tb-en-linea') > sin.indexOf('tb-renglones'));
-  assert.equal(con.match(/data-lista="canasta"/g)?.length, sin.match(/data-lista="canasta"/g)?.length, 'no se pierde ni se repite');
+  assert.deepEqual([con, sin].map((h) => h.match(/data-lista="papa"/g)?.length), [1, 1], 'no se pierde ni se repite');
+});
+
+test('si los fallecidos cierran la tarjeta, los datos de un renglón van debajo y no se pierden', () => {
+  const l = filas(ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/' }), cortesLuz('PE', 8), ind('fallecidos-huaicos', 'PE', 'impacto', { valor: 90, nombre: 'Al menos: fallecidos por huaicos, en reportes del COEN desde el 24/12' }));
+  const [servicios, huaicos] = ['servicios', 'huaicos'].map((id) => cincoTemas(l).find((y) => y.id === id)), muertes = huaicos.numeros.find((x) => x.renglon);
+  const luz = servicios.numeros.find((x) => x.id === 'luz'), papa = servicios.numeros.find((x) => x.id === 'papa');
+  for (const numeros of [[luz, muertes, papa], [luz, muertes, { ...luz, id: 'agua' }, papa]]) {
+    const h = String(tarjeta({ ...servicios, numeros }, AHORA));
+    assert.equal(h.match(/data-lista="papa"/g)?.length, 1, `${numeros.length} números: ni se pierde ni se repite`);
+    assert.ok(!h.includes('tb-al-lado') && h.indexOf('data-lista="papa"') > h.indexOf('tb-renglones'), 'la fila de los fallecidos no es media fila');
+  }
+});
+
+test('un precio atrasado lleva el día de Lima, también si se leyó de noche', () => {
+  const papa = ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/', estado: 'atrasado', motivo: 'No llegó un dato más nuevo', datosHasta: '2026-12-25T03:00:00Z' });
+  assert.equal(tema('servicios', papa).numeros.find((n) => n.id === 'papa').breve, '(atrasado, 24 dic)'); // en Lima, las 22:00 del 24
 });
 
 test('si toda la lectura de luz falla, la emergencia de gas conserva sus lugares', () => {
