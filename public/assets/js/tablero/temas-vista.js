@@ -39,8 +39,7 @@ const otroDe = (x) => x.otro || (CON_FALLECIDOS.has(x.id) && x.fallecidos ? { gr
 const segundaCifra = (o) => (o ? html`<b class="tb-otra${o.muertes ? ' tb-muertes' : ''}">${o.grande}</b><span class="tb-otra-que"><span class="tb-que">${o.corto}</span><span class="tb-lejos">${o.lejos}</span>${o.linea ? html` <small>${o.linea}</small>` : ''}</span>` : '');
 /** «subió 39 % en 2 sem al 12 dic» en la tarjeta es «+39 % en 2 sem al 12 dic»: con la palabra pasaba a otro renglón. */
 const conSigno = (dice = '') => dice.replace(/\bsubió (?=\d)/, '+').replace(/\bbajó (?=\d)/, '−');
-/** Debajo de la semana de una enfermedad: qué tan rápido va y cuántos murieron. Lo que suma va debajo de su cifra. */
-/** Los dos cambios de una enfermedad en un periodo: su última semana completa contra la anterior y contra la primera de noviembre. En la sala va solo el primero. */
+/** En la ventana, los dos cambios de una enfermedad en un periodo: su última semana completa contra la anterior y contra la primera de noviembre. En la sala va solo el primero. */
 const cambios = ({ variacion: v }) => html`<small class="tb-corre-v"><b>${enPorciento(v.semana)}</b> <span class="tb-en">en </span>${sinPartir(`1 sem al ${fechaCorta(v.hasta)}`)}${v.noviembre === null ? '' : html`; <b>${enPorciento(v.noviembre)}</b> vs. 1.ª sem. nov`}</small><span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
 const corre = (x) => (x.boletin && (x.velocidad || x.tramo || x.enSemana) ? html`<small class="tb-corre-v">${sinPartir([x.enSemana, conSigno(x.velocidad)].filter(Boolean).join('; '))}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : '');
 /** Cuántos son de cada tipo, debajo de su total. */

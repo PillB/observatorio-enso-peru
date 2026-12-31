@@ -5,6 +5,7 @@ Con cifras de uno a seis dígitos y con textos cortos y largos, en portátil, te
 from __future__ import annotations
 
 import copy
+import re
 
 import pytest
 from test_tablero_pantallas import DESBORDES, abre, sitio  # noqa: F401
@@ -15,7 +16,7 @@ expect = pytest.importorskip("playwright.sync_api").expect
 
 #: De cada número: el borde de su semáforo, de su cifra, de su texto y de su «i»; y la altura de la cifra y de su primer renglón de texto.
 CAJAS = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) .tb-tema')].flatMap((t, tema) => [...t.querySelectorAll('.tb-kpi')].filter((k) => k.getClientRects().length).map((k) => {
-  const caja = (s) => k.querySelector(s)?.getBoundingClientRect(), b = caja('.tb-num > b'), txt = caja('.tb-num > span:last-child'), i = caja('.tb-i'), luz = caja('.tb-lz .tb-luz'), propia = k.getBoundingClientRect();
+  const caja = (s) => k.querySelector(s)?.getBoundingClientRect(), b = caja('.tb-num > b'), txt = caja('.tb-num > b ~ span'), i = caja('.tb-i'), luz = caja('.tb-lz .tb-luz'), propia = k.getBoundingClientRect();
   return { tema, id: k.querySelector('.tb-num').dataset.kpi || k.querySelector('.tb-num').dataset.previsto, col: Math.round(propia.left), cifra: b.right, texto: txt.left, i: i ? i.right : null, luz: luz ? luz.left : null, dy: txt.top - b.top, arriba: propia.top, abajo: propia.bottom, hueco: txt.left - b.right };
 }))"""
 #: Los renglones que se ven de cada texto, palabra por palabra, para saber con qué empieza cada uno.
@@ -86,13 +87,11 @@ def test_las_cifras_van_a_plomo_y_nada_se_encima(abre, dia_con_modelos, ruta, an
     assert _se_salen(page, ancho, sala) == []
 
 
-#: Cada enfermedad: dónde están su tarjeta y sus piezas, y cuántos renglones ocupa su texto.
+#: Cada tarjeta de dengue: dónde están sus cuatro cifras, de arriba abajo, el texto de la primera y su «i».
 ENFERMEDADES = """() => [...document.querySelectorAll(".tb-tema:has([data-tema='enfermedades']) .tb-kpi")].map((k) => {
-  const caja = (s) => { const e = k.querySelector(s); return e ? e.getBoundingClientRect() : null; };
-  const r = document.createRange(); r.selectNodeContents(k.querySelector('.tb-num > span:last-child'));
-  const pies = [...r.getClientRects()].filter((c) => c.width > 2).map((c) => c.bottom).sort((a, b) => a - b);
-  return { id: k.querySelector('.tb-num').dataset.kpi, x: k.getBoundingClientRect().left, y: k.getBoundingClientRect().top, renglones: pies.filter((v, i) => !i || v - pies[i - 1] > 6).length,
-    cifra: caja('.tb-num > b'), suma: caja('.tb-suma-n'), texto: caja('.tb-num > span:last-child > .tb-que'), i: caja('.tb-i') };
+  const caja = (e) => e?.getBoundingClientRect(), propia = caja(k);
+  return { id: k.querySelector('.tb-num').dataset.kpi, x: propia.left, y: propia.top, cifras: [...k.querySelectorAll('.tb-num > b')].map((e) => ({ dice: e.textContent, der: caja(e).right, y: caja(e).top, letra: parseFloat(getComputedStyle(e).fontSize) })),
+    texto: caja(k.querySelector('.tb-que')), i: caja(k.querySelector('.tb-i')) };
 })"""
 
 
@@ -109,26 +108,39 @@ def _con_semanas(dia: dict) -> dict:
 @pytest.mark.browser
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
 def test_las_enfermedades_guardan_su_forma(abre, dia_con_modelos, ancho, alto):  # noqa: F811
-    """La forma que eligió el equipo: dos tarjetas en un renglón, con lo que suman debajo de la cifra. Si cambia, que sea a propósito."""
-    page, _ = abre(_con_semanas(_con_cifras(dia_con_modelos, 5)), ancho=ancho, alto=alto)
+    """La forma que pidió el equipo de Mirloct el 30 de diciembre de 2026: el dengue de 2026 y el que va desde noviembre, cada uno con cuántos son confirmados, cuántos probables
+    y cuántos murieron. Si cambia, que sea a propósito."""
+    page, _ = abre(_con_tipos(_con_cifras(dia_con_modelos, None)), ancho=ancho, alto=alto, periodo="temporada")
     son = page.evaluate(ENFERMEDADES)
-    assert [x["id"] for x in son] == ["dengue", "leptospirosis"]
+    assert [x["id"] for x in son] == ["dengue-anio", "dengue"]
     a, b = [(x["x"], x["y"]) for x in son]
     assert a[1] == pytest.approx(b[1], abs=1), "en un renglón"
     assert b[0] - a[0] > 200, "separadas"
     assert [malo for x in son for malo in _fuera_de_sitio(x)] == []
 
 
+def _con_tipos(dia: dict) -> dict:
+    """Las cifras del CDC del 30 de diciembre de 2026, que el día guardado todavía no separaba."""
+    todos = dia["externo"]["indicadores"]
+    molde = next(i for i in todos if i["id"] == "dengue-se:PE") | {"serie": None}
+    cifras = {"casos": (216741, None), "casos-confirmados": (136888, 216741), "muertes": (531, None), "a-hoy": (130612, None), "a-hoy-confirmados": (60262, 130612), "a-hoy-muertes": (424, None)}
+    nuevos = [molde | {"id": f"dengue-{k}:PE", "valor": v, "denominador": d, "nombre": "Casos de dengue de 2026, hasta el 29/12" if "a-hoy" not in k else "Casos de dengue del 01/11 al 29/12"} for k, (v, d) in cifras.items()]
+    dia["externo"]["indicadores"] = [i for i in todos if i["id"] not in {n["id"] for n in nuevos}] + nuevos
+    return dia
+
+
 def _fuera_de_sitio(x: dict) -> list[str]:
-    """Qué pieza de una enfermedad no está donde va: cifra, texto y «i» de izquierda a derecha, y lo que suma debajo de la cifra."""
-    if not x["suma"]:
-        return [f"{x['id']}: falta lo que suma"]
+    """Qué pieza de una tarjeta de dengue no está donde va."""
+    cifras = x["cifras"]
+    if len(cifras) != 4:
+        return [f"{x['id']}: lleva {[c['dice'] for c in cifras]}, y no total, confirmados, probables y fallecidos"]
+    total, firmes, probables, muertes = cifras
     reglas = {
-        "cifra, texto e «i» en orden": x["cifra"]["right"] < x["texto"]["left"] < x["i"]["left"],
-        "no más de cinco renglones": x["renglones"] <= 5,
+        "cifra, texto e «i» en orden": total["der"] < x["texto"]["left"] < x["i"]["left"],
         "la «i» se toca en 24 px": min(x["i"]["width"], x["i"]["height"]) >= 24,
-        "lo que suma, debajo de la cifra": x["suma"]["top"] >= x["cifra"]["bottom"] - 2,
-        "y a plomo con ella": abs(x["suma"]["right"] - x["cifra"]["right"]) < 1.5,
+        "de arriba abajo": [c["y"] for c in cifras] == sorted(c["y"] for c in cifras),
+        "las cuatro cifras a plomo": max(c["der"] for c in cifras) - min(c["der"] for c in cifras) < 1.5,
+        "el total y los fallecidos, en grande; lo que los forma, no": total["letra"] == muertes["letra"] > max(firmes["letra"], probables["letra"]),
     }
     return [f"{x['id']}: {regla}" for regla, va in reglas.items() if not va]
 
@@ -174,15 +186,18 @@ def _con_rojos_adentro(dia: dict) -> dict:
 @pytest.mark.browser
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize("ancho, alto, sala", [*TAMANOS, (1280, 600, False)])
-def test_los_rojos_que_nadie_puso_a_la_vista_se_nombran_y_la_pantalla_entra(abre, request, dia_con_modelos, ancho, alto, sala, letra):  # noqa: F811
+def test_con_rojos_en_varios_departamentos_la_tarjeta_dice_el_mas_lleno_y_la_pantalla_entra(abre, request, dia_con_modelos, ancho, alto, sala, letra):  # noqa: F811
     """Con las dos letras: GitHub y algunos equipos no tienen Arial, y con DejaVu la pantalla se pasaba 69 px (29 de diciembre de 2026)."""
     page, _ = abre(_con_semanas(_con_rojos_adentro(dia_con_modelos)), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     if sala:
         _en_sala(page)
     sanitario = page.locator(".tb-tema:has([data-tema='sanitario'])").inner_text()
-    assert ("solo en algunos dep." if sala else "UCI ocupada") in sanitario
+    assert "100 %" in sanitario and "En rojo:" not in sanitario, "el departamento más lleno va en su número, y no en un renglón aparte"
     assert _se_salen(page, ancho, sala) == []
     assert page.evaluate(ENCIMADOS) == []
+    if not sala:
+        page.locator("[data-tema='sanitario']").first.click()
+        expect(page.locator("dialog[open]")).to_contain_text(re.compile("cuidados intensivos ocupadas", re.I))
 
 
 #: Cada marca de subió o bajó que toca una palabra, una luz o una «i» de su propia tarjeta o de la vecina.
@@ -208,14 +223,13 @@ def _con_cambio(dia: dict, cambio: int) -> dict:
 @pytest.mark.parametrize("ancho, alto, sala", TAMANOS)
 @pytest.mark.parametrize("cambio", [39, 0, -23])
 def test_la_marca_de_subio_o_bajo_no_tapa_nada(abre, dia_con_modelos, ancho, alto, sala, cambio):  # noqa: F811
-    """Las dos enfermedades con marca a la vez: en la sala, la de la derecha caía sobre «leptospirosis». «Hoy» no lleva marca: su número es una suma."""
+    """En la sala, la marca de la tarjeta de la derecha caía sobre su nombre. «Hoy» no lleva marca: su número es una suma."""
     page, _ = abre(_con_cambio(dia_con_modelos, cambio), ancho=ancho, alto=alto, periodo="temporada")
     if sala:
         _en_sala(page)
     visto = page.evaluate(MARCAS_ENCIMA)
-    son = ("dengue", "leptospirosis")
-    assert set(son) <= set(visto["marcas"])
-    assert [x for x in visto["encima"] if x.startswith(son)] == []
+    assert "dengue" in visto["marcas"]
+    assert [x for x in visto["encima"] if x.startswith("dengue")] == []
 
 
 @pytest.mark.browser
@@ -228,6 +242,6 @@ def test_en_la_sala_lo_atrasado_dice_su_dia_y_la_pantalla_entra(abre, dia_con_mo
     page, _ = abre(dia, ancho=1920, alto=1080)
     _en_sala(page)
     tema = page.locator(".tb-tema:has([data-tema='enfermedades'])").inner_text()
-    assert "al 14 nov" in tema and ("desde el 1 nov" in tema) == (atrasadas < 2)
+    assert "Dengue: dato atrasado, al 14 nov" in tema
     assert _se_salen(page, 1920, True) == [] and page.evaluate(ENCIMADOS) == []
     assert page.evaluate("() => document.documentElement.scrollHeight - innerHeight") <= 0

@@ -67,7 +67,7 @@ test('la afectación se lee al tocar los fallecidos: damnificados y afectados, p
   const [, lluvias, huaicos] = temasDe(...DIA);
   for (const t of [lluvias, huaicos]) {
     const x = t.numeros.find((y) => y.victimas);
-    assert.match(seVe(tarjeta(t, AHORA)), /3 fallecidos, Al menos, desde el 24 dic/);
+    assert.match(seVe(tarjeta(t, AHORA)), /3 fallecidos, al menos, desde el 24 dic/);
     assert.match(seVe(todoLoDicho(x, AHORA)), /672 damnificados, 7361 afectados, al menos; COEN, desde el 24\/12/);
   }
 });

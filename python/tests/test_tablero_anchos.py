@@ -424,7 +424,7 @@ def test_mientras_se_arrastra_tampoco_crece_y_un_dato_nuevo_no_devuelve_la_lista
     fila = next(i for i in api.docs["externo"]["indicadores"] if i["id"] == "dengue-se:PE")
     fila["valor"] = 77_777
     _llega(page, api)
-    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > b")).to_have_text("77.777")
+    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > .tb-lz + b")).to_have_text("77.777")
     assert page.evaluate("() => document.querySelector('[data-seccion=afuera] .tb-temas').scrollTop") == pytest.approx(90, abs=1)
 
 
@@ -591,10 +591,12 @@ def test_el_renglon_no_sale_si_todo_se_ve_y_se_va_cuando_vuelve_a_entrar(abre, d
     _pon(page, _vista(**ANGOSTA))
     assert _cuadra(page, "angosta") and renglon.is_visible()
     # Más ventana, sin dibujar de nuevo: solo cambió el alto de la lista.
+    # El último tema va más alto de lo que es: con las tarjetas cortas, su título y su final salen de la vista casi juntos.
+    page.locator("[data-seccion='afuera'] .tb-temas > .tb-tema").last.evaluate("(e) => { e.style.minHeight = '28rem'; }")
     # A 1500 px de alto quedaban 138 tapados, sin que nada lo dijera: con todos los títulos a la vista, nombra el final del último.
     page.set_viewport_size({"width": 1879, "height": 1500})
     expect(renglon.locator(".tb-sobra-abajo")).to_be_visible()
-    page.set_viewport_size({"width": 1879, "height": 1600})
+    page.set_viewport_size({"width": 1879, "height": 1700})
     expect(renglon).to_be_hidden()
     assert page.locator("[data-seccion='afuera'] .tb-temas").evaluate("(e) => e.scrollHeight - e.clientHeight") == 0
     assert _cuadra(page, "con más alto") == {}
@@ -614,7 +616,7 @@ def test_el_renglon_sigue_al_borde_que_se_arrastra_y_un_dato_nuevo_no_lo_borra(a
     fila = next(i for i in api.docs["externo"]["indicadores"] if i["id"] == "dengue-se:PE")
     fila["valor"] = 77_777
     _llega(page, api)
-    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > b")).to_have_text("77.777")
+    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > .tb-lz + b")).to_have_text("77.777")
     assert _cuadra(page, "con el dato nuevo") == antes
     # Leyendo el final de la lista, con el foco en el renglón: otro dato no mueve nada ni quita el foco.
     lista = page.locator("[data-seccion='afuera'] .tb-temas")
@@ -625,7 +627,7 @@ def test_el_renglon_sigue_al_borde_que_se_arrastra_y_un_dato_nuevo_no_lo_borra(a
     donde = lista.evaluate("(e) => e.scrollTop")
     fila["valor"] = 88_888
     _llega(page, api)
-    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > b")).to_have_text("88.888")
+    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > .tb-lz + b")).to_have_text("88.888")
     assert lista.evaluate("(e) => e.scrollTop") == pytest.approx(donde, abs=1)
     expect(arriba).to_be_focused()
 

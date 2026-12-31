@@ -27,5 +27,5 @@ const QUIEN = [[(x) => x.linea1, (x) => x.linea1], [(x) => !x.hay, (x) => x.extr
 export function lineaDe(x) {
   const [, dice] = QUIEN.find(([va]) => va(x)) || [null, (y) => y.extra];
   const linea = dice(x);
-  return linea ? mayuscula(linea) : '';
+  return linea && !x.victimas ? mayuscula(linea) : linea || ''; // las víctimas la llevan seguida de su nombre: «fallecidos, al menos, desde…»
 }

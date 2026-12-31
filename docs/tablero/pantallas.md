@@ -24,11 +24,11 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
 
 | Tema | Filas | Sus números | Capas del mapa |
 |---|---|---|---|
-| Enfermedades | Dengue y leptospirosis, y las demás enfermedades | Casos de dengue y leptospirosis desde noviembre, confirmados y probables, con sus fallecidos del año. Al abrir: neumonía de toda la población, diarreas y respiratorias en menores de 5. La neumonía y la diarrea salieron de la tarjeta el 30 de diciembre de 2026, a pedido del equipo de Mirloct: tampoco van en «En rojo» ni cuentan en el color del tema | Dengue frente a su peor semana, casos y fallecidos |
+| Enfermedades | Dengue y leptospirosis, y las demás enfermedades | Casos de dengue de 2026 y desde el 1 de noviembre, cada cuenta con sus confirmados, sus probables y sus fallecidos. Al abrir: leptospirosis, neumonía de toda la población, diarreas y respiratorias en menores de 5. Esas salieron de la tarjeta el 30 de diciembre de 2026, a pedido del equipo de Mirloct: tampoco cuentan en el color del tema | Dengue frente a su peor semana, casos y fallecidos |
 | Inundación pluvial | Lluvia, Ríos y embalses | Estaciones de río en naranja o rojo; provincias con aviso de lluvia | Gente en aviso, Lluvia, Ríos |
 | Movimiento en masa (huaicos) | Quebradas, Lagunas glaciares | Tramos de vía dañados por huaico; distritos con aviso | Gente en aviso, Posible huaico, Lagunas glaciares |
 | Servicios esenciales | Agua, Electricidad, Transporte, Energía (emergencias de suministro), Alimentos, Problemas sociales | Cortes de agua en curso; cortes de luz en 24 horas; vías nacionales cerradas | Conexiones sin agua, Agua, Electricidad, Vías, Combustible |
-| Sistema sanitario | Camas, Medicinas, Impacto humano | Camas libres y libres solo para dengue, cada una con su porcentaje, y camas ocupadas por dengue; notas por falta de medicinas | Camas ocupadas, Medicinas |
+| Sistema sanitario | Camas, Medicinas, Impacto humano | Porcentaje de camas ocupadas en el país, en el departamento con más y en la región natural con más; notas por falta de medicinas. Al abrir: camas libres solo para dengue y camas ocupadas por dengue, que salieron de la tarjeta el 30 de diciembre de 2026 y no cuentan en el color | Camas ocupadas, Medicinas |
 
 * **Lo que no es de ninguno** (hoy, el estado del ENFEN) va al pie, y ahí cae también una fila que esta página todavía no conoce.
 * **Cada número dice si ya ocurre, si es un pronóstico o si es de un modelo**, y su fecha. Al pasar el puntero, enfocarlo o tocarlo se explica qué
