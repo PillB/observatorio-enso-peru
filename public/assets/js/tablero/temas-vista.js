@@ -7,7 +7,7 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { CAPAS, enLugar, n, provinciasDe, ranking, TEMAS_CON_LUGAR } from './capas.js';
 import { porZona } from './zonas-pais.js';
-import { enUno, giro, PALABRA, sinSubir } from './cifras.js';
+import { antesDe, enUno, giro, PALABRA, sinSubir } from './cifras.js';
 import { desglosa, dondeDe, loDelMapa, noSuma, porDepartamento } from './donde.js';
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
@@ -16,7 +16,8 @@ import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
 import { cuandoFue, diaLima, esDe, fechaCorta, sumaDias, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, seEspera, TEMAS } from './temas.js';
-import { pronosticoSemanal } from './pronostico-indicador.js';
+import { esPersonalizado, notaPronostico, vistaPronostico } from './pronostico-vista.js';
+import { cifraDelCambio, contraQueCorto } from './tendencia-indicador.js';
 import { gradoDe, gradoDelTema } from './umbrales.js';
 import { conSigno as enPorciento } from './variacion-vista.js';
 import { panelVias } from './vias-panel.js';
@@ -39,10 +40,13 @@ const fallecidos = ({ grande, texto, anio, resto, largo }) => html`<span class="
 const conSigno = (dice = '') => dice.replace(/\bsubió (?=\d)/, '+').replace(/\bbajó (?=\d)/, '−');
 /** Debajo de la semana de una enfermedad: qué tan rápido va y cuántos murieron. Lo que suma va debajo de su cifra. */
 /** Los dos cambios de una enfermedad en un periodo: su última semana completa contra la anterior y contra la primera de noviembre. En la sala va solo el primero. */
-const cambios = ({ variacion: v }) => html`<small class="tb-corre-v"><b>${enPorciento(v.semana)}</b> <span class="tb-en">en </span>${sinPartir(`1 sem al ${fechaCorta(v.hasta)}`)}${v.noviembre === null ? '' : html`; <b>${enPorciento(v.noviembre)}</b> vs. 1.ª sem. nov`}</small><span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
+const desdeNov = (v, antes) => (v.noviembre === null ? '' : html`${antes}<b>${enPorciento(v.noviembre)}</b> vs. 1.ª sem. nov`);
+const cambios = ({ variacion: v }) => html`<small class="tb-corre-v"><b>${enPorciento(v.semana)}</b> <span class="tb-en">en </span>${sinPartir(`1 sem al ${fechaCorta(v.hasta)}`)}${desdeNov(v, '; ')}</small><span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
+/** En uno que eligió la persona, el de la semana va al lado de la flecha y no se repite. */
+const soloNoviembre = ({ variacion: v }) => html`${v.noviembre === null ? '' : html`<small class="tb-corre-v">${desdeNov(v, '')}</small>`}<span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
 const corre = (x) => (x.boletin && (x.velocidad || x.tramo || x.enSemana) ? html`<small class="tb-corre-v">${sinPartir([x.enSemana, conSigno(x.velocidad)].filter(Boolean).join('; '))}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : '');
 function segundo(x) {
-  return html`${x.variacion ? cambios(x) : corre(x)}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
+  return html`${x.variacion ? (esPersonalizado(x) && x.cambio ? soloNoviembre(x) : cambios(x)) : corre(x)}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
 }
 /** En un periodo, hasta qué día llega, si ya pasaron varios: el selector promete «la última semana» y la fuente puede ir atrás. */
 const DIAS_ATRAS = 3;
@@ -60,37 +64,19 @@ function luzDe({ id, semaforo: s, rango }) {
 const enPalabras = (texto) => html`<span class="tb-dice" aria-hidden="true">${texto}</span>`;
 const EN_ROJO = enPalabras(' en rojo');
 const peores = (s) => { const k = s ? peorAdentro(s) : 0; return k ? html`<strong class="tb-sem-dep">${luz(3, 'En rojo:', true)} ${k} dep.${EN_ROJO}</strong> ` : ''; };
-const esPersonalizado = (x) => Boolean(x.elegido || x.personalizado);
-const cifraObservada = (c) => c.observado || (c.unidad ? `${c.delta > 0 ? '+' : c.delta < 0 ? '−' : ''}${fmtNumber(Math.abs(c.delta), 1)}${c.unidad === ' %' ? ' %' : ' pp'}` : '');
+/** «+5 % (vs semana anterior)», al lado de la flecha. */
+function cuantoVs({ cambio: c, variacion }, ahora) {
+  const hasta = variacion?.hasta || '';
+  const cifra = cifraDelCambio(c);
+  return cifra && html` <span class="tb-giro-cifra">${cifra} <span class="tb-giro-vs">(${contraQueCorto(c.frente || antesDe(c.i, ahora))}${hasta && `, al ${fechaCorta(hasta)}`})</span></span>`;
+}
 /** Subió o bajó desde la lectura anterior. La flecha dice hacia dónde va el número y el color, qué tan grande es lo que empeora: gris, ámbar o rojo; verde si mejora (umbrales.js). Va fuera del flujo:
  * con marca o sin ella, nada cambia de sitio. */
 function marca(x, ahora) {
   const g = x.hay && !x.viejo && giro(x.cambio, ahora);
   if (!g) return '';
   const { grado, dice } = gradoDe(x, g.tono), todo = [g.dice, dice].filter(Boolean).join('; ');
-  return html`<span class="tb-giro tb-giro-${g.tono} tb-giro-${grado}" role="img" aria-label="${todo}" title="${todo}">${g.signo}${esPersonalizado(x) && cifraObservada(x.cambio) ? html` <span class="tb-giro-cifra">${cifraObservada(x.cambio)}</span>` : ''}</span>`;
-}
-const sinPronostico = (detalle) => ({ breve: 'Pronóstico: datos insuficientes', detalle });
-function presentaPronostico(p) {
-  const cifra = fmtNumber(p.valor, p.promedio ? 1 : 0), fecha = `${fechaCorta(p.desde)}–${fechaCorta(p.hasta)}`;
-  return { breve: `Próx. sem. ≈ ${cifra}${p.unidad === '%' ? ' %' : ''}`, detalle: `${fecha} (${p.promedio ? 'promedio' : 'total'}${p.unidad ? ', ' + p.unidad : ''}); ${p.modelo}; corte ${fechaCorta(p.corte)}. MAE de validación ${fmtNumber(p.mae, 1)}; ingenuo ${fmtNumber(p.maeIngenuo, 1)}; ${p.origenes} orígenes. Estimación estadística, no aviso oficial.` };
-}
-/** Un pronóstico estadístico no es un aviso oficial ni cambia la bandera. Su unidad
- * es la misma de su serie; con una vista acumulada sigue diciendo «semana». */
-function textoPronostico(x, ahora, detalle = false) {
-  if (!esPersonalizado(x) && !(detalle && x.seriePronostico)) return null;
-  if (!x.seriePronostico) return sinPronostico('Sin historia comparable de esta medida para validar un pronóstico semanal. Se reevalúa al actualizar los datos.');
-  const p = pronosticoSemanal(x.seriePronostico, ahora);
-  if (p.falta) return sinPronostico(p.falta);
-  return presentaPronostico(p);
-}
-function notaPronostico(x, ahora) {
-  const p = textoPronostico(x, ahora, true);
-  return p ? html`<p class="tb-nota tb-pronostico-detalle"><b>${p.breve}</b>: ${p.detalle}</p>` : '';
-}
-function vistaPronostico(x, ahora) {
-  const p = textoPronostico(x, ahora);
-  return p ? html`<span class="tb-pronostico-num" title="${p.detalle}">${p.breve}</span>` : '';
+  return html`<span class="tb-giro tb-giro-${g.tono} tb-giro-${grado}" role="img" aria-label="${todo}" title="${todo}">${g.signo}${esPersonalizado(x) ? cuantoVs(x, ahora) : ''}</span>`;
 }
 /** Una enfermedad que ya lleva la semana y su cambio en un renglón: cuántos departamentos están en rojo va al pie del tema y en su ventana. */
 const sinSitio = (x) => Boolean(x.variacion || x.enSemana);

@@ -6,6 +6,7 @@ import { diaLima, DIA, sumaDias } from './tiempo.js';
 import { camasOcupadas, medidaDe } from './medidas.js';
 import { indicadorDe } from './formulas.js';
 import { medidaDelNumero } from './semaforo.js';
+import { medidaSemanal } from './tendencia-indicador.js';
 
 const media = (v) => v.reduce((a, b) => a + b, 0) / v.length;
 const constante = (v, n) => Array(n).fill(v);
@@ -60,6 +61,8 @@ function errores(v, fn, cortes, { h, p }, promedio, tope) {
   return cortes.map((k) => Math.abs(objetivo(acota(fn(v.slice(0, k), h), tope), h, p, promedio) - objetivo(v.slice(k, k + h), h, p, promedio)));
 }
 const MIN_ORIGENES = 4;
+/** Lo que promete el aviso de que faltan datos: nadie tiene que activar nada. */
+export const SOLO = 'El pronóstico aparecerá solo cuando lleguen.';
 function origenes(v, p, h) {
   const minimo = p === 1 ? 8 : 21, k = v.length - h;
   return Array.from({ length: Math.max(0, Math.min(12, Math.floor((k - minimo) / p) + 1)) }, (_, j) => k - j * p).reverse();
@@ -70,22 +73,22 @@ function tramo(s) {
   const c = cerrada(s);
   // Un dato faltante al final aumenta el horizonte; no se rellena ni se hace pasar por el corte.
   while (c.valores.at(-1) === null) c.valores.pop();
-  const v = c.valores.slice(c.valores.lastIndexOf(null) + 1);
+  const todos = [...(Array.isArray(s.previos) ? s.previos : []), ...c.valores], v = todos.slice(todos.lastIndexOf(null) + 1);
   return v.length && v.every((x) => Number.isFinite(x) && x >= 0) ? { ...c, v } : null;
 }
 export function pronosticoSemanal(s, ahora) {
   const c = tramo(s);
-  if (!c || ![1, 7].includes(c.dias) || !Number.isFinite(ahora) || !fechaValida(c.desde)) return { falta: 'Historia completa insuficiente' };
+  if (!c || ![1, 7].includes(c.dias) || !Number.isFinite(ahora) || !fechaValida(c.desde)) return { falta: `Todavía no hay semanas completas para pronosticar. ${SOLO}` };
   const t = horizonte(c, ahora);
-  if (!t) return { falta: 'El corte está atrasado o no es válido para la próxima semana' };
+  if (!t) return { falta: 'Su último dato completo es de hace más de tres semanas: desde ahí, la próxima no se puede estimar bien.' };
   const cortes = origenes(c.v, t.p, t.h);
-  if (cortes.length < MIN_ORIGENES) return { falta: `Aún sin datos suficientes: ${cortes.length} de ${MIN_ORIGENES} orígenes de validación comparables; se reevalúa al llegar nueva historia.` };
+  if (cortes.length < MIN_ORIGENES) return { falta: `Van ${cortes.length} de las ${MIN_ORIGENES} semanas de prueba que hacen falta para saber qué método acierta más. ${SOLO}` };
   const tope = c.tope ?? Infinity;
   const candidatos = modelos(t.p).map(([modelo, fn]) => ({ modelo, fn, mae: media(errores(c.v, fn, cortes, t, c.promedio, tope)) }));
   const mejor = [...candidatos].sort((a, b) => a.mae - b.mae)[0];
   const valor = objetivo(acota(mejor.fn(c.v, t.h), tope), t.h, t.p, c.promedio);
-  if (!Number.isFinite(valor) || !Number.isFinite(mejor.mae)) return { falta: 'No se pudo estimar un valor finito' };
-  return { ...t, valor, modelo: mejor.modelo, mae: mejor.mae, maeIngenuo: candidatos[0].mae, origenes: cortes.length, promedio: c.promedio, unidad: c.unidad };
+  if (!Number.isFinite(valor) || !Number.isFinite(mejor.mae)) return { falta: 'Con esta historia ningún método dio un resultado válido.' };
+  return { ...t, valor, modelo: mejor.modelo, mae: mejor.mae, maeIngenuo: candidatos[0].mae, origenes: cortes.length, promedio: c.promedio, unidad: c.unidad, nuevos: Boolean(c.nuevos) };
 }
 /** Las camas libres y el ingreso al mercado tienen historia de promedios
  * aun cuando el selector de fórmulas no la ofrezca. */
@@ -102,7 +105,15 @@ function historia(m, i) {
 /** No se proyecta una fórmula, un total acumulado ni una alerta en vez de su medida. */
 const sirve = (m) => m && !m.alMenos && m.certeza === 'ocurre' && (m.serie || m.pronostico === 'promedio' || PROMEDIOS.has(m.id) || m.saca === 'ocupadas');
 export function serieParaPronostico(x, filas) {
-  const m = medidaDe(medidaDelNumero(x));
+  const suya = medidaDe(medidaDelNumero(x)), semanal = suya && medidaSemanal(suya);
+  return semanal ? deLaSemana(x, semanal, filas) : deLaMedida(x, suya, filas);
+}
+/** De un total del año se pronostica lo nuevo de la próxima semana, y lo dice. */
+function deLaSemana(x, m, filas) {
+  const i = x.hay && !x.viejo ? indicadorDe(m, 'PE', filas) : null;
+  return i?.estado === 'vigente' ? { ...historia(m, i), nuevos: true } : null;
+}
+function deLaMedida(x, m, filas) {
   if (!x.hay || x.viejo || x.formula || !sirve(m)) return null;
   const i = indicadorDe(m, m.sitio || 'PE', filas);
   return i?.estado === 'vigente' ? historia(m, i) : null;

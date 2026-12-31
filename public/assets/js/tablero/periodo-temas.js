@@ -166,14 +166,16 @@ function enRenglon(pct, tramo, sin = 'sin contar') {
 /** En la tarjeta, el cambio que no cuenta una falla lo dice una vez. */
 const sinLaFalla = (pct, tramo, p) => (pct && tramo.juntos?.length ? enRenglon(`${pct} ${contraQue(tramo, p)}`, tramo, 'sin') : '');
 /** Una enfermedad lleva en grande cuánto cambió su última semana, y su flecha dice eso mismo; los demás números, cuánto cambió el periodo. */
-const flechaDe = (x, m, { variacion, cambio, pct, frente }) => (variacion ? { delta: Math.round(variacion.semana), unidad: ' %', frente: 'la semana anterior', subirEsPeor: true }
-  : pct ? { delta: cambio.pct, unidad: cambio.unidad, frente, subirEsPeor: subirEsPeor(x, m) } : null);
+/** Sin nada con qué comparar el periodo («sin 2025»), el que eligió la persona conserva la suya de ahora, que dice contra qué va. Los hechos no: en el periodo
+ * cuentan los que empezaron, y su flecha es de los que siguen. */
+const flechaDe = (x, m, { h, variacion, cambio, pct, frente }) => (variacion ? { delta: Math.round(variacion.semana), unidad: ' %', frente: 'la semana anterior', subirEsPeor: true }
+  : pct ? { delta: cambio.pct, unidad: cambio.unidad, frente, subirEsPeor: subirEsPeor(x, m) } : x.elegido && !h && x.cambio || null);
 function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
     ...x, desdeNov: '', enSemana: '', suma: null, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
     largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
-    cambio: flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
+    cambio: flechaDe(x, m, { h, variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
 }
 // --- Lo del COEN -----------------------------------------------------------------------------------------------------------------

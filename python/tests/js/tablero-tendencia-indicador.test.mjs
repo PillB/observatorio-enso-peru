@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { medidaDe } from '../../../public/assets/js/tablero/medidas.js';
-import { cambioElegido } from '../../../public/assets/js/tablero/tendencia-indicador.js';
+import { cambioElegido, cifraDelCambio, contraQueCorto } from '../../../public/assets/js/tablero/tendencia-indicador.js';
 import { pronosticoSemanal } from '../../../public/assets/js/tablero/pronostico-indicador.js';
 import { gradoDe } from '../../../public/assets/js/tablero/umbrales.js';
 import { giro } from '../../../public/assets/js/tablero/cifras.js';
@@ -16,7 +16,7 @@ test('precio elegido muestra su porcentaje y dirección de umbral (no cuenta com
 test('más alimentos es mejora, base cero nunca se dice infinito', () => {
   const m = medidaDe('mercado-total'), c = cambioElegido(m, dato);
   assert.equal(giro(c, ahora).tono, 'mejor');
-  assert.match(cambioElegido(m, { ...dato, anterior: { ...dato.anterior, valor: 0 } }).observado, /sin %/);
+  assert.equal(cambioElegido(m, { ...dato, anterior: { ...dato.anterior, valor: 0 } }).observado, 'de 0 a 120');
   assert.equal(cambioElegido(m, { ...dato, estado: 'atrasado' }), null);
 });
 test('semanas cerradas, no tasa de la que todavía recibe notificaciones', () => {
@@ -77,21 +77,21 @@ test('usuario cambia a ocupación UCI: dos fechas comparables, señal y proyecci
   const html = String(tarjeta(t, fechaReal));
   assert.match(html, /tb-giro-cifra/);
   assert.match(html, /Próx\. sem\. ≈/);
-  assert.match(html, /MAE de validación/);
+  assert.match(html, /fue el método que menos se equivocó/);
 });
 test('una serie real breve se queda explícitamente sin pronóstico y conserva la comparación de semanas', () => {
   const t = conNumeros(temas, filas, { numeros: { enfermedades: ['dengue-hospital-se'] }, formulas: [] }).find((x) => x.id === 'enfermedades');
   const x = t.numeros[0];
   assert.ok(x.cambio);
   assert.ok(pronosticoSemanal(x.seriePronostico, fechaReal).falta);
-  assert.match(String(tarjeta(t, fechaReal)), /Pronóstico: datos insuficientes/);
+  assert.match(String(tarjeta(t, fechaReal)), /Pronóstico: aún faltan datos/);
 });
 
 test('la elegibilidad se activa sola con nuevas semanas cerradas y vuelve a bloquearse si la fuente pierde continuidad', () => {
   const semanal = (valores, incompletos = 0) => ({ desde: '2026-10-04', dias: 7, valores, incompletos, promedio: false });
   const v = Array(11).fill(21);
   const a = Date.parse('2026-12-19T17:00:00Z'), b = Date.parse('2026-12-26T17:00:00Z');
-  assert.match(pronosticoSemanal(semanal(v), a).falta, /3 de 4 orígenes/);
+  assert.match(pronosticoSemanal(semanal(v), a).falta, /Van 3 de las 4 semanas de prueba/);
   assert.ok(pronosticoSemanal(semanal([...v, 21], 1), b).falta, 'provisional no habilita');
   const listo = pronosticoSemanal(semanal([...v, 21]), b);
   assert.equal(listo.valor, 21);
@@ -105,14 +105,14 @@ test('una medida de siempre en tema personalizado también se habilita cuando ll
     const f = afuera({ externo: documento, interno: null, prospectiva: null }, fechaReal);
     return conNumeros(cincoTemas(f), f, { numeros: { servicios: ['transporte', 'agua-imprevistos'] }, formulas: [] }).find((x) => x.id === 'servicios');
   };
-  assert.match(String(tarjeta(elige(real), fechaReal)), /Pronóstico: datos insuficientes/);
+  assert.match(String(tarjeta(elige(real), fechaReal)), /Pronóstico: aún faltan datos/);
   const escenario = { ...real, indicadores: real.indicadores.map((i) => i.id === 'vias:PE' ? { ...i, serie: diaria(Array(56).fill(15), { desde: '2026-11-03' }) } : i) };
   const t = elige(escenario), x = t.numeros.find((x) => x.id === 'transporte');
   assert.equal(x.elegido, undefined, 'no se convierte en fórmula propia ni cambia su semáforo');
   const p = pronosticoSemanal(x.seriePronostico, fechaReal);
   assert.equal(p.valor, 15, 'promedio de fotos, no total de 105');
   assert.match(String(tarjeta(t, fechaReal)), /Próx\. sem\. ≈ 15/);
-  assert.match(String(listaDe({ ...x, personalizado: false }, filas, fechaReal)), /MAE de validación/);
+  assert.match(String(listaDe({ ...x, personalizado: false }, filas, fechaReal)), /fue el método que menos se equivocó/);
 });
 
 test('la ventana de detalle vuelve a calcular la misma proyección aun sin lista de lugares', () => {
@@ -121,6 +121,60 @@ test('la ventana de detalle vuelve a calcular la misma proyección aun sin lista
   assert.ok(p.valor > 0 && p.valor <= 100, JSON.stringify(p));
   const detalle = String(listaDe(x, filas, fechaReal));
   assert.match(detalle, /tb-pronostico-detalle/);
-  assert.match(detalle, /MAE de validación/);
+  assert.match(detalle, /fue el método que menos se equivocó/);
   assert.match(detalle, /Próx\. sem\. ≈/);
+});
+
+test('la referencia al lado del cambio nombra la comparación de verdad, y no siempre una semana', () => {
+  const casos = { 'la semana completa anterior': 'vs semana anterior', 'el mismo día de la semana anterior (hubo feriado)': 'vs mismo día, semana anterior (hubo feriado)', 'las 4 semanas anteriores': 'vs 4 semanas anteriores',
+    ayer: 'vs ayer', 'ayer a las 07:52, a otra hora del día': 'vs ayer a las 07:52', 'hace 3 días': 'vs hace 3 días', 'el día anterior': 'vs día anterior' };
+  for (const [frente, corto] of Object.entries(casos)) assert.equal(contraQueCorto(frente), corto);
+});
+test('un indicador de siempre también dice cuánto cambió: 22 después de 18 es +22,2 %, y de cero no sale un porcentaje', () => {
+  assert.equal(cifraDelCambio({ delta: 4, i: { valor: 22 } }), '+22,2 %');
+  assert.equal(cifraDelCambio({ delta: 5, antes: 0, i: { valor: 3 } }), 'de 0 a 5');
+  assert.equal(cifraDelCambio({ delta: -14.9, unidad: ' puntos, de 39,8 % a 24,9 %,' }), '−14,9 puntos');
+  assert.equal(cifraDelCambio({ delta: 0.01, i: { valor: 100.01 } }), 'menos de 0,1 %');
+});
+test('la flecha de un feriado lo dice: el 1 de enero y el 25 de diciembre informan menos hospitales', () => {
+  const i = { ...dato, datosHasta: '2027-01-01T12:00:00Z', valor: 20, denominador: 100, serie: { desde: '2026-12-25', dias: 1, valores: [40], totales: [100] } };
+  assert.match(cambioElegido(medidaDe('camas-ocupacion'), i).frente, /hubo feriado/);
+});
+test('un total del año lleva la flecha de sus casos nuevos por semana, y pronostica esos', () => {
+  const t = conNumeros(temas, filas, { numeros: { enfermedades: ['dengue-casos'] }, formulas: [] }).find((x) => x.id === 'enfermedades'), [x] = t.numeros;
+  const { valores, incompletos } = real.indicadores.find((i) => i.id === 'dengue-se:PE').serie, [antes, ahora_] = valores.slice(0, valores.length - incompletos).slice(-2);
+  assert.ok(ahora_ > antes);
+  assert.equal(x.cambio.observado, `+${(100 * (ahora_ - antes) / antes).toFixed(1).replace('.', ',')} % semanal`);
+  assert.match(String(tarjeta(t, fechaReal)), /% semanal <span class="tb-giro-vs">\(vs semana anterior\)/);
+  assert.equal(x.seriePronostico.nuevos, true);
+});
+test('lo que lee la persona no lleva palabras del programador', () => {
+  const t = conNumeros(temas, filas, { numeros: { sanitario: ['camas-uci-ocupacion', 'camas-dengue-uci'] }, formulas: [] }).find((x) => x.id === 'sanitario');
+  const dicho = [tarjeta(t, fechaReal), ...t.numeros.map((x) => listaDe(x, filas, fechaReal))].map(String).join(' ');
+  assert.doesNotMatch(dicho, /MAE|orígenes|ingenuo|α=|NaN|undefined/i);
+});
+
+test('en «Desde el 1 nov», sin 2025 para comparar, el elegido conserva la flecha de esta semana con su referencia', () => {
+  for (const periodo of ['temporada', 'mes', 'semana']) {
+    const t = conNumeros(temas, filas, { numeros: { sanitario: ['camas-uci-ocupacion'] }, formulas: [], periodo }).find((x) => x.id === 'sanitario');
+    assert.match(String(tarjeta(t, fechaReal)), /class="tb-giro [^>]*>[▲▼] <span class="tb-giro-cifra">/, periodo);
+  }
+});
+test('las camas no se comparan contra ayer: sin el mismo día de la semana anterior no hay flecha', () => {
+  const m = medidaDe('camas-dengue-uci'), i = { ...dato, familia: 'camas-dengue-uci' };
+  assert.equal(cambioElegido(m, i), null);
+  const c = cambioElegido(m, { ...i, serie: { desde: '2026-12-24', dias: 1, valores: [96, 100] } });
+  assert.equal(cifraDelCambio(c), '+25 %');
+  assert.match(c.frente, /mismo día de la semana anterior/);
+});
+test('con las semanas de antes de noviembre el pronóstico llega hoy: el tomate de Lima, de los boletines del MIDAGRI', () => {
+  const dias = JSON.parse(readFileSync(new URL('../../../data/tablero/series-referencia.json', import.meta.url)))['precio-tomate:15'];
+  const media = (domingo) => { const van = Array.from({ length: 7 }, (_, k) => dias[new Date(Date.parse(domingo) + k * 864e5).toISOString().slice(0, 10)]).filter((v) => v !== undefined); return van.length ? van.reduce((a, b) => a + b, 0) / van.length : null; };
+  const semanas = (desde, n) => Array.from({ length: n }, (_, k) => media(new Date(Date.parse(desde) + k * 7 * 864e5).toISOString().slice(0, 10)));
+  const serie = { desde: '2026-11-01', dias: 7, valores: semanas('2026-11-01', 8), incompletos: 0, promedio: true, unidad: 'S/' };
+  assert.ok(pronosticoSemanal(serie, fechaReal).falta, 'con ocho semanas no se puede probar ningún método');
+  const p = pronosticoSemanal({ ...serie, previos: semanas('2026-05-03', 26) }, fechaReal);
+  assert.equal(p.origenes, 12);
+  assert.ok(p.valor > 2 && p.valor < 6 && p.mae <= p.maeIngenuo, JSON.stringify(p));
+  assert.ok(pronosticoSemanal({ ...serie, valores: [null, ...serie.valores.slice(1)], previos: semanas('2026-05-03', 26) }, fechaReal).falta, 'un hueco corta la historia');
 });

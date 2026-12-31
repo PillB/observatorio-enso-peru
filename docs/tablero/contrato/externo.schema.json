@@ -843,6 +843,18 @@
          "pattern": "^20[0-9]{2}-[01][0-9]-[0-3][0-9]$"
         }
        },
+       "previos": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 26,
+        "description": "Opcional: los períodos seguidos de antes de ``desde``, del más viejo al más nuevo. Solo para elegir y probar el pronóstico de la semana próxima; ninguna suma de la temporada los usa",
+        "items": {
+         "type": [
+          "number",
+          "null"
+         ]
+        }
+       },
        "totales": {
         "type": "array",
         "minItems": 1,

@@ -13,6 +13,8 @@ salas del CDC solo muestran el año en curso y en enero perderían diciembre::
 * ``haceUnAno``: la semana o el día de 364 días antes, que cae en el mismo día de la semana. No la del mismo número: 2025 tuvo 53 semanas, y
   la 49 de un año y la del otro quedan a 371 días. En diciembre eso compara una semana con otra más lejos de las fiestas.
 * ``totales``: en las camas libres, cuántas camas había cada día, para promediar qué parte estaba ocupada.
+* ``previos``: en la fila del país y en las de Lima, hasta 26 semanas de antes de ``desde``, seguidas. Solo sirven para elegir y probar el
+  pronóstico de la semana próxima: ninguna cuenta de la temporada las suma.
 * En una fila de muertes, los valores son las muertes de cada semana, aunque la fila dé el acumulado del año.
 * Por departamento, de 1 a 4 personas va como ``null``, igual que en su fila, y también el que dejaría saberlo restando (``ext_ocultos``).
 * Los días guardan la lectura más cercana al mediodía y llegan hasta ayer: de noche casi no hay cortes de agua en curso.
@@ -38,6 +40,8 @@ REFERENCIA = Path(__file__).resolve().parents[3] / "data" / "tablero" / "series-
 DESDE = date(2026, 10, 11)
 #: Los días de una serie diaria: dos meses, para comparar cuatro semanas con las cuatro de antes, o desde el 1 de noviembre si ya pasó más.
 DIAS, UN_ANIO, TEMPORADA = 56, timedelta(days=364), date(2026, 11, 1)
+#: Cuántas semanas de antes de ``desde`` van para el pronóstico: medio año. Con 9 semanas cerradas ningún método se podía probar.
+PREVIAS = 26
 #: Desde cuándo se guardan las semanas: también las de un año antes, que las salas de diarreas y respiratorias sí traen.
 GUARDA = DESDE - UN_ANIO - timedelta(weeks=1)
 #: Días desde que cierra una semana de dengue o leptospirosis hasta que sus casos dejan de subir.
@@ -279,6 +283,16 @@ def _desde(ultima: date) -> list[date]:
     return [DESDE + timedelta(weeks=n) for n in range((ultima - DESDE).days // 7 + 1)]
 
 
+def _con_previos(serie: Optional[dict], de) -> Optional[dict]:
+    """Con lo de antes de ``desde``: ``de(domingo)`` da el valor de esa semana. Sin las del principio que no se conocen; una de en medio va como ``null``."""
+    if not serie:
+        return serie
+    antes = [de(date.fromisoformat(serie["desde"]) - timedelta(weeks=n)) for n in range(PREVIAS, 0, -1)]
+    while antes and antes[0] is None:
+        antes.pop(0)
+    return {**serie, "previos": antes} if antes else serie
+
+
 def _con_perdidas(serie: Optional[dict], perdidas: set[date]) -> Optional[dict]:
     """Con el nombre de las que nadie va a completar: la pantalla suma las demás y dice cuáles faltan."""
     return {**serie, "perdidas": sorted(s.isoformat() for s in perdidas)} if serie and perdidas else serie
@@ -295,6 +309,8 @@ def semanal(id_: str, vistas: dict, hasta: date, cortes: Optional[dict[str, dict
     todas, perdidas = {**antes, **vistas}, _perdidas(id_, semanas, hasta, cortes)
     valores = [None if s in perdidas else todas.get(s.isoformat()) for s in semanas]
     serie = _serie(DESDE, 7, valores, _incompletas(id_, semanas, hasta, cortes), [todas.get((s - UN_ANIO).isoformat()) for s in semanas])
+    if id_.endswith(":PE"):  # por departamento no se pronostica, y serían 25 veces más números
+        serie = _con_previos(serie, lambda s: todas.get(s.isoformat()))
     return _con_perdidas(serie, perdidas)
 
 
@@ -326,7 +342,8 @@ def promedios(id_: str, dias: dict, hoy: date) -> Optional[dict]:
     """El promedio de cada semana terminada desde noviembre."""
     desde = DESDE + timedelta(weeks=3)
     semanas = [desde + timedelta(weeks=n) for n in range((hoy - desde).days // 7)]
-    return _serie(desde, 7, [_promedio(id_, dias, s) for s in semanas], 0, [_promedio(id_, dias, s - UN_ANIO) for s in semanas])
+    serie = _serie(desde, 7, [_promedio(id_, dias, s) for s in semanas], 0, [_promedio(id_, dias, s - UN_ANIO) for s in semanas])
+    return _con_previos(serie, lambda s: _promedio(id_, dias, s))
 
 
 def _fechas(indicadores: list[dict]) -> dict[str, Optional[str]]:

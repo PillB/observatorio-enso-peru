@@ -363,7 +363,7 @@ def test_tendencias_con_node():
 def test_personalizar_no_pierde_flecha_y_pronostico_en_uci(abre, monkeypatch, ancho, alto):
     import gzip
     from datetime import datetime, timezone
-    from test_tablero_pantallas import CABECERAS
+    from test_tablero_pantallas import asentada, CABECERAS
 
     # La aplicación usa el reloj del servidor de la API, no solo el del navegador.
     monkeypatch.setitem(CABECERAS, "Date", "Tue, 29 Dec 2026 18:20:00 GMT")
@@ -374,22 +374,23 @@ def test_personalizar_no_pierde_flecha_y_pronostico_en_uci(abre, monkeypatch, an
     ventana.locator("[data-numero='sanitario:0']").select_option("camas-uci-ocupacion")
     # La vista se actualiza detrás de la ventana; no se inserta un resultado falso.
     bloque = page.locator("[data-pantalla='1'] .tb-kpi:has([data-kpi='camas-uci-ocupacion'])")
-    expect(bloque.locator(".tb-giro-cifra")).to_contain_text("pp")
+    expect(bloque.locator(".tb-giro-cifra")).to_contain_text(re.compile(r"puntos \(vs mismo día, semana anterior"))
     expect(bloque.locator(".tb-pronostico-num")).to_contain_text("Próx. sem. ≈")
-    expect(bloque.locator(".tb-pronostico-num")).to_have_attribute("title", re.compile("MAE de validación"))
+    expect(bloque.locator(".tb-pronostico-num")).to_have_attribute("title", re.compile("el método que menos se equivocó"))
     ventana.get_by_role("button", name="Listo").click()
     expect(bloque.locator(".tb-pronostico-num")).to_be_visible()
     page.reload()
-    expect(bloque.locator(".tb-giro-cifra")).to_contain_text("pp")
+    asentada(page)  # con la CI cargada, volver a leer todo pasó de los 5 s que espera ``expect``
+    expect(bloque.locator(".tb-giro-cifra")).to_contain_text(re.compile(r"puntos \(vs mismo día, semana anterior"))
     expect(bloque.locator(".tb-pronostico-num")).to_contain_text("Próx. sem. ≈")
     bloque.locator(".tb-i").click()
     detalle = page.locator("#detalle .tb-pronostico-detalle")
-    expect(detalle).to_contain_text("MAE de validación")
+    expect(detalle).to_contain_text("el método que menos se equivocó")
     expect(detalle).to_contain_text("Próx. sem. ≈")
     page.keyboard.press("Escape")
     ventana = _abre_ventana(page)
     ventana.locator("[data-numero='sanitario:0']").select_option("camas-dengue-uci")
     ventana.get_by_role("button", name="Listo").click()
     sin = page.locator("[data-pantalla='1'] .tb-kpi:has([data-kpi='camas-dengue-uci']) .tb-pronostico-num")
-    expect(sin).to_have_text("Pronóstico: datos insuficientes")
+    expect(sin).to_have_text("Pronóstico: aún faltan datos")
     expect(sin).to_be_visible()
