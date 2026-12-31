@@ -54,8 +54,8 @@ def test_se_ve_junto_al_combustible_y_nada_corre_de_lado(browser, sitio, tamano)
     s = page.locator(".tb-glp")
     s.get_by_text("Posible desabastecimiento en Arequipa y Tacna").wait_for()
     assert re.search(r"15 de 49.*10 de 20.*Datos hasta el 29 dic 2026.*Solo mira GLP para vehículos en 13 provincias", s.inner_text(), re.S)
-    orden = page.evaluate("() => [...document.querySelectorAll('.te-detalle :is(.tb-lugares-t, .tb-glp, .tb-precios)')].map((e) => e.classList[0])")
-    assert orden[-2:] == ["tb-glp", "tb-precios"] and "tb-lugares-t" in orden, "después de las emergencias y antes de los precios"
+    orden = page.evaluate("() => [...document.querySelectorAll('.te-detalle :is(.tb-lugares-t, .tb-glp, .tb-precios)')].map((e) => ['tb-lugares-t', 'tb-glp', 'tb-precios'].find((c) => e.classList.contains(c)))")
+    assert orden == ["tb-lugares-t", "tb-glp", "tb-precios"], "después de las emergencias y antes de los precios"
     assert page.evaluate(DE_LADO) == []
     _captura(page, tamano)
     page.locator(".tb-glp details").evaluate_all("(l) => l.forEach((d) => { d.open = true; })")
