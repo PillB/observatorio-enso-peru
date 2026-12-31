@@ -29,12 +29,12 @@ Cómo podría estar mal:
 
 1. La lista está incompleta y el distrito que falta sale sin aviso. Fixed: con una fila sin código o si la suma no cuadra, vale el departamento.
 2. El título y la lista se equivocan igual, porque los dos salen de la misma lectura. Gap: el control no ve la fuente. Lo cubren las pruebas del lector.
-3. Una fila repetida suma de más. Fixed: el control pide la suma exacta. Mi zona acepta una suma mayor, así que ahí no coincidirían y no se publicaría. Trade-off T985.
+3. Una fila repetida suma de más. Fixed: el control pide la suma exacta. Mi zona acepta una suma mayor, así que ahí no coincidirían y no se publicaría. Trade-off T998.
 4. El aviso de lluvia intensa del COEN trae provincias y no quebradas. Accepted: no trae nivel, y no cambia ninguna cuenta.
 
 | N.º | Qué se eligió | Qué cuesta | Por qué |
 |---|---|---|---|
-| T985 | La suma de la lista tiene que ser exactamente la del título | Una fila repetida detiene la publicación hasta que alguien la mire | Es mejor detenerse que dar por entera una lista que no cuadra |
-| T986 | La edición guardada se armó otra vez con el código de hoy y trae solo los avisos de lluvia y de quebradas de esa noche | No es la edición completa que se iba a publicar | Tiene el caso real entero (los 1891 distritos), y la edición completa solo está dentro de la corrida que falló |
+| T998 | La suma de la lista tiene que ser exactamente la del título | Una fila repetida detiene la publicación hasta que alguien la mire | Es mejor detenerse que dar por entera una lista que no cuadra |
+| T999 | La edición guardada se armó otra vez con el código de hoy y trae solo los avisos de lluvia y de quebradas de esa noche | No es la edición completa que se iba a publicar | Tiene el caso real entero (los 1891 distritos), y la edición completa solo está dentro de la corrida que falló |
 
 **Queda.** No cambia ninguna página ni ningún dato del sitio.
