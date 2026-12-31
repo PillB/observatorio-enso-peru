@@ -52,4 +52,14 @@ Cómo podría estar mal:
 | T1071 | El pronóstico, o que aún faltan datos para darlo, se ve en los cuatro niveles | «Esencial» lleva un renglón más de lo pedido en los números elegidos | Es la otra prioridad de hoy, y con la flecha dice hacia dónde va |
 | T1072 | Con números o texto elegidos, los rojos sin cifra se nombran también en una portátil | La lista se corre antes por dentro; «Fuera de la vista» dice qué falta | La ventana promete que quitar un número no quita su alerta |
 
+## Después de la primera corrida de GitHub
+
+| Qué fallaba | Dónde se veía | Con qué se prueba |
+|---|---|---|
+| Con los temas arriba, la página se pasaba 20 px a 1100 × 768. La letra de GitHub (DejaVu Sans) hace los títulos más altos, y aquí se midió con otra; con «Control» y «Prensa» se pasaba 14 px con cualquier letra, como midió Mirloct. A 1440 × 900, 5 px | «Números arriba» y «Tabla por departamento», con números o texto elegidos | `test_con_los_temas_arriba_la_pagina_entra_tambien_con_una_letra_ancha` |
+| Nada avisaba si la flecha, el pronóstico o «aún faltan datos» se perdían en un nivel | Los cuatro niveles | `test_la_flecha_el_pronostico_y_su_aviso_salen_en_los_cuatro_niveles` |
+| Al unir con los ríos y huaicos por día (#582), «12 llegaron a rojo» se iba como si fuera otro conteo | «Esencial» y «Breve», con un periodo elegido | `test_con_poco_texto_los_rios_del_periodo_siguen_diciendo_cuantos_llegaron_a_rojo` |
+
+Las tres se quitaron a propósito y cada una hizo fallar su prueba. Además se midieron 192 vistas de «Números arriba» con cuatro números por tema, de 320 a 1440 px y con las dos letras: ninguna tarjeta se corta. El costo del primer arreglo: entre 1100 y 1365 px la lista de temas muestra 32 px menos antes de correrse.
+
 **Queda.** Nadie lo probó con un lector de pantalla de verdad ni con personas. No se midió en Firefox ni en Safari en este equipo.
