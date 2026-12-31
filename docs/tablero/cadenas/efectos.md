@@ -1,6 +1,6 @@
 # Efectos entre indicadores: causas supuestas y diseño, escritos antes de ver resultados
 
-Versión 4, 31 de diciembre de 2026, 18:27 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
+Versión 4, 31 de diciembre de 2026, 18:24 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
 departamento viene cada alimento y cuántas filas hay. No se cruzó ninguna causa con ningún resultado. Lo que cambie desde aquí va al final, con fecha y motivo.
 
 ## 1. Las causas que suponemos
@@ -161,7 +161,7 @@ diez semanas al año es el peor caso. Se comprueba **antes de estimar**, con dat
 
 ## Cambios
 
-* v4, 31 dic 2026, 18:27: cambios de Validación. E2 tiene versión principal (B), E3 es «probablemente» un techo, la réplica tiene que ganarle a «sin efecto», el cierre de 24 horas se conoce después, campañas enteras, nueva vara de las semanas previas y palabra final automática. Sin haber estimado nada.
-* v3, 31 dic 2026, 18:25: se agrega cómo se comprueba el sesgo de los rezagos en temporadas cortas, a pedido de quien coordina. Sin haber estimado nada.
+* v4, 31 dic 2026, 18:24: cambios de Validación. E2 tiene versión principal (B), E3 es «probablemente» un techo, la réplica tiene que ganarle a «sin efecto», el cierre de 24 horas se conoce después, campañas enteras, nueva vara de las semanas previas y palabra final automática. Sin haber estimado nada.
+* v3, 31 dic 2026, 18:22: se agrega cómo se comprueba el sesgo de los rezagos en temporadas cortas, a pedido de quien coordina. Sin haber estimado nada.
 * v2, 31 dic 2026, 16:10: se ajusta al protocolo de Validación (episodios, vara de los placebos, 2026 entero como réplica, remuestreo por grupos). Sin haber estimado nada.
 * v1, 31 dic 2026, 16:08: primera versión.
