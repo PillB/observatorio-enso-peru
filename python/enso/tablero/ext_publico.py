@@ -13,6 +13,7 @@ FUENTES = frozenset((
     "minem-emergencias", "minem-emergencia",
     "contraloria-medicinas", "contraloria-faltantes",
     "midagri-mercado", "inei-precios",
+    "minsa-camas-dengue",
     "defensoria-conflictos", "defensoria-notas", "defensoria-protestas",
 ))
 _FICHA = ("id", "institucion", "producto", "url", "licencia", "clase", "estado", "leidoEn", "datosHasta", "maxAtrasoHoras", "censo", "detalle")

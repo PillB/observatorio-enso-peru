@@ -1,0 +1,63 @@
+// Camas de hospital por zona, sin navegador: node --test python/tests/js/tablero-camas.test.mjs
+// Los casos están escritos a mano; ninguno sale del cálculo que se prueba.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const JS = new URL('../../../public/assets/js/', import.meta.url);
+const { ZONAS, enOrden, juntas, lee, secciones, titular } = await import(new URL('tablero/publico/camas.js', JS));
+const { DEP_NAMES } = await import(new URL('lib/departamentos.js', JS));
+const AHORA = Date.parse('2026-12-31T15:00:00Z'), HACE = (h) => new Date(AHORA - h * 36e5).toISOString();
+const plano = (x) => String(x).replace(/<[^>]+>/g, ' ').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+const cama = (codigo, libres, todas, familia = 'camas-disponibles') => ({ id: `${familia}:${codigo}`, familia, dimension: 'salud', nombre: familia, valor: libres, unidad: 'camas', denominador: todas, nivel: null, ambito: codigo === 'PE' ? { nivel: 'pais', codigo, nombre: 'Perú' } : { nivel: 'departamento', codigo, nombre: DEP_NAMES[codigo] }, fuente: 'minsa-camas-dengue', datosHasta: HACE(10), estado: 'vigente', motivo: null, anterior: null, enlace: null });
+const doc = (indicadores, { robot = 1, dato = 10 } = {}) => ({ schema: 'tablero-publico/1', demo: false, generadoEn: HACE(robot), corte: HACE(robot), indicadores, fuentes: [{ id: 'minsa-camas-dengue', institucion: 'MINSA', clase: 'conteo', estado: 'ok', leidoEn: HACE(robot), datosHasta: HACE(dato), maxAtrasoHoras: 60, url: 'https://www.minsa.gob.pe/' }] });
+const DIA = [cama('PE', 300, 1000), cama('23', 1, 20), cama('04', 50, 100), cama('15', 200, 800), cama('07', 0, 0), cama('08', 30, 20), cama('PE', 0, 10, 'camas-uci-disponibles')];
+const todas = (_id, l) => ({ son: l, pie: '' });
+
+test('las cinco zonas reparten los 25 departamentos, sin repetir ni olvidar', () => {
+  assert.deepEqual(ZONAS.flatMap((z) => z.deptos).sort(), Object.keys(DEP_NAMES).sort());
+});
+
+test('una zona suma camas, no promedia porcentajes, y nombra a quien no informó', () => {
+  const d = lee(doc(DIA), AHORA), sur = juntas(d.tipos.camas.deptos, ['04', '23', '21']);
+  assert.deepEqual([sur.libres, sur.todas, Math.round(sur.pct * 10) / 10, sur.faltan], [51, 120, 57.5, ['21']], 'el promedio de 95 y 50 sería 72,5');
+  assert.equal(juntas(d.tipos.camas.deptos, ['21']).pct, null, 'sin nadie que informe no es 0 %');
+});
+
+test('cero camas o más libres que camas no es un dato', () => {
+  const { deptos } = lee(doc(DIA), AHORA).tipos.camas;
+  assert.deepEqual([...deptos.keys()].sort(), ['04', '15', '23']);
+});
+
+test('arriba va una sola cifra, la del país como la da la fuente, y qué hospitales faltan', () => {
+  const texto = plano(titular({ d: lee(doc(DIA), AHORA), ahora: AHORA }));
+  assert.match(texto, /^70 % de las camas de hospital del país están ocupadas ; quedan 300 de 1000\./);
+  assert.match(texto, /EsSalud, las clínicas y los hospitales militares y policiales no publican/);
+  assert.doesNotMatch(texto, /atrasado/);
+  assert.match(plano(titular({ d: lee(doc([]), AHORA), ahora: AHORA })), /^s\/d/);
+});
+
+test('un dato viejo se dice, sea porque el robot se detuvo o porque la fuente no publicó', () => {
+  for (const x of [{ robot: 25 }, { dato: 61 }]) assert.match(plano(titular({ d: lee(doc(DIA, x), AHORA), ahora: AHORA })), /Dato atrasado/, JSON.stringify(x));
+});
+
+test('la tabla va del más lleno al menos y termina en los que no informaron', () => {
+  const orden = enOrden(lee(doc(DIA), AHORA).tipos.camas.deptos);
+  assert.deepEqual(secciones({ d: lee(doc([]), AHORA), tipo: 'uci', marcado: '', geo: { pais: null, falla: '' } }, todas)['cam-deptos'].rango, null, 'sin dato no es gris');
+  assert.deepEqual([orden.slice(0, 4), orden.length], [['23', '15', '04', '01'], 25]);
+});
+
+test('el mapa escribe el porcentaje entero, también cuando la cuenta da decimales', () => {
+  const pais = JSON.parse(readFileSync(new URL('../../../public/assets/peru-map.json', import.meta.url)));
+  const s = secciones({ d: lee(doc([cama('23', 9, 189)]), AHORA), tipo: 'camas', marcado: '', geo: { pais, falla: '' } }, todas);
+  assert.match(plano(s['cam-mapa'].cuerpo), /(^| )95( |$)/);
+  assert.doesNotMatch(plano(s['cam-mapa'].cuerpo), /95[.,]\d/);
+});
+
+test('plegadas, las secciones dicen lo más lleno', () => {
+  const s = secciones({ d: lee(doc(DIA), AHORA), tipo: 'camas', marcado: '', geo: { pais: null, falla: 'HTTP 500' } }, todas);
+  assert.deepEqual(s['cam-deptos'].resumen().map(([a, b]) => plano(`${a} ${b}`)), ['95 % ocupadas en Tacna']);
+  assert.deepEqual(s['cam-zonas'].resumen().map(([a, b]) => plano(`${a} ${b}`)), ['75 % ocupadas en Lima y Callao']);
+  assert.deepEqual(['cam-deptos', 'cam-zonas', 'cam-mapa'].map((x) => [s[x].rango, s[x].resumen()[0][2]]), [[3, true], [2, false], [3, true]], 'solo el rojo alerta');
+  assert.match(plano(s['cam-mapa'].cuerpo), /No llegó el mapa \(HTTP 500\)/);
+});

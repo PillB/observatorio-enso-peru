@@ -22,4 +22,7 @@ export const SUBPESTANAS = [
   { id: 'alimentos', nombre: 'Alimentos y cosechas', enMenu: 'Alimentos', carga: () => import('./publico/alimentos.js'), estilo: 'alimentos.css', antesDe: 2, pantalla: { periodo: 'mes',
     secciones: [{ id: 'ali-criticas', nombre: 'Variaciones críticas', normal: 33, minimo: 24 }, { id: 'ali-mapa', nombre: 'Mapa', normal: 34, minimo: 26 }, { id: 'ali-alimentos', nombre: 'Precio y abastecimiento, por alimento', normal: 33, minimo: 26 }],
     listas: [{ id: 'criticas', nombre: 'Las variaciones críticas' }] } },
+  { id: 'camas', nombre: 'Camas de hospital', enMenu: 'Camas', carga: () => import('./publico/camas.js'), estilo: 'camas.css', antesDe: 2, pantalla: {
+    secciones: [{ id: 'cam-zonas', nombre: 'Por zona', normal: 34, minimo: 26 }, { id: 'cam-mapa', nombre: 'Mapa', normal: 32, minimo: 24 }, { id: 'cam-deptos', nombre: 'Por departamento', normal: 34, minimo: 26 }],
+    listas: [{ id: 'zonas', nombre: 'Las zonas' }] } },
 ];
