@@ -2,6 +2,7 @@
 // El número y su lista salen de las mismas filas; si no suman igual, se dice. Funciones puras, sin HTML.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
+import { lugaresOcupados } from './camas-ocupadas.js';
 import { deptoDe, n, semanaDe } from './capas.js';
 import { sonPocos } from './cifras.js';
 import { PROVINCIA } from './lugares-peru.js';
@@ -95,6 +96,7 @@ function enQuebradas(l) {
 /** La medida con las muertes de cada enfermedad que las da por semana. */
 export const FALLECIDOS_DE = { dengue: 'dengue-muertes', leptospirosis: 'leptospirosis-muertes' };
 const DE = {
+  'dengue-anio': { capa: 'dengue', lee: (l) => porDepto(l, 'dengue-casos', 'casos en el año', ['dengue-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, el Tablero no muestra el número.' },
   dengue: { capa: 'dengue', lee: (l) => porDepto(l, 'dengue-se', 'casos en la semana', ['dengue-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, el Tablero no muestra el número.' },
   leptospirosis: { capa: 'leptospirosis', lee: (l) => porDepto(l, 'leptospirosis-se', 'casos en la semana', ['leptospirosis-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, el Tablero no muestra el número.' },
   diarreas: { capa: 'diarreas', lee: (l) => porDepto(l, 'diarreas-se', 'episodios en la semana', ['diarreas-muertes', FALLECIDOS]) },
@@ -109,7 +111,8 @@ const DE = {
   agua: { capa: 'agua', lee: (l) => oConteo(eventosDe(l, 'corte-imprevisto', 'corte-programado').map(suelto), l, 'agua-cortes', 'cortes en curso'), nota: 'El pin va en el centro del distrito.' },
   luz: { capa: 'luz', lee: (l) => porDepto(l, 'luz-cortes', 'cortes registrados en 24 horas').map((x) => (x.valor === 1 ? { ...x, que: '1 corte registrado en 24 horas' } : x)), porValor: true, nota: 'Un corte que toca dos departamentos va en los dos. Cada corte, con su lugar y su retorno, está en «Electricidad», en Detalle.' },
   transporte: { capa: 'transporte', lee: (l) => oConteo(sueltos(l, (i) => i.familia === 'tramo' && vivo(i)), l, 'vias', 'tramos cerrados'), nota: (l) => `${seSuperponen(l.filter((i) => i.familia === 'tramo' && vivo(i)))}Son los tramos cerrados. Las de paso restringido están en «Vías», en Detalle.` },
-  camas: { capa: 'camas', lee: (l) => porDepto(l, 'camas-disponibles', 'camas libres', ['camas-uci-disponibles', 'de cuidados intensivos']), nota: SIN_ESSALUD },
+  camas: { capa: 'camas', lee: (l) => lugaresOcupados(l).map(({ i, ...x }) => ({ ...suelto(i), ...x })), porValor: true, nota: SIN_ESSALUD },
+  'camas-pais': { capa: 'camas', lee: (l) => lugaresOcupados(l).map(({ i, ...x }) => ({ ...suelto(i), ...x })), porValor: true, nota: SIN_ESSALUD },
   uviclin: { capa: 'uviclin', lee: (l) => porDepto(l, 'camas-uviclin-libres', 'camas libres', ['camas-uviclin', 'en total']), nota: SIN_ESSALUD },
   'camas-dengue': { capa: 'uviclin', lee: hospitales, nota: `Un pin por hospital con 5 o más camas ocupadas por dengue: los de menos no traen el número. ${SIN_ESSALUD}` },
   medicinas: { capa: 'medicinas', lee: (l) => sueltos(l, (i) => i.familia === 'medicina-falta' && vivo(i)), nota: 'Son los lugares donde la Contraloría encontró que faltan medicinas, vacunas o insumos. Visita pocos: no quiere decir que solo falten ahí.' },

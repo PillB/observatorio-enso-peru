@@ -166,3 +166,5 @@ export const deBoletin = (i) => i.clase === 'reporte' && ['salud', 'social'].inc
 
 /** Con menos de 5 personas el número se reserva. Se pinta como si fuera una: es lo menos que puede ser, y no es «sin dato». */
 export const sonPocos = (i) => i.valor === null && /^Menos de 5 personas/.test(i.motivo || '');
+/** Más camas libres que camas, o una cantidad negativa, es un dato mal escrito: no da un porcentaje, ni mucho menos un verde. */
+export const camasOcupadas = (libres, todas) => (Number.isFinite(libres) && todas > 0 && libres >= 0 && libres <= todas ? (1 - libres / todas) * 100 : null);

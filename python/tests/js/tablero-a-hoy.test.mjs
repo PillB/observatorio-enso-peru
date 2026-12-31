@@ -5,7 +5,7 @@ import test from 'node:test';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url), trae = (f) => import(new URL(f, JS));
 const { afuera } = await trae('modelo1.js'), { cincoTemas } = await trae('temas.js'), { conSemaforo } = await trae('semaforo.js'), { conPeriodo } = await trae('periodo-temas.js');
-const { aHoyDe, detalleTipos } = await trae('a-hoy.js'), { deQueFecha, detalleTema, listaDe } = await trae('temas-vista.js'), E = await trae('efectos.js');
+const { aHoyDe, detalleTipos } = await trae('a-hoy.js'), { detalleTema, listaDe, tarjeta } = await trae('temas-vista.js'), { lineaDe } = await trae('linea.js'), E = await trae('efectos.js');
 const { leeCapas } = await trae('capas.js');
 
 const AHORA = Date.parse('2026-12-29T17:00:00Z'), CORTE = '2026-12-29T13:00:00Z';
@@ -47,21 +47,11 @@ test('sin el total de hoy, o si se quedó atrás, suma las semanas de su histori
   assert.deepEqual([viejo.viejo, viejo.grande], [true, '22.231']);
 });
 
-const pie = (l, periodo) => { const f = filasDe(l); return seVe(deQueFecha(conPeriodo(conSemaforo(cincoTemas(f), f), f, periodo)[0].numeros)); };
-test('en la sala, cada suma dice hasta qué día llega', () => {
-  const lepto = SE({ id: 'leptospirosis-se:PE', nombre: 'Casos de leptospirosis de la SE 49, del 06/12 al 12/12', serie: { desde: '2026-10-11', dias: 7, valores: VALORES.slice(0, 10), incompletos: 1 } });
-  assert.match(pie([SE(), TOTAL(), lepto], 'hoy'), /^Casos parciales desde el 1 nov, al 29 dic; leptospirosis, al 19 dic/);
-  const cerrada = { desde: '2026-10-11', dias: 7, valores: VALORES, incompletos: 0 };
-  assert.match(pie([SE({ serie: cerrada })], 'hoy'), /^Casos desde el 1 nov, al 26 dic/);
-});
-
-test('en la sala, la que no tiene su total se nombra aparte: su número es de una semana', () => {
-  const lepto = SE({ id: 'leptospirosis-se:PE', nombre: 'Casos de leptospirosis de la SE 50, del 13/12 al 19/12', serie: undefined });
-  const dice = (...l) => pie(l, 'hoy');
-  assert.equal(dice(SE(), TOTAL(), lepto), 'Casos parciales desde el 1 nov, al 29 dic; leptospirosis, solo la última semana');
-  assert.equal(dice(SE(), TOTAL()), 'Casos parciales desde el 1 nov, al 29 dic');
-  assert.equal(pie([SE(), TOTAL(), lepto], 'temporada'), 'Leptospirosis, solo la última semana', 'y no «en el año»');
-  assert.match(dice(lepto), /^Casos de la última semana$/);
+const lineas = (l, periodo) => { const f = filasDe(l), [t] = conPeriodo(conSemaforo(cincoTemas(f), f), f, periodo); return Object.fromEntries(t.numeros.map((x) => [x.id, lineaDe(x)])); };
+test('cada dengue dice de qué periodo es, y nada más', () => {
+  const anio = fila('dengue-casos', 216741, { nombre: 'Casos de dengue de 2026, hasta el 29/12' });
+  assert.deepEqual(['hoy', 'temporada', 'mes', 'semana'].map((p) => lineas([SE(), TOTAL(), anio], p)), [['Desde el 1 de noviembre'], ['Desde el 1 de noviembre'], ['En las últimas 4 semanas'], ['En la última semana']].map(([dengue]) => ({ 'dengue-anio': 'Acumulado 2026', dengue })));
+  assert.equal(lineas([SE({ serie: undefined })], 'hoy').dengue, 'En la última semana', 'sin su total no dice que va desde noviembre');
 });
 
 test('cuando el total deja de darse, la tarjeta lo dice y la ventana da el motivo', () => {
@@ -70,10 +60,22 @@ test('cuando el total deja de darse, la tarjeta lo dice y la ventana da el motiv
   assert.match(x.largo, /no se da el total desde noviembre\. Falta una semana/);
 });
 
-test('en la sala, junto a una cifra del año, la suma dice que es desde noviembre', () => {
-  const anual = { id: 'leptospirosis', que: 'casos de leptospirosis en 2026', boletin: true, hay: true, extra: 'acumulado' }, [con] = dengue([SE(), TOTAL()]);
-  assert.equal(seVe(deQueFecha([con, anual])), 'Dengue: casos parciales desde el 1 nov, al 29 dic');
-  assert.equal(String(deQueFecha([anual])), '');
+test('dengue: 2026 y desde noviembre, cada uno con sus confirmados, sus probables y sus fallecidos', () => {
+  const anio = (id, valor, mas) => fila(id, valor, { nombre: 'Casos de dengue de 2026, hasta el 29/12', ...mas }), f = filasDe([SE(), TOTAL(), FIRMES, anio('dengue-casos', 216741), anio('dengue-casos-confirmados', 136888, { denominador: 216741 }), anio('dengue-muertes', 531), fila('dengue-a-hoy-muertes', 424)]);
+  const [t] = conPeriodo(conSemaforo(cincoTemas(f), f), f, 'temporada'), [a, b] = t.numeros, tipos = ({ tipos: x }) => [x.firmes, x.probables, x.pct, x.resto];
+  assert.deepEqual([a.grande, ...tipos(a), a.fallecidos.grande], ['216.741', 136888, 79853, 63.2, 36.8, '531']);
+  assert.deepEqual([b.grande, ...tipos(b), b.fallecidos.grande], ['125.296', 57852, 67444, 46.2, 53.8, '424']);
+  assert.match(a.largo, /son parte de estos: no se suman/);
+  assert.match(seVe(tarjeta(t, AHORA)), /216\.741 casos de dengue dengue 2026 Acumulado 2026 136\.888 confirmados \(63,2 %\) 79\.853 probables \(36,8 %\) 531 fallecidos por dengue/);
+});
+
+test('por mes y por semana, los confirmados salen de las mismas semanas; si a una le faltan, no se dicen', () => {
+  const con = (valores) => [SE({ serie: { desde: '2026-10-11', dias: 7, valores: VALORES, incompletos: 2 } }), fila('dengue-confirmados-se', 7533, { denominador: 22231, serie: { desde: '2026-10-11', dias: 7, valores, incompletos: 2 } })];
+  const suyos = [null, null, null, 6000, 6500, 7000, 8000, 9000, 9500, 7533, 3000];
+  const de = (valores, p) => { const [x] = dengue(con(valores), p); return x.tipos && [x.tipos.firmes, x.tipos.probables]; };
+  assert.deepEqual(de(suyos, 'mes'), [33500, 70170 - 33500]); // 13319 + 15973 + 19292 + 21586
+  assert.deepEqual(de(suyos, 'semana'), [9500, 21586 - 9500]);
+  assert.deepEqual([de(suyos.with(7, null), 'mes'), de(suyos.with(8, 21584), 'semana')], [null, null], 'ni con un hueco, ni si restando quedan 1 a 4 personas');
 });
 
 test('al abrir el tema, los departamentos dicen que son de una semana y no partes del total', () => {

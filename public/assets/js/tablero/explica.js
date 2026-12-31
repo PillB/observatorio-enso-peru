@@ -15,8 +15,10 @@ export const cuerpoExplica = ({ titulo, lineas }) => html`<b>${titulo}</b><dl>${
 const SEPARA = 6, CIERRA = 180, TOQUE = 12, POCO = 100;
 /** Dentro de la ventana: debajo de lo que explica, encima o, si es más alta que esos dos sitios, al lado. Si tampoco cabe al lado, en el mayor de los dos, con ``alto``: se corre
  * por dentro. Encima de lo que explica le quitaría el puntero y el toque; solo pasa si no queda ningún sitio, y se cierra al tocar afuera. */
-export function lugar(ancla, caja, ventana) {
+export function lugar(ancla, caja, ventana, columna = null) {
   const dentro = (v, mide, cabe) => Math.max(SEPARA, Math.min(v, cabe - mide - SEPARA)), x = dentro(ancla.left, caja.width, ventana.ancho), abajo = ancla.bottom + SEPARA, encima = ancla.top - caja.height - SEPARA;
+  // En una columna de tarjetas, afuera de ella: debajo de una tapaba las siguientes, y no dejaba compararlas.
+  if (columna && columna.right + SEPARA + caja.width <= ventana.ancho) return { x: columna.right + SEPARA, y: dentro(ancla.top, caja.height, ventana.alto) };
   if (abajo + caja.height <= ventana.alto) return { x, y: abajo };
   if (encima >= SEPARA) return { x, y: encima };
   const lados = [ancla.right + SEPARA, ancla.left - caja.width - SEPARA], cabe = lados.find((l) => l >= SEPARA && l + caja.width <= ventana.ancho);
@@ -43,7 +45,7 @@ export function explicador({ doc = document, reloj = globalThis, propias = {} } 
   const ventana = () => ({ ancho: doc.documentElement.clientWidth, alto: doc.documentElement.clientHeight });
   function coloca() {
     globo.style.maxHeight = '';
-    const { x, y, alto } = lugar(de.getBoundingClientRect(), globo.getBoundingClientRect(), ventana());
+    const { x, y, alto } = lugar(de.getBoundingClientRect(), globo.getBoundingClientRect(), ventana(), de.closest('.tb-temas')?.getBoundingClientRect());
     globo.style.left = `${x}px`;
     globo.style.top = `${y}px`;
     if (alto) globo.style.maxHeight = `${alto}px`;
@@ -55,7 +57,9 @@ export function explicador({ doc = document, reloj = globalThis, propias = {} } 
     const { top, bottom } = de.getBoundingClientRect();
     if (bottom > 0 && top < ventana().alto) coloca(); else cierra();
   }
-  function abre(el) {
+  /** En una pantalla angosta las tarjetas ocupan todo el ancho, y al pasar por encima no hay dónde ponerlo sin tapar otra cifra: ahí se abre solo si se toca. */
+  const tapa = (el) => { const c = el.closest('.tb-temas')?.getBoundingClientRect(); return Boolean(c) && c.right + SEPARA + globo.getBoundingClientRect().width > ventana().ancho; };
+  function abre(el, tocado = false) {
     reloj.clearTimeout(espera);
     if (el === de) return;
     const [capa, id] = el.dataset.explica.split(':'), dice = Object.hasOwn(propias, capa) ? propias[capa](id) : textoDe(el.dataset.explica);
@@ -65,6 +69,7 @@ export function explicador({ doc = document, reloj = globalThis, propias = {} } 
     globo.innerHTML = cuerpoExplica(dice).toString();
     (el.closest('dialog') || doc.body).append(globo); // con una ventana abierta, lo de afuera queda debajo
     globo.hidden = false;
+    if (!tocado && tapa(el)) { cierra(); return; }
     coloca();
     el.setAttribute('aria-describedby', 'explica');
   }
@@ -84,17 +89,17 @@ export function explicador({ doc = document, reloj = globalThis, propias = {} } 
   const deja = () => { if (!de) return; reloj.clearTimeout(espera); espera = reloj.setTimeout(cierra, CIERRA); };
 
   doc.addEventListener('pointerover', (ev) => { if (ev.pointerType !== 'touch') { if (suyo(ev) || globo.contains(ev.target)) sigue(ev); else deja(); } });
-  doc.addEventListener('focusin', (ev) => { 
+  doc.addEventListener('focusin', (ev) => {
     const el = suyo(ev), abreOtra = Boolean(el?.dataset.lista);
     if (el?.matches('button') && !abreOtra) return sigue(ev);
     const su = ev.target.matches?.('button:focus-visible') && (luzDe(ev.target) || el);
     if (!su) return cierra();
     abre(su);
-    ev.target.setAttribute('aria-describedby', 'explica');
+    if (de === su) ev.target.setAttribute('aria-describedby', 'explica');
   });
   doc.addEventListener('focusout', (ev) => { if (ev.target.getAttribute?.('aria-describedby') === 'explica') ev.target.removeAttribute('aria-describedby'); });
-  doc.addEventListener('click', (ev) => { const el = tocaLuz(ev); if (el) { ev.preventDefault(); ev.stopPropagation(); abre(el); } }, true);
-  doc.addEventListener('click', (ev) => { const el = suyo(ev); if (el?.matches('button:not([data-lista])')) abre(el); else if (el?.dataset.lista) cierra(); else if (!globo.contains(ev.target)) cierra(); });
+  doc.addEventListener('click', (ev) => { const el = tocaLuz(ev); if (el) { ev.preventDefault(); ev.stopPropagation(); abre(el, true); } }, true);
+  doc.addEventListener('click', (ev) => { const el = suyo(ev); if (el?.matches('button:not([data-lista])')) abre(el, !el.dataset.kpi); else if (el?.dataset.lista) cierra(); else if (!globo.contains(ev.target)) cierra(); });
   doc.addEventListener('scroll', alCorrer, true);
   doc.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && de) { ev.preventDefault(); ev.stopPropagation(); cierra(); } }, true);
   return { cierra };

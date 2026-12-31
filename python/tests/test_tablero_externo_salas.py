@@ -6,7 +6,7 @@ from __future__ import annotations
 import gzip
 import json
 import shutil
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import httpx
@@ -434,7 +434,7 @@ class _Panel:
             return httpx.Response(404)
         orden = q["queries"][0]["Query"]["Commands"][0]["SemanticQueryDataShapeCommand"]["Query"]
         texto = json.dumps(orden["Select"], ensure_ascii=False)
-        parte = "dias" if '"Date"' in texto else "hospitales" if "ESTABLECIMIENTO" in texto else "departamentos" if "Departamento" in texto else "pais"
+        parte = "dias" if '"Date"' in texto else "hospitales" if "ESTABLECIMIENTO" in texto else "departamentos" if "Departamento" in texto or "DISA" in texto else "pais"
         dsr = json.loads(RESPUESTAS["camas-dengue.json"])[parte]
         return httpx.Response(200, json={"results": [{"result": {"data": {"dsr": dsr}}}]})
 
@@ -442,7 +442,9 @@ class _Panel:
 @pytest.mark.parametrize("modelo", [ext_camas.MODELO, 999])
 def test_el_dialogo_sigue_al_panel_si_lo_vuelven_a_publicar(modelo):
     panel = _Panel(modelo)
-    assert json.loads(ext_camas.dialogo(panel, "")) == json.loads(RESPUESTAS["camas-dengue.json"])
+    respondio = json.loads(ext_camas.dialogo(panel, ""))
+    assert respondio.pop("diris"), "Lima por dirección de salud, desde el 30 de diciembre: lo archivado es de antes"
+    assert respondio == json.loads(RESPUESTAS["camas-dengue.json"])
     assert {q["modelId"] for q in panel.consultas[-3:]} == {modelo}
     assert "2026-12-28T00:00:00" in json.dumps(panel.consultas[-1])
 
@@ -450,7 +452,7 @@ def test_el_dialogo_sigue_al_panel_si_lo_vuelven_a_publicar(modelo):
 def test_nunca_se_pide_un_dato_personal():
     """Ese panel también guarda nombres, documentos y teléfonos. Solo salen los campos escritos aquí, uno por uno."""
     camas = {"Date", "FECHA_HORA", "COL_COD_CAT_ESTABLECIMIENTO", "DEPARTAMENTO", "PROVINCIA", "DISTRITO", "ESTABLECIMIENTO",
-             "TIENE_REGISTROS_HISTORICOS", "Departamento", "TOTAL_CAMAS_DENGUE", "TOTAL_UCI", "UVICLIN_CAMAS_OFERTADASS",
+             "TIENE_REGISTROS_HISTORICOS", "Departamento", "DISA", "TOTAL_CAMAS_DENGUE", "TOTAL_UCI", "UVICLIN_CAMAS_OFERTADASS",
              "UVICLIN_CAMAS_OCUPADAS", "HOSP_OPE", "HOSP_OCUP", "HOSP_DISP", "UCI_OPE", "UCI_DISP"}
 
     def nombres(x) -> set[str]:
@@ -503,3 +505,22 @@ def test_en_enero_no_se_inventa_el_avance_de_una_semana_que_la_sala_no_trae():
     b = ext_salud._Boletin(ext_salud.DENGUE, "dengue", date(2027, 1, 13), desde_iso(AHORA), "2027", None)
     assert ext_salud.siguiente(*b.cerrada) == (2027, 1) and ext_salud.siguiente(2025, 53) == (2026, 1)
     assert b.avance({"2026": [[51, 10], [52, 20]]}) == []
+
+
+def test_la_ocupacion_sale_de_las_mismas_camas_que_las_libres():
+    """El país: 14 330 menos 4219 libres. Tacna: 180 de 189."""
+    ids, _, _ = lee(ext_camas.lee)
+    assert (ids["camas-ocupacion:PE"]["valor"], ids["camas-ocupacion:PE"]["denominador"], ids["camas-ocupacion:23"]["valor"]) == (70.6, 14330, 95.2)
+    for id_, i in ids.items():
+        if id_.startswith("camas-ocupacion:"):
+            libres = ids[id_.replace("ocupacion", "disponibles")]
+            assert i["valor"] == round(100 * (libres["denominador"] - libres["valor"]) / libres["denominador"], 1), id_
+
+
+def test_lima_por_direccion_de_salud():
+    hasta = datetime(2026, 12, 30, 21, 20, tzinfo=timezone.utc)
+    sale = ext_camas._diris([["LIMA SUR", 581, 529, 52, 0, 0], ["LIMA", 465, 304, 161, 0, 0], ["PIURA", 100, 50, 50, 0, 0], ["LIMA ESTE", 0, 0, 0, 0, 0]], hasta)
+    assert [(i["id"], i["ambito"]["nombre"], i["valor"], i["denominador"]) for i in sale] == [
+        ("camas-ocupacion-diris:lima-sur", "Lima Sur", 91.0, 581), ("camas-ocupacion-diris:lima", "Lima (región)", 65.4, 465)]
+    with pytest.raises(FuenteCaida):
+        ext_camas._diris([["LIMA SUR", 581, 529, 50, 0, 0]], hasta)

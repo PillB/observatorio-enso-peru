@@ -14,7 +14,8 @@ const { conNumeros, enSuLugar, idsDe, opciones } = await trae('elegidos.js');
 const { conCampo, deBorrador, explicaElegido, grupoNumeros, nuevoBorrador } = await trae('elegir.js');
 const { conDiseno, conFormula, conNumerosDe, DE_SIEMPRE, EN_PARTE, esDeSiempre, lee, original, revisa, seVeDeSiempre, sinFormula } = await trae('preferencias.js');
 const { DISENOS, disenoDe, renglonesDe, vecino } = await trae('disenos.js');
-const { claveSemaforo, detalleSemaforo, explicaTema, tarjeta } = await trae('temas-vista.js');
+const { leeCapas } = await trae('capas.js');
+const { claveSemaforo, detalleSemaforo, detalleTema, explicaTema, tarjeta } = await trae('temas-vista.js');
 const { nivelTema } = await trae('nivel-tema.js');
 const { desglosa, dondeDe, loDelMapa, noSuma } = await trae('donde.js');
 const { esCorte, gravedadDe } = await trae('gravedad.js');
@@ -650,8 +651,7 @@ test('la bandera que se ve lleva el color, la palabra y los departamentos de lo 
     assert.deepEqual([clase, dice.replace(/<[^>]+>/g, '')], [rango, `${palabra}, semáforo del equipo.`]);
   }
   assert.match(sale({ color: 'verde', en: en(0), mejora: 'x' }), /Verde, mejora, semáforo del equipo/);
-  assert.match(sale({ color: 'ambar', en: en(8) }), /En rojo:<\/span><\/span> 8 dep\.<span class=\"tb-dice\" aria-hidden=\"true\"> en rojo<\/span><\/strong>/);
-  assert.doesNotMatch(sale({ color: 'rojo', en: en(8) }), / dep\./);
+  assert.doesNotMatch(sale({ color: 'ambar', en: en(8) }), /En rojo:/, 'cuántos están en rojo va en su ventana, no en la tarjeta');
   assert.match(sale({ color: 'rojo', en: en(0) }), /aria-label="Semáforo y lista: q, y dónde"/);
   assert.doesNotMatch(sale(null), /tb-sem|Semáforo/);
 });
@@ -677,7 +677,7 @@ test('cada número de siempre toma el color de su medida; una fórmula propia, u
 
 test('uno elegido de la lista lleva el color de su medida, como los de siempre', () => {
   const con = filas(PE('camas-disponibles', 'salud', { valor: 5, denominador: 100 })), { numeros: [x] } = conNumeros(cincoTemas(con), con, { numeros: { sanitario: ['camas-ocupacion'] }, formulas: [] }).find((t) => t.id === 'sanitario');
-  assert.deepEqual([x.id, x.semaforo], ['camas-ocupacion', semaforoDe(x, con)]);
+  assert.deepEqual([x.id, x.semaforo], ['camas-pais', semaforoDe(x, con)], 'elegir el que ya está no lo repite');
   assert.ok(x.semaforo, 'con 95 % ocupadas y un corte publicado, sin color no probaría nada');
 });
 
@@ -701,14 +701,14 @@ test('un porcentaje de pocas camas dice de cuántas sale', () => {
   assert.deepEqual(semaforoDe({ id: 'camas-uci-ocupacion', hay: true }, filas(uci('PE', 200), uci('23', 6), uci('20', 40)), corte).en.rojo, ['Piura', 'Tacna (son 6)']);
 });
 
-test('un rojo del equipo en un número que no se ve se nombra igual, y la clave no falta', () => {
+test('un rojo del equipo en un número que no se ve no agrega un renglón a la tarjeta, y la clave no falta', () => {
   const rojo = [{ medida: 'camas-ocupacion', estado: 'propuesta', porque: 'el porqué', ojo: 'cuidado', rojo: [[{ mira: 'valor', desde: 50 }]], ambar: [] }];
   const con = filas(PE('camas-disponibles', 'salud', { valor: 5, denominador: 100 }), PE('camas-uci-disponibles', 'salud', { valor: 5, denominador: 100 })), x = (id, color) => ({ id, que: id, hay: true, grande: '1', extra: '', certeza: 'ocurre', semaforo: color && { ...semaforoDe({ id: 'camas-ocupacion', hay: true }, con, rojo), color } });
   const t = cincoTemas(con).find((y) => y.id === 'sanitario'), sale = (numeros, despues) => String(tarjeta({ ...t, numeros, despues, mas: [] }, AHORA)).replace(/<span class="tb-dice".*?<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  assert.match(sale([x('uno')], [x('camas ocupadas', 'rojo'), x('otro', 'ambar')]), /En rojo: camas ocupadas $/);
-  assert.doesNotMatch(sale([x('uno', 'rojo')], [x('otro', 'ambar')]), /En rojo:/);
+  assert.doesNotMatch(sale([x('uno')], [x('camas ocupadas', 'rojo'), x('otro', 'ambar')]), /En rojo:/, 'la tarjeta no lleva ese renglón');
   const dep = { ...x('Dengue', 'verde'), semaforo: { ...x('Dengue', 'verde').semaforo, en: { rojo: ['Piura', 'Tumbes'], ambar: [], nada: [] } } };
-  assert.match(sale([x('uno')], [dep]), /En rojo: Dengue, 2 dep\. En rojo: 1 más, solo en algunos dep\. $/, 'quitar un número no puede esconder sus departamentos en rojo');
+  assert.doesNotMatch(sale([x('uno')], [dep]), /En rojo:/);
+  assert.deepEqual(lineasDe(dep.semaforo).find(([que]) => que === 'En rojo'), ['En rojo', 'Piura, Tumbes'], 'sus departamentos en rojo se nombran en su ventana');
   const clave = (son) => String(claveSemaforo([{ numeros: son, despues: [] }])).replace(/<[^>]+>/g, '');
   assert.deepEqual([clave([x('a', 'rojo')]), clave([{ ...x('a', 'rojo'), semaforo: { propuesta: false } }]), clave([x('a')])], [' aviso oficial  propuesta del equipo', ' aviso oficial  criterio del equipo', '']);
   assert.match(String(detalleSemaforo(x('a', 'rojo'))), /cuidado[^]*el porqué/);
@@ -734,7 +734,7 @@ test('los números que solo salen al abrir el tema también llevan color, y uno 
 
 test('un número sin color dice por qué: le falta un dato o el equipo no tiene corte', () => {
   const con = filas(PE('dengue-se', 'salud', { valor: 9 }), PE('protestas', 'social', { valor: 3 }), PE('agua-cortes', 'agua', { valor: 9 })), temas = conSemaforo(cincoTemas(con), con, SEM), de = (tema, id) => temas.find((t) => t.id === tema).numeros.find((x) => x.id === id);
-  assert.deepEqual([de('enfermedades', 'dengue').sinColor, de('servicios', 'agua').sinColor, de('enfermedades', 'leptospirosis').sinColor], ['dato', 'corte', null], 'sin su número no hay nada que explicar');
+  assert.deepEqual([de('enfermedades', 'dengue').sinColor, de('servicios', 'agua').sinColor, de('enfermedades', 'dengue-anio').sinColor], ['dato', 'corte', null], 'sin su número no hay nada que explicar');
   assert.match(String(detalleSemaforo(de('enfermedades', 'dengue'))), /falta un dato[^]*No quiere decir que esté bien/);
 });
 
@@ -744,7 +744,7 @@ test('el mapa de una fórmula se llama como lo que muestran sus lugares, y no co
 });
 
 test('``ya`` nombra un número de siempre de su mismo tema, y con todos los cortes puestos nada se cae', () => {
-  const con = filas(ind('luz-cortes', 'PE', 'transporte', { valor: 8 })), temas = cincoTemas(con), mal = MEDIDAS.filter((m) => m.ya && !temas.find((t) => t.id === m.tema).numeros.some((x) => x.id === m.ya)).map((m) => [m.id, m.ya]);
+  const con = filas(ind('luz-cortes', 'PE', 'transporte', { valor: 8 })), temas = cincoTemas(con), mal = MEDIDAS.filter((m) => m.ya && !temas.filter((t) => t.id === m.tema).flatMap((t) => [...t.numeros, ...t.despues]).some((x) => x.id === m.ya)).map((m) => [m.id, m.ya]);
   assert.deepEqual(mal, []);
   assert.ok(conSemaforo(temas, con, CORTES).every((t) => t.numeros.every((x) => x.semaforo === null)), 'sin datos no hay color');
 });
@@ -763,6 +763,8 @@ test('una fórmula nueva toma un nombre que nadie usa ni usó, y una guardada qu
 // --- Lo que halló la primera ronda de revisión externa --------------------------------------------------------------------------
 
 const camasDe = (familia, codigo, valor, denominador, mas) => ind(familia, codigo, 'salud', { valor, denominador, unidad: 'camas', ...mas });
+/** Lo que dice el color del tema al tocarlo. */
+const explicado = (t) => JSON.stringify(explicaTema(t, AHORA).lineas);
 const temaCon = (con, id, numeros) => conNumeros(conSemaforo(cincoTemas(con), con), con, { numeros: numeros ? { [id]: numeros } : {}, formulas: [] }).find((t) => t.id === id);
 
 test('el color de un tema no depende de qué números eligió cada quien, y un rojo que nadie eligió se nombra en la tarjeta', () => {
@@ -772,9 +774,9 @@ test('el color de un tema no depende de qué números eligió cada quien, y un r
   for (const t of vistas) {
     const ids = [...t.numeros, ...t.despues].map((x) => x.id);
     assert.equal(new Set(ids).size, ids.length, 'ninguno sale dos veces');
-    for (const id of ['camas-ocupacion', 'camas-uci-ocupacion', 'camas-uviclin-ocupacion']) assert.ok(ids.includes(id), id);
+    for (const id of ['camas-pais', 'camas-uci-ocupacion', 'camas-uviclin-ocupacion']) assert.ok(ids.includes(id), id);
   }
-  assert.match(String(tarjeta(vistas[1], AHORA)), /UCI ocupada/);
+  assert.match(explicado(vistas[1]), /cuidados intensivos ocupadas/i);
 });
 
 test('lo que tiene corte y no llegó falta, haya venido sin dato o no haya venido', () => {
@@ -784,15 +786,16 @@ test('lo que tiene corte y no llegó falta, haya venido sin dato o no haya venid
   assert.equal(temaCon(con, 'sanitario').color.palabra, 'Incompleto', 'todo en calma y sin la fila de cuidados intensivos no es verde');
 });
 
-test('si no llegó el total del país, o está vencido, un departamento en rojo se sigue viendo en su tarjeta', () => {
+test('si no llegó el total del país, o está vencido, un departamento en rojo se sigue diciendo al tocar su tema', () => {
   const uci = (codigo, libres, camas, mas) => camasDe('camas-uci-disponibles', codigo, libres, camas, mas), sube = (codigo) => SEMANAL(codigo, [100, 100, 100, 100, 100, 100, 100, 300, 300]);
-  const tarjetaDe = (id, ...l) => { const t = temaCon(filas(...l), id); return [String(tarjeta(t, AHORA)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), t.color.palabra]; };
-  const [dengue, color] = tarjetaDe('enfermedades', sube('20'), deGente('20', 1e5), SEMANAL('24', Array(9).fill(100))), [uciSola] = tarjetaDe('sanitario', uci('20', 1, 100)), [vencida] = tarjetaDe('sanitario', uci('PE', 500, 1000, { estado: 'atrasado' }), uci('20', 1, 100));
-  assert.match(dengue, /s\/d casos de dengue [^i]*?No llegó su fuente En rojo: 1 dep\./);
+  const tarjetaDe = (id, ...l) => { const con = filas(...l), t = temaCon(con, id); return [String(detalleTema(t, leeCapas(con), AHORA, con)).replace(/<h3>Qué significa[^]*/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), t.color.palabra, t, String(tarjeta(t, AHORA))]; };
+  const [, color, { numeros }, enTarjeta] = tarjetaDe('enfermedades', sube('20'), deGente('20', 1e5), SEMANAL('24', Array(9).fill(100))), [uciSola] = tarjetaDe('sanitario', uci('20', 1, 100)), [vencida] = tarjetaDe('sanitario', uci('PE', 500, 1000, { estado: 'atrasado' }), uci('20', 1, 100));
+  assert.deepEqual(numeros.find((x) => x.id === 'dengue').semaforo.en.rojo, ['Piura']);
+  assert.doesNotMatch(enTarjeta, /En rojo:/);
   assert.equal(color, 'Incompleto', 'un departamento no le pone color al país');
-  for (const dice of [uciSola, vencida]) assert.match(dice, /En rojo: UCI ocupada, 1 dep\./);
-  assert.doesNotMatch(tarjetaDe('sanitario', uci('20', 60, 100))[0], /En rojo|UCI/, 'sin ninguno en rojo no se nombra');
-  assert.doesNotMatch(tarjetaDe('sanitario', uci('20', 1, 100, { estado: 'atrasado' }))[0], /En rojo/, 'el dato vencido de un departamento tampoco pinta');
+  for (const dice of [uciSola, vencida]) assert.match(dice, /cuidados intensivos ocupadas En rojo: 1 dep\./);
+  assert.doesNotMatch(tarjetaDe('sanitario', uci('20', 60, 100))[0], /En rojo:/, 'sin ninguno en rojo no se nombra');
+  assert.doesNotMatch(tarjetaDe('sanitario', uci('20', 1, 100, { estado: 'atrasado' }))[0], /En rojo:/, 'el dato vencido de un departamento tampoco pinta');
 });
 
 test('elegir números no quita del tema lo que ya se veía al abrirlo', () => {
@@ -808,8 +811,8 @@ test('más camas libres que camas es un dato mal escrito: no da un porcentaje ni
   const x = (valor, denominador) => { const con = filas(camasDe('camas-disponibles', 'PE', valor, denominador)), y = listo(medidaDe('camas-ocupacion'), con); return [y.grande, semaforoDe(y, con)?.color ?? null]; };
   assert.deepEqual([x(2, 1), x(5, 0), x(-1, 10)], [['s/d', null], ['s/d', null], ['s/d', null]]);
   assert.deepEqual([x(0, 10)[0], x(10, 10)[0]], ['100 %', '0 %']);
-  const libres = (valor, denominador) => { const con = filas(camasDe('camas-disponibles', 'PE', valor, denominador), camasDe('camas-disponibles', '13', valor, denominador)); return [cincoTemas(con).find((t) => t.id === 'sanitario').numeros.find((n) => n.id === 'camas').grande, calcula(F('total', 'camas-disponibles', { donde: ['13'] }), con).grande]; };
-  assert.deepEqual([libres(112, 98), libres(-2, 98), libres(90, 98), libres(90, null)], [['s/d', 's/d'], ['s/d', 's/d'], ['90', '90'], ['90', '90']], 'tampoco se ve como camas libres ni se suma');
+  const libres = (valor, denominador) => { const con = filas(camasDe('camas-disponibles', 'PE', valor, denominador), camasDe('camas-disponibles', '13', valor, denominador)); return [cincoTemas(con).find((t) => t.id === 'sanitario').numeros.find((n) => n.id === 'camas-pais').grande, calcula(F('total', 'camas-disponibles', { donde: ['13'] }), con).grande]; };
+  assert.deepEqual([libres(112, 98), libres(-2, 98), libres(90, 98), libres(90, null)], [['s/d', 's/d'], ['s/d', 's/d'], ['8 %', '90'], ['s/d', '90']], 'tampoco se ve como ocupación ni se suma');
 });
 
 test('una fórmula cuenta con la misma cifra que se ve y que mira el semáforo', () => {
@@ -882,7 +885,7 @@ test('los botones de color se distinguen por su tema, y seis precios que faltan 
 });
 
 test('con departamentos: lo que ya los cuenta no se reparte, y lo que no se publica por lugar no dice «ninguno»', () => {
-  const con = filas(PE('agua-cortes', 'agua', { valor: 14 }), ind('agua-cortes', '20', 'agua', { valor: 9 }), ind('agua-cortes', '24', 'agua', { valor: 5 }), PE('leptospirosis-casos', 'salud', { valor: 21214 }));
+  const con = filas(PE('agua-cortes', 'agua', { valor: 14 }), ind('agua-cortes', '20', 'agua', { valor: 9 }), ind('agua-cortes', '24', 'agua', { valor: 5 }), PE('leptospirosis-casos', 'salud', { valor: 21214 }), PE('dengue-casos', 'salud', { valor: 5000 }));
   const cuenta = (limite) => calcula(F('contar', 'agua-cortes', { op: 'min', limite }), con);
   assert.match(cuenta(1).que, /^departamentos /);
   assert.equal(desglosa(cuenta(1), con).callado, true);
@@ -893,14 +896,12 @@ test('con departamentos: lo que ya los cuenta no se reparte, y lo que no se publ
   assert.doesNotMatch(ve, /Ningún departamento/);
 });
 
-test('los precios en rojo que nadie eligió se nombran todos, en un solo renglón', () => {
+test('los precios en rojo que nadie eligió se nombran todos al tocar el color del tema, y no en la tarjeta', () => {
   const serie = (n) => ({ desde: '2026-11-09', dias: 1, valores: [...Array(28).fill(1), ...Array(28).fill(n)], incompletos: 0, haceUnAno: Array(56).fill(1) });
   const con = filas(...['papa', 'cebolla', 'limon', 'tomate', 'zanahoria', 'pollo'].map((id) => ind(`precio-${id}`, '15', 'alimentos', { valor: 2, serie: serie(2) }))), t = temaCon(con, 'servicios', ['transporte']);
   assert.equal(t.color.mandan.length, 6);
-  const ve = (x) => String(tarjeta(x, AHORA)).replace(/<[^>]+>/g, ' ');
-  assert.match(ve(t), /En rojo:\s+precios de papa, cebolla, limón, tomate, zanahoria y pollo\s/);
-  const otros = ['a', 'b', 'c'].map((que) => ({ ...t.despues.find((x) => x.semaforo?.color === 'rojo'), que }));
-  assert.match(ve({ ...t, despues: [...otros, ...t.despues] }), /En rojo:\s+precios de papa, .* y pollo; a; b y 1 más/, 'con otros tres en rojo, el grupo no se esconde');
+  for (const que of ['papa', 'cebolla', 'limón', 'tomate', 'zanahoria', 'pollo']) assert.match(explicado(t), new RegExp(que), que);
+  assert.doesNotMatch(String(tarjeta(t, AHORA)), /En rojo:/);
 });
 
 test('sin dato no se responde si ya pasa', () => {

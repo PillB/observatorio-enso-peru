@@ -12,7 +12,7 @@ import { deLejos } from './temas.js';
 import { diaLima, fechaCorta } from './tiempo.js';
 
 /** Los números de siempre que son una medida. Se arma con ``ya``, y así no puede decir otra cosa que el selector. */
-const DE_SIEMPRE = new Map([...MEDIDAS.filter((m) => m.ya).map((m) => [m.ya, m.id]), ...['neumonias', 'diarreas', 'respiratorias'].map((id) => [id, `${id}-se`])]);
+const DE_SIEMPRE = new Map([...MEDIDAS.filter((m) => m.ya).map((m) => [m.ya, m.id]), ...['neumonias', 'diarreas', 'respiratorias'].map((id) => [id, `${id}-se`]), ['camas', 'camas-ocupacion']]);
 /** Una fórmula propia no lleva color: los cortes son de cada medida, y no de lo que alguien calculó con ella. Su id («f1») no es de ninguna. */
 export const medidaDelNumero = (x) => DE_SIEMPRE.get(x.id) || medidaDe(x.id)?.id || null;
 
@@ -35,13 +35,16 @@ const SIN_PAIS = { color: 'nada', dice: 'le falta un dato', corte: 'no se puede 
 
 const hayPeores = (en) => en.rojo.length + en.ambar.length > 0;
 
+const alDia = (x) => x.hay && !x.viejo;
+/** De quién es el color, si no es del país: el departamento que el número nombra. */
+const suLugar = ({ colorDe }) => (colorDe ? DEP_NAMES[colorDe] : '');
 /** El semáforo de un número: lo de gravedadDe en el país y ``en``: {rojo, ambar}, con sus departamentos. ``null`` si no tiene. Que el total del país
  * no haya llegado, o esté vencido, no calla a los departamentos: gravedadDe mira en cada uno si su dato es de hoy. */
 export function semaforoDe(x, filas, cortes = CORTES) {
   const id = medidaDelNumero(x);
   if (!id) return null;
-  const en = porDepto(id, filas, cortes), pais = (x.hay && !x.viejo && gravedadDe(id, null, filas, cortes)) || (hayPeores(en) ? SIN_PAIS : null);
-  return pais && { ...pais, en, enLima: medidaDe(id).sitio === '15', fuente: x.quien || '', hora: x.hora || null };
+  const en = porDepto(id, filas, cortes), pais = (alDia(x) && gravedadDe(id, x.colorDe || null, filas, cortes)) || (hayPeores(en) ? SIN_PAIS : null);
+  return pais && { ...pais, en, enLima: medidaDe(id).sitio === '15', lugar: suLugar(x), fuente: x.quien || '', hora: x.hora || null };
 }
 /** Qué tan rápido va, «subió 39 % en 2 sem al 12 dic», y cuánto suma, «113.340 desde nov». Lo que suma llega hasta la semana que
  * dice su renglón. Lo que creció termina antes, porque solo mira semanas completas, y por eso lleva su propio día. Se calla si el renglón ya compara con la semana anterior, porque dos cambios en un número confunden, y si
@@ -95,7 +98,7 @@ export function peorAdentro({ color, en }) {
 const lista = (titulo, l) => l.length > 0 && [titulo, l.join(', ')];
 /** Todo lo que hay que saber del color, para su explicación y su ventana: [título, texto]. */
 export const lineasDe = (s) => [
-  [`${nombreDe(s)}${s.enLima ? '' : ' en el país'}`, `${s.dice}${s.parcial ? '. Falta un dato: podría ser rojo' : ''}`],
+  [`${nombreDe(s)}${s.lugar ? ` en ${s.lugar}` : s.enLima ? '' : ' en el país'}`, `${s.dice}${s.parcial ? '. Falta un dato: podría ser rojo' : ''}`],
   [{ rojo: 'Corte para el rojo', ambar: 'Corte para el ámbar' }[s.color] || 'Corte', `${s.corte}. Es ${s.quien}, no un aviso oficial.`],
   ['Dato', s.fuente && `${s.fuente}${s.hora ? `, hasta el ${fechaCorta(diaLima(Date.parse(s.hora)))}` : ''}.`],
   ['Ojo', s.ojo],

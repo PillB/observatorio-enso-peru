@@ -35,24 +35,57 @@ export function porQueNoSuma(id, lista) {
 }
 /** Hasta qué día llega la suma. Con días que aún se completan, «parcial»: qué puede subir lo dice su ventana. */
 export const loQueVa = (suma, sube) => `${rangoDeDias(suma)}${sube ? '; parcial' : ''}`;
+/** «2026»: el año de «Casos de dengue de 2026, hasta el 30/12». */
+export const anioDe = ({ nombre }) => /\bde (20\d\d), hasta\b/.exec(nombre)?.[1] || '';
 const parte = (n, pct) => `${fmtNumber(n)} (${pct} %)`;
 /** «13–19 dic»: la de «…, del 13/12 al 19/12». */
 export const semanaCorta = (nombre) => semanaDe(nombre).replace(/^del (\d+)( [a-z]+)? al /, '$1$2–');
-/** Un renglón solo si se sabe cuántos son de cada tipo. De 1 a 4 personas no se da el número, tampoco restando. */
+/** De 1 a 4 personas no se da el número, tampoco restando. */
+const sePublica = (total, firmes) => total > 0 && total >= firmes && ![firmes, total - firmes].some((n) => n > 0 && n < 5);
+/** Un renglón solo si se sabe cuántos son de cada tipo. */
 function renglon(cuando, total, firmes) {
+  if (!sePublica(total, firmes)) return '';
   const resto = total - firmes;
-  if (!(total > 0) || resto < 0 || [firmes, resto].some((n) => n > 0 && n < 5)) return '';
   const pct = Math.round(100 * firmes / total); // el otro, por resta: juntos dan 100
   return html`<tr><th scope="row">${cuando}</th><td>${parte(firmes, pct)}</td><td>${parte(resto, 100 - pct)}</td><td>${fmtNumber(total)}</td></tr>`;
 }
 const NOTA = '«Probable» es como el CDC llama al caso que todavía no está confirmado; muchos le dicen sospechoso. El número grande suma los dos. En los días más recientes hay más probables, porque el laboratorio tarda.';
+/** Dos lecturas se separan en confirmados y probables solo si son del mismo corte. */
+const mismoCorte = (a, b) => a && b && a.datosHasta === b.datosHasta;
+const dePuedeSubir = (semana) => (semana.serie?.incompletos > 0 ? ', puede subir' : '');
 /** «Hasta hoy» y la semana que va en la tarjeta, si las dos lecturas son del mismo corte. En enero puede quedar solo la semana. */
 function renglones(x, lista) {
-  const [firmes, total, semana, suyos] = ['a-hoy-confirmados', 'a-hoy', 'se', 'confirmados-se'].map((f) => delPais(lista, `${x.id}-${f}`));
-  const hoy = firmes && total && renglon(`Hasta hoy, ${rangoDeDias(aHoyDe(x.id, lista))}`, total.valor, firmes.valor);
-  const deLaMisma = semana && suyos && semana.datosHasta === suyos.datosHasta;
-  const son = [hoy, deLaMisma && renglon(`Semana ${semanaCorta(semana.nombre)}${semana.serie?.incompletos > 0 ? ', puede subir' : ''}`, semana.valor, suyos.valor)].filter(Boolean);
+  const de = x.enfermedad || x.id;
+  const [firmes, total, semana, suyos, delAnio, firmesDelAnio] = ['a-hoy-confirmados', 'a-hoy', 'se', 'confirmados-se', 'casos', 'casos-confirmados'].map((f) => delPais(lista, `${de}-${f}`));
+  const anio = mismoCorte(delAnio, firmesDelAnio) && renglon(`Acumulado ${anioDe(delAnio)}`, delAnio.valor, firmesDelAnio.valor);
+  const hoy = firmes && total && renglon(`Hasta hoy, ${rangoDeDias(aHoyDe(de, lista))}`, total.valor, firmes.valor);
+  const son = [anio, hoy, mismoCorte(semana, suyos) && renglon(`Semana ${semanaCorta(semana.nombre)}${dePuedeSubir(semana)}`, semana.valor, suyos.valor)].filter(Boolean);
   return son.length ? son : null;
+}
+/** Las que dicen en su tarjeta cuántos son confirmados y cuántos probables, como los da la sala del CDC. */
+const EN_TARJETA = new Set(['dengue']);
+const PARES = [['casos', 'casos-confirmados'], ['a-hoy', 'a-hoy-confirmados'], ['se', 'confirmados-se']];
+/** Los de un periodo de semanas completas: suma los confirmados de las mismas semanas. ``undefined`` si a alguna le faltan o si los casos no dan el mismo total. */
+function deSemanas(id, lista, valor, tramo) {
+  const [casos, firmes] = ['se', 'confirmados-se'].map((f) => delPais(lista, `${id}-${f}`)?.serie);
+  if (!tramo || !casos || !firmes || casos.desde !== firmes.desde) return undefined;
+  const van = casos.valores.map((_, k) => k).filter((k) => { const dia = sumaDias(casos.desde, k * casos.dias); return dia >= tramo.desde && dia <= tramo.hasta; });
+  const suma = (s) => (van.every((k) => Number.isFinite(s.valores[k])) ? van.reduce((a, k) => a + s.valores[k], 0) : NaN);
+  const son = suma(firmes);
+  return van.length && suma(casos) === valor && sePublica(valor, son) ? [{ valor }, { valor: son }] : undefined;
+}
+/** {firmes, probables} del número que se muestra, o ``null``: solo si las dos lecturas son del mismo corte y juntas dan ese número. Así nunca acompañan al total de otros días. */
+export function tiposDe(id, lista, valor, tramo = null) {
+  if (!EN_TARJETA.has(id)) return null;
+  const [par = deSemanas(id, lista, valor, tramo)] = PARES.map((dos) => dos.map((f) => delPais(lista, `${id}-${f}`))).filter(([total, suyos]) => total && suyos && total.valor === valor && total.datosHasta === suyos.datosHasta && sePublica(total.valor, suyos.valor));
+  if (!par) return null;
+  const firmes = par[1].valor, pct = Math.round(1000 * firmes / valor) / 10; // el otro, por resta: juntos dan 100
+  return { firmes, probables: valor - firmes, pct, resto: Math.round(1000 - 10 * pct) / 10 };
+}
+/** Los fallecidos desde noviembre hasta el corte, con los de la semana en curso; ``null`` si su sala no los da. */
+export function muertesAHoy(id, lista) {
+  const i = delPais(lista, `${id}-a-hoy-muertes`);
+  return i ? { valor: i.valor, hora: i.datosHasta, hasta: hastaEl(i) } : null;
 }
 /** Confirmados y probables, al abrir el número; vacío si su fuente no los separa. */
 export function detalleTipos(x, filas) {

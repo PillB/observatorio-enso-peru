@@ -2,9 +2,8 @@
 // provincia o distrito. Funciones puras, sin HTML. Un lugar sin dato no lleva color: no es lo mismo que «sin aviso».
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { PALABRA, sinSubir, sonPocos } from './cifras.js';
+import { camasOcupadas, PALABRA, sinSubir, sonPocos } from './cifras.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
-import { camasOcupadas } from './medidas.js';
 import { GENTE, VIVIENDAS } from './poblacion-distritos.js';
 import { colorPropio, eventosDe } from './reciente.js';
 import { TEMAS } from './temas.js';

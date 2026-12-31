@@ -26,6 +26,9 @@ const { run, MARCA } = createRequire(import.meta.url)('../../../.github/scripts/
 
 const MIN = 60e3, H = 60 * MIN;
 const DIA = JSON.parse(gunzipSync(readFileSync(new URL('../fixtures/tablero/dia-2026-12-30.json.gz', import.meta.url))));
+// Ese día el documento traía las camas del país y todavía no las de cada departamento: van aquí, todas en Lima, con la misma hora.
+const DEL_PAIS = DIA.indicadores.find((i) => i.id === 'camas-disponibles:PE');
+DIA.indicadores.push({ ...DEL_PAIS, id: 'camas-disponibles:15', ambito: { codigo: '15', nombre: 'Lima', nivel: 'departamento' } });
 const T0 = Date.parse(DIA.generadoEn);
 
 // --- La página que quedó abierta -------------------------------------------------------------------------------------------

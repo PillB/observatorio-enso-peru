@@ -13,7 +13,7 @@ const { adentro, afuera } = await import(new URL('modelo1.js', JS));
 const { PREVISTAS } = await import(new URL('porvenir.js', JS));
 const { conSemaforo } = await import(new URL('semaforo.js', JS));
 const { cincoTemas } = await import(new URL('temas.js', JS));
-const { claveSemaforo, tarjeta } = await import(new URL('temas-vista.js', JS));
+const { claveSemaforo, tarjeta, todoLoDicho } = await import(new URL('temas-vista.js', JS));
 const { porZona } = await import(new URL('zonas-pais.js', JS));
 
 const CATALOGO = lee('./tablero-catalogo.json'), EJEMPLO = lee('../../../docs/tablero/contrato/ejemplos/interno.json');
@@ -52,19 +52,24 @@ test('cada número de la lista se ve en la tarjeta de su tema, también si su fu
   for (const temas of [temasDe(...DIA), temasDe()]) for (const t of temas) for (const x of t.numeros) assert.match(String(tarjeta(t, AHORA)), new RegExp(`data-(kpi|lista)="${x.id}"`), x.id);
 });
 
-test('cada enfermedad dice cuántos casos, cuánto creció, cuánto suma desde noviembre y cuántos murieron', () => {
-  const sale = seVe(tarjeta(temasDe(...DIA)[0], AHORA));
-  for (const x of temasDe(...DIA)[0].numeros) {
-    assert.match(x.velocidad, /^subió 50 % en 2 sem al 19 dic$/, x.id);
-    assert.deepEqual([x.grande, x.acumulado, x.enSemana], ['800', '1 nov–19 dic', '13–19 dic: 150'], x.id);
-    assert.ok(sale.includes(x.velocidad.replace('subió ', '+')) && sale.replaceAll('\u00a0', ' ').includes(x.acumulado), x.id);
+test('el dengue dice en su tarjeta cuántos casos y cuántos murieron; cuánto creció y cuánto suma cada enfermedad, al abrirla', () => {
+  const [t] = temasDe(...DIA), de = (id) => [...t.numeros, ...t.despues].find((x) => x.id === id);
+  for (const id of ['dengue', 'leptospirosis']) {
+    const x = de(id), abierto = seVe(todoLoDicho(x, AHORA)).replaceAll('\u00a0', ' ');
+    assert.match(x.velocidad, /^subió 50 % en 2 sem al 19 dic$/, id);
+    assert.deepEqual([x.grande, x.acumulado, x.enSemana], ['800', '1 nov–19 dic', '13–19 dic: 150'], id);
+    assert.ok(/800|1 nov–19 dic/.test(abierto) && abierto.includes('150'), `${id}: ${abierto}`);
   }
-  assert.equal(sale.match(/7 fallecidos en 2026/g)?.length, 2);
+  assert.match(seVe(tarjeta(t, AHORA)), /800 casos de dengue Desde el 1 de noviembre 7 fallecidos por dengue/);
 });
 
-test('la afectación va junto a los fallecidos: damnificados y afectados, por lluvias y por huaicos', () => {
+test('la afectación se lee al tocar los fallecidos: damnificados y afectados, por lluvias y por huaicos', () => {
   const [, lluvias, huaicos] = temasDe(...DIA);
-  for (const t of [lluvias, huaicos]) assert.match(seVe(tarjeta(t, AHORA)), /3 fallecidos, 672 damnificados, 7361 afectados, al menos; COEN, desde el 24\/12/);
+  for (const t of [lluvias, huaicos]) {
+    const x = t.numeros.find((y) => y.victimas);
+    assert.match(seVe(tarjeta(t, AHORA)), /3 fallecidos, Al menos, desde el 24 dic/);
+    assert.match(seVe(todoLoDicho(x, AHORA)), /672 damnificados, 7361 afectados, al menos; COEN, desde el 24\/12/);
+  }
 });
 
 test('servicios junta agua, vías, alimentos y energía, y un rojo de energía se nombra', () => {
@@ -84,7 +89,7 @@ test('los semáforos van sin palabra a la vista, cada uno con su lectura para qu
 test('lo que todavía no pasa dice «Proy.», y al tocarlo, quién lo proyecta', () => {
   const [, inundacion] = temasDe(...DIA);
   assert.match(String(tarjeta(inundacion, AHORA)), /<abbr [^>]*title="Proyección: aviso del SENAMHI">Proy\.<\/abbr>/);
-  assert.match(seVe(tarjeta(inundacion, AHORA)), /2 Proy\. provincias con aviso de lluvia 1 en rojo, 1 en naranja/);
+  assert.match(seVe(tarjeta(inundacion, AHORA)), /2 Proy\. provincias con aviso de lluvia Aviso vigente/);
 });
 
 test('se dice qué se cuenta: «lugares con falta de medicinas», y no «notas»', () => {
@@ -95,8 +100,9 @@ test('se dice qué se cuenta: «lugares con falta de medicinas», y no «notas»
 
 test('un número avisa que es un mínimo o que todavía puede subir', () => {
   const dengue = { ...semanal('dengue'), serie: { ...DIAS, valores: SEMANAS, incompletos: 1 } };
-  assert.match(seVe(tarjeta(temasDe(...DIA.filter((i) => i.id !== 'dengue-se:PE'), dengue)[0], AHORA)), /800 1 nov–19 dic; parcial casos de dengue/);
-  assert.match(seVe(tarjeta(temasDe(...DIA)[1], AHORA)), /al menos/);
+  const [t] = temasDe(...DIA.filter((i) => i.id !== 'dengue-se:PE'), dengue);
+  assert.match(seVe(todoLoDicho(t.numeros.find((x) => x.id === 'dengue'), AHORA)), /puede subir|parcial/, 'que puede subir se lee al tocarlo');
+  assert.match(seVe(tarjeta(temasDe(...DIA)[1], AHORA)), /al menos/i);
 });
 
 test('la costa norte, Lima e Ica, y Arequipa y Moquegua se siguen aparte, y una zona sin dato no sale en cero', () => {
