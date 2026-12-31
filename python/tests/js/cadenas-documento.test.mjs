@@ -1,0 +1,251 @@
+// El documento de «Cómo se conecta», sin navegador: node --test python/tests/js/cadenas-documento.test.mjs
+// El caso bueno está escrito a mano (cifras inventadas). Cada daño dice qué regla tiene que notarlo: si la nota otra, la prueba falla.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+const { revisa } = await import(new URL('../../../public/assets/js/tablero/cadenas/documento.js', import.meta.url));
+
+const nodo = (id, grupo) => ({ id, nombre: id, grupo, lugar: 'PE', unidad: 'u', hoy: { valor: 3, fecha: '2026-12-20' }, normal: { valor: 2, como: 'mediana de 2019 a 2025' },
+  serie: [['2026-12-13', 1], ['2026-12-20', 3]], fuente: { institucion: 'Una', url: 'https://ejemplo.pe' }, maxDias: 10 });
+const de = (lugar, serie, usual) => ({ lugar, nombre: `lugar ${lugar}`, lat: -11, lon: -77, serie, usual });
+const cifra = (li95, li80, valor, ls80, ls95) => ({ li95, li80, valor, ls80, ls95, por: '10 mm más', unidad: '%' });
+const pruebas = () => ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9'].map((id) => ({ id, que: `la prueba ${id}`, pasa: id === 'E8' ? null : true }));
+const rivales = () => ['ultimo', 'ultimo-dia', 'estacional', 'ets', 'arima', 'promedio-4'].map((modelo, i) => ({ modelo, mejora: 5 + i }));
+const BANDA = { p05: 1, p10: 2, p25: 3, p50: 4, p75: 5, p90: 6, p95: 7 };
+const niveles = () => [0, 10, 20, 30, 40].map((nivel) => ({ nivel, valor: [0, nivel / 10], li95: [0, 0], ls95: [0, nivel / 5] }));
+const bueno = () => ({
+  schema: 'tablero-cadenas/1', demo: true, examen: { abasto: null, precio: { modelo: 'm', usa: [], origenes: 104, mejora: 5, li95: 0.1, ls95: 12, cobertura80: 75, rivales: rivales(), emergencia: { origenes: 26, mejora: -10, ls95: 4 } } }, generado: '2026-12-21T10:00:00Z', datosHasta: '2026-12-20',
+  nodos: [nodo('lluvia', 'clima'), nodo('vias', 'vias'), nodo('diesel', 'combustible'), nodo('abasto', 'abasto'), nodo('precio', 'precio')],
+  origenes: [{ nodo: 'abasto', semanas: ['2026-12-13', '2026-12-20'], sinLugar: [0, 1], departamentos: [de('15', [1, 0], [9, 9]), de('12', [0, 2], [0, 1])], provincias: [de('1502', [1, 0], [8, 8])] }],
+  enlaces: [
+    { id: 'e1', de: 'lluvia', a: 'abasto', signo: -1, evidencia: 'efecto', efecto: cifra(-9, -7, -5, -3, -1), rezago: { dias: 7 }, episodios: 8, pruebas: pruebas(), firma: 'revisión aparte', frase: 'Más lluvia baja lo que llega' },
+    { id: 'e2', de: 'diesel', a: 'precio', signo: 1, evidencia: 'asociacion', episodios: 4, efecto: cifra(0.1, 0.5, 1, 2, 3), rezago: { dias: 14 }, frase: 'El diésel suele ir con el precio' },
+    { id: 'e3', de: 'abasto', a: 'precio', signo: -1, evidencia: 'estudio', estudio: { cita: 'Alguien (2020)', url: 'https://ejemplo.pe/e' }, rezago: { dias: 0 }, frase: 'Según estudios, menos ingreso sube el precio' },
+    { id: 'e4', de: 'vias', a: 'abasto', signo: -1, evidencia: 'sin-dato', frase: 'No hay historia de cierres para medirlo' }],
+  juntos: [{ a: 'lluvia', b: 'vias', sobre: 'abasto', extra: { li95: -1, valor: 1, ls95: 3 }, extraPct: { li95: -2, valor: 1, ls95: 4 }, episodios: 8, claro: false }],
+  aportes: [{ nodo: 'abasto', desde: '2026-11-22', hasta: '2026-12-20', total: -10, partes: [{ de: 'lluvia', valor: -4, li80: -6, ls80: -2 }], sinExplicar: -6 }],
+  pronosticos: [{ nodo: 'precio', corte: '2026-12-20', modelo: 'm', clase: 'modelo', semanas: [{ fecha: '2026-12-27', base: 4, pasa: { 10: 0.2 }, ...BANDA }, { fecha: '2027-01-03', base: 4, ...BANDA }],
+    acierto: { origenes: 104, mejora: 8, li95: -1, ls95: 12, cobertura80: 70, crisis: { episodios: 2, cobertura80: 65 } }, publicable: true, firma: 'revisión aparte' }],
+  respuestas: [{ de: 'lluvia', a: 'abasto', evidencia: 'efecto', visto: [0, 40], semanas: [0, 1], niveles: niveles() }],
+});
+const con = (cambia) => { const d = bueno(); cambia(d); return () => revisa(d); };
+const falla = (regla, cambia, palabra = '') => assert.throws(con(cambia), (e) => { assert.match(e.message, new RegExp(`^${regla}: .*${palabra}`, 's')); return true; });
+
+test('el caso escrito a mano pasa, y sale tal como entró', () => { const d = bueno(); assert.deepEqual(revisa(d), bueno()); });
+
+test('un hueco se dice con su motivo y no es un cero', () => {
+  assert.doesNotThrow(con((d) => { d.nodos[1].hoy = { valor: null, motivo: 'la fuente no respondió' }; }));
+  falla('K2', (d) => { d.nodos[1].hoy = { valor: null }; }, 'vias');
+  assert.doesNotThrow(con((d) => { d.nodos[1].serie[0][1] = null; }));
+  assert.doesNotThrow(con((d) => { Object.assign(d.nodos[1], { hoy: { valor: null, motivo: 'sin conectar' }, serie: [], fuente: null }); }));
+  falla('K2', (d) => { d.nodos[1].fuente = null; }, 'fuente');
+  falla('K2', (d) => { Object.assign(d.nodos[1], { hoy: { valor: null, motivo: 'sin conectar' }, fuente: null }); }, 'fuente'); // tiene historia: de alguien es
+});
+
+test('fechas: inexistente, repetida o posterior a los datos', () => {
+  falla('K2', (d) => { d.nodos[0].serie[0][0] = '2026-02-31'; });
+  falla('K2', (d) => { d.nodos[0].serie[0][0] = '2026-12-20'; });
+  falla('K2', (d) => { d.nodos[0].serie.push(['2026-12-21', 4]); }, '2026-12-20');
+  falla('K7', (d) => { d.pronosticos[0].semanas[0].fecha = '2026-12-20'; });
+});
+
+test('para llamarse efecto hace falta pasar todas las pruebas y la firma aparte', () => {
+  for (const n of [0, 1, 2, 3, 4, 5, 8]) {
+    falla('K3', (d) => { d.enlaces[0].pruebas[n].pasa = false; }, `e1.*trae: E${n + 1}$`);
+    falla('K3', (d) => { d.enlaces[0].pruebas[n].pasa = null; }, `trae: E${n + 1}$`);
+  }
+  falla('K3', (d) => { d.enlaces[0].pruebas = [{ que: 'una inventada', pasa: true }]; }, 'E1, E2, E3, E4, E5, E6, E7, E8, E9');
+  falla('K3', (d) => { delete d.enlaces[0].pruebas; }, 'E9');
+  falla('K3', (d) => { delete d.enlaces[0].pruebas[2].que; }, 'E3');
+  falla('K3', (d) => { d.enlaces[0].pruebas.push({ id: 'E2', que: 'otra vez', pasa: false }); }, 'E2'); // dos respuestas a la misma prueba
+  falla('K3', (d) => { delete d.enlaces[0].firma; }, 'firma');
+});
+
+test('la causa escondida solo informa; 2026 desmiente si falla; ninguna se calla', () => {
+  const pon = (n, pasa) => con((d) => { d.enlaces[0].pruebas[n].pasa = pasa; });
+  for (const [n, pasa] of [[6, true], [6, false], [6, null], [7, true], [7, null]]) assert.doesNotThrow(pon(n, pasa));
+  falla('K3', (d) => { d.enlaces[0].pruebas[7].pasa = false; }, 'trae: E8$');
+  for (const n of [6, 7]) {
+    falla('K3', (d) => { delete d.enlaces[0].pruebas[n].pasa; }, `trae: E${n + 1}$`);
+    falla('K3', (d) => { d.enlaces[0].pruebas.splice(n, 1); }, `trae: E${n + 1}$`);
+  }
+});
+
+test('un efecto que no se distingue de cero, o con el signo al revés, no es un efecto', () => {
+  falla('K4', (d) => { d.enlaces[0].signo = 1; }, 'signo');
+  falla('K4', (d) => { d.enlaces[0].efecto = cifra(-9, -7, -5, -3, 0); }, 'incluye el cero');
+  falla('K4', (d) => { d.enlaces[0].efecto = cifra(-9, -3, 0, 3, 9); }, 'incluye el cero');
+  falla('K4', (d) => { Object.assign(d.enlaces[0], { signo: 1, efecto: cifra(0, 1, 2, 3, 4) }); }, 'incluye el cero');
+  assert.doesNotThrow(con((d) => { Object.assign(d.enlaces[0], { signo: 1, efecto: cifra(0.1, 1, 2, 3, 4) }); }));
+});
+
+test('lo que solo va junto no se cuenta como causa', () => {
+  // Cada una lleva «suele» para que la detenga su verbo y no la falta de esa palabra.
+  const causales = ['sube', 'subió', 'subirá', 'baja', 'bajaría', 'empuja', 'encarece', 'aumenta', 'eleva', 'reduce', 'redujo', 'dispara', 'afecta', 'explica', 'influye en', 'impacta', 'provoca', 'hace que caiga', 'lleva a perder'];
+  for (const v of causales) falla('K5', (d) => { d.enlaces[1].frase = `El diésel suele ser lo que ${v} el precio`; }, 'e2.*como causa');
+  for (const f of ['Suele ser por culpa del diésel', 'Por eso suele estar alto', 'Suele estar alto debido al diésel', 'El precio suele responder al diésel']) falla('K5', (d) => { d.enlaces[1].frase = f; }, 'como causa');
+  falla('K5', (d) => { d.enlaces[1].frase = 'Diésel alto, precio alto'; }, 'no lo dice');
+  for (const f of ['Las semanas de diésel alto suelen ser semanas de precio alto', 'Diésel y precio van juntos', 'Coinciden en el alimento más subsidiado']) assert.doesNotThrow(con((d) => { d.enlaces[1].frase = f; }), f);
+  falla('K6', (d) => { d.aportes[0] = { ...d.aportes[0], nodo: 'precio', partes: [{ de: 'diesel', valor: -4, li80: -6, ls80: -2 }] }; }, 'diesel');
+  falla('K6', (d) => { d.aportes[0].nodo = 'precio'; }, 'lluvia'); // probado hacia lo que llega, no hacia el precio
+  falla('K8', (d) => { Object.assign(d.respuestas[0], { de: 'diesel', a: 'precio' }); });
+  falla('K8', (d) => { Object.assign(d.respuestas[0], { de: 'diesel', a: 'precio', evidencia: 'asociacion' }); });
+});
+
+test('lo que se midió y no se ve se dice así, y no como «suele ir con»', () => {
+  const mide = (evidencia, efecto, frase, signo = 1) => (d) => { Object.assign(d.enlaces[1], { evidencia, efecto, frase, signo }); };
+  const cruza = cifra(-1, 0, 1, 2, 3), junta = 'El diésel suele ir con el precio', nada = 'No se ve que el diésel y el precio vayan juntos';
+  falla('K4', mide('asociacion', cruza, junta), 'asociacion y su rango');
+  falla('K4', mide('asociacion', cifra(0.1, 1, 2, 3, 4), junta, -1), 'signo');
+  assert.doesNotThrow(con(mide('no-se-ve', cruza, nada)));
+  falla('K4', mide('no-se-ve', cifra(0.1, 1, 2, 3, 4), nada), 'deja fuera');
+  falla('K5', mide('no-se-ve', cruza, junta), 'no se ve');
+  falla('K5', mide('no-se-ve', cruza, 'No se ve, pero el diésel sube el precio'), 'no se ve');
+  falla('K3', (d) => { mide('no-se-ve', cruza, nada)(d); d.enlaces[1].episodios = 3; }, 'episodios'); // con tres casos, no verlo no dice nada
+  falla('K8', (d) => { mide('no-se-ve', cruza, nada)(d); Object.assign(d.respuestas[0], { de: 'diesel', a: 'precio', evidencia: 'no-se-ve' }); });
+});
+
+test('una cosa se dice una sola vez, y una firma en blanco no es una firma', () => {
+  falla('K3', (d) => { d.enlaces.push({ ...d.enlaces[3], id: 'e5', de: 'lluvia' }); }, 'mismos nodos');
+  falla('K7', (d) => { d.pronosticos.push(d.pronosticos[0]); }, 'dos pronósticos');
+  falla('K3', (d) => { d.enlaces[0].firma = '  '; }, 'firma');
+  falla('K7', (d) => { d.pronosticos[0].firma = ' '; }, 'firma');
+  falla('K7', (d) => { d.pronosticos[0].firma = true; }, 'firma');
+});
+
+test('un estudio se nombra, y lo que no tiene dato no trae cifra', () => {
+  falla('K3', (d) => { delete d.enlaces[2].estudio.url; }, 'e3');
+  falla('K5', (d) => { d.enlaces[2].frase = 'Menos ingreso, precio más alto'; });
+  falla('K3', (d) => { d.enlaces[3].efecto = cifra(1, 2, 3, 4, 5); }, 'e4');
+});
+
+test('los aportes y lo que no se explica suman el cambio', () => {
+  falla('K6', (d) => { d.aportes[0].sinExplicar = -5; }, 'suman -9.00');
+  assert.doesNotThrow(con((d) => { d.aportes[0].sinExplicar = -6.1; }), 'el redondeo a una cifra cabe');
+  falla('K6', (d) => { d.aportes[0].sinExplicar = -6.2; });
+});
+
+const seguro = (mas = {}) => ({ a: 'lluvia', b: 'vias', sobre: 'abasto', claro: true, episodios: 8, pruebas: pruebas(), firma: 'revisión aparte', extra: { li95: 0.5, valor: 1, ls95: 3 }, extraPct: { li95: 0.1, valor: 2, ls95: 4 }, ...mas });
+test('el extra de dos causas entra en la suma solo si se probó que juntas pesan más', () => {
+  const extra = (claro) => (d) => {
+    if (claro) d.juntos[0] = seguro();
+    d.aportes[0].partes.push({ de: 'vias', con: 'lluvia', valor: -2, li80: -3, ls80: -1 });
+    d.aportes[0].sinExplicar = -4;
+  };
+  assert.doesNotThrow(con(extra(true)));
+  falla('K6', extra(false), 'lluvia\\+vias');
+  falla('K6', (d) => { extra(true)(d); d.juntos[0].sobre = 'precio'; }, 'lluvia');
+});
+
+test('un modelo se muestra solo si ganó: cada corte, justo dentro y justo fuera', () => {
+  const corte = (donde, k, bien, mal) => {
+    assert.doesNotThrow(con((d) => { donde(d)[k] = bien; }), `${k} ${bien}`);
+    falla('K7', (d) => { donde(d)[k] = mal; }, 'publicable');
+  };
+  const examen = (d) => d.examen.precio, solo = (d) => d.pronosticos[0].acierto, crisis = (d) => solo(d).crisis;
+  for (const c of [['origenes', 104, 103], ['mejora', 5, 4.9], ['li95', 0.001, 0], ['cobertura80', 75, 74.9], ['cobertura80', 85, 85.1]]) corte(examen, ...c);
+  for (const c of [['origenes', 104, 103], ['mejora', 0.1, 0], ['cobertura80', 70, 69.9], ['cobertura80', 90, 90.1]]) corte(solo, ...c);
+  corte(crisis, 'cobertura80', 65, 64.9);
+  corte(crisis, 'episodios', 1, 0);
+  corte((d) => d.examen.precio.rivales[1], 'mejora', 0.1, 0); // no basta con ganarle al elegido de antemano
+  corte((d) => d.examen.precio.emergencia, 'mejora', -25, -25.1);
+  corte((d) => d.examen.precio.emergencia, 'ls95', 0, -0.1);
+  corte((d) => d.examen.precio.emergencia, 'origenes', 1, 0);
+  for (const k of ['rivales', 'emergencia']) falla('K7', (d) => { delete d.examen.precio[k]; }, 'publicable');
+  falla('K7', (d) => { d.examen.precio.rivales = []; }, 'publicable');
+  falla('K7', (d) => { d.examen.precio.modelo = 'otro'; }, 'publicable');
+  falla('K7', (d) => { d.nodos[4].grupo = 'abasto'; }, 'publicable'); // aprobó en precios: de las toneladas no dice nada
+  falla('K7', (d) => { d.examen.precio.rivales.pop(); }, 'publicable');
+  falla('K7', (d) => { d.examen.precio.usa = ['lluvia']; }, 'publicable');
+  assert.doesNotThrow(con((d) => { d.examen.precio.usa = ['lluvia']; d.examen.precio.rivales.push({ modelo: 'sin-otros', mejora: 2 }); }));
+  falla('K1', (d) => { d.examen.precio.li95 = 9; }, 'examen');
+  falla('K1', (d) => { delete d.examen.abasto; }, 'examen');
+  falla('K7', (d) => { d.examen = null; }, 'publicable');
+  falla('K1', (d) => { delete d.examen; }, 'examen');
+});
+
+test('si ningún modelo gana va el simple, sin examen y sin mejora, pero con su margen comprobado', () => {
+  const simple = (d) => { d.examen = null; Object.assign(d.pronosticos[0], { clase: 'simple', acierto: { ...d.pronosticos[0].acierto, mejora: 0 } }); };
+  assert.doesNotThrow(con(simple));
+  falla('K7', (d) => { simple(d); d.pronosticos[0].acierto.cobertura80 = 60; }, 'publicable');
+  falla('K7', (d) => { simple(d); d.pronosticos[0].clase = 'otra'; }, 'con qué modelo');
+});
+
+test('los episodios separados deciden cómo se puede llamar un vínculo', () => {
+  falla('K3', (d) => { d.enlaces[0].episodios = 7; }, 'episodios');
+  falla('K3', (d) => { d.enlaces[1].episodios = 3; }, 'episodios');
+  falla('K3', (d) => { delete d.enlaces[0].episodios; }, 'episodios');
+});
+
+test('un pronóstico publicable lleva firma, y el que no, su motivo', () => {
+  falla('K7', (d) => { delete d.pronosticos[0].firma; }, 'firma');
+  falla('K7', (d) => { d.pronosticos[0].publicable = false; }, 'por qué no');
+  assert.doesNotThrow(con((d) => { Object.assign(d.pronosticos[0], { publicable: false, motivo: 'no le gana al último valor' }); d.pronosticos[0].acierto.li95 = -3; }));
+  falla('K7', (d) => { d.pronosticos[0].semanas[1].p25 = 1.5; }, 'desorden');
+});
+
+test('un pronóstico hecho con datos de hace más de dos semanas ya no se muestra', () => {
+  const hasta = (dia) => (d) => { d.datosHasta = dia; };
+  assert.doesNotThrow(con(hasta('2027-01-03')));
+  falla('K7', hasta('2027-01-04'), '2027-01-04');
+  falla('K7', (d) => { d.pronosticos[0].corte = '2026-12-21'; }, '2026-12-21'); // con datos que la página no tiene
+});
+
+test('un «qué pasaría» dice si lo medimos aquí o viene de un estudio', () => {
+  const deEstudio = (evidencia) => (d) => { Object.assign(d.respuestas[0], { de: 'abasto', a: 'precio', evidencia }); };
+  assert.doesNotThrow(con(deEstudio('estudio')));
+  falla('K8', deEstudio('efecto'), 'cuál de los dos');
+  falla('K8', deEstudio(undefined), 'cuál de los dos');
+});
+
+test('un «qué pasaría» no sale de lo que ya se vio', () => {
+  falla('K8', (d) => { d.respuestas[0].visto = [0, 39]; }, 'fuera de lo visto');
+  falla('K8', (d) => { d.respuestas[0].niveles.pop(); });
+  falla('K8', (d) => { d.respuestas[0].niveles[2].valor = [0]; }, 'incompleta');
+});
+
+test('«se potencian» solo si el extra se distingue de cero en las dos escalas, con sus pruebas y su firma', () => {
+  const pon = (mas) => (d) => { d.juntos[0] = seguro(mas); };
+  const nada = { li95: -0.1, valor: 1, ls95: 3 }, alReves = { li95: -4, valor: -2, ls95: -1 };
+  assert.doesNotThrow(con(pon()));
+  assert.doesNotThrow(con(pon({ extra: alReves, extraPct: alReves }))); // juntas pesan menos: también se sabe
+  falla('K9', pon({ extra: nada }), 'incluye el cero');
+  falla('K9', pon({ extraPct: nada }), 'incluye el cero');
+  falla('K9', pon({ extraPct: alReves }), 'incluye el cero');
+  falla('K9', pon({ episodios: 7 }), 'episodios');
+  falla('K9', pon({ pruebas: [] }), 'E1, E2');
+  falla('K9', pon({ firma: undefined }), 'firma');
+  falla('K9', pon({ extraPct: undefined }), 'incompleto');
+  falla('K9', pon({ claro: 'sí' }), 'incompleto');
+  falla('K9', pon({ claro: false, episodios: 5 }), 'por qué');
+  assert.doesNotThrow(con(pon({ claro: false, episodios: 5, motivo: 'solo cinco episodios' })));
+  assert.doesNotThrow(con(pon({ claro: false, extraPct: nada })));
+});
+
+test('de dónde salió lo que llegó: los lugares y el total dicen lo mismo', () => {
+  const o = (cambia) => (d) => cambia(d.origenes[0]);
+  const llega = (total) => (d) => { d.nodos[3].serie[1][1] = total; };
+  for (const [total, bien] of [[1, true], [0.9, false], [5, true], [5.1, false]]) bien ? assert.doesNotThrow(con(llega(total)), `${total}`) : falla('K10', llega(total), 'suman 3'); // dos departamentos: una tonelada más media por cada uno
+  assert.doesNotThrow(con(llega(null)), 'una semana sin total no se puede comparar');
+  falla('K10', o((x) => { x.sinLugar[1] = 9; }), 'suman 11');
+  falla('K10', o((x) => { x.provincias[0].serie[0] = 2.6; }), 'más que su departamento');
+  assert.doesNotThrow(con(o((x) => { x.provincias[0].serie[0] = 2.5; })), 'el redondeo cabe');
+  falla('K10', o((x) => { x.provincias.push(de('1506', [2, 0], [1, 1])); x.provincias[0].serie[0] = 2; }), 'más que su departamento');
+  falla('K10', o((x) => { x.semanas[1] = '2026-12-27'; }), 'no tiene');
+  falla('K10', o((x) => { x.semanas.reverse(); }), 'no tiene');
+  falla('K10', o((x) => { x.nodo = 'otro'; }), 'no tiene');
+  falla('K10', o((x) => { x.departamentos[1].lugar = '15'; }), 'repite');
+  falla('K10', o((x) => { x.departamentos[1].lugar = '1201'; }), 'código');
+  falla('K10', o((x) => { delete x.departamentos[0].lat; }), 'mapa');
+  falla('K10', o((x) => { x.departamentos[0].serie = [1]; }), 'semanas');
+  falla('K10', o((x) => { x.departamentos[0].usual[0] = -1; }), 'negativas');
+  assert.doesNotThrow(con(o((x) => { x.departamentos[0].usual[0] = null; })), 'no hay años para decir lo usual');
+  falla('K1', (d) => { delete d.origenes; }, 'origenes');
+});
+
+test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {
+  falla('K1', (d) => { d.schema = 'tablero-cadenas/2'; });
+  falla('K1', (d) => { delete d.demo; }, 'ejemplo');
+  falla('K2', (d) => { d.nodos.push(d.nodos[0]); }, 'repite');
+  falla('K3', (d) => { d.enlaces[0].a = 'otro'; });
+});

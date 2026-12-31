@@ -22,6 +22,7 @@ const MATRIZ = {
   inspeccion: [['gestion_riesgo'], ['lectura', 'seguimiento', 'mantenimiento']],
   medida: [['seguimiento', 'admin'], TODOS],
   registro_externo: [['externo'], TODOS],
+  indicador: [['seguimiento', 'admin'], ['lectura']],
 };
 
 /** Las cuentas del secreto de Cloudflare que anotaban hechos de afuera por su área siguen haciéndolo. En las de la consola,
@@ -41,7 +42,7 @@ export const tiposQuePuede = (roles, accion) => Object.keys(MATRIZ).filter((t) =
 
 const TIPOS = Object.keys(MATRIZ);
 
-/** Las cuentas del secreto no dicen pantallas: ve todo quien puede leer los nueve tipos (lectura y seguimiento), como siempre. */
+/** Las cuentas del secreto no dicen pantallas: ve todo quien puede leer todos los tipos (lectura y seguimiento), como siempre. */
 export function vistaDeRoles(roles) {
   const todo = TIPOS.every((t) => puede(roles, 'leer', t));
   return { pantallas: todo ? IDS_PANTALLAS : [], interno: todo };
@@ -64,7 +65,7 @@ export function tiposEnPantallas({ pantallas, interno }) {
   return TIPOS.filter((t) => usa.has(t));
 }
 
-/** Quien ve los nueve tipos en sus pantallas también lee sus listas en la consola, como `lectura`: son los mismos datos. */
+/** Quien ve todos los tipos en sus pantallas también lee sus listas en la consola, como `lectura`: son los mismos datos. */
 export const rolesConVista = ({ roles, pantallas, interno }) => (TIPOS.length === tiposEnPantallas({ pantallas, interno }).length ? ROLES.filter((r) => r === 'lectura' || roles.includes(r)) : roles);
 
 /** ¿Puede pedir una lectura de las fuentes? Se pide desde las pantallas: sin ninguna, el permiso no sirve. */

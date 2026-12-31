@@ -1,0 +1,179 @@
+"""Lo que se sabía en cada fecha: lee las tablas de datos y las entrega por semana, sin nada que se publicara después.
+
+Es la guarda principal contra el error más común al probar un pronóstico: usar sin querer un dato del futuro. Un modelo nunca recibe
+la ``Tabla`` completa, solo una ``Vista``: las filas con ``publicado`` antes de ese día, por semana de lunes a domingo.
+
+El formato de los archivos (``serie,lugar,fecha,valor,publicado``) es el del plan del equipo. Una falta es una fila que no está, nunca un cero.
+
+**El examen final está sellado.** Quien lee dice para qué (``Uso``). Para elegir modelos, lo que ocurrió desde ``SELLADO`` se descarta al leer y no se
+puede pronosticar después del ``ULTIMO_LIBRE``. El examen lo abre solo quien valida, y al publicar no se ponen notas.
+"""
+
+from __future__ import annotations
+
+import csv
+import gzip
+import math
+from datetime import date, timedelta
+from enum import Enum
+from pathlib import Path
+from typing import Iterable, Optional, Sequence
+
+import numpy as np
+
+from .series import regla_de
+
+COLUMNAS = ["serie", "lugar", "fecha", "valor", "publicado"]
+#: El último lunes en que se puede probar un modelo para elegirlo. El examen empieza cuatro semanas después, y solo lo corre la validación.
+ULTIMO_LIBRE = date(2023, 12, 25)
+#: Lo que ocurrió desde aquí no se lee: la semana más lejana de aquel pronóstico, la cuarta, termina el día anterior.
+SELLADO = ULTIMO_LIBRE + timedelta(weeks=4)
+SEMANA = 7
+#: El lunes 5 de enero de 1970: las semanas se cuentan desde ahí.
+_LUNES = date(1970, 1, 5).toordinal()
+
+
+class DatosNoSirven(ValueError):
+    """Qué archivo o serie falla, qué se esperaba, qué llegó y qué hacer. Nunca se sigue con lo que quede."""
+
+
+class Uso(Enum):
+    ELEGIR = "elegir"
+    EXAMEN = "examen"
+    PUBLICAR = "publicar"
+
+
+def semana_de(dia: date) -> int:
+    return (dia.toordinal() - _LUNES) // SEMANA
+
+
+def lunes_de(semana: int) -> date:
+    return date.fromordinal(_LUNES + semana * SEMANA)
+
+
+class Vista:
+    """Lo que alguien podía saber el lunes ``origen``: por serie, una fila por semana ya terminada y una columna por día."""
+
+    def __init__(self, origen: date, primera: int, cubos: dict[tuple[str, str], np.ndarray]):
+        self.origen, self.primera, self._cubos = origen, primera, cubos
+        self.semanas = np.arange(primera, primera + (len(next(iter(cubos.values()))) if cubos else 0))
+
+    @property
+    def claves(self) -> list[tuple[str, str]]:
+        return list(self._cubos)
+
+    def dias(self, serie: str, lugar: str) -> np.ndarray:
+        """(semana, día), con ``nan`` donde no hubo dato. Es una copia: lo que haga un modelo no llega al siguiente."""
+        if (serie, lugar) not in self._cubos:
+            raise DatosNoSirven(f"la serie «{serie}» de «{lugar}» no tiene ningún dato publicado antes del {self.origen}; hay {len(self._cubos)} series")
+        return self._cubos[serie, lugar].copy()
+
+    def de(self, serie: str, lugar: str) -> np.ndarray:
+        """La historia por semana, junta con la regla de su grupo (``series.py``)."""
+        return regla_de(serie).junta(self.dias(serie, lugar), None)
+
+    def dias_como_hoy(self, serie: str, lugar: str) -> np.ndarray:
+        """Cada semana de la historia con los mismos días que hoy se conocen de la última.
+
+        Un lunes todavía faltan los últimos días de la semana que terminó. Si un modelo aprende con semanas enteras y después recibe una a medias, sale a
+        pronosticar con otra cosa que la que aprendió. Lo que se mira va con esto; lo que se quiere acertar, con ``de``. Si la última semana no alcanza el
+        mínimo, no lleva número y se parte de la anterior: ahí no hay nada que recortar."""
+        cubo = self.dias(serie, lugar)
+        if np.isfinite(self.de(serie, lugar)[-1]):
+            cubo[:, np.flatnonzero(np.isfinite(cubo[-1]))[-1] + 1:] = np.nan
+        return cubo
+
+    def como_hoy(self, serie: str, lugar: str) -> np.ndarray:
+        return regla_de(serie).junta(self.dias_como_hoy(serie, lugar), self.dias(serie, lugar))
+
+
+def _por_publicacion(f: tuple) -> tuple:
+    return f[0], f[1], f[2], f[4]
+
+
+def _que_sirven(filas: Iterable[tuple], uso: Uso) -> list[tuple]:
+    """En orden de serie, lugar, fecha y publicación. Para elegir modelos, sin nada del examen sellado."""
+    salen = sorted((f for f in filas if uso is not Uso.ELEGIR or f[2] < SELLADO), key=_por_publicacion)
+    if not salen:
+        raise DatosNoSirven("no quedó ninguna fila: revise la ruta de los datos y que alguna fecha sea anterior al examen sellado")
+    return salen
+
+
+class Tabla:
+    """Las filas de uno o más archivos, con su fecha de publicación."""
+
+    def __init__(self, filas: Iterable[tuple[str, str, date, float, date]], uso: Uso = Uso.ELEGIR):
+        self.uso = uso
+        ordenadas = _que_sirven(filas, uso)
+        self.claves = sorted({(s, lugar) for s, lugar, *_ in ordenadas})
+        numero = {c: n for n, c in enumerate(self.claves)}
+        self.clave = np.array([numero[s, lugar] for s, lugar, *_ in ordenadas])
+        self.dia = np.array([f[2].toordinal() for f in ordenadas])
+        self.valor = np.array([f[3] for f in ordenadas], dtype=float)
+        self.publicado = np.array([f[4].toordinal() for f in ordenadas])
+        self.primera = int((self.dia.min() - _LUNES) // SEMANA)
+
+    def _cubos(self, sirven: np.ndarray, hasta: int) -> dict[tuple[str, str], np.ndarray]:
+        """Las filas elegidas, por serie, semana y día. De dos versiones de un mismo día queda la última publicada."""
+        k, d = self.clave[sirven], self.dia[sirven] - _LUNES
+        cubo = np.full((len(self.claves), hasta - self.primera, SEMANA), np.nan)
+        # Van en orden de publicación dentro de cada día: la última que se escribe es la que vale.
+        cubo[k, d // SEMANA - self.primera, d % SEMANA] = self.valor[sirven]
+        return {self.claves[n]: cubo[n] for n in np.unique(k)}
+
+    def vista(self, origen: date) -> Vista:
+        """Lo que se sabía al empezar el lunes ``origen``: semanas terminadas y filas publicadas antes de ese día."""
+        if origen.weekday():
+            raise DatosNoSirven(f"un pronóstico se hace un lunes, y el {origen} no lo es")
+        if self.uso is Uso.ELEGIR and origen > ULTIMO_LIBRE:
+            raise DatosNoSirven(f"el {origen} es del examen sellado: para elegir modelos solo sirven los lunes hasta el {ULTIMO_LIBRE}")
+        hasta, hoy = semana_de(origen), origen.toordinal()
+        if hasta <= self.primera:
+            raise DatosNoSirven(f"el {origen} es anterior a los datos, que empiezan el {lunes_de(self.primera)}")
+        return Vista(origen, self.primera, self._cubos(np.flatnonzero((self.publicado < hoy) & (self.dia < hoy)), hasta))
+
+    def verdad(self) -> Vista:
+        """Todo, con su última versión: solo para poner notas."""
+        fin = int((self.dia.max() - _LUNES) // SEMANA) + 1
+        return Vista(lunes_de(fin), self.primera, self._cubos(np.arange(len(self.dia)), fin))
+
+
+# --- Leer los archivos -----------------------------------------------------------------------------------------------------
+
+def _fila(ruta: Path, n: int, f: dict) -> tuple[str, str, date, float, date]:
+    try:
+        fecha, publicado, valor = date.fromisoformat(f["fecha"]), date.fromisoformat(f["publicado"]), float(f["valor"])
+    except (TypeError, ValueError) as exc:
+        raise DatosNoSirven(f"{ruta.name}, línea {n}: {exc}. Llegó {dict(f)}; se esperaban fechas AAAA-MM-DD y un número") from exc
+    if not math.isfinite(valor):
+        raise DatosNoSirven(f"{ruta.name}, línea {n}: el valor es {f['valor']}. Un dato que falta no lleva fila")
+    if publicado < fecha:
+        raise DatosNoSirven(f"{ruta.name}, línea {n}: dice publicado el {publicado}, antes de que ocurriera ({fecha}): dejaría ver el futuro")
+    return f["serie"], f["lugar"], fecha, valor, publicado
+
+
+def _filas(ruta: Path) -> list[tuple[str, str, date, float, date]]:
+    abre = gzip.open if ruta.suffix == ".gz" else open
+    with abre(ruta, "rt", encoding="utf-8", newline="") as f:
+        lector = csv.DictReader(f)
+        if lector.fieldnames != COLUMNAS:
+            raise DatosNoSirven(f"{ruta.name}: columnas {lector.fieldnames}; se esperaban {COLUMNAS}")
+        filas = [_fila(ruta, n, x) for n, x in enumerate(lector, start=2)]
+    repetidas = len(filas) - len({(s, lugar, d, p) for s, lugar, d, _, p in filas})
+    if repetidas:
+        raise DatosNoSirven(f"{ruta.name}: {repetidas} filas repiten serie, lugar, fecha y publicado: no se sabe cuál vale")
+    return filas
+
+
+def lee(rutas: Sequence[Path], uso: Uso = Uso.ELEGIR, series: Optional[set[str]] = None) -> Tabla:
+    """Junta los archivos en una tabla, para el ``uso`` que se diga. Con ``series``, solo esas, y tienen que estar todas."""
+    filas = [f for ruta in rutas for f in _filas(Path(ruta)) if series is None or f[0] in series]
+    if faltan := sorted((series or set()) - {f[0] for f in filas}):
+        raise DatosNoSirven(f"{', '.join(Path(r).name for r in rutas)} no trae {', '.join(faltan)}")
+    return Tabla(filas, uso)
+
+
+def lunes_entre(desde: date, hasta: date) -> list[date]:
+    """Todos los lunes de ``desde`` a ``hasta``, los dos incluidos."""
+    primero = desde + timedelta(days=(-desde.weekday()) % SEMANA)
+    return [primero + timedelta(weeks=n) for n in range(max(0, (hasta - primero).days // SEMANA + 1))]

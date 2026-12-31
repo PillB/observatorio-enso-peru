@@ -1,0 +1,30 @@
+# Para pronosticar precios e ingresos a Lima (enso/cadenas) y correr sus pruebas. ETS y ARIMA salen de statsforecast.
+-r requirements.txt
+numpy==2.5.5
+statsforecast==2.1.1
+
+# Lo que trae statsforecast.
+adagio==0.2.6
+cloudpickle==3.1.3
+coreforecast==0.0.20
+formulaic==1.2.2
+fsspec==2026.9.0
+fugue==0.9.9
+interface_meta==2.0.1
+narwhals==2.31.0
+packaging==26.4
+pandas==2.3.3
+patsy==1.0.3
+pyarrow==27.0.0
+python-dateutil==4.0.0
+pytz==2026.6
+scipy==1.18.1
+six==1.17.0
+statsmodels==0.15.0
+threadpoolctl==3.8.0
+tqdm==4.70.2
+triad==1.0.4
+typing_extensions==4.16.0
+tzdata==2026.6
+utilsforecast==0.2.17
+wrapt==2.6.0.dev1
