@@ -8,13 +8,14 @@ donde se conoce la respuesta: dicen cuánto se equivoca cada regla, no cuánto a
 
 | Regla | Por qué |
 |---|---|
-| Se elige con las semanas de 2022 y 2023. El examen va del 1 de enero de 2024 al final de 2026, se corre una vez y entran tres finalistas como mucho | Con un examen que empezara en julio de 2026 habría 26 semanas: un modelo que de verdad es mejor se aprobaría 8 de cada 100 veces |
+| Se elige con las semanas de 2022 y 2023. El examen va del 22 de enero de 2024 al final de 2026, sin ninguna semana de las que sirvieron para elegir; se corre una vez y entran tres finalistas como mucho | Con un examen que empezara en julio de 2026 habría 26 semanas: un modelo que de verdad es mejor se aprobaría 8 de cada 100 veces |
 | Mejor es fallar 5 % menos que el mejor pronóstico simple, con un intervalo de 95 % que deje fuera el cero y cuente cuántos se compararon | Quedarse con el de mejor promedio entre 20 modelos inútiles aprueba uno 95 de cada 100 veces |
+| Si un modelo no responde un lunes, lleva ahí el pronóstico simple y se cuenta. Con más de 5 % de lunes así no se aprueba (`completa`) | Quitar ese lunes lo quitaría para todos, y los difíciles saldrían primero |
 | Siempre compite el mismo modelo sin los demás indicadores | Es el que dice si mirar las conexiones ayuda |
 | La banda de 80 % contiene entre 75 y 85 % de lo que pasó; en un solo alimento, entre 70 y 90 % | Con 156 semanas, una banda perfecta pasa 94 de cada 100 veces y una que cubre 70 %, 4 |
 | En semanas de crisis falla con menos de 65 %. Con más no se dice que pasa: se dice en cuántas se comprobó | Con 24 semanas, hasta una banda perfecta sale de «75 a 85 %» 4 de cada 10 veces |
 | La emergencia de ahora puede frenar un modelo, no aprobarlo | Son pocas semanas y todos ya saben qué pasó |
-| Si nadie le gana, se publica el simple con el margen con que suele fallar | Ayuda más que un espacio vacío |
+| Si nadie le gana, se publica el simple con el margen con que suele fallar. Ese margen pasa la misma prueba de la banda | Ayuda más que un espacio vacío. Sin ajustar, la banda de 80 % de repetir el último precio contuvo 73 de cada 100 en 2022 y 2023 (datos reales, cinco alimentos) |
 
 **Nadie ve el futuro.** Todo lo publicado el día del pronóstico o después se cambia por ruido, y parte se borra. El pronóstico tiene que salir
 igual hasta el último decimal (`mira_adelante`). Atrapa cinco trampas distintas: cortar por la fecha del dato y no por la de su publicación, mirar una

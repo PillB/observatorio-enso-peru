@@ -23,8 +23,10 @@ from typing import Callable, Iterable, NamedTuple, Optional, Sequence
 import numpy as np
 
 CUANTILES = (0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95)
-#: Se elige con los orígenes de 2022 y 2023. Los del examen los corre solo quien valida, una vez.
-ELECCION, EXAMEN, EMERGENCIA = date(2022, 1, 3), date(2024, 1, 1), date(2026, 7, 1)
+#: Se elige con los orígenes de 2022 y 2023. El examen empieza cuatro semanas después del último: aquel ya se calificó con las tres primeras de enero.
+ELECCION, EXAMEN, EMERGENCIA = (date(2022, 1, 3), date(2023, 12, 25)), date(2024, 1, 22), date(2026, 7, 1)
+#: Parte de las fechas en que un modelo puede callar y llevar el pronóstico de la vara.
+CALLA = 0.05
 #: Lo mínimo que tiene que mejorar (parte de la pérdida de la vara) y lo que puede empeorar en la emergencia antes de frenarlo.
 MEJORA, FRENO = 0.05, 1.25
 #: Largo del bloque de semanas que se remuestrea, cuántas veces y cuántos finalistas entran al examen.
@@ -69,6 +71,14 @@ def mismos_casos(modelos: dict[str, dict[date, Pronostico]]) -> None:
     faltan = {n: len(todos - c) for n, c in casos.items() if todos - c}
     if faltan:
         raise NoSePuedeJuzgar(f"no todos respondieron los {len(todos)} casos; faltan por modelo: {faltan}")
+
+
+def completa(modelo: dict[date, Pronostico], vara: dict[date, Pronostico]) -> tuple[dict[date, Pronostico], list[date]]:
+    """Donde el modelo no respondió va el pronóstico de la vara, como pasaría en la vida real, y se cuenta. Quitar la fecha la quitaría para todos, y las difíciles primero."""
+    callo = [d for d, p in vara.items() if set(p) - set(modelo.get(d, {}))]
+    if len(callo) > CALLA * len(vara):
+        raise NoSePuedeJuzgar(f"no respondió todo en {len(callo)} de {len(vara)} fechas: es más de {CALLA:.0%}")
+    return {d: {**p, **modelo.get(d, {})} for d, p in vara.items()}, callo
 
 
 def largo_de_bloque(fechas: int) -> int:
