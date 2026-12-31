@@ -1,8 +1,8 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-30T02:08:19+00:00",
+ "at": "2026-12-31T02:09:16+00:00",
  "result": "ok",
- "reachable": "225/232",
+ "reachable": "267/274",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
@@ -17,25 +17,14 @@
   "midagri": "1/1",
   "unsa": "1/1",
   "enfen-docs": "4/11",
-  "imarpe-repo": "27/27",
-  "coen-paginas": "13/13",
-  "coen-docs": "142/142",
+  "imarpe-repo": "28/28",
+  "coen-paginas": "16/16",
+  "coen-docs": "160/160",
   "enlaces": "3/3",
+  "senamhi-api": "20/20",
   "minsa-defunciones": "1/1"
  },
  "failures": [
-  {
-   "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/22-2026.pdf",
-   "status": 200,
-   "class": "challenge",
-   "error": "página de verificación antirobots: no se guarda (no se evade)"
-  },
-  {
-   "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/21-2026.pdf",
-   "status": 200,
-   "class": "challenge",
-   "error": "página de verificación antirobots: no se guarda (no se evade)"
-  },
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/23-2026.pdf",
    "status": 200,
@@ -43,9 +32,10 @@
    "error": "página de verificación antirobots: no se guarda (no se evade)"
   },
   {
-   "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-23-2026/",
-   "status": 404,
-   "class": "http-4xx"
+   "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/22-2026.pdf",
+   "status": 200,
+   "class": "challenge",
+   "error": "página de verificación antirobots: no se guarda (no se evade)"
   },
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/24-2026.pdf",
@@ -55,6 +45,17 @@
   },
   {
    "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-24-2026/",
+   "status": 404,
+   "class": "http-4xx"
+  },
+  {
+   "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/25-2026.pdf",
+   "status": 200,
+   "class": "challenge",
+   "error": "página de verificación antirobots: no se guarda (no se evade)"
+  },
+  {
+   "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-25-2026/",
    "status": 404,
    "class": "http-4xx"
   },
@@ -69,7 +70,7 @@
   "tz": "America/Lima",
   "contract": 6,
   "runner": "collector_service/1",
-  "kit": "2026.12.28-8ee63bb",
+  "kit": "2026.12.30-fe89fc0",
   "os": "macOS-26.7.3",
   "python": "3.12.16",
   "git": "2.50.1 (Apple Git-155)",
@@ -86,8 +87,7 @@
   "dns": 5,
   "empty": 1,
   "http-403": 2,
-  "http-5xx": 1,
-  "ok": 1
+  "ok": 2
  },
- "carried": 312
+ "carried": 398
 }
