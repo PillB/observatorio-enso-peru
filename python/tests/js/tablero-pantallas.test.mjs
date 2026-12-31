@@ -106,7 +106,7 @@ for (const [nombre, responde, dice] of [['500', () => falla(500), /500/], ['sin 
     await c.consulta();
     const e = c.estado();
     assert.match(e.fallo, dice);
-    assert.deepEqual([e.docs, e.ultima, e.sesion], [{ ...DOCS, hechos: null }, AHORA, true]);
+    assert.deepEqual([e.docs, e.ultima, e.sesion], [{ ...DOCS, hechos: null, indicadores: null }, AHORA, true]);
   });
 }
 

@@ -601,6 +601,11 @@ body.tb :is(h1, h2, h3, h4, p, dt, dd, th, td:not(.tb-prob), li, label, small, b
 .tb-bloque-cab .tb-hora { margin-left: auto; }
 .tb-bloque-num { display: flex; align-items: baseline; gap: 0.6rem; color: var(--fg-2); font-size: 0.92rem; }
 .tb-bloque-num b { font-size: 1.6rem; line-height: 1.2; color: var(--fg); white-space: nowrap; }
+/* Los indicadores que se escriben directamente: uno por renglón, con su número y su nombre a la par. */
+.tb-directo { display: grid; grid-template-columns: minmax(2.4em, auto) 1fr; gap: 0 0.5rem; align-items: baseline; font-size: var(--tb-s, 0.86rem); line-height: 1.2; }
+.tb-directo > b { font-size: 1.35em; font-variant-numeric: tabular-nums; } .tb-directo > span { min-width: 0; overflow-wrap: anywhere; color: var(--fg-2); }
+.tb-directo-nota { display: block; color: var(--fg-3); } .tb-cambio { white-space: nowrap; font-weight: 600; } .tb-cambio small { font-weight: 400; white-space: normal; color: var(--fg-2); }
+.tb-cambio-peor { color: var(--alert); } .tb-cambio-mejor { color: var(--ok); }
 .tb-banda { display: flex; gap: 0.8rem; align-items: baseline; padding: 0.4rem 0.8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); color: var(--fg); text-decoration: none; }
 .tb-banda span:last-child { margin-left: auto; color: var(--brand); font-weight: 600; }
 
