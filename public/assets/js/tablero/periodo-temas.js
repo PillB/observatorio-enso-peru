@@ -174,7 +174,7 @@ function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
     ...x, desdeNov: '', enSemana: '', suma: null, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
-    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
+    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct && `${pct} ${contraQue(tramo, p)}`, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
     cambio: flechaDe(x, m, { h, variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
 }

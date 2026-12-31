@@ -1,10 +1,9 @@
-// «Umbrales propuestos», en la ventana de cada número: desde cuánto es bajo, medio o alto, qué cambio es medio o alto en cada plazo y, al pie, con qué se decidió. El
-// sustento pesa más que los números: se pide al abrir la ventana, y no con la página.
+// «Qué es bajo, medio y alto», en la ventana de cada número: desde cuánto lo es, y qué cambio es medio o alto en cada plazo. Con qué se decidió cada uno, y que el equipo
+// todavía no los aprueba, va en docs/tablero/umbrales/: es para quien los revisa, no para quien lee la cifra.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { medidaDelNumero } from './semaforo.js';
 import { cortesDeLugares, cuentaLugares, nivelDeHoy, parDicho, PLAZOS, umbralDe } from './umbrales.js';
-import { UMBRALES } from './umbrales-datos.js';
 
 const NOMBRE = { dia: 'En un día', semana: 'En una semana', mes: 'En un mes', ano: 'Frente al año pasado' };
 const UNIDAD = { '%': ' %', 'soles por kilo': ' soles', nivel: '' };
@@ -22,30 +21,15 @@ export function porPlazo(u) {
   u.cambio.forEach((c, k) => { const dice = parDicho(c, u), va = son.find((s) => s.dice === dice); if (va) va.plazos.push(NOMBRE[PLAZOS[k]]); else son.push({ dice, plazos: [NOMBRE[PLAZOS[k]]] }); });
   return son.map(({ plazos, dice }) => [plazos.length === PLAZOS.length ? 'En cualquier plazo' : plazos.map((p, k) => (k ? p[0].toLowerCase() + p.slice(1) : p)).join('; '), dice]);
 }
-const claveDe = (x) => Object.keys(UMBRALES).find((id) => UMBRALES[id] === umbralDe(x));
+/** Que no son oficiales se dice siempre: cambia cuánto pesa la cifra. */
+const DE_QUIEN = { oficial: 'El nivel es el oficial. Qué cambio es medio o alto es un criterio del equipo.', equipo: 'Es un criterio del equipo, no un aviso oficial.' };
 export function detalleUmbrales(x, filas) {
   const u = umbralDe(x);
   if (!u) return '';
   const hoy = nivelDeHoy(x, filas), [bajo, medio, alto] = tramos(u), otro = medidaDelNumero(x) ? '' : ' Son los del indicador más cercano a este número.';
-  return html`<section class="tb-umbrales" data-sustento="${claveDe(x)}"><h3>Umbrales propuestos</h3>
-    <p>Los calculamos nosotros y el equipo todavía no los aprueba.${otro} El semáforo tiene su propia regla, que además puede mirar qué tan rápido crece.</p>
-    <h4>Nivel, ${u.periodo}</h4><dl class="tb-de-donde">${fila('Bajo', bajo)}${fila('Medio', medio)}${fila('Alto', alto)}${hoy ? fila('Ahora', `${cifra(hoy.valor, u)}: nivel ${hoy.nivel}`) : ''}</dl><p class="tb-pie" data-pie="0"></p>
-    <h4>Cambio, si ${u.peor === 'sube' ? 'sube' : 'baja'}</h4><dl class="tb-de-donde tb-plazos">${porPlazo(u).map(([que, dice]) => fila(que, dice))}</dl><p class="tb-pie" data-pie="1"></p>
+  return html`<section class="tb-umbrales"><h3>Qué es bajo, medio y alto</h3>
+    <p>${DE_QUIEN[u.base] || DE_QUIEN.equipo}${otro} El semáforo puede dar otro color, porque también mira qué tan rápido crece.</p>
+    <h4>Nivel, ${u.periodo}</h4><dl class="tb-de-donde">${fila('Bajo', bajo)}${fila('Medio', medio)}${fila('Alto', alto)}${hoy ? fila('Ahora', `${cifra(hoy.valor, u)}: nivel ${hoy.nivel}`) : ''}</dl>
+    <h4>Cambio, si ${u.peor === 'sube' ? 'sube' : 'baja'}</h4><dl class="tb-de-donde tb-plazos">${porPlazo(u).map(([que, dice]) => fila(que, dice))}</dl>
     <p class="tb-pie">La flecha del número va en gris si mejora o si el cambio es bajo; en ámbar, si es medio, y en rojo, si es alto.${cuentaLugares(x) ? ` Aquí mira cuántos lugares más hay en naranja o rojo: ${cortesDeLugares()}.` : ''}</p></section>`;
-}
-
-/** «[nombre](https://…)» como enlace. Todo lo demás se escapa. */
-export function conEnlaces(texto) {
-  return texto.split(/(\[[^\]]+\]\(https:\/\/[^)\s]+\))/).map((trozo) => {
-    const [, nombre, url] = trozo.match(/^\[([^\]]+)\]\((.+)\)$/) || [];
-    return url ? html`<a href="${url}" target="_blank" rel="noopener">${nombre}</a>` : html`${trozo}`;
-  });
-}
-const NO_LLEGO = 'No llegó el sustento. Cierre esta ventana y vuelva a abrirla.';
-/** Pone el sustento cuando llega, si la ventana sigue en el mismo número. */
-export async function traeSustento(ventana, pide = () => import('./umbrales-sustento.js')) {
-  const caja = ventana.querySelector('[data-sustento]');
-  if (!caja) return;
-  const de = await pide().then((m) => m.SUSTENTO[caja.dataset.sustento], () => [NO_LLEGO, '']);
-  if (caja.isConnected) caja.querySelectorAll('[data-pie]').forEach((p) => { p.innerHTML = html`${conEnlaces(de[p.dataset.pie])}`.toString(); });
 }

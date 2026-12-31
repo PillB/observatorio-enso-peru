@@ -188,7 +188,7 @@ function dengue(lista, corto) {
   const texto = `Dengue: ${fmtNumber(semana.valor)} casos ${semanaDe(semana.nombre) || 'en una semana'}`;
   const sube = todaviaSube(semana.nombre, semana.datosHasta);
   if (sube || !cambia) return { texto: `${texto}${sube ? ', puede subir' : ''}`, hora: semana.datosHasta, dichos: [semana] };
-  const contra = frenteA(cambia.valor, !corto ? 'la semana anterior' : cambia.valor === 0 && 'la anterior');
+  const contra = corto && cambia.valor !== 0 ? `${frenteA(cambia.valor)} (vs semana anterior)` : frenteA(cambia.valor, corto ? 'la anterior' : 'la semana anterior');
   return { texto: `${texto}, ${contra}${corto ? '' : dondeSube(lista)}`, hora: semana.datosHasta, dichos: [semana, cambia] };
 }
 

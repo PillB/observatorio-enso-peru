@@ -112,10 +112,13 @@ const SERIES = {
 };
 const conSeries = (mas = {}) => reune(vista(), { ...NADA, series: { ...SERIES, ...mas } });
 
-test('las señales en borrador no llevan el color de un nivel oficial y dicen cuántas no tienen regla', () => {
+test('las señales del equipo no llevan el color de un nivel oficial, lo dicen, y su ventana no habla del borrador ni de la política', () => {
   const f = conSeries().find((x) => x.id === 'senales-grd');
-  assert.deepEqual([f.chip, f.clase], [['conteo', 'Borrador'], 'riesgo']);
-  assert.match(f.texto, /1 de 2 en rojo .*; 1 sin regla/);
+  assert.deepEqual([f.chip, f.clase], [['conteo', 'Del equipo'], 'riesgo']);
+  assert.match(f.texto, /1 de 2 en rojo .*; 1 sin color$/);
+  const dice = String(f.cuerpo()).replace(/<[^>]+>/g, ' ');
+  assert.match(dice, /no un nivel oficial del ENFEN ni de la NOAA[^]*Rojo[^]*Sin color: no quiere decir normal/);
+  assert.doesNotMatch(dice, /borrador|pol[ií]tica|operativa|sin aplicar/i);
 });
 
 test('una serie y el estado de la NOAA salen «Atrasado» si el sitio dejó de actualizarse o si su dato es viejo', () => {
@@ -428,7 +431,7 @@ test('los ríos desbordados bajo el rojo son historia, con el rojo oficial y la 
   assert.match(con(null), /Hubo desborde en la crecida en que se midieron 116 m³/);
   assert.doesNotMatch(con('antes'), /<b>Se desbordó con/, 'no es el caudal con que empezó a salir');
   const conPropuesta = doc.estaciones.filter((e) => e.lectura === 'bajo_el_rojo' && e.propuesta);
-  assert.ok(conPropuesta.length && dice.split('Propuesta de este observatorio, no oficial').length === conPropuesta.length + 1);
+  assert.ok(conPropuesta.length && dice.split('Nivel de aviso sugerido por este observatorio, no oficial').length === conPropuesta.length + 1);
   const callada = { ...doc, estaciones: doc.estaciones.map((e) => ({ ...e, propuesta: null })) };
   assert.doesNotMatch(String(deEstaciones('desbordes', callada).cuerpo()), /Propuesta/);
   assert.doesNotMatch(f.titulo + f.texto, /ropuesta/, 'la propuesta no sale de la ventana');

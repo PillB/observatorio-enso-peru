@@ -370,7 +370,7 @@ function filaSalud({ dengue = 6, muertes = 20, mes = 'noviembre', ahora = AHORA,
 }
 
 test('salud: junto al dengue, las muertes por toda causa del último mes cerrado', () => {
-  assert.equal(filaSalud().texto, 'Dengue: 20.849 casos en una semana, 6 % más; muertes por toda causa en noviembre: 20 % más que hace un año');
+  assert.equal(filaSalud().texto, 'Dengue: 20.849 casos en una semana, 6 % más (vs semana anterior); muertes por toda causa en noviembre: 20 % más que hace un año');
   assert.match(filaSalud({ muertes: -4, dengue: 0 }).texto, /en una semana, igual que la anterior; muertes por toda causa en noviembre: 4 % menos que hace un año$/);
   assert.match(filaSalud({ muertes: 0 }).texto, /muertes por toda causa en noviembre: igual que hace un año$/);
   assert.equal(filaSalud().chip, 'conteo', 'un porcentaje de muertes no pone color');

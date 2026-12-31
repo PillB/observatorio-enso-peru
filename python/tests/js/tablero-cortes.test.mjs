@@ -320,8 +320,8 @@ test('la ventana de «Indicadores» dice qué va en rojo según el tema, y nunca
 test('en el horario, «conexiones» acompaña solo a una cifra', () => {
   const dice = String(detalleDimension(agua(...TODOS), AHORA, { pestana: 'mapa', geo: {} })), celdas = [...dice.matchAll(/<td class="([^"]*)"><b>([^<]*)<\/b><\/td>/g)].map(([, c, b]) => [c, b]);
   assert.equal(celdas.length, 5);
-  for (const [clase, texto] of celdas) assert.equal(clase === 'tb-con', texto !== 'sin dato', texto);
-  assert.ok(celdas.some(([, b]) => b === 'sin dato'));
+  for (const [clase, texto] of celdas) assert.equal(clase === 'tb-con', texto !== 'Sin dato', texto);
+  assert.ok(celdas.some(([, b]) => b === 'Sin dato'));
 });
 
 // EPS GRAU dejó de anotar el 11 de diciembre de 2026 y EMAPICA, el 15. El 30, la página pública pintaba Piura e Ica como los que no tienen cortes.
