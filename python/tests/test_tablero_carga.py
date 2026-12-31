@@ -321,6 +321,9 @@ def test_lo_escrito_no_se_borra_sin_preguntar(abre):
     page.get_by_role("button", name="Llenar las 3 que faltan").wait_for()
     assert page.url.endswith("/admin/tablero.html#continuidad"), "«Atrás» no se va de la consola"
     escribe("otra")
+    # El navegador se entera de que hay algo por guardar unos milisegundos después de la primera letra. Recargar antes de
+    # eso, como hace una prueba y no una persona, no pregunta: pasó en 32 de 801 intentos.
+    expect(page.get_by_label("Nota")).to_have_value("otra")
     avisos = []
     page.on("dialog", lambda d: (avisos.append(d.type), d.accept()))
     page.reload()

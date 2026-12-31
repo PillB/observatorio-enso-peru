@@ -1,0 +1,42 @@
+# TEMPORAL: solo en la rama claude/tmp-pie-reportes. Mide por qué falla a veces la prueba del enlace del pie.
+name: tmp-pie-reportes
+on:
+  push:
+    branches: [claude/tmp-pie-reportes-2]
+permissions:
+  contents: read
+concurrency:
+  group: tmp-pie-reportes-2
+  cancel-in-progress: true
+jobs:
+  mide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        n: [arreglo, ayudante-de-antes]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements-dev.txt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: '22'
+      - working-directory: python
+        run: python -m enso.observatory --out ../public/data --previous '' --fixtures tests/fixtures/sources --fail-on critical
+      - if: matrix.n == 'arreglo'
+        run: for i in 1 2 3; do scripts/ci/browser-checks.sh -m browser --site-dir=../public -v tests/test_reportes_consola.py tests/test_tablero_carga.py; done
+      # Con el ayudante de antes, la prueba nueva tiene que fallar.
+      - if: matrix.n == 'ayudante-de-antes'
+        run: |
+          python - <<'P'
+          p = 'python/tests/test_reportes_consola.py'; s = open(p).read()
+          v = '    expect(pg.locator("html[data-lista]")).to_have_count(1, timeout=20000)\n    al_pie(pg)'
+          assert s.count(v) == 1
+          open(p, 'w').write(s.replace(v, '    expect(pg.locator("#pub-info")).to_contain_text("Publicación")\n    al_pie(pg)'))
+          P
+          ! scripts/ci/browser-checks.sh -m browser --site-dir=../public -v tests/test_reportes_consola.py -k "noticias_lentas or noticias_llegan or visitante_avisa"

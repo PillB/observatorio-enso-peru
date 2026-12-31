@@ -65,7 +65,8 @@ def persona(browser):  # noqa: F811
     def _persona(base, usuario=None, tam=(1280, 800)):
         ctx = browser.new_context(viewport={"width": tam[0], "height": tam[1]}, locale="es-PE")
         contextos.append(ctx)
-        ctx.add_init_script("window.ENSO_BACKEND = true; navigator.sendBeacon = () => true;")
+        ctx.add_init_script("window.ENSO_BACKEND = true; navigator.sendBeacon = () => true;"
+                            "document.addEventListener('view:ready', () => { document.documentElement.dataset.lista = '1'; });")
         if usuario:
             r = ctx.request.post(f"{base}api/tablero/login", data={"username": usuario, "password": CLAVE}, headers={"Origin": base.rstrip("/")})
             assert r.ok, r.text()
@@ -108,9 +109,45 @@ def abre_reporte(pg, titulo):
     expect(pg.locator(".r-ficha h2")).to_have_text(titulo)
 
 
-def baja_al_pie(pg):
-    expect(pg.locator("#pub-info")).to_contain_text("Publicación")
+def al_pie(pg):
     pg.locator(".site-footer").scroll_into_view_if_needed()
+
+
+def baja_al_pie(pg):
+    """Baja cuando la vista terminó de cargar. Antes la página es corta: las noticias que llegan después la alargan, el pie
+    sale de la pantalla y nadie vuelve a bajar. Pasó en el PR 529."""
+    expect(pg.locator("html[data-lista]")).to_have_count(1, timeout=20000)
+    al_pie(pg)
+
+
+def test_si_las_noticias_llegan_tarde_el_enlace_sale_al_volver_al_pie(base, persona):
+    """Quien baja antes de que lleguen las noticias ve alejarse el pie. El enlace no se pierde: sale al bajar otra vez."""
+    v, tarde = persona(base), []
+    v.route("**/feed.json*", tarde.append)
+    en_el_sitio(v, base, busca="")
+    expect(v.locator("#pub-info")).to_contain_text("Publicación")
+    al_pie(v)
+    expect(v.locator(".site-footer")).to_be_in_viewport()
+    assert tarde and not v.locator("html[data-lista]").count(), "las noticias ya habían llegado: la prueba no mira nada"
+    v.unroute("**/feed.json*")
+    for pedido in tarde:
+        pedido.continue_()
+    expect(v.locator("html[data-lista]")).to_have_count(1, timeout=20000)
+    expect(v.locator(".site-footer")).not_to_be_in_viewport()
+    expect(v.locator("#rep-pie")).to_be_hidden()
+    assert not [u for u in v.pedidos if "/api/qa/" in u]
+    baja_al_pie(v)
+    expect(v.get_by_role("button", name="Avísenos de un error en esta página")).to_be_visible()
+
+
+def test_con_las_noticias_lentas_las_pruebas_esperan_antes_de_bajar(base, persona):
+    v = persona(base)
+    v.add_init_script("""(() => { const pide = window.fetch; window.fetch = async (u, o) => {
+      if (String(u?.url || u).includes('/feed.json')) await new Promise((ok) => setTimeout(ok, 600));
+      return pide(u, o); }; })();""")
+    en_el_sitio(v, base, busca="")
+    baja_al_pie(v)
+    expect(v.get_by_role("button", name="Avísenos de un error en esta página")).to_be_visible()
 
 
 def test_un_visitante_avisa_desde_el_pie_y_quien_supervisa_lo_lee_como_texto(base, persona):
