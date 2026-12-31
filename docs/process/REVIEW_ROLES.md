@@ -362,6 +362,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `data/rios/*`, `python/enso/estaciones/rios.py` (words about where and with how much water a river overflowed) | ADV |
 | `docs/tablero/contrato/**/*`, `python/enso/tablero/ext_base.py`, `python/enso/tablero/ext_envio.py`, `python/enso/tablero/pro_red.py` | SEC, PRL, ARC |
 | `python/enso/news*.py`, `python/enso/declaraciones.py`, `python/enso/geo_overrides.py`, `python/enso/retiradas.py`, `python/tools/retirar_nota.py`, `config/noticias-retiradas.json`, `python/enso/enlaces.py` | ADV, DOM, PRL |
+| `python/enso/huella.py` | DOM, DSV, SEC |
 | `python/enso/reports.py`, `n8n/nodes/extraer-*.js` | SEC, ADV, DOM, DSV, PRL |
 | `python/enso/boletin*.py`, `python/enso/correcciones.py`, `python/tools/corregir_aviso.py`, `config/correcciones-boletin.json`, `functions/_lib/correo-corto.js`, `python/tools/alert_email.py`, `n8n/nodes/boletin*.js`, `n8n/lib/boletin.js`, `public/assets/js/boletin.js` | ADV, DOM, UXA, PRL |
 | `functions/**/*.js`, `cloudflare/**/*`, `public/admin/*`, `public/tablero/*`, `python/tools/cloudflare_pages.py`, `python/tools/geo_users.py`, `python/tools/tablero_cuentas.py`, `scripts/revision-ia/*`, `.github/workflows/revision-ia.yml` | SEC, ADV, PRL |

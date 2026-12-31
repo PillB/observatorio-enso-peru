@@ -409,12 +409,15 @@ def test_doc_reviewer_prompt_carries_one_version():
 
 
 def test_doc_reviewer_prompt_does_not_change_without_a_new_version():
-    """Ya pasó: cambió una línea y dos pasadas quedaron registradas con el mismo número. Si cambia el texto, suba los dos."""
+    """Ya pasó: cambió una línea y dos pasadas quedaron registradas con el mismo número. Aquí la huella exacta es lo que hace falta:
+    cualquier palabra cambia lo que hace quien revisa. Los espacios y el propio número no cuentan."""
     text = section(DOC, "Reusable reviewer prompt")
     prompt = re.search(r"^````text\n(.+?)^````$", text, re.M | re.S)[1]
     version = re.search(r"\*\*Prompt version:\*\* (\d+\.\d+)", text)[1]
     words = " ".join(prompt.replace(version, "").split())
-    assert (version, hashlib.sha256(words.encode()).hexdigest()[:12]) == PROMPT
+    now = (version, hashlib.sha256(words.encode()).hexdigest()[:12])
+    assert now[1] == PROMPT[1] or version != PROMPT[0], "cambió el texto de la sección 8 y sigue con el mismo número: suba «Prompt version»"
+    assert now == PROMPT, f"si subió el número a propósito, anote aquí PROMPT = {now}"
 
 
 # ------------------------------------------------------------------------------------- equipo rojo de cada decisión

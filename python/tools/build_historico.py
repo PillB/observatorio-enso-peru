@@ -67,7 +67,7 @@ from urllib.parse import urlsplit
 import httpx
 import yaml
 
-from enso import retiradas
+from enso import huella, retiradas
 from enso.fetch import ssl_context
 from enso.historico import cosecha as C, conciliacion as CO, desinventar, enlace, esquema as E, fuentes as F
 from enso.historico.enso import GREAT, NAMED, PIRCC_2017_URL, EnsoCalendar
@@ -1207,15 +1207,25 @@ def fetch(src: dict, cache, accept_changes: bool, offline: bool) -> Path:
     return finish(src, path, accept_changes)
 
 
-def finish(src: dict, path: Path, accept_changes: bool) -> Path:
-    """Compara el archivo con el SHA-256 del manifiesto (y lo anota)."""
-    digest = sha256(path)
-    if src.get("sha256") and digest != src["sha256"]:
-        msg = f"{src['id']}: la fuente cambió (SHA-256 {digest[:12]}… ≠ {src['sha256'][:12]}… del manifiesto)"
-        if not accept_changes:
-            raise SystemExit(msg + ". Revise el cambio y repita con --aceptar-cambios.")
+def _source_changed(src: dict, digest: str, inside: Optional[str], accept_changes: bool) -> None:
+    """Se detiene si cambiaron los datos y nadie lo aceptó. Sin la huella del contenido anterior no se sabe, y también se detiene."""
+    msg = f"{src['id']}: la fuente cambió (SHA-256 {digest[:12]}… ≠ {src['sha256'][:12]}… del manifiesto)"
+    if inside and inside == src.get("sha256_contenido"):
+        print(f"{src['id']}: el ZIP se volvió a armar y trae los mismos archivos: se sigue", file=sys.stderr)
+    elif accept_changes:
         print(msg + ": se acepta y se actualiza el manifiesto", file=sys.stderr)
-    src["sha256"] = digest
+    else:
+        raise SystemExit(msg + ". Revise el cambio y repita con --aceptar-cambios.")
+
+
+def finish(src: dict, path: Path, accept_changes: bool) -> Path:
+    """Compara el archivo con el SHA-256 del manifiesto (y lo anota). De un ZIP compara además lo que trae: DesInventar vuelve a
+    armar el suyo con la fecha del día, y con los mismos datos el SHA-256 del archivo es otro."""
+    digest = sha256(path)
+    inside = {"sha256_contenido": huella.de_zip(path)} if path.suffix == ".zip" else {}
+    if src.get("sha256") and digest != src["sha256"]:
+        _source_changed(src, digest, inside.get("sha256_contenido"), accept_changes)
+    src.update({"sha256": digest, **inside})
     src.setdefault("obtenido", datetime.now(timezone.utc).date().isoformat())
     return path
 

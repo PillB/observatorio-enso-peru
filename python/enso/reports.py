@@ -199,19 +199,18 @@ def reader_version() -> str:
     pypdf, que saca el texto. Va con cada lectura publicada (``reader``); una lectura con otra huella se rehace desde
     su copia archivada (``observatory._reread_communique``, ``_reuse_informe``). Así una mejora del lector llega al
     comunicado vigente, que antes se leía una sola vez: el N° 22-2026 siguió con su resumen roto («podría.
-    EXTENDERSE…») y sin la perspectiva de Niño 1+2 una semana después de que el lector aprendiera a leerlos."""
+    EXTENDERSE…») y sin la perspectiva de Niño 1+2 una semana después de que el lector aprendiera a leerlos. Un
+    comentario no la cambia (``huella.de_programas``)."""
     import hashlib
     import sys
 
     import pypdf
 
-    from . import textnorm
+    from . import huella, textnorm
     from .feeds import peru
 
-    h = hashlib.sha256(pypdf.__version__.encode())
-    for mod in (sys.modules[__name__], peru, sys.modules["enso.feeds"], textnorm):
-        h.update(open(mod.__file__, "rb").read())
-    return h.hexdigest()[:12]
+    codigo = huella.de_programas(*(m.__file__ for m in (sys.modules[__name__], peru, sys.modules["enso.feeds"], textnorm)))
+    return hashlib.sha256(f"{pypdf.__version__} {codigo}".encode()).hexdigest()[:12]
 
 
 def _plain(s: str) -> str:

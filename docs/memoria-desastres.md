@@ -1024,7 +1024,8 @@ pytest -q tests/test_historico.py tests/test_historico_conciliacion.py tests/tes
   (los reportes en PDF del portal llevan una clave en la dirección y no se enlazan).
 - Cada fuente tiene su SHA-256 en `fuentes.json`. Si cambia, el script se detiene: hay que revisar el cambio y
   repetir con `--aceptar-cambios`, que actualiza el manifiesto. Así un cambio silencioso de una fuente no altera el
-  catálogo publicado.
+  catálogo publicado. De un ZIP se anota también la huella de los archivos que trae (`sha256_contenido`): el de
+  DesInventar se vuelve a armar con la fecha del día (visto el 31-12-2026), y si trae los mismos datos la construcción sigue.
 - Las capas de ArcGIS se descargan por bloques de 1 000 elementos (por rango de OBJECTID) y se guardan como JSON
   canónico (claves ordenadas), para que el SHA-256 solo cambie si cambian los datos.
 - El servidor del INGEMMET no envía su certificado intermedio; `enso/data/ca-intermedios.pem` lo agrega (Sectigo

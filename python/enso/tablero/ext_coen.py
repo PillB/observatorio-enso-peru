@@ -16,19 +16,18 @@ responde fuera del Perú: el recolector los baja allá y los deja en la rama ``d
 
 from __future__ import annotations
 
-import hashlib
 import re
 import subprocess
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from functools import lru_cache
-from pathlib import Path
 from typing import Callable, Optional
 from urllib.parse import unquote
 
 from ..geo import key
 from ..historico import coen_cuadro, cosecha
 from ..historico.cosecha import coen_pdf
+from ..huella import de_programas
 from ..textnorm import fold
 from . import ext_coen_noviembre as noviembre
 from .ext_base import (LIMA, Contexto, Fuente, FuenteCaida, Lectura, _gaz, _json, ambito, campo, codigo_dep, codigo_distrito,
@@ -214,10 +213,7 @@ def _publicados(indice: dict) -> dict[str, str]:
 def lector() -> str:
     """Huella del código que lee un reporte. Si cambia, los que siguen en la rama se vuelven a leer: una corrección del lector tiene que
     llegar a las cifras que ya se muestran."""
-    h = hashlib.sha256()
-    for ruta in (__file__, cosecha.__file__, coen_cuadro.__file__):
-        h.update(Path(ruta).read_bytes())
-    return h.hexdigest()[:12]
+    return de_programas(__file__, cosecha.__file__, coen_cuadro.__file__)[:12]
 
 
 def _anota_intento(ctx: Contexto, url: str, llego: bool) -> None:

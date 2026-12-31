@@ -139,6 +139,10 @@ A test earns its place only if it can fail for a plausible bug.
   `round(…, 6)`), just above.
 - **Every bug fix ships with a test that fails on the old code.** Run it on the old code once to prove it.
 - **No skipping, xfail-ing or loosening a test to get green.** If a test is wrong, fix it and say why in the commit.
+- **Hash the file only to prove that nobody touched it**: a download, a copy, the collector kit, a generated file that someone
+  imports. To know whether something that matters changed, compare the content: the rows, the rule, or `enso/huella.py` for a
+  program (comments do not count) and for a ZIP (its dates do not count). Never write today's hash or today's measurement in a test as
+  the expected value. If an exact hash is right, its failure says what to do.
 - **Reject on sight**: a constant compared with itself; an expected value computed by the code under test; invented data
   made with the code's own thresholds or imports; a snapshot nobody reads.
 - **Require**: a fixture that does not import from the source tree; positive and negative cases, including hard
