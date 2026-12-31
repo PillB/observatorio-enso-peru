@@ -8,6 +8,7 @@ import { leeCapas, provinciasDe } from '../../../public/assets/js/tablero/capas.
 import { dondeDe } from '../../../public/assets/js/tablero/donde.js';
 import { afuera } from '../../../public/assets/js/tablero/modelo1.js';
 import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
+import { dicho } from '../../../public/assets/js/tablero/mapa.js';
 import { panelMapa } from '../../../public/assets/js/tablero/temas-vista.js';
 
 // El documento publicado el 30 de diciembre de 2026: 15 cerradas de 139 afectadas. Es de antes de contar por provincia.
@@ -83,4 +84,12 @@ test('los conteos por provincia no repiten filas en el detalle común', () => {
   const fila = filasDe(con).find((f) => f.id === 'transporte');
   assert.ok(fila.lista.some((i) => i.id === 'vias-provincia:2002'));
   assert.doesNotMatch(texto(detalleDimension(fila, AHORA)), /2002/, 'la provincia no sale como una fila más');
+});
+
+test('un departamento que el reporte contó en cero dice que no tiene vías afectadas, y no «sin aviso», que es otra cosa', () => {
+  const cero = DIA.indicadores.filter((i) => familia(i) === 'vias' && i.ambito.nivel === 'departamento' && !i.denominador).map((i) => i.ambito.codigo);
+  const { deptos } = leeCapas(filasDe()).transporte;
+  assert.ok(cero.length, 'el día archivado trae alguno en cero');
+  for (const c of cero) assert.equal(dicho('Lugar', deptos.get(c)), 'Lugar: ninguna vía nacional afectada, según el MTC', c);
+  assert.equal(dicho('Piura', deptos.get('20')), 'Piura: rojo, 4 interrumpidos y 40 restringidos');
 });

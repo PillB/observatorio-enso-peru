@@ -417,8 +417,10 @@ export function detalleTema(t, capas, ahora, filas = []) {
     <h3>Dónde</h3><div class="tb-de-capas">${t.capas.filter(nombra).map((c) => deCapa(capas[c]))}</div>`;
 }
 
+/** Una nota no mide cuánto: con su tramo fijo tapaba a las camas, y Lima decía «2 notas» en vez de su 80 % de camas ocupadas. Va si no hay otra. */
+const esNota = (x) => Number(x.capa.niveles === 'nota');
 const peorCapa = (t, capas, codigo) => t.capas.filter((c) => !CAPAS[c].aparte).map((c) => ({ capa: capas[c], v: capas[c].deptos.get(codigo) })).filter((x) => x.v)
-  .sort((a, b) => (b.v.rango ?? b.v.tramo) - (a.v.rango ?? a.v.tramo))[0];
+  .sort((a, b) => esNota(a) - esNota(b) || (b.v.rango ?? b.v.tramo) - (a.v.rango ?? a.v.tramo))[0];
 function celda(t, capas, codigo) {
   const x = peorCapa(t, capas, codigo);
   if (!x) return html`<td class="tb-sin_dato">sin dato</td>`;

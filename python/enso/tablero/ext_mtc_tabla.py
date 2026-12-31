@@ -29,6 +29,8 @@ _LIBRO = re.compile(r"https://cdn\.www\.gob\.pe/uploads/document/file/\d+/[\w-]+
 _INTEROCEANICA = "Corredor Vial Interoceánico Sur"
 NOMBRES = {"PE-1N": "Panamericana Norte", "PE-1S": "Panamericana Sur", "PE-22": "Carretera Central",
            **dict.fromkeys(("PE-30A", "PE-30C", "PE-34B", "PE-36A"), _INTEROCEANICA)}
+#: La 1N va de Lima a Tumbes y la 1S, de Lima a Tacna. El 28 de diciembre de 2026 el MTC escribió PE-1N en Chala (Arequipa), y salía como Panamericana Norte.
+_AL_SUR, _AL_NORTE = {"04", "11", "18", "23"}, {"02", "13", "14", "20", "24"}
 
 
 _HUAICO = re.compile(r"\bhua[iy]cos?\b")
@@ -133,6 +135,12 @@ def _provincia(fila: dict) -> str:
     return codigo if codigo.startswith(dep) and codigo in provincias() else codigo_provincia(dep, fila["provincia"], fila["distrito"])
 
 
+def _via(ruta: str, departamento: str) -> str:
+    if (ruta, True) in (("PE-1N", departamento in _AL_SUR), ("PE-1S", departamento in _AL_NORTE)):
+        ruta = "PE-1S" if ruta == "PE-1N" else "PE-1N"
+    return NOMBRES.get(ruta, ruta) or "Vía nacional"
+
+
 def _hecho(fila: dict, clasifica: Callable, limpia: Callable, del_texto: Callable) -> dict:
     """La misma forma que ``ext_mtc._hecho``. Si el tramo cambió de estado, rige el reporte en que cambió; si no, la fecha del daño."""
     libro = _fecha(fila["fecha_evento"])
@@ -142,7 +150,7 @@ def _hecho(fila: dict, clasifica: Callable, limpia: Callable, del_texto: Callabl
     codigo = _codigo(fila)
     lugar = fila["distrito"] or fila["provincia"] or "lugar sin precisar"
     return {"id": fila["codigo"], "codigo": codigo, "provincia": _provincia(fila), "lugar": f"{lugar} ({ambito(codigo[:2])['nombre']})", "dia": dia, "libro": libro, "familia": familia,
-            "limite": limite, "via": NOMBRES.get(fila["ruta"], fila["ruta"]) or "Vía nacional", "km": _kilometros(fila, del_texto), "que": con_huaicos(limpia(fila["evento"])[:80] or "causa no dicha", relato),
+            "limite": limite, "via": _via(fila["ruta"], codigo[:2]), "km": _kilometros(fila, del_texto), "que": con_huaicos(limpia(fila["evento"])[:80] or "causa no dicha", relato),
             "tramo": limpia(fila["tramo"]), "alterna": limpia(fila["ruta_alterna"])}
 
 

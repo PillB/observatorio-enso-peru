@@ -14,6 +14,7 @@ const menos = (a, b) => ({ cerrados: Math.max(0, a.cerrados - b.cerrados), restr
 export const totalDe = ({ cerrados, restringidos }) => cerrados + restringidos;
 
 const deConteo = (i) => ({ cerrados: i.valor, restringidos: Math.max(0, (i.denominador ?? i.valor) - i.valor) });
+const NINGUNA = 'ninguna vía nacional afectada, según el MTC';
 const dice = (c) => [c.cerrados && n(c.cerrados, 'interrumpido', 'interrumpidos'), c.restringidos && n(c.restringidos, 'restringido', 'restringidos')].filter(Boolean).join(' y ');
 /** Los hechos sueltos contados por un trozo de su código: 2, el departamento; 4, la provincia; 6, el distrito. */
 function deHechos(hechos, cifras) {
@@ -29,7 +30,7 @@ function cuentas(conteos, hechos, cifras) {
   const listados = deHechos(hechos, cifras), leidos = new Map(conteos.map((i) => [i.ambito.codigo, deConteo(i)]));
   return new Map((leidos.size ? [...leidos] : [...listados]).map(([codigo, c]) => {
     const rango = Math.max(c.cerrados ? 3 : 0, c.restringidos ? 1 : 0, listados.get(codigo)?.rango || 0);
-    return [codigo, { ...c, rango, dice: dice(c) }];
+    return [codigo, { ...c, rango, dice: dice(c) || NINGUNA }]; // un cero leído no es «sin aviso»: el MTC cuenta vías, no avisa
   }));
 }
 
