@@ -25,4 +25,6 @@ jobs:
           node-version: '22'
       - working-directory: python
         run: python -m enso.observatory --out ../public/data --previous '' --fixtures tests/fixtures/sources --fail-on critical
-      - run: scripts/ci/browser-checks.sh -m browser --site-dir=../public -vv -s tests/test_tmp_pie.py
+      - run: scripts/ci/browser-checks.sh -m browser --site-dir=../public -v tests/test_tmp_pie.py tests/test_tmp_aviso.py
+      - if: always()
+        run: sort -s -k1,1 python/test-results/medidas.txt | cut -c1-3000
