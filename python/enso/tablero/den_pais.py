@@ -62,13 +62,15 @@ def _cambio(h: Historia, domingo: date, semanas: int) -> Optional[list[float]]:
     return None if None in logs else [x - logs[0] for x in logs[1:]]
 
 
+def _mismo_domingo(domingo: date, anios: int) -> date:
+    """El domingo que cae más cerca de esa misma fecha, tantos años antes: a cuatro días o menos. Son años de 365,25 días y no de 52 semanas, que se corren
+    un día y cuarto por año, y no números de semana: así, ni la 53 ni el 29 de febrero se quedan sin pareja."""
+    return domingo - timedelta(weeks=round(anios * 365.25 / 7))
+
+
 def habitual(h: Historia, domingo: date, semanas: int) -> Optional[list[float]]:
     """El cambio de siempre en esa época: la mediana de las temporadas anteriores a ``domingo``. Nunca mira hacia adelante."""
-    primera, cambios = min(h.casos), []
-    antes = domingo - timedelta(weeks=52)
-    while antes >= primera:
-        cambios.append(_cambio(h, antes, semanas))
-        antes -= timedelta(weeks=52)
+    cambios = [_cambio(h, _mismo_domingo(domingo, anios), semanas) for anios in range(1, domingo.year - min(h.casos).year + 1)]
     utiles = [c for c in cambios if c]
     return [median(x) for x in zip(*utiles)] if len(utiles) >= HABITUAL_TEMPORADAS else None
 

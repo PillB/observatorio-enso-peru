@@ -8,7 +8,7 @@ import json
 import shutil
 import zipfile
 from datetime import date, datetime, timedelta, timezone
-from math import exp, log
+from math import exp, log, pi, sin
 
 import pytest
 
@@ -33,8 +33,8 @@ def ventana(ultimas: list, semana=(2026, 50), leidas=(1, 1, 1)) -> Ventana:
 
 # --- La regla ---------------------------------------------------------------------------------------------------------------
 
-def historia(cambio=lambda anio, semana: 1000.0, desde=date(2016, 1, 3), semanas=52 * 6 + 20) -> dp.Historia:
-    return dp.Historia({desde + i * SEMANA: cambio(i // 52, i % 52) for i in range(semanas)})
+def historia(casos=lambda d: 1000.0, desde=date(2016, 1, 3), semanas=52 * 6 + 20) -> dp.Historia:
+    return dp.Historia({desde + i * SEMANA: casos(desde + i * SEMANA) for i in range(semanas)})
 
 
 def test_la_cuenta_hecha_a_mano():
@@ -45,9 +45,10 @@ def test_la_cuenta_hecha_a_mano():
 
 
 def test_la_epoca_es_la_mediana_y_no_deja_que_un_anio_mande():
-    """Cinco temporadas: en cuatro la semana 30 sube 20 %, en una se multiplica por diez. Falla con el promedio."""
-    h = historia(lambda a, s: 1000 * ({2: 10}.get(a, 1.2) if s >= 31 else 1.0))
-    assert dp.habitual(h, date(2016, 1, 3) + (52 * 5 + 30) * SEMANA, 1) == pytest.approx([log(1201 / 1001)])
+    """Cinco temporadas: en cuatro, julio y agosto suben 20 % por semana; en una se triplica cada semana. Falla con el promedio."""
+    def casos(d: date) -> float:
+        return 1000 * {2018: 3}.get(d.year, 1.2) ** min(9, max(0, (d - date(d.year, 7, 1)).days / 7))
+    assert dp.habitual(historia(casos), date(2021, 7, 25), 1) == pytest.approx([log(1.2)], abs=0.001)
 
 
 def test_la_epoca_no_mira_hacia_adelante():
@@ -57,8 +58,28 @@ def test_la_epoca_no_mira_hacia_adelante():
     assert dp.habitual(futuro, d, 9) == dp.habitual(HISTORIA, d, 9) is not None
 
 
+def test_el_mismo_domingo_de_otro_anio_nunca_queda_lejos():
+    """Todos los domingos de 2020 a 2035, con sus años bisiestos y de 53 semanas, contra cada uno de los treinta años de antes."""
+    for domingo in (date(2020, 1, 5) + i * SEMANA for i in range(52 * 16)):
+        for anios in range(1, 31):
+            otro = dp._mismo_domingo(domingo, anios)
+            fecha = date(domingo.year - anios, domingo.month, min(domingo.day, 28) if domingo.month == 2 else domingo.day)
+            assert otro.isoweekday() == 7 and abs((otro - fecha).days) <= 4, (domingo, anios, otro)
+
+
+@pytest.mark.parametrize("domingo", [date(2026, 12, 6), date(2027, 1, 3), date(2026, 3, 1)])
+def test_la_epoca_compara_la_misma_fecha_de_cada_anio_y_no_se_corre(domingo):
+    """Los casos dependen solo del día del año: lo habitual tiene que ser lo que cambia en esas fechas. De 52 en 52 semanas, el año 2000 quedaba un mes más adelante."""
+    def casos(d: date) -> float:
+        return 5000 * (1.5 + sin(2 * pi * (d - date(d.year, 1, 1)).days / 365.25)) ** 3
+    domingos = [date(2000, 1, 2) + timedelta(weeks=i) for i in range((domingo - date(2000, 1, 2)).days // 7 + 1)]
+    cambio = dp.habitual(dp.Historia({d: casos(d) for d in domingos}), domingo, 5)
+    de_verdad = [log((casos(domingo + timedelta(weeks=i)) + 1) / (casos(domingo) + 1)) for i in range(1, 6)]
+    assert cambio == pytest.approx(de_verdad, abs=0.03)
+
+
 def test_sin_tres_temporadas_con_casos_no_hay_epoca():
-    assert dp.habitual(historia(lambda a, s: 29.0), date(2021, 1, 3), 4) is None
+    assert dp.habitual(historia(lambda d: 29.0), date(2021, 1, 3), 4) is None
     assert dp.habitual(historia(), date(2018, 6, 3), 4) is None
 
 
@@ -163,7 +184,7 @@ def _que_dice_el_validador(**cambia) -> list[str]:
 def test_lo_publicado_va_redondeado_y_dice_por_que_no_hay_segundo_mes():
     pais, avisos = _publicada()
     p = pais["proyeccion"]
-    assert avisos == [] and pais["sinProyeccion"] is None and p["segundoMes"] == {"seDa": False, "veces": 9.6}
+    assert avisos == [] and pais["sinProyeccion"] is None and p["segundoMes"] == {"seDa": False, "veces": 9.7}
     numeros = [p["rango"][0], p["esperado"], p["rango"][1]]
     assert numeros == sorted(numeros) == [den_lista.redondo(n) for n in numeros]
 

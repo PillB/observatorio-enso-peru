@@ -152,13 +152,16 @@ pronóstico oficial**. Si un día no se puede dar, `pais.sinProyeccion` dice por
 La regla ([`den_pais.py`](../../python/enso/tablero/den_pais.py)) parte de la última semana cerrada y promedia dos cambios: el habitual de esa época, que es la
 mediana de las temporadas anteriores, y el de las dos últimas semanas, que cada semana pesa 0,7 de la anterior.
 
+«Esa época» es la misma fecha de cada año: se toma el domingo más cercano, a cuatro días o menos. No se cuentan 52 semanas por año, porque son 364 días y a los
+26 años la comparación quedaría un mes corrida. Tampoco se usan números de semana, así que la semana 53 y los años bisiestos no necesitan un trato aparte.
+
 Se comparó con otras siete en 331 fechas de 10 temporadas, de 2015 a 2026. Cada fecha usa solo lo que se sabía antes, con un atraso simulado como el de la sala.
 La medida es el mismo error de intervalos en escala logarítmica de arriba, y cada temporada pesa igual:
 
 | Regla | Error frente a «sigue igual», primer mes | Ancho del rango | Segundo mes |
 |---|---|---|---|
-| **La que se usa** | 0,83 | 4,8 | 0,82 |
-| Solo lo habitual de la época | 0,87 | 4,8 | 0,83 |
+| **La que se usa** | 0,81 | 4,7 | 0,80 |
+| Solo lo habitual de la época | 0,82 | 4,6 | 0,78 |
 | El ritmo de 2 semanas, apagándose | 0,90 | 4,6 | 0,92 |
 | El ritmo de 4 semanas, apagándose | 0,92 | 5,6 | 0,94 |
 | «Sigue igual» | 1,00 | 5,6 | 1,00 |
@@ -166,11 +169,12 @@ La medida es el mismo error de intervalos en escala logarítmica de arriba, y ca
 | Sigue el ritmo de 2 semanas | 1,14 | 6,2 | 1,27 |
 | Sigue el ritmo de 8 semanas (noviembre y diciembre) | 1,21 | 12,8 | 1,34 |
 
+- **La que se usa gana por muy poco** a mirar solo lo habitual de la época. Mirar además las dos últimas semanas casi no mejora el promedio.
 - **Prolongar el crecimiento reciente falla más que suponer que nada cambia.** Las curvas doblan, y ninguna ventana corta dice cuándo.
-- **Hay un mes y no dos.** El rango del primero, con el margen que se publica, va de casi la mitad a casi el doble (3,6 veces de punta a punta). El del segundo sería de 9,6 veces: no
+- **Hay un mes y no dos.** El rango del primero, con el margen que se publica, va de casi la mitad a casi el doble (3,6 veces de punta a punta). El del segundo sería de 9,7 veces: no
   sirve para decidir. Se publica un bloque solo si mejora a «sigue igual» en 10 % o más, si el rango acierta 7 de cada 10 veces y si no pasa de 5 veces.
-- **El rango acertó 79 de cada 100 fechas** en temporadas que no se usaron para calcularlo.
-- **Elegir la regla con lo que se sabía cada año** da casi lo mismo: 0,84, y siempre salió la misma en el primer mes.
+- **El rango acertó 80 de cada 100 fechas** en temporadas que no se usaron para calcularlo.
+- **Elegir la regla con lo que se sabía cada año** da casi lo mismo: 0,82, y siempre salió la misma en el primer mes. En el segundo, que no se da, siempre salió «solo lo habitual de la época».
 - **Se quedó corta** en octubre y noviembre de 2026. Con más casos por semana que en toda la historia, `sinPrecedente` lo dice.
 - **No se da** con menos de 500 casos por semana, ni si la fuente no trae las semanas que la regla usa, ni si dejaron de venir lugares que sumaban 5 % o más del país:
   sin Lima, los casos esperados bajarían un tercio. Si alguien [comprobó](../operaciones.md) que esos lugares de verdad no traen casos, se da.
