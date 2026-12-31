@@ -1,0 +1,60 @@
+"""La cinta de avisos en rojo va al pie y se puede ocultar; oculta, la cabecera sigue diciendo cuántos temas hay en rojo.
+
+Ocultar un rojo sin decirlo es la falla grave: quien quitó la cinta creería que no hay nada. En la sala nadie la eligió, y se ve siempre."""
+
+from __future__ import annotations
+
+import pytest
+from playwright.sync_api import expect
+from test_tablero_pantallas import NOMBRE, abre, sitio  # noqa: F401
+from test_tablero_personal import _guardada, _pon, _vista, dia_real  # noqa: F401
+from test_tablero_vivo import _en_sala
+
+pytestmark = pytest.mark.browser
+OCULTA = ".tb-franja [data-muestracinta]"
+
+
+@pytest.mark.parametrize("ancho, alto, tamano", [(1366, 768, 1.1), (390, 844, 1)])
+def test_la_cinta_va_al_pie_se_ve_sin_bajar_y_no_tapa_lo_ultimo(abre, dia_real, ancho, alto, tamano):  # noqa: F811
+    page, _ = abre(dia_real, ancho=ancho, alto=alto)
+    caja, letra = page.locator("#cinta").bounding_box(), page.locator("#cinta").evaluate("(e) => parseFloat(getComputedStyle(e.querySelector('li')).fontSize) / parseFloat(getComputedStyle(document.documentElement).fontSize)")
+    assert abs(caja["y"] + caja["height"] - alto) <= 8, caja  # el margen de la página
+    assert letra == pytest.approx(tamano, abs=0.01)
+    page.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
+    abajo = page.evaluate("() => Math.max(...[...document.querySelectorAll('#pantallas .tb-hoja:not([hidden]) *')].filter((e) => e.checkVisibility() && !e.closest('.visually-hidden')).map((e) => e.getBoundingClientRect().bottom))")
+    assert abajo <= page.locator("#cinta").bounding_box()["y"] + 1, "lo último de la página queda encima de la cinta, no detrás"
+
+
+def test_oculta_dice_cuantos_rojos_hay_y_un_toque_la_devuelve(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    expect(page.locator(".tb-cab h1")).to_have_text(NOMBRE)
+    expect(page.locator(OCULTA)).to_have_count(0)
+    temas = page.evaluate("() => new Set([...document.querySelectorAll('#cinta [data-alerta]')].map((e) => e.dataset.alerta)).size")
+    page.locator("[data-personalizar]").click()
+    page.locator("[data-vecinta]").uncheck()
+    page.keyboard.press("Escape")
+    expect(page.locator("#cinta")).to_be_hidden()
+    assert _guardada(page)["cinta"] is False
+    expect(page.locator(".tb-personal")).to_contain_text("sin la cinta de avisos")
+    dicho = page.locator(OCULTA).inner_text()
+    assert temas > 0 and dicho.split(":")[0].split()[0] == str(temas), (dicho, temas)
+    page.reload()
+    page.locator(OCULTA).click()
+    expect(page.locator("#cinta")).to_be_visible()
+    expect(page.locator(OCULTA)).to_have_count(0)
+    assert page.evaluate("() => document.activeElement.closest('#cinta') !== null"), "quien usa el teclado sigue donde tocó"
+
+
+def test_en_la_sala_se_ve_aunque_este_oculta(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(cinta=False))
+    expect(page.locator("#cinta")).to_be_hidden()
+    _en_sala(page)
+    expect(page.locator("#cinta")).to_be_visible()
+    expect(page.locator(OCULTA)).to_have_count(0)
+
+
+def test_una_vista_guardada_antes_de_que_existiera_la_opcion_la_muestra(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, {k: v for k, v in _vista().items() if k != "cinta"})
+    expect(page.locator("#cinta")).to_be_visible()

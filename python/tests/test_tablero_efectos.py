@@ -75,7 +75,7 @@ def corre_la_hora(monkeypatch):
 def test_de_siempre_nada_se_marca_ni_se_mueve_aunque_llegue_un_rojo(abre):  # noqa: F811
     page, api = _con(abre, [])
     _sube(page, api)
-    expect(page.locator(".tb-cab h1")).to_contain_text("Rojo")
+    expect(page.locator("#cinta")).to_contain_text("Rojo")
     assert page.evaluate(MARCAS) == 0 and _movidos(page) == []
     assert page.locator("#anuncio").inner_text() == ""
     expect(page.locator(".tb-abajo")).to_contain_text("Lo próximo")

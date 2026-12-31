@@ -105,7 +105,7 @@ const FILAS = {
 const delNumero = (capa, numero, hoy) => numero && html`<li><span><i class="tb-m-pin"></i>${loDelMapa(numero)}</span></li><li class="tb-unidad">Color, ${capa.titulo.toLowerCase()}${hoy ? ' hoy' : ''}:</li>`;
 /** Lo que de verdad puede salir en esa capa, del peor al menor, y siempre «sin dato». */
 export function leyendaMapa(capa, numero = null, hoy = false) {
-  const { niveles } = capa, unidad = niveles === 'temas' ? `Intensidad, de ${capa.maximo}:` : capa.unidad;
+  const { niveles } = capa, unidad = niveles === 'temas' ? `Intensidad, de 0 a ${capa.maximo}. Cada tema en rojo suma 3; en ámbar o naranja, 2; en amarillo, 1:` : capa.unidad;
   const filas = Array.isArray(niveles) ? enTramos(niveles, capa.primero) : (FILAS[niveles] || enNiveles)(capa);
   return html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa"><li class="tb-unidad"><strong>Leyenda</strong></li>${delNumero(capa, numero, hoy) || ''}${unidad ? html`<li class="tb-unidad">${unidad}</li>` : ''}${filas}${muestra('tb-m-sd', 'Sin dato', `${capa.solo || capa.id}:sd`)}</ul>`;
 }

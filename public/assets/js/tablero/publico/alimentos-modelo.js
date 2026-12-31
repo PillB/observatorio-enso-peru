@@ -136,8 +136,8 @@ function pintaEnvio(d, envios) {
   const mas = e.hoy - e.antes, miles = +(mas / 1000).toFixed(1);
   return { tramo: tramo(CORTES.envio, -mas), valor: `${signo(miles)}${fmtNumber(Math.abs(miles), miles ? 1 : 0)}`, dice: `${signo(mas)}${toneladas(Math.abs(mas))}: ${registro(e.hoy)} este año y ${registro(e.antes)} el anterior` };
 }
-/** Los tonos de «en conjunto» saltan de dos en dos: son cuatro y se tienen que distinguir. */
-export const TONO_CONJUNTO = [0, 1, 3, 5];
+/** Los tonos de «en conjunto»: gris si no subió, amarillo claro sin alerta, ámbar en vigilancia y rojo en crítico. */
+export const TONO_CONJUNTO = [0, 1, 3, 4];
 /** En soles redondos: «S/ 101 en diciembre, S/ 15 más que en noviembre». Un cambio de centavos es «lo mismo», y no «S/ 0 más». */
 export function cuesta(x, { ahora, que } = DEL_MES) {
   const mas = Math.abs(Math.round(x.mas));

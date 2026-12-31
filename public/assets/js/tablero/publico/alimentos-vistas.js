@@ -87,7 +87,9 @@ const TONOS = {
   envio: ['No envió menos', 'Hasta 500 t menos', '500 a 1 000', '1 000 a 2 000', 'Más de 2 000 t menos'],
 };
 const muestra = (clase, texto) => html`<li><span><i class="${clase}"></i>${texto}</span></li>`;
-const leyenda = (v) => html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa">${(TONOS[v.tipo] ?? TONOS.precio).map((t, k) => muestra(`tb-m-t${v.tipo === 'conjunto' ? TONO_CONJUNTO[k] : k}`, t)).reverse()}${muestra('tb-m-sd', 'Sin dato')}</ul>`;
+/** Las medidas de cinco cortes llevan un amarillo más en el mapa y en su leyenda. */
+const deCinco = (v) => ((TONOS[v.tipo] ?? TONOS.precio).length === 6 ? ' tb-de-5' : '');
+const leyenda = (v) => html`<ul class="tb-leyenda-m${deCinco(v)}" aria-label="Leyenda del mapa">${(TONOS[v.tipo] ?? TONOS.precio).map((t, k) => muestra(`tb-m-t${v.tipo === 'conjunto' ? TONO_CONJUNTO[k] : k}`, t)).reverse()}${muestra('tb-m-sd', 'Sin dato')}</ul>`;
 
 const NOTA = {
   conjunto: () => 'Criterio del equipo, no un nivel oficial.',
@@ -109,7 +111,7 @@ function mapa(e) {
   const alto = [...c.deptos].sort((a, b) => b[1].tramo - a[1].tramo)[0];
   return {
     junto: html`<span class="ali-mandos">${selector(doc, v)}${v.tipo === 'conjunto' && !e.marcado ? '' : html`<button type="button" class="tb-btn" data-vista="${COSTO}">Costo general</button>`}</span>`,
-    cuerpo: html`<h3 class="ali-capa">${que}</h3><p class="tb-nota">${unidad}</p><div class="tb-mapa-caja">${dibujo}</div>${leyenda(v)}<p class="tb-nota">${NOTA[v.tipo](doc, v)}</p>${porque(doc, sinColor(doc, v))}`,
+    cuerpo: html`<h3 class="ali-capa">${que}</h3><p class="tb-nota">${unidad}</p><div class="tb-mapa-caja${deCinco(v)}">${dibujo}</div>${leyenda(v)}<p class="tb-nota">${NOTA[v.tipo](doc, v)}</p>${porque(doc, sinColor(doc, v))}`,
     resumen: () => (alto ? [[DEP_NAMES[alto[0]], alto[1].dice]] : [['Sin dato', que]]),
   };
 }

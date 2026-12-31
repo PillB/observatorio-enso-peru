@@ -106,7 +106,7 @@ test('la nota del básico en riesgo nombra de dónde llegó menos, y la de pocas
 test('en el mapa del costo, con casi todo quieto y la papa disparada, el departamento no se ve como un 0', () => {
   const apurimac = capa(DOC, laVista(DOC, 'costo'), '').deptos.get('03'), quietos = de(DOC, '03').alimentos.filter((x) => Math.abs(x.mes) < 0.5).length;
   assert.ok(quietos >= 9, 'el caso sigue siendo el de muchos precios quietos');
-  assert.deepEqual([apurimac.valor, apurimac.tramo], ['+17', 5]);
+  assert.deepEqual([apurimac.valor, apurimac.tramo], ['+17', 4]);
   assert.match(plano(departamento({ doc: DOC, depto: '21', ahora: HOY })), /Sin nivel: solo 2 días de precio en diciembre\. No significa que esté estable/);
 });
 
@@ -132,11 +132,11 @@ test('el mapa de un alimento pinta su cambio del mes, marca el que se tocó y de
   assert.equal(c.deptos.has('08'), false);
 });
 
-test('el mapa en conjunto usa cuatro tonos distintos y el crítico lleva el más oscuro', () => {
+test('el mapa en conjunto usa cuatro tonos del semáforo: gris, amarillo claro, ámbar y rojo', () => {
   const doc = conConjunto({ '20': 14, '14': 7, '06': 3, '15': -1 }), c = capa(doc, vistas(doc).find((v) => v.tipo === 'conjunto'), '');
-  assert.deepEqual(['20', '14', '06', '15'].map((k) => c.deptos.get(k).tramo), [5, 3, 1, 0]);
+  assert.deepEqual(['20', '14', '06', '15'].map((k) => c.deptos.get(k).tramo), [4, 3, 1, 0]);
   const t = String(vista(doc, { elegida: 'costo' })['ali-mapa'].cuerpo);
-  assert.match(t, /tb-m-t5"><\/i>10\u00a0% o más, crítico/);
+  assert.match(t, /tb-m-t4"><\/i>10\u00a0% o más, crítico/);
   assert.match(t, /tb-m-t3"><\/i>5 a 10\u00a0%, en vigilancia/);
 });
 
