@@ -349,6 +349,7 @@ def corre(a: argparse.Namespace) -> int:
     vivas = [f for f in doc["fuentes"] if f["estado"] in ("ok", "atrasado")]
     print(f"{iso(corte)}: {len(vivas)} de {len(doc['fuentes'])} fuentes, {len(doc['indicadores'])} indicadores, "
           f"{a.out.stat().st_size / 1000:.0f} kB, {time.monotonic() - reloj:.1f} s")
+    print(f"  {ext_abasto.resumen(ctx, doc['indicadores'])}")
     for e in eventos:
         print(f"  {e['code']} {e['source']}: {e['message']}")
     return 0 if vivas else 1
