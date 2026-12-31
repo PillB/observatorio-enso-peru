@@ -33,15 +33,21 @@ const claveDe = (x) => (x.semaforo ? `numero:${x.id}` : claveDeCapa(x));
 /** De cuándo es. Un aviso rige hoy, y su hora es la de lectura; el MTC dice de qué turno es su reporte, y no a qué hora salió. */
 const sello = (x, ahora) => (x.turno ? turnoDe(x.hora) : html`${x.leido ? 'leído ' : ''}${hora(x.hora, ahora, x.boletin)}`);
 /** Un número grande: primero la cifra, después qué cuenta, si ya pasa, y de cuándo es. */
-const fallecidos = ({ grande, texto, anio, resto, largo }) => html`<span class="tb-muertes"><b>${grande}</b> <span class="tb-que">${texto}</span><span class="tb-lejos">muertes</span> <span class="tb-anio">${anio}</span>${largo && resto ? `; ${resto}` : ''}</span>`;
+/** La bandera, al lado del nombre de su número; sin lectura de hace una semana, el motivo en su propio renglón. */
+const SIGNO_DICE = { peor: 'Subió, empeora:', mejor: 'Bajó, mejora:', igual: 'Sin cambio:' };
+const banderaDe = (b) => (b?.cifra ? html` <span class="tb-bandera tb-bandera-${b.tono}" title="${b.largo}"><span aria-hidden="true">${b.signo} </span><span class="visually-hidden">${SIGNO_DICE[b.tono]} </span>${sinPartir(b.cifra)}</span>` : '');
+const sinBandera = (b) => (b?.nota ? html`<small class="tb-bandera-no">${b.nota}</small>` : b?.corto ? html`<small class="tb-bandera-no" title="${b.largo}">Sin bandera: ${b.corto}</small>` : '');
+const fallecidos = ({ grande, texto, anio, resto, largo }, b) => html`<span class="tb-muertes"><b>${grande}</b> <span class="tb-que">${texto}</span><span class="tb-lejos">muertes</span> <span class="tb-anio">${anio}</span>${largo && resto ? `; ${resto}` : ''}${banderaDe(b)}</span>`;
 /** «subió 39 % en 2 sem al 12 dic» en la tarjeta es «+39 % en 2 sem al 12 dic»: con la palabra pasaba a otro renglón. */
 const conSigno = (dice = '') => dice.replace(/\bsubió (?=\d)/, '+').replace(/\bbajó (?=\d)/, '−');
 /** Debajo de la semana de una enfermedad: qué tan rápido va y cuántos murieron. Lo que suma va debajo de su cifra. */
 /** Los dos cambios de una enfermedad en un periodo: su última semana completa contra la anterior y contra la primera de noviembre. En la sala va solo el primero. */
 const cambios = ({ variacion: v }) => html`<small class="tb-corre-v"><b>${enPorciento(v.semana)}</b> <span class="tb-en">en </span>${sinPartir(`1 sem al ${fechaCorta(v.hasta)}`)}${v.noviembre === null ? '' : html`; <b>${enPorciento(v.noviembre)}</b> vs. 1.ª sem. nov`}</small><span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
 const corre = (x) => (x.boletin && (x.velocidad || x.tramo || x.enSemana) ? html`<small class="tb-corre-v">${sinPartir([x.enSemana, conSigno(x.velocidad)].filter(Boolean).join('; '))}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : '');
+/** Con bandera, el cambio de la semana ya va en ella: dos porcentajes de semanas distintas se contradecían. */
+const soloNoviembre = ({ variacion: v }) => (v.noviembre === null ? '' : html`<small class="tb-corre-v"><b>${enPorciento(v.noviembre)}</b> vs. 1.ª sem. nov</small>`);
 function segundo(x) {
-  return html`${x.variacion ? cambios(x) : corre(x)}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
+  return html`${x.variacion ? (x.bandera?.cifra ? soloNoviembre(x) : cambios(x)) : corre(x)}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos, x.banderaOtra) : ''}`;
 }
 /** En un periodo, hasta qué día llega, si ya pasaron varios: el selector promete «la última semana» y la fuente puede ir atrás. */
 const DIAS_ATRAS = 3;
@@ -91,7 +97,7 @@ const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCor
   : html`${peores(x.semaforo)}<small>${sinPartir(x.sinFalla || une(x.extra, conSigno(x.velocidad)))}${loAparte(x)}${deCuando(x, ahora)}</small>`);
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
 const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
-  <span>${queEs(x)}<span class="tb-que">${enUno(x, x.deAhora ? deLejos(x) : x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, enLaSala(x))}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
+  <span>${queEs(x)}<span class="tb-que">${enUno(x, x.deAhora ? deLejos(x) : x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, enLaSala(x))}</span>${banderaDe(x.bandera)} ${debajo(x, ahora)}${segundo(x)}${sinBandera(x.bandera)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${x.bandera ? '' : marca(x, ahora)}</div>`;
 
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {
@@ -102,7 +108,11 @@ export function claveSemaforo(temas) {
 export const explicaSemaforo = (x) => (x?.semaforo ? { titulo: `Semáforo del equipo${x.que ? `: ${x.que}` : ''}`, lineas: lineasDe(x.semaforo) } : null);
 /** Un número con color del equipo: cómo salió su color y si eso ya pasa. ``base``: lo que explica su capa o su fórmula. De quién es el corte ya lo dice «Corte». */
 const YA_DICHO = ['Color', 'Quién lo dice'];
-export const explicaNumero = (x, base) => (x?.semaforo ? { titulo: `${x.que[0].toUpperCase()}${x.que.slice(1)}`, lineas: [...lineasDe(x.semaforo), ...(x.largo && !x.boletin ? [['Detalle', `${x.largo}.`]] : []), ...(base?.lineas || []).filter(([que]) => !YA_DICHO.includes(que))] } : base);
+/** Qué dos lecturas compara cada bandera, en la explicación del número. */
+const contraSemana = (x) => [x.bandera, x.banderaOtra].filter(Boolean).map((b) => `${b.largo}.`).join(' ');
+const conSuBandera = (x, e) => (x?.bandera && e ? { ...e, lineas: [['Qué compara la bandera', contraSemana(x)], ...e.lineas] } : e);
+export const explicaNumero = (x, base) => conSuBandera(x, explicaSolo(x, base));
+const explicaSolo = (x, base) => (x?.semaforo ? { titulo: `${x.que[0].toUpperCase()}${x.que.slice(1)}`, lineas: [...lineasDe(x.semaforo), ...(x.largo && !x.boletin ? [['Detalle', `${x.largo}.`]] : []), ...(base?.lineas || []).filter(([que]) => !YA_DICHO.includes(que))] } : base);
 /** La explicación de la capa de un número, si tiene una. */
 export const explicaCapaDe = (x) => { const clave = claveDeCapa(x); return clave ? textoDe(clave) : null; };
 /** Sin color también se dice por qué: «sin bandera» no es «sin peligro». */

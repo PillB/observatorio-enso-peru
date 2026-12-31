@@ -10,6 +10,7 @@ import { cifraDe, indicadorDe } from './formulas.js';
 import { medidaDe } from './medidas.js';
 import { enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
 import { conSemaforo, medidaDelNumero, semaforoDe } from './semaforo.js';
+import { conBandera } from './semana-antes.js';
 import { deLejos, enVictimas } from './temas.js';
 import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
 import { variacionPais } from './variacion.js';
@@ -222,10 +223,11 @@ export const conColorEn = (x, filas, periodo) => ({ ...numeroEn(x, filas, period
 /** En la sala, la nota del tema dice qué va con lo del año: «diarrea en 2026» al lado de su cifra lo repetía, y no cabía. */
 const sinRepetirAno = (numeros) => (numeros.some((x) => x.boletin && x.tramo) ? numeros.map((x) => (x.soloHoy && x.boletin ? { ...x, que: x.que.replace('de episodios de diarrea', 'de diarreas'), lejos: deLejos(x).replace(/ en \d{4}$/, '') } : x)) : numeros);
 /** Los temas en el periodo, con el color de cada uno vuelto a calcular. Los avisos oficiales no cambian: no se suman. */
-export function conPeriodo(temas, filas, periodo) {
+/** ``hace7``: las lecturas de hace una semana que el documento no trae (semana-antes.js). */
+export function conPeriodo(temas, filas, periodo, hace7 = {}) {
   const cortes = cortesDe(periodo), base = (t) => ({ ...t, numeros: t.numeros.map((x) => x.deHoy || x), despues: t.despues.map((x) => x.deHoy || x) });
   return conSemaforo(temas.map(base), filas, cortes).map((t) => {
-    const pone = (x) => { const suyo = numeroEn(x, filas, periodo); return { ...suyo, semaforo: x.semaforo, sinColor: x.sinColor }; };
+    const pone = (x) => { const suyo = conBandera(numeroEn(x, filas, periodo), filas, hace7); return { ...suyo, semaforo: x.semaforo, sinColor: x.sinColor }; };
     const con = { ...t, numeros: sinRepetirAno(t.numeros.map(pone)), despues: t.despues.map(pone) };
     return { ...con, color: colorDe(con, deLejos) };
   });

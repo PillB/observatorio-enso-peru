@@ -1085,3 +1085,13 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 .tb-plegada > header { flex-wrap: wrap; }
 .tb-peor { font-size: 0.78rem; text-align: center; }
 .tb-peor-solo, .tb-panel:not(.tb-plegada) .tb-peor { display: none; }
+
+/* La bandera de cada número: subió o bajó frente a hace una semana. Referencia de diseño (docs/tablero/referencia-banderas.md). */
+.tb-bandera { display: inline-block; padding: 0 0.35em; border-radius: 0.3em; font-size: 0.78em; font-weight: 700; line-height: 1.3; white-space: nowrap; vertical-align: 0.05em; font-variant-numeric: tabular-nums; }
+.tb-bandera-peor { background: #c62828; color: #fff; } .tb-bandera-mejor { background: #0a7a54; color: #fff; } .tb-bandera-igual { background: var(--bg-elev); color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg-3); }
+.tb-sala .tb-clave-banderas { display: none; }
+:is(.tb-kpi-t, .tb-kpi-h) .tb-num > span:last-child > .tb-bandera { grid-area: 1 / 3; justify-self: end; align-self: start; }
+.tb-bandera-no { display: block; font-style: italic; }
+.tb-clave-banderas { font-size: 0.8rem; color: var(--fg-2); white-space: nowrap; }
+@media print { .tb-bandera { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+@media screen and (forced-colors: active) { .tb-bandera { border: 1px solid; } }
