@@ -292,6 +292,21 @@ def _sinpad_entries() -> list[Entry]:
                   notes="para saber si la capa está al día antes de usarla en el tablero; aún sin intérprete en el pipeline")]
 
 
+def _vias_entries() -> list[Entry]:
+    """Los puntos de los mapas viales de Provías Nacional y del MTC. Sus servidores no responden fuera del Perú: como el SINPAD, los
+    mide el recolector de allá y, cuando el sondeo lo confirma, los baja cada noche sin que haya que actualizar ese equipo."""
+    from . import vias_puntos as V
+
+    return [Entry(id=id_, group="vias", name=name, institution=inst, url=url, expect="json", method="hidden-api", kind="dataset",
+                  home=V.PAGINAS[url], parser=f"enso.vias_puntos:{lee}", notes=notes)
+            for id_, inst, name, url, lee, notes in (
+                ("provias-emergencias-viales", "Provías Nacional", "Emergencias en las vías nacionales: lugar, kilómetro y estado del paso",
+                 V.PROVIAS, "lee_provias", "la lista que carga su mapa; no trae el código de la vía; aún no se muestra en el tablero"),
+                ("mtc-eventos-viales", "MTC", "Eventos en las vías: lugar y estado", V.MTC, "lee_mtc",
+                 "la lista que carga su mapa; no trae fecha ni vía, y el detalle de cada evento no se pide porque trae nombres y correos; "
+                 "aún no se muestra en el tablero"))]
+
+
 #: Servidores con archivos de desastres pasados (pestaña «Memoria de desastres») que no responden fuera del Perú:
 #: se registran sin intérprete ni copia publicada para que el recolector del Perú los mida (``probe_targets``) y se
 #: sepa a cuáles conviene escribirles un script de cosecha (``tools/build_historico.py``). Se quitan cuando exista.
@@ -574,7 +589,8 @@ def build(reach: Optional[dict] = None, now: Optional[datetime] = None) -> dict:
     medición más reciente (no el reloj): así el registro no cambia solo con el paso de los días."""
     reach = load_reachability() if reach is None else reach
     ref = now or newest_at(reach)
-    entries = _feed_entries() + _source_entries() + _report_entries() + _escenario_entries() + _sinpad_entries() + _memoria_entries()
+    entries = _feed_entries() + _source_entries() + _report_entries() + _escenario_entries() + _sinpad_entries()
+    entries += _vias_entries() + _memoria_entries()
     known = {e.url for e in entries} | {u for e in entries for u in e.alt_urls}
     entries += _collector_entries(known)
     sources = []

@@ -342,8 +342,12 @@ def _direcciones(reg: dict, solo: list[str]) -> tuple[set, list]:
     def de(fuentes):
         return {u for s in fuentes for u in [s["url"], *s.get("alt_urls", [])]}
 
-    todas = de(reg["sources"]) | {c["url"] for c in reg["candidatas"]}
-    return todas, sorted(de(s for s in reg["sources"] if s["id"] in solo) if solo else todas)
+    fuentes = [*reg["sources"], *reg["candidatas"]]
+    # Un id mal escrito no mediría nada y la corrida saldría bien.
+    if faltan := set(solo) - {s["id"] for s in fuentes}:
+        raise SystemExit("no están en el registro ni entre las candidatas: " + ", ".join(sorted(faltan)))
+    todas = de(fuentes)
+    return todas, sorted(de(s for s in fuentes if s["id"] in solo) if solo else todas)
 
 
 def main(argv=None) -> int:
@@ -356,7 +360,7 @@ def main(argv=None) -> int:
     ap.add_argument("--import-vantage", default="n8n",
                     help="desde dónde corrió esa validación, p. ej. n8n-aws o n8n-actions-azure (n8n.yml)")
     ap.add_argument("--no-probe", action="store_true", help="solo importar mediciones")
-    ap.add_argument("--only", nargs="*")
+    ap.add_argument("--only", nargs="*", help="solo estas fuentes, por su id")
     ap.add_argument("--out", type=Path, default=registry.REACHABILITY)
     a = ap.parse_args(argv)
     reg = registry.build(reach={})
