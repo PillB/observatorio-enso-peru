@@ -213,7 +213,7 @@ def test_en_un_telefono_angosto_y_con_la_letra_al_doble_nada_se_sale(pagina):
     page = pagina(ahora=EL_30, ancho=1366, alto=768)
     page.evaluate("document.documentElement.style.fontSize = '200%'")
     _comprueba_ancho(page, 1366)
-    expect(page.locator(".tb-cab:visible [data-imprimir]")).to_be_visible()
+    expect(page.locator(".tb-cab:visible [data-personalizar=boton]")).to_be_visible()
     expect(page.locator(".ali-elige select").first).to_be_visible()
 
 
