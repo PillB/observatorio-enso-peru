@@ -176,14 +176,61 @@ test('cero cortes no es un riesgo: va con lo que está en calma', () => {
   assert.deepEqual([agua(cuenta('PE', 0)).chip, agua(cuenta('PE', 0)).grupo, agua(cuenta('PE', 2)).grupo], ['conteo', 'calma', 'riesgo']);
 });
 
-test('unas horas que suman las de otro corte seguido lo dicen, en la fila y en «el más largo»; las de uno solo, no', () => {
-  // Cerro Azul, diciembre de 2026: el 079178 dura 21 días y sigue al 078580 en la misma dirección. Del 01/12 09:00 al 05/01 18:00 son 849 horas.
-  const azul = (horas) => ({ ...corte('079178', distrito('150504', 'Cerro Azul (Cañete, Lima)'), 215, 'rojo', { desde: '2026-12-15T19:15:00Z', vuelve: '05/01 18:00' }), nivel: nivel('rojo', `${horas} horas seguidas`) });
-  const dice = (horas, pestana) => detalleDimension(agua(cuenta('PE', 1), azul(horas)), AHORA, { pestana }).toString();
-  const frase = /contando otro corte seguido en la misma zona/;
-  assert.match(dice('849', 'mapa'), /849 horas seguidas, contando otro corte seguido en la misma zona/);
-  assert.match(dice('849', 'resumen'), /35 días[\s\S]*contando otro corte seguido en la misma zona; vuelve/);
-  for (const pestana of ['mapa', 'resumen']) assert.doesNotMatch(dice('507,8', pestana), frase, 'del 15/12 14:15 al 05/01 18:00 son 507 horas y tres cuartos');
+// Los dos registros de Cerro Azul de diciembre de 2026: el 078580, del 01/12 09:00 al 15/12 18:00, y el 079178, del 15/12 14:15 al 05/01 18:00.
+const HOY = Date.parse('2026-12-30T19:00:00Z'); // 14:00 en Lima
+const AZUL = '849 horas seguidas, del 01/12 09:00 al 05/01 18:00 en 2 registros';
+const dichoDe = (texto, { ahora = HOY, pestana = 'resumen', ...cuando } = {}) => {
+  const c = { ...corte('079178', distrito('150504', 'Cerro Azul (Cañete, Lima)'), 215, 'rojo', { desde: '2026-12-15T19:15:00Z', vuelve: '05/01 18:00', ...cuando }), nivel: nivel('rojo', texto) };
+  const externo = docs({ ...cuenta('PE', 1), datosHasta: new Date(ahora - 36e5).toISOString() }, c);
+  externo.externo.generadoEn = new Date(ahora - 6e4).toISOString();
+  return detalleDimension(afuera(externo, ahora).find((f) => f.id === 'agua'), ahora, { pestana }).toString().replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+};
+const SE_JUNTAN = /Los registros seguidos de una misma zona se cuentan como un solo corte: no se sabe si el agua volvió entre uno y otro\./;
+
+test('«35 días» dice de cuándo a cuándo, cuánto va, cuánto falta y que junta dos registros', () => {
+  // Del 1 dic 9:00 al 5 ene 18:00: 35 días y 9 horas. Al 30 dic a las 14:00 van 29 días y 5 horas; faltan 6 días y 4 horas.
+  const dice = dichoDe(AZUL);
+  assert.match(dice, /35 días en Cerro Azul, del 1 dic al 5 ene el más largo: van 29 días y faltan 6 días, según lo anunciado; junta 2 registros seguidos de la misma zona/);
+  assert.match(dice, SE_JUNTAN);
+  assert.match(dichoDe(AZUL, { pestana: 'mapa' }), /849 horas seguidas, del 1 dic 09:00 al 5 ene 18:00, en 2 registros seguidos de la misma zona/);
+});
+
+test('un corte de un solo registro también separa lo que va de lo que falta, y no habla de otros', () => {
+  // Del 15 dic 14:15 al 5 ene 18:00: 507 horas y tres cuartos, 21 días. Van 15.
+  const dice = dichoDe('507,8 horas seguidas');
+  assert.match(dice, /21 días en Cerro Azul, del 15 dic al 5 ene el más largo: van 15 días y faltan 6 días, según lo anunciado/);
+  for (const pestana of ['resumen', 'mapa']) assert.doesNotMatch(dichoDe('507,8 horas seguidas', { pestana }), /registros seguidos/);
+});
+
+test('si a este corte lo sigue otro, las fechas son las de los dos y no las de su retorno menos las horas', () => {
+  // Vuelve el 31 a las 18:00 y lo sigue uno anunciado hasta el 5: contar 849 horas hacia atrás desde el 31 daría el 26 de noviembre.
+  assert.match(dichoDe(AZUL, { vuelve: '31/12 18:00' }), /35 días en Cerro Azul, del 1 dic al 5 ene el más largo: van 29 días y faltan 6 días/);
+});
+
+test('un corte de horas se dice en horas, con la hora en que empieza y vuelve', () => {
+  // Del 30 dic 9:30 al 31 dic 4:00: 18,5 horas; a las 14:00 van 4,5.
+  assert.match(dichoDe('18,5 horas seguidas', { desde: '2026-12-30T14:30:00Z', vuelve: '31/12 04:00' }), /18,5 h en Cerro Azul, del 30 dic 09:30 al 31 dic 04:00 el más largo: van 4,5 h y faltan 14 h, según/);
+});
+
+test('un corte de varios días que recién empieza o ya termina da en horas la parte que no llega a un día', () => {
+  const cinco = { desde: '2026-12-30T18:00:00Z', vuelve: '04/01 13:00' }; // del 30 dic 13:00 al 4 ene 13:00
+  assert.match(dichoDe('120 horas seguidas', cinco), /5 días en .*: va 1 h y faltan 5 días, según/);
+  assert.match(dichoDe('120 horas seguidas', { ...cinco, ahora: Date.parse('2027-01-03T19:00:00Z') }), /van 4 días y faltan 23 h, según/);
+  assert.match(dichoDe('120 horas seguidas', { ...cinco, ahora: Date.parse('2027-01-03T17:00:00Z') }), /van 4 días y falta 1 día, según/);
+});
+
+test('un corte cuyo retorno ya pasó no queda como el más largo', () => {
+  assert.doesNotMatch(dichoDe(AZUL, { ahora: Date.parse('2027-01-05T23:00:01Z') }), /el más largo|Cerro Azul, del/);
+});
+
+test('un documento que todavía no trae el tramo no inventa fechas', () => {
+  assert.match(dichoDe('849 horas seguidas'), /35 días en Cerro Azul el más largo, con lo anunciado, contando otro corte seguido en la misma zona; vuelve/);
+  assert.match(dichoDe('849 horas seguidas', { pestana: 'mapa' }), /849 horas seguidas, contando otro corte seguido en la misma zona/);
+});
+
+test('las horas seguidas que escribe el robot son las que se leen aquí', () => {
+  const py = readFileSync(new URL('../../enso/tablero/ext_sunass_detalle.py', import.meta.url), 'utf8');
+  for (const trozo of ['{texto} horas seguidas{', ', del {desde:%d/%m %H:%M} al {hasta:%d/%m %H:%M} en {tramo[2]} registros']) assert.ok(py.includes(trozo), trozo);
 });
 
 test('la nota del Callao dice que aquí se cuenta aparte', () => {

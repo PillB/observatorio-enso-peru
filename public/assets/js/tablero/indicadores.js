@@ -20,7 +20,7 @@ export const CLASES = [
   ['alerta', 'Alertas', 'Avisos y estados que dio una institución'],
   ['riesgo', 'Riesgos (KRI)', 'Lo que puede empeorar: conteos, modelos y criterios del equipo. No son avisos oficiales'],
   ['desempeno', 'Desempeño (KPI)', 'Cómo está lo propio y qué tan al día llegan los datos'],
-  ['metrica', 'Métricas', 'Cada medida que se lee, sin juzgarla'],
+  ['metrica', 'Métricas', 'Cada medida que se lee, sin juzgarla. La que no tiene historia muestra lo último, también si se elige un periodo'],
 ];
 
 // --- Avisos oficiales ---------------------------------------------------------------------------------------------

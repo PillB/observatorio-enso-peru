@@ -9,6 +9,8 @@ responde fuera del Perú: el recolector los baja allá y los deja en la rama ``d
 * **Una emergencia, una vez.** El huaico de San Gabán tuvo 18 reportes. Dos son del mismo hecho si comparten el código SINPAD o, si a
   uno le falta, el mismo título con pocos días de diferencia. Vale el último que se entiende.
 * **Lo que no se entiende no se suma.** El cuadro lo lee ``historico.coen_cuadro``, que rechaza lo dudoso.
+* **Cada periodo del Tablero.** ``periodos`` cuenta las emergencias por el día en que ocurrieron, y no por el de su reporte: desde noviembre, en 28 días y en 7,
+  hasta el día del último reporte. Lo que un reporte nuevo corrige va al día de su emergencia.
 * **Los reportes traen nombres y edades de las víctimas.** De cada uno se guardan solo cifras, lugar, fecha y código.
 """
 
@@ -32,6 +34,7 @@ from . import ext_coen_noviembre as noviembre
 from .ext_base import (LIMA, Contexto, Fuente, FuenteCaida, Lectura, _gaz, _json, ambito, campo, codigo_dep, codigo_distrito,
                        desde_iso, indicador, iso, no_futura)
 from .ext_corte import A_MEDIAS
+from .ext_dias import inicios
 from .ext_defunciones import RAMA
 
 COEN = Fuente("coen-reportes", "INDECI, COEN", "Reportes de emergencia", "https://portal.indeci.gob.pe/emergencias/",
@@ -311,11 +314,27 @@ def _al_menos(faltan: int, perdidos: int) -> str:
     return f"Al menos ({cuantos} {A_MEDIAS if faltan else perdido}"
 
 
+def _dia_de(r: dict) -> str:
+    """El día en que ocurrió o, si el reporte no lo dice, el del reporte."""
+    return r["ocurrio"] or desde_iso(r["hora"]).astimezone(LIMA).date().isoformat()
+
+
+def _por_periodo(vigentes: list[dict], desde: datetime, hasta: datetime) -> list[tuple[str, dict, dict]]:
+    """(periodo, sus fechas, sus sumas). El total desde noviembre es el de la fila: una emergencia de octubre con un reporte de noviembre también cuenta en él."""
+    primero, ultimo = (t.astimezone(LIMA).date() for t in (desde, hasta))
+    van = []
+    for p, inicio in inicios(ultimo).items():
+        suyas = vigentes if p == "temporada" else [r for r in vigentes if _dia_de(r) >= inicio.isoformat()]
+        van.append((p, {"desde": max(inicio, primero).isoformat(), "hasta": ultimo.isoformat(), "minimo": True}, _sumas(suyas)))
+    return van
+
+
 def _filas(vigentes: list[dict], desde: datetime, hasta: datetime, minimo: str) -> list[dict]:
     todos = f"en reportes del COEN desde el {desde.astimezone(LIMA):%d/%m}"
-    dias = _dias_viviendas(vigentes)
-    return [indicador(f"{k}-{g}:{c}", COEN.dimension, f"{minimo}: {k.replace('-', ' ')} por {GRUPOS[g][0]}, {dias.get((k, g, c), todos)}",
-                      "viviendas" if k == VIVIENDAS else "personas", COEN, ambito(c), n, hasta) for (k, g, c), n in sorted(_sumas(vigentes).items())]
+    dias, periodos = _dias_viviendas(vigentes), _por_periodo(vigentes, desde, hasta)
+    return [{**indicador(f"{k}-{g}:{c}", COEN.dimension, f"{minimo}: {k.replace('-', ' ')} por {GRUPOS[g][0]}, {dias.get((k, g, c), todos)}",
+                         "viviendas" if k == VIVIENDAS else "personas", COEN, ambito(c), n, hasta),
+             "periodos": {p: {"valor": suma.get((k, g, c), 0), **fechas} for p, fechas, suma in periodos}} for (k, g, c), n in sorted(_sumas(vigentes).items())]
 
 
 def _de_la_temporada(memoria: dict) -> list[dict]:

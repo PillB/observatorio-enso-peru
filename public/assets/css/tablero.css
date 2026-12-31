@@ -274,15 +274,16 @@ button.tb-chip { cursor: help; }
 }
 /* Por qué: cede su sitio antes que el nombre del tema, y en un teléfono baja a su renglón */
 .tb-manda { flex: 0 1 auto; min-width: 0; white-space: nowrap; color: var(--fg-2); }
-.tb-tema-cab:has(.tb-manda) h3 { flex: 1 0 auto; }
+.tb-tema-cab:has(.tb-manda) h3 { flex: 1 0 auto; } :is(.tb-d-tira, .tb-d-matriz) .tb-tema-cab:has(.tb-manda) h3 { flex-shrink: 1; min-width: 0; } /* en una columna angosta parte en dos: entero, se montaba en el tema de al lado */
 @media (max-width: 640px) { .tb-tema-cab:has(.tb-manda) { flex-wrap: wrap; row-gap: 0; } .tb-tema-cab:has(.tb-manda) h3 { flex: 1 1 60%; } .tb-manda { order: 3; flex: 1 0 100%; } }
 @media screen and (min-width: 1100px) and (min-height: 681px) { .tb-con-sem .tb-tema { padding-block: 0.03rem; } }
 .tb-con-sem .tb-tema .tb-tema-mas { margin-top: 0; } .tb-sala .tb-con-sem .tb-tema-cab { line-height: 1.1; } .tb-sala .tb-con-sem .tb-tema-cab h3 button { min-height: 0; }
 @media screen and (min-width: 1100px) and (max-height: 680px) { .tb-con-sem .tb-tema-cab { line-height: 1.1; } .tb-con-sem .tb-tema-cab h3 button { min-height: 0; } } /* todo el tema se puede tocar */
 .tb-sala .tb-con-sem .tb-tema { padding-block: 0; } 
-.tb-con-sem .tb-tema .tb-tema-mas { line-height: 1.12; } .tb-parcial { white-space: nowrap; font-weight: 600; } .tb-rumbo-peor { color: var(--alert); } .tb-rumbo-mejor { color: var(--ok); }
+.tb-con-sem .tb-tema .tb-tema-mas { line-height: 1.12; } .tb-parcial { white-space: nowrap; font-weight: 600; } .tb-manda:has(.tb-parcial) { white-space: normal; text-align: right; } .tb-rumbo-peor { color: var(--alert); } .tb-rumbo-mejor { color: var(--ok); }
 .tb-calculo { max-width: 60rem; } .tb-calculo dl { margin: 0.2rem 0 0.8rem; } .tb-calculo dl div { margin-top: 0.25rem; } .tb-calculo dt { font-weight: 700; } .tb-calculo dd { margin: 0; color: var(--fg-2); }
-.tb-sem-clave { display: inline-flex; flex-wrap: wrap; gap: 0 0.7rem; font-size: 0.8rem; color: var(--fg-2); } .tb-solo-sala { display: none; } .tb-sala .tb-solo-sala { display: block; }
+.tb-sem-clave { display: inline-flex; flex-wrap: wrap; gap: 0 0.7rem; font-size: 0.8rem; color: var(--fg-2); }
+@media screen and (min-width: 1100px) { .tb-cabe .tb-panel > header:has(> .tb-sem-clave):has(> .tb-periodo) { flex-wrap: wrap; row-gap: 0.2rem; } .tb-cabe .tb-panel > header:has(> .tb-periodo) > .tb-sem-clave { flex: 1 1 8.5rem; } } /* si ni con la leyenda en dos renglones entran los periodos, bajan: se salían de la sección */ .tb-solo-sala { display: none; } .tb-sala .tb-solo-sala { display: block; }
 .tb-sem-dep { font-size: 0.8rem; white-space: nowrap; }
 .tb-i { position: relative; z-index: 1; /* la flecha de abajo le quitaba 3 px */ flex: none; align-self: flex-start; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; background: radial-gradient(circle, var(--bg-elev) 5.5px, var(--fg-3) 6px 6.5px, transparent 7px); color: var(--brand); font: italic 700 9px/1 Georgia, serif; cursor: pointer; } /* 12 px a la vista; 24 para el dedo */
 .tb-i:hover { background: radial-gradient(circle, var(--brand) 6.5px, transparent 7px); color: var(--brand-ink); }
@@ -678,6 +679,8 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-personal { font-size: 0.86rem; line-height: 1.1; text-align: right; text-wrap: balance; flex: 0 999999 auto; min-width: 7rem; margin-left: auto; }
 /* Junto a él, la etiqueta de ejemplo cede también: la más larga ocupa la cuarta parte de la pantalla. */
 .tb-personal + .tb-ejemplo-g { font-size: 0.86rem; line-height: 1.1; padding-block: 0.1rem; white-space: normal; text-align: center; text-wrap: balance; flex: 0 999999 auto; min-width: 12rem; }
+/* Con el titular largo, la lista de cambios quedaba en 7rem y hasta doce renglones, también a 1920: ahí va cuántos son; cuáles, al pasar por encima y en la ventana que abre. */
+.tb-personal-n { display: none; } @media screen and (min-width: 1100px) { .tb-personal-n { display: inline; } .tb-personal-n + .tb-personal-l { display: none; } }
 @media screen and (max-width: 1099px) { .tb-personal { text-align: left; } .tb-desglose button { min-height: 24px; min-width: 24px; } }
 .tb-lado { width: min(29rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; border-width: 0 0 0 1px; border-radius: 0; box-shadow: -0.4rem 0 1.6rem rgba(8, 18, 29, 0.28); }
 .tb-lado::backdrop { background: rgba(8, 18, 29, 0.12); }
@@ -839,11 +842,12 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-segundo { display: inline; font-size: inherit; } .tb-sala .tb-nums { row-gap: 0; } .tb-sala .tb-muertes :is(.tb-que, .tb-lejos) { display: none; } .tb-sala .tb-muertes .tb-lejos { display: inline; } .tb-sala .tb-kpi-b .tb-num .tb-muertes { display: inline-block; max-width: 100%; word-spacing: -0.12em; }
   .tb-sala .tb-num > span, .tb-sala .tb-bloque { line-height: 1.12; }
   .tb-sala .tb-tema-mas:not(.tb-en-linea) .tb-mas-texto, .tb-sala .tb-en-linea :is(.tb-entero, .tb-breve), .tb-sala .tb-sem-dep { display: none; } /* dónde, lo dicen la franja, el mapa y el pie del tema */
-  .tb-sala .tb-p1 :is([data-seccion='mapa'], [data-seccion='mapa-viene']) { flex-basis: calc((100% - 1.2rem) * 0.38); }
+  .tb-sala .tb-p1 [data-seccion='mapa'] { flex-basis: calc((100% - 1.2rem) * 0.3); } /* a 0.38, con «Desde el 1 nov» los temas partían renglones y la pantalla se pasaba hasta 63 px, que en la pared nadie corre (T711) */
+  .tb-sala .tb-p1 [data-seccion='mapa-viene'] { flex-basis: calc((100% - 1.2rem) * 0.38); }
   .tb-sala .tb-p1 :is([data-seccion='adentro'], [data-seccion='medidas']) { flex-basis: calc((100% - 1.2rem) * 0.23); }
-  .tb-sala .tb-mapa-y { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .tb-sala .tb-mapa-y { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } .tb-sala [data-seccion='mapa'] .tb-mapa-y { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
   .tb-sala .tb-contexto, .tb-sala .tb-contexto button { text-align: left; }
-  .tb-sala .tb-kpi-b .tb-giro { left: 0; right: auto; top: 1.2rem; width: auto; font-size: 1rem; } /* debajo de su luz: a la derecha tapaba «leptospirosis» */
+  .tb-sala .tb-kpi-b .tb-giro { left: 0; right: auto; top: 1.2rem; width: auto; font-size: 1rem; } /* debajo de su luz: a la derecha tapaba «leptospirosis» */ .tb-sala .tb-kpi-b:has(> .tb-giro) { min-height: 2.2rem; } /* con el nombre y las muertes en un renglón, la flecha caía sobre el de abajo */
   .tb-sala .tb-kpi:not(.tb-kpi-b, .tb-kpi-r):has(> .tb-giro) .tb-lejos { font-size: 0.88em; } /* la flecha caía sobre «camas con dengue» */
   .tb-sala .tb-giro { top: 0.1rem; width: auto; } /* ahí no hay «i», y el renglón de los fallecidos llega hasta el borde */
   .tb-sala .tb-mas-corto > span + span .tb-chip, .tb-sala .tb-bloque-nada .tb-bloque-cab .tb-chip { display: none; }
@@ -959,17 +963,17 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-p1.tb-anchos [data-seccion='afuera']:not(.tb-plegada) { container: afuera / inline-size; }
   @container afuera (max-width: 36rem) { .tb-p1 .tb-nums, .tb-p1 .tb-partido { grid-template-columns: minmax(0, 1fr); } }
   /* Con anchos propios la pantalla no crece: cada sección se corre por dentro (T540). Antes, angostar «Frente externo» alargaba toda la página y dejaba el mapa y lo interno estirados.
-     «Con departamentos» se corre así siempre (T592): sus temas no entran en una ventana de 600 px. */
+     Cualquier vista propia se corre así (T710), como ya lo hacía «Con departamentos» (T592): con otros números, marcas, estilo o diseño la página crecía hasta 347 px. */
   /* Lo que se corre no empuja la página; una tira plegada, que no se corre, sí: en una ventana baja su estado de El Niño caía sobre «Lo próximo». */
-  :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) > .tb-cols > .tb-panel { min-height: 20rem; }
-  :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) { position: relative; /* sin ella, lo que solo lee un lector de pantalla se sale de la caja y alarga la página */ flex: 1 1 0px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  :is(.tb-p1.tb-cabe, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) > .tb-cols > .tb-panel { min-height: 20rem; }
+  :is(.tb-p1.tb-cabe, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) { position: relative; /* sin ella, lo que solo lee un lector de pantalla se sale de la caja y alarga la página */ flex: 1 1 0px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
   /* La raya de abajo dice que hay más. Era una sombra de 11 px, y el renglón que caía encima no se leía: 3 a 1 (T615). Vale también donde la barra se esconde. Qué temas son y de qué color, en su renglón (fuera-de-vista.js).
      Va 2 px adentro: una caja mide 574,33 px, y al ras quedaba una raya de un píxel donde no falta nada (T593). */
-  :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques), :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) {
+  :is(.tb-p1.tb-cabe, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques), :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) {
     background: linear-gradient(transparent, var(--bg-elev) 70%) bottom / 100% 2.4rem no-repeat local, linear-gradient(var(--tb-pie) 0 0) left 2px bottom 1px / calc(100% - var(--tb-canal, 0rem) - 4px) 1px no-repeat scroll; }
-  :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-temas { padding-right: 0.5rem; scrollbar-gutter: stable; --tb-canal: 1.4rem; }
-  :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-tema { flex-shrink: 0; }
-  :is(.tb-p1.tb-anchos, .tb-d-desglose, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) :focus-visible, :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) :focus-visible { outline-offset: -3px; } /* por fuera, la caja recorta el marco */
+  :is(.tb-p1.tb-cabe, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-temas.tb-con-barra { padding-right: 0.5rem; scrollbar-gutter: stable; --tb-canal: 1.4rem; }
+  :is(.tb-p1.tb-cabe, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-tema { flex-shrink: 0; } .tb-p1 .tb-temas .visually-hidden { margin-left: -1px; } /* mide 1 px: pegado al borde derecho, la lista se corría de lado */
+  :is(.tb-p1.tb-cabe, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) :focus-visible, :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) :focus-visible { outline-offset: -3px; } /* por fuera, la caja recorta el marco */
   .tb-arrastra .tb-p1 [data-seccion='afuera']:not(.tb-plegada) { container: afuera / inline-size; }
   /* Más angosta que la de siempre ya no tiene que entrar entera: los renglones se separan. ``#pantallas``: gana a los que los juntan en una ventana baja. */
   @container afuera (max-width: calc(45.5vw - 3.06rem - 10px)) { /* menos de 46 partes de 100: la mitad entre 45 y 46, sin rellenos ni bordes. Solo en rem, el ancho de siempre también caía adentro */
@@ -979,7 +983,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
     #pantallas .tb-p1:not(.tb-d-tira, .tb-d-matriz) .tb-tema .tb-tema-mas { margin-top: 0.3rem; line-height: 1.35; }
   }
   /* Con los temas arriba (T591): la tira de temas va entera, y es el mapa y lo interno lo que se corre por dentro. Antes la página crecía hasta 181 px, y sin cambiar ningún ancho. */
-  :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:has(.tb-mapa-y, .tb-bloques) > .tb-panel { min-height: 15rem; }
+  :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:has(.tb-mapa-y, .tb-bloques) > .tb-panel { min-height: 14.5rem; }
   :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) { position: relative; flex: 1 1 0px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
   /* Un renglón sin nada abierto queda en barras acostadas, y su alto les sirve a los demás: de pie, dejaba un hueco de 500 px a su derecha. */
   #pantallas :is(.tb-d-tira, .tb-d-matriz) > .tb-cols:not(:has(> .tb-panel:not(.tb-plegada))) { flex: none; min-height: 0; }
@@ -997,6 +1001,8 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada h2 { writing-mode: vertical-rl; white-space: nowrap; hyphens: none; }
   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada .tb-peor, .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada .tb-peor > * { writing-mode: vertical-rl; min-width: 0; padding-block: 0.4rem; padding-inline: 0.2rem; }
   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada .tb-peor-solo { display: block; }
+  /* Si su texto no entra de alto, sigue en otro renglón al lado: en uno solo alargaba la página hasta 347 px (T710). */
+  .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada > header { flex: 1 1 0px; min-height: 0; align-self: stretch; margin-bottom: 0; flex-wrap: nowrap; justify-content: flex-start; }   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada .tb-peor { flex: 0 1 auto; min-height: 0; line-height: 1.15; }   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada .tb-peor > :not(.tb-chip) { padding: 0; }
   .tb-p1 > .tb-cols:has(> .tb-plegada ~ .tb-plegada) > .tb-plegada :is(.tb-resumen, .tb-ejemplo) { display: none; }
 }
 .tb-plegada > header { flex-wrap: wrap; }
