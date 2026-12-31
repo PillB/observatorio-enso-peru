@@ -28,9 +28,11 @@ En todos se dice lo que cambia el sentido de la cifra: «al menos», «parcial»
 
 **Lo que encontró la vuelta completa, ya corregido.**
 
-- En «Números arriba» y «Tabla por departamento», el detalle alargaba la página hasta 517 px y seis números, hasta 62. Con cualquiera de los dos, los temas se corren por dentro.
+- En «Números arriba» y «Tabla por departamento», el detalle alargaba la página hasta 517 px y seis números, hasta 62. Con números elegidos o con todo el detalle, los temas se corren por dentro.
 - En el estilo «Fichas» esos dos diseños repartían el ancho según el texto: «Enfermedades» quedaba en 200 px y «Movimiento en masa» en 318, y «207.064» caía sobre su «i». Ya pasaba antes; ahora los temas se reparten igual.
 - La flecha de subió o bajó caía sobre el detalle.
+- Con cuatro o más números elegidos y menos de 1800 px de ancho, esos dos diseños los ponían de a dos en menos de 6 rem: «parcial» caía bajo la flecha y «hospitalizados» se partía. Ahora van de a uno.
+- En un teléfono de 320 px con las marcas de color, «corte ayer 08:00» se salía 7 px de su columna.
 - «1 nov–26 dic; parcial», «mañana del 29 dic» y «hospitalizados por leptospirosis» se salían hasta 21 px de una columna angosta.
 - En lo esencial, la fecha y los departamentos en rojo salían dos veces.
 

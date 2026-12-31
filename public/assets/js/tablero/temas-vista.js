@@ -252,7 +252,7 @@ export function deQueFecha(numeros) {
 }
 const renglones = (l, ahora) => (l.length ? html`<p class="tb-tema-mas tb-en-linea">${l.map(enLinea(ahora))}</p>` : '');
 /** Los números grandes de un tema. ``al`` es lo que va en la misma rejilla, después de los fallecidos. */
-const rejilla = (grandes, { ahora, filas, puesto, al }) => html`<div class="tb-nums ${anchoDe(grandes)}${grandes.length > 3 ? ' tb-nums-4' : ''}${grandes.length > 4 ? ' tb-nums-mas' : ''}">${grandes.map((x) => conSubfila(x, ahora, filas, puesto))}${al}</div>`;
+const rejilla = (grandes, { ahora, filas, puesto, al }) => html`<div class="tb-nums ${anchoDe(grandes)}${grandes.length > 3 ? ' tb-nums-4' : ''}">${grandes.map((x) => conSubfila(x, ahora, filas, puesto))}${al}</div>`;
 /** Con un número impar de cifras grandes queda media fila vacía: ahí van los datos de un renglón, y la tarjeta casi no crece. */
 const sobraUna = (grandes) => grandes.length % 2 === 1 && grandes.every((x) => !x.renglon);
 /** Dónde va lo que no tiene un número: junto a los fallecidos, si cierran la rejilla; en la media fila que deja una cifra sola, o en los renglones de abajo. */

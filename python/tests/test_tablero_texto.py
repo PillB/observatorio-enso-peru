@@ -95,7 +95,7 @@ def test_se_agrega_hasta_seis_y_se_baja_hasta_uno(abre, dia_real):  # noqa: F811
     assert page.evaluate(CUANTOS)["enfermedades"] == 1
 
 
-@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1366, 625), (1920, 1080), (390, 844), (320, 640)])
+@pytest.mark.parametrize("ancho, alto", [(1100, 768), (1366, 768), (1366, 625), (1440, 900), (1920, 1080), (390, 844), (320, 640)])
 @pytest.mark.parametrize("texto", [1, 2, 4])
 def test_cada_nivel_con_pocos_y_muchos_numeros_entra_y_no_pisa_nada(abre, dia_29, ancho, alto, texto):  # noqa: F811
     """Con «Números arriba» y «Tabla por departamento», el detalle hacía crecer la página hasta 517 px; ahora sus temas se corren por dentro."""
