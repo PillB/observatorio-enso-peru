@@ -36,7 +36,7 @@
   "n8n/lib/relay.js::buildSnapshot": 30,
   "n8n/lib/relay.js::entryFrom": 17,
   "n8n/lib/relay.js::notRequested": 15,
-  "n8n/lib/robots.js::robotGroup": 20,
+  "n8n/lib/robots.js::robotGroup": 19,
   "n8n/lib/robots.js::robotsVerdicts": 16,
   "n8n/nodes/analizar.js::(n8n Code node)": 25,
   "n8n/nodes/boletin-confirmar.js::(n8n Code node)": 12,
