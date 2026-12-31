@@ -303,7 +303,7 @@
   "python/enso/observatory.py::troup_soi": 13,
   "python/enso/observatory.py::validate_publication": 11,
   "python/enso/observatory.py::write_publication": 151,
-  "python/enso/reach.py::RobotRules.__init__": 24,
+  "python/enso/reach.py::RobotRules.__init__": 23,
   "python/enso/reach.py::classify": 29,
   "python/enso/reach.py::detect": 19,
   "python/enso/reach.py::judge": 29,

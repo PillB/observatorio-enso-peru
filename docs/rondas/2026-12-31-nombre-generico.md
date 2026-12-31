@@ -24,29 +24,32 @@ descartada porque abrir una cuenta es decisión de quien es dueño del proyecto.
 
 1. Una fuente deja de responder con el nombre nuevo. Se midió antes de unir; si pasa después, la vigilancia de fuentes ya avisa.
 2. Una fuente exige un contacto en sus reglas. Se revisaron las que publican reglas: ninguna de las que se piden hoy lo exige.
-3. Quien administra una fuente no sabe a quién escribir. Trade-off T960.
+3. Quien administra una fuente no sabe a quién escribir. Trade-off T971.
 4. Un sitio escribió en su `robots.txt` una regla para el nombre anterior. Se cumple igual: `test_una_regla_de_robots_para_el_nombre_de_hoy_o_el_anterior_se_cumple`.
-5. Una instalación vieja manda la dirección del sitio que trae guardada. Al actualizarse deja de hacerlo: `test_el_pipeline_sale_con_ese_nombre_aunque_haya_otro_en_el_ambiente`. Antes, Trade-off T961.
+5. Una instalación vieja manda la dirección del sitio que trae guardada. Al actualizarse deja de hacerlo: `test_el_pipeline_sale_con_ese_nombre_aunque_haya_otro_en_el_ambiente`. Antes, Trade-off T972.
 
 ### D2 — La prueba lee el código y conoce las excepciones por archivo
 
 Alternativas: buscar el texto «User-Agent», descartada porque el problema es justo cuando no está; una lista de lo que sí va a fuentes,
 descartada porque el programa nuevo no estaría en ella.
 
-1. Un pedido por una biblioteca que la prueba no conoce. Trade-off T962.
-2. Una excepción que ya no hace falta tapa un pedido nuevo del mismo archivo. La prueba falla si sobra un archivo en la lista; dentro de uno de la lista no mira.
+1. Un pedido por una biblioteca que la prueba no conoce. Trade-off T973.
+2. Una excepción que ya no hace falta tapa un pedido nuevo del mismo archivo. La prueba falla si sobra un archivo en la lista; dentro de uno de la
+   lista no mira. Trade-off T975.
 3. Python y JavaScript se separan: `test_javascript_repite_el_nombre_de_python`.
 4. Alguien copia el nombre de un navegador para pasar un rechazo: `test_el_nombre_dice_que_es_y_no_de_quien`.
 5. Un paso de n8n toma el nombre de «Configuración» y ahí dice otro: se compara lo que ese nodo dice.
 
 ## Trade-offs
 
-- **T960.** El nombre no dice a quién escribir. Una fuente a la que molestemos solo puede bloquearnos, y no avisarnos. Se acepta porque se pidió no
+- **T971.** El nombre no dice a quién escribir. Una fuente a la que molestemos solo puede bloquearnos, y no avisarnos. Se acepta porque se pidió no
   dar datos de nadie; se compensa pidiendo despacio y parando ante un rechazo.
-- **T961.** El recolector instalado en una computadora sigue mandando el nombre anterior hasta que se actualiza con «ACTUALIZAR», y los flujos de
+- **T972.** El recolector instalado en una computadora sigue mandando el nombre anterior hasta que se actualiza con «ACTUALIZAR», y los flujos de
   n8n, hasta que se vuelven a importar.
-- **T962.** La prueba reconoce httpx, urllib, requests, `http.client` y el navegador automático. Un pedido con otra biblioteca o desde un
+- **T973.** La prueba reconoce httpx, urllib, requests, `http.client` y el navegador automático. Un pedido con otra biblioteca o desde un
   comando de consola no lo ve.
-- **T963.** `ENSO_CONTACT_URL` y `contact_url` siguen en el kit y en los flujos, sin efecto. Quitarlos toca los instaladores: va aparte.
+- **T974.** `ENSO_CONTACT_URL` y `contact_url` siguen en el kit y en los flujos, sin efecto. Quitarlos toca los instaladores: va aparte.
+- **T975.** Doce archivos quedan fuera de la prueba enteros, porque hoy solo piden a nuestro sitio, a GitHub o a Cloudflare. Un pedido nuevo a
+  una fuente dentro de uno de ellos pasaría sin que la prueba lo vea. Se acepta: anotar cada llamada obligaría a tocar la lista en cada cambio.
 
 **Queda.** Que alguien distinto de quien lo escribió lo revise (SEC, DOM, QRE, PRL).

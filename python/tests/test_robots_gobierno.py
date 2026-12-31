@@ -426,8 +426,9 @@ LEEN_ROBOTS = {
     "enso/catalogo.py": "_unread_feed:1",
     "enso/fetch.py": "-:3 Fetcher.__init__:9 Fetcher._archive_skip:1 Fetcher._get:3 Fetcher._may_save:3 "
                      "Fetcher._request:5 Fetcher._robots_rule:7 Fetcher._robots_skip:3 Fetcher.get:2",
+    "enso/nombre.py": "-:1",  # los nombres con que se busca nuestro grupo
     "enso/observatory.py": "_fetch_godas:4 acquire_news:10 run:4",
-    "enso/reach.py": "-:1 RobotRules.__init__:1 RobotRules.allowed:1 Robots:1 Robots.__init__:1 Robots._read:2 "
+    "enso/reach.py": "-:2 RobotRules.__init__:1 RobotRules.allowed:1 Robots:1 Robots.__init__:2 Robots._read:2 "
                      "RobotsHop:1 _robots_challenge:1 get_checked:6",
     "enso/registry.py": "-:3 _counted.exempt:1 _hop:1 _published.rec:1 _recent:1 build:7 channels_for:1 "
                         "geoblock:2 restrictions:6 robots_verdict:9 robots_verdict.read_before:3 url_robots:4 "

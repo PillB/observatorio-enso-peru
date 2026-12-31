@@ -307,6 +307,7 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 
 1. **Find the cause before giving up.** Write down where the request came from and which name it carried. Ask first from the cloud with the
    project's name (`python/enso/nombre.py`); if that is refused, once from Peru; then build the best route that works, and test it.
+   Change one thing at a time, the place or the name, before naming a cause: two changes together cannot say which one mattered.
 2. **Stop** at a refusal to our name from Peru, a robot check or a «no autorizado». No proxies, mirrors, borrowed credentials or another's identity.
 3. **One generic name in every request, always the same.** Never a person, account, email, phone or repository address in a header or URL.
    Never change it to get past a refusal. `tests/test_nombre_generico.py` fails if a program asks a source without it.

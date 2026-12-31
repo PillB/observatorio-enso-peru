@@ -277,6 +277,11 @@ def judge(status: Optional[int], body: bytes, content_type: str = "", expect: Op
 _UNRESERVED = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 
 
+def _nombres(agent: str | tuple[str, ...]) -> set[str]:
+    """Los nombres propios que se buscan en un robots.txt, en minúsculas. ``*`` no es uno: es el grupo de todos los demás."""
+    return {a.lower() for a in ([agent] if isinstance(agent, str) else agent)} - {"*"}
+
+
 class RobotRules:
     """Reglas de un robots.txt según la RFC 9309.
 
@@ -321,7 +326,7 @@ class RobotRules:
                     pass
         if agents:
             groups.append((agents, rules, delay))
-        tokens = {a.lower() for a in ([agent] if isinstance(agent, str) else agent)} - {"*"}
+        tokens = _nombres(agent)
         mine = [g for g in groups if tokens & set(g[0])] or [g for g in groups if "*" in g[0]]
         self.rules = [r for g in mine for r in g[1]]
         delays = [g[2] for g in mine if g[2] is not None]

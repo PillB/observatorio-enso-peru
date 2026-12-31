@@ -62,10 +62,13 @@ def _nombra(llamada: ast.AST) -> bool:
     return ast.unparse(llamada.func).endswith("urlopen") and isinstance(llamada.args[0], ast.Name)
 
 
+def _ajena(ruta: str, llamada: ast.Call) -> bool:
+    return any(f == ruta and inicio in ast.unparse(llamada) for f, inicio in NO_ES_FUENTE_LLAMADA)
+
+
 def _sin_nombre(ruta: str, arbol: ast.Module) -> list[str]:
     llamadas = [n for n in ast.walk(arbol) if isinstance(n, ast.Call) and _ABRE.fullmatch(ast.unparse(n.func))]
-    ajena = tuple(inicio for f, inicio in NO_ES_FUENTE_LLAMADA if f == ruta)
-    return [f"{ruta}:{n.lineno}" for n in llamadas if not _nombra(n) and not (ajena and any(a in ast.unparse(n) for a in ajena))]
+    return [f"{ruta}:{n.lineno}" for n in llamadas if not _nombra(n) and not _ajena(ruta, n)]
 
 
 def test_ningun_programa_pide_a_una_fuente_sin_decir_su_nombre():
@@ -83,19 +86,30 @@ def test_la_revision_reconoce_un_pedido_sin_nombre(codigo, falta):
     assert bool(_sin_nombre("nuevo.py", ast.parse(codigo))) is falta
 
 
-def _dicho(nodo: ast.AST) -> list[tuple[int, str]]:
-    """Los nombres escritos a mano: ``UA = "…"`` y ``{"User-Agent": "…"}``."""
-    if isinstance(nodo, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "UA" for t in nodo.targets):
-        return [(nodo.lineno, ast.unparse(nodo.value))] if isinstance(nodo.value, (ast.Constant, ast.JoinedStr, ast.BinOp)) else []
-    pares = zip(nodo.keys, nodo.values) if isinstance(nodo, ast.Dict) else ()
-    return [(v.lineno, ast.unparse(v)) for k, v in pares if isinstance(k, ast.Constant) and str(k.value).lower() == "user-agent"
-            and not isinstance(v, (ast.Name, ast.Attribute))]
+def _de_la_constante(nodo: ast.Assign) -> list[ast.expr]:
+    """El texto de ``UA = "…"``. Si ``UA`` se toma de otro lado (``UA = nombre.UA``) no hay nada escrito a mano."""
+    es_ua = any(isinstance(t, ast.Name) and t.id == "UA" for t in nodo.targets)
+    return [nodo.value] if es_ua and isinstance(nodo.value, (ast.Constant, ast.JoinedStr, ast.BinOp)) else []
+
+
+def _de_la_cabecera(nodo: ast.Dict) -> list[ast.expr]:
+    """El texto de ``{"User-Agent": "…"}``."""
+    de_agente = [v for k, v in zip(nodo.keys, nodo.values) if isinstance(k, ast.Constant) and str(k.value).lower() == "user-agent"]
+    return [v for v in de_agente if not isinstance(v, (ast.Name, ast.Attribute))]
+
+
+def _escritos(ruta: str, arbol: ast.Module) -> dict[str, str]:
+    """Los nombres escritos a mano en un programa: lugar → texto."""
+    hallados = [v for n in ast.walk(arbol) if isinstance(n, ast.Assign) for v in _de_la_constante(n)]
+    hallados += [v for n in ast.walk(arbol) if isinstance(n, ast.Dict) for v in _de_la_cabecera(n)]
+    return {f"{ruta}:{v.lineno}": ast.unparse(v) for v in hallados}
 
 
 def test_el_nombre_se_escribe_en_un_solo_lugar():
     """Si no, uno se corrige y los otros siguen con el de antes. ``descubrir_api.py`` se baja solo: ahí se compara."""
-    dichos = {f"{ruta}:{n}": texto for ruta, arbol in _programas().items() if ruta not in NO_ES_FUENTE
-              for nodo in ast.walk(arbol) for n, texto in _dicho(nodo)}
+    dichos: dict[str, str] = {}
+    for ruta, arbol in _programas().items():
+        dichos.update({} if ruta in NO_ES_FUENTE else _escritos(ruta, arbol))
     suelto = [k for k in dichos if k.startswith("scripts/senamhi/descubrir_api.py")]
     assert [ast.literal_eval(dichos.pop(k)) for k in suelto] == [nombre.UA]
     assert [k.split(":")[0] for k in dichos] == ["python/enso/nombre.py"], dichos
