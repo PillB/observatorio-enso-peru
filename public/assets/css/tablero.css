@@ -782,6 +782,8 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-resultado dl > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.4rem; }
 .tb-resultado dt { color: var(--fg-2); } .tb-resultado dd { margin: 0; }
 .tb-armador > .tb-btn { align-self: flex-start; }
+.tb-canasta { margin: 0; padding: 0.3rem 0.6rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; font-size: 0.88rem; } .tb-canasta ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0 1rem; }
+.tb-canasta li { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 2.1rem; } .tb-canasta li > label { display: flex; align-items: center; gap: 0.4rem; min-height: 1.9rem; } .tb-canasta input[type='checkbox'] { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; accent-color: var(--brand); } .tb-elige .tb-kilos input { width: 5rem; flex: none; }
 .tb-orden > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; padding: 0.15rem 0; border-bottom: 1px solid var(--line-2); font-size: 0.92rem; }
 .tb-ver { flex: 1 1 8.5rem; min-width: 0; font-weight: 600; }
 label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min-height: 1.9rem; cursor: pointer; }
@@ -825,7 +827,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-mueven { margin-left: auto; }
   .tb-mueve { min-width: 44px; }
   .tb-plegar, label.tb-ver { min-height: 44px; }
-  .tb-diseno, .tb-deptos-e label, .tb-donde summary, .tb-elige select, .tb-elige input[type='number'], .tb-lado .tb-link { min-height: 44px; } .tb-elige .tb-link { min-height: 44px; }
+  .tb-diseno, .tb-deptos-e label, .tb-canasta li > label, .tb-donde summary, .tb-elige select, .tb-elige input[type='number'], .tb-lado .tb-link { min-height: 44px; } .tb-elige .tb-link { min-height: 44px; }
   .tb-mapa-hora { grid-template-columns: minmax(0, 1fr); }
   .tb-mapas { max-width: 34rem; }
   .tb-panel > header { flex-wrap: wrap; }
