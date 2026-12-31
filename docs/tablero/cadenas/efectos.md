@@ -1,6 +1,6 @@
 # Efectos entre indicadores: causas supuestas y diseño, escritos antes de ver resultados
 
-Versión 3, 31 de diciembre de 2026, 18:25 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
+Versión 4, 31 de diciembre de 2026, 18:27 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
 departamento viene cada alimento y cuántas filas hay. No se cruzó ninguna causa con ningún resultado. Lo que cambie desde aquí va al final, con fecha y motivo.
 
 ## 1. Las causas que suponemos
@@ -53,7 +53,7 @@ por la lluvia en el origen, que causa el cierre y además daña la cosecha.
 | Lluvia | Semanal, sobre la zona cultivada (la entrega Cultivos). Categorías del [SENAMHI](https://www.senamhi.gob.pe/pdf/clim/umbrales-recipitaciones-absol.pdf) aplicadas a la semana: percentiles 75, 90, 95 y 99 de esa provincia en esos 31 días del año, 1991-2020, con un piso de 5 mm para que en el desierto una llovizna no cuente. **Contraste principal: semana muy lluviosa (más del percentil 95) contra una hasta el 75** |
 | Estimador | Proyecciones locales de panel, de 6 semanas antes a 12 después, con 4 rezagos de la causa y del resultado, y con la lluvia de las semanas intermedias: da el efecto de **una** semana aislada, que es lo que un escenario puede sumar ([Alloza, Gonzalo y Sanz](https://arxiv.org/abs/2006.14047v1)). Comprobación: rezagos distribuidos en una sola regresión |
 | Rangos | Errores por semana y por departamento a la vez, con corrección de muestra chica ([Almuzara y Sancibrián](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr1090.pdf)); al lado, el remuestreo por grupos (*wild cluster*) que pide Validación |
-| Prueba de azar | Se reemplaza la lluvia de 2019-2026 por la de otros años desde 1981, enteros, con su mapa y su orden, y se vuelve a estimar 999 veces: así se respeta que llueva junto en provincias vecinas ([Cooperman 2017](https://www.cambridge.org/core/journals/political-analysis/article/randomization-inference-with-rainfall-data-using-historical-weather-patterns-for-variance-estimation/2F86BE9EB79FDFF9FF97C8C5CC4A2ED3); [Borusyak y Hull 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10795685)). Si este rango sale más ancho que el de la fila de arriba, se publica este. **No se intercambia lluvia entre departamentos** como prueba principal, que es lo que pide el protocolo: la de Sullana y la de Huancayo no son intercambiables. Se cambian los años dentro de cada lugar, y como segunda prueba se intercambia dentro de la costa y dentro de la sierra |
+| Prueba de azar | Se reemplaza la lluvia por la de otras campañas enteras desde 1981 (de julio a junio, para no partir la temporada en diciembre), con su mapa y su orden, y se vuelve a estimar 999 veces: así se respeta que llueva junto en provincias vecinas ([Cooperman 2017](https://www.cambridge.org/core/journals/political-analysis/article/randomization-inference-with-rainfall-data-using-historical-weather-patterns-for-variance-estimation/2F86BE9EB79FDFF9FF97C8C5CC4A2ED3); [Borusyak y Hull 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10795685)). Si este rango sale más ancho que el de la fila de arriba, se publica este. **No se intercambia lluvia entre departamentos** como prueba principal, que es lo que pide el protocolo: la de Sullana y la de Huancayo no son intercambiables. Se cambian los años dentro de cada lugar, y como segunda prueba se intercambia dentro de la costa y dentro de la sierra |
 | Muchos enlaces | Las hipótesis principales son las siete de la sección 3 marcadas **P**. Holm entre ellas. Lo demás es exploratorio y se dice |
 | Se cuentan hechos, no filas | Cada resultado lleva el número de episodios separados por 4 semanas o más. Con 8 o más puede ser `efecto`; de 4 a 7, `asociacion`; con menos, `sin-dato` |
 
@@ -69,7 +69,7 @@ por la lluvia en el origen, que causa el cierre y además daña la cosecha.
 
 ### E2 · Lluvia en los orígenes → toneladas totales y precio en Lima (P, dos hipótesis)
 * **Exposición** del alimento en la semana: suma de (parte que cada provincia aporta en ese mes, con años **anteriores**) por (1 si tuvo semana muy lluviosa). Va de 0 a 1. La muestra empieza en 2020 porque 2019 da las primeras partes. Se controla la suma de partes ([guía](https://www.nber.org/system/files/working_papers/w33236/w33236.pdf)).
-* **Compara** semanas del mismo alimento y mes con más y menos exposición (versión A), y además alimentos entre sí en la misma semana (versión B). Se publican A y B. Si difieren mucho, los alimentos se reemplazan entre sí o hay un golpe común.
+* **Compara** semanas del mismo alimento y mes con más y menos exposición (versión A), y además alimentos entre sí en la misma semana (versión B). **La principal es B**, porque se lleva lo que golpea a todos los alimentos a la vez; A se publica al lado y tiene que coincidir en el signo. Si difieren mucho, los alimentos se reemplazan entre sí o hay un golpe común.
 * **Hay que creer:** que nada más mueve ese alimento justo cuando llueve en sus orígenes y no en los de otros.
 * **Esperado:** toneladas abajo, precio arriba. Es el efecto **total**: vías, cosecha y expectativa juntas.
 * **Desvío:** el mismo cálculo con las toneladas de las provincias que no tuvieron lluvia. Esperado: positivo. Dice cuánto reemplazan.
@@ -77,13 +77,13 @@ por la lluvia en el origen, que causa el cierre y además daña la cosecha.
 
 ### E3 · Menos toneladas → precio al por mayor (P)
 * **Instrumento:** la exposición de E2. Se publica con el intervalo de Anderson y Rubin, que vale aunque el instrumento sea débil, y con el F efectivo.
-* **Hay que creer:** que la lluvia toca el precio solo por las toneladas. **No es del todo cierto** (j y g). Las dos fugas empujan el precio hacia arriba, así que lo que salga es un **techo**. Se repite
-  suponiendo que una parte del alza (10, 25 y 50 %) vino por fuera de las toneladas.
+* **Hay que creer:** que la lluvia toca el precio solo por las toneladas. **No es del todo cierto** (j y g). La expectativa y el flete empujan el precio hacia arriba; la carga mojada, de menor calidad, lo empuja hacia abajo. Lo que salga es **probablemente** un techo, no con seguridad. Se repite
+  suponiendo que una parte del cambio (de −25 a +50 %) vino por fuera de las toneladas, y con una sola variedad y calidad donde el SIEA la separe.
 * **Esperado:** 10 % menos de ingreso, entre 10 y 40 % más de precio en productos que se malogran; menos en papa y cebolla.
 * **Se muestra también** la regresión simple, solo para que se vea cuánto engaña.
 
 ### E4 · Vía cerrada → toneladas del origen que queda detrás (P)
-* **Cierre:** tránsito interrumpido 24 horas o más en la ruta que une esa provincia con Lima. Huaico o río, y protesta, van **separados**. Restricción no es cierre.
+* **Cierre:** tránsito interrumpido 24 horas o más en la ruta que une esa provincia con Lima. Huaico o río, y protesta, van **separados**. Restricción no es cierre. Que duró 24 horas solo se sabe después: el primer día nadie lo sabe, y el texto del escenario lo dice («si la vía sigue cerrada N días»). Se repite con todo cierre, dure lo que dure.
 * **Compara** por día, de 14 días antes a 28 después, la provincia que queda cortada con las que tenían la vía abierta en toda la ventana ([diferencias con controles limpios](https://www.nber.org/papers/w31184)), con la lluvia del origen controlada.
   El mejor caso es un cierre **lejos** del origen: el huaico cae en la sierra de Lima y en Junín no llovió.
 * **Esperado:** de −30 a −100 % en los días cerrados sin desvío; rebote al abrir.
@@ -115,14 +115,14 @@ por la lluvia en el origen, que causa el cierre y además daña la cosecha.
 
 ## 5. Qué hace falta para decir `efecto`
 
-Las seis, o baja a `asociacion` o `sin-dato`:
+Las seis, o baja a `asociacion` o `sin-dato`. La palabra final la da el programa y no quien lo corre, así Validación puede medir cuántas veces el conjunto se equivoca:
 
-1. Las semanas −6 a −1 no reaccionan. No basta con «no significativo»: cada una tiene que ser menor que un tercio del efecto y su rango de 95 % tiene que dejar fuera el efecto completo.
+1. Las semanas −6 a −1 no reaccionan. No basta con «no significativo»: su **promedio** es menor que un tercio del efecto, su rango de 95 % deja fuera el efecto completo, y ninguna semana sale de la banda simultánea de 95 %. Se publica ese promedio con su rango.
 2. Signo esperado, 8 episodios o más, y p < 0,05 con Holm en las **dos** pruebas: errores por semana y provincia, y azar con lluvia de otros años.
 3. Los placebos no reaccionan, con la misma vara del punto 1. Una segunda fuente de lluvia y un segundo estimador dan rangos que se cruzan.
 4. Al sacar cada episodio, cada año, cada departamento y la cuarentena de 2020 el signo no cambia, y ninguno aporta más de la mitad.
 5. Una causa escondida tendría que ser más fuerte que la mayor de las que sí medimos, contada por episodio y no por fila ([Cinelli y Hazlett](https://arxiv.org/pdf/2206.02303v5)).
-6. Calculado sin 2026, el efecto acierta lo que pasó en 2026: lo observado cae dentro del rango de predicción.
+6. Calculado sin 2026, el efecto acierta lo que pasó en 2026: lo observado cae dentro del rango de predicción **y** el error es menor que el de suponer que no hay efecto. Un rango muy ancho siempre acierta; por eso no basta.
 
 **Un resultado nulo se publica como tal**, con lo que descarta: «no vemos efecto, y si lo hubiera sería menor que X».
 
@@ -161,6 +161,7 @@ diez semanas al año es el peor caso. Se comprueba **antes de estimar**, con dat
 
 ## Cambios
 
+* v4, 31 dic 2026, 18:27: cambios de Validación. E2 tiene versión principal (B), E3 es «probablemente» un techo, la réplica tiene que ganarle a «sin efecto», el cierre de 24 horas se conoce después, campañas enteras, nueva vara de las semanas previas y palabra final automática. Sin haber estimado nada.
 * v3, 31 dic 2026, 18:25: se agrega cómo se comprueba el sesgo de los rezagos en temporadas cortas, a pedido de quien coordina. Sin haber estimado nada.
 * v2, 31 dic 2026, 16:10: se ajusta al protocolo de Validación (episodios, vara de los placebos, 2026 entero como réplica, remuestreo por grupos). Sin haber estimado nada.
 * v1, 31 dic 2026, 16:08: primera versión.
