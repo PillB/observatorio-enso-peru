@@ -25,7 +25,7 @@ from ..documentos import pdf_text
 from . import ext_diaria, ext_salas
 from .ext_base import (LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, codigo_dep, departamentos, horas,
                        indicador)
-from .ext_salud import _corte, cambio, confirmadas, de_diaria, diaria_de, fechas_se, hospital, previa, series_de, suma
+from .ext_salud import _corte, cambio, confirmadas, de_diaria, diaria_de, fechas_se, hospital, previa, semana_confirmados, series_de, suma
 
 PAGINA = "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/"
 #: Las salas cierran los sábados y se publican el miércoles o jueves siguiente, como la de dengue: con 13 días ya faltó una. Un PDF
@@ -395,7 +395,7 @@ def leptospirosis(ctx: Contexto) -> Lectura:
     del_anio = [f for c in lugares for f in (
         b.personas(f"leptospirosis-casos:{c}", f"Casos de leptospirosis de {b.periodo}, con los probables", c, suma(leida, "casos", c)),
         b.personas(f"leptospirosis-muertes:{c}", f"Muertes por leptospirosis de {b.periodo}, con las probables", c, suma(leida, "muertes", c)))]
-    filas = [*del_anio, confirmadas(b, leida), *(b.semana(c, casos[c]) for c in lugares), *b.avance(casos["PE"]),
+    filas = [*del_anio, confirmadas(b, leida), *semana_confirmados(b, leida), *(b.semana(c, casos[c]) for c in lugares), *b.avance(casos["PE"]),
              b.cambio("PE", casos["PE"], id_="leptospirosis-se-cambio"), *hospital(b, leida, ["PE"])]
     return Lectura(filas, b.hasta, (len(departamentos()), len(leida.tablas["casos"])), b.atrasado, dichos)
 

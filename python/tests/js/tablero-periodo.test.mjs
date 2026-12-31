@@ -11,7 +11,7 @@ import { conPeriodo, numeroEn } from '../../../public/assets/js/tablero/periodo-
 import { enSuPeriodo } from '../../../public/assets/js/tablero/periodo-filas.js';
 import { medidaDe } from '../../../public/assets/js/tablero/medidas.js';
 import { hechosEn, PERIODOS, tramoDe, tramoEn } from '../../../public/assets/js/tablero/periodo.js';
-import { serieDe } from '../../../public/assets/js/tablero/serie.js';
+import { crecimiento, desdeInicio, reciente, serieDe, sinPerdidas, sumaSeries } from '../../../public/assets/js/tablero/serie.js';
 
 const AHORA = Date.parse('2026-12-29T17:00:00Z');
 const PAIS = { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' };
@@ -34,11 +34,51 @@ test('el dengue suma sus semanas desde el 1 de noviembre, y cambia solo con las 
   const { temporada, mes, semana } = enCada('dengue', dengue());
   assert.equal(temporada.grande, '120.850'); // 9784+11491+13415+16062+19378+21590 completas, y 21620+7510 que pueden subir
   assert.match(temporada.velocidad, /^\+89\.989 \(\+5199 %\) vs\. 2025, al 12 dic$/); // 91720 contra 1731: lo que puede subir no entra
-  assert.equal(temporada.acumulado, '1 nov–26 dic');
+  assert.equal(temporada.acumulado, '1 nov–26 dic; parcial');
   assert.equal(mes.grande, '70.445'); // 13415+16062+19378+21590
   assert.equal(mes.velocidad, '+34.838 (+98 %) vs. 4 sem. antes'); // antes, 6679+7653+9784+11491 = 35607
   assert.equal(semana.grande, '21.590');
   assert.equal(semana.velocidad, '+2212 (+11 %) vs. sem. antes');
+});
+
+/** Dos semanas de noviembre que la sala dejó de mostrar a medio completar, como le pasará en enero a las del 13 y del 20 de diciembre. */
+const conPerdidas = (perdidas) => ({ ...DENGUE, valores: DENGUE.valores.map((v, k) => (k === 5 || k === 6 ? null : v)), perdidas });
+const SON = ['2026-11-15', '2026-11-22'];
+
+test('sin las semanas perdidas hay total desde noviembre, dice cuáles faltan y se compara sin ellas', () => {
+  const { temporada, mes } = enCada('dengue', dengue(conPerdidas(SON)));
+  assert.equal(temporada.grande, '91.373'); // 120850 − 13415 − 16062
+  assert.equal(temporada.acumulado, '1 nov–26 dic; parcial; sin contar 15–28 nov');
+  assert.match(temporada.velocidad, /^\+61\.148 \(\+5584 %\) vs\. 2025, al 12 dic$/); // 62243 contra 1731 − 300 − 336 = 1095
+  assert.match(temporada.semaforo.dice, /sin contar 15–28 nov/);
+  assert.equal(mes.soloHoy, true, 'un mes sin dos de sus semanas ya no es un mes');
+  assert.equal(enCada('dengue', dengue(conPerdidas([SON[0]]))).temporada.soloHoy, true, 'la otra falta y nadie dijo por qué');
+});
+
+test('el ritmo se divide entre las semanas que se contaron, y dos huecos separados se nombran aparte', () => {
+  const lee = (serie) => tramoDe(serieDe({ serie: true }, dengue(serie)), 'temporada');
+  assert.equal(lee(conPerdidas(SON)).semanas, 4);
+  assert.equal(lee(DENGUE).nota, undefined);
+  const sueltas = { ...DENGUE, valores: DENGUE.valores.map((v, k) => (k === 4 || k === 6 ? null : v)), perdidas: ['2026-11-08', '2026-11-22'] };
+  assert.equal(lee(sueltas).nota, 'sin contar 8–14 nov ni 22–28 nov');
+  assert.equal(lee({ ...DENGUE, perdidas: SON }).valor, 120850, 'una semana con número cuenta, aunque la lista la nombre');
+});
+
+test('las muertes y los hospitalizados también dicen qué semanas no cuentan', () => {
+  const muertes = fila('dengue-muertes', 'salud', 'personas', 300, { serie: { ...conPerdidas(SON), valores: [1, 1, 1, 9, 9, null, null, 9, 9, 9, 9] } });
+  assert.match(enCada('dengue', dengue(), muertes).temporada.fallecidos.resto, /^sin contar 15–28 nov; incluye/);
+  const hospital = fila('dengue-hospital-se', 'salud', 'personas', 90, { serie: conPerdidas(SON) }), filas = filasDe(dengue(), hospital);
+  assert.match(enSuPeriodo(filas.flatMap((f) => f.lista).filter((i) => i.familia === 'dengue-hospital-se'), filas, 'temporada'), /^91\.373 en total, 1 nov–26 dic; sin contar 15–28 nov; \+61\.148/);
+});
+
+test('dos departamentos con perdidas distintas se suman sin ninguna de las dos, y un hueco por pocos casos no se perdona', () => {
+  const con = (k, mas) => serieDe({ serie: true }, dengue({ ...DENGUE, valores: DENGUE.valores.map((v, n) => (n === k || n === mas ? null : 10)), perdidas: [SON[k - 5]] }));
+  const junta = sumaSeries([con(5), con(6)]);
+  assert.deepEqual(junta.perdidas, SON);
+  assert.equal(tramoDe(junta, 'temporada').valor, 120); // 6 semanas de 2 × 10
+  assert.ok(tramoDe(sumaSeries([con(5), con(6, 7)]), 'temporada').falta, 'la del 29 de noviembre tuvo menos de 5 y nadie la perdió');
+  assert.equal(sinPerdidas(junta, '2026-11-01').corta.haceUnAno.length, 9);
+  for (const mide of [(s) => reciente(s, 4), (s) => crecimiento(s, 2), desdeInicio]) assert.ok(mide(junta).falta, 'sin decir cuáles faltan, no hay número');
 });
 
 test('el color sigue al periodo que se mira', () => {
@@ -106,7 +146,8 @@ test('65 registros de una sola falla cuentan en el total, y el cambio se mide si
   const { semana } = enCada('luz', luz({ ...SEMANA_DE_LUZ, juntos: [{ dia: '2026-12-26', cuantos: 65 }] }));
   assert.equal(semana.grande, '205'); // 6 × 20 + 85
   assert.equal(semana.velocidad, '0 (0 %) vs. sem. antes, sin la falla del 26 dic'); // 140 contra 140
-  assert.match(semana.extra, /65 son de una sola falla, 26 dic/);
+  assert.match(semana.extra, /65 de una falla/);
+  assert.match(semana.largo, /65 son de una sola falla, 26 dic/, 'qué día fue lo dice su ventana');
   assert.match(semana.que, /registros/);
   const sinDecirlo = enCada('luz', luz(SEMANA_DE_LUZ)).semana;
   assert.equal(sinDecirlo.velocidad, '+65 (+46 %) vs. sem. antes');
@@ -116,7 +157,7 @@ test('una falla de la semana de antes tampoco hace parecer que ahora mejora', ()
   const { semana } = enCada('luz', luz({ ...SEMANA_DE_LUZ, valores: dias(31, (k) => (k === 20 ? 85 : 20)), juntos: [{ dia: '2026-12-18', cuantos: 65 }] }));
   assert.equal(semana.grande, '140');
   assert.equal(semana.velocidad, '0 (0 %) vs. sem. antes, sin la falla del 18 dic');
-  assert.doesNotMatch(semana.extra, /una sola falla/);
+  assert.doesNotMatch(`${semana.extra} ${semana.largo}`, /una( sola)? falla/);
 });
 
 test('una tabla que se quedó atrás dice hasta qué día cuenta, y con un mes de atraso ya no da un total', () => {
@@ -140,6 +181,7 @@ test('en un renglón, el cambio dice que no cuenta la falla', () => {
   const { semana, temporada } = enCada('luz', luz({ ...SEMANA_DE_LUZ, valores: dias(31, (k) => (k === 28 ? 95 : 20)), juntos: [{ dia: '2026-12-26', cuantos: 65 }] }));
   assert.equal(semana.breve, '+7 % sin contar 65 de una falla'); // 150 contra 140
   assert.equal(temporada.breve, 'desde 28 nov · 65 de una falla');
+  assert.equal(semana.sinFalla, '+7 % vs. sem. antes sin 65 de una falla', 'en la tarjeta también dice con qué se compara');
 });
 
 test('en la sala, un periodo dice qué sigue siendo del año, y solo eso', async () => {
@@ -228,10 +270,11 @@ test('lo que hay que saber de un número no se pierde al mirar un periodo: qué 
 test('una falla que empezó antes de medianoche es una sola, y dos fallas seguidas siguen siendo dos', () => {
   const con = (juntos) => enCada('luz', luz({ desde: '2026-11-28', dias: 1, valores: dias(31, (k) => 20 + (juntos.find((j) => j.dia === `2026-12-${String(k - 2).padStart(2, '0')}`)?.cuantos || 0)), juntos })).semana;
   const una = con([{ dia: '2026-12-25', cuantos: 1 }, { dia: '2026-12-26', cuantos: 65 }]);
-  assert.match(una.extra, /^66 son de una sola falla, 26 dic$/);
+  assert.match(una.extra, /^66 de una falla$/);
+  assert.match(una.largo, /66 son de una sola falla, 26 dic/);
   assert.equal(una.breve, '0 % sin contar 66 de una falla', 'la resta sigue siendo por día: quedan 140 contra 140');
   assert.match(una.velocidad, /, sin la falla del 26 dic$/);
-  assert.match(con([{ dia: '2026-12-25', cuantos: 12 }, { dia: '2026-12-26', cuantos: 11 }]).extra, /^23 son de una sola falla, 25 dic$/);
+  assert.match(con([{ dia: '2026-12-25', cuantos: 12 }, { dia: '2026-12-26', cuantos: 11 }]).largo, /23 son de una sola falla, 25 dic/);
   assert.match(con([{ dia: '2026-12-25', cuantos: 30 }, { dia: '2026-12-26', cuantos: 65 }]).breve, /95 de 2 fallas/);
   assert.match(con([{ dia: '2026-12-23', cuantos: 40 }, { dia: '2026-12-26', cuantos: 65 }]).breve, /105 de 2 fallas/);
 });

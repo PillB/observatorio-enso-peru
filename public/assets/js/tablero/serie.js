@@ -4,8 +4,9 @@
 //
 // ``incompletos`` son los últimos períodos que todavía pueden subir, porque faltan notificaciones. Lo dice el lector de la fuente. El
 // crecimiento los deja fuera: el 28 de diciembre de 2026, contar la semana del 13 al 19 daba +21,9 % de dengue en 2 semanas, y sin ella era
-// +39 %. ``haceUnAno``, si viene, son los valores de las mismas semanas epidemiológicas del año anterior. Si la fuente no dice cuántos son, no hay crecimiento: suponer que ninguno sería volver a ese error.
-import { sonPocos } from './capas.js';
+// +39 %. ``haceUnAno``, si viene, son los valores de las mismas semanas epidemiológicas del año anterior.
+// ``perdidas``, si viene, son los primeros días de los períodos que su fuente dejó de mostrar a medio completar: ya nadie los sabrá, y un total puede darse sin ellos si lo dice. Si la fuente no dice cuántos son, no hay crecimiento: suponer que ninguno sería volver a ese error.
+import { sonPocos } from './cifras.js';
 import { DIA, fechaCorta, ms, sumaDias } from './tiempo.js';
 
 /** Desde cuándo se cuenta la temporada: el primer día de la semana epidemiológica 44. */
@@ -34,6 +35,9 @@ export function cerrada(serie) {
 const esFecha = (d) => /^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(Date.parse(d)) && sumaDias(d, 0) === d;
 const sonValores = (l) => Array.isArray(l) && l.length > 0 && l.every((v) => v === null || (Number.isFinite(v) && v >= 0));
 const seEntiende = (s) => esFecha(s.desde) && [1, 7].includes(s.dias) && sonValores(s.valores);
+/** Los períodos perdidos de verdad: con su fecha en la historia y sin número. */
+const perdidasDe = ({ perdidas, ...s }) => (Array.isArray(perdidas) ? s.valores.map((v, k) => (v === null ? sumaDias(s.desde, k * s.dias) : '')).filter((d) => d && perdidas.includes(d)) : []);
+const conPerdidas = (perdidas) => (perdidas.length ? { perdidas } : {});
 /** Una historia que se quedó atrás no dice qué pasa ahora, aunque la última cifra sea de hoy. */
 const DIAS_AL_DIA = 28;
 /** Termina después que el dato, con un día de margen por la hora de Lima: la fecha está mal. */
@@ -47,8 +51,8 @@ export function serieDe(m, i) {
   if (!i?.serie) return i && sonPocos(i) ? SON_POCOS : SIN_SERIE;
   if (!seEntiende(i.serie) || esFutura(i.serie, i)) return { falta: 'Su historia por semana llegó mal escrita y no se usa' };
   if (esVieja(i.serie, i)) return { falta: `Su historia por semana se quedó en el ${fechaCorta(hastaDe(i.serie))}` };
-  const { haceUnAno, ...serie } = i.serie;
-  return { ...serie, promedio: m.serie === 'promedio', ...(sonValores(haceUnAno) && haceUnAno.length === serie.valores.length && { haceUnAno }) };
+  const { haceUnAno, perdidas: _, ...serie } = i.serie;
+  return { ...serie, ...conPerdidas(perdidasDe(i.serie)), promedio: m.serie === 'promedio', ...(sonValores(haceUnAno) && haceUnAno.length === serie.valores.length && { haceUnAno }) };
 }
 
 /** La de un departamento, con las mismas semanas que la del país y las mismas por completar. Una fuente puede adelantarle una semana a unos
@@ -79,8 +83,17 @@ export function sumaSeries(series) {
   const otra = (s) => ['desde', 'dias', 'incompletos'].some((k) => s[k] !== una[k]) || s.valores.length !== una.valores.length;
   if (series.slice(1).some(otra)) return { falta: 'No llegaron las mismas semanas de todos los que eligió' };
   const junta = (cual) => una[cual].map((_, k) => (series.some((s) => s[cual][k] === null) ? null : suma(series.map((s) => s[cual][k]))));
-  const { haceUnAno, ...sola } = una;
-  return { ...sola, valores: junta('valores'), ...(series.every((s) => s.haceUnAno) && { haceUnAno: junta('haceUnAno') }) };
+  const { haceUnAno, perdidas: _, ...sola } = una;
+  return { ...sola, ...conPerdidas([...new Set(series.flatMap((s) => s.perdidas || []))].sort()), valores: junta('valores'), ...(series.every((s) => s.haceUnAno) && { haceUnAno: junta('haceUnAno') }) };
+}
+
+/** {corta, fuera}: la serie sin los períodos que se perdieron desde ``desde``, tampoco los del año pasado, y cuáles son. Sus fechas ya no corren seguidas: sirve
+ * para sumar y para comparar, no para decir hasta cuándo llega. */
+export function sinPerdidas(serie, desde) {
+  const fuera = (serie.perdidas || []).filter((d) => d >= desde), { haceUnAno } = serie;
+  if (!fuera.length) return { corta: serie, fuera };
+  const quedan = (l) => l.filter((_, k) => !fuera.includes(sumaDias(serie.desde, k * serie.dias)));
+  return { corta: { ...serie, valores: quedan(serie.valores), ...(haceUnAno && { haceUnAno: quedan(haceUnAno) }) }, fuera };
 }
 
 // --- Sus cuentas ---------------------------------------------------------------------------------------------------------------------

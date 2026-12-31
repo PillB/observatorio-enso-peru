@@ -103,10 +103,33 @@ const RAROS = {
   sede: (r) => (r.clientesDia > MUCHOS_CLIENTES ? [mira('clientesDia', `${r.clientesDia} clientes por día son muchos para una sede.`)] : []),
 };
 
-/** Lo raro de un registro que ya pasó las reglas: se enseña una vez y la persona decide. No es una falla. */
-export function avisosDe(tipo, r, { sedes = [], ahora = ahoraZ() } = {}) {
-  const viejo = Date.parse(ahora) - Date.parse(r.corte) > 7 * DIA_MS ? [mira('corte', `Hora del dato: ${cuando(r.corte, ahora)}, hace más de una semana.`)] : [];
-  return [...(RAROS[tipo] || (() => []))(r, { sedes, ahora }), ...viejo];
+const ABIERTO_MS = 3600e3; // provisional: un formulario abierto más que esto pudo llenarse con lo de antes
+
+/** La hora del dato: de hace mucho, de antes de lo que ya está guardado, o puesta sola en un formulario que quedó abierto. */
+function horaRara({ corte }, { ahora, antes, abrio }) {
+  const van = Date.parse(ahora) - Date.parse(corte);
+  return [
+    van > 7 * DIA_MS && `Hora del dato: ${cuando(corte, ahora)}, hace más de una semana.`,
+    antes && Date.parse(antes) - Date.parse(corte) > RELOJ_MS
+      && `Ya hay un dato más nuevo, de ${cuando(antes, ahora)}. El suyo es de ${cuando(corte, ahora)}: quedará solo en el historial y no cambia lo que se ve.`,
+    corte === ahora && Date.parse(ahora) - Date.parse(abrio) > ABIERTO_MS
+      && `Abrió este formulario ${cuando(abrio, ahora)} y se guardará con la hora de ahora. Si lo que escribió se supo antes, cambie la hora del dato.`,
+  ].filter(Boolean).map((mensaje) => mira('corte', mensaje));
+}
+
+/**
+ * Lo raro de un registro que ya pasó las reglas: se enseña una vez y la persona decide. No es una falla.
+ *   antes: la hora del dato guardado, si había; abrio: cuándo se abrió el formulario
+ */
+export function avisosDe(tipo, r, { sedes = [], ahora = ahoraZ(), antes = null, abrio = ahora } = {}) {
+  return [...(RAROS[tipo] || (() => []))(r, { sedes, ahora }), ...horaRara(r, { ahora, antes, abrio })];
+}
+
+/** Lo que se agrega a «Guardado» cuando `n` de `total` no cambiaron lo que se ve. */
+export function enHistorial(n, total) {
+  if (!n) return '';
+  return total === 1 ? ' Quedó solo en el historial: ya había un dato más nuevo, y ese es el que se ve.'
+    : ` ${n} de ${total} ${n === 1 ? 'quedó' : 'quedaron'} solo en el historial: ya había un dato más nuevo, y ese es el que se ve.`;
 }
 
 // --- Historial ------------------------------------------------------------------------------------------------------------

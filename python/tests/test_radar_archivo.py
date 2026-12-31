@@ -244,6 +244,23 @@ def test_sin_indice_se_rehace_leyendo_los_archivos(archivo):
     otro.cierra()
 
 
+def test_un_indice_rehecho_no_inventa_cuando_llego_cada_imagen(archivo):
+    for h in horas(DIA, 6):
+        pone(archivo, h)
+    archivo.no_esta("PIU", DIA + timedelta(minutes=5), DESPUES)
+    sabia = {h: h + timedelta(minutes=7) for h in horas(DIA, 6)}
+    assert archivo.bajadas("PIU") == sabia
+    todo_empacado(archivo)
+    assert archivo.bajadas("PIU") == sabia, "empacar no olvida la hora"
+    archivo.cierra()
+    (archivo.raiz / "indice.sqlite").unlink()
+    otro = ra.Archivo(archivo.raiz)
+    assert otro.rehace() == 1
+    pone(otro, DIA + timedelta(hours=7))
+    assert otro.bajadas("PIU") == {DIA + timedelta(hours=7): DIA + timedelta(hours=7, minutes=7)}
+    otro.cierra()
+
+
 def test_un_corte_despues_de_empacar_no_deja_la_imagen_dos_veces(archivo):
     png = pone(archivo, DIA)
     todo_empacado(archivo)

@@ -2,7 +2,8 @@
 //
 // `registros` solo se agrega: dos disparadores rechazan UPDATE y DELETE, así que ni un error del código cambia lo que
 // alguien dijo. La salud del personal va aparte, en `registros_salud`, porque esa sí se borra a los 90 días.
-// `vigentes` guarda la última revisión de cada registro para no recorrer el historial en cada lectura.
+// `vigentes` guarda la revisión que vale de cada registro, para no recorrer el historial en cada lectura: la última que se escribió,
+// salvo que fuera de una hora anterior a la que ya valía (tablero-registros.js).
 //
 // Lo inventado (demo) y lo real no se mezclan: `demo` es parte de la clave de cada tabla.
 //
@@ -22,6 +23,11 @@ const REVISIONES = `(n INTEGER PRIMARY KEY AUTOINCREMENT, demo INTEGER NOT NULL,
 export const SOLO_DEL_PANEL = `CREATE TRIGGER IF NOT EXISTS sesiones_solo_del_panel BEFORE INSERT ON sesiones
      WHEN NEW.role NOT LIKE 'panel:%' AND NEW.role NOT LIKE 'rescate:%' AND EXISTS (SELECT 1 FROM cuentas WHERE usuario = NEW.username)
      BEGIN SELECT RAISE(ABORT, 'la cuenta se maneja desde la consola'); END`;
+
+/** Los pedidos de datos del último día (tablero-actualizacion.js). Las horas van en milisegundos. Va aparte porque también la crea la
+ * limpieza: en una base de antes, borrar de una tabla que no existe haría fallar la limpieza entera. */
+export const ACTUALIZACIONES = `CREATE TABLE IF NOT EXISTS actualizaciones (n INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL, en INTEGER NOT NULL,
+     estado TEXT NOT NULL, hacia INTEGER, hasta INTEGER NOT NULL, antes INTEGER NOT NULL)`;
 
 const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS registros ${REVISIONES}`,
@@ -59,6 +65,7 @@ const ESQUEMA = [
   'CREATE TABLE IF NOT EXISTS cuentas_guardia (uno INTEGER PRIMARY KEY, administran INTEGER NOT NULL CHECK (administran > 0))',
   'CREATE TABLE IF NOT EXISTS invitaciones (usuario TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, vence_en TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS vistos (token_hash TEXT NOT NULL, que TEXT NOT NULL, PRIMARY KEY (token_hash, que)) WITHOUT ROWID',
+  ACTUALIZACIONES,
   'CREATE INDEX IF NOT EXISTS auditoria_evento ON auditoria (event, username, at)',
   'CREATE INDEX IF NOT EXISTS auditoria_usuario ON auditoria (username, id)',
   'CREATE INDEX IF NOT EXISTS auditoria_sobre ON auditoria (item_id, id)',
@@ -112,6 +119,13 @@ export async function leerVigentes(db, demo, tipo = null) {
     ? db.prepare('SELECT tipo, id, rev, corte, autor, confirmaciones, cuerpo FROM vigentes WHERE demo = ? AND tipo = ? ORDER BY id').bind(demo, tipo)
     : db.prepare('SELECT tipo, id, rev, corte, autor, confirmaciones, cuerpo FROM vigentes WHERE demo = ? ORDER BY tipo, id').bind(demo);
   return (await q.all()).results;
+}
+
+/** Lo último que se escribió de cada uno, valga o no: dos búsquedas por su índice (demo, id, rev) y no todo el historial. */
+export async function leerUltimas(db, demo, tipo, ids) {
+  const tabla = tablaDe(tipo);
+  return (await db.prepare(`SELECT r.id, r.rev, r.corte, r.autor, r.cuerpo FROM json_each(?2) j CROSS JOIN ${tabla} r
+    ON r.demo = ?1 AND r.id = j.value AND r.rev = (SELECT MAX(x.rev) FROM ${tabla} x WHERE x.demo = ?1 AND x.id = j.value)`).bind(demo, JSON.stringify(ids)).all()).results;
 }
 
 // Se parte de `vigentes` y se busca cada revisión por su índice (demo, id, rev): recorrer todo el historial gastaría el

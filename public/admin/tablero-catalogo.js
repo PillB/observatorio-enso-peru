@@ -91,7 +91,7 @@ export async function abreCatalogo(raiz, cx, vigentes, { termina, vuelve }) {
     ev.preventDefault();
     guardar.disabled = true;
     try {
-      const yaEstaba = await enviar(cx, 'sede', listas.map((f) => ({ expectedRev: f.rev, registro: f.registro })));
+      const { ya: yaEstaba } = await enviar(cx, 'sede', listas.map((f) => ({ expectedRev: f.rev, registro: f.registro })));
       termina(`${yaEstaba ? 'El catálogo ya estaba guardado' : 'Catálogo guardado'}: ${listas.length} ${listas.length === 1 ? 'sede' : 'sedes'}.`);
     } catch (e) {
       alFallar(e);

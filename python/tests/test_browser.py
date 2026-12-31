@@ -348,6 +348,8 @@ def test_map_animation_and_table(site, page):
     go(page, base, "mapa")
     page.wait_for_selector("#map-svg svg")
     assert page.locator("#map-svg .land").count() == 1, "el mapa debe tener costa"
+    transparencia = page.locator("#map-svg .region").evaluate_all("l => l.map((x) => x.getAttribute('fill-opacity'))")
+    assert len(transparencia) == 4 and len(set(transparencia)) == 1, "Niño 3.4 mezclaba su color con el de las cajas de abajo y no era el de la leyenda"
     first = page.locator("#map-date").inner_text()
     page.locator("#map-range").fill("0")
     assert page.locator("#map-date").inner_text() != first

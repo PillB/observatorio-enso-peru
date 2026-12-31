@@ -130,7 +130,7 @@ def test_sin_edicion_ninguna_dice_por_que(tmp_path):
 
 
 def test_la_corrida_de_cada_hora_publica_lo_que_dejo_la_aparte(tmp_path):
-    assert _baja(tmp_path)[1] == {k: v for k, v in json.loads((FIXTURES / "estado-inicial.json").read_text()).items() if k != "avisos"}
+    assert _baja(tmp_path)[1] == {k: v for k, v in json.loads((FIXTURES / "estado-inicial.json").read_text()).items() if k == "cdc-leptospirosis"}
     (tmp_path / "estado.json").write_text('{"avisos": {}}')
     a = ["--out", str(tmp_path / "doc.json"), "--fixtures", str(FIXTURES), "--corte", AHORA, "--estado", str(tmp_path / "estado.json")]
     valores = []

@@ -653,7 +653,10 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
   está puesto se baja una imagen cada 10 minutos de esos dos radares aunque no llueva: unos 235 MB en un día seco. Lo viejo se recupera aparte, hasta 130 MB
   al día. A los 300 MB en 24 horas se dejan las demás imágenes de lluvia, a los 350 MB lo viejo, y a los 420 MB sigue con una por media hora. Por eso conviene
   ponerlo cuando `radar_senamhi.py --estado` diga que ya se recuperó lo de los últimos días y no que conviene esperar. `--estado` dice de cuándo es lo último que se envió, y `--quitar`
-  lo saca y deja las bajadas como estaban.
+  lo saca y deja las bajadas como estaban. Para una prueba, `--instalar --hasta 2027-01-13T10:00` (hora de esa computadora): a esa hora no envía más y se quita
+  solo. Si estaba apagada o dormida, es lo primero que hace al volver.
+- **Si la Mac se reinicia,** las tareas de radar y de tormentas vuelven solas cuando esa persona inicia sesión, no antes: con FileVault el disco sigue cerrado hasta que se escribe la clave.
+  En las máquinas de GitHub se prueba sacando la tarea y cargándola otra vez, que es lo que hace macOS al iniciar sesión. No es un reinicio de verdad.
 - **Dónde queda.** `~/Library/Application Support/ObservatorioENSO/radar`, fuera de la carpeta del recolector, porque ACTUALIZAR
   reemplaza ese código: `imagenes/`, `paquetes/`, `indice.sqlite` (qué hay, su huella, cuánta lluvia dibuja y dónde está),
   `registro/` (qué pasó en cada vuelta, 90 días) y `estado.json`. Las horas son UTC.

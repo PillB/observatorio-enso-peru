@@ -73,6 +73,10 @@ NO_SON_LISTA = {
     "lib/urgencias.js": {"t.slice(0, 2)": "las dos primeras palabras de la pregunta"},
     "lib/lista.js": {"lista.slice(0, tope)": "es ``corta``: devuelve cuántos faltan"},
     "lib/zones.js": {"c.slice(0, digits)": "código UBIGEO"},
+    "tablero/publico/alimentos-ficha.js": {"dia.slice(0, 4)": "el año de una fecha", "l.slice(0, MUEVEN)": "«3 de 7»: la línea dice cuántos hay y la lista de abajo los trae todos"},
+    "tablero/publico/alimentos-vistas.js": {
+        "empuja.slice(0, 2)": "los dos tras «Mayor incidencia en el alza»; la nota lista todos los alimentos de la suma", "doc).slice(0, 1)": "la primera tarjeta es del que más sube, y dentro nombra a los demás",
+        "alimentos.slice(0, 1)": "una tarjeta para el básico en riesgo; los otros van en «También»", "l.slice(0, 3)": "la sección plegada, que se abre con la lista entera"},
     "tablero/tormentas/lugares.js": {"'').slice(0, 80)": "el largo de un nombre escrito por la persona"},
     "tablero/tormentas/mapa.js": {"tormentas.slice(0, CON_RECORRIDO)": "las flechas de las tormentas más grandes; el mapa pinta todas"},
     "zona.js": {"out.slice(0, n)": "los distritos más cercanos que se piden",

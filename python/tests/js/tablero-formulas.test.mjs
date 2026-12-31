@@ -837,7 +837,7 @@ test('que la última semana tenga menos de 5 no impide comparar las semanas comp
 
 test('cuánto creció dice hasta qué día, que no es el de la semana del renglón, y no se afirma un cambio con pocos casos', () => {
   const de = (valores) => { const con = filas(SEMANAL('PE', valores, { serie: { desde: '2026-11-01', dias: 7, valores, incompletos: 1 } })), x = cincoTemas(con)[0].numeros.find((y) => y.id === 'dengue'); return ritmoDe({ ...x, cambio: null }, con, [{ ...CORTE, minimo: 30 }]); };
-  assert.deepEqual(de([100, 100, 100, 100, 200, 200, 50]), { velocidad: 'subió 100 % en 2 sem al 12 dic', acumulado: '850 desde nov' });
+  assert.deepEqual(de([100, 100, 100, 100, 200, 200, 50]), { velocidad: 'subió 100 % en 2 sem al 12 dic', acumulado: '1 nov–19 dic; parcial' });
   assert.equal(de([100, 100, 100, 100, 100, 100, 50]).velocidad, 'sin cambio en 2 sem al 12 dic');
   assert.equal(de([10, 10, 10, 10, 20, 20, 50]).velocidad, '', 'antes hubo 20: el semáforo tampoco dice que creció');
 });

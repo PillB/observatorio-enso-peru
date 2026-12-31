@@ -111,11 +111,17 @@ export function readUsers(secret, rol) {
 
 // --- Solicitudes ---------------------------------------------------------------------
 
-/** Escrituras solo desde la propia consola: mismo origen y cuerpo JSON (protección contra CSRF). */
-export function checkWrite(request, url) {
+/** null si el pedido sale del propio sitio. */
+export function otherOrigin(request, url) {
   const origin = request.headers.get('Origin');
   const site = request.headers.get('Sec-Fetch-Site');
-  if (origin ? origin !== url.origin : site !== 'same-origin') return fail(403, 'Origen no permitido.');
+  return (origin ? origin !== url.origin : site !== 'same-origin') ? fail(403, 'Origen no permitido.') : null;
+}
+
+/** Escrituras solo desde la propia consola: mismo origen y cuerpo JSON (protección contra CSRF). */
+export function checkWrite(request, url) {
+  const otro = otherOrigin(request, url);
+  if (otro) return otro;
   if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) {
     return fail(415, 'Se espera JSON.');
   }

@@ -10,14 +10,14 @@ import { PASO, puntos } from './vias.js';
 
 const paso = (rango) => chip(`r${rango}`, PASO[rango]);
 const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
-const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+export const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 /** «hoy», «ayer», «8 dic» o, si ya casi pasó un año, «5 mar 2024». El reporte da el día del daño, no la hora. */
 function dia(t, ahora) {
   if (t === null) return 'sin fecha';
   const d = diaLima(t), hoy = diaLima(ahora);
   return { [hoy]: 'hoy', [sumaDias(hoy, -1)]: 'ayer' }[d] || `${fechaCorta(d)}${ahora - t > 300 * DIA ? ` ${d.slice(0, 4)}` : ''}`;
 }
-const desde = (x, ahora) => (x.desde === null ? 'sin fecha en el reporte' : x.incierta ? `con daño del ${dia(x.desde, ahora)} (no se sabe si cambió después)` : `desde ${/^\d/.test(dia(x.desde, ahora)) ? 'el ' : ''}${dia(x.desde, ahora)}`);
+export const desde = (x, ahora) => (x.desde === null ? 'sin fecha en el reporte' : x.incierta ? `con daño del ${dia(x.desde, ahora)} (no se sabe si cambió después)` : `desde ${/^\d/.test(dia(x.desde, ahora)) ? 'el ' : ''}${dia(x.desde, ahora)}`);
 const alterna = (x) => (x.alterna ? `Ruta alterna: ${x.alterna}` : x.rango === 3 ? 'El reporte no da ruta alterna' : '');
 
 // --- Resumen ------------------------------------------------------------------------------------------------------
