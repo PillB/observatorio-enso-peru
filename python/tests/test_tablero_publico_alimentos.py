@@ -15,6 +15,7 @@ import pytest
 from test_geo_console import _need_node
 from test_tablero_estilos import ESTILOS, MODOS
 from test_tablero_pantallas import JS, ROOT, expect, sitio  # noqa: F401
+from test_tablero_personal import dia_real  # noqa: F401
 from test_tablero_publico import CAJA, abre  # noqa: F401
 
 from tools import tablero_legible as legible
@@ -25,8 +26,9 @@ RUTA = "#/publico/alimentos"
 MENU = ["Cómo amaneció", "Alimentos", "Lo que viene", "Datos públicos"]
 
 
-def test_los_calculos_con_node():
-    r = subprocess.run([_need_node(), "--test", str(JS / "tablero-alimentos.test.mjs")], capture_output=True, text=True, timeout=120)
+@pytest.mark.parametrize("archivo", ["tablero-alimentos.test.mjs", "tablero-alimentos-senales.test.mjs"])
+def test_los_calculos_con_node(archivo):
+    r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-6000:] + r.stderr[-1000:]
 
 
@@ -305,3 +307,27 @@ def test_un_archivo_que_ya_no_cuadra_se_dice_y_no_se_dibuja(abre):  # noqa: F811
     page.reload()
     expect(page.locator("#publica")).to_contain_text("en Piura falta el precio o el cambio del mes de Papa")
     assert page.locator("[data-seccion=ali-alimentos]").count() == 0
+
+
+@pytest.mark.browser
+def test_los_iconos_se_quitan_y_vuelven_y_lo_que_no_se_leyo_se_dice(pagina, dia_real):  # noqa: F811
+    page = pagina()
+    page.route("**/api/tablero/publico", lambda r: r.fulfill(json=dia_real["externo"]))
+    page.reload()
+    page.locator(f"{CAJA} [data-vista=costo]").first.click()
+    iconos, casilla = page.locator(f"{CAJA} [data-seccion=ali-mapa] .ali-senal-via"), page.locator(f"{CAJA} [name=senales]")
+    expect(page.locator(f"{CAJA} .ali-leyenda")).to_contain_text("Vía nacional cerrada")
+    puestos = iconos.count()
+    assert puestos > 0
+    casilla.uncheck()
+    expect(iconos).to_have_count(0)
+    expect(casilla).to_be_focused()
+    casilla.check()
+    expect(iconos).to_have_count(puestos)
+    page.locator(f"{CAJA} [name=depto]").select_option("04")
+    expect(page.locator(f"{CAJA} .ali-que-mas h3")).to_have_text("Qué más pasa en Arequipa")
+    page.route("**/api/tablero/publico", lambda r: r.fulfill(status=500, body=""))
+    page.route("**/data/feed.json", lambda r: r.fulfill(status=500, body=""))
+    page.reload()
+    expect(page.locator(f"{CAJA} [data-seccion=ali-mapa] .tb-falta")).to_have_text("Sin dato ahora: vía cerrada, emergencia de combustible, huaico o río en rojo.")
+    assert page.locator(f"{CAJA} .ali-que-mas li").all_inner_texts()[0].endswith("s/d MTC")

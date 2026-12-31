@@ -11,6 +11,7 @@ import { cambio, comparar, deCuando, fuente, motivoDe, SIN } from './alimentos-f
 import { idsPuestos, numerosEn } from './alimentos-generales.js';
 import { alimentos, ast, envase } from './alimentos-tabla.js';
 import { capa, conjuntoDe, conRango, COSTO, CRITICO, cuesta, deCuanto, deQuienDepende, diaDe, DICHO, enConjunto, enCuantos, enLimite, laVista, lista, losDelLimite, lugar, MEDIDAS, medioDe, motivo, nivelConjunto, NOMBRE_COSTO, pct, porCiudad, precio, primeros, sinColor, sinCosto, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
+import { enMapa, enSuDepto, leyendaSenales } from './alimentos-senales.js';
 
 // --- Variaciones críticas -------------------------------------------------------------------------------------------------
 
@@ -107,11 +108,11 @@ const selector = (doc, v) => html`<label class="ali-elige">Ver en el mapa <selec
 
 function mapa(e) {
   const { doc, geo } = e, v = laVista(doc, e.elegida), c = capa(doc, v, e.marcado), [que, unidad] = titulo(doc, v);
-  const dibujo = geo.pais ? mapaPais(c, geo.pais) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). Las tablas están completas.` : 'Cargando el mapa…'}</p>`;
+  const dibujo = geo.pais ? mapaPais(c, geo.pais, '', e.sinSenales ? '' : enMapa(geo.pais, e.senales ?? {}, doc.cosechas, v)) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). Las tablas están completas.` : 'Cargando el mapa…'}</p>`;
   const alto = [...c.deptos].sort((a, b) => b[1].tramo - a[1].tramo)[0];
   return {
     junto: html`<span class="ali-mandos">${selector(doc, v)}${v.tipo === 'conjunto' && !e.marcado ? '' : html`<button type="button" class="tb-btn" data-vista="${COSTO}">Costo general</button>`}</span>`,
-    cuerpo: html`<h3 class="ali-capa">${que}</h3><p class="tb-nota">${unidad}</p><div class="tb-mapa-caja${deCinco(v)}">${dibujo}</div>${leyenda(v)}<p class="tb-nota">${NOTA[v.tipo](doc, v)}</p>${porque(doc, sinColor(doc, v))}`,
+    cuerpo: html`<h3 class="ali-capa">${que}</h3><p class="tb-nota">${unidad}</p><div class="tb-mapa-caja${deCinco(v)}">${dibujo}</div>${leyenda(v)}${leyendaSenales(e, v)}<p class="tb-nota">${NOTA[v.tipo](doc, v)}</p>${porque(doc, sinColor(doc, v))}`,
     resumen: () => (alto ? [[DEP_NAMES[alto[0]], alto[1].dice]] : [['Sin dato', que]]),
   };
 }
@@ -134,12 +135,13 @@ const produccion = (p) => (p ? html`<p>En conjunto, <b>${cambio(p.cambio, -1)}</
 
 /** Lo primero que se lee de un departamento: si comer lo básico cuesta más, y en qué nivel está. */
 const resumenDe = (d, doc) => (d.conjunto ? `Costo de alimentos básicos: ${pct(d.conjunto.cambio)} ${dice(doc).enEl}, ${DICHO[nivelConjunto(d.conjunto)]}${enLimite(d.conjunto) ? `, en el límite: ${pct(d.conjunto.otraFuente, 1)} con los precios diarios del SISAP` : ''}. ${cuesta(d.conjunto, dice(doc))}.` : `Sin nivel: ${motivo(d)}. No significa que esté estable.`);
-export function departamento({ doc, depto, ahora }) {
+export function departamento({ doc, depto, ahora, senales = {} }) {
   const d = doc.departamentos.find((x) => x.codigo === depto), orden = [...doc.departamentos].sort((a, b) => DEP_NAMES[a.codigo].localeCompare(DEP_NAMES[b.codigo], 'es'));
   return html`<header class="ali-cab"><h2 tabindex="-1">${DEP_NAMES[depto]}</h2><label>Departamento <select name="depto">${orden.map((x) => html`<option value="${x.codigo}" ${x === d ? html`selected` : ''}>${DEP_NAMES[x.codigo]}</option>`)}</select></label>
     <span class="tb-nota">${resumenDe(d, doc)}</span></header>
     <div class="ali-fichas"><section class="tb-panel ali-ficha"><h3>Precio al consumidor de los alimentos</h3>${precios(doc, d)}<p class="tb-pie">${deCuando(doc, 'precio', ahora)}. Carnes y leche: ${deCuando(doc, 'carnes', ahora)}${d.hasta ? html`. <b>En ${DEP_NAMES[depto]}, ${ultimoPrecio(d)}</b>` : ''}</p></section>
-    <section class="tb-panel ali-ficha"><h3>Producción agrícola de alimentos</h3>${produccion(d.produccion)}<p class="tb-pie">${deCuando(doc, 'produccion', ahora)}</p></section></div>`;
+    <section class="tb-panel ali-ficha"><h3>Producción agrícola de alimentos</h3>${produccion(d.produccion)}<p class="tb-pie">${deCuando(doc, 'produccion', ahora)}</p></section>
+    ${enSuDepto({ doc, depto, senales, ahora })}</div>`;
 }
 
 // --- Cómo se calcula ----------------------------------------------------------------------------------------------------------
