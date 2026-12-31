@@ -71,6 +71,10 @@ function marca(x, ahora) {
   return html`<span class="tb-giro tb-giro-${g.tono} tb-giro-${grado}" role="img" aria-label="${todo}" title="${todo}">${g.signo}${esPersonalizado(x) && cifraObservada(x.cambio) ? html` <span class="tb-giro-cifra">${cifraObservada(x.cambio)}</span>` : ''}</span>`;
 }
 const sinPronostico = (detalle) => ({ breve: 'Pronóstico: datos insuficientes', detalle });
+function presentaPronostico(p) {
+  const cifra = fmtNumber(p.valor, p.promedio ? 1 : 0), fecha = `${fechaCorta(p.desde)}–${fechaCorta(p.hasta)}`;
+  return { breve: `Próx. sem. ≈ ${cifra}${p.unidad === '%' ? ' %' : ''}`, detalle: `${fecha} (${p.promedio ? 'promedio' : 'total'}${p.unidad ? ', ' + p.unidad : ''}); ${p.modelo}; corte ${fechaCorta(p.corte)}. MAE de validación ${fmtNumber(p.mae, 1)}; ingenuo ${fmtNumber(p.maeIngenuo, 1)}; ${p.origenes} orígenes. Estimación estadística, no aviso oficial.` };
+}
 /** Un pronóstico estadístico no es un aviso oficial ni cambia la bandera. Su unidad
  * es la misma de su serie; con una vista acumulada sigue diciendo «semana». */
 function textoPronostico(x, ahora, detalle = false) {
@@ -78,8 +82,7 @@ function textoPronostico(x, ahora, detalle = false) {
   if (!x.seriePronostico) return sinPronostico('Sin historia comparable de esta medida para validar un pronóstico semanal. Se reevalúa al actualizar los datos.');
   const p = pronosticoSemanal(x.seriePronostico, ahora);
   if (p.falta) return sinPronostico(p.falta);
-  const cifra = fmtNumber(p.valor, p.promedio ? 1 : 0), fecha = `${fechaCorta(p.desde)}–${fechaCorta(p.hasta)}`;
-  return { breve: `Próx. sem. ≈ ${cifra}${p.unidad === '%' ? ' %' : ''}`, detalle: `${fecha} (${p.promedio ? 'promedio' : 'total'}${p.unidad ? ', ' + p.unidad : ''}); ${p.modelo}; corte ${fechaCorta(p.corte)}. MAE de validación ${fmtNumber(p.mae, 1)}; ingenuo ${fmtNumber(p.maeIngenuo, 1)}; ${p.origenes} orígenes. Estimación estadística, no aviso oficial.` };
+  return presentaPronostico(p);
 }
 function notaPronostico(x, ahora) {
   const p = textoPronostico(x, ahora, true);
