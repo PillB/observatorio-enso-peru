@@ -123,3 +123,14 @@ test('lo que dice cada reporte tiene su texto, y un visor lo avisa', () => {
   assert.match(t['precio-papa'], /4,33.*30 de diciembre.*varios días/);
   for (const [id, x] of Object.entries(d.fichas)) assert.ok(fuentes().fichas[id], id) || assert.ok(!x.enlace || fuentes().fichas[id].includes(x.enlace), id);
 });
+
+test('la página de verdad tiene todos los arreglos, una fuente por ficha y sus capturas adentro', () => {
+  const html = readFileSync(new URL('../../../docs/tablero/auditoria/umbrales-del-semaforo.html', import.meta.url), 'utf8');
+  assert.ok(arregla(html) === html, 'faltan arreglos o que-dice.json cambió: correr arreglos.mjs y prueba-pagina.mjs');
+  const w = {}, f = fuentes().fichas;
+  for (const [, js] of html.matchAll(/<script>(window\.(?:DATOS|CAPS64)=.*?)<\/script>/gs)) runInNewContext(js, { window: w });
+  const kpis = Object.values(w.DATOS.kpis), pide = [...new Set(kpis.flatMap((k) => k.evid?.c || []))];
+  assert.deepEqual(kpis.map((k) => k.id).filter((id) => !f[id]?.length), []);
+  assert.ok(pide.length > 40, `${pide.length} capturas citadas`);
+  assert.deepEqual(pide.filter((c) => !(w.CAPS64[c] || w.CAPS64[`${c}-z`])?.startsWith?.('data:image/')), []);
+});

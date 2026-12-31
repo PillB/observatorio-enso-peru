@@ -48,4 +48,10 @@ reporte la cifra que la página cita. Se eligió buscar la cifra.
 
 **Queda.** Gap: `docs/tablero/mapa/fuente/mapa.js` guarda igual, todo de una vez: dos pestañas del mapa de diseño se pisan (se buscó el patrón en todo el repositorio; es el único otro sitio).
 Gap: los botones que amplían una captura con texto se oyen distinto de como se ven. Gap: 2 de los 17 lugares con ayuda alimentaria no tienen su nota enlazada; la ficha lo dice.
-La copia de la página que había en esta rama se quitó: la única es la de `claude/project-thread-jo4znn`.
+
+**Después, el 31 de diciembre.** La revisión de la PR hizo notar que ninguna prueba leía la página publicada. La versión exacta (`cceac414a` de `claude/project-thread-jo4znn`) entra en esta PR, y
+`la página de verdad tiene todos los arreglos, una fuente por ficha y sus capturas adentro` la lee en cada CI; `prueba-pagina.mjs` se corre a mano, porque abre un navegador un minuto.
+
+| N.º | Fecha | Qué se acepta | Qué cuesta | Por qué | Cuándo se revisa |
+|---|---|---|---|---|---|
+| T788 | 2026-12-31 | La página (8,9 MB) está en dos ramas | Si se publica otra versión allá, hay que traerla aquí | Sin ella el CI solo prueba piezas | Cuando la página tenga un solo lugar |
