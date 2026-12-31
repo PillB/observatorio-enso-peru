@@ -102,6 +102,21 @@ def test_hoy_es_el_ultimo_precio_frente_al_anterior_y_uno_de_hace_dias_no_es_hoy
     assert {k: x.pct for k, (x, _) in c.items()} == {("Papa", "150000"): 50.0}
 
 
+def test_hoy_en_un_ano_es_ese_dia_y_no_el_promedio_de_los_vecinos():
+    """364 días cae en el mismo día. El de tres días después no entra: 10 frente a 5 es +100 %, no 10 frente al promedio 12,5 (−20 %)."""
+    objetivo = LUNES - timedelta(days=364)
+    assert objetivo.weekday() == LUNES.weekday()
+    filas = [fila(LUNES, 10), fila(LUNES - timedelta(days=2), 8), fila(objetivo, 5), fila(objetivo + timedelta(days=3), 20)]
+    ahora, anual = compara(filas, "hoy")["Papa", "150000"]
+    assert (ahora.pct, anual.pct) == (25.0, 100.0)
+
+
+def test_si_falta_ese_dia_del_ano_pasado_no_se_toma_el_de_al_lado():
+    objetivo = LUNES - timedelta(days=364)
+    filas = [fila(LUNES, 10), fila(LUNES - timedelta(days=2), 8), fila(objetivo + timedelta(days=3), 20)]
+    assert compara(filas, "hoy")["Papa", "150000"][1] is None
+
+
 def test_un_precio_imposible_se_salta_y_se_cuenta():
     p, malos = arma.precios([fila(dia(1), 204.0 * 10), fila(dia(1), 3)])
     assert len(malos) == 1 and list(p["Papa", arma.MINORISTA, "150000"]["Papa Blanca"].values()) == [3.0]
