@@ -26,10 +26,10 @@ Decisión: el instalador crea el proyecto solo si se le pide con `--nuevo`.
 4. La carpeta de paso queda en el disco. Does not apply: la borra el sistema, y en Cloud Shell no cuenta contra la carpeta propia.
 5. Quien tenga guardada la línea de antes la sigue usando. Fixed a medias: baja el instalador nuevo y ya no crea otro proyecto. Gap: el `rm -rf` de esa línea sigue siendo suyo.
 
-## Trade-offs
+## Lo que se cede
 
-| N.º | Qué se gana | Qué se cede | Cuándo se revisa |
-|---|---|---|---|
-| T903 | Actualizar no puede crear un segundo proyecto, que envía a la vez y pasa de lo gratis | La primera vez hay que escribir una palabra más | Si alguien se traba en la primera instalación |
+| N.º | Fecha | Decisión | Qué se pierde | Por qué | Cuándo revisarla |
+|---|---|---|---|---|---|
+| T903 | 2026-12-30 | El instalador de Google Cloud crea el proyecto solo con `--nuevo` | La primera vez hay que escribir una palabra más | Un segundo proyecto envía a la vez que el primero, y juntos pasan de lo gratis | Si alguien se traba en la primera instalación |
 
 No se probó con Google de verdad. Not reviewed by OWN, ARC, QRE, SEC, DOM, DSV, PRL, ADV, UXA.

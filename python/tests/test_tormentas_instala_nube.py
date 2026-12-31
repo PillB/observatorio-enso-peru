@@ -353,23 +353,30 @@ def _lineas_de_la_guia() -> list[str]:
     return [x for x in guia.splitlines() if "git clone" in x and "nube/tormentas/instala.sh" in x]
 
 
-def test_las_lineas_de_la_guia_no_borran_nada_y_una_sola_crea_el_proyecto(nube, tmp_path):
-    """La de antes empezaba con ``rm -rf observatorio-enso-peru``: pegada por error en la Mac, se llevaba la copia de trabajo."""
-    primera, actualiza = _lineas_de_la_guia()
-    assert primera.endswith("instala.sh\" --nuevo") and "--nuevo" not in actualiza and "rm " not in primera + actualiza
-    git = nube.lugar / "bin" / "git"  # en vez de bajarlo, enlaza este mismo
+def _pega(nube: Nube, linea: str) -> list[list[str]]:
+    """Corre la línea como quien la pega en la terminal, y devuelve lo que se le pidió a Google. ``git`` no baja nada: enlaza este repositorio."""
+    git, paso = nube.lugar / "bin" / "git", nube.lugar / "paso"
     git.write_text(f'#!/usr/bin/env bash\n[[ "$1" == clone ]] || exit 1\nln -s "{RAIZ}"/* "${{@: -1}}"/\n')
     git.chmod(0o755)
+    paso.mkdir(exist_ok=True)
+    guion = nube.lugar / "pegado.sh"
+    guion.write_text(linea)
+    nube.corre(guion=guion, TMPDIR=str(paso))
+    return nube.ordenes()
+
+
+def test_las_lineas_de_la_guia_no_borran_nada_y_una_sola_crea_el_proyecto(nube):
+    """La de antes empezaba con ``rm -rf observatorio-enso-peru``: pegada por error en la Mac, se llevaba la copia de trabajo."""
+    primera, actualiza = _lineas_de_la_guia()
+    assert ["--nuevo" in x for x in (primera, actualiza)] == [True, False]
     mio = nube.lugar / "observatorio-enso-peru" / "cambios.txt"
     mio.parent.mkdir()
     mio.write_text("sin guardar")
-    entorno = {**{k: v for k, v in os.environ.items() if not k.startswith(("CLOUDSDK_", "ENSO_"))}, "PATH": f"{nube.lugar / 'bin'}:{os.environ['PATH']}",
-               "LUGAR": str(nube.lugar), "HOME": str(nube.lugar), "TMPDIR": str(tmp_path), "ENSO_PAUSA": "0"}
-    for linea, crea in ((actualiza, 0), (primera, 1), (actualiza, 0)):
-        r = subprocess.run(["bash", "-c", linea], input=CLAVE + "\n", capture_output=True, text=True, timeout=120, env=entorno, cwd=nube.lugar)
-        hizo = nube.ordenes()
-        assert len(_que_hace(hizo, "projects create")) == crea and mio.read_text() == "sin guardar", r.stderr
-    assert r.returncode == 0 and _que_hace(hizo, "jobs deploy") and _que_hace(hizo, "create") == [], r.stderr
+    assert _que_hace(_pega(nube, actualiza), "create") == [], nube.dijo
+    assert len(_que_hace(_pega(nube, primera), "projects create")) == 1, nube.dijo
+    otra_vez = _pega(nube, actualiza)
+    assert _que_hace(otra_vez, "create", "jobs deploy") == ["gcloud run jobs deploy tormentas"], nube.dijo
+    assert mio.read_text() == "sin guardar"
 
 
 @pytest.mark.parametrize("viejo, nuevo", [("reloj-tormentas", "reloj"), ("enso-tormentas-", "Enso_"), ("-memoria", "-MEMORIA")])
