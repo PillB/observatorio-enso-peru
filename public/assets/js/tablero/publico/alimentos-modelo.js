@@ -138,8 +138,11 @@ function pintaEnvio(d, envios) {
 }
 /** Los tonos de «en conjunto» saltan de dos en dos: son cuatro y se tienen que distinguir. */
 export const TONO_CONJUNTO = [0, 1, 3, 5];
-/** En soles redondos: «S/ 101 en diciembre, S/ 15 más que en noviembre». */
-export const cuesta = (x, { ahora, que } = DEL_MES) => `S/${NBSP}${Math.round(x.costo)} ${ahora}, S/${NBSP}${Math.abs(Math.round(x.mas))} ${x.mas < 0 ? 'menos' : 'más'} ${que}`;
+/** En soles redondos: «S/ 101 en diciembre, S/ 15 más que en noviembre». Un cambio de centavos es «lo mismo», y no «S/ 0 más». */
+export function cuesta(x, { ahora, que } = DEL_MES) {
+  const mas = Math.abs(Math.round(x.mas));
+  return `S/${NBSP}${Math.round(x.costo)} ${ahora}, ${mas ? `S/${NBSP}${mas} ${x.mas < 0 ? 'menos' : 'más'}` : 'lo mismo'} ${que}`;
+}
 const conDia = (d, dice) => [dice, ultimoPrecio(d)].filter(Boolean).join('; ');
 function pintaConjunto(d, v, doc) {
   const x = d.conjunto;

@@ -331,7 +331,7 @@ test('la ficha de un alimento junta precio, volumen, origen y producción, y dic
 });
 
 test('esta semana va aparte, con sus fechas: lo que más se movió, y los hechos solo con fuente', () => {
-  const con = (l, hechos = []) => plano(estaSemana({ base: copia((d) => { d.alimentos = l.map(([n, cambio]) => ({ ...TRES[0], n, semana: { cambio, suben: 1, bajan: 1, de: 3 } })); d.hechos = hechos; }) }));
+  const con = (l, hechos = []) => plano(estaSemana({ doc: copia((d) => { d.alimentos = l.map(([n, cambio]) => ({ ...TRES[0], n, semana: { cambio, suben: 1, bajan: 1, de: 3 } })); d.hechos = hechos; }) }));
   const t = con([['Papa', 0.4], ['Ajo', 7.2], ['Yuca', 2], ['Kion', 3], ['Choclo', 1], ['Limón', -2.2], ['Huevos', -6.3]]);
   assert.match(t, /^Esta semana, del 22 dic al 28 dic Lo que más subió \(3 de 4\): Ajo ▲ \+7,2 % ; Kion ▲ \+3,0 % ; Yuca ▲ \+2,0 % \. Lo que más bajó \(2 de 2\): Huevos ▼ −6,3 % ; Limón ▼ −2,2 %/);
   assert.match(t, /ninguno registrado todavía con fuente oficial/);

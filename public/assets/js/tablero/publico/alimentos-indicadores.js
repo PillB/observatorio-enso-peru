@@ -109,15 +109,19 @@ const deptosDe = (doc, donde) => doc.departamentos.filter((d) => d.alimentos.len
 const buenaCanasta = (f, doc) => Array.isArray(f.alimentos) && f.alimentos.length > 0 && Array.isArray(f.kilos) && f.kilos.length === f.alimentos.length && f.alimentos.every((id) => nombreDe(doc, id)) && f.kilos.every((k) => k > 0 && k <= KILOS_MAX);
 const buenLimite = (f) => ['min', 'max'].includes(f.op) && Number.isFinite(f.limite) && Math.abs(f.limite) <= LIMITE_MAX;
 const buenDonde = (l) => Array.isArray(l) && l.every((c) => Object.hasOwn(DEP_NAMES, c));
+const buenAlimento = (f, doc) => f.alimento === TODOS || Boolean(nombreDe(doc, f.alimento));
+/** Lo que cambia según el dato; null si está mal. */
+function loSuyo(f, c, doc) {
+  if (f.dato === 'canasta') return buenaCanasta(f, doc) ? { alimentos: f.alimentos, kilos: f.kilos } : null;
+  if (!buenAlimento(f, doc)) return null;
+  if (!c.condicion) return { alimento: f.alimento };
+  return buenLimite(f) ? { alimento: f.alimento, op: f.op, limite: f.limite } : null;
+}
+const cuentaDe = ({ cuenta, dato }) => (Object.hasOwn(CUENTAS, cuenta) && CUENTAS[cuenta].con.includes(dato) ? CUENTAS[cuenta] : null);
 /** La fórmula limpia, o null si no se entiende o ya no tiene sentido. */
 export function revisaFormulaDe(f, doc) {
-  const c = Object.hasOwn(CUENTAS, f?.cuenta ?? '') ? CUENTAS[f.cuenta] : null;
-  if (!c?.con.includes(f.dato) || !buenDonde(f.donde)) return null;
-  const comun = { id: f.id, dato: f.dato, cuenta: f.cuenta, donde: [...f.donde].sort() };
-  if (f.dato === 'canasta') return buenaCanasta(f, doc) ? { ...comun, alimentos: f.alimentos, kilos: f.kilos } : null;
-  if (f.alimento !== TODOS && !nombreDe(doc, f.alimento)) return null;
-  if (c.condicion && !buenLimite(f)) return null;
-  return { ...comun, alimento: f.alimento, ...(c.condicion && { op: f.op, limite: f.limite }) };
+  const c = cuentaDe(f), suyo = c && buenDonde(f.donde) ? loSuyo(f, c, doc) : null;
+  return suyo && { id: f.id, dato: f.dato, cuenta: f.cuenta, donde: [...f.donde].sort(), ...suyo };
 }
 
 const OP = { min: 'o más', max: 'o menos' };

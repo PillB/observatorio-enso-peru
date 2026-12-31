@@ -44,9 +44,9 @@ const donde = (b) => html`<details class="tb-donde"><summary>Dónde: ${cuantosDe
 const abecedario = (doc) => [...doc.alimentos].map((x) => x.n).sort((a, b) => a.localeCompare(b, 'es'));
 const renglon = (b) => (n) => {
   const id = clave(n), va = Object.hasOwn(b.canasta, id);
-  return html`<li><label><input type="checkbox" data-campo="lleva:${id}" ${va ? html`checked` : ''}> ${n}</label>${va ? html`<label class="ali-kilos"><span class="visually-hidden">Kilos de ${n}</span><input type="number" min="0" step="0.5" inputmode="decimal" data-campo="kilos:${id}" value="${b.canasta[id]}"> kg</label>` : ''}</li>`;
+  return html`<li><label><input type="checkbox" data-campo="lleva:${id}" ${va ? html`checked` : ''}> ${n}</label>${va ? html`<label class="tb-kilos"><span class="visually-hidden">Kilos de ${n}</span><input type="number" min="0" step="0.5" inputmode="decimal" data-campo="kilos:${id}" value="${b.canasta[id]}"> kg</label>` : ''}</li>`;
 };
-const canasta = (doc, b) => html`<fieldset class="ali-canasta"><legend>Kilos por persona al mes</legend><ul>${abecedario(doc).map(renglon(b))}</ul></fieldset>`;
+const canasta = (doc, b) => html`<fieldset class="tb-canasta"><legend>Kilos por persona al mes</legend><ul>${abecedario(doc).map(renglon(b))}</ul></fieldset>`;
 const deAlimento = (doc, b) => campo('Alimento', elige('alimento', [[TODOS, 'Todos: se comparan los alimentos'], ...abecedario(doc).map((n) => [clave(n), `${n}: se comparan los departamentos`])], b.alimento));
 
 const resultado = (x) => html`<div class="tb-resultado"><b>${x.grande}</b> <span>${mayuscula(x.que)}</span><dl>${x.lineas.map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl></div>`;

@@ -34,7 +34,7 @@ const DICE = {
   temporada: { enEl: 'desde el 1 nov', ahora: 'en la última semana', que: 'que en la primera semana de noviembre', frente: 'frente a la primera semana de noviembre', variacion: 'variación desde el 1 de noviembre', columna: 'Desde nov', contra: 'frente al 1-7 nov' },
   semanas4: { enEl: 'en cuatro semanas', ahora: 'en la última semana', que: 'que cuatro semanas antes', frente: 'frente a los mismos 7 días de cuatro semanas antes', variacion: 'variación en cuatro semanas', columna: '4 semanas', contra: 'frente a 4 sem. antes' },
   semana: { enEl: 'en la semana', ahora: 'en la última semana', que: 'que en la semana anterior', frente: 'frente a los 7 días anteriores', variacion: 'variación semanal', columna: 'Semana', contra: 'frente a la anterior', promedia: true },
-  hoy: { enEl: 'desde el precio anterior', ahora: 'en su último precio', que: 'que en el anterior', frente: 'frente al precio anterior de la misma ciudad', variacion: 'último precio frente al anterior', columna: 'Último precio', contra: 'frente al anterior', promedia: true },
+  hoy: { enEl: 'desde el reporte anterior', ahora: 'en su último precio', que: 'que en el anterior', frente: 'frente al precio anterior de la misma ciudad', variacion: 'variación desde el reporte anterior', columna: 'Último precio', contra: 'frente al anterior', promedia: true },
 };
 export const dice = (doc) => doc.dice ?? DEL_MES;
 export const esDelMes = (doc) => dice(doc).id === 'mes';
@@ -84,7 +84,8 @@ const porCambio = (a, b) => (b.mes ?? -Infinity) - (a.mes ?? -Infinity);
 /** El corte de periodos.json que toca: el del último mes puede contarse de dos maneras. */
 export const corteDe = (periodo, comparacion) => (periodo === 'mes' ? (comparacion === 'semanas4' ? 'semanas4' : 'mes') : periodo);
 /** ``doc``: el del último mes. Devuelve otro con la misma forma, y con ``dice``: cómo se nombra. Sin periodos.json, o si no lo pide, el mismo, con el precio al por mayor si llegó. */
-export function enPeriodo(doc, per, corte) {
+export function enPeriodo(deLaFoto, per, corte) {
+  const doc = conSemana(deLaFoto, per);
   const conMayor = (d) => (per ? { ...d, mayorHasta: per.mayorHasta, semanas: per.semanas, alimentos: d.alimentos.map((x) => ({ ...x, mayor: per.periodos.semanas4.mayorista[x.n] ?? null })) } : d);
   if (!per || corte === 'mes') return conMayor(doc);
   const p = per.periodos[corte], alimentos = doc.alimentos.map((x) => alimento(x, p)).sort(porCambio), departamentos = doc.departamentos.map((d) => departamento(d, p, per));
@@ -95,4 +96,7 @@ export function enPeriodo(doc, per, corte) {
     dice: { promedia: false, ...DICE[corte], id: corte, tramos: p.ahora ? { ahora: p.ahora, antes: p.antes } : null, lima: p.lima },
   };
 }
+/** La semana sale de los precios diarios en los tres lugares donde se ve: con dos cuentas, el cuadro y la columna darían cifras distintas para los mismos días. */
+const conSemana = (doc, per) => (per ? { ...doc, semanaHasta: per.datosHasta, alimentos: doc.alimentos.map((x) => ({ ...x, semana: laSemana(per.periodos.semana.alimentos[x.n]) })) } : doc);
+const laSemana = (s) => (s ? { cambio: s.cambio, suben: s.suben, bajan: s.bajan, de: s.de, donde: 'ciudades' } : null);
 const LLEGA = { precio: 'datosHasta', carnes: 'datosHasta', pescado: 'datosHasta', lima: 'limaHasta' };

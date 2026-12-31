@@ -55,7 +55,7 @@ const mapaDe = (elegida) => {
   const leyenda = new Map([...h.matchAll(/tb-m-t(\d)"><\/i>([^<]*)</g)].map((m) => [Number(m[1]), plano(m[2])]));
   return { h, zonas, marcas, leyenda };
 };
-const filas = (h) => [...String(h).matchAll(/<tr><th scope="row">([^]*?)<\/th>([^]*?)<\/tr>/g)].map((m) => [plano(m[1]), ...[...m[2].matchAll(/<td>([^]*?)<\/td>/g)].map((c) => plano(c[1]))]);
+const filas = (h) => [...String(h).matchAll(/<tr><th scope="row">([^]*?)<\/th>([^]*?)<\/tr>/g)].map((m) => [plano(m[1]), ...[...m[2].matchAll(/<td[^>]*>([^]*?)<\/td>/g)].map((c) => plano(c[1]))]);
 
 // --- El cotejo -------------------------------------------------------------------------------------------------------------
 
@@ -244,7 +244,7 @@ function cotejaFicha(c, x) {
   if (x.produccion) { c.cerca(`${x.n}, producción`, cifra(cosecha.split('frente')[0]), x.produccion.cambio); c.igual(`${x.n}, quién produce`, parejas(cosecha.split('más producen:')[1]), deben(x.produccion.principales)); }
 }
 test('la ficha de cada alimento y lo de esta semana dicen lo del archivo', () => {
-  const c = cotejo('fichas y semana'), t = plano(estaSemana({ base: DOC })), sem = CRUDO.alimentos.filter((x) => x.semana).map((x) => [x.n, x.semana.cambio]);
+  const c = cotejo('fichas y semana'), t = plano(estaSemana({ doc: DOC })), sem = CRUDO.alimentos.filter((x) => x.semana).map((x) => [x.n, x.semana.cambio]);
   CRUDO.alimentos.forEach((x) => cotejaFicha(c, x));
   for (const [que, l] of [['subió', sem.filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1])], ['bajó', sem.filter(([, v]) => v <= -0.5).sort((a, b) => a[1] - b[1])]]) {
     const ven = t.split(`Lo que más ${que}`)[1].split('.')[0].split(': ')[1].split(';').map((y) => /^ ?(.*?) [▲▼] (.*)$/.exec(y).slice(1));

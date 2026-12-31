@@ -8,7 +8,7 @@ import { luz } from './piezas.js';
 import { conSuya, declara, plegadasDe, porQueQueda, recuerdaRojas, repartosDe, rojasPrimero, seEntiende, suyaDe, VACIA } from './pantallas-suyas.js';
 import { enOrden, movido, sinAspecto } from './preferencias.js';
 import { pintor } from './redibujo.js';
-import { cajaAnchos, grupo } from './ventana-piezas.js';
+import { botonVista, cajaAnchos, grupo } from './ventana-piezas.js';
 import { mandosSuyos } from './mandos-suyos.js';
 import { PERIODOS } from './periodo.js';
 
@@ -70,11 +70,11 @@ export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, a
   /** Qué tiene de propio, para que una captura enviada a otro lleve el aviso. */
   function propio(s) {
     const n = plegadasDe(de, s).length, q = [...cosas].reduce((t, [lista, todas]) => t + todas.filter(quitada(s.ocultos[lista])).length, 0);
-    return [n && `${n} ${n === 1 ? 'plegada' : 'plegadas'}`, q && `${q} ${q === 1 ? 'quitado' : 'quitados'}`, Object.keys(anchosDe(s)).length && 'anchos propios', Object.values(s.orden).some((l) => l.length) && 'orden propio', Object.keys(s.numeros).length && 'indicadores propios', Object.keys(s.opciones).length && 'otra forma de comparar'].filter(Boolean).join(', ');
+    return [n && `${n} ${n === 1 ? 'plegada' : 'plegadas'}`, q && `${q} ${q === 1 ? 'quitado' : 'quitados'}`, Object.keys(anchosDe(s)).length && 'anchos propios', Object.values(s.orden).some((l) => l.length) && 'orden propio', Object.keys(s.numeros).length && 'indicadores propios', Object.keys(s.opciones).length && 'otra forma de comparar'].filter(Boolean);
   }
   function ponMarca(s) {
     const lugar = fuera.querySelector('[data-vista-suya]'), que = propio(s);
-    if (lugar) lugar.innerHTML = String(html`${aviso() ? html`<span class="tb-aviso">${aviso()}</span> ` : ''}${que ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que}</button>` : ''}`);
+    if (lugar) lugar.innerHTML = String(html`${aviso() ? html`<span class="tb-aviso">${aviso()}</span> ` : ''}${que.length ? botonVista(que) : ''}`);
   }
 
   /** Los cuatro periodos, como los de «Cómo amaneció». Se escriben una vez y después solo cambia cuál está puesto: así el foco no se pierde. */

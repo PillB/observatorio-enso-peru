@@ -187,16 +187,16 @@ PROMEDIA = ("semana", "hoy")
 
 def del_pais(c: dict, periodo: str) -> dict[str, dict]:
     """alimento → precio de la ciudad del medio, cambio, en un año y en cuántas ciudades sube y baja."""
-    resume = fmean if periodo in PROMEDIA else median
     juntas: dict[str, list] = defaultdict(list)
     for (alimento, _), suyo in c.items():
         juntas[alimento].append(suyo)
-    salen = {}
-    for alimento, l in sorted(juntas.items()):
-        pct, anual = [x.pct for x, _ in l], [a.pct for _, a in l if a]
-        salen[alimento] = {"precio": _r(median(x.ahora for x, _ in l)), "cambio": _r(resume(pct)), "anual": _r(median(anual)) if anual else None,
-                           "suben": sum(v >= 0.5 for v in pct), "bajan": sum(v <= -0.5 for v in pct), "de": len(l)}
-    return salen
+    return {alimento: _resumen(l, fmean if periodo in PROMEDIA else median) for alimento, l in sorted(juntas.items())}
+
+
+def _resumen(l: list[tuple[Cambio, Optional[Cambio]]], resume) -> dict:
+    pct, anual = [x.pct for x, _ in l], [a.pct for _, a in l if a]
+    return {"precio": _r(median(x.ahora for x, _ in l)), "cambio": _r(resume(pct)), "anual": _r(median(anual)) if anual else None,
+            "suben": sum(v >= 0.5 for v in pct), "bajan": sum(v <= -0.5 for v in pct), "de": len(l)}
 
 
 # --- Lo que entra a Lima -----------------------------------------------------------------------------------------------------
@@ -249,21 +249,33 @@ def _alza(clave: tuple[str, str], c: Cambio, tipo: str, n: int) -> dict:
             "cambio": _r(c.pct), "de": _r(c.antes), "a": _r(c.ahora), "registros": [c.dias[1], c.dias[0]]}
 
 
+def _de_campo(alimento: str) -> bool:
+    return alimento not in CARNES and not alimento.startswith("Pescado")
+
+
+def _confirmadas(orden: list[tuple], mayorista: dict, corte: float) -> Iterable[tuple]:
+    """Las alzas que pasan el corte y que al por mayor, en esa misma ciudad, suben al menos dos tercios de ese corte."""
+    for clave, c in orden:
+        por_mayor = mayorista.get(clave)
+        if _de_campo(clave[0]) and c.pct >= corte and por_mayor and por_mayor[0].pct >= corte * 2 / 3:
+            yield clave, c, por_mayor[0].pct
+
+
+def _distintas(son: Iterable[tuple], cuantas: int) -> list[dict]:
+    """Las primeras, sin repetir alimento ni departamento."""
+    van: list[dict] = []
+    for clave, c, por_mayor in son:
+        if len(van) < cuantas and not any(x["alimento"] == clave[0] or x["departamento"] == clave[1][:2] for x in van):
+            van.append({**_alza(clave, c, "precio", len(van) + 1), "mayorista": _r(por_mayor)})
+    return van
+
+
 def alzas(consumidor: dict, mayorista: dict, periodo: str) -> list[dict]:
     """Las dos mayores, de ciudades y alimentos distintos, que también suben al por mayor en esa ciudad; y la mayor de una carne."""
     corte, corte_carne = ALZA[periodo]
     orden = sorted(((k, c) for k, (c, _) in consumidor.items() if min(c.dias) >= _dias_minimos(periodo)), key=lambda x: (-x[1].pct, x[0]))
-    van: list[dict] = []
-    for (alimento, lugar), c in orden:
-        por_mayor = mayorista.get((alimento, lugar))
-        if alimento in CARNES or alimento.startswith("Pescado") or c.pct < corte or not por_mayor or por_mayor[0].pct < corte * 2 / 3:
-            continue
-        if not any(x["alimento"] == alimento or x["departamento"] == lugar[:2] for x in van):
-            van.append({**_alza((alimento, lugar), c, "precio", len(van) + 1), "mayorista": _r(por_mayor[0].pct)})
-        if len(van) == 2:
-            break
-    carne = next(((k, c) for k, c in orden if k[0] in CARNES and c.pct >= corte_carne), None)
-    return [*van, *([_alza(*carne, "carne", 0)] if carne else [])]
+    carnes = [_alza(k, c, "carne", 0) for k, c in orden if k[0] in CARNES and c.pct >= corte_carne]
+    return [*_distintas(_confirmadas(orden, mayorista, corte), 2), *carnes[:1]]
 
 
 def cae_lima(lima: dict[str, dict], dias: int) -> Optional[dict]:
@@ -285,14 +297,17 @@ def semanas(p: Precios, dia: date) -> dict[str, list]:
     """alimento → S/ de la ciudad del medio en cada semana desde noviembre, para ver su camino; ``None`` si no hubo precio."""
     n = ((dia - NOVIEMBRE).days + 1) // 7
     van = [Tramo(dia - SEMANA * (k + 1) + timedelta(days=1), dia - SEMANA * k) for k in reversed(range(n))]
-    salen: dict[str, list] = defaultdict(lambda: [[] for _ in van])
+    ciudades: dict[str, list] = defaultdict(list)
     for (alimento, nivel, _), variedades in p.items():
-        if nivel != MINORISTA:
-            continue
-        for k, t in enumerate(van):
-            if suyos := [fmean(x) for dias in variedades.values() if (x := _en(dias, t))]:
-                salen[alimento][k].append(fmean(suyos))
-    return {a: [_r(median(x)) if x else None for x in l] for a, l in sorted(salen.items())}
+        if nivel == MINORISTA:
+            ciudades[alimento].append(variedades)
+    return {a: [_del_medio(l, t) for t in van] for a, l in sorted(ciudades.items())}
+
+
+def _del_medio(ciudades: list[dict], t: Tramo) -> Optional[float]:
+    suyos = [[fmean(x) for dias in variedades.values() if (x := _en(dias, t))] for variedades in ciudades]
+    con = [fmean(x) for x in suyos if x]
+    return _r(median(con)) if con else None
 
 
 def _de_lima(c: dict) -> dict[str, dict]:

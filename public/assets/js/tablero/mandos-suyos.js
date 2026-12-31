@@ -81,7 +81,7 @@ export function mandosSuyos({ mandos, suya, pon, dice, alDia, dialogo }) {
       const f = guardada(id);
       if (!f) return;
       const titulo = arma.titulo(f);
-      pon((s) => ({ formulas: s.formulas.filter((x) => x.id !== id), numeros: Object.fromEntries(Object.entries(s.numeros).map(([k, ids]) => [k, ids.filter((x) => x !== id)]).filter(([, ids]) => ids.length)) }), () => `Borrado: ${titulo}. Con «Deshacer estos cambios» vuelve, mientras no cierre esta ventana.`);
+      pon((s) => ({ formulas: s.formulas.filter((x) => x.id !== id), numeros: Object.entries(s.numeros).reduce((q, [k, ids]) => conIds(q, seccion(k) ?? { id: k, siempre: () => [] }, ids.filter((x) => x !== id)), s.numeros) }), () => `Borrado: ${titulo}. Con «Deshacer estos cambios» vuelve, mientras no cierre esta ventana.`);
       dialogo.querySelector('h2').focus();
     },
     cierra() { borrador = null; },

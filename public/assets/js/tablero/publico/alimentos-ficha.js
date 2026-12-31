@@ -42,8 +42,8 @@ const MUEVEN = 3, QUIETO = 0.5;
 const deSemana = (x) => html`${x.n} ${cambio(x.semana.cambio, 1, 1)}`;
 const conComas = (l) => l.map((x, k) => html`${k ? '; ' : ''}${deSemana(x)}`);
 /** Lo del mes son series oficiales; esto es lo último, y va aparte con sus propias fechas. */
-export function estaSemana({ base: doc }) {
-  const hasta = fuente(doc, 'precio').datosHasta, con = doc.alimentos.filter((x) => x.semana), orden = [...con].sort((a, b) => b.semana.cambio - a.semana.cambio);
+export function estaSemana({ doc }) {
+  const hasta = doc.semanaHasta ?? fuente(doc, 'precio').datosHasta, con = doc.alimentos.filter((x) => x.semana), orden = [...con].sort((a, b) => b.semana.cambio - a.semana.cambio);
   const suben = orden.filter((x) => x.semana.cambio >= QUIETO), bajan = orden.filter((x) => x.semana.cambio <= -QUIETO).reverse();
   const linea = (que, l) => (l.length ? html`<p><b>${que}</b> (${Math.min(MUEVEN, l.length)} de ${l.length}): ${conComas(l.slice(0, MUEVEN))}.</p>` : html`<p><b>${que}:</b> ninguno.</p>`);
   const hechos = doc.hechos.length ? html`<ul class="ali-lista">${doc.hechos.map((h) => html`<li>${h.texto} (${enlace(h.url, h.fuente)}, ${fechaCorta(h.fecha)})</li>`)}</ul>` : html`<p>Hechos de la semana: ninguno registrado todavía con fuente oficial.</p>`;

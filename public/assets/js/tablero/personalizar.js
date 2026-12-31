@@ -20,7 +20,7 @@ import { chip } from './piezas.js';
 import { periodoDe, PERIODOS } from './periodo.js';
 import { ARRASTRE, pantallaSuya } from './pantalla-suya.js';
 import { pintor } from './redibujo.js';
-import { cajaAnchos, grupo } from './ventana-piezas.js';
+import { botonVista, cajaAnchos, grupo } from './ventana-piezas.js';
 
 const PANTALLA = { 1: 'amanecio', 2: 'viene' };
 /** La vista sin lo que es solo de «Lo que viene»: plegar algo allá no cambia cómo se ve «Cómo amaneció». */
@@ -93,13 +93,6 @@ function ventana({ v, pref, guardada, faltan, altos, ids, pantalla, apilada, des
       ${amanecio ? listas(v, pref, altos, ids) : ''}
     </div>
     <footer class="tb-dialogo-pie"><button type="button" class="tb-btn" data-deshacer ${mismaVista(guardada, deshecho) ? html`aria-disabled="true"` : ''}>Deshacer estos cambios</button><button type="button" class="tb-btn" data-siempre ${seVeDeSiempre(guardada) && !aviso ? html`aria-disabled="true"` : ''}>Volver a la vista original</button></footer>`;
-}
-
-/** Hasta aquí la lista entra junto al titular en un renglón o dos; más larga, ahí se dice cuántos cambios son (tablero.css). */
-const ENTRA = 34;
-function botonVista(que) {
-  const lista = que.join(', '), larga = que.length > 1 && lista.length > ENTRA;
-  return html`<button type="button" class="tb-link tb-personal" data-personalizar="vista" ${larga ? html`title="${lista}"` : ''}>Vista personal: ${larga ? html`<span class="tb-personal-n">${que.length} cambios</span>` : ''}<span class="tb-personal-l">${lista}</span></button>`;
 }
 
 /** Qué diseño y cuántos temas con números propios lleva la vista de «Cómo amaneció». */

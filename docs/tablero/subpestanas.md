@@ -134,6 +134,25 @@ de las que se quita y se ordena. Cada subpestaña guarda lo suyo aparte; el esti
 * No escriba en el módulo bordes, pliegues ni nada en `localStorage`. En papel sale siempre la vista original.
 * Un mapa u otra pieza que se llena después lleva `data-aparte`: al redibujar no se vacía.
 
+### Con periodo, indicadores y fórmulas
+
+Hoy los usa [Alimentos y cosechas](alimentos-periodos.md). Las dos cosas son opcionales y se guardan aparte de lo de «Cómo amaneció».
+
+* **Periodo.** Con `periodo: 'mes'` dentro de `pantalla` salen los cuatro botones y ese es el primero. `vista.dibuja` recibe `periodo`: el módulo calcula y dibuja todo con él.
+* **Indicadores y fórmulas.** El tercer argumento de `vista.dibuja` dice qué se puede elegir; la ventana y lo guardado los pone `mandos-suyos.js`:
+
+  ```js
+  vista.dibuja(caja, ({ visibles, periodo, numeros, formulas, opciones }) => ({ … }), {
+    secciones: [{ id: 'generales', nombre: 'Indicadores', caben: 8, minimo: 1, formulas: true, siempre: () => ['g-uno'], opciones: (formulas) => [{ id: 'g-uno', clase: 'listo', numero: { que: 'qué es', grande: '12 %' } }] }],
+    metodos: [{ id: 'comparacion', nombre: 'Cómo se cuenta el mes', nota: '…', opciones: [['calendario', 'Mes calendario'], ['semanas4', 'Cuatro semanas']] }],
+    formulas: { nuevo, conCampo, conLugar, falta, deBorrador, titulo, calcula, html },
+  });
+  ```
+
+* `siempre()` son los de quien no eligió nada: eso no se guarda. Un indicador elegido que ya no existe se salta y se dice.
+* Una fórmula se guarda como identificadores, números y listas cortas de ellos, hasta 12 partes; nunca texto libre. Qué quiere decir lo revisa el módulo cada vez que la lee.
+* Un botón con `data-personalizar="lo que sea"` dentro de la caja abre la ventana.
+
 ## Las páginas por tema
 
 Agua, vías, combustible, medicinas, precios y protestas comparten un módulo, `publico/temas.js`. Cada una muestra el resumen del tema, el mismo

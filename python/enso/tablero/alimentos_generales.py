@@ -91,9 +91,9 @@ def del_bolsillo(s: dict[str, list[Mes]], base: float) -> list[dict]:
     canasta, sueldo = HOGAR * LINEA_LIMA * indice[-1].valor / base, minimo[-1]
     como = f"Línea de pobreza extrema de Lima y Callao en 2025 (S/ {LINEA_LIMA} por persona, INEI) por {HOGAR} personas y por el alza de los alimentos desde entonces."
     return [
-        _del_bcrp("inflacion", "de alza de los alimentos en un año, en Lima", "PN09822PM", alimentos[-1].valor, "%", alimentos[-1].fin, signo=True, antes=[alimentos[-2].fin.isoformat(), round(alimentos[-2].valor, 2)],
+        _del_bcrp("inflacion", "alza de los alimentos en un año, en Lima", "PN09822PM", alimentos[-1].valor, "%", alimentos[-1].fin, signo=True, antes=[alimentos[-2].fin.isoformat(), round(alimentos[-2].valor, 2)],
                   serie=[round(m.valor, 2) for m in alimentos[-13:]], nota="Índice de precios de alimentos y bebidas de Lima Metropolitana. Fuera de Lima no se publica solo de alimentos."),
-        _del_bcrp("inflacion-general", "de alza de todos los precios en un año, en Lima", "PN01273PM", general[-1].valor, "%", general[-1].fin, signo=True, antes=[general[-2].fin.isoformat(), round(general[-2].valor, 2)], serie=[round(m.valor, 2) for m in general[-13:]],
+        _del_bcrp("inflacion-general", "alza de todos los precios en un año, en Lima", "PN01273PM", general[-1].valor, "%", general[-1].fin, signo=True, antes=[general[-2].fin.isoformat(), round(general[-2].valor, 2)], serie=[round(m.valor, 2) for m in general[-13:]],
                   nota="Todos los productos y servicios. Si los alimentos suben más que esto, pesan más en el gasto."),
         _del_bcrp("canasta", "cuesta comer lo mínimo un mes, cuatro personas en Lima", "PN39445PM", canasta, "S/", indice[-1].fin, estimado=True, nota=f"Estimación del equipo. {como} No es la canasta que publica el INEI."),
         _del_bcrp("canasta-minimo", "de un sueldo mínimo se va en comer lo mínimo, cuatro personas en Lima", "PN02124PM", 100 * canasta / sueldo.valor, "%", min(indice[-1].fin, sueldo.fin), estimado=True,
@@ -121,10 +121,10 @@ _SIEMBRAS = {"fuente": "MIDAGRI, Reporte de siembras N° 08-2026", "url": "https
 _VS5 = "Agosto a octubre de 2026 frente al promedio de las últimas cinco campañas."
 #: Lo que solo está en un documento. Se escribe a mano al salir el siguiente.
 DE_DOCUMENTO = [
-    {"id": "siembras", "que": "en siembras de los principales cultivos, frente a lo usual", "valor": -15.3, "nota": f"{_VS5} Son 491 210 hectáreas y lo usual son 579 811. Lo que no se siembra ahora falta en los mercados desde marzo.", **_SIEMBRAS},
-    {"id": "siembras-papa", "que": "en siembras de papa, frente a lo usual", "valor": -12.3, "nota": _VS5, **_SIEMBRAS},
-    {"id": "siembras-arroz", "que": "en siembras de arroz, frente a lo usual", "valor": -15.6, "nota": _VS5, **_SIEMBRAS},
-    {"id": "siembras-maiz", "que": "en siembras de maíz amiláceo, frente a lo usual", "valor": -26.7, "nota": _VS5, **_SIEMBRAS},
+    {"id": "siembras", "que": "siembras de los principales cultivos, frente a lo usual", "valor": -15.3, "nota": f"{_VS5} Son 491 210 hectáreas y lo usual son 579 811. Lo que no se siembra ahora falta en los mercados desde marzo.", **_SIEMBRAS},
+    {"id": "siembras-papa", "que": "siembras de papa, frente a lo usual", "valor": -12.3, "nota": _VS5, **_SIEMBRAS},
+    {"id": "siembras-arroz", "que": "siembras de arroz, frente a lo usual", "valor": -15.6, "nota": _VS5, **_SIEMBRAS},
+    {"id": "siembras-maiz", "que": "siembras de maíz amiláceo, frente a lo usual", "valor": -26.7, "nota": _VS5, **_SIEMBRAS},
     {"id": "hectareas-afectadas", "que": "de cultivos afectadas por lluvias en Piura y Tumbes, preliminar", "valor": 10000, "nota": "Aproximado y preliminar. Los gremios hablan de hasta 40 000, sin evaluación de campo.", **_ALERTA},
     {"id": "hectareas-perdidas", "que": "de cultivos perdidas por lluvias en Piura y Tumbes, preliminar", "valor": 1000, "nota": "Aproximado y preliminar. Son parte de las afectadas.", **_ALERTA},
     {"id": "inseguridad", "que": "de la población tuvo inseguridad alimentaria moderada o severa en 2025", "valor": 30.5, "unidad": "%", "malo": 1, "hasta": "2025-12-31", "maxDias": 600, "fuente": "INEI, 2025", "url": "https://www.gob.pe/institucion/inei/noticias/1405139-inseguridad-alimentaria-afecto-al-30-5-de-la-poblacion-en-el-ano-2025", "nota": "Dato anual de todo el país: es de antes de las lluvias de esta temporada."},

@@ -7,10 +7,10 @@ import { cambio, comparar, deCuando, enMercados, fuente, SIN } from './alimentos
 import { clave, diaDe, lista, pct, precio, soles, vistaDe, vistas } from './alimentos-modelo.js';
 import { dice, esDelMes } from './alimentos-periodos.js';
 
-/** Un promedio de departamentos, con un decimal porque en una semana se mueve poco. Cuántos suben y bajan sale al pasar el puntero. */
+/** Un promedio de ciudades (de departamentos si solo está la foto), con un decimal porque en una semana se mueve poco. Cuántos suben y bajan sale al pasar el puntero. */
 function semana(s, x) {
   if (!s) return SIN;
-  const cuantos = `Sube en ${s.suben} ${enMercados(x) ? 'mercados' : 'departamentos'}, baja en ${s.bajan} e igual en ${s.de - s.suben - s.bajan}, de ${s.de} con dato en las dos semanas`;
+  const cuantos = `Sube en ${s.suben} ${s.donde ?? (enMercados(x) ? 'mercados' : 'departamentos')}, baja en ${s.bajan} e igual en ${s.de - s.suben - s.bajan}, de ${s.de} con dato en las dos semanas`;
   return html`<span title="${cuantos}">${cambio(s.cambio, 1, 1)}</span>`;
 }
 /** Cómo se llega a cada columna, con un alimento de verdad: «mediana» sola no la entiende todo el mundo. */
@@ -21,7 +21,7 @@ function comoLeer({ ejemplo: j, alimentos: l }) {
   return html`<details class="ali-porque"><summary>Cómo se calcula, con el ejemplo de ${x.n.toLowerCase()}</summary>
     <p><b>Precio:</b> se promedia el kilo en cada ciudad y se ordenan las ${j.ciudades}, de ${barata[0]} (${soles(barata[1])}) a ${cara[0]} (${soles(cara[1])}). Se muestra la mediana, la ciudad que queda en la mitad: ${mitad[0]}, ${soles(x.precio)}.</p>
     <p><b>Mes y año:</b> se calcula la variación de cada ciudad y se muestra la mediana, el valor que queda en la mitad: ${lista([x.mes, x.anual].filter((v) => v !== null).map((v) => pct(v)))}. No es la resta entre dos precios de esta tabla.</p>
-    ${x.semana ? html`<p><b>Semana:</b> promedio simple de la variación de los ${x.semana.de} departamentos con precio en las dos semanas: ${pct(x.semana.cambio, 1)}. Sube en ${x.semana.suben} y baja en ${x.semana.bajan}.</p>` : ''}</details>`;
+    ${x.semana ? html`<p><b>Semana:</b> promedio simple de la variación de ${x.semana.donde === 'ciudades' ? 'las' : 'los'} ${x.semana.de} ${x.semana.donde ?? 'departamentos'} con precio en las dos semanas: ${pct(x.semana.cambio, 1)}. Sube en ${x.semana.suben} y baja en ${x.semana.bajan}.</p>` : ''}</details>`;
 }
 export const envase = (x) => (ENVASE[x.n] ? html` <small>(${ENVASE[x.n].corto})</small>` : '');
 const AST = { nov18: ['*', 'Frente al 18 al 30 de noviembre'], mercados: ['†', 'Los mismos mercados de Lima y Callao en las dos fechas; el año, solo Lima'] };
@@ -36,19 +36,18 @@ const aprieta = (x) => x.mes >= SUBE && x.lima?.mes <= CAE;
 const elOrden = (por) => html`<label class="ali-elige">Ordenar por <select name="orden">${Object.entries(ORDENES).map(([id, [dice]]) => html`<option value="${id}" ${id === por ? html`selected` : ''}>${dice}</option>`)}</select></label>`;
 
 const alPorMayor = (doc) => (doc.mayorHasta ? `al ${fechaCorta(doc.mayorHasta)}` : 'sin dato');
-const nota = (x, que, dentro) => html`<span data-explica="alimentos:${que}-${clave(x.n)}">${dentro}</span>`;
-/** Las columnas que hay. ``titulo`` y ``bajo``: su cabecera; ``celda``: lo que va en cada fila. */
+/** Las columnas que hay. ``titulo`` y ``bajo``: su cabecera; ``celda``: lo que va en cada fila; ``explica``: qué nota sale al pasar por ella (alimentos-notas.js). */
 export const COLUMNAS = {
   semana: { titulo: () => 'Semana', bajo: () => 'frente a la anterior (promedio)', celda: (x) => semana(x.semana, x) },
-  mes: { titulo: (doc) => dice(doc).columna, bajo: (doc) => `al ${diaDe(doc, 'precio')}, ${dice(doc).contra}${dice(doc).promedia ? ' (promedio)' : ''}`, celda: (x, doc) => html`${nota(x, 'precio', html`<b>${cambio(x.mes, 1, dice(doc).promedia ? 1 : 0)}</b>`)}${ast(x)}` },
-  anual: { titulo: () => 'Año', bajo: () => 'frente a dic anterior', celda: (x) => cambio(x.anual) },
-  precio: { titulo: () => 'Precio', bajo: () => 'S/ por kg o envase', celda: (x) => (x.precio === null ? SIN : precio(x.precio)) },
-  lima: { titulo: () => 'Llega a Lima', bajo: (doc) => `al ${diaDe(doc, 'lima')}, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : dice(doc).contra}`, celda: (x) => nota(x, 'lima', cambio(x.lima?.mes, -1)) },
-  mayor: { titulo: () => 'Al por mayor, Lima', bajo: (doc) => `${alPorMayor(doc)}, ${esDelMes(doc) ? 'frente a 4 sem. antes' : dice(doc).contra}`, celda: (x) => nota(x, 'mayor', cambio(x.mayor?.cambio)) },
-  'mayor-precio': { titulo: () => 'Precio al por mayor', bajo: (doc) => `S/ por kg en Lima, ${alPorMayor(doc)}`, celda: (x) => (x.mayor ? precio(x.mayor.precio) : SIN) },
-  'lima-anual': { titulo: () => 'Llega a Lima, en un año', bajo: () => 'frente a los mismos días', celda: (x) => cambio(x.lima?.anual, -1) },
-  toneladas: { titulo: () => 'Toneladas', bajo: (doc) => `que llegaron a Lima, ${esDelMes(doc) ? 'del 1 ' : dice(doc).id === 'hoy' ? '' : '7 días '}al ${diaDe(doc, 'lima')}`, celda: (x) => (x.lima ? fmtNumber(x.lima.toneladas) : SIN) },
-  suben: { titulo: () => 'Dónde sube', bajo: () => 'ciudades con alza, de las que tienen precio', celda: (x) => (cuantas(x) ? html`${cuantas(x).suben} de ${cuantas(x).de}` : SIN) },
+  mes: { titulo: (doc) => dice(doc).columna, bajo: (doc) => `al ${diaDe(doc, 'precio')}, ${dice(doc).contra}${dice(doc).promedia ? ' (promedio)' : ''}`, explica: 'precio', celda: (x, doc) => html`<b>${cambio(x.mes, 1, dice(doc).promedia ? 1 : 0)}</b>${ast(x)}` },
+  anual: { titulo: () => 'Año', bajo: () => 'frente a dic anterior', explica: 'precio', celda: (x) => cambio(x.anual) },
+  precio: { titulo: () => 'Precio', bajo: () => 'S/ por kg o envase', explica: 'precio', celda: (x) => (x.precio === null ? SIN : precio(x.precio)) },
+  lima: { titulo: () => 'Llega a Lima', bajo: (doc) => `al ${diaDe(doc, 'lima')}, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : dice(doc).contra}`, explica: 'lima', celda: (x) => cambio(x.lima?.mes, -1) },
+  mayor: { titulo: () => 'Al por mayor, Lima', bajo: (doc) => `${alPorMayor(doc)}, ${esDelMes(doc) ? 'frente a 4 sem. antes' : dice(doc).contra}`, explica: 'mayor', celda: (x) => cambio(x.mayor?.cambio) },
+  'mayor-precio': { titulo: () => 'Precio al por mayor', bajo: (doc) => `S/ por kg en Lima, ${alPorMayor(doc)}`, explica: 'mayor', celda: (x) => (x.mayor ? precio(x.mayor.precio) : SIN) },
+  'lima-anual': { titulo: () => 'Llega a Lima, en un año', bajo: () => 'frente a los mismos días', explica: 'lima', celda: (x) => cambio(x.lima?.anual, -1) },
+  toneladas: { titulo: () => 'Toneladas', bajo: (doc) => `que llegaron a Lima, ${esDelMes(doc) ? 'del 1 ' : dice(doc).id === 'hoy' ? '' : '7 días '}al ${diaDe(doc, 'lima')}`, explica: 'lima', celda: (x) => (x.lima ? fmtNumber(x.lima.toneladas) : SIN) },
+  suben: { titulo: () => 'Dónde sube', bajo: () => 'ciudades con alza, de las que tienen precio', explica: 'precio', celda: (x) => (cuantas(x) ? html`${cuantas(x).suben} de ${cuantas(x).de}` : SIN) },
   produccion: { titulo: () => 'Producción', bajo: () => 'ene a oct, frente al año anterior', celda: (x) => cambio(x.produccion?.cambio, -1) },
 };
 const cuantas = (x) => x.mueve ?? x.semana;
@@ -64,7 +63,7 @@ function alPie(doc, ahora) {
 const limaFrente = (doc) => (esDelMes(doc) ? `toneladas del 1 al ${fechaCorta(fuente(doc, 'lima').datosHasta)}, frente a los mismos días de noviembre` : `toneladas ${dice(doc).id === 'hoy' ? 'del' : 'de los 7 días al'} ${fechaCorta(fuente(doc, 'lima').datosHasta)}, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : dice(doc).frente}`);
 export function alimentos({ doc, ahora, orden = 'precio', columnas = null }) {
   const van = new Set(vistas(doc).map((v) => v.alimento)), nombre = (x) => (van.has(x.n) ? comparar(vistaDe({ alimento: x.n }), '', x.n) : x.n), l = ordena(doc.alimentos, orden), cols = (columnas ?? deSiempre(doc)).map((id) => COLUMNAS[id]);
-  const fila = (x) => html`<tr><th scope="row">${nombre(x)}${envase(x)}${enMercados(x) ? html` <small>Lima y Callao</small>` : ''}${aprieta(x) ? html` <small class="ali-aprieta">sube y llega menos</small>` : ''}</th>${cols.map((c) => html`<td>${c.celda(x, doc)}</td>`)}</tr>`;
+  const fila = (x) => html`<tr><th scope="row">${nombre(x)}${envase(x)}${enMercados(x) ? html` <small>Lima y Callao</small>` : ''}${aprieta(x) ? html` <small class="ali-aprieta">sube y llega menos</small>` : ''}</th>${cols.map((c) => html`<td ${c.explica ? html`data-explica="alimentos:${c.explica}-${clave(x.n)}"` : ''}>${c.celda(x, doc)}</td>`)}</tr>`;
   const deLinea = { precio: (x) => (x.mes === null ? 'sin dato' : `${pct(x.mes)} ${dice(doc).enEl}`), lima: (x) => (x.lima ? `${pct(x.lima.mes)} de ingreso a Lima` : 'sin dato'), anual: (x) => (x.anual === null ? 'sin dato' : `${pct(x.anual)} en un año`), mayor: (x) => (x.mayor ? `${pct(x.mayor.cambio)} al por mayor en Lima` : 'sin dato') }[orden];
   return {
     junto: elOrden(orden), resumen: () => l.slice(0, TOPE_CORTO).map((x) => [x.n, deLinea(x)]),
