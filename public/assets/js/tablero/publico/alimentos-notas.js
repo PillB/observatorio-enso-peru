@@ -2,7 +2,7 @@
 // El sustento va al final. Sale en el globo del Tablero (explica.js), como la de cada número de «Cómo amaneció». Solo textos, sin HTML.
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { fmtNumber } from '../../lib/format.js';
-import { fechaConAno } from '../tiempo.js';
+import { fechaConAno, fechaCorta } from '../tiempo.js';
 import { clave, conjuntoDe, CRITICO, deCuanto, DICHO, lista, nivelConjunto, NOMBRE_COSTO, pct, primeros, soles, VIGILA } from './alimentos-modelo.js';
 import { dice, esDelMes } from './alimentos-periodos.js';
 
@@ -109,6 +109,7 @@ function dePrecio(doc, x) {
 }
 const deLima = (doc, x) => ({ titulo: `${x.n}: cuánto llega a Lima`, lineas: x.lima ? [
   ['Cambio', `${pct(x.lima.mes)}, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : dice(doc).frente}. Llegaron ${fmtNumber(x.lima.toneladas)}\u00a0t.`], ...si(x.lima.anual !== null, 'En un año', () => `${pct(x.lima.anual)}, frente a los mismos días.`),
+  ...si(x.lima.hasta, 'Hasta qué día', () => `${fechaCorta(x.lima.hasta)}: su mercado todavía no reporta lo que sigue. No quiere decir que no haya llegado.`),
   ['Con qué cuidado usarlo', 'Llegar menos a Lima no prueba que falte: puede venderse en otro lugar. Un domingo o un feriado llega menos de todo.'], ['Fuente', `Mercados mayoristas de Lima, SIEA (MIDAGRI), al ${hasta(doc, 'lima')}`]] : [['Sin dato', 'La fuente no publica cuánto llega de este alimento.']] });
 const deMayor = (doc, x) => ({ titulo: `${x.n}: al por mayor en Lima`, lineas: x.mayor ? [
   ['Precio', `${soles(x.mayor.precio)} por kilo.`], ['Cambio', `${pct(x.mayor.cambio, 1)} ${esDelMes(doc) ? 'en cuatro semanas' : dice(doc).enEl}.`], ...si(Number.isFinite(x.mayor.anual), 'En un año', () => `${pct(x.mayor.anual)}.`),
