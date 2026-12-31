@@ -97,11 +97,11 @@ Se arma una con un dato, un alimento o todos, una cuenta, un límite si hace fal
 
 ## Cómo se renueva
 
-**Cada 15 minutos**, en el trabajo `alimentos` de `tablero.yml`, con el [reloj de Cloudflare](reloj-respaldo.md):
+**Cada 15 minutos, en [Google Cloud](nube.md)** cuando está instalado. Si no, o si calla 45 minutos, en el trabajo `alimentos` de `tablero.yml`, cada 75 a 90:
 
 1. A cada fuente se le hace una pregunta corta: ¿cambió algo?
 2. Solo si cambió, o si la última lectura entera es de hace un día, se lee completa.
-3. Lo leído y `estado.json` van a la rama `data-alimentos`, sin publicar el sitio entero.
+3. Lo leído y `estado.json` van a la base del Tablero, desde Google, o a la rama `data-alimentos`, desde GitHub. No se publica el sitio entero.
 4. La página los pide a `/data/alimentos/` (`functions/_lib/alimentos-datos.js`) al abrir, cada 15 minutos y al volver a la pestaña. Conserva el periodo, los indicadores y las fórmulas que
    se hayan elegido.
 
@@ -115,7 +115,7 @@ Se arma una con un dato, un alimento o todos, una cuenta, un límite si hace fal
 **Revisar cada 15 minutos no hace más nuevo un dato.** Hace que lo nuevo se vea a los pocos minutos de publicado. La página dice cuándo se revisó y, en la nota «i», hasta qué día llega cada
 fuente.
 
-**Lo que este trabajo no renueva:** `precios.json`, el cuadro del último mes. Su lector lo prepara la otra parte del equipo, y la función ya acepta ese archivo en la rama. El dato de
+**Lo que este trabajo no renueva:** `precios.json`, el cuadro del último mes. Su lector lo prepara la otra parte del equipo, y la función ya acepta ese archivo. El dato de
 inseguridad alimentaria del INEI es anual: no hay otro hasta que publique el de 2026.
 
 A mano, para mirar o para la copia que va con el sitio (con `--mira` los dos últimos no escriben):
@@ -137,7 +137,7 @@ Una fuente que falla no frena a las otras ni borra lo último bueno. La página 
 
 | Causa | Qué pasó | Quién actúa |
 |---|---|---|
-| `caida` | No responde, o responde vacío | Nadie: se vuelve a intentar en 15 minutos |
+| `caida` | No responde, o responde vacío | Nadie: se vuelve a intentar en la lectura siguiente |
 | `rechaza` | 401, 403, 429 y parecidos | El equipo: probar **una vez** desde el Perú con el mismo nombre. Si también rechaza, parar y pedir acceso |
 | `comprobacion` | Una página contra robots, aunque venga con un 200 | El equipo: no se rodea. Pedir acceso u otra fuente oficial |
 | `direccion` | 404 | El equipo: buscar la dirección nueva en la página de la institución |
@@ -145,7 +145,7 @@ Una fuente que falla no frena a las otras ni borra lo último bueno. La página 
 | `retenida` | Alguna fecha retrocede, falta un departamento o llegó menos de 80 % de lo que había | El equipo: mirar la fuente |
 | `edicion` | Salió un PDF más nuevo | El equipo: escribir su cifra en `alimentos_generales.py` y su número en `EDICIONES` |
 
-Si la rama no responde, la función sirve la copia del sitio, y una página abierta no cambia lo que muestra por algo más viejo. Si nadie revisó en una hora, dice «Atrasado».
+Si no responden ni la base ni la rama, la función sirve la copia del sitio, y una página abierta no cambia lo que muestra por algo más viejo. Si nadie revisó en una hora, dice «Atrasado».
 
 ### Rutas que se probaron y no se usan
 
