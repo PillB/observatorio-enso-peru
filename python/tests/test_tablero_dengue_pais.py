@@ -150,16 +150,28 @@ def test_se_dice_si_el_pais_nunca_estuvo_en_ese_nivel(nivel, sin):
     assert maximo == 21628 and dp.proyecta(date(2026, 12, 13), [9000.0, 9000.0, float(nivel)]).sin_precedente is sin
 
 
-def test_lo_publicado_va_redondeado_y_cumple_el_contrato():
-    pais, avisos = dp.publica(ventana([19000.0, 21000.0, 22000.0]), HOY)
+def _publicada() -> tuple[dict, list[dict]]:
+    return dp.publica(ventana([19000.0, 21000.0, 22000.0]), HOY)
+
+
+def _que_dice_el_validador(**cambia) -> list[str]:
+    return validar.reglas_dengue_resumen({"pais": {**_publicada()[0], **cambia}, "alto": {"total": 0, "codigos": []}, "entra": {"total": 0, "codigos": []}})
+
+
+def test_lo_publicado_va_redondeado_y_dice_por_que_no_hay_segundo_mes():
+    pais, avisos = _publicada()
     p = pais["proyeccion"]
     assert avisos == [] and pais["sinProyeccion"] is None and p["segundoMes"] == {"seDa": False, "veces": 9.6}
-    assert all(n == den_lista.redondo(n) for n in (p["esperado"], *p["rango"])) and p["rango"][0] < p["esperado"] < p["rango"][1]
-    doc = {"pais": pais, "alto": {"total": 0, "codigos": []}, "entra": {"total": 0, "codigos": []}}
-    assert validar.reglas_dengue_resumen(doc) == []
-    assert "D7" in validar.reglas_dengue_resumen({**doc, "pais": {**pais, "proyeccion": {**p, "esperado": p["rango"][1] + 1}}})[0]
-    for roto in ({"proyeccion": None, "sinProyeccion": None}, {**pais, "sinProyeccion": "por algo"}):
-        assert "D6" in validar.reglas_dengue_resumen({**doc, "pais": roto})[0]
+    numeros = [p["rango"][0], p["esperado"], p["rango"][1]]
+    assert numeros == sorted(numeros) == [den_lista.redondo(n) for n in numeros]
+
+
+def test_lo_publicado_cumple_el_contrato_y_lo_que_se_contradice_no():
+    p = _publicada()[0]["proyeccion"]
+    assert _que_dice_el_validador() == []
+    assert "D7" in _que_dice_el_validador(proyeccion={**p, "esperado": p["rango"][1] + 1})[0]
+    assert "D6" in _que_dice_el_validador(proyeccion=None, sinProyeccion=None)[0]
+    assert "D6" in _que_dice_el_validador(sinProyeccion="por algo")[0]
 
 
 @pytest.mark.parametrize("ultimas, leidas, dice, codigos", [

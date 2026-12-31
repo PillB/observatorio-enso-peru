@@ -195,11 +195,16 @@ def dejando_una(errores: dict[int, list[float]]) -> float:
     return round(_media(dentro), 2)
 
 
+def _ya_terminadas(errores: dict[int, list[float]], t: int) -> dict[int, list[float]]:
+    return {s: e for s, e in errores.items() if s < t}
+
+
 def _creciendo(h: dp.Historia, todos: list[Origen], tramo: tuple[int, int], errores: dict[int, list[float]]) -> dict:
     """La misma prueba, solo con las fechas en que el país venía subiendo 5 % por semana o más: es cuando más se mira y cuando peor le va."""
     suben = _por_temporada(h, [o for o in todos if _ritmo(o.vistas, 4) > 0.05], ELEGIDA, tramo)
-    notas = [_nota(v, cuantiles({s: e for s, e in errores.items() if s < t})) for t, v in suben.items() if len([s for s in errores if s < t]) >= PARA_RANGO]
-    return {"fechas": sum(len(suben[t]) for t in suben if len([s for s in errores if s < t]) >= PARA_RANGO), "cobertura80": round(_media([n.cubre for n in notas]), 2)}
+    con_rango = {t: v for t, v in suben.items() if len(_ya_terminadas(errores, t)) >= PARA_RANGO}
+    notas = [_nota(v, cuantiles(_ya_terminadas(errores, t))) for t, v in con_rango.items()]
+    return {"fechas": sum(map(len, con_rango.values())), "cobertura80": round(_media([n.cubre for n in notas]), 2)}
 
 
 def bloque(h: dp.Historia, todos: list[Origen], tramo: tuple[int, int]) -> dict:
@@ -236,16 +241,22 @@ def semanas_de(filas) -> dict[date, float]:
     return dict(out)
 
 
-def une(semanas: dict[date, float], sigue: dict[date, float]) -> dict:
-    """Una sola lista sin huecos; ``sigue`` reemplaza desde su primera semana. Un hueco o una semana que no empieza en domingo se dice y no se rellena."""
-    corta = min(sigue, default=date.max)
-    todo = {**{d: n for d, n in semanas.items() if d < corta}, **sigue}
+def _sin_huecos(todo: dict[date, float]) -> list[date]:
+    """Los domingos de la primera semana a la última. Un hueco o una semana que no empieza en domingo se dice y no se rellena."""
     desde, hasta = min(todo), max(todo)
     esperadas = [desde + i * SEMANA for i in range((hasta - desde).days // 7 + 1)]
-    faltan, sobran = [d.isoformat() for d in esperadas if d not in todo], sorted(d.isoformat() for d in set(todo) - set(esperadas))
+    faltan, sobran = [[d.isoformat() for d in sorted(x)] for x in (set(esperadas) - set(todo), set(todo) - set(esperadas))]
     if faltan or sobran or desde.isoweekday() != 7:
         raise ValueError(f"la historia no es una semana tras otra desde un domingo: empieza el {desde}, faltan {faltan[:5]}, fuera de lugar {sobran[:5]}")
-    return {"desde": desde.isoformat(), "valores": [round(todo[d]) for d in esperadas]}
+    return esperadas
+
+
+def une(semanas: dict[date, float], sigue: dict[date, float]) -> dict:
+    """Una sola lista sin huecos; ``sigue`` reemplaza desde su primera semana."""
+    corta = min(sigue, default=date.max)
+    todo = {**{d: n for d, n in semanas.items() if d < corta}, **sigue}
+    domingos = _sin_huecos(todo)
+    return {"desde": domingos[0].isoformat(), "valores": [round(todo[d]) for d in domingos]}
 
 
 def _sigue(texto: Optional[str]) -> dict[date, float]:
@@ -282,6 +293,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--zip", type=Path, help="Temporal_extract_South_America de OpenDengue")
     ap.add_argument("--sigue", help="las semanas que siguen, del CDC: DOMINGO=n,n,n")
     o = ap.parse_args(argv)
+    if o.paso == "historia" and not o.zip:
+        ap.error("«historia» necesita --zip, el archivo de OpenDengue")
     guardado = dp.DATOS.read_text(encoding="utf-8")
     doc = json.loads(guardado)
     if o.paso == "historia":

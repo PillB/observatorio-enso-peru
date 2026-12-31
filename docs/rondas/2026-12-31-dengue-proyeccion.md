@@ -12,7 +12,7 @@ crecimiento con lo que ya pasó, elegir por esa comparación, y decir si los dat
 | R4 | Equipo rojo: mirar el futuro, elegir la regla con las notas a la vista, el azar del atraso simulado, una temporada que manda sobre las demás | `test_la_epoca_no_mira_hacia_adelante`, `test_se_publica_un_mes_y_no_dos_con_cualquier_atraso`, `test_la_epoca_es_la_mediana_y_no_deja_que_un_anio_mande` |
 | R5 | La corrida diaria la publica en `pais.proyeccion`, la sella y la comprueba dos semanas después de que termina su periodo | `test_la_corrida_la_publica_la_sella_igual_y_lleva_sus_avisos`, `test_la_proyeccion_se_sella_y_se_comprueba` |
 | R6 | La fuente cambia: falta una semana cerrada, sale en cero, hay pocos casos, enero sin la semana 52. `tools.deriva_dengue` ya mira `pais`: ningún cambio de la sala mueve la proyección sin un aviso | `test_sin_con_que_no_hay_proyeccion_y_dice_por_que`, `test_en_enero_la_semana_52_sin_leer_no_quita_la_proyeccion` |
-| R7 | El validador del contrato rechaza una proyección fuera de su rango y una que falta sin decir por qué | `test_lo_publicado_va_redondeado_y_cumple_el_contrato` |
+| R7 | El validador del contrato rechaza una proyección fuera de su rango y una que falta sin decir por qué | `test_lo_publicado_cumple_el_contrato_y_lo_que_se_contradice_no` |
 | R8 | 15 daños a propósito, en copias aparte y con una copia sana de control. Tres no se detectaron: nadie probaba la corrida entera. Se agregó su prueba, y los 15 se detectan | `test_la_corrida_la_publica_la_sella_igual_y_lleva_sus_avisos` |
 
 ## Decision red team
