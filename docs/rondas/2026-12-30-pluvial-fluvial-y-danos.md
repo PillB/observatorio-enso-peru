@@ -23,6 +23,9 @@ ni por huaicos…`, `en su tarjeta dice cuántas no están en verde…` y `sin l
 el color del tema no cambia. El 30 de diciembre a las 18:26 había 141 en rojo, 524 en naranja y 408 en amarillo. Prueba: `el número de avisos de huaico cuenta solo
 los rojos…`. El número de lluvia sigue contando naranja y rojo.
 
+**Qué colores cuenta cada número.** Huaicos cuenta solo el rojo; lluvia y ríos, naranja y rojo. La revisión pidió una sola regla o decirlo al lado: ahora lo dice el
+nombre, en la tarjeta y en sala, haya o no avisos altos. Prueba: `cada número de avisos dice en su nombre qué colores cuenta…`.
+
 **El titular.** A pedido, tampoco abre con los fallecidos. Abre con las vías nacionales cerradas en 3 lugares o más y, si no hay, con el aviso más alto. Prueba:
 `los fallecidos por huaicos o por lluvias no abren la página, sean cuantos sean`.
 

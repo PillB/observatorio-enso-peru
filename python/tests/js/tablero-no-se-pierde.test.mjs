@@ -86,7 +86,7 @@ test('los semáforos van sin palabra a la vista, cada uno con su lectura para qu
 test('lo que todavía no pasa dice «Proy.», y al tocarlo, quién lo proyecta', () => {
   const [, inundacion] = temasDe(...DIA);
   assert.match(String(tarjeta(inundacion, AHORA)), /<abbr [^>]*title="Proyección: aviso del SENAMHI">Proy\.<\/abbr>/);
-  assert.match(seVe(tarjeta(inundacion, AHORA)), /2 Proy\. provincias con aviso de lluvia 1 en rojo, 1 en naranja/);
+  assert.match(seVe(tarjeta(inundacion, AHORA)), /2 Proy\. provincias con aviso naranja o rojo 1 en rojo, 1 en naranja/);
 });
 
 test('se dice qué se cuenta: «lugares con falta de medicinas», y no «notas»', () => {

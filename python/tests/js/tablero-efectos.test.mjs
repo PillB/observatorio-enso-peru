@@ -97,8 +97,8 @@ test('la marca de un cambio dura quince minutos', () => {
 });
 
 test('un número suelto dice de qué es, aunque en su tarjeta no haga falta', () => {
-  const [x] = cambios(...['7', '8'].map((n) => foto([num('lluvia', n, { que: 'departamentos con aviso de lluvia' })])));
-  assert.equal(x.nombre, 'Lluvia: departamentos con aviso');
+  const [x] = cambios(...['7', '8'].map((n) => foto([num('lluvia', n, { que: 'departamentos con aviso de lluvia naranja o rojo', lejos: 'departamentos en naranja o rojo' })])));
+  assert.equal(x.nombre, 'Lluvia: departamentos en naranja o rojo');
 });
 
 // --- El mapa ----------------------------------------------------------------------------------------------------------------

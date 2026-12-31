@@ -79,7 +79,7 @@ test('cada capa de los dos mapas está en un solo bloque', () => {
 
 test('la ventana del tema, la del departamento y la tabla dicen de cuál de las dos es', () => {
   const con = filas(...DIA), capas = leeCapas(con), t = cincoTemas(con).find((x) => x.id === 'inundacion');
-  assert.match(texto(detalleTema(t, capas, AHORA, con)), /Pluvial lluvia.*provincia.* con aviso de lluvia.*Fluvial ríos y desbordes.*estación de río.*De los dos.*12 fallecidos/);
+  assert.match(texto(detalleTema(t, capas, AHORA, con)), /Pluvial lluvia.*provincia.* con aviso naranja o rojo.*Fluvial ríos y desbordes.*estación de río.*De los dos.*12 fallecidos/);
   assert.match(texto(detalleLugar('20', capas)), /Inundación Pluvial .*Aviso de lluvia.*Fluvial .*Ríos/);
   assert.match(texto(tablaLugares(capas)), /Rojo , pluvial/);
   assert.doesNotMatch(texto(tablaLugares(capas)), /Rojo , pluvial y fluvial/, 'el río está en naranja');

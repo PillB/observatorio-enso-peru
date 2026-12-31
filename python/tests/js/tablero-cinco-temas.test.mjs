@@ -112,7 +112,7 @@ test('un rojo se nombra también cuando su número falta, se atrasó o cuenta ot
 
 test('de lejos, un aviso se cuenta con la palabra de hoy: provincias, o departamentos si es lo único que llegó', () => {
   const dice = (codigo) => deLejos(tema('inundacion', lluvia(codigo, 3)).numeros[1]);
-  assert.deepEqual([dice('2001'), dice('20')], ['provincias con aviso', 'departamentos con aviso']);
+  assert.deepEqual([dice('2001'), dice('20')], ['provincias en naranja o rojo', 'departamentos en naranja o rojo']);
 });
 
 test('electricidad y fallecidos por lluvias, sin dato: no se nombran ni en la tarjeta ni al abrir el tema, como lo pidió el dueño', () => {
@@ -177,6 +177,15 @@ test('el número de avisos de huaico cuenta solo los rojos, y los naranjas se di
   assert.deepEqual(dice(num(...son(2, 2, 1))), ['0', 'distritos con aviso de huaico en rojo', '2 en naranja', 2], 'sin rojos es cero, y no parece que no hay avisos');
   assert.equal(num({ ...huaico('PE', 3, 20), estado: 'sin_dato', valor: null }).grande, 's/d', 'si la fuente no llegó, no es cero');
   assert.deepEqual(dondeDe({ id: 'quebradas' }, filas(...son(2, 3, 1))).lugares.map((d) => [d.codigo, d.rango]), [['200102', 3], ['200101', 2]]);
+});
+
+test('cada número de avisos dice en su nombre qué colores cuenta: en la tarjeta, entero y desde lejos, con y sin avisos altos', () => {
+  const rio = (rango) => ind('rio-estacion', '200101', 'rios', { rango });
+  for (const rango of [0, 2, 3]) {
+    for (const x of tema('inundacion', lluvia('2001', rango), rio(rango)).numeros.filter((y) => ['lluvia', 'rios'].includes(y.id))) for (const dice of [x.que, x.corto || x.que, deLejos(x)]) assert.match(dice, /naranja o rojo$/, `${x.id}, nivel ${rango}`);
+    const [q] = tema('huaicos', huaico('PE', rango, 1), ind('aviso-quebradas', '200101', 'quebradas', { rango })).numeros.filter((y) => y.id === 'quebradas');
+    for (const dice of [q.que, q.corto || q.que, deLejos(q)]) assert.match(dice, /(?<!naranja o) rojo$/);
+  }
 });
 
 test('la lista de los huaicos cuenta lo mismo que su tarjeta, en la misma unidad', () => {

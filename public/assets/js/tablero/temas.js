@@ -48,9 +48,6 @@ function porNivel(lista) {
   return { altos: altos.length, rojos, rango: rojos ? 3 : altos.length ? 2 : 0, dice: [rojos && `${fmtNumber(rojos)} en rojo`, altos.length > rojos && `${fmtNumber(altos.length - rojos)} en naranja`].filter(Boolean).join(', ') };
 }
 
-/** En la tarjeta «naranja o rojo» sobra si el renglón de abajo ya dice cuántos de cada uno. Con cero no: puede haber avisos amarillos. */
-const enCorto = ({ que }, altos, largo) => (altos ? { corto: que.replace(' naranja o rojo', ''), largo } : {});
-
 /** ¿Llegaron casi todos los lugares que se comparan? Con menos, la diferencia puede ser de quién informó y no de lo que pasó. */
 const CASI = 0.95;
 /** Lo que cambió una cifra frente al corte de la mañana anterior. ``subirEsPeor``: las camas libres son lo único que mejora al subir. */
@@ -64,9 +61,8 @@ function cuentaAntes(lista) {
 }
 
 /** Lo mismo en pocas palabras, para el televisor. */
-const DE_LEJOS = { diarreas: 'diarrea', respiratorias: 'respiratorias, menores de 5', neumonias: 'neumonía', rios: 'estaciones de río', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'dengue', leptospirosis: 'leptospirosis', camas: 'camas libres', uviclin: 'libres para dengue', 'camas-dengue': 'camas con dengue', medicinas: 'sitios con falta de medicinas' };
-/** Un aviso se cuenta en provincias o en distritos y, si no llegan, en departamentos: la palabra es la de hoy. */
-export const deLejos = ({ id, que, lejos }) => lejos || (['lluvia', 'quebradas'].includes(id) ? `${que.split(' ')[0]} con aviso` : DE_LEJOS[id] || que);
+const DE_LEJOS = { diarreas: 'diarrea', respiratorias: 'respiratorias, menores de 5', neumonias: 'neumonía', rios: 'estaciones en naranja o rojo', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'dengue', leptospirosis: 'leptospirosis', camas: 'camas libres', uviclin: 'libres para dengue', 'camas-dengue': 'camas con dengue', medicinas: 'sitios con falta de medicinas' };
+export const deLejos = ({ id, que, lejos }) => lejos || DE_LEJOS[id] || que;
 const masAlto = (l) => Math.max(-1, ...l.map((i) => i.rango ?? -1));
 /** Las provincias o, si no llegaron o su departamento dice algo peor que todas ellas, los departamentos: con la lista cortada, la tarjeta decía «0» y el tema estaba en rojo. */
 function dondeLlueve(vivos) {
@@ -77,10 +73,12 @@ function dondeLlueve(vivos) {
 function enLluvia({ lista }) {
   const suyos = lista.filter((i) => i.familia === 'aviso-lluvia'), vivos = suyos.filter(vivo);
   const son = dondeLlueve(vivos), calladas = suyos.length > vivos.length || deptosSinLluvia(lista) > 0;
-  const base = { id: 'lluvia', que: `${son[0]?.ambito.nivel === 'departamento' ? 'departamentos' : 'provincias'} con aviso de lluvia naranja o rojo`, certeza: 'aviso', leido: true };
+  // Qué colores cuenta va siempre en el nombre: huaicos cuenta solo el rojo, y lado a lado parecían la misma cuenta. «De lluvia» ya lo dice su bloque.
+  const donde = son[0]?.ambito.nivel === 'departamento' ? 'departamentos' : 'provincias';
+  const base = { id: 'lluvia', que: `${donde} con aviso de lluvia naranja o rojo`, corto: `${donde} con aviso naranja o rojo`, lejos: `${donde} en naranja o rojo`, certeza: 'aviso', leido: true };
   if (!son.length) return falta(base, suyos[0] || lista.find((i) => i.fuente === 'senamhi-avisos'));
   const { altos, dice, rango } = porNivel(son);
-  return dado(base, fmtNumber(altos), altos ? dice : calladas ? 'ninguna de las que llegaron' : 'ninguna zona', son[0], { rango, cambio: cuentaAntes(son), ...enCorto(base, altos, dice) });
+  return dado(base, fmtNumber(altos), altos ? dice : calladas ? 'ninguna de las que llegaron' : 'ninguna zona', son[0], { rango, cambio: cuentaAntes(son) });
 }
 
 /** Una estación que calló estando alta no baja la cuenta sin decirlo: una crecida es justo lo que las deja mudas. */
@@ -108,7 +106,7 @@ function quebradasAntes(pais, son) {
  * con cero rojos, «0» solo se leería como que no hay ningún aviso. */
 function enQuebradas({ lista }) {
   const { son, que } = distritosDe(lista), pais = dePais(lista, 'quebradas-distritos');
-  const base = { id: 'quebradas', que: `${que} con aviso de huaico en rojo`, lejos: `${que} en rojo`, certeza: 'aviso' };
+  const base = { id: 'quebradas', que: `${que} con aviso de huaico en rojo`, corto: `${que} con aviso en rojo`, lejos: `${que} en rojo`, certeza: 'aviso' };
   if (!pais || !vivo(pais)) return falta(base, pais || lista[0]);
   // Hay distritos en aviso y no llegó en qué nivel están todos: ni cero ni «ninguna». El rojo que sí se conoce sigue a la vista.
   if (!son.length && pais.valor > 0) return { ...falta(base, { ...pais, motivo: 'Falta el nivel de cada distrito' }), rango: porNivel(lista.filter((i) => i.familia === 'aviso-quebradas' && vivo(i))).rango || null };

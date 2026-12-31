@@ -25,7 +25,7 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
 | Tema | Filas | Sus números | Capas del mapa |
 |---|---|---|---|
 | Enfermedades | Dengue y leptospirosis, y las demás enfermedades | Casos de la última semana cerrada de dengue, leptospirosis, neumonía de toda la población y diarreas, con sus fallecidos del año. Al abrir: respiratorias en menores de 5 | Dengue frente a su peor semana, casos y fallecidos |
-| Inundación | Lluvia, Ríos y embalses | **Pluvial:** provincias con aviso de lluvia. **Fluvial:** estaciones de río en naranja o rojo. Al abrir: fallecidos por «lluvias e inundaciones» (COEN) | Pluvial: Gente en aviso, Lluvia, Lluvia ya medida. Fluvial: Ríos |
+| Inundación | Lluvia, Ríos y embalses | **Pluvial:** provincias con aviso naranja o rojo. **Fluvial:** estaciones de río en naranja o rojo. Al abrir: fallecidos por «lluvias e inundaciones» (COEN) | Pluvial: Gente en aviso, Lluvia, Lluvia ya medida. Fluvial: Ríos |
 | Movimiento en masa (huaicos) | Quebradas, Lagunas glaciares | **Proyección:** distritos con aviso de huaico del SENAMHI en rojo (los naranjas, debajo) y lagunas en alerta del INAIGEM. **Daños:** tramos de vía dañados por huaico (MTC) y viviendas destruidas (COEN-INDECI). Al abrir: fallecidos (COEN) | Gente en aviso, Posible huaico, Lagunas glaciares |
 | Servicios esenciales | Agua, Electricidad, Transporte, Energía (emergencias de suministro), Alimentos, Problemas sociales | Cortes de agua en curso; cortes de luz en 24 horas; vías nacionales cerradas | Conexiones sin agua, Agua, Electricidad, Vías, Combustible |
 | Sistema sanitario | Camas, Medicinas, Impacto humano | Camas libres, libres solo para dengue y ocupadas por dengue; notas por falta de medicinas | Camas ocupadas, Medicinas |
