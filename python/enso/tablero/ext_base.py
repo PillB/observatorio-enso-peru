@@ -19,6 +19,7 @@ from typing import Callable, Optional
 
 import httpx
 
+from .. import causas
 from ..severity import SCALES
 from ..textnorm import level_number
 
@@ -418,8 +419,8 @@ def enviar(fetcher, url: str, *, segundos: Optional[float] = None, **pedido) -> 
 
 
 def pedir_en_vivo(fetcher, dialogos: Optional[dict] = None) -> Callable[[str, str], bytes]:
-    """Pide a la fuente con el cliente del observatorio (robots.txt, reintentos, páginas de verificación). Un bloqueo
-    es un «no»: no se busca otra ruta. ``dialogos``: clave → función del cliente y
+    """Pide a la fuente con el cliente del observatorio (robots.txt, reintentos, páginas de verificación). Un rechazo
+    se dice con su causa (``enso.causas``), que nombra a quién le toca: aquí no se insiste ni se cambia de nombre. ``dialogos``: clave → función del cliente y
     la dirección, para lo que no es un solo pedido."""
     from ..fetch import FetchError
 
@@ -431,7 +432,7 @@ def pedir_en_vivo(fetcher, dialogos: Optional[dict] = None) -> Callable[[str, st
         try:
             respuesta = cuerpo(clave, url)
         except FetchError as exc:
-            raise FuenteCaida(en_claro(_tecnico(exc.attempts)), _tecnico(exc.attempts)) from exc
+            raise FuenteCaida(en_claro(_tecnico(exc.attempts)), f"{_tecnico(exc.attempts)}. {causas.en_la_corrida(exc.attempts)}") from exc
         except httpx.HTTPError as exc:
             raise FuenteCaida(en_claro(f"{type(exc).__name__}: {exc}"), f"{type(exc).__name__}: {exc}"[:160]) from exc
         if len(respuesta) > MAX_BYTES:

@@ -1,0 +1,74 @@
+# 2026-12-31 · Cuando una fuente nos rechaza: la causa, la ruta y quién actúa
+
+**Pedido.** No parar ante un rechazo, como pasó con OSINERGMIN: buscar la causa, probar otras rutas antes de elegir, construir la mejor,
+que falle con un mensaje claro, y buscar el mismo problema en lo demás.
+
+| Paso | Qué se hizo | Prueba |
+|---|---|---|
+| R0 | OSINERGMIN se dio por cerrada con un 403 pedido desde un solo lugar y con el nombre de fábrica de una herramienta. Lo mismo pudo pasar con otras: sus notas decían «403» sin decir desde dónde ni con qué nombre | `test_medio_diagnostico_no_cierra_una_fuente_peruana` |
+| R1 | Meta: toda fuente que falla dice su causa, de una lista corta, y a quién le toca. Papeles: SEC, DOM, QRE, SRE, DSV | `test_el_aviso_dice_la_causa_a_quien_le_toca_y_que_hacer` |
+| R2 | Se juntó lo que cada dirección del registro respondió fuera del Perú y en el Perú, y las que quedaron fuera del registro por un rechazo. La tabla de hoy es [`registry/RUTAS.md`](../../registry/RUTAS.md) | `test_lo_medido_manda_sobre_lo_anotado_a_mano` |
+| R3 | Rutas de cada una, abajo | Las que se nombran |
+| R4 | Equipo rojo, abajo | Las que se nombran |
+| R5 | `causas.py`, `candidatas.py`, `rutas.py`; la sonda semanal y el recolector miden también lo que quedó fuera | `test_causas.py` |
+| R6 | Simulado: rechazo en los dos lugares, comprobación con un 200, 404 de un archivo que cambia de nombre en enero, respuesta vacía, plazo vencido, y una sola medición | `test_causas.py` |
+| R7 | La causa va al final del aviso `unreachable`, en el registro del Tablero y en el latido del recolector. Lo que se ve en el Tablero no cambia | `test_causas.py`, `test_relay.py` |
+| R8 | `docs/operaciones.md` («Cuando una fuente no responde»), `docs/servidor-peru.md` (actualizar y volver atrás) y las filas que decían un rechazo sin su causa | Sin prueba: es documentación |
+
+## Lo que se encontró en los cambios del 28 al 31 de diciembre
+
+1. **IMARPE, temperatura diaria frente a la costa.** `docs/tablero/frescura.md` decía que la página no permite leerla. Respondió 200 a nuestro
+   nombre el 28 de diciembre desde GitHub, n8n y el Perú. Corregido el texto; le falta un lector.
+2. **ANA, puntos críticos de ríos y quebradas.** Se dejó para que una persona baje el archivo porque el servidor cortó la conexión «desde la nube».
+   Nadie la pidió desde el Perú, donde otro servidor de la ANA sí responde. Ahora se mide desde los dos lugares.
+3. **Datos Abiertos del Perú (SINADEF y dengue).** Tres documentos decían «página de bloqueo» o «muro antibots». El 418 es de fuera del Perú y nadie lo probó
+   en el Perú. Corregidos; se mide el portal desde los dos lugares. Hoy ninguna cifra depende de él.
+4. **Perú21.** «HTTP 403 a servidores», sin fecha, lugar ni nombre. Se vuelve a medir.
+5. **La sonda semanal podía perder lo medido.** El trabajo tenía 25 minutos para medir y probar, y las pruebas ya pasaban de 19: el 31 de
+   diciembre GitHub lo cortó y se perdieron 224 mediciones. `test_unas_pruebas_que_se_cuelgan_no_pierden_la_medicion`.
+6. **Lectores que toman un rechazo por un vacío.** Se leyeron los que piden sin pasar por `enso.fetch` (camas, dengue, pronóstico, cortes, luz y
+   datos sanitarios de n8n): todos fallan con el código HTTP o porque la respuesta no es del formato esperado. Ninguno publica cero.
+
+## Decision red team
+
+### D1 — La causa sale de comparar dos lugares con el mismo nombre
+
+Alternativas: deducirla del código HTTP (un 403 puede ser el lugar, el nombre o un permiso), o que la escriba una persona (envejece, y es lo que falló).
+
+1. Una falla de un día parece un rechazo. Un plazo vencido no se lee como un «no»: `test_un_servidor_de_fuera_que_calla_es_una_falla_y_uno_que_rechaza_no_se_sabe`.
+2. Una dirección peruana que calla fuera del Perú parece caída. Con una sola medición queda sin diagnóstico: `test_medio_diagnostico_no_cierra_una_fuente_peruana`.
+3. Una comprobación de robots llega con un 200. La reconoce la misma clasificación que usan n8n y el recolector.
+4. El Perú se mide una vez al día y GitHub una por semana: pueden ser de días distintos. Trade-off T976.
+5. Un texto «no autorizado» con un 403 se lee como rechazo del nombre. Trade-off T977.
+
+### D2 — OSINERGMIN lo lee el flujo que ya existe, y no un segundo programa
+
+Alternativas: sumar sus archivos al recolector del Perú, o leerlos desde GitHub. Las dos bajan lo mismo por segunda vez.
+
+1. La computadora que corre ese flujo se apaga. Gap: el recolector queda como respaldo, sin construir, y el mensaje dice cuándo hace falta.
+2. OSINERGMIN rechaza a n8n con otro nombre. La página se mide cada noche con el nuestro desde el Perú y cada semana desde GitHub.
+3. El lector de despachos ya está escrito y probado. No se conecta: su medida no pasó la prueba que se fijó antes de mirar los datos.
+4. Los archivos traen nombre, RUC y dirección de cada local. Aquí solo se mide la página, nunca los archivos: `test_una_candidata_sin_su_prueba_no_entra`.
+5. En enero cambia el nombre del archivo. El lector lo busca en la página y un 404 dice «su dirección ya no existe».
+
+### D3 — Lo que quedó fuera se sigue midiendo
+
+Alternativas: borrarlo (se vuelve a proponer sin saber qué pasó), o anotarlo en un documento (nadie lo vuelve a mirar).
+
+1. Se le pide a quien dijo que no. A quien pide autorización, muestra una comprobación o está en manos de una persona no se le pide nada.
+2. Una abre y nadie se entera. La tabla cambia con la medición; no abre un issue. Trade-off T978.
+3. Se escribe a mano una causa equivocada. Las que se miden no la aceptan escrita, y las demás exigen su prueba: `test_una_candidata_sin_su_prueba_no_entra`.
+4. Suma pedidos. Son cinco páginas por semana desde GitHub y cinco por noche desde el Perú.
+5. Un recolector viejo no conoce la lista. Sigue como estaba hasta que se actualiza.
+
+## Trade-offs
+
+- **T976.** Las dos mediciones que se comparan pueden tener hasta una semana de diferencia. Medir GitHub cada noche daría la causa el mismo día, a cambio de unos
+  200 pedidos más por noche a las fuentes. Para una duda puntual se corre la sonda a mano.
+- **T977.** Un 403 no guarda el texto de la respuesta, así que «no autorizado» se distingue por el código (401 y 407) o porque una persona lo anotó con su
+  prueba, como con la SUTRAN. Se acepta: el texto de un rechazo puede traer datos del pedido.
+- **T978.** Que una fuente que rechazaba vuelva a abrir se ve en `registry/RUTAS.md`, y no manda un aviso. No es urgente, y un aviso más por cada cambio
+  taparía los que sí lo son.
+- **T979.** Las pruebas de la medición tienen 30 minutos, y el trabajo 80. Una prueba colgada ocupa un equipo de GitHub más tiempo que antes.
+
+**Queda.** Que alguien distinto de quien lo escribió lo revise (SEC, DOM, QRE, SRE, DSV).

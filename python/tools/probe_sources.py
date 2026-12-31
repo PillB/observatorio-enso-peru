@@ -62,15 +62,16 @@ def _stopped(url: str, hop: str, verdict: bool | None, cls: str, vantage: str) -
 
 
 def probe(urls: list[str], vantage: str, timeout: float = 25.0,
-          expect: dict[str, str] | None = None) -> dict[str, dict]:
+          expect: dict[str, str] | None = None, tambien: dict[str, str] | None = None) -> dict[str, dict]:
     """Mide cada URL desde ``vantage``, con robots.txt leído antes (RFC 9309) y el mismo clasificador que n8n y
     el Perú (``enso.reach.judge``). ``expect``: lo que se espera de cada URL; otro formato, o un feed sin
     entradas, cuenta como ``empty``. Sin él, lo que dice el registro: así la medición desde el Perú
     (``peru_collector.probe_registry``) juzga igual que la de Actions, y una respuesta que no sirve en ninguna red
-    no pasa por geobloqueada. ``robots`` dice qué se leyó: ``allowed`` (reglas que la permiten), ``absent`` (no hay
+    no pasa por geobloqueada; ``tambien``: lo mismo para las que no están en el registro. ``robots`` dice qué se leyó: ``allowed`` (reglas que la permiten), ``absent`` (no hay
     robots.txt: un 4xx), ``disallowed`` o ``unreachable``."""
     if expect is None:
         expect = _expects(registry.build(reach={}))
+    expect = {**expect, **(tambien or {})}
     client = only_public(httpx.Client(timeout=timeout, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()))
     robots = Robots(client, timeout=min(timeout, ROBOTS_TIMEOUT_S))
     locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
@@ -85,7 +86,7 @@ def probe(urls: list[str], vantage: str, timeout: float = 25.0,
             return url, {"class": cls, "http": None, "bytes": 0, "ms": 0,
                          "detail": "robots.txt no permite la ruta" if allowed is False else "robots.txt sin respuesta",
                          "robots": "disallowed" if allowed is False else "unreachable",
-                         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage}
+                         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage, "agente": UA}
         with locks[host]:  # una consulta a la vez por servidor, con pausa de cortesía
             wait = 1.5 - (time.monotonic() - last.get(host, 0))
             if wait > 0:
@@ -105,13 +106,13 @@ def probe(urls: list[str], vantage: str, timeout: float = 25.0,
             cls = "robots" if verdict is False else (robots.failure(hop) or "connect")
             return url, {"class": cls, "http": status, "bytes": 0, "ms": _took(cls, started),
                          "robots": "disallowed" if verdict is False else "unreachable", **_stopped(url, hop, verdict, cls, vantage),
-                         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage}
+                         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage, "agente": UA}
         cls, _, why = judge(status, body, headers.get("content-type", "") if headers else "",
-                            (expect or {}).get(url), err, headers)
+                            expect.get(url), err, headers)
         return url, {"class": cls, "http": status, "bytes": len(body),
                      "ms": _took(cls, started), "detail": err or why,
                      "robots": "absent" if robots.source(url) == "absent" else "allowed",
-                     "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage}
+                     "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage, "agente": UA}
 
     with ThreadPoolExecutor(max_workers=12) as ex:
         return dict(ex.map(one, urls))
@@ -311,14 +312,23 @@ def prune(data: dict, keep: set[str]) -> list[str]:
 
 
 def _expects(reg: dict) -> dict[str, str]:
-    """Lo que el registro espera de cada URL (``expect`` y ``alt_expect``)."""
-    out = {}
+    """Lo que el registro espera de cada URL (``expect`` y ``alt_expect``), y de las candidatas."""
+    out = {c["url"]: c["expect"] for c in reg.get("candidatas") or []}
     for s in reg["sources"]:
         alts = s.get("alt_urls", [])
         for u, e in zip([s["url"], *alts], [s["expect"], *(s.get("alt_expect") or [None] * len(alts))]):
             if e:
                 out.setdefault(u, e)
     return out
+
+
+def _direcciones(reg: dict, solo: list[str]) -> tuple[set, list]:
+    """(todas, las que se miden hoy). Las candidatas no están en el registro y se miden igual (registry/candidatas.json)."""
+    def de(fuentes):
+        return {u for s in fuentes for u in [s["url"], *s.get("alt_urls", [])]}
+
+    todas = de(reg["sources"]) | {c["url"] for c in reg["candidatas"]}
+    return todas, sorted(de(s for s in reg["sources"] if s["id"] in solo) if solo else todas)
 
 
 def main(argv=None) -> int:
@@ -335,8 +345,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=registry.REACHABILITY)
     a = ap.parse_args(argv)
     reg = registry.build(reach={})
-    every = {u for s in reg["sources"] for u in [s["url"], *s.get("alt_urls", [])]}
-    urls = sorted({u for s in reg["sources"] if not a.only or s["id"] in a.only for u in [s["url"], *s.get("alt_urls", [])]})
+    every, urls = _direcciones(reg, a.only or [])
     data = json.loads(a.out.read_text(encoding="utf-8")) if a.out.exists() else {"urls": {}}
     data["urls"] = {u: registry._groups(e) for u, e in data.get("urls", {}).items()}
     measured = {} if a.no_probe else probe(urls, a.vantage, expect=_expects(reg))

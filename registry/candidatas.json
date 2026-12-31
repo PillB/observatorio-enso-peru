@@ -1,0 +1,152 @@
+{
+ "schema": "enso-candidatas/1",
+ "candidatas": [
+  {
+   "id": "osinergmin-scop",
+   "fuente": "OSINERGMIN, documentos SCOP",
+   "medida": "Precios y despachos de combustible por establecimiento",
+   "url": "https://www.osinergmin.gob.pe/empresas/hidrocarburos/scop/documentos-scop",
+   "expect": "html",
+   "sonda": true,
+   "ruta": "n8n de Mirloct para los precios (PR 501)",
+   "respaldo": "recolector del Perú, si GitHub y n8n dejan de alcanzarla",
+   "nota": "El 403 del 30 de diciembre fue a `curl` con su nombre de fábrica, también desde una casa en el Perú. Con nuestro nombre respondió 200 desde un servidor de EE. UU. y desde el Perú.",
+   "medido": {
+    "fuera": {
+     "class": "ok",
+     "http": 200,
+     "at": "2026-12-31T01:51:00+00:00",
+     "agente": "proyecto"
+    },
+    "peru": {
+     "class": "ok",
+     "http": 200,
+     "at": "2026-12-31T01:43:08+00:00",
+     "agente": "proyecto"
+    }
+   }
+  },
+  {
+   "id": "sinadef-datos-abiertos",
+   "fuente": "Minsa, SINADEF en datosabiertos.gob.pe",
+   "medida": "Muertes por toda causa",
+   "url": "https://www.datosabiertos.gob.pe/dataset/informaci%C3%B3n-de-fallecidos-del-sistema-inform%C3%A1tico-nacional-de-defunciones-sinadef-ministerio",
+   "expect": "html",
+   "sonda": true,
+   "ruta": "recolector del Perú, con el archivo diario de files.minsa.gob.pe: solo sube totales",
+   "respaldo": "la cuenta de la noche anterior, con su fecha",
+   "nota": "La ficha abre; el archivo respondió 418 a GitHub con nuestro nombre. files.minsa.gob.pe respondió 403 fuera del Perú y 200 en el Perú, con el mismo nombre."
+  },
+  {
+   "id": "dengue-datos-abiertos",
+   "fuente": "CDC-Minsa, dengue en datosabiertos.gob.pe",
+   "medida": "Casos de dengue por distrito",
+   "url": "https://www.datosabiertos.gob.pe/",
+   "expect": "html",
+   "sonda": true,
+   "ruta": "sala de situación del CDC, que publica antes que ese archivo",
+   "respaldo": "la última edición leída, con su fecha",
+   "nota": "El archivo respondió 418 a GitHub. Nadie lo pidió todavía desde el Perú: aquí se mide la portada del portal, no el archivo."
+  },
+  {
+   "id": "sutran-alertas",
+   "fuente": "SUTRAN, servicio de alertas viales",
+   "medida": "Vías interrumpidas o restringidas",
+   "url": "https://alertasviales.sutran.gob.pe/",
+   "expect": "html",
+   "sonda": false,
+   "causa": "pide-autorizacion",
+   "prueba": "El servicio respondió 403 con el texto «Acceso no autorizado» el 24 de diciembre: solo atiende a su propio mapa.",
+   "ruta": "reporte diario del MTC",
+   "respaldo": "registro a mano con el enlace de la SUTRAN",
+   "nota": "Pedir acceso a la SUTRAN es lo único que la abre."
+  },
+  {
+   "id": "facilito",
+   "fuente": "OSINERGMIN, Facilito",
+   "medida": "Precios de combustible por grifo",
+   "url": "https://www.facilito.gob.pe/",
+   "expect": "html",
+   "sonda": false,
+   "causa": "comprobacion-de-robots",
+   "prueba": "Su buscador muestra una comprobación de robots antes de responder.",
+   "ruta": "el Excel de precios de OSINERGMIN (`osinergmin-scop`)",
+   "respaldo": "enlace para que la persona la consulte",
+   "nota": "No se le pide nada."
+  },
+  {
+   "id": "ana-mapas",
+   "fuente": "ANA, servidor de mapas",
+   "medida": "Puntos críticos de ríos y quebradas",
+   "url": "https://geosnirh.ana.gob.pe/server/rest/services/ws_Rios_Quebradas/MapServer",
+   "expect": "html",
+   "sonda": true,
+   "ruta": "los puntos críticos del servicio del CENEPRED, en Memoria",
+   "respaldo": "la Carta Nacional del IGN, para los cauces",
+   "nota": "El 29 de diciembre cortó la conexión a un pedido desde la nube. Nadie lo pidió desde el Perú, aunque snirh.ana.gob.pe sí responde ahí y no fuera. Aquí se mide el servicio de ríos y quebradas, del mismo servidor."
+  },
+  {
+   "id": "digemid-stock",
+   "fuente": "DIGEMID, disponibilidad de productos",
+   "medida": "Existencias de medicinas",
+   "url": "https://www.digemid.minsa.gob.pe/webDigemid/publicaciones/disponibilidad-de-productos-farmaceuticos/",
+   "expect": "html",
+   "sonda": false,
+   "causa": "nombre-del-programa",
+   "prueba": "Decisión del propietario: una persona baja sus tablas y el robot no la pide.",
+   "ruta": "una persona baja la tabla y la carga en la consola",
+   "respaldo": "visitas de la Contraloría",
+   "nota": "No se le pide nada, tampoco para medir."
+  },
+  {
+   "id": "tacna-embalses",
+   "fuente": "Proyecto Especial Tacna",
+   "medida": "Volumen del embalse Jarumas",
+   "url": null,
+   "expect": "html",
+   "sonda": false,
+   "causa": "comprobacion-de-robots",
+   "prueba": "Su sistema muestra una comprobación de robots antes de responder.",
+   "ruta": "informe del SENAMHI, con el último dato que trae (15 de diciembre)",
+   "respaldo": "ninguno: la copia del reporte de la ANA del 24 de diciembre traía ese mismo dato",
+   "nota": "El reporte de la ANA solo abre desde el Perú y no lo mejora: el 24 de diciembre traía Jarumas al 15 y Lagunillas al 17, las fechas del SENAMHI, y no traía Lagunas (Lima). Falta un dato más nuevo, no una ruta."
+  },
+  {
+   "id": "dhn-pdf",
+   "fuente": "Marina, DHN: copia de los comunicados del ENFEN",
+   "medida": "Estado de alerta El Niño",
+   "url": "https://www.dhn.mil.pe/portal/comunicados-oficiales-enfen",
+   "expect": "html",
+   "sonda": false,
+   "causa": "comprobacion-de-robots",
+   "prueba": "Sus PDF muestran una comprobación de robots desde n8n y desde el Perú, con nuestro nombre (28 de diciembre).",
+   "ruta": "portal del ENFEN",
+   "respaldo": "lista de la DHN, que sí abre y avisa si hay un comunicado nuevo",
+   "nota": "La lista abre; los PDF no."
+  },
+  {
+   "id": "peru21-rss",
+   "fuente": "Perú21",
+   "medida": "Noticias",
+   "url": "https://peru21.pe/arcio/rss/",
+   "expect": "rss",
+   "sonda": true,
+   "ruta": "ninguna propia: sus notas llegan cuando salen en las búsquedas de Google Noticias",
+   "respaldo": "los otros medios nacionales",
+   "nota": "Descartado por un 403 «a servidores», sin anotar desde dónde ni con qué nombre."
+  },
+  {
+   "id": "reliefweb-rss",
+   "fuente": "ReliefWeb",
+   "medida": "Reportes humanitarios",
+   "url": "https://reliefweb.int/country/per",
+   "expect": "html",
+   "sonda": false,
+   "causa": "comprobacion-de-robots",
+   "prueba": "Su RSS respondió 202 con una comprobación de robots; su API pide registrarse.",
+   "ruta": "no se usa: los reportes del COEN dan los daños",
+   "respaldo": "ninguno",
+   "nota": "Registrarse en su API es una decisión del propietario."
+  }
+ ]
+}

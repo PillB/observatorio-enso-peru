@@ -73,6 +73,7 @@ from pathlib import Path
 from typing import Optional
 from urllib.parse import urlencode, urlparse
 
+from . import candidatas
 from .reach import public_peru
 
 SCHEMA = "enso-source-registry/1"
@@ -613,6 +614,8 @@ def build(reach: Optional[dict] = None, now: Optional[datetime] = None) -> dict:
                                 "(robots queda unknown), y quien pida la URL lee también el de ese destino",
                       "n8n": "una fuente con n8n false no va por n8n (ver notes)",
                       "tiers": METHODS, "channels": list(CHANNELS)},
+            # Fuera del registro, pero se miden igual: si una abre, se ve (registry/candidatas.json).
+            "candidatas": candidatas.publicadas(),
             "sources": sources}
 
 

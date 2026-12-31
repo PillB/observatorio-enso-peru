@@ -18,7 +18,10 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
   demás no cambian.
 - **Un nivel fuera de su escala no se adivina.** Hay una sola tabla de traducción (`ext_base.RANGOS`): el SENAMHI publica
   tres escalas con números parecidos (avisos 1 a 4, SONICS 1 a 3, estaciones −1 a 3).
-- **Un bloqueo es un «no».** Un 403 o una página de verificación no se rodea: la fuente pasa a registro manual.
+- **Un rechazo se diagnostica antes de dar la fuente por perdida.** Un 403 pedido desde un solo lugar no dice por qué: se anota desde
+  dónde se pidió y con qué nombre, y se prueba con nuestro nombre fuera del Perú y en el Perú. Es un «no» si también rechaza al equipo del
+  Perú con nuestro nombre, si pide autorización o si muestra una comprobación de robots: eso no se rodea, y se busca otra fuente oficial, se
+  pide acceso o una persona anota el dato. Las causas y las rutas de hoy están en [`registry/RUTAS.md`](../../registry/RUTAS.md).
 - **De 1 a 4 personas no se da el número**, y tampoco el que dejaría saberlo restando del total (`ext_ocultos.py`).
 - **Una fila que cuenta lugares dice cuántos hay en cada nivel.** Su color es el del peor, y su texto los reparte: «152 en nivel 4
   (rojo), 271 en nivel 3 (naranja), 315 en nivel 2 (amarillo)». Vale para los distritos en aviso de quebradas y las estaciones de río.
@@ -91,8 +94,8 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Ríos | Informe diario del PECHP (`servicios.regionpiura.gob.pe/datosh`) | 21 informes de 2017 a 2026 con las mismas 27 filas; el del 29 de diciembre ya estaba a las 10:17. El servidor no manda su certificado intermedio: va en `ca-intermedios.pem` y la verificación sigue puesta | **Sí**, en cada corrida: el de hoy o, si no salió, el de ayer |
 | Lluvia | Radar de la UDEP (`ecrmm.udep.edu.pe`) | Una imagen nueva cada minuto y medio, sin los números detrás | Solo como enlace |
 | Impacto humano | SIREED, panel de Power BI del MINSA enlazado en gob.pe | Abierto. Se comparó el 29 de diciembre con los reportes del COEN. En los desastres grandes repite lo mismo, y más tarde: en San Gabán, 61 fallecidos y ningún desaparecido, contra 64 y 44. De 187 hechos de lluvia y suelo de diciembre, uno trae un establecimiento de salud inoperativo; 152 traen uno que sigue atendiendo. Entre el 1 y el 23, antes del primer reporte del COEN que leemos, tiene 10 fallecidos que ahí no están. Tiene una columna con el nombre de quien registra, que no se pidió | No: sumarlo contaría dos veces a los mismos fallecidos |
-| Dengue | CSV de la plataforma de Datos Abiertos | La ficha abre; el archivo responde 418, página de bloqueo. No se rodea | No |
-| Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa, y no se rodea | No |
+| Dengue | CSV de la plataforma de Datos Abiertos | La ficha abre; el archivo respondió 418, página de bloqueo, a GitHub. Desde el Perú no se probó: falta saber si la causa es el lugar | No: la sala del CDC publica antes |
+| Vías | API de la SUTRAN | 403, «Acceso no autorizado»: pide una autorización que no tenemos, y solo atiende a su propio mapa. No cambia con el lugar ni con el nombre | No |
 | Vías | Reporte diario del MTC | 2,8 MB en 2 s; 126 tramos, 7 interrumpidos el 24; los cinco últimos se leen y cuadran con su resumen (uno, con un tramo de diferencia) | **Sí**, una vez por reporte |
 | Agua | SEDAPAL | Solo Lima y Callao, y sin datos | No |
 | Agua | Registro de la SUNASS | 31 días: 12 MB en 23 s, 1 397 cortes; 3 días: 1,5 MB en 9 s | **Sí**: el mes una vez al día y 3 días cada hora |
@@ -103,8 +106,8 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Leptospirosis | Boletín en PDF del CDC (SE 48) | 5,4 MB en 7 min 34 s; las muertes por departamento suman las 92 del texto. Los casos por departamento están solo en una imagen | Solo para el cambio anual, en una corrida aparte |
 | Leptospirosis | Sala diaria del CDC | Corte de ese mismo día, en 1 a 3 s, con los 25 departamentos | **Sí**, una vez por corte y cada 6 horas |
 | Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |
-| Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con el nombre propio del robot. No se rodea | No |
-| Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 | No |
+| Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con nuestro nombre. Desde el Perú no se probó: el de `files.minsa.gob.pe` es del día y ya responde ahí | No |
+| Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 desde fuera del Perú, sin anotar con qué nombre. Desde el Perú no se probó | No |
 | Muertes por toda causa | El archivo diario del Minsa, en `files.minsa.gob.pe` | 403 desde fuera del Perú. Desde el equipo del Perú, con el nombre propio del robot, el 24 de diciembre a las 23:43 de Lima: 200 y el ZIP. Su `robots.txt` prohíbe todo a todos los robots; en las entidades públicas del Perú no decide | **Sí**, una vez por noche y desde el Perú |
 | Muertes por toda causa | Copia archivada en Zenodo | 1,1 millones de registros, pero acaba en mayo de 2024 | No |
 | Muertes por toda causa | `sinadef.appsbi.net`, un sitio independiente que cuenta el mismo archivo | 45 kB, con datos hasta la víspera. No dice quién lo opera | No: el oficial responde desde el Perú |
@@ -163,7 +166,8 @@ Quedan tres sin otra fuente que se pueda leer, y su fila lo dice:
 | Jarumas (Tacna) | 15 de diciembre | Proyecto Especial Tacna: su sistema responde con una verificación antirobots, y no se rodea. COES: no lo trae |
 | Lagunillas (Puno) | 17 de diciembre | PEBLT: sin tabla pública. COES: no lo trae. El informe del SENAMHI con ese embalse es del 26 de noviembre |
 
-El reporte de embalses de la ANA (SNIRH) solo abre desde el Perú: podría leerlo el recolector de allá.
+El reporte de embalses de la ANA (SNIRH) solo abre desde el Perú y no los mejora: su copia del 24 de diciembre
+(`data/tablero/fen-2026-12-24/tablas/embalses.csv`) traía Jarumas y Lagunillas con las mismas fechas que el SENAMHI, y no traía Lagunas.
 
 ## Caudales del Chira y del Piura
 

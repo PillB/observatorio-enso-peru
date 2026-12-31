@@ -1,0 +1,174 @@
+"""Por qué no responde una fuente (``enso.causas``), qué ruta usa (``enso.rutas``, ``enso.candidatas``) y dónde se dice."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from enso import candidatas, causas, observatory, registry, rutas
+from enso.causas import DIRECCION, FALLA, FORMATO, FUERA, NOMBRE, PERMISO, ROBOTS, SIN
+from tools import build_registry, peru_collector, probe_sources
+
+PE, OTRA = "https://www.osinergmin.gob.pe/scop", "https://ejemplo.org/datos"
+OK = {"class": "ok", "http": 200}
+
+
+def m(clase: str, http=None) -> dict:
+    return {"class": clase, "http": http}
+
+
+# --- La causa sale de comparar los dos lugares ---------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("fuera, peru, causa", [
+    (OK, None, ""), (OK, m("http-403", 403), ""),          # responde fuera: no hay nada que explicar
+    (m("http-403", 403), OK, FUERA), (m("http-4xx", 418), OK, FUERA), (m("timeout"), OK, FUERA), (m("challenge", 200), OK, FUERA),
+    (m("http-403", 403), m("http-403", 403), NOMBRE),       # también rechaza en el Perú
+    (m("http-403", 403), m("challenge", 403), ROBOTS), (m("http-4xx", 401), m("http-4xx", 401), PERMISO),
+    (m("dns"), m("dns"), DIRECCION), (m("http-4xx", 404), m("http-4xx", 404), DIRECCION),
+    (m("empty", 200), m("empty", 200), FORMATO), (m("http-5xx", 503), m("timeout"), FALLA), (m("http-4xx", 429), None, FALLA)])
+def test_la_causa_compara_los_dos_lugares(fuera, peru, causa):
+    assert causas.diagnostica(PE, fuera, peru) == causa
+
+
+@pytest.mark.parametrize("una", [m("http-403", 403), m("http-4xx", 418), m("challenge", 200), m("timeout"), m("connect"), m("dns")])
+def test_medio_diagnostico_no_cierra_una_fuente_peruana(una):
+    """Lo de OSINERGMIN: un rechazo visto desde un solo lugar se dio por definitivo."""
+    assert causas.diagnostica(PE, una, None) == causas.diagnostica(PE, None, una) == SIN
+    assert (causas.falta(una, None), causas.falta(None, una)) == ("desde el Perú", "desde fuera del Perú")
+
+
+def test_un_servidor_de_fuera_que_calla_es_una_falla_y_uno_que_rechaza_no_se_sabe():
+    assert causas.diagnostica(OTRA, m("timeout"), None) == FALLA
+    assert causas.diagnostica(OTRA, m("http-403", 403), None) == SIN
+    assert causas.diagnostica(OTRA, None, None) == SIN
+
+
+# --- Una corrida ---------------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("intento, causa", [
+    ({"status": 403}, FUERA), ({"error": "ConnectTimeout: "}, FUERA),
+    ({"status": 200, "class": "challenge", "error": "página de verificación antirobots (imunify360)"}, FUERA)])
+def test_lo_que_falla_en_github_y_abre_en_el_peru_dice_que_es_el_lugar(intento, causa):
+    assert causas.de_corrida([{"url": PE, **intento}], OK) == causa
+
+
+@pytest.mark.parametrize("intento, causa", [
+    ({"status": 403}, NOMBRE), ({"status": 200, "class": "challenge"}, ROBOTS), ({"status": 404}, DIRECCION),
+    ({"status": 200, "note": "contenido vacío o tipo inesperado"}, FORMATO), ({"status": 503}, FALLA),
+    ({"error": "TooSlow: la respuesta no terminó de llegar a tiempo (30 s)"}, FALLA),
+    ({"note": "robots.txt no permite la ruta: no se pide"}, NOMBRE)])
+def test_la_causa_de_un_intento_que_en_el_peru_falla_igual(intento, causa):
+    """En el Perú también falló, y por algo menos grave: manda lo que dijo la corrida."""
+    assert causas.de_corrida([{"url": PE, **intento}], m("connect")) == causa
+
+
+def test_una_copia_del_recolector_o_lo_que_no_se_pidio_no_es_la_respuesta_de_la_fuente():
+    pedido = {"url": PE, "status": 403}
+    ruido = [{"url": PE, "channel": "relay-peru", "error": "copia vieja"},
+             {"url": PE, "error": "omitido: se agotó el tiempo de la corrida para estos pedidos"}]
+    assert causas.de_corrida([pedido, *ruido], m("http-403", 403)) == NOMBRE
+    assert causas.en_la_corrida(ruido).startswith("Causa: no se alcanzó a pedir")
+
+
+def test_el_aviso_dice_la_causa_a_quien_le_toca_y_que_hacer(monkeypatch):
+    monkeypatch.setattr(causas, "_medido", lambda: {PE: {"peru": {"peru-server": {**OK, "at": "2026-12-31T02:00:00+00:00"}}}})
+    dicho = causas.en_la_corrida([{"url": PE, "status": 403}])
+    assert f"[{FUERA}]" in dicho and "el recolector del Perú" in dicho
+    dicho = causas.en_la_corrida([{"url": "https://otra.gob.pe/", "status": 403}])  # nadie la midió en el Perú
+    assert f"[{SIN}]" in dicho and "medirla desde el Perú antes de darla por perdida" in dicho
+
+
+def test_una_fuente_caida_dice_su_causa_en_los_avisos_de_la_corrida(monkeypatch):
+    from enso.fetch import FetchError
+
+    class Rechaza:
+        def get(self, urls, **_):
+            raise FetchError("sin respuesta válida", [{"url": urls[0], "status": 403}])
+
+    src = next(s for s in observatory.SOURCES if not s.fetch)
+    monkeypatch.setattr(causas, "_medido", lambda: {u: {"peru": {"peru-server": {**OK, "at": "2026-12-31T02:00:00+00:00"}}} for u in src.urls})
+    log = observatory.EventLog()
+    got = observatory.acquire(src, Rechaza(), None, observatory.PreviousPublication(None), log)
+    assert not got.ok
+    dicho = next(e.message for e in log.events if e.code == "unreachable")
+    assert f"[{FUERA}]" in dicho and '"status": 403' in dicho
+
+
+def test_el_latido_de_la_mac_dice_la_causa_de_cada_falla():
+    entradas = [{"url": PE, "status": 404, "class": "http-4xx"}, {"url": OTRA, "status": 403, "class": "http-403"}]
+    fallas = peru_collector.heartbeat({"entries": entradas}, "sin-fuentes")["failures"]
+    assert [f["causa"] for f in fallas] == [DIRECCION, SIN]
+
+
+# --- Las que están fuera del registro ------------------------------------------------------------------------------------------
+
+BUENA = {"id": "x", "fuente": "X", "medida": "m", "url": PE, "expect": "html", "sonda": True, "ruta": "r", "respaldo": "b", "nota": "n"}
+
+
+@pytest.mark.parametrize("cambio, dice", [
+    ({}, None), ({"ruta": ""}, "falta «ruta»"), ({"url": "http://x.pe/"}, "https"), ({"url": PE + "despachos.XLSX"}, "no un archivo"), ({"causa": ROBOTS, "prueba": "p"}, "no se escribe"),
+    ({"sonda": False}, "tiene que decir una causa"), ({"sonda": False, "causa": ROBOTS}, "con qué prueba"),
+    ({"sonda": False, "causa": ROBOTS, "prueba": "p"}, None), ({"sonda": False, "causa": "porque-si", "prueba": "p"}, "una causa de enso.causas")])
+def test_una_candidata_sin_su_prueba_no_entra(cambio, dice):
+    faltas = candidatas.valida([{**BUENA, **cambio}])
+    assert (faltas == []) if dice is None else any(dice in f for f in faltas)
+
+
+def test_las_candidatas_del_repositorio_son_validas_y_lo_que_ya_esta_en_el_registro_no_se_mide_dos_veces():
+    todas = candidatas.carga()
+    assert candidatas.valida(todas) == [] and candidatas.valida(todas * 2)
+    en_registro = {u for s in registry.build(reach={})["sources"] for u in s["by_url"]}
+    assert not en_registro & set(candidatas.por_medir(todas))
+
+
+def test_las_candidatas_se_miden_solas_desde_los_dos_lugares():
+    """La semanal de GitHub y la de cada noche en el Perú piden lo mismo, y saben qué esperar."""
+    reg = registry.build(reach={})
+    medibles = candidatas.por_medir(candidatas.carga())
+    assert medibles and {c["url"]: c["expect"] for c in reg["candidatas"]} == medibles
+    assert medibles.items() <= probe_sources._expects(reg).items()
+    publicado = json.loads(json.dumps(reg))
+    assert set(medibles) <= set(peru_collector.probe_targets(publicado, set()))
+    pedida = next(iter(medibles))
+    assert pedida not in peru_collector.probe_targets(publicado, {pedida}), "lo que la noche ya pidió no se mide otra vez"
+
+
+def test_un_registro_viejo_sin_candidatas_se_sigue_leyendo():
+    assert peru_collector.candidatas({"sources": []}) == {} == peru_collector.candidatas({"candidatas": ["x", {"url": 3}]})
+
+
+# --- La tabla ------------------------------------------------------------------------------------------------------------------
+
+def _registro(**urls) -> dict:
+    return {"sources": [{"name": n, "url": u, "by_url": {u: {"channels": c}}} for n, (u, c) in urls.items()]}
+
+
+def _medida(**por_lugar) -> dict:
+    lugares = {"actions": "github-actions", "peru": "peru-server"}
+    return {k: {lugares[k]: {**v, "at": f"2026-12-{dia:02d}T02:00:00+00:00", "vantage": lugares[k]}} for k, (v, dia) in por_lugar.items()}
+
+
+def test_la_tabla_dice_ruta_ultima_buena_causa_y_a_quien_le_toca():
+    reg = _registro(Abre=("https://a.gob.pe/", ["actions"]), Lugar=("https://b.gob.pe/", ["peru-server"]), Nada=("https://c.gob.pe/", []))
+    reach = {"https://a.gob.pe/": _medida(actions=(OK, 28)), "https://b.gob.pe/": _medida(actions=(m("http-403", 403), 28), peru=(OK, 30)),
+             "https://c.gob.pe/": _medida(actions=(m("http-403", 403), 28), peru=(m("http-403", 403), 30))}
+    dicho = rutas.escribe(reg, reach, [])
+    assert "https://a.gob.pe/" not in dicho and "De 3 direcciones del registro, 1 responden fuera del Perú" in dicho
+    fila = {n: next(x for x in dicho.splitlines() if x.startswith(f"| [{n}]")) for n in ("Lugar", "Nada")}
+    assert "recolector del Perú | 2026-12-30 desde el Perú" in fila["Lugar"] and causas.CAUSAS[FUERA].dice in fila["Lugar"]
+    assert "| ninguna | nunca, desde que se mide" in fila["Nada"] and causas.CAUSAS[NOMBRE].dice in fila["Nada"]
+
+
+def test_lo_medido_manda_sobre_lo_anotado_a_mano():
+    c = {**BUENA, "medido": {"fuera": {**OK, "at": "2026-12-01T00:00:00+00:00"}}}
+    assert "responde a nuestro programa" in rutas.escribe({"sources": []}, {}, [c])
+    reach = {PE: _medida(actions=(m("http-403", 403), 28), peru=(m("http-403", 403), 30))}
+    assert causas.CAUSAS[NOMBRE].dice in rutas.escribe({"sources": []}, reach, [c])
+
+
+def test_el_registro_avisa_si_la_tabla_quedo_vieja(tmp_path, capsys):
+    out = tmp_path / "sources.json"
+    assert build_registry.main(["--out", str(out)]) == 0 == build_registry.main(["--check", "--out", str(out)])
+    (tmp_path / "RUTAS.md").write_text("a mano", encoding="utf-8")
+    assert build_registry.main(["--check", "--out", str(out)]) == 1 and "RUTAS.md no está al día" in capsys.readouterr().out
