@@ -198,7 +198,8 @@ edición anterior? Si no lo es, la prueba no lleva la marca: corre en el PR y ot
 
 Los niveles se comparan con una cuenta aparte (`python/tests/nucleo_cuenta.py`), que sale del archivo de avisos y de la hora,
 sin usar el código del sitio. Se miran a la hora de la edición y ocho horas después: la de la noche se lee casi toda al día
-siguiente, y los niveles del SENAMHI cambian a medianoche. Si esa cuenta y el sitio no coinciden, no se publica y se abre «La actualización diaria falló».
+siguiente, y los niveles del SENAMHI cambian a medianoche. En un aviso de quebradas, el distrito que no está en su lista
+queda fuera solo si la lista está entera (suma las quebradas del título); si no, vale el nivel de todo el departamento. Si esa cuenta y el sitio no coinciden, no se publica y se abre «La actualización diaria falló».
 
 **Una prueba falla después de publicar.** El sitio ya está al día; el issue «[pruebas] El sitio se actualizó, pero hay pruebas
 que fallan» trae la lista y se cierra solo cuando pasan todas. Baje el artefacto `pruebas-tras-publicar` de la corrida y
