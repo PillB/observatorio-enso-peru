@@ -43,7 +43,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
 | `inaigem-lagunas` | observado | 3 h | Datos públicos del visor del INAIGEM (`monitoreo-api.inaigem.gob.pe/api/public/`): el semáforo de las cinco lagunas glaciares con estación y, de cada una, su nivel y su umbral crítico |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
-| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel más nuevo de los dos que el centro de emergencias del MTC sube cada día a gob.pe, el de la mañana y el de la noche, cada uno en su página. El de la noche cuenta desde las 12:00 |
+| `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel más nuevo de los dos que el centro de emergencias del MTC sube cada día a gob.pe, el de la mañana y el de la noche, cada uno en su página. El de la noche cuenta desde las 12:00. `vias:<departamento>` y `vias-provincia:<provincia>` cuentan todos los tramos del reporte, también las demoras de hace semanas que no se listan. Si el reporte escribe mal la provincia, se toma la de su distrito cuando en el departamento hay uno solo con ese nombre; si no alcanza, el tramo cuenta en su departamento como «Provincia sin precisar» |
 | `minem-emergencias`, `minem-emergencia` | reporte | 36 h; cada una, hasta que otra norma la termine o venza su plazo | Normas del MINEM en la búsqueda de gob.pe (RSS) |
 | `contraloria-medicinas`, `contraloria-faltantes` | reporte | 36 h; las notas, 30 días | Notas de la Contraloría en la misma búsqueda |
 | `ayuda-alimentaria`, `ayuda-alimentaria-lugares` | reporte | 36 h; las notas, 30 días | Notas del PAE, el INDECI y el MIDIS en la misma búsqueda: a qué lugares va la ayuda en alimentos |
@@ -267,6 +267,10 @@ sin los repetidos ni los que la fuente retiró, y se listan uno por uno, una vez
 
 **La historia corta (`serie`).** Algunos indicadores traen sus semanas desde octubre, o sus días desde el 1 de noviembre, y los mismos de un año antes:
 dengue, leptospirosis, diarreas, respiratorias, neumonías, camas y agua. La forma está en el contrato y las reglas en `ext_serie`.
+
+La tabla de la sala diaria omite al departamento sin casos. Si falta uno que ya tenía 20 o más en el año, no se usa: sigue el corte anterior, con su fecha,
+y sale `tablero-fuente-caida` con el nombre del que falta. Sin esa regla, sus casos quedarían en cero y el país con menos.
+
 En enero la sala diaria deja de mostrar el año anterior: la última lectura de 2026 se guarda aparte y vale, con su corte, hasta que 2027 tenga una semana
 cerrada. Una semana leída antes de cumplir 14 días de cerrada no pasa por completa, y a los 28 días va como `null`; las de casos de dengue las completa la sala semanal. Las de leptospirosis, el
 Observatorio de Clima y Salud del CDC (`tools.lepto_cierre`, en `tablero-lento.yml`): 25 libros por edición, solo en enero y mientras falte una semana.
@@ -300,6 +304,9 @@ producto y lugar, y respeta el plazo que la norma diga. Una ampliación mueve es
 listan como atrasadas hasta 72 horas, con la fecha de la última lectura. Una norma que parece cambiar una
 emergencia y no se entiende se avisa durante siete días. Una declaratoria no dice que ya no haya gas. La escasez de un grifo o de
 una ciudad sin declaratoria no sale aquí: la cuentan la prensa y OSINERGMIN, y se registra a mano.
+
+**Cada producto por su lado (`abasto`).** La fila `combustible:PE` lleva además combustibles líquidos, GLP, gas natural y electricidad por separado, con sus
+emergencias, cómo fue cada día y las notas oficiales. Ninguna pantalla lo usa todavía. Qué mide cada cosa y qué no: [Servicios esenciales](servicios-esenciales.md).
 
 **Medicinas.** Las existencias por establecimiento (DIGEMID) rechazan la lectura automática y no se rodean. La Contraloría sí
 publica qué encontró en los pocos que visita: donde no hay nota no se sabe, y no se dice «abastecido». La regla lee el título y los

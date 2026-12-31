@@ -31,7 +31,8 @@ function pantallas(p, de, a) {
   const ids = new Set([p, de].flatMap((x) => Object.keys(x.pantallas)));
   return [...ids].reduce((q, id) => {
     const [hoy, antes, luego] = [p, de, a].map((x) => suyaDe(x, id));
-    return conSuya(q, id, { orden: porPartes(hoy.orden, antes.orden, luego.orden), plegadas: unoPorUno(hoy.plegadas, antes.plegadas, luego.plegadas), ocultos: enCada(hoy.ocultos, antes.ocultos, luego.ocultos), anchos: vuelve(hoy.anchos, antes.anchos, luego.anchos) });
+    return conSuya(q, id, { orden: porPartes(hoy.orden, antes.orden, luego.orden), plegadas: unoPorUno(hoy.plegadas, antes.plegadas, luego.plegadas), ocultos: enCada(hoy.ocultos, antes.ocultos, luego.ocultos), anchos: vuelve(hoy.anchos, antes.anchos, luego.anchos),
+      numeros: porPartes(hoy.numeros, antes.numeros, luego.numeros), formulas: formulas(hoy, antes, luego), opciones: porPartes(hoy.opciones, antes.opciones, luego.opciones), periodo: hoy.periodo });
   }, { pantallas: {} }).pantallas;
 }
 

@@ -30,6 +30,7 @@ from urllib.parse import urlparse
 import httpx
 from httpx import Client as HTTPClient
 
+from . import error_con_200
 from .nombre import AGENTES_ROBOTS
 
 #: Marcas de una página de bloqueo o de verificación en lugar del contenido, por familia: las de
@@ -221,11 +222,26 @@ def _feed_items(body: bytes, detected: str) -> int:
     """Entradas de un feed (como ``feedStats`` en n8n: sin un lector XML completo)."""
     if detected == "jsonfeed":
         try:
-            items = json.loads(body.decode("utf-8-sig")).get("items")
+            items = error_con_200.lee_json(body).get("items")
         except (ValueError, AttributeError):
             return 0
         return len(items) if isinstance(items, list) else 0
     return len(re.findall(rb"<(?:item|entry)[\s>]", body, re.I))
+
+
+def _otro_formato(exp: str, body: bytes, detected: str) -> str:
+    """Por qué lo que llegó no es lo que el registro espera, o ``""``."""
+    formatos = {"feed": (FEEDS, "un feed"), "pdf": (("pdf",), "un PDF"), "zip": (("zip",), "un ZIP"),
+                "json": (("json", "jsonfeed"), "JSON")}
+    if exp in formatos and detected not in formatos[exp][0]:
+        return f"se esperaba {formatos[exp][1]} y llegó {detected}"
+    if exp == "feed" and not _feed_items(body, detected):
+        return "feed sin entradas"
+    if exp == "text" and detected in ("html", "binary"):
+        return f"se esperaba texto y llegó {detected}"
+    if exp == "html" and detected in ("html", "xml") and len(body) < 500:
+        return "HTML casi vacío"
+    return ""
 
 
 def judge(status: Optional[int], body: bytes, content_type: str = "", expect: Optional[str] = None,
@@ -235,8 +251,8 @@ def judge(status: Optional[int], body: bytes, content_type: str = "", expect: Op
 
     Sobre ``classify``, cuenta lo que el registro espera (``expect``): una página HTML con una marca de verificación
     lo es aunque sea grande si llega en lugar del PDF, el feed o el JSON esperado (un PDF o un feed que menciona
-    «captcha» no lo es); y otro formato que el esperado, un feed sin entradas, un JSON ilegible o un HTML casi vacío
-    cuentan como ``empty``: responde, pero sin contenido útil (suele ser una página de error servida con 200). El
+    «captcha» no lo es); y otro formato que el esperado, un feed sin entradas, un JSON ilegible, un HTML casi vacío o un
+    mensaje de error con 200 (``enso.error_con_200``) cuentan como ``empty``: responde, pero sin contenido útil. El
     motivo dice por qué no sirve."""
     if headers is None and content_type:
         headers = {"content-type": content_type}
@@ -249,37 +265,28 @@ def judge(status: Optional[int], body: bytes, content_type: str = "", expect: Op
         why = {"challenge": "página de verificación antirobots: no se guarda (no se evade)",
                "empty": "respuesta vacía"}.get(cls, "")
         return cls, detected, why
-    wanted = ""
-    if exp == "feed" and detected not in FEEDS:
-        wanted = "un feed"
-    elif exp == "feed" and not _feed_items(body, detected):
-        return "empty", detected, "feed sin entradas"
-    elif exp == "pdf" and detected != "pdf":
-        wanted = "un PDF"
-    elif exp == "zip" and detected != "zip":
-        wanted = "un ZIP"
-    elif exp == "json" and detected not in ("json", "jsonfeed"):
-        wanted = "JSON"
-    elif exp == "json":
-        try:
-            json.loads(body.decode("utf-8-sig"))
-        except ValueError:
-            return "empty", detected, "JSON inválido"
-    elif exp == "text" and detected in ("html", "binary"):
-        wanted = "texto"
-    elif exp == "html" and detected in ("html", "xml") and len(body) < 500:
-        return "empty", detected, "HTML casi vacío"
-    if wanted:
-        return "empty", detected, f"se esperaba {wanted} y llegó {detected}"
-    return "ok", detected, ""
+    error, roto = error_con_200.lee(body, detected)
+    why = error or _otro_formato(exp, body, detected) or (roto if exp in ("json", "any") or detected == "xml" else "")
+    return ("empty", detected, why) if why else ("ok", detected, "")
 
 
 _UNRESERVED = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 
 
-def _nombres(agent: str | tuple[str, ...]) -> set[str]:
-    """Los nombres propios que se buscan en un robots.txt, en minúsculas. ``*`` no es uno: es el grupo de todos los demás."""
-    return {a.lower() for a in ([agent] if isinstance(agent, str) else agent)} - {"*"}
+def _grupos_token(groups: list, token: str) -> list:
+    return [g for g in groups if token in g[0]]
+
+
+def _planes_robots(groups: list, agent: str | tuple[str, ...]) -> list[list]:
+    """El token que se envía usa su grupo RFC 9309 o *. Los nombres retirados solo añaden su grupo explícito.
+
+    No combinar Allow de un token con Disallow de otro: cada política debe permitir la ruta por separado.
+    """
+    tokens = (agent,) if isinstance(agent, str) else agent
+    actual, *anteriores = (a.lower() for a in (tokens or ("*",)))
+    principal = _grupos_token(groups, actual) or _grupos_token(groups, "*")
+    legados = [_grupos_token(groups, token) for token in anteriores if token != "*"]
+    return [principal, *legados]
 
 
 class RobotRules:
@@ -288,9 +295,7 @@ class RobotRules:
     A diferencia de ``urllib.robotparser`` (que aplica la primera regla que
     coincide), gana la regla más larga, y ante un empate gana ``Allow``. Con
     «Allow: /» seguido de «Disallow: /api/», como en el IGP, ``/api/…`` queda
-    prohibido. Se usan los grupos cuyo User-agent es uno de los nombres del
-    proyecto (``nombre.AGENTES_ROBOTS``: el de hoy y el anterior); si no hay
-    ninguno, el grupo ``*``.
+    prohibido. Se aplica la política del token que se envía (o *) y, por separado, la de cada nombre anterior si tiene grupo explícito. Ambas deben permitir la ruta.
     """
 
     def __init__(self, text: str = "", agent: str | tuple[str, ...] = "*", allow_all: bool = False):
@@ -326,10 +331,9 @@ class RobotRules:
                     pass
         if agents:
             groups.append((agents, rules, delay))
-        tokens = _nombres(agent)
-        mine = [g for g in groups if tokens & set(g[0])] or [g for g in groups if "*" in g[0]]
-        self.rules = [r for g in mine for r in g[1]]
-        delays = [g[2] for g in mine if g[2] is not None]
+        planes = _planes_robots(groups, agent)
+        self.politicas = [[r for g in plan for r in g[1]] for plan in planes]
+        delays = [g[2] for plan in planes for g in plan if g[2] is not None]
         self.crawl_delay = max(delays) if delays else None
 
     @staticmethod
@@ -364,8 +368,11 @@ class RobotRules:
         path = self._canon((p.path or "/") + (f"?{p.query}" if p.query else ""))
         if path == "/robots.txt":
             return True
+        return all(self._permite(reglas, path) for reglas in self.politicas)
+
+    def _permite(self, reglas: list, path: str) -> bool:
         best, allow = -1, True
-        for is_allow, pattern in self.rules:
+        for is_allow, pattern in reglas:
             n = self._matches(pattern, path)
             if n > best or (n == best and is_allow):
                 best, allow = n, is_allow

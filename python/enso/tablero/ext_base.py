@@ -213,6 +213,16 @@ def codigo_distrito(dep: str, provincia: str, distrito: str) -> Optional[str]:
     return _distritos_por_nombre().get((dep, key(provincia), key(distrito)))
 
 
+def codigo_provincia(dep: str, provincia: str, distrito: str) -> str:
+    """El código de una provincia por su nombre o, si está mal escrito, por el de su distrito cuando en el departamento hay uno
+    solo que se llame así. Si ninguno de los dos alcanza, vacío: no se adivina."""
+    from ..geo import key
+
+    suyos = [(p, d, c[:4]) for (de, p, d), c in _distritos_por_nombre().items() if de == dep]
+    halladas = {c for p, _, c in suyos if p == key(provincia)} or {c for _, d, c in suyos if d == key(distrito)}
+    return halladas.pop() if len(halladas) == 1 else ""
+
+
 # --- Fuentes, indicadores y lecturas -------------------------------------------------------------------------------------
 
 @dataclass(frozen=True)

@@ -52,4 +52,13 @@ descartada porque el programa nuevo no estaría en ella.
 - **T975.** Doce archivos quedan fuera de la prueba enteros, porque hoy solo piden a nuestro sitio, a GitHub o a Cloudflare. Un pedido nuevo a
   una fuente dentro de uno de ellos pasaría sin que la prueba lo vea. Se acepta: anotar cada llamada obligaría a tocar la lista en cada cambio.
 
+## Después de la primera aprobación (31 de diciembre)
+
+- **Dos nombres, dos políticas.** #564 encontró tres casos en que el `Allow` escrito para un nombre anulaba el `Disallow` del otro, porque se
+  juntaban las reglas de los dos en una sola lista. Se trajo su corrección tal cual, con sus pruebas y su ronda
+  (`2026-12-31-robots-politicas-codex.md`): el nombre que se manda usa su grupo o `*`, el anterior suma solo el suyo, y los dos deben permitir.
+  Aquí se anotó además en `test_robots_gobierno.py` la función nueva que lee robots.txt, que era lo que dejaba esa rama en rojo.
+- **Dos programas nuevos sin nombre.** Al unir con `main`, la prueba D2 encontró que `tools/alimentos_generales.py` (SENAMHI) y
+  `tools/alimentos_periodos.py` (SIEA) pedían con el nombre de la biblioteca, el mismo descuido que hizo rechazar OSINERGMIN. Ya mandan el del proyecto.
+
 **Queda.** Que alguien distinto de quien lo escribió lo revise (SEC, DOM, QRE, PRL).
