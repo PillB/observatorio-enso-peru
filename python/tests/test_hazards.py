@@ -366,7 +366,9 @@ def test_rain_warning_polygons_are_split_among_departments():
     assert n3["title"].startswith("SENAMHI · aviso de precipitaciones para 24 horas, nivel 3: Piura, Lima")
     assert {"20", "24", "15", "04", "08"} <= set(n3["departments"])  # Piura y Tumbes, Lima, Arequipa y Cusco
     n2 = next(i for i in found if ", nivel 2:" in i["title"])
-    assert n2["title"].endswith("y 6 departamentos más") and {"16", "21", "05", "09"} <= set(n2["departments"])
+    # Veinte, medidos aparte punto por punto con los límites del INEI. Con el corte del 3 % del área salían doce, sin Cajamarca (89 distritos).
+    assert n2["title"].endswith("y 14 departamentos más") and set(n2["departments"]) == {
+        "02", "03", "04", "05", "06", "08", "09", "10", "11", "12", "13", "14", "15", "16", "18", "19", "20", "21", "23", "24"}
     assert "NIVEL%3D%27Nivel%203%27" in n3["link"] and "f=html" in n3["link"]
     # El polígono del aviso, para dibujarlo: anillos [lon, lat] cerrados, con 2 decimales, dentro del recuadro del Perú.
     for item in (n2, n3):

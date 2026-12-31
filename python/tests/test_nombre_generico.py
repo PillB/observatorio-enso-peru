@@ -134,7 +134,18 @@ def test_el_pipeline_sale_con_ese_nombre_aunque_haya_otro_en_el_ambiente():
 def test_una_regla_de_robots_para_el_nombre_de_hoy_o_el_anterior_se_cumple(agente):
     texto = f"User-agent: *\nDisallow: /todos\n\nUser-agent: {agente}\nDisallow: /nosotros\nCrawl-delay: 7\n"
     robots = Robots(httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=texto))))
-    assert robots.allowed("https://a.example/nosotros") is False and robots.allowed("https://a.example/todos") is True
+    assert robots.allowed("https://a.example/nosotros") is False
+    assert robots.allowed("https://a.example/todos") is (agente == nombre.AGENTE)
+
+
+@pytest.mark.parametrize("texto", [
+    "User-agent: proyecto-datos-abiertos\nAllow: /publico/lista\nUser-agent: observatorio-enso-peru\nDisallow: /publico\n",
+    "User-agent: proyecto-datos-abiertos\nDisallow: /publico\nUser-agent: observatorio-enso-peru\nAllow: /publico/lista\n",
+    "User-agent: *\nDisallow: /publico\nUser-agent: observatorio-enso-peru\nAllow: /publico/lista\n",
+])
+def test_no_se_elude_el_rechazo_de_un_nombre_por_el_allow_del_otro(texto):
+    robots = Robots(httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=texto))))
+    assert robots.allowed("https://a.example/publico/lista") is False
 
 
 def test_si_un_sitio_escribio_para_los_dos_nombres_se_cumplen_las_dos_reglas():

@@ -321,6 +321,9 @@ def test_lo_escrito_no_se_borra_sin_preguntar(abre):
     page.get_by_role("button", name="Llenar las 3 que faltan").wait_for()
     assert page.url.endswith("/admin/tablero.html#continuidad"), "«Atrás» no se va de la consola"
     escribe("otra")
+    # Chromium no pregunta si se recarga unos milisegundos después de la primera letra, como hace una prueba y no una persona:
+    # 32 de 801 intentos. Leer lo escrito basta para que pregunte siempre (docs/rondas/2026-12-31-pruebas-que-esperan.md).
+    expect(page.get_by_label("Nota")).to_have_value("otra")
     avisos = []
     page.on("dialog", lambda d: (avisos.append(d.type), d.accept()))
     page.reload()

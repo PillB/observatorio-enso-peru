@@ -35,7 +35,7 @@ _VALUE = re.compile(r"(?<![\w,])([+\-−–]\s?\d+(?:,\d+)?)\s*°\s*C")
 _SITE = re.compile(r"\b(" + "|".join(SITES) + r")\b")
 _DEPTH = re.compile(r"\b\d{2,3}\s*m\b(?!\w|/)")
 _LAYER = re.compile(r"(?:por\s+encima\s+de\s+los|sobre\s+los|en\s+los\s+primeros|hasta\s+los|por\s+debajo\s+de\s+los|"
-                    r"debajo\s+de\s+los|entre\s+(?:los\s+)?\d+\s+y|a\s+los\s+~?|espesor\s+(?:cercano\s+a|de)\s+)\s*\d+(?:\s*[-–]\s*\d+)?\s*m\b",
+                    r"debajo\s+de\s+los|entre\s+(?:los\s+)?\d+\s*(?:m\s+)?y(?:\s+los)?|entre\s+los(?=\s*\d+\s*[-–])|a\s+los\s+~?|espesor\s+(?:cercano\s+a|de)\s+)\s*\d+(?:\s*[-–]\s*\d+)?\s*m\b",
                     re.I)
 _SUBSURFACE = re.compile(r"subsuperficial|sub-superficial|columna\s+de\s+agua|profundidad|isoterma|termoclina|"
                          r"perfilador|puntos?\s+fijos?|estaci[oó]n(es)?\s+fijas?|secci[oó]n", re.I)
@@ -159,13 +159,30 @@ def _assign(sent: str) -> dict[str, tuple[float, re.Match, str]]:
     return out
 
 
+_FIGURE = re.compile(r"Figuras?\s+(\d+\w?(?:\s*(?:,|y|-)\s*\d+\w?)*)", re.I)
+
+
+def _figures(sent: str) -> set[str]:
+    return set(re.findall(r"\d+", " ".join(_FIGURE.findall(sent))))
+
+
 def _platform_near(sents: list[str], i: int) -> Optional[str]:
-    """La plataforma de la frase; si no la dice, la de la frase anterior más cercana del mismo párrafo."""
+    """La plataforma de la frase; si no la dice, la de la frase anterior más cercana del mismo párrafo. No, si cada una remite a su propia
+    figura: el 27 de diciembre de 2026 lo medido lejos de la costa de Paita (Figura 8a) salía como de la estación fija (Figura 7)."""
+    suya = _figures(sents[i])
     for j in range(i, -1, -1):
         p = _platform(sents[j])
         if p:
-            return p
+            otra = _figures(sents[j])
+            return None if suya and otra and not suya & otra else p
     return None
+
+
+def _layer_of(site: str, sent: str, clause: str, end: int) -> Optional[re.Match]:
+    """La capa que dice la cláusula del valor; si no dice ninguna, la primera de la frase que no esté en una cláusula solo de otro lugar."""
+    own = _LAYER.search(clause, end) or _LAYER.search(clause)
+    ajenas = [c for c in _clauses(sent) if _SITE.search(c) and site not in _SITE.findall(c)]
+    return own or next((m for m in _LAYER.finditer(sent) if not any(m.group(0) in c for c in ajenas)), None)
 
 
 def parse(pages: list[str]) -> dict:
@@ -198,7 +215,7 @@ def parse(pages: list[str]) -> dict:
             for site, (v, m, clause) in _assign(sent).items():
                 if site in sites and abs(v) <= abs(sites[site]["anomaly"]):
                     continue
-                layer = _LAYER.search(clause, m.end()) or _LAYER.search(clause) or _LAYER.search(sent)
+                layer = _layer_of(site, sent, clause, m.end())
                 depth = float(re.findall(r"\d+", layer.group(0))[-1]) if layer else None
                 # «… sobre los 150 m y 100 m, respectivamente»: cada lugar con su profundidad, en el orden en que se nombran.
                 order = list(dict.fromkeys(_SITE.findall(sent)))

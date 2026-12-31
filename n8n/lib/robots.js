@@ -5,7 +5,7 @@
 
 /* global utf8Decode, latin1, classify */
 
-/** El nombre de hoy (n8n/nombre.mjs) y el anterior: una regla escrita para cualquiera de los dos vale. */
+/** El nombre de hoy (n8n/nombre.mjs) y el anterior: cada política se aplica por separado. */
 const ROBOTS_AGENTS = ['proyecto-datos-abiertos', 'observatorio-enso-peru'];
 /** Entidades públicas del Perú, como reach.PUBLIC_PERU_SUFFIXES: decisión del
  * responsable del proyecto (26 de octubre de 2026, Ley 27806). Su robots.txt
@@ -15,6 +15,14 @@ const PUBLIC_PERU_SUFFIXES = ['.gob.pe', '.mil.pe'];
 function publicPeru(url) {
   const host = ((/^[a-z][a-z0-9+.-]*:\/\/(?:[^@/?#]*@)?([^:/?#]+)/i.exec(String(url)) || [])[1] || '').toLowerCase().replace(/\.$/, '');
   return PUBLIC_PERU_SUFFIXES.some((s) => host.endsWith(s) || host === s.slice(1));
+}
+
+/** El token actual usa su grupo o *; los anteriores aportan solo su grupo explícito. */
+function robotPlans(groups, names) {
+  const [actual = '*', ...previous] = names.map((n) => n.toLowerCase());
+  const match = (n) => groups.filter((g) => g.agents.includes(n));
+  const main = match(actual);
+  return [main.length ? main : match('*'), ...previous.filter((n) => n !== '*').map(match)];
 }
 
 /** Grupo del proyecto o, si no hay, el grupo «*»: sus reglas y su
@@ -44,11 +52,9 @@ function robotGroup(text, names = ROBOTS_AGENTS) {
     }
   }
   if (agents.length) groups.push({ agents, rules, delay });
-  const tokens = names.filter((a) => a !== '*');
-  let mine = groups.filter((g) => g.agents.some((a) => tokens.includes(a)));
-  if (!mine.length) mine = groups.filter((g) => g.agents.includes('*'));
-  const delays = mine.map((g) => g.delay).filter((d) => d != null);
-  return { rules: mine.flatMap((g) => g.rules), delay: delays.length ? Math.max(...delays) : null };
+  const plans = robotPlans(groups, names);
+  const delays = plans.flat().map((g) => g.delay).filter((d) => d != null);
+  return { rules: plans.map((plan) => plan.flatMap((g) => g.rules)), delay: delays.length ? Math.max(...delays) : null };
 }
 
 /** Reglas del grupo del proyecto o, si no hay, del grupo «*».
@@ -69,6 +75,10 @@ function robotsAllowed(rules, url) {
   if (!m) return false;
   const path = (m[1] || '/') + (m[2] && m[2].length > 1 ? m[2] : '');
   if (path === '/robots.txt') return true;
+  return rules.every((policy) => permits(policy, path));
+}
+
+function permits(rules, path) {
   let best = -1;
   let allow = true;
   for (const r of rules) {

@@ -19,7 +19,7 @@ export const HECHOS = {
   lluvia: { medida: 'avisos-lluvia', cual: 'rojos', uno: { que: 'día con aviso de lluvia rojo del SENAMHI', corto: 'día con aviso rojo', lejos: 'día con aviso de lluvia rojo' }, que: 'días con aviso de lluvia rojo del SENAMHI', corto: 'días con aviso rojo', lejos: 'días con aviso de lluvia rojo', hoy: 'con aviso naranja o rojo hoy', alLado: true, ojo: 'Cuenta los días en que algún distrito tuvo un aviso rojo, no cuántos avisos ni cuántos lugares. El color es el del aviso de hoy.' },
   'avisos-lluvia': { medida: 'avisos-lluvia', cual: 'nuevos', uno: { que: 'aviso de lluvia que empezó', lejos: 'aviso de lluvia' }, que: 'avisos de lluvia que empezaron', lejos: 'avisos de lluvia', hoy: 'vigentes hoy', ojo: 'Una ampliación lleva otro número y cuenta como otro aviso. No cuentan los cancelados ni los que otro reemplazó por completo.' },
   agua: { medida: 'agua-cortes', cual: 'nuevos', uno: { que: 'corte de agua nuevo', lejos: 'corte de agua' }, que: 'cortes de agua nuevos', lejos: 'cortes de agua', hoy: 'en curso hoy', ojo: 'Cada código de la SUNASS cuenta una vez, el día en que empezó. Es un mínimo: algunas empresas dejan de registrar. El que parece anotado dos veces, con otro código, cuenta una: se deduce de sus registros y la SUNASS no lo ha confirmado. El color mira cuántos hay abiertos a la vez.' },
-  luz: { medida: 'luz-cortes', cual: 'nuevos', uno: { que: 'registro de cortes de luz', corto: 'registro de cortes,', lejos: 'registro de cortes de luz' }, que: 'registros de cortes de luz', corto: 'registros de cortes,', lejos: 'registros de cortes de luz', hoy: 'en 24 h', ojo: 'Son registros, y no apagones distintos: una misma falla puede dejar uno por cada empresa y zona. Cada registro cuenta una vez, el día en que empezó. Las empresas registran tarde.' },
+  luz: { medida: 'luz-cortes', cual: 'nuevos', uno: { que: 'registro de cortes de luz', lejos: 'registro de luz' }, que: 'registros de cortes de luz', lejos: 'registros de luz', hoy: 'en 24 h', ojo: 'Son registros, y no apagones distintos: una misma falla puede dejar uno por cada empresa y zona. Cada registro cuenta una vez, el día en que empezó. Las empresas registran tarde.' },
   transporte: { medida: 'vias', cual: 'nuevos', uno: { que: 'tramo de vía que se cerró', lejos: 'cierre de vías' }, que: 'tramos de vía que se cerraron', lejos: 'cierres de vías', hoy: 'cerrados hoy', alLado: true, ojo: 'Cada tramo cuenta una vez, el primer día en que un reporte lo da por cerrado. El 20 de diciembre entran también los que ya lo estaban.' },
   'huaicos-vias': { medida: 'vias', cual: 'huaicos', uno: { que: 'tramo dañado por huaico, al menos', corto: 'tramo dañado por huaico', nota: 'al menos', lejos: 'vía dañada, al menos' }, que: 'tramos dañados por huaico, al menos', corto: 'tramos dañados por huaico', nota: 'al menos', lejos: 'vías dañadas, al menos', minimo: true, hoy: 'esta semana o aún cerrados', ojo: 'Es un mínimo: lo que se reparó antes del 20 de diciembre no está. Un tramo cerrado por un huaico está también en «tramos de vía que se cerraron»: no se suman.' },
 };
@@ -45,6 +45,8 @@ const cantidad = (m, v) => (m.tipo === 'porcentaje' ? `${fmtNumber(Math.abs(v), 
 const sinEsaFalla = ({ quitados = [] }) => (quitados.length ? `, sin la falla del ${quitados.map((j) => fechaCorta(j.dia)).join(' ni la del ')}` : '');
 /** Un mínimo puede haber crecido porque se leyó más, y la cifra que ya viene calculada no trae otra con que compararla. */
 const noSeCompara = ({ calculado }, minimo) => Boolean(minimo || calculado);
+/** «vs. sem. antes» o «vs. 2025». */
+const contraQue = (tramo, p) => p.breve || `vs. ${tramo.desde.slice(0, 4) - 1}`;
 /** {delta, pct, unidad, texto}: «+3.420 (+39 %) vs. sem. anterior». Un mínimo no se compara: puede haber crecido porque se leyó más. */
 export function cambioDe(m, tramo, p, minimo) {
   const t = tramo[p.contra];
@@ -52,7 +54,7 @@ export function cambioDe(m, tramo, p, minimo) {
   if (t.antes === undefined) return { texto: FALTA_PREVIO[p.id] };
   const delta = t.ahora - t.antes, pct = Number.isFinite(t.valor) && m.tipo !== 'porcentaje' ? ` (${signo(Math.round(t.valor))}${fmtNumber(Math.abs(t.valor), 0)} %)` : '';
   const enPuntos = m.tipo === 'porcentaje';
-  return { delta, pct: enPuntos ? delta : t.valor ?? null, unidad: enPuntos ? ' puntos' : ' %', texto: `${signo(delta)}${cantidad(m, delta)}${pct} ${p.breve || `vs. ${tramo.desde.slice(0, 4) - 1}`}${tramo.sube ? `, al ${fechaCorta(tramo.completo)}` : ''}${sinEsaFalla(tramo)}` };
+  return { delta, pct: enPuntos ? delta : t.valor ?? null, unidad: enPuntos ? ' puntos' : ' %', texto: `${signo(delta)}${cantidad(m, delta)}${pct} ${contraQue(tramo, p)}${tramo.sube ? `, al ${fechaCorta(tramo.completo)}` : ''}${sinEsaFalla(tramo)}` };
 }
 /** Subir es peor, salvo en las camas libres. */
 const subirEsPeor = (x, m) => !(m.mejora || ['camas', 'uviclin', 'alimentos'].includes(x.id));
@@ -141,7 +143,7 @@ const juntos = (...son) => son.filter(Boolean).join('; ');
 const hastaCuando = ({ atraso = 0, completo }) => atraso > 1 && `hasta ${fechaCorta(completo)}`;
 const deUnaFalla = ({ juntos = [] }) => juntos.map((j) => `${fmtNumber(j.cuantos)} son de una sola falla, ${fechaCorta(j.dia)}`).join('; ');
 /** Lo que dice la tarjeta debajo del número. El periodo ya lo dice el selector: aquí va solo lo que no calza con él. Lo demás, en su ventana. */
-const enTarjeta = ({ tramo, h, nombre }, hoy) => juntos(nombre.nota, tramo.nota, tramo.parcial && `desde ${fechaCorta(tramo.desde)}`, hastaCuando(tramo), deUnaFalla(tramo), h?.alLado && hoy);
+const enTarjeta = ({ tramo, h, nombre }, hoy) => juntos(nombre.nota, tramo.nota, tramo.parcial && `desde ${fechaCorta(tramo.desde)}`, hastaCuando(tramo), cuantosDeFalla(tramo), h?.alLado && hoy);
 /** Todo lo que se sabe de la cuenta, para la ventana del número. */
 const enteroDe = ({ tramo }, cambio) => juntos(tramo.nota, tramo.parcial && `hay datos desde el ${fechaCorta(tramo.desde)}`, tramo.atraso > 1 && `su tabla se quedó en el ${fechaCorta(tramo.completo)}: lo de después no se sabe`, deUnaFalla(tramo), tramo.sube && `las semanas después del ${fechaCorta(tramo.completo)} pueden subir`, cambio.texto);
 /** «+39 %», «−2 puntos», o vacío si no hay con qué comparar. */
@@ -152,14 +154,16 @@ const enPorcentaje = ({ pct, unidad }) => {
 };
 /** Lo que cambia entre una enfermedad, que lleva debajo hasta qué día suma, y los demás. */
 const susFechas = (x, cuenta, hoy) => (x.boletin ? { extra: '', acumulado: juntos(loQueVa(cuenta.tramo, cuenta.tramo.sube), cuenta.tramo.nota), deSemana: true } : { extra: enTarjeta(cuenta, hoy), acumulado: '', deSemana: false });
-/** «65 de una falla»: en un renglón, qué día fue lo dice su ventana. */
+/** «65 de una falla»: en la tarjeta y en un renglón, qué día fue lo dice su ventana. */
 const cuantosDeFalla = ({ juntos: son = [] }) => (son.length ? `${fmtNumber(son.reduce((a, j) => a + j.cuantos, 0))} de ${son.length === 1 ? 'una falla' : `${son.length} fallas`}` : '');
 /** En un renglón, el cambio dice al lado que no cuenta la falla: «−4 % sin contar 65 de una falla». Solo, «220 −4 %» parecía salir de los 220. */
-function enRenglon(pct, tramo) {
+function enRenglon(pct, tramo, sin = 'sin contar') {
   const falla = cuantosDeFalla(tramo), resto = juntos(tramo.nota, tramo.parcial && `desde ${fechaCorta(tramo.desde)}`, hastaCuando(tramo));
-  const partes = pct && falla ? [`${pct} sin contar ${falla}`, resto] : [pct && `${pct}${sinEsaFalla(tramo)}`, resto, falla];
+  const partes = pct && falla ? [`${pct} ${sin} ${falla}`, resto] : [pct && `${pct}${sinEsaFalla(tramo)}`, resto, falla];
   return juntos(...partes).replaceAll('; ', ' · ');
 }
+/** En la tarjeta, el cambio que no cuenta una falla lo dice una vez. */
+const sinLaFalla = (pct, tramo, p) => (pct && tramo.juntos?.length ? enRenglon(`${pct} ${contraQue(tramo, p)}`, tramo, 'sin') : '');
 /** Una enfermedad lleva en grande cuánto cambió su última semana, y su flecha dice eso mismo; los demás números, cuánto cambió el periodo. */
 const flechaDe = (x, m, { variacion, cambio, pct, frente }) => (variacion ? { delta: Math.round(variacion.semana), unidad: ' %', frente: 'la semana anterior', subirEsPeor: true }
   : pct ? { delta: cambio.pct, unidad: cambio.unidad, frente, subirEsPeor: subirEsPeor(x, m) } : null);
@@ -167,7 +171,7 @@ function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
     ...x, desdeNov: '', enSemana: '', suma: null, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
-    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
+    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
     cambio: flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
 }
