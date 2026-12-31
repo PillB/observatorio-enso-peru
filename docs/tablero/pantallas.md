@@ -25,11 +25,19 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
 | Tema | Filas | Sus números | Capas del mapa |
 |---|---|---|---|
 | Enfermedades | Dengue y leptospirosis, y las demás enfermedades | Casos de la última semana cerrada de dengue, leptospirosis, neumonía de toda la población y diarreas, con sus fallecidos del año. Al abrir: respiratorias en menores de 5 | Dengue frente a su peor semana, casos y fallecidos |
-| Inundación pluvial | Lluvia, Ríos y embalses | Estaciones de río en naranja o rojo; provincias con aviso de lluvia | Gente en aviso, Lluvia, Ríos |
-| Movimiento en masa (huaicos) | Quebradas, Lagunas glaciares | Tramos de vía dañados por huaico; distritos con aviso | Gente en aviso, Posible huaico, Lagunas glaciares |
+| Inundación | Lluvia, Ríos y embalses | **Pluvial:** provincias con aviso de lluvia. **Fluvial:** estaciones de río en naranja o rojo. Al abrir: fallecidos por «lluvias e inundaciones» (COEN) | Pluvial: Gente en aviso, Lluvia, Lluvia ya medida. Fluvial: Ríos |
+| Movimiento en masa (huaicos) | Quebradas, Lagunas glaciares | **Proyección:** distritos con aviso de huaico del SENAMHI en rojo (los naranjas, debajo) y lagunas en alerta del INAIGEM. **Daños:** tramos de vía dañados por huaico (MTC) y viviendas destruidas (COEN-INDECI). Al abrir: fallecidos (COEN) | Gente en aviso, Posible huaico, Lagunas glaciares |
 | Servicios esenciales | Agua, Electricidad, Transporte, Energía (emergencias de suministro), Alimentos, Problemas sociales | Cortes de agua en curso; cortes de luz en 24 horas; vías nacionales cerradas | Conexiones sin agua, Agua, Electricidad, Vías, Combustible |
 | Sistema sanitario | Camas, Medicinas, Impacto humano | Camas libres, libres solo para dengue y ocupadas por dengue; notas por falta de medicinas | Camas ocupadas, Medicinas |
 
+* **Dos temas van en bloques** (`partes.js`), a pedido del 30 de diciembre de 2026. Cada número, fila y capa va en un solo bloque, y cada bloque lleva
+  su propio color; el del tema sigue siendo el peor de todos.
+  * *Inundación:* **pluvial** es la lluvia que se acumula donde cae, y **fluvial**, el agua que sale del río. Son las definiciones del
+    [manual del CENEPRED](https://www.cenepred.gob.pe/web/wp-content/uploads/Guia_Manuales/Borrador%20EVAR%20V3/MANUAL_EVARv3-PRE.pdf) (EVAR, borrador de la versión 3).
+  * *Huaicos y activación de quebradas* no van en ninguna de las dos: el mismo manual pone el flujo de detritos entre los movimientos en masa.
+  * *Movimiento en masa:* la **proyección** es de las entidades técnico-científicas y los **daños**, de los reportes de emergencia. No se suman ni comparten
+    color. Si del COEN o del INAIGEM no llegó nada, el bloque lo dice. Los COER, el INGEMMET y el IGP todavía no se leen para este tema.
+* **Los fallecidos por lluvias y por huaicos salieron de las tarjetas** el 30 de diciembre de 2026, a pedido. Se ven al abrir el tema y en «Impacto humano», en Detalle.
 * **Lo que no es de ninguno** (hoy, el estado del ENFEN) va al pie, y ahí cae también una fila que esta página todavía no conoce.
 * **Cada número dice si ya ocurre, si es un pronóstico o si es de un modelo**, y su fecha. Al pasar el puntero, enfocarlo o tocarlo se explica qué
   quiere decir cada nivel, con las palabras de quien lo emite (`niveles.js`). Donde la institución no da una probabilidad, se dice que
@@ -69,8 +77,9 @@ casos con lo que hay que hacer. Sigue en «Detalle», y el titular no lo mezcla 
   emergencia de suministro de combustible o gas, protestas, víctimas, un umbral rojo ya superado) de lo que **puede agravarse** (avisos,
   pronósticos, dengue, precios, medicinas). En cada parte, lo más grave primero y, a igual gravedad, lo más reciente. Las funciones son
   `grupoDe` y `delGrupo`.
-* **El titular.** Abre con lo que ya pasó si es grande: 10 fallecidos o más por un peligro, o vías nacionales cerradas en 3 lugares o más de un
-  departamento (cuenta lugares: los registros del MTC se superponen), con la institución y la hora al lado. Si no, dice dónde está el aviso más alto. Los cortes están en `hechos.js`.
+* **El titular.** Abre con lo que ya pasó si es grande: vías nacionales cerradas en 3 lugares o más de un
+  departamento (cuenta lugares: los registros del MTC se superponen), con la institución y la hora al lado. Si no, dice dónde está el aviso más alto. El corte está en `hechos.js`. Los fallecidos por
+  lluvias y por huaicos no van en el titular, a pedido del 30 de diciembre de 2026: se ven al abrir el tema.
 * **Protestas.** Van en crisis solo las ligadas a la emergencia: su título nombra el agua, las lluvias, una vía o un bloqueo, el
   combustible, los alimentos, un saqueo o las medicinas (`ligada`). Las demás siguen en el detalle. Lo pidió el equipo el 28 de
   diciembre de 2026.

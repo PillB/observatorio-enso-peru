@@ -21,9 +21,19 @@ test('la fila nombra primero las del color más alto y después las de uno menor
   assert.equal(filas(LAZO, ...VERDES).find((x) => x.id === 'rios').lista.length, 0);
 });
 
-test('se nombra en su tarjeta desde amarillo, y en verde no', () => {
-  assert.deepEqual(huaicos(GANG, ...VERDES).mas.map((x) => [x.titulo, x.rango]), [['Lagunas glaciares', 1]]);
-  assert.deepEqual(huaicos(...VERDES).mas, []);
+const numero = (...l) => { const { grande, extra, rango, viejo } = huaicos(...l).numeros.find((x) => x.id === 'lagunas'); return [grande, extra, rango, Boolean(viejo)]; };
+test('en su tarjeta dice cuántas no están en verde y cuál es la más grave, y no lo repite debajo', () => {
+  assert.deepEqual(numero(GANG, ...VERDES), ['1', 'Gangrajanca, amarillo', 1, false]);
+  assert.deepEqual(numero(GANG, LAZO, ...VERDES), ['2', 'Lazohuntay, naranja', 2, false]);
+  assert.deepEqual(numero(...VERDES), ['0', '3 lagunas leídas, en verde', 0, false]);
+  assert.deepEqual(huaicos(GANG, LAZO, ...VERDES).mas, []);
+});
+
+test('sin lectura de hoy va lo último que se supo, como atrasado; si no se sabe de ninguna, «s/d» y nunca cero', () => {
+  const callada = { ...LAZO, estado: 'atrasado', motivo: 'Estaba en naranja el 03/01 a las 20:00' };
+  assert.deepEqual(numero(callada), ['1', 'Lazohuntay, naranja', 2, true]);
+  assert.equal(numero({ ...VERDES[0], valor: null, nivel: null, estado: 'sin_dato', motivo: 'no respondió' })[0], 's/d');
+  assert.equal(huaicos().numeros.some((x) => x.id === 'lagunas'), false, 'un documento de antes no la nombra');
 });
 
 test('todas en verde: dice cuántas no publican su nivel', () => {

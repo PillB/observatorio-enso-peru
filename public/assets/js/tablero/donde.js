@@ -86,7 +86,7 @@ function seSuperponen(cierres) {
   return k < cierres.length ? `Son ${cierres.length} registros del MTC en ${k} lugares, porque algunos caen dentro de otro más largo. ` : '';
 }
 
-/** Los mismos lugares que cuenta la tarjeta; si a ella le falta el nivel de todos, los que sí se conocen. */
+/** Los rojos que cuenta la tarjeta y, después, los naranjas; si a ella le falta el nivel de todos, los que sí se conocen. */
 function enQuebradas(l) {
   const { son } = distritosDe(l);
   return sueltos(son.length ? son : l.filter((i) => i.familia === 'aviso-quebradas'), alta);
@@ -102,10 +102,12 @@ const DE = {
   respiratorias: { capa: 'respiratorias', lee: (l) => porDepto(l.map((i) => (i.familia === 'respiratorias-razon' ? { ...i, valor: Math.round(i.valor / 100) } : i)), 'respiratorias-razon', 'episodios por cada 100 niños menores de 5, en el año'), prefijo: 'Por cada 100 niños en el año', nota: 'Por departamento el CDC no da los casos de la semana, sino cuántos episodios hubo en el año por cada niño.' },
   'victimas-huaicos': { capa: 'quebradas', lee: victimas('huaicos'), vacio: sinVictimas('huaicos'), nota: (l) => `${DEL_COEN}${otrasViviendas('huaicos')(l)} Debajo va el aviso de posible huaico.` },
   'victimas-lluvias': { capa: 'lluvia', lee: victimas('lluvias'), vacio: sinVictimas('lluvias'), nota: (l) => `${DEL_COEN}${otrasViviendas('lluvias')(l)}` },
+  'danos-huaicos': { capa: 'quebradas', lee: (l) => [...conViviendas(l, 'huaicos').values()].map((i) => ({ ...suelto(i), valor: i.valor, que: viviendas(i) })).sort((a, b) => b.valor - a.valor), porValor: true, vacio: 'Ningún reporte leído dice en qué lugar.', nota: DEL_COEN },
+  lagunas: { capa: 'lagunas', lee: (l) => sueltos(l, (i) => i.familia === 'laguna' && i.rango > 0), vacio: 'Ninguna laguna leída está en amarillo, naranja o rojo.', nota: 'El color es el del INAIGEM, que vigila cinco lagunas. Un nivel alto no es un desborde.' },
   rios: { capa: 'rios', lee: (l) => sueltos(l, (i) => i.familia === 'rio-estacion' && alta(i)), nota: 'Cada punto es la estación que mide el río; no confirma un desborde.' },
   lluvia: { capa: 'lluvia', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-lluvia' && i.ambito.nivel === 'provincia' && alta(i)), nota: 'Una provincia lleva el nivel de su peor distrito.' },
   'huaicos-vias': { capa: 'quebradas', lee: (l) => sueltos(l, (i) => vivo(i) && danadaPorHuaico(i)), nota: (l) => `${seSuperponen(l.filter((i) => vivo(i) && danadaPorHuaico(i)))}El MTC cuenta tramos de vía, no huaicos: en un tramo puede haber muchos. Debajo de los pines va el aviso de posible huaico. El pin va en el centro del distrito: el MTC da la vía y el kilómetro.` },
-  quebradas: { capa: 'quebradas', lee: enQuebradas },
+  quebradas: { capa: 'quebradas', lee: enQuebradas, nota: 'El número cuenta solo los de nivel rojo. Aquí van también los de nivel naranja.' },
   agua: { capa: 'agua', lee: (l) => oConteo(eventosDe(l, 'corte-imprevisto', 'corte-programado').map(suelto), l, 'agua-cortes', 'cortes en curso'), nota: 'El pin va en el centro del distrito.' },
   luz: { capa: 'luz', lee: (l) => porDepto(l, 'luz-cortes', 'cortes registrados en 24 horas').map((x) => (x.valor === 1 ? { ...x, que: '1 corte registrado en 24 horas' } : x)), porValor: true, nota: 'Un corte que toca dos departamentos va en los dos. Cada corte, con su lugar y su retorno, está en «Electricidad», en Detalle.' },
   transporte: { capa: 'transporte', lee: (l) => oConteo(sueltos(l, (i) => i.familia === 'tramo' && vivo(i)), l, 'vias', 'tramos cerrados'), nota: (l) => `${seSuperponen(l.filter((i) => i.familia === 'tramo' && vivo(i)))}Son los tramos cerrados. Las de paso restringido están en «Vías», en Detalle.` },

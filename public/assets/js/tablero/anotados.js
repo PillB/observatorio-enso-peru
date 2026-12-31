@@ -58,9 +58,9 @@ export function seccionAnotados(lista, ahora, deAfuera, faltan = 0) {
 }
 
 /** Los números que cuentan víctimas o daños de un peligro, y los temas donde se anotaría lo mismo. */
-const DE_NUMERO = { 'victimas-huaicos': ['quebradas', 'impacto'], 'huaicos-vias': ['quebradas'], 'victimas-lluvias': ['lluvia', 'rios', 'impacto'] };
+const DE_NUMERO = { 'victimas-huaicos': ['quebradas', 'impacto'], 'danos-huaicos': ['quebradas', 'impacto'], 'huaicos-vias': ['quebradas'], 'victimas-lluvias': ['lluvia', 'rios', 'impacto'] };
 /** Los anotados que van con la lista de un número: los de su tema y, si cuenta víctimas, solo los que traen daños. */
 export function anotadosDe(id, filas, depto = '') {
-  const temas = DE_NUMERO[id] || [id], conDanos = id.startsWith('victimas-');
+  const temas = DE_NUMERO[id] || [id], conDanos = /^(victimas|danos)-/.test(id);
   return filas.filter((f) => temas.includes(f.id)).flatMap((f) => f.lista).filter((i) => esAnotado(i) && (!conDanos || i.anotado.danos || i.dimension === 'impacto') && (!depto || i.ambito.codigo.startsWith(depto)));
 }

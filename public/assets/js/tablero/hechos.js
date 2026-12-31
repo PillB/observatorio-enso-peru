@@ -1,24 +1,15 @@
 // El titular de «Cómo amaneció» cuando ya pasó algo grande: qué, cuánto, dónde, quién lo dice y a qué hora. Un aviso dice lo que puede
-// pasar; con 90 fallecidos, abrir con el aviso esconde la gravedad. Solo cuenta lo que una institución informó y sigue vigente.
+// pasar; con la Panamericana cerrada, abrir con el aviso esconde la gravedad. Solo cuenta lo que una institución informó y sigue vigente.
+// Los fallecidos por lluvias y por huaicos no abren la página, por pedido del 30 de diciembre de 2026: se ven al abrir su tema.
 import { fmtNumber } from '../lib/format.js';
-import { leFaltan } from './cifras.js';
-import { cuando, turnoDe } from './tiempo.js';
+import { turnoDe } from './tiempo.js';
 import { lugaresDeVia, seguros, tramoDe } from './vias.js';
 
-/** Desde cuánto un hecho abre la página. Son del Tablero y provisionales. */
-export const DESDE = { fallecidos: 10, cierres: 3 };
-const CABEN = 2;
+/** Desde cuánto un hecho abre la página. Es del Tablero y provisional. */
+export const DESDE = { cierres: 3 };
 
 const vivo = (i) => i.estado === 'vigente' && i.valor !== null;
 const mayor = (lista) => lista.reduce((a, b) => (b.valor > (a?.valor ?? 0) ? b : a), null);
-
-/** Los de un solo peligro, el que más tiene: sumar dos mínimos de listas que pueden repetir a la misma persona no da un número cierto. */
-function fallecidos(lista, ahora) {
-  const i = mayor(lista.filter((x) => /^fallecidos-(huaicos|lluvias)$/.test(x.familia) && x.ambito.codigo === 'PE' && vivo(x)));
-  if (!i || i.valor < DESDE.fallecidos) return null;
-  const desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
-  return { texto: `Al menos ${fmtNumber(i.valor)} fallecidos por ${i.familia.split('-')[1]}`, fuente: `COEN, ${leFaltan(i) && `${leFaltan(i)}; `}${desde ? `desde el ${desde}; ` : ''}${cuando(i.datosHasta, ahora)}` };
-}
 
 /** Los registros de cierre de un departamento, si llegó la lista entera; si no, ``null``. */
 function cierresDe(lista, i) {
@@ -35,7 +26,7 @@ function principales({ cierres, ...d }) {
 /** Dónde hay más cierres. Primero, si llega al corte, una vía principal: une regiones, y cuatro rutas locales no pesan lo mismo (T345).
  * Cuenta lugares y no registros, que se superponen; sin la lista entera dice los registros. No dice «aislado»: el reporte no sabe si
  * queda otra ruta. */
-function cerradas(lista, ahora) {
+function cerradas(lista) {
   const deptos = lista.filter((x) => x.familia === 'vias' && x.ambito.nivel === 'departamento' && vivo(x)).map((i) => {
     const cierres = cierresDe(lista, i);
     return { donde: i.ambito.nombre, hora: i.datosHasta, cierres, valor: cierres ? lugaresDeVia(cierres) : i.valor };
@@ -50,7 +41,7 @@ function diceCierre({ donde, valor, cierres, via }) {
 }
 
 /** ``{ texto, fuentes: [] }`` con lo más grave que ya pasó, o ``null`` si nada llega al corte: entonces abre el aviso, como siempre. */
-export function hechosGraves(filas, ahora) {
-  const lista = filas.flatMap((f) => f.lista), hay = [fallecidos, cerradas].map((de) => de(lista, ahora)).filter(Boolean).slice(0, CABEN);
-  return hay.length ? { texto: hay.map((h) => h.texto).join('. '), fuentes: hay.map((h) => h.fuente) } : null;
+export function hechosGraves(filas) {
+  const hay = cerradas(filas.flatMap((f) => f.lista));
+  return hay && { texto: hay.texto, fuentes: [hay.fuente] };
 }

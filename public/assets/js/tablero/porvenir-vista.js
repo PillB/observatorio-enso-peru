@@ -5,6 +5,7 @@ import { corregida } from './acierto.js';
 import { PALABRA } from './cifras.js';
 import { mapaPais, MARCA } from './mapa.js';
 import { comprobado, corridaDe } from './modelo2.js';
+import { capasEnPartes } from './partes.js';
 import { anchoDe, chip, luz, sinPartir } from './piezas.js';
 import { capaPrevista, enOrdenDe, PREVISTAS } from './porvenir.js';
 import { cuando } from './tiempo.js';
@@ -15,8 +16,14 @@ import { cuando } from './tiempo.js';
 const numero = (x, puesta) => html`<div class="tb-kpi"><button type="button" class="tb-num${x.hay ? '' : ' tb-num-sd'}" data-previsto="${x.capa}" aria-pressed="${String(x.capa === puesta)}"><b>${x.grande}</b>
   <span><span class="tb-que">${x.que}</span><span class="tb-lejos">${x.lejos || x.que}</span> <small>${sinPartir(x.extra)}</small>${x.sala ? html`<span class="tb-solo-sala tb-cuando">${x.sala}</span>` : ''}</span></button></div>`;
 const nivel = (t) => (t.rango === null ? '' : html`<small class="tb-propio">modelo</small>${luz(t.rango, t.rango ? PALABRA[t.rango] : 'Sin peligro')}`);
+/** La lluvia y los ríos, cada uno con su nombre, también en lo que se espera. */
+function numerosPrevistos(t, puesta) {
+  const partes = capasEnPartes(t.id, [...new Set(t.numeros.map((x) => x.capa))], 'previstas');
+  if (partes.length < 2) return html`<div class="tb-nums ${anchoDe(t.numeros)}">${t.numeros.map((x) => numero(x, puesta))}</div>`;
+  return html`<div class="tb-partido tb-partes ${anchoDe(t.numeros)}">${partes.map((p) => html`<div class="tb-lado-n" data-parte="${p.id}"><h4>${p.titulo} <small>${p.quien}</small></h4>${t.numeros.filter((x) => p.son.includes(x.capa)).map((x) => numero(x, puesta))}</div>`)}</div>`;
+}
 export const tarjetaPrevista = (t, puesta) => html`<li class="tb-tema" data-nivel="${t.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-previstos="${t.id}">${t.titulo}</button></h3>${nivel(t)}</div>
-  <div class="tb-nums ${anchoDe(t.numeros)}">${t.numeros.map((x) => numero(x, puesta))}</div>${t.mas.length ? html`<p class="tb-tema-mas">${t.mas.map((x) => html`<span><strong>${x.titulo}</strong>: ${x.texto}</span> `)}</p>` : ''}</li>`;
+  ${numerosPrevistos(t, puesta)}${t.mas.length ? html`<p class="tb-tema-mas">${t.mas.map((x) => html`<span><strong>${x.titulo}</strong>: ${x.texto}</span> `)}</p>` : ''}</li>`;
 
 // --- El mapa -------------------------------------------------------------------------------------------------------------
 
