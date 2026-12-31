@@ -57,8 +57,8 @@ empezar con mayúscula los títulos y las oraciones; y poner al lado de cada var
 
 | N.º | Fecha | Decisión | Qué se pierde | Por qué | Cuándo revisarla |
 |---|---|---|---|---|---|
-| T1040 | 2026-12-31 | El sustento de cada corte sale de la pantalla y va a dos documentos | Quien lee la cifra ya no ve ahí con qué se decidió, ni que falta aprobarlo | Es lo que se pidió; queda «criterio del equipo, no un aviso oficial» | Si alguien del equipo pide verlo desde la ventana |
-| T1041 | 2026-12-31 | La mayúscula va por estilo | El texto guardado y el que oye un lector de pantalla siguen en minúscula | El mismo texto sirve en mitad de otra frase | Si se exportan estos textos |
-| T1042 | 2026-12-31 | El código del error solo queda en los datos | En la pantalla no se distingue un 404 de un 503 | A quien lee le basta con que no respondió | Si quien arregla las fuentes lo pide ahí |
-| T1043 | 2026-12-31 | Las comparaciones por periodo siguen abreviadas, «vs. sem. antes» | No dicen «semana anterior» entero | Junto a una cantidad y su porcentaje, entero pasa a otro renglón | Con la próxima revisión de las tarjetas |
-| T1044 | 2026-12-31 | En una pantalla de menos de 1100 px de alto, la fecha hasta la que se compara una enfermedad va sin el mes, y la de las camas con dengue solo en su ventana | El mes sale del renglón o del periodo; en las camas queda la hora del dato | Con el mes, 7 tamaños se desbordaban | Si la tarjeta gana un renglón |
+| T1840 | 2026-12-31 | El sustento de cada corte sale de la pantalla y va a dos documentos | Quien lee la cifra ya no ve ahí con qué se decidió, ni que falta aprobarlo | Es lo que se pidió; queda «criterio del equipo, no un aviso oficial» | Si alguien del equipo pide verlo desde la ventana |
+| T1841 | 2026-12-31 | La mayúscula va por estilo | El texto guardado y el que oye un lector de pantalla siguen en minúscula | El mismo texto sirve en mitad de otra frase | Si se exportan estos textos |
+| T1842 | 2026-12-31 | El código del error solo queda en los datos | En la pantalla no se distingue un 404 de un 503 | A quien lee le basta con que no respondió | Si quien arregla las fuentes lo pide ahí |
+| T1843 | 2026-12-31 | Las comparaciones por periodo siguen abreviadas, «vs. sem. antes» | No dicen «semana anterior» entero | Junto a una cantidad y su porcentaje, entero pasa a otro renglón | Con la próxima revisión de las tarjetas |
+| T1844 | 2026-12-31 | En una pantalla de menos de 1100 px de alto, la fecha hasta la que se compara una enfermedad va sin el mes, y la de las camas con dengue solo en su ventana | El mes sale del renglón o del periodo; en las camas queda la hora del dato | Con el mes, 7 tamaños se desbordaban | Si la tarjeta gana un renglón |
