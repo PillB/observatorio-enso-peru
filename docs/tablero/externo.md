@@ -297,6 +297,9 @@ listan como atrasadas hasta 72 horas, con la fecha de la última lectura. Una no
 emergencia y no se entiende se avisa durante siete días. Una declaratoria no dice que ya no haya gas. La escasez de un grifo o de
 una ciudad sin declaratoria no sale aquí: la cuentan la prensa y OSINERGMIN, y se registra a mano.
 
+**Cada producto por su lado (`abasto`).** La fila `combustible:PE` lleva además combustibles líquidos, GLP, gas natural y electricidad por separado, con sus
+emergencias, cómo fue cada día y las notas oficiales. Ninguna pantalla lo usa todavía. Qué mide cada cosa y qué no: [Servicios esenciales](servicios-esenciales.md).
+
 **Medicinas.** Las existencias por establecimiento (DIGEMID) rechazan la lectura automática y no se rodean. La Contraloría sí
 publica qué encontró en los pocos que visita: donde no hay nota no se sabe, y no se dice «abastecido». La regla lee el título y los
 primeros 520 caracteres. Se etiquetaron a mano las 42 notas del 18 de junio al 21 de diciembre de 2026
