@@ -273,8 +273,8 @@
        -12.13389
       ],
       [
-       -76.97731,
-       -12.12966
+       -76.9767,
+       -12.12998
       ],
       [
        -76.97682,
@@ -604,13 +604,13 @@
        -12.20248
       ],
       [
-       -76.93905,
-       -12.19749
+       -76.93926,
+       -12.19729
       ]
      ]
     }
    ],
-   "nota": "El plan dibuja el tramo entre Separadora Industrial y Solidaridad, pero no nombra sus calles: aquí van las de OpenStreetMap que siguen ese dibujo. Al norte de Velasco, el plan sigue de frente por Separadora Industrial; OpenStreetMap no trae esa unión y por eso la línea se corta ahí."
+   "nota": "El plan dibuja el tramo entre Separadora Industrial y Solidaridad, pero no nombra sus calles: aquí van las de OpenStreetMap que siguen ese dibujo. Al norte de Velasco el plan sigue de frente. En OpenStreetMap la calzada por donde va la línea termina en Velasco y sigue la de enfrente, por el puente: por eso la línea se corta ahí. El plan muestra el desvío de norte a sur y su texto dice «ambos sentidos»: ir de sur a norte por Separadora Industrial lo dedujimos, confírmelo antes de ir."
   },
   "atu-separadora-velasco": {
    "titulo": "Separadora Industrial con Velasco Alvarado",
@@ -687,7 +687,7 @@
      "radio": 22
     }
    ],
-   "nota": "El plan dibuja el tramo entre Separadora Industrial y Solidaridad, pero no nombra sus calles: aquí van las de OpenStreetMap que siguen ese dibujo. Al norte de Velasco, el plan sigue de frente por Separadora Industrial; OpenStreetMap no trae esa unión y por eso la línea se corta ahí."
+   "nota": "El plan dibuja el tramo entre Separadora Industrial y Solidaridad, pero no nombra sus calles: aquí van las de OpenStreetMap que siguen ese dibujo. En OpenStreetMap la calzada por donde va la línea termina en Velasco: ahí acaba. El plan muestra el desvío de norte a sur y su texto dice «ambos sentidos»: ir de sur a norte por Separadora Industrial lo dedujimos, confírmelo antes de ir."
   },
   "atu-huachipa": {
    "titulo": "Huachipa",
@@ -1114,7 +1114,8 @@
      ],
      "radio": 12
     }
-   ]
+   ],
+   "nota": "Hacia el Callao, la ATU solo dice «vía auxiliar de la Panamericana Norte». El retorno en la avenida Próceres lo dedujimos nosotros: confírmelo antes de ir."
   }
  },
  "carretera": {
@@ -1189,7 +1190,8 @@
      "xy": [
       -71.41,
       -14.79
-     ]
+     ],
+     "radio": 3000
     },
     {
      "n": "Imata",
@@ -1382,9 +1384,10 @@
     {
      "n": "Pilcomayo",
      "xy": [
-      -75.25,
-      -12.05
-     ]
+      -75.2504,
+      -12.0494
+     ],
+     "radio": 600
     },
     {
      "n": "Huancayo",
@@ -1481,7 +1484,7 @@
      ]
     }
    ],
-   "nota": "No se ubicaron con certeza Pámpano ni Plazapata. La línea sigue la vía Los Libertadores y la carretera a Huancavelica."
+   "nota": "No se ubicó con certeza Plazapata. La línea sigue la vía Los Libertadores, que pasa por Pámpano, y la carretera a Huancavelica."
   },
   "pun-02": {
    "vias": "",

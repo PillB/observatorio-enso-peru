@@ -25,7 +25,7 @@ from pathlib import Path
 
 from tools.build_capas_mapa import _path
 from tools.build_peru_map import _dp, project
-from tools.trazado import Calles, bajo_tierra, largo, metros, nombres
+from tools.trazado import Calles, bajo_tierra, largo, metros, nombres, sin_vueltas
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORRIDOS = Path(__file__).with_name("trazos_desvios.json")
@@ -44,8 +44,8 @@ BORDE, MINIMO_M = 0.14, 700
 #: Alto entre ancho de un plano: más allá se sale de la ventana o queda una cinta.
 FORMA = (0.62, 1.35)
 CIUDAD_LETRA, FLECHAS = 0.021, 6
-#: Entre ciudades: cuánto se puede apartar del punto y cuánto pesa cada metro.
-RADIO_KM, TIRA = 2500.0, 0.1
+#: Entre ciudades: cuántos metros se puede apartar del punto (o su ``radio``, si lleva uno) y cuánto pesa cada metro.
+RADIO_M, TIRA = 2500.0, 0.1
 TOL_PAIS = 0.06
 CORTO = {"Avenida": "Av.", "Jirón": "Jr.", "Calle": "Ca.", "Carretera": "Carr.", "Pasaje": "Psje."}
 
@@ -174,7 +174,8 @@ def lineas_de(ruta: dict, vias: list[dict]) -> list[dict]:
     out = []
     for lado in ruta["lados"]:
         caminos = [calles.ruta(p, lado["radio"]) for p in (lado["por"], lado.get("sigue")) if p]
-        out.append({"hacia": lado["hacia"], "lineas": [[calles.xy[n] for n, _, _ in c] for c in caminos],
+        cual = f"{ruta['titulo']}, {lado['hacia']}"
+        out.append({"hacia": lado["hacia"], "lineas": [sin_vueltas([calles.xy[n] for n, _, _ in c], cual) for c in caminos],
                     "calles": [x for c in caminos for x in _por_calle(calles, c)]})
     return out
 
@@ -274,12 +275,20 @@ def por_distrito(calles: Calles, camino: list[tuple], distritos: Distritos) -> d
     return {k: sorted(v) for k, v in pasa.items()}
 
 
+def con_puntas(pasa: dict[str, list[str]], ruta: dict, distritos: Distritos) -> dict[str, list[str]]:
+    """La línea acaba a la entrada de la ciudad: el distrito de cada punta va aunque no llegue, sin código de vía. Así un cierre ahí sale
+    como posible y no se calla."""
+    puntas = [distritos.de(*project(*p["xy"])) for p in (ruta["por"][0], ruta["por"][-1])]
+    return {**{c: [] for c in puntas if c}, **pasa}
+
+
 def carretera(ruta: dict, vias: list[dict], distritos: Distritos) -> dict:
     puntos = [p["xy"] for p in ruta["por"]]
     calles = Calles(en_caja(vias, caja_de(puntos, 0.5)), ruta["vias"] or "$^", paso=math.inf, tuneles=True)
-    camino = calles.ruta(puntos, RADIO_KM, TIRA)
-    linea = [calles.xy[n] for n, _, _ in camino]
-    return {"d": _path_fino(_dp([project(*p) for p in linea], TOL_PAIS)), "km": round(largo(linea) / 1000), "pasa": por_distrito(calles, camino, distritos),
+    camino = calles.ruta(puntos, [p.get("radio", RADIO_M) for p in ruta["por"]], TIRA)
+    linea = sin_vueltas([calles.xy[n] for n, _, _ in camino], " a ".join(p["n"] for p in (ruta["por"][0], ruta["por"][-1])))
+    return {"d": _path_fino(_dp([project(*p) for p in linea], TOL_PAIS)), "km": round(largo(linea) / 1000),
+            "pasa": con_puntas(por_distrito(calles, camino, distritos), ruta, distritos),
             "por": [[p["n"], *(round(v, 2) for v in project(*p["xy"]))] for p in ruta["por"]],
             **_con_nota(ruta)}
 

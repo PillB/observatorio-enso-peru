@@ -23,6 +23,10 @@ class SinCamino(ValueError):
     """No hay cómo ir de un punto al siguiente por calles abiertas en ese sentido."""
 
 
+class DaVueltas(ValueError):
+    """El camino pasa dos veces por el mismo tramo: un punto quedó en la calzada de enfrente o lejos de la vía."""
+
+
 def sin_tildes(texto: str | None) -> str:
     plano = "".join(c for c in unicodedata.normalize("NFD", texto or "") if unicodedata.category(c) != "Mn")
     return re.sub(r"\s+", " ", plano).strip().lower()
@@ -121,13 +125,15 @@ class Calles:
                     heapq.heappush(cola, (c + peso, str(m), m))
         return costo, viene
 
-    def ruta(self, puntos: list, radio: float = 15.0, tira: float = 1.0) -> list[tuple]:
+    def ruta(self, puntos: list, radio: float | list[float] = 15.0, tira: float = 1.0) -> list[tuple]:
         """[(nodo, metros desde el anterior, vía)]: el mejor camino que pasa cerca de todos los puntos, en orden.
-        ``tira``: cuánto pesa apartarse un metro del punto. Entre ciudades va bajo: no hay que entrar a la plaza y salir."""
-        llega = {n: d * tira for n, d in self.cerca(puntos[0], radio).items()}
+        ``radio``: uno para todos o uno por punto. ``tira``: cuánto pesa apartarse un metro del punto. Entre ciudades va bajo: no hay
+        que entrar a la plaza y salir."""
+        radios = radio if isinstance(radio, list) else [radio] * len(puntos)
+        llega = {n: d * tira for n, d in self.cerca(puntos[0], radios[0]).items()}
         tramos = []
-        for p in puntos[1:]:
-            meta = self.cerca(p, radio)
+        for p, r in zip(puntos[1:], radios[1:], strict=True):
+            meta = self.cerca(p, r)
             costo, viene = self._tramo(llega, meta)
             llega = {n: costo[n] + d * tira for n, d in meta.items() if n in costo}
             if not llega:
@@ -153,6 +159,16 @@ def nombres(camino: list[tuple]) -> list[tuple[str, float]]:
         else:
             out.append([nombre, d])
     return [(n, d) for n, d in out]
+
+
+def sin_vueltas(linea: list, cual: str) -> list:
+    """La misma línea, o ``DaVueltas`` con el lugar: ningún tramo se recorre dos veces, ni de ida ni de regreso."""
+    vistos: set = set()
+    for a, b in zip(map(tuple, linea), map(tuple, linea[1:])):
+        if a != b and vistos & {(a, b), (b, a)}:
+            raise DaVueltas(f"{cual}: pasa dos veces entre {a} y {b}. Mueva el punto más cercano a la calzada por donde va, o cambie su radio")
+        vistos.add((a, b))
+    return linea
 
 
 def vuelta_en_u(linea: list, grados: float = 150.0) -> list:

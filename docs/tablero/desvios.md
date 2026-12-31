@@ -57,9 +57,11 @@ Donde no coinciden, el plano lo dice:
 | Dónde | Qué pasa |
 |---|---|
 | La Marina con Brasil | El dibujo va por General Salaverry y la rotula «Gregorio Escobedo». La línea sigue el texto: Juan de Aliaga y Gregorio Escobedo |
-| Gambetta con la Panamericana Norte | El texto manda por Copacabana y Playa Hermosa hacia Ancón; el dibujo, de norte a sur. Van los dos |
+| Gambetta con la Panamericana Norte | El texto manda por Copacabana y Playa Hermosa hacia Ancón; el dibujo, de norte a sur. Van los dos. Hacia el Callao, el retorno en la avenida Próceres lo dedujimos |
 | Nombres | Agustín La Rosa Lozano, Salvador Allende, Guadalupe y las auxiliares tienen otro nombre en OpenStreetMap |
-| Separadora Industrial | OpenStreetMap no une dos tramos de esta avenida: la línea se corta ahí |
+| Separadora Industrial | En OpenStreetMap la calzada por donde va la línea termina en Velasco y sigue la de enfrente, por el puente: la línea se corta ahí. El texto dice «ambos sentidos» y el dibujo solo muestra uno: el de sur a norte lo dedujimos |
+
+**Una línea no pasa dos veces por el mismo tramo.** Si pasa, un punto quedó mal puesto: en la calzada de enfrente, y entonces la línea da la vuelta a la manzana para tocarlo, o lejos de la carretera, y entonces entra y sale. `sin_vueltas` detiene el armado y dice en qué ruta y entre qué dos puntos. Así se encontraron tres errores que ya estaban dibujados: Benavides hacia el norte recorría 215 m dos veces, y de Cañete a Huancayo y de Lima a Arequipa la línea entraba a un pueblo y volvía. Entre ciudades, un punto puede llevar su propio `radio`, en metros: cuánto se puede apartar de él la carretera.
 
 ### Qué no lleva línea
 
@@ -73,13 +75,15 @@ La ventana de esas rutas lo dice.
 
 «Vías cerradas» es otra opción de la capa y se puede ver a la vez que las rutas. Pone una cruz en el centro del distrito de cada vía cerrada o con límite, según el reporte del MTC, la lista revisada a mano y las rutas en uso. Al tocarla se ve por dónde ir, o que no se encontró una ruta.
 
-De cada carretera trazada se sabe por qué distritos pasa y con qué código de vía. Si un cierre cae en uno de esos distritos y en la misma vía, la página dice que **la ruta alterna también tiene un cierre**, y la línea va punteada. Si el cierre no dice su vía, dice que hay un cierre en ese distrito y que no se sabe si es la misma. Si dice otra, no se avisa. El MTC escribe algunas vías por su nombre («Interoceánica Sur», «Carretera Central»): cada nombre vale por todos sus códigos. Donde el mapa de calles no trae el código de la vía, no se puede descartar y se avisa como posible. Solo sirve para las ocho rutas con línea entre ciudades: la que no tiene línea, o el día en que no llega el reporte del MTC, lo dice en su ventana.
+De cada carretera trazada se sabe por qué distritos pasa y con qué código de vía. Si un cierre cae en uno de esos distritos y en la misma vía, la página dice que **la ruta alterna también tiene un cierre**, y la línea va punteada. Si el cierre no dice su vía, dice que hay un cierre en ese distrito y que no se sabe si es la misma. Si dice otra, no se avisa. El MTC escribe algunas vías por su nombre («Interoceánica Sur», «Carretera Central»): cada nombre vale por todos sus códigos. Donde el mapa de calles no trae el código de la vía, no se puede descartar y se avisa como posible. Cada línea acaba a la entrada de la ciudad, hasta 2,5 km antes del punto: el distrito de cada punta va sin código, así que un cierre ahí también sale como posible. Solo sirve para las ocho rutas con línea entre ciudades: la que no tiene línea, o el día en que no llega el reporte del MTC, lo dice en su ventana.
 
 ### Licencia y cómo rehacerlo
 
 Las calles son de OpenStreetMap, con licencia ODbL 1.0. Cada plano dice «Trazado nuestro sobre las calles de © colaboradores de OpenStreetMap» y la fecha de los datos. Los archivos de `public/assets/capas/desvios/` son una base derivada y siguen con esa licencia.
 
-Se bajaron el 30 de diciembre de 2026 de la copia de Overpass de `maps.mail.ru`, porque `overpass-api.de` y `download.geofabrik.de` cortaron la conexión. Las calles no van en el repositorio (45 MB). Para rehacer los planos:
+Se bajaron el 30 de diciembre de 2026 de la copia de Overpass de `maps.mail.ru`, porque `overpass-api.de` y `download.geofabrik.de` cortaron la conexión. Las líneas de Benavides, Separadora con El Sol, Cañete a Huancayo y Lima a Arequipa se corrigieron el 31 de diciembre con las mismas calles, tomadas de la copia de OpenStreetMap del 16 de diciembre que publica [Overture Maps](https://docs.overturemaps.org/guides/transportation/), porque los servidores de OpenStreetMap ya no respondieron desde aquí. Rehechas con esa copia, 37 de las 41 líneas de la ciudad salen idénticas y las corregidas caen a menos de 2 m de las calles ya publicadas; por eso solo cambian esas cuatro y la fecha de los planos sigue siendo la del 30.
+
+Las calles no van en el repositorio (45 MB). Para rehacer los planos:
 
 ```
 cd python

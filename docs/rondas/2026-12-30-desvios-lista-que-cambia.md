@@ -36,7 +36,7 @@ La página confiaba en una lista escrita a mano porque la prueba la revisaba ant
 
 1. Una ruta con un campo malo detiene todo el Tablero. Fixed: se aparta esa y se dice cuál (prueba «ningún campo cambiado por cualquier cosa»).
 2. Una fecha que no llegó, o que no se entiende, dice «Indicada». Fixed: vale solo lo que se demuestra (prueba «un día que no llegó»).
-3. Lo que se indicó ayer se lee como revisado hoy. Fixed: lleva su día y «falta confirmar hoy» (prueba ««Indicada» a secas»). Trade-off T885.
+3. Lo que se indicó ayer se lee como revisado hoy. Fixed: lleva su día y «falta confirmar hoy» (prueba ««Indicada» a secas»). Trade-off T965.
 4. Un cierre viejo dice «Puede haber cambiado» y parece abierto. Fixed: dice qué día se vio cerrado (la misma prueba).
 5. Un televisor encendido el lunes muestra el jueves la lista del lunes. Fixed: se vuelve a pedir cada 30 minutos (prueba «la lista se pide al encender»).
 6. La lista nueva corrige un lugar y el mapa sigue con el anterior. Fixed: se vuelve a dibujar (prueba «si la lista nueva corrige una ruta»).
@@ -46,11 +46,11 @@ La página confiaba en una lista escrita a mano porque la prueba la revisaba ant
 10. Un error en la advertencia la borra y la ruta queda como libre. Fixed: sin su advertencia completa, la ruta se aparta (prueba «lo que casi está bien»).
 11. El reporte del día no llega, el mapa se queda sin color y se lleva los desvíos, que vienen de otra parte. Fixed: el mapa sigue, sin color, y lo dice (prueba «sin dato para el color»).
 12. La página de donde salió una ruta deja de existir. Fixed: se comprueba cada semana (`test_las_fuentes_de_los_desvios_tambien_se_comprueban`).
-13. Apartar una ruta va contra la regla de rechazar la lista completa. Trade-off T884.
+13. Apartar una ruta va contra la regla de rechazar la lista completa. Trade-off T964.
 14. La fecha de la lista es verdadera y la ruta ya no sirve. Gap: solo lo ve quien vuelve a leer la fuente.
 
 ## Compensaciones
 
-- **T884.** La regla general rechaza una lista si no se entiende uno de sus elementos. Aquí se aparta solo ese y se nombra en la página. Quien no lea esa línea puede creer que la ruta no existe.
-- **T885.** Desde el segundo día, toda ruta indicada sale con el color de lo atrasado hasta que alguien la confirme. Se verá más de ese color; a cambio, nadie toma lo de ayer por revisado hoy.
-- **T886.** La comprobación semanal de enlaces pide 73 páginas más. Las que no contestan a una red de fuera del Perú quedan como «no se sabe» y no cuentan como rotas.
+- **T964.** La regla general rechaza una lista si no se entiende uno de sus elementos. Aquí se aparta solo ese y se nombra en la página. Quien no lea esa línea puede creer que la ruta no existe.
+- **T965.** Desde el segundo día, toda ruta indicada sale con el color de lo atrasado hasta que alguien la confirme. Se verá más de ese color; a cambio, nadie toma lo de ayer por revisado hoy.
+- **T966.** La comprobación semanal de enlaces pide 73 páginas más. Las que no contestan a una red de fuera del Perú quedan como «no se sabe» y no cuentan como rotas.

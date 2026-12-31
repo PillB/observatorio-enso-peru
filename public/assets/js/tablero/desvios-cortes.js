@@ -26,17 +26,17 @@ const NOMBRES = [[/panamericana sur/i, ['PE-1S']], [/panamericana norte/i, ['PE-
 const escritos = (via) => [...via.matchAll(/\bPE[-\s]?0*(\d+[A-Z]*)/gi)].map(([, c]) => `PE-${c.toUpperCase()}`);
 const nombrados = (via) => NOMBRES.filter(([regla]) => regla.test(via)).flatMap(([, codigos]) => codigos);
 /** Qué tan seguro es que un cierre y la ruta usan la misma vía: true, false (puede ser) o null (es otra). ``vias``: las de la ruta en ese
- * lugar; vacío si el mapa de calles no trae el código, y entonces no se puede descartar. */
+ * lugar, con «» donde el mapa de calles no trae el código: ahí no se puede descartar. */
 function mismaVia(via, vias) {
   const codigos = escritos(via), nombres = nombrados(via);
   if (codigos.some((c) => vias.includes(c)) || nombres.some((c) => vias.some((v) => v.startsWith(c)))) return true;
   const seParece = codigos.some((c) => vias.some((v) => mismoLugar(c, v)));
-  return seParece || !vias.length || !(codigos.length + nombres.length) ? false : null;
+  return seParece || vias.includes('') || !(codigos.length + nombres.length) ? false : null;
 }
-/** Los códigos por los que la ruta cruza el lugar del cierre, o null si no pasa por ahí. */
+/** Los códigos por los que la ruta cruza el lugar del cierre, con «» por cada distrito que no trae ninguno, o null si no pasa por ahí. */
 function cruza(pasa, codigo) {
   const suyos = Object.keys(pasa).filter((d) => d.startsWith(codigo));
-  return suyos.length ? suyos.flatMap((d) => pasa[d]) : null;
+  return suyos.length ? suyos.flatMap((d) => (pasa[d].length ? pasa[d] : [''])) : null;
 }
 
 /** Los cierres que caen en la propia ruta alterna. ``segura``: es la misma vía. Si el cierre no dice su vía, solo se sabe que es el mismo

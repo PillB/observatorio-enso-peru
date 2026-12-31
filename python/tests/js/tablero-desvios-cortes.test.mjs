@@ -45,6 +45,10 @@ test('una ruta alterna está cortada si el cierre es de su misma vía; si el cie
   assert.deepEqual(de({ via: 'PE-34B, km 9' }), []);
   assert.deepEqual(de({ codigo: '210901' }), [], 'otro distrito');
   assert.deepEqual(de({ codigo: '2108' }), [true], 'un cierre que solo dice la provincia');
+  const mixta = { carretera: { r: { pasa: { 210808: [], 210801: ['PE-3S'] } } } };
+  assert.deepEqual(de({ codigo: '2108', via: 'PE-34B, km 9' }, ruta({}), mixta), [false], 'un distrito de la provincia no trae el código: no se puede descartar');
+  assert.deepEqual(de({ codigo: '2108', via: 'Panamericana Norte' }, ruta({}), mixta), [false], 'tampoco si el cierre da el nombre');
+  assert.deepEqual(de({ codigo: '210801', via: 'PE-34B, km 9' }, ruta({}), mixta), [], 'en el distrito que sí lo trae, es otra vía');
   assert.deepEqual(de({ codigo: '21' }, ruta({ codigo: '150101' })), [], 'el departamento es muy grande para saberlo');
   assert.deepEqual(de({ codigo: '210801' }, ruta({ codigo: '210801' })), [], 'es el cierre que la ruta rodea');
   assert.deepEqual(de({}, ruta({ id: 'sin-linea' })), [], 'sin línea no se sabe por dónde pasa');

@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 
 import pytest
 
 from tools import build_trazos_desvios as b
-from tools.trazado import Calles, SinCamino, bajo_tierra, largo, metros, nombres, sentidos, vuelta_en_u
+from tools.trazado import Calles, DaVueltas, SinCamino, bajo_tierra, largo, metros, nombres, sentidos, sin_vueltas, vuelta_en_u
 
 # Un barrio de 200 m por cuadra: la avenida va derecho de A a C; la calle de arriba la rodea.
 #   D---E---F
@@ -72,6 +73,35 @@ def test_encuentra_la_vuelta_en_u_y_no_la_esquina():
     assert vuelta_en_u([P["A"], P["B"], [P["A"][0], P["A"][1] + 0.00001]]) == [P["B"]]
 
 
+def test_no_pasa_dos_veces_por_el_mismo_tramo_ni_de_ida_ni_de_regreso():
+    a, b_, c, d, e = (P[n] for n in "ABCDE")
+    rodea = [a, b_, c, P["F"], e, d]
+    assert sin_vueltas(rodea, "x") is rodea
+    assert sin_vueltas([a, a, a, b_], "x") == [a, a, a, b_], "un punto repetido no es un tramo"
+    for linea in ([a, b_, e, d, a, b_], [a, b_, c, b_]):
+        with pytest.raises(DaVueltas, match=r"Avenida Falsa, al sur: pasa dos veces entre \(-7.*Mueva el punto"):
+            sin_vueltas(linea, "Avenida Falsa, al sur")
+
+
+def test_un_plano_con_un_punto_en_la_calzada_de_enfrente_no_se_arma():
+    """Lo que pasó en Benavides: para tocar el punto hay que dar la vuelta a la manzana y volver a pasar por lo ya andado."""
+    vias = [_via("Avenida Falsa", "ABC", oneway="yes"), _via("Dos", "BE", oneway="yes"), _via("Calle Arriba", "ED", oneway="yes"), _via("Uno", "DA", oneway="yes")]
+    ruta = {"titulo": "Avenida Falsa", "calles": "falsa", "lados": [{"hacia": "Al este", "por": [P["A"], P["D"], P["C"]], "radio": 15}]}
+    with pytest.raises(DaVueltas, match="Avenida Falsa, Al este"):
+        b.lineas_de(ruta, vias)
+    ruta["lados"][0]["por"] = [P["A"], P["B"], P["C"]]
+    assert [round(largo(l), -1) for l in b.lineas_de(ruta, vias)[0]["lineas"]] == [400]
+
+
+def test_cada_punto_puede_llevar_su_radio():
+    calles = Calles(_barrio(), "falsa")
+    por = lambda radio: [n for n, _ in nombres(calles.ruta([P["A"], P["E"], P["C"]], radio, 0.1))]  # noqa: E731
+    assert por([15.0, 250.0, 15.0]) == ["Avenida Falsa"], "con un radio que alcanza a la avenida, el punto no obliga a nada"
+    assert "Calle Arriba" in por([15.0, 15.0, 15.0])
+    with pytest.raises(ValueError):
+        calles.ruta([P["A"], P["C"]], [15.0])
+
+
 # --- Lo publicado -----------------------------------------------------------------------------------------------------------
 
 RECORRIDOS = json.loads(b.RECORRIDOS.read_text(encoding="utf-8"))
@@ -123,6 +153,7 @@ def test_el_indice_publicado_es_el_del_reparto():
     assert set(indice["ciudad"]) == set(RECORRIDOS["ciudad"]) and set(indice["carretera"]) == set(RECORRIDOS["carretera"])
     for k, c in indice["carretera"].items():
         assert [p[0] for p in c["por"]] == [p["n"] for p in RECORRIDOS["carretera"][k]["por"]], k
+        assert c.get("nota") == RECORRIDOS["carretera"][k].get("nota"), k
 
 
 def test_por_que_distritos_pasa_una_carretera_y_por_que_via():
@@ -140,3 +171,53 @@ def test_los_distritos_se_leen_del_mapa_del_tablero():
     from tools.build_peru_map import project
     distritos = b.Distritos()
     assert [distritos.de(*project(lon, lat)) for lon, lat in ((-77.03, -12.12), (-70.79, -14.62), (-90, 0))] == ["150122", "210808", ""]
+
+
+def test_el_distrito_de_cada_punta_va_aunque_la_linea_no_llegue():
+    class Lados:
+        def de(self, x, _):
+            return "990101" if x < b.project(*P["B"])[0] else "990102"
+    ruta = {"por": [{"n": "Uno", "xy": P["A"]}, {"n": "Medio", "xy": P["B"]}, {"n": "Dos", "xy": P["C"]}]}
+    assert b.con_puntas({"990103": ["PE-1"]}, ruta, Lados()) == {"990101": [], "990102": [], "990103": ["PE-1"]}
+    assert b.con_puntas({"990101": ["PE-9"]}, ruta, Lados())["990101"] == ["PE-9"], "lo que se sabe no se pisa"
+
+
+# Las tres líneas que estuvieron mal: cada prueba mira lo publicado, no la herramienta.
+
+
+def _repite(linea: list, junto: float = 6, lejos: float = 60) -> float:
+    """Cuántos metros de la línea vuelven a pasar por donde ya pasó, en el mismo sentido."""
+    pasos = []
+    for a, c in zip(linea, linea[1:]):
+        d, rumbo = math.dist(a, c), math.atan2(c[1] - a[1], c[0] - a[0])
+        pasos += [(a[0] + (c[0] - a[0]) * k * 5 / d, a[1] + (c[1] - a[1]) * k * 5 / d, rumbo) for k in range(int(d // 5) + 1)] if d else []
+    salto = int(lejos // 5)
+    return 5 * sum(any(math.hypot(x - u, y - v) <= junto and math.cos(r - s) > 0.9 for u, v, s in pasos[: max(0, i - salto)]) for i, (x, y, r) in enumerate(pasos))
+
+
+@pytest.mark.parametrize("id_", RECORRIDOS["ciudad"])
+def test_ninguna_linea_publicada_de_la_ciudad_da_una_vuelta_de_mas(id_):
+    for lado in _publicado(id_)["lados"]:
+        for parte in filter(None, lado["d"].split("M")):
+            assert _repite(_linea("M" + parte)) == 0, f"{id_}, {lado['hacia']}"
+
+
+def test_la_medida_de_las_vueltas_ve_la_que_tenia_benavides():
+    manzana = [[0, 0], [215, 0], [215, 80], [0, 80], [0, 0], [215, 0], [400, 0]]
+    assert 200 <= _repite(manzana) <= 230 and _repite(manzana[:4]) == 0
+
+
+def test_la_separadora_acaba_en_la_esquina_de_la_auxiliar_de_el_sol():
+    """La línea acababa 14 m antes de la esquina, en medio de la cuadra."""
+    plano = _publicado("atu-separadora-el-sol")
+    acaba = plano["lados"][1]["va"][1]
+    esquinas = [p for parte in plano["calles"]["chicas"].split("M") if parte for p in _linea("M" + parte)]
+    assert plano["lados"][1]["hacia"] == "Hacia el oeste" and min(math.dist(acaba, p) for p in esquinas) <= 1
+
+
+def test_canete_huancayo_pasa_por_pilcomayo_y_las_puntas_salen_como_posibles():
+    rutas, distritos = _publicado("trazos")["carretera"], b.Distritos()
+    assert "120125" in rutas["cen-03"]["pasa"], "el MTC la manda por Pilcomayo"
+    for k, c in rutas.items():
+        for punta in (c["por"][0], c["por"][-1]):
+            assert distritos.de(*punta[1:]) in c["pasa"], f"{k}: falta el distrito de {punta[0]}"

@@ -28,12 +28,12 @@ Pedido del propietario: marcar cada ruta del plan de Lima y Callao sobre las cal
 2. La línea entra al paso que se inunda. Fixed: en la ciudad no usa túneles ni niveles bajo tierra (`test_rodea_el_paso_que_se_inunda_lo_cerrado_y_la_contramano`).
 3. La línea va por una calle que el plan no nombra. Fixed: se revisa calle por calle contra el texto (prueba «la línea pasa por cada calle que nombra la ATU»). Las diferencias de nombre están en la guía.
 4. El plan se contradice y la página elige sin decirlo. Fixed: La Marina lo dice en su nota y Gambetta lleva los dos sentidos (prueba «donde el mapa y el texto de la ATU no coinciden»).
-5. OpenStreetMap está mal o desactualizado en un punto. Trade-off T890.
+5. OpenStreetMap está mal o desactualizado en un punto. Trade-off T967.
 6. Se dibuja una ruta que la fuente no aclara. Fixed: Ilo a Tacna y los corredores no llevan línea (prueba «Ilo a Tacna no lleva línea»).
 7. La ruta alterna está cortada y se ve abierta. Fixed: se cruza por distrito y código de vía (prueba «una ruta alterna está cortada si el cierre es de su misma vía»).
 8. Un cierre de otra carretera del mismo distrito alarma de más. Fixed: si dice otra vía, no cuenta; si no dice cuál, se avisa sin afirmarlo (la misma prueba).
-9. Una ruta sin línea también puede estar cortada. Trade-off T891.
-10. Una cruz sobre el mapa parece el punto exacto. Trade-off T892.
+9. Una ruta sin línea también puede estar cortada. Trade-off T968.
+10. Una cruz sobre el mapa parece el punto exacto. Trade-off T969.
 11. Un plan para la próxima lluvia parece una ruta en uso. Fixed: la carretera que no está en uso va a rayas y el pie lo dice (prueba «la carretera sale en cada departamento que cruza»). También va a rayas la que nadie confirmó hoy (prueba «una ruta vista ayer ya no va como en uso»).
 12. «Acercar» no hacía nada: una regla común limitaba el ancho de todo SVG. Fixed: se mide el ancho antes y después (`test_cada_plano_publicado_se_dibuja_y_todos_sus_botones_hacen_algo`).
 13. Un archivo que falla se pide sin parar. Fixed: una vez, y luego con el botón (prueba «si un archivo falla se avisa una vez»).
@@ -45,6 +45,6 @@ Pedido del propietario: marcar cada ruta del plan de Lima y Callao sobre las cal
 
 ## Compensaciones
 
-- **T890.** El trazo depende de OpenStreetMap y es de una fecha. Cada plano la dice y pide seguir la señalización. Rehacerlo es a mano.
-- **T891.** Solo se sabe si está cortada una ruta con línea entre ciudades. Las de Lima no: ninguna fuente publica los cierres por calle.
-- **T892.** La cruz va en el centro del distrito, como las demás marcas: el MTC da la vía y el kilómetro.
+- **T967.** El trazo depende de OpenStreetMap y es de una fecha. Cada plano la dice y pide seguir la señalización. Rehacerlo es a mano.
+- **T968.** Solo se sabe si está cortada una ruta con línea entre ciudades. Las de Lima no: ninguna fuente publica los cierres por calle.
+- **T969.** La cruz va en el centro del distrito, como las demás marcas: el MTC da la vía y el kilómetro.

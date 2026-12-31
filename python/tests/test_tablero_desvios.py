@@ -428,3 +428,21 @@ def test_la_ruta_cortada_lo_dice_en_la_ventana_y_en_su_plano(con_rutas):
     lejos = page.locator("[data-plano='pun-02']").evaluate("""e => { const v = e.querySelector('.tb-via'), c = e.querySelector('.tb-aspa').getBoundingClientRect(), m = v.getScreenCTM();
       let d = Infinity; for (let k = 0; k <= 800; k += 1) { const p = v.getPointAtLength(v.getTotalLength() * k / 800).matrixTransform(m); d = Math.min(d, Math.hypot(p.x - c.x - c.width / 2, p.y - c.y - c.height / 2)); } return d; }""")
     assert lejos < 30, "la cruz va en el centro del distrito, junto a la línea"
+
+
+@pytest.mark.browser
+def test_si_el_recorrido_llega_con_la_ventana_abierta_el_cierre_sale_solo(abre, dia_real):  # noqa: F811
+    """Con una conexión lenta la ventana se abre antes que las líneas: lo dice, y al llegar pone el cierre sin volver a abrirla."""
+    page, _ = abre(dia_real)
+    frenado = []
+    page.route(LISTA, lambda r: r.fulfill(json=REALES))
+    page.route("**/capas/desvios/trazos.json", lambda r: frenado.append(r))
+    page.locator(BOTON).click()
+    page.wait_for_selector(".tb-tipos-ruta")
+    page.wait_for_selector(".tb-vacio:has-text('Cargando')", state="detached")
+    _abre_ruta(page, "pun-02")
+    aviso = page.locator(f"{DIALOGO} [data-cortes='pun-02']")
+    assert "su recorrido no ha cargado" in aviso.inner_text() and len(frenado) == 1
+    frenado[0].fulfill(json=TRAZOS)
+    page.wait_for_selector("[data-plano='pun-02'] .tb-cierre")
+    assert "Esta ruta también tiene un cierre" in aviso.inner_text() and "no ha cargado" not in aviso.inner_text()
