@@ -37,12 +37,12 @@ probar otras rutas y dejar la mejor funcionando, con mensajes claros cuando fall
 
 ## Trade-offs
 
-- **T1050.** Con menos de 30 puntos no se dice nada. Si un día de verdad hubiera menos, el sitio diría «no se sabe» y no «pocos cortes». El
+- **T1060.** Con menos de 30 puntos no se dice nada. Si un día de verdad hubiera menos, el sitio diría «no se sabe» y no «pocos cortes». El
   30 de diciembre había 204 y 163, y un falso «casi no hay cortes» hace más daño.
-- **T1051.** La lista del MTC no trae fecha ni vía, y la de Provías no trae el código de la vía. Sirven para ubicar puntos, no para reemplazar el
+- **T1061.** La lista del MTC no trae fecha ni vía, y la de Provías no trae el código de la vía. Sirven para ubicar puntos, no para reemplazar el
   reporte diario del MTC, que sí nombra la vía y sigue siendo el principal.
-- **T1052.** Se bajan una vez por noche. Un corte de la mañana llega al día siguiente; quien viaja debe mirar el visor oficial.
-- **T1053.** Todavía no se muestran en el tablero: su diseño lo lleva otra persona y se le pregunta antes. Hasta entonces el lector solo corre en
+- **T1062.** Se bajan una vez por noche. Un corte de la mañana llega al día siguiente; quien viaja debe mirar el visor oficial.
+- **T1063.** Todavía no se muestran en el tablero: su diseño lo lleva otra persona y se le pregunta antes. Hasta entonces el lector solo corre en
   sus pruebas, y un cambio de formato no abre un aviso.
 
 **Queda.** Leer la primera copia que baje el recolector, acordar dónde se muestran los puntos y que alguien distinto de quien lo escribió lo revise
