@@ -17,11 +17,18 @@ ESPIA = """(() => { const t0 = performance.now(), W = window, pone = W.addEventL
   W.addEventListener = function (t, f, o) { if (t !== 'beforeunload') return pone.call(this, t, f, o);
     if (!por.has(f)) por.set(f, (ev) => { di('llamado'); return f(ev); }); di('pone'); return pone.call(this, t, por.get(f), o); };
   W.removeEventListener = function (t, f, o) { if (t !== 'beforeunload') return quita.call(this, t, f, o); di('quita'); return quita.call(this, t, por.get(f) || f, o); };
+  const foto = () => { const f = document.querySelector('#t-vista form'); return JSON.stringify({ form: !!f, nota: f?.querySelector('[id*=nota]')?.value, h1: document.querySelector('#t-vista h1')?.textContent, inerte: document.querySelector('#t-vista')?.inert, cuadro: !!document.querySelector('dialog[open]'), hash: location.hash, est: history.state, n: history.length }); };
+  pone.call(W, 'pagehide', () => di('pagehide:' + foto()));
+  const F = W.fetch; W.fetch = (...a) => { const u = String(a[0]?.url || a[0]).split('/').pop(); di('pide:' + u); return F(...a).then((r) => { di('llega:' + u); return r; }); };
+  const HB = history.back.bind(history), HP = history.pushState.bind(history);
+  history.back = () => { di('back()'); HB(); }; history.pushState = (...a) => { di('push'); HP(...a); };
+  pone.call(document, 'click', (e) => di('clic:' + e.target.textContent.slice(0, 25)), true);
+  pone.call(document, 'input', (e) => di('input'), true);
   pone.call(W, 'popstate', () => di('popstate:' + JSON.stringify(history.state)));
 })();"""
 
 
-def una(browser, base, recorrido):  # noqa: F811
+def una(browser, base):  # noqa: F811
     ctx = browser.new_context(viewport={"width": 1280, "height": 844}, locale="es-PE")
     ctx.add_init_script(ESPIA)
     page = ctx.new_page()
@@ -35,26 +42,31 @@ def una(browser, base, recorrido):  # noqa: F811
         page.locator("[data-id='continuidad:DEMO-01']").get_by_role("button", name="Llenar").click()
         page.get_by_label("Nota").fill(texto)
 
-    if recorrido:
-        escribe("Sin luz desde temprano")
-        page.go_back()
-        page.get_by_role("button", name="Salir sin guardar").click()
-        page.get_by_role("button", name="Llenar las 3 que faltan").wait_for()
+    escribe("Sin luz desde temprano")
+    page.get_by_role("button", name="Entorno de la sede").click()
+    page.get_by_role("heading", name="Tiene cambios sin guardar. ¿Salir igual?").wait_for()
+    page.keyboard.press("Escape")
+    expect(page.get_by_label("Nota")).to_have_value("Sin luz desde temprano")
+    page.go_back()
+    page.get_by_role("button", name="Seguir aquí").click()
+    expect(page.get_by_label("Nota")).to_have_value("Sin luz desde temprano")
+    page.go_back()
+    page.get_by_role("button", name="Salir sin guardar").click()
+    page.get_by_role("button", name="Llenar las 3 que faltan").wait_for()
+    assert page.url.endswith("/admin/tablero.html#continuidad")
     escribe("otra")
-    antes = page.evaluate("() => ({ nota: document.querySelector('textarea, [name=nota]')?.value, estado: history.state, largo: history.length, form: !!document.querySelector('#t-vista form') })")
     avisos = []
     page.on("dialog", lambda d: (avisos.append(d.type), d.accept()))
     page.reload()
     page.get_by_role("button", name="Llenar las 3 que faltan").wait_for()
     espia = page.evaluate("() => JSON.parse(sessionStorage.espia)")
     ctx.close()
-    return {"avisos": avisos, "antes": antes, "espia": espia, "consola": dicho}
+    return {"avisos": avisos, "espia": espia, "consola": dicho}
 
 
-@pytest.mark.parametrize("vuelta", range(2))
-@pytest.mark.parametrize("carga", [0, 4])
-@pytest.mark.parametrize("recorrido", [True, False], ids=["con-atras", "directo"])
-def test_mide_aviso(browser, base, recorrido, carga, vuelta, request):  # noqa: F811
+@pytest.mark.parametrize("vuelta", range(4))
+@pytest.mark.parametrize("carga", [0, 4, 8])
+def test_mide_aviso(browser, base, carga, vuelta, request):  # noqa: F811
     paginas = []
 
     def abre(usuario):
@@ -69,10 +81,13 @@ def test_mide_aviso(browser, base, recorrido, carga, vuelta, request):  # noqa: 
     for c in paginas:
         c.close()
     quema = [subprocess.Popen([sys.executable, "-c", "while True: pass"]) for _ in range(carga)]
-    r, fin = [], time.time() + 100
+    r, fin = [], time.time() + 170
     try:
         while time.time() < fin:
-            r.append(una(browser, base, recorrido))
+            try:
+                r.append(una(browser, base))
+            except Exception as e:
+                r.append({"avisos": [str(e)[:300]]})
     finally:
         for q in quema:
             q.kill()
