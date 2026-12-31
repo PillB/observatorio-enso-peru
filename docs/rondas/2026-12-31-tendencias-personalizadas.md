@@ -47,3 +47,6 @@ Ocho de 71 medidas evaluadas tuvieron historia suficiente en ese fixture; no son
 ## R10: navegador real, reloj del servidor y del equipo
 
 La primera ejecución de Chromium descubrió un fallo de la prueba, no un defecto del indicador: la API de prueba fijaba su cabecera Date al 04/01 y la página al 29/12; el código corregía el reloj y rechazaba las camas atrasadas. Se usa la hora de servidor 29/12 18:20 UTC (después de la publicación archivada). Resultado local Chromium 158: 2/2, 1366×768 y 390×844, cambio a UCI, recarga, después selección de UCI por dengue sin historia y aviso visible. No sustituye CI oficial de Chromium/otros motores. No se ha cambiado la política de frescura.
+
+## R11: desbloqueos de main, sin esperar el visor
+Los dos fallos preexistentes señalados por #572 se reproducen en 22272099: la herramienta combustibles_precios.py no tenía DOM/DSV y la prueba de zoom de Alimentos buscaba Imprimir en una cabecera que ofrece Personalizar. Se portan solamente las dos correcciones de #572, no su implementación. La prueba de roles queda más estricta (ruta nueva con roles), la de zoom sigue comprobando ancho y visibilidad del control realmente presente. Resultado local: 70/70 de indicadores/proceso no-browser con TAP explícito y el caso browser Alimentos 1/1 en Chromium 158. No se rebajan las puertas de merge.
