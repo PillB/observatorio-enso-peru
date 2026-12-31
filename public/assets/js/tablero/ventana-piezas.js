@@ -24,3 +24,10 @@ export const cajaAnchos = ({ nota, repartos, va, son, nombre }) => {
     <div class="tb-disenos" role="radiogroup" aria-label="Ancho de las secciones">${repartos.map((r) => html`<label class="tb-diseno"><input type="radio" name="reparto" data-reparto="${r.id}" ${r.id === va ? html`checked` : ''}> <span><strong>${r.nombre}</strong></span></label>`)}</div>
     ${son.length ? html`<ul class="tb-armadas" aria-label="Ancho de cada sección">${son.map(([id, n]) => html`<li><span>${nombre[id]}: ${Math.round(n)} de 100</span><span class="tb-mueven">${paso(id, -5, '−', 'Más angosta')}${paso(id, 5, '+', 'Más ancha')}</span></li>`)}</ul>` : ''}</section>`;
 };
+
+/** Hasta aquí la lista entra junto al titular en un renglón o dos; más larga, ahí se dice cuántos cambios son (tablero.css). */
+const ENTRA = 34;
+export function botonVista(que) {
+  const lista = que.join(', '), larga = que.length > 1 && lista.length > ENTRA;
+  return html`<button type="button" class="tb-link tb-personal" data-personalizar="vista" ${larga ? html`title="${lista}"` : ''}>Vista personal: ${larga ? html`<span class="tb-personal-n">${que.length} cambios</span>` : ''}<span class="tb-personal-l">${lista}</span></button>`;
+}

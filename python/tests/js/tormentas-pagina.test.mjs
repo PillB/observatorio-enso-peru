@@ -273,8 +273,8 @@ describe('resumen y tarjeta', () => {
   it('la línea cuenta las sedes que llegan y no calla las que no se pudieron ver', () => {
     const sedes = [{ nombre: 'A', lat: PIURA[0], lon: PIURA[1] }, { nombre: 'B', lat: -6.5, lon: -79.5 }, { nombre: 'C' }];
     assert.deepEqual(tarjeta(doc([0, 0, 20, 40]), sedes, A('20:22')), {
-      texto: 'Lluvia fuerte, 20 % de probabilidad o más: 1 de 3 sedes, desde las 17:30; 1 sin dato', hay: true, enlace: '#/publico/tormentas' });
-    assert.match(tarjeta(doc([90, 0, 0, 0]), sedes, A('20:31')).texto, /1 de 3 sedes, ahora; 1 sin dato$/);
+      texto: 'Lluvia fuerte, 20 % de probabilidad o más: 1 de 3 sedes, de 17:30 a 21:30; 1 sin dato', hay: true, enlace: '#/publico/tormentas' });
+    assert.match(tarjeta(doc([90, 0, 0, 0]), sedes, A('20:31')).texto, /1 de 3 sedes, de ahora a las 16:30; 1 sin dato$/);
     const no = tarjeta(doc([0, 0, 0, 19]), sedes, A('20:22'));
     assert.deepEqual([no.hay, no.texto], [false, 'Lluvia fuerte: ninguna de 2 sedes con dato llega a 20 % hasta las 21:30; 1 sin dato']);
     const ciegos = [SIN_DATO, SIN_DATO, SIN_DATO, SIN_DATO];
@@ -285,7 +285,7 @@ describe('resumen y tarjeta', () => {
   });
 
   it('sin sedes, la línea cuenta distritos', () => {
-    assert.equal(tarjeta(doc([0, 0, 0, 40], ciegas(12)), [], A('20:22')).texto, 'Lluvia fuerte, 20 % de probabilidad o más: 1 distrito, desde las 18:30; 12 sin dato');
+    assert.equal(tarjeta(doc([0, 0, 0, 40], ciegas(12)), [], A('20:22')).texto, 'Lluvia fuerte, 20 % de probabilidad o más: 1 distrito, de 18:30 a 21:30; 12 sin dato');
     const no = tarjeta(doc([0, 0, 0, 0]), [], A('20:22'));
     assert.deepEqual([no.hay, no.texto], [false, 'Lluvia fuerte: ninguno de 78 distritos llega a 20 % hasta las 21:30']);
     assert.equal(tarjeta(doc([0, 0, 0, 0], ciegas(65, 13)), [], A('20:22')).texto, 'Lluvia fuerte: no se sabe, falta dato de 78 distritos');

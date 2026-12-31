@@ -46,7 +46,16 @@ La lista y las barras de cada día salen de las mismas fechas.
 | Una norma ya leída que la búsqueda deja de traer | Sigue contando: se guarda un año. El registro avisa si debía venir |
 | «Gas» a secas en el título de una nota | Va en GLP y en gas natural |
 
-Si la primera lectura de todas llega sin las normas más nuevas, no hay con qué notarlo.
+### Cuándo es cero y cuándo no se sabe
+
+| La lista de normas | Lo que se dice |
+|---|---|
+| Llegó entera, hubo otra lectura en los tres días anteriores y ninguna emergencia sigue abierta | 0 |
+| Llegó cortada, vacía o no llegó | «s/d» y el motivo. Si hay una lectura de hasta 72 horas antes, se muestra esa con su fecha |
+| Es la primera, o la primera en más de tres días | «s/d» hasta la siguiente lectura, una hora después. Las emergencias halladas igual salen una por una |
+
+Una lista a la que le falta la norma más nueva se ve igual que una completa. Solo se nota al compararla con otra. Vale para este bloque y para la cifra «Emergencias abiertas».
+Si dos lecturas seguidas llegan con la misma norma de menos, no hay con qué notarlo hasta que la búsqueda la traiga.
 
 ## La vista, en maqueta
 

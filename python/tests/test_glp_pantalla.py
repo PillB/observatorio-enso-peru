@@ -54,7 +54,8 @@ def test_se_ve_junto_al_combustible_y_nada_corre_de_lado(browser, sitio, tamano)
     s = page.locator(".tb-glp")
     s.get_by_text("Posible desabastecimiento en Arequipa y Tacna").wait_for()
     assert re.search(r"15 de 49.*10 de 20.*Datos hasta el 29 dic 2026.*Solo mira GLP para vehículos en 13 provincias", s.inner_text(), re.S)
-    assert page.evaluate("() => Boolean(document.querySelector('.te-detalle').compareDocumentPosition(document.querySelector('.tb-glp')) & Node.DOCUMENT_POSITION_FOLLOWING)")
+    orden = page.evaluate("() => [...document.querySelectorAll('.te-detalle :is(.tb-lugares-t, .tb-glp, .tb-precios)')].map((e) => e.classList[0])")
+    assert orden[-2:] == ["tb-glp", "tb-precios"] and "tb-lugares-t" in orden, "después de las emergencias y antes de los precios"
     assert page.evaluate(DE_LADO) == []
     _captura(page, tamano)
     page.locator(".tb-glp details").evaluate_all("(l) => l.forEach((d) => { d.open = true; })")
@@ -159,7 +160,8 @@ def test_axe_no_encuentra_faltas_ni_con_la_explicacion_abierta(browser, sitio, t
 
 
 @pytest.mark.parametrize("ancho, alto", [(390, 844), (1366, 768)])
-def test_con_cuenta_sale_en_el_detalle_y_en_su_ventana_y_no_cambia_ningun_nivel(abre, ancho, alto):  # noqa: F811
+def test_con_cuenta_sale_en_el_detalle_y_en_su_ventana_y_no_cambia_ningun_nivel(abre, monkeypatch, ancho, alto):  # noqa: F811
+    monkeypatch.setitem(CABECERAS, "Date", "Thu, 31 Dec 2026 15:00:00 GMT")  # manda la hora del servidor: con la del 4 de enero, los datos ya no están vigentes
     docs = {"externo": EXTERNO, "interno": None, "prospectiva": None}
     page, _ = abre(copy.deepcopy(docs), ruta="#/detalle/combustible", ancho=ancho, alto=alto, ahora=datetime(2026, 12, 31, 15, tzinfo=timezone.utc))
     page.locator(".tb-glp", has_text="Posible desabastecimiento en Arequipa y Tacna").wait_for()

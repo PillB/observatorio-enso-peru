@@ -9,7 +9,8 @@
 # estratégico lleva más de 3 horas sin documento nuevo, abre un issue
 # (.github/scripts/tablero-vigila.cjs). Lo mismo si la revisión de estaciones
 # (estaciones.yml) lleva más de 36 horas sin renovarse en data-estaciones
-# (.github/scripts/estaciones-vigila.cjs). También abre un issue si otro flujo
+# (.github/scripts/estaciones-vigila.cjs), o si los precios de combustible no se
+# renuevan o el sitio no los recoge (.github/scripts/combustibles-vigila.cjs). También abre un issue si otro flujo
 # programado (SCHEDULED en watchdog.cjs) falló o dejó de correr.
 name: watchdog
 
@@ -78,6 +79,15 @@ jobs:
           script: |
             const { run } = require('./.github/scripts/dengue-vigila.cjs');
             await run({ github, context, core, esperaLaPrimera: true, sitio: process.env.SITE_URL });
+      # Los precios de combustible salen de una computadora, sin flujo propio aquí: este paso abre la incidencia y también la cierra.
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        if: always()
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://enso-peru.pages.dev/' }}
+        with:
+          script: |
+            const { run } = require('./.github/scripts/combustibles-vigila.cjs');
+            await run({ github, context, core, sitio: process.env.SITE_URL });
       # Correo a las direcciones de ALERT_EMAILS si el vigilante abrió o cerró sus issues, o comentó el del sitio
       # atrasado o el recordatorio diario de un recolector callado (ver tools/alert_email.py).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

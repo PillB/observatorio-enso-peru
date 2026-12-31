@@ -51,7 +51,7 @@ Trae todo el año en un solo archivo de unos 1,2 GB, que se genera cerca del med
 |---|---|---|---|
 | **Una corrida diaria en GitHub** | No depende de que alguien prenda una computadora; deja registro y el vigilante la mira | La página de OSINERGMIN respondió a GitHub, pero el archivo grande no se probó antes de fusionar | **La que se usa** |
 | Una Mac | Ya bajó el archivo entero. Es la única que puede juntar diciembre con enero | Alguien tiene que tenerla prendida | La segunda: el mismo programa lee archivos ya bajados |
-| El flujo de n8n de los precios (PR 501) | Compartiría una sola bajada | Lee otro archivo, un Excel con el último precio de cada grifo: no dice qué días registró, y sin eso no hay regla | No sirve para esta señal |
+| El flujo de n8n de los precios ([combustibles.md](combustibles.md)) | Compartiría una sola bajada | Lee otro archivo, un Excel con el último precio de cada grifo: no dice qué días registró, y sin eso no hay regla | No sirve para esta señal |
 
 No se pudo compartir la bajada, así que se pide lo menos posible:
 
@@ -107,7 +107,7 @@ Ponga `"encendida": false` en `config/senal-glp.json`. Desde esa publicación no
 detalle de combustible queda igual. Si el archivo falta o no se entiende, también queda apagada.
 
 Para quitarla del todo: el flujo `glp-senal.yml`, el paso «Fetch the vehicle gas signal» de `observatory.yml`, los archivos `glp*` y
-`senal-glp*`, y las dos llamadas a `suSenal`.
+`senal-glp*`, y las menciones de `senalGlp` y `LECTURA_GLP` en `pantalla1.js`, `lecturas.js` y `publico/temas.js`.
 
 ## Si algo falla
 

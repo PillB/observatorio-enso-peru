@@ -4,11 +4,11 @@
 import { html } from '../lib/dom.js';
 import { n } from './capas.js';
 import { conPrueba } from './en-prueba.js';
-import { LECTURA_GLP } from './lecturas.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { enlace } from './piezas.js';
 import { DIA, diaLima, fechaConAno, fechaCorta, ms, reloj, sumaDias } from './tiempo.js';
 
+export const LECTURA_GLP = { id: 'glp', documento: 'glp/senal.json', minutos: 60 };
 const ESQUEMA = 'glp-senal/1', FUENTE = 'https://www.osinergmin.gob.pe/empresas/hidrocarburos/scop/documentos-scop';
 /** Los datos llegan uno o dos días tarde. Con más de cuatro ya no dicen nada de hoy (``VIGENCIA`` en glp.py). */
 export const VIGENCIA = 4;
@@ -85,5 +85,3 @@ function cuerpo(doc, ahora) {
 
 /** ``doc``: undefined mientras se lee, null si no llegó. Apagada en ``config/senal-glp.json`` no dibuja nada. */
 export const senalGlp = (doc, ahora) => (doc?.estado === 'apagado' ? '' : html`<section class="tb-glp" aria-labelledby="tb-h-glp"><h3 id="tb-h-glp">${conPrueba('GLP vehicular', 'glp')}</h3>${cuerpo(doc, ahora)}</section>`);
-/** Junto al combustible y en ningún otro tema. ``lee``: de un id de lectura a su documento. */
-export const suSenal = (tema, ahora, lee) => (tema === 'combustible' ? senalGlp(lee(LECTURA_GLP.id), ahora) : '');

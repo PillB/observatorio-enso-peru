@@ -258,12 +258,12 @@ test('un total del país que falta se ve de entrada, aunque haya más lugares de
 test('lo plegado de un tema dice cuántos hay en cada nivel', () => {
   const lugar = (k, rango, estado = 'vigente') => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${1000 + k}`, ambito: { nivel: 'provincia', codigo: String(1000 + k), nombre: `P${k}` }, rango, estado });
   const lista = [...Array.from({ length: 60 }, (_, k) => lugar(k, 3)), ...Array.from({ length: 5 }, (_, k) => lugar(100 + k, null, 'sin_dato'))];
-  assert.match(detalleDimension({ lista, texto: '' }, AHORA).toString(), /Ver los otros 25 lugares: 20 en rojo, 5 sin dato</);
+  assert.match(detalleDimension({ lista, texto: '' }, AHORA).toString(), /Ver los otros 25 datos: 20 en rojo, 5 sin dato</);
 });
 
 test('lo plegado cuenta como rojo lo mismo que se pinta de rojo', () => {
   const lista = Array.from({ length: 41 }, (_, k) => ({ ...structuredClone(PLANTILLA), id: `corte-imprevisto:${k}`, familia: 'corte-imprevisto', rango: null, nivel: null, estado: 'vigente' }));
-  assert.match(detalleDimension({ id: 'agua', lista, texto: '' }, AHORA).toString(), /Ver un lugar más: 1 en rojo</);
+  assert.match(detalleDimension({ id: 'agua', lista, texto: '' }, AHORA).toString(), /Ver un dato más: 1 en rojo</);
 });
 
 test('las notas y nombres con código adentro salen escapados', () => {
@@ -327,7 +327,7 @@ test('lo expuesto es lo del nivel más alto, no lo más numeroso', () => {
   const e = (que, cantidad, total, nivelMinimo, dia) => ({ ambito: departamento('20', 'Piura'), dia, que, cantidad, total, nivelMinimo, fuente: 'senamhi-sonics' });
   const d = conDocs((x) => { x.prospectiva.expuestos = [e('establecimientos_salud', 300, 709, 1, '2027-01-05'), e('establecimientos_salud', 10, 709, 3, '2027-01-06'), e('km_vias', 43.5, 1782.7, 3, '2027-01-06'), e('km_vias', 900, 1782.7, 2, '2027-01-07')]; });
   const [z] = zonas(d, AHORA).filter((x) => x.codigo === '20');
-  assert.equal(z.expuesto, 'Junto a ríos en rojo: 10 de 709 centros de salud y 44 de 1783 km de vía');
+  assert.equal(z.expuesto, 'Junto a ríos en rojo, el mié 6: 10 de 709 centros de salud y 44 de 1783 km de vía');
 });
 
 test('lo expuesto distingue «nada», «no llegó» y «ya venció»', () => {
@@ -649,7 +649,7 @@ test('lo plegado dice cuántos de los atrasados estaban en rojo', () => {
   const lugar = (k, rango) => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${1000 + k}`, ambito: { nivel: 'provincia', codigo: String(1000 + k), nombre: `P${k}` }, rango, estado: 'atrasado' });
   const lista = [...Array.from({ length: 50 }, (_, k) => lugar(k, 1)), ...Array.from({ length: 42 }, (_, k) => lugar(100 + k, 3))];
   const dice = detalleDimension({ lista, texto: '' }, AHORA).toString();
-  assert.match(dice, /52 lugares: 52 atrasados \(2 estaban en rojo\)</);
+  assert.match(dice, /52 datos: 52 atrasados \(2 estaban en rojo\)</);
   assert.match(dice, /data-id="aviso-lluvia:1100"[\s\S]*aviso-lluvia:1000"/, 'lo que estaba en rojo se ve de entrada');
 });
 

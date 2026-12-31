@@ -143,7 +143,15 @@ const EXPUESTO = { establecimientos_salud: 'centros de salud', centros_poblados:
 
 const COLOR_SONICS = ['', 'amarillo', 'naranja', 'rojo'];
 
-/** Lo expuesto en el peor día: primero el nivel, después la cantidad. Si el modelo no llegó, se dice; no es «nada». */
+/** «hoy: 7 de 9 centros de salud y 5 de 8 km de vía» o, si el peor día de cada uno es otro, cada uno con el suyo. */
+function conSuDia(lista, ahora) {
+  const dice = (e) => `${fmtNumber(Math.round(e.cantidad))} de ${fmtNumber(Math.round(e.total))} ${EXPUESTO[e.que] || e.que.replaceAll('_', ' ')}`;
+  const uno = new Set(lista.map((e) => e.dia)).size === 1;
+  return uno ? `, ${elDia(lista[0].dia, ahora)}: ${lista.map(dice).join(' y ')}` : `: ${lista.map((e) => `${dice(e)} ${elDia(e.dia, ahora)}`).join(' y ')}`;
+}
+
+/** Lo expuesto en el peor día de cada cosa: primero el nivel, después la cantidad. Va con su día: al lado de «ríos en rojo hoy», 709 centros de salud
+ * de Piura se leían como de hoy, y eran del cuarto día (hoy, 310). Si el modelo no llegó, se dice; no es «nada». */
 function expuesto(codigo, doc, ahora) {
   if (!llego(doc, 'senamhi-sonics')) return 'Sin dato: no llegó el modelo de ríos';
   if (!pronosticos(doc, ahora).some((x) => x.fuente === 'senamhi-sonics')) return 'Sin dato: el pronóstico de ríos ya venció';
@@ -153,8 +161,8 @@ function expuesto(codigo, doc, ahora) {
   if (!mayor.size) return reparo(doc, ['senamhi-sonics'], ahora) === 'error' ? 'Sin dato: faltan días del modelo de ríos' : 'Nada junto a ríos con crecida prevista';
   const alto = Math.max(...[...mayor.values()].map((e) => e.nivelMinimo));
   const orden = Object.keys(EXPUESTO); // siempre en el mismo orden: primero las personas
-  const partes = [...mayor.values()].filter((e) => e.nivelMinimo === alto).sort((x, y) => orden.indexOf(x.que) - orden.indexOf(y.que)).map((e) => `${fmtNumber(Math.round(e.cantidad))} de ${fmtNumber(Math.round(e.total))} ${EXPUESTO[e.que] || e.que.replaceAll('_', ' ')}`);
-  return `Junto a ríos en ${COLOR_SONICS[alto]}: ${partes.join(' y ')}`;
+  const partes = [...mayor.values()].filter((e) => e.nivelMinimo === alto).sort((x, y) => orden.indexOf(x.que) - orden.indexOf(y.que));
+  return `Junto a ríos en ${COLOR_SONICS[alto]}${conSuDia(partes, ahora)}`;
 }
 
 /** Agencias que atienden hoy. Una sin dato vigente no cuenta como abierta ni como perdida: se dice aparte. */
@@ -223,11 +231,13 @@ function primeroSenal(a, b) {
 }
 
 /** Un porcentaje observado se dice; el de un modelo, no: aquí se leería como la probabilidad de que pase. */
-function dichoSenal(i) {
+function dichoSenal(i, todos) {
   if (esEmbalse(i)) return `Embalse ${i.ambito.nombre}: lleno al ${fmtNumber(i.valor, 1)} %`;
   const calla = i.clase === 'modelo' && i.unidad.includes('%');
   const numero = calla ? '' : cifra(i), nombre = calla ? i.nombre.replace(/\s*%/g, '') : nombreDe(i);
-  return `${nombre}${numero ? `: ${numero}` : ''}${nombre.includes(i.ambito.nombre) ? '' : ` (${i.ambito.nombre})`}`;
+  // El total cuenta también los amarillos: sin decirlo, «1073 distritos» al lado de los 665 en naranja o rojo de «Cómo amaneció» parecía otro dato.
+  const rojos = i.familia === 'quebradas-distritos' && i.ambito.codigo === 'PE' ? todos.filter((x) => x.familia === 'aviso-quebradas' && x.rango === 3).length : 0;
+  return `${nombre}${numero ? `: ${numero}` : ''}${rojos ? `, ${fmtNumber(rojos)} en rojo` : ''}${nombre.includes(i.ambito.nombre) ? '' : ` (${i.ambito.nombre})`}`;
 }
 
 /** Señales que no tienen un modelo detrás: se cuenta lo que hay, sin probabilidad. */
@@ -240,16 +250,19 @@ export function senales(docs, ahora) {
   return SENALES.map(([titulo, dimensiones]) => {
     const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort((a, b) => antes(b) - antes(a) || primeroSenal(a, b) || b.datosHasta.localeCompare(a.datosHasta));
     if (!i) return { titulo, texto: 'Sin dato: se registra a mano', hay: false };
-    return { titulo, texto: dichoSenal(i), hay: true, quien: i.institucion, hora: i.datosHasta, boletin: deBoletin(i) };
+    return { titulo, texto: dichoSenal(i, todos), hay: true, quien: i.institucion, hora: i.datosHasta, boletin: deBoletin(i) };
   });
 }
 
 // --- Titular y corridas -------------------------------------------------------------------------------------------
 
-/** Horas desde que empezó la corrida más nueva de lluvia y si ya es vieja para confiar en los días 1 a 3. */
+/** Horas de una corrida para confiar en los días 1 a 3. El de ríos del SENAMHI no dice su hora, va con las 00:00, y lo normal es que empiece ayer
+ * (``pro_senamhi.sonics``; el de deslizamientos empieza hoy): con 36, cada mediodía la corrida de siempre pasaba a vieja, y el mapa de ríos quitaba el verde de departamentos leídos. */
+const HORAS_CORRIDA = { 'senamhi-sonics': 48 }, HORAS_COMUN = 36;
+/** Horas desde que empezó la corrida más nueva de lluvia y si ya es vieja. */
 export function corridaDe(doc, fuente, ahora) {
   const c = (doc?.corridas || []).filter((x) => !fuente || x.fuente === fuente).sort((a, b) => b.corrida.localeCompare(a.corrida))[0];
-  return c ? { ...c, horas: horasDesde(c.corrida, ahora), vieja: c.estado !== 'ok' || horasDesde(c.corrida, ahora) > 36 || detenida(doc, ahora) } : null;
+  return c ? { ...c, horas: horasDesde(c.corrida, ahora), vieja: c.estado !== 'ok' || horasDesde(c.corrida, ahora) > (HORAS_CORRIDA[c.fuente] ?? HORAS_COMUN) || detenida(doc, ahora) } : null;
 }
 
 /** La de más de 50 mm va como la da el modelo. Desde 40 % suele dar de más: del 13 al 27 de diciembre de 2026 dijo 51 % en promedio y pasó 23 de

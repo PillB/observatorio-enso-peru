@@ -15,6 +15,8 @@ DEL_BOLETIN = {"lluvias", "huaico", "inundacion", "oleaje", "sequia", "emergenci
 #: Un aviso puede llegar sin su peligro: el de «precipitaciones para 24 horas» del SENAMHI, rojo, vino así en 8 de 9
 #: ediciones reales. Entonces vale lo que dice su titular, y el Boletín no puede callarlo.
 DEL_TITULAR = re.compile(r"lluvia|precipitaci|hidrol[óo]gic|\br[íi]o\b|quebrada|huaico|inundaci|oleaje", re.I)
+#: Cuántas quebradas anuncia el título: «nivel 3: 5480 quebradas en 641 distritos de…».
+QUEBRADAS = re.compile(r":\s*(\d[\d\s.]*) quebradas? en\b")
 #: Quien pone el nivel de un aviso que llega por dos vías.
 DEL_SENAMHI = "news-senamhi-avisos"
 
@@ -128,13 +130,30 @@ def _de_las_zonas(zonas: list[dict], ahora: datetime) -> list[tuple[str, int]]:
             for c in codigos]
 
 
+def _de_su_lista(aviso: dict) -> list[str]:
+    """Los distritos de un aviso de quebradas, que los da uno por uno. Vale solo entera: cada fila con su código y, entre todas,
+    las quebradas que anuncia el título. Si algo falta, ninguno: un distrito que no está puede ser justo el que falta."""
+    filas = (aviso.get("detail") or {}).get("areas") or []
+    dice = QUEBRADAS.search(aviso.get("title") or "")
+    suman = sum(f.get("n") or 0 for f in filas)
+    entera = dice and int(re.sub(r"\D", "", dice[1])) == suman
+    return [f["code"] for f in filas] if entera and _con_codigo(filas) else []
+
+
+def _con_codigo(filas: list[dict]) -> bool:
+    return all(f.get("code") for f in filas)
+
+
 def _de_los_lugares(aviso: dict) -> list[tuple[str, int]]:
-    return [(p["code"], _nivel(aviso)) for p in _lugares(aviso) if p.get("code")]
+    """Los distritos de su lista y, enteros, los departamentos que nombra y de los que la lista no trae ninguno."""
+    lista = _de_su_lista(aviso)
+    enteros = [p["code"] for p in _lugares(aviso) if p.get("code") and not any(d.startswith(p["code"]) for d in lista)]
+    return [(c, _nivel(aviso)) for c in [*lista, *enteros]]
 
 
 def niveles_de(aviso: dict, ahora: datetime) -> dict[str, int]:
     """El nivel de un aviso en cada lugar que nombra o dibuja, en este momento: por zonas, el de las zonas de hoy; si no
-    trae zonas, el suyo en todos sus lugares."""
+    trae zonas, el suyo en los distritos de su lista o en todos sus lugares."""
     alto: dict[str, int] = {}
     for codigo, n in _de_las_zonas(aviso["detail"]["zones"], ahora) if _con_mapas(aviso) else _de_los_lugares(aviso):
         alto[codigo] = max(n, alto.get(codigo, 0))

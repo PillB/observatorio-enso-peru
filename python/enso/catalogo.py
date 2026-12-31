@@ -125,6 +125,7 @@ SERVIDOR = {
     "inaigem-lagunas": ["monitoreo-api.inaigem.gob.pe"],
     "copernicus-inundado": ["geoserver.gfm.eodc.eu"],
     "autodema-embalses": ["simhei-api.autodema.gob.pe"],
+    "midagri-siea": ["wabi-paas-1-scus-api.analysis.windows.net"],
     "minsa-camas-dengue": ["wabi-south-central-us-api.analysis.windows.net"],
     "noaa-goes19-lluvia": ["noaa-enterprise-rainrate-pds.s3.amazonaws.com"],
     "noaa-gfs-ambiente": ["noaa-gfs-bdp-pds.s3.amazonaws.com", "storage.googleapis.com"],
@@ -205,6 +206,10 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
      "https://portal.indeci.gob.pe/emergencias/", "Impacto humano, en el tablero estratégico. Es un mínimo: solo las emergencias cuyo reporte se leyó", _TABLERO, PUBLICA),
     ("midagri-mercado", "alertas", "Boletín diario del Gran Mercado Mayorista de Lima: ingreso de alimentos", "MIDAGRI",
      "https://www.gob.pe/institucion/midagri/informes-publicaciones", "Alimentos, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("midagri-siea", "alertas", "Precios de alimentos por ciudad y al por mayor, e ingreso a los mercados mayoristas de Lima (SIEA)", "MIDAGRI",
+     "https://siea.midagri.gob.pe/portal/", "Periodos de la página de alimentos, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("bcrp-alimentos", "alertas", "Índice de precios de los alimentos, sueldo mínimo e ingreso formal (series del INEI y otros)", "BCRP",
+     "https://estadisticas.bcrp.gob.pe/estadisticas/series/", "Indicadores de la página de alimentos, en el tablero estratégico. Se copian a mano", _TABLERO, PUBLICA),
     ("defunciones", "alertas", "Certificados de defunción (SINADEF): muertes por toda causa, por mes y departamento donde ocurrieron",
      "Minsa, SINADEF", "https://www.datosabiertos.gob.pe/dataset/informaci%C3%B3n-de-fallecidos-del-"
      "sistema-inform%C3%A1tico-nacional-de-defunciones-sinadef-ministerio",

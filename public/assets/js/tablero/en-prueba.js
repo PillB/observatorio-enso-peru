@@ -20,5 +20,5 @@ const marca = (id) => html`<button type="button" class="tb-prueba" data-explica=
 export function conPrueba(nombre, id) {
   if (!Object.hasOwn(PRUEBAS, id)) throw new Error(`«${id}» no tiene su explicación en PRUEBAS`);
   const corte = nombre.lastIndexOf(' ') + 1;
-  return html`${nombre.slice(0, corte)}<span class="tb-junto">${nombre.slice(corte)} ${marca(id)}</span>`;
+  return html`${nombre.slice(0, corte)}<span class="tb-con-prueba">${nombre.slice(corte)} ${marca(id)}</span>`;
 }

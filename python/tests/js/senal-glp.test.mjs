@@ -1,13 +1,14 @@
 // La señal de GLP vehicular a prueba: qué dice en cada estado y qué no puede decir nunca. node --test python/tests/js/senal-glp.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 globalThis.document ??= { baseURI: 'https://x.pe/', addEventListener() {} };
 const RAIZ = new URL('../../../', import.meta.url), lee = (ruta) => readFileSync(new URL(ruta, RAIZ), 'utf8');
-const { senalGlp, suSenal, VIGENCIA } = await import(new URL('public/assets/js/tablero/senal-glp.js', RAIZ));
+const { LECTURA_GLP, senalGlp, VIGENCIA } = await import(new URL('public/assets/js/tablero/senal-glp.js', RAIZ));
 const { conPrueba, explicaPrueba } = await import(new URL('public/assets/js/tablero/en-prueba.js', RAIZ));
 const { pagina } = await import(new URL('public/assets/js/tablero/publico/temas.js', RAIZ));
+const { detalleDimension } = await import(new URL('public/assets/js/tablero/pantalla1.js', RAIZ));
 const { LECTURAS } = await import(new URL('public/assets/js/tablero/lecturas.js', RAIZ));
 
 const EJEMPLO = JSON.parse(lee('docs/tablero/contrato/ejemplos/glp-senal.json')), ESQUEMA = JSON.parse(lee('docs/tablero/contrato/glp-senal.schema.json'));
@@ -92,20 +93,35 @@ test('mientras llega, si no llega, si es de otra versión o si viene mal armado:
 
 test('apagada no dibuja nada, y el resto de la página queda igual', () => {
   const fuera = { fuentes: [{ id: 'minem', estado: 'ok', institucion: 'MINEM', producto: 'emergencias', url: 'https://x.pe/', leidoEn: '2026-12-31T14:00:00Z', datosHasta: null, maxAtrasoHoras: 9600 }], indicadores: [], eventos: [], generadoEn: '2026-12-31T14:00:00Z' };
-  const con_ = (doc) => String(pagina('combustible', fuera, AHORA, { lee: () => doc }));
+  const con_ = (doc) => String(pagina('combustible', fuera, AHORA, { glp: doc, precios: null }));
   assert.equal(senalGlp(con({ estado: 'apagado' }), AHORA), '');
   const viva = con_(EJEMPLO), apagada = con_({ ...EJEMPLO, estado: 'apagado' });
   assert.match(viva, /class="tb-glp"/);
   assert.equal(viva.replace(/<section class="tb-glp".*?<\/section>/s, ''), apagada);
-  assert.match(String(pagina('combustible', { fuentes: [] }, AHORA, { lee: () => EJEMPLO })), /todavía no llegó[\s\S]*Posible desabastecimiento/, 'sin lo del MINEM también sale');
+  assert.match(String(pagina('combustible', { fuentes: [] }, AHORA, { glp: EJEMPLO })), /todavía no llegó[\s\S]*Posible desabastecimiento/, 'sin lo del MINEM también sale');
 });
 
 test('sale junto al combustible y en ningún otro tema', () => {
-  const pedidos = [], lector = (id) => { pedidos.push(id); return EJEMPLO; };
-  for (const tema of ['agua', 'transporte', 'medicinas', 'alimentos', 'social', 'luz']) assert.equal(suSenal(tema, AHORA, lector), '');
-  assert.deepEqual(pedidos, []);
-  assert.match(String(suSenal('combustible', AHORA, lector)), /Posible desabastecimiento/);
-  assert.deepEqual(pedidos.filter((id) => !LECTURAS.some((l) => l.id === id)), [], 'las pantallas leen ese archivo');
+  const detalle = (id, vista) => String(detalleDimension({ id, lista: [], antiguos: [], texto: 'x' }, AHORA, vista));
+  for (const tema of ['agua', 'transporte', 'medicinas', 'alimentos', 'social', 'luz']) assert.doesNotMatch(detalle(tema, { glp: EJEMPLO }), /tb-glp/);
+  const suyo = detalle('combustible', { glp: EJEMPLO, precios: null });
+  assert.match(suyo, /Posible desabastecimiento[\s\S]*id="tb-h-precios"[\s\S]*tb-mirar/, 'antes de los precios, que no dicen si hay');
+  assert.doesNotMatch(detalle('combustible', { precios: null }), /tb-glp/, 'quien no la pidió no la lleva');
+  assert.ok(LECTURAS.includes(LECTURA_GLP), 'las pantallas con cuenta leen ese archivo');
+});
+
+test('sus clases no son de nadie más: «tb-junto» ya era de la leyenda y le corrió el alto a la sala', () => {
+  const carpeta = new URL('public/assets/js/tablero/', RAIZ), propios = ['en-prueba.js', 'senal-glp.js'], css = readFileSync(new URL('public/assets/css/tablero.css', RAIZ), 'utf8');
+  const clases = new Set(propios.flatMap((f) => [...readFileSync(new URL(f, carpeta), 'utf8').matchAll(/class="([^"$]+)"/g)].flatMap((m) => m[1].split(' '))));
+  const conEstilo = [...clases].filter((k) => /^tb-(con-prueba|prueba|glp)/.test(k));
+  assert.deepEqual(conEstilo.sort(), ['tb-con-prueba', 'tb-glp', 'tb-glp-dice', 'tb-prueba']);
+  assert.deepEqual([...clases].filter((k) => !conEstilo.includes(k)).sort(), ['tb-resto', 'visually-hidden'], 'lo ajeno se usa a propósito');
+  const otros = readdirSync(carpeta, { recursive: true }).filter((f) => f.endsWith('.js') && !propios.includes(f));
+  for (const k of conEstilo) {
+    const suya = new RegExp(`(?<![\\w-])${k}(?![\\w-])`);
+    assert.match(css, suya);
+    assert.deepEqual(otros.filter((f) => suya.test(readFileSync(new URL(f, carpeta), 'utf8'))), [], k);
+  }
 });
 
 test('la historia separa los días con señal de los que no se pudieron revisar', () => {
@@ -136,7 +152,7 @@ test('un texto malo del documento no se vuelve HTML', () => {
 
 test('la «t»: chica en el nombre, entera para el lector de pantalla, con su explicación', () => {
   const h = String(senalGlp(EJEMPLO, AHORA)), titulo = /<h3[^>]*>(.*?)<\/h3>/s.exec(h)[1];
-  assert.match(titulo, /^GLP <span class="tb-junto">vehicular <button type="button" class="tb-prueba" data-explica="prueba:glp"><span aria-hidden="true">t<\/span><span class="visually-hidden">en prueba/);
+  assert.match(titulo, /^GLP <span class="tb-con-prueba">vehicular <button type="button" class="tb-prueba" data-explica="prueba:glp"><span aria-hidden="true">t<\/span><span class="visually-hidden">en prueba/);
   assert.equal(h.split('tb-prueba').length - 1, 1, 'una sola, en el nombre');
   assert.doesNotMatch(seLee(h.replace(/<h3.*?<\/h3>/s, '')), /en prueba|a prueba/i);
   const e = explicaPrueba('glp');
@@ -147,5 +163,5 @@ test('la «t»: chica en el nombre, entera para el lector de pantalla, con su ex
 test('lo que no tiene explicación no puede llevar la marca', () => {
   assert.equal(explicaPrueba('toString'), null);
   assert.throws(() => conPrueba('Otra cosa', 'otra'), /no tiene su explicación/);
-  assert.match(String(conPrueba('Uno', 'glp')), /^<span class="tb-junto">Uno <button/);
+  assert.match(String(conPrueba('Uno', 'glp')), /^<span class="tb-con-prueba">Uno <button/);
 });
