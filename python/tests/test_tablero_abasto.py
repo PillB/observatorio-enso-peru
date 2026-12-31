@@ -358,3 +358,28 @@ def test_dos_pedidos_por_corrida_y_ninguno_mas():
     ctx.pedir = lambda c, url: (pedidas.append((c, url)), pide(c, url))[1]
     ext_abasto.agrega(ctx, filas)
     assert [c for c, _ in pedidas] == [OSI, MIN] and all("abastecimiento" in u and "noticias" in u for _, u in pedidas)
+
+
+# --- El registro de la corrida -------------------------------------------------------------------------------------------
+
+def _resumen(cambios: dict | None = None, caidas=()) -> str:
+    estado: dict = {}
+    abasto, _ = arma(cambios, estado=estado, caidas=caidas)
+    ctx = _ctx()
+    ctx.estado = estado
+    return ext_abasto.resumen(ctx, [{"id": "otra"}, {"id": ext_abasto.FILA, "abasto": abasto}])
+
+
+def test_el_registro_dice_cuanto_se_leyo_y_que_dias_no_se_saben():
+    assert _resumen() == ("abastecimiento: 25 normas, de 2026-08-18 a 2026-12-24; combustibles 0 rigen de 1, 0 de 56 días sin saber; "
+                          "glp 0 rigen de 1, 0 de 56 días sin saber; gas-natural 1 rigen de 1, 9 de 56 días sin saber; "
+                          "electricidad 0 rigen de 0, 0 de 56 días sin saber; 2 notas y 1 fuera; falta: nada / nada")
+
+
+def test_el_registro_no_llama_cero_a_las_notas_que_no_llegaron():
+    dicho = _resumen(caidas=(OSI, MIN))
+    assert "; sin notas; falta: nada / faltan las notas de OSINERGMIN (no responde (HTTP 503))" in dicho
+
+
+def test_el_registro_dice_que_no_hay_bloque():
+    assert ext_abasto.resumen(_ctx(), [{"id": ext_abasto.FILA}]) == "abastecimiento: sin bloque"

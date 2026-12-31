@@ -199,3 +199,25 @@ def agrega(ctx: Contexto, indicadores: list[dict]) -> list[tuple[str, str]]:
         return [("tablero-lector-roto", f"el abastecimiento por producto no cumple su contrato y no se envía: {mal}")]
     fila["abasto"] = abasto
     return _avisos(ctx, abasto["notas"]["motivo"])
+
+
+def _resumen_de(p: dict) -> str:
+    dias = p["dias"]["valores"] if p["dias"] else []
+    rigen = sum(1 for e in p["abiertas"] if e["rige"] and not e["preventiva"])
+    return f"{p['id']} {rigen} rigen de {len(p['abiertas'])}, {dias.count(None)} de {len(dias)} días sin saber"
+
+
+def _que_falta(abasto: dict) -> str:
+    return " / ".join(abasto[parte]["motivo"] or "nada" for parte in ("emergencias", "notas"))
+
+
+def resumen(ctx: Contexto, indicadores: list[dict]) -> str:
+    """Una línea para el registro de la corrida, para comprobar lo leído sin entrar al tablero: la parte pública no lleva este bloque."""
+    abasto = next((i["abasto"] for i in indicadores if "abasto" in i), None)
+    if abasto is None:
+        return "abastecimiento: sin bloque"
+    notas, dias = abasto["notas"], sorted(dia_de(n["hora"]).isoformat() for n in ext_minem.recordadas(ctx)[1])
+    leidas = f"{len(dias)} normas, de {dias[0]} a {dias[-1]}" if dias else "ninguna norma"
+    productos = "; ".join(map(_resumen_de, abasto["emergencias"]["lista"] or [])) or "sin lista"
+    leidas_notas = "sin notas" if notas["lista"] is None else f"{len(notas['lista'])} notas y {notas['otras']} fuera"
+    return f"abastecimiento: {leidas}; {productos}; {leidas_notas}; falta: {_que_falta(abasto)}"
