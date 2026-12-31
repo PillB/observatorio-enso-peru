@@ -48,12 +48,6 @@
               "name": "max_age_hours",
               "value": 30,
               "type": "number"
-            },
-            {
-              "id": "093e7d5f",
-              "name": "contact",
-              "value": "https://github.com/PillB/observatorio-enso-peru",
-              "type": "string"
             }
           ]
         },
@@ -76,7 +70,7 @@
           "parameters": [
             {
               "name": "User-Agent",
-              "value": "=Observatorio-ENSO-Peru/4.0 (+{{ $('Configuración').first().json.contact }}; datos abiertos; n8n)"
+              "value": "proyecto-datos-abiertos/1.0 (programa automatico)"
             },
             {
               "name": "Cache-Control",
@@ -177,7 +171,7 @@
   },
   "meta": {
     "templateCredsSetupCompleted": false,
-    "ensoVersion": "2426cf4fe5"
+    "ensoVersion": "16fb625aa5"
   },
   "tags": []
 }

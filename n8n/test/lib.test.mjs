@@ -684,6 +684,9 @@ test('Crawl-delay: el del grupo del observatorio o «*», y se conserva en el re
   const { robotGroup } = loadWith({ URL: undefined }, 'robots');
   assert.equal(robotGroup('User-agent: *\nCrawl-delay: 3\nDisallow: /x\n').delay, 3);
   assert.equal(robotGroup('User-agent: *\nCrawl-delay: 3\n\nUser-agent: observatorio-enso-peru\nCrawl-delay: 7\n').delay, 7);
+  // El nombre de hoy y el anterior valen los dos, y si un sitio escribió para ambos, se cumplen las dos reglas.
+  assert.equal(robotGroup('User-agent: *\nCrawl-delay: 3\n\nUser-agent: proyecto-datos-abiertos\nCrawl-delay: 8\n').delay, 8);
+  assert.equal(robotGroup('User-agent: proyecto-datos-abiertos\nCrawl-delay: 2\n\nUser-agent: observatorio-enso-peru\nCrawl-delay: 7\n').delay, 7);
   assert.equal(robotGroup('User-agent: otro\nCrawl-delay: 9\n').delay, null);
   const failed = (id) => ({ json: { id, group: 'g', name: id, url: `https://www.imarpe.gob.pe/${id}`, expect: 'html', crawl_delay: 10,
     cls: { ok: false, transient: true, verdict: 'server_error', reach: 'http-5xx' } } });

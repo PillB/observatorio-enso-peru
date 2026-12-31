@@ -5,7 +5,8 @@
 
 /* global utf8Decode, latin1, classify */
 
-const ROBOTS_AGENT = 'observatorio-enso-peru';
+/** El nombre de hoy (n8n/nombre.mjs) y el anterior: una regla escrita para cualquiera de los dos vale. */
+const ROBOTS_AGENTS = ['proyecto-datos-abiertos', 'observatorio-enso-peru'];
 /** Entidades públicas del Perú, como reach.PUBLIC_PERU_SUFFIXES: decisión del
  * responsable del proyecto (26 de octubre de 2026, Ley 27806). Su robots.txt
  * no decide qué se pide, pero nunca se evade una verificación antirobots. */
@@ -16,9 +17,9 @@ function publicPeru(url) {
   return PUBLIC_PERU_SUFFIXES.some((s) => host.endsWith(s) || host === s.slice(1));
 }
 
-/** Grupo del observatorio o, si no hay, el grupo «*»: sus reglas y su
+/** Grupo del proyecto o, si no hay, el grupo «*»: sus reglas y su
  * Crawl-delay (segundos, el mayor si hay varios; null si no hay). */
-function robotGroup(text, agent = ROBOTS_AGENT) {
+function robotGroup(text, names = ROBOTS_AGENTS) {
   const groups = [];
   let agents = [];
   let rules = [];
@@ -43,17 +44,17 @@ function robotGroup(text, agent = ROBOTS_AGENT) {
     }
   }
   if (agents.length) groups.push({ agents, rules, delay });
-  const token = agent.toLowerCase();
-  let mine = token !== '*' ? groups.filter((g) => g.agents.includes(token)) : [];
+  const tokens = names.filter((a) => a !== '*');
+  let mine = groups.filter((g) => g.agents.some((a) => tokens.includes(a)));
   if (!mine.length) mine = groups.filter((g) => g.agents.includes('*'));
   const delays = mine.map((g) => g.delay).filter((d) => d != null);
   return { rules: mine.flatMap((g) => g.rules), delay: delays.length ? Math.max(...delays) : null };
 }
 
-/** Reglas del grupo del observatorio o, si no hay, del grupo «*».
+/** Reglas del grupo del proyecto o, si no hay, del grupo «*».
  * Gana la regla más larga; ante un empate, Allow. */
-function robotRules(text, agent = ROBOTS_AGENT) {
-  return robotGroup(text, agent).rules;
+function robotRules(text, names = ROBOTS_AGENTS) {
+  return robotGroup(text, names).rules;
 }
 
 function ruleLength(pattern, path) {
@@ -143,4 +144,4 @@ function pacing(items) {
 }
 
 // @export
-if (typeof module !== 'undefined') module.exports = { robotGroup, robotRules, robotsAllowed, robotsVerdicts, robotsFetch, publicPeru, pacing, ROBOTS_AGENT };
+if (typeof module !== 'undefined') module.exports = { robotGroup, robotRules, robotsAllowed, robotsVerdicts, robotsFetch, publicPeru, pacing, ROBOTS_AGENTS };

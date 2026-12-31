@@ -30,6 +30,8 @@ from urllib.parse import urlparse
 import httpx
 from httpx import Client as HTTPClient
 
+from .nombre import AGENTES_ROBOTS
+
 #: Marcas de una página de bloqueo o de verificación en lugar del contenido, por familia: las de
 #: ``BLOCK_SIGNATURES`` en n8n/lib/classify.js, que se buscan en minúsculas en los primeros ``SCAN_BYTES`` del
 #: cuerpo, leído como Latin-1 y como UTF-8. El script de detección de Cloudflare
@@ -281,11 +283,12 @@ class RobotRules:
     A diferencia de ``urllib.robotparser`` (que aplica la primera regla que
     coincide), gana la regla más larga, y ante un empate gana ``Allow``. Con
     «Allow: /» seguido de «Disallow: /api/», como en el IGP, ``/api/…`` queda
-    prohibido. Se usan los grupos cuyo User-agent es el nombre del
-    observatorio; si no hay ninguno, el grupo ``*``.
+    prohibido. Se usan los grupos cuyo User-agent es uno de los nombres del
+    proyecto (``nombre.AGENTES_ROBOTS``: el de hoy y el anterior); si no hay
+    ninguno, el grupo ``*``.
     """
 
-    def __init__(self, text: str = "", agent: str = "*", allow_all: bool = False):
+    def __init__(self, text: str = "", agent: str | tuple[str, ...] = "*", allow_all: bool = False):
         self.allow_all = allow_all
         self.crawl_delay: Optional[float] = None
         groups: list[tuple[list[str], list[tuple[bool, str]], Optional[float]]] = []
@@ -318,8 +321,8 @@ class RobotRules:
                     pass
         if agents:
             groups.append((agents, rules, delay))
-        token = agent.lower()
-        mine = [g for g in groups if token != "*" and token in g[0]] or [g for g in groups if "*" in g[0]]
+        tokens = {a.lower() for a in ([agent] if isinstance(agent, str) else agent)} - {"*"}
+        mine = [g for g in groups if tokens & set(g[0])] or [g for g in groups if "*" in g[0]]
         self.rules = [r for g in mine for r in g[1]]
         delays = [g[2] for g in mine if g[2] is not None]
         self.crawl_delay = max(delays) if delays else None
@@ -470,7 +473,7 @@ class Robots:
     guarda vale para toda la corrida.
     """
 
-    def __init__(self, client, agent: str = "Observatorio-ENSO-Peru", timeout: Optional[float] = ROBOTS_TIMEOUT_S,
+    def __init__(self, client, agent: str | tuple[str, ...] = AGENTES_ROBOTS, timeout: Optional[float] = ROBOTS_TIMEOUT_S,
                  tries: int = 1, backoff_s: float = 0.0):
         self.client = client
         self.agent = agent

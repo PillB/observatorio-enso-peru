@@ -519,10 +519,12 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   informes, ni en los gestores de credenciales del sistema.
 - La computadora no abre puertos ni recibe conexiones: solo descarga de
   las fuentes y sube a GitHub.
-- Las fuentes ven en el User-Agent la dirección del sitio publicado si el
-  kit la trae (`contact_url` en `kit.json`, cuando el sitio no está en
-  GitHub Pages), o la del repositorio. Una línea `ENSO_CONTACT_URL=...` en
-  `.env` la reemplaza.
+- Las fuentes ven un nombre genérico, `proyecto-datos-abiertos/1.0
+  (programa automatico)`: ni la persona, ni una cuenta, ni la dirección del
+  sitio o del repositorio. Es el mismo en todo el proyecto
+  (`python/enso/nombre.py`). Una instalación anterior al 31 de diciembre de
+  2026 manda el nombre de antes hasta que se actualiza; `ENSO_CONTACT_URL`
+  en `.env` ya no cambia nada.
 - `kit.json` permite detectar archivos del programa modificados; la
   actualización comprueba el sha256 del kit antes de instalarlo.
 - Si la computadora se pierde o se comparte, revocar el token en GitHub

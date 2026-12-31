@@ -32,6 +32,7 @@ from urllib.parse import urlencode
 import httpx
 import numpy as np
 
+from enso.nombre import UA
 from enso.tablero.pro_red import pide
 from enso.tormentas import malla, modelo, movimiento, rasgos, recalibra
 from enso.tormentas.rasgos import CON_TIEMPO, FUERTE, VENTANAS
@@ -409,7 +410,7 @@ def bajar_pluvios(dia: date, cache: Path) -> str:
     donde = (f"fechaobservacion >= '{desde - timedelta(hours=5):%Y-%m-%dT%H:%M:%S}' and fechaobservacion <= '{desde + timedelta(hours=32):%Y-%m-%dT%H:%M:%S}' "
              f"and (fechaobservacion < '{ULTIMO_UTC + timedelta(days=1)}T00:00:00' or fechaobservacion >= '{PRIMERO_LOCAL}T00:00:00') and latitud < {malla.NORTE}")
     campos = "codigoestacion,latitud,longitud,fechaobservacion,valorobservado"
-    with httpx.Client(timeout=90) as cliente:
+    with httpx.Client(timeout=90, headers={"User-Agent": UA}) as cliente:
         filas = json.loads(pide(cliente, IDEAM + "?" + urlencode({"$select": campos, "$where": donde, "$limit": TOPE})))
     if len(filas) == TOPE:
         raise ValueError(f"IDEAM, {dia}: llegaron {TOPE} lecturas, que es el tope: puede faltar algo")
@@ -651,7 +652,7 @@ def _en_paralelo(hace: Callable, cosas: list, procesos: int) -> int:
 
 def _orden_nuevos(a: argparse.Namespace) -> int:
     (a.cache / "nuevo").mkdir(parents=True, exist_ok=True)
-    with httpx.Client(timeout=60) as cliente:
+    with httpx.Client(timeout=60, headers={"User-Agent": UA}) as cliente:
         for d in NUEVOS:
             print(d, ajuste.bajar_dia(d, a.cache / "nuevo", cliente), ajuste._tabla_a_disco(a.cache / "nuevo" / f"{d}.npz"), flush=True)
     return 0

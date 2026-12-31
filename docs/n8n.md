@@ -270,7 +270,6 @@ sigue funcionando (todo va por la API, nada por `raw.githubusercontent.com`).
    | `host_label`, `egress` | `n8n-aws`, `aws-us-east-1` | Se anotan en cada copia |
    | `carry_hours` | `72` | Si una URL falla, se conserva su última copia válida hasta estas horas |
    | `max_file_mb` | `8` | Respuestas más grandes no se guardan |
-   | `contact` | URL del repositorio | Contacto en el User-Agent. Cambiar por la URL del sitio cuando esté en su dominio |
    | `only` | vacío | Para pruebas: solo las fuentes cuyo id contiene este texto o cuyo grupo es este |
 
 4. Pulsar **Execute workflow**. Tarda 8 a 12 minutos (las URL se bajan de a una). El nodo **Resumen** debe decir `Copia publicada en PillB/observatorio-enso-peru@data-n8n`.
