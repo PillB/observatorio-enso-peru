@@ -23,7 +23,7 @@ semana adelante, medir la variación con la serie entera, contar las filas que f
 
 ## Efectos
 
-Un pronóstico bueno no dice qué causa qué. Para escribir que algo «sube» o «baja» otra cosa hacen falta las seis:
+Un pronóstico bueno no dice qué causa qué. Para escribir que algo «sube» o «baja» otra cosa hacen falta las siete primeras, y que la octava no falle:
 
 1. **Ocho episodios separados o más.** De cuatro a siete, «suele ir con». Doce semanas de un mismo bloqueo son un caso.
 2. **Antes de la causa no pasa nada.** El promedio de las seis semanas de antes es menos de un tercio del efecto, su rango deja fuera el efecto completo y
@@ -33,13 +33,17 @@ Un pronóstico bueno no dice qué causa qué. Para escribir que algo «sube» o 
 4. **Al azar no sale.** Se reparte la causa de otra forma, siempre con historias enteras: la lluvia de otras campañas con su mapa
    ([Cooperman 2017](https://www.cambridge.org/core/journals/political-analysis/article/randomization-inference-with-rainfall-data-using-historical-weather-patterns-for-variance-estimation/2F86BE9EB79FDFF9FF97C8C5CC4A2ED3)), o los cierres de otro origen. Barajar semanas sueltas encuentra efectos falsos entre 27 y 82 de cada 100 veces, en vez de 5.
 5. **No depende de un caso.** Quitar un episodio, un año o un lugar no cambia el signo ni se lleva más de la mitad.
-6. **Se repite en 2026**, y falla por menos que «no hay efecto».
+6. **Dos caminos, una respuesta.** Dos formas de calcularlo, y dos fuentes para la causa, dan rangos que se tocan.
+7. **Se corrige por todos los enlaces probados**, también por los que se dejaron de lado (`holm`).
+8. **2026 no lo desmiente.** Se calcula sin 2026 y se mira qué pasó ese año (`replica`). Si cae fuera del rango, no se llama efecto. Si cae dentro pero «no hay efecto»
+   erraba menos, no dice nada: el efecto se queda y la pantalla dice que 2026 no lo confirma. Así se pierden 5 de cada 100 efectos verdaderos; pedir que siempre se confirme perdería entre 9 y 35.
+   Solo detiene entre 13 y 84 de cada 100 falsos, más cuanto más grande parecía el efecto: por eso va al final y no reemplaza a las otras.
 
-Con muchos enlaces probados se corrige por todos, también por los que se dejaron de lado (`holm`).
+Aparte se publica qué tan fuerte tendría que ser una causa escondida para borrar el efecto. Eso informa y no aprueba.
 
 ## Fuentes rotas y años extremos
 
-Cada fuente se rompe de ocho formas: se detiene, repite, llega tarde, cambia de unidad, pierde lugares o vuelve revisada. El modelo tiene que avisar o casi no cambiar
+Cada fuente se rompe de nueve formas: se detiene, repite, llega tarde, cambia de unidad, pierde lugares, cambia de nombre o vuelve revisada. El modelo tiene que avisar o casi no cambiar
 (`aguanta`). Y lo de hoy se compara con lo que el ajuste vio, también acumulado en 4, 8 y 12 semanas: fuera de eso no hay escenario (`fuera_de_lo_visto`).
 
 ## Lo que esto no resuelve
