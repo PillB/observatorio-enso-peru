@@ -75,3 +75,29 @@ test('lo que se deja guardar es lo que después se lee', () => {
   const lista = (n) => ({ ...S.VACIA, orden: { temas: Array.from({ length: n }, (_, k) => `t${k}`) } }), lee = (y) => S.revisaPantallas({ alimentos: y }).alimentos !== undefined;
   for (const [y, si] of [[lista(150), true], [lista(2000), true], [lista(2001), false], [{ ...S.VACIA, orden: { temas: ['Loreto'] } }, false]]) assert.deepEqual([S.seEntiende(y), lee(y)], [si, si]);
 });
+
+// --- Los indicadores, las fórmulas y el periodo de una pantalla aparte -------------------------------------------------------------------
+
+const F = { id: 'f1', dato: 'canasta', cuenta: 'costo', donde: ['06'], alimentos: ['papa', 'arroz'], kilos: [2, 1.5] };
+const CON = { numeros: { generales: ['g-inflacion', 'f1'] }, formulas: [F], opciones: { comparacion: 'semanas4' }, periodo: 'semana' };
+
+test('lo elegido, las fórmulas y el periodo de una pantalla se guardan y se leen iguales', () => {
+  const a = almacen();
+  P.guarda(a.f, S.conSuya(P.DE_SIEMPRE, 'alimentos', CON));
+  assert.deepEqual(S.suyaDe(P.lee(a.f).valor, 'alimentos'), { ...S.VACIA, ...CON });
+  assert.equal(P.lee(a.f).valor.periodo, P.DE_SIEMPRE.periodo, 'el periodo de «Cómo amaneció» es otro');
+});
+
+for (const [caso, mala] of Object.entries({ 'un periodo que no existe': { periodo: 'siglo' }, 'código en una fórmula': { formulas: [{ ...F, dato: '<img src=x>' }] }, 'una fórmula dentro de otra': { formulas: [{ ...F, donde: [{ a: 1 }] }] },
+  'fórmulas repetidas': { formulas: [F, F] }, 'más de doce': { formulas: Array.from({ length: 13 }, (_, k) => ({ ...F, id: `f${k}` })) }, 'un número que no es': { formulas: [{ ...F, kilos: [null] }] }, 'opciones con texto libre': { opciones: { comparacion: 'a b' } } })) {
+  test(`${caso}: la pantalla vuelve a la de siempre y las demás quedan`, () => {
+    assert.deepEqual(S.revisaPantallas({ alimentos: { ...CON, ...mala }, agua: SUYA }), { agua: SUYA });
+  });
+}
+
+test('deshacer quita lo que se armó aquí y deja lo que otra pestaña agregó', () => {
+  const de = S.conSuya(P.DE_SIEMPRE, 'alimentos', { formulas: [F] }), a = S.conSuya(de, 'alimentos', { formulas: [F, { ...F, id: 'f2' }], numeros: { generales: ['f2'] }, opciones: { comparacion: 'semanas4' }, periodo: 'hoy' });
+  const hoy = S.conSuya(a, 'alimentos', { ...S.suyaDe(a, 'alimentos'), formulas: [F, { ...F, id: 'f2' }, { ...F, id: 'f3' }] }), queda = S.suyaDe(D.deshace(hoy, [[de, a]]), 'alimentos');
+  assert.deepEqual([queda.formulas.map((f) => f.id), queda.numeros, queda.opciones], [['f1', 'f3'], {}, {}]);
+  assert.equal(queda.periodo, 'hoy', 'el periodo que se mira no es un cambio de la vista: como en «Cómo amaneció»');
+});

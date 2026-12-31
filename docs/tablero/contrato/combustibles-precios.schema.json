@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "combustibles-precios/1",
+ "title": "Precios de combustible que declaran los grifos, por provincia (docs/tablero/combustibles.md)",
+ "$defs": {
+  "utc": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$", "description": "UTC, segundos, con Z"},
+  "producto": {"enum": ["regular", "premium", "diesel", "glp", "gnv"]},
+  "soles": {"type": "number", "exclusiveMinimum": 0, "description": "Soles por galón; el GNV, por metro cúbico"},
+  "cifras": {
+   "description": "Un solo grifo: [null, 1], sin precio. De 2 a 10: [mediana, grifos]; con tan pocos, un percentil tomado de la lista es el precio exacto del más barato o del más caro. Con 11 o más: [mediana, grifos, percentil 10, percentil 90]",
+   "oneOf": [
+    {"type": "array", "prefixItems": [{"type": "null"}, {"const": 1}], "items": false, "minItems": 2},
+    {"type": "array", "prefixItems": [{"$ref": "#/$defs/soles"}, {"type": "integer", "minimum": 2, "maximum": 10}], "items": false, "minItems": 2},
+    {"type": "array", "prefixItems": [{"$ref": "#/$defs/soles"}, {"type": "integer", "minimum": 11}, {"$ref": "#/$defs/soles"}, {"$ref": "#/$defs/soles"}], "items": false, "minItems": 4}
+   ]
+  }
+ },
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema", "leidoEn", "registrosHasta", "ventanaDias", "pais", "provincias"],
+ "properties": {
+  "schema": {"const": "combustibles-precios/1"},
+  "leidoEn": {"$ref": "#/$defs/utc", "description": "Cuándo se bajó el archivo de OSINERGMIN"},
+  "registrosHasta": {"$ref": "#/$defs/utc", "description": "El registro más nuevo del archivo"},
+  "ventanaDias": {"const": 30, "description": "Solo cuentan los precios registrados en estos días antes del último"},
+  "pais": {
+   "type": "object",
+   "description": "[mediana, grifos] de todo el país. Con 50 grifos o más, el precio de uno no se puede sacar de aquí",
+   "propertyNames": {"$ref": "#/$defs/producto"},
+   "required": ["regular", "premium", "diesel", "glp", "gnv"],
+   "additionalProperties": {"type": "array", "prefixItems": [{"$ref": "#/$defs/soles"}, {"type": "integer", "minimum": 50}], "items": false, "minItems": 2}
+  },
+  "provincias": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["ubigeo", "precios"],
+    "properties": {
+     "ubigeo": {"type": "string", "pattern": "^\\d{4}$", "description": "Provincia, código del INEI"},
+     "precios": {"type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/producto"}, "additionalProperties": {"$ref": "#/$defs/cifras"}}
+    }
+   }
+  }
+ }
+}

@@ -55,3 +55,9 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 | T886 | En una pantalla angosta, el recuadro se abre solo al tocar, y no al pasar por encima | Con la letra muy grande hace falta un toque más |
 | T887 | Cada acumulado de dengue dice hasta qué lectura llega, y el de noviembre, que es parte del año: «Acumulado 2026 al 30 dic» y «1 nov–30 dic, parte de 2026». En enero deja de decirlo, porque la cuenta del año empieza de nuevo | En el modo sala esa línea no se ve |
 | T888 | El cambio de 4 semanas reemplaza a la flecha semanal del dengue desde noviembre, también en el título del tema. Va en negro, con su cifra y su plazo, separado de los tipos por una raya | Un giro de la última semana tarda en verse en la tarjeta: está en «Última semana» y en la ventana. En el modo sala se ve solo la flecha. En una ventana de 1100 a 1250 px no cabe al lado y la tarjeta crece un renglón de 7 px |
+
+## Seguimiento de la integración
+
+- Una respuesta DIRIS de ancho distinto al esperado se descarta como detalle opcional. Se conserva la lectura del país y de los departamentos. `test_diris_opcional_valida_el_ancho_de_la_respuesta` cubre la fila truncada y la válida.
+- En la unión con `main`, el detalle conserva tanto la procedencia y el corte como los umbrales. Se conservaron las flechas y las comparaciones de camas que usa la tarjeta. La suite `tablero-cinco-temas.test.mjs` pasa 120/120 en la integración local.
+- Quedan la revisión independiente del commit y el CI, incluido Chromium.

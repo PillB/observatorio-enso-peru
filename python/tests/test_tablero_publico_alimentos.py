@@ -195,13 +195,26 @@ def test_si_falta_un_departamento_la_pagina_lo_dice_y_no_muestra_una_lista_incom
     assert page.locator("[data-seccion=ali-alimentos]").count() == 0
 
 
+def _comprueba_ancho(page, ancho):
+    resultado = page.evaluate("""(ancho) => ({
+        ancho: document.documentElement.scrollWidth,
+        fuera: [...document.querySelectorAll('body *')].map(el => {
+            const r = el.getBoundingClientRect();
+            return {etiqueta: el.tagName, clase: el.getAttribute('class'), derecha: Math.round(r.right), ancho: Math.round(r.width)};
+        }).filter(r => r.derecha > ancho && r.ancho > 0).slice(0, 30)
+    })""", ancho)
+    assert resultado["ancho"] <= ancho, resultado
+
+
 @pytest.mark.browser
 def test_en_un_telefono_angosto_y_con_la_letra_al_doble_nada_se_sale(pagina):
     page = pagina(ahora=EL_30, ancho=320, alto=640)
-    assert page.evaluate("document.documentElement.scrollWidth") <= 320
+    _comprueba_ancho(page, 320)
     page = pagina(ahora=EL_30, ancho=1366, alto=768)
     page.evaluate("document.documentElement.style.fontSize = '200%'")
-    assert page.evaluate("document.documentElement.scrollWidth") <= 1366
+    _comprueba_ancho(page, 1366)
+    expect(page.locator(".tb-cab:visible [data-imprimir]")).to_be_visible()
+    expect(page.locator(".ali-elige select").first).to_be_visible()
 
 
 @pytest.mark.browser

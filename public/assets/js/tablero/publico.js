@@ -22,7 +22,7 @@ const SIN_SESION = () => [1, 2];
 const navega = (p, lista, ve) => (p.sub?.antesDe ? menu(ve, lista, p.id) : html`<nav class="tb-nav tb-nav-pub" aria-label="Datos públicos">${lista.map(enlace(p.id))}<a href="#/">Pantallas (con cuenta)</a></nav>`);
 
 const marco = (p, lista, ve) => html`<header class="tb-cab"><div class="tb-cab-1"><h1>${p.sub ? p.sub.nombre : 'Datos públicos'}</h1></div>
-  <div class="tb-cab-2">${navega(p, lista, ve)}${p.sub?.pantalla ? html`<div class="tb-botones"><span data-vista-suya></span><button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button></div>` : ''}</div></header>
+  <div class="tb-cab-2">${navega(p, lista, ve)}${p.sub?.pantalla ? html`${p.sub.pantalla.periodo ? html`<div class="tb-periodo" role="group" aria-label="Qué periodo se mira" data-periodos></div>` : ''}<div class="tb-botones"><span data-vista-suya></span><button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button></div>` : ''}</div></header>
   <div class="tb-avisos" role="status"></div><div class="tb-publica" data-subpestana="${p.id}"></div>`;
 
 /** Un paso con nombre: si falla, el error dice cuál fue. */

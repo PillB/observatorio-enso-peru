@@ -104,7 +104,7 @@ export function conNivel(pref, tema, { metodo, pesos }) {
 export const conMetodo = (pref, tema, metodo) => conNivel(pref, tema, { ...nivelDe(pref, tema), metodo });
 export const conPeso = (pref, tema, id, peso) => { const { metodo, pesos } = nivelDe(pref, tema); return conNivel(pref, tema, { metodo, pesos: { ...pesos, [id]: peso } }); };
 /** Un nombre que no se repite. Con el primero libre («f1»), el de una fórmula borrada pasaba a otra, y una segunda pestaña le aplicaba a la nueva lo que era de la vieja. */
-const nombreNuevo = () => `f${Math.floor(Math.random() * 1e12)}`;
+export const nombreNuevo = () => `f${Math.floor(Math.random() * 1e12)}`;
 /** Una fórmula nueva. Devuelve también su id; '' si no se entiende o ya hay muchas. */
 export function conFormula(pref, x, nombra = nombreNuevo) {
   let id = nombra();

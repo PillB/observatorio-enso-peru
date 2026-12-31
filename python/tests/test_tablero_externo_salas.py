@@ -543,3 +543,12 @@ def test_una_direccion_que_no_suma_no_borra_el_pais():
         return {i for i in lee(ext_camas.lee, alterada("camas-dengue.json", lambda d: d.update(diris={"DS": [{"PH": [{"DM0": dm0}]}]})))[0]}
     bien, mal = con(52), con(50)
     assert bien - mal == {"camas-ocupacion-diris:lima-sur"} and "camas-disponibles:PE" in mal
+
+@pytest.mark.parametrize("valores, esperadas", [
+    (["LIMA SUR", 10, 8], 0),
+    (["LIMA SUR", 10, 8, 2, 0, 0], 1),
+])
+def test_diris_opcional_valida_el_ancho_de_la_respuesta(valores, esperadas):
+    columnas = [{"N": str(n)} for n in range(len(valores))]
+    respuesta = {"DS": [{"PH": [{"DM0": [{"S": columnas, "C": valores}]}]}]}
+    assert len(ext_camas._diris_o_nada(respuesta, datetime.fromisoformat(AHORA))) == esperadas

@@ -330,7 +330,11 @@ def _departamentos(hospitales: list[list], regulares: list[list], hasta: datetim
 def _diris(filas_: list[list], hasta: datetime) -> list[dict]:
     """Las cinco de Lima: «LIMA SUR» → «Lima Sur». Las demás direcciones son casi siempre su departamento."""
     salen = []
-    for nombre, total, ocupadas, libres, *_ in filas_:
+    ancho = 1 + len(_regulares())
+    for fila in filas_:
+        if len(fila) != ancho:
+            raise FuenteCaida("su panel cambió de forma")
+        nombre, total, ocupadas, libres, *_ = fila
         if not str(nombre).startswith("LIMA") or not _n(total):
             continue
         if _n(ocupadas) + _n(libres) != _n(total):
