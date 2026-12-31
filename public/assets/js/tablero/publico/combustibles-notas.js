@@ -19,5 +19,5 @@ export function nota(doc, id, periodo) {
     ...(x ? [[`Otros plazos en ${DEP_NAMES[x.c]}`, `${enOtros(doc, q, periodo, x)}.`]] : []),
     ['Con qué cuidado usarlo', 'Es lo que declara cada establecimiento. Un cambio pequeño puede venir de que otros lo declararon.'],
     ...(conteoQueFalta(doc, periodo) ? [['Lo que falta', conteoQueFalta(doc, periodo)]] : []),
-    ['Sustento', `${pais.n.toLocaleString('es')} establecimientos en el país. OSINERGMIN, registro de precios de 2026, al ${fechaCorta(corteDe(doc))}.`]] };
+    ['Sustento', `${pais?.n ? `${pais.n.toLocaleString('es')} establecimientos en el país. ` : ''}OSINERGMIN, registro de precios de 2026, al ${fechaCorta(corteDe(doc))}.`]] };
 }

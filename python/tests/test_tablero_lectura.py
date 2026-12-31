@@ -251,7 +251,7 @@ def con_barras(playwright, browser_letras_anchas, tmp_path):
 
 @pytest.mark.browser
 def test_con_la_letra_ancha_y_el_periodo_en_la_cabecera_no_se_corta_ninguna_pestana(abre, dia_real, browser_letras_anchas):  # noqa: F811
-    for ancho, alto in ((1366, 768), (1440, 900), (1920, 1080)):
+    for ancho, alto in ((1300, 768), (1366, 768), (1400, 768), (1440, 900), (1920, 1080)):
         page, _ = abre(dia_real, "#/indicadores", ancho=ancho, alto=alto, nav=browser_letras_anchas)
         assert page.evaluate(FALTAS) == [], ancho
 

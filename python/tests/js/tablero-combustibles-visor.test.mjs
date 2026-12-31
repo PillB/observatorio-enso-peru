@@ -168,3 +168,17 @@ test('«desde noviembre» conserva sus tarjetas y dice que de ese día no hay co
   assert.deepEqual(nota(DOC, 'tipo-glp', 'temporada').lineas.filter(([t]) => t === 'Lo que falta').length, 1);
   assert.deepEqual(nota(DOC, 'tipo-glp', 'semana').lineas.filter(([t]) => t === 'Lo que falta').length, 0);
 });
+
+test('sin precio del país queda el del departamento, sin comparación ni color', () => {
+  const doc = llega((d) => { delete d.fotos[CORTE].PE.glp; d.serie.glp.PE = d.serie.glp.PE.map(() => null); });
+  assert.ok(M.precioDe(doc, 'glp', '04').v > 0);
+  assert.equal(M.contraElPais(doc, 'glp', '04'), null);
+  assert.equal(M.capaPais(doc, { q: 'glp', medida: 'precio', periodo: 'semana' }, '04').deptos.has('04'), false);
+  assert.ok(nota(doc, 'tipo-glp', 'semana'));
+});
+
+test('una fecha que no existe, un precio escrito como texto o un conteo con decimales no pasan', () => {
+  assert.throws(() => llega((d) => { d.extraido = '2027-02-30'; }));
+  assert.throws(() => llega((d) => { d.fotos[CORTE]['04'].glp[0] = '10.59'; }));
+  assert.throws(() => llega((d) => { d.fotos[CORTE]['04'].glp[1] = 5.5; }));
+});

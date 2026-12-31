@@ -46,3 +46,8 @@ Pedido de nuestro equipo, 31 de diciembre de 2026: el visor de combustibles, com
 * **El menú se cortaba** desde 1440 px con siete pestañas y los cinco botones (4 pruebas de `test_tablero_pedido.py` y una de `test_tablero_pantallas.py`). Ahora el menú no se encoge: cede la franja de arriba, que sabe partirse en dos renglones. `test_con_todas_las_pestanas_y_botones_el_menu_no_se_corta` lo mide de 1280 a 1920 px, con las dos letras.
 * **La raya que dice «hay más abajo» podía no verse.** Un separador de 1 px, si caía justo encima, la tapaba entera. Pasaba también sin esta pestaña. La raya mide ahora 2 px, y una prueba corre el pie de la caja píxel por píxel.
 * **«Desde noviembre» no tiene conteo del 4 de noviembre,** y la regla de 11 establecimientos «en las dos fechas» no se puede comprobar ahí. La tarjeta se conserva, y la página, la nota y la guía lo dicen.
+
+## Seguimiento, después de unir la pestaña
+
+* De la propuesta de #575 se toman las validaciones de fecha, precio y conteo, y el caso sin precio del país: queda el del departamento, sin comparación ni color. No se toma la regla que vaciaba las seis tarjetas de «desde noviembre».
+* En «Indicadores», con sesión y letra ancha, el menú se cortaba 7 px de 1300 a 1390 px. La prueba mide ahora también 1300 y 1400.

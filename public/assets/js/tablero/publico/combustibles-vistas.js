@@ -16,7 +16,8 @@ const minuscula = (q) => (/^G[LN]/.test(NOMBRE[q]) && q !== 'gnv' ? NOMBRE[q] : 
 const sube = (x) => x !== null && x.v > 0;
 function elPais(doc, q, periodo) {
   const x = cambioDe(doc, q, 'PE', periodo);
-  return html`País: ${soles(precioDe(doc, q, 'PE').v)}${x ? html`, ${cambio(x.v)}` : ''}.`;
+  const pais = precioDe(doc, q, 'PE');
+  return !pais ? 'País: sin dato.' : html`País: ${soles(pais.v)}${x ? html`, ${cambio(x.v)}` : ''}.`;
 }
 /** Cuántos suben entre los que se pueden comparar: un alza de un solo lugar no es la de todo el país. */
 function cuantos(doc, q, periodo) {
@@ -49,7 +50,10 @@ const leyenda = (pide) => html`<ul class="tb-leyenda-m" aria-label="Leyenda del 
 function queMuestra({ doc, pide }) {
   const { q, medida, periodo } = pide;
   if (q === TODOS) return html`<b>El combustible que más subió en cada departamento.</b> Cambio en %, ${lapso(doc, periodo)}. Los demás salen al pasar el puntero.`;
-  if (medida === 'precio') return html`<b>${NOMBRE[q]}.</b> Soles por ${UNIDAD[q]}, al ${fechaCorta(corteDe(doc))}. El color compara con el país: ${soles(precioDe(doc, q, 'PE').v)}.`;
+  if (medida === 'precio') {
+    const pais = precioDe(doc, q, 'PE');
+    return html`<b>${NOMBRE[q]}.</b> Soles por ${UNIDAD[q]}, al ${fechaCorta(corteDe(doc))}. ${pais ? `El color compara con el país: ${soles(pais.v)}.` : 'Sin precio del país no hay color; los precios siguen en el cuadro.'}`;
+  }
   return html`<b>${NOMBRE[q]}.</b> Cambio en %, ${lapso(doc, periodo)}.`;
 }
 const MEDIDAS = [['cambio', 'Cambio'], ['precio', 'Precio']];

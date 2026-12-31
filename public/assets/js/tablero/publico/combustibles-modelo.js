@@ -39,7 +39,10 @@ export function cambioDe(doc, q, c, periodo) {
 }
 /** Vacío si las dos fechas traen el conteo. La serie de noviembre no lo trae: se dice, porque la regla de la tarjeta mira ahí solo el de hoy. */
 export const conteoQueFalta = (doc, periodo) => (doc.fotos[baseDe(doc, periodo)] ? '' : `Conteo de establecimientos: solo del ${fechaCorta(corteDe(doc))}; del ${fechaCorta(baseDe(doc, periodo))} no hay.`);
-export const contraElPais = (doc, q, c) => { const x = precioDe(doc, q, c); return x && Math.round(1000 * (x.v / precioDe(doc, q, 'PE').v - 1)) / 10; };
+export function contraElPais(doc, q, c) {
+  const local = precioDe(doc, q, c), pais = precioDe(doc, q, 'PE');
+  return local && pais ? Math.round(1000 * (local.v / pais.v - 1)) / 10 : null;
+}
 
 const deMayor = (a, b) => b.v - a.v;
 /** Los departamentos de un combustible, del que más subió al que más bajó. */
@@ -72,7 +75,7 @@ const PINTA = {
   },
   precio(doc, q, c) {
     const x = precioDe(doc, q, c), v = contraElPais(doc, q, c);
-    return x && { v, valor: soles(x.v).replace(/^S\/\s/, ''), dice: `${soles(x.v)}, ${pct(v, 1)} frente al país, ${x.n} establecimientos`, cortes: CORTES_PRECIO };
+    return x && v !== null && { v, valor: soles(x.v).replace(/^S\/\s/, ''), dice: `${soles(x.v)}, ${pct(v, 1)} frente al país, ${x.n} establecimientos`, cortes: CORTES_PRECIO };
   },
   todos(doc, q, c, periodo) {
     const l = enLugar(doc, c, periodo);

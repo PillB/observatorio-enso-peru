@@ -9,8 +9,8 @@ const FUENTES = ['precios', 'planta', 'boletin', 'existencias', 'referencia', 'p
 const RANGO = { regular: [10, 60], premium: [10, 60], diesel: [10, 60], glp: [3, 40], gnv: [0.8, 10], balon: [25, 120] };
 
 const exige = (bien, que) => { if (!bien) throw new Error(`visor.json no se puede usar: ${que}`); };
-const esFecha = (f) => typeof f === 'string' && FECHA.test(f) && !Number.isNaN(Date.parse(f));
-const esPrecio = (q, v) => v >= RANGO[q][0] && v <= RANGO[q][1];
+const esFecha = (f) => typeof f === 'string' && FECHA.test(f) && Number.isFinite(Date.parse(f)) && new Date(f).toISOString().slice(0, 10) === f;
+const esPrecio = (q, v) => Number.isFinite(v) && v >= RANGO[q][0] && v <= RANGO[q][1];
 const esLugar = (c) => c === 'PE' || Object.hasOwn(DEP_NAMES, c.slice(0, 2));
 const esProducto = (q) => PRODUCTOS.includes(q);
 
@@ -37,7 +37,7 @@ function foto(dia, lugares, minimo) {
   for (const [c, x] of Object.entries(lugares)) {
     for (const [q, [v, n]] of Object.entries(x)) {
       exige(esLugar(c) && esProducto(q) && esPrecio(q, v), `la foto del ${dia} trae algo imposible en «${c}»`);
-      exige(n >= minimo, `la foto del ${dia} publica «${c}» con ${n} establecimientos y el mínimo es ${minimo}`);
+      exige(Number.isInteger(n) && n >= minimo, `la foto del ${dia} publica «${c}» con ${n} establecimientos y el mínimo es ${minimo}`);
     }
   }
 }
@@ -62,7 +62,7 @@ function cuadros({ planta, abastecimiento, referencia, internacional }) {
 /** Devuelve el documento listo para dibujar, o falla diciendo qué le falta. */
 export function revisa(doc) {
   exige(doc?.schema === ESQUEMA, `vino con otro formato (${doc?.schema})`);
-  exige(['fuentes', 'fechas'].every((k) => Array.isArray(doc[k])) && doc.minimo >= 5, 'le faltan listas o el mínimo de establecimientos');
+  exige(['fuentes', 'fechas'].every((k) => Array.isArray(doc[k])) && Number.isInteger(doc.minimo) && doc.minimo >= 5, 'le faltan listas o el mínimo de establecimientos');
   fuentes(doc);
   series(doc);
   cuadros(doc);
