@@ -174,6 +174,10 @@ La medida es el mismo error de intervalos en escala logarítmica de arriba, y ca
 - **Se quedó corta** en octubre y noviembre de 2026. Con más casos por semana que en toda la historia, `sinPrecedente` lo dice.
 - **No se da** con menos de 500 casos por semana, ni si la fuente no trae las semanas que la regla usa.
 
+En el Tablero está en la ventana de los casos de dengue, con un botón para verla o no que cada navegador recuerda
+([`proyeccion-dengue.js`](../../public/assets/js/tablero/proyeccion-dengue.js)). Va primero el rango. Con diez días sin corte nuevo o con sus semanas ya pasadas, la
+ventana lo dice en vez de la cifra.
+
 Se sella con la lista de cada semana y se comprueba igual que ella. Si en las últimas doce semanas comprobadas acierta menos de 65 de cada 100, sale `den-proyeccion-fuera`.
 
 Los casos por semana de 2000 a 2025 son una adaptación de [OpenDengue](https://doi.org/10.1038/s41597-024-03120-7) y siguen con su licencia, CC BY-SA 4.0. Los de 2026 son de la sala del CDC.

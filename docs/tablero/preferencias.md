@@ -10,6 +10,7 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | Las dos pantallas | Plegar una sección a un lado: «Mapa», «Frente interno», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
 | «Cómo amaneció» | Cambiar el ancho de cada sección, o dar casi toda la pantalla a una o a dos ([ronda](../rondas/2026-12-29-ancho-de-las-secciones.md)) | Se arrastra el borde entre dos; o «Personalizar», «Ancho de las secciones» |
 | «Cómo amaneció», «Indicadores» y la sala | Mirar lo que suma desde el 1 de noviembre, el último mes, la última semana o solo hoy ([ronda](../rondas/2026-12-29-totales-por-periodo.md)) | Los botones de «Frente externo»; en la sala, el de abajo |
+| La ventana de los casos de dengue | Ver o no la proyección de las próximas semanas; de siempre se ve ([ronda](../rondas/2026-12-31-dengue-proyeccion-en-la-ventana.md)) | «Ver la proyección», en esa ventana |
 | Las dos pantallas y la sala | Ver una marca de color junto a cada número; de siempre no se ven ([ronda](../rondas/2026-12-29-sin-marcas-de-color.md)) | «Personalizar», «Marcas de color» |
 | Todo el Tablero, también la sala | Elegir uno de seis estilos y el modo claro, oscuro o según el equipo; de siempre, el del sitio ([ronda](../rondas/2026-12-30-estilos-a-elegir.md)) | «Personalizar», «Aspecto» |
 | Todo el tablero, también el ingreso | Agrandar la letra hasta el doble, más contraste, una letra que distingue mejor I, l y 1, más espacio y sin movimiento ([ronda](../rondas/2026-12-30-opciones-de-lectura.md)) | «Personalizar», «Lectura» |
@@ -26,7 +27,7 @@ lugar de «No cuadra». Una vista guardada antes se sigue leyendo: el lugar que 
 filas viejas se ignora. Lo que sigue en este documento sobre «No cuadra» y las doce filas explica cómo se decidió entonces.
 
 Cada cambio se ve al momento y se guarda solo en ese navegador. «Deshacer estos cambios» vuelve a como estaba al abrir la
-ventana; «Volver a la vista original» borra todo menos las fórmulas, el periodo y lo elegido en «Lectura», y también queda borrado si se vuelve a mano.
+ventana; «Volver a la vista original» borra todo menos las fórmulas, el periodo, la proyección del dengue y lo elegido en «Lectura», y también queda borrado si se vuelve a mano.
 
 **Lo que se gana al plegar.** Con el mapa plegado, los cinco temas pasan a ocupar casi el doble y sus números se leen de más lejos. La
 tira del mapa nombra los tres departamentos donde coinciden más temas. Una tira sin datos dice «s/d», nunca cero, y «Ninguna» solo de lo que sí llegó: la del mapa
