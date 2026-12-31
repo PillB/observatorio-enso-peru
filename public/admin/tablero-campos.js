@@ -6,6 +6,7 @@
 // que los dos validadores den el mismo veredicto sobre miles de registros dañados.
 //
 // Este archivo es público, como todo el sitio: aquí no va ningún dato interno, solo los nombres de las preguntas.
+import { TEMAS_INTERNOS } from '../assets/js/tablero/indicadores-base.js';
 import { temaEscrito } from '../assets/js/tablero/tema-escrito.js';
 
 const op = (...pares) => pares.map(([id, etiqueta]) => ({ id, etiqueta }));
@@ -178,6 +179,19 @@ export const TIPOS = {
       { id: 'vigenteHasta', etiqueta: 'Vale hasta', tipo: 'utc' },
     ],
   },
+  // Un total del frente interno, escrito directamente. `serie`: cada hora es un valor propio, y repetir el de antes también informa.
+  indicador: {
+    titulo: 'Frente interno: indicadores', libre: true, sinNota: true, serie: true,
+    campos: [
+      { id: 'tema', etiqueta: 'Tema', tipo: 'opcion', opciones: TEMAS_INTERNOS.map(({ id, nombre }) => ({ id, etiqueta: nombre })) },
+      { id: 'nombre', etiqueta: 'Indicador', tipo: 'texto', min: 3, max: 80 },
+      { id: 'valor', etiqueta: 'Valor', tipo: 'numero', nulo: true },
+      { id: 'unidad', etiqueta: 'Unidad (opcional)', tipo: 'texto', min: 1, max: 20, nulo: true },
+      { id: 'sentido', etiqueta: 'Si sube', tipo: 'opcion', opciones: op(['peor', 'Empeora'], ['mejor', 'Mejora'], ['neutro', 'Ni una ni otra']) },
+      { id: 'comentario', etiqueta: 'Comentario (opcional)', tipo: 'texto', min: 1, max: 280, nulo: true },
+      { id: 'visible', etiqueta: 'Se ve en el tablero', tipo: 'booleano' },
+    ],
+  },
 };
 
 export const NOMBRES = Object.keys(TIPOS);
@@ -322,8 +336,10 @@ function reglasExterno(r) {
 const diaLima = (utc) => new Date(Date.parse(utc) - 5 * 3600e3).toISOString().slice(0, 10);
 const reglasInspeccion = (r) => (r.fecha > diaLima(r.corte) ? [falla('fecha', 'La visita no puede ser posterior a la hora del dato.')] : []);
 
+const reglasIndicador = (r) => (r.nota === '' ? [] : [falla('nota', 'Un indicador lleva comentario, no nota.')]);
+
 const REGLAS = {
-  sede: reglasSede, continuidad: reglasContinuidad, salud_personal: reglasSalud, registro_externo: reglasExterno, inspeccion: reglasInspeccion,
+  indicador: reglasIndicador, sede: reglasSede, continuidad: reglasContinuidad, salud_personal: reglasSalud, registro_externo: reglasExterno, inspeccion: reglasInspeccion,
 };
 
 const FECHAS = new Set(['utc', 'dia']);

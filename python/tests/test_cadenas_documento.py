@@ -9,7 +9,9 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from enso.cadenas import documento as d
+pytest.importorskip("numpy")
+
+from enso.cadenas import documento as d  # noqa: E402
 
 AHORA = datetime(2026, 12, 31, 15, tzinfo=timezone.utc)
 LUNES = date(2026, 12, 21)
@@ -45,17 +47,30 @@ def test_la_semana_va_de_lunes_a_domingo():
     assert [d.lunes(date(2026, 12, n)) for n in (20, 21, 27, 28)] == [date(2026, 12, 14), LUNES, LUNES, date(2026, 12, 28)]
 
 
-def test_una_semana_con_un_dia_sin_reportar_no_se_lee_como_una_caida():
-    siete = {LUNES + timedelta(days=n): 10.0 for n in range(7)}
-    seis = {k: v for k, v in siete.items() if k != LUNES + timedelta(days=2)}
-    assert d.semanas(siete, 7, sum) == {LUNES: 70.0}
-    assert d.semanas(seis, 7, sum) == {LUNES: None}
-    assert d.semanas({**siete, LUNES + timedelta(days=2): 0.0}, 7, sum) == {LUNES: 60.0}, "un cero reportado sí cuenta"
+def _entera(dia, valor=10.0):
+    return {dia + timedelta(days=n): valor for n in range(7)}
+
+
+def test_a_la_pantalla_no_van_toneladas_completadas():
+    """Una semana entera antes, para que la regla sepa cuánto pesa cada día: con seis de siete, los modelos la completan a 70 y la pantalla no."""
+    antes, hueco = _entera(LUNES - d.SEMANA), LUNES + timedelta(days=2)
+    seis = {**antes, **{k: v for k, v in _entera(LUNES).items() if k != hueco}}
+    assert d.semanas({**antes, **_entera(LUNES)}, "ingreso", 7) == {LUNES - d.SEMANA: 70.0, LUNES: 70.0}
+    assert d.semanas(seis, "ingreso")[LUNES] == pytest.approx(70.0)
+    assert d.semanas(seis, "ingreso", 7)[LUNES] is None
+    assert d.semanas({**seis, hueco: 0.0}, "ingreso", 7)[LUNES] == 60.0, "un cero reportado sí cuenta"
+
+
+def test_el_precio_es_el_de_los_modelos():
+    """De lunes a sábado y con tres días o más: el domingo la fuente repite el sábado."""
+    assert d.semanas({**_entera(LUNES, 2.0), LUNES + timedelta(days=6): 90.0}, "precio-mayor") == {LUNES: 2.0}
+    dos = {LUNES: 2.0, LUNES + timedelta(days=1): 2.0}
+    assert d.semanas(dos, "precio-mayor") == {LUNES: None}
 
 
 def test_una_semana_entera_sin_reportar_sale_como_hueco_y_no_desaparece():
-    lejos = {**{LUNES + timedelta(days=n): 1.0 for n in range(7)}, **{LUNES + timedelta(days=14 + n): 1.0 for n in range(7)}}
-    assert d.semanas(lejos, 7, sum) == {LUNES: 7.0, LUNES + d.SEMANA: None, LUNES + 2 * d.SEMANA: 7.0}
+    lejos = {**_entera(LUNES, 1.0), **_entera(LUNES + 2 * d.SEMANA, 1.0)}
+    assert d.semanas(lejos, "ingreso", 7) == {LUNES: 7.0, LUNES + d.SEMANA: None, LUNES + 2 * d.SEMANA: 7.0}
 
 
 def test_lo_usual_mira_la_misma_epoca_y_pide_tres_anios():
@@ -110,3 +125,22 @@ def test_lo_que_arma_pasa_la_revision_de_la_pagina_y_lo_danado_no(carpeta, tmp_p
     doc["aportes"][0]["sinExplicar"] = 0
     ruta.write_text(json.dumps(doc), encoding="utf-8")
     assert d.revisa(ruta).startswith("K6: los aportes a «abasto-papa» suman 0.00")
+
+
+def test_lo_que_entrega_un_equipo_ocupa_su_lugar_y_deja_lo_demas(carpeta, tmp_path):
+    doc, partes = d.arma(carpeta, date(2026, 12, 27), AHORA), tmp_path / "partes"
+    partes.mkdir()
+    medido = {"de": "lluvia", "a": "abasto-papa", "evidencia": "asociacion"}
+    (partes / "efectos.json").write_text(json.dumps({"enlaces": [medido]}), encoding="utf-8")
+    (partes / "pronosticos.json").write_text(json.dumps({"pronosticos": [{"nodo": "precio-papa"}], "examen": {"mejora": 7}}), encoding="utf-8")
+    sale = d.con_partes(doc, partes)
+    assert [e for e in sale["enlaces"] if (e["de"], e["a"]) == ("lluvia", "abasto-papa")] == [medido]
+    assert len(sale["enlaces"]) == len(doc["enlaces"]) == 20 and sale["nodos"] == doc["nodos"]
+    assert sale["pronosticos"] == [{"nodo": "precio-papa"}] and sale["examen"] == {"mejora": 7}
+    assert doc["pronosticos"] == [] and doc["examen"] is None, "el de partida no cambia"
+
+
+@pytest.mark.parametrize("parte, dice", [({"enlace": []}, "enlace, que no es"), ({"pronosticos": [{"nodo": "a"}, {"nodo": "a"}]}, "repite algo en «pronosticos»")])
+def test_una_entrega_que_no_se_entiende_dice_de_quien_es(carpeta, parte, dice):
+    with pytest.raises(ValueError, match=f"efectos.json (trae|repite).*{dice.split('repite ')[-1]}"):
+        d.une(d.arma(carpeta, date(2026, 12, 27), AHORA), parte, "efectos.json")
