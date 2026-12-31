@@ -179,12 +179,14 @@ const flechaDe = (x, m, { variacion, cambio, pct, frente }) => (variacion ? { de
 const suNombre = (x, nombre, p) => ({ ...nombre, ...(x.id === 'dengue' && { lejos: 'dengue', ...(p.id === 'temporada' && DENGUE_DESDE_NOV) }) });
 const susTipos = (x, filas, tramo) => ({ desdeNov: '', enSemana: '', suma: null, tipos: tiposDe(x.id, deSalud(filas), tramo.valor, tramo) });
 const delHecho = ({ h, tramo }) => ({ minimo: Boolean(h?.minimo || tramo.minimo), ...(h && { certeza: 'ocurre' }) });
+/** Una semana atrasada lo sigue diciendo en un periodo, y sin flecha: lo que cambió es de otra fecha. */
+const atrasada = (x) => (x.boletin && x.viejo ? { viejo: true, hasta: x.hasta } : {});
 function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
     ...x, ...susTipos(x, filas, tramo), corto: undefined, ...suNombre(x, nombre, p), variacion, ...delHecho(cuenta), deHoy: x, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
     largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
-    cambio: flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
+    ...atrasada(x), cambio: x.boletin && x.viejo ? null : flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
 }
 // --- Lo del COEN -----------------------------------------------------------------------------------------------------------------
