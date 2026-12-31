@@ -10,7 +10,10 @@ probar otras rutas y dejar la mejor funcionando, con mensajes claros cuando fall
 | R2 | Rutas comparadas, abajo | Sin prueba: es una comparación |
 | R3 | Las dos listas entran al registro. Si GitHub no las alcanza, las pide el recolector del Perú, que lee el registro cada noche: ese equipo no se actualiza | `test_si_github_no_las_alcanza_las_pide_el_recolector_del_peru_y_nunca_el_detalle` |
 | R4 | `python/enso/vias_puntos.py` lee las dos. Con las respuestas reales del 30 de diciembre: 204 puntos de Provías (14 interrumpidos, 162 restringidos, 20 por confirmar y 8 normales) y 163 del MTC (17, 140 y 6 normales), ninguno ilegible | `test_cada_punto_sale_con_su_estado_y_su_lugar` |
-| R5 | `probe-sources.yml` acepta «solo»: medir una fuente nueva obligaba a pedirles otra vez a las 234 | `test_se_puede_medir_solo_una_fuente_y_un_nombre_mal_escrito_no_pasa_por_medido` |
+| R5 | Equipo rojo, abajo | Las pruebas que se nombran |
+| R6 | `probe-sources.yml` acepta «solo»: medir una fuente nueva obligaba a pedirles otra vez a todas | `test_se_puede_medir_solo_una_fuente_y_un_nombre_mal_escrito_no_pasa_por_medido` |
+| R7 | Lo que hacía falta decir: el motivo trae cuántos puntos llegaron y cuántos se esperaban, o cuántos no se pudieron leer | `test_si_cambia_de_forma_se_dice_y_no_se_cuenta_lo_que_quedo` |
+| R8 | `docs/arquitectura.md`, `docs/infraestructura.md` y las dos entradas de `registry/candidatas.json` | Sin prueba: es documentación |
 
 ## Rutas comparadas
 

@@ -298,13 +298,12 @@ def _vias_entries() -> list[Entry]:
     from . import vias_puntos as V
 
     return [Entry(id=id_, group="vias", name=name, institution=inst, url=url, expect="json", method="hidden-api", kind="dataset",
-                  home=V.PAGINAS[url], parser=f"enso.vias_puntos:{lee}", notes=notes)
-            for id_, inst, name, url, lee, notes in (
+                  home=V.PAGINAS[url], notes=f"{notes}; la lee enso.vias_puntos, aún sin mostrarse en el tablero")
+            for id_, inst, name, url, notes in (
                 ("provias-emergencias-viales", "Provías Nacional", "Emergencias en las vías nacionales: lugar, kilómetro y estado del paso",
-                 V.PROVIAS, "lee_provias", "la lista que carga su mapa; no trae el código de la vía; aún no se muestra en el tablero"),
-                ("mtc-eventos-viales", "MTC", "Eventos en las vías: lugar y estado", V.MTC, "lee_mtc",
-                 "la lista que carga su mapa; no trae fecha ni vía, y el detalle de cada evento no se pide porque trae nombres y correos; "
-                 "aún no se muestra en el tablero"))]
+                 V.PROVIAS, "la lista que carga su mapa; no trae el código de la vía"),
+                ("mtc-eventos-viales", "MTC", "Eventos en las vías: lugar y estado", V.MTC,
+                 "la lista que carga su mapa; no trae fecha ni vía, y el detalle de cada evento no se pide porque trae nombres y correos"))]
 
 
 #: Servidores con archivos de desastres pasados (pestaña «Memoria de desastres») que no responden fuera del Perú:

@@ -363,7 +363,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=registry.REACHABILITY)
     a = ap.parse_args(argv)
     reg = registry.build(reach={})
-    every, urls = _direcciones(reg, a.only or [])
+    every, urls = _direcciones(reg, [] if a.no_probe else a.only or [])
     data = json.loads(a.out.read_text(encoding="utf-8")) if a.out.exists() else {"urls": {}}
     data["urls"] = {u: registry._groups(e) for u, e in data.get("urls", {}).items()}
     measured = {} if a.no_probe else probe(urls, a.vantage, expect=_expects(reg))
