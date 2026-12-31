@@ -21,16 +21,25 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 | `juntos` | Pares que podrían potenciarse: cuánto más pesan juntos que por separado |
 | `aportes` | De un cambio que ya pasó, cuánto puso cada causa probada y cuánto queda sin explicar. Si dos se potencian, su extra es una parte más, con `de` y `con` |
 | `pronosticos` | Las semanas que vienen, con rangos, la referencia simple y cuánto acertó en la prueba |
-| `respuestas` | Para «qué pasaría si»: la curva por semana en cinco niveles o más |
+| `respuestas` | Para «qué pasaría si»: la curva por semana en cinco niveles o más, y si sale de un efecto medido aquí o de un estudio |
 
 ## Qué se sabe de cada vínculo
 
 | `evidencia` | Qué pide | Qué puede decir su frase |
 |---|---|---|
-| `efecto` | 8 episodios separados o más, pasar todas sus pruebas y la firma de quien lo revisó aparte | «sube», «baja», «empuja» |
-| `asociacion` | 4 episodios o más y una cifra con sus rangos | «suele ir con». Un verbo de causa detiene el dibujo |
+| `efecto` | 8 episodios separados o más, un rango de 95 % que deja fuera el cero, [sus nueve pruebas](#las-pruebas-de-un-efecto) y la firma de quien lo revisó aparte | «sube», «baja», «empuja» |
+| `asociacion` | 4 episodios o más y una cifra con sus rangos | Tiene que decir «suele», «van juntos», «coinciden» o «a la vez». Un verbo de causa detiene el dibujo |
 | `estudio` | La cita y su enlace | «según…» |
 | `sin-dato` | Nada, y no trae cifra | Que no se puede medir todavía |
+
+### Las pruebas de un efecto
+
+Cada una va con su número en [la validación](validacion.md), qué se miró y si pasó (`true`, `false`, o `null` si no dice nada). Un efecto con una prueba inventada, repetida o
+que falta no se dibuja.
+
+| Tienen que pasar | Tienen que estar, y si no pasan la pantalla lo dice |
+|---|---|
+| `E1` episodios separados · `E2` antes de la causa no pasa nada · `E3` lo que no debe moverse no se mueve · `E4` al azar no sale · `E5` no depende de un caso · `E6` dos caminos dan lo mismo · `E9` corregido por todos los vínculos probados | `E7` qué tan fuerte tendría que ser una causa escondida · `E8` si lo calculado sin 2026 acierta 2026 |
 
 ## Las reglas
 
@@ -39,12 +48,12 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 | K1 | Otro esquema, una lista que falta, o un documento que no dice si sus cifras son de ejemplo |
 | K2 | Un hueco sin motivo, una fecha que no existe, una serie desordenada o con días posteriores a los datos |
 | K3 | Un vínculo que dice más de lo que probó, o une algo que no está |
-| K4 | Rangos en desorden, o un signo que su cifra contradice |
-| K5 | Una frase de causa sobre algo que solo va junto, o un estudio que no se dice |
+| K4 | Rangos en desorden, un efecto que no se distingue de cero, o un signo que su cifra contradice |
+| K5 | Una frase de causa sobre algo que solo va junto, una que no dice que solo va junto, o un estudio que no se dice |
 | K6 | Aportes que no suman el cambio, o de una causa no probada hacia ese mismo nodo |
-| K7 | Un pronóstico dado por publicable sin haber ganado su lugar ([abajo](#cuándo-se-publica-un-pronóstico)) o sin firma |
-| K8 | Un «qué pasaría» de un vínculo no probado ni publicado, o con valores que nunca se vieron |
-| K9 | «Se potencian» cuando el rango incluye el cero o con menos de 8 episodios, y también callarlo cuando es claro |
+| K7 | Un pronóstico dado por publicable sin haber ganado su lugar ([abajo](#cuándo-se-publica-un-pronóstico)) o sin firma, o hecho con datos de más de 14 días antes que los de la página |
+| K8 | Un «qué pasaría» de un vínculo no probado ni publicado, que no dice de cuál de los dos sale, o con valores que nunca se vieron |
+| K9 | «Se potencian» si el extra no se distingue de cero en unidades **y** en porcentaje, con menos de 8 episodios, sin las pruebas o sin firma. Y también callarlo sin decir por qué cuando el rango lo distingue |
 
 ## Cuándo se publica un pronóstico
 
@@ -53,15 +62,16 @@ vez, por alguien que no los hizo, con las de 2024 a 2026.
 
 | Clase | Qué pide |
 |---|---|
-| `modelo` | En el examen de todos los alimentos juntos: 100 fechas o más, 5 % menos de error que la mejor referencia simple, con un rango de 95 % que deja fuera el cero, y una banda de 80 % que contiene de 75 a 85 de cada 100 valores. En ese alimento: menos error, y de 70 a 90. En semanas de crisis: 65 o más |
+| `modelo` | En el examen de todos los alimentos juntos: 104 fechas o más (dos años enteros), 5 % menos de error que la referencia simple elegida de antemano, con un rango de 95 % que deja fuera el cero; menos error que **cada** referencia simple; una banda de 80 % que contiene de 75 a 85 de cada 100 valores; y no estar frenado por la emergencia de ahora (25 % más de error, o seguro que más). En ese alimento: menos error, y de 70 a 90. En semanas de crisis: 65 o más |
 | `simple` | Repetir el último precio, u otra regla de una línea. No promete mejora: pide que su margen sea cierto. Va cuando ningún modelo le gana |
 
-**Por qué 100 fechas.** Con 26, una banda perfecta de 80 % cae entre 75 y 85 solo 54 de cada 100 veces; con 156, 89 (cuenta binomial, con semanas independientes: en la
-práctica es menos). Un examen corto rechaza lo bueno y deja pasar lo malo.
+**Por qué dos años.** Con 26 fechas, una banda perfecta de 80 % cae entre 75 y 85 solo 54 de cada 100 veces; con 156, 89 (cuenta binomial, con semanas independientes). Un examen corto rechaza lo bueno y deja pasar lo malo.
 
 ## Lo que se paga
 
 * La regla de los verbos (K5) mira palabras, no el sentido: una frase de causa escrita con otras palabras pasa. Las frases las revisa además una persona o un agente aparte.
+* `E8` puede fallar y el efecto se dibuja igual, con esa falla a la vista. La lluvia de 2026 solo existe medida por satélite, y ese satélite ve 30 de cada 100 semanas muy lluviosas de las
+  que ven los pluviómetros: exigir que pase confundiría un efecto que no se repite con una lluvia mal medida.
 * Un vínculo probado solo hacia un nodo no aporta a otro, aunque esté más adelante en la cadena. La parte sin explicar sale más grande; se prefiere a sumar un camino que nadie midió.
 * Un «qué pasaría» no pasa de lo ya visto. Si esta temporada supera lo visto desde 2019, la pantalla dirá que no lo sabe.
 
@@ -70,5 +80,6 @@ práctica es menos). Un examen corto rechaza lo bueno y deja pasar lo malo.
 1. **Una segunda revisión en Python daría dos reglas que se separan.** `Fixed:` quien publica llama a la misma de la página (`cadenas-documento.test.mjs`).
 2. **Un pronóstico bueno en promedio puede fallar justo en las semanas malas.** `Fixed:` esas semanas llevan su propia cobertura y en cuántos episodios se vio (`cadenas-documento.test.mjs`).
 3. **Con 100 fechas seguidas, las semanas vecinas repiten información.** `Gap:` el rango de la mejora viene de remuestrear bloques de ocho semanas o más; el documento no lo declara y se confía en la firma.
-4. **Un efecto con rango que incluye el cero podría dibujarse como flecha fuerte.** `Gap:` queda para la pantalla: tiene que verse como «no se distingue de cero».
-5. **Un vínculo real y sin datos desaparecería.** `Fixed:` `sin-dato` existe para dibujarlo sin cifra (`cadenas-documento.test.mjs`).
+4. **Un efecto con rango que incluye el cero podría dibujarse como flecha fuerte.** `Fixed:` ya no puede llamarse efecto (`cadenas-documento.test.mjs`).
+5. **Quien arma el documento podría escribir «pasa» sin haber corrido nada.** `Gap:` el documento no lo puede saber. La firma la pone quien valida, con el programa que la produjo.
+6. **Un vínculo real y sin datos desaparecería.** `Fixed:` `sin-dato` existe para dibujarlo sin cifra (`cadenas-documento.test.mjs`).
