@@ -143,16 +143,18 @@ const flechaDe = (x, m, { variacion, cambio, pct, frente }) => (variacion ? { de
 const suNombre = (x, nombre, p) => ({ ...nombre, ...(x.id === 'dengue' && { lejos: 'dengue', ...(p.id === 'temporada' && DENGUE_DESDE_NOV) }) });
 const susTipos = (x, filas, tramo) => ({ desdeNov: '', enSemana: '', suma: null, tipos: tiposDe(x.id, deSalud(filas), tramo.valor, tramo) });
 const delHecho = ({ h, tramo }) => ({ minimo: Boolean(h?.minimo || tramo.minimo), ...(h && { certeza: 'ocurre' }) });
+/** El del dengue es el de su última semana completa. Con el dato atrasado no hay aumento, en ningún periodo: diría que sigue subiendo lo que ya no se sabe. */
+const suAumento = (x, variacion) => (x.id === 'dengue' && !x.viejo ? deLaSemana(variacion) : null);
 function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
-    ...x, ...susTipos(x, filas, tramo), corto: undefined, ...suNombre(x, nombre, p), variacion, aumento: x.id === 'dengue' ? deLaSemana(variacion) : null, ...delHecho(cuenta), deHoy: x, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
+    ...x, ...susTipos(x, filas, tramo), corto: undefined, ...suNombre(x, nombre, p), variacion, aumento: suAumento(x, variacion), ...delHecho(cuenta), deHoy: x, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
     largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, m, filas, p), fallecidos: fallecidosEn(x, filas, p),
     cambio: flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
 }
 /** En «Hoy», el dengue lleva el mismo aumento que en los periodos: el de su última semana completa. */
-const conSuSemana = (x, filas) => (x.id === 'dengue' && x.hay && !x.viejo ? { ...x, aumento: deLaSemana(variacionPais(medidaDe('dengue-se'), filas)) } : x);
+const conSuSemana = (x, filas) => (x.id === 'dengue' && x.hay ? { ...x, aumento: suAumento(x, variacionPais(medidaDe('dengue-se'), filas)) } : x);
 /** Un número en el periodo. El que no se suma ni se promedia (los avisos, los ríos, lo del COEN) queda como hoy. */
 export function numeroEn(x, filas, periodo) {
   const de = x.deHoy || x;

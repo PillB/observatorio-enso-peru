@@ -203,13 +203,20 @@ def test_las_muertes_desde_noviembre_solo_se_dan_en_dengue():
     assert "leptospirosis-a-hoy-muertes:PE" not in con("leptospirosis")
 
 
-def _con_cortes(guardados: list[tuple[str, int, str]], valor: int = 216741, corte: str = "2026-12-30") -> list[dict]:
+def _hora(corte: str) -> str:
+    """Sin hora, el corte es de la sala diaria: las 08:00 de Lima."""
+    return corte if "T" in corte else f"{corte}T13:00:00Z"
+
+
+def _con_avisos(guardados: list[tuple[str, int, str]], valor: int = 216741, corte: str = "2026-12-30") -> tuple[list[dict], list[str]]:
     """La fila del año de hoy y, en ``estado``, lo que las mañanas dejaron: (mañana, valor, corte)."""
-    fila = {"id": "dengue-casos:PE", "nombre": "Casos de dengue de 2026", "valor": valor, "datosHasta": f"{corte}T13:00:00Z", "anterior": 1, "estado": "vigente"}
-    estado = {"cortes": {dia: {"dengue-casos:PE": [n, f"{c}T13:00:00Z"]} for dia, n, c in guardados}}
-    filas = [fila]
-    ext_a_hoy.corte_anterior(estado, filas)
-    return filas[1:]
+    filas = [{"id": "dengue-casos:PE", "nombre": "Casos de dengue de 2026", "valor": valor, "datosHasta": _hora(corte), "anterior": 1, "estado": "vigente"}]
+    avisos = ext_a_hoy.corte_anterior({"cortes": {dia: {"dengue-casos:PE": [n, _hora(c)]} for dia, n, c in guardados}}, filas)
+    return filas[1:], avisos
+
+
+def _con_cortes(*datos, **otros) -> list[dict]:
+    return _con_avisos(*datos, **otros)[0]
 
 
 def test_el_corte_anterior_es_el_ultimo_distinto_y_no_el_de_ayer_a_las_07():
@@ -227,15 +234,87 @@ def test_un_domingo_sin_corte_nuevo_se_compara_con_el_ultimo_distinto():
 @pytest.mark.parametrize("guardados, valor, por_que", [
     ([], 216741, "todavía no hay mañanas guardadas"),
     ([("2026-12-30", 216741, "2026-12-30")], 216741, "solo está el mismo corte"),
-    ([("2026-12-30", 216738, "2026-12-29")], 216741, "3 personas se podrían reconocer"),
-    ([("2026-12-30", 216741, "2026-12-29")], 400, "en enero la sala vuelve a empezar"),
+    ([("2026-12-30", 216740, "2026-12-29")], 216741, "1 persona se podría reconocer"),
+    ([("2026-12-30", 216737, "2026-12-29")], 216741, "4 también"),
+    ([("2026-12-30", 216745, "2026-12-29")], 216741, "y 4 menos"),
 ])
 def test_sin_un_corte_que_se_pueda_comparar_no_hay_fila(guardados, valor, por_que):
     assert _con_cortes(guardados, valor) == [], por_que
 
 
-def test_un_total_que_no_se_movio_o_que_se_corrigio_si_sale():
-    assert [_con_cortes([("2026-12-30", n, "2026-12-29")])[0]["valor"] for n in (216741, 217000)] == [216741, 217000]
+def test_un_total_que_no_se_movio_que_subio_5_o_que_bajo_poco_si_sale():
+    for antes in (216741, 216736, 217000):
+        [x], avisos = _con_avisos([("2026-12-30", antes, "2026-12-29")])
+        assert (x["valor"], avisos) == (antes, [])
+
+
+CAIDO = [("2026-12-29", 211492, "2026-12-28"), ("2026-12-30", 150000, "2026-12-29")]
+
+
+@pytest.mark.parametrize("cae_a", [207000, 150000, 400])
+def test_un_total_que_cae_no_da_un_aumento_y_se_avisa(cae_a):
+    """A la tabla le puede faltar un departamento grande. Ni «▼ 29 %» ni «la fuente corrigió su total»: nadie sabe cuál de las dos cosas pasó."""
+    filas, [aviso] = _con_avisos([("2026-12-29", 211492, "2026-12-28")], cae_a, "2026-12-29")
+    assert filas == []
+    assert "dengue bajó de 211492 a " + str(cae_a) in aviso and "2026-12-28" in aviso and "2026-12-29" in aviso
+
+
+def test_la_vuelta_a_lo_normal_no_se_lee_como_un_salto_y_al_dia_siguiente_todo_sigue():
+    assert _con_avisos(CAIDO) == ([], []), "de 150 000 a 216 741 serían «▲ 44 %» en un día"
+    [x] = _con_cortes([*CAIDO, ("2026-12-31", 216741, "2026-12-30")], 219000, "2026-12-31")
+    assert (x["valor"], x["datosHasta"][:10]) == (216741, "2026-12-30")
+
+
+def test_en_enero_la_sala_vuelve_a_empezar_sin_aviso_y_al_segundo_corte_ya_compara():
+    diciembre = ("2027-01-04", 217000, "2026-12-31")
+    assert _con_avisos([diciembre], 100000, "2027-01-04") == ([], [])
+    assert len(_con_avisos([diciembre], 120000, "2027-01-04")[1]) == 1, "con más de la mitad no es un año nuevo"
+    assert _con_avisos([diciembre], 1500, "2027-01-04") == ([], [])
+    [x], avisos = _con_avisos([diciembre, ("2027-01-05", 1500, "2027-01-04")], 2100, "2027-01-05")
+    assert (x["valor"], avisos) == (1500, [])
+
+
+def test_los_dos_cortes_son_de_la_misma_sala():
+    """La semanal corta al terminar el sábado y no cuenta igual que la diaria: 3 % de diferencia entre salas no son casos nuevos."""
+    semanal = "2026-12-20T04:59:59Z"
+    assert _con_cortes([("2026-12-29", 205000, semanal)]) == []
+    [x] = _con_cortes([("2026-12-28", 211492, "2026-12-18"), ("2026-12-29", 205000, semanal)])
+    assert x["valor"] == 211492
+    [x] = _con_cortes([("2026-12-20", 190000, "2026-12-13T04:59:59Z"), ("2026-12-21", 199000, "2026-12-18")], 205000, semanal)
+    assert (x["valor"], "del 12/12" in x["nombre"]) == (190000, True), "el sábado terminó en Lima, aunque en UTC ya era domingo"
+
+
+def _corre_diaria(cruda: bytes, estado: dict):
+    return ext_diaria.lee(Contexto(desde_iso(AHORA), lambda *_: cruda, estado), "dengue")
+
+
+@pytest.mark.parametrize("quien", ["PIURA", "LORETO"])
+def test_una_tabla_sin_un_departamento_que_tenia_casos_no_se_usa(quien):
+    """La tabla omite al que no tiene casos: uno que falta por error quedaría en cero, y el país con menos, sin que nada lo diga."""
+    def sin_el(d):
+        datos = d["tablas"]["casos"]["datos"]
+        n = datos["Departamento"].index(quien)
+        for columna in datos.values():
+            del columna[n]
+    estado: dict = {}
+    entera, _ = _corre_diaria(RESPUESTAS["cdc-diaria-dengue"], estado)
+    del estado["cdc-diaria-dengue"]["leido"]  # ya toca releer
+    [(_, mala)] = alterada("cdc-diaria-dengue", sin_el).items()
+    leida, avisos = _corre_diaria(json.dumps(mala).encode(), estado)
+    assert (leida.tablas, estado["cdc-diaria-dengue"]["tablas"]) == (entera.tablas, entera.tablas)
+    [dice] = [dice for codigo, dice in avisos if codigo == "tablero-fuente-caida"]
+    assert quien.capitalize() in dice and "ya no trae a" in dice
+
+
+def test_al_que_tenia_pocos_casos_o_en_un_anio_nuevo_si_se_le_cree():
+    lista = {"17": [19], "20": [500]}
+    diaria = lambda anio, **casos: ext_diaria.Diaria(date(anio, 1, 5), anio, {"casos": casos}, 0)  # noqa: E731
+    guardada = {"corte": "2026-12-30", "anio": 2026, "tablas": {"casos": lista}}
+    ext_diaria._comprueba_que_esten(diaria(2026, **{"17": [0], "20": [500]}), guardada)
+    ext_diaria._comprueba_que_esten(diaria(2027, **{"17": [0], "20": [0]}), guardada)
+    ext_diaria._comprueba_que_esten(diaria(2026, **{"17": [0], "20": [0]}), None)
+    with pytest.raises(FuenteCaida, match="Piura"):
+        ext_diaria._comprueba_que_esten(diaria(2026, **{"17": [0], "20": [0]}), guardada)
 
 
 def test_el_documento_de_la_corrida_trae_el_corte_anterior():
@@ -249,3 +328,13 @@ def test_el_documento_de_la_corrida_trae_el_corte_anterior():
     antes = (desde_iso(hoy["datosHasta"]) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
     fila = corre({"cortes": {antes[:10]: {"dengue-casos:PE": [hoy["valor"] - 5000, antes]}}})["dengue-casos-antes:PE"]
     assert (fila["valor"], fila["datosHasta"]) == (hoy["valor"] - 5000, antes)
+
+
+def test_la_corrida_avisa_que_el_total_cayo():
+    def pedir(clave, _url):
+        return RESPUESTAS["cdc-diaria-dengue"] if clave == "cdc-diaria-dengue" else (_ for _ in ()).throw(FuenteCaida("no respondió"))
+    antes = "2026-12-20T13:00:00Z"
+    estado = {"cortes": {"2026-12-20": {"dengue-casos:PE": [9_000_000, antes]}}}
+    doc, eventos, *_ = externo.documento(Contexto(desde_iso(AHORA), pedir, estado), desde_iso(AHORA), [x for x in externo.LECTORES if x[0].id == "cdc-dengue"])
+    assert "dengue-casos-antes:PE" not in {i["id"] for i in doc["indicadores"]}
+    assert [e for e in eventos if "tablero-total-cayo" in str(e)]

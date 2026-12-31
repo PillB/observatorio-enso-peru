@@ -38,10 +38,12 @@ La tarjeta del dengue dice hasta qué día llega cada total y cuánto aumentó. 
 | Total | Contra qué se compara | Qué cuenta |
 |---|---|---|
 | Acumulado del año | El corte anterior de la sala (`dengue-casos-antes:PE`), que se guarda en cada corrida: el lunes, el del viernes | Los casos **notificados** entre los dos cortes. No son los que enfermaron ese día: muchos son de semanas anteriores |
-| Desde el 1 de noviembre | Su última semana completa contra la anterior | Los casos según la semana en que empezaron los síntomas |
+| Desde el 1 de noviembre | Su última semana completa contra la anterior. Terminó de 14 a 20 días antes del corte | Los casos según la semana en que empezaron los síntomas |
 
-Si el total baja, la ventana dice que la fuente lo corrigió. Con una diferencia de 1 a 4 personas, o si el total cae a menos de la mitad (en enero la
-sala vuelve a empezar), no hay aumento. El reparto en confirmados y probables, con su porcentaje, está en la ventana.
+Los dos cortes son siempre de la misma sala: la diaria y la semanal no cuentan igual. Si el total baja, la ventana lo dice, sin suponer por qué. Si baja más de
+2 %, no hay aumento ese día ni el siguiente, y quien mantiene el robot recibe el aviso `tablero-total-cayo`: puede ser una corrección o una tabla a medio
+cargar. Tampoco hay aumento con una diferencia de 1 a 4 personas, ni en enero, cuando la sala vuelve a empezar, ni con el dato atrasado.
+Una tabla a la que le falta un departamento que ya tenía 20 casos o más no se usa: se sigue con el corte anterior. El reparto en confirmados y probables, con su porcentaje, está en la ventana.
 
 Los demás porcentajes no usan ese total: comparan solo semanas completas. Debajo del total va la última semana publicada, con sus fechas.
 
