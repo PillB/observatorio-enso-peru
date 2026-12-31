@@ -14,6 +14,7 @@ cálculo está en [la ronda de la proyección](2026-12-31-dengue-proyeccion.md).
 | R6 | Dos pestañas: deshacer en una no prende lo que se apagó en otra | «deshacer lo que cambió otra pestaña no la vuelve a prender» |
 | R7 | Llegar tarde: se redibuja solo ese bloque y no le quita el foco a quien está en otra parte | «al llegar el documento se completa sola, y no le quita el foco a nadie» |
 | R7 | Una vista guardada antes de esto se lee igual, y apagarla no la vuelve «Vista personal» | «una vista guardada antes la muestra; apagarla no la vuelve una vista personal ni la prende «Volver a la vista original»» |
+| R7 | Encontrado en GitHub: la proyección leía una función de la subpestaña del dengue. Si esa subpestaña venía rota, no abría la página entera. La función pasó a `dengue-vigencia.js` | «la página abre sin cargar ninguna subpestaña: si una está rota, el resto se sigue viendo» |
 | R8 | A propósito se dañó cada parte en una copia aparte, con una sana de control | 15 daños: los 15 se detectan en `tablero-proyeccion-dengue.test.mjs` |
 
 ## Decision red team

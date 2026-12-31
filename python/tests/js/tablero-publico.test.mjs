@@ -1,6 +1,6 @@
 // El anfitrión de las subpestañas públicas, sin navegador: node --test python/tests/js/tablero-publico.test.mjs
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
@@ -16,6 +16,17 @@ for (const [hash, id, resto] of [['#/publico', 'uno', ''], ['#/publico/', 'uno',
     assert.deepEqual([p.id, p.resto, p.sub?.id], [id, resto, id]);
   });
 }
+
+test('la página abre sin cargar ninguna subpestaña: si una está rota, el resto se sigue viendo', () => {
+  const vistos = new Set(), sigue = (url) => {
+    if (vistos.has(url.href)) return;
+    vistos.add(url.href);
+    for (const [, de] of readFileSync(url, 'utf8').matchAll(/^(?:import|export)\b[^;]*?\bfrom '(\.[^']+)';/gm)) sigue(new URL(de, url));
+  };
+  sigue(new URL('app.js', JS));
+  assert.ok(vistos.has(new URL('publico.js', JS).href) && vistos.size > 50, `solo se siguieron ${vistos.size}`);
+  assert.deepEqual([...vistos].filter((u) => u.includes('/tablero/publico/')), []);
+});
 
 test('un id que no existe se distingue de no pedir ninguna', () => {
   assert.deepEqual(pedida('#/publico/tres', LISTA), { id: 'tres', resto: '', sub: undefined });

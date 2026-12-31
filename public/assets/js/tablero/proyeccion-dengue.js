@@ -2,7 +2,7 @@
 // apaga con su botón, y el navegador lo recuerda. Cómo se calcula y con qué se probó: docs/tablero/dengue.md, «La proyección del país».
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { caduca } from './publico/dengue-textos.js';
+import { caduca } from './dengue-vigencia.js';
 import { rangoDeDias } from './tiempo.js';
 
 /** Los números que la llevan: el dengue desde noviembre y el del año. */

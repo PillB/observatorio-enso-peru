@@ -1,8 +1,9 @@
 // Lo que dicen la página de dengue y su línea en «Lo que viene»: fechas, conteos y si la lista todavía sirve. Sin página.
-import { DIA, diaLima, fechaCorta, sumaDias } from '../tiempo.js';
+import { tramo } from '../dengue-vigencia.js';
+import { sumaDias } from '../tiempo.js';
 
-/** Días sin un corte nuevo desde los que la lista deja de servir para decidir. */
-export const VIEJA = 10;
+export { caduca } from '../dengue-vigencia.js';
+export { tramo };
 
 /** «7 500» con un espacio que no se parte entre dos renglones. */
 export const miles = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
@@ -15,22 +16,11 @@ export const conteo = ({ casos, oMas }) => (oMas ? `${miles(Math.max(1, casos))}
 
 export const entre = ([a, b]) => `entre ${miles(a)} y ${miles(b)}`;
 
-export const tramo = (p) => `del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}`;
-
 /** Las cuatro semanas que terminan con ``semana``, la última cerrada: las que cuentan «ultimas4» y «estimado4». */
 export const ventana = (semana) => ({ desde: sumaDias(semana.hasta, -27), hasta: semana.hasta });
 
 /** Casos esperados por cada 100 000 habitantes, con dos cifras: lo esperado tampoco trae más. */
 export const tasa = (f) => Number(((1e5 * f.esperado) / f.contexto.poblacion).toPrecision(2));
-
-const dias = (desde, hasta) => Math.round((Date.parse(hasta) - Date.parse(desde)) / DIA);
-
-/** Por qué la lista ya no sirve para decidir hoy, o null si sirve. */
-export function caduca(doc, ahora) {
-  const hoy = diaLima(ahora), n = dias(doc.corte, hoy);
-  if (hoy > doc.periodo.hasta) return `Esta lista era para las semanas ${tramo(doc.periodo)}, que ya pasaron.`;
-  return n > VIEJA ? `Los casos son del ${fechaCorta(doc.corte)}, hace ${n} días: la lista no se ha podido actualizar.` : null;
-}
 
 /** «de cada 100» redondeado; null se queda en null, para que nadie lea un cero donde no hay dato. */
 export const cien = (x) => (x === null || x === undefined ? null : Math.round(100 * x));
