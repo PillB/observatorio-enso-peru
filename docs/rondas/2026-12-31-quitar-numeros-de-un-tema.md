@@ -44,4 +44,4 @@ Cómo podría estar mal:
 | T1030 | El último número de un tema no se quita; el botón lo dice al tocarlo | Quien no quiere ver ningún número tiene que quitar el tema entero, en «Los cinco temas», si hoy no está en alerta | Un tema con su color y sin ningún número no dice de qué es el color |
 | T1031 | El botón lleva la palabra y no un signo | La lista queda más angosta, y un nombre largo se corta antes hasta abrirla | «Quitar» se entiende sin adivinar, y un signo solo no |
 
-**Queda.** Las subpestañas que con #531 tendrán sus propios números no llevan todavía este botón. Nadie lo probó con un lector de pantalla de verdad ni con personas.
+**Queda.** El botón de las subpestañas con números propios y la forma de agregar más llegaron el mismo día ([ronda](2026-12-31-cuantos-numeros-y-cuanto-texto.md)). Nadie lo probó con un lector de pantalla de verdad ni con personas.

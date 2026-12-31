@@ -14,6 +14,7 @@ import { delGrupo } from './modelo1.js';
 import { cuantosMandan, explicaNivel, loTapado, rumboDelTema, sonVarios } from './nivel-tema.js';
 import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
+import { COMPLETO, conTexto } from './texto-nivel.js';
 import { cuandoFue, diaLima, esDe, fechaCorta, sumaDias, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, seEspera, TEMAS } from './temas.js';
 import { gradoDe, gradoDelTema } from './umbrales.js';
@@ -91,7 +92,7 @@ const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCor
   : html`${peores(x.semaforo)}<small>${sinPartir(x.sinFalla || une(x.extra, conSigno(x.velocidad)))}${loAparte(x)}${deCuando(x, ahora)}</small>`);
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
 const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
-  <span>${queEs(x)}<span class="tb-que">${enUno(x, x.deAhora ? deLejos(x) : x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, enLaSala(x))}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
+  <span>${queEs(x)}<span class="tb-que">${enUno(x, x.deAhora ? deLejos(x) : x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, enLaSala(x))}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}${x.alDetalle ? html`<p class="tb-nota-n">${x.alDetalle}</p>` : ''}</div>`;
 
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {
@@ -251,7 +252,7 @@ export function deQueFecha(numeros) {
 }
 const renglones = (l, ahora) => (l.length ? html`<p class="tb-tema-mas tb-en-linea">${l.map(enLinea(ahora))}</p>` : '');
 /** Los números grandes de un tema. ``al`` es lo que va en la misma rejilla, después de los fallecidos. */
-const rejilla = (grandes, { ahora, filas, puesto, al }) => html`<div class="tb-nums ${anchoDe(grandes)}${grandes.length > 3 ? ' tb-nums-4' : ''}">${grandes.map((x) => conSubfila(x, ahora, filas, puesto))}${al}</div>`;
+const rejilla = (grandes, { ahora, filas, puesto, al }) => html`<div class="tb-nums ${anchoDe(grandes)}${grandes.length > 3 ? ' tb-nums-4' : ''}${grandes.length > 4 ? ' tb-nums-mas' : ''}">${grandes.map((x) => conSubfila(x, ahora, filas, puesto))}${al}</div>`;
 /** Con un número impar de cifras grandes queda media fila vacía: ahí van los datos de un renglón, y la tarjeta casi no crece. */
 const sobraUna = (grandes) => grandes.length % 2 === 1 && grandes.every((x) => !x.renglon);
 /** Dónde va lo que no tiene un número: junto a los fallecidos, si cierran la rejilla; en la media fila que deja una cifra sola, o en los renglones de abajo. */
@@ -260,12 +261,12 @@ function dondeVaLoDemas(t, { grandes, lineas, suelta }) {
   if (suelta && lineas && sobraUna(grandes)) return { al: html`<div class="tb-al-lado">${lineas}${masDe(t, false)}</div>`, abajo: '' };
   return { al: '', abajo: html`${lineas}${masDe(t)}` };
 }
-/** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. */
-export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '' } = {}) => {
-  const grandes = t.numeros.filter((x) => !x.linea), lineas = renglones(t.numeros.filter((x) => x.linea), ahora);
+/** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. ``texto``: cuánto dice cada número (texto-nivel.js). */
+export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '', texto = COMPLETO } = {}) => {
+  const numeros = conTexto(t.numeros, texto, ahora), grandes = numeros.filter((x) => !x.linea), lineas = renglones(numeros.filter((x) => x.linea), ahora);
   const { al, abajo } = dondeVaLoDemas(t, { grandes, lineas, suelta: !filas && !partido });
   return html`<li class="tb-tema" data-nivel="${t.color.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button>${comparado(t.numeros)}</h3>${etiqueta(t, ahora)}</div>
-  ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : rejilla(grandes, { ahora, filas, puesto, al })}${deQueFecha(grandes)}<div class="tb-renglones">${abajo}</div>${rojosAparte(t)}${tapado(t.color)}</li>`;
+  ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : rejilla(grandes, { ahora, filas, puesto, al })}${deQueFecha(grandes)}<div class="tb-renglones">${abajo}</div>${rojosAparte({ ...t, numeros })}${tapado(t.color)}</li>`;
 };
 
 // --- El mapa y su lista ------------------------------------------------------------------------------------------------------

@@ -348,7 +348,7 @@ def test_el_ultimo_numero_no_se_quita_y_dice_por_que_y_deshacer_los_devuelve(abr
     expect(botones).to_have_attribute("aria-disabled", "true")
     botones.click(force=True)  # aria-disabled no impide tocarlo: tiene que explicarse
     page.clock.run_for(600)
-    expect(ventana.get_by_role("status")).to_have_text("Enfermedades: no se quitó. Cada tema muestra al menos un número.")
+    expect(ventana.get_by_role("status")).to_have_text("Enfermedades: no se quitó. Siempre queda al menos un número.")
     assert _de_enfermedades(page) == van[:1]
     ventana.get_by_role("button", name="Deshacer estos cambios").click()
     assert _de_enfermedades(page) == van and _guardada(page)["numeros"] == {}

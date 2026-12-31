@@ -1,0 +1,119 @@
+"""«Cuánto texto» y cuántos números lleva cada tema: lo que solo se ve en un navegador. Qué dice cada nivel se prueba en ``tablero-texto.test.mjs``.
+
+El 31 de diciembre de 2026 se midieron y capturaron una vez los cuatro niveles con de uno a seis números, los seis diseños, los cuatro periodos, dos días y
+seis pantallas. Aquí queda un recorrido corto de eso (docs/rondas/2026-12-31-quitar-numeros-de-un-tema.md).
+"""
+import itertools
+
+import pytest
+from test_tablero_combinaciones import _PON, DISENOS, EL_29, ESTILOS, PERIODOS, _fallas
+from test_tablero_pantallas import abre, sitio  # noqa: F401 — fixtures
+from test_tablero_periodo import dia_29  # noqa: F401 — fixture
+from test_tablero_personal import _abre_ventana, _guardada, _vista, dia_real  # noqa: F401 — fixtures
+
+pytestmark = pytest.mark.browser
+expect = pytest.importorskip("playwright.sync_api").expect
+
+LARGO = "() => document.querySelector('.tb-hoja:not([hidden]) .tb-temas').innerText.length"
+#: Un texto de un número que se corta, que se sale de su tema, o que la flecha pisa.
+CORTADOS = """() => { const mal = [], ve = (s) => [...document.querySelectorAll(`.tb-hoja:not([hidden]) ${s}`)].filter((e) => e.checkVisibility());
+  for (const k of ve('.tb-kpi')) {
+    const t = k.closest('.tb-tema').getBoundingClientRect(), r = k.getBoundingClientRect(), dice = k.querySelector('.tb-que').textContent, g = k.querySelector('.tb-giro')?.getBoundingClientRect(), n = k.querySelector('.tb-nota-n');
+    if (r.right > t.right + 1 || r.left < t.left - 1 || r.bottom > t.bottom + 1) mal.push(`fuera de su tema: ${dice}`);
+    if (g && n) { const x = document.createRange(); x.selectNodeContents(n); for (const c of x.getClientRects()) if (c.right > g.left + 1 && c.left < g.right - 1 && Math.min(c.bottom, g.bottom) - Math.max(c.top, g.top) > 2) mal.push(`la flecha pisa el detalle: ${dice}`); }
+  }
+  for (const n of ve('.tb-nota-n')) if (n.scrollWidth > n.clientWidth + 1) mal.push(`cortado: ${n.textContent.slice(0, 40)}`);
+  return mal; }"""
+CUANTOS = """() => Object.fromEntries([...document.querySelectorAll('.tb-hoja:not([hidden]) .tb-tema')].map((t) => [t.querySelector('[data-tema]').dataset.tema, t.querySelectorAll('[data-kpi], .tb-en-linea [data-lista]').length]))"""
+OPCIONES = """() => Object.fromEntries([...document.querySelectorAll('#personalizar [data-numero$=":0"]')].map((s) => [s.dataset.numero.split(':')[0], [...s.options].map((o) => o.value).filter(Boolean)]))"""
+
+
+def _ofrece(page) -> dict:
+    """Lo que se puede poner en el primer lugar de cada tema: con los de siempre a la vista, los otros tres faltan."""
+    ventana = _abre_ventana(page)
+    son = page.evaluate(OPCIONES)
+    ventana.get_by_role("button", name="Listo").click()
+    return son
+
+
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844), (320, 640)])
+def test_el_control_cambia_las_tarjetas_al_momento_y_deshacer_lo_devuelve(abre, dia_29, ancho, alto):  # noqa: F811
+    page, _ = abre(dia_29, ancho=ancho, alto=alto, ahora=EL_29)
+    siempre = page.evaluate(LARGO)
+    ventana = _abre_ventana(page)
+    control = ventana.get_by_role("slider", name="Cuánto texto")
+    expect(control).to_have_value("3")
+    caja = control.bounding_box()
+    assert caja["width"] >= 200 and caja["x"] + caja["width"] <= ancho and (ancho > 640 or caja["height"] >= 44)
+    largos = {3: siempre}
+    control.focus()
+    for tecla, nivel, nombre in [("ArrowRight", 4, "Con detalle"), ("Home", 1, "Esencial"), ("ArrowRight", 2, "Breve")]:
+        page.keyboard.press(tecla)
+        expect(control).to_have_value(str(nivel))
+        assert nombre in control.get_attribute("aria-valuetext") and _guardada(page)["texto"] == nivel
+        largos[nivel] = page.evaluate(LARGO)
+        expect(control).to_be_focused()
+    assert largos[1] < largos[2] < largos[3] < largos[4], largos
+    page.clock.run_for(600)
+    expect(ventana.get_by_role("status")).to_have_text("Texto: breve.")
+    ventana.get_by_role("button", name="Deshacer estos cambios").click()
+    expect(control).to_have_value("3")  # el control vuelve con la vista, y no se queda donde lo dejó la mano
+    assert page.evaluate(LARGO) == siempre
+
+
+def test_el_nivel_elegido_sigue_al_volver_y_la_cabecera_lo_dice(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, ahora=EL_29)
+    siempre, ventana = page.evaluate(LARGO), _abre_ventana(page)
+    control = ventana.get_by_role("slider", name="Cuánto texto")
+    control.fill("1")
+    poco = page.evaluate(LARGO)
+    assert poco < siempre
+    ventana.get_by_role("button", name="Listo").click()
+    page.reload()
+    page.wait_for_selector("[data-kpi]")
+    assert page.evaluate(LARGO) == poco, "sigue así al volver"
+    expect(page.locator(".tb-personal")).to_contain_text("texto «Esencial»")
+    _abre_ventana(page).get_by_role("button", name="Volver a la vista original").click()
+    expect(control).to_have_value("3")
+    assert page.evaluate(LARGO) == siempre
+
+
+def test_se_agrega_hasta_seis_y_se_baja_hasta_uno(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    ventana, antes = _abre_ventana(page), page.evaluate(CUANTOS)["enfermedades"]
+    listas, quita = ventana.locator("[data-numero^='enfermedades:']"), ventana.locator("[data-saca^='enfermedades:']")
+    for van in range(antes, 6):
+        vacia = listas.last
+        assert vacia.locator("option").first.inner_text() == "Agregar un número…"
+        vacia.select_option(index=1)
+        expect(quita).to_have_count(van + 1)
+    expect(listas).to_have_count(6)
+    assert page.evaluate(CUANTOS)["enfermedades"] == 6
+    for quedan in range(5, 0, -1):
+        quita.last.click()
+        expect(quita).to_have_count(quedan)
+    assert page.evaluate(CUANTOS)["enfermedades"] == 1
+
+
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1366, 625), (1920, 1080), (390, 844), (320, 640)])
+@pytest.mark.parametrize("texto", [1, 2, 4])
+def test_cada_nivel_con_pocos_y_muchos_numeros_entra_y_no_pisa_nada(abre, dia_29, ancho, alto, texto):  # noqa: F811
+    """Con «Números arriba» y «Tabla por departamento», el detalle hacía crecer la página hasta 517 px; ahora sus temas se corren por dentro."""
+    page, _ = abre(dia_29, ancho=ancho, alto=alto, ahora=EL_29)
+    son, mal = _ofrece(page), {}
+    for i, (diseno, n) in enumerate(itertools.product(DISENOS, [1, 2, 6])):
+        p = _vista(diseno=diseno, estilo=ESTILOS[(i + i // 6) % 6], modo="dark" if i % 2 else "light", periodo=PERIODOS[(i + i // 4) % 4], texto=texto, numeros={t: ids[:n] for t, ids in son.items()})
+        f = _fallas(page, p, ancho) + page.evaluate(CORTADOS)
+        if set(page.evaluate(CUANTOS).values()) != {n}:
+            f.append(f"se ven {page.evaluate(CUANTOS)}")
+        if f:
+            mal[diseno, n, p["estilo"], p["periodo"]] = f
+    assert mal == {}
+
+
+def test_ni_la_sala_ni_el_papel_siguen_el_texto_elegido(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, ancho=1920, alto=1080, ahora=EL_29)
+    page.click("[data-sala]")
+    sala = page.evaluate(LARGO)
+    page.evaluate(_PON, _vista(texto=1, periodo="hoy"))
+    assert page.evaluate(LARGO) == sala and page.locator(".tb-hoja:not([hidden]) .tb-texto-1").count() == 0

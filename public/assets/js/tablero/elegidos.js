@@ -7,8 +7,8 @@ import { conPeriodo } from './periodo-temas.js';
 import { conSemaforo, medidaDelNumero } from './semaforo.js';
 import { cincoTemas, deLejos, NUMEROS } from './temas.js';
 
-/** Cuántos números caben en un tema sin que la pantalla pase de alto. */
-export const CABEN = 4;
+/** Hasta cuántos números se eligen en un tema. En una vista propia, lo que no entra se corre dentro de su sección (seCorre, en pantalla1.js): la página no crece. */
+export const CABEN = 6;
 /** Un tema que ya trae más de los que caben (Servicios, con tres en un renglón) los conserva: si no, cambiar uno borraba el último. */
 export const cabenEn = (tema) => Math.max(CABEN, tema.numeros.length);
 

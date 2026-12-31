@@ -36,7 +36,7 @@ const conValor = (x) => `${nombreDe(x)}: ${x.numero.grande}`;
 export function puesto(t, son, ids, k) {
   const id = ids[k] || '', libres = son.filter((x) => x.id === id || !ids.includes(x.id));
   return html`<label class="tb-puesto"><span class="visually-hidden">${t.titulo}, número </span><span>${k + 1}</span><select data-numero="${t.id}:${k}">
-    ${ids.length > 1 || !id ? opcion('', 'Ninguno', id) : ''}${CLASES.map(([clase, titulo]) => { const suyas = libres.filter((x) => x.clase === clase); return suyas.length ? html`<optgroup label="${titulo}">${suyas.map((x) => opcion(x.id, conValor(x), id))}</optgroup>` : ''; })}</select></label>`;
+    ${ids.length > 1 || !id ? opcion('', id ? 'Ninguno' : 'Agregar un número…', id) : ''}${CLASES.map(([clase, titulo]) => { const suyas = libres.filter((x) => x.clase === clase); return suyas.length ? html`<optgroup label="${titulo}">${suyas.map((x) => opcion(x.id, conValor(x), id))}</optgroup>` : ''; })}</select></label>`;
 }
 export const armada = (x) => html`<li><span>${conValor(x)}</span><button type="button" class="tb-btn" data-borra="${x.id}" aria-label="Borrar: ${nombreDe(x)}">Borrar</button></li>`;
 
@@ -51,15 +51,15 @@ function deTema(t, { filas, pref, borrador, ahora }) {
 }
 
 /** El botón que quita el número de al lado. «Ninguno», dentro de la lista, hace lo mismo y nadie lo hallaba. El último se queda: un tema sin números no dice nada. */
-function quitar(t, son, ids, k) {
+export function quitar(t, son, ids, k, minimo = 1) {
   if (!ids[k]) return '';
-  const solo = ids.length === 1;
+  const solo = ids.length <= minimo;
   return html`<button type="button" class="tb-btn" data-saca="${t.id}:${ids[k]}" aria-label="Quitar: ${nombreDe(son.find((x) => x.id === ids[k]))}" ${solo ? html`aria-disabled="true" title="${QUEDA_UNO}"` : ''}>Quitar</button>`;
 }
 /** Por qué no se puede quitar el último. */
-export const QUEDA_UNO = 'Cada tema muestra al menos un número';
+export const QUEDA_UNO = 'Siempre queda al menos un número';
 
-export const grupoNumeros = (temas, que) => html`<section class="tb-grupo-p"><h3>Indicadores</h3><p class="tb-nota">Hasta ${Math.min(...temas.map(cabenEn))} números por tema${temas.some((t) => cabenEn(t) > cabenEn(temas[0])) ? ` (${temas.filter((t) => cabenEn(t) > cabenEn(temas[0])).map((t) => `${cabenEn(t)} en ${t.titulo}`).join(', ')})` : ''}, solo de ese tema. Con «Quitar» se ven menos; queda al menos uno. Cambiarlos o quitarlos no quita ninguna alerta: lo que está en naranja o rojo se nombra igual, y también lo que el equipo puso en rojo.</p>${temas.map((t) => deTema(t, que))}</section>`;
+export const grupoNumeros = (temas, que) => html`<section class="tb-grupo-p"><h3>Indicadores</h3><p class="tb-nota">Hasta ${Math.min(...temas.map(cabenEn))} números por tema${temas.some((t) => cabenEn(t) > cabenEn(temas[0])) ? ` (${temas.filter((t) => cabenEn(t) > cabenEn(temas[0])).map((t) => `${cabenEn(t)} en ${t.titulo}`).join(', ')})` : ''}, solo de ese tema. Con «Quitar» se ven menos, y queda al menos uno; con «Agregar un número…», más. Cambiarlos o quitarlos no quita ninguna alerta: lo que está en naranja o rojo se nombra igual, y también lo que el equipo puso en rojo.</p>${temas.map((t) => deTema(t, que))}</section>`;
 
 // --- Armar uno ---------------------------------------------------------------------------------------------------------------
 

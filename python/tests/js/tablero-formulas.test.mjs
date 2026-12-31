@@ -260,11 +260,11 @@ test('la fuente da camas libres: las ocupadas son el resto, y donde no hay camas
 
 // --- Lo que se puede poner, y lo que se quita -------------------------------------------------------------------------------------
 
-test('caben cuatro; los que ya están de siempre no se repiten entre los listos, y los que se quitan se ven al abrir el tema', () => {
+test('caben seis; los que ya están de siempre no se repiten entre los listos, y los que se quitan se ven al abrir el tema', () => {
   const con = filas(PE('vias', 'transporte', { valor: 3 })), temas = cincoTemas(con), tema = temas.find((t) => t.id === 'servicios'), son = opciones(tema, con, []);
   assert.deepEqual(son.filter((x) => x.clase === 'listo' && ['vias', 'agua-cortes'].includes(x.id)), []);
   const listos = son.filter((x) => x.clase === 'listo').map((x) => x.id);
-  assert.equal(idsDe(tema, son, listos.slice(0, 5)).ids.length, 4);
+  assert.equal(idsDe(tema, son, listos.slice(0, 7)).ids.length, 6);
   const suyo = conNumeros(temas, con, { numeros: { servicios: [listos[0]] }, formulas: [] }).find((t) => t.id === 'servicios');
   assert.deepEqual([suyo.numeros.map((x) => x.id), suyo.numeros[0].elegido], [[listos[0]], true]);
   assert.deepEqual(suyo.despues.slice(0, tema.numeros.length).map((x) => x.id), tema.numeros.map((x) => x.id));
@@ -276,7 +276,9 @@ test('un tema ofrece un puesto vacío más, sin repetir los que ya se ven', () =
   const dos = puestos(dibuja({ servicios: ['conflictos', 'vias-crecida'] }));
   assert.equal(dos.length, 3);
   assert.deepEqual([dos[0].includes('vias-crecida'), dos[1].includes('conflictos'), dos[0].includes('conflictos')], [false, false, true]);
-  assert.equal(puestos(dibuja({ servicios: ['conflictos', 'vias-crecida', 'combustible', 'protestas'] })).length, 4, 'con cuatro ya no hay otro');
+  assert.match(dibuja({ servicios: ['conflictos', 'vias-crecida'] }), /data-numero="servicios:2">\s*<option value="" selected>Agregar un número…</, 'el puesto vacío dice para qué es: «Ninguno» no lo decía');
+  const seis = opciones(temas[0], con, []).map((x) => x.id).slice(0, 6);
+  assert.deepEqual([4, 5, 6].map((n) => puestos(dibuja({ servicios: seis.slice(0, n) })).length), [5, 6, 6], 'con cuatro se puede agregar; con seis ya no hay otro puesto');
 });
 
 test('un total diario atrasado no se muestra como el de hoy', () => {
@@ -927,7 +929,8 @@ test('un cambio se hace sobre el número que la persona vio, aunque otra pestañ
   assert.deepEqual(enSuLugar(['b', 'c', 'd'], 'c', ''), ['b', 'd']);
   assert.deepEqual(enSuLugar(['b', 'c'], undefined, 'x'), ['b', 'c', 'x']);
   assert.deepEqual(enSuLugar(['a', 'b', 'c', 'd', 'e'], 'e', 'x', 5), ['a', 'b', 'c', 'd', 'x'], 'Servicios trae cinco: cambiar el último no lo borra');
-  assert.deepEqual([enSuLugar(['b'], 'a', 'x'), enSuLugar(['b', 'c'], 'b', 'c'), enSuLugar(['a', 'b', 'c', 'd'], undefined, 'x')], [null, null, null]);
+  assert.deepEqual([enSuLugar(['b'], 'a', 'x'), enSuLugar(['b', 'c'], 'b', 'c'), enSuLugar(['a', 'b', 'c', 'd', 'e', 'f'], undefined, 'x')], [null, null, null]);
+  assert.deepEqual(enSuLugar(['a', 'b', 'c', 'd'], undefined, 'x'), ['a', 'b', 'c', 'd', 'x'], 'un quinto cabe');
 });
 
 test('sumar departamentos avisa que puede no dar el total del país, y las demás fórmulas no lo dicen', () => {
