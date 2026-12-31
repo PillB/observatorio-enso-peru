@@ -1,6 +1,6 @@
 # Efectos entre indicadores: causas supuestas y diseño, escritos antes de ver resultados
 
-Versión 2, 31 de diciembre de 2026, 16:20 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
+Versión 2, 31 de diciembre de 2026, 16:10 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
 departamento viene cada alimento y cuántas filas hay. No se cruzó ninguna causa con ningún resultado. Lo que cambie desde aquí va al final, con fecha y motivo.
 
 ## 1. Las causas que suponemos
@@ -149,5 +149,5 @@ El estimador sale como una sola función que recibe la tabla larga del contrato 
 
 ## Cambios
 
-* v2, 31 dic 2026, 16:20: se ajusta al protocolo de Validación (episodios, vara de los placebos, 2026 entero como réplica, remuestreo por grupos). Sin haber estimado nada.
-* v1, 31 dic 2026, 16:09: primera versión.
+* v2, 31 dic 2026, 16:10: se ajusta al protocolo de Validación (episodios, vara de los placebos, 2026 entero como réplica, remuestreo por grupos). Sin haber estimado nada.
+* v1, 31 dic 2026, 16:08: primera versión.
