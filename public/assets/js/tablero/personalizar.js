@@ -7,7 +7,7 @@ import { conLectura, contrasteDe, grupoLectura, NOMBRE_LECTURA, otroTamano } fro
 import { abreUna, conAnchos, conDiseno, conEfecto, conEstilo, conFormula, conLecturaDe, conMarcas, conMetodo, conModo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
-import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
+import { bordes, conAncho, corrido, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
 import { ESTILOS, estiloDe, modoDe, MODOS } from './estilos.js';
 import { EFECTOS } from './efectos.js';
 import { grupoEfectos, muestra as muestraEfecto, sinMovimiento } from './efectos-vista.js';
@@ -20,7 +20,7 @@ import { chip } from './piezas.js';
 import { periodoDe, PERIODOS } from './periodo.js';
 import { ARRASTRE, pantallaSuya } from './pantalla-suya.js';
 import { pintor } from './redibujo.js';
-import { cajaAnchos, grupo } from './ventana-piezas.js';
+import { botonVista, cajaAnchos, grupo } from './ventana-piezas.js';
 
 const PANTALLA = { 1: 'amanecio', 2: 'viene' };
 /** La vista sin lo que es solo de «Lo que viene»: plegar algo allá no cambia cómo se ve «Cómo amaneció». */
@@ -93,13 +93,6 @@ function ventana({ v, pref, guardada, faltan, altos, ids, pantalla, apilada, des
       ${amanecio ? listas(v, pref, altos, ids) : ''}
     </div>
     <footer class="tb-dialogo-pie"><button type="button" class="tb-btn" data-deshacer ${mismaVista(guardada, deshecho) ? html`aria-disabled="true"` : ''}>Deshacer estos cambios</button><button type="button" class="tb-btn" data-siempre ${seVeDeSiempre(guardada) && !aviso ? html`aria-disabled="true"` : ''}>Volver a la vista original</button></footer>`;
-}
-
-/** Hasta aquí la lista entra junto al titular en un renglón o dos; más larga, ahí se dice cuántos cambios son (tablero.css). */
-const ENTRA = 34;
-function botonVista(que) {
-  const lista = que.join(', '), larga = que.length > 1 && lista.length > ENTRA;
-  return html`<button type="button" class="tb-link tb-personal" data-personalizar="vista" ${larga ? html`title="${lista}"` : ''}>Vista personal: ${larga ? html`<span class="tb-personal-n">${que.length} cambios</span>` : ''}<span class="tb-personal-l">${lista}</span></button>`;
 }
 
 /** Qué diseño y cuántos temas con números propios lleva la vista de «Cómo amaneció». */
@@ -300,8 +293,15 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     });
     if (suyas(pref)) dice(`${SECCION[id]}: ${Math.round(partesDe(pref, suyas(pref))[id])} de 100.`);
   }
+  /** ``paso``: qué borde se movió y cuánto; null, vuelve al ancho normal. */
+  function mueveBorde(paso) {
+    cambia((p) => {
+      const diseno = prueba || p.diseno, van = paso && deVecinas(enUso(p), diseno).find((x) => x.includes(paso.id)), nuevos = paso ? corrido(partesDe(p, van || [], diseno), paso) : {};
+      return nuevos ? conAnchos(p, junta(p.anchos, nuevos, disenoDe(diseno).normal)) : p;
+    });
+  }
   if (raiz) {
-    bordes({ raiz, lee: (ids) => partesDe(pref, ids, prueba || pref.diseno), guarda: (nuevos) => { cambia((p) => conAnchos(p, junta(p.anchos, nuevos, disenoDe(prueba || p.diseno).normal))); }, pliega: (id) => { cambia((p) => conPliegue(p, id, true)); raiz.querySelector(`[data-pliega="${id}"]`)?.focus(); } });
+    bordes({ raiz, lee: (ids) => partesDe(pref, ids, prueba || pref.diseno), guarda: mueveBorde, pliega: (id) => { cambia((p) => conPliegue(p, id, true)); raiz.querySelector(`[data-pliega="${id}"]`)?.focus(); } });
   }
 
   /** Comparar cambia lo que se ve y nada más: se guarda solo al decir «Quedarme con este». */
@@ -328,6 +328,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (checked) muestraEfecto(dialogo, dataset.efecto === 'fuerte' ? pref.efectos : [dataset.efecto, ...pref.efectos.filter((x) => x === 'fuerte')]);
   }
 
+  const tocaCampo = (el) => (otra ? otra.mando('campo', el) : campo(el));
   /** Qué hace cada control de la ventana al cambiar, por su atributo. */
   const AL_CAMBIAR = {
     casilla,
@@ -335,14 +336,14 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     estilo: ({ dataset }) => cambia((p) => conEstilo(p, dataset.estilo), `Estilo: ${estiloDe(dataset.estilo).nombre}.`),
     modo: ({ dataset }) => cambia((p) => conModo(p, dataset.modo), `${MODOS.find((m) => m.id === dataset.modo).nombre}.`),
     efecto,
-    numero: eligeNumero,
+    numero: (el) => (otra ? otra.mando('numero', el) : eligeNumero(el)),
     lectura: lee1,
-    campo,
-    metodo,
+    campo: tocaCampo,
+    metodo: (el) => (otra ? otra.mando('metodo', el) : metodo(el)),
     peso,
     reparto: ({ dataset }) => { if (otra) { otra.reparto(dataset.reparto); return; } const r = REPARTOS.find((x) => x.id === dataset.reparto); cambia((p) => conReparto(p, { ...r, plegadas: [...r.plegadas.filter((id) => !faltan().includes(id)), ...faltan().filter((id) => p.plegadas.includes(id))] }), `${r.nombre}.`); },
     diseno: ({ dataset }) => cambia((p) => conDiseno(p, dataset.diseno), `Diseño: ${disenoDe(dataset.diseno).nombre}.`),
-    donde: ({ dataset, checked }) => { borrador = conLugar(borrador, dataset.donde, checked); alArmar(); },
+    donde: (el) => { if (otra) { otra.mando('donde', el); return; } const { dataset, checked } = el; borrador = conLugar(borrador, dataset.donde, checked); alArmar(); },
   };
 
   /** El botón que la persona acaba de usar ya no está: el teclado sigue desde «Personalizar» y no desde el principio. */
@@ -388,9 +389,9 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     dialogo.querySelector('h2').focus();
   }
 
-  dialogo.addEventListener('close', () => { if (!dialogo.open) { cuerpo.borra(); conFoco(); } }); // nombra temas y bloques con su nivel: cerrada no queda nada
+  dialogo.addEventListener('close', () => { if (!dialogo.open) { otra?.cierra(); cuerpo.borra(); conFoco(); } }); // nombra temas y bloques con su nivel: cerrada no queda nada
   dialogo.addEventListener('change', (ev) => { const [que] = Object.keys(ev.target.dataset); AL_CAMBIAR[que]?.(ev.target); });
-  dialogo.addEventListener('input', (ev) => { if (ev.target.dataset.campo === 'limite') campo(ev.target); }); // el resultado sigue lo que se escribe
+  dialogo.addEventListener('input', (ev) => { if (ev.target.type === 'number' && ev.target.dataset.campo) tocaCampo(ev.target); }); // el resultado sigue lo que se escribe
   ventanaDe.addEventListener('storage', (ev) => { if (esMia(ev)) { relee(); vieja = llegada; redibuja(); alOtra(); } }); // lo cambió otra pestaña
 
   /** Qué tienen de propio las secciones de una pantalla. */
@@ -409,7 +410,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   }
   /** Empieza la pantalla aparte ``sub`` en ``caja``. Devuelve lo que su módulo usa para dibujar (docs/tablero/subpestanas.md). */
   function empiezaOtra(sub, caja) {
-    otra = pantallaSuya({ sub, caja, papel, apilada, pref: () => pref, aviso: () => aviso, cambia, anota, dice, abre, alDia: pinta });
+    otra = pantallaSuya({ sub, caja, papel, apilada, pref: () => pref, aviso: () => aviso, cambia, anota, dice, abre, alDia: pinta, dialogo });
     return otra.vista;
   }
   function terminaOtra() {
@@ -488,9 +489,9 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       ejemplo: () => muestraEfecto(dialogo, pref.efectos),
       ensancha: (x) => (otra ? otra.ensancha(x) : ensancha(x)),
       agranda,
-      arma,
-      agrega,
-      borra,
+      arma: (x) => (otra ? otra.mando('arma', x) : arma(x)),
+      agrega: (x) => (otra ? otra.mando('agrega', x) : agrega(x)),
+      borra: (x) => (otra ? otra.mando('borra', x) : borra(x)),
       desglose: () => { const id = pref.diseno === 'desglose' ? DE_BASE : 'desglose'; cambia((p) => conDiseno(p, id)); },
       compara() {
         dialogo.close(); compara(pref.diseno);

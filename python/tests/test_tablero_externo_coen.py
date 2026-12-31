@@ -396,3 +396,23 @@ def test_sin_fecha_sin_hora_de_otra_institucion_o_sin_secciones_se_dice_que_no_s
 def test_un_titulo_por_su_sitio_no_se_lleva_la_cabecera_ni_los_hechos():
     titulo = ext_coen.lee_reporte(PASCO.replace("DESBORDE DE RÍO EN", "DESBORDE DE RÍO"))["titulo"]
     assert titulo == "inundacion por desborde de rio el distrito de huancabamba - pasco"
+
+
+def test_cada_periodo_cuenta_las_emergencias_por_el_dia_en_que_ocurrieron():
+    """San Gabán (Puno, 64) fue el 27 de diciembre y Ascensión (Huancavelica, 25), el 16: en la última semana, del 22 al 28, solo está la primera."""
+    _, lectura, _ = lee()
+    son = {i["id"]: i for i in lectura.indicadores}
+    pais, puno, huancavelica = (son[f"fallecidos-huaicos:{d}"] for d in ("PE", "21", "09"))
+    assert pais["periodos"]["temporada"]["valor"] == pais["valor"] == 90
+    assert puno["periodos"]["semana"]["valor"] == 64
+    assert [huancavelica["periodos"][p]["valor"] for p in ("semana", "mes")] == [0, 25]
+    en_la_semana = sum(i["periodos"]["semana"]["valor"] for k, i in son.items() if re.fullmatch(r"fallecidos-huaicos:\d\d", k))
+    assert pais["periodos"]["semana"] == {"valor": en_la_semana, "desde": "2026-12-24", "hasta": "2026-12-28", "minimo": True}, "el primer reporte de esta prueba es del 24"
+
+
+@pytest.mark.parametrize("ocurrio, semana, mes", [("2026-12-22", 1, 1), ("2026-12-21", 0, 1), ("2026-12-01", 0, 1), ("2026-11-30", 0, 0), (None, 1, 1)])
+def test_los_bordes_del_periodo_y_un_reporte_que_no_dice_que_dia_fue(ocurrio, semana, mes):
+    uno = {**r(ocurrio=ocurrio, total={"fallecidos": 1}), "lugares": {}}
+    filas = ext_coen._filas([uno], desde_iso("2026-11-01T05:00:00Z"), desde_iso("2026-12-28T22:00:00Z"), "Al menos")
+    pais = next(i for i in filas if i["id"] == "fallecidos-huaicos:PE")
+    assert [pais["periodos"][p]["valor"] for p in ("temporada", "mes", "semana")] == [1, mes, semana]

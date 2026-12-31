@@ -7,6 +7,7 @@ import { acierto } from './acierto.js';
 import { indicadores } from './afuera.js';
 import { filasDeCiudades, filasDeRadar, SIN_LEER } from './ciudades.js';
 import { cifra, deBoletin, nombreDe, PALABRA } from './cifras.js';
+import { dePrecios } from './combustibles.js';
 import { deDesbordes, dePluviometros } from './indicadores-estaciones.js';
 import { deMemoria, delBoletin, deSeries } from './indicadores-sitio.js';
 import { fuentesAlDia, vencidos } from './modelo1.js';
@@ -20,7 +21,7 @@ export const CLASES = [
   ['alerta', 'Alertas', 'Avisos y estados que dio una institución'],
   ['riesgo', 'Riesgos (KRI)', 'Lo que puede empeorar: conteos, modelos y criterios del equipo. No son avisos oficiales'],
   ['desempeno', 'Desempeño (KPI)', 'Cómo está lo propio y qué tan al día llegan los datos'],
-  ['metrica', 'Métricas', 'Cada medida que se lee, sin juzgarla'],
+  ['metrica', 'Métricas', 'Cada medida que se lee, sin juzgarla. La que no tiene historia muestra lo último, también si se elige un periodo'],
 ];
 
 // --- Avisos oficiales ---------------------------------------------------------------------------------------------
@@ -122,12 +123,17 @@ function enSuTitulo(nombre, suyo) {
 /** De cada estación, su mayor del periodo. Lo de hoy va debajo. */
 const losPicos = (picos) => (picos.length ? html`<h3>El mayor de cada estación en el periodo</h3><ul>${picos.map((x) => html`<li><strong>${x.i.ambito.nombre}</strong>: ${dicePico(x)}</li>`)}</ul>` : '');
 
+/** Lugares, y no filas: una familia puede traer varias del mismo lugar. */
+function cuantosLugares(lista) {
+  const son = new Set(lista.map((i) => i.ambito.codigo || i.ambito.nombre)).size;
+  return son > 1 && `${fmtNumber(son)} lugares`;
+}
 function deFamilia(lista, grupo, { demo, t, filas, periodo }) {
   const vivos = hechos(lista), i = vivos[0] || [...lista].sort(mejor)[0], modelo = i.clase === 'modelo' ? ' (modelo)' : '';
   const suyo = enSuPeriodo(lista, filas, periodo), { titulo, ultimo } = enSuTitulo(CONJUNTO[i.familia] || nombreDe(i), suyo);
   return {
     id: `familia-${i.familia}`, clase: 'metrica', grupo, titulo: `${titulo}${modelo}`, chip: chipDe(i), hora: i.datosHasta, boletin: deBoletin(i), ejemplo: demo.externo && 'externo', origen: i.institucion,
-    texto: [suyo, dichoHechos(vivos) || [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.estado !== 'atrasado' && i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; ')].filter(Boolean).join(ultimo), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
+    texto: [suyo, dichoHechos(vivos) || [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.estado !== 'atrasado' && i.motivo, cuantosLugares(lista)].filter(Boolean).join('; ')].filter(Boolean).join(ultimo), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
     cuerpo: () => html`${losPicos(picosDe(lista, periodo))}${detalleDimension({ id: 'familia', lista, texto: '' }, t)}`,
   };
 }
@@ -204,10 +210,10 @@ function seguro(filasDe, doc, t, enSuLugar = null) {
   }
 }
 
-/** Todas las filas, en el orden en que salen. ``sitio``: {boletin, series, memoria, radar, pluviometros, desbordes}, los documentos públicos leídos. */
+/** Todas las filas, en el orden en que salen. ``sitio``: {boletin, series, memoria, radar, pluviometros, desbordes, precios}, los documentos públicos leídos. */
 export function reune(v, sitio) {
   const filas = [
-    ...seguro(filasDeRadar, sitio.radar, v.t, SIN_LEER), ...seguro(filasDeCiudades, v.tormentas, v.t), ...peligros(v), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
+    ...seguro(filasDeRadar, sitio.radar, v.t, SIN_LEER), ...seguro(filasDeCiudades, v.tormentas, v.t), ...peligros(v), ...familias(v), ...seguro(dePrecios, sitio.precios, v.t), ...seguro(deSeries, sitio.series, v.t),
     ...(v.sinProyeccion ? [] : [deLluvia(v)]), ...v.avances.map(deAvance), ...seguro(delBoletin, sitio.boletin, v.t), ...seguro(deDesbordes, sitio.desbordes), ...(v.sinInterno ? [] : [deContraste(v)]),
     ...interno(v), ...deCalidad(v), ...deAcierto(v), ...seguro(dePluviometros, sitio.pluviometros, v.t), ...seguro(deMemoria, sitio.memoria),
   ];

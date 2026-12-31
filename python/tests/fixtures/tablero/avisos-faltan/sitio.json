@@ -1,0 +1,306 @@
+{
+ "groups": [
+  {
+   "id": "alertas",
+   "items": [
+    {
+     "source": "news-senamhi-quebradas",
+     "title": "SENAMHI · aviso de activación de quebradas por lluvias, nivel 4: 1199 quebradas en 140 distritos de Piura, Áncash, Cajamarca, La Libertad, Tumbes y Tacna y 2 departamentos más",
+     "valid": {
+      "from": "2026-12-30T17:00:00Z",
+      "until": "2026-12-31T17:00:00Z"
+     }
+    },
+    {
+     "source": "news-senamhi-quebradas",
+     "title": "SENAMHI · aviso de activación de quebradas por lluvias, nivel 3: 5480 quebradas en 641 distritos de Cusco, Áncash, Puno, Huánuco, Junín y La Libertad y 16 departamentos más",
+     "valid": {
+      "from": "2026-12-30T17:00:00Z",
+      "until": "2026-12-31T17:00:00Z"
+     }
+    },
+    {
+     "source": "news-senamhi-quebradas",
+     "title": "SENAMHI · aviso de activación de quebradas por lluvias, nivel 2: 10776 quebradas en 904 distritos de Cusco, Junín, Puno, Huánuco, Apurímac y Áncash y 15 departamentos más",
+     "valid": {
+      "from": "2026-12-30T17:00:00Z",
+      "until": "2026-12-31T17:00:00Z"
+     }
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2064 (nivel naranja): situación actual del caudal del río Piura, estación Puente Eguiguren",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-lluvias",
+     "title": "SENAMHI · aviso de precipitaciones para 24 horas, nivel 4: Piura, Lambayeque, Cajamarca y Tumbes",
+     "valid": {
+      "from": "2026-12-30T17:00:00Z",
+      "until": "2026-12-31T17:00:00Z"
+     }
+    },
+    {
+     "source": "news-senamhi-lluvias",
+     "title": "SENAMHI · aviso de precipitaciones para 24 horas, nivel 3: Arequipa, Áncash, La Libertad, Piura, Tacna, Lambayeque y 2 departamentos más",
+     "valid": {
+      "from": "2026-12-30T17:00:00Z",
+      "until": "2026-12-31T17:00:00Z"
+     }
+    },
+    {
+     "source": "news-senamhi-lluvias",
+     "title": "SENAMHI · aviso de precipitaciones para 24 horas, nivel 2: Loreto, Cusco, Madre de Dios, Puno, San Martín, Junín y 3 departamentos más",
+     "valid": {
+      "from": "2026-12-30T17:00:00Z",
+      "until": "2026-12-31T17:00:00Z"
+     }
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2063 (nivel rojo): situación actual del caudal del río Mapacho, estación Paucartambo",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2062 (nivel amarillo): situación actual del nivel del río Huallaga, estación Tingo María",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2061 (nivel naranja): situación actual del caudal del río Tumbes, estación El Tigre",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2059 (nivel naranja): situación actual del caudal del río Mapacho, estación Paucartambo",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2060 (nivel naranja): situación actual del nivel del río Higueras, estación Puente Higueras",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2058 (nivel naranja): situación actual del caudal del río Perene, estación Puente Chirani",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2057 (nivel amarillo): incremento del caudal del río Alamor, estación Alamor",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2055 (nivel amarillo): situacion actual del caudal del río Piura, estación Puente Ñacara",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2056 (nivel amarillo): incremento del nivel del río Salcca, estación Salcca",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2053 (nivel rojo): incremento del caudal del río Piura, estación Puente Eguiguren",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2054 (nivel naranja): situacion actual del caudal del río Tumbes, estación Cabo Inga",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2052 (nivel amarillo): incremento del caudal del río Perene, estación Puente Chirani",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-avisos",
+     "title": "Aviso meteorológico N° 547 del SENAMHI: incremento de temperatura nocturna en la costa y sierra (extensión del aviso 536)",
+     "valid": {
+      "from": "2026-12-31T05:00:00Z",
+      "until": "2027-01-04T04:59:00Z"
+     },
+     "aviso": {
+      "num": 547,
+      "year": 2026
+     }
+    },
+    {
+     "source": "news-senamhi-avisos",
+     "title": "Aviso meteorológico N° 546 del SENAMHI: incremento de temperatura diurna en la costa y sierra (extensión del aviso 535)",
+     "valid": {
+      "from": "2026-12-31T05:00:00Z",
+      "until": "2027-01-04T04:59:00Z"
+     },
+     "aviso": {
+      "num": 546,
+      "year": 2026
+     }
+    },
+    {
+     "source": "news-senamhi-avisos",
+     "title": "Aviso meteorológico N° 545 del SENAMHI: precipitaciones en la costa norte y centro y la sierra (actualización del aviso 544)",
+     "valid": {
+      "from": "2026-12-30T05:00:00Z",
+      "until": "2027-01-02T04:59:00Z"
+     },
+     "aviso": {
+      "num": 545,
+      "year": 2026
+     }
+    },
+    {
+     "source": "news-senamhi-quebradas",
+     "title": "SENAMHI · aviso de activación de quebradas por lluvias, nivel 4: 1021 quebradas en 108 distritos de Piura, Áncash, Tumbes, Tacna, Cajamarca y Arequipa y 2 departamentos más",
+     "valid": {
+      "from": "2026-12-29T17:00:00Z",
+      "until": "2026-12-30T17:00:00Z"
+     }
+    },
+    {
+     "source": "news-senamhi-quebradas",
+     "title": "SENAMHI · aviso de activación de quebradas por lluvias, nivel 3: 4183 quebradas en 525 distritos de Puno, Áncash, Cusco, Junín, Piura y Ayacucho y 14 departamentos más",
+     "valid": {
+      "from": "2026-12-29T17:00:00Z",
+      "until": "2026-12-30T17:00:00Z"
+     }
+    },
+    {
+     "source": "news-senamhi-quebradas",
+     "title": "SENAMHI · aviso de activación de quebradas por lluvias, nivel 2: 6274 quebradas en 681 distritos de Puno, Apurímac, Cusco, Ayacucho, Áncash y Junín y 12 departamentos más",
+     "valid": {
+      "from": "2026-12-29T17:00:00Z",
+      "until": "2026-12-30T17:00:00Z"
+     }
+    },
+    {
+     "source": "news-senamhi-lluvias",
+     "title": "SENAMHI · aviso de precipitaciones para 24 horas, nivel 4: Piura, Arequipa, Lambayeque, Cajamarca, Tacna, Tumbes y 2 departamentos más",
+     "valid": {
+      "from": "2026-12-29T17:00:00Z",
+      "until": "2026-12-30T17:00:00Z"
+     }
+    },
+    {
+     "source": "news-senamhi-lluvias",
+     "title": "SENAMHI · aviso de precipitaciones para 24 horas, nivel 3: Áncash, La Libertad, Cajamarca, Piura, Arequipa y Lambayeque",
+     "valid": {
+      "from": "2026-12-29T17:00:00Z",
+      "until": "2026-12-30T17:00:00Z"
+     }
+    },
+    {
+     "source": "news-senamhi-lluvias",
+     "title": "SENAMHI · aviso de precipitaciones para 24 horas, nivel 2: Loreto, Puno, Ayacucho, Cusco, Amazonas, Lima y 1 departamento más",
+     "valid": {
+      "from": "2026-12-29T17:00:00Z",
+      "until": "2026-12-30T17:00:00Z"
+     }
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2051 (nivel naranja): situación actual del nivel del río Huallaga, estación Tingo María",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2050 (nivel amarillo): incremento del nivel del río Huallaga, estación Puente Pérez",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2040 (nivel amarillo): incremento del nivel del río Huallaga, estación Puente Tocache",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2031 (nivel rojo): situacion actual del caudal del río Piura, estación Tambogrande",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-avisos",
+     "title": "Aviso meteorológico N° 544 del SENAMHI: precipitaciones en la costa norte y centro y la sierra",
+     "valid": {
+      "from": "2026-12-30T05:00:00Z",
+      "until": "2027-01-02T04:59:00Z"
+     },
+     "aviso": {
+      "num": 544,
+      "year": 2026
+     }
+    },
+    {
+     "source": "news-senamhi-avisos",
+     "title": "Aviso meteorológico N° 543 del SENAMHI: lluvia en la selva (extensión del aviso 538)",
+     "valid": {
+      "from": "2026-12-29T05:00:00Z",
+      "until": "2027-01-02T04:59:00Z"
+     },
+     "aviso": {
+      "num": 543,
+      "year": 2026
+     }
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2028 (nivel rojo): incremento del nivel del río Pachitea, estación Puerto Inca",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 2025 (nivel rojo): situacion actual del caudal del río Chira, estación Pte. Simón Rodríguez",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-avisos",
+     "title": "Aviso meteorológico N° 542 del SENAMHI: precipitaciones en la costa sur",
+     "valid": {
+      "from": "2026-12-29T05:00:00Z",
+      "until": "2027-01-01T04:59:00Z"
+     },
+     "aviso": {
+      "num": 542,
+      "year": 2026
+     }
+    },
+    {
+     "source": "news-senamhi-avisos",
+     "title": "Aviso meteorológico N° 536 del SENAMHI: incremento de temperatura nocturna en la costa y sierra",
+     "valid": {
+      "from": "2026-12-27T05:00:00Z",
+      "until": "2026-12-31T04:59:00Z"
+     },
+     "aviso": {
+      "num": 536,
+      "year": 2026
+     }
+    },
+    {
+     "source": "news-senamhi-avisos",
+     "title": "Aviso meteorológico N° 535 del SENAMHI: incremento de temperatura diurna en la costa y sierra",
+     "valid": {
+      "from": "2026-12-27T05:00:00Z",
+      "until": "2026-12-31T04:59:00Z"
+     },
+     "aviso": {
+      "num": 535,
+      "year": 2026
+     }
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 1955 (nivel amarillo): incremento del nivel del río Ucayali, estación Requena",
+     "valid": null
+    },
+    {
+     "source": "news-senamhi-hidrologicos",
+     "title": "SENAMHI · aviso hidrológico N° 1951 (nivel amarillo): situacion actualdel nivel del río Nanay, estación Santa María de Nanay",
+     "valid": null
+    }
+   ]
+  }
+ ]
+}

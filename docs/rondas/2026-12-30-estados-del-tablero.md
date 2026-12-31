@@ -5,12 +5,12 @@ que no sirven, con su causa. [maquinas-de-estado.md](../maquinas-de-estado.md) y
 
 | Paso | Qué se hizo | Prueba |
 |---|---|---|
-| R0 | Se leyó el documento, el código del Tablero, las consolas y el servidor, y los PR abiertos que tocan lo mismo (#508, #509, #511, #514, #515) | Sin prueba: es lectura del código |
+| R0 | Se leyó el documento, el código del Tablero, las consolas y el servidor, y los PR que tocan lo mismo (#508, #509, #511, #514, #515) | Sin prueba: es lectura del código |
 | R1 | Metas: cada máquina con su diagrama; ningún botón sin efecto; ningún aviso que ya no sea cierto; «Sesión cerrada» solo si es verdad | `test_lo_que_se_ve_es_de_quien_dice_ser_y_salir_cierra_esa_sesion` |
 | R2 | Quién lo sufre: el televisor tras un corte, dos personas en una computadora, quien imprime y quien pliega el mapa | `test_volver_a_intentar_se_dice_solo_mientras_sea_cierto`, `test_con_el_mapa_plegado_un_numero_abre_su_lista` |
 | R3 | Otras rutas: una biblioteca de estados, o arreglar cada caso donde nace. Ver el equipo rojo de abajo | Sin prueba: es la comparación que decide |
 | R4 | Equipo rojo: se sospechó que quitar un número lo dejaba nombrado en el mapa y que un día vencido dejaba vacío «Lo que viene». Se probaron y ninguna era cierta: no se tocó nada | Sin prueba nueva: no había defecto |
-| R5 | Los arreglos E27 a E34. E35 y E36 quedan en los PR que ya cambian esas funciones | `test_tablero_estados.py`: 12 casos fallan con el código de antes |
+| R5 | Los arreglos E27 a E34. E36 lo corrigió el #514 y E35 queda para un PR aparte | `test_tablero_estados.py`: 12 casos fallan con el código de antes |
 | R6 | Lo parecido: el cierre con otra cuenta estaba igual en las consolas de carga y de lugares. Una prueba esperaba «Sesión cerrada» con la de otra persona abierta: ahora pide que se diga | `si en el navegador ya entró otra cuenta, no se dice «cerrada» a secas: esa sigue abierta` |
 | R7 | Recorrido de cada control en siete pantallas, 24 recorridos al azar de 200 pasos y quince páginas del sitio publicado | `test_en_el_mapa_de_tormentas_cada_boton_hace_algo_o_se_ve_apagado`, que salió de ahí |
 | R8 | Diez máquinas nuevas (24 a 33) con sus diagramas, y las filas E27 a E36 | Sin prueba: es documentación |
@@ -22,8 +22,8 @@ que no sirven, con su causa. [maquinas-de-estado.md](../maquinas-de-estado.md) y
 1. La página podría quedar pidiendo sin fin. Does not apply: se pregunta quién hay una vez, y otra a los 5 minutos si nadie contesta.
 2. Lo interno de la primera podría verse con la segunda. Fixed: se borra de la memoria antes de preguntar.
 3. Un servidor de antes no conocería la cabecera. Does not apply: ya la comprueba en todas las rutas con sesión.
-4. Quien miraba ve un instante de «sesión vencida». Trade-off T950: dura lo que tarda una respuesta, y seguir mostrando lo anterior sería mezclar cuentas.
-5. Lo que la primera persona había elegido en el mapa se pierde. Trade-off T951: solo si cambia la cuenta; la misma persona sigue donde estaba.
+4. Quien miraba ve un instante de «sesión vencida». Trade-off T987: dura lo que tarda una respuesta, y seguir mostrando lo anterior sería mezclar cuentas.
+5. Lo que la primera persona había elegido en el mapa se pierde. Trade-off T988: solo si cambia la cuenta; la misma persona sigue donde estaba.
 
 **Descartada: bloquear la página y pedir que se ingrese otra vez.**
 
@@ -41,4 +41,4 @@ que no sirven, con su causa. [maquinas-de-estado.md](../maquinas-de-estado.md) y
 4. Daría diagramas que no se desactualizan. Gap de la elegida: el documento se mantiene a mano.
 5. Se puede hacer después, máquina por máquina. Does not apply ahora.
 
-**Trade-offs.** T950: un instante sin datos al cambiar de cuenta. T951: al cambiar de cuenta se pierde lo elegido en el mapa.
+**Trade-offs.** T987: un instante sin datos al cambiar de cuenta. T988: al cambiar de cuenta se pierde lo elegido en el mapa.

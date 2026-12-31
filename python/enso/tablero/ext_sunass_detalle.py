@@ -17,7 +17,7 @@ import csv
 import io
 import re
 from datetime import datetime, timedelta
-from typing import Callable, Optional
+from typing import Callable, NamedTuple, Optional
 
 from ..textnorm import fold
 from .ext_base import LIMA, PERU, UTC, Fuente, FuenteCaida, ambito, desde_iso, horas, indicador
@@ -87,6 +87,13 @@ def color(horas_seguidas: float, densidad: float) -> str:
     return "amarillo" if denso and horas_seguidas >= 4 else "verde"
 
 
+class Seguidas(NamedTuple):
+    """Las horas seguidas sin agua de una zona. ``tramo``: desde cuándo, hasta cuándo y cuántos registros se juntaron, si van más allá de
+    las horas del propio corte. Se dice aparte porque no se deduce de ellas: a un corte le puede seguir otro que vuelve después."""
+    horas: float
+    tramo: Optional[tuple[datetime, datetime, int]]
+
+
 def _tramo(fila: dict, corte: Optional[dict], ahora: datetime) -> dict:
     """Desde y hasta cuándo falta el agua según el registro o, si el corte ya no está en él, según la tabla. Uno que la tabla
     da por abierto y el registro no trae se anuló o terminó hace días: dura cero y no se une a otro."""
@@ -112,20 +119,25 @@ def _bloque(previos: list[dict], codigo: str, t: dict) -> dict:
     return {"desde": min(b["desde"] for b in todos), "hasta": max(b["hasta"] for b in todos), "tramos": {k: a for b in todos for k, a in b["tramos"].items()}}
 
 
-def _une(tramos: dict[str, dict]) -> dict[str, float]:
+def _seguidas(bloque: dict, t: dict) -> Seguidas:
+    desde, hasta = bloque["desde"], bloque["hasta"]
+    return Seguidas(horas(hasta, desde), None if (desde, hasta) == (t["desde"], t["hasta"]) else (desde, hasta, len(bloque["tramos"])))
+
+
+def _une(tramos: dict[str, dict]) -> dict[str, Seguidas]:
     """Código → horas seguidas del bloque al que pertenece. La misma regla con que el flujo del equipo arma ``horas_seguidas``."""
     bloques: list[dict] = []
     for codigo, t in sorted(tramos.items(), key=lambda x: x[1]["desde"]):
         previos = [b for b in bloques if _sigue(b, t)]
         bloques = [*(b for b in bloques if b not in previos), _bloque(previos, codigo, t)]
-    return {k: horas(b["hasta"], b["desde"]) for b in bloques for k in b["tramos"]}
+    return {k: _seguidas(b, t) for b in bloques for k, t in b["tramos"].items()}
 
 
 def _creible(t: dict) -> bool:
     return t["hasta"] > t["desde"]
 
 
-def seguidas(filas: dict[str, dict], registro: dict[str, dict], ahora: datetime) -> dict[str, float]:
+def seguidas(filas: dict[str, dict], registro: dict[str, dict], ahora: datetime) -> dict[str, Seguidas]:
     """Código → horas seguidas sin agua en su zona. ``registro``: todos sus cortes, también los que ya terminaron. Una hora de la tabla que no se lee deja sin color a ese corte, no a los demás."""
     zonas: dict[tuple, dict[str, dict]] = {}
     for codigo, f in filas.items():
@@ -138,27 +150,35 @@ def seguidas(filas: dict[str, dict], registro: dict[str, dict], ahora: datetime)
     return {k: h for tramos in zonas.values() for k, h in _une(tramos).items()}
 
 
-def _nivel(fila: dict, duran: dict[str, float]) -> Optional[dict]:
+def _nivel(fila: dict, duran: dict[str, Seguidas]) -> Optional[dict]:
     """El color, sin rango: ``rango`` es de los niveles oficiales."""
     seguidas = duran.get(fila["codigo"])
     if seguidas is None or fila["horario_dudoso"] == "si":
         return None
     densidad = _numero(fila["densidad"])
-    return _sin_densidad(seguidas) if densidad is None else _dicho(seguidas, color(seguidas, densidad))
+    return _sin_densidad(seguidas) if densidad is None else _dicho(seguidas, color(seguidas.horas, densidad))
 
 
-def _dicho(seguidas: float, tono: str) -> dict:
-    texto = f"{seguidas:.1f}".removesuffix(".0").replace(".", ",")
-    return {"rango": None, "texto": f"{texto} horas seguidas", "escala": ESCALA, "original": tono}
+def _juntas(tramo: Optional[tuple[datetime, datetime, int]]) -> str:
+    """Lo lee ``corteDe`` en cortes.js."""
+    if not tramo:
+        return ""
+    desde, hasta = (t.astimezone(LIMA) for t in tramo[:2])
+    return f", del {desde:%d/%m %H:%M} al {hasta:%d/%m %H:%M} en {tramo[2]} registros"
 
 
-def _sin_densidad(duran: float) -> dict:
+def _dicho(seguidas: Seguidas, tono: str) -> dict:
+    texto = f"{seguidas.horas:.1f}".removesuffix(".0").replace(".", ",")
+    return {"rango": None, "texto": f"{texto} horas seguidas{_juntas(seguidas.tramo)}", "escala": ESCALA, "original": tono}
+
+
+def _sin_densidad(duran: Seguidas) -> dict:
     """Más de 8 horas es rojo en cualquier distrito. Con menos, el color depende de la densidad: se dicen las horas, sin color."""
-    return _dicho(duran, "rojo" if duran > 8 else "sin densidad")
+    return _dicho(duran, "rojo" if duran.horas > 8 else "sin densidad")
 
 
 def _sin_ficha(corte: dict) -> dict:
-    return _sin_densidad(horas(desde_iso(corte["fin"]), desde_iso(corte["inicio"])))
+    return _sin_densidad(Seguidas(horas(desde_iso(corte["fin"]), desde_iso(corte["inicio"])), None))
 
 
 def conexiones(fila: dict) -> Optional[int]:
@@ -187,7 +207,7 @@ def _direccion(fila: dict) -> str:
     return texto if len(texto) <= LARGO_DIRECCION else f"{texto[:LARGO_DIRECCION].rstrip()}…"
 
 
-def agrega(uno: dict, corte: dict, fila: Optional[dict], duran: dict[str, float]) -> dict:
+def agrega(uno: dict, corte: dict, fila: Optional[dict], duran: dict[str, Seguidas]) -> dict:
     """Un corte en curso con lo que dice su ficha. Sin ficha, solo se sabe si pasa de 8 horas."""
     donde = lugar(fila) if fila else None
     if not donde:
@@ -207,7 +227,7 @@ def _hora(texto: str) -> datetime:
         raise FuenteCaida(f"una hora de la tabla de cortes no se lee: {texto[:30]!r}") from exc
 
 
-def _anunciado(fila: dict, fuente: Fuente, hasta: datetime, duran: dict[str, float]) -> dict:
+def _anunciado(fila: dict, fuente: Fuente, hasta: datetime, duran: dict[str, Seguidas]) -> dict:
     empieza, vuelve = (_hora(fila[k]).astimezone(LIMA) for k in ("inicio", "retorno_previsto"))
     nombre = (f"Tipo: {fila['tipo']}. Servicio: agua potable. Motivo: {causa(fila) or 'no lo dice'}. {fila['empresa']}. "
               f"Empieza: {empieza:%d/%m %H:%M}. Reposición prevista: {vuelve:%d/%m %H:%M}")
@@ -223,7 +243,7 @@ def al_dia(filas: dict[str, dict], registro: dict[str, dict], ahora: datetime) -
         raise FuenteCaida(f"la tabla de cortes no tiene ninguno anotado en las últimas {HORAS_TABLA} horas")
 
 
-def anunciados(filas: dict[str, dict], fuente: Fuente, ahora: datetime, hasta: datetime, duran: dict[str, float]) -> list[dict]:
+def anunciados(filas: dict[str, dict], fuente: Fuente, ahora: datetime, hasta: datetime, duran: dict[str, Seguidas]) -> list[dict]:
     """Cuántos cortes empiezan en los próximos días y los que afectan más conexiones. Su hora es la de la lectura: el
     contrato no admite una futura."""
     tope = ahora + timedelta(days=DIAS_ANUNCIADOS)

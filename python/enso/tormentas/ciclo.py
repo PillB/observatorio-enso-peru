@@ -127,12 +127,17 @@ def resumen(lineas: list[dict], ahora: datetime) -> Optional[dict]:
             **{k: con_tiempo[k] for k in ("diasConLluvia", "mejoraPct", "mejoraRango")}}
 
 
+def emision(ultima: datetime) -> datetime:
+    """La hora a la que sale el cálculo de una imagen: de ella depende qué corrida ya debía estar publicada."""
+    return ultima + timedelta(minutes=rasgos.DEMORA_MIN)
+
+
 def reune(red: Red, carpeta: Path, claves: list[str], ultima: datetime, avisa: Callable[[str], None]) -> tuple[list[goes.Imagen], dict[str, object]]:
     """Las imágenes de la última hora, con la más nueva, y los modelos del tiempo que ya estaban publicados al emitir."""
     imagenes = goes.bajar(red.imagen, claves, avisa, memoria=red.memoria)
     if not imagenes or imagenes[-1].hora != ultima:
         raise FuenteError(f"no se pudo leer la imagen de las {ultima:%H:%M} UTC")
-    ambientes = ambiente.recientes(ultima + timedelta(minutes=rasgos.DEMORA_MIN), ambiente.guardado(carpeta, red.modelo), avisa)
+    ambientes = ambiente.recientes(emision(ultima), ambiente.guardado(carpeta, red.modelo, avisa), avisa)
     if len(ambientes) < len(ambiente.FUENTES):
         avisa(f"modelos del tiempo que llegaron: {', '.join(ambientes) or 'ninguno'}; se usa el ajuste hecho para ese caso")
     return imagenes, ambientes
@@ -173,7 +178,7 @@ def correr(carpeta: Path, red: Red, ahora: datetime, avisa: Callable[[str], None
         imagen=ultima.hora, lluvia=ultima.lluvia, ventanas=c.ventanas,
         probabilidades=[documento.en_porcentaje(c.cruda[k], x.publicada[k]) for k in range(len(c.cruda))],
         tormentas=c.tormentas, ficha=m.ficha, comprobacion=resumen(lineas, ahora),
-        ambiente={f.texto: ambientes[n].corrida if n in ambientes else None for n, f in ambiente.FUENTES.items()}, ahora=ahora, demo=False)
+        ambiente=[ambiente.ficha(n, ambientes.get(n), emision(ultima.hora)) for n in ambiente.FUENTES], ahora=ahora, demo=False)
     revisa(doc)
     archivo.guardar(carpeta, x)
     return doc
@@ -186,7 +191,7 @@ def de_internet(cliente: httpx.Client, memoria: Optional[goes.Memoria] = None) -
         with contextlib.suppress(KeyError, ValueError, TypeError):
             adelanto[:] = [email.utils.parsedate_to_datetime(r.headers["date"]) - datetime.now(timezone.utc)]
     cliente.event_hooks = {"response": [mira_la_hora]}
-    return Red(lambda direccion: pide(cliente, direccion), lambda direccion, tramo: pide(cliente, direccion, tramo), memoria,
+    return Red(lambda direccion: pide(cliente, direccion), lambda direccion, tramo: pide(cliente, direccion, tramo, obedece=True, tope=ambiente.CALLADO_S), memoria,
                lambda: adelanto[0] if adelanto else None)
 
 

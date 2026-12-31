@@ -18,6 +18,8 @@
 #   SITE_URL            dirección pública; con Cloudflare se deduce del proyecto
 # Con Cloudflare, el sitio publicado no enlaza al repositorio de GitHub.
 name: observatory
+# Lo que pidió el Tablero lleva su motivo en el título: pronostico-turno.cjs cuenta ahí cuántas veces ya se publicó por cada aviso. En las demás, vacío: el de siempre.
+run-name: "${{ inputs.motivo && format('Falta en el sitio: {0}', inputs.motivo) || '' }}"
 
 on:
   schedule:
@@ -32,6 +34,10 @@ on:
         description: 'Pedir una copia nueva al Internet Archive cuando una fuente no responda'
         type: boolean
         default: true
+      motivo:
+        description: 'Lo escribe tablero.yml: qué aviso o pronóstico le falta al sitio'
+        type: string
+        default: ''
   repository_dispatch:
     types: [enso-refresh]
 
@@ -190,6 +196,20 @@ jobs:
             if python -m json.tool "$RUNNER_TEMP/estaciones/$d.json" > /dev/null; then cp "$RUNNER_TEMP/estaciones/$d.json" public/tablero/estaciones/
             else echo "::warning::$d.json de data-estaciones no se puede leer: no se publica."; fi
           done
+
+      # Los precios de combustible por provincia que un flujo del equipo deja en data-combustibles (docs/tablero/combustibles.md).
+      # Solo se publican si cumplen su contrato: una provincia con un solo grifo no lleva precio. Sin ellos la pantalla dice «Sin dato».
+      - name: Fetch the fuel prices
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          rc=0; scripts/ci/trae-rama.sh data-combustibles "$RUNNER_TEMP/combustibles" || rc=$?
+          if [ "$rc" = 2 ]; then echo "::notice::La rama data-combustibles no existe todavía."; exit 0; fi
+          if [ "$rc" != 0 ]; then echo "::warning::No se pudo bajar data-combustibles: la publicación sale sin los precios de combustible."; exit 0; fi
+          if fallas=$(python docs/tablero/contrato/validar.py combustibles-precios "$RUNNER_TEMP/combustibles/precios.json" 2>&1); then
+            mkdir -p public/tablero/combustibles
+            cp "$RUNNER_TEMP/combustibles/precios.json" public/tablero/combustibles/
+          else echo "::warning::Los precios de combustible no cumplen su contrato y no se publican: $(tail -n 1 <<< "$fallas")"; fi
 
       # Copia del histórico de noticias que el job «archive» guarda en la rama
       # data-archive (sources/news/items.jsonl.gz, unión de todo lo publicado).
