@@ -25,6 +25,10 @@ export function aceptar(antes, llego) {
   return { docs, raros };
 }
 
+/** Lo que termina la sesión, y por qué. El 409: en otra pestaña entró otra cuenta. Lo de la anterior se borra, y quien vuelve a preguntar quién hay
+ * (regreso.js) sigue con la de ahora. */
+const SIN_SESION = { 401: 'vencida', 403: 'permiso', 409: 'vencida' };
+
 /**
  * Un consultor con todo lo del navegador inyectado, para probarlo con reloj simulado.
  *   pide(etag, signal) → Response; visible() → bool; expira() → hora en que vence la sesión, o null
@@ -70,10 +74,7 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
     if (mia !== quien) return undefined;
     const hora = Date.parse(r.headers.get('Date') || '');
     if (Number.isFinite(hora) && !tarde()) e.desfase = Math.abs(hora - ahora()) > 5000 ? hora - ahora() : 0;
-    if (r.status === 401) return sinSesion('vencida');
-    if (r.status === 403) return sinSesion('permiso');
-    // En otra pestaña entró otra cuenta: lo de la anterior se borra, y quien vuelve a preguntar quién hay (regreso.js) sigue con la de ahora.
-    if (r.status === 409) return sinSesion('vencida');
+    if (SIN_SESION[r.status]) return sinSesion(SIN_SESION[r.status]);
     aTiempo(); // que la sesión se cerró vale aunque llegue tarde; los datos y la hora, no
     if (r.status === 304) return cambia({ fallo: null, sesion: true, ultima: ahora(), vista: ahora() + e.desfase });
     if (!r.ok) return cambia({ fallo: `El servidor respondió ${r.status}` });
