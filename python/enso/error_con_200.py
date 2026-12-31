@@ -37,15 +37,18 @@ def _texto(valor: object) -> object:
     return valor
 
 
+def _dice_algo(error: object) -> bool:
+    """Un texto, una lista o un objeto con contenido: ni nulo, ni falso, ni vacío."""
+    return isinstance(error, (str, list, dict)) and bool(error.strip() if isinstance(error, str) else error)
+
+
 def _en_json(datos: object) -> str:
     """El error de ArcGIS y CKAN (``error``), el de OGC en JSON (``exceptions``) o el de un sobre que dice que no resultó."""
     if not isinstance(datos, dict):
         return ""
-    error = datos.get("error") or datos.get("exceptions")
-    if isinstance(error, dict):
-        return _frase(error.get("code"), _texto(error))
-    if isinstance(error, (str, list)):
-        return _frase(_texto(error))
+    error = next(filter(_dice_algo, (datos.get("error"), datos.get("exceptions"))), None)
+    if error:
+        return _frase(error.get("code") if isinstance(error, dict) else None, _texto(error))
     if datos.get("status") == "error" or datos.get("status") is False or datos.get("success") is False:
         return _frase(datos.get("code"), _texto(datos.get("message") or datos.get("messages")))
     return ""

@@ -203,11 +203,14 @@ function motivoError(v) {
   return v == null ? '' : v;
 }
 
+/** Un texto, una lista o un objeto que dicen algo: ni nulo, ni falso, ni vacío. */
+const diceAlgo = (e) => (typeof e === 'string' ? e.trim() : Object.keys(Object(e))).length > 0;
+
 function errorEnJson(j) {
   if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
-  const e = j.error || j.exceptions;
-  if (typeof e === 'string' ? e.trim() : Array.isArray(e) ? e.length : e && typeof e === 'object' && Object.keys(e).length) return [e.code, motivoError(e)];
-  return j.status === 'error' || j.status === false || j.success === false ? [j.code, motivoError(j.message || j.messages)] : null;
+  const e = [j.error, j.exceptions].find(diceAlgo);
+  if (e) return [e.code, motivoError(e)];
+  return ['error', false].includes(j.status) || j.success === false ? [j.code, motivoError(j.message || j.messages)] : null;
 }
 
 /** [error que dice el servidor (o null), por qué el cuerpo no está entero]. */

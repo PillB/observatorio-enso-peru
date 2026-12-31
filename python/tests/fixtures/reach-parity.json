@@ -73,6 +73,7 @@
   {"name": "sobre de una API con error nulo", "status": 200, "headers": {"content-type": "application/json"}, "body": "{\"status\":true,\"error\":null,\"data\":[]}", "expect": "json", "reach": "ok"},
   {"name": "JSON cortado", "status": 200, "headers": {"content-type": "application/json"}, "body": "{\"type\":\"FeatureCollection\",\"features\":[{\"a\"", "expect": "json", "reach": "empty"},
   {"name": "elemento XML vacío", "status": 200, "headers": {"content-type": "text/xml"}, "body": "<capa n='1'/>\n", "expect": "text", "reach": "ok"},
-  {"name": "XML cortado antes de cerrar la raíz", "status": 200, "headers": {"content-type": "text/xml"}, "body": "<capa>texto", "expect": "text", "reach": "empty"}
+  {"name": "XML cortado antes de cerrar la raíz", "status": 200, "headers": {"content-type": "text/xml"}, "body": "<capa>texto", "expect": "text", "reach": "empty"},
+  {"name": "sobre con el error en blanco", "status": 200, "headers": {"content-type": "application/json"}, "body": "{\"error\":\" \",\"exceptions\":[],\"data\":[]}", "expect": "json", "reach": "ok"}
  ]
 }
