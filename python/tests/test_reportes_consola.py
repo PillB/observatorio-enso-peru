@@ -122,14 +122,14 @@ def baja_al_pie(pg):
 
 def test_si_las_noticias_llegan_tarde_el_enlace_sale_al_volver_al_pie(base, persona):
     """Quien baja antes de que lleguen las noticias ve alejarse el pie. El enlace no se pierde: sale al bajar otra vez."""
-    v, tarde = persona(base), []
-    v.route("**/feed.json*", tarde.append)
+    v, tarde, llegan = persona(base), [], []
+    v.route("**/feed.json*", lambda pedido: pedido.continue_() if llegan else tarde.append(pedido))
     en_el_sitio(v, base, busca="")
     expect(v.locator("#pub-info")).to_contain_text("Publicación")
     al_pie(v)
     expect(v.locator(".site-footer")).to_be_in_viewport()
     assert tarde and not v.locator("html[data-lista]").count(), "las noticias ya habían llegado: la prueba no mira nada"
-    v.unroute("**/feed.json*")
+    llegan.append(True)
     for pedido in tarde:
         pedido.continue_()
     expect(v.locator("html[data-lista]")).to_have_count(1, timeout=20000)
