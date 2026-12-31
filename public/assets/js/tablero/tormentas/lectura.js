@@ -135,10 +135,19 @@ export function titulares(doc, umbral) {
   });
 }
 
-/** Los modelos del tiempo que no llegaron. Sin ellos la ventana de 3 a 6 horas es la que más pierde. */
+const deLas = (iso) => `de las ${reloj(iso)} del ${diaDe(iso)}`;
+
+/**
+ * Los modelos del tiempo que no llegaron y los que van con un pronóstico más viejo que el que tocaba. Sin ellos la ventana de 3 a 6 horas es la
+ * que más pierde. `tocaba` va solo si no llegó de ninguna copia; un documento sin ese dato es de cuando se pedía a una sola.
+ */
 export function faltantes(doc) {
-  const sin = doc.ambiente.filter((a) => !a.corrida).map((a) => a.fuente);
-  return sin.length ? `No llegó ${sin.join(' ni ')}: a 3 horas o más acierta menos que lo que dice la tabla.` : '';
+  const sin = doc.ambiente.filter((a) => !a.corrida), viejos = doc.ambiente.filter((a) => a.corrida && a.tocaba);
+  const copias = sin.length && sin.every((a) => a.tocaba) ? ' de ninguna copia' : '';
+  return [
+    sin.length && `No llegó ${sin.map((a) => a.fuente).join(' ni ')}${copias}: a 3 horas o más acierta menos que lo que dice la tabla.`,
+    ...viejos.map((a) => `De ${a.fuente} se usa un pronóstico más viejo, el ${deLas(a.corrida)}: el ${deLas(a.tocaba)} no llegó de ninguna copia.`),
+  ].filter(Boolean).join(' ');
 }
 
 /** Lo mínimo entre dos pedidos y lo que suele tardar un cálculo en salir después del anterior. */

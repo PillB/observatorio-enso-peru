@@ -45,7 +45,7 @@ def por_id(doc: dict) -> dict[str, dict]:
 def test_el_validador_del_contrato_detecta_cada_dano():
     p = subprocess.run([sys.executable, str(CONTRATO / "validar.py"), "--prueba"], capture_output=True, text=True)
     assert p.returncode == 0, p.stdout
-    assert "80 de 80 comprobaciones bien" in p.stdout
+    assert "91 de 91 comprobaciones bien" in p.stdout
 
 
 # --- 1.0.2 ---------------------------------------------------------------------------------------------------------------
@@ -85,6 +85,8 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
         "tablero-fuente-caida",  # los reportes del COEN tienen sus propias respuestas archivadas
         *["tablero-fuente-caida"] * 3,  # la ayuda en alimentos y el satélite, también
         "tablero-fuente-caida",  # las lagunas tienen sus propias respuestas archivadas, del 29
+        "tablero-fila-ilegible",  # la 221 termina una emergencia de gas natural que la búsqueda del MINEM nunca mostró empezar
+        "tablero-fuente-caida",  # las notas de abastecimiento de OSINERGMIN y del MINEM no están en las capturas
         "tablero-recortado"]
 
 

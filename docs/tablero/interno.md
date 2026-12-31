@@ -21,8 +21,8 @@ Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`, salv
 | `GET actualizacion`, `POST actualizacion` | Quien tiene `pedir_datos` y alguna pantalla | Pedir una lectura de las fuentes de afuera, o por qué ahora no se puede ([pedir datos](pedir-datos.md)) |
 | `GET externo` | Quien escribe `registro_externo` | El documento oficial tal cual, con `ETag`, para que la consola compare antes de guardar. Pide *escribir* y no *leer*: nadie más lo necesita |
 | `GET registros?tipo=` | Quien lee ese tipo | `{registros, faltantes, confirmaciones, maxHoras, puedeEscribir}`. Con `&demo=1`, los ejemplos de un tipo que ya se carga de verdad |
-| `POST registros` `{tipo, demo, expectedRev, registro, clave?, revisado?}` | Quien escribe ese tipo | 201 `{registro}`; 200 si repite un envío ya guardado |
-| `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
+| `POST registros` `{tipo, demo, expectedRev, registro, clave?, revisado?}` | Quien escribe ese tipo | 201 `{registro}`; 200 si repite un envío ya guardado. Con `soloHistorial: 1`, el dato era de una hora anterior a la del vigente: quedó en el historial y no cambia lo que se ve ([cuál vale](#cuál-versión-vale)) |
+| `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna. `soloHistorial` dice cuántas no cambiaron lo que se ve |
 | `GET historial?id=&antes=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora, de a 200: si `sigue` no es nulo hay más, y se piden con `antes=` y ese número; un CSV, con las horas en UTC y el título de esas columnas que lo dice |
 | `GET cuentas`, `POST cuentas` `{accion, usuario, expectedRev, cuenta?}`, `GET cuentas/ingresos?usuario=`, `GET cuentas/registro`, `GET cuentas/exportar?que=` | `admin` | Las cuentas, sus cambios, desde dónde entra cada una, el registro de uso y su CSV ([cuentas](#las-cuentas)) |
 | `POST invitacion` `{token, crear?}` | Quien tiene el enlace | De quién es la invitación; con `crear: true`, la contraseña, una sola vez |
@@ -68,6 +68,16 @@ valida cada robot antes de enviar. El token no lee nada ni toca lo que cargan la
 [respaldo al lado de n8n](../tormentas.md#el-respaldo-al-lado-de-n8n): está en un servidor ajeno y se puede anular sin parar a los otros. Un secreto que se borra deja de valer al terminar la
 publicación siguiente. En la dirección de un despliegue (`<código>.enso-peru.pages.dev`) la ingesta responde 403: ese despliegue recuerda los secretos de su día. Si faltan, solo esa entrada
 responde 503.
+
+### Cuál versión vale
+
+Vale el dato más nuevo **por su hora** (`corte`), no el último que se guardó:
+
+- Uno de antes, guardado después, queda en el historial y no cambia lo que se ve. La consola lo avisa antes de enviarlo y lo dice al guardar.
+- Con la misma hora, o hasta 5 minutos antes, vale el último que se guardó: es una corrección o un reloj atrasado.
+- Si lo que vale tiene mal la hora, se corrige guardándolo de nuevo con la hora de ahora. No puede quedar uno con fecha futura: más de 5
+  minutos adelante se rechaza.
+- Si un formulario pasó más de una hora abierto y nadie tocó la hora del dato, la consola pregunta antes de ponerle la de ahora.
 
 ### Cómo leer `faltantes`
 
