@@ -1,7 +1,7 @@
 """Todo pedido a una fuente lleva el nombre genérico del proyecto, y siempre el mismo.
 
 El 30 de diciembre de 2026 OSINERGMIN pareció rechazar a los servidores en la nube: rechazaba a los programas que no decían
-quiénes eran. Seis herramientas y nueve pasos de n8n pedían así, con el nombre de fábrica de su biblioteca. Los demás decían de
+quiénes eran. Seis herramientas y ocho pasos de n8n pedían así, con el nombre de fábrica de su biblioteca. Los demás decían de
 quién era el proyecto, con la dirección del repositorio.
 
 Se lee el código y no solo un pedido de prueba: lo que se quiere impedir es el pedido que alguien agregue mañana.
