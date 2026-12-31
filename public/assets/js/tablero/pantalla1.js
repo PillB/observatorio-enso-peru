@@ -94,7 +94,9 @@ const botonDesglose = (desglose, { pliega }, diseno, compara) => (pliega && !com
 const CON_SU_FECHA = new Set(['enfermedades']), CON_SU_PLAZO = new Set(['medicinas']);
 /** En un periodo, el mapa de un aviso o de lo que está abierto sigue siendo el de ahora, y lo dice. */
 const deCuandoEs = ({ capa, periodo = 'hoy' }) => (periodo === 'hoy' || CON_SU_FECHA.has(CAPAS[capa.id]?.tema) || CON_SU_PLAZO.has(capa.id) ? '' : ', hoy');
-const queMira = ({ capa, depto, numero, periodo }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : `${capa.titulo}${deCuandoEs({ capa, periodo })}`}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
+/** Una tasa se dice al lado del título: en un teléfono la leyenda queda fuera de la pantalla, y 40 se leería como 40 casos. */
+const porGente = ({ unidad }) => (/por 100\s000 habitantes/.test(unidad) ? ', por 100\u00a0000 habitantes' : '');
+const queMira = ({ capa, depto, numero, periodo }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : `${capa.titulo}${porGente(capa)}${deCuandoEs({ capa, periodo })}`}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
 const deAdentro = (bloques, fuera, ahora) => (bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`);
 
 /** En una vista propia, lo que no entra se corre dentro de su sección y la página no crece (T710). La sala y el papel no llevan ninguna. */

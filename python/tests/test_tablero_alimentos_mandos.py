@@ -294,7 +294,10 @@ def test_en_papel_sale_el_periodo_que_se_mira_sin_lo_personal(pagina):  # noqa: 
 
 @pytest.mark.browser
 def test_la_pagina_es_solo_de_alimentos(pagina):  # noqa: F811
+    """Precios de otra cosa, no. El combustible sale solo como lo que pasa en el lugar: en los íconos del mapa y en la lista del departamento."""
     page = pagina(ahora=EL_30)
+    page.locator(".ali-leyenda").wait_for()
+    page.evaluate("document.querySelectorAll('.ali-leyenda, .ali-leyenda + .tb-falta, .ali-que-mas').forEach((e) => e.remove())")
     texto = page.locator(CAJA).inner_text()
     ventana(page)
     texto += page.locator("dialog[open]").inner_text() + " ".join(x["que"] for x in GEN["indicadores"])

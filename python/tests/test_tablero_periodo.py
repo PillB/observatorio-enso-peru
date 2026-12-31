@@ -183,10 +183,12 @@ def test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas(abre, dia_29, te
     lima.click()
     expect(mapa.locator(".tb-mapa-l")).to_contain_text("6009 casos, 28 % del país; +35 % en 1 sem")
     mapa.get_by_role("button", name="Todo el Perú").click()
+    expect(mapa.locator("header .tb-clave")).to_have_text("Dengue")
     mapa.get_by_role("button", name="Por habitante").click()
     expect(mapa.locator("path.tb-lider")).to_have_count(0)
     expect(mapa.get_by_role("button", name="Por habitante")).to_have_attribute("aria-pressed", "true")
     expect(mapa.locator(".tb-leyenda-m")).to_contain_text("Casos por 100 000 habitantes en la semana al 12 dic")
+    expect(mapa.locator("header .tb-clave")).to_have_text("Dengue, por 100 000 habitantes")  # en un teléfono la leyenda queda fuera de la pantalla
     mapa.locator("path[data-depto='15']").click()
     expect(mapa.locator(".tb-mapa-l")).to_contain_text("(6009 en total)")
     # «Todo lo de Lima» y la ventana del tema cuentan la misma semana que el mapa, y la escriben.
@@ -201,7 +203,7 @@ def test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas(abre, dia_29, te
     page.keyboard.press("Escape")
     mapa.get_by_role("button", name="Todo el Perú").click()
     mapa.locator("[data-lugares]").click()
-    expect(ventana).to_contain_text("En azul, casos por 100 000 habitantes en la semana al 12 dic")
+    expect(ventana).to_contain_text("En «Enfermedades», casos por 100 000 habitantes en la semana al 12 dic")
     expect(ventana.locator("tr", has=page.locator("[data-lugar='15']"))).to_contain_text("Dengue 51")
     ventana.locator("[data-lugar='23']").click()
     sin_numero = ventana.locator("p", has_text="sin número: menos de 5, oculto o no llegó").first

@@ -12,7 +12,7 @@ El mapa decía cuánto subió y no qué pasaba ahí. Una vía cerrada, una emerg
 | R5 | `alimentos-senales.js` usa las cuentas de `capas.js` y de `avisos-hoy.js`: el mapa de «Cómo amaneció» y este no pueden decir dos cosas | `cada señal sale del dato de su fuente y solo donde pasa` |
 | R6 | Seis mutaciones, cada una hizo fallar una prueba: el plazo del robot, contar el paso restringido como cierre, callar que faltan los ríos, el corte de la cosecha, la mediana y el borde de abajo | `lo que no se leyó, o es viejo, no se cuenta como «no pasa nada»` |
 | R7 | Si una fuente no llega, su ícono no sale y la leyenda la nombra; en el departamento dice «s/d» | `test_los_iconos_se_quitan_y_vuelven_y_lo_que_no_se_leyo_se_dice` |
-| R8 | Falta guardar cada día qué íconos hubo, para poder mirar atrás | sin prueba: no está hecho |
+| R8 | Cada señal ya se guarda por día donde se lee: las vías, en la rama `data-vias-mtc`; las normas de combustible, con sus fechas, en la memoria del robot. Los ríos y huaicos quedan en esa memoria con el trabajo que los anota cada día. No se agrega otra copia | sin prueba: es de esos lectores |
 
 ## Revisión en contra
 
