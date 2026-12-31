@@ -13,7 +13,7 @@
 | R4 | Se leyeron los cuatro niveles de cada indicador de los cinco temas, en cuatro periodos y dos días reales, y se comparó qué perdía cada uno. Salieron las fallas de la tabla que sigue | Las de esa tabla |
 | R5 | `texto-nivel.js`, `temas-vista.js`, `pantalla1.js`, `personalizar.js` y `tablero.css` | `tablero-texto.test.mjs` y `test_tablero_texto.py` |
 | R6 | 4.032 vistas: de uno a seis números, cuatro niveles, seis diseños, cuatro periodos y siete pantallas, sin nada fuera de su sitio. Y seis daños a propósito: cada uno hace fallar una prueba | `test_cada_nivel_con_pocos_y_muchos_numeros_entra_y_no_pisa_nada` guarda un recorrido corto |
-| R7 | T1070 a T1072 | Las de la tabla que sigue |
+| R7 | T1845 a T1847 | Las de la tabla que sigue |
 | R8 | Lo que no se resuelve aquí, en Queda | Sin prueba: es lo que falta |
 
 ## Qué fallaba
@@ -42,15 +42,15 @@ Otras rutas:
 Cómo podría estar mal:
 
 1. Llega un aviso con palabras nuevas. Fixed: se queda a la vista; caso «el SENAMHI cambió su tabla».
-2. Un aviso nuevo empieza con un número, como «3 sin leer». Trade-off T1070.
-3. El pronóstico alarga lo que se pidió corto. Trade-off T1071.
+2. Un aviso nuevo empieza con un número, como «3 sin leer». Trade-off T1845.
+3. El pronóstico alarga lo que se pidió corto. Trade-off T1846.
 4. Con los rojos a la vista, la página crece en una portátil. Fixed: la lista se corre por dentro; las 4.032 vistas.
 
 | N.º | Qué se eligió | Qué cuesta | Por qué |
 |---|---|---|---|
-| T1070 | Reemplaza a T1033: se quita lo que empieza con un número y no trae una palabra de aviso, de quién es el dato o su mes; lo demás se queda | Una frase nueva sin importancia se ve de más, y un aviso nuevo que empiece con un número pide sumar su palabra a `SALVEDAD` | Un renglón de más se nota y se corrige; un aviso de menos, no |
-| T1071 | El pronóstico, o que aún faltan datos para darlo, se ve en los cuatro niveles | «Esencial» lleva un renglón más de lo pedido en los números elegidos | Es la otra prioridad de hoy, y con la flecha dice hacia dónde va |
-| T1072 | Con números o texto elegidos, los rojos sin cifra se nombran también en una portátil | La lista se corre antes por dentro; «Fuera de la vista» dice qué falta | La ventana promete que quitar un número no quita su alerta |
+| T1845 | Reemplaza a T1033: se quita lo que empieza con un número y no trae una palabra de aviso, de quién es el dato o su mes; lo demás se queda | Una frase nueva sin importancia se ve de más, y un aviso nuevo que empiece con un número pide sumar su palabra a `SALVEDAD` | Un renglón de más se nota y se corrige; un aviso de menos, no |
+| T1846 | El pronóstico, o que aún faltan datos para darlo, se ve en los cuatro niveles | «Esencial» lleva un renglón más de lo pedido en los números elegidos | Es la otra prioridad de hoy, y con la flecha dice hacia dónde va |
+| T1847 | Con números o texto elegidos, los rojos sin cifra se nombran también en una portátil | La lista se corre antes por dentro; «Fuera de la vista» dice qué falta | La ventana promete que quitar un número no quita su alerta |
 
 ## Después de la primera corrida de GitHub
 
