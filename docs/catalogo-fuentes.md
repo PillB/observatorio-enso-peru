@@ -481,6 +481,7 @@ la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió
 | NOAA, GFS (copias abiertas en Amazon y Google Cloud) | Humedad, energía para tormentas y lluvia de las próximas horas | Cuando hay una corrida nueva | [tormentas](tormentas.md#cómo-se-calcula) |
 | ECMWF, IFS (copias abiertas en Google Cloud y Amazon) | Lo mismo, de otro modelo | Cuando hay una corrida nueva | [tormentas](tormentas.md#cómo-se-calcula) |
 | OpenStreetMap | Nombres y coordenadas de lugares, para el buscador del mapa de tormentas | Listas guardadas en el sitio; se rehacen a mano con `python/tools/lugares_osm.py` | [licencia](atribucion-licencias.md) |
+| OpenStreetMap (calles) | Por dónde va cada desvío del mapa de «Cómo amaneció» | Planos guardados en el sitio; se rehacen a mano con `python/tools/build_trazos_desvios.py` | [guía](tablero/desvios.md) |
 
 Las imágenes de los radares del SENAMHI se pueden guardar aparte en una Mac en el Perú, pero nada del sitio las usa todavía
 ([servidor-peru](servidor-peru.md#radar-del-senamhi-aparte-del-recolector)).

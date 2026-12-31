@@ -328,6 +328,38 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-pie-rutas { margin: 0; font-size: 0.78rem; line-height: 1.25; } .tb-pie-rutas i { display: inline-block; width: 0.6em; height: 0.6em; margin: 0 0.45em 0 0.2em; background: var(--fg); transform: rotate(45deg); forced-color-adjust: none; }
 .tb-tipos-ruta { padding-top: 0; } .tb-mapa-l > .tb-de-la-lista { margin: 0; font-size: 0.78rem; line-height: 1.2; } .tb-ruta-corto { display: block; font-style: normal; font-weight: 600; padding-left: 0.5rem; border-left: 3px solid var(--fg); } .tb-ruta-ojo { margin: 0.5rem 0; padding-left: 0.7rem; border-left: 4px solid var(--fg); } .tb-ruta { margin: 0.6rem 0; display: grid; gap: 0.45rem; } .tb-ruta div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 0.8rem; } .tb-ruta dt { color: var(--fg-2); } .tb-ruta dd { margin: 0; } .tb-sentidos { margin: 0; padding-left: 1.1rem; }
 @media screen and (max-width: 719px) { .tb-ruta div { grid-template-columns: minmax(0, 1fr); } }
+
+/* El plano de un desvío. Las líneas no llevan un color de nivel: dicen el sentido, no el peligro. */
+:root { --tb-l0: #1c4fd1; --tb-l1: #8424b8; --tb-l2: #0b6e78; --tb-l3: #6a3d12; --tb-calle: #b9c4d0; --tb-calle-2: #d3dbe4; }
+:root[data-theme='dark'] { --tb-l0: #8db4ff; --tb-l1: #dba3ff; --tb-l2: #6fe0ea; --tb-l3: #e9bd8f; --tb-calle: #45596f; --tb-calle-2: #2b3c4f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --tb-l0: #8db4ff; --tb-l1: #dba3ff; --tb-l2: #6fe0ea; --tb-l3: #e9bd8f; --tb-calle: #45596f; --tb-calle-2: #2b3c4f; } }
+.tb-l0, .tb-m-l0 { --l: var(--tb-l0); } .tb-l1, .tb-m-l1 { --l: var(--tb-l1); } .tb-l2, .tb-m-l2 { --l: var(--tb-l2); } .tb-l3, .tb-m-l3 { --l: var(--tb-l3); }
+.tb-plano { margin: 0.5rem 0; } .tb-plano-mando { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 1rem; }
+.tb-plano-caja { overflow: auto; max-height: 62vh; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-sunk); }
+.tb-plano-svg { display: block; max-width: none; width: 100%; height: auto; margin: 0 auto; } .tb-plano-svg.tb-zoom-0 { max-height: calc(62vh - 4px); } .tb-plano-svg.tb-zoom-1 { width: 200%; } .tb-plano-svg.tb-zoom-2 { width: 350%; } .tb-plano-svg.tb-zoom-3 { width: 600%; }
+.tb-plano-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tb-c-chicas { stroke: var(--tb-calle-2); stroke-width: 1.5px; } .tb-c-medias { stroke: var(--tb-calle); stroke-width: 2.5px; } .tb-c-grandes { stroke: var(--tb-calle); stroke-width: 4px; }
+.tb-plano-svg .tb-c-tunel { stroke: var(--fg); stroke-width: 3px; stroke-dasharray: 2 5; stroke-linecap: butt; } .tb-plano-svg .tb-depto { fill: var(--bg-elev); stroke: var(--tb-linde); stroke-width: 1px; }
+:is(.tb-plano-svg, .tb-mapa-svg) .tb-orla { fill: none; stroke: var(--bg-elev); stroke-width: 10px; vector-effect: non-scaling-stroke; } .tb-plano-svg .tb-via { stroke: var(--l); stroke-width: 7px; }
+.tb-plano-svg .tb-flecha { fill: var(--bg-elev); stroke: var(--l); stroke-width: 1px; } .tb-plano-svg .tb-l1 .tb-via { stroke-dasharray: 16 9; } .tb-plano-svg .tb-l3 .tb-via { stroke-dasharray: 2 10; }
+.tb-sale, .tb-llega { stroke: var(--bg-elev); stroke-width: 2px; vector-effect: non-scaling-stroke; fill: var(--l); } .tb-llega { fill: var(--bg-elev); stroke: var(--l); stroke-width: 4px; }
+.tb-m-sale, .tb-m-llega { display: inline-block; width: 0.75em; height: 0.75em; margin: 0 0.35em 0 0.8em; border-radius: 50%; border: 3px solid var(--fg-2); background: var(--fg-2); vertical-align: middle; } .tb-m-llega { background: none; }
+.tb-l.tb-atras { opacity: 0.18; } .tb-plan .tb-via { stroke-dasharray: 12 9; }
+/* Una vía cerrada: la cruz se lee sin color. */
+:is(.tb-plano-svg, .tb-mapa-svg .tb-desvios) .tb-aspa { fill: none; stroke: var(--fg); stroke-width: 3.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; } :is(.tb-plano-svg, .tb-mapa-svg .tb-desvios) .tb-cierre .tb-orla { fill: none; stroke: var(--bg-elev); stroke-width: 7px; stroke-linecap: round; vector-effect: non-scaling-stroke; } .tb-cierre .tb-toca { fill: transparent; } .tb-mapa-svg .tb-desvios .tb-aspa { stroke-width: 2.5px; } .tb-mapa-svg .tb-desvios .tb-cierre .tb-orla { stroke-width: 5.5px; } .tb-mapa-svg .tb-desvios .tb-cierre:hover .tb-aspa { stroke: var(--focus); }
+.tb-pie-rutas i.tb-m-cruz { width: auto; height: auto; margin-left: 0.8em; background: none; transform: none; font-style: normal; font-weight: 700; } .tb-cortes ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+.tb-inunda { fill: var(--bg-elev); stroke: var(--fg); stroke-width: 3px; vector-effect: non-scaling-stroke; } .tb-pueblo { fill: var(--bg-elev); stroke: var(--fg); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.tb-rotulo { fill: var(--fg-2); stroke: var(--bg-elev); stroke-width: 3px; vector-effect: non-scaling-stroke; paint-order: stroke; text-anchor: middle; dominant-baseline: middle; pointer-events: none; } .tb-rotulo-1 { fill: var(--fg); font-weight: 700; }
+.tb-m-l0, .tb-m-l1, .tb-m-l2, .tb-m-l3 { display: inline-block; width: 1.4em; height: 0; margin-right: 0.4em; border-top: 4px solid var(--l); vertical-align: middle; forced-color-adjust: none; } .tb-m-l1 { border-top-style: dashed; } .tb-m-l3 { border-top-style: dotted; }
+.tb-m-inunda { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.4em; border: 3px solid var(--fg); border-radius: 50%; vertical-align: middle; } .tb-m-tunel { display: inline-block; width: 1.4em; margin: 0 0.4em 0 0.8em; border-top: 3px dotted var(--fg); vertical-align: middle; }
+.tb-calles { margin: 0.4rem 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; } .tb-plano-ojo { margin: 0.4rem 0; padding-left: 0.7rem; border-left: 4px solid var(--fg); }
+.tb-plano-lista { margin: 0.5rem 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 1rem; } .tb-plano-rutas g { cursor: pointer; } .tb-plano-rutas g:hover circle { stroke: var(--focus); stroke-width: 6px; }
+.tb-capa[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+/* La carretera de una ruta entre departamentos, en el mapa. */
+.tb-mapa-svg .tb-carretera path { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .tb-mapa-svg .tb-carretera .tb-orla { stroke: var(--bg-elev); stroke-width: 5px; } .tb-mapa-svg .tb-carretera .tb-via { stroke: var(--tb-l0); stroke-width: 2.5px; } .tb-mapa-svg .tb-carretera.tb-plan .tb-via { stroke-dasharray: 6 4; } .tb-mapa-svg .tb-carretera.tb-cortada .tb-via { stroke-dasharray: 1 6; stroke-linecap: round; }
+.tb-mapa-svg .tb-carretera .tb-toca { stroke: transparent; stroke-width: 14px; } .tb-mapa-svg .tb-carretera:hover .tb-via { stroke: var(--focus); stroke-width: 4px; }
+.tb-pie-rutas .tb-m-carretera { width: 1.6em; height: 0; margin-left: 0.8em; background: none; border-top: 3px solid var(--tb-l0); transform: none; vertical-align: middle; }
+@media screen and (max-width: 719px) { .tb-plano .tb-capa, .tb-plano-lista .tb-link { min-height: 44px; } }
 .tb-m-pin { background: var(--pin); color: var(--pin-ink); } .tb-leyenda-m i.tb-m-pin { border-radius: 50%; width: 0.9em; }
 .tb-donde th[scope='row'] { white-space: nowrap; }
 .tb-corre-x { overflow-x: auto; }

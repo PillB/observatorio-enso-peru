@@ -27,16 +27,66 @@ Hasta las 17:41. Las notas se leyeron en la web; ninguna trae coordenadas.
 |---|---|---|
 | Lima y Callao, buses | La ATU anunció 21 puntos el 23 y 24 de diciembre y [publicó sus mapas](https://x.com/ATU_GobPeru/status/2135749073952981391) el 23 | Los mapas muestran 20, y están los 20. El que falta no se pudo identificar |
 | Lima, corredores y Metropolitano | Desvíos y recortes anunciados del 20 al 22 de diciembre | En los corredores la nota nombra algunas calles y termina en «entre otras»: la página lo dice |
-| Los otros 23 departamentos | Se buscó en los 23. 19 tienen al menos una ruta o la ven pasar | Amazonas, Áncash, Loreto y Tumbes no tienen ninguna; en Áncash y Tumbes, Sutran tiene grupos de rutas que no se pudieron leer |
+| Los otros 23 departamentos | Se buscó en los 23, dos veces y por separado: la segunda, en las notas de octubre a diciembre de gob.pe, que incluyen a las municipalidades. 20 tienen al menos una ruta o la ven pasar | Amazonas, Áncash y Loreto no tienen ninguna en la lista; el MTC escribió una para Jamalca, en Amazonas, y llega con su reporte. En Áncash y Tumbes, Sutran tiene grupos de rutas que no se pudieron leer |
+| Tumbes | El puente aéreo de la Fuerza Aérea y el cruce en botes entre Talara y Lobitos o El Ñuro | No hay paso por tierra. No se encontró el horario del buque anunciado |
 | Cierres sin desvío | 21, con su fuente | Uno más, Tarapoto a Yurimaguas, no se publica: no quedó una dirección que se pueda abrir |
 
 El [mapa de Sutran](https://alertasviales.sutran.gob.pe/) dibuja 20 grupos de rutas alternas. Su servicio de datos contesta que no hay acceso autorizado, así que no se copia: la página enlaza el mapa. Para usar sus líneas hay que pedírselas a Sutran.
 
-## Por qué no se dibuja el recorrido
+## El dibujo de cada recorrido
 
-La página dice las calles y los pueblos por donde se va, y marca dónde está el cierre: el centro del distrito o de la provincia, no el punto exacto. No dibuja la línea. Ninguna fuente publica sus coordenadas: los mapas de la ATU son dibujos, no datos. Una línea hecha a ojo podría mandar a alguien por la calle que no es.
+Al abrir una ruta con línea se ve su plano. Hay de dos clases:
 
-El trazado sobre las calles de OpenStreetMap se revisa aparte y entrará en otro cambio. Entonces cada línea dirá «trazado nuestro» y «© colaboradores de OpenStreetMap», y la ruta cuya descripción no aclare una calle se quedará sin línea.
+- **En la ciudad:** las 19 rutas de la ATU, que son sus 20 puntos. Cada sentido lleva su línea, sus flechas, dónde empieza y dónde vuelve a su ruta. Se puede resaltar un sentido y acercar el plano.
+- **Entre ciudades:** ocho rutas, sobre el contorno del país. También salen como líneas en el mapa; al tocar una se abre su ventana.
+
+«Plano de Lima y Callao» abre los 20 puntos juntos. El plano no sabe en qué ventana está: `planos.js` recibe dónde dibujarse (`sitio`), y se puede mudar de lugar sin tocar lo demás.
+
+### Cómo se trazó
+
+Ninguna fuente publica coordenadas: los mapas de la ATU son dibujos. Nadie dibujó una línea a mano. En `python/tools/trazos_desvios.json` está por qué puntos pasa cada ruta y qué calles nombra el plan, y `trazado.py` busca el camino entre ellos en las calles de OpenStreetMap: respeta el sentido de cada calle, no entra en la ciudad al paso a desnivel que se inunda y prefiere las calles que el plan nombra.
+
+Se comprobó de tres maneras:
+
+1. **Otro buscador de caminos**, OSRM, con los mismos puntos: entre 95 y 100 % de cada línea cae a menos de 12 m de la suya. Angamos hacia el este coincide en 81 %; lo demás va por el carril de al lado, a 13 m o menos.
+2. **El dibujo de la ATU**, puesto encima con sus esquinas como referencia: cada zona cae donde debe. En los puntos del eje norte el dibujo está corrido hasta 270 m, así que ahí solo sirve para ver el sentido y las calles.
+3. **El texto de la ATU**, calle por calle: una prueba revisa que cada línea pase por las calles que nombra.
+
+Donde no coinciden, el plano lo dice:
+
+| Dónde | Qué pasa |
+|---|---|
+| La Marina con Brasil | El dibujo va por General Salaverry y la rotula «Gregorio Escobedo». La línea sigue el texto: Juan de Aliaga y Gregorio Escobedo |
+| Gambetta con la Panamericana Norte | El texto manda por Copacabana y Playa Hermosa hacia Ancón; el dibujo, de norte a sur. Van los dos |
+| Nombres | Agustín La Rosa Lozano, Salvador Allende, Guadalupe y las auxiliares tienen otro nombre en OpenStreetMap |
+| Separadora Industrial | OpenStreetMap no une dos tramos de esta avenida: la línea se corta ahí |
+
+### Qué no lleva línea
+
+- Los corredores y alimentadores: la nota no nombra todas las calles, o el servicio solo se corta.
+- Ilo a Tacna: la nota nombra pueblos, y entre Ilo y El Fiscal el mapa solo muestra la vía que la Policía pide evitar.
+- Las rutas que llegan del reporte del MTC y las que nadie confirmó.
+
+La ventana de esas rutas lo dice.
+
+### Las vías cerradas y las rutas, juntas
+
+«Vías cerradas» es otra opción de la capa y se puede ver a la vez que las rutas. Pone una cruz en el centro del distrito de cada vía cerrada o con límite, según el reporte del MTC, la lista revisada a mano y las rutas en uso. Al tocarla se ve por dónde ir, o que no se encontró una ruta.
+
+De cada carretera trazada se sabe por qué distritos pasa y con qué código de vía. Si un cierre cae en uno de esos distritos y en la misma vía, la página dice que **la ruta alterna también tiene un cierre**, y la línea va punteada. Si el cierre no dice su vía, dice que hay un cierre en ese distrito y que no se sabe si es la misma. Si dice otra, no se avisa. El MTC escribe algunas vías por su nombre («Interoceánica Sur», «Carretera Central»): cada nombre vale por todos sus códigos. Donde el mapa de calles no trae el código de la vía, no se puede descartar y se avisa como posible. Solo sirve para las ocho rutas con línea entre ciudades: la que no tiene línea, o el día en que no llega el reporte del MTC, lo dice en su ventana.
+
+### Licencia y cómo rehacerlo
+
+Las calles son de OpenStreetMap, con licencia ODbL 1.0. Cada plano dice «Trazado nuestro sobre las calles de © colaboradores de OpenStreetMap» y la fecha de los datos. Los archivos de `public/assets/capas/desvios/` son una base derivada y siguen con esa licencia.
+
+Se bajaron el 30 de diciembre de 2026 de la copia de Overpass de `maps.mail.ru`, porque `overpass-api.de` y `download.geofabrik.de` cortaron la conexión. Las calles no van en el repositorio (45 MB). Para rehacer los planos:
+
+```
+cd python
+python -m tools.build_trazos_desvios --vias CARPETA
+```
+
+`CARPETA` lleva cinco archivos `.json.gz`: `lima-callao`, `peru-autopistas`, `peru-troncales-primarias-secundarias`, `terciarias-centro` y `puntos-departamentos` (este solo para revisar). Cada uno es `{"fecha_osm", "vias": [{"id", "n": [nodos], "g": [[lon, lat]], "t": {etiquetas}}]}`.
 
 ## Cómo se dice qué tan al día está
 
@@ -71,6 +121,8 @@ La lista entera dice cuándo se revisó. Si pasan más de tres días sin que nad
 | Una ruta o un cierre tiene un campo que no se entiende | Sale todo lo demás, y la lista nombra lo que se apartó | Cada campo malo, qué tenía que ser y qué trajo |
 | Falta una parte de la lista, no trae ninguna ruta o no se entiende ninguna | «La lista de desvíos no cargó» | Todas las partes que faltan |
 | La red falla o no contesta en un minuto | Queda la última copia, con la hora en que se leyó | El motivo, una vez mientras no cambie |
+| Una hora del reporte del MTC no se entiende | Sus vías siguen en el mapa, con «Puede haber cambiado» y «La fuente no dice el día» | Nada |
+| A un plano le falta una parte | «El plano no cargó», con un botón para volver a pedirlo. El recorrido escrito sigue debajo | Nada |
 | El color del mapa no tiene dato | El mapa sigue, sin color y con sus desvíos, y lo dice | Nada: lo dice esa capa |
 | Llega un campo nuevo que la página no conoce | Nada cambia | Nada |
 

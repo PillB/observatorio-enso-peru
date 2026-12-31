@@ -1,0 +1,1528 @@
+{
+ "ciudad": {
+  "atu-castilla-dos-de-mayo": {
+   "titulo": "Plazas Castilla y Dos de Mayo",
+   "calles": "alfonso ugarte|plaza",
+   "inunda": [
+    [
+     -77.04302,
+     -12.04339
+    ],
+    [
+     -77.04275,
+     -12.04638
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      [
+       -77.04344,
+       -12.04087
+      ],
+      [
+       -77.04354,
+       -12.04339
+      ],
+      [
+       -77.04315,
+       -12.04638
+      ],
+      [
+       -77.04266,
+       -12.04927
+      ]
+     ],
+     "radio": 15
+    },
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      [
+       -77.04239,
+       -12.04927
+      ],
+      [
+       -77.04234,
+       -12.04638
+      ],
+      [
+       -77.04244,
+       -12.04339
+      ],
+      [
+       -77.04306,
+       -12.04077
+      ]
+     ],
+     "radio": 15
+    }
+   ]
+  },
+  "atu-tingo-maria": {
+   "titulo": "Tingo María",
+   "calles": "tingo maria",
+   "inunda": [
+    [
+     -77.05758,
+     -12.05559
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      [
+       -77.05539,
+       -12.05251
+      ],
+      [
+       -77.0576,
+       -12.05545
+      ],
+      [
+       -77.05777,
+       -12.05588
+      ],
+      [
+       -77.05857,
+       -12.05894
+      ]
+     ],
+     "radio": 15
+    },
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      [
+       -77.05848,
+       -12.05894
+      ],
+      [
+       -77.05757,
+       -12.05588
+      ],
+      [
+       -77.05738,
+       -12.05541
+      ],
+      [
+       -77.05531,
+       -12.05251
+      ]
+     ],
+     "radio": 15
+    }
+   ]
+  },
+  "atu-la-marina-brasil": {
+   "titulo": "La Marina con Brasil",
+   "calles": "brasil|vivanco|sucre|junin|javier prado|juan de aliaga|escobedo|san felipe",
+   "inunda": [
+    [
+     -77.06315,
+     -12.08643
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia Magdalena",
+     "por": [
+      [
+       -77.05694,
+       -12.07906
+      ],
+      [
+       -77.0645,
+       -12.0773
+      ],
+      [
+       -77.06924,
+       -12.08846
+      ],
+      [
+       -77.06775,
+       -12.09187
+      ]
+     ],
+     "radio": 25
+    },
+    {
+     "hacia": "Hacia el centro",
+     "por": [
+      [
+       -77.06731,
+       -12.09187
+      ],
+      [
+       -77.06327,
+       -12.09208
+      ],
+      [
+       -77.05931,
+       -12.09346
+      ],
+      [
+       -77.05324,
+       -12.08525
+      ],
+      [
+       -77.05324,
+       -12.08339
+      ],
+      [
+       -77.05673,
+       -12.07916
+      ]
+     ],
+     "radio": 35
+    }
+   ],
+   "nota": "En el dibujo del plan, la línea hacia el centro va por la avenida General Salaverry, más al este, aunque la rotula Gregorio Escobedo. Aquí va la que nombra el texto de la ATU: Juan de Aliaga y Gregorio Escobedo."
+  },
+  "atu-angamos": {
+   "titulo": "Angamos",
+   "calles": "primavera|angamos",
+   "inunda": [
+    [
+     -76.9937,
+     -12.11128
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia el este",
+     "por": [
+      [
+       -76.9965,
+       -12.11162
+      ],
+      [
+       -76.99404,
+       -12.11146
+      ],
+      [
+       -76.98865,
+       -12.11106
+      ],
+      [
+       -76.98723,
+       -12.11098
+      ]
+     ],
+     "radio": 12
+    },
+    {
+     "hacia": "Hacia el oeste",
+     "por": [
+      [
+       -76.98681,
+       -12.11066
+      ],
+      [
+       -76.99269,
+       -12.11105
+      ],
+      [
+       -76.99441,
+       -12.11116
+      ],
+      [
+       -76.9965,
+       -12.11132
+      ]
+     ],
+     "radio": 12
+    }
+   ]
+  },
+  "atu-benavides": {
+   "titulo": "Benavides",
+   "calles": "panamericana sur|circunvalacion|cristobal de peralta",
+   "inunda": [
+    [
+     -76.97822,
+     -12.13108
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      [
+       -76.97731,
+       -12.12016
+      ],
+      [
+       -76.97789,
+       -12.12998
+      ],
+      [
+       -76.97914,
+       -12.13329
+      ]
+     ],
+     "radio": 8
+    },
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      [
+       -76.97909,
+       -12.13389
+      ],
+      [
+       -76.97731,
+       -12.12966
+      ],
+      [
+       -76.97682,
+       -12.11992
+      ]
+     ],
+     "radio": 14
+    }
+   ],
+   "nota": "El plan llama Agustín La Rosa Lozano a la vía que va junto a la Panamericana Sur. En OpenStreetMap esa vía sale como Cristóbal de Peralta Sur."
+  },
+  "atu-higuereta": {
+   "titulo": "Óvalo Higuereta",
+   "calles": "benavides|marsano|santiago de surco|higuereta",
+   "inunda": [
+    [
+     -77.00106,
+     -12.12882
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Marsano, hacia el sur",
+     "por": [
+      [
+       -77.0037,
+       -12.12537
+      ],
+      [
+       -77.00155,
+       -12.12889
+      ],
+      [
+       -77.0,
+       -12.13085
+      ]
+     ],
+     "radio": 15
+    },
+    {
+     "hacia": "Santiago de Surco, hacia el norte",
+     "por": [
+      [
+       -76.9994,
+       -12.13104
+      ],
+      [
+       -77.0006,
+       -12.1286
+      ],
+      [
+       -77.0026,
+       -12.12635
+      ]
+     ],
+     "radio": 15
+    },
+    {
+     "hacia": "Benavides, hacia el este",
+     "por": [
+      [
+       -77.005,
+       -12.12835
+      ],
+      [
+       -77.0013,
+       -12.12928
+      ],
+      [
+       -76.9985,
+       -12.12882
+      ]
+     ],
+     "radio": 15
+    },
+    {
+     "hacia": "Benavides, hacia el oeste",
+     "por": [
+      [
+       -76.9985,
+       -12.12864
+      ],
+      [
+       -77.001,
+       -12.12833
+      ],
+      [
+       -77.005,
+       -12.12819
+      ]
+     ],
+     "radio": 15
+    }
+   ]
+  },
+  "atu-san-juan": {
+   "titulo": "Av. San Juan con Los Héroes",
+   "calles": "los heroes",
+   "inunda": [
+    [
+     -76.97184,
+     -12.154
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      [
+       -76.97696,
+       -12.15213
+      ],
+      [
+       -76.97341,
+       -12.1536
+      ],
+      [
+       -76.97014,
+       -12.15487
+      ],
+      [
+       -76.96673,
+       -12.15633
+      ]
+     ],
+     "radio": 20
+    },
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      [
+       -76.96673,
+       -12.15593
+      ],
+      [
+       -76.97055,
+       -12.15436
+      ],
+      [
+       -76.97327,
+       -12.15324
+      ],
+      [
+       -76.97696,
+       -12.15153
+      ]
+     ],
+     "radio": 20
+    }
+   ]
+  },
+  "atu-pesquero": {
+   "titulo": "Pesquero",
+   "calles": "pachacutec|pumacahua|la union|nicolas de pierola|mayta|los heroes|defensores",
+   "inunda": [
+    [
+     -76.94885,
+     -12.1711
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      [
+       -76.94091,
+       -12.18436
+      ],
+      [
+       -76.94446,
+       -12.18391
+      ],
+      [
+       -76.94832,
+       -12.178
+      ],
+      [
+       -76.94705,
+       -12.16955
+      ],
+      [
+       -76.95661,
+       -12.15927
+      ],
+      [
+       -76.96025,
+       -12.15859
+      ]
+     ],
+     "radio": 30
+    }
+   ],
+   "nota": "El plan llama Salvador Allende a la avenida paralela a Pachacútec. En OpenStreetMap, y en el texto de la ATU, es Nicolás de Piérola. El plan dibuja solo el sentido de sur a norte."
+  },
+  "atu-pachacutec": {
+   "titulo": "Pachacútec, óvalo 26 de Noviembre",
+   "calles": "pachacutec|26 de nov",
+   "inunda": [
+    [
+     -76.94357,
+     -12.18042
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      [
+       -76.94177,
+       -12.18311
+      ],
+      [
+       -76.94339,
+       -12.18036
+      ],
+      [
+       -76.94468,
+       -12.17836
+      ]
+     ],
+     "radio": 10
+    },
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      [
+       -76.94493,
+       -12.17836
+      ],
+      [
+       -76.94373,
+       -12.18046
+      ],
+      [
+       -76.94236,
+       -12.18267
+      ]
+     ],
+     "radio": 10
+    }
+   ]
+  },
+  "atu-separadora-el-sol": {
+   "titulo": "Separadora Industrial con El Sol",
+   "calles": "avenida el sol|avenida central|cesar vallejo|separadora|solidaridad|velasco",
+   "inunda": [
+    [
+     -76.939,
+     -12.19762
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia Pachacútec",
+     "por": [
+      [
+       -76.94195,
+       -12.19945
+      ],
+      [
+       -76.939,
+       -12.20414
+      ],
+      [
+       -76.93282,
+       -12.21129
+      ],
+      [
+       -76.93091,
+       -12.21193
+      ],
+      [
+       -76.92927,
+       -12.21149
+      ],
+      [
+       -76.92907,
+       -12.20866
+      ],
+      [
+       -76.934,
+       -12.20184
+      ],
+      [
+       -76.9366,
+       -12.19617
+      ]
+     ],
+     "radio": 22
+    },
+    {
+     "hacia": "Hacia el oeste",
+     "por": [
+      [
+       -76.93118,
+       -12.2032
+      ],
+      [
+       -76.92907,
+       -12.20866
+      ],
+      [
+       -76.92927,
+       -12.21149
+      ],
+      [
+       -76.93177,
+       -12.21029
+      ],
+      [
+       -76.9333,
+       -12.2081
+      ],
+      [
+       -76.93482,
+       -12.2056
+      ]
+     ],
+     "radio": 22,
+     "sigue": [
+      [
+       -76.9345,
+       -12.20503
+      ],
+      [
+       -76.936,
+       -12.20248
+      ],
+      [
+       -76.93905,
+       -12.19749
+      ]
+     ]
+    }
+   ],
+   "nota": "El plan dibuja el tramo entre Separadora Industrial y Solidaridad, pero no nombra sus calles: aquí van las de OpenStreetMap que siguen ese dibujo. Al norte de Velasco, el plan sigue de frente por Separadora Industrial; OpenStreetMap no trae esa unión y por eso la línea se corta ahí."
+  },
+  "atu-separadora-velasco": {
+   "titulo": "Separadora Industrial con Velasco Alvarado",
+   "calles": "avenida el sol|avenida central|cesar vallejo|separadora|solidaridad|velasco",
+   "inunda": [
+    [
+     -76.93442,
+     -12.20517
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia Pachacútec",
+     "por": [
+      [
+       -76.9387,
+       -12.20782
+      ],
+      [
+       -76.9364,
+       -12.20844
+      ],
+      [
+       -76.93282,
+       -12.21129
+      ],
+      [
+       -76.93091,
+       -12.21193
+      ],
+      [
+       -76.92927,
+       -12.21149
+      ],
+      [
+       -76.92907,
+       -12.20866
+      ],
+      [
+       -76.93145,
+       -12.20361
+      ]
+     ],
+     "radio": 22
+    },
+    {
+     "hacia": "Hacia el oeste",
+     "por": [
+      [
+       -76.93118,
+       -12.2032
+      ],
+      [
+       -76.92907,
+       -12.20866
+      ],
+      [
+       -76.92927,
+       -12.21149
+      ],
+      [
+       -76.93177,
+       -12.21029
+      ],
+      [
+       -76.9333,
+       -12.2081
+      ],
+      [
+       -76.93482,
+       -12.2056
+      ]
+     ],
+     "radio": 22
+    }
+   ],
+   "nota": "El plan dibuja el tramo entre Separadora Industrial y Solidaridad, pero no nombra sus calles: aquí van las de OpenStreetMap que siguen ese dibujo. Al norte de Velasco, el plan sigue de frente por Separadora Industrial; OpenStreetMap no trae esa unión y por eso la línea se corta ahí."
+  },
+  "atu-huachipa": {
+   "titulo": "Huachipa",
+   "calles": "pedro ruiz|rosa vera|torres|cajamarquilla|ayllon|carretera central",
+   "inunda": [
+    [
+     -76.89734,
+     -12.01844
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia Ate",
+     "por": [
+      [
+       -76.8851,
+       -12.01435
+      ],
+      [
+       -76.89054,
+       -12.01596
+      ],
+      [
+       -76.89336,
+       -12.01402
+      ],
+      [
+       -76.89608,
+       -12.01608
+      ],
+      [
+       -76.89796,
+       -12.01858
+      ],
+      [
+       -76.90236,
+       -12.02016
+      ]
+     ],
+     "radio": 18
+    }
+   ],
+   "nota": "El plan nombra la calle Guadalupe. En OpenStreetMap la calle que une Pedro Ruiz Gallo con Las Torres sale como Rosa Vera."
+  },
+  "atu-javier-prado-central": {
+   "titulo": "Carretera Central con Javier Prado",
+   "calles": "haya de la torre|nicolas de ayllon",
+   "inunda": [
+    [
+     -76.92671,
+     -12.03203
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia Ate",
+     "por": [
+      [
+       -76.92867,
+       -12.03459
+      ],
+      [
+       -76.92663,
+       -12.0322
+      ],
+      [
+       -76.92513,
+       -12.03046
+      ],
+      [
+       -76.92393,
+       -12.0289
+      ]
+     ],
+     "radio": 12
+    },
+    {
+     "hacia": "Hacia el centro",
+     "por": [
+      [
+       -76.92401,
+       -12.02874
+      ],
+      [
+       -76.92509,
+       -12.0299
+      ],
+      [
+       -76.92678,
+       -12.03204
+      ],
+      [
+       -76.92859,
+       -12.03411
+      ]
+     ],
+     "radio": 12
+    }
+   ],
+   "nota": "La vía auxiliar de Nicolás Ayllón sale en OpenStreetMap como Víctor Raúl Haya de la Torre."
+  },
+  "atu-puente-piedra": {
+   "titulo": "Óvalo Puente Piedra",
+   "calles": "puente piedra",
+   "inunda": [
+    [
+     -77.07446,
+     -11.86483
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      [
+       -77.08328,
+       -11.85795
+      ],
+      [
+       -77.07484,
+       -11.86469
+      ],
+      [
+       -77.07145,
+       -11.86958
+      ]
+     ],
+     "radio": 15
+    },
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      [
+       -77.07254,
+       -11.8675
+      ],
+      [
+       -77.07454,
+       -11.86454
+      ],
+      [
+       -77.08426,
+       -11.85672
+      ]
+     ],
+     "radio": 15
+    }
+   ],
+   "nota": "La vía auxiliar de la Panamericana Norte sale en OpenStreetMap como avenida Puente Piedra."
+  },
+  "atu-infantas": {
+   "titulo": "Óvalo Infantas",
+   "calles": "infantas|panamericana|mendiola",
+   "inunda": [
+    [
+     -77.07111,
+     -11.94552
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      [
+       -77.07139,
+       -11.94456
+      ],
+      [
+       -77.07157,
+       -11.94554
+      ],
+      [
+       -77.07082,
+       -11.94839
+      ]
+     ],
+     "radio": 12
+    },
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      [
+       -77.07044,
+       -11.94802
+      ],
+      [
+       -77.07065,
+       -11.94531
+      ],
+      [
+       -77.07084,
+       -11.94428
+      ]
+     ],
+     "radio": 12
+    }
+   ]
+  },
+  "atu-naranjal": {
+   "titulo": "Óvalo Naranjal",
+   "calles": "naranjal|panamericana|mendiola",
+   "inunda": [
+    [
+     -77.06604,
+     -11.97753
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      [
+       -77.06678,
+       -11.97383
+      ],
+      [
+       -77.06681,
+       -11.97753
+      ],
+      [
+       -77.0658,
+       -11.98054
+      ]
+     ],
+     "radio": 12
+    },
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      [
+       -77.06533,
+       -11.98042
+      ],
+      [
+       -77.06522,
+       -11.97753
+      ],
+      [
+       -77.06633,
+       -11.97418
+      ]
+     ],
+     "radio": 12
+    }
+   ]
+  },
+  "atu-universitaria": {
+   "titulo": "Universitaria con Panamericana Norte",
+   "calles": "universitaria|panamericana|mendiola|infantas|naranjal",
+   "inunda": [
+    [
+     -77.06842,
+     -11.96251
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      [
+       -77.06396,
+       -11.96182
+      ],
+      [
+       -77.07065,
+       -11.94531
+      ],
+      [
+       -77.07157,
+       -11.94554
+      ],
+      [
+       -77.07098,
+       -11.96327
+      ]
+     ],
+     "radio": 14
+    },
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      [
+       -77.07126,
+       -11.96369
+      ],
+      [
+       -77.06681,
+       -11.97753
+      ],
+      [
+       -77.06522,
+       -11.97753
+      ],
+      [
+       -77.06452,
+       -11.96218
+      ]
+     ],
+     "radio": 14
+    }
+   ]
+  },
+  "atu-tunel-gambetta": {
+   "titulo": "Túnel de Gambetta",
+   "calles": "gambetta|faucett|republica de argentina",
+   "inunda": [
+    [
+     -77.1283,
+     -12.01423
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia el norte",
+     "por": [
+      [
+       -77.12605,
+       -12.04788
+      ],
+      [
+       -77.0986,
+       -12.04567
+      ],
+      [
+       -77.12576,
+       -11.99438
+      ]
+     ],
+     "radio": 30
+    },
+    {
+     "hacia": "Hacia el sur",
+     "por": [
+      [
+       -77.12576,
+       -11.99438
+      ],
+      [
+       -77.0986,
+       -12.04567
+      ],
+      [
+       -77.12605,
+       -12.04788
+      ]
+     ],
+     "radio": 30
+    }
+   ]
+  },
+  "atu-gambetta-panamericana": {
+   "titulo": "Gambetta con Panamericana Norte",
+   "calles": "playa hermosa|copacabana|panamer|gambetta|proceres",
+   "inunda": [
+    [
+     -77.11004,
+     -11.83633
+    ]
+   ],
+   "lados": [
+    {
+     "hacia": "Hacia Ancón, según el texto",
+     "por": [
+      [
+       -77.11336,
+       -11.83991
+      ],
+      [
+       -77.11327,
+       -11.8358
+      ],
+      [
+       -77.11477,
+       -11.83482
+      ],
+      [
+       -77.11398,
+       -11.83381
+      ],
+      [
+       -77.11373,
+       -11.8333
+      ]
+     ],
+     "radio": 12
+    },
+    {
+     "hacia": "Hacia el Callao, según el texto",
+     "por": [
+      [
+       -77.10609,
+       -11.83936
+      ],
+      [
+       -77.11127,
+       -11.83562
+      ],
+      [
+       -77.11346,
+       -11.84007
+      ]
+     ],
+     "radio": 16
+    },
+    {
+     "hacia": "De norte a sur, según el mapa",
+     "por": [
+      [
+       -77.1149,
+       -11.8324676
+      ],
+      [
+       -77.11398,
+       -11.83381
+      ],
+      [
+       -77.11477,
+       -11.83482
+      ],
+      [
+       -77.1122,
+       -11.8387
+      ]
+     ],
+     "radio": 12
+    }
+   ]
+  }
+ },
+ "carretera": {
+  "aqp-01": {
+   "vias": "pe-(30a|3s|34)",
+   "por": [
+    {
+     "n": "Lima",
+     "xy": [
+      -76.979,
+      -12.13
+     ]
+    },
+    {
+     "n": "Ica",
+     "xy": [
+      -75.728,
+      -14.068
+     ]
+    },
+    {
+     "n": "Nasca",
+     "xy": [
+      -74.945,
+      -14.832
+     ]
+    },
+    {
+     "n": "Puquio",
+     "xy": [
+      -74.125,
+      -14.695
+     ]
+    },
+    {
+     "n": "Chalhuanca",
+     "xy": [
+      -73.245,
+      -14.293
+     ]
+    },
+    {
+     "n": "Abancay",
+     "xy": [
+      -72.885,
+      -13.637
+     ]
+    },
+    {
+     "n": "Cusco",
+     "xy": [
+      -71.957,
+      -13.534
+     ]
+    },
+    {
+     "n": "Urcos",
+     "xy": [
+      -71.624,
+      -13.687
+     ]
+    },
+    {
+     "n": "Sicuani",
+     "xy": [
+      -71.227,
+      -14.27
+     ]
+    },
+    {
+     "n": "Espinar",
+     "xy": [
+      -71.41,
+      -14.79
+     ]
+    },
+    {
+     "n": "Imata",
+     "xy": [
+      -71.09,
+      -15.84
+     ]
+    },
+    {
+     "n": "Patahuasi",
+     "xy": [
+      -71.32,
+      -16.05
+     ]
+    },
+    {
+     "n": "Yura",
+     "xy": [
+      -71.68,
+      -16.25
+     ]
+    },
+    {
+     "n": "Arequipa",
+     "xy": [
+      -71.585,
+      -16.36
+     ]
+    }
+   ]
+  },
+  "moq-01": {
+   "vias": "pe-1s( |;|$)|pe-34a",
+   "por": [
+    {
+     "n": "Moquegua",
+     "xy": [
+      -70.93,
+      -17.21
+     ]
+    },
+    {
+     "n": "El Fiscal",
+     "xy": [
+      -71.7064,
+      -17.0328
+     ]
+    },
+    {
+     "n": "Arequipa",
+     "xy": [
+      -71.585,
+      -16.36
+     ]
+    }
+   ]
+  },
+  "cen-01": {
+   "vias": "pe-20",
+   "por": [
+    {
+     "n": "Lima",
+     "xy": [
+      -77.048,
+      -11.93
+     ]
+    },
+    {
+     "n": "Canta",
+     "xy": [
+      -76.625,
+      -11.468
+     ]
+    },
+    {
+     "n": "Huayllay",
+     "xy": [
+      -76.365,
+      -11.005
+     ]
+    },
+    {
+     "n": "Cochamarca",
+     "xy": [
+      -76.2953,
+      -10.8759
+     ]
+    },
+    {
+     "n": "Cerro de Pasco",
+     "xy": [
+      -76.256,
+      -10.68
+     ]
+    }
+   ]
+  },
+  "cen-02": {
+   "vias": "pe-(16|20)",
+   "por": [
+    {
+     "n": "Pasamayo",
+     "xy": [
+      -77.2178,
+      -11.6063
+     ]
+    },
+    {
+     "n": "Huaral",
+     "xy": [
+      -77.207,
+      -11.495
+     ]
+    },
+    {
+     "n": "Acos",
+     "xy": [
+      -76.82,
+      -11.27
+     ]
+    },
+    {
+     "n": "Huayllay",
+     "xy": [
+      -76.365,
+      -11.005
+     ]
+    },
+    {
+     "n": "Colquijirca",
+     "xy": [
+      -76.27,
+      -10.755
+     ]
+    },
+    {
+     "n": "Cerro de Pasco",
+     "xy": [
+      -76.256,
+      -10.68
+     ]
+    }
+   ]
+  },
+  "cen-03": {
+   "vias": "pe-24",
+   "por": [
+    {
+     "n": "Cañete",
+     "xy": [
+      -76.385,
+      -13.08
+     ]
+    },
+    {
+     "n": "Lunahuaná",
+     "xy": [
+      -76.14,
+      -12.96
+     ]
+    },
+    {
+     "n": "Zúñiga",
+     "xy": [
+      -76.02,
+      -12.86
+     ]
+    },
+    {
+     "n": "Desvío a Yauyos",
+     "xy": [
+      -75.92,
+      -12.48
+     ]
+    },
+    {
+     "n": "Ronchas",
+     "xy": [
+      -75.4,
+      -12.02
+     ]
+    },
+    {
+     "n": "Chupaca",
+     "xy": [
+      -75.29,
+      -12.06
+     ]
+    },
+    {
+     "n": "Pilcomayo",
+     "xy": [
+      -75.25,
+      -12.05
+     ]
+    },
+    {
+     "n": "Huancayo",
+     "xy": [
+      -75.21,
+      -12.065
+     ]
+    }
+   ]
+  },
+  "cen-04": {
+   "vias": "pe-(18|16a|1ne|1n)",
+   "por": [
+    {
+     "n": "Río Seco",
+     "xy": [
+      -77.62,
+      -11.1
+     ]
+    },
+    {
+     "n": "Sayán",
+     "xy": [
+      -77.19,
+      -11.13
+     ]
+    },
+    {
+     "n": "Churín",
+     "xy": [
+      -76.87,
+      -10.81
+     ]
+    },
+    {
+     "n": "Oyón",
+     "xy": [
+      -76.77,
+      -10.665
+     ]
+    },
+    {
+     "n": "Ambo",
+     "xy": [
+      -76.205,
+      -10.13
+     ]
+    },
+    {
+     "n": "Huánuco",
+     "xy": [
+      -76.24,
+      -9.93
+     ]
+    }
+   ]
+  },
+  "cen-05": {
+   "vias": "pe-(28|26|3s)",
+   "por": [
+    {
+     "n": "Pisco",
+     "xy": [
+      -76.17,
+      -13.7
+     ]
+    },
+    {
+     "n": "Rumichaca",
+     "xy": [
+      -74.9384,
+      -13.3768
+     ]
+    },
+    {
+     "n": "Huancavelica",
+     "xy": [
+      -74.975,
+      -12.785
+     ]
+    },
+    {
+     "n": "Izcuchaca",
+     "xy": [
+      -74.995,
+      -12.5
+     ]
+    },
+    {
+     "n": "Huancayo",
+     "xy": [
+      -75.21,
+      -12.065
+     ]
+    }
+   ],
+   "nota": "No se ubicaron con certeza Pámpano ni Plazapata. La línea sigue la vía Los Libertadores y la carretera a Huancavelica."
+  },
+  "pun-02": {
+   "vias": "",
+   "por": [
+    {
+     "n": "Puerto Maldonado",
+     "xy": [
+      -69.195,
+      -12.6
+     ]
+    },
+    {
+     "n": "Mazuko",
+     "xy": [
+      -70.37,
+      -13.1
+     ]
+    },
+    {
+     "n": "Urcos",
+     "xy": [
+      -71.624,
+      -13.687
+     ]
+    },
+    {
+     "n": "Sicuani",
+     "xy": [
+      -71.227,
+      -14.27
+     ]
+    },
+    {
+     "n": "Juliaca",
+     "xy": [
+      -70.13,
+      -15.49
+     ]
+    }
+   ],
+   "nota": "La línea pasa por Urcos, como en la ruta que escribe el MTC, sin entrar a la ciudad del Cusco."
+  }
+ }
+}
