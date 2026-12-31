@@ -1,6 +1,6 @@
 # Efectos entre indicadores: causas supuestas y diseño, escritos antes de ver resultados
 
-Versión 6, 31 de diciembre de 2026, 18:36 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
+Versión 7, 31 de diciembre de 2026, 18:39 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
 departamento viene cada alimento y cuántas filas hay. No se cruzó ninguna causa con ningún resultado. Lo que cambie desde aquí va al final, con fecha y motivo.
 
 ## 1. Las causas que suponemos
@@ -55,13 +55,13 @@ por la lluvia en el origen, que causa el cierre y además daña la cosecha.
 | Estimador | Proyecciones locales de panel, de 6 semanas antes a 12 después, con la causa de las 10 semanas anteriores y el resultado de las semanas −7 a −10, los mismos en todos los horizontes (con los de −1 a −4, las semanas previas saldrían en cero por construcción y su prueba no podría fallar), y con la lluvia de las semanas intermedias: da el efecto de **una** semana aislada, que es lo que un escenario puede sumar ([Alloza, Gonzalo y Sanz](https://arxiv.org/abs/2006.14047v1)). Al lado va la respuesta total, «con la lluvia que suele seguir». Se comprueba que sumar semanas aisladas reproduzca las rachas reales de tres semanas o más. **En E4 con protestas y en E7 no se controla lo intermedio**, porque ahí reacciona a lo que ya pasó. Comprobación: rezagos distribuidos en una sola regresión |
 | Rangos | Errores por semana y por departamento a la vez, con corrección de muestra chica ([Almuzara y Sancibrián](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr1090.pdf)); al lado, el remuestreo por grupos (*wild cluster*) que pide Validación |
 | Prueba de azar | Se reemplaza la lluvia por la de otras campañas enteras desde 1981 (de julio a junio, para no partir la temporada en diciembre), con su mapa y su orden, y se vuelve a estimar 999 veces, comparando el efecto entre su error para que 1983 y 1998 no estiren el rango: así se respeta que llueva junto en provincias vecinas ([Cooperman 2017](https://www.cambridge.org/core/journals/political-analysis/article/randomization-inference-with-rainfall-data-using-historical-weather-patterns-for-variance-estimation/2F86BE9EB79FDFF9FF97C8C5CC4A2ED3); [Borusyak y Hull 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10795685)). Si este rango sale más ancho que el de la fila de arriba, se publica este. **No se intercambia lluvia entre departamentos** como prueba principal, que es lo que pide el protocolo: la de Sullana y la de Huancayo no son intercambiables. Se cambian los años dentro de cada lugar, y como segunda prueba se intercambia dentro de la costa y dentro de la sierra |
-| Muchos enlaces | Las hipótesis principales son nueve, las marcadas **P** en la sección 3: E1 en papa y en tomate, dos en E2, E3, E4, dos en E7 y E9. Holm entre ellas. Lo demás es exploratorio y se dice |
+| Muchos enlaces | Las hipótesis principales son ocho, las marcadas **P** en la sección 3: E1 en papa, dos en E2, E3, E4, dos en E7 y E9. Holm entre ellas. Lo demás es exploratorio y se dice |
 | Se cuentan hechos, no filas | Cada resultado lleva el número de episodios separados por 4 semanas o más. Con 8 o más puede ser `efecto`; de 4 a 7, `asociacion`; con menos, `sin-dato` |
 
 ## 3. Un diseño por enlace
 
-### E1 · Lluvia en el origen → toneladas de ese origen (P, dos hipótesis: papa y tomate)
-* **Alimento por alimento, nunca juntos:** el promedio sería casi pura papa. Solo papa (13 provincias, que pesan como 9,1 iguales) y tomate (10, como 8,7) pueden llegar a `efecto`. Limón (3, como 1,8; Sullana pone 72 %), cebolla (8, como 2,1) y zanahoria (5, como 2,9) no tienen con quién compararse y descansan en E2. El número va junto a los episodios.
+### E1 · Lluvia en el origen → toneladas de ese origen (P, solo papa)
+* **Alimento por alimento, nunca juntos:** el promedio sería casi pura papa. Solo la papa (13 provincias, que pesan como 9,1 iguales) puede llegar a `efecto`. El tomate tiene provincias de sobra (10, como 8,7), pero en sus valles de costa casi no llovió fuerte entre 2019 y 2025: mirando solo la lluvia, ninguna semana de noviembre a abril pasó a la vez el percentil 95 y 20 mm en Cañete, Lima, Pisco ni Huaral. Descansa en E2 y E9. Limón (3, como 1,8; Sullana pone 72 %), cebolla (8, como 2,1) y zanahoria (5, como 2,9) no tienen con quién compararse y descansan en E2. El número va junto a los episodios.
 * **Compara** el mismo alimento en la misma semana, entre provincias con lluvia fuerte y sin ella. Efectos fijos: alimento por semana (se lleva precio, demanda, diésel, feriados), alimento por provincia por mes, y alimento por provincia por campaña (julio a junio).
 * **Hay que creer:** que, dado el lugar y el mes, llueva más de lo usual en una semana es azar para el agricultor.
 * **Esperado:** −10 a −40 % de lo normal en las semanas 0 y 1; rebote en 2 a 4 (cosecha aplazada); en 5 a 12, de 0 a −20 % si se dañó el cultivo. **Resumen principal:** el promedio de las semanas 0 a 1 y el acumulado de 0 a 8.
@@ -169,6 +169,7 @@ diez semanas al año es el peor caso. Se comprueba **antes de estimar**, con dat
 
 ## Cambios
 
+* v7, 31 dic 2026, 18:39: E1 queda solo para papa, por una revisión que miró solo la lluvia. Sin haber estimado nada.
 * v6, 31 dic 2026, 18:36: qué fuente de lluvia va en cada parte. Sin haber estimado nada.
 * v5, 31 dic 2026, 18:29: revisión de Métodos. Rezagos del resultado en −7 a −10, E1 alimento por alimento, cantidad de lluvia que hace daño, E6 con piso y brecha entre ciudades, respuesta total al lado, y E9, lluvia en la ruta con el origen seco. Sin haber estimado nada.
 * v4, 31 dic 2026, 18:24: cambios de Validación. E2 tiene versión principal (B), E3 es «probablemente» un techo, la réplica tiene que ganarle a «sin efecto», el cierre de 24 horas se conoce después, campañas enteras, nueva vara de las semanas previas y palabra final automática. Sin haber estimado nada.
