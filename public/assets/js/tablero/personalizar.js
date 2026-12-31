@@ -14,7 +14,7 @@ import { grupoEfectos, muestra as muestraEfecto, sinMovimiento } from './efectos
 import { grupoNivel } from './elegir-nivel.js';
 import { loTapado, METODOS } from './nivel-tema.js';
 import { cabenEn, conNiveles, conNumeros, enSuLugar, idsDe, numeroPor, opciones } from './elegidos.js';
-import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador, queFalta } from './elegir.js';
+import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador, QUEDA_UNO, queFalta } from './elegir.js';
 import { calcula, tituloDe } from './formulas.js';
 import { chip } from './piezas.js';
 import { periodoDe, PERIODOS } from './periodo.js';
@@ -235,6 +235,16 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     let puso = false;
     cambia((p) => { const ids = enSuLugar(puestos(tema, p), era, value, cabenEn(temaDe(tema))); puso = Boolean(ids); return ids ? conNumerosDe(p, tema, ids, deSiempre(tema)) : p; });
     dice(`${puso ? '' : 'No se cambió: esa lista ya es otra en otra pestaña. '}${temaDe(tema).titulo}: ${puestos(tema).length} ${puestos(tema).length === 1 ? 'número' : 'números'}.`);
+  }
+  /** Quita un número, por su nombre y no por su lugar. El botón se va con él: el teclado sigue en el que quedó en su sitio. */
+  function saca(cual) {
+    const [tema, id] = cual.split(':'), { titulo } = temaDe(tema), k = puestos(tema).indexOf(id);
+    let quedan = null;
+    cambia((p) => { const son = puestos(tema, p); quedan = son.length > 1 ? enSuLugar(son, id, '', cabenEn(temaDe(tema))) : null; return quedan ? conNumerosDe(p, tema, quedan, deSiempre(tema)) : p; });
+    const botones = [...dialogo.querySelectorAll(`[data-saca^="${tema}:"]`)];
+    (botones[k] || botones.at(-1))?.focus();
+    const son = puestos(tema).length;
+    dice(quedan ? `${titulo}: se quitó. ${son === 1 ? 'Queda 1 número' : `Quedan ${son} números`}.` : `${titulo}: ${puestos(tema).includes(id) ? `no se quitó. ${QUEDA_UNO}` : 'ese número ya no estaba: lo cambió otra pestaña'}.`);
   }
   /** Cómo queda el color de un tema después de tocar su cálculo: cambia detrás de la ventana. */
   function diceColor(tema, antes) {
@@ -508,6 +518,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       quedase: () => { const id = prueba; prueba = null; cambia((p) => conDiseno(p, id)); conFoco(); },
       vuelve: () => { prueba = null; alBoton(); },
       pliega: (id) => { const plegada = !enUso().plegadas.includes(id); cambia((p) => conPliegue(p, id, plegada)); },
+      saca,
       muestra,
       mueve: (x) => (otra ? otra.mueve(x) : mueve(x)),
     },

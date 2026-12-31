@@ -914,6 +914,14 @@ test('la explicación del semáforo dice quién dio el dato y hasta qué día ll
   assert.deepEqual(lineasDe(semaforoDe(listo(medidaDe('camas-uci-ocupacion'), con), con)).find(([t]) => t === 'Dato'), ['Dato', 'Una, hasta el 3 ene.']);
 });
 
+test('cada número puesto tiene su botón «Quitar» con su nombre, el lugar vacío no, y el único que queda no se ofrece', () => {
+  const con = filas(PE('dengue-casos', 'salud', { valor: 9 })), [tema] = cincoTemas(con).filter((t) => t.id === 'enfermedades');
+  const botones = (ids) => [...grupoNumeros([tema], { filas: con, pref: { ...DE_SIEMPRE, numeros: { enfermedades: ids } }, borrador: null, ahora: AHORA }).toString().matchAll(/<button[^>]*data-saca="([^"]+)"[^>]*>/g)].map(([b, id]) => [id, /aria-label="Quitar: [^"]{5,}"/.test(b), b.includes('aria-disabled="true"')]);
+  const [a, b] = tema.numeros.map((x) => x.id);
+  assert.deepEqual(botones([a, b]), [[`enfermedades:${a}`, true, false], [`enfermedades:${b}`, true, false]]);
+  assert.deepEqual(botones([b]), [[`enfermedades:${b}`, true, true]]);
+});
+
 test('un cambio se hace sobre el número que la persona vio, aunque otra pestaña haya corrido los demás', () => {
   assert.deepEqual(enSuLugar(['b', 'c', 'd'], 'b', 'x'), ['x', 'c', 'd']);
   assert.deepEqual(enSuLugar(['b', 'c', 'd'], 'c', ''), ['b', 'd']);

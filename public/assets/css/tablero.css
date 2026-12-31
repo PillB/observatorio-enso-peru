@@ -754,6 +754,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-elige { margin-top: 0.6rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line-2); }
 .tb-elige h4 { margin: 0 0 0.2rem; font-size: 0.92rem; }
 .tb-puesto { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; }
+.tb-numero-p { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem; } .tb-numero-p > .tb-puesto { flex: 1; min-width: 0; margin: 0; } .tb-numero-p > .tb-btn { flex: none; }
 .tb-puesto > span:not(.visually-hidden) { width: 1em; color: var(--fg-3); font-variant-numeric: tabular-nums; }
 .tb-elige select, .tb-elige input[type='number'] { font: inherit; font-size: 0.92rem; flex: 1; min-width: 0; width: 100%; min-height: 1.9rem; padding: 0.1rem 0.35rem; border: 1px solid var(--fg-3); border-radius: 6px; background: var(--bg-elev); color: var(--fg); }
 .tb-elige .tb-link { min-height: 24px; }

@@ -42,14 +42,23 @@ const armada = (x) => html`<li><span>${conValor(x)}</span><button type="button" 
 function deTema(t, { filas, pref, borrador, ahora }) {
   const son = opciones(t, filas, pref.formulas), { ids, perdidos } = idsDe(t, son, pref.numeros[t.id]), suyas = son.filter((x) => x.clase === 'formula');
   const huecos = Math.min(cabenEn(t), ids.length + 1), arma = borrador?.tema === t.id;
-  return html`<section class="tb-elige"><h4>${t.titulo}</h4>${Array.from({ length: huecos }, (_, k) => puesto(t, son, ids, k))}
+  return html`<section class="tb-elige"><h4>${t.titulo}</h4>${Array.from({ length: huecos }, (_, k) => html`<div class="tb-numero-p">${puesto(t, son, ids, k)}${quitar(t, son, ids, k)}</div>`)}
     ${perdidos.length ? html`<p class="tb-porque">${perdidos.length === 1 ? 'Un indicador que eligió ya no existe y se quitó.' : `${perdidos.length} indicadores que eligió ya no existen y se quitaron.`}</p>` : ''}
     ${suyas.length ? html`<ul class="tb-armadas" aria-label="Los que armó para ${t.titulo}">${suyas.map(armada)}</ul>` : ''}
     <button type="button" class="tb-link" data-arma="${t.id}" aria-expanded="${String(arma)}">${arma ? 'Cerrar la fórmula' : html`Crear uno con una fórmula<span class="visually-hidden"> para ${t.titulo}</span>`}</button>
     ${arma ? armador(borrador, { filas, ahora }, ids.length, cabenEn(t)) : ''}</section>`;
 }
 
-export const grupoNumeros = (temas, que) => html`<section class="tb-grupo-p"><h3>Indicadores</h3><p class="tb-nota">Hasta ${Math.min(...temas.map(cabenEn))} números por tema${temas.some((t) => cabenEn(t) > cabenEn(temas[0])) ? ` (${temas.filter((t) => cabenEn(t) > cabenEn(temas[0])).map((t) => `${cabenEn(t)} en ${t.titulo}`).join(', ')})` : ''}, solo de ese tema. Elegir otro no quita ninguna alerta: lo que está en naranja o rojo se nombra igual, y también lo que el equipo puso en rojo.</p>${temas.map((t) => deTema(t, que))}</section>`;
+/** El botón que quita el número de al lado. «Ninguno», dentro de la lista, hace lo mismo y nadie lo hallaba. El último se queda: un tema sin números no dice nada. */
+function quitar(t, son, ids, k) {
+  if (!ids[k]) return '';
+  const solo = ids.length === 1;
+  return html`<button type="button" class="tb-btn" data-saca="${t.id}:${ids[k]}" aria-label="Quitar: ${nombreDe(son.find((x) => x.id === ids[k]))}" ${solo ? html`aria-disabled="true" title="${QUEDA_UNO}"` : ''}>Quitar</button>`;
+}
+/** Por qué no se puede quitar el último. */
+export const QUEDA_UNO = 'Cada tema muestra al menos un número';
+
+export const grupoNumeros = (temas, que) => html`<section class="tb-grupo-p"><h3>Indicadores</h3><p class="tb-nota">Hasta ${Math.min(...temas.map(cabenEn))} números por tema${temas.some((t) => cabenEn(t) > cabenEn(temas[0])) ? ` (${temas.filter((t) => cabenEn(t) > cabenEn(temas[0])).map((t) => `${cabenEn(t)} en ${t.titulo}`).join(', ')})` : ''}, solo de ese tema. Con «Quitar» se ven menos; queda al menos uno. Cambiarlos o quitarlos no quita ninguna alerta: lo que está en naranja o rojo se nombra igual, y también lo que el equipo puso en rojo.</p>${temas.map((t) => deTema(t, que))}</section>`;
 
 // --- Armar uno ---------------------------------------------------------------------------------------------------------------
 

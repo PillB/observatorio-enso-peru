@@ -17,7 +17,7 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
 | «Cómo amaneció» | Ordenar y quitar temas de «Frente externo» y bloques de «Frente interno» | «Personalizar» |
 | «Cómo amaneció» | Cambiar entre seis diseños, y compararlos sobre la pantalla con los datos del día | «Personalizar», «Diseño» |
-| «Cómo amaneció» | Elegir hasta cuatro números por tema, solo de los de ese tema | «Personalizar», «Indicadores» |
+| «Cómo amaneció» | Elegir hasta cuatro números por tema, solo de los de ese tema, o dejar menos; queda al menos uno ([ronda](../rondas/2026-12-31-quitar-numeros-de-un-tema.md)) | «Personalizar», «Indicadores»; para quitar uno, su botón «Quitar» |
 | «Cómo amaneció» | Armar un número con una de dieciséis fórmulas | «Crear uno con una fórmula», bajo cada tema |
 | «Cómo amaneció» | Elegir cómo se calcula el color de cada tema y cuánto cuenta cada indicador | «Personalizar», «Color de cada tema» |
 
