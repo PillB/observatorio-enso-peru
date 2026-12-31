@@ -1,6 +1,6 @@
 # Tablero: datos externos
 
-`python -m enso.tablero.externo` arma cada hora el documento `tablero-externo/2` ([contrato](contrato/externo.schema.json); `/1` es el mismo con los campos vacíos escritos, y la pantalla y el servidor aceptan los dos):
+`python -m enso.tablero.externo` arma cada 15 minutos el documento `tablero-externo/2` ([contrato](contrato/externo.schema.json); `/1` es el mismo con los campos vacíos escritos, y la pantalla y el servidor aceptan los dos):
 lo que dicen hoy las instituciones, para la mitad izquierda de la pantalla «Cómo amaneció». `tablero.yml` lo comprueba y lo
 envía a `/api/tablero/ingesta/externo`.
 
@@ -514,7 +514,7 @@ una incidencia y la cierra cuando vuelve a llegar uno. Lo corren `tablero.yml` d
 ([cuándo avisa](../tormentas.md#el-reloj)).
 
 GitHub no garantiza la hora de una corrida programada. `tablero.yml` pide cuatro turnos por hora y
-`.github/scripts/tablero-turno.cjs` se salta el que llega con un envío de hace menos de 45 minutos, pero no alcanzó: entre las
+`.github/scripts/tablero-turno.cjs` se salta el que llega con un envío de hace menos de 12 minutos (hasta el 31 de diciembre, 45), pero no alcanzó: entre las
 06:44 UTC del 25 de diciembre y las 14:00 del 28 llegaron 13 corridas en 79 horas, una cada 6. Por eso la pide también el reloj
 de n8n ([n8n](../n8n.md#reloj-del-tablero)); los turnos de GitHub quedan como respaldo. Mientras ese flujo no esté activo, los
 datos externos pueden tener de 4 a 8 horas, y la pantalla dice la hora de cada uno.

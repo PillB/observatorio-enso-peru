@@ -85,7 +85,7 @@ El `id` de un registro es `tipo:ambito`. Un registro **vencido sigue en `registr
 su `ultimoCorte`; uno que nunca se reportó está solo en `faltantes`, con `ultimoCorte: null`. Quien dibuja debe mirar
 `faltantes` antes de dar un registro por vigente. Los registros de una sede inactiva no salen.
 
-Pasados 2 días se conserva un documento por día, hasta los 60: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00.
+Pasados 2 días (12 horas el externo, que llega cada 15 minutos) se conserva un documento por día, hasta los 60: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00.
 El más nuevo no se borra nunca. La ingesta responde en `baseMB` cuánto ocupa la base, y `tablero-vigila.cjs` abre una incidencia si pasa de 350 MB.
 
 En salud, `suprimidos` lista los totales que son de 1 a 4: su `null` se lee «menos de 5». Un `null` que no está en la
@@ -330,7 +330,7 @@ de entorno y 357 de infraestructura.
 | Qué | A 180 días |
 |---|---|
 | 500 sedes al ritmo de los vencimientos (2 de continuidad, 4 de entorno y 1 de infraestructura al día) | 210 MB |
-| El documento externo: 52 de los últimos 2 días y 58 cortes, a 1,1 MB (el 28 de diciembre pesaba eso) | 121 MB |
+| El documento externo: unos 50 de las últimas 12 horas y 60 cortes, a 1,1 MB (el 28 de diciembre pesaba eso) | 121 MB |
 | La prospectiva: 8 y 58, a 370 KB | 25 MB |
 | **Total** | **356 MB de 500** |
 
