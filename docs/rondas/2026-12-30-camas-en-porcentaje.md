@@ -29,6 +29,9 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 | R7 | Se miden las letras en cuatro tamaños y cuatro periodos, y qué tapa el recuadro que se abre | `test_ningun_texto_se_escribe_encima_de_otro`, `test_el_recuadro_no_tapa_un_titulo_ni_una_cifra`, `test_la_medida_ve_un_texto_encimado_y_un_recuadro_que_tapa` |
 | R7 | Después de la revisión: los porcentajes de confirmados y probables salen de la tarjeta y siguen en la ventana. En su lugar, el dengue desde noviembre dice cuánto cambiaron sus casos en 4 semanas cerradas, con flecha y signo; si no se puede comparar, lo dice | Las seis de `tablero-cuatro-semanas.test.mjs`, `test_el_cambio_de_4_semanas_no_pisa_nada_ni_agranda_la_tarjeta` |
 | R7 | Al unir #502 y #508: la luz lleva los cortes que siguen sin retorno en su única línea, y «Hoy» va delante del nombre solo si esa línea no dice ya de cuándo es. El porqué de un dato atrasado y el cambio sin contar una falla se leen en su ventana | `un número que solo se sabe hoy lo dice en un periodo, y con «Hoy» no`, `test_la_ventana_de_la_luz_dice_por_que_no_es_de_hoy`, `test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio` |
+| R7 | Después de la revisión del PR, el 31: el corte de la tarjeta es el último día que suma, no el del informe, y una semana atrasada lo dice | «si la semana en curso ya se suma, los dos dicen el mismo día» y las demás de `tablero-dengue-cortes.test.mjs` |
+| R7 | También del 31: con 1 a 4 confirmados en la semana en curso, ningún total publicado los deja saber restando | `test_restando_no_se_sabe_cuantos_confirmados_tuvo_la_semana_que_se_calla`, `test_en_enero_tampoco_se_sabe_restando_del_anio` |
+| R7 | También del 31: si faltan los fallecidos de los días de una tarjeta, dice «s/d» en vez de dar los de otros días | «los fallecidos de todo el año no pasan por los de otros días» |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
 ## Decision red team
@@ -40,7 +43,8 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 4. ¿Promediar los porcentajes de los departamentos? Rejected: Tacna, con 189 camas, pesaría igual que Lima, con unas 6000. Se suman las camas y después se divide.
 5. ¿Se lee como todas las camas del país? Son las del MINSA y de los gobiernos regionales que declararon ese día; EsSalud y las clínicas no están. La ventana lo dice. Accepted.
 6. ¿Los confirmados pueden acompañar a un total de otros días? Fixed: solo salen si las dos lecturas son del mismo corte y suman la cifra que se muestra.
-7. ¿Restando se sabría de 1 a 4 personas? Fixed: si los confirmados o los probables de una semana son de 1 a 4, esa semana va vacía. Las muertes de leptospirosis desde noviembre no se
+7. ¿Restando se sabría de 1 a 4 personas? Fixed: si los confirmados o los probables de una semana son de 1 a 4, esa semana va vacía. Faltaba la semana en curso: el total menos las que se
+   ven la daba. Ese día no sale el total de confirmados (T954). Las muertes de leptospirosis desde noviembre no se
    publican, porque casi todas sus semanas son de 1 a 4.
 8. ¿Quitar el renglón «En rojo:» esconde algo? El equipo lo pidió: repetía lo que ya dice el color. Mitigado: qué manda el color va al lado del título, y la lista entera al tocarlo.
 
@@ -55,6 +59,7 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 | T886 | En una pantalla angosta, el recuadro se abre solo al tocar, y no al pasar por encima | Con la letra muy grande hace falta un toque más |
 | T887 | Cada acumulado de dengue dice hasta qué lectura llega, y el de noviembre, que es parte del año: «Acumulado 2026 al 30 dic» y «1 nov–30 dic, parte de 2026». En enero deja de decirlo, porque la cuenta del año empieza de nuevo | En el modo sala esa línea no se ve |
 | T888 | El cambio de 4 semanas reemplaza a la flecha semanal del dengue desde noviembre, también en el título del tema. Va en negro, con su cifra y su plazo, separado de los tipos por una raya | Un giro de la última semana tarda en verse en la tarjeta: está en «Última semana» y en la ventana. En el modo sala se ve solo la flecha. En una ventana de 1100 a 1250 px no cabe al lado y la tarjeta crece un renglón de 7 px |
+| T954 | Si una semana desde noviembre tiene de 1 a 4 confirmados o probables, no se reparte el total entre confirmados y probables. En enero, tampoco el del año | Los primeros días de una semana la ventana del número puede dar solo el total de casos. La otra ruta, sumar solo hasta la semana anterior, daba dos cortes distintos en una tarjeta |
 
 ## Seguimiento de la integración
 
