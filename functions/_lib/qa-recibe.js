@@ -78,6 +78,13 @@ async function losBytes(request) {
 
 const igual = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
+/**
+ * ?1 el reporte, ?2 el hecho de esa captura. Una borrada no vuelve: ni si quien supervisa borró lo que decía el reporte, ni si ya se había
+ * recibido y se borró por su plazo. La que sigue ahí se responde aparte.
+ */
+const ADMITE = `EXISTS (SELECT 1 FROM reportes WHERE n = ?1 AND estado <> 'cerrado' AND cuerpo IS NOT NULL)
+  AND NOT EXISTS (SELECT 1 FROM reporte_hechos WHERE reporte = ?1 AND que = 'captura' AND detalle = ?2)`;
+
 /** POST reportes/<n>/imagenes/<i>: una captura en crudo, de quien envió el reporte y mientras nadie lo haya cerrado. */
 export async function recibirImagen({ db, request, session }, n, i) {
   const f = await db.prepare("SELECT n FROM reportes WHERE n = ? AND cuenta = ? AND pantalla IS NULL AND estado <> 'cerrado'").bind(n, session.username).first();
@@ -86,13 +93,15 @@ export async function recibirImagen({ db, request, session }, n, i) {
   if (!b) return fail(413, 'La imagen pesa más de 300 KB.');
   const tipo = tipoDe(b);
   if (!tipo) return fail(415, 'Eso no es una imagen JPEG o WebP.');
-  const { meta } = await db.prepare(`INSERT INTO reporte_imagenes (reporte, i, tipo, peso, bytes) SELECT ?1, ?2, ?3, ?4, ?5
-    WHERE (SELECT COALESCE(SUM(peso), 0) FROM reporte_imagenes) + ?4 <= ?6 ON CONFLICT DO NOTHING`).bind(n, i, tipo, b.length, b, MAX_CAPTURAS).run();
+  const suyo = [n, JSON.stringify({ i })];
+  const { meta } = await db.prepare(`INSERT INTO reporte_imagenes (reporte, i, tipo, peso, bytes) SELECT ?1, ?3, ?4, ?5, ?6
+    WHERE (SELECT COALESCE(SUM(peso), 0) FROM reporte_imagenes) + ?5 <= ?7 AND ${ADMITE} ON CONFLICT DO NOTHING`).bind(...suyo, i, tipo, b.length, b, MAX_CAPTURAS).run();
   if (meta.changes) {
     await hecho(db, { reporte: n, quien: session.username, que: 'captura', detalle: { i } }).run();
     return json({ ok: true }, 201);
   }
   const ya = await db.prepare('SELECT bytes FROM reporte_imagenes WHERE reporte = ? AND i = ?').bind(n, i).first();
-  if (!ya) return fail(507, 'No hay lugar para más capturas. El texto del reporte sí se guardó.');
+  if (!ya) return await db.prepare(`SELECT 1 AS si WHERE ${ADMITE}`).bind(...suyo).first() ? fail(507, 'No hay lugar para más capturas. El texto del reporte sí se guardó.')
+    : fail(410, 'Este reporte ya no recibe esa captura: se borró.');
   return igual(new Uint8Array(ya.bytes), b) ? json({ ok: true }) : fail(409, 'Ya hay otra captura en ese lugar.');
 }

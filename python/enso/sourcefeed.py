@@ -60,9 +60,9 @@ def _geo_brief(g: Optional[dict]) -> Optional[dict]:
             "reviewed": bool(g.get("review"))}
 
 
-#: Puntos y formas que se publican como máximo por aviso (los focos de calor de un día llegan a cientos de celdas).
+#: Puntos que se publican como máximo por aviso (los focos de calor de un día llegan a cientos de celdas). Los distritos no llevan tope: son
+#: 1891 a lo más, y con uno de 600 el 30-12-2026 faltaban 41 en naranja y 304 en amarillo de los avisos de quebradas.
 DETAIL_MAX_POINTS = 400
-DETAIL_MAX_AREAS = 600
 
 
 def _detail(i: dict) -> Optional[dict]:
@@ -102,7 +102,7 @@ def _detail(i: dict) -> Optional[dict]:
         areas += [{"code": c, "name": gz.label(c)["name"], "kind": "provincia"}
                   for c in i["provinces"] if isinstance(c, str) and len(c) == 4 and gz.valid(c)]
     if areas:
-        out["areas"] = areas[:DETAIL_MAX_AREAS]
+        out["areas"] = areas
     return out or None
 
 

@@ -124,6 +124,7 @@ de las que se quita y se ordena. Cada subpestaña guarda lo suyo aparte; el esti
 
 * La función se llama otra vez con cada cambio de la vista: solo devuelve lo que se ve. Si cambian los datos del módulo, `vista.otraVez()`.
 * `gravedad` es 0, 1, 2 (rojo) o `null` (sin dato). Lo rojo, lo que no tiene dato y lo que empeoró se ven aunque la persona los haya quitado. `fijo: 'motivo'` impide quitar otra cosa.
+* Llame a `visibles` siempre, también con esa sección plegada: una lista que no se pide deja de salir en «Personalizar».
 * `pie` nombra lo que la persona quitó y va debajo de la lista. Sin él, no sabría que falta algo.
 * `resumen` es lo que se lee con la sección plegada: `[dato, qué es, si alerta]`. Ahí va lo que no se puede dejar de saber.
 * `rango` es el peor color de la sección: 3 rojo, 2 naranja o ámbar, 1 amarillo, 0 verde, `null` sin dato. Con dos secciones plegadas, la tira angosta solo muestra ese color y
@@ -142,6 +143,12 @@ detalle que abre «Cómo amaneció» y de cuándo es cada fuente. Al usar las mi
 Los datos salen de `GET /api/tablero/publico`: la parte pública del documento externo, que el robot arma y envía aparte
 (`python/enso/tablero/ext_publico.py`). Para mostrar una fuente más hay que agregarla ahí, en `functions/_lib/tablero-publico.js` y en `TEMAS`;
 una prueba falla si las listas difieren, si queda sin página, si no existe o si la llena una persona.
+
+## Una subpestaña en el menú de pantallas
+
+Con `antesDe: 2` en su línea de `subpestanas.js`, la subpestaña sale también en el menú de pantallas, a la izquierda de la que lleva ese
+número en `acceso.js`. Al abrirla, la cabecera muestra ese mismo menú (`menu.js`) y no el de los datos públicos. Hoy la usa solo
+[Alimentos y cosechas](alimentos.md). A 1366 px cabe una más en una línea; otra pide cambiar ese menú.
 
 ## Lo que hace el anfitrión
 

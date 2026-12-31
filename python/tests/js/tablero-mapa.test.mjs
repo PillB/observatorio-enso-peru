@@ -18,7 +18,7 @@ const AL_DIA = 'El Tablero cambió. Desde python/: python -m tools.tablero_mapa 
 
 test('el mapa tiene los mismos temas y vistas públicas que el código', () => {
   const pares = (lista) => lista.map(([id, nombre]) => [id, nombre]);
-  assert.deepEqual(capturas.temas, { 'Frente externo': pares(DIMENSIONES), 'Frente interno': pares(BLOQUES), Decidir: pares(DECIDIR), publicas: SUBPESTANAS.map((s) => [s.id, s.nombre]) }, AL_DIA);
+  assert.deepEqual(capturas.temas, { 'Frente externo': pares(DIMENSIONES), 'Frente interno': pares(BLOQUES), Decidir: pares(DECIDIR), publicas: SUBPESTANAS.map((s) => [s.id, s.enMenu || s.nombre]) }, AL_DIA);
   for (const [id] of [...DIMENSIONES, ...BLOQUES, ...DECIDIR]) assert.ok(lugares.has(`detalle/${id}`), `${id}: ${AL_DIA}`);
 });
 

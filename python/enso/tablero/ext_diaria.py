@@ -30,6 +30,7 @@ import httpx
 
 from . import den_sala, ext_cdc
 from .ext_base import LIMA, UTC, Contexto, FuenteCaida, codigo_dep, departamentos, iso, reciente
+from .ext_base import _gaz as gazetteer
 
 ENFERMEDADES = ("dengue", "leptospirosis")
 #: Qué cuenta → (la tabla y su título en la página, cómo empieza ese título).
@@ -46,6 +47,8 @@ TOPE_S, ESPERA_S = 60, 45
 SEMANAS = 53
 #: Cada cuántas horas se vuelven a leer las tablas de un mismo corte, por si el CDC corrige una sin cambiar la fecha.
 RELEE_H = 6
+#: Desde cuántos casos en el año ya no se cree que un departamento pase a no tener ninguno. Con menos, pueden haberlos descartado todos.
+NO_SE_BORRAN = 20
 
 
 class Diaria(NamedTuple):
@@ -210,6 +213,17 @@ def del_anio_anterior(ctx: Contexto, enfermedad: str) -> Optional[Diaria]:
     return _de(antes) if antes else None
 
 
+def _comprueba_que_esten(leida: Diaria, guardada: Optional[dict]) -> None:
+    """La tabla omite al departamento sin casos, y uno que falta por error se ve igual: sus casos quedarían en cero, y el país con menos. Un total del año no
+    vuelve a cero: el que ya tenía casos tiene que seguir ahí."""
+    if not guardada or anio_de(guardada) != leida.anio:
+        return
+    ahora = leida.tablas["casos"]
+    faltan = [gazetteer().deps[c]["name"] for c, v in guardada["tablas"]["casos"].items() if sum(v) >= NO_SE_BORRAN and not any(ahora.get(c, []))]
+    if faltan:
+        raise FuenteCaida(f"la tabla del {leida.corte.isoformat()} ya no trae a {', '.join(sorted(faltan))}, que tenía casos")
+
+
 def _pide(ctx: Contexto, clave: str, enfermedad: str) -> Diaria:
     guardada = ctx.estado.get(clave)
     tengo = guardada["corte"] if reciente(guardada, "leido", ctx.ahora, RELEE_H) else ""
@@ -220,6 +234,7 @@ def _pide(ctx: Contexto, clave: str, enfermedad: str) -> Diaria:
     leida = convierte(crudo, enfermedad)
     if leida.corte > ctx.ahora.astimezone(LIMA).date():
         raise FuenteCaida("dice un corte que todavía no llega")
+    _comprueba_que_esten(leida, guardada)
     ctx.estado[clave] = {"corte": leida.corte.isoformat(), "anio": leida.anio, "leido": iso(ctx.ahora), "tablas": leida.tablas,
                          "confirmadas": leida.confirmadas, "confirmados": leida.confirmados,
                          "sin_separar": "tipos" in dice and leida.confirmados is None, **_antes(guardada, leida.anio)}

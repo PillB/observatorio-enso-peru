@@ -68,8 +68,11 @@ def _vacia_vieja(st: dict, now: datetime) -> str:
     """Una capa vacía que guardó un recolector es la respuesta del SENAMHI, que así contesta cuando no hay avisos. No lleva fecha: vale
     24 horas desde que se guardó."""
     try:
-        if now - datetime.fromisoformat(st.get("copyAt") or "") <= LAYER_SPAN:
+        edad = now - datetime.fromisoformat(st.get("copyAt") or "")
+        if timedelta(0) <= edad <= LAYER_SPAN:
             return ""
+        if edad < timedelta(0):
+            return "llegó vacía y la fecha en que se guardó es futura"
     except (TypeError, ValueError):
         pass  # sin una hora que se pueda leer no se sabe de cuándo es
     return "llegó vacía y no se guardó en las últimas 24 horas"
