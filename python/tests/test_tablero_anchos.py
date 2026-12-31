@@ -686,7 +686,7 @@ ARRIBA = """() => { const p = document.querySelector('.tb-hoja:not([hidden]) .tb
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("letra, ancho, alto", [("browser", 1366, 768), ("browser_letras_anchas", 1366, 768), ("browser", 1280, 600)])
+@pytest.mark.parametrize("letra, ancho, alto", [("browser", 1366, 768), ("browser_letras_anchas", 1366, 768), ("browser", 1280, 600), ("browser_letras_anchas", 1280, 600)])
 @pytest.mark.parametrize("diseno", ["tira", "matriz"])
 def test_con_los_temas_arriba_la_pagina_no_crece_ni_deja_un_hueco_al_plegar(abre, request, dia_real, diseno, letra, ancho, alto):  # noqa: F811
     """«Números arriba» crecía hasta 181 px sin tocar nada, y hasta 514 px con «Frente externo» plegada, con una franja vacía al lado."""
