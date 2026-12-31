@@ -20,7 +20,7 @@ Entre a `/admin/tablero.html` con la cuenta de su área. Funciona en el teléfon
 * «El punto cae fuera del distrito» es un aviso: revise las coordenadas o el UBIGEO. Se puede guardar igual.
 * Un número como «3,800» se puede leer de dos maneras: escríbalo sin separar los miles.
 * Un umbral de río sin **Confirmado por** es solo una referencia y no enciende ninguna alerta.
-* La hora del dato es cuándo se supo, no cuándo se escribe. Si no la toca, es la de ahora.
+* La hora del dato es cuándo se supo, no cuándo se escribe. Si no la toca, es la de ahora. En el Tablero se ve el dato más nuevo por esa hora: uno de antes queda solo en el historial.
 * No escriba nombres, documentos ni teléfonos de nadie.
 
 ## Si algo sale mal

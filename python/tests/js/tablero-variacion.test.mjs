@@ -16,7 +16,10 @@ const PAIS = { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, depto = (codi
 const VALORES = [5585, 6679, 7653, 9784, 11491, 13415, 16062, 19378, 21590, 21620, 7510];
 const serie = (mas = {}) => ({ desde: '2026-10-11', dias: 7, valores: VALORES, incompletos: 2, ...mas });
 const fila = (id, ambito, valor, mas = {}) => ({ id: `${id}:${ambito.codigo}`, dimension: 'salud', nombre: 'Casos de dengue de la SE 50', unidad: 'personas', fuente: 'f', ambito, valor, denominador: null, nivel: null, datosHasta: '2026-12-29T13:00:00Z', estado: 'vigente', motivo: null, anterior: null, enlace: null, ...mas });
-const filasDe = (indicadores) => afuera({ interno: null, prospectiva: null, externo: { generadoEn: '2026-12-29T16:55:00Z', fuentes: [{ id: 'f', clase: 'reporte', institucion: 'CDC', producto: 'x', url: 'https://x.pe/', maxAtrasoHoras: 9600 }], indicadores } }, AHORA);
+const filasDe = (indicadores, ahora = AHORA) => afuera({ interno: null, prospectiva: null, externo: { generadoEn: new Date(ahora - 3e5).toISOString(), fuentes: [{ id: 'f', clase: 'reporte', institucion: 'CDC', producto: 'x', url: 'https://x.pe/', maxAtrasoHoras: 9600 }], indicadores } }, ahora);
+/** Más de un año después: 60 semanas completas, y dos que aún pueden subir. */
+const LARGA = serie({ valores: [...Array(59).fill(20), 30, 1, 1] });
+const unAnoDespues = () => { const mas = { serie: LARGA, datosHasta: '2027-12-21T13:00:00Z' }; return filasDe([fila('dengue-se', PAIS, 30, mas), fila('dengue-se', depto('15'), 30, mas)], Date.parse('2027-12-21T17:00:00Z')); };
 /** Un departamento con sus tres últimas semanas: la primera de noviembre, la anterior y la última completa. Las dos que siguen aún pueden subir. */
 const lugar = (codigo, [nov, antes, ahora], suben = [1, 1]) => fila('dengue-se', depto(codigo), ahora, { serie: serie({ valores: [50, 50, 50, nov, 50, 50, 50, antes, ahora, ...suben] }) });
 const conDeptos = (...son) => filasDe([fila('dengue-se', PAIS, 21620, { serie: serie() }), ...son]);
@@ -53,8 +56,7 @@ test('semana por semana: la que aún puede subir va sin porcentaje, y la suma se
   assert.deepEqual(van.map((s) => s.suma), [9784, 21275, 34690, 50752, 70130, 91720, 113340, 120850]);
   assert.deepEqual(van.map((s) => (s.semana === null ? null : conSigno(s.semana))), ['+28 %', '+17 %', '+17 %', '+20 %', '+21 %', '+11 %', null, null]);
   assert.deepEqual(van.map((s) => s.sube), [false, false, false, false, false, false, true, true]);
-  const larga = serie({ valores: Array(60).fill(20) });
-  assert.deepEqual(semanasDe(medidaDe('dengue-se'), filasDe([fila('dengue-se', PAIS, 20, { serie: larga })])), []); // pasado un año sumaría dos temporadas
+  assert.deepEqual(semanasDe(medidaDe('dengue-se'), unAnoDespues()), []); // pasado un año sumaría dos temporadas
   const hueco = semanasDe(medidaDe('dengue-se'), filasDe([fila('dengue-se', PAIS, 21620, { serie: serie({ valores: [...VALORES.slice(0, 5), null, ...VALORES.slice(6)] }) })]));
   assert.deepEqual(hueco.map((s) => s.suma), [9784, 21275, null, null, null, null, null, null]);
 });
@@ -92,6 +94,16 @@ test('si no llegó el departamento con más casos, no se nombra a otro como el p
     const filas = conDeptos(PIURA, ICA, ...RESTO, ...suya), antes = leeCapas(filas, TEMAS_CUENTAN, () => undefined).dengue;
     assert.equal(porCasos(antes, filas), antes); // faltan 8035 casos para los 21 590, y La Libertad tiene 3738
   }
+});
+
+test('la ventana nombra a los departamentos sin casos, y pasado un año no compara con noviembre', () => {
+  const ventana = (filas, v) => String(detalleVariacion({ id: 'dengue', que: 'casos de dengue', variacion: v, semaforo: null }, filas));
+  const hoy = ventana(conDeptos(LIMA, lugar('21', [50, 20, 0])), variacionDe(serie(), 15));
+  assert.match(hoy, /Sin casos esa semana: Puno\./);
+  assert.match(hoy, /Semana por semana/);
+  const filas = unAnoDespues(), v = variacionDe(LARGA, 15);
+  assert.doesNotMatch(ventana(filas, v), /Semana por semana|Sin casos/);
+  assert.deepEqual([conSigno(departamentosDe(medidaDe('dengue-se'), filas)[0].semana), departamentosDe(medidaDe('dengue-se'), filas)[0].noviembre], ['+50 %', null]);
 });
 
 test('en la ventana, una semana del país que no llegó no dice «menos de 5»', () => {

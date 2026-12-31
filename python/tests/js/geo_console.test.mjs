@@ -285,14 +285,17 @@ describe('lo que guarda el ingreso', () => {
     const said = { login: 'ingreso', 'login-fallido': 'intento', 'login-bloqueado': 'intento', logout: 'salida', correccion: 'cambio',
       'documento-subido': 'subida', registro: 'cambio', configuracion: 'cambio', exportar: 'descarga',
       cuenta: 'cambio', 'clave-creada': 'cambio' };
+    // Lo que solo se puede hacer en el tablero lo dicen sus dos páginas, y las otras tres no.
+    const soloTablero = { 'pide-datos': 'pedido de datos' };
     // Cada llamada entera, aunque ocupe varias líneas: lo que va entre el usuario y la IP.
     const calls = readdirSync(new URL('functions/_lib/', root)).filter((f) => f.endsWith('.js'))
       .flatMap((f) => [...read(`functions/_lib/${f}`).matchAll(/(?:auditStmt|\.bind)\(\s*(?:db|base|guardadoEn),[^;]*?\bip\b/g)].map((m) => m[0]));
     const events = new Set(calls.flatMap((c) => [...c.matchAll(/'([a-z-]+)'/g)].map((m) => m[1])));
-    assert.deepEqual([...events].sort(), Object.keys(said).sort());
+    assert.deepEqual([...events].sort(), Object.keys({ ...said, ...soloTablero }).sort());
     for (const page of ['admin/index', 'admin/documentos', 'admin/analitica', 'admin/tablero', 'tablero/index']) {
       const [phrase] = read(`public/${page}.html`).match(/Con cada [^.]*se guardan la hora y la dirección IP[^.]*\./) || [''];
       for (const word of new Set(Object.values(said))) assert.ok(phrase.includes(word), `${page}: falta «${word}»`);
+      for (const word of Object.values(soloTablero)) assert.equal(phrase.includes(word), page.endsWith('tablero') || page.startsWith('tablero/'), `${page}: «${word}»`);
       assert.ok(phrase.includes('Estados Unidos') && phrase.includes('la IP se borra al mes de ese registro y, después, de sus copias'), page);
     }
   });

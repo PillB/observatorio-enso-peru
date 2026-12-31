@@ -1,7 +1,7 @@
 // El semáforo de un indicador, con los cortes que acordó el equipo (cortes-gravedad.js). Funciones puras. No es un nivel oficial: no cambia el
 // de su tema, no entra en la franja de avisos y siempre dice de quién es el corte.
 import { fmtNumber } from '../lib/format.js';
-import { sonPocos } from './capas.js';
+import { sonPocos } from './cifras.js';
 import { CORTES } from './cortes-gravedad.js';
 import { cifraDe, comoSeVe, gente, indicadorDe, porcientoConSigno, puedeSubir, serieEn, valorDe } from './formulas.js';
 import { medidaDe } from './medidas.js';
@@ -95,7 +95,7 @@ const cortesDe = (regla, m) => regla.map((c) => `${lado(c)} ${MIRA[c.mira].corte
 /** Todo lo que miran sus cortes y se sabe, cumpla o no: el color solo no dice si crece o si ya es mucho. */
 function loQueSeVe(corte, de) {
   const miras = [...new Set([...corte.rojo, ...corte.ambar, ...(corte.mejora || [])].flat().map((c) => c.mira))].map((id) => [MIRA[id], MIRA[id].lee(de)]);
-  const ve = miras.filter(([, { v, salto, pocos }]) => (v !== null || salto) && !pocos), hasta = de.tramo ? `; del ${fechaCorta(de.tramo.desde)} al ${fechaCorta(de.tramo.completo)}` : ve.some(([mira]) => mira.completas) ? `; semanas completas, hasta el ${fechaCorta(hastaDe(cerrada(de.serie)))}` : '';
+  const ve = miras.filter(([, { v, salto, pocos }]) => (v !== null || salto) && !pocos), hasta = de.tramo ? `; del ${fechaCorta(de.tramo.desde)} al ${fechaCorta(de.tramo.completo)}${de.tramo.nota ? `, ${de.tramo.nota}` : ''}` : ve.some(([mira]) => mira.completas) ? `; semanas completas, hasta el ${fechaCorta(hastaDe(cerrada(de.serie)))}` : '';
   return ve.map(([mira, { v, piso, salto, nota = '' }]) => `${piso ? 'al menos ' : ''}${salto ? `${salto} ${mira.periodo}` : mira.dice(v, de.m)}${nota}`).join('; ') + hasta;
 }
 /** [color, la regla que se cumplió, ¿podría ser rojo?], o ``null`` si falta algo y no se sabe ni que sea ámbar. Un ámbar que ya se cumple se dice aunque no se

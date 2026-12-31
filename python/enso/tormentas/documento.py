@@ -210,13 +210,13 @@ def _modelo(ficha: dict) -> dict:
 
 def documento(*, imagen: datetime, lluvia: np.ndarray, ventanas: list[tuple[datetime, datetime]],
               probabilidades: list[np.ndarray], tormentas: list[Tormenta], ficha: dict, comprobacion: Optional[dict],
-              ambiente: dict[str, Optional[datetime]], ahora: datetime, demo: bool) -> dict:
+              ambiente: list[dict], ahora: datetime, demo: bool) -> dict:
     dentro = [t for t in tormentas if _en_caja(t)]
     lista, cuentas = distritos(probabilidades)
     return {
         "schema": ESQUEMA, "nota": NOTA, "demo": demo, "generadoEn": iso(ahora), "venceEn": iso(imagen + VENCE),
         "imagen": {"hora": iso(imagen), "fuente": "NOAA, GOES-19, Enterprise Rain Rate"},
-        "ambiente": [{"fuente": fuente, "corrida": corrida and iso(corrida)} for fuente, corrida in ambiente.items()],
+        "ambiente": [{k: iso(v) if isinstance(v, datetime) else v for k, v in a.items()} for a in ambiente],
         "evento": {"mmH": FUERTE, "radioKm": RADIO_KM},
         "lluvia": malla_de_lluvia(lluvia),
         "ventanas": [{"ventana": i + 1, "desde": iso(d), "hasta": iso(h), "malla": malla_de_probabilidad(p)}

@@ -102,7 +102,9 @@ export function viasDe(lista, ahora) {
   };
 }
 
-const RESUMIDAS = new Set([...FAMILIAS, 'vias']);
+const RESUMIDAS = new Set([...FAMILIAS, 'vias', 'vias-provincia']);
+/** Los conteos por provincia son del panel del mapa: en la tabla común repetirían los de su departamento. */
+export const sinProvincias = (lista) => lista.filter((i) => i.familia !== 'vias-provincia');
 /** Lo que esta vista no resume: lo anotado a mano, lo que prevé un modelo. */
 export const sinVias = (lista) => lista.filter((i) => !RESUMIDAS.has(i.familia));
 /** Los departamentos sin ninguna vía cerrada. */

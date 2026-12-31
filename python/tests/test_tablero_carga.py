@@ -321,6 +321,9 @@ def test_lo_escrito_no_se_borra_sin_preguntar(abre):
     page.get_by_role("button", name="Llenar las 3 que faltan").wait_for()
     assert page.url.endswith("/admin/tablero.html#continuidad"), "«Atrás» no se va de la consola"
     escribe("otra")
+    # Chromium no pregunta si se recarga unos milisegundos después de la primera letra, como hace una prueba y no una persona:
+    # 32 de 801 intentos. Leer lo escrito basta para que pregunte siempre (docs/rondas/2026-12-31-pruebas-que-esperan.md).
+    expect(page.get_by_label("Nota")).to_have_value("otra")
     avisos = []
     page.on("dialog", lambda d: (avisos.append(d.type), d.accept()))
     page.reload()
@@ -652,7 +655,7 @@ def test_el_historial_de_mas_de_200_cambios_se_ve_entero(abre, ancho):
     cuadro = page.get_by_role("dialog")
     items = cuadro.get_by_role("listitem")
     expect(items).to_have_count(200)
-    expect(cuadro.get_by_role("status")).to_have_text("Se ven los 200 cambios más nuevos. Hay más.")
+    expect(cuadro.get_by_role("status")).to_have_text("Cambios a la vista: 200. Hay más, anteriores.")
     # La última de la parte también dice qué cambió, aunque la anterior no se ve todavía.
     expect(items.nth(199)).to_contain_text("Cambió:")
     mas = cuadro.get_by_role("button", name="Ver cambios anteriores")
@@ -667,9 +670,25 @@ def test_el_historial_de_mas_de_200_cambios_se_ve_entero(abre, ancho):
     expect(items.nth(200)).to_be_focused()
     expect(cuadro.get_by_role("alert")).to_be_empty()
     expect(items.nth(202)).not_to_contain_text("Cambió:")
-    expect(cuadro.get_by_role("status")).to_contain_text("Se ven los 203 cambios")
+    expect(cuadro.get_by_role("status")).to_have_text("Cambios a la vista: 203. No hay más que su cuenta pueda ver.")
     expect(mas).to_be_hidden()
     assert _violations(page, _axe_source()) == []
+
+
+def test_si_la_primera_parte_del_historial_viene_vacia_lo_dicho_se_corrige_al_seguir(abre):
+    """Los 200 cambios más nuevos pueden ser reservados para esta cuenta. Lo halló Codex en la PR 477: quedaba «0. Hay más»."""
+    con_sedes(abre)
+    page = abre("riesgo1")
+    una = api(page, "historial?id=sede:DEMO-01")["data"]["revisiones"]
+    partes = {False: {"revisiones": [], "anterior": None, "sigue": 2}, True: {"revisiones": una, "anterior": None, "sigue": None}}
+    page.route("**/historial?*", lambda r: r.fulfill(json=partes["antes=" in r.request.url]))
+    page.locator("#t-tipos").get_by_role("button", name="Catálogo de sedes").click()
+    page.get_by_role("button", name="Historial").first.click()
+    cuadro = page.get_by_role("dialog")
+    expect(cuadro.get_by_role("status")).to_have_text("Cambios a la vista: 0. Hay más, anteriores.")
+    cuadro.get_by_role("button", name="Ver cambios anteriores").click()
+    expect(cuadro.get_by_role("listitem")).to_have_count(1)
+    expect(cuadro.get_by_role("status")).to_have_text("Cambios a la vista: 1. No hay más que su cuenta pueda ver.")
 
 
 def _pega(page, texto: str) -> None:

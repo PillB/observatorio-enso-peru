@@ -10,6 +10,10 @@ export function textoDe(clave) {
   return nivel === undefined ? explicaCifra(capa) : explica(capa, NIVEL[nivel]);
 }
 
+/** Una subpestaña pública suma aquí lo que explican sus marcas, con su propio nombre: ``data-explica="alimentos:carne"``. La página tiene un solo globo. */
+const sumadas = new Map();
+export const suma = (capa, dice) => sumadas.set(capa, dice);
+
 export const cuerpoExplica = ({ titulo, lineas }) => html`<b>${titulo}</b><dl>${lineas.map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>`;
 
 const SEPARA = 6, CIERRA = 180, TOQUE = 12, POCO = 100;
@@ -58,7 +62,7 @@ export function explicador({ doc = document, reloj = globalThis, propias = {} } 
   function abre(el) {
     reloj.clearTimeout(espera);
     if (el === de) return;
-    const [capa, id] = el.dataset.explica.split(':'), dice = Object.hasOwn(propias, capa) ? propias[capa](id) : textoDe(el.dataset.explica);
+    const [capa, id] = el.dataset.explica.split(':'), propia = Object.hasOwn(propias, capa) ? propias[capa] : sumadas.get(capa), dice = propia ? propia(id) : textoDe(el.dataset.explica);
     cierra();
     if (!dice) return;
     de = el;

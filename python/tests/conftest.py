@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+import colgadas
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -57,7 +59,14 @@ def pytest_addoption(parser):
     parser.addoption("--site-dir", default=None, help="Carpeta del sitio construido (public/) para pruebas de navegador")
 
 
+def pytest_make_parametrize_id(val, argname):
+    """Una prueba con un archivo se llama por su argumento («body0») y no por el contenido. Un ZIP lleva la hora en que se
+    hizo: dos procesos que leían las pruebas en segundos distintos veían nombres distintos y pytest-xdist no corría ninguna."""
+    return argname if isinstance(val, bytes) and len(val) > 40 else None
+
+
 def pytest_configure(config):
+    config.pluginmanager.register(colgadas)  # y no ``pytest_plugins``: desde la raíz del repositorio, pytest no lo admite aquí
     config.addinivalue_line("markers", "browser: recorridos de usuario en Chromium (requieren --site-dir)")
     config.addinivalue_line("markers", "proceso: documentos de trabajo del repositorio y cómo está escrito el código; corren en ci.yml y no frenan la publicación")
     config.addinivalue_line("markers", "nucleo: decide si una edición se publica (test_nucleo.py); lo demás no frena los avisos nuevos")

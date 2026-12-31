@@ -108,7 +108,10 @@ vista de antes. Con el periodo cambian el número, su variación (cantidad y por
 
 - **Lo que se suma.** Casos y muertes por semana, y hechos que empezaron: cortes de agua, cortes de luz, tramos de vía que se cerraron o que dañó un huaico. Cada hecho cuenta una vez, el día en que empezó, aunque dure varios.
 - **Lo que se promedia.** Camas, precios y alimentos por día: sumar las camas de cada día contaría la misma cama muchas veces.
-- **Lo que queda como hoy.** Avisos oficiales, ríos, lluvia, lagunas, medicinas y lo del COEN: o no se suman, o su fuente no da la historia. Un aviso oficial nunca cambia de color.
+- **Lo que ya viene contado.** Lo del COEN (fallecidos, desaparecidos, viviendas, damnificados y afectados), por el día en que ocurrió cada emergencia, y los lugares con falta de medicinas. Son mínimos y no llevan variación.
+- **Lo que queda como hoy.** Avisos de huaico, ríos y lagunas: no se suman, o su fuente no da la historia. En la tarjeta van con «Hoy» delante, y su ventana dice por qué. Un aviso oficial nunca cambia de color.
+- **El mapa.** El de una enfermedad cuenta el periodo; con «Hoy», la última semana completa. Un número puesto en el mapa reparte lo del periodo entre los departamentos. Si no se sabe cómo se reparte, el mapa y la lista muestran
+  lo de hoy y lo dicen: «camas libres, hoy». El color de fondo de un aviso o de un servicio es siempre el de hoy, y el título y la leyenda lo dicen.
 - **Contra qué se compara.** Desde noviembre, contra las mismas semanas del año pasado. El mes y la semana, contra el tramo anterior igual de largo. Las semanas que todavía pueden subir entran en el total y no en la variación ni en el color: por eso dice «al 12 dic».
 - **Si la historia empieza después**, dice desde cuándo: «desde 20 dic». Sin tramo para comparar no hay variación.
 - **El color** usa los cortes de `cortes-periodo.js`, que son una propuesta. Una medida sin corte para ese periodo conserva el color de hoy, y su explicación lo dice.
@@ -144,6 +147,9 @@ Para unir ramas, agregar un estilo o una opción y saber qué comprobar: [Integr
 | `deshacer.js` | Juntar dos vistas: deshacer lo de una ventana sin borrar lo que otra pestaña cambió, y volver a poner lo que no se pudo guardar |
 | `disenos.js` | Los seis diseños |
 | `anchos.js` | Cuánto ancho lleva cada sección, sus mínimos, las vistas listas y el borde |
+| `pantallas-suyas.js` | Lo propio de una subpestaña que declara sus secciones: qué se guarda, cómo se revisa y qué no se puede quitar |
+| `pantalla-suya.js` | Esa vista en la página: la ordena, la pliega, la ensancha, y su ventana |
+| `ventana-piezas.js` | Las piezas que comparten las dos ventanas |
 | `fuera-de-vista.js` | Qué temas de «Frente externo» no se ven con la sección angosta, hacia dónde están y cómo se llega ([ronda](../rondas/2026-12-29-temas-fuera-de-la-vista.md)) |
 
 En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2. De cada fórmula, además, su límite y los códigos de los departamentos elegidos. Nunca un dato, un resultado ni un nombre:

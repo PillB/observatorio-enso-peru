@@ -24,7 +24,7 @@ export const TEMAS = {
   combustible: { tema: 'combustible', fuentes: /^minem/, nota: 'Las emergencias son las que declara el MINEM. Ni ellas ni los precios dicen qué grifo se quedó sin combustible.' },
   medicinas: { tema: 'medicinas', fuentes: /^contraloria/, nota: 'Son los hospitales que visitó la Contraloría, no todos los que tienen faltantes. Cada nota lleva su enlace.' },
   precios: { tema: 'alimentos', fuentes: /^(?:inei|midagri)/, nota: 'El alza por ciudad es de todos los precios, no solo de los alimentos. El ingreso es el del Gran Mercado Mayorista de Lima.' },
-  protestas: { tema: 'social', fuentes: /^defensoria/, nota: 'Conflictos y protestas que registra la Defensoría del Pueblo. El conteo por departamento es mensual.' },
+  protestas: { tema: 'social', fuentes: /^defensoria/, nota: 'Conflictos y protestas que registra la Defensoría del Pueblo. El conteo por departamento es mensual; los que abarcan varias regiones o todo el país van solo en el total de Perú.' },
 };
 const PESTANAS = ['resumen', 'mapa'];
 const ESTADO = { ok: ['conteo', 'Al día'], atrasado: ['atrasado', 'Atrasado'], sin_dato: ['sin_dato', 'Sin dato'], error: ['sin_dato', 'No respondió'] };

@@ -1,0 +1,29 @@
+/* Consola de los reportes de problemas: lo que admin.css y tablero.css no traen. */
+.r-titulo { font-size: 1.35rem; margin: 4px 0 10px; }
+.r-abre { font: inherit; font-weight: 600; text-align: left; color: var(--fg); background: none; border: 0; padding: 8px 0; min-height: 44px; cursor: pointer; text-decoration: underline; overflow-wrap: anywhere; }
+.r-texto { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 12px; }
+.r-ficha h2 { font-size: 1.2rem; margin: 0 0 6px; overflow-wrap: anywhere; }
+.r-ficha h3 { font-size: 1rem; margin: 18px 0 6px; }
+.r-caps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.r-caps img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.r-dano { border-color: #b42318; background: var(--bg-elev); }
+.r-hechos { margin: 0; padding-left: 18px; }
+.r-hechos li { overflow-wrap: anywhere; margin: 4px 0; }
+.r-paso { display: grid; gap: 10px; margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-sunk); }
+.r-paso label { display: grid; gap: 4px; max-width: 460px; }
+.r-paso [hidden] { display: none; }
+.r-ficha h2 { margin-top: 14px; scroll-margin-top: 90px; }
+.r-ficha details { margin: 12px 0; }
+.r-ficha summary { display: list-item; list-style: disclosure-closed inside; min-height: 32px; cursor: pointer; font-weight: 600; }
+.r-ficha details[open] > summary { list-style-type: disclosure-open; }
+.r-ficha details > .r-paso { margin: 6px 0 0; padding: 0; border: 0; background: none; }
+#r-buscar { align-items: end; }
+#r-buscar .btn { align-self: end; }
+.r-ficha .r-opcion { display: flex; align-items: center; gap: 10px; min-height: 40px; max-width: none; }
+.r-ficha fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0; padding: 4px 12px; min-width: 0; }
+.r-ficha .r-paso p { margin: 0; }
+.r-ficha .r-paso p:empty { display: none; }
+.r-ficha .r-paso { grid-template-columns: minmax(0, 1fr); }
+.r-ficha .r-paso label { grid-template-columns: minmax(0, 1fr); }
+.r-ficha .r-paso :is(select, input:not([type="radio"], [type="checkbox"]), textarea) { width: 100%; min-width: 0; }
+.r-ficha .btn { height: auto; white-space: normal; }
