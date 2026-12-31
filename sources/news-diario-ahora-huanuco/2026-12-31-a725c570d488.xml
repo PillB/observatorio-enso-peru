@@ -1,0 +1,904 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Thu, 31 Dec 2026 00:47:17 GMT</lastBuildDate>
+    <pubDate>Wed, 30 Dec 2026 21:50:06 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Senamhi: Lima tendrá garúas ligeras 72 horas y lluvias de verano superarían récord de 1970</title>
+    <link>https://ahora.com.pe/nacional/senamhi-garuas-lima-72-horas-lluvias-verano-1970</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/senamhi-garuas-lima-72-horas-lluvias-verano-1970</guid>
+    <pubDate>Wed, 30 Dec 2026 21:50:06 GMT</pubDate>
+    <description><![CDATA[El Senamhi pronostica garúas ligeras en Lima durante las próximas 72 horas, con acumulados menores a 1 mm. Para el verano, proyecta lluvias que superarían el récord histórico de 17 mm de 1970 debido a El Niño. El río Rímac alcanzó alerta amarilla tras lluvias de hasta 40 mm en cuencas altas.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[lluvias en Lima]]></category>
+    <category><![CDATA[garúas]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <category><![CDATA[río Rímac]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8dea4c08891f.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8dea4c08891f.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8dea4c08891f.webp"/>
+    <media:description type="plain"><![CDATA[Tras las intensas lloviznas que afectaron Lima Metropolitana el martes y generaron acumulados de entre 0,8 y 8,7 milímetros, el Servicio Nacional de Meteorología e Hidrografía (Senamhi) informó que el panorama será muy diferente al de la víspera en las 72 próximas horas. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Dengue, golpe de calor o resaca: señales de alerta tras las fiestas de Año Nuevo</title>
+    <link>https://ahora.com.pe/sociedad/dengue-golpe-de-calor-resaca-ano-nuevo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/dengue-golpe-de-calor-resaca-ano-nuevo</guid>
+    <pubDate>Thu, 31 Dec 2026 00:20:05 GMT</pubDate>
+    <description><![CDATA[Médica de Auna Chiclayo explica cómo diferenciar resaca, golpe de calor y dengue tras las celebraciones de Año Nuevo. El país registra 211.492 casos de dengue y se esperan temperaturas de hasta 37 °C en la costa norte.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[dengue]]></category>
+    <category><![CDATA[golpe de calor]]></category>
+    <category><![CDATA[resaca]]></category>
+    <category><![CDATA[Año Nuevo]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6d1430fa4c09.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6d1430fa4c09.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6d1430fa4c09.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>LeBron James cumple 42 años en su temporada 24 y persigue su quinto anillo con los 76ers</title>
+    <link>https://ahora.com.pe/deportes/lebron-james-42-anos-76ers-quinto-anillo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/lebron-james-42-anos-76ers-quinto-anillo</guid>
+    <pubDate>Thu, 31 Dec 2026 00:10:06 GMT</pubDate>
+    <description><![CDATA[LeBron James cumple 42 años en su vigésima cuarta temporada de la NBA, con más de 43.800 puntos y la misión de darle a los Philadelphia 76ers un título que no ganan desde 1983.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[LeBron James]]></category>
+    <category><![CDATA[NBA]]></category>
+    <category><![CDATA[Philadelphia 76ers]]></category>
+    <category><![CDATA[récord de puntos]]></category>
+    <category><![CDATA[quinto anillo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ee6971598db5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ee6971598db5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ee6971598db5.jpg"/>
+    <media:description type="plain"><![CDATA[El 'Elegido' de Akron (Ohio) disputa su vigésima cuarta temporada, más que nadie en la historia, ha superado los 43.800 puntos, otro récord, y persigue su quinto anillo con una cuarta franquicia, tras ganar con los Miami Heat, los Cleveland Cavaliers y Los Angeles Lakers. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Crónica sobre golpe de calor en Chiclayo gana concurso nacional del Minsa</title>
+    <link>https://ahora.com.pe/sociedad/cronica-golpe-calor-chiclayo-concurso-minsa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/cronica-golpe-calor-chiclayo-concurso-minsa</guid>
+    <pubDate>Wed, 30 Dec 2026 23:20:08 GMT</pubDate>
+    <description><![CDATA[La crónica &apos;Hielo de raspadilla contra el sol chiclayano y el golpe de calor&apos; obtuvo el segundo lugar del Concurso Nacional &apos;Crónicas de la Salud&apos; 2026 del Minsa. El relato describe la experiencia de un equipo de la Universidad Científica del Sur que atendió un golpe de calor en plena feria científica.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[Minsa]]></category>
+    <category><![CDATA[Crónicas de la Salud]]></category>
+    <category><![CDATA[golpe de calor]]></category>
+    <category><![CDATA[Chiclayo]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/686757b99879.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/686757b99879.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/686757b99879.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Cienciano resolvió sanción de la FIFA y podrá inscribir refuerzos para 2027</title>
+    <link>https://ahora.com.pe/deportes/cienciano-resolvio-sancion-fifa-podra-inscribir-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/cienciano-resolvio-sancion-fifa-podra-inscribir-2027</guid>
+    <pubDate>Wed, 30 Dec 2026 23:20:08 GMT</pubDate>
+    <description><![CDATA[Cienciano informó que la FIFA levantó la prohibición de inscribir jugadores que pesaba sobre el club y que ya no aparece en el registro de sancionados. Podrá registrar refuerzos para la temporada 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Cienciano]]></category>
+    <category><![CDATA[FIFA]]></category>
+    <category><![CDATA[sanción]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <category><![CDATA[Copa Sudamericana]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6d9e3dacf746.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6d9e3dacf746.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6d9e3dacf746.jpg"/>
+    <media:description type="plain"><![CDATA[El conjunto cusqueño ya no figura en la lista de clubes castigados en la web del máximo ente del futbol, quedando libre del ‘transfer ban’. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>España es el cuarto mayor exportador mundial de aerogeneradores, según la AEE</title>
+    <link>https://ahora.com.pe/deportes/espana-cuarto-exportador-aerogeneradores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/espana-cuarto-exportador-aerogeneradores</guid>
+    <pubDate>Wed, 30 Dec 2026 23:20:07 GMT</pubDate>
+    <description><![CDATA[El Estudio Macroeconómico del Impacto del Sector Eólico en España, elaborado por Deloitte para la AEE, coloca a España como cuarto exportador global de aerogeneradores, solo por detrás de China, Alemania y Dinamarca. El sector aportó casi 5.000 millones de euros al PIB en 2025 y generó 39.178 empleos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[aerogeneradores]]></category>
+    <category><![CDATA[energía eólica]]></category>
+    <category><![CDATA[España]]></category>
+    <category><![CDATA[exportaciones]]></category>
+    <category><![CDATA[AEE]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ddf9a8deb77f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ddf9a8deb77f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ddf9a8deb77f.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Periodista ecuatoriano: &quot;El fútbol peruano está un escalón por encima&quot;</title>
+    <link>https://ahora.com.pe/deportes/fernando-moncada-futbol-peruano-escalon-encima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/fernando-moncada-futbol-peruano-escalon-encima</guid>
+    <pubDate>Wed, 30 Dec 2026 23:20:06 GMT</pubDate>
+    <description><![CDATA[El periodista ecuatoriano Fernando Moncada afirmó que el fútbol peruano está un escalón por encima del ecuatoriano a nivel de clubes y defendió el crecimiento de la Liga 1.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Fernando Moncada]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <category><![CDATA[LigaPro]]></category>
+    <category><![CDATA[fútbol peruano]]></category>
+    <category><![CDATA[fútbol ecuatoriano]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/22f257c67472.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/22f257c67472.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/22f257c67472.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Maresca no descarta mantener a Rulli en el arco del Manchester City ante el Tottenham</title>
+    <link>https://ahora.com.pe/deportes/maresca-rulli-arco-manchester-city-tottenham</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/maresca-rulli-arco-manchester-city-tottenham</guid>
+    <pubDate>Wed, 30 Dec 2026 22:30:10 GMT</pubDate>
+    <description><![CDATA[Enzo Maresca evalúa mantener a Gerónimo Rulli como titular en el Manchester City tras su debut con arco en cero ante Everton; el equipo es segundo a tres puntos del Arsenal y el domingo recibe al Tottenham.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Manchester City]]></category>
+    <category><![CDATA[Gerónimo Rulli]]></category>
+    <category><![CDATA[Enzo Maresca]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Tottenham]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/619d9975bcbe.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/619d9975bcbe.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/619d9975bcbe.webp"/>
+    <media:description type="plain"><![CDATA[El técnico del Manchester City, Enzo Maresca, baraja la opción de mantener la confianza en Gerónimo Rulli, luego del buen desempeño del arquero argentino en su debut en la Premier League el martes ante el Everton (0-0). — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Arequipa: piden evitar viajes a playas por Año Nuevo ante lluvias y dengue</title>
+    <link>https://ahora.com.pe/sociedad/arequipa-evitar-viajes-playas-ano-nuevo-lluvias-dengue</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/arequipa-evitar-viajes-playas-ano-nuevo-lluvias-dengue</guid>
+    <pubDate>Wed, 30 Dec 2026 22:20:06 GMT</pubDate>
+    <description><![CDATA[El Gobierno Regional de Arequipa recomendó evitar viajes a las playas del litoral por Año Nuevo debido a lluvias, huaicos y un brote de dengue. Las autoridades advirtieron sobre riesgos sanitarios y de tránsito, y difundieron recomendaciones para quienes decidan viajar.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[Arequipa]]></category>
+    <category><![CDATA[Año Nuevo]]></category>
+    <category><![CDATA[playas]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[dengue]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/afbad588f098.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/afbad588f098.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/afbad588f098.jpg"/>
+    <media:description type="plain"><![CDATA[Debido a las constantes lluvias y huaicos en la región Arequipa se recomienda buscar otras alternativas para pasar las fiestas de forma segura. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Bayern destina 80 millones de euros a su fútbol femenino en Unterhaching</title>
+    <link>https://ahora.com.pe/deportes/bayern-80-millones-futbol-femenino-unterhaching</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/bayern-80-millones-futbol-femenino-unterhaching</guid>
+    <pubDate>Wed, 30 Dec 2026 21:40:05 GMT</pubDate>
+    <description><![CDATA[El Bayern de Múnich anunció una inversión de 80 millones de euros para transformar el Sportpark Unterhaching en un estadio cubierto de 15.000 espectadores y construir un centro de alto rendimiento para su fútbol femenino, con obras por fases desde el primer semestre de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Bayern Múnich]]></category>
+    <category><![CDATA[fútbol femenino]]></category>
+    <category><![CDATA[Sportpark Unterhaching]]></category>
+    <category><![CDATA[inversión]]></category>
+    <category><![CDATA[Champions League Femenina]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0bf219da1e4c.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0bf219da1e4c.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0bf219da1e4c.webp"/>
+    <media:description type="plain"><![CDATA[El B<b>ayern de Múnich</b> ha dado un paso de gigante en su apuesta por el fútbol femenino con un ambicioso proyecto de infraestructuras que contempla <b>una inversión de 80 millones de euros en Unterhaching, en el área metropolitana de Múnich, </b>tal como informa <b>el&nbsp;canal SPORT1.</b>&nbsp; — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Universitario y Rodrigo Ureña: negociaciones estancadas por diferencias salariales</title>
+    <link>https://ahora.com.pe/deportes/universitario-rodrigo-urena-negociaciones-estancadas-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-rodrigo-urena-negociaciones-estancadas-2027</guid>
+    <pubDate>Wed, 30 Dec 2026 21:00:09 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes buscaba el regreso de Rodrigo Ureña para la temporada 2027, pero las negociaciones con Millonarios y el entorno del jugador se estancaron por diferencias económicas. Jorman Campuzano aparece como alternativa.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Rodrigo Ureña]]></category>
+    <category><![CDATA[Millonarios]]></category>
+    <category><![CDATA[Jorman Campuzano]]></category>
+    <category><![CDATA[fichajes 2027]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b94cf1e4bc0c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b94cf1e4bc0c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b94cf1e4bc0c.jpg"/>
+    <media:description type="plain"><![CDATA[Rodrigo Ureña tuvo conversaciones con Universitario de Deportes de cara a la temporada 2027. Conoce todo lo que se sabe del posible regreso del 'Pitbull'. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Desborde del río Pachitea afecta a cientos de familias en Yuyapichis y Tournavista</title>
+    <link>https://ahora.com.pe/regional/desborde-rio-pachitea-yuyapichis-tournavista</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/desborde-rio-pachitea-yuyapichis-tournavista</guid>
+    <pubDate>Wed, 30 Dec 2026 20:50:06 GMT</pubDate>
+    <description><![CDATA[El desborde del río Pachitea inundó viviendas, cultivos y comercios en Yuyapichis y Tournavista, en la provincia de Puerto Inca, Huánuco. La municipalidad de Yuyapichis reportó 280 familias afectadas y damnificadas, y habilitó un albergue temporal.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[río Pachitea]]></category>
+    <category><![CDATA[Yuyapichis]]></category>
+    <category><![CDATA[Tournavista]]></category>
+    <category><![CDATA[Puerto Inca]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3ecf4a11d5c3.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3ecf4a11d5c3.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3ecf4a11d5c3.webp"/>
+    <media:description type="plain"><![CDATA[Las lluvias de moderada a fuerte intensidad registradas en los últimos días en la región Huánuco provocaron el desborde del río Pachitea, ocasionando inundaciones en viviendas, establecimientos comerciales y terrenos agrícolas de los distritos de Yuyapichis y Tournavista, ubicados en la provincia de — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>268 policías ascendieron al grado inmediato en ceremonia en Santa María del Valle</title>
+    <link>https://ahora.com.pe/regional/268-policias-ascendieron-grado-inmediato-santa-maria-del-valle</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/268-policias-ascendieron-grado-inmediato-santa-maria-del-valle</guid>
+    <pubDate>Wed, 30 Dec 2026 20:20:08 GMT</pubDate>
+    <description><![CDATA[Un total de 268 policías, entre ellos 8 oficiales, ascendieron al grado inmediato superior en una ceremonia pública realizada en Santa María del Valle. Los nuevos grados entrarán en vigencia desde el 1 de enero.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[ascenso policial]]></category>
+    <category><![CDATA[Policía Nacional]]></category>
+    <category><![CDATA[Santa María del Valle]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[promoción 2027]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ab23798bbae1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ab23798bbae1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ab23798bbae1.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Punta Hermosa refuerza defensas ante lluvias intensas por El Niño hasta marzo de 2027</title>
+    <link>https://ahora.com.pe/politica/punta-hermosa-defensas-lluvias-el-nino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/punta-hermosa-defensas-lluvias-el-nino</guid>
+    <pubDate>Wed, 30 Dec 2026 20:20:08 GMT</pubDate>
+    <description><![CDATA[Ante el pronóstico de lluvias intensas por El Niño, la Municipalidad de Punta Hermosa ejecutó un puente con 14 pilotes y un muro de contención de 6 metros en el cauce de la quebrada. El Senamhi advierte que el fenómeno podría extenderse hasta marzo de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Punta Hermosa]]></category>
+    <category><![CDATA[El Niño]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[obras de prevención]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1dee7eee620d.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1dee7eee620d.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1dee7eee620d.webp"/>
+    <media:description type="plain"><![CDATA[El distrito de Punta Hermosa, ubicado al sur de Lima, aún recuerda los desastres causados por eventos climáticos extremos. En marzo de 2017, durante el fenómeno El Niño, Evangelina Chamorro fue rescatada del barro tras ser arrastrada durante varios metros. El 2023, el ciclón Yaku activó la quebrada — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima reevalúa el arco: Diego Melián y Matías Córdoba, opciones tras la salida de Gallese</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-melian-cordoba-arco-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-melian-cordoba-arco-2027</guid>
+    <pubDate>Wed, 30 Dec 2026 19:20:06 GMT</pubDate>
+    <description><![CDATA[Alianza Lima busca arquero para 2027 tras el acuerdo de Pedro Gallese con Universitario. Diego Melián (Sport Boys) y Matías Córdoba (Comerciantes Unidos) son las alternativas, según Gerson Cuba.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Pedro Gallese]]></category>
+    <category><![CDATA[Diego Melián]]></category>
+    <category><![CDATA[Matías Córdoba]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4f4c3b86d185.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4f4c3b86d185.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4f4c3b86d185.jpg"/>
+    <media:description type="plain"><![CDATA[El conjunto ‘íntimo’ no piensa quedarse de brazos cruzado, viendo como su clásico rival se queda con los servicios del portero peruano. Por eso, alista las carpetas pensando en otros jugadores. — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>México despliega 100 militares de fuerzas especiales en Mazatlán tras ola de violencia</title>
+    <link>https://ahora.com.pe/mundo/mexico-despliega-100-militares-mazatlan-violencia</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/mexico-despliega-100-militares-mazatlan-violencia</guid>
+    <pubDate>Wed, 30 Dec 2026 18:20:06 GMT</pubDate>
+    <description><![CDATA[El Gobierno de Claudia Sheinbaum desplegó cerca de 100 integrantes del Cuerpo de Fuerzas Especiales del Ejército en Mazatlán para contener la violencia en Sinaloa. La gobernadora interina había anticipado unos 150 militares por vía aérea y contingentes por carretera.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Sinaloa]]></category>
+    <category><![CDATA[Mazatlán]]></category>
+    <category><![CDATA[violencia]]></category>
+    <category><![CDATA[Ejército mexicano]]></category>
+    <category><![CDATA[Claudia Sheinbaum]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7454964220b2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7454964220b2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7454964220b2.jpg"/>
+    <media:description type="plain"><![CDATA[Soldados mexicanos en camuflaje y boinas rojas desfilan en el desfile de la Ciudad de México. — Foto: Jose Ariza (pexels-free)]]></media:description>
+  </item>
+  <item>
+    <title>Luis Linares: Géminis no tendrá refuerzos y apunta a los playoffs de la Liga de Vóley</title>
+    <link>https://ahora.com.pe/deportes/geminis-sin-refuerzos-apunta-playoffs-liga-voley</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/geminis-sin-refuerzos-apunta-playoffs-liga-voley</guid>
+    <pubDate>Wed, 30 Dec 2026 17:40:06 GMT</pubDate>
+    <description><![CDATA[Luis Linares, presidente de Deportivo Géminis, confirmó que el equipo no sumará refuerzos para la Fase 2 de la Liga Peruana de Vóley 2026/2027 y sostuvo que el objetivo es clasificar a los playoffs. El club debuta ante Alianza Lima el domingo 3 de enero.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Deportivo Géminis]]></category>
+    <category><![CDATA[Luis Linares]]></category>
+    <category><![CDATA[Liga Peruana de Vóley]]></category>
+    <category><![CDATA[Vielka Peralta]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/10159da3aa6e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/10159da3aa6e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/10159da3aa6e.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Cadáver recuperado del Huallaga fue identificado como Livardo Ramos Ronquillo</title>
+    <link>https://ahora.com.pe/regional/cadaver-huallaga-identificado-livardo-ramos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/cadaver-huallaga-identificado-livardo-ramos</guid>
+    <pubDate>Wed, 30 Dec 2026 16:20:11 GMT</pubDate>
+    <description><![CDATA[El cuerpo recuperado del río Huallaga en Chullqui fue identificado como Livardo Yovani Ramos Ronquillo, desaparecido desde el 18 de diciembre. El fiscal dispuso la entrega del cadáver al no existir lesiones que hicieran presumir un caso de criminalidad.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Livardo Ramos Ronquillo]]></category>
+    <category><![CDATA[río Huallaga]]></category>
+    <category><![CDATA[Chullqui]]></category>
+    <category><![CDATA[Churubamba]]></category>
+    <category><![CDATA[Amarilis]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4121a7c57f15.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4121a7c57f15.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4121a7c57f15.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Indecopi: empresas de transporte deben informar estado de rutas ante huaicos</title>
+    <link>https://ahora.com.pe/policiales/indecopi-transporte-informar-rutas-huaicos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/indecopi-transporte-informar-rutas-huaicos</guid>
+    <pubDate>Wed, 30 Dec 2026 16:20:10 GMT</pubDate>
+    <description><![CDATA[Indecopi advirtió a las empresas de transporte terrestre que no deben comercializar pasajes hacia rutas interrumpidas por lluvias, huaicos y derrumbes asociados al Fenómeno El Niño. Recordó que los pasajeros pueden pedir reprogramación o devolución del importe.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Indecopi]]></category>
+    <category><![CDATA[transporte terrestre]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <category><![CDATA[derechos del consumidor]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a14f7ce7f288.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a14f7ce7f288.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a14f7ce7f288.webp"/>
+    <media:description type="plain"><![CDATA[Ante la presencia del Fenómeno El Niño que ha generado lluvias intensas, huaicos y derrumbes, afectando las carreteras al interior del país, el Instituto Nacional de Defensa de la Competencia y de la Protección de la Propiedad Intelectual (Indecopi) recuerda a las empresas de transporte terrestre qu — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Presupuesto contra minería ilegal llega a récord de US$53 millones sin reportes de resultados</title>
+    <link>https://ahora.com.pe/economia/presupuesto-record-mineria-ilegal-sin-reportes</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/presupuesto-record-mineria-ilegal-sin-reportes</guid>
+    <pubDate>Wed, 30 Dec 2026 16:20:08 GMT</pubDate>
+    <description><![CDATA[Perú destinó más de US$53 millones en 2026 para combatir la minería ilegal, un récord desde 2015, pero Mongabay Latam revela que faltan reportes públicos para medir resultados y costos de los operativos.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <category><![CDATA[presupuesto público]]></category>
+    <category><![CDATA[Madre de Dios]]></category>
+    <category><![CDATA[deforestación]]></category>
+    <category><![CDATA[interdicciones]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1e978d6c0892.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1e978d6c0892.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1e978d6c0892.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Completan instalación de 12 barreras dinámicas contra huaicos en Chosica y Huarochirí</title>
+    <link>https://ahora.com.pe/nacional/barreras-dinamicas-huaicos-chosica-huarochiri</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/barreras-dinamicas-huaicos-chosica-huarochiri</guid>
+    <pubDate>Wed, 30 Dec 2026 16:20:07 GMT</pubDate>
+    <description><![CDATA[Con la colocación de la barrera dinámica en la quebrada Yanacoto, se completaron las 12 estructuras previstas en 10 quebradas críticas de Lima y Huarochirí. Las obras, ejecutadas por la ANA en el marco del Decreto de Urgencia N.° 008-2026, buscan reducir el impacto de los huaicos y proteger a más de 120,000 habitantes.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[barreras dinámicas]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Lurigancho-Chosica]]></category>
+    <category><![CDATA[Huarochirí]]></category>
+    <category><![CDATA[fenómeno El Niño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/abca9fd6585f.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/abca9fd6585f.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/abca9fd6585f.webp"/>
+    <media:description type="plain"><![CDATA[Con la instalación de la última barrera dinámica en la quebrada Yanacoto, ubicada en el distrito de Lurigancho-Chosica, se completó la instalación de las 12 estructuras previstas para proteger a la población de las provincias de Lima y Huarochirí para mitigar el impacto de las lluvias intensas asoci — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>MTC evalúa declarar emergencia nivel 5 por El Niño y reporta 80 fallecidos en San Gabán</title>
+    <link>https://ahora.com.pe/nacional/mtc-evalua-emergencia-nivel-5-el-nino-80-fallecidos-san-gaban</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/mtc-evalua-emergencia-nivel-5-el-nino-80-fallecidos-san-gaban</guid>
+    <pubDate>Wed, 30 Dec 2026 15:50:05 GMT</pubDate>
+    <description><![CDATA[El Gobierno evalúa declarar emergencia de nivel 5 por los efectos del Fenómeno El Niño, según el ministro de Transportes y Comunicaciones. Tangherlini reportó 80 fallecidos en San Gabán y plazos para despejar vías y reponer un puente en el norte.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <category><![CDATA[emergencia nivel 5]]></category>
+    <category><![CDATA[Angello Tangherlini]]></category>
+    <category><![CDATA[San Gabán]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8da249c97f5a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8da249c97f5a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8da249c97f5a.jpg"/>
+    <media:description type="plain"><![CDATA[El titular del Ministerio de Transportes y Comunicaciones confirmó que el Ejecutivo evalúa la medida ante las lluvias, inundaciones y huaicos ocurridos en el país. En tanto, reportó 80 fallecidos en San Gabán, un plazo de 48 horas para despejar Quebrada Honda y unas tres semanas para instalar un pue — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Neymar despide a Diógenes Vinicius, arquero del Santos fallecido en accidente náutico</title>
+    <link>https://ahora.com.pe/deportes/neymar-despedida-diogenes-vinicius-santos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/neymar-despedida-diogenes-vinicius-santos</guid>
+    <pubDate>Wed, 30 Dec 2026 15:40:06 GMT</pubDate>
+    <description><![CDATA[Neymar lamentó la muerte de Diógenes Vinicius, arquero del Santos, tras un accidente náutico en la Playa de Ossos, Búzios. El futbolista siguió la búsqueda y se despidió en Instagram.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Neymar]]></category>
+    <category><![CDATA[Diógenes Vinicius]]></category>
+    <category><![CDATA[Santos]]></category>
+    <category><![CDATA[accidente náutico]]></category>
+    <category><![CDATA[Búzios]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/80a534f4bab8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/80a534f4bab8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/80a534f4bab8.jpg"/>
+    <media:description type="plain"><![CDATA[Neymar envió un emotivo mensaje a Diógenes, su compañero en Santos, tras conocerse la desaparición del portero en un accidente de lanchas en Búzios, Brasil. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Diputado Huamán exige habilitar albergues ante alerta roja por crecida del río Piura</title>
+    <link>https://ahora.com.pe/regional/diputado-huaman-albergues-alerta-roja-rio-piura</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/diputado-huaman-albergues-alerta-roja-rio-piura</guid>
+    <pubDate>Wed, 30 Dec 2026 15:20:08 GMT</pubDate>
+    <description><![CDATA[El diputado Miguel Huamán Cornejo exigió medidas preventivas ante la posible crecida del río Piura, que según el COER alcanzaría el umbral de alerta roja. La Defensoría del Pueblo respaldó la implementación de albergues en Catacaos y Cura Mori.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Miguel Huamán Cornejo]]></category>
+    <category><![CDATA[río Piura]]></category>
+    <category><![CDATA[alerta roja]]></category>
+    <category><![CDATA[albergues temporales]]></category>
+    <category><![CDATA[Bajo Piura]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8882a042b50d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8882a042b50d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8882a042b50d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Mininter refuerza presencia policial en Tambogrande y Las Lomas por lluvias en Piura</title>
+    <link>https://ahora.com.pe/nacional/mininter-refuerza-presencia-policial-piura-lluvias</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/mininter-refuerza-presencia-policial-piura-lluvias</guid>
+    <pubDate>Wed, 30 Dec 2026 15:20:06 GMT</pubDate>
+    <description><![CDATA[El Ministerio del Interior desplegó efectivos de la Policía Nacional en Tambogrande y Las Lomas, Piura, para atender emergencias por lluvias intensas y desbordes. Los agentes brindan seguridad, auxilio y rescate a la población afectada.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Mininter]]></category>
+    <category><![CDATA[Policía Nacional]]></category>
+    <category><![CDATA[Piura]]></category>
+    <category><![CDATA[Tambogrande]]></category>
+    <category><![CDATA[Las Lomas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7ef33c63fb97.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7ef33c63fb97.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7ef33c63fb97.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>MEF aprueba cronograma 2027 para pagos de sueldos y pensiones estatales</title>
+    <link>https://ahora.com.pe/economia/mef-cronograma-2027-pagos-sueldos-pensiones</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/mef-cronograma-2027-pagos-sueldos-pensiones</guid>
+    <pubDate>Wed, 30 Dec 2026 15:20:06 GMT</pubDate>
+    <description><![CDATA[El Ministerio de Economía y Finanzas aprobó el cronograma anual mensualizado para el pago de remuneraciones y pensiones en el sector público durante el Año Fiscal 2027, incluyendo CAS, Secigra, Serums y pensiones del Decreto Ley 19990.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[MEF]]></category>
+    <category><![CDATA[cronograma de pagos 2027]]></category>
+    <category><![CDATA[pensiones ONP]]></category>
+    <category><![CDATA[remuneraciones sector público]]></category>
+    <category><![CDATA[Decreto Ley 19990]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c931b2593964.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c931b2593964.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c931b2593964.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Olise, sin renovar con el Bayern: Real Madrid y PSG siguen de cerca su situación</title>
+    <link>https://ahora.com.pe/deportes/olise-sin-renovar-bayern-real-madrid-psg-verano</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/olise-sin-renovar-bayern-real-madrid-psg-verano</guid>
+    <pubDate>Wed, 30 Dec 2026 15:00:11 GMT</pubDate>
+    <description><![CDATA[Michael Olise, delantero del Bayern Múnich, no ha renovado su contrato que vence en 2029. Real Madrid y PSG siguen de cerca su situación de cara al próximo mercado de fichajes de verano.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Michael Olise]]></category>
+    <category><![CDATA[Bayern Múnich]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[PSG]]></category>
+    <category><![CDATA[mercado de fichajes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/47d96847f2b0.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/47d96847f2b0.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/47d96847f2b0.webp"/>
+    <media:description type="plain"><![CDATA[<b>Olise,</b> delantero de 25 años, es uno de los jugadores que pueden ser protagonista en el próximo mercado de fichajes de verano. El futbolista tiene contrato con el <b>Bayern </b>hasta 2029 y el club bávaro está trabajando para renovarle, pero Olise, por ahora, no ha firmado ninguna renovación.& — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>UNI abre el 11 de enero la matrícula de 81 cursos gratuitos y virtuales para el verano 2027</title>
+    <link>https://ahora.com.pe/regional/uni-81-cursos-gratuitos-verano-2027-matricula</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/uni-81-cursos-gratuitos-verano-2027-matricula</guid>
+    <pubDate>Wed, 30 Dec 2026 14:20:08 GMT</pubDate>
+    <description><![CDATA[La Universidad Nacional de Ingeniería abre el 11 de enero de 2027 la matrícula de su Programa de Iniciación Tecnológica, con 81 cursos gratuitos y virtuales en 13 áreas. Las clases comienzan el 25 de enero y el certificado opcional cuesta S/ 59.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[UNI]]></category>
+    <category><![CDATA[cursos gratuitos]]></category>
+    <category><![CDATA[Programa de Iniciación Tecnológica]]></category>
+    <category><![CDATA[verano 2027]]></category>
+    <category><![CDATA[matrícula]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d5498df4cba5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d5498df4cba5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d5498df4cba5.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Falleció Diógenes Vinícius, portero del Santos, tras accidente de lancha</title>
+    <link>https://ahora.com.pe/deportes/fallecio-diogenes-vinicius-portero-santos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/fallecio-diogenes-vinicius-portero-santos</guid>
+    <pubDate>Wed, 30 Dec 2026 14:20:08 GMT</pubDate>
+    <description><![CDATA[Santos FC comunicó el fallecimiento del portero Diógenes Vinícius, su hijo Miguel Vinícius, su madre Vilma Maria Silva y la niñera Kátia Regina Nunes, tras un accidente de lancha en Río de Janeiro.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Diógenes Vinícius]]></category>
+    <category><![CDATA[Santos FC]]></category>
+    <category><![CDATA[accidente de lancha]]></category>
+    <category><![CDATA[Río de Janeiro]]></category>
+    <category><![CDATA[fútbol brasileño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fe4a9a5017f4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fe4a9a5017f4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fe4a9a5017f4.jpg"/>
+    <media:description type="plain"><![CDATA[El Ayuntamiento de Búzios y la prensa de Brasil dieron cuenta del lamentable fallecimiento de Diógenes Vinicius. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Juan Pablo II ficha al uruguayo Camilo Núñez para la Liga 1 2027</title>
+    <link>https://ahora.com.pe/deportes/juan-pablo-ii-ficha-camilo-nunez-liga-1-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/juan-pablo-ii-ficha-camilo-nunez-liga-1-2027</guid>
+    <pubDate>Wed, 30 Dec 2026 14:20:06 GMT</pubDate>
+    <description><![CDATA[Juan Pablo II presentó al centrocampista uruguayo Camilo Núñez, procedente de Deportes Temuco, como refuerzo para la Liga 1 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Juan Pablo II]]></category>
+    <category><![CDATA[Camilo Núñez]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Deportes Temuco]]></category>
+    <category><![CDATA[fichaje]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2ac37142c51d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2ac37142c51d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2ac37142c51d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Tacna acumula en diciembre más lluvia que en dos años, según el Senamhi</title>
+    <link>https://ahora.com.pe/regional/tacna-lluvia-diciembre-senamhi</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/tacna-lluvia-diciembre-senamhi</guid>
+    <pubDate>Wed, 30 Dec 2026 13:50:07 GMT</pubDate>
+    <description><![CDATA[El Senamhi informó que Tacna acumuló 55 mm de lluvia en diciembre, más del doble de lo habitual en un año. El aviso meteorológico N.° 542 prevé precipitaciones hasta el 31 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Tacna]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <category><![CDATA[aviso meteorológico]]></category>
+    <category><![CDATA[calentamiento del mar]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/288b5b6bb193.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/288b5b6bb193.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/288b5b6bb193.webp"/>
+    <media:description type="plain"><![CDATA[En lo que va de diciembre la ciudad de Tacna ha acumulado 55 milímetros (mm) de lluvia, cantidad que equivale a más de dos años de precipitaciones, pues lo normal en esta localidad es de 25 mm al año, informó el Servicio Nacional de Meteorología e Hidrología del Perú (Senamhi), organismo adscrito al — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>LO QUE NOS ESPERA ESTE 2027</title>
+    <link>https://ahora.com.pe/opinion/lo-que-nos-espera-este-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/lo-que-nos-espera-este-2027</guid>
+    <pubDate>Wed, 30 Dec 2026 13:39:49 GMT</pubDate>
+    <description><![CDATA[Guerras, elecciones y relevo de autoridades en Huánuco: el balance de un año intenso y las predicciones del columnista para el que empieza.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Dustin Rubina Montoya]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Keiko Fujimori]]></category>
+    <category><![CDATA[Rosalí Leandro]]></category>
+    <category><![CDATA[Donald Trump]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2bce2c4473a5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2bce2c4473a5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2bce2c4473a5.jpg"/>
+    <media:title type="plain"><![CDATA[Lo que nos espera este 2027, por Dustin Rubina Montoya]]></media:title>
+    <media:description type="plain"><![CDATA[Columna de opinión de Dustin Rubina Montoya]]></media:description>
+  </item>
+  <item>
+    <title>El agua ya conocía el camino</title>
+    <link>https://ahora.com.pe/opinion/el-agua-ya-conocia-el-camino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/el-agua-ya-conocia-el-camino</guid>
+    <pubDate>Wed, 30 Dec 2026 13:37:58 GMT</pubDate>
+    <description><![CDATA[El río Pachitea volvió a inundar Yuyapichis. La defensa ribereña del distrito lleva 15 años registrada en el MEF y su avance físico sigue en cero.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Yuyapichis]]></category>
+    <category><![CDATA[río Pachitea]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Leoncio Prado]]></category>
+    <category><![CDATA[Contraloría]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6901219a6c47.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6901219a6c47.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6901219a6c47.jpg"/>
+    <media:title type="plain"><![CDATA[Editorial: El agua ya conocía el camino]]></media:title>
+    <media:description type="plain"><![CDATA[Editorial del Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Lamine Yamal y Fermín López, apercibidos para el derbi ante el Espanyol</title>
+    <link>https://ahora.com.pe/deportes/lamine-fermin-apercibidos-derbi-espanyol</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/lamine-fermin-apercibidos-derbi-espanyol</guid>
+    <pubDate>Wed, 30 Dec 2026 13:20:06 GMT</pubDate>
+    <description><![CDATA[El FC Barcelona visita al Espanyol este sábado en el RCDE Stadium con Lamine Yamal y Fermín López apercibidos de sanción. Gerard Martín cumple un partido de castigo y el Espanyol tiene a Javier Hernández en la misma situación.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[Espanyol]]></category>
+    <category><![CDATA[Lamine Yamal]]></category>
+    <category><![CDATA[Fermín López]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6effc14baa9d.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6effc14baa9d.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6effc14baa9d.webp"/>
+    <media:description type="plain"><![CDATA[El <b>FC Barcelona</b> visitará este sábado (21.00 horas) al&nbsp;<b>Espanyol </b>para iniciar el 2027, un derbi que siempre promete emociones fuertes. Los jugadores de ambos equipos esperan con muchas ganas el duelo en el RCDE Stadium y dos culés deberán ir con especial cuidado durante el partido p — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Johan Fano: Atlético Nacional tendrá &quot;difícil&quot; prueba ante Sport Huancayo en la Libertadores</title>
+    <link>https://ahora.com.pe/deportes/johan-fano-sport-huancayo-atletico-nacional-libertadores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/johan-fano-sport-huancayo-atletico-nacional-libertadores</guid>
+    <pubDate>Wed, 30 Dec 2026 12:40:06 GMT</pubDate>
+    <description><![CDATA[Johan Fano analizó el cruce entre Sport Huancayo y Atlético Nacional por la Fase 2 de la Copa Libertadores 2027. El exdelantero huanuqueño destacó la altura, la logística del viaje y el título del Clausura como factores en contra del cuadro colombiano.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Johan Fano]]></category>
+    <category><![CDATA[Sport Huancayo]]></category>
+    <category><![CDATA[Atlético Nacional]]></category>
+    <category><![CDATA[Copa Libertadores 2027]]></category>
+    <category><![CDATA[Fase 2]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3a63c966be1f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3a63c966be1f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3a63c966be1f.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos encarecen pasajes: viaje de Lima a Moquegua supera los S/300</title>
+    <link>https://ahora.com.pe/economia/huaicos-encarecen-pasajes-lima-moquegua</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/huaicos-encarecen-pasajes-lima-moquegua</guid>
+    <pubDate>Wed, 30 Dec 2026 12:20:07 GMT</pubDate>
+    <description><![CDATA[Los huaicos y deslizamientos en la red vial nacional obligan a los pasajeros a tomar rutas alternas más largas y costosas. Un viajero que se dirigía a Moquegua pagó S/315 en lugar de los S/130 a S/150 habituales. Sutran reporta 22 puntos interrumpidos y 24 restricciones.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Sutran]]></category>
+    <category><![CDATA[pasajes]]></category>
+    <category><![CDATA[Moquegua]]></category>
+    <category><![CDATA[Ilo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9954077ffb48.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9954077ffb48.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9954077ffb48.jpg"/>
+    <media:description type="plain"><![CDATA[Un camino rural en Huanchaco, Perú, con un triciclo rojo muy característico bajo un cielo azul despejado. — Foto: Joshuan Barboza (pexels-free)]]></media:description>
+  </item>
+  <item>
+    <title>Del Piero propone fútbol de diez contra diez: &quot;Solo estoy ofreciendo ideas, no estoy loco&quot;</title>
+    <link>https://ahora.com.pe/deportes/del-piero-propone-futbol-diez-contra-diez</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/del-piero-propone-futbol-diez-contra-diez</guid>
+    <pubDate>Wed, 30 Dec 2026 11:50:05 GMT</pubDate>
+    <description><![CDATA[Alessandro del Piero propuso en el World Sports Summit jugar partidos de diez contra diez para un fútbol &quot;más libre y divertido&quot;. Peter Schmeichel respaldó la idea y advirtió que se está &quot;a punto de perder a toda una generación de aficionados&quot;.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alessandro del Piero]]></category>
+    <category><![CDATA[reglas del fútbol]]></category>
+    <category><![CDATA[World Sports Summit]]></category>
+    <category><![CDATA[Peter Schmeichel]]></category>
+    <category><![CDATA[diez contra diez]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ecf83445f702.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ecf83445f702.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ecf83445f702.webp"/>
+    <media:description type="plain"><![CDATA[El fútbol evoluciona y hay quien cree que todavía puede evolucionar más. Pasó en su día con la propuesta de <b>Arsène Wenger </b>sobre el fuera de juego y hay otros actores que también tienen otras ideas. — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Colapso del puente Pariñas aísla Tumbes y corta la Panamericana Norte</title>
+    <link>https://ahora.com.pe/nacional/colapso-puente-parinas-aisla-tumbes-panamericana</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/colapso-puente-parinas-aisla-tumbes-panamericana</guid>
+    <pubDate>Wed, 30 Dec 2026 11:30:12 GMT</pubDate>
+    <description><![CDATA[La caída del puente Pariñas, en la Panamericana Norte, dejó aislada a Tumbes y cortó el tránsito entre Piura y esa región. El Gobierno habilitó puentes aéreos, marítimos y una ruta alterna, mientras el MTC calcula tres semanas para reponer la estructura.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[puente Pariñas]]></category>
+    <category><![CDATA[Tumbes]]></category>
+    <category><![CDATA[Panamericana Norte]]></category>
+    <category><![CDATA[fenómeno El Niño]]></category>
+    <category><![CDATA[Piura]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/285a0eed3e62.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/285a0eed3e62.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/285a0eed3e62.jpg"/>
+    <media:description type="plain"><![CDATA[A white bridge over a river in a valley between steep green mountains — Foto: Sohil Jain (unsplash-free)]]></media:description>
+  </item>
+  <item>
+    <title>Indecopi orienta a pasajeros aéreos ante cierres de carreteras y lluvias</title>
+    <link>https://ahora.com.pe/regional/indecopi-orienta-pasajeros-cierres-carreteras</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/indecopi-orienta-pasajeros-cierres-carreteras</guid>
+    <pubDate>Wed, 30 Dec 2026 11:20:07 GMT</pubDate>
+    <description><![CDATA[Indecopi recomienda verificar el vuelo, salir con anticipación, comunicarse con la aerolínea y guardar evidencias ante cierres de carreteras o lluvias que impidan llegar al aeropuerto.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Indecopi]]></category>
+    <category><![CDATA[pasajeros aéreos]]></category>
+    <category><![CDATA[cierres de carreteras]]></category>
+    <category><![CDATA[reprogramación de vuelos]]></category>
+    <category><![CDATA[derechos del consumidor]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c9ed1483f746.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c9ed1483f746.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c9ed1483f746.jpg"/>
+    <media:description type="plain"><![CDATA[Lukla Airport — Foto: Deeson Patel (unsplash-free)]]></media:description>
+  </item>
+  <item>
+    <title>Tribunal Supremo de España avala descontar de la jornada laboral las pausas para fumar</title>
+    <link>https://ahora.com.pe/mundo/tribunal-supremo-espana-descontar-pausas-fumar-jornada</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/tribunal-supremo-espana-descontar-pausas-fumar-jornada</guid>
+    <pubDate>Wed, 30 Dec 2026 11:20:06 GMT</pubDate>
+    <description><![CDATA[El Tribunal Supremo de España ratificó que las empresas pueden obligar a fichar las pausas para fumar o tomar café y descontar esos minutos de la jornada. La ley solo garantiza un descanso de 15 minutos si se trabaja más de seis horas continuadas. El fallo surgió de un pleito entre CCOO y Galp iniciado en 2019.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Tribunal Supremo de España]]></category>
+    <category><![CDATA[pausas para fumar]]></category>
+    <category><![CDATA[jornada laboral]]></category>
+    <category><![CDATA[Estatuto de los Trabajadores]]></category>
+    <category><![CDATA[derecho laboral]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0beca15ea2f2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0beca15ea2f2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0beca15ea2f2.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Diego Otoya jugará a préstamo en Cienciano durante la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/diego-otoya-prestamo-cienciano-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/diego-otoya-prestamo-cienciano-2027</guid>
+    <pubDate>Wed, 30 Dec 2026 11:00:11 GMT</pubDate>
+    <description><![CDATA[Cienciano oficializó la llegada de Diego Otoya a préstamo desde Sporting Cristal para toda la temporada 2027. El delantero de 22 años busca continuidad tras sus pasos por Sport Boys y Monterey Bay FC.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Diego Otoya]]></category>
+    <category><![CDATA[Cienciano]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[préstamo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ffd60e885a98.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ffd60e885a98.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ffd60e885a98.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Lluvias por El Niño ponen a prueba la infraestructura de Gamarra, Mesa Redonda y Jirón de la Unión</title>
+    <link>https://ahora.com.pe/politica/lluvias-el-nino-gamarra-mesa-redonda-jiron-de-la-union</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/lluvias-el-nino-gamarra-mesa-redonda-jiron-de-la-union</guid>
+    <pubDate>Wed, 30 Dec 2026 10:50:05 GMT</pubDate>
+    <description><![CDATA[Las lluvias por El Niño afectan la infraestructura y el comercio en Gamarra, Mesa Redonda y el Jirón de la Unión. En Mesa Redonda la afluencia habría caído 20% y las ventas podrían reducirse hasta 33%; en Gamarra y el Centro Histórico advierten riesgos logísticos y trabas para reparar.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[El Niño]]></category>
+    <category><![CDATA[Gamarra]]></category>
+    <category><![CDATA[Mesa Redonda]]></category>
+    <category><![CDATA[Jirón de la Unión]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2ac3cbae61d9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2ac3cbae61d9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2ac3cbae61d9.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Fulham, en crisis: nueve partidos sin ganar y presión sobre Arbeloa antes del derbi</title>
+    <link>https://ahora.com.pe/deportes/fulham-crisis-arbeloa-derbi-arsenal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/fulham-crisis-arbeloa-derbi-arsenal</guid>
+    <pubDate>Wed, 30 Dec 2026 10:10:05 GMT</pubDate>
+    <description><![CDATA[El Fulham encadena nueve partidos sin ganar y su entrenador, Álvaro Arbeloa, afronta un derbi londinense ante el Arsenal con la afición en contra y un posible relevo en el horizonte.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Fulham]]></category>
+    <category><![CDATA[Arsenal]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Álvaro Arbeloa]]></category>
+    <category><![CDATA[Craven Cottage]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0099bb60dc25.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0099bb60dc25.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0099bb60dc25.webp"/>
+    <media:description type="plain"><![CDATA[Para el Fulham es uno de los momentos más difíciles de los últimos años, pero su criticado entrenador, el salmantino <b>Álvaro Arbeloa</b>, puede mirar aún el lado bueno de la crisis. Puede refugiarse y desconectar de las preocupaciones en uno de los entornos más relajantes y bonitos que hay en la P — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Cienciano ficha al colombiano Roberto Hinojoza, su primer refuerzo internacional para 2027</title>
+    <link>https://ahora.com.pe/deportes/cienciano-ficha-roberto-hinojoza-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/cienciano-ficha-roberto-hinojoza-2027</guid>
+    <pubDate>Wed, 30 Dec 2026 09:20:05 GMT</pubDate>
+    <description><![CDATA[Cienciano anunció la incorporación de Roberto Hinojoza, mediocentro colombiano de 27 años que llega a préstamo desde el Unión Magdalena. El fichaje apunta a reforzar la zona ofensiva y creativa de cara a la Liga 1 2027 y la Copa Sudamericana.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Cienciano]]></category>
+    <category><![CDATA[Roberto Hinojoza]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Copa Sudamericana]]></category>
+    <category><![CDATA[fichaje]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3ae6212e2858.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3ae6212e2858.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3ae6212e2858.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Thalía Valdivia, referente del atletismo peruano</title>
+    <link>https://ahora.com.pe/deportes/thalia-valdivia-referente-del-atletismo-peruano</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/thalia-valdivia-referente-del-atletismo-peruano</guid>
+    <pubDate>Wed, 30 Dec 2026 09:02:13 GMT</pubDate>
+    <description><![CDATA[La atleta huanuqueña Lizaida Thalía Valdivia Magariño ha consolidado su trayectoria como una de las principales representantes del fondismo peruano.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Thalía Valdivia]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b4a428780cc2.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b4a428780cc2.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b4a428780cc2.jpg"/>
+    <media:description type="plain"><![CDATA[Thalía Valdivia, referente del atletismo peruano — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Premio a Cristiano Ronaldo genera controversia</title>
+    <link>https://ahora.com.pe/deportes/premio-a-cristiano-ronaldo-genera-controversia</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/premio-a-cristiano-ronaldo-genera-controversia</guid>
+    <pubDate>Wed, 30 Dec 2026 09:02:10 GMT</pubDate>
+    <description><![CDATA[La organización Globe Soccer distinguió al futbolista portugués Cristiano Ronaldo con el reconocimiento denominado «The Greatest», durante la ceremonia de premiación a los protagonistas del fútbol]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Cristiano Ronaldo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7b6dc7d58545.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7b6dc7d58545.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7b6dc7d58545.jpg"/>
+    <media:description type="plain"><![CDATA[Premio a Cristiano Ronaldo genera controversia — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Clasificado a Libertadores se refuerza con jugadores de la Liga 1</title>
+    <link>https://ahora.com.pe/deportes/clasificado-a-libertadores-se-refuerza-con-jugadores-de-la-liga-1</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/clasificado-a-libertadores-se-refuerza-con-jugadores-de-la-liga-1</guid>
+    <pubDate>Wed, 30 Dec 2026 09:02:07 GMT</pubDate>
+    <description><![CDATA[Aucas de Ecuador continúa reforzando su plantel para la temporada 2027 y ha centrado sus gestiones en futbolistas que participaron en el campeonato peruano durante la última campaña.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Libertadores]]></category>
+    <category><![CDATA[Liga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e55a42939053.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e55a42939053.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e55a42939053.jpg"/>
+    <media:description type="plain"><![CDATA[Clasificado a Libertadores se refuerza con jugadores de la Liga 1 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Universitario evalúa alternativas de Rodrigo Ureña</title>
+    <link>https://ahora.com.pe/deportes/universitario-evalua-alternativas-de-rodrigo-urena</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-evalua-alternativas-de-rodrigo-urena</guid>
+    <pubDate>Wed, 30 Dec 2026 09:02:04 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes evalúa alternativas para reforzar su mediocampo durante la temporada 2027, mientras continúa gestionando el posible retorno del volante chileno Rodrigo Ureña, actualmente]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[Rodrigo Ureña]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2e0332de537a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2e0332de537a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2e0332de537a.jpg"/>
+    <media:description type="plain"><![CDATA[Universitario evalúa alternativas de Rodrigo Ureña — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Liga 1 comenzará y define posibles descensos</title>
+    <link>https://ahora.com.pe/deportes/liga-1-comenzara-y-define-posibles-descensos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/liga-1-comenzara-y-define-posibles-descensos</guid>
+    <pubDate>Wed, 30 Dec 2026 09:02:01 GMT</pubDate>
+    <description><![CDATA[El Directorio de la Federación Peruana de Fútbol (FPF) aprobó el inicio del campeonato de la Liga 1 para el viernes 29 de enero de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Liga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5d5fc036ca25.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5d5fc036ca25.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5d5fc036ca25.jpg"/>
+    <media:description type="plain"><![CDATA[Liga 1 comenzará y define posibles descensos — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Huánuco registra un crecimiento deportivo</title>
+    <link>https://ahora.com.pe/regional/huanuco-registra-un-crecimiento-deportivo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huanuco-registra-un-crecimiento-deportivo</guid>
+    <pubDate>Wed, 30 Dec 2026 09:01:58 GMT</pubDate>
+    <description><![CDATA[Diversos proyectos de infraestructura deportiva avanzan en el departamento de Huánuco, donde municipalidades y el Gobierno Regional impulsan la construcción y mejoramiento de estadios destinados a]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7e1f6e515fdf.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7e1f6e515fdf.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7e1f6e515fdf.jpg"/>
+    <media:description type="plain"><![CDATA[Huánuco registra un crecimiento deportivo — Licencia: propia]]></media:description>
+  </item>
+  </channel>
+</rss>
