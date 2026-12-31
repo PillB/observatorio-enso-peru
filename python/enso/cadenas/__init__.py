@@ -1,1 +1,1 @@
-"""Cómo se empujan entre sí la lluvia, las vías, el combustible, lo que llega a Lima y los precios."""
+"""«Cómo se conecta»: qué empuja a qué entre lluvia, vías, combustible, cosechas, abasto y precios (docs/tablero/cadenas/)."""
