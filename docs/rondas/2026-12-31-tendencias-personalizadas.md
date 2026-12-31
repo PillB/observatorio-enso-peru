@@ -43,3 +43,7 @@ No hay una fecha o lista fija de indicadores habilitados por cantidad de datos. 
 | Cortes imprevistos | Media móvil | 23,14 | 1,80 vs 3,79 |
 
 Ocho de 71 medidas evaluadas tuvieron historia suficiente en ese fixture; no son predicciones en vivo. Los errores se miden sobre 4–5 orígenes de selección, no en un conjunto independiente; no se extrapola su superioridad a futuros eventos extremos.
+
+## R10: navegador real, reloj del servidor y del equipo
+
+La primera ejecución de Chromium descubrió un fallo de la prueba, no un defecto del indicador: la API de prueba fijaba su cabecera Date al 04/01 y la página al 29/12; el código corregía el reloj y rechazaba las camas atrasadas. Se usa la hora de servidor 29/12 18:20 UTC (después de la publicación archivada). Resultado local Chromium 158: 2/2, 1366×768 y 390×844, cambio a UCI, recarga, después selección de UCI por dengue sin historia y aviso visible. No sustituye CI oficial de Chromium/otros motores. No se ha cambiado la política de frescura.
