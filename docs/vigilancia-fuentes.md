@@ -26,7 +26,6 @@ cada diez mediciones.
 | Focos de calor, satélite NOAA-21 | Focos de calor, satélite NOAA-20 (los de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; datos de 12 h o menos; no más de 3 h detrás de la de hoy; 80 % de las fechas de la de hoy; 50 % de los focos de la de hoy en el Perú |
 | Sismos, resumen semanal del USGS | Sismos, consulta del USGS (la de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; datos de 0,5 h o menos; 99 % de los sismos de la de hoy desde magnitud 4,5 |
 | Mapa de vías del MTC | Ninguna | contesta 95 de cada 100 veces |
-| Mapa de Provías Nacional | Ninguna | contesta 95 de cada 100 veces |
 
 - **Una fecha del futuro no es una fuente al día.** Si una de cada diez mediciones trae una fecha más de una hora por delante del reloj, o
   más de un día por delante de la fuente de hoy, la fecha está mal leída o mal escrita y el veredicto es «faltan datos».
@@ -44,8 +43,8 @@ cada diez mediciones.
 - **Centros poblados y colegios:** el tablero ya lee esas dos capas cada hora, solo para el total nacional. Lo que se prueba es si
   también traen bien el lugar de cada uno.
 - **Sismos, resumen semanal:** empieza en magnitud 4,5 y la consulta de hoy, en 4. Aunque cumpla, solo puede ser un respaldo.
-- **Mapas del MTC y de Provías Nacional:** son páginas, sin un archivo de datos conocido. Aquí solo se sabe si contestan desde GitHub.
-  Aunque contesten, falta encontrar sus datos y leer sus condiciones.
+- **Mapa de vías del MTC:** es una página, sin un archivo de datos conocido. Aquí solo se sabe si contesta desde GitHub.
+  Aunque conteste, falta encontrar sus datos y leer sus condiciones.
 - **La SUTRAN no está:** su servicio ya se negó.
 
 ### Lo que todavía no sirve, por qué y qué falta probar
@@ -62,7 +61,7 @@ con que se comparan y los rayos del satélite contestaron, y todas se pudieron l
 | Aviso meteorológico, versión 2 (`g_aviso:AVISO METEOROLÓGICO NACIONAL - V2`) | Contesta vacía, y no porque falten avisos: el 31 de diciembre, con la misma pregunta (`qry:547_1_2026`), la capa de hoy trajo 4 filas y esta, ninguna. Sus campos son los de la capa de hoy más uno, `anio`: no suma nada que el sitio necesite ya | El 30 de diciembre, cuatro preguntas. El 31, otras once: el número interno del aviso en la página nueva del SENAMHI (`qry:29526_1_2026`, `qry:29526_1`, `qry:29526`), el número solo, con el año, con el año delante, sin `qry` y con los nombres de sus campos, el aviso anterior, y un filtro por `nro_aviso`. Todas vacías. No está en las copias de `data-peru`, ni en la del INDECI (GEOSINPAD), que solo tiene la lluvia de 24 horas | Leer qué parámetro manda la página de avisos del SENAMHI, que solo contesta desde el Perú. Si tampoco la usa, preguntarle al SENAMHI |
 | Descargas eléctricas observadas (`g_nowcasting:descargas_electricas`) | Contesta, pero todas sus filas son del 15 de mayo de 2026: está detenida. Usada sin mirar la fecha, mostraría rayos de mayo | La reemplaza en la lista el satélite GOES-19, que manda un archivo cada 20 segundos. `g_nowcasting_desc_electrica:analysis` trae 14 zonas sin hora; `view_nowcasting_desc_electrica`, ninguna fila | Nada más: el satélite ya da lo que esta capa daba |
 | La hora del pronóstico de rayos | Las capas a 30 y a 60 minutos no dicen de qué hora son | Sus campos y su descripción no la traen. Se compararon con cien minutos de destellos del satélite, uno de cada dos archivos: solo 2 de las 15 zonas del pronóstico a 30 minutos, y 3 de las 14 del análisis, tenían un destello. No alcanza para ponerles hora, y es una razón para no usarlas todavía | `g_nowcasting:view_nowcasting` tiene los campos que faltan (`fecha1`, `fecha2`, `fichero`), pero sin parámetro contesta vacía. El parámetro está en la página del SENAMHI que la dibuja |
-| Mapa de Provías Nacional | Es una página, y cortó la conexión | Su servicio de datos existe (`giserver.proviasnac.gob.pe`, `PROVIAS/MTC_Emergencias_Viales`), pero también cortó la conexión las tres veces que se le pidió desde la nube, el 31 de diciembre. El geoportal nacional marca la página «en mantenimiento» | Pedirlo una vez desde el Perú. Si allá contesta, leer sus campos, su fecha y sus condiciones, y leerlo desde allá |
+| Mapa de Provías Nacional | Contesta desde el Perú y no desde la nube, así que no está en esta vigilancia, que corre en la nube | La página abrió desde el Perú el 30 de diciembre a las 22:28, hora de Lima. Desde la nube, la página y su servicio de datos (`giserver.proviasnac.gob.pe`, `PROVIAS/MTC_Emergencias_Viales`) cortaron la conexión; el servicio, las tres veces que se le pidió. El geoportal nacional marca la página «en mantenimiento» | Desde el Perú: los campos del servicio, su fecha y sus condiciones de uso. Si sirve, se lee desde allá |
 | Mapa de vías del MTC | Es una página, y cortó la conexión | El sitio ya lee el reporte del MTC dos veces al día (rama `data-vias-mtc`); el mapa solo sumaría la hora y el lugar exacto | Pedirla una vez desde el Perú, porque desde la nube su servidor no contesta; y qué servicio consulta la página, con sus condiciones |
 | Pronóstico de ríos | Contesta, y cubre una de cada cuatro estaciones | En el catálogo no hay otra capa que lo reemplace | Nada: se vigila como complemento |
 
@@ -96,7 +95,7 @@ cómo escribe las fechas. Los demás valores no se guardan: la rama es pública 
 - **Cuándo:** una ronda por hora de reloj. La lanza el final de cada lectura del tablero, cada hora y media como mucho, porque GitHub cumple pocos de
   sus propios horarios. Una corrida que empieza en la segunda media hora espera y mide también la hora siguiente; en la primera, esa hora le
   toca a la corrida que viene. Con las lecturas del 29 y el 30 de diciembre se miden las 24 horas, y se ocupa una máquina de GitHub unas cinco al día.
-- **Cuánto:** hasta 22 pedidos por hora: 16 a las fuentes y el `robots.txt` de cada uno de los seis servidores. De ellos, 10 van al SENAMHI, con
+- **Cuánto:** hasta 20 pedidos por hora: 15 a las fuentes y el `robots.txt` de cada uno de los cinco servidores. De ellos, 10 van al SENAMHI, con
   al menos un segundo entre uno y otro. Donde se puede, se piden pocas filas o solo lo que
   cambió. Ninguna respuesta pasa de 8 MB.
 - **Con qué nombre:** el del proyecto, siempre el mismo (`python/enso/nombre.py`), y con las reglas de `robots.txt` del resto del proyecto ([catalogo-fuentes](catalogo-fuentes.md)).

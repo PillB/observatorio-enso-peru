@@ -216,18 +216,6 @@
       },
       "porque": "Es una página, sin un archivo de datos conocido. Aquí solo se sabe si contesta; sus datos y sus condiciones se buscan después.",
       "si_cumple": "contesta; faltan sus datos"
-    },
-    {
-      "id": "vias-provias-mapa",
-      "rol": "candidata",
-      "nombre": "Mapa de Provías Nacional",
-      "lector": "pagina",
-      "url": "https://wsgcv.proviasnac.gob.pe/",
-      "criterio": {
-        "contesta_min": 0.95
-      },
-      "porque": "Es una página, sin un archivo de datos conocido. Aquí solo se sabe si contesta; sus datos y sus condiciones se buscan después.",
-      "si_cumple": "contesta; faltan sus datos"
     }
   ]
 }

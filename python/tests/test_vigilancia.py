@@ -86,8 +86,8 @@ def test_un_techo_de_edad_o_de_atraso_lleva_su_piso(f):
     assert ("vigentes_p10_min" in criterio) == ("vigente_h" in f) and f.get("zona") in (None, "Lima", "UTC")
 
 
-def test_el_plan_son_doce_candidatas_cuatro_de_hoy_y_catorce_dias():
-    assert len(CANDIDATAS) == 12 and len(FUENTES) == len(CONFIG["fuentes"]) == 16
+def test_el_plan_son_once_candidatas_cuatro_de_hoy_y_catorce_dias():
+    assert len(CANDIDATAS) == 11 and len(FUENTES) == len(CONFIG["fuentes"]) == 15
     assert {f.get("cobertura") for f in CANDIDATAS} == {None, *V.COBERTURAS}
     assert (CONFIG["dias"], CONFIG["rondas_min"]) == (14, 250)
 
@@ -97,8 +97,7 @@ def test_solo_se_llama_como_la_de_hoy_a_la_que_se_compara_entera_con_ella():
     dicen = {f["id"]: f["si_cumple"] for f in CANDIDATAS if "si_cumple" in f}
     assert dicen == {"rios-pronostico": "sirve de complemento", "rayos-30-minutos": "cambia; falta saber de qué hora es",
                      "rayos-60-minutos": "cambia; falta saber de qué hora es", "rayos-satelite": "sirve para mostrar rayos observados",
-                     "vias-mtc-mapa": "contesta; faltan sus datos",
-                     "vias-provias-mapa": "contesta; faltan sus datos"}
+                     "vias-mtc-mapa": "contesta; faltan sus datos"}
     assert all("cobertura_min" in f["criterio"] and "base" in f for f in CANDIDATAS if "si_cumple" not in f)
 
 
@@ -278,7 +277,7 @@ def test_cada_fila_dice_si_contesto_la_fecha_las_filas_el_peso_y_la_diferencia_c
 def test_las_de_hoy_se_piden_primero_y_cada_una_una_sola_vez():
     _, _, pedidos, _ = una_ronda({})
     ids = [p[0] for p in pedidos]
-    assert len(ids) == len(set(ids)) == 16
+    assert len(ids) == len(set(ids)) == 15
     assert {FUENTES[i]["rol"] for i in ids[:4]} == {"base"}
 
 
@@ -397,7 +396,7 @@ def test_la_que_ya_se_detuvo_no_vuelve_a_quedar_por_probar():
 def test_tras_una_negativa_no_se_le_pide_nada_mas_a_ese_servidor_en_esa_ronda():
     ids = [p[0] for p in una_ronda({"rios-pronostico": V.Respuesta(403, b"")})[2]]
     despues = ids[ids.index("rios-pronostico") + 1:]
-    assert despues == ["rayos-satelite", "fuego-noaa21", "sismos-resumen", "vias-mtc-mapa", "vias-provias-mapa"]
+    assert despues == ["rayos-satelite", "fuego-noaa21", "sismos-resumen", "vias-mtc-mapa"]
 
 
 def test_una_verificacion_antirobots_detiene_todo_lo_de_ese_servidor():
