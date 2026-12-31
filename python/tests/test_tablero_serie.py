@@ -289,10 +289,12 @@ def test_fotos_pronostico_acumulan_una_lectura_por_dia_sin_imputar_faltantes(id_
 
 
 def test_previos_son_las_semanas_seguidas_de_antes_y_solo_en_el_pais():
-    # 2026-10-11 menos 3 semanas = 2026-09-20. La del 27 de septiembre no llegó: va como hueco, y no se corre lo demás.
+    # 2026-10-11 menos 3 semanas = 2026-09-20. La del 27 de septiembre no llegó: solo va la de después de ese hueco.
     vistas = {"2026-09-20": 30, "2026-10-04": 32, "2026-10-11": 40, "2026-10-18": 41}
     serie = ext_serie.semanal("respiratorias-se:PE", vistas, date(2026, 11, 8))
-    assert serie["previos"][-3:] == [30, None, 32]
+    assert serie["previos"] == [32]
+    sin_la_ultima = ext_serie.semanal("respiratorias-se:PE", {k: v for k, v in vistas.items() if k != "2026-10-04"}, date(2026, 11, 8))
+    assert "previos" not in sin_la_ultima, "un hueco pegado a la temporada: nada de antes sirve"
     assert (serie["desde"], serie["valores"]) == ("2026-10-11", [40, 41])
     assert "previos" not in ext_serie.semanal("diarreas-se:15", vistas, date(2026, 11, 8))
 

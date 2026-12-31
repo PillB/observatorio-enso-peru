@@ -91,7 +91,7 @@ export function pronosticoSemanal(s, ahora) {
   const mejor = [...candidatos].sort((a, b) => a.mae - b.mae)[0];
   const valor = objetivo(acota(mejor.fn(c.v, t.h), tope), t.h, t.p, c.promedio);
   if (!Number.isFinite(valor) || !Number.isFinite(mejor.mae)) return { falta: 'Con esta historia ningún método dio un resultado válido.' };
-  return { ...t, valor, modelo: mejor.modelo, mae: mejor.mae, maeIngenuo: candidatos[0].mae, origenes: cortes.length, promedio: c.promedio, unidad: c.unidad, nuevos: Boolean(c.nuevos) };
+  return { ...t, valor, modelo: mejor.modelo, mae: mejor.mae, maeIngenuo: candidatos[0].mae, origenes: cortes.length, promedio: c.promedio, unidad: c.unidad, nuevos: Boolean(c.nuevos), foto: c.foto };
 }
 /** Las camas libres y el ingreso al mercado tienen historia de promedios
  * aun cuando el selector de fórmulas no la ofrezca. */
