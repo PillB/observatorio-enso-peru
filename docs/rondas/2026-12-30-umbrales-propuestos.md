@@ -27,7 +27,7 @@ sugerencia en gris en la página de los expertos, con el sustento al pie. El mé
 1. Una epidemia larga vuelve «normal» lo grave: en un año, el dengue subió más de 279 % 1 de cada 4 veces. Fixed: tope, duplicarse siempre es alto
    (`tablero-umbrales-propuestos.test.mjs`).
 2. Un corte de una semana aplicado a un total del año daría alto siempre. Fixed: cada umbral dice su periodo y, si mira otra cosa que el número en pantalla, la ventana no dice en qué nivel está.
-3. Dos colores se contradirían en una tarjeta: semáforo verde y flecha roja. Trade-off T810.
+3. Dos colores se contradirían en una tarjeta: semáforo verde y flecha roja. Trade-off T817.
 4. Con pocos casos, de 1 a 2 sería rojo. Fixed: se compara contra un mínimo.
 5. El texto podría quedarse con números viejos. Fixed: se escribe con los de la cuenta, y una prueba compara lo escrito con lo que sale.
 6. El COEN del Tablero trae menos reportes que el catálogo con que se calcularon los daños. Trade-off T813.
@@ -37,8 +37,8 @@ sugerencia en gris en la página de los expertos, con el sustento al pie. El mé
 
 | N.º | Decisión | Lo que se paga |
 |---|---|---|
-| T810 | El color de la flecha y el del semáforo son dos preguntas distintas y pueden no coincidir | Hay que leer que la flecha dice cuánto cambió y el semáforo, qué tan grave está |
-| T811 | Lo que mejora deja de ir en verde y va en gris | Una buena noticia se nota menos; el signo y el texto la siguen diciendo |
+| T817 | El color de la flecha y el del semáforo son dos preguntas distintas y pueden no coincidir | Hay que leer que la flecha dice cuánto cambió y el semáforo, qué tan grave está |
+| T818 | Lo que mejora deja de ir en verde y va en gris | Una buena noticia se nota menos; el signo y el texto la siguen diciendo |
 | T812 | Los percentiles miran toda la historia, sin quitar la estación | En plena temporada, un nivel de lluvia o de dengue sale alto más seguido |
 | T813 | Los daños por semana se calculan con el catálogo, que reúne más reportes que el COEN | El nivel de esos daños puede quedar uno por debajo |
 | T814 | Las casillas de la página guardan solas al escribir, sin botón | Un número a medio escribir queda guardado hasta que se corrige; si es imposible, se avisa y no se comparte |
