@@ -10,7 +10,10 @@ const mayuscula = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
 const al = (iso) => (iso ? ` al ${fechaCorta(diaLima(Date.parse(iso)))}` : '');
 /** Lo que dejó de llegar hace dos días o más no puede pasar por completo. */
 const hastaDonde = ({ atraso = 0, completo }) => (atraso > 1 ? `, hasta el ${fechaCorta(completo)}` : '');
-function delPeriodo({ tramo, minimo }) {
+/** Lo que suma una enfermedad dice sus dos fechas: una puede ir diez días detrás de otra. */
+const susDias = ({ desde, hasta }) => `del ${fechaCorta(desde)} al ${fechaCorta(hasta)}`;
+function delPeriodo({ tramo, minimo, boletin }) {
+  if (boletin && tramo.hasta && tramo.periodo === 'temporada' && !tramo.promedio) return susDias(tramo);
   const cuando = tramo.parcial ? `desde el ${fechaCorta(tramo.desde)}` : PERIODO[tramo.periodo];
   return [minimo && 'al menos,', tramo.promedio && 'promedio', cuando].filter(Boolean).join(' ') + hastaDonde(tramo);
 }
@@ -20,7 +23,7 @@ function deVictimas({ extra }) {
   return dia ? `al menos, desde el ${fechaCorta(`2026-${mes}-${dia}`).replace(/^1 nov$/, '1 de noviembre')}` : 'al menos';
 }
 /** Una enfermedad sin periodo: lo que va desde noviembre, su última semana o lo del año. */
-const deEnfermedad = (x) => (x.suma ? DESDE_NOV : x.extra === 'acumulado' ? 'acumulado del año' : 'en la última semana');
+const deEnfermedad = (x) => (x.suma ? susDias(x.suma) : x.extra === 'acumulado' ? 'acumulado del año' : 'en la última semana');
 const QUIEN = [[(x) => x.linea1, (x) => x.linea1], [(x) => !x.hay, (x) => x.extra], [(x) => x.viejo, (x) => `dato atrasado, ${x.hasta || al(x.hora).trim()}`.replace(/, $/, '')], [(x) => x.tramo, delPeriodo], [(x) => x.victimas, deVictimas],
   [(x) => x.boletin && !x.elegido, deEnfermedad], [(x) => FIJO[x.id], (x) => FIJO[x.id]]];
 /** Lo que eligió la persona no tiene una línea propia: la suya. */

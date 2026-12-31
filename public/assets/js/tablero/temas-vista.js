@@ -8,6 +8,7 @@ import { CAPAS, enLugar, n, provinciasDe, ranking, TEMAS_CON_LUGAR } from './cap
 import { porZona } from './zonas-pais.js';
 import { enUno, giro, PALABRA, sinSubir } from './cifras.js';
 import { desglosa, dondeDe, loDelMapa, noSuma, porDepartamento } from './donde.js';
+import { aumentoEnTarjeta } from './aumento.js';
 import { soloEnDetalle } from './color-tema.js';
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
@@ -44,8 +45,8 @@ const cambios = ({ variacion: v }) => html`<small class="tb-corre-v"><b>${enPorc
 const corre = (x) => (x.boletin && (x.velocidad || x.tramo || x.enSemana) ? html`<small class="tb-corre-v">${sinPartir([x.enSemana, conSigno(x.velocidad)].filter(Boolean).join('; '))}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : '');
 /** Cuántos son de cada tipo, debajo de su total. */
 const tipos = ({ tipos: t }) => (t ? html`<small class="tb-tipos"><span class="tb-junto"><b>${fmtNumber(t.firmes)}</b> confirmados (${fmtNumber(t.pct, 1)}\u00a0%)</span> <span class="tb-junto"><b>${fmtNumber(t.probables)}</b> probables (${fmtNumber(t.resto, 1)}\u00a0%)</span></small>` : '');
-/** En la tarjeta, sus cifras van a plomo con la grande. */
-const tiposEnTarjeta = ({ tipos: t }) => (t ? [['confirmados', t.firmes, t.pct], ['probables', t.probables, t.resto]].map(([que, son, pct]) => html`<b class="tb-tipo tb-tipo-${que}">${fmtNumber(son)}</b><span class="tb-tipo-que tb-tipo-${que}"> ${que} (${fmtNumber(pct, 1)}\u00a0%)</span>`) : '');
+/** En la tarjeta, sus cifras van a plomo con la grande y sin porcentaje: el que se lee ahí es cuánto aumentó. */
+const tiposEnTarjeta = ({ tipos: t }) => (t ? [['confirmados', t.firmes], ['probables', t.probables]].map(([que, son]) => html`<b class="tb-tipo tb-tipo-${que}">${fmtNumber(son)}</b><span class="tb-tipo-que tb-tipo-${que}"> ${que}</span>`) : '');
 function segundo(x) {
   return html`${tipos(x)}${x.variacion ? cambios(x) : corre(x)}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
 }
@@ -88,7 +89,7 @@ const loAparte = (x) => (x.aparte?.corto ? html`<span class="tb-aparte">; ${sinP
 const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCorto(x.extra)))}${deCuando(x, ahora)} ${x.tramo || x.enSemana ? '' : peores(x.semaforo)}</small>`
   : html`${peores(x.semaforo)}<small>${sinPartir(une(x.extra, conSigno(x.velocidad)))}${loAparte(x)}${deCuando(x, ahora)}</small>`);
 /** En la tarjeta: su nombre, su línea y, en las enfermedades, los fallecidos. */
-const enCorto1 = (x) => html`<small class="tb-linea1">${sinPartir(lineaDe(x))}</small>${!otroDe(x) && x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos({ ...x.fallecidos, largo: false }) : ''}`;
+const enCorto1 = (x) => html`<small class="tb-linea1">${sinPartir(lineaDe(x))}</small>${aumentoEnTarjeta(x)}${!otroDe(x) && x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos({ ...x.fallecidos, largo: false }) : ''}`;
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
 /** ``entero``: dentro de la ventana de su tema, con todo lo que se sabe. */
 const numero = (x, ahora, puesto = '', entero = false) => html`<div class="${claseKpi(x, entero)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${entero && x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
@@ -342,7 +343,7 @@ const suFuente = (x, ahora) => { const son = [x.quien, corteDe(x, ahora)].filter
 /** Lo que su tarjeta ya no dice: las fechas, lo que cambió, quién falta, los fallecidos que se investigan, la fuente y su corte. */
 export function todoLoDicho(x, ahora) {
   if (!x.hay) return '';
-  const dice = [oracion(x.largo || x.extra), suCambio(x), susMuertes(x.fallecidos), suFuente(x, ahora)].filter(Boolean);
+  const dice = [oracion(x.largo || x.extra), x.aumento?.dice, suCambio(x), susMuertes(x.fallecidos), suFuente(x, ahora)].filter(Boolean);
   return html`<p>${dice.join(' ')}</p>`;
 }
 /** Todo lo que cuenta un número y dónde está. ``solo``: el código de un departamento, si se pidió desde su renglón o su pin. */

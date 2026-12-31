@@ -13,12 +13,16 @@ from datetime import date, timedelta
 from typing import Optional
 
 from . import ext_diaria
-from .ext_base import Contexto, Fuente, desde_iso
+from .ext_base import LIMA, Contexto, Fuente, desde_iso
 from .ext_boletines import LEPTO
 from .ext_salud import DENGUE, _dia, de_diaria
 from .ext_serie import TEMPORADA, UN_ANIO, _cuantas, _domingo, _perdidas
 
 FUENTES: dict[str, Fuente] = {"dengue": DENGUE, "leptospirosis": LEPTO}
+#: El total del año de la sala diaria que se compara con el de su corte anterior.
+DEL_ANIO = {"dengue-casos:PE": "dengue"}
+#: Lo más que puede bajar un total del año de un corte al otro para que todavía se compare. Es un criterio, no una medida: no hay caídas guardadas.
+CAIDA = 0.02
 #: Las de leptospirosis son de 1 a 4 casi todas las semanas: con otro total más, restando se sabrían.
 CON_MUERTES = ("dengue",)
 
@@ -115,3 +119,54 @@ def _filas(b, hasta: date, total: Optional[int], firmes: Optional[int]) -> list[
 
 def agrega(ctx: Contexto, filas: list[dict]) -> None:
     filas += [f for e in FUENTES for f in _de(ctx, e, ctx.estado["series"], filas) if not f["datosHasta"] or desde_iso(f["datosHasta"]) <= ctx.ahora]  # una hora futura frena todo el envío
+
+
+def _cortes_previos(estado: dict, fila: dict) -> list[list]:
+    """[valor, corte] de cada corte anterior que guardó una mañana (``ext_corte``), el más nuevo primero, uno por corte y solo de la misma sala.
+
+    La sala se conoce por su hora: la diaria corta a las 08:00 y la semanal al terminar el sábado. No cuentan igual: de una a otra, el total
+    cambia sin que nadie haya enfermado."""
+    hoy, por_corte = fila["datosHasta"], {}
+    for _, corte in sorted(estado.get("cortes", {}).items(), reverse=True):
+        valor, hasta = corte.get(fila["id"]) or (None, None)
+        if hasta and hasta < hoy and hasta[10:] == hoy[10:]:
+            por_corte.setdefault(hasta, [valor, hasta])
+    return [por_corte[h] for h in sorted(por_corte, reverse=True)]
+
+
+def _otro_anio(ahora: int, antes: int, corte: str) -> bool:
+    """En enero la sala vuelve a empezar: su total cae a menos de la mitad. En otro mes, esa caída es una tabla a medias."""
+    return ahora < antes / 2 and corte[5:7] in ("01", "02")
+
+
+def _cayo(ahora: list, antes: list) -> bool:
+    """Un total del año no baja tanto de un corte al otro. Puede ser una corrección o una tabla a medio cargar, y la sala no dice cuál."""
+    return ahora[0] < antes[0] * (1 - CAIDA) and not _otro_anio(ahora[0], antes[0], ahora[1])
+
+
+def corte_anterior(estado: dict, filas: list[dict]) -> list[str]:
+    """Agrega lo que decía el total del año en el corte anterior de la sala, para decir cuántos casos se notificaron entre los dos. Devuelve los avisos
+    para quien mantiene el robot.
+
+    ``anterior`` no sirve para esto: es lo que decía el Tablero ayer a las 07:00, que por la tarde va dos cortes atrás y un domingo es el mismo corte.
+
+    Si el total cae más de ``CAIDA``, no hay aumento ese día ni el siguiente: la vuelta a lo normal se leería como un salto."""
+    avisos = []
+    for id_, enfermedad in DEL_ANIO.items():
+        fila = next((f for f in filas if f["id"] == id_ and f["valor"] is not None and f["datosHasta"]), None)
+        previos = _cortes_previos(estado, fila) if fila else []
+        if not previos:
+            continue
+        hoy, previo = [fila["valor"], fila["datosHasta"]], previos[0]
+        if _cayo(hoy, previo):
+            avisos.append(f"el total de {enfermedad} bajó de {previo[0]} a {hoy[0]} entre el corte del {previo[1][:10]} y el del {hoy[1][:10]}: ¿corrección o tabla a medias? No se dice cuánto aumentó")
+        elif not (previos[1:] and _cayo(previo, previos[1])) and _se_compara(hoy, previo):
+            dia = _dia(desde_iso(previo[1]).astimezone(LIMA).date())
+            filas.append({**fila, "id": f"{enfermedad}-casos-antes:PE", "nombre": f"Casos de {enfermedad} en lo que va del año, en el corte anterior, del {dia}",
+                          "valor": previo[0], "datosHasta": previo[1], "anterior": None})
+    return avisos
+
+
+def _se_compara(ahora: list, antes: list) -> bool:
+    """Con 1 a 4 personas de diferencia no se da, ni contra el total de otro año."""
+    return not _otro_anio(ahora[0], antes[0], ahora[1]) and not 0 < abs(ahora[0] - antes[0]) < 5
