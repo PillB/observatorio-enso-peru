@@ -160,3 +160,11 @@ test('un documento a medias no se dibuja: dice qué le falta', () => {
   falla((d) => { delete d.serie.gnv.PE; }, /falta la serie del país de «gnv»/);
   falla((d) => { d.planta.filas[0].precio = undefined; }, /precios en planta vino incompleta/);
 });
+
+test('«desde noviembre» conserva sus tarjetas y dice que de ese día no hay conteo', () => {
+  assert.ok(M.tarjetas(DOC, 'temporada').every((x) => x.alto), 'ninguna tarjeta se queda vacía');
+  assert.equal(M.conteoQueFalta(DOC, 'temporada'), 'Conteo de establecimientos: solo del 30 dic; del 4 nov no hay.');
+  for (const p of ['hoy', 'semana', 'mes']) assert.equal(M.conteoQueFalta(DOC, p), '', p);
+  assert.deepEqual(nota(DOC, 'tipo-glp', 'temporada').lineas.filter(([t]) => t === 'Lo que falta').length, 1);
+  assert.deepEqual(nota(DOC, 'tipo-glp', 'semana').lineas.filter(([t]) => t === 'Lo que falta').length, 0);
+});

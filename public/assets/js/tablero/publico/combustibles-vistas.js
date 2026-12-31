@@ -6,7 +6,7 @@ import { fechaCorta } from '../tiempo.js';
 import { lista, pct, precio, soles } from './alimentos-modelo.js';
 import { PRODUCTOS } from './combustibles-documento.js';
 import { linea } from './combustibles-linea.js';
-import { cambios, capaPais, corteDe, CORTES, CORTES_PRECIO, cambioDe, DICE, enLugar, lapso, NIVELES, NOMBRE, precioDe, serieDe, sinDato, tarjetas, TODOS, TONO, TRAMOS, UNIDAD } from './combustibles-modelo.js';
+import { cambios, capaPais, conteoQueFalta, corteDe, CORTES, CORTES_PRECIO, cambioDe, DICE, enLugar, lapso, NIVELES, NOMBRE, precioDe, serieDe, sinDato, tarjetas, TODOS, TONO, TRAMOS, UNIDAD } from './combustibles-modelo.js';
 import { cambio, cuadro, deCuando, deptos, elige, varia } from './combustibles-piezas.js';
 
 const minuscula = (q) => (/^G[LN]/.test(NOMBRE[q]) && q !== 'gnv' ? NOMBRE[q] : NOMBRE[q][0].toLowerCase() + NOMBRE[q].slice(1));
@@ -33,7 +33,7 @@ function alzas(e, visibles) {
   const { doc, periodo, ahora } = e, { son, pie } = visibles('tipos', tarjetas(doc, periodo).map((x) => ({ ...x, titulo: NOMBRE[x.q], gravedad: 1 })));
   return {
     junto: html`<span class="tb-nota">${lapso(doc, periodo)}; al tocar uno, el mapa lo muestra</span>`,
-    cuerpo: html`<ul class="tb-temas">${son.map((x) => tarjeta(x, e))}</ul>${pie}<p class="tb-nota">${deCuando(doc, 'precios', ahora)}</p>`,
+    cuerpo: html`<ul class="tb-temas">${son.map((x) => tarjeta(x, e))}</ul>${pie}<p class="tb-nota">${deCuando(doc, 'precios', ahora)}. ${conteoQueFalta(doc, periodo)}</p>`,
     resumen: () => son.filter((x) => sube(x.alto)).map((x) => [pct(x.alto.v, 1), `${minuscula(x.q)} en ${DEP_NAMES[x.alto.c]}`, true]),
   };
 }

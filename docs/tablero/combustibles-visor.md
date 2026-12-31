@@ -23,7 +23,7 @@ Los botones de periodo cambian todo a la vez. Los títulos no cambian: lo elegid
   cuenta la que declaró después. Se descartan los precios imposibles.
 * **Cambio:** la misma cuenta al cierre de dos días: uno, 7 o 28 días antes, o el 4 de noviembre, que es la primera fecha de la serie en ese mes.
 * **Quién entra:** desde 5 establecimientos. Con menos, el archivo no trae el lugar: con uno solo, la mediana sería su precio. `revisa` rechaza un archivo que lo traiga.
-* **Quién encabeza una tarjeta:** desde 11 establecimientos en las dos fechas. Con menos, el cambio puede ser de unos pocos.
+* **Quién encabeza una tarjeta:** desde 11 establecimientos en las dos fechas. Con menos, el cambio puede ser de unos pocos. **Desde noviembre** no se cumple del todo: la serie no trae el conteo del 4 de noviembre, solo que son 5 o más. Ahí se mira el del 30 de diciembre, y la página lo dice bajo las tarjetas y en la nota.
 * **Niveles:** en un día o una semana, leve desde 0,5 %, moderada desde 2 % y severa desde 5 %. En cuatro semanas o desde noviembre, 0,5, 5 y 10 %. En las semanas que el MINEM publicó
   desde mayo de 2024, el alza mayor de un departamento llegó a 2 % en 29 de cada 100 casos y a 5 % en 9 de cada 100.
 * **Cotización internacional:** en el diésel acierta el sentido del precio local 79 de cada 100 veces, contra 57 si solo se sigue su tendencia. En el GLP no aporta.

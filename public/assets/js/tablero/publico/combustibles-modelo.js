@@ -37,6 +37,8 @@ export function cambioDe(doc, q, c, periodo) {
   if (!antes || !ahora) return null;
   return { v: Math.round(1000 * (ahora.v / antes.v - 1)) / 10, de: antes.v, a: ahora.v, n: Math.min(antes.n ?? ahora.n, ahora.n) };
 }
+/** Vacío si las dos fechas traen el conteo. La serie de noviembre no lo trae: se dice, porque la regla de la tarjeta mira ahí solo el de hoy. */
+export const conteoQueFalta = (doc, periodo) => (doc.fotos[baseDe(doc, periodo)] ? '' : `Conteo de establecimientos: solo del ${fechaCorta(corteDe(doc))}; del ${fechaCorta(baseDe(doc, periodo))} no hay.`);
 export const contraElPais = (doc, q, c) => { const x = precioDe(doc, q, c); return x && Math.round(1000 * (x.v / precioDe(doc, q, 'PE').v - 1)) / 10; };
 
 const deMayor = (a, b) => b.v - a.v;

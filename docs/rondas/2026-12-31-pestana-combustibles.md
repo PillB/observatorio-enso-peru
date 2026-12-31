@@ -40,3 +40,9 @@ Pedido de nuestro equipo, 31 de diciembre de 2026: el visor de combustibles, com
 | T1041 | Los cortes de severidad son del equipo | Ninguna institución publica un nivel de alza para combustibles | Un nivel oficial |
 | T1042 | Desde noviembre no hay cambio por provincia | Las fotos por provincia empiezan el 2 de diciembre | Volver a leer el registro para noviembre |
 | T1043 | El menú de pantallas llega a su límite a 1366 px | Dos pestañas públicas entre las pantallas, como se pidió | Otra pestaña pide rediseñar el menú |
+
+## Lo que encontraron la CI y la revisión
+
+* **El menú se cortaba** desde 1440 px con siete pestañas y los cinco botones (4 pruebas de `test_tablero_pedido.py` y una de `test_tablero_pantallas.py`). Ahora el menú no se encoge: cede la franja de arriba, que sabe partirse en dos renglones. `test_con_todas_las_pestanas_y_botones_el_menu_no_se_corta` lo mide de 1280 a 1920 px, con las dos letras.
+* **La raya que dice «hay más abajo» podía no verse.** Un separador de 1 px, si caía justo encima, la tapaba entera. Pasaba también sin esta pestaña. La raya mide ahora 2 px, y una prueba corre el pie de la caja píxel por píxel.
+* **«Desde noviembre» no tiene conteo del 4 de noviembre,** y la regla de 11 establecimientos «en las dos fechas» no se puede comprobar ahí. La tarjeta se conserva, y la página, la nota y la guía lo dicen.
