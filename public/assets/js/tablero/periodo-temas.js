@@ -174,7 +174,7 @@ function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
     ...x, desdeNov: '', enSemana: '', suma: null, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
-    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
+    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, foto: h?.hoy.replace(/ hoy$/, ''), donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
     cambio: flechaDe(x, m, { h, variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
 }
@@ -219,8 +219,14 @@ export function numeroEn(x, filas, periodo) {
   const p = periodoDe(periodo), suyo = de.victimas ? victimasEn(de, filas, p) : altosEn(de, filas, p), cuenta = !suyo && cuentaDe(de, filas, p);
   return suyo || (cuenta ? conTramo(de, cuenta, filas, p) : { ...de, soloHoy: true, deAhora: esDeAhora(de) });
 }
-/** La tarjeta y su ventana deben usar exactamente la misma historia y medida. */
-const conPronostico = (x, filas) => ({ ...x, seriePronostico: serieParaPronostico(x, filas) });
+/** ¿El número junta más de una semana? Entonces lo de la próxima se le suma: «120.850 · ≈ 25.833» parecía una caída. */
+const juntaSemanas = ({ tramo, desdeNov }, s) => (tramo ? !tramo.promedio && tramo.periodo !== 'semana' : Boolean(s.nuevos || desdeNov));
+/** La tarjeta y su ventana usan la misma historia, y el pronóstico dice qué mide si no es lo mismo que el número: de los cortes de agua, el periodo cuenta los
+ * nuevos y la historia es de los que siguen en curso (``foto``). */
+function conPronostico(x, filas) {
+  const s = serieParaPronostico(x, filas);
+  return { ...x, seriePronostico: s && (s.promedio ? { ...s, foto: x.foto } : { ...s, nuevos: juntaSemanas(x, s) }) };
+}
 /** Un número suelto con su color: el que eligió la persona. */
 export const conColorEn = (x, filas, periodo) => ({ ...conPronostico(numeroEn(x, filas, periodo), filas), semaforo: semaforoDe(x.deHoy || x, filas, cortesDe(periodo)) });
 

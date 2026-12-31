@@ -284,12 +284,13 @@ def _desde(ultima: date) -> list[date]:
 
 
 def _con_previos(serie: Optional[dict], de) -> Optional[dict]:
-    """Con lo de antes de ``desde``: ``de(domingo)`` da el valor de esa semana. Sin las del principio que no se conocen; una de en medio va como ``null``."""
+    """Con lo de antes de ``desde``: ``de(domingo)`` da el valor de esa semana. Solo las seguidas
+    hasta ``desde``: el pronóstico no cruza un hueco, y lo de antes de uno pesaría sin que nadie lo lea."""
     if not serie:
         return serie
     antes = [de(date.fromisoformat(serie["desde"]) - timedelta(weeks=n)) for n in range(PREVIAS, 0, -1)]
-    while antes and antes[0] is None:
-        antes.pop(0)
+    if None in antes:
+        antes = antes[len(antes) - antes[::-1].index(None):]
     return {**serie, "previos": antes} if antes else serie
 
 
