@@ -280,6 +280,10 @@ Cada cuenta termina en el último día completo que su tabla llegó a ver: los q
 `deptos` trae la misma cuenta en cada departamento, hasta el mismo día: `{"desde": "2026-12-01", "son": {"15": [22, 19, …]}}`. Sale solo de las tablas, sin la referencia: del agua se sabe por departamento desde el 1 de
 diciembre, y por eso `desde` puede ser posterior al del país. Un corte de luz que toca dos departamentos cuenta en los dos. El departamento de una vía sale de `vias_mtc.csv`; si esa tabla no llega, no va `deptos`.
 
+**Los ríos y los avisos de huaico de cada día (`altos`).** El SENAMHI y el INAIGEM solo publican lo de ahora. El robot anota cada día (`ext_altos`) el nivel más alto de cada estación de río, de cada distrito con aviso de huaico y de cada
+laguna. `rio-umbral:PE` y `quebradas-distritos:PE` llevan por periodo cuántos lugares distintos llegaron a naranja o a rojo: `{"valor": 12, "rojos": 5, "desde": …, "hasta": …, "deptos": {"20": 7}}`. `desde` es el primer día que se
+anotó, si es posterior al del periodo, y `minimo` dice que algún día no se leyó la fuente. Las lagunas solo se guardan: no hay una fila del país donde contarlas.
+
 **La cifra ya calculada de un periodo (`periodos`).** Hay cifras que no salen de sumar ni de promediar días: el mayor caudal, o los lugares distintos que recibieron ayuda. También las del COEN, que
 cuentan cada emergencia por el día en que ocurrió, y los lugares con falta de medicinas, que cuentan una vez el mismo hospital. Su lector las
 manda hechas, cada una con `valor`, `desde` y `hasta`: `temporada` (desde el 1 de noviembre), `mes` (28 días) y `semana` (7). `minimo: true` se escribe «al menos», y `nota` (60 letras como
@@ -499,8 +503,22 @@ tope anterior, de 900, quitó de golpe los 650 distritos.
 ## Memoria entre corridas
 
 `--estado` guarda el corte de las 07:00 de Lima (para «desde ayer»), el último número de aviso, el ritmo de cada estación, la
-última sala de dengue, los últimos reportes de conflictos, de vías, de salud, de muertes y del mercado y los cortes de agua abiertos. En Actions vive en la caché. Si se pierde, la corrida siguiente
-tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día.
+última sala de dengue, los últimos reportes de conflictos, de vías, de salud, de muertes y del mercado y los cortes de agua abiertos. En Actions vive en la caché, que GitHub borra a los 7 días sin uso o si el repositorio pasa de su espacio.
+
+Casi todo se vuelve a leer: la corrida siguiente tarda uno o dos minutos más y no hay «desde ayer» hasta el otro día. Lo que ninguna fuente vuelve a publicar
+(`ext_respaldo.PARTES`: los reportes del COEN, los ríos y quebradas altos de cada día, las semanas y los días de las series, las notas de la Contraloría, de alimentos y de vías, y las lagunas altas) se copia cada
+seis horas a `memoria.json`, en la rama `data-tablero`. Lo hace el trabajo `memoria` de `tablero.yml`.
+
+Una memoria sana lleva la marca `respaldo`. Sin ella, el robot pide la copia antes de leer ninguna fuente y la junta con lo leído después:
+
+| Evento | Qué pasó | Qué hacer |
+|---|---|---|
+| `tablero-memoria-repuesta` | Se perdió y ya se repuso | Nada. Lo de las últimas horas antes de la pérdida puede faltar |
+| `tablero-memoria-perdida` | Se perdió y la copia no llegó o está dañada. Abre la incidencia de las fuentes | Mirar `memoria.json` en `data-tablero`. Si está dañado, volver al commit anterior de esa rama; la corrida siguiente lo toma |
+| `tablero-memoria-sin-copia` | Todavía no hay rama. Sale una vez | Nada, si es la primera corrida. Si no, alguien borró la rama |
+
+Si la copia nueva trae menos de la mitad que la anterior, el trabajo lo avisa; la anterior queda en la historia de la rama. Una clave nueva en la memoria tiene que ir en `PARTES`
+o decir en `test_tablero_respaldo.py` por qué no hace falta.
 
 `tablero-lento.yml` baja aparte lo que no cabe en la corrida de cada hora y lo deja en otra caché, que `externo --lento` suma a
 la memoria. Si una edición nueva no llega o no se entiende, esa corrida falla, el tablero sigue con la anterior y su fecha, y al
