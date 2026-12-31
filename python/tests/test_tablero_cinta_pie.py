@@ -58,3 +58,16 @@ def test_una_vista_guardada_antes_de_que_existiera_la_opcion_la_muestra(abre, di
     page, _ = abre(dia_real)
     _pon(page, {k: v for k, v in _vista().items() if k != "cinta"})
     expect(page.locator("#cinta")).to_be_visible()
+
+
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (1920, 1080)])
+def test_en_la_sala_no_tapa_los_botones_ni_el_menu(abre, dia_real, ancho, alto):  # noqa: F811
+    page, _ = abre(dia_real, ancho=ancho, alto=alto)
+    _en_sala(page)
+    page.mouse.move(300, 300)
+    page.locator("[data-pausa]").wait_for()
+    expect(page.locator("#cinta")).to_be_visible()
+    tapados = page.evaluate("""() => [...document.querySelectorAll('.tb-botones button, .tb-nav a')].filter((e) => e.checkVisibility()).filter((e) => {
+        const r = e.getBoundingClientRect(), t = [r.top + 2, r.bottom - 2].map((y) => document.elementFromPoint(r.left + r.width / 2, y));
+        return t.some((x) => !e.contains(x)); }).map((e) => e.innerText)""")
+    assert tapados == []

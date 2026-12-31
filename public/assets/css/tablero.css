@@ -897,6 +897,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-bloque-num b { font-size: 1.5rem; }
   .tb-sala .tb-prob b { font-size: 1.15rem; }
   .tb-sala .tb-nav, .tb-sala .tb-botones { position: fixed; z-index: 5; bottom: 1rem; box-shadow: 0 0.2rem 1.2rem rgba(8, 18, 29, 0.45); transition: opacity 0.3s; }
+  html.tb-sala:has(.tb-main > .tb-cinta:not([hidden])) :is(.tb-nav, .tb-botones) { bottom: 4.2rem; } /* sobre la cinta, que va pegada al pie */
   .tb-sala .tb-nav { left: 1rem; }
   .tb-sala .tb-botones { right: 1rem; padding: 0.4rem; border-radius: 8px; background: var(--bg-elev); }
   .tb-quieta, .tb-quieta * { cursor: none; }
