@@ -1,0 +1,818 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Thu, 31 Dec 2026 18:19:02 GMT</lastBuildDate>
+    <pubDate>Thu, 31 Dec 2026 09:01:12 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Habilitarán aeródromo de Punta Sal para vuelos humanitarios por intensas lluvias</title>
+    <link>https://ahora.com.pe/nacional/habilitaran-aerodromo-de-punta-sal-para-vuelos-humanitarios-por-intensas-lluvias</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/habilitaran-aerodromo-de-punta-sal-para-vuelos-humanitarios-por-intensas-lluvias</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:12 GMT</pubDate>
+    <description><![CDATA[El Ministerio de Transportes busca garantizar el traslado de personas, medicamentos y alimentos ante las emergencias que afectan al norte del país.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Punta Sal]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b58a5ca85779.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b58a5ca85779.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b58a5ca85779.jpg"/>
+    <media:description type="plain"><![CDATA[Habilitarán aeródromo de Punta Sal para vuelos humanitarios por intensas lluvias — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Pedro Gallese tendría definido su pase a Universitario para la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/gallese-universitario-temporada-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/gallese-universitario-temporada-2027</guid>
+    <pubDate>Thu, 31 Dec 2026 17:50:05 GMT</pubDate>
+    <description><![CDATA[Pedro Gallese tendría prácticamente definida su llegada a Universitario de Deportes para la temporada 2027, luego de que el club crema mejorara su oferta económica, según Colectivo World.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Pedro Gallese]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Deportivo Cali]]></category>
+    <category><![CDATA[mercado de pases]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/51c222c62704.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/51c222c62704.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/51c222c62704.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Alessandro Burlamaqui deja Alianza Lima y ficha por el SC União Torreense de Portugal</title>
+    <link>https://ahora.com.pe/deportes/burlamaqui-deja-alianza-lima-ficha-torreense-portugal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/burlamaqui-deja-alianza-lima-ficha-torreense-portugal</guid>
+    <pubDate>Thu, 31 Dec 2026 17:40:08 GMT</pubDate>
+    <description><![CDATA[Alianza Lima confirmó la salida de Alessandro Burlamaqui, quien se suma al SC União Torreense de la Segunda División de Portugal tras conquistar la Liga 1.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alessandro Burlamaqui]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[SC União Torreense]]></category>
+    <category><![CDATA[Segunda División de Portugal]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c076b452796f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c076b452796f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c076b452796f.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Senamhi reporta inundaciones en parcelas agrícolas de José Crespo y Castillo</title>
+    <link>https://ahora.com.pe/regional/inundaciones-parcelas-agricolas-jose-crespo-castillo-leoncio-prado</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/inundaciones-parcelas-agricolas-jose-crespo-castillo-leoncio-prado</guid>
+    <pubDate>Thu, 31 Dec 2026 17:20:07 GMT</pubDate>
+    <description><![CDATA[El Senamhi informó que las recientes lluvias incrementaron el caudal de los ríos Huallaga y Pachitea y se reportaron inundaciones en algunas parcelas agrícolas de José Crespo y Castillo, Leoncio Prado. El monitoreo fenológico en Aucayacu advierte que la saturación del suelo podría dañar plantaciones de cacao y repercutir en la cosecha de mediados de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[cacao]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[Leoncio Prado]]></category>
+    <category><![CDATA[José Crespo y Castillo]]></category>
+    <category><![CDATA[inundaciones]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/cca1f623fa11.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/cca1f623fa11.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/cca1f623fa11.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>INDECI alerta nivel amarillo por huaicos en ocho provincias de Puno hasta la 1 p.m. del jueves</title>
+    <link>https://ahora.com.pe/nacional/indeci-alerta-huaicos-ocho-provincias-puno</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/indeci-alerta-huaicos-ocho-provincias-puno</guid>
+    <pubDate>Thu, 31 Dec 2026 17:20:06 GMT</pubDate>
+    <description><![CDATA[El INDECI emitió el boletín N.° 264-2026 que declara nivel de peligro amarillo por posible activación de quebradas y huaicos en ocho provincias de Puno. La alerta rige hasta la 1 de la tarde del jueves 31 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[INDECI]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Puno]]></category>
+    <category><![CDATA[alerta amarilla]]></category>
+    <category><![CDATA[quebradas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9c8e65d14a72.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9c8e65d14a72.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9c8e65d14a72.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Farfán se pronuncia tras muerte de arquero brasileño Diógenes Vinícius</title>
+    <link>https://ahora.com.pe/deportes/farfan-condolencias-muerte-arquero-diogenes-santos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/farfan-condolencias-muerte-arquero-diogenes-santos</guid>
+    <pubDate>Thu, 31 Dec 2026 16:50:05 GMT</pubDate>
+    <description><![CDATA[Jefferson Farfán expresó sus condolencias por la muerte del arquero brasileño Diógenes Vinícius da Silva, fallecido junto a tres familiares en un accidente de lancha en Búzios. El Santos decretó tres días de luto y el piloto de la embarcación está detenido.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Jefferson Farfán]]></category>
+    <category><![CDATA[Diógenes Vinícius da Silva]]></category>
+    <category><![CDATA[Santos de Brasil]]></category>
+    <category><![CDATA[accidente en Búzios]]></category>
+    <category><![CDATA[fútbol brasileño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6aee567a0726.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6aee567a0726.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6aee567a0726.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Flick acorta la distancia entre el filial y el primer equipo</title>
+    <link>https://ahora.com.pe/deportes/flick-acorta-distancia-filial-primer-equipo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/flick-acorta-distancia-filial-primer-equipo</guid>
+    <pubDate>Thu, 31 Dec 2026 16:00:11 GMT</pubDate>
+    <description><![CDATA[Hansi Flick cerró el año con cinco futbolistas del Barça Atlètic en dinámica del primer equipo, incluyendo los debuts de Àlex Campos y Orian Goren y las renovaciones en marcha de Jordi Pesquer, Sergi Mayans, Ïu Martínez y Ebrima Tunkara.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Hansi Flick]]></category>
+    <category><![CDATA[Barça Atlètic]]></category>
+    <category><![CDATA[Àlex Campos]]></category>
+    <category><![CDATA[Orian Goren]]></category>
+    <category><![CDATA[canteranos FC Barcelona]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a14c864872e4.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a14c864872e4.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a14c864872e4.webp"/>
+    <media:description type="plain"><![CDATA[<b>Xavi Espart</b> y <b>Brian Fariñas</b> fueron los jugadores del filial que promocionaron al primer equipo en verano. A lo largo de la presente temporada, <b>Hansi Flick</b> ha ido citando a varios canteranos y ha hecho debutar a <b>Àlex Campos</b> y <b>Orian Goren</b>. El entrenador cierra el año — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>MEF exceptúa a entidades de la percepción del IGV y ajusta incentivos al mecenazgo deportivo</title>
+    <link>https://ahora.com.pe/economia/mef-exceptua-entidades-percepcion-igv-mecenazgo-deportivo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/mef-exceptua-entidades-percepcion-igv-mecenazgo-deportivo</guid>
+    <pubDate>Thu, 31 Dec 2026 15:50:07 GMT</pubDate>
+    <description><![CDATA[El MEF aprobó el listado de entidades exceptuadas de la percepción del IGV mediante el Decreto Supremo N° 320-2026-EF y adecuó el reglamento de la Ley de Mecenazgo Deportivo con el Decreto Supremo N° 319-2026-EF.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[MEF]]></category>
+    <category><![CDATA[percepción del IGV]]></category>
+    <category><![CDATA[mecenazgo deportivo]]></category>
+    <category><![CDATA[Decreto Supremo]]></category>
+    <category><![CDATA[incentivos tributarios]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/45ddd890d90b.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/45ddd890d90b.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/45ddd890d90b.webp"/>
+    <media:description type="plain"><![CDATA[El boletín Normas Legales del Diario Oficial El Peruano difunde un conjunto de dispositivos de interés público y de impacto para la marcha del país. Conoce a continuación cuáles son los de mayor relevancia hoy. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Juntos: 1.16 millones de estudiantes mantuvieron continuidad escolar y anemia bajó 3.31 puntos</title>
+    <link>https://ahora.com.pe/educacion/juntos-continuidad-escolar-anemia-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/educacion/juntos-continuidad-escolar-anemia-2026</guid>
+    <pubDate>Thu, 31 Dec 2026 15:20:09 GMT</pubDate>
+    <description><![CDATA[El programa Juntos reportó que más de 1.16 millones de estudiantes de hogares usuarios mantuvieron su continuidad escolar en 2026, con 97.7% de cumplimiento educativo, y que la anemia infantil bajó 3.31 puntos porcentuales.]]></description>
+    <dc:creator><![CDATA[Ahora Educacion]]></dc:creator>
+    <category><![CDATA[Educación]]></category>
+    <category><![CDATA[programa Juntos]]></category>
+    <category><![CDATA[continuidad escolar]]></category>
+    <category><![CDATA[anemia infantil]]></category>
+    <category><![CDATA[corresponsabilidad educativa]]></category>
+    <category><![CDATA[Midis]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6dfa25df05c1.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6dfa25df05c1.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6dfa25df05c1.webp"/>
+    <media:description type="plain"><![CDATA[El programa nacional Juntos culmina el 2026 con importantes avances en salud, educación e inclusión económica, contribuyendo a mejorar las condiciones de vida de miles de familias en situación de pobreza y pobreza extrema en todo el país, destacó hoy el Ministerio de Desarrollo e Inclusión Social (M — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Calisto propone que exmilitares y expolicías enseñen historia del terrorismo en colegios</title>
+    <link>https://ahora.com.pe/educacion/calisto-exmilitares-historia-terrorismo-colegios</link>
+    <guid isPermaLink="true">https://ahora.com.pe/educacion/calisto-exmilitares-historia-terrorismo-colegios</guid>
+    <pubDate>Thu, 31 Dec 2026 15:20:07 GMT</pubDate>
+    <description><![CDATA[Francisco Calisto Giampietri respaldó la enseñanza de la historia del terrorismo en colegios y propuso que la impartan exoficiales de las Fuerzas Armadas y la Policía Nacional con experiencia directa en esa etapa.]]></description>
+    <dc:creator><![CDATA[Ahora Educacion]]></dc:creator>
+    <category><![CDATA[Educación]]></category>
+    <category><![CDATA[Francisco Calisto]]></category>
+    <category><![CDATA[Renovación Popular]]></category>
+    <category><![CDATA[historia del terrorismo]]></category>
+    <category><![CDATA[Ministerio de Educación]]></category>
+    <category><![CDATA[Fuerzas Armadas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/221689ec1428.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/221689ec1428.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/221689ec1428.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Empresas podrán deducir gastos por servicios gratuitos en emergencias por desastres naturales</title>
+    <link>https://ahora.com.pe/economia/deduccion-tributaria-donaciones-emergencias-desastres-naturales</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/deduccion-tributaria-donaciones-emergencias-desastres-naturales</guid>
+    <pubDate>Thu, 31 Dec 2026 15:20:06 GMT</pubDate>
+    <description><![CDATA[El Gobierno reglamentó el régimen de beneficios tributarios para empresas y personas que donen bienes o presten servicios gratuitos durante emergencias por desastres naturales. La deducción se aplica al Impuesto a la Renta con un tope del 10% de la renta neta.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[deducción tributaria]]></category>
+    <category><![CDATA[Impuesto a la Renta]]></category>
+    <category><![CDATA[donaciones]]></category>
+    <category><![CDATA[emergencias]]></category>
+    <category><![CDATA[Sunat]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ebefb478807d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ebefb478807d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ebefb478807d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima jugará la Serie Río de la Plata 2027: tres amistosos y TV exclusiva</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-serie-rio-de-la-plata-2027-fixture-tv</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-serie-rio-de-la-plata-2027-fixture-tv</guid>
+    <pubDate>Thu, 31 Dec 2026 15:10:05 GMT</pubDate>
+    <description><![CDATA[Alianza Lima participará por segundo año consecutivo en la Serie Río de la Plata 2027, con tres amistosos en Uruguay. Los partidos se verán en exclusiva por Disney Plus Premium.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Serie Río de la Plata 2027]]></category>
+    <category><![CDATA[Disney Plus Premium]]></category>
+    <category><![CDATA[Pablo Guede]]></category>
+    <category><![CDATA[pretemporada]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d9c1320aff41.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d9c1320aff41.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d9c1320aff41.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>UIT será de S/ 5700 en 2027: qué cambia en el impuesto a la renta</title>
+    <link>https://ahora.com.pe/regional/uit-2027-5700-soles-renta-trabajadores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/uit-2027-5700-soles-renta-trabajadores</guid>
+    <pubDate>Thu, 31 Dec 2026 13:50:05 GMT</pubDate>
+    <description><![CDATA[La UIT será de S/ 5700 en 2027, S/ 200 más que en 2026. Con el nuevo valor cambian la deducción de 7 UIT para trabajadores dependientes y los límites en soles de la escala de renta.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[UIT 2027]]></category>
+    <category><![CDATA[impuesto a la renta]]></category>
+    <category><![CDATA[quinta categoría]]></category>
+    <category><![CDATA[Sunat]]></category>
+    <category><![CDATA[MEF]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2ffe5c23b893.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2ffe5c23b893.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2ffe5c23b893.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Alianza UDH renueva a Farihd Ortega y suma a Jeferson Hurtado para la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/alianza-udh-renueva-farihd-ortega-suma-jeferson-hurtado-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-udh-renueva-farihd-ortega-suma-jeferson-hurtado-2027</guid>
+    <pubDate>Thu, 31 Dec 2026 13:30:09 GMT</pubDate>
+    <description><![CDATA[Alianza Universidad de Huánuco renovó el contrato de Farihd Ortega y anunció la llegada de Jeferson Hurtado como nuevo jugador para la temporada 2027 de la Liga 2.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza UDH]]></category>
+    <category><![CDATA[Liga 2 2027]]></category>
+    <category><![CDATA[Farihd Ortega]]></category>
+    <category><![CDATA[Jeferson Hurtado]]></category>
+    <category><![CDATA[fichajes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d66446937f76.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d66446937f76.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d66446937f76.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Arnautovic aconseja a Declan Rice dejar el Arsenal rumbo al Real Madrid o al Barça</title>
+    <link>https://ahora.com.pe/deportes/arnautovic-aconseja-rice-real-madrid-barca</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/arnautovic-aconseja-rice-real-madrid-barca</guid>
+    <pubDate>Thu, 31 Dec 2026 12:40:05 GMT</pubDate>
+    <description><![CDATA[Marko Arnautovic aseguró que Declan Rice, pieza clave del Arsenal y campeón de la Premier League, tiene sitio en el Real Madrid o el FC Barcelona y debería cambiar de aires.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Declan Rice]]></category>
+    <category><![CDATA[Marko Arnautovic]]></category>
+    <category><![CDATA[Arsenal]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/27db614191a8.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/27db614191a8.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/27db614191a8.webp"/>
+    <media:description type="plain"><![CDATA[<b>Marko Arnautovic</b> (37) coincidió un par de temporadas con <b>Declan Rice </b>en el West Ham United (2017-19) y ahora se permite aconsejar a su ex compañero que cambie de aires tras ya cuatro campañas en un <b>Arsenal </b>en el que es pieza clave y con el que el año pasado ganó la Premier Leagu — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Carretera Central sigue bloqueada en San Mateo y cientos de viajeros quedan varados</title>
+    <link>https://ahora.com.pe/policiales/carretera-central-bloqueada-san-mateo-varados</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/carretera-central-bloqueada-san-mateo-varados</guid>
+    <pubDate>Thu, 31 Dec 2026 12:00:11 GMT</pubDate>
+    <description><![CDATA[La Carretera Central permanece bloqueada en San Mateo, Huarochirí, por un caudal de agua y rocas que afecta unos 30 metros de calzada y desemboca en el río Rímac. Cientos de pasajeros quedaron varados y la Policía de Carreteras impide el paso vehicular.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[San Mateo]]></category>
+    <category><![CDATA[Huarochirí]]></category>
+    <category><![CDATA[huaico]]></category>
+    <category><![CDATA[río Rímac]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/71e1020d79c5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/71e1020d79c5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/71e1020d79c5.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Santa Eulalia: 19 de 32 quebradas son de alto riesgo ante lluvias y huaicos</title>
+    <link>https://ahora.com.pe/cultura/santa-eulalia-100-dias-lluvias-huaicos-quebradas-alto-riesgo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/cultura/santa-eulalia-100-dias-lluvias-huaicos-quebradas-alto-riesgo</guid>
+    <pubDate>Thu, 31 Dec 2026 11:50:05 GMT</pubDate>
+    <description><![CDATA[Santa Eulalia enfrenta un escenario crítico por lluvias intensas y huaicos: 19 de sus 32 quebradas son de alto riesgo, según el alcalde Luis Ñahuis, quien pidió obras de contención al Gobierno central.]]></description>
+    <dc:creator><![CDATA[Ahora Cultura]]></dc:creator>
+    <category><![CDATA[Cultura]]></category>
+    <category><![CDATA[Santa Eulalia]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[fenómeno El Niño]]></category>
+    <category><![CDATA[quebradas de alto riesgo]]></category>
+    <category><![CDATA[Luis Ñahuis]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2553e3ee86be.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2553e3ee86be.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2553e3ee86be.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Piura: pronóstico de lluvia al 91% y temperatura máxima de 33.6 grados este 31 de diciembre</title>
+    <link>https://ahora.com.pe/sociedad/piura-clima-31-diciembre-lluvia-91</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/piura-clima-31-diciembre-lluvia-91</guid>
+    <pubDate>Thu, 31 Dec 2026 11:40:07 GMT</pubDate>
+    <description><![CDATA[Piura registrará este 31 de diciembre una temperatura máxima de 33.6 grados y una mínima de 27.2 grados. La probabilidad de lluvia es del 91% durante el día y del 97% en la noche, con nubosidad que llegará al 100%.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[Piura]]></category>
+    <category><![CDATA[clima]]></category>
+    <category><![CDATA[pronóstico del tiempo]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[lluvias]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f4f1943f8778.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f4f1943f8778.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f4f1943f8778.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Huancayo: pronóstico de lluvia al 88% y máxima de 15.9 °C este 31 de diciembre</title>
+    <link>https://ahora.com.pe/regional/huancayo-pronostico-clima-31-diciembre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huancayo-pronostico-clima-31-diciembre</guid>
+    <pubDate>Thu, 31 Dec 2026 11:40:05 GMT</pubDate>
+    <description><![CDATA[El pronóstico meteorológico para Huancayo este jueves 31 de diciembre indica una temperatura máxima de 15.9 °C y mínima de 7.4 °C, con 88% de probabilidad de lluvia durante el día. El Senamhi reporta 38 tipos de clima en el Perú y tres en la provincia de Huancayo.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[clima Huancayo]]></category>
+    <category><![CDATA[pronóstico meteorológico]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[lluvia Junín]]></category>
+    <category><![CDATA[temperatura Huancayo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b3566f709325.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b3566f709325.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b3566f709325.png"/>
+    <media:description type="plain"><![CDATA[Climate map of Peru according to annual averages of temperature and precipitation. — Foto: Mauricio Lucioni Maristany (wikimedia-cc by-sa 4.0)]]></media:description>
+  </item>
+  <item>
+    <title>Faena bovina cae 9,4% en doce meses y condiciona el potencial exportador</title>
+    <link>https://ahora.com.pe/mundo/faena-bovina-cae-9-4-condiciona-exportaciones</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/faena-bovina-cae-9-4-condiciona-exportaciones</guid>
+    <pubDate>Thu, 31 Dec 2026 11:20:06 GMT</pubDate>
+    <description><![CDATA[La faena bovina argentina cayó 9,4% en doce meses y la producción 5,8%, aunque las exportaciones crecieron 6,5% en volumen y 30,8% en valor. El IERAL advierte que la falta de hacienda podría limitar el aprovechamiento de las nuevas cuotas europeas.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[carne bovina]]></category>
+    <category><![CDATA[exportaciones]]></category>
+    <category><![CDATA[faena]]></category>
+    <category><![CDATA[frigoríficos]]></category>
+    <category><![CDATA[Unión Europea]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5c13e845810f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5c13e845810f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5c13e845810f.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Según Fleischman, Universitario pagaría 5 millones de dólares por Pedro Gallese</title>
+    <link>https://ahora.com.pe/deportes/universitario-pedro-gallese-5-millones-dolares</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-pedro-gallese-5-millones-dolares</guid>
+    <pubDate>Thu, 31 Dec 2026 10:10:04 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes pagaría 800 mil dólares a Deportivo Cali por el pase de Pedro Gallese y 130 mil dólares mensuales por tres temporadas, según Eddie Fleischman. Alianza Lima también negocia por el arquero de 36 años.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Pedro Gallese]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Deportivo Cali]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[fichajes Liga 1 2027]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3c355e231531.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3c355e231531.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3c355e231531.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>DAZN cierra este 31 de diciembre su oferta de 25% de descuento en planes Fútbol, Motor y Premium</title>
+    <link>https://ahora.com.pe/deportes/dazn-descuento-25-planes-futbol-motor-premium</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/dazn-descuento-25-planes-futbol-motor-premium</guid>
+    <pubDate>Thu, 31 Dec 2026 09:20:05 GMT</pubDate>
+    <description><![CDATA[DAZN ofrece un 25% de descuento en sus planes anuales Fútbol, Motor y Premium, con precios desde 164,99 euros. La promoción, que también alcanza a las modalidades mensuales de Fútbol y Premium, vence este 31 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[DAZN]]></category>
+    <category><![CDATA[descuento DAZN]]></category>
+    <category><![CDATA[planes DAZN]]></category>
+    <category><![CDATA[Fútbol]]></category>
+    <category><![CDATA[Motor]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/aea31897b22d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/aea31897b22d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/aea31897b22d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>León se despide con empate</title>
+    <link>https://ahora.com.pe/deportes/leon-se-despide-con-empate</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/leon-se-despide-con-empate</guid>
+    <pubDate>Thu, 31 Dec 2026 09:02:03 GMT</pubDate>
+    <description><![CDATA[León de Huánuco cerró su participación en el torneo Tradición Copera con un empate sin goles frente a Dos de Mayo de Cajabamba, en partido correspondiente a la décima jornada de la fase de grupos]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[León]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/759908c2d1a8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/759908c2d1a8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/759908c2d1a8.jpg"/>
+    <media:description type="plain"><![CDATA[León se despide con empate — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Clubes de la Liga 1 aceleran contrataciones para la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/clubes-de-la-liga-1-aceleran-contrataciones-para-la-temporada-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/clubes-de-la-liga-1-aceleran-contrataciones-para-la-temporada-2027</guid>
+    <pubDate>Thu, 31 Dec 2026 09:02:00 GMT</pubDate>
+    <description><![CDATA[Los clubes de la Liga 1 intensifican sus movimientos en el mercado de fichajes para completar sus planteles de cara a la temporada 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Liga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0a2d87138f56.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0a2d87138f56.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0a2d87138f56.jpg"/>
+    <media:description type="plain"><![CDATA[Clubes de la Liga 1 aceleran contrataciones para la temporada 2027 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Nacional y Peñarol se suman al interés por Jairo Concha</title>
+    <link>https://ahora.com.pe/deportes/nacional-y-penarol-se-suman-al-interes-por-jairo-concha</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/nacional-y-penarol-se-suman-al-interes-por-jairo-concha</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:57 GMT</pubDate>
+    <description><![CDATA[El mediocampista peruano Jairo Concha cuenta con nuevas alternativas para continuar su carrera en el extranjero durante la temporada 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Peñarol]]></category>
+    <category><![CDATA[Jairo Concha]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fabb3e95369c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fabb3e95369c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fabb3e95369c.jpg"/>
+    <media:description type="plain"><![CDATA[Nacional y Peñarol se suman al interés por Jairo Concha — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Pedro Gallese está cerca de convertirse en jugador de Universitario</title>
+    <link>https://ahora.com.pe/deportes/pedro-gallese-esta-cerca-de-convertirse-en-jugador-de-universitario</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/pedro-gallese-esta-cerca-de-convertirse-en-jugador-de-universitario</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:54 GMT</pubDate>
+    <description><![CDATA[El guardameta peruano Pedro Gallese estaría próximo a concretar su incorporación a Universitario de Deportes para afrontar la temporada 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Pedro Gallese]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2466eb4f6817.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2466eb4f6817.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2466eb4f6817.jpg"/>
+    <media:description type="plain"><![CDATA[Pedro Gallese está cerca de convertirse en jugador de Universitario — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>LINFA presenta importantes modificaciones para la Copa Perú 2027</title>
+    <link>https://ahora.com.pe/deportes/linfa-presenta-importantes-modificaciones-para-la-copa-peru-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/linfa-presenta-importantes-modificaciones-para-la-copa-peru-2027</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:51 GMT</pubDate>
+    <description><![CDATA[La Liga Nacional de Fútbol Aficionado (LINFA) presentó, mediante la Circular N.º 050-2026, las modificaciones propuestas para el reglamento de la Copa Perú 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[LINFA]]></category>
+    <category><![CDATA[Copa Perú]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bb343cf27ef5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bb343cf27ef5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bb343cf27ef5.jpg"/>
+    <media:description type="plain"><![CDATA[LINFA presenta importantes modificaciones para la Copa Perú 2027 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Profesores H conquistan el campeonato intercolegios</title>
+    <link>https://ahora.com.pe/deportes/profesores-h-conquistan-el-campeonato-intercolegios</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/profesores-h-conquistan-el-campeonato-intercolegios</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:49 GMT</pubDate>
+    <description><![CDATA[Profesores H se proclamó campeón del XXXVI Campeonato de Fútbol 6 Intercolegios Profesionales de Huánuco 2026, categoría libre, organizado por Abogados D, tras vencer a Ingenieros E en la definición]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Profesores H]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a442b13edd68.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a442b13edd68.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a442b13edd68.jpg"/>
+    <media:description type="plain"><![CDATA[Profesores H conquistan el campeonato intercolegios — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Alianza UDH apuesta por juvenil y completa 22 jugadores</title>
+    <link>https://ahora.com.pe/deportes/alianza-udh-apuesta-por-juvenil-y-completa-22-jugadores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-udh-apuesta-por-juvenil-y-completa-22-jugadores</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:45 GMT</pubDate>
+    <description><![CDATA[Alianza Universidad de Huánuco continúa avanzando en la conformación de su plantel para la temporada 2027 de la Liga 2.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza UDH]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/52e2f3a0b111.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/52e2f3a0b111.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/52e2f3a0b111.jpg"/>
+    <media:description type="plain"><![CDATA[Alianza UDH apuesta por juvenil y completa 22 jugadores — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Dos de Mayo y Real Huarcos clasifican a cuartos de final</title>
+    <link>https://ahora.com.pe/deportes/dos-de-mayo-y-real-huarcos-clasifican-a-cuartos-de-final</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/dos-de-mayo-y-real-huarcos-clasifican-a-cuartos-de-final</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:43 GMT</pubDate>
+    <description><![CDATA[La primera fase del Grupo 1 del torneo Tradición Copera concluyó con la clasificación de Dos de Mayo de Cajabamba y Real Huarcos de Cañete a los cuartos de final.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Dos de Mayo]]></category>
+    <category><![CDATA[Real Huarcos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/162975c5cdd9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/162975c5cdd9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/162975c5cdd9.jpg"/>
+    <media:description type="plain"><![CDATA[Dos de Mayo y Real Huarcos clasifican a cuartos de final — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Detienen a dos sujetos por presunto robo y tentativa de feminicidio en Oxapampa</title>
+    <link>https://ahora.com.pe/policiales/detienen-a-dos-sujetos-por-presunto-robo-y-tentativa-de-feminicidio-en-oxapampa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/detienen-a-dos-sujetos-por-presunto-robo-y-tentativa-de-feminicidio-en-oxapampa</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:40 GMT</pubDate>
+    <description><![CDATA[Una joven de 18 años terminó hospitalizada con heridas cortantes en el tórax y una mano tras presuntamente ser atacada por su conviviente.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Oxapampa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/aa748af71c8d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/aa748af71c8d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/aa748af71c8d.jpg"/>
+    <media:description type="plain"><![CDATA[Detienen a dos sujetos por presunto robo y tentativa de feminicidio en Oxapampa — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Condenan a 20 años de cárcel a sujeto por violar a adolescente</title>
+    <link>https://ahora.com.pe/policiales/condenan-a-20-anos-de-carcel-a-sujeto-por-violar-a-adolescente</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/condenan-a-20-anos-de-carcel-a-sujeto-por-violar-a-adolescente</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:36 GMT</pubDate>
+    <description><![CDATA[La víctima tenía 13 años cuando ocurrieron los hechos en enero de 2017. El caso fue descubierto gracias a la intervención del personal educativo de su colegio.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f2a061c7aa33.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f2a061c7aa33.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f2a061c7aa33.jpg"/>
+    <media:description type="plain"><![CDATA[Condenan a 20 años de cárcel a sujeto por violar a adolescente — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Piden nueve meses de prisión para comerciante que ofrecía iPad robado</title>
+    <link>https://ahora.com.pe/policiales/piden-nueve-meses-de-prision-para-comerciante-que-ofrecia-ipad-robado</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/piden-nueve-meses-de-prision-para-comerciante-que-ofrecia-ipad-robado</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:33 GMT</pubDate>
+    <description><![CDATA[Una universitaria reconoció su equipo en un puesto de venta de celulares del jirón Huallayco, días después de que delincuentes ingresaran a robar a su vivienda en Amarilis]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d461a88d45d5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d461a88d45d5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d461a88d45d5.jpg"/>
+    <media:description type="plain"><![CDATA[Piden nueve meses de prisión para comerciante que ofrecía iPad robado — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Triple choque de motocicletas deja varios heridos en Castillo Grande</title>
+    <link>https://ahora.com.pe/policiales/triple-choque-de-motocicletas-deja-varios-heridos-en-castillo-grande</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/triple-choque-de-motocicletas-deja-varios-heridos-en-castillo-grande</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:30 GMT</pubDate>
+    <description><![CDATA[Vecinos auxiliaron a los accidentados hasta la llegada del personal del SAMU, mientras las unidades quedaron tendidas sobre el pavimento.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Castillo Grande]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/40333755ed3f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/40333755ed3f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/40333755ed3f.jpg"/>
+    <media:description type="plain"><![CDATA[Triple choque de motocicletas deja varios heridos en Castillo Grande — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Incautan celular en penal de Pasco pese a constantes requisas</title>
+    <link>https://ahora.com.pe/policiales/incautan-celular-en-penal-de-pasco-pese-a-constantes-requisas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/incautan-celular-en-penal-de-pasco-pese-a-constantes-requisas</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:26 GMT</pubDate>
+    <description><![CDATA[El equipo móvil fue encontrado en el segundo piso del pabellón B-2. La Fiscalía tomó conocimiento del caso para iniciar las diligencias correspondientes]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Pasco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5f0fc0cd03ae.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5f0fc0cd03ae.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5f0fc0cd03ae.jpg"/>
+    <media:description type="plain"><![CDATA[Incautan celular en penal de Pasco pese a constantes requisas — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Policía estrecha cerco a presunta banda de extorsionadores en Tingo María</title>
+    <link>https://ahora.com.pe/policiales/policia-estrecha-cerco-a-presunta-banda-de-extorsionadores-en-tingo-maria</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/policia-estrecha-cerco-a-presunta-banda-de-extorsionadores-en-tingo-maria</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:23 GMT</pubDate>
+    <description><![CDATA[Agentes especializados procedentes de Lima habrían llegado a Huánuco para reforzar las investigaciones. Los sospechosos estarían identificados mediante cámaras de videovigilancia]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Policía]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ca39e021624a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ca39e021624a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ca39e021624a.jpg"/>
+    <media:description type="plain"><![CDATA[Policía estrecha cerco a presunta banda de extorsionadores en Tingo María — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Papa León XIV exige diálogo entre Estados Unidos y Cuba tras ataques militares</title>
+    <link>https://ahora.com.pe/mundo/papa-leon-xiv-exige-dialogo-entre-estados-unidos-y-cuba-tras-ataques-militares</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/papa-leon-xiv-exige-dialogo-entre-estados-unidos-y-cuba-tras-ataques-militares</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:20 GMT</pubDate>
+    <description><![CDATA[El pontífice pidió respetar la soberanía de la isla y priorizar el bienestar de la población cubana ante el riesgo de una escalada militar.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[León XIV]]></category>
+    <category><![CDATA[Estados Unidos]]></category>
+    <category><![CDATA[Cuba]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bf94682626a4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bf94682626a4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bf94682626a4.jpg"/>
+    <media:description type="plain"><![CDATA[Papa León XIV exige diálogo entre Estados Unidos y Cuba tras ataques militares — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Trump redefine el mapa político de América Latina durante 2026</title>
+    <link>https://ahora.com.pe/mundo/trump-redefine-el-mapa-politico-de-america-latina-durante-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/trump-redefine-el-mapa-politico-de-america-latina-durante-2026</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:16 GMT</pubDate>
+    <description><![CDATA[La captura de Nicolás Maduro, las presiones electorales y el ataque militar contra Cuba marcaron un año de creciente intervención estadounidense en la región]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Trump]]></category>
+    <category><![CDATA[América Latina]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f5d2e8b0167c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f5d2e8b0167c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f5d2e8b0167c.jpg"/>
+    <media:description type="plain"><![CDATA[Trump redefine el mapa político de América Latina durante 2026 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Gobierno posterga hasta 2031 meta fiscal y amplía margen de gasto público</title>
+    <link>https://ahora.com.pe/economia/gobierno-posterga-hasta-2031-meta-fiscal-y-amplia-margen-de-gasto-publico</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/gobierno-posterga-hasta-2031-meta-fiscal-y-amplia-margen-de-gasto-publico</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:09 GMT</pubDate>
+    <description><![CDATA[Nueva ley permitirá un déficit fiscal de hasta 2,4 % del PBI en 2027 y flexibilizará las restricciones al crecimiento del gasto estatal.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[Gobierno]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/440657cd75b5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/440657cd75b5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/440657cd75b5.jpg"/>
+    <media:description type="plain"><![CDATA[Gobierno posterga hasta 2031 meta fiscal y amplía margen de gasto público — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Inundaciones golpean el norte del Perú y obligan a evacuar a cientos de familias</title>
+    <link>https://ahora.com.pe/nacional/inundaciones-golpean-el-norte-del-peru-y-obligan-a-evacuar-a-cientos-de-familias</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/inundaciones-golpean-el-norte-del-peru-y-obligan-a-evacuar-a-cientos-de-familias</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:06 GMT</pubDate>
+    <description><![CDATA[El desborde de una quebrada afectó a más de 450 familias en Piura, mientras el Gobierno evalúa elevar la emergencia al nivel 5]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Perú]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/000e0b98c346.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/000e0b98c346.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/000e0b98c346.jpg"/>
+    <media:description type="plain"><![CDATA[Inundaciones golpean el norte del Perú y obligan a evacuar a cientos de familias — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>UIT subirá a S/ 5700 en 2027 y modificará deducciones y límites tributarios</title>
+    <link>https://ahora.com.pe/regional/uit-subira-a-s-5700-en-2027-y-modificara-deducciones-y-limites-tributarios</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/uit-subira-a-s-5700-en-2027-y-modificara-deducciones-y-limites-tributarios</guid>
+    <pubDate>Thu, 31 Dec 2026 09:01:02 GMT</pubDate>
+    <description><![CDATA[El incremento de S/ 200 también repercutirá en las sanciones calculadas con esta unidad.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[UIT]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/aceb8fcceaf0.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/aceb8fcceaf0.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/aceb8fcceaf0.jpg"/>
+    <media:description type="plain"><![CDATA[UIT subirá a S/ 5700 en 2027 y modificará deducciones y límites tributarios — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Aeropuerto de Tingo María tiene pista asfaltada, pero no fecha de vuelos</title>
+    <link>https://ahora.com.pe/regional/aeropuerto-de-tingo-maria-tiene-pista-asfaltada-pero-no-fecha-de-vuelos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/aeropuerto-de-tingo-maria-tiene-pista-asfaltada-pero-no-fecha-de-vuelos</guid>
+    <pubDate>Thu, 31 Dec 2026 09:00:59 GMT</pubDate>
+    <description><![CDATA[La obra va cerca del 90 %; faltan la zona de embarque, el drenaje y el terminal, que pasa a otra gestión]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/50dee377d2be.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/50dee377d2be.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/50dee377d2be.png"/>
+    <media:description type="plain"><![CDATA[Aeropuerto de Tingo María tiene pista asfaltada, pero no fecha de vuelos — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>ANIN reporta proyectos hospitalarios por S/ 318 millones en Huánuco y Pasco</title>
+    <link>https://ahora.com.pe/regional/anin-reporta-proyectos-hospitalarios-por-s-318-millones-en-huanuco-y-pasco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/anin-reporta-proyectos-hospitalarios-por-s-318-millones-en-huanuco-y-pasco</guid>
+    <pubDate>Thu, 31 Dec 2026 09:00:56 GMT</pubDate>
+    <description><![CDATA[La entidad informó sobre los estudios del Hospital Oncológico La Esperanza y los trabajos preparatorios para retomar la obra del Hospital de Oxapampa.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[ANIN]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Pasco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9311ad259463.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9311ad259463.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9311ad259463.jpg"/>
+    <media:description type="plain"><![CDATA[ANIN reporta proyectos hospitalarios por S/ 318 millones en Huánuco y Pasco — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Alcaldes de Chaglla buscan frenar consulta que les quitaría once poblados</title>
+    <link>https://ahora.com.pe/regional/alcaldes-de-chaglla-buscan-frenar-consulta-que-les-quitaria-once-poblados</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/alcaldes-de-chaglla-buscan-frenar-consulta-que-les-quitaria-once-poblados</guid>
+    <pubDate>Thu, 31 Dec 2026 09:00:53 GMT</pubDate>
+    <description><![CDATA[El alcalde saliente pide al JNE anular la votación del 25 de julio; el electo dice que es el último recurso]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Chaglla]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bda4761e649a.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bda4761e649a.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bda4761e649a.png"/>
+    <media:description type="plain"><![CDATA[Alcaldes de Chaglla buscan frenar consulta que les quitaría once poblados — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Alcalde electo de Chaglla recibe obra de agua paralizada y sin presupuesto</title>
+    <link>https://ahora.com.pe/regional/alcalde-electo-de-chaglla-recibe-obra-de-agua-paralizada-y-sin-presupuesto</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/alcalde-electo-de-chaglla-recibe-obra-de-agua-paralizada-y-sin-presupuesto</guid>
+    <pubDate>Thu, 31 Dec 2026 09:00:50 GMT</pubDate>
+    <description><![CDATA[El alcalde electo recibe obras sin presupuesto; el saliente atribuye la paralización del agua a un conflicto social]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Chaglla]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/69f381fc828d.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/69f381fc828d.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/69f381fc828d.png"/>
+    <media:description type="plain"><![CDATA[Alcalde electo de Chaglla recibe obra de agua paralizada y sin presupuesto — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Consorcio ganó obra de La Alameda de Huánuco con certificados cuestionados</title>
+    <link>https://ahora.com.pe/regional/consorcio-gano-obra-de-la-alameda-de-huanuco-con-certificados-cuestionados</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/consorcio-gano-obra-de-la-alameda-de-huanuco-con-certificados-cuestionados</guid>
+    <pubDate>Thu, 31 Dec 2026 09:00:47 GMT</pubDate>
+    <description><![CDATA[Tres profesionales no llegaban a la experiencia mínima exigida; el contrato es de S/ 26,6 millones y la supervisión también fue observada]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Consorcio]]></category>
+    <category><![CDATA[Alameda de Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ede22465009e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ede22465009e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ede22465009e.jpg"/>
+    <media:description type="plain"><![CDATA[Consorcio ganó obra de La Alameda de Huánuco con certificados cuestionados — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Corredor de motocross vendió su moto y ya tiene dos tiendas</title>
+    <link>https://ahora.com.pe/regional/corredor-de-motocross-vendio-su-moto-y-ya-tiene-dos-tiendas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/corredor-de-motocross-vendio-su-moto-y-ya-tiene-dos-tiendas</guid>
+    <pubDate>Thu, 31 Dec 2026 09:00:44 GMT</pubDate>
+    <description><![CDATA[Asher Arce necesitaba capital para su tienda; en tres años abrió dos locales y en 2027 quiere volver a competir]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ffff6dd8244e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ffff6dd8244e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ffff6dd8244e.jpg"/>
+    <media:description type="plain"><![CDATA[Corredor de motocross vendió su moto y ya tiene dos tiendas — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Cambian candados en área de archivo de municipio de Dos de mayo</title>
+    <link>https://ahora.com.pe/regional/cambian-candados-en-area-de-archivo-de-municipio-de-dos-de-mayo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/cambian-candados-en-area-de-archivo-de-municipio-de-dos-de-mayo</guid>
+    <pubDate>Thu, 31 Dec 2026 09:00:40 GMT</pubDate>
+    <description><![CDATA[El equipo entrante dijo que buscaba custodiar los documentos y lo retiró esa noche; la gestión saliente lo denunció]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Dos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9c2505b3f766.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9c2505b3f766.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9c2505b3f766.png"/>
+    <media:description type="plain"><![CDATA[Cambian candados en área de archivo de municipio de Dos de mayo — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Amarilis dona a la Diresa un terreno que aún no inscribe</title>
+    <link>https://ahora.com.pe/regional/amarilis-dona-a-la-diresa-un-terreno-que-aun-no-inscribe</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/amarilis-dona-a-la-diresa-un-terreno-que-aun-no-inscribe</guid>
+    <pubDate>Thu, 31 Dec 2026 09:00:37 GMT</pubDate>
+    <description><![CDATA[Una oficina municipal advirtió que falta la inscripción definitiva; el mismo predio no pasó al Poder Judicial en noviembre]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Amarilis]]></category>
+    <category><![CDATA[Diresa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fc6ff693d655.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fc6ff693d655.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fc6ff693d655.png"/>
+    <media:description type="plain"><![CDATA[Amarilis dona a la Diresa un terreno que aún no inscribe — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Gobernador abre malecón de Pillco Marca inconcluso y minimiza su sobrecosto</title>
+    <link>https://ahora.com.pe/regional/gobernador-abre-malecon-de-pillco-marca-inconcluso-y-minimiza-su-sobrecosto</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/gobernador-abre-malecon-de-pillco-marca-inconcluso-y-minimiza-su-sobrecosto</guid>
+    <pubDate>Thu, 31 Dec 2026 09:00:33 GMT</pubDate>
+    <description><![CDATA[Pulgar dice que la obra subió cuatro millones de soles; la Contraloría registra un aumento de casi cuarenta]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Pillco Marca]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c5ba65601c77.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c5ba65601c77.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c5ba65601c77.jpg"/>
+    <media:description type="plain"><![CDATA[Gobernador abre malecón de Pillco Marca inconcluso y minimiza su sobrecosto — Licencia: propia]]></media:description>
+  </item>
+  </channel>
+</rss>
