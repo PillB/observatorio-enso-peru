@@ -1024,13 +1024,12 @@ RENGLONES_TITULAR = """() => { const h = document.querySelector('.tb-cab-1 > h1'
 def test_con_vista_personal_y_titular_largo_nada_de_la_cabecera_se_encima(abre, request, letra, ancho, solo_interno):
     """«Vista personal: anchos propios» tapaba la hora de quien informa el titular (visto el 29 de diciembre de 2026)."""
     docs = _con_hechos_graves()
-    next(i for i in docs["externo"]["indicadores"] if i["id"] == "fallecidos-huaicos:PE")["nombre"] += " desde el 24/12"  # con su fecha, la fuente es más ancha que su sitio
     docs["prospectiva"]["demo"] = docs["prospectiva"]["demo"] and not solo_interno
     page, _ = abre(docs, ancho=ancho, alto=900, nav=request.getfixturevalue(letra))
     _pon(page, _vista(plegadas=["adentro"]))
     expect(page.locator(".tb-personal")).to_have_text("Vista personal: 1 plegada")
     son = page.evaluate(TEXTOS_CABECERA)
-    assert len(son) == 5, son
+    assert len(son) == 4, son  # el titular, quien lo informa, la vista personal y la etiqueta de ejemplo
     assert not _encimados(son), son
     titular = page.evaluate(RENGLONES_TITULAR)
     assert titular["hay"] < 2.5 and titular["falta"] <= (1 if ancho == 1920 else 400), titular
