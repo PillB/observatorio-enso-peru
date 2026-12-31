@@ -5,6 +5,7 @@
 // faltar son las ventanas: sin ellas, «no hay tormentas» y «no hay dato» se verían igual. Y tiene que decir cuándo vence, y que
 // sea pronto: sin esa hora, la página seguiría mostrando como vigente una proyección de hace una semana.
 
+import { ARCHIVOS } from './alimentos-archivos.js';
 import { horaValida } from './tablero-base.js';
 import { noEsPublico } from './tablero-publico.js';
 
@@ -15,6 +16,7 @@ const LISTAS = {
   publico: { fuentes: false, indicadores: false },
   prospectiva: { corridas: false, pronosticos: true, expuestos: true, verificacion: true },
   tormentas: { ventanas: false, tormentas: true, distritos: true },
+  alimentos: {},  // sin listas: cada archivo tiene su formato
   radar: { radares: true },  // vacía, solo con lo que pide `diceAlgo`
 };
 const CON_NIVEL = new Set(['indicadores', 'pronosticos']);
@@ -67,8 +69,16 @@ function fallaDeRadares(doc) {
   return i < 0 ? null : `radares[${i}]: debe ser PIU, ICA o LIM, con la imagen anterior a generadoEn y vencer después, a 2 horas y cuarto de la imagen como mucho.`;
 }
 
+/** Los archivos de «Alimentos», cada uno con su formato. Sin el estado no se sabe cuándo se revisó cada fuente: no se recibe. */
+function fallaDeArchivos({ archivos }) {
+  if (!esObjeto(archivos)) return 'archivos: faltan.';
+  const malo = Object.keys(archivos).find((n) => !Object.hasOwn(ARCHIVOS, n) || archivos[n]?.schema !== ARCHIVOS[n]);
+  if (malo !== undefined) return `archivos: ${Object.hasOwn(ARCHIVOS, malo) ? `${malo} con otro formato` : 'uno que la página no usa'}.`;
+  return horaValida(archivos['estado.json']?.revisado) ? null : 'archivos: estado.json no dice cuándo se revisó.';
+}
+
 /** Lo que solo se le pide a un tipo de documento. */
-const PROPIAS = { tormentas: fallaDeHoras, radar: fallaDeRadares, publico: noEsPublico };
+const PROPIAS = { alimentos: fallaDeArchivos, tormentas: fallaDeHoras, radar: fallaDeRadares, publico: noEsPublico };
 
 /** Qué le falta al documento para poder mostrarse, o null. El mensaje nombra el lugar, no el valor. */
 export function fallaDeForma(tipo, doc) {
