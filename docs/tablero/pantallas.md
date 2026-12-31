@@ -36,8 +36,8 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
   no la da: no se pone un porcentaje propio.
 * **Un rojo o un naranja nunca queda solo en el detalle.** Si ninguno de los dos números lo explica, o si ese número hoy falta, la
   tarjeta lo nombra debajo (`otrosAltos`). Una laguna glaciar se nombra desde amarillo, a pedido del equipo; las verdes van plegadas en su detalle, con su estado.
-* **Subió, bajó o sigue igual.** Al lado del número, ▲ rojo si empeoró, ▼ verde si mejoró y – ámbar si no cambió. El color dice si es
-  peor o mejor y la flecha hacia dónde fue: menos camas libres es ▼ rojo. Sin una lectura anterior comparable no hay marca (`giro`).
+* **Subió, bajó o sigue igual.** Al lado del número, ▲, ▼ o – si no cambió. La flecha dice hacia dónde fue y el color, qué tan grande es lo
+  que empeora: verde si mejora; gris si no cambia o empeora poco, ámbar si empeora moderadamente y rojo si empeora mucho, según los [umbrales propuestos](umbrales/README.md) (`gradoDe`). Sin una lectura anterior comparable no hay marca (`giro`).
 * **Los cortes de luz van en grande, como los de agua**, a pedido del equipo (30 de diciembre de 2026). Con tres cifras queda media fila vacía: ahí van Alimentos y Papa (`tb-al-lado`), y así la tarjeta casi no crece. En una
   ventana de hasta 680 px de alto también va ahí Energía, y todo queda en su versión corta. «En total, 2 aún sin retorno» no dice «sin luz»: una de cada cuatro fallas nunca recibe su hora de retorno, y otras ya la anuncian y todavía no llega. Un dato atrasado de Alimentos o Papa lo dice en cualquier tamaño, con su fecha. Con 0 dice «registrados», porque
   las empresas registran tarde; con una copia, «es una copia»; si solo se atrasó, su motivo. En un periodo se dicen «registros»: una sola falla deja muchos. No tiene semáforo: el equipo no ha acordado un corte.
@@ -143,6 +143,7 @@ Junta lo que ya dicen las otras pantallas y los documentos públicos del sitio (
 * **Las aclaraciones van una vez.** Que no son avisos oficiales lo dice el título del panel, y lo de ejemplo, un rótulo en el panel que lo usa. En la fila queda solo lo que cambia cómo se lee ese número: «Modelo propio», «Criterio del tablero», «Borrador», «Atrasado» con su fecha. El motivo entero está en la ventana.
 * **Lo nuevo aparece solo.** Un indicador de un lector nuevo sale en «Métricas», bajo su tema, sin tocar el código. Un documento nuevo del sitio pide una línea en `LECTURAS` y su función en `indicadores-sitio.js`.
 * **La red de medición** (`indicadores-estaciones.js`) tiene dos filas. Los pluviómetros que marcan cero donde debió llover van en «Desempeño»: es una duda, nunca «malogrado», y la fila cuenta los que no se pueden juzgar. Los ríos que ya se desbordaron por debajo del rojo van en «Riesgos» como «Historia», sin color: el rojo oficial manda y va al lado. `observatory.yml` copia los dos documentos de la rama `data-estaciones` en cada publicación.
+* **Los precios de combustible** (`combustibles.js`) son una métrica sin color: la mediana del país de tres combustibles, con su ventana por provincia ([combustibles.md](combustibles.md)).
 * **Lo que falta queda en su lugar**, como «Sin dato»; lo viejo, como «Atrasado».
 * **El aviso oficial más alto** va en la cabecera de todas las pantallas, también en la sala, si es naranja o rojo y ninguna fila de «Cómo amaneció» lo dice con ese nivel. Ocupa el lugar de «Corte externo», que está también en «Fuentes al día». A igual nivel va primero el peligro que deja menos tiempo, y el tsunami antes que todos. Si los avisos no se pudieron leer o tienen más de 12 horas, dice «sin dato»: nunca que no hay.
 
