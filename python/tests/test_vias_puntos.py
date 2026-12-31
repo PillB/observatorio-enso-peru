@@ -111,6 +111,5 @@ def test_se_puede_medir_solo_una_fuente_y_un_nombre_mal_escrito_no_pasa_por_medi
     reg = registry.build({})
     todas, una = probe_sources._direcciones(reg, ["mtc-eventos-viales"])
     assert una == [V.MTC] and V.PROVIAS in todas
-    assert probe_sources._direcciones(reg, ["mtc-visor"])[1] == ["https://saecoe.mtc.gob.pe/visor"]  # una candidata
     with pytest.raises(SystemExit, match="mtc-eventos$"):
         probe_sources._direcciones(reg, ["mtc-eventos"])

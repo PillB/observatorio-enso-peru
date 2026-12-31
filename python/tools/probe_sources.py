@@ -342,12 +342,11 @@ def _direcciones(reg: dict, solo: list[str]) -> tuple[set, list]:
     def de(fuentes):
         return {u for s in fuentes for u in [s["url"], *s.get("alt_urls", [])]}
 
-    fuentes = [*reg["sources"], *reg["candidatas"]]
     # Un id mal escrito no mediría nada y la corrida saldría bien.
-    if faltan := set(solo) - {s["id"] for s in fuentes}:
-        raise SystemExit("no están en el registro ni entre las candidatas: " + ", ".join(sorted(faltan)))
-    todas = de(fuentes)
-    return todas, sorted(de(s for s in fuentes if s["id"] in solo) if solo else todas)
+    if faltan := set(solo) - {s["id"] for s in reg["sources"]}:
+        raise SystemExit("no están en el registro: " + ", ".join(sorted(faltan)))
+    todas = de(reg["sources"]) | {c["url"] for c in reg["candidatas"]}
+    return todas, sorted(de(s for s in reg["sources"] if s["id"] in solo) if solo else todas)
 
 
 def main(argv=None) -> int:
