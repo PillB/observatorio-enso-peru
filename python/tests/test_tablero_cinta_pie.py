@@ -10,6 +10,8 @@ from test_tablero_pantallas import NOMBRE, abre, sitio  # noqa: F401
 from test_tablero_personal import _guardada, _pon, _vista, dia_real  # noqa: F401
 from test_tablero_vivo import _en_sala
 
+from tools import tablero_legible as legible
+
 pytestmark = pytest.mark.browser
 OCULTA = ".tb-franja [data-muestracinta]"
 
@@ -85,3 +87,15 @@ def test_en_un_telefono_lo_que_se_enfoca_con_el_teclado_no_queda_debajo(abre, di
         vistos += debajo is not None
         tapados += [debajo] if debajo else []
     assert vistos > 40 and tapados == []
+
+
+def test_medir_si_se_lee_detiene_la_cinta_y_la_deja_corriendo(abre, dia_real):  # noqa: F811
+    """La caja y la foto se toman en dos pasos: si la cinta corre entre uno y otro, la medida es de otro texto y sale distinta cada vez."""
+    page, _ = abre(dia_real)
+    corren = "() => document.getAnimations().filter((a) => a.playState === 'running').length"
+    assert page.evaluate(corren) > 0
+    lugar, vistos, foto = "() => document.querySelector('.tb-cinta-tren').getBoundingClientRect().x", [], page.screenshot
+    page.screenshot = lambda **k: (vistos.append((page.evaluate(corren), page.evaluate(lugar))), page.wait_for_timeout(200), vistos.append((0, page.evaluate(lugar))), foto(**k))[-1]
+    legible.mide(page, solo=".tb-cinta")
+    assert vistos[0] == vistos[1]
+    assert page.evaluate(corren) > 0
