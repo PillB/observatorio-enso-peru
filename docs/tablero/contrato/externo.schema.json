@@ -286,6 +286,296 @@
      ]
     }
    }
+  },
+  "abasto": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "emergencias",
+    "notas"
+   ],
+   "properties": {
+    "emergencias": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "lista",
+      "hasta",
+      "motivo"
+     ],
+     "properties": {
+      "lista": {
+       "anyOf": [
+        {
+         "type": "array",
+         "minItems": 4,
+         "maxItems": 4,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "id",
+           "nombre",
+           "abiertas",
+           "dias"
+          ],
+          "properties": {
+           "id": {
+            "enum": [
+             "combustibles",
+             "glp",
+             "gas-natural",
+             "electricidad"
+            ]
+           },
+           "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+           },
+           "abiertas": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "norma",
+              "enlace",
+              "desde",
+              "hasta",
+              "lugares",
+              "causa",
+              "preventiva",
+              "rige"
+             ],
+             "properties": {
+              "norma": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 80
+              },
+              "enlace": {
+               "type": "string",
+               "pattern": "^https://www\\.gob\\.pe/"
+              },
+              "desde": {
+               "$ref": "#/$defs/dia"
+              },
+              "hasta": {
+               "anyOf": [
+                {
+                 "$ref": "#/$defs/dia"
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              },
+              "lugares": {
+               "anyOf": [
+                {
+                 "type": "array",
+                 "minItems": 1,
+                 "items": {
+                  "type": "string",
+                  "pattern": "^(PE|[0-2][0-9])$"
+                 }
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              },
+              "causa": {
+               "anyOf": [
+                {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 120
+                },
+                {
+                 "type": "null"
+                }
+               ]
+              },
+              "preventiva": {
+               "type": "boolean"
+              },
+              "rige": {
+               "type": "boolean"
+              }
+             },
+             "description": "``desde``: el día en que empieza a valer. ``hasta`` null: hasta que otra norma la termine. ``lugares`` null: la norma no dice uno que se reconozca. ``causa`` null: su resumen no da una que se reconozca. ``rige`` false: anunciada, todavía no empieza"
+            }
+           },
+           "dias": {
+            "anyOf": [
+             {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+               "desde",
+               "dias",
+               "valores"
+              ],
+              "properties": {
+               "desde": {
+                "$ref": "#/$defs/dia"
+               },
+               "dias": {
+                "const": 1
+               },
+               "valores": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 56,
+                "items": {
+                 "type": [
+                  "integer",
+                  "null"
+                 ],
+                 "minimum": 0,
+                 "maximum": 25
+                }
+               }
+              },
+              "description": "En cuántos departamentos había una emergencia del MINEM al terminar cada día, hasta ayer y sin las preventivas. null es «no se sabe», y 0 no dice que haya producto"
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "hasta": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/utc"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "motivo": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 400
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    },
+    "notas": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "lista",
+      "hasta",
+      "motivo"
+     ],
+     "properties": {
+      "lista": {
+       "anyOf": [
+        {
+         "type": "array",
+         "minItems": 0,
+         "maxItems": 6,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "titulo",
+           "entidad",
+           "enlace",
+           "hora",
+           "productos",
+           "lugares"
+          ],
+          "properties": {
+           "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+           },
+           "entidad": {
+            "enum": [
+             "OSINERGMIN",
+             "MINEM"
+            ]
+           },
+           "enlace": {
+            "type": "string",
+            "pattern": "^https://www\\.gob\\.pe/"
+           },
+           "hora": {
+            "$ref": "#/$defs/utc"
+           },
+           "productos": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+             "enum": [
+              "combustibles",
+              "glp",
+              "gas-natural",
+              "electricidad"
+             ]
+            }
+           },
+           "lugares": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "pattern": "^(PE|[0-2][0-9])$"
+            }
+           }
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "hasta": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/utc"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "motivo": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 400
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "description": "Opcional, en la fila ``combustible:PE``: combustibles líquidos, GLP, gas natural y electricidad por separado. No mide escasez: son las emergencias que declaró el MINEM y las notas oficiales con su título sin cambiar. ``lista`` null con ``motivo``: no se pudo leer; vacía: se leyó y no hay"
   }
  },
  "type": "object",
@@ -593,6 +883,9 @@
         "$ref": "#/$defs/porDia"
        }
       }
+     },
+     "abasto": {
+      "$ref": "#/$defs/abasto"
      },
      "enlace": {
       "anyOf": [

@@ -206,6 +206,7 @@ def emergencias(ctx: Contexto) -> Lectura:
         normas = entradas(ctx, "minem-emergencias.xml", URL, "minem")
     except FuenteCaida as exc:
         return _de_antes(ctx, exc)
+    ctx.capas["minem-normas"] = normas  # para verlas por producto y por día (``ext_abasto``)
     suyas = abiertas(normas, ctx.ahora)
     _guarda(ctx, suyas)
     ctx.capas["minem"] = suyas, None, ctx.ahora
