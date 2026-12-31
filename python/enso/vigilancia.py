@@ -4,8 +4,9 @@ Durante dos semanas se pide una vez por hora cada fuente de ``data/vigilancia/fu
 qué código, la fecha que traen sus datos, cuántas filas, cuánto pesa y en qué se aparta de la fuente que hoy usa el
 sitio. Qué cuenta como «igual de buena» está escrito en ese archivo desde antes de empezar: ``resumen`` solo lo aplica.
 
-Una negativa (403, «no autorizado», una verificación antirobots, un robots.txt que lo prohíbe fuera de los servidores
-del Estado peruano) termina la vigilancia de esa fuente y queda anotada. No se busca otra ruta.
+Un «no autorizado», una verificación antirobots o un robots.txt que lo prohíbe fuera de los servidores del Estado peruano
+terminan la vigilancia de esa fuente. Un 403 visto solo desde la nube no: queda «falta probar desde el Perú», y la termina si allá
+también se rechaza el mismo nombre (AGENT.md, «When a source refuses us»). No se busca otra ruta ni se cambia de nombre.
 
 Aquí no se toca la red ni el disco: ``ronda`` recibe con qué pedir. Lo hace ``tools.vigila_fuentes``.
 """
@@ -23,6 +24,7 @@ from datetime import datetime, timedelta
 from typing import Callable, Optional
 from urllib.parse import quote, urlsplit
 
+from .nombre import UA
 from .reach import header, judge
 from .senamhi_idesep import map_url
 from .tablero.ext_base import LIMA, UTC, desde_iso, iso
@@ -33,6 +35,8 @@ CAJA_PERU = (-18.5, -81.5, 0.1, -68.5)
 CAJA_SISMOS, MAGNITUD = (-20.0, -84.0, 1.0, -68.0), 4.5
 #: Los dos catálogos se arman a horas distintas: se comparan los sismos de hace más de una hora y de menos de siete días.
 SISMOS_DESDE, SISMOS_HASTA = timedelta(days=7) - timedelta(hours=1), timedelta(hours=1)
+#: Cada cuántas horas se vuelve a pedir, desde el mismo lugar y con el mismo nombre, lo que falta probar desde el Perú.
+OTRA_VEZ_H = 24
 #: Un servidor que niega una capa con un texto, sea cual sea el código. Los otros dos también los escribe un servidor que se cayó
 #: (un 502 que copia el «Forbidden» de otro, una base de datos con «Access denied»): en un 5xx no cuentan.
 _NEGADO = re.compile(r"no autorizad|sin autorizaci|acceso denegado|not authorized|unauthorized", re.I)
@@ -241,17 +245,19 @@ def direccion(fuente: dict, estado: dict, ahora: datetime) -> Optional[str]:
     return url
 
 
-def negativa(r: Respuesta, clase: str) -> str:
-    """Por qué una respuesta que no se pudo leer cuenta como un «no» de la fuente, o vacío."""
+def negativa(r: Respuesta, clase: str) -> tuple[str, bool]:
+    """Por qué una respuesta que no se pudo leer cuenta como un «no» de la fuente, o vacío, y si es definitivo. Un rechazo que no
+    dice más puede ser por el lugar desde donde se pide: falta probar desde el Perú."""
     if r.negada:
-        return r.negada
+        return r.negada, True
     if clase == "challenge":
-        return "verificación antirobots"
-    if r.estado in (401, 403, 407, 451):
-        return f"HTTP {r.estado}"
+        return "verificación antirobots", True
     texto = r.cuerpo[:4000].decode("utf-8", errors="replace")
-    negado = _NEGADO.search(texto) or ((r.estado or 0) < 500 and _NEGADO_SIN_CAIDA.search(texto))
-    return "contestó que no está autorizado" if negado else ""
+    if r.estado in (401, 407) or _NEGADO.search(texto):
+        return "contestó que no está autorizado", True
+    if r.estado in (403, 451):
+        return f"HTTP {r.estado}", False
+    return ("contestó que no permite el acceso" if (r.estado or 0) < 500 and _NEGADO_SIN_CAIDA.search(texto) else ""), False
 
 
 def _lee(fuente: dict, r: Respuesta, previo: dict, ahora: datetime) -> tuple[Optional[dict], str, str]:
@@ -291,9 +297,9 @@ def condicional(previo: dict) -> dict:
     return {k: v for k, v in pares if v}
 
 
-def _anota(fuente: dict, r: Respuesta, leido: tuple, base: Optional[dict], ahora: datetime) -> dict:
+def _anota(fuente: dict, r: Respuesta, leido: tuple, base: Optional[dict], ahora: datetime, lugar: str) -> dict:
     lectura, clase, motivo = leido
-    fila = {"hora": iso(ahora), "id": fuente["id"], "contesta": lectura is not None, "estado": r.estado, "clase": clase,
+    fila = {"hora": iso(ahora), "id": fuente["id"], "lugar": lugar, "nombre": UA, "contesta": lectura is not None, "estado": r.estado, "clase": clase,
             "motivo": motivo, "ms": r.ms, "bytes": len(r.cuerpo),
             "huella": hashlib.sha256(r.cuerpo).hexdigest()[:12] if r.cuerpo else None}
     vacia = {"filas": None, "fecha": None, "desde": None}
@@ -302,14 +308,48 @@ def _anota(fuente: dict, r: Respuesta, leido: tuple, base: Optional[dict], ahora
     return {**fila, **datos, "sin_zona": bool((lectura or {}).get("sin_zona")), "edad_h": horas(iso(ahora), datos["fecha"]) if datos["fecha"] else None, **dif}
 
 
-def _detiene(fuente: dict, motivo: str, clase: str, config: dict, estado: dict, ahora: datetime) -> None:
-    """La fuente dijo que no: no se le vuelve a pedir. Una verificación antirobots es del servidor entero, y también el segundo «no»
-    de un servidor que nunca ha dejado leer nada."""
-    suyas = [f for f in config["fuentes"] if _servidor(f) == _servidor(fuente)]
-    otro_no = any(f["id"] in estado["detenidas"] for f in suyas)
-    alguna_vez = any("lectura" in estado["fuentes"].get(f["id"], {}) for f in suyas)
-    for f in suyas if clase == "challenge" or (otro_no and not alguna_vez) else [fuente]:
-        estado["detenidas"].setdefault(f["id"], {"hora": iso(ahora), "motivo": motivo})
+def _detiene(ids: list[str], motivo: str, estado: dict, ahora: datetime) -> None:
+    """No se les vuelve a pedir."""
+    for i in ids:
+        estado["por_probar"].pop(i, None)
+        estado["detenidas"].setdefault(i, {"hora": iso(ahora), "motivo": motivo})
+
+
+def _espera_al_peru(ids: list[str], motivo: str, estado: dict, ahora: datetime, lugar: str) -> None:
+    """Solo se sabe que rechaza a este lugar con este nombre. Se le vuelve a pedir una vez al día, no cada hora."""
+    for i in (i for i in ids if i not in estado["detenidas"]):
+        no = estado["por_probar"].setdefault(i, {"hora": iso(ahora), "motivo": motivo, "lugar": lugar, "nombre": UA})
+        no["ultima"] = iso(ahora)
+
+
+def _alcanza(fuente: dict, motivo: str, config: dict, estado: dict) -> list[str]:
+    """A cuáles vale un «no». Una verificación antirobots es del servidor entero, y también el segundo «no» de un servidor que nunca
+    ha dejado leer nada."""
+    suyas = [f["id"] for f in config["fuentes"] if _servidor(f) == _servidor(fuente)]
+    otro_no = any(i in estado["detenidas"] or i in estado["por_probar"] for i in suyas if i != fuente["id"])
+    alguna_vez = any("lectura" in estado["fuentes"].get(i, {}) for i in suyas)
+    return suyas if "antirobots" in motivo or (otro_no and not alguna_vez) else [fuente["id"]]
+
+
+def _aparta(fuente: dict, motivo: str, definitivo: bool, config: dict, estado: dict, ahora: datetime, lugar: str) -> None:
+    ids = _alcanza(fuente, motivo, config, estado)
+    if definitivo:
+        _detiene(ids, motivo, estado, ahora)
+    else:
+        _espera_al_peru(ids, motivo, estado, ahora, lugar)
+
+
+def desde_el_peru(config: dict, estado: dict, ahora: datetime) -> None:
+    """Aplica lo que alguien probó una vez desde el Perú y escribió en ``desde_peru``. Solo cuenta lo posterior al rechazo de la nube y
+    con el mismo nombre: con otro, no se sabría si la causa es el lugar o el nombre."""
+    for x in config["desde_peru"]:
+        no = estado["por_probar"].get(x["id"])
+        if not no or x["nombre"] != no["nombre"] or desde_iso(x["hora"]) < desde_iso(no["hora"]):
+            continue
+        if x["rechaza"]:
+            _detiene([x["id"]], f"{no['motivo']} desde {no['lugar']} y {x['motivo']} desde el Perú", estado, ahora)
+        else:
+            no["contesta_en_peru"] = x["hora"]
 
 
 def _servidor(fuente: dict) -> str:
@@ -318,7 +358,7 @@ def _servidor(fuente: dict) -> str:
 
 def nuevo_estado(config: dict, ahora: datetime) -> dict:
     return {"esquema": "vigilancia-estado/1", "inicio": iso(ahora), "fin": iso(ahora + timedelta(days=config["dias"])), "ronda": "",
-            "aviso": config["aviso_conocido"], "fuentes": {}, "detenidas": {}}
+            "aviso": config["aviso_conocido"], "fuentes": {}, "detenidas": {}, "por_probar": {}}
 
 
 def le_toca(estado: dict, ahora: datetime) -> bool:
@@ -326,8 +366,13 @@ def le_toca(estado: dict, ahora: datetime) -> bool:
     return iso(ahora)[:13] != estado["ronda"] and ahora < desde_iso(estado["fin"])
 
 
+def _espera_su_dia(fuente: dict, estado: dict, ahora: datetime) -> bool:
+    no = estado["por_probar"].get(fuente["id"])
+    return bool(no) and horas(iso(ahora), no["ultima"]) < OTRA_VEZ_H
+
+
 def _que_pedir(fuente: dict, estado: dict, ahora: datetime, callados: set[str]) -> Optional[str]:
-    if fuente["id"] in estado["detenidas"] or _servidor(fuente) in callados:
+    if fuente["id"] in estado["detenidas"] or _servidor(fuente) in callados or _espera_su_dia(fuente, estado, ahora):
         return None
     return direccion(fuente, estado, ahora)
 
@@ -336,9 +381,23 @@ def _campos_nuevos(lectura: Optional[dict], previo: dict) -> set[str]:
     return set((lectura or {}).get("campos", ())) - set(previo.get("campos", ()))
 
 
-def ronda(config: dict, estado: dict, ahora: datetime, pedir: Callable[[str, dict], Respuesta]) -> tuple[list[dict], dict[str, dict]]:
+def _escucha(fuente: dict, r: Respuesta, leido: tuple, config: dict, estado: dict, ahora: datetime, lugar: str) -> bool:
+    """Si ya no hay que pedirle nada a ese servidor en esta ronda: dijo que no, o que son muchos pedidos."""
+    lectura, clase, _ = leido
+    if lectura is not None:
+        estado["por_probar"].pop(fuente["id"], None)
+        return False
+    motivo, definitivo = negativa(r, clase)
+    if motivo:
+        _aparta(fuente, motivo, definitivo, config, estado, ahora, lugar)
+    return bool(motivo) or r.estado == 429
+
+
+def ronda(config: dict, estado: dict, ahora: datetime, pedir: Callable[[str, dict], Respuesta],
+          lugar: str = "la nube") -> tuple[list[dict], dict[str, dict]]:
     """Pide una vez cada fuente que sigue en pie, las de hoy primero. Cambia ``estado``. Devuelve las filas y la ``muestra`` de cada
     capa cuyos campos no se conocían, para revisarla a mano."""
+    desde_el_peru(config, estado, ahora)
     filas, muestras, leidas, callados = [], {}, {}, set()
     for fuente in sorted(config["fuentes"], key=lambda f: f["rol"] != "base"):
         url = _que_pedir(fuente, estado, ahora, callados)
@@ -348,12 +407,9 @@ def ronda(config: dict, estado: dict, ahora: datetime, pedir: Callable[[str, dic
         r = pedir(url, condicional(previo) if "aviso" not in fuente else {})
         leido = _lee(fuente, r, previo, ahora)
         leidas[fuente["id"]] = lectura = _recuerda(fuente, r, leido[0], estado, ahora)
-        filas.append(_anota(fuente, r, leido, leidas.get(fuente.get("base", "")), ahora))
-        motivo = negativa(r, leido[1]) if leido[0] is None else ""
-        if motivo:
-            _detiene(fuente, motivo, leido[1], config, estado, ahora)
-        if motivo or r.estado == 429:
-            callados.add(_servidor(fuente))  # dijo que no, o que son muchos pedidos: nada más de ese servidor en esta ronda
+        filas.append(_anota(fuente, r, leido, leidas.get(fuente.get("base", "")), ahora, lugar))
+        if _escucha(fuente, r, leido, config, estado, ahora, lugar):
+            callados.add(_servidor(fuente))
         if _campos_nuevos(lectura, previo):
             muestras[fuente["id"]] = muestra(r.cuerpo)
     estado["ronda"] = iso(ahora)[:13]
@@ -423,11 +479,21 @@ def _criterio(nombre: str, umbral: float, fuente: dict, lima: tuple[dict, dict],
     return {"criterio": nombre, "umbral": umbral, "medido": medidos[0], "cumple": dicho, "duda": duda}
 
 
+def _apartada(quien: Optional[str], estado: dict) -> str:
+    """Por qué no se le está pidiendo cada hora, o vacío."""
+    if no := estado["detenidas"].get(quien):
+        return f"detenida: {no['motivo']}"
+    if no := estado["por_probar"].get(quien):
+        que = "contesta desde el Perú" if "contesta_en_peru" in no else "falta probar desde el Perú"
+        return f"{que}: {no['motivo']} desde {no['lugar']}"
+    return ""
+
+
 def _veredicto(fuente: dict, estado: dict, pedidas: int, minimo: int, dichos: list[Optional[bool]]) -> str:
-    if fuente["id"] in estado["detenidas"]:
-        return f"detenida: {estado['detenidas'][fuente['id']]['motivo']}"
-    if fuente.get("base") in estado["detenidas"]:
-        return f"sin comparación: la de hoy se detuvo ({estado['detenidas'][fuente['base']]['motivo']})"
+    if suya := _apartada(fuente["id"], estado):
+        return suya
+    if la_de_hoy := _apartada(fuente.get("base"), estado):
+        return f"sin comparación: la de hoy, {la_de_hoy}"
     if pedidas < minimo:
         return "faltan datos"
     if False in dichos:
@@ -451,13 +517,17 @@ def resumen(config: dict, estado: dict, filas: list[dict]) -> list[dict]:
     return out
 
 
-def de_hoy_detenidas(config: dict, estado: dict, ahora: datetime) -> list[str]:
-    """Las fuentes de hoy que dijeron que no en el último día, cada una con las candidatas que se quedan sin comparación."""
+def por_avisar(config: dict, estado: dict, ahora: datetime) -> list[str]:
+    """Lo que del último día espera a una persona: las que hay que probar desde el Perú y las de hoy que se detuvieron, con las
+    candidatas que se quedan sin comparación."""
     def reciente(f: dict) -> bool:
-        no = estado["detenidas"].get(f["id"])
+        no = estado["por_probar"].get(f["id"]) or (estado["detenidas"].get(f["id"]) if f["rol"] == "base" else None)
         return bool(no) and horas(iso(ahora), no["hora"]) < 24
-    return [f"{f['id']} ({estado['detenidas'][f['id']]['motivo']}): " + ", ".join(c["id"] for c in config["fuentes"] if c.get("base") == f["id"])
-            for f in config["fuentes"] if f["rol"] == "base" and reciente(f)]
+
+    def sin_comparar(f: dict) -> str:
+        suyas = ", ".join(c["id"] for c in config["fuentes"] if c.get("base") == f["id"])
+        return f". Se quedan sin comparación: {suyas}" if suyas else ""
+    return [f"{f['id']}, {_apartada(f['id'], estado)}{sin_comparar(f)}" for f in config["fuentes"] if reciente(f)]
 
 
 def en_tabla(estado: dict, fuentes: list[dict]) -> str:

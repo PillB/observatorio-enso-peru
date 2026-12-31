@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from enso import vigilancia as V
+from enso.nombre import UA
 from enso.tablero.ext_base import iso
 
 FIX = Path(__file__).parent / "fixtures"
@@ -198,34 +199,102 @@ def test_un_fallo_se_anota_sin_inventar_datos_y_no_detiene_la_fuente():
 
 
 @pytest.mark.parametrize("respuesta, motivo", [
-    (V.Respuesta(403, b"Forbidden"), "HTTP 403"), (V.Respuesta(401, b""), "HTTP 401"), (V.Respuesta(451, b""), "HTTP 451"),
+    (V.Respuesta(401, b""), "contestó que no está autorizado"), (V.Respuesta(407, b""), "contestó que no está autorizado"),
+    (V.Respuesta(403, b"Usuario no autorizado"), "contestó que no está autorizado"),
     (ok(b"<html><body>Usuario no autorizado</body></html>", "text/html"), "contestó que no está autorizado"),
-    (V.Respuesta(200, b"<h1>Access denied</h1>", {"content-type": "text/html"}), "contestó que no está autorizado"),
     (V.Respuesta(500, b"Usuario no autorizado"), "contestó que no está autorizado"),
     (V.Respuesta(negada="su robots.txt lo prohíbe"), "su robots.txt lo prohíbe")])
-def test_una_negativa_termina_la_vigilancia_de_esa_fuente_y_queda_anotada(respuesta, motivo):
+def test_un_no_definitivo_termina_la_vigilancia_de_esa_fuente_y_queda_anotado(respuesta, motivo):
     filas, estado, _, _ = una_ronda({"rios-pronostico": respuesta})
+    assert estado["por_probar"] == {}
     assert estado["detenidas"] == {"rios-pronostico": {"hora": "2026-12-24T15:00:00Z", "motivo": motivo}}
     assert filas["rios-pronostico"]["contesta"] is False
     otra = una_ronda({}, estado, AHORA + timedelta(hours=1))[0]
     assert "rios-pronostico" not in otra and "rayos-observados" in otra      # siguen las otras, nunca la que dijo que no
 
 
+RECHAZO = {"rios-pronostico": V.Respuesta(403, b"Forbidden")}
+
+
+@pytest.mark.parametrize("respuesta, motivo", [
+    (V.Respuesta(403, b"Forbidden"), "HTTP 403"), (V.Respuesta(451, b""), "HTTP 451"),
+    (V.Respuesta(200, b"<h1>Access denied</h1>", {"content-type": "text/html"}), "contestó que no permite el acceso")])
+def test_un_rechazo_visto_solo_desde_la_nube_no_termina_la_vigilancia(respuesta, motivo):
+    """OSINERGMIN se dio por perdida por un 403 cuya causa era el nombre del programa, no el lugar."""
+    filas, estado, _, _ = una_ronda({"rios-pronostico": respuesta})
+    assert estado["detenidas"] == {} and filas["rios-pronostico"]["contesta"] is False
+    assert estado["por_probar"] == {"rios-pronostico": {"hora": iso(AHORA), "ultima": iso(AHORA), "motivo": motivo, "lugar": "la nube", "nombre": UA}}
+    assert veredicto("rios-pronostico", [], estado) == f"falta probar desde el Perú: {motivo} desde la nube"
+
+
+def _horas_en_que_se_pide(estado: dict, cuantas: int) -> list[int]:
+    return [h for h in range(cuantas) if "rios-pronostico" in una_ronda(RECHAZO, estado, AHORA + timedelta(hours=h))[0]]
+
+
+def test_a_la_que_rechaza_se_le_pide_una_vez_al_dia_y_si_contesta_vuelve_a_cada_hora():
+    estado = V.nuevo_estado(CONFIG, AHORA)
+    assert _horas_en_que_se_pide(estado, 60) == [0, 24, 48]
+    assert estado["por_probar"]["rios-pronostico"]["hora"] == iso(AHORA)       # la primera vez: desde ahí cuenta el aviso
+    for h in (72, 73):
+        assert una_ronda({"rios-pronostico": ok(capa(({"a": 1}, None)))}, estado, AHORA + timedelta(hours=h))[0]["rios-pronostico"]["contesta"]
+        assert estado["por_probar"] == {}
+
+
+def _tras_probar_en_el_peru(**cambios) -> dict:
+    """El estado una hora después de un rechazo desde la nube, con una prueba desde el Perú escrita en la lista."""
+    estado = una_ronda(RECHAZO)[1]
+    prueba = {"id": "rios-pronostico", "hora": iso(AHORA + timedelta(minutes=30)), "nombre": UA, "rechaza": True, "motivo": "HTTP 403"}
+    V.desde_el_peru({**CONFIG, "desde_peru": [{**prueba, **cambios}]}, estado, AHORA + timedelta(hours=1))
+    return estado
+
+
+def test_si_tambien_rechaza_desde_el_peru_se_detiene():
+    estado = _tras_probar_en_el_peru()
+    motivo = "HTTP 403 desde la nube y HTTP 403 desde el Perú"
+    assert estado["detenidas"] == {"rios-pronostico": {"hora": iso(AHORA + timedelta(hours=1)), "motivo": motivo}} and estado["por_probar"] == {}
+
+
+@pytest.mark.parametrize("cambios", [{"nombre": "curl/8"}, {"hora": iso(AHORA - timedelta(hours=1))}, {"id": "rayos-observados"}])
+def test_una_prueba_con_otro_nombre_de_antes_o_de_otra_fuente_no_cuenta(cambios):
+    estado = _tras_probar_en_el_peru(**cambios)
+    assert estado["detenidas"] == {} and veredicto("rios-pronostico", [], estado).startswith("falta probar desde el Perú")
+
+
+def test_si_desde_el_peru_contesta_se_dice_y_no_se_detiene():
+    estado = _tras_probar_en_el_peru(rechaza=False)
+    assert estado["detenidas"] == {} and veredicto("rios-pronostico", [], estado) == "contesta desde el Perú: HTTP 403 desde la nube"
+
+
+def test_lo_probado_desde_el_peru_se_aplica_en_la_ronda_y_nombra_fuentes_de_la_lista():
+    estado = una_ronda(RECHAZO)[1]
+    prueba = {"id": "rios-pronostico", "hora": iso(AHORA), "nombre": UA, "rechaza": True, "motivo": "HTTP 403"}
+    V.ronda({**CONFIG, "desde_peru": [prueba]}, estado, AHORA + timedelta(hours=1), pedidor({})[0])
+    assert set(estado["detenidas"]) == {"rios-pronostico"}
+    assert all(set(x) == set(prueba) and x["id"] in FUENTES for x in CONFIG["desde_peru"])
+
+
 @pytest.mark.parametrize("cuerpo", [b"<h1>403 Forbidden</h1> upstream", b"Access denied for user 'geo'"])
 def test_un_servidor_caido_no_es_un_servidor_que_dice_que_no(cuerpo):
     filas, estado, _, _ = una_ronda({"rios-pronostico": V.Respuesta(502, cuerpo)})
-    assert filas["rios-pronostico"]["contesta"] is False and estado["detenidas"] == {}
+    assert filas["rios-pronostico"]["contesta"] is False and estado["detenidas"] == estado["por_probar"] == {}
 
 
-@pytest.mark.parametrize("ya_leyo, detenidas", [(False, 12), (True, 2)])
-def test_dos_negativas_de_un_servidor_que_nunca_dejo_leer_nada_lo_detienen_entero(ya_leyo, detenidas):
+@pytest.mark.parametrize("ya_leyo, codigo, donde", [
+    (False, 401, "detenidas"), (True, 401, "detenidas"), (False, 403, "por_probar"), (True, 403, "por_probar")])
+def test_dos_negativas_de_un_servidor_que_nunca_dejo_leer_nada_valen_por_todo_el_servidor(ya_leyo, codigo, donde):
     estado = V.nuevo_estado(CONFIG, AHORA)
     if ya_leyo:
         una_ronda({"rayos-observados": ok(capa(({"a": 1}, None)))}, estado, AHORA - timedelta(hours=1))
     pedidos = [p for h in range(6) for p in una_ronda(
-        {i: V.Respuesta(403) for i, f in FUENTES.items() if "senamhi" in f.get("url", "senamhi")}, estado, AHORA + timedelta(hours=h))[2]
+        {i: V.Respuesta(codigo) for i, f in FUENTES.items() if "senamhi" in f.get("url", "senamhi")}, estado, AHORA + timedelta(hours=h))[2]
         if "senamhi" in p[1]]
-    assert (len(pedidos), len(estado["detenidas"])) == ((2, 12) if not ya_leyo else (6, 6))
+    assert (len(pedidos), len(estado[donde])) == ((2, 12) if not ya_leyo else (6, 6))
+
+
+def test_la_que_ya_se_detuvo_no_vuelve_a_quedar_por_probar():
+    estado = una_ronda({"rios-estaciones": V.Respuesta(401)})[1]
+    una_ronda(RECHAZO, estado, AHORA + timedelta(hours=1))
+    assert set(estado["detenidas"]) == {"rios-estaciones"} and len(estado["por_probar"]) == 11 and "rios-estaciones" not in estado["por_probar"]
 
 
 def test_tras_una_negativa_no_se_le_pide_nada_mas_a_ese_servidor_en_esa_ronda():
@@ -239,12 +308,14 @@ def test_una_verificacion_antirobots_detiene_todo_lo_de_ese_servidor():
     _, estado, _, _ = una_ronda({"rios-estaciones": reto})
     suyas = {i for i, f in FUENTES.items() if "senamhi" in f.get("url", "senamhi")}
     assert set(estado["detenidas"]) == suyas and len(suyas) == 12
-    assert estado["detenidas"]["aviso-lluvia"]["motivo"] == "verificación antirobots"
+    assert estado["detenidas"]["aviso-lluvia"]["motivo"] == "verificación antirobots" and estado["por_probar"] == {}
+    en_robots = una_ronda({"rios-estaciones": V.Respuesta(negada="verificación antirobots en lugar de su robots.txt")})[1]
+    assert set(en_robots["detenidas"]) == suyas
 
 
 def test_demasiados_pedidos_calla_al_servidor_esa_ronda_sin_darlo_por_negado():
     _, estado, pedidos, _ = una_ronda({"quebradas-via-nacional": V.Respuesta(429, b"")})
-    assert estado["detenidas"] == {}
+    assert estado["detenidas"] == estado["por_probar"] == {}
     assert [p[0] for p in pedidos if "senamhi" in p[1]] == ["quebradas-via-nacional"]
 
 
@@ -441,11 +512,15 @@ def test_el_atraso_tambien_duda_solo_si_una_de_las_dos_no_dice_su_zona():
 
 def test_si_se_detiene_la_de_hoy_sus_candidatas_lo_dicen_y_se_avisa_ese_mismo_dia():
     estado = V.nuevo_estado(CONFIG, AHORA)
-    estado["detenidas"] = {"quebradas-via-nacional": {"hora": iso(AHORA), "motivo": "HTTP 403"}, "rayos-observados": {"hora": iso(AHORA), "motivo": "x"}}
-    assert veredicto("vias-vecinales", BASE + serie("vias-vecinales"), estado) == "sin comparación: la de hoy se detuvo (HTTP 403)"
-    aviso = ["quebradas-via-nacional (HTTP 403): vias-departamentales, vias-vecinales, pueblos-expuestos, colegios-expuestos"]
-    assert V.de_hoy_detenidas(CONFIG, estado, AHORA + timedelta(hours=23)) == aviso
-    assert V.de_hoy_detenidas(CONFIG, estado, AHORA + timedelta(hours=24)) == []
+    estado["detenidas"] = {"quebradas-via-nacional": {"hora": iso(AHORA), "motivo": "no"}, "rayos-observados": {"hora": iso(AHORA), "motivo": "x"}}
+    assert veredicto("vias-vecinales", BASE + serie("vias-vecinales"), estado) == "sin comparación: la de hoy, detenida: no"
+    aviso = ["quebradas-via-nacional, detenida: no. Se quedan sin comparación: vias-departamentales, vias-vecinales, pueblos-expuestos, colegios-expuestos"]
+    assert V.por_avisar(CONFIG, estado, AHORA + timedelta(hours=23)) == aviso
+    assert V.por_avisar(CONFIG, estado, AHORA + timedelta(hours=24)) == []
+
+
+def test_una_candidata_por_probar_desde_el_peru_tambien_se_avisa():
+    assert V.por_avisar(CONFIG, una_ronda(RECHAZO)[1], AHORA) == ["rios-pronostico, falta probar desde el Perú: HTTP 403 desde la nube"]
 
 
 def test_la_diferencia_con_la_de_hoy_se_mide_en_puntos():

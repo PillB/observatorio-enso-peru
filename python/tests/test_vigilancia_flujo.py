@@ -18,7 +18,7 @@ import pytest
 import yaml
 
 from enso import vigilancia as V
-from enso.fetch import UA
+from enso.nombre import UA
 from enso.reach import Robots
 from tools import vigila_fuentes as T
 
@@ -32,6 +32,7 @@ SIN_REGLAS = httpx.Response(404)
 @pytest.fixture(autouse=True)
 def sin_pausas(monkeypatch):
     esperas = []
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setattr("enso.reach.time.sleep", esperas.append)
     return esperas
 
@@ -161,13 +162,16 @@ def test_con_rondas_y_sin_su_estado_no_se_empieza_otra_vigilancia(tmp_path):
     assert len(T.lee_filas(tmp_path)) == 18
 
 
-def test_si_una_fuente_de_hoy_dice_que_no_la_corrida_sale_mal_ese_dia(tmp_path, capsys):
+def test_si_una_fuente_dice_que_no_la_corrida_sale_mal_ese_dia(tmp_path, capsys):
     assert T.avisa(tmp_path, CONFIG, AHORA) == 0                                    # todavía no empieza
     T.corre_ronda(tmp_path, CONFIG, AHORA, lambda u, c: V.Respuesta(403) if "vial_nacional" in u else V.Respuesta(500))
     assert T.avisa(tmp_path, CONFIG, AHORA + timedelta(hours=1)) == 1
-    assert capsys.readouterr().out.startswith("::error::Se detuvo una fuente de hoy") and T.avisa(tmp_path, CONFIG, AHORA + timedelta(days=1)) == 0
+    assert capsys.readouterr().out == (
+        "::error::Una fuente dijo que no: quebradas-via-nacional, falta probar desde el Perú: HTTP 403 desde la nube. Se quedan sin comparación: "
+        "vias-departamentales, vias-vecinales, pueblos-expuestos, colegios-expuestos\n")
+    assert T.avisa(tmp_path, CONFIG, AHORA + timedelta(days=1)) == 0
     pasos = [p.get("name") for p in FLUJO["jobs"]["ronda"]["steps"]]
-    assert pasos[-3:] == ["Dos rondas", "Guardar el archivo", "Avisar si se detuvo una fuente de hoy"]
+    assert pasos[-3:] == ["Dos rondas", "Guardar el archivo", "Avisar si una fuente dijo que no"]
 
 
 def test_lo_que_escribe_la_fuente_no_es_una_orden_para_github():
@@ -296,3 +300,12 @@ def test_si_no_se_puede_subir_la_corrida_falla_y_lo_dice(remoto, tmp_path):
     gancho.chmod(0o755)
     r = _hora(remoto, tmp_path / "h", AHORA)
     assert r.returncode == 1 and "::error::No se pudo subir a data-vigilancia" in r.stdout and "llave" not in r.stdout + r.stderr
+
+
+@pytest.mark.parametrize("en_github, lugar", [("true", "la nube"), ("", "otra computadora")])
+def test_cada_medicion_dice_desde_donde_y_con_que_nombre_se_pidio(tmp_path, monkeypatch, en_github, lugar):
+    monkeypatch.setenv("GITHUB_ACTIONS", en_github)
+    T.corre_ronda(tmp_path, CONFIG, AHORA, lambda u, c: V.Respuesta(403) if "vial_nacional" in u else V.Respuesta(500))
+    assert {(f["lugar"], f["nombre"]) for f in T.lee_filas(tmp_path)} == {(lugar, UA)}
+    guardado = json.loads((tmp_path / "resumen.json").read_text(encoding="utf-8"))["por_probar"]["quebradas-via-nacional"]
+    assert (guardado["lugar"], guardado["nombre"]) == (lugar, UA)

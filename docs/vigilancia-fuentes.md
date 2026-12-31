@@ -41,8 +41,9 @@ cada diez mediciones.
   Aunque contesten, falta encontrar sus datos y leer sus condiciones.
 - **La SUTRAN no está:** su servicio ya se negó.
 
-El veredicto es uno de seis: «como la de hoy», «contesta; faltan sus datos», «no alcanza», «faltan datos», «sin comparación», cuando la que
-se detuvo es la fuente de hoy, o «detenida», con el motivo.
+El veredicto es uno de siete: «como la de hoy», «contesta; faltan sus datos», «no alcanza», «faltan datos», «sin comparación», cuando la que
+se detuvo es la fuente de hoy, «detenida», con el motivo, o «falta probar desde el Perú», que pasa a «contesta desde el Perú» si allá
+contestó.
 
 ## Qué se anota en cada medición
 
@@ -53,6 +54,7 @@ Una línea por fuente y por hora en `rondas/AAAA-MM-DD.jsonl`, en la rama `data-
 | `contesta`, `estado`, `clase`, `motivo` | Si llegó un dato que se pudo leer, el código HTTP, la clase de falla (las de `enso/reach.py`) y por qué |
 | `fecha`, `desde`, `edad_h` | La fecha más nueva y la más vieja que traen los datos, y cuántas horas tiene la más nueva |
 | `filas`, `bytes`, `ms`, `huella` | Cuántas filas declara, cuánto pesó, cuánto tardó y una marca para notar si cambió |
+| `lugar`, `nombre` | Desde dónde se pidió y con qué nombre |
 | `sin_zona`, `duda_base_h` | Si la fecha es una hora que no dice su zona, y cuántas horas más de atraso serían si fuera UTC |
 | `atraso_base_h`, `filas_mas_que_base`, `cobertura` | En qué se aparta de la fuente de hoy, medida en la misma ronda |
 
@@ -68,15 +70,37 @@ cómo escribe las fechas. Los demás valores no se guardan: la rama es pública 
 - **Cuánto:** hasta 23 pedidos por hora: 18 a las fuentes y el `robots.txt` de cada uno de los cinco servidores. De ellos, 13 van al SENAMHI, con
   al menos un segundo entre uno y otro. Donde se puede, se piden pocas filas o solo lo que
   cambió. Ninguna respuesta pasa de 8 MB.
-- **Con qué nombre:** el del observatorio, y con las reglas de `robots.txt` del resto del proyecto ([catalogo-fuentes](catalogo-fuentes.md)).
+- **Con qué nombre:** el del proyecto, siempre el mismo (`python/enso/nombre.py`), y con las reglas de `robots.txt` del resto del proyecto ([catalogo-fuentes](catalogo-fuentes.md)).
   Sin claves ni cuentas.
-- **Si dicen que no:** un 401, 403, 407 o 451, un «no autorizado», una verificación antirobots o, en la NASA y el USGS, un `robots.txt` que lo
-  prohíbe terminan la vigilancia de esa fuente. En los servidores del Estado peruano `robots.txt` no decide.
-  Queda anotado en `estado.json` y no se busca otra ruta.
-  Una verificación detiene a todas las de ese servidor, y también el segundo «no» de un servidor que nunca dejó leer nada. Un servidor
-  caído (5xx) que copia un «Forbidden» no es un «no».
-- **Si la que dice que no es una fuente de hoy**, tampoco se le vuelve a pedir, y sus candidatas se quedan sin comparación: son cuatro en el caso
-  de la vía nacional. Durante ese día las corridas salen mal, para que el vigilante abra un issue y se decida si conviene empezar de nuevo.
+- **Un «no» definitivo** termina la vigilancia de esa fuente: un «no autorizado» (también un 401 o un 407), una verificación antirobots o, en la
+  NASA y el USGS, un `robots.txt` que lo prohíbe. En los servidores del Estado peruano `robots.txt` no decide. Queda en `detenidas`, en
+  `estado.json`, y no se busca otra ruta.
+- **Un rechazo que no dice más** (403, 451 o «Forbidden») visto solo desde la nube no la termina: puede ser por el lugar. Queda en `por_probar`,
+  con el lugar, el nombre y la hora, y se le vuelve a pedir una vez al día, desde el mismo lugar y con el mismo nombre. Si contesta, vuelve
+  a medirse cada hora.
+- **Cuándo se cuenta por todo el servidor:** una verificación antirobots, y el segundo «no» de un servidor que nunca dejó leer nada. Un
+  servidor caído (5xx) que copia un «Forbidden» no es un «no».
+- **Ese día se avisa:** las corridas salen mal, para que el vigilante abra un issue. Si es una fuente de hoy, sus candidatas se quedan sin
+  comparación mientras tanto: son cuatro en el caso de la vía nacional.
+
+### Probar una vez desde el Perú
+
+Lo hace una persona, o Claude con su permiso, desde una computadora en el Perú: un solo pedido, con el mismo nombre y la dirección que está en
+`fuentes.json`. Es la regla de «When a source refuses us», en [AGENT.md](../AGENT.md).
+
+```bash
+curl -s -A "proyecto-datos-abiertos/1.0 (programa automatico)" -w "\n%{http_code}\n" "DIRECCIÓN" | tail -c 400
+```
+
+El resultado se escribe en `desde_peru`, en `fuentes.json`, con otro PR, y la ronda siguiente lo aplica:
+
+```json
+{"id": "rios-pronostico", "hora": "2027-01-04T15:00:00Z", "nombre": "proyecto-datos-abiertos/1.0 (programa automatico)", "rechaza": true, "motivo": "HTTP 403"}
+```
+
+- `rechaza: true` la detiene: ya dijo que no desde los dos lugares y con el mismo nombre. También si allá pide comprobar que no es un robot.
+- `rechaza: false` la deja en «contesta desde el Perú». Esta vigilancia corre en la nube y no la mide desde allá: sirve para decidir por dónde leerla.
+- Una prueba con otro nombre, o anterior al rechazo de la nube, no cuenta.
 
 ## Empezar, detener y terminar
 
@@ -108,7 +132,7 @@ horas de la primera ronda, y otra vez al día siguiente, con 24 rondas. Lo que e
 | Cuántas filas y cuántas en el Perú | `filas`, `cobertura` | Cero filas con un aviso vigente, o casi ninguna en el Perú, se busca por qué ese mismo día |
 | La muestra alcanza la fila más nueva | `filas` mayor que las que se piden (`maxFeatures`) y una `fecha` vieja o que no avanza | Las primeras filas pueden ser las más viejas: se pide el orden por fecha, ya con el nombre del campo, en una fuente con `id` nuevo |
 | Los nombres de los campos | `campos` en `muestras/` | Si alguno es de una persona (nombre, teléfono, correo), se anota: esa capa no se usará con esos campos |
-| Ninguna detenida | `estado.json`, `detenidas` | La que dijo que no se queda así. Si es una fuente de hoy, se decide si se empieza de nuevo |
+| Ninguna detenida ni por probar | `estado.json`, `detenidas` y `por_probar` | La detenida se queda así; si es una de hoy, se decide si se empieza de nuevo. La que está por probar se prueba una vez desde el Perú |
 
 Un error de la lista se corrige con otro PR, y la fuente corregida lleva un `id` nuevo para no mezclar sus mediciones con las del error. Con las 250
 rondas que se piden, hay tres días y medio para corregirla. Los criterios no cambian.

@@ -113,6 +113,6 @@ jobs:
           done
           echo "::error::No se pudo subir a data-vigilancia tras tres intentos."
           exit 1
-      - name: Avisar si se detuvo una fuente de hoy
+      - name: Avisar si una fuente dijo que no
         working-directory: python
         run: python -m tools.vigila_fuentes aviso --archivo "$RUNNER_TEMP/vigilancia"

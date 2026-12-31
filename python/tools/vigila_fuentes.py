@@ -3,7 +3,7 @@
     python -m tools.vigila_fuentes ronda --archivo CARPETA     # pide cada fuente una vez, si esta hora no se midió
                                          --turnos 2            # y otra vez al empezar la hora siguiente
     python -m tools.vigila_fuentes resumen --archivo CARPETA   # rehace el resumen con lo ya medido, sin red
-    python -m tools.vigila_fuentes aviso --archivo CARPETA     # falla si una fuente de hoy dijo que no en el último día
+    python -m tools.vigila_fuentes aviso --archivo CARPETA     # falla si en el último día una fuente dijo que no y alguien tiene que verlo
 
 ``CARPETA`` es la rama ``data-vigilancia``: ``estado.json``, ``rondas/AAAA-MM-DD.jsonl``, ``resumen.json``, ``resumen.md`` y
 ``muestras/``. La primera ronda empieza a contar los 14 días; después del último, ``ronda`` no pide nada.
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -21,11 +22,12 @@ from typing import Callable, Optional
 import httpx
 
 from enso.disco import escribe
-from enso.fetch import UA, ssl_context
+from enso.fetch import ssl_context
+from enso.nombre import UA
 from enso.reach import Robots, get_checked
 from enso.registry import ROOT
 from enso.tablero.ext_base import UTC, desde_iso
-from enso.vigilancia import Respuesta, de_hoy_detenidas, en_tabla, le_toca, nuevo_estado, resumen, ronda
+from enso.vigilancia import Respuesta, en_tabla, le_toca, nuevo_estado, por_avisar, resumen, ronda
 
 CONFIG = ROOT / "data/vigilancia/fuentes.json"
 #: Una fuente que de pronto manda más que esto no se termina de bajar.
@@ -94,7 +96,8 @@ def lee_filas(archivo: Path) -> list[dict]:
 def guarda_resumen(archivo: Path, config: dict, estado: dict) -> list[dict]:
     fuentes = resumen(config, estado, lee_filas(archivo))
     _escribe(archivo / "resumen.json", _json({"esquema": "vigilancia-resumen/1", "inicio": estado["inicio"], "fin": estado["fin"],
-                                              "ultima_ronda": estado["ronda"], "detenidas": estado["detenidas"], "fuentes": fuentes}))
+                                              "ultima_ronda": estado["ronda"], "detenidas": estado["detenidas"],
+                                              "por_probar": estado["por_probar"], "fuentes": fuentes}))
     _escribe(archivo / "resumen.md", en_tabla(estado, fuentes))
     return fuentes
 
@@ -110,11 +113,11 @@ def lee_estado(archivo: Path) -> Optional[dict]:
 
 
 def corre_ronda(archivo: Path, config: dict, ahora: datetime, pedir: Callable[[str, dict], Respuesta]) -> Optional[list[dict]]:
-    """Las filas de la ronda, o ``None`` si esta hora ya se midió o los 14 días terminaron."""
+    """Las filas de la ronda, o ``None`` si esta hora ya se midió o los 14 días terminaron. Cada una lleva desde dónde se pidió."""
     estado = lee_estado(archivo) or nuevo_estado(config, ahora)
     if not le_toca(estado, ahora):
         return None
-    filas, muestras = ronda(config, estado, ahora, pedir)
+    filas, muestras = ronda(config, estado, ahora, pedir, "la nube" if os.environ.get("GITHUB_ACTIONS") else "otra computadora")
     dia = archivo / "rondas" / f"{ahora:%Y-%m-%d}.jsonl"
     antes = dia.read_text(encoding="utf-8") if dia.exists() else ""
     _escribe(dia, antes + "".join(json.dumps(f, ensure_ascii=False, sort_keys=True) + "\n" for f in filas))
@@ -131,12 +134,12 @@ def terminada(archivo: Path, ahora: datetime) -> bool:
 
 
 def avisa(archivo: Path, config: dict, ahora: datetime) -> int:
-    """1 si una fuente de hoy dijo que no hace menos de un día: la corrida sale mal, el vigilante abre un issue y alguien decide ese
-    mismo día si vale la pena seguir, en vez de descubrirlo a las dos semanas."""
-    detenidas = de_hoy_detenidas(config, lee_estado(archivo) or nuevo_estado(config, ahora), ahora)
-    for d in detenidas:
-        print(f"::error::Se detuvo una fuente de hoy y sus candidatas se quedan sin comparación: {d}")
-    return int(bool(detenidas))
+    """1 si hace menos de un día una fuente quedó por probar desde el Perú, o se detuvo una de hoy: la corrida sale mal, el vigilante
+    abre un issue y alguien lo ve ese mismo día, en vez de descubrirlo a las dos semanas."""
+    pendientes = por_avisar(config, lee_estado(archivo) or nuevo_estado(config, ahora), ahora)
+    for d in pendientes:
+        print(f"::error::Una fuente dijo que no: {d}")
+    return int(bool(pendientes))
 
 
 def una_ronda(archivo: Path, config: dict, ahora: datetime) -> Optional[list[dict]]:
