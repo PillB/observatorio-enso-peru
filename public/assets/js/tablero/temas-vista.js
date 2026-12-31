@@ -60,6 +60,7 @@ function luzDe({ id, semaforo: s, rango }) {
 const enPalabras = (texto) => html`<span class="tb-dice" aria-hidden="true">${texto}</span>`;
 const EN_ROJO = enPalabras(' en rojo');
 const peores = (s) => { const k = s ? peorAdentro(s) : 0; return k ? html`<strong class="tb-sem-dep">${luz(3, 'En rojo:', true)} ${k} dep.${EN_ROJO}</strong> ` : ''; };
+const esPersonalizado = (x) => Boolean(x.elegido || x.personalizado);
 const cifraObservada = (c) => c.observado || (c.unidad ? `${c.delta > 0 ? '+' : c.delta < 0 ? '−' : ''}${fmtNumber(Math.abs(c.delta), 1)}${c.unidad === ' %' ? ' %' : ' pp'}` : '');
 /** Subió o bajó desde la lectura anterior. La flecha dice hacia dónde va el número y el color, qué tan grande es lo que empeora: gris, ámbar o rojo; verde si mejora (umbrales.js). Va fuera del flujo:
  * con marca o sin ella, nada cambia de sitio. */
@@ -67,13 +68,13 @@ function marca(x, ahora) {
   const g = x.hay && !x.viejo && giro(x.cambio, ahora);
   if (!g) return '';
   const { grado, dice } = gradoDe(x, g.tono), todo = [g.dice, dice].filter(Boolean).join('; ');
-  return html`<span class="tb-giro tb-giro-${g.tono} tb-giro-${grado}" role="img" aria-label="${todo}" title="${todo}">${g.signo}${x.elegido && cifraObservada(x.cambio) ? html` <span class="tb-giro-cifra">${cifraObservada(x.cambio)}</span>` : ''}</span>`;
+  return html`<span class="tb-giro tb-giro-${g.tono} tb-giro-${grado}" role="img" aria-label="${todo}" title="${todo}">${g.signo}${esPersonalizado(x) && cifraObservada(x.cambio) ? html` <span class="tb-giro-cifra">${cifraObservada(x.cambio)}</span>` : ''}</span>`;
 }
 const sinPronostico = (detalle) => ({ breve: 'Pronóstico: datos insuficientes', detalle });
 /** Un pronóstico estadístico no es un aviso oficial ni cambia la bandera. Su unidad
  * es la misma de su serie; con una vista acumulada sigue diciendo «semana». */
 function textoPronostico(x, ahora) {
-  if (!x.elegido) return null;
+  if (!esPersonalizado(x)) return null;
   if (!x.seriePronostico) return sinPronostico('Sin historia comparable de esta medida para validar un pronóstico semanal. Se reevalúa al actualizar los datos.');
   const p = pronosticoSemanal(x.seriePronostico, ahora);
   if (p.falta) return sinPronostico(p.falta);
@@ -87,7 +88,7 @@ function vistaPronostico(x, ahora) {
 }
 /** Una enfermedad que ya lleva la semana y su cambio en un renglón: cuántos departamentos están en rojo va al pie del tema y en su ventana. */
 const sinSitio = (x) => Boolean(x.variacion || x.enSemana);
-const claseKpi = (x) => ['tb-kpi', x.fallecidos && 'tb-kpi-f', x.renglon && 'tb-kpi-r', x.boletin && 'tb-kpi-b', x.boletin && x.tramo && 'tb-kpi-t', x.desdeNov && 'tb-kpi-h', x.variacion && 'tb-kpi-pct', x.victimas && 'tb-kpi-v', x.elegido && 'tb-kpi-elegido'].filter(Boolean).join(' ');
+const claseKpi = (x) => ['tb-kpi', x.fallecidos && 'tb-kpi-f', x.renglon && 'tb-kpi-r', x.boletin && 'tb-kpi-b', x.boletin && x.tramo && 'tb-kpi-t', x.desdeNov && 'tb-kpi-h', x.variacion && 'tb-kpi-pct', x.victimas && 'tb-kpi-v', esPersonalizado(x) && 'tb-kpi-elegido'].filter(Boolean).join(' ');
 /** «Proy.» delante de lo que todavía no pasa; entero y con quién lo dice, al pasar el puntero, en su ventana y para un lector de pantalla. */
 const PROYECTA = { lluvia: 'aviso del SENAMHI', quebradas: 'aviso del SENAMHI' };
 const proyeccion = (x) => (x.certeza === 'ocurre' ? '' : `Proyección: ${PROYECTA[x.id] || { aviso: 'un aviso, todavía no pasa', modelo: 'la calcula un modelo' }[x.certeza]}`);
