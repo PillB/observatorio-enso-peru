@@ -60,7 +60,9 @@ import { gunzipSync } from 'node:zlib';
 import { afuera } from '../../../public/assets/js/tablero/modelo1.js';
 import { cincoTemas } from '../../../public/assets/js/tablero/temas.js';
 import { conNumeros } from '../../../public/assets/js/tablero/elegidos.js';
-import { tarjeta } from '../../../public/assets/js/tablero/temas-vista.js';
+import { tarjeta, listaDe } from '../../../public/assets/js/tablero/temas-vista.js';
+import { numeroPor } from '../../../public/assets/js/tablero/elegidos.js';
+import { conColorEn } from '../../../public/assets/js/tablero/periodo-temas.js';
 const real = JSON.parse(gunzipSync(readFileSync(new URL('../fixtures/tablero/periodo/externo-20261229.json.gz', import.meta.url))));
 const fechaReal = Date.parse('2026-12-29T16:00:00Z');
 const filas = afuera({ externo: real, interno: null, prospectiva: null }, fechaReal);
@@ -96,4 +98,14 @@ test('la elegibilidad se activa sola con nuevas semanas cerradas y vuelve a bloq
   assert.equal(listo.origenes, 4);
   assert.equal(listo.desde, '2026-12-27');
   assert.ok(pronosticoSemanal(semanal([...v.slice(0, 8), null, 21, 21, 21]), b).falta);
+});
+
+test('la ventana de detalle vuelve a calcular la misma proyección aun sin lista de lugares', () => {
+  const x = conColorEn(numeroPor('camas-uci-ocupacion', filas, []), filas, 'hoy');
+  const p = pronosticoSemanal(x.seriePronostico, fechaReal);
+  assert.ok(p.valor > 0 && p.valor <= 100, JSON.stringify(p));
+  const detalle = String(listaDe(x, filas, fechaReal));
+  assert.match(detalle, /tb-pronostico-detalle/);
+  assert.match(detalle, /MAE de validación/);
+  assert.match(detalle, /Próx\. sem\. ≈/);
 });
