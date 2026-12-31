@@ -21,7 +21,7 @@ const panel = (id, que, pie, dentro) => html`<section class="tb-panel com-ficha"
 // --- Un departamento ---------------------------------------------------------------------------------------------------------------
 
 function susPrecios(doc, c) {
-  const filas = PRODUCTOS.map((q) => { const x = precioDe(doc, q, c); return { celdas: x ? [NOMBRE[q], precio(x.v), ...susCambios(doc, q, c), cambio(contraElPais(doc, q, c)), fmtNumber(x.n)] : [NOMBRE[q], SIN, ...PLAZOS.map(() => SIN), SIN, `menos de ${doc.minimo}`] }; });
+  const filas = PRODUCTOS.map((q) => { const x = precioDe(doc, q, c); return { celdas: x ? [NOMBRE[q], precio(x.v), ...susCambios(doc, q, c), cambio(contraElPais(doc, q, c)), x.n === null ? SIN : fmtNumber(x.n)] : [NOMBRE[q], SIN, ...PLAZOS.map(() => SIN), SIN, `menos de ${doc.minimo}`] }; });
   return cuadro({ id: 'depto', nombre: `Precios de ${DEP_NAMES[c]}`, cab: [['Combustible'], ['Precio', 'soles'], ...cabeceras(doc), ['Frente al país'], ['Establecimientos', 'con precio']], filas });
 }
 function susProvincias(e) {
@@ -29,7 +29,7 @@ function susProvincias(e) {
   if (pide.periodo === 'temporada') return html`<p>Por provincia hay dato desde el 2 de diciembre. Elija otro periodo arriba.</p>`;
   if (!l.length) return html`<p>Ninguna provincia con ${doc.minimo} establecimientos o más en las dos fechas.</p>`;
   return html`<div class="com-dos">${bordes ? html`<div class="tb-mapa-caja">${mapaDepto(capaDepto(doc, q, depto, pide.periodo), depto, bordes)}</div>` : html`<p>${geo.faltan.has(depto) ? 'No llegó el mapa de sus provincias. La tabla está completa.' : 'Cargando el mapa…'}</p>`}
-    ${cuadro({ id: 'provincias', nombre: `Provincias de ${DEP_NAMES[depto]}`, cab: [['Provincia'], ['Cambio', DICE[pide.periodo]], ['Establecimientos']], filas: l.map((x) => ({ celdas: [PROVINCIA[x.c] ?? x.c, cambio(x.v), fmtNumber(x.n)] })) })}</div>`;
+    ${cuadro({ id: 'provincias', nombre: `Provincias de ${DEP_NAMES[depto]}`, cab: [['Provincia'], ['Cambio', DICE[pide.periodo]], ['Establecimientos']], filas: l.map((x) => ({ celdas: [PROVINCIA[x.c] ?? x.c, cambio(x.v), x.n === null ? SIN : fmtNumber(x.n)] })) })}</div>`;
 }
 export function departamento(e) {
   const { doc, depto, ahora, pide } = e, q = productoDe(e);

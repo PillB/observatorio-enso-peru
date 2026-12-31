@@ -35,9 +35,13 @@ export const precioDe = (doc, q, c) => precioEn(doc, q, c, corteDe(doc));
 export function cambioDe(doc, q, c, periodo) {
   const antes = precioEn(doc, q, c, baseDe(doc, periodo)), ahora = precioDe(doc, q, c);
   if (!antes || !ahora) return null;
-  return { v: Math.round(1000 * (ahora.v / antes.v - 1)) / 10, de: antes.v, a: ahora.v, n: Math.min(antes.n ?? ahora.n, ahora.n) };
+  const n = antes.n === null || ahora.n === null ? null : Math.min(antes.n, ahora.n);
+  return { v: Math.round(1000 * (ahora.v / antes.v - 1)) / 10, de: antes.v, a: ahora.v, n };
 }
-export const contraElPais = (doc, q, c) => { const x = precioDe(doc, q, c); return x && Math.round(1000 * (x.v / precioDe(doc, q, 'PE').v - 1)) / 10; };
+export function contraElPais(doc, q, c) {
+  const local = precioDe(doc, q, c), pais = precioDe(doc, q, 'PE');
+  return local && pais ? Math.round(1000 * (local.v / pais.v - 1)) / 10 : null;
+}
 
 const deMayor = (a, b) => b.v - a.v;
 /** Los departamentos de un combustible, del que más subió al que más bajó. */
@@ -63,14 +67,15 @@ export const TONO = [0, 1, 3, 5];
 export const nivel = (v, cortes) => cortes.filter((x) => v >= x).length;
 
 /** Qué va en un lugar del mapa: {valor, dice, v, nivel}, o null sin dato. */
+const conteo = (n) => n === null ? 'sin conteo de establecimientos' : `${n} establecimientos`;
 const PINTA = {
   cambio(doc, q, c, periodo) {
     const x = cambioDe(doc, q, c, periodo);
-    return x && { v: x.v, valor: pct(x.v, 1).replace('\u00a0%', ''), dice: `${pct(x.v, 1)}, de ${soles(x.de)} a ${soles(x.a)}, ${x.n} establecimientos`, cortes: CORTES[periodo] };
+    return x && { v: x.v, valor: pct(x.v, 1).replace('\u00a0%', ''), dice: `${pct(x.v, 1)}, de ${soles(x.de)} a ${soles(x.a)}, ${conteo(x.n)}`, cortes: CORTES[periodo] };
   },
   precio(doc, q, c) {
     const x = precioDe(doc, q, c), v = contraElPais(doc, q, c);
-    return x && { v, valor: soles(x.v).replace(/^S\/\s/, ''), dice: `${soles(x.v)}, ${pct(v, 1)} frente al país, ${x.n} establecimientos`, cortes: CORTES_PRECIO };
+    return x && v !== null && { v, valor: soles(x.v).replace(/^S\/\s/, ''), dice: `${soles(x.v)}, ${pct(v, 1)} frente al país, ${conteo(x.n)}`, cortes: CORTES_PRECIO };
   },
   todos(doc, q, c, periodo) {
     const l = enLugar(doc, c, periodo);
