@@ -126,7 +126,7 @@ def test_cada_ronda_deja_el_resumen_y_las_muestras(tmp_path):
     r = json.loads((tmp_path / "resumen.json").read_text(encoding="utf-8"))
     assert (r["inicio"], r["fin"], r["ultima_ronda"], len(r["fuentes"])) == ("2026-12-24T15:00:00Z", "2027-01-07T15:00:00Z", "2026-12-25T01", 13)
     assert "| Mapa de vías del MTC | 2 | 0.0 | faltan datos |" in (tmp_path / "resumen.md").read_text(encoding="utf-8")
-    assert json.loads((tmp_path / "muestras/vias-vecinales.json").read_text(encoding="utf-8")) == CAPA
+    assert json.loads((tmp_path / "muestras/vias-vecinales.json").read_text(encoding="utf-8")) == V.muestra(json.dumps(CAPA).encode())
 
 
 def test_despues_de_14_dias_no_se_pide_nada_y_la_carpeta_no_cambia(tmp_path):
@@ -146,10 +146,28 @@ def test_un_texto_que_utf8_no_puede_escribir_no_pierde_la_ronda(tmp_path):
     assert "a\ud800" in json.loads((tmp_path / "estado.json").read_text(encoding="utf-8"))["fuentes"]["vias-vecinales"]["campos"]
 
 
-def test_una_muestra_de_mas_de_un_mega_no_va_a_la_rama(tmp_path, monkeypatch):
-    monkeypatch.setattr(T, "MAX_MUESTRA", len(json.dumps(CAPA)) - 1)
+def test_un_json_con_miles_de_niveles_no_pierde_la_ronda(tmp_path):
+    hondo = V.Respuesta(200, b"[" * 200_000, {"content-type": "application/json"})
+    linea = V.Respuesta(200, b"[" * 200_000, {"content-type": "text/csv"})      # para quien lee focos, una celda de más de 131.072 letras
+    filas = T.corre_ronda(tmp_path, CONFIG, AHORA, lambda u, c: hondo if "geoserver" in u else linea if "firms" in u else V.Respuesta(500))
+    assert len(filas) == 17 and {f["clase"] for f in filas if f["estado"] == 200} == {"ilegible"}
+
+
+def test_con_rondas_y_sin_su_estado_no_se_empieza_otra_vigilancia(tmp_path):
     T.corre_ronda(tmp_path, CONFIG, AHORA, capa_o_nada)
-    assert not (tmp_path / "muestras").exists()
+    (tmp_path / "estado.json").unlink()
+    with pytest.raises(SystemExit, match="falta estado.json"):
+        T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=1), capa_o_nada)
+    assert len(T.lee_filas(tmp_path)) == 18
+
+
+def test_si_una_fuente_de_hoy_dice_que_no_la_corrida_sale_mal_ese_dia(tmp_path, capsys):
+    assert T.avisa(tmp_path, CONFIG, AHORA) == 0                                    # todavía no empieza
+    T.corre_ronda(tmp_path, CONFIG, AHORA, lambda u, c: V.Respuesta(403) if "vial_nacional" in u else V.Respuesta(500))
+    assert T.avisa(tmp_path, CONFIG, AHORA + timedelta(hours=1)) == 1
+    assert capsys.readouterr().out.startswith("::error::Se detuvo una fuente de hoy") and T.avisa(tmp_path, CONFIG, AHORA + timedelta(days=1)) == 0
+    pasos = [p.get("name") for p in FLUJO["jobs"]["ronda"]["steps"]]
+    assert pasos[-3:] == ["Dos rondas", "Guardar el archivo", "Avisar si se detuvo una fuente de hoy"]
 
 
 def test_lo_que_escribe_la_fuente_no_es_una_orden_para_github():
@@ -219,6 +237,8 @@ def test_terminados_los_14_dias_no_se_espera_a_la_hora_siguiente(tmp_path, capsy
 
 def test_la_llave_de_escritura_solo_existe_al_guardar():
     assert FLUJO["permissions"] == {"contents": "read"}
+    assert FLUJO["jobs"]["ronda"]["permissions"] == {"contents": "write"} and "permissions" not in FLUJO["jobs"]["pruebas"]
+    assert _paso("Guardar el archivo")["if"] == "always()"      # lo que midió la primera ronda no se pierde si falla la segunda
     pasos = [p for t in FLUJO["jobs"].values() for p in t["steps"]]
     assert [p["with"]["persist-credentials"] for p in pasos if "actions/checkout" in p.get("uses", "")] == [False, False]
     assert [p.get("name") for p in pasos if re.search(r"github\.token|secrets\.", json.dumps(p))] == ["Guardar el archivo"]

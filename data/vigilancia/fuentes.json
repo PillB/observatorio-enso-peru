@@ -54,6 +54,7 @@
         "contesta_min": 0.95,
         "contesta_frente_base_min": -0.02,
         "atraso_base_p90_max_h": 0,
+        "atraso_base_p10_piso_h": -24,
         "fechas_frente_base_min": 0.9,
         "cobertura_min": 0.98
       },
@@ -71,6 +72,7 @@
         "contesta_min": 0.95,
         "contesta_frente_base_min": -0.02,
         "atraso_base_p90_max_h": 0,
+        "atraso_base_p10_piso_h": -24,
         "fechas_frente_base_min": 0.9,
         "cobertura_min": 0.98
       },
@@ -88,6 +90,7 @@
         "contesta_min": 0.95,
         "contesta_frente_base_min": -0.02,
         "atraso_base_p90_max_h": 0,
+        "atraso_base_p10_piso_h": -24,
         "fechas_frente_base_min": 0.9,
         "cobertura_min": 0.98
       },
@@ -105,6 +108,7 @@
         "contesta_min": 0.95,
         "contesta_frente_base_min": -0.02,
         "atraso_base_p90_max_h": 0,
+        "atraso_base_p10_piso_h": -24,
         "fechas_frente_base_min": 0.9,
         "cobertura_min": 0.98
       },
@@ -122,6 +126,7 @@
         "contesta_min": 0.95,
         "contesta_frente_base_min": -0.02,
         "edad_p90_max_h": 0,
+        "edad_p10_piso_h": -720,
         "fechas_min": 10,
         "cobertura_min": 0.8
       },
@@ -137,6 +142,7 @@
       "criterio": {
         "contesta_min": 0.95,
         "edad_p90_max_h": 1,
+        "edad_p10_piso_h": -1,
         "fechas_min": 100,
         "cobertura_min": 0.5
       },
@@ -152,6 +158,7 @@
       "criterio": {
         "contesta_min": 0.95,
         "edad_p90_max_h": 1,
+        "edad_p10_piso_h": -1,
         "fechas_min": 100,
         "cobertura_min": 0.5
       },
@@ -167,6 +174,7 @@
       "criterio": {
         "contesta_min": 0.95,
         "edad_p90_max_h": 1,
+        "edad_p10_piso_h": -2,
         "fechas_min": 100,
         "cobertura_min": 0.5
       },
@@ -186,6 +194,7 @@
         "contesta_min": 0.95,
         "contesta_frente_base_min": -0.02,
         "atraso_base_p90_max_h": 0,
+        "atraso_base_p10_piso_h": -24,
         "fechas_frente_base_min": 0.9,
         "cobertura_min": 0.95
       },
@@ -203,7 +212,9 @@
         "contesta_min": 0.95,
         "contesta_frente_base_min": -0.02,
         "edad_p90_max_h": 12,
+        "edad_p10_piso_h": -1,
         "atraso_base_p90_max_h": 3,
+        "atraso_base_p10_piso_h": -24,
         "fechas_frente_base_min": 0.8,
         "cobertura_min": 0.5
       },
@@ -221,6 +232,7 @@
         "contesta_min": 0.95,
         "contesta_frente_base_min": -0.02,
         "edad_p90_max_h": 0.5,
+        "edad_p10_piso_h": -1,
         "cobertura_min": 0.99
       },
       "porque": "Es el mismo catálogo: tiene que traer los mismos sismos desde magnitud 4,5 y estar recién armado. Los de 4 a 4,4 no los trae nunca: solo puede ser un respaldo."

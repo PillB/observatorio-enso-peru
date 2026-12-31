@@ -23,6 +23,7 @@ on:
     paths:
       - 'data/vigilancia/**'
       - 'docs/vigilancia-fuentes.md'
+      - 'python/enso/disco.py'
       - 'python/enso/fetch.py'
       - 'python/enso/reach.py'
       - 'python/enso/registry.py'
@@ -94,8 +95,10 @@ jobs:
       - name: Dos rondas
         working-directory: python
         run: python -m tools.vigila_fuentes ronda --turnos 2 --archivo "$RUNNER_TEMP/vigilancia"
-      # La llave de escritura solo existe en este paso: el código que lee las fuentes no la tiene a mano.
+      # La llave de escritura solo existe en este paso: el código que lee las fuentes no la tiene a mano. Corre aunque la segunda
+      # ronda falle: la primera ya está medida.
       - name: Guardar el archivo
+        if: always()
         working-directory: ${{ runner.temp }}/vigilancia
         env:
           TOKEN: ${{ github.token }}
@@ -110,3 +113,6 @@ jobs:
           done
           echo "::error::No se pudo subir a data-vigilancia tras tres intentos."
           exit 1
+      - name: Avisar si se detuvo una fuente de hoy
+        working-directory: python
+        run: python -m tools.vigila_fuentes aviso --archivo "$RUNNER_TEMP/vigilancia"

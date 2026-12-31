@@ -5,7 +5,8 @@ pide un dato por hora, junto a las fuentes que hoy se usan, y se anota qué pas�
 criterios escritos **antes** de empezar. Nada de esto cambia el sitio.
 
 La lista, los criterios y su porqué están en [`data/vigilancia/fuentes.json`](../data/vigilancia/fuentes.json). Una vez que empieza, los
-criterios no se tocan: si uno resulta mal pensado, se dice en el informe y se empieza otra vigilancia.
+criterios no se tocan: si uno resulta mal pensado, se dice en el informe y se empieza otra vigilancia. Lo único que se puede corregir
+después es un error de esta lista, como dice [la revisión a mano](#la-revisión-a-mano-de-la-primera-ronda).
 
 ## Qué cuenta como «igual de buena que la de hoy»
 
@@ -28,6 +29,11 @@ cada diez mediciones.
 | Mapa de vías del MTC | Ninguna | contesta 95 de cada 100 veces |
 | Mapa de Provías Nacional | Ninguna | contesta 95 de cada 100 veces |
 
+- **Una fecha del futuro no es una fuente al día.** Si una de cada diez mediciones trae una fecha más de una hora por delante del reloj, o
+  más de un día por delante de la fuente de hoy, la fecha está mal leída o mal escrita y el veredicto es «faltan datos». El pronóstico de
+  rayos a 60 minutos puede ir dos horas por delante, y el de ríos, 30 días.
+- **Una hora que no dice su zona** se juzga dos veces, como hora de Lima y como UTC, que la haría cinco horas más vieja. Si no da lo mismo,
+  el veredicto es «faltan datos» hasta que alguien averigüe la zona y la escriba en `zona` (`Lima` o `UTC`). Lo ya medido sirve.
 - **Centros poblados y colegios:** el tablero ya lee esas dos capas cada hora, solo para el total nacional. Lo que se prueba es si
   también traen bien el lugar de cada uno.
 - **Sismos, resumen semanal:** empieza en magnitud 4,5 y la consulta de hoy, en 4. Aunque cumpla, solo puede ser un respaldo.
@@ -35,7 +41,8 @@ cada diez mediciones.
   Aunque contesten, falta encontrar sus datos y leer sus condiciones.
 - **La SUTRAN no está:** su servicio ya se negó.
 
-El veredicto es uno de cinco: «como la de hoy», «contesta; faltan sus datos», «no alcanza», «faltan datos» o «detenida», con el motivo.
+El veredicto es uno de seis: «como la de hoy», «contesta; faltan sus datos», «no alcanza», «faltan datos», «sin comparación», cuando la que
+se detuvo es la fuente de hoy, o «detenida», con el motivo.
 
 ## Qué se anota en cada medición
 
@@ -46,9 +53,11 @@ Una línea por fuente y por hora en `rondas/AAAA-MM-DD.jsonl`, en la rama `data-
 | `contesta`, `estado`, `clase`, `motivo` | Si llegó un dato que se pudo leer, el código HTTP, la clase de falla (las de `enso/reach.py`) y por qué |
 | `fecha`, `desde`, `edad_h` | La fecha más nueva y la más vieja que traen los datos, y cuántas horas tiene la más nueva |
 | `filas`, `bytes`, `ms`, `huella` | Cuántas filas declara, cuánto pesó, cuánto tardó y una marca para notar si cambió |
+| `sin_zona`, `duda_base_h` | Si la fecha es una hora que no dice su zona, y cuántas horas más de atraso serían si fuera UTC |
 | `atraso_base_h`, `filas_mas_que_base`, `cobertura` | En qué se aparta de la fuente de hoy, medida en la misma ronda |
 
-`resumen.md` y `resumen.json` se rehacen en cada ronda. `muestras/` guarda la primera respuesta de cada capa: sus campos no se conocían.
+`resumen.md` y `resumen.json` se rehacen en cada ronda. `muestras/` guarda, de cada capa, los nombres de sus campos, de qué clase es cada uno y
+cómo escribe las fechas. Los demás valores no se guardan: la rama es pública y nadie los ha mirado.
 
 ## Cómo pide
 
@@ -56,18 +65,23 @@ Una línea por fuente y por hora en `rondas/AAAA-MM-DD.jsonl`, en la rama `data-
   USGS y FIRMS. En la computadora del Perú habría que instalar una tarea nueva, porque hoy trabaja solo de noche.
 - **Cuándo:** una ronda por hora de reloj. Cada corrida mide la hora en que empieza, espera y mide la siguiente. La lanza el final de
   cada lectura del tablero, porque GitHub cumple pocos de sus propios horarios.
-- **Cuánto:** 18 pedidos por hora, 12 al SENAMHI con al menos un segundo entre uno y otro. Donde se puede, se piden pocas filas o solo lo que
+- **Cuánto:** hasta 23 pedidos por hora: 18 a las fuentes y el `robots.txt` de cada uno de los cinco servidores. De ellos, 13 van al SENAMHI, con
+  al menos un segundo entre uno y otro. Donde se puede, se piden pocas filas o solo lo que
   cambió. Ninguna respuesta pasa de 8 MB.
 - **Con qué nombre:** el del observatorio, y con las reglas de `robots.txt` del resto del proyecto ([catalogo-fuentes](catalogo-fuentes.md)).
   Sin claves ni cuentas.
 - **Si dicen que no:** un 401, 403, 407 o 451, un «no autorizado», una verificación antirobots o, en la NASA y el USGS, un `robots.txt` que lo
-  prohíbe terminan la vigilancia de esa fuente. En los servidores del Estado peruano `robots.txt` no decide. Queda anotado en `estado.json` y no se busca otra ruta. Una verificación detiene a todas las de ese servidor.
+  prohíbe terminan la vigilancia de esa fuente. En los servidores del Estado peruano `robots.txt` no decide.
+  Queda anotado en `estado.json` y no se busca otra ruta.
+  Una verificación detiene a todas las de ese servidor, y también el segundo «no» de un servidor que nunca dejó leer nada. Un servidor
+  caído (5xx) que copia un «Forbidden» no es un «no».
+- **Si la que dice que no es una fuente de hoy**, tampoco se le vuelve a pedir, y sus candidatas se quedan sin comparación: son cuatro en el caso
+  de la vía nacional. Durante ese día las corridas salen mal, para que el vigilante abra un issue y se decida si conviene empezar de nuevo.
 
 ## Empezar, detener y terminar
 
 - **Empieza** con la primera ronda en `main`: al fusionar el cambio que trae el flujo. Esa ronda escribe `inicio` y `fin` en `estado.json`.
-- **La primera ronda se mira a mano.** De varias capas no se conocían los campos, y la dirección de NOAA-21 se dedujo de la de NOAA-20. Un
-  404 ahí es un error de esta lista, no de la fuente.
+- **La primera ronda se mira a mano**, como dice la sección siguiente.
 - **Para detenerla**, Actions → vigilancia-fuentes → «Disable workflow».
 - **Termina sola** a los 14 días: las corridas ya no piden nada. Con el informe hecho, se borran el flujo, su línea en
   `.github/scripts/watchdog.cjs` y sus filas en [infraestructura](infraestructura.md) y [operaciones](operaciones.md). La rama se queda.
@@ -78,8 +92,29 @@ Para rehacer el resumen, sin red, con una copia de la rama en `CARPETA`:
 cd python && python -m tools.vigila_fuentes resumen --archivo CARPETA
 ```
 
+Si `estado.json` se pierde, la ronda falla en vez de empezar otros 14 días encima de lo ya medido. Se recupera de la historia de la rama.
+
+## La revisión a mano de la primera ronda
+
+Nadie ha visto contestar a las fuentes en prueba. Quien fusiona, o Claude si se lo pide, revisa la rama `data-vigilancia` dentro de las seis
+horas de la primera ronda, y otra vez al día siguiente, con 24 rondas. Lo que encuentre va al registro de la ronda, en `docs/rondas/`.
+
+| Qué se mira | Dónde | Si no está bien |
+|---|---|---|
+| Las cinco fuentes de hoy contestan, y traen lo mismo que muestra el tablero | `rondas/`, filas de las cinco primeras | Si ninguna contesta, se detiene el flujo: el error es de la vigilancia |
+| Un 400 o un 404 | `estado`, `motivo` | El nombre de la capa o la dirección está mal en la lista. La de NOAA-21 se dedujo de la de NOAA-20 |
+| La fecha es la que toca: la del dato, no la de un censo o la del fin de un permiso | `fechas` en `muestras/`, contra `fecha` y la hora de la ronda | Se anota; si ningún campo es la fecha del dato, esa fuente queda en «faltan datos» |
+| La zona de la hora | `sin_zona`, y si `edad_h` queda siempre cerca de −5 o de 5 | Cerca de −5 y sin zona, es UTC: se escribe `"zona": "UTC"`. Cerca de 5, se compara con otra fuente antes de creerle al veredicto |
+| Cuántas filas y cuántas en el Perú | `filas`, `cobertura` | Cero filas con un aviso vigente, o casi ninguna en el Perú, se busca por qué ese mismo día |
+| La muestra alcanza la fila más nueva | `filas` mayor que las que se piden (`maxFeatures`) y una `fecha` vieja o que no avanza | Las primeras filas pueden ser las más viejas: se pide el orden por fecha, ya con el nombre del campo, en una fuente con `id` nuevo |
+| Los nombres de los campos | `campos` en `muestras/` | Si alguno es de una persona (nombre, teléfono, correo), se anota: esa capa no se usará con esos campos |
+| Ninguna detenida | `estado.json`, `detenidas` | La que dijo que no se queda así. Si es una fuente de hoy, se decide si se empieza de nuevo |
+
+Un error de la lista se corrige con otro PR, y la fuente corregida lleva un `id` nuevo para no mezclar sus mediciones con las del error. Con las 250
+rondas que se piden, hay tres días y medio para corregirla. Los criterios no cambian.
+
 ## Lo que no puede decir
 
 - Dos semanas de verano no dicen cómo se porta una fuente en una emergencia ni en otra estación.
-- Una hora sin zona se lee como hora de Lima. Si una capa la escribe en UTC, su edad saldrá cinco horas corrida: se ve en su muestra.
+- Si una capa dice que su hora es UTC y en verdad es de Lima, saldrá cinco horas más vieja y «no alcanza». Por eso se mira a mano.
 - De las capas grandes se ubica solo una muestra de hasta 100 filas, siempre las primeras.

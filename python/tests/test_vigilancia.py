@@ -72,6 +72,10 @@ def test_cada_candidata_dice_antes_de_empezar_que_se_le_pide_y_con_quien_se_comp
     assert "base" in f or "base" not in " ".join(criterio)
     assert "base" not in f or FUENTES[f["base"]]["rol"] == "base"
     assert ("cobertura_min" in criterio) == ("cobertura" in f)
+    # Un techo de edad o de atraso sin su piso da por buena una fecha del futuro.
+    assert ("edad_p90_max_h" in criterio) == ("edad_p10_piso_h" in criterio)
+    assert ("atraso_base_p90_max_h" in criterio) == ("atraso_base_p10_piso_h" in criterio)
+    assert all(v < 0 for k, v in criterio.items() if k.endswith("_piso_h")) and f.get("zona") in (None, "Lima", "UTC")
 
 
 def test_el_plan_son_trece_candidatas_cinco_de_hoy_y_catorce_dias():
@@ -95,6 +99,13 @@ def test_no_se_vigila_a_la_sutran_ni_se_manda_una_llave():
     ("2026-13-40", None), ("PIURA", None), ("", None), ("150101", None), ("2026-12-24 y algo", None)])
 def test_fecha(texto, hora):
     assert (iso(d) if (d := V.fecha(texto)) else None) == hora
+
+
+@pytest.mark.parametrize("texto, calla", [
+    ("2026-12-24T14:00:00", True), ("2026-12-24 14:00", True), ("24/12/2026 14:30", True), ("2026-12-24T14:00:00.123", True),
+    ("2026-12-24T14:00:00Z", False), ("2026-12-24T14:00:00-05:00", False), ("2026-12-24", False), ("2026-12-24Z", False)])
+def test_una_hora_que_no_dice_su_zona_queda_marcada(texto, calla):
+    assert V.leer_capa(capa(({"hora": texto, "otra": "2026-12-01"}, None)), AHORA)["sin_zona"] is calla
 
 
 def test_la_capa_de_hoy_dice_su_dia_su_total_y_sus_campos():
@@ -183,6 +194,8 @@ def test_un_fallo_se_anota_sin_inventar_datos_y_no_detiene_la_fuente():
 @pytest.mark.parametrize("respuesta, motivo", [
     (V.Respuesta(403, b"Forbidden"), "HTTP 403"), (V.Respuesta(401, b""), "HTTP 401"), (V.Respuesta(451, b""), "HTTP 451"),
     (ok(b"<html><body>Usuario no autorizado</body></html>", "text/html"), "contestó que no está autorizado"),
+    (V.Respuesta(200, b"<h1>Access denied</h1>", {"content-type": "text/html"}), "contestó que no está autorizado"),
+    (V.Respuesta(500, b"Usuario no autorizado"), "contestó que no está autorizado"),
     (V.Respuesta(negada="su robots.txt lo prohíbe"), "su robots.txt lo prohíbe")])
 def test_una_negativa_termina_la_vigilancia_de_esa_fuente_y_queda_anotada(respuesta, motivo):
     filas, estado, _, _ = una_ronda({"rios-pronostico": respuesta})
@@ -190,6 +203,23 @@ def test_una_negativa_termina_la_vigilancia_de_esa_fuente_y_queda_anotada(respue
     assert filas["rios-pronostico"]["contesta"] is False
     otra = una_ronda({}, estado, AHORA + timedelta(hours=1))[0]
     assert "rios-pronostico" not in otra and "rayos-observados" in otra      # siguen las otras, nunca la que dijo que no
+
+
+@pytest.mark.parametrize("cuerpo", [b"<h1>403 Forbidden</h1> upstream", b"Access denied for user 'geo'"])
+def test_un_servidor_caido_no_es_un_servidor_que_dice_que_no(cuerpo):
+    filas, estado, _, _ = una_ronda({"rios-pronostico": V.Respuesta(502, cuerpo)})
+    assert filas["rios-pronostico"]["contesta"] is False and estado["detenidas"] == {}
+
+
+@pytest.mark.parametrize("ya_leyo, detenidas", [(False, 12), (True, 2)])
+def test_dos_negativas_de_un_servidor_que_nunca_dejo_leer_nada_lo_detienen_entero(ya_leyo, detenidas):
+    estado = V.nuevo_estado(CONFIG, AHORA)
+    if ya_leyo:
+        una_ronda({"rayos-observados": ok(capa(({"a": 1}, None)))}, estado, AHORA - timedelta(hours=1))
+    pedidos = [p for h in range(6) for p in una_ronda(
+        {i: V.Respuesta(403) for i, f in FUENTES.items() if "senamhi" in f.get("url", "senamhi")}, estado, AHORA + timedelta(hours=h))[2]
+        if "senamhi" in p[1]]
+    assert (len(pedidos), len(estado["detenidas"])) == ((2, 12) if not ya_leyo else (6, 6))
 
 
 def test_tras_una_negativa_no_se_le_pide_nada_mas_a_ese_servidor_en_esa_ronda():
@@ -295,8 +325,16 @@ def test_si_pedir_los_campos_conocidos_falla_se_vuelven_a_aprender_pero_no_por_u
 def test_se_guarda_una_muestra_solo_cuando_aparecen_campos_nuevos():
     r = {"rayos-observados": ok(capa(({"hora": "2026-12-24T14:50:00Z"}, [-77, -12]))), "rayos-30-minutos": ok(VACIA)}
     _, estado, _, muestras = una_ronda(r)
-    assert set(muestras) == {"rayos-observados"}
+    assert muestras == {"rayos-observados": {"campos": {"hora": ["str"]}, "fechas": {"hora": ["2026-12-24T14:50:00Z"]}, "dibuja": ["Point"]}}
     assert una_ronda(r, estado, AHORA + timedelta(hours=1))[3] == {}
+
+
+def test_la_muestra_dice_los_campos_y_las_fechas_pero_no_los_demas_valores():
+    cuerpo = capa(({"director": "Persona Inventada", "telefono": 999888777, "fecha_reg": 1798700000000, "visto": "24/12/2026 14:30"}, None),
+                  ({"director": None, "telefono": "999888777", "fecha_reg": None, "visto": "nunca"}, [-77, -12]))
+    m = V.muestra(cuerpo)
+    assert m == {"campos": {"director": ["NoneType", "str"], "telefono": ["int", "str"], "fecha_reg": ["NoneType", "int"], "visto": ["str"]},
+                 "fechas": {"fecha_reg": [1798700000000], "visto": ["24/12/2026 14:30"]}, "dibuja": ["Point", "nada"]}
 
 
 # --- Cobertura -------------------------------------------------------------------------------------------------------------------
@@ -316,8 +354,10 @@ def test_cobertura(clase, candidata, base, vale):
 
 def serie(quien: str, n=336, falla=0, **cambios) -> list[dict]:
     """``n`` rondas buenas, las ``falla`` primeras sin respuesta."""
-    buena = {"id": quien, "contesta": True, "edad_h": 1.0, "atraso_base_h": 0.0, "cobertura": 1.0}
-    nada = {"id": quien, "contesta": False, "edad_h": None, "atraso_base_h": None, "cobertura": None, "fecha": None}
+    buena = {"id": quien, "contesta": True, "edad_h": 1.0, "atraso_base_h": 0.0, "cobertura": 1.0, "sin_zona": False,
+             "duda_base_h": 0}
+    nada = {"id": quien, "contesta": False, "edad_h": None, "atraso_base_h": None, "cobertura": None, "fecha": None,
+            "sin_zona": False, "duda_base_h": None}
     dias = lambda i: iso(AHORA + timedelta(days=i // 24))
     return [nada if i < falla else {**buena, "fecha": dias(i), **{k: v(i) if callable(v) else v for k, v in cambios.items()}} for i in range(n)]
 
@@ -354,6 +394,14 @@ def test_una_fuente_que_falla_tanto_como_la_de_hoy_no_es_peor_que_ella_pero_igua
     ("rayos-observados", None, {"fecha": str, "edad_h": lambda i: 5 if i < 34 else 0.5}, "no alcanza"),
     ("rios-pronostico", "rios-estaciones", {"edad_h": -20.0, "cobertura": 0.8}, "como la de hoy"),
     ("rios-pronostico", "rios-estaciones", {"edad_h": 0.1}, "no alcanza"),
+    ("rios-pronostico", "rios-estaciones", {"edad_h": -720}, "como la de hoy"), ("rios-pronostico", "rios-estaciones", {"edad_h": -721}, "faltan datos"),
+    ("rayos-observados", None, {"fecha": str, "edad_h": -1}, "como la de hoy"), ("rayos-observados", None, {"fecha": str, "edad_h": -1.1}, "faltan datos"),
+    ("rayos-observados", None, {"fecha": str, "edad_h": lambda i: -9 if i < 33 else 0.5}, "como la de hoy"),
+    ("rayos-observados", None, {"fecha": str, "edad_h": lambda i: -9 if i < 34 else 0.5}, "faltan datos"),
+    ("rayos-60-minutos", None, {"fecha": str, "edad_h": -2}, "como la de hoy"),
+    ("vias-vecinales", "quebradas-via-nacional", {"atraso_base_h": -24}, "como la de hoy"),
+    ("vias-vecinales", "quebradas-via-nacional", {"atraso_base_h": -306816}, "faltan datos"),
+    ("vias-vecinales", "quebradas-via-nacional", {"atraso_base_h": lambda i: -25 if i < 34 else 0}, "faltan datos"),
     ("fuego-noaa21", "fuego-noaa20", {"edad_h": 12, "atraso_base_h": 3, "cobertura": 0.5}, "como la de hoy"),
     ("fuego-noaa21", "fuego-noaa20", {"edad_h": 12.1}, "no alcanza"), ("fuego-noaa21", "fuego-noaa20", {"atraso_base_h": 3.1}, "no alcanza"),
     ("sismos-resumen", "sismos-consulta", {"edad_h": 0.5}, "como la de hoy"), ("sismos-resumen", "sismos-consulta", {"edad_h": 0.5, "cobertura": 0.98}, "no alcanza"),
@@ -361,6 +409,37 @@ def test_una_fuente_que_falla_tanto_como_la_de_hoy_no_es_peor_que_ella_pero_igua
     ("vias-mtc-mapa", None, {"falla": 17}, "no alcanza")])
 def test_veredicto_de_cada_clase_de_fuente(quien, base, cambio, dice):
     assert veredicto(quien, (serie(base) if base else []) + serie(quien, **cambio)) == dice
+
+
+@pytest.mark.parametrize("edad, zona, dice, dudas", [
+    (0.0, None, "faltan datos", ["edad_p90_max_h"]),      # al día si es hora de Lima; cinco horas vieja si es UTC
+    (0.0, "Lima", "como la de hoy", []), (0.0, "UTC", "no alcanza", ["edad_p90_max_h"]),
+    (-4.8, None, "faltan datos", ["edad_p10_piso_h"]), (-4.8, "UTC", "como la de hoy", []), (-4.8, "Lima", "faltan datos", ["edad_p10_piso_h"]),
+    (3.0, None, "no alcanza", ["edad_p90_max_h"])])      # vieja de las dos maneras
+def test_una_hora_sin_zona_se_juzga_de_las_dos_maneras_hasta_saber_cual_es(edad, zona, dice, dudas):
+    config = copy.deepcopy(CONFIG)
+    next(f for f in config["fuentes"] if f["id"] == "rayos-observados").update({"zona": zona} if zona else {})
+    f = next(f for f in V.resumen(config, V.nuevo_estado(config, AHORA), serie("rayos-observados", fecha=str, edad_h=edad, sin_zona=True))
+             if f["id"] == "rayos-observados")
+    assert (f["veredicto"], [c["criterio"] for c in f["criterios"] if not c["cumple"]]) == (dice, dudas)
+
+
+def test_el_atraso_tambien_duda_solo_si_una_de_las_dos_no_dice_su_zona():
+    hora, dia = capa(({"f": "2026-12-24T10:00:00"}, [-77, -12])), capa(({"f": "2026-12-24T15:00:00Z"}, [-77, -12]))
+    for base, suya, duda in ((dia, hora, 5), (hora, hora, 0), (hora, dia, -5), (dia, dia, 0)):
+        f = una_ronda({"quebradas-via-nacional": ok(base), "vias-vecinales": ok(suya)})[0]["vias-vecinales"]
+        assert (f["atraso_base_h"], f["duda_base_h"], f["sin_zona"]) == (0.0, duda, suya is hora)
+    f = next(f for f in V.resumen(CONFIG, V.nuevo_estado(CONFIG, AHORA), BASE + serie("vias-vecinales", duda_base_h=5)) if f["id"] == "vias-vecinales")
+    assert f["veredicto"] == "faltan datos" and [c["duda"] for c in f["criterios"] if c["duda"]] == ["la hora no dice su zona"]
+
+
+def test_si_se_detiene_la_de_hoy_sus_candidatas_lo_dicen_y_se_avisa_ese_mismo_dia():
+    estado = V.nuevo_estado(CONFIG, AHORA)
+    estado["detenidas"] = {"quebradas-via-nacional": {"hora": iso(AHORA), "motivo": "HTTP 403"}, "rayos-observados": {"hora": iso(AHORA), "motivo": "x"}}
+    assert veredicto("vias-vecinales", BASE + serie("vias-vecinales"), estado) == "sin comparación: la de hoy se detuvo (HTTP 403)"
+    aviso = ["quebradas-via-nacional (HTTP 403): vias-departamentales, vias-vecinales, pueblos-expuestos, colegios-expuestos"]
+    assert V.de_hoy_detenidas(CONFIG, estado, AHORA + timedelta(hours=23)) == aviso
+    assert V.de_hoy_detenidas(CONFIG, estado, AHORA + timedelta(hours=24)) == []
 
 
 def test_la_diferencia_con_la_de_hoy_se_mide_en_puntos():
@@ -373,6 +452,13 @@ def test_una_fuente_que_dijo_que_no_queda_detenida_aunque_antes_contestara_bien(
     estado = V.nuevo_estado(CONFIG, AHORA)
     estado["detenidas"]["vias-departamentales"] = {"hora": "x", "motivo": "HTTP 403"}
     assert veredicto("vias-departamentales", BASE + serie("vias-departamentales"), estado) == "detenida: HTTP 403"
+
+
+def test_la_tabla_dice_tambien_lo_que_no_se_pudo_saber():
+    estado = V.nuevo_estado(CONFIG, AHORA)
+    tabla = V.en_tabla(estado, V.resumen(CONFIG, estado, serie("rayos-observados", fecha=str, edad_h=-300000.0)))
+    assert "| faltan datos | `edad_p10_piso_h` -300000.0 (fecha demasiado adelantada) |" in tabla
+    assert "`cobertura_min` None (sin medir)" in tabla
 
 
 def test_sin_ninguna_ronda_faltan_datos_y_la_tabla_dice_lo_que_no_cumple():

@@ -33,8 +33,14 @@ CAJA_PERU = (-18.5, -81.5, 0.1, -68.5)
 CAJA_SISMOS, MAGNITUD = (-20.0, -84.0, 1.0, -68.0), 4.5
 #: Los dos catálogos se arman a horas distintas: se comparan los sismos de hace más de una hora y de menos de siete días.
 SISMOS_DESDE, SISMOS_HASTA = timedelta(days=7) - timedelta(hours=1), timedelta(hours=1)
-#: Un servidor que niega una capa con un código 200 y un texto.
-_NEGADO = re.compile(r"no autorizad|sin autorizaci|acceso denegado|not authorized|unauthorized|access denied|forbidden", re.I)
+#: Un servidor que niega una capa con un texto, sea cual sea el código. Los otros dos también los escribe un servidor que se cayó
+#: (un 502 que copia el «Forbidden» de otro, una base de datos con «Access denied»): en un 5xx no cuentan.
+_NEGADO = re.compile(r"no autorizad|sin autorizaci|acceso denegado|not authorized|unauthorized", re.I)
+_NEGADO_SIN_CAIDA = re.compile(r"access denied|forbidden", re.I)
+#: Una hora escrita sin decir de qué zona es, y cuántas horas más vieja sería si fuera UTC y no de Lima.
+_SIN_ZONA, HORAS_UTC = re.compile(r"\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?"), 5
+#: Campos que pueden ser una fecha aunque vengan como número.
+_CAMPO_FECHA = re.compile(r"fec|fch|date|hora|time", re.I)
 _DIA = re.compile(r"(\d{4})-(\d{2})-(\d{2})Z?")
 _DIA_LOCAL = re.compile(r"(\d{2})/(\d{2})/(\d{4})(?:\s+(\d{2}):(\d{2})(?::\d{2})?)?")
 
@@ -74,6 +80,12 @@ def fecha(texto: str) -> Optional[datetime]:
     return d.replace(tzinfo=LIMA) if d and d.tzinfo is None else d
 
 
+def sin_zona(texto: str) -> bool:
+    """Si es una hora que no dice su zona: leída como de Lima puede salir cinco horas más nueva de lo que es."""
+    partes = re.split(r"[T ]", texto.strip(), maxsplit=1)
+    return len(partes) == 2 and bool(_SIN_ZONA.fullmatch(partes[1].strip()))
+
+
 def _punto(geometria: Optional[dict]) -> Optional[tuple[float, float]]:
     """(latitud, longitud) del primer vértice, o ``None`` si no trae lugar."""
     c = (geometria or {}).get("coordinates")
@@ -93,11 +105,26 @@ def _elementos(cuerpo: bytes) -> tuple[dict, list[dict]]:
     return d, d["features"]
 
 
-def _fechas(propias: list[dict]) -> list[Optional[str]]:
-    """La más vieja y la más nueva de las fechas de cualquier campo (``[None, None]`` si ninguno trae una)."""
-    todas = (fecha(v) for p in propias for v in p.values() if isinstance(v, str))
-    hay = sorted(d for d in todas if d and d.year >= 2000)
-    return [iso(hay[0]), iso(hay[-1])] if hay else [None, None]
+def _fechas(propias: list[dict]) -> dict:
+    """La más vieja y la más nueva de las fechas de cualquier campo, y si la más nueva es una hora que no dice su zona."""
+    todas = ((fecha(v), sin_zona(v)) for p in propias for v in p.values() if isinstance(v, str))
+    hay = sorted((d, z) for d, z in todas if d and d.year >= 2000)
+    return {"desde": iso(hay[0][0]), "fecha": iso(hay[-1][0]), "sin_zona": hay[-1][1]} if hay else {"desde": None, "fecha": None}
+
+
+def muestra(cuerpo: bytes) -> dict:
+    """Lo que se guarda en público de una capa cuyos campos no se conocían: sus nombres, de qué clase es cada uno, cómo escribe las
+    fechas y qué dibuja. Los demás valores no, porque nadie los ha mirado y podrían ser datos de una persona."""
+    _, filas = _elementos(cuerpo)
+    pares = [(k, v) for f in filas for k, v in (f.get("properties") or {}).items()]
+    fechas = [(k, v) for k, v in pares if _es_fecha(k, v)]
+    return {"campos": {k: sorted({type(v).__name__ for q, v in pares if q == k}) for k in dict(pares)},
+            "fechas": {k: sorted({v for q, v in fechas if q == k})[-5:] for k in dict(fechas)},
+            "dibuja": sorted({(f.get("geometry") or {}).get("type", "nada") for f in filas})}
+
+
+def _es_fecha(campo: str, valor: object) -> bool:
+    return bool(fecha(valor)) if isinstance(valor, str) else isinstance(valor, (int, float)) and bool(_CAMPO_FECHA.search(campo))
 
 
 def leer_capa(cuerpo: bytes, ahora: datetime) -> dict:
@@ -107,8 +134,7 @@ def leer_capa(cuerpo: bytes, ahora: datetime) -> dict:
     propias = [f.get("properties") or {} for f in filas]
     puntos = [_punto(f.get("geometry")) for f in filas]
     total = d.get("totalFeatures")
-    desde, ultima = _fechas(propias)
-    return {"filas": total if isinstance(total, int) else len(filas), "desde": desde, "fecha": ultima,
+    return {"filas": total if isinstance(total, int) else len(filas), **_fechas(propias),
             "ubicadas": round(sum(_dentro(p, CAJA_PERU) for p in puntos) / len(puntos), 4) if puntos else None,
             "claves": sorted({f"{p[0]:.2f},{p[1]:.2f}" for p in puntos if p}),
             "campos": sorted(propias[0]) if propias else []}
@@ -170,9 +196,12 @@ COBERTURAS = {"ubicadas": _ubicadas, "claves": _claves, "focos": _focos, "aviso"
 
 
 def compara(fuente: dict, lectura: dict, base: Optional[dict]) -> dict:
-    """``atraso_base_h``: horas que la candidata va detrás de la de hoy (negativo, delante)."""
+    """``atraso_base_h``: horas que la candidata va detrás de la de hoy (negativo, delante). ``duda_base_h``: cuántas más serían si
+    las horas que no dicen su zona fueran UTC."""
     otra = base or {"filas": None, "fecha": None}
+    duda = HORAS_UTC * (bool(lectura.get("sin_zona")) - bool(otra.get("sin_zona")))
     return {"atraso_base_h": horas(otra["fecha"], lectura["fecha"]) if otra["fecha"] and lectura["fecha"] else None,
+            "duda_base_h": duda,
             "filas_mas_que_base": None if None in (otra["filas"], lectura["filas"]) else lectura["filas"] - otra["filas"],
             "cobertura": COBERTURAS[fuente["cobertura"]](lectura, base) if "cobertura" in fuente else None}
 
@@ -211,7 +240,8 @@ def negativa(r: Respuesta, clase: str) -> str:
     if r.estado in (401, 403, 407, 451):
         return f"HTTP {r.estado}"
     texto = r.cuerpo[:4000].decode("utf-8", errors="replace")
-    return "contestó que no está autorizado" if _NEGADO.search(texto) else ""
+    negado = _NEGADO.search(texto) or ((r.estado or 0) < 500 and _NEGADO_SIN_CAIDA.search(texto))
+    return "contestó que no está autorizado" if negado else ""
 
 
 def _lee(fuente: dict, r: Respuesta, previo: dict, ahora: datetime) -> tuple[Optional[dict], str, str]:
@@ -219,12 +249,10 @@ def _lee(fuente: dict, r: Respuesta, previo: dict, ahora: datetime) -> tuple[Opt
     if r.estado == 304 and previo.get("lectura"):
         return previo["lectura"], "ok", "sin cambios"
     leer, espera = LECTORES[fuente["lector"]]
-    clase, _, motivo = judge(r.estado, r.cuerpo, header(r.cabeceras, "content-type"), espera, r.error, r.cabeceras)
-    if clase != "ok":
-        return None, clase, motivo or r.error[:160]
     try:
-        return leer(r.cuerpo, ahora), clase, ""
-    except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as exc:  # cambió de formato: se anota y se sigue
+        clase, _, motivo = judge(r.estado, r.cuerpo, header(r.cabeceras, "content-type"), espera, r.error, r.cabeceras)
+        return (leer(r.cuerpo, ahora), clase, "") if clase == "ok" else (None, clase, motivo or r.error[:160])
+    except (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError, csv.Error) as exc:  # cambió de formato: se anota y se sigue
         return None, "ilegible", f"{type(exc).__name__}: {exc}"[:160]
 
 
@@ -260,15 +288,17 @@ def _anota(fuente: dict, r: Respuesta, leido: tuple, base: Optional[dict], ahora
             "huella": hashlib.sha256(r.cuerpo).hexdigest()[:12] if r.cuerpo else None}
     vacia = {"filas": None, "fecha": None, "desde": None}
     datos = {k: (lectura or vacia).get(k) for k in vacia}
-    dif = compara(fuente, lectura, base) if lectura else dict.fromkeys(("atraso_base_h", "filas_mas_que_base", "cobertura"))
-    return {**fila, **datos, "edad_h": horas(iso(ahora), datos["fecha"]) if datos["fecha"] else None, **dif}
+    dif = compara(fuente, lectura, base) if lectura else dict.fromkeys(("atraso_base_h", "duda_base_h", "filas_mas_que_base", "cobertura"))
+    return {**fila, **datos, "sin_zona": bool((lectura or {}).get("sin_zona")), "edad_h": horas(iso(ahora), datos["fecha"]) if datos["fecha"] else None, **dif}
 
 
 def _detiene(fuente: dict, motivo: str, clase: str, config: dict, estado: dict, ahora: datetime) -> None:
-    """La fuente dijo que no: no se le vuelve a pedir. Una verificación antirobots es del servidor entero."""
-    servidor = _servidor(fuente)
-    suyas = [f for f in config["fuentes"] if clase == "challenge" and _servidor(f) == servidor] or [fuente]
-    for f in suyas:
+    """La fuente dijo que no: no se le vuelve a pedir. Una verificación antirobots es del servidor entero, y también el segundo «no»
+    de un servidor que nunca ha dejado leer nada."""
+    suyas = [f for f in config["fuentes"] if _servidor(f) == _servidor(fuente)]
+    otro_no = any(f["id"] in estado["detenidas"] for f in suyas)
+    alguna_vez = any("lectura" in estado["fuentes"].get(f["id"], {}) for f in suyas)
+    for f in suyas if clase == "challenge" or (otro_no and not alguna_vez) else [fuente]:
         estado["detenidas"].setdefault(f["id"], {"hora": iso(ahora), "motivo": motivo})
 
 
@@ -296,9 +326,9 @@ def _campos_nuevos(lectura: Optional[dict], previo: dict) -> set[str]:
     return set((lectura or {}).get("campos", ())) - set(previo.get("campos", ()))
 
 
-def ronda(config: dict, estado: dict, ahora: datetime, pedir: Callable[[str, dict], Respuesta]) -> tuple[list[dict], dict[str, bytes]]:
-    """Pide una vez cada fuente que sigue en pie, las de hoy primero. Cambia ``estado``. Devuelve las filas y, de las capas cuyos
-    campos no se conocían, la respuesta entera, para revisarlas a mano."""
+def ronda(config: dict, estado: dict, ahora: datetime, pedir: Callable[[str, dict], Respuesta]) -> tuple[list[dict], dict[str, dict]]:
+    """Pide una vez cada fuente que sigue en pie, las de hoy primero. Cambia ``estado``. Devuelve las filas y la ``muestra`` de cada
+    capa cuyos campos no se conocían, para revisarla a mano."""
     filas, muestras, leidas, callados = [], {}, {}, set()
     for fuente in sorted(config["fuentes"], key=lambda f: f["rol"] != "base"):
         url = _que_pedir(fuente, estado, ahora, callados)
@@ -315,7 +345,7 @@ def ronda(config: dict, estado: dict, ahora: datetime, pedir: Callable[[str, dic
         if motivo or r.estado == 429:
             callados.add(_servidor(fuente))  # dijo que no, o que son muchos pedidos: nada más de ese servidor en esta ronda
         if _campos_nuevos(lectura, previo):
-            muestras[fuente["id"]] = r.cuerpo
+            muestras[fuente["id"]] = muestra(r.cuerpo)
     estado["ronda"] = iso(ahora)[:13]
     return filas, muestras
 
@@ -327,12 +357,16 @@ def percentil(valores: list[float], p: float) -> Optional[float]:
     return sorted(valores)[max(0, math.ceil(p * len(valores)) - 1)] if valores else None
 
 
-def medidas(filas: list[dict]) -> dict:
+def medidas(filas: list[dict], utc: bool = False) -> dict:
+    """Las cuentas de una fuente. ``utc``: con las horas que no dicen su zona leídas como UTC, y no como de Lima."""
     def con(k: str) -> list:
         return [f[k] for f in filas if f[k] is not None]
     coberturas = con("cobertura")
+    edades = [f["edad_h"] + HORAS_UTC * (utc and f["sin_zona"]) for f in filas if f["edad_h"] is not None]
+    atrasos = [f["atraso_base_h"] + (f["duda_base_h"] if utc else 0) for f in filas if f["atraso_base_h"] is not None]
     return {"pedidas": len(filas), "contesta": round(sum(con("contesta")) / len(filas), 4) if filas else None,
-            "edad_p90": percentil(con("edad_h"), 0.9), "atraso_p90": percentil(con("atraso_base_h"), 0.9),
+            "edad_p10": percentil(edades, 0.1), "edad_p90": percentil(edades, 0.9),
+            "atraso_p10": percentil(atrasos, 0.1), "atraso_p90": percentil(atrasos, 0.9),
             "fechas": len(set(con("fecha"))), "cobertura": round(sum(coberturas) / len(coberturas), 4) if coberturas else None}
 
 
@@ -341,12 +375,15 @@ def _frente(a: Optional[float], b: Optional[float], junta: Callable[[float, floa
 
 
 #: Cada criterio de ``fuentes.json``: cómo se mide con las cuentas de la candidata y las de la fuente de hoy. Los ``_min`` piden
-#: esa cifra o más; los ``_max_h``, esas horas o menos.
+#: esa cifra o más; los ``_max_h``, esas horas o menos. Los ``_piso_h`` cuidan a los ``_max_h``: una fecha más adelante que eso no es
+#: una fuente al día, es una fecha mal leída o mal escrita, y con ella no se juzga.
 CRITERIOS: dict[str, Callable[[dict, dict], Optional[float]]] = {
     "contesta_min": lambda c, b: c["contesta"],
     "contesta_frente_base_min": lambda c, b: _frente(c["contesta"], b["contesta"], lambda x, y: x - y),
     "edad_p90_max_h": lambda c, b: c["edad_p90"],
+    "edad_p10_piso_h": lambda c, b: c["edad_p10"],
     "atraso_base_p90_max_h": lambda c, b: c["atraso_p90"],
+    "atraso_base_p10_piso_h": lambda c, b: c["atraso_p10"],
     "fechas_min": lambda c, b: c["fechas"],
     "fechas_frente_base_min": lambda c, b: _frente(c["fechas"], b["fechas"], lambda x, y: x / y),
     "cobertura_min": lambda c, b: c["cobertura"],
@@ -354,14 +391,33 @@ CRITERIOS: dict[str, Callable[[dict, dict], Optional[float]]] = {
 
 
 def cumple(nombre: str, medido: Optional[float], umbral: float) -> Optional[bool]:
+    """``None``: no se puede saber."""
     if medido is None:
         return None
+    if nombre.endswith("_piso_h"):
+        return medido >= umbral or None
     return medido >= umbral if nombre.endswith("_min") else medido <= umbral
+
+
+def _criterio(nombre: str, umbral: float, fuente: dict, lima: tuple[dict, dict], utc: tuple[dict, dict]) -> dict:
+    """Un criterio medido. Si la hora no dice su zona se juzga de las dos maneras, y solo vale lo que da igual en ambas, salvo que
+    ``fuentes.json`` ya diga la zona (``zona``), averiguada a mano."""
+    lecturas = {"Lima": [lima], "UTC": [utc]}.get(fuente.get("zona", ""), [lima, utc])
+    medidos = [CRITERIOS[nombre](*x) for x in lecturas]
+    dichos = {cumple(nombre, m, umbral) for m in medidos}
+    if len(dichos) > 1:
+        dicho, duda = None, "la hora no dice su zona"
+    else:
+        dicho = dichos.pop()
+        duda = "" if dicho is not None else "sin medir" if medidos[0] is None else "fecha demasiado adelantada"
+    return {"criterio": nombre, "umbral": umbral, "medido": medidos[0], "cumple": dicho, "duda": duda}
 
 
 def _veredicto(fuente: dict, estado: dict, pedidas: int, minimo: int, dichos: list[Optional[bool]]) -> str:
     if fuente["id"] in estado["detenidas"]:
         return f"detenida: {estado['detenidas'][fuente['id']]['motivo']}"
+    if fuente.get("base") in estado["detenidas"]:
+        return f"sin comparación: la de hoy se detuvo ({estado['detenidas'][fuente['base']]['motivo']})"
     if pedidas < minimo:
         return "faltan datos"
     if False in dichos:
@@ -373,22 +429,32 @@ def _veredicto(fuente: dict, estado: dict, pedidas: int, minimo: int, dichos: li
 
 def resumen(config: dict, estado: dict, filas: list[dict]) -> list[dict]:
     """Cada candidata con sus cuentas, sus criterios y el veredicto."""
-    cuentas = {f["id"]: medidas([x for x in filas if x["id"] == f["id"]]) for f in config["fuentes"]}
+    suyas = {f["id"]: [x for x in filas if x["id"] == f["id"]] for f in config["fuentes"]}
+    cuentas = {k: (medidas(v), medidas(v, utc=True)) for k, v in suyas.items()}
+    ninguna = medidas([])
     out = []
     for f in (f for f in config["fuentes"] if f["rol"] == "candidata"):
-        suyas, base = cuentas[f["id"]], cuentas.get(f.get("base", ""), medidas([]))
-        criterios = [{"criterio": k, "umbral": u, "medido": (m := CRITERIOS[k](suyas, base)), "cumple": cumple(k, m, u)}
-                     for k, u in f["criterio"].items()]
-        out.append({"id": f["id"], "nombre": f["nombre"], "medidas": suyas, "criterios": criterios,
-                    "veredicto": _veredicto(f, estado, suyas["pedidas"], config["rondas_min"], [c["cumple"] for c in criterios])})
+        lima, utc = zip(cuentas[f["id"]], cuentas.get(f.get("base", ""), (ninguna, ninguna)))
+        criterios = [_criterio(k, u, f, lima, utc) for k, u in f["criterio"].items()]
+        out.append({"id": f["id"], "nombre": f["nombre"], "medidas": lima[0], "criterios": criterios,
+                    "veredicto": _veredicto(f, estado, lima[0]["pedidas"], config["rondas_min"], [c["cumple"] for c in criterios])})
     return out
 
 
+def de_hoy_detenidas(config: dict, estado: dict, ahora: datetime) -> list[str]:
+    """Las fuentes de hoy que dijeron que no en el último día, cada una con las candidatas que se quedan sin comparación."""
+    def reciente(f: dict) -> bool:
+        no = estado["detenidas"].get(f["id"])
+        return bool(no) and horas(iso(ahora), no["hora"]) < 24
+    return [f"{f['id']} ({estado['detenidas'][f['id']]['motivo']}): " + ", ".join(c["id"] for c in config["fuentes"] if c.get("base") == f["id"])
+            for f in config["fuentes"] if f["rol"] == "base" and reciente(f)]
+
+
 def en_tabla(estado: dict, fuentes: list[dict]) -> str:
-    """El resumen para leer: una fila por candidata, con lo que no cumple."""
+    """El resumen para leer: una fila por candidata, con lo que no cumple y lo que no se pudo saber."""
     def falta(f: dict) -> str:
-        malos = [f"`{c['criterio']}` {c['medido']} (se pide {c['umbral']})" for c in f["criterios"] if c["cumple"] is False]
+        malos = [f"`{c['criterio']}` {c['medido']} ({c['duda'] or 'se pide ' + str(c['umbral'])})" for c in f["criterios"] if not c["cumple"]]
         return "; ".join(malos) or "—"
     filas = [f"| {f['nombre']} | {f['medidas']['pedidas']} | {f['medidas']['contesta']} | {f['veredicto']} | {falta(f)} |" for f in fuentes]
     return "\n".join([f"# Vigilancia de fuentes, del {estado['inicio']} al {estado['fin']}", "", f"Última ronda: {estado['ronda']} UTC.", "",
-                      "| Fuente | Pedidos | Contestó | Veredicto | Lo que no cumple |", "|---|---|---|---|---|", *filas, ""])
+                      "| Fuente | Pedidos | Contestó | Veredicto | Lo que no cumple o no se sabe |", "|---|---|---|---|---|", *filas, ""])
