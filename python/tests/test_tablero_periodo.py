@@ -81,11 +81,11 @@ def test_la_ventana_del_dengue_trae_la_proyeccion_y_apagarla_se_recuerda(abre, d
 
     caja = abre_la_ventana()
     boton = caja.get_by_role("switch", name="Ver la proyección")
-    expect(caja).to_contain_text(re.compile(r"Entre 76.000 y 270.000 casos.* no un pronóstico oficial", re.S))
+    expect(caja).to_contain_text(re.compile(r"Entre 73.000 y 260.000 casos.* no un pronóstico oficial", re.S))
     boton.press("Enter")
     expect(boton).to_have_attribute("aria-checked", "false")
     expect(boton).to_be_focused()
-    expect(caja).not_to_contain_text("270")
+    expect(caja).not_to_contain_text("260")
     page.reload()
     page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)")
     expect(abre_la_ventana().get_by_role("switch")).to_have_attribute("aria-checked", "false")
