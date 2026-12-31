@@ -37,3 +37,17 @@ for (const periodo of ['temporada', 'mes', 'semana']) {
     assert.match(dice, /[Aa]trasado/);
   });
 }
+
+const MUERTES = (mas = {}) => fila('dengue-muertes', 499, 'Muertes por dengue de 2026, hasta el 28/12, con las que se investigan', mas);
+const DESDE_NOV_MUERTES = fila('dengue-a-hoy-muertes', 348, 'Muertes por dengue del 01/11 al 26/12, con las que se investigan');
+for (const periodo of ['hoy', 'temporada', 'mes', 'semana']) {
+  test(`los fallecidos de todo el año no pasan por los de otros días: «${periodo}»`, () => {
+    const { x, dice } = mira(periodo, ANIO, SEMANA(), DESDE_NOV(26), MUERTES());
+    assert.equal(dice.match(/499 fallecidos por dengue/g)?.length, 1, `solo en la tarjeta del año: ${dice}`);
+    assert.match(dice, /s\/d fallecidos por dengue/);
+    assert.deepEqual([x.fallecidos.grande, x.fallecidos.anio], ['499', 'en 2026'], 'en su «i» siguen, con su año');
+  });
+}
+test('si llegan los de esos días, van en su tarjeta', () => assert.match(mira('hoy', ANIO, SEMANA(), DESDE_NOV(26), MUERTES(), DESDE_NOV_MUERTES).dice, /120\.850 .*348 fallecidos por dengue/));
+test('la tarjeta que cuenta todo el año lleva los del año', () => assert.match(mira('hoy', ANIO, MUERTES()).dice, /499 fallecidos por dengue.*[Aa]cumulado del año.*499 fallecidos por dengue/));
+test('las de noviembre no pasan por las del mes si faltan las de cada semana', () => assert.match(mira('mes', ANIO, SEMANA(), DESDE_NOV(26), MUERTES(), DESDE_NOV_MUERTES).dice, /s\/d fallecidos por dengue/));

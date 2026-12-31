@@ -38,7 +38,10 @@ const sello = (x, ahora) => (x.turno ? turnoDe(x.hora) : html`${x.leido ? 'leíd
 const fallecidos = ({ grande, texto, anio, resto, largo }) => html`<span class="tb-muertes"><b>${grande}</b> <span class="tb-que">${texto}</span><span class="tb-lejos">muertes</span> <span class="tb-anio">${anio}</span>${largo && resto ? `; ${resto}` : ''}</span>`;
 /** Los que llevan otra cifra igual de grande debajo: los fallecidos del dengue y la región de las camas. */
 const CON_FALLECIDOS = new Set(['dengue', 'dengue-anio']);
-const otroDe = (x) => x.otro || (CON_FALLECIDOS.has(x.id) && x.fallecidos ? { grande: x.fallecidos.grande, corto: `${x.fallecidos.texto} por dengue`, lejos: 'muertes', linea: '', muertes: true } : null);
+/** Si no llegaron los fallecidos de los días de la tarjeta, vienen los de otros días, casi siempre los de todo el año. Ahí no cabe decirlo y se leerían como de esos días:
+ * van «s/d»; la «i» los da con su fecha. */
+const deOtrosDias = (x) => x.id === 'dengue' && x.extra !== 'acumulado' && !x.fallecidos.deSusDias;
+const otroDe = (x) => x.otro || (CON_FALLECIDOS.has(x.id) && x.fallecidos ? { grande: deOtrosDias(x) ? 's/d' : x.fallecidos.grande, corto: `${x.fallecidos.texto} por dengue`, lejos: 'muertes', linea: '', muertes: true } : null);
 const segundaCifra = (o) => (o ? html`<b class="tb-otra${o.muertes ? ' tb-muertes' : ''}">${o.grande}</b><span class="tb-otra-que"><span class="tb-que">${o.corto}</span><span class="tb-lejos">${o.lejos}</span>${o.linea ? html` <small>${o.linea}</small>` : ''}</span>` : '');
 /** «subió 39 % en 2 sem al 12 dic» en la tarjeta es «+39 % en 2 sem al 12 dic»: con la palabra pasaba a otro renglón. */
 const conSigno = (dice = '') => dice.replace(/\bsubió (?=\d)/, '+').replace(/\bbajó (?=\d)/, '−');
