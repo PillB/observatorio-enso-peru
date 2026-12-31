@@ -17,14 +17,14 @@ import math
 from datetime import date, timedelta
 from enum import Enum
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Iterable, Optional, Sequence
 
 import numpy as np
 
 from .series import regla_de
 
 COLUMNAS = ["serie", "lugar", "fecha", "valor", "publicado"]
-#: El último lunes en que se puede probar un modelo para elegirlo. Los de después son el examen, y solo lo corre la validación.
+#: El último lunes en que se puede probar un modelo para elegirlo. El examen empieza cuatro semanas después, y solo lo corre la validación.
 ULTIMO_LIBRE = date(2023, 12, 25)
 #: Lo que ocurrió desde aquí no se lee: la semana más lejana de aquel pronóstico, la cuarta, termina el día anterior.
 SELLADO = ULTIMO_LIBRE + timedelta(weeks=4)
@@ -165,9 +165,12 @@ def _filas(ruta: Path) -> list[tuple[str, str, date, float, date]]:
     return filas
 
 
-def lee(rutas: Sequence[Path], uso: Uso = Uso.ELEGIR) -> Tabla:
-    """Junta los archivos en una tabla, para el ``uso`` que se diga."""
-    return Tabla((f for ruta in rutas for f in _filas(Path(ruta))), uso)
+def lee(rutas: Sequence[Path], uso: Uso = Uso.ELEGIR, series: Optional[set[str]] = None) -> Tabla:
+    """Junta los archivos en una tabla, para el ``uso`` que se diga. Con ``series``, solo esas, y tienen que estar todas."""
+    filas = [f for ruta in rutas for f in _filas(Path(ruta)) if series is None or f[0] in series]
+    if faltan := sorted((series or set()) - {f[0] for f in filas}):
+        raise DatosNoSirven(f"{', '.join(Path(r).name for r in rutas)} no trae {', '.join(faltan)}")
+    return Tabla(filas, uso)
 
 
 def lunes_entre(desde: date, hasta: date) -> list[date]:

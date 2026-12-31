@@ -1,7 +1,8 @@
 """El banco de pruebas: repite cada pronóstico como si se hubiera hecho en su fecha y le pone nota con lo que pasó después.
 
-``corre`` es la única entrada: recibe la tabla completa, corta por su cuenta lo que se sabía ese lunes y pregunta a todos los modelos lo mismo. Las notas se
-comparan solo donde todos respondieron. Un modelo que falla no se tapa: queda anotado con su motivo, y su casilla, vacía.
+``corre`` es la única entrada: recibe la tabla completa, corta por su cuenta lo que se sabía ese lunes y pregunta a todos los modelos lo mismo. Un modelo que
+falla queda anotado con su motivo y ese lunes lleva el pronóstico del rival, como pasaría en la vida real. Quitar la fecha la quitaría para todos, y las
+difíciles se irían primero.
 
 Las reglas del examen son de la validación (protocolo del equipo): los modelos se eligen con los lunes de 2022 y 2023, y lo posterior está sellado.
 """
@@ -21,8 +22,14 @@ from . import pronostico_notas as notas
 from .pronostico_bases import Modelo, Pregunta
 from .pronostico_panel import ULTIMO_LIBRE, DatosNoSirven, Tabla, Uso, Vista, lunes_entre, semana_de
 
-#: El primer lunes que se pronostica. Antes hay tres años para aprender.
+#: El primer lunes con nota. Antes hay tres años para aprender.
 DESDE = date(2022, 1, 3)
+#: Los de este medio año anterior también se pronostican, sin nota: sus errores dicen cuánto ensanchar los primeros rangos (``pronostico_rango.py``).
+PREVIO = date(2021, 7, 5)
+#: El simple con menos pérdida en 2022 y 2023, fijado por la validación antes del examen (protocolo, sección 3).
+RIVAL = {"precio-mayor": "ultimo-dia", "ingreso": "arima"}
+#: Un modelo que falla en más lunes que esta parte no se aprueba.
+FALLAS = 0.05
 #: El ingreso se compara con el de un año entero: su última semana puede ser de feriado o de bloqueo.
 ANIO = 52
 
@@ -45,7 +52,7 @@ class Corrida(NamedTuple):
     fallas: list[Falla]
 
 
-def origenes(desde: date = DESDE, hasta: date = ULTIMO_LIBRE) -> list[date]:
+def origenes(desde: date = PREVIO, hasta: date = ULTIMO_LIBRE) -> list[date]:
     return lunes_entre(desde, hasta)
 
 
@@ -87,8 +94,9 @@ def _varios(tabla: Tabla, fechas: list[date], modelos: dict[str, Modelo], p: Pre
 
 
 def _reparte(tabla: Tabla, fechas: list[date], modelos: dict[str, Modelo], p: Pregunta, procesos: int) -> Iterator[tuple[date, tuple]]:
-    """Las fechas salteadas entre los procesos: las últimas tienen más historia y tardan más."""
-    partes = [fechas[n::procesos] for n in range(procesos)]
+    """A cada proceso, fechas seguidas: lo que un modelo aprende sirve para varias."""
+    largo = -(-len(fechas) // procesos)
+    partes = [fechas[n:n + largo] for n in range(0, len(fechas), largo)]
     with ProcessPoolExecutor(procesos, mp_context=get_context("spawn")) as grupo:
         for parte, hechas in zip(partes, grupo.map(_varios, *zip(*((tabla, x, modelos, p) for x in partes)))):
             yield from zip(parte, hechas)
@@ -108,6 +116,29 @@ def promedia(c: Corrida, nombre: str, cuales: Sequence[str]) -> Corrida:
     return c._replace(modelos=[*c.modelos, nombre], cuantiles=np.concatenate([c.cuantiles, q]))
 
 
+def une(*corridas: Corrida) -> Corrida:
+    """Varias corridas de los mismos lunes y la misma pregunta: un modelo lento se corre aparte."""
+    una = corridas[0]
+    for c in corridas[1:]:
+        if c.origenes != una.origenes or c.pregunta != una.pregunta or not np.array_equal(c.referencia, una.referencia):
+            raise DatosNoSirven(f"{c.modelos} no se puede comparar con {una.modelos}: cambian los lunes, la pregunta o los datos")
+    return una._replace(modelos=[m for c in corridas for m in c.modelos], cuantiles=np.concatenate([c.cuantiles for c in corridas]), fallas=[f for c in corridas for f in c.fallas])
+
+
+def suple(c: Corrida, rival: str) -> Corrida:
+    """Donde un modelo no respondió va el pronóstico del rival. La falla sigue contada."""
+    de_rival = c.cuantiles[c.modelos.index(rival)]
+    if not np.isfinite(de_rival).all():
+        raise DatosNoSirven(f"el rival «{rival}» tampoco respondió: {[f for f in c.fallas if f.modelo == rival][:1]}")
+    return c._replace(cuantiles=np.where(np.isfinite(c.cuantiles), c.cuantiles, de_rival))
+
+
+def desde(c: Corrida, primero: date = DESDE) -> Corrida:
+    """Solo los lunes con nota."""
+    van = np.array([o >= primero for o in c.origenes])
+    return c._replace(origenes=[o for o in c.origenes if o >= primero], cuantiles=c.cuantiles[:, van], referencia=c.referencia[van], fallas=[f for f in c.fallas if f.origen >= primero])
+
+
 # --- Poner notas -----------------------------------------------------------------------------------------------------------
 
 def lo_que_paso(verdad: Vista, fechas: Sequence[date], p: Pregunta) -> np.ndarray:
@@ -123,7 +154,7 @@ def lo_que_paso(verdad: Vista, fechas: Sequence[date], p: Pregunta) -> np.ndarra
 
 
 class Notas(NamedTuple):
-    """(modelo, origen, objetivo, horizonte). Solo donde respondieron todos y se sabe lo que pasó; lo demás, ``nan``."""
+    """(modelo, origen, objetivo, horizonte). Donde no se sabe lo que pasó, ``nan``."""
 
     perdida: np.ndarray
     error: np.ndarray  # lo que se aparta el cuantil del medio, en partes de la referencia; con signo: más es quedarse corto
@@ -135,9 +166,10 @@ class Notas(NamedTuple):
 def pon_notas(c: Corrida, tabla: Tabla) -> Notas:
     if tabla.uso is Uso.PUBLICAR:
         raise DatosNoSirven("una tabla para publicar no pone notas: dejaría ver el examen. Las notas salen con Uso.ELEGIR")
+    if not np.isfinite(c.cuantiles).all():
+        raise DatosNoSirven("hay modelos que no respondieron en algún lunes: pase antes la corrida por suple()")
     y = lo_que_paso(tabla.verdad(), c.origenes, c.pregunta) / c.referencia[..., None]
     q = c.cuantiles / c.referencia[..., None, None]
-    y = np.where(np.isfinite(y) & np.isfinite(q).all(axis=(0, -1)), y, np.nan)
     niveles = c.pregunta.niveles
     with np.errstate(invalid="ignore"):
         return Notas(notas.perdida(q, y, niveles), y - q[..., list(niveles).index(0.5)], *(notas.dentro(q, y, parte, niveles) for parte in (0.5, 0.8, 0.9)))
@@ -155,7 +187,7 @@ def por_lunes(x: np.ndarray) -> np.ndarray:
 
 
 class Fila(NamedTuple):
-    """Un modelo en la tabla de resultados, contra el mejor de los simples."""
+    """Un modelo en la tabla de resultados, contra el rival fijado."""
 
     modelo: str
     perdida: float
@@ -164,32 +196,37 @@ class Fila(NamedTuple):
     en50: float
     en80: float
     en90: float
+    casos: int
     fallas: int
 
 
-def el_mejor_simple(c: Corrida, n: Notas, simples: Sequence[str]) -> str:
-    """El simple con menos pérdida en toda la prueba. Elegirlo después de ver las notas le da ventaja a él, no al modelo complejo."""
-    if not np.isfinite(n.perdida).any():
-        raise DatosNoSirven(f"ninguna semana tiene nota de todos los modelos: {len(c.fallas)} fallas, la primera {c.fallas[:1]}")
-    return min(simples, key=lambda m: np.nanmean(n.perdida[c.modelos.index(m)]))
+class Registro(NamedTuple):
+    """Dónde se anota cada intento, quién lo hizo y qué cambió. No se puede ver una nota sin dejarla escrita."""
+
+    ruta: Path
+    quien: str
+    pregunta: str
+    cambio: str
 
 
-def resultados(c: Corrida, n: Notas, simples: Sequence[str]) -> list[Fila]:
-    """Del mejor al peor. Están todos los que se probaron, también los que perdieron."""
-    rival = el_mejor_simple(c, n, simples)
-    lunes = por_lunes(n.perdida)
+def resultados(c: Corrida, tabla: Tabla, rival: str, registro: Registro) -> list[Fila]:
+    """Del mejor al peor, y todos al registro: también los que perdieron."""
+    n = pon_notas(c, tabla)
+    lunes, casos = por_lunes(n.perdida), int(np.isfinite(n.perdida[0]).sum())
 
     def fila(k: int, m: str) -> Fila:
         v = None if m == rival else notas.ventaja(lunes[k], lunes[c.modelos.index(rival)])
-        return Fila(m, float(np.nanmean(n.perdida[k])), rival, v, *(float(np.nanmean(x[k])) for x in (n.en50, n.en80, n.en90)), sum(f.modelo == m for f in c.fallas))
+        return Fila(m, float(np.nanmean(n.perdida[k])), rival, v, *(float(np.nanmean(x[k])) for x in (n.en50, n.en80, n.en90)), casos, sum(f.modelo == m for f in c.fallas))
 
-    return sorted((fila(k, m) for k, m in enumerate(c.modelos)), key=lambda f: f.perdida)
+    filas = sorted((fila(k, m) for k, m in enumerate(c.modelos)), key=lambda f: f.perdida)
+    _anota(registro, filas, len(c.origenes))
+    return filas
 
 
 # --- Dejar constancia ------------------------------------------------------------------------------------------------------
 
 DETALLE = ["modelo", "origen", "serie", "lugar", "horizonte", *(f"p{round(t * 100):02d}" for t in notas.CON_NOTA), "referencia", "real"]
-INTENTOS = ["fecha", "quien", "pregunta", "modelo", "cambio", "origenes", "perdida", "vara"]
+INTENTOS = ["fecha", "quien", "pregunta", "modelo", "cambio", "origenes", "perdida", "vara", "casos", "fallas"]
 
 
 def detalle(c: Corrida, tabla: Tabla) -> Iterator[list]:
@@ -206,11 +243,11 @@ def guarda_detalle(ruta: Path, c: Corrida, tabla: Tabla) -> None:
         csv.writer(f).writerows([DETALLE, *detalle(c, tabla)])
 
 
-def anota(ruta: Path, filas: Sequence[Fila], *, hoy: date, quien: str, pregunta: str, cambio: str, cuantos: int) -> None:
-    """Suma al registro **cada** configuración con nota, también las que perdieron: la validación las cuenta."""
-    nuevo = not ruta.exists()
-    with open(ruta, "a", encoding="utf-8", newline="") as f:
-        salida = csv.writer(f)
-        if nuevo:
-            salida.writerow(INTENTOS)
-        salida.writerows([hoy, quien, pregunta, x.modelo, cambio, cuantos, f"{x.perdida:.6f}", x.contra] for x in filas)
+def _anota(r: Registro, filas: Sequence[Fila], cuantos: int) -> None:
+    """Suma al registro **cada** configuración con nota: la validación las cuenta. Si el archivo es de antes de anotar casos y fallas, les deja el lugar."""
+    viejas = list(csv.DictReader(open(r.ruta, encoding="utf-8", newline=""))) if r.ruta.exists() else []
+    nuevas = [dict(zip(INTENTOS, (date.today(), r.quien, r.pregunta, x.modelo, r.cambio, cuantos, f"{x.perdida:.6f}", x.contra, x.casos, x.fallas))) for x in filas]
+    with open(r.ruta, "w", encoding="utf-8", newline="") as f:
+        salida = csv.DictWriter(f, INTENTOS, restval="", extrasaction="raise")
+        salida.writeheader()
+        salida.writerows([*viejas, *nuevas])
