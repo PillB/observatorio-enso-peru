@@ -77,6 +77,8 @@ class Servidores:
             self.mas_juntos = max(self.mas_juntos, self.juntos)
         try:
             time.sleep(0.002)  # para que los que van juntos se vean juntos
+            if self.mal.get(copia.nombre) == "callada":
+                raise httpx.ReadTimeout("20 segundos sin recibir nada")
             dia, hh, hora, extension = FORMA[self.modelo].search(str(r.url).removeprefix(copia.base)).groups()
             return self._sirve(copia, datetime.strptime(dia + hh, "%Y%m%d%H").replace(tzinfo=UTC), int(hora), extension in (".idx", ".index"), r)
         finally:
@@ -202,6 +204,51 @@ def test_si_ninguna_copia_da_ninguna_corrida_no_hay_modelo_y_se_dice(modelo, tmp
     s = Servidores(modelo, tmp_path, **{primera(modelo): FALTA, segunda(modelo): FALTA})
     assert s.reciente() is None
     assert ambiente.ficha(modelo, None, EMISION[modelo]) == {"fuente": s.fuente.texto, "corrida": None, "tocaba": CORRIDA}
+
+
+# --- Cuando no contesta -----------------------------------------------------------------------------------------------
+
+@LOS_DOS
+def test_a_la_copia_que_no_contesta_no_se_le_pide_nada_mas_en_la_vuelta(modelo, tmp_path):
+    """Cada pedido colgado cuesta 66 segundos. Si las dos se cuelgan, son dos veces eso por modelo, y no otra vez por cada archivo y cada corrida: la
+    vuelta alcanza a salir sin el modelo."""
+    s = Servidores(modelo, tmp_path, **{primera(modelo): "callada", segunda(modelo): "callada"})
+    assert s.reciente() is None
+    assert s.pedidos.count(primera(modelo)) <= 3 * 6 and s.pedidos.count(segunda(modelo)) <= 3 * ambiente.A_LA_VEZ
+    assert "ya había dejado un pedido sin contestar" in s.avisos[-1]
+
+
+@LOS_DOS
+def test_si_solo_la_primera_no_contesta_sale_la_misma_corrida_de_la_segunda(modelo, tmp_path):
+    s = Servidores(modelo, tmp_path, **{primera(modelo): "callada"})
+    a = s.reciente()
+    assert (a.corrida, a.copia) == (CORRIDA, segunda(modelo)) and s.pedidos.count(primera(modelo)) <= 3 * 6
+
+
+def test_quien_contesta_que_no_lo_tiene_no_es_quien_no_contesta(tmp_path):
+    """Un 404 de la corrida nueva no impide pedirle la anterior."""
+    s = Servidores("gfs", tmp_path, Amazon=lambda c: FALTA if c == CORRIDA else None, Google=FALTA)
+    assert (s.reciente().corrida, s.reciente().copia) == (PREVIA, "Amazon")
+
+
+def test_a_los_modelos_se_les_corta_antes_y_a_lo_demas_no():
+    cortes = []
+
+    def contesta(r):
+        cortes.append(r.extensions["timeout"]["read"])
+        return httpx.Response(200, content=b"x")
+    with httpx.Client(transport=httpx.MockTransport(contesta), timeout=60) as c:
+        red = ciclo.de_internet(c)
+        assert red.modelo("https://x.test/a", None) == b"x"
+        pide(c, "https://x.test/a")
+    assert cortes == [ambiente.CALLADO_S, 60] and 2 * 2 * (3 * ambiente.CALLADO_S + 6) < 480 - 80
+
+
+def test_las_direcciones_de_las_copias():
+    """Escritas aparte: con una letra cambiada, la segunda copia parecería no tener nunca la corrida."""
+    assert {(n, c.nombre, c.base) for n, f in ambiente.FUENTES.items() for c in f.copias} == {
+        ("gfs", "Amazon", "https://noaa-gfs-bdp-pds.s3.amazonaws.com"), ("gfs", "Google", "https://storage.googleapis.com/global-forecast-system"),
+        ("ec", "Google", "https://storage.googleapis.com/ecmwf-open-data"), ("ec", "Amazon", "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com")}
 
 
 # --- Cuando pide esperar ----------------------------------------------------------------------------------------------

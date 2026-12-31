@@ -99,9 +99,10 @@ def leer(contenido: bytes, nombre: str, corrida: datetime, hora: int) -> np.ndar
         if dicho != pedido:
             raise FuenteError(f"GFS, {nombre}: corrida o grilla distinta: llegó {dicho}, se esperaba {pedido}")
         es = (*(ec.codes_get(g, k, int) for k in ("discipline", "parameterCategory", "parameterNumber", "typeOfFirstFixedSurface", "level")),
-              ec.codes_get(g, "stepType"), ec.codes_get(g, "endStep", int))
-        if es != (*IDENTIDAD[nombre], hora):
-            raise FuenteError(f"GFS, {nombre}: campo u hora distinta: llegó {es}, se esperaba {(*IDENTIDAD[nombre], hora)}")
+              ec.codes_get(g, "stepType"), ec.codes_get(g, "startStep", int), ec.codes_get(g, "endStep", int))
+        pide = (*IDENTIDAD[nombre], hora - 6 if IDENTIDAD[nombre][-1] == "avg" else hora, hora)
+        if es != pide:
+            raise FuenteError(f"GFS, {nombre}: campo u hora distinta: llegó {es}, se esperaba {pide}")
         valores = ec.codes_get_values(g).reshape(721, 1440)
     finally:
         ec.codes_release(g)

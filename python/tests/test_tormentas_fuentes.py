@@ -259,6 +259,11 @@ def test_un_mensaje_entero_del_gfs_que_no_es_el_pedido_se_dice(cambia):
         gfs.leer(grib(CORRIDA, 40, **cambia), "agua", CORRIDA, 6)
 
 
+def test_la_lluvia_de_las_doce_horas_no_es_la_de_las_ultimas_seis():
+    with pytest.raises(FuenteError, match="lluvia: campo u hora distinta"):
+        gfs.leer(grib(CORRIDA, 0.05, "lluvia", 12, pico=0, stepRange="0-12"), "lluvia", CORRIDA, 12)
+
+
 def test_la_humedad_de_otro_nivel_no_es_la_de_700():
     with pytest.raises(FuenteError, match="humedad: campo u hora distinta: llegó .* 850,"):
         gfs.leer(grib(CORRIDA, 40, "humedad", level=850), "humedad", CORRIDA, 6)

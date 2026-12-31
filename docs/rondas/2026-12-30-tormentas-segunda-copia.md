@@ -12,7 +12,7 @@ cálculo seguía sin ese modelo. Las dos instituciones publican los mismos archi
 | R3 | Cuatro caminos, abajo | `test_si_la_primera_falta_o_trae_otra_cosa_se_usa_la_misma_corrida_de_la_segunda` |
 | R4 | Equipo rojo, abajo | `test_tormentas_copias.py`, en cada fila |
 | R5 | Copias y pausas en `ambiente.py`; el GFS comprueba qué campo, hora y nivel recibió; el documento y la página dicen qué corrida faltó | `test_un_mensaje_entero_del_gfs_que_no_es_el_pedido_se_dice` y `tormentas-pagina.test.mjs` |
-| R6 | 26 mutaciones a mano: cada una hace fallar una prueba. La del largo de un pedazo no la notaba ninguna, y se escribió la que faltaba | `test_un_pedazo_mas_corto_que_el_pedido_se_insiste_y_no_llega_a_abrirse` |
+| R6 | 33 mutaciones a mano: cada una hace fallar una prueba. La del largo de un pedazo no la notaba ninguna, y se escribió la que faltaba | `test_un_pedazo_mas_corto_que_el_pedido_se_insiste_y_no_llega_a_abrirse` |
 | R7 | Si Amazon cambia la pausa que pide, se obedece; si una copia desaparece, queda la otra; si desaparecen las dos, se dice | `test_si_dice_cuanto_esperar_no_se_insiste_antes` y `test_si_ninguna_copia_da_ninguna_corrida_no_hay_modelo_y_se_dice` |
 | R8 | Informe en el PR, con lo que no se probó | Sin prueba: es un informe |
 
@@ -45,6 +45,10 @@ cálculo seguía sin ese modelo. Las dos instituciones publican los mismos archi
 | El archivo llega con la segunda mitad en blanco. `eccodes` lo abría sin quejarse: lo encontró el CI, en una Mac, y las dos copias lo habrían aceptado | Fixed: empieza, mide y termina como dice, o no se usa (`test_un_mensaje_que_no_esta_entero_no_se_abre`) |
 | Un daño en medio del mensaje, con su largo y su final intactos | Gap: el formato no trae suma de control. Quedan los límites físicos de cada campo |
 | Las pausas se comen la vuelta, que se corta a los 480 segundos | Fixed: un solo plazo por modelo y vuelta, para todas sus corridas (`test_si_siempre_pide_esperar_se_deja_al_cumplirse_el_plazo_y_ese_plazo_es_uno_para_todas_las_corridas`) |
+| Un servidor se cuelga en vez de decir que no. Lo encontró la revisión: con las dos copias del GFS colgadas eran 558 segundos y la vuelta no salía; antes de este cambio, 372 y salía sin el modelo | Fixed: 20 segundos por intento, y al que no contestó no se le pide más en la vuelta: unos 132 segundos por modelo (`test_a_la_copia_que_no_contesta_no_se_le_pide_nada_mas_en_la_vuelta` y `test_a_los_modelos_se_les_corta_antes_y_a_lo_demas_no`) |
+| Uno que manda de a poquito, sin callarse 20 segundos | Gap: sigue hasta que termina o se corta la vuelta, como antes |
+| La dirección de la segunda copia está mal escrita, y parece que nunca tiene la corrida | Fixed: `test_las_direcciones_de_las_copias` |
+| La lluvia del GFS es el promedio de otras horas que terminan en la misma | Fixed: se comprueba también dónde empieza (`test_la_lluvia_de_las_doce_horas_no_es_la_de_las_ultimas_seis`) |
 | Se acaba el tiempo de la vuelta y se toma por una copia mala | Fixed: la vuelta termina ahí (`test_si_a_la_vuelta_se_le_acaba_el_tiempo_no_se_toma_por_una_copia_mala`) |
 | Lo guardado en el disco no dice de qué copia salió, o lo dice mal | Fixed: una nota al lado, que se borra con su corrida; la versión anterior del programa la ignora (`test_de_que_copia_salio_se_recuerda_y_lo_guardado_lo_lee_tambien_la_version_anterior`) |
 | Google, la Mac y el respaldo tienen versiones distintas | Fixed: los campos nuevos son opcionales en el contrato, y la página lee los documentos de antes (`test_el_contrato_acepta_lo_que_dicen_las_copias_y_lo_de_antes`) |
@@ -54,6 +58,6 @@ cálculo seguía sin ese modelo. Las dos instituciones publican los mismos archi
 
 | N.º | Fecha | Decisión | Qué se pierde | Por qué | Cuándo revisarla |
 |---|---|---|---|---|---|
-| T900 | 2026-12-30 | A la segunda copia se le espera hasta 120 segundos por modelo en cada vuelta | Mientras la primera falle, la vuelta tarda más y gasta más de lo gratis en Google; si Amazon pide esperar más, ese modelo falta hasta la vuelta siguiente | Más pedidos a la vez cargarían un servidor que ya pide esperar | Si pasa más de un día al mes |
+| T900 | 2026-12-30 | A la segunda copia se le pide durante 120 segundos por modelo en cada vuelta; si el último pedido se cuelga, hasta 66 más | Mientras la primera falle, la vuelta tarda más y gasta más de lo gratis en Google; si Amazon pide esperar más, ese modelo falta hasta la vuelta siguiente | Más pedidos a la vez cargarían un servidor que ya pide esperar | Si pasa más de un día al mes |
 | T901 | 2026-12-30 | Las dos copias son del mismo productor | Si la NOAA o el ECMWF no publican, no hay segunda copia que sirva | Otro modelo pide otro ajuste, con meses de datos | Si falta una corrida entera más de una vez al mes |
 | T902 | 2026-12-30 | La página no dice que se usó la segunda copia | Quien lee no lo ve; quien mantiene, sí (`--estado` y el documento) | La corrida y los campos son los mismos: no cambia lo que se lee | Si alguna vez las copias difieren |

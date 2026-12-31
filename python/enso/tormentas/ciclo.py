@@ -191,7 +191,7 @@ def de_internet(cliente: httpx.Client, memoria: Optional[goes.Memoria] = None) -
         with contextlib.suppress(KeyError, ValueError, TypeError):
             adelanto[:] = [email.utils.parsedate_to_datetime(r.headers["date"]) - datetime.now(timezone.utc)]
     cliente.event_hooks = {"response": [mira_la_hora]}
-    return Red(lambda direccion: pide(cliente, direccion), lambda direccion, tramo: pide(cliente, direccion, tramo, obedece=True), memoria,
+    return Red(lambda direccion: pide(cliente, direccion), lambda direccion, tramo: pide(cliente, direccion, tramo, obedece=True, tope=ambiente.CALLADO_S), memoria,
                lambda: adelanto[0] if adelanto else None)
 
 

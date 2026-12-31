@@ -35,6 +35,8 @@ ESPERE = (429, 503)
 A_LA_VEZ, PAUSA_S = 2, 5.0
 #: Lo más que la segunda copia de un modelo puede demorar una vuelta. Lo normal son unos segundos; la vuelta entera tiene 8 minutos.
 PLAZO_S = 120.0
+#: Un pedido que pasa esto sin recibir nada se corta. Con sus tres intentos son 66 segundos: si las dos copias se cuelgan, 132 por modelo.
+CALLADO_S = 20.0
 
 
 @dataclass(frozen=True)
@@ -73,6 +75,23 @@ FUENTES = {
 Trae = Callable[[str, datetime], object]
 
 
+class Servidor:
+    """La red, para una copia: al que dejó un pedido sin contestar, con sus reintentos, no se le pide nada más en la vuelta. Los que ya iban a la
+    vez se cortan a la vez; los que faltan no vuelven a esperar."""
+
+    def __init__(self, red: gfs.TraeRango):
+        self._red, self._callado = red, False
+
+    def trae(self, direccion: str, tramo: Optional[tuple[int, int]]) -> bytes:
+        if self._callado:
+            raise FuenteError(f"{direccion}: no se pidió, porque ese servidor ya había dejado un pedido sin contestar")
+        try:
+            return self._red(direccion, tramo)
+        except FuenteError as e:
+            self._callado = self._callado or e.estado is None
+            raise
+
+
 class ConPausas:
     """La red, para una segunda copia: pocos pedidos a la vez y, si contesta que espere, se espera y se insiste hasta que se acabe el plazo. El
     plazo es uno para todo lo que se le pida en la vuelta."""
@@ -106,11 +125,11 @@ def _desde(copia: Copia, primera: Copia, red: gfs.TraeRango) -> gfs.TraeRango:
     return lambda direccion, tramo: red(copia.base + direccion.removeprefix(primera.base), tramo)
 
 
-def _de_alguna_copia(fuente: Fuente, corrida: datetime, red: gfs.TraeRango, despacio: gfs.TraeRango, avisa: Callable[[str], None]):
-    """La corrida entera de la primera copia que la dé. Falla con lo que dijo cada una."""
-    primera, *otras = fuente.copias
+def _de_alguna_copia(fuente: Fuente, corrida: datetime, redes: list[gfs.TraeRango], avisa: Callable[[str], None]):
+    """La corrida entera de la primera copia que la dé. ``redes``: la de cada copia. Falla con lo que dijo cada una."""
+    primera = fuente.copias[0]
     dichos = []
-    for copia, por in [(primera, red), *((c, despacio) for c in otras)]:
+    for copia, por in zip(fuente.copias, redes):
         try:
             a = replace(fuente.bajar(corrida, _desde(copia, primera, por)), copia=copia.nombre)
         except Basta:
@@ -154,13 +173,13 @@ def _guarda(destino: Path, a, primera: Copia) -> None:
 def guardado(carpeta: Path, red: gfs.TraeRango, avisa: Callable[[str], None] = lambda _: None, duerme: Callable[[float], None] = time.sleep,
              reloj: Callable[[], float] = time.monotonic) -> Trae:
     """Trae una corrida: del disco si ya se bajó; si no, de la red, y la guarda y borra las más viejas de ese modelo."""
-    despacio = {nombre: ConPausas(red, duerme, reloj).trae for nombre in FUENTES}
+    redes = {nombre: [Servidor(red).trae, ConPausas(Servidor(red).trae, duerme, reloj).trae] for nombre in FUENTES}
 
     def trae(nombre: str, corrida: datetime):
         destino, fuente = carpeta / "ambiente" / nombre / f"{corrida:%Y%m%d%H}.npz", FUENTES[nombre]
         with contextlib.suppress(Exception):  # no está, o quedó dañado (zlib, zip, numpy: cada daño falla distinto): se baja otra vez
             return abrir(destino, nombre, corrida)
-        a = _de_alguna_copia(fuente, corrida, red, despacio[nombre], avisa)
+        a = _de_alguna_copia(fuente, corrida, redes[nombre], avisa)
         _guarda(destino, a, fuente.copias[0])
         return a
     return trae
