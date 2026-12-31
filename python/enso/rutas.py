@@ -61,7 +61,7 @@ def _de_candidata(c: dict, reach: dict, ref: Optional[datetime]) -> Fila:
     else:
         causa, hacer = _diagnostico(c["url"], medida)
     visto = _ultima_buena({"actions": medida["us"], **medida} if not medida.get("actions") else medida)
-    return Fila(f"{c['fuente']} ({c['medida']})", c.get("url") or "", causa, f"{c['ruta']}. Respaldo: {c['respaldo']}", visto, hacer or "nadie: responde")
+    return Fila(f"{c['fuente']} ({c['medida']})", c.get("url") or "", causa, f"{c['ruta']}. Respaldo: {c['respaldo']}", visto, hacer or "nadie; vea su nota")
 
 
 def _tabla(filas: list[Fila], responde: str) -> list[str]:
@@ -94,5 +94,5 @@ def escribe(reg: dict, reach: dict, candidatas: list[dict]) -> str:
         "## No responden en ninguno", "", *_tabla(otras, ""), "",
         "## Fuera del registro", "",
         "Rechazaron un pedido alguna vez y hoy se usa otra ruta. Vienen de `registry/candidatas.json`.", "",
-        *_tabla([_de_candidata(c, reach, ref) for c in candidatas], "responde a nuestro programa"), "",
+        *_tabla([_de_candidata(c, reach, ref) for c in candidatas], "su página responde a nuestro programa"), "",
         *_notas(candidatas), ""])

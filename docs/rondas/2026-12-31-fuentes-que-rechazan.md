@@ -21,12 +21,14 @@ que falle con un mensaje claro, y buscar el mismo problema en lo demás.
    nombre el 28 de diciembre desde GitHub, n8n y el Perú. Corregido el texto; le falta un lector.
 2. **ANA, puntos críticos de ríos y quebradas.** Se dejó para que una persona baje el archivo porque el servidor cortó la conexión «desde la nube».
    Nadie la pidió desde el Perú, donde otro servidor de la ANA sí responde. Ahora se mide desde los dos lugares.
-3. **Datos Abiertos del Perú (SINADEF y dengue).** Tres documentos decían «página de bloqueo» o «muro antibots». El 418 es de fuera del Perú y nadie lo probó
-   en el Perú. Corregidos; se mide el portal desde los dos lugares. Hoy ninguna cifra depende de él.
-4. **Perú21.** «HTTP 403 a servidores», sin fecha, lugar ni nombre. Se vuelve a medir.
+3. **Datos Abiertos del Perú (SINADEF y dengue).** Tres documentos decían «página de bloqueo» o «muro antibots». El 418 es del archivo, pedido desde GitHub; el
+   portal abre desde ahí, y nadie pidió el archivo en el Perú. Corregidos; se mide el portal desde los dos lugares. Hoy ninguna cifra depende de él.
+4. **Perú21.** «HTTP 403 a servidores», sin fecha, lugar ni nombre. Desde GitHub mostró una comprobación el 31 de diciembre; falta medirlo en el Perú.
 5. **La sonda semanal podía perder lo medido.** El trabajo tenía 25 minutos para medir y probar, y las pruebas ya pasaban de 19: el 31 de
    diciembre GitHub lo cortó y se perdieron 224 mediciones. `test_unas_pruebas_que_se_cuelgan_no_pierden_la_medicion`.
-6. **Lectores que toman un rechazo por un vacío.** Se leyeron los que piden sin pasar por `enso.fetch` (camas, dengue, pronóstico, cortes, luz y
+6. **Doce medios regionales que no abrían, abrieron.** Con el nombre nuevo, desde GitHub, el 31 de diciembre. Es una lectura de cada uno: no prueba que sea
+   por el nombre. Ninguna de las 232 direcciones que respondía dejó de responder.
+7. **Lectores que toman un rechazo por un vacío.** Se leyeron los que piden sin pasar por `enso.fetch` (camas, dengue, pronóstico, cortes, luz y
    datos sanitarios de n8n): todos fallan con el código HTTP o porque la respuesta no es del formato esperado. Ninguno publica cero.
 
 ## Decision red team
@@ -44,9 +46,11 @@ Alternativas: deducirla del código HTTP (un 403 puede ser el lugar, el nombre o
 
 ### D2 — OSINERGMIN lo lee el flujo que ya existe, y no un segundo programa
 
-Alternativas: sumar sus archivos al recolector del Perú, o leerlos desde GitHub. Las dos bajan lo mismo por segunda vez.
+Su página respondió 200 a GitHub con el nombre genérico el 31 de diciembre. Alternativas: leer sus archivos desde GitHub, o sumarlos al recolector del Perú. Las
+dos bajan lo mismo por segunda vez.
 
-1. La computadora que corre ese flujo se apaga. Gap: el recolector queda como respaldo, sin construir, y el mensaje dice cuándo hace falta.
+1. La computadora que corre ese flujo se apaga. Gap: GitHub y después el recolector quedan como respaldo, sin construir. La
+   tabla de rutas dice si la página sigue abierta.
 2. OSINERGMIN rechaza a n8n con otro nombre. La página se mide cada noche con el nuestro desde el Perú y cada semana desde GitHub.
 3. El lector de despachos ya está escrito y probado. No se conecta: su medida no pasó la prueba que se fijó antes de mirar los datos.
 4. Los archivos traen nombre, RUC y dirección de cada local. Aquí solo se mide la página, nunca los archivos: `test_una_candidata_sin_su_prueba_no_entra`.

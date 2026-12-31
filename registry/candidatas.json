@@ -9,8 +9,8 @@
    "expect": "html",
    "sonda": true,
    "ruta": "n8n de Mirloct para los precios (PR 501)",
-   "respaldo": "recolector del Perú, si GitHub y n8n dejan de alcanzarla",
-   "nota": "El 403 del 30 de diciembre fue a `curl` con su nombre de fábrica, también desde una casa en el Perú. Con nuestro nombre respondió 200 desde un servidor de EE. UU. y desde el Perú.",
+   "respaldo": "GitHub, donde su página ya respondió, y después el recolector del Perú",
+   "nota": "El 403 del 30 de diciembre fue a `curl` con su nombre de fábrica, también desde una casa en el Perú. Con nuestro nombre respondió 200 desde GitHub, desde otro servidor de EE. UU. y desde el Perú. Se mide la página, no sus archivos.",
    "medido": {
     "fuera": {
      "class": "ok",

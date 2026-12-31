@@ -173,7 +173,7 @@ def test_la_tabla_dice_ruta_ultima_buena_causa_y_a_quien_le_toca():
 
 def test_lo_medido_manda_sobre_lo_anotado_a_mano():
     c = {**BUENA, "medido": {"fuera": {**OK, "at": "2026-12-01T00:00:00+00:00"}}}
-    assert "responde a nuestro programa" in rutas.escribe({"sources": []}, {}, [c])
+    assert "su página responde a nuestro programa" in rutas.escribe({"sources": []}, {}, [c])
     reach = {PE: _medida(actions=(m("http-403", 403), 28), peru=(m("http-403", 403), 30))}
     assert causas.CAUSAS[NOMBRE].dice in rutas.escribe({"sources": []}, reach, [c])
 

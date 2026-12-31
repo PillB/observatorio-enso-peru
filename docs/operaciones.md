@@ -480,7 +480,7 @@ pluviómetro con otro código en un lugar conocido, o que se mudó, espera en `e
 ## Cuando una fuente no responde
 
 Un rechazo se diagnostica antes de cambiar de fuente. El 30 de diciembre de 2026 se dio por cerrada a OSINERGMIN con un solo 403: el pedido
-llevaba el nombre de fábrica de una herramienta, y con el nuestro la página respondió 200 desde la nube y desde el Perú. La regla está en
+llevaba el nombre de fábrica de una herramienta, y con el nuestro la página respondió 200 desde GitHub y desde el Perú. La regla está en
 `AGENT.md` («When a source refuses us»).
 
 **Dónde mirar.** [`registry/RUTAS.md`](../registry/RUTAS.md) lista las fuentes que no responden en todas partes: su causa, la ruta que se
