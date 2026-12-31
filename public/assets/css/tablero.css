@@ -216,6 +216,12 @@ button.tb-chip { cursor: help; }
 .tb-kpi-r .tb-giro { position: static; order: 1; flex: none; margin-top: 0.3rem; } .tb-kpi-r .tb-i { order: 2; }
 .tb-tema-cab button.tb-chip { align-items: flex-end; border: 0; background: none; padding: 0 0.1rem 1px; color: var(--fg-2); font-weight: 600; text-decoration: underline dotted 1px; text-underline-offset: 0.2em; } .tb-kpi-r .tb-num > span { text-wrap: pretty; }
 .tb-en-linea button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; min-height: 24px; position: relative; z-index: 1; } .tb-en-linea b { color: var(--fg); } .tb-en-linea { display: flex; flex-direction: column; align-items: flex-start; } .tb-breve { display: none; }
+/* Los datos de un renglón, en la media fila que deja una cifra sola. */
+:is(.tb-mas-breve, .tb-oido) { display: none; } .tb-al-lado { display: contents; } .tb-al-lado .tb-en-linea { min-width: 0; margin: 0; align-self: start; flex-flow: column nowrap; } .tb-al-lado > .tb-tema-mas:not(.tb-en-linea) { grid-column: 1 / -1; }
+/* En la sala, Alimentos y Papa en su renglón; el rojo que nadie explica, junto a la cifra sola si es corto. */
+.tb-sala .tb-al-lado button { order: 1; } .tb-sala .tb-al-lado button:first-child { grid-column: 1; } .tb-sala .tb-al-lado > .tb-tema-mas:not(.tb-en-linea) { order: 2; } .tb-sala .tb-al-lado > .tb-tema-mas:not(.tb-en-linea):not(:has(> :nth-child(3))) { grid-column: 2; order: 0; } .tb-sala .tb-main .tb-al-lado :is(button, .tb-tema-mas, .tb-tema-mas > span) { line-height: 1; }
+@media screen and (min-width: 1100px) { .tb-main .tb-al-lado .tb-en-linea button { margin-block: -4px; } }
+@media screen and (min-width: 1100px) and (max-height: 800px) { html:not(.tb-sala) .tb-nums:has(> .tb-al-lado) { row-gap: 0; } html:not(.tb-sala) .tb-main .tb-al-lado .tb-en-linea button { margin-block: -5px; } }
 /* Donde la altura es poca, de a dos por renglón y con lo breve. */
 @media screen and (min-width: 1100px) and (max-height: 900px) { .tb-en-linea { flex-flow: row wrap; column-gap: 0.7rem; } .tb-en-linea .tb-entero { display: none; } .tb-en-linea .tb-breve { display: inline; } }
 .tb-p1 .tb-extra-ag, .tb-p1 .tb-vias-ag, .tb-p1 .tb-bloque .tb-cifra { font-size: var(--tb-s); line-height: 1.25; }
@@ -282,7 +288,7 @@ button.tb-chip { cursor: help; }
 .tb-con-sem .tb-tema .tb-tema-mas { line-height: 1.12; } .tb-parcial { white-space: nowrap; font-weight: 600; } .tb-manda:has(.tb-parcial) { white-space: normal; text-align: right; } .tb-rumbo-peor { color: var(--alert); } .tb-rumbo-mejor { color: var(--ok); }
 .tb-calculo { max-width: 60rem; } .tb-calculo dl { margin: 0.2rem 0 0.8rem; } .tb-calculo dl div { margin-top: 0.25rem; } .tb-calculo dt { font-weight: 700; } .tb-calculo dd { margin: 0; color: var(--fg-2); }
 .tb-sem-clave { display: inline-flex; flex-wrap: wrap; gap: 0 0.7rem; font-size: 0.8rem; color: var(--fg-2); }
-@media screen and (min-width: 1100px) { .tb-panel > header:has(> .tb-sem-clave):has(> .tb-periodo) { flex-wrap: wrap; row-gap: 0.2rem; } .tb-panel > header:has(> .tb-periodo) > .tb-sem-clave { flex: 1 1 8.5rem; } } /* si ni con la leyenda en dos renglones entran los periodos, bajan: se salían de la sección */ .tb-solo-sala { display: none; } .tb-sala .tb-solo-sala { display: block; }
+@media screen and (min-width: 1100px) { .tb-cabe .tb-panel > header:has(> .tb-sem-clave):has(> .tb-periodo) { flex-wrap: wrap; row-gap: 0.2rem; } .tb-cabe .tb-panel > header:has(> .tb-periodo) > .tb-sem-clave { flex: 1 1 8.5rem; } } /* si ni con la leyenda en dos renglones entran los periodos, bajan: se salían de la sección */ .tb-solo-sala { display: none; } .tb-sala .tb-solo-sala { display: block; }
 .tb-sem-dep { font-size: 0.8rem; white-space: nowrap; }
 .tb-i { position: relative; z-index: 1; /* la flecha de abajo le quitaba 3 px */ flex: none; align-self: flex-start; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; background: radial-gradient(circle, var(--bg-elev) 5.5px, var(--fg-3) 6px 6.5px, transparent 7px); color: var(--brand); font: italic 700 9px/1 Georgia, serif; cursor: pointer; } /* 12 px a la vista; 24 para el dedo */
 .tb-i:hover { background: radial-gradient(circle, var(--brand) 6.5px, transparent 7px); color: var(--brand-ink); }
@@ -458,6 +464,13 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-lugares small { color: var(--fg-2); font-size: 0.8rem; }
 .tb-lugares .tb-chip { min-width: 0; padding: 0 0.4rem; font-size: 0.78rem; }
 .tb-corre { overflow-y: auto; flex: 1 1 0; }
+/* El panel de vías (vias-panel.js): dos cifras arriba; la lista y la cuenta se corren por dentro. */
+.tb-vias-dos { list-style: none; margin: 0.2rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.3rem 0.6rem; }
+.tb-vias-dos li { display: flex; align-items: center; gap: 0.4rem; line-height: 1.1; } .tb-vias-dos b { font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.tb-vias-dos strong { font-size: 0.86rem; } .tb-vias-dos .tb-luz { margin-right: 0.15rem; } .tb-vias-dos small { display: block; color: var(--fg-2); font-size: 0.76rem; }
+.tb-vias-corre { min-height: 7rem; padding-right: 0.3rem; } .tb-vias-corre h4 { margin: 0.35rem 0 0; font-size: 0.86rem; } .tb-vias-corre .tb-link { padding: 0; min-height: 24px; font-size: inherit; }
+.tb-vias-l { list-style: none; margin: 0; padding: 0; } .tb-vias-l li { padding: 0.2rem 0 0.2rem 0.45rem; border-left: 3px solid var(--amap-r3-chip); margin-block: 0.2rem; font-size: 0.82rem; line-height: 1.2; } .tb-vias-l small { display: block; color: var(--fg-2); font-size: 0.78rem; }
+.tb-vias-corre .tb-vias-cuenta { width: 100%; margin-top: 0.6rem; font-size: 0.82rem; } .tb-vias-corre .tb-vias-cuenta :is(th, td) { padding: 0.14rem 0.2rem; font-size: inherit; } .tb-vias-corre .tb-vias-cuenta :is(td, thead th:not(:first-child)) { width: 2.6rem; text-align: right; font-variant-numeric: tabular-nums; } .tb-vias-corre .tb-vias-cuenta tfoot :is(th, td) { font-weight: 700; border-top: 2px solid var(--line); }
 .tb-cuenta { display: inline-block; min-width: 1.5em; padding: 0 0.3em; border-radius: 0.3rem; text-align: center; font-size: 1.1rem; }
 .tb-cuadro { display: inline-block; width: 1em; height: 1em; border: 1px solid var(--fg-3); vertical-align: -0.12em; }
 .tb-falta { color: var(--fg-3); font-style: italic; }
@@ -512,6 +525,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
   .tb-p1 .tb-panel { padding-block: 0.25rem; }
   .tb-tema { padding-block: 0; }
   .tb-main { --tb-n: 1.5rem; --tb-t: 0.82rem; --tb-s: 0.76rem; } .tb-kpi-r { min-height: 0; } .tb-con-sem .tb-tema .tb-tema-mas { line-height: 1; } .tb-kpi-r .tb-i { margin-block: -3px; } .tb-en-linea button { margin-block: -4px; } .tb-nums-4 { row-gap: 0; } .tb-main .tb-tema-mas { line-height: 1.08; } .tb-tono, button.tb-chip { margin-block: -4px; }
+  html:not(.tb-sala) .tb-al-lado { display: block; min-width: 0; } html:not(.tb-sala) .tb-al-lado .tb-en-linea { flex-flow: row wrap; column-gap: 0.7rem; } html:not(.tb-sala) .tb-al-lado :is(button:not(.tb-atrasada) .tb-breve, .tb-mas-largo) { display: none; } html:not(.tb-sala) .tb-al-lado .tb-oido { display: inline; } html:not(.tb-sala) .tb-al-lado .tb-mas-breve { display: inline; } /* todo junto a la cifra sola: la tarjeta no crece */
   .tb-contexto:has(.tb-fuera) { flex-wrap: nowrap; font-size: 0.76rem; } .tb-contexto:has(.tb-fuera) .tb-agravan { display: none; }
   .tb-p1 .tb-panel > header { padding-bottom: 0.1rem; margin-bottom: 0.15rem; }
   .tb-p1 :is([data-seccion='mapa'], [data-seccion='mapa-viene']):not(.tb-plegada) { flex-basis: calc((100% - 1.2rem) * 0.335); }

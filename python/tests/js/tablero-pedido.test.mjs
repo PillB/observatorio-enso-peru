@@ -50,7 +50,7 @@ test('el aviso de arriba dura hasta que llega el documento, y dice si no llegó'
   const a = (min, generado = z(-50)) => avisoDe(espera, doc(generado), T + min * MIN);
   assert.match(a(0), /en camino\. Los datos nuevos deberían llegar hacia las 07:15/);
   assert.match(a(14.9), /en camino.*en unos minutos/);
-  assert.match(a(15), /hacia las 07:15 no llegó/);
+  assert.match(a(15), /hacia las 07:15 todavía no llegó/);
   assert.equal(a(20), '');
   assert.match(a(6, z(4)), /Llegaron los datos nuevos: la lectura es de las 07:14/);
   assert.equal(a(9, z(4)), '');
@@ -143,4 +143,71 @@ test('si salió la del otro, se le dice cuándo llega y que su turno sigue; al s
 
 test('si no se sabe si salió, lo dice y dice que cuenta', () => {
   assert.match(dicho({ estado: 'incierta', hacia: null, pidio: true }), /no se sabe si el pedido salió.*Cuenta como su pedido de las 12 horas/);
+});
+
+/** Como arma(), con un botón de verdad en la ventana y un reloj que se puede cancelar. */
+function conBoton(responde) {
+  const vivos = new Map(), pedidos = [];
+  let caja = null, n = 0;
+  const abre = (_, c) => {
+    let texto = String(c), boton = null;
+    const lee = () => { boton = texto.includes('data-pide>') ? { textContent: 'Pedir datos nuevos', setAttribute(k, v) { this[k] = v; } } : null; };
+    lee();
+    caja = { get innerHTML() { return texto; }, set innerHTML(v) { texto = v; lee(); }, focus() {}, querySelector: () => boton, get boton() { return boton; } };
+  };
+  const p = pedido({ pide: (m) => { pedidos.push(m); return responde(m); }, abre, dialogo: { querySelector: () => caja }, hora: () => T, avisa: () => {}, enPantalla: () => z(-50),
+    temporizador: { setTimeout: (f) => { n += 1; vivos.set(n, f); return n; }, clearTimeout: (id) => vivos.delete(id) } });
+  return { p, pedidos, vivos, boton: () => caja.boton, texto: () => caja.innerHTML, pon: (x) => { caja.innerHTML = x; } };
+}
+const LISTA = { estado: 'lista', hacia: null, desde: null, datosDe: z(-50) };
+
+test('cerrar, abrir otra vez y apretar: la consulta programada no se come el pedido', async () => {
+  const respuestas = [{ estado: 'en-curso', hacia: null }, LISTA, { estado: 'pedida', hacia: z(5), datosDe: z(-50) }];
+  const v = conBoton(async () => Response.json(respuestas.shift()));
+  await v.p.acciones.datos();
+  assert.equal(v.vivos.size, 1);
+  await v.p.acciones.datos();
+  assert.equal(v.vivos.size, 0, 'la de antes se cancela');
+  await v.p.acciones.pide();
+  assert.deepEqual(v.pedidos, ['GET', 'GET', 'POST']);
+  assert.match(v.texto(), /Pedido hecho/);
+});
+
+test('un toque con otra pregunta en camino no pide y no deja el botón en «Pidiendo…»', async () => {
+  let suelta;
+  const respuestas = [async () => Response.json(LISTA), () => new Promise((ok) => { suelta = () => ok(Response.json(LISTA)); })];
+  const v = conBoton(() => respuestas.shift()());
+  await v.p.acciones.datos();
+  const pregunta = v.p.acciones.datos(); // todavía sin respuesta
+  v.pon('<button data-pide>');
+  await v.p.acciones.pide();
+  assert.equal(v.boton().textContent, 'Pedir datos nuevos');
+  suelta();
+  await pregunta;
+  assert.deepEqual(v.pedidos, ['GET', 'GET']);
+  assert.equal(v.boton().textContent, 'Pedir datos nuevos');
+});
+
+test('si la respuesta a un pedido trae el mismo texto, el botón vuelve a servir', async () => {
+  const v = conBoton(async () => Response.json(LISTA));
+  await v.p.acciones.datos();
+  await v.p.acciones.pide();
+  assert.deepEqual([v.pedidos, v.boton().textContent], [['GET', 'POST'], 'Pedir datos nuevos']);
+});
+
+test('una lectura demorada se cuenta igual arriba y en la ventana', async () => {
+  const doc0 = { ...e(), docs: { externo: doc(z(-50)) } };
+  const con = async (ultima) => {
+    const respuestas = [{ estado: 'en-curso', hacia: z(-1), datosDe: z(-50) }, ultima], v = conBoton(async () => Response.json(respuestas.shift()));
+    await v.p.acciones.datos();
+    assert.match(v.p.avisos(doc0)[0], /en camino/);
+    await v.p.acciones.datos();
+    return v;
+  };
+  const tarde = await con(LISTA);
+  assert.match(tarde.texto(), /se esperaba hacia las 07:09 todavía no llegó/);
+  assert.deepEqual(tarde.p.avisos(doc0), [], 'arriba ya no dice que viene');
+  const llego = await con({ ...LISTA, datosDe: z(-1) });
+  assert.doesNotMatch(llego.texto(), /todavía no llegó/);
+  assert.equal(llego.p.avisos(doc0).length, 1, 'llegó al servidor y falta que la página la muestre');
 });

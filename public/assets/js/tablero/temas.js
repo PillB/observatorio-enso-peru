@@ -39,7 +39,7 @@ export const CERTEZA = { ocurre: '', aviso: 'Proy.', modelo: 'Proy.' };
 const corto = (x) => x.split(/ \(|: hay |; /)[0];
 const falta = (base, i) => { const motivo = i?.motivo || 'No llegó su fuente'; return { ...base, grande: 's/d', hay: false, extra: corto(motivo), motivo, rango: null, hora: i?.datosHasta || null }; };
 /** Lo último de un boletín que se atrasó. Se da con su fecha y su trama: a diferencia de un aviso, una cifra semanal sigue sirviendo. */
-const viejo = (base, grande, i) => ({ ...base, ...(base.linea && { breve: '(dato atrasado)' }), grande, hay: true, viejo: true, extra: i.motivo || 'Dato atrasado', rango: null, hora: i.datosHasta, quien: i.institucion });
+const viejo = (base, grande, i) => ({ ...base, ...(base.linea && { breve: `(${i.datosHasta ? `atrasado, ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}` : 'dato atrasado'})` }), grande, hay: true, viejo: true, extra: i.motivo || 'Dato atrasado', rango: null, hora: i.datosHasta, quien: i.institucion });
 const dado = (base, grande, extra, i, mas = {}) => ({ ...base, grande, hay: true, extra, rango: null, hora: i.datosHasta, quien: i.institucion, ...mas });
 
 /** Siempre cuenta lo mismo, naranja y rojo juntos, y dice cuántos son rojos: si contara solo el peor nivel del día, bajar de
@@ -164,14 +164,21 @@ function enAgua({ lista }) {
   return dado(base, fmtNumber(i.valor), que, i, { largo: aparte.largo && juntos(que, aparte.largo), cambio: desdeAntes(i), aparte });
 }
 
+const TARDE = 'las empresas registran tarde: puede haber más';
+/** Una copia se llama copia; un dato que solo venció dice su motivo. */
+const porQueNoEsDeHoy = (motivo) => (/^Copia/.test(motivo) ? 'es una copia' : corto(motivo || 'Dato atrasado'));
+/** Cuenta también los de días anteriores que siguen sin volver: con cero cortes nuevos, igual se dicen. */
+const sinRetorno = (abiertos) => (abiertos?.valor ? `en total, ${fmtNumber(abiertos.valor)} aún sin retorno` : '');
 /** Las empresas registran tarde: cero es «ninguno registrado», y no que no hubo. Los de una copia van como atrasados, con su hora. */
 function enLuz({ lista }) {
   const i = dePais(lista, 'luz-cortes'), abiertos = dePais(lista, 'luz-abiertos');
-  const base = { id: 'luz', que: 'cortes de luz en 24 horas', lejos: 'cortes de luz', linea: 'Cortes de luz', breve: 'en 24 h, al menos', corto: 'en 24 horas, al menos: las empresas registran tarde;', certeza: 'ocurre' };
+  const base = { id: 'luz', que: 'cortes de luz en 24 horas', lejos: 'cortes de luz', corto: 'cortes de luz en 24 h', certeza: 'ocurre' };
   if (!lista.length) return null; // un documento de antes de esta fuente no la nombra
   if (!i || i.valor === null) return falta(base, i || lista[0]);
-  if (!vivo(i)) return viejo(base, fmtNumber(i.valor), i);
-  return dado(base, fmtNumber(i.valor), abiertos?.valor ? `en total, ${fmtNumber(abiertos.valor)} aún sin retorno` : '', i, { cambio: desdeAntes(i) });
+  const cifra = fmtNumber(i.valor);
+  if (!vivo(i)) return { ...viejo(base, cifra, i), extra: porQueNoEsDeHoy(i.motivo), largo: i.motivo, conDetalle: true };
+  const abiertosDice = sinRetorno(abiertos), corto = i.valor ? `${base.corto}, al menos` : 'cortes de luz registrados en 24 h';
+  return dado({ ...base, corto }, cifra, abiertosDice || (i.valor ? '' : 'las empresas registran tarde'), i, { largo: [abiertosDice, TARDE].filter(Boolean).join('; '), conDetalle: true, cambio: desdeAntes(i) });
 }
 
 function enVias({ lista }) {
@@ -336,12 +343,13 @@ function tambienDe(lista, peligro, i) {
   const son = TAMBIEN.map(([familia, uno, varios]) => [dePais(lista, `${familia}-${peligro}`), uno, varios]).filter(([v]) => v?.valor && v.datosHasta === i.datosHasta && v.estado === i.estado);
   return son.length ? `${son.map(([v, uno, varios]) => n(v.valor, uno, varios)).join(', ')}, al menos` : '';
 }
-const enVictimas = (peligro) => (_, filas) => {
+const desdeCuando = ({ nombre }) => { const [, desde] = /desde el (\d\d\/\d\d)/.exec(nombre) || []; return desde && `COEN, desde el ${desde}`; };
+/** ``cuando``: de qué días es la cuenta. */
+export const enVictimas = (peligro, cuando = desdeCuando) => (_, filas) => {
   const lista = filas.flatMap((f) => f.lista), i = dePais(lista, `fallecidos-${peligro}`);
   if (!i || i.valor === null) return null;
-  const desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
   const que = i.valor === 1 ? 'fallecido' : 'fallecidos', base = { id: `victimas-${peligro}`, que: `${que}, al menos`, lejos: `${que}, al menos`, certeza: 'ocurre', renglon: true, victimas: true };
-  const tambien = tambienDe(lista, peligro, i), extra = juntos(leFaltan(i), tambien, desde && `COEN, desde el ${desde}`);
+  const tambien = tambienDe(lista, peligro, i), extra = juntos(leFaltan(i), tambien, cuando(i));
   if (tambien) base.corto = `${que},`; // un solo «al menos», al final, para todos
   return vivo(i) ? dado(base, fmtNumber(i.valor), extra, i, { cambio: desdeAntes(i) }) : { ...viejo(base, fmtNumber(i.valor), i), extra };
 };

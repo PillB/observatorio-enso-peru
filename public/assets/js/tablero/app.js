@@ -149,10 +149,10 @@ function calcula(e) {
   const tablaSedes = agencias(docs, t, estaciones || {});
   const filas = afuera(docs, t), bloques = susBloques(conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc()), e.acceso);
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
-  const delMapa = mapa.sigue(filas);
+  const temas = conPeriodo(conSemaforo(losTemas(docs, filas), filas), filas, propia.periodo()), delMapa = mapa.sigue(filas, propia.periodo(), (id) => numeroEntre(id, filas, temas));
   return {
     viene: loQueViene(docs, filas, delMapa.capas, t), geo: bordes.datos,
-    t, docs, contraste, filas, periodo: propia.periodo(), temas: conPeriodo(conSemaforo(losTemas(docs, filas), filas), filas, propia.periodo()), sueltas: contexto(filas), mapa: delMapa, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
+    t, docs, contraste, filas, periodo: propia.periodo(), temas, sueltas: contexto(filas), mapa: delMapa, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
     graves: hechosGraves(filas, t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), dichos: declaracionesDe(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), sinInterno: !e.acceso.interno, sinProyeccion: !lasQueVe(e.acceso).includes(2), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
@@ -355,10 +355,13 @@ function abreUnTema(id) {
   const t = temaDe(id);
   abre(t.titulo, detalleTema(t, vista.mapa.capas, vista.t, vista.filas), partes('externo'));
 }
-function numeroDe(id) {
-  const suyo = propia.numero(id, vista.filas);
-  return suyo ? conColorEn(suyo, vista.filas, propia.periodo()) : vista.temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === id);
+/** Un número con lo que lleva en el periodo: uno de los de siempre o el que eligió la persona. En ese orden, porque «medicinas» es a la vez un número y una medida: al revés,
+ * su ventana decía el total de notas y que no se sabía en qué departamentos. */
+function numeroEntre(id, filas, temas) {
+  const suyo = temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === id), elegido = suyo ? null : propia.numero(id, filas);
+  return elegido ? conColorEn(elegido, filas, propia.periodo()) : suyo;
 }
+const numeroDe = (id) => numeroEntre(id, vista.filas, vista.temas);
 /** Lo que sale al pasar por un número: su color y qué cuenta. */
 function explicaUno(id) {
   const x = numeroDe(id);
@@ -369,6 +372,8 @@ function deLaLista(id, depto) {
   const { deAfuera, faltan } = contraLoOficial();
   return seccionAnotados(anotadosDe(id, vista.filas, depto), vista.t, deAfuera, faltan);
 }
+/** ¿Su ventana empieza con todo lo que se sabe de la cuenta? ``conDetalle``: la tarjeta dejó algo afuera, como por qué es una copia. */
+const diceMas = (x) => Boolean(x.largo && (x.tramo || x.desdeNov || x.sinTotal || x.conDetalle));
 /** «agua» o «agua:15»: la lista de un número, entera o de un departamento; con uno elegido, sin las tablas del país, que lo dejaban fuera de la vista. */
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);

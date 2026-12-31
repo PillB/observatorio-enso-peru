@@ -5,7 +5,9 @@ import { diaLima, fechaCorta } from './tiempo.js';
 const DESDE_NOV = 'desde el 1 de noviembre';
 const PERIODO = { temporada: DESDE_NOV, mes: 'en las últimas 4 semanas', semana: 'en la última semana' };
 /** Los que dicen cómo está algo ahora, o que suman un plazo fijo: el periodo elegido no los cambia. */
-const FIJO = { rios: 'Ahora', lluvia: 'Aviso vigente', agua: 'En curso', luz: 'En 24 horas', transporte: 'Cerrados ahora', 'camas-pais': 'Ahora', uviclin: 'Ahora', 'camas-dengue': 'Ahora', medicinas: 'En los últimos 30 días', 'huaicos-vias': 'al menos, esta semana o aún cerrados' };
+const FIJO = { rios: 'Ahora', lluvia: 'Aviso vigente', agua: 'En curso', luz: (x) => x.extra || 'En 24 horas', transporte: 'Cerrados ahora', 'camas-pais': 'Ahora', uviclin: 'Ahora', 'camas-dengue': 'Ahora', medicinas: 'En los últimos 30 días', 'huaicos-vias': 'al menos, esta semana o aún cerrados' };
+/** Su línea ya dice de cuándo es: no lleva además «Hoy» delante del nombre. */
+export const diceCuando = (x) => Boolean(x.linea1 || FIJO[x.id]);
 const mayuscula = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
 const al = (iso) => (iso ? ` al ${fechaCorta(diaLima(Date.parse(iso)))}` : '');
 /** Lo que dejó de llegar hace dos días o más no puede pasar por completo. */
@@ -25,8 +27,10 @@ function deVictimas({ extra }) {
 }
 /** Una enfermedad sin periodo: lo que va desde noviembre, su última semana o lo del año. */
 const deEnfermedad = (x) => (x.suma ? cuandoNov(x) : x.extra === 'acumulado' ? 'acumulado del año' : 'en la última semana');
+/** La luz ya dice «en 24 h» en su nombre: su línea cuenta los que siguen sin volver. */
+const suFijo = (x) => (typeof FIJO[x.id] === 'function' ? FIJO[x.id](x) : FIJO[x.id]);
 const QUIEN = [[(x) => x.linea1, (x) => x.linea1], [(x) => !x.hay, (x) => x.extra], [(x) => x.viejo, (x) => `dato atrasado, ${x.hasta || al(x.hora).trim()}`.replace(/, $/, '')], [(x) => x.tramo, delPeriodo], [(x) => x.victimas, deVictimas],
-  [(x) => x.boletin && !x.elegido, deEnfermedad], [(x) => FIJO[x.id], (x) => FIJO[x.id]]];
+  [(x) => x.boletin && !x.elegido, deEnfermedad], [(x) => FIJO[x.id], suFijo]];
 /** Un acumulado dice hasta qué lectura llega: sube cada día, y sin su corte dos pantallas distintas parecen contradecirse. */
 const sirveElCorte = (x) => x.conCorte && x.hay && !x.viejo && Boolean(x.hora);
 const esAcumulado = (x) => Boolean(x.linea1) || (desdeNov(x) && !(x.tramo?.atraso > 1));

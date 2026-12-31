@@ -147,3 +147,57 @@ def test_el_contrato_acepta_la_cifra_ya_calculada_de_un_periodo(periodos, vale):
     esquema = json.loads((Path(__file__).parents[2] / "docs/tablero/contrato/externo.schema.json").read_text(encoding="utf-8"))
     suyo = {**esquema["properties"]["indicadores"]["items"]["properties"]["periodos"], "$defs": esquema["$defs"]}
     assert Draft202012Validator(suyo).is_valid(periodos) == vale
+
+
+def test_por_departamento_cuenta_los_mismos_hechos_y_lo_que_solo_se_sabe_del_pais_no_se_reparte(monkeypatch):
+    monkeypatch.setattr(ext_acumulado, "referencia", lambda: {"agua-cortes-nuevos:PE": {"2026-11-01": 5}})
+    tabla = "codigo,inicio,tipo,empresa,ubigeo,retorno_previsto,motivo,estado_registro\n" + "".join(
+        f"{n},{dia} 11:00,imprevista,E,{ubigeo},x{n},m,completo\n" for n, dia, ubigeo in ((1, "2026-12-26", "150103"), (2, "2026-12-28", "150101"), (3, "2026-12-28", "200101"), (4, "2026-12-29", "200101")))
+    serie = _suma("agua-cortes:PE/nuevos", ext_acumulado.agua, tabla)
+    assert (serie["desde"], sum(serie["valores"])) == ("2026-11-01", 8)
+    assert serie["deptos"] == {"desde": "2026-12-26", "son": {"15": [1, 0, 1], "20": [0, 0, 1]}}
+
+
+def test_un_corte_de_luz_que_toca_dos_departamentos_cuenta_en_los_dos():
+    tabla = LUZ + _luz(1, "2026-12-27 10:00:00", "Falla", 1).replace("150101", "150101; 200101")
+    serie = _suma("luz-cortes:PE/nuevos", ext_acumulado.luz, tabla)
+    assert (sum(serie["valores"]), {d: sum(v) for d, v in serie["deptos"]["son"].items()}) == (1, {"15": 1, "20": 1})
+
+
+def test_el_departamento_de_una_via_sale_de_la_otra_tabla_y_sin_ella_queda_el_total():
+    donde = "codigo,departamento\nA,Piura\nB,Lima\n"
+    cuenta = ext_acumulado.vias(VIAS.encode(), HOY)._replace(donde=ext_acumulado._donde_las_vias(VIAS.encode(), donde.encode()))
+    assert {d: sum(v) for d, v in ext_acumulado.por_dia("vias:PE/nuevos", cuenta, HOY)["deptos"]["son"].items()} == {"15": 1, "20": 1}
+    sin = {ext_acumulado.HISTORICO.rpartition("/")[2]: VIAS}
+
+    def pedir(_clave, url):
+        if (nombre := url.rpartition("/")[2]) not in sin:
+            raise FuenteCaida("no llegó")
+        return sin[nombre].encode()
+    ctx = Contexto(desde_iso("2026-12-29T17:00:00Z"), pedir, {})
+    ext_acumulado.lee(ctx)
+    serie = ctx.estado["acumulado"]["vias:PE/nuevos"]
+    assert sum(serie["valores"]) == 2 and "deptos" not in serie
+
+
+@pytest.mark.parametrize("deptos, vale", [({"desde": "2026-12-01", "son": {"15": [1, 0]}}, True), ({"desde": "2026-12-01", "son": {"26": [1]}}, False), ({"son": {"15": [1]}}, False)])
+def test_el_contrato_acepta_el_reparto_por_departamento(deptos, vale):
+    raiz = json.loads((Path(__file__).resolve().parents[2] / "docs/tablero/contrato/externo.schema.json").read_text())
+    dia = {"desde": "2026-12-01", "dias": 1, "valores": [1, 0], "deptos": deptos}
+    assert Draft202012Validator({"$ref": "#/$defs/porDia", "$defs": raiz["$defs"]}).is_valid(dia) is vale
+
+
+def test_un_huaico_en_un_departamento_que_no_se_reconoce_cuenta_en_el_pais():
+    tabla = "codigo,evento,fecha_evento,ocurrencia,ultimo_reporte,departamento\n" + "".join(
+        f"{c},HUAICO,2026-12-0{n},x,2026-12-29 dia,{dep}\n" for n, (c, dep) in enumerate((("A", "PIURA - TUMBES"), ("B", "PIURA"), ("C", "")), 1))
+    serie = _suma("vias:PE/huaicos", ext_acumulado.huaicos, tabla)
+    assert sum(serie["valores"]) == 3
+    assert {d: sum(v) for d, v in serie["deptos"]["son"].items()} == {"20": 1}
+
+
+@pytest.mark.parametrize("ubigeo", ["", "990101", "1"])
+def test_un_corte_de_agua_con_un_distrito_que_no_existe_no_va_a_ningun_departamento(ubigeo):
+    """Con un código fuera del contrato, el sitio rechazaría el documento entero."""
+    cabeza = "codigo,inicio,tipo,empresa,ubigeo,retorno_previsto,motivo,estado_registro\n"
+    serie = _suma("agua-cortes:PE/nuevos", ext_acumulado.agua, f"{cabeza}1,2026-12-26 11:00,imprevista,E,{ubigeo},x,m,completo\n2,2026-12-29 11:00,imprevista,E,150101,y,m,completo\n3,2026-12-27 11:00,imprevista,F,150101,z,m,completo\n")
+    assert serie["valores"][-3:] == [1, 1, 0] and serie["deptos"] == {"desde": "2026-12-27", "son": {"15": [1, 0]}}

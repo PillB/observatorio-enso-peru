@@ -270,6 +270,25 @@ def test_ensanchar_una_que_otra_pestana_acaba_de_plegar_no_cambia_nada_ni_da_err
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("como", ["raton", "flecha"])
+@pytest.mark.parametrize("plego", [False, True])
+def test_mover_un_borde_no_pisa_lo_que_otra_pestana_acaba_de_guardar(abre, dia_real, como, plego):  # noqa: F811
+    page, _ = abre(dia_real)
+    page.locator("[data-borde='afuera:mapa']").wait_for()
+    otra = _vista(plegadas=["mapa"]) if plego else _vista(anchos={"afuera": 35, "mapa": 30, "adentro": 35})
+    page.evaluate("(x) => localStorage.setItem('enso-tablero-preferencias-v1', x)", json.dumps(otra))  # el aviso de la otra pestaña todavía no llega
+    if como == "raton":
+        _arrastra(page, "afuera:mapa", 60)
+    else:
+        page.locator("[data-borde='afuera:mapa']").press("ArrowRight")
+    queda = _guardada(page)
+    if plego:
+        assert queda["plegadas"] == ["mapa"] and not queda.get("anchos"), "ese borde ya no existe"
+    else:
+        assert queda["anchos"]["adentro"] == pytest.approx(35, abs=0.5) and 36 <= queda["anchos"]["afuera"] <= 41
+
+
+@pytest.mark.browser
 @pytest.mark.parametrize("ancho", [1100, 1366, 1920])
 def test_el_borde_no_tapa_la_flecha_que_pliega_ni_otro_boton(abre, dia_real, ancho):  # noqa: F811
     page, _ = abre(dia_real, ancho=ancho, alto=768)

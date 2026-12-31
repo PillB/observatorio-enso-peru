@@ -26,6 +26,7 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 | R5 | Leptospirosis, neumonía, diarrea y las dos cifras de camas para dengue pasan a lo que se ve al abrir su tema | `la leptospirosis, la neumonía y la diarrea van solo en el detalle` |
 | R6 | Cada número lleva una sola línea corta. Fuente, corte, fechas y cambios se leen al tocarlo | `la afectación se lee al tocar los fallecidos`, `un número avisa que es un mínimo o que todavía puede subir` |
 | R7 | Se miden las letras en cuatro tamaños y cuatro periodos, y qué tapa el recuadro que se abre | `test_ningun_texto_se_escribe_encima_de_otro`, `test_el_recuadro_no_tapa_un_titulo_ni_una_cifra`, `test_la_medida_ve_un_texto_encimado_y_un_recuadro_que_tapa` |
+| R7 | Al unir #502 y #508: la luz lleva los cortes que siguen sin retorno en su única línea, y «Hoy» va delante del nombre solo si esa línea no dice ya de cuándo es. El porqué de un dato atrasado y el cambio sin contar una falla se leen en su ventana | `un número que solo se sabe hoy lo dice en un periodo, y con «Hoy» no`, `test_la_ventana_de_la_luz_dice_por_que_no_es_de_hoy`, `test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
 ## Decision red team
