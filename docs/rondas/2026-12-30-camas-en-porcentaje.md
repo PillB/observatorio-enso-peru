@@ -44,7 +44,7 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 5. ¿Se lee como todas las camas del país? Son las del MINSA y de los gobiernos regionales que declararon ese día; EsSalud y las clínicas no están. La ventana lo dice. Accepted.
 6. ¿Los confirmados pueden acompañar a un total de otros días? Fixed: solo salen si las dos lecturas son del mismo corte y suman la cifra que se muestra.
 7. ¿Restando se sabría de 1 a 4 personas? Fixed: si los confirmados o los probables de una semana son de 1 a 4, esa semana va vacía. Faltaba la semana en curso: el total menos las que se
-   ven la daba. Ese día no sale el total de confirmados (T954). Las muertes de leptospirosis desde noviembre no se
+   ven la daba. Ese día no sale el total de confirmados (T1055). Las muertes de leptospirosis desde noviembre no se
    publican, porque casi todas sus semanas son de 1 a 4.
 8. ¿Quitar el renglón «En rojo:» esconde algo? El equipo lo pidió: repetía lo que ya dice el color. Mitigado: qué manda el color va al lado del título, y la lista entera al tocarlo.
 
@@ -59,7 +59,7 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 | T886 | En una pantalla angosta, el recuadro se abre solo al tocar, y no al pasar por encima | Con la letra muy grande hace falta un toque más |
 | T887 | Cada acumulado de dengue dice hasta qué lectura llega, y el de noviembre, que es parte del año: «Acumulado 2026 al 30 dic» y «1 nov–30 dic, parte de 2026». En enero deja de decirlo, porque la cuenta del año empieza de nuevo | En el modo sala esa línea no se ve |
 | T888 | El cambio de 4 semanas reemplaza a la flecha semanal del dengue desde noviembre, también en el título del tema. Va en negro, con su cifra y su plazo, separado de los tipos por una raya | Un giro de la última semana tarda en verse en la tarjeta: está en «Última semana» y en la ventana. En el modo sala se ve solo la flecha. En una ventana de 1100 a 1250 px no cabe al lado y la tarjeta crece un renglón de 7 px |
-| T954 | Si una semana desde noviembre tiene de 1 a 4 confirmados o probables, no se reparte el total entre confirmados y probables. En enero, tampoco el del año | Los primeros días de una semana la ventana del número puede dar solo el total de casos. La otra ruta, sumar solo hasta la semana anterior, daba dos cortes distintos en una tarjeta |
+| T1055 | Si una semana desde noviembre tiene de 1 a 4 confirmados o probables, no se reparte el total entre confirmados y probables. En enero, tampoco el del año | Los primeros días de una semana la ventana del número puede dar solo el total de casos. La otra ruta, sumar solo hasta la semana anterior, daba dos cortes distintos en una tarjeta |
 
 ## Seguimiento de la integración
 
