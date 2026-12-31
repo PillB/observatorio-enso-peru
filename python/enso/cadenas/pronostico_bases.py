@@ -53,10 +53,12 @@ class Historia(NamedTuple):
 Punto = Callable[[Historia, int], np.ndarray]
 
 
-def en_log(historia: np.ndarray) -> np.ndarray:
-    if np.nanmin(historia) <= 0:
-        raise DatosNoSirven(f"hay un valor de {np.nanmin(historia)}: un precio o un ingreso semanal tiene que ser mayor que cero")
-    return np.log(historia)
+def en_log(historia: np.ndarray, cero_es_falta: bool = False) -> np.ndarray:
+    """Un cero no tiene logaritmo. En un precio es un error de la fuente. En las toneladas es una semana sin ese alimento: se salta, y el pronóstico parte de la
+    anterior. Lo que se paga: si dejó de llegar de verdad, el modelo lo ve como un hueco."""
+    if (historia < 0).any() or (not cero_es_falta and (historia == 0).any()):
+        raise DatosNoSirven(f"hay un valor de {np.nanmin(historia)}: un precio tiene que ser mayor que cero, y un ingreso no puede ser negativo")
+    return np.log(np.where(historia == 0, np.nan, historia))
 
 
 def ultimo_dato(y: np.ndarray) -> int:
@@ -74,8 +76,8 @@ def _ultimo_dia(cubo: np.ndarray) -> np.ndarray:
 
 
 def historia_de(vista: Vista, serie: str, lugar: str) -> Historia:
-    y, como_hoy = en_log(vista.de(serie, lugar)), en_log(vista.como_hoy(serie, lugar))
     es_precio = serie.startswith("precio")
+    y, como_hoy = (en_log(x, cero_es_falta=not es_precio) for x in (vista.de(serie, lugar), vista.como_hoy(serie, lugar)))
     return Historia(y, como_hoy, np.log(_ultimo_dia(vista.dias_como_hoy(serie, lugar))) if es_precio else como_hoy)
 
 
