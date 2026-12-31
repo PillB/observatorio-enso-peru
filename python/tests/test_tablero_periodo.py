@@ -385,3 +385,12 @@ def test_el_mapa_y_su_lista_siguen_al_periodo_y_lo_que_no_cambia_dice_hoy(abre, 
     expect(mapa.locator(".tb-pines")).to_be_visible()
     expect(page.locator(".tb-de-hoy")).to_have_count(0)
     expect(mapa).not_to_contain_text("Color, agua hoy:")
+
+
+@pytest.mark.parametrize("periodo", ["hoy", "temporada", "semana"])
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (1920, 1080)])
+def test_la_tarjeta_dice_hasta_que_dia_se_compara_una_enfermedad(abre, dia_29, ancho, alto, periodo):  # noqa: F811
+    """El 29 de diciembre, sin «al 12», «+39 % vs. 2 sem. antes» se leía como lo de la última semana: lo comparado termina 17 días antes."""
+    page, _ = abre(_con_lo_de_hoy(dia_29), ancho=ancho, alto=alto, periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    expect(_numero(page, "dengue").locator(".tb-al")).to_be_visible()
+    assert re.search(r"% vs\. (?:2 )?sem\. antes,? al 12\b", _numero(page, "dengue").locator(".tb-corre-v").inner_text().replace("\xa0", " "))

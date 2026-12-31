@@ -46,7 +46,9 @@ empezar con mayúscula los títulos y las oraciones; y poner al lado de cada var
 | Un texto nuevo vuelve a traer estas notas | Fixed: `test_ninguna_ventana_habla_del_proyecto_ni_empieza_con_minuscula` abre todas las ventanas |
 | Todos los cambios dicen «vs semana anterior» aunque comparen otra cosa | Fixed: cada texto toma la referencia de su propia cuenta. `cuánto creció dice hasta qué día, que no es el de la semana del renglón, y no se afirma un cambio con pocos casos` |
 | Al quitar el código técnico se pierde un paréntesis que sí importa, como la fecha del último dato | Fixed: `el motivo se lee sin el código del robot, y lo demás que va entre paréntesis se queda` |
-| Con mayúsculas y referencias la pantalla se desborda | Pasó en la primera vuelta, en 27 tamaños y periodos. Fixed: las referencias van cortas, y en una pantalla baja la fecha del ritmo queda en su ventana. `test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo` |
+| Sin la fecha, «+39 % vs. 2 sem. antes» se lee como lo de la última semana | Lo halló la revisión de otra sesión. Fixed: `test_la_tarjeta_dice_hasta_que_dia_se_compara_una_enfermedad` |
+| Un iPhone con Safari 16.3 no entiende la expresión que separa la fecha, y la página no abre | Pasó en la primera vuelta. Fixed: `test_ab_session_and_map_phase_with_node` |
+| Con mayúsculas y referencias la pantalla se desborda | Pasó en la primera vuelta, en 27 tamaños y periodos. Fixed: las referencias van cortas, y en una pantalla de menos de 1100 px de alto «al 12 dic» se lee «al 12». `test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo` |
 | El mismo cambio sale dos veces en un número que eligió la persona, en su renglón y al lado de la flecha | Fixed: `el cambio de la semana dice contra qué se compara, y no sale dos veces en una enfermedad que eligió la persona` |
 
 ## Lo que se cede
@@ -57,4 +59,4 @@ empezar con mayúscula los títulos y las oraciones; y poner al lado de cada var
 | T1041 | 2026-12-31 | La mayúscula va por estilo | El texto guardado y el que oye un lector de pantalla siguen en minúscula | El mismo texto sirve en mitad de otra frase | Si se exportan estos textos |
 | T1042 | 2026-12-31 | El código del error solo queda en los datos | En la pantalla no se distingue un 404 de un 503 | A quien lee le basta con que no respondió | Si quien arregla las fuentes lo pide ahí |
 | T1043 | 2026-12-31 | Las comparaciones por periodo siguen abreviadas, «vs. sem. antes» | No dicen «semana anterior» entero | Junto a una cantidad y su porcentaje, entero pasa a otro renglón | Con la próxima revisión de las tarjetas |
-| T1044 | 2026-12-31 | En una pantalla de menos de 1100 px de alto, «al 12 dic» del ritmo de dos semanas no se ve en la tarjeta | Hay que abrir el número para saber hasta qué día se compara | Con la referencia no cabe, y contra qué se compara importa más | Si la tarjeta gana un renglón |
+| T1044 | 2026-12-31 | En una pantalla de menos de 1100 px de alto, la fecha hasta la que se compara una enfermedad va sin el mes, y la de las camas con dengue solo en su ventana | El mes sale del renglón o del periodo; en las camas queda la hora del dato | Con el mes, 7 tamaños se desbordaban | Si la tarjeta gana un renglón |

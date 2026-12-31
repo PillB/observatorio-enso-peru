@@ -39,16 +39,18 @@ const fallecidos = ({ grande, texto, anio, resto, largo }) => html`<span class="
 /** «subió 39 % en 2 sem al 12 dic» en la tarjeta es «+39 % en 2 sem al 12 dic»: con la palabra pasaba a otro renglón. */
 const conSigno = (dice = '') => dice.replace(/\bsubió (?=\d)/, '+').replace(/\bbajó (?=\d)/, '−');
 /** Debajo de la semana de una enfermedad: qué tan rápido va y cuántos murieron. Lo que suma va debajo de su cifra. */
+/** « al 12 dic»: en una pantalla baja se lee «al 12», porque el renglón de arriba o el mismo ya dice el mes (tablero.css). */
+const alDiaDe = (al) => html`<span class="tb-al">${al.replace(/ \S+$/, '')}<span class="tb-al-mes">${/ \S+$/.exec(al)[0]}</span></span>`;
 /** Los dos cambios de una enfermedad en un periodo: su última semana completa contra la anterior y contra la primera de noviembre. En la sala va solo el primero. */
 const desdeNov = (v, antes) => (v.noviembre === null ? '' : html`${antes}<b>${enPorciento(v.noviembre)}</b> vs. 1.ª sem. nov`);
-const cambios = ({ variacion: v }) => html`<small class="tb-corre-v"><b>${enPorciento(v.semana)}</b> vs. sem. antes<span class="tb-al"> ${sinPartir(`al ${fechaCorta(v.hasta)}`)}</span>${desdeNov(v, '; ')}</small><span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
+const cambios = ({ variacion: v }) => html`<small class="tb-corre-v"><b>${enPorciento(v.semana)}</b> vs. sem. antes${alDiaDe(` al ${fechaCorta(v.hasta)}`)}${desdeNov(v, '; ')}</small><span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
 /** En uno que eligió la persona, el de la semana va al lado de la flecha y no se repite. */
 const soloNoviembre = ({ variacion: v }) => html`${v.noviembre === null ? '' : html`<small class="tb-corre-v">${desdeNov(v, '')}</small>`}<span class="tb-en-sala">${enPorciento(v.semana)}</span>`;
-/** «; +39 % vs. 2 sem. antes, al 12 dic». Hasta qué día llega no cabe en una pantalla baja (tablero.css), y queda en su ventana: contra qué se compara se lee siempre. */
+/** «+39 % vs. 2 sem. antes, al 12 dic»: contra qué se compara y hasta qué día. */
 function veloz(antes, x) {
   if (!x.velocidad) return sinPartir(antes || '');
-  const [va, al] = une(antes, conSigno(x.velocidad)).split(/(?<=2 sem\. antes)(?=, al )/);
-  return html`${sinPartir(va)}${al ? html`<span class="tb-al">${al}</span>` : ''}`;
+  const dice = une(antes, conSigno(x.velocidad)), [, va, al] = /^(.*2 sem\. antes)(, al .+)$/.exec(dice) || [, dice];
+  return html`${sinPartir(va)}${al ? alDiaDe(al) : ''}`;
 }
 const corre = (x) => (x.boletin && (x.velocidad || x.tramo || x.enSemana) ? html`<small class="tb-corre-v">${veloz(x.enSemana, x)}${x.tramo ? html` ${peores(x.semaforo)}` : ''}</small>` : '');
 function segundo(x) {
