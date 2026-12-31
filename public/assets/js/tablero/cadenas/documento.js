@@ -15,8 +15,10 @@ export const FRENO = -25, VIEJO = 14;
 /** Un efecto se cuenta en episodios separados y no en semanas: doce semanas de un mismo bloqueo son un caso. */
 export const EPISODIOS = { efecto: 8, asociacion: 4 };
 /** Las pruebas de un efecto, con su número en la validación: episodios, antes de la causa, lo que no debe moverse, al azar, sin cada caso, dos caminos,
- *  causa escondida, 2026 y muchos vínculos. Unas tienen que pasar; las otras tienen que estar, y si no pasan (false) o no dicen nada (null) se muestra. */
-export const PRUEBAS = { pasar: ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E9'], estar: ['E7', 'E8'] };
+ *  causa escondida, 2026 y muchos vínculos. Cada una responde sí (true), no (false) o no dice nada (null); aquí va con qué respuestas sigue siendo un
+ *  efecto. Lo que no sea un sí se muestra: la causa escondida solo informa, y 2026 lo desmiente si falla. */
+const SI = [true];
+export const PRUEBAS = { E1: SI, E2: SI, E3: SI, E4: SI, E5: SI, E6: SI, E7: [true, false, null], E8: [true, null], E9: SI };
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 /** Lo que una frase no puede decir si solo sabemos que dos cosas van juntas, y lo que tiene que decir. */
 const VERBO = '(a|an|ó|aron|ar\\p{L}*)', CAUSA = new RegExp(`(?:^|\\P{L})(${[
@@ -69,10 +71,10 @@ const cifra = (e, donde) => exige(ordenados([e?.li95, e?.li80, e?.valor, e?.ls80
 
 const visto = (e, donde) => exige(e.episodios >= EPISODIOS[e.evidencia], 'K3', `${donde} se vio en ${e.episodios} episodios y pide ${EPISODIOS[e.evidencia]}`);
 /** Las pruebas que faltan o no pasaron, por su nombre: el error dice cuáles. */
-function pendientes(l = []) {
-  const vale = (id, pasa) => l.filter((p) => p.id === id).length === 1 && l.some((p) => p.id === id && p.que && pasa(p.pasa));
-  return [...PRUEBAS.pasar.filter((id) => !vale(id, (v) => v === true)), ...PRUEBAS.estar.filter((id) => !vale(id, (v) => [true, false, null].includes(v)))];
-}
+const pendientes = (l = []) => Object.entries(PRUEBAS).filter(([id, sirve]) => {
+  const suyas = l.filter((p) => p.id === id);
+  return suyas.length !== 1 || !suyas[0].que || !sirve.includes(suyas[0].pasa);
+}).map(([id]) => id);
 /** Lo que se dice como probado pasó sus pruebas y lo firmó quien no lo hizo. */
 function probado(x, regla, donde) {
   exige(pendientes(x.pruebas).length === 0, regla, `${donde} se da por probado y no pasó, o no trae: ${pendientes(x.pruebas).join(', ')}`);

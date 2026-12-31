@@ -37,9 +37,9 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 Cada una va con su número en [la validación](validacion.md), qué se miró y si pasó (`true`, `false`, o `null` si no dice nada). Un efecto con una prueba inventada, repetida o
 que falta no se dibuja.
 
-| Tienen que pasar | Tienen que estar, y si no pasan la pantalla lo dice |
+| Tienen que pasar | Tienen que estar |
 |---|---|
-| `E1` episodios separados · `E2` antes de la causa no pasa nada · `E3` lo que no debe moverse no se mueve · `E4` al azar no sale · `E5` no depende de un caso · `E6` dos caminos dan lo mismo · `E9` corregido por todos los vínculos probados | `E7` qué tan fuerte tendría que ser una causa escondida · `E8` si lo calculado sin 2026 acierta 2026 |
+| `E1` episodios separados · `E2` antes de la causa no pasa nada · `E3` lo que no debe moverse no se mueve · `E4` al azar no sale · `E5` no depende de un caso · `E6` dos caminos dan lo mismo · `E9` corregido por todos los vínculos probados | `E7` qué tan fuerte tendría que ser una causa escondida: solo informa · `E8` lo calculado sin 2026 contra lo que pasó en 2026: si falla (`false`) ya no es un efecto; si no dice nada (`null`) la pantalla lo dice |
 
 ## Las reglas
 
@@ -58,7 +58,7 @@ que falta no se dibuja.
 ## Cuándo se publica un pronóstico
 
 Los cortes se fijaron el 31 de diciembre de 2026, **antes de probar ningún modelo**. Los modelos se eligen con las semanas de 2022 y 2023 y se examinan una sola
-vez, por alguien que no los hizo, con las de 2024 a 2026.
+vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al final de 2026.
 
 | Clase | Qué pide |
 |---|---|
@@ -70,8 +70,8 @@ vez, por alguien que no los hizo, con las de 2024 a 2026.
 ## Lo que se paga
 
 * La regla de los verbos (K5) mira palabras, no el sentido: una frase de causa escrita con otras palabras pasa. Las frases las revisa además una persona o un agente aparte.
-* `E8` puede fallar y el efecto se dibuja igual, con esa falla a la vista. La lluvia de 2026 solo existe medida por satélite, y ese satélite ve 30 de cada 100 semanas muy lluviosas de las
-  que ven los pluviómetros: exigir que pase confundiría un efecto que no se repite con una lluvia mal medida.
+* `E8` detiene un efecto que 2026 desmiente. Con datos inventados, la validación midió el costo: se pierden de 4 a 6 de cada 100 efectos verdaderos y se frenan de 13 a 84 de cada 100 falsos.
+  Pedir además que 2026 lo confirme costaría de 9 a 35 verdaderos.
 * Un vínculo probado solo hacia un nodo no aporta a otro, aunque esté más adelante en la cadena. La parte sin explicar sale más grande; se prefiere a sumar un camino que nadie midió.
 * Un «qué pasaría» no pasa de lo ya visto. Si esta temporada supera lo visto desde 2019, la pantalla dirá que no lo sabe.
 

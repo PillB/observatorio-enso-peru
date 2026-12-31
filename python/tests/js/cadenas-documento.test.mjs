@@ -51,18 +51,20 @@ test('para llamarse efecto hace falta pasar todas las pruebas y la firma aparte'
     falla('K3', (d) => { d.enlaces[0].pruebas[n].pasa = false; }, `e1.*trae: E${n + 1}$`);
     falla('K3', (d) => { d.enlaces[0].pruebas[n].pasa = null; }, `trae: E${n + 1}$`);
   }
-  falla('K3', (d) => { d.enlaces[0].pruebas = [{ que: 'una inventada', pasa: true }]; }, 'E1, E2, E3, E4, E5, E6, E9, E7, E8');
+  falla('K3', (d) => { d.enlaces[0].pruebas = [{ que: 'una inventada', pasa: true }]; }, 'E1, E2, E3, E4, E5, E6, E7, E8, E9');
   falla('K3', (d) => { delete d.enlaces[0].pruebas; }, 'E9');
   falla('K3', (d) => { delete d.enlaces[0].pruebas[2].que; }, 'E3');
   falla('K3', (d) => { d.enlaces[0].pruebas.push({ id: 'E2', que: 'otra vez', pasa: false }); }, 'E2'); // dos respuestas a la misma prueba
   falla('K3', (d) => { delete d.enlaces[0].firma; }, 'firma');
 });
 
-test('la causa escondida y 2026 pueden no pasar, pero no callarse', () => {
+test('la causa escondida solo informa; 2026 desmiente si falla; ninguna se calla', () => {
+  const pon = (n, pasa) => con((d) => { d.enlaces[0].pruebas[n].pasa = pasa; });
+  for (const [n, pasa] of [[6, true], [6, false], [6, null], [7, true], [7, null]]) assert.doesNotThrow(pon(n, pasa));
+  falla('K3', (d) => { d.enlaces[0].pruebas[7].pasa = false; }, 'trae: E8$');
   for (const n of [6, 7]) {
-    for (const pasa of [true, false, null]) assert.doesNotThrow(con((d) => { d.enlaces[0].pruebas[n].pasa = pasa; }));
-    falla('K3', (d) => { delete d.enlaces[0].pruebas[n].pasa; }, `E${n + 1}`);
-    falla('K3', (d) => { d.enlaces[0].pruebas.splice(n, 1); }, `E${n + 1}`);
+    falla('K3', (d) => { delete d.enlaces[0].pruebas[n].pasa; }, `trae: E${n + 1}$`);
+    falla('K3', (d) => { d.enlaces[0].pruebas.splice(n, 1); }, `trae: E${n + 1}$`);
   }
 });
 
