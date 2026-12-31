@@ -155,16 +155,23 @@ def corte_anterior(estado: dict, filas: list[dict]) -> list[str]:
     for id_, enfermedad in DEL_ANIO.items():
         fila = next((f for f in filas if f["id"] == id_ and f["valor"] is not None and f["datosHasta"]), None)
         previos = _cortes_previos(estado, fila) if fila else []
-        if not previos:
-            continue
-        hoy, previo = [fila["valor"], fila["datosHasta"]], previos[0]
-        if _cayo(hoy, previo):
-            avisos.append(f"el total de {enfermedad} bajó de {previo[0]} a {hoy[0]} entre el corte del {previo[1][:10]} y el del {hoy[1][:10]}: ¿corrección o tabla a medias? No se dice cuánto aumentó")
-        elif not (previos[1:] and _cayo(previo, previos[1])) and _se_compara(hoy, previo):
-            dia = _dia(desde_iso(previo[1]).astimezone(LIMA).date())
-            filas.append({**fila, "id": f"{enfermedad}-casos-antes:PE", "nombre": f"Casos de {enfermedad} en lo que va del año, en el corte anterior, del {dia}",
-                          "valor": previo[0], "datosHasta": previo[1], "anterior": None})
+        if previos:
+            nuevas, dichos = _contra_el_anterior(fila, enfermedad, previos)
+            filas += nuevas
+            avisos += dichos
     return avisos
+
+
+def _contra_el_anterior(fila: dict, enfermedad: str, previos: list[list]) -> tuple[list[dict], list[str]]:
+    """La fila del corte anterior, si se puede comparar, y los avisos."""
+    hoy, previo = [fila["valor"], fila["datosHasta"]], previos[0]
+    if _cayo(hoy, previo):
+        return [], [f"el total de {enfermedad} bajó de {previo[0]} a {hoy[0]} entre el corte del {previo[1][:10]} y el del {hoy[1][:10]}: ¿corrección o tabla a medias? No se dice cuánto aumentó"]
+    if (previos[1:] and _cayo(previo, previos[1])) or not _se_compara(hoy, previo):
+        return [], []
+    dia = _dia(desde_iso(previo[1]).astimezone(LIMA).date())
+    return [{**fila, "id": f"{enfermedad}-casos-antes:PE", "nombre": f"Casos de {enfermedad} en lo que va del año, en el corte anterior, del {dia}",
+             "valor": previo[0], "datosHasta": previo[1], "anterior": None}], []
 
 
 def _se_compara(ahora: list, antes: list) -> bool:
