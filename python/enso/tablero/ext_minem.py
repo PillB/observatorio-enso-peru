@@ -12,14 +12,15 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, timedelta
-from typing import Callable, Optional
+from typing import Callable, Iterable, Optional
 
 from ..textnorm import fold
 from .ext_base import (HORAS_HECHO, LIMA, PERU, UN_ANIO, Contexto, Fuente, FuenteCaida, Lectura, ambito, de_esta_corrida, departamentos,
                        desde_iso, horas, indicador, iso)
-from .ext_gobpe import busqueda, entradas, identificador
+from .ext_gobpe import busqueda, entradas, identificador, sin_fecha
 
 URL = busqueda("normas", "minem", "emergencia suministro")
+ARCHIVO = "minem-emergencias.xml"
 PAGINA = "https://www.gob.pe/institucion/minem/normas-legales"
 MINEM = Fuente("minem-emergencias", "MINEM", "Emergencias de suministro de combustibles, gas y electricidad", PAGINA,
                "Información pública (Ley N° 27806)", "reporte", 36, "transporte")
@@ -39,6 +40,8 @@ _CAMBIA = re.compile(r"^(?:declarar en|disponer|modificar|ampliar|prorrogar|exte
 _RIGE = {"8978220-034-2026-em": (date(2027, 1, 1), date(2027, 5, 31)), "8840724-490-2026-minem-dm": (date(2026, 11, 19), date(2027, 7, 18))}
 #: Cuántas horas se siguen listando las emergencias si la búsqueda no responde.
 HORAS_LISTA = 72
+#: Todas las normas leídas, aunque la búsqueda ya no las traiga.
+MEMORIA = "minem-normas"
 #: Durante cuántos días se avisa de una norma que no se entendió.
 DIAS_AVISO = 7
 #: Dónde rige una concesión que la norma nombra sin decir sus departamentos. Sur Oeste: D. S. N° 019-2023-EM.
@@ -175,6 +178,42 @@ def avisos(normas: list[dict], ahora: datetime) -> list[tuple[str, str]]:
             for n, que in casos if ahora - n["hora"] <= timedelta(days=DIAS_AVISO)]
 
 
+def recordadas(ctx: Contexto) -> tuple[Optional[str], list[dict]]:
+    """(cuándo se leyó la búsqueda por última vez, las normas que se conocen, la más nueva primero)."""
+    memoria = ctx.estado.get(MEMORIA) or {"leido": None, "normas": {}}
+    normas = [{**n, "hora": desde_iso(n["hora"])} for n in memoria["normas"].values()]
+    return memoria["leido"], sorted(normas, key=lambda n: n["hora"], reverse=True)
+
+
+def _mejor(n: dict, antes: Optional[dict]) -> dict:
+    """La norma como se acaba de leer. Un título o un texto que hoy llega vacío es el de antes."""
+    return {**n, **{k: n[k] or (antes or n)[k] for k in ("titulo", "texto")}}
+
+
+def _de_hoy(ctx: Contexto, leidas: list[dict], antes: dict[str, dict]) -> dict[str, dict]:
+    """Las que trae la búsqueda. La que llega sin una fecha que se lea, si no se conocía, entra sin su texto: no se sabe desde cuándo vale lo que dice."""
+    rotas = {identificador(n["enlace"]): {**n, "texto": "", "hora": ctx.ahora} for n in sin_fecha(ctx, ARCHIVO)}
+    hoy = {**{k: antes.get(k, n) for k, n in rotas.items()}, **{identificador(n["enlace"]): n for n in leidas}}
+    return {k: {**_mejor(n, antes.get(k)), "visto": iso(ctx.ahora)} for k, n in hoy.items()}
+
+
+def _perdidas(ctx: Contexto, faltan: Iterable[dict], primera: datetime) -> list[tuple[str, str]]:
+    """El aviso de las que hoy no vienen y debían: son más nuevas que la primera que trae la búsqueda. Se avisa una semana."""
+    reciente = ctx.ahora - timedelta(days=DIAS_AVISO)
+    cuales = [n["titulo"].rstrip(".") for n in faltan if n["hora"] > primera and desde_iso(n["visto"]) >= reciente]
+    return [("tablero-fila-ilegible", f"la búsqueda del MINEM dejó de traer normas que ya se leyeron: {', '.join(cuales[:3])}")] if cuales else []
+
+
+def _recuerda(ctx: Contexto, leidas: list[dict]) -> tuple[list[dict], list[tuple[str, str]]]:
+    """(las normas leídas ahora y las que se leyeron antes y hoy no vienen, lo que hay que avisar). Una norma publicada no se borra: si la búsqueda deja de
+    traerla, su emergencia no terminó. Se guardan un año."""
+    antes = {identificador(n["enlace"]): n for n in recordadas(ctx)[1]}
+    hoy = _de_hoy(ctx, leidas, antes)
+    faltan = {k: n for k, n in antes.items() if k not in hoy and n["hora"] >= ctx.ahora - UN_ANIO}
+    ctx.estado[MEMORIA] = {"leido": iso(ctx.ahora), "normas": {k: {**n, "hora": iso(n["hora"])} for k, n in {**hoy, **faltan}.items()}}
+    return recordadas(ctx)[1], _perdidas(ctx, faltan.values(), min(n["hora"] for n in leidas))
+
+
 def _guarda(ctx: Contexto, suyas: list[dict]) -> None:
     ctx.estado["minem"] = {"leido": iso(ctx.ahora), "abiertas": [
         {**n, "hora": iso(n["hora"]), "vence": n["vence"] and iso(n["vence"]), "donde": list(n["donde"])} for n in suyas]}
@@ -203,13 +242,14 @@ def _conteo(suyas: list[dict], ahora: datetime, hasta: datetime, tarde: Optional
 
 def emergencias(ctx: Contexto) -> Lectura:
     try:
-        normas = entradas(ctx, "minem-emergencias.xml", URL, "minem")
+        normas, perdidas = _recuerda(ctx, entradas(ctx, ARCHIVO, URL, "minem"))
     except FuenteCaida as exc:
         return _de_antes(ctx, exc)
     suyas = abiertas(normas, ctx.ahora)
     _guarda(ctx, suyas)
     ctx.capas["minem"] = suyas, None, ctx.ahora
-    return Lectura([_conteo(suyas, ctx.ahora, ctx.ahora)], ctx.ahora, None, "Cuenta declaratorias del MINEM sin terminar, no grifos sin producto", avisos(normas, ctx.ahora))
+    return Lectura([_conteo(suyas, ctx.ahora, ctx.ahora)], ctx.ahora, None, "Cuenta declaratorias del MINEM sin terminar, no grifos sin producto",
+                   avisos(normas, ctx.ahora) + perdidas)
 
 
 def _cuando(n: dict, ahora: datetime) -> tuple[datetime, str]:

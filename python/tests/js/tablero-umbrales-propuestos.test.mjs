@@ -117,9 +117,15 @@ test('la flecha va en gris, ámbar o rojo según el corte de ese indicador, just
   assert.deepEqual([124, 125, 174, 175].map((v) => grado('agua', antes(v, 100))), ['gris', 'ambar', 'ambar', 'roja']);
 });
 
-test('lo que mejora o queda igual va en gris, por grande que sea', () => {
-  assert.deepEqual([grado('agua', antes(10, 100), 'mejor'), grado('agua', antes(100, 100), 'igual')], ['gris', 'gris']);
+test('lo que mejora va en verde, y lo que queda igual en gris, por grande que sea', () => {
+  assert.deepEqual([grado('agua', antes(10, 100), 'mejor'), grado('agua', antes(100, 100), 'igual'), grado('uci-disponibles', { ...antes(120, 100), subirEsPeor: false }, 'mejor')], ['verde', 'gris', 'verde']);
 });
+
+test('indica la magnitud del corte en porcentaje, y no cuenta la estabilidad como empeoramiento de un tema', () => {
+  assert.match(gradoDe({ id: 'agua', cambio: antes(125, 100) }, 'peor').dice, /magnitud para el umbral: 25 %/);
+  assert.equal(gradoDelTema({ mandan: [{ id: 'uci-disponibles', cambio: { ...antes(20, 20), subirEsPeor: false } }] }), 'ambar');
+});
+
 
 test('cada plazo tiene su corte: el mismo 30 % es bajo en un día y medio en una semana', () => {
   const c = (frente) => ({ delta: 20, unidad: ' %', frente });

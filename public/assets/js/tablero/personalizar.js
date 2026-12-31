@@ -7,7 +7,7 @@ import { conLectura, contrasteDe, grupoLectura, NOMBRE_LECTURA, otroTamano } fro
 import { abreUna, conAnchos, conDiseno, conEfecto, conEstilo, conFormula, conLecturaDe, conMarcas, conMetodo, conModo, conNumerosDe, conOculto, conOrden, conPeriodoDe, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
-import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
+import { bordes, conAncho, corrido, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
 import { ESTILOS, estiloDe, modoDe, MODOS } from './estilos.js';
 import { EFECTOS } from './efectos.js';
 import { grupoEfectos, muestra as muestraEfecto, sinMovimiento } from './efectos-vista.js';
@@ -300,8 +300,15 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     });
     if (suyas(pref)) dice(`${SECCION[id]}: ${Math.round(partesDe(pref, suyas(pref))[id])} de 100.`);
   }
+  /** ``paso``: qué borde se movió y cuánto; null, vuelve al ancho normal. */
+  function mueveBorde(paso) {
+    cambia((p) => {
+      const diseno = prueba || p.diseno, van = paso && deVecinas(enUso(p), diseno).find((x) => x.includes(paso.id)), nuevos = paso ? corrido(partesDe(p, van || [], diseno), paso) : {};
+      return nuevos ? conAnchos(p, junta(p.anchos, nuevos, disenoDe(diseno).normal)) : p;
+    });
+  }
   if (raiz) {
-    bordes({ raiz, lee: (ids) => partesDe(pref, ids, prueba || pref.diseno), guarda: (nuevos) => { cambia((p) => conAnchos(p, junta(p.anchos, nuevos, disenoDe(prueba || p.diseno).normal))); }, pliega: (id) => { cambia((p) => conPliegue(p, id, true)); raiz.querySelector(`[data-pliega="${id}"]`)?.focus(); } });
+    bordes({ raiz, lee: (ids) => partesDe(pref, ids, prueba || pref.diseno), guarda: mueveBorde, pliega: (id) => { cambia((p) => conPliegue(p, id, true)); raiz.querySelector(`[data-pliega="${id}"]`)?.focus(); } });
   }
 
   /** Comparar cambia lo que se ve y nada más: se guarda solo al decir «Quedarme con este». */

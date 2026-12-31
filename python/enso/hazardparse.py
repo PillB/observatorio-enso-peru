@@ -1114,10 +1114,19 @@ def _arcgis_features(body: bytes) -> list:
     return feats
 
 
-def _main_departments(by_dep: dict) -> list:
-    """Los departamentos de un aviso, de mayor a menor área, sin las astillas de menos del 3 % del área."""
+def _geometry(f) -> dict:
+    return (f or {}).get("geometry") or {}
+
+
+def _drawn_departments(by_dep: dict, geoms: list) -> list:
+    """Los departamentos que alcanza un nivel de un aviso, de mayor a menor área: donde cubre algún distrito, con la regla que los pinta
+    (``zonas.MIN_SHARE``), y los que tienen el 3 % de su área aunque sea en trozos sueltos (Ica, en un aviso de incendios). Solo con el
+    3 %, el 30-12-2026 el texto del rojo no nombraba a La Libertad, y el mapa la pintaba de rojo."""
+    from .zonas import district_levels
+
     total = sum(by_dep.values())
-    return [c for c, a in sorted(by_dep.items(), key=lambda x: -x[1]) if total and a / total >= 0.03]
+    reached = {code[:2] for code in district_levels((1, g) for g in geoms)} | {c for c, a in by_dep.items() if a / (total or 1) >= 0.03}
+    return sorted(reached, key=lambda c: (-by_dep.get(c, 0.0), c))
 
 
 #: Vocabularios de los campos de nivel de las capas del SENAMHI (las claves de ``severity.SCALES``).
@@ -1225,20 +1234,20 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
         from .geopoly import cap_rings, polygon_departments, shape_rings
 
         names = department_names()
-        groups, shapes, raws = {}, {}, {}
+        groups, shapes, raws, geoms = {}, {}, {}, {}
         for f in feats:
             r = (f or {}).get("properties") or (f or {}).get("attributes") or {}
             raw = str(r.get("INTENSIDAD") or "").strip()
             k = (r.get("FECHA"), _canon_word(raw, _FWI_WORDS).upper(), str(r.get("RANGO") or "").strip())
             raws.setdefault(k, set()).add(raw)
             g = groups.setdefault(k, {})
-            for code, area in polygon_departments((f or {}).get("geometry") or {}).items():
+            for code, area in polygon_departments(_geometry(f)).items():
                 g[code] = g.get(code, 0.0) + area
-            shapes.setdefault(k, []).extend(shape_rings((f or {}).get("geometry") or {}))
+            geoms.setdefault(k, []).append(_geometry(f))
+            shapes.setdefault(k, []).extend(shape_rings(_geometry(f)))
         for (fecha, intensidad, rango), by_dep in sorted(groups.items(), key=lambda kv: (kv[0][0] or 0, kv[0][1]), reverse=True):
             rings = cap_rings(shapes.get((fecha, intensidad, rango)) or [])
-            # Las astillas de menos del 3 % del área no nombran un departamento.
-            codes = _main_departments(by_dep)
+            codes = _drawn_departments(by_dep, geoms[(fecha, intensidad, rango)])
             when = _day_ms(fecha)
             deps = [names.get(c, c) for c in codes]
             canon = intensidad
@@ -1262,7 +1271,7 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
         from .geopoly import cap_rings, polygon_departments, shape_rings
 
         names = department_names()
-        groups, shapes, raws = {}, {}, {}
+        groups, shapes, raws, geoms = {}, {}, {}, {}
         for f in feats:
             r = (f or {}).get("properties") or (f or {}).get("attributes") or {}
             raw = str(r.get("NIVEL") or "").strip()
@@ -1274,12 +1283,13 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
             # Antes se descartaba como si fuera el nivel 1 y la capa entera desaparecía sin aviso.
             g = groups.setdefault((r.get("FECHA"), nivel), {})
             raws.setdefault((r.get("FECHA"), nivel), set()).add(raw)
-            shapes.setdefault((r.get("FECHA"), nivel), []).extend(shape_rings((f or {}).get("geometry") or {}))
+            geoms.setdefault((r.get("FECHA"), nivel), []).append(_geometry(f))
+            shapes.setdefault((r.get("FECHA"), nivel), []).extend(shape_rings(_geometry(f)))
             # Un polígono cubre a veces varios departamentos: su área se reparte con una grilla.
-            for code, area in polygon_departments((f or {}).get("geometry") or {}, sample=True).items():
+            for code, area in polygon_departments(_geometry(f), sample=True).items():
                 g[code] = g.get(code, 0.0) + area
         for (fecha, nivel), by_dep in sorted(groups.items(), key=lambda kv: (kv[0][0] or 0, kv[0][1]), reverse=True):
-            codes = _main_departments(by_dep)
+            codes = _drawn_departments(by_dep, geoms[(fecha, nivel)])
             when = _day_ms(fecha)
             deps = [names.get(c, c) for c in codes]
             more = len(deps) - 6

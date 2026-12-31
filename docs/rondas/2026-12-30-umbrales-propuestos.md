@@ -38,7 +38,7 @@ sugerencia en gris en la página de los expertos, con el sustento al pie. El mé
 | N.º | Decisión | Lo que se paga |
 |---|---|---|
 | T817 | El color de la flecha y el del semáforo son dos preguntas distintas y pueden no coincidir | Hay que leer que la flecha dice cuánto cambió y el semáforo, qué tan grave está |
-| T818 | Lo que mejora deja de ir en verde y va en gris | Una buena noticia se nota menos; el signo y el texto la siguen diciendo |
+| T818 | Se propuso gris también para mejoras; el 31 de diciembre el propietario pidió conservar verde para mejoras | El color de mejora no significa ausencia de riesgo: el semáforo mantiene su nivel y la flecha describe el cambio |
 | T812 | Los percentiles miran toda la historia, sin quitar la estación | En plena temporada, un nivel de lluvia o de dengue sale alto más seguido |
 | T813 | Los daños por semana se calculan con el catálogo, que reúne más reportes que el COEN | El nivel de esos daños puede quedar uno por debajo |
 | T814 | Las casillas de la página guardan solas al escribir, sin botón | Un número a medio escribir queda guardado hasta que se corrige; si es imposible, se avisa y no se comparte |

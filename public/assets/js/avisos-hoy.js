@@ -113,29 +113,38 @@ function quien(a) {
   return a.sev && a.sev.label !== 'Rojo' && a.sev.rank === ROJO ? `${inst} (${a.sev.label})` : inst;
 }
 
+/** El SENAMHI da dos niveles rojos a los incendios, «muy alto» y «extremo» (``severity.SCALES``). El 30-12-2026 Lima tenía los dos a la
+ * vez, y la portada decía el menor. */
+const masAlto = (a) => (/\bextremo\b/i.test(a.sev?.label || '') ? 1 : 0);
+/** El nivel menor sobra donde el mayor cubre lo mismo. Si empieza antes o termina después, van los dos, cada uno con su plazo: decir solo
+ * «extremo desde el miércoles» callaría que el rojo empieza el lunes. */
+const sobra = (y, filas, mejor) => filas.some((z) => z.d === y.d && z.inst === y.inst && z.alto > y.alto && !mejor(y, z));
+
 /** Apunta los avisos rojos de un departamento (o de ninguno: ``d`` = '') en cada peligro: quién lo dio, cuándo, y desde
  * o hasta cuándo (``cuando``). Dos instituciones no se juntan: cada una dio su plazo. Si una dio dos del mismo peligro
- * para el mismo lugar, queda la primera, salvo que otra cubra más (``mejor``). */
-function apunta(motivos, d, rojos, cuando, mejor = () => false) {
+ * para el mismo lugar y nivel, queda la primera, salvo que otra cubra más (``mejor``); de otro nivel, lo dice ``sobra``. */
+function apunta(motivos, d, rojos, cuando, mejor) {
   for (const a of rojos) {
     const m = motivoDe(a);
     if (!motivos.has(m)) motivos.set(m, { deps: [], sinLugar: false, filas: [] });
-    const x = motivos.get(m), f = { d, inst: a.inst, quien: quien(a), date: a.date, plazo: cuando(a), sigue: '' };
+    const x = motivos.get(m), f = { d, inst: a.inst, alto: masAlto(a), quien: quien(a), date: a.date, plazo: cuando(a), sigue: '' };
     if (!d) x.sinLugar = true;
     else if (!x.deps.includes(d)) x.deps.push(d);
-    const i = x.filas.findIndex((y) => y.d === d && y.inst === a.inst);
+    const i = x.filas.findIndex((y) => y.d === d && y.inst === f.inst && y.alto === f.alto);
     if (i < 0) x.filas.push(f);
     else if (mejor(f, x.filas[i])) x.filas[i] = f;
+    x.filas = x.filas.filter((y) => !sobra(y, x.filas, mejor));
   }
 }
 const masTarde = (a, b) => b.plazo && (!a.plazo || a.plazo > b.plazo);
+const masPronto = (a, b) => a.plazo < b.plazo;
 
 /** Un rojo que viene frente a los que ya hay de ese peligro en el lugar. ``true``: no agrega nada, porque termina antes
- * que uno de ellos. Si es de la misma institución y empieza antes de que el de ahora termine (o en la hora siguiente), es
+ * que uno de ellos de su nivel o más. Si es de la misma institución y empieza antes de que el de ahora termine (o en la hora siguiente), es
  * el mismo peligro que sigue: se anota en su fila (``sigue``). «Hasta el jueves 24, 12:00» se lee como «después ya
  * pasó», y el SENAMHI ya había dado otro para Piura hasta el sábado. */
-function yaDicho(filas, { inst, desde, fin }, d) {
-  const aqui = filas.filter((f) => f.d === d);
+function yaDicho(filas, { inst, desde, fin, sev }, d) {
+  const aqui = filas.filter((f) => f.d === d && f.alto >= masAlto({ sev }));
   if (fin && aqui.some((f) => (f.sigue || f.plazo) >= fin)) return true;
   const antes = aqui.find((f) => f.inst === inst && Date.parse(desde) <= Date.parse(f.sigue || f.plazo) + H);
   if (!antes || !fin) return false;
@@ -149,7 +158,7 @@ function suma(out, d, list, now) {
   if (d && !st.soon && st.rank > 0) out[st.rank].push(d);
   apunta(out.motivos, d, list.filter((a) => AHORA.has(a.phase) && rankNow(a, d) === ROJO), (a) => finDelRojo(a, d, now), masTarde);
   const vienen = list.filter((a) => rankLater(a, d) === ROJO).flatMap((a) => porVenir(a, d, now)).sort((a, b) => (a.desde < b.desde ? -1 : 1));
-  apunta(out.viene, d, vienen.filter((a) => !yaDicho(out.motivos.get(motivoDe(a))?.filas || [], a, d)), (a) => a.desde);
+  apunta(out.viene, d, vienen.filter((a) => !yaDicho(out.motivos.get(motivoDe(a))?.filas || [], a, d)), (a) => a.desde, masPronto);
 }
 
 /** Las fuentes de avisos: cuántas respondieron, cuáles no y las que llegaron en una copia demasiado vieja. */
