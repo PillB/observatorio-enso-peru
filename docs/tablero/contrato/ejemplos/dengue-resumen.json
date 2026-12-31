@@ -10,7 +10,26 @@
   "ultimas4": 78029,
   "anteriores4": 44577,
   "estimado4": 87000,
-  "estimadoAnteriores4": 45000
+  "estimadoAnteriores4": 45000,
+  "proyeccion": {
+   "esperado": 140000,
+   "rango": [
+    76000,
+    270000
+   ],
+   "sinPrecedente": true,
+   "prueba": {
+    "temporadas": 10,
+    "fechas": 331,
+    "dentro": 0.79,
+    "contraIgual": 0.83
+   },
+   "segundoMes": {
+    "seDa": false,
+    "veces": 9.6
+   }
+  },
+  "sinProyeccion": null
  },
  "schema": "tablero-dengue-resumen/1",
  "alto": {

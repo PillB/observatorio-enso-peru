@@ -45,11 +45,12 @@ def _listas(modelo: list[Fila], todos: list[Fila]) -> dict:
     return {"modelo": _codigos(modelo), "mapa": _mapa(todos, lambda f: f.rasgos.ult4, n), "mapaDos": _mapa(todos, lambda f: f.rasgos.ult2, n)}
 
 
-def emitido(v: Ventana, filas: list[Fila], corte: date, ahora: str) -> dict:
-    """El pronóstico completo de una semana. Sin conteos por distrito: solo lo esperado y el orden."""
+def emitido(v: Ventana, filas: list[Fila], corte: date, ahora: str, proyeccion: Optional[dict] = None) -> dict:
+    """El pronóstico completo de una semana. Sin conteos por distrito: solo lo esperado y el orden. ``proyeccion``: la del país, si la hubo."""
     con_casos, pocos = mas_casos(filas), puede_empezar(filas)
     return {
         "schema": ESQUEMA, "emitidoEn": ahora, "corte": corte.isoformat(), "semana": list(v.semana), "modelo": dm.ficha()["id"],
+        "pais": proyeccion and {k: proyeccion[k] for k in ("esperado", "rango")},
         "listas": _listas(con_casos[:LISTA], filas), "inicios": _listas([f for f in pocos if f.esperado.p_brote >= P_MINIMA], pocos),
         "conCasos": sorted(_codigos(con_casos)),
         "esperado": {f.distrito.codigo: round(f.esperado.casos, 1) for f in filas if f.esperado.casos >= 0.5},
@@ -103,6 +104,17 @@ class Prueba(NamedTuple):
     marcados: int
     dentro: int
     con_rango: int
+    #: Si los casos del país cayeron en el rango de su proyección; ``None`` si esa semana no la hubo.
+    pais: Optional[bool] = None
+
+
+def _del_pais(dicho: Optional[dict], hubo: float) -> Optional[bool]:
+    return None if not dicho else dicho["rango"][0] <= hubo <= dicho["rango"][1]
+
+
+def _proyecciones(pruebas: list[Prueba]) -> dict:
+    con = [p.pais for p in pruebas if p.pais is not None]
+    return {"comprobadas": len(con), "dentro": sum(con)}
 
 
 def comprueba(doc: dict, y: dict[str, float]) -> Prueba:
@@ -112,7 +124,8 @@ def comprueba(doc: dict, y: dict[str, float]) -> Prueba:
     return Prueba(
         doc["semana"], doc["modelo"], sum(y.values()), {**captados, "tope": sum(sorted(y.values(), reverse=True)[:len(doc["listas"]["modelo"])])}, len(empezaron),
         {k: len(empezaron & set(v)) for k, v in doc["inicios"].items()}, len(doc["inicios"]["modelo"]),
-        sum(lo <= y.get(c, 0) <= hi for c, (lo, hi) in con_rango.items()), len(con_rango))
+        sum(lo <= y.get(c, 0) <= hi for c, (lo, hi) in con_rango.items()), len(con_rango),
+        _del_pais(doc.get("pais"), sum(y.values())))
 
 
 def _parte(a: float, b: float) -> Optional[float]:
@@ -161,7 +174,7 @@ def resumen(r: Registro, hoy: date) -> dict:
     fechas = [_fin(d) + timedelta(days=ESPERA_DIAS) for d in r.pendientes]
     proxima = next((f.isoformat() for f in fechas if f >= hoy), None)
     return {"emitidas": len(r.pruebas) + len(r.pendientes) + len(r.perdidas), "comprobadas": len(r.pruebas), "perdidas": len(r.perdidas),
-            "proximaComprobacion": proxima, **suma(r.pruebas), "ultimas": [_una(p) for p in r.pruebas[-8:]]}
+            "proximaComprobacion": proxima, "pais": _proyecciones(r.pruebas), **suma(r.pruebas), "ultimas": [_una(p) for p in r.pruebas[-8:]]}
 
 
 #: Cuánto puede perder contra el mejor de los dos mapas antes de avisar, y con cuántos brotes. Con menos, casi siempre es azar:
@@ -180,13 +193,21 @@ def _pierde(s: dict, medida: str) -> bool:
     return m["modelo"] < max(m["mapa"], m["mapaDos"]) - HOLGURA[medida]
 
 
+def _juzga_pais(pruebas: list[Prueba]) -> list[dict]:
+    s = _proyecciones(pruebas)
+    if s["comprobadas"] < PARA_JUZGAR or s["dentro"] >= 0.65 * s["comprobadas"]:
+        return []
+    return [aviso("den-proyeccion-fuera", f"La proyección de casos del país acertó su rango {s['dentro']} de las últimas {s['comprobadas']} veces. "
+                  "No la use para planificar hasta que se revise.")]
+
+
 def juzga(r: Registro) -> list[dict]:
     """Avisa si el modelo que se usa hoy pierde contra el mapa de casos o su rango no se cumple. Mira solo sus últimas semanas:
     ni un modelo ya cambiado ni un buen año pasado tapan lo de ahora."""
-    propias = [p for p in r.pruebas if p.modelo == dm.ficha()["id"]][-MIRADAS:]
+    propias, del_pais = [p for p in r.pruebas if p.modelo == dm.ficha()["id"]][-MIRADAS:], _juzga_pais(r.pruebas[-MIRADAS:])
     if len(propias) < PARA_JUZGAR:
-        return []
-    s, avisos = suma(propias), []
+        return del_pais
+    s, avisos = suma(propias), del_pais
     for medida, que in (("alto50", "casos"), ("entra", "brotes que empezaron")):
         if _pierde(s, medida):
             avisos.append(aviso("den-peor-que-el-mapa", f"En las últimas {len(propias)} semanas comprobadas, esta lista encontró menos {que} que un "

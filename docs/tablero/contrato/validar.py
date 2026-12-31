@@ -325,8 +325,18 @@ def _conteo_chico(f: dict) -> list[str]:
     return [f"D1 {f['codigo']}: «{k}» = {f[k]['casos']}, un grupo de 1 a 4 personas se suprime" for k in ("ultimas4", "anteriores4") if 0 < f[k]["casos"] < 5]
 
 
+def _proyeccion(doc: dict) -> list[str]:
+    """La proyección y el motivo de que falte se excluyen, y el centro va dentro de su rango."""
+    p, falta = doc["pais"]["proyeccion"], doc["pais"]["sinProyeccion"]
+    if (p is None) != (falta is not None):
+        return ["D6 el país trae proyección y también por qué falta, o ninguna de las dos"]
+    dentro = p is None or p["rango"][0] <= p["esperado"] <= p["rango"][1]
+    return [] if dentro else [f"D7 lo proyectado, {p['esperado']}, está fuera de su rango"]
+
+
 def reglas_dengue(doc: dict) -> list[str]:
-    fallas = [f for x in doc["alto"] for f in _conteo_chico(x)]
+    fallas = _proyeccion(doc)
+    fallas += [f for x in doc["alto"] for f in _conteo_chico(x)]
     fallas += [f"D2 {x['codigo']}: lo esperado, {x['esperado']}, está fuera de su rango" for x in doc["alto"] + doc["otros"]
                if not x["rango"][0] <= x["esperado"] <= x["rango"][1]]
     fallas += [f"D3 distrito en dos listas: {c}" for c in _repetidos([x["codigo"] for k in ("alto", "entra", "otros") for x in doc[k]])]
@@ -336,7 +346,7 @@ def reglas_dengue(doc: dict) -> list[str]:
 
 
 def reglas_dengue_resumen(doc: dict) -> list[str]:
-    return [f"D5 {k}: dice {doc[k]['total']} y trae {len(doc[k]['codigos'])} códigos" for k in ("alto", "entra") if doc[k]["total"] != len(doc[k]["codigos"])]
+    return _proyeccion(doc) + [f"D5 {k}: dice {doc[k]['total']} y trae {len(doc[k]['codigos'])} códigos" for k in ("alto", "entra") if doc[k]["total"] != len(doc[k]["codigos"])]
 
 
 REGLAS = {"externo": reglas_externo, "interno": reglas_interno, "prospectiva": reglas_prospectiva, "tormentas": reglas_tormentas,
