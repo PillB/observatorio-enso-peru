@@ -11,7 +11,7 @@ Complementa #574 sin retrasar su primera publicación. Auditoría de `ext_serie.
 | R5 | Pruebas de toda la lógica del tablero y techo de complejidad. | Suite Node y CI. |
 | R6 | No completar retrospectivamente fotos faltantes con el acumulado; los nuevos datos desbloquean automáticamente cuando cumplen la validación. | Prueba de 56 corridas y transición en #574. |
 | R7 | Revisión DOM/DSV/UXA y del contrato de publicación. | Pendiente CI y revisión ajena. |
-| R8 | Fusionar después de #574 y verificar manifest y actualización real. | Pendiente. |
+| R8 | Fusionar después de #574 y verificar manifest y actualización real. | Sin prueba: se comprueba en el sitio publicado, después de unir. |
 
 ## Compensaciones y deriva
 - Solo historial nacional de fotos, no se promete a nivel de provincia/departamento. No se inventan las observaciones anteriores; se empieza a recopilar cuando se despliegue. En una semana próxima, 15 tramos en promedio no significa que se cierren 105 tramos.

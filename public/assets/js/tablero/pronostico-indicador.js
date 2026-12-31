@@ -67,13 +67,16 @@ function origenes(v, p, h) {
   const minimo = p === 1 ? 8 : 21, k = v.length - h;
   return Array.from({ length: Math.max(0, Math.min(12, Math.floor((k - minimo) / p) + 1)) }, (_, j) => k - j * p).reverse();
 }
+/** Las semanas de antes de la temporada, si la fuente las trae. */
+const previosDe = (s) => (Array.isArray(s.previos) ? s.previos : []);
+const sinHueco = (v) => v.slice(v.lastIndexOf(null) + 1);
 /** Conserva solo el tramo continuo final; una semana sin número nunca es cero. */
 function tramo(s) {
   if (!s || s.falta || !Array.isArray(s.valores) || !Number.isInteger(s.incompletos) || s.incompletos < 0 || s.incompletos >= s.valores.length) return null;
   const c = cerrada(s);
   // Un dato faltante al final aumenta el horizonte; no se rellena ni se hace pasar por el corte.
   while (c.valores.at(-1) === null) c.valores.pop();
-  const todos = [...(Array.isArray(s.previos) ? s.previos : []), ...c.valores], v = todos.slice(todos.lastIndexOf(null) + 1);
+  const v = sinHueco([...previosDe(s), ...c.valores]);
   return v.length && v.every((x) => Number.isFinite(x) && x >= 0) ? { ...c, v } : null;
 }
 export function pronosticoSemanal(s, ahora) {
