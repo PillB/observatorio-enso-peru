@@ -294,13 +294,77 @@ def test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo(abre, request, d
     assert _se_salen(page, ancho, False) == [] and page.evaluate(ENCIMADOS) == []
 
 
+@pytest.mark.parametrize("periodo", ["hoy", "temporada"])
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_la_luz_en_grande_entra_en_la_sala_con_un_dia_de_verdad(abre, request, dia_29, letra, periodo):  # noqa: F811
+    page, _ = abre(dia_29, ancho=1920, alto=1080, nav=request.getfixturevalue(letra), periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    _en_sala(page)
+    tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
+    dice = {"hoy": r"9\s+cortes de luz", "temporada": r"710\s+registros de luz"}[periodo]
+    assert re.search(dice, tarjeta.locator(".tb-kpi [data-kpi=luz]").inner_text()), "710 registros no son 710 cortes: 65 son de una falla"
+    for nombre in ("Alimentos", "Papa", "Energía"):
+        assert tarjeta.get_by_text(nombre, exact=True).last.is_visible(), nombre
+    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+
+
 def test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio(abre, dia_29):  # noqa: F811
     """Allí se decía «7302 t al día, en promedio; · al 26 dic», sin el cambio."""
     page, _ = abre(dia_29, ancho=1920, alto=1080, periodo="semana", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
-    luz, alimentos, papa = (t.replace("\xa0", " ").strip() for t in page.locator(".tb-en-linea .tb-entero").all_inner_texts())
-    assert luz == "registros de cortes; 65 son de una sola falla, 26 dic; −7 (−4 %) vs. sem. antes, sin contarla"
+    alimentos, papa = (t.replace("\xa0", " ").strip() for t in page.locator(".tb-en-linea .tb-entero").filter(visible=True).all_inner_texts())
+    luz = page.locator(".tb-kpi [data-kpi=luz]").inner_text().replace("\xa0", " ")
+    assert re.search(r"registros de cortes de luz\s+−4 % vs\. sem\. antes sin 65 de una falla", luz), luz
     assert alimentos == "al día, en promedio; +354 (+5 %) vs. sem. antes · al 26 dic"
     assert papa == "el kilo, en promedio; +S/ 1,45 (+55 %) vs. sem. antes · al 26 dic"
+
+
+def _atrasa(dia: dict, prefijo: str, motivo: str, hasta: str = "2026-12-24T11:00:00Z") -> dict:
+    """El día con los indicadores de un prefijo atrasados, como los deja el recolector cuando su fuente se calla."""
+    dia = copy.deepcopy(dia)
+    for i in dia["externo"]["indicadores"]:
+        if i["id"].startswith(prefijo):
+            i.update(estado="atrasado", motivo=motivo, datosHasta=hasta)
+    return dia
+
+
+@pytest.mark.parametrize(("ancho", "alto", "periodo", "dice"), [
+    (1366, 600, "hoy", r"S/ 4,28\s+\(atrasado, 24 dic\)"), (1366, 600, "semana", r"S/ 4,28\s+\(atrasado, 24 dic\)"), (1366, 768, "hoy", r"S/ 4,28\s+\(atrasado, 24 dic\)"),
+    (1920, 1080, "hoy", r"S/ 4,28.*24 dic"), (390, 844, "hoy", r"S/ 4,28.*24 dic")])
+def test_un_precio_atrasado_lo_dice_en_cualquier_pantalla(abre, dia_29, ancho, alto, periodo, dice):  # noqa: F811
+    """En una ventana baja quedaba «Papa: S/ 4,28», y un precio de hace cinco días pasaba por el de hoy."""
+    page, _ = abre(_atrasa(dia_29, "precio-papa", "No llegó un dato más nuevo"), ancho=ancho, alto=alto, periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    renglon = page.locator(".tb-en-linea button[data-lista=papa]")
+    visto = renglon.evaluate("(b) => [...b.querySelectorAll('.tb-entero, .tb-breve')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 2).map((e) => e.innerText).join(' ')")
+    assert re.search(dice, f"{renglon.locator('b').inner_text()} {visto}".replace("\xa0", " "), re.S), visto
+
+
+@pytest.mark.parametrize(("motivo", "tarjeta"), [("Copia del 28/12: Osinergmin no respondió", "es una copia"), ("No llegó un dato más nuevo", "No llegó un dato más nuevo")])
+def test_la_ventana_de_la_luz_dice_por_que_no_es_de_hoy(abre, dia_29, motivo, tarjeta):  # noqa: F811
+    page, _ = abre(_atrasa(dia_29, "luz-", motivo), ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    expect(page.locator(".tb-kpi [data-kpi=luz]")).to_contain_text(tarjeta)
+    page.locator(".tb-kpi .tb-i[data-lista=luz]").click()
+    expect(page.locator("#detalle")).to_contain_text(motivo)
+
+
+def test_la_ventana_de_la_luz_dice_por_que_es_un_minimo(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    page.locator(".tb-kpi .tb-i[data-lista=luz]").click()
+    expect(page.locator("#detalle")).to_contain_text("las empresas registran tarde: puede haber más")
+
+
+def test_al_abrir_el_tema_el_cambio_de_la_luz_sale_una_vez(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, periodo="semana", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    page.locator("[data-tema=servicios]").first.click()
+    texto = page.locator("#detalle .tb-kpi", has=page.locator("[data-kpi=luz]")).inner_text().replace("\xa0", " ")
+    assert texto.count("sem. antes") == 1 and "26 dic" in texto and "sin 65 de una falla" not in texto, texto
+
+
+def test_lo_que_sigue_sin_retorno_va_en_un_renglon_con_la_letra_ancha(abre, dia_29, browser_letras_anchas):  # noqa: F811
+    """«sin retorno confirmado» partía en dos: a 1366 × 768 la pantalla crecía 7 px, y solo lo vio la CI."""
+    page, _ = abre(dia_29, nav=browser_letras_anchas, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    dice = page.locator(".tb-kpi [data-kpi=luz] small").first
+    assert "en total, 2" in dice.inner_text().replace("\xa0", " ")
+    renglones = dice.evaluate("(e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size; }")
+    assert renglones == 1, dice.inner_text()
 
 
 def test_el_mapa_y_su_lista_siguen_al_periodo_y_lo_que_no_cambia_dice_hoy(abre, dia_real):  # noqa: F811
