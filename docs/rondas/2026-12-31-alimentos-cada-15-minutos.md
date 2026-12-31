@@ -28,6 +28,7 @@ de elegir, simular las fallas que vienen y decir cada costo. Guía: `docs/tabler
 | Que la renovación traiga algo más viejo que lo que se ve | Fixed: lo encontró la prueba del sitio que deja de responder |
 | Que un error nuestro se anote como falla de la fuente | Fixed: detiene la corrida |
 | Que el documento externo, cuatro veces más seguido, llene la base | Fixed: se guardan enteras 12 horas y no 2 días |
+| Que un mercado que todavía no reporta se lea como que no llegó nada | Fixed: el 30 de diciembre arroz, aceite, azúcar, fideos, huevos y leche salían con 0 toneladas y −100 % en «Hoy», y el arroz de la semana con un día de menos. Ahora cada uno va hasta el último día de su mercado |
 | Que la cola de GitHub se llene | Trade-off T1072 |
 
 ## Trade-offs

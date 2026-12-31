@@ -22,6 +22,8 @@ navegador, aparte del de «Cómo amaneció».
 * **En la semana y hoy la cifra del país es un promedio de ciudades;** en lo demás, la ciudad que queda en la mitad. En pocos días la mayoría no se mueve y la
   mediana daría 0. La cabecera de la columna lo dice.
 * **Un dato que falta no es un cero:** dice «sin dato», y el departamento dice por qué.
+* **Cada mercado de Lima se atrasa por su cuenta.** Lo que llega de un alimento se cuenta hasta el último día en que reportó el mercado donde más entra, y la nota dice cuál es. Con una semana de
+  atraso queda sin dato.
 * **Un precio imposible se salta y se cuenta.** En el historial del SIEA hay seis, como un azúcar a S/ 204.
 * **«Hoy», frente al año pasado, es ese mismo día de la semana** (364 días antes), no el promedio de los días de al lado. Si ese día no se reportó, la columna dice «sin dato».
 * **Lo que llega a Lima en un día** se compara con el mismo día de la semana anterior. Un solo día no basta para decir que un alimento está en riesgo.
