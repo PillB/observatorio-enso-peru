@@ -127,8 +127,9 @@ SERVIDOR = {
     "autodema-embalses": ["simhei-api.autodema.gob.pe"],
     "midagri-siea": ["wabi-paas-1-scus-api.analysis.windows.net"],
     "minsa-camas-dengue": ["wabi-south-central-us-api.analysis.windows.net"],
-    "noaa-goes19-lluvia": ["noaa-enterprise-rainrate-pds.s3.amazonaws.com"], "noaa-gfs-ambiente": ["noaa-gfs-bdp-pds.s3.amazonaws.com"],
-    "ecmwf-ifs-ambiente": ["storage.googleapis.com"],
+    "noaa-goes19-lluvia": ["noaa-enterprise-rainrate-pds.s3.amazonaws.com"],
+    "noaa-gfs-ambiente": ["noaa-gfs-bdp-pds.s3.amazonaws.com", "storage.googleapis.com"],
+    "ecmwf-ifs-ambiente": ["storage.googleapis.com", "ecmwf-forecasts.s3.eu-central-1.amazonaws.com"],
 }
 #: Lo que ningún catálogo del código tiene: (id, grupo, nombre, institución, dirección, uso, pestañas, condiciones).
 FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [

@@ -152,6 +152,7 @@ def test_se_elige_en_personalizar_queda_al_volver_y_se_quita(abre, dia_real):  #
     page.reload()
     page.wait_for_selector(".tb-tema")
     datos = page.locator("[data-pantalla='1'] .tb-cols")
+    expect(datos).not_to_contain_text("Cargando el mapa")  # si el mapa llega entre las dos lecturas, el texto cambia sin que cambie un dato
     texto = datos.inner_text()
     assert page.evaluate(HTML) == [None, None] and bajadas == [], "sin elegir, nada cambia ni se baja"
     page.click("[data-personalizar='boton']")

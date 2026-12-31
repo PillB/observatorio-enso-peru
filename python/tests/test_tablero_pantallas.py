@@ -547,6 +547,34 @@ def test_el_detalle_de_agua_tiene_resumen_y_mapa(abre, ancho, alto):
     assert page.evaluate(CORTADO) == [] and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def _cerro_azul() -> dict:
+    """Los dos registros de Cerro Azul de diciembre de 2026, corridos a la hora de esta prueba: van 701 horas y faltan 148."""
+    docs, inicio, medio, fin = _cortes(), *(AHORA + timedelta(hours=h) for h in (-701, -360, 148))
+    largo = next(i for i in docs["externo"]["indicadores"] if i["id"] == "corte-imprevisto:150103")
+    dia = lambda t: f"{t.astimezone(LIMA):%d/%m %H:%M}"  # noqa: E731
+    largo |= {"nombre": largo["nombre"].replace(f"{AHORA.astimezone(LIMA):%d/%m} 23:55", dia(fin)), "datosHasta": f"{medio.astimezone(timezone.utc):%Y-%m-%dT%H:%M:%SZ}",
+              "ambito": {"nivel": "distrito", "codigo": "150504", "nombre": "Cerro Azul (Cañete, Lima)"}, "nivel": {**largo["nivel"], "texto": f"849 horas seguidas, del {dia(inicio)} al {dia(fin)} en 2 registros"}}
+    return docs
+
+
+def _cabe(page) -> bool:
+    return page.evaluate(CORTADO) == [] and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_el_corte_mas_largo_se_explica_entero_en_la_portatil_y_en_el_telefono(abre, ancho, alto):
+    page, _ = abre(_cerro_azul(), "#/detalle/agua", ancho=ancho, alto=alto)
+    dato = page.locator(".tb-dato", has_text="el más largo")
+    dice = " ".join(dato.inner_text().split())
+    assert dice.startswith("35 días en Cerro Azul, del ") and dice.endswith("van 29 días y faltan 6 días, según lo anunciado; junta 2 registros seguidos de la misma zona")
+    assert dato.evaluate("(e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight + 1"), "se lee entero"
+    assert _cabe(page)
+    page.click("[data-agua=mapa]")
+    assert "en 2 registros seguidos de la misma zona" in page.locator("[data-id='corte-imprevisto:150103']").inner_text()
+    assert _cabe(page)
+
+
 def _vias() -> dict:
     """Dos cierres vecinos en Arequipa, uno en Puno y dos restringidas, con el reporte de ayer."""
     docs = copy.deepcopy(EJEMPLOS)
@@ -666,7 +694,7 @@ def _con_luz_y_rojos(*rojos: str) -> dict:
 def test_la_luz_y_los_rojos_que_ningun_numero_explica_caben_a_la_vez(abre, request, letra, rojos, ancho, alto):
     page, _ = abre(_con_luz_y_rojos(*rojos), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
-    assert tarjeta.locator(".tb-en-linea [data-lista=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len(rojos) + 1
+    assert tarjeta.locator(".tb-kpi [data-kpi=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len(rojos) + 1
     assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
@@ -703,8 +731,8 @@ DESBORDES = """() => {
   for (const panel of document.querySelectorAll('.tb-hoja:not([hidden]) .tb-panel, .tb-cab')) {
     const p = panel.getBoundingClientRect();
     for (const e of panel.querySelectorAll('*:not(.visually-hidden)')) {
-      const r = e.getBoundingClientRect();
-      if (r.width && (r.bottom > p.bottom + 1 || r.right > p.right + 1 || !(e instanceof SVGGraphicsElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
+      const r = e.getBoundingClientRect(), corre = e.parentElement.closest('.tb-corre') || e.closest('.tb-desvios'); // la lista que se corre y el mapa tapan lo que les sobra
+      if (r.width && (!corre && (r.bottom > p.bottom + 1 || r.right > p.right + 1) || !(e instanceof SVGGraphicsElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
         malos.push([panel.className, e.className || e.tagName, e.textContent.slice(0, 40)]);
     }
   }

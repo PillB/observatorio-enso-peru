@@ -1,7 +1,7 @@
 // La vista personal de una pantalla aparte: una subpestaña que declara sus secciones. El módulo dice qué va en cada una; aquí se ordenan, se pliegan, se
 // ensanchan y se quita lo que la persona no quiere, con las mismas piezas de «Cómo amaneció». Lo guardado es de esa pantalla sola (pantallas-suyas.js).
 import { html } from '../lib/dom.js';
-import { bordes, conAncho, junta, partes, ponAnchos, revisaAnchos } from './anchos.js';
+import { bordes, conAncho, corrido, junta, partes, ponAnchos, revisaAnchos } from './anchos.js';
 import { PALABRA } from './cifras.js';
 import { paneles } from './paneles.js';
 import { luz } from './piezas.js';
@@ -88,6 +88,7 @@ export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, a
   function dibuja() {
     ponPeriodos();
     if (!pinta || !caja.isConnected) return;
+    cosas.clear(); // una lista que el módulo ya no entrega deja de estar en la ventana
     const s = deHoy(), plegadas = plegadasDe(de, s), son = arma({ visibles, plegadas, numeros: s.numeros, formulas: s.formulas, opciones: s.opciones, periodo: periodo() });
     const conTira = Object.fromEntries(Object.entries(son).map(([id, x]) => [id, { demo: {}, resumen: () => [], ...x, peor: enAngosta({ resumen: () => [], ...x }) }]));
     pinta.pinta(String(html`<div class="tb-p1 tb-anchos tb-cabe tb-suya">${paneles(conTira, { suya: [secciones(s)], plegadas, pliega: !papel(), anchos: anchosDe(s), normal: de.normal }, 'suya', de)}</div>`));
@@ -116,13 +117,17 @@ export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, a
   function casilla(cual, puesta) {
     const [lista, id] = cual.split(':');
     if (lista === 'plegadas') { pliega(id, puesta); return; }
-    const x = cosas.get(lista).find((y) => y.id === id);
+    const x = cosas.get(lista)?.find((y) => y.id === id);
     if (!x) { alDia(); return; } // ya no está en la lista
     const peso = Math.min(2, x.gravedad ?? 0);
     pon((s) => { const { [id]: _, ...demas } = s.ocultos[lista] || {}; return { ocultos: { ...s.ocultos, [lista]: puesta ? demas : { ...demas, [id]: peso } } }; },
       () => (!puesta && porQueQueda(x, peso) ? `${x.titulo} se ve igual: ${porQueQueda(x, peso)}.` : ''));
   }
-  const guardaAnchos = (nuevos) => pon((s) => ({ anchos: junta(anchosDe(s), nuevos, de.normal, de.minimo) }));
+  /** ``paso``: qué borde se movió y cuánto; null, vuelve al ancho normal. */
+  const mueveBorde = (paso) => pon((s) => {
+    const nuevos = paso ? corrido(partesDe(s), paso, de.minimo) : {};
+    return nuevos ? { anchos: junta(anchosDe(s), nuevos, de.normal, de.minimo) } : {};
+  });
   function ensancha(cual) {
     const [id, paso] = cual.split(':'), hay = (s) => abiertas(s).length > 1 && abiertas(s).includes(id);
     pon((s) => {
@@ -183,7 +188,7 @@ export function pantallaSuya({ sub, caja, papel, apilada, pref, aviso, cambia, a
     const el = ev.target.closest('[data-pliega], [data-personalizar], [data-muestra], button[data-periodo]'), [que, valor] = el ? Object.entries(el.dataset)[0] : [];
     if (Object.hasOwn(TOCA, que ?? '')) TOCA[que](valor);
   }, { signal: oye.signal });
-  bordes({ raiz: fuera, senal: oye.signal, lee: (van) => partesDe(suya(), van), guarda: guardaAnchos, pliega: (id) => { pliega(id, true); fuera.querySelector(`[data-pliega="${id}"]`)?.focus(); }, // el borde que tenía el foco ya no está
+  bordes({ raiz: fuera, senal: oye.signal, lee: (van) => partesDe(suya(), van), guarda: mueveBorde, pliega: (id) => { pliega(id, true); fuera.querySelector(`[data-pliega="${id}"]`)?.focus(); }, // el borde que tenía el foco ya no está
      minimo: () => de.minimo });
   ponMarca(suya());
 

@@ -22,9 +22,9 @@ NORMAL = pytest.approx({"pr-temas": 45, "pr-mapa": 30, "pr-orden": 25}, abs=1)
 MODULO = """import { html } from '../../lib/dom.js';
 const TEMAS = [{ id: 'vias', titulo: 'Vías', gravedad: 2 }, { id: 'precio', titulo: 'Precio', gravedad: 1 }, { id: 'clima', titulo: 'Clima', gravedad: 0 }, { id: 'gas', titulo: 'Gas', gravedad: null }];
 export function montar(caja, { vista }) {
-  let precio = 1, mas = [], sin = '';
+  let precio = 1, mas = [], sin = '', calla = false;
   vista.dibuja(caja, ({ visibles }) => {
-    const { son, pie } = visibles('temas', [...TEMAS, ...mas].filter((t) => t.id !== sin).map((t) => (t.id === 'precio' ? { ...t, gravedad: precio } : t)));
+    const { son, pie } = calla ? { son: [], pie: '' } : visibles('temas', [...TEMAS, ...mas].filter((t) => t.id !== sin).map((t) => (t.id === 'precio' ? { ...t, gravedad: precio } : t)));
     return {
       'pr-temas': { cuerpo: html`<ul class="tb-temas">${son.map((t) => html`<li class="tb-tema" data-prueba="${t.id}">${t.titulo}</li>`)}</ul>${pie}`, rango: 3, resumen: () => [['4', 'temas'], ['1', 'en rojo', true]] },
       'pr-mapa': { cuerpo: html`<div class="tb-mapa-y">mapa</div>`, resumen: () => [['24', 'departamentos']] },
@@ -33,6 +33,7 @@ export function montar(caja, { vista }) {
   });
   globalThis.muchos = (n) => { mas = Array.from({ length: n }, (_, k) => ({ id: `t${k}`, titulo: `Tema ${k}`, gravedad: 0 })); vista.otraVez(); };
   globalThis.sinTema = (id) => { sin = id; vista.otraVez(); };
+  globalThis.sinLista = (si) => { calla = si; vista.otraVez(); };
   globalThis.pon = (n) => { precio = n; vista.otraVez(); };
 }"""
 
@@ -312,6 +313,33 @@ def test_ensanchar_parte_de_los_anchos_que_dejo_la_otra_pestana(abre):
     page.evaluate("([k, x]) => localStorage.setItem(k, JSON.stringify(x))", [CLAVE, otra])  # sin su aviso: todavía viene en camino
     page.click('[data-ensancha="pr-temas:5"]')
     assert _anchos(page) == pytest.approx({"pr-temas": 35, "pr-mapa": 25, "pr-orden": 40}, abs=1), "Mapa ya está en su mínimo y no cede"
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("como", ["raton", "flecha"])
+def test_mover_un_borde_parte_de_los_anchos_que_dejo_la_otra_pestana(abre, como):
+    """La otra dejó «Departamentos» en 40; aquí se corre 5 el borde entre los otros dos."""
+    page, _ = abre()
+    page.locator("#publica [data-borde]").first.wait_for()
+    otra = {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "pantallas": {"prueba": {"anchos": {"pr-temas": 30, "pr-mapa": 30, "pr-orden": 40}}}}
+    page.evaluate("([k, x]) => localStorage.setItem(k, JSON.stringify(x))", [CLAVE, otra])
+    if como == "raton":
+        _arrastra(page, "pr-temas:pr-mapa", 60)
+    else:
+        page.locator('#publica [data-borde="pr-temas:pr-mapa"]').press("ArrowRight")
+    queda = _anchos(page)
+    assert queda["pr-orden"] == pytest.approx(40, abs=1) and 31 <= queda["pr-temas"] <= 35
+
+
+@pytest.mark.browser
+def test_la_ventana_abierta_deja_de_nombrar_una_lista_que_ya_no_esta(abre):
+    page, fallas = abre()
+    _abre_ventana(page)
+    page.evaluate("sinLista(true)")
+    assert page.locator('#personalizar [data-casilla^="temas:"]').count() == 0
+    page.evaluate("sinLista(false)")
+    page.uncheck('[data-casilla="temas:clima"]')
+    assert "Clima" not in _temas(page) and fallas == []
 
 
 @pytest.mark.browser

@@ -5,7 +5,7 @@ Arreglos sobre `dc23b842`, unidos después con `3433bb36`, para la rama de «Ali
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| R0 | Ya pasó aquí que un silencio se leyera como calma (sección 6 de `AGENT.md`). En esta pantalla, Tumbes, Amazonas y San Martín no tienen precio desde fines de noviembre y la tarjeta decía «Todas las ciudades con precios de diciembre reportan sus alimentos básicos». Mirloct ya quitó esa frase en `3433bb36`; arriba seguían sin nombrarse | `los departamentos sin dato se nombran arriba…`, en `tablero-alimentos.test.mjs` |
+| R0 | Ya pasó aquí que un silencio se leyera como calma (sección 6 de `AGENT.md`). En esta pantalla, Tumbes, Amazonas y San Martín no tienen precio desde fines de noviembre y la tarjeta decía «Todas las ciudades con precios de diciembre reportan sus alimentos básicos». `3433bb36` ya quitó esa frase; arriba seguían sin nombrarse | `los departamentos sin dato se nombran arriba…`, en `tablero-alimentos.test.mjs` |
 | R1 | Que se lea de cuáles no se sabe, cuánto depende la cifra de un solo alimento y qué cambió en el archivo si ya no cuadra. Papeles: dominio, datos y UXA | `test_los_departamentos_sin_dato_se_leen_al_abrir_sin_desplazarse` |
 | R2 | PMA ([ALPS](https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp264186.pdf)) y FAO ([IFPA](https://unstats.un.org/sdgs/metadata/files/Metadata-02-0C-01.pdf)): un alza se juzga contra lo usual de ese mes, con 3 años de historia o más. FMI ([manual del IPC, cap. 8](https://imf.org/~/media/Files/Data/CPI/chapter-8-calculating-cpis-in-practice.ashx)): se comparan los mismos productos, y repetir el último precio sesga hacia «no cambió». El 10 % de un mes a otro es el corte «alto» del [Global Market Monitor](https://docs.humdata.org/about/hdx-signals/datasets/market-monitoring.md), que mira países y no departamentos | `la foto publicada cuadra…`, en `tablero-alimentos.test.mjs` |
 | R3 | Tres maneras de decir si el nivel crítico es firme, medidas abajo. Elegida la incidencia | `se dice cuánto depende el nivel crítico de un solo alimento…`, en `tablero-alimentos.test.mjs` |
@@ -40,10 +40,10 @@ las fuentes del MIDAGRI y del INEI: esto dice que la página muestra lo que trae
 | En 6 mapas de alimentos había 18 departamentos sin color que nadie nombraba. El de res no decía por qué falta Lima | La lista de los que faltan era la misma para todos los alimentos | Fixed: cada mapa nombra los suyos y su motivo |
 | «También sube 20 % o más en La Libertad y Cajamarca» dejaba fuera a Ayacucho, con +20,35 % en pollo | Otra lista escrita aparte en el archivo | Fixed: sale de los precios de cada departamento |
 | «Sin los de exportación o industria», pero la producción cuenta uva, palta, mango y caña de azúcar | El texto decía más de lo que se hizo | Fixed: el texto nombra qué se sacó y qué se quedó |
-| Pollo en la lista del país: +6,08 %. La mediana de sus 19 ciudades da +7,30 % | Los otros 24 alimentos sí dan la mediana de sus ciudades, que es lo que la página dice mostrar. De dónde salió el 6,08 no se sabe | Fixed: 7,30, como los demás (T857). Si Mirloct tiene otra cuenta, se cambia en el archivo |
+| Pollo en la lista del país: +6,08 %. La mediana de sus 19 ciudades da +7,30 % | Los otros 24 alimentos sí dan la mediana de sus ciudades, que es lo que la página dice mostrar. De dónde salió el 6,08 no se sabe | Fixed: 7,30, como los demás (T857). Si aparece otra cuenta, se cambia en el archivo |
 
 **Con qué vista abre el mapa.** En `dc23b842` abría con una mediana sin peso que contradecía al titular (correlación de rangos de −0,03 en 18 departamentos).
-Mirloct lo corrigió en `3433bb36`: abre con el costo, y el titular, el mapa y el detalle dicen lo mismo.
+Nuestro equipo lo corrigió en `3433bb36`: abre con el costo, y el titular, el mapa y el detalle dicen lo mismo.
 
 **La fuente cambia quién es crítico.** `alimentos.md` dice que con los precios diarios del SISAP Pasco y Lambayeque dan +9,5 %, debajo del corte. En la pantalla
 salían críticos sin ese aviso. Fixed: siguen críticos y dicen «en el límite», con la otra cifra (T856). Qué fuente manda lo deciden los expertos.

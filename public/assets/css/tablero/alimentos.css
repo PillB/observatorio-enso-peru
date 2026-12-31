@@ -68,13 +68,20 @@
 /* En una pantalla de escritorio lo de arriba entra sin desplazarse: la lista se recorre dentro de su cuadro. */
 @media screen and (min-width: 1100px) and (min-height: 600px) { [data-subpestana=alimentos] .ali-arriba { height: clamp(34rem, 100dvh - 10rem, 62rem); } [data-subpestana=alimentos] :is(.ali-corre, .tb-mapa-caja) { min-height: 0; max-height: none; } [data-subpestana=alimentos] .ali-arriba .tb-panel:not(.tb-plegada) { overflow: auto; } }
 /* El menú va en el renglón del título, como en «Cómo amaneció»: deja más alto para el mapa y la lista. */
-@media screen and (min-width: 1100px) { .tb-cab:has(~ [data-subpestana=alimentos]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; } .tb-cab:has(~ [data-subpestana=alimentos]) .tb-cab-2 { flex: 1 1 auto; margin: 0; } }
+@media screen and (min-width: 1100px) {
+  .tb-cab:has(~ [data-subpestana=alimentos]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+  .tb-cab:has(~ [data-subpestana=alimentos]) .tb-cab-2 { flex: 1 1 auto; margin: 0; }
+}
+/* El tamaño de la letra no cambia el ancho del viewport. Los controles deben bajar,
+   no quedar recortados ni obligar a desplazar toda la página (WCAG 1.4.4). */
+.tb-cab:has(~ [data-subpestana=alimentos]) :is(.tb-cab-1, .tb-cab-2, .tb-botones, .tb-nav, .tb-periodo) { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.tb-cab:has(~ [data-subpestana=alimentos]) :is(.tb-nav a, .tb-btn, .tb-periodo button) { white-space: normal; overflow-wrap: anywhere; }
 @media print { [data-subpestana=alimentos] :is(.ali-arriba, .tb-suya, .tb-cols) { display: block; height: auto; } [data-subpestana=alimentos] :is(.tb-panel, .ali-corre) { flex: none; height: auto; max-height: none; min-height: 0; overflow: visible; } [data-subpestana=alimentos] .tb-mapa-caja { height: 28rem; } }
 /* Los indicadores que cada persona elige: la franja y los que agrega a una sección. */
-[data-subpestana=alimentos] .ali-generales { display: flex; flex-direction: column; gap: 0.4rem; }
+[data-subpestana=alimentos] .ali-generales { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
 [data-subpestana=alimentos] .ali-generales h2 { font-size: 1.1rem; }
 [data-subpestana=alimentos] .ali-numeros { margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
-[data-subpestana=alimentos] .ali-numeros .tb-dato { position: relative; padding: 0.4rem 2rem 0.4rem 0.8rem; }
+[data-subpestana=alimentos] .ali-numeros .tb-dato { position: relative; min-width: 0; overflow-wrap: anywhere; padding: 0.4rem 2rem 0.4rem 0.8rem; }
 [data-subpestana=alimentos] .ali-numeros .tb-i { position: absolute; top: 0.3rem; right: 0.3rem; }
 [data-subpestana=alimentos] .ali-numeros b { font-variant-numeric: tabular-nums; }
 [data-subpestana=alimentos] .ali-numeros small { display: block; color: var(--fg-2); font-size: 0.78rem; }
