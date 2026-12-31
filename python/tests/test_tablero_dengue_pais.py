@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import shutil
 import zipfile
 from datetime import date, datetime, timedelta, timezone
 from math import exp, log
@@ -14,6 +15,7 @@ import pytest
 from dengue_muestra import AHORA, leida, validar
 from enso.tablero import den_aciertos, den_lista, den_modelo as dm, den_pais as dp, dengue
 from enso.tablero.den_lista import Ventana
+from test_tablero_dengue_archivo import sin_lugar
 from tools import dengue_pais as t
 
 HOY, SEMANA = date(2026, 12, 30), timedelta(weeks=1)
@@ -236,3 +238,38 @@ def test_la_corrida_la_publica_la_sella_igual_y_lleva_sus_avisos(tmp_path, monke
     assert dicho and sellado == {k: dicho[k] for k in ("esperado", "rango")}
     assert dicho["rango"][0] < dicho["esperado"] < dicho["rango"][1]
     assert "den-proyeccion-vieja" in [a["codigo"] for a in doc["avisos"]]
+
+
+def _falta(casos: int, semanas=range(46, 51)) -> dict:
+    return {"semanas": {str(s): casos for s in semanas}}
+
+
+@pytest.mark.parametrize("ausentes, sale", [
+    ({}, True),
+    ({"Piura": _falta(723)}, True),  # con los 13 750 que hay por semana, 4,996 % del país
+    ({"Piura": _falta(724)}, False),  # 5,002 %
+    ({"Piura": _falta(400), "Provincia de Maynas, Loreto": _falta(400)}, False),
+    ({"Lima": _falta(5000)}, False),
+    ({"Lima": {"semanas": {"9": 9000, "10": 0, "11": 0, "12": 0, "13": 0}}}, True),
+])
+def test_sin_un_lugar_que_pesa_no_hay_proyeccion(ausentes, sale):
+    """Cuentan las cuatro últimas semanas que traía, en orden de semana y no de texto: «9» va antes que «13»."""
+    pais, avisos = dp.publica(ventana([18000.0] * 3), HOY, ausentes=ausentes)
+    assert (pais["proyeccion"] is not None, [a["codigo"] for a in avisos]) == (sale, [] if sale else ["den-sin-proyeccion"])
+
+
+def test_si_a_la_sala_le_falta_lima_no_se_proyecta_un_pais_sin_lima_salvo_que_alguien_lo_compruebe(tmp_path):
+    """El total de un país sin Lima baja un tercio, y la proyección salía con él y se sellaba. El aviso solo llegaba a quien mantiene el robot."""
+    dengue.arma(leida(), tmp_path / "a", AHORA)
+    manana = leida()._replace(corte=date(2026, 12, 25))
+    sin_lima = sin_lugar(manana, "15")
+
+    def corre(carpeta, m):
+        return dengue.arma(m, carpeta, AHORA + timedelta(days=1))["pais"]
+    for copia in "bcd":
+        shutil.copytree(tmp_path / "a", tmp_path / copia)
+    assert corre(tmp_path / "b", manana)["proyeccion"]
+    dicho = corre(tmp_path / "c", sin_lima)
+    assert dicho["proyeccion"] is None and "Lima" in dicho["sinProyeccion"]
+    (tmp_path / "d" / "comprobados.json").write_text('{"15": "2026-12-25"}', encoding="utf-8")
+    assert corre(tmp_path / "d", sin_lima)["proyeccion"]

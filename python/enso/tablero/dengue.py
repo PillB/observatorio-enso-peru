@@ -117,11 +117,11 @@ def arma(m: Lectura, archivo: Path, ahora: datetime) -> dict:
         raise den_archivo.Rechazada(f"trae el corte del {m.corte}, que todavía no llega")
     m, repetida = den_archivo.sin_novedad(m, cortes)
     faltan = den_archivo.ausentes(m, cortes, archivo)
-    nuevos = den_archivo.compara(m, cortes, archivo, faltan)
-    avisos = den_archivo.recuerda(cortes, m.corte, nuevos) + den_archivo.avisa_ausentes(m, faltan, den_archivo.comprobados(archivo, hoy, faltan)) + m.avisos + repetida
+    nuevos, vistos = den_archivo.compara(m, cortes, archivo, faltan), den_archivo.comprobados(archivo, hoy, faltan)
+    avisos = den_archivo.recuerda(cortes, m.corte, nuevos) + den_archivo.avisa_ausentes(m, faltan, vistos) + m.avisos + repetida
     anios = den_archivo.lecturas(archivo, m)
     v = den_lista.ventana(anios, [d.codigo for d in dm.distritos()])
-    filas, (pais, de_la_proyeccion) = den_lista.pronostico(v), den_pais.publica(v, hoy)
+    filas, (pais, de_la_proyeccion) = den_lista.pronostico(v), den_pais.publica(v, hoy, ausentes=den_archivo.sin_comprobar(faltan, vistos))
     den_archivo.archiva(archivo, m, cortes, nuevos, faltan)
     den_aciertos.sella(archivo / "emitidos", den_aciertos.emitido(v, filas, m.corte, iso(ahora), pais["proyeccion"]))
     registro = den_aciertos.revisa(den_aciertos.sellados(archivo / "emitidos"), anios, hoy)

@@ -14,6 +14,7 @@ crecimiento con lo que ya pasó, elegir por esa comparación, y decir si los dat
 | R6 | La fuente cambia: falta una semana cerrada, sale en cero, hay pocos casos, enero sin la semana 52. `tools.deriva_dengue` ya mira `pais`: ningún cambio de la sala mueve la proyección sin un aviso | `test_sin_con_que_no_hay_proyeccion_y_dice_por_que`, `test_en_enero_la_semana_52_sin_leer_no_quita_la_proyeccion` |
 | R7 | El validador del contrato rechaza una proyección fuera de su rango y una que falta sin decir por qué | `test_lo_publicado_cumple_el_contrato_y_lo_que_se_contradice_no` |
 | R8 | 15 daños a propósito, en copias aparte y con una copia sana de control. Tres no se detectaron: nadie probaba la corrida entera. Se agregó su prueba, y los 15 se detectan | `test_la_corrida_la_publica_la_sella_igual_y_lleva_sus_avisos` |
+| R9 | La revisión de otra tarjeta halló que a la tabla del CDC le puede faltar un departamento. Aquí el aviso ya salía, pero la proyección también: sin Lima bajaba de 100 000 casos a 65 000, y así se sellaba. Ahora no se da | `test_si_a_la_sala_le_falta_lima_no_se_proyecta_un_pais_sin_lima_salvo_que_alguien_lo_compruebe`, `test_sin_un_lugar_que_pesa_no_hay_proyeccion` |
 
 ## Decision red team
 
@@ -36,6 +37,7 @@ Cómo podría estar mal:
 6. En Navidad se notifica más tarde que lo que simula la prueba. Gap: la semana 52 se cierra en enero; el registro lo dirá.
 7. Alguien cambia la regla y no rehace la prueba. Fixed: `test_lo_guardado_es_lo_que_da_la_prueba` recalcula el archivo entero.
 8. Se confunde con un pronóstico oficial. Fixed: el contrato la describe como una estimación de este sitio.
+9. A la fuente le falta un departamento y el país «baja». Fixed: no se da si lo que falta es 5 % o más. Trade-off T953.
 
 | N.º | Qué se eligió | Qué cuesta | Por qué |
 |---|---|---|---|
@@ -44,5 +46,6 @@ Cómo podría estar mal:
 | T925 | Publicar solo con 10 % de mejora, 70 % de acierto y 5 veces de ancho | Son un juicio nuestro, fijado después de mirar un primer ensayo | Sin un límite escrito, el segundo mes habría salido con 9,6 veces de ancho |
 | T926 | Un mes y no dos | No cumple entero lo pedido | El segundo gana a «sigue igual» en promedio, pero su rango no deja decidir nada |
 | T927 | Guardar la historia de OpenDengue en el repositorio | Ese archivo sigue con CC BY-SA 4.0, aparte de la licencia del resto | La prueba se puede repetir sin red. La página de sus datos dice CC BY 4.0 y su artículo, CC BY-SA: se cumple la más exigente |
+| T953 | Sin lugares que sumaban 5 % o más del país no hay proyección | Puede faltar varios días, hasta que vuelvan o alguien compruebe que es cierto. Con menos de 5 % sale algo más baja | Una cifra un tercio más baja se leería como una mejora. Con 5 % menos, el rango casi no cambia |
 
 **Queda.** Mostrarla en el Tablero: su lugar se acuerda antes de escribir la vista. La primera comprobación con casos reales será en febrero de 2027.

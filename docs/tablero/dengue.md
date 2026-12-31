@@ -172,7 +172,8 @@ La medida es el mismo error de intervalos en escala logarítmica de arriba, y ca
 - **El rango acertó 79 de cada 100 fechas** en temporadas que no se usaron para calcularlo.
 - **Elegir la regla con lo que se sabía cada año** da casi lo mismo: 0,84, y siempre salió la misma en el primer mes.
 - **Se quedó corta** en octubre y noviembre de 2026. Con más casos por semana que en toda la historia, `sinPrecedente` lo dice.
-- **No se da** con menos de 500 casos por semana, ni si la fuente no trae las semanas que la regla usa.
+- **No se da** con menos de 500 casos por semana, ni si la fuente no trae las semanas que la regla usa, ni si dejaron de venir lugares que sumaban 5 % o más del país:
+  sin Lima, los casos esperados bajarían un tercio. Si alguien [comprobó](../operaciones.md) que esos lugares de verdad no traen casos, se da.
 
 En el Tablero está en la ventana de los casos de dengue, con un botón para verla o no que cada navegador recuerda
 ([`proyeccion-dengue.js`](../../public/assets/js/tablero/proyeccion-dengue.js)). Va primero el rango. Con diez días sin corte nuevo o con sus semanas ya pasadas, la
