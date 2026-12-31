@@ -16,6 +16,7 @@ import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
 import { cuandoFue, diaLima, esDe, fechaCorta, sumaDias, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, seEspera, TEMAS } from './temas.js';
 import { conSigno as enPorciento } from './variacion-vista.js';
+import { panelVias } from './vias-panel.js';
 
 const CORTO = Object.fromEntries(TEMAS.map((t) => [t.id, t.corto]));
 
@@ -297,18 +298,20 @@ function listaPais(m, caben) {
 }
 /** Tocado, no lleva al lado el cuadro con su cantidad: la dice la frase. */
 const enElLugar = (v) => (v.casos === undefined ? cuales(v) : v.dice);
+const pieDepto = ({ depto }) => html`<button type="button" class="tb-link" data-lugar="${depto}">Todo lo de ${DEP_NAMES[depto]}</button>`;
 function listaDepto(m) {
   const suyas = provinciasDe(m.capa, m.depto), v = enLugar(m.capa, m.depto);
   return html`<h3>${DEP_NAMES[m.depto]}</h3><p class="tb-linea">${v ? enElLugar(v) : 'Sin dato'}</p>
     ${suyas.length ? html`<ol class="tb-lugares tb-corre" tabindex="0" aria-label="Provincias de ${DEP_NAMES[m.depto]}">${suyas.map(lugarProvincia(m.capa))}</ol>` : html`<p class="tb-nota">Esta capa solo se sabe por departamento.</p>`}
-    <button type="button" class="tb-link" data-lugar="${m.depto}">Todo lo de ${DEP_NAMES[m.depto]}</button>`;
+    ${pieDepto(m)}`;
 }
 
 /** Con un número elegido: en qué departamentos está lo que cuenta. */
+const pieNumero = (x, texto = 'Ver la lista') => html`<button type="button" class="tb-link" data-lista="${x.id}">${texto}</button><button type="button" class="tb-link" data-kpi="${x.id}">Quitar del mapa</button>`;
 function listaNumero({ numero: x, donde }, caben) {
   const deptos = porDepartamento(donde.lugares), van = caben + 2;
   return html`<h3 class="tb-frase">${loDelMapa(x)}</h3>${deptos.length ? html`<ol class="tb-lugares">${deptos.slice(0, van).map((d) => html`<li><button type="button" data-lista="${x.id}:${d.codigo}"><b class="tb-cuenta tb-m-pin">${d.dice}</b> <strong>${d.nombre}</strong></button></li>`)}</ol>` : html`<p class="tb-vacio">${donde.vacio}</p>`}
-    <button type="button" class="tb-link" data-lista="${x.id}">Ver la lista${deptos.length > van ? `: ${fmtNumber(deptos.length)} departamentos` : ''}</button><button type="button" class="tb-link" data-kpi="${x.id}">Quitar del mapa</button>`;
+    ${pieNumero(x, `Ver la lista${deptos.length > van ? `: ${fmtNumber(deptos.length)} departamentos` : ''}`)}`;
 }
 
 /** Lo que va al lado del mapa cuando se ve todo el país: ``peores``, la ``tabla`` de todos o nada. */
@@ -317,8 +320,12 @@ const AL_LADO = {
   tabla: (m) => html`<div class="tb-mapa-l tb-mapa-t" tabindex="0" role="region" aria-label="Departamentos por tema">${tablaLugares(m.capas)}</div>`,
   no: () => '',
 };
+/** Las vías llevan su propio panel, salvo con un número de otra cosa puesto sobre su capa. */
+const conVias = ({ capa, numero }) => capa.id === 'transporte' && (!numero || numero.id === 'transporte');
+const pieVias = (m) => (m.depto ? pieDepto(m) : m.numero ? pieNumero(m.numero) : html`<button type="button" class="tb-link" data-lugares>Ver todos por tema</button>`);
 /** Un departamento o un número elegidos ganan a la lista del diseño: es lo que la persona acaba de pedir. */
-function alLado(m, caben, lista) {
+function alLado(m, caben, lista, ahora) {
+  if (conVias(m) && (m.depto || m.numero || lista === 'peores')) return html`<div class="tb-mapa-l">${panelVias(m, ahora, pieVias(m))}</div>`;
   if (!m.depto && !m.numero) return AL_LADO[lista](m, caben);
   return html`<div class="tb-mapa-l">${m.depto ? listaDepto(m) : listaNumero(m, caben)}</div>`;
 }
@@ -336,7 +343,7 @@ export const panelMapa = (m, leyenda, ahora, { caben = CABEN_LUGARES, lista = 'p
   <div class="tb-mapa-y${CAPAS[m.capa.id]?.tema === 'enfermedades' ? ' tb-de-salud' : ''}"><div class="tb-mapa-c"><div class="tb-mapa-caja" data-aparte="mapa"></div>
     <div class="tb-mapa-pie">${botonesMapa(m)}${botonCauces(m)}${notaMapa(m, ahora)}</div>
     ${pieCauces(m)}${leyenda}</div>
-    ${alLado(m, caben, lista)}</div>`;
+    ${alLado(m, caben, lista, ahora)}</div>`;
 
 /** Lo que dice el mapa plegado. */
 /** Los temas que no se pudieron leer en ningún departamento: sin decirlos, un cero se lee como calma. */

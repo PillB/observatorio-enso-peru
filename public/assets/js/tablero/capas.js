@@ -9,6 +9,7 @@ import { GENTE, VIVIENDAS } from './poblacion-distritos.js';
 import { colorPropio, eventosDe } from './reciente.js';
 import { TEMAS } from './temas.js';
 import { diaLima, fechaCorta } from './tiempo.js';
+import { leeVias } from './capa-vias.js';
 import { sinMedida } from './modelo1.js';
 
 const vivo = (i) => i.estado === 'vigente';
@@ -216,7 +217,7 @@ export const CAPAS = {
   lagunas: { tema: 'huaicos', titulo: 'Lagunas glaciares', lee: lagunas, aparte: true, niveles: 'oficial' },
   agua: { tema: 'servicios', titulo: 'Agua', lee: deHechos(['corte-imprevisto', 'corte-programado'], 'agua-cortes', 'corte', 'cortes'), niveles: 'propio' },
   luz: { tema: 'servicios', titulo: 'Electricidad', lee: electricidad, aparte: true, niveles: 'propio' },
-  transporte: { tema: 'servicios', turno: true, titulo: 'Vías', lee: deHechos(['tramo', 'via-limitada', 'via-demora'], 'vias', 'tramo de vía', 'tramos de vía'), niveles: 'propio' },
+  transporte: { tema: 'servicios', turno: true, titulo: 'Vías', lee: leeVias, niveles: 'propio' },
   combustible: { tema: 'servicios', titulo: 'Energía', lee: combustible, niveles: 'propio' },
   dengue: { tema: 'enfermedades', titulo: 'Dengue', lee: tasa('dengue-se', 1e5, DENGUE, 'casos por 100 000 habitantes en la semana', 'dengue-casos'), niveles: DENGUE, unidad: 'Casos de la semana por 100 000 habitantes' },
   leptospirosis: { tema: 'enfermedades', titulo: 'Leptospirosis', lee: tasa('leptospirosis-se', 1e5, LEPTO, 'casos por 100 000 habitantes en la semana', 'dengue-casos'), niveles: LEPTO, unidad: 'Casos de la semana por 100 000 habitantes' },
@@ -350,6 +351,7 @@ const cuenta = (v) => v.valor ?? 0;
 export const enDistrito = (capa, codigo) => capa.finos.get(codigo) || capa.finos.get(codigo.slice(0, 4)) || null;
 /** Las provincias de un departamento en esa capa, de la peor a la menos grave: [{codigo, nombre, rango…}]. */
 export function provinciasDe(capa, depto) {
+  if (capa.provincias) return capa.provincias(depto); // las vías se cuentan: el peor distrito no es el total de su provincia
   const m = new Map();
   for (const [codigo, v] of capa.finos) { const p = codigo.slice(0, 4); if (codigo.startsWith(depto) && (!m.has(p) || altura(v) > altura(m.get(p)))) m.set(p, v); }
   return [...m].map(([codigo, v]) => ({ codigo, nombre: PROVINCIA[codigo] || codigo, ...v })).sort((a, b) => altura(b) - altura(a) || a.nombre.localeCompare(b.nombre, 'es'));
