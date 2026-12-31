@@ -17,12 +17,12 @@ export const PERMISOS = [
   { id: 'personas', nombre: 'Personas', ayuda: 'Carga los totales de salud del personal.' },
   { id: 'seguridad', nombre: 'Seguridad', ayuda: 'Carga el equipo de seguridad y el entorno.' },
   { id: 'gestion_riesgo', nombre: 'Gestión del riesgo', ayuda: 'Carga el catálogo de sedes, la continuidad, el entorno y las inspecciones.' },
-  { id: 'seguimiento', nombre: 'Seguimiento', ayuda: 'Carga las medidas, y lee todo lo interno en la consola.' },
+  { id: 'seguimiento', nombre: 'Seguimiento', ayuda: 'Carga las medidas y los indicadores del frente interno, y lee todo lo interno en la consola.' },
   { id: 'externo', nombre: 'Frente externo', ayuda: 'Anota hechos y conteos de afuera. No lee nada interno.' },
   { id: 'pedir_datos', nombre: 'Pedir datos nuevos', ayuda: 'Pide desde las pantallas una lectura de las fuentes de afuera, una vez cada 12 horas. No carga ni cambia nada.' },
   { id: 'probador', nombre: 'Prueba el sitio', ayuda: 'Envía reportes de problemas con capturas y lee los del sitio público. No ve nada del tablero.' },
   { id: 'supervisor', nombre: 'Supervisa los reportes', ayuda: 'Clasifica y cierra los reportes de problemas, y ve quién los envió.' },
-  { id: 'admin', nombre: 'Administra', ayuda: 'Maneja las cuentas, la configuración, el catálogo de sedes, las medidas y los reportes de problemas.' },
+  { id: 'admin', nombre: 'Administra', ayuda: 'Maneja las cuentas, la configuración, el catálogo de sedes, las medidas, los indicadores del frente interno y los reportes de problemas.' },
 ];
 export const IDS_PERMISOS = PERMISOS.map((p) => p.id);
 
