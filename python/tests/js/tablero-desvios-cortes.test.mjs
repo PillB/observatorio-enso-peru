@@ -97,6 +97,34 @@ test('la cruz va en su distrito; si ahí hay una marca de ruta, a su lado, y la 
   assert.deepEqual([m.sigue([]).desvios.verCierres, m.sigue([]).desvios.vistas.length], [false, 1], 'las rutas siguen');
 });
 
+test('la cruz va en el punto que da el MTC; sin uno que sirva, en el centro de su distrito y dicho así', () => {
+  const en = (punto) => tramo({ ambito: { nivel: 'distrito', codigo: '210801', nombre: 'Ayaviri (Puno)', punto } });
+  const de = (...puntos) => crucesDe(rutasDe({ doc: doc({ rutas: [], cierres: [] }), falla: false }, filas(...puntos.map((p, k) => ({ ...en(p), id: `tramo:${k}` }))), TODOS, '21'), PAIS, 2);
+  const [una] = de([-14.88, -70.59]), centro = PAIS.points[210801];
+  assert.deepEqual([una.exacto, una.xy.map((v) => Math.round(v * 10) / 10)], [true, [428.4, 597.2]], '(-70.59 + 81.45) × 40 × cos 9,5° y (0.05 + 14.88) × 40');
+  for (const malo of [undefined, null, [], [-14.88], ['-14.88', '-70.59'], [null, null], [-70.59, -14.88], [40.4, -3.7], 'x']) assert.deepEqual(de(malo).map((c) => [c.exacto, c.xy]), [[false, centro]], JSON.stringify(malo));
+  assert.deepEqual(de([-14.88, -70.59], [-14.881, -70.591], [-14.7, -70.5], undefined).map((c) => [c.exacto, c.suyos.length]), [[false, 1], [true, 2], [true, 1]], 'dos pegadas son una cruz; la que no tiene punto no se junta con ellas y va debajo');
+  const enElCentro = [PAIS.lonLat.lat1 - centro[1] / PAIS.lonLat.k, PAIS.lonLat.lon0 + centro[0] / PAIS.lonLat.k / PAIS.lonLat.cos];
+  assert.deepEqual(de(enElCentro, undefined).map((c) => c.exacto), [false, true], 'aunque caiga en el centro: juntas, una de las dos diría algo falso');
+  const dice = (p) => dibujaDesvios({ puntos: [], donde: '21', ancho: 80, cruces: de(p) }, AHORA).toString();
+  assert.doesNotMatch(dice([-14.88, -70.59]), /tb-aro|En el centro/);
+  assert.match(dice(undefined), /En el centro de su distrito o provincia<\/title><circle class="tb-toca tb-aro"/);
+  const tabla = texto(tablaCierres(rutasDe({ doc: doc({ cierres: [] }), falla: false }, filas(en([-14.88, -70.59]), { ...en(), id: 'tramo:2' }), TODOS), '21', AHORA));
+  assert.equal(tabla.split('Sin punto exacto').length - 1, 2, 'la de Ayaviri sin punto y la de la ruta, que tampoco lo trae');
+});
+
+test('si el MTC corrige el punto, el mapa se dibuja de nuevo', () => {
+  let trazo = '', veces = 0;
+  const sitio = { childElementCount: 1, set innerHTML(x) { trazo = x; veces += 1; }, get innerHTML() { return trazo; } };
+  const m = mapaVivo({ raiz: () => sitio, limites: { datos: { pais: PAIS, distritos: {} }, trae() {} }, avisa() {}, rutas: { doc: doc(), falla: false, trae() {} } });
+  const con = (punto) => { m.sigue(filas(tramo({ ambito: { nivel: 'distrito', codigo: '210801', nombre: 'Ayaviri (Puno)', punto } }))); m.pinta(); return veces; };
+  m.sigue([]);
+  m.acciones.desvios();
+  const antes = con([-14.88, -70.59]);
+  assert.equal(con([-14.88, -70.59]), antes, 'con lo mismo no se vuelve a dibujar');
+  assert.equal(con([-14.7, -70.5]), antes + 1);
+});
+
 test('lo publicado: la ruta de camiones a Juliaca se sabe cortada en Santa Rosa, y ninguna otra sin motivo', () => {
   const d = rutasDe({ doc: lee('capas/desvios.json'), falla: false }, [], TODOS, '', lee('capas/desvios/trazos.json'));
   assert.deepEqual(d.todas.filter((r) => r.cortes.length).map((r) => [r.id, r.cortes.map((c) => c.lugar)]), [['pun-02', ['Santa Rosa, Melgar']]]);

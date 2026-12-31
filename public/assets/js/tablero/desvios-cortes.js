@@ -6,7 +6,7 @@ const PASO = { tramo: 'cerrado', 'via-limitada': 'restringido', 'via-demora': 'r
 /** Una ruta que se está usando dice, ella misma, que su vía principal está cerrada. Un plan no. */
 const EN_USO = { indicada: 'cerrado', limitada: 'restringido' };
 
-const delReporte = ({ lista, fecha, enlace }) => lista.map(({ i, t }) => ({ id: `mtc:${t.id}`, codigo: t.codigo, lugar: t.lugar, via: `${t.via}, ${t.km}`, estado: PASO[i.familia], dice: `Por ${t.que}.`, fecha, tarde: i.estado === 'atrasado', enlace, delDia: true, fuentes: [] }));
+const delReporte = ({ lista, fecha, enlace }) => lista.map(({ i, t }) => ({ id: `mtc:${t.id}`, codigo: t.codigo, punto: t.punto, lugar: t.lugar, via: `${t.via}, ${t.km}`, estado: PASO[i.familia], dice: `Por ${t.que}.`, fecha, tarde: i.estado === 'atrasado', enlace, delDia: true, fuentes: [] }));
 const deRuta = (r) => ({ id: r.id, codigo: r.codigo, lugar: r.lugar, via: '', estado: EN_USO[r.estado], dice: `${r.porque}.`, fecha: r.confirmada || r.fecha, fuentes: r.fuentes });
 
 /** Todo lo cerrado o con límite. El cierre de una ruta entra solo si nadie más lo trae en ese lugar. */

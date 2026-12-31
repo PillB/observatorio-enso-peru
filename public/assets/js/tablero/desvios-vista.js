@@ -62,7 +62,7 @@ export function listaDesvios({ desvios: d }, ahora) {
 /** Debajo del mapa: qué es cada marca y qué no dice. */
 export function pieDesvios({ desvios: d, capa }) {
   if (!d) return '';
-  return html`${capa?.falta ? html`<p class="tb-falta">El mapa va sin color: ${capa.motivo}.</p>` : ''}<p class="tb-nota tb-clave tb-pie-rutas"><i class="tb-m-ruta"></i>${d.donde ? 'Lugar del cierre, en el centro de su distrito o provincia. Las rutas que solo pasan por aquí están en la lista.' : 'Cuántas rutas hay en cada departamento.'}${d.lineas.length ? html` <i class="tb-m-carretera"></i>Carretera de una ruta alterna; a rayas, es un plan o falta confirmarla hoy.` : ''} No indican que hoy haya un cierre.${d.verCierres && d.cierres.length ? html` <i class="tb-m-cruz">✕</i>Vía cerrada o con límite.` : ''}</p>`;
+  return html`${capa?.falta ? html`<p class="tb-falta">El mapa va sin color: ${capa.motivo}.</p>` : ''}<p class="tb-nota tb-clave tb-pie-rutas"><i class="tb-m-ruta"></i>${d.donde ? 'Lugar del cierre, en el centro de su distrito o provincia. Las rutas que solo pasan por aquí están en la lista.' : 'Cuántas rutas hay en cada departamento.'}${d.lineas.length ? html` <i class="tb-m-carretera"></i>Carretera de una ruta alterna; a rayas, es un plan o falta confirmarla hoy.` : ''} No indican que hoy haya un cierre.${d.verCierres && d.cierres.length ? html` <i class="tb-m-cruz">✕</i>Vía cerrada o con límite, en el punto que da el MTC. Con un aro, en el centro de su distrito: su punto exacto no se conoce.` : ''}</p>`;
 }
 
 const rombo = ([x, y], r) => `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`;
@@ -72,9 +72,9 @@ const claseVia = (ruta, ahora) => (cortada(ruta) ? ' tb-cortada' : enUso(ruta, a
 const carretera = (ahora) => ({ ruta, d }) => html`<g class="tb-carretera${claseVia(ruta, ahora)}" data-ruta="${ruta.id}"><title>${ruta.lugar}${ruta.aviso ? ` (${ruta.aviso})` : ''}</title><path class="tb-toca" d="${d}"/><path class="tb-orla" d="${d}"/><path class="tb-via" d="${d}"/></g>`;
 const aspa = (x, y, r) => `M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`;
 /** La cruz de una vía cerrada. Si en el mismo punto hay una marca de ruta, va a su lado: se tienen que ver las dos. */
-const cruz = (r, ocupados) => ({ codigo, suyos, xy: [x, y] }) => {
+const cruz = (r, ocupados) => ({ codigo, suyos, xy: [x, y], exacto }) => {
   const cx = ocupados.has(`${x},${y}`) ? x + r * 1.7 : x, d = aspa(cx, y, r * 0.42);
-  return html`<g class="tb-cierre" data-cierres="${codigo}"><title>${suyos.map((c) => `${c.lugar}${c.via ? `, ${c.via}` : ''}`).slice(0, 4).join('; ')}</title><circle class="tb-toca" cx="${cx}" cy="${y}" r="${r}"/><path class="tb-orla" d="${d}"/><path class="tb-aspa" d="${d}"/></g>`;
+  return html`<g class="tb-cierre" data-cierres="${codigo}"><title>${suyos.map((c) => `${c.lugar}${c.via ? `, ${c.via}` : ''}`).slice(0, 4).join('; ')}${exacto ? '' : '. En el centro de su distrito o provincia'}</title><circle class="tb-toca${exacto ? '' : ' tb-aro'}" cx="${cx}" cy="${y}" r="${r}"/><path class="tb-orla" d="${d}"/><path class="tb-aspa" d="${d}"/></g>`;
 };
 /** Las marcas. En el país llevan al departamento; de cerca, a la ruta o a la lista de las que comparten el punto. ``ancho``: lo que mide el dibujo que se ve. */
 export function dibujaDesvios({ puntos, donde, ancho, lineas = [], cruces = [] }, ahora = Date.now()) {
@@ -117,7 +117,7 @@ export function tablaRutas(d, codigo, ahora) {
 }
 
 const irPor = (c, d) => { const van = rutasDelCierre(c, d.todas); return van.length ? van.map((r) => html`<button type="button" class="tb-link" data-ruta="${r.id}">${NOMBRE[r.tipo]}: ${r.sentidos[0].por.join(' → ')}</button>${corto(r)}`) : 'No se encontró'; };
-const filaCierre = (d, ahora) => (c) => html`<tr><th scope="row">${c.lugar}</th><td>${c.via || '—'}</td><td>${estado(c, ahora)}</td><td>${irPor(c, d)}</td><td>${c.dice}</td><td>${leidoEn(c, d.doc?.fuentes || {})}</td></tr>`;
+const filaCierre = (d, ahora) => (c) => html`<tr><th scope="row">${c.lugar}${c.punto ? '' : html`<small class="tb-linea">Sin punto exacto</small>`}</th><td>${c.via || '—'}</td><td>${estado(c, ahora)}</td><td>${irPor(c, d)}</td><td>${c.dice}</td><td>${leidoEn(c, d.doc?.fuentes || {})}</td></tr>`;
 /** Cada vía cerrada con la ruta que la rodea. Donde nadie publicó una, se dice, y no se propone nada en su lugar. */
 export function tablaCierres(d, codigo, ahora) {
   const van = d.cerradas.filter((c) => esDe(c, codigo));

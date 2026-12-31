@@ -410,6 +410,24 @@ def test_las_vias_cerradas_se_ven_con_las_rutas_y_se_prenden_y_apagan_solas(con_
 
 
 @pytest.mark.browser
+def test_la_cruz_con_punto_cae_ahi_y_la_que_no_lo_tiene_lleva_un_aro(con_rutas, dia_real):  # noqa: F811
+    """Un cierre de Arequipa con el punto del MTC (kilómetro 780 de la Panamericana Sur) y otro sin él."""
+    dia = json.loads(json.dumps(dia_real))
+    suyo = next(i for i in dia["externo"]["indicadores"] if i["id"].startswith("tramo:") and i["ambito"]["codigo"][:2] == "04")
+    suyo["ambito"] |= {"codigo": "040206", "nombre": "Ocoña (Arequipa)", "punto": [-16.4364, -73.1176]}
+    page = con_rutas(REALES, "04", dia=dia)
+    con, sin = page.locator(f"{MAPA} .tb-cierre:not(:has(.tb-aro))"), page.locator(f"{MAPA} .tb-cierre:has(.tb-aro)")
+    assert (con.count(), sin.count()) == (1, page.locator(f"{MAPA} .tb-cierre").count() - 1) and sin.count() >= 1
+    p = json.loads((RAIZ / "public/assets/peru-map.json").read_text(encoding="utf-8"))["lonLat"]
+    donde = con.locator(".tb-toca").evaluate("e => [e.getAttribute('cx'), e.getAttribute('cy')].map(Number)")
+    assert donde == pytest.approx([(-73.1176 - p["lon0"]) * p["cos"] * p["k"], (p["lat1"] + 16.4364) * p["k"]], abs=0.01)
+    assert "Con un aro, en el centro de su distrito" in page.locator(".tb-pie-rutas").inner_text()
+    con.locator(".tb-aspa").click()
+    filas = page.locator(f"{DIALOGO} tbody tr", has_text="Ocoña").all_inner_texts()
+    assert sorted("Sin punto exacto" in f for f in filas) == [False, True], "ese distrito tiene los dos: uno con punto y otro sin él"
+
+
+@pytest.mark.browser
 def test_de_la_cruz_a_su_cierre_y_de_ahi_a_la_ruta_que_lo_rodea(con_rutas):
     page = con_rutas(REALES, "04")
     page.locator(f"{MAPA} .tb-cierre[data-cierres='040303'] .tb-aspa").click()

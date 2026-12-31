@@ -161,9 +161,11 @@ export function noSuma(numero, { lugares, porValor }) {
 
 /** Más pines que estos se tapan entre sí: va uno por departamento, con cuántos hay. */
 const CABEN = 60;
+/** Una latitud y longitud en el dibujo del país. */
+export const enElPais = ({ lonLat: p }, [lat, lon]) => [(lon - p.lon0) * p.k * p.cos, (p.lat1 - lat) * p.k];
 const sitioDe = (pais, estaciones) => (codigo, depto) => {
-  const e = estaciones?.[codigo], p = pais.lonLat;
-  if (e && p) return [(e[1] - p.lon0) * p.k * p.cos, (p.lat1 - e[0]) * p.k];
+  const e = estaciones?.[codigo];
+  if (e && pais.lonLat) return enElPais(pais, e);
   return (codigo.length > 2 && pais.points?.[codigo]) || pais.departments.find((d) => d.code === depto)?.label;
 };
 const nombreDe = (x, codigo) => (codigo.length > 2 && (x.lugar || x.provincia)) || DEP_NAMES[x.depto];

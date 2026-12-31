@@ -167,6 +167,15 @@
     "nombre": {
      "type": "string",
      "minLength": 1
+    },
+    "punto": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "number"
+     },
+     "description": "[latitud, longitud] del hecho, si su fuente la da y cae en el lugar que dice ``codigo``"
     }
    }
   },

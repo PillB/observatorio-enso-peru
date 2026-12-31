@@ -9,11 +9,14 @@ from __future__ import annotations
 import csv
 import gzip
 import io
+import json
 import re
 import zipfile
 from collections import Counter
 
+import jsonschema
 import pytest
+from enso import limites
 from enso.tablero import ext_mtc, ext_mtc_tabla
 from enso.tablero.ext_base import FuenteCaida
 from tests.test_tablero_externo import FIXTURES, contexto
@@ -449,3 +452,42 @@ def test_un_carril_o_por_turnos_es_paso_limitado_y_no_solo_demora(relato, dicho)
 def test_chala_no_queda_en_la_panamericana_norte(ruta, departamento, nombre):
     """El MTC escribió PE-1N en Chala (Arequipa); la 1N va de Lima a Tumbes."""
     assert ext_mtc_tabla._via(ruta, departamento) == nombre
+
+
+@pytest.mark.parametrize("cambia, punto", [
+    ({}, [-16.4364, -73.1176]), ({"latitud": "-12.05", "longitud": "-77.04"}, None), ({"latitud": "-73.1176", "longitud": "-16.4364"}, None),
+    ({"latitud": ""}, None), ({"longitud": "s/d"}, None), ({"latitud": "nan"}, None), ({"latitud": "0", "longitud": "0"}, None),
+    ({"ubigeo": "04"}, None), ({"ubigeo": "0402"}, [-16.4364, -73.1176]), ({"ubigeo": "040299"}, None)])
+def test_el_punto_de_un_tramo_vale_solo_si_cae_en_su_distrito(cambia, punto):
+    """Ocoña, distrito 040206: el punto es el que trae el reporte del 31 de diciembre de 2026."""
+    fila = {"latitud": "-16.43640", "longitud": "-73.11760", "ubigeo": "040206"} | cambia
+    assert ext_mtc_tabla._punto(fila) == punto
+
+
+def test_un_punto_junto_al_borde_de_su_distrito_vale_y_uno_a_medio_kilometro_no():
+    """La Panamericana Sur en Ocoña va junto al mar: con la costa simplificada, un punto de la vía puede caer apenas fuera."""
+    todos, lon, fuera = limites.limits(), -73.2126, -16.4016
+    assert todos.containing(6, lon * todos.scale, fuera * todos.scale) is None
+    assert ext_mtc_tabla._punto({"latitud": str(fuera), "longitud": str(lon), "ubigeo": "040206"}) == [fuera, lon]
+    assert ext_mtc_tabla._punto({"latitud": "-16.4061", "longitud": str(lon), "ubigeo": "040206"}) is None
+    assert not todos.touches("999999", fuera, lon)
+
+
+def _lista(cuerpo: bytes) -> dict[str, dict]:
+    """Los tramos uno por uno, como salen en el documento."""
+    def los_dos(ctx):
+        ext_mtc.vias(ctx)
+        return ext_mtc.uno_por_uno(ctx)
+    return con(los_dos, {ext_mtc_tabla.CLAVE: cuerpo, ext_mtc_tabla.CLAVE_REPORTES: SIN_LISTA, "mtc-pagina-noche.html": NOCHE_VIEJA,
+                         "mtc-pagina.html": ENLACE.format("26-12-26"), "mtc-resumen.xlsx": RESUMEN, "mtc-reporte.xlsx": LIBRO}, AHORA, {})[0]
+
+
+def test_el_punto_llega_al_documento_como_lo_pide_el_contrato():
+    sin = next(k for k, h in _hechos().items() if h["familia"] == ext_mtc.CERRADA)
+    lista = _lista(_tabla(lambda f: f | {"latitud": "" if f["codigo"] == sin else f["latitud"]}))
+    ambitos = [i["ambito"] for i in lista.values()]
+    con_punto = [a for a in ambitos if "punto" in a]
+    assert "punto" not in lista[f"tramo:{sin}"]["ambito"] and len(con_punto) > 0.9 * len(ambitos)
+    contrato = json.loads((FIXTURES.parents[4] / "docs/tablero/contrato/externo.schema.json").read_text(encoding="utf-8"))
+    valida = jsonschema.Draft202012Validator({"$ref": "#/$defs/ambito", "$defs": contrato["$defs"]})
+    assert all(map(valida.is_valid, ambitos)) and not valida.is_valid(con_punto[0] | {"punto": [-16.4]})

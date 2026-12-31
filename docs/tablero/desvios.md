@@ -73,7 +73,13 @@ La ventana de esas rutas lo dice.
 
 ### Las vías cerradas y las rutas, juntas
 
-«Vías cerradas» es otra opción de la capa y se puede ver a la vez que las rutas. Pone una cruz en el centro del distrito de cada vía cerrada o con límite, según el reporte del MTC, la lista revisada a mano y las rutas en uso. Al tocarla se ve por dónde ir, o que no se encontró una ruta.
+«Vías cerradas» es otra opción de la capa y se puede ver a la vez que las rutas. Pone una cruz por cada vía cerrada o con límite, según el reporte del MTC, la lista revisada a mano y las rutas en uso.
+
+- **La cruz va en el punto que da el MTC**, si ese punto cae en el distrito que dice su fila, o a 150 m de su borde. El robot lo revisa con los límites del INDECI y lo manda en `ambito.punto`. Llega con cada reporte, así que tiene su misma fecha.
+- **Sin punto, va en el centro del distrito y lleva un aro.** Pasa cuando el MTC no lo escribe, cuando cae en otro lugar, cuando rige el libro de Excel porque falta la tabla, y con los cierres de la lista a mano. La tabla de cierres dice «Sin punto exacto».
+- **Dos cierres del mismo distrito que se taparían van en una cruz.** Al tocarla salen los dos.
+
+ Al tocarla se ve por dónde ir, o que no se encontró una ruta.
 
 De cada carretera trazada se sabe por qué distritos pasa y con qué código de vía. Si un cierre cae en uno de esos distritos y en la misma vía, la página dice que **la ruta alterna también tiene un cierre**, y la línea va punteada. Si el cierre no dice su vía, dice que hay un cierre en ese distrito y que no se sabe si es la misma. Si dice otra, no se avisa. El MTC escribe algunas vías por su nombre («Interoceánica Sur», «Carretera Central»): cada nombre vale por todos sus códigos. Donde el mapa de calles no trae el código de la vía, no se puede descartar y se avisa como posible. Cada línea acaba a la entrada de la ciudad, hasta 2,5 km antes del punto: el distrito de cada punta va sin código, así que un cierre ahí también sale como posible. Solo sirve para las ocho rutas con línea entre ciudades: la que no tiene línea, o el día en que no llega el reporte del MTC, lo dice en su ventana.
 
