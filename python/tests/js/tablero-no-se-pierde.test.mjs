@@ -31,6 +31,7 @@ const DIAS = { desde: '2026-10-11', dias: 7, incompletos: 0 }, SEMANAS = [90, 90
 const semanal = (id) => ind(`${id}-se`, 'PE', id === 'neumonias' || id === 'diarreas' ? 'enfermedades' : 'salud', { valor: 150, nombre: `Casos de ${id} de la SE 50, del 13/12 al 19/12`, serie: { ...DIAS, valores: SEMANAS } });
 const DIA = [
   ...['dengue', 'leptospirosis', 'neumonias', 'diarreas'].flatMap((id) => [semanal(id), ind(`${id}-muertes`, 'PE', id === 'dengue' || id === 'leptospirosis' ? 'salud' : 'enfermedades', { valor: 7, nombre: `Muertes por ${id} de 2026, hasta la SE 50` })]),
+  ind('dengue-a-hoy-muertes', 'PE', 'salud', { valor: 5, nombre: 'Muertes por dengue del 01/11 al 19/12, con las que se investigan' }),
   ...['lluvias', 'huaicos'].flatMap((p) => [['fallecidos', 3], ['damnificados', 672], ['afectados', 7361]].map(([q, valor]) => ind(`${q}-${p}`, 'PE', 'impacto', { valor, nombre: `${q}, desde el 24/12` }))),
   ind('mercado-total', '15', 'alimentos', { valor: 4494 }), ind('mercado-total-cambio', '15', 'alimentos', { valor: -25, nombre: 'Ingreso al mercado mayorista frente a los cuatro lunes anteriores' }),
   ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/' }), ind('precio-papa-cambio', '15', 'alimentos', { valor: 104.3, unidad: '%' }),
@@ -60,7 +61,7 @@ test('el dengue dice en su tarjeta cuántos casos y cuántos murieron; cuánto c
     assert.deepEqual([x.grande, x.acumulado, x.enSemana], ['800', '1 nov–19 dic', '13–19 dic: 150'], id);
     assert.ok(/800|1 nov–19 dic/.test(abierto) && abierto.includes('150'), `${id}: ${abierto}`);
   }
-  assert.match(seVe(tarjeta(t, AHORA)), /800 casos de dengue 1 nov–\d+ [a-z]+ 7 fallecidos por dengue/);
+  assert.match(seVe(tarjeta(t, AHORA)), /800 casos de dengue 1 nov–\d+ [a-z]+ 5 fallecidos por dengue/);
 });
 
 test('la afectación se lee al tocar los fallecidos: damnificados y afectados, por lluvias y por huaicos', () => {

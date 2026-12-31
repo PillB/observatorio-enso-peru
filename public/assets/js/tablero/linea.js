@@ -37,7 +37,7 @@ const esAcumulado = (x) => Boolean(x.linea1) || (desdeNov(x) && !(x.tramo?.atras
 const diceCorte = (x) => sirveElCorte(x) && esAcumulado(x);
 function corteDe(x) {
   if (!diceCorte(x)) return '';
-  const dia = fechaCorta(diaLima(Date.parse(x.hora)));
+  const dia = fechaCorta((x.tramo || x.suma)?.hasta || diaLima(Date.parse(x.hora))); // la suma puede terminar antes que la lectura: con 1 a 4 casos, la semana en curso no entra
   return x.linea1 ? ` al ${dia}` : `–${dia}${x.parteDe ? `, parte de ${x.parteDe}` : ''}`;
 }
 /** Lo que eligió la persona no tiene una línea propia: la suya. */

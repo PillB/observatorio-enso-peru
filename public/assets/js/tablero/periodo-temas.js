@@ -69,10 +69,11 @@ const subirEsPeor = (x, m) => !(m.mejora || ['camas', 'uviclin', 'alimentos'].in
 /** Las muertes de una enfermedad en el periodo, si su sala las da por semana; si no, las del año, que ya dicen «en 2026». */
 function fallecidosEn(x, filas, p) {
   const hoy = p.id === 'temporada' && x.fallecidos && muertesAHoy(x.id, deSalud(filas));
-  if (hoy) return { ...x.fallecidos, grande: fmtNumber(hoy.valor), anio: p.muertes, resto: 'incluye los que se investigan', hora: hoy.hora };
+  if (hoy) return { ...x.fallecidos, grande: fmtNumber(hoy.valor), anio: p.muertes, resto: 'incluye los que se investigan', hora: hoy.hora, deSusDias: true };
   const m = medidaDe(FALLECIDOS_DE[x.id]), i = m && indicadorDe(m, 'PE', filas), t = i && enPeriodo(m).serie ? tramoEn(m, i, filas, p.id) : { falta: true };
-  if (!x.fallecidos || t.falta) return x.fallecidos;
-  return { ...x.fallecidos, grande: fmtNumber(t.valor), anio: p.muertes, resto: juntos(t.nota, 'incluye los que se investigan') };
+  if (!x.fallecidos) return x.fallecidos;
+  if (t.falta) return { ...x.fallecidos, deSusDias: false };
+  return { ...x.fallecidos, grande: fmtNumber(t.valor), anio: p.muertes, resto: juntos(t.nota, 'incluye los que se investigan'), deSusDias: true };
 }
 // --- Dónde, en el periodo ---------------------------------------------------------------------------------------------------
 
@@ -183,12 +184,14 @@ const flechaDe = (x, m, { variacion, cambio, pct, frente }) => (variacion ? { de
 const suNombre = (x, nombre, p) => ({ ...nombre, ...(x.id === 'dengue' && { lejos: 'dengue', ...(p.id === 'temporada' && DENGUE_DESDE_NOV) }) });
 const susTipos = (x, filas, tramo) => ({ desdeNov: '', enSemana: '', suma: null, tipos: tiposDe(x.id, deSalud(filas), tramo.valor, tramo) });
 const delHecho = ({ h, tramo }) => ({ minimo: Boolean(h?.minimo || tramo.minimo), ...(h && { certeza: 'ocurre' }) });
+/** Una semana atrasada lo sigue diciendo en un periodo, y sin flecha: lo que cambió es de otra fecha. */
+const atrasada = (x) => (x.boletin && x.viejo ? { viejo: true, hasta: x.hasta } : {});
 function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
     ...x, ...susTipos(x, filas, tramo), corto: undefined, ...suNombre(x, nombre, p), variacion, ...delHecho(cuenta), deHoy: x, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
     largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), sinFalla: sinLaFalla(pct, tramo, p), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, cuenta, filas, p), fallecidos: fallecidosEn(x, filas, p),
-    cambio: flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
+    ...atrasada(x), cambio: x.boletin && x.viejo ? null : flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
 }
 // --- Lo del COEN -----------------------------------------------------------------------------------------------------------------

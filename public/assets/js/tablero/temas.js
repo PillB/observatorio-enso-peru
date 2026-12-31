@@ -235,7 +235,7 @@ const hastaCuando = (semana, i) => /\bal .+$/.exec(semana)?.[0] || `al ${fechaCo
 const sinElTotal = (x, falta) => (falta ? { ...x, sinTotal: true, extra: juntos(x.extra, 'sin total desde nov'), largo: juntos(x.largo, `no se da el total desde noviembre. ${falta}`) } : x);
 /** El dengue tiene al lado otro número igual de grande con lo del año: este dice desde cuándo cuenta, y sus fallecidos son los de los mismos días. */
 export const DENGUE_DESDE_NOV = { corto: 'casos de dengue', lejos: 'dengue desde nov' };
-const muertesDesdeNov = (fallecidos, id, lista) => { const van = muertesAHoy(id, lista); return van ? { ...fallecidos, grande: fmtNumber(van.valor), anio: 'desde nov', resto: 'incluye los que se investigan', hora: van.hora } : fallecidos; };
+const muertesDesdeNov = (fallecidos, id, lista) => { const van = muertesAHoy(id, lista); return van ? { ...fallecidos, grande: fmtNumber(van.valor), anio: 'desde nov', resto: 'incluye los que se investigan', hora: van.hora, deSusDias: true } : fallecidos; };
 const desdeNoviembre = (x, id, lista) => (id === 'dengue' ? { ...DENGUE_DESDE_NOV, conCorte: true, parteDe: parteDelAnio(id, lista), fallecidos: muertesDesdeNov(x.fallecidos, id, lista) } : {});
 /** Lo que va hasta hoy en grande y la última semana completa debajo: con la semana sola, la tarjeta iba siempre una atrás. Sin flecha: junto a una suma, que solo sube, la de la semana diría que baja. */
 function conLoDeHoy(x, id, i, lista) {
