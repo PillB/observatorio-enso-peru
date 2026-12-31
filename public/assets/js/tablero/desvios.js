@@ -3,9 +3,9 @@
 // que el MTC escribe junto a cada tramo cerrado, que llegan solas con el reporte del día.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { pideJson } from './cortes-geo.js';
-import { cerradasDe, cortesDe } from './desvios-cortes.js';
+import { cerradasDe, cortesDe, sinComparar } from './desvios-cortes.js';
 import { lee } from './desvios-lee.js';
-import { vigentesDelMtc } from './desvios-mtc.js';
+import { llegoDelMtc, vigentesDelMtc } from './desvios-mtc.js';
 import { DIA, diaLima, fechaCorta, ms } from './tiempo.js';
 
 /** Por lo que son, no por cómo las llame cada institución: rodear un punto dentro de la ciudad, llegar por otra carretera, o un servicio que se corta o cambia. */
@@ -94,7 +94,7 @@ const loBuscado = (doc, donde) => ({ buscado: doc?.cobertura[donde] || '', falta
 const lineasDe = (vistas, trazos) => vistas.filter((r) => trazos?.carretera?.[r.id]?.d).map((ruta) => ({ ruta, d: trazos.carretera[ruta.id].d, cortes: ruta.cortes }));
 /** Lo que muestra la capa. ``donde``: el departamento que se mira o '' si es el país. ``doc`` null: la lista todavía no llega o falló. */
 export function rutasDe({ doc, falla }, filas, tipos, donde = '', trazos = null) {
-  const cerradas = cerradasDe(filas, doc), todas = [...delMtc(filas), ...(doc?.rutas || [])].map((r) => ({ ...r, cortes: cortesDe(r, trazos, cerradas) }));
+  const cerradas = cerradasDe(filas, doc), hay = llegoDelMtc(filas), todas = [...delMtc(filas), ...(doc?.rutas || [])].map((r) => ({ ...r, cortes: cortesDe(r, trazos, cerradas), sinComparar: sinComparar(r, trazos, hay) }));
   const aqui = todas.filter((r) => esDe(r, donde)), vistas = aqui.filter((r) => tipos.includes(r.tipo));
   return { doc, falla, tipos, donde, todas, cuantas: cuenta(aqui), vistas, lineas: lineasDe(vistas, trazos), cerradas, cierres: cerradas.filter((c) => esDe(c, donde)), deptos: porDepartamento(vistas), ...loBuscado(doc, donde) };
 }

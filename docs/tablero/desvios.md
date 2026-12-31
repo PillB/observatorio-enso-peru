@@ -73,7 +73,7 @@ La ventana de esas rutas lo dice.
 
 «Vías cerradas» es otra opción de la capa y se puede ver a la vez que las rutas. Pone una cruz en el centro del distrito de cada vía cerrada o con límite, según el reporte del MTC, la lista revisada a mano y las rutas en uso. Al tocarla se ve por dónde ir, o que no se encontró una ruta.
 
-De cada carretera trazada se sabe por qué distritos pasa y con qué código de vía. Si un cierre cae en uno de esos distritos y en la misma vía, la página dice que **la ruta alterna también tiene un cierre**, y la línea va punteada. Si el cierre no dice su vía, dice que hay un cierre en ese distrito y que no se sabe si es la misma. Si dice otra, no se avisa. Solo sirve para las ocho rutas con línea entre ciudades.
+De cada carretera trazada se sabe por qué distritos pasa y con qué código de vía. Si un cierre cae en uno de esos distritos y en la misma vía, la página dice que **la ruta alterna también tiene un cierre**, y la línea va punteada. Si el cierre no dice su vía, dice que hay un cierre en ese distrito y que no se sabe si es la misma. Si dice otra, no se avisa. El MTC escribe algunas vías por su nombre («Interoceánica Sur», «Carretera Central»): cada nombre vale por todos sus códigos. Donde el mapa de calles no trae el código de la vía, no se puede descartar y se avisa como posible. Solo sirve para las ocho rutas con línea entre ciudades: la que no tiene línea, o el día en que no llega el reporte del MTC, lo dice en su ventana.
 
 ### Licencia y cómo rehacerlo
 

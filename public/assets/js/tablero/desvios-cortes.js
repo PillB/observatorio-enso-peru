@@ -20,9 +20,19 @@ const mismoLugar = (a, b) => a.startsWith(b) || b.startsWith(a);
 /** Por dónde ir si esa vía está cerrada: las rutas que rodean ese punto. */
 export const rutasDelCierre = (c, rutas) => rutas.filter((r) => r.id === c.id || (r.codigo.length > 2 && c.codigo.length > 2 && mismoLugar(r.codigo, c.codigo)));
 
-const NOMBRES = [[/panamericana sur/i, 'PE-1S'], [/panamericana norte/i, 'PE-1N'], [/carretera central/i, 'PE-22']];
-/** Los códigos de vía que se leen en un texto. Vacío: no se sabe qué vía es. */
-const codigosDe = (via) => [...(via.match(/PE-\d+[A-Z]*/g) || []), ...NOMBRES.filter(([regla]) => regla.test(via)).map(([, c]) => c)];
+/** El reporte del MTC trae algunas vías por su nombre y no por su código (NOMBRES, en ext_mtc_tabla.py): un nombre puede ser varias vías. */
+const NOMBRES = [[/panamericana sur/i, ['PE-1S']], [/panamericana norte/i, ['PE-1N']], [/carretera central/i, ['PE-22', 'PE-3N', 'PE-3S']], [/interoce[aá]nic/i, ['PE-30A', 'PE-30C', 'PE-34B', 'PE-36A']]];
+/** «PE-03S», «PE 3S» y «pe-3s» son la misma vía. */
+const escritos = (via) => [...via.matchAll(/\bPE[-\s]?0*(\d+[A-Z]*)/gi)].map(([, c]) => `PE-${c.toUpperCase()}`);
+const nombrados = (via) => NOMBRES.filter(([regla]) => regla.test(via)).flatMap(([, codigos]) => codigos);
+/** Qué tan seguro es que un cierre y la ruta usan la misma vía: true, false (puede ser) o null (es otra). ``vias``: las de la ruta en ese
+ * lugar; vacío si el mapa de calles no trae el código, y entonces no se puede descartar. */
+function mismaVia(via, vias) {
+  const codigos = escritos(via), nombres = nombrados(via);
+  if (codigos.some((c) => vias.includes(c)) || nombres.some((c) => vias.some((v) => v.startsWith(c)))) return true;
+  const seParece = codigos.some((c) => vias.some((v) => mismoLugar(c, v)));
+  return seParece || !vias.length || !(codigos.length + nombres.length) ? false : null;
+}
 /** Los códigos por los que la ruta cruza el lugar del cierre, o null si no pasa por ahí. */
 function cruza(pasa, codigo) {
   const suyos = Object.keys(pasa).filter((d) => d.startsWith(codigo));
@@ -35,9 +45,15 @@ export function cortesDe(ruta, trazos, cerradas) {
   const pasa = trazos?.carretera?.[ruta.id]?.pasa;
   if (!pasa) return [];
   return cerradas.filter((c) => c.codigo.length > 2 && !mismoLugar(c.codigo, ruta.codigo)).flatMap((c) => {
-    const vias = cruza(pasa, c.codigo), dichas = codigosDe(c.via || '');
-    if (!vias) return [];
-    const segura = dichas.some((d) => vias.some((v) => mismoLugar(d, v)));
-    return segura || !dichas.length ? [{ ...c, segura }] : [];
+    const vias = cruza(pasa, c.codigo), segura = vias && mismaVia(c.via || '', vias);
+    return segura === null ? [] : [{ ...c, segura }];
   });
+}
+
+/** Por qué no se sabe si la propia ruta alterna está cerrada, o vacío si se comparó. Callarlo la haría parecer libre. */
+export function sinComparar(ruta, trazos, hayReporte) {
+  if (ruta.tipo !== 'alterna' || ruta.delDia) return ''; // las del MTC ya lo dicen en su nota
+  if (!trazos) return 'Todavía no se compara esta ruta con las vías cerradas: su recorrido no ha cargado.';
+  if (!trazos.carretera?.[ruta.id]?.pasa) return 'No tenemos el recorrido exacto de esta ruta, así que no se comparó con las vías cerradas.';
+  return hayReporte ? '' : 'El reporte de vías del MTC no llegó: esta ruta solo se comparó con los cierres de nuestra lista.';
 }

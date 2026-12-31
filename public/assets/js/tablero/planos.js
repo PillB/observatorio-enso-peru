@@ -62,6 +62,8 @@ export function visor({ planos, limites, sitio }) {
       estado = { lado: -1, zoom: (sitio()?.clientWidth || ANGOSTO) < ANGOSTO ? 1 : 0 };
       empieza();
     },
+    /** Los cierres de la ruta abierta, si se supieron después de abrirla. */
+    cortes(suyos) { if (abierta) abierta.cortes = suyos; },
     /** Llegó o falló un archivo. Al llegar el índice se sabe qué más pedir. */
     llego() {
       if (!abierta || !sitio() || sitio().querySelector('.tb-plano-caja')) return;

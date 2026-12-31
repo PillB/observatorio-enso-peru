@@ -14,3 +14,5 @@ export function vigentesDelMtc(filas) {
   const { datosHasta, enlace } = total || suyos[0].i;
   return { lista: suyos, fecha: diaDe(datosHasta), enlace: enlace || suyos[0].i.enlace || '' };
 }
+/** ¿Llegó el reporte de vías de hoy? Sin él, que no haya un cierre no dice nada. */
+export const llegoDelMtc = (filas) => Boolean(filas?.find((f) => f.id === 'transporte')?.lista?.some((i) => i.familia === 'vias' && i.ambito.codigo === 'PE' && i.estado === 'vigente'));

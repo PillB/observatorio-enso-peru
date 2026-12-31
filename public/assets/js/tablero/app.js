@@ -30,7 +30,7 @@ import { comprobado, corridaDe, diasTabla, lluvia, medidas, modelos, proximo, se
 import { agencias, peligros } from './modelo3.js';
 import { desvios, enUso, rutasDe, TODOS } from './desvios.js';
 import { INDICE, TODAS, visor } from './planos.js';
-import { detalleRuta, tablaCierres, tablaRutas } from './desvios-vista.js';
+import { detalleRuta, susCortes, tablaCierres, tablaRutas } from './desvios-vista.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
 import { explicador } from './explica.js';
@@ -117,7 +117,7 @@ const bordes = geografia({ avisa: () => { plano.llego(); alDia(); } });
 const rios = cauces({ avisa: () => alDia() });
 const rutas = desvios({ avisa: () => alDia() });
 /** Los planos de los desvíos, y el que se mira en la ventana abierta. */
-const planos = cauces({ carpeta: 'desvios', avisa: () => { plano.llego(); alDia(); } });
+const planos = cauces({ carpeta: 'desvios', avisa: () => { ponCortes(); plano.llego(); alDia(); } });
 const plano = visor({ planos, limites: bordes, sitio: () => $('#detalle[open] [data-plano]') });
 const mapa = mapaVivo({ rios, rutas, planos, raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
 /** Qué capa y qué días muestra el mapa de «Lo que viene». */
@@ -394,6 +394,14 @@ function llevaAlMapa(id) {
 }
 /** Las rutas que muestra el mapa, o las de todo el país si la ventana queda abierta y la capa se apagó. */
 const lasRutas = () => vista.mapa.desvios || rutasDe(rutas, vista.filas, TODOS, '', planos.datos[INDICE]);
+const rutaAhora = (id) => rutasDe(rutas, vista.filas, TODOS, '', planos.datos[INDICE]).todas.find((x) => x.id === id);
+/** El recorrido puede llegar con la ventana ya abierta: recién entonces se sabe si la ruta tiene un cierre. */
+function ponCortes() {
+  const sitio = $('#detalle[open] [data-cortes]'), r = sitio && rutaAhora(sitio.dataset.cortes);
+  if (!r) return;
+  sitio.innerHTML = susCortes(r, vista.t).toString();
+  plano.cortes(r.cortes);
+}
 function abreRuta(id) {
   const r = lasRutas().todas.find((x) => x.id === id);
   if (!r) return;

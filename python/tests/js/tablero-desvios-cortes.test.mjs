@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { comoEsta, crucesDe, enUso, rutasDe, TODOS } from '../../../public/assets/js/tablero/desvios.js';
 import { cerradasDe, cortesDe, rutasDelCierre } from '../../../public/assets/js/tablero/desvios-cortes.js';
-import { detalleRuta, dibujaDesvios, listaDesvios, tablaCierres } from '../../../public/assets/js/tablero/desvios-vista.js';
+import { detalleRuta, dibujaDesvios, listaDesvios, tablaCierres, tablaRutas } from '../../../public/assets/js/tablero/desvios-vista.js';
 import { mapaVivo } from '../../../public/assets/js/tablero/mapa-vivo.js';
 
 globalThis.document = { baseURI: 'https://x.pe/tablero/' };
@@ -96,4 +96,34 @@ test('la cruz va en su distrito; si ahí hay una marca de ruta, a su lado, y la 
 test('lo publicado: la ruta de camiones a Juliaca se sabe cortada en Santa Rosa, y ninguna otra sin motivo', () => {
   const d = rutasDe({ doc: lee('capas/desvios.json'), falla: false }, [], TODOS, '', lee('capas/desvios/trazos.json'));
   assert.deepEqual(d.todas.filter((r) => r.cortes.length).map((r) => [r.id, r.cortes.map((c) => c.lugar)]), [['pun-02', ['Santa Rosa, Melgar']]]);
+});
+
+test('la misma vía escrita de otra manera es la misma, y la que no se puede descartar se avisa', () => {
+  const con = (pasa) => ({ carretera: { r: { pasa: { 210808: pasa } } } }), de = (via, pasa) => cortesDe(ruta({}), con(pasa), [cierre({ via })]).map((c) => c.segura);
+  for (const via of ['PE-03S, km 1', 'PE 3S', 'pe-3s']) assert.deepEqual(de(via, ['PE-3S']), [true], via);
+  for (const v of ['PE-30A', 'PE-30C', 'PE-34B', 'PE-36A']) assert.deepEqual(de('Interoceánica Sur, km 1', [v]), [true], v);
+  assert.deepEqual([de('Carretera Central, km 1', ['PE-3N']), de('Carretera Central', ['PE-3S']), de('Carretera Central', ['PE-20A'])], [[true], [true], []]);
+  assert.deepEqual(de('PE-3S', ['PE-3SG']), [false], 'PE-3SG es otra carretera que sale de ahí: puede ser, no es seguro');
+  assert.deepEqual(de('PE-3S', []), [false], 'la línea no trae el código de su vía');
+  assert.deepEqual(de('PE-28A', ['PE-3S']), []);
+});
+
+test('con los trazos publicados, un cierre del MTC en la Interoceánica corta las rutas que la usan', () => {
+  const t = lee('capas/desvios/trazos.json'), doc_ = lee('capas/desvios.json'), en = (codigo) => rutasDe({ doc: doc_, falla: false }, filas(tramo({ ambito: { nivel: 'distrito', codigo, nombre: 'Punto (Demo)' }, nombre: 'Corredor Vial Interoceánico Sur, km 1+000 a 2+000, cerrada por huaico. Tramo: A - B' })), TODOS, '', t);
+  const corta = (codigo, id) => en(codigo).todas.find((r) => r.id === id).cortes.filter((c) => c.delDia).map((c) => c.segura);
+  assert.deepEqual([corta('030401', 'aqp-01'), corta('170104', 'pun-02'), corta('170104', 'aqp-01')], [[true], [true], []]);
+});
+
+test('una ruta alterna que no se comparó lo dice, y la que está cortada lo dice en las tres listas', () => {
+  const de = (t, f, mas) => { const d = rutasDe({ doc: doc({ rutas: [ruta(mas)] }), falla: false }, f, TODOS, '', t); return texto(detalleRuta(d.todas.at(-1), d.doc, AHORA)); };
+  assert.match(de(null, filas()), /su recorrido no ha cargado/);
+  assert.match(de({ carretera: {} }, filas()), /No tenemos el recorrido exacto/);
+  assert.match(de(TRAZOS, []), /El reporte de vías del MTC no llegó/);
+  const sucio = filas(); sucio[0].lista[0].estado = 'atrasado';
+  assert.match(de(TRAZOS, sucio), /El reporte de vías del MTC no llegó/, 'uno de otro día no es el de hoy');
+  assert.doesNotMatch(de(TRAZOS, filas()), /no se comparó|no ha cargado|no llegó/);
+  assert.doesNotMatch(de(null, [], { tipo: 'desvio' }), /no ha cargado/, 'un desvío de ciudad no es una carretera');
+  const d = rutasDe({ doc: doc({ cierres: [cierre({}), cierre({ codigo: '210309', lugar: 'El que se rodea' })] }), falla: false }, filas(), TODOS, '', TRAZOS);
+  assert.match(texto(tablaCierres(d, '', AHORA)), /Ruta alterna: Pueblo Uno → Pueblo Dos Esta ruta también tiene un cierre/);
+  assert.match(texto(tablaRutas(d, '', AHORA)), /Esta ruta también tiene un cierre/);
 });

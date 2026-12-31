@@ -96,19 +96,19 @@ const suPlano = (r, doc) => html`<div class="tb-plano" data-plano="${r.id}"></di
 
 const unCorte = (ahora) => (c) => html`<li>${c.lugar}${c.via ? `, ${c.via}` : ''}. ${comoEsta(c, ahora).palabra}. ${c.dice}${c.segura ? '' : ' La fuente no dice si es la misma vía.'}</li>`;
 /** Lo que se cierra en la propia ruta alterna. */
-const susCortes = (r, ahora) => (r.cortes?.length ? html`<div class="tb-ruta-ojo tb-cortes"><strong>${cortada(r) ? 'Esta ruta también tiene un cierre:' : 'Hay un cierre en un distrito por donde pasa esta ruta:'}</strong><ul>${r.cortes.map(unCorte(ahora))}</ul></div>` : '');
+export const susCortes = (r, ahora) => html`${r.cortes?.length ? html`<div class="tb-ruta-ojo tb-cortes"><strong>${cortada(r) ? 'Esta ruta también tiene un cierre:' : 'Hay un cierre en un distrito por donde pasa esta ruta:'}</strong><ul>${r.cortes.map(unCorte(ahora))}</ul></div>` : ''}${r.sinComparar ? html`<p class="tb-falta">${r.sinComparar}</p>` : ''}`;
 
 /** Una ruta con todo lo que se sabe de ella, y lo que no. */
 export function detalleRuta(r, doc, ahora) {
   const datos = [['Qué se cierra', r.lugar], ['Cuándo se usa', r.porque], [r.tipo === 'contingencia' ? 'Qué cambia' : 'Por dónde ir', sentidos(r)], ['Para quién', r.vehiculos || 'La fuente no dice qué vehículos'],
     ['Quién la indica', quien(r)], [r.delDia ? 'Reporte' : 'Publicada', r.fecha ? fechaConAno(r.fecha, ahora) : 'La fuente no dice el día'], ...(r.confirmada ? [['Vista por última vez', fechaConAno(r.confirmada, ahora)]] : []), ['Leído en', leidoEn(r, doc?.fuentes || {})]];
-  return html`<p>${chip('conteo', NOMBRE[r.tipo])} ${estado(r, ahora)}</p>${ojo(r)}${susCortes(r, ahora)}${suPlano(r, doc)}<dl class="tb-ruta">${datos.map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>
+  return html`<p>${chip('conteo', NOMBRE[r.tipo])} ${estado(r, ahora)}</p>${ojo(r)}<div data-cortes="${r.id}">${susCortes(r, ahora)}</div>${suPlano(r, doc)}<dl class="tb-ruta">${datos.map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>
     ${r.nota ? html`<p>${r.nota}</p>` : ''}
     <button type="button" class="tb-link" data-rutas="${r.codigo.slice(0, 2)}">Ver las rutas de ${DEP_NAMES[r.codigo.slice(0, 2)]}</button>`;
 }
 
 const ojo = (r) => (r.ojo ? html`<p class="tb-ruta-ojo"><strong>Antes de ir:</strong> ${r.ojo}</p>` : '');
-const filaRuta = (ahora) => (r) => html`<tr><th scope="row"><button type="button" class="tb-link" data-ruta="${r.id}">${r.lugar}</button></th><td>${NOMBRE[r.tipo]}</td><td>${ojo(r)}${sentidos(r)}</td><td>${r.vehiculos || '—'}</td><td>${estado(r, ahora)}</td><td>${quien(r)}${r.fecha ? `, ${fechaConAno(r.fecha, ahora)}` : ''}</td></tr>`;
+const filaRuta = (ahora) => (r) => html`<tr><th scope="row"><button type="button" class="tb-link" data-ruta="${r.id}">${r.lugar}</button></th><td>${NOMBRE[r.tipo]}</td><td>${ojo(r)}${cortada(r) ? corto({ cortes: r.cortes }) : ''}${sentidos(r)}</td><td>${r.vehiculos || '—'}</td><td>${estado(r, ahora)}</td><td>${quien(r)}${r.fecha ? `, ${fechaConAno(r.fecha, ahora)}` : ''}</td></tr>`;
 /** Las rutas de un lugar con sus calles. ``codigo``: un departamento, una marca del mapa o, vacío, todas. */
 export function tablaRutas(d, codigo, ahora) {
   const van = d.todas.filter((r) => d.tipos.includes(r.tipo) && esDe(r, codigo)), falta = d.doc?.faltan?.[codigo.slice(0, 2)];
@@ -116,7 +116,7 @@ export function tablaRutas(d, codigo, ahora) {
     <div class="tb-corre-x"><table class="tb-tabla tb-donde"><thead><tr><th scope="col">Qué se cierra</th><th scope="col">Tipo</th><th scope="col">Por dónde ir</th><th scope="col">Para quién</th><th scope="col">Estado</th><th scope="col">Quién y cuándo</th></tr></thead><tbody>${van.map(filaRuta(ahora))}</tbody></table></div>`;
 }
 
-const irPor = (c, d) => { const van = rutasDelCierre(c, d.todas); return van.length ? van.map((r) => html`<button type="button" class="tb-link" data-ruta="${r.id}">${NOMBRE[r.tipo]}: ${r.sentidos[0].por.join(' → ')}</button>`) : 'No se encontró'; };
+const irPor = (c, d) => { const van = rutasDelCierre(c, d.todas); return van.length ? van.map((r) => html`<button type="button" class="tb-link" data-ruta="${r.id}">${NOMBRE[r.tipo]}: ${r.sentidos[0].por.join(' → ')}</button>${corto(r)}`) : 'No se encontró'; };
 const filaCierre = (d, ahora) => (c) => html`<tr><th scope="row">${c.lugar}</th><td>${c.via || '—'}</td><td>${estado(c, ahora)}</td><td>${irPor(c, d)}</td><td>${c.dice}</td><td>${leidoEn(c, d.doc?.fuentes || {})}</td></tr>`;
 /** Cada vía cerrada con la ruta que la rodea. Donde nadie publicó una, se dice, y no se propone nada en su lugar. */
 export function tablaCierres(d, codigo, ahora) {
