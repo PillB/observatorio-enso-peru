@@ -239,6 +239,9 @@ def test_la_llave_de_escritura_solo_existe_al_guardar():
     assert FLUJO["permissions"] == {"contents": "read"}
     assert FLUJO["jobs"]["ronda"]["permissions"] == {"contents": "write"} and "permissions" not in FLUJO["jobs"]["pruebas"]
     assert _paso("Guardar el archivo")["if"] == "always()"      # lo que midió la primera ronda no se pierde si falla la segunda
+
+
+def test_ningun_otro_paso_tiene_una_llave_a_mano():
     pasos = [p for t in FLUJO["jobs"].values() for p in t["steps"]]
     assert [p["with"]["persist-credentials"] for p in pasos if "actions/checkout" in p.get("uses", "")] == [False, False]
     assert [p.get("name") for p in pasos if re.search(r"github\.token|secrets\.", json.dumps(p))] == ["Guardar el archivo"]

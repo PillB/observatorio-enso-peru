@@ -112,15 +112,25 @@ def _fechas(propias: list[dict]) -> dict:
     return {"desde": iso(hay[0][0]), "fecha": iso(hay[-1][0]), "sin_zona": hay[-1][1]} if hay else {"desde": None, "fecha": None}
 
 
+def _por_campo(pares: list[tuple]) -> dict[str, list]:
+    juntos: dict[str, set] = {}
+    for campo, valor in pares:
+        juntos.setdefault(campo, set()).add(valor)
+    return {campo: sorted(valores) for campo, valores in juntos.items()}
+
+
+def _dibuja(elemento: dict) -> str:
+    return (elemento.get("geometry") or {}).get("type", "nada")
+
+
 def muestra(cuerpo: bytes) -> dict:
     """Lo que se guarda en público de una capa cuyos campos no se conocían: sus nombres, de qué clase es cada uno, cómo escribe las
     fechas y qué dibuja. Los demás valores no, porque nadie los ha mirado y podrían ser datos de una persona."""
     _, filas = _elementos(cuerpo)
     pares = [(k, v) for f in filas for k, v in (f.get("properties") or {}).items()]
-    fechas = [(k, v) for k, v in pares if _es_fecha(k, v)]
-    return {"campos": {k: sorted({type(v).__name__ for q, v in pares if q == k}) for k in dict(pares)},
-            "fechas": {k: sorted({v for q, v in fechas if q == k})[-5:] for k in dict(fechas)},
-            "dibuja": sorted({(f.get("geometry") or {}).get("type", "nada") for f in filas})}
+    fechas = _por_campo([(k, v) for k, v in pares if _es_fecha(k, v)])
+    return {"campos": _por_campo([(k, type(v).__name__) for k, v in pares]),
+            "fechas": {k: v[-5:] for k, v in fechas.items()}, "dibuja": sorted(set(map(_dibuja, filas)))}
 
 
 def _es_fecha(campo: str, valor: object) -> bool:

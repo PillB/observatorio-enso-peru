@@ -21,7 +21,7 @@ Decisión: medir desde GitHub Actions, una ronda por hora durante 14 días, con 
 2. Los pedidos molestan al SENAMHI, del que depende el sitio. Fixed: 13 por hora, uno por segundo como mucho y sin reintentos, `test_al_senamhi_se_le_deja_un_segundo_entre_pedidos`, `test_un_fallo_no_se_reintenta`.
 3. Los criterios se acomodan al ver los resultados. Fixed: están en `data/vigilancia/fuentes.json` desde antes, y una fuente que falla junto con la de hoy también se juzga por su propia cuenta, `test_una_fuente_que_falla_tanto_como_la_de_hoy_no_es_peor_que_ella_pero_igual_necesita_95_de_cada_100`.
 4. Un nombre de capa o una dirección están mal y al final parece que la fuente es mala. Trade-off T893: se mira la primera ronda.
-5. Una fuente con la fecha mal escrita sale «como la de hoy». Fixed: cada techo de edad o de atraso tiene su piso, `test_cada_candidata_dice_antes_de_empezar_que_se_le_pide_y_con_quien_se_compara`.
+5. Una fuente con la fecha mal escrita sale «como la de hoy». Fixed: cada techo de edad o de atraso tiene su piso, `test_un_techo_de_edad_o_de_atraso_lleva_su_piso`.
 6. Las corridas ocupan una máquina de GitHub mientras esperan la hora siguiente. Trade-off T894.
 7. Una fuente de hoy dice que no por un momento y sus candidatas se quedan sin comparación. Trade-off T895: se avisa ese mismo día.
 

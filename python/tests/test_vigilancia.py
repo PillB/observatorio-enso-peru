@@ -72,10 +72,16 @@ def test_cada_candidata_dice_antes_de_empezar_que_se_le_pide_y_con_quien_se_comp
     assert "base" in f or "base" not in " ".join(criterio)
     assert "base" not in f or FUENTES[f["base"]]["rol"] == "base"
     assert ("cobertura_min" in criterio) == ("cobertura" in f)
-    # Un techo de edad o de atraso sin su piso da por buena una fecha del futuro.
+
+
+@pytest.mark.parametrize("f", CANDIDATAS, ids=lambda f: f["id"])
+def test_un_techo_de_edad_o_de_atraso_lleva_su_piso(f):
+    """Sin el piso, una fecha del futuro pasa por una fuente al día."""
+    criterio = f["criterio"]
     assert ("edad_p90_max_h" in criterio) == ("edad_p10_piso_h" in criterio)
     assert ("atraso_base_p90_max_h" in criterio) == ("atraso_base_p10_piso_h" in criterio)
-    assert all(v < 0 for k, v in criterio.items() if k.endswith("_piso_h")) and f.get("zona") in (None, "Lima", "UTC")
+    assert all(v < 0 for k, v in criterio.items() if k.endswith("_piso_h"))
+    assert f.get("zona") in (None, "Lima", "UTC")
 
 
 def test_el_plan_son_trece_candidatas_cinco_de_hoy_y_catorce_dias():
