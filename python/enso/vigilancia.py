@@ -38,6 +38,11 @@ SISMOS_DESDE, SISMOS_HASTA = timedelta(days=7) - timedelta(hours=1), timedelta(h
 OTRA_VEZ_H = 24
 #: Cuánto puede ir por delante del reloj una fecha que todavía cuenta como vigente: los relojes no son iguales.
 ADELANTO_H = 1
+#: Los rayos del GOES-19 llegan en un archivo cada 20 segundos, unos 15 segundos después de cerrarlo. Se mira qué archivos hay de los
+#: diez minutos que terminaron hace uno, para no contar como faltante el que todavía está en camino.
+RAYOS_CADA_S, RAYOS_VENTANA, RAYOS_ESPERA = 20, timedelta(minutes=10), timedelta(minutes=1)
+#: Cuándo empieza y cuándo termina lo que vio un archivo: año, día del año, hora, minuto, segundo y décima.
+_ARCHIVO_RAYOS = re.compile(r"<Key>[^<]*/OR_GLM-L2-LCFA_G19_s(\d{13})\d_e(\d{13})\d_c\d{14}\.nc</Key>")
 #: Un servidor que niega una capa con un texto, sea cual sea el código. Los otros dos también los escribe un servidor que se cayó
 #: (un 502 que copia el «Forbidden» de otro, una base de datos con «Access denied»): en un 5xx no cuentan.
 _NEGADO = re.compile(r"no autorizad|sin autorizaci|acceso denegado|not authorized|unauthorized", re.I)
@@ -199,13 +204,27 @@ def leer_focos(cuerpo: bytes, ahora: datetime) -> dict:
             "fecha": iso(datetime.strptime(ultima, "%Y-%m-%d %H%M").replace(tzinfo=UTC))}
 
 
+def leer_rayos(cuerpo: bytes, ahora: datetime) -> dict:
+    """La lista de archivos de rayos del GOES-19 (NOAA). No se baja ninguno: la lista dice hasta qué segundo hay datos y cuántos
+    archivos faltan. ``filas`` son los de la ventana; una lista vacía es que el satélite no mandó nada."""
+    texto = cuerpo.decode("utf-8")
+    if "<ListBucketResult" not in texto:
+        raise ValueError("no es la lista de archivos de la NOAA")
+    pares = [tuple(datetime.strptime(x, "%Y%j%H%M%S").replace(tzinfo=UTC) for x in m) for m in _ARCHIVO_RAYOS.findall(texto)]
+    if "<Key>" in texto and not pares:
+        raise ValueError("los archivos de rayos ya no se llaman como antes")
+    hasta = ahora - RAYOS_ESPERA
+    return {"filas": len({a for a, _ in pares if hasta - RAYOS_VENTANA <= a < hasta}), "fecha": iso(max(b for _, b in pares)) if pares else None}
+
+
 def leer_pagina(cuerpo: bytes, ahora: datetime) -> dict:
     """Una página: no se sabe qué fecha ni cuántas filas tiene."""
     return {"filas": None, "fecha": None}
 
 
 LECTORES: dict[str, tuple[Callable[[bytes, datetime], dict], str]] = {
-    "capa": (leer_capa, "json"), "sismos": (leer_sismos, "json"), "focos": (leer_focos, "text"), "pagina": (leer_pagina, "any")}
+    "capa": (leer_capa, "json"), "sismos": (leer_sismos, "json"), "focos": (leer_focos, "text"), "rayos": (leer_rayos, "any"),
+    "pagina": (leer_pagina, "any")}
 
 
 # --- En qué se aparta de la de hoy ----------------------------------------------------------------------------------------
@@ -225,7 +244,12 @@ def _focos(c: dict, b: Optional[dict]) -> Optional[float]:
     return round(min(1.0, c["filas"] / b["filas"]), 4) if b and b["filas"] else None
 
 
-COBERTURAS = {"ubicadas": _ubicadas, "claves": _claves, "focos": _focos}
+def _archivos(c: dict, b: Optional[dict]) -> Optional[float]:
+    """Qué parte de los archivos que el satélite tenía que mandar en la ventana está."""
+    return round(c["filas"] * RAYOS_CADA_S / RAYOS_VENTANA.total_seconds(), 4)
+
+
+COBERTURAS = {"ubicadas": _ubicadas, "claves": _claves, "focos": _focos, "archivos": _archivos}
 
 
 def vigentes(fuente: dict, lectura: dict, ahora: datetime) -> Optional[int]:
@@ -369,10 +393,15 @@ def _espera_su_dia(fuente: dict, estado: dict, ahora: datetime) -> bool:
     return bool(no) and horas(iso(ahora), no["ultima"]) < OTRA_VEZ_H
 
 
+def direccion(fuente: dict, ahora: datetime) -> str:
+    """La dirección que se pide. ``{desde}``, en la de los rayos, es el minuto en que empieza la ventana: carpeta y archivo."""
+    return fuente["url"].replace("{desde}", f"{ahora.astimezone(UTC) - RAYOS_ESPERA - RAYOS_VENTANA:%Y/%j/%H/OR_GLM-L2-LCFA_G19_s%Y%j%H%M}")
+
+
 def _que_pedir(fuente: dict, estado: dict, ahora: datetime, callados: set[str]) -> Optional[str]:
     if fuente["id"] in estado["detenidas"] or _servidor(fuente) in callados or _espera_su_dia(fuente, estado, ahora):
         return None
-    return fuente["url"]
+    return direccion(fuente, ahora)
 
 
 def _campos_nuevos(lectura: Optional[dict], previo: dict) -> set[str]:

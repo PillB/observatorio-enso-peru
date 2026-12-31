@@ -1,7 +1,7 @@
 """La vigilancia de fuentes (docs/vigilancia-fuentes.md): qué se lee de cada respuesta, cuándo se deja de pedir y cómo se juzga.
 
-Las respuestas de las fuentes de hoy son las que contestaron de verdad (tests/fixtures). De las candidatas no hay ninguna
-guardada: se prueban con esas mismas, cambiadas en lo que cada prueba dice.
+Las respuestas de las fuentes de hoy, y la de los rayos del satélite, son las que contestaron de verdad (tests/fixtures). De las demás
+candidatas no hay ninguna guardada: se prueban con esas mismas, cambiadas en lo que cada prueba dice.
 """
 
 from __future__ import annotations
@@ -26,6 +26,8 @@ VIAS = gzip.decompress((FIX / "tablero/externo/expuestos-vias.json.gz").read_byt
 ESTACIONES = gzip.decompress((FIX / "tablero/externo/estaciones.json.gz").read_bytes())
 SISMOS = (FIX / "sources/news-usgs-sismos.json").read_bytes()
 FOCOS = (FIX / "sources/news-firms-focos.csv").read_bytes()
+#: Lo que contestó la NOAA el 31 de diciembre de 2026 a las 03:20:58 UTC, pedido como lo pide la vigilancia.
+RAYOS, HORA_RAYOS = gzip.decompress((FIX / "vigilancia/rayos-goes19-20261231.xml.gz").read_bytes()), datetime(2026, 12, 31, 3, 20, 58, tzinfo=timezone.utc)
 VACIA = b'{"type": "FeatureCollection", "totalFeatures": 0, "features": []}'
 JSON = {"Content-Type": "application/json"}
 
@@ -41,7 +43,7 @@ def pedidor(respuestas: dict, resto=None):
     pedidos = []
 
     def pedir(url: str, cabeceras: dict) -> V.Respuesta:
-        quien = next((i for i, f in FUENTES.items() if url == f["url"]))
+        quien = next((i for i, f in FUENTES.items() if url == V.direccion(f, AHORA) or url.startswith(f["url"].partition("{desde}")[0])))
         pedidos.append((quien, url, cabeceras))
         r = respuestas.get(quien, resto or V.Respuesta(500, b"{}", JSON))
         return r(url) if callable(r) else r
@@ -84,8 +86,8 @@ def test_un_techo_de_edad_o_de_atraso_lleva_su_piso(f):
     assert ("vigentes_p10_min" in criterio) == ("vigente_h" in f) and f.get("zona") in (None, "Lima", "UTC")
 
 
-def test_el_plan_son_once_candidatas_cuatro_de_hoy_y_catorce_dias():
-    assert len(CANDIDATAS) == 11 and len(FUENTES) == len(CONFIG["fuentes"]) == 15
+def test_el_plan_son_doce_candidatas_cuatro_de_hoy_y_catorce_dias():
+    assert len(CANDIDATAS) == 12 and len(FUENTES) == len(CONFIG["fuentes"]) == 16
     assert {f.get("cobertura") for f in CANDIDATAS} == {None, *V.COBERTURAS}
     assert (CONFIG["dias"], CONFIG["rondas_min"]) == (14, 250)
 
@@ -94,7 +96,8 @@ def test_solo_se_llama_como_la_de_hoy_a_la_que_se_compara_entera_con_ella():
     """Un complemento, una capa sin hora o una página no reemplazan a nadie aunque cumplan todo."""
     dicen = {f["id"]: f["si_cumple"] for f in CANDIDATAS if "si_cumple" in f}
     assert dicen == {"rios-pronostico": "sirve de complemento", "rayos-30-minutos": "cambia; falta saber de qué hora es",
-                     "rayos-60-minutos": "cambia; falta saber de qué hora es", "vias-mtc-mapa": "contesta; faltan sus datos",
+                     "rayos-60-minutos": "cambia; falta saber de qué hora es", "rayos-satelite": "sirve para mostrar rayos observados",
+                     "vias-mtc-mapa": "contesta; faltan sus datos",
                      "vias-provias-mapa": "contesta; faltan sus datos"}
     assert all("cobertura_min" in f["criterio"] and "base" in f for f in CANDIDATAS if "si_cumple" not in f)
 
@@ -173,6 +176,58 @@ def test_focos_cuenta_los_del_peru_y_toma_la_ultima_pasada():
     assert lectura["filas"] == len(dentro) and 0 < len(dentro) < len(lineas) - 1
 
 
+def test_los_rayos_del_satelite_dicen_hasta_que_segundo_hay_datos_sin_bajar_ningun_archivo():
+    lectura = V.leer_rayos(RAYOS, HORA_RAYOS)
+    assert lectura == {"filas": 30, "fecha": "2026-12-31T03:20:20Z"}
+    assert V.COBERTURAS["archivos"](lectura, None) == 1.0
+
+
+def test_un_archivo_que_falta_se_nota_y_uno_que_viene_en_camino_no():
+    uno = b"OR_GLM-L2-LCFA_G19_s20263650315"
+    assert RAYOS.count(b"/" + uno) == 3
+    sin_un_minuto = RAYOS.replace(uno, b"OTRA_COSA_s20263650315")
+    assert V.leer_rayos(sin_un_minuto, HORA_RAYOS)["filas"] == 27 and V.COBERTURAS["archivos"]({"filas": 27}, None) == 0.9
+    # El último cierra 38 segundos antes de pedir: si falta, los diez minutos que se miran siguen enteros.
+    sin_el_ultimo = RAYOS.replace(b"_G19_s2026365032000", b"_G19_x2026365032000")
+    assert V.leer_rayos(sin_el_ultimo, HORA_RAYOS) == {"filas": 30, "fecha": "2026-12-31T03:20:00Z"}
+    # Dos veces el mismo comienzo es un archivo rehecho, no dos.
+    assert V.leer_rayos(RAYOS + RAYOS, HORA_RAYOS)["filas"] == 30
+
+
+def test_la_ventana_de_rayos_empieza_incluida_y_termina_sin_incluir():
+    """Con la hora en punto, la ventana de diez minutos trae treinta archivos, no veintinueve ni treinta y uno."""
+    assert V.leer_rayos(RAYOS, datetime(2026, 12, 31, 3, 20, 40, tzinfo=timezone.utc))["filas"] == 30
+    assert V.leer_rayos(RAYOS, datetime(2026, 12, 31, 3, 19, 40, tzinfo=timezone.utc))["filas"] == 29     # empieza antes de lo que se pidió
+
+
+def test_si_el_satelite_calla_la_lista_vacia_se_lee_y_si_cambian_los_nombres_no():
+    vacia = b'<?xml version="1.0"?><ListBucketResult><KeyCount>0</KeyCount></ListBucketResult>'
+    assert V.leer_rayos(vacia, HORA_RAYOS) == {"filas": 0, "fecha": None}
+    for otra in (b"<Error><Code>AccessDenied</Code></Error>", RAYOS.replace(b"LCFA_G19", b"LCFA_G20")):
+        with pytest.raises(ValueError):
+            V.leer_rayos(otra, HORA_RAYOS)
+
+
+@pytest.mark.parametrize("ahora, desde", [
+    (HORA_RAYOS, "2026/365/03/OR_GLM-L2-LCFA_G19_s20263650309"),
+    (datetime(2027, 1, 1, 0, 5, tzinfo=timezone.utc), "2026/365/23/OR_GLM-L2-LCFA_G19_s20263652354"),     # otra hora, otro día y otro año
+    (datetime(2026, 12, 30, 22, 20, 58, tzinfo=timezone(timedelta(hours=-5))), "2026/365/03/OR_GLM-L2-LCFA_G19_s20263650309")])
+def test_los_rayos_se_piden_desde_el_minuto_en_que_empieza_la_ventana(ahora, desde):
+    pedida = V.direccion(FUENTES["rayos-satelite"], ahora)
+    assert f"&start-after=GLM-L2-LCFA/{desde}&" in pedida and "{" not in pedida
+
+
+def test_a_las_demas_se_les_pide_su_direccion_tal_cual():
+    assert all(V.direccion(f, AHORA) == f["url"] for f in CONFIG["fuentes"] if f["id"] != "rayos-satelite")
+
+
+def test_una_ronda_anota_los_rayos_que_no_comparan_con_nadie():
+    filas, _, pedidos, _ = una_ronda({"rayos-satelite": ok(RAYOS, "application/xml")}, ahora=HORA_RAYOS)
+    f = filas["rayos-satelite"]
+    assert (f["contesta"], f["filas"], f["cobertura"], f["edad_h"], f["atraso_base_h"]) == (True, 30, 1.0, 0.01, None)
+    assert [url for quien, url, _ in pedidos if quien == "rayos-satelite"] == [V.direccion(FUENTES["rayos-satelite"], HORA_RAYOS)]
+
+
 def _vista(orden: int, hora: str, *nombres: str) -> bytes:
     """La misma capa como la manda el GeoServer cada vez: con otro ``id`` por fila y la hora en que contestó."""
     return json.dumps({"timeStamp": hora, "features": [{"id": f"vista.fid-{hora}-{n}", "properties": {"nivel": n}, "geometry": {
@@ -223,7 +278,7 @@ def test_cada_fila_dice_si_contesto_la_fecha_las_filas_el_peso_y_la_diferencia_c
 def test_las_de_hoy_se_piden_primero_y_cada_una_una_sola_vez():
     _, _, pedidos, _ = una_ronda({})
     ids = [p[0] for p in pedidos]
-    assert len(ids) == len(set(ids)) == 15
+    assert len(ids) == len(set(ids)) == 16
     assert {FUENTES[i]["rol"] for i in ids[:4]} == {"base"}
 
 
@@ -342,7 +397,7 @@ def test_la_que_ya_se_detuvo_no_vuelve_a_quedar_por_probar():
 def test_tras_una_negativa_no_se_le_pide_nada_mas_a_ese_servidor_en_esa_ronda():
     ids = [p[0] for p in una_ronda({"rios-pronostico": V.Respuesta(403, b"")})[2]]
     despues = ids[ids.index("rios-pronostico") + 1:]
-    assert despues == ["fuego-noaa21", "sismos-resumen", "vias-mtc-mapa", "vias-provias-mapa"]
+    assert despues == ["rayos-satelite", "fuego-noaa21", "sismos-resumen", "vias-mtc-mapa", "vias-provias-mapa"]
 
 
 def test_una_verificacion_antirobots_detiene_todo_lo_de_ese_servidor():

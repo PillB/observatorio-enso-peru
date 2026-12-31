@@ -22,6 +22,7 @@ cada diez mediciones.
 | Pronóstico de ríos, como complemento | Estaciones de río (la de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; hecho hoy o ayer (48 h); al menos 10 fechas distintas; al menos 10 lugares con un pronóstico de hoy o de ayer |
 | Pronóstico de rayos a 30 minutos | Ninguna | contesta 95 de cada 100 veces; al menos 100 dibujos distintos |
 | Pronóstico de rayos a 60 minutos | Ninguna | contesta 95 de cada 100 veces; al menos 100 dibujos distintos |
+| Rayos observados por el satélite GOES-19 | Ninguna | contesta 95 de cada 100 veces; datos de 6 minutos o menos; están 98 de cada 100 archivos de los últimos diez minutos |
 | Focos de calor, satélite NOAA-21 | Focos de calor, satélite NOAA-20 (los de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; datos de 12 h o menos; no más de 3 h detrás de la de hoy; 80 % de las fechas de la de hoy; 50 % de los focos de la de hoy en el Perú |
 | Sismos, resumen semanal del USGS | Sismos, consulta del USGS (la de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; datos de 0,5 h o menos; 99 % de los sismos de la de hoy desde magnitud 4,5 |
 | Mapa de vías del MTC | Ninguna | contesta 95 de cada 100 veces |
@@ -36,6 +37,10 @@ cada diez mediciones.
   complemento: no reemplaza a las estaciones.
 - **Rayos a 30 y a 60 minutos:** la capa no dice de qué hora es. Se cuenta cuántas veces cambió su dibujo, que solo dice si está viva. Aunque
   cumpla, no se usa hasta encontrar quién dice la hora.
+- **Rayos del satélite:** cada hora se pide solo la lista de archivos de los últimos diez minutos (13 KB), que dice si el satélite está mandando
+  y con cuánto atraso. Los archivos no se bajan. Qué traen se vio a mano: en nueve del 30 de diciembre, de tres minutos en total, había 7268
+  destellos, 140 de ellos en el recuadro del Perú. De once horas de diciembre, de días distintos, diez tenían sus 180 archivos y una, 179. Ve rayos dentro de las nubes y los que
+  caen a tierra, sin distinguirlos, con una precisión de unos 10 kilómetros: sirve para decir «hay tormenta eléctrica aquí», no «cayó un rayo aquí».
 - **Centros poblados y colegios:** el tablero ya lee esas dos capas cada hora, solo para el total nacional. Lo que se prueba es si
   también traen bien el lugar de cada uno.
 - **Sismos, resumen semanal:** empieza en magnitud 4,5 y la consulta de hoy, en 4. Aunque cumpla, solo puede ser un respaldo.
@@ -43,17 +48,24 @@ cada diez mediciones.
   Aunque contesten, falta encontrar sus datos y leer sus condiciones.
 - **La SUTRAN no está:** su servicio ya se negó.
 
-### Las que salieron antes de empezar
+### Lo que todavía no sirve, por qué y qué falta probar
 
 El 30 de diciembre se pidió una vez cada capa del SENAMHI ([lo que se vio](https://github.com/PillB/observatorio-enso-peru/pull/528#issuecomment-8241449846)).
-Con eso se corrigieron los criterios de ríos y de rayos, y salieron dos candidatas:
+Con eso se corrigieron los criterios de ríos y de rayos, y dos capas salieron de la lista. Ninguna se da por perdida: vuelve apenas una de
+estas pruebas la haga contestar. Se cambia una sola cosa por pedido, y se para ante un «no autorizado» o una verificación antirobots.
 
-- **Descargas eléctricas observadas:** contesta, pero todas sus filas son del 15 de mayo de 2026. Es una capa detenida: usada sin mirar la
-  fecha, mostraría rayos de mayo.
-- **Aviso meteorológico, versión 2:** contesta vacía con el aviso vigente, con otro número, con otro mapa y sin número. Falta saber con qué parámetro
-  se le pide. Vigilarla así diría que la fuente es mala cuando puede serlo la pregunta. Con ella salió el aviso de hoy, que solo servía para compararla.
+| Fuente | Qué pasa | Qué se probó | Qué falta probar |
+|---|---|---|---|
+| Aviso meteorológico, versión 2 (`g_aviso:AVISO METEOROLÓGICO NACIONAL - V2`) | Contesta vacía, y no porque falten avisos: ese día había varios vigentes (del 541 al 547) y la capa de hoy traía 4 filas del 547. Lo más probable es que la pregunta esté mal: la capa de hoy también contestaba vacía hasta que se supo que pide `qry:NÚMERO_MAPA_AÑO` | `viewparams=qry:` con 547, con 544 y con el mapa 2, y sin nada: cero filas las cuatro veces. En el catálogo tiene la misma área que la de hoy y otra tabla, `view_aviso_v2` | En este orden: `DescribeFeatureType`, para ver sus campos; el número interno de la página nueva del SENAMHI (el 547 es el 29526) como `qry:29526_1_2026`, `qry:29526_1` y `qry:29526`; y qué pide esa página, que solo contesta desde el Perú |
+| Descargas eléctricas observadas (`g_nowcasting:descargas_electricas`) | Contesta, pero todas sus filas son del 15 de mayo de 2026: está detenida. Usada sin mirar la fecha, mostraría rayos de mayo | La reemplaza en la lista el satélite GOES-19, que manda un archivo cada 20 segundos | Tres capas del mismo catálogo que pueden ser su continuación: `g_nowcasting_desc_electrica:view_nowcasting_desc_electrica`, `g_nowcasting_desc_electrica:analysis` y `g_nowcasting:view_nowcasting` |
+| La hora del pronóstico de rayos | Las capas a 30 y a 60 minutos cambian, pero no dicen de qué hora son | Se miraron sus campos: no la traen | Las mismas tres capas, que pueden traerla |
+| Mapa de Provías Nacional | Es una página, y cortó la conexión | Su servicio de datos existe: `giserver.proviasnac.gob.pe`, `PROVIAS/MTC_Emergencias_Viales`. El geoportal nacional marca la página «en mantenimiento» | Leer la descripción de ese servicio, sus campos, su fecha y sus condiciones, y vigilar el servicio en vez de la página |
+| Mapa de vías del MTC | Es una página, y cortó la conexión | El sitio ya lee el reporte del MTC dos veces al día (rama `data-vias-mtc`); el mapa solo sumaría la hora y el lugar exacto | Qué servicio consulta la página, y sus condiciones |
+| Pronóstico de ríos | Contesta, y cubre una de cada cuatro estaciones | En el catálogo no hay otra capa que lo reemplace | Nada: se vigila como complemento |
 
-El veredicto es uno de nueve: «como la de hoy», «sirve de complemento», «cambia; falta saber de qué hora es», «contesta; faltan sus datos», «no alcanza», «faltan datos», «sin comparación», cuando la que
+Con la versión 2 salió también el aviso de hoy, que solo servía para compararla.
+
+El veredicto es uno de diez: «como la de hoy», «sirve de complemento», «sirve para mostrar rayos observados», «cambia; falta saber de qué hora es», «contesta; faltan sus datos», «no alcanza», «faltan datos», «sin comparación», cuando la que
 se detuvo es la fuente de hoy, «detenida», con el motivo, o «falta probar desde el Perú», que pasa a «contesta desde el Perú» si allá
 contestó.
 
@@ -81,13 +93,13 @@ cómo escribe las fechas. Los demás valores no se guardan: la rama es pública 
 - **Cuándo:** una ronda por hora de reloj. La lanza el final de cada lectura del tablero, cada hora y media como mucho, porque GitHub cumple pocos de
   sus propios horarios. Una corrida que empieza en la segunda media hora espera y mide también la hora siguiente; en la primera, esa hora le
   toca a la corrida que viene. Con las lecturas del 29 y el 30 de diciembre se miden las 24 horas, y se ocupa una máquina de GitHub unas cinco al día.
-- **Cuánto:** hasta 20 pedidos por hora: 15 a las fuentes y el `robots.txt` de cada uno de los cinco servidores. De ellos, 10 van al SENAMHI, con
+- **Cuánto:** hasta 22 pedidos por hora: 16 a las fuentes y el `robots.txt` de cada uno de los seis servidores. De ellos, 10 van al SENAMHI, con
   al menos un segundo entre uno y otro. Donde se puede, se piden pocas filas o solo lo que
   cambió. Ninguna respuesta pasa de 8 MB.
 - **Con qué nombre:** el del proyecto, siempre el mismo (`python/enso/nombre.py`), y con las reglas de `robots.txt` del resto del proyecto ([catalogo-fuentes](catalogo-fuentes.md)).
   Sin claves ni cuentas.
 - **Un «no» definitivo** termina la vigilancia de esa fuente: un «no autorizado» (también un 401 o un 407), una verificación antirobots o, en la
-  NASA y el USGS, un `robots.txt` que lo prohíbe. En los servidores del Estado peruano `robots.txt` no decide. Queda en `detenidas`, en
+  NASA, la NOAA y el USGS, un `robots.txt` que lo prohíbe. En los servidores del Estado peruano `robots.txt` no decide. Queda en `detenidas`, en
   `estado.json`, y no se busca otra ruta.
 - **Un rechazo que no dice más** (403, 451 o «Forbidden») visto solo desde la nube no la termina: puede ser por el lugar. Queda en `por_probar`,
   con el lugar, el nombre y la hora, y se le vuelve a pedir una vez al día, desde el mismo lugar y con el mismo nombre. Si contesta, vuelve
@@ -100,7 +112,7 @@ cómo escribe las fechas. Los demás valores no se guardan: la rama es pública 
 ### Probar una vez desde el Perú
 
 Lo hace una persona, o Claude con su permiso, desde una computadora en el Perú: un solo pedido, con el mismo nombre y la dirección que está en
-`fuentes.json`. Es la regla de «When a source refuses us», en [AGENT.md](../AGENT.md).
+`fuentes.json` (en la de los rayos, `{desde}` es la hora UTC de hace once minutos). Es la regla de «When a source refuses us», en [AGENT.md](../AGENT.md).
 
 ```bash
 curl -s -A "proyecto-datos-abiertos/1.0 (programa automatico)" -w "\n%{http_code}\n" "DIRECCIÓN" | tail -c 400
@@ -134,7 +146,7 @@ Si `estado.json` se pierde, la ronda falla en vez de empezar otros 14 días enci
 
 ## La revisión a mano de la primera ronda
 
-A las del SENAMHI se las vio contestar una sola vez; a las demás, ninguna. Quien fusiona, o Claude si se lo pide, revisa la rama `data-vigilancia` dentro de las seis
+A las del SENAMHI y a la lista de rayos de la NOAA se las vio contestar antes de empezar; a las demás, no. Quien fusiona, o Claude si se lo pide, revisa la rama `data-vigilancia` dentro de las seis
 horas de la primera ronda, y otra vez al día siguiente, con 24 rondas. Lo que encuentre va al registro de la ronda, en `docs/rondas/`.
 
 | Qué se mira | Dónde | Si no está bien |

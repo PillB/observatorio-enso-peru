@@ -153,6 +153,22 @@
       "si_cumple": "cambia; falta saber de qué hora es"
     },
     {
+      "id": "rayos-satelite",
+      "rol": "candidata",
+      "nombre": "Rayos observados por el satélite GOES-19",
+      "lector": "rayos",
+      "url": "https://noaa-goes19.s3.amazonaws.com/?list-type=2&prefix=GLM-L2-LCFA/&start-after=GLM-L2-LCFA/{desde}&max-keys=60",
+      "cobertura": "archivos",
+      "criterio": {
+        "contesta_min": 0.95,
+        "edad_p90_max_h": 0.1,
+        "edad_p10_piso_h": -1,
+        "cobertura_min": 0.98
+      },
+      "porque": "Reemplaza a la capa de descargas eléctricas del SENAMHI, detenida desde el 15 de mayo de 2026. La NOAA deja un archivo cada 20 segundos: el más nuevo no puede tener más de seis minutos y, de los 30 de los últimos diez minutos, tienen que estar casi todos. No se compara con ninguna de hoy, porque el sitio no muestra rayos.",
+      "si_cumple": "sirve para mostrar rayos observados"
+    },
+    {
       "id": "fuego-noaa21",
       "rol": "candidata",
       "nombre": "Focos de calor, satélite NOAA-21",
