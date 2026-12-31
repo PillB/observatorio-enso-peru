@@ -18,11 +18,11 @@
 
 | N.º | Decisión | Qué cuesta |
 |---|---|---|
-| T940 | Combustibles y GLP dicen «s/d», y no un cero de emergencias | La vista tendrá dos servicios sin número grande |
-| T941 | Las emergencias preventivas no cuentan en la serie | Quien quiera verlas las tiene en la lista, no en las barras |
-| T942 | Un día sin la norma que empezó la emergencia queda sin dato | La serie del gas natural tiene un hueco de nueve días en diciembre |
-| T943 | La causa se reconoce con dos frases conocidas, las cisternas y los puertos cerrados | Otras causas saldrán sin decir hasta agregarlas |
-| T944 | De las notas se muestra el título, sin decidir si es escasez | La persona tiene que leerlo |
-| T945 | Dos pedidos más a gob.pe en cada corrida | Unos segundos. Si no hay tiempo, se dice qué faltó |
+| T910 | Combustibles y GLP dicen «s/d», y no un cero de emergencias | La vista tendrá dos servicios sin número grande |
+| T911 | Las emergencias preventivas no cuentan en la serie | Quien quiera verlas las tiene en la lista, no en las barras |
+| T912 | Un día sin la norma que empezó la emergencia queda sin dato | La serie del gas natural tiene un hueco de nueve días en diciembre |
+| T913 | La causa se reconoce con dos frases conocidas, las cisternas y los puertos cerrados | Otras causas saldrán sin decir hasta agregarlas |
+| T914 | De las notas se muestra el título, sin decidir si es escasez | La persona tiene que leerlo |
+| T915 | Dos pedidos más a gob.pe en cada corrida | Unos segundos. Si no hay tiempo, se dice qué faltó |
 
 **Queda.** Acordar el lugar de la vista. Y una norma que sale un día y rige al siguiente todavía cuenta desde que sale en la cifra «Emergencias abiertas» que ya existe: aquí no se tocó.
