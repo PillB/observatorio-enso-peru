@@ -3067,7 +3067,7 @@
   "nombre": "Departamentos donde comer lo básico subió 10 % o más",
   "mira": "valor",
   "unidad": "departamentos",
-  "periodo": "en una semana",
+  "periodo": "en cuatro semanas",
   "peor": "sube",
   "base": "juicio",
   "nivel": [
@@ -3097,7 +3097,7 @@
   "nombre": "Costo de comer lo básico, por persona",
   "mira": "valor",
   "unidad": "soles por persona al mes",
-  "periodo": "en una semana",
+  "periodo": "por persona al mes",
   "peor": "sube",
   "base": "historia",
   "nivel": [
@@ -3127,7 +3127,7 @@
   "nombre": "Alza del costo de comer lo básico",
   "mira": "valor",
   "unidad": "%",
-  "periodo": "en una semana",
+  "periodo": "en cuatro semanas",
   "peor": "sube",
   "base": "publicada",
   "nivel": [
@@ -3157,7 +3157,7 @@
   "nombre": "Alimentos que suben 10 % o más",
   "mira": "valor",
   "unidad": "alimentos",
-  "periodo": "en una semana",
+  "periodo": "en cuatro semanas",
   "peor": "sube",
   "base": "historia",
   "nivel": [
@@ -3187,7 +3187,7 @@
   "nombre": "Alimentos que llegan menos a Lima",
   "mira": "valor",
   "unidad": "alimentos",
-  "periodo": "en una semana",
+  "periodo": "en cuatro semanas",
   "peor": "sube",
   "base": "historia",
   "nivel": [
@@ -3217,7 +3217,7 @@
   "nombre": "Ingreso a Lima de los alimentos básicos",
   "mira": "valor",
   "unidad": "%",
-  "periodo": "en una semana",
+  "periodo": "en cuatro semanas",
   "peor": "baja",
   "base": "historia",
   "nivel": [
@@ -3247,7 +3247,7 @@
   "nombre": "La mayor alza al por mayor en Lima",
   "mira": "valor",
   "unidad": "%",
-  "periodo": "en una semana",
+  "periodo": "en cuatro semanas",
   "peor": "sube",
   "base": "historia",
   "nivel": [

@@ -190,6 +190,7 @@ test('cada ficha de alimentos dice de dónde sale y qué discutir, y su color us
   const fs = fichasDeAlimentos(), u = JSON.parse(readFileSync(new URL('../../../docs/tablero/umbrales/umbrales.json', import.meta.url), 'utf8'));
   assert.equal(new Set(fs.map((k) => k.id)).size, 25);
   for (const k of fs) { assert.deepEqual(leFalta(k), [], k.id); assert.doesNotMatch(JSON.stringify(k), /undefined|NaN|null,null/, k.id); }
+  assert.deepEqual([...new Set(fs.filter((k) => k.cada === 'semana').map((k) => u[k.id].periodo))].sort(), ['en cuatro semanas', 'por persona al mes'], 'comparan cuatro semanas, no una');
   const con = fs.filter((k) => k.corte.rojo.length), sin = fs.filter((k) => !k.corte.rojo.length);
   for (const k of con) assert.deepEqual(cortesDe(k), [...u[k.id].nivel, k.peor === 'sube', u[k.id].mira], k.id);
   assert.deepEqual(sin.map((k) => [k.id, /^Sin color a propósito/.test(k.corte.porque)]), [['alimentos-costo-basico', true]]);

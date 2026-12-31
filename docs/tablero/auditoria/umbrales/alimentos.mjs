@@ -156,7 +156,7 @@ export const fichasDeAlimentos = (foto = lee('alimentos-historia.json')) => [...
 const HOJA = { w: 1241, a: 1754 }, H = '31 de diciembre, ';
 const CAPTURAS = {
   'n-siembras': { t: 'MIDAGRI, Reporte alertivo del avance de siembras N.º 08-2026, página 1', u: REPORTE8, corte: [0.22, 0.205, 0.83, 0.39], m: [[0.735, 0.283, 0.041, 0.0832, 'Frente a lo usual: arroz −15,6 %, papa −12,3 %, maíz amiláceo −26,7 % y total nacional −15,3 %']] },
-  'n-alerta-agro': { t: 'MIDAGRI, Alerta Agropecuaria N.º 5, página 1', u: ALERTA5, corte: [0.11, 0.295, 0.95, 0.5], m: [[0.135, 0.4075, 0.782, 0.0295, 'Unas 10 000 hectáreas afectadas y cerca de 1 000 perdidas']] },
+  'n-alerta-agro': { t: 'MIDAGRI, Alerta Agropecuaria N.º 5, página 1', u: ALERTA5, corte: [0.11, 0.295, 0.95, 0.5], m: [[0.135, 0.4045, 0.782, 0.0315, 'Unas 10 000 hectáreas afectadas y cerca de 1 000 perdidas']] },
   'n-pobreza': { t: 'INEI, evolución de la pobreza monetaria 2016-2025, página 58 del archivo', u: 'https://cdn.www.gob.pe/uploads/document/file/9911812/8088591-peru-evolucion-de-la-pobreza-monetaria-2016-2025.pdf#page=58', corte: [0.1, 0.05, 0.92, 0.4], m: [[0.405, 0.1335, 0.066, 0.018, 'Lima y Callao: S/ 307 por persona al mes']] },
   'n-ipc-lima': { t: 'INEI, informe de precios N.º 12, diciembre de 2026, página 1', u: 'https://cdn.www.gob.pe/uploads/document/file/11054527/8883430-informe-de-precios-n-12-diciembre-2026-variacion-de-los-indicadores-de-precios-de-la-economia.pdf', corte: [0.22, 0.205, 1, 0.31], m: [[0.8, 0.2705, 0.049, 0.0155, 'Lima Metropolitana: 6,27 %']] },
 };
