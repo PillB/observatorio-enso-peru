@@ -362,7 +362,7 @@ export const NUMEROS = {
   sanitario: [['salud', enCamasDelPais], ['salud', enCamasOcupadas], ['medicinas', enMedicinas]],
 };
 
-/** Lo que se ve al abrir el tema. La leptospirosis, la neumonía y la diarrea estuvieron en la primera vista hasta el 30 de diciembre de 2026: el equipo de Mirloct pidió dejar ahí
+/** Lo que se ve al abrir el tema. La leptospirosis, la neumonía y la diarrea estuvieron en la primera vista hasta el 30 de diciembre de 2026: nuestro equipo pidió dejar ahí
  * solo el dengue. El CDC cuenta todas las infecciones respiratorias solo en menores de 5. */
 const DESPUES = { enfermedades: [['salud', semanal('leptospirosis')], ...['neumonias', 'diarreas', 'respiratorias'].map((id) => ['enfermedades', semanal(id)])],
   sanitario: [['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres para dengue')], ['salud', enCamasDengue]] };

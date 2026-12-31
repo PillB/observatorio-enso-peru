@@ -36,7 +36,7 @@ const conNivel = (x, filas) => x.hay && !x.viejo && filas.some((f) => f.id === x
 /** ¿Dice algo del color? Uno que falta, está vencido o no tiene corte, también: dice por qué no lo tiene. */
 const opina = (filas) => (x) => conColor(x) || (!conNivel(x, filas) && (x.sinColor || !x.hay || x.viejo || x.semaforo));
 
-/** La leptospirosis, la neumonía, la diarrea y las camas de dengue van solo en el detalle, a pedido del equipo de Mirloct: su color se ve ahí y no cuenta en el del tema, porque nada en la tarjeta lo explicaría.
+/** La leptospirosis, la neumonía, la diarrea y las camas de dengue van solo en el detalle, a pedido de nuestro equipo: su color se ve ahí y no cuenta en el del tema, porque nada en la tarjeta lo explicaría.
  * También con el nombre que llevan si alguien las elige: poner o quitar un número no cambia el color. */
 const EN_DETALLE = new Set(['leptospirosis', 'neumonias', 'diarreas', 'leptospirosis-se', 'leptospirosis-hospital-se', 'neumonias-se', 'diarreas-se', 'uviclin', 'camas-dengue', 'camas-uviclin-libres', 'camas-dengue-ocupadas']);
 export const soloEnDetalle = (x) => EN_DETALLE.has(x.id);

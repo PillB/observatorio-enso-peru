@@ -97,7 +97,7 @@ franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué cor
 - Un número sin bandera dice por qué al tocarlo: le falta un dato para comparar, o el equipo no tiene corte para él. «Sin color» sale en la tarjeta solo si hay departamentos en rojo o en ámbar.
 - De una cifra que todavía puede subir, o que es un mínimo, se sabe que ya pasó un corte y nunca que no llegará: puede dar rojo o ámbar, y no verde.
 - Un corte en casos o en camas es del país. En un departamento solo vale una tasa, un porcentaje o un cambio.
-- Si el país no está en rojo y hay departamentos que sí, lo dice la ventana de su tema: «En rojo: 8 dep.», también si el total del país no llegó. La tarjeta no lleva ese renglón desde el 30 de diciembre de 2026, a pedido del equipo de Mirloct. Si alguien quitó un número que está en rojo, se nombra al tocar el color del tema.
+- Si el país no está en rojo y hay departamentos que sí, lo dice la ventana de su tema: «En rojo: 8 dep.», también si el total del país no llegó. La tarjeta no lleva ese renglón desde el 30 de diciembre de 2026, a pedido de nuestro equipo. Si alguien quitó un número que está en rojo, se nombra al tocar el color del tema.
 - «Mejora» junto al color: pasó su corte de mejora, que en los casos es bajar y en las camas libres es subir. No cambia el color, y no sale si el ámbar viene de un cambio para mal.
 - En lo que se promedia por día, un día sin dato sale de los dos lados de la comparación, y se dice: «con dato en 10 de 14 días». Con menos de 7 de cada 10 no hay color.
 

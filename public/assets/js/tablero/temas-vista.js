@@ -17,7 +17,7 @@ import { diceCuando, lineaDe } from './linea.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
 import { cuandoFue, diaLima, esDe, fechaCorta, sumaDias, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, seEspera, TEMAS } from './temas.js';
-import { conSigno as enPorciento } from './variacion-vista.js';
+import { alzaEnTarjeta, conSigno as enPorciento } from './variacion-vista.js';
 import { panelVias } from './vias-panel.js';
 
 const CORTO = Object.fromEntries(TEMAS.map((t) => [t.id, t.corto]));
@@ -46,7 +46,7 @@ const corre = (x) => (x.boletin && (x.velocidad || x.tramo || x.enSemana) ? html
 /** Cuántos son de cada tipo, debajo de su total. */
 const tipos = ({ tipos: t }) => (t ? html`<small class="tb-tipos"><span class="tb-junto"><b>${fmtNumber(t.firmes)}</b> confirmados (${fmtNumber(t.pct, 1)}\u00a0%)</span> <span class="tb-junto"><b>${fmtNumber(t.probables)}</b> probables (${fmtNumber(t.resto, 1)}\u00a0%)</span></small>` : '');
 /** En la tarjeta, sus cifras van a plomo con la grande. */
-const tiposEnTarjeta = ({ tipos: t }) => (t ? [['confirmados', t.firmes, t.pct], ['probables', t.probables, t.resto]].map(([que, son, pct]) => html`<b class="tb-tipo tb-tipo-${que}">${fmtNumber(son)}</b><span class="tb-tipo-que tb-tipo-${que}"> ${que} (${fmtNumber(pct, 1)}\u00a0%)</span>`) : '');
+const tiposEnTarjeta = ({ tipos: t }) => (t ? [['confirmados', t.firmes], ['probables', t.probables]].map(([que, son]) => html`<b class="tb-tipo tb-tipo-${que}">${fmtNumber(son)}</b><span class="tb-tipo-que tb-tipo-${que}"> ${que}</span>`) : '');
 function segundo(x) {
   return html`${tipos(x)}${x.variacion ? cambios(x) : corre(x)}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
 }
@@ -75,7 +75,7 @@ function marca(x, ahora) {
 /** Una enfermedad que ya lleva la semana y su cambio en un renglón: cuántos departamentos están en rojo va al pie del tema y en su ventana. */
 const sinSitio = (x) => Boolean(x.variacion || x.enSemana);
 /** Cada forma de tarjeta, por lo que lleva dentro. */
-const FORMAS = [['fallecidos', 'f'], ['renglon', 'r'], ['boletin', 'b'], ['desdeNov', 'h'], ['variacion', 'pct'], ['victimas', 'v']];
+const FORMAS = [['fallecidos', 'f'], ['renglon', 'r'], ['boletin', 'b'], ['desdeNov', 'h'], ['variacion', 'pct'], ['victimas', 'v'], ['alza', 'z']];
 const claseKpi = (x, entero) => ['tb-kpi', !entero && 'tb-kpi-1', otroDe(x) && 'tb-kpi-m', x.boletin && x.tramo && 'tb-kpi-t', ...FORMAS.map(([que, letra]) => x[que] && `tb-kpi-${letra}`)].filter(Boolean).join(' ');
 /** «Proy.» delante de lo que todavía no pasa; entero y con quién lo dice, al pasar el puntero, en su ventana y para un lector de pantalla. */
 const PROYECTA = { lluvia: 'aviso del SENAMHI', quebradas: 'aviso del SENAMHI' };
@@ -103,7 +103,7 @@ const enCorto1 = (x) => html`<small class="tb-linea1">${sinPartir(lineaDe(x))}</
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
 /** ``entero``: dentro de la ventana de su tema, con todo lo que se sabe. */
 const numero = (x, ahora, puesto = '', entero = false) => html`<div class="${claseKpi(x, entero)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${entero && x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
-  <span>${queEs(x, entero)}<span class="tb-que">${enUno(x, enSuTarjeta(x))}</span><span class="tb-lejos">${enUno(x, enLaSala(x))}</span> ${entero ? html`${debajo(x, ahora)}${segundo(x)}` : enCorto1(x)}</span>${entero ? '' : html`${tiposEnTarjeta(x)}${segundaCifra(otroDe(x))}`}</button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
+  <span>${queEs(x, entero)}<span class="tb-que">${enUno(x, enSuTarjeta(x))}</span><span class="tb-lejos">${enUno(x, enLaSala(x))}</span> ${entero ? html`${debajo(x, ahora)}${segundo(x)}` : enCorto1(x)}</span>${entero ? '' : html`${tiposEnTarjeta(x)}${alzaEnTarjeta(x)}${segundaCifra(otroDe(x))}`}</button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
 
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {

@@ -108,7 +108,7 @@ def _con_semanas(dia: dict) -> dict:
 @pytest.mark.browser
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
 def test_las_enfermedades_guardan_su_forma(abre, dia_con_modelos, ancho, alto):  # noqa: F811
-    """La forma que pidió el equipo de Mirloct el 30 de diciembre de 2026: el dengue de 2026 y el que va desde noviembre, cada uno con cuántos son confirmados, cuántos probables
+    """La forma que pidió nuestro equipo el 30 de diciembre de 2026: el dengue de 2026 y el que va desde noviembre, cada uno con cuántos son confirmados, cuántos probables
     y cuántos murieron. Si cambia, que sea a propósito."""
     page, _ = abre(_con_tipos(_con_cifras(dia_con_modelos, None)), ancho=ancho, alto=alto, periodo="temporada")
     son = page.evaluate(ENFERMEDADES)
@@ -204,8 +204,8 @@ def test_con_rojos_en_varios_departamentos_la_tarjeta_dice_el_mas_lleno_y_la_pan
 MARCAS_ENCIMA = """() => { const ve = (r) => r.width > 1.5 && r.height > 1.5, hoja = document.querySelector('.tb-hoja:not([hidden])');
   const cosas = [...hoja.querySelectorAll('.tb-tema .tb-luz, .tb-tema .tb-i')].map((e) => [e.className.baseVal ?? e.className, e.getBoundingClientRect()]);
   const w = document.createTreeWalker(hoja, NodeFilter.SHOW_TEXT);
-  while (w.nextNode()) { if (!w.currentNode.parentElement.closest('.tb-tema') || w.currentNode.parentElement.closest('.tb-giro, .tb-i, .visually-hidden')) continue; for (const m of w.currentNode.data.matchAll(/\\S+/g)) { const r = document.createRange(); r.setStart(w.currentNode, m.index); r.setEnd(w.currentNode, m.index + m[0].length); cosas.push([m[0], r.getBoundingClientRect()]); } }
-  const marcas = [...hoja.querySelectorAll('.tb-giro')].map((e) => [e.closest('.tb-kpi').querySelector('.tb-num').dataset.kpi, e.getBoundingClientRect()]).filter(([, r]) => ve(r));
+  while (w.nextNode()) { if (!w.currentNode.parentElement.closest('.tb-tema') || w.currentNode.parentElement.closest('.tb-giro, .tb-alza, .tb-i, .visually-hidden')) continue; for (const m of w.currentNode.data.matchAll(/\\S+/g)) { const r = document.createRange(); r.setStart(w.currentNode, m.index); r.setEnd(w.currentNode, m.index + m[0].length); cosas.push([m[0], r.getBoundingClientRect()]); } }
+  const marcas = [...hoja.querySelectorAll('.tb-giro, .tb-alza')].map((e) => [e.closest('.tb-kpi').querySelector('.tb-num').dataset.kpi, e.getBoundingClientRect()]).filter(([, r]) => ve(r));
   return { marcas: marcas.map(([id]) => id), encima: marcas.flatMap(([id, a]) => cosas.filter(([, b]) => ve(b) && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 4 && b.top < a.bottom - 4).map(([que]) => `${id}: la marca sobre ${que}`)) }; }"""
 
 
@@ -223,7 +223,8 @@ def _con_cambio(dia: dict, cambio: int) -> dict:
 @pytest.mark.parametrize("ancho, alto, sala", TAMANOS)
 @pytest.mark.parametrize("cambio", [39, 0, -23])
 def test_la_marca_de_subio_o_bajo_no_tapa_nada(abre, dia_con_modelos, ancho, alto, sala, cambio):  # noqa: F811
-    """En la sala, la marca de la tarjeta de la derecha caía sobre su nombre. «Hoy» no lleva marca: su número es una suma."""
+    """En la sala, la marca de la tarjeta de la derecha caía sobre su nombre. «Hoy» no lleva marca: su número es una suma.
+    Fuera de la sala, la del dengue es la de sus 4 semanas (``.tb-alza``)."""
     page, _ = abre(_con_cambio(dia_con_modelos, cambio), ancho=ancho, alto=alto, periodo="temporada")
     if sala:
         _en_sala(page)

@@ -1024,14 +1024,26 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 .tb-peor-solo, .tb-panel:not(.tb-plegada) .tb-peor { display: none; }
 /* Una tarjeta: la cifra, su nombre y una línea corta. Los casos de dengue y las camas llevan debajo otra cifra igual de grande, a plomo con la primera. */
 #pantallas .tb-kpi-1 .tb-num.tb-num-l { grid-template-rows: auto; align-content: start; }
-#pantallas .tb-kpi-1 .tb-num.tb-num-l > span:not(.tb-lz, .tb-otra-que, .tb-tipo-que) { display: block; grid-area: 1 / 3; }
+#pantallas .tb-kpi-1 .tb-num.tb-num-l > span:not(.tb-lz, .tb-otra-que, .tb-tipo-que, .tb-alza) { display: block; grid-area: 1 / 3; }
 #pantallas .tb-kpi-1 .tb-num .tb-muertes { margin: 0; letter-spacing: normal; }
 #pantallas .tb-kpi-1 .tb-num.tb-num-l > b.tb-otra { display: block; grid-area: 4 / 2; justify-self: stretch; margin-top: 0.15rem; }
 #pantallas .tb-kpi-1 .tb-num.tb-num-l > .tb-otra-que { display: block; grid-area: 4 / 3; margin-top: 0.15rem; }
 .tb-tipos .tb-junto { display: block; }
 #pantallas .tb-kpi-1 .tb-num.tb-num-l > .tb-tipo-confirmados { grid-row: 2; } #pantallas .tb-kpi-1 .tb-num.tb-num-l > .tb-tipo-probables { grid-row: 3; }
 #pantallas .tb-kpi-1 .tb-num.tb-num-l > b.tb-tipo { display: block; grid-column: 2; min-width: 0; font-size: var(--tb-t); line-height: 1.1; letter-spacing: normal; } #pantallas .tb-kpi-1 .tb-num.tb-num-l > .tb-tipo-que { display: block; grid-column: 3; line-height: 1.1; }
-.tb-sala #pantallas .tb-kpi-1 .tb-num.tb-num-l > :is(.tb-tipo, .tb-tipo-que) { display: none; }
+.tb-sala #pantallas .tb-kpi-1 .tb-num.tb-num-l > :is(.tb-tipo, .tb-tipo-que, .tb-alza) { display: none; }
+/* Cuánto cambiaron los casos en 4 semanas: al lado de los tipos, con una raya que lo separa, para que no parezca de uno de ellos ni suba el alto. */
+#pantallas .tb-kpi-1 .tb-num.tb-num-l > .tb-alza { display: block; grid-area: 2 / 3 / 4 / 4; justify-self: end; align-self: center; margin-right: -1.25rem; padding-left: 0.4rem; border-left: 2px solid var(--line); font-size: var(--tb-s); line-height: 1.1; white-space: nowrap; }
+#pantallas .tb-kpi-1 .tb-alza > * { display: block; font-size: inherit; line-height: inherit; letter-spacing: normal; min-width: 0; } #pantallas .tb-kpi-1 .tb-alza > .visually-hidden { display: inline; } #pantallas .tb-alza-no > b { font-weight: 400; }
+/* Sin los tipos, un solo renglón. */
+#pantallas .tb-kpi-1 .tb-num.tb-num-l:not(:has(> .tb-tipo)) > .tb-alza { grid-area: 2 / 3; justify-self: start; margin: 0; padding: 0; border: 0; } #pantallas .tb-kpi-1 .tb-num:not(:has(> .tb-tipo)) > .tb-alza > :not(.visually-hidden) { display: inline; }
+/* Donde no cabe al lado (una ventana de 1100 px, la sección angosta), va en su propio renglón. */
+html:not(.tb-sala) .tb-kpi-1.tb-kpi-z { container: alza / inline-size; } html:not(.tb-sala) #pantallas .tb-kpi-1.tb-kpi-z > .tb-num { margin-right: -1.25rem; padding-right: 1.25rem; } /* llega debajo de la «i», que en este renglón deja sitio */
+@container alza (max-width: 20.4rem) {
+  #pantallas .tb-kpi-1 .tb-num.tb-num-l > .tb-alza { grid-area: 4 / 3 / 5 / 4; justify-self: start; margin: 0 0 -0.2rem; padding: 0; border: 0; line-height: 1; } #pantallas .tb-kpi-1 .tb-alza > :not(.visually-hidden) { display: inline; }
+  #pantallas .tb-kpi-1.tb-kpi-z .tb-num.tb-num-l > :is(b.tb-otra, .tb-otra-que) { grid-row: 5; }
+}
+html:not(.tb-sala) .tb-kpi-1.tb-kpi-z > .tb-giro { display: none; } /* ya lo dice con su cifra */
 #pantallas .tb-nums > .tb-kpi-m:not(.tb-kpi-b) { grid-row: span 2; }
 /* Los datos de un renglón, siempre en breve: lo demás, al tocarlos. */
 @media screen { html:not(.tb-sala) .tb-temas .tb-en-linea .tb-entero { display: none; } html:not(.tb-sala) .tb-temas .tb-en-linea .tb-breve { display: inline; } }

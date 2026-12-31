@@ -101,8 +101,8 @@ def test_hoy_suma_hasta_el_ultimo_dato_y_la_ventana_separa_confirmados_y_probabl
     page, _ = abre(_con_lo_de_hoy(dia_29), periodo="hoy", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     dengue = _numero(page, "dengue")
     expect(dengue.locator(TOTAL)).to_have_text("125.296")
-    expect(dengue).to_contain_text("57.852 confirmados (46,2 %)")
-    expect(dengue).to_contain_text("67.444 probables (53,8 %)")
+    expect(dengue).to_contain_text("57.852 confirmados")
+    expect(dengue).to_contain_text("67.444 probables")
     page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()
     tipos = page.locator("dialog[open] table").first
     expect(tipos.locator("tbody tr").first).to_contain_text("57.852 (46 %)67.444 (54 %)125.296")

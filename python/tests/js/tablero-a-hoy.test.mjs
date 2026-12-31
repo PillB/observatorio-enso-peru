@@ -73,7 +73,7 @@ test('dengue: 2026 y desde noviembre, cada uno con sus confirmados, sus probable
   assert.deepEqual([a.grande, ...tipos(a), a.fallecidos.grande], ['216.741', 136888, 79853, 63.2, 36.8, '531']);
   assert.deepEqual([b.grande, ...tipos(b), b.fallecidos.grande], ['125.296', 57852, 67444, 46.2, 53.8, '424']);
   assert.match(a.largo, /son parte de estos: no se suman/);
-  assert.match(seVe(tarjeta(t, AHORA)), /216\.741 casos de dengue dengue 2026 Acumulado 2026 al 29 dic 136\.888 confirmados \(63,2 %\) 79\.853 probables \(36,8 %\) 531 fallecidos por dengue/);
+  assert.match(seVe(tarjeta(t, AHORA)), /216\.741 casos de dengue dengue 2026 Acumulado 2026 al 29 dic 136\.888 confirmados 79\.853 probables 531 fallecidos por dengue/);
 });
 
 test('por mes y por semana, los confirmados salen de las mismas semanas; si a una le faltan, no se dicen', () => {

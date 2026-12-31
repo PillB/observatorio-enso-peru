@@ -1,6 +1,6 @@
 # 2026-12-30 · Camas ocupadas en porcentaje, y el dengue de 2026 y desde noviembre
 
-El equipo de Mirloct revisó «Cómo amaneció» durante el día, sobre una vista de prueba con datos del 30 de diciembre, y la aprobó esa tarde. Pidió cuatro cosas para
+Nuestro equipo revisó «Cómo amaneció» durante el día, sobre una vista de prueba con datos del 30 de diciembre, y la aprobó esa tarde. Pidió cuatro cosas para
 Enfermedades y Sistema sanitario: el dengue con todos sus casos (confirmados y probables) en dos cuentas, qué porcentaje de las camas está ocupado, menos enfermedades en la
 tarjeta y menos texto en cada número. También pidió que ningún texto se escriba encima de otro.
 
@@ -9,6 +9,7 @@ tarjeta y menos texto en cada número. También pidió que ningún texto se escr
 | Dengue de 2026, sala del CDC leída el 30 de diciembre | 136 888 confirmados + 79 853 probables = 216 741; 531 fallecidos |
 | Dengue desde el 1 de noviembre | 60 262 + 70 350 = 130 612; 424 fallecidos |
 | Últimas cuatro semanas, y última semana | 35 673 + 34 598 = 70 271; 9337 + 12 230 = 21 567 |
+| Casos en 4 semanas cerradas contra las 4 anteriores | 70 271 (15 nov–12 dic) contra 35 357 (18 oct–14 nov): +99 % |
 | Camas ocupadas en el país, panel del MINSA, corte de las 16:20 | 11 637 de 15 897: 73 % |
 | Departamento y región natural con más | Tacna, 180 de 189: 95 %; costa, 7432 de 9576: 78 % |
 
@@ -26,6 +27,7 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 | R5 | Leptospirosis, neumonía, diarrea y las dos cifras de camas para dengue pasan a lo que se ve al abrir su tema | `la leptospirosis, la neumonía y la diarrea van solo en el detalle` |
 | R6 | Cada número lleva una sola línea corta. Fuente, corte, fechas y cambios se leen al tocarlo | `la afectación se lee al tocar los fallecidos`, `un número avisa que es un mínimo o que todavía puede subir` |
 | R7 | Se miden las letras en cuatro tamaños y cuatro periodos, y qué tapa el recuadro que se abre | `test_ningun_texto_se_escribe_encima_de_otro`, `test_el_recuadro_no_tapa_un_titulo_ni_una_cifra`, `test_la_medida_ve_un_texto_encimado_y_un_recuadro_que_tapa` |
+| R7 | Después de la revisión: los porcentajes de confirmados y probables salen de la tarjeta y siguen en la ventana. En su lugar, el dengue desde noviembre dice cuánto cambiaron sus casos en 4 semanas cerradas, con flecha y signo; si no se puede comparar, lo dice | Las seis de `tablero-cuatro-semanas.test.mjs`, `test_el_cambio_de_4_semanas_no_pisa_nada_ni_agranda_la_tarjeta` |
 | R7 | Al unir #502 y #508: la luz lleva los cortes que siguen sin retorno en su única línea, y «Hoy» va delante del nombre solo si esa línea no dice ya de cuándo es. El porqué de un dato atrasado y el cambio sin contar una falla se leen en su ventana | `un número que solo se sabe hoy lo dice en un periodo, y con «Hoy» no`, `test_la_ventana_de_la_luz_dice_por_que_no_es_de_hoy`, `test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -52,3 +54,4 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 | T885 | Una sola línea corta por número; «En rojo:» sale de las tarjetas | Para saber la fuente o el corte hay que tocar. En la sala, donde nadie toca, un rojo que es solo de algunos departamentos se ve en el mapa y no en la tarjeta |
 | T886 | En una pantalla angosta, el recuadro se abre solo al tocar, y no al pasar por encima | Con la letra muy grande hace falta un toque más |
 | T887 | Cada acumulado de dengue dice hasta qué lectura llega, y el de noviembre, que es parte del año: «Acumulado 2026 al 30 dic» y «1 nov–30 dic, parte de 2026». En enero deja de decirlo, porque la cuenta del año empieza de nuevo | En el modo sala esa línea no se ve |
+| T888 | El cambio de 4 semanas reemplaza a la flecha semanal del dengue desde noviembre, también en el título del tema. Va en negro, con su cifra y su plazo, separado de los tipos por una raya | Un giro de la última semana tarda en verse en la tarjeta: está en «Última semana» y en la ventana. En el modo sala se ve solo la flecha. En una ventana de 1100 a 1250 px no cabe al lado y la tarjeta crece un renglón de 7 px |

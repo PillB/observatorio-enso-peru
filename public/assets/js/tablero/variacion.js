@@ -2,6 +2,7 @@
 // del total, en su tarjeta. Funciones puras. Las semanas que todavía pueden subir no entran: compararlas con una completa
 // diría que baja lo que solo no se ha terminado de contar.
 import { DEP_NAMES } from '../lib/departamentos.js';
+import { fmtNumber } from '../lib/format.js';
 import { cortesDe } from './cortes-periodo.js';
 import { indicadorDe, serieEn } from './formulas.js';
 import { minimoDe } from './gravedad.js';
@@ -31,6 +32,18 @@ const EN_PORCENTAJE = new Set(['dengue-se', 'leptospirosis-se', 'diarreas-se', '
 const minimoEn = (m) => (EN_PORCENTAJE.has(m.id) ? Math.max(15, minimoDe(m.id, cortesDe('semana'))) : Infinity);
 /** La de una medida en el país, o ``null`` si esa medida no va en porcentaje. */
 export const variacionPais = (m, filas) => variacionDe(serieEn(m, indicadorDe(m, 'PE', filas), filas), minimoEn(m));
+
+const CUATRO = 4;
+/** Los casos de las últimas 4 semanas cerradas contra los de las 4 anteriores: {pct, ahora, antes, desde, corte, hasta}, donde ``corte`` es el primer día de las últimas; o
+ * {falta} si no se puede comparar. */
+export function cuatroSemanas(m, filas) {
+  const serie = serieEn(m, indicadorDe(m, 'PE', filas), filas);
+  if (!seCompara(serie)) return { falta: 'no llegó su historia por semana' };
+  const { ahora, antes } = crecimiento(serie, CUATRO), hasta = hastaDe(cerrada(serie)), pct = enPorciento(ahora, antes, minimoEn(m));
+  if (!Number.isFinite(ahora) || !Number.isFinite(antes)) return { falta: 'falta alguna de las ocho semanas' };
+  if (pct === null) return { falta: antes ? `antes hubo muy pocos casos, ${fmtNumber(antes)}` : 'en las 4 anteriores no hubo casos' };
+  return { pct, ahora, antes, desde: sumaDias(hasta, 1 - 14 * CUATRO), corte: sumaDias(hasta, 1 - 7 * CUATRO), hasta };
+}
 
 /** Cada semana desde noviembre: {desde, hasta, valor, semana, noviembre, suma, sube}. ``sube``: todavía se está completando, y no se compara. */
 export function semanasDe(m, filas) {

@@ -13,7 +13,7 @@ import { enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
 import { conSemaforo, medidaDelNumero, semaforoDe } from './semaforo.js';
 import { deLejos, DENGUE_DESDE_NOV, enVictimas } from './temas.js';
 import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
-import { variacionPais } from './variacion.js';
+import { cuatroSemanas, variacionPais } from './variacion.js';
 
 /** Los números que cuentan hechos: se suman los que empezaron, y no los que siguen abiertos cada día. ``alLado``: lo de hoy también va en la tarjeta. */
 export const HECHOS = {
@@ -214,6 +214,12 @@ export function numeroEn(x, filas, periodo) {
   const p = periodoDe(periodo), suyo = de.victimas ? victimasEn(de, filas, p) : null, cuenta = !suyo && cuentaDe(de, filas, p);
   return suyo || (cuenta ? conTramo(de, cuenta, filas, p) : { ...de, soloHoy: true, deAhora: esDeAhora(de) });
 }
+/** El dengue desde noviembre dice cómo van sus casos en 4 semanas, y su flecha es esa misma. En «Última semana» queda la de la semana. */
+function conAlza(x, filas, periodo) {
+  if (x.id !== 'dengue' || x.viejo || periodo === 'semana' || !(x.suma || x.tramo)) return x; // sin su total, es solo una semana
+  const alza = cuatroSemanas(medidaDe('dengue-se'), filas);
+  return { ...x, alza, cambio: alza.falta ? null : { delta: Math.round(alza.pct), unidad: ' %', frente: 'las 4 semanas anteriores', subirEsPeor: true } };
+}
 /** Un número suelto con su color: el que eligió la persona. */
 export const conColorEn = (x, filas, periodo) => ({ ...numeroEn(x, filas, periodo), semaforo: semaforoDe(x.deHoy || x, filas, cortesDe(periodo)) });
 
@@ -223,7 +229,7 @@ const sinRepetirAno = (numeros) => (numeros.some((x) => x.boletin && x.tramo) ? 
 export function conPeriodo(temas, filas, periodo) {
   const cortes = cortesDe(periodo), base = (t) => ({ ...t, numeros: t.numeros.map((x) => x.deHoy || x), despues: t.despues.map((x) => x.deHoy || x) });
   return conSemaforo(temas.map(base), filas, cortes).map((t) => {
-    const pone = (x) => { const suyo = numeroEn(x, filas, periodo); return { ...suyo, semaforo: x.semaforo, sinColor: x.sinColor }; };
+    const pone = (x) => { const suyo = conAlza(numeroEn(x, filas, periodo), filas, periodo); return { ...suyo, semaforo: x.semaforo, sinColor: x.sinColor }; };
     const con = { ...t, numeros: sinRepetirAno(t.numeros.map(pone)), despues: t.despues.map(pone) };
     return { ...con, color: colorDe(con, deLejos) };
   });
