@@ -100,6 +100,8 @@ const deAdentro = (bloques, fuera, ahora) => (bloques ? html`<ul class="tb-bloqu
 
 /** En una vista propia, lo que no entra se corre dentro de su sección y la página no crece (T710). La sala y el papel no llevan ninguna. */
 const seCorre = (diseno, { pliega, propia }) => pliega && (propia || diseno.id !== DISENOS[0].id);
+/** Con el texto de siempre no se agrega nada. */
+const claseTexto = (nivel) => (nivel === DE_BASE_TEXTO ? '' : ` tb-texto-${nivel}`);
 /** Las clases de la pantalla: de ellas dependen los tamaños (tablero.css). */
 function clasesDe(temas, diseno, disposicion, desglose) {
   const alguno = (que) => temas.some((t) => t.numeros.some((x) => x[que])), conAnchos = !diseno.fijo && (Object.keys(disposicion.anchos || {}).length > 0 || disposicion.plegadas.includes('afuera'));
@@ -119,7 +121,7 @@ export function pantalla1(vista, ahora) {
     ...(sinInterno ? {} : { adentro: { junto: '', demo: { interno: demo.interno }, peor: conVencidos(bloques), resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]), cuerpo: deAdentro(bloques, fuera.bloques, ahora) } }),
   };
   const clases = clasesDe(temas, diseno, disposicion, desglose);
-  return html`<div class="${clases} tb-texto-${texto}">${paneles(son, disposicion, 'amanecio')}
+  return html`<div class="${clases}${claseTexto(texto)}">${paneles(son, disposicion, 'amanecio')}
     ${compara ? barraCompara(compara) : novedades || alPieDe(proximo, contraste, sinProyeccion)}
   </div>`;
 }
