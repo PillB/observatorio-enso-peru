@@ -3,7 +3,7 @@
 Quien prueba el Observatorio debería poder reportar un problema donde lo ve; el reporte llega a un panel, otra persona
 vuelve a probarlo y alguien lo cierra. PyArcana ya lo hace. **Etapa 1**: este análisis. **Etapa 2**: la ventana en el navegador,
 en uso con el enlace de pruebas. **Etapa 3**: el servidor y la consola, construidos y apagados; ver [Cómo se usa](#cómo-se-usa) y
-[Encenderlo](#encenderlo). La etapa 4 no está hecha.
+[Encenderlo](#encenderlo). **Etapa 4**: volver a probar y cerrar como arreglado, en la misma consola.
 
 Se leyó PyArcana en [`b2e518ff`](https://github.com/PillB/pyarcana/tree/b2e518ff86ffb2aabe5e85c9b2486d5ff57796ad). También se corrieron sus pruebas de reportes (42, todas en verde) y seis
 pruebas nuestras contra su servidor. No se entró a pyarcana.dev con una cuenta.
@@ -119,12 +119,13 @@ publicar con el mismo código y datos nuevos. Se guarda como referencia. Al pasa
 | Del sitio (código o texto) | `generatedAt` de la primera publicación que lo trae | La hecha viendo esa publicación o una con hora posterior |
 | Del dato (fuente caída, dato viejo o equivocado) | La fuente o el indicador, y la hora del dato que ya está bien. No pide código nuevo | La hecha viendo ese dato con esa hora o una posterior |
 
-Cada prueba guarda las dos horas que la persona tenía en pantalla. Si son anteriores, se guarda, no cuenta para cerrar y la
-página pide recargar.
+Cada prueba guarda las horas que la persona tenía en pantalla. La de la publicación la toma la consola al tocar «Abrir la pantalla del
+reporte»; la del dato la escribe quien prueba, porque cada dato dice su hora en otro lugar. Si es anterior al arreglo, se guarda, no
+cuenta para cerrar y la página pide recargar. Cada paso a `por_probar` es una vuelta nueva: las pruebas de otra vuelta no valen.
 
 **Quién cierra.** Como arreglado, no puede cerrarlo quien reportó ni quien hizo la única prueba. Quien reportó sí puede
 ser quien vuelve a probar, y es lo mejor: vio el problema. [WebKit](https://webkit.org/bug-life-cycle) lo hace así. Con dos personas alcanza: una reporta y
-prueba, la otra arregla y cierra. Si no hay nadie más, quien administra puede cerrar escribiendo por qué, y queda anotado.
+prueba, la otra arregla y cierra. Si no hay nadie más, quien administra puede cerrar escribiendo por qué, y queda anotado. Aun así hace falta una prueba que valga, aunque sea suya.
 
 ## Permisos
 
@@ -178,6 +179,9 @@ Así un bromista no llena el correo ni tapa el aviso de quien prueba. T648.
 **Dónde va.** Cuando el servidor funcione, un enlace al pie de cada página, bajo «¿Vio un error?». El botón flotante sigue solo con
 `?pruebas=1`. Con el enlace también se ve el aviso de que esto no es para emergencias. Mientras no haya servidor, el público no ve nada.
 
+**Con cuenta o sin ella.** Un reporte lleva el usuario solo si la ventana dijo que se enviaba con esa cuenta. Si decía que era del público, el
+servidor no mira la sesión, aunque la persona haya entrado mientras tanto en otra pestaña.
+
 **Datos personales.** Alguien puede escribir los suyos aunque se le pida que no. Quien clasifica puede borrar el texto en el momento, y
 el pie de la ventana dice qué se guarda, para qué y cuánto tiempo. Ese texto lo tiene que ver un abogado, como el del boletín.
 
@@ -228,10 +232,12 @@ Un aviso oficial con otro nivel no puede esperar a que alguien abra la consola. 
    del boletín (`BOLETIN_MAIL_WEBHOOK`, con n8n y Gmail).
 2. El correo dice que hay un reporte así y trae el enlace a la consola. Nada más: ni el texto, ni la captura, ni quién reportó. Las frases están
    fijas en el flujo de n8n, y así nadie puede hacer que el Observatorio mande un correo con palabras suyas.
-3. El pedido se anota junto con el reporte. Si el correo falla, queda pendiente y lo reintenta el robot de cada hora. Quien reportó
+3. Del público, si el correo de esa hora ya salió por otro reporte, la ventana dice que por el suyo no salió: sale en una hora, o
+   mañana si ya salieron los de hoy.
+4. El pedido se anota junto con el reporte. Si el correo falla, queda pendiente y lo reintenta el robot de cada hora. Quien reportó
    ve si el aviso salió o si debe avisar por otra vía.
-4. Si en 4 horas nadie lo mueve de `nuevo`, sale otra vez, y así hasta tres veces. Un tope por día evita que una cuenta llene el correo.
-5. La consola lo muestra primero, arriba de todo.
+5. Si en 4 horas nadie lo mueve de `nuevo`, sale otra vez, y así hasta tres veces. Un tope por día evita que una cuenta llene el correo.
+6. La consola lo muestra primero, arriba de todo.
 
 A quién se envía y activar el envío necesitan el permiso del propietario. Las direcciones van en la configuración, nunca en el repositorio.
 
@@ -266,7 +272,7 @@ con otro contenido se rechaza y no pisa nada.
 | Sesión vencida | Igual; se ingresa en otra pestaña y se reintenta |
 | `QA_DB` caída o llena | Lo dice. El sitio y el Tablero no se enteran |
 | El navegador no deja guardar | Se avisa **antes** de escribir y se ofrece exportar |
-| Alguien cierra un reporte mientras otra persona lo prueba | La prueba se guarda y aparece en el reporte cerrado |
+| Alguien cierra un reporte mientras otra persona lo prueba | La prueba se guarda y aparece en el reporte cerrado. Si dice «todavía pasa» y llega antes, no se cierra como arreglado |
 
 ## Riesgos
 
@@ -296,7 +302,7 @@ Las tomó el propietario el 30 de diciembre de 2026.
 | Cuánto se guarda | Desde el cierre: capturas 7 días, texto 90 días | 30 días y un año |
 
 **Si nadie lo cierra** también hay un final, porque un reporte abierto no puede guardar datos para siempre: la captura se borra a los
-30 días de llegar y el texto a los 180. Es una propuesta nuestra; la decisión solo cuenta desde el cierre. Avisar en la consola a los 150 días queda para la etapa 4.
+30 días de llegar y el texto a los 180. Es una propuesta nuestra; la decisión solo cuenta desde el cierre. A los 150 días la consola avisa cuántos se van a borrar.
 Con 90 días de texto se pierde la historia de un problema que vuelve más tarde: T649.
 
 ## Cómo se usa
@@ -312,7 +318,9 @@ Con 90 días de texto se pierde la historia de un problema que vuelve más tarde
    queda como «Sin enviar» y se reintenta con un botón: no hay reintento solo.
 5. Quien supervisa entra a `/admin/reportes.html`. Ve cuántos del público esperan y desde cuándo, busca, abre, cambia el estado, anota, borra
    el texto y descarga. Quien prueba entra a la misma página y ve los suyos y los aceptados, sin botones para cambiarlos.
-6. El público llega por el enlace del pie, «Avísenos de un error en esta página». Solo se ve si el servidor dice que recibe sin cuenta, y eso se
+6. **Volver a probar.** Cuando quien supervisa pasa un reporte a «Por probar», aparece en «Me toca probar» de cada cuenta que prueba. Se abre la
+   pantalla desde ahí, se mira y se dice: ya está arreglado, todavía pasa o no pude probarlo. Con una prueba que valga, otra persona lo cierra.
+7. El público llega por el enlace del pie, «Avísenos de un error en esta página». Solo se ve si el servidor dice que recibe sin cuenta, y eso se
    pregunta cuando la persona llega al pie, no en cada visita.
 
 | Parte | Archivo |
@@ -328,7 +336,8 @@ Con 90 días de texto se pierde la historia de un problema que vuelve más tarde
 | Tablas, quién ve qué, topes y borrado | `functions/_lib/qa-base.js` |
 | Recibir; listar y descargar; cambiar | `functions/_lib/qa-recibe.js`, `qa-lista.js`, `qa-cambios.js` |
 | Correos | `functions/_lib/qa-avisos.js` |
-| Consola | `public/admin/reportes.html`, `reportes.js`, `reportes-ficha.js` |
+| Volver a probar, y las reglas para cerrar como arreglado | `functions/_lib/qa-pruebas.js` |
+| Consola | `public/admin/reportes.html`, `reportes.js`, `reportes-ficha.js`, `reportes-prueba.js` |
 | Estados y motivos, los mismos en el servidor y la consola | `public/admin/reportes-estados.js` |
 
 ## Encenderlo
@@ -338,8 +347,9 @@ Nada de esto se hace sin el permiso del propietario. Mientras falte el paso 1 o 
 1. Crear una base D1 nueva y ponerla en el proyecto con el vínculo `QA_DB`. Las tablas se crean solas la primera vez.
 2. Poner el secreto `QA_SECRETO`: 32 caracteres o más, al azar. Con él se calcula el código diario que cuenta los reportes por conexión.
 3. En «Cuentas» del Tablero, dar `probador` a quienes prueban y `supervisor` a la persona elegida. Quienes administran ya pueden.
-4. Para los correos: poner `QA_AVISOS` (secreto, direcciones separadas por comas) e importar otra vez en n8n
-   `n8n/dist/enso-n8n-boletin-confirmar.json`. El flujo anterior no conoce estos dos correos. Probar con un reporte que «puede hacer daño».
+4. Para los correos: poner `QA_AVISOS` (secreto, direcciones separadas por comas) y actualizar el flujo de n8n con
+   `n8n/dist/enso-n8n-boletin-confirmar.json`: abrir el flujo que ya existe, borrar sus nodos e importar ahí. No crear uno nuevo: dos flujos
+   con la misma dirección chocan. El anterior no conoce estos dos correos. Probar con un reporte que «puede hacer daño».
 5. Volver a publicar el sitio: Cloudflare toma los vínculos nuevos al publicar.
 6. **Aparte y al final, el público:** `QA_PUBLICO` = `si`. Antes, alguien tiene que comprometerse a leerlos cada día y un abogado tiene que
    ver el texto de privacidad de la ventana (`privacidad` en `envio.js`).
@@ -353,7 +363,7 @@ Nada de esto se hace sin el permiso del propietario. Mientras falte el paso 1 o 
 | 1. Análisis | Este documento | Pruebas de documentos | La revisión de pillb1 |
 | 2. En el navegador | Ventana, contexto, señalar, captura, borrador, exportar e importar | Recargar no pierde lo escrito. Importar no pisa. Un parámetro fuera de la lista no aparece en el archivo exportado. Recorrido con teclado y en teléfono, con letra grande y alto contraste, y `axe`. Una visita normal no descarga la ventana | Puede avanzar en borrador |
 | 3. Servidor y panel | `QA_DB`, envío, topes, lista, estados, notas, conteos, descargas, aviso por correo | Un `admin` sin lo interno no recibe un reporte interno en la lista, el detalle, la búsqueda, los conteos, el CSV, el JSON ni un duplicado. Un reporte grave pide el correo una sola vez y, si falla, se reintenta. Reenviar no duplica. Un reporte del público no llega a `probador` antes de aceptarse, no admite imagen y no gasta el tope de las cuentas. No queda ninguna IP en la base. Un archivo que no es imagen se rechaza. Quien prueba no recibe identidades en la respuesta. El texto no se ejecuta ni en el panel ni en el CSV. Dos personas a la vez no se pisan (`qa_api.test.mjs`, `test_reportes_consola.py`) | Para encenderla, el permiso del propietario: la base, los papeles y el correo |
-| 4. Panel de QA | Volver a probar, cola, cierre, historia, borrado | `probador` no puede cerrar. Una prueba vieja no permite cerrar. Dos publicaciones con el mismo código se ordenan por hora. Un arreglo del dato se cierra sin código nuevo. Volver a guardar no alarga el plazo. Recorrido completo, de reportar a cerrar, con dos cuentas | La etapa 3 |
+| 4. Panel de QA | Volver a probar, cola, cierre, historia, borrado | `probador` no puede cerrar. Una prueba vieja no permite cerrar. Dos publicaciones con el mismo código se ordenan por hora. Un arreglo del dato se cierra sin código nuevo. Volver a guardar no alarga el plazo. Recorrido completo, de reportar a cerrar, con dos cuentas (`qa_api.test.mjs`, `test_reportes_consola.py`) | La etapa 3 encendida |
 
 ## Qué no se comprobó
 

@@ -104,7 +104,7 @@ export const mapView = {
         const v = at[r.id]?.get(d);
         const x = px(r.lon[0]), y = py(r.lat[1]), w = px(r.lon[1]) - x, h = py(r.lat[0]) - y;
         const [lx, ly, anchor] = labelAt[id];
-        const fill = id === 'nino34' ? `fill="${color(v)}" fill-opacity="0.55"` : `fill="${color(v)}" fill-opacity="0.92"`;
+        const fill = `fill="${color(v)}" fill-opacity="0.92"`; // todas igual: al 55 %, Niño 3.4 mezclaba el color de las de abajo y no era el de la leyenda
         return `<g><rect class="region ${id === 'nino34' ? 'region-overlay' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" ${fill}><title>${esc(r.name)}: ${esc(F.fmtValue(v, 'degC'))}</title></rect>
           <text class="region-label" x="${px(lx)}" y="${py(ly)}" text-anchor="${anchor}">${esc(r.name)} <tspan class="region-value">${esc(F.fmtValue(v, 'degC'))}</tspan></text></g>`;
       }).join('');

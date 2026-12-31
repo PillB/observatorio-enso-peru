@@ -252,6 +252,7 @@ def test_lo_guardado_del_peligro_de_incendios_tambien_se_juzga_por_su_fecha(now,
 
 
 @pytest.mark.parametrize("guardada,sirve", [
+    ("2026-12-28T21:25:01+00:00", False), ("2026-12-29T00:00:00+00:00", False), ("2026-12-28T21:25:00+00:00", True),
     ("2026-12-27T21:25:00+00:00", True), ("2026-12-27T21:24:59+00:00", False), ("2026-12-20T00:00:00+00:00", False), ("ayer", False),
 ])
 @pytest.mark.parametrize("feed", [QUEBRADAS, INCENDIOS])
