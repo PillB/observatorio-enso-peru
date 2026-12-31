@@ -10,7 +10,7 @@ import os
 import re
 
 import pytest
-from test_tablero_pantallas import abre, sitio  # noqa: F401
+from test_tablero_pantallas import abre, asentada, sitio  # noqa: F401
 from test_tablero_personal import dia_con_modelos, dia_real  # noqa: F401
 
 pytestmark = pytest.mark.browser
@@ -84,7 +84,7 @@ def test_ninguna_ventana_habla_del_proyecto_ni_empieza_con_minuscula(abre, dia_c
     assert not chicas, "\n".join(chicas)
 
 
-@pytest.mark.parametrize("tema", ["tormentas", "dengue", "dengue/aciertos", "agua", "vias", "combustible", "medicinas", "precios", "protestas", "alimentos"])
+@pytest.mark.parametrize("tema", ["tormentas", "dengue", "dengue/aciertos", "agua", "vias", "combustible", "medicinas", "precios", "protestas", "alimentos", "combustibles"])
 def test_la_pagina_publica_de_cada_tema_tampoco(abre, dia_con_modelos, tema):  # noqa: F811
     page, _ = abre(copy.deepcopy(dia_con_modelos), periodo="hoy")
     page.evaluate("(h) => { location.hash = h; }", f"#/publico/{tema}")
@@ -98,14 +98,33 @@ def test_la_pagina_publica_de_cada_tema_tampoco(abre, dia_con_modelos, tema):  #
     assert not chicas, "\n".join(chicas)
 
 
+def _con_texto(page, nivel):
+    page.evaluate("(n) => { const k = 'enso-tablero-preferencias-v1'; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), texto: n })); }", nivel)
+    page.reload()
+    page.wait_for_selector(".tb-hoja:not([hidden]) .tb-kpi")
+    asentada(page)
+
+
+def test_con_todo_el_detalle_a_la_vista_tampoco(abre, dia_con_modelos):  # noqa: F811
+    """«Con detalle» pone en la tarjeta lo que antes estaba solo en las ventanas."""
+    page, _ = abre(copy.deepcopy(dia_con_modelos), periodo="hoy")
+    _con_texto(page, 4)
+    assert page.locator(".tb-nota-n").count() > 5, "sin el detalle no probaría nada"
+    adentro, chicas = _reparos({"pantalla": page.evaluate(f"() => ({MIRA})(document.body)")})
+    assert not adentro and not chicas, "\n".join(adentro + chicas)
+
+
 #: «+8 %», «−34 %»: un cambio, y no una parte del total. Al lado, en el mismo renglón, contra qué.
 CAMBIO = re.compile(r"[+−]\s?\d[\d.,]*\s?%")
 CONTRA = re.compile(r"\bvs\b|frente a|contra |en un año|más que|menos que")
 
 
+@pytest.mark.parametrize("texto", [1, 2, 3, 4])
 @pytest.mark.parametrize("periodo", ["hoy", "semana", "mes", "temporada"])
-def test_cada_porcentaje_de_cambio_dice_al_lado_contra_que(abre, dia_con_modelos, periodo):  # noqa: F811
+def test_cada_porcentaje_de_cambio_dice_al_lado_contra_que(abre, dia_con_modelos, periodo, texto):  # noqa: F811
+    """Con cualquier «Cuánto texto»: al quitar palabras no se puede ir contra qué se compara."""
     page, _ = abre(copy.deepcopy(dia_con_modelos), periodo=periodo)
+    _con_texto(page, texto)
     renglones = [r for r in page.locator("[data-pantalla='1']").inner_text().split("\n") if CAMBIO.search(r)]
     assert renglones, "sin un cambio a la vista no probaría nada"
     assert not [r for r in renglones if not CONTRA.search(r)]

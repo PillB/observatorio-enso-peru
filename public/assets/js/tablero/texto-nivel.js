@@ -28,8 +28,8 @@ const junta = (...son) => son.filter(Boolean).join('; ');
 const SALVEDAD = /al menos|parcial|sube|subir|atrasad|dej(?:ó|aron) de|falta|sin |^prom|desde |una falla|\d fallas|menos de 5/;
 /** Lo único que se quita: otro conteo («de 131», «en 7 dep.», «ahora 12»), de quién es o de qué mes. Una frase que nadie previó se queda: mejor un renglón de más que un aviso de menos. */
 const SOBRA = /^(?:(?:de|en|ahora|promedio|vs\.) )*[+−]?[\d.,]+(?:\s|$)|^acumulado$|^Contraloría|^(?:a )?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|octubre|noviembre|diciembre)\b/;
-/** En rojo o en naranja, sin el total: «6 estaciones de río» no dice cuántas están en rojo. */
-const COLORES = /^.*\ben (?:rojo|naranja)\b/;
+/** En rojo o en naranja, sin el total: «6 estaciones de río» no dice cuántas están en rojo. En un periodo se escribe «12 llegaron a rojo y 13, a naranja» o «12 rojo, 785 naranja». */
+const COLORES = /^.*(?:\ben (?:rojo|naranja)|\ba naranja|\d naranja)\b/;
 const queda = (x) => COLORES.exec(x)?.[0] || (SOBRA.test(x) && !SALVEDAD.test(x) ? '' : x);
 const salvedades = (extra = '') => junta(...extra.split('; ').map(queda));
 /** El renglón de una fórmula dice de qué lugar es («lo más alto: Loreto»), y el de una semana, de cuál: sin él, el título ya no es cierto. */
@@ -48,7 +48,7 @@ function porFlecha(x, ahora) {
 }
 /** Cuánto varió: en % si la cifra lo tiene, y si no, en lo que se cuenta. Vacío si no hay con qué comparar: nunca se inventa. */
 export function variacionDe(x, ahora) {
-  if (x.variacion) return `${conSigno(x.variacion.semana)} en 1 sem al ${fechaCorta(x.variacion.hasta)}`;
+  if (x.variacion) return `${conSigno(x.variacion.semana)} vs. sem. antes al ${fechaCorta(x.variacion.hasta)}`;
   if (x.velocidad) return enSignos(x.velocidad.replace(/^[^(;]+ \(([+−]?\d[\d.,]*\s?(?:%|puntos?))\)/, '$1'));
   return /\d %/.test(x.extra || '') && x.deSemana ? '' : porFlecha(x, ahora);
 }
@@ -88,7 +88,7 @@ const detalle = (x) => ({
 });
 
 function deUno(x, nivel, ahora) {
-  if (nivel === DETALLE) return detalle(x);
+  if (nivel === DETALLE) return x.linea ? x : detalle(x); // un renglón no tiene dónde poner su detalle: sin su texto, quedaba «+38 %» sin contra qué
   if (!x.hay) return x; // qué falta se dice siempre
   if (x.linea) return enRenglon(x);
   return conAparte(nivel === ESENCIAL ? esencial(x, ahora) : breve(x, ahora));

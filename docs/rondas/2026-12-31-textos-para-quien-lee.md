@@ -25,7 +25,7 @@ empezar con mayúscula los títulos y las oraciones; y poner al lado de cada var
 | R3 | Dos rutas por parte, en la tabla de abajo | `lo escrito en los cuatro archivos es lo que sale de la cuenta` |
 | R4 | Equipo rojo, en la otra tabla | Las de su fila |
 | R5 | Los textos en su módulo, la mayúscula en `tablero.css` y los dos documentos, que escribe `genera.mjs` | `ningún indicador de la página ni del Tablero queda sin umbral ni sin sustento` |
-| R6 | Las diez páginas públicas, con sus partes plegadas abiertas | `test_la_pagina_publica_de_cada_tema_tampoco` |
+| R6 | Las once páginas públicas, con sus partes plegadas abiertas | `test_la_pagina_publica_de_cada_tema_tampoco` |
 | R7 | Cada periodo, con lo que compara de verdad | `test_cada_porcentaje_de_cambio_dice_al_lado_contra_que` |
 | R8 | Informe en la PR | Sin prueba: es un informe |
 
@@ -50,6 +50,8 @@ empezar con mayúscula los títulos y las oraciones; y poner al lado de cada var
 | Un iPhone con Safari 16.3 no entiende la expresión que separa la fecha, y la página no abre | Pasó en la primera vuelta. Fixed: `test_ab_session_and_map_phase_with_node` |
 | Con mayúsculas y referencias la pantalla se desborda | Pasó en la primera vuelta, en 27 tamaños y periodos. Fixed: las referencias van cortas, y en una pantalla de menos de 1100 px de alto «al 12 dic» se lee «al 12». `test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo` |
 | El mismo cambio sale dos veces en un número que eligió la persona, en su renglón y al lado de la flecha | Fixed: `el cambio de la semana dice contra qué se compara, y no sale dos veces en una enfermedad que eligió la persona` |
+| Con el control de «Cuánto texto» (#591), al quitar palabras se va contra qué se compara, o cuántos ríos llegaron a rojo | Pasó al unir las dos ramas: «Con detalle» dejaba «Alimentos: +38 %» solo, y lo esencial y lo breve callaban «12 llegaron a rojo y 13, a naranja». Fixed: `un renglón dice contra qué se compara en los cuatro niveles`, `lo que cambia qué quiere decir la cifra se dice siempre` y `test_cada_porcentaje_de_cambio_dice_al_lado_contra_que`, en los cuatro niveles |
+| Con la letra de GitHub, más ancha, el renglón del dengue pasa a otra línea y la portada crece 9 px | Pasó en la CI de la segunda vuelta. Fixed: los espacios de ese renglón van más juntos. `test_con_lo_que_va_hasta_hoy_la_pantalla_entra` |
 
 ## Lo que se cede
 
