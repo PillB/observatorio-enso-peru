@@ -1,6 +1,6 @@
 # Efectos entre indicadores: causas supuestas y diseño, escritos antes de ver resultados
 
-Versión 4, 31 de diciembre de 2026, 18:24 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
+Versión 5, 31 de diciembre de 2026, 18:29 de Lima. Autor: hilo de Efectos. **Todavía no se ha estimado nada.** Lo único que se miró de los datos: cuántos días reporta el SIEA (7 por semana), de qué
 departamento viene cada alimento y cuántas filas hay. No se cruzó ninguna causa con ningún resultado. Lo que cambie desde aquí va al final, con fecha y motivo.
 
 ## 1. Las causas que suponemos
@@ -50,16 +50,17 @@ por la lluvia en el origen, que causa el cierre y además daña la cosecha.
 | Origen | Provincia con 2 % o más de las toneladas del alimento entre 2019 y 2025. Se dice cuánto del total cubren |
 | Toneladas | Porcentaje de lo normal: toneladas de la semana entre el promedio de esa provincia en ese mes en los **otros** años. Admite ceros verdaderos y suma: pesando por lo normal, los efectos de las provincias dan el del total. No se usa log(1+x), que cambia con la unidad ([Chen y Roth 2024](https://www.arxiv.org/abs/2212.06080)); la comprobación es Poisson con efectos fijos |
 | Precio | El de `series.py`, uno solo para todos, en logaritmos y también en soles |
-| Lluvia | Semanal, sobre la zona cultivada (la entrega Cultivos). Categorías del [SENAMHI](https://www.senamhi.gob.pe/pdf/clim/umbrales-recipitaciones-absol.pdf) aplicadas a la semana: percentiles 75, 90, 95 y 99 de esa provincia en esos 31 días del año, 1991-2020, con un piso de 5 mm para que en el desierto una llovizna no cuente. **Contraste principal: semana muy lluviosa (más del percentil 95) contra una hasta el 75** |
-| Estimador | Proyecciones locales de panel, de 6 semanas antes a 12 después, con 4 rezagos de la causa y del resultado, y con la lluvia de las semanas intermedias: da el efecto de **una** semana aislada, que es lo que un escenario puede sumar ([Alloza, Gonzalo y Sanz](https://arxiv.org/abs/2006.14047v1)). Comprobación: rezagos distribuidos en una sola regresión |
+| Lluvia | Semanal, sobre la zona cultivada (la entrega Cultivos). Categorías del [SENAMHI](https://www.senamhi.gob.pe/pdf/clim/umbrales-recipitaciones-absol.pdf) aplicadas a la semana: percentiles 75, 90, 95 y 99 de esa provincia en esos 31 días del año, 1991-2020, con un piso de 5 mm para que en el desierto una llovizna no cuente. **Contraste principal: semana muy lluviosa (más del percentil 95 y, además, por encima de la cantidad que hace daño) contra una hasta el 75.** Esa cantidad la fija Cultivos mirando solo la lluvia, antes de estimar: 6 mm en agosto no cierran una vía y 80 mm en febrero sí. Lo que queda entre el 75 y el 95, o sobre el 95 sin llegar a esa cantidad, va en la regresión como categoría aparte. Segundo resultado: el efecto por cantidad |
+| Estimador | Proyecciones locales de panel, de 6 semanas antes a 12 después, con la causa de las 10 semanas anteriores y el resultado de las semanas −7 a −10, los mismos en todos los horizontes (con los de −1 a −4, las semanas previas saldrían en cero por construcción y su prueba no podría fallar), y con la lluvia de las semanas intermedias: da el efecto de **una** semana aislada, que es lo que un escenario puede sumar ([Alloza, Gonzalo y Sanz](https://arxiv.org/abs/2006.14047v1)). Al lado va la respuesta total, «con la lluvia que suele seguir». Se comprueba que sumar semanas aisladas reproduzca las rachas reales de tres semanas o más. **En E4 con protestas y en E7 no se controla lo intermedio**, porque ahí reacciona a lo que ya pasó. Comprobación: rezagos distribuidos en una sola regresión |
 | Rangos | Errores por semana y por departamento a la vez, con corrección de muestra chica ([Almuzara y Sancibrián](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr1090.pdf)); al lado, el remuestreo por grupos (*wild cluster*) que pide Validación |
-| Prueba de azar | Se reemplaza la lluvia por la de otras campañas enteras desde 1981 (de julio a junio, para no partir la temporada en diciembre), con su mapa y su orden, y se vuelve a estimar 999 veces: así se respeta que llueva junto en provincias vecinas ([Cooperman 2017](https://www.cambridge.org/core/journals/political-analysis/article/randomization-inference-with-rainfall-data-using-historical-weather-patterns-for-variance-estimation/2F86BE9EB79FDFF9FF97C8C5CC4A2ED3); [Borusyak y Hull 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10795685)). Si este rango sale más ancho que el de la fila de arriba, se publica este. **No se intercambia lluvia entre departamentos** como prueba principal, que es lo que pide el protocolo: la de Sullana y la de Huancayo no son intercambiables. Se cambian los años dentro de cada lugar, y como segunda prueba se intercambia dentro de la costa y dentro de la sierra |
-| Muchos enlaces | Las hipótesis principales son las siete de la sección 3 marcadas **P**. Holm entre ellas. Lo demás es exploratorio y se dice |
+| Prueba de azar | Se reemplaza la lluvia por la de otras campañas enteras desde 1981 (de julio a junio, para no partir la temporada en diciembre), con su mapa y su orden, y se vuelve a estimar 999 veces, comparando el efecto entre su error para que 1983 y 1998 no estiren el rango: así se respeta que llueva junto en provincias vecinas ([Cooperman 2017](https://www.cambridge.org/core/journals/political-analysis/article/randomization-inference-with-rainfall-data-using-historical-weather-patterns-for-variance-estimation/2F86BE9EB79FDFF9FF97C8C5CC4A2ED3); [Borusyak y Hull 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10795685)). Si este rango sale más ancho que el de la fila de arriba, se publica este. **No se intercambia lluvia entre departamentos** como prueba principal, que es lo que pide el protocolo: la de Sullana y la de Huancayo no son intercambiables. Se cambian los años dentro de cada lugar, y como segunda prueba se intercambia dentro de la costa y dentro de la sierra |
+| Muchos enlaces | Las hipótesis principales son nueve, las marcadas **P** en la sección 3: E1 en papa y en tomate, dos en E2, E3, E4, dos en E7 y E9. Holm entre ellas. Lo demás es exploratorio y se dice |
 | Se cuentan hechos, no filas | Cada resultado lleva el número de episodios separados por 4 semanas o más. Con 8 o más puede ser `efecto`; de 4 a 7, `asociacion`; con menos, `sin-dato` |
 
 ## 3. Un diseño por enlace
 
-### E1 · Lluvia en el origen → toneladas de ese origen (P)
+### E1 · Lluvia en el origen → toneladas de ese origen (P, dos hipótesis: papa y tomate)
+* **Alimento por alimento, nunca juntos:** el promedio sería casi pura papa. Solo papa (13 provincias, que pesan como 9,1 iguales) y tomate (10, como 8,7) pueden llegar a `efecto`. Limón (3, como 1,8; Sullana pone 72 %), cebolla (8, como 2,1) y zanahoria (5, como 2,9) no tienen con quién compararse y descansan en E2. El número va junto a los episodios.
 * **Compara** el mismo alimento en la misma semana, entre provincias con lluvia fuerte y sin ella. Efectos fijos: alimento por semana (se lleva precio, demanda, diésel, feriados), alimento por provincia por mes, y alimento por provincia por campaña (julio a junio).
 * **Hay que creer:** que, dado el lugar y el mes, llueva más de lo usual en una semana es azar para el agricultor.
 * **Esperado:** −10 a −40 % de lo normal en las semanas 0 y 1; rebote en 2 a 4 (cosecha aplazada); en 5 a 12, de 0 a −20 % si se dañó el cultivo. **Resumen principal:** el promedio de las semanas 0 a 1 y el acumulado de 0 a 8.
@@ -92,10 +93,11 @@ por la lluvia en el origen, que causa el cierre y además daña la cosecha.
 ### E5 · Vía cerrada → precio en Lima y brecha con la ciudad cortada
 * Como E2, con cierres en vez de lluvia. Además, la brecha de precio entre la ciudad que queda detrás y las demás. En Colombia, el cierre de una sola vía clave movió los precios 0,8 % en el país: un efecto así **no se vería** en Lima con nuestros datos, y habría que decirlo.
 
-### E6 · Diésel → precio al por mayor
-* **Techo por aritmética**, que se escribe primero: litros por tonelada desde cada origen, por el precio del galón, entre el precio del alimento. Si la estimación lo pasa por mucho, está midiendo otra cosa.
-* **Compara** alimentos de origen lejano y cercano en la misma semana: el diésel pesa más en lo que viaja más. Efecto fijo de semana.
-* **Esperado:** 10 % más de diésel, entre 0,2 y 1 % más de precio. Es poco frente a lo que se mueve un precio en un mes (de 24 a 29 %), así que **lo probable es que no se pueda medir** y quede como cálculo de costo, no como efecto. Que **falte** combustible es otra cosa y no hay historia pública.
+### E6 · Diésel → precio
+* **Piso por aritmética**, que se escribe primero: litros por tonelada desde cada origen, por el precio del galón, entre el precio del alimento. Es un piso y no un techo: deja fuera la falta de camiones y lo que agrega quien vende.
+  En Estados Unidos, el doble de diésel fue con fletes 46 a 48 % más caros en rutas largas ([Volpe y otros 2013](https://ageconsearch.umn.edu/record/161355/files/err160.pdf)); es una asociación, en rutas más largas que las nuestras.
+* **Resultado:** la **brecha** entre el precio en Lima y el de la ciudad de origen, que deja fuera la cosecha. Se comparan orígenes lejanos y cercanos en la misma semana.
+* **Esperado:** 10 % más de diésel, desde 0,2 % más de precio. Es poco frente a lo que se mueve un precio en un mes (de 24 a 29 %): **lo probable es que no se pueda medir** y quede como rango de costo, no como efecto. Que **falte** combustible es otra cosa y no hay historia pública.
 
 ### E7 · Precio al por mayor → precio al consumidor (P, dos hipótesis: alzas y bajas)
 * Lima, mismo alimento y variedad, lunes, miércoles y viernes. Proyecciones locales en **soles**, porque el margen suele ser un monto y no un porcentaje. Se comparan alzas con bajas: ¿sube más rápido de lo que baja?
@@ -104,6 +106,11 @@ por la lluvia en el origen, que causa el cierre y además daña la cosecha.
 
 ### E8 · Hectáreas perdidas → toneladas → precio
 * Mensual, por departamento, con rezagos de 1 a 6 meses. Las hectáreas del SINPAD son un reporte de emergencia, con error y con demora. **Esperado:** señal débil. Si no pasa, manda lo que Cultivos traiga de estudios (`estudio`).
+
+### E9 · Lluvia fuerte en la ruta con el origen seco → toneladas de ese origen (P)
+* **Compara** el mismo alimento en la misma semana, entre provincias cuya ruta a Lima recibió lluvia dañina fuera de su zona de cultivo y provincias con la ruta seca; las dos, con el origen seco. Separa la carretera del campo y se puede calcular desde 2019, sin historia de cierres.
+* **Se llama «lluvia en la ruta» y nunca «vía cerrada»:** no se sabe si se cerró. **Esperado:** abajo en las semanas 0 y 1, rebote después, y nada de 5 a 12, porque el cultivo no se mojó.
+* También corrige E1: una provincia seca detrás de la misma vía cortada no cuenta como «sin problema».
 
 ## 4. ¿Dos problemas juntos pesan más que su suma?
 
@@ -149,11 +156,11 @@ El estimador sale como una sola función que recibe la tabla larga del contrato 
 
 ### ¿Los rezagos del resultado tuercen la respuesta en temporadas cortas?
 
-Con efectos fijos por provincia, mes y campaña, los cuatro rezagos de las toneladas quedan correlacionados con el error, y el sesgo crece cuando cada grupo tiene pocas semanas. Una provincia que solo despacha
+Con efectos fijos por provincia, mes y campaña, los rezagos de las toneladas (semanas −7 a −10) quedan correlacionados con el error, y el sesgo crece cuando cada grupo tiene pocas semanas. Una provincia que solo despacha
 diez semanas al año es el peor caso. Se comprueba **antes de estimar**, con datos inventados de respuesta conocida:
 
 * **Qué se inventa:** los mismos años, provincias y calendario; temporadas de 10, 20 y 52 semanas; persistencia de 0, 0,5 y 0,9; lluvia que se repite de una semana a otra. 500 paneles por caso.
-* **Qué se compara:** (a) con cuatro rezagos del resultado; (b) sin ellos, con errores por departamento; (c) con ellos y corregido partiendo las campañas en dos mitades.
+* **Qué se compara:** (a) con los rezagos −7 a −10 del resultado; (b) sin ellos, con errores por departamento; (c) con ellos y corregido partiendo las campañas en dos mitades.
 * **Pasa si**, en cada semana de 0 a 12 y en el acumulado de 0 a 8, el sesgo es menor que el 5 % del efecto máximo y el rango de 95 % contiene la verdad entre 93 y 97 veces de cada 100.
 * **Si (a) no pasa** en temporadas cortas, el principal es el que sí pase, (b) antes que (c). Se elige con datos inventados y se anota aquí antes de abrir los reales.
 * **Con los datos reales** se publican (a) y (b). Si se apartan más de un tercio del efecto, el enlace no llega a `efecto`.
@@ -161,6 +168,7 @@ diez semanas al año es el peor caso. Se comprueba **antes de estimar**, con dat
 
 ## Cambios
 
+* v5, 31 dic 2026, 18:29: revisión de Métodos. Rezagos del resultado en −7 a −10, E1 alimento por alimento, cantidad de lluvia que hace daño, E6 con piso y brecha entre ciudades, respuesta total al lado, y E9, lluvia en la ruta con el origen seco. Sin haber estimado nada.
 * v4, 31 dic 2026, 18:24: cambios de Validación. E2 tiene versión principal (B), E3 es «probablemente» un techo, la réplica tiene que ganarle a «sin efecto», el cierre de 24 horas se conoce después, campañas enteras, nueva vara de las semanas previas y palabra final automática. Sin haber estimado nada.
 * v3, 31 dic 2026, 18:22: se agrega cómo se comprueba el sesgo de los rezagos en temporadas cortas, a pedido de quien coordina. Sin haber estimado nada.
 * v2, 31 dic 2026, 16:10: se ajusta al protocolo de Validación (episodios, vara de los placebos, 2026 entero como réplica, remuestreo por grupos). Sin haber estimado nada.
