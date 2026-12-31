@@ -5,6 +5,8 @@ import { enSuPeriodo, porCasos, porHabitante, seCuentaPorCasos } from './capa-ca
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { dibujaCauces } from './cauces.js';
+import { conTipo, puntosDe, rutasDe, TODOS } from './desvios.js';
+import { dibujaDesvios } from './desvios-vista.js';
 import { caja } from './cortes-geo.js';
 import { capaDe, dondeDe, pinesDe } from './donde.js';
 import { gravedadDe } from './gravedad.js';
@@ -13,7 +15,7 @@ import { dibujaPines, mapaDepto, mapaDetalle, mapaPais } from './mapa.js';
 const DEPTOS = Object.keys(DEP_NAMES);
 /** «Dónde coinciden» abre por departamento: dengue, ríos y camas solo se saben así, y por provincia la suma sale más baja que en la lista. */
 const abrePorDepto = (capa) => capa === 'coinciden';
-export const INICIAL = Object.freeze({ capa: 'coinciden', depto: '', porDepto: true, porGente: false, activos: TEMAS_CUENTAN, kpi: '', cauces: false });
+export const INICIAL = Object.freeze({ capa: 'coinciden', depto: '', porDepto: true, porGente: false, activos: TEMAS_CUENTAN, kpi: '', cauces: false, desvios: false, tiposRuta: TODOS });
 
 /** Cambia un tema de los que se cuentan. El último no se apaga: un mapa que no cuenta nada no dice nada. */
 export function conTema(estado, id) {
@@ -21,9 +23,9 @@ export function conTema(estado, id) {
   return quedan.length ? { ...estado, activos: quedan } : estado;
 }
 
-/** Qué se puede dibujar con lo que llegó, de lo más fino a lo más simple. */
+/** Qué se puede dibujar con lo que llegó, de lo más fino a lo más simple. Una capa sin dato no se lleva los desvíos: vienen de otra fuente, y el mapa va sin color. */
 export function queDibuja(estado, capa, { pais, distritos, falla }) {
-  if (capa.falta) return 'sindato';
+  if (capa.falta && !estado.desvios) return 'sindato';
   if (estado.depto && distritos[estado.depto]) return 'depto';
   if (!pais) return falla ? 'falla' : 'espera';
   return !estado.depto && !estado.porDepto && capa.finos.size && DEPTOS.every((d) => distritos[d]) ? 'detalle' : 'pais';
@@ -56,22 +58,34 @@ function caucesDelMapa(estado, capa, datos, rios) {
   return dibujaCauces(rios[que === 'depto' ? estado.depto : 'pais']);
 }
 
+/** Lo que mide el dibujo que se ve, el país o un departamento: con eso las marcas no crecen al acercarse. */
+function anchoVisto(depto, { pais, distritos }) {
+  const cerca = depto && distritos[depto] ? caja(Object.values(distritos[depto])) : null;
+  return cerca ? Math.max(cerca.ancho, cerca.alto) * 1.12 : pais.width;
+}
+
+/** Las marcas de los desvíos. Mientras los distritos no llegan se sigue viendo el país, y ahí van las del país. */
+function marcasDeRutas(estado, rutas, datos) {
+  if (!rutas || !datos.pais) return '';
+  const donde = datos.distritos[estado.depto] ? estado.depto : '', ve = donde === rutas.donde ? rutas : { ...rutas, donde };
+  return dibujaDesvios(puntosDe(ve, datos.pais), donde, anchoVisto(donde, datos));
+}
+
 /** Los pines del número elegido, del tamaño de lo que se ve: el país o un departamento. */
 function pinesDelNumero({ kpi, depto }, donde, { pais, distritos }, estaciones) {
   if (!kpi || !pais || !donde?.lugares.length) return '';
-  const cerca = depto && distritos[depto] ? caja(Object.values(distritos[depto])) : null;
   const pines = pinesDe({ ...donde, lugares: donde.lugares.filter((x) => !depto || x.depto === depto) }, pais, estaciones);
-  return pines.length ? dibujaPines(pines, kpi, cerca ? Math.max(cerca.ancho, cerca.alto) * 1.12 : pais.width, donde.porValor) : '';
+  return pines.length ? dibujaPines(pines, kpi, anchoVisto(depto, { pais, distritos }), donde.porValor) : '';
 }
 
 /** Otra vez el mismo número lo quita. ``capa``: la suya; si no tiene, queda la que se miraba. */
 function conNumero(estado, id, capa) {
   if (estado.kpi === id) return { ...estado, kpi: '' };
-  return { ...estado, kpi: id, capa: capa || estado.capa, porDepto: !capa && estado.porDepto, depto: '' };
+  return { ...estado, kpi: id, desvios: false, capa: capa || estado.capa, porDepto: !capa && estado.porDepto, depto: '' };
 }
 
-export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero = (id) => ({ id }), rios = { datos: {}, falla: () => false, trae() {} } }) {
-  let estado = INICIAL, antes = '', periodoDe = 'semana', filasDe = null, capas = null, leidas = null, activosDe = null, donde = null;
+export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero = (id) => ({ id }), rios = { datos: {}, falla: () => false, trae() {} }, rutas = { doc: null, falla: false, trae() {} } }) {
+  let estado = INICIAL, antes = '', periodoDe = 'semana', filasDe = null, capas = null, leidas = null, activosDe = null, donde = null, suyas = null;
   const pone = (nuevo) => { estado = nuevo; pide(); avisa(); };
   const suya = () => (estado.capa === 'coinciden' ? deCoinciden(capas, estado.activos) : capas[estado.capa]);
   /** Una enfermedad abre por cuántos casos hay; por habitante, si se pide. */
@@ -86,8 +100,10 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
   function pide() {
     if (!capas) return;
     limites.trae(estado.depto ? [estado.depto] : !estado.porDepto && capa().finos.size ? DEPTOS : []);
+    if (estado.desvios) rutas.trae();
     if (estado.cauces) for (const c of new Set([estado.depto || 'pais', dondeCauces() || 'pais'])) rios.trae(c);
   }
+  const susRutas = (filas) => (estado.desvios ? rutasDe(rutas, filas, estado.tiposRuta, estado.depto) : null);
   /** El departamento cuyos cauces se dibujan; vacío mientras sus distritos no llegan, porque se sigue viendo el país. */
   const dondeCauces = () => (queDibuja(estado, capa(), limites.datos) === 'depto' ? estado.depto : '');
   const susCauces = () => (estado.cauces ? { depto: dondeCauces(), doc: rios.datos[dondeCauces() || 'pais'], falla: rios.falla(dondeCauces() || 'pais') } : null);
@@ -98,7 +114,8 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
       // La tarjeta de una enfermedad abre su mapa por casos, sin círculos encima: decían otra semana. Sus muertes o sus hospitalizados, si alguien los eligió, sí llevan los suyos.
       const x = estado.kpi ? enPeriodo(estado.kpi, filas) || { id: estado.kpi } : null, eligeForma = seCuentaPorCasos(estado.capa) && Boolean(porCasos(suya(), filas, periodo).porCasos);
       donde = x && !(eligeForma && x.id === estado.capa) ? dondeDe(x, filas) : null;
-      return { ...estado, cauces: susCauces(), donde, periodo, capas: leidas, capa: capa(), eligeForma, falta: faltaDe(estado, capa(), limites.datos) };
+      suyas = susRutas(filas);
+      return { ...estado, cauces: susCauces(), desvios: suyas, donde, periodo, capas: leidas, capa: capa(), eligeForma, falta: faltaDe(estado, capa(), limites.datos) };
     },
     pide,
     /** Quita del mapa el número que ya no está en la pantalla: sus pines quedarían sin nadie que diga qué son. */
@@ -107,10 +124,10 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     pinta() {
       const sitio = raiz();
       if (!sitio || !capas) return;
-      const c = capa(), clave = [estado.capa, Boolean(c.porCasos), estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones()), Boolean(susCauces()?.doc)].join('|');
+      const c = capa(), clave = [estado.capa, Boolean(c.porCasos), estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones()), Boolean(susCauces()?.doc), suyas?.doc?.leida, suyas?.vistas.map((r) => r.id).join()].join('|');
       if (clave === antes && sitio.childElementCount) return;
       antes = clave;
-      sitio.innerHTML = dibujoDe(estado, c, limites.datos, pinesDelNumero(estado, donde, limites.datos, estaciones()), caucesDelMapa(estado, c, limites.datos, rios.datos)).toString();
+      sitio.innerHTML = dibujoDe(estado, c, limites.datos, marcasDeRutas(estado, suyas, limites.datos) || pinesDelNumero(estado, donde, limites.datos, estaciones()), caucesDelMapa(estado, c, limites.datos, rios.datos)).toString();
     },
     acciones: {
       capa: (id) => pone({ ...estado, capa: id, porDepto: abrePorDepto(id), kpi: '' }),
@@ -119,6 +136,8 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
       depto: (codigo) => pone({ ...estado, depto: codigo }),
       pais: () => pone({ ...estado, depto: '' }),
       cauces: () => pone({ ...estado, cauces: !estado.cauces }),
+      desvios: () => pone({ ...estado, desvios: !estado.desvios, kpi: '' }), // sus marcas y su lista ocupan el lugar de las de un número
+      tiporuta: (id) => pone({ ...estado, tiposRuta: conTipo(estado.tiposRuta, id) }),
       gente: () => pone({ ...estado, porGente: !estado.porGente }),
       corte: () => pone({ ...estado, porDepto: !estado.porDepto }),
     },
