@@ -544,7 +544,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
   .tb-capas { gap: 6px 0.25rem; padding-top: 7px; } .tb-fila, button[data-indicador] { min-height: 24px; } .tb-capa, .tb-sub-capas .tb-capa { min-height: 18px; line-height: 1; padding: 0 0.4rem; font-size: 0.7rem; }
   .tb-mapa-pie .tb-btn { font-size: 0.7rem; } .tb-cinta-rotulo { padding: 0.05rem 0.4rem; font-size: 0.8rem; } .tb-cinta li small { font-size: 0.68rem; padding: 0 0.25rem; }
 }
-@media screen and (min-width: 1440px) { .tb-cab-2 :is(.tb-nav a, .tb-btn) { white-space: nowrap; } html:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) { flex-wrap: wrap; } .tb-main .tb-kpi .tb-num { line-height: 1.12; } .tb-main { --tb-n: 1.65rem; } }
+@media screen and (min-width: 1440px) { .tb-cab-2 :is(.tb-nav a, .tb-btn) { white-space: nowrap; } html:not(.tb-sala) .tb-cab-2 { gap: 0.6rem; } html:not(.tb-sala) .tb-cab-2 > .tb-nav:not(.tb-nav-pub) { flex-shrink: 0; } /* con siete pestañas el menú se cortaba: cede la franja, que sabe partirse */ html:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) { flex-wrap: wrap; } .tb-main .tb-kpi .tb-num { line-height: 1.12; } .tb-main { --tb-n: 1.65rem; } }
 @media screen and (min-width: 1100px) and (min-height: 540px) and (max-height: 800px) {
   .tb-mapa-caja { min-height: 11rem; }
   .tb-p1 .tb-contexto { padding-top: 0; line-height: 1.2; } .tb-p1 .tb-contexto:has(.tb-fuera) .tb-agravan { display: none; } .tb-p1 .tb-contexto .tb-otros { padding-top: 0; }
@@ -1040,9 +1040,9 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   :is(.tb-p1.tb-cabe, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) > .tb-cols > .tb-panel { min-height: 20rem; }
   :is(.tb-p1.tb-cabe, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) { position: relative; /* sin ella, lo que solo lee un lector de pantalla se sale de la caja y alarga la página */ flex: 1 1 0px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
   /* La raya de abajo dice que hay más. Era una sombra de 11 px, y el renglón que caía encima no se leía: 3 a 1 (T615). Vale también donde la barra se esconde. Qué temas son y de qué color, en su renglón (fuera-de-vista.js).
-     Va 2 px adentro: una caja mide 574,33 px, y al ras quedaba una raya de un píxel donde no falta nada (T593). */
+     Va 2 px adentro: una caja mide 574,33 px, y al ras quedaba una raya de un píxel donde no falta nada (T593). Mide 2: el separador de 1 px de un renglón, si caía justo encima, la tapaba entera. */
   :is(.tb-p1.tb-cabe, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques), :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) {
-    background: linear-gradient(transparent, var(--bg-elev) 70%) bottom / 100% 2.4rem no-repeat local, linear-gradient(var(--tb-pie) 0 0) left 2px bottom 1px / calc(100% - var(--tb-canal, 0rem) - 4px) 1px no-repeat scroll; }
+    background: linear-gradient(transparent, var(--bg-elev) 70%) bottom / 100% 2.4rem no-repeat local, linear-gradient(var(--tb-pie) 0 0) left 2px bottom 1px / calc(100% - var(--tb-canal, 0rem) - 4px) 2px no-repeat scroll; }
   :is(.tb-p1.tb-cabe, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-temas.tb-con-barra { padding-right: 0.5rem; scrollbar-gutter: stable; --tb-canal: 1.4rem; }
   :is(.tb-p1.tb-cabe, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-tema { flex-shrink: 0; } .tb-p1 .tb-temas .visually-hidden { margin-left: -1px; } /* mide 1 px: pegado al borde derecho, la lista se corría de lado */
   :is(.tb-p1.tb-cabe, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) :focus-visible, :is(.tb-d-tira, .tb-d-matriz) :is(.tb-mapa-y, .tb-bloques, .tb-plegada .tb-resumen) :focus-visible { outline-offset: -3px; } /* por fuera, la caja recorta el marco */
