@@ -54,7 +54,7 @@ def test_la_primera_vez_abre_con_lo_que_suma_desde_noviembre_y_cada_boton_cambia
     agua, dengue = _numero(page, "agua"), _numero(page, "dengue")
     expect(page.get_by_role("button", name="Desde el 1 nov")).to_have_attribute("aria-pressed", "true")
     expect(dengue.locator(TOTAL)).to_have_text("126.000")  # 10 + 11 + … + 18
-    expect(dengue.locator(".tb-linea1")).to_have_text(re.compile(r"^(Parte de 2026: nov–|Desde 1 nov al )\d+ [a-z]+$"))
+    expect(dengue.locator(".tb-linea1")).to_have_text(re.compile(r"^1 nov–\d+ [a-z]+(, parte de 2026)?$"))
     expect(agua.locator("> b")).to_have_text("2520")
     expect(_numero(page, "lluvia").locator("> b")).to_have_text("44")
     expect(_numero(page, "lluvia")).to_contain_text("con aviso rojo")

@@ -50,4 +50,4 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 | T884 | Cada departamento cuenta entero en la región natural de su capital | Piura cuenta en la costa aunque tenga sierra |
 | T885 | Una sola línea corta por número; «En rojo:» sale de las tarjetas | Para saber la fuente o el corte hay que tocar. En la sala, donde nadie toca, un rojo que es solo de algunos departamentos se ve en el mapa y no en la tarjeta |
 | T886 | En una pantalla angosta, el recuadro se abre solo al tocar, y no al pasar por encima | Con la letra muy grande hace falta un toque más |
-| T887 | Cada acumulado de dengue dice hasta qué lectura llega, y el de noviembre, que es parte del año: «Acumulado 2026 al 30 dic» y «Parte de 2026: nov–30 dic». En enero deja de decirlo, porque la cuenta del año empieza de nuevo | En el modo sala esa línea no se ve |
+| T887 | Cada acumulado de dengue dice hasta qué lectura llega, y el de noviembre, que es parte del año: «Acumulado 2026 al 30 dic» y «1 nov–30 dic, parte de 2026». En enero deja de decirlo, porque la cuenta del año empieza de nuevo | En el modo sala esa línea no se ve |

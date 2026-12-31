@@ -60,7 +60,7 @@ test('el dengue dice en su tarjeta cuántos casos y cuántos murieron; cuánto c
     assert.deepEqual([x.grande, x.acumulado, x.enSemana], ['800', '1 nov–19 dic', '13–19 dic: 150'], id);
     assert.ok(/800|1 nov–19 dic/.test(abierto) && abierto.includes('150'), `${id}: ${abierto}`);
   }
-  assert.match(seVe(tarjeta(t, AHORA)), /800 casos de dengue Desde 1 nov al \d+ [a-z]+ 7 fallecidos por dengue/);
+  assert.match(seVe(tarjeta(t, AHORA)), /800 casos de dengue 1 nov–\d+ [a-z]+ 7 fallecidos por dengue/);
 });
 
 test('la afectación se lee al tocar los fallecidos: damnificados y afectados, por lluvias y por huaicos', () => {

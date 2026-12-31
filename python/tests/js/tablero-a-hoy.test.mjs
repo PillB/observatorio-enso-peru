@@ -50,14 +50,14 @@ test('sin el total de hoy, o si se quedó atrás, suma las semanas de su histori
 const lineas = (l, periodo) => { const f = filasDe(l), [t] = conPeriodo(conSemaforo(cincoTemas(f), f), f, periodo); return Object.fromEntries(t.numeros.map((x) => [x.id, lineaDe(x)])); };
 test('cada dengue dice de qué periodo es, y nada más', () => {
   const anio = fila('dengue-casos', 216741, { nombre: 'Casos de dengue de 2026, hasta el 29/12' });
-  assert.deepEqual(['hoy', 'temporada', 'mes', 'semana'].map((p) => lineas([SE(), TOTAL(), anio], p)), [['Parte de 2026: nov–29 dic'], ['Parte de 2026: nov–29 dic'], ['En las últimas 4 semanas'], ['En la última semana']].map(([dengue]) => ({ 'dengue-anio': 'Acumulado 2026 al 29 dic', dengue })));
+  assert.deepEqual(['hoy', 'temporada', 'mes', 'semana'].map((p) => lineas([SE(), TOTAL(), anio], p)), [['1 nov–29 dic, parte de 2026'], ['1 nov–29 dic, parte de 2026'], ['En las últimas 4 semanas'], ['En la última semana']].map(([dengue]) => ({ 'dengue-anio': 'Acumulado 2026 al 29 dic', dengue })));
   assert.equal(lineas([SE({ serie: undefined })], 'hoy').dengue, 'En la última semana', 'sin su total no dice que va desde noviembre');
 });
 
 test('en enero la cuenta del año empieza de nuevo: lo que va desde noviembre ya no es parte de ella', () => {
   const l = [SE(), TOTAL({ nombre: 'Casos de dengue del 01/11 al 04/01, confirmados y probables: puede subir', datosHasta: '2027-01-04T13:00:00Z' }), fila('dengue-casos', 900, { nombre: 'Casos de dengue de 2027, hasta el 04/01', datosHasta: '2027-01-04T13:00:00Z' })];
   const f = filasDe(l, Date.parse('2027-01-04T17:00:00Z')), [anio, nov] = conSemaforo(cincoTemas(f), f)[0].numeros;
-  assert.deepEqual([lineaDe(anio), lineaDe(nov)], ['Acumulado 2027 al 4 ene', 'Desde 1 nov al 4 ene']);
+  assert.deepEqual([lineaDe(anio), lineaDe(nov)], ['Acumulado 2027 al 4 ene', '1 nov–4 ene']);
   assert.doesNotMatch(anio.largo, /son parte/);
 });
 

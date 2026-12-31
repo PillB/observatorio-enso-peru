@@ -12,7 +12,7 @@ const al = (iso) => (iso ? ` al ${fechaCorta(diaLima(Date.parse(iso)))}` : '');
 const hastaDonde = ({ atraso = 0, completo }) => (atraso > 1 ? `, hasta el ${fechaCorta(completo)}` : '');
 const desdeNov = ({ tramo, suma }) => (tramo ? tramo.periodo === 'temporada' && !tramo.parcial : Boolean(suma));
 /** El dengue desde noviembre va al lado del de todo el año: dice que está dentro, para que nadie los sume. */
-const cuandoNov = ({ conCorte, parteDe }) => (!conCorte ? DESDE_NOV : parteDe ? `parte de ${parteDe}: nov` : 'desde 1 nov');
+const cuandoNov = (x) => (diceCorte(x) ? '1 nov' : DESDE_NOV);
 function delPeriodo(x) {
   const { tramo, minimo } = x;
   const cuando = tramo.parcial ? `desde el ${fechaCorta(tramo.desde)}` : desdeNov(x) ? cuandoNov(x) : PERIODO[tramo.periodo];
@@ -30,9 +30,11 @@ const QUIEN = [[(x) => x.linea1, (x) => x.linea1], [(x) => !x.hay, (x) => x.extr
 /** Un acumulado dice hasta qué lectura llega: sube cada día, y sin su corte dos pantallas distintas parecen contradecirse. */
 const sirveElCorte = (x) => x.conCorte && x.hay && !x.viejo && Boolean(x.hora);
 const esAcumulado = (x) => Boolean(x.linea1) || (desdeNov(x) && !(x.tramo?.atraso > 1));
+const diceCorte = (x) => sirveElCorte(x) && esAcumulado(x);
 function corteDe(x) {
-  if (!sirveElCorte(x) || !esAcumulado(x)) return '';
-  return `${!x.linea1 && x.parteDe ? '–' : ' al '}${fechaCorta(diaLima(Date.parse(x.hora)))}`;
+  if (!diceCorte(x)) return '';
+  const dia = fechaCorta(diaLima(Date.parse(x.hora)));
+  return x.linea1 ? ` al ${dia}` : `–${dia}${x.parteDe ? `, parte de ${x.parteDe}` : ''}`;
 }
 /** Lo que eligió la persona no tiene una línea propia: la suya. */
 export function lineaDe(x) {
