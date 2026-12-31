@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
+import shutil
 from datetime import date
 from html import escape
 
@@ -15,7 +17,7 @@ import jsonschema
 import pytest
 from enso.tablero import ext_abasto, ext_minem, externo
 from enso.tablero.ext_base import FuenteCaida, desde_iso, pedir_de
-from tests.test_tablero_crisis import AHORA, _ctx, _norma
+from tests.test_tablero_crisis import AHORA, _crudo, _ctx, _norma
 from tests.test_tablero_externo import CONTRATO, FIXTURES, contexto
 from tools import deriva_tablero
 
@@ -91,70 +93,20 @@ def test_una_serie_va_hasta_ayer_y_no_pasa_de_ocho_semanas():
     assert (serie["desde"], len(serie["valores"])) == ("2026-10-30", 56)  # en Lima era el 25 de diciembre: el último es el 24
 
 
-def test_en_setiembre_se_ven_la_de_todo_el_pais_y_la_terminada_un_dia_antes():
-    ctx = _ctx()
-    ext_minem.emergencias(ctx)
-    normas = [n for n in ctx.capas["minem-normas"] if n["hora"] <= desde_iso("2026-09-05T00:00:00Z")]
-    dias = ext_abasto.por_dia(normas, date(2026, 9, 5))
-    assert dias["gas-natural"]["desde"] == "2026-08-18"  # antes de la primera norma no se sabe
-    # 18 al 26 de agosto: tres; la 140 sale el 28 «con eficacia a partir del 27»; del 31 al 2 de setiembre, los 25
-    assert dias["gas-natural"]["valores"] == [3] * 9 + [0] * 4 + [25] * 3 + [0] * 2
-    assert dias["glp"]["valores"] == [0] * 3 + [5] * 15
-
-
 def test_las_preventivas_no_suben_la_cuenta():
     p = productos(arma()[0])
     assert set(p["combustibles"]["dias"]["valores"]) == set(p["glp"]["dias"]["valores"]) == {0}
 
 
-def test_una_norma_que_nombra_dos_productos_va_en_los_dos():
-    ahora = desde_iso("2026-12-20T00:00:00Z")
-    p = {x["id"]: x["abiertas"] for x in ext_abasto.por_producto([_norma(18, "Declarar en emergencia el suministro de combustibles líquidos y GLP en Loreto")], ahora)}
-    assert [len(p[k]) for k in ext_abasto.PRODUCTOS] == [1, 1, 0, 0]
-    assert p["glp"][0]["causa"] is None  # no la dice: no se inventa
-
-
-def test_todo_producto_que_reconoce_el_lector_de_normas_tiene_su_lugar():
-    assert {nombre for _, nombre in ext_minem._PRODUCTOS} == set(ext_abasto._PRODUCTO)
-    assert set(ext_abasto._PRODUCTO.values()) == set(ext_abasto.PRODUCTOS) == set(ext_abasto._NOMBRA)
-
-
-@pytest.mark.parametrize("texto, dia", [
-    ("a partir del 20 de diciembre de 2026", 20), ("a partir del 20 de Diciembre 2026", 20), ("a partir del día siguiente", 18),
-    ("a partir del 31 de febrero de 2026", 18), ("a partir del 20 de diciembre de 2062", 18), ("a partir del 20 de brumario de 2026", 18)])
-def test_desde_que_dia_rige(texto, dia):
-    assert ext_abasto.rige_desde(_norma(18, f"Declarar en emergencia el suministro de GLP en Piura {texto}")) == date(2026, 12, dia)
-
-
-def test_una_anunciada_se_ve_pero_todavia_no_rige():
-    normas = [_norma(18, "Declarar en emergencia el suministro de GLP en Piura a partir del 22 de diciembre de 2026")]
-    def glp(ahora):
-        return ext_abasto.por_producto(normas, desde_iso(ahora))[1]
-    assert [glp(f"2026-12-{d}T12:00:00Z")["abiertas"][0]["rige"] for d in (21, 22)] == [False, True]
-    assert glp("2026-12-24T12:00:00Z")["dias"]["valores"] == [0, 0, 0, 0, 1, 1]
-
-
-def test_si_una_no_dice_el_lugar_ese_dia_no_se_sabe_en_cuantos():
-    normas = [_norma(18, "Declarar en emergencia el suministro de gas natural de la Concesión Norte")]
-    gas = ext_abasto.por_producto(normas, desde_iso("2026-12-20T12:00:00Z"))[2]
-    assert gas["abiertas"][0]["lugares"] is None and gas["dias"]["valores"] == [None, None]
-
-
-DECLARA, TERMINA = "Declarar en emergencia el suministro de GLP", "Disponer la terminación de la declaratoria de emergencia del suministro de GLP"
-
-
-@pytest.mark.parametrize("normas, sabidas", [
-    ([(10, f"{DECLARA} en Piura"), (15, f"{TERMINA} en Piura")], []),
-    ([(10, f"{DECLARA} en Piura"), (15, TERMINA)], []),  # sin lugar, termina la única que hay
-    ([(15, f"{TERMINA} en Piura")], [None]),
-    ([(10, f"{DECLARA} en Ica"), (15, f"{TERMINA} en Piura")], [None]),
-    ([(8, f"{DECLARA} en Piura"), (10, f"{TERMINA} en Piura"), (15, f"{TERMINA} en Piura")], [date(2026, 12, 10)])])
-def test_que_terminaciones_no_tienen_comienzo(normas, sabidas):
-    assert [d for _, _, d in ext_abasto.sin_comienzo([_norma(*n) for n in reversed(normas)])] == sabidas
+def test_en_dos_emergencias_solo_dice_la_causa_de_la_que_la_da():
+    dice = {17: "ante el cierre de puertos por oleajes anómalos", 18: "ante la situación"}
+    normas = [_norma(d, f"Declarar en emergencia el suministro de GLP en {donde} {dice[d]}") for d, donde in ((18, "Piura"), (17, "Ica"))]
+    glp = ext_abasto.por_producto(normas, desde_iso("2026-12-20T00:00:00Z"))[1]
+    assert [n["causa"] for n in glp["abiertas"]] == [None, "Puertos cerrados por oleaje"]
 
 
 def test_la_norma_que_falta_se_avisa_con_su_nombre_y_solo_una_semana():
-    assert [m for _, m in arma()[1]] == ["la búsqueda del MINEM trae la norma que termina una emergencia y no la que la empezó: 221-2026-MINEM/DGH"]
+    assert [m for _, m in arma()[1]] == ["una norma del MINEM cambia una emergencia que la búsqueda no mostró empezar: 221-2026-MINEM/DGH"]
     assert arma(ahora="2026-12-29T00:00:00Z")[1] == []
 
 
@@ -169,6 +121,13 @@ def test_la_norma_que_falta_se_avisa_con_su_nombre_y_solo_una_semana():
     ("Osinergmin publica 16 conjuntos de datos abiertos sobre energía", ()),
     ("Osinergmin intensifica fiscalización de la infraestructura eléctrica, de hidrocarburos y minera ante la llegada del FEN", ()),
     ("Osinergmin supervisa abastecimiento de gas licuado y gas natural en Ica", ("glp", "gas-natural")),
+    ("Osinergmin supervisa restablecimiento del suministro eléctrico en Piura", ("electricidad",)),
+    ("Osinergmin exige a Enosa reponer el servicio eléctrico", ("electricidad",)),
+    ("Interrupción del suministro de energía en Ica", ("electricidad",)),
+    ("Aseguran suministro de luz en Piura", ("electricidad",)),
+    ("Osinergmin garantiza suministro de petróleo", ("combustibles",)),
+    ("Desabastecimiento de gas en Arequipa", ("glp", "gas-natural")),  # «gas» a secas: puede ser cualquiera
+    ("Osinergmin sanciona a empresa por suministro de combustible adulterado", ()),
 ])
 def test_de_que_producto_habla_una_nota(titulo, de):
     assert ext_abasto.habla_de(titulo) == de
@@ -184,6 +143,32 @@ def test_las_notas_van_con_su_titulo_sin_cambiar_y_solo_dos_semanas():
     notas = arma()[0]["notas"]
     assert [(n["entidad"], n["titulo"], n["productos"]) for n in notas["lista"]] == [("MINEM", SISTEMA, ["electricidad"]), ("OSINERGMIN", CINCO, ["glp"])]
     assert notas["motivo"] is None
+
+
+def _suya(titulo: str, cuando: str, texto: str = "En Lima.") -> str:
+    return _rss("osinergmin", (titulo, texto, cuando))
+
+
+@pytest.mark.parametrize("cuando, sale", [("Fri, 25 Dec 2026 20:00:00 -0500", 0), ("Fri, 25 Dec 2026 19:00:00 -0500", 1),  # en Lima son las 19:30 del 25
+                                          ("Fri, 11 Dec 2026 20:00:00 -0500", 1), ("Fri, 11 Dec 2026 19:00:00 -0500", 0)])
+def test_una_nota_sale_desde_su_hora_y_por_catorce_dias(cuando, sale):
+    notas = arma({OSI: _suya(CINCO, cuando), MIN: _suya(CINCO, cuando).replace("/osinergmin/", "/minem/")})[0]["notas"]
+    assert len(notas["lista"]) == 2 * sale
+
+
+def test_de_ocho_notas_salen_las_seis_mas_nuevas_y_se_dice_cuantas_no():
+    ocho = [(f"Osinergmin supervisa abastecimiento de GLP, parte {k}", "En Lima.", f"Mon, 21 Dec 2026 {k + 8:02}:00:00 -0500") for k in range(8)]
+    notas = arma({OSI: _rss("osinergmin", *ocho, (BALONES, "", "Tue, 22 Dec 2026 08:00:00 -0500")), MIN: _rss("minem", ("Otra cosa", "En Lima.", "Tue, 22 Dec 2026 08:00:00 -0500"))})[0]["notas"]
+    assert [n["titulo"][-1] for n in notas["lista"]] == list("765432")
+    assert notas["otras"] == 4  # dos de GLP que no entran, la de los balones y la del MINEM
+
+
+def test_una_lectura_a_medias_no_borra_la_ultima_completa():
+    estado: dict = {}
+    completa = arma(estado=estado)[0]["notas"]
+    arma(ahora="2026-12-26T01:30:00Z", estado=estado, caidas=[OSI])
+    luego = arma(ahora="2026-12-26T02:30:00Z", estado=estado, caidas=[OSI, MIN])[0]["notas"]
+    assert (luego["lista"], luego["hasta"]) == (completa["lista"], AHORA)
 
 
 def test_leer_y_no_hallar_ninguna_es_una_lista_vacia():
@@ -210,6 +195,96 @@ def test_si_nada_responde_queda_lo_ultimo_leido_con_su_hora_y_a_las_72_horas_no_
         assert (luego[parte]["lista"], luego[parte]["hasta"]) == (antes[parte]["lista"], AHORA) and luego[parte]["motivo"]
     pasado = arma(ahora="2026-12-29T01:30:00Z", estado=estado, caidas=todo)[0]
     assert [pasado[k]["lista"] for k in ("emergencias", "notas")] == [None, None]
+
+
+def _entrada(crudo: str, cual: str) -> str:
+    return next(i for i in re.findall(r"<item>.*?</item>", crudo, re.S) if cual in i)
+
+
+def _rota(campo: str, valor: str) -> str:
+    """Las normas archivadas, con un campo de la 040 (gas natural, 24 de diciembre) cambiado."""
+    crudo = _crudo("minem-emergencias.xml")
+    suya = _entrada(crudo, "040-2026")
+    return crudo.replace(suya, re.sub(rf"<{campo}>.*?</{campo}>", f"<{campo}>{valor}</{campo}>", suya, flags=re.S))
+
+
+def _sin(*cuales: str) -> str:
+    crudo = _crudo("minem-emergencias.xml")
+    for cual in cuales:
+        crudo = crudo.replace(_entrada(crudo, cual), "")
+    return crudo
+
+
+@pytest.mark.parametrize("titulo", ["", "R" * 90])
+def test_una_norma_con_el_titulo_roto_se_llama_como_dice_su_direccion_y_el_documento_sale(tmp_path, titulo):
+    from tests.test_tablero_externo import corre, por_id, validar
+    copia = tmp_path / "fuentes"
+    shutil.copytree(FIXTURES, copia)
+    (copia / "minem-emergencias.xml.gz").write_bytes(gzip.compress(_rota("title", titulo).encode()))
+    salida, doc = corre(tmp_path, copia)
+    assert salida == 0 and validar.validar("externo", doc) == []
+    gas = por_id(doc)[ext_abasto.FILA]["abasto"]["emergencias"]["lista"][2]
+    assert [n["norma"] for n in gas["abiertas"]] == ["040-2026-MINEM-VMH"]
+
+
+def test_lo_que_no_cumple_el_contrato_no_llega_al_documento_y_se_dice_donde(monkeypatch):
+    monkeypatch.setattr(ext_abasto, "nombre_de", lambda n: "")
+    ctx = _ctx(NOTAS)
+    filas = externo.lee_fuente(ext_minem.MINEM, ext_minem.emergencias, ctx)[1]
+    ((codigo, dicho),) = ext_abasto.agrega(ctx, filas)
+    assert codigo == "tablero-lector-roto" and "emergencias/lista/0/abiertas/0/norma" in dicho
+    assert "abasto" not in filas[0] and filas[0]["valor"] == 2
+
+
+@pytest.mark.parametrize("campo, valor", [("description", ""), ("pubDate", "ayer"), ("pubDate", "Thu, 24 Dec 2062 00:00:00 -0500")])
+def test_la_primera_vez_que_llega_una_norma_rota_no_se_dice_que_no_hay_nada(campo, valor):
+    abasto, avisos = arma({"minem-emergencias.xml": _rota(campo, valor)})
+    assert abasto["emergencias"]["motivo"] == "no se entiende lo que dice una norma del MINEM: 040-2026-MINEM-VMH"
+    assert "una norma del MINEM no se entiende: 040-2026-MINEM-VMH" in [m for _, m in avisos]
+
+
+def test_desde_la_norma_sin_texto_ningun_cero_se_da_por_cierto():
+    p = productos(arma({"minem-emergencias.xml": _rota("description", "")})[0])
+    assert [en(p[k], "2026-12-23") for k in p] == [0, 0, 0, 0] and [en(p[k], "2026-12-24") for k in p] == [None] * 4
+
+
+@pytest.mark.parametrize("roto", [_rota("description", ""), _rota("title", ""), _rota("pubDate", "ayer"), _sin("040-2026"), _sin("040-2026", "221-2026", "209-2026")])
+def test_una_norma_que_ya_se_leyo_no_se_pierde_si_hoy_llega_rota_o_no_llega(roto):
+    """La emergencia del gas natural sigue abierta en los dos sitios que la cuentan."""
+    estado: dict = {}
+    antes = arma(estado=estado)[0]["emergencias"]["lista"]
+    estado = json.loads(json.dumps(estado))  # como la guarda el robot entre dos corridas
+    luego = arma({"minem-emergencias.xml": roto}, ahora="2026-12-26T01:30:00Z", estado=estado)[0]["emergencias"]
+    assert (luego["lista"], luego["motivo"]) == (antes, None)
+
+
+def _lee(estado: dict, ahora: str, crudo: str | None = None):
+    ctx = _ctx({"minem-emergencias.xml": crudo} if crudo else None, ahora)
+    ctx.estado = estado
+    lectura = ext_minem.emergencias(ctx)
+    return lectura.indicadores[0]["valor"], [m for _, m in lectura.avisos if "dejó de traer" in m]
+
+
+def test_la_busqueda_que_deja_de_traer_normas_nuevas_se_avisa_y_la_cuenta_del_pais_no_baja():
+    estado: dict = {}
+    assert _lee(estado, AHORA) == (2, [])
+    assert _lee(estado, "2026-12-26T01:30:00Z", _sin("040-2026")) == (2, ["la búsqueda del MINEM dejó de traer normas que ya se leyeron: 040-2026-MINEM-VMH"])
+    assert _lee(estado, "2027-01-03T01:30:00Z", _sin("040-2026")) == (2, [])  # a la semana ya se dijo
+
+
+def test_la_mas_vieja_que_ya_no_cabe_en_la_busqueda_se_guarda_sin_aviso():
+    estado: dict = {}
+    _lee(estado, AHORA)
+    assert _lee(estado, "2026-12-26T01:30:00Z", _sin("8742366-026-2026")) == (2, [])
+    assert "8742366" in estado[ext_minem.MEMORIA]["normas"]
+
+
+def test_si_la_busqueda_no_responde_un_plazo_que_vence_igual_se_cierra():
+    estado: dict = {}
+    corta = _rss("minem", ("050-2026-MINEM/DM", "Declarar en emergencia el suministro de GLP en Piura por tres (3) días", "Fri, 25 Dec 2026 08:00:00 -0500")).replace("noticias", "normas-legales")
+    assert [n["hasta"] for n in productos(arma({"minem-emergencias.xml": corta}, estado=estado)[0])["glp"]["abiertas"]] == ["2026-12-27"]
+    luego = arma(ahora="2026-12-28T12:00:00Z", estado=estado, caidas=["minem-emergencias.xml"])[0]["emergencias"]
+    assert luego["lista"][1]["abiertas"] == [] and luego["motivo"] == "no llegaron las normas del MINEM"
 
 
 def test_un_error_del_agregado_no_toca_la_cuenta_de_emergencias_y_se_registra(monkeypatch):

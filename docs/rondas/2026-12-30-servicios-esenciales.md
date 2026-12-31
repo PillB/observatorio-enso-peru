@@ -12,6 +12,9 @@
 | R5 | El lector, el contrato y su lugar en la corrida | `test_tablero_abasto.py` |
 | R6 | Simular la fuente mostró una falla callada en `ext_gobpe`, que usan cinco lectores: si gob.pe renombraba el texto de sus entradas, el MINEM parecía no tener ninguna emergencia. Se corrigió ahí, para los cinco | `test_si_una_respuesta_cambia_de_forma_no_se_calla` |
 | R7 | Trece daños a propósito en el código: los trece hacen fallar alguna prueba, y la copia sin tocar pasa. Tres funciones pasaban el techo de 10 y se dividieron | `test_en_setiembre_se_ven_la_de_todo_el_pais_y_la_terminada_un_dia_antes`, entre otras |
+| R7, segunda vuelta | Otra revisión halló cinco fallas ciertas: un título roto de una norma detenía el documento entero; una ampliación movía el primer día; la lista y las barras no coincidían; terminar un producto cerraba los dos, y una norma que dejaba de llegar daba cero. La causa común era leer las fechas en dos lugares: ahora salen de uno, `ext_abasto_plazos.py` | `test_la_lista_y_la_serie_dicen_lo_mismo`, `test_una_norma_con_el_titulo_roto_se_llama_como_dice_su_direccion_y_el_documento_sale` |
+| R7, la misma falla en otro lugar | «Emergencias abiertas», que ya está publicada, también bajaba si la búsqueda dejaba de traer una norma. La memoria va en `ext_minem` y sirve a las dos | `test_la_busqueda_que_deja_de_traer_normas_nuevas_se_avisa_y_la_cuenta_del_pais_no_baja` |
+| R7, daños a propósito | 39 en el código nuevo, con los seis que esa revisión vio pasar sin falla: los 39 hacen fallar alguna prueba | `test_una_nota_sale_desde_su_hora_y_por_catorce_dias`, `test_de_ocho_notas_salen_las_seis_mas_nuevas_y_se_dice_cuantas_no` |
 | R8 | Las fuentes, la maqueta y lo que no se pudo comprobar, en `docs/tablero/servicios-esenciales.md` | Sin prueba: es documentación |
 
 ## Qué se eligió y qué cuesta
@@ -24,5 +27,8 @@
 | T913 | La causa se reconoce con dos frases conocidas, las cisternas y los puertos cerrados | Otras causas saldrán sin decir hasta agregarlas |
 | T914 | De las notas se muestra el título, sin decidir si es escasez | La persona tiene que leerlo |
 | T915 | Dos pedidos más a gob.pe en cada corrida | Unos segundos. Si no hay tiempo, se dice qué faltó |
+| T916 | Una norma leída se guarda un año, aunque la búsqueda ya no la traiga | Unos 16 kB más en la memoria del robot. Si el MINEM borrara una por error suyo, seguiría contando hasta que otra la termine |
+| T917 | Una norma que no se entiende quita los ceros de todos los productos desde ese día | Una norma sin texto que no trata de esto también los quita, hasta que llegue con su texto |
+| T918 | El bloque se comprueba contra su contrato antes de ponerlo en el documento | Si no cumple, la corrida sale sin él y el registro dice dónde falló |
 
 **Queda.** Acordar el lugar de la vista. Y una norma que sale un día y rige al siguiente todavía cuenta desde que sale en la cifra «Emergencias abiertas» que ya existe: aquí no se tocó.

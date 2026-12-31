@@ -25,231 +25,168 @@ Va en la fila ``combustible:PE``, que ya existe, sin agregar otra::
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import date, datetime, timedelta
-from typing import Iterable, Optional
+from functools import lru_cache
+from pathlib import Path
+from typing import Optional
 
 from ..textnorm import fold
 from . import ext_minem
-from .ext_base import LIMA, Contexto, FuenteCaida, desde_iso, departamentos, horas, iso
+from .ext_abasto_plazos import PRODUCTOS, Cuenta, Plazo, cuenta, dia_de, en_un_dia, nombre_de
+from .ext_base import Contexto, FuenteCaida, departamentos, desde_iso, horas, iso
 from .ext_gobpe import busqueda, entradas
 
 FILA = "combustible:PE"
-PRODUCTOS = {"combustibles": "Combustibles líquidos", "glp": "GLP", "gas-natural": "Gas natural", "electricidad": "Electricidad"}
-#: Cómo llama ``ext_minem`` a lo que nombra la norma → el producto. El diésel y las gasolinas son combustibles líquidos.
-_PRODUCTO = {"gas natural": "gas-natural", "GLP": "glp", "combustibles": "combustibles", "diésel": "combustibles", "gasohol": "combustibles",
-             "gasolina": "combustibles", "electricidad": "electricidad"}
-#: Una norma que cubre más de lo que dice su resumen en la búsqueda. La R. M. 490-2026 declara la emergencia de combustibles líquidos y GLP.
-_CUBRE = {"8840724-490-2026-minem-dm": ("combustibles", "glp")}
-#: Las que rigen en todo el país por lo que El Niño pueda causar, y no porque falte algo.
-_PREVENTIVAS = frozenset(("8840724-490-2026-minem-dm", "8978220-034-2026-em"))
+CONTRATO = Path(__file__).resolve().parents[3] / "docs/tablero/contrato/externo.schema.json"
 EL_NINO = "Prevención ante El Niño 2026-2027"
 _CAUSAS = ((re.compile(r"\btransito de (?:los )?camiones cisternas?\b"), "Los camiones cisterna no pueden pasar"),
            (re.compile(r"\b(?:oleajes?|cierre de (?:los )?puertos?)\b"), "Puertos cerrados por oleaje"))
-_A_PARTIR = re.compile(r"\ba partir del (\d{1,2}) de ([a-z]+) (?:(?:de|del) )?(\d{4})")
-#: Más lejos que esto de su publicación, la fecha que trae la norma está mal escrita o es la de otra cosa.
-_LEJOS = timedelta(days=60)
 #: Ocho semanas, como las series diarias (``ext_serie.DIAS``).
 DIAS = 56
 
 ENTIDADES = {"osinergmin": "OSINERGMIN", "minem": "MINEM"}
 #: Pasadas dos semanas, una nota ya no dice cómo está el abastecimiento.
 DIAS_NOTA, NOTAS_A_LO_MAS = 14, 6
-_ABASTO = re.compile(r"\b(?:(?:des)?abastec\w+|suministr\w+|stocks?|existencias|inventarios?|escase\w+|racion\w+|desabastec\w+)\b")
-_NOMBRA = {"combustibles": re.compile(r"\b(?:combustibles?|gasolinas?|gasohol(?:es)?|diesel|hidrocarburos)\b"),
+_ABASTO = re.compile(r"\b(?:(?:des)?abastec\w+|suministr\w+|stocks?|existencias|inventarios?|escase\w+|racion\w+|(?:servicio|fluido) electrico)\b")
+#: El combustible adulterado o de contrabando es otro tema, aunque la nota diga «suministro».
+_OTRO_TEMA = re.compile(r"\b(?:adultera\w+|contrabando)\b")
+_SOLO_GAS = re.compile(r"\bgas\b")
+_NOMBRA = {"combustibles": re.compile(r"\b(?:combustibles?|gasolinas?|gasohol(?:es)?|diesel|hidrocarburos|petroleo)\b"),
            "glp": re.compile(r"\b(?:glp|gas licuado|balon(?:es)? de gas|gas domestico)\b"),
            "gas-natural": re.compile(r"\b(?:gas natural|gnv|gnl|gasoducto)\b"),
-           "electricidad": re.compile(r"\b(?:electricidad|energia electrica|sistema electrico)\b")}
+           "electricidad": re.compile(r"\b(?:electricidad|energia|luz|(?:sistema|suministro|servicio|fluido) electrico)\b")}
 #: Una nota que solo se llama «Comunicado» dice de qué trata en su primer párrafo.
 _SIN_TITULO = re.compile(r"^\W*comunicado\W*$")
-COMIENZO = 300
+COMIENZO, LARGO = 300, 400
 
 
 # --- Emergencias, por producto ---------------------------------------------------------------------------------------------
 
-def _clave(n: dict) -> str:
-    return n["enlace"].rsplit("/", 1)[-1]
-
-
-def productos_de(n: dict) -> tuple[str, ...]:
-    """Todos los productos que nombra: «combustibles líquidos y GLP» son dos, y ``ext_minem`` se queda con el primero."""
-    texto = fold(n["texto"]).lower()
-    nombra = {_PRODUCTO[nombre] for clave, nombre in ext_minem._PRODUCTOS if clave in texto}
-    return _CUBRE.get(_clave(n)) or tuple(p for p in PRODUCTOS if p in nombra)
-
-
-def causa_de(n: dict) -> Optional[str]:
-    if _clave(n) in _PREVENTIVAS:
+def causa_de(p: Plazo) -> Optional[str]:
+    if p.preventiva:
         return EL_NINO
-    texto = fold(n["texto"]).lower()
+    texto = fold(p.norma["texto"]).lower()
     return next((dice for patron, dice in _CAUSAS if patron.search(texto)), None)
 
 
-def _dia(hora: datetime) -> date:
-    return hora.astimezone(LIMA).date()
-
-
-def rige_desde(n: dict) -> date:
-    """El día en que la norma empieza a valer: el leído a mano, el que dice su resumen o, si no dice ninguno, el de su publicación."""
-    if rige := ext_minem._rige(n):
-        return rige[0]
-    sale, m = _dia(n["hora"]), _A_PARTIR.search(fold(n["texto"]).lower())
-    mes = m and next((k for k, x in enumerate(ext_minem._MESES, 1) if re.fullmatch(x, m[2])), None)
-    try:
-        dicho = date(int(m[3]), mes, int(m[1])) if mes else sale
-    except ValueError:  # «30 de febrero»
-        return sale
-    return dicho if abs(dicho - sale) <= _LEJOS else sale
-
-
-def _abierta(n: dict, ahora: datetime) -> dict:
-    """``desde`` es el día en que empezó a regir y ``hasta``, su último día, o ``null`` si dura hasta que otra norma la termine."""
-    desde = rige_desde(n)
-    vence = n["vence"] and _dia(n["vence"] - timedelta(seconds=1))
-    lugares = list(n["donde"]) or (None if ext_minem._sin_lugar(n) else ["PE"])
-    return {"norma": n["titulo"].rstrip("."), "enlace": n["enlace"], "desde": desde.isoformat(),
-            "hasta": vence and vence.isoformat(), "lugares": lugares, "causa": causa_de(n), "preventiva": _clave(n) in _PREVENTIVAS,
-            "rige": desde <= _dia(ahora)}
-
-
-def _empieza(dia: date) -> datetime:
-    return datetime.combine(dia, datetime.min.time(), LIMA)
-
-
-def _fin(dia: date) -> datetime:
-    return _empieza(dia + timedelta(days=1)) - timedelta(seconds=1)
-
-
-def _cuantos(abiertas: Iterable[dict], producto: str) -> Optional[int]:
-    """Cuántos departamentos distintos tenían ese producto en emergencia. ``None`` si una no dice un lugar que se reconozca."""
-    suyas = [n for n in abiertas if producto in productos_de(n) and _clave(n) not in _PREVENTIVAS]
-    if any(ext_minem._sin_lugar(n) for n in suyas):
+def _lugares(p: Plazo) -> Optional[list[str]]:
+    if p.lugares is None:
         return None
-    return len({d for n in suyas for d in n["donde"] or departamentos()})
+    return ["PE"] if p.lugares == frozenset(departamentos()) else sorted(p.lugares)
 
 
-def _hace(n: dict) -> str:
-    """Qué hace la norma con una emergencia: la declara (o la amplía), la termina o nada."""
-    t = fold(n["texto"]).lower()
-    if ext_minem._TERMINA.search(t):
-        return "termina"
-    return "declara" if ext_minem._DECLARA.search(t) or ext_minem._AMPLIA.search(t) else ""
+def _abierta(p: Plazo, hoy: date) -> dict:
+    return {"norma": nombre_de(p.norma), "enlace": p.norma["enlace"], "desde": p.desde and p.desde.isoformat(), "hasta": p.hasta and p.hasta.isoformat(),
+            "lugares": _lugares(p), "causa": causa_de(p), "preventiva": p.preventiva, "rige": p.visto <= hoy}
 
 
-def _de_que(n: dict) -> tuple[Optional[str], tuple[str, ...]]:
-    nombre = ext_minem._producto(fold(n["texto"]).lower())
-    return nombre and _PRODUCTO[nombre], ext_minem._lugares(n["texto"])
+def por_dia(c: Cuenta, desde: date, hoy: date) -> dict[str, dict]:
+    """Cada producto, día por día hasta ayer. ``desde``: el primer día que cubren las normas leídas. De antes no se sabe."""
+    primero = max(hoy - timedelta(days=DIAS), desde)
+    dias = [primero + timedelta(days=k) for k in range((hoy - primero).days)]
+    return {p: {"desde": primero.isoformat(), "dias": 1, "valores": [en_un_dia(c, p, d) for d in dias]} for p in PRODUCTOS} if dias else {}
 
 
-def _la_misma(una: tuple, otra: tuple) -> bool:
-    """¿Hablan de la misma emergencia? La que no dice el lugar puede ser cualquiera de su producto."""
-    return una == otra or una[0] == otra[0] and not (una[1] and otra[1])
-
-
-def sin_comienzo(normas: list[dict]) -> list[tuple[dict, str, Optional[date]]]:
-    """Las normas que terminan una emergencia que la búsqueda nunca mostró empezar: (la norma, su producto, el último día en que sí se sabía)."""
-    out, ultimo, abiertas = [], {}, set()
-    for n in (n for n in sorted(reversed(normas), key=lambda n: n["hora"]) if _hace(n)):
-        clave = _de_que(n)
-        suyas = {k for k in abiertas if _la_misma(k, clave)}
-        if _hace(n) == "declara":
-            abiertas.add(clave)
-        elif clave[0] and not suyas:
-            out.append((n, clave[0], ultimo.get(clave)))
-        else:
-            abiertas -= suyas
-        ultimo[clave] = _dia(n["hora"])
-    return out
-
-
-def _no_se_sabe(huerfanas: list[tuple[dict, str, Optional[date]]], producto: str, dia: date) -> bool:
-    """¿Ese día pudo haber una emergencia que la búsqueda no mostró? Entre lo último que se supo y la norma que la terminó."""
-    return any(p == producto and (not desde or dia > desde) and dia < _dia(n["hora"]) for n, p, desde in huerfanas)
-
-
-def _ese_dia(normas: list[dict], huerfanas: list, dia: date) -> dict[str, Optional[int]]:
-    """Cuántos departamentos tenían cada producto en emergencia al terminar el día, con las normas que ya regían."""
-    fin = _fin(dia)
-    abiertas = ext_minem.abiertas([n for n in normas if n["hora"] <= fin], fin)
-    cuantos = {p: _cuantos(abiertas, p) for p in PRODUCTOS}
-    return {p: None if n == 0 and _no_se_sabe(huerfanas, p, dia) else n for p, n in cuantos.items()}
-
-
-def por_dia(normas: list[dict], hoy: date) -> dict[str, dict]:
-    """Cada producto, día por día hasta ayer. Empieza donde empieza la búsqueda: de antes no se sabe."""
-    desde = max(hoy - timedelta(days=DIAS), min(_dia(n["hora"]) for n in normas))
-    suyas = [{**n, "hora": _empieza(rige_desde(n))} for n in normas if _hace(n)]  # el resto no cambia ninguna
-    huerfanas = sin_comienzo(suyas)
-    dias = [_ese_dia(suyas, huerfanas, desde + timedelta(days=k)) for k in range((hoy - desde).days)]
-    return {p: {"desde": desde.isoformat(), "dias": 1, "valores": [d[p] for d in dias]} for p in PRODUCTOS} if dias else {}
-
-
-def por_producto(normas: list[dict], ahora: datetime) -> list[dict]:
-    abiertas, dias = ext_minem.abiertas(normas, ahora), por_dia(normas, _dia(ahora))
-    return [{"id": p, "nombre": nombre, "abiertas": [_abierta(n, ahora) for n in abiertas if p in productos_de(n)], "dias": dias.get(p)}
-            for p, nombre in PRODUCTOS.items()]
+def por_producto(normas: list[dict], ahora: datetime, leido: Optional[datetime] = None) -> list[dict]:
+    """``leido``: cuándo se leyeron, si no fue ahora. Un plazo que venció después ya no sale, y la serie llega hasta donde se sabía."""
+    c, hoy = cuenta(normas), dia_de(ahora)
+    dias = por_dia(c, min(dia_de(n["hora"]) for n in normas), dia_de(leido or ahora))
+    abiertas = sorted((p for p in c.plazos if p.hasta is None or p.hasta >= hoy), key=lambda p: p.visto, reverse=True)
+    return [{"id": k, "nombre": nombre, "abiertas": [_abierta(p, hoy) for p in abiertas if p.producto == k], "dias": dias.get(k)}
+            for k, nombre in PRODUCTOS.items()]
 
 
 # --- Notas -----------------------------------------------------------------------------------------------------------------
+
+def _de_que(t: str) -> tuple[str, ...]:
+    """«Gas» a secas puede ser cualquiera de los dos: va en ambos, con su título a la vista."""
+    return tuple(p for p, patron in _NOMBRA.items() if patron.search(t)) or (("glp", "gas-natural") if _SOLO_GAS.search(t) else ())
+
 
 def habla_de(titulo: str, texto: str = "") -> tuple[str, ...]:
     """Los productos de los que una nota dice algo sobre su abastecimiento, o ninguno. Manda el título: el resto recuerda otras cosas."""
     t = fold(titulo).lower()
     t = fold(texto[:COMIENZO]).lower() if _SIN_TITULO.search(t) else t
-    return tuple(p for p, patron in _NOMBRA.items() if patron.search(t)) if _ABASTO.search(t) else ()
+    return _de_que(t) if _ABASTO.search(t) and not _OTRO_TEMA.search(t) else ()
 
 
 def _nota(n: dict, entidad: str) -> dict:
-    return {"titulo": n["titulo"], "entidad": entidad, "enlace": n["enlace"], "hora": iso(n["hora"]), "productos": list(habla_de(n["titulo"], n["texto"])),
+    return {"titulo": n["titulo"][:LARGO], "entidad": entidad, "enlace": n["enlace"], "hora": iso(n["hora"]), "productos": list(habla_de(n["titulo"], n["texto"])),
             "lugares": list(ext_minem._lugares(n["titulo"]))}
 
 
-def lee_notas(ctx: Contexto) -> tuple[list[dict], list[str]]:
-    """(las notas de las dos últimas semanas, la más nueva primero; de qué entidades faltan y por qué)."""
+def lee_notas(ctx: Contexto) -> tuple[dict, list[str]]:
+    """(``lista``, las notas de las dos últimas semanas, la más nueva primero, y ``otras``, cuántas de esos días no van en ella; de qué entidades faltan y por qué)."""
     desde, notas, faltan = ctx.ahora - timedelta(days=DIAS_NOTA), [], []
-    for clave, entidad in ENTIDADES.items():
+    for clave_, entidad in ENTIDADES.items():
         try:
-            suyas = entradas(ctx, f"abasto-notas-{clave}.xml", busqueda("noticias", clave, "abastecimiento"), clave)
+            suyas = entradas(ctx, f"abasto-notas-{clave_}.xml", busqueda("noticias", clave_, "abastecimiento"), clave_)
         except FuenteCaida as exc:
             faltan.append(f"{entidad} ({exc})")
             continue
-        notas += [_nota(n, entidad) for n in suyas if desde <= n["hora"] <= ctx.ahora and habla_de(n["titulo"], n["texto"])]
-    return sorted(notas, key=lambda n: n["hora"], reverse=True)[:NOTAS_A_LO_MAS], faltan
+        notas += [_nota(n, entidad) for n in suyas if desde <= n["hora"] <= ctx.ahora]
+    lista = sorted((n for n in notas if n["productos"]), key=lambda n: n["hora"], reverse=True)[:NOTAS_A_LO_MAS]
+    return {"lista": lista, "otras": len(notas) - len(lista)}, faltan
 
 
 # --- En la fila ------------------------------------------------------------------------------------------------------------
 
-def _o_lo_de_antes(memoria: dict, clave: str, ahora: datetime, motivo: str) -> dict:
-    """Lo último que se leyó, con su hora y por qué no hay algo más nuevo. Pasadas 72 horas ya no se muestra: ``null``, y no una lista vacía."""
-    antes = memoria.get(clave)
-    if antes and horas(ahora, desde_iso(antes["hasta"])) <= ext_minem.HORAS_LISTA:
-        return {"lista": antes["lista"], "hasta": antes["hasta"], "motivo": motivo}
-    return {"lista": None, "hasta": None, "motivo": motivo}
+def _muy_viejo(ahora: datetime, leido: str) -> bool:
+    return horas(ahora, desde_iso(leido)) > ext_minem.HORAS_LISTA
 
 
-def _emergencias(ctx: Contexto, memoria: dict) -> dict:
-    normas = ctx.capas.get("minem-normas")
-    if not normas:
-        return _o_lo_de_antes(memoria, "emergencias", ctx.ahora, "no llegaron las normas del MINEM")
-    memoria["emergencias"] = {"lista": por_producto(normas, ctx.ahora), "hasta": iso(ctx.ahora)}
-    return {**memoria["emergencias"], "motivo": None}
+def _dice(c: Cuenta, tarde: bool) -> Optional[str]:
+    """Por qué lo que se ve puede estar incompleto. Un motivo no quita la lista: dice qué le falta."""
+    dichos = ["no llegaron las normas del MINEM"] * tarde
+    if c.ilegibles:
+        dichos.append(f"no se entiende lo que dice una norma del MINEM: {', '.join(nombre_de(h.norma) for h in c.ilegibles[:3])}")
+    return "; ".join(dichos) or None
+
+
+def _emergencias(ctx: Contexto) -> dict:
+    """De la memoria de ``ext_minem``: lo que se acaba de leer o, si hoy no respondió, lo de hace hasta 72 horas."""
+    leido, normas = ext_minem.recordadas(ctx)
+    if not normas or _muy_viejo(ctx.ahora, leido):
+        return {"lista": None, "hasta": None, "motivo": "no llegaron las normas del MINEM"}
+    return {"lista": por_producto(normas, ctx.ahora, desde_iso(leido)), "hasta": leido, "motivo": _dice(cuenta(normas), leido != iso(ctx.ahora))}
 
 
 def _notas(ctx: Contexto, memoria: dict) -> dict:
-    lista, faltan = lee_notas(ctx)
-    motivo = f"faltan las notas de {'; '.join(faltan)}" if faltan else None
-    if len(faltan) == len(ENTIDADES):
-        return _o_lo_de_antes(memoria, "notas", ctx.ahora, motivo)
-    if not faltan:
-        memoria["notas"] = {"lista": lista, "hasta": iso(ctx.ahora)}
-    return {"lista": lista, "hasta": iso(ctx.ahora), "motivo": motivo}
+    leidas, faltan = lee_notas(ctx)
+    motivo, antes = f"faltan las notas de {'; '.join(faltan)}"[:LARGO] if faltan else None, memoria.get("notas")
+    if len(faltan) < len(ENTIDADES):
+        ahora = {**leidas, "hasta": iso(ctx.ahora)}
+        memoria.update({} if faltan else {"notas": ahora})  # una lectura a medias no borra la última completa
+        return {**ahora, "motivo": motivo}
+    if antes and not _muy_viejo(ctx.ahora, antes["hasta"]):
+        return {**antes, "motivo": motivo}
+    return {"lista": None, "otras": None, "hasta": None, "motivo": motivo}
 
 
-def _avisos(ctx: Contexto, notas: dict) -> list[tuple[str, str]]:
+@lru_cache(maxsize=1)
+def _contrato():
+    import jsonschema  # solo está donde corre el tablero
+
+    partes = json.loads(CONTRATO.read_text(encoding="utf-8"))["$defs"]
+    return jsonschema.Draft202012Validator({"$ref": "#/$defs/abasto", "$defs": partes})
+
+
+def falla(abasto: dict) -> Optional[str]:
+    """Dónde no cumple su contrato. Un documento que no lo cumple entero no se envía, y con él se quedarían las demás fuentes."""
+    from jsonschema.exceptions import best_match
+
+    error = best_match(_contrato().iter_errors(abasto))
+    return error and f"{'/'.join(map(str, error.absolute_path))}: {error.message[:160]}"
+
+
+def _avisos(ctx: Contexto, motivo_notas: Optional[str]) -> list[tuple[str, str]]:
     reciente = ctx.ahora - timedelta(days=ext_minem.DIAS_AVISO)
-    perdidas = [("tablero-fila-ilegible", f"la búsqueda del MINEM trae la norma que termina una emergencia y no la que la empezó: {n['titulo']}")
-                for n, _, _ in sin_comienzo(ctx.capas.get("minem-normas") or []) if n["hora"] >= reciente]
-    return perdidas + ([("tablero-fuente-caida", notas["motivo"])] if notas["motivo"] else [])
+    c = cuenta(ext_minem.recordadas(ctx)[1])
+    casos = [(h, "cambia una emergencia que la búsqueda no mostró empezar") for h in c.huerfanas] + [(h, "no se entiende") for h in c.ilegibles]
+    dichos = dict.fromkeys(f"una norma del MINEM {que}: {nombre_de(h.norma)}" for h, que in casos if h.norma["hora"] >= reciente)
+    return [("tablero-fila-ilegible", d) for d in dichos] + ([("tablero-fuente-caida", motivo_notas)] if motivo_notas else [])
 
 
 def agrega(ctx: Contexto, indicadores: list[dict]) -> list[tuple[str, str]]:
@@ -257,6 +194,8 @@ def agrega(ctx: Contexto, indicadores: list[dict]) -> list[tuple[str, str]]:
     fila = next((i for i in indicadores if i["id"] == FILA), None)
     if fila is None:
         return [("tablero-fila-ilegible", f"no está la fila {FILA}: el abastecimiento por producto no tiene dónde ir")]
-    memoria = ctx.estado.setdefault("abasto", {})
-    fila["abasto"] = {"emergencias": _emergencias(ctx, memoria), "notas": _notas(ctx, memoria)}
-    return _avisos(ctx, fila["abasto"]["notas"])
+    abasto = {"emergencias": _emergencias(ctx), "notas": _notas(ctx, ctx.estado.setdefault("abasto", {}))}
+    if mal := falla(abasto):
+        return [("tablero-lector-roto", f"el abastecimiento por producto no cumple su contrato y no se envía: {mal}")]
+    fila["abasto"] = abasto
+    return _avisos(ctx, abasto["notas"]["motivo"])

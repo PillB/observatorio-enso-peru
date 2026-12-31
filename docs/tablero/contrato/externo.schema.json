@@ -359,7 +359,14 @@
                "pattern": "^https://www\\.gob\\.pe/"
               },
               "desde": {
-               "$ref": "#/$defs/dia"
+               "anyOf": [
+                {
+                 "$ref": "#/$defs/dia"
+                },
+                {
+                 "type": "null"
+                }
+               ]
               },
               "hasta": {
                "anyOf": [
@@ -405,7 +412,7 @@
                "type": "boolean"
               }
              },
-             "description": "``desde``: el día en que empieza a valer. ``hasta`` null: hasta que otra norma la termine. ``lugares`` null: la norma no dice uno que se reconozca. ``causa`` null: su resumen no da una que se reconozca. ``rige`` false: anunciada, todavía no empieza"
+             "description": "``desde``: su primer día. Una ampliación no lo cambia; null es que no se sabe, porque solo se vio la ampliación. ``hasta``: su último día, incluido; null: hasta que otra norma la termine. ``lugares`` null: la norma no dice uno que se reconozca. ``causa`` null: su resumen no da una que se reconozca. ``rige`` false: anunciada, todavía no empieza"
             }
            },
            "dias": {
@@ -483,6 +490,7 @@
      "additionalProperties": false,
      "required": [
       "lista",
+      "otras",
       "hasta",
       "motivo"
      ],
@@ -549,6 +557,14 @@
          "type": "null"
         }
        ]
+      },
+      "otras": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 0,
+       "description": "Cuántas notas de esas dos semanas no van en ``lista``: hablan de otra cosa o pasan de seis"
       },
       "hasta": {
        "anyOf": [

@@ -3,7 +3,7 @@
 Electricidad, combustibles líquidos, GLP, gas natural y vías. **Ninguna fuente pública que hayamos encontrado dice cuántos grifos están sin producto.** Aquí está lo que sí
 hay, qué mide cada cosa y qué no. Las fuentes se revisaron el 30 de diciembre de 2026.
 
-Los datos ya se leen (`python/enso/tablero/ext_abasto.py`). **La vista es una maqueta**: su lugar y sus textos se acuerdan antes de escribirla.
+Los datos ya se leen (`python/enso/tablero/ext_abasto.py`, y `ext_abasto_plazos.py` para los días de cada emergencia). **La vista es una maqueta**: su lugar y sus textos se acuerdan antes de escribirla.
 
 ## Qué mide cada fuente
 
@@ -32,6 +32,22 @@ Precio, existencias, ventas, cortes y quejas son cosas distintas. Un precio que 
 * **Un hueco se dice.** La búsqueda del MINEM trajo la norma que terminó una emergencia de gas natural el 21 de diciembre y no la que la empezó. Del 12 al 20 se ve «no se sabe».
 * **La causa solo sale del resumen de la norma.** Si no la dice con palabras que se reconocen, se enlaza la norma y no se supone ninguna.
 
+## Cómo se cuenta una emergencia
+
+La lista y las barras de cada día salen de las mismas fechas.
+
+| Caso | Qué se hace |
+|---|---|
+| «Por cinco días a partir del 5» | Va del 5 al 9, aunque la norma salga el 2 |
+| Una ampliación | Mueve el último día. El primero no cambia |
+| Una terminación | Cierra solo el producto y los lugares que nombra, desde el día en que rige |
+| Una terminación que no dice cuál de dos | Desde ese día, «no se sabe» |
+| Una norma sin texto, o con la fecha rota | Se nombra en `motivo`, y desde ese día ningún cero se da por cierto |
+| Una norma ya leída que la búsqueda deja de traer | Sigue contando: se guarda un año. El registro avisa si debía venir |
+| «Gas» a secas en el título de una nota | Va en GLP y en gas natural |
+
+Si la primera lectura de todas llega sin las normas más nuevas, no hay con qué notarlo.
+
 ## La vista, en maqueta
 
 Cifras del 25 y el 26 de diciembre de 2026.
@@ -52,4 +68,3 @@ En teléfono, cada servicio es una ficha: [maqueta](img/servicios-telefono.webp)
 
 * La búsqueda de noticias de OSINERGMIN en gob.pe no se pudo abrir desde donde se escribió esto. Es la misma que ya responde al robot para otras entidades. Si no responde, la fila
   dice qué falta y el registro avisa con `tablero-fuente-caida`.
-* Una norma que declare dos productos se muestra en los dos. Si otra termina solo uno, `ext_minem` empareja por el primero que nombra.
