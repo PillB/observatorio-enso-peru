@@ -808,7 +808,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-btn, .tb-cinta .tb-btn, .tb-cinta li button, .tb-sub a { min-height: 44px; }
   html:has(.tb-main > .tb-cinta:not([hidden])) { scroll-padding-bottom: 6rem; }
   .tb-main > .tb-cinta { flex-wrap: wrap; gap: 0 0.4rem; font-size: 1rem; } /* pegada al pie de un teléfono, dos renglones: el rótulo ya lo dice su borde y lo oye el lector */
-  .tb-cinta-rotulo:not(.tb-cinta-nada) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  body.tb .tb-cinta > .tb-cinta-rotulo:not(.tb-cinta-nada) { position: absolute; white-space: nowrap !important; /* también con la letra ampliada */ width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .tb-cinta-falta { order: 2; flex: 1 0 100%; font-size: 0.85rem; line-height: 1.2; }
   .tb-sub a { display: grid; place-items: center; }
   /* Un renglón por grupo, que se desplaza a los lados: apilados, los dieciocho temas tapaban el que se eligió. */
