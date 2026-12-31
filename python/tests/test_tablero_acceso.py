@@ -43,9 +43,9 @@ def documentos(pantallas: list[str], interno: bool) -> dict:
 
 
 def menu_de(pantallas: list[str]) -> list[str]:
-    """Las pantallas de la cuenta, con lo público en su lugar: «Alimentos» y «Camas» a la izquierda de «Lo que viene»."""
+    """Las pantallas de la cuenta, con lo público en su lugar: «Alimentos», «Combustibles» y «Camas» a la izquierda de «Lo que viene»."""
     propias, lugar = [NOMBRE[p] for p in pantallas], int("amanecio" in pantallas)
-    return [*propias[:lugar], "Alimentos", "Camas", *propias[lugar:], "Datos públicos"]
+    return [*propias[:lugar], "Alimentos", "Combustibles", "Camas", *propias[lugar:], "Datos públicos"]
 
 
 def pestanas(page) -> list[str]:

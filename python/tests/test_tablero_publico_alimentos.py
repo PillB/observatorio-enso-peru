@@ -23,7 +23,7 @@ from tools import tablero_legible as legible
 DOC = json.loads((ROOT / "public/assets/tablero/alimentos/precios.json").read_text(encoding="utf-8"))
 EL_30 = datetime(2026, 12, 30, 15, tzinfo=timezone.utc)
 RUTA = "#/publico/alimentos"
-MENU = ["Cómo amaneció", "Alimentos", "Camas", "Lo que viene", "Datos públicos"]
+MENU = ["Cómo amaneció", "Alimentos", "Combustibles", "Camas", "Lo que viene", "Datos públicos"]
 
 
 @pytest.mark.parametrize("archivo", ["tablero-alimentos.test.mjs", "tablero-alimentos-senales.test.mjs"])
@@ -62,7 +62,7 @@ def menu(page) -> list[str]:
 def test_sale_entre_las_dos_pantallas_y_se_va_y_se_vuelve_por_el_mismo_menu(pagina):
     page = pagina(sesion=True)
     page.locator(".tb-cab:visible nav a", has_text="Detalle").wait_for()  # la sesión llega después y completa el menú
-    completo = [*MENU[:4], "Detalle", "Indicadores", MENU[4]]
+    completo = [*MENU[:5], "Detalle", "Indicadores", MENU[5]]
     assert menu(page) == completo
     page.locator(".tb-cab:visible nav a", has_text="Lo que viene").click()
     page.locator(".tb-cab:visible nav a[aria-current=page]", has_text="Lo que viene").wait_for()
@@ -215,7 +215,7 @@ def test_en_un_telefono_angosto_y_con_la_letra_al_doble_nada_se_sale(pagina):
     page = pagina(ahora=EL_30, ancho=1366, alto=768)
     page.evaluate("document.documentElement.style.fontSize = '200%'")
     _comprueba_ancho(page, 1366)
-    expect(page.locator(".tb-cab:visible [data-imprimir]")).to_be_visible()
+    expect(page.locator(".tb-cab:visible [data-personalizar=boton]")).to_be_visible()
     expect(page.locator(".ali-elige select").first).to_be_visible()
 
 
