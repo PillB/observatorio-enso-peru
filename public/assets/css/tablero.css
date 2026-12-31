@@ -433,6 +433,7 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
   .tb-d-tira .tb-tema, .tb-d-matriz .tb-tema { border-bottom: 0; justify-content: flex-start; }
   .tb-d-tira .tb-nums:not(.tb-nums-4), .tb-d-matriz .tb-nums:not(.tb-nums-4) { grid-template-columns: minmax(0, 1fr); }
   .tb-d-tira .tb-num, .tb-d-matriz .tb-num { display: block; } /* el texto va debajo de la cifra: al lado le quedarían tres palabras por renglón */
+  html:not(.tb-sala) :is(.tb-d-tira, .tb-d-matriz) .tb-num > span:last-child { display: block; } /* la caja del texto empieza después de la cifra, no en la línea de base anterior */
   .tb-d-tira, .tb-d-matriz { --tb-n: 1.35rem; --tb-t: 0.8rem; --tb-s: 0.78rem; } .tb-d-tira .tb-kpi .tb-num > b, .tb-d-matriz .tb-kpi .tb-num > b { display: block; text-align: left; }
   .tb-d-tira .tb-num .tb-lejos, .tb-d-matriz .tb-num .tb-lejos { display: none; } .tb-d-tira .tb-muertes, .tb-d-matriz .tb-muertes { display: inline; }
   .tb-d-tira .tb-kpi, .tb-d-matriz .tb-kpi { align-items: flex-start; } :is(.tb-d-tira, .tb-d-matriz) .tb-kpi .tb-num > b { margin-left: 0; padding-bottom: 0.2rem; }

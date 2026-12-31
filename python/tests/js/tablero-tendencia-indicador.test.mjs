@@ -60,7 +60,9 @@ import { gunzipSync } from 'node:zlib';
 import { afuera } from '../../../public/assets/js/tablero/modelo1.js';
 import { cincoTemas } from '../../../public/assets/js/tablero/temas.js';
 import { conNumeros } from '../../../public/assets/js/tablero/elegidos.js';
-import { tarjeta } from '../../../public/assets/js/tablero/temas-vista.js';
+import { tarjeta, listaDe } from '../../../public/assets/js/tablero/temas-vista.js';
+import { numeroPor } from '../../../public/assets/js/tablero/elegidos.js';
+import { conColorEn } from '../../../public/assets/js/tablero/periodo-temas.js';
 const real = JSON.parse(gunzipSync(readFileSync(new URL('../fixtures/tablero/periodo/externo-20261229.json.gz', import.meta.url))));
 const fechaReal = Date.parse('2026-12-29T16:00:00Z');
 const filas = afuera({ externo: real, interno: null, prospectiva: null }, fechaReal);
@@ -110,4 +112,15 @@ test('una medida de siempre en tema personalizado también se habilita cuando ll
   const p = pronosticoSemanal(x.seriePronostico, fechaReal);
   assert.equal(p.valor, 15, 'promedio de fotos, no total de 105');
   assert.match(String(tarjeta(t, fechaReal)), /Próx\. sem\. ≈ 15/);
+  assert.match(String(listaDe({ ...x, personalizado: false }, filas, fechaReal)), /MAE de validación/);
+});
+
+test('la ventana de detalle vuelve a calcular la misma proyección aun sin lista de lugares', () => {
+  const x = conColorEn(numeroPor('camas-uci-ocupacion', filas, []), filas, 'hoy');
+  const p = pronosticoSemanal(x.seriePronostico, fechaReal);
+  assert.ok(p.valor > 0 && p.valor <= 100, JSON.stringify(p));
+  const detalle = String(listaDe(x, filas, fechaReal));
+  assert.match(detalle, /tb-pronostico-detalle/);
+  assert.match(detalle, /MAE de validación/);
+  assert.match(detalle, /Próx\. sem\. ≈/);
 });

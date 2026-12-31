@@ -199,8 +199,10 @@ export function numeroEn(x, filas, periodo) {
   const p = periodoDe(periodo), suyo = de.victimas ? victimasEn(de, filas, p) : null, cuenta = !suyo && cuentaDe(de, filas, p);
   return suyo || (cuenta ? conTramo(de, cuenta, filas, p) : { ...de, soloHoy: true, deAhora: esDeAhora(de) });
 }
+/** La tarjeta y su ventana deben usar exactamente la misma historia y medida. */
+const conPronostico = (x, filas) => ({ ...x, seriePronostico: serieParaPronostico(x, filas) });
 /** Un número suelto con su color: el que eligió la persona. */
-export const conColorEn = (x, filas, periodo) => ({ ...numeroEn(x, filas, periodo), semaforo: semaforoDe(x.deHoy || x, filas, cortesDe(periodo)) });
+export const conColorEn = (x, filas, periodo) => ({ ...conPronostico(numeroEn(x, filas, periodo), filas), semaforo: semaforoDe(x.deHoy || x, filas, cortesDe(periodo)) });
 
 /** En la sala, la nota del tema dice qué va con lo del año: «diarrea en 2026» al lado de su cifra lo repetía, y no cabía. */
 const sinRepetirAno = (numeros) => (numeros.some((x) => x.boletin && x.tramo) ? numeros.map((x) => (x.soloHoy && x.boletin ? { ...x, que: x.que.replace('de episodios de diarrea', 'de diarreas'), lejos: deLejos(x).replace(/ en \d{4}$/, '') } : x)) : numeros);
@@ -208,7 +210,7 @@ const sinRepetirAno = (numeros) => (numeros.some((x) => x.boletin && x.tramo) ? 
 export function conPeriodo(temas, filas, periodo) {
   const cortes = cortesDe(periodo), base = (t) => ({ ...t, numeros: t.numeros.map((x) => x.deHoy || x), despues: t.despues.map((x) => x.deHoy || x) });
   return conSemaforo(temas.map(base), filas, cortes).map((t) => {
-    const pone = (x) => { const suyo = numeroEn(x, filas, periodo); return { ...suyo, seriePronostico: serieParaPronostico(suyo, filas), semaforo: x.semaforo, sinColor: x.sinColor }; };
+    const pone = (x) => ({ ...conPronostico(numeroEn(x, filas, periodo), filas), semaforo: x.semaforo, sinColor: x.sinColor });
     const con = { ...t, numeros: sinRepetirAno(t.numeros.map(pone)), despues: t.despues.map(pone) };
     return { ...con, color: colorDe(con, deLejos) };
   });

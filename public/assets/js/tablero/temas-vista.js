@@ -73,15 +73,18 @@ function marca(x, ahora) {
 const sinPronostico = (detalle) => ({ breve: 'Pronóstico: datos insuficientes', detalle });
 /** Un pronóstico estadístico no es un aviso oficial ni cambia la bandera. Su unidad
  * es la misma de su serie; con una vista acumulada sigue diciendo «semana». */
-function textoPronostico(x, ahora) {
-  if (!esPersonalizado(x)) return null;
+function textoPronostico(x, ahora, detalle = false) {
+  if (!esPersonalizado(x) && !(detalle && x.seriePronostico)) return null;
   if (!x.seriePronostico) return sinPronostico('Sin historia comparable de esta medida para validar un pronóstico semanal. Se reevalúa al actualizar los datos.');
   const p = pronosticoSemanal(x.seriePronostico, ahora);
   if (p.falta) return sinPronostico(p.falta);
   const cifra = fmtNumber(p.valor, p.promedio ? 1 : 0), fecha = `${fechaCorta(p.desde)}–${fechaCorta(p.hasta)}`;
   return { breve: `Próx. sem. ≈ ${cifra}${p.unidad === '%' ? ' %' : ''}`, detalle: `${fecha} (${p.promedio ? 'promedio' : 'total'}${p.unidad ? ', ' + p.unidad : ''}); ${p.modelo}; corte ${fechaCorta(p.corte)}. MAE de validación ${fmtNumber(p.mae, 1)}; ingenuo ${fmtNumber(p.maeIngenuo, 1)}; ${p.origenes} orígenes. Estimación estadística, no aviso oficial.` };
 }
-const detallePronostico = (x, ahora) => textoPronostico(x, ahora)?.detalle;
+function notaPronostico(x, ahora) {
+  const p = textoPronostico(x, ahora, true);
+  return p ? html`<p class="tb-nota tb-pronostico-detalle"><b>${p.breve}</b>: ${p.detalle}</p>` : '';
+}
 function vistaPronostico(x, ahora) {
   const p = textoPronostico(x, ahora);
   return p ? html`<span class="tb-pronostico-num" title="${p.detalle}">${p.breve}</span>` : '';
@@ -434,10 +437,10 @@ function deCuandoSon(numero, filas) {
 /** Todo lo que cuenta un número y dónde está. ``solo``: el código de un departamento, si se pidió desde su renglón o su pin. */
 export function listaDe(numero, filas, ahora, solo = '') {
   const donde = dondeDe(numero, filas), deptos = porDepartamento(donde.lugares), van = donde.lugares.filter((x) => !solo || x.depto === solo);
-  if (!donde.lugares.length) return html`<p class="tb-vacio">${numero.hay || !numero.motivo ? donde.vacio : `Sin dato: ${numero.motivo}.`}</p>`;
+  if (!donde.lugares.length) return html`${notaPronostico(numero, ahora)}<p class="tb-vacio">${numero.hay || !numero.motivo ? donde.vacio : `Sin dato: ${numero.motivo}.`}</p>`;
   const elige = (codigo, texto) => html`<button type="button" class="tb-capa" data-lista="${numero.id}${codigo ? `:${codigo}` : ''}" aria-pressed="${String(codigo === solo)}">${texto}</button>`;
-  return html`<div class="tb-capas" role="group" aria-label="Qué departamento">${deCuandoSon(numero, filas)}${elige('', 'Todos')}${deptos.map((x) => elige(x.codigo, `${x.nombre} ${x.dice}`))}</div>
-    <p class="tb-nota">${[proyeccion(numero) && `${proyeccion(numero)}.`, numero.deAhora && `${NO_CAMBIA}.`, giro(numero.cambio, ahora)?.dice.concat('.'), detallePronostico(numero, ahora), noSuma(numero, donde), donde.nota, numero.fallecidos?.hora ? `Fallecidos: lo que va del año, corte ${esDe(numero.fallecidos.hora, ahora)}.` : ''].filter(Boolean).join(' ')}</p>
+  return html`${notaPronostico(numero, ahora)}<div class="tb-capas" role="group" aria-label="Qué departamento">${deCuandoSon(numero, filas)}${elige('', 'Todos')}${deptos.map((x) => elige(x.codigo, `${x.nombre} ${x.dice}`))}</div>
+    <p class="tb-nota">${[proyeccion(numero) && `${proyeccion(numero)}.`, numero.deAhora && `${NO_CAMBIA}.`, giro(numero.cambio, ahora)?.dice.concat('.'), noSuma(numero, donde), donde.nota, numero.fallecidos?.hora ? `Fallecidos: lo que va del año, corte ${esDe(numero.fallecidos.hora, ahora)}.` : ''].filter(Boolean).join(' ')}</p>
     <div class="tb-corre-x"><table class="tb-tabla tb-donde"><thead><tr><th scope="col">Departamento</th><th scope="col">Provincia</th><th scope="col">Distrito o lugar</th><th scope="col">Qué dice la fuente</th><th scope="col">Desde o corte</th><th scope="col">Fuente</th></tr></thead><tbody>${van.map((x) => filaLugar(x, ahora, Boolean(numero.boletin)))}</tbody></table></div>`;
 }
 /** Un número dentro de su tema: cuánto es, en cuántos departamentos está en rojo, si su tarjeta no lo dice, y en cuáles hay. */
