@@ -806,6 +806,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-botones { flex-wrap: wrap; }
   .tb-nav a { flex: 1; text-align: center; min-height: 44px; display: grid; place-items: center; }
   .tb-btn, .tb-cinta .tb-btn, .tb-cinta li button, .tb-sub a { min-height: 44px; }
+  html:has(.tb-main > .tb-cinta:not([hidden])) { scroll-padding-bottom: 6rem; }
   .tb-main > .tb-cinta { flex-wrap: wrap; gap: 0 0.4rem; font-size: 1rem; } /* pegada al pie de un teléfono, dos renglones: el rótulo ya lo dice su borde y lo oye el lector */
   .tb-cinta-rotulo:not(.tb-cinta-nada) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .tb-cinta-falta { order: 2; flex: 1 0 100%; font-size: 0.85rem; line-height: 1.2; }
@@ -898,6 +899,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-prob b { font-size: 1.15rem; }
   .tb-sala .tb-nav, .tb-sala .tb-botones { position: fixed; z-index: 5; bottom: 1rem; box-shadow: 0 0.2rem 1.2rem rgba(8, 18, 29, 0.45); transition: opacity 0.3s; }
   html.tb-sala:has(.tb-main > .tb-cinta:not([hidden])) :is(.tb-nav, .tb-botones) { bottom: 4.2rem; } /* sobre la cinta, que va pegada al pie */
+  .tb-sala .tb-nav { translate: 0 -3.6rem; } /* encima de los botones: con ocho pestañas no caben lado a lado */
   .tb-sala .tb-nav { left: 1rem; }
   .tb-sala .tb-botones { right: 1rem; padding: 0.4rem; border-radius: 8px; background: var(--bg-elev); }
   .tb-quieta, .tb-quieta * { cursor: none; }

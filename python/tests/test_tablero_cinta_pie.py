@@ -71,3 +71,17 @@ def test_en_la_sala_no_tapa_los_botones_ni_el_menu(abre, dia_real, ancho, alto):
         const r = e.getBoundingClientRect(), t = [r.top + 2, r.bottom - 2].map((y) => document.elementFromPoint(r.left + r.width / 2, y));
         return t.some((x) => !e.contains(x)); }).map((e) => e.innerText)""")
     assert tapados == []
+
+
+def test_en_un_telefono_lo_que_se_enfoca_con_el_teclado_no_queda_debajo(abre, dia_real):  # noqa: F811
+    """WCAG 2.4.11. Se recorre la página con el tabulador, como quien no usa el dedo."""
+    page, _ = abre(dia_real, ancho=390, alto=844)
+    tapados, vistos = [], 0
+    for _ in range(70):
+        page.keyboard.press("Tab")
+        debajo = page.evaluate("""() => { const e = document.activeElement; if (e === document.body || e.closest('#cinta')) return null;
+            const r = e.getBoundingClientRect(), c = document.querySelector('#cinta').getBoundingClientRect();
+            return r.bottom > c.top + 1 && r.top < c.bottom ? [e.outerHTML.slice(0, 90), Math.round(r.bottom - c.top)] : false; }""")
+        vistos += debajo is not None
+        tapados += [debajo] if debajo else []
+    assert vistos > 40 and tapados == []
