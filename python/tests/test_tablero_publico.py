@@ -7,6 +7,7 @@ prueba contra módulos que incumplen y se pasa a las que están registradas de v
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -49,12 +50,28 @@ def test_las_reglas_de_las_direcciones_con_node():
     assert r.returncode == 0 and "# fail 0" in r.stdout and "# skipped 0" in r.stdout, r.stdout[-4000:] + r.stderr[-1000:]
 
 
+def rama_de_alimentos(route):
+    """``/data/alimentos/*.json`` como lo da ``functions/_lib/alimentos-datos.js`` cuando la rama responde: el servidor de estas pruebas no corre
+    funciones. Solo los archivos que esa función sirve, y cada uno con el formato que ella exige; otro nombre es un 404."""
+    nombre = route.request.url.split("?")[0].rsplit("/", 1)[1]
+    sirve = dict(re.findall(r"'(\w+\.json)': '([^']+)'", (ROOT / "functions/_lib/alimentos-datos.js").read_text(encoding="utf-8")))
+    if nombre not in sirve:
+        return route.fulfill(status=404, body="No existe")
+    copia, hora = ROOT / "public/assets/tablero/alimentos" / nombre, f"{AHORA:%Y-%m-%dT%H:%M:%SZ}"
+    doc = {"schema": "tablero-alimentos-estado/1", "revisado": hora, "cada": 15, "fuentes": [
+        {"id": "siea", "nombre": "MIDAGRI, SIEA", "publica": "una vez al día", "revisado": hora, "leido": hora, "marca": "x", "hasta": "2027-01-03", "falla": None}]}
+    if nombre != "estado.json":  # el único que no tiene copia en el sitio
+        doc = json.loads(copia.read_text(encoding="utf-8"))
+    assert doc["schema"] == sirve[nombre], nombre
+    return route.fulfill(json=doc)
+
+
 @pytest.fixture
 def abre(browser, sitio):  # noqa: F811
     """abre(ruta, …) → (página, api, fallas de la página: consola, CSP, pedidos que no llegan)."""
     contextos = []
 
-    def _abre(ruta, sesion=False, ids=tuple(MODULOS), ancho=1366, alto=768):
+    def _abre(ruta, sesion=False, ids=tuple(MODULOS), ancho=1366, alto=768, rama=False):
         ctx = browser.new_context(viewport={"width": ancho, "height": alto}, locale="es-PE")
         contextos.append(ctx)
         page, api, fallas = ctx.new_page(), Api(EJEMPLOS, sesion), []
@@ -64,6 +81,8 @@ def abre(browser, sitio):  # noqa: F811
         page.clock.install(time=AHORA)
         page.route("**/api/tablero/**", api.atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
+        if rama:
+            page.route("**/data/alimentos/*.json", rama_de_alimentos)
         if ids is not None:
             lineas = [f"{{ id: '{i}', nombre: 'Prueba {i}', carga: () => import('./publico/{i}.js') }}" for i in ids]
             page.route("**/tablero/subpestanas.js", lambda r: r.fulfill(content_type="text/javascript", body=f"export const SUBPESTANAS = [{','.join(lineas)}];"))
@@ -196,4 +215,4 @@ def test_la_vara_deja_pasar_la_buena_y_detecta_cada_incumplimiento(abre, cual, r
 @pytest.mark.browser
 def test_cada_subpestana_registrada_cumple_la_vara(abre):
     ids = re.findall(r"^\s*\{ id: '([^']+)'", REGISTRO.read_text(encoding="utf-8"), re.MULTILINE)
-    assert {i: m for i in ids if (m := revisa(abre, i, ids=None))} == {}
+    assert {i: m for i in ids if (m := revisa(abre, i, ids=None, rama=True))} == {}

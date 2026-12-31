@@ -298,10 +298,12 @@ def _con_cache(trabajo: dict, accion: str) -> dict:
     return next(p for p in trabajo["steps"] if accion in p.get("uses", ""))["with"]
 
 
-def test_solo_el_trabajo_de_la_copia_puede_escribir_y_no_ve_el_token():
+def test_solo_los_trabajos_que_guardan_en_una_rama_pueden_escribir_y_no_ven_el_token():
     trabajos = _trabajo()
-    assert [k for k, t in trabajos.items() if t.get("permissions", {}).get("contents") == "write"] == ["memoria"]
-    assert "secrets." not in json.dumps(trabajos["memoria"]) and "refs/heads/main" in trabajos["memoria"]["if"]
+    assert [k for k, t in trabajos.items() if t.get("permissions", {}).get("contents") == "write"] == ["memoria", "alimentos"]
+    assert "secrets." not in json.dumps([trabajos["memoria"], trabajos["alimentos"]]) and "refs/heads/main" in trabajos["memoria"]["if"]
+    con_llave = [p for p in trabajos["alimentos"]["steps"] if "github.token" in json.dumps(p)]  # lee en cualquier rama y guarda solo desde main
+    assert len(con_llave) == 1 and "refs/heads/main" in con_llave[0]["if"] and "sube-rama.sh data-alimentos" in con_llave[0]["run"]
     guarda, trae = _con_cache(trabajos["externo"], "cache/save"), _con_cache(trabajos["memoria"], "cache/restore")
     assert (trae["key"], trae["path"], trae["fail-on-cache-miss"]) == (guarda["key"], guarda["path"], True), "copia la memoria de esta corrida, y no una vieja"
 
