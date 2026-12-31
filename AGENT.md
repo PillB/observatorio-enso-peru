@@ -370,6 +370,7 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 | 29 Dec 2026: in the first draft of the Tablero accounts, a rescue administrator with an old row in the accounts table got a 503 when signing in, and the "Administra" template opened the staff health totals | The test for the rescue account used a session that was already open and never signed in; the template was written by hand and nobody asked what the server would let it read | A test about who can enter signs in for real. A list written for the console that has a consequence on the server is compared with the server's own table in every combination (`tablero_cuentas.test.mjs`, «la salud del personal») |
 | 30 Dec 2026: the owner sent a screenshot of the Tablero with five headline numbers on «s/d» while every source was up to date. Two COEN reports had also been left out of the totals, and one source expired in every cycle | The session lasts 12 hours and an open page then stopped asking for good: its figures aged until they expired, and three notices blamed the sources. Every check watched the sources; none computed the number a person reads. The expiry of one source (2 h) was shorter than our own cycle plus the age of its data | A page left open recovers by itself (`regreso.js`), and says that the page stopped, not the source. Each run computes the headline numbers with the page's own code and reports any that is empty (`tablero-numeros.mjs`). The expiry of every source is compared with the clock that reads it (`test_tablero_plazos.py`). Reproduce a screenshot by replaying the real document hours later before touching a reader |
 | 30 Dec 2026: the draft food page named eight critical departments and not the six without prices; a card said every city was reporting, while three departments had been silent for a month. With one food renamed in the data file, or a figure a hundred times smaller, nothing changed on screen | The page checked that each field was there, not that the figures agreed with each other. A note about the silent places existed, folded under the map | A count of what is bad says out of how many, and names the ones without data, in the same sentence. A figure that can be computed again from the numbers beside it is computed again on loading, and the page says which one does not match. Simulate the change in the file before the reader exists |
+| 31 Dec 2026: 26 pull requests were open and each was green alone. Rehearsed together, 8 of 23 clashed, and nine trade-off numbers were taken twice, by three pairs of sessions that never saw each other | Every check compares one branch with `main`. The test for repeated numbers reads only what has already been joined, so it fails after the merge, on whoever comes next | `tools/ensayo_union.py` joins them in order without moving any branch, and names the files and the numbers (section 11) |
 
 ## 7. Fail verbose, with clear diagnostics
 
@@ -497,6 +498,18 @@ the owner's team answers it. It is one session per request, and it does all of t
 Every trade-off goes in the PR description (section 1.4) and, if it outlives the PR, in the file of its round
 (`docs/rondas/`, section 2) with a number `T<n>`; `docs/TRADEOFFS.md` holds the ones up to 28 December 2026. An absorbed trade-off is a review failure. When a merge with `main` leaves two rows with the same number,
 renumber yours: `tests/test_review_roles.py` fails on a repeated one.
+
+**Rehearse the open branches together.** Each pull request is tested against `main` and never against the others. Before you take a number
+`T<n>`, before you split work between sessions or teams, and before you call several pull requests ready, run this from `python/`, in the
+order they would go in:
+
+```bash
+git fetch origin '+refs/pull/*/head:refs/remotes/pr/*'
+python -m tools.ensayo_union origin/main pr/<n> pr/<n>   # 0 nothing found · 1 a clash or a repeated number · 2 could not measure
+```
+
+It moves no branch. Say in the pull request which one must go in first and who resolves each clash. A clean rehearsal does not
+prove that they work together: run the tests on the union too.
 
 ## 12. Definition of done
 
