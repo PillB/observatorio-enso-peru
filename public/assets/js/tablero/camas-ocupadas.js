@@ -2,7 +2,7 @@
 // porcentajes daría el mismo peso a Tacna, con 189 camas, que a Lima, con 6000. Son las del MINSA y de los gobiernos regionales.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { camasOcupadas, sinSubir } from './cifras.js';
+import { camasOcupadas, ocupadas as enPorciento } from './cifras.js';
 
 /** Cada departamento entero va en la región natural de su capital. Es un criterio del Tablero: varios tienen dos o tres regiones, y el panel no dice la de cada hospital. */
 export const REGIONES = [
@@ -11,7 +11,6 @@ export const REGIONES = [
   { id: 'selva', nombre: 'selva', son: ['16', '17', '22', '25'] },
 ];
 const vivo = (i) => i.estado === 'vigente';
-const enPorciento = (v) => `${sinSubir(v, 0)} %`;
 const deMayor = (a, b) => b.pct - a.pct;
 function junta(son) {
   const libres = son.reduce((a, i) => a + i.valor, 0), todas = son.reduce((a, i) => a + i.denominador, 0);

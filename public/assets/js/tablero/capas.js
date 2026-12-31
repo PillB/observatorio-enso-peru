@@ -2,7 +2,7 @@
 // provincia o distrito. Funciones puras, sin HTML. Un lugar sin dato no lleva color: no es lo mismo que «sin aviso».
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { camasOcupadas, PALABRA, sinSubir, sonPocos } from './cifras.js';
+import { camasOcupadas, ocupadas, PALABRA, sinSubir, sonPocos } from './cifras.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { GENTE, VIVIENDAS } from './poblacion-distritos.js';
 import { colorPropio, eventosDe } from './reciente.js';
@@ -194,7 +194,7 @@ function porCadaNino(lista) {
  * «sin dato», y no «camas libres». */
 const ocupacion = (libres) => (lista) => {
   const suyos = enDeptos(lista, libres).filter((i) => camasOcupadas(i.valor, i.denominador) !== null);
-  const deptos = new Map(suyos.map((i) => { const v = camasOcupadas(i.valor, i.denominador); return [i.ambito.codigo, { tramo: tramoDe(CAMAS, v), valor: v, deHoy: vivo(i), dice: `${sinSubir(v, 0)} % ocupadas: ${i.valor === 1 ? 'queda' : 'quedan'} ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}` }]; }));
+  const deptos = new Map(suyos.map((i) => { const v = camasOcupadas(i.valor, i.denominador); return [i.ambito.codigo, { tramo: tramoDe(CAMAS, v), valor: v, deHoy: vivo(i), dice: `${ocupadas(v)} ocupadas: ${i.valor === 1 ? 'queda' : 'quedan'} ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}` }]; }));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
 };
 

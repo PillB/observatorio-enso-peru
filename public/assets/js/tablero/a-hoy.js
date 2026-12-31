@@ -37,6 +37,11 @@ export function porQueNoSuma(id, lista) {
 export const loQueVa = (suma, sube) => `${rangoDeDias(suma)}${sube ? '; parcial' : ''}`;
 /** «2026»: el año de «Casos de dengue de 2026, hasta el 30/12». */
 export const anioDe = ({ nombre }) => /\bde (20\d\d), hasta\b/.exec(nombre)?.[1] || '';
+/** «2026» si todo lo que va desde noviembre está dentro de la cuenta de ese año; vacío desde enero, cuando la del año empieza de nuevo. */
+export function parteDelAnio(id, lista) {
+  const anio = anioDe(delPais(lista, `${id}-casos`) || { nombre: '' }), va = aHoyDe(id, lista);
+  return va && [va.desde, va.hasta].every((dia) => dia.startsWith(anio)) ? anio : '';
+}
 const parte = (n, pct) => `${fmtNumber(n)} (${pct} %)`;
 /** «13–19 dic»: la de «…, del 13/12 al 19/12». */
 export const semanaCorta = (nombre) => semanaDe(nombre).replace(/^del (\d+)( [a-z]+)? al /, '$1$2–');

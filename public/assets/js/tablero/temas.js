@@ -4,9 +4,9 @@
 // Cada dato va en un solo tema. «Enfermedades» abre con dengue y leptospirosis, cada una con sus casos de
 // la semana y sus fallecidos del año, como lo pidió el dueño. En «Sistema sanitario» va lo que dice si alcanza la atención.
 import { fmtNumber } from '../lib/format.js';
-import { aHoyDe, deSalud, loQueVa, porQueNoSuma, anioDe, muertesAHoy, semanaCorta, tiposDe } from './a-hoy.js';
+import { aHoyDe, deSalud, loQueVa, porQueNoSuma, anioDe, muertesAHoy, parteDelAnio, semanaCorta, tiposDe } from './a-hoy.js';
 import { explicaOcupacion, losMasLlenos } from './camas-ocupadas.js';
-import { camasOcupadas, cifra, deCamas, frenteA, leFaltan, mismoDia, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
+import { camasOcupadas, cifra, deCamas, frenteA, leFaltan, mismoDia, ocupadas, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
 import { colorDe } from './color-tema.js';
 import { deptosSinLluvia, rangoDe } from './modelo1.js';
 import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
@@ -227,7 +227,7 @@ const sinElTotal = (x, falta) => (falta ? { ...x, sinTotal: true, extra: juntos(
 /** El dengue tiene al lado otro número igual de grande con lo del año: este dice desde cuándo cuenta, y sus fallecidos son los de los mismos días. */
 export const DENGUE_DESDE_NOV = { corto: 'casos de dengue', lejos: 'dengue desde nov' };
 const muertesDesdeNov = (fallecidos, id, lista) => { const van = muertesAHoy(id, lista); return van ? { ...fallecidos, grande: fmtNumber(van.valor), anio: 'desde nov', resto: 'incluye los que se investigan', hora: van.hora } : fallecidos; };
-const desdeNoviembre = (x, id, lista) => (id === 'dengue' ? { ...DENGUE_DESDE_NOV, fallecidos: muertesDesdeNov(x.fallecidos, id, lista) } : {});
+const desdeNoviembre = (x, id, lista) => (id === 'dengue' ? { ...DENGUE_DESDE_NOV, conCorte: true, parteDe: parteDelAnio(id, lista), fallecidos: muertesDesdeNov(x.fallecidos, id, lista) } : {});
 /** Lo que va hasta hoy en grande y la última semana completa debajo: con la semana sola, la tarjeta iba siempre una atrás. Sin flecha: junto a una suma, que solo sube, la de la semana diría que baja. */
 function conLoDeHoy(x, id, i, lista) {
   const hoy = x.deSemana && aHoyDe(id, lista);
@@ -251,8 +251,8 @@ const semanal = (id) => (_, filas) => {
 function dengueDelAnio(_, filas) {
   const lista = deSalud(filas), i = dePais(lista, 'dengue-casos'), base = { id: 'dengue-anio', enfermedad: 'dengue', que: 'casos de dengue en el año', certeza: 'ocurre', boletin: true, delAnio: true, deSemana: true };
   if (!i || i.valor === null) return falta(base, i);
-  const anio = anioDe(i), va = { ...base, que: `casos de dengue en ${anio || 'el año'}`, corto: 'casos de dengue', lejos: `dengue ${anio}`.trim(), linea1: `acumulado ${anio}`.trim(), fallecidos: fallecidosDe(lista, 'dengue') };
-  const largo = `Confirmados y probables, corte ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}. Los casos desde el 1 de noviembre son parte de estos: no se suman`;
+  const anio = anioDe(i), va = { ...base, que: `casos de dengue en ${anio || 'el año'}`, corto: 'casos de dengue', lejos: `dengue ${anio}`.trim(), linea1: `acumulado ${anio}`.trim(), conCorte: true, fallecidos: fallecidosDe(lista, 'dengue') };
+  const largo = `Confirmados y probables, corte ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}. ${parteDelAnio('dengue', lista) ? 'Los casos desde el 1 de noviembre son parte de estos: no se suman' : 'Los casos desde el 1 de noviembre empiezan el año anterior: no se suman'}`;
   return { ...(vivo(i) ? dado(va, fmtNumber(i.valor), '', i) : { ...viejo(va, fmtNumber(i.valor), i), linea1: '' }), tipos: tiposDe('dengue', lista, i.valor), largo };
 }
 
@@ -276,7 +276,7 @@ function enCamasDelPais(_, filas) {
   const pct = pais && vivo(pais) ? camasOcupadas(pais.valor, pais.denominador) : null;
   if (pct === null) return falta(base, pais && !vivo(pais) ? pais : null);
   const largo = `${fmtNumber(pais.denominador - pais.valor)} de ${fmtNumber(pais.denominador)} camas de hospitalización del MINSA y de los gobiernos regionales, por cualquier enfermedad; EsSalud y las clínicas no están`;
-  return dado(base, `${sinSubir(pct, 0)} %`, '', pais, { largo });
+  return dado(base, ocupadas(pct), '', pais, { largo });
 }
 /** Los departamentos sin una sola cama de UCI libre: el total del país puede ir en verde y esconderlos. Los que no tienen UCI (0 de 0) no cuentan. */
 const sinUci = (lista) => lista.filter((i) => i.familia === 'camas-uci-disponibles' && i.ambito.nivel === 'departamento' && vivo(i) && i.valor === 0 && i.denominador > 0).map((i) => i.ambito.nombre).sort((a, b) => a.localeCompare(b, 'es'));

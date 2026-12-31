@@ -10,7 +10,7 @@ tarjeta y menos texto en cada número. También pidió que ningún texto se escr
 | Dengue desde el 1 de noviembre | 60 262 + 70 350 = 130 612; 424 fallecidos |
 | Últimas cuatro semanas, y última semana | 35 673 + 34 598 = 70 271; 9337 + 12 230 = 21 567 |
 | Camas ocupadas en el país, panel del MINSA, corte de las 16:20 | 11 637 de 15 897: 73 % |
-| Departamento y región natural con más | Tacna, 180 de 189: 95 %; costa, 7432 de 9576: 77 % |
+| Departamento y región natural con más | Tacna, 180 de 189: 95 %; costa, 7432 de 9576: 78 % |
 
 La primera versión de este cambio, de esa mañana, daba el porcentaje de camas libres. El equipo pidió el de ocupadas y eso es lo que queda.
 
@@ -45,8 +45,9 @@ La primera versión de este cambio, de esa mañana, daba el porcentaje de camas 
 |---|---|---|
 | T880 | Leptospirosis, neumonía y diarrea van solo en el detalle: ni número, ni color del tema. La leptospirosis sigue sumando en «Dónde coinciden» | Un alza no se ve sin abrir el tema o su color |
 | T881 | El mapa «Dónde coinciden» deja de contar la diarrea; la neumonía ya no contaba, porque solo se sabe del país | Un departamento con solo diarrea en rojo sale más claro que antes |
-| T882 | Las camas van como porcentaje ocupado, redondeado hacia abajo, y son siempre las de ahora | 77,6 % se lee 77 %; elegir un periodo no las cambia |
+| T882 | Las camas van como porcentaje ocupado, con redondeo normal, y son siempre las de ahora. Hacia abajo, 77,6 % se leía 77 %: menos presión de la que hay. Si queda una cama libre no dice 100 % | 84,6 % se lee 85 % y su color, que mira la cifra entera, todavía no cambia; elegir un periodo no las cambia |
 | T883 | Las camas para dengue salen de la tarjeta y del color, y quedan al abrir el tema. Su ocupación sigue sumando en «Dónde coinciden» | La falta de camas para dengue no pone rojo el tema |
 | T884 | Cada departamento cuenta entero en la región natural de su capital | Piura cuenta en la costa aunque tenga sierra |
 | T885 | Una sola línea corta por número; «En rojo:» sale de las tarjetas | Para saber la fuente o el corte hay que tocar. En la sala, donde nadie toca, un rojo que es solo de algunos departamentos se ve en el mapa y no en la tarjeta |
 | T886 | En una pantalla angosta, el recuadro se abre solo al tocar, y no al pasar por encima | Con la letra muy grande hace falta un toque más |
+| T887 | Cada acumulado de dengue dice hasta qué lectura llega, y el de noviembre, que es parte del año: «Acumulado 2026 al 30 dic» y «Parte de 2026: nov–30 dic». En enero deja de decirlo, porque la cuenta del año empieza de nuevo | En el modo sala esa línea no se ve |

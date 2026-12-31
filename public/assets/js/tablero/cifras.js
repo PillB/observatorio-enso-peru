@@ -161,6 +161,9 @@ export function sinSubir(v, decimales = v < 10 ? 1 : 0) {
   return v > 0 && x === 0 ? `menos de ${fmtNumber(1 / k, decimales)}` : fmtNumber(x, decimales);
 }
 
+/** Un porcentaje de camas ocupadas, con redondeo normal: hacia abajo mostraba menos presión de la que hay. Si queda una libre no dice 100, y si hay una ocupada no dice 0. */
+export const ocupadas = (v) => `${v > 0 && v < 100 ? Math.min(99, Math.max(1, Math.round(v))) : v} %`;
+
 /** Un boletín por semana o por mes: su hora no es la de lo que cuenta, sino hasta dónde llega la edición. */
 export const deBoletin = (i) => i.clase === 'reporte' && ['salud', 'social'].includes(i.dimension);
 

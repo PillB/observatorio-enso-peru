@@ -10,8 +10,12 @@ const mayuscula = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
 const al = (iso) => (iso ? ` al ${fechaCorta(diaLima(Date.parse(iso)))}` : '');
 /** Lo que dejó de llegar hace dos días o más no puede pasar por completo. */
 const hastaDonde = ({ atraso = 0, completo }) => (atraso > 1 ? `, hasta el ${fechaCorta(completo)}` : '');
-function delPeriodo({ tramo, minimo }) {
-  const cuando = tramo.parcial ? `desde el ${fechaCorta(tramo.desde)}` : PERIODO[tramo.periodo];
+const desdeNov = ({ tramo, suma }) => (tramo ? tramo.periodo === 'temporada' && !tramo.parcial : Boolean(suma));
+/** El dengue desde noviembre va al lado del de todo el año: dice que está dentro, para que nadie los sume. */
+const cuandoNov = ({ conCorte, parteDe }) => (!conCorte ? DESDE_NOV : parteDe ? `parte de ${parteDe}: nov` : 'desde 1 nov');
+function delPeriodo(x) {
+  const { tramo, minimo } = x;
+  const cuando = tramo.parcial ? `desde el ${fechaCorta(tramo.desde)}` : desdeNov(x) ? cuandoNov(x) : PERIODO[tramo.periodo];
   return [minimo && 'al menos,', tramo.promedio && 'promedio', cuando].filter(Boolean).join(' ') + hastaDonde(tramo);
 }
 /** Las víctimas del COEN: un mínimo desde la fecha en que empieza su cuenta. */
@@ -20,12 +24,19 @@ function deVictimas({ extra }) {
   return dia ? `al menos, desde el ${fechaCorta(`2026-${mes}-${dia}`).replace(/^1 nov$/, '1 de noviembre')}` : 'al menos';
 }
 /** Una enfermedad sin periodo: lo que va desde noviembre, su última semana o lo del año. */
-const deEnfermedad = (x) => (x.suma ? DESDE_NOV : x.extra === 'acumulado' ? 'acumulado del año' : 'en la última semana');
+const deEnfermedad = (x) => (x.suma ? cuandoNov(x) : x.extra === 'acumulado' ? 'acumulado del año' : 'en la última semana');
 const QUIEN = [[(x) => x.linea1, (x) => x.linea1], [(x) => !x.hay, (x) => x.extra], [(x) => x.viejo, (x) => `dato atrasado, ${x.hasta || al(x.hora).trim()}`.replace(/, $/, '')], [(x) => x.tramo, delPeriodo], [(x) => x.victimas, deVictimas],
   [(x) => x.boletin && !x.elegido, deEnfermedad], [(x) => FIJO[x.id], (x) => FIJO[x.id]]];
+/** Un acumulado dice hasta qué lectura llega: sube cada día, y sin su corte dos pantallas distintas parecen contradecirse. */
+const sirveElCorte = (x) => x.conCorte && x.hay && !x.viejo && Boolean(x.hora);
+const esAcumulado = (x) => Boolean(x.linea1) || (desdeNov(x) && !(x.tramo?.atraso > 1));
+function corteDe(x) {
+  if (!sirveElCorte(x) || !esAcumulado(x)) return '';
+  return `${!x.linea1 && x.parteDe ? '–' : ' al '}${fechaCorta(diaLima(Date.parse(x.hora)))}`;
+}
 /** Lo que eligió la persona no tiene una línea propia: la suya. */
 export function lineaDe(x) {
   const [, dice] = QUIEN.find(([va]) => va(x)) || [null, (y) => y.extra];
-  const linea = dice(x);
+  const linea = dice(x) + corteDe(x);
   return linea && !x.victimas ? mayuscula(linea) : linea || ''; // las víctimas la llevan seguida de su nombre: «fallecidos, al menos, desde…»
 }

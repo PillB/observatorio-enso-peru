@@ -8,7 +8,7 @@ import { deDocs } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { CAPAS, deCoinciden, enDistrito, leeCapas, provinciasDe, ranking, TEMAS_CON_LUGAR } = await import(new URL('capas.js', JS));
-const { giro, mismoDia, sinSubir, todaviaSube } = await import(new URL('cifras.js', JS));
+const { giro, mismoDia, ocupadas, sinSubir, todaviaSube } = await import(new URL('cifras.js', JS));
 const { colorDe } = await import(new URL('color-tema.js', JS));
 const { porQueSigue } = await import(new URL('disposicion.js', JS));
 const { conNumeros } = await import(new URL('elegidos.js', JS));
@@ -192,13 +192,17 @@ test('dengue y leptospirosis llevan casos de la semana y fallecidos del año, y 
   assert.deepEqual([t.numeros.map((x) => x.id), f.grande, f.resto, alAbrir(t, 'leptospirosis').fallecidos.grande], [['dengue-anio', 'dengue'], '470', '139 por confirmar', 's/d']);
 });
 
+test('el porcentaje de camas ocupadas se redondea normal, pero no dice 100 si queda una libre ni 0 si hay una ocupada', () => {
+  assert.deepEqual([77.4, 77.5, 77.6, 99.6, 100, 0.2, 0].map(ocupadas), ['77 %', '78 %', '78 %', '99 %', '100 %', '1 %', '0 %']);
+});
+
 test('camas: qué parte está ocupada, dónde más y en qué región; sin el panel, sin dato y no cero', () => {
   const depto = (codigo, nombre, valor, denominador) => ({ ...ind('camas-disponibles', codigo, 'salud', { valor, denominador }), ambito: { nivel: 'departamento', codigo, nombre } });
   const pais = ind('camas-disponibles', 'PE', 'salud', { valor: 4260, denominador: 15897 }), camas = (...l) => tema('sanitario', ...l).numeros[1], enTodo = (...l) => tema('sanitario', ...l).numeros[0];
   // Tacna, 9 de 189 libres: 95,2 %. Costa, con Lima: 180 + 4836 de 189 + 6171 = 5016 de 6360, 78,8 %. El promedio de los dos porcentajes daría 86.
   const x = camas(pais, depto('23', 'Tacna', 9, 189), depto('15', 'Lima', 1335, 6171), depto('21', 'Puno', 400, 1000));
-  assert.deepEqual([x.grande, x.corto, x.otro.grande, x.otro.corto], ['95 %', 'camas ocupadas en Tacna', '78 %', 'camas ocupadas en la costa']);
-  assert.match(x.largo, /costa 78 % \(5016 de 6360\), sierra 60 % \(600 de 1000\)[^]*Todo el país: 73 %[^]*Sin dato: Amazonas/);
+  assert.deepEqual([x.grande, x.corto, x.otro.grande, x.otro.corto], ['95 %', 'camas ocupadas en Tacna', '79 %', 'camas ocupadas en la costa']);
+  assert.match(x.largo, /costa 79 % \(5016 de 6360\), sierra 60 % \(600 de 1000\)[^]*Todo el país: 73 %[^]*Sin dato: Amazonas/);
   assert.deepEqual([enTodo(pais).grande, enTodo(pais).que, camas(pais).grande], ['73 %', 'camas ocupadas en todo el país', 's/d'], 'sin departamentos, el del país sigue y el otro dice que falta');
   assert.match(x.largo, new RegExp(`Todo el país: ${enTodo(pais).grande} `), 'el país dice lo mismo en los dos');
   assert.deepEqual([enTodo(lluvia('20', 1)).grande, camas(lluvia('20', 1)).grande], ['s/d', 's/d']);

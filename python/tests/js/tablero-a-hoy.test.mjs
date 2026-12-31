@@ -50,8 +50,15 @@ test('sin el total de hoy, o si se quedó atrás, suma las semanas de su histori
 const lineas = (l, periodo) => { const f = filasDe(l), [t] = conPeriodo(conSemaforo(cincoTemas(f), f), f, periodo); return Object.fromEntries(t.numeros.map((x) => [x.id, lineaDe(x)])); };
 test('cada dengue dice de qué periodo es, y nada más', () => {
   const anio = fila('dengue-casos', 216741, { nombre: 'Casos de dengue de 2026, hasta el 29/12' });
-  assert.deepEqual(['hoy', 'temporada', 'mes', 'semana'].map((p) => lineas([SE(), TOTAL(), anio], p)), [['Desde el 1 de noviembre'], ['Desde el 1 de noviembre'], ['En las últimas 4 semanas'], ['En la última semana']].map(([dengue]) => ({ 'dengue-anio': 'Acumulado 2026', dengue })));
+  assert.deepEqual(['hoy', 'temporada', 'mes', 'semana'].map((p) => lineas([SE(), TOTAL(), anio], p)), [['Parte de 2026: nov–29 dic'], ['Parte de 2026: nov–29 dic'], ['En las últimas 4 semanas'], ['En la última semana']].map(([dengue]) => ({ 'dengue-anio': 'Acumulado 2026 al 29 dic', dengue })));
   assert.equal(lineas([SE({ serie: undefined })], 'hoy').dengue, 'En la última semana', 'sin su total no dice que va desde noviembre');
+});
+
+test('en enero la cuenta del año empieza de nuevo: lo que va desde noviembre ya no es parte de ella', () => {
+  const l = [SE(), TOTAL({ nombre: 'Casos de dengue del 01/11 al 04/01, confirmados y probables: puede subir', datosHasta: '2027-01-04T13:00:00Z' }), fila('dengue-casos', 900, { nombre: 'Casos de dengue de 2027, hasta el 04/01', datosHasta: '2027-01-04T13:00:00Z' })];
+  const f = filasDe(l, Date.parse('2027-01-04T17:00:00Z')), [anio, nov] = conSemaforo(cincoTemas(f), f)[0].numeros;
+  assert.deepEqual([lineaDe(anio), lineaDe(nov)], ['Acumulado 2027 al 4 ene', 'Desde 1 nov al 4 ene']);
+  assert.doesNotMatch(anio.largo, /son parte/);
 });
 
 test('cuando el total deja de darse, la tarjeta lo dice y la ventana da el motivo', () => {
@@ -66,7 +73,7 @@ test('dengue: 2026 y desde noviembre, cada uno con sus confirmados, sus probable
   assert.deepEqual([a.grande, ...tipos(a), a.fallecidos.grande], ['216.741', 136888, 79853, 63.2, 36.8, '531']);
   assert.deepEqual([b.grande, ...tipos(b), b.fallecidos.grande], ['125.296', 57852, 67444, 46.2, 53.8, '424']);
   assert.match(a.largo, /son parte de estos: no se suman/);
-  assert.match(seVe(tarjeta(t, AHORA)), /216\.741 casos de dengue dengue 2026 Acumulado 2026 136\.888 confirmados \(63,2 %\) 79\.853 probables \(36,8 %\) 531 fallecidos por dengue/);
+  assert.match(seVe(tarjeta(t, AHORA)), /216\.741 casos de dengue dengue 2026 Acumulado 2026 al 29 dic 136\.888 confirmados \(63,2 %\) 79\.853 probables \(36,8 %\) 531 fallecidos por dengue/);
 });
 
 test('por mes y por semana, los confirmados salen de las mismas semanas; si a una le faltan, no se dicen', () => {

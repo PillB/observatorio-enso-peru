@@ -30,7 +30,7 @@ const NUMEROS = ['dengue-se', 'dengue-muertes', 'fallecidos-huaicos', 'vias', 'a
 
 test('con el día entero se leen los seis números: si no, lo de abajo no probaría nada', () => {
   const v = pinta(DIA);
-  for (const [tema, cifra] of [['enfermedades', '800 casos'], ['enfermedades', '7 fallecidos'], ['huaicos', '90'], ['servicios', '15 cortes'], ['servicios', '15 tramos'], ['sanitario', '70 %']]) assert.ok(v[tema].includes(cifra), `${tema}: ${cifra}`);
+  for (const [tema, cifra] of [['enfermedades', '800 casos'], ['enfermedades', '7 fallecidos'], ['huaicos', '90'], ['servicios', '15 cortes'], ['servicios', '15 tramos'], ['sanitario', '71 %']]) assert.ok(v[tema].includes(cifra), `${tema}: ${cifra}`);
   sinBasura(v, 'día entero');
 });
 
