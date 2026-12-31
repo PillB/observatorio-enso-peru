@@ -4,6 +4,7 @@
 //   { id: 'ejemplo', nombre: 'Ejemplo', carga: () => import('./publico/ejemplo.js'), estilo: 'ejemplo.css' },
 //
 // Con ``pantalla`` además tiene «Personalizar», con lo suyo guardado aparte: secciones de izquierda a derecha, con su ancho normal y su mínimo en partes de 100.
+// ``periodo``, si lo trae, pone los cuatro botones de periodo y dice cuál va primero: el módulo lo recibe al dibujar.
 //   pantalla: { secciones: [{ id: 'ej-temas', nombre: 'Temas', normal: 45, minimo: 30 }, …], listas: [{ id: 'temas', nombre: 'Los temas' }] },
 
 // ``antesDe``: además va en el menú de pantallas, a la izquierda de la que lleva ese número (acceso.js); se usa si su tema
@@ -18,7 +19,7 @@ export const SUBPESTANAS = [
   { id: 'medicinas', nombre: 'Medicinas', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
   { id: 'precios', nombre: 'Precios', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
   { id: 'protestas', nombre: 'Protestas', carga: () => import('./publico/temas.js'), estilo: 'temas.css' },
-  { id: 'alimentos', nombre: 'Alimentos y cosechas', enMenu: 'Alimentos', carga: () => import('./publico/alimentos.js'), estilo: 'alimentos.css', antesDe: 2, pantalla: {
+  { id: 'alimentos', nombre: 'Alimentos y cosechas', enMenu: 'Alimentos', carga: () => import('./publico/alimentos.js'), estilo: 'alimentos.css', antesDe: 2, pantalla: { periodo: 'mes',
     secciones: [{ id: 'ali-criticas', nombre: 'Variaciones críticas', normal: 33, minimo: 24 }, { id: 'ali-mapa', nombre: 'Mapa', normal: 34, minimo: 26 }, { id: 'ali-alimentos', nombre: 'Precio y abastecimiento, por alimento', normal: 33, minimo: 26 }],
     listas: [{ id: 'criticas', nombre: 'Las variaciones críticas' }] } },
 ];
