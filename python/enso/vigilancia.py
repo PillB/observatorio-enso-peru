@@ -22,11 +22,10 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Callable, Optional
-from urllib.parse import quote, urlsplit
+from urllib.parse import urlsplit
 
 from .nombre import UA
 from .reach import header, judge
-from .senamhi_idesep import map_url
 from .tablero.ext_base import LIMA, UTC, desde_iso, iso
 
 #: Recuadro del Perú (latitud y longitud mínimas y máximas), con un margen de un décimo de grado.
@@ -37,6 +36,8 @@ CAJA_SISMOS, MAGNITUD = (-20.0, -84.0, 1.0, -68.0), 4.5
 SISMOS_DESDE, SISMOS_HASTA = timedelta(days=7) - timedelta(hours=1), timedelta(hours=1)
 #: Cada cuántas horas se vuelve a pedir, desde el mismo lugar y con el mismo nombre, lo que falta probar desde el Perú.
 OTRA_VEZ_H = 24
+#: Cuánto puede ir por delante del reloj una fecha que todavía cuenta como vigente: los relojes no son iguales.
+ADELANTO_H = 1
 #: Un servidor que niega una capa con un texto, sea cual sea el código. Los otros dos también los escribe un servidor que se cayó
 #: (un 502 que copia el «Forbidden» de otro, una base de datos con «Access denied»): en un 5xx no cuentan.
 _NEGADO = re.compile(r"no autorizad|sin autorizaci|acceso denegado|not authorized|unauthorized", re.I)
@@ -141,6 +142,28 @@ def _es_fecha(campo: str, valor: object) -> bool:
     return bool(fecha(valor)) if isinstance(valor, str) else isinstance(valor, (int, float)) and bool(_CAMPO_FECHA.search(campo))
 
 
+def _contenido(filas: list[dict]) -> str:
+    """Una marca de lo que dicen y dibujan las filas, sin su orden ni lo que el GeoServer inventa en cada respuesta (el ``id`` de
+    una vista y la hora en que contestó): con la ``huella`` de todo el cuerpo, una capa detenida parecería cambiar en cada ronda."""
+    textos = sorted(json.dumps([f.get("properties"), f.get("geometry")], sort_keys=True) for f in filas)
+    return hashlib.sha256("\n".join(textos).encode()).hexdigest()[:12]
+
+
+def _al_dia(filas: list[dict]) -> dict[str, str]:
+    """La fecha más nueva de cada lugar que trae una: en una misma capa puede haber filas de hoy y de hace dos años."""
+    lugares: dict[str, str] = {}
+    for f in filas:
+        lugar, suya = _clave(f), _fechas([f.get("properties") or {}])["fecha"]
+        if lugar and suya:
+            lugares[lugar] = max(suya, lugares.get(lugar, ""))
+    return lugares
+
+
+def _clave(elemento: dict) -> str:
+    p = _punto(elemento.get("geometry"))
+    return f"{p[0]:.2f},{p[1]:.2f}" if p else ""
+
+
 def leer_capa(cuerpo: bytes, ahora: datetime) -> dict:
     """Una capa del GeoServer. ``filas`` es el total que declara, aunque se pidan pocas. La fecha es la más nueva de cualquiera de
     sus campos: de varias capas no se conocía ni el nombre de los campos."""
@@ -150,7 +173,7 @@ def leer_capa(cuerpo: bytes, ahora: datetime) -> dict:
     total = d.get("totalFeatures")
     return {"filas": total if isinstance(total, int) else len(filas), **_fechas(propias),
             "ubicadas": round(sum(_dentro(p, CAJA_PERU) for p in puntos) / len(puntos), 4) if puntos else None,
-            "claves": sorted({f"{p[0]:.2f},{p[1]:.2f}" for p in puntos if p}),
+            "claves": sorted({_clave(f) for f in filas} - {""}), "lugares": _al_dia(filas), "contenido": _contenido(filas),
             "campos": sorted(propias[0]) if propias else []}
 
 
@@ -202,11 +225,14 @@ def _focos(c: dict, b: Optional[dict]) -> Optional[float]:
     return round(min(1.0, c["filas"] / b["filas"]), 4) if b and b["filas"] else None
 
 
-def _aviso(c: dict, b: Optional[dict]) -> Optional[float]:
-    return float(bool(c["filas"])) if b and b["filas"] else None
+COBERTURAS = {"ubicadas": _ubicadas, "claves": _claves, "focos": _focos}
 
 
-COBERTURAS = {"ubicadas": _ubicadas, "claves": _claves, "focos": _focos, "aviso": _aviso}
+def vigentes(fuente: dict, lectura: dict, ahora: datetime) -> Optional[int]:
+    """En cuántos lugares lo que dice la fuente tiene ``vigente_h`` horas o menos. Se cuenta con la hora de esta ronda."""
+    if "vigente_h" not in fuente:
+        return None
+    return sum(-ADELANTO_H <= horas(iso(ahora), f) <= fuente["vigente_h"] for f in lectura["lugares"].values())
 
 
 def compara(fuente: dict, lectura: dict, base: Optional[dict]) -> dict:
@@ -221,29 +247,6 @@ def compara(fuente: dict, lectura: dict, base: Optional[dict]) -> dict:
 
 
 # --- Una ronda ------------------------------------------------------------------------------------------------------------
-
-def siguiente_aviso(estado: dict, ahora: datetime) -> list[int]:
-    """El número por el que se pregunta en esta ronda: de uno a seis más que el último conocido, porque la numeración salta
-    algunos. En enero vuelve a empezar."""
-    numero, anio = estado["aviso"]
-    este = ahora.astimezone(LIMA).year
-    return [(numero if anio == este else 0) + 1 + ahora.hour % 6, este]
-
-
-def direccion(fuente: dict, estado: dict, ahora: datetime) -> Optional[str]:
-    """La dirección de esta ronda, o ``None`` si todavía no hay qué pedir (la versión 2 espera a conocer un aviso)."""
-    if fuente.get("aviso") == "siguiente":
-        numero, anio = siguiente_aviso(estado, ahora)
-        return map_url(numero, anio, 1, geometry=False)
-    url, previo = fuente["url"], estado["fuentes"].get(fuente["id"], {})
-    if fuente.get("aviso") == "conocido":
-        if not estado.get("aviso_visto"):
-            return None
-        url += "&viewparams=qry:{0}_1_{1}".format(*estado["aviso"])
-    if fuente.get("sin_geometria") and (campos := [c for c in previo.get("campos", ()) if c.isidentifier()]):
-        url += "&propertyName=" + quote(",".join(campos), safe=",")
-    return url
-
 
 def negativa(r: Respuesta, clase: str) -> tuple[str, bool]:
     """Por qué una respuesta que no se pudo leer cuenta como un «no» de la fuente, o vacío, y si es definitivo. Un rechazo que no
@@ -272,17 +275,11 @@ def _lee(fuente: dict, r: Respuesta, previo: dict, ahora: datetime) -> tuple[Opt
         return None, "ilegible", f"{type(exc).__name__}: {exc}"[:160]
 
 
-def _recuerda(fuente: dict, r: Respuesta, lectura: Optional[dict], estado: dict, ahora: datetime) -> Optional[dict]:
+def _recuerda(fuente: dict, r: Respuesta, lectura: Optional[dict], estado: dict) -> Optional[dict]:
     """Guarda lo que hace falta en la ronda siguiente y devuelve la lectura con que se comparan las demás."""
     suyo = estado["fuentes"].setdefault(fuente["id"], {})
     if lectura is None:
-        if r.estado and r.estado < 500:
-            suyo.pop("campos", None)  # pedir campos que ya no existen falla siempre: se vuelven a aprender
         return None
-    if fuente.get("aviso") == "siguiente":
-        if not lectura["filas"]:
-            return suyo.get("lectura")  # aún no hay aviso nuevo: rige el último conocido
-        estado.update(aviso=siguiente_aviso(estado, ahora), aviso_visto=True)
     if r.estado != 304:
         suyo.update(etag=header(r.cabeceras, "etag"), modificado=header(r.cabeceras, "last-modified"))
     suyo["lectura"] = lectura
@@ -302,10 +299,11 @@ def _anota(fuente: dict, r: Respuesta, leido: tuple, base: Optional[dict], ahora
     fila = {"hora": iso(ahora), "id": fuente["id"], "lugar": lugar, "nombre": UA, "contesta": lectura is not None, "estado": r.estado, "clase": clase,
             "motivo": motivo, "ms": r.ms, "bytes": len(r.cuerpo),
             "huella": hashlib.sha256(r.cuerpo).hexdigest()[:12] if r.cuerpo else None}
-    vacia = {"filas": None, "fecha": None, "desde": None}
+    vacia = {"filas": None, "fecha": None, "desde": None, "contenido": None}
     datos = {k: (lectura or vacia).get(k) for k in vacia}
     dif = compara(fuente, lectura, base) if lectura else dict.fromkeys(("atraso_base_h", "duda_base_h", "filas_mas_que_base", "cobertura"))
-    return {**fila, **datos, "sin_zona": bool((lectura or {}).get("sin_zona")), "edad_h": horas(iso(ahora), datos["fecha"]) if datos["fecha"] else None, **dif}
+    return {**fila, **datos, "sin_zona": bool((lectura or {}).get("sin_zona")), "edad_h": horas(iso(ahora), datos["fecha"]) if datos["fecha"] else None,
+            "vigentes": vigentes(fuente, lectura, ahora) if lectura else None, **dif}
 
 
 def _detiene(ids: list[str], motivo: str, estado: dict, ahora: datetime) -> None:
@@ -353,12 +351,12 @@ def desde_el_peru(config: dict, estado: dict, ahora: datetime) -> None:
 
 
 def _servidor(fuente: dict) -> str:
-    return urlsplit(fuente.get("url") or map_url(1, 2026, 1, geometry=False)).hostname or ""
+    return urlsplit(fuente["url"]).hostname or ""
 
 
 def nuevo_estado(config: dict, ahora: datetime) -> dict:
     return {"esquema": "vigilancia-estado/1", "inicio": iso(ahora), "fin": iso(ahora + timedelta(days=config["dias"])), "ronda": "",
-            "aviso": config["aviso_conocido"], "fuentes": {}, "detenidas": {}, "por_probar": {}}
+            "fuentes": {}, "detenidas": {}, "por_probar": {}}
 
 
 def le_toca(estado: dict, ahora: datetime) -> bool:
@@ -374,7 +372,7 @@ def _espera_su_dia(fuente: dict, estado: dict, ahora: datetime) -> bool:
 def _que_pedir(fuente: dict, estado: dict, ahora: datetime, callados: set[str]) -> Optional[str]:
     if fuente["id"] in estado["detenidas"] or _servidor(fuente) in callados or _espera_su_dia(fuente, estado, ahora):
         return None
-    return direccion(fuente, estado, ahora)
+    return fuente["url"]
 
 
 def _campos_nuevos(lectura: Optional[dict], previo: dict) -> set[str]:
@@ -404,9 +402,9 @@ def ronda(config: dict, estado: dict, ahora: datetime, pedir: Callable[[str, dic
         if url is None:
             continue
         previo = dict(estado["fuentes"].get(fuente["id"], {}))
-        r = pedir(url, condicional(previo) if "aviso" not in fuente else {})
+        r = pedir(url, condicional(previo))
         leido = _lee(fuente, r, previo, ahora)
-        leidas[fuente["id"]] = lectura = _recuerda(fuente, r, leido[0], estado, ahora)
+        leidas[fuente["id"]] = lectura = _recuerda(fuente, r, leido[0], estado)
         filas.append(_anota(fuente, r, leido, leidas.get(fuente.get("base", "")), ahora, lugar))
         if _escucha(fuente, r, leido, config, estado, ahora, lugar):
             callados.add(_servidor(fuente))
@@ -433,7 +431,8 @@ def medidas(filas: list[dict], utc: bool = False) -> dict:
     return {"pedidas": len(filas), "contesta": round(sum(con("contesta")) / len(filas), 4) if filas else None,
             "edad_p10": percentil(edades, 0.1), "edad_p90": percentil(edades, 0.9),
             "atraso_p10": percentil(atrasos, 0.1), "atraso_p90": percentil(atrasos, 0.9),
-            "fechas": len(set(con("fecha"))), "cobertura": round(sum(coberturas) / len(coberturas), 4) if coberturas else None}
+            "fechas": len(set(con("fecha"))), "contenidos": len(set(con("contenido"))), "vigentes_p10": percentil(con("vigentes"), 0.1),
+            "cobertura": round(sum(coberturas) / len(coberturas), 4) if coberturas else None}
 
 
 def _frente(a: Optional[float], b: Optional[float], junta: Callable[[float, float], float]) -> Optional[float]:
@@ -452,6 +451,8 @@ CRITERIOS: dict[str, Callable[[dict, dict], Optional[float]]] = {
     "atraso_base_p10_piso_h": lambda c, b: c["atraso_p10"],
     "fechas_min": lambda c, b: c["fechas"],
     "fechas_frente_base_min": lambda c, b: _frente(c["fechas"], b["fechas"], lambda x, y: x / y),
+    "contenidos_min": lambda c, b: c["contenidos"],
+    "vigentes_p10_min": lambda c, b: c["vigentes_p10"],
     "cobertura_min": lambda c, b: c["cobertura"],
 }
 
@@ -500,7 +501,7 @@ def _veredicto(fuente: dict, estado: dict, pedidas: int, minimo: int, dichos: li
         return "no alcanza"
     if None in dichos:
         return "faltan datos"
-    return "contesta; faltan sus datos" if fuente.get("solo_alcance") else "como la de hoy"
+    return fuente.get("si_cumple", "como la de hoy")
 
 
 def resumen(config: dict, estado: dict, filas: list[dict]) -> list[dict]:

@@ -32,6 +32,9 @@ from enso.vigilancia import Respuesta, en_tabla, le_toca, nuevo_estado, por_avis
 CONFIG = ROOT / "data/vigilancia/fuentes.json"
 #: Una fuente que de pronto manda más que esto no se termina de bajar.
 MAX_BYTES = 8_000_000
+#: Cuánto espera una corrida, ocupando una máquina, para medir también la hora siguiente. El tablero corre cada hora y media como
+#: mucho: si empieza en la primera media hora, la corrida que viene llega a tiempo para la hora siguiente.
+ESPERA_MAX_S = 31 * 60
 PLAZO_S, PROHIBIDO, SIN_ROBOTS = 60, "su robots.txt lo prohíbe", "su robots.txt no respondió: no se pide"
 
 
@@ -150,11 +153,15 @@ def una_ronda(archivo: Path, config: dict, ahora: datetime) -> Optional[list[dic
 
 def turnos(cuantos: int, archivo: Path, ronda_de: Callable[[datetime], Optional[list[dict]]], reloj: Callable[[], datetime],
            espera: Callable[[float], None]) -> None:
-    """El turno de esta hora y los de las siguientes, un minuto después de cada hora en punto. Si la vigilancia terminó, no espera."""
+    """El turno de esta hora y los de las siguientes, un minuto después de cada hora en punto. Si la vigilancia terminó, no espera; si
+    falta más de ``ESPERA_MAX_S``, tampoco: esa hora le toca a la corrida que viene."""
     for n in range(cuantos):
         if n:
             ahora = reloj()
-            espera((ahora.replace(minute=1, second=0, microsecond=0) + timedelta(hours=1) - ahora).total_seconds())
+            falta = (ahora.replace(minute=1, second=0, microsecond=0) + timedelta(hours=1) - ahora).total_seconds()
+            if falta > ESPERA_MAX_S:
+                return
+            espera(falta)
         ahora = reloj()
         filas = ronda_de(ahora)
         print("\n".join(map(en_linea, filas)) if filas is not None else "Esta hora ya se midió, o los 14 días terminaron.", flush=True)

@@ -19,21 +19,23 @@ cada diez mediciones.
 | Caminos vecinales expuestos al aviso de quebradas | Vía nacional expuesta al aviso de quebradas (la de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; nunca detrás de la de hoy; 90 % de las fechas de la de hoy; 98 % de la muestra ubicada en el Perú |
 | Lugar de cada centro poblado expuesto al aviso de quebradas | Vía nacional expuesta al aviso de quebradas (la de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; nunca detrás de la de hoy; 90 % de las fechas de la de hoy; 98 % de la muestra ubicada en el Perú |
 | Lugar de cada colegio expuesto al aviso de quebradas | Vía nacional expuesta al aviso de quebradas (la de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; nunca detrás de la de hoy; 90 % de las fechas de la de hoy; 98 % de la muestra ubicada en el Perú |
-| Pronóstico de ríos | Estaciones de río (la de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; su última fecha siempre está por delante; al menos 10 fechas distintas; 80 % de las estaciones de la de hoy |
-| Descargas eléctricas observadas | Ninguna | contesta 95 de cada 100 veces; datos de 1 h o menos; al menos 100 fechas distintas; 50 % de la muestra ubicada en el Perú |
-| Pronóstico de rayos a 30 minutos | Ninguna | contesta 95 de cada 100 veces; datos de 1 h o menos; al menos 100 fechas distintas; 50 % de la muestra ubicada en el Perú |
-| Pronóstico de rayos a 60 minutos | Ninguna | contesta 95 de cada 100 veces; datos de 1 h o menos; al menos 100 fechas distintas; 50 % de la muestra ubicada en el Perú |
-| Aviso meteorológico, versión 2 | Aviso meteorológico (el de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; nunca detrás de la de hoy; 90 % de las fechas de la de hoy; 95 % de los avisos conocidos |
+| Pronóstico de ríos, como complemento | Estaciones de río (la de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; hecho hoy o ayer (48 h); al menos 10 fechas distintas; al menos 10 lugares con un pronóstico de hoy o de ayer |
+| Pronóstico de rayos a 30 minutos | Ninguna | contesta 95 de cada 100 veces; al menos 100 dibujos distintos |
+| Pronóstico de rayos a 60 minutos | Ninguna | contesta 95 de cada 100 veces; al menos 100 dibujos distintos |
 | Focos de calor, satélite NOAA-21 | Focos de calor, satélite NOAA-20 (los de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; datos de 12 h o menos; no más de 3 h detrás de la de hoy; 80 % de las fechas de la de hoy; 50 % de los focos de la de hoy en el Perú |
 | Sismos, resumen semanal del USGS | Sismos, consulta del USGS (la de hoy) | contesta 95 de cada 100 veces; no más de 2 puntos menos que la de hoy; datos de 0,5 h o menos; 99 % de los sismos de la de hoy desde magnitud 4,5 |
 | Mapa de vías del MTC | Ninguna | contesta 95 de cada 100 veces |
 | Mapa de Provías Nacional | Ninguna | contesta 95 de cada 100 veces |
 
 - **Una fecha del futuro no es una fuente al día.** Si una de cada diez mediciones trae una fecha más de una hora por delante del reloj, o
-  más de un día por delante de la fuente de hoy, la fecha está mal leída o mal escrita y el veredicto es «faltan datos». El pronóstico de
-  rayos a 60 minutos puede ir dos horas por delante, y el de ríos, 30 días.
+  más de un día por delante de la fuente de hoy, la fecha está mal leída o mal escrita y el veredicto es «faltan datos».
 - **Una hora que no dice su zona** se juzga dos veces, como hora de Lima y como UTC, que la haría cinco horas más vieja. Si no da lo mismo,
   el veredicto es «faltan datos» hasta que alguien averigüe la zona y la escriba en `zona` (`Lima` o `UTC`). Lo ya medido sirve.
+- **Pronóstico de ríos:** el 30 de diciembre trajo 34 filas, la más nueva de ese día y la más vieja de agosto de 2024. Su fecha parece la del día
+  en que se hizo, y cubre cerca de una de cada cuatro estaciones. Por eso se cuentan solo los lugares al día, y aunque cumpla es un
+  complemento: no reemplaza a las estaciones.
+- **Rayos a 30 y a 60 minutos:** la capa no dice de qué hora es. Se cuenta cuántas veces cambió su dibujo, que solo dice si está viva. Aunque
+  cumpla, no se usa hasta encontrar quién dice la hora.
 - **Centros poblados y colegios:** el tablero ya lee esas dos capas cada hora, solo para el total nacional. Lo que se prueba es si
   también traen bien el lugar de cada uno.
 - **Sismos, resumen semanal:** empieza en magnitud 4,5 y la consulta de hoy, en 4. Aunque cumpla, solo puede ser un respaldo.
@@ -41,7 +43,17 @@ cada diez mediciones.
   Aunque contesten, falta encontrar sus datos y leer sus condiciones.
 - **La SUTRAN no está:** su servicio ya se negó.
 
-El veredicto es uno de siete: «como la de hoy», «contesta; faltan sus datos», «no alcanza», «faltan datos», «sin comparación», cuando la que
+### Las que salieron antes de empezar
+
+El 30 de diciembre se pidió una vez cada capa del SENAMHI ([lo que se vio](https://github.com/PillB/observatorio-enso-peru/pull/528#issuecomment-8241449846)).
+Con eso se corrigieron los criterios de ríos y de rayos, y salieron dos candidatas:
+
+- **Descargas eléctricas observadas:** contesta, pero todas sus filas son del 15 de mayo de 2026. Es una capa detenida: usada sin mirar la
+  fecha, mostraría rayos de mayo.
+- **Aviso meteorológico, versión 2:** contesta vacía con el aviso vigente, con otro número, con otro mapa y sin número. Falta saber con qué parámetro
+  se le pide. Vigilarla así diría que la fuente es mala cuando puede serlo la pregunta. Con ella salió el aviso de hoy, que solo servía para compararla.
+
+El veredicto es uno de nueve: «como la de hoy», «sirve de complemento», «cambia; falta saber de qué hora es», «contesta; faltan sus datos», «no alcanza», «faltan datos», «sin comparación», cuando la que
 se detuvo es la fuente de hoy, «detenida», con el motivo, o «falta probar desde el Perú», que pasa a «contesta desde el Perú» si allá
 contestó.
 
@@ -54,6 +66,7 @@ Una línea por fuente y por hora en `rondas/AAAA-MM-DD.jsonl`, en la rama `data-
 | `contesta`, `estado`, `clase`, `motivo` | Si llegó un dato que se pudo leer, el código HTTP, la clase de falla (las de `enso/reach.py`) y por qué |
 | `fecha`, `desde`, `edad_h` | La fecha más nueva y la más vieja que traen los datos, y cuántas horas tiene la más nueva |
 | `filas`, `bytes`, `ms`, `huella` | Cuántas filas declara, cuánto pesó, cuánto tardó y una marca para notar si cambió |
+| `contenido`, `vigentes` | La marca de lo que dicen y dibujan sus filas, sin lo que el servidor inventa en cada respuesta, y, en el pronóstico de ríos, cuántos lugares traen uno de hoy o de ayer |
 | `lugar`, `nombre` | Desde dónde se pidió y con qué nombre |
 | `sin_zona`, `duda_base_h` | Si la fecha es una hora que no dice su zona, y cuántas horas más de atraso serían si fuera UTC |
 | `atraso_base_h`, `filas_mas_que_base`, `cobertura` | En qué se aparta de la fuente de hoy, medida en la misma ronda |
@@ -65,9 +78,10 @@ cómo escribe las fechas. Los demás valores no se guardan: la rama es pública 
 
 - **Dónde:** en GitHub Actions (`vigilancia-fuentes.yml`), que para un repositorio público no cuesta. Desde ahí ya contestan el SENAMHI, el
   USGS y FIRMS. En la computadora del Perú habría que instalar una tarea nueva, porque hoy trabaja solo de noche.
-- **Cuándo:** una ronda por hora de reloj. Cada corrida mide la hora en que empieza, espera y mide la siguiente. La lanza el final de
-  cada lectura del tablero, porque GitHub cumple pocos de sus propios horarios.
-- **Cuánto:** hasta 23 pedidos por hora: 18 a las fuentes y el `robots.txt` de cada uno de los cinco servidores. De ellos, 13 van al SENAMHI, con
+- **Cuándo:** una ronda por hora de reloj. La lanza el final de cada lectura del tablero, cada hora y media como mucho, porque GitHub cumple pocos de
+  sus propios horarios. Una corrida que empieza en la segunda media hora espera y mide también la hora siguiente; en la primera, esa hora le
+  toca a la corrida que viene. Con las lecturas del 29 y el 30 de diciembre se miden las 24 horas, y se ocupa una máquina de GitHub unas cinco al día.
+- **Cuánto:** hasta 20 pedidos por hora: 15 a las fuentes y el `robots.txt` de cada uno de los cinco servidores. De ellos, 10 van al SENAMHI, con
   al menos un segundo entre uno y otro. Donde se puede, se piden pocas filas o solo lo que
   cambió. Ninguna respuesta pasa de 8 MB.
 - **Con qué nombre:** el del proyecto, siempre el mismo (`python/enso/nombre.py`), y con las reglas de `robots.txt` del resto del proyecto ([catalogo-fuentes](catalogo-fuentes.md)).
@@ -120,12 +134,12 @@ Si `estado.json` se pierde, la ronda falla en vez de empezar otros 14 días enci
 
 ## La revisión a mano de la primera ronda
 
-Nadie ha visto contestar a las fuentes en prueba. Quien fusiona, o Claude si se lo pide, revisa la rama `data-vigilancia` dentro de las seis
+A las del SENAMHI se las vio contestar una sola vez; a las demás, ninguna. Quien fusiona, o Claude si se lo pide, revisa la rama `data-vigilancia` dentro de las seis
 horas de la primera ronda, y otra vez al día siguiente, con 24 rondas. Lo que encuentre va al registro de la ronda, en `docs/rondas/`.
 
 | Qué se mira | Dónde | Si no está bien |
 |---|---|---|
-| Las cinco fuentes de hoy contestan, y traen lo mismo que muestra el tablero | `rondas/`, filas de las cinco primeras | Si ninguna contesta, se detiene el flujo: el error es de la vigilancia |
+| Las cuatro fuentes de hoy contestan, y traen lo mismo que muestra el tablero | `rondas/`, filas de las cuatro primeras | Si ninguna contesta, se detiene el flujo: el error es de la vigilancia |
 | Un 400 o un 404 | `estado`, `motivo` | El nombre de la capa o la dirección está mal en la lista. La de NOAA-21 se dedujo de la de NOAA-20 |
 | La fecha es la que toca: la del dato, no la de un censo o la del fin de un permiso | `fechas` en `muestras/`, contra `fecha` y la hora de la ronda | Se anota; si ningún campo es la fecha del dato, esa fuente queda en «faltan datos» |
 | La zona de la hora | `sin_zona`, y si `edad_h` queda siempre cerca de −5 o de 5 | Cerca de −5 y sin zona, es UTC: se escribe `"zona": "UTC"`. Cerca de 5, se compara con otra fuente antes de creerle al veredicto |

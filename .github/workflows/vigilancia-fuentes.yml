@@ -6,9 +6,9 @@
 # sin pedir nada a ninguna fuente.
 #
 # El horario de GitHub no alcanza para una ronda por hora: de los cuatro turnos por hora de tablero.yml solo corrieron de 4 a 8 al
-# día. Por eso la mueve el final de cada corrida de tablero.yml, que Cloudflare pide cada hora y media como mucho, y cada corrida
-# hace dos turnos: el de esta hora y, tras esperar, el de la siguiente. Con las corridas del 29 y el 30 de diciembre, eso cubre
-# las 24 horas. Una hora ya medida no se vuelve a pedir.
+# día. Por eso la mueve el final de cada corrida de tablero.yml, que Cloudflare pide cada hora y media como mucho. Si empieza en la
+# segunda media hora, espera y mide también la siguiente. Con las corridas del 29 y el 30 de diciembre, eso cubre las 24 horas y
+# ocupa una máquina unas cinco horas al día. Una hora ya medida no se vuelve a pedir.
 name: vigilancia-fuentes
 
 on:
@@ -27,7 +27,6 @@ on:
       - 'python/enso/fetch.py'
       - 'python/enso/reach.py'
       - 'python/enso/registry.py'
-      - 'python/enso/senamhi_idesep.py'
       - 'python/enso/tablero/ext_base.py'
       - 'python/enso/vigilancia.py'
       - 'python/tools/vigila_fuentes.py'
@@ -64,7 +63,7 @@ jobs:
   ronda:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 70
     permissions:
       contents: write
     concurrency:
@@ -92,7 +91,7 @@ jobs:
           else
             git worktree add --orphan -b data-vigilancia "$RUNNER_TEMP/vigilancia"
           fi
-      - name: Dos rondas
+      - name: Las rondas
         working-directory: python
         run: python -m tools.vigila_fuentes ronda --turnos 2 --archivo "$RUNNER_TEMP/vigilancia"
       # La llave de escritura solo existe en este paso: el código que lee las fuentes no la tiene a mano. Corre aunque la segunda

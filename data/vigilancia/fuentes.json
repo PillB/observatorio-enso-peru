@@ -2,10 +2,6 @@
   "esquema": "vigilancia-fuentes/1",
   "dias": 14,
   "rondas_min": 250,
-  "aviso_conocido": [
-    544,
-    2026
-  ],
   "desde_peru": [],
   "fuentes": [
     {
@@ -21,13 +17,6 @@
       "nombre": "Estaciones de río (la de hoy)",
       "lector": "capa",
       "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_dbphisis:estaciones_monitoreo&maxFeatures=1000"
-    },
-    {
-      "id": "aviso-lluvia",
-      "rol": "base",
-      "nombre": "Aviso meteorológico (el de hoy)",
-      "lector": "capa",
-      "aviso": "siguiente"
     },
     {
       "id": "fuego-noaa20",
@@ -126,28 +115,14 @@
       "criterio": {
         "contesta_min": 0.95,
         "contesta_frente_base_min": -0.02,
-        "edad_p90_max_h": 0,
-        "edad_p10_piso_h": -720,
-        "fechas_min": 10,
-        "cobertura_min": 0.8
-      },
-      "porque": "Un pronóstico sirve si su última hora todavía no llega, si se renueva casi cada día (10 veces en 14 días) y si cubre al menos ocho de cada diez estaciones que hoy se leen."
-    },
-    {
-      "id": "rayos-observados",
-      "rol": "candidata",
-      "nombre": "Descargas eléctricas observadas",
-      "lector": "capa",
-      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_nowcasting:descargas_electricas&maxFeatures=200",
-      "cobertura": "ubicadas",
-      "criterio": {
-        "contesta_min": 0.95,
-        "edad_p90_max_h": 1,
+        "edad_p90_max_h": 48,
         "edad_p10_piso_h": -1,
-        "fechas_min": 100,
-        "cobertura_min": 0.5
+        "fechas_min": 10,
+        "vigentes_p10_min": 10
       },
-      "porque": "Hoy no hay una fuente de rayos: se mide sola. Un aviso de tormenta con más de una hora ya no avisa, y en dos semanas de temporada de lluvias tiene que cambiar al menos 100 veces. El satélite ve también a los países vecinos: basta que la mitad de la muestra caiga en el Perú."
+      "porque": "Trae pocos ríos y filas de hace dos años junto a las de hoy: no reemplaza a las estaciones, las complementa. Su fecha es la del día en que se hizo el pronóstico: tiene que ser de hoy o de ayer (48 horas), renovarse casi cada día (10 veces en 14 días) y valer para al menos diez lugares; con menos, no justifica otra lectura en el tablero. Qué parte de las estaciones cubre se anota y no decide.",
+      "vigente_h": 48,
+      "si_cumple": "sirve de complemento"
     },
     {
       "id": "rayos-30-minutos",
@@ -158,12 +133,10 @@
       "cobertura": "ubicadas",
       "criterio": {
         "contesta_min": 0.95,
-        "edad_p90_max_h": 1,
-        "edad_p10_piso_h": -1,
-        "fechas_min": 100,
-        "cobertura_min": 0.5
+        "contenidos_min": 100
       },
-      "porque": "Como las descargas observadas: se mide sola, con el mismo plazo. El satélite ve también a los países vecinos: basta que la mitad de la muestra caiga en el Perú."
+      "porque": "Hoy no hay una fuente de rayos: se mide sola. La capa no dice de qué hora es, así que solo se puede saber si se mueve: en dos semanas de temporada de lluvias tiene que mostrar al menos 100 dibujos distintos. Aunque cumpla, no se usa hasta encontrar quién dice la hora. Cuánto cae en el Perú se anota y no decide: el satélite ve también a los países vecinos.",
+      "si_cumple": "cambia; falta saber de qué hora es"
     },
     {
       "id": "rayos-60-minutos",
@@ -174,32 +147,10 @@
       "cobertura": "ubicadas",
       "criterio": {
         "contesta_min": 0.95,
-        "edad_p90_max_h": 1,
-        "edad_p10_piso_h": -2,
-        "fechas_min": 100,
-        "cobertura_min": 0.5
+        "contenidos_min": 100
       },
-      "porque": "Como las descargas observadas: se mide sola, con el mismo plazo. El satélite ve también a los países vecinos: basta que la mitad de la muestra caiga en el Perú."
-    },
-    {
-      "id": "aviso-lluvia-v2",
-      "rol": "candidata",
-      "nombre": "Aviso meteorológico, versión 2",
-      "lector": "capa",
-      "url": "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&typeName=g_aviso:AVISO%20METEOROL%C3%93GICO%20NACIONAL%20-%20V2&maxFeatures=1",
-      "aviso": "conocido",
-      "sin_geometria": true,
-      "base": "aviso-lluvia",
-      "cobertura": "aviso",
-      "criterio": {
-        "contesta_min": 0.95,
-        "contesta_frente_base_min": -0.02,
-        "atraso_base_p90_max_h": 0,
-        "atraso_base_p10_piso_h": -24,
-        "fechas_frente_base_min": 0.9,
-        "cobertura_min": 0.95
-      },
-      "porque": "Tiene que traer cada aviso que trae la capa de hoy, con la misma fecha de fin."
+      "porque": "Hoy no hay una fuente de rayos: se mide sola. La capa no dice de qué hora es, así que solo se puede saber si se mueve: en dos semanas de temporada de lluvias tiene que mostrar al menos 100 dibujos distintos. Aunque cumpla, no se usa hasta encontrar quién dice la hora. Cuánto cae en el Perú se anota y no decide: el satélite ve también a los países vecinos.",
+      "si_cumple": "cambia; falta saber de qué hora es"
     },
     {
       "id": "fuego-noaa21",
@@ -244,11 +195,11 @@
       "nombre": "Mapa de vías del MTC",
       "lector": "pagina",
       "url": "https://saecoe.mtc.gob.pe/visor",
-      "solo_alcance": true,
       "criterio": {
         "contesta_min": 0.95
       },
-      "porque": "Es una página, sin un archivo de datos conocido. Aquí solo se sabe si contesta; sus datos y sus condiciones se buscan después."
+      "porque": "Es una página, sin un archivo de datos conocido. Aquí solo se sabe si contesta; sus datos y sus condiciones se buscan después.",
+      "si_cumple": "contesta; faltan sus datos"
     },
     {
       "id": "vias-provias-mapa",
@@ -256,11 +207,11 @@
       "nombre": "Mapa de Provías Nacional",
       "lector": "pagina",
       "url": "https://wsgcv.proviasnac.gob.pe/",
-      "solo_alcance": true,
       "criterio": {
         "contesta_min": 0.95
       },
-      "porque": "Es una página, sin un archivo de datos conocido. Aquí solo se sabe si contesta; sus datos y sus condiciones se buscan después."
+      "porque": "Es una página, sin un archivo de datos conocido. Aquí solo se sabe si contesta; sus datos y sus condiciones se buscan después.",
+      "si_cumple": "contesta; faltan sus datos"
     }
   ]
 }

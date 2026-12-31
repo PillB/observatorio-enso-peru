@@ -24,7 +24,6 @@ FUENTES = {f["id"]: f for f in CONFIG["fuentes"]}
 AHORA = datetime(2026, 12, 24, 15, 0, tzinfo=timezone.utc)
 VIAS = gzip.decompress((FIX / "tablero/externo/expuestos-vias.json.gz").read_bytes())
 ESTACIONES = gzip.decompress((FIX / "tablero/externo/estaciones.json.gz").read_bytes())
-AVISO = gzip.decompress((FIX / "idesep/aviso-528-2026-mapa-1.geojson.gz").read_bytes())
 SISMOS = (FIX / "sources/news-usgs-sismos.json").read_bytes()
 FOCOS = (FIX / "sources/news-firms-focos.csv").read_bytes()
 VACIA = b'{"type": "FeatureCollection", "totalFeatures": 0, "features": []}'
@@ -42,7 +41,7 @@ def pedidor(respuestas: dict, resto=None):
     pedidos = []
 
     def pedir(url: str, cabeceras: dict) -> V.Respuesta:
-        quien = next((i for i, f in FUENTES.items() if "url" in f and url.startswith(f["url"])), "aviso-lluvia")
+        quien = next((i for i, f in FUENTES.items() if url == f["url"]))
         pedidos.append((quien, url, cabeceras))
         r = respuestas.get(quien, resto or V.Respuesta(500, b"{}", JSON))
         return r(url) if callable(r) else r
@@ -72,7 +71,7 @@ def test_cada_candidata_dice_antes_de_empezar_que_se_le_pide_y_con_quien_se_comp
     # Un criterio frente a la de hoy sin decir cuál es la de hoy no se podría medir nunca.
     assert "base" in f or "base" not in " ".join(criterio)
     assert "base" not in f or FUENTES[f["base"]]["rol"] == "base"
-    assert ("cobertura_min" in criterio) == ("cobertura" in f)
+    assert "cobertura_min" not in criterio or "cobertura" in f
 
 
 @pytest.mark.parametrize("f", CANDIDATAS, ids=lambda f: f["id"])
@@ -82,17 +81,26 @@ def test_un_techo_de_edad_o_de_atraso_lleva_su_piso(f):
     assert ("edad_p90_max_h" in criterio) == ("edad_p10_piso_h" in criterio)
     assert ("atraso_base_p90_max_h" in criterio) == ("atraso_base_p10_piso_h" in criterio)
     assert all(v < 0 for k, v in criterio.items() if k.endswith("_piso_h"))
-    assert f.get("zona") in (None, "Lima", "UTC")
+    assert ("vigentes_p10_min" in criterio) == ("vigente_h" in f) and f.get("zona") in (None, "Lima", "UTC")
 
 
-def test_el_plan_son_trece_candidatas_cinco_de_hoy_y_catorce_dias():
-    assert len(CANDIDATAS) == 13 and len(FUENTES) == len(CONFIG["fuentes"]) == 18
+def test_el_plan_son_once_candidatas_cuatro_de_hoy_y_catorce_dias():
+    assert len(CANDIDATAS) == 11 and len(FUENTES) == len(CONFIG["fuentes"]) == 15
     assert {f.get("cobertura") for f in CANDIDATAS} == {None, *V.COBERTURAS}
     assert (CONFIG["dias"], CONFIG["rondas_min"]) == (14, 250)
 
 
+def test_solo_se_llama_como_la_de_hoy_a_la_que_se_compara_entera_con_ella():
+    """Un complemento, una capa sin hora o una página no reemplazan a nadie aunque cumplan todo."""
+    dicen = {f["id"]: f["si_cumple"] for f in CANDIDATAS if "si_cumple" in f}
+    assert dicen == {"rios-pronostico": "sirve de complemento", "rayos-30-minutos": "cambia; falta saber de qué hora es",
+                     "rayos-60-minutos": "cambia; falta saber de qué hora es", "vias-mtc-mapa": "contesta; faltan sus datos",
+                     "vias-provias-mapa": "contesta; faltan sus datos"}
+    assert all("cobertura_min" in f["criterio"] and "base" in f for f in CANDIDATAS if "si_cumple" not in f)
+
+
 def test_no_se_vigila_a_la_sutran_ni_se_manda_una_llave():
-    direcciones = " ".join(f.get("url", "") for f in CONFIG["fuentes"]).lower()
+    direcciones = " ".join(f["url"] for f in CONFIG["fuentes"]).lower()
     assert "sutran" not in direcciones
     assert not [x for x in ("token", "apikey", "map_key", "password", "@") if x in direcciones]
 
@@ -165,6 +173,40 @@ def test_focos_cuenta_los_del_peru_y_toma_la_ultima_pasada():
     assert lectura["filas"] == len(dentro) and 0 < len(dentro) < len(lineas) - 1
 
 
+def _vista(orden: int, hora: str, *nombres: str) -> bytes:
+    """La misma capa como la manda el GeoServer cada vez: con otro ``id`` por fila y la hora en que contestó."""
+    return json.dumps({"timeStamp": hora, "features": [{"id": f"vista.fid-{hora}-{n}", "properties": {"nivel": n}, "geometry": {
+        "type": "Point", "coordinates": [-77, -12]}} for n in nombres[::orden]]}).encode()
+
+
+def test_el_contenido_no_cambia_si_solo_cambia_lo_que_inventa_el_servidor():
+    """Una capa sin fecha y detenida trae un ``id`` nuevo en cada respuesta: con la huella parecería viva."""
+    marca = lambda cuerpo: V.leer_capa(cuerpo, AHORA)["contenido"]
+    assert marca(_vista(1, "10:00", "a", "b")) == marca(_vista(-1, "11:00", "a", "b")) != marca(_vista(1, "10:00", "a", "c"))
+    movida = _vista(1, "10:00", "a", "b").replace(b"-77", b"-76")
+    assert marca(movida) != marca(_vista(1, "10:00", "a", "b"))
+    r = una_ronda({"rayos-30-minutos": ok(movida)})[0]["rayos-30-minutos"]
+    assert r["contenido"] == marca(movida) != r["huella"]
+
+
+def test_vigentes_cuenta_lugares_y_no_filas_ni_lo_viejo_ni_lo_del_futuro():
+    def fila(cuando: str, lon: float) -> tuple:
+        return {"fecha": cuando, "creada": "2020-01-01"}, [lon, -12]
+    rios = capa(fila("2026-12-23Z", -77), fila("2024-08-01Z", -77), fila("2026-12-24T15:30:00Z", -76), fila("2024-08-01Z", -75),
+                fila("2026-12-24T16:30:00Z", -74), fila("2026-12-22Z", -73), ({"fecha": "2026-12-24Z"}, None), ({"nota": "sin fecha"}, [-72, -12]))
+    filas, estado, _, _ = una_ronda({"rios-pronostico": ok(rios)})
+    assert filas["rios-pronostico"]["vigentes"] == 2                       # la del 22 tiene 58 horas; una fecha puede ir hasta una por delante
+    # Si contesta que nada cambió, la cuenta igual envejece: la del 23 cumple 48 horas a las 05 UTC del 25.
+    for h, quedan in ((14, 3), (15, 2)):
+        sigue = una_ronda({"rios-pronostico": V.Respuesta(304)}, copy.deepcopy(estado), AHORA + timedelta(hours=h))[0]["rios-pronostico"]
+        assert (sigue["contesta"], sigue["vigentes"]) == (True, quedan)
+
+
+def test_vigentes_solo_se_cuenta_donde_se_pide():
+    filas = una_ronda({"rios-estaciones": ok(ESTACIONES), "rios-pronostico": V.Respuesta(500)})[0]
+    assert filas["rios-estaciones"]["vigentes"] is filas["rios-pronostico"]["vigentes"] is None
+
+
 # --- Una ronda ----------------------------------------------------------------------------------------------------------------
 
 def test_cada_fila_dice_si_contesto_la_fecha_las_filas_el_peso_y_la_diferencia_con_la_de_hoy():
@@ -181,17 +223,17 @@ def test_cada_fila_dice_si_contesto_la_fecha_las_filas_el_peso_y_la_diferencia_c
 def test_las_de_hoy_se_piden_primero_y_cada_una_una_sola_vez():
     _, _, pedidos, _ = una_ronda({})
     ids = [p[0] for p in pedidos]
-    assert len(ids) == len(set(ids)) == 17                                 # la versión 2 espera a conocer un aviso
-    assert {FUENTES[i]["rol"] for i in ids[:5]} == {"base"}
+    assert len(ids) == len(set(ids)) == 15
+    assert {FUENTES[i]["rol"] for i in ids[:4]} == {"base"}
 
 
 def test_un_fallo_se_anota_sin_inventar_datos_y_no_detiene_la_fuente():
     caida = V.Respuesta(error="ReadTimeout: tardó", ms=60000)
-    filas, estado, _, _ = una_ronda({"rayos-observados": caida, "vias-vecinales": ok(b"<html>mantenimiento</html>" * 50, "text/html"),
+    filas, estado, _, _ = una_ronda({"rayos-30-minutos": caida, "vias-vecinales": ok(b"<html>mantenimiento</html>" * 50, "text/html"),
                                      "colegios-expuestos": ok(b'{"features": [null]}'), "sismos-resumen": ok(b'{"features": []}'),
                                      "fuego-noaa21": ok(b"latitude,longitude\n1,2\n", "text/csv")})
-    assert (filas["rayos-observados"]["clase"], filas["rayos-observados"]["estado"]) == ("timeout", None)
-    for i in ("rayos-observados", "vias-vecinales", "colegios-expuestos", "sismos-resumen", "fuego-noaa21"):
+    assert (filas["rayos-30-minutos"]["clase"], filas["rayos-30-minutos"]["estado"]) == ("timeout", None)
+    for i in ("rayos-30-minutos", "vias-vecinales", "colegios-expuestos", "sismos-resumen", "fuego-noaa21"):
         assert filas[i]["contesta"] is False and filas[i]["filas"] is filas[i]["fecha"] is filas[i]["cobertura"] is None, i
         assert filas[i]["motivo"]
     assert filas["colegios-expuestos"]["clase"] == filas["sismos-resumen"]["clase"] == filas["fuego-noaa21"]["clase"] == "ilegible"
@@ -210,7 +252,7 @@ def test_un_no_definitivo_termina_la_vigilancia_de_esa_fuente_y_queda_anotado(re
     assert estado["detenidas"] == {"rios-pronostico": {"hora": "2026-12-24T15:00:00Z", "motivo": motivo}}
     assert filas["rios-pronostico"]["contesta"] is False
     otra = una_ronda({}, estado, AHORA + timedelta(hours=1))[0]
-    assert "rios-pronostico" not in otra and "rayos-observados" in otra      # siguen las otras, nunca la que dijo que no
+    assert "rios-pronostico" not in otra and "rayos-30-minutos" in otra      # siguen las otras, nunca la que dijo que no
 
 
 RECHAZO = {"rios-pronostico": V.Respuesta(403, b"Forbidden")}
@@ -254,7 +296,7 @@ def test_si_tambien_rechaza_desde_el_peru_se_detiene():
     assert estado["detenidas"] == {"rios-pronostico": {"hora": iso(AHORA + timedelta(hours=1)), "motivo": motivo}} and estado["por_probar"] == {}
 
 
-@pytest.mark.parametrize("cambios", [{"nombre": "curl/8"}, {"hora": iso(AHORA - timedelta(hours=1))}, {"id": "rayos-observados"}])
+@pytest.mark.parametrize("cambios", [{"nombre": "curl/8"}, {"hora": iso(AHORA - timedelta(hours=1))}, {"id": "rayos-30-minutos"}])
 def test_una_prueba_con_otro_nombre_de_antes_o_de_otra_fuente_no_cuenta(cambios):
     estado = _tras_probar_en_el_peru(**cambios)
     assert estado["detenidas"] == {} and veredicto("rios-pronostico", [], estado).startswith("falta probar desde el Perú")
@@ -284,17 +326,17 @@ def test_un_servidor_caido_no_es_un_servidor_que_dice_que_no(cuerpo):
 def test_dos_negativas_de_un_servidor_que_nunca_dejo_leer_nada_valen_por_todo_el_servidor(ya_leyo, codigo, donde):
     estado = V.nuevo_estado(CONFIG, AHORA)
     if ya_leyo:
-        una_ronda({"rayos-observados": ok(capa(({"a": 1}, None)))}, estado, AHORA - timedelta(hours=1))
+        una_ronda({"rayos-30-minutos": ok(capa(({"a": 1}, None)))}, estado, AHORA - timedelta(hours=1))
     pedidos = [p for h in range(6) for p in una_ronda(
-        {i: V.Respuesta(codigo) for i, f in FUENTES.items() if "senamhi" in f.get("url", "senamhi")}, estado, AHORA + timedelta(hours=h))[2]
+        {i: V.Respuesta(codigo) for i, f in FUENTES.items() if "senamhi" in f["url"]}, estado, AHORA + timedelta(hours=h))[2]
         if "senamhi" in p[1]]
-    assert (len(pedidos), len(estado[donde])) == ((2, 12) if not ya_leyo else (6, 6))
+    assert (len(pedidos), len(estado[donde])) == ((2, 9) if not ya_leyo else (6, 6))
 
 
 def test_la_que_ya_se_detuvo_no_vuelve_a_quedar_por_probar():
     estado = una_ronda({"rios-estaciones": V.Respuesta(401)})[1]
     una_ronda(RECHAZO, estado, AHORA + timedelta(hours=1))
-    assert set(estado["detenidas"]) == {"rios-estaciones"} and len(estado["por_probar"]) == 11 and "rios-estaciones" not in estado["por_probar"]
+    assert set(estado["detenidas"]) == {"rios-estaciones"} and len(estado["por_probar"]) == 8 and "rios-estaciones" not in estado["por_probar"]
 
 
 def test_tras_una_negativa_no_se_le_pide_nada_mas_a_ese_servidor_en_esa_ronda():
@@ -306,9 +348,9 @@ def test_tras_una_negativa_no_se_le_pide_nada_mas_a_ese_servidor_en_esa_ronda():
 def test_una_verificacion_antirobots_detiene_todo_lo_de_ese_servidor():
     reto = V.Respuesta(403, b"<html>Just a moment...</html>", {"cf-mitigated": "challenge", "content-type": "text/html"})
     _, estado, _, _ = una_ronda({"rios-estaciones": reto})
-    suyas = {i for i, f in FUENTES.items() if "senamhi" in f.get("url", "senamhi")}
-    assert set(estado["detenidas"]) == suyas and len(suyas) == 12
-    assert estado["detenidas"]["aviso-lluvia"]["motivo"] == "verificación antirobots" and estado["por_probar"] == {}
+    suyas = {i for i, f in FUENTES.items() if "senamhi" in f["url"]}
+    assert set(estado["detenidas"]) == suyas and len(suyas) == 9
+    assert estado["detenidas"]["colegios-expuestos"]["motivo"] == "verificación antirobots" and estado["por_probar"] == {}
     en_robots = una_ronda({"rios-estaciones": V.Respuesta(negada="verificación antirobots en lugar de su robots.txt")})[1]
     assert set(en_robots["detenidas"]) == suyas
 
@@ -350,59 +392,12 @@ def test_un_304_que_nadie_pidio_no_cuenta_como_respuesta():
     assert filas["fuego-noaa21"]["contesta"] is False
 
 
-# --- El aviso de lluvia: se sigue la numeración -----------------------------------------------------------------------------------
-
-def con_aviso():
-    """La ronda de las 15 UTC encuentra el aviso 548 (544 + 1 + 3)."""
-    filas, estado, pedidos, _ = una_ronda({"aviso-lluvia": ok(AVISO), "aviso-lluvia-v2": ok(AVISO)})
-    return filas, estado, {p[0]: p[1] for p in pedidos}
-
-
-def test_se_pregunta_por_los_avisos_que_siguen():
-    estado = V.nuevo_estado(CONFIG, AHORA)
-    assert [V.siguiente_aviso(estado, AHORA + timedelta(hours=h))[0] for h in range(3, 9)] == [545, 546, 547, 548, 549, 550]
-    _, estado, urls = con_aviso()
-    assert "viewparams=qry:548_1_2026&" in urls["aviso-lluvia"] and estado["aviso"] == [548, 2026]
-
-
-def test_a_la_version_2_se_le_pide_el_ultimo_aviso_conocido():
-    filas, _, urls = con_aviso()
-    assert urls["aviso-lluvia-v2"].endswith("&viewparams=qry:548_1_2026") and "propertyName" not in urls["aviso-lluvia-v2"]
-    assert (filas["aviso-lluvia-v2"]["cobertura"], filas["aviso-lluvia-v2"]["atraso_base_h"]) == (1.0, 0.0)
-
-
-def test_sin_aviso_nuevo_se_compara_con_el_mismo_y_se_piden_solo_sus_campos():
-    estado = con_aviso()[1]
-    filas, estado, pedidos, _ = una_ronda({"aviso-lluvia": ok(VACIA), "aviso-lluvia-v2": ok(VACIA)}, estado, AHORA + timedelta(hours=1))
-    v2 = next(p[1] for p in pedidos if p[0] == "aviso-lluvia-v2")
-    assert "qry:548_1_2026" in v2 and "&propertyName=cap,cod_even," in v2
-    assert (filas["aviso-lluvia"]["contesta"], filas["aviso-lluvia"]["filas"], estado["aviso"]) == (True, 0, [548, 2026])
-    assert filas["aviso-lluvia-v2"]["cobertura"] == 0.0
-
-
-def test_en_enero_la_numeracion_vuelve_a_empezar_a_la_medianoche_de_lima():
-    estado = {"aviso": [560, 2026]}
-    assert V.siguiente_aviso(estado, datetime(2027, 1, 1, 4, 59, tzinfo=timezone.utc)) == [565, 2026]
-    assert V.siguiente_aviso(estado, datetime(2027, 1, 1, 6, 0, tzinfo=timezone.utc)) == [1, 2027]
-
-
-def test_un_campo_con_nombre_raro_no_llega_a_la_direccion():
-    estado = {"aviso": [548, 2026], "aviso_visto": True, "fuentes": {"aviso-lluvia-v2": {"campos": ["nivel", "x&service=y", "año"]}}}
-    assert V.direccion(FUENTES["aviso-lluvia-v2"], estado, AHORA).endswith("&propertyName=nivel,a%C3%B1o")
-
-
-def test_si_pedir_los_campos_conocidos_falla_se_vuelven_a_aprender_pero_no_por_una_caida():
-    for r, quedan in ((V.Respuesta(400, b"campo desconocido"), False), (V.Respuesta(503, b""), True), (V.Respuesta(error="ConnectError"), True)):
-        estado = V.nuevo_estado(CONFIG, AHORA)
-        estado.update(aviso_visto=True, fuentes={"aviso-lluvia-v2": {"campos": ["nivel"]}})
-        una_ronda({"aviso-lluvia-v2": r}, estado)
-        assert ("campos" in estado["fuentes"]["aviso-lluvia-v2"]) is quedan
-
+# --- La muestra ------------------------------------------------------------------------------------------------------------------
 
 def test_se_guarda_una_muestra_solo_cuando_aparecen_campos_nuevos():
-    r = {"rayos-observados": ok(capa(({"hora": "2026-12-24T14:50:00Z"}, [-77, -12]))), "rayos-30-minutos": ok(VACIA)}
+    r = {"rayos-60-minutos": ok(capa(({"hora": "2026-12-24T14:50:00Z"}, [-77, -12]))), "rayos-30-minutos": ok(VACIA)}
     _, estado, _, muestras = una_ronda(r)
-    assert muestras == {"rayos-observados": {"campos": {"hora": ["str"]}, "fechas": {"hora": ["2026-12-24T14:50:00Z"]}, "dibuja": ["Point"]}}
+    assert muestras == {"rayos-60-minutos": {"campos": {"hora": ["str"]}, "fechas": {"hora": ["2026-12-24T14:50:00Z"]}, "dibuja": ["Point"]}}
     assert una_ronda(r, estado, AHORA + timedelta(hours=1))[3] == {}
 
 
@@ -421,8 +416,7 @@ def test_la_muestra_dice_los_campos_y_las_fechas_pero_no_los_demas_valores():
     ("ubicadas", {"filas": 0, "ubicadas": None}, {"filas": 0}, None), ("ubicadas", {"filas": 0, "ubicadas": None}, None, None),
     ("claves", {"claves": ["a", "c"]}, {"claves": ["a", "b"]}, 0.5), ("claves", {"claves": ["a"]}, {"claves": []}, None),
     ("claves", {"claves": ["a"]}, None, None), ("focos", {"filas": 30}, {"filas": 60}, 0.5), ("focos", {"filas": 90}, {"filas": 60}, 1.0),
-    ("focos", {"filas": 9}, {"filas": 0}, None), ("aviso", {"filas": 2}, {"filas": 1}, 1.0), ("aviso", {"filas": 0}, {"filas": 1}, 0.0),
-    ("aviso", {"filas": 0}, None, None)])
+    ("focos", {"filas": 9}, {"filas": 0}, None)])
 def test_cobertura(clase, candidata, base, vale):
     assert V.COBERTURAS[clase](candidata, base) == vale
 
@@ -432,16 +426,22 @@ def test_cobertura(clase, candidata, base, vale):
 def serie(quien: str, n=336, falla=0, **cambios) -> list[dict]:
     """``n`` rondas buenas, las ``falla`` primeras sin respuesta."""
     buena = {"id": quien, "contesta": True, "edad_h": 1.0, "atraso_base_h": 0.0, "cobertura": 1.0, "sin_zona": False,
-             "duda_base_h": 0}
+             "duda_base_h": 0, "vigentes": 34, "contenido": "a"}
     nada = {"id": quien, "contesta": False, "edad_h": None, "atraso_base_h": None, "cobertura": None, "fecha": None,
-            "sin_zona": False, "duda_base_h": None}
+            "sin_zona": False, "duda_base_h": None, "vigentes": None, "contenido": None}
     dias = lambda i: iso(AHORA + timedelta(days=i // 24))
     return [nada if i < falla else {**buena, "fecha": dias(i), **{k: v(i) if callable(v) else v for k, v in cambios.items()}} for i in range(n)]
 
 
+#: Una candidata que no está en el plan: se mide sola, y su fecha tiene que ser de la última hora.
+CON_HORA = {"id": "con-hora", "rol": "candidata", "nombre": "Con hora", "criterio": {
+    "contesta_min": 0.95, "edad_p90_max_h": 1, "edad_p10_piso_h": -1, "fechas_min": 100, "cobertura_min": 0.5}}
+CON_OTRA = {**CONFIG, "fuentes": [*CONFIG["fuentes"], CON_HORA]}
+
+
 def veredicto(quien: str, filas: list[dict], estado=None) -> str:
     estado = estado or V.nuevo_estado(CONFIG, AHORA)
-    return next(f["veredicto"] for f in V.resumen(CONFIG, estado, filas) if f["id"] == quien)
+    return next(f["veredicto"] for f in V.resumen(CON_OTRA, estado, filas) if f["id"] == quien)
 
 
 BASE = serie("quebradas-via-nacional")
@@ -466,23 +466,26 @@ def test_una_fuente_que_falla_tanto_como_la_de_hoy_no_es_peor_que_ella_pero_igua
 
 
 @pytest.mark.parametrize("quien, base, cambio, dice", [
-    ("rayos-observados", None, {"fecha": lambda i: f"t{i % 100}"}, "como la de hoy"), ("rayos-observados", None, {"fecha": lambda i: f"t{i % 99}"}, "no alcanza"),
-    ("rayos-observados", None, {"fecha": str, "edad_h": 1.01}, "no alcanza"),
-    ("rayos-observados", None, {"fecha": str, "edad_h": lambda i: 5 if i < 34 else 0.5}, "no alcanza"),
-    ("rios-pronostico", "rios-estaciones", {"edad_h": -20.0, "cobertura": 0.8}, "como la de hoy"),
-    ("rios-pronostico", "rios-estaciones", {"edad_h": 0.1}, "no alcanza"),
-    ("rios-pronostico", "rios-estaciones", {"edad_h": -720}, "como la de hoy"), ("rios-pronostico", "rios-estaciones", {"edad_h": -721}, "faltan datos"),
-    ("rayos-observados", None, {"fecha": str, "edad_h": -1}, "como la de hoy"), ("rayos-observados", None, {"fecha": str, "edad_h": -1.1}, "faltan datos"),
-    ("rayos-observados", None, {"fecha": str, "edad_h": lambda i: -9 if i < 33 else 0.5}, "como la de hoy"),
-    ("rayos-observados", None, {"fecha": str, "edad_h": lambda i: -9 if i < 34 else 0.5}, "faltan datos"),
-    ("rayos-60-minutos", None, {"fecha": str, "edad_h": -2}, "como la de hoy"),
+    ("con-hora", None, {"fecha": lambda i: f"t{i % 100}"}, "como la de hoy"), ("con-hora", None, {"fecha": lambda i: f"t{i % 99}"}, "no alcanza"),
+    ("con-hora", None, {"fecha": str, "edad_h": 1.01}, "no alcanza"),
+    ("con-hora", None, {"fecha": str, "edad_h": lambda i: 5 if i < 34 else 0.5}, "no alcanza"),
+    ("rios-pronostico", "rios-estaciones", {"edad_h": 48, "cobertura": 0.23, "vigentes": 10}, "sirve de complemento"),
+    ("rios-pronostico", "rios-estaciones", {"edad_h": 48.1}, "no alcanza"), ("rios-pronostico", "rios-estaciones", {"edad_h": -1.1}, "faltan datos"),
+    ("rios-pronostico", "rios-estaciones", {"vigentes": 9}, "no alcanza"), ("rios-pronostico", "rios-estaciones", {"vigentes": None}, "faltan datos"),
+    ("rios-pronostico", "rios-estaciones", {"vigentes": lambda i: 0 if i < 33 else 10}, "sirve de complemento"),      # nueve de cada diez veces
+    ("rios-pronostico", "rios-estaciones", {"vigentes": lambda i: 0 if i < 34 else 10}, "no alcanza"),
+    ("rayos-30-minutos", None, {"contenido": lambda i: str(i % 100), "fecha": None, "edad_h": None, "cobertura": 0.2}, "cambia; falta saber de qué hora es"),
+    ("rayos-60-minutos", None, {"contenido": lambda i: str(i % 99)}, "no alcanza"), ("rayos-60-minutos", None, {"n": 249, "contenido": str}, "faltan datos"),
+    ("con-hora", None, {"fecha": str, "edad_h": -1}, "como la de hoy"), ("con-hora", None, {"fecha": str, "edad_h": -1.1}, "faltan datos"),
+    ("con-hora", None, {"fecha": str, "edad_h": lambda i: -9 if i < 33 else 0.5}, "como la de hoy"),
+    ("con-hora", None, {"fecha": str, "edad_h": lambda i: -9 if i < 34 else 0.5}, "faltan datos"),
     ("vias-vecinales", "quebradas-via-nacional", {"atraso_base_h": -24}, "como la de hoy"),
     ("vias-vecinales", "quebradas-via-nacional", {"atraso_base_h": -306816}, "faltan datos"),
     ("vias-vecinales", "quebradas-via-nacional", {"atraso_base_h": lambda i: -25 if i < 34 else 0}, "faltan datos"),
     ("fuego-noaa21", "fuego-noaa20", {"edad_h": 12, "atraso_base_h": 3, "cobertura": 0.5}, "como la de hoy"),
     ("fuego-noaa21", "fuego-noaa20", {"edad_h": 12.1}, "no alcanza"), ("fuego-noaa21", "fuego-noaa20", {"atraso_base_h": 3.1}, "no alcanza"),
     ("sismos-resumen", "sismos-consulta", {"edad_h": 0.5}, "como la de hoy"), ("sismos-resumen", "sismos-consulta", {"edad_h": 0.5, "cobertura": 0.98}, "no alcanza"),
-    ("aviso-lluvia-v2", "aviso-lluvia", {"cobertura": 0.95}, "como la de hoy"), ("vias-mtc-mapa", None, {}, "contesta; faltan sus datos"),
+    ("vias-mtc-mapa", None, {}, "contesta; faltan sus datos"),
     ("vias-mtc-mapa", None, {"falla": 17}, "no alcanza")])
 def test_veredicto_de_cada_clase_de_fuente(quien, base, cambio, dice):
     assert veredicto(quien, (serie(base) if base else []) + serie(quien, **cambio)) == dice
@@ -494,10 +497,10 @@ def test_veredicto_de_cada_clase_de_fuente(quien, base, cambio, dice):
     (-4.8, None, "faltan datos", ["edad_p10_piso_h"]), (-4.8, "UTC", "como la de hoy", []), (-4.8, "Lima", "faltan datos", ["edad_p10_piso_h"]),
     (3.0, None, "no alcanza", ["edad_p90_max_h"])])      # vieja de las dos maneras
 def test_una_hora_sin_zona_se_juzga_de_las_dos_maneras_hasta_saber_cual_es(edad, zona, dice, dudas):
-    config = copy.deepcopy(CONFIG)
-    next(f for f in config["fuentes"] if f["id"] == "rayos-observados").update({"zona": zona} if zona else {})
-    f = next(f for f in V.resumen(config, V.nuevo_estado(config, AHORA), serie("rayos-observados", fecha=str, edad_h=edad, sin_zona=True))
-             if f["id"] == "rayos-observados")
+    config = copy.deepcopy(CON_OTRA)
+    next(f for f in config["fuentes"] if f["id"] == "con-hora").update({"zona": zona} if zona else {})
+    f = next(f for f in V.resumen(config, V.nuevo_estado(config, AHORA), serie("con-hora", fecha=str, edad_h=edad, sin_zona=True))
+             if f["id"] == "con-hora")
     assert (f["veredicto"], [c["criterio"] for c in f["criterios"] if not c["cumple"]]) == (dice, dudas)
 
 
@@ -512,7 +515,7 @@ def test_el_atraso_tambien_duda_solo_si_una_de_las_dos_no_dice_su_zona():
 
 def test_si_se_detiene_la_de_hoy_sus_candidatas_lo_dicen_y_se_avisa_ese_mismo_dia():
     estado = V.nuevo_estado(CONFIG, AHORA)
-    estado["detenidas"] = {"quebradas-via-nacional": {"hora": iso(AHORA), "motivo": "no"}, "rayos-observados": {"hora": iso(AHORA), "motivo": "x"}}
+    estado["detenidas"] = {"quebradas-via-nacional": {"hora": iso(AHORA), "motivo": "no"}, "rayos-30-minutos": {"hora": iso(AHORA), "motivo": "x"}}
     assert veredicto("vias-vecinales", BASE + serie("vias-vecinales"), estado) == "sin comparación: la de hoy, detenida: no"
     aviso = ["quebradas-via-nacional, detenida: no. Se quedan sin comparación: vias-departamentales, vias-vecinales, pueblos-expuestos, colegios-expuestos"]
     assert V.por_avisar(CONFIG, estado, AHORA + timedelta(hours=23)) == aviso
@@ -537,7 +540,7 @@ def test_una_fuente_que_dijo_que_no_queda_detenida_aunque_antes_contestara_bien(
 
 def test_la_tabla_dice_tambien_lo_que_no_se_pudo_saber():
     estado = V.nuevo_estado(CONFIG, AHORA)
-    tabla = V.en_tabla(estado, V.resumen(CONFIG, estado, serie("rayos-observados", fecha=str, edad_h=-300000.0)))
+    tabla = V.en_tabla(estado, V.resumen(CON_OTRA, estado, serie("con-hora", fecha=str, edad_h=-300000.0)))
     assert "| faltan datos | `edad_p10_piso_h` -300000.0 (fecha demasiado adelantada) |" in tabla
     assert "`cobertura_min` None (sin medir)" in tabla
 
@@ -566,5 +569,5 @@ def test_toca_una_vez_por_hora_y_nunca_despues_del_ultimo_dia():
 
 def test_una_ronda_no_cambia_el_plan():
     antes = copy.deepcopy(CONFIG)
-    una_ronda({"aviso-lluvia": ok(AVISO), "rios-estaciones": ok(ESTACIONES)})
+    una_ronda({"quebradas-via-nacional": ok(VIAS), "rios-estaciones": ok(ESTACIONES)})
     assert CONFIG == antes

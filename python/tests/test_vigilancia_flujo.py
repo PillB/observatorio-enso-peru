@@ -112,20 +112,20 @@ def capa_o_nada(url, cabeceras):
 
 
 def test_una_ronda_por_hora_y_un_archivo_por_dia(tmp_path):
-    assert len(T.corre_ronda(tmp_path, CONFIG, AHORA, capa_o_nada)) == 18
+    assert len(T.corre_ronda(tmp_path, CONFIG, AHORA, capa_o_nada)) == 15
     assert T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(minutes=30), capa_o_nada) is None      # el otro reloj de la misma hora
-    assert len(T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=10), capa_o_nada)) == 18      # ya es el día siguiente en UTC
+    assert len(T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=10), capa_o_nada)) == 15      # ya es el día siguiente en UTC
     assert sorted(p.name for p in (tmp_path / "rondas").iterdir()) == ["2026-12-24.jsonl", "2026-12-25.jsonl"]
     T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=11), capa_o_nada)
     filas = T.lee_filas(tmp_path)
-    assert len(filas) == 54 and filas[0]["hora"] == "2026-12-24T15:00:00Z"
+    assert len(filas) == 45 and filas[0]["hora"] == "2026-12-24T15:00:00Z"
 
 
 def test_cada_ronda_deja_el_resumen_y_las_muestras(tmp_path):
     for h in (0, 10):
         T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=h), capa_o_nada)
     r = json.loads((tmp_path / "resumen.json").read_text(encoding="utf-8"))
-    assert (r["inicio"], r["fin"], r["ultima_ronda"], len(r["fuentes"])) == ("2026-12-24T15:00:00Z", "2027-01-07T15:00:00Z", "2026-12-25T01", 13)
+    assert (r["inicio"], r["fin"], r["ultima_ronda"], len(r["fuentes"])) == ("2026-12-24T15:00:00Z", "2027-01-07T15:00:00Z", "2026-12-25T01", 11)
     assert "| Mapa de vías del MTC | 2 | 0.0 | faltan datos |" in (tmp_path / "resumen.md").read_text(encoding="utf-8")
     assert json.loads((tmp_path / "muestras/vias-vecinales.json").read_text(encoding="utf-8")) == V.muestra(json.dumps(CAPA).encode())
 
@@ -143,7 +143,7 @@ def test_despues_de_14_dias_no_se_pide_nada_y_la_carpeta_no_cambia(tmp_path):
 def test_un_texto_que_utf8_no_puede_escribir_no_pierde_la_ronda(tmp_path):
     raro = V.Respuesta(200, b'{"features": [{"properties": {"a\\ud800": 1}, "geometry": null}]}', {"content-type": "application/json"})
     T.corre_ronda(tmp_path, CONFIG, AHORA, lambda u, c: raro)
-    assert len(T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=1), lambda u, c: raro)) == 18
+    assert len(T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=1), lambda u, c: raro)) == 15
     assert "a\ud800" in json.loads((tmp_path / "estado.json").read_text(encoding="utf-8"))["fuentes"]["vias-vecinales"]["campos"]
 
 
@@ -151,7 +151,7 @@ def test_un_json_con_miles_de_niveles_no_pierde_la_ronda(tmp_path):
     hondo = V.Respuesta(200, b"[" * 200_000, {"content-type": "application/json"})
     linea = V.Respuesta(200, b"[" * 200_000, {"content-type": "text/csv"})      # para quien lee focos, una celda de más de 131.072 letras
     filas = T.corre_ronda(tmp_path, CONFIG, AHORA, lambda u, c: hondo if "geoserver" in u else linea if "firms" in u else V.Respuesta(500))
-    assert len(filas) == 17 and {f["clase"] for f in filas if f["estado"] == 200} == {"ilegible"}
+    assert len(filas) == 15 and {f["clase"] for f in filas if f["estado"] == 200} == {"ilegible"}
 
 
 def test_con_rondas_y_sin_su_estado_no_se_empieza_otra_vigilancia(tmp_path):
@@ -159,7 +159,7 @@ def test_con_rondas_y_sin_su_estado_no_se_empieza_otra_vigilancia(tmp_path):
     (tmp_path / "estado.json").unlink()
     with pytest.raises(SystemExit, match="falta estado.json"):
         T.corre_ronda(tmp_path, CONFIG, AHORA + timedelta(hours=1), capa_o_nada)
-    assert len(T.lee_filas(tmp_path)) == 18
+    assert len(T.lee_filas(tmp_path)) == 15
 
 
 def test_si_una_fuente_dice_que_no_la_corrida_sale_mal_ese_dia(tmp_path, capsys):
@@ -171,7 +171,7 @@ def test_si_una_fuente_dice_que_no_la_corrida_sale_mal_ese_dia(tmp_path, capsys)
         "vias-departamentales, vias-vecinales, pueblos-expuestos, colegios-expuestos\n")
     assert T.avisa(tmp_path, CONFIG, AHORA + timedelta(days=1)) == 0
     pasos = [p.get("name") for p in FLUJO["jobs"]["ronda"]["steps"]]
-    assert pasos[-3:] == ["Dos rondas", "Guardar el archivo", "Avisar si una fuente dijo que no"]
+    assert pasos[-3:] == ["Las rondas", "Guardar el archivo", "Avisar si una fuente dijo que no"]
 
 
 def test_lo_que_escribe_la_fuente_no_es_una_orden_para_github():
@@ -200,9 +200,9 @@ def test_en_un_pr_no_se_pide_nada_a_ninguna_fuente_y_en_main_no_se_corta_una_ron
     assert ronda["if"] == "github.event_name != 'pull_request' && github.ref == 'refs/heads/main'"
     assert "vigila_fuentes" not in json.dumps(pruebas)
     assert ronda["concurrency"] == {"group": "vigilancia-fuentes", "cancel-in-progress": False}
-    # La espera hasta la hora siguiente y dos rondas en que ninguna fuente contesta caben en el plazo.
-    assert "--turnos 2 " in _paso("Dos rondas")["run"]
-    assert ronda["timeout-minutes"] * 60 > 3600 + 2 * len(CONFIG["fuentes"]) * T.PLAZO_S
+    # La espera más larga y dos rondas en que ninguna fuente contesta caben en el plazo.
+    assert "--turnos 2 " in _paso("Las rondas")["run"]
+    assert ronda["timeout-minutes"] * 60 > T.ESPERA_MAX_S + 2 * len(CONFIG["fuentes"]) * T.PLAZO_S
 
 
 def test_la_mueve_el_final_de_cada_lectura_del_tablero():
@@ -224,17 +224,26 @@ class Reloj:
         self.ahora += timedelta(seconds=s)
 
 
-@pytest.mark.parametrize("empieza, espera_s", [((15, 45), 960), ((15, 0), 3660), ((15, 59), 120)])
-def test_cada_corrida_mide_esta_hora_y_la_siguiente(tmp_path, empieza, espera_s):
+@pytest.mark.parametrize("empieza, espera_s", [((15, 45), 960), ((15, 30), 1860), ((15, 59), 120)])
+def test_en_la_segunda_media_hora_mide_tambien_la_siguiente(tmp_path, empieza, espera_s):
     reloj = Reloj(AHORA.replace(hour=empieza[0], minute=empieza[1]))
     T.turnos(2, tmp_path, lambda a: T.corre_ronda(tmp_path, CONFIG, a, capa_o_nada), reloj, reloj.espera)
     assert reloj.esperas == [espera_s]
     assert {f["hora"][11:16] for f in T.lee_filas(tmp_path)} == {f"15:{empieza[1]:02}", "16:01"}
 
 
+@pytest.mark.parametrize("minuto", [0, 29])
+def test_en_la_primera_media_hora_no_ocupa_una_maquina_esperando(tmp_path, minuto):
+    """La hora siguiente le toca a la corrida que viene, que llega antes de que termine."""
+    reloj = Reloj(AHORA.replace(minute=minuto))
+    T.turnos(2, tmp_path, lambda a: T.corre_ronda(tmp_path, CONFIG, a, capa_o_nada), reloj, reloj.espera)
+    assert reloj.esperas == [] and len({f["hora"] for f in T.lee_filas(tmp_path)}) == 1
+
+
 def test_terminados_los_14_dias_no_se_espera_a_la_hora_siguiente(tmp_path, capsys):
-    T.corre_ronda(tmp_path, CONFIG, AHORA, capa_o_nada)
-    reloj = Reloj(AHORA + timedelta(days=14))
+    empieza = AHORA + timedelta(minutes=45)      # en la segunda media hora, cuando sí esperaría
+    T.corre_ronda(tmp_path, CONFIG, empieza, capa_o_nada)
+    reloj = Reloj(empieza + timedelta(days=14))
     T.turnos(2, tmp_path, lambda a: T.corre_ronda(tmp_path, CONFIG, a, capa_o_nada), reloj, reloj.espera)
     assert reloj.esperas == [] and capsys.readouterr().out == "Esta hora ya se midió, o los 14 días terminaron.\n"
 
