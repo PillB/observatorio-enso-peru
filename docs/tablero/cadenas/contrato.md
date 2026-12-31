@@ -17,6 +17,7 @@ distintas del documento, y los aportes explican un cambio **que ya pasó**, nunc
 | Lista | Qué es |
 |---|---|
 | `nodos` | Cada cosa que se mide: valor de hoy con su fecha, lo usual y cómo se calculó, su historia, su fuente y a los cuántos días vence |
+| `origenes` | De dónde salió lo que llegó: cada semana, las toneladas de cada departamento y provincia, y lo que suelen mandar en esa época. Es una cuenta, no un efecto: puede decir «dejó de llegar de», nunca «por» |
 | `enlaces` | Qué se sabe del vínculo entre dos nodos, con su signo, su tamaño con rangos de 80 y 95 %, cuánto tarda y sus pruebas |
 | `juntos` | Pares que podrían potenciarse: cuánto más pesan juntos que por separado |
 | `aportes` | De un cambio que ya pasó, cuánto puso cada causa probada y cuánto queda sin explicar. Si dos se potencian, su extra es una parte más, con `de` y `con` |
@@ -54,6 +55,7 @@ que falta no se dibuja.
 | K7 | Un pronóstico dado por publicable sin haber ganado su lugar ([abajo](#cuándo-se-publica-un-pronóstico)) o sin firma, o hecho con datos de más de 14 días antes que los de la página |
 | K8 | Un «qué pasaría» de un vínculo no probado ni publicado, que no dice de cuál de los dos sale, o con valores que nunca se vieron |
 | K9 | «Se potencian» si el extra no se distingue de cero en unidades **y** en porcentaje, con menos de 8 episodios, sin las pruebas o sin firma. Y también callarlo sin decir por qué cuando el rango lo distingue |
+| K10 | Lugares que no suman lo que llegó, una provincia que pasa a su departamento, o un lugar repetido, sin nombre o fuera del mapa |
 
 ## Cuándo se publica un pronóstico
 
@@ -73,6 +75,8 @@ vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al fin
 * `E8` detiene un efecto que 2026 desmiente. Con datos inventados, la validación midió el costo: se pierden de 4 a 6 de cada 100 efectos verdaderos y se frenan de 13 a 84 de cada 100 falsos.
   Pedir además que 2026 lo confirme costaría de 9 a 35 verdaderos.
 * Un vínculo probado solo hacia un nodo no aporta a otro, aunque esté más adelante en la cadena. La parte sin explicar sale más grande; se prefiere a sumar un camino que nadie midió.
+* El origen es desde dónde se despachó la carga. Casi siempre es donde se cosechó, pero no siempre, y la fuente a veces conoce el departamento y no la provincia (hasta 11 % de una semana):
+  por eso las provincias pueden sumar menos que su departamento.
 * Un «qué pasaría» no pasa de lo ya visto. Si esta temporada supera lo visto desde 2019, la pantalla dirá que no lo sabe.
 
 ### Decision red team

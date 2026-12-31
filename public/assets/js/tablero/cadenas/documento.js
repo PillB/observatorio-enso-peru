@@ -42,7 +42,7 @@ function portada(doc) {
   exige(typeof doc.demo === 'boolean', 'K1', 'no dice si sus cifras son de ejemplo (demo)');
   exige(esFecha(doc.datosHasta) && !Number.isNaN(Date.parse(doc.generado)), 'K1', 'no dice cuándo se hizo o hasta qué día llegan sus datos');
   exige(doc.examen === null || num(doc.examen?.mejora), 'K1', 'no trae el examen de los modelos, ni dice con null que no hubo');
-  for (const l of ['nodos', 'enlaces', 'juntos', 'aportes', 'pronosticos', 'respuestas']) exige(Array.isArray(doc[l]), 'K1', `falta la lista «${l}»`);
+  for (const l of ['nodos', 'origenes', 'enlaces', 'juntos', 'aportes', 'pronosticos', 'respuestas']) exige(Array.isArray(doc[l]), 'K1', `falta la lista «${l}»`);
 }
 
 /** Una lectura sin valor se dice con null y su motivo; nunca con 0. */
@@ -175,12 +175,31 @@ function junto(j, nodos) {
   return probado(j, 'K9', donde);
 }
 
+const suma = (l, i) => l.reduce((s, x) => s + (x.serie[i] ?? 0), 0);
+function lugar(l, digitos, largo, donde) {
+  exige(new RegExp(`^\\d{${digitos}}$`).test(l.lugar) && l.nombre && num(l.lat) && num(l.lon), 'K10', `${donde}: «${l.lugar}» vino sin su nombre, su punto en el mapa o con otro código`);
+  exige([l.serie, l.usual].every((s) => s?.length === largo && s.every((v) => v === null || v >= 0)), 'K10', `${donde}: «${l.nombre}» trae otra cantidad de semanas o toneladas negativas`);
+}
+/** De dónde salió lo que llegó. Es una cuenta y no un efecto: los departamentos y lo que vino sin lugar dan el total, y ninguna provincia pasa a su departamento.
+ *  Cada cifra viene redondeada a la tonelada: se perdona media por sumando. */
+function origen(o, nodos) {
+  const donde = `el origen de «${o.nodo}»`, serie = new Map(nodos.find((n) => n.id === o.nodo)?.serie), deps = o.departamentos, provs = o.provincias;
+  exige(serie.size > 0 && o.semanas?.length > 0 && o.semanas.every((f, i) => serie.has(f) && (i === 0 || o.semanas[i - 1] < f)), 'K10', `${donde} trae semanas que su total no tiene`);
+  [[deps, 2], [provs, 4]].forEach(([l, digitos]) => { exige(Array.isArray(l) && unicos(l.map((x) => x.lugar)), 'K10', `${donde} repite un lugar`); l.forEach((x) => lugar(x, digitos, o.semanas.length, donde)); });
+  o.semanas.forEach((f, i) => {
+    const llego = serie.get(f), dan = suma(deps, i) + (o.sinLugar[i] ?? 0);
+    exige(llego === null || Math.abs(dan - llego) <= 1 + deps.length / 2, 'K10', `${donde}, ${f}: los departamentos suman ${dan} y llegaron ${llego}`);
+    exige(deps.every((d) => suma(provs.filter((p) => p.lugar.startsWith(d.lugar)), i) <= (d.serie[i] ?? 0) + 1 + provs.length / 2), 'K10', `${donde}, ${f}: unas provincias suman más que su departamento`);
+  });
+}
+
 /** Devuelve el mismo documento si se puede usar; si no, falla con la regla y el lugar. */
 export function revisa(doc) {
   portada(doc);
   const nodos = new Set(doc.nodos.map((n) => n.id));
   exige(nodos.size > 0 && nodos.size === doc.nodos.length && unicos(doc.enlaces.map((e) => e.id)), 'K2', 'no trae nodos, o repite un nodo o un vínculo');
   doc.nodos.forEach((n) => nodo(n, doc.datosHasta));
+  doc.origenes.forEach((o) => origen(o, doc.nodos));
   doc.enlaces.forEach((e) => enlace(e, nodos));
   const de = (...clases) => doc.enlaces.filter((e) => clases.includes(e.evidencia));
   const par = (e) => `${e.de}>${e.a}`, conCurva = new Set(de('efecto', 'estudio').map((e) => `${par(e)} ${e.evidencia}`)), probados = new Set(de('efecto').map(par));

@@ -7,6 +7,7 @@ const { revisa } = await import(new URL('../../../public/assets/js/tablero/caden
 
 const nodo = (id, grupo) => ({ id, nombre: id, grupo, lugar: 'PE', unidad: 'u', hoy: { valor: 3, fecha: '2026-12-20' }, normal: { valor: 2, como: 'mediana de 2019 a 2025' },
   serie: [['2026-12-13', 1], ['2026-12-20', 3]], fuente: { institucion: 'Una', url: 'https://ejemplo.pe' }, maxDias: 10 });
+const de = (lugar, serie, usual) => ({ lugar, nombre: `lugar ${lugar}`, lat: -11, lon: -77, serie, usual });
 const cifra = (li95, li80, valor, ls80, ls95) => ({ li95, li80, valor, ls80, ls95, por: '10 mm más', unidad: '%' });
 const pruebas = () => ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9'].map((id) => ({ id, que: `la prueba ${id}`, pasa: id === 'E8' ? null : true }));
 const BANDA = { p05: 1, p10: 2, p25: 3, p50: 4, p75: 5, p90: 6, p95: 7 };
@@ -14,6 +15,7 @@ const niveles = () => [0, 10, 20, 30, 40].map((nivel) => ({ nivel, valor: [0, ni
 const bueno = () => ({
   schema: 'tablero-cadenas/1', demo: true, examen: { origenes: 104, mejora: 5, li95: 0.1, ls95: 12, cobertura80: 75, rivales: [{ modelo: 'último valor', mejora: 5 }, { modelo: 'ets', mejora: 1 }], emergencia: { origenes: 26, mejora: -10, ls95: 4 } }, generado: '2026-12-21T10:00:00Z', datosHasta: '2026-12-20',
   nodos: [nodo('lluvia', 'clima'), nodo('vias', 'vias'), nodo('diesel', 'combustible'), nodo('abasto', 'abasto'), nodo('precio', 'precio')],
+  origenes: [{ nodo: 'abasto', semanas: ['2026-12-13', '2026-12-20'], sinLugar: [0, 1], departamentos: [de('15', [1, 0], [9, 9]), de('12', [0, 2], [0, 1])], provincias: [de('1502', [1, 0], [8, 8])] }],
   enlaces: [
     { id: 'e1', de: 'lluvia', a: 'abasto', signo: -1, evidencia: 'efecto', efecto: cifra(-9, -7, -5, -3, -1), rezago: { dias: 7 }, episodios: 8, pruebas: pruebas(), firma: 'revisión aparte', frase: 'Más lluvia baja lo que llega' },
     { id: 'e2', de: 'diesel', a: 'precio', signo: 1, evidencia: 'asociacion', episodios: 4, efecto: cifra(-1, 0, 1, 2, 3), rezago: { dias: 14 }, frase: 'El diésel suele ir con el precio' },
@@ -189,6 +191,27 @@ test('«se potencian» solo si el extra se distingue de cero en las dos escalas,
   falla('K9', pon({ claro: false, episodios: 5 }), 'por qué');
   assert.doesNotThrow(con(pon({ claro: false, episodios: 5, motivo: 'solo cinco episodios' })));
   assert.doesNotThrow(con(pon({ claro: false, extraPct: nada })));
+});
+
+test('de dónde salió lo que llegó: los lugares y el total dicen lo mismo', () => {
+  const o = (cambia) => (d) => cambia(d.origenes[0]);
+  const llega = (total) => (d) => { d.nodos[3].serie[1][1] = total; };
+  for (const [total, bien] of [[1, true], [0.9, false], [5, true], [5.1, false]]) bien ? assert.doesNotThrow(con(llega(total)), `${total}`) : falla('K10', llega(total), 'suman 3'); // dos departamentos: una tonelada más media por cada uno
+  assert.doesNotThrow(con(llega(null)), 'una semana sin total no se puede comparar');
+  falla('K10', o((x) => { x.sinLugar[1] = 9; }), 'suman 11');
+  falla('K10', o((x) => { x.provincias[0].serie[0] = 2.6; }), 'más que su departamento');
+  assert.doesNotThrow(con(o((x) => { x.provincias[0].serie[0] = 2.5; })), 'el redondeo cabe');
+  falla('K10', o((x) => { x.provincias.push(de('1506', [2, 0], [1, 1])); x.provincias[0].serie[0] = 2; }), 'más que su departamento');
+  falla('K10', o((x) => { x.semanas[1] = '2026-12-27'; }), 'no tiene');
+  falla('K10', o((x) => { x.semanas.reverse(); }), 'no tiene');
+  falla('K10', o((x) => { x.nodo = 'otro'; }), 'no tiene');
+  falla('K10', o((x) => { x.departamentos[1].lugar = '15'; }), 'repite');
+  falla('K10', o((x) => { x.departamentos[1].lugar = '1201'; }), 'código');
+  falla('K10', o((x) => { delete x.departamentos[0].lat; }), 'mapa');
+  falla('K10', o((x) => { x.departamentos[0].serie = [1]; }), 'semanas');
+  falla('K10', o((x) => { x.departamentos[0].usual[0] = -1; }), 'negativas');
+  assert.doesNotThrow(con(o((x) => { x.departamentos[0].usual[0] = null; })), 'no hay años para decir lo usual');
+  falla('K1', (d) => { delete d.origenes; }, 'origenes');
 });
 
 test('sin esquema, sin rótulo de ejemplo o con un nodo repetido no se dibuja', () => {

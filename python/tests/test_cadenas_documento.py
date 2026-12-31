@@ -12,6 +12,7 @@ import pytest
 pytest.importorskip("numpy")
 
 from enso.cadenas import documento as d  # noqa: E402
+from enso.cadenas import origenes as o  # noqa: E402
 
 AHORA = datetime(2026, 12, 31, 15, tzinfo=timezone.utc)
 LUNES = date(2026, 12, 21)
@@ -36,6 +37,7 @@ def carpeta(tmp_path):
         dia += timedelta(days=1)
     _escribe(tmp_path / "siea-ingreso.csv.gz", ingreso)
     _escribe(tmp_path / "siea-precio-lima.csv.gz", precio)
+    _escribe(tmp_path / o.ARCHIVO, [["origen" + s[len("ingreso"):], lugar, *lo] for s, _, *lo in ingreso for lugar in ("15", "1502")])
     return tmp_path
 
 
@@ -74,13 +76,16 @@ def test_una_semana_entera_sin_reportar_sale_como_hueco_y_no_desaparece():
 
 
 def test_lo_usual_mira_la_misma_epoca_y_pide_tres_anios():
-    """364 días atrás es el mismo día de la semana. Tres años con 1, 2 y 9: la mediana es 2 y no el promedio, 4."""
+    """364 días atrás es el mismo día de la semana. Tres años con 1, 2 y 9: del precio, la mediana, 2; de las toneladas, el promedio, 4."""
+    abasto, precio = d.MEDIDAS["abasto"], d.MEDIDAS["precio"]
     hace = {LUNES - timedelta(days=364 * n): v for n, v in ((1, 1.0), (2, 2.0), (3, 9.0))}
-    assert d.usual({LUNES: 50.0, **hace}, LUNES) == {"valor": 2.0, "como": "mediana de la misma época en los 3 años anteriores"}
+    assert d.usual({LUNES: 50.0, **hace}, LUNES, precio) == {"valor": 2.0, "como": "mediana de la misma época en los 3 años anteriores"}
+    assert d.usual({LUNES: 50.0, **hace}, LUNES, abasto) == {"valor": 4.0, "como": "promedio de la misma época en los 3 años anteriores"}
+    assert d.usual({**hace, LUNES - timedelta(days=364) + d.SEMANA: None}, LUNES, abasto)["valor"] == 4.0, "una semana sin dato no cuenta"
     del hace[LUNES - timedelta(days=364 * 3)]
-    assert d.usual({LUNES: 50.0, **hace}, LUNES) is None
+    assert d.usual({LUNES: 50.0, **hace}, LUNES, precio) is None
     fuera = {LUNES - timedelta(days=364 * n) + 3 * d.SEMANA: 7.0 for n in (1, 2, 3)}
-    assert d.usual(fuera, LUNES) is None, "tres semanas al lado ya es otra época"
+    assert d.usual(fuera, LUNES, precio) is None, "tres semanas al lado ya es otra época"
 
 
 @pytest.mark.parametrize("corte, ultima", [(date(2026, 12, 27), "2026-12-27"), (date(2026, 12, 26), "2026-12-20")])
@@ -144,3 +149,9 @@ def test_lo_que_entrega_un_equipo_ocupa_su_lugar_y_deja_lo_demas(carpeta, tmp_pa
 def test_una_entrega_que_no_se_entiende_dice_de_quien_es(carpeta, parte, dice):
     with pytest.raises(ValueError, match=f"efectos.json (trae|repite).*{dice.split('repite ')[-1]}"):
         d.une(d.arma(carpeta, date(2026, 12, 27), AHORA), parte, "efectos.json")
+
+
+def test_el_documento_dice_de_donde_salieron_las_toneladas(carpeta):
+    papa = _por(d.arma(carpeta, date(2026, 12, 27), AHORA)["origenes"], "nodo", "abasto-papa")
+    assert [(x["nombre"], x["serie"]) for x in papa["departamentos"]] == [("Lima", [70, 140, 140, 140, 56])]
+    assert [x["nombre"] for x in papa["provincias"]] == ["Barranca"] and papa["semanas"][-1] == "2026-12-27"
