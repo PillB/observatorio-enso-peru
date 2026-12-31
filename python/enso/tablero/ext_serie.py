@@ -29,7 +29,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, Iterator, NamedTuple, Optional
 
-from . import ext_diaria, ext_ocultos, ext_salas, ext_salud
+from . import ext_diaria, ext_fin_de_anio, ext_ocultos, ext_salas, ext_salud
 from .ext_base import LIMA, codigo_dep, departamentos, desde_iso
 from .ext_salud import fechas_se
 
@@ -56,8 +56,6 @@ CON_TOTAL = tuple(id_ for id_ in DIARIOS if id_.startswith("camas-"))
 #: boletín no sale los feriados, y del año pasado se guardó uno por semana.
 PROMEDIOS = {"camas-dengue-ocupadas:PE": 5, "mercado-total:15": 2,
              **{f"precio-{p}:15": 1 for p in ("papa", "cebolla", "limon", "tomate", "zanahoria", "pollo")}}
-#: Qué cuenta la sala diaria → la fila que lo lleva. Las muertes, solo en el país.
-_FAMILIAS = {"casos": "-se", "hospital": "-hospital-se", "muertes": "-muertes"}
 
 
 @lru_cache(maxsize=1)
@@ -100,16 +98,17 @@ class _Leida(NamedTuple):
 
 def _de_diarias(estado: dict) -> Iterator[_Leida]:
     for enfermedad in ext_diaria.ENFERMEDADES:
-        guardada = estado.get(f"cdc-diaria-{enfermedad}")
-        if not guardada:
-            continue
-        anio = ext_diaria.anio_de(guardada)
-        for que, familia in _FAMILIAS.items():
-            tabla = guardada["tablas"][que]
-            lugares = {"PE": [sum(c) for c in zip(*tabla.values())], **(tabla if que != "muertes" else {})}
-            yield _Leida(guardada["corte"], f"{enfermedad}{familia}", [
-                (f"{enfermedad}{familia}:{codigo}", {_domingo(anio, s).isoformat(): n for s, n in enumerate(valores, 1) if s <= _cuantas(anio)})
-                for codigo, valores in lugares.items()])
+        if guardada := estado.get(f"cdc-diaria-{enfermedad}"):
+            no_se_sabe = guardada.get("no_se_sabe") or {}  # sus ceros no se anotan
+            yield from (_de_tabla(guardada, que, f"{enfermedad}{familia}") for que, familia in ext_fin_de_anio.FAMILIAS.items() if que not in no_se_sabe)
+
+
+def _de_tabla(guardada: dict, que: str, familia: str) -> _Leida:
+    anio, tabla = ext_diaria.anio_de(guardada), guardada["tablas"][que]
+    lugares = {"PE": [sum(c) for c in zip(*tabla.values())], **(tabla if que != "muertes" else {})}
+    return _Leida(guardada["corte"], familia, [
+        (f"{familia}:{codigo}", {_domingo(anio, s).isoformat(): n for s, n in enumerate(valores, 1) if s <= _cuantas(anio)})
+        for codigo, valores in lugares.items()])
 
 
 def _cuantas(anio: int) -> int:
@@ -213,6 +212,9 @@ def _anota_semanas(memoria: dict, lecturas: Iterable[tuple[str, dict]]) -> None:
 def anota(estado: dict, indicadores: list[dict], ahora: datetime) -> dict[str, dict]:
     """Suma a la memoria lo leído en esta corrida. Una semana corregida reemplaza a la de antes."""
     memoria = estado.setdefault("series", {"semanas": {}, "dias": {}})
+    for enfermedad in ext_diaria.ENFERMEDADES:
+        if guardada := estado.get(f"cdc-diaria-{enfermedad}"):
+            ext_fin_de_anio.siembra(memoria, enfermedad, ext_diaria.anio_de(guardada))
     _anota_leidas(memoria, [*_de_diarias(estado), *_de_la_semanal(estado)])
     otra = _del_observatorio(estado)
     _anota_leidas(memoria, [otra] if otra and _cuadra(otra, memoria) else [])

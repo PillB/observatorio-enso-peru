@@ -30,6 +30,8 @@ from .ext_cdc import MIRA_H, PAGINA, PAGINA_DIARIA, nombre_limpio
 DENGUE = Fuente("cdc-dengue", "MINSA, CDC Perú", "Sala situacional de dengue", PAGINA_DIARIA,
                 "Información pública (Ley N° 27806)", "reporte", 13 * 24, "salud")
 MIN_CASOS = 20
+#: Lo que se dice en lugar del número cuando su tabla llegó incompleta (``ext_diaria.Diaria.no_se_sabe``).
+INCOMPLETA = "La tabla de la sala diaria llegó incompleta: no se sabe cuántos fueron"
 #: Corridas en que se vuelve a pedir la serie de un departamento que no llegó: cada una le cuesta una sesión al CDC.
 MAX_INTENTOS = 5
 UN_DIA = timedelta(days=1)
@@ -154,7 +156,9 @@ class _Boletin:
             return hueco(id_, "salud", nombre, unidad, self.fuente, ambito(codigo), motivo)
         return indicador(id_, "salud", nombre, unidad, self.fuente, ambito(codigo), valor, self.hasta, atrasado=self.atrasado, **mas)
 
-    def personas(self, id_: str, nombre: str, codigo: str, n: float, **mas) -> dict:
+    def personas(self, id_: str, nombre: str, codigo: str, n: Optional[float], **mas) -> dict:
+        if n is None:
+            return self.dato(id_, nombre, "personas", codigo, None, INCOMPLETA)
         if 0 < n < 5:
             return self.dato(id_, nombre, "personas", codigo, None, "Menos de 5 personas: no se da el número")
         return self.dato(id_, nombre, "personas", codigo, n, **mas)
@@ -225,7 +229,8 @@ def pico(b: _Boletin, codigo: str, anios: dict, anio: int) -> dict:
 def _nacional(filas: dict[str, dict]) -> dict:
     """Los totales del país. Sin la población de todos no hay incidencia: saldría más alta de lo que es."""
     poblacion = [f["poblacion"] for f in filas.values()]
-    return {"casos": sum(f["casos"] for f in filas.values()), "muertes": sum(f["muertes"] for f in filas.values()),
+    muertes = [f["muertes"] for f in filas.values()]
+    return {"casos": sum(f["casos"] for f in filas.values()), "muertes": None if None in muertes else sum(muertes),
             "poblacion": sum(poblacion) if all(poblacion) else None}
 
 
@@ -305,14 +310,17 @@ def sirve(leida: ext_diaria.Diaria) -> bool:
 
 
 def series_de(leida: ext_diaria.Diaria, tabla: str) -> dict[str, dict]:
-    """Código → la serie acumulada del año, como la da la sala semanal."""
+    """Código → la serie acumulada del año, como la da la sala semanal. Vacía si esa tabla llegó incompleta."""
+    if tabla in leida.no_se_sabe:
+        return {c: {} for c in ("PE", *leida.tablas[tabla])}
+
     def acumula(valores):
         return {str(leida.anio): [[n, a] for n, a in enumerate(accumulate(valores), 1)]}
     return {"PE": acumula(leida.pais(tabla)), **{c: acumula(v) for c, v in leida.tablas[tabla].items()}}
 
 
-def suma(leida: ext_diaria.Diaria, tabla: str, codigo: str) -> int:
-    return sum(leida.pais(tabla) if codigo == "PE" else leida.tablas[tabla][codigo])
+def suma(leida: ext_diaria.Diaria, tabla: str, codigo: str) -> Optional[int]:
+    return None if tabla in leida.no_se_sabe else sum(leida.pais(tabla) if codigo == "PE" else leida.tablas[tabla][codigo])
 
 
 def diaria_de(ctx: Contexto, enfermedad: str) -> tuple[Optional[ext_diaria.Diaria], list[tuple[str, str]]]:
@@ -353,14 +361,14 @@ def _semanal(ctx: Contexto) -> _Edicion:
 def _de_hoy(ctx: Contexto, leida: ext_diaria.Diaria, semanal: Optional[_Edicion]) -> _Edicion:
     """La sala diaria no trae la población: es la de la semanal."""
     poblacion = {c: f["poblacion"] for c, f in semanal.filas.items()} if semanal else {}
-    filas = {c: {"casos": sum(v), "muertes": sum(leida.tablas["muertes"][c]), "poblacion": poblacion.get(c)}
+    filas = {c: {"casos": sum(v), "muertes": suma(leida, "muertes", c), "poblacion": poblacion.get(c)}
              for c, v in leida.tablas["casos"].items()}
     return _Edicion(leida.corte, de_diaria(ctx, DENGUE, "dengue", leida), filas, series_de(leida, "casos"), [], PAGINA_DIARIA)
 
 
 def confirmadas(boletin: _Boletin, leida: ext_diaria.Diaria) -> dict:
     return boletin.personas(f"{boletin.que}-muertes-confirmadas:PE", f"Muertes confirmadas por {boletin.que} de {boletin.periodo}", "PE",
-                            leida.confirmadas, denominador=sum(leida.pais("muertes")))
+                            None if "muertes" in leida.no_se_sabe else leida.confirmadas, denominador=suma(leida, "muertes", "PE"))
 
 
 def semana_confirmados(boletin: _Boletin, leida: ext_diaria.Diaria) -> list[dict]:

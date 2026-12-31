@@ -154,3 +154,11 @@ def browser_letras_anchas(playwright, tmp_path_factory):
     yield b
     b.close()
 
+
+
+@pytest.fixture
+def sin_copia_de_diciembre(monkeypatch):
+    """Para una memoria con semanas inventadas: que no las complete la copia de las de verdad (``ext_fin_de_anio``)."""
+    from enso.tablero import ext_fin_de_anio
+
+    monkeypatch.setattr(ext_fin_de_anio, "copia", dict)
