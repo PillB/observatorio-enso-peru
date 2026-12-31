@@ -305,9 +305,12 @@ def truncated(body: bytes, adapter: str = "feed") -> str:
 
 
 def _layer_short(body: bytes) -> str:
-    """Una capa del GeoServer que trae menos filas que el total que da (``totalFeatures``). A las que faltan no se las puede
-    dar por terminadas (``rios``)."""
+    """Una capa del GeoServer que trae menos filas que el total que da (``totalFeatures``), o una de ArcGIS que dice que tenía más
+    (``exceededTransferLimit``, con ``f=geojson`` dentro de ``properties``). A las que faltan no se las puede dar por terminadas
+    (``rios``)."""
     data = json.loads(body)
+    if any(isinstance(d, dict) and d.get("exceededTransferLimit") is True for d in (data, data.get("properties"))):
+        return f"la capa tenía más filas de las {len(data['features'])} que llegaron"
     rows, total = len(data["features"]), data.get("totalFeatures")
     return f"la capa dice tener {total} filas y llegaron {rows}" if isinstance(total, int) and total > rows else ""
 

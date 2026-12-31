@@ -32,7 +32,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Iterable, Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from . import rios, tsunami
+from . import respaldos, rios, tsunami
 from .archive import news_page
 from .documentos import COEN_FEED, MAX_FEED_PAGES, feed_page
 from .enlaces import addresses, home_page
@@ -468,7 +468,8 @@ FEEDS: list[Feed] = [
          covers=("lluvias", "huaico", "frio", "calor", "viento", "oleaje")),
     # Las capas de avisos del SENAMHI: primero su GeoServer (IDESEP, el servidor del SENAMHI, que responde desde fuera
     # del Perú), luego la copia del INDECI en GEOSINPAD (sin respuesta desde Actions ni n8n desde el 17-12-2026).
-    # Los dos dan el mismo aviso (``hazardparse._WFS_FIELDS``; ``tests/test_idesep.py``).
+    # Los dos dan el mismo aviso (``hazardparse._WFS_FIELDS``; ``tests/test_idesep.py``), la del INDECI a veces un día después:
+    # ``respaldos`` dice cuándo una copia sirve.
     Feed("senamhi-quebradas", "SENAMHI · avisos de activación de quebradas (GeoServer IDESEP del SENAMHI)", "peru",
          IDESEP_WFS + "&typeName=g_acti_quebrada:view_av_activ_qdra&propertyName=nivel,fecha,nombdep,nombprov,nombdist",
          home=SENAMHI_HOME, kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis",
@@ -482,14 +483,13 @@ FEEDS: list[Feed] = [
          alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",)),
     # El índice FWI del día (bajo a extremo) está en la capa «FWI actual» del GeoServer del SENAMHI, con los mismos
     # campos (rango, intensidad, fecha) que la copia de GEOSINPAD; se pide sin el nivel bajo (transparente en el mapa,
-    # 4 de los 10 MB de la capa). Con geometría completa pesa unos 6 MB (diciembre de 2026): más en temporada seca.
+    # 4 de los 10 MB de la capa). Con geometría completa pesa unos 6 MB (diciembre de 2026): más en temporada seca. Sin copia: la
+    # del INDECI llegó vacía en las 12 lecturas del 23 al 29 de diciembre de 2026, con cuatro niveles de peligro en la del SENAMHI.
     Feed("senamhi-incendios", "SENAMHI · peligro de incendios forestales, índice FWI (GeoServer IDESEP del SENAMHI)", "peru",
          IDESEP_WFS + "&typeName=g_09_03:09_03_999_03_001_513_0000_00_00&CQL_FILTER=intensidad%3C%3E%27BAJO%27",
          home=SENAMHI_HOME, kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis",
          layer="SDE.SENAMHI_AvisoFWI24H", covers=("incendio",),
-         max_bytes=20_000_000,
-         alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1"
-              "&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",)),
+         max_bytes=20_000_000),
     Feed("senamhi-lluvias", "SENAMHI · avisos de precipitaciones para 24 horas (GeoServer IDESEP del SENAMHI)", "peru",
          IDESEP_WFS + "&typeName=g_prono_pp_24h:view_aviso24h&propertyName=nivel,fecha,geom",
          home=SENAMHI_AVISOS_PAGE, kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis",
@@ -1437,25 +1437,35 @@ def _read_feed(f: Feed, fetch, now: datetime, listings: Optional[dict] = None,
                skip_primary: str = "", gone=None) -> tuple[dict, list[dict], Optional[bytes]]:
     """Lee el feed por su URL y, si no respondió o no se pudo leer, por cada URL de ``f.alt`` en orden. El estado
     es el del URL que sirvió (``url``), con el error del principal en ``primaryError`` para que la falla no se calle;
-    si ninguno sirvió, el del principal con el de cada alternativa en ``altErrors``. ``skip_primary``: el principal no
+    si ninguno sirvió, el del principal con el de cada alternativa en ``altErrors``. Una copia con el aviso de ayer ya terminado
+    no sirve (``respaldos``). ``skip_primary``: el principal no
     se pide (su servidor ya falló en esta corrida) y este es el motivo."""
     if skip_primary:
         res = (_status(f, now, skip_primary) | {"omitted": "host"}, [], None)
     else:
         res = _read_one(f, fetch, now, listings, gone)
-    errors = []
+    res = respaldos.revisa(f, res, now)
+    errors, late = [], [res] if res[0].get("copyRejected") else []
     for url in f.alt:
         if res[0]["ok"]:
             break
-        st2, found2, body2 = _read_one(replace(f, url=url, alt=()), fetch, now, listings, gone)
-        if st2["ok"]:
-            st2["primaryUrl"], st2["primaryError"] = f.url, res[0].get("error") or "sin respuesta"
-            rios.es_del_indeci(st2)
-            return st2, found2, body2
-        errors.append({"url": url, "error": st2.get("error") or "sin respuesta"})
+        got = _read_alt(f, url, res[0], fetch, now, listings, gone)
+        if got[0]["ok"]:
+            return got
+        errors.append({"url": url, "error": got[0].get("error") or "sin respuesta"} | respaldos.fila(got[0]))
+        late += [got] if got[0].get("copyRejected") else []
     if errors:
         res[0]["altErrors"] = errors
-    return res
+    return (res[0], *respaldos.mas_nueva(late)) if late else res
+
+
+def _read_alt(f: Feed, url: str, first: dict, fetch, now: datetime, listings: Optional[dict], gone) -> tuple:
+    """Lee la copia que otra institución tiene de una capa. ``first``: el estado del principal, que no se pudo leer."""
+    st, found, body = _read_one(replace(f, url=url, alt=()), fetch, now, listings, gone)
+    if st["ok"]:
+        st.update({"primaryUrl": f.url, "primaryError": first.get("error") or "sin respuesta", "copyFrom": respaldos.INDECI})
+        rios.es_del_indeci(st)
+    return respaldos.revisa(f, (st, found, body), now)
 
 
 def _publishable(gone, f: Feed, entries: list[dict], found: list[dict], body: bytes) -> Optional[bytes]:

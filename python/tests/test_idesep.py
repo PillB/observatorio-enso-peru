@@ -227,7 +227,7 @@ def test_idesep_fire_danger_layer_is_read_like_the_geosinpad_layer():
 
     f = N.FEED_BY_ID["senamhi-incendios"]
     assert "idesep.senamhi.gob.pe/geoserver" in f.url and "intensidad%3C%3E%27BAJO%27" in f.url
-    assert "geosinpad" in " ".join(f.alt)
+    assert not f.alt  # la copia del INDECI llegaba vacía (tests/test_respaldos.py)
     p = H.parse(gzip.open(IDESEP / "fwi-actual-20261221.json.gz").read(), f.url, "arcgis")
     now = datetime(2026, 12, 21, 18, 0, tzinfo=timezone.utc)
     labels = [S.assess(f.id, i["title"], i["summary"], i["published"], now)["severity"]["label"] for i in p.items]
@@ -270,13 +270,13 @@ def test_layer_falls_back_to_geosinpad_and_records_the_primary_failure():
     def fetch(url):
         return (200, body, "application/json", "") if url == alt else (None, b"", "", "ConnectTimeout: timed out")
 
-    st, found, _ = N._read_feed(f, fetch, datetime(2026, 10, 21, 3, 30, tzinfo=timezone.utc))
+    st, found, _ = N._read_feed(f, fetch, datetime(2026, 10, 28, 3, 30, tzinfo=timezone.utc))
     assert st["ok"] and found and st["primaryUrl"] == f.url and st["primaryError"] == "ConnectTimeout: timed out"
 
     def down(url):
         return None, b"", "", "ConnectTimeout: timed out"
 
-    st, found, _ = N._read_feed(f, down, datetime(2026, 10, 21, 3, 30, tzinfo=timezone.utc))
+    st, found, _ = N._read_feed(f, down, datetime(2026, 10, 28, 3, 30, tzinfo=timezone.utc))
     assert not st["ok"] and not found and st["altErrors"][0]["url"] == alt
 
 

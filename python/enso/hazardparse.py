@@ -1081,6 +1081,13 @@ def _wfs_row(props: dict) -> dict:
     return out
 
 
+def layer_days(body: bytes) -> tuple[set, int]:
+    """(cuándo empieza el aviso de cada fila de una capa del SENAMHI, según el día que lleva, con ``None`` si no lo dice; cuántas filas
+    trae). Mira todas, también las del nivel verde, que no son un aviso: una copia al día puede no traer ninguno."""
+    rows = [f.get("attributes") or f.get("properties") or {} for f in _arcgis_features(body) if isinstance(f, dict)]
+    return {_day_ms(r.get("FECHA")) for r in rows}, len(rows)
+
+
 def is_wfs(data) -> bool:
     """Una respuesta GeoJSON de un GeoServer (WFS): trae ``totalFeatures`` o ``numberMatched``, que ArcGIS no da."""
     return isinstance(data, dict) and data.get("type") == "FeatureCollection" and \

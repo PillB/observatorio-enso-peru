@@ -20,6 +20,9 @@ from enso import news as N
 from enso.feedparse import FeedError
 
 NOW = datetime(2026, 10, 21, 3, 30, tzinfo=timezone.utc)
+#: Una hora en que rige el aviso que trae cada capa archivada: una copia del INDECI solo cuenta mientras rige (``enso.respaldos``).
+RIGE_QUEBRADAS = datetime(2026, 10, 27, 20, 0, tzinfo=timezone.utc)
+RIGE_LLUVIAS = datetime(2026, 10, 21, 20, 0, tzinfo=timezone.utc)
 
 
 def _geosinpad_url(f) -> str:
@@ -27,14 +30,16 @@ def _geosinpad_url(f) -> str:
     return next((u for u in (f.url, *f.alt) if "geosinpad.indeci.gob.pe" in u), f.url)
 
 
-#: La capa FWI en GEOSINPAD (la alternativa desde diciembre de 2026, #198): la que se comprueba en el listado del servicio.
-FWI_GEOS = replace(N.FEED_BY_ID["senamhi-incendios"], url=_geosinpad_url(N.FEED_BY_ID["senamhi-incendios"]), alt=())
+#: La capa FWI en GEOSINPAD, que el sitio dejó de pedir el 30-12-2026 porque llega vacía: la que se comprueba en el listado del servicio.
+FWI_GEOS = replace(N.FEED_BY_ID["senamhi-incendios"], alt=(), url=(
+    "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1"
+    "&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson"))
 
 
-def _collect(*ids):
+def _collect(*ids, now=NOW):
     """Los feeds leídos de su respuesta archivada. Las capas del SENAMHI archivadas son las de GEOSINPAD: se piden como
     alternativa, con el GeoServer del SENAMHI (IDESEP, el principal) sin responder, como el 17 y 18-12-2026."""
-    feeds = [N.FEED_BY_ID[i] for i in ids]
+    feeds = [FWI_GEOS if i == FWI_GEOS.id else N.FEED_BY_ID[i] for i in ids]
     by_url = {_geosinpad_url(f): f for f in feeds}
 
     def fetch(url):
@@ -42,7 +47,7 @@ def _collect(*ids):
             return None, b"", "", "ConnectTimeout: timed out"
         return 200, (FIX / by_url[url].fixture).read_bytes(), "", ""
 
-    found, status, _ = N.collect(fetch, NOW, feeds=feeds)
+    found, status, _ = N.collect(fetch, now, feeds=feeds)
     return found, {s["id"]: s for s in status}
 
 
@@ -193,7 +198,7 @@ def test_indeci_coen_titles_are_rewritten_and_human_made_events_dropped():
 
 
 def test_arcgis_warnings_from_indeci_copy_of_senamhi():
-    found, status = _collect("senamhi-quebradas", "senamhi-hidrologicos")
+    found, status = _collect("senamhi-quebradas", "senamhi-hidrologicos", now=RIGE_QUEBRADAS)
     q = [i for i in found if i["feed"] == "senamhi-quebradas"]
     assert {i["title"].split(":")[0] for i in q} == {
         f"SENAMHI · aviso de activación de quebradas por lluvias, nivel {n}" for n in (2, 3, 4)}
@@ -266,7 +271,7 @@ def test_alerts_carry_the_detail_the_map_draws():
     from enso import sourcefeed
     from enso.lugares import inside_district
 
-    found, _ = _collect("indeci-coen", "senamhi-hidrologicos", "senamhi-quebradas")
+    found, _ = _collect("indeci-coen", "senamhi-hidrologicos", "senamhi-quebradas", now=RIGE_QUEBRADAS)
     by_title = {i["title"]: i for i in found}
     cabana = sourcefeed._detail(by_title["Vientos fuertes en el distrito de Cabana (Puno)"])
     (p,) = cabana["points"]
@@ -360,7 +365,7 @@ def test_firms_hotspots_are_counted_by_department_in_peru_only():
 
 def test_rain_warning_polygons_are_split_among_departments():
     """La capa SENAMHI_AvisoPP24H: pocos polígonos grandes, cada uno sobre varios departamentos."""
-    found, status = _collect("senamhi-lluvias")
+    found, status = _collect("senamhi-lluvias", now=RIGE_LLUVIAS)
     assert status["senamhi-lluvias"]["ok"] and len(found) == 2  # niveles 3 y 2; el nivel 1 (verde) no es un aviso
     n3 = next(i for i in found if ", nivel 3:" in i["title"])
     assert n3["title"].startswith("SENAMHI · aviso de precipitaciones para 24 horas, nivel 3: Piura, Lima")
@@ -416,8 +421,8 @@ def test_geosinpad_feeds_name_the_layer_of_their_url():
     """Cada feed de GEOSINPAD apunta a la capa con el nombre que declara (listado real del servidor)."""
     names = {x["id"]: x["name"] for x in json.loads(LISTING.read_bytes())["layers"]}
     geos = [f for f in N.FEEDS if "geosinpad.indeci.gob.pe" in _geosinpad_url(f) and f.adapter == "arcgis"]
-    assert {f.id for f in geos} == {"senamhi-quebradas", "senamhi-hidrologicos", "senamhi-incendios", "senamhi-lluvias"}
-    for f in geos:
+    assert {f.id for f in geos} == {"senamhi-quebradas", "senamhi-hidrologicos", "senamhi-lluvias"}
+    for f in (*geos, FWI_GEOS):
         lid = int(re.search(r"/MapServer/(\d+)/query", _geosinpad_url(f)).group(1))
         assert f.layer and names[lid] == f.layer, f.id
     assert N.FEED_BY_ID["senamhi-incendios"].layer == "SDE.SENAMHI_AvisoFWI24H"
@@ -521,8 +526,8 @@ def test_renumbered_fire_layer_twice_is_a_warning(tmp_path, monkeypatch):
 
 def test_one_listing_request_for_several_empty_layers_of_the_same_service():
     """Varias capas vacías del mismo servicio (o un listado que no responde) cuestan un solo pedido por corrida."""
-    geos = [replace(N.FEED_BY_ID[i], url=_geosinpad_url(N.FEED_BY_ID[i]), alt=())
-            for i in ("senamhi-hidrologicos", "senamhi-incendios", "senamhi-lluvias")]
+    geos = [FWI_GEOS, *(replace(N.FEED_BY_ID[i], url=_geosinpad_url(N.FEED_BY_ID[i]), alt=())
+                        for i in ("senamhi-hidrologicos", "senamhi-lluvias"))]
     for listing in (LISTING.read_bytes(), None):
         fetch, asked = _fetch_with_listing(listing)
         _, status, _ = N.collect(fetch, NOW, feeds=geos, host_failures=99)
