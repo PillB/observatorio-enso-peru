@@ -28,7 +28,7 @@ ESPIA = """(() => { const t0 = performance.now(), W = window, pone = W.addEventL
 })();"""
 
 
-def una(browser, base):  # noqa: F811
+def una(browser, base, modo):  # noqa: F811
     ctx = browser.new_context(viewport={"width": 1280, "height": 844}, locale="es-PE")
     ctx.add_init_script(ESPIA)
     page = ctx.new_page()
@@ -54,7 +54,16 @@ def una(browser, base):  # noqa: F811
     page.get_by_role("button", name="Salir sin guardar").click()
     page.get_by_role("button", name="Llenar las 3 que faltan").wait_for()
     assert page.url.endswith("/admin/tablero.html#continuidad")
-    escribe("otra")
+    if modo == "ya-habia-escrito":  # el aviso ya estaba puesto antes de la última letra
+        escribe("otr")
+        expect(page.get_by_label("Nota")).to_have_value("otr")
+        page.keyboard.insert_text("a")
+    else:
+        escribe("otra")
+    if modo == "ve-el-valor":
+        expect(page.get_by_label("Nota")).to_have_value("otra")
+    if modo == "50-ms":  # sin hablar con la página: solo pasa el tiempo
+        time.sleep(0.05)
     avisos = []
     page.on("dialog", lambda d: (avisos.append(d.type), d.accept()))
     page.reload()
@@ -64,9 +73,9 @@ def una(browser, base):  # noqa: F811
     return {"avisos": avisos, "espia": espia, "consola": dicho}
 
 
-@pytest.mark.parametrize("vuelta", range(4))
-@pytest.mark.parametrize("carga", [0, 4, 8])
-def test_mide_aviso(browser, base, carga, vuelta, request):  # noqa: F811
+@pytest.mark.parametrize("vuelta", range(3))
+@pytest.mark.parametrize("modo", ["enseguida", "ve-el-valor", "50-ms", "ya-habia-escrito"])
+def test_mide_aviso(browser, base, modo, vuelta, request):  # noqa: F811
     paginas = []
 
     def abre(usuario):
@@ -80,12 +89,13 @@ def test_mide_aviso(browser, base, carga, vuelta, request):  # noqa: F811
     T.con_sedes(abre)
     for c in paginas:
         c.close()
+    carga = vuelta * 2
     quema = [subprocess.Popen([sys.executable, "-c", "while True: pass"]) for _ in range(carga)]
     r, fin = [], time.time() + 170
     try:
         while time.time() < fin:
             try:
-                r.append(una(browser, base))
+                r.append(una(browser, base, modo))
             except Exception as e:
                 r.append({"avisos": [str(e)[:300]]})
     finally:
