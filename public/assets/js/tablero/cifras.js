@@ -145,6 +145,9 @@ export function semanaDe(nombre) {
   return `del ${d1}${m1 === m2 ? '' : ` ${MES[m1 - 1]}`} al ${d2} ${MES[m2 - 1]}`;
 }
 
+/** El mes que cierra un reporte mensual, «Conflictos sociales, noviembre de 2026» → «noviembre de 2026» y «…, a noviembre» → «a noviembre»; vacío si no lo dice. */
+export const mesDe = (nombre) => /, ((?:a )?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre)(?: de \d{4})?)$/.exec(nombre)?.[1] || '';
+
 /** ¿Terminó hace tan poco que le siguen llegando casos? El dengue y la leptospirosis se notifican caso por caso: a los 9 días de cerrar una
  * semana falta cerca de una décima parte, y a los 14, una quincuagésima (docs/tablero/dengue.md). ``hasta``: el corte de la fuente. */
 const SE_COMPLETA = 14 * 864e5;

@@ -282,7 +282,7 @@ button.tb-chip { cursor: help; }
 .tb-con-sem .tb-tema .tb-tema-mas { line-height: 1.12; } .tb-parcial { white-space: nowrap; font-weight: 600; } .tb-manda:has(.tb-parcial) { white-space: normal; text-align: right; } .tb-rumbo-peor { color: var(--alert); } .tb-rumbo-mejor { color: var(--ok); }
 .tb-calculo { max-width: 60rem; } .tb-calculo dl { margin: 0.2rem 0 0.8rem; } .tb-calculo dl div { margin-top: 0.25rem; } .tb-calculo dt { font-weight: 700; } .tb-calculo dd { margin: 0; color: var(--fg-2); }
 .tb-sem-clave { display: inline-flex; flex-wrap: wrap; gap: 0 0.7rem; font-size: 0.8rem; color: var(--fg-2); }
-@media screen and (min-width: 1100px) { .tb-panel > header:has(> .tb-sem-clave):has(> .tb-periodo) { flex-wrap: wrap; row-gap: 0.2rem; } .tb-panel > header:has(> .tb-periodo) > .tb-sem-clave { flex: 1 1 8.5rem; } } /* si ni con la leyenda en dos renglones entran los periodos, bajan: se salían de la sección */ .tb-solo-sala { display: none; } .tb-sala .tb-solo-sala { display: block; }
+@media screen and (min-width: 1100px) { .tb-cabe .tb-panel > header:has(> .tb-sem-clave):has(> .tb-periodo) { flex-wrap: wrap; row-gap: 0.2rem; } .tb-cabe .tb-panel > header:has(> .tb-periodo) > .tb-sem-clave { flex: 1 1 8.5rem; } } /* si ni con la leyenda en dos renglones entran los periodos, bajan: se salían de la sección */ .tb-solo-sala { display: none; } .tb-sala .tb-solo-sala { display: block; }
 .tb-sem-dep { font-size: 0.8rem; white-space: nowrap; }
 .tb-i { position: relative; z-index: 1; /* la flecha de abajo le quitaba 3 px */ flex: none; align-self: flex-start; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; background: radial-gradient(circle, var(--bg-elev) 5.5px, var(--fg-3) 6px 6.5px, transparent 7px); color: var(--brand); font: italic 700 9px/1 Georgia, serif; cursor: pointer; } /* 12 px a la vista; 24 para el dedo */
 .tb-i:hover { background: radial-gradient(circle, var(--brand) 6.5px, transparent 7px); color: var(--brand-ink); }
@@ -458,6 +458,13 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-lugares small { color: var(--fg-2); font-size: 0.8rem; }
 .tb-lugares .tb-chip { min-width: 0; padding: 0 0.4rem; font-size: 0.78rem; }
 .tb-corre { overflow-y: auto; flex: 1 1 0; }
+/* El panel de vías (vias-panel.js): dos cifras arriba; la lista y la cuenta se corren por dentro. */
+.tb-vias-dos { list-style: none; margin: 0.2rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.3rem 0.6rem; }
+.tb-vias-dos li { display: flex; align-items: center; gap: 0.4rem; line-height: 1.1; } .tb-vias-dos b { font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.tb-vias-dos strong { font-size: 0.86rem; } .tb-vias-dos .tb-luz { margin-right: 0.15rem; } .tb-vias-dos small { display: block; color: var(--fg-2); font-size: 0.76rem; }
+.tb-vias-corre { min-height: 7rem; padding-right: 0.3rem; } .tb-vias-corre h4 { margin: 0.35rem 0 0; font-size: 0.86rem; } .tb-vias-corre .tb-link { padding: 0; min-height: 24px; font-size: inherit; }
+.tb-vias-l { list-style: none; margin: 0; padding: 0; } .tb-vias-l li { padding: 0.2rem 0 0.2rem 0.45rem; border-left: 3px solid var(--amap-r3-chip); margin-block: 0.2rem; font-size: 0.82rem; line-height: 1.2; } .tb-vias-l small { display: block; color: var(--fg-2); font-size: 0.78rem; }
+.tb-vias-corre .tb-vias-cuenta { width: 100%; margin-top: 0.6rem; font-size: 0.82rem; } .tb-vias-corre .tb-vias-cuenta :is(th, td) { padding: 0.14rem 0.2rem; font-size: inherit; } .tb-vias-corre .tb-vias-cuenta :is(td, thead th:not(:first-child)) { width: 2.6rem; text-align: right; font-variant-numeric: tabular-nums; } .tb-vias-corre .tb-vias-cuenta tfoot :is(th, td) { font-weight: 700; border-top: 2px solid var(--line); }
 .tb-cuenta { display: inline-block; min-width: 1.5em; padding: 0 0.3em; border-radius: 0.3rem; text-align: center; font-size: 1.1rem; }
 .tb-cuadro { display: inline-block; width: 1em; height: 1em; border: 1px solid var(--fg-3); vertical-align: -0.12em; }
 .tb-falta { color: var(--fg-3); font-style: italic; }

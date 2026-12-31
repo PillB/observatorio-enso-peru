@@ -23,7 +23,8 @@ dice «Todavía no llega ningún cálculo».
    si crece o se apaga, la hora de Lima, la región y la altura. Si el satélite dejó un hueco, la cuenta se hace dos veces, con
    el hueco seco y con lluvia fuerte en él; donde las dos no coinciden, o falta más del 5 % a menos de 50 km, se dice «sin dato».
 4. **El ambiente.** Dos modelos del tiempo que se equivocan por separado: GFS (NOAA) e IFS (ECMWF). A 3 horas o más ya no
-   manda la tormenta que se ve, sino si la noche da para otra.
+   manda la tormenta que se ve, sino si la noche da para otra. Cada modelo se lee de dos copias oficiales, siempre de la
+   misma corrida: si la primera falta, llega tarde o trae otra cosa, se usa la segunda, y el documento dice cuál fue (D14).
 5. **Probabilidad.** Árboles de decisión sumados, unos por ventana, con el sentido de cada rasgo impuesto: más lluvia cerca
    nunca baja la probabilidad. Hay un juego por cada combinación de modelos que haya llegado, también para ninguno.
 6. **Tormentas.** Cada mancha de 5 mm/h o más se sigue hacia atrás por superposición. La posición futura se dibuja solo
@@ -538,7 +539,8 @@ días; y los pronósticos aciertan menos que decir lo habitual a esa hora, con t
 | `el tablero no respondió` | Sin internet, o el sitio está caído | Nada: se envía en la vuelta siguiente mientras no venza |
 | `cambió el formato (llegó, se esperaba): {…}` | La NOAA cambió la unidad, la escala, la grilla o el satélite | Revisar `enso/tormentas/goes.py` con ese archivo; no se publica nada hasta entonces |
 | `solo N % de la malla tiene dato bueno` | Imagen incompleta | Nada, salvo que se repita más de una hora |
-| `modelos del tiempo que llegaron: gfs` (o `ec`, o `ninguno`) | Falta un modelo; se usa el ajuste hecho para ese caso | Nada; si dura un día, revisar el aviso de más arriba, que dice qué falló |
+| `modelos del tiempo que llegaron: gfs` (o `ec`, o `ninguno`) | Falta un modelo; se usa el ajuste hecho para ese caso | Nada; si dura un día, revisar el aviso de más arriba, que dice qué falló en cada copia |
+| `se usó la copia de Google` (o `de Amazon`), `porque no sirvió la primera` | La primera copia de un modelo falló; el pronóstico salió completo con la otra | Nada; si dura un día, revisar lo que dice entre paréntesis |
 | `modelo: la ficha dice … y el código usa …` | Se cambió un rasgo sin volver a ajustar | Volver a ajustar |
 | `falta contar AAAA-MM-DD, van N intentos: …` | Faltaron imágenes de ese día, o algo falló al contarlo | Se reintenta cada 3 horas, sin detener a los demás; después de 40 intentos se cuenta con las que haya. El motivo se sigue viendo hasta que se pueda |
 | `falta reconstruir AAAA-MM-DD, van N intentos: …` | No salieron todas las horas en que estuvo apagada | Nada: al tercer intento queda con las que salieron |
@@ -576,8 +578,8 @@ la lista del departamento (hecha con OpenStreetMap) y filtra ahí mismo: ni este
 
 ## Fuentes
 
-- NOAA Enterprise Rain Rate: <https://registry.opendata.aws/noaa-goes/>; qué dice cada bit de calidad, en su ATBD, versión 3, tabla 6; GFS: <https://registry.opendata.aws/noaa-gfs-bdp-pds/>.
-- ECMWF, datos abiertos (CC BY 4.0): <https://www.ecmwf.int/en/forecasts/datasets/open-data>.
+- NOAA Enterprise Rain Rate: <https://registry.opendata.aws/noaa-goes/>; qué dice cada bit de calidad, en su ATBD, versión 3, tabla 6; GFS: <https://registry.opendata.aws/noaa-gfs-bdp-pds/>, y su segunda copia: <https://console.cloud.google.com/marketplace/details/noaa-public/gfs>.
+- ECMWF, datos abiertos (CC BY 4.0): <https://www.ecmwf.int/en/forecasts/datasets/open-data>; su copia en Amazon: <https://registry.opendata.aws/ecmwf-forecasts/>.
 - Germann y Zawadzki (2002), arrastre hacia atrás: <https://doi.org/10.1175/1520-0493(2002)130%3C2859:SDOTPO%3E2.0.CO;2>.
 - Dixon y Wiener (1993), TITAN: <https://doi.org/10.1175/1520-0426(1993)010%3C0785:TTITAA%3E2.0.CO;2>.
 
@@ -715,3 +717,17 @@ Alternativas: que n8n calcule en sus propios nodos; que le pida a Google otra vu
 4. La clave queda en un servidor ajeno. Fixed: es otra, abre solo las tormentas y se anula sin parar a Google ni a la Mac (`el respaldo tiene su propio token` y `en la dirección de un despliegue anterior`, en `tablero_tormentas.test.mjs`). Trade-off T380: quien la tenga puede publicar un pronóstico de tormentas falso hasta que se anule y termine la publicación siguiente.
 5. Con dos respaldos, los dos despiertan a la vez y uno recibe un «no» del tablero, que parecería una falla. Fixed: si el tablero contesta que ya tiene uno más nuevo, calla; y desde ahí envía uno solo (`test_dos_respaldos_a_la_vez_no_se_estorban_ni_pierden_la_cuenta`). Que le ganen a Google sí es una falla.
 6. Cuatro avisos por hora durante una noche hacen que nadie los lea. Fixed: avisa a la segunda vuelta con el mismo problema, a la tercera y después cada 6 horas, también si va y viene (`tormentas-respaldo.test.mjs`). Lo que falla una vuelta sí y una no nunca avisa: el respaldo sigue andando la mitad del tiempo, y si por eso lo publicado se atrasa, avisa eso.
+
+### D14. Dos copias de cada modelo del tiempo
+
+Alternativas: seguir con una copia y el ajuste para cuando falta un modelo; pedir las dos a la vez y quedarse con la que llegue antes; o ir a la fuente
+(NOMADS y `data.ecmwf.int`). La primera sigue siendo la de siempre: Amazon para el GFS y Google para el ECMWF. La segunda se pide solo si esa no sirve. Lo medido y lo que
+no se pudo medir está en [la ronda](rondas/2026-12-30-tormentas-segunda-copia.md).
+
+1. La segunda podría traer otra cosa con el mismo tamaño. Fixed: se comparó el contenido, y a las dos copias se les exige lo mismo: el campo, la corrida, la hora, el nivel, la unidad y la grilla (`test_si_la_primera_falta_o_trae_otra_cosa_se_usa_la_misma_corrida_de_la_segunda`).
+2. Si la primera se está publicando, se podrían mezclar horas de las dos. Fixed: cada copia se lee entera o no se usa (`test_si_a_la_primera_le_falta_un_solo_archivo_no_se_mezclan_las_dos`).
+3. La de ECMWF en Amazon pide esperar en unos 6 de cada 10 pedidos. Fixed: de a dos pedidos, con pausas de 5 segundos o más si el servidor lo dice, y 120 segundos por modelo en cada vuelta, pasados los cuales no se le pide más (`test_si_siempre_pide_esperar_se_deja_al_cumplirse_el_plazo_y_ese_plazo_es_uno_para_todas_las_corridas`). Trade-off T900.
+4. Un pronóstico viejo podría pasar por nuevo. Fixed: el documento lleva la corrida usada y, si no es la que tocaba, cuál faltó; la página lo dice (`test_si_ninguna_tiene_la_corrida_que_toca_se_usa_la_anterior_y_el_documento_dice_cual_falta`).
+5. Un servidor que se cuelga cuesta más que uno que dice que no: con un minuto por intento, las dos copias colgadas se comían la vuelta. Fixed: un pedido se corta a los 20 segundos sin recibir nada, y al servidor que no contestó no se le pide más en esa vuelta. Las dos colgadas cuestan unos 132 segundos por modelo, y la vuelta sale sin él (`test_a_la_copia_que_no_contesta_no_se_le_pide_nada_mas_en_la_vuelta`). Gap: uno que manda de a poquito, sin callarse 20 segundos, no se corta hasta que termina la vuelta.
+6. Si falla el productor, fallan las dos copias. Trade-off T901: queda lo que había, el ajuste para cuando falta un modelo, y la página lo dice.
+7. Con la segunda copia nadie notaría que la primera está caída. Fixed: queda en los avisos de `--estado` y en el documento. La página no lo dice: la corrida y los campos son los mismos. Trade-off T902.

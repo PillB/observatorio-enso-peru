@@ -39,7 +39,7 @@ const INVESTIGAN = 'Incluye las que todavía se investigan.', PROBABLES = 'Inclu
 const LEPTO = { por: 'departamento', habitantes: 'cdc', capa: 'leptospirosis', ...SEMANAL }, DIARREAS = { por: 'departamento', habitantes: 'censo', capa: 'diarreas', ...SEMANAL };
 /** Lo que nombran los reportes de emergencia: un mínimo, que crece también porque se leen más reportes. Llega en la fila de impacto, y
  * cada uno va a su tema: los de huaicos no se cuentan con las lluvias. */
-const COEN = { por: 'departamento', alMenos: true, algunos: 'Ahí no los nombra ningún reporte leído', ninguno: 'Ningún reporte leído los nombra', nota: 'Es un mínimo: cuenta los reportes de emergencia del COEN que se pudieron leer desde el 24/12, no toda la temporada. No se suma con el acumulado del INDECI.' };
+const COEN = { por: 'departamento', alMenos: true, algunos: 'Ahí no los nombra ningún reporte leído', ninguno: 'Ningún reporte leído los nombra', nota: 'Es un mínimo: cuenta los reportes de emergencia del COEN que se pudieron leer; una emergencia sin reporte no está. No se suma con el acumulado del INDECI.' };
 const POR_LLUVIAS = { ...COEN, tema: 'inundacion', capa: 'lluvia' }, POR_HUAICOS = { ...COEN, tema: 'huaicos', capa: 'quebradas' };
 /** El acumulado del INDECI, que nadie deja leer: lo que anota el equipo sale como un hecho suyo, no aquí. No se ofrecen, porque nunca tendrían un
  * dato; siguen descritas para quien ya eligió una. Las cifras que sí llegan son las del COEN. */
@@ -120,7 +120,7 @@ export const MEDIDAS = [
   medida('social', 'conflictos-activos', 'conflictos sociales activos', { por: 'departamento', parte: 'de los conflictos sociales', asi: 'está activo', ...SEMANAL }),
   medida('social', 'conflictos', 'conflictos sociales, activos y latentes', { por: 'departamento', ...SEMANAL }),
 
-  medida('medicinas', 'medicinas', 'lugares con falta de medicinas, según la Contraloría, en 30 días', { ya: 'medicinas' }),
+  medida('medicinas', 'medicinas', 'lugares con falta de medicinas, según la Contraloría, en 30 días', { ya: 'medicinas', junta: ['lugar distinto', 'lugares distintos'] }),
 
   medida('impacto', 'fallecidos-lluvias', 'fallecidos por lluvias, como mínimo', POR_LLUVIAS),
   medida('impacto', 'desaparecidos-lluvias', 'desaparecidos por lluvias, como mínimo', POR_LLUVIAS),

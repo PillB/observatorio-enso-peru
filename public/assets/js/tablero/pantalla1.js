@@ -9,7 +9,7 @@ import { loDelMapa } from './donde.js';
 import { barraCompara } from './elegir.js';
 import { esAnotado, seccionAnotados } from './anotados.js';
 import { cambioNivel, cifra, deBoletin, deModelo, nombreDe, PALABRA } from './cifras.js';
-import { n } from './capas.js';
+import { CAPAS, n } from './capas.js';
 import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
 import { vistaCortes } from './cortes-vista.js';
 import { leyenda } from './leyenda.js';
@@ -22,7 +22,7 @@ import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.
 import { chip, chipResultado, enlace, hora, luz } from './piezas.js';
 import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
 import { claveSemaforo, panelMapa, resumenMapa, tarjeta, tiraMapa } from './temas-vista.js';
-import { sinCierres, sinVias, viasDe } from './vias.js';
+import { sinCierres, sinProvincias, sinVias, viasDe } from './vias.js';
 import { vistaVias } from './vias-vista.js';
 
 export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.map((e) => html`<div><dt>${e.lado}</dt><dd>${e.texto} <span class="tb-fuente">${e.fuente}${e.hora ? html`, ${hora(e.hora, ahora)}` : ''}</span></dd></div>`)}</dl>`;
@@ -89,7 +89,11 @@ function porVerificar(contraste) {
 /** El botón que prende y apaga los departamentos: solo en los dos diseños que cambia, y no donde la vista no es de nadie. */
 const botonDesglose = (desglose, { pliega }, diseno, compara) => (pliega && !compara && ['temas', 'desglose'].includes(diseno.id)
   ? html`<button type="button" class="tb-link tb-desglosa" data-desglose aria-pressed="${String(Boolean(desglose))}">${desglose ? 'Quitar departamentos' : 'Ver departamentos'}</button>` : '');
-const queMira = ({ capa, depto, numero }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : capa.titulo}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
+/** Las capas que no son una foto de hoy: las que ya dicen de qué semana, de qué año o de cuántos días son. */
+const CON_SU_FECHA = new Set(['enfermedades']), CON_SU_PLAZO = new Set(['medicinas']);
+/** En un periodo, el mapa de un aviso o de lo que está abierto sigue siendo el de ahora, y lo dice. */
+const deCuandoEs = ({ capa, periodo = 'hoy' }) => (periodo === 'hoy' || CON_SU_FECHA.has(CAPAS[capa.id]?.tema) || CON_SU_PLAZO.has(capa.id) ? '' : ', hoy');
+const queMira = ({ capa, depto, numero, periodo }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : `${capa.titulo}${deCuandoEs({ capa, periodo })}`}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
 const deAdentro = (bloques, fuera, ahora) => (bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`);
 
 /** En una vista propia, lo que no entra se corre dentro de su sección y la página no crece (T710). La sala y el papel no llevan ninguna. */
@@ -109,7 +113,7 @@ export function pantalla1(vista, ahora) {
     afuera: { resumen: () => tiraAfuera(deAfuera, sueltas), peor: peorDe(deAfuera, sueltas), junto: html`${claveSemaforo(temas)}${botonDesglose(desglose, disposicion, diseno, compara)}${selector}`, demo: { externo: demo.externo },
       cuerpo: html`<ul class="tb-temas tb-con-barra">${temas.map((t) => tarjeta(t, ahora, { filas: desglose, partido: diseno.partido, puesto: mapa.kpi }))}</ul>${saltos(temas)}${alPie(sueltas, agravantes, dichos, quitado(fuera.temas, 'tarjetas'))}` },
     mapa: { junto: queMira(mapa), demo: { externo: demo.externo }, peor: peorDelMapa(mapa), resumen: () => tiraMapa(mapa),
-      cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, mapa.numero), ahora, { caben: diseno.caben || caben.lugares, lista: diseno.lista }) },
+      cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, mapa.numero, Boolean(deCuandoEs(mapa))), ahora, { caben: diseno.caben || caben.lugares, lista: diseno.lista }) },
     ...(sinInterno ? {} : { adentro: { junto: '', demo: { interno: demo.interno }, peor: conVencidos(bloques), resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]), cuerpo: deAdentro(bloques, fuera.bloques, ahora) } }),
   };
   const clases = clasesDe(temas, diseno, disposicion, desglose);
@@ -194,7 +198,7 @@ function detalleAgua(fila, ahora, vista) {
 /** «Transporte» se lee por ruta. Una vía limitada hace meses es un agravante en «Lo que viene», pero hoy sigue limitada: aquí va. */
 function detalleVias(fila, ahora, vista) {
   const antes = fila.antiguos || [], vias = viasDe([...fila.lista, ...antes], ahora);
-  if (!vias) return comun({ ...fila, lista: sinPeru(fila.lista) }, ahora);
+  if (!vias) return comun({ ...fila, lista: sinPeru(sinProvincias(fila.lista)) }, ahora);
   const lista = sinPeru([...sinVias(fila.lista), ...sinCierres(fila.lista)]);
   return html`${vistaVias({ ...vias, notas: fila.notas }, ahora, vista)}${comun({ ...fila, lista, antiguos: sinVias(antes) }, ahora, true)}`;
 }

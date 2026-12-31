@@ -272,7 +272,7 @@ const enCamas = (id, familia, que, resto, subirEsPeor = false) => (_, filas) => 
 };
 /** Qué parte de las camas del país está ocupada: las mismas camas y el mismo corte que el departamento y la región con más. */
 function enCamasDelPais(_, filas) {
-  const lista = filas.find((f) => f.id === 'salud')?.lista || [], pais = dePais(lista, 'camas-disponibles'), base = { id: 'camas-pais', que: 'camas ocupadas en todo el país', lejos: 'camas, país', certeza: 'ocurre', deAhora: true };
+  const lista = filas.find((f) => f.id === 'salud')?.lista || [], pais = dePais(lista, 'camas-disponibles'), base = { id: 'camas-pais', que: 'camas ocupadas en todo el país', lejos: 'camas, país', certeza: 'ocurre', soloDeAhora: true };
   const pct = pais && vivo(pais) ? camasOcupadas(pais.valor, pais.denominador) : null;
   if (pct === null) return falta(base, pais && !vivo(pais) ? pais : null);
   const largo = `${fmtNumber(pais.denominador - pais.valor)} de ${fmtNumber(pais.denominador)} camas de hospitalización del MINSA y de los gobiernos regionales, por cualquier enfermedad; EsSalud y las clínicas no están`;
@@ -281,7 +281,7 @@ function enCamasDelPais(_, filas) {
 /** Los departamentos sin una sola cama de UCI libre: el total del país puede ir en verde y esconderlos. Los que no tienen UCI (0 de 0) no cuentan. */
 const sinUci = (lista) => lista.filter((i) => i.familia === 'camas-uci-disponibles' && i.ambito.nivel === 'departamento' && vivo(i) && i.valor === 0 && i.denominador > 0).map((i) => i.ambito.nombre).sort((a, b) => a.localeCompare(b, 'es'));
 function enCamasOcupadas(_, filas) {
-  const lista = filas.find((f) => f.id === 'salud')?.lista || [], pais = dePais(lista, 'camas-disponibles'), base = { id: 'camas', que: 'camas ocupadas', certeza: 'ocurre', deAhora: true }, van = losMasLlenos(lista);
+  const lista = filas.find((f) => f.id === 'salud')?.lista || [], pais = dePais(lista, 'camas-disponibles'), base = { id: 'camas', que: 'camas ocupadas', certeza: 'ocurre', soloDeAhora: true }, van = losMasLlenos(lista);
   if (!pais || !vivo(pais) || pais.valor === null || !van) return falta(base, pais && !vivo(pais) ? pais : null);
   const son = sinUci(lista), largo = [explicaOcupacion(van.son, pais), son.length && `Ahora, sin UCI libre en esos hospitales: ${enLista(son)}`].filter(Boolean).join('. ');
   return dado({ ...base, que: `camas ocupadas en ${van.depto.nombre}, el departamento con más`, corto: `camas ocupadas en ${van.depto.nombre}`, lejos: `camas, ${van.depto.nombre}`, colorDe: van.depto.codigo, linea1: 'el departamento con más' }, van.depto.grande, '', pais,
@@ -336,12 +336,13 @@ function tambienDe(lista, peligro, i) {
   const son = TAMBIEN.map(([familia, uno, varios]) => [dePais(lista, `${familia}-${peligro}`), uno, varios]).filter(([v]) => v?.valor && v.datosHasta === i.datosHasta && v.estado === i.estado);
   return son.length ? `${son.map(([v, uno, varios]) => n(v.valor, uno, varios)).join(', ')}, al menos` : '';
 }
-const enVictimas = (peligro) => (_, filas) => {
+const desdeCuando = ({ nombre }) => { const [, desde] = /desde el (\d\d\/\d\d)/.exec(nombre) || []; return desde && `COEN, desde el ${desde}`; };
+/** ``cuando``: de qué días es la cuenta. */
+export const enVictimas = (peligro, cuando = desdeCuando) => (_, filas) => {
   const lista = filas.flatMap((f) => f.lista), i = dePais(lista, `fallecidos-${peligro}`);
   if (!i || i.valor === null) return null;
-  const desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
   const que = i.valor === 1 ? 'fallecido' : 'fallecidos', base = { id: `victimas-${peligro}`, que: `${que}, al menos`, lejos: `${que}, al menos`, certeza: 'ocurre', renglon: true, victimas: true };
-  const tambien = tambienDe(lista, peligro, i), extra = juntos(leFaltan(i), tambien, desde && `COEN, desde el ${desde}`);
+  const tambien = tambienDe(lista, peligro, i), extra = juntos(leFaltan(i), tambien, cuando(i));
   if (tambien) base.corto = `${que},`; // un solo «al menos», al final, para todos
   return vivo(i) ? dado(base, fmtNumber(i.valor), extra, i, { cambio: desdeAntes(i) }) : { ...viejo(base, fmtNumber(i.valor), i), extra };
 };

@@ -148,10 +148,22 @@ def test_hoy_deja_las_enfermedades_en_cantidad(abre, dia_29):  # noqa: F811
     expect(page.locator("dialog[open] .tb-donde")).to_contain_text("7218 casos en la semana, del 13/12 al 19/12")
 
 
+def test_el_mapa_del_dengue_cuenta_el_periodo_elegido(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    mapa = page.locator("[data-seccion='mapa']")
+    mapa.locator("[data-capa='enfermedades'], [data-capa='dengue']").first.click()
+    primero = mapa.locator(".tb-lugares li").first
+    for boton, casos in (("Último mes", "15.155"), ("Última semana", "6009"), ("Desde el 1 nov", "27.304")):
+        page.get_by_role("button", name=boton).click()
+        expect(primero).to_contain_text(re.compile(rf"{casos}\s*Lima"))
+        expect(mapa.locator(".tb-leyenda-m")).to_contain_text(f"{casos}: Lima, donde hay más")
+        assert page.evaluate(ENCIMADOS) == []
+
+
 @pytest.mark.parametrize("tema", ["light", "dark"])
 def test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas(abre, dia_29, tema):  # noqa: F811
     """Con cortes fijos y todo en azules, Lima, con 6009 casos, tenía el mismo tono que otros. Ahora es la única de su color, con el borde grueso y su cifra."""
-    page, _ = abre(dia_29, periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    page, _ = abre(dia_29, periodo="hoy", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     page.evaluate("t => { document.documentElement.dataset.theme = t; }", tema)
     mapa = page.locator("[data-seccion='mapa']")
     mapa.locator("[data-capa='enfermedades'], [data-capa='dengue']").first.click()
@@ -192,6 +204,7 @@ def test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas(abre, dia_29, te
     expect(sin_numero.locator(".tb-cuadro")).to_have_class(re.compile("tb-m-sd"))
     # La lista de un departamento queda a la vista, sin las tablas del país delante.
     page.keyboard.press("Escape")
+    page.get_by_role("button", name="Desde el 1 nov").click()
     page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()
     expect(ventana.locator("table")).not_to_have_count(1)
     ventana.locator("[data-lista='dengue:15']").first.click()
@@ -270,3 +283,23 @@ def test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio(abre, di
     assert luz == "registros de cortes; 65 son de una sola falla, 26 dic; −7 (−4 %) vs. sem. antes, sin contarla"
     assert alimentos == "al día, en promedio; +354 (+5 %) vs. sem. antes · al 26 dic"
     assert papa == "el kilo, en promedio; +S/ 1,45 (+55 %) vs. sem. antes · al 26 dic"
+
+
+def test_el_mapa_y_su_lista_siguen_al_periodo_y_lo_que_no_cambia_dice_hoy(abre, dia_real):  # noqa: F811
+    dia = _con_historia(dia_real)
+    agua = next(i for i in dia["externo"]["indicadores"] if i["id"] == "agua-cortes:PE")
+    agua["acumula"]["nuevos"]["deptos"] = {"desde": "2026-11-01", "son": {"15": [30] * DIAS, "20": [10] * DIAS}}
+    page, _ = abre(dia, periodo="temporada")
+    mapa = page.locator("[data-seccion='mapa']")
+    _numero(page, "agua").click()
+    lista = mapa.locator(".tb-lugares li")
+    expect(lista).to_have_text([re.compile(r"1890\s*Lima"), re.compile(r"630\s*Piura")])
+    expect(mapa).to_contain_text("Color, agua hoy:")
+    page.get_by_role("button", name="Última semana").click()
+    expect(lista).to_have_text([re.compile(r"210\s*Lima"), re.compile(r"70\s*Piura")])
+    expect(_numero(page, "rios").locator(".tb-de-hoy")).to_have_text("Hoy")
+    expect(_numero(page, "rios").locator(".tb-que")).to_have_text("estación de río")
+    page.get_by_role("button", name="Hoy", exact=True).click()
+    expect(mapa.locator(".tb-pines")).to_be_visible()
+    expect(page.locator(".tb-de-hoy")).to_have_count(0)
+    expect(mapa).not_to_contain_text("Color, agua hoy:")

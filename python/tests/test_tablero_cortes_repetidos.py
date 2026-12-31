@@ -101,4 +101,4 @@ def test_la_tabla_de_fichas_usa_la_misma_regla():
     assert list(detalle.tabla(_tabla(inicio="2026-12-01 00:00"))) == ["079440"]
     assert list(detalle.tabla(_tabla(ubigeo="150101"))) == ["079437", "079440"], "otro distrito es otro corte"
     igual = _lee()[0]["corte-imprevisto:079440"]
-    assert igual["nivel"]["texto"] == "300 horas seguidas"
+    assert igual["nivel"]["texto"] == "300 horas seguidas, del 16/12 06:00 al 28/12 18:00 en 2 registros"

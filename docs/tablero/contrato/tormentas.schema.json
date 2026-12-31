@@ -185,6 +185,15 @@
      "fuente": {
       "type": "string",
       "minLength": 1
+     },
+     "copia": {
+      "type": "string",
+      "minLength": 1,
+      "description": "el servidor que entregó esa corrida; las copias tienen los mismos archivos"
+     },
+     "tocaba": {
+      "$ref": "#/$defs/utc",
+      "description": "la corrida que ya debía estar publicada, solo si no llegó de ninguna copia: la que se usó es más vieja o no hay"
      }
     }
    },
