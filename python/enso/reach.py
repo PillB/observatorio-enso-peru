@@ -222,7 +222,7 @@ def _feed_items(body: bytes, detected: str) -> int:
     """Entradas de un feed (como ``feedStats`` en n8n: sin un lector XML completo)."""
     if detected == "jsonfeed":
         try:
-            items = json.loads(body.decode("utf-8-sig")).get("items")
+            items = error_con_200.lee_json(body).get("items")
         except (ValueError, AttributeError):
             return 0
         return len(items) if isinstance(items, list) else 0

@@ -12,7 +12,7 @@ import httpx
 import pytest
 from test_relay import _branch_file, _collect, _no_backoff, _no_registry, _peru_only  # noqa: F401 (fijaciones)
 
-from enso import error_con_200, registry
+from enso import error_con_200, registry, senamhi_copia
 from enso.reach import judge
 from tools import peru_collector as pc
 from tools import probe_sources
@@ -71,6 +71,28 @@ def test_un_xml_lleno_de_instrucciones_no_deja_colgada_la_corrida():
     antes = time.monotonic()
     judge(200, b"<?a?><!-- b -->" * 500, "", "text")
     assert time.monotonic() - antes < 2
+
+
+NIVELES = 200_000
+
+
+@pytest.mark.parametrize("cuerpo", [b"[" * NIVELES, b"[" * NIVELES + b"]" * NIVELES, b'{"items":' * NIVELES, b'{"error":' + b"[" * NIVELES],
+                         ids=["cortado", "entero", "objetos", "dentro del error"])
+def test_miles_de_niveles_no_detienen_la_corrida(cuerpo):
+    for espera in ("json", "feed", None):
+        clase, _, motivo = judge(200, cuerpo, "application/json", espera)
+        assert clase == "empty" and motivo
+    assert judge(200, cuerpo, "", "text")[0] == "ok"  # donde se espera texto puede llegar un JSON por línea (T984)
+    assert pc.feature_counts(cuerpo) == {}
+    with pytest.raises(ValueError):
+        senamhi_copia._datos(cuerpo)
+
+
+@pytest.mark.parametrize("niveles", [50, 900, 3000])
+def test_un_error_muy_anidado_que_si_se_puede_leer_tampoco(niveles):
+    dentro = b"[" * niveles + b"]" * niveles
+    for cuerpo in (b'{"error":' + dentro + b"}", b'{"error":{"code":' + dentro + b',"message":' + dentro + b"}}"):
+        assert judge(200, cuerpo, "", "json")[0] == "empty"
 
 
 def _noche(tmp_path, monkeypatch, nombre: str, cuerpo: bytes) -> dict:

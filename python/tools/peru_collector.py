@@ -796,7 +796,7 @@ def feature_counts(body: bytes) -> dict:
     """Una capa de un servidor GIS (GeoJSON de WFS o de ArcGIS): cuántos elementos trae y cuántos dice tener.
     Vacía puede ser normal (ningún aviso); con menos de los que tiene, quedó cortada por el límite del pedido."""
     try:
-        data = json.loads(body.decode("utf-8-sig"))
+        data = error_con_200.lee_json(body)
     except ValueError:
         return {}
     if not isinstance(data, dict) or data.get("type") != "FeatureCollection" or not isinstance(data.get("features"), list):
@@ -956,7 +956,7 @@ def imarpe_repository(client: httpx.Client | Session, fetched: dict[str, dict], 
         if r.get("class") != "ok" or not r.get("body"):
             return []
         try:
-            return parser(json.loads(r["body"].decode("utf-8-sig")))
+            return parser(error_con_200.lee_json(r["body"]))
         except (ValueError, KeyError, TypeError, AttributeError):
             log(f"AVISO {r['url']}: el JSON no tiene la forma de DSpace (revisar enso/feeds/imarpe_repo.py)")
             return []

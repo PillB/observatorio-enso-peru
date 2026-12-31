@@ -23,17 +23,18 @@ _MOTIVO_OGC = re.compile(rb"<(?:[\w.-]+:)?(?:ServiceException|ExceptionText)\b[^
 
 def _frase(*partes: object) -> str:
     """El texto del servidor, en una línea corta y sin etiquetas."""
-    texto = ": ".join(str(p) for p in partes if p not in (None, "", [], {}))
+    texto = ": ".join(str(p) for p in partes if isinstance(p, (str, int, float)) and p != "")
     texto = re.sub(r"<!\[CDATA\[|\]\]>|<[^>]*>", " ", html.unescape(texto))
     return " ".join(texto.split())[:_TEXTO].strip() or "sin explicar cuál"
 
 
 def _texto(valor: object) -> object:
     """El motivo dentro de lo que cada servidor pone: un texto, un objeto con su mensaje o una lista de ellos."""
-    if isinstance(valor, list):
-        return _texto(valor[0]) if valor else ""
-    if isinstance(valor, dict):
-        return valor.get("message") or valor.get("text") or valor.get("details") or ""
+    for _ in range(3):  # lista → objeto → lista: no baja más, así un cuerpo con miles de niveles no agota la pila
+        if isinstance(valor, list):
+            valor = valor[0] if valor else ""
+        elif isinstance(valor, dict):
+            valor = valor.get("message") or valor.get("text") or valor.get("details") or ""
     return valor
 
 
@@ -54,9 +55,18 @@ def _en_json(datos: object) -> str:
     return ""
 
 
+def lee_json(cuerpo: bytes) -> object:
+    """El JSON de una respuesta. Lanza solo ``ValueError``: uno con miles de niveles agota la pila (``RecursionError``), y una sola fuente
+    detendría la corrida de todas."""
+    try:
+        return json.loads(cuerpo.decode("utf-8-sig"))
+    except RecursionError:
+        raise ValueError("JSON con demasiados niveles") from None
+
+
 def _json(cuerpo: bytes) -> tuple[str, str]:
     try:
-        datos = json.loads(cuerpo.decode("utf-8-sig"))
+        datos = lee_json(cuerpo)
     except ValueError:
         return "", "JSON inválido"
     return _en_json(datos), ""

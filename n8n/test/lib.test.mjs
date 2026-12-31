@@ -249,6 +249,16 @@ test('un mensaje de error con HTTP 200 no tapa la copia buena, y el latido dice 
   assert.notEqual(vacia.file, ayer.entries[0].file);
 });
 
+test('un cuerpo con miles de niveles no detiene la corrida', () => {
+  const n = 200000;
+  const mira = (body) => classify({ url: 'x', expect: 'json', status: 200, body: enc(body) });
+  assert.equal(mira('['.repeat(n)).note, 'JSON inválido');
+  for (const dentro of ['['.repeat(n) + ']'.repeat(n), '{"message":'.repeat(n) + '1' + '}'.repeat(n)]) {
+    assert.equal(mira(`{"error":${dentro}}`).ok, false);
+    assert.equal(mira(`{"error":{"code":${dentro},"message":"mal"}}`).note, 'el servidor respondió un error con HTTP 200: mal');
+  }
+});
+
 test('si una URL se reintentó, vale el intento que funcionó', () => {
   const r1 = res('u', false);
   const r2 = { ...res('u', true, 'ok'), pass: 2 };

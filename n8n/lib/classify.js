@@ -197,10 +197,13 @@ function classify(r) {
 const RAIZ_XML = /^\ufeff?\s*(?:(?:<\?(?:(?!\?>)[\s\S])*\?>|<!--(?:(?!-->)[\s\S])*-->|<!DOCTYPE[^>]*>)\s*)*<((?:[\w.-]+:)?([\w.-]+))/;
 const ERRORES_OGC = ['ServiceExceptionReport', 'ServiceException', 'ExceptionReport'];
 
+/** Lista → objeto → lista, y no baja más: un cuerpo con miles de niveles no agota la pila. */
 function motivoError(v) {
-  if (Array.isArray(v)) return v.length ? motivoError(v[0]) : '';
-  if (v && typeof v === 'object') return v.message || v.text || v.details || '';
-  return v == null ? '' : v;
+  for (let i = 0; i < 3; i += 1) {
+    if (Array.isArray(v)) [v] = v;
+    else if (v && typeof v === 'object') v = v.message || v.text || v.details;
+  }
+  return v;
 }
 
 /** Un texto, una lista o un objeto que dicen algo: ni nulo, ni falso, ni vacío. */
@@ -233,7 +236,7 @@ function errorConOk(c, r) {
   if (!['json', 'jsonfeed', 'xml'].includes(c.detected)) return;
   const [error, roto] = (c.detected === 'xml' ? leeXml : leeJson)(utf8Decode(toBytes(r.body)));
   if (error) {
-    const texto = error.filter(Boolean).join(': ').replace(/<!\[CDATA\[|\]\]>|<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+    const texto = error.filter((v) => ['string', 'number'].includes(typeof v) && v !== '').join(': ').replace(/<!\[CDATA\[|\]\]>|<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
     Object.assign(c, { ok: false, verdict: 'error_message', transient: true, note: `el servidor respondió un error con HTTP 200: ${texto || 'sin explicar cuál'}` });
   } else if (roto && c.ok && (c.detected === 'xml' || ['', 'any', 'json'].includes(String(r.expect || '').toLowerCase()))) {
     Object.assign(c, { ok: false, verdict: 'parse_error', transient: true, note: roto });
