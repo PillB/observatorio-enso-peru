@@ -23,6 +23,7 @@ navegador, aparte del de «Cómo amaneció».
   mediana daría 0. La cabecera de la columna lo dice.
 * **Un dato que falta no es un cero:** dice «sin dato», y el departamento dice por qué.
 * **Un precio imposible se salta y se cuenta.** En el historial del SIEA hay seis, como un azúcar a S/ 204.
+* **«Hoy», frente al año pasado, es ese mismo día de la semana** (364 días antes), no el promedio de los días de al lado. Si ese día no se reportó, la columna dice «sin dato».
 * **Lo que llega a Lima en un día** se compara con el mismo día de la semana anterior. Un solo día no basta para decir que un alimento está en riesgo.
 
 ### Desde cuándo se avisa un alza

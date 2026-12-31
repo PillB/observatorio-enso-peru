@@ -150,7 +150,9 @@ def cambios(p: Precios, periodo: str, nivel: str, dia: date) -> dict[tuple[str, 
     for (alimento, suyo, lugar), variedades in p.items():
         if suyo == nivel and (t := _tramos_de(periodo, variedades, dia)) and (c := compara(variedades, *t)):
             un_ano = t[0].antes(UN_ANO)
-            salen[alimento, lugar] = c, compara(variedades, t[0], Tramo(un_ano.desde - timedelta(days=3), un_ano.hasta + timedelta(days=3)) if periodo == "hoy" else un_ano)
+            # 364 días es el mismo día de la semana. Promediar los tres de al lado mezcla un domingo con un martes
+            # (el 30-12-2026, la papa de Puno salía 56 % y no 65 %). Si ese día no está, no hay cifra: no se inventa.
+            salen[alimento, lugar] = c, compara(variedades, t[0], un_ano)
     return salen
 
 
