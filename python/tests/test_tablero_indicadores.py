@@ -359,13 +359,17 @@ def test_tendencias_con_node():
 
 
 @pytest.mark.browser
-def test_personalizar_no_pierde_flecha_y_pronostico_en_uci(abre):
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_personalizar_no_pierde_flecha_y_pronostico_en_uci(abre, monkeypatch, ancho, alto):
     import gzip
     from datetime import datetime, timezone
+    from test_tablero_pantallas import CABECERAS
 
+    # La aplicación usa el reloj del servidor de la API, no solo el del navegador.
+    monkeypatch.setitem(CABECERAS, "Date", "Tue, 29 Dec 2026 18:20:00 GMT")
     p = Path(__file__).parent / "fixtures/tablero/periodo/externo-20261229.json.gz"
     docs = {**_lleno(), "externo": json.loads(gzip.decompress(p.read_bytes()))}
-    page, _ = abre(docs, ahora=datetime(2026, 12, 29, 16, tzinfo=timezone.utc))
+    page, _ = abre(docs, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc), ancho=ancho, alto=alto)
     ventana = _abre_ventana(page)
     ventana.locator("[data-numero='sanitario:0']").select_option("camas-uci-ocupacion")
     # La vista se actualiza detrás de la ventana; no se inserta un resultado falso.
@@ -373,6 +377,14 @@ def test_personalizar_no_pierde_flecha_y_pronostico_en_uci(abre):
     expect(bloque.locator(".tb-giro-cifra")).to_contain_text("pp")
     expect(bloque.locator(".tb-pronostico-num")).to_contain_text("Próx. sem. ≈")
     expect(bloque.locator(".tb-pronostico-num")).to_have_attribute("title", re.compile("MAE de validación"))
+    ventana.get_by_role("button", name="Listo").click()
+    expect(bloque.locator(".tb-pronostico-num")).to_be_visible()
     page.reload()
     expect(bloque.locator(".tb-giro-cifra")).to_contain_text("pp")
     expect(bloque.locator(".tb-pronostico-num")).to_contain_text("Próx. sem. ≈")
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-numero='sanitario:0']").select_option("camas-dengue-uci")
+    ventana.get_by_role("button", name="Listo").click()
+    sin = page.locator("[data-pantalla='1'] .tb-kpi:has([data-kpi='camas-dengue-uci']) .tb-pronostico-num")
+    expect(sin).to_have_text("Pronóstico: datos insuficientes")
+    expect(sin).to_be_visible()
