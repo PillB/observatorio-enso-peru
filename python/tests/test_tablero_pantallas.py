@@ -211,7 +211,7 @@ def test_la_cabecera_nombra_la_parte_que_es_de_ejemplo(abre, cual):
 
 
 def _con_hechos_graves() -> dict:
-    """90 fallecidos por huaicos y tres cierres en la Panamericana Sur, con lo interno y la proyección de ejemplo."""
+    """90 fallecidos por huaicos, que no van en el titular, y tres cierres en la Panamericana Sur, con lo interno y la proyección de ejemplo."""
     docs = {k: {**d, "demo": k != "externo"} for k, d in copy.deepcopy(EJEMPLOS).items()}
     externo = docs["externo"]["indicadores"]
     base = {**next(i for i in externo if i["id"] == "aviso-lluvia:20"), "nivel": None, "estado": "vigente", "datosHasta": "2027-01-03T23:21:00Z"}
@@ -229,10 +229,10 @@ def _con_hechos_graves() -> dict:
 def test_con_el_titular_y_la_etiqueta_mas_largos_quien_informa_se_lee_en_un_renglon_por_fuente(abre, request, letra, ancho, alto):
     """Quien informa quedaba en 60 px y cinco renglones, y la página pedía bajar 50 px (visto el 28 de diciembre de 2026)."""
     page, _ = abre(_con_hechos_graves(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
-    assert page.locator(".tb-cab h1").inner_text() == "Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa"
+    assert page.locator(".tb-cab h1").inner_text() == "Panamericana Sur cerrada en 3 lugares de Arequipa"
     assert page.locator(".tb-cab .tb-ejemplo").inner_text() == "Frente interno y Lluvia prevista: datos de ejemplo"
     fuentes = page.locator(".tb-segun span")
-    assert fuentes.count() == 2 and fuentes.evaluate_all("l => l.every((e) => e.scrollWidth <= e.clientWidth)"), "ninguna queda cortada"
+    assert fuentes.count() == 1 and fuentes.evaluate_all("l => l.every((e) => e.scrollWidth <= e.clientWidth)"), "ninguna queda cortada"
     altos = page.locator(".tb-cab h1, .tb-segun span").evaluate_all("l => l.map((e) => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight))")
     assert max(altos) < 1.5, altos  # el titular y cada fuente, en un renglón
     assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho

@@ -23,6 +23,9 @@ ni por huaicos…`, `en su tarjeta dice cuántas no están en verde…` y `sin l
 el color del tema no cambia. El 30 de diciembre a las 18:26 había 141 en rojo, 524 en naranja y 408 en amarillo. Prueba: `el número de avisos de huaico cuenta solo
 los rojos…`. El número de lluvia sigue contando naranja y rojo.
 
+**El titular.** A pedido, tampoco abre con los fallecidos. Abre con las vías nacionales cerradas en 3 lugares o más y, si no hay, con el aviso más alto. Prueba:
+`los fallecidos por huaicos o por lluvias no abren la página, sean cuantos sean`.
+
 **Lo que se resigna (T870).** Las víctimas del COEN por «lluvias e inundaciones» no se reparten entre pluvial y fluvial: el Tablero las cuenta juntas. Repartirlas
 pide leer de nuevo el peligro de cada reporte. Se vuelve a mirar si alguien pide la cifra de cada uno.
 

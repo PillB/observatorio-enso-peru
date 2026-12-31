@@ -649,17 +649,16 @@ test('el reporte de vías se fecha por su turno, porque el MTC no da la hora', (
 // --- El titular cuando ya pasó algo grande ---------------------------------------------------------------------------
 
 const { hechosGraves } = await import('../../../public/assets/js/tablero/hechos.js');
-const T_HECHO = Date.parse('2026-12-29T01:00:00Z');
 const hecho = (id, valor, mas = {}) => ({ id, familia: id.split(':')[0], valor, estado: 'vigente', datosHasta: '2026-12-28T23:21:00Z', nombre: 'x', ambito: { codigo: id.split(':')[1], nivel: id.endsWith(':PE') ? 'nacional' : 'departamento', nombre: { '04': 'Arequipa', 20: 'Piura' }[id.split(':')[1]] || 'Perú' }, ...mas });
 const tramoEn = (codigo, via, k, porque = 'derrumbe') => hecho(`tramo:${k}`, null, { nombre: `${via}, km ${k}, cerrada por ${porque}`, ambito: { codigo, nivel: 'distrito', nombre: 'x' } });
-const abre = (...lista) => hechosGraves([{ lista: lista.slice(0, 1) }, { lista: lista.slice(1) }], T_HECHO);
+const abre = (...lista) => hechosGraves([{ lista: lista.slice(0, 1) }, { lista: lista.slice(1) }]);
 
 const km = (codigo, via, ...tramos) => tramos.map((t, k) => ({ ...tramoEn(codigo, via, k), nombre: `${via}, km ${t}, cerrada por derrumbe. Tramo: A - B` }));
 
 test('abre con lo que ya pasó, con quién lo dice y a qué hora', () => {
   const vias = hecho('vias:04', 3, { datosHasta: '2026-12-28T17:00:00Z' }), sur = km('040307', 'Panamericana Sur', '1+000 a 2+000', '5+000 a 6+000', '9+000');
   assert.deepEqual(abre(hecho('fallecidos-lluvias:PE', 12), hecho('fallecidos-huaicos:PE', 90), hecho('vias:PE', 15), hecho('vias:20', 1), vias, ...sur),
-    { texto: 'Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa', fuentes: ['COEN, 18:21', 'MTC, noche del 28 dic'] });
+    { texto: 'Panamericana Sur cerrada en 3 lugares de Arequipa', fuentes: ['MTC, noche del 28 dic'] });
 });
 
 test('siete registros del MTC del 28 de diciembre, cuatro dentro de otro, son tres lugares', () => {
@@ -691,14 +690,16 @@ test('los cierres sin kilómetro no suman lugares al titular, y la cuenta pasa a
   assert.match(dondeDe({ id: 'transporte' }, [{ lista: sinKm }]).nota, /^Son 3 registros del MTC en al menos 1 lugar: algunos no dicen el kilómetro/);
 });
 
-test('el titular dice desde cuándo se cuentan los fallecidos', () => {
-  assert.deepEqual(abre(hecho('fallecidos-huaicos:PE', 90, { nombre: 'Al menos: fallecidos por huaicos, en reportes del COEN desde el 24/12' })).fuentes, ['COEN, desde el 24/12; 18:21']);
+test('los fallecidos por huaicos o por lluvias no abren la página, sean cuantos sean', () => {
+  const muertes = [hecho('fallecidos-huaicos:PE', 900), hecho('fallecidos-lluvias:PE', 500)];
+  assert.equal(abre(...muertes), null, 'sin otro hecho grave abre el aviso');
+  assert.doesNotMatch(JSON.stringify(abre(...muertes, hecho('vias:04', 3))), /falle|COEN/);
 });
 
 test('lo atrasado, lo que no trae cifra y lo que no llega al corte dejan abrir al aviso', () => {
   const viejo = { estado: 'atrasado' };
-  assert.equal(abre(hecho('fallecidos-huaicos:PE', 90, viejo), hecho('vias:04', 7, viejo), hecho('fallecidos-lluvias:PE', null), hecho('fallecidos-lluvias:PE', 9), hecho('vias:20', 2), hecho('vias:PE', 40), hecho('fallecidos-huaicos:04', 50)), null);
-  assert.equal(hechosGraves([], T_HECHO), null);
+  assert.equal(abre(hecho('vias:04', 7, viejo), hecho('vias:04', null), hecho('vias:20', 2), hecho('vias:PE', 40)), null);
+  assert.equal(hechosGraves([]), null);
 });
 
 // --- El color de un tema -----------------------------------------------------------------------------------------------
@@ -899,15 +900,13 @@ test('camas con dengue: cuántas están fuera de sus unidades, solo si las dos c
   assert.doesNotMatch(x({ valor: null, estado: 'sin_dato', motivo: 'x' }), /otros servicios/);
 });
 
-test('con reportes del COEN sin leer, el número y el titular lo dicen: 64 después de 90 no puede leerse como que bajó', () => {
+test('con reportes del COEN sin leer, el número lo dice: 64 después de 90 no puede leerse como que bajó', () => {
   const con = (cuales) => filas(ind('fallecidos-huaicos', 'PE', 'impacto', { valor: 64, nombre: `Al menos${cuales}: fallecidos por huaicos, en reportes del COEN desde el 24/12` }));
-  const extra = (cuales) => cincoTemas(con(cuales)).find((t) => t.id === 'huaicos').despues.find((x) => x.victimas).extra, titular = (cuales) => JSON.stringify(hechosGraves(con(cuales), AHORA));
+  const extra = (cuales) => cincoTemas(con(cuales)).find((t) => t.id === 'huaicos').despues.find((x) => x.victimas).extra;
   for (const [cuales, dice] of [[' (faltan 31 reportes por leer)', 'faltan 31 reportes'], [' (falta 1 reporte que no llegó)', 'falta 1 reporte']]) {
     assert.equal(extra(cuales), `${dice}; COEN, desde el 24/12`);
-    assert.ok(titular(cuales).includes(`COEN, ${dice}; desde el 24/12`), titular(cuales));
   }
   assert.equal(extra(''), 'COEN, desde el 24/12');
-  assert.doesNotMatch(titular(''), /falta/);
 });
 
 test('la frase que busca la pantalla es la que escribe el robot', () => {
