@@ -104,7 +104,7 @@ test('una cama de hace un mes no llega al cruce como si fuera de hoy', async () 
 test('los números cercanos no toman el quinto día, y dicen qué días llegaron de verdad', () => {
   const km = (k, cantidad) => ({ que: 'km_vias', dia: dia(k), ambito: { nivel: 'departamento', codigo: '20', nombre: 'Piura' }, nivelMinimo: 3, cantidad });
   const l = lee(doc([rio('20', 0, 0), rio('20', 1, 0), rio('20', 2, 0), rio('20', 3, 0), rio('20', 4, 3)], { expuestos: [km(4, 25)] }));
-  assert.deepEqual([numero(l, 'rios-rojo').grande, numero(l, 'km-vias').grande, numero(l, 'km-vias').extra], ['0', '0', 'hasta el jue 7'], 'los 25 km son del viernes');
+  assert.deepEqual([numero(l, 'rios-rojo').grande, numero(l, 'km-vias').grande, numero(l, 'km-vias').extra], ['0', '0', 'hasta el jue 7; el vie 8 sube a 25'], 'los 25 km son del viernes: no entran en el número y se dice cuándo son');
   const solo = lee(doc([rio('20', 2, 3)], { expuestos: [km(2, 25)] }));
   assert.match(numero(solo, 'rios-rojo').extra, /, solo el mié 6$/, 'antes decía «hoy»');
   const huecos = lee(doc([rio('20', 0, 0), rio('20', 3, 0)]));
@@ -163,7 +163,7 @@ test('al pasar a una capa que no trae el día elegido, el título del mapa lo di
   const p = doc([lluvia('200101', 'Piura', 0, 0.7), lluvia('200101', 'Piura', 6, 0.7), masa('20', 0, 2), masa('20', 1, 3)]), docs = { externo: EXTERNO, interno: null, prospectiva: p };
   const nota = (capa, pedido) => />Mapa<[^]*?<span class="tb-nota tb-clave">([^<]*)</.exec(String(pantalla2(deLoQueViene(docs, AHORA, { capa, dia: pedido, dengue: DENGUE }), AHORA)))[1];
   assert.equal(nota('masa-viene', dia(6)), 'Deslizamientos, hasta el mar 5; sin dato del dom 10');
-  assert.equal(nota('masa-viene', 'semana'), 'Deslizamientos, hasta el mar 5; sin dato de los días 8 a 14');
+  assert.equal(nota('masa-viene', 'semana'), 'Deslizamientos, hasta el mar 5; sin dato del 12–18 ene');
   assert.deepEqual([nota('lluvia-viene', dia(6)), nota('masa-viene', JUNTOS), nota('masa-viene', dia(1))], ['Lluvia fuerte', 'Deslizamientos', 'Deslizamientos'], 'si lo trae, el botón ya lo dice');
   assert.equal(nota('dengue-viene', dia(6)), 'Dengue', 'el dengue no va por día: lleva su periodo');
   assert.ok(tiraPrevista(capaPrevista('masa-viene', dia(6), lee(p))).some(([, t]) => t === 'sin dato del dom 10'), 'plegado también');

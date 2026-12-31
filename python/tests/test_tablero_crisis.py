@@ -8,11 +8,12 @@ from __future__ import annotations
 import gzip
 import json
 import re
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 from enso.tablero import ext_contraloria, ext_inei, ext_minem
-from enso.tablero.ext_base import HORAS_HECHO, FuenteCaida, desde_iso, horas, pedir_de
+from enso.tablero.ext_base import HORAS_HECHO, FuenteCaida, desde_iso, horas, iso, pedir_de
 from tests.test_tablero_externo import FIXTURES, contexto
 
 AHORA = "2026-12-26T00:30:00Z"
@@ -23,8 +24,13 @@ def _crudo(clave: str) -> str:
     return gzip.decompress((FIXTURES / f"{clave}.gz").read_bytes()).decode()
 
 
+def leida_antes(ahora: str = AHORA, horas: int = 1) -> dict:
+    """La memoria del robot tras una lectura de las normas del MINEM hecha esas horas antes. Las que halló no importan aquí."""
+    return {ext_minem.MEMORIA: {"leido": iso(desde_iso(ahora) - timedelta(hours=horas)), "normas": {}}}
+
+
 def _ctx(cambios: dict | None = None, ahora: str = AHORA):
-    ctx, base = contexto(ahora, estado={}), pedir_de(FIXTURES)
+    ctx, base = contexto(ahora, estado=leida_antes(ahora)), pedir_de(FIXTURES)
     ctx.pedir = lambda clave, url: (cambios or {})[clave].encode() if clave in (cambios or {}) else base(clave, url)
     return ctx
 
@@ -133,7 +139,7 @@ def test_una_terminacion_sin_lugar_cierra_la_unica_abierta_o_se_avisa(lugares, q
 
 
 def test_si_la_busqueda_no_responde_la_emergencia_sigue_con_la_fecha_de_su_ultima_lectura():
-    estado: dict = {}
+    estado = leida_antes()
 
     def lee(ahora: str, cambios=None):
         ctx = _ctx(cambios, ahora)

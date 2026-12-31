@@ -35,7 +35,7 @@ def test_un_corte_dice_su_distrito_sus_conexiones_y_sus_horas():
     """El 079440, leído a mano en la tabla: Barrancos, 1175 conexiones, 300 horas seguidas."""
     uno = _lee()[0]["corte-imprevisto:079440"]
     assert uno["ambito"] == {"nivel": "distrito", "codigo": "240203", "nombre": "Canoas de Punta Sal (Contralmirante Villar, Tumbes)"}
-    assert (uno["valor"], uno["unidad"], uno["nivel"]["texto"], uno["nivel"]["original"]) == (1175, "conexiones", "300 horas seguidas", "rojo")
+    assert (uno["valor"], uno["unidad"], uno["nivel"]["texto"], uno["nivel"]["original"]) == (1175, "conexiones", "300 horas seguidas, del 16/12 06:00 al 28/12 18:00 en 2 registros", "rojo")
     assert uno["nombre"].endswith("Reposición prevista: 28/12 18:00. Dirección: BARRANCOS")
     assert uno["nivel"]["rango"] is None, "el color es del equipo: no es un nivel oficial"
 
@@ -66,7 +66,7 @@ def test_una_hora_ilegible_de_un_anunciado_no_borra_los_cortes_en_curso():
 def test_sin_densidad_el_color_solo_se_sabe_si_pasa_de_8_horas(retorno, color):
     """Desde las 10:00 UTC: 7 horas y 9 horas. Una densidad vacía no es un distrito despoblado."""
     fila = {"codigo": "1", "horario_dudoso": "no", "densidad": ""}
-    nivel = detalle._nivel(fila, {"1": detalle.horas(desde_iso(retorno), desde_iso("2026-12-28T10:00:00Z"))})
+    nivel = detalle._nivel(fila, {"1": detalle.Seguidas(detalle.horas(desde_iso(retorno), desde_iso("2026-12-28T10:00:00Z")), None)})
     assert nivel["original"] == color
 
 
@@ -106,7 +106,7 @@ def _cambia(codigo: str, **campos) -> dict:
 def test_si_la_empresa_corre_la_hora_valen_las_del_registro():
     """El 079440 dura 168 horas en el registro; una ficha vieja que diga 5 no lo acorta. Con su tramo anterior son 300."""
     uno = _lee(_cambia("079440", horas_seguidas="5", retorno_previsto="2026-12-21 23:00"))[0]["corte-imprevisto:079440"]
-    assert (uno["nivel"]["texto"], uno["nivel"]["original"]) == ("300 horas seguidas", "rojo")
+    assert (uno["nivel"]["texto"], uno["nivel"]["original"]) == ("300 horas seguidas, del 16/12 06:00 al 28/12 18:00 en 2 registros", "rojo")
 
 
 def test_las_horas_seguidas_son_las_que_calculo_el_flujo_que_escribe_la_tabla():
@@ -114,16 +114,32 @@ def test_las_horas_seguidas_son_las_que_calculo_el_flujo_que_escribe_la_tabla():
     filas = detalle.tabla(CUERPO)
     duran = detalle.seguidas(filas, {}, desde_iso("2026-11-01T00:00:00Z"))
     dicen = {k: float(f["horas_seguidas"]) for k, f in filas.items() if f["horas_seguidas"]}
-    assert duran.keys() == dicen.keys() and [k for k in dicen if abs(duran[k] - dicen[k]) > 0.01] == []
+    assert duran.keys() == dicen.keys() and [k for k in dicen if abs(duran[k].horas - dicen[k]) > 0.01] == []
     assert any(float(f["horas_seguidas"]) > float(f["horas"]) for f in filas.values() if f["horas"]), "la tabla trae tramos unidos"
 
 
-def _zona(ahora: str, registro: dict[str, tuple[str, str]], *tramos: tuple) -> dict[str, float]:
+def _seguidas(ahora: str, registro: dict[str, tuple[str, str]], *tramos: tuple) -> dict[str, detalle.Seguidas]:
     """Las horas seguidas de unos tramos (código, desde, hasta, cambios) del 28 de diciembre, hora de Lima."""
     base = {"empresa": "E", "ubigeo": "180303", "distrito": "Pacocha", "motivo": "x", "conexiones": "", "direccion": "CALLE 1"}
     filas = {k: {**base, "codigo": k, "inicio": f"2026-12-28 {a}", "retorno_previsto": b if " " in b else f"2026-12-28 {b}", **mas} for k, a, b, mas in tramos}
     hora = {k: {"inicio": f"2026-12-28T{a}:00-05:00", "fin": f"2026-12-28T{b}:00-05:00"} for k, (a, b) in registro.items()}
     return detalle.seguidas(filas, hora, desde_iso(f"2026-12-28T{ahora}:00-05:00"))
+
+
+def _zona(*pide) -> dict[str, float]:
+    return {k: s.horas for k, s in _seguidas(*pide).items()}
+
+
+def test_el_tramo_llega_hasta_donde_vuelve_el_ultimo_aunque_este_corte_vuelva_antes():
+    """A vuelve a las 12:00 y B, anunciado, lo sigue hasta las 18:00: 13 horas desde las 5:00. Contar 13 hacia atrás desde el retorno de A
+    daría las 23:00 del día anterior."""
+    dura = _seguidas("08:00", {}, ("A", "05:00", "12:00", {}), ("B", "12:30", "18:00", {}), ("C", "20:00", "21:00", {}))
+    textos = {k: detalle._dicho(s, "rojo")["texto"] for k, s in dura.items() if k != "A"}
+    # A ya empezó y el registro no lo trae: no cuenta. Con él en el registro, los dos se juntan.
+    assert textos == {"B": "5,5 horas seguidas", "C": "1 horas seguidas"}
+    dura = _seguidas("08:00", {"A": ("05:00", "12:00")}, ("A", "05:00", "12:00", {}), ("B", "12:30", "18:00", {}), ("C", "20:00", "21:00", {}))
+    junto = "13 horas seguidas, del 28/12 05:00 al 28/12 18:00 en 2 registros"
+    assert {k: detalle._dicho(s, "rojo")["texto"] for k, s in dura.items()} == {"A": junto, "B": junto, "C": "1 horas seguidas"}
 
 
 LARGO, SIGUE = ("A", "05:00", "2027-01-04 12:00", {}), ("B", "13:00", "18:00", {})
@@ -183,7 +199,8 @@ def test_si_el_corte_largo_ya_no_esta_en_el_registro_no_alarga_a_su_vecino():
 
 def test_un_corte_partido_en_tramos_sigue_sumando():
     niveles = _pacocha(c079661="2027-01-04T17:00:00Z", c079662="2026-12-28T17:00:00Z")
-    assert {n["texto"] for n in niveles.values()} == {"175 horas seguidas"}
+    assert niveles["079661"]["texto"] == "175 horas seguidas", "abarca al otro: sus horas son las suyas"
+    assert niveles["079662"]["texto"] == "175 horas seguidas, del 28/12 05:00 al 04/01 12:00 en 2 registros"
 
 
 def test_una_cifra_o_un_horario_dudosos_no_se_muestran():

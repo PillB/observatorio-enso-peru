@@ -1,10 +1,14 @@
 // Lo que cada persona guarda de una pantalla aparte: una subpestaña que declara sus secciones (subpestanas.js, ``pantalla``). Cada una tiene su orden, sus
 // anchos, lo plegado y lo quitado, y ninguno toca los de «Cómo amaneció». Solo identificadores y números. Funciones puras.
 import { esAncho } from './anchos.js';
+import { esPeriodo } from './periodo.js';
 
-/** Nada propio. ``orden``: {secciones: [ids], <lista>: [ids]}; ``ocultos``: {<lista>: {id: cuánto pesaba al quitarlo}}. */
-export const VACIA = Object.freeze({ orden: {}, plegadas: [], ocultos: {}, anchos: {} });
+/** Nada propio. ``orden``: {secciones: [ids], <lista>: [ids]}; ``ocultos``: {<lista>: {id: cuánto pesaba al quitarlo}}. ``numeros``: {<sección>: [ids
+ * elegidos]}; ``formulas``: las que armó, con identificadores y números; ``opciones``: {<método>: cuál}; ``periodo``: cuál se mira, vacío si es el de siempre de esa pantalla. */
+export const VACIA = Object.freeze({ orden: {}, plegadas: [], ocultos: {}, anchos: {}, numeros: {}, formulas: [], opciones: {}, periodo: '' });
 const CUANTAS = 20;
+/** Cuántas fórmulas caben por pantalla: las mismas que en «Cómo amaneció». */
+export const CUANTAS_F = 12;
 /** Lo más largo que puede ser una lista: entran todos los distritos. */
 const TOPE = 2000;
 
@@ -12,14 +16,20 @@ const esObjeto = (x) => Boolean(x) && typeof x === 'object' && !Array.isArray(x)
 const esId = (id) => typeof id === 'string' && /^[a-z][a-z0-9_-]{0,63}$/.test(id);
 const esLista = (x) => Array.isArray(x) && x.length <= TOPE && x.every(esId) && new Set(x).size === x.length;
 const cada = (x, vale) => esObjeto(x) && Object.entries(x).every(([k, y]) => esId(k) && vale(y));
-const VALE = { orden: (x) => cada(x, esLista), plegadas: esLista, ocultos: (x) => cada(x, (o) => cada(o, (n) => [0, 1, 2].includes(n))), anchos: (x) => cada(x, esAncho) };
+/** Una parte de una fórmula: un identificador («papa», «06»), un número o una lista corta de ellos. Qué quiere decir lo revisa su pantalla. */
+const esParte = (y) => (typeof y === 'string' ? /^[a-z0-9][a-z0-9_-]{0,63}$/.test(y) : Number.isFinite(y));
+const esFormula = (f) => esObjeto(f) && /^f\d{1,12}$/.test(f.id) && Object.keys(f).length <= 12 && Object.entries(f).every(([k, y]) => esId(k) && (esParte(y) || (Array.isArray(y) && y.length <= 40 && y.every(esParte))));
+const sonFormulas = (l) => Array.isArray(l) && l.length <= CUANTAS_F && l.every(esFormula) && new Set(l.map((f) => f.id)).size === l.length;
+const VALE = {
+  numeros: (x) => cada(x, esLista), formulas: sonFormulas, opciones: (x) => cada(x, (y) => typeof y === 'string' && esId(y)), periodo: (x) => x === '' || esPeriodo(x),
+  orden: (x) => cada(x, esLista), plegadas: esLista, ocultos: (x) => cada(x, (o) => cada(o, (n) => [0, 1, 2].includes(n))), anchos: (x) => cada(x, esAncho) };
 /** ¿Se entiende? Se pregunta al leer y también antes de guardar: lo que no se podría leer se llevaría lo demás de la pantalla. */
 export const seEntiende = (y) => Object.keys(VALE).every((k) => y[k] === undefined || VALE[k](y[k]));
 
 /** Sin lo vacío; null si no queda nada propio. */
 function limpia(x) {
   const lleno = (o) => Object.fromEntries(Object.entries(o).filter(([, y]) => Object.keys(y).length));
-  const son = lleno({ orden: lleno(x.orden), plegadas: x.plegadas, ocultos: lleno(x.ocultos), anchos: x.anchos });
+  const son = lleno({ orden: lleno(x.orden), plegadas: x.plegadas, ocultos: lleno(x.ocultos), anchos: x.anchos, numeros: lleno(x.numeros), formulas: x.formulas, opciones: x.opciones, periodo: x.periodo });
   return Object.keys(son).length ? son : null;
 }
 export const suyaDe = (pref, id) => ({ ...VACIA, ...pref.pantallas[id] });
