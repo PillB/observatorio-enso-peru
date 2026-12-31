@@ -143,6 +143,27 @@ def test_un_modelo_no_puede_saltarse_las_semanas_dificiles():
         v.mismos_casos({"uno": completo, "otro": {LUNES: {("a", "b", 1): (1,) * 7}}})
 
 
+def test_donde_un_modelo_calla_va_la_vara_y_se_cuenta():
+    vara = {LUNES + timedelta(weeks=n): {("a", "b", 1): (n,) * 7, ("a", "b", 2): (n,) * 7} for n in range(40)}
+    modelo = {d: {k: (99,) * 7 for k in p} for d, p in vara.items()}
+    entera, media = LUNES + timedelta(weeks=3), LUNES + timedelta(weeks=9)
+    del modelo[entera], modelo[media][("a", "b", 2)]
+    lleno, callo = v.completa(modelo, vara)
+    assert callo == [entera, media]
+    assert lleno[entera] == vara[entera] and lleno[media] == {("a", "b", 1): (99,) * 7, ("a", "b", 2): (9,) * 7}
+    assert lleno[LUNES] == modelo[LUNES] and list(lleno) == list(vara)
+    del modelo[LUNES]  # 3 de 40 ya es más de una de cada veinte
+    with pytest.raises(v.NoSePuedeJuzgar, match="3 de 40"):
+        v.completa(modelo, vara)
+
+
+def test_ninguna_semana_sirve_para_elegir_y_para_el_examen():
+    primero, ultimo = v.ELECCION
+    calificadas = {ultimo + timedelta(weeks=n) for n in range(4)}  # a una semana es la que empieza ese lunes; a cuatro, tres después
+    assert max(calificadas) < v.EXAMEN and v.EXAMEN - max(calificadas) == timedelta(weeks=1), "ni se repite una ni se pierde ninguna"
+    assert {primero.weekday(), ultimo.weekday(), v.EXAMEN.weekday()} == {0}
+
+
 def _perdidas(rng, fechas: int, modelos: int, gana: float = 0.0) -> dict:
     """Errores de cuatro semanas que se traslapan, colas pesadas y crisis en que todos fallan el triple. ``m0`` gana ``gana`` desvíos."""
     e = 0.7 * rng.standard_t(5, (fechas + 3, 1)) + 0.7 * rng.standard_t(5, (fechas + 3, modelos))
