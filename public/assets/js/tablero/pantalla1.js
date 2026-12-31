@@ -4,6 +4,7 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { botonDichos } from './declaraciones-vista.js';
+import { conCifras, deTira, sinCifras, vistaDirecto } from './directos.js';
 import { DISENOS } from './disenos.js';
 import { loDelMapa } from './donde.js';
 import { barraCompara } from './elegir.js';
@@ -28,13 +29,13 @@ import { vistaVias } from './vias-vista.js';
 
 export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.map((e) => html`<div><dt>${e.lado}</dt><dd>${e.texto} <span class="tb-fuente">${e.fuente}${e.hora ? html`, ${hora(e.hora, ahora)}` : ''}</span></dd></div>`)}</dl>`;
 
-const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque${b.nada ? ' tb-bloque-nada' : ''}" data-bloque="${b.id}">
+const bloque = (b, ahora) => (b.directos ? vistaDirecto(b, ahora) : html`<li><button type="button" class="tb-bloque${b.nada ? ' tb-bloque-nada' : ''}" data-bloque="${b.id}">
   <span class="tb-bloque-cab"><strong>${b.titulo}</strong>${b.vencidos ? chip('vencido', vencidos(b.vencidos)) : ''}${b.nada || b.vencidos ? '' : hora(b.hora, ahora)}</span>
   <span class="tb-bloque-num"><b>${b.grande}</b> <span>${b.texto}</span></span>
-  ${b.ayer && b.ayer !== 'Igual que ayer' ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}${b.vias ? html`<span class="tb-linea tb-vias-ag">${b.vias}</span>` : ''}${b.extra ? html`<span class="tb-linea tb-extra-ag">${b.extra}</span>` : ''}</button></li>`;
+  ${b.ayer && b.ayer !== 'Igual que ayer' ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}${b.vias ? html`<span class="tb-linea tb-vias-ag">${b.vias}</span>` : ''}${b.extra ? html`<span class="tb-linea tb-extra-ag">${b.extra}</span>` : ''}</button></li>`);
 
 /** Lo que dice «Frente interno» plegada: todos sus bloques, también los que la persona quitó. Plegada y sin ellos, un cierre no se vería en ninguna parte. */
-const tiraAdentro = (bloques) => (!bloques.length ? SIN_INTERNO : bloques.map((b) => [b.grande, `${b.titulo}${b.vencidos ? `, ${vencidos(b.vencidos)}` : ''}`, b.vencidos > 0]));
+const tiraAdentro = (bloques) => (!bloques.length ? SIN_INTERNO : bloques.flatMap((b) => (b.directos ? deTira(b) : [[b.grande, `${b.titulo}${b.vencidos ? `, ${vencidos(b.vencidos)}` : ''}`, b.vencidos > 0]])));
 
 const peorPrimero = (temas) => [...temas].sort((a, b) => (b.color.rango ?? -1) - (a.color.rango ?? -1));
 /** Lo que dice «Frente externo» plegada: el color de cada tema, el peor primero, lo que ese color no refleja y lo que no es de ninguno, como el estado de El Niño. */
@@ -95,7 +96,7 @@ const CON_SU_FECHA = new Set(['enfermedades']), CON_SU_PLAZO = new Set(['medicin
 /** En un periodo, el mapa de un aviso o de lo que está abierto sigue siendo el de ahora, y lo dice. */
 const deCuandoEs = ({ capa, periodo = 'hoy' }) => (periodo === 'hoy' || CON_SU_FECHA.has(CAPAS[capa.id]?.tema) || CON_SU_PLAZO.has(capa.id) ? '' : ', hoy');
 const queMira = ({ capa, depto, numero, periodo }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : `${capa.titulo}${deCuandoEs({ capa, periodo })}`}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
-const deAdentro = (bloques, fuera, ahora) => (bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`);
+const deAdentro = (bloques, fuera, ahora) => (bloques ? html`<ul class="tb-bloques">${conCifras(bloques).map((b) => bloque(b, ahora))}${sinCifras(bloques)}${quitado(fuera, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`);
 
 /** En una vista propia, lo que no entra se corre dentro de su sección y la página no crece (T710). La sala y el papel no llevan ninguna. */
 const seCorre = (diseno, { pliega, propia }) => pliega && (propia || diseno.id !== DISENOS[0].id);

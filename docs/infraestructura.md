@@ -70,6 +70,7 @@ código:
 | `data-ecmwf` | `tablero-prospectiva.yml` (se crea en su primera corrida) | Las corridas del ECMWF de los últimos 180 días, recortadas al Perú, para comparar cada pronóstico con lo que llovió |
 | `data-estaciones` | `estaciones.yml` (se crea en su primera corrida) | La lluvia diaria de cada pluviómetro, el satélite recortado al Perú, lo que se señaló cada día y los dos documentos de [estaciones-y-rios](estaciones-y-rios.md) |
 | `data-dengue` | `tablero-dengue.yml` (se crea en su primera corrida) | La lectura diaria de casos por distrito (de 1 a 4 casos, sin número), las listas publicadas y cada lista sellada, para compararla con lo que pasó |
+| `data-tablero` | El trabajo `memoria` de `tablero.yml`, cada seis horas (se crea en su primera corrida) | Lo que el robot del Tablero recuerda y ninguna fuente vuelve a publicar ([memoria entre corridas](tablero/externo.md#memoria-entre-corridas)) |
 | `data-cortes-luz` | n8n de un colega ([cortes de luz](../n8n/cortes-luz/README.md)) | Los cortes de luz del OSINERGMIN, uno por fila. La lee `tablero.yml` |
 | `data-combustibles` | n8n de un colega ([precios de combustible](tablero/combustibles.md)) | `precios.json`: medianas por provincia de lo que declaran los grifos a OSINERGMIN. La lee `observatory.yml`. La rama todavía no existe: se crea cuando se apruebe este cambio |
 | `data-n8n` | Recolector n8n | Las copias que bajó n8n y su `index.json` |
