@@ -64,6 +64,8 @@ const otrasViviendas = (peligro) => (lista) => {
 const VACIO = 'No hay ninguno en lo que se leyó.';
 /** Sin ningún lugar con víctimas no se pinta la nota, y las viviendas van aquí. */
 const sinVictimas = (peligro) => (lista) => `${VACIO}${otrasViviendas(peligro)(lista)}`;
+/** Un lugar con desaparecidos y ningún fallecido: con «<5» debajo de «Fallecidos», parecía que hubo alguno. */
+const SIN_FALLECIDOS = 'solo desap.';
 /** Fallecidos y desaparecidos por distrito y, donde el reporte no lo dice, por departamento. */
 const victimas = (peligro) => (lista) => {
   const de = (familia) => lista.filter((i) => i.familia === `${familia}-${peligro}` && vivo(i) && i.valor > 0 && i.ambito.nivel !== 'nacional');
@@ -75,7 +77,7 @@ const victimas = (peligro) => (lista) => {
   }
   for (const [codigo, i] of conViviendas(lista, peligro)) lugares.get(codigo)?.dichos.push(viviendas(i));
   const conDistrito = new Set([...lugares.keys()].filter((c) => c.length > 2).map((c) => c.slice(0, 2)));
-  return [...lugares].filter(([c]) => c.length > 2 || !conDistrito.has(c)).map(([, { dichos, ...x }]) => ({ ...x, que: dichos.join('; ') })).sort((a, b) => b.valor - a.valor);
+  return [...lugares].filter(([c]) => c.length > 2 || !conDistrito.has(c)).map(([, { dichos, ...x }]) => ({ ...x, que: dichos.join('; '), ...(!x.valor && { dice: SIN_FALLECIDOS }) })).sort((a, b) => b.valor - a.valor);
 };
 const DEL_COEN = 'Es un mínimo: suma los reportes del COEN que se pudieron leer; una emergencia sin reporte no está. Son cifras preliminares: un reporte nuevo puede corregirlas.';
 
@@ -134,7 +136,10 @@ export const loDelMapa = (x) => { const que = x.donde?.que || x.que; return x.de
  * una tasa trae la suya, porque ahí el valor solo cuenta lugares. */
 export function porDepartamento(lugares) {
   const m = new Map();
-  for (const x of lugares) m.set(x.depto, { valor: (m.get(x.depto)?.valor || 0) + x.valor, dice: m.has(x.depto) ? '' : x.dice });
+  for (const x of lugares) {
+    const antes = m.get(x.depto), valor = (antes?.valor || 0) + x.valor;
+    m.set(x.depto, { valor, dice: antes && valor ? '' : x.dice });
+  }
   return [...m].map(([codigo, { valor, dice }]) => ({ codigo, nombre: DEP_NAMES[codigo] || 'Sin precisar', valor, dice: dice || enCuenta(valor) })).sort((a, b) => b.valor - a.valor || a.nombre.localeCompare(b.nombre, 'es'));
 }
 

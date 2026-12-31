@@ -3,6 +3,51 @@
  "$id": "tablero-externo/1",
  "title": "Pantalla 1, mitad externa (la escribe el track 1)",
  "$defs": {
+  "unosAltos": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "valor",
+    "rojos",
+    "desde",
+    "hasta",
+    "deptos"
+   ],
+   "properties": {
+    "valor": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rojos": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Cuántos de ellos llegaron a rojo"
+    },
+    "desde": {
+     "type": "string",
+     "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "hasta": {
+     "type": "string",
+     "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "deptos": {
+     "type": "object",
+     "description": "Los mismos lugares en cada departamento, por su código",
+     "propertyNames": {
+      "pattern": "^(0[1-9]|1[0-9]|2[0-5])$"
+     },
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "minimo": {
+     "const": true,
+     "description": "Algún día no se leyó la fuente: pudo haber más"
+    }
+   }
+  },
   "unPeriodo": {
    "type": "object",
    "additionalProperties": false,
@@ -892,6 +937,23 @@
        },
        "semana": {
         "$ref": "#/$defs/unPeriodo"
+       }
+      }
+     },
+     "altos": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "Opcional, en la fila del país de los ríos y de los avisos de huaico: cuántos lugares distintos llegaron a naranja o a rojo en cada periodo, desde que el robot los anota",
+      "properties": {
+       "temporada": {
+        "$ref": "#/$defs/unosAltos"
+       },
+       "mes": {
+        "$ref": "#/$defs/unosAltos"
+       },
+       "semana": {
+        "$ref": "#/$defs/unosAltos"
        }
       }
      },
