@@ -51,6 +51,8 @@ jobs:
     permissions:
       contents: read
       issues: write  # abre y cierra la incidencia del tablero callado
+    outputs:
+      leyo: ${{ steps.externo.outputs.salida != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -61,8 +63,8 @@ jobs:
           python-version: '3.12'
       - run: pip install -q --no-cache-dir -r python/requirements.txt -c python/requirements-dev.txt jsonschema
 
-      # La memoria entre corridas: el corte de las 07:00, el último aviso y la sala de dengue ya leída. Si se pierde,
-      # la corrida siguiente tarda un minuto más y no hay «desde ayer» hasta el otro día.
+      # La memoria entre corridas. La caché se borra a los 7 días sin uso o si el repositorio pasa de su espacio. Casi todo se vuelve a leer;
+      # lo que ninguna fuente publica otra vez (ext_respaldo.py) lo repone el robot desde data-tablero, que escribe el trabajo `memoria`.
       - name: Restore the memory of the previous run
         continue-on-error: true
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
@@ -158,6 +160,59 @@ jobs:
           script: |
             const { run } = require('./.github/scripts/tablero-vigila.cjs');
             await run({ github, context, core });
+
+  # Copia a data-tablero, cada seis horas, lo que el robot recuerda y ninguna fuente vuelve a publicar. Aparte: el trabajo que lee
+  # archivos de internet y tiene el token del tablero no puede escribir en el repositorio, y una falla aquí no frena el envío.
+  memoria:
+    needs: externo
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.externo.outputs.leyo == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -q --no-cache-dir -r python/requirements.txt -c python/requirements-dev.txt
+      - name: Restore the memory that this run left
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/tablero-estado.json
+          key: enso-tablero-estado-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+      # La rama nueva empieza sin historia; una que no se pudo consultar detiene el trabajo: con una carpeta vacía se pisaría lo guardado.
+      - name: Open data-tablero
+        env:
+          CARPETA: ${{ runner.temp }}/data-tablero
+        run: |
+          rc=0; scripts/ci/trae-rama.sh data-tablero "$CARPETA" || rc=$?
+          if [ "$rc" = 2 ]; then
+            git worktree add --detach "$CARPETA"
+            git -C "$CARPETA" checkout -q --orphan data-tablero
+            git -C "$CARPETA" rm -rfq .
+          elif [ "$rc" != 0 ]; then
+            echo "::error::No se pudo consultar data-tablero: no se guarda la copia de la memoria en esta corrida."
+            exit 1
+          fi
+      - name: Write the copy
+        working-directory: python
+        run: python -m enso.tablero.ext_respaldo --estado "$RUNNER_TEMP/tablero-estado.json" --carpeta "$RUNNER_TEMP/data-tablero"
+      - name: Save the copy
+        working-directory: ${{ runner.temp }}/data-tablero
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add memoria.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "data(tablero): memoria del $(TZ=America/Lima date '+%F %H:%M')"
+          for i in 1 2 3; do
+            git push origin HEAD:refs/heads/data-tablero && exit 0
+            sleep $((i * 10))
+          done
+          echo "::error::No se pudo subir la copia de la memoria a data-tablero tras tres intentos."
+          exit 1
 
   # Aparte del tablero: si el SENAMHI ya publicó un aviso o un pronóstico de 24 horas que el sitio no tiene, pide una publicación. No
   # espera a `turno`, que salta la corrida cuando el tablero está al día.
