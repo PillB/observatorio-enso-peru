@@ -12,7 +12,7 @@ const UNO = {
 };
 /** Con un 1 delante, lo que cuenta va en singular: «1 corte de agua», no «1 cortes de agua». */
 const EN_UNO = [[/^cortes de agua imprevistos/, 'corte de agua imprevisto'], [/^tramos de vía cerrados/, 'tramo de vía cerrado'], [/^tramos dañados/, 'tramo dañado'], [/^vías dañadas/, 'vía dañada'], [/^vías cerradas/, 'vía cerrada'], [/^provincias/, 'provincia'],
-  [/^departamentos/, 'departamento'], [/^lugares/, 'lugar'], [/^sitios/, 'sitio'], [/^(estaciones|distritos|cortes|casos|episodios|camas|personas)(?= |$)/, (x) => UNO[x]]];
+  [/^departamentos/, 'departamento'], [/^lagunas glaciares/, 'laguna glaciar'], [/^lagunas/, 'laguna'], [/^lugares/, 'lugar'], [/^sitios/, 'sitio'], [/^(estaciones|distritos|cortes|casos|episodios|camas|personas)(?= |$)/, (x) => UNO[x]]];
 export const enUno = ({ grande }, texto) => (grande === '1' ? EN_UNO.reduce((t, [varios, uno]) => t.replace(varios, uno), texto) : texto);
 /** Un precio va con sus céntimos y la moneda delante: «S/ 4,25», no «4,3 S/». */
 const SOLES = 'S/';

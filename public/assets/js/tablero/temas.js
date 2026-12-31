@@ -317,8 +317,9 @@ const enVictimas = (peligro) => (_, filas) => {
 
 /** Lo demás que dañaron los huaicos, de los reportes del COEN: en grande las viviendas y, si ningún reporte las da, las personas. Sin reporte no hay
  * número, como en los fallecidos. */
+export const danosDe = (lista, peligro) => TAMBIEN.slice(1).map(([familia, uno, varios]) => [dePais(lista, `${familia}-${peligro}`), uno, varios]).filter(([i]) => i?.valor);
 const enDanos = (peligro) => (_, filas) => {
-  const lista = filas.flatMap((f) => f.lista), son = TAMBIEN.slice(1).map(([familia, uno, varios]) => [dePais(lista, `${familia}-${peligro}`), uno, varios]).filter(([i]) => i?.valor);
+  const son = danosDe(filas.flatMap((f) => f.lista), peligro);
   if (!son.length) return null;
   const [[i, uno, varios], ...otros] = son, base = { id: `danos-${peligro}`, que: `${i.valor === 1 ? uno : varios}, al menos`, lejos: `o más ${varios.replace('vivienda', 'casa')}`, certeza: 'ocurre' };
   const dice = otros.filter(([x]) => x.datosHasta === i.datosHasta && x.estado === i.estado).map(([x, u, v]) => n(x.valor, u, v)), desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
@@ -333,10 +334,10 @@ function enLagunas({ lista }) {
   const base = { id: 'lagunas', que: 'lagunas glaciares en alerta', lejos: 'lagunas en alerta', certeza: 'ocurre' };
   if (!lista.length) return null; // un documento de antes de esta fuente no la nombra
   if (!sabidas.length) return { ...falta(base, suyas[0] || lista[0]), extra: 'No llegó su fuente' }; // el motivo entero, en su «i»
-  const altas = sabidas.filter((i) => i.rango > 0).sort((a, b) => b.rango - a.rango), nombra = (i) => `${i.ambito.nombre.replace(/ \(.*$/, '')}, ${COLOR[i.rango]}`;
+  const altas = sabidas.filter((i) => i.rango > 0).sort((a, b) => b.rango - a.rango), nombra = (i) => `${i.ambito.nombre.replace(/ \(.*$/, '')}, ${COLOR[i.rango]}${leidas && !vivo(i) ? ', dato atrasado' : ''}`;
   const sinLeer = suyas.length - sabidas.length, extra = altas.length ? nombra(altas[0]) : `${n(sabidas.length, 'laguna leída', 'lagunas leídas')}, en verde`;
   const mas = { rango: altas[0]?.rango ?? 0, extra, largo: juntos(...sabidas.map(nombra), sinLeer > 0 && `${n(sinLeer, 'laguna', 'lagunas')} sin leer`), cambio: null };
-  const [ultima] = [...sabidas].sort((a, b) => String(b.datosHasta).localeCompare(String(a.datosHasta)));
+  const [ultima] = altas.length ? altas : [...sabidas].sort((a, b) => String(b.datosHasta).localeCompare(String(a.datosHasta))); // la hora es la de la que se nombra
   return leidas ? dado(base, fmtNumber(altas.length), extra, ultima, mas) : { ...viejo(base, fmtNumber(altas.length), ultima), ...mas, motivo: ultima.motivo };
 }
 const COLOR = ['verde', 'amarillo', 'naranja', 'rojo'];

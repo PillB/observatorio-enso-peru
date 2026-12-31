@@ -5,6 +5,7 @@ import test from 'node:test';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { leeCapas } = await import(new URL('capas.js', JS));
+const { desglosa, dondeDe, loDelMapa } = await import(new URL('donde.js', JS));
 const { conNumeros } = await import(new URL('elegidos.js', JS));
 const { afuera } = await import(new URL('modelo1.js', JS));
 const { capasEnPartes, enPartes, PARTES } = await import(new URL('partes.js', JS));
@@ -49,6 +50,22 @@ test('cada bloque lleva su color, y no el peor del tema', () => {
   assert.deepEqual(colores('inundacion', ...DIA), [3, 2]);
   assert.deepEqual(colores('inundacion', lluvia('20', 1), ...rio(3)), [1, 3], 'un río en rojo no pinta la lluvia');
   assert.deepEqual(colores('huaicos', ...DIA), [2, null], 'los daños no toman el naranja del aviso');
+});
+
+test('los departamentos del aviso de huaico reparten el mismo número: solo los rojos', () => {
+  const l = filas(huaico('PE', 3), ...[['200101', 3], ['200102', 2], ['200103', 2], ['110101', 2]].map(([c, rango]) => ind('aviso-quebradas', c, 'quebradas', { rango }))), pais = l.flatMap((f) => f.lista).find((i) => i.ambito.codigo === 'PE');
+  pais.valor = 4;
+  const x = cincoTemas(l).find((t) => t.id === 'huaicos').numeros.find((y) => y.id === 'quebradas');
+  assert.equal(x.grande, '1');
+  assert.deepEqual(desglosa(x, l).lugares.map((d) => [d.codigo, d.dice]), [['20', '1']]);
+  assert.equal(dondeDe(x, l).lugares.length, 4, 'los naranjas siguen en la ventana y en el mapa');
+  assert.equal(loDelMapa(x), 'distritos con aviso de huaico naranja o rojo');
+});
+
+test('si el COEN da damnificados y no viviendas, al abrir el número salen sus lugares', () => {
+  const l = filas(ind('damnificados-huaicos', 'PE', 'impacto', { valor: 672 }), ind('damnificados-huaicos', '200101', 'impacto', { valor: 600 }), ind('damnificados-huaicos', '20', 'impacto', { valor: 672 }));
+  assert.equal(cincoTemas(l).find((t) => t.id === 'huaicos').numeros.find((y) => y.id === 'danos-huaicos').grande, '672');
+  assert.deepEqual(dondeDe({ id: 'danos-huaicos' }, l).lugares.map((d) => [d.codigo, d.valor]), [['200101', 600], ['20', 72]]);
 });
 
 test('un río alto que ningún número explica se nombra en Fluvial, y no en Pluvial', () => {

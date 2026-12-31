@@ -6,7 +6,7 @@ import { deptoDe, n, semanaDe } from './capas.js';
 import { sonPocos } from './cifras.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { eventosDe } from './reciente.js';
-import { danadaPorHuaico, distritosDe } from './temas.js';
+import { danadaPorHuaico, danosDe, distritosDe } from './temas.js';
 import { lugaresDeVia, seguros } from './vias.js';
 
 const vivo = (i) => i.estado === 'vigente';
@@ -46,9 +46,9 @@ function hospitales(lista) {
 const diaDe = (i) => /COEN del ([\d/, ]+)$/.exec(i.nombre)?.[1] || 'sin día';
 /** «50 viviendas destruidas (24/12)»: con el día de su reporte, que puede ser anterior al de los demás. */
 const viviendas = (i) => `${n(i.valor, 'vivienda destruida', 'viviendas destruidas')} (${diaDe(i)})`;
-/** Las viviendas destruidas de cada distrito y, de su departamento, las que ningún distrito suyo cuenta: Map de código a indicador. */
-function conViviendas(lista, peligro) {
-  const son = lista.filter((i) => i.familia === `viviendas-destruidas-${peligro}` && vivo(i) && i.ambito.nivel !== 'nacional');
+/** Las viviendas destruidas (u otro daño) de cada distrito y, de su departamento, las que ningún distrito suyo cuenta: Map de código a indicador. */
+function conViviendas(lista, peligro, familia = `viviendas-destruidas-${peligro}`) {
+  const son = lista.filter((i) => i.familia === familia && vivo(i) && i.ambito.nivel !== 'nacional');
   const enDistritos = (depto) => son.filter((i) => i.ambito.nivel === 'distrito' && i.ambito.codigo.startsWith(depto)).reduce((a, i) => a + i.valor, 0);
   const quedan = son.map((i) => (i.ambito.nivel === 'distrito' ? i : { ...i, valor: i.valor - enDistritos(i.ambito.codigo) }));
   return new Map(quedan.filter((i) => i.valor > 0).map((i) => [i.ambito.codigo, i]));
@@ -77,6 +77,11 @@ const victimas = (peligro) => (lista) => {
   const conDistrito = new Set([...lugares.keys()].filter((c) => c.length > 2).map((c) => c.slice(0, 2)));
   return [...lugares].filter(([c]) => c.length > 2 || !conDistrito.has(c)).map(([, { dichos, ...x }]) => ({ ...x, que: dichos.join('; ') })).sort((a, b) => b.valor - a.valor);
 };
+/** Dónde fue lo que la tarjeta da en grande: las viviendas o, si ningún reporte las da, las personas. */
+const danos = (peligro) => (lista) => {
+  const [[pais, uno, varios] = []] = danosDe(lista, peligro);
+  return pais ? [...conViviendas(lista, peligro, pais.familia).values()].map((i) => ({ ...suelto(i), valor: i.valor, que: `${n(i.valor, uno, varios)} (${diaDe(i)})` })).sort((a, b) => b.valor - a.valor) : [];
+};
 const DEL_COEN = 'Es un mínimo: suma los reportes del COEN que se leyeron desde la fecha que dice, y no toda la temporada. Son cifras preliminares: un reporte nuevo puede corregirlas.';
 
 /** El MTC anota cada daño, y varios caen dentro de otro: se dice en cuántos lugares son, si son menos que los registros. */
@@ -102,12 +107,12 @@ const DE = {
   respiratorias: { capa: 'respiratorias', lee: (l) => porDepto(l.map((i) => (i.familia === 'respiratorias-razon' ? { ...i, valor: Math.round(i.valor / 100) } : i)), 'respiratorias-razon', 'episodios por cada 100 niños menores de 5, en el año'), prefijo: 'Por cada 100 niños en el año', nota: 'Por departamento el CDC no da los casos de la semana, sino cuántos episodios hubo en el año por cada niño.' },
   'victimas-huaicos': { capa: 'quebradas', lee: victimas('huaicos'), vacio: sinVictimas('huaicos'), nota: (l) => `${DEL_COEN}${otrasViviendas('huaicos')(l)} Debajo va el aviso de posible huaico.` },
   'victimas-lluvias': { capa: 'lluvia', lee: victimas('lluvias'), vacio: sinVictimas('lluvias'), nota: (l) => `${DEL_COEN}${otrasViviendas('lluvias')(l)}` },
-  'danos-huaicos': { capa: 'quebradas', lee: (l) => [...conViviendas(l, 'huaicos').values()].map((i) => ({ ...suelto(i), valor: i.valor, que: viviendas(i) })).sort((a, b) => b.valor - a.valor), porValor: true, vacio: 'Ningún reporte leído dice en qué lugar.', nota: DEL_COEN },
+  'danos-huaicos': { capa: 'quebradas', lee: danos('huaicos'), porValor: true, vacio: 'Ningún reporte leído dice en qué lugar.', nota: DEL_COEN },
   lagunas: { capa: 'lagunas', lee: (l) => sueltos(l, (i) => i.familia === 'laguna' && i.rango > 0), vacio: 'Ninguna laguna leída está en amarillo, naranja o rojo.', nota: 'El color es el del INAIGEM, que vigila cinco lagunas. Un nivel alto no es un desborde.' },
   rios: { capa: 'rios', lee: (l) => sueltos(l, (i) => i.familia === 'rio-estacion' && alta(i)), nota: 'Cada punto es la estación que mide el río; no confirma un desborde.' },
   lluvia: { capa: 'lluvia', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-lluvia' && i.ambito.nivel === 'provincia' && alta(i)), nota: 'Una provincia lleva el nivel de su peor distrito.' },
   'huaicos-vias': { capa: 'quebradas', lee: (l) => sueltos(l, (i) => vivo(i) && danadaPorHuaico(i)), nota: (l) => `${seSuperponen(l.filter((i) => vivo(i) && danadaPorHuaico(i)))}El MTC cuenta tramos de vía, no huaicos: en un tramo puede haber muchos. Debajo de los pines va el aviso de posible huaico. El pin va en el centro del distrito: el MTC da la vía y el kilómetro.` },
-  quebradas: { capa: 'quebradas', lee: enQuebradas, nota: 'El número cuenta solo los de nivel rojo. Aquí van también los de nivel naranja.' },
+  quebradas: { capa: 'quebradas', lee: enQuebradas, cuenta: (x) => x.rango === 3, enMapa: (que) => que.replace(/ en rojo$/, ' naranja o rojo'), nota: 'El número cuenta solo los de nivel rojo. Aquí van también los de nivel naranja.' },
   agua: { capa: 'agua', lee: (l) => oConteo(eventosDe(l, 'corte-imprevisto', 'corte-programado').map(suelto), l, 'agua-cortes', 'cortes en curso'), nota: 'El pin va en el centro del distrito.' },
   luz: { capa: 'luz', lee: (l) => porDepto(l, 'luz-cortes', 'cortes registrados en 24 horas').map((x) => (x.valor === 1 ? { ...x, que: '1 corte registrado en 24 horas' } : x)), porValor: true, nota: 'Un corte que toca dos departamentos va en los dos. Cada corte, con su lugar y su retorno, está en «Electricidad», en Detalle.' },
   transporte: { capa: 'transporte', lee: (l) => oConteo(sueltos(l, (i) => i.familia === 'tramo' && vivo(i)), l, 'vias', 'tramos cerrados'), nota: (l) => `${seSuperponen(l.filter((i) => i.familia === 'tramo' && vivo(i)))}Son los tramos cerrados. Las de paso restringido están en «Vías», en Detalle.` },
@@ -129,7 +134,7 @@ export function dondeDe({ id, donde }, filas) {
 }
 
 /** Cómo se llama lo que se ve en el mapa y en su lista: de «cuánto creció» se ven los casos de cada lugar, y no cuánto creció ahí. */
-export const loDelMapa = (x) => x.donde?.que || x.que;
+export const loDelMapa = (x) => x.donde?.que || DE[x.id]?.enMapa?.(x.que) || x.que;
 /** Los departamentos de una lista, del que más tiene al que menos: [{codigo, nombre, valor, dice}]. ``dice``: la cifra escrita; un porcentaje o
  * una tasa trae la suya, porque ahí el valor solo cuenta lugares. */
 export function porDepartamento(lugares) {
@@ -142,12 +147,14 @@ export function porDepartamento(lugares) {
 const CUENTA_DEPTOS = /^departamentos? /;
 /** Una enfermedad va en grande desde noviembre y sus departamentos, por la última semana: sin decirlo, parecerían partes de ese total. */
 const deSuSemana = ({ suma, enSemana }) => (suma && enSemana ? `Semana ${enSemana.split(':')[0]}` : '');
+/** Los lugares que suma el número. El de huaicos cuenta solo los rojos: los naranjas, en su ventana y en el mapa. */
+const queSuma = ({ id, donde }) => (donde ? null : DE[id]?.cuenta) || (() => true);
 /** Lo que va debajo de un número en la versión con departamentos: {hay, que, lugares}. ``hay`` es falso si nadie lo publica por lugar. Un
  * número que ya cuenta departamentos no se reparte entre ellos, y una fórmula que no cuenta ni suma, tampoco: ``callado``. */
 export function desglosa(numero, filas) {
   if ((numero.donde && !numero.donde.reparte) || CUENTA_DEPTOS.test(numero.que)) return { hay: false, que: '', lugares: [], callado: true };
   const hay = Boolean(numero.donde || capaDe(numero));
-  return { hay, que: DE[numero.id]?.prefijo || deSuSemana(numero), lugares: hay ? porDepartamento(dondeDe(numero, filas).lugares) : [] };
+  return { hay, que: DE[numero.id]?.prefijo || deSuSemana(numero), lugares: hay ? porDepartamento(dondeDe(numero, filas).lugares.filter(queSuma(numero))) : [] };
 }
 
 /** «La lista trae 22 de los 24»: si el número y su lista no suman igual, quien lee tiene que saberlo. */

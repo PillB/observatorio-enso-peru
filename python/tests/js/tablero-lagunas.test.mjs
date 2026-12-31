@@ -5,6 +5,7 @@ import { leeCapas } from '../../../public/assets/js/tablero/capas.js';
 import { afuera, alertasRojas, sinRojos, titular } from '../../../public/assets/js/tablero/modelo1.js';
 import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
 import { cincoTemas } from '../../../public/assets/js/tablero/temas.js';
+import { tarjeta } from '../../../public/assets/js/tablero/temas-vista.js';
 
 const AHORA = Date.parse('2026-12-29T04:30:00Z');
 const laguna = (nombre, original, dice, mas = {}) => ({ id: `laguna:${nombre}`, dimension: 'rios', nombre: 'Semáforo de la laguna', unidad: 'nivel', fuente: 'inaigem-lagunas', denominador: null, anterior: null, enlace: null, motivo: null,
@@ -34,6 +35,13 @@ test('sin lectura de hoy va lo último que se supo, como atrasado; si no se sabe
   assert.deepEqual(numero(callada), ['1', 'Lazohuntay, naranja', 2, true]);
   assert.equal(numero({ ...VERDES[0], valor: null, nivel: null, estado: 'sin_dato', motivo: 'no respondió' })[0], 's/d');
   assert.equal(huaicos().numeros.some((x) => x.id === 'lagunas'), false, 'un documento de antes no la nombra');
+});
+
+test('una naranja que hoy no se leyó, junto a una verde de hoy, va con su propia hora y dice que está atrasada', () => {
+  const vieja = { ...LAZO, datosHasta: '2026-12-27T12:00:00Z', estado: 'atrasado', motivo: 'no respondió' }, x = huaicos(vieja, ...VERDES).numeros.find((y) => y.id === 'lagunas');
+  assert.deepEqual([x.grande, x.extra, x.hora, x.rango], ['1', 'Lazohuntay, naranja, dato atrasado', '2026-12-27T12:00:00Z', 2]);
+  assert.match(String(tarjeta(huaicos(vieja, ...VERDES), AHORA)).replace(/<[^>]+>/g, ''), /laguna glaciar en alerta/, 'una sola va en singular');
+  assert.deepEqual(numero(GANG, vieja, ...VERDES), ['2', 'Lazohuntay, naranja, dato atrasado', 2, false]);
 });
 
 test('todas en verde: dice cuántas no publican su nivel', () => {

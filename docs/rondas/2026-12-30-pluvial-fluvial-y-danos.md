@@ -26,6 +26,10 @@ los rojos…`. El número de lluvia sigue contando naranja y rojo.
 **Qué colores cuenta cada número.** Huaicos cuenta solo el rojo; lluvia y ríos, naranja y rojo. La revisión pidió una sola regla o decirlo al lado: ahora lo dice el
 nombre, en la tarjeta y en sala, haya o no avisos altos. Prueba: `cada número de avisos dice en su nombre qué colores cuenta…`.
 
+**Lo que encontró la revisión.** Los departamentos de la tarjeta sumaban naranjas bajo un número que cuenta rojos: ahora suman lo mismo. Una laguna atrasada salía con la hora
+de otra: lleva la suya y dice «dato atrasado». Si el COEN da damnificados y no viviendas, al abrir salen sus lugares. Y «1 laguna glaciar» va en singular. Pruebas en
+`tablero-partes.test.mjs` y `tablero-lagunas.test.mjs`.
+
 **El titular.** A pedido, tampoco abre con los fallecidos. Abre con las vías nacionales cerradas en 3 lugares o más y, si no hay, con el aviso más alto. Prueba:
 `los fallecidos por huaicos o por lluvias no abren la página, sean cuantos sean`.
 
