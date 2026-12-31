@@ -56,14 +56,14 @@ export function visor({ planos, limites, sitio }) {
   }
   const cambia = (nuevo, toca) => { estado = { ...estado, ...nuevo }; pinta(toca); };
   return {
-    /** Abre el plano de una ruta en la ventana que ya se puso. ``planeada``: es un plan o falta confirmarla hoy. ``cortes``: los que caen en la misma ruta. */
-    abre(id, { planeada = false, cortes = [] } = {}) {
-      abierta = { id, planeada, cortes };
+    /** Abre el plano de una ruta en la ventana que ya se puso. ``clase``: cómo va su línea, igual que en el mapa. ``cortes``: los que caen en la misma ruta. */
+    abre(id, { clase = '', cortes = [] } = {}) {
+      abierta = { id, clase, cortes };
       estado = { lado: -1, zoom: (sitio()?.clientWidth || ANGOSTO) < ANGOSTO ? 1 : 0 };
       empieza();
     },
-    /** Los cierres de la ruta abierta, si se supieron después de abrirla. */
-    cortes(suyos) { if (abierta) abierta.cortes = suyos; },
+    /** Los cierres de la ruta abierta y cómo va su línea con ellos, si se supieron después de abrirla. */
+    cortes(suyos, clase) { if (abierta) Object.assign(abierta, { cortes: suyos, clase }); },
     /** Llegó o falló un archivo. Al llegar el índice se sabe qué más pedir. */
     llego() {
       if (!abierta || !sitio() || sitio().querySelector('.tb-plano-caja')) return;

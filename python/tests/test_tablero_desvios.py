@@ -230,6 +230,9 @@ def test_cada_ruta_y_cada_cierre_publicados_se_abren(con_rutas, ancho, alto):
     page = con_rutas(REALES, ancho=ancho, alto=alto)
     page.locator(".tb-mapa-l > [data-rutas]").click()
     for r in REALES["rutas"]:
+        if not page.locator(f"{DIALOGO} [data-ruta='{r['id']}']").count():  # quedó la lista de otro departamento: se abre la del país
+            _cierra(page)
+            page.locator(".tb-mapa-l > [data-rutas]").click()
         page.locator(f"{DIALOGO} [data-ruta='{r['id']}']").first.click()
         texto = page.locator(DIALOGO).inner_text()
         assert r["lugar"] in texto and all(p in texto for s in r["sentidos"] for p in s["por"]), r["id"]
@@ -237,9 +240,6 @@ def test_cada_ruta_y_cada_cierre_publicados_se_abren(con_rutas, ancho, alto):
             assert r["ojo"] in texto, r["id"]
         page.locator(f"{DIALOGO} [data-rutas]").click()
         page.wait_for_selector(f"{DIALOGO} table")
-        if not page.locator(f"{DIALOGO} [data-ruta='{REALES['rutas'][-1]['id']}']").count():  # volvió a su departamento: se abre otra vez la del país
-            _cierra(page)
-            page.locator(".tb-mapa-l > [data-rutas]").click()
     _cierra(page)
     page.locator(".tb-mapa-l > [data-cierres]").click()
     assert page.locator(f"{DIALOGO} tbody tr").count() >= len(REALES["cierres"])

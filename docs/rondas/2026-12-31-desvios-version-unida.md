@@ -10,7 +10,7 @@ Pedido del propietario: revisar el trabajo propio, buscar la causa de cada error
 | R3 | Rutas, abajo | `test_no_pasa_dos_veces_por_el_mismo_tramo_ni_de_ida_ni_de_regreso` |
 | R4 | Objeciones, abajo | Las que se nombran |
 | R5 | `sin_vueltas` y un `radio` por punto en `trazado.py`; el distrito de cada punta en `build_trazos_desvios.py`; el distrito sin código en `desvios-cortes.js` | `test_trazado.py`, `tablero-desvios-cortes.test.mjs` |
-| R6 | 15 cambios hechos a propósito, entre ellos volver a poner cada línea mala. Dos pasaban y se ajustó su prueba; ahora las pruebas detienen los 15 | `test_ninguna_linea_publicada_de_la_ciudad_da_una_vuelta_de_mas`, `test_la_medida_de_las_vueltas_ve_la_que_tenia_benavides` |
+| R6 | 17 cambios hechos a propósito, entre ellos volver a poner cada línea mala. Dos pasaban y se ajustó su prueba; ahora las pruebas detienen los 17 | `test_ninguna_linea_publicada_de_la_ciudad_da_una_vuelta_de_mas`, `test_la_medida_de_las_vueltas_ve_la_que_tenia_benavides` |
 | R7 | El recorrido que llega con la ventana ya abierta no tenía prueba en el navegador | `test_si_el_recorrido_llega_con_la_ventana_abierta_el_cierre_sale_solo` |
 | R8 | Cada botón de los 27 planos, otra vez, con las líneas nuevas | `test_cada_plano_publicado_se_dibuja_y_todos_sus_botones_hacen_algo` |
 
@@ -35,6 +35,8 @@ Pedido del propietario: revisar el trabajo propio, buscar la causa de cada error
 9. La nota de Huancavelica decía que no se ubicó Pámpano, y la línea pasa por ahí. Fixed: solo falta Plazapata (`test_el_indice_publicado_es_el_del_reparto`, que ahora compara también las notas entre ciudades).
 10. Con una conexión lenta, la ventana abierta decía «no ha cargado» para siempre. Fixed: `test_si_el_recorrido_llega_con_la_ventana_abierta_el_cierre_sale_solo`.
 11. Un número de compensación ya usado por otra pull request. Fixed: se revisaron `main` y las 37 abiertas; las de los desvíos pasan a T960 a T970 y T984. Sin prueba: ese cruce no está automatizado.
+12. El plano de todos los desvíos es otro archivo: se corrige uno y el otro queda con la línea mala. Fixed: se comparan los 19 (`test_el_plano_de_todas_dibuja_la_misma_linea_que_el_de_cada_una`).
+13. La línea cruza un departamento que la lista no dice, o al revés. Fixed: se comparan (`test_una_carretera_pasa_por_los_departamentos_que_dice_la_lista`). Hoy coinciden las ocho.
 
 ## Compensaciones
 

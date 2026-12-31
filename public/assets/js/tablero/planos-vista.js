@@ -40,16 +40,17 @@ export function planoCiudad(doc, { lado, zoom }, osm) {
     ${pasaPor(doc, lado)}${pie(osm, doc.nota)}`;
 }
 
-/** Una ruta entre departamentos, sobre el contorno del país. ``pais``: assets/peru-map.json. */
-export function planoCarretera(ruta, pais, { zoom }, osm, { planeada, cortes }) {
+/** Una ruta entre departamentos, sobre el contorno del país. ``pais``: assets/peru-map.json. ``clase``: cómo va su línea (claseVia). Si la línea se trazó
+ * sobre un mapa de otro día, lo trae ella (``osm``). */
+export function planoCarretera(ruta, pais, { zoom }, osm, { clase, cortes }) {
   const c = caja([ruta.d]), lado = Math.max(c.ancho, c.alto * 1.3), borde = lado * 0.1, ancho = lado + 2 * borde, alto = Math.max(c.alto, lado * 0.6) + 2 * borde;
   const x = c.x + c.ancho / 2 - ancho / 2, y = c.y + c.alto / 2 - alto / 2, letra = ancho * LETRA, r = ancho * 0.006;
   const corre = ([n, a, b]) => [n, a - x, b - y], pueblos = ruta.por.map(corre);
   const nombres = separa(pueblos.map(([texto, a, b]) => ({ texto, x: a, y: b - letra })), letra, { x: 0, ancho });
   return html`<div class="tb-plano-mando"><span class="tb-nota">${fmtNumber(ruta.km)} km</span>${acerca(zoom)}</div>
-    ${marco(ancho, alto, zoom, `Mapa de la ruta por ${ruta.por.map(([n]) => n).join(', ')}.`, html`<g transform="translate(${-x} ${-y})">${pais.departments.map((d) => html`<path class="tb-depto" d="${d.d}"/>`)}<g class="tb-l tb-l0${planeada ? ' tb-plan' : ''}"><path class="tb-orla" d="${ruta.d}"/><path class="tb-via" d="${ruta.d}"/></g></g>
+    ${marco(ancho, alto, zoom, `Mapa de la ruta por ${ruta.por.map(([n]) => n).join(', ')}.`, html`<g transform="translate(${-x} ${-y})">${pais.departments.map((d) => html`<path class="tb-depto" d="${d.d}"/>`)}<g class="tb-l tb-l0${clase}"><path class="tb-orla" d="${ruta.d}"/><path class="tb-via" d="${ruta.d}"/></g></g>
       ${pueblos.map(([, a, b]) => html`<circle class="tb-pueblo" cx="${a}" cy="${b}" r="${r}"/>`)}${cortes.map((k) => pais.points[k.codigo]).filter(Boolean).map(([a, b]) => cruz(a - x, b - y, r * 1.6))}${nombres.map((n) => html`<text x="${n.x}" y="${n.y}" font-size="${letra}" class="tb-rotulo tb-rotulo-1">${n.texto}</text>`)}`)}
-    ${pie(osm, ruta.nota)}`;
+    ${pie(ruta.osm || osm, ruta.nota)}`;
 }
 
 /** Todos los desvíos de Lima y Callao en un plano. Cada punto y su nombre en la lista abren el suyo. */

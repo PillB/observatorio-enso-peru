@@ -33,6 +33,7 @@ const RUTA = [
   ['oficial', 'verdadero o falso', (v) => falta(v) || typeof v === 'boolean'],
   ['sentidos', 'una lista con hacia dónde y por dónde', (v) => Array.isArray(v) && v.length > 0 && v.every(sentido)],
   ['vehiculos', 'un texto', quizas],
+  ['interrumpida', 'verdadero o falso, siempre junto con «ojo»', (v, x) => falta(v) || (typeof v === 'boolean' && texto(x.ojo))],
   ['aviso', 'un texto, siempre junto con «ojo»', (v, x) => quizas(v) && (falta(v) ? falta(x.ojo) : texto(v) && texto(x.ojo))],
   ...COMUNES,
 ];

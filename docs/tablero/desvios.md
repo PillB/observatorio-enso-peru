@@ -21,24 +21,43 @@ Se separan por lo que son y no por cómo los llame cada institución, porque cad
 
 ## Qué se leyó el 30 de diciembre de 2026
 
-Hasta las 17:41. Las notas se leyeron en la web; ninguna trae coordenadas.
+Hasta las 17:41, y el mapa de Sutran a las 22:30. Las notas se leyeron en la web; ninguna trae coordenadas.
 
 | Dónde | Qué hay | Qué falta |
 |---|---|---|
 | Lima y Callao, buses | La ATU anunció 21 puntos el 23 y 24 de diciembre y [publicó sus mapas](https://x.com/ATU_GobPeru/status/2135749073952981391) el 23 | Los mapas muestran 20, y están los 20. El que falta no se pudo identificar |
 | Lima, corredores y Metropolitano | Desvíos y recortes anunciados del 20 al 22 de diciembre | En los corredores la nota nombra algunas calles y termina en «entre otras»: la página lo dice |
-| Los otros 23 departamentos | Se buscó en los 23, dos veces y por separado: la segunda, en las notas de octubre a diciembre de gob.pe, que incluyen a las municipalidades. 20 tienen al menos una ruta o la ven pasar | Amazonas, Áncash y Loreto no tienen ninguna en la lista; el MTC escribió una para Jamalca, en Amazonas, y llega con su reporte. En Áncash y Tumbes, Sutran tiene grupos de rutas que no se pudieron leer |
+| Los otros 23 departamentos | Se buscó en los 23, dos veces y por separado: la segunda, en las notas de octubre a diciembre de gob.pe, que incluyen a las municipalidades. Con las del mapa de Sutran, 21 tienen al menos una ruta o la ven pasar | Amazonas y Loreto no tienen ninguna en la lista; el MTC escribió una para Jamalca, en Amazonas, y llega con su reporte. El grupo «Tumbes - Piura» de Sutran solo trae rutas de Piura |
+| Mapa de Sutran | 20 grupos de rutas alternas. La Carretera Central y Lima a Arequipa ya estaban; de los otros 18 van 30 rutas, todas «Sin confirmar» | Siete no van: abajo dice cuáles y por qué |
 | Tumbes | El puente aéreo de la Fuerza Aérea y el cruce en botes entre Talara y Lobitos o El Ñuro | No hay paso por tierra. No se encontró el horario del buque anunciado |
 | Cierres sin desvío | 21, con su fuente | Uno más, Tarapoto a Yurimaguas, no se publica: no quedó una dirección que se pueda abrir |
 
-El [mapa de Sutran](https://alertasviales.sutran.gob.pe/) dibuja 20 grupos de rutas alternas. Su servicio de datos contesta que no hay acceso autorizado, así que no se copia: la página enlaza el mapa. Para usar sus líneas hay que pedírselas a Sutran.
+### Las 30 rutas del mapa de Sutran que nadie confirmó
+
+El [mapa de Sutran](https://alertasviales.sutran.gob.pe/) nombra sus rutas alternas y los pueblos por donde van. Su servicio de datos contesta que no hay acceso autorizado, así que **sus líneas no se copian**: aquí se leyó el texto público del mapa y cada recorrido se trazó de nuevo sobre las calles de OpenStreetMap. Pueden no coincidir metro a metro con las de Sutran.
+
+Van con el estado «Sin confirmar» porque nadie más confirmó que hoy estén abiertas, y el propio mapa puede ir atrasado: ese día seguía marcando la Carretera Central, que el ministro había dado por abierta el 26. Cada una dice el día y la hora en que se leyó, y pide preguntar antes de ir.
+
+- **La que usa una vía que Sutran marca cortada lleva `interrumpida`.** Son seis: Pisco a Huancayo, tres de Piura y dos de Huancavelica. Su línea va a puntos y no se ofrece para rodear otro cierre. Ese corte no pasa a la lista de vías cerradas: lo dice una sola fuente.
+- **Siete no van.** Jauja a San Ramón por la JU-104 y por Tarma, dos hacia Villa de Arma, Canta a Villa de Pasco, Soritor a Rioja y Tambogrande a Chulucanas. Las seis primeras usan una vía que el mismo mapa marca interrumpida, y en Tambogrande no había paso ese día.
+- **Las dos de Huancavelica ya se habían leído en la prensa.** Van una sola vez cada una. Una prueba compara todas las líneas del país, dos a dos, y no deja dibujar la misma con otro nombre.
+- **La Quebrada Honda de Sutran es la de Huancayo**, PE-3S km 118 a 126, y no la de Arequipa.
 
 ## El dibujo de cada recorrido
 
 Al abrir una ruta con línea se ve su plano. Hay de dos clases:
 
 - **En la ciudad:** las 19 rutas de la ATU, que son sus 20 puntos. Cada sentido lleva su línea, sus flechas, dónde empieza y dónde vuelve a su ruta. Se puede resaltar un sentido y acercar el plano.
-- **Entre ciudades:** ocho rutas, sobre el contorno del país. También salen como líneas en el mapa; al tocar una se abre su ventana.
+- **Entre ciudades:** 38 rutas, sobre el contorno del país. También salen como líneas en el mapa; al tocar una se abre su ventana. El trazo dice qué tan segura es, y la leyenda nombra solo los que se ven:
+
+| Trazo | Qué es |
+|---|---|
+| Línea llena | Se usa hoy |
+| A rayas | Un plan, o una indicación que falta confirmar hoy |
+| Delgada y cortada en tramos cortos | Nadie confirmó que esté abierta. También va así un estado que la página no conoce |
+| A puntos | Tiene un corte: un cierre en su misma vía, o `interrumpida` |
+
+`claseVia` lo decide una sola vez, y el mapa y la ventana usan lo mismo.
 
 «Plano de Lima y Callao» abre los 20 puntos juntos. El plano no sabe en qué ventana está: `planos.js` recibe dónde dibujarse (`sitio`), y se puede mudar de lugar sin tocar lo demás.
 
@@ -67,7 +86,8 @@ Donde no coinciden, el plano lo dice:
 
 - Los corredores y alimentadores: la nota no nombra todas las calles, o el servicio solo se corta.
 - Ilo a Tacna: la nota nombra pueblos, y entre Ilo y El Fiscal el mapa solo muestra la vía que la Policía pide evitar.
-- Las rutas que llegan del reporte del MTC y las que nadie confirmó.
+- Las rutas que llegan del reporte del MTC.
+- Los tramos que le faltan al mapa de calles. Palma de Espino a Mamahuaje va en dos pedazos, y Sausacocha a Calemar y Tzomaveni a Puerto Anapati acaban en el río: no se dibuja un puente que no se ve.
 
 La ventana de esas rutas lo dice.
 
@@ -75,7 +95,7 @@ La ventana de esas rutas lo dice.
 
 «Vías cerradas» es otra opción de la capa y se puede ver a la vez que las rutas. Pone una cruz en el centro del distrito de cada vía cerrada o con límite, según el reporte del MTC, la lista revisada a mano y las rutas en uso. Al tocarla se ve por dónde ir, o que no se encontró una ruta.
 
-De cada carretera trazada se sabe por qué distritos pasa y con qué código de vía. Si un cierre cae en uno de esos distritos y en la misma vía, la página dice que **la ruta alterna también tiene un cierre**, y la línea va punteada. Si el cierre no dice su vía, dice que hay un cierre en ese distrito y que no se sabe si es la misma. Si dice otra, no se avisa. El MTC escribe algunas vías por su nombre («Interoceánica Sur», «Carretera Central»): cada nombre vale por todos sus códigos. Donde el mapa de calles no trae el código de la vía, no se puede descartar y se avisa como posible. Cada línea acaba a la entrada de la ciudad, hasta 2,5 km antes del punto: el distrito de cada punta va sin código, así que un cierre ahí también sale como posible. Solo sirve para las ocho rutas con línea entre ciudades: la que no tiene línea, o el día en que no llega el reporte del MTC, lo dice en su ventana.
+De cada carretera trazada se sabe por qué distritos pasa y con qué código de vía. Si un cierre cae en uno de esos distritos y en la misma vía, la página dice que **la ruta alterna también tiene un cierre**, la línea va a puntos y esa ruta no se ofrece para rodear otra vía: se nombra con «No vaya por aquí». Si el cierre no dice su vía, dice que hay un cierre en ese distrito y que no se sabe si es la misma. Si dice otra, no se avisa. El MTC escribe algunas vías por su nombre («Interoceánica Sur», «Carretera Central»): cada nombre vale por todos sus códigos. Donde el mapa de calles no trae el código de la vía, no se puede descartar y se avisa como posible. Cada línea acaba a la entrada de la ciudad, hasta 2,5 km antes del punto: el distrito de cada punta va sin código, así que un cierre ahí también sale como posible. De una ruta sin confirmar a veces solo se sabe la provincia del cierre: entonces no se ofrece para un distrito de esa provincia, porque puede ser por otra vía. Solo sirve para las 38 rutas con línea entre ciudades: la que no tiene línea, o el día en que no llega el reporte del MTC, lo dice en su ventana.
 
 ### Licencia y cómo rehacerlo
 
@@ -83,14 +103,18 @@ Las calles son de OpenStreetMap, con licencia ODbL 1.0. Cada plano dice «Trazad
 
 Se bajaron el 30 de diciembre de 2026 de la copia de Overpass de `maps.mail.ru`, porque `overpass-api.de` y `download.geofabrik.de` cortaron la conexión. Las líneas de Benavides, Separadora con El Sol, Cañete a Huancayo y Lima a Arequipa se corrigieron el 31 de diciembre con las mismas calles, tomadas de la copia de OpenStreetMap del 16 de diciembre que publica [Overture Maps](https://docs.overturemaps.org/guides/transportation/), porque los servidores de OpenStreetMap ya no respondieron desde aquí. Rehechas con esa copia, 37 de las 41 líneas de la ciudad salen idénticas y las corregidas caen a menos de 2 m de las calles ya publicadas; por eso solo cambian esas cuatro y la fecha de los planos sigue siendo la del 30.
 
-Las calles no van en el repositorio (45 MB). Para rehacer los planos:
+Las 30 rutas del mapa de Sutran se trazaron con esa misma copia del 16 de diciembre. Cada una lleva su fecha (`osm`), y su plano la dice.
+
+Las calles no van en el repositorio (45 MB, y 14 MB las de esas 30). Para rehacer los planos:
 
 ```
 cd python
 python -m tools.build_trazos_desvios --vias CARPETA
 ```
 
-`CARPETA` lleva cinco archivos `.json.gz`: `lima-callao`, `peru-autopistas`, `peru-troncales-primarias-secundarias`, `terciarias-centro` y `puntos-departamentos` (este solo para revisar). Cada uno es `{"fecha_osm", "vias": [{"id", "n": [nodos], "g": [[lon, lat]], "t": {etiquetas}}]}`.
+`CARPETA` lleva seis archivos `.json.gz`: `lima-callao`, `peru-autopistas`, `peru-troncales-primarias-secundarias`, `terciarias-centro`, `caminos-alternos` (las 30 de Sutran) y `puntos-departamentos` (este solo para revisar). Cada uno es `{"fecha_osm", "vias": [{"id", "n": [nodos], "g": [[lon, lat]], "t": {etiquetas}}]}`.
+
+En `trazos_desvios.json`, una carretera puede llevar `red` (con qué archivo de calles se traza, si no es el de todas), `sigue` (los puntos de otro pedazo, donde falta la vía) y puntos sin nombre, que solo guían la línea y no salen en la página.
 
 ## Cómo se dice qué tan al día está
 
@@ -136,7 +160,7 @@ Cada semana `tools.check_links` abre las páginas de donde salió cada ruta. Una
 
 ## Cómo se actualiza
 
-A mano, en `desvios.json`. Cada ruta lleva: `id`, `tipo`, `estado` (`previsto`, `indicada`, `limitada`, `duda`, `abriendo`, `pasada`), `lugar`, `codigo` (distrito o provincia del cierre), `pasa` (otros departamentos que atraviesa), `porque`, `sentidos`, `vehiculos`, `emisor`, `oficial` (`false` si no lo es), `fecha`, `confirmada`, `fuentes`, `aviso`, `ojo` y `nota`. Un sentido con `parcial` nombra solo algunas calles; con `lista`, sus piezas no son un orden de paso.
+A mano, en `desvios.json`. Cada ruta lleva: `id`, `tipo`, `estado` (`previsto`, `indicada`, `limitada`, `duda`, `abriendo`, `pasada`), `lugar`, `codigo` (distrito o provincia del cierre), `pasa` (otros departamentos que atraviesa), `porque`, `sentidos`, `vehiculos`, `emisor`, `oficial` (`false` si no lo es), `fecha`, `confirmada`, `fuentes`, `aviso`, `ojo`, `nota` e `interrumpida` (`true` si quien la publica marca cortado un tramo suyo; siempre con `ojo`). Un sentido con `parcial` nombra solo algunas calles; con `lista`, sus piezas no son un orden de paso.
 
 Al revisar la lista se cambia también `revisado`, y `confirmada` en cada ruta que se volvió a ver. Ninguna fecha puede pasar de `revisado`.
 

@@ -1526,6 +1526,1277 @@
     }
    ],
    "nota": "La línea pasa por Urcos, como en la ruta que escribe el MTC, sin entrar a la ciudad del Cusco."
+  },
+  "sut-anc-112": {
+   "red": "caminos-alternos",
+   "vias": "pe-16|an-112",
+   "por": [
+    {
+     "n": "Pativilca",
+     "xy": [
+      -77.788,
+      -10.68587
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Ocros",
+     "xy": [
+      -77.39652,
+      -10.40337
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Conococha",
+     "xy": [
+      -77.29183,
+      -10.12351
+     ],
+     "radio": 10
+    }
+   ]
+  },
+  "sut-anc-103": {
+   "red": "caminos-alternos",
+   "vias": "an-103",
+   "por": [
+    {
+     "xy": [
+      -77.84105,
+      -8.96959
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Huaylas",
+     "xy": [
+      -77.89251,
+      -8.87265
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Santa",
+     "xy": [
+      -78.55006,
+      -8.99507
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "La línea sigue toda la AN-103 y mide 163 km; el mapa de Sutran dice 115."
+  },
+  "sut-anc-109": {
+   "red": "caminos-alternos",
+   "vias": "an-109",
+   "por": [
+    {
+     "n": "Recuay",
+     "xy": [
+      -77.4551,
+      -9.72125
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Huarmey",
+     "xy": [
+      -78.1562,
+      -10.06962
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "La línea sigue toda la AN-109 y mide 149 km; el mapa de Sutran dice 100."
+  },
+  "sut-anc-110": {
+   "red": "caminos-alternos",
+   "vias": "an-110",
+   "por": [
+    {
+     "n": "San Marcos",
+     "xy": [
+      -77.15586,
+      -9.52419
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Cátac",
+     "xy": [
+      -77.4314,
+      -9.80172
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "El mapa de Sutran la dibuja sin describirla: la reconocimos por su forma y sus extremos."
+  },
+  "sut-bayovar": {
+   "red": "caminos-alternos",
+   "vias": "pe-1nk",
+   "por": [
+    {
+     "n": "Piura",
+     "xy": [
+      -80.64553,
+      -5.23979
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Catacaos",
+     "xy": [
+      -80.67588,
+      -5.26524
+     ],
+     "radio": 60
+    },
+    {
+     "n": "La Unión",
+     "xy": [
+      -80.74353,
+      -5.40343
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Vice",
+     "xy": [
+      -80.77609,
+      -5.42031
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Sechura",
+     "xy": [
+      -80.81847,
+      -5.5578
+     ],
+     "radio": 60
+    },
+    {
+     "n": "PE-04",
+     "xy": [
+      -80.92203,
+      -5.88718
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "La línea acaba en la PE-04: de ahí a Bayóvar, Sutran la marca interrumpida."
+  },
+  "sut-caj-1394": {
+   "red": "caminos-alternos",
+   "vias": "ca-1394",
+   "por": [
+    {
+     "n": "Río San Benito",
+     "xy": [
+      -78.957,
+      -7.52412
+     ],
+     "radio": 10
+    },
+    {
+     "n": "PE-1NF",
+     "xy": [
+      -78.79914,
+      -7.40023
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "En el mapa de calles la vía no lleva código: la reconocimos por su forma y sus extremos."
+  },
+  "sut-sat-24a": {
+   "red": "caminos-alternos",
+   "vias": "pe-24a",
+   "por": [
+    {
+     "n": "Concepción",
+     "xy": [
+      -75.32466,
+      -11.91514
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Comas",
+     "xy": [
+      -75.08212,
+      -11.71871
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Satipo",
+     "xy": [
+      -74.63449,
+      -11.24107
+     ],
+     "radio": 10
+    }
+   ]
+  },
+  "sut-hco-1": {
+   "red": "caminos-alternos",
+   "vias": "hu-11[01]",
+   "por": [
+    {
+     "n": "San José de Tashga",
+     "xy": [
+      -76.57845,
+      -9.87985
+     ],
+     "radio": 10
+    },
+    {
+     "xy": [
+      -76.67281,
+      -10.03086
+     ],
+     "radio": 30
+    },
+    {
+     "n": "Margos",
+     "xy": [
+      -76.52336,
+      -10.0052
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Yarumayo",
+     "xy": [
+      -76.46873,
+      -10.00422
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Huancapallac",
+     "xy": [
+      -76.36331,
+      -9.9177
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "La línea mide 112 km y el mapa de Sutran dice 85. No ubicamos Llicllatambo, que él nombra."
+  },
+  "sut-hco-2": {
+   "red": "caminos-alternos",
+   "vias": "hu-(757|743|717)",
+   "por": [
+    {
+     "n": "Punto Unión",
+     "xy": [
+      -76.51753,
+      -9.8675
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Rondobamba",
+     "xy": [
+      -76.58738,
+      -9.71547
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Chupán",
+     "xy": [
+      -76.64892,
+      -9.74174
+     ],
+     "radio": 60
+    },
+    {
+     "xy": [
+      -76.68749,
+      -9.68834
+     ],
+     "radio": 10
+    }
+   ],
+   "sigue": [
+    {
+     "xy": [
+      -76.69312,
+      -9.70019
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Chuquis",
+     "xy": [
+      -76.70435,
+      -9.6781
+     ],
+     "radio": 60
+    },
+    {
+     "xy": [
+      -76.71288,
+      -9.63719
+     ],
+     "radio": 30
+    },
+    {
+     "n": "Tingo Chico",
+     "xy": [
+      -76.72015,
+      -9.64877
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "Va en dos pedazos: al mapa de calles le faltan 1,4 km de esta vía al sur de Chuquis, y no los inventamos."
+  },
+  "sut-hco-3": {
+   "red": "caminos-alternos",
+   "vias": "hu-719",
+   "por": [
+    {
+     "n": "Tingo Chico",
+     "xy": [
+      -76.72015,
+      -9.64877
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Sillapata",
+     "xy": [
+      -76.77529,
+      -9.7588
+     ],
+     "radio": 60
+    },
+    {
+     "n": "La Unión",
+     "xy": [
+      -76.80148,
+      -9.82851
+     ],
+     "radio": 10
+    }
+   ]
+  },
+  "sut-jp-24c": {
+   "red": "caminos-alternos",
+   "vias": "pe-24a",
+   "por": [
+    {
+     "n": "San Pedro",
+     "xy": [
+      -74.69877,
+      -11.30597
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Coviriali",
+     "xy": [
+      -74.63826,
+      -11.2672
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Satipo",
+     "xy": [
+      -74.63449,
+      -11.24107
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "Es el último tramo de la ruta de Concepción a Satipo."
+  },
+  "sut-lal-04": {
+   "red": "caminos-alternos",
+   "vias": "li-101|ca-101|li-1401",
+   "por": [
+    {
+     "n": "Chocope",
+     "xy": [
+      -79.22278,
+      -7.79307
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Casa Grande",
+     "xy": [
+      -79.18367,
+      -7.75162
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Ascope",
+     "xy": [
+      -79.09818,
+      -7.71441
+     ],
+     "radio": 60
+    },
+    {
+     "n": "PE-1NF",
+     "xy": [
+      -78.89058,
+      -7.59745
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "La línea mide 60 km y el mapa de Sutran dice 85."
+  },
+  "sut-lal-05": {
+   "red": "caminos-alternos",
+   "vias": "pe-3n|ca-108|li-108",
+   "por": [
+    {
+     "n": "Laguna Sausacocha",
+     "xy": [
+      -77.9837,
+      -7.80171
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Cajabamba",
+     "xy": [
+      -78.04582,
+      -7.62673
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Río Marañón",
+     "xy": [
+      -77.8758,
+      -7.36535
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "La línea acaba en la orilla: faltan unos 750 metros hasta la otra."
+  },
+  "sut-lal-06": {
+   "red": "caminos-alternos",
+   "vias": "li-11[58]",
+   "por": [
+    {
+     "n": "PE-3N",
+     "xy": [
+      -78.20051,
+      -7.96924
+     ],
+     "radio": 10
+    },
+    {
+     "n": "LI-118",
+     "xy": [
+      -77.90626,
+      -8.05755
+     ],
+     "radio": 60
+    },
+    {
+     "n": "PE-3N, final",
+     "xy": [
+      -77.95791,
+      -8.18306
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "La forma coincide con la del mapa de Sutran, pero la línea mide 91 km y el mapa dice 185."
+  },
+  "sut-lal-123": {
+   "red": "caminos-alternos",
+   "vias": "li-123",
+   "por": [
+    {
+     "n": "Panamericana Norte",
+     "xy": [
+      -78.62023,
+      -8.6485
+     ],
+     "radio": 10
+    },
+    {
+     "n": "PE-12",
+     "xy": [
+      -78.30116,
+      -8.66441
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "El mapa de Sutran la dibuja sin describirla: la reconocimos por su forma y sus extremos."
+  },
+  "sut-lam-116": {
+   "red": "caminos-alternos",
+   "vias": "la-116",
+   "por": [
+    {
+     "n": "Pomalca",
+     "xy": [
+      -79.77788,
+      -6.76981
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Saltur",
+     "xy": [
+      -79.64532,
+      -6.81169
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Huaca Rajada",
+     "xy": [
+      -79.6042,
+      -6.79192
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Tablazos",
+     "xy": [
+      -79.43716,
+      -6.69447
+     ],
+     "radio": 10
+    }
+   ]
+  },
+  "sut-lam-118": {
+   "red": "caminos-alternos",
+   "vias": "la-118",
+   "por": [
+    {
+     "n": "Huaca Rajada",
+     "xy": [
+      -79.60196,
+      -6.79823
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Cayaltí",
+     "xy": [
+      -79.5641,
+      -6.89014
+     ],
+     "radio": 10
+    }
+   ]
+  },
+  "sut-lib-1": {
+   "red": "caminos-alternos",
+   "vias": "pe-28[de]",
+   "por": [
+    {
+     "n": "Pámpano",
+     "xy": [
+      -75.5353,
+      -13.5663
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Ticrapo",
+     "xy": [
+      -75.43238,
+      -13.38743
+     ],
+     "radio": 60
+    },
+    {
+     "xy": [
+      -75.43289,
+      -13.40167
+     ],
+     "radio": 30
+    },
+    {
+     "n": "Castrovirreyna",
+     "xy": [
+      -75.31956,
+      -13.28369
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Santa Inés",
+     "xy": [
+      -75.10576,
+      -13.22019
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Rumichaca",
+     "xy": [
+      -74.93856,
+      -13.37665
+     ],
+     "radio": 10
+    }
+   ]
+  },
+  "sut-lib-2": {
+   "red": "caminos-alternos",
+   "vias": "hv-117",
+   "por": [
+    {
+     "n": "Desvío a Cusicancha",
+     "xy": [
+      -75.3123,
+      -13.59693
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Sinto",
+     "xy": [
+      -75.33122,
+      -13.34447
+     ],
+     "radio": 10
+    }
+   ]
+  },
+  "sut-lib-3": {
+   "red": "caminos-alternos",
+   "vias": "ay-10[78]",
+   "por": [
+    {
+     "n": "Puente Niñachaca",
+     "xy": [
+      -74.66911,
+      -13.35393
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Paras",
+     "xy": [
+      -74.62778,
+      -13.55265
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Totos",
+     "xy": [
+      -74.52286,
+      -13.56819
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Vinchos",
+     "xy": [
+      -74.35002,
+      -13.31665
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "Sutran la llama AY-106; en el mapa de calles es la AY-107 y la AY-108."
+  },
+  "sut-qho-1": {
+   "red": "caminos-alternos",
+   "vias": "pe-3sb",
+   "por": [
+    {
+     "n": "Puente Stuart",
+     "xy": [
+      -75.48959,
+      -11.80318
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Muqui",
+     "xy": [
+      -75.43698,
+      -11.83551
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Sincos",
+     "xy": [
+      -75.38609,
+      -11.89075
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Orcotuna",
+     "xy": [
+      -75.30701,
+      -11.96684
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Sicaya",
+     "xy": [
+      -75.27734,
+      -12.01033
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Pilcomayo",
+     "xy": [
+      -75.25012,
+      -12.04711
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Huamancaca Chico",
+     "xy": [
+      -75.24748,
+      -12.07982
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Tres de Diciembre",
+     "xy": [
+      -75.24687,
+      -12.10843
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Chupuro",
+     "xy": [
+      -75.24623,
+      -12.1539
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Viques",
+     "xy": [
+      -75.23243,
+      -12.15813
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Huayucachi",
+     "xy": [
+      -75.22332,
+      -12.13748
+     ],
+     "radio": 10
+    }
+   ]
+  },
+  "sut-sma-12a": {
+   "red": "caminos-alternos",
+   "vias": "sm-11[01]|pe-5n|li-130|pe-10c",
+   "por": [
+    {
+     "n": "Palma de Espino",
+     "xy": [
+      -76.45558,
+      -8.42233
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Yacusisa",
+     "xy": [
+      -76.61066,
+      -8.22343
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Las Palmas",
+     "xy": [
+      -76.65271,
+      -8.282
+     ],
+     "radio": 60
+    },
+    {
+     "xy": [
+      -76.85889,
+      -8.44367
+     ],
+     "radio": 10
+    }
+   ],
+   "sigue": [
+    {
+     "xy": [
+      -76.93826,
+      -8.47231
+     ],
+     "radio": 10
+    },
+    {
+     "xy": [
+      -77.11493,
+      -8.36314
+     ],
+     "radio": 30
+    },
+    {
+     "xy": [
+      -77.26865,
+      -8.30651
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Mamahuaje",
+     "xy": [
+      -77.29613,
+      -8.51686
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "Va en dos pedazos: al mapa de calles le faltan unos 9 km de esta vía en el límite de San Martín y La Libertad, y no los inventamos."
+  },
+  "sut-piu-01": {
+   "red": "caminos-alternos",
+   "vias": "pe-3n|pi-918",
+   "por": [
+    {
+     "n": "Huancabamba",
+     "xy": [
+      -79.45078,
+      -5.23876
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Sóndor",
+     "xy": [
+      -79.41034,
+      -5.31548
+     ],
+     "radio": 60
+    },
+    {
+     "xy": [
+      -79.44746,
+      -5.38942
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Cruce a San Juan del Temple",
+     "xy": [
+      -79.45607,
+      -5.50371
+     ],
+     "radio": 60
+    },
+    {
+     "xy": [
+      -79.48868,
+      -5.55339
+     ],
+     "radio": 10
+    }
+   ],
+   "sigue": [
+    {
+     "xy": [
+      -79.4889,
+      -5.55438
+     ],
+     "radio": 10
+    },
+    {
+     "xy": [
+      -79.51694,
+      -5.53724
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Huarmaca",
+     "xy": [
+      -79.52365,
+      -5.56777
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "Va en dos pedazos, con un hueco de 115 metros en el mapa de calles. Mide 99 km y el mapa de Sutran dice 67."
+  },
+  "sut-piu-02": {
+   "red": "caminos-alternos",
+   "vias": "pi-8(15|40|37)",
+   "por": [
+    {
+     "n": "Salitral",
+     "xy": [
+      -79.83287,
+      -5.34237
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Bigote",
+     "xy": [
+      -79.78667,
+      -5.31894
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Quispe",
+     "xy": [
+      -79.48317,
+      -5.17732
+     ],
+     "radio": 60
+    },
+    {
+     "xy": [
+      -79.45534,
+      -5.16236
+     ],
+     "radio": 30
+    },
+    {
+     "n": "Laumache",
+     "xy": [
+      -79.45466,
+      -5.18603
+     ],
+     "radio": 60
+    },
+    {
+     "xy": [
+      -79.4512,
+      -5.22481
+     ],
+     "radio": 30
+    },
+    {
+     "n": "Huancabamba",
+     "xy": [
+      -79.45078,
+      -5.23876
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "No ubicamos con certeza La Virgen, Patriamarca ni Cruz Grande, que Sutran también nombra."
+  },
+  "sut-piu-can": {
+   "red": "caminos-alternos",
+   "vias": "pi-108",
+   "por": [
+    {
+     "n": "Canchaque",
+     "xy": [
+      -79.61329,
+      -5.39593
+     ],
+     "radio": 10
+    },
+    {
+     "xy": [
+      -79.52365,
+      -5.52487
+     ],
+     "radio": 60
+    },
+    {
+     "xy": [
+      -79.52448,
+      -5.55371
+     ],
+     "radio": 30
+    },
+    {
+     "n": "Huarmaca",
+     "xy": [
+      -79.52365,
+      -5.56777
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "El mapa de Sutran la dibuja sin describirla: la reconocimos por su forma y sus extremos."
+  },
+  "sut-piu-mor": {
+   "red": "caminos-alternos",
+   "vias": "pe-1nr|pe-3n",
+   "por": [
+    {
+     "n": "Morropón",
+     "xy": [
+      -79.97204,
+      -5.18389
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Cruce con la PE-3N",
+     "xy": [
+      -79.58282,
+      -4.93426
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Huancabamba",
+     "xy": [
+      -79.45078,
+      -5.23876
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "El mapa de Sutran la dibuja sin describirla: la reconocimos por su forma y sus extremos."
+  },
+  "sut-28c": {
+   "red": "caminos-alternos",
+   "vias": "pe-28c",
+   "por": [
+    {
+     "n": "Alto Anapati",
+     "xy": [
+      -74.31085,
+      -11.67448
+     ],
+     "radio": 10
+    },
+    {
+     "n": "Shimapango",
+     "xy": [
+      -74.24948,
+      -11.69766
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Puerto Anapati",
+     "xy": [
+      -73.98643,
+      -11.93043
+     ],
+     "radio": 84
+    }
+   ],
+   "nota": "La línea acaba en Puerto Anapati, en la orilla."
+  },
+  "sut-3s-26b": {
+   "red": "caminos-alternos",
+   "vias": "pe-26",
+   "por": [
+    {
+     "n": "Izcuchaca",
+     "xy": [
+      -74.99743,
+      -12.50039
+     ],
+     "radio": 10
+    },
+    {
+     "xy": [
+      -74.90688,
+      -12.76098
+     ],
+     "radio": 30
+    },
+    {
+     "n": "Huancavelica",
+     "xy": [
+      -74.97054,
+      -12.78625
+     ],
+     "radio": 60
+    },
+    {
+     "xy": [
+      -74.97571,
+      -12.78815
+     ],
+     "radio": 30
+    },
+    {
+     "n": "Lircay",
+     "xy": [
+      -74.72656,
+      -12.99047
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Julcamarca",
+     "xy": [
+      -74.44349,
+      -13.01351
+     ],
+     "radio": 60
+    },
+    {
+     "n": "PE-3S",
+     "xy": [
+      -74.22812,
+      -13.08088
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "El mapa de Sutran la dibuja sin describirla: la reconocimos por su forma y sus extremos."
+  },
+  "sut-3s-aco": {
+   "red": "caminos-alternos",
+   "vias": "pe-3s",
+   "por": [
+    {
+     "n": "Huancayo",
+     "xy": [
+      -75.21025,
+      -12.06865
+     ],
+     "radio": 10
+    },
+    {
+     "xy": [
+      -75.20689,
+      -12.07416
+     ],
+     "radio": 30
+    },
+    {
+     "n": "Imperial",
+     "xy": [
+      -75.07865,
+      -12.31451
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Izcuchaca",
+     "xy": [
+      -74.9959,
+      -12.4998
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Acobamba",
+     "xy": [
+      -74.56797,
+      -12.84337
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Puente Allcomachay",
+     "xy": [
+      -74.33665,
+      -12.84073
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "El MTC la publicó como alterna el 31 de mayo de 2021. El mapa de Sutran la dibuja sin describirla: la reconocimos por su forma y sus extremos."
+  },
+  "sut-3s-pam": {
+   "red": "caminos-alternos",
+   "vias": "pe-3s",
+   "por": [
+    {
+     "n": "Huancayo",
+     "xy": [
+      -75.21025,
+      -12.06865
+     ],
+     "radio": 10
+    },
+    {
+     "xy": [
+      -75.20689,
+      -12.07416
+     ],
+     "radio": 30
+    },
+    {
+     "xy": [
+      -75.08376,
+      -12.30051
+     ],
+     "radio": 30
+    },
+    {
+     "n": "Imperial",
+     "xy": [
+      -75.07282,
+      -12.30329
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Pampas",
+     "xy": [
+      -74.85464,
+      -12.38175
+     ],
+     "radio": 60
+    },
+    {
+     "n": "Churcampa",
+     "xy": [
+      -74.38579,
+      -12.74199
+     ],
+     "radio": 60
+    },
+    {
+     "xy": [
+      -74.36819,
+      -12.79529
+     ],
+     "radio": 30
+    },
+    {
+     "xy": [
+      -74.38701,
+      -12.80608
+     ],
+     "radio": 30
+    },
+    {
+     "n": "Mayocc",
+     "xy": [
+      -74.38965,
+      -12.80576
+     ],
+     "radio": 10
+    }
+   ],
+   "nota": "El MTC la publicó como alterna el 31 de mayo de 2021. El mapa de Sutran la dibuja sin describirla: la reconocimos por su forma y sus extremos."
   }
  }
 }

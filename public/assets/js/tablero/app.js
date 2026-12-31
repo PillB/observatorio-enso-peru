@@ -29,9 +29,9 @@ import { adentro, afuera, alertasRojas, conAyer, sinRojos, titular } from './mod
 import { corregida } from './acierto.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, modelos, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
-import { desvios, enUso, rutasDe, TODOS } from './desvios.js';
+import { desvios, rutasDe, TODOS } from './desvios.js';
 import { INDICE, TODAS, visor } from './planos.js';
-import { detalleRuta, susCortes, tablaCierres, tablaRutas } from './desvios-vista.js';
+import { claseVia, detalleRuta, susCortes, tablaCierres, tablaRutas } from './desvios-vista.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
 import { explicador } from './explica.js';
@@ -406,13 +406,13 @@ function ponCortes() {
   const sitio = $('#detalle[open] [data-cortes]'), r = sitio && rutaAhora(sitio.dataset.cortes);
   if (!r) return;
   sitio.innerHTML = susCortes(r, vista.t).toString();
-  plano.cortes(r.cortes);
+  plano.cortes(r.cortes, claseVia(r, vista.t));
 }
 function abreRuta(id) {
   const r = lasRutas().todas.find((x) => x.id === id);
   if (!r) return;
   abre(r.lugar, detalleRuta(r, rutas.doc, vista.t), r.delDia ? partes('externo') : {});
-  plano.abre(id, { planeada: !enUso(r, vista.t), cortes: r.cortes });
+  plano.abre(id, { clase: claseVia(r, vista.t), cortes: r.cortes });
 }
 function abrePlanoLima() {
   abre('Desvíos de Lima y Callao', html`<div class="tb-plano" data-plano="${TODAS}"></div><button type="button" class="tb-link" data-rutas="15">Ver las rutas de Lima en una lista</button>`, {});

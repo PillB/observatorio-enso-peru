@@ -17,8 +17,10 @@ export function cerradasDe(filas, doc) {
 }
 
 const mismoLugar = (a, b) => a.startsWith(b) || b.startsWith(a);
+/** ¿La ruta rodea ese punto? Una sin confirmar de la que solo se sabe la provincia no vale para cada distrito: puede ser por otra vía. */
+const rodea = (r, c) => r.codigo.length > 2 && c.codigo.length > 2 && mismoLugar(r.codigo, c.codigo) && (r.estado !== 'duda' || r.codigo.length >= c.codigo.length);
 /** Por dónde ir si esa vía está cerrada: las rutas que rodean ese punto. */
-export const rutasDelCierre = (c, rutas) => rutas.filter((r) => r.id === c.id || (r.codigo.length > 2 && c.codigo.length > 2 && mismoLugar(r.codigo, c.codigo)));
+export const rutasDelCierre = (c, rutas) => rutas.filter((r) => r.id === c.id || rodea(r, c));
 
 /** El reporte del MTC trae algunas vías por su nombre y no por su código (NOMBRES, en ext_mtc_tabla.py): un nombre puede ser varias vías. */
 const NOMBRES = [[/panamericana sur/i, ['PE-1S']], [/panamericana norte/i, ['PE-1N']], [/carretera central/i, ['PE-22', 'PE-3N', 'PE-3S']], [/interoce[aá]nic/i, ['PE-30A', 'PE-30C', 'PE-34B', 'PE-36A']]];
@@ -39,16 +41,23 @@ function cruza(pasa, codigo) {
   return suyos.length ? suyos.flatMap((d) => (pasa[d].length ? pasa[d] : [''])) : null;
 }
 
+/** El cierre que la ruta rodea no es un corte de la ruta. Uno más preciso que el lugar de la ruta sí puede serlo: está en una de sus provincias. */
+const loRodea = (c, ruta) => c.codigo.length <= ruta.codigo.length && mismoLugar(c.codigo, ruta.codigo);
 /** Los cierres que caen en la propia ruta alterna. ``segura``: es la misma vía. Si el cierre no dice su vía, solo se sabe que es el mismo
  * distrito; si dice otra, no cuenta. Sin línea trazada no se sabe por dónde pasa, y no se dice nada. */
 export function cortesDe(ruta, trazos, cerradas) {
   const pasa = trazos?.carretera?.[ruta.id]?.pasa;
   if (!pasa) return [];
-  return cerradas.filter((c) => c.codigo.length > 2 && !mismoLugar(c.codigo, ruta.codigo)).flatMap((c) => {
+  return cerradas.filter((c) => c.codigo.length > 2 && !loRodea(c, ruta)).flatMap((c) => {
     const vias = cruza(pasa, c.codigo), segura = vias && mismaVia(c.via || '', vias);
     return segura === null ? [] : [{ ...c, segura }];
   });
 }
+
+/** ¿Hay un cierre de la lista o del reporte en su misma vía? */
+export const conCierre = (r) => Boolean(r.cortes?.some((c) => c.segura && c.estado === 'cerrado'));
+/** ¿Tiene un corte en su propio recorrido? Por un cierre, o porque quien la publica la marca ``interrumpida``. No se ofrece para rodear otro cierre. */
+export const cortada = (r) => Boolean(r.interrumpida) || conCierre(r);
 
 /** Por qué no se sabe si la propia ruta alterna está cerrada, o vacío si se comparó. Callarlo la haría parecer libre. */
 export function sinComparar(ruta, trazos, hayReporte) {

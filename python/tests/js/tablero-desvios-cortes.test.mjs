@@ -51,6 +51,7 @@ test('una ruta alterna está cortada si el cierre es de su misma vía; si el cie
   assert.deepEqual(de({ codigo: '210801', via: 'PE-34B, km 9' }, ruta({}), mixta), [], 'en el distrito que sí lo trae, es otra vía');
   assert.deepEqual(de({ codigo: '21' }, ruta({ codigo: '150101' })), [], 'el departamento es muy grande para saberlo');
   assert.deepEqual(de({ codigo: '210801' }, ruta({ codigo: '210801' })), [], 'es el cierre que la ruta rodea');
+  assert.deepEqual([de({ codigo: '210801' }, ruta({ codigo: '2108' })), de({ codigo: '2108' }, ruta({ codigo: '210801' }))], [[true], []], 'la ruta solo dice su provincia: un cierre en uno de sus distritos sí puede ser un corte');
   assert.deepEqual(de({}, ruta({ id: 'sin-linea' })), [], 'sin línea no se sabe por dónde pasa');
   assert.deepEqual(de({}, ruta({}), null), []);
   const sur = { carretera: { r: { pasa: { 110101: ['PE-1SE'] } } } };
@@ -99,7 +100,9 @@ test('la cruz va en su distrito; si ahí hay una marca de ruta, a su lado, y la 
 
 test('lo publicado: la ruta de camiones a Juliaca se sabe cortada en Santa Rosa, y ninguna otra sin motivo', () => {
   const d = rutasDe({ doc: lee('capas/desvios.json'), falla: false }, [], TODOS, '', lee('capas/desvios/trazos.json'));
-  assert.deepEqual(d.todas.filter((r) => r.cortes.length).map((r) => [r.id, r.cortes.map((c) => c.lugar)]), [['pun-02', ['Santa Rosa, Melgar']]]);
+  const con = (segura) => d.todas.filter((r) => r.cortes.some((c) => c.segura === segura)).map((r) => [r.id, r.cortes.map((c) => c.lugar)]);
+  assert.deepEqual(con(true), [['pun-02', ['Santa Rosa, Melgar']]]);
+  assert.deepEqual(con(false), [['sut-lal-04', ['Quebrada Mal Alma, Sausal']], ['sut-lam-116', ['Quebrada Juana Ríos, Chongoyape']]], 'la fuente del cierre no dice el código de su vía');
 });
 
 test('la misma vía escrita de otra manera es la misma, y la que no se puede descartar se avisa', () => {
@@ -128,6 +131,6 @@ test('una ruta alterna que no se comparó lo dice, y la que está cortada lo dic
   assert.doesNotMatch(de(TRAZOS, filas()), /no se comparó|no ha cargado|no llegó/);
   assert.doesNotMatch(de(null, [], { tipo: 'desvio' }), /no ha cargado/, 'un desvío de ciudad no es una carretera');
   const d = rutasDe({ doc: doc({ cierres: [cierre({}), cierre({ codigo: '210309', lugar: 'El que se rodea' })] }), falla: false }, filas(), TODOS, '', TRAZOS);
-  assert.match(texto(tablaCierres(d, '', AHORA)), /Ruta alterna: Pueblo Uno → Pueblo Dos Esta ruta también tiene un cierre/);
+  assert.match(texto(tablaCierres(d, '', AHORA)), /El que se rodea PE-3S, km 1 Cerrado No se encontró No vaya por aquí, también tiene un corte: Vía Inventada \./);
   assert.match(texto(tablaRutas(d, '', AHORA)), /Esta ruta también tiene un cierre/);
 });
