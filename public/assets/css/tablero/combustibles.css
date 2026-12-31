@@ -47,14 +47,16 @@
 
 [data-subpestana=combustibles] :is(.com-depto, .com-cuadros) { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
 [data-subpestana=combustibles] .com-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; }
-[data-subpestana=combustibles] .com-fichas { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); align-items: start; }
+[data-subpestana=combustibles] .com-fichas { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr)); align-items: start; }
 [data-subpestana=combustibles] .com-ficha { gap: 0.35rem; margin: 0; min-width: 0; }
 [data-subpestana=combustibles] .com-ficha p { margin: 0; }
 [data-subpestana=combustibles] .com-dos { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+[data-subpestana=combustibles] .com-dos .tb-mapa-caja { min-height: 14rem; }
 [data-subpestana=combustibles] .com-corre { overflow: auto; max-height: 24rem; min-width: 0; }
 [data-subpestana=combustibles] .com-tabla { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
 [data-subpestana=combustibles] .com-tabla :is(th, td) { padding: 0.2rem 0.3rem; border-bottom: 1px solid var(--line-2); text-align: center; vertical-align: middle; }
 [data-subpestana=combustibles] .com-tabla thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-elev); color: var(--fg-2); font-size: 0.78rem; }
+[data-subpestana=combustibles] .com-tabla :is(td small, td span) { white-space: nowrap; }
 [data-subpestana=combustibles] .com-tabla th:first-child { text-align: left; }
 [data-subpestana=combustibles] .com-tabla thead small { display: block; font-weight: 400; font-size: 0.74rem; }
 [data-subpestana=combustibles] .com-metodo { padding: 0.45rem 0.8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-elev); }

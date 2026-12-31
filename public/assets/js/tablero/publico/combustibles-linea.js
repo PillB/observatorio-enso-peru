@@ -5,6 +5,8 @@ import { lista, soles } from './alimentos-modelo.js';
 
 const W = 340, H = 210, M = { izq: 34, der: 8, alto: 10, bajo: 24 }, PASOS = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20];
 const conAno = (f) => `${fechaCorta(f)} ${f.slice(0, 4)}`;
+/** En el eje el año solo va si la línea pasa de uno a otro: «8 ago» y «29 oct» solos parecerían el mismo año. */
+const enEje = (puntos) => (puntos[0][0].slice(0, 4) === puntos.at(-1)[0].slice(0, 4) ? fechaCorta : conAno);
 
 /** El eje: de cuánto en cuánto y entre qué valores, con seis marcas o menos. */
 export function eje(valores) {
@@ -28,11 +30,11 @@ export const lectura = (series, k) => `${conAno(series[0].puntos[k][0])}: ${seri
 
 /** ``series``: [{nombre, puntos: [[día, precio]…]}], todas con las mismas fechas. ``que``: su nombre para quien no la ve. */
 export function linea(id, series, que) {
-  const { x, y, marcas, paso } = escala(series), fin = series[0].puntos.length - 1, medio = Math.round(fin / 2), pie = [[0, 'start'], [medio, 'middle'], [fin, 'end']];
+  const { x, y, marcas, paso } = escala(series), fin = series[0].puntos.length - 1, medio = Math.round(fin / 2), fecha = enEje(series[0].puntos), pie = [[0, 'start'], [medio, 'middle'], [fin, 'end']];
   const dibuja = (s, i) => { const u = ultimo(s.puntos); return html`<path class="com-l com-l${i}" d="${trazo(s.puntos, x, y)}"/>${u < 0 ? '' : html`<circle class="com-p com-p${i}" cx="${x(u)}" cy="${y(s.puntos[u][1])}" r="4"/>`}`; };
   return html`<figure class="com-linea" data-linea="${id}"><ul class="com-claves">${series.map((s, i) => html`<li><i class="com-c${i}"></i>${s.nombre}</li>`)}</ul>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${que}, ${lista(series.map((s) => s.nombre))}. La tabla dice lo mismo.">${marcas.map((v) => html`<line class="com-eje" x1="${M.izq}" x2="${W - M.der}" y1="${y(v)}" y2="${y(v)}"/><text x="${M.izq - 5}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(paso < 0.1 ? 2 : paso < 1 ? 1 : 0).replace('.', ',')}</text>`)}
-      ${pie.map(([k, ancla]) => html`<text x="${x(k)}" y="${H - 6}" text-anchor="${ancla}">${fechaCorta(series[0].puntos[k][0])}</text>`)}<line class="com-cruz" x1="${x(fin)}" x2="${x(fin)}" y1="${M.alto}" y2="${H - M.bajo}"/>${series.map(dibuja)}</svg>
+      ${pie.map(([k, ancla]) => html`<text x="${x(k)}" y="${H - 6}" text-anchor="${ancla}">${fecha(series[0].puntos[k][0])}</text>`)}<line class="com-cruz" x1="${x(fin)}" x2="${x(fin)}" y1="${M.alto}" y2="${H - M.bajo}"/>${series.map(dibuja)}</svg>
     <label class="com-regla"><span class="visually-hidden">Leer una fecha</span><input type="range" name="dia" min="0" max="${fin}" value="${fin}" aria-valuetext="${lectura(series, fin)}"></label><figcaption>${lectura(series, fin)}</figcaption></figure>`;
 }
 
