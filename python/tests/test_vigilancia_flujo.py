@@ -149,7 +149,7 @@ def test_un_texto_que_utf8_no_puede_escribir_no_pierde_la_ronda(tmp_path):
 
 def test_un_json_con_miles_de_niveles_no_pierde_la_ronda(tmp_path):
     hondo = V.Respuesta(200, b"[" * 200_000, {"content-type": "application/json"})
-    linea = V.Respuesta(200, b"[" * 200_000, {"content-type": "text/csv"})      # para quien lee focos, una celda de más de 131.072 letras
+    linea = V.Respuesta(200, b"latitude,longitude\n" + b"1" * 200_000, {"content-type": "text/csv"})      # una celda de más de 131.072 letras
     filas = T.corre_ronda(tmp_path, CONFIG, AHORA, lambda u, c: hondo if "geoserver" in u else linea if "firms" in u else V.Respuesta(500))
     assert len(filas) == 15 and {f["clase"] for f in filas if f["estado"] == 200} == {"ilegible"}
 
