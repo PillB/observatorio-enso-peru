@@ -395,7 +395,7 @@ def _con_lluvia(avisa: bool):
 
 def test_una_fuente_rota_que_cambia_el_numero_sin_aviso_se_ve():
     finales = {r.como: r.final for r in v.aguanta(_con_lluvia(False), tabla(), LUNES, ["lluvia.total"])}
-    assert len(finales) == 8
+    assert len(finales) == 9
     assert {k for k, x in finales.items() if x == "CAMBIA CALLADO"} >= {"se detiene una semana", "cambia de unidad, por mil", "pierde la mitad de los lugares"}
 
 
@@ -404,6 +404,22 @@ def test_quien_avisa_o_no_usa_la_fuente_aguanta():
     assert prudente["se detiene cuatro semanas"] == prudente["cambia de unidad, por mil"] == prudente["pierde la mitad de los lugares"] == "avisa"
     sorda = v.aguanta(lambda t, o: (honesto(t, o), []), tabla(), LUNES, ["lluvia.total"])
     assert {r.final for r in sorda} == {"no cambia"}
+
+
+def test_un_nombre_nuevo_se_ve_como_un_lugar_callado_y_quien_no_avisa_no_pasa():
+    vistas = []
+
+    def por_lugar(avisa):
+        def corre(t, origen):
+            vistas.append(t)
+            base, ll = honesto(t, origen), t["valor"][(t["lugar"] == "12") & (t["publicado"] < np.datetime64(origen)) & (t["publicado"] >= np.datetime64(origen - timedelta(weeks=1)))]
+            return {k: tuple(q + 0.5 * ll.sum() for q in qs) for k, qs in base.items()}, ["falta el lugar 12"] if avisa and not len(ll) else []
+        return corre
+    como = {avisa: {r.como: r.final for r in v.aguanta(por_lugar(avisa), tabla(), LUNES, ["lluvia.total"])}["cambia de nombre"] for avisa in (True, False)}
+    assert como == {True: "avisa", False: "CAMBIA CALLADO"}
+    con_otro = [t for t in vistas if set(t["lugar"]) - set(tabla()["lugar"])]
+    assert len(con_otro) == 2 and np.array_equal(con_otro[0]["valor"], tabla()["valor"]), "no se pierde ni cambia ningún dato: solo el nombre"
+    assert set(con_otro[0]["lugar"]) - {"lima-mayor"} == {"12", "12-nuevo", "20"}, "la historia de antes conserva el nombre viejo, y el otro lugar no cambia"
 
 
 def test_un_aviso_que_ya_estaba_no_cuenta_como_aviso():

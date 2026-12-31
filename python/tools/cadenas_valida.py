@@ -301,8 +301,8 @@ def placebo_pasa(promedio: Estimado, efecto: Estimado, sobresalen: int, cada_uno
 
 
 def replica(rango: Estimado, paso: float) -> str:
-    """El efecto calculado sin 2026 contra lo que pasó en 2026. Un rango enorme siempre contiene lo que pasó: tiene que errar menos que
-    «no hay efecto»."""
+    """El efecto calculado sin 2026 contra lo que pasó en 2026. «falla» le quita el nombre de efecto; «no dice nada» lo deja y se cuenta en la
+    pantalla: un rango enorme siempre contiene lo que pasó, y ahí «no hay efecto» erraba menos."""
     if not rango.li95 <= paso <= rango.ls95:
         return "falla"
     return "pasa" if abs(paso - rango.valor) < abs(paso) else "no dice nada"
@@ -367,9 +367,19 @@ def _tarde(t: Tabla, r: Callable[[int], np.ndarray]) -> Tabla:
     return {**t, "publicado": np.where(r(4), np.asarray(t["publicado"]) + np.timedelta64(7, "D"), np.asarray(t["publicado"]))}
 
 
-def _mitad(t: Tabla, r: Callable[[int], np.ndarray]) -> Tabla:
+def _en_mitad(t: Tabla, r: Callable[[int], np.ndarray]) -> np.ndarray:
     lugares = sorted(set(np.asarray(t["lugar"])[r(4)].tolist()))
-    return _elige(t, ~(r(4) & np.isin(np.asarray(t["lugar"]), lugares[: math.ceil(len(lugares) / 2)])))
+    return r(4) & np.isin(np.asarray(t["lugar"]), lugares[: math.ceil(len(lugares) / 2)])
+
+
+def _mitad(t: Tabla, r: Callable[[int], np.ndarray]) -> Tabla:
+    return _elige(t, ~_en_mitad(t, r))
+
+
+def _otro_nombre(t: Tabla, r: Callable[[int], np.ndarray]) -> Tabla:
+    """Los mismos datos con otro nombre. Pasó de verdad: el SIEA cambió «Tomate Marzano» por «Tomate» y pareció que 27 ciudades se callaban."""
+    lugar = np.asarray(t["lugar"]).astype(str)
+    return {**t, "lugar": np.where(_en_mitad(t, r), np.char.add(lugar, "-nuevo"), lugar)}
 
 
 def _revisada(t: Tabla, r: Callable[[int], np.ndarray]) -> Tabla:
@@ -379,7 +389,8 @@ def _revisada(t: Tabla, r: Callable[[int], np.ndarray]) -> Tabla:
 ROTURAS: dict[str, Callable] = {
     "se detiene una semana": lambda t, r: _para(t, r, 1), "se detiene cuatro semanas": lambda t, r: _para(t, r, 4),
     "repite el último valor": _repite, "llega una semana tarde": _tarde, "cambia de unidad, por mil": lambda t, r: _por(t, r(2), 1000.0),
-    "cambia de unidad, entre diez": lambda t, r: _por(t, r(2), 0.1), "pierde la mitad de los lugares": _mitad, "vuelve revisada en 5 %": _revisada}
+    "cambia de unidad, entre diez": lambda t, r: _por(t, r(2), 0.1), "pierde la mitad de los lugares": _mitad, "cambia de nombre": _otro_nombre,
+    "vuelve revisada en 5 %": _revisada}
 
 
 class Rotura(NamedTuple):
@@ -396,7 +407,7 @@ def _corrido(a: Pronostico, b: Pronostico) -> float:
 
 
 def aguanta(corre: Callable[[Tabla, date], tuple[Pronostico, Sequence[str]]], tabla: Tabla, origen: date, series: Iterable[str]) -> list[Rotura]:
-    """Rompe cada fuente de ocho formas. Tiene que avisar o casi no cambiar (menos de un décimo de la banda). Aquí ``corre`` devuelve
+    """Rompe cada fuente de nueve formas. Tiene que avisar o casi no cambiar (menos de un décimo de la banda). Aquí ``corre`` devuelve
     también sus avisos; los que ya daba con los datos sanos no cuentan."""
     base, de_antes = corre(tabla, origen)
     salen = []
