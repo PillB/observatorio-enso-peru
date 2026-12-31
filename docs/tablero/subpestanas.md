@@ -166,8 +166,8 @@ una prueba falla si las listas difieren, si queda sin página, si no existe o si
 ## Una subpestaña en el menú de pantallas
 
 Con `antesDe: 2` en su línea de `subpestanas.js`, la subpestaña sale también en el menú de pantallas, a la izquierda de la que lleva ese
-número en `acceso.js`. Al abrirla, la cabecera muestra ese mismo menú (`menu.js`) y no el de los datos públicos. Hoy la usa solo
-[Alimentos y cosechas](alimentos.md). A 1366 px cabe una más en una línea; otra pide cambiar ese menú.
+número en `acceso.js`. Al abrirla, la cabecera muestra ese mismo menú (`menu.js`) y no el de los datos públicos. Hoy la usan
+[Alimentos y cosechas](alimentos.md) y [Combustibles](combustibles-visor.md), en ese orden. A 1366 px caben en una línea; otra pide cambiar ese menú.
 
 ## Lo que hace el anfitrión
 

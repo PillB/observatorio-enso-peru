@@ -10,7 +10,7 @@
 import {
   alDia, camposEditables, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, sinLoVisto, TIPOS,
 } from '../../public/admin/tablero-campos.js';
-import { aRegistro, esDemo, hechosDeVerdad, horaValida, leerUltimas, leerVigentes, modo, parteDe, tablaDe } from './tablero-base.js';
+import { aRegistro, esDemo, hechosDeVerdad, horaValida, leerUltimas, leerVigentes, modo, parteDe, SIEMPRE_DE_VERDAD, tablaDe } from './tablero-base.js';
 import { leerConfig } from './tablero-config.js';
 import { calcularFaltantes } from './tablero-documento.js';
 import { loQueVe, loVe, sinReservado } from './tablero-hechos.js';
@@ -105,6 +105,9 @@ function ajustarCorte(r) {
   return Date.parse(r.corte) - Date.now() <= RELOJ_MS ? { ...r, corte: ahora } : r;
 }
 
+/** El valor de una serie se busca por su hora, y el formulario la muestra sin segundos: con ellos, corregir un valor agregaría otro al lado. */
+const alMinuto = (tipo, r) => (TIPOS[tipo].serie && horaValida(r?.corte) ? { ...r, corte: r.corte.replace(/\d\dZ$/, '00Z') } : r);
+
 function fallasDeFila(tipo, r, ctx) {
   if (!r || typeof r !== 'object' || Array.isArray(r)) return [falla('', 'Falta el registro.')];
   const estructura = fallasDeCampos(camposEditables(tipo), r);
@@ -119,7 +122,7 @@ const sinCamposNuevos = (tipo, r) => tipo === 'registro_externo' && r.situacion 
 /** Deja la fila lista para comparar y guardar, o con sus fallas. */
 function preparar(tipo, fila, ctx) {
   // Una pestaña abierta desde antes, o un guion viejo, no manda los campos nuevos: se lee como lo ya guardado.
-  const registro = ajustarCorte(alDia(tipo, fila?.registro));
+  const registro = alMinuto(tipo, ajustarCorte(alDia(tipo, fila?.registro)));
   const fallas = fallasDeFila(tipo, registro, ctx);
   const libre = Boolean(TIPOS[tipo].libre);
   if (libre && !LIBRE_RE.test(String(fila?.clave ?? ''))) fallas.push(falla('', 'Falta la clave del registro. Recargue la página.'));
@@ -156,7 +159,11 @@ function clasificar(tipo, f, { v, u }, ctx) {
   return v ? sobreLoVigente(tipo, f, v, ctx) : 'nueva';
 }
 
+/** En una serie, lo mismo a otra hora es otro valor: ni «igual» ni algo que revisar. */
+const enSerie = (f, v) => (esVieja(f, v) ? 'vieja' : v.cuerpo === f.cuerpo && v.corte === f.corte ? 'igual' : 'nueva');
+
 function sobreLoVigente(tipo, f, v, ctx) {
+  if (TIPOS[tipo].serie) return enSerie(f, v);
   const cambia = v.cuerpo !== f.cuerpo;
   if (!cambia && !vence(tipo, ctx)) return 'igual'; // sin vencimiento no hay nada que renovar: no se agrega una fila vacía
   if (esVieja(f, v)) return 'vieja';
@@ -271,8 +278,11 @@ async function listaLugares(env, url) {
 }
 export const olvidarDistritos = () => { lugaresCache = null; };
 
+const soloDeVerdad = (body) => (body.demo === false ? null : fail(409, 'Estos indicadores son siempre de verdad: envíe «demo: false». No se guardó nada.'));
+
 /** En demostración solo entra lo marcado como inventado; con datos reales, solo lo que no lo está. */
 function modoEquivocado(env, body) {
+  if (SIEMPRE_DE_VERDAD.has(body.tipo)) return soloDeVerdad(body);
   if (body.tipo === 'registro_externo' && hechosDeVerdad(env)) {
     if (body.demo === false) return null; // de una fuente pública: vale en los dos modos
     if (body.demo !== true) return fail(409, 'Falta decir si el hecho es de verdad o un ejemplo: envíe «demo: false» o «demo: true». No se guardó nada.');
